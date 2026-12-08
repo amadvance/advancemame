@@ -422,6 +422,9 @@ static void video_command(struct advance_video_context* context, struct advance_
 	}
 
 	if ((input & OSD_INPUT_COCKTAIL) != 0) {
+		/* the video thread may still be drawing with the pipeline that is going to be destroyed */
+		advance_video_thread_wait(context);
+
 		context->config.blit_orientation ^= OSD_ORIENTATION_FLIP_Y | OSD_ORIENTATION_FLIP_X;
 		context->config.user_orientation ^= OSD_ORIENTATION_FLIP_Y | OSD_ORIENTATION_FLIP_X;
 
@@ -1443,6 +1446,16 @@ void osd2_area(unsigned x1, unsigned y1, unsigned x2, unsigned y2)
 	unsigned size_y;
 
 	log_std(("osd: osd2_area(%d, %d, %d, %d)\n", x1, y1, x2, y2));
+
+	/*
+	 * This is called from the emulation thread before the next frame is
+	 * signaled, while the video thread may still be drawing the previous
+	 * frame with the current blit pipeline. Changing the visible area
+	 * destroys that pipeline, so wait for the video thread first, otherwise
+	 * it calls freed stage functions (crash seen with System 32 jpark,
+	 * which changes the visible area while running).
+	 */
+	advance_video_thread_wait(context);
 
 	pos_x = x1;
 	pos_y = y1;
