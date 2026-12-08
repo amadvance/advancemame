@@ -57453,17 +57453,17 @@
 :galagao:00010000:936F:00000000:FFFFFFFF:Aliens don't shoot (8/8)
 :galagao:02100000:99B6:00000000:00001515:Auto Fire:Turn it OFF on the Name Entry screen
 
-; [ Space Invaders Galactica ]
+; [ Space Invaders Galactica (hack of 'Galaxian (Namco set 2)') ]
 :galap1:00000000:421D:00000006:FFFFFFFF:Infinite Lives
 :galap1:20800000:12D9:000000C9:FFFFFFFF:Invincibility
 :galap1:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
 
-; [ Galaxian Part 4 ]
+; [ Galaxian Part 4 (hack) ]
 :galap4:00000000:421D:00000006:FFFFFFFF:Infinite Lives
 :galap4:20800000:129A:000000C9:FFFFFFFF:Invincibility
 :galap4:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
 
-; [ Galaxian Part X ]
+; [ Galaxian Part X (hack of 'Moon Alien') ]
 :galapx:00000000:421D:00000006:FFFFFFFF:Infinite Lives
 :galapx:20800000:12D9:000000C9:FFFFFFFF:Invincibility
 :galapx:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
@@ -57479,9 +57479,9 @@
 :galaxia:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Galaxian (Namco set 2) ]
-:galaxiaj:00000000:421D:00000005:FFFFFFFF:Infinite Lives
-:galaxiaj:20800000:12D9:000000C9:FFFFFFFF:Invincibility
-:galaxiaj:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
+:galaxiana:00000000:421D:00000005:FFFFFFFF:Infinite Lives
+:galaxiana:20800000:12D9:000000C9:FFFFFFFF:Invincibility
+:galaxiana:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
 
 ; [ Galaxian (Namco set 1) ]
 :galaxian:00000000:421D:00000005:FFFFFFFF:Infinite Lives
@@ -57761,15 +57761,15 @@
 :galmedes:00000000:101CE7:00000095:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
 :galmedes:00000001:101CE7:00000001:FFFFFFFF:Invincibility "OFF" PL2
 
-; [ Galaxian (Midway) ]
-:galmidw:00000000:421D:00000006:FFFFFFFF:Infinite Lives
-:galmidw:20800000:12F2:000000C9:FFFFFFFF:Invincibility
-:galmidw:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
+; [ Galaxian (Midway set 1) ]
+:galaxianm:00000000:421D:00000006:FFFFFFFF:Infinite Lives
+:galaxianm:20800000:12F2:000000C9:FFFFFFFF:Invincibility
+:galaxianm:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
 
-; [ Galaxian (Midway, old rev) ]
-:galmidwo:00000000:421D:00000006:FFFFFFFF:Infinite Lives
-:galmidwo:20800000:12D9:000000C9:FFFFFFFF:Invincibility
-:galmidwo:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
+; [ Galaxian (Midway set 2) ]
+:galaxianmo:00000000:421D:00000006:FFFFFFFF:Infinite Lives
+:galaxianmo:20800000:12D9:000000C9:FFFFFFFF:Invincibility
+:galaxianmo:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
 
 ; [ Gals Panic II (Japan?) ]
 :galpani2:00000000:109E15:000000B0:FFFFFFFF:Infinite Time
@@ -57812,7 +57812,7 @@
 :galspnbl:00000000:701016:00000000:FFFFFFFF:Infinite Balls PL3
 :galspnbl:00000000:701017:00000000:FFFFFFFF:Infinite Balls PL4
 
-; [ Galaxian Turbo ]
+; [ Galaxian Turbo (hack of 'Super Galaxians') ]
 :galturbo:00000000:421D:00000006:FFFFFFFF:Infinite Lives
 :galturbo:20800000:12D9:000000C9:FFFFFFFF:Invincibility
 :galturbo:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
@@ -178900,7 +178900,7 @@
 :superchs:00000000:100144:00000009:FFFFFFFF:Infinite Credits
 :superchs:00000000:102DBB:00000003:FFFFFFFF:Infinite Turbos
 
-; [ Super Galaxians ]
+; [ Super Galaxians (hack of 'Galaxian (Namco set 2)') ]
 :superg:00000000:421D:00000005:FFFFFFFF:Infinite Lives
 :superg:20800000:12D9:000000C9:FFFFFFFF:Invincibility
 :superg:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
@@ -180422,7 +180422,7 @@
 :swa:00000000:40F777:0000004F:FFFFFFFF:Infinite Protons
 :swa:00000001:40F77D:00000000:FFFFFFFF:Finish this Level Now!:Works for levels where you must shoot down a certain number of ships
 
-; [ Swarm ]
+; [ Swarm (bootleg?) ]
 :swarm:00000000:421D:00000005:FFFFFFFF:Infinite Lives
 :swarm:00000000:4080:000000FF:FFFFFFFF:Infinite Energy
 :swarm:20800000:12D9:000000C9:FFFFFFFF:Invincibility
@@ -201634,7 +201634,7 @@
 :zeroteam:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :zeroteam:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Zero Time ]
+; [ Zero Time (Petaco S.A.) ]
 :zerotime:00000000:421D:00000005:FFFFFFFF:Infinite Lives
 :zerotime:20800000:12D9:000000C9:FFFFFFFF:Invincibility
 :zerotime:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
@@ -203775,7 +203775,7 @@
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
 ;exerizrb=skyfox
-;exodus=galap1=galap4=galapx=galaxiaj=galaxian=galmidw=galmidwo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
+;exodus=galap1=galap4=galapx=galaxiana=galaxian=galaxianm=galaxianmo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
 ;exprraid=exprraidu=wexpressb2=wexpressb3=wexpressb1
 ;f1dream=f1dreamb
 ;fa=fghtatck
