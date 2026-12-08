@@ -5785,12 +5785,12 @@ const game_driver * const drivers[] =
 	DRIVER( cyberba2 )	/* 136064           (c) 1989 */
 	DRIVER( cyberbap )	/* 136064           (c) 1989 */
 	/* Atari Tetris */
-	DRIVER( atetcktl )	/* 136066           (c) 1989 */
-	DRIVER( atetckt2 )	/* 136066           (c) 1989 */
+	DRIVER( atetrisc )	/* 136066           (c) 1989 */
+	DRIVER( atetrisc2 )	/* 136066           (c) 1989 */
 	DRIVER( atetris )	/* 136066           (c) 1988 */
 	DRIVER( atetrisa )	/* 136066           (c) 1988 */
 	DRIVER( atetrisb )	/* (bootleg) */
-	DRIVER( atetrsb2 )	/* (bootleg) */
+	DRIVER( atetrisb2 )	/* (bootleg) */
 	/* Escape from the Planet of Robot Monsters */
 	DRIVER( eprom )		/* 136069           (c) 1989 */
 	DRIVER( eprom2 )	/* 136069           (c) 1989 */
