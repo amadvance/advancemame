@@ -1430,7 +1430,7 @@ const game_driver * const drivers[] =
 	DRIVER( spikera )	/* (c) 1986 */
 	DRIVER( stompin )	/* (c) 1986 */
 	DRIVER( rescraid )	/* (c) 1987 */
-	DRIVER( rescrdsa )	/* (c) 1987 */
+	DRIVER( rescraida )	/* (c) 1987 */
 	DRIVER( grudge )
 	DRIVER( grudgep )
 	DRIVER( shrike )	/* (c) 1987 */
