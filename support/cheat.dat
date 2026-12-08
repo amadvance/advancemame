@@ -136694,68 +136694,68 @@
 :pkgnshdx:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Poker Ladies (Leprechaun ver. 510) ]
-:pkladiel:00000000:E703:00000009:FFFFFFFF:Infinite Points
-:pkladiel:00010000:E704:00000009:FFFFFFFF:Infinite Points (2/5)
-:pkladiel:00010000:E705:00000009:FFFFFFFF:Infinite Points (3/5)
-:pkladiel:00010000:E706:00000009:FFFFFFFF:Infinite Points (4/5)
-:pkladiel:00010000:E707:00000009:FFFFFFFF:Infinite Points (5/5)
-:pkladiel:00000000:E70F:00000009:FFFFFFFF:Infinite Hands
-:pkladiel:60000000:0000:00000000:00000000:[ Back card must be visible ]
-:pkladiel:60000000:0000:00000000:00000000:[when you activate the codes]
-:pkladiel:00000001:E220:00000009:FFFFFFFF:Get RF - 5000 pts Now!
-:pkladiel:00010001:E200:00000031:FFFFFFFF:Get RF - 5000 pts Now! (2/6)
-:pkladiel:00010001:E201:0000003D:FFFFFFFF:Get RF - 5000 pts Now! (3/6)
-:pkladiel:00010001:E202:0000003C:FFFFFFFF:Get RF - 5000 pts Now! (4/6)
-:pkladiel:00010001:E203:0000003B:FFFFFFFF:Get RF - 5000 pts Now! (5/6)
-:pkladiel:00010001:E204:0000003A:FFFFFFFF:Get RF - 5000 pts Now! (6/6)
-:pkladiel:00000001:E220:00000008:FFFFFFFF:Get SF - 2000 pts Now!
-:pkladiel:00010001:E200:00000016:FFFFFFFF:Get SF - 2000 pts Now! (2/6)
-:pkladiel:00010001:E201:00000017:FFFFFFFF:Get SF - 2000 pts Now! (3/6)
-:pkladiel:00010001:E202:00000018:FFFFFFFF:Get SF - 2000 pts Now! (4/6)
-:pkladiel:00010001:E203:00000019:FFFFFFFF:Get SF - 2000 pts Now! (5/6)
-:pkladiel:00010001:E204:0000001A:FFFFFFFF:Get SF - 2000 pts Now! (6/6)
-:pkladiel:00000001:E220:00000007:FFFFFFFF:Get FK - 1000 pts Now!
-:pkladiel:00010001:E200:00000014:FFFFFFFF:Get FK - 1000 pts Now! (2/6)
-:pkladiel:00010001:E201:00000024:FFFFFFFF:Get FK - 1000 pts Now! (3/6)
-:pkladiel:00010001:E202:00000034:FFFFFFFF:Get FK - 1000 pts Now! (4/6)
-:pkladiel:00010001:E203:00000044:FFFFFFFF:Get FK - 1000 pts Now! (5/6)
-:pkladiel:00010001:E204:00000027:FFFFFFFF:Get FK - 1000 pts Now! (6/6)
-:pkladiel:00000001:E220:00000006:FFFFFFFF:Get FH -  700 pts Now!
-:pkladiel:00010001:E200:00000029:FFFFFFFF:Get FH -  700 pts Now! (2/6)
-:pkladiel:00010001:E201:00000049:FFFFFFFF:Get FH -  700 pts Now! (3/6)
-:pkladiel:00010001:E202:00000018:FFFFFFFF:Get FH -  700 pts Now! (4/6)
-:pkladiel:00010001:E203:00000028:FFFFFFFF:Get FH -  700 pts Now! (5/6)
-:pkladiel:00010001:E204:00000038:FFFFFFFF:Get FH -  700 pts Now! (6/6)
-:pkladiel:00000001:E220:00000005:FFFFFFFF:Get FL -  500 pts Now!
-:pkladiel:00010001:E200:0000002C:FFFFFFFF:Get FL -  500 pts Now! (2/6)
-:pkladiel:00010001:E201:0000002B:FFFFFFFF:Get FL -  500 pts Now! (3/6)
-:pkladiel:00010001:E202:00000027:FFFFFFFF:Get FL -  500 pts Now! (4/6)
-:pkladiel:00010001:E203:00000025:FFFFFFFF:Get FL -  500 pts Now! (5/6)
-:pkladiel:00010001:E204:00000022:FFFFFFFF:Get FL -  500 pts Now! (6/6)
-:pkladiel:00000001:E220:00000004:FFFFFFFF:Get ST -  300 pts Now!
-:pkladiel:00010001:E200:00000037:FFFFFFFF:Get ST -  300 pts Now! (2/6)
-:pkladiel:00010001:E201:00000026:FFFFFFFF:Get ST -  300 pts Now! (3/6)
-:pkladiel:00010001:E202:00000045:FFFFFFFF:Get ST -  300 pts Now! (4/6)
-:pkladiel:00010001:E203:00000044:FFFFFFFF:Get ST -  300 pts Now! (5/6)
-:pkladiel:00010001:E204:00000023:FFFFFFFF:Get ST -  300 pts Now! (6/6)
-:pkladiel:00000001:E220:00000003:FFFFFFFF:Get TK -  200 pts Now!
-:pkladiel:00010001:E200:00000012:FFFFFFFF:Get TK -  200 pts Now! (2/6)
-:pkladiel:00010001:E201:00000032:FFFFFFFF:Get TK -  200 pts Now! (3/6)
-:pkladiel:00010001:E202:00000042:FFFFFFFF:Get TK -  200 pts Now! (4/6)
-:pkladiel:00010001:E203:0000004B:FFFFFFFF:Get TK -  200 pts Now! (5/6)
-:pkladiel:00010001:E204:0000001A:FFFFFFFF:Get TK -  200 pts Now! (6/6)
-:pkladiel:00000001:E220:00000002:FFFFFFFF:Get TP -  100 pts Now!
-:pkladiel:00010001:E200:00000025:FFFFFFFF:Get TP -  100 pts Now! (2/6)
-:pkladiel:00010001:E201:00000035:FFFFFFFF:Get TP -  100 pts Now! (3/6)
-:pkladiel:00010001:E202:00000013:FFFFFFFF:Get TP -  100 pts Now! (4/6)
-:pkladiel:00010001:E203:00000043:FFFFFFFF:Get TP -  100 pts Now! (5/6)
-:pkladiel:00010001:E204:00000029:FFFFFFFF:Get TP -  100 pts Now! (6/6)
-:pkladiel:00000001:E220:00000001:FFFFFFFF:Get JB -   50 pts Now!
-:pkladiel:00010001:E200:0000001D:FFFFFFFF:Get JB -   50 pts Now! (2/6)
-:pkladiel:00010001:E201:0000004D:FFFFFFFF:Get JB -   50 pts Now! (3/6)
-:pkladiel:00010001:E202:0000001C:FFFFFFFF:Get JB -   50 pts Now! (4/6)
-:pkladiel:00010001:E203:00000028:FFFFFFFF:Get JB -   50 pts Now! (5/6)
-:pkladiel:00010001:E204:00000036:FFFFFFFF:Get JB -   50 pts Now! (6/6)
+:pkladiesl:00000000:E703:00000009:FFFFFFFF:Infinite Points
+:pkladiesl:00010000:E704:00000009:FFFFFFFF:Infinite Points (2/5)
+:pkladiesl:00010000:E705:00000009:FFFFFFFF:Infinite Points (3/5)
+:pkladiesl:00010000:E706:00000009:FFFFFFFF:Infinite Points (4/5)
+:pkladiesl:00010000:E707:00000009:FFFFFFFF:Infinite Points (5/5)
+:pkladiesl:00000000:E70F:00000009:FFFFFFFF:Infinite Hands
+:pkladiesl:60000000:0000:00000000:00000000:[ Back card must be visible ]
+:pkladiesl:60000000:0000:00000000:00000000:[when you activate the codes]
+:pkladiesl:00000001:E220:00000009:FFFFFFFF:Get RF - 5000 pts Now!
+:pkladiesl:00010001:E200:00000031:FFFFFFFF:Get RF - 5000 pts Now! (2/6)
+:pkladiesl:00010001:E201:0000003D:FFFFFFFF:Get RF - 5000 pts Now! (3/6)
+:pkladiesl:00010001:E202:0000003C:FFFFFFFF:Get RF - 5000 pts Now! (4/6)
+:pkladiesl:00010001:E203:0000003B:FFFFFFFF:Get RF - 5000 pts Now! (5/6)
+:pkladiesl:00010001:E204:0000003A:FFFFFFFF:Get RF - 5000 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000008:FFFFFFFF:Get SF - 2000 pts Now!
+:pkladiesl:00010001:E200:00000016:FFFFFFFF:Get SF - 2000 pts Now! (2/6)
+:pkladiesl:00010001:E201:00000017:FFFFFFFF:Get SF - 2000 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000018:FFFFFFFF:Get SF - 2000 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000019:FFFFFFFF:Get SF - 2000 pts Now! (5/6)
+:pkladiesl:00010001:E204:0000001A:FFFFFFFF:Get SF - 2000 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000007:FFFFFFFF:Get FK - 1000 pts Now!
+:pkladiesl:00010001:E200:00000014:FFFFFFFF:Get FK - 1000 pts Now! (2/6)
+:pkladiesl:00010001:E201:00000024:FFFFFFFF:Get FK - 1000 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000034:FFFFFFFF:Get FK - 1000 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000044:FFFFFFFF:Get FK - 1000 pts Now! (5/6)
+:pkladiesl:00010001:E204:00000027:FFFFFFFF:Get FK - 1000 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000006:FFFFFFFF:Get FH -  700 pts Now!
+:pkladiesl:00010001:E200:00000029:FFFFFFFF:Get FH -  700 pts Now! (2/6)
+:pkladiesl:00010001:E201:00000049:FFFFFFFF:Get FH -  700 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000018:FFFFFFFF:Get FH -  700 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000028:FFFFFFFF:Get FH -  700 pts Now! (5/6)
+:pkladiesl:00010001:E204:00000038:FFFFFFFF:Get FH -  700 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000005:FFFFFFFF:Get FL -  500 pts Now!
+:pkladiesl:00010001:E200:0000002C:FFFFFFFF:Get FL -  500 pts Now! (2/6)
+:pkladiesl:00010001:E201:0000002B:FFFFFFFF:Get FL -  500 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000027:FFFFFFFF:Get FL -  500 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000025:FFFFFFFF:Get FL -  500 pts Now! (5/6)
+:pkladiesl:00010001:E204:00000022:FFFFFFFF:Get FL -  500 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000004:FFFFFFFF:Get ST -  300 pts Now!
+:pkladiesl:00010001:E200:00000037:FFFFFFFF:Get ST -  300 pts Now! (2/6)
+:pkladiesl:00010001:E201:00000026:FFFFFFFF:Get ST -  300 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000045:FFFFFFFF:Get ST -  300 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000044:FFFFFFFF:Get ST -  300 pts Now! (5/6)
+:pkladiesl:00010001:E204:00000023:FFFFFFFF:Get ST -  300 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000003:FFFFFFFF:Get TK -  200 pts Now!
+:pkladiesl:00010001:E200:00000012:FFFFFFFF:Get TK -  200 pts Now! (2/6)
+:pkladiesl:00010001:E201:00000032:FFFFFFFF:Get TK -  200 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000042:FFFFFFFF:Get TK -  200 pts Now! (4/6)
+:pkladiesl:00010001:E203:0000004B:FFFFFFFF:Get TK -  200 pts Now! (5/6)
+:pkladiesl:00010001:E204:0000001A:FFFFFFFF:Get TK -  200 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000002:FFFFFFFF:Get TP -  100 pts Now!
+:pkladiesl:00010001:E200:00000025:FFFFFFFF:Get TP -  100 pts Now! (2/6)
+:pkladiesl:00010001:E201:00000035:FFFFFFFF:Get TP -  100 pts Now! (3/6)
+:pkladiesl:00010001:E202:00000013:FFFFFFFF:Get TP -  100 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000043:FFFFFFFF:Get TP -  100 pts Now! (5/6)
+:pkladiesl:00010001:E204:00000029:FFFFFFFF:Get TP -  100 pts Now! (6/6)
+:pkladiesl:00000001:E220:00000001:FFFFFFFF:Get JB -   50 pts Now!
+:pkladiesl:00010001:E200:0000001D:FFFFFFFF:Get JB -   50 pts Now! (2/6)
+:pkladiesl:00010001:E201:0000004D:FFFFFFFF:Get JB -   50 pts Now! (3/6)
+:pkladiesl:00010001:E202:0000001C:FFFFFFFF:Get JB -   50 pts Now! (4/6)
+:pkladiesl:00010001:E203:00000028:FFFFFFFF:Get JB -   50 pts Now! (5/6)
+:pkladiesl:00010001:E204:00000036:FFFFFFFF:Get JB -   50 pts Now! (6/6)
 
 ; [ Poker Ladies ]
 :pkladies:00000000:E703:00000009:FFFFFFFF:Infinite Points
@@ -136822,68 +136822,68 @@
 :pkladies:00010001:E204:00000036:FFFFFFFF:Get JB -   50 pts Now! (6/6)
 
 ; [ Poker Ladies (Leprechaun ver. 401) ]
-:pkladila:00000000:E703:00000009:FFFFFFFF:Infinite Points
-:pkladila:00010000:E704:00000009:FFFFFFFF:Infinite Points (2/5)
-:pkladila:00010000:E705:00000009:FFFFFFFF:Infinite Points (3/5)
-:pkladila:00010000:E706:00000009:FFFFFFFF:Infinite Points (4/5)
-:pkladila:00010000:E707:00000009:FFFFFFFF:Infinite Points (5/5)
-:pkladila:00000000:E70F:00000009:FFFFFFFF:Infinite Hands
-:pkladila:60000000:0000:00000000:00000000:[ Back card must be visible ]
-:pkladila:60000000:0000:00000000:00000000:[when you activate the codes]
-:pkladila:00000001:E220:00000009:FFFFFFFF:Get RF - 5000 pts Now!
-:pkladila:00010001:E200:00000031:FFFFFFFF:Get RF - 5000 pts Now! (2/6)
-:pkladila:00010001:E201:0000003D:FFFFFFFF:Get RF - 5000 pts Now! (3/6)
-:pkladila:00010001:E202:0000003C:FFFFFFFF:Get RF - 5000 pts Now! (4/6)
-:pkladila:00010001:E203:0000003B:FFFFFFFF:Get RF - 5000 pts Now! (5/6)
-:pkladila:00010001:E204:0000003A:FFFFFFFF:Get RF - 5000 pts Now! (6/6)
-:pkladila:00000001:E220:00000008:FFFFFFFF:Get SF - 2000 pts Now!
-:pkladila:00010001:E200:00000016:FFFFFFFF:Get SF - 2000 pts Now! (2/6)
-:pkladila:00010001:E201:00000017:FFFFFFFF:Get SF - 2000 pts Now! (3/6)
-:pkladila:00010001:E202:00000018:FFFFFFFF:Get SF - 2000 pts Now! (4/6)
-:pkladila:00010001:E203:00000019:FFFFFFFF:Get SF - 2000 pts Now! (5/6)
-:pkladila:00010001:E204:0000001A:FFFFFFFF:Get SF - 2000 pts Now! (6/6)
-:pkladila:00000001:E220:00000007:FFFFFFFF:Get FK - 1000 pts Now!
-:pkladila:00010001:E200:00000014:FFFFFFFF:Get FK - 1000 pts Now! (2/6)
-:pkladila:00010001:E201:00000024:FFFFFFFF:Get FK - 1000 pts Now! (3/6)
-:pkladila:00010001:E202:00000034:FFFFFFFF:Get FK - 1000 pts Now! (4/6)
-:pkladila:00010001:E203:00000044:FFFFFFFF:Get FK - 1000 pts Now! (5/6)
-:pkladila:00010001:E204:00000027:FFFFFFFF:Get FK - 1000 pts Now! (6/6)
-:pkladila:00000001:E220:00000006:FFFFFFFF:Get FH -  700 pts Now!
-:pkladila:00010001:E200:00000029:FFFFFFFF:Get FH -  700 pts Now! (2/6)
-:pkladila:00010001:E201:00000049:FFFFFFFF:Get FH -  700 pts Now! (3/6)
-:pkladila:00010001:E202:00000018:FFFFFFFF:Get FH -  700 pts Now! (4/6)
-:pkladila:00010001:E203:00000028:FFFFFFFF:Get FH -  700 pts Now! (5/6)
-:pkladila:00010001:E204:00000038:FFFFFFFF:Get FH -  700 pts Now! (6/6)
-:pkladila:00000001:E220:00000005:FFFFFFFF:Get FL -  500 pts Now!
-:pkladila:00010001:E200:0000002C:FFFFFFFF:Get FL -  500 pts Now! (2/6)
-:pkladila:00010001:E201:0000002B:FFFFFFFF:Get FL -  500 pts Now! (3/6)
-:pkladila:00010001:E202:00000027:FFFFFFFF:Get FL -  500 pts Now! (4/6)
-:pkladila:00010001:E203:00000025:FFFFFFFF:Get FL -  500 pts Now! (5/6)
-:pkladila:00010001:E204:00000022:FFFFFFFF:Get FL -  500 pts Now! (6/6)
-:pkladila:00000001:E220:00000004:FFFFFFFF:Get ST -  300 pts Now!
-:pkladila:00010001:E200:00000037:FFFFFFFF:Get ST -  300 pts Now! (2/6)
-:pkladila:00010001:E201:00000026:FFFFFFFF:Get ST -  300 pts Now! (3/6)
-:pkladila:00010001:E202:00000045:FFFFFFFF:Get ST -  300 pts Now! (4/6)
-:pkladila:00010001:E203:00000044:FFFFFFFF:Get ST -  300 pts Now! (5/6)
-:pkladila:00010001:E204:00000023:FFFFFFFF:Get ST -  300 pts Now! (6/6)
-:pkladila:00000001:E220:00000003:FFFFFFFF:Get TK -  200 pts Now!
-:pkladila:00010001:E200:00000012:FFFFFFFF:Get TK -  200 pts Now! (2/6)
-:pkladila:00010001:E201:00000032:FFFFFFFF:Get TK -  200 pts Now! (3/6)
-:pkladila:00010001:E202:00000042:FFFFFFFF:Get TK -  200 pts Now! (4/6)
-:pkladila:00010001:E203:0000004B:FFFFFFFF:Get TK -  200 pts Now! (5/6)
-:pkladila:00010001:E204:0000001A:FFFFFFFF:Get TK -  200 pts Now! (6/6)
-:pkladila:00000001:E220:00000002:FFFFFFFF:Get TP -  100 pts Now!
-:pkladila:00010001:E200:00000025:FFFFFFFF:Get TP -  100 pts Now! (2/6)
-:pkladila:00010001:E201:00000035:FFFFFFFF:Get TP -  100 pts Now! (3/6)
-:pkladila:00010001:E202:00000013:FFFFFFFF:Get TP -  100 pts Now! (4/6)
-:pkladila:00010001:E203:00000043:FFFFFFFF:Get TP -  100 pts Now! (5/6)
-:pkladila:00010001:E204:00000029:FFFFFFFF:Get TP -  100 pts Now! (6/6)
-:pkladila:00000001:E220:00000001:FFFFFFFF:Get JB -   50 pts Now!
-:pkladila:00010001:E200:0000001D:FFFFFFFF:Get JB -   50 pts Now! (2/6)
-:pkladila:00010001:E201:0000004D:FFFFFFFF:Get JB -   50 pts Now! (3/6)
-:pkladila:00010001:E202:0000001C:FFFFFFFF:Get JB -   50 pts Now! (4/6)
-:pkladila:00010001:E203:00000028:FFFFFFFF:Get JB -   50 pts Now! (5/6)
-:pkladila:00010001:E204:00000036:FFFFFFFF:Get JB -   50 pts Now! (6/6)
+:pkladiesla:00000000:E703:00000009:FFFFFFFF:Infinite Points
+:pkladiesla:00010000:E704:00000009:FFFFFFFF:Infinite Points (2/5)
+:pkladiesla:00010000:E705:00000009:FFFFFFFF:Infinite Points (3/5)
+:pkladiesla:00010000:E706:00000009:FFFFFFFF:Infinite Points (4/5)
+:pkladiesla:00010000:E707:00000009:FFFFFFFF:Infinite Points (5/5)
+:pkladiesla:00000000:E70F:00000009:FFFFFFFF:Infinite Hands
+:pkladiesla:60000000:0000:00000000:00000000:[ Back card must be visible ]
+:pkladiesla:60000000:0000:00000000:00000000:[when you activate the codes]
+:pkladiesla:00000001:E220:00000009:FFFFFFFF:Get RF - 5000 pts Now!
+:pkladiesla:00010001:E200:00000031:FFFFFFFF:Get RF - 5000 pts Now! (2/6)
+:pkladiesla:00010001:E201:0000003D:FFFFFFFF:Get RF - 5000 pts Now! (3/6)
+:pkladiesla:00010001:E202:0000003C:FFFFFFFF:Get RF - 5000 pts Now! (4/6)
+:pkladiesla:00010001:E203:0000003B:FFFFFFFF:Get RF - 5000 pts Now! (5/6)
+:pkladiesla:00010001:E204:0000003A:FFFFFFFF:Get RF - 5000 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000008:FFFFFFFF:Get SF - 2000 pts Now!
+:pkladiesla:00010001:E200:00000016:FFFFFFFF:Get SF - 2000 pts Now! (2/6)
+:pkladiesla:00010001:E201:00000017:FFFFFFFF:Get SF - 2000 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000018:FFFFFFFF:Get SF - 2000 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000019:FFFFFFFF:Get SF - 2000 pts Now! (5/6)
+:pkladiesla:00010001:E204:0000001A:FFFFFFFF:Get SF - 2000 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000007:FFFFFFFF:Get FK - 1000 pts Now!
+:pkladiesla:00010001:E200:00000014:FFFFFFFF:Get FK - 1000 pts Now! (2/6)
+:pkladiesla:00010001:E201:00000024:FFFFFFFF:Get FK - 1000 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000034:FFFFFFFF:Get FK - 1000 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000044:FFFFFFFF:Get FK - 1000 pts Now! (5/6)
+:pkladiesla:00010001:E204:00000027:FFFFFFFF:Get FK - 1000 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000006:FFFFFFFF:Get FH -  700 pts Now!
+:pkladiesla:00010001:E200:00000029:FFFFFFFF:Get FH -  700 pts Now! (2/6)
+:pkladiesla:00010001:E201:00000049:FFFFFFFF:Get FH -  700 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000018:FFFFFFFF:Get FH -  700 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000028:FFFFFFFF:Get FH -  700 pts Now! (5/6)
+:pkladiesla:00010001:E204:00000038:FFFFFFFF:Get FH -  700 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000005:FFFFFFFF:Get FL -  500 pts Now!
+:pkladiesla:00010001:E200:0000002C:FFFFFFFF:Get FL -  500 pts Now! (2/6)
+:pkladiesla:00010001:E201:0000002B:FFFFFFFF:Get FL -  500 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000027:FFFFFFFF:Get FL -  500 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000025:FFFFFFFF:Get FL -  500 pts Now! (5/6)
+:pkladiesla:00010001:E204:00000022:FFFFFFFF:Get FL -  500 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000004:FFFFFFFF:Get ST -  300 pts Now!
+:pkladiesla:00010001:E200:00000037:FFFFFFFF:Get ST -  300 pts Now! (2/6)
+:pkladiesla:00010001:E201:00000026:FFFFFFFF:Get ST -  300 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000045:FFFFFFFF:Get ST -  300 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000044:FFFFFFFF:Get ST -  300 pts Now! (5/6)
+:pkladiesla:00010001:E204:00000023:FFFFFFFF:Get ST -  300 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000003:FFFFFFFF:Get TK -  200 pts Now!
+:pkladiesla:00010001:E200:00000012:FFFFFFFF:Get TK -  200 pts Now! (2/6)
+:pkladiesla:00010001:E201:00000032:FFFFFFFF:Get TK -  200 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000042:FFFFFFFF:Get TK -  200 pts Now! (4/6)
+:pkladiesla:00010001:E203:0000004B:FFFFFFFF:Get TK -  200 pts Now! (5/6)
+:pkladiesla:00010001:E204:0000001A:FFFFFFFF:Get TK -  200 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000002:FFFFFFFF:Get TP -  100 pts Now!
+:pkladiesla:00010001:E200:00000025:FFFFFFFF:Get TP -  100 pts Now! (2/6)
+:pkladiesla:00010001:E201:00000035:FFFFFFFF:Get TP -  100 pts Now! (3/6)
+:pkladiesla:00010001:E202:00000013:FFFFFFFF:Get TP -  100 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000043:FFFFFFFF:Get TP -  100 pts Now! (5/6)
+:pkladiesla:00010001:E204:00000029:FFFFFFFF:Get TP -  100 pts Now! (6/6)
+:pkladiesla:00000001:E220:00000001:FFFFFFFF:Get JB -   50 pts Now!
+:pkladiesla:00010001:E200:0000001D:FFFFFFFF:Get JB -   50 pts Now! (2/6)
+:pkladiesla:00010001:E201:0000004D:FFFFFFFF:Get JB -   50 pts Now! (3/6)
+:pkladiesla:00010001:E202:0000001C:FFFFFFFF:Get JB -   50 pts Now! (4/6)
+:pkladiesla:00010001:E203:00000028:FFFFFFFF:Get JB -   50 pts Now! (5/6)
+:pkladiesla:00010001:E204:00000036:FFFFFFFF:Get JB -   50 pts Now! (6/6)
 
 ; [ PK Scramble ]
 :pkscram:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204228,7 +204228,7 @@
 ;pitfall2=pitfall2u
 ;pitfight3=pitfight4=pitfightb=pitfight=pitfight6~=pitfightj
 ;pitnrun=pitnruna
-;pkladiel=pkladies=pkladila
+;pkladiesl=pkladies=pkladiesla
 ;pktgaldb=pktgaldj=pktgaldx
 ;pkunwar=pkunwarj
 ;policetr13b=policetr11=policetr
