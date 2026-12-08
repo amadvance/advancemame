@@ -2174,6 +2174,18 @@
 :dangarbt:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
 :dangarbt:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
 
+; [ Dynamite League (US) ]
+:dleague:00000000:10056D:00000009:FFFFFFFF:Infinite Credits
+:dleague:00000000:1026D0:00000000:FFFFFFFF:Infinite Strikes
+:dleague:00000000:1026D1:00000000:FFFFFFFF:Infinite Balls
+:dleague:00000000:1026D2:00000000:FFFFFFFF:Infinite Outs
+:dleague:00000001:1026D0:00000000:FFFFFFFF:Set Strikes to 0 Now!
+:dleague:00000001:1026D0:00000002:FFFFFFFF:Set Strikes to 2 Now!
+:dleague:00000001:1026D1:00000000:FFFFFFFF:Set Balls to 0 Now!
+:dleague:00000001:1026D1:00000003:FFFFFFFF:Set Balls to 3 Now!
+:dleague:00000001:1026D2:00000000:FFFFFFFF:Set Outs to 0 Now!
+:dleague:00000001:1026D2:00000002:FFFFFFFF:Set Outs to 2 Now!
+
 ; [ Discs of Tron (Upright, 10/4/83) ]
 :dotron:00000303:E012:0000000C:FFFFFFFF:Select next level
 :dotron:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
@@ -41159,18 +41171,6 @@
 :dlair:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :dlair:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :dlair:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Dynamite League (Japan) ]
-:dleague:00000000:10056D:00000009:FFFFFFFF:Infinite Credits
-:dleague:00000000:1026D0:00000000:FFFFFFFF:Infinite Strikes
-:dleague:00000000:1026D1:00000000:FFFFFFFF:Infinite Balls
-:dleague:00000000:1026D2:00000000:FFFFFFFF:Infinite Outs
-:dleague:00000001:1026D0:00000000:FFFFFFFF:Set Strikes to 0 Now!
-:dleague:00000001:1026D0:00000002:FFFFFFFF:Set Strikes to 2 Now!
-:dleague:00000001:1026D1:00000000:FFFFFFFF:Set Balls to 0 Now!
-:dleague:00000001:1026D1:00000003:FFFFFFFF:Set Balls to 3 Now!
-:dleague:00000001:1026D2:00000000:FFFFFFFF:Set Outs to 0 Now!
-:dleague:00000001:1026D2:00000002:FFFFFFFF:Set Outs to 2 Now!
 
 ; [ Diamond Derby (set 1) ]
 :dmndrby:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1

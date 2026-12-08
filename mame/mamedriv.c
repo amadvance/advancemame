@@ -1912,6 +1912,7 @@ const game_driver * const drivers[] =
 	DRIVER( syvalion )	/* B51 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( recordbr )	/* B56 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( dleague )	/* C02 (c) 1990 Taito Corporation (Japan) */
+	DRIVER( dleaguej )	/* C02 (c) 1990 Taito Corporation (Japan) */
 
 	/* Taito B-System games */
 	DRIVER( masterw )	/* B72 (c) 1989 Taito Corporation Japan (World) */
