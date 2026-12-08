@@ -1936,6 +1936,51 @@
 :gigandes:00000000:F00B92:00000079:FFFFFFFF:Infinite Lives PL1
 :gigandes:00000000:F00BBA:00000079:FFFFFFFF:Infinite Lives PL2
 
+; [ Psycho-Nics Oscar (World revision 0) ]
+:oscar:000000A0:003E:00000099:FFFFFFFF:Infinite Time
+:oscar:00000000:007D:00000005:FFFFFFFF:Infinite Lives
+:oscar:00000000:0042:00000006:FFFFFFFF:Infinite Energy
+:oscar:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
+:oscar:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
+:oscar:60000000:0000:00000000:00000000:[These highlight cheats dont]
+:oscar:60000000:0000:00000000:00000000:[actually display on status ]
+:oscar:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
+:oscar:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
+:oscar:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
+:oscar:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
+:oscar:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
+:oscar:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
+
+; [ Psycho-Nics Oscar (Japan revision 1) ]
+:oscarj1:000000A0:003E:00000099:FFFFFFFF:Infinite Time
+:oscarj1:00000000:007D:00000005:FFFFFFFF:Infinite Lives
+:oscarj1:00000000:0042:00000006:FFFFFFFF:Infinite Energy
+:oscarj1:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
+:oscarj1:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
+:oscarj1:60000000:0000:00000000:00000000:[These highlight cheats dont]
+:oscarj1:60000000:0000:00000000:00000000:[actually display on status ]
+:oscarj1:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
+:oscarj1:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
+:oscarj1:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
+:oscarj1:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
+:oscarj1:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
+:oscarj1:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
+
+; [ Psycho-Nics Oscar (Japan revision 2) ]
+:oscarj2:000000A0:003E:00000099:FFFFFFFF:Infinite Time
+:oscarj2:00000000:007D:00000005:FFFFFFFF:Infinite Lives
+:oscarj2:00000000:0042:00000006:FFFFFFFF:Infinite Energy
+:oscarj2:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
+:oscarj2:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
+:oscarj2:60000000:0000:00000000:00000000:[These highlight cheats dont]
+:oscarj2:60000000:0000:00000000:00000000:[actually display on status ]
+:oscarj2:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
+:oscarj2:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
+:oscarj2:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
+:oscarj2:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
+:oscarj2:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
+:oscarj2:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
+
 ; [ Pengo (World, not encrypted, rev A) ]
 :pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
 :pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
@@ -122886,66 +122931,6 @@
 :orunnersu:00100000:00219074:0000FFFF:FFFFFFFF:Always drive at Maximum Speed PL2
 :orunnersu:00100001:00219074:0000FFFF:FFFFFFFF:Get Turbo Boost Now! PL2:Assign this to an activation key for best effect
 
-; [ Psycho-Nics Oscar (US) ]
-:oscar:000000A0:003E:00000099:FFFFFFFF:Infinite Time
-:oscar:00000000:007D:00000005:FFFFFFFF:Infinite Lives
-:oscar:00000000:0042:00000006:FFFFFFFF:Infinite Energy
-:oscar:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
-:oscar:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
-:oscar:60000000:0000:00000000:00000000:[These highlight cheats dont]
-:oscar:60000000:0000:00000000:00000000:[actually display on status ]
-:oscar:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
-:oscar:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
-:oscar:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
-:oscar:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
-:oscar:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
-:oscar:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
-
-; [ Psycho-Nics Oscar (Japan revision 2) ]
-:oscarj:000000A0:003E:00000099:FFFFFFFF:Infinite Time
-:oscarj:00000000:007D:00000005:FFFFFFFF:Infinite Lives
-:oscarj:00000000:0042:00000006:FFFFFFFF:Infinite Energy
-:oscarj:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
-:oscarj:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
-:oscarj:60000000:0000:00000000:00000000:[These highlight cheats dont]
-:oscarj:60000000:0000:00000000:00000000:[actually display on status ]
-:oscarj:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
-:oscarj:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
-:oscarj:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
-:oscarj:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
-:oscarj:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
-:oscarj:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
-
-; [ Psycho-Nics Oscar (Japan revision 0) ]
-:oscarj0:000000A0:003E:00000099:FFFFFFFF:Infinite Time
-:oscarj0:00000000:007D:00000005:FFFFFFFF:Infinite Lives
-:oscarj0:00000000:0042:00000006:FFFFFFFF:Infinite Energy
-:oscarj0:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
-:oscarj0:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
-:oscarj0:60000000:0000:00000000:00000000:[These highlight cheats dont]
-:oscarj0:60000000:0000:00000000:00000000:[actually display on status ]
-:oscarj0:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
-:oscarj0:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
-:oscarj0:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
-:oscarj0:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
-:oscarj0:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
-:oscarj0:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
-
-; [ Psycho-Nics Oscar (Japan revision 1) ]
-:oscarj1:000000A0:003E:00000099:FFFFFFFF:Infinite Time
-:oscarj1:00000000:007D:00000005:FFFFFFFF:Infinite Lives
-:oscarj1:00000000:0042:00000006:FFFFFFFF:Infinite Energy
-:oscarj1:00000000:0043:0000001F:FFFFFFFF:Invincibility:To be used when you blink
-:oscarj1:00000000:0092:00000003:FFFFFFFF:Always Max Jump Power Up
-:oscarj1:60000000:0000:00000000:00000000:[These highlight cheats dont]
-:oscarj1:60000000:0000:00000000:00000000:[actually display on status ]
-:oscarj1:60000000:0000:00000000:00000000:[bar, effects memory only!  ]
-:oscarj1:00000001:0091:00000001:FFFFFFFF:Highlight "JUMP"
-:oscarj1:00000001:0091:00000002:FFFFFFFF:Highlight "GRENADE"
-:oscarj1:00000001:0091:00000003:FFFFFFFF:Highlight "MISSILE"
-:oscarj1:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
-:oscarj1:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
-
 ; [ Osman (World) ]
 :osman:00000000:0201035:00000009:FFFFFFFF:Infinite Credits
 :osman:00100000:018007C:00000900:FFFFFFFF:Infinite Time
@@ -204952,7 +204937,7 @@
 ;ordyne=ordynej
 ;orlegend105k=orlegend111c~(orlegend=orlegendc=orlegende)
 ;orunners=orunnersu
-;oscar=oscarj=oscarj0=oscarj1
+;oscar=oscaru=oscarj2=oscarj1
 ;othunder=othundrj=othundu=othunduo
 ;outfxesj=outfxies
 ;outrun=outrundxa=outrunra=outrunb
