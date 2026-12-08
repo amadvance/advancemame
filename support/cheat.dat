@@ -181593,6 +181593,18 @@
 :tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
 :tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
 
+; [ Thunder Cross II (World) ]
+:thndrx2:00000000:10000B:00000064:FFFFFFFF:Infinite Lives PL1
+:thndrx2:00000000:10000A:00000001:FFFFFFFF:Invincibility PL1
+:thndrx2:00000000:10008B:00000064:FFFFFFFF:Infinite Lives PL2
+:thndrx2:00000000:10008A:00000001:FFFFFFFF:Invincibility PL2
+
+; [ Thunder Cross II (Asia) ]
+:thndrx2a:00000000:10000B:00000064:FFFFFFFF:Infinite Lives PL1
+:thndrx2a:00000000:10000A:00000001:FFFFFFFF:Invincibility PL1
+:thndrx2a:00000000:10008B:00000064:FFFFFFFF:Infinite Lives PL2
+:thndrx2a:00000000:10008A:00000001:FFFFFFFF:Invincibility PL2
+
 ; [ Thunder Zone (World, Rev 1) ]
 :thndzone:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
 :thndzone:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
@@ -183875,18 +183887,6 @@
 :thndrbld:00000000:282120:0000000B:FFFFFFFF:Always Fastest Speed
 :thndrbld:00000000:282120:0000002B:FFFFFFFF:Always Turbo Speed
 :thndrbld:00000000:282161:00000000:FFFFFFFF:Rapid Fire - Cannon
-
-; [ Thunder Cross II (Japan) ]
-:thndrx2:00000000:10000B:00000064:FFFFFFFF:Infinite Lives PL1
-:thndrx2:00000000:10000A:00000001:FFFFFFFF:Invincibility PL1
-:thndrx2:00000000:10008B:00000064:FFFFFFFF:Infinite Lives PL2
-:thndrx2:00000000:10008A:00000001:FFFFFFFF:Invincibility PL2
-
-; [ Thunder Cross II (Asia) ]
-:thndrx2a:00000000:10000B:00000064:FFFFFFFF:Infinite Lives PL1
-:thndrx2a:00000000:10000A:00000001:FFFFFFFF:Invincibility PL1
-:thndrx2a:00000000:10008B:00000064:FFFFFFFF:Infinite Lives PL2
-:thndrx2a:00000000:10008A:00000001:FFFFFFFF:Invincibility PL2
 
 ; [ Thunder Hoop (Ver. 1) ]
 :thoop:00000000:FFD31C:00000063:FFFFFFFF:Infinite Credits
@@ -204765,7 +204765,7 @@
 ;thnderxa~=(thnderxb=thnderxj=thunderx)
 ;thndfoxj=thndfoxu=thundfox
 ;thndrbld1=thndrbld
-;thndrx2=thndrx2a
+;thndrx2=thndrx2j=thndrx2a
 ;tigerh=tigerh2=tigerhb1=tigerhb2=tigerhj
 ;tigeroad=tigeroadu=tigerodb=toramich
 ;timecris=timecrsa
