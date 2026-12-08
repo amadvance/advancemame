@@ -6509,7 +6509,7 @@ const game_driver * const drivers[] =
 	DRIVER( ssmissin )	/* (c) 1992 Comad */
 	DRIVER( airattck )	/* (c) 1996 Comad */
 	DRIVER( arcadian )	/* (c) 1994 Media Trading Corp */
-	DRIVER( raphero )	/* (c) 1994 Media Trading Corp */
+	DRIVER( rapheroa )	/* (c) 1994 Media Trading Corp */
 
 	/* Jaleco Mahjong Games, Similar Hardware to the NMK ones above? */
 	DRIVER( daireika )
