@@ -4814,8 +4814,9 @@ const game_driver * const drivers[] =
 	DRIVER( dblewing )	/* MBE (c) 1993 Mitchell */
 	DRIVER( dblewingb )	/* MBE (c) 1994 Mitchell */
 	DRIVER( fghthist )	/* MBF (c) 1993 Data East Corporation (World) */
-	DRIVER( fghthstu )	/* MBF (c) 1993 Data East Corporation (US) */
-	DRIVER( fghthsta )	/* MBF (c) 1993 Data East Corporation (US) */
+	DRIVER( fghthista )	/* MBF (c) 1993 Data East Corporation (World) */
+	DRIVER( fghthistuc )	/* MBF (c) 1993 Data East Corporation (US) */
+	DRIVER( fghthistub )	/* MBF (c) 1993 Data East Corporation (US) */
 	DRIVER( hvysmsh )	/* MBG */
 	DRIVER( hvysmshj )	/* MBG */
 	DRIVER( nslasher )	/* MBH (c) 1993 Data East Corporation */

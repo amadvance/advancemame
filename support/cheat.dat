@@ -4233,6 +4233,45 @@
 :farwest:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
 :farwest:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
 
+; [ Fighter's History (World ver 43-09, DE-0395-1 PCB) ]
+:fghthist:00000000:0100184:00000063:FFFFFFFF:Infinite Credits
+:fghthist:00000000:01009E5:00000063:FFFFFFFF:Infinite Time
+:fghthist:00000001:01009E5:00000000:FFFFFFFF:Finish this Round Now!
+:fghthist:00000000:01005DC:000000FF:FFFFFFFF:Infinite Energy PL1
+:fghthist:00010000:0100A00:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
+:fghthist:00000001:01005DC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:fghthist:00010001:0100A00:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:fghthist:00000000:01005DD:000000FF:FFFFFFFF:Infinite Energy PL2
+:fghthist:00010000:0100B00:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
+:fghthist:00000001:01005DD:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:fghthist:00010001:0100B00:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+
+; [ Fighter's History (US ver 42-05, DE-0395-1 PCB) ]
+:fghthistub:00000000:0100184:00000063:FFFFFFFF:Infinite Credits
+:fghthistub:00000000:01009E5:00000063:FFFFFFFF:Infinite Time
+:fghthistub:00000001:01009E5:00000000:FFFFFFFF:Finish this Round Now!
+:fghthistub:00000000:01005DC:000000FF:FFFFFFFF:Infinite Energy PL1
+:fghthistub:00010000:0100A00:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
+:fghthistub:00000001:01005DC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:fghthistub:00010001:0100A00:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:fghthistub:00000000:01005DD:000000FF:FFFFFFFF:Infinite Energy PL2
+:fghthistub:00010000:0100B00:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
+:fghthistub:00000001:01005DD:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:fghthistub:00010001:0100B00:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+
+; [ Fighter's History (US ver 42-03, DE-0380-2 PCB) ]
+:fghthistuc:00000000:0100184:00000063:FFFFFFFF:Infinite Credits
+:fghthistuc:00000000:01009E5:00000063:FFFFFFFF:Infinite Time
+:fghthistuc:00000001:01009E5:00000000:FFFFFFFF:Finish this Round Now!
+:fghthistuc:00000000:01005DC:000000FF:FFFFFFFF:Infinite Energy PL1
+:fghthistuc:00010000:0100A00:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
+:fghthistuc:00000001:01005DC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:fghthistuc:00010001:0100A00:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:fghthistuc:00000000:01005DD:000000FF:FFFFFFFF:Infinite Energy PL2
+:fghthistuc:00010000:0100B00:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
+:fghthistuc:00000001:01005DD:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:fghthistuc:00010001:0100B00:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+
 ; [ Fighting Layer (Asia, FTL3/VER.A) ]
 :fgtlayer:00000000:1F083900:00000009:FFFFFFFF:Infinite Credits
 :fgtlayer:00000000:00335430:00000063:FFFFFFFF:Infinite Time
@@ -51845,45 +51884,6 @@
 :fghtbskt:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :fghtbskt:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :fghtbskt:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Fighter's History (World ver 43-07) ]
-:fghthist:00000000:0100184:00000063:FFFFFFFF:Infinite Credits
-:fghthist:00000000:01009E5:00000063:FFFFFFFF:Infinite Time
-:fghthist:00000001:01009E5:00000000:FFFFFFFF:Finish this Round Now!
-:fghthist:00000000:01005DC:000000FF:FFFFFFFF:Infinite Energy PL1
-:fghthist:00010000:0100A00:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
-:fghthist:00000001:01005DC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:fghthist:00010001:0100A00:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:fghthist:00000000:01005DD:000000FF:FFFFFFFF:Infinite Energy PL2
-:fghthist:00010000:0100B00:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
-:fghthist:00000001:01005DD:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:fghthist:00010001:0100B00:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-
-; [ Fighter's History (US ver 42-05, alternate hardware ) ]
-:fghthsta:00000000:0100184:00000063:FFFFFFFF:Infinite Credits
-:fghthsta:00000000:01009E5:00000063:FFFFFFFF:Infinite Time
-:fghthsta:00000001:01009E5:00000000:FFFFFFFF:Finish this Round Now!
-:fghthsta:00000000:01005DC:000000FF:FFFFFFFF:Infinite Energy PL1
-:fghthsta:00010000:0100A00:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
-:fghthsta:00000001:01005DC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:fghthsta:00010001:0100A00:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:fghthsta:00000000:01005DD:000000FF:FFFFFFFF:Infinite Energy PL2
-:fghthsta:00010000:0100B00:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
-:fghthsta:00000001:01005DD:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:fghthsta:00010001:0100B00:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-
-; [ Fighter's History (US ver 42-03) ]
-:fghthstu:00000000:0100184:00000063:FFFFFFFF:Infinite Credits
-:fghthstu:00000000:01009E5:00000063:FFFFFFFF:Infinite Time
-:fghthstu:00000001:01009E5:00000000:FFFFFFFF:Finish this Round Now!
-:fghthstu:00000000:01005DC:000000FF:FFFFFFFF:Infinite Energy PL1
-:fghthstu:00010000:0100A00:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
-:fghthstu:00000001:01005DC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:fghthstu:00010001:0100A00:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:fghthstu:00000000:01005DD:000000FF:FFFFFFFF:Infinite Energy PL2
-:fghthstu:00010000:0100B00:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
-:fghthstu:00000001:01005DD:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:fghthstu:00010001:0100B00:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
 
 ; [ Field Goal ]
 :fgoal:00000000:0018:00000099:FFFFFFFF:Infinite Credits
@@ -203850,7 +203850,7 @@
 ;fatfurspa=fatfursp
 ;fcrash=ffight=ffightj=ffightj1=ffightu=ffightua
 ;ffantasa=ffantasy=hippodrm
-;fghthist=fghthsta=fghthstu
+;fghthist=fghthista=fghthistub=fghthistuc
 ;fgoal=fgoala
 ;fhawk=fhawkj
 ;fieldday=undoukai
