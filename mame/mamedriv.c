@@ -750,7 +750,7 @@ const game_driver * const drivers[] =
 	DRIVER( burnforc )	/* (c) 1989 (Japan) */
 	DRIVER( burnfrco )	/* (c) 1989 (Japan) */
 	DRIVER( marvland )	/* (c) 1989 (US) */
-	DRIVER( marvlanj )	/* (c) 1989 (Japan) */
+	DRIVER( marvlandup )	/* (c) 1989 (US) */
 	DRIVER( kyukaidk )	/* (c) 1990 (Japan) */
 	DRIVER( kyukaido )	/* (c) 1990 (Japan) */
 	DRIVER( dsaber )	/* (c) 1990 */

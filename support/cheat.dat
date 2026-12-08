@@ -2520,6 +2520,16 @@
 ; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
 :maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
 
+; [ Marvel Land (Japan) ]
+:marvland:00000000:40AB18:0000001B:FFFFFFFF:Infinite Time
+:marvland:00000000:40900B:00000004:FFFFFFFF:Infinite Lives PL1
+:marvland:00000000:40904B:00000004:FFFFFFFF:Infinite Lives PL2
+:marvland:60000000:000000:00000000:00000000:[Invincibility causes player]
+:marvland:60000000:000000:00000000:00000000:[to flicker and vanish at   ]
+:marvland:60000000:000000:00000000:00000000:[times.                     ]
+:marvland:00000000:100079:0000004E:FFFFFFFF:Invincibility
+:marvland:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
+
 ; [ Millpac (bootleg of Centipede) ]
 :millpac:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :millpac:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -90558,26 +90568,6 @@
 ; [ Marvin's Maze ]
 :marvins:00000000:D565:0000000A:FFFFFFFF:Infinite Lives
 :marvins:20800000:1FC0:00000018:FFFFFFFF:Invincibility
-
-; [ Marvel Land (US) ]
-:marvland:00000000:40AB18:0000001B:FFFFFFFF:Infinite Time
-:marvland:00000000:40900B:00000004:FFFFFFFF:Infinite Lives PL1
-:marvland:00000000:40904B:00000004:FFFFFFFF:Infinite Lives PL2
-:marvland:60000000:000000:00000000:00000000:[Invincibility causes player]
-:marvland:60000000:000000:00000000:00000000:[to flicker and vanish at   ]
-:marvland:60000000:000000:00000000:00000000:[times.                     ]
-:marvland:00000000:100079:0000004E:FFFFFFFF:Invincibility
-:marvland:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
-
-; [ Marvel Land (Japan) ]
-:marvlanj:00000000:40AB18:0000001B:FFFFFFFF:Infinite Time
-:marvlanj:00000000:40900B:00000004:FFFFFFFF:Infinite Lives PL1
-:marvlanj:00000000:40904B:00000004:FFFFFFFF:Infinite Lives PL2
-:marvlanj:60000000:000000:00000000:00000000:[Invincibility causes player]
-:marvlanj:60000000:000000:00000000:00000000:[to flicker and vanish at   ]
-:marvlanj:60000000:000000:00000000:00000000:[times.                     ]
-:marvlanj:00000000:100079:0000004E:FFFFFFFF:Invincibility
-:marvlanj:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
 ; [ Masao ]
 :masao:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
@@ -204421,7 +204411,7 @@
 ;mappy=mappyj
 ;marble=marble2=marble3=marble4
 ;mario=mariojp=masao=pestplce
-;marvland=marvlanj
+;marvland=marvlandup
 ;mastboy=mastboyi (unchecked relationship)
 ;masterw=masterwu
 ;matchit2=shisen2
