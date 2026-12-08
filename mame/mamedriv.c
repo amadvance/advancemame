@@ -1856,6 +1856,7 @@ const game_driver * const drivers[] =
 	DRIVER( jpopnics )
 	DRIVER( plumppop )	/* A98 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( extrmatn )	/* B06 (c) 1987 World Games */
+	DRIVER( extrmatnu )	/* B06 (c) 1987 World Games */
 	DRIVER( arknoid2 )	/* B08 (c) 1987 Taito Corporation Japan (World) */
 	DRIVER( arknid2u )	/* B08 (c) 1987 Taito America Corporation + Romstar license (US) */
 	DRIVER( arknid2j )	/* B08 (c) 1987 Taito Corporation (Japan) */
