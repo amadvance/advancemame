@@ -147052,14 +147052,14 @@
 :rocnrope:00000000:509B:00000099:FFFFFFFF:Infinite Bonus
 
 ; [ Roc'n Rope (Kosuka) ]
-:rocnropk:00000000:50C0:0000000A:FFFFFFFF:Infinite Lives
-:rocnropk:00000000:51C0:00000002:FFFFFFFF:Invulnerable to enemies
-:rocnropk:60000000:0000:00000000:00000000:[Take care with the sprite  ]
-:rocnropk:60000000:0000:00000000:00000000:[collision cheat - if you   ]
-:rocnropk:60000000:0000:00000000:00000000:[fall you must turn it OFF  ]
-:rocnropk:60000000:0000:00000000:00000000:[to be able to restart.     ]
-:rocnropk:00000000:5005:00000001:FFFFFFFF:No sprite\sprite collisions
-:rocnropk:00000000:509B:00000099:FFFFFFFF:Infinite Bonus
+:rocnropek:00000000:50C0:0000000A:FFFFFFFF:Infinite Lives
+:rocnropek:00000000:51C0:00000002:FFFFFFFF:Invulnerable to enemies
+:rocnropek:60000000:0000:00000000:00000000:[Take care with the sprite  ]
+:rocnropek:60000000:0000:00000000:00000000:[collision cheat - if you   ]
+:rocnropek:60000000:0000:00000000:00000000:[fall you must turn it OFF  ]
+:rocnropek:60000000:0000:00000000:00000000:[to be able to restart.     ]
+:rocnropek:00000000:5005:00000001:FFFFFFFF:No sprite\sprite collisions
+:rocnropek:00000000:509B:00000099:FFFFFFFF:Infinite Bonus
 
 ; [ Rod-Land (World) ]
 :rodland:00000001:F3047:00000002:FFFFFFFF:Enable Alternate Game:Different Title, Levels, Characters, Story, Bosses etc. Same as "Down,Down,Down" after inserting coin except you get to see Different Title and Attract this way!
@@ -204330,7 +204330,7 @@
 ;robowres=robowresb
 ;rockn=rockna
 ;rockragea=rockrage=rockragej
-;rocnrope=rocnropk
+;rocnrope=rocnropek
 ;rodland~(rodlandj=rodlandjb)
 ;rohga=rohga1=rohga2~=(rohgah=rohgau) (Rapid Fire and Select Mission addresses different)
 ;rollerg=rollergj
