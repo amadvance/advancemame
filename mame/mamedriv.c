@@ -1396,7 +1396,7 @@ const game_driver * const drivers[] =
 	DRIVER( zwackery )	/* (c) 1984 */
 	DRIVER( xenophob )	/* (c) 1987 */
 	DRIVER( spyhunt2 )	/* (c) 1987 */
-	DRIVER( spyhnt2a )	/* (c) 1987 */
+	DRIVER( spyhunt2a )	/* (c) 1987 */
 	DRIVER( blasted )	/* (c) 1988 */
 	DRIVER( archrivl )	/* (c) 1989 */
 	DRIVER( archrivla )	/* (c) 1989 */
