@@ -3504,6 +3504,22 @@
 :decathlt:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :decathlt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Demolition Derby ]
+:demoderb:00000000:E0B3:00000000:FFFFFFFF:No Damage PL1
+:demoderb:00000000:E121:00000000:FFFFFFFF:No Damage PL2
+:demoderb:00000000:E18F:00000000:FFFFFFFF:No Damage PL3
+:demoderb:00000000:E1FD:00000000:FFFFFFFF:No Damage PL4
+:demoderb:00000000:E0B7:00000040:FFFFFFFF:Recover maximum damage PL1
+:demoderb:00000000:E125:00000040:FFFFFFFF:Recover maximum damage PL2
+:demoderb:00000000:E193:00000040:FFFFFFFF:Recover maximum damage PL3
+:demoderb:00000000:E201:00000040:FFFFFFFF:Recover maximum damage PL4
+
+; [ Demolition Derby (MCR-3 Mono Board Version) ]
+:demoderm:00000000:E0B3:00000000:FFFFFFFF:No Damage PL1
+:demoderm:00000000:E121:00000000:FFFFFFFF:No Damage PL2
+:demoderm:00000000:E0B7:00000040:FFFFFFFF:Recover maximum damage PL1
+:demoderm:00000000:E125:00000040:FFFFFFFF:Recover maximum damage PL2
+
 ; [ Denjin Makai (set 1) ]
 :denjinmk:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :denjinmk:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -46227,22 +46243,6 @@
 :demndrgn:20800000:14FC3:000000C3:FFFFFFFF:Invincibility
 :demndrgn:20810000:15050:00000052:FFFFFFFF:Invincibility (2/2)
 :demndrgn:00101301:0E65D:000003E6:FFFFFFFF:Select Starting Wave:Enable when "Player x" message is displayed
-
-; [ Demolition Derby ]
-:demoderb:00000000:E0B3:00000000:FFFFFFFF:No Damage PL1
-:demoderb:00000000:E121:00000000:FFFFFFFF:No Damage PL2
-:demoderb:00000000:E18F:00000000:FFFFFFFF:No Damage PL3
-:demoderb:00000000:E1FD:00000000:FFFFFFFF:No Damage PL4
-:demoderb:00000000:E0B7:00000040:FFFFFFFF:Recover maximum damage PL1
-:demoderb:00000000:E125:00000040:FFFFFFFF:Recover maximum damage PL2
-:demoderb:00000000:E193:00000040:FFFFFFFF:Recover maximum damage PL3
-:demoderb:00000000:E201:00000040:FFFFFFFF:Recover maximum damage PL4
-
-; [ Demolition Derby (2-Player Mono Board Version) ]
-:demoderm:00000000:E0B3:00000000:FFFFFFFF:No Damage PL1
-:demoderm:00000000:E121:00000000:FFFFFFFF:No Damage PL2
-:demoderm:00000000:E0B7:00000040:FFFFFFFF:Recover maximum damage PL1
-:demoderm:00000000:E125:00000040:FFFFFFFF:Recover maximum damage PL2
 
 ; [ Demon ]
 :demon:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 7
@@ -203754,7 +203754,7 @@
 ;defcmnd=startrkd=zero~=(mayday=maydaya=maydayb)~=defence~=defender~=(defendg=defendw)
 ;defense=sdi=sdib
 ;deltrace=omegrace
-;demoderb~=demoderm
+;demoderb=demoderbc=demoderm
 ;demonwld2=demonwld3=demonwld
 ;depthch=depthv1=subhunt
 ;desterth=grescue=lrescue
