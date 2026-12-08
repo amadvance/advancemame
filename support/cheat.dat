@@ -49286,7 +49286,7 @@
 :dealer:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :dealer:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Death Brade (Japan Rev 2, JM-3) ]
+; [ Death Brade (Japan ver JM-3) ]
 :deathbrd:00000000:10012F:00000099:FFFFFFFF:Infinite Time
 :deathbrd:00000001:100332:00000000:FFFFFFFF:Drain All CPU's Energy Now!
 :deathbrd:00010001:100333:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (2/4)
@@ -112832,7 +112832,7 @@
 :mustangs:00000000:0F512F:00000002:FFFFFFFF:Always Have Maximum Shot Power PL2
 :mustangs:00300000:0F511D:00000000:FFFFFFFF:Rapid Fire PL2
 
-; [ Mutant Fighter (World Rev 4, EM-5) ]
+; [ Mutant Fighter (World ver EM-5) ]
 :mutantf:00000000:10012F:00000099:FFFFFFFF:Infinite Time
 :mutantf:00000001:100332:00000000:FFFFFFFF:Drain All CPU's Energy Now!
 :mutantf:00010001:100333:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (2/4)
@@ -112855,28 +112855,28 @@
 :mutantf:00010001:100294:00000000:FFFFFFFF:Drain All Energy Now! PL2 (3/4)
 :mutantf:00010001:100295:00000000:FFFFFFFF:Drain All Energy Now! PL2 (4/4)
 
-; [ Mutant Fighter (World Rev 3, EM-4) ]
-:mutantfa:00000000:10012F:00000099:FFFFFFFF:Infinite Time
-:mutantfa:00000001:100332:00000000:FFFFFFFF:Drain All CPU's Energy Now!
-:mutantfa:00010001:100333:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (2/4)
-:mutantfa:00010001:100334:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (3/4)
-:mutantfa:00010001:100335:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (4/4)
-:mutantfa:00000000:1001F2:00000002:FFFFFFFF:Infinite Energy PL1
-:mutantfa:00010000:1001F3:00000000:FFFFFFFF:Infinite Energy PL1 (2/4)
-:mutantfa:00010000:1001F4:00000002:FFFFFFFF:Infinite Energy PL1 (3/4)
-:mutantfa:00010000:1001F5:00000000:FFFFFFFF:Infinite Energy PL1 (4/4)
-:mutantfa:00000001:1001F2:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:mutantfa:00010001:1001F3:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/4)
-:mutantfa:00010001:1001F4:00000000:FFFFFFFF:Drain All Energy Now! PL1 (3/4)
-:mutantfa:00010001:1001F5:00000000:FFFFFFFF:Drain All Energy Now! PL1 (4/4)
-:mutantfa:00000000:100292:00000002:FFFFFFFF:Infinite Energy PL2
-:mutantfa:00010000:100293:00000000:FFFFFFFF:Infinite Energy PL2 (2/4)
-:mutantfa:00010000:100294:00000002:FFFFFFFF:Infinite Energy PL2 (3/4)
-:mutantfa:00010000:100295:00000000:FFFFFFFF:Infinite Energy PL2 (4/4)
-:mutantfa:00000001:100292:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:mutantfa:00010001:100293:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/4)
-:mutantfa:00010001:100294:00000000:FFFFFFFF:Drain All Energy Now! PL2 (3/4)
-:mutantfa:00010001:100295:00000000:FFFFFFFF:Drain All Energy Now! PL2 (4/4)
+; [ Mutant Fighter (World ver EM-4) ]
+:mutantf4:00000000:10012F:00000099:FFFFFFFF:Infinite Time
+:mutantf4:00000001:100332:00000000:FFFFFFFF:Drain All CPU's Energy Now!
+:mutantf4:00010001:100333:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (2/4)
+:mutantf4:00010001:100334:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (3/4)
+:mutantf4:00010001:100335:00000000:FFFFFFFF:Drain All CPU's Energy Now!  (4/4)
+:mutantf4:00000000:1001F2:00000002:FFFFFFFF:Infinite Energy PL1
+:mutantf4:00010000:1001F3:00000000:FFFFFFFF:Infinite Energy PL1 (2/4)
+:mutantf4:00010000:1001F4:00000002:FFFFFFFF:Infinite Energy PL1 (3/4)
+:mutantf4:00010000:1001F5:00000000:FFFFFFFF:Infinite Energy PL1 (4/4)
+:mutantf4:00000001:1001F2:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:mutantf4:00010001:1001F3:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/4)
+:mutantf4:00010001:1001F4:00000000:FFFFFFFF:Drain All Energy Now! PL1 (3/4)
+:mutantf4:00010001:1001F5:00000000:FFFFFFFF:Drain All Energy Now! PL1 (4/4)
+:mutantf4:00000000:100292:00000002:FFFFFFFF:Infinite Energy PL2
+:mutantf4:00010000:100293:00000000:FFFFFFFF:Infinite Energy PL2 (2/4)
+:mutantf4:00010000:100294:00000002:FFFFFFFF:Infinite Energy PL2 (3/4)
+:mutantf4:00010000:100295:00000000:FFFFFFFF:Infinite Energy PL2 (4/4)
+:mutantf4:00000001:100292:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:mutantf4:00010001:100293:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/4)
+:mutantf4:00010001:100294:00000000:FFFFFFFF:Drain All Energy Now! PL2 (3/4)
+:mutantf4:00010001:100295:00000000:FFFFFFFF:Drain All Energy Now! PL2 (4/4)
 
 ; [ Mutation Nation (NGM-014 ~ NGH-014) ]
 :mutnat:00000000:101562:00000063:FFFFFFFF:Infinite Time
@@ -203688,7 +203688,7 @@
 ;ddux=ddux1=dduxbl  (unchecked relationships)
 ;deadang~ghunters
 ;deadconxj=deadconx
-;deathbrd=mutantf=mutantfa
+;deathbrd=mutantf=mutantf4
 ;defcmnd=startrkd=zero~=(mayday=maydaya=maydayb)~=defence~=defender~=(defendg=defendw)
 ;defense=sdi=sdib
 ;deltrace=omegrace
