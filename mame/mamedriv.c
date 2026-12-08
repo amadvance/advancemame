@@ -6301,7 +6301,7 @@ const game_driver * const drivers[] =
 	DRIVER( equitess )	/* (c) 1984 Alpha Denshi Co./Sega */
 	DRIVER( gekisou )	/* (c) 1985 Eastern */
 	DRIVER( bullfgtr )	/* (c) 1984 Alpha Denshi Co. */
-	DRIVER( bullfgts )	/* (c) 1984 Alpha Denshi Co./Sega */
+	DRIVER( bullfgtrs )	/* (c) 1984 Alpha Denshi Co./Sega */
 	DRIVER( kouyakyu )	/* (c) 1985 Alpha Denshi Co. */
 	DRIVER( splndrbt )	/* (c) 1985 Alpha Denshi Co. */
 	DRIVER( splndrbt2 )	/* (c) 1985 Alpha Denshi Co. */
