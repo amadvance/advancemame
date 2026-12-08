@@ -313,7 +313,7 @@ ROM_START( skyfox )
 	ROM_LOAD( "sfoxbprm.bin", 0x200, 0x100, CRC(60d2ab41) SHA1(e58a54f2aaee5c07136d5437e513d61fb18fbd9f) )	/* B */
 ROM_END
 
-ROM_START( exerizrb )
+ROM_START( exerizerb )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )		/* Main Z80 Code */
 	ROM_LOAD( "1-a",         0x00000, 0x8000, CRC(5df72a5d) SHA1(ca35ac06f3702fd650a584da2f442fbc61c00fce) )
 	ROM_LOAD( "skyfox2.bin", 0x08000, 0x8000, CRC(e15e0263) SHA1(005934327834aed46b17161aef82117ee508e9c4) )	/* 1-b */
@@ -364,4 +364,4 @@ DRIVER_INIT( skyfox )
 
 
 GAME( 1987, skyfox,   0,      skyfox, skyfox, skyfox, ROT90, "Jaleco (Nichibutsu USA license)", "Sky Fox" , 0 )
-GAME( 1987, exerizrb, skyfox, skyfox, skyfox, skyfox, ROT90, "Jaleco", "Exerizer (Japan) (bootleg)", 0 )
+GAME( 1987, exerizerb, skyfox, skyfox, skyfox, skyfox, ROT90, "Jaleco", "Exerizer (bootleg)", 0 )

@@ -6931,7 +6931,7 @@ const game_driver * const drivers[] =
 	DRIVER( ginganin )	/* (c) 1987 Jaleco */
 	DRIVER( ginganina )	/* (c) 1987 Jaleco */
 	DRIVER( skyfox )	/* (c) 1987 Jaleco + Nichibutsu USA license */
-	DRIVER( exerizrb )	/* bootleg */
+	DRIVER( exerizerb )	/* bootleg */
 	DRIVER( nhomerun )	/* (c) 1988 Jaleco */
 	DRIVER( homerun )	/* (c) 1988 Jaleco */
 	DRIVER( dynashot )
