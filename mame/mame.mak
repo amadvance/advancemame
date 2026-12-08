@@ -417,6 +417,7 @@ $(OBJ)/shared.a: \
 	$(OBJ)/machine/ticket.o \
 	$(OBJ)/machine/timekpr.o \
 	$(OBJ)/machine/tmp68301.o \
+	$(OBJ)/machine/wd33c93.o \
 	$(OBJ)/machine/z80ctc.o \
 	$(OBJ)/machine/z80pio.o \
 	$(OBJ)/machine/z80sio.o \

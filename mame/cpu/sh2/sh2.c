@@ -145,6 +145,7 @@ typedef struct {
 	int is_slave, cpu_number, program_peripherals;
 
 	void (*ftcsr_read_callback)(UINT32 data);
+	UINT32 (*dma_kludge)(UINT32 src, UINT32 dst, UINT32 data, int size);
 
 	UINT8** jit_rpage; /* sh2jit.c: this CPU's page tables for direct reads and writes */
 	UINT8** jit_wpage;
@@ -186,6 +187,12 @@ static void sh2_timer_callback(int data);
 #define M 0x00000200
 
 #define AM 0x07ffffff
+
+/*
+ * opcode fetches keep the 0xc0000000 area, the cache data array the
+ * CPS-3 BIOS copies code to and runs from, as in MAME
+ */
+#define FETCH_AM 0xc7ffffff
 
 #define FLAGS (M | Q | I | S | T)
 
@@ -335,7 +342,7 @@ INLINE void sh2_exception(const char* message, int irqline)
 
 	/* fetch PC */
 	sh2.pc = RL(sh2.vbr + vector * 4);
-	change_pc(sh2.pc & AM);
+	change_pc(sh2.pc & FETCH_AM);
 }
 
 #define CHECK_PENDING_IRQ(message)                              \
@@ -499,7 +506,7 @@ INLINE void BF(UINT32 d)
 	if ((sh2.sr & T) == 0) {
 		INT32 disp = ((INT32)d << 24) >> 24;
 		sh2.pc = sh2.ea = sh2.pc + disp * 2 + 2;
-		change_pc(sh2.pc & AM);
+		change_pc(sh2.pc & FETCH_AM);
 		sh2_icount -= 2;
 	}
 }
@@ -530,7 +537,7 @@ INLINE void BRA(UINT32 d)
 
 #if BUSY_LOOP_HACKS
 	if (disp == -2) {
-		UINT32 next_opcode = RW(sh2.ppc & AM);
+		UINT32 next_opcode = RW(sh2.ppc & FETCH_AM);
 		/*
 		 * BRA  $
 		 * NOP
@@ -594,7 +601,7 @@ INLINE void BT(UINT32 d)
 	if ((sh2.sr & T) != 0) {
 		INT32 disp = ((INT32)d << 24) >> 24;
 		sh2.pc = sh2.ea = sh2.pc + disp * 2 + 2;
-		change_pc(sh2.pc & AM);
+		change_pc(sh2.pc & FETCH_AM);
 		sh2_icount -= 2;
 	}
 }
@@ -965,7 +972,7 @@ INLINE void DT(UINT32 n)
 		sh2.sr &= ~T;
 #if BUSY_LOOP_HACKS
 	{
-		UINT32 next_opcode = RW(sh2.ppc & AM);
+		UINT32 next_opcode = RW(sh2.ppc & FETCH_AM);
 		/*
 		 * DT   Rn
 		 * BF   $-2
@@ -2100,7 +2107,7 @@ INLINE void TRAPA(UINT32 i)
 	WL(sh2.r[15], sh2.pc);
 
 	sh2.pc = RL(sh2.ea);
-	change_pc(sh2.pc & AM);
+	change_pc(sh2.pc & FETCH_AM);
 
 	sh2_icount -= 7;
 }
@@ -2523,10 +2530,10 @@ INLINE void sh2_step(void)
 {
 	UINT32 fetch = sh2.delay ? sh2.delay : sh2.pc;
 	/* SH7014 firmware can execute from its on-chip RAM at the top of the bus. */
-	UINT32 opcode = sh2.program_peripherals ? RW(fetch) : cpu_readop16(WORD_XOR_BE(fetch & AM));
+	UINT32 opcode = sh2.program_peripherals ? RW(fetch) : cpu_readop16(WORD_XOR_BE(fetch & FETCH_AM));
 
 	if (sh2.delay) {
-		change_pc(sh2.pc & AM);
+		change_pc(sh2.pc & FETCH_AM);
 		sh2.pc -= 2;
 	}
 
@@ -2556,6 +2563,7 @@ static void sh2_reset(void)
 	const UINT8* save_frt_shift = sh2.frt_shift;
 
 	void (*f)(UINT32 data);
+	UINT32 (*dma_kludge)(UINT32 src, UINT32 dst, UINT32 data, int size);
 	int (*save_irqcallback)(int);
 
 	cpunum = sh2.cpu_number;
@@ -2565,6 +2573,7 @@ static void sh2_reset(void)
 	tsaved1 = sh2.dma_timer[1];
 
 	f = sh2.ftcsr_read_callback;
+	dma_kludge = sh2.dma_kludge;
 	save_irqcallback = sh2.irq_callback;
 	save_is_slave = sh2.is_slave;
 	save_program_peripherals = sh2.program_peripherals;
@@ -2573,6 +2582,7 @@ static void sh2_reset(void)
 	sh2.program_peripherals = save_program_peripherals;
 	sh2.frt_shift = save_frt_shift;
 	sh2.ftcsr_read_callback = f;
+	sh2.dma_kludge = dma_kludge;
 	sh2.irq_callback = save_irqcallback;
 
 	sh2.timer = tsave;
@@ -2589,7 +2599,7 @@ static void sh2_reset(void)
 	sh2.pc = RL(0);
 	sh2.r[15] = RL(4);
 	sh2.sr = I;
-	change_pc(sh2.pc & AM);
+	change_pc(sh2.pc & FETCH_AM);
 
 	sh2.internal_irq_level = -1;
 }
@@ -2777,6 +2787,17 @@ static void sh2_dmac_callback(int dma)
 	cpuintrf_pop_context();
 }
 
+/*
+ * value read by the DMA: CPS-3 replaces it, as the DMA of its custom SH-2
+ * reads the BIOS and the flash ROMs bypassing the decryption
+ */
+static UINT32 sh2_dma_read(UINT32 src, UINT32 dst, UINT32 data, int size)
+{
+	if (sh2.dma_kludge)
+		return sh2.dma_kludge(src, dst, data, size);
+	return data;
+}
+
 static void sh2_dmac_check(int dma)
 {
 	if (sh2.m[0x63 + 4 * dma] & sh2.m[0x6c] & 1) {
@@ -2811,7 +2832,7 @@ static void sh2_dmac_check(int dma)
 						src--;
 					if (incd == 2)
 						dst--;
-					program_write_byte_32be(dst, program_read_byte_32be(src));
+					program_write_byte_32be(dst, sh2_dma_read(src, dst, program_read_byte_32be(src), 0));
 					SH2JIT_STORE(dst, 1);
 					if (incs == 1)
 						src++;
@@ -2827,7 +2848,7 @@ static void sh2_dmac_check(int dma)
 						src -= 2;
 					if (incd == 2)
 						dst -= 2;
-					program_write_word_32be(dst, program_read_word_32be(src));
+					program_write_word_32be(dst, sh2_dma_read(src, dst, program_read_word_32be(src), 1));
 					SH2JIT_STORE(dst, 2);
 					if (incs == 1)
 						src += 2;
@@ -2843,7 +2864,7 @@ static void sh2_dmac_check(int dma)
 						src -= 4;
 					if (incd == 2)
 						dst -= 4;
-					program_write_dword_32be(dst, program_read_dword_32be(src));
+					program_write_dword_32be(dst, sh2_dma_read(src, dst, program_read_dword_32be(src), 2));
 					SH2JIT_STORE(dst, 4);
 					if (incs == 1)
 						src += 4;
@@ -2859,10 +2880,10 @@ static void sh2_dmac_check(int dma)
 				for (; count > 0; count -= 4) {
 					if (incd == 2)
 						dst -= 16;
-					program_write_dword_32be(dst, program_read_dword_32be(src));
-					program_write_dword_32be(dst + 4, program_read_dword_32be(src + 4));
-					program_write_dword_32be(dst + 8, program_read_dword_32be(src + 8));
-					program_write_dword_32be(dst + 12, program_read_dword_32be(src + 12));
+					program_write_dword_32be(dst, sh2_dma_read(src, dst, program_read_dword_32be(src), 2));
+					program_write_dword_32be(dst + 4, sh2_dma_read(src + 4, dst + 4, program_read_dword_32be(src + 4), 2));
+					program_write_dword_32be(dst + 8, sh2_dma_read(src + 8, dst + 8, program_read_dword_32be(src + 8), 2));
+					program_write_dword_32be(dst + 12, sh2_dma_read(src + 12, dst + 12, program_read_dword_32be(src + 12), 2));
 					SH2JIT_STORE(dst, 16);
 					src += 16;
 					if (incd == 1)
@@ -3187,6 +3208,7 @@ static void sh2_init(int index, int clock, const void* config, int (*irqcallback
 	sh2.program_peripherals = conf && (conf->flags & SH2_CONFIG_PROGRAM_PERIPHERALS);
 	sh2.frt_shift = conf && (conf->flags & SH2_CONFIG_FRT_DIV128_AS_DIV8) ?
 		frt_shift_div128_as_div8 : frt_shift;
+	sh2.dma_kludge = conf ? conf->dma_kludge : 0;
 	sh2.cpu_number = index;
 	sh2.irq_callback = irqcallback;
 

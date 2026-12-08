@@ -27,10 +27,6 @@
  *
  * Fix backgrounds - palettes, zooming, linescroll, see 'write custom rendering'
  *
- * Emulate CD-Controller (not too important right now, games can be run as no-cd)  Note, due to the
- * flash roms region being split over 4 interleaved regions this will require a bit of code to copy
- * anything written to the flash roms into an area we can map opbase to.
- *
  * update to use Nicola's newer decryption function
  *
  * Capcom CP SYSTEM III Hardware Overview
@@ -297,6 +293,7 @@
 
 #include "driver.h"
 #include "machine/intelfsh.h"
+#include "machine/wd33c93.h"
 #include "cpu/sh2/sh2.h"
 #include "streams.h"
 #include "sound/custom.h"
@@ -632,35 +629,6 @@ static UINT32 cps3_mask(UINT32 address, UINT32 key1, UINT32 key2)
 	return val | (val << 16);
 }
 
-struct game_keys2
-{
-	const char *name;             /* game driver name */
-	const UINT32 keys[2];
-	int isSpecial;
-};
-
-static const struct game_keys2 keys_table2[] =
-{
-	/* name         key1       key2 */
-	{ "jojo",     { 0x02203ee3, 0x01301972 },0 },
-	{ "jojojr2",     { 0x02203ee3, 0x01301972 },0 },
-	{ "jojojr1",  { 0x02203ee3, 0x01301972 },0 },
-	{ "jojoba",   { 0x23323ee3, 0x03021972 },0 },
-	{ "jojobanr2",   { 0x23323ee3, 0x03021972 },0 },
-	{ "jojobajr2",  { 0x23323ee3, 0x03021972 },0 },
-	{ "sfiii",    { 0xb5fe053e, 0xfc03925a },0 },
-	{ "sfiiij",    { 0xb5fe053e, 0xfc03925a },0 },
-	{ "sfiii2",   { 0x00000000, 0x00000000 },1 },
-	{ "sfiii2j",   { 0x00000000, 0x00000000 },1 },
-	{ "sfiii3",   { 0xa55432b4, 0x0c129981 },0 },
-	{ "sfiii3ur1",   { 0xa55432b4, 0x0c129981 },0 },
-	{ "sfiii3u",  { 0xa55432b4, 0x0c129981 },0 },
-	{ "sfiii4n",  { 0xa55432b4, 0x0c129981 },0 },
-	{ "redearth",  { 0x9e300ab1, 0xa175b82c },0 },
-	{ "warzard",  { 0x9e300ab1, 0xa175b82c },0 },
-	{ 0 }	/* end of table */
-};
-
 static void cps3_stream_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
 {
 	int i;
@@ -788,56 +756,25 @@ void cps3_decrypt_bios(void)
 		UINT32 dword = coderegion[i/4];
 		UINT32 xormask = cps3_mask(i, cps3_key1, cps3_key2);
 
-		/* a bit of a hack, don't decrypt the FLASH commands which are transfered by SH2 DMA */
-		if (((i<0x1ff00) || (i>0x1ff6b)) && (i<0x20000) )
-		{
-			decrypted_bios[i/4] = dword ^ xormask;
-		}
-		else
-		{
-			decrypted_bios[i/4] = dword;
-		}
+		/* the SH-2 DMA reads the flash commands undecrypted, see cps3_dma_kludge() */
+		decrypted_bios[i/4] = dword ^ xormask;
 	}
 }
 
+/* filled with the flash roms by copy_from_flash() */
 void cps3_decrypt_gamerom(void)
 {
-	int i;
-	UINT32 *coderegion = (UINT32*)memory_region(REGION_USER4);
-
 	decrypted_gamerom = auto_malloc(0x1000000);
-
-	for (i=0;i<0x1000000;i+=4)
-	{
-		UINT32 dword = coderegion[i/4];
-		UINT32 xormask = cps3_mask(i+0x6000000, cps3_key1, cps3_key2);
-		decrypted_gamerom[i/4] = dword ^ xormask;
-	}
 }
 
 
-DRIVER_INIT( cps3crpt )
+static void cps3_init(UINT32 key1, UINT32 key2, int isSpecial)
 {
-	const char *gamename = Machine->gamedrv->name;
-	const struct game_keys2 *k = &keys_table2[0];
 	int i;
 
-	cps3_key1 = -1;
-	cps3_key2 = -1;
-	cps3_isSpecial = -1;
-
-	while (k->name)
-	{
-		if (strcmp(k->name, gamename) == 0)
-		{
-			/* we have a proper key set the global variables to it (so that we can decrypt code in ram etc.) */
-			cps3_key1 = k->keys[0];
-			cps3_key2 = k->keys[1];
-			cps3_isSpecial = k->isSpecial;
-			break;
-		}
-		++k;
-	}
+	cps3_key1 = key1;
+	cps3_key2 = key2;
+	cps3_isSpecial = isSpecial;
 
 	cps3_decrypt_bios();
 	cps3_decrypt_gamerom();
@@ -1558,105 +1495,116 @@ WRITE32_HANDLER( cram_data_w )
 READ32_HANDLER( cps3_gfxflash_r )
 {
 	UINT32 result = 0;
+	int flash1 = 8;
+	int flash2 = 9;
+	if (cram_gfxflash_bank&1) offset += 0x200000/4;
 
-	if(DEBUG_PRINTF) printf("gfxflash_r\n");
+	flash1 += cram_gfxflash_bank&0x3e;
+	flash2 += cram_gfxflash_bank&0x3e;
 
 	if (!(mem_mask & 0xff000000))	/* GFX Flash 1 */
-	{
-		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1));
-		result |= intelflash_read(8, (offset<<1) ) << 24;
-	}
+		result |= intelflash_read(flash1, (offset<<1) ) << 24;
 	if (!(mem_mask & 0x00ff0000))	/* GFX Flash 2 */
-	{
-		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1));
-		result |= intelflash_read(9, (offset<<1) ) << 16;
-	}
+		result |= intelflash_read(flash2, (offset<<1) ) << 16;
 	if (!(mem_mask & 0x0000ff00))	/* GFX Flash 1 */
-	{
-		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1)+1);
-		result |= intelflash_read(8, (offset<<1)+0x1 ) << 8;
-	}
+		result |= intelflash_read(flash1, (offset<<1)+0x1 ) << 8;
 	if (!(mem_mask & 0x000000ff))	/* GFX Flash 2 */
-	{
-		logerror("read GFX flash chip 1 addr %02x\n", (offset<<1)+1);
-		result |= intelflash_read(9, (offset<<1)+0x1 ) << 0;
-	}
-
-	printf("read GFX flash chips addr %02x returning %08x mem_mask %08x crambank %08x gfxbank %08x\n", offset*2, result,mem_mask,  cram_bank, cram_gfxflash_bank  );
+		result |= intelflash_read(flash2, (offset<<1)+0x1 ) << 0;
 
 	return result;
 }
 
 WRITE32_HANDLER( cps3_gfxflash_w )
 {
-
 	int command;
+	int flash1 = 8;
+	int flash2 = 9;
+	if (cram_gfxflash_bank&1) offset += 0x200000/4;
 
-	if(DEBUG_PRINTF) printf("cps3_gfxflash_w %08x %08x %08x\n", offset *2, data, mem_mask);
-
+	flash1 += cram_gfxflash_bank&0x3e;
+	flash2 += cram_gfxflash_bank&0x3e;
 
 	if (!(mem_mask & 0xff000000))	/* GFX Flash 1 */
 	{
 		command = (data >> 24) & 0xff;
-		logerror("write to GFX flash chip 1 addr %02x cmd %02x\n", (offset<<1), command);
-		intelflash_write(8, (offset<<1), command);
+		intelflash_write(flash1, (offset<<1), command);
 	}
 	if (!(mem_mask & 0x00ff0000))	/* GFX Flash 2 */
 	{
 		command = (data >> 16) & 0xff;
-		logerror("write to GFX flash chip 2 addr %02x cmd %02x\n", (offset<<1), command);
-		intelflash_write(9, (offset<<1), command);
+		intelflash_write(flash2, (offset<<1), command);
 	}
 	if (!(mem_mask & 0x0000ff00))	/* GFX Flash 1 */
 	{
 		command = (data >> 8) & 0xff;
-		logerror("write to GFX flash chip 1 addr %02x cmd %02x\n", (offset<<1)+1, command);
-		intelflash_write(8, (offset<<1)+0x1, command);
+		intelflash_write(flash1, (offset<<1)+0x1, command);
 	}
 	if (!(mem_mask & 0x000000ff))	/* GFX Flash 2 */
 	{
 		command = (data >> 0) & 0xff;
-		logerror("write to GFX flash chip 2 addr %02x cmd %02x\n", (offset<<1)+1, command);
-		intelflash_write(9, (offset<<1)+0x1, command);
+		intelflash_write(flash2, (offset<<1)+0x1, command);
+	}
+
+	/*
+	 * make a copy in the linear memory region used for drawing and sound,
+	 * as the data stored in the interleaved flash roms isn't directly usable
+	 */
+	{
+		UINT32* romdata = (UINT32*)memory_region(REGION_USER5);
+		int real_offset = 0;
+		UINT32 newdata;
+		UINT8* ptr1 = intelflash_getmemptr(flash1);
+		UINT8* ptr2 = intelflash_getmemptr(flash2);
+
+		real_offset = ((cram_gfxflash_bank&0x3e) * 0x200000) + offset*4;
+
+		newdata =((ptr1[((offset*2)&0xfffffffe)+0]<<8) |
+			      (ptr1[((offset*2)&0xfffffffe)+1]<<24) |
+                  (ptr2[((offset*2)&0xfffffffe)+0]<<0)  |
+                  (ptr2[((offset*2)&0xfffffffe)+1]<<16));
+
+		/* a game may have less graphics than the flash roms can hold */
+		if (real_offset < memory_region_length(REGION_USER5))
+			romdata[real_offset/4] = newdata;
 	}
 }
-
-
 
 UINT32 cps3_flashmain_r(int base, UINT32 offset, UINT32 mem_mask)
 {
 	UINT32 result = 0;
 
 	if (!(mem_mask & 0xff000000))	/* Flash 1 */
-	{
 		result |= (intelflash_read(base+0, offset)<<24);
-	}
 	if (!(mem_mask & 0x00ff0000))	/* Flash 1 */
-	{
 		result |= (intelflash_read(base+1, offset)<<16);
-	}
 	if (!(mem_mask & 0x0000ff00))	/* Flash 1 */
-	{
 		result |= (intelflash_read(base+2, offset)<<8);
-	}
 	if (!(mem_mask & 0x000000ff))	/* Flash 1 */
-	{
 		result |= (intelflash_read(base+3, offset)<<0);
-	}
-
-	if (base==4) logerror("read flash chips addr %02x returning %08x\n", offset*4, result );
 
 	return result;
 }
 
+/*
+ * the flash roms hold the encrypted program, decrypted by the CPU on reads
+ * (sfiii2 has no encrypted data, only the opcodes are encrypted)
+ */
 READ32_HANDLER( cps3_flash1_r )
 {
-	return cps3_flashmain_r(0, offset,mem_mask);
+	UINT32 retvalue = cps3_flashmain_r(0, offset,mem_mask);
+
+	if (cps3_isSpecial) return retvalue;
+
+	return retvalue ^ cps3_mask(0x6000000+offset*4, cps3_key1, cps3_key2);
 }
 
 READ32_HANDLER( cps3_flash2_r )
 {
-	return cps3_flashmain_r(4, offset,mem_mask);
+	UINT32 retvalue = cps3_flashmain_r(4, offset,mem_mask);
+
+	if (cps3_isSpecial) return retvalue;
+
+	return retvalue ^ cps3_mask(0x6800000+offset*4, cps3_key1, cps3_key2);
 }
 
 void cps3_flashmain_w(int base, UINT32 offset, UINT32 data, UINT32 mem_mask)
@@ -1665,28 +1613,54 @@ void cps3_flashmain_w(int base, UINT32 offset, UINT32 data, UINT32 mem_mask)
 	if (!(mem_mask & 0xff000000))	/* Flash 1 */
 	{
 		command = (data >> 24) & 0xff;
-		logerror("write to flash chip %d addr %02x cmd %02x\n", base+0, offset, command);
 		intelflash_write(base+0, offset, command);
 	}
 	if (!(mem_mask & 0x00ff0000))	/* Flash 2 */
 	{
 		command = (data >> 16) & 0xff;
-		logerror("write to flash chip %d addr %02x cmd %02x\n", base+1, offset, command);
 		intelflash_write(base+1, offset, command);
 	}
 	if (!(mem_mask & 0x0000ff00))	/* Flash 2 */
 	{
 		command = (data >> 8) & 0xff;
-		logerror("write to flash chip %d addr %02x cmd %02x\n", base+2, offset, command);
 		intelflash_write(base+2, offset, command);
 	}
 	if (!(mem_mask & 0x000000ff))	/* Flash 2 */
 	{
 		command = (data >> 0) & 0xff;
-		logerror("write to flash chip %d addr %02x cmd %02x\n", base+3, offset, command);
 		intelflash_write(base+3, offset, command);
 	}
+
+	/* copy data into the regions the code is executed from */
+	{
+		UINT32* romdata =  (UINT32*)memory_region(REGION_USER4);
+		UINT32* romdata2 = (UINT32*)decrypted_gamerom;
+		int real_offset = 0;
+		UINT32 newdata;
+		UINT8* ptr1 = intelflash_getmemptr(base+0);
+		UINT8* ptr2 = intelflash_getmemptr(base+1);
+		UINT8* ptr3 = intelflash_getmemptr(base+2);
+		UINT8* ptr4 = intelflash_getmemptr(base+3);
+
+		real_offset = offset * 4;
+
+		if (base==4)
+		{
+			romdata+=0x800000/4;
+			romdata2+=0x800000/4;
+			real_offset += 0x800000;
+		}
+
+		newdata = (ptr1[offset]<<24) |
+			      (ptr2[offset]<<16) |
+                  (ptr3[offset]<<8) |
+                  (ptr4[offset]<<0);
+
+		romdata[offset] = newdata;
+		romdata2[offset] = newdata^cps3_mask(0x6000000+real_offset, cps3_key1, cps3_key2);
+	}
 }
+
 WRITE32_HANDLER( cps3_flash1_w )
 {
 	cps3_flashmain_w(0, offset,data,mem_mask);
@@ -1703,11 +1677,6 @@ WRITE32_HANDLER( cram_gfxflash_bank_w )
 	{
 		cram_gfxflash_bank = (data & 0xffff0000) >> 16;
 		cram_gfxflash_bank-= 0x0002; /* as with sound access etc. first 4 meg is 'special' and skipped */
-	}
-
-	if (ACCESSING_LSB32)
-	{
-		if(DEBUG_PRINTF) printf("cram_gfxflash_bank_LSB_w LSB32 %08x\n",data);
 	}
 }
 
@@ -1801,7 +1770,24 @@ WRITE32_HANDLER( cps3_eeprom_w )
 
 READ32_HANDLER( cps3_cdrom_r )
 {
-	return 0x00000000;
+	UINT32 retval = 0;
+
+	if (ACCESSING_MSB32)
+		retval |= ((UINT16)wd33c93_r(0))<<16;
+
+	if (ACCESSING_LSB32)
+		retval |= (UINT16)wd33c93_r(1);
+
+	return retval;
+}
+
+WRITE32_HANDLER( cps3_cdrom_w )
+{
+	if (ACCESSING_MSB32)
+		wd33c93_w(0,(data & 0x00ff0000)>>16);
+
+	if (ACCESSING_LSB32)
+		wd33c93_w(1,(data & 0x000000ff)>>0);
 }
 
 WRITE32_HANDLER( cps3_ss_bank_base_w )
@@ -2260,7 +2246,7 @@ static ADDRESS_MAP_START( cps3_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x05100000, 0x05100003) AM_WRITE( cps3_irq12_ack_w )
 	AM_RANGE(0x05110000, 0x05110003) AM_WRITE( cps3_irq10_ack_w )
 
-	AM_RANGE(0x05140000, 0x05140003) AM_READ( cps3_cdrom_r )
+	AM_RANGE(0x05140000, 0x05140003) AM_READWRITE( cps3_cdrom_r, cps3_cdrom_w )
 
 	AM_RANGE(0x06000000, 0x067fffff) AM_ROM AM_READWRITE( cps3_flash1_r, cps3_flash1_w ) /* Flash ROMs simm 1 */
 	AM_RANGE(0x06800000, 0x06ffffff) AM_ROM AM_READWRITE( cps3_flash2_r, cps3_flash2_w ) /* Flash ROMs simm 2 */
@@ -2369,26 +2355,10 @@ static INTERRUPT_GEN(cps3_interrupt)
 }
 
 
-struct sh2_config sh2cp_conf_slave  = { 1 };
-
-
 static struct CustomSound_interface custom_interface =
 {
 	cps3_sh_start
 };
-
-
-mame_timer* fastboot_timer;
-
-static void fastboot_timer_callback(int num)
-{
-	UINT32 *rom =  (UINT32*)decrypted_gamerom;
-	if (cps3_isSpecial) rom = (UINT32*)memory_region(REGION_USER4);
-
-	cpunum_set_reg(0,SH2_PC, rom[0]);
-	cpunum_set_reg(0,SH2_R15, rom[1]);
-	cpunum_set_reg(0,SH2_VBR, 0x6000000);
-}
 
 static void cps3_dma10_timer_callback(int num)
 {
@@ -2399,49 +2369,257 @@ static void cps3_dma10_timer_callback(int num)
 	}
 }
 
+/* address of the region byte in the decrypted BIOS, see cps3_reset */
+static UINT32 cps3_region_address;
+
+/* the set installs the game from CD to the flash roms, kept in the NVRAM */
+static int cps3_use_cd;
+
+static SCSIConfigTable dev_table =
+{
+	1,                                      /* 1 SCSI device */
+	{ { SCSI_ID_1, 0, SCSI_DEVICE_CDROM } } /* SCSI ID 1, using CD 0, and it's a CD-ROM */
+};
+
+static struct WD33C93interface scsi_intf =
+{
+	&dev_table,		/* SCSI device table */
+	NULL			/* command completion IRQ */
+};
+
 MACHINE_RESET(cps3_reset)
 {
 	UINT32 *rom = (UINT32*)memory_region ( REGION_USER1 );
 	UINT32 dip = readinputport(2) & 0xf;
 
-	fastboot_timer = timer_alloc(fastboot_timer_callback);
 	cps3_dma10_timer = timer_alloc(cps3_dma10_timer_callback);
 	cps3_dma10_pending = 0;
-	timer_adjust(fastboot_timer,  TIME_NOW, 0, 0);
 
+	if (cps3_use_cd)
+		wd33c93_init(&scsi_intf);
+
+	/* region hack, the region is read from a byte of the BIOS */
 	if (dip)
 	{
-	if(strcmp(Machine->gamedrv->name,"warzard")==0 || strcmp(Machine->gamedrv->name,"redearth")==0)
-		{
-		rom[0x1fed8/4] &= ~0x0000000f; /* region hack */
-		rom[0x1fed8/4] |= dip;
-		}
-	else
-		{
-		rom[0x1fec8/4] &= ~0x0000000f; /* region hack */
-		rom[0x1fec8/4] |= dip;
-		}
+		rom[cps3_region_address/4] &= ~0x0000000f;
+		rom[cps3_region_address/4] |= dip;
 	}
-
 }
 
 #define MASTER_CLOCK	42954500
 
+/* copy the program and graphics roms into the flash roms, for the sets without CD */
+static void precopy_to_flash(void)
+{
+	UINT32* romdata = (UINT32*)memory_region(REGION_USER4);
+	int i;
+
+	for (i=0;i<0x800000;i+=4)
+	{
+		UINT32 data;
+		UINT8* ptr1 = intelflash_getmemptr(0);
+		UINT8* ptr2 = intelflash_getmemptr(1);
+		UINT8* ptr3 = intelflash_getmemptr(2);
+		UINT8* ptr4 = intelflash_getmemptr(3);
+
+		data = romdata[i/4];
+
+		ptr1[i/4] = (data & 0xff000000)>>24;
+		ptr2[i/4] = (data & 0x00ff0000)>>16;
+		ptr3[i/4] = (data & 0x0000ff00)>>8;
+		ptr4[i/4] = (data & 0x000000ff)>>0;
+	}
+
+	for (i=0;i<0x800000;i+=4)
+	{
+		UINT32 data;
+		UINT8* ptr1 = intelflash_getmemptr(4);
+		UINT8* ptr2 = intelflash_getmemptr(5);
+		UINT8* ptr3 = intelflash_getmemptr(6);
+		UINT8* ptr4 = intelflash_getmemptr(7);
+
+		data = romdata[(0x800000+i)/4];
+
+		ptr1[i/4] = (data & 0xff000000)>>24;
+		ptr2[i/4] = (data & 0x00ff0000)>>16;
+		ptr3[i/4] = (data & 0x0000ff00)>>8;
+		ptr4[i/4] = (data & 0x000000ff)>>0;
+	}
+
+	{
+		UINT32 thebase, len = memory_region_length(REGION_USER5);
+		int flashnum = 8;
+
+		romdata = (UINT32*)memory_region(REGION_USER5);
+		for (thebase = 0;thebase < len/2; thebase+=0x200000)
+		{
+			for (i=0;i<0x200000;i+=2)
+			{
+				UINT8* ptr1 = intelflash_getmemptr(flashnum);
+				UINT8* ptr2 = intelflash_getmemptr(flashnum+1);
+				UINT32 dat = romdata[(thebase+i)/2];
+
+				ptr1[i+1] =  (dat&0xff000000)>>24;
+				ptr2[i+1] =  (dat&0x00ff0000)>>16;
+
+				ptr1[i+0] =  (dat&0x0000ff00)>>8;
+				ptr2[i+0] =  (dat&0x000000ff)>>0;
+			}
+			flashnum+=2;
+		}
+	}
+}
+
+/* make a copy of the flash roms in the regions the code is executed and the gfx drawn from */
+static void copy_from_flash(void)
+{
+	UINT32* romdata = (UINT32*)memory_region(REGION_USER4);
+	UINT32* romdata2 = (UINT32*)decrypted_gamerom;
+	int i;
+
+	/* copy + decrypt program roms */
+	for (i=0;i<0x800000;i+=4)
+	{
+		UINT32 data;
+		UINT8* ptr1 = intelflash_getmemptr(0);
+		UINT8* ptr2 = intelflash_getmemptr(1);
+		UINT8* ptr3 = intelflash_getmemptr(2);
+		UINT8* ptr4 = intelflash_getmemptr(3);
+
+		data = ((ptr1[i/4]<<24) | (ptr2[i/4]<<16) | (ptr3[i/4]<<8) | (ptr4[i/4]<<0));
+
+		romdata[i/4] = data;
+		romdata2[i/4] = data ^ cps3_mask(i+0x6000000, cps3_key1, cps3_key2);
+	}
+
+	romdata  += 0x800000/4;
+	romdata2 += 0x800000/4;
+
+	for (i=0;i<0x800000;i+=4)
+	{
+		UINT32 data;
+		UINT8* ptr1 = intelflash_getmemptr(4);
+		UINT8* ptr2 = intelflash_getmemptr(5);
+		UINT8* ptr3 = intelflash_getmemptr(6);
+		UINT8* ptr4 = intelflash_getmemptr(7);
+
+		data = ((ptr1[i/4]<<24) | (ptr2[i/4]<<16) | (ptr3[i/4]<<8) | (ptr4[i/4]<<0));
+
+		romdata[i/4] = data;
+		romdata2[i/4] = data ^ cps3_mask(i+0x6800000, cps3_key1, cps3_key2);
+	}
+
+	/* copy gfx from the flash roms */
+	{
+		UINT32 thebase, len = memory_region_length(REGION_USER5);
+		int flashnum = 8;
+		int countoffset = 0;
+
+		romdata = (UINT32*)memory_region(REGION_USER5);
+		for (thebase = 0;thebase < len/2; thebase+=0x200000)
+		{
+			for (i=0;i<0x200000;i+=2)
+			{
+				UINT8* ptr1 = intelflash_getmemptr(flashnum);
+				UINT8* ptr2 = intelflash_getmemptr(flashnum+1);
+				UINT32 dat = (ptr1[i+0]<<8) |
+					         (ptr1[i+1]<<24) |
+							 (ptr2[i+0]<<0) |
+							 (ptr2[i+1]<<16);
+
+				romdata[countoffset] = dat;
+
+				countoffset++;
+			}
+			flashnum+=2;
+		}
+	}
+}
+
+/*
+ * The sets with CD keep in the NVRAM the flash roms, written by the BIOS
+ * installing the game from the CD, a long operation done only the first
+ * time. The sets without CD have the content of the flash roms in their
+ * ROMs, copied at every start, and keep only the EEPROM.
+ */
 static NVRAM_HANDLER( cps3 )
 {
-	/* ALSO save NVRAMs */
+	int i;
 
 	if (read_or_write)
+	{
 		mame_fwrite(file, cps3_eeprom, 0x400);
-	else if (file)
-		mame_fread(file, cps3_eeprom, 0x400);
+		if (cps3_use_cd)
+			for (i=0;i<48;i++)
+				nvram_handler_intelflash( i, file, read_or_write );
+	}
+	else
+	{
+		if (file)
+		{
+			mame_fread(file, cps3_eeprom, 0x400);
+			if (cps3_use_cd)
+				for (i=0;i<48;i++)
+					nvram_handler_intelflash( i, file, read_or_write );
+		}
+
+		if (!cps3_use_cd)
+			precopy_to_flash();
+
+		copy_from_flash();
+	}
 }
+
+/*
+ * on the actual CPS3 hardware the SH2 DMA bypasses the encryption, as the
+ * reads of the BIOS sending the commands to the flash roms, and of the flash
+ * roms checking their content. Reverse the encryption applied to the reads.
+ */
+static UINT32 cps3_dma_kludge(UINT32 src, UINT32 dst, UINT32 data, int size)
+{
+	int shift = 0;
+
+	if (size==0)
+		shift = (3 - (src & 3)) * 8;
+	else if (size==1)
+		shift = (2 - (src & 2)) * 8;
+
+	data <<= shift;
+
+	if (src<0x80000)
+	{
+		int offs = (src&0x07ffff)>>2;
+		data = data ^ cps3_mask(offs*4, cps3_key1, cps3_key2);
+	}
+	else if (src>=0x6000000 && src<0x6800000)
+	{
+		int offs = (src&0x07fffff)>>2;
+		if (!cps3_isSpecial) data = data ^ cps3_mask(0x6000000+offs*4, cps3_key1, cps3_key2);
+	}
+	else if (src>=0x6800000 && src<0x7000000)
+	{
+		int offs = (src&0x07fffff)>>2;
+		if (!cps3_isSpecial) data = data ^ cps3_mask(0x6800000+offs*4, cps3_key1, cps3_key2);
+	}
+
+	data >>= shift;
+
+	if (size==0)
+		data &= 0xff;
+	else if (size==1)
+		data &= 0xffff;
+
+	return data;
+}
+
+static struct sh2_config sh2_conf_cps3 = { 0, cps3_dma_kludge };
 
 
 static MACHINE_DRIVER_START( cps3 )
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", SH2, 6250000*4) /* external clock is 6.25 Mhz, it sets the intenral multiplier to 4x (this should probably be handled in the core..) */
 	MDRV_CPU_PROGRAM_MAP(cps3_map,0)
+	MDRV_CPU_CONFIG(sh2_conf_cps3)
 	MDRV_CPU_VBLANK_INT(cps3_interrupt,16)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -2475,13 +2653,24 @@ ROM_START( redearth )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "redearth_euro.29f400.u2", 0x000000, 0x080000, CRC(02e0f336) SHA1(acc37e830dfeb9674f5a0fb24f4cc23217ae4ff5) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-wzd-5", 0, SHA1(034c375c3f2f68723eef530b40da909a7be7b556) )
+ROM_END
+
+ROM_START( redearthn )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "redearth_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(7a4f0851) SHA1(660ca716960ec761038e5ad4de636be13b0dddd8) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "redearth-simm1.0", 0x0000000, 0x200000, CRC(cad468f8) SHA1(b3aa4f7d3fae84e8821417ccde9528d3eda2b7a6) )
 	ROM_LOAD32_BYTE( "redearth-simm1.1", 0x0000001, 0x200000, CRC(e9721d89) SHA1(5c63d10bdbce52d50b6dde14d4a0f1369383d656) )
 	ROM_LOAD32_BYTE( "redearth-simm1.2", 0x0000002, 0x200000, CRC(2889ec98) SHA1(a94310eb4777f908d87e9d90969db8504b4140ff) )
 	ROM_LOAD32_BYTE( "redearth-simm1.3", 0x0000003, 0x200000, CRC(5a6cd148) SHA1(d65c6e8378a91828474a16a3bbcd13c4b3b15f13) )
 
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "redearth-simm3.0", 0x0000000, 0x200000, CRC(83350cc5) SHA1(922b1abf80a4a89f35279b66311a7369d3965bd0) )
 	ROM_LOAD16_BYTE( "redearth-simm3.1", 0x0000001, 0x200000, CRC(56734de6) SHA1(75699fa6efe5bec335e4b02e15b3c45726b68fa8) )
 	ROM_LOAD16_BYTE( "redearth-simm3.2", 0x0400000, 0x200000, CRC(800ea0f1) SHA1(33871ab56dc1cd24441389d53e43fb8e43b149d9) )
@@ -2500,81 +2689,127 @@ ROM_START( redearth )
 	ROM_LOAD16_BYTE( "redearth-simm4.7", 0x1c00001, 0x200000, CRC(2449cf3b) SHA1(c60d8042136d74e547f668ad787cae529c42eed9) )
 	ROM_LOAD16_BYTE( "redearth-simm5.0", 0x2000000, 0x200000, CRC(424451b9) SHA1(250fb92254c9e7ff5bc8dbeea5872f8a771dc9bd) )
 	ROM_LOAD16_BYTE( "redearth-simm5.1", 0x2000001, 0x200000, CRC(9b8cb56b) SHA1(2ff1081dc99bb7c2f1e036f4c112137c96b83d23) )
+ROM_END
+
+ROM_START( redearthnr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "redearth_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(7a4f0851) SHA1(660ca716960ec761038e5ad4de636be13b0dddd8) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "redearthr1-simm1.0", 0x0000000, 0x200000, CRC(65bac346) SHA1(6f4ba0c2cae91a37fc97bea5fc8a50aaf6ca6513) )
+	ROM_LOAD32_BYTE( "redearthr1-simm1.1", 0x0000001, 0x200000, CRC(a8ec4aae) SHA1(0012cb6ba630ddd74958f7759de34706bf919338) )
+	ROM_LOAD32_BYTE( "redearthr1-simm1.2", 0x0000002, 0x200000, CRC(2caf8995) SHA1(ca012b6dec0481b043edf9c7e931bd952ec74ebb) )
+	ROM_LOAD32_BYTE( "redearthr1-simm1.3", 0x0000003, 0x200000, CRC(13ebc21d) SHA1(465bdea0633526a8bf07b35495a5311c8bf213d5) )
+
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "redearth-simm3.0", 0x0000000, 0x200000, CRC(83350cc5) SHA1(922b1abf80a4a89f35279b66311a7369d3965bd0) )
+	ROM_LOAD16_BYTE( "redearth-simm3.1", 0x0000001, 0x200000, CRC(56734de6) SHA1(75699fa6efe5bec335e4b02e15b3c45726b68fa8) )
+	ROM_LOAD16_BYTE( "redearth-simm3.2", 0x0400000, 0x200000, CRC(800ea0f1) SHA1(33871ab56dc1cd24441389d53e43fb8e43b149d9) )
+	ROM_LOAD16_BYTE( "redearth-simm3.3", 0x0400001, 0x200000, CRC(97e9146c) SHA1(ab7744709615081440bee72f4080d6fd5b938668) )
+	ROM_LOAD16_BYTE( "redearth-simm3.4", 0x0800000, 0x200000, CRC(0cb1d648) SHA1(7042a590c2b7ec55323062127e254da3cdc790a1) )
+	ROM_LOAD16_BYTE( "redearth-simm3.5", 0x0800001, 0x200000, CRC(7a1099f0) SHA1(c6a92ec86eb24485f1db530e0e78f647e8432231) )
+	ROM_LOAD16_BYTE( "redearth-simm3.6", 0x0c00000, 0x200000, CRC(aeff8f54) SHA1(fd760e237c2e5fb2da45e32a1c12fd3defb4c3e4) )
+	ROM_LOAD16_BYTE( "redearth-simm3.7", 0x0c00001, 0x200000, CRC(f770acd0) SHA1(4b3ccb6f91568f95f04ede6c574144918d131201) )
+	ROM_LOAD16_BYTE( "redearth-simm4.0", 0x1000000, 0x200000, CRC(301e56f2) SHA1(4847d971bff70a2aeed4599e1201c7ec9677da60) )
+	ROM_LOAD16_BYTE( "redearth-simm4.1", 0x1000001, 0x200000, CRC(2048e103) SHA1(b21f95b05cd99749bd3f25cc71b2671c2026847b) )
+	ROM_LOAD16_BYTE( "redearth-simm4.2", 0x1400000, 0x200000, CRC(c9433455) SHA1(63a269d76bac332c2e991d0f6a20c35e0e88680a) )
+	ROM_LOAD16_BYTE( "redearth-simm4.3", 0x1400001, 0x200000, CRC(c02171a8) SHA1(2e9228729b27a6113d9f2e42af310a834979f714) )
+	ROM_LOAD16_BYTE( "redearth-simm4.4", 0x1800000, 0x200000, CRC(2ddbf276) SHA1(b232baaa8edc8db18f8a3bdcc2d38fe984a94a34) )
+	ROM_LOAD16_BYTE( "redearth-simm4.5", 0x1800001, 0x200000, CRC(fea820a6) SHA1(55ee8ef95751f5a509fb126513e1b2a70a3414e5) )
+	ROM_LOAD16_BYTE( "redearth-simm4.6", 0x1c00000, 0x200000, CRC(c7528df1) SHA1(aa312f80c2d7759d18d1aa8d416cf932b2850824) )
+	ROM_LOAD16_BYTE( "redearth-simm4.7", 0x1c00001, 0x200000, CRC(2449cf3b) SHA1(c60d8042136d74e547f668ad787cae529c42eed9) )
+	ROM_LOAD16_BYTE( "redearth-simm5.0", 0x2000000, 0x200000, CRC(424451b9) SHA1(250fb92254c9e7ff5bc8dbeea5872f8a771dc9bd) )
+	ROM_LOAD16_BYTE( "redearth-simm5.1", 0x2000001, 0x200000, CRC(9b8cb56b) SHA1(2ff1081dc99bb7c2f1e036f4c112137c96b83d23) )
+ROM_END
+
+ROM_START( redearthr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "redearth_euro.29f400.u2", 0x000000, 0x080000, CRC(02e0f336) SHA1(acc37e830dfeb9674f5a0fb24f4cc23217ae4ff5) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-wzd-3", 0, SHA1(a6ff67093db6bc80ee5fc46e4300e0177b213a52) )
 ROM_END
 
 ROM_START( warzard )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "warzard_japan.29f400.u2", 0x000000, 0x080000, CRC(f8e2f0c6) SHA1(93d6a986f44c211fff014e55681eca4d2a2774d6) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
-	ROM_LOAD32_BYTE( "redearth-simm1.0", 0x0000000, 0x200000, CRC(cad468f8) SHA1(b3aa4f7d3fae84e8821417ccde9528d3eda2b7a6) )
-	ROM_LOAD32_BYTE( "redearth-simm1.1", 0x0000001, 0x200000, CRC(e9721d89) SHA1(5c63d10bdbce52d50b6dde14d4a0f1369383d656) )
-	ROM_LOAD32_BYTE( "redearth-simm1.2", 0x0000002, 0x200000, CRC(2889ec98) SHA1(a94310eb4777f908d87e9d90969db8504b4140ff) )
-	ROM_LOAD32_BYTE( "redearth-simm1.3", 0x0000003, 0x200000, CRC(5a6cd148) SHA1(d65c6e8378a91828474a16a3bbcd13c4b3b15f13) )
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
 
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
-	ROM_LOAD16_BYTE( "redearth-simm3.0", 0x0000000, 0x200000, CRC(83350cc5) SHA1(922b1abf80a4a89f35279b66311a7369d3965bd0) )
-	ROM_LOAD16_BYTE( "redearth-simm3.1", 0x0000001, 0x200000, CRC(56734de6) SHA1(75699fa6efe5bec335e4b02e15b3c45726b68fa8) )
-	ROM_LOAD16_BYTE( "redearth-simm3.2", 0x0400000, 0x200000, CRC(800ea0f1) SHA1(33871ab56dc1cd24441389d53e43fb8e43b149d9) )
-	ROM_LOAD16_BYTE( "redearth-simm3.3", 0x0400001, 0x200000, CRC(97e9146c) SHA1(ab7744709615081440bee72f4080d6fd5b938668) )
-	ROM_LOAD16_BYTE( "redearth-simm3.4", 0x0800000, 0x200000, CRC(0cb1d648) SHA1(7042a590c2b7ec55323062127e254da3cdc790a1) )
-	ROM_LOAD16_BYTE( "redearth-simm3.5", 0x0800001, 0x200000, CRC(7a1099f0) SHA1(c6a92ec86eb24485f1db530e0e78f647e8432231) )
-	ROM_LOAD16_BYTE( "redearth-simm3.6", 0x0c00000, 0x200000, CRC(aeff8f54) SHA1(fd760e237c2e5fb2da45e32a1c12fd3defb4c3e4) )
-	ROM_LOAD16_BYTE( "redearth-simm3.7", 0x0c00001, 0x200000, CRC(f770acd0) SHA1(4b3ccb6f91568f95f04ede6c574144918d131201) )
-	ROM_LOAD16_BYTE( "redearth-simm4.0", 0x1000000, 0x200000, CRC(301e56f2) SHA1(4847d971bff70a2aeed4599e1201c7ec9677da60) )
-	ROM_LOAD16_BYTE( "redearth-simm4.1", 0x1000001, 0x200000, CRC(2048e103) SHA1(b21f95b05cd99749bd3f25cc71b2671c2026847b) )
-	ROM_LOAD16_BYTE( "redearth-simm4.2", 0x1400000, 0x200000, CRC(c9433455) SHA1(63a269d76bac332c2e991d0f6a20c35e0e88680a) )
-	ROM_LOAD16_BYTE( "redearth-simm4.3", 0x1400001, 0x200000, CRC(c02171a8) SHA1(2e9228729b27a6113d9f2e42af310a834979f714) )
-	ROM_LOAD16_BYTE( "redearth-simm4.4", 0x1800000, 0x200000, CRC(2ddbf276) SHA1(b232baaa8edc8db18f8a3bdcc2d38fe984a94a34) )
-	ROM_LOAD16_BYTE( "redearth-simm4.5", 0x1800001, 0x200000, CRC(fea820a6) SHA1(55ee8ef95751f5a509fb126513e1b2a70a3414e5) )
-	ROM_LOAD16_BYTE( "redearth-simm4.6", 0x1c00000, 0x200000, CRC(c7528df1) SHA1(aa312f80c2d7759d18d1aa8d416cf932b2850824) )
-	ROM_LOAD16_BYTE( "redearth-simm4.7", 0x1c00001, 0x200000, CRC(2449cf3b) SHA1(c60d8042136d74e547f668ad787cae529c42eed9) )
-	ROM_LOAD16_BYTE( "redearth-simm5.0", 0x2000000, 0x200000, CRC(424451b9) SHA1(250fb92254c9e7ff5bc8dbeea5872f8a771dc9bd) )
-	ROM_LOAD16_BYTE( "redearth-simm5.1", 0x2000001, 0x200000, CRC(9b8cb56b) SHA1(2ff1081dc99bb7c2f1e036f4c112137c96b83d23) )
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-wzd-5", 0, SHA1(034c375c3f2f68723eef530b40da909a7be7b556) )
+ROM_END
+
+ROM_START( warzardr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "warzard_japan.29f400.u2", 0x000000, 0x080000, CRC(f8e2f0c6) SHA1(93d6a986f44c211fff014e55681eca4d2a2774d6) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-wzd-3", 0, SHA1(a6ff67093db6bc80ee5fc46e4300e0177b213a52) )
 ROM_END
 
 ROM_START( sfiii )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii_euro.29f400.u2", 0x000000, 0x080000, CRC(27699ddc) SHA1(d8b525cd27e584560b129598df31fd2c5b2a682a) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
-	ROM_LOAD32_BYTE( "sfiii-simm1.0", 0x0000000, 0x200000, CRC(cfc9e45a) SHA1(5d9061f76680642e730373e3ac29b24926dc5c0c) )
-	ROM_LOAD32_BYTE( "sfiii-simm1.1", 0x0000001, 0x200000, CRC(57920546) SHA1(c8452e7e101b8888fb806d1c9874c6be49fc7dbd) )
-	ROM_LOAD32_BYTE( "sfiii-simm1.2", 0x0000002, 0x200000, CRC(0d8f2680) SHA1(ade7b28acd11023696c4b20136f3d2f34da6b1be) )
-	ROM_LOAD32_BYTE( "sfiii-simm1.3", 0x0000003, 0x200000, CRC(ea4ca054) SHA1(f91c55c4e4fc428ce15d27be38aeed3a483d028c) )
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
 
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
-	ROM_LOAD16_BYTE( "sfiii-simm3.0", 0x0000000, 0x200000, CRC(080b3bd3) SHA1(f51bc5de95ab22b87ba09ea721285b308afd0bda) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.1", 0x0000001, 0x200000, CRC(5c356f2f) SHA1(e969ce388f6e565d9612e65b0895560c7bb472e6) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.2", 0x0400000, 0x200000, CRC(f9c97a45) SHA1(58a9691696c3f26a1150a451567c501f55cf1874) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.3", 0x0400001, 0x200000, CRC(09de3ead) SHA1(2f41d84a96cb5e0d169200a4e9358ad5f407a2b7) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.4", 0x0800000, 0x200000, CRC(7dd7e1f3) SHA1(bcf1023287457d97f09d9f6e9c93fdf24cc24a07) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.5", 0x0800001, 0x200000, CRC(47a03a3a) SHA1(2509e5737059251888e4e1efbcdfac86a89ff1a1) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.6", 0x0c00000, 0x200000, CRC(e9eb7a26) SHA1(b8547edb7085e9149aa59d5226ad2d1976cab2bd) )
-	ROM_LOAD16_BYTE( "sfiii-simm3.7", 0x0c00001, 0x200000, CRC(7f44395c) SHA1(f4d2e283cb3a4aad4eae4e13963a74e20be7c181) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.0", 0x1000000, 0x200000, CRC(9ac080fc) SHA1(2e5024b35b147513ee42eda8748df9d669410377) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.1", 0x1000001, 0x200000, CRC(6e2c4c94) SHA1(5a185cb76b5999bd826bc9b5ea584a5c3498f69d) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.2", 0x1400000, 0x200000, CRC(8afc22d4) SHA1(04a419a3092c98fc4a7693e6acf30ae5a849e5c1) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.3", 0x1400001, 0x200000, CRC(9f3873b8) SHA1(33499d6f02bc84c80acb56be078aaed7f8d1300d) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.4", 0x1800000, 0x200000, CRC(166b3c97) SHA1(40e6e9d43cbbd8496b430931b8ab7db01dc1c6d5) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.5", 0x1800001, 0x200000, CRC(e5ea2547) SHA1(a823c689098f37a3054d728bddb0033a4b8396f1) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.6", 0x1c00000, 0x200000, CRC(e85b9fdd) SHA1(264cb10fe9b3ede384c7db42bfc58ed5c21ea8f8) )
-	ROM_LOAD16_BYTE( "sfiii-simm4.7", 0x1c00001, 0x200000, CRC(362c01b7) SHA1(9c404312a6aabe8e91e68dde193e3972bc1636cd) )
-	ROM_LOAD16_BYTE( "sfiii-simm5.0", 0x2000000, 0x200000, CRC(9bc108b2) SHA1(894dadab7957044bf877029c7f8e556d5d6e85d3) )
-	ROM_LOAD16_BYTE( "sfiii-simm5.1", 0x2000001, 0x200000, CRC(c6f1c066) SHA1(00de492dd1ef7aef05027a8c501c296b6602e917) )
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-sf3-3", 0, SHA1(20aa46f8ffeb235205dc95cfd8fba42c7d102355) )
+ROM_END
+
+ROM_START( sfiiia )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii_asia_region_bd.29f400.u2", 0x000000, 0x080000, CRC(cbd28de7) SHA1(9c15ecb73b9587d20850e62e8683930a45caa01b) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-sf3-3", 0, SHA1(20aa46f8ffeb235205dc95cfd8fba42c7d102355) )
+ROM_END
+
+ROM_START( sfiiih )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii_hispanic.29f400.u2", 0x000000, 0x080000, CRC(d2b3cd48) SHA1(00ebb270c24a66515c97e35331de54ff5358000e) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-sf3-3", 0, SHA1(20aa46f8ffeb235205dc95cfd8fba42c7d102355) )
 ROM_END
 
 ROM_START( sfiiij )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii_japan.29f400.u2", 0x000000, 0x080000, CRC(74205250) SHA1(c3e83ace7121d32da729162662ec6b5285a31211) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-sf3-3", 0, SHA1(20aa46f8ffeb235205dc95cfd8fba42c7d102355) )
+ROM_END
+
+ROM_START( sfiiin )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(ca2b715f) SHA1(86319987f9af4afd272a2488e73de8382743cb37) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "sfiii-simm1.0", 0x0000000, 0x200000, CRC(cfc9e45a) SHA1(5d9061f76680642e730373e3ac29b24926dc5c0c) )
 	ROM_LOAD32_BYTE( "sfiii-simm1.1", 0x0000001, 0x200000, CRC(57920546) SHA1(c8452e7e101b8888fb806d1c9874c6be49fc7dbd) )
 	ROM_LOAD32_BYTE( "sfiii-simm1.2", 0x0000002, 0x200000, CRC(0d8f2680) SHA1(ade7b28acd11023696c4b20136f3d2f34da6b1be) )
 	ROM_LOAD32_BYTE( "sfiii-simm1.3", 0x0000003, 0x200000, CRC(ea4ca054) SHA1(f91c55c4e4fc428ce15d27be38aeed3a483d028c) )
 
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "sfiii-simm3.0", 0x0000000, 0x200000, CRC(080b3bd3) SHA1(f51bc5de95ab22b87ba09ea721285b308afd0bda) )
 	ROM_LOAD16_BYTE( "sfiii-simm3.1", 0x0000001, 0x200000, CRC(5c356f2f) SHA1(e969ce388f6e565d9612e65b0895560c7bb472e6) )
 	ROM_LOAD16_BYTE( "sfiii-simm3.2", 0x0400000, 0x200000, CRC(f9c97a45) SHA1(58a9691696c3f26a1150a451567c501f55cf1874) )
@@ -2595,52 +2830,86 @@ ROM_START( sfiiij )
 	ROM_LOAD16_BYTE( "sfiii-simm5.1", 0x2000001, 0x200000, CRC(c6f1c066) SHA1(00de492dd1ef7aef05027a8c501c296b6602e917) )
 ROM_END
 
+ROM_START( sfiiina )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(73e32463) SHA1(45d144e533e4b20cc5a744ca4f618e288430c601) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "sfiii-simm1.0", 0x0000000, 0x200000, CRC(cfc9e45a) SHA1(5d9061f76680642e730373e3ac29b24926dc5c0c) )
+	ROM_LOAD32_BYTE( "sfiii-simm1.1", 0x0000001, 0x200000, CRC(57920546) SHA1(c8452e7e101b8888fb806d1c9874c6be49fc7dbd) )
+	ROM_LOAD32_BYTE( "sfiii-simm1.2", 0x0000002, 0x200000, CRC(0d8f2680) SHA1(ade7b28acd11023696c4b20136f3d2f34da6b1be) )
+	ROM_LOAD32_BYTE( "sfiii-simm1.3", 0x0000003, 0x200000, CRC(ea4ca054) SHA1(f91c55c4e4fc428ce15d27be38aeed3a483d028c) )
+
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "sfiii-simm3.0", 0x0000000, 0x200000, CRC(080b3bd3) SHA1(f51bc5de95ab22b87ba09ea721285b308afd0bda) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.1", 0x0000001, 0x200000, CRC(5c356f2f) SHA1(e969ce388f6e565d9612e65b0895560c7bb472e6) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.2", 0x0400000, 0x200000, CRC(f9c97a45) SHA1(58a9691696c3f26a1150a451567c501f55cf1874) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.3", 0x0400001, 0x200000, CRC(09de3ead) SHA1(2f41d84a96cb5e0d169200a4e9358ad5f407a2b7) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.4", 0x0800000, 0x200000, CRC(7dd7e1f3) SHA1(bcf1023287457d97f09d9f6e9c93fdf24cc24a07) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.5", 0x0800001, 0x200000, CRC(47a03a3a) SHA1(2509e5737059251888e4e1efbcdfac86a89ff1a1) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.6", 0x0c00000, 0x200000, CRC(e9eb7a26) SHA1(b8547edb7085e9149aa59d5226ad2d1976cab2bd) )
+	ROM_LOAD16_BYTE( "sfiii-simm3.7", 0x0c00001, 0x200000, CRC(7f44395c) SHA1(f4d2e283cb3a4aad4eae4e13963a74e20be7c181) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.0", 0x1000000, 0x200000, CRC(9ac080fc) SHA1(2e5024b35b147513ee42eda8748df9d669410377) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.1", 0x1000001, 0x200000, CRC(6e2c4c94) SHA1(5a185cb76b5999bd826bc9b5ea584a5c3498f69d) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.2", 0x1400000, 0x200000, CRC(8afc22d4) SHA1(04a419a3092c98fc4a7693e6acf30ae5a849e5c1) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.3", 0x1400001, 0x200000, CRC(9f3873b8) SHA1(33499d6f02bc84c80acb56be078aaed7f8d1300d) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.4", 0x1800000, 0x200000, CRC(166b3c97) SHA1(40e6e9d43cbbd8496b430931b8ab7db01dc1c6d5) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.5", 0x1800001, 0x200000, CRC(e5ea2547) SHA1(a823c689098f37a3054d728bddb0033a4b8396f1) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.6", 0x1c00000, 0x200000, CRC(e85b9fdd) SHA1(264cb10fe9b3ede384c7db42bfc58ed5c21ea8f8) )
+	ROM_LOAD16_BYTE( "sfiii-simm4.7", 0x1c00001, 0x200000, CRC(362c01b7) SHA1(9c404312a6aabe8e91e68dde193e3972bc1636cd) )
+	ROM_LOAD16_BYTE( "sfiii-simm5.0", 0x2000000, 0x200000, CRC(9bc108b2) SHA1(894dadab7957044bf877029c7f8e556d5d6e85d3) )
+	ROM_LOAD16_BYTE( "sfiii-simm5.1", 0x2000001, 0x200000, CRC(c6f1c066) SHA1(00de492dd1ef7aef05027a8c501c296b6602e917) )
+ROM_END
+
+ROM_START( sfiiiu )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii_usa_region_b1.29f400.u2", 0x000000, 0x080000, CRC(fb172a8e) SHA1(48ebf59910f246835f7dc0c588da30f7a908072f) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-sf3-3", 0, SHA1(20aa46f8ffeb235205dc95cfd8fba42c7d102355) )
+ROM_END
+
 ROM_START( sfiii2 )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii2_usa.29f400.u2", 0x000000, 0x080000, CRC(75dd72e0) SHA1(5a12d6ea6734df5de00ecee6f9ef470749d2f242) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
-	ROM_LOAD32_BYTE( "sfiii2-simm1.0", 0x0000000, 0x200000, CRC(2d666f0b) SHA1(68de034b3a3aeaf4b26122a84ad48b0b763e4122) )
-	ROM_LOAD32_BYTE( "sfiii2-simm1.1", 0x0000001, 0x200000, CRC(2a3a8ef6) SHA1(31fb58fd1360ed8c951e2c4ac898a5a7104528d6) )
-	ROM_LOAD32_BYTE( "sfiii2-simm1.2", 0x0000002, 0x200000, CRC(161d2206) SHA1(58999f876e64c1a088e8765962a9cd504f22a706) )
-	ROM_LOAD32_BYTE( "sfiii2-simm1.3", 0x0000003, 0x200000, CRC(87ded8a3) SHA1(4ccef64f80d2ee63940b0958b500364ee515db51) )
-	ROM_LOAD32_BYTE( "sfiii2-simm2.0", 0x0800000, 0x200000, CRC(94a4ce0f) SHA1(2c8e26a66d1dcd17c22c70baa2a3ff5a54511514) )
-	ROM_LOAD32_BYTE( "sfiii2-simm2.1", 0x0800001, 0x200000, CRC(67585033) SHA1(24df9968a54c330fbe95f8e4dfe6e7dfd144ed0c) )
-	ROM_LOAD32_BYTE( "sfiii2-simm2.2", 0x0800002, 0x200000, CRC(fabffcd5) SHA1(9399f64c42f63a64e44a21a2690e44779943a2b2) )
-	ROM_LOAD32_BYTE( "sfiii2-simm2.3", 0x0800003, 0x200000, CRC(623c09ca) SHA1(dc9618a08bb7f44e569ac17605d268511155a14e) )
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
 
-	ROM_REGION16_BE( 0x3000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
-	ROM_LOAD16_BYTE( "sfiii2-simm3.0", 0x0000000, 0x200000, CRC(dab2d766) SHA1(d265cc8b1b497eb4bedd63b3f1de60eb1c1db0df) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.1", 0x0000001, 0x200000, CRC(1f2aa34b) SHA1(38b224d34c4550f1f33c2c368e2a252d0d176cc0) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.2", 0x0400000, 0x200000, CRC(6f1a04eb) SHA1(980ca929114075d1920e2da44f9a22087cc92e55) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.3", 0x0400001, 0x200000, CRC(e05ef205) SHA1(e604e3832549740f953581fc91e850beda6a73c8) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.4", 0x0800000, 0x200000, CRC(affb074f) SHA1(0e76973807039bc66fd0f3233401cea8d2c45f84) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.5", 0x0800001, 0x200000, CRC(6962872e) SHA1(f16b2d0792697345145d0e9d950e912a2ffabe0d) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.6", 0x0c00000, 0x200000, CRC(6eed87de) SHA1(5d5067ad36234c5efd57a2baebeffa2f44f2caec) )
-	ROM_LOAD16_BYTE( "sfiii2-simm3.7", 0x0c00001, 0x200000, CRC(e18f479e) SHA1(cd4c1812ab422336bfa414e0b2098b472d2f9251) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.0", 0x1000000, 0x200000, CRC(764c2503) SHA1(cad3f20ade2e1d3ac52f8c318443da20062ae943) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.1", 0x1000001, 0x200000, CRC(3e16af6e) SHA1(afde2ed4bf3a3e95035fc02c572c5b83178a9467) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.2", 0x1400000, 0x200000, CRC(215705e6) SHA1(42d3849f8a9242a89ba465dbc205f310186c67cd) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.3", 0x1400001, 0x200000, CRC(e30cbd9c) SHA1(c205101ada86154921e09fed4f6908d15ec60761) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.4", 0x1800000, 0x200000, CRC(4185ded9) SHA1(24bf9b5f25d7753f1feb09b82611f7482f30d304) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.5", 0x1800001, 0x200000, CRC(4e8db013) SHA1(6816df2b6c60005fb375530ea93bb30a960c9b01) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.6", 0x1c00000, 0x200000, CRC(08df48ce) SHA1(e8a3b68ebeab193539446c3f6e0a19b37f1f3495) )
-	ROM_LOAD16_BYTE( "sfiii2-simm4.7", 0x1c00001, 0x200000, CRC(bb8f80a5) SHA1(35d9e86637d54405c97fdb7da9c42cc53907cae3) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.0", 0x2000000, 0x200000, CRC(ebdc4787) SHA1(f86e8ebf4b2214be166dbe4ea921058a552364ea) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.1", 0x2000001, 0x200000, CRC(6b7c550e) SHA1(77cdabccf3ecebf142ac86dffe6e24052941e3a1) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.2", 0x2400000, 0x200000, CRC(56ff8c50) SHA1(16f7602a4549a5b724e3fcdb75b0f3c397077b81) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.3", 0x2400001, 0x200000, CRC(3f2ac3e9) SHA1(a7b631f18ce572a42f46314f37a01d9840abc765) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.4", 0x2800000, 0x200000, CRC(48cda50e) SHA1(35e9f27fb8b69e3b3a313ea33dc53b1102e5f66e) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.5", 0x2800001, 0x200000, CRC(520c0af6) SHA1(7bed1b6707974eafbfb62ccb84a51df8a100e070) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.6", 0x2c00000, 0x200000, CRC(2edc5986) SHA1(761ab2c67d0d873ffd74158eb77f7722c076f3e3) )
-	ROM_LOAD16_BYTE( "sfiii2-simm5.7", 0x2c00001, 0x200000, CRC(93ffa199) SHA1(33ec2379f30c6fdf47ba72c1d0cad8bdd02f17df) )
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-3ga000", 0, SHA1(a0c11a5c3057dc1ad3962aa38adf95acb3430bec) )
+ROM_END
+
+ROM_START( sfiii2h )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii2_hispanic.29f400.u2", 0x000000, 0x080000, CRC(5c799526) SHA1(5a56345b500cd7e20d5fb6cabc791655c6ff4ed2) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-3ga000", 0, SHA1(a0c11a5c3057dc1ad3962aa38adf95acb3430bec) )
 ROM_END
 
 ROM_START( sfiii2j )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii2_japan.29f400.u2", 0x000000, 0x080000, CRC(faea0a3e) SHA1(a03cd63bcf52e4d57f7a598c8bc8e243694624ec) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-3ga000", 0, SHA1(a0c11a5c3057dc1ad3962aa38adf95acb3430bec) )
+ROM_END
+
+ROM_START( sfiii2n )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii2_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(fd297c0d) SHA1(4323deda2789f104b53f32a663196ec16de73215) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "sfiii2-simm1.0", 0x0000000, 0x200000, CRC(2d666f0b) SHA1(68de034b3a3aeaf4b26122a84ad48b0b763e4122) )
 	ROM_LOAD32_BYTE( "sfiii2-simm1.1", 0x0000001, 0x200000, CRC(2a3a8ef6) SHA1(31fb58fd1360ed8c951e2c4ac898a5a7104528d6) )
 	ROM_LOAD32_BYTE( "sfiii2-simm1.2", 0x0000002, 0x200000, CRC(161d2206) SHA1(58999f876e64c1a088e8765962a9cd504f22a706) )
@@ -2650,7 +2919,7 @@ ROM_START( sfiii2j )
 	ROM_LOAD32_BYTE( "sfiii2-simm2.2", 0x0800002, 0x200000, CRC(fabffcd5) SHA1(9399f64c42f63a64e44a21a2690e44779943a2b2) )
 	ROM_LOAD32_BYTE( "sfiii2-simm2.3", 0x0800003, 0x200000, CRC(623c09ca) SHA1(dc9618a08bb7f44e569ac17605d268511155a14e) )
 
-	ROM_REGION16_BE( 0x3000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "sfiii2-simm3.0", 0x0000000, 0x200000, CRC(dab2d766) SHA1(d265cc8b1b497eb4bedd63b3f1de60eb1c1db0df) )
 	ROM_LOAD16_BYTE( "sfiii2-simm3.1", 0x0000001, 0x200000, CRC(1f2aa34b) SHA1(38b224d34c4550f1f33c2c368e2a252d0d176cc0) )
 	ROM_LOAD16_BYTE( "sfiii2-simm3.2", 0x0400000, 0x200000, CRC(6f1a04eb) SHA1(980ca929114075d1920e2da44f9a22087cc92e55) )
@@ -2681,7 +2950,84 @@ ROM_START( jojo )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "jojo_euro.29f400.u2", 0x000000, 0x080000, CRC(513e40ec) SHA1(03b91f0fbd5be56d24feed4698c7543d4df07837) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-3", 0, SHA1(dc6e74b5e02e13f62cb8c4e234dd6061501e49c1) )
+ROM_END
+
+ROM_START( jojoa )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_asia.29f400.u2", 0x000000, 0x080000, CRC(789aa72a) SHA1(afcefb963d7c103514585f4a6738b2deb5b7d27a) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-3", 0, SHA1(dc6e74b5e02e13f62cb8c4e234dd6061501e49c1) )
+ROM_END
+
+ROM_START( jojoar1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_asia.29f400.u2", 0x000000, 0x080000, CRC(789aa72a) SHA1(afcefb963d7c103514585f4a6738b2deb5b7d27a) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-2", 0, SHA1(ce22d10f2b35a0e00f8d83642b97842c9b2327fa) )
+ROM_END
+
+ROM_START( jojoar2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_asia.29f400.u2", 0x000000, 0x080000, CRC(789aa72a) SHA1(afcefb963d7c103514585f4a6738b2deb5b7d27a) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk000", 0, SHA1(a24e174aaaf47f98312a38129645026a613cd344) )
+ROM_END
+
+ROM_START( jojoj )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_japan.29f400.u2", 0x000000, 0x080000, CRC(02778f60) SHA1(a167f9ebe030592a0cdb0c6a3c75835c6a43be4c) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-3", 0, SHA1(dc6e74b5e02e13f62cb8c4e234dd6061501e49c1) )
+ROM_END
+
+ROM_START( jojojr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_japan.29f400.u2", 0x000000, 0x080000, CRC(02778f60) SHA1(a167f9ebe030592a0cdb0c6a3c75835c6a43be4c) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-2", 0, SHA1(ce22d10f2b35a0e00f8d83642b97842c9b2327fa) )
+ROM_END
+
+ROM_START( jojojr2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_japan.29f400.u2", 0x000000, 0x080000, CRC(02778f60) SHA1(a167f9ebe030592a0cdb0c6a3c75835c6a43be4c) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk000", 0, SHA1(a24e174aaaf47f98312a38129645026a613cd344) )
+ROM_END
+
+ROM_START( jojon )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(05b4f953) SHA1(c746c7bb5359acc9adced817cb4870b1912eaefd) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "jojo-simm1.0", 0x0000000, 0x200000, CRC(9516948b) SHA1(4d7e6c1eb7d1bebff2a5069bcd186070a9105474) )
 	ROM_LOAD32_BYTE( "jojo-simm1.1", 0x0000001, 0x200000, CRC(a847848d) SHA1(4df70309395f1d2a2e8f85bc34e17453d4a76f81) )
 	ROM_LOAD32_BYTE( "jojo-simm1.2", 0x0000002, 0x200000, CRC(853e8846) SHA1(d120b7e2de9502e3261e8dd101f97589b2ed1c38) )
@@ -2691,7 +3037,7 @@ ROM_START( jojo )
 	ROM_LOAD32_BYTE( "jojo-simm2.2", 0x0800002, 0x200000, CRC(47db5ec6) SHA1(e80271e4013e4391c2cc4229ff1fbd4a2b7c6f04) )
 	ROM_LOAD32_BYTE( "jojo-simm2.3", 0x0800003, 0x200000, CRC(e3d3a155) SHA1(75e9b5da93dd8894cf70fa4dac56f3958be4c766) )
 
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "jojo-simm3.0", 0x0000000, 0x200000, CRC(de7fc9c1) SHA1(662b85a990b04c855773506c936317e62fab4a05) )
 	ROM_LOAD16_BYTE( "jojo-simm3.1", 0x0000001, 0x200000, CRC(43d053d3) SHA1(54ff0e9c164e0d1649522c330ccc7e5d79e0bc85) )
 	ROM_LOAD16_BYTE( "jojo-simm3.2", 0x0400000, 0x200000, CRC(2ffd7fa5) SHA1(9018c8e2b286a333ba606208e90caa764951ea3f) )
@@ -2712,46 +3058,11 @@ ROM_START( jojo )
 	ROM_LOAD16_BYTE( "jojo-simm5.1", 0x2000001, 0x200000, CRC(734fd162) SHA1(16cdfac74d18a6c2216afb1ce6afbd7f15297c32) )
 ROM_END
 
-ROM_START( jojojr2 )
+ROM_START( jojonr1 )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
-	ROM_LOAD( "jojo_japan.29f400.u2", 0x000000, 0x080000, CRC(02778f60) SHA1(a167f9ebe030592a0cdb0c6a3c75835c6a43be4c) )
+	ROM_LOAD( "jojo_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(05b4f953) SHA1(c746c7bb5359acc9adced817cb4870b1912eaefd) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
-	ROM_LOAD32_BYTE( "jojo-simm1.0", 0x0000000, 0x200000, CRC(e06ba886) SHA1(4defd5e8e1e6d0c439fed8a6454e89a59e24ea4c) )
-	ROM_LOAD32_BYTE( "jojo-simm1.1", 0x0000001, 0x200000, CRC(6dd177c8) SHA1(c39db980f6fcca9c221e9be6f777eaf38f1b136b) )
-	ROM_LOAD32_BYTE( "jojo-simm1.2", 0x0000002, 0x200000, CRC(d35a15e0) SHA1(576b92a94505764a10b9bcf82c02335e7ef62014) )
-	ROM_LOAD32_BYTE( "jojo-simm1.3", 0x0000003, 0x200000, CRC(66d865ac) SHA1(5248c3f124af62b4a672d954ef15f86629feeacb) )
-	ROM_LOAD32_BYTE( "jojo-simm2.0", 0x0800000, 0x200000, CRC(417e5dc1) SHA1(54ee9596c1c51811f3bdef7dbe77b44b34f230ca) )
-	ROM_LOAD32_BYTE( "jojo-simm2.1", 0x0800001, 0x200000, CRC(c891c887) SHA1(42e84f774ee655e9a39b016a3cfe94262ed2e9f1) )
-	ROM_LOAD32_BYTE( "jojo-simm2.2", 0x0800002, 0x200000, CRC(1e101f30) SHA1(56518c1646bb9452334856bb8bcc58892f9f93b9) )
-	ROM_LOAD32_BYTE( "jojo-simm2.3", 0x0800003, 0x200000, CRC(1fd1d3e4) SHA1(bed2b77d58f1fdf7ba5ca7126d3db1dd0f8c80b4) )
-
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
-	ROM_LOAD16_BYTE( "jojo-simm3.0", 0x0000000, 0x200000, CRC(de7fc9c1) SHA1(662b85a990b04c855773506c936317e62fab4a05) )
-	ROM_LOAD16_BYTE( "jojo-simm3.1", 0x0000001, 0x200000, CRC(43d053d3) SHA1(54ff0e9c164e0d1649522c330ccc7e5d79e0bc85) )
-	ROM_LOAD16_BYTE( "jojo-simm3.2", 0x0400000, 0x200000, CRC(2ffd7fa5) SHA1(9018c8e2b286a333ba606208e90caa764951ea3f) )
-	ROM_LOAD16_BYTE( "jojo-simm3.3", 0x0400001, 0x200000, CRC(4da4985b) SHA1(2552b1730a21ce17d58b69a79ad212a6a5829439) )
-	ROM_LOAD16_BYTE( "jojo-simm3.4", 0x0800000, 0x200000, CRC(fde98d72) SHA1(654563e12d033e8656dc74a268a08b15b171470d) )
-	ROM_LOAD16_BYTE( "jojo-simm3.5", 0x0800001, 0x200000, CRC(edb2a266) SHA1(19ebada8422c7f4bf70d0c9ad42b84268967b316) )
-	ROM_LOAD16_BYTE( "jojo-simm3.6", 0x0c00000, 0x200000, CRC(be7cf319) SHA1(7893f5907992e6b903b2683980bba6d3d003bb06) )
-	ROM_LOAD16_BYTE( "jojo-simm3.7", 0x0c00001, 0x200000, CRC(56fe1a9f) SHA1(01741fe1256f4e682f687e94040f4e8bbb8bedb2) )
-	ROM_LOAD16_BYTE( "jojo-simm4.0", 0x1000000, 0x200000, CRC(c4e7bf68) SHA1(a4d1ddea58a3d42db82a63a5e974cbf38d9b792a) )
-	ROM_LOAD16_BYTE( "jojo-simm4.1", 0x1000001, 0x200000, CRC(b62b2719) SHA1(cb577b89e9e14fda67715716fefd47a782d518ab) )
-	ROM_LOAD16_BYTE( "jojo-simm4.2", 0x1400000, 0x200000, CRC(18d15809) SHA1(2b406cd1aaa4799a436213dcaa65473eacb4c6d7) )
-	ROM_LOAD16_BYTE( "jojo-simm4.3", 0x1400001, 0x200000, CRC(9af0ad79) SHA1(075ee048e17b50188876f25d7a6571d6ace84d7d) )
-	ROM_LOAD16_BYTE( "jojo-simm4.4", 0x1800000, 0x200000, CRC(4124c1f0) SHA1(e4946a8029adc5d0bacead8d766521b4ccd1722b) )
-	ROM_LOAD16_BYTE( "jojo-simm4.5", 0x1800001, 0x200000, CRC(5e001fd1) SHA1(6457a39f336381b46e587aa2f5f719810ee5bcf9) )
-	ROM_LOAD16_BYTE( "jojo-simm4.6", 0x1c00000, 0x200000, CRC(9affa23b) SHA1(e3d77e777c47277d841a9dadc1dd6e3157706a2e) )
-	ROM_LOAD16_BYTE( "jojo-simm4.7", 0x1c00001, 0x200000, CRC(2511572a) SHA1(725adcf71bcee5c8bb839d2d1c5e3456b8c6886b) )
-	ROM_LOAD16_BYTE( "jojo-simm5.0", 0x2000000, 0x200000, CRC(797615fc) SHA1(29874be9f1da5515c90f5d601aa5924c263f8feb) )
-	ROM_LOAD16_BYTE( "jojo-simm5.1", 0x2000001, 0x200000, CRC(734fd162) SHA1(16cdfac74d18a6c2216afb1ce6afbd7f15297c32) )
-ROM_END
-
-ROM_START( jojojr1 )
-	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
-	ROM_LOAD( "jojo_japan.29f400.u2", 0x000000, 0x080000, CRC(02778f60) SHA1(a167f9ebe030592a0cdb0c6a3c75835c6a43be4c) )
-
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "jojo-simm1.0", 0x0000000, 0x200000, CRC(cfbc38d6) SHA1(c33e3a51fe8ab54e0912a1d6e662fe1ade73cee7) )
 	ROM_LOAD32_BYTE( "jojo-simm1.1", 0x0000001, 0x200000, CRC(42578d94) SHA1(fa46f92ac1a6716430adec9ab27214a11fa61749) )
 	ROM_LOAD32_BYTE( "jojo-simm1.2", 0x0000002, 0x200000, CRC(1b40c566) SHA1(9833799e9b4fecf7f9ce14bca64936646b3fdbde) )
@@ -2761,7 +3072,7 @@ ROM_START( jojojr1 )
 	ROM_LOAD32_BYTE( "jojo-simm2.2", 0x0800002, 0x200000, CRC(c66d96b1) SHA1(909d5aac165748b549b6056a6091c41df012f5df) )
 	ROM_LOAD32_BYTE( "jojo-simm2.3", 0x0800003, 0x200000, CRC(aa34cc85) SHA1(7677cc6fa913755fc699691b350698bbe8904118) )
 
-	ROM_REGION16_BE( 0x2400000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "jojo-simm3.0", 0x0000000, 0x200000, CRC(de7fc9c1) SHA1(662b85a990b04c855773506c936317e62fab4a05) )
 	ROM_LOAD16_BYTE( "jojo-simm3.1", 0x0000001, 0x200000, CRC(43d053d3) SHA1(54ff0e9c164e0d1649522c330ccc7e5d79e0bc85) )
 	ROM_LOAD16_BYTE( "jojo-simm3.2", 0x0400000, 0x200000, CRC(2ffd7fa5) SHA1(9018c8e2b286a333ba606208e90caa764951ea3f) )
@@ -2782,11 +3093,134 @@ ROM_START( jojojr1 )
 	ROM_LOAD16_BYTE( "jojo-simm5.1", 0x2000001, 0x200000, CRC(734fd162) SHA1(16cdfac74d18a6c2216afb1ce6afbd7f15297c32) )
 ROM_END
 
+ROM_START( jojonr2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(05b4f953) SHA1(c746c7bb5359acc9adced817cb4870b1912eaefd) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "jojo-simm1.0", 0x0000000, 0x200000, CRC(e06ba886) SHA1(4defd5e8e1e6d0c439fed8a6454e89a59e24ea4c) )
+	ROM_LOAD32_BYTE( "jojo-simm1.1", 0x0000001, 0x200000, CRC(6dd177c8) SHA1(c39db980f6fcca9c221e9be6f777eaf38f1b136b) )
+	ROM_LOAD32_BYTE( "jojo-simm1.2", 0x0000002, 0x200000, CRC(d35a15e0) SHA1(576b92a94505764a10b9bcf82c02335e7ef62014) )
+	ROM_LOAD32_BYTE( "jojo-simm1.3", 0x0000003, 0x200000, CRC(66d865ac) SHA1(5248c3f124af62b4a672d954ef15f86629feeacb) )
+	ROM_LOAD32_BYTE( "jojo-simm2.0", 0x0800000, 0x200000, CRC(417e5dc1) SHA1(54ee9596c1c51811f3bdef7dbe77b44b34f230ca) )
+	ROM_LOAD32_BYTE( "jojo-simm2.1", 0x0800001, 0x200000, CRC(c891c887) SHA1(42e84f774ee655e9a39b016a3cfe94262ed2e9f1) )
+	ROM_LOAD32_BYTE( "jojo-simm2.2", 0x0800002, 0x200000, CRC(1e101f30) SHA1(56518c1646bb9452334856bb8bcc58892f9f93b9) )
+	ROM_LOAD32_BYTE( "jojo-simm2.3", 0x0800003, 0x200000, CRC(1fd1d3e4) SHA1(bed2b77d58f1fdf7ba5ca7126d3db1dd0f8c80b4) )
+
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "jojo-simm3.0", 0x0000000, 0x200000, CRC(de7fc9c1) SHA1(662b85a990b04c855773506c936317e62fab4a05) )
+	ROM_LOAD16_BYTE( "jojo-simm3.1", 0x0000001, 0x200000, CRC(43d053d3) SHA1(54ff0e9c164e0d1649522c330ccc7e5d79e0bc85) )
+	ROM_LOAD16_BYTE( "jojo-simm3.2", 0x0400000, 0x200000, CRC(2ffd7fa5) SHA1(9018c8e2b286a333ba606208e90caa764951ea3f) )
+	ROM_LOAD16_BYTE( "jojo-simm3.3", 0x0400001, 0x200000, CRC(4da4985b) SHA1(2552b1730a21ce17d58b69a79ad212a6a5829439) )
+	ROM_LOAD16_BYTE( "jojo-simm3.4", 0x0800000, 0x200000, CRC(fde98d72) SHA1(654563e12d033e8656dc74a268a08b15b171470d) )
+	ROM_LOAD16_BYTE( "jojo-simm3.5", 0x0800001, 0x200000, CRC(edb2a266) SHA1(19ebada8422c7f4bf70d0c9ad42b84268967b316) )
+	ROM_LOAD16_BYTE( "jojo-simm3.6", 0x0c00000, 0x200000, CRC(be7cf319) SHA1(7893f5907992e6b903b2683980bba6d3d003bb06) )
+	ROM_LOAD16_BYTE( "jojo-simm3.7", 0x0c00001, 0x200000, CRC(56fe1a9f) SHA1(01741fe1256f4e682f687e94040f4e8bbb8bedb2) )
+	ROM_LOAD16_BYTE( "jojo-simm4.0", 0x1000000, 0x200000, CRC(c4e7bf68) SHA1(a4d1ddea58a3d42db82a63a5e974cbf38d9b792a) )
+	ROM_LOAD16_BYTE( "jojo-simm4.1", 0x1000001, 0x200000, CRC(b62b2719) SHA1(cb577b89e9e14fda67715716fefd47a782d518ab) )
+	ROM_LOAD16_BYTE( "jojo-simm4.2", 0x1400000, 0x200000, CRC(18d15809) SHA1(2b406cd1aaa4799a436213dcaa65473eacb4c6d7) )
+	ROM_LOAD16_BYTE( "jojo-simm4.3", 0x1400001, 0x200000, CRC(9af0ad79) SHA1(075ee048e17b50188876f25d7a6571d6ace84d7d) )
+	ROM_LOAD16_BYTE( "jojo-simm4.4", 0x1800000, 0x200000, CRC(4124c1f0) SHA1(e4946a8029adc5d0bacead8d766521b4ccd1722b) )
+	ROM_LOAD16_BYTE( "jojo-simm4.5", 0x1800001, 0x200000, CRC(5e001fd1) SHA1(6457a39f336381b46e587aa2f5f719810ee5bcf9) )
+	ROM_LOAD16_BYTE( "jojo-simm4.6", 0x1c00000, 0x200000, CRC(9affa23b) SHA1(e3d77e777c47277d841a9dadc1dd6e3157706a2e) )
+	ROM_LOAD16_BYTE( "jojo-simm4.7", 0x1c00001, 0x200000, CRC(2511572a) SHA1(725adcf71bcee5c8bb839d2d1c5e3456b8c6886b) )
+	ROM_LOAD16_BYTE( "jojo-simm5.0", 0x2000000, 0x200000, CRC(797615fc) SHA1(29874be9f1da5515c90f5d601aa5924c263f8feb) )
+	ROM_LOAD16_BYTE( "jojo-simm5.1", 0x2000001, 0x200000, CRC(734fd162) SHA1(16cdfac74d18a6c2216afb1ce6afbd7f15297c32) )
+ROM_END
+
+ROM_START( jojor1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_euro.29f400.u2", 0x000000, 0x080000, CRC(513e40ec) SHA1(03b91f0fbd5be56d24feed4698c7543d4df07837) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-2", 0, SHA1(ce22d10f2b35a0e00f8d83642b97842c9b2327fa) )
+ROM_END
+
+ROM_START( jojor2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_euro.29f400.u2", 0x000000, 0x080000, CRC(513e40ec) SHA1(03b91f0fbd5be56d24feed4698c7543d4df07837) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk000", 0, SHA1(a24e174aaaf47f98312a38129645026a613cd344) )
+ROM_END
+
+ROM_START( jojou )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_usa.29f400.u2", 0x000000, 0x080000, CRC(8d40f7be) SHA1(2a4bd83db2f959c33b071e517941aa55a0f919c0) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-3", 0, SHA1(dc6e74b5e02e13f62cb8c4e234dd6061501e49c1) )
+ROM_END
+
+ROM_START( jojour1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_usa.29f400.u2", 0x000000, 0x080000, CRC(8d40f7be) SHA1(2a4bd83db2f959c33b071e517941aa55a0f919c0) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk-2", 0, SHA1(ce22d10f2b35a0e00f8d83642b97842c9b2327fa) )
+ROM_END
+
+ROM_START( jojour2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojo_usa.29f400.u2", 0x000000, 0x080000, CRC(8d40f7be) SHA1(2a4bd83db2f959c33b071e517941aa55a0f919c0) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x2400000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjk000", 0, SHA1(a24e174aaaf47f98312a38129645026a613cd344) )
+ROM_END
+
 ROM_START( sfiii3 )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii3_euro.29f400.u2", 0x000000, 0x080000, CRC(30bbf293) SHA1(f094c2eeaf4f6709060197aca371a4532346bf78) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-33s-2", 0, SHA1(5a090956fc6d68e496ac42854199059898f2fe16) )
+ROM_END
+
+ROM_START( sfiii3j )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_japan.29f400.u2", 0x000000, 0x080000, CRC(63f23d1f) SHA1(58559403c325454f8c8d3eb0f569a531aa22db26) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-33s-2", 0, SHA1(5a090956fc6d68e496ac42854199059898f2fe16) )
+ROM_END
+
+ROM_START( sfiii3jr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_japan.29f400.u2", 0x000000, 0x080000, CRC(63f23d1f) SHA1(58559403c325454f8c8d3eb0f569a531aa22db26) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-33s-1", 0, SHA1(92e146fea751404077919da91f4c5112742627ed) )
+ROM_END
+
+ROM_START( sfiii3n )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_japan_nocd.29f400.u2", 0x000000, 0x080000, CRC(1edc6366) SHA1(60b4b9adeb030a33059d74fdf03873029e465b52) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "sfiii3-simm1.0", 0x0000000, 0x200000, CRC(11dfd3cd) SHA1(dba1f77c46e80317e3279298411154dfb6db2309) )
 	ROM_LOAD32_BYTE( "sfiii3-simm1.1", 0x0000001, 0x200000, CRC(c50585e6) SHA1(a289237957ea1c7f58b1c65e24c54ceb34cb1712) )
 	ROM_LOAD32_BYTE( "sfiii3-simm1.2", 0x0000002, 0x200000, CRC(8e011d9b) SHA1(e0861bcd3c4f865474d7ce47aa9eeec7b3d28da6) )
@@ -2796,7 +3230,7 @@ ROM_START( sfiii3 )
 	ROM_LOAD32_BYTE( "sfiii3-simm2.2", 0x0800002, 0x200000, CRC(645c96f7) SHA1(06d5a54874d4bf100b776131ec9060da209ad037) )
 	ROM_LOAD32_BYTE( "sfiii3-simm2.3", 0x0800003, 0x200000, CRC(610efab1) SHA1(bbc21ed6ff6220ff6017a3f02ebd9a341fbc9040) )
 
-	ROM_REGION16_BE( 0x4000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "sfiii3-simm3.0", 0x0000000, 0x200000, CRC(7baa1f79) SHA1(3f409df28c24dd7221966b5340d59898ea756b6f) )
 	ROM_LOAD16_BYTE( "sfiii3-simm3.1", 0x0000001, 0x200000, CRC(234bf8fe) SHA1(2191781ae4d726cab28de97f27efa4a13f3bdd69) )
 	ROM_LOAD16_BYTE( "sfiii3-simm3.2", 0x0400000, 0x200000, CRC(d9ebc308) SHA1(af6a0dca77e5181c9f20533a06760a782c5fd51d) )
@@ -2831,11 +3265,60 @@ ROM_START( sfiii3 )
 	ROM_LOAD16_BYTE( "sfiii3-simm6.7", 0x3c00001, 0x200000, CRC(cc5f4187) SHA1(248ddace21ed4736a56e92f77cc6ad219d7fef0b) )
 ROM_END
 
-ROM_START( sfiii3ur1 )
+ROM_START( sfiii3na )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
-	ROM_LOAD( "sfiii3_usa.29f400.u2", 0x000000, 0x080000, CRC(ecc545c1) SHA1(e39083820aae914fd8b80c9765129bedb745ceba) )
+	ROM_LOAD( "sfiii3_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(a12ebcd1) SHA1(f0925a3099e3279da42d2d292dfa69e834219197) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "sfiii3-simm1.0", 0x0000000, 0x200000, CRC(11dfd3cd) SHA1(dba1f77c46e80317e3279298411154dfb6db2309) )
+	ROM_LOAD32_BYTE( "sfiii3-simm1.1", 0x0000001, 0x200000, CRC(c50585e6) SHA1(a289237957ea1c7f58b1c65e24c54ceb34cb1712) )
+	ROM_LOAD32_BYTE( "sfiii3-simm1.2", 0x0000002, 0x200000, CRC(8e011d9b) SHA1(e0861bcd3c4f865474d7ce47aa9eeec7b3d28da6) )
+	ROM_LOAD32_BYTE( "sfiii3-simm1.3", 0x0000003, 0x200000, CRC(dca8d92f) SHA1(7cd241641c943df446e2c75b88b5cf2d2ebf7b2e) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.0", 0x0800000, 0x200000, CRC(06eb969e) SHA1(d89f6a6585b76692d57d337f0f8186398fb056da) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.1", 0x0800001, 0x200000, CRC(e7039f82) SHA1(8e81e66b5a4f45ae14b070a491bde47a6a74499f) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.2", 0x0800002, 0x200000, CRC(645c96f7) SHA1(06d5a54874d4bf100b776131ec9060da209ad037) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.3", 0x0800003, 0x200000, CRC(610efab1) SHA1(bbc21ed6ff6220ff6017a3f02ebd9a341fbc9040) )
+
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "sfiii3-simm3.0", 0x0000000, 0x200000, CRC(7baa1f79) SHA1(3f409df28c24dd7221966b5340d59898ea756b6f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.1", 0x0000001, 0x200000, CRC(234bf8fe) SHA1(2191781ae4d726cab28de97f27efa4a13f3bdd69) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.2", 0x0400000, 0x200000, CRC(d9ebc308) SHA1(af6a0dca77e5181c9f20533a06760a782c5fd51d) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.3", 0x0400001, 0x200000, CRC(293cba77) SHA1(294604cacdc24261aec4d39e489de91c41fa1758) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.4", 0x0800000, 0x200000, CRC(6055e747) SHA1(3813852c5a4a5355ef739ca8f0913bbd390b984b) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.5", 0x0800001, 0x200000, CRC(499aa6fc) SHA1(5b9b6eab3e99ff3e1d7c1f50b9d8bc6a81f3f8a9) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.6", 0x0c00000, 0x200000, CRC(6c13879e) SHA1(de189b0b8f42bc7dd89983e62bc2ecb4237b3277) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.7", 0x0c00001, 0x200000, CRC(cf4f8ede) SHA1(e0fb68fcb0e445f824c62fa828d6e1dcd7e3683a) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.0", 0x1000000, 0x200000, CRC(091fd5ba) SHA1(3327ad7c2623c119bf728af717ea2ce3b74673a9) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.1", 0x1000001, 0x200000, CRC(0bca8917) SHA1(b7b284e2f16f46d46bcfaae779b232c5b980924f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.2", 0x1400000, 0x200000, CRC(a0fd578b) SHA1(100c9db9f00ecd88d518076f5a0822e6ac3695b3) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.3", 0x1400001, 0x200000, CRC(4bf8c699) SHA1(2c0b4288b5ebc5e54d9e782dfc39eb8c78fd4c21) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.4", 0x1800000, 0x200000, CRC(137b8785) SHA1(56a579520a8ce2abbf36be57777f024e80474eee) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.5", 0x1800001, 0x200000, CRC(4fb70671) SHA1(9aba83c18cfc099a5ce18793119bff0c2b9c777f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.6", 0x1c00000, 0x200000, CRC(832374a4) SHA1(c84629e32fbf47cb7b5b4ee7555bfc2ac9b3857f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.7", 0x1c00001, 0x200000, CRC(1c88576d) SHA1(0f039944d0c2305999ed5dbd351c3eb87812dc3b) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.0", 0x2000000, 0x200000, CRC(c67d9190) SHA1(d265475244099d0ec153059986f3445c7bd910a3) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.1", 0x2000001, 0x200000, CRC(6cb79868) SHA1(c94237f30e05bfcb2e23945530c812d9e4c73416) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.2", 0x2400000, 0x200000, CRC(df69930e) SHA1(c76b7c559a1d5558138afbc796249efa2f49f6a8) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.3", 0x2400001, 0x200000, CRC(333754e0) SHA1(4c18a569c26524a492ecd6f4c8b3c8e803a077d3) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.4", 0x2800000, 0x200000, CRC(78f6d417) SHA1(a69577cc5399fcf0a24548661168f27f3e7e8e40) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.5", 0x2800001, 0x200000, CRC(8ccad9b1) SHA1(f8bda399f87be2497b7ac39e9661f9863bf4f873) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.6", 0x2c00000, 0x200000, CRC(85de59e5) SHA1(748b5c91f15777b85d8c1d35b685cd90d3185ec6) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.7", 0x2c00001, 0x200000, CRC(ee7e29b3) SHA1(63dc30c6904ca2f58d229249bee5eef51fafa158) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.0", 0x3000000, 0x200000, CRC(8da69042) SHA1(fd3d08295342635b2136e48d543c9350d287bb22) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.1", 0x3000001, 0x200000, CRC(1c8c7ac4) SHA1(ac9f8353a4c356ef98aa7c226baba00b01f5a80f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.2", 0x3400000, 0x200000, CRC(a671341d) SHA1(636f4c04962bc1e1ddb29d2e01244b00389b234f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.3", 0x3400001, 0x200000, CRC(1a990249) SHA1(2acc639e2c0c53bf24096b8620eab090bc25d03b) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.4", 0x3800000, 0x200000, CRC(20cb39ac) SHA1(7d13a0fea1ef719dd2ff77dfb547d53c6023cc9e) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.5", 0x3800001, 0x200000, CRC(5f844b2f) SHA1(564e4934f89ed3b92a4c4874519f8f00f3b48696) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.6", 0x3c00000, 0x200000, CRC(450e8d28) SHA1(885db658132aa27926df617ec2d2a1f38abdbb60) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.7", 0x3c00001, 0x200000, CRC(cc5f4187) SHA1(248ddace21ed4736a56e92f77cc6ad219d7fef0b) )
+ROM_END
+
+ROM_START( sfiii3nar1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_asia_nocd.29f400.u2", 0x000000, 0x080000, CRC(a12ebcd1) SHA1(f0925a3099e3279da42d2d292dfa69e834219197) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "sfiii3-simm1.0", 0x0000000, 0x200000, CRC(66e66235) SHA1(0a98038721d176458d4f85dbd76c5edb93a65322) )
 	ROM_LOAD32_BYTE( "sfiii3-simm1.1", 0x0000001, 0x200000, CRC(186e8c5f) SHA1(a63040201a660b56217a8cbab32f5c2c466ee5dd) )
 	ROM_LOAD32_BYTE( "sfiii3-simm1.2", 0x0000002, 0x200000, CRC(bce18cab) SHA1(a5c28063d98c22403756fc926a20631456fb7dcc) )
@@ -2845,7 +3328,7 @@ ROM_START( sfiii3ur1 )
 	ROM_LOAD32_BYTE( "sfiii3-simm2.2", 0x0800002, 0x200000, CRC(645c96f7) SHA1(06d5a54874d4bf100b776131ec9060da209ad037) )
 	ROM_LOAD32_BYTE( "sfiii3-simm2.3", 0x0800003, 0x200000, CRC(610efab1) SHA1(bbc21ed6ff6220ff6017a3f02ebd9a341fbc9040) )
 
-	ROM_REGION16_BE( 0x4000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "sfiii3-simm3.0", 0x0000000, 0x200000, CRC(7baa1f79) SHA1(3f409df28c24dd7221966b5340d59898ea756b6f) )
 	ROM_LOAD16_BYTE( "sfiii3-simm3.1", 0x0000001, 0x200000, CRC(234bf8fe) SHA1(2191781ae4d726cab28de97f27efa4a13f3bdd69) )
 	ROM_LOAD16_BYTE( "sfiii3-simm3.2", 0x0400000, 0x200000, CRC(d9ebc308) SHA1(af6a0dca77e5181c9f20533a06760a782c5fd51d) )
@@ -2878,62 +3361,95 @@ ROM_START( sfiii3ur1 )
 	ROM_LOAD16_BYTE( "sfiii3-simm6.5", 0x3800001, 0x200000, CRC(5f844b2f) SHA1(564e4934f89ed3b92a4c4874519f8f00f3b48696) )
 	ROM_LOAD16_BYTE( "sfiii3-simm6.6", 0x3c00000, 0x200000, CRC(450e8d28) SHA1(885db658132aa27926df617ec2d2a1f38abdbb60) )
 	ROM_LOAD16_BYTE( "sfiii3-simm6.7", 0x3c00001, 0x200000, CRC(cc5f4187) SHA1(248ddace21ed4736a56e92f77cc6ad219d7fef0b) )
+ROM_END
+
+ROM_START( sfiii3nr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_japan_nocd.29f400.u2", 0x000000, 0x080000, CRC(1edc6366) SHA1(60b4b9adeb030a33059d74fdf03873029e465b52) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "sfiii3-simm1.0", 0x0000000, 0x200000, CRC(66e66235) SHA1(0a98038721d176458d4f85dbd76c5edb93a65322) )
+	ROM_LOAD32_BYTE( "sfiii3-simm1.1", 0x0000001, 0x200000, CRC(186e8c5f) SHA1(a63040201a660b56217a8cbab32f5c2c466ee5dd) )
+	ROM_LOAD32_BYTE( "sfiii3-simm1.2", 0x0000002, 0x200000, CRC(bce18cab) SHA1(a5c28063d98c22403756fc926a20631456fb7dcc) )
+	ROM_LOAD32_BYTE( "sfiii3-simm1.3", 0x0000003, 0x200000, CRC(129dc2c9) SHA1(c1e634d94b1c8f7f02a47703622de5cab3d0da3f) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.0", 0x0800000, 0x200000, CRC(06eb969e) SHA1(d89f6a6585b76692d57d337f0f8186398fb056da) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.1", 0x0800001, 0x200000, CRC(e7039f82) SHA1(8e81e66b5a4f45ae14b070a491bde47a6a74499f) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.2", 0x0800002, 0x200000, CRC(645c96f7) SHA1(06d5a54874d4bf100b776131ec9060da209ad037) )
+	ROM_LOAD32_BYTE( "sfiii3-simm2.3", 0x0800003, 0x200000, CRC(610efab1) SHA1(bbc21ed6ff6220ff6017a3f02ebd9a341fbc9040) )
+
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "sfiii3-simm3.0", 0x0000000, 0x200000, CRC(7baa1f79) SHA1(3f409df28c24dd7221966b5340d59898ea756b6f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.1", 0x0000001, 0x200000, CRC(234bf8fe) SHA1(2191781ae4d726cab28de97f27efa4a13f3bdd69) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.2", 0x0400000, 0x200000, CRC(d9ebc308) SHA1(af6a0dca77e5181c9f20533a06760a782c5fd51d) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.3", 0x0400001, 0x200000, CRC(293cba77) SHA1(294604cacdc24261aec4d39e489de91c41fa1758) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.4", 0x0800000, 0x200000, CRC(6055e747) SHA1(3813852c5a4a5355ef739ca8f0913bbd390b984b) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.5", 0x0800001, 0x200000, CRC(499aa6fc) SHA1(5b9b6eab3e99ff3e1d7c1f50b9d8bc6a81f3f8a9) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.6", 0x0c00000, 0x200000, CRC(6c13879e) SHA1(de189b0b8f42bc7dd89983e62bc2ecb4237b3277) )
+	ROM_LOAD16_BYTE( "sfiii3-simm3.7", 0x0c00001, 0x200000, CRC(cf4f8ede) SHA1(e0fb68fcb0e445f824c62fa828d6e1dcd7e3683a) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.0", 0x1000000, 0x200000, CRC(091fd5ba) SHA1(3327ad7c2623c119bf728af717ea2ce3b74673a9) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.1", 0x1000001, 0x200000, CRC(0bca8917) SHA1(b7b284e2f16f46d46bcfaae779b232c5b980924f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.2", 0x1400000, 0x200000, CRC(a0fd578b) SHA1(100c9db9f00ecd88d518076f5a0822e6ac3695b3) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.3", 0x1400001, 0x200000, CRC(4bf8c699) SHA1(2c0b4288b5ebc5e54d9e782dfc39eb8c78fd4c21) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.4", 0x1800000, 0x200000, CRC(137b8785) SHA1(56a579520a8ce2abbf36be57777f024e80474eee) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.5", 0x1800001, 0x200000, CRC(4fb70671) SHA1(9aba83c18cfc099a5ce18793119bff0c2b9c777f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.6", 0x1c00000, 0x200000, CRC(832374a4) SHA1(c84629e32fbf47cb7b5b4ee7555bfc2ac9b3857f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm4.7", 0x1c00001, 0x200000, CRC(1c88576d) SHA1(0f039944d0c2305999ed5dbd351c3eb87812dc3b) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.0", 0x2000000, 0x200000, CRC(c67d9190) SHA1(d265475244099d0ec153059986f3445c7bd910a3) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.1", 0x2000001, 0x200000, CRC(6cb79868) SHA1(c94237f30e05bfcb2e23945530c812d9e4c73416) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.2", 0x2400000, 0x200000, CRC(df69930e) SHA1(c76b7c559a1d5558138afbc796249efa2f49f6a8) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.3", 0x2400001, 0x200000, CRC(333754e0) SHA1(4c18a569c26524a492ecd6f4c8b3c8e803a077d3) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.4", 0x2800000, 0x200000, CRC(78f6d417) SHA1(a69577cc5399fcf0a24548661168f27f3e7e8e40) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.5", 0x2800001, 0x200000, CRC(8ccad9b1) SHA1(f8bda399f87be2497b7ac39e9661f9863bf4f873) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.6", 0x2c00000, 0x200000, CRC(85de59e5) SHA1(748b5c91f15777b85d8c1d35b685cd90d3185ec6) )
+	ROM_LOAD16_BYTE( "sfiii3-simm5.7", 0x2c00001, 0x200000, CRC(ee7e29b3) SHA1(63dc30c6904ca2f58d229249bee5eef51fafa158) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.0", 0x3000000, 0x200000, CRC(8da69042) SHA1(fd3d08295342635b2136e48d543c9350d287bb22) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.1", 0x3000001, 0x200000, CRC(1c8c7ac4) SHA1(ac9f8353a4c356ef98aa7c226baba00b01f5a80f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.2", 0x3400000, 0x200000, CRC(a671341d) SHA1(636f4c04962bc1e1ddb29d2e01244b00389b234f) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.3", 0x3400001, 0x200000, CRC(1a990249) SHA1(2acc639e2c0c53bf24096b8620eab090bc25d03b) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.4", 0x3800000, 0x200000, CRC(20cb39ac) SHA1(7d13a0fea1ef719dd2ff77dfb547d53c6023cc9e) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.5", 0x3800001, 0x200000, CRC(5f844b2f) SHA1(564e4934f89ed3b92a4c4874519f8f00f3b48696) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.6", 0x3c00000, 0x200000, CRC(450e8d28) SHA1(885db658132aa27926df617ec2d2a1f38abdbb60) )
+	ROM_LOAD16_BYTE( "sfiii3-simm6.7", 0x3c00001, 0x200000, CRC(cc5f4187) SHA1(248ddace21ed4736a56e92f77cc6ad219d7fef0b) )
+ROM_END
+
+ROM_START( sfiii3r1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_euro.29f400.u2", 0x000000, 0x080000, CRC(30bbf293) SHA1(f094c2eeaf4f6709060197aca371a4532346bf78) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-33s-1", 0, SHA1(92e146fea751404077919da91f4c5112742627ed) )
 ROM_END
 
 ROM_START( sfiii3u )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii3_usa.29f400.u2", 0x000000, 0x080000, CRC(ecc545c1) SHA1(e39083820aae914fd8b80c9765129bedb745ceba) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
-	ROM_LOAD32_BYTE( "sfiii3-simm1.0", 0x0000000, 0x200000, CRC(11dfd3cd) SHA1(dba1f77c46e80317e3279298411154dfb6db2309) )
-	ROM_LOAD32_BYTE( "sfiii3-simm1.1", 0x0000001, 0x200000, CRC(c50585e6) SHA1(a289237957ea1c7f58b1c65e24c54ceb34cb1712) )
-	ROM_LOAD32_BYTE( "sfiii3-simm1.2", 0x0000002, 0x200000, CRC(8e011d9b) SHA1(e0861bcd3c4f865474d7ce47aa9eeec7b3d28da6) )
-	ROM_LOAD32_BYTE( "sfiii3-simm1.3", 0x0000003, 0x200000, CRC(dca8d92f) SHA1(7cd241641c943df446e2c75b88b5cf2d2ebf7b2e) )
-	ROM_LOAD32_BYTE( "sfiii3-simm2.0", 0x0800000, 0x200000, CRC(06eb969e) SHA1(d89f6a6585b76692d57d337f0f8186398fb056da) )
-	ROM_LOAD32_BYTE( "sfiii3-simm2.1", 0x0800001, 0x200000, CRC(e7039f82) SHA1(8e81e66b5a4f45ae14b070a491bde47a6a74499f) )
-	ROM_LOAD32_BYTE( "sfiii3-simm2.2", 0x0800002, 0x200000, CRC(645c96f7) SHA1(06d5a54874d4bf100b776131ec9060da209ad037) )
-	ROM_LOAD32_BYTE( "sfiii3-simm2.3", 0x0800003, 0x200000, CRC(610efab1) SHA1(bbc21ed6ff6220ff6017a3f02ebd9a341fbc9040) )
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
 
-	ROM_REGION16_BE( 0x4000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
-	ROM_LOAD16_BYTE( "sfiii3-simm3.0", 0x0000000, 0x200000, CRC(7baa1f79) SHA1(3f409df28c24dd7221966b5340d59898ea756b6f) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.1", 0x0000001, 0x200000, CRC(234bf8fe) SHA1(2191781ae4d726cab28de97f27efa4a13f3bdd69) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.2", 0x0400000, 0x200000, CRC(d9ebc308) SHA1(af6a0dca77e5181c9f20533a06760a782c5fd51d) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.3", 0x0400001, 0x200000, CRC(293cba77) SHA1(294604cacdc24261aec4d39e489de91c41fa1758) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.4", 0x0800000, 0x200000, CRC(6055e747) SHA1(3813852c5a4a5355ef739ca8f0913bbd390b984b) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.5", 0x0800001, 0x200000, CRC(499aa6fc) SHA1(5b9b6eab3e99ff3e1d7c1f50b9d8bc6a81f3f8a9) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.6", 0x0c00000, 0x200000, CRC(6c13879e) SHA1(de189b0b8f42bc7dd89983e62bc2ecb4237b3277) )
-	ROM_LOAD16_BYTE( "sfiii3-simm3.7", 0x0c00001, 0x200000, CRC(cf4f8ede) SHA1(e0fb68fcb0e445f824c62fa828d6e1dcd7e3683a) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.0", 0x1000000, 0x200000, CRC(091fd5ba) SHA1(3327ad7c2623c119bf728af717ea2ce3b74673a9) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.1", 0x1000001, 0x200000, CRC(0bca8917) SHA1(b7b284e2f16f46d46bcfaae779b232c5b980924f) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.2", 0x1400000, 0x200000, CRC(a0fd578b) SHA1(100c9db9f00ecd88d518076f5a0822e6ac3695b3) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.3", 0x1400001, 0x200000, CRC(4bf8c699) SHA1(2c0b4288b5ebc5e54d9e782dfc39eb8c78fd4c21) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.4", 0x1800000, 0x200000, CRC(137b8785) SHA1(56a579520a8ce2abbf36be57777f024e80474eee) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.5", 0x1800001, 0x200000, CRC(4fb70671) SHA1(9aba83c18cfc099a5ce18793119bff0c2b9c777f) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.6", 0x1c00000, 0x200000, CRC(832374a4) SHA1(c84629e32fbf47cb7b5b4ee7555bfc2ac9b3857f) )
-	ROM_LOAD16_BYTE( "sfiii3-simm4.7", 0x1c00001, 0x200000, CRC(1c88576d) SHA1(0f039944d0c2305999ed5dbd351c3eb87812dc3b) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.0", 0x2000000, 0x200000, CRC(c67d9190) SHA1(d265475244099d0ec153059986f3445c7bd910a3) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.1", 0x2000001, 0x200000, CRC(6cb79868) SHA1(c94237f30e05bfcb2e23945530c812d9e4c73416) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.2", 0x2400000, 0x200000, CRC(df69930e) SHA1(c76b7c559a1d5558138afbc796249efa2f49f6a8) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.3", 0x2400001, 0x200000, CRC(333754e0) SHA1(4c18a569c26524a492ecd6f4c8b3c8e803a077d3) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.4", 0x2800000, 0x200000, CRC(78f6d417) SHA1(a69577cc5399fcf0a24548661168f27f3e7e8e40) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.5", 0x2800001, 0x200000, CRC(8ccad9b1) SHA1(f8bda399f87be2497b7ac39e9661f9863bf4f873) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.6", 0x2c00000, 0x200000, CRC(85de59e5) SHA1(748b5c91f15777b85d8c1d35b685cd90d3185ec6) )
-	ROM_LOAD16_BYTE( "sfiii3-simm5.7", 0x2c00001, 0x200000, CRC(ee7e29b3) SHA1(63dc30c6904ca2f58d229249bee5eef51fafa158) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.0", 0x3000000, 0x200000, CRC(8da69042) SHA1(fd3d08295342635b2136e48d543c9350d287bb22) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.1", 0x3000001, 0x200000, CRC(1c8c7ac4) SHA1(ac9f8353a4c356ef98aa7c226baba00b01f5a80f) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.2", 0x3400000, 0x200000, CRC(a671341d) SHA1(636f4c04962bc1e1ddb29d2e01244b00389b234f) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.3", 0x3400001, 0x200000, CRC(1a990249) SHA1(2acc639e2c0c53bf24096b8620eab090bc25d03b) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.4", 0x3800000, 0x200000, CRC(20cb39ac) SHA1(7d13a0fea1ef719dd2ff77dfb547d53c6023cc9e) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.5", 0x3800001, 0x200000, CRC(5f844b2f) SHA1(564e4934f89ed3b92a4c4874519f8f00f3b48696) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.6", 0x3c00000, 0x200000, CRC(450e8d28) SHA1(885db658132aa27926df617ec2d2a1f38abdbb60) )
-	ROM_LOAD16_BYTE( "sfiii3-simm6.7", 0x3c00001, 0x200000, CRC(cc5f4187) SHA1(248ddace21ed4736a56e92f77cc6ad219d7fef0b) )
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-33s-2", 0, SHA1(5a090956fc6d68e496ac42854199059898f2fe16) )
+ROM_END
+
+ROM_START( sfiii3ur1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "sfiii3_usa.29f400.u2", 0x000000, 0x080000, CRC(ecc545c1) SHA1(e39083820aae914fd8b80c9765129bedb745ceba) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-33s-1", 0, SHA1(92e146fea751404077919da91f4c5112742627ed) )
 ROM_END
 
 ROM_START( jojoba )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "jojoba_euro_nocd.29f400.u2", 0x000000, 0x080000, CRC(1ee2d679) SHA1(9e129b454a376606b3f7e8aec64de425cf9c635c) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(b3cc516d) SHA1(cac67a5bf9d01af226be377e2b1b8ed4ea7fd164) )
 	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(dab4bdc7) SHA1(47283071de152a0b2b96d3f3fc22537677c35d3f) )
 	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(a6a4bf48) SHA1(1684663252894538de4855eee336ffc031142ba9) )
@@ -2943,7 +3459,193 @@ ROM_START( jojoba )
 	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(61432672) SHA1(d0416a75d395926041f90a3d34edb96a080acfd6) )
 	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(acdc9aca) SHA1(89f77ddd6286709182a676fd9bd6c333a3b16271) )
 
-	ROM_REGION16_BE( 0x3000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.3", 0x0400001, 0x200000, CRC(954b9c7d) SHA1(0d64d97167d4e669d7e4f3a388f9d5ec1e18ed42) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.4", 0x0800000, 0x200000, CRC(625adc1d) SHA1(533d62759ecece10c711d99bfca403e5cba279b5) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.5", 0x0800001, 0x200000, CRC(20a70bb4) SHA1(3bd8376304ffc974fb8031eac8bebff27969538c) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.6", 0x0c00000, 0x200000, CRC(a10ec5af) SHA1(9b403260e8fbdacaa5369ab79fc05855cc6a6bdb) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.7", 0x0c00001, 0x200000, CRC(0bd0de7a) SHA1(1debecda5f282f2a1dd17e887e522a4d00c5dc9d) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.0", 0x1000000, 0x200000, CRC(6ea14adc) SHA1(696b2ec66f3c197817a60f507a1b4c78db37f488) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.1", 0x1000001, 0x200000, CRC(8f4c42fb) SHA1(363d769b0b066ce139125426d2da6dfa15d1eb28) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.2", 0x1400000, 0x200000, CRC(ef0586d1) SHA1(8fcc350da20e3e59fa76fa14e10f2c47233ba9dc) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.3", 0x1400001, 0x200000, CRC(93ccc470) SHA1(5d267679e61c0fb592ad5f696d3c06ec1746d0b3) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.4", 0x1800000, 0x200000, CRC(3d9ec7d2) SHA1(665b867bab928be183c2006527e55f9b8ec4a271) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.5", 0x1800001, 0x200000, CRC(03e66850) SHA1(8478662dc9db20d9a186d315a883bd1cbb5e5000) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.6", 0x1c00000, 0x200000, CRC(01606ac3) SHA1(ccc74edeca6abdd86fc1cf42ececa1ea393b3261) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.7", 0x1c00001, 0x200000, CRC(36392b87) SHA1(e62080c8461775c1e180400dfb44414679fd0fc1) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.0", 0x2000000, 0x200000, CRC(2ef8c60c) SHA1(dea87a73a11b8edd27c3c9c5ab2af295cb5508f9) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.1", 0x2000001, 0x200000, CRC(cf7d7ca6) SHA1(b347707b1e5bc71d28b282273f893592e5f9e333) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.2", 0x2400000, 0x200000, CRC(b7815bfa) SHA1(0b5a3a2ffe1b3c0ca765dcedc297e78e5928302b) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.3", 0x2400001, 0x200000, CRC(9bfec049) SHA1(62cc9a1920047863205544b77344ee18f310f084) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.4", 0x2800000, 0x200000, CRC(d167536b) SHA1(e2637d3486f168ce44e0a00413d38960cb86db4c) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.5", 0x2800001, 0x200000, CRC(55e7a042) SHA1(c18bda61fa005d9174a27b7b7d324004262a4525) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.6", 0x2c00000, 0x200000, CRC(4fb32906) SHA1(3a5965b3197517932c8aa4c07a6ea6a190a338d7) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.7", 0x2c00001, 0x200000, CRC(8c8be520) SHA1(c461f3f76a83592b36b29afb316679a7c8972404) )
+ROM_END
+
+ROM_START( jojobajr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_japan.29f400.u2", 0x000000, 0x080000, CRC(3085478c) SHA1(055eab1fc42816f370a44b17fd7e87ffcb10e8b7) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjm-1", 0, SHA1(8628d3fa555fbd5f4121082e925c1834b76c5e65) )
+ROM_END
+
+ROM_START( jojobajr2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_japan.29f400.u2", 0x000000, 0x080000, CRC(3085478c) SHA1(055eab1fc42816f370a44b17fd7e87ffcb10e8b7) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjm-0", 0, SHA1(1651896d127dbf32af99175ae91227cd90675aaa) )
+ROM_END
+
+ROM_START( jojoban )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_japan_nocd.29f400.u2", 0x000000, 0x080000, CRC(4dab19f5) SHA1(ba07190e7662937fc267f07285c51e99a45c061e) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(b3cc516d) SHA1(cac67a5bf9d01af226be377e2b1b8ed4ea7fd164) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(dab4bdc7) SHA1(47283071de152a0b2b96d3f3fc22537677c35d3f) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(a6a4bf48) SHA1(1684663252894538de4855eee336ffc031142ba9) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.3", 0x0000003, 0x200000, CRC(731229ee) SHA1(2171ffa115752b0dcc1695f4a5d0557237a73db8) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.0", 0x0800000, 0x200000, CRC(535f2eba) SHA1(167bec0dccfc2f91cb10cb1e2631ee619b3eb9fe) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.1", 0x0800001, 0x200000, CRC(01dd3a01) SHA1(08c462219796baa3ec28d78d038a18187cd838bb) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(61432672) SHA1(d0416a75d395926041f90a3d34edb96a080acfd6) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(acdc9aca) SHA1(89f77ddd6286709182a676fd9bd6c333a3b16271) )
+
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.3", 0x0400001, 0x200000, CRC(954b9c7d) SHA1(0d64d97167d4e669d7e4f3a388f9d5ec1e18ed42) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.4", 0x0800000, 0x200000, CRC(625adc1d) SHA1(533d62759ecece10c711d99bfca403e5cba279b5) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.5", 0x0800001, 0x200000, CRC(20a70bb4) SHA1(3bd8376304ffc974fb8031eac8bebff27969538c) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.6", 0x0c00000, 0x200000, CRC(a10ec5af) SHA1(9b403260e8fbdacaa5369ab79fc05855cc6a6bdb) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.7", 0x0c00001, 0x200000, CRC(0bd0de7a) SHA1(1debecda5f282f2a1dd17e887e522a4d00c5dc9d) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.0", 0x1000000, 0x200000, CRC(6ea14adc) SHA1(696b2ec66f3c197817a60f507a1b4c78db37f488) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.1", 0x1000001, 0x200000, CRC(8f4c42fb) SHA1(363d769b0b066ce139125426d2da6dfa15d1eb28) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.2", 0x1400000, 0x200000, CRC(ef0586d1) SHA1(8fcc350da20e3e59fa76fa14e10f2c47233ba9dc) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.3", 0x1400001, 0x200000, CRC(93ccc470) SHA1(5d267679e61c0fb592ad5f696d3c06ec1746d0b3) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.4", 0x1800000, 0x200000, CRC(3d9ec7d2) SHA1(665b867bab928be183c2006527e55f9b8ec4a271) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.5", 0x1800001, 0x200000, CRC(03e66850) SHA1(8478662dc9db20d9a186d315a883bd1cbb5e5000) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.6", 0x1c00000, 0x200000, CRC(01606ac3) SHA1(ccc74edeca6abdd86fc1cf42ececa1ea393b3261) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.7", 0x1c00001, 0x200000, CRC(36392b87) SHA1(e62080c8461775c1e180400dfb44414679fd0fc1) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.0", 0x2000000, 0x200000, CRC(2ef8c60c) SHA1(dea87a73a11b8edd27c3c9c5ab2af295cb5508f9) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.1", 0x2000001, 0x200000, CRC(cf7d7ca6) SHA1(b347707b1e5bc71d28b282273f893592e5f9e333) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.2", 0x2400000, 0x200000, CRC(b7815bfa) SHA1(0b5a3a2ffe1b3c0ca765dcedc297e78e5928302b) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.3", 0x2400001, 0x200000, CRC(9bfec049) SHA1(62cc9a1920047863205544b77344ee18f310f084) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.4", 0x2800000, 0x200000, CRC(d167536b) SHA1(e2637d3486f168ce44e0a00413d38960cb86db4c) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.5", 0x2800001, 0x200000, CRC(55e7a042) SHA1(c18bda61fa005d9174a27b7b7d324004262a4525) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.6", 0x2c00000, 0x200000, CRC(4fb32906) SHA1(3a5965b3197517932c8aa4c07a6ea6a190a338d7) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.7", 0x2c00001, 0x200000, CRC(8c8be520) SHA1(c461f3f76a83592b36b29afb316679a7c8972404) )
+ROM_END
+
+ROM_START( jojobaner1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_euro_nocd.29f400.u2", 0x000000, 0x080000, CRC(1ee2d679) SHA1(9e129b454a376606b3f7e8aec64de425cf9c635c) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(adcd8377) SHA1(f1aacbe061e3bcade5cca34435c3f86aec5f1499) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(d7590b59) SHA1(bfee627ebb7cb7b28216527b17e1b06a4e6f19f4) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(e62e240b) SHA1(70468cae67c009a80b45954c2a30794577343c77) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.3", 0x0000003, 0x200000, CRC(c95450c3) SHA1(55616e009b007180d1ac6290c8da44b0d864a494) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.0", 0x0800000, 0x200000, CRC(535f2eba) SHA1(167bec0dccfc2f91cb10cb1e2631ee619b3eb9fe) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.1", 0x0800001, 0x200000, CRC(01dd3a01) SHA1(08c462219796baa3ec28d78d038a18187cd838bb) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(61432672) SHA1(d0416a75d395926041f90a3d34edb96a080acfd6) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(acdc9aca) SHA1(89f77ddd6286709182a676fd9bd6c333a3b16271) )
+
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.3", 0x0400001, 0x200000, CRC(954b9c7d) SHA1(0d64d97167d4e669d7e4f3a388f9d5ec1e18ed42) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.4", 0x0800000, 0x200000, CRC(625adc1d) SHA1(533d62759ecece10c711d99bfca403e5cba279b5) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.5", 0x0800001, 0x200000, CRC(20a70bb4) SHA1(3bd8376304ffc974fb8031eac8bebff27969538c) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.6", 0x0c00000, 0x200000, CRC(a10ec5af) SHA1(9b403260e8fbdacaa5369ab79fc05855cc6a6bdb) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.7", 0x0c00001, 0x200000, CRC(0bd0de7a) SHA1(1debecda5f282f2a1dd17e887e522a4d00c5dc9d) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.0", 0x1000000, 0x200000, CRC(6ea14adc) SHA1(696b2ec66f3c197817a60f507a1b4c78db37f488) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.1", 0x1000001, 0x200000, CRC(8f4c42fb) SHA1(363d769b0b066ce139125426d2da6dfa15d1eb28) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.2", 0x1400000, 0x200000, CRC(ef0586d1) SHA1(8fcc350da20e3e59fa76fa14e10f2c47233ba9dc) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.3", 0x1400001, 0x200000, CRC(93ccc470) SHA1(5d267679e61c0fb592ad5f696d3c06ec1746d0b3) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.4", 0x1800000, 0x200000, CRC(3d9ec7d2) SHA1(665b867bab928be183c2006527e55f9b8ec4a271) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.5", 0x1800001, 0x200000, CRC(03e66850) SHA1(8478662dc9db20d9a186d315a883bd1cbb5e5000) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.6", 0x1c00000, 0x200000, CRC(01606ac3) SHA1(ccc74edeca6abdd86fc1cf42ececa1ea393b3261) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.7", 0x1c00001, 0x200000, CRC(36392b87) SHA1(e62080c8461775c1e180400dfb44414679fd0fc1) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.0", 0x2000000, 0x200000, CRC(2ef8c60c) SHA1(dea87a73a11b8edd27c3c9c5ab2af295cb5508f9) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.1", 0x2000001, 0x200000, CRC(cf7d7ca6) SHA1(b347707b1e5bc71d28b282273f893592e5f9e333) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.2", 0x2400000, 0x200000, CRC(b7815bfa) SHA1(0b5a3a2ffe1b3c0ca765dcedc297e78e5928302b) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.3", 0x2400001, 0x200000, CRC(9bfec049) SHA1(62cc9a1920047863205544b77344ee18f310f084) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.4", 0x2800000, 0x200000, CRC(d167536b) SHA1(e2637d3486f168ce44e0a00413d38960cb86db4c) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.5", 0x2800001, 0x200000, CRC(55e7a042) SHA1(c18bda61fa005d9174a27b7b7d324004262a4525) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.6", 0x2c00000, 0x200000, CRC(4fb32906) SHA1(3a5965b3197517932c8aa4c07a6ea6a190a338d7) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.7", 0x2c00001, 0x200000, CRC(8c8be520) SHA1(c461f3f76a83592b36b29afb316679a7c8972404) )
+ROM_END
+
+ROM_START( jojobaner2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_euro_nocd.29f400.u2", 0x000000, 0x080000, CRC(1ee2d679) SHA1(9e129b454a376606b3f7e8aec64de425cf9c635c) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(76976231) SHA1(90adde7e5983ec6a4e02789d5cefe9e85c9c52d5) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(cedd78e7) SHA1(964988b90a2f14c1da2cfc48d943e16e54da3fd3) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(2955b77f) SHA1(2a907a5cd91448bfc420c318584e5ef4bbe55a91) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.3", 0x0000003, 0x200000, CRC(280139d7) SHA1(b7c28f6f0218688fb873a3106d2f95ea2e1e927c) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.0", 0x0800000, 0x200000, CRC(305c4914) SHA1(c3a73ffe58f61ab8f1cd9e3f0891037638dc5a9b) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.1", 0x0800001, 0x200000, CRC(18af4f3b) SHA1(04b8fdf23a782b10c203b111cc634a6d3474044a) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(397e5c9e) SHA1(021d86ee66bf951fb6a1dd90fb7007c6865cbb8b) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(a9d0a7d7) SHA1(b2cfc0661f8903ddbeea8a604ee8b42097e10ab8) )
+
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
+	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.3", 0x0400001, 0x200000, CRC(954b9c7d) SHA1(0d64d97167d4e669d7e4f3a388f9d5ec1e18ed42) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.4", 0x0800000, 0x200000, CRC(625adc1d) SHA1(533d62759ecece10c711d99bfca403e5cba279b5) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.5", 0x0800001, 0x200000, CRC(20a70bb4) SHA1(3bd8376304ffc974fb8031eac8bebff27969538c) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.6", 0x0c00000, 0x200000, CRC(a10ec5af) SHA1(9b403260e8fbdacaa5369ab79fc05855cc6a6bdb) )
+	ROM_LOAD16_BYTE( "jojoba-simm3.7", 0x0c00001, 0x200000, CRC(0bd0de7a) SHA1(1debecda5f282f2a1dd17e887e522a4d00c5dc9d) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.0", 0x1000000, 0x200000, CRC(6ea14adc) SHA1(696b2ec66f3c197817a60f507a1b4c78db37f488) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.1", 0x1000001, 0x200000, CRC(8f4c42fb) SHA1(363d769b0b066ce139125426d2da6dfa15d1eb28) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.2", 0x1400000, 0x200000, CRC(ef0586d1) SHA1(8fcc350da20e3e59fa76fa14e10f2c47233ba9dc) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.3", 0x1400001, 0x200000, CRC(93ccc470) SHA1(5d267679e61c0fb592ad5f696d3c06ec1746d0b3) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.4", 0x1800000, 0x200000, CRC(3d9ec7d2) SHA1(665b867bab928be183c2006527e55f9b8ec4a271) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.5", 0x1800001, 0x200000, CRC(03e66850) SHA1(8478662dc9db20d9a186d315a883bd1cbb5e5000) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.6", 0x1c00000, 0x200000, CRC(01606ac3) SHA1(ccc74edeca6abdd86fc1cf42ececa1ea393b3261) )
+	ROM_LOAD16_BYTE( "jojoba-simm4.7", 0x1c00001, 0x200000, CRC(36392b87) SHA1(e62080c8461775c1e180400dfb44414679fd0fc1) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.0", 0x2000000, 0x200000, CRC(2ef8c60c) SHA1(dea87a73a11b8edd27c3c9c5ab2af295cb5508f9) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.1", 0x2000001, 0x200000, CRC(cf7d7ca6) SHA1(b347707b1e5bc71d28b282273f893592e5f9e333) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.2", 0x2400000, 0x200000, CRC(b7815bfa) SHA1(0b5a3a2ffe1b3c0ca765dcedc297e78e5928302b) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.3", 0x2400001, 0x200000, CRC(9bfec049) SHA1(62cc9a1920047863205544b77344ee18f310f084) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.4", 0x2800000, 0x200000, CRC(d167536b) SHA1(e2637d3486f168ce44e0a00413d38960cb86db4c) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.5", 0x2800001, 0x200000, CRC(55e7a042) SHA1(c18bda61fa005d9174a27b7b7d324004262a4525) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.6", 0x2c00000, 0x200000, CRC(4fb32906) SHA1(3a5965b3197517932c8aa4c07a6ea6a190a338d7) )
+	ROM_LOAD16_BYTE( "jojoba-simm5.7", 0x2c00001, 0x200000, CRC(8c8be520) SHA1(c461f3f76a83592b36b29afb316679a7c8972404) )
+ROM_END
+
+ROM_START( jojobanr1 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_japan_nocd.29f400.u2", 0x000000, 0x080000, CRC(4dab19f5) SHA1(ba07190e7662937fc267f07285c51e99a45c061e) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
+	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(adcd8377) SHA1(f1aacbe061e3bcade5cca34435c3f86aec5f1499) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(d7590b59) SHA1(bfee627ebb7cb7b28216527b17e1b06a4e6f19f4) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(e62e240b) SHA1(70468cae67c009a80b45954c2a30794577343c77) )
+	ROM_LOAD32_BYTE( "jojoba-simm1.3", 0x0000003, 0x200000, CRC(c95450c3) SHA1(55616e009b007180d1ac6290c8da44b0d864a494) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.0", 0x0800000, 0x200000, CRC(535f2eba) SHA1(167bec0dccfc2f91cb10cb1e2631ee619b3eb9fe) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.1", 0x0800001, 0x200000, CRC(01dd3a01) SHA1(08c462219796baa3ec28d78d038a18187cd838bb) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(61432672) SHA1(d0416a75d395926041f90a3d34edb96a080acfd6) )
+	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(acdc9aca) SHA1(89f77ddd6286709182a676fd9bd6c333a3b16271) )
+
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
 	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
 	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
@@ -2974,7 +3676,7 @@ ROM_START( jojobanr2 )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "jojoba_japan_nocd.29f400.u2", 0x000000, 0x080000, CRC(4dab19f5) SHA1(ba07190e7662937fc267f07285c51e99a45c061e) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(76976231) SHA1(90adde7e5983ec6a4e02789d5cefe9e85c9c52d5) )
 	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(cedd78e7) SHA1(964988b90a2f14c1da2cfc48d943e16e54da3fd3) )
 	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(2955b77f) SHA1(2a907a5cd91448bfc420c318584e5ef4bbe55a91) )
@@ -2984,7 +3686,7 @@ ROM_START( jojobanr2 )
 	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(397e5c9e) SHA1(021d86ee66bf951fb6a1dd90fb7007c6865cbb8b) )
 	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(a9d0a7d7) SHA1(b2cfc0661f8903ddbeea8a604ee8b42097e10ab8) )
 
-	ROM_REGION16_BE( 0x3000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7) */
 	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
 	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
 	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
@@ -3011,53 +3713,34 @@ ROM_START( jojobanr2 )
 	ROM_LOAD16_BYTE( "jojoba-simm5.7", 0x2c00001, 0x200000, CRC(8c8be520) SHA1(c461f3f76a83592b36b29afb316679a7c8972404) )
 ROM_END
 
-ROM_START( jojobajr2 )
+ROM_START( jojobar1 )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
-	ROM_LOAD( "jojoba_japan.29f400.u2", 0x000000, 0x080000, CRC(3085478c) SHA1(055eab1fc42816f370a44b17fd7e87ffcb10e8b7) )
+	ROM_LOAD( "jojoba_euro.29f400.u2", 0x000000, 0x080000, CRC(63cc8800) SHA1(f0c7e6abb205a16dab7a114e017b193521071a4b) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
-	ROM_LOAD32_BYTE( "jojoba-simm1.0", 0x0000000, 0x200000, CRC(76976231) SHA1(90adde7e5983ec6a4e02789d5cefe9e85c9c52d5) )
-	ROM_LOAD32_BYTE( "jojoba-simm1.1", 0x0000001, 0x200000, CRC(cedd78e7) SHA1(964988b90a2f14c1da2cfc48d943e16e54da3fd3) )
-	ROM_LOAD32_BYTE( "jojoba-simm1.2", 0x0000002, 0x200000, CRC(2955b77f) SHA1(2a907a5cd91448bfc420c318584e5ef4bbe55a91) )
-	ROM_LOAD32_BYTE( "jojoba-simm1.3", 0x0000003, 0x200000, CRC(280139d7) SHA1(b7c28f6f0218688fb873a3106d2f95ea2e1e927c) )
-	ROM_LOAD32_BYTE( "jojoba-simm2.0", 0x0800000, 0x200000, CRC(305c4914) SHA1(c3a73ffe58f61ab8f1cd9e3f0891037638dc5a9b) )
-	ROM_LOAD32_BYTE( "jojoba-simm2.1", 0x0800001, 0x200000, CRC(18af4f3b) SHA1(04b8fdf23a782b10c203b111cc634a6d3474044a) )
-	ROM_LOAD32_BYTE( "jojoba-simm2.2", 0x0800002, 0x200000, CRC(397e5c9e) SHA1(021d86ee66bf951fb6a1dd90fb7007c6865cbb8b) )
-	ROM_LOAD32_BYTE( "jojoba-simm2.3", 0x0800003, 0x200000, CRC(a9d0a7d7) SHA1(b2cfc0661f8903ddbeea8a604ee8b42097e10ab8) )
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
 
-	ROM_REGION16_BE( 0x3000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
-	ROM_LOAD16_BYTE( "jojoba-simm3.0", 0x0000000, 0x200000, CRC(4d16e111) SHA1(f198007375be65e89856d64ee2b3857a18b4eab8) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.1", 0x0000001, 0x200000, CRC(9b3406d3) SHA1(54e90cd334d13e2c74305c6b87ebce1365ef3d59) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.2", 0x0400000, 0x200000, CRC(f2414997) SHA1(fb89d5784250538ad17fd527267b513afb6eca20) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.3", 0x0400001, 0x200000, CRC(954b9c7d) SHA1(0d64d97167d4e669d7e4f3a388f9d5ec1e18ed42) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.4", 0x0800000, 0x200000, CRC(625adc1d) SHA1(533d62759ecece10c711d99bfca403e5cba279b5) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.5", 0x0800001, 0x200000, CRC(20a70bb4) SHA1(3bd8376304ffc974fb8031eac8bebff27969538c) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.6", 0x0c00000, 0x200000, CRC(a10ec5af) SHA1(9b403260e8fbdacaa5369ab79fc05855cc6a6bdb) )
-	ROM_LOAD16_BYTE( "jojoba-simm3.7", 0x0c00001, 0x200000, CRC(0bd0de7a) SHA1(1debecda5f282f2a1dd17e887e522a4d00c5dc9d) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.0", 0x1000000, 0x200000, CRC(6ea14adc) SHA1(696b2ec66f3c197817a60f507a1b4c78db37f488) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.1", 0x1000001, 0x200000, CRC(8f4c42fb) SHA1(363d769b0b066ce139125426d2da6dfa15d1eb28) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.2", 0x1400000, 0x200000, CRC(ef0586d1) SHA1(8fcc350da20e3e59fa76fa14e10f2c47233ba9dc) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.3", 0x1400001, 0x200000, CRC(93ccc470) SHA1(5d267679e61c0fb592ad5f696d3c06ec1746d0b3) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.4", 0x1800000, 0x200000, CRC(3d9ec7d2) SHA1(665b867bab928be183c2006527e55f9b8ec4a271) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.5", 0x1800001, 0x200000, CRC(03e66850) SHA1(8478662dc9db20d9a186d315a883bd1cbb5e5000) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.6", 0x1c00000, 0x200000, CRC(01606ac3) SHA1(ccc74edeca6abdd86fc1cf42ececa1ea393b3261) )
-	ROM_LOAD16_BYTE( "jojoba-simm4.7", 0x1c00001, 0x200000, CRC(36392b87) SHA1(e62080c8461775c1e180400dfb44414679fd0fc1) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.0", 0x2000000, 0x200000, CRC(2ef8c60c) SHA1(dea87a73a11b8edd27c3c9c5ab2af295cb5508f9) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.1", 0x2000001, 0x200000, CRC(cf7d7ca6) SHA1(b347707b1e5bc71d28b282273f893592e5f9e333) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.2", 0x2400000, 0x200000, CRC(b7815bfa) SHA1(0b5a3a2ffe1b3c0ca765dcedc297e78e5928302b) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.3", 0x2400001, 0x200000, CRC(9bfec049) SHA1(62cc9a1920047863205544b77344ee18f310f084) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.4", 0x2800000, 0x200000, CRC(d167536b) SHA1(e2637d3486f168ce44e0a00413d38960cb86db4c) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.5", 0x2800001, 0x200000, CRC(55e7a042) SHA1(c18bda61fa005d9174a27b7b7d324004262a4525) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.6", 0x2c00000, 0x200000, CRC(4fb32906) SHA1(3a5965b3197517932c8aa4c07a6ea6a190a338d7) )
-	ROM_LOAD16_BYTE( "jojoba-simm5.7", 0x2c00001, 0x200000, CRC(8c8be520) SHA1(c461f3f76a83592b36b29afb316679a7c8972404) )
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjm-1", 0, SHA1(8628d3fa555fbd5f4121082e925c1834b76c5e65) )
 ROM_END
 
-/* hack of 3rd Strike, from FBNeo: SIMM 1 and two chips of SIMM 5 changed */
+ROM_START( jojobar2 )
+	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
+	ROM_LOAD( "jojoba_euro.29f400.u2", 0x000000, 0x080000, CRC(63cc8800) SHA1(f0c7e6abb205a16dab7a114e017b193521071a4b) )
+
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2), installed from CD */
+	ROM_REGION16_BE( 0x3000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-7), installed from CD */
+
+	DISK_REGION( REGION_DISKS )
+	DISK_IMAGE_READONLY( "cap-jjm-0", 0, SHA1(1651896d127dbf32af99175ae91227cd90675aaa) )
+ROM_END
+
+
 ROM_START( sfiii4n )
 	ROM_REGION32_BE( 0x080000, REGION_USER1, 0 ) /* bios region */
 	ROM_LOAD( "sfiii3_japan_nocd.29f400.u2", 0x000000, 0x080000, CRC(1edc6366) SHA1(60b4b9adeb030a33059d74fdf03873029e465b52) )
 
-	ROM_REGION32_BE( 0x1000000, REGION_USER4, 0 ) /* program (SIMM 1-2) */
+	ROM_REGION32_BE( 0x1000000, REGION_USER4, ROMREGION_ERASEFF ) /* program (SIMM 1-2) */
 	ROM_LOAD32_BYTE( "4rd-simm1.0", 0x0000000, 0x200000, CRC(ca97f95e) SHA1(624f1af8c3722c0554a65bfb4f0682ed66a70b55) )
 	ROM_LOAD32_BYTE( "4rd-simm1.1", 0x0000001, 0x200000, CRC(5bc7faa6) SHA1(291b6102d8ad7478ea45e73d34ad8d65332beaf0) )
 	ROM_LOAD32_BYTE( "4rd-simm1.2", 0x0000002, 0x200000, CRC(ec2eaa29) SHA1(981d452f15da43d4577339ab5799c7561f298d62) )
@@ -3067,7 +3750,7 @@ ROM_START( sfiii4n )
 	ROM_LOAD32_BYTE( "sfiii3-simm2.2", 0x0800002, 0x200000, CRC(645c96f7) SHA1(06d5a54874d4bf100b776131ec9060da209ad037) )
 	ROM_LOAD32_BYTE( "sfiii3-simm2.3", 0x0800003, 0x200000, CRC(610efab1) SHA1(bbc21ed6ff6220ff6017a3f02ebd9a341fbc9040) )
 
-	ROM_REGION16_BE( 0x4000000, REGION_USER5, 0 ) /* graphics & samples (SIMM 3-6) */
+	ROM_REGION16_BE( 0x4000000, REGION_USER5, ROMREGION_ERASEFF ) /* graphics & samples (SIMM 3-6) */
 	ROM_LOAD16_BYTE( "sfiii3-simm3.0", 0x0000000, 0x200000, CRC(7baa1f79) SHA1(3f409df28c24dd7221966b5340d59898ea756b6f) )
 	ROM_LOAD16_BYTE( "sfiii3-simm3.1", 0x0000001, 0x200000, CRC(234bf8fe) SHA1(2191781ae4d726cab28de97f27efa4a13f3bdd69) )
 	ROM_LOAD16_BYTE( "sfiii3-simm3.2", 0x0400000, 0x200000, CRC(d9ebc308) SHA1(af6a0dca77e5181c9f20533a06760a782c5fd51d) )
@@ -3102,11 +3785,10 @@ ROM_START( sfiii4n )
 	ROM_LOAD16_BYTE( "sfiii3-simm6.7", 0x3c00001, 0x200000, CRC(cc5f4187) SHA1(248ddace21ed4736a56e92f77cc6ad219d7fef0b) )
 ROM_END
 
-
 /* Idle loop skipping speedups */
-UINT32 cps3_speedup_ram_address;
-UINT32 cps3_speedup_code_address;
-	
+static UINT32 cps3_speedup_ram_address;
+static UINT32 cps3_speedup_code_address;
+
 struct cps3_speedups
 {
 	const char *name;             /* game driver name */
@@ -3114,24 +3796,18 @@ struct cps3_speedups
 	const UINT32 code_address;
 };
 
+/*
+ * the idle loop is the one of the program version, of the CD or of the SIMMs:
+ * the versions that differ from the default of their DRIVER_INIT
+ */
 static const struct cps3_speedups speedup_table[] =
 {
 	/* name        mainram address  code address */
-	{ "jojojr2",      0x223c0,         0x600065c  },
-	{ "jojojr1",   0x223d8,         0x600065c  },
-	{ "jojoba",       0x267dc,         0x600065c  },
-	{ "jojobanr2",    0x267dc,         0x600065c  },
-	{ "jojobajr2",   0x267dc,         0x600065c  },
-	{ "sfiii",      0x0cc6c,         0x6000884  },
-	{ "sfiiij",     0x0cc6c,         0x6000884  },
-	{ "sfiii2",     0x0dfe4,         0x6000884  },
-	{ "sfiii2j",    0x0dfe4,         0x6000884  },
-	{ "sfiii3",     0x0d794,         0x6000884  },
-	{ "sfiii3ur1",    0x0d794,         0x6000884  },
-	{ "sfiii3u",   0x0d794,         0x6000884  },
-	{ "sfiii4n",   0x0d794,         0x6000884  },
-	{ "redearth",  0x2136c,         0x600194e  },
-	{ "warzard",   0x2136c,         0x600194e  },
+	{ "jojoar2",     0x223c0,         0x600065c  },
+	{ "jojojr2",     0x223c0,         0x600065c  },
+	{ "jojonr2",     0x223c0,         0x600065c  },
+	{ "jojor2",      0x223c0,         0x600065c  },
+	{ "jojour2",     0x223c0,         0x600065c  },
 	{ 0 }	/* end of table */
 };
 
@@ -3139,23 +3815,22 @@ READ32_HANDLER(cps3_speedup_r)
 {
 	if (cpu_getexecutingcpu()>=0) /* prevent cheat search crash.. */
 		if (activecpu_get_pc()==cps3_speedup_code_address) {cpu_spinuntil_int();return cps3_mainram[cps3_speedup_ram_address/4];}
-	
+
 	return cps3_mainram[cps3_speedup_ram_address/4];
 }
 
-DRIVER_INIT( cps3_speedups )
+static void cps3_speedups(UINT32 ram_address, UINT32 code_address)
 {
 	const char *gamename = Machine->gamedrv->name;
 	const struct cps3_speedups *k = &speedup_table[0];
 
-	cps3_speedup_ram_address = 0;
-	cps3_speedup_code_address = 0;
+	cps3_speedup_ram_address = ram_address;
+	cps3_speedup_code_address = code_address;
 
 	while (k->name)
 	{
 		if (strcmp(k->name, gamename) == 0)
 		{
-			/* we have a proper key set the global variables to it (so that we can decrypt code in ram etc.) */
 			cps3_speedup_ram_address = k->ram_address;
 			cps3_speedup_code_address = k->code_address;
 			break;
@@ -3163,169 +3838,112 @@ DRIVER_INIT( cps3_speedups )
 		++k;
 	}
 
-
 	if (cps3_speedup_code_address!=0) memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, cps3_speedup_ram_address+0x02000000, cps3_speedup_ram_address+0x02000003, 0, 0, cps3_speedup_r );
 }
 
-void precopy_to_flash(void)
+static void cps3_game_init(UINT32 key1, UINT32 key2, int isSpecial, UINT32 region_address)
 {
-	int i;
-	for (i=0;i<0x800000;i+=4)
-	{
-		UINT32* romdata = (UINT32*)decrypted_gamerom;
-		UINT32 data;
-		UINT8* ptr1 = intelflash_getmemptr(0);
-		UINT8* ptr2 = intelflash_getmemptr(1);
-		UINT8* ptr3 = intelflash_getmemptr(2);
-		UINT8* ptr4 = intelflash_getmemptr(3);
+	cps3_init(key1, key2, isSpecial);
 
-		if (cps3_isSpecial) romdata = (UINT32*)memory_region(REGION_USER4);
-		data = romdata[i/4];
-
-		ptr1[i/4] = (data & 0xff000000)>>24;
-		ptr2[i/4] = (data & 0x00ff0000)>>16;
-		ptr3[i/4] = (data & 0x0000ff00)>>8;
-		ptr4[i/4] = (data & 0x000000ff)>>0;
-	}
-
-	for (i=0;i<0x800000;i+=4)
-	{
-		UINT32* romdata = (UINT32*)decrypted_gamerom;
-		UINT32 data;
-		UINT8* ptr1 = intelflash_getmemptr(4);
-		UINT8* ptr2 = intelflash_getmemptr(5);
-		UINT8* ptr3 = intelflash_getmemptr(6);
-		UINT8* ptr4 = intelflash_getmemptr(7);
-
-		if (cps3_isSpecial) romdata = (UINT32*)memory_region(REGION_USER4);
-
-		data = romdata[(0x800000+i)/4];
-
-		ptr1[i/4] = (data & 0xff000000)>>24;
-		ptr2[i/4] = (data & 0x00ff0000)>>16;
-		ptr3[i/4] = (data & 0x0000ff00)>>8;
-		ptr4[i/4] = (data & 0x000000ff)>>0;
-	}
-
-	for (i=0;i<0x800000;i+=4)
-	{
-		UINT32* romdata = (UINT32*)memory_region(REGION_USER5);
-		UINT32 data;
-		UINT8* ptr1 = intelflash_getmemptr(8);
-		UINT8* ptr2 = intelflash_getmemptr(9);
-
-		data = romdata[(0x800000+i)/4];
-
-		ptr1[i/4] = (data & 0xff000000)>>24;
-		ptr2[i/4] = (data & 0x00ff0000)>>16;
-		ptr1[i/4] = (data & 0x0000ff00)>>8;
-		ptr2[i/4] = (data & 0x000000ff)>>0;
-	}
-
+	cps3_region_address = region_address;
+	cps3_use_cd = get_disk_handle(0) != 0;
 }
 
-
-
-DRIVER_INIT (jojoba)
+DRIVER_INIT( redearth )
 {
-	init_cps3crpt();
-	init_cps3_speedups();
-
-	precopy_to_flash();
-}
-
-DRIVER_INIT( warzard )
-{
-	/* where is NOCD? */
-	/* region 04 usa */
-	UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
-	rom[0x1fed8/4]^=0x00000001; /* clear region to 0 (invalid) */
-	rom[0x1fed8/4]^=0x00000061; /* region 8 - ASIA NO CD */
-	rom[0x1fedc/4]^=0x01000000; /* region 8 - ASIA NO CD */
-
-	init_cps3crpt();
-	init_cps3_speedups();
-
-	precopy_to_flash();
-
-}
-
-DRIVER_INIT( sfiii3 )
-{
-	UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
-
-	rom[0x1fec8/4]^=0x00000001; /* region hack */
-	rom[0x1fecc/4]^=0x01000000; /* nocd hack */
-
-	init_cps3crpt();
-	init_cps3_speedups();
-
-	precopy_to_flash();
-
-}
-
-DRIVER_INIT( sfiii4n )
-{
-	init_cps3crpt();
-	init_cps3_speedups();
-
-	precopy_to_flash();
-}
-
-DRIVER_INIT( sfiii2 )
-{
-
-	init_cps3crpt();
-	init_cps3_speedups();
-
-	precopy_to_flash();
+	cps3_game_init(0x9e300ab1, 0xa175b82c, 0, 0x1fed8);
+	cps3_speedups(0x2136c, 0x600194e);
 }
 
 DRIVER_INIT( sfiii )
 {
-	UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
+	cps3_game_init(0xb5fe053e, 0xfc03925a, 0, 0x1fec8);
+	cps3_speedups(0x0cc6c, 0x6000884);
+}
 
-/* rom[0x1fec8/4]^=0x00000001; // region hack */
-	rom[0x1fecc/4]^=0x01000000; /* nocd hack */
-
-	init_cps3crpt();
-	init_cps3_speedups();
-
-	precopy_to_flash();
-
+DRIVER_INIT( sfiii2 )
+{
+	cps3_game_init(0x00000000, 0x00000000, 1, 0x1fec8);
+	cps3_speedups(0x0dfe4, 0x6000884);
 }
 
 DRIVER_INIT( jojo )
 {
-	init_cps3crpt();
-	init_cps3_speedups();
+	cps3_game_init(0x02203ee3, 0x01301972, 0, 0x1fec8);
+	cps3_speedups(0x223d8, 0x600065c);
+}
 
-	precopy_to_flash();
+DRIVER_INIT( sfiii3 )
+{
+	cps3_game_init(0xa55432b4, 0x0c129981, 0, 0x1fec8);
+	cps3_speedups(0x0d794, 0x6000884);
+}
+
+DRIVER_INIT( jojoba )
+{
+	cps3_game_init(0x23323ee3, 0x03021972, 0, 0x1fec8);
+	cps3_speedups(0x267dc, 0x600065c);
 }
 
 /* In MAME 0.287. */
 
-GAME( 1996, redearth,  0,         cps3, cps3, warzard, ROT0, "Capcom", "Red Earth (Europe 961121)", 0 )
-GAME( 1996, warzard,   redearth,  cps3, cps3, warzard, ROT0, "Capcom", "Warzard (Japan 961121)", 0 )
+GAME( 1996, redearth,    0,        cps3, cps3, redearth,  ROT0, "Capcom", "Red Earth (Europe 961121)", 0 )
+GAME( 1996, redearthn,   redearth, cps3, cps3, redearth,  ROT0, "Capcom", "Red Earth (Asia 961121, NO CD)", 0 )
+GAME( 1996, redearthnr1, redearth, cps3, cps3, redearth,  ROT0, "Capcom", "Red Earth (Asia 961023, NO CD)", 0 )
+GAME( 1996, redearthr1,  redearth, cps3, cps3, redearth,  ROT0, "Capcom", "Red Earth (Europe 961023)", 0 )
+GAME( 1996, warzard,     redearth, cps3, cps3, redearth,  ROT0, "Capcom", "Warzard (Japan 961121)", 0 )
+GAME( 1996, warzardr1,   redearth, cps3, cps3, redearth,  ROT0, "Capcom", "Warzard (Japan 961023)", 0 )
 
-GAME( 1997, sfiii,     0,         cps3, cps3, sfiii,   ROT0, "Capcom", "Street Fighter III: New Generation (Europe 970204)", 0 )
-GAME( 1997, sfiiij,    sfiii,     cps3, cps3, sfiii,   ROT0, "Capcom", "Street Fighter III: New Generation (Japan 970204)", 0 )
+GAME( 1997, sfiii,       0,        cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (Europe 970204)", 0 )
+GAME( 1997, sfiiia,      sfiii,    cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204)", 0 )
+GAME( 1997, sfiiih,      sfiii,    cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (Hispanic 970204)", 0 )
+GAME( 1997, sfiiij,      sfiii,    cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (Japan 970204)", 0 )
+GAME( 1997, sfiiin,      sfiii,    cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204, NO CD, BIOS set 1)", 0 )
+GAME( 1997, sfiiina,     sfiii,    cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204, NO CD, BIOS set 2)", 0 )
+GAME( 1997, sfiiiu,      sfiii,    cps3, cps3, sfiii,     ROT0, "Capcom", "Street Fighter III: New Generation (USA 970204)", 0 )
 
-GAME( 1997, sfiii2,    0,         cps3, cps3, sfiii2,  ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (USA 970930)", 0 )
-GAME( 1997, sfiii2j,   sfiii2,    cps3, cps3, sfiii2,  ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Japan 970930)", 0 )
+GAME( 1997, sfiii2,      0,        cps3, cps3, sfiii2,    ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (USA 970930)", 0 )
+GAME( 1997, sfiii2h,     sfiii2,   cps3, cps3, sfiii2,    ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Hispanic 970930)", 0 )
+GAME( 1997, sfiii2j,     sfiii2,   cps3, cps3, sfiii2,    ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Japan 970930)", 0 )
+GAME( 1997, sfiii2n,     sfiii2,   cps3, cps3, sfiii2,    ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Asia 970930, NO CD)", 0 )
 
-GAME( 1998, jojo,      0,         cps3, cps3, jojo,    ROT0, "Capcom", "JoJo's Venture (Europe 990128)", 0 )
-GAME( 1998, jojojr2,   jojo,      cps3, cps3, jojo,    ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 981202)", 0 )
-GAME( 1998, jojojr1,   jojo,      cps3, cps3, jojo,    ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990108)", 0 )
+GAME( 1998, jojo,        0,        cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Europe 990128)", 0 )
+GAME( 1998, jojoa,       jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Asia 990128)", 0 )
+GAME( 1998, jojoar1,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Asia 990108)", 0 )
+GAME( 1998, jojoar2,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Asia 981202)", 0 )
+GAME( 1998, jojoj,       jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990128)", 0 )
+GAME( 1998, jojojr1,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990108)", 0 )
+GAME( 1998, jojojr2,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 981202)", 0 )
+GAME( 1998, jojon,       jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Asia 990128, NO CD)", 0 )
+GAME( 1998, jojonr1,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Asia 990108, NO CD)", 0 )
+GAME( 1998, jojonr2,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Asia 981202, NO CD)", 0 )
+GAME( 1998, jojor1,      jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Europe 990108)", 0 )
+GAME( 1998, jojor2,      jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (Europe 981202)", 0 )
+GAME( 1998, jojou,       jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (USA 990128)", 0 )
+GAME( 1998, jojour1,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (USA 990108)", 0 )
+GAME( 1998, jojour2,     jojo,     cps3, cps3, jojo,      ROT0, "Capcom", "JoJo's Venture (USA 981202)", 0 )
 
-GAME( 1999, sfiii3,    0,         cps3, cps3, sfiii3,  ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)", 0 )
-GAME( 1999, sfiii3ur1, sfiii3,    cps3, cps3, sfiii3,  ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990512)", 0 )
-GAME( 1999, sfiii3u,   sfiii3,    cps3, cps3, sfiii3,  ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990608)", 0 )
+GAME( 1999, sfiii3,      0,        cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)", 0 )
+GAME( 1999, sfiii3j,     sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608)", 0 )
+GAME( 1999, sfiii3jr1,   sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990512)", 0 )
+GAME( 1999, sfiii3n,     sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608, NO CD)", 0 )
+GAME( 1999, sfiii3na,    sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Asia 990608, NO CD)", 0 )
+GAME( 1999, sfiii3nar1,  sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Asia 990512, NO CD)", 0 )
+GAME( 1999, sfiii3nr1,   sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990512, NO CD)", 0 )
+GAME( 1999, sfiii3r1,    sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990512)", 0 )
+GAME( 1999, sfiii3u,     sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990608)", 0 )
+GAME( 1999, sfiii3ur1,   sfiii3,   cps3, cps3, sfiii3,    ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990512)", 0 )
 
-GAME( 1999, jojoba,    0,         cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", 0 )
-GAME( 1999, jojobanr2, jojoba,    cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0 )
-GAME( 1999, jojobajr2, jojoba,    cps3, cps3, jojoba,  ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0 )
+GAME( 1999, jojoba,      0,        cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", 0 )
+GAME( 1999, jojobajr1,   jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927)", 0 )
+GAME( 1999, jojobajr2,   jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0 )
+GAME( 1999, jojoban,     jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 991015, NO CD)", 0 )
+GAME( 1999, jojobaner1,  jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927, NO CD)", 0 )
+GAME( 1999, jojobaner2,  jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913, NO CD)", 0 )
+GAME( 1999, jojobanr1,   jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927, NO CD)", 0 )
+GAME( 1999, jojobanr2,   jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0 )
+GAME( 1999, jojobar1,    jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927)", 0 )
+GAME( 1999, jojobar2,    jojoba,   cps3, cps3, jojoba,    ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913)", 0 )
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
-
-GAME( 2013, sfiii4n,   sfiii3,    cps3, cps3, sfiii4n, ROT0, "hack",   "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0 )
+GAME( 2013, sfiii4n,     sfiii3,   cps3, cps3, sfiii3,    ROT0, "hack",   "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0 )
