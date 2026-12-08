@@ -6334,7 +6334,7 @@ const game_driver * const drivers[] =
 	/* UPL/NMK/Banpresto games */
 	DRIVER( urashima )	/* UPL-89052 */
 	DRIVER( tharrier )	/* UPL-89053 (c) 1989 UPL + American Sammy license */
-	DRIVER( tharierj )	/* UPL-89053 (c) 1989 UPL (Japan) */
+	DRIVER( tharrieru )	/* UPL-89053 (c) 1989 UPL + American Sammy license */
 	DRIVER( mustang )	/* UPL-90058 (c) 1990 UPL */
 	DRIVER( mustangs )	/* UPL-90058 (c) 1990 UPL + Seoul Trading */
 	DRIVER( mustangb )	/* bootleg */
