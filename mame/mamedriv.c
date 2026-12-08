@@ -7470,8 +7470,8 @@ const game_driver * const drivers[] =
 	DRIVER( warp1bl )	/* bootleg */
 	DRIVER( fnkyfish )	/* (c) 1981 Sun Electronics */
 	DRIVER( kangaroo )	/* (c) 1982 Sun Electronics */
-	DRIVER( kangaroa )	/* 136008           (c) 1982 Atari */
-	DRIVER( kangarob )	/* (bootleg) */
+	DRIVER( kangarooa )	/* 136008           (c) 1982 Atari */
+	DRIVER( kangaroob )	/* (bootleg) */
 	DRIVER( arabian )	/* TVG13 (c) 1983 Sun Electronics */
 	DRIVER( arabiana )	/* 136019           (c) 1983 Atari */
 	DRIVER( markham )	/* TVG14 (c) 1983 Sun Electronics */
