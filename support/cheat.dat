@@ -2421,6 +2421,122 @@
 :dassault4:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
 :dassault4:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
 
+; [ Diet Go Go (Europe v1.1 1992.09.26, set 1) ]
+:dietgo:00000000:380064:00000099:FFFFFFFF:Infinite Credits
+:dietgo:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
+:dietgo:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
+:dietgo:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
+:dietgo:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
+:dietgo:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
+:dietgo:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
+:dietgo:00000000:38285A:00000001:00000001:Always Have Barrier PL1
+:dietgo:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
+:dietgo:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
+:dietgo:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
+:dietgo:00800000:38285A:00000002:00000002:Always Have Bomb PL1
+:dietgo:00000000:38285A:00000004:00000004:Always Have Power Up PL1
+:dietgo:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
+:dietgo:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
+:dietgo:00000000:380070:00000000:00000010:Rapid Fire PL1
+:dietgo:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
+:dietgo:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
+:dietgo:00000000:38295A:00000001:00000001:Always Have Barrier PL2
+:dietgo:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
+:dietgo:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
+:dietgo:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
+:dietgo:00800000:38295A:00000002:00000002:Always Have Bomb PL2
+:dietgo:00000000:38295A:00000004:00000004:Always Have Power Up PL2
+:dietgo:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
+:dietgo:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
+:dietgo:00000000:380072:00000000:00000010:Rapid Fire PL2
+
+; [ Diet Go Go (Europe v1.1 1992.08.04) ]
+:dietgoeb:00000000:380064:00000099:FFFFFFFF:Infinite Credits
+:dietgoeb:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
+:dietgoeb:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
+:dietgoeb:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
+:dietgoeb:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
+:dietgoeb:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
+:dietgoeb:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
+:dietgoeb:00000000:38285A:00000001:00000001:Always Have Barrier PL1
+:dietgoeb:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
+:dietgoeb:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
+:dietgoeb:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
+:dietgoeb:00800000:38285A:00000002:00000002:Always Have Bomb PL1
+:dietgoeb:00000000:38285A:00000004:00000004:Always Have Power Up PL1
+:dietgoeb:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
+:dietgoeb:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
+:dietgoeb:00000000:380070:00000000:00000010:Rapid Fire PL1
+:dietgoeb:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
+:dietgoeb:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
+:dietgoeb:00000000:38295A:00000001:00000001:Always Have Barrier PL2
+:dietgoeb:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
+:dietgoeb:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
+:dietgoeb:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
+:dietgoeb:00800000:38295A:00000002:00000002:Always Have Bomb PL2
+:dietgoeb:00000000:38295A:00000004:00000004:Always Have Power Up PL2
+:dietgoeb:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
+:dietgoeb:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
+:dietgoeb:00000000:380072:00000000:00000010:Rapid Fire PL2
+
+; [ Diet Go Go (Japan v1.1 1992.09.26) ]
+:dietgoj:00000000:380064:00000099:FFFFFFFF:Infinite Credits
+:dietgoj:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
+:dietgoj:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
+:dietgoj:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
+:dietgoj:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
+:dietgoj:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
+:dietgoj:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
+:dietgoj:00000000:38285A:00000001:00000001:Always Have Barrier PL1
+:dietgoj:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
+:dietgoj:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
+:dietgoj:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
+:dietgoj:00800000:38285A:00000002:00000002:Always Have Bomb PL1
+:dietgoj:00000000:38285A:00000004:00000004:Always Have Power Up PL1
+:dietgoj:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
+:dietgoj:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
+:dietgoj:00000000:380070:00000000:00000010:Rapid Fire PL1
+:dietgoj:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
+:dietgoj:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
+:dietgoj:00000000:38295A:00000001:00000001:Always Have Barrier PL2
+:dietgoj:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
+:dietgoj:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
+:dietgoj:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
+:dietgoj:00800000:38295A:00000002:00000002:Always Have Bomb PL2
+:dietgoj:00000000:38295A:00000004:00000004:Always Have Power Up PL2
+:dietgoj:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
+:dietgoj:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
+:dietgoj:00000000:380072:00000000:00000010:Rapid Fire PL2
+
+; [ Diet Go Go (USA v1.1 1992.09.26) ]
+:dietgou:00000000:380064:00000099:FFFFFFFF:Infinite Credits
+:dietgou:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
+:dietgou:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
+:dietgou:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
+:dietgou:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
+:dietgou:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
+:dietgou:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
+:dietgou:00000000:38285A:00000001:00000001:Always Have Barrier PL1
+:dietgou:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
+:dietgou:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
+:dietgou:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
+:dietgou:00800000:38285A:00000002:00000002:Always Have Bomb PL1
+:dietgou:00000000:38285A:00000004:00000004:Always Have Power Up PL1
+:dietgou:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
+:dietgou:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
+:dietgou:00000000:380070:00000000:00000010:Rapid Fire PL1
+:dietgou:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
+:dietgou:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
+:dietgou:00000000:38295A:00000001:00000001:Always Have Barrier PL2
+:dietgou:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
+:dietgou:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
+:dietgou:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
+:dietgou:00800000:38295A:00000002:00000002:Always Have Bomb PL2
+:dietgou:00000000:38295A:00000004:00000004:Always Have Power Up PL2
+:dietgou:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
+:dietgou:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
+:dietgou:00000000:380072:00000000:00000010:Rapid Fire PL2
+
 ; [ Dynamite League (US) ]
 :dleague:00000000:10056D:00000009:FFFFFFFF:Infinite Credits
 :dleague:00000000:1026D0:00000000:FFFFFFFF:Infinite Strikes
@@ -40938,122 +41054,6 @@
 :diehard:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :diehard:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :diehard:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Diet Go Go (Euro v1.1 1992.09.26) ]
-:dietgo:00000000:380064:00000099:FFFFFFFF:Infinite Credits
-:dietgo:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
-:dietgo:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
-:dietgo:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
-:dietgo:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
-:dietgo:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
-:dietgo:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
-:dietgo:00000000:38285A:00000001:00000001:Always Have Barrier PL1
-:dietgo:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
-:dietgo:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
-:dietgo:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
-:dietgo:00800000:38285A:00000002:00000002:Always Have Bomb PL1
-:dietgo:00000000:38285A:00000004:00000004:Always Have Power Up PL1
-:dietgo:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
-:dietgo:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
-:dietgo:00000000:380070:00000000:00000010:Rapid Fire PL1
-:dietgo:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
-:dietgo:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
-:dietgo:00000000:38295A:00000001:00000001:Always Have Barrier PL2
-:dietgo:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
-:dietgo:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
-:dietgo:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
-:dietgo:00800000:38295A:00000002:00000002:Always Have Bomb PL2
-:dietgo:00000000:38295A:00000004:00000004:Always Have Power Up PL2
-:dietgo:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
-:dietgo:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
-:dietgo:00000000:380072:00000000:00000010:Rapid Fire PL2
-
-; [ Diet Go Go (Euro v1.1 1992.08.04) ]
-:dietgoe:00000000:380064:00000099:FFFFFFFF:Infinite Credits
-:dietgoe:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
-:dietgoe:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
-:dietgoe:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
-:dietgoe:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
-:dietgoe:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
-:dietgoe:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
-:dietgoe:00000000:38285A:00000001:00000001:Always Have Barrier PL1
-:dietgoe:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
-:dietgoe:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
-:dietgoe:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
-:dietgoe:00800000:38285A:00000002:00000002:Always Have Bomb PL1
-:dietgoe:00000000:38285A:00000004:00000004:Always Have Power Up PL1
-:dietgoe:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
-:dietgoe:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
-:dietgoe:00000000:380070:00000000:00000010:Rapid Fire PL1
-:dietgoe:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
-:dietgoe:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
-:dietgoe:00000000:38295A:00000001:00000001:Always Have Barrier PL2
-:dietgoe:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
-:dietgoe:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
-:dietgoe:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
-:dietgoe:00800000:38295A:00000002:00000002:Always Have Bomb PL2
-:dietgoe:00000000:38295A:00000004:00000004:Always Have Power Up PL2
-:dietgoe:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
-:dietgoe:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
-:dietgoe:00000000:380072:00000000:00000010:Rapid Fire PL2
-
-; [ Diet Go Go (Japan v1.1 1992.09.26) ]
-:dietgoj:00000000:380064:00000099:FFFFFFFF:Infinite Credits
-:dietgoj:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
-:dietgoj:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
-:dietgoj:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
-:dietgoj:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
-:dietgoj:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
-:dietgoj:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
-:dietgoj:00000000:38285A:00000001:00000001:Always Have Barrier PL1
-:dietgoj:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
-:dietgoj:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
-:dietgoj:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
-:dietgoj:00800000:38285A:00000002:00000002:Always Have Bomb PL1
-:dietgoj:00000000:38285A:00000004:00000004:Always Have Power Up PL1
-:dietgoj:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
-:dietgoj:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
-:dietgoj:00000000:380070:00000000:00000010:Rapid Fire PL1
-:dietgoj:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
-:dietgoj:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
-:dietgoj:00000000:38295A:00000001:00000001:Always Have Barrier PL2
-:dietgoj:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
-:dietgoj:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
-:dietgoj:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
-:dietgoj:00800000:38295A:00000002:00000002:Always Have Bomb PL2
-:dietgoj:00000000:38295A:00000004:00000004:Always Have Power Up PL2
-:dietgoj:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
-:dietgoj:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
-:dietgoj:00000000:380072:00000000:00000010:Rapid Fire PL2
-
-; [ Diet Go Go (USA v1.1 1992.09.26) ]
-:dietgou:00000000:380064:00000099:FFFFFFFF:Infinite Credits
-:dietgou:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
-:dietgou:00011001:380413:0000000B:FFFFFFFF:Start with Final Stage (2/3)
-:dietgou:00210001:380415:00090006:FFFFFFFF:Start with Final Stage (3/3)
-:dietgou:00200000:380415:00090006:FFFFFFFF:Boss Only Mode
-:dietgou:00000000:382860:00000009:FFFFFFFF:Infinite Lives PL1
-:dietgou:00100000:382814:00000002:FFFFFFFF:Invincibility PL1
-:dietgou:00000000:38285A:00000001:00000001:Always Have Barrier PL1
-:dietgou:00110000:382814:00000002:FFFFFFFF:Always Have Barrier PL1 (2/4)
-:dietgou:00110000:382856:0000000F:FFFFFFFF:Always Have Barrier PL1 (3/4)
-:dietgou:00010000:38287E:00000007:00000007:Always Have Barrier PL1 (4/4)
-:dietgou:00800000:38285A:00000002:00000002:Always Have Bomb PL1
-:dietgou:00000000:38285A:00000004:00000004:Always Have Power Up PL1
-:dietgou:00000000:38285A:00000008:00000008:Always Have Speed Up PL1
-:dietgou:00000001:38285A:00000080:00000080:Get Super Bomb Now! PL1:Kill all enemies on screen
-:dietgou:00000000:380070:00000000:00000010:Rapid Fire PL1
-:dietgou:00000000:382960:00000009:FFFFFFFF:Infinite Lives PL2
-:dietgou:00100000:382914:00000002:FFFFFFFF:Invincibility PL2
-:dietgou:00000000:38295A:00000001:00000001:Always Have Barrier PL2
-:dietgou:00110000:382914:00000002:FFFFFFFF:Always Have Barrier PL2 (2/4)
-:dietgou:00110000:382956:0000000F:FFFFFFFF:Always Have Barrier PL2 (3/4)
-:dietgou:00010000:38297E:00000007:00000007:Always Have Barrier PL2 (4/4)
-:dietgou:00800000:38295A:00000002:00000002:Always Have Bomb PL2
-:dietgou:00000000:38295A:00000004:00000004:Always Have Power Up PL2
-:dietgou:00000000:38295A:00000008:00000008:Always Have Speed Up PL2
-:dietgou:00000001:38295A:00000080:00000080:Get Super Bomb Now! PL2:Kill all enemies on screen
-:dietgou:00000000:380072:00000000:00000010:Rapid Fire PL2
 
 ; [ Dig Dug (rev 2) ]
 :digdug:00000000:8401:00000000:00000080:Invincibility
@@ -203949,7 +203949,7 @@
 ;devstor2=garuka~=(devstor3=devstors)
 ;devzone=devzone2
 ;dfeveron=feversos
-;dietgo=dietgoe=dietgoj=dietgou
+;dietgo=dietgoea=dietgoeb=dietgoj=dietgou
 ;digdug2=digdug2o
 ;digdug=digduga1=digdugat=digdugb=dzigzag
 ;dimahoo=gmahou
