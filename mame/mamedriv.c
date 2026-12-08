@@ -1526,9 +1526,10 @@ const game_driver * const drivers[] =
 	DRIVER( kengo )		/* (c) 1991 (World) */
 	/* not M72, but same sound hardware */
 	DRIVER( sichuan2 )	/* (c) 1989 Tamtex */
-	DRIVER( sichuana )	/* (c) 1989 Tamtex */
+	DRIVER( sichuan2a )	/* (c) 1989 Tamtex */
 	DRIVER( shisen )	/* (c) 1989 Tamtex */
 	DRIVER( matchit )	/* (c) 1989 Tamtex */
+	DRIVER( matchitb )	/* (c) 1989 Tamtex */
 	/* M90 */
 	DRIVER( hasamu )	/* (c) 1991 Irem (Japan) */
 	DRIVER( dynablst )	/* (c) 1991 Irem (World) */
