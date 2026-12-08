@@ -51790,7 +51790,7 @@ Buttons : 2
 $end
 
 
-$info=dassault,dassaul4,
+$info=dassault,dassault4,
 $bio
 
 Desert Assault (c) 03/1991 Data East.
@@ -233726,7 +233726,7 @@ Buttons : 3
 $end
 
 
-$info=thndzone,
+$info=thndzone,thndzonea,
 $bio
 
 Thunder Zone (c) 1991 Data East.

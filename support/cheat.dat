@@ -2385,6 +2385,42 @@
 :dangarbt:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
 :dangarbt:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
 
+; [ Desert Assault (US) ]
+:dassault:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
+:dassault:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
+:dassault:01000000:3F8021:000000C0:FFFFFFFF:Invincibility "ON" PL1:To be used when you blink
+:dassault:01000001:3F8021:00000001:FFFFFFFF:Invincibility "OFF" PL1
+:dassault:01000000:3F8087:0000000F:FFFFFFFF:Infinite Energy PL2
+:dassault:01000000:3F80AE:00000009:FFFFFFFF:Infinite Bombs PL2
+:dassault:01000000:3F80A1:000000C0:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
+:dassault:01000001:3F80A1:00000001:FFFFFFFF:Invincibility "OFF" PL2
+:dassault:01000000:3F8107:0000000F:FFFFFFFF:Infinite Energy PL3
+:dassault:01000000:3F812E:00000009:FFFFFFFF:Infinite Bombs PL3
+:dassault:01000000:3F8121:000000C0:FFFFFFFF:Invincibility "ON" PL3:To be used when you blink
+:dassault:01000001:3F8121:00000001:FFFFFFFF:Invincibility "OFF" PL3
+:dassault:01000000:3F8187:0000000F:FFFFFFFF:Infinite Energy PL4
+:dassault:01000000:3F81AE:00000009:FFFFFFFF:Infinite Bombs PL4
+:dassault:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
+:dassault:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
+
+; [ Desert Assault (US 4 Players) ]
+:dassault4:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
+:dassault4:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
+:dassault4:01000000:3F8021:000000C0:FFFFFFFF:Invincibility "ON" PL1:To be used when you blink
+:dassault4:01000001:3F8021:00000001:FFFFFFFF:Invincibility "OFF" PL1
+:dassault4:01000000:3F8087:0000000F:FFFFFFFF:Infinite Energy PL2
+:dassault4:01000000:3F80AE:00000009:FFFFFFFF:Infinite Bombs PL2
+:dassault4:01000000:3F80A1:000000C0:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
+:dassault4:01000001:3F80A1:00000001:FFFFFFFF:Invincibility "OFF" PL2
+:dassault4:01000000:3F8107:0000000F:FFFFFFFF:Infinite Energy PL3
+:dassault4:01000000:3F812E:00000009:FFFFFFFF:Infinite Bombs PL3
+:dassault4:01000000:3F8121:000000C0:FFFFFFFF:Invincibility "ON" PL3:To be used when you blink
+:dassault4:01000001:3F8121:00000001:FFFFFFFF:Invincibility "OFF" PL3
+:dassault4:01000000:3F8187:0000000F:FFFFFFFF:Infinite Energy PL4
+:dassault4:01000000:3F81AE:00000009:FFFFFFFF:Infinite Bombs PL4
+:dassault4:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
+:dassault4:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
+
 ; [ Dynamite League (US) ]
 :dleague:00000000:10056D:00000009:FFFFFFFF:Infinite Credits
 :dleague:00000000:1026D0:00000000:FFFFFFFF:Infinite Strikes
@@ -28562,42 +28598,6 @@
 :darwin:20B10000:40C1:2002C600:FFFFFFFF:Sound Test (11/13):BRA $40C5 / LDB #$00
 :darwin:20A10000:40C5:00F70802:FFFFFFFF:Sound Test (12/13):STB $0802
 :darwin:20B10000:40C8:970020D2:FFFFFFFF:Sound Test (13/13):STA $00 / BRA $409E
-
-; [ Desert Assault (US 4 Players) ]
-:dassaul4:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
-:dassaul4:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
-:dassaul4:01000000:3F8021:000000C0:FFFFFFFF:Invincibility "ON" PL1:To be used when you blink
-:dassaul4:01000001:3F8021:00000001:FFFFFFFF:Invincibility "OFF" PL1
-:dassaul4:01000000:3F8087:0000000F:FFFFFFFF:Infinite Energy PL2
-:dassaul4:01000000:3F80AE:00000009:FFFFFFFF:Infinite Bombs PL2
-:dassaul4:01000000:3F80A1:000000C0:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
-:dassaul4:01000001:3F80A1:00000001:FFFFFFFF:Invincibility "OFF" PL2
-:dassaul4:01000000:3F8107:0000000F:FFFFFFFF:Infinite Energy PL3
-:dassaul4:01000000:3F812E:00000009:FFFFFFFF:Infinite Bombs PL3
-:dassaul4:01000000:3F8121:000000C0:FFFFFFFF:Invincibility "ON" PL3:To be used when you blink
-:dassaul4:01000001:3F8121:00000001:FFFFFFFF:Invincibility "OFF" PL3
-:dassaul4:01000000:3F8187:0000000F:FFFFFFFF:Infinite Energy PL4
-:dassaul4:01000000:3F81AE:00000009:FFFFFFFF:Infinite Bombs PL4
-:dassaul4:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
-:dassaul4:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
-
-; [ Desert Assault (US) ]
-:dassault:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
-:dassault:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
-:dassault:01000000:3F8021:000000C0:FFFFFFFF:Invincibility "ON" PL1:To be used when you blink
-:dassault:01000001:3F8021:00000001:FFFFFFFF:Invincibility "OFF" PL1
-:dassault:01000000:3F8087:0000000F:FFFFFFFF:Infinite Energy PL2
-:dassault:01000000:3F80AE:00000009:FFFFFFFF:Infinite Bombs PL2
-:dassault:01000000:3F80A1:000000C0:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
-:dassault:01000001:3F80A1:00000001:FFFFFFFF:Invincibility "OFF" PL2
-:dassault:01000000:3F8107:0000000F:FFFFFFFF:Infinite Energy PL3
-:dassault:01000000:3F812E:00000009:FFFFFFFF:Infinite Bombs PL3
-:dassault:01000000:3F8121:000000C0:FFFFFFFF:Invincibility "ON" PL3:To be used when you blink
-:dassault:01000001:3F8121:00000001:FFFFFFFF:Invincibility "OFF" PL3
-:dassault:01000000:3F8187:0000000F:FFFFFFFF:Infinite Energy PL4
-:dassault:01000000:3F81AE:00000009:FFFFFFFF:Infinite Bombs PL4
-:dassault:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
-:dassault:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
 
 ; [ Daytona USA 2 Power Edition ]
 :dayto2pe:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -181588,6 +181588,24 @@
 :tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
 :tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
 
+; [ Thunder Zone (World, Rev 1) ]
+:thndzone:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
+:thndzone:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
+:thndzone:01000000:3F8021:000000C0:FFFFFFFF:Invincibility "ON" PL1:To be used when you blink
+:thndzone:01000001:3F8021:00000001:FFFFFFFF:Invincibility "OFF" PL1
+:thndzone:01000000:3F8087:0000000F:FFFFFFFF:Infinite Energy PL2
+:thndzone:01000000:3F80AE:00000009:FFFFFFFF:Infinite Bombs PL2
+:thndzone:01000000:3F80A1:000000C0:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
+:thndzone:01000001:3F80A1:00000001:FFFFFFFF:Invincibility "OFF" PL2
+:thndzone:01000000:3F8107:0000000F:FFFFFFFF:Infinite Energy PL3
+:thndzone:01000000:3F812E:00000009:FFFFFFFF:Infinite Bombs PL3
+:thndzone:01000000:3F8121:000000C0:FFFFFFFF:Invincibility "ON" PL3:To be used when you blink
+:thndzone:01000001:3F8121:00000001:FFFFFFFF:Invincibility "OFF" PL3
+:thndzone:01000000:3F8187:0000000F:FFFFFFFF:Infinite Energy PL4
+:thndzone:01000000:3F81AE:00000009:FFFFFFFF:Infinite Bombs PL4
+:thndzone:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
+:thndzone:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
+
 ; [ Tiger Road (US) ]
 :tigeroad:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
 :tigeroad:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
@@ -183869,24 +183887,6 @@
 :thndrx2a:00000000:10000A:00000001:FFFFFFFF:Invincibility PL1
 :thndrx2a:00000000:10008B:00000064:FFFFFFFF:Infinite Lives PL2
 :thndrx2a:00000000:10008A:00000001:FFFFFFFF:Invincibility PL2
-
-; [ Thunder Zone (World) ]
-:thndzone:01000000:3F8007:0000000F:FFFFFFFF:Infinite Energy PL1
-:thndzone:01000000:3F802E:00000009:FFFFFFFF:Infinite Bombs PL1
-:thndzone:01000000:3F8021:000000C0:FFFFFFFF:Invincibility "ON" PL1:To be used when you blink
-:thndzone:01000001:3F8021:00000001:FFFFFFFF:Invincibility "OFF" PL1
-:thndzone:01000000:3F8087:0000000F:FFFFFFFF:Infinite Energy PL2
-:thndzone:01000000:3F80AE:00000009:FFFFFFFF:Infinite Bombs PL2
-:thndzone:01000000:3F80A1:000000C0:FFFFFFFF:Invincibility "ON" PL2:To be used when you blink
-:thndzone:01000001:3F80A1:00000001:FFFFFFFF:Invincibility "OFF" PL2
-:thndzone:01000000:3F8107:0000000F:FFFFFFFF:Infinite Energy PL3
-:thndzone:01000000:3F812E:00000009:FFFFFFFF:Infinite Bombs PL3
-:thndzone:01000000:3F8121:000000C0:FFFFFFFF:Invincibility "ON" PL3:To be used when you blink
-:thndzone:01000001:3F8121:00000001:FFFFFFFF:Invincibility "OFF" PL3
-:thndzone:01000000:3F8187:0000000F:FFFFFFFF:Infinite Energy PL4
-:thndzone:01000000:3F81AE:00000009:FFFFFFFF:Infinite Bombs PL4
-:thndzone:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
-:thndzone:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
 
 ; [ Thunder Hoop (Ver. 1) ]
 :thoop:00000000:FFD31C:00000063:FFFFFFFF:Infinite Credits
@@ -203918,7 +203918,7 @@
 ;darkedge=darkedgej
 ;darksea1=darkseaj=darkseal=gatedom1=gatedoom
 ;darksel2=wizdfire
-;dassaul4=dassault=thndzone
+;dassault4=dassault=thndzone=thndzonea
 ;daytona=daytonam=daytonat (unchecked relationship)
 ;dblaxle=pwheelsj
 ;dbldyn=dbldynf~(dynduke=dyndukf) (these are a LOT different!)
