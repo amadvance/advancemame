@@ -1309,7 +1309,6 @@ const game_driver * const drivers[] =
 	DRIVER( medlanes )	/* [1977?] */
 
 	/* CVS games */
-	DRIVER( cvs )
 	DRIVER( cosmos )	/* (c) 1981 Century */
 	DRIVER( darkwar )	/* (c) 1981 Century */
 	DRIVER( spacefrt )	/* (c) 1981 Century */
@@ -8235,7 +8234,6 @@ const game_driver * const drivers[] =
 	DRIVER( brkball )
 
 	/* MPU4+Video Board Games */
-	DRIVER( bctvidbs )
 	DRIVER( v4cmaze3 )	/* 1994 */
 	DRIVER( crmazea )	/* 1994 */
 	DRIVER( crmazeb )	/* 1994 */
