@@ -7585,7 +7585,7 @@ const game_driver * const drivers[] =
 	DRIVER( sslam )		/* (c) 1993 - hack of Namco's Super World Court */
 	DRIVER( sslama )	/* (c) 1993 - hack of Namco's Super World Court */
 	DRIVER( powerbal )	/* (c) 1994 */
-	DRIVER( powerbls )	/* (c) 1994 */
+	DRIVER( powerbals )	/* (c) 1994 */
 	DRIVER( magicstk )	/* (c) 1995 */
 	DRIVER( bigtwin )	/* (c) 1995 */
 	DRIVER( hrdtimes )
