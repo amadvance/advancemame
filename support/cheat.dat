@@ -10436,6 +10436,9 @@
 :safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
 :safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
 
+; [ Samurai (World) ]
+:samurai:00000000:E77D:00000003:FFFFFFFF:Infinite Lives
+
 ; [ Saru-Kani-Hamu-Zou (Japan) ]
 :sarukani:00000022:06017241:000000C8:FFFFFFFF:Infinite Time [SOLO MODE]
 :sarukani:00000000:06027C5B:00000003:FFFFFFFF:Infinite Lives PL1
@@ -150504,9 +150507,6 @@
 :samsho5h:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
 :samsho5h:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :samsho5h:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
-; [ Samurai ]
-:samurai:00000000:E77D:00000003:FFFFFFFF:Infinite Lives
 
 ; [ Samurai Aces (World) ]
 :samuraia:00000000:FE1B05:00000006:FFFFFFFF:Infinite Lives PL1
