@@ -989,9 +989,9 @@ const game_driver * const drivers[] =
 	DRIVER( dkongjo1 )	/* (c) 1981 Nintendo */
 	DRIVER( dkongjr )	/* (c) 1982 Nintendo of America */
 	DRIVER( dkongjrj )	/* (c) 1982 Nintendo */
-	DRIVER( dkngjnrj )	/* (c) 1982 Nintendo */
+	DRIVER( dkongjnrj )	/* (c) 1982 Nintendo */
 	DRIVER( dkongjrb )	/* bootleg */
-	DRIVER( dkngjnrb )	/* (c) 1982 Nintendo of America */
+	DRIVER( dkongjre )	/* (c) 1982 Nintendo of America */
 	DRIVER( dkong3 )	/* (c) 1983 Nintendo of America */
 	DRIVER( dkong3j )	/* (c) 1983 Nintendo */
 	DRIVER( dkong3b )	/* bootleg */

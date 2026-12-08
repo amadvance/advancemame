@@ -50317,19 +50317,19 @@
 :dkgensan:00000301:E0A48:00000005:FFFFFFFF:Select current level
 :dkgensan:00000303:E0A48:00000005:FFFFFFFF:Select next level
 
-; [ Donkey Kong Junior (bootleg?) ]
-:dkngjnrb:00000000:6001:00000090:FFFFFFFF:Infinite Credits
-:dkngjnrb:00000000:6228:00000006:FFFFFFFF:Infinite Lives
-:dkngjnrb:20800000:19C9:000000C9:FFFFFFFF:Invincibility:Water can still kill though
-:dkngjnrb:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
-:dkngjnrb:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+; [ Donkey Kong Junior (E kit) ]
+:dkongjre:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:dkongjre:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:dkongjre:20800000:19C9:000000C9:FFFFFFFF:Invincibility:Water can still kill though
+:dkongjre:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:dkongjre:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
 
-; [ Donkey Kong Junior (Japan?) ]
-:dkngjnrj:00000000:6001:00000090:FFFFFFFF:Infinite Credits
-:dkngjnrj:00000000:6228:00000006:FFFFFFFF:Infinite Lives
-:dkngjnrj:20800000:19C9:000000C9:FFFFFFFF:Invincibility:Water can still kill though
-:dkngjnrj:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
-:dkngjnrj:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+; [ Donkey Kong Junior (Japan set F-1) ]
+:dkongjnrj:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:dkongjnrj:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:dkongjnrj:20800000:19C9:000000C9:FFFFFFFF:Invincibility:Water can still kill though
+:dkongjnrj:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:dkongjnrj:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
 
 ; [ Donkey Kong (US set 1) ]
 :dkong:00000000:6001:00000090:FFFFFFFF:Infinite Credits
@@ -50442,7 +50442,7 @@
 :dkongj:00000701:6229:000000FF:FFFFFFFF:Select current round
 :dkongj:00000703:6229:000000FF:FFFFFFFF:Select next round
 
-; [ Donkey Kong Junior (US) ]
+; [ Donkey Kong Junior (US set F-2) ]
 :dkongjr:00000000:6001:00000090:FFFFFFFF:Infinite Credits
 :dkongjr:00000000:6228:00000006:FFFFFFFF:Infinite Lives
 :dkongjr:20800000:19C9:000000C9:FFFFFFFF:Invincibility:Water can still kill though
@@ -50463,7 +50463,7 @@
 :dkongjrj:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
 :dkongjrj:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
 
-; [ Donkey Kong Jr. (Moon Cresta hardware) ]
+; [ Donkey Kong Jr. (bootleg on Moon Cresta hardware, set 1) ]
 :dkongjrm:00000000:6001:00000090:FFFFFFFF:Infinite Credits
 :dkongjrm:00000000:6228:00000006:FFFFFFFF:Infinite Lives
 :dkongjrm:20800000:19C9:000000C9:FFFFFFFF:Invincibility:Water can still kill though
@@ -203710,7 +203710,7 @@
 ;disco=discof
 ;djboy=djboyu=djboyj (unchecked relationship)
 ;dkgensanm72~=(dkgensan=hharryu~hharry)
-;dkngjnrb=dkngjnrj=dkongjr=dkongjrb=dkongjrj=dkongjrm~(mouser=mouserc)
+;dkongjre=dkongjnrj=dkongjr=dkongjrb=dkongjrj=dkongjrm~(mouser=mouserc)
 ;dkong3=dkong3b=dkong3j
 ;dmnfrnta=dmnfrnt
 ;doa~doaa  (unchecked relationship)
