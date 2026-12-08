@@ -311,9 +311,9 @@ const game_driver * const drivers[] =
 	DRIVER( billiard )	/* bootleg */
 	DRIVER( hustlerb )	/* bootleg */
 	DRIVER( frogger )	/* GX392 (c) 1981 Konami */
-	DRIVER( frogseg1 )	/* (c) 1981 Sega */
-	DRIVER( frogseg2 )	/* 834-0068 (c) 1981 Sega */
-	DRIVER( froggrmc )	/* 800-3110 (c) 1981 Sega */
+	DRIVER( froggers1 )	/* (c) 1981 Sega */
+	DRIVER( froggers2 )	/* 834-0068 (c) 1981 Sega */
+	DRIVER( froggermc )	/* 800-3110 (c) 1981 Sega */
 	DRIVER( amidar )	/* GX337 (c) 1981 Konami */
 	DRIVER( amidar1 )	/* GX337 (c) 1981 Konami */
 	DRIVER( amidaru )	/* GX337 (c) 1982 Konami + Stern license */
