@@ -979,7 +979,7 @@ const game_driver * const drivers[] =
 	DRIVER( sheriff )	/* (c) 1979 Nintendo */
 	DRIVER( bandido )	/* (c) 1980 Exidy */
 	DRIVER( helifire )	/* (c) 1980 Nintendo */
-	DRIVER( helifira )	/* (c) 1980 Nintendo */
+	DRIVER( helifirea )	/* (c) 1980 Nintendo */
 	DRIVER( radarscp )	/* (c) 1980 Nintendo */
 	DRIVER( radarscpc )	/* (c) 1980 Nintendo */
 	DRIVER( dkong )		/* (c) 1981 Nintendo of America */

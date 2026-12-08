@@ -65646,8 +65646,8 @@
 :heiankyo:00000000:8479:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ HeliFire (set 2) ]
-:helifira:00000000:7D07:00000009:FFFFFFFF:Infinite Lives PL1
-:helifira:00000000:7D08:00000009:FFFFFFFF:Infinite Lives PL2
+:helifirea:00000000:7D07:00000009:FFFFFFFF:Infinite Lives PL1
+:helifirea:00000000:7D08:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ HeliFire (set 1) ]
 :helifire:00000000:7D07:00000009:FFFFFFFF:Infinite Lives PL1
@@ -203919,7 +203919,7 @@
 ;hardyard=hardyard10
 ;hbarrel=hbarrelua
 ;hcastle=hcastlek=akumajou=akumajoun
-;helifira=helifire
+;helifirea=helifire
 ;hellfire1a~hellfire
 ;herbiedk~hncholms~huncholy
 ;herodk=herodku=outline=radarzn1=radarznt=radarzon
