@@ -739,6 +739,7 @@ zerocoin:0:4ce3:match:ff:00
 demomode:0:4cdc:match:01:00
 
 puckman:
+puckmanb:
 zerocoin:0:4e6e:match:ff:00
 demomode:0:4e00:match:02:00
 

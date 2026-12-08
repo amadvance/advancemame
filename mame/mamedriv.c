@@ -33,6 +33,7 @@ const game_driver * const drivers[] =
 
 	/* "Pacman hardware" games */
 	DRIVER( puckman )	/* (c) 1980 Namco */
+	DRIVER( puckmanb )	/* (c) 1980 Namco */
 	DRIVER( puckmana )	/* (c) 1980 Namco */
 	DRIVER( puckmanf )	/* hack */
 	DRIVER( puckmanh )	/* hack */
