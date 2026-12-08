@@ -96718,7 +96718,7 @@
 ; [ M.A.C.H. 3 ]
 :mach3:00000000:0722:00000003:FFFFFFFF:Infinite Lives
 
-; [ Mach Breakers (Japan) ]
+; [ Mach Breakers (World, MB2) ]
 :machbrkr:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :machbrkr:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
 :machbrkr:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
@@ -202882,7 +202882,7 @@
 ; { Reason 11 } ; luplup    [ Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128) ]
 ; { Reason 11 } ; luplup29  [ Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 2.9 / 990108) ]
 ; { Reason 11 } ; macea     [ Mace: The Dark Age (HDD 1.0a ]
-; { Reason 11 } ; machbrkr  [ Mach Breakers (Japan) ]
+; { Reason 11 } ; machbrkr  [ Mach Breakers (World, MB2) ]
 ; { Reason 11 } ; magerror  [ Search for the Magical Error ]
 ; { Reason 11 } ; magic10   [ Magic's 10 (ver. 16.55) ]
 ; { Reason 11 } ; magic10a  [ Magic's 10 (ver. 16.45) ]

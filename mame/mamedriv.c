@@ -841,6 +841,7 @@ const game_driver * const drivers[] =
 	DRIVER( outfxies )	/* (c) 1994 */
 	DRIVER( outfxesj )	/* (c) 1994 (Japan) */
 	DRIVER( machbrkr )	/* (c) 1995 (Japan) */
+	DRIVER( machbrkrj )	/* (c) 1995 (Japan) */
 
 	/* Namco ND-1 games */
 	DRIVER( ncv1 )		/* (c) 1995 */
