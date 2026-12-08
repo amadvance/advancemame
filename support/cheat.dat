@@ -167773,8 +167773,8 @@
 :skykidd:00000000:4D50:00000001:FFFFFFFF:Invincibility PL2:Disable Invincibility with F6 so that you can land!!
 
 ; [ Sky Kid Deluxe (set 2) ]
-:skykiddo:00000000:4504:00000003:FFFFFFFF:Infinite Lives PL1
-:skykiddo:00000000:4505:00000003:FFFFFFFF:Infinite Lives PL2
+:skykiddxo:00000000:4504:00000003:FFFFFFFF:Infinite Lives PL1
+:skykiddxo:00000000:4505:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Sky Kid Deluxe (set 1) ]
 :skykiddx:00000000:4504:00000003:FFFFFFFF:Infinite Lives PL1
@@ -204413,7 +204413,7 @@
 ;sinistarp=sinistar2=sinistar
 ;sjryuko=sjryuko1
 ;skullxb1=skullxb2=skullxb3=skullxb4=skullxbo
-;skykid=skykidd=skykido~=skykiddo=skykiddx
+;skykid=skykidd=skykido~=skykiddxo=skykiddx
 ;slikshot16=slikshot17~slikshot
 ;slither=slithera
 ;sltblgp1=sltblgpo    (unchecked relationship)
