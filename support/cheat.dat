@@ -2124,6 +2124,56 @@
 :bionicc2:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
 :bionicc2:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
 
+; [ Blood Bros. (World?) ]
+:bloodbro:00000000:8002D:00000099:FFFFFFFF:Infinite Credits
+:bloodbro:00000001:85C21:00000001:FFFFFFFF:One enemy ends levelNow!:Also one hit for boss
+:bloodbro:00010001:85C22:00000002:FFFFFFFF:One enemy ends levelNow! (2/2):Also one hit for boss
+:bloodbro:00000000:8086C:00000003:FFFFFFFF:Infinite Lives PL1
+:bloodbro:00000000:8086D:00000063:FFFFFFFF:Infinite Bombs PL1
+:bloodbro:00000000:80825:00000078:FFFFFFFF:Invincibility PL1
+:bloodbro:00010000:80821:00000003:00000003:Invincibility PL1 (2/2)
+:bloodbro:00000000:80874:00000000:FFFFFFFF:Always Use Normal Gun PL1
+:bloodbro:00000000:80874:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL1
+:bloodbro:00000000:80874:00000002:FFFFFFFF:Always Use Full-Auto Gun PL1
+:bloodbro:00000001:80874:00000000:FFFFFFFF:Get Normal Gun Now! PL1
+:bloodbro:00000001:80874:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL1
+:bloodbro:00000001:80874:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL1
+:bloodbro:00000000:80F2C:00000003:FFFFFFFF:Infinite Lives PL2
+:bloodbro:00000000:80F2D:00000063:FFFFFFFF:Infinite Bombs PL2
+:bloodbro:00000000:80EE5:00000078:FFFFFFFF:Invincibility PL2
+:bloodbro:00010000:80EE1:00000003:00000003:Invincibility PL2 (2/2)
+:bloodbro:00000000:80F34:00000000:FFFFFFFF:Always Use Normal Gun PL2
+:bloodbro:00000000:80F34:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL2
+:bloodbro:00000000:80F34:00000002:FFFFFFFF:Always Use Full-Auto Gun PL2
+:bloodbro:00000001:80F34:00000000:FFFFFFFF:Get Normal Gun Now! PL2
+:bloodbro:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
+:bloodbro:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
+
+; [ Blood Bros. (Japan, rev A) ]
+:bloodbroj:00000000:8002D:00000099:FFFFFFFF:Infinite Credits
+:bloodbroj:00000001:85C21:00000001:FFFFFFFF:One enemy ends levelNow!:Also one hit for boss
+:bloodbroj:00010001:85C22:00000002:FFFFFFFF:One enemy ends levelNow! (2/2):Also one hit for boss
+:bloodbroj:00000000:8086C:00000003:FFFFFFFF:Infinite Lives PL1
+:bloodbroj:00000000:8086D:00000063:FFFFFFFF:Infinite Bombs PL1
+:bloodbroj:00000000:80825:00000078:FFFFFFFF:Invincibility PL1
+:bloodbroj:00010000:80821:00000003:00000003:Invincibility PL1 (2/2)
+:bloodbroj:00000000:80874:00000000:FFFFFFFF:Always Use Normal Gun PL1
+:bloodbroj:00000000:80874:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL1
+:bloodbroj:00000000:80874:00000002:FFFFFFFF:Always Use Full-Auto Gun PL1
+:bloodbroj:00000001:80874:00000000:FFFFFFFF:Get Normal Gun Now! PL1
+:bloodbroj:00000001:80874:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL1
+:bloodbroj:00000001:80874:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL1
+:bloodbroj:00000000:80F2C:00000003:FFFFFFFF:Infinite Lives PL2
+:bloodbroj:00000000:80F2D:00000063:FFFFFFFF:Infinite Bombs PL2
+:bloodbroj:00000000:80EE5:00000078:FFFFFFFF:Invincibility PL2
+:bloodbroj:00010000:80EE1:00000003:00000003:Invincibility PL2 (2/2)
+:bloodbroj:00000000:80F34:00000000:FFFFFFFF:Always Use Normal Gun PL2
+:bloodbroj:00000000:80F34:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL2
+:bloodbroj:00000000:80F34:00000002:FFFFFFFF:Always Use Full-Auto Gun PL2
+:bloodbroj:00000001:80F34:00000000:FFFFFFFF:Get Normal Gun Now! PL2
+:bloodbroj:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
+:bloodbroj:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
+
 ; [ Bosconian - Star Destroyer (version 5) ]
 :bosco:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
 :bosco:20800000:12FC:00000018:FFFFFFFF:Invincibility
@@ -16332,56 +16382,6 @@
 :blockout:00000000:1D5E93:00000000:FFFFFFFF:Score always set to 0 PL2
 :blockout:00000001:1D5E91:00000000:FFFFFFFF:Set score to 0 Now! PL1
 :blockout:00000001:1D5E93:00000000:FFFFFFFF:Set score to 0 Now! PL2
-
-; [ Blood Bros. (set 2) ]
-:bloodbra:00000000:8002D:00000099:FFFFFFFF:Infinite Credits
-:bloodbra:00000001:85C21:00000001:FFFFFFFF:One enemy ends levelNow!:Also one hit for boss
-:bloodbra:00010001:85C22:00000002:FFFFFFFF:One enemy ends levelNow! (2/2):Also one hit for boss
-:bloodbra:00000000:8086C:00000003:FFFFFFFF:Infinite Lives PL1
-:bloodbra:00000000:8086D:00000063:FFFFFFFF:Infinite Bombs PL1
-:bloodbra:00000000:80825:00000078:FFFFFFFF:Invincibility PL1
-:bloodbra:00010000:80821:00000003:00000003:Invincibility PL1 (2/2)
-:bloodbra:00000000:80874:00000000:FFFFFFFF:Always Use Normal Gun PL1
-:bloodbra:00000000:80874:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL1
-:bloodbra:00000000:80874:00000002:FFFFFFFF:Always Use Full-Auto Gun PL1
-:bloodbra:00000001:80874:00000000:FFFFFFFF:Get Normal Gun Now! PL1
-:bloodbra:00000001:80874:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL1
-:bloodbra:00000001:80874:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL1
-:bloodbra:00000000:80F2C:00000003:FFFFFFFF:Infinite Lives PL2
-:bloodbra:00000000:80F2D:00000063:FFFFFFFF:Infinite Bombs PL2
-:bloodbra:00000000:80EE5:00000078:FFFFFFFF:Invincibility PL2
-:bloodbra:00010000:80EE1:00000003:00000003:Invincibility PL2 (2/2)
-:bloodbra:00000000:80F34:00000000:FFFFFFFF:Always Use Normal Gun PL2
-:bloodbra:00000000:80F34:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL2
-:bloodbra:00000000:80F34:00000002:FFFFFFFF:Always Use Full-Auto Gun PL2
-:bloodbra:00000001:80F34:00000000:FFFFFFFF:Get Normal Gun Now! PL2
-:bloodbra:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
-:bloodbra:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
-
-; [ Blood Bros. (set 1) ]
-:bloodbro:00000000:8002D:00000099:FFFFFFFF:Infinite Credits
-:bloodbro:00000001:85C21:00000001:FFFFFFFF:One enemy ends levelNow!:Also one hit for boss
-:bloodbro:00010001:85C22:00000002:FFFFFFFF:One enemy ends levelNow! (2/2):Also one hit for boss
-:bloodbro:00000000:8086C:00000003:FFFFFFFF:Infinite Lives PL1
-:bloodbro:00000000:8086D:00000063:FFFFFFFF:Infinite Bombs PL1
-:bloodbro:00000000:80825:00000078:FFFFFFFF:Invincibility PL1
-:bloodbro:00010000:80821:00000003:00000003:Invincibility PL1 (2/2)
-:bloodbro:00000000:80874:00000000:FFFFFFFF:Always Use Normal Gun PL1
-:bloodbro:00000000:80874:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL1
-:bloodbro:00000000:80874:00000002:FFFFFFFF:Always Use Full-Auto Gun PL1
-:bloodbro:00000001:80874:00000000:FFFFFFFF:Get Normal Gun Now! PL1
-:bloodbro:00000001:80874:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL1
-:bloodbro:00000001:80874:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL1
-:bloodbro:00000000:80F2C:00000003:FFFFFFFF:Infinite Lives PL2
-:bloodbro:00000000:80F2D:00000063:FFFFFFFF:Infinite Bombs PL2
-:bloodbro:00000000:80EE5:00000078:FFFFFFFF:Invincibility PL2
-:bloodbro:00010000:80EE1:00000003:00000003:Invincibility PL2 (2/2)
-:bloodbro:00000000:80F34:00000000:FFFFFFFF:Always Use Normal Gun PL2
-:bloodbro:00000000:80F34:00000001:FFFFFFFF:Always Use Semi-Auto Gun PL2
-:bloodbro:00000000:80F34:00000002:FFFFFFFF:Always Use Full-Auto Gun PL2
-:bloodbro:00000001:80F34:00000000:FFFFFFFF:Get Normal Gun Now! PL2
-:bloodbro:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
-:bloodbro:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
 
 ; [ Blood Storm (v1.10) ]
 :bloodstm110:00000000:334B:000000C7:FFFFFFFF:Infinite Credits
@@ -195907,7 +195907,7 @@
 :welltris:00000001:FF89E2:0000001E:FFFFFFFF:Next Shape is Shape 30 Now! PL2
 :welltris:00010001:FF89E7:0000000F:FFFFFFFF:Next Shape is Shape 30 Now! PL2 (2/2)
 
-; [ West Story ]
+; [ West Story (bootleg of Blood Bros., set 1) ]
 :weststry:00000000:8002D:00000099:FFFFFFFF:Infinite Credits
 :weststry:00000001:85C21:00000001:FFFFFFFF:One enemy ends levelNow!:Also one hit for boss
 :weststry:00010001:85C22:00000002:FFFFFFFF:One enemy ends levelNow! (2/2):Also one hit for boss
@@ -203764,7 +203764,7 @@
 ;block=blockbl=blockj=blockjoy
 ;blockade~=mineswpr
 ;blockhl=quarth
-;bloodbra=bloodbro=weststry
+;bloodbroj=bloodbro=bloodbroja=weststry
 ;bloodstm110=bloodstm210=bloodstm220=bloodstm
 ;bloxeed=bloxeedc=bloxeedu
 ;blsthead=blstroi2=blstroi3=blstroid=blstroig
