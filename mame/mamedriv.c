@@ -4662,6 +4662,7 @@ const game_driver * const drivers[] =
 	DRIVER( srdarwin )	/* (c) 1987 Data East Corporation (World) */
 	DRIVER( srdarwnj )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( gondo )		/* (c) 1987 Data East USA (US) */
+	DRIVER( gondou )	/* (c) 1987 Data East USA (US) */
 	DRIVER( makyosen )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( garyoret )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( cobracom )	/* (c) 1988 Data East Corporation (World) */
