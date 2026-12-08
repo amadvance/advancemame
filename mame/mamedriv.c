@@ -3574,7 +3574,7 @@ const game_driver * const drivers[] =
 	DRIVER( strkzone )	/* (c) 1988 Leland */
 	DRIVER( redlin2p )	/* (c) 1987 Cinematronics + Tradewest license */
 	DRIVER( quarterb )	/* (c) 1987 Leland */
-	DRIVER( quartrba )	/* (c) 1987 Leland */
+	DRIVER( quarterba )	/* (c) 1987 Leland */
 	DRIVER( viper )		/* (c) 1988 Leland */
 	DRIVER( teamqb )	/* (c) 1988 Leland */
 	DRIVER( teamqb2 )	/* (c) 1988 Leland */

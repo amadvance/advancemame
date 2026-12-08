@@ -141578,7 +141578,7 @@
 :quaquiz2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :quaquiz2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Quarterback ]
+; [ Quarterback (rev 5) ]
 :quarterb:00000000:E3F8:00000009:FFFFFFFF:Infinite Credits
 :quarterb:00000000:E1C4:00000001:FFFFFFFF:Infinite 1st Downs PL1
 
@@ -141786,9 +141786,9 @@
 :quarth:00000000:40B0:00000002:FFFFFFFF:Infinite Lives PL2
 :quarth:00000000:4007:00000000:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Quarterback (set 2) ]
-:quartrba:00000000:E3F8:00000009:FFFFFFFF:Infinite Credits
-:quartrba:00000000:E1C4:00000001:FFFFFFFF:Infinite 1st Downs PL1
+; [ Quarterback (rev 2) ]
+:quarterba:00000000:E3F8:00000009:FFFFFFFF:Infinite Credits
+:quarterba:00000000:E1C4:00000001:FFFFFFFF:Infinite 1st Downs PL1
 
 ; [ Quartet 2 (Japan, 8751 317-unknown) ]
 :quartet2a:60000000:000000:00000000:00000000:[     PL1 is Blue (Lee)     ]
@@ -204276,7 +204276,7 @@
 ;qix=qixo=qixb~=qix2
 ;qntoond=qntoondo    (unchecked relationship)
 ;quantum=quantum1=quantump
-;quarterb=quartrba
+;quarterb=quarterba
 ;quartet=quarteta~=(quartet2=quartet2a)(Credit and Rapid Fire cheats are different only no real PL1-4 in 2 player version but comment covers)
 ;quiz365~quiz365t
 ;quizchql=quizchq
