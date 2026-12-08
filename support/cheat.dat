@@ -142310,147 +142310,147 @@
 :raccoon:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Race Drivin' (compact, British, rev 4) ]
-:racedcb4:00000000:90594A:00000019:FFFFFFFF:Infinite Credits
-:racedcb4:00000000:9016E0:00000040:FFFFFFFF:Infinite Game Time
+:racedrivcb4:00000000:90594A:00000019:FFFFFFFF:Infinite Credits
+:racedrivcb4:00000000:9016E0:00000040:FFFFFFFF:Infinite Game Time
 
 ; [ Race Drivin' (compact, German, rev 4) ]
-:racedcg4:00000000:90594A:00000019:FFFFFFFF:Infinite Credits
-:racedcg4:00000000:9016E0:00000040:FFFFFFFF:Infinite Game Time
+:racedrivcg4:00000000:90594A:00000019:FFFFFFFF:Infinite Credits
+:racedrivcg4:00000000:9016E0:00000040:FFFFFFFF:Infinite Game Time
 
 ; [ Race Drivin' (cockpit, British, rev 1) ]
-:racedrb1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrb1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivb1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, British, rev 4) ]
-:racedrb4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrb4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivb4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (compact, rev 1) ]
-:racedrc1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrc1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivc1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (compact, rev 2) ]
-:racedrc2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrc2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivc2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (compact, rev 4) ]
-:racedrc4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrc4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivc4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (compact, British, rev 5) ]
-:racedrcb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrcb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivcb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (compact, German, rev 5) ]
-:racedrcg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrcg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivcg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, German, rev 2) ]
-:racedrg1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrg1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivg1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, German, rev 4) ]
-:racedrg4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrg4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivg4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, rev 5) ]
 :racedriv:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -142468,109 +142468,109 @@
 :racedriv:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, rev 1) ]
-:racedrv1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrv1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedriv1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, rev 2) ]
-:racedrv2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrv2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedriv2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, rev 3) ]
-:racedrv3:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrv3:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedriv3:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, rev 4) ]
-:racedrv4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrv4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedriv4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, British, rev 5) ]
-:racedrvb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrvb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (compact, rev 5) ]
-:racedrvc:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrvc:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivc:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Race Drivin' (cockpit, German, rev 5) ]
-:racedrvg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:racedrvg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:racedrivg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Racing Hero (FD1094 317-0144) ]
 :rachero:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204281,7 +204281,7 @@
 ;quiz365~quiz365t
 ;quizchql=quizchq
 ;rabiolep=rpunch
-;racedcb4=racedcg4
+;racedrivcb4=racedrivcg4
 ;racingj=racingj2   (unchecked relationship)
 ;radm=radmu=radr=radru
 ;raflesia=raflsiau

@@ -171546,7 +171546,7 @@ Buttons : 2
 $end
 
 
-$info=racedrvc,racedrc4,racedrc2,racedrc1,racedrcg,racedcg4,racedrcb,racedcb4,racedriv,racedrv4,racedrv3,racedrv2,racedrv1,racedrvg,racedrg4,racedrg1,racedrvb,racedrb4,racedrb1,
+$info=racedrivc,racedrivc4,racedrivc2,racedrivc1,racedrivcg,racedrivcg4,racedrivcb,racedrivcb4,racedriv,racedriv4,racedriv3,racedriv2,racedriv1,racedrivg,racedrivg4,racedrivg1,racedrivb,racedrivb4,racedrivb1,
 $bio
 
 Race Drivin' (c) 1990 Atari Games.
