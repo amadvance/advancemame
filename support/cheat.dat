@@ -124869,14 +124869,14 @@
 :natsuiro:00000000:C702:00000000:FFFFFFFF:Always winning hand (dealer)
 :natsuiro:00010000:CB02:00000001:FFFFFFFF:Always winning hand (dealer) (2/2)
 
-; [ Naughty Boy (bootleg) ]
-:naughtya:00000000:4028:00000005:FFFFFFFF:Infinite Lives
-:naughtya:00000000:408B:00000099:FFFFFFFF:Infinite Time
-:naughtya:60000000:0000:00000000:00000000:[Activate the following two ]
-:naughtya:60000000:0000:00000000:00000000:[cheats during game play NOT]
-:naughtya:60000000:0000:00000000:00000000:[on the attract screens!    ]
-:naughtya:00000000:4040:00000002:FFFFFFFF:Invincibility
-:naughtya:00000001:4040:00000004:FFFFFFFF:Finish this level
+; [ Naughty Boy (bootleg, set 1) ]
+:naughtyba:00000000:4028:00000005:FFFFFFFF:Infinite Lives
+:naughtyba:00000000:408B:00000099:FFFFFFFF:Infinite Time
+:naughtyba:60000000:0000:00000000:00000000:[Activate the following two ]
+:naughtyba:60000000:0000:00000000:00000000:[cheats during game play NOT]
+:naughtyba:60000000:0000:00000000:00000000:[on the attract screens!    ]
+:naughtyba:00000000:4040:00000002:FFFFFFFF:Invincibility
+:naughtyba:00000001:4040:00000004:FFFFFFFF:Finish this level
 
 ; [ Naughty Boy ]
 :naughtyb:00000000:4028:00000005:FFFFFFFF:Infinite Lives
@@ -124888,13 +124888,13 @@
 :naughtyb:00000001:4040:00000004:FFFFFFFF:Finish this level
 
 ; [ Naughty Boy (Cinematronics) ]
-:naughtyc:00000000:4028:00000005:FFFFFFFF:Infinite Lives
-:naughtyc:00000000:408B:00000099:FFFFFFFF:Infinite Time
-:naughtyc:60000000:0000:00000000:00000000:[Activate the following two ]
-:naughtyc:60000000:0000:00000000:00000000:[cheats during game play NOT]
-:naughtyc:60000000:0000:00000000:00000000:[on the attract screens!    ]
-:naughtyc:00000000:4040:00000002:FFFFFFFF:Invincibility
-:naughtyc:00000001:4040:00000004:FFFFFFFF:Finish this level
+:naughtybc:00000000:4028:00000005:FFFFFFFF:Infinite Lives
+:naughtybc:00000000:408B:00000099:FFFFFFFF:Infinite Time
+:naughtybc:60000000:0000:00000000:00000000:[Activate the following two ]
+:naughtybc:60000000:0000:00000000:00000000:[cheats during game play NOT]
+:naughtybc:60000000:0000:00000000:00000000:[on the attract screens!    ]
+:naughtybc:00000000:4040:00000002:FFFFFFFF:Invincibility
+:naughtybc:00000001:4040:00000004:FFFFFFFF:Finish this level
 
 ; [ Navarone ]
 :navarone:00000000:4050:00000005:FFFFFFFF:Infinite Lives
@@ -204150,7 +204150,7 @@
 ;narc=narc3
 ;nastar=nastarw=rastsag2
 ;natodef=natodefa
-;naughtya=naughtyb=naughtyc
+;naughtyba=naughtyb=naughtybc
 ;nbahangt=nbahangtl11~nbamht=nbamhtl10
 ;nbajam~nbajamr2~(nbajamte=nbajamt1=nbajamt2=nbajamt3)
 ;ncombat=ncombath
