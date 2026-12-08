@@ -37043,17 +37043,17 @@
 :dakkochn:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :dakkochn:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Dambusters (set 2) ]
-:dambust:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:dambust:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+; [ Dambusters (UK) ]
+:dambustruk:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:dambustruk:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Dambusters (set 1) ]
+; [ Dambusters (US, set 1) ]
 :dambustr:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :dambustr:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :dambustr:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -203660,7 +203660,7 @@
 ;dairesya=farwest=ironhors=ironhorsh
 ;daisenpu~=(twinhawk=twinhwku)
 ;daiyogen=fromance=mfunclub=mjnatsu=natsuiro=nmsengen=idolmj~=nekkyoku
-;dambust=dambustr
+;dambustruk=dambustr
 ;dangar~=(dangar2=dangarb)
 ;darius2~(darius2d=drius2do)
 ;dariusg=dariusgj=dariusgu~=dariusgx
