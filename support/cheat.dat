@@ -5762,6 +5762,89 @@
 :jumpcoast:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
 :jumpcoast:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Jumping (set 1) ]
+:jumping:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
+:jumping:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
+:jumping:00000000:10E20F:00000004:FFFFFFFF:Infinite Lives PL2
+:jumping:00000000:10D1FC:00000001:FFFFFFFF:Invincibility
+:jumping:00010000:10D1FF:000000E3:FFFFFFFF:Invincibility (2/2)
+:jumping:00000000:10D05F:00000001:FFFFFFFF:Always X2 Rainbow
+:jumping:00000000:10D05F:00000002:FFFFFFFF:Always X3 Rainbow
+:jumping:00000000:10D05F:00000003:FFFFFFFF:Always X4 Rainbow
+:jumping:00000000:10D05F:00000004:FFFFFFFF:Always X5 Rainbow
+:jumping:00000000:10D05F:00000005:FFFFFFFF:Always X6 Rainbow
+:jumping:00000000:10D060:00000000:FFFFFFFF:Always Normal Rainbows
+:jumping:00000000:10D060:00000001:FFFFFFFF:Always Fast Rainbows
+:jumping:00000000:10D060:00000007:FFFFFFFF:Always Very Fast Rainbows
+:jumping:00000000:10E20C:00000001:FFFFFFFF:Always have ROYGBIV PL1
+:jumping:00000000:10E21C:00000001:FFFFFFFF:Always have ROYGBIV PL2
+:jumping:00000001:10D05F:00000001:FFFFFFFF:Get X2 Rainbow Now!
+:jumping:00000001:10D05F:00000002:FFFFFFFF:Get X3 Rainbow Now!
+:jumping:00000001:10D05F:00000003:FFFFFFFF:Get X4 Rainbow Now!
+:jumping:00000001:10D05F:00000004:FFFFFFFF:Get X5 Rainbow Now!
+:jumping:00000001:10D05F:00000005:FFFFFFFF:Get X6 Rainbow Now!
+:jumping:00000001:10D060:00000000:FFFFFFFF:Get Normal Rainbows Now!
+:jumping:00000001:10D060:00000001:FFFFFFFF:Get Fast Rainbows Now!
+:jumping:00000001:10D060:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
+:jumping:00000001:10E20C:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
+:jumping:00000001:10E21C:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
+:jumping:00000000:10E20D:00000000:FFFFFFFF:Always Monsters+items PL1
+:jumping:00000000:10E20D:00000001:FFFFFFFF:No Monsters+items ever! PL1
+:jumping:00000000:10E21D:00000000:FFFFFFFF:Always Monsters+items PL2
+:jumping:00000000:10E21D:00000001:FFFFFFFF:No Monsters+items ever! PL2
+:jumping:60000000:000000:00000000:00000000:[You should enable this     ]
+:jumping:60000000:000000:00000000:00000000:[speed power-up cheat on the]
+:jumping:60000000:000000:00000000:00000000:[title screen or before     ]
+:jumping:60000000:000000:00000000:00000000:[losing a life!             ]
+:jumping:00000000:10D061:00000000:FFFFFFFF:Always have normal speed
+:jumping:00000000:10D061:00000001:FFFFFFFF:Always have power-up speed
+:jumping:00000000:10D061:00000003:FFFFFFFF:Always have max speed
+:jumping:00000001:10D055:0000007F:FFFFFFFF:Get 7 big diamonds
+:jumping:00010001:10D054:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
+:jumping:00000001:10D055:00000080:FFFFFFFF:Get 3 mirrors
+:jumping:00010001:10D054:00000003:FFFFFFFF:Get 3 mirrors (2/2)
+:jumping:00000001:10D055:000000FF:FFFFFFFF:Get 7 big D and 3 M
+:jumping:00010001:10D054:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
+:jumping:00000001:10D055:00000001:00000001:Get big diamond - red Now!
+:jumping:00000001:10D055:00000002:00000002:Get big diamond - orange Now!
+:jumping:00000001:10D055:00000004:00000004:Get big diamond - yellow Now!
+:jumping:00000001:10D055:00000008:00000008:Get big diamond - green Now!
+:jumping:00000001:10D055:00000010:00000010:Get big diamond - blue Now!
+:jumping:00000001:10D055:00000020:00000020:Get big diamond - indigo Now!
+:jumping:00000001:10D055:00000040:00000040:Get big diamond - purple Now!
+:jumping:00000001:10D055:00000080:00000080:Get mirror - red Now!
+:jumping:00000001:10D054:00000001:00000001:Get mirror - grey Now!
+:jumping:00000001:10D054:00000002:00000002:Get mirror - yellow Now!
+:jumping:00000001:10E1B9:00000000:FFFFFFFF:Kill Island Guardian Now!
+:jumping:00000000:10E1B9:00000000:FFFFFFFF:Kill all IslandGuardians fast
+:jumping:00000000:10D041:000000C7:FFFFFFFF:All permanent POWs
+:jumping:00010000:10D040:00000002:FFFFFFFF:All permanent POWs (2/2)
+:jumping:00000000:10D056:00000001:FFFFFFFF:Always have Bonus door
+:jumping:00000000:10D1C0:00000001:FFFFFFFF:Always have wing power
+:jumping:00000000:10C96B:00000005:FFFFFFFF:Always have the fairy
+:jumping:00010000:10DF22:000000FF:FFFFFFFF:Always have the fairy (2/2)
+:jumping:00000001:10D1C0:00000001:FFFFFFFF:Get wing power Now!
+:jumping:00000001:10C96B:00000005:FFFFFFFF:Get the fairy Now!
+:jumping:00010001:10DF22:000000FF:FFFFFFFF:Get the fairy Now! (2/2)
+:jumping:60000000:000000:00000000:00000000:[These round select cheats  ]
+:jumping:60000000:000000:00000000:00000000:[have two numbers, the first]
+:jumping:60000000:000000:00000000:00000000:[one is the round you go to ]
+:jumping:60000000:000000:00000000:00000000:[if you die and the second  ]
+:jumping:60000000:000000:00000000:00000000:[one is the round you go to ]
+:jumping:60000000:000000:00000000:00000000:[if you complete the round  ]
+:jumping:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
+:jumping:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
+:jumping:00000001:10D049:00000003:FFFFFFFF:Go to Round 4/5 Next
+:jumping:00000001:10D049:00000007:FFFFFFFF:Go to Round 8/9 Next
+:jumping:00000001:10D049:0000000B:FFFFFFFF:Go to Round 12/13 Next
+:jumping:00000001:10D049:0000000F:FFFFFFFF:Go to Round 16/17 Next
+:jumping:00000001:10D049:00000013:FFFFFFFF:Go to Round 20/21 Next
+:jumping:00000001:10D049:00000017:FFFFFFFF:Go to Round 24/25 Next
+:jumping:00000001:10D049:0000001B:FFFFFFFF:Go to First End Next
+:jumping:00000001:10D049:0000001C:FFFFFFFF:Go to Round 30 Next
+:jumping:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
+:jumping:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
+
 ; [ Kageki (World) ]
 :kageki:20800000:720B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode)
 :kageki:20810000:721F:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (2/6)
@@ -8195,6 +8278,89 @@
 :rastsagab:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
 :rastsagab:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
 
+; [ Rainbow Islands (rev 1) ]
+:rbisland:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
+:rbisland:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
+:rbisland:00000000:10E20F:00000004:FFFFFFFF:Infinite Lives PL2
+:rbisland:00000000:10D1FC:00000001:FFFFFFFF:Invincibility
+:rbisland:00010000:10D1FF:000000E3:FFFFFFFF:Invincibility (2/2)
+:rbisland:00000000:10D05F:00000001:FFFFFFFF:Always X2 Rainbow
+:rbisland:00000000:10D05F:00000002:FFFFFFFF:Always X3 Rainbow
+:rbisland:00000000:10D05F:00000003:FFFFFFFF:Always X4 Rainbow
+:rbisland:00000000:10D05F:00000004:FFFFFFFF:Always X5 Rainbow
+:rbisland:00000000:10D05F:00000005:FFFFFFFF:Always X6 Rainbow
+:rbisland:00000000:10D060:00000000:FFFFFFFF:Always Normal Speed Rainbows
+:rbisland:00000000:10D060:00000001:FFFFFFFF:Always Fast Rainbows
+:rbisland:00000000:10D060:00000007:FFFFFFFF:Always Very Fast Rainbows
+:rbisland:00000000:10E20C:00000001:FFFFFFFF:Always have ROYGBIV PL1
+:rbisland:00000000:10E21C:00000001:FFFFFFFF:Always have ROYGBIV PL2
+:rbisland:00000001:10D05F:00000001:FFFFFFFF:Get X2 Rainbow Now!
+:rbisland:00000001:10D05F:00000002:FFFFFFFF:Get X3 Rainbow Now!
+:rbisland:00000001:10D05F:00000003:FFFFFFFF:Get X4 Rainbow Now!
+:rbisland:00000001:10D05F:00000004:FFFFFFFF:Get X5 Rainbow Now!
+:rbisland:00000001:10D05F:00000005:FFFFFFFF:Get X6 Rainbow Now!
+:rbisland:00000001:10D060:00000000:FFFFFFFF:Get Normal Rainbows Now!
+:rbisland:00000001:10D060:00000001:FFFFFFFF:Get Fast Rainbows Now!
+:rbisland:00000001:10D060:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
+:rbisland:00000001:10E20C:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
+:rbisland:00000001:10E21C:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
+:rbisland:00000000:10E20D:00000000:FFFFFFFF:Always Monsters+items PL1
+:rbisland:00000000:10E20D:00000001:FFFFFFFF:No Monsters+items ever! PL1
+:rbisland:00000000:10E21D:00000000:FFFFFFFF:Always Monsters+items PL2
+:rbisland:00000000:10E21D:00000001:FFFFFFFF:No Monsters+items ever! PL2
+:rbisland:60000000:000000:00000000:00000000:[You should enable this     ]
+:rbisland:60000000:000000:00000000:00000000:[speed power-up cheat on the]
+:rbisland:60000000:000000:00000000:00000000:[title screen or before     ]
+:rbisland:60000000:000000:00000000:00000000:[losing a life!             ]
+:rbisland:00000000:10D061:00000000:FFFFFFFF:Always have normal speed
+:rbisland:00000000:10D061:00000001:FFFFFFFF:Always have power-up speed
+:rbisland:00000000:10D061:00000003:FFFFFFFF:Always have max speed
+:rbisland:00000001:10D055:0000007F:FFFFFFFF:Get 7 big diamonds
+:rbisland:00010001:10D054:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
+:rbisland:00000001:10D055:00000080:FFFFFFFF:Get 3 mirrors
+:rbisland:00010001:10D054:00000003:FFFFFFFF:Get 3 mirrors (2/2)
+:rbisland:00000001:10D055:000000FF:FFFFFFFF:Get 7 big D and 3 M
+:rbisland:00010001:10D054:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
+:rbisland:00000001:10D055:00000001:00000001:Get big diamond - red Now!
+:rbisland:00000001:10D055:00000002:00000002:Get big diamond - orange Now!
+:rbisland:00000001:10D055:00000004:00000004:Get big diamond - yellow Now!
+:rbisland:00000001:10D055:00000008:00000008:Get big diamond - green Now!
+:rbisland:00000001:10D055:00000010:00000010:Get big diamond - blue Now!
+:rbisland:00000001:10D055:00000020:00000020:Get big diamond - indigo Now!
+:rbisland:00000001:10D055:00000040:00000040:Get big diamond - purple Now!
+:rbisland:00000001:10D055:00000080:00000080:Get mirror - red Now!
+:rbisland:00000001:10D054:00000001:00000001:Get mirror - grey Now!
+:rbisland:00000001:10D054:00000002:00000002:Get mirror - yellow Now!
+:rbisland:00000001:10E1B9:00000000:FFFFFFFF:Kill Island Guardian Now!
+:rbisland:00000000:10E1B9:00000000:FFFFFFFF:Kill all IslandGuardians fast
+:rbisland:00000000:10D041:000000C7:FFFFFFFF:All permanent POWs
+:rbisland:00010000:10D040:00000002:FFFFFFFF:All permanent POWs (2/2)
+:rbisland:00000000:10D056:00000001:FFFFFFFF:Always have Bonus door
+:rbisland:00000000:10D1C0:00000001:FFFFFFFF:Always have wing power
+:rbisland:00000000:10C96B:00000005:FFFFFFFF:Always have the fairy
+:rbisland:00010000:10DF22:000000FF:FFFFFFFF:Always have the fairy (2/2)
+:rbisland:00000001:10D1C0:00000001:FFFFFFFF:Get wing power Now!
+:rbisland:00000001:10C96B:00000005:FFFFFFFF:Get the fairy Now!
+:rbisland:00010001:10DF22:000000FF:FFFFFFFF:Get the fairy Now! (2/2)
+:rbisland:60000000:000000:00000000:00000000:[These round select cheats  ]
+:rbisland:60000000:000000:00000000:00000000:[have two numbers, the first]
+:rbisland:60000000:000000:00000000:00000000:[one is the round you go to ]
+:rbisland:60000000:000000:00000000:00000000:[if you die and the second  ]
+:rbisland:60000000:000000:00000000:00000000:[one is the round you go to ]
+:rbisland:60000000:000000:00000000:00000000:[if you complete the round  ]
+:rbisland:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
+:rbisland:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
+:rbisland:00000001:10D049:00000003:FFFFFFFF:Go to Round 4/5 Next
+:rbisland:00000001:10D049:00000007:FFFFFFFF:Go to Round 8/9 Next
+:rbisland:00000001:10D049:0000000B:FFFFFFFF:Go to Round 12/13 Next
+:rbisland:00000001:10D049:0000000F:FFFFFFFF:Go to Round 16/17 Next
+:rbisland:00000001:10D049:00000013:FFFFFFFF:Go to Round 20/21 Next
+:rbisland:00000001:10D049:00000017:FFFFFFFF:Go to Round 24/25 Next
+:rbisland:00000001:10D049:0000001B:FFFFFFFF:Go to First End Next
+:rbisland:00000001:10D049:0000001C:FFFFFFFF:Go to Round 30 Next
+:rbisland:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
+:rbisland:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
+
 ; [ Rainbow Islands - Extra Version ]
 :rbislande:00000000:10E1C3:00000004:FFFFFFFF:Infinite Lives PL1
 :rbislande:00000000:10E1D3:00000004:FFFFFFFF:Infinite Lives PL2
@@ -8270,6 +8436,89 @@
 :rbislande:00000001:10D04B:0000001C:FFFFFFFF:Go to Round 30 Next
 :rbislande:00000001:10D04B:00000026:FFFFFFFF:Go to Last Round on complete
 :rbislande:00000001:10D04B:00000027:FFFFFFFF:Go to Last Round on death
+
+; [ Rainbow Islands ]
+:rbislando:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
+:rbislando:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
+:rbislando:00000000:10E20F:00000004:FFFFFFFF:Infinite Lives PL2
+:rbislando:00000000:10D1FC:00000001:FFFFFFFF:Invincibility
+:rbislando:00010000:10D1FF:000000E3:FFFFFFFF:Invincibility (2/2)
+:rbislando:00000000:10D05F:00000001:FFFFFFFF:Always X2 Rainbow
+:rbislando:00000000:10D05F:00000002:FFFFFFFF:Always X3 Rainbow
+:rbislando:00000000:10D05F:00000003:FFFFFFFF:Always X4 Rainbow
+:rbislando:00000000:10D05F:00000004:FFFFFFFF:Always X5 Rainbow
+:rbislando:00000000:10D05F:00000005:FFFFFFFF:Always X6 Rainbow
+:rbislando:00000000:10D060:00000000:FFFFFFFF:Always Normal Speed Rainbows
+:rbislando:00000000:10D060:00000001:FFFFFFFF:Always Fast Rainbows
+:rbislando:00000000:10D060:00000007:FFFFFFFF:Always Very Fast Rainbows
+:rbislando:00000000:10E20C:00000001:FFFFFFFF:Always have ROYGBIV PL1
+:rbislando:00000000:10E21C:00000001:FFFFFFFF:Always have ROYGBIV PL2
+:rbislando:00000001:10D05F:00000001:FFFFFFFF:Get X2 Rainbow Now!
+:rbislando:00000001:10D05F:00000002:FFFFFFFF:Get X3 Rainbow Now!
+:rbislando:00000001:10D05F:00000003:FFFFFFFF:Get X4 Rainbow Now!
+:rbislando:00000001:10D05F:00000004:FFFFFFFF:Get X5 Rainbow Now!
+:rbislando:00000001:10D05F:00000005:FFFFFFFF:Get X6 Rainbow Now!
+:rbislando:00000001:10D060:00000000:FFFFFFFF:Get Normal Rainbows Now!
+:rbislando:00000001:10D060:00000001:FFFFFFFF:Get Fast Rainbows Now!
+:rbislando:00000001:10D060:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
+:rbislando:00000001:10E20C:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
+:rbislando:00000001:10E21C:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
+:rbislando:00000000:10E20D:00000000:FFFFFFFF:Always Monsters+items PL1
+:rbislando:00000000:10E20D:00000001:FFFFFFFF:No Monsters+items ever! PL1
+:rbislando:00000000:10E21D:00000000:FFFFFFFF:Always Monsters+items PL2
+:rbislando:00000000:10E21D:00000001:FFFFFFFF:No Monsters+items ever! PL2
+:rbislando:60000000:000000:00000000:00000000:[You should enable this     ]
+:rbislando:60000000:000000:00000000:00000000:[speed power-up cheat on the]
+:rbislando:60000000:000000:00000000:00000000:[title screen or before     ]
+:rbislando:60000000:000000:00000000:00000000:[losing a life!             ]
+:rbislando:00000000:10D061:00000000:FFFFFFFF:Always have normal speed
+:rbislando:00000000:10D061:00000001:FFFFFFFF:Always have power-up speed
+:rbislando:00000000:10D061:00000003:FFFFFFFF:Always have max speed
+:rbislando:00000001:10D055:0000007F:FFFFFFFF:Get 7 big diamonds
+:rbislando:00010001:10D054:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
+:rbislando:00000001:10D055:00000080:FFFFFFFF:Get 3 mirrors
+:rbislando:00010001:10D054:00000003:FFFFFFFF:Get 3 mirrors (2/2)
+:rbislando:00000001:10D055:000000FF:FFFFFFFF:Get 7 big D and 3 M
+:rbislando:00010001:10D054:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
+:rbislando:00000001:10D055:00000001:00000001:Get big diamond - red Now!
+:rbislando:00000001:10D055:00000002:00000002:Get big diamond - orange Now!
+:rbislando:00000001:10D055:00000004:00000004:Get big diamond - yellow Now!
+:rbislando:00000001:10D055:00000008:00000008:Get big diamond - green Now!
+:rbislando:00000001:10D055:00000010:00000010:Get big diamond - blue Now!
+:rbislando:00000001:10D055:00000020:00000020:Get big diamond - indigo Now!
+:rbislando:00000001:10D055:00000040:00000040:Get big diamond - purple Now!
+:rbislando:00000001:10D055:00000080:00000080:Get mirror - red Now!
+:rbislando:00000001:10D054:00000001:00000001:Get mirror - grey Now!
+:rbislando:00000001:10D054:00000002:00000002:Get mirror - yellow Now!
+:rbislando:00000001:10E1B9:00000000:FFFFFFFF:Kill Island Guardian Now!
+:rbislando:00000000:10E1B9:00000000:FFFFFFFF:Kill all IslandGuardians fast
+:rbislando:00000000:10D041:000000C7:FFFFFFFF:All permanent POWs
+:rbislando:00010000:10D040:00000002:FFFFFFFF:All permanent POWs (2/2)
+:rbislando:00000000:10D056:00000001:FFFFFFFF:Always have Bonus door
+:rbislando:00000000:10D1C0:00000001:FFFFFFFF:Always have wing power
+:rbislando:00000000:10C96B:00000005:FFFFFFFF:Always have the fairy
+:rbislando:00010000:10DF22:000000FF:FFFFFFFF:Always have the fairy (2/2)
+:rbislando:00000001:10D1C0:00000001:FFFFFFFF:Get wing power Now!
+:rbislando:00000001:10C96B:00000005:FFFFFFFF:Get the fairy Now!
+:rbislando:00010001:10DF22:000000FF:FFFFFFFF:Get the fairy Now! (2/2)
+:rbislando:60000000:000000:00000000:00000000:[These round select cheats  ]
+:rbislando:60000000:000000:00000000:00000000:[have two numbers, the first]
+:rbislando:60000000:000000:00000000:00000000:[one is the round you go to ]
+:rbislando:60000000:000000:00000000:00000000:[if you die and the second  ]
+:rbislando:60000000:000000:00000000:00000000:[one is the round you go to ]
+:rbislando:60000000:000000:00000000:00000000:[if you complete the round  ]
+:rbislando:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
+:rbislando:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
+:rbislando:00000001:10D049:00000003:FFFFFFFF:Go to Round 4/5 Next
+:rbislando:00000001:10D049:00000007:FFFFFFFF:Go to Round 8/9 Next
+:rbislando:00000001:10D049:0000000B:FFFFFFFF:Go to Round 12/13 Next
+:rbislando:00000001:10D049:0000000F:FFFFFFFF:Go to Round 16/17 Next
+:rbislando:00000001:10D049:00000013:FFFFFFFF:Go to Round 20/21 Next
+:rbislando:00000001:10D049:00000017:FFFFFFFF:Go to Round 24/25 Next
+:rbislando:00000001:10D049:0000001B:FFFFFFFF:Go to First End Next
+:rbislando:00000001:10D049:0000001C:FFFFFFFF:Go to Round 30 Next
+:rbislando:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
+:rbislando:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
 
 ; [ Tapper (Root Beer) ]
 :rbtapper:00000000:E011:00000009:FFFFFFFF:Infinite Credits
@@ -69729,89 +69978,6 @@
 :jumpbugb:00000000:421B:00000002:FFFFFFFF:Invincibility
 :jumpbugb:00000000:4219:00000005:FFFFFFFF:Infinite Lives PL1
 :jumpbugb:00000000:421A:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Jumping ]
-:jumping:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
-:jumping:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
-:jumping:00000000:10E20F:00000004:FFFFFFFF:Infinite Lives PL2
-:jumping:00000000:10D1FC:00000001:FFFFFFFF:Invincibility
-:jumping:00010000:10D1FF:000000E3:FFFFFFFF:Invincibility (2/2)
-:jumping:00000000:10D05F:00000001:FFFFFFFF:Always X2 Rainbow
-:jumping:00000000:10D05F:00000002:FFFFFFFF:Always X3 Rainbow
-:jumping:00000000:10D05F:00000003:FFFFFFFF:Always X4 Rainbow
-:jumping:00000000:10D05F:00000004:FFFFFFFF:Always X5 Rainbow
-:jumping:00000000:10D05F:00000005:FFFFFFFF:Always X6 Rainbow
-:jumping:00000000:10D060:00000000:FFFFFFFF:Always Normal Rainbows
-:jumping:00000000:10D060:00000001:FFFFFFFF:Always Fast Rainbows
-:jumping:00000000:10D060:00000007:FFFFFFFF:Always Very Fast Rainbows
-:jumping:00000000:10E20C:00000001:FFFFFFFF:Always have ROYGBIV PL1
-:jumping:00000000:10E21C:00000001:FFFFFFFF:Always have ROYGBIV PL2
-:jumping:00000001:10D05F:00000001:FFFFFFFF:Get X2 Rainbow Now!
-:jumping:00000001:10D05F:00000002:FFFFFFFF:Get X3 Rainbow Now!
-:jumping:00000001:10D05F:00000003:FFFFFFFF:Get X4 Rainbow Now!
-:jumping:00000001:10D05F:00000004:FFFFFFFF:Get X5 Rainbow Now!
-:jumping:00000001:10D05F:00000005:FFFFFFFF:Get X6 Rainbow Now!
-:jumping:00000001:10D060:00000000:FFFFFFFF:Get Normal Rainbows Now!
-:jumping:00000001:10D060:00000001:FFFFFFFF:Get Fast Rainbows Now!
-:jumping:00000001:10D060:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
-:jumping:00000001:10E20C:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
-:jumping:00000001:10E21C:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
-:jumping:00000000:10E20D:00000000:FFFFFFFF:Always Monsters+items PL1
-:jumping:00000000:10E20D:00000001:FFFFFFFF:No Monsters+items ever! PL1
-:jumping:00000000:10E21D:00000000:FFFFFFFF:Always Monsters+items PL2
-:jumping:00000000:10E21D:00000001:FFFFFFFF:No Monsters+items ever! PL2
-:jumping:60000000:000000:00000000:00000000:[You should enable this     ]
-:jumping:60000000:000000:00000000:00000000:[speed power-up cheat on the]
-:jumping:60000000:000000:00000000:00000000:[title screen or before     ]
-:jumping:60000000:000000:00000000:00000000:[losing a life!             ]
-:jumping:00000000:10D061:00000000:FFFFFFFF:Always have normal speed
-:jumping:00000000:10D061:00000001:FFFFFFFF:Always have power-up speed
-:jumping:00000000:10D061:00000003:FFFFFFFF:Always have max speed
-:jumping:00000001:10D055:0000007F:FFFFFFFF:Get 7 big diamonds
-:jumping:00010001:10D054:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
-:jumping:00000001:10D055:00000080:FFFFFFFF:Get 3 mirrors
-:jumping:00010001:10D054:00000003:FFFFFFFF:Get 3 mirrors (2/2)
-:jumping:00000001:10D055:000000FF:FFFFFFFF:Get 7 big D and 3 M
-:jumping:00010001:10D054:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
-:jumping:00000001:10D055:00000001:00000001:Get big diamond - red Now!
-:jumping:00000001:10D055:00000002:00000002:Get big diamond - orange Now!
-:jumping:00000001:10D055:00000004:00000004:Get big diamond - yellow Now!
-:jumping:00000001:10D055:00000008:00000008:Get big diamond - green Now!
-:jumping:00000001:10D055:00000010:00000010:Get big diamond - blue Now!
-:jumping:00000001:10D055:00000020:00000020:Get big diamond - indigo Now!
-:jumping:00000001:10D055:00000040:00000040:Get big diamond - purple Now!
-:jumping:00000001:10D055:00000080:00000080:Get mirror - red Now!
-:jumping:00000001:10D054:00000001:00000001:Get mirror - grey Now!
-:jumping:00000001:10D054:00000002:00000002:Get mirror - yellow Now!
-:jumping:00000001:10E1B9:00000000:FFFFFFFF:Kill Island Guardian Now!
-:jumping:00000000:10E1B9:00000000:FFFFFFFF:Kill all IslandGuardians fast
-:jumping:00000000:10D041:000000C7:FFFFFFFF:All permanent POWs
-:jumping:00010000:10D040:00000002:FFFFFFFF:All permanent POWs (2/2)
-:jumping:00000000:10D056:00000001:FFFFFFFF:Always have Bonus door
-:jumping:00000000:10D1C0:00000001:FFFFFFFF:Always have wing power
-:jumping:00000000:10C96B:00000005:FFFFFFFF:Always have the fairy
-:jumping:00010000:10DF22:000000FF:FFFFFFFF:Always have the fairy (2/2)
-:jumping:00000001:10D1C0:00000001:FFFFFFFF:Get wing power Now!
-:jumping:00000001:10C96B:00000005:FFFFFFFF:Get the fairy Now!
-:jumping:00010001:10DF22:000000FF:FFFFFFFF:Get the fairy Now! (2/2)
-:jumping:60000000:000000:00000000:00000000:[These round select cheats  ]
-:jumping:60000000:000000:00000000:00000000:[have two numbers, the first]
-:jumping:60000000:000000:00000000:00000000:[one is the round you go to ]
-:jumping:60000000:000000:00000000:00000000:[if you die and the second  ]
-:jumping:60000000:000000:00000000:00000000:[one is the round you go to ]
-:jumping:60000000:000000:00000000:00000000:[if you complete the round  ]
-:jumping:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
-:jumping:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
-:jumping:00000001:10D049:00000003:FFFFFFFF:Go to Round 4/5 Next
-:jumping:00000001:10D049:00000007:FFFFFFFF:Go to Round 8/9 Next
-:jumping:00000001:10D049:0000000B:FFFFFFFF:Go to Round 12/13 Next
-:jumping:00000001:10D049:0000000F:FFFFFFFF:Go to Round 16/17 Next
-:jumping:00000001:10D049:00000013:FFFFFFFF:Go to Round 20/21 Next
-:jumping:00000001:10D049:00000017:FFFFFFFF:Go to Round 24/25 Next
-:jumping:00000001:10D049:0000001B:FFFFFFFF:Go to First End Next
-:jumping:00000001:10D049:0000001C:FFFFFFFF:Go to Round 30 Next
-:jumping:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
-:jumping:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
 
 ; [ Jump Kids ]
 :jumpkids:00000000:120022:00000099:FFFFFFFF:Infinite Credits
@@ -142522,172 +142688,6 @@
 :raimaisj:00000000:A22D:00000027:FFFFFFFF:Infinite Lives PL1
 :raimaisj:00000000:A233:00000027:FFFFFFFF:Infinite Lives PL2
 
-; [ Rainbow Islands (new version) ]
-:rainbow:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
-:rainbow:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
-:rainbow:00000000:10E20F:00000004:FFFFFFFF:Infinite Lives PL2
-:rainbow:00000000:10D1FC:00000001:FFFFFFFF:Invincibility
-:rainbow:00010000:10D1FF:000000E3:FFFFFFFF:Invincibility (2/2)
-:rainbow:00000000:10D05F:00000001:FFFFFFFF:Always X2 Rainbow
-:rainbow:00000000:10D05F:00000002:FFFFFFFF:Always X3 Rainbow
-:rainbow:00000000:10D05F:00000003:FFFFFFFF:Always X4 Rainbow
-:rainbow:00000000:10D05F:00000004:FFFFFFFF:Always X5 Rainbow
-:rainbow:00000000:10D05F:00000005:FFFFFFFF:Always X6 Rainbow
-:rainbow:00000000:10D060:00000000:FFFFFFFF:Always Normal Speed Rainbows
-:rainbow:00000000:10D060:00000001:FFFFFFFF:Always Fast Rainbows
-:rainbow:00000000:10D060:00000007:FFFFFFFF:Always Very Fast Rainbows
-:rainbow:00000000:10E20C:00000001:FFFFFFFF:Always have ROYGBIV PL1
-:rainbow:00000000:10E21C:00000001:FFFFFFFF:Always have ROYGBIV PL2
-:rainbow:00000001:10D05F:00000001:FFFFFFFF:Get X2 Rainbow Now!
-:rainbow:00000001:10D05F:00000002:FFFFFFFF:Get X3 Rainbow Now!
-:rainbow:00000001:10D05F:00000003:FFFFFFFF:Get X4 Rainbow Now!
-:rainbow:00000001:10D05F:00000004:FFFFFFFF:Get X5 Rainbow Now!
-:rainbow:00000001:10D05F:00000005:FFFFFFFF:Get X6 Rainbow Now!
-:rainbow:00000001:10D060:00000000:FFFFFFFF:Get Normal Rainbows Now!
-:rainbow:00000001:10D060:00000001:FFFFFFFF:Get Fast Rainbows Now!
-:rainbow:00000001:10D060:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
-:rainbow:00000001:10E20C:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
-:rainbow:00000001:10E21C:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
-:rainbow:00000000:10E20D:00000000:FFFFFFFF:Always Monsters+items PL1
-:rainbow:00000000:10E20D:00000001:FFFFFFFF:No Monsters+items ever! PL1
-:rainbow:00000000:10E21D:00000000:FFFFFFFF:Always Monsters+items PL2
-:rainbow:00000000:10E21D:00000001:FFFFFFFF:No Monsters+items ever! PL2
-:rainbow:60000000:000000:00000000:00000000:[You should enable this     ]
-:rainbow:60000000:000000:00000000:00000000:[speed power-up cheat on the]
-:rainbow:60000000:000000:00000000:00000000:[title screen or before     ]
-:rainbow:60000000:000000:00000000:00000000:[losing a life!             ]
-:rainbow:00000000:10D061:00000000:FFFFFFFF:Always have normal speed
-:rainbow:00000000:10D061:00000001:FFFFFFFF:Always have power-up speed
-:rainbow:00000000:10D061:00000003:FFFFFFFF:Always have max speed
-:rainbow:00000001:10D055:0000007F:FFFFFFFF:Get 7 big diamonds
-:rainbow:00010001:10D054:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
-:rainbow:00000001:10D055:00000080:FFFFFFFF:Get 3 mirrors
-:rainbow:00010001:10D054:00000003:FFFFFFFF:Get 3 mirrors (2/2)
-:rainbow:00000001:10D055:000000FF:FFFFFFFF:Get 7 big D and 3 M
-:rainbow:00010001:10D054:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
-:rainbow:00000001:10D055:00000001:00000001:Get big diamond - red Now!
-:rainbow:00000001:10D055:00000002:00000002:Get big diamond - orange Now!
-:rainbow:00000001:10D055:00000004:00000004:Get big diamond - yellow Now!
-:rainbow:00000001:10D055:00000008:00000008:Get big diamond - green Now!
-:rainbow:00000001:10D055:00000010:00000010:Get big diamond - blue Now!
-:rainbow:00000001:10D055:00000020:00000020:Get big diamond - indigo Now!
-:rainbow:00000001:10D055:00000040:00000040:Get big diamond - purple Now!
-:rainbow:00000001:10D055:00000080:00000080:Get mirror - red Now!
-:rainbow:00000001:10D054:00000001:00000001:Get mirror - grey Now!
-:rainbow:00000001:10D054:00000002:00000002:Get mirror - yellow Now!
-:rainbow:00000001:10E1B9:00000000:FFFFFFFF:Kill Island Guardian Now!
-:rainbow:00000000:10E1B9:00000000:FFFFFFFF:Kill all IslandGuardians fast
-:rainbow:00000000:10D041:000000C7:FFFFFFFF:All permanent POWs
-:rainbow:00010000:10D040:00000002:FFFFFFFF:All permanent POWs (2/2)
-:rainbow:00000000:10D056:00000001:FFFFFFFF:Always have Bonus door
-:rainbow:00000000:10D1C0:00000001:FFFFFFFF:Always have wing power
-:rainbow:00000000:10C96B:00000005:FFFFFFFF:Always have the fairy
-:rainbow:00010000:10DF22:000000FF:FFFFFFFF:Always have the fairy (2/2)
-:rainbow:00000001:10D1C0:00000001:FFFFFFFF:Get wing power Now!
-:rainbow:00000001:10C96B:00000005:FFFFFFFF:Get the fairy Now!
-:rainbow:00010001:10DF22:000000FF:FFFFFFFF:Get the fairy Now! (2/2)
-:rainbow:60000000:000000:00000000:00000000:[These round select cheats  ]
-:rainbow:60000000:000000:00000000:00000000:[have two numbers, the first]
-:rainbow:60000000:000000:00000000:00000000:[one is the round you go to ]
-:rainbow:60000000:000000:00000000:00000000:[if you die and the second  ]
-:rainbow:60000000:000000:00000000:00000000:[one is the round you go to ]
-:rainbow:60000000:000000:00000000:00000000:[if you complete the round  ]
-:rainbow:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
-:rainbow:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
-:rainbow:00000001:10D049:00000003:FFFFFFFF:Go to Round 4/5 Next
-:rainbow:00000001:10D049:00000007:FFFFFFFF:Go to Round 8/9 Next
-:rainbow:00000001:10D049:0000000B:FFFFFFFF:Go to Round 12/13 Next
-:rainbow:00000001:10D049:0000000F:FFFFFFFF:Go to Round 16/17 Next
-:rainbow:00000001:10D049:00000013:FFFFFFFF:Go to Round 20/21 Next
-:rainbow:00000001:10D049:00000017:FFFFFFFF:Go to Round 24/25 Next
-:rainbow:00000001:10D049:0000001B:FFFFFFFF:Go to First End Next
-:rainbow:00000001:10D049:0000001C:FFFFFFFF:Go to Round 30 Next
-:rainbow:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
-:rainbow:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
-
-; [ Rainbow Islands (old version) ]
-:rainbowo:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
-:rainbowo:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
-:rainbowo:00000000:10E20F:00000004:FFFFFFFF:Infinite Lives PL2
-:rainbowo:00000000:10D1FC:00000001:FFFFFFFF:Invincibility
-:rainbowo:00010000:10D1FF:000000E3:FFFFFFFF:Invincibility (2/2)
-:rainbowo:00000000:10D05F:00000001:FFFFFFFF:Always X2 Rainbow
-:rainbowo:00000000:10D05F:00000002:FFFFFFFF:Always X3 Rainbow
-:rainbowo:00000000:10D05F:00000003:FFFFFFFF:Always X4 Rainbow
-:rainbowo:00000000:10D05F:00000004:FFFFFFFF:Always X5 Rainbow
-:rainbowo:00000000:10D05F:00000005:FFFFFFFF:Always X6 Rainbow
-:rainbowo:00000000:10D060:00000000:FFFFFFFF:Always Normal Speed Rainbows
-:rainbowo:00000000:10D060:00000001:FFFFFFFF:Always Fast Rainbows
-:rainbowo:00000000:10D060:00000007:FFFFFFFF:Always Very Fast Rainbows
-:rainbowo:00000000:10E20C:00000001:FFFFFFFF:Always have ROYGBIV PL1
-:rainbowo:00000000:10E21C:00000001:FFFFFFFF:Always have ROYGBIV PL2
-:rainbowo:00000001:10D05F:00000001:FFFFFFFF:Get X2 Rainbow Now!
-:rainbowo:00000001:10D05F:00000002:FFFFFFFF:Get X3 Rainbow Now!
-:rainbowo:00000001:10D05F:00000003:FFFFFFFF:Get X4 Rainbow Now!
-:rainbowo:00000001:10D05F:00000004:FFFFFFFF:Get X5 Rainbow Now!
-:rainbowo:00000001:10D05F:00000005:FFFFFFFF:Get X6 Rainbow Now!
-:rainbowo:00000001:10D060:00000000:FFFFFFFF:Get Normal Rainbows Now!
-:rainbowo:00000001:10D060:00000001:FFFFFFFF:Get Fast Rainbows Now!
-:rainbowo:00000001:10D060:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
-:rainbowo:00000001:10E20C:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
-:rainbowo:00000001:10E21C:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
-:rainbowo:00000000:10E20D:00000000:FFFFFFFF:Always Monsters+items PL1
-:rainbowo:00000000:10E20D:00000001:FFFFFFFF:No Monsters+items ever! PL1
-:rainbowo:00000000:10E21D:00000000:FFFFFFFF:Always Monsters+items PL2
-:rainbowo:00000000:10E21D:00000001:FFFFFFFF:No Monsters+items ever! PL2
-:rainbowo:60000000:000000:00000000:00000000:[You should enable this     ]
-:rainbowo:60000000:000000:00000000:00000000:[speed power-up cheat on the]
-:rainbowo:60000000:000000:00000000:00000000:[title screen or before     ]
-:rainbowo:60000000:000000:00000000:00000000:[losing a life!             ]
-:rainbowo:00000000:10D061:00000000:FFFFFFFF:Always have normal speed
-:rainbowo:00000000:10D061:00000001:FFFFFFFF:Always have power-up speed
-:rainbowo:00000000:10D061:00000003:FFFFFFFF:Always have max speed
-:rainbowo:00000001:10D055:0000007F:FFFFFFFF:Get 7 big diamonds
-:rainbowo:00010001:10D054:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
-:rainbowo:00000001:10D055:00000080:FFFFFFFF:Get 3 mirrors
-:rainbowo:00010001:10D054:00000003:FFFFFFFF:Get 3 mirrors (2/2)
-:rainbowo:00000001:10D055:000000FF:FFFFFFFF:Get 7 big D and 3 M
-:rainbowo:00010001:10D054:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
-:rainbowo:00000001:10D055:00000001:00000001:Get big diamond - red Now!
-:rainbowo:00000001:10D055:00000002:00000002:Get big diamond - orange Now!
-:rainbowo:00000001:10D055:00000004:00000004:Get big diamond - yellow Now!
-:rainbowo:00000001:10D055:00000008:00000008:Get big diamond - green Now!
-:rainbowo:00000001:10D055:00000010:00000010:Get big diamond - blue Now!
-:rainbowo:00000001:10D055:00000020:00000020:Get big diamond - indigo Now!
-:rainbowo:00000001:10D055:00000040:00000040:Get big diamond - purple Now!
-:rainbowo:00000001:10D055:00000080:00000080:Get mirror - red Now!
-:rainbowo:00000001:10D054:00000001:00000001:Get mirror - grey Now!
-:rainbowo:00000001:10D054:00000002:00000002:Get mirror - yellow Now!
-:rainbowo:00000001:10E1B9:00000000:FFFFFFFF:Kill Island Guardian Now!
-:rainbowo:00000000:10E1B9:00000000:FFFFFFFF:Kill all IslandGuardians fast
-:rainbowo:00000000:10D041:000000C7:FFFFFFFF:All permanent POWs
-:rainbowo:00010000:10D040:00000002:FFFFFFFF:All permanent POWs (2/2)
-:rainbowo:00000000:10D056:00000001:FFFFFFFF:Always have Bonus door
-:rainbowo:00000000:10D1C0:00000001:FFFFFFFF:Always have wing power
-:rainbowo:00000000:10C96B:00000005:FFFFFFFF:Always have the fairy
-:rainbowo:00010000:10DF22:000000FF:FFFFFFFF:Always have the fairy (2/2)
-:rainbowo:00000001:10D1C0:00000001:FFFFFFFF:Get wing power Now!
-:rainbowo:00000001:10C96B:00000005:FFFFFFFF:Get the fairy Now!
-:rainbowo:00010001:10DF22:000000FF:FFFFFFFF:Get the fairy Now! (2/2)
-:rainbowo:60000000:000000:00000000:00000000:[These round select cheats  ]
-:rainbowo:60000000:000000:00000000:00000000:[have two numbers, the first]
-:rainbowo:60000000:000000:00000000:00000000:[one is the round you go to ]
-:rainbowo:60000000:000000:00000000:00000000:[if you die and the second  ]
-:rainbowo:60000000:000000:00000000:00000000:[one is the round you go to ]
-:rainbowo:60000000:000000:00000000:00000000:[if you complete the round  ]
-:rainbowo:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
-:rainbowo:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
-:rainbowo:00000001:10D049:00000003:FFFFFFFF:Go to Round 4/5 Next
-:rainbowo:00000001:10D049:00000007:FFFFFFFF:Go to Round 8/9 Next
-:rainbowo:00000001:10D049:0000000B:FFFFFFFF:Go to Round 12/13 Next
-:rainbowo:00000001:10D049:0000000F:FFFFFFFF:Go to Round 16/17 Next
-:rainbowo:00000001:10D049:00000013:FFFFFFFF:Go to Round 20/21 Next
-:rainbowo:00000001:10D049:00000017:FFFFFFFF:Go to Round 24/25 Next
-:rainbowo:00000001:10D049:0000001B:FFFFFFFF:Go to First End Next
-:rainbowo:00000001:10D049:0000001C:FFFFFFFF:Go to Round 30 Next
-:rainbowo:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
-:rainbowo:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
-
 ; [ Rally Bike / Dash Yarou ]
 :rallybik:60000000:00000:00000000:00000000:[ Don't collect Gas dropped by the  ]
 :rallybik:60000000:00000:00000000:00000000:[ helicopter!!!                     ]
@@ -204021,7 +204021,7 @@
 ;joust=joust2=joustg=joustr=joustwr
 ;joyfulr=mnchmobl
 ;jumpbug=jumpbugb
-;jumping=rainbow=rainbowo~rbislande
+;jumping=rbisland=rbislando~rbislande
 ;jumpkids~=pangpang~=(tumblep=tumbleb2=tumbleb=tumblepj)~fncywld(+ED8230 to address + other differences)
 ;jumpshot=jumpshtp
 ;jungleh=junglek=junglehbr=junglekj2~=piratpet
