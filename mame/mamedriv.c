@@ -2230,6 +2230,7 @@ const game_driver * const drivers[] =
 	DRIVER( fnshark )	/* bootleg */
 	DRIVER( skysharkb )	/* bootleg */
 	DRIVER( wardner )	/* TP-009 (c) 1987 Taito Corporation Japan (World) */
+	DRIVER( wardnerb )	/* bootleg */
 	DRIVER( pyros )		/* TP-009 (c) 1987 Taito America Corporation (US) */
 	DRIVER( wardnerj )	/* TP-009 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( twincobr )	/* TP-011 (c) 1987 Taito Corporation (World) */
