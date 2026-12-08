@@ -655,7 +655,7 @@ const game_driver * const drivers[] =
 	DRIVER( digdug2 )	/* (c) 1985 */
 	DRIVER( digdug2o )	/* (c) 1985 */
 	DRIVER( todruaga )	/* (c) 1984 */
-	DRIVER( todruago )	/* (c) 1984 */
+	DRIVER( todruagao )	/* (c) 1984 */
 	DRIVER( motos )		/* (c) 1985 */
 	DRIVER( grobda )	/* (c) 1984 */
 	DRIVER( grobda2 )	/* (c) 1984 */
