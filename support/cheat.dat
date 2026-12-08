@@ -61502,37 +61502,37 @@
 :goldbug:00000000:1D6D:00000005:FFFFFFFF:Infinite Lives PL1
 :goldbug:00000000:1D6E:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Gold Medalist (alt) ]
-:goldmeda:00000000:040211:00000099:FFFFFFFF:Infinite Credits
-:goldmeda:00300000:04034C:00000000:FFFFFFFF:Infinite Time:You may need to turn it OFF at the end of the event to progress
-:goldmeda:60000000:000000:00000000:00000000:[ If you know you are going to come   ]
-:goldmeda:60000000:000000:00000000:00000000:[ last in an event. Enable the Next   ]
-:goldmeda:60000000:000000:00000000:00000000:[ finisher in 2nd Place Now! cheat    ]
-:goldmeda:60000000:000000:00000000:00000000:[ before the first one crosses the    ]
-:goldmeda:60000000:000000:00000000:00000000:[ line and enable the 1st Place cheat ]
-:goldmeda:60000000:000000:00000000:00000000:[ just before you cross the line.     ]
-:goldmeda:00000001:040377:00000000:FFFFFFFF:Next finisher in 1st Place Now!
-:goldmeda:00000001:040377:00000001:FFFFFFFF:Next finisher in 2nd Place Now!
-:goldmeda:00000001:040377:00000002:FFFFFFFF:Next finisher in 3rd Place Now!
-:goldmeda:00000001:040377:00000003:FFFFFFFF:Next finisher in 4th Place Now!
-:goldmeda:00000000:040377:00000000:FFFFFFFF:Gold Medals all round:Need to finish the event in time though
+; [ Gold Medalist (set 2, Alpha68k III PCB) ]
+:goldmedla:00000000:040211:00000099:FFFFFFFF:Infinite Credits
+:goldmedla:00300000:04034C:00000000:FFFFFFFF:Infinite Time:You may need to turn it OFF at the end of the event to progress
+:goldmedla:60000000:000000:00000000:00000000:[ If you know you are going to come   ]
+:goldmedla:60000000:000000:00000000:00000000:[ last in an event. Enable the Next   ]
+:goldmedla:60000000:000000:00000000:00000000:[ finisher in 2nd Place Now! cheat    ]
+:goldmedla:60000000:000000:00000000:00000000:[ before the first one crosses the    ]
+:goldmedla:60000000:000000:00000000:00000000:[ line and enable the 1st Place cheat ]
+:goldmedla:60000000:000000:00000000:00000000:[ just before you cross the line.     ]
+:goldmedla:00000001:040377:00000000:FFFFFFFF:Next finisher in 1st Place Now!
+:goldmedla:00000001:040377:00000001:FFFFFFFF:Next finisher in 2nd Place Now!
+:goldmedla:00000001:040377:00000002:FFFFFFFF:Next finisher in 3rd Place Now!
+:goldmedla:00000001:040377:00000003:FFFFFFFF:Next finisher in 4th Place Now!
+:goldmedla:00000000:040377:00000000:FFFFFFFF:Gold Medals all round:Need to finish the event in time though
 
-; [ Gold Medalist (bootleg) ]
-:goldmedb:00000000:040211:00000099:FFFFFFFF:Infinite Credits
-:goldmedb:00300000:04034C:00000000:FFFFFFFF:Infinite Time:You may need to turn it OFF at the end of the event to progress
-:goldmedb:60000000:000000:00000000:00000000:[ If you know you are going to come   ]
-:goldmedb:60000000:000000:00000000:00000000:[ last in an event. Enable the Next   ]
-:goldmedb:60000000:000000:00000000:00000000:[ finisher in 2nd Place Now! cheat    ]
-:goldmedb:60000000:000000:00000000:00000000:[ before the first one crosses the    ]
-:goldmedb:60000000:000000:00000000:00000000:[ line and enable the 1st Place cheat ]
-:goldmedb:60000000:000000:00000000:00000000:[ just before you cross the line.     ]
-:goldmedb:00000001:040377:00000000:FFFFFFFF:Next finisher in 1st Place Now!
-:goldmedb:00000001:040377:00000001:FFFFFFFF:Next finisher in 2nd Place Now!
-:goldmedb:00000001:040377:00000002:FFFFFFFF:Next finisher in 3rd Place Now!
-:goldmedb:00000001:040377:00000003:FFFFFFFF:Next finisher in 4th Place Now!
-:goldmedb:00000000:040377:00000000:FFFFFFFF:Gold Medals all round:Need to finish the event in time though
+; [ Gold Medalist (bootleg, Alpha68k III PCB) ]
+:goldmedlb:00000000:040211:00000099:FFFFFFFF:Infinite Credits
+:goldmedlb:00300000:04034C:00000000:FFFFFFFF:Infinite Time:You may need to turn it OFF at the end of the event to progress
+:goldmedlb:60000000:000000:00000000:00000000:[ If you know you are going to come   ]
+:goldmedlb:60000000:000000:00000000:00000000:[ last in an event. Enable the Next   ]
+:goldmedlb:60000000:000000:00000000:00000000:[ finisher in 2nd Place Now! cheat    ]
+:goldmedlb:60000000:000000:00000000:00000000:[ before the first one crosses the    ]
+:goldmedlb:60000000:000000:00000000:00000000:[ line and enable the 1st Place cheat ]
+:goldmedlb:60000000:000000:00000000:00000000:[ just before you cross the line.     ]
+:goldmedlb:00000001:040377:00000000:FFFFFFFF:Next finisher in 1st Place Now!
+:goldmedlb:00000001:040377:00000001:FFFFFFFF:Next finisher in 2nd Place Now!
+:goldmedlb:00000001:040377:00000002:FFFFFFFF:Next finisher in 3rd Place Now!
+:goldmedlb:00000001:040377:00000003:FFFFFFFF:Next finisher in 4th Place Now!
+:goldmedlb:00000000:040377:00000000:FFFFFFFF:Gold Medals all round:Need to finish the event in time though
 
-; [ Gold Medalist ]
+; [ Gold Medalist (set 1, Alpha68k II PCB) ]
 :goldmedl:00000000:040211:00000099:FFFFFFFF:Infinite Credits
 :goldmedl:00300000:04034C:00000000:FFFFFFFF:Infinite Time:You may need to turn it OFF at the end of the event to progress
 :goldmedl:60000000:000000:00000000:00000000:[ If you know you are going to come   ]
@@ -203867,7 +203867,7 @@
 ;gng=gngb=gngc=gngt=makaimurc=makaimurg=makaimur
 ;gogomile~=gogomileo
 ;goindol=goindolj=goindolu=homo
-;goldmeda=goldmedb=goldmedl
+;goldmedla=goldmedlb=goldmedl
 ;goldnaxeb1=goldnaxe1=goldnaxe2=goldnaxe3=goldnaxe=goldnaxej=goldnaxeu
 ;goldstar=goldstbl=moonlght
 ;gondo=gondou=makyosen

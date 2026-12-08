@@ -6320,8 +6320,8 @@ const game_driver * const drivers[] =
 	DRIVER( btlfildb )	/* bootleg */
 	DRIVER( skysoldr )	/* Alpha-68K96II 'SS' (c) 1988 SNK (Romstar with dip switch) */
 	DRIVER( goldmedl )	/* Alpha-68K96II 'GM' (c) 1988 SNK */
-	DRIVER( goldmeda )	/* Alpha-68K96II 'GM' (c) 1988 SNK */
-	DRIVER( goldmedb )	/* Alpha-68K96II bootleg */
+	DRIVER( goldmedla )	/* Alpha-68K96II 'GM' (c) 1988 SNK */
+	DRIVER( goldmedlb )	/* Alpha-68K96II bootleg */
 	DRIVER( skyadvnt )	/* Alpha-68K96V  'SA' (c) 1989 Alpha Denshi Co. */
 	DRIVER( skyadvnu )	/* Alpha-68K96V  'SA' (c) 1989 SNK of America licensed from Alpha */
 	DRIVER( skyadvnj )	/* Alpha-68K96V  'SA' (c) 1989 Alpha Denshi Co. */
