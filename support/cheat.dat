@@ -5692,6 +5692,16 @@
 :stadhr96:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :stadhr96:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Super Toffy ]
+:stoffy:00000000:08C4:00000010:FFFFFFFF:No Objects Ever Needed
+:stoffy:00010000:08C5:00000010:FFFFFFFF:No Objects Ever Needed (2/2)
+:stoffy:00000000:08BE:00000004:FFFFFFFF:Infinite Lives PL1
+:stoffy:000000E0:08C2:000000FA:FFFFFFFF:Infinite Energy PL1
+:stoffy:00000000:08C0:00000004:FFFFFFFF:Infinite Bombs PL1
+:stoffy:00000000:08BF:00000004:FFFFFFFF:Infinite Lives PL2
+:stoffy:000000E0:08C3:000000FA:FFFFFFFF:Infinite Energy PL2
+:stoffy:00000000:08C1:00000004:FFFFFFFF:Infinite Bombs PL2
+
 ; [ Idol Janshi Su-Chi-Pie 2 (v1.1) ]
 :suchie2:00000000:FEE00118:00000063:FFFFFFFF:Infinite Credits
 :suchie2:00000020:FEE00B01:00000005:FFFFFFFF:Infinite Time
@@ -178004,16 +178014,6 @@
 :stocker:00000000:017C:00000028:FFFFFFFF:Infinite Fuel
 :stocker:00000000:016F:00000000:FFFFFFFF:Infinite Tickets
 
-; [ Super Toffy ]
-:stoffy:00000000:08C4:00000010:FFFFFFFF:No Objects Ever Needed
-:stoffy:00010000:08C5:00000010:FFFFFFFF:No Objects Ever Needed (2/2)
-:stoffy:00000000:08BE:00000004:FFFFFFFF:Infinite Lives PL1
-:stoffy:000000E0:08C2:000000FA:FFFFFFFF:Infinite Energy PL1
-:stoffy:00000000:08C0:00000004:FFFFFFFF:Infinite Bombs PL1
-:stoffy:00000000:08BF:00000004:FFFFFFFF:Infinite Lives PL2
-:stoffy:000000E0:08C3:000000FA:FFFFFFFF:Infinite Energy PL2
-:stoffy:00000000:08C1:00000004:FFFFFFFF:Infinite Bombs PL2
-
 ; [ Stompin' ]
 :stompin:00000000:0102:00000009:FFFFFFFF:Infinite Credits
 :stompin:00000000:016C:00000005:FFFFFFFF:Infinite Zappers
@@ -203933,7 +203933,7 @@
 ;ddream95~(hoops95=hoops96)
 ;ddsom=ddsoma=ddsomj=ddsomjr1=ddsomr1=ddsomr2=ddsomu=ddsomur1
 ;ddtod=ddtoda=ddtodh=ddtodj=ddtodjr1=ddtodr1=ddtodu=ddtodur1
-;ddungeon=stoffy=toffy
+;ddungeon=stoffy=stoffyu=toffy
 ;ddux=ddux1=dduxbl  (unchecked relationships)
 ;deadang~ghunter
 ;deadconj=deadconx
