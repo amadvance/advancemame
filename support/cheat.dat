@@ -50271,7 +50271,7 @@
 :diverboy:00000001:04C676:00000000:FFFFFFFF:Invincibility "OFF" PL1
 :diverboy:00010001:04C677:00000001:FFFFFFFF:Invincibility "OFF" PL1 (2/2)
 
-; [ DJ Boy ]
+; [ DJ Boy (World) ]
 :djboy:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :djboy:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :djboy:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -50281,7 +50281,7 @@
 :djboy:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :djboy:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ DJ Boy (Japan) ]
+; [ DJ Boy (Japan, set 1) ]
 :djboyj:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :djboyj:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :djboyj:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -203708,7 +203708,7 @@
 ;dino=dinoj=dinou
 ;dinorex=dinorexj=dinorexu
 ;disco=discof
-;djboy=djboyj (unchecked relationship)
+;djboy=djboyu=djboyj (unchecked relationship)
 ;dkgensanm72~=(dkgensan=hharryu~hharry)
 ;dkngjnrb=dkngjnrj=dkongjr=dkongjrb=dkongjrj=dkongjrm~(mouser=mouserc)
 ;dkong3=dkong3b=dkong3j
