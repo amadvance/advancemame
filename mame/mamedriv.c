@@ -3324,7 +3324,7 @@ const game_driver * const drivers[] =
 	DRIVER( mdhorse )	/* Derby Quiz My Dream Horse (MDH1/VER.A2) */
 	DRIVER( technodr )
 	DRIVER( tenkomor )	/* Tenkomori Shooting (TKM2/VER.A1) */
-	DRIVER( tenkomoj )	/* Tenkomori Shooting (TKM1/VER.A1) */
+	DRIVER( tenkomorja1 )	/* Tenkomori Shooting (TKM1/VER.A1) */
 	DRIVER( fgtlayer )	/* Fighting Layer (FTL0/VER.A) */
 	DRIVER( fgtlayerja )	/* Fighting Layer (FTL0/VER.A) */
 	DRIVER( pacapp )	/* Paca Paca Passion (PPP1/VER.A2) */
