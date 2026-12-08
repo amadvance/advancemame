@@ -29886,22 +29886,22 @@
 :cawingr1:00000000:FF84BD:00000004:FFFFFFFF:Infinite Shield on pickup PL2
 :cawingr1:00000000:FF84B0:00000005:FFFFFFFF:Weapon level 6 (max) PL2
 
-; [ Carrier Air Wing (US 901012) ]
-:cawingu:00000000:FF800B:00000099:FFFFFFFF:Infinite Time
-:cawingu:00000000:FF838D:00000060:FFFFFFFF:Infinite Energy PL1
-:cawingu:00010000:FF838F:00000060:FFFFFFFF:Infinite Energy PL1 (2/2)
-:cawingu:00000000:FF8341:00000002:FFFFFFFF:Invincibility PL1
-:cawingu:00000000:FF83BB:00000099:FFFFFFFF:Infinite Ammo PL1
-:cawingu:00000000:FF83B3:00000090:FFFFFFFF:Infinite Money PL1
-:cawingu:00000000:FF83BD:00000004:FFFFFFFF:Infinite Shield on pickup PL1
-:cawingu:00000000:FF83B0:00000005:FFFFFFFF:Weapon level 6 (max) PL1
-:cawingu:00000000:FF848D:00000060:FFFFFFFF:Infinite Energy PL2
-:cawingu:00010000:FF848F:00000060:FFFFFFFF:Infinite Energy PL2 (2/2)
-:cawingu:00000000:FF8400:00000002:FFFFFFFF:Invincibility PL2
-:cawingu:00000000:FF84BB:00000099:FFFFFFFF:Infinite Ammo.PL2
-:cawingu:00000000:FF84B3:00000090:FFFFFFFF:Infinite Money PL2
-:cawingu:00000000:FF84BD:00000004:FFFFFFFF:Infinite Shield on pickup PL2
-:cawingu:00000000:FF84B0:00000005:FFFFFFFF:Weapon level 6 (max) PL2
+; [ Carrier Air Wing (USA 901012) ]
+:cawingur1:00000000:FF800B:00000099:FFFFFFFF:Infinite Time
+:cawingur1:00000000:FF838D:00000060:FFFFFFFF:Infinite Energy PL1
+:cawingur1:00010000:FF838F:00000060:FFFFFFFF:Infinite Energy PL1 (2/2)
+:cawingur1:00000000:FF8341:00000002:FFFFFFFF:Invincibility PL1
+:cawingur1:00000000:FF83BB:00000099:FFFFFFFF:Infinite Ammo PL1
+:cawingur1:00000000:FF83B3:00000090:FFFFFFFF:Infinite Money PL1
+:cawingur1:00000000:FF83BD:00000004:FFFFFFFF:Infinite Shield on pickup PL1
+:cawingur1:00000000:FF83B0:00000005:FFFFFFFF:Weapon level 6 (max) PL1
+:cawingur1:00000000:FF848D:00000060:FFFFFFFF:Infinite Energy PL2
+:cawingur1:00010000:FF848F:00000060:FFFFFFFF:Infinite Energy PL2 (2/2)
+:cawingur1:00000000:FF8400:00000002:FFFFFFFF:Invincibility PL2
+:cawingur1:00000000:FF84BB:00000099:FFFFFFFF:Infinite Ammo.PL2
+:cawingur1:00000000:FF84B3:00000090:FFFFFFFF:Infinite Money PL2
+:cawingur1:00000000:FF84BD:00000004:FFFFFFFF:Infinite Shield on pickup PL2
+:cawingur1:00000000:FF84B0:00000005:FFFFFFFF:Weapon level 6 (max) PL2
 
 ; [ Cool Boarders Arcade Jam ]
 :cbaj:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -203577,7 +203577,7 @@
 ;caterplr=centiped2=centipdb=centiped=centiped3=magworm=millpac
 ;catnmousa=catnmous (unchecked relationship)
 ;catt=mcatadv=mcatadvj
-;cawing=cawingj=cawingu
+;cawing=cawingj=cawingur1
 ;cbnj=cburnrub~=cburnrub2
 ;cbuster=cbusterj=cbusterw=twocrude
 ;ccastles=ccastle3~ccastle2
