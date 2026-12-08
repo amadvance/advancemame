@@ -4790,7 +4790,7 @@ const game_driver * const drivers[] =
 	DRIVER( avengrgj )	/* MCG (c) 1995 Data East Corporation (Japan) */
 	DRIVER( skullfng )	/* MCH (c) 1996 Data East Corporation (Japan) */
 	DRIVER( stadhr96 )	/* MCM (c) 1996 Data East */
-	DRIVER( stadh96a )	/* MCM (c) 1996 Data East */
+	DRIVER( stadhr96j )	/* MCM (c) 1996 Data East */
 
 	/* Tehkan / Tecmo games (Tehkan became Tecmo in 1986) */
 	DRIVER( senjyo )	/* (c) 1983 Tehkan */
