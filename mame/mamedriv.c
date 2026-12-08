@@ -5764,6 +5764,7 @@ const game_driver * const drivers[] =
 	DRIVER( klaxp1 )	/* prototype */
 	DRIVER( klaxp2 )	/* prototype */
 	DRIVER( thunderj )	/* 136076           (c) 1990 */
+	DRIVER( thunderja )	/* 136076           (c) 1990 */
 
 	DRIVER( hydra )		/* 136079           (c) 1990 */
 	DRIVER( hydrap )	/* (proto)          (c) 1990 */
