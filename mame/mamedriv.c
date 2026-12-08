@@ -7667,6 +7667,7 @@ const game_driver * const drivers[] =
 	DRIVER( mchampdx )	/* (c) 1999 ESD */
 	DRIVER( mchampda )	/* (c) 1999 ESD */
 	DRIVER( hedpanic )	/* (c) 2000 ESD */
+	DRIVER( hedpanicf )	/* (c) 2000 ESD */
 	DRIVER( deluxe5 )	/* (c) 2000 ESD */
 	DRIVER( tangtang )	/* (c) 2000 ESD */
 	DRIVER( swatpolc )	/* (c) 2001 ESD */
