@@ -6479,8 +6479,8 @@ const game_driver * const drivers[] =
 	DRIVER( mustangb )	/* bootleg */
 	DRIVER( bioship )	/* UPL-90062 (c) 1990 UPL + American Sammy license */
 	DRIVER( vandyke )	/* UPL-90064 (c) UPL */
-	DRIVER( vandyjal )	/* UPL-90064 (c) Jaleco */
-	DRIVER( vandyja2 )	/* UPL-90064 (c) Jaleco */
+	DRIVER( vandykejal )	/* UPL-90064 (c) Jaleco */
+	DRIVER( vandykejal2 )	/* UPL-90064 (c) Jaleco */
 	DRIVER( blkheart )	/* UPL-91069 */
 	DRIVER( blkheartj )	/* UPL-91069 */
 	DRIVER( acrobatm )	/* UPL-91073 (c) 1991 UPL + Taito license */

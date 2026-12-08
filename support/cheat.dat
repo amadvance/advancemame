@@ -189685,93 +189685,93 @@
 :vampjr1:00000000:FF8214:00000000:FFFFFFFF:Title Switch = Vampire (gives Japanese Text)
 :vampjr1:00000000:FF8214:00000001:FFFFFFFF:Title Switch = Darkstalkers (gives English Text)
 
-; [ Vandyke (Jaleco, Set 2) ]
-:vandyja2:00000000:F0051:00000009:FFFFFFFF:Infinite Credits
-:vandyja2:00000301:F00B5:00000006:FFFFFFFF:Select next level:Use on the map screen at the start of the game or between the levels.
-:vandyja2:00000000:F00B1:0000000A:FFFFFFFF:Infinite Lives PL1
-:vandyja2:00000000:F212D:00000006:FFFFFFFF:Infinite Energy PL1
-:vandyja2:00000000:F00E1:00000007:FFFFFFFF:Infinite Power PL1
-:vandyja2:00000000:F2127:00000003:FFFFFFFF:Invincibility PL1
-:vandyja2:00000000:F2131:00000000:00000040:Always have the Sword PL1
-:vandyja2:00010000:F2131:00000000:00000080:Always have the Sword PL1 (2/2)
-:vandyja2:00000000:F2131:00000040:00000040:Always have the Mace PL1
-:vandyja2:00010000:F2131:00000000:00000080:Always have the Mace PL1 (2/2)
-:vandyja2:00000000:F2131:00000000:00000040:Always have the Cannonballs PL1
-:vandyja2:00010000:F2131:00000080:00000080:Always have the Cannonballs PL1 (2/2)
-:vandyja2:00000000:F2131:00000040:00000040:Always have the Boomerangs PL1
-:vandyja2:00010000:F2131:00000080:00000080:Always have the Boomerangs PL1 (2/2)
-:vandyja2:00000001:F2131:00000000:00000040:Get the Sword Now! PL1
-:vandyja2:00010001:F2131:00000000:00000080:Get the Sword Now! PL1 (2/2)
-:vandyja2:00000001:F2131:00000040:00000040:Get the Mace Now! PL1
-:vandyja2:00010001:F2131:00000000:00000080:Get the Mace Now! PL1 (2/2)
-:vandyja2:00000001:F2131:00000000:00000040:Get the Cannonballs Now! PL1
-:vandyja2:00010001:F2131:00000080:00000080:Get the Cannonballs Now! PL1 (2/2)
-:vandyja2:00000001:F2131:00000040:00000040:Get the Boomerangs Now! PL1
-:vandyja2:00010001:F2131:00000080:00000080:Get the Boomerangs Now! PL1 (2/2)
-:vandyja2:00000000:F00C1:0000000A:FFFFFFFF:Infinite Lives PL2
-:vandyja2:00000000:F21AD:00000006:FFFFFFFF:Infinite Energy PL2
-:vandyja2:00000000:F00F1:00000007:FFFFFFFF:Infinite Power PL2
-:vandyja2:00000000:F21A7:00000003:FFFFFFFF:Invincibility PL2
-:vandyja2:00000000:F21B1:00000000:00000040:Always have the Sword PL2
-:vandyja2:00010000:F21B1:00000000:00000080:Always have the Sword PL2 (2/2)
-:vandyja2:00000000:F21B1:00000040:00000040:Always have the Mace PL2
-:vandyja2:00010000:F21B1:00000000:00000080:Always have the Mace PL2 (2/2)
-:vandyja2:00000000:F21B1:00000000:00000040:Always have the Cannonballs PL2
-:vandyja2:00010000:F21B1:00000080:00000080:Always have the Cannonballs PL2 (2/2)
-:vandyja2:00000000:F21B1:00000040:00000040:Always have the Boomerangs PL2
-:vandyja2:00010000:F21B1:00000080:00000080:Always have the Boomerangs PL2 (2/2)
-:vandyja2:00000001:F21B1:00000000:00000040:Get the Sword Now! PL2
-:vandyja2:00010001:F21B1:00000000:00000080:Get the Sword Now! PL2 (2/2)
-:vandyja2:00000001:F21B1:00000040:00000040:Get the Mace Now! PL2
-:vandyja2:00010001:F21B1:00000000:00000080:Get the Mace Now! PL2 (2/2)
-:vandyja2:00000001:F21B1:00000000:00000040:Get the Cannonballs Now! PL2
-:vandyja2:00010001:F21B1:00000080:00000080:Get the Cannonballs Now! PL2 (2/2)
-:vandyja2:00000001:F21B1:00000040:00000040:Get the Boomerangs Now! PL2
-:vandyja2:00010001:F21B1:00000080:00000080:Get the Boomerangs Now! PL2 (2/2)
+; [ Vandyke (Jaleco, set 2) ]
+:vandykejal2:00000000:F0051:00000009:FFFFFFFF:Infinite Credits
+:vandykejal2:00000301:F00B5:00000006:FFFFFFFF:Select next level:Use on the map screen at the start of the game or between the levels.
+:vandykejal2:00000000:F00B1:0000000A:FFFFFFFF:Infinite Lives PL1
+:vandykejal2:00000000:F212D:00000006:FFFFFFFF:Infinite Energy PL1
+:vandykejal2:00000000:F00E1:00000007:FFFFFFFF:Infinite Power PL1
+:vandykejal2:00000000:F2127:00000003:FFFFFFFF:Invincibility PL1
+:vandykejal2:00000000:F2131:00000000:00000040:Always have the Sword PL1
+:vandykejal2:00010000:F2131:00000000:00000080:Always have the Sword PL1 (2/2)
+:vandykejal2:00000000:F2131:00000040:00000040:Always have the Mace PL1
+:vandykejal2:00010000:F2131:00000000:00000080:Always have the Mace PL1 (2/2)
+:vandykejal2:00000000:F2131:00000000:00000040:Always have the Cannonballs PL1
+:vandykejal2:00010000:F2131:00000080:00000080:Always have the Cannonballs PL1 (2/2)
+:vandykejal2:00000000:F2131:00000040:00000040:Always have the Boomerangs PL1
+:vandykejal2:00010000:F2131:00000080:00000080:Always have the Boomerangs PL1 (2/2)
+:vandykejal2:00000001:F2131:00000000:00000040:Get the Sword Now! PL1
+:vandykejal2:00010001:F2131:00000000:00000080:Get the Sword Now! PL1 (2/2)
+:vandykejal2:00000001:F2131:00000040:00000040:Get the Mace Now! PL1
+:vandykejal2:00010001:F2131:00000000:00000080:Get the Mace Now! PL1 (2/2)
+:vandykejal2:00000001:F2131:00000000:00000040:Get the Cannonballs Now! PL1
+:vandykejal2:00010001:F2131:00000080:00000080:Get the Cannonballs Now! PL1 (2/2)
+:vandykejal2:00000001:F2131:00000040:00000040:Get the Boomerangs Now! PL1
+:vandykejal2:00010001:F2131:00000080:00000080:Get the Boomerangs Now! PL1 (2/2)
+:vandykejal2:00000000:F00C1:0000000A:FFFFFFFF:Infinite Lives PL2
+:vandykejal2:00000000:F21AD:00000006:FFFFFFFF:Infinite Energy PL2
+:vandykejal2:00000000:F00F1:00000007:FFFFFFFF:Infinite Power PL2
+:vandykejal2:00000000:F21A7:00000003:FFFFFFFF:Invincibility PL2
+:vandykejal2:00000000:F21B1:00000000:00000040:Always have the Sword PL2
+:vandykejal2:00010000:F21B1:00000000:00000080:Always have the Sword PL2 (2/2)
+:vandykejal2:00000000:F21B1:00000040:00000040:Always have the Mace PL2
+:vandykejal2:00010000:F21B1:00000000:00000080:Always have the Mace PL2 (2/2)
+:vandykejal2:00000000:F21B1:00000000:00000040:Always have the Cannonballs PL2
+:vandykejal2:00010000:F21B1:00000080:00000080:Always have the Cannonballs PL2 (2/2)
+:vandykejal2:00000000:F21B1:00000040:00000040:Always have the Boomerangs PL2
+:vandykejal2:00010000:F21B1:00000080:00000080:Always have the Boomerangs PL2 (2/2)
+:vandykejal2:00000001:F21B1:00000000:00000040:Get the Sword Now! PL2
+:vandykejal2:00010001:F21B1:00000000:00000080:Get the Sword Now! PL2 (2/2)
+:vandykejal2:00000001:F21B1:00000040:00000040:Get the Mace Now! PL2
+:vandykejal2:00010001:F21B1:00000000:00000080:Get the Mace Now! PL2 (2/2)
+:vandykejal2:00000001:F21B1:00000000:00000040:Get the Cannonballs Now! PL2
+:vandykejal2:00010001:F21B1:00000080:00000080:Get the Cannonballs Now! PL2 (2/2)
+:vandykejal2:00000001:F21B1:00000040:00000040:Get the Boomerangs Now! PL2
+:vandykejal2:00010001:F21B1:00000080:00000080:Get the Boomerangs Now! PL2 (2/2)
 
-; [ Vandyke (Jaleco, Set 1) ]
-:vandyjal:00000000:F0051:00000009:FFFFFFFF:Infinite Credits
-:vandyjal:00000301:F00B5:00000006:FFFFFFFF:Select next level:Use on the map screen at the start of the game or between the levels.
-:vandyjal:00000000:F00B1:0000000A:FFFFFFFF:Infinite Lives PL1
-:vandyjal:00000000:F212D:00000006:FFFFFFFF:Infinite Energy PL1
-:vandyjal:00000000:F00E1:00000007:FFFFFFFF:Infinite Power PL1
-:vandyjal:00000000:F2127:00000003:FFFFFFFF:Invincibility PL1
-:vandyjal:00000000:F2131:00000000:00000040:Always have the Sword PL1
-:vandyjal:00010000:F2131:00000000:00000080:Always have the Sword PL1 (2/2)
-:vandyjal:00000000:F2131:00000040:00000040:Always have the Mace PL1
-:vandyjal:00010000:F2131:00000000:00000080:Always have the Mace PL1 (2/2)
-:vandyjal:00000000:F2131:00000000:00000040:Always have the Cannonballs PL1
-:vandyjal:00010000:F2131:00000080:00000080:Always have the Cannonballs PL1 (2/2)
-:vandyjal:00000000:F2131:00000040:00000040:Always have the Boomerangs PL1
-:vandyjal:00010000:F2131:00000080:00000080:Always have the Boomerangs PL1 (2/2)
-:vandyjal:00000001:F2131:00000000:00000040:Get the Sword Now! PL1
-:vandyjal:00010001:F2131:00000000:00000080:Get the Sword Now! PL1 (2/2)
-:vandyjal:00000001:F2131:00000040:00000040:Get the Mace Now! PL1
-:vandyjal:00010001:F2131:00000000:00000080:Get the Mace Now! PL1 (2/2)
-:vandyjal:00000001:F2131:00000000:00000040:Get the Cannonballs Now! PL1
-:vandyjal:00010001:F2131:00000080:00000080:Get the Cannonballs Now! PL1 (2/2)
-:vandyjal:00000001:F2131:00000040:00000040:Get the Boomerangs Now! PL1
-:vandyjal:00010001:F2131:00000080:00000080:Get the Boomerangs Now! PL1 (2/2)
-:vandyjal:00000000:F00C1:0000000A:FFFFFFFF:Infinite Lives PL2
-:vandyjal:00000000:F21AD:00000006:FFFFFFFF:Infinite Energy PL2
-:vandyjal:00000000:F00F1:00000007:FFFFFFFF:Infinite Power PL2
-:vandyjal:00000000:F21A7:00000003:FFFFFFFF:Invincibility PL2
-:vandyjal:00000000:F21B1:00000000:00000040:Always have the Sword PL2
-:vandyjal:00010000:F21B1:00000000:00000080:Always have the Sword PL2 (2/2)
-:vandyjal:00000000:F21B1:00000040:00000040:Always have the Mace PL2
-:vandyjal:00010000:F21B1:00000000:00000080:Always have the Mace PL2 (2/2)
-:vandyjal:00000000:F21B1:00000000:00000040:Always have the Cannonballs PL2
-:vandyjal:00010000:F21B1:00000080:00000080:Always have the Cannonballs PL2 (2/2)
-:vandyjal:00000000:F21B1:00000040:00000040:Always have the Boomerangs PL2
-:vandyjal:00010000:F21B1:00000080:00000080:Always have the Boomerangs PL2 (2/2)
-:vandyjal:00000001:F21B1:00000000:00000040:Get the Sword Now! PL2
-:vandyjal:00010001:F21B1:00000000:00000080:Get the Sword Now! PL2 (2/2)
-:vandyjal:00000001:F21B1:00000040:00000040:Get the Mace Now! PL2
-:vandyjal:00010001:F21B1:00000000:00000080:Get the Mace Now! PL2 (2/2)
-:vandyjal:00000001:F21B1:00000000:00000040:Get the Cannonballs Now! PL2
-:vandyjal:00010001:F21B1:00000080:00000080:Get the Cannonballs Now! PL2 (2/2)
-:vandyjal:00000001:F21B1:00000040:00000040:Get the Boomerangs Now! PL2
-:vandyjal:00010001:F21B1:00000080:00000080:Get the Boomerangs Now! PL2 (2/2)
+; [ Vandyke (Jaleco, set 1) ]
+:vandykejal:00000000:F0051:00000009:FFFFFFFF:Infinite Credits
+:vandykejal:00000301:F00B5:00000006:FFFFFFFF:Select next level:Use on the map screen at the start of the game or between the levels.
+:vandykejal:00000000:F00B1:0000000A:FFFFFFFF:Infinite Lives PL1
+:vandykejal:00000000:F212D:00000006:FFFFFFFF:Infinite Energy PL1
+:vandykejal:00000000:F00E1:00000007:FFFFFFFF:Infinite Power PL1
+:vandykejal:00000000:F2127:00000003:FFFFFFFF:Invincibility PL1
+:vandykejal:00000000:F2131:00000000:00000040:Always have the Sword PL1
+:vandykejal:00010000:F2131:00000000:00000080:Always have the Sword PL1 (2/2)
+:vandykejal:00000000:F2131:00000040:00000040:Always have the Mace PL1
+:vandykejal:00010000:F2131:00000000:00000080:Always have the Mace PL1 (2/2)
+:vandykejal:00000000:F2131:00000000:00000040:Always have the Cannonballs PL1
+:vandykejal:00010000:F2131:00000080:00000080:Always have the Cannonballs PL1 (2/2)
+:vandykejal:00000000:F2131:00000040:00000040:Always have the Boomerangs PL1
+:vandykejal:00010000:F2131:00000080:00000080:Always have the Boomerangs PL1 (2/2)
+:vandykejal:00000001:F2131:00000000:00000040:Get the Sword Now! PL1
+:vandykejal:00010001:F2131:00000000:00000080:Get the Sword Now! PL1 (2/2)
+:vandykejal:00000001:F2131:00000040:00000040:Get the Mace Now! PL1
+:vandykejal:00010001:F2131:00000000:00000080:Get the Mace Now! PL1 (2/2)
+:vandykejal:00000001:F2131:00000000:00000040:Get the Cannonballs Now! PL1
+:vandykejal:00010001:F2131:00000080:00000080:Get the Cannonballs Now! PL1 (2/2)
+:vandykejal:00000001:F2131:00000040:00000040:Get the Boomerangs Now! PL1
+:vandykejal:00010001:F2131:00000080:00000080:Get the Boomerangs Now! PL1 (2/2)
+:vandykejal:00000000:F00C1:0000000A:FFFFFFFF:Infinite Lives PL2
+:vandykejal:00000000:F21AD:00000006:FFFFFFFF:Infinite Energy PL2
+:vandykejal:00000000:F00F1:00000007:FFFFFFFF:Infinite Power PL2
+:vandykejal:00000000:F21A7:00000003:FFFFFFFF:Invincibility PL2
+:vandykejal:00000000:F21B1:00000000:00000040:Always have the Sword PL2
+:vandykejal:00010000:F21B1:00000000:00000080:Always have the Sword PL2 (2/2)
+:vandykejal:00000000:F21B1:00000040:00000040:Always have the Mace PL2
+:vandykejal:00010000:F21B1:00000000:00000080:Always have the Mace PL2 (2/2)
+:vandykejal:00000000:F21B1:00000000:00000040:Always have the Cannonballs PL2
+:vandykejal:00010000:F21B1:00000080:00000080:Always have the Cannonballs PL2 (2/2)
+:vandykejal:00000000:F21B1:00000040:00000040:Always have the Boomerangs PL2
+:vandykejal:00010000:F21B1:00000080:00000080:Always have the Boomerangs PL2 (2/2)
+:vandykejal:00000001:F21B1:00000000:00000040:Get the Sword Now! PL2
+:vandykejal:00010001:F21B1:00000000:00000080:Get the Sword Now! PL2 (2/2)
+:vandykejal:00000001:F21B1:00000040:00000040:Get the Mace Now! PL2
+:vandykejal:00010001:F21B1:00000000:00000080:Get the Mace Now! PL2 (2/2)
+:vandykejal:00000001:F21B1:00000000:00000040:Get the Cannonballs Now! PL2
+:vandykejal:00010001:F21B1:00000080:00000080:Get the Cannonballs Now! PL2 (2/2)
+:vandykejal:00000001:F21B1:00000040:00000040:Get the Boomerangs Now! PL2
+:vandykejal:00010001:F21B1:00000080:00000080:Get the Boomerangs Now! PL2 (2/2)
 
 ; [ Vandyke (Japan) ]
 :vandyke:00000000:F0051:00000009:FFFFFFFF:Infinite Credits
@@ -204566,7 +204566,7 @@
 ;undrfire=undrfirej=undrfireu
 ;upndown~=upndownu
 ;usg183~=usg252~(usg32=usg82=usg83=usg83x) [different max values though and games differ - basic locations all the same]
-;vandyjal=vandyja2=vandyke
+;vandykejal=vandykejal2=vandyke
 ;vangrdce=vanguard=vanguarj
 ;vanvan=vanvanb=vanvank
 ;varth=varthj=varthr1=varthu
