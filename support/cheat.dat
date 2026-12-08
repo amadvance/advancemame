@@ -3212,6 +3212,35 @@
 :firetrapbl:00000000:C157:0000009A:FFFFFFFF:Infinite Time PL2
 :firetrapbl:00000000:C145:00000002:FFFFFFFF:3-Way Powerup
 
+; [ Flak Attack (Japan, version P) ]
+:flkatck:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
+:flkatck:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
+:flkatck:00000000:3015:00000001:FFFFFFFF:Rapid Fire
+:flkatck:20800000:AF08:00000000:FFFFFFFF:Invincibility
+:flkatck:20810000:B0E8:00000020:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Fire
+:flkatck:00000000:3015:00000001:FFFFFFFF:Rapid Fire
+:flkatck:00000000:3011:00000000:FFFFFFFF:Always Normal Shot
+:flkatck:00000000:3011:00000001:FFFFFFFF:Always Single Laser
+:flkatck:00000000:3011:00000002:FFFFFFFF:Always Double Laser
+:flkatck:00000000:3012:00000000:FFFFFFFF:Always Single Bomb (Normal)
+:flkatck:00000000:3012:00000001:FFFFFFFF:Always X3 Bombs
+:flkatck:00000000:3012:00000002:FFFFFFFF:Always X5 Bombs
+:flkatck:00000000:3003:00000000:FFFFFFFF:Always slow speed (Normal)
+:flkatck:00000000:3003:00000001:FFFFFFFF:Always medium speed
+:flkatck:00000000:3003:00000002:FFFFFFFF:Always fast speed
+:flkatck:00000000:3003:00000003:FFFFFFFF:Always superfast speed
+:flkatck:00000001:3011:00000000:FFFFFFFF:Get Normal Shot Now!
+:flkatck:00000001:3011:00000001:FFFFFFFF:Get Single Laser Now!
+:flkatck:00000001:3011:00000002:FFFFFFFF:Get Double Laser Now!
+:flkatck:00000001:3012:00000000:FFFFFFFF:Get Single Bomb (Normal) Now!
+:flkatck:00000001:3012:00000001:FFFFFFFF:Get X3 Bombs Now!
+:flkatck:00000001:3012:00000002:FFFFFFFF:Get X5 Bombs Now!
+:flkatck:00000001:3003:00000000:FFFFFFFF:Get slow speed (Normal) Now!
+:flkatck:00000001:3003:00000001:FFFFFFFF:Get medium speed Now!
+:flkatck:00000001:3003:00000002:FFFFFFFF:Get fast speed Now!
+:flkatck:00000001:3003:00000003:FFFFFFFF:Get superfast speed Now!
+:flkatck:00000000:390C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+
 ; [ Force Break (bootleg) ]
 :forcebrk:00000000:0406:00000099:FFFFFFFF:Infinite Credits
 :forcebrk:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
@@ -4300,6 +4329,34 @@
 :millpac:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
 :millpac:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
 :millpac:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ MX5000 (version U) ]
+:mx5000:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
+:mx5000:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
+:mx5000:20800000:AEF5:00000000:FFFFFFFF:Invincibility
+:mx5000:20810000:B0D5:00000020:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Fire
+:mx5000:00000000:3015:00000001:FFFFFFFF:Rapid Fire
+:mx5000:00000000:3011:00000000:FFFFFFFF:Always Normal Shot
+:mx5000:00000000:3011:00000001:FFFFFFFF:Always Single Laser
+:mx5000:00000000:3011:00000002:FFFFFFFF:Always Double Laser
+:mx5000:00000000:3012:00000000:FFFFFFFF:Always Single Bomb (Normal)
+:mx5000:00000000:3012:00000001:FFFFFFFF:Always X3 Bombs
+:mx5000:00000000:3012:00000002:FFFFFFFF:Always X5 Bombs
+:mx5000:00000000:3003:00000000:FFFFFFFF:Always slow speed (Normal)
+:mx5000:00000000:3003:00000001:FFFFFFFF:Always medium speed
+:mx5000:00000000:3003:00000002:FFFFFFFF:Always fast speed
+:mx5000:00000000:3003:00000003:FFFFFFFF:Always superfast speed
+:mx5000:00000001:3011:00000000:FFFFFFFF:Get Normal Shot Now!
+:mx5000:00000001:3011:00000001:FFFFFFFF:Get Single Laser Now!
+:mx5000:00000001:3011:00000002:FFFFFFFF:Get Double Laser Now!
+:mx5000:00000001:3012:00000000:FFFFFFFF:Get Single Bomb (Normal) Now!
+:mx5000:00000001:3012:00000001:FFFFFFFF:Get X3 Bombs Now!
+:mx5000:00000001:3012:00000002:FFFFFFFF:Get X5 Bombs Now!
+:mx5000:00000001:3003:00000000:FFFFFFFF:Get slow speed (Normal) Now!
+:mx5000:00000001:3003:00000001:FFFFFFFF:Get medium speed Now!
+:mx5000:00000001:3003:00000002:FFFFFFFF:Get fast speed Now!
+:mx5000:00000001:3003:00000003:FFFFFFFF:Get superfast speed Now!
+:mx5000:00000000:390C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Ninja Baseball Bat Man (World) ]
 :nbbatman:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
@@ -47202,35 +47259,6 @@
 :flipshot:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
 :flipshot:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :flipshot:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
-; [ Flak Attack (Japan) ]
-:flkatck:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
-:flkatck:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
-:flkatck:00000000:3015:00000001:FFFFFFFF:Rapid Fire
-:flkatck:20800000:AF08:00000000:FFFFFFFF:Invincibility
-:flkatck:20810000:B0E8:00000020:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Fire
-:flkatck:00000000:3015:00000001:FFFFFFFF:Rapid Fire
-:flkatck:00000000:3011:00000000:FFFFFFFF:Always Normal Shot
-:flkatck:00000000:3011:00000001:FFFFFFFF:Always Single Laser
-:flkatck:00000000:3011:00000002:FFFFFFFF:Always Double Laser
-:flkatck:00000000:3012:00000000:FFFFFFFF:Always Single Bomb (Normal)
-:flkatck:00000000:3012:00000001:FFFFFFFF:Always X3 Bombs
-:flkatck:00000000:3012:00000002:FFFFFFFF:Always X5 Bombs
-:flkatck:00000000:3003:00000000:FFFFFFFF:Always slow speed (Normal)
-:flkatck:00000000:3003:00000001:FFFFFFFF:Always medium speed
-:flkatck:00000000:3003:00000002:FFFFFFFF:Always fast speed
-:flkatck:00000000:3003:00000003:FFFFFFFF:Always superfast speed
-:flkatck:00000001:3011:00000000:FFFFFFFF:Get Normal Shot Now!
-:flkatck:00000001:3011:00000001:FFFFFFFF:Get Single Laser Now!
-:flkatck:00000001:3011:00000002:FFFFFFFF:Get Double Laser Now!
-:flkatck:00000001:3012:00000000:FFFFFFFF:Get Single Bomb (Normal) Now!
-:flkatck:00000001:3012:00000001:FFFFFFFF:Get X3 Bombs Now!
-:flkatck:00000001:3012:00000002:FFFFFFFF:Get X5 Bombs Now!
-:flkatck:00000001:3003:00000000:FFFFFFFF:Get slow speed (Normal) Now!
-:flkatck:00000001:3003:00000001:FFFFFFFF:Get medium speed Now!
-:flkatck:00000001:3003:00000002:FFFFFFFF:Get fast speed Now!
-:flkatck:00000001:3003:00000003:FFFFFFFF:Get superfast speed Now!
-:flkatck:00000000:390C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Flower ]
 :flower:00000000:C62C:0000000A:FFFFFFFF:Infinite Lives
@@ -118326,34 +118354,6 @@
 :mwarr:00010001:113681:00000006:FFFFFFFF:Mc-Matach
 :mwarr:00010001:113681:00000007:FFFFFFFF:Sargon
 :mwarr:00010001:113681:00000008:FFFFFFFF:Cypher (Buggy !)
-
-; [ MX5000 ]
-:mx5000:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
-:mx5000:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
-:mx5000:20800000:AEF5:00000000:FFFFFFFF:Invincibility
-:mx5000:20810000:B0D5:00000020:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Fire
-:mx5000:00000000:3015:00000001:FFFFFFFF:Rapid Fire
-:mx5000:00000000:3011:00000000:FFFFFFFF:Always Normal Shot
-:mx5000:00000000:3011:00000001:FFFFFFFF:Always Single Laser
-:mx5000:00000000:3011:00000002:FFFFFFFF:Always Double Laser
-:mx5000:00000000:3012:00000000:FFFFFFFF:Always Single Bomb (Normal)
-:mx5000:00000000:3012:00000001:FFFFFFFF:Always X3 Bombs
-:mx5000:00000000:3012:00000002:FFFFFFFF:Always X5 Bombs
-:mx5000:00000000:3003:00000000:FFFFFFFF:Always slow speed (Normal)
-:mx5000:00000000:3003:00000001:FFFFFFFF:Always medium speed
-:mx5000:00000000:3003:00000002:FFFFFFFF:Always fast speed
-:mx5000:00000000:3003:00000003:FFFFFFFF:Always superfast speed
-:mx5000:00000001:3011:00000000:FFFFFFFF:Get Normal Shot Now!
-:mx5000:00000001:3011:00000001:FFFFFFFF:Get Single Laser Now!
-:mx5000:00000001:3011:00000002:FFFFFFFF:Get Double Laser Now!
-:mx5000:00000001:3012:00000000:FFFFFFFF:Get Single Bomb (Normal) Now!
-:mx5000:00000001:3012:00000001:FFFFFFFF:Get X3 Bombs Now!
-:mx5000:00000001:3012:00000002:FFFFFFFF:Get X5 Bombs Now!
-:mx5000:00000001:3003:00000000:FFFFFFFF:Get slow speed (Normal) Now!
-:mx5000:00000001:3003:00000001:FFFFFFFF:Get medium speed Now!
-:mx5000:00000001:3003:00000002:FFFFFFFF:Get fast speed Now!
-:mx5000:00000001:3003:00000003:FFFFFFFF:Get superfast speed Now!
-:mx5000:00000000:390C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Kosodate Quiz My Angel (Japan) ]
 :myangel:00000000:200001:00000009:FFFFFFFF:Infinite Credits:After you enable this you will either have to insert a coin or RESET the game to activate it.
@@ -204055,7 +204055,7 @@
 ;flamegunj=flamegun
 ;flashgal=flashgala
 ;flicky=flicky2
-;flkatck=mx5000
+;flkatck=mx5000=mx5000r
 ;flower=flowerbl
 ;flstory=flstoryJ
 ;foodf=foodf2=foodfc
