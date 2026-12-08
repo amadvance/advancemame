@@ -142522,7 +142522,7 @@ Buttons : 1
 $end
 
 
-$info=nbahangt,
+$info=nbahangt,nbahangtl11,
 $bio
 
 NBA Hangtime (c) 04/1996 Midway.
@@ -143200,7 +143200,7 @@ PC [MS-DOS, CD-ROM] (1995)
 $end
 
 
-$info=nbamht,nbamht1,
+$info=nbamht,nbamhtl10,
 $bio
 
 NBA Jam Maximum Hangtime (c) 11/1996 Midway.

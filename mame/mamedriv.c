@@ -6535,8 +6535,9 @@ const game_driver * const drivers[] =
 	DRIVER( wwfmania )	/* (c) 1995 Midway */
 	DRIVER( openice )	/* (c) 1995 Midway */
 	DRIVER( nbahangt )	/* (c) 1996 Midway */
+	DRIVER( nbahangtl11 )	/* (c) 1996 Midway */
 	DRIVER( nbamht )	/* (c) 1996 Midway */
-	DRIVER( nbamht1 )	/* (c) 1996 Midway */
+	DRIVER( nbamhtl10 )	/* (c) 1996 Midway */
 	DRIVER( rmpgwt )	/* (c) 1997 Midway */
 	DRIVER( rmpgwt11 )	/* (c) 1997 Midway */
 	DRIVER( crusnusa )	/* (c) 1994 Midway */
