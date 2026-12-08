@@ -1912,6 +1912,48 @@
 :ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
 :ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
 
+; [ Bionic Commando (Euro) ]
+:bionicc:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
+:bionicc:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
+:bionicc:60000000:000000:00000000:00000000:[ 1 Loop = 5 Stages. Total 2 Loops ]
+:bionicc:00000301:FFC5A4:00000001:FFFFFFFF:Select Current Loop
+:bionicc:00001301:FFC588:00000004:FFFFFFFF:Select Starting Stage:Set on displayed "Press Start" message screen
+:bionicc:00000000:FFC5A1:00000099:FFFFFFFF:Infinite Time
+:bionicc:00000000:FFC57E:00000008:FFFFFFFF:Infinite Lives
+:bionicc:20800000:00A786:00000060:FFFFFFFF:Invincibility
+:bionicc:20810000:00AA52:00000060:FFFFFFFF:Invincibility (2/9):1st & 2nd = Enemy
+:bionicc:20B10000:00AD1E:0C020002:FFFFFFFF:Invincibility (3/9):3rd - 5th = Enabled collision check for pipe
+:bionicc:20910000:00AD22:00006604:FFFFFFFF:Invincibility (4/9)
+:bionicc:20B10000:00AD24:6000005A:FFFFFFFF:Invincibility (5/9)
+:bionicc:20B10000:00AEFC:0C02000B:FFFFFFFF:Invincibility (6/9):6th - 8th = Enabled collision check for items
+:bionicc:20910000:00AF00:00006604:FFFFFFFF:Invincibility (7/9)
+:bionicc:20B10000:00AF02:600000DE:FFFFFFFF:Invincibility (8/9)
+:bionicc:20810000:024302:00000060:FFFFFFFF:Invincibility (9/9):Bee
+:bionicc:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
+:bionicc:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
+:bionicc:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
+
+; [ Bionic Commando (US set 2) ]
+:bionicc2:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
+:bionicc2:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
+:bionicc2:60000000:000000:00000000:00000000:[ 1 Loop = 5 Stages. Total 2 Loops ]
+:bionicc2:00000301:FFC5A4:00000001:FFFFFFFF:Select Current Loop
+:bionicc2:00001301:FFC588:00000004:FFFFFFFF:Select Starting Stage:Set on displayed "Press Start" message screen
+:bionicc2:00000000:FFC5A1:00000099:FFFFFFFF:Infinite Time
+:bionicc2:00000000:FFC57E:00000008:FFFFFFFF:Infinite Lives
+:bionicc2:20800000:00A782:00000060:FFFFFFFF:Invincibility
+:bionicc2:20810000:00AA4E:00000060:FFFFFFFF:Invincibility (2/9):1st & 2nd = Enemy
+:bionicc2:20B10000:00AD1A:0C020002:FFFFFFFF:Invincibility (3/9):3rd - 5th = Enabled collision check for pipe
+:bionicc2:20910000:00AD1E:00006604:FFFFFFFF:Invincibility (4/9)
+:bionicc2:20B10000:00AD20:6000005A:FFFFFFFF:Invincibility (5/9)
+:bionicc2:20B10000:00AEF8:0C02000B:FFFFFFFF:Invincibility (6/9):6th - 8th = Enabled collision check for items
+:bionicc2:20910000:00AEFC:00006604:FFFFFFFF:Invincibility (7/9)
+:bionicc2:20B10000:00AEFE:600000DE:FFFFFFFF:Invincibility (8/9)
+:bionicc2:20810000:0242FE:00000060:FFFFFFFF:Invincibility (9/9):Bee
+:bionicc2:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
+:bionicc2:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
+:bionicc2:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
+
 ; [ Bosconian - Star Destroyer (version 5) ]
 :bosco:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
 :bosco:20800000:12FC:00000018:FFFFFFFF:Invincibility
@@ -14119,48 +14161,6 @@
 :biomtoy:00000001:FF0549:00000000:FFFFFFFF:Get No Bullets Now!
 :biomtoy:00000001:FF0549:00000001:FFFFFFFF:Get Normal Bullets Now!
 :biomtoy:00000001:FF0549:00000002:FFFFFFFF:Get Flame Bullets Now!
-
-; [ Bionic Commando (US set 1) ]
-:bionicc:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
-:bionicc:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
-:bionicc:60000000:000000:00000000:00000000:[ 1 Loop = 5 Stages. Total 2 Loops ]
-:bionicc:00000301:FFC5A4:00000001:FFFFFFFF:Select Current Loop
-:bionicc:00001301:FFC588:00000004:FFFFFFFF:Select Starting Stage:Set on displayed "Press Start" message screen
-:bionicc:00000000:FFC5A1:00000099:FFFFFFFF:Infinite Time
-:bionicc:00000000:FFC57E:00000008:FFFFFFFF:Infinite Lives
-:bionicc:20800000:00A786:00000060:FFFFFFFF:Invincibility
-:bionicc:20810000:00AA52:00000060:FFFFFFFF:Invincibility (2/9):1st & 2nd = Enemy
-:bionicc:20B10000:00AD1E:0C020002:FFFFFFFF:Invincibility (3/9):3rd - 5th = Enabled collision check for pipe
-:bionicc:20910000:00AD22:00006604:FFFFFFFF:Invincibility (4/9)
-:bionicc:20B10000:00AD24:6000005A:FFFFFFFF:Invincibility (5/9)
-:bionicc:20B10000:00AEFC:0C02000B:FFFFFFFF:Invincibility (6/9):6th - 8th = Enabled collision check for items
-:bionicc:20910000:00AF00:00006604:FFFFFFFF:Invincibility (7/9)
-:bionicc:20B10000:00AF02:600000DE:FFFFFFFF:Invincibility (8/9)
-:bionicc:20810000:024302:00000060:FFFFFFFF:Invincibility (9/9):Bee
-:bionicc:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
-:bionicc:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
-:bionicc:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
-
-; [ Bionic Commando (US set 2) ]
-:bionicc2:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
-:bionicc2:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
-:bionicc2:60000000:000000:00000000:00000000:[ 1 Loop = 5 Stages. Total 2 Loops ]
-:bionicc2:00000301:FFC5A4:00000001:FFFFFFFF:Select Current Loop
-:bionicc2:00001301:FFC588:00000004:FFFFFFFF:Select Starting Stage:Set on displayed "Press Start" message screen
-:bionicc2:00000000:FFC5A1:00000099:FFFFFFFF:Infinite Time
-:bionicc2:00000000:FFC57E:00000008:FFFFFFFF:Infinite Lives
-:bionicc2:20800000:00A782:00000060:FFFFFFFF:Invincibility
-:bionicc2:20810000:00AA4E:00000060:FFFFFFFF:Invincibility (2/9):1st & 2nd = Enemy
-:bionicc2:20B10000:00AD1A:0C020002:FFFFFFFF:Invincibility (3/9):3rd - 5th = Enabled collision check for pipe
-:bionicc2:20910000:00AD1E:00006604:FFFFFFFF:Invincibility (4/9)
-:bionicc2:20B10000:00AD20:6000005A:FFFFFFFF:Invincibility (5/9)
-:bionicc2:20B10000:00AEF8:0C02000B:FFFFFFFF:Invincibility (6/9):6th - 8th = Enabled collision check for items
-:bionicc2:20910000:00AEFC:00006604:FFFFFFFF:Invincibility (7/9)
-:bionicc2:20B10000:00AEFE:600000DE:FFFFFFFF:Invincibility (8/9)
-:bionicc2:20810000:0242FE:00000060:FFFFFFFF:Invincibility (9/9):Bee
-:bionicc2:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
-:bionicc2:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
-:bionicc2:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
 
 ; [ Bio-ship Paladin ]
 :bioship:00000000:F02DD:00000006:FFFFFFFF:Infinite Lives PL1
@@ -181619,6 +181619,27 @@
 :tomahawk:00000000:0057:00000009:FFFFFFFF:Infinite Lives
 :tomahawk:00000000:008E:00000080:FFFFFFFF:Invincibility
 
+; [ Top Secret (Japan, old revision) ]
+:topsecrt:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
+:topsecrt:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
+:topsecrt:60000000:000000:00000000:00000000:[ 1 Loop = 5 Stages. Total 2 Loops ]
+:topsecrt:00000301:FFC5A4:00000001:FFFFFFFF:Select Current Loop
+:topsecrt:00001301:FFC588:00000004:FFFFFFFF:Select Starting Stage:Select Starting Stage:Set on displayed "Press Start" message screen
+:topsecrt:00000000:FFC5A1:00000099:FFFFFFFF:Infinite Time
+:topsecrt:00000000:FFC57E:00000008:FFFFFFFF:Infinite Lives
+:topsecrt:20800000:00A4E8:00000060:FFFFFFFF:Invincibility
+:topsecrt:20810000:00A69A:00000060:FFFFFFFF:Invincibility (2/9):1st & 2nd = Enemy
+:topsecrt:20B10000:00AA22:0C020002:FFFFFFFF:Invincibility (3/9):3rd - 5th = Enabled collision check for pipe
+:topsecrt:20910000:00AA26:00006604:FFFFFFFF:Invincibility (4/9)
+:topsecrt:20B10000:00AA28:6000005A:FFFFFFFF:Invincibility (5/9)
+:topsecrt:20B10000:00ABF4:0C02000B:FFFFFFFF:Invincibility (6/9):6th - 8th = Enabled collision check for items
+:topsecrt:20910000:00ABF8:00006604:FFFFFFFF:Invincibility (7/9)
+:topsecrt:20B10000:00ABFA:600000EE:FFFFFFFF:Invincibility (8/9)
+:topsecrt:20810000:024FB2:00000060:FFFFFFFF:Invincibility (9/9):Bee
+:topsecrt:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
+:topsecrt:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
+:topsecrt:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
+
 ; [ Touch and Go (World, checksum 059D0235) ]
 :touchgo:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :touchgo:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -185598,27 +185619,6 @@
 :topsecex:00000000:3E1E:00000063:FFFFFFFF:Infinite Turbos
 :topsecex:00000000:3E1F:00000063:FFFFFFFF:Infinite Force fields
 :topsecex:00000000:3E21:00000063:FFFFFFFF:Infinite Top secrets
-
-; [ Top Secret (Japan) ]
-:topsecrt:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
-:topsecrt:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
-:topsecrt:60000000:000000:00000000:00000000:[ 1 Loop = 5 Stages. Total 2 Loops ]
-:topsecrt:00000301:FFC5A4:00000001:FFFFFFFF:Select Current Loop
-:topsecrt:00001301:FFC588:00000004:FFFFFFFF:Select Starting Stage:Select Starting Stage:Set on displayed "Press Start" message screen
-:topsecrt:00000000:FFC5A1:00000099:FFFFFFFF:Infinite Time
-:topsecrt:00000000:FFC57E:00000008:FFFFFFFF:Infinite Lives
-:topsecrt:20800000:00A4E8:00000060:FFFFFFFF:Invincibility
-:topsecrt:20810000:00A69A:00000060:FFFFFFFF:Invincibility (2/9):1st & 2nd = Enemy
-:topsecrt:20B10000:00AA22:0C020002:FFFFFFFF:Invincibility (3/9):3rd - 5th = Enabled collision check for pipe
-:topsecrt:20910000:00AA26:00006604:FFFFFFFF:Invincibility (4/9)
-:topsecrt:20B10000:00AA28:6000005A:FFFFFFFF:Invincibility (5/9)
-:topsecrt:20B10000:00ABF4:0C02000B:FFFFFFFF:Invincibility (6/9):6th - 8th = Enabled collision check for items
-:topsecrt:20910000:00ABF8:00006604:FFFFFFFF:Invincibility (7/9)
-:topsecrt:20B10000:00ABFA:600000EE:FFFFFFFF:Invincibility (8/9)
-:topsecrt:20810000:024FB2:00000060:FFFFFFFF:Invincibility (9/9):Bee
-:topsecrt:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
-:topsecrt:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
-:topsecrt:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
 
 ; [ Top Shooter ]
 :topshoot:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203749,7 +203749,7 @@
 ;bigrun~=cischeat
 ;bijokkog=bijokkoy
 ;billiard=hustler=hustlerb=vpool
-;bionicc=bionicc2=topsecrt
+;bionicc=bionicc1=bionicc2=topsecrt
 ;bking=bking2~=bking3
 ;bktigerb=blkdrgnb=blkdrgon=blktiger
 ;bladestl=bladstle
