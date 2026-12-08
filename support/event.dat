@@ -812,6 +812,7 @@ zerocoin:0:8169:match:ff:00
 demomode:0:8000:nomatch:02:02
 
 gemini:
+geminij:
 zerocoin:0:c012:match:ff:00
 demomode:0:c303:match:ff:00
 demomode:0:c343:match:ff:00
@@ -1035,6 +1036,7 @@ zerocoin:0:2023a:match:ff:00
 demomode:0:20232:match:ff:ff
 
 gemini:
+geminij:
 zerocoin:0:c012:match:ff:00
 
 magmax:
