@@ -4772,7 +4772,8 @@ const game_driver * const drivers[] =
 				/* MAW ?? */
 				/* MAX ?? */
 	DRIVER( dietgo )	/* MAY (c) 1993 */
-	DRIVER( dietgoe )	/* MAY (c) 1993 */
+	DRIVER( dietgoea )	/* MAY (c) 1993 */
+	DRIVER( dietgoeb )	/* MAY (c) 1993 */
 	DRIVER( dietgou )	/* MAY (c) 1993 */
 	DRIVER( dietgoj )	/* MAY (c) 1993 */
 	DRIVER( pktgaldx )	/* MAZ (c) 1993 Data East (Euro v3.00) */
