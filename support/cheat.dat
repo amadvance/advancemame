@@ -31248,10 +31248,10 @@
 :chinatwn:00000000:1A000B:00000099:FFFFFFFF:Infinite Credits
 :chinatwn:00000000:1A0031:00000099:FFFFFFFF:Infinite Time
 
-; [ Zhong Guo Long (Japan, V021J) ]
-:chindrag:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
-:chindrag:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
-:chindrag:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
+; [ Chuugokuryuu (Japan, V021J) ]
+:drgnwrldv21j:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
+:drgnwrldv21j:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
+:drgnwrldv21j:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
 
 ; [ Chinese Hero (older, set 1) ]
 :chinhero2:00000000:E002:00000063:FFFFFFFF:Infinite Credits
@@ -31503,10 +31503,10 @@
 :chqflagj:00000000:0262:00000001:FFFFFFFF:Always be in FIRST Place
 :chqflagj:00000001:0262:00000001:FFFFFFFF:Get FIRST Place Now!
 
-; [ Zhong Guo Long (Japan, V020J) ]
-:chugokur:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
-:chugokur:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
-:chugokur:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
+; [ Chuugokuryuu (Japan, V020J) ]
+:drgnwrldv20j:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
+:drgnwrldv20j:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
+:drgnwrldv20j:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
 
 ; [ Chuka Taisen (World) (P0-028-A PCB) ]
 :chukatai:00000000:EE28:00000010:FFFFFFFF:Infinite Shop Time
@@ -51502,7 +51502,7 @@
 :drgnunit:00000000:FFDA2D:00000010:FFFFFFFF:Infinite Energy PL2
 :drgnunit:00000000:FFDA28:00000005:FFFFFFFF:Invincibility PL2
 
-; [ Dragon World (World, V0400) ]
+; [ Dragon World (World, V040O) ]
 :drgnwrld:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
 :drgnwrld:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
 :drgnwrld:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
@@ -51559,10 +51559,10 @@
 :drgw3k:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :drgw3k:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Dragon World (World, V0300) ]
-:drgwrld3:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
-:drgwrld3:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
-:drgwrld3:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
+; [ Dragon World (World, V030O) ]
+:drgnwrldv30:00000000:100C09:00000063:FFFFFFFF:Infinite Credits
+:drgnwrldv30:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
+:drgnwrldv30:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
 
 ; [ Dribbling ]
 :dribling:00000000:2143:00000099:FFFFFFFF:Infinite Time
@@ -203595,7 +203595,7 @@
 ;chelnov=chelnovj=chelnovu
 ;chikij=mtwins
 ;chinagat=saiyugoub1=saiyugoub2=saiyugou
-;chindrag=chugokur=drgnwrld=drgwrld3
+;drgnwrldv21j=drgnwrldv20j=drgnwrld=drgnwrldv30
 ;chinhero2=chinhero
 ;chinmoku=iemoto=mjnanpaa=mjnanpas=mjnanpau=mladyhtr=seiha=seiham~=(orangec~=orangeci~=mmsikaku)~=vipclub~(iemotom=ryuuha~=ojousan~=ojousanm)~(club90s=club90sa)~ [lovehous also relationship unknown]
 ;chopper=choppera=chopperb=legofair
