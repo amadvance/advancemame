@@ -96853,7 +96853,7 @@
 :madcrash:00000000:C668:0000000C:FFFFFFFF:Infinite Lives
 :madcrash:00000000:C4C3:000000A4:FFFFFFFF:Invincibility
 
-; [ Mad Donna (set 1) ]
+; [ Mad Donna (Tuning, set 1) ]
 :maddonna:00000001:0835F3:00000000:FFFFFFFF:Finish this Level Now!
 :maddonna:00000000:0836A3:00000005:FFFFFFFF:Infinite Lives PL1
 :maddonna:00000000:0836A7:00000018:FFFFFFFF:Infinite Ammo PL1
@@ -96864,16 +96864,16 @@
 :maddonna:00000000:083679:00000005:FFFFFFFF:Infinite Super Guns PL2
 :maddonna:00000000:082313:00000002:FFFFFFFF:Invincibility PL2:To be used when you flicker
 
-; [ Mad Donna (set 2) ]
-:maddonnb:00000001:0835F3:00000000:FFFFFFFF:Finish this Level Now!
-:maddonnb:00000000:0836A3:00000005:FFFFFFFF:Infinite Lives PL1
-:maddonnb:00000000:0836A7:00000018:FFFFFFFF:Infinite Ammo PL1
-:maddonnb:00000000:0836A5:00000005:FFFFFFFF:Infinite Super Guns PL1
-:maddonnb:00000000:0822E9:00000002:FFFFFFFF:Invincibility PL1:To be used when you flicker
-:maddonnb:00000000:083677:00000005:FFFFFFFF:Infinite Lives PL2
-:maddonnb:00000000:08367B:00000018:FFFFFFFF:Infinite Ammo PL2
-:maddonnb:00000000:083679:00000005:FFFFFFFF:Infinite Super Guns PL2
-:maddonnb:00000000:082313:00000002:FFFFFFFF:Invincibility PL2:To be used when you flicker
+; [ Mad Donna (Tuning, set 2) ]
+:maddonnab:00000001:0835F3:00000000:FFFFFFFF:Finish this Level Now!
+:maddonnab:00000000:0836A3:00000005:FFFFFFFF:Infinite Lives PL1
+:maddonnab:00000000:0836A7:00000018:FFFFFFFF:Infinite Ammo PL1
+:maddonnab:00000000:0836A5:00000005:FFFFFFFF:Infinite Super Guns PL1
+:maddonnab:00000000:0822E9:00000002:FFFFFFFF:Invincibility PL1:To be used when you flicker
+:maddonnab:00000000:083677:00000005:FFFFFFFF:Infinite Lives PL2
+:maddonnab:00000000:08367B:00000018:FFFFFFFF:Infinite Ammo PL2
+:maddonnab:00000000:083679:00000005:FFFFFFFF:Infinite Super Guns PL2
+:maddonnab:00000000:082313:00000002:FFFFFFFF:Invincibility PL2:To be used when you flicker
 
 ; [ Mad Gear (US) ]
 :madgear:00000000:FF8827:00000000:FFFFFFFF:Infinite Time
@@ -204059,7 +204059,7 @@
 ;luplup=luplup29=puzlbang=suplup     (unchecked relationship)
 ;lvgirl94=zerozone
 ;lwings=lwings2=lwingsj
-;maddonna=maddonnb
+;maddonna=maddonnab
 ;magic10=magic10a     (unchecked relationship)
 ;magicbua~=magicbub (everything apart from credits are different locations)
 ;maglord~maglordh
