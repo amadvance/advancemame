@@ -958,9 +958,9 @@ const game_driver * const drivers[] =
 	DRIVER( docastleo )	/* (c) 1983 */
 	DRIVER( douni )		/* (c) 1983 */
 	DRIVER( dorunrun )	/* (c) 1984 */
-	DRIVER( dorunru2 )	/* (c) 1984 */
-	DRIVER( dorunruc )	/* (c) 1984 */
-	DRIVER( dorunrca )	/* (c) 1984 */
+	DRIVER( dorunrun2 )	/* (c) 1984 */
+	DRIVER( dorunrunc )	/* (c) 1984 */
+	DRIVER( dorunrunca )	/* (c) 1984 */
 	DRIVER( spiero )	/* (c) 1987 */
 	DRIVER( dowild )	/* (c) 1984 */
 	DRIVER( jjack )		/* (c) 1984 */
