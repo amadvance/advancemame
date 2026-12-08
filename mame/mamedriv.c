@@ -8147,6 +8147,7 @@ const game_driver * const drivers[] =
 	DRIVER( spaceint )	/* [1980] Shoei */
 	DRIVER( spaceinj )	/* [1980] Shoei */
 	DRIVER( spacefb )	/* (c) [1980?] Nintendo */
+	DRIVER( spacefbe2 )	/* (c) [1980?] Nintendo */
 	DRIVER( spacefbg )	/* 834-0031 (c) 1980 Gremlin */
 	DRIVER( spacefbb )	/* bootleg */
 	DRIVER( spacebrd )	/* bootleg */

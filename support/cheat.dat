@@ -6338,6 +6338,21 @@
 :slapshot:00000001:50841B:00000000:FFFFFFFF:Lose all Power Now! PL2:Works but display not correct!
 :slapshot:00010001:50C85E:00000000:FFFFFFFF:Lose all Power Now! PL2 (2/2)
 
+; [ Space Bird (bootleg) ]
+:spacebrd:00000000:C002:00000009:FFFFFFFF:Infinite Lives
+
+; [ Space Demon ]
+:spacedem:00000000:C002:00000009:FFFFFFFF:Infinite Lives
+
+; [ Space Firebird (rev. 04-u) ]
+:spacefb:00000000:C002:00000009:FFFFFFFF:Infinite Lives
+
+; [ Space Firebird (bootleg) ]
+:spacefbb:00000000:C002:00000009:FFFFFFFF:Infinite Lives
+
+; [ Space Firebird (Gremlin) ]
+:spacefbg:00000000:C002:00000009:FFFFFFFF:Infinite Lives
+
 ; [ Space Fever (new version) ]
 :spacefev:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
 :spacefev:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
@@ -169734,9 +169749,6 @@
 :spaceatt:00010001:2235:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (54/55)
 :spaceatt:00010001:2236:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (55/55)
 
-; [ Space Bird (bootleg) ]
-:spacebrd:00000000:C002:00000009:FFFFFFFF:Infinite Lives
-
 ; [ Space Echo ]
 :spacecho:00000000:4108:00000000:FFFFFFFF:Invincibility
 :spacecho:00000000:4029:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -169756,9 +169768,6 @@
 :spacecr:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :spacecr:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :spacecr:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Space Demon ]
-:spacedem:00000000:C002:00000009:FFFFFFFF:Infinite Lives
 
 ; [ Space Invaders DX (US) v2.1 ]
 :spacedx:00000000:902445:00000009:FFFFFFFF:Infinite Credits
@@ -169780,15 +169789,6 @@
 :spacedxo:00000000:40087D:00000096:FFFFFFFF:Invaders Don't Shoot
 :spacedxo:00000000:403BF7:00000007:FFFFFFFF:Infinite Lives PL1
 :spacedxo:00000000:403BF7:00000007:FFFFFFFF:Infinite Lives PL2
-
-; [ Space Firebird (Nintendo) ]
-:spacefb:00000000:C002:00000009:FFFFFFFF:Infinite Lives
-
-; [ Space Firebird (bootleg) ]
-:spacefbb:00000000:C002:00000009:FFFFFFFF:Infinite Lives
-
-; [ Space Firebird (Gremlin) ]
-:spacefbg:00000000:C002:00000009:FFFFFFFF:Infinite Lives
 
 ; [ Space Fortress ]
 :spacefrt:00000000:1D4F:00000002:FFFFFFFF:Infinite Credits
@@ -204676,7 +204676,7 @@
 ;sonson=sonsonj
 ;soulclba~soulclbb~soulclbc~soulclbr
 ;souledge=souledgeuc~(souledgeua=souledgeja)
-;spacebrd=spacedem=spacefb=spacefbb=spacefbg
+;spacebrd=spacedem=spacefb=spacefbe2=spacefbb=spacefbg
 ;spacecho=speakres=stratvox
 ;spacedx=spacedxj~spacedxo~spcinvdj
 ;spaceftr=starcas=starcas1=starcase=starcasp=stellcas
