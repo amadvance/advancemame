@@ -79825,8 +79825,8 @@
 :kick:00000000:72E4:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Kick (cocktail) ]
-:kicka:00000000:72BF:00000006:FFFFFFFF:Infinite Lives PL1
-:kicka:00000000:72E5:00000006:FFFFFFFF:Infinite Lives PL2
+:kickc:00000000:72BF:00000006:FFFFFFFF:Infinite Lives PL1
+:kickc:00000000:72E5:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Kick Boy ]
 :kickboy:00000000:9363:00000063:FFFFFFFF:Infinite Credits
@@ -203987,7 +203987,7 @@
 ;kf2k3bl=kf2k3bla=kf2k3pl=kf2k3upl=kof2003
 ;kicker=shaolins
 ;kicknrun=mexico86
-;kick~kicka
+;kick~kickc
 ;kidniki=kidnikiu=lithero=yanchamr
 ;kikaioh=techromn=techromnu
 ;kikcubib=kikcubic

@@ -1353,7 +1353,7 @@ const game_driver * const drivers[] =
 	/* MCR1 */
 	DRIVER( solarfox )	/* (c) 1981 */
 	DRIVER( kick )		/* (c) 1981 */
-	DRIVER( kicka )		/* bootleg? */
+	DRIVER( kickc )		/* bootleg? */
 	/* MCR2 */
 	DRIVER( shollow )	/* (c) 1981 */
 	DRIVER( shollow2 )	/* (c) 1981 */
