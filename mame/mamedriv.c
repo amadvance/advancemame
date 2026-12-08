@@ -223,7 +223,7 @@ const game_driver * const drivers[] =
 	DRIVER( blkhole )	/* TDS (Tokyo Denshi Sekkei) */
 	DRIVER( kingball )	/* (c) 1980 Namco */
 	DRIVER( kingballj )	/* (c) 1980 Namco */
-	DRIVER( scorpnmc )	/* bootleg */
+	DRIVER( scorpionmc )	/* bootleg */
 	DRIVER( frogg )		/* bootleg */
 	DRIVER( 4in1 )		/* (c) 1981 Armenia / Food and Fun */
 	DRIVER( bagmanmc )	/* bootleg */

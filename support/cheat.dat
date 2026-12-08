@@ -151254,15 +151254,15 @@
 :scorpion:00000000:41EB:00000008:00000008:Rapid Fire - Missile
 
 ; [ Scorpion (Moon Cresta hardware) ]
-:scorpnmc:00100000:41F5:00009999:FFFFFFFF:Infinite Credits
-:scorpnmc:00000000:42A8:0000000A:FFFFFFFF:Infinite Lives
-:scorpnmc:00100000:41A8:0000487D:FFFFFFFF:Infinite Fuel
-:scorpnmc:00000000:40B3:00000000:00000004:Infinite Missiles
-:scorpnmc:20800000:1BC1:00000018:FFFFFFFF:Invincibility
-:scorpnmc:20810000:26B6:000000C9:FFFFFFFF:Invincibility (2/3):1st = Ground, 2nd = Scenery
-:scorpnmc:20810000:2769:000000C9:FFFFFFFF:Invincibility (3/3):Object
-:scorpnmc:00000000:41EB:00000002:00000002:Rapid Fire - Shot
-:scorpnmc:00000000:41EB:00000008:00000008:Rapid Fire - Missile
+:scorpionmc:00100000:41F5:00009999:FFFFFFFF:Infinite Credits
+:scorpionmc:00000000:42A8:0000000A:FFFFFFFF:Infinite Lives
+:scorpionmc:00100000:41A8:0000487D:FFFFFFFF:Infinite Fuel
+:scorpionmc:00000000:40B3:00000000:00000004:Infinite Missiles
+:scorpionmc:20800000:1BC1:00000018:FFFFFFFF:Invincibility
+:scorpionmc:20810000:26B6:000000C9:FFFFFFFF:Invincibility (2/3):1st = Ground, 2nd = Scenery
+:scorpionmc:20810000:2769:000000C9:FFFFFFFF:Invincibility (3/3):Object
+:scorpionmc:00000000:41EB:00000002:00000002:Rapid Fire - Shot
+:scorpionmc:00000000:41EB:00000008:00000008:Rapid Fire - Missile
 
 ; [ Scooter Shooter ]
 :scotrsht:00000000:1BE0:00000009:FFFFFFFF:Infinite Lives PL1
@@ -204366,7 +204366,7 @@
 ;sci=scia=sciu
 ;scion=scionc
 ;scontra=scontraj
-;scorpion=scorpnmc=scorpiona
+;scorpion=scorpionmc=scorpiona
 ;sctionza=sectionz
 ;scud~scudau~scudplus    (unchecked relationship - make machine single/standalone to play)
 ;searchar=sercharj=sercharu
