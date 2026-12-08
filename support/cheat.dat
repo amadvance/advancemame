@@ -3320,6 +3320,16 @@
 :csilver:20A10000:E194:00B7180C:FFFFFFFF:Sound Test (12/13):sta $180C
 :csilver:20B10000:E197:D70120D2:FFFFFFFF:Sound Test (13/13):stb $01 / bra $1801
 
+; [ Cycle Warriors (rev C) ]
+:cyclwarr:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:cyclwarr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Cyvern - The Dragon Weapons (US) ]
 :cyvern:00000000:0604D50B:00000009:FFFFFFFF:Infinite Lives PL1
 :cyvern:00000000:0604D507:00000008:FFFFFFFF:Infinite Bombs PL1
@@ -33764,16 +33774,6 @@
 :cyclshtg:00000000:E2BA:00000014:FFFFFFFF:Boss Appears Soon! (Stage 2)
 :cyclshtg:00100000:E2AC:00000001:FFFFFFFF:Always Hit Ratio = 100%:Enable to get Perfect Bonus
 :cyclshtg:00000000:E3A9:00000000:FFFFFFFF:Rapid Fire
-
-; [ Cycle Warriors ]
-:cyclwarr:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:cyclwarr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Zeroize (Cassette) ]
 :czeroize:00800000:0EA0:00000053:FFFFFFFF:Invincibility:Don't enable this cheat during the loading of the game from cassette tape to prevent any problems
