@@ -6923,6 +6923,21 @@
 :nbamhtl10:00000001:226F7E:00000096:FFFFFFFF:Set score = 150 Now! PL2
 :nbamhtl10:00000101:226F7E:00000096:FFFFFFFF:Select score Now! PL2
 
+; [ NBA Play By Play (ver UAB) ]
+:nbapbp:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:nbapbp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Ninja Baseball Bat Man (World) ]
 :nbbatman:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
 :nbbatman:00000000:E254F:00000063:FFFFFFFF:Infinite Time
@@ -123652,21 +123667,6 @@
 :nbanfl:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :nbanfl:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :nbanfl:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ NBA Play By Play ]
-:nbapbp:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:nbapbp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ NBA Showtime: NBA on NBC ]
 :nbashowt:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
