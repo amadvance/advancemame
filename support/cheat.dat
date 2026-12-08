@@ -143051,14 +143051,14 @@
 :raidndxm:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :raidndxm:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Raiders5 (Japan) ]
-:raidrs5t:00000000:E01D:00000009:FFFFFFFF:Infinite Credits
-:raidrs5t:00000000:E207:0000003C:FFFFFFFF:Infinite Time 'ON'
-:raidrs5t:00010000:E208:00000099:FFFFFFFF:Infinite Time 'ON' (2/2)
-:raidrs5t:00000001:E207:00000001:FFFFFFFF:Infinite Time 'OFF'
-:raidrs5t:00010001:E208:00000000:FFFFFFFF:Infinite Time 'OFF' (2/2)
-:raidrs5t:00000000:E102:00000008:FFFFFFFF:Infinite Lives
-:raidrs5t:20800000:24EA:000000C9:FFFFFFFF:Invincibility
+; [ Raiders5 (Japan, set 1) ]
+:raiders5t:00000000:E01D:00000009:FFFFFFFF:Infinite Credits
+:raiders5t:00000000:E207:0000003C:FFFFFFFF:Infinite Time 'ON'
+:raiders5t:00010000:E208:00000099:FFFFFFFF:Infinite Time 'ON' (2/2)
+:raiders5t:00000001:E207:00000001:FFFFFFFF:Infinite Time 'OFF'
+:raiders5t:00010001:E208:00000000:FFFFFFFF:Infinite Time 'OFF' (2/2)
+:raiders5t:00000000:E102:00000008:FFFFFFFF:Infinite Lives
+:raiders5t:20800000:24EA:000000C9:FFFFFFFF:Invincibility
 
 ; [ Raiga - Strato Fighter (Japan) ]
 :raiga:00000000:60046:00000009:FFFFFFFF:Infinite Credits
@@ -204286,7 +204286,7 @@
 ;radm=radmu=radr=radru
 ;raflesia=raflsiau
 ;raiden=raidenk=raident~raidenb
-;raiders5=raidrs5t
+;raiders5=raiders5t
 ;raidndx=raidndxa=raidndxb=raidndxj=raidndxm      (unchecked relationship)
 ;raiga=stratof
 ;raimais=raimaisj
