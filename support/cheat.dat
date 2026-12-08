@@ -31050,8 +31050,8 @@
 :chboxing:00010000:C02A:00000002:FFFFFFFF:Straight
 
 ; [ Check Man (Japan) ]
-:checkmaj:00000000:4102:00000007:FFFFFFFF:Infinite Lives
-:checkmaj:00000000:4101:00000000:FFFFFFFF:Infinite Time
+:checkmanj:00000000:4102:00000007:FFFFFFFF:Infinite Lives
+:checkmanj:00000000:4101:00000000:FFFFFFFF:Infinite Time
 
 ; [ Check Man ]
 :checkman:00000000:8107:00000007:FFFFFFFF:Infinite Lives
@@ -203591,7 +203591,7 @@
 ;champwr=champwrj=champwru
 ;changes=changesa=looper
 ;chasehq=chasehqj
-;checkmaj~checkman
+;checkmanj~checkman
 ;chelnov=chelnovj=chelnovu
 ;chikij=mtwins
 ;chinagat=saiyugb1=saiyugb2=saiyugou
