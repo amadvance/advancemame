@@ -24877,19 +24877,19 @@
 :blktiger:00000301:F3A1:00000007:FFFFFFFF:Select current level
 :blktiger:00000303:F3A1:00000007:FFFFFFFF:Select next level
 
-; [ Blomby Car ]
+; [ Blomby Car (Version 1P0) ]
 :blmbycar:00000000:FECEDE:00000009:FFFFFFFF:Infinite Credits
 :blmbycar:00000000:FED011:00000000:FFFFFFFF:Infinite Time
 :blmbycar:60000000:000000:00000000:00000000:[ These speed cheats will only work when the car is moving ]
 :blmbycar:00000000:FECCC7:00000016:FFFFFFFF:Always drive at Maximum Speed:Turn it OFF when you crash!
 :blmbycar:00000001:FECCC7:00000016:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
 
-; [ Blomby Car (not encrypted) ]
-:blmbycau:00000000:FECEDE:00000009:FFFFFFFF:Infinite Credits
-:blmbycau:00000000:FED011:00000000:FFFFFFFF:Infinite Time
-:blmbycau:60000000:000000:00000000:00000000:[ These speed cheats will only work when the car is moving ]
-:blmbycau:00000000:FECCC7:00000016:FFFFFFFF:Always drive at Maximum Speed:Turn it OFF when you crash!
-:blmbycau:00000001:FECCC7:00000016:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
+; [ Blomby Car (Version 1P0, not encrypted) ]
+:blmbycaru:00000000:FECEDE:00000009:FFFFFFFF:Infinite Credits
+:blmbycaru:00000000:FED011:00000000:FFFFFFFF:Infinite Time
+:blmbycaru:60000000:000000:00000000:00000000:[ These speed cheats will only work when the car is moving ]
+:blmbycaru:00000000:FECCC7:00000016:FFFFFFFF:Always drive at Maximum Speed:Turn it OFF when you crash!
+:blmbycaru:00000001:FECCC7:00000016:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
 
 ; [ Blockade ]
 :blockade:00000000:FF07:00000000:FFFFFFFF:Score always set to 0 PL1
@@ -203511,7 +203511,7 @@
 ;blitz~=blitz11~=blitz2k~=blitz99 (unchecked relationship)
 ;blkbustr=crazyblk=mrjong
 ;blkheartj=blkheart
-;blmbycar=blmbycau
+;blmbycar=blmbycaru
 ;block=blockr2=blockbl=blockj=blockr1
 ;blockade~=mineswpr
 ;blockhl=quarth

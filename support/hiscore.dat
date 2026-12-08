@@ -6513,7 +6513,7 @@ zunkyou:
 ;** highscore only saves , other course highscores are not possible **
 ;** as they don`t load in until you finish a course **
 blmbycar:
-blmbycau:
+blmbycaru:
 0:fecdbc:117:4e:08
 
 ;********williams.c (mayday (set 1))
