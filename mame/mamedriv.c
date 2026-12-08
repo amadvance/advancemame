@@ -7134,6 +7134,7 @@ const game_driver * const drivers[] =
 	DRIVER( snowboara )	/* (c) 1996 - Ref 960419/1 */
 	DRIVER( snowboar )	/* (c) 1996 - Ref 960419/1 */
 	DRIVER( bang )		/* (c) 1998 - Ref ??? */
+	DRIVER( bangb )		/* (c) 1998 - Ref ??? */
 	DRIVER( bangj )		/* (c) 1999 - Ref ??? */
 
 	/* Gaelco 3D games */
