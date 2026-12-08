@@ -179076,15 +179076,15 @@
 :superpac:00000000:1633:000000CD:FFFFFFFF:Everlasting Super pills
 
 ; [ Super Pac-Man (Midway) ]
-:superpcm:00000000:1007:00000006:FFFFFFFF:Infinite Lives
-:superpcm:00000000:1625:00000001:FFFFFFFF:Invincibility
-:superpcm:00000000:1626:00000001:FFFFFFFF:Ghosts Always Squashed
-:superpcm:00000001:1090:00000000:FFFFFFFF:Finish this Level Now!
-:superpcm:00010001:1091:00000000:FFFFFFFF:Finish this Level Now! (2/2)
-:superpcm:00000000:1096:00000000:FFFFFFFF:No Bonus Stages
-:superpcm:00000000:1096:00000001:FFFFFFFF:Every Stage a Bonus Stage
-:superpcm:00000000:112B:000000AF:FFFFFFFF:Ghosts stay blue until eaten
-:superpcm:00000000:1633:000000CD:FFFFFFFF:Everlasting Super pills
+:superpacm:00000000:1007:00000006:FFFFFFFF:Infinite Lives
+:superpacm:00000000:1625:00000001:FFFFFFFF:Invincibility
+:superpacm:00000000:1626:00000001:FFFFFFFF:Ghosts Always Squashed
+:superpacm:00000001:1090:00000000:FFFFFFFF:Finish this Level Now!
+:superpacm:00010001:1091:00000000:FFFFFFFF:Finish this Level Now! (2/2)
+:superpacm:00000000:1096:00000000:FFFFFFFF:No Bonus Stages
+:superpacm:00000000:1096:00000001:FFFFFFFF:Every Stage a Bonus Stage
+:superpacm:00000000:112B:000000AF:FFFFFFFF:Ghosts stay blue until eaten
+:superpacm:00000000:1633:000000CD:FFFFFFFF:Everlasting Super pills
 
 ; [ The Super Spy (NGM-011 ~ NGH-011) ]
 :superspy:00000000:10181F:00000008:FFFFFFFF:Infinite Energy
@@ -204475,7 +204475,7 @@
 ;stunrun2e=stunrun3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
 ;supbtime=supbtimej
 ;superman=supermanj
-;superpac=superpcm
+;superpac=superpacm
 ;superx=superxm
 ;suprridr~=timelimt
 ;suratk=suratka=suratkj
