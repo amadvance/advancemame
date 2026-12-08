@@ -3818,7 +3818,7 @@ ROM_START( vandyke )
 	ROM_LOAD( "ic101.bpr", 0x0100, 0x0100, CRC(cfdbb86c) SHA1(588822f6308a860937349c9106c2b4b1a75823ec) )	/* H-sync hw (unused) */
 ROM_END
 
-ROM_START( vandyjal )
+ROM_START( vandykejal )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )  /* 68000 code */
 	ROM_LOAD16_BYTE( "vdk-1.16",   0x00000, 0x20000, CRC(c1d01c59) SHA1(04a7fd31ca4d87d078070390660edf08bf1d96b5) )
 	ROM_LOAD16_BYTE( "jaleco2.15", 0x00001, 0x20000, CRC(170e4d2e) SHA1(6009d19d30e345fea93e039d165061e2b20ff058) )
@@ -3851,7 +3851,7 @@ ROM_START( vandyjal )
 	ROM_LOAD( "ic101.bpr", 0x0100, 0x0100, CRC(cfdbb86c) SHA1(588822f6308a860937349c9106c2b4b1a75823ec) )	/* H-sync hw (unused) */
 ROM_END
 
-ROM_START( vandyja2 )
+ROM_START( vandykejal2 )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )		/* 68000 code */
 	ROM_LOAD16_BYTE( "vdk-even.16",  0x00000, 0x20000, CRC(cde05a84) SHA1(dab5981d7dad9abe86cfe011da8ca0b11d484a3f) ) /* Hand written labels, dated 2/12 */
 	ROM_LOAD16_BYTE( "vdk-odd.15",   0x00001, 0x20000, CRC(0f6fea40) SHA1(3acbe72c251d51b028d8c66274263a2b39b042ea) )
@@ -5473,8 +5473,8 @@ GAME( 1990, mustang,  0,       mustang,  mustang,  0,        ROT0,   "UPL",				 
 GAME( 1990, mustangs, mustang, mustang,  mustang,  0,        ROT0,   "UPL (Seoul Trading license)",	    "US AAF Mustang (Seoul Trading)", GAME_IMPERFECT_SOUND )
 GAME( 1990, bioship,  0,       bioship,  bioship,  0,        ROT0,   "UPL (American Sammy license)",	    "Bio-ship Paladin", GAME_IMPERFECT_SOUND )
 GAME( 1990, vandyke,  0,       vandyke,  vandyke,  0,        ROT270, "UPL",				    "Vandyke (Japan)",  GAME_IMPERFECT_SOUND )
-GAME( 1990, vandyjal, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, Set 1)",  GAME_IMPERFECT_SOUND )
-GAME( 1990, vandyja2, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, Set 2)",  GAME_IMPERFECT_SOUND )
+GAME( 1990, vandykejal, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, set 1)",  GAME_IMPERFECT_SOUND )
+GAME( 1990, vandykejal2, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, set 2)",  GAME_IMPERFECT_SOUND )
 GAME( 1991, blkheart, 0,       macross,  blkheart, 0,        ROT0,   "UPL",				    "Black Heart", GAME_IMPERFECT_SOUND  )
 GAME( 1991, blkheartj, blkheart, macross,  blkheart, 0,        ROT0,   "UPL",				    "Black Heart (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1991, acrobatm, 0,       acrobatm, acrobatm, 0,        ROT270, "UPL (Taito license)",		    "Acrobat Mission", GAME_IMPERFECT_SOUND )
