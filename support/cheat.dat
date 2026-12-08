@@ -57302,13 +57302,13 @@
 :gal10ren:60000000:0000:00000000:00000000:[ 3Fh    - no tile -                             ]
 
 ; [ Galaga '88 (Japan) ]
-:galag88j:00000000:4076:0000000A:FFFFFFFF:Infinite Lives
-:galag88j:00000000:40D0:00000075:FFFFFFFF:Invincibility
-:galag88j:00000000:4064:00000001:FFFFFFFF:Always Dual Ships
-:galag88j:00000000:40A8:00000002:FFFFFFFF:Always 2 'Bombs'
-:galag88j:00000000:4064:00000002:FFFFFFFF:Mega Ship (fires 3 shots)
-:galag88j:00000000:40BC:00000040:FFFFFFFF:Score Perfect Bonus Stages
-:galag88j:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
+:galaga88j:00000000:4076:0000000A:FFFFFFFF:Infinite Lives
+:galaga88j:00000000:40D0:00000075:FFFFFFFF:Invincibility
+:galaga88j:00000000:4064:00000001:FFFFFFFF:Always Dual Ships
+:galaga88j:00000000:40A8:00000002:FFFFFFFF:Always 2 'Bombs'
+:galaga88j:00000000:4064:00000002:FFFFFFFF:Mega Ship (fires 3 shots)
+:galaga88j:00000000:40BC:00000040:FFFFFFFF:Score Perfect Bonus Stages
+:galaga88j:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
 ; [ Galaga (Namco rev. B) ]
 :galaga:00000000:9820:00000006:FFFFFFFF:Infinite Lives
@@ -203831,7 +203831,7 @@
 ;ga2=ga2j=ga2u
 ;gaiapolsj=gaiapols=gaiapolsu
 ;gal10ren~=jituroku
-;galag88j=galaga88
+;galaga88j=galaga88
 ;galaga3a=galaga3c=galaga3m=gaplus=galaga3=gaplusd
 ;galaga=galagamk=galagamw=galagao=gallag=gatsbee
 ;galivan=galivan2=galivan3
