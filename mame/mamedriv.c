@@ -4682,7 +4682,7 @@ const game_driver * const drivers[] =
 	DRIVER( ghostb3 )	/* (c) 1987 Data East USA (US) */
 	DRIVER( meikyuh )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( srdarwin )	/* (c) 1987 Data East Corporation (World) */
-	DRIVER( srdarwnj )	/* (c) 1987 Data East Corporation (Japan) */
+	DRIVER( srdarwinj )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( gondo )		/* (c) 1987 Data East USA (US) */
 	DRIVER( gondou )	/* (c) 1987 Data East USA (US) */
 	DRIVER( makyosen )	/* (c) 1987 Data East Corporation (Japan) */
