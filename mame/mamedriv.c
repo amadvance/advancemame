@@ -2027,8 +2027,9 @@ const game_driver * const drivers[] =
 	DRIVER( thndfoxu )	/* C28 (c) 1990 Taito America Corporation (US) */
 	DRIVER( thndfoxj )	/* C28 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( cameltry )	/* C38 (c) 1989 Taito America Corporation (US) */
+	DRIVER( cameltryu )	/* C38 (c) 1989 Taito America Corporation (US) */
 	DRIVER( camltrua )	/* C38 (c) 1989 Taito America Corporation (US) */
-	DRIVER( cameltrj )	/* C38 (c) 1989 Taito Corporation (Japan) */
+	DRIVER( cameltryj )	/* C38 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( qtorimon )	/* C41 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( liquidk )	/* C49 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( liquidku )	/* C49 (c) 1990 Taito America Corporation (US) */
