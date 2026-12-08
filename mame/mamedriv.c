@@ -8539,7 +8539,8 @@ const game_driver * const drivers[] =
 	DRIVER( starspnr )	/* (c) 1982? ACE */
 	DRIVER( comg239 )	/* (c) 1985 Casino Electronics Inc. */
 	DRIVER( attckufo )	/* (c) 1980 Ryoto Electric Co. */
-	DRIVER( fortecar )
+	DRIVER( fortecrd )
+	DRIVER( fortecrde )
 	DRIVER( jackpool )	/* (c) 1997 Electronic Projects */
 	DRIVER( murogem )	/* ??? */
 	DRIVER( quizmstr )	/* (c) 1985 Coinmaster */
