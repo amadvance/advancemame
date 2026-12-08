@@ -10440,6 +10440,21 @@
 :quintoon:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :quintoon:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
+; [ Quiz (Revision 2.11) ]
+:quiz211:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:quiz211:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Radar Scope (TRS02, rev. D) ]
 :radarscp:00000000:621D:00000005:FFFFFFFF:Infinite Lives
 :radarscp:00000000:60AD:00000000:FFFFFFFF:Infinite Damage
@@ -142005,21 +142020,6 @@
 :quiz18k:000000E6:FF8347:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 :quiz18k:00000000:FF80C5:00000005:FFFFFFFF:Infinite Lives PL1
 :quiz18k:00000000:FF80C7:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Quiz (Revision 2.1) ]
-:quiz211:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:quiz211:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Quiz 365 (Japan) ]
 :quiz365:00000000:FF01B5:00000063:FFFFFFFF:Infinite Credits
