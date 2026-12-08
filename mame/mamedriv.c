@@ -1864,7 +1864,7 @@ const game_driver * const drivers[] =
 
 	/* Taito "X"-system games */
 	DRIVER( superman )	/* B61 (c) 1988 Taito Corporation */
-	DRIVER( suprmanj )	/* B61 (c) 1988 Taito Corporation */
+	DRIVER( supermanj )	/* B61 (c) 1988 Taito Corporation */
 	DRIVER( twinhawk )	/* B87 (c) 1989 Taito Corporation Japan (World) */
 	DRIVER( twinhwku )	/* B87 (c) 1989 Taito America Corporation (US) */
 	DRIVER( daisenpu )	/* B87 (c) 1989 Taito Corporation (Japan) */
