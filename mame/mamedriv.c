@@ -4546,7 +4546,7 @@ const game_driver * const drivers[] =
 	DRIVER( protenn )
 	DRIVER( wtennis )	/* bootleg 1982 */
 	DRIVER( brubber )	/* (c) 1982 */
-	DRIVER( bnj )		/* (c) 1982 + Midway */
+	DRIVER( bnjm )		/* (c) 1982 + Midway */
 	DRIVER( caractn )	/* bootleg */
 	DRIVER( disco )		/* (c) 1982 */
 	DRIVER( discof )	/* (c) 1982 */
