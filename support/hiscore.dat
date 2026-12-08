@@ -557,7 +557,7 @@ rdft2us:  ;******raiden fighters 2.1 (us, single board)
 0:285dc:1ab:01:2e
 
 ;** these are untested as the dont work in this version of mame (mame v0.96u1) **
-mtlchmpj:  
+mtlchampj:
 mtlchamp:  ;******martial champion (europe ver eaa)
 mtlchmpa:  ;******martial champion (asia ver aaa)
 mtlchmpu:  ;******martial champion (us ver uad)

@@ -5251,10 +5251,10 @@ const game_driver * const drivers[] =
 	DRIVER( metamrphu )	/* GX224 (c) 1993 (US) */
 	DRIVER( metamrphj )	/* GX224 (c) 1993 (Japan) */
 	DRIVER( mtlchamp )	/* GX234 (c) 1993 (World) */
-	DRIVER( mtlchmp1 )	/* GX234 (c) 1993 (World) */
-	DRIVER( mtlchmpu )	/* GX234 (c) 1993 (US) */
-	DRIVER( mtlchmpj )	/* GX234 (c) 1993 (Japan) */
-	DRIVER( mtlchmpa )	/* GX234 (c) 1993 (Japan) */
+	DRIVER( mtlchamp1 )	/* GX234 (c) 1993 (World) */
+	DRIVER( mtlchampu1 )	/* GX234 (c) 1993 (US) */
+	DRIVER( mtlchampj )	/* GX234 (c) 1993 (Japan) */
+	DRIVER( mtlchampa )	/* GX234 (c) 1993 (Japan) */
 	DRIVER( rungun )	/* GX247 (c) 1993 (World) */
 	DRIVER( runguna )	/* GX247 (c) 1993 (World) */
 	DRIVER( rungunb )	/* GX247 (c) 1993 (World) */
