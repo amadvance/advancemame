@@ -170088,8 +170088,8 @@
 :spacezap:00000000:D013:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Space Fury (revision A) ]
-:spacfura:00000000:CD1C:00000005:FFFFFFFF:Infinite Lives PL1
-:spacfura:00000000:CD1D:00000005:FFFFFFFF:Infinite Lives PL2
+:spacfurya:00000000:CD1C:00000005:FFFFFFFF:Infinite Lives PL1
+:spacfurya:00000000:CD1D:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Space Fury (revision C) ]
 :spacfury:00000000:CD1C:00000005:FFFFFFFF:Infinite Lives PL1
@@ -204433,7 +204433,7 @@
 ;spaceftr=starcas=starcas1=starcase=starcasp=stellcas
 ;spaceplt=timeplt=timeplta=timepltc
 ;spacetrk=spacetrkc
-;spacfura=spacfury
+;spacfurya=spacfury
 ;spatter=ssanchan
 ;spbactn=spbactnj
 ;spclorda~(spclordb=spclordg=spclords)

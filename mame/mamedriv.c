@@ -3646,7 +3646,7 @@ const game_driver * const drivers[] =
 
 	/* Sega G-80 vector games */
 	DRIVER( spacfury )	/* (c) 1981 */
-	DRIVER( spacfura )	/* no copyright notice */
+	DRIVER( spacfurya )	/* no copyright notice */
 	DRIVER( zektor )	/* (c) 1982 */
 	DRIVER( tacscan )	/* (c) 1982 */
 	DRIVER( elim2 )		/* (c) 1981 Gremlin */
