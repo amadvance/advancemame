@@ -8688,7 +8688,7 @@ jailbrek:
 
 ;********junofrst.c
 junofrst:
-junofstg: 
+junofrstg:
 0:8100:a0:01:3f
 
 ;********gng.c
