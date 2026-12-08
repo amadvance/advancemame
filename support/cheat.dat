@@ -2134,6 +2134,66 @@
 :bangj:00000000:FE2A8A:00000003:FFFFFFFF:Infinite Lives PL1
 :bangj:00000000:FE2A8B:00000003:FFFFFFFF:Infinite Lives PL2
 
+; [ Batsugun ]
+:batsugun:00000000:10139B:00000009:FFFFFFFF:Infinite Lives PL1
+:batsugun:00000000:101415:00000007:FFFFFFFF:Infinite Bombs PL1
+:batsugun:00000000:10141E:00000001:FFFFFFFF:Invincibility PL1
+:batsugun:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
+:batsugun:60000000:000000:00000000:00000000:[enable an alternate        ]
+:batsugun:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
+:batsugun:60000000:000000:00000000:00000000:[But the cheat is better as ]
+:batsugun:60000000:000000:00000000:00000000:[the dipswitch causes a game]
+:batsugun:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
+:batsugun:00000000:101411:00000002:FFFFFFFF:Always have Max Weapon PL1
+:batsugun:00000000:101413:00000004:FFFFFFFF:Always have Max Shot PowerPL1
+:batsugun:00000001:101411:00000002:FFFFFFFF:Get Max Weapon Now! PL1
+:batsugun:00000001:101413:00000004:FFFFFFFF:Get Max Shot Power Now! PL1
+:batsugun:00000000:1013E7:00000009:FFFFFFFF:Next 'P' always=10000 pts PL1:Get maximum fire power
+:batsugun:00000001:1013E7:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL1:Get maximum fire power
+:batsugun:00000001:101416:00000003:FFFFFFFF:Up fire level Now! PL1
+:batsugun:00010001:101417:00000000:FFFFFFFF:Up fire level Now! PL1 (2/2)
+:batsugun:00000000:10139D:00000009:FFFFFFFF:Infinite Lives PL2
+:batsugun:00000000:101455:00000007:FFFFFFFF:Infinite Bombs PL2
+:batsugun:00000000:10145E:00000001:FFFFFFFF:Invincibility PL2
+:batsugun:00000000:101451:00000002:FFFFFFFF:Always have Max Weapon PL2
+:batsugun:00000000:101453:00000004:FFFFFFFF:Always have Max Shot PowerPL2
+:batsugun:00000001:101451:00000002:FFFFFFFF:Get Max Weapon Now! PL2
+:batsugun:00000001:101453:00000004:FFFFFFFF:Get Max Shot Power Now! PL2
+:batsugun:00000000:1013EB:00000009:FFFFFFFF:Next 'P' always=10000 pts PL2:Get maximum fire power
+:batsugun:00000001:1013EB:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL2:Get maximum fire power
+:batsugun:00000001:101456:00000003:FFFFFFFF:Up fire level Now! PL2
+:batsugun:00010001:101457:00000000:FFFFFFFF:Up fire level Now! PL2 (2/2)
+
+; [ Batsugun - Special Version ]
+:batsugunsp:00000000:10139B:00000009:FFFFFFFF:Infinite Lives PL1
+:batsugunsp:00000000:101415:00000007:FFFFFFFF:Infinite Bombs PL1
+:batsugunsp:00000000:10141E:00000001:FFFFFFFF:Invincibility PL1
+:batsugunsp:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
+:batsugunsp:60000000:000000:00000000:00000000:[enable an alternate        ]
+:batsugunsp:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
+:batsugunsp:60000000:000000:00000000:00000000:[But the cheat is better as ]
+:batsugunsp:60000000:000000:00000000:00000000:[the dipswitch causes a game]
+:batsugunsp:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
+:batsugunsp:00000000:101411:00000002:FFFFFFFF:Always have Max Weapon PL1
+:batsugunsp:00000000:101413:00000004:FFFFFFFF:Always have Max Shot PowerPL1
+:batsugunsp:00000001:101411:00000002:FFFFFFFF:Get Max Weapon Now! PL1
+:batsugunsp:00000001:101413:00000004:FFFFFFFF:Get Max Shot Power Now! PL1
+:batsugunsp:00000000:1013E7:00000009:FFFFFFFF:Next 'P' always=10000 pts PL1:Get maximum fire power
+:batsugunsp:00000001:1013E7:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL1:Get maximum fire power
+:batsugunsp:00000001:101416:00000003:FFFFFFFF:Up fire level Now! PL1
+:batsugunsp:00010001:101417:00000000:FFFFFFFF:Up fire level Now! PL1 (2/2)
+:batsugunsp:00000000:10139D:00000009:FFFFFFFF:Infinite Lives PL2
+:batsugunsp:00000000:101455:00000007:FFFFFFFF:Infinite Bombs PL2
+:batsugunsp:00000000:10145E:00000001:FFFFFFFF:Invincibility PL2
+:batsugunsp:00000000:101451:00000002:FFFFFFFF:Always have Max Weapon PL2
+:batsugunsp:00000000:101453:00000004:FFFFFFFF:Always have Max Shot PowerPL2
+:batsugunsp:00000001:101451:00000002:FFFFFFFF:Get Max Weapon Now! PL2
+:batsugunsp:00000001:101453:00000004:FFFFFFFF:Get Max Shot Power Now! PL2
+:batsugunsp:00000000:1013EB:00000009:FFFFFFFF:Next 'P' always=10000 pts PL2:Get maximum fire power
+:batsugunsp:00000001:1013EB:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL2:Get maximum fire power
+:batsugunsp:00000001:101456:00000003:FFFFFFFF:Up fire level Now! PL2
+:batsugunsp:00010001:101457:00000000:FFFFFFFF:Up fire level Now! PL2 (2/2)
+
 ; [ Berzerk (revision RC31A) ]
 :berzerk:00000000:4349:00000005:FFFFFFFF:Infinite Lives
 :berzerk:20800000:15A9:000000CA:FFFFFFFF:Invincibility
@@ -15913,66 +15973,6 @@
 :batridrk:00000000:2042E4:00000003:FFFFFFFF:Maximum Front Fire Power PL2
 :batridrk:00000000:2042D8:00000002:FFFFFFFF:Maximum Option Fire Power PL2:Get an option first
 
-; [ Batsugun (set 2) ]
-:batsugna:00000000:10139B:00000009:FFFFFFFF:Infinite Lives PL1
-:batsugna:00000000:101415:00000007:FFFFFFFF:Infinite Bombs PL1
-:batsugna:00000000:10141E:00000001:FFFFFFFF:Invincibility PL1
-:batsugna:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:batsugna:60000000:000000:00000000:00000000:[enable an alternate        ]
-:batsugna:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
-:batsugna:60000000:000000:00000000:00000000:[But the cheat is better as ]
-:batsugna:60000000:000000:00000000:00000000:[the dipswitch causes a game]
-:batsugna:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
-:batsugna:00000000:101411:00000002:FFFFFFFF:Always have Max Weapon PL1
-:batsugna:00000000:101413:00000004:FFFFFFFF:Always have Max Shot PowerPL1
-:batsugna:00000001:101411:00000002:FFFFFFFF:Get Max Weapon Now! PL1
-:batsugna:00000001:101413:00000004:FFFFFFFF:Get Max Shot Power Now! PL1
-:batsugna:00000000:1013E7:00000009:FFFFFFFF:Next 'P' always=10000 pts PL1:Get maximum fire power
-:batsugna:00000001:1013E7:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL1:Get maximum fire power
-:batsugna:00000001:101416:00000003:FFFFFFFF:Up fire level Now! PL1
-:batsugna:00010001:101417:00000000:FFFFFFFF:Up fire level Now! PL1 (2/2)
-:batsugna:00000000:10139D:00000009:FFFFFFFF:Infinite Lives PL2
-:batsugna:00000000:101455:00000007:FFFFFFFF:Infinite Bombs PL2
-:batsugna:00000000:10145E:00000001:FFFFFFFF:Invincibility PL2
-:batsugna:00000000:101451:00000002:FFFFFFFF:Always have Max Weapon PL2
-:batsugna:00000000:101453:00000004:FFFFFFFF:Always have Max Shot PowerPL2
-:batsugna:00000001:101451:00000002:FFFFFFFF:Get Max Weapon Now! PL2
-:batsugna:00000001:101453:00000004:FFFFFFFF:Get Max Shot Power Now! PL2
-:batsugna:00000000:1013EB:00000009:FFFFFFFF:Next 'P' always=10000 pts PL2:Get maximum fire power
-:batsugna:00000001:1013EB:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL2:Get maximum fire power
-:batsugna:00000001:101456:00000003:FFFFFFFF:Up fire level Now! PL2
-:batsugna:00010001:101457:00000000:FFFFFFFF:Up fire level Now! PL2 (2/2)
-
-; [ Batsugun (set 1) ]
-:batsugun:00000000:10139B:00000009:FFFFFFFF:Infinite Lives PL1
-:batsugun:00000000:101415:00000007:FFFFFFFF:Infinite Bombs PL1
-:batsugun:00000000:10141E:00000001:FFFFFFFF:Invincibility PL1
-:batsugun:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:batsugun:60000000:000000:00000000:00000000:[enable an alternate        ]
-:batsugun:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
-:batsugun:60000000:000000:00000000:00000000:[But the cheat is better as ]
-:batsugun:60000000:000000:00000000:00000000:[the dipswitch causes a game]
-:batsugun:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
-:batsugun:00000000:101411:00000002:FFFFFFFF:Always have Max Weapon PL1
-:batsugun:00000000:101413:00000004:FFFFFFFF:Always have Max Shot PowerPL1
-:batsugun:00000001:101411:00000002:FFFFFFFF:Get Max Weapon Now! PL1
-:batsugun:00000001:101413:00000004:FFFFFFFF:Get Max Shot Power Now! PL1
-:batsugun:00000000:1013E7:00000009:FFFFFFFF:Next 'P' always=10000 pts PL1:Get maximum fire power
-:batsugun:00000001:1013E7:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL1:Get maximum fire power
-:batsugun:00000001:101416:00000003:FFFFFFFF:Up fire level Now! PL1
-:batsugun:00010001:101417:00000000:FFFFFFFF:Up fire level Now! PL1 (2/2)
-:batsugun:00000000:10139D:00000009:FFFFFFFF:Infinite Lives PL2
-:batsugun:00000000:101455:00000007:FFFFFFFF:Infinite Bombs PL2
-:batsugun:00000000:10145E:00000001:FFFFFFFF:Invincibility PL2
-:batsugun:00000000:101451:00000002:FFFFFFFF:Always have Max Weapon PL2
-:batsugun:00000000:101453:00000004:FFFFFFFF:Always have Max Shot PowerPL2
-:batsugun:00000001:101451:00000002:FFFFFFFF:Get Max Weapon Now! PL2
-:batsugun:00000001:101453:00000004:FFFFFFFF:Get Max Shot Power Now! PL2
-:batsugun:00000000:1013EB:00000009:FFFFFFFF:Next 'P' always=10000 pts PL2:Get maximum fire power
-:batsugun:00000001:1013EB:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL2:Get maximum fire power
-:batsugun:00000001:101456:00000003:FFFFFFFF:Up fire level Now! PL2
-:batsugun:00010001:101457:00000000:FFFFFFFF:Up fire level Now! PL2 (2/2)
-
 ; [ Battle Lane! Vol. 5 (set 2) ]
 :battlan2:21800000:4CA4:00000039:FFFFFFFF:Invincibility
 :battlan2:21810000:415E:00000039:FFFFFFFF:Invincibility (2/3):Parts 1 + 2 for sprite to sprite collisons, part 3 for sprite to background
@@ -16241,36 +16241,6 @@
 :battroad:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
 :battroad:60000000:0000:00000000:00000000:[enable an alternate        ]
 :battroad:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-
-; [ Batsugun (Special Ver.) ]
-:batugnsp:00000000:10139B:00000009:FFFFFFFF:Infinite Lives PL1
-:batugnsp:00000000:101415:00000007:FFFFFFFF:Infinite Bombs PL1
-:batugnsp:00000000:10141E:00000001:FFFFFFFF:Invincibility PL1
-:batugnsp:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:batugnsp:60000000:000000:00000000:00000000:[enable an alternate        ]
-:batugnsp:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
-:batugnsp:60000000:000000:00000000:00000000:[But the cheat is better as ]
-:batugnsp:60000000:000000:00000000:00000000:[the dipswitch causes a game]
-:batugnsp:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
-:batugnsp:00000000:101411:00000002:FFFFFFFF:Always have Max Weapon PL1
-:batugnsp:00000000:101413:00000004:FFFFFFFF:Always have Max Shot PowerPL1
-:batugnsp:00000001:101411:00000002:FFFFFFFF:Get Max Weapon Now! PL1
-:batugnsp:00000001:101413:00000004:FFFFFFFF:Get Max Shot Power Now! PL1
-:batugnsp:00000000:1013E7:00000009:FFFFFFFF:Next 'P' always=10000 pts PL1:Get maximum fire power
-:batugnsp:00000001:1013E7:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL1:Get maximum fire power
-:batugnsp:00000001:101416:00000003:FFFFFFFF:Up fire level Now! PL1
-:batugnsp:00010001:101417:00000000:FFFFFFFF:Up fire level Now! PL1 (2/2)
-:batugnsp:00000000:10139D:00000009:FFFFFFFF:Infinite Lives PL2
-:batugnsp:00000000:101455:00000007:FFFFFFFF:Infinite Bombs PL2
-:batugnsp:00000000:10145E:00000001:FFFFFFFF:Invincibility PL2
-:batugnsp:00000000:101451:00000002:FFFFFFFF:Always have Max Weapon PL2
-:batugnsp:00000000:101453:00000004:FFFFFFFF:Always have Max Shot PowerPL2
-:batugnsp:00000001:101451:00000002:FFFFFFFF:Get Max Weapon Now! PL2
-:batugnsp:00000001:101453:00000004:FFFFFFFF:Get Max Shot Power Now! PL2
-:batugnsp:00000000:1013EB:00000009:FFFFFFFF:Next 'P' always=10000 pts PL2:Get maximum fire power
-:batugnsp:00000001:1013EB:00000009:FFFFFFFF:Next 'P' = 10000 pts Now! PL2:Get maximum fire power
-:batugnsp:00000001:101456:00000003:FFFFFFFF:Up fire level Now! PL2
-:batugnsp:00010001:101457:00000000:FFFFFFFF:Up fire level Now! PL2 (2/2)
 
 ; [ Battle Wings (alt) ]
 :batwings:00000000:0019:00000099:FFFFFFFF:Infinite Credits
@@ -203565,7 +203535,7 @@
 ;batcir=batcira=batcirj
 ;batman2~=condor~=(falcon=falconz=phoenix=phoenix3=phoenixb=phoenixc=phoenixt=vautour=vautourz(pleiads~capitol=pleiadce=pleiadbl))~=griffon
 ;batrider=batridra=batridrk
-;batsugna=batsugun=batugnsp
+;batsugun=batsuguna=batsugunsp
 ;battlane=battlan2=battlan3
 ;battleg=battlegb~=battlega=battlegc
 ;battlera=bldwolf
