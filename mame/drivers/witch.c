@@ -910,20 +910,38 @@ MACHINE_DRIVER_END
 /* this set has (c)1992 Sega / Vic Tokai in the roms? */
 ROM_START( witch )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )
+	ROM_LOAD( "u_5b.u5", 0x00000, 0x08000, CRC(5c9f685a) SHA1(b75950048009ffb8c3b356592b1c69f905a1a2bd)  )
+	ROM_CONTINUE ( 0x10000, 0x18000)
+
+	ROM_REGION( 0x20000, REGION_GFX1, 0 )
+	ROM_LOAD( "3.u3",   0x00000, 0x20000,  CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada)  )
+
+	ROM_REGION( 0x40000, REGION_GFX2, 0 )
+	ROM_LOAD( "5.a1",   0x00000, 0x40000,  CRC(fc37a9c2) SHA1(940d8c53d47eaa93a85a91e4ecb92fc4912d331d)  )
+
+	ROM_REGION( 0x20000, REGION_CPU2, 0 )
+	ROM_LOAD( "6.s6",   0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0)  )
+
+	ROM_REGION( 0x40000, REGION_SOUND1, 0 )
+	ROM_LOAD( "1.v10",   0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944) )
+ROM_END
+
+ROM_START( witchs )
+	ROM_REGION( 0x28000, REGION_CPU1, 0 )
 	ROM_LOAD( "rom.u5", 0x00000, 0x08000, CRC(348fccb8) SHA1(947defd86c4a597fbfb9327eec4903aa779b3788)  )
 	ROM_CONTINUE ( 0x10000, 0x18000)
 
 	ROM_REGION( 0x20000, REGION_GFX1, 0 )
-	ROM_LOAD( "rom.u3", 0x00000, 0x20000,  CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada)  )
+	ROM_LOAD( "3.u3",   0x00000, 0x20000,  CRC(7007ced4) SHA1(6a0aac3ff9a4d5360c8ba1142f010add1b430ada)  )
 
 	ROM_REGION( 0x40000, REGION_GFX2, 0 )
 	ROM_LOAD( "rom.a1", 0x00000, 0x40000,  CRC(512300a5) SHA1(1e9ba58d1ddbfb8276c68f6d5c3591e6b77abf21)  )
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
-	ROM_LOAD( "rom.s6", 0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0)  )
+	ROM_LOAD( "6.s6",   0x00000, 0x08000, CRC(82460b82) SHA1(d85a9d77edaa67dfab8ff6ac4cb6273f0904b3c0)  )
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )
-	ROM_LOAD( "rom.v10", 0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944) )
+	ROM_LOAD( "1.v10",   0x00000, 0x40000, CRC(62e42371) SHA1(5042abc2176d0c35fd6b698eca4145f93b0a3944) )
 ROM_END
 
 /* no sega logo? a bootleg? */
@@ -953,4 +971,5 @@ DRIVER_INIT(witch)
 }
 
 GAME( 1992, witch,    0,     witch, witch, witch, ROT0, "Sega / Vic Tokai", "Witch", GAME_NOT_WORKING )
-GAME( 1995, pbchmp95, witch, witch, witch, witch, ROT0, "Veltmeijer Automaten", "Pinball Champ '95 (bootleg?)", GAME_NOT_WORKING )
+GAME( 1992, witchs,   witch, witch, witch, witch, ROT0, "Sega / Vic Tokai", "Witch (Sega license)", GAME_NOT_WORKING )
+GAME( 1995, pbchmp95, witch, witch, witch, witch, ROT0, "Veltmeijer Automaten", "Pinball Champ '95", GAME_NOT_WORKING )
