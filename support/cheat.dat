@@ -19078,28 +19078,28 @@
 :arcadia:00000000:034D:0000000B:FFFFFFFF:Infinite Lives PL1
 :arcadia:00000000:0356:0000000B:FFFFFFFF:Infinite Lives PL2
 
-; [ Arch Rivals (rev 2.0) ]
-:archriv2:00000000:61E1C:00000009:FFFFFFFF:Infinite Credits
-:archriv2:00000000:61F2A:00000018:FFFFFFFF:Infinite Shoot Time
-:archriv2:00000000:61F33:000000FF:FFFFFFFF:Infinite Period Time
-:archriv2:00000001:61F33:00000000:FFFFFFFF:Finish Period Now!
-:archriv2:00000001:601E3:00000001:FFFFFFFF:Make this Period 1 Now!
-:archriv2:00000001:601E3:00000002:FFFFFFFF:Make this Period 2 Now!
-:archriv2:00000001:601E3:00000003:FFFFFFFF:Make this Period 3 Now!
-:archriv2:00000001:601E3:00000004:FFFFFFFF:Make this Period 4 Now!
-:archriv2:00000001:601E3:00000008:FFFFFFFF:Make this Sudden Death Now!
-:archriv2:00000901:6020F:00000099:FFFFFFFF:Select Score PL1
-:archriv2:00000000:6020F:00000000:FFFFFFFF:Score always = 0 PL1
-:archriv2:00000000:6020F:00000010:FFFFFFFF:Score always = 10 PL1
-:archriv2:00000001:6020F:00000000:FFFFFFFF:Score = 0 Now! PL1
-:archriv2:00000001:6020F:00000010:FFFFFFFF:Score = 10 Now! PL1
-:archriv2:00000901:60213:00000099:FFFFFFFF:Select Score PL2
-:archriv2:00000000:60213:00000000:FFFFFFFF:Score always = 0 PL2
-:archriv2:00000000:60213:00000010:FFFFFFFF:Score always = 10 PL2
-:archriv2:00000001:60213:00000000:FFFFFFFF:Score = 0 Now! PL2
-:archriv2:00000001:60213:00000010:FFFFFFFF:Score = 10 Now! PL2
+; [ Arch Rivals (rev 2.0 5/03/89) ]
+:archrivla:00000000:61E1C:00000009:FFFFFFFF:Infinite Credits
+:archrivla:00000000:61F2A:00000018:FFFFFFFF:Infinite Shoot Time
+:archrivla:00000000:61F33:000000FF:FFFFFFFF:Infinite Period Time
+:archrivla:00000001:61F33:00000000:FFFFFFFF:Finish Period Now!
+:archrivla:00000001:601E3:00000001:FFFFFFFF:Make this Period 1 Now!
+:archrivla:00000001:601E3:00000002:FFFFFFFF:Make this Period 2 Now!
+:archrivla:00000001:601E3:00000003:FFFFFFFF:Make this Period 3 Now!
+:archrivla:00000001:601E3:00000004:FFFFFFFF:Make this Period 4 Now!
+:archrivla:00000001:601E3:00000008:FFFFFFFF:Make this Sudden Death Now!
+:archrivla:00000901:6020F:00000099:FFFFFFFF:Select Score PL1
+:archrivla:00000000:6020F:00000000:FFFFFFFF:Score always = 0 PL1
+:archrivla:00000000:6020F:00000010:FFFFFFFF:Score always = 10 PL1
+:archrivla:00000001:6020F:00000000:FFFFFFFF:Score = 0 Now! PL1
+:archrivla:00000001:6020F:00000010:FFFFFFFF:Score = 10 Now! PL1
+:archrivla:00000901:60213:00000099:FFFFFFFF:Select Score PL2
+:archrivla:00000000:60213:00000000:FFFFFFFF:Score always = 0 PL2
+:archrivla:00000000:60213:00000010:FFFFFFFF:Score always = 10 PL2
+:archrivla:00000001:60213:00000000:FFFFFFFF:Score = 0 Now! PL2
+:archrivla:00000001:60213:00000010:FFFFFFFF:Score = 10 Now! PL2
 
-; [ Arch Rivals (rev 4.0) ]
+; [ Arch Rivals (rev 4.0 6/29/89) ]
 :archrivl:00000000:61E1C:00000009:FFFFFFFF:Infinite Credits
 :archrivl:00000000:61F2A:00000018:FFFFFFFF:Infinite Shoot Time
 :archrivl:00000000:61F33:000000FF:FFFFFFFF:Infinite Period Time
@@ -203427,7 +203427,7 @@
 ;arabianmj=arabianmu=arabianm
 ;arabian=arabiana
 ;arcadia=nyny=nynyg
-;archriv2=archrivl
+;archrivla=archrivl
 ;area51=area51a~(a51mxr3k~a51r3k)
 ;area88=unsquad
 ;arkangc=arkanoid=arknoiuo=arktayt2=arkatour=arkbl2=arkbl3=arkblock=arkbloc2=arknoidu~=arknoidj=paddle2
