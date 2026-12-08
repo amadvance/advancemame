@@ -4805,8 +4805,8 @@ thehand:
 ;******cvs.c (radar zone - ADDED CLONE)
 outline:
 radarzon:
-radarzn1: 
-radarznt: 
+radarzon1:
+radarzont:
 0:1c08:35:00:00
  
 ;(invinco) (by GeoMan)
@@ -7292,8 +7292,8 @@ swimmera:
 
 ;******cvs.c (radar zone)
 radarzon:
-radarzn1:
-radarznt:
+radarzon1:
+radarzont:
 0:1c08:35:00:00
 
 ;******cvs.c (heart attack)
