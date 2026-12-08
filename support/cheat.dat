@@ -4774,6 +4774,132 @@
 :gngt:20800000:BF02:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
 :gngt:20800000:DB2C:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
 
+; [ Gondomania (World) ]
+:gondo:00000000:14DB:00000003:FFFFFFFF:Infinite Lives PL1
+:gondo:00000000:14D7:00000099:FFFFFFFF:Infinite Money PL1
+:gondo:00000000:0100:00000020:00000020:Invincibility PL1
+:gondo:00000000:14E2:00000099:FFFFFFFF:Infinite Main W Ammo PL1
+:gondo:00000000:14E4:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL1:Get extra weapon first
+:gondo:00000000:14E6:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL1:Get extra weapon first
+:gondo:00000000:14E8:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL1:Get extra weapon first
+:gondo:00000000:14EA:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL1:Get extra weapon first
+:gondo:00000000:14E1:00000000:FFFFFFFF:Main W always Single fire PL1
+:gondo:00000000:14E1:00000001:FFFFFFFF:Main W always Triple fire PL1
+:gondo:00000000:14E1:00000002:FFFFFFFF:Main W always 6-way  fire PL1
+:gondo:00000000:14E1:00000003:FFFFFFFF:Main W always Single mis. PL1
+:gondo:00000000:14E1:00000004:FFFFFFFF:Main W always Triple mis. PL1
+:gondo:00000000:14E1:00000005:FFFFFFFF:Main W always Laser       PL1
+:gondo:00000000:14E1:00000006:FFFFFFFF:Main W always 5-way sonar PL1
+:gondo:00000000:14E1:00000007:FFFFFFFF:Main W always Big "sonar" PL1
+:gondo:00000001:14E1:00000000:FFFFFFFF:Main W = Single fire Now! PL1
+:gondo:00000001:14E1:00000001:FFFFFFFF:Main W = Triple fire Now! PL1
+:gondo:00000001:14E1:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL1
+:gondo:00000001:14E1:00000003:FFFFFFFF:Main W = Single mis. Now! PL1
+:gondo:00000001:14E1:00000004:FFFFFFFF:Main W = Triple mis. Now! PL1
+:gondo:00000001:14E1:00000005:FFFFFFFF:Main W = Laser       Now! PL1
+:gondo:00000001:14E1:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL1
+:gondo:00000001:14E1:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL1
+:gondo:00000001:14E3:00000000:FFFFFFFF:No extra weapon 1    Now! PL1
+:gondo:00000001:14E3:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL1
+:gondo:00000001:14E3:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL1
+:gondo:00000001:14E3:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL1
+:gondo:00000001:14E3:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL1
+:gondo:00000001:14E3:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL1
+:gondo:00000001:14E3:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL1
+:gondo:00000001:14E3:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL1
+:gondo:00000001:14E5:00000000:FFFFFFFF:No extra weapon 2    Now! PL1
+:gondo:00000001:14E5:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E5:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E5:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E5:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E5:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E5:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E5:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL1:Get extra weapon 1 first
+:gondo:00000001:14E7:00000000:FFFFFFFF:No extra weapon 3    Now! PL1
+:gondo:00000001:14E7:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E7:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E7:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E7:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E7:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E7:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E7:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL1:Get extra weapon 2 first
+:gondo:00000001:14E9:00000000:FFFFFFFF:No extra weapon 4    Now! PL1
+:gondo:00000001:14E9:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL1:Get extra weapon 3 first
+:gondo:00000001:14E9:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL1:Get extra weapon 3 first
+:gondo:00000001:14E9:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL1:Get extra weapon 3 first
+:gondo:00000001:14E9:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL1:Get extra weapon 3 first
+:gondo:00000001:14E9:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL1:Get extra weapon 3 first
+:gondo:00000001:14E9:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL1:Get extra weapon 3 first
+:gondo:00000001:14E9:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL1:Get extra weapon 3 first
+:gondo:00000000:0100:00000008:00000008:Always have the armour    PL1
+:gondo:00000000:0100:00000010:00000010:Always have the jets      PL1
+:gondo:00000001:0100:00000008:00000008:Get the armour       Now! PL1
+:gondo:00000001:0100:00000010:00000010:Get the jets         Now! PL1
+:gondo:00000001:0100:00000000:00000010:Lose the jets       Now! PL1
+:gondo:00000001:0100:00000000:00000008:Lose the armour     Now! PL1
+:gondo:00000000:14E0:00000003:FFFFFFFF:Infinite Lives PL2
+:gondo:00000000:14DC:00000099:FFFFFFFF:Infinite Money PL2
+:gondo:00000000:0128:00000020:00000020:Invincibility PL2
+:gondo:00000000:14EC:00000099:FFFFFFFF:Infinite Main W Ammo PL2
+:gondo:00000000:14EE:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL2:Get extra weapon first
+:gondo:00000000:14F0:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL2:Get extra weapon first
+:gondo:00000000:14F2:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL2:Get extra weapon first
+:gondo:00000000:14F4:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL2:Get extra weapon first
+:gondo:00000000:14EB:00000000:FFFFFFFF:Main W always Single fire PL2
+:gondo:00000000:14EB:00000001:FFFFFFFF:Main W always Triple fire PL2
+:gondo:00000000:14EB:00000002:FFFFFFFF:Main W always 6-way  fire PL2
+:gondo:00000000:14EB:00000003:FFFFFFFF:Main W always Single mis. PL2
+:gondo:00000000:14EB:00000004:FFFFFFFF:Main W always Triple mis. PL2
+:gondo:00000000:14EB:00000005:FFFFFFFF:Main W always Laser       PL2
+:gondo:00000000:14EB:00000006:FFFFFFFF:Main W always 5-way sonar PL2
+:gondo:00000000:14EB:00000007:FFFFFFFF:Main W always Big "sonar" PL2
+:gondo:00000001:14EB:00000000:FFFFFFFF:Main W = Single fire Now! PL2
+:gondo:00000001:14EB:00000001:FFFFFFFF:Main W = Triple fire Now! PL2
+:gondo:00000001:14EB:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL2
+:gondo:00000001:14EB:00000003:FFFFFFFF:Main W = Single mis. Now! PL2
+:gondo:00000001:14EB:00000004:FFFFFFFF:Main W = Triple mis. Now! PL2
+:gondo:00000001:14EB:00000005:FFFFFFFF:Main W = Laser       Now! PL2
+:gondo:00000001:14EB:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL2
+:gondo:00000001:14EB:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL2
+:gondo:00000001:14ED:00000000:FFFFFFFF:No extra weapon 1    Now! PL2
+:gondo:00000001:14ED:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL2
+:gondo:00000001:14ED:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL2
+:gondo:00000001:14ED:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL2
+:gondo:00000001:14ED:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL2
+:gondo:00000001:14ED:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL2
+:gondo:00000001:14ED:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL2
+:gondo:00000001:14ED:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL2
+:gondo:00000001:14EF:00000000:FFFFFFFF:No extra weapon 2    Now! PL2
+:gondo:00000001:14EF:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14EF:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14EF:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14EF:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14EF:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14EF:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14EF:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL2:Get extra weapon 1 first
+:gondo:00000001:14F1:00000000:FFFFFFFF:No extra weapon 3    Now! PL2
+:gondo:00000001:14F1:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F1:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F1:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F1:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F1:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F1:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F1:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL2:Get extra weapon 2 first
+:gondo:00000001:14F3:00000000:FFFFFFFF:No extra weapon 4    Now! PL2
+:gondo:00000001:14F3:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL2:Get extra weapon 3 first
+:gondo:00000001:14F3:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL2:Get extra weapon 3 first
+:gondo:00000001:14F3:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL2:Get extra weapon 3 first
+:gondo:00000001:14F3:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL2:Get extra weapon 3 first
+:gondo:00000001:14F3:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL2:Get extra weapon 3 first
+:gondo:00000001:14F3:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL2:Get extra weapon 3 first
+:gondo:00000001:14F3:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL2:Get extra weapon 3 first
+:gondo:00000000:0128:00000008:00000008:Always have the armour    PL2
+:gondo:00000000:0128:00000010:00000010:Always have the jets      PL2
+:gondo:00000001:0128:00000008:00000008:Get the armour       Now! PL2
+:gondo:00000001:0128:00000010:00000010:Get the jets         Now! PL2
+:gondo:00000001:0128:00000000:00000010:Lose the jets       Now! PL2
+:gondo:00000001:0128:00000000:00000008:Lose the armour     Now! PL2
+
 ; [ Gradius III (World, version R) ]
 :gradius3:00000000:101050:00000003:FFFFFFFF:Infinite Lives
 :gradius3:20900000:007B72:000060F8:FFFFFFFF:Invincibility
@@ -6111,6 +6237,132 @@
 :makaimurg:20800000:C407:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
 :makaimurg:20800000:BDD2:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
 :makaimurg:20800000:DA64:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
+
+; [ Makyou Senshi (Japan) ]
+:makyosen:00000000:14DB:00000003:FFFFFFFF:Infinite Lives PL1
+:makyosen:00000000:14D7:00000099:FFFFFFFF:Infinite Money PL1
+:makyosen:00000000:0100:00000020:00000020:Invincibility PL1
+:makyosen:00000000:14E2:00000099:FFFFFFFF:Infinite Main W Ammo PL1
+:makyosen:00000000:14E4:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL1:Get extra weapon first
+:makyosen:00000000:14E6:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL1:Get extra weapon first
+:makyosen:00000000:14E8:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL1:Get extra weapon first
+:makyosen:00000000:14EA:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL1:Get extra weapon first
+:makyosen:00000000:14E1:00000000:FFFFFFFF:Main W always Single fire PL1
+:makyosen:00000000:14E1:00000001:FFFFFFFF:Main W always Triple fire PL1
+:makyosen:00000000:14E1:00000002:FFFFFFFF:Main W always 6-way  fire PL1
+:makyosen:00000000:14E1:00000003:FFFFFFFF:Main W always Single mis. PL1
+:makyosen:00000000:14E1:00000004:FFFFFFFF:Main W always Triple mis. PL1
+:makyosen:00000000:14E1:00000005:FFFFFFFF:Main W always Laser       PL1
+:makyosen:00000000:14E1:00000006:FFFFFFFF:Main W always 5-way sonar PL1
+:makyosen:00000000:14E1:00000007:FFFFFFFF:Main W always Big "sonar" PL1
+:makyosen:00000001:14E1:00000000:FFFFFFFF:Main W = Single fire Now! PL1
+:makyosen:00000001:14E1:00000001:FFFFFFFF:Main W = Triple fire Now! PL1
+:makyosen:00000001:14E1:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL1
+:makyosen:00000001:14E1:00000003:FFFFFFFF:Main W = Single mis. Now! PL1
+:makyosen:00000001:14E1:00000004:FFFFFFFF:Main W = Triple mis. Now! PL1
+:makyosen:00000001:14E1:00000005:FFFFFFFF:Main W = Laser       Now! PL1
+:makyosen:00000001:14E1:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL1
+:makyosen:00000001:14E1:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL1
+:makyosen:00000001:14E3:00000000:FFFFFFFF:No extra weapon 1    Now! PL1
+:makyosen:00000001:14E3:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL1
+:makyosen:00000001:14E3:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL1
+:makyosen:00000001:14E3:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL1
+:makyosen:00000001:14E3:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL1
+:makyosen:00000001:14E3:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL1
+:makyosen:00000001:14E3:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL1
+:makyosen:00000001:14E3:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL1
+:makyosen:00000001:14E5:00000000:FFFFFFFF:No extra weapon 2    Now! PL1
+:makyosen:00000001:14E5:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E5:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E5:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E5:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E5:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E5:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E5:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL1:Get extra weapon 1 first
+:makyosen:00000001:14E7:00000000:FFFFFFFF:No extra weapon 3    Now! PL1
+:makyosen:00000001:14E7:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E7:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E7:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E7:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E7:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E7:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E7:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL1:Get extra weapon 2 first
+:makyosen:00000001:14E9:00000000:FFFFFFFF:No extra weapon 4    Now! PL1
+:makyosen:00000001:14E9:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL1:Get extra weapon 3 first
+:makyosen:00000001:14E9:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL1:Get extra weapon 3 first
+:makyosen:00000001:14E9:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL1:Get extra weapon 3 first
+:makyosen:00000001:14E9:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL1:Get extra weapon 3 first
+:makyosen:00000001:14E9:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL1:Get extra weapon 3 first
+:makyosen:00000001:14E9:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL1:Get extra weapon 3 first
+:makyosen:00000001:14E9:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL1:Get extra weapon 3 first
+:makyosen:00000000:0100:00000008:00000008:Always have the armour    PL1
+:makyosen:00000000:0100:00000010:00000010:Always have the jets      PL1
+:makyosen:00000001:0100:00000008:00000008:Get the armour       Now! PL1
+:makyosen:00000001:0100:00000010:00000010:Get the jets         Now! PL1
+:makyosen:00000001:0100:00000000:00000010:Lose the jets       Now! PL1
+:makyosen:00000001:0100:00000000:00000008:Lose the armour     Now! PL1
+:makyosen:00000000:14E0:00000003:FFFFFFFF:Infinite Lives PL2
+:makyosen:00000000:14DC:00000099:FFFFFFFF:Infinite Money PL2
+:makyosen:00000000:0128:00000020:00000020:Invincibility PL2
+:makyosen:00000000:14EC:00000099:FFFFFFFF:Infinite Main W Ammo PL2
+:makyosen:00000000:14EE:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL2:Get extra weapon first
+:makyosen:00000000:14F0:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL2:Get extra weapon first
+:makyosen:00000000:14F2:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL2:Get extra weapon first
+:makyosen:00000000:14F4:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL2:Get extra weapon first
+:makyosen:00000000:14EB:00000000:FFFFFFFF:Main W always Single fire PL2
+:makyosen:00000000:14EB:00000001:FFFFFFFF:Main W always Triple fire PL2
+:makyosen:00000000:14EB:00000002:FFFFFFFF:Main W always 6-way  fire PL2
+:makyosen:00000000:14EB:00000003:FFFFFFFF:Main W always Single mis. PL2
+:makyosen:00000000:14EB:00000004:FFFFFFFF:Main W always Triple mis. PL2
+:makyosen:00000000:14EB:00000005:FFFFFFFF:Main W always Laser       PL2
+:makyosen:00000000:14EB:00000006:FFFFFFFF:Main W always 5-way sonar PL2
+:makyosen:00000000:14EB:00000007:FFFFFFFF:Main W always Big "sonar" PL2
+:makyosen:00000001:14EB:00000000:FFFFFFFF:Main W = Single fire Now! PL2
+:makyosen:00000001:14EB:00000001:FFFFFFFF:Main W = Triple fire Now! PL2
+:makyosen:00000001:14EB:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL2
+:makyosen:00000001:14EB:00000003:FFFFFFFF:Main W = Single mis. Now! PL2
+:makyosen:00000001:14EB:00000004:FFFFFFFF:Main W = Triple mis. Now! PL2
+:makyosen:00000001:14EB:00000005:FFFFFFFF:Main W = Laser       Now! PL2
+:makyosen:00000001:14EB:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL2
+:makyosen:00000001:14EB:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL2
+:makyosen:00000001:14ED:00000000:FFFFFFFF:No extra weapon 1    Now! PL2
+:makyosen:00000001:14ED:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL2
+:makyosen:00000001:14ED:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL2
+:makyosen:00000001:14ED:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL2
+:makyosen:00000001:14ED:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL2
+:makyosen:00000001:14ED:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL2
+:makyosen:00000001:14ED:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL2
+:makyosen:00000001:14ED:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL2
+:makyosen:00000001:14EF:00000000:FFFFFFFF:No extra weapon 2    Now! PL2
+:makyosen:00000001:14EF:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14EF:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14EF:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14EF:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14EF:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14EF:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14EF:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL2:Get extra weapon 1 first
+:makyosen:00000001:14F1:00000000:FFFFFFFF:No extra weapon 3    Now! PL2
+:makyosen:00000001:14F1:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F1:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F1:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F1:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F1:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F1:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F1:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL2:Get extra weapon 2 first
+:makyosen:00000001:14F3:00000000:FFFFFFFF:No extra weapon 4    Now! PL2
+:makyosen:00000001:14F3:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL2:Get extra weapon 3 first
+:makyosen:00000001:14F3:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL2:Get extra weapon 3 first
+:makyosen:00000001:14F3:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL2:Get extra weapon 3 first
+:makyosen:00000001:14F3:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL2:Get extra weapon 3 first
+:makyosen:00000001:14F3:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL2:Get extra weapon 3 first
+:makyosen:00000001:14F3:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL2:Get extra weapon 3 first
+:makyosen:00000001:14F3:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL2:Get extra weapon 3 first
+:makyosen:00000000:0128:00000008:00000008:Always have the armour    PL2
+:makyosen:00000000:0128:00000010:00000010:Always have the jets      PL2
+:makyosen:00000001:0128:00000008:00000008:Get the armour       Now! PL2
+:makyosen:00000001:0128:00000010:00000010:Get the jets         Now! PL2
+:makyosen:00000001:0128:00000000:00000010:Lose the jets       Now! PL2
+:makyosen:00000001:0128:00000000:00000008:Lose the armour     Now! PL2
 
 ; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
 :maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
@@ -58560,132 +58812,6 @@
 ; [ Gomoku Narabe Renju ]
 :gomoku:00000000:4A1D:00000080:FFFFFFFF:Infinite Turn Time
 
-; [ Gondomania (US) ]
-:gondo:00000000:14DB:00000003:FFFFFFFF:Infinite Lives PL1
-:gondo:00000000:14D7:00000099:FFFFFFFF:Infinite Money PL1
-:gondo:00000000:0100:00000020:00000020:Invincibility PL1
-:gondo:00000000:14E2:00000099:FFFFFFFF:Infinite Main W Ammo PL1
-:gondo:00000000:14E4:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL1:Get extra weapon first
-:gondo:00000000:14E6:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL1:Get extra weapon first
-:gondo:00000000:14E8:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL1:Get extra weapon first
-:gondo:00000000:14EA:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL1:Get extra weapon first
-:gondo:00000000:14E1:00000000:FFFFFFFF:Main W always Single fire PL1
-:gondo:00000000:14E1:00000001:FFFFFFFF:Main W always Triple fire PL1
-:gondo:00000000:14E1:00000002:FFFFFFFF:Main W always 6-way  fire PL1
-:gondo:00000000:14E1:00000003:FFFFFFFF:Main W always Single mis. PL1
-:gondo:00000000:14E1:00000004:FFFFFFFF:Main W always Triple mis. PL1
-:gondo:00000000:14E1:00000005:FFFFFFFF:Main W always Laser       PL1
-:gondo:00000000:14E1:00000006:FFFFFFFF:Main W always 5-way sonar PL1
-:gondo:00000000:14E1:00000007:FFFFFFFF:Main W always Big "sonar" PL1
-:gondo:00000001:14E1:00000000:FFFFFFFF:Main W = Single fire Now! PL1
-:gondo:00000001:14E1:00000001:FFFFFFFF:Main W = Triple fire Now! PL1
-:gondo:00000001:14E1:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL1
-:gondo:00000001:14E1:00000003:FFFFFFFF:Main W = Single mis. Now! PL1
-:gondo:00000001:14E1:00000004:FFFFFFFF:Main W = Triple mis. Now! PL1
-:gondo:00000001:14E1:00000005:FFFFFFFF:Main W = Laser       Now! PL1
-:gondo:00000001:14E1:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL1
-:gondo:00000001:14E1:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL1
-:gondo:00000001:14E3:00000000:FFFFFFFF:No extra weapon 1    Now! PL1
-:gondo:00000001:14E3:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL1
-:gondo:00000001:14E3:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL1
-:gondo:00000001:14E3:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL1
-:gondo:00000001:14E3:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL1
-:gondo:00000001:14E3:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL1
-:gondo:00000001:14E3:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL1
-:gondo:00000001:14E3:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL1
-:gondo:00000001:14E5:00000000:FFFFFFFF:No extra weapon 2    Now! PL1
-:gondo:00000001:14E5:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E5:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E5:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E5:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E5:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E5:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E5:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL1:Get extra weapon 1 first
-:gondo:00000001:14E7:00000000:FFFFFFFF:No extra weapon 3    Now! PL1
-:gondo:00000001:14E7:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E7:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E7:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E7:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E7:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E7:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E7:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL1:Get extra weapon 2 first
-:gondo:00000001:14E9:00000000:FFFFFFFF:No extra weapon 4    Now! PL1
-:gondo:00000001:14E9:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL1:Get extra weapon 3 first
-:gondo:00000001:14E9:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL1:Get extra weapon 3 first
-:gondo:00000001:14E9:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL1:Get extra weapon 3 first
-:gondo:00000001:14E9:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL1:Get extra weapon 3 first
-:gondo:00000001:14E9:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL1:Get extra weapon 3 first
-:gondo:00000001:14E9:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL1:Get extra weapon 3 first
-:gondo:00000001:14E9:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL1:Get extra weapon 3 first
-:gondo:00000000:0100:00000008:00000008:Always have the armour    PL1
-:gondo:00000000:0100:00000010:00000010:Always have the jets      PL1
-:gondo:00000001:0100:00000008:00000008:Get the armour       Now! PL1
-:gondo:00000001:0100:00000010:00000010:Get the jets         Now! PL1
-:gondo:00000001:0100:00000000:00000010:Lose the jets       Now! PL1
-:gondo:00000001:0100:00000000:00000008:Lose the armour     Now! PL1
-:gondo:00000000:14E0:00000003:FFFFFFFF:Infinite Lives PL2
-:gondo:00000000:14DC:00000099:FFFFFFFF:Infinite Money PL2
-:gondo:00000000:0128:00000020:00000020:Invincibility PL2
-:gondo:00000000:14EC:00000099:FFFFFFFF:Infinite Main W Ammo PL2
-:gondo:00000000:14EE:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL2:Get extra weapon first
-:gondo:00000000:14F0:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL2:Get extra weapon first
-:gondo:00000000:14F2:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL2:Get extra weapon first
-:gondo:00000000:14F4:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL2:Get extra weapon first
-:gondo:00000000:14EB:00000000:FFFFFFFF:Main W always Single fire PL2
-:gondo:00000000:14EB:00000001:FFFFFFFF:Main W always Triple fire PL2
-:gondo:00000000:14EB:00000002:FFFFFFFF:Main W always 6-way  fire PL2
-:gondo:00000000:14EB:00000003:FFFFFFFF:Main W always Single mis. PL2
-:gondo:00000000:14EB:00000004:FFFFFFFF:Main W always Triple mis. PL2
-:gondo:00000000:14EB:00000005:FFFFFFFF:Main W always Laser       PL2
-:gondo:00000000:14EB:00000006:FFFFFFFF:Main W always 5-way sonar PL2
-:gondo:00000000:14EB:00000007:FFFFFFFF:Main W always Big "sonar" PL2
-:gondo:00000001:14EB:00000000:FFFFFFFF:Main W = Single fire Now! PL2
-:gondo:00000001:14EB:00000001:FFFFFFFF:Main W = Triple fire Now! PL2
-:gondo:00000001:14EB:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL2
-:gondo:00000001:14EB:00000003:FFFFFFFF:Main W = Single mis. Now! PL2
-:gondo:00000001:14EB:00000004:FFFFFFFF:Main W = Triple mis. Now! PL2
-:gondo:00000001:14EB:00000005:FFFFFFFF:Main W = Laser       Now! PL2
-:gondo:00000001:14EB:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL2
-:gondo:00000001:14EB:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL2
-:gondo:00000001:14ED:00000000:FFFFFFFF:No extra weapon 1    Now! PL2
-:gondo:00000001:14ED:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL2
-:gondo:00000001:14ED:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL2
-:gondo:00000001:14ED:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL2
-:gondo:00000001:14ED:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL2
-:gondo:00000001:14ED:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL2
-:gondo:00000001:14ED:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL2
-:gondo:00000001:14ED:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL2
-:gondo:00000001:14EF:00000000:FFFFFFFF:No extra weapon 2    Now! PL2
-:gondo:00000001:14EF:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14EF:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14EF:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14EF:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14EF:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14EF:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14EF:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL2:Get extra weapon 1 first
-:gondo:00000001:14F1:00000000:FFFFFFFF:No extra weapon 3    Now! PL2
-:gondo:00000001:14F1:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F1:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F1:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F1:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F1:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F1:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F1:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL2:Get extra weapon 2 first
-:gondo:00000001:14F3:00000000:FFFFFFFF:No extra weapon 4    Now! PL2
-:gondo:00000001:14F3:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL2:Get extra weapon 3 first
-:gondo:00000001:14F3:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL2:Get extra weapon 3 first
-:gondo:00000001:14F3:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL2:Get extra weapon 3 first
-:gondo:00000001:14F3:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL2:Get extra weapon 3 first
-:gondo:00000001:14F3:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL2:Get extra weapon 3 first
-:gondo:00000001:14F3:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL2:Get extra weapon 3 first
-:gondo:00000001:14F3:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL2:Get extra weapon 3 first
-:gondo:00000000:0128:00000008:00000008:Always have the armour    PL2
-:gondo:00000000:0128:00000010:00000010:Always have the jets      PL2
-:gondo:00000001:0128:00000008:00000008:Get the armour       Now! PL2
-:gondo:00000001:0128:00000010:00000010:Get the jets         Now! PL2
-:gondo:00000001:0128:00000000:00000010:Lose the jets       Now! PL2
-:gondo:00000001:0128:00000000:00000008:Lose the armour     Now! PL2
-
 ; [ Vs. The Goonies ]
 :goonies:00000000:0763:00000063:FFFFFFFF:Infinite Credits
 :goonies:000000A2:0090:00000099:FFFFFFFF:Infinite Time
@@ -95384,132 +95510,6 @@
 :maketrxb:00000001:4FCA:000000E0:FFFFFFFF:Green can eat you
 :maketrxb:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
 :maketrxb:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Makyou Senshi (Japan) ]
-:makyosen:00000000:14DB:00000003:FFFFFFFF:Infinite Lives PL1
-:makyosen:00000000:14D7:00000099:FFFFFFFF:Infinite Money PL1
-:makyosen:00000000:0100:00000020:00000020:Invincibility PL1
-:makyosen:00000000:14E2:00000099:FFFFFFFF:Infinite Main W Ammo PL1
-:makyosen:00000000:14E4:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL1:Get extra weapon first
-:makyosen:00000000:14E6:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL1:Get extra weapon first
-:makyosen:00000000:14E8:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL1:Get extra weapon first
-:makyosen:00000000:14EA:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL1:Get extra weapon first
-:makyosen:00000000:14E1:00000000:FFFFFFFF:Main W always Single fire PL1
-:makyosen:00000000:14E1:00000001:FFFFFFFF:Main W always Triple fire PL1
-:makyosen:00000000:14E1:00000002:FFFFFFFF:Main W always 6-way  fire PL1
-:makyosen:00000000:14E1:00000003:FFFFFFFF:Main W always Single mis. PL1
-:makyosen:00000000:14E1:00000004:FFFFFFFF:Main W always Triple mis. PL1
-:makyosen:00000000:14E1:00000005:FFFFFFFF:Main W always Laser       PL1
-:makyosen:00000000:14E1:00000006:FFFFFFFF:Main W always 5-way sonar PL1
-:makyosen:00000000:14E1:00000007:FFFFFFFF:Main W always Big "sonar" PL1
-:makyosen:00000001:14E1:00000000:FFFFFFFF:Main W = Single fire Now! PL1
-:makyosen:00000001:14E1:00000001:FFFFFFFF:Main W = Triple fire Now! PL1
-:makyosen:00000001:14E1:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL1
-:makyosen:00000001:14E1:00000003:FFFFFFFF:Main W = Single mis. Now! PL1
-:makyosen:00000001:14E1:00000004:FFFFFFFF:Main W = Triple mis. Now! PL1
-:makyosen:00000001:14E1:00000005:FFFFFFFF:Main W = Laser       Now! PL1
-:makyosen:00000001:14E1:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL1
-:makyosen:00000001:14E1:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL1
-:makyosen:00000001:14E3:00000000:FFFFFFFF:No extra weapon 1    Now! PL1
-:makyosen:00000001:14E3:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL1
-:makyosen:00000001:14E3:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL1
-:makyosen:00000001:14E3:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL1
-:makyosen:00000001:14E3:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL1
-:makyosen:00000001:14E3:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL1
-:makyosen:00000001:14E3:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL1
-:makyosen:00000001:14E3:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL1
-:makyosen:00000001:14E5:00000000:FFFFFFFF:No extra weapon 2    Now! PL1
-:makyosen:00000001:14E5:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E5:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E5:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E5:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E5:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E5:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E5:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL1:Get extra weapon 1 first
-:makyosen:00000001:14E7:00000000:FFFFFFFF:No extra weapon 3    Now! PL1
-:makyosen:00000001:14E7:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E7:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E7:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E7:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E7:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E7:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E7:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL1:Get extra weapon 2 first
-:makyosen:00000001:14E9:00000000:FFFFFFFF:No extra weapon 4    Now! PL1
-:makyosen:00000001:14E9:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL1:Get extra weapon 3 first
-:makyosen:00000001:14E9:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL1:Get extra weapon 3 first
-:makyosen:00000001:14E9:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL1:Get extra weapon 3 first
-:makyosen:00000001:14E9:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL1:Get extra weapon 3 first
-:makyosen:00000001:14E9:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL1:Get extra weapon 3 first
-:makyosen:00000001:14E9:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL1:Get extra weapon 3 first
-:makyosen:00000001:14E9:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL1:Get extra weapon 3 first
-:makyosen:00000000:0100:00000008:00000008:Always have the armour    PL1
-:makyosen:00000000:0100:00000010:00000010:Always have the jets      PL1
-:makyosen:00000001:0100:00000008:00000008:Get the armour       Now! PL1
-:makyosen:00000001:0100:00000010:00000010:Get the jets         Now! PL1
-:makyosen:00000001:0100:00000000:00000010:Lose the jets       Now! PL1
-:makyosen:00000001:0100:00000000:00000008:Lose the armour     Now! PL1
-:makyosen:00000000:14E0:00000003:FFFFFFFF:Infinite Lives PL2
-:makyosen:00000000:14DC:00000099:FFFFFFFF:Infinite Money PL2
-:makyosen:00000000:0128:00000020:00000020:Invincibility PL2
-:makyosen:00000000:14EC:00000099:FFFFFFFF:Infinite Main W Ammo PL2
-:makyosen:00000000:14EE:00000099:FFFFFFFF:Infinite Ext W1 Ammo PL2:Get extra weapon first
-:makyosen:00000000:14F0:00000099:FFFFFFFF:Infinite Ext W2 Ammo PL2:Get extra weapon first
-:makyosen:00000000:14F2:00000099:FFFFFFFF:Infinite Ext W3 Ammo PL2:Get extra weapon first
-:makyosen:00000000:14F4:00000099:FFFFFFFF:Infinite Ext W4 Ammo PL2:Get extra weapon first
-:makyosen:00000000:14EB:00000000:FFFFFFFF:Main W always Single fire PL2
-:makyosen:00000000:14EB:00000001:FFFFFFFF:Main W always Triple fire PL2
-:makyosen:00000000:14EB:00000002:FFFFFFFF:Main W always 6-way  fire PL2
-:makyosen:00000000:14EB:00000003:FFFFFFFF:Main W always Single mis. PL2
-:makyosen:00000000:14EB:00000004:FFFFFFFF:Main W always Triple mis. PL2
-:makyosen:00000000:14EB:00000005:FFFFFFFF:Main W always Laser       PL2
-:makyosen:00000000:14EB:00000006:FFFFFFFF:Main W always 5-way sonar PL2
-:makyosen:00000000:14EB:00000007:FFFFFFFF:Main W always Big "sonar" PL2
-:makyosen:00000001:14EB:00000000:FFFFFFFF:Main W = Single fire Now! PL2
-:makyosen:00000001:14EB:00000001:FFFFFFFF:Main W = Triple fire Now! PL2
-:makyosen:00000001:14EB:00000002:FFFFFFFF:Main W = 6-way  fire Now! PL2
-:makyosen:00000001:14EB:00000003:FFFFFFFF:Main W = Single mis. Now! PL2
-:makyosen:00000001:14EB:00000004:FFFFFFFF:Main W = Triple mis. Now! PL2
-:makyosen:00000001:14EB:00000005:FFFFFFFF:Main W = Laser       Now! PL2
-:makyosen:00000001:14EB:00000006:FFFFFFFF:Main W = 5-way sonar Now! PL2
-:makyosen:00000001:14EB:00000007:FFFFFFFF:Main W = Big "sonar" Now! PL2
-:makyosen:00000001:14ED:00000000:FFFFFFFF:No extra weapon 1    Now! PL2
-:makyosen:00000001:14ED:00000081:FFFFFFFF:Ext W1 = Big knife   Now! PL2
-:makyosen:00000001:14ED:00000082:FFFFFFFF:Ext W1 = Small axe   Now! PL2
-:makyosen:00000001:14ED:00000083:FFFFFFFF:Ext W1 = Big axe     Now! PL2
-:makyosen:00000001:14ED:00000084:FFFFFFFF:Ext W1 = Shuriken    Now! PL2
-:makyosen:00000001:14ED:00000085:FFFFFFFF:Ext W1 = Flame balls Now! PL2
-:makyosen:00000001:14ED:00000086:FFFFFFFF:Ext W1 = Grenade     Now! PL2
-:makyosen:00000001:14ED:00000087:FFFFFFFF:Ext W1 = 4-way bomb  Now! PL2
-:makyosen:00000001:14EF:00000000:FFFFFFFF:No extra weapon 2    Now! PL2
-:makyosen:00000001:14EF:00000081:FFFFFFFF:Ext W2 = Big knife   Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14EF:00000082:FFFFFFFF:Ext W2 = Small axe   Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14EF:00000083:FFFFFFFF:Ext W2 = Big axe     Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14EF:00000084:FFFFFFFF:Ext W2 = Shuriken    Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14EF:00000085:FFFFFFFF:Ext W2 = Flame balls Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14EF:00000086:FFFFFFFF:Ext W2 = Grenade     Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14EF:00000087:FFFFFFFF:Ext W2 = 4-way bomb  Now! PL2:Get extra weapon 1 first
-:makyosen:00000001:14F1:00000000:FFFFFFFF:No extra weapon 3    Now! PL2
-:makyosen:00000001:14F1:00000081:FFFFFFFF:Ext W3 = Big knife   Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F1:00000082:FFFFFFFF:Ext W3 = Small axe   Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F1:00000083:FFFFFFFF:Ext W3 = Big axe     Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F1:00000084:FFFFFFFF:Ext W3 = Shuriken    Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F1:00000085:FFFFFFFF:Ext W3 = Flame balls Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F1:00000086:FFFFFFFF:Ext W3 = Grenade     Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F1:00000087:FFFFFFFF:Ext W3 = 4-way bomb  Now! PL2:Get extra weapon 2 first
-:makyosen:00000001:14F3:00000000:FFFFFFFF:No extra weapon 4    Now! PL2
-:makyosen:00000001:14F3:00000081:FFFFFFFF:Ext W4 = Big knife   Now! PL2:Get extra weapon 3 first
-:makyosen:00000001:14F3:00000082:FFFFFFFF:Ext W4 = Small axe   Now! PL2:Get extra weapon 3 first
-:makyosen:00000001:14F3:00000083:FFFFFFFF:Ext W4 = Big axe     Now! PL2:Get extra weapon 3 first
-:makyosen:00000001:14F3:00000084:FFFFFFFF:Ext W4 = Shuriken    Now! PL2:Get extra weapon 3 first
-:makyosen:00000001:14F3:00000085:FFFFFFFF:Ext W4 = Flame balls Now! PL2:Get extra weapon 3 first
-:makyosen:00000001:14F3:00000086:FFFFFFFF:Ext W4 = Grenade     Now! PL2:Get extra weapon 3 first
-:makyosen:00000001:14F3:00000087:FFFFFFFF:Ext W4 = 4-way bomb  Now! PL2:Get extra weapon 3 first
-:makyosen:00000000:0128:00000008:00000008:Always have the armour    PL2
-:makyosen:00000000:0128:00000010:00000010:Always have the jets      PL2
-:makyosen:00000001:0128:00000008:00000008:Get the armour       Now! PL2
-:makyosen:00000001:0128:00000010:00000010:Get the jets         Now! PL2
-:makyosen:00000001:0128:00000000:00000010:Lose the jets       Now! PL2
-:makyosen:00000001:0128:00000000:00000008:Lose the armour     Now! PL2
 
 ; [ Malzak ]
 :malzak:00100000:101C:00003939:FFFFFFFF:Infinite Credits
@@ -203932,7 +203932,7 @@
 ;goldmeda=goldmedb=goldmedl
 ;goldnaxeb1=goldnaxe1=goldnaxe2=goldnaxe3=goldnaxe=goldnaxej=goldnaxeu
 ;goldstar=goldstbl=moonlght
-;gondo=makyosen
+;gondo=gondou=makyosen
 ;goonies~=pc_goons
 ;gorf~=gorfpgm1
 ;gorkans=mrtnt
