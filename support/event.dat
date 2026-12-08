@@ -166,6 +166,7 @@ zerocoin:0:8017:match:ff:00
 demomode:0:8070:match:ff:00
 
 bosco:
+bosco3:
 zerocoin:0:8bc0:match:ff:00
 demomode:0:83ae:match:ff:01
 

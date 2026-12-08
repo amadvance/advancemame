@@ -1901,6 +1901,36 @@
 :ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
 :ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
 
+; [ Bosconian - Star Destroyer (version 5) ]
+:bosco:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
+:bosco:20800000:12FC:00000018:FFFFFFFF:Invincibility
+:bosco:20810000:0F0E:000000C9:FFFFFFFF:Invincibility (2/3)
+:bosco:20810000:0F00:00000002:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
+
+; [ Bosconian - Star Destroyer (version 1, newer) ]
+:bosco1:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
+:bosco1:20800000:12FC:00000018:FFFFFFFF:Invincibility
+:bosco1:20810000:0F0E:000000C9:FFFFFFFF:Invincibility (2/3)
+:bosco1:20810000:0F00:00000002:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
+
+; [ Bosconian - Star Destroyer (version 1, older) ]
+:bosco1o:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
+:bosco1o:20800000:12FC:00000018:FFFFFFFF:Invincibility
+:bosco1o:20810000:0F0E:000000C9:FFFFFFFF:Invincibility (2/3)
+:bosco1o:20810000:0F00:00000002:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
+
+; [ Bosconian - Star Destroyer (Midway, new version) ]
+:boscomd:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
+:boscomd:20800000:1364:00000018:FFFFFFFF:Invincibility
+:boscomd:20810000:0F76:000000C9:FFFFFFFF:Invincibility (2/3)
+:boscomd:20810000:0F68:0000006A:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
+
+; [ Bosconian - Star Destroyer (Midway, old version) ]
+:boscomdo:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
+:boscomdo:20800000:131D:00000018:FFFFFFFF:Invincibility
+:boscomdo:20810000:0F2F:000000C9:FFFFFFFF:Invincibility (2/3)
+:boscomdo:20810000:0F21:00000023:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
+
 ; [ Battlezone (rev 2) ]
 :bzone:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
 :bzone:00000000:00CC:00000006:FFFFFFFF:Infinite Lives
@@ -14963,36 +14993,6 @@
 :borntofi:00000000:0150A:00000006:FFFFFFFF:Infinite Grenades PL2
 :borntofi:00000000:05542:00000000:FFFFFFFF:Infinite Bullets PL2
 :borntofi:00000000:03BB6:00000009:FFFFFFFF:Always Have Free Bullet PL2
-
-; [ Bosconian (new version) ]
-:bosco:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
-:bosco:20800000:12FC:00000018:FFFFFFFF:Invincibility
-:bosco:20810000:0F0E:000000C9:FFFFFFFF:Invincibility (2/3)
-:bosco:20810000:0F00:00000002:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
-
-; [ Bosconian (Midway, new version) ]
-:boscomd:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
-:boscomd:20800000:1364:00000018:FFFFFFFF:Invincibility
-:boscomd:20810000:0F76:000000C9:FFFFFFFF:Invincibility (2/3)
-:boscomd:20810000:0F68:0000006A:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
-
-; [ Bosconian (Midway, old version) ]
-:boscomdo:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
-:boscomdo:20800000:131D:00000018:FFFFFFFF:Invincibility
-:boscomdo:20810000:0F2F:000000C9:FFFFFFFF:Invincibility (2/3)
-:boscomdo:20810000:0F21:00000023:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
-
-; [ Bosconian (old version) ]
-:boscoo:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
-:boscoo:20800000:12FC:00000018:FFFFFFFF:Invincibility
-:boscoo:20810000:0F0E:000000C9:FFFFFFFF:Invincibility (2/3)
-:boscoo:20810000:0F00:00000002:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
-
-; [ Bosconian (older version) ]
-:boscoo2:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
-:boscoo2:20800000:12FC:00000018:FFFFFFFF:Invincibility
-:boscoo2:20810000:0F0E:000000C9:FFFFFFFF:Invincibility (2/3)
-:boscoo2:20810000:0F00:00000002:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
 
 ; [ Botanic ]
 :botanic:00000000:7004:00000009:FFFFFFFF:Infinite Credits
@@ -203781,7 +203781,7 @@
 ;bonzeado=bonzeadu=bonzeadv=jigkmgri
 ;boogwina=boogwing
 ;bootcamp=combasc=combascb=combasct=combascj
-;bosco=boscomd=boscomdo=boscoo=boscoo2
+;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
 ;bottom9=bottom9n~=mstadium
 ;bouldash=bouldshj
 ;boxyboy=soukobdx
