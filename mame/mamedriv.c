@@ -7634,7 +7634,7 @@ const game_driver * const drivers[] =
 	DRIVER( lastforte )	/* (c) 1994 */
 	DRIVER( lastfortg )	/* (c) 1994 */
 	DRIVER( toride2g )	/* (c) 1994 */
-	DRIVER( torid2gg )	/* (c) 1994 */
+	DRIVER( toride2gg )	/* (c) 1994 */
 	DRIVER( gunmast )	/* (c) 1994 */
 	DRIVER( daitorid )	/* (c) 1995 */
 	DRIVER( dokyusei )	/* (c) 1995 Make Software / Elf / Media Trading */
