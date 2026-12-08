@@ -107206,10 +107206,10 @@
 :motofren:00000000:FFE36D:00000064:FFFFFFFF:Infinite Time
 :motofren:00010000:FFE36F:0000001E:FFFFFFFF:Infinite Time (2/2)
 
-; [ Moto Frenzy (Field Test Version) ]
-:motofrft:00000000:FF8277:0000001B:FFFFFFFF:Infinite Credits
-:motofrft:00000000:FFE36D:00000064:FFFFFFFF:Infinite Time
-:motofrft:00010000:FFE36F:0000001E:FFFFFFFF:Infinite Time (2/2)
+; [ Moto Frenzy (Field Test Version, Jul 17, 1992) ]
+:motofrenft:00000000:FF8277:0000001B:FFFFFFFF:Infinite Credits
+:motofrenft:00000000:FFE36D:00000064:FFFFFFFF:Infinite Time
+:motofrenft:00010000:FFE36F:0000001E:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Moto Frenzy (Mini Deluxe) ]
 :motofrmd:00000000:FF8267:00000012:FFFFFFFF:Infinite Credits
@@ -107217,9 +107217,9 @@
 :motofrmd:00010000:FFE3F3:0000001E:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Moto Frenzy (Mini Deluxe Field Test Version) ]
-:motomdft:00000000:FF8267:0000001B:FFFFFFFF:Infinite Credits
-:motomdft:00000000:FFE501:00000064:FFFFFFFF:Infinite Time
-:motomdft:00010000:FFE503:0000001E:FFFFFFFF:Infinite Time (2/2)
+:motofrenmf:00000000:FF8267:0000001B:FFFFFFFF:Infinite Credits
+:motofrenmf:00000000:FFE501:00000064:FFFFFFFF:Infinite Time
+:motofrenmf:00010000:FFE503:0000001E:FFFFFFFF:Infinite Time (2/2)
 
 ; [ MotoRace USA ]
 :motorace:00000000:E70D:00000001:FFFFFFFF:Rank always set to 1st
