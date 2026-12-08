@@ -182,6 +182,7 @@ zerocoin:0:040028:match:ff:00
 demomode:0:040042:match:80:00
 
 centiped:
+centiped3:
 ; This game takes more than a second to register a coin.
 zerocoin:0:00c8:match:ff:00
 demomode:0:0086:match:ff:00

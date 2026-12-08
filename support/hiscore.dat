@@ -7710,9 +7710,9 @@ ccboot2:
 
 ;*******centiped.c
 centipb2:
-centipd2:
+centiped2:
 centiped:
-centtime:
+centiped3:
 0:000b:0f:10:01
 0:0023:0f:04:12
 
