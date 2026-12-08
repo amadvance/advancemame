@@ -126,7 +126,8 @@ const game_driver * const drivers[] =
 	DRIVER( pengoa )	/* 834-0386 (c) 1982 Sega */
 	DRIVER( pengoj )	/* 834-0386 (c) 1982 Sega */
 	DRIVER( pengoc )	/* 834-0386 (c) 1982 Sega */
-	DRIVER( pengob )	/* bootleg */
+	DRIVER( pengob )	/* Sega 315-5010 */
+	DRIVER( pengojbl )	/* bootleg */
 	DRIVER( penta )		/* bootleg */
 	DRIVER( jrpacmbl )	/* bootleg on Pengo HW */
 
@@ -1529,6 +1530,7 @@ const game_driver * const drivers[] =
 	DRIVER( sichuan2 )	/* (c) 1989 Tamtex */
 	DRIVER( sichuan2a )	/* (c) 1989 Tamtex */
 	DRIVER( shisen )	/* (c) 1989 Tamtex */
+	DRIVER( shisena )	/* (c) 1989 Tamtex */
 	DRIVER( matchit )	/* (c) 1989 Tamtex */
 	DRIVER( matchitb )	/* (c) 1989 Tamtex */
 	/* M90 */

@@ -155682,7 +155682,7 @@ Hardware / Support : Ann Vonckx, Bill Remer
 $end
 
 
-$info=pengo,pengoja,pengoa,pengob,pengoj,pengoc,
+$info=pengo,pengoja,pengoa,pengob,pengoj,pengoc,pengojbl,
 $bio
 
 Pengo (c) 10/1982 Sega.
@@ -192944,7 +192944,7 @@ Narration : Kaneto Shiozawa
 $end
 
 
-$info=shisen,
+$info=shisen,shisena,
 $bio
 
 Shisensho - Joshiryo-Hen (c) 1989 Tamtex.

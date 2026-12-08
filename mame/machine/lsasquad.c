@@ -3,9 +3,6 @@
 #include "driver.h"
 #include "cpu/z80/z80.h"
 
-/* coin inputs are inverted in storming */
-int lsasquad_invertcoin;
-
 static int sound_nmi_enable, pending_nmi, sound_pending, sound_cmd, sound_result;
 
 static void nmi_callback(int param)
@@ -159,7 +156,7 @@ READ8_HANDLER(lsasquad_mcu_status_r)
 	if (!main_sent) res |= 0x01;
 	if (!mcu_sent) res |= 0x02;
 
-	return res ^ lsasquad_invertcoin;
+	return res;
 }
 
 READ8_HANDLER(daikaiju_mcu_status_r)
