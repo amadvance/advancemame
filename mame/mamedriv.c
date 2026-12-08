@@ -8023,7 +8023,7 @@ const game_driver * const drivers[] =
 	DRIVER( drmicro )	/* (c) 1983 Sanritsu */
 	DRIVER( appoooh )	/* (c) 1984 Sega,  made by Sanritsu */
 	DRIVER( robowres )	/* (c) 1986 Sega */
-	DRIVER( robowrb )	/* bootleg */
+	DRIVER( robowresb )	/* bootleg */
 	DRIVER( bankp )		/* (c) 1984 Sega,  made by Sanritsu */
 	DRIVER( combh )		/* (c) 1987 Sega / Sanritsu */
 	DRIVER( mjkjidai )	/* (c) 1986 Sanritsu */

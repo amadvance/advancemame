@@ -146947,21 +146947,21 @@
 :robotronyo:00000000:0BE28:00000008:FFFFFFFF:Infinite Lives PL2
 
 ; [ Robo Wres 2001 (bootleg) ]
-:robowrb:00000000:E02B:00000063:FFFFFFFF:Infinite Credits
-:robowrb:00010001:E023:00000003:FFFFFFFF:Infinite Credits (2/2)
-:robowrb:00100000:E093:0000FFFF:FFFFFFFF:Infinite Time
-:robowrb:00210000:E095:00090509:FFFFFFFF:Infinite Time (2/2)
-:robowrb:00000301:E0A8:00000063:FFFFFFFF:Select Starting Round:Set on technic select screen
-:robowrb:00100000:E17B:00000005:FFFFFFFF:Infinite Energy PL1
-:robowrb:00100001:E17B:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:robowrb:00200000:E1A3:00030000:FFFFFFFF:Infinite Power PL1:Enable to use SKY-HI
-:robowrb:00200000:E1A3:00000000:FFFFFFFF:Always No Power PL1
-:robowrb:00000000:E181:00000000:FFFFFFFF:Rapid Fire PL1
-:robowrb:00100000:E1FB:00000005:FFFFFFFF:Infinite Energy PL2
-:robowrb:00100001:E1FB:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:robowrb:00200000:E223:00030000:FFFFFFFF:Infinite Power PL2:Enable to use SKY-HI
-:robowrb:00200000:E223:00000000:FFFFFFFF:Always No Power PL2
-:robowrb:00000000:E201:00000000:FFFFFFFF:Rapid Fire PL2
+:robowresb:00000000:E02B:00000063:FFFFFFFF:Infinite Credits
+:robowresb:00010001:E023:00000003:FFFFFFFF:Infinite Credits (2/2)
+:robowresb:00100000:E093:0000FFFF:FFFFFFFF:Infinite Time
+:robowresb:00210000:E095:00090509:FFFFFFFF:Infinite Time (2/2)
+:robowresb:00000301:E0A8:00000063:FFFFFFFF:Select Starting Round:Set on technic select screen
+:robowresb:00100000:E17B:00000005:FFFFFFFF:Infinite Energy PL1
+:robowresb:00100001:E17B:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:robowresb:00200000:E1A3:00030000:FFFFFFFF:Infinite Power PL1:Enable to use SKY-HI
+:robowresb:00200000:E1A3:00000000:FFFFFFFF:Always No Power PL1
+:robowresb:00000000:E181:00000000:FFFFFFFF:Rapid Fire PL1
+:robowresb:00100000:E1FB:00000005:FFFFFFFF:Infinite Energy PL2
+:robowresb:00100001:E1FB:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:robowresb:00200000:E223:00030000:FFFFFFFF:Infinite Power PL2:Enable to use SKY-HI
+:robowresb:00200000:E223:00000000:FFFFFFFF:Always No Power PL2
+:robowresb:00000000:E201:00000000:FFFFFFFF:Rapid Fire PL2
 
 ; [ Robo Wres 2001 ]
 :robowres:00000000:E02B:00000063:FFFFFFFF:Infinite Credits
@@ -204327,7 +204327,7 @@
 ;robocop=robocopb=robocopj=robocopw~=(robocopu=robocpu0) (max credits value only difference so far)
 ;robokidj2=robokidj~=robokid
 ;robotron=robotronyo
-;robowres=robowrb
+;robowres=robowresb
 ;rockn=rockna
 ;rockragea=rockrage=rockragej
 ;rocnrope=rocnropk
