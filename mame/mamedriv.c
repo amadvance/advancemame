@@ -240,8 +240,6 @@ const game_driver * const drivers[] =
 	DRIVER( racknrol )	/* Status (Senko Kit) */
 	DRIVER( hexpool )	/* Status (Senko Kit) */
 	DRIVER( trvchlng )	/* Senko */
-	DRIVER( luctoday )	/* 1980 Sigma */
-	DRIVER( chewing )	/* ?? unknown */
 
 	/* Has some similarities with Moon Cresta but Board is very different */
 	DRIVER( rockclim )	/* (c)1981 Taito */
