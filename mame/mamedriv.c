@@ -8395,9 +8395,9 @@ const game_driver * const drivers[] =
 	DRIVER( smotor )
 	DRIVER( pokerout )
 	DRIVER( ampoker2 )	/* (c) 198? Novomatic */
-	DRIVER( ampokr2a )	/* (c) 198? Novomatic */
-	DRIVER( ampokr2b )	/* (c) 198? Novomatic */
-	DRIVER( ampokr2c )	/* (c) 198? Novomatic */
+	DRIVER( ampkr2b3 )	/* (c) 198? Novomatic */
+	DRIVER( ampkr2b2 )	/* (c) 198? Novomatic */
+	DRIVER( pkrdewin )	/* (c) 198? Novomatic */
 	DRIVER( lucky8 )	/* (c) 1989 Falcon */
 	DRIVER( starspnr )	/* (c) 1982? ACE */
 	DRIVER( comg239 )	/* (c) 1985 Casino Electronics Inc. */
