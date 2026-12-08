@@ -1954,6 +1954,21 @@
 :bzonec:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
 :bzonec:00000000:00BC:00000000:FFFFFFFF:No Homing Missiles
 
+; [ Cameltry (World, YM2610) ]
+:cameltry:00000000:102333:00000009:FFFFFFFF:Infinite Credits
+:cameltry:00000000:106686:00000009:FFFFFFFF:Infinite Time
+:cameltry:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
+
+; [ Cameltry (Japan, YM2610) ]
+:cameltryj:00000000:102333:00000009:FFFFFFFF:Infinite Credits
+:cameltryj:00000000:106686:00000009:FFFFFFFF:Infinite Time
+:cameltryj:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
+
+; [ Cameltry (US, alt sound) ]
+:camltrua:00000000:102333:00000009:FFFFFFFF:Infinite Credits
+:camltrua:00000000:106686:00000009:FFFFFFFF:Infinite Time
+:camltrua:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
+
 ; [ Caterpillar (bootleg of Centipede) ]
 :caterplr:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :caterplr:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -19378,21 +19393,6 @@
 :calspeed:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :calspeed:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :calspeed:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Cameltry (Japan) ]
-:cameltrj:00000000:102333:00000009:FFFFFFFF:Infinite Credits
-:cameltrj:00000000:106686:00000009:FFFFFFFF:Infinite Time
-:cameltrj:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
-
-; [ Cameltry (US) ]
-:cameltry:00000000:102333:00000009:FFFFFFFF:Infinite Credits
-:cameltry:00000000:106686:00000009:FFFFFFFF:Infinite Time
-:cameltry:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
-
-; [ Cameltry (US, alt sound) ]
-:camltrua:00000000:102333:00000009:FFFFFFFF:Infinite Credits
-:camltrua:00000000:106686:00000009:FFFFFFFF:Infinite Time
-:camltrua:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Cannon Dancer (Japan) ]
 :candance:00000000:201035:00000009:FFFFFFFF:Infinite Credits
@@ -203815,7 +203815,7 @@
 ;cadash=cadashf=cadashi=cadashj=cadashu
 ;calorie=calorieb
 ;calspeda=calspeed (unchecked relationship)
-;cameltrj=cameltry=camltrua
+;cameltryj=cameltry=cameltryu=camltrua
 ;canbprot=canyon
 ;candance=osman
 ;cannonb=cannonb2

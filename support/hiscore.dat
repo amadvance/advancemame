@@ -5534,7 +5534,7 @@ ddragn2u:
 
 ;CamelTry clones
 camltrua:
-cameltrj:
+cameltryj:
 0:106c9e:244:35:44
 0:1066b0:3e:06:00
 0:105430:4:00:00
@@ -10034,6 +10034,7 @@ spacedx:
 
 ;********taito_f2.c
 cameltry:
+cameltryu:
 ;*note cant see highscore table in cameltry so its commented out
 ;cameltru: 
 0:106c9e:244:35:44
