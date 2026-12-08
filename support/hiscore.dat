@@ -7053,7 +7053,7 @@ cbdash:
 0:23:3:88:01
 
 ;*********tetrisp2.c (tetris plus 2(JAPAN))
-teplus2j:
+tetrisp2j:
 tetrisp2:
 0:10dfb7:b3:01:00
 0:10e065:1:01:01
