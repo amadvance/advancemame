@@ -5117,11 +5117,11 @@ const game_driver * const drivers[] =
 	DRIVER( esckids )	/* GX975 (c) 1991 (Asia) */
 	DRIVER( esckidsj )	/* GX975 (c) 1991 (Japan) */
 	DRIVER( vendetta )	/* GX081 (c) 1991 (World) */
-	DRIVER( vendetao )	/* GX081 (c) 1991 (World) */
-	DRIVER( vendet2p )	/* GX081 (c) 1991 (World) */
-	DRIVER( vendetas )	/* GX081 (c) 1991 (Asia) */
-	DRIVER( vendtaso )	/* GX081 (c) 1991 (Asia) */
-	DRIVER( vendettj )	/* GX081 (c) 1991 (Japan) */
+	DRIVER( vendettar )	/* GX081 (c) 1991 (World) */
+	DRIVER( vendetta2pw )	/* GX081 (c) 1991 (World) */
+	DRIVER( vendetta2pu )	/* GX081 (c) 1991 (Asia) */
+	DRIVER( vendetta2pd )	/* GX081 (c) 1991 (Asia) */
+	DRIVER( vendetta2pp )	/* GX081 (c) 1991 (Japan) */
 	DRIVER( mogura )	/* GX141 (c) 1991 */
 	DRIVER( wecleman )	/* GX602 (c) 1986 */
 	DRIVER( weclemana )	/* GX602 (c) 1986 */
