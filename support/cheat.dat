@@ -107385,8 +107385,8 @@
 :mplanets:00000000:12F0:00000000:FFFFFFFF:Invincibility
 
 ; [ Mad Planets (UK) ]
-:mplanuk:00000000:1315:00000006:FFFFFFFF:Infinite Lives
-:mplanuk:00000000:12FB:00000000:FFFFFFFF:Invincibility
+:mplanetsuk:00000000:1315:00000006:FFFFFFFF:Infinite Lives
+:mplanetsuk:00000000:12FB:00000000:FFFFFFFF:Invincibility
 
 ; [ Bio-hazard Battle (Mega Play) ]
 :mp_bio:02000000:0068FF:00000009:FFFFFFFF:Infinite Credits
@@ -204123,7 +204123,7 @@
 ;mp_gaxe2~=mt_gaxe2
 ;mp_sonic~=mt_soni2~=mt_sonia=mt_sonic
 ;mpatrol=mpatrolw
-;mplanuk~mplanets
+;mplanetsuk~mplanets
 ;mrdo=mrdofix=mrdot=mrlo=mrdu=yankeedo~mrdoy
 ;mrkougar=mrkougb=mrkougb2=mrkougar2
 ;mrviking=mrvikingj
