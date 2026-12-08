@@ -7086,6 +7086,7 @@ const game_driver * const drivers[] =
 
 	/* Gaelco 2D games */
 	DRIVER( mastboy )	/* (c) 1987 - No Ref on the PCB */
+	DRIVER( mastboya )	/* (c) 1987 - No Ref on the PCB */
 	DRIVER( mastboyi )	/* (c) 1987 - No Ref on the PCB */
 	DRIVER( xorwldms )
 	DRIVER( xorworld )	/* (c) 1990 - prototype */
