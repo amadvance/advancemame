@@ -5218,8 +5218,8 @@ const game_driver * const drivers[] =
 	DRIVER( xexexa )	/* GX067 (c) 1991 (AAA) */
 	DRIVER( xexexj )	/* GX067 (c) 1991 (Japan) */
 	DRIVER( asterix )	/* GX068 (c) 1992 (World) */
-	DRIVER( astrxeac )	/* GX068 (c) 1992 (World) */
-	DRIVER( astrxeaa )	/* GX068 (c) 1992 (World) */
+	DRIVER( asterixeac )	/* GX068 (c) 1992 (World) */
+	DRIVER( asterixeaa )	/* GX068 (c) 1992 (World) */
 	DRIVER( gijoe )		/* GX069 (c) 1991 (World) */
 	DRIVER( gijoeu )	/* GX069 (c) 1991 (US) */
 	DRIVER( gijoej )	/* GX069 (c) 1991 (Japan) */
