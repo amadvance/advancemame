@@ -4315,6 +4315,7 @@ const game_driver * const drivers[] =
 	/* they run on Sega System 16 video hardware */
 	DRIVER( logicpro )	/* (c) 1996 Deniam */
 	DRIVER( croquis )	/* (c) 1996 Deniam (Germany) */
+	DRIVER( croquisg )	/* (c) 1996 Deniam (Germany) */
 	DRIVER( karianx )	/* (c) 1996 Deniam */
 	DRIVER( logicpr2 )	/* (c) 1997 Deniam (Japan) */
 
