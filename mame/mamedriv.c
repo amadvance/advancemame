@@ -5037,8 +5037,8 @@ const game_driver * const drivers[] =
 	DRIVER( contraj1 )	/* bootleg */
 	DRIVER( gryzor1 )	/* GX633 (c) 1987 */
 	DRIVER( combatsc )	/* GX611 (c) 1988 */
-	DRIVER( combasct )	/* GX611 (c) 1987 */
-	DRIVER( combascj )	/* GX611 (c) 1987 (Japan) */
+	DRIVER( combatsct )	/* GX611 (c) 1987 */
+	DRIVER( combatscj )	/* GX611 (c) 1987 (Japan) */
 	DRIVER( bootcamp )	/* GX611 (c) 1987 */
 	DRIVER( combascb )	/* bootleg */
 	DRIVER( rockrage )	/* GX620 (c) 1986 (World?) */
