@@ -6450,7 +6450,7 @@ const game_driver * const drivers[] =
 	DRIVER( mouser )	/* UPL-83001 (c) 1983 */
 	DRIVER( mouserc )	/* UPL-83001 (c) 1983 */
 	DRIVER( nova2001 )	/* UPL-83005 (c) 1983 */
-	DRIVER( nov2001u )	/* UPL-83005 (c) [1983] + Universal license */
+	DRIVER( nova2001u )	/* UPL-83005 (c) [1983] + Universal license */
 	DRIVER( ninjakun )	/* UPL-84003 (c) 1984 Taito Corporation */
 	DRIVER( raiders5 )	/* UPL-85004 (c) 1985 */
 	DRIVER( raidrs5t )
