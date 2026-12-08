@@ -39995,7 +39995,7 @@ Buttons : 2
 $end
 
 
-$info=commando,commandu,
+$info=commando,commandou,
 $bio
 
 Commando (c) 05/1985 Capcom.
@@ -190536,7 +190536,7 @@ Z80 Program rom written by : K. Saeki
 $end
 
 
-$info=commandj,
+$info=commandoj,
 $bio
 
 Senjou no Ookami (c) 05/1985 Capcom.
