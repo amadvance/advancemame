@@ -176,6 +176,7 @@
 #include "machine/konppc.h"
 #include "vidhrdw/voodoo.h"
 #include "machine/timekpr.h"
+#include "machine/x76f041.h"
 #include "sound/rf5c400.h"
 
 
@@ -458,6 +459,9 @@ VIDEO_UPDATE( hornet_2board )
 	K037122_tile_draw(bitmap, cliprect);
 }
 
+/* the X76F041 security eeprom is fitted only on the sets that provide its content */
+static int has_x76f041;
+
 static READ32_HANDLER( sysreg_r )
 {
 	UINT32 r = 0;
@@ -478,6 +482,8 @@ static READ32_HANDLER( sysreg_r )
 		if (!(mem_mask & 0x000000ff))
 		{
 			r |= 0xf7;
+			if (has_x76f041)	/* EEPDO */
+				r |= x76f041_sda_read(0) << 3;
 		}
 	}
 	else if (offset == 1)
@@ -493,12 +499,17 @@ static READ32_HANDLER( sysreg_r )
 static WRITE32_HANDLER( sysreg_w )
 {
 	if( offset == 0 ) {
+		if (!(mem_mask & 0x000000ff) && has_x76f041)	/* System Register 0, EEPCS */
+			x76f041_cs_write(0, (data >> 6) & 1);
 		return;
 	}
 	if( offset == 1 )
 	{
-		if (!(mem_mask & 0xff000000))
+		if (!(mem_mask & 0xff000000) && has_x76f041)	/* System Register 1 */
 		{
+			x76f041_rst_write(0, (data >> 26) & 1);
+			x76f041_sda_write(0, (data >> 25) & 1);
+			x76f041_scl_write(0, (data >> 24) & 1);
 		}
 		if (!(mem_mask & 0x000000ff))
 		{
@@ -857,6 +868,9 @@ static MACHINE_RESET( hornet )
 
 	if (memory_region(REGION_USER5))
 		memory_set_bankptr(5, memory_region(REGION_USER5));
+
+	if (has_x76f041)
+		x76f041_reset(0);
 }
 
 static MACHINE_DRIVER_START( hornet )
@@ -923,7 +937,21 @@ static MACHINE_RESET( hornet_2board )
 
 	if (memory_region(REGION_USER5))
 		memory_set_bankptr(5, memory_region(REGION_USER5));
+
+	if (has_x76f041)
+		x76f041_reset(0);
 }
+
+static MACHINE_DRIVER_START( nbapbp )
+	MDRV_IMPORT_FROM(hornet)
+	/*
+	 * The revision B program polls the DSP in a handshake with timeouts of
+	 * about 100us, at boot and at every frame. With the default interleave the
+	 * PowerPC reaches the timeouts in its timeslice before the DSP answers,
+	 * and the game stops with error 2 or waits forever for a frame.
+	 */
+	MDRV_INTERLEAVE(100)
+MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( hornet_2board )
 
@@ -974,6 +1002,7 @@ static DRIVER_INIT( hornet )
 	timer_adjust(m68k_timer, TIME_IN_MSEC(1000.0/(44100.0/128.0)), 0, TIME_IN_MSEC(1000.0/(44100.0/128.0)));
 
 	timekeeper_init(0, TIMEKEEPER_M48T58, backup_ram);
+	has_x76f041 = 0;
 
 	ppc403_install_spu_tx_dma_handler(jamma_w, jamma_wdata);
 	ppc403_install_spu_rx_dma_handler(jamma_r, jamma_rdata);
@@ -992,6 +1021,7 @@ static DRIVER_INIT( hornet_2board )
 	timer_adjust(m68k_timer, TIME_IN_MSEC(1000.0/(44100.0/128.0)), 0, TIME_IN_MSEC(1000.0/(44100.0/128.0)));
 
 	timekeeper_init(0, TIMEKEEPER_M48T58, backup_ram);
+	has_x76f041 = 0;
 
 	ppc403_install_spu_tx_dma_handler(jamma_w, jamma_wdata);
 	ppc403_install_spu_rx_dma_handler(jamma_r, jamma_rdata);
@@ -1053,6 +1083,10 @@ static DRIVER_INIT(nbapbp)
 
 	voodoo_version = 0;
 	init_hornet();
+
+	/* the program reads the region from the security eeprom */
+	x76f041_init(0, memory_region(REGION_USER4));
+	has_x76f041 = 1;
 }
 
 static DRIVER_INIT(sscope)
@@ -1247,7 +1281,34 @@ ROM_START(gradius4)
         ROM_LOAD( "837a10.14p",   0x400000, 0x400000, CRC(1419cad2) SHA1(a6369a5c29813fa51e8246d0c091736f32994f3d) )
 ROM_END
 
-ROM_START(nbapbp)
+ROM_START( nbapbp )
+	ROM_REGION32_BE(0x200000, REGION_USER1, 0)	/* PowerPC program */
+        ROM_LOAD16_WORD_SWAP( "778b01.27p",   0x000000, 0x200000, CRC(8dca96b5) SHA1(7dfa38c4be6c3547ee9c7ad104282510e205ab37) )
+
+	ROM_REGION32_BE(0x800000, REGION_USER2, 0)	/* Data roms */
+        ROM_LOAD32_WORD_SWAP( "778a04.16t",   0x000000, 0x400000, CRC(62c70132) SHA1(405aed149fc51e0adfa3ace3c644e47d53cf1ee3) )
+        ROM_LOAD32_WORD_SWAP( "778a05.14t",   0x000002, 0x400000, CRC(03249803) SHA1(f632a5f1dfa0a8500407214df0ec8d98ce09bc2b) )
+
+	ROM_REGION32_BE(0x1000000, REGION_USER5, 0)	/* CG Board texture roms */
+        ROM_LOAD32_WORD_SWAP( "778a14.32u",   0x000002, 0x400000, CRC(db0c278d) SHA1(bb9884b6cdcdb707fff7e56e92e2ede062abcfd3) )
+        ROM_LOAD32_WORD_SWAP( "778a13.24u",   0x000000, 0x400000, CRC(47fda9cc) SHA1(4aae01c1f1861b4b12a3f9de6b39eb4d11a9736b) )
+        ROM_LOAD32_WORD_SWAP( "778a16.32v",   0x800002, 0x400000, CRC(6c0f46ea) SHA1(c6b9fbe14e13114a91a5925a0b46496260539687) )
+        ROM_LOAD32_WORD_SWAP( "778a15.24v",   0x800000, 0x400000, CRC(d176ad0d) SHA1(2be755dfa3f60379d396734809bbaaaad49e0db5) )
+
+	ROM_REGION(0x80000, REGION_CPU2, 0)		/* 68K Program */
+        ROM_LOAD16_WORD_SWAP( "778a08.7s",    0x000000, 0x080000, CRC(6259b4bf) SHA1(d0c38870495c9a07984b4b85e736d6477dd44832) )
+
+	ROM_REGION(0x1000000, REGION_SOUND1, 0)		/* PCM sample roms */
+        ROM_LOAD( "778a09.16p",   0x000000, 0x400000, CRC(e8c6fd93) SHA1(dd378b67b3b7dd932e4b39fbf4321e706522247f) )
+        ROM_LOAD( "778a10.14p",   0x400000, 0x400000, CRC(c6a0857b) SHA1(976734ba56460fcc090619fbba043a3d888c4f4e) )
+        ROM_LOAD( "778a11.12p",   0x800000, 0x400000, CRC(40199382) SHA1(bee268adf9b6634a4f6bb39278ecd02f2bdcb1f4) )
+        ROM_LOAD( "778a12.9p",    0xc00000, 0x400000, CRC(27d0c724) SHA1(48e48cbaea6db0de8c3471a2eda6faaa16eed46e) )
+
+	ROM_REGION(0x224, REGION_USER4, 0)		/* security eeprom */
+        ROM_LOAD( "security_eeprom_uab", 0x000000, 0x000224, BAD_DUMP CRC(bdef9a1f) SHA1(9f47efeac272362be0e1a999c71df6b07ed76e8d) )
+ROM_END
+
+ROM_START( nbaatwa )
 	ROM_REGION32_BE(0x200000, REGION_USER1, 0)	/* PowerPC program */
         ROM_LOAD16_WORD_SWAP( "778a01.27p",   0x000000, 0x200000, CRC(e70019ce) SHA1(8b187b6e670fdc88771da08a56685cd621b139dc) )
 
@@ -1269,10 +1330,14 @@ ROM_START(nbapbp)
         ROM_LOAD( "778a10.14p",   0x400000, 0x400000, CRC(c6a0857b) SHA1(976734ba56460fcc090619fbba043a3d888c4f4e) )
         ROM_LOAD( "778a11.12p",   0x800000, 0x400000, CRC(40199382) SHA1(bee268adf9b6634a4f6bb39278ecd02f2bdcb1f4) )
         ROM_LOAD( "778a12.9p",    0xc00000, 0x400000, CRC(27d0c724) SHA1(48e48cbaea6db0de8c3471a2eda6faaa16eed46e) )
+
+	ROM_REGION(0x224, REGION_USER4, 0)		/* security eeprom */
+        ROM_LOAD( "security_eeprom_eaa", 0x000000, 0x000224, BAD_DUMP CRC(7edf223c) SHA1(9af4fd4f042d65edb1294e76e02ab41881f1ee28) )
 ROM_END
 
 GAME( 1998, gradius4,	0,		hornet,			hornet,	gradius4,	ROT0,	"Konami",	"Gradius 4: Fukkatsu", GAME_IMPERFECT_SOUND )
-GAME( 1998, nbapbp,		0,		hornet,			hornet,	nbapbp,		ROT0,	"Konami",	"NBA Play By Play", GAME_IMPERFECT_SOUND )
+GAME( 1998, nbapbp,		0,		nbapbp,			hornet,	nbapbp,		ROT0,	"Konami",	"NBA Play By Play (ver UAB)", GAME_IMPERFECT_SOUND )
+GAME( 1998, nbaatwa,		nbapbp,		hornet,			hornet,	nbapbp,		ROT0,	"Konami",	"NBA All The Way (ver EAA)", GAME_IMPERFECT_SOUND )
 GAME( 2000, sscope,		0,		hornet_2board,	hornet,	sscope,		ROT0,	"Konami",	"Silent Scope (ver UAD, Ver 1.33)", GAME_IMPERFECT_SOUND|GAME_NOT_WORKING )
 GAME( 2000, sscopeab,		sscope,		hornet_2board,	hornet,	sscope,		ROT0,	"Konami",	"Silent Scope (ver AAB, Ver 1.20)", GAME_IMPERFECT_SOUND|GAME_NOT_WORKING )
 GAME( 2000, sscopeaa,	sscope, hornet_2board,	hornet,	sscope,		ROT0,	"Konami",	"Silent Scope (ver AAA, Ver 1.00)", GAME_IMPERFECT_SOUND|GAME_NOT_WORKING )
