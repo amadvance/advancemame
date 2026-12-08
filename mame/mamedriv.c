@@ -2228,9 +2228,9 @@ const game_driver * const drivers[] =
 	DRIVER( tigerhb2 )	/* bootleg but (c) 1985 Taito Corporation */
 	DRIVER( slapfigh )	/* TP-??? */
 	DRIVER( slapfiga )	/* TP-??? */
-	DRIVER( slapbtjp )	/* bootleg but (c) 1986 Taito Corporation */
-	DRIVER( slapbtuk )	/* bootleg but (c) 1986 Taito Corporation */
-	DRIVER( slapfgtr )	/* bootleg */
+	DRIVER( slapfighb1 )	/* bootleg but (c) 1986 Taito Corporation */
+	DRIVER( slapfighb2 )	/* bootleg but (c) 1986 Taito Corporation */
+	DRIVER( slapfighb3 )	/* bootleg */
 	DRIVER( alcon )		/* TP-??? */
 	DRIVER( grdian )	/* A68 (c) 1986 Taito Corporation */
 	DRIVER( getstarj )	/* A68 (c) 1986 Taito Corporation */
