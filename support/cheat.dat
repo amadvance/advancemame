@@ -124638,14 +124638,14 @@
 :mystwarru:00000000:409446:00000002:FFFFFFFF:Invincibility PL4:Use this when you are flickering
 
 ; [ Mazer Blazer (set 2) ]
-:mzrblzra:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:mzrblzra:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:mazerblaa:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Nagano Winter Olympics '98 (GX720 EAA) ]
 :nagano98:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204079,7 +204079,7 @@
 ;v4mated=matinga   (unchecked relationship)
 ;maxf_102=maxforce
 ;mayumi~=mjkjidai
-;mazerbla=mzrblzra     (unchecked relationship)
+;mazerbla=mazerblaa     (unchecked relationship)
 ;mbomberj=slammast~(mbombrd=mbombrdj)
 ;mchampdxa~=mchampdx
 ;mechatt=mechattu

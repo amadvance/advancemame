@@ -6418,7 +6418,7 @@ const game_driver * const drivers[] =
 
 	/* Stern 'Mazer Blazer hardware' games */
 	DRIVER( mazerbla )
-	DRIVER( mzrblzra )
+	DRIVER( mazerblaa )
 	DRIVER( greatgun )
 
 	/* Other Stern */
