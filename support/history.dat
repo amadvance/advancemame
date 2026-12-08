@@ -83100,7 +83100,7 @@ PC [MS Windows] ("Gradius Deluxe Pack")
 $end
 
 
-$info=grdius3e,
+$info=gradius3,
 $bio
 
 Gradius III (c) 12/1989 Konami.
@@ -83250,7 +83250,7 @@ Sharp X68000
 $end
 
 
-$info=gradius3,grdius3a,
+$info=gradius3,gradius3ja,gradius3a,
 $bio
 
 Gradius III - Densetsu Kara Shinwa-e (c) 1989 Konami.
