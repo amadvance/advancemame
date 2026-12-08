@@ -65117,85 +65117,85 @@
 :hcastle:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Akuma-Jou Dracula (Japan version P) ]
-:hcastlej:00000000:1F13:00000059:FFFFFFFF:Infinite Time
-:hcastlej:00000000:080C:00000010:FFFFFFFF:Infinite Energy
-:hcastlej:00000000:1012:000000FF:FFFFFFFF:Invincibility
-:hcastlej:00000000:0819:00000099:FFFFFFFF:Infinite Hearts
-:hcastlej:00000001:080F:00000001:FFFFFFFF:Finish this Stage Now!
-:hcastlej:00100000:18F4:00000000:00001010:Rapid Fire:Turn it OFF on the name entry screen
-:hcastlej:00000000:1010:00000000:FFFFFFFF:Weapon always Wip
-:hcastlej:00000000:1010:00000001:FFFFFFFF:Weapon always Hammer
-:hcastlej:00000000:1010:00000002:FFFFFFFF:Weapon always Sword
-:hcastlej:00000001:1010:00000000:FFFFFFFF:Change weapon to Wip Now!
-:hcastlej:00000001:1010:00000001:FFFFFFFF:Change weapon to Hammer Now!
-:hcastlej:00000001:1010:00000002:FFFFFFFF:Change weapon to Sword Now!
-:hcastlej:00000001:1E99:00000000:FFFFFFFF:Item Window empty Now!
-:hcastlej:00000001:1E99:00000001:FFFFFFFF:Item Window = Bomb Now!
-:hcastlej:00000001:1E99:00000002:FFFFFFFF:Item Window = Fire Now!
-:hcastlej:00000001:1E99:00000003:FFFFFFFF:Item Window = Boomerang Now!
-:hcastlej:00000001:1E99:00000004:FFFFFFFF:Item Window = Cross Now!
-:hcastlej:00000001:1E99:00000005:FFFFFFFF:Item Window = Clock Now!
-:hcastlej:60000000:0000:00000000:00000000:[ The Select current level can be    ]
-:hcastlej:60000000:0000:00000000:00000000:[ enabled on the intro screen it     ]
-:hcastlej:60000000:0000:00000000:00000000:[ doesn't work if enabled on the     ]
-:hcastlej:60000000:0000:00000000:00000000:[ title screen.                      ]
-:hcastlej:00000301:0806:00000005:FFFFFFFF:Select current level
-:hcastlej:00000303:0806:00000005:FFFFFFFF:Select next level
-:hcastlej:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:akumajou:00000000:1F13:00000059:FFFFFFFF:Infinite Time
+:akumajou:00000000:080C:00000010:FFFFFFFF:Infinite Energy
+:akumajou:00000000:1012:000000FF:FFFFFFFF:Invincibility
+:akumajou:00000000:0819:00000099:FFFFFFFF:Infinite Hearts
+:akumajou:00000001:080F:00000001:FFFFFFFF:Finish this Stage Now!
+:akumajou:00100000:18F4:00000000:00001010:Rapid Fire:Turn it OFF on the name entry screen
+:akumajou:00000000:1010:00000000:FFFFFFFF:Weapon always Wip
+:akumajou:00000000:1010:00000001:FFFFFFFF:Weapon always Hammer
+:akumajou:00000000:1010:00000002:FFFFFFFF:Weapon always Sword
+:akumajou:00000001:1010:00000000:FFFFFFFF:Change weapon to Wip Now!
+:akumajou:00000001:1010:00000001:FFFFFFFF:Change weapon to Hammer Now!
+:akumajou:00000001:1010:00000002:FFFFFFFF:Change weapon to Sword Now!
+:akumajou:00000001:1E99:00000000:FFFFFFFF:Item Window empty Now!
+:akumajou:00000001:1E99:00000001:FFFFFFFF:Item Window = Bomb Now!
+:akumajou:00000001:1E99:00000002:FFFFFFFF:Item Window = Fire Now!
+:akumajou:00000001:1E99:00000003:FFFFFFFF:Item Window = Boomerang Now!
+:akumajou:00000001:1E99:00000004:FFFFFFFF:Item Window = Cross Now!
+:akumajou:00000001:1E99:00000005:FFFFFFFF:Item Window = Clock Now!
+:akumajou:60000000:0000:00000000:00000000:[ The Select current level can be    ]
+:akumajou:60000000:0000:00000000:00000000:[ enabled on the intro screen it     ]
+:akumajou:60000000:0000:00000000:00000000:[ doesn't work if enabled on the     ]
+:akumajou:60000000:0000:00000000:00000000:[ title screen.                      ]
+:akumajou:00000301:0806:00000005:FFFFFFFF:Select current level
+:akumajou:00000303:0806:00000005:FFFFFFFF:Select next level
+:akumajou:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Haunted Castle (version K) ]
-:hcastleo:00000000:1F13:00000059:FFFFFFFF:Infinite Time
-:hcastleo:00000000:080C:00000010:FFFFFFFF:Infinite Energy
-:hcastleo:00000000:1012:000000FF:FFFFFFFF:Invincibility
-:hcastleo:00000000:0819:00000099:FFFFFFFF:Infinite Hearts
-:hcastleo:00000001:080F:00000001:FFFFFFFF:Finish this Stage Now!
-:hcastleo:00100000:18F4:00000000:00001010:Rapid Fire:Turn it OFF on the name entry screen
-:hcastleo:00000000:1010:00000000:FFFFFFFF:Weapon always Wip
-:hcastleo:00000000:1010:00000001:FFFFFFFF:Weapon always Hammer
-:hcastleo:00000000:1010:00000002:FFFFFFFF:Weapon always Sword
-:hcastleo:00000001:1010:00000000:FFFFFFFF:Change weapon to Wip Now!
-:hcastleo:00000001:1010:00000001:FFFFFFFF:Change weapon to Hammer Now!
-:hcastleo:00000001:1010:00000002:FFFFFFFF:Change weapon to Sword Now!
-:hcastleo:00000001:1E99:00000000:FFFFFFFF:Item Window empty Now!
-:hcastleo:00000001:1E99:00000001:FFFFFFFF:Item Window = Bomb Now!
-:hcastleo:00000001:1E99:00000002:FFFFFFFF:Item Window = Fire Now!
-:hcastleo:00000001:1E99:00000003:FFFFFFFF:Item Window = Boomerang Now!
-:hcastleo:00000001:1E99:00000004:FFFFFFFF:Item Window = Cross Now!
-:hcastleo:00000001:1E99:00000005:FFFFFFFF:Item Window = Clock Now!
-:hcastleo:60000000:0000:00000000:00000000:[ The Select current level can be    ]
-:hcastleo:60000000:0000:00000000:00000000:[ enabled on the intro screen it     ]
-:hcastleo:60000000:0000:00000000:00000000:[ doesn't work if enabled on the     ]
-:hcastleo:60000000:0000:00000000:00000000:[ title screen.                      ]
-:hcastleo:00000301:0806:00000005:FFFFFFFF:Select current level
-:hcastleo:00000303:0806:00000005:FFFFFFFF:Select next level
-:hcastleo:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:hcastlek:00000000:1F13:00000059:FFFFFFFF:Infinite Time
+:hcastlek:00000000:080C:00000010:FFFFFFFF:Infinite Energy
+:hcastlek:00000000:1012:000000FF:FFFFFFFF:Invincibility
+:hcastlek:00000000:0819:00000099:FFFFFFFF:Infinite Hearts
+:hcastlek:00000001:080F:00000001:FFFFFFFF:Finish this Stage Now!
+:hcastlek:00100000:18F4:00000000:00001010:Rapid Fire:Turn it OFF on the name entry screen
+:hcastlek:00000000:1010:00000000:FFFFFFFF:Weapon always Wip
+:hcastlek:00000000:1010:00000001:FFFFFFFF:Weapon always Hammer
+:hcastlek:00000000:1010:00000002:FFFFFFFF:Weapon always Sword
+:hcastlek:00000001:1010:00000000:FFFFFFFF:Change weapon to Wip Now!
+:hcastlek:00000001:1010:00000001:FFFFFFFF:Change weapon to Hammer Now!
+:hcastlek:00000001:1010:00000002:FFFFFFFF:Change weapon to Sword Now!
+:hcastlek:00000001:1E99:00000000:FFFFFFFF:Item Window empty Now!
+:hcastlek:00000001:1E99:00000001:FFFFFFFF:Item Window = Bomb Now!
+:hcastlek:00000001:1E99:00000002:FFFFFFFF:Item Window = Fire Now!
+:hcastlek:00000001:1E99:00000003:FFFFFFFF:Item Window = Boomerang Now!
+:hcastlek:00000001:1E99:00000004:FFFFFFFF:Item Window = Cross Now!
+:hcastlek:00000001:1E99:00000005:FFFFFFFF:Item Window = Clock Now!
+:hcastlek:60000000:0000:00000000:00000000:[ The Select current level can be    ]
+:hcastlek:60000000:0000:00000000:00000000:[ enabled on the intro screen it     ]
+:hcastlek:60000000:0000:00000000:00000000:[ doesn't work if enabled on the     ]
+:hcastlek:60000000:0000:00000000:00000000:[ title screen.                      ]
+:hcastlek:00000301:0806:00000005:FFFFFFFF:Select current level
+:hcastlek:00000303:0806:00000005:FFFFFFFF:Select next level
+:hcastlek:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Akuma-Jou Dracula (Japan version N) ]
-:hcastljo:00000000:1F13:00000059:FFFFFFFF:Infinite Time
-:hcastljo:00000000:080C:00000010:FFFFFFFF:Infinite Energy
-:hcastljo:00000000:1012:000000FF:FFFFFFFF:Invincibility
-:hcastljo:00000000:0819:00000099:FFFFFFFF:Infinite Hearts
-:hcastljo:00000001:080F:00000001:FFFFFFFF:Finish this Stage Now!
-:hcastljo:00100000:18F4:00000000:00001010:Rapid Fire:Turn it OFF on the name entry screen
-:hcastljo:00000000:1010:00000000:FFFFFFFF:Weapon always Wip
-:hcastljo:00000000:1010:00000001:FFFFFFFF:Weapon always Hammer
-:hcastljo:00000000:1010:00000002:FFFFFFFF:Weapon always Sword
-:hcastljo:00000001:1010:00000000:FFFFFFFF:Change weapon to Wip Now!
-:hcastljo:00000001:1010:00000001:FFFFFFFF:Change weapon to Hammer Now!
-:hcastljo:00000001:1010:00000002:FFFFFFFF:Change weapon to Sword Now!
-:hcastljo:00000001:1E99:00000000:FFFFFFFF:Item Window empty Now!
-:hcastljo:00000001:1E99:00000001:FFFFFFFF:Item Window = Bomb Now!
-:hcastljo:00000001:1E99:00000002:FFFFFFFF:Item Window = Fire Now!
-:hcastljo:00000001:1E99:00000003:FFFFFFFF:Item Window = Boomerang Now!
-:hcastljo:00000001:1E99:00000004:FFFFFFFF:Item Window = Cross Now!
-:hcastljo:00000001:1E99:00000005:FFFFFFFF:Item Window = Clock Now!
-:hcastljo:60000000:0000:00000000:00000000:[ The Select current level can be    ]
-:hcastljo:60000000:0000:00000000:00000000:[ enabled on the intro screen it     ]
-:hcastljo:60000000:0000:00000000:00000000:[ doesn't work if enabled on the     ]
-:hcastljo:60000000:0000:00000000:00000000:[ title screen.                      ]
-:hcastljo:00000301:0806:00000005:FFFFFFFF:Select current level
-:hcastljo:00000303:0806:00000005:FFFFFFFF:Select next level
-:hcastljo:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:akumajoun:00000000:1F13:00000059:FFFFFFFF:Infinite Time
+:akumajoun:00000000:080C:00000010:FFFFFFFF:Infinite Energy
+:akumajoun:00000000:1012:000000FF:FFFFFFFF:Invincibility
+:akumajoun:00000000:0819:00000099:FFFFFFFF:Infinite Hearts
+:akumajoun:00000001:080F:00000001:FFFFFFFF:Finish this Stage Now!
+:akumajoun:00100000:18F4:00000000:00001010:Rapid Fire:Turn it OFF on the name entry screen
+:akumajoun:00000000:1010:00000000:FFFFFFFF:Weapon always Wip
+:akumajoun:00000000:1010:00000001:FFFFFFFF:Weapon always Hammer
+:akumajoun:00000000:1010:00000002:FFFFFFFF:Weapon always Sword
+:akumajoun:00000001:1010:00000000:FFFFFFFF:Change weapon to Wip Now!
+:akumajoun:00000001:1010:00000001:FFFFFFFF:Change weapon to Hammer Now!
+:akumajoun:00000001:1010:00000002:FFFFFFFF:Change weapon to Sword Now!
+:akumajoun:00000001:1E99:00000000:FFFFFFFF:Item Window empty Now!
+:akumajoun:00000001:1E99:00000001:FFFFFFFF:Item Window = Bomb Now!
+:akumajoun:00000001:1E99:00000002:FFFFFFFF:Item Window = Fire Now!
+:akumajoun:00000001:1E99:00000003:FFFFFFFF:Item Window = Boomerang Now!
+:akumajoun:00000001:1E99:00000004:FFFFFFFF:Item Window = Cross Now!
+:akumajoun:00000001:1E99:00000005:FFFFFFFF:Item Window = Clock Now!
+:akumajoun:60000000:0000:00000000:00000000:[ The Select current level can be    ]
+:akumajoun:60000000:0000:00000000:00000000:[ enabled on the intro screen it     ]
+:akumajoun:60000000:0000:00000000:00000000:[ doesn't work if enabled on the     ]
+:akumajoun:60000000:0000:00000000:00000000:[ title screen.                      ]
+:akumajoun:00000301:0806:00000005:FFFFFFFF:Select current level
+:akumajoun:00000303:0806:00000005:FFFFFFFF:Select next level
+:akumajoun:00000000:18CC:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Hyper Crash (version D) ]
 :hcrash:00000000:80F76:00000099:FFFFFFFF:Infinite Credits
@@ -203918,7 +203918,7 @@
 ;hardhead=hardheadb=pop_hh
 ;hardyard=hardyard10
 ;hbarrel=hbarrelua
-;hcastle=hcastleo=hcastlej=hcastljo
+;hcastle=hcastlek=akumajou=akumajoun
 ;helifira=helifire
 ;hellfire1a~hellfire
 ;herbiedk~hncholms~huncholy

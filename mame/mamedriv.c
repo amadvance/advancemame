@@ -5059,9 +5059,9 @@ const game_driver * const drivers[] =
 	DRIVER( bladestl )	/* GX797 (c) 1987 */
 	DRIVER( bladestle )	/* GX797 (c) 1987 */
 	DRIVER( hcastle )	/* GX768 (c) 1988 */
-	DRIVER( hcastleo )	/* GX768 (c) 1988 */
-	DRIVER( hcastlej )	/* GX768 (c) 1988 (Japan) */
-	DRIVER( hcastljo )	/* GX768 (c) 1988 (Japan) */
+	DRIVER( hcastlek )	/* GX768 (c) 1988 */
+	DRIVER( akumajou )	/* GX768 (c) 1988 (Japan) */
+	DRIVER( akumajoun )	/* GX768 (c) 1988 (Japan) */
 	DRIVER( ajax )		/* GX770 (c) 1987 */
 	DRIVER( typhoon )	/* GX770 (c) 1987 */
 	DRIVER( ajaxj )		/* GX770 (c) 1987 (Japan) */
