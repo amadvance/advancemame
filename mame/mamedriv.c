@@ -4986,7 +4986,7 @@ const game_driver * const drivers[] =
 	DRIVER( wizzquza )	/* (c) 1985 Zilec-Zenitone */
 	DRIVER( mastkin )	/* (c) 1988 Du Tech */
 	DRIVER( rocnrope )	/* GX364 (c) 1983 */
-	DRIVER( rocnropk )	/* GX364 (c) 1983 + Kosuka */
+	DRIVER( rocnropek )	/* GX364 (c) 1983 + Kosuka */
 	DRIVER( circusc )	/* GX380 (c) 1984 */
 	DRIVER( circusc3 )	/* GX380 (c) 1984 */
 	DRIVER( circusc4 )	/* GX380 (c) 1984 */
