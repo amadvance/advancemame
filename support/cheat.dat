@@ -94048,31 +94048,31 @@
 :kungfub2:00000000:E2E6:00000000:FFFFFFFF:No Boomerangs
 :kungfub2:00010000:E2E7:00000000:FFFFFFFF:No Boomerangs
 
-; [ Kung-Fu Master (Data East) ]
-:kungfud:00000022:E004:00000005:FFFFFFFF:Infinite Time
-:kungfud:00000000:E084:00000006:FFFFFFFF:Infinite Lives
-:kungfud:00000044:E709:0000003F:FFFFFFFF:Infinite Energy
-:kungfud:60000000:0000:00000000:00000000:[See the Dip Switch Menu to enable]
-:kungfud:60000000:0000:00000000:00000000:[Invincibility.                   ]
-:kungfud:00000020:E2E2:00000000:FFFFFFFF:Always one hit to kill boss
-:kungfud:60000000:0000:00000000:00000000:[The knifethrowers can still hit  ]
-:kungfud:60000000:0000:00000000:00000000:[you if you are face to face with ]
-:kungfud:60000000:0000:00000000:00000000:[them.                            ]
-:kungfud:00000000:E32B:00000000:FFFFFFFF:Disable the knifethrowers
-:kungfud:00010000:E32C:00000000:FFFFFFFF:Disable the knifethrowers (2/3)
-:kungfud:00010000:E32D:00000000:FFFFFFFF:Disable the knifethrowers (3/3)
-:kungfud:00000044:E576:000000FF:FFFFFFFF:Only 1 butterfly on Floor #4
-:kungfud:00000000:E380:00000000:FFFFFFFF:No pottery on Floor #2
-:kungfud:00010000:E381:00000000:FFFFFFFF:No pottery on Floor #2 (2/5)
-:kungfud:00010000:E382:00000000:FFFFFFFF:No pottery on Floor #2 (3/5)
-:kungfud:00010000:E384:00000000:FFFFFFFF:No pottery on Floor #2 (4/5)
-:kungfud:00010000:E385:00000000:FFFFFFFF:No pottery on Floor #2 (5/5)
-:kungfud:60000000:0000:00000000:00000000:[Use the No Boomerangs cheat]
-:kungfud:60000000:0000:00000000:00000000:[on Floor #2 ONLY           ]
-:kungfud:00000000:E2E6:00000000:FFFFFFFF:No Boomerangs
-:kungfud:00010000:E2E7:00000000:FFFFFFFF:No Boomerangs
+; [ Kung-Fu Master (US) ]
+:kungfumd:00000022:E004:00000005:FFFFFFFF:Infinite Time
+:kungfumd:00000000:E084:00000006:FFFFFFFF:Infinite Lives
+:kungfumd:00000044:E709:0000003F:FFFFFFFF:Infinite Energy
+:kungfumd:60000000:0000:00000000:00000000:[See the Dip Switch Menu to enable]
+:kungfumd:60000000:0000:00000000:00000000:[Invincibility.                   ]
+:kungfumd:00000020:E2E2:00000000:FFFFFFFF:Always one hit to kill boss
+:kungfumd:60000000:0000:00000000:00000000:[The knifethrowers can still hit  ]
+:kungfumd:60000000:0000:00000000:00000000:[you if you are face to face with ]
+:kungfumd:60000000:0000:00000000:00000000:[them.                            ]
+:kungfumd:00000000:E32B:00000000:FFFFFFFF:Disable the knifethrowers
+:kungfumd:00010000:E32C:00000000:FFFFFFFF:Disable the knifethrowers (2/3)
+:kungfumd:00010000:E32D:00000000:FFFFFFFF:Disable the knifethrowers (3/3)
+:kungfumd:00000044:E576:000000FF:FFFFFFFF:Only 1 butterfly on Floor #4
+:kungfumd:00000000:E380:00000000:FFFFFFFF:No pottery on Floor #2
+:kungfumd:00010000:E381:00000000:FFFFFFFF:No pottery on Floor #2 (2/5)
+:kungfumd:00010000:E382:00000000:FFFFFFFF:No pottery on Floor #2 (3/5)
+:kungfumd:00010000:E384:00000000:FFFFFFFF:No pottery on Floor #2 (4/5)
+:kungfumd:00010000:E385:00000000:FFFFFFFF:No pottery on Floor #2 (5/5)
+:kungfumd:60000000:0000:00000000:00000000:[Use the No Boomerangs cheat]
+:kungfumd:60000000:0000:00000000:00000000:[on Floor #2 ONLY           ]
+:kungfumd:00000000:E2E6:00000000:FFFFFFFF:No Boomerangs
+:kungfumd:00010000:E2E7:00000000:FFFFFFFF:No Boomerangs
 
-; [ Kung-Fu Master ]
+; [ Kung-Fu Master (World) ]
 :kungfum:00000022:E004:00000005:FFFFFFFF:Infinite Time
 :kungfum:00000000:E084:00000006:FFFFFFFF:Infinite Lives
 :kungfum:00000044:E709:0000003F:FFFFFFFF:Infinite Energy
@@ -204014,7 +204014,7 @@
 ;kram=krama=krame
 ;ktiger2=tcobra2=tcobra2u
 ;kuhga=vaportra=vaportru
-;kungfub=kungfub2=kungfud=kungfum=spartanx
+;kungfub=kungfub2=kungfumd=kungfum=spartanx
 ;kungfut=kungfuta (Different Comment due to door codes being different (different objects behind doors), locations the same though)
 ;kuniokub=kuniokun=renegade
 ;kurikina~=(kurikinj=kurikint=kurikinu) [DIP SWITCH COMMENT + CREDIT DIFFERENCES]

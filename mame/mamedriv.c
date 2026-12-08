@@ -1467,7 +1467,7 @@ const game_driver * const drivers[] =
 	/* M62 */
 	DRIVER( bkungfu )
 	DRIVER( kungfum )	/* (c) 1984 */
-	DRIVER( kungfud )	/* (c) 1984 + Data East license */
+	DRIVER( kungfumd )	/* (c) 1984 + Data East license */
 	DRIVER( spartanx )	/* (c) 1984 (Japan) */
 	DRIVER( kungfub )	/* bootleg */
 	DRIVER( kungfub2 )	/* bootleg */
