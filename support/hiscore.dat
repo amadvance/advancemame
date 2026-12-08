@@ -8344,7 +8344,7 @@ finalizr:
 
 ;********firetrap.c
 ;firetrap:              game doesn't work yet
-firetpbl:
+firetrapbl:
 0:ca47:5d:02:18
 
 ;********flkatck.c
