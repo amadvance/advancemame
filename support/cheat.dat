@@ -57909,19 +57909,19 @@
 :gangonta:00000000:201058:00000002:FFFFFFFF:Always Have Speed Up
 
 ; [ Gang Wars (bootleg) ]
-:gangwarb:00000000:43062:00000059:FFFFFFFF:Infinite Time
-:gangwarb:00000000:43408:00000003:FFFFFFFF:Infinite Lives PL1
-:gangwarb:00000000:4062A:000000FA:FFFFFFFF:Infinite Energy PL1
-:gangwarb:00000000:43430:00000002:FFFFFFFF:Infinite Upgrade Points PL1
-:gangwarb:00000000:4063E:0000001E:FFFFFFFF:Invincibility PL1
-:gangwarb:00010000:4063B:00000001:00000001:Invincibility PL1 (2/2)
-:gangwarb:00000000:43409:00000003:FFFFFFFF:Infinite Lives PL2
-:gangwarb:00000000:4066A:000000FA:FFFFFFFF:Infinite Energy PL2
-:gangwarb:00000000:43431:00000002:FFFFFFFF:Infinite Upgrade Points PL2
-:gangwarb:00000000:4067E:0000001E:FFFFFFFF:Invincibility PL2
-:gangwarb:00010000:4067B:00000001:00000001:Invincibility PL2 (2/2)
+:gangwarsb:00000000:43062:00000059:FFFFFFFF:Infinite Time
+:gangwarsb:00000000:43408:00000003:FFFFFFFF:Infinite Lives PL1
+:gangwarsb:00000000:4062A:000000FA:FFFFFFFF:Infinite Energy PL1
+:gangwarsb:00000000:43430:00000002:FFFFFFFF:Infinite Upgrade Points PL1
+:gangwarsb:00000000:4063E:0000001E:FFFFFFFF:Invincibility PL1
+:gangwarsb:00010000:4063B:00000001:00000001:Invincibility PL1 (2/2)
+:gangwarsb:00000000:43409:00000003:FFFFFFFF:Infinite Lives PL2
+:gangwarsb:00000000:4066A:000000FA:FFFFFFFF:Infinite Energy PL2
+:gangwarsb:00000000:43431:00000002:FFFFFFFF:Infinite Upgrade Points PL2
+:gangwarsb:00000000:4067E:0000001E:FFFFFFFF:Invincibility PL2
+:gangwarsb:00010000:4067B:00000001:00000001:Invincibility PL2 (2/2)
 
-; [ Gang Wars (US) ]
+; [ Gang Wars ]
 :gangwars:00000000:43062:00000059:FFFFFFFF:Infinite Time
 :gangwars:00000000:43408:00000003:FFFFFFFF:Infinite Lives PL1
 :gangwars:00000000:4062A:000000FA:FFFFFFFF:Infinite Energy PL1
@@ -203852,7 +203852,7 @@
 ;galspnbl~hotpinbl
 ;galxwars2=galxwars=galxwarst=starw
 ;gangonta=prtytime
-;gangwarb=gangwars
+;gangwarsb=gangwars=gangwarsu
 ;gardia~gardiab
 ;garou=garouh=garoup
 ;gaunt22p1=gaunt22pg=gaunt22p~=(gaunt2=gaunt2g) {difference is that 2 player versions don't need the yellow and green cheats)
