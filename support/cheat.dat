@@ -141226,7 +141226,7 @@
 :pzloop2j:00000000:FF98D4:00000007:FFFFFFFF:Always Have Black Ball
 :pzloop2j:00010000:FF98F8:00000007:FFFFFFFF:Always Have Black Ball (2/2)
 
-; [ Quiz & Dragons (US 920701) ]
+; [ Quiz & Dragons: Capcom Quiz Game (USA 920701) ]
 :qad:00000000:FFE477:00000005:FFFFFFFF:Infinite Vitality PL1
 :qad:00000000:FFE479:00000005:FFFFFFFF:Infinite Vitality PL2
 :qad:000000E6:FFE004:31000000:FFFFFFFF:Display the Correct Answer:Correct Answer
@@ -141261,20 +141261,20 @@
 :qad:00000001:FF7FC1:0000000D:FFFFFFFF:Quiz cat. - Television
 :qad:00000001:FF7FC1:000000FF:FFFFFFFF:Quiz cat. - Miscellaneous
 
-; [ Quiz & Dragons (Japan 940921) ]
-:qadj:00000000:FF81A7:00000005:FFFFFFFF:Infinite Vitality PL1
-:qadj:00000000:FF82A7:00000005:FFFFFFFF:Infinite Vitality PL2
-:qadj:60000000:000000:00000000:00000000:[Watch out for these values ]
-:qadj:60000000:000000:00000000:00000000:[   10=1, 20=2, 40=3, 80=4  ]
-:qadj:00000006:FFB698:00000000:FFFFFFFF:Watch me for good answer
-:qadj:00000001:FF8C0D:00000001:FFFFFFFF:Good answer ends quiz Now!
-:qadj:00000000:FF8CCE:00000001:FFFFFFFF:Always make 1 step
-:qadj:00000000:FF8CCE:00000002:FFFFFFFF:Always make 2 steps
-:qadj:00000000:FF8CCE:00000003:FFFFFFFF:Always make 3 steps
-:qadj:00000000:FF8CCE:00000004:FFFFFFFF:Always make 4 steps
-:qadj:00000000:FF8CCE:00000005:FFFFFFFF:Always make 5 steps
-:qadj:00000000:FF8CCE:00000006:FFFFFFFF:Always make 6 steps
-:qadj:00000000:FF8CCE:00000032:FFFFFFFF:Always make 50 steps
+; [ Quiz & Dragons: Capcom Quiz Game (Japan Resale Ver. 940921) ]
+:qadjr:00000000:FF81A7:00000005:FFFFFFFF:Infinite Vitality PL1
+:qadjr:00000000:FF82A7:00000005:FFFFFFFF:Infinite Vitality PL2
+:qadjr:60000000:000000:00000000:00000000:[Watch out for these values ]
+:qadjr:60000000:000000:00000000:00000000:[   10=1, 20=2, 40=3, 80=4  ]
+:qadjr:00000006:FFB698:00000000:FFFFFFFF:Watch me for good answer
+:qadjr:00000001:FF8C0D:00000001:FFFFFFFF:Good answer ends quiz Now!
+:qadjr:00000000:FF8CCE:00000001:FFFFFFFF:Always make 1 step
+:qadjr:00000000:FF8CCE:00000002:FFFFFFFF:Always make 2 steps
+:qadjr:00000000:FF8CCE:00000003:FFFFFFFF:Always make 3 steps
+:qadjr:00000000:FF8CCE:00000004:FFFFFFFF:Always make 4 steps
+:qadjr:00000000:FF8CCE:00000005:FFFFFFFF:Always make 5 steps
+:qadjr:00000000:FF8CCE:00000006:FFFFFFFF:Always make 6 steps
+:qadjr:00000000:FF8CCE:00000032:FFFFFFFF:Always make 50 steps
 
 ; [ QB-3 (prototype) ]
 :qb3:20800000:2161:00000058:FFFFFFFF:Invincibility
