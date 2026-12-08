@@ -4353,6 +4353,13 @@
 :hdrivair:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :hdrivair:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
+; [ Head Panic (ver. 0117, 17/01/2000) ]
+:hedpanic:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
+:hedpanic:00000000:101C7C:0000000A:FFFFFFFF:Infinite Lives PL1
+:hedpanic:00000000:100993:00000002:FFFFFFFF:Invincibility PL1
+:hedpanic:00000000:101C70:0000000A:FFFFFFFF:Infinite Lives PL2
+:hedpanic:00000000:100994:00000002:FFFFFFFF:Invincibility PL2
+
 ; [ Heavy Smash (Europe version -2) ]
 :hvysmsh:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :hvysmsh:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -59195,13 +59202,6 @@
 :heberpop:00000001:30B406:00000025:FFFFFFFF:Next Left Face = Man with sunglasses Now! PL2
 :heberpop:00000001:30B406:00000026:FFFFFFFF:Next Left Face = Green Fish Now! PL2
 :heberpop:00000001:30B406:00000027:FFFFFFFF:Next Left Face = Duck wearing helmet Now! PL2
-
-; [ Head Panic (ver. 0315, 15/03/2000) ]
-:hedpanic:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
-:hedpanic:00000000:101C7C:0000000A:FFFFFFFF:Infinite Lives PL1
-:hedpanic:00000000:100993:00000002:FFFFFFFF:Invincibility PL1
-:hedpanic:00000000:101C70:0000000A:FFFFFFFF:Infinite Lives PL2
-:hedpanic:00000000:100994:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Heiankyo Alien ]
 :heiankyo:00000000:8475:00000003:FFFFFFFF:Infinite Lives PL1

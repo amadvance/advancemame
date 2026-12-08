@@ -2986,6 +2986,7 @@ realbrk:
 
 ;*******head panic(Korea?)(By Firebrand)
 hedpanic:
+hedpanicf:
 0:10a840:28:00:40
 0:10a840:28:00:40 
 
