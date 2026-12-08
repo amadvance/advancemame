@@ -6046,6 +6046,22 @@
 :shadfrce:00010000:1F251F:00000000:00000004:Rapid Fire PL2 (3/4)
 :shadfrce:00010000:1F251F:00000000:00000005:Rapid Fire PL2 (4/4)
 
+; [ Shanghai III (World) ]
+:shangha3:60000000:000000:00000000:00000000:[ Codes - Cooperative players or 1 player individual game ]
+:shangha3:60000000:000000:00000000:00000000:[ ie. The Single Timer Game.                              ]
+:shangha3:00000000:30252D:00000080:FFFFFFFF:Infinite Time
+:shangha3:00000000:307B99:00000003:FFFFFFFF:Infinite 'Help' items PL1
+:shangha3:00000000:307B9D:00000003:FFFFFFFF:Infinite 'Peep' items PL1
+:shangha3:00000000:307BA1:00000003:FFFFFFFF:Infinite 'Time' items PL1
+:shangha3:00000000:307B9B:00000003:FFFFFFFF:Infinite 'Help' items PL2
+:shangha3:00000000:307B9F:00000003:FFFFFFFF:Infinite 'Peep' items PL2
+:shangha3:00000000:307BA3:00000003:FFFFFFFF:Infinite 'Time' items PL2
+:shangha3:60000000:000000:00000000:00000000:[ Codes - Competitive players. ie. The Double Timer Game. ]
+:shangha3:00000000:30239B:00000060:FFFFFFFF:Infinite Time PL1
+:shangha3:00000001:30239B:00000001:FFFFFFFF:Time Over Now! PL1
+:shangha3:00000000:3026BF:00000060:FFFFFFFF:Infinite Time PL2
+:shangha3:00000001:3026BF:00000001:FFFFFFFF:Time Over Now! PL2
+
 ; [ Shanghai (World) ]
 :shanghai:00000000:2157:000000F0:FFFFFFFF:Infinite Time
 :shanghai:00000000:20D8:00000003:FFFFFFFF:Infinite Help PL1
@@ -164839,22 +164855,6 @@
 :shangha2:00010000:1B00:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
 :shangha2:00000000:18E9:00000003:FFFFFFFF:Infinite Help PL2
 :shangha2:00010000:1B01:00000003:FFFFFFFF:Infinite Help PL2 (2/2)
-
-; [ Shanghai III (Japan) ]
-:shangha3:60000000:000000:00000000:00000000:[ Codes - Cooperative players or 1 player individual game ]
-:shangha3:60000000:000000:00000000:00000000:[ ie. The Single Timer Game.                              ]
-:shangha3:00000000:30252D:00000080:FFFFFFFF:Infinite Time
-:shangha3:00000000:307B99:00000003:FFFFFFFF:Infinite 'Help' items PL1
-:shangha3:00000000:307B9D:00000003:FFFFFFFF:Infinite 'Peep' items PL1
-:shangha3:00000000:307BA1:00000003:FFFFFFFF:Infinite 'Time' items PL1
-:shangha3:00000000:307B9B:00000003:FFFFFFFF:Infinite 'Help' items PL2
-:shangha3:00000000:307B9F:00000003:FFFFFFFF:Infinite 'Peep' items PL2
-:shangha3:00000000:307BA3:00000003:FFFFFFFF:Infinite 'Time' items PL2
-:shangha3:60000000:000000:00000000:00000000:[ Codes - Competitive players. ie. The Double Timer Game. ]
-:shangha3:00000000:30239B:00000060:FFFFFFFF:Infinite Time PL1
-:shangha3:00000001:30239B:00000001:FFFFFFFF:Time Over Now! PL1
-:shangha3:00000000:3026BF:00000060:FFFFFFFF:Infinite Time PL2
-:shangha3:00000001:3026BF:00000001:FFFFFFFF:Time Over Now! PL2
 
 ; [ Shanghai Kid ]
 :shangkid:00000000:E002:00000063:FFFFFFFF:Infinite Credits
