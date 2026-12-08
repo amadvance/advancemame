@@ -2708,6 +2708,190 @@
 :potogold:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
 :potogold:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
 
+; [ Street Fighter (US, set 1) ]
+:sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
+:sf:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
+:sf:00010000:FFC66A:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
+:sf:00000000:FFC66C:00000000:FFFFFFFF:Rounds won always = 0 CPU
+:sf:00000001:FFC66B:00000000:FFFFFFFF:Drain All Energy Now! CPU
+:sf:00010001:FFC66A:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
+:sf:00000001:FFC66C:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
+:sf:00000000:FF86B7:0000000B:FFFFFFFF:Infinite Energy PL1
+:sf:00010000:FF86B6:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
+:sf:00000000:FF86B7:00000000:FFFFFFFF:Always have No Energy PL1
+:sf:00010000:FF86B6:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
+:sf:00000001:FF86B7:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:sf:00010001:FF86B6:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:sf:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
+:sf:60000000:000000:00000000:00000000:[ at the same time.                    ]
+:sf:20B00000:042188:60006956:FFFFFFFF:Invincibility PL1
+:sf:20B10000:048AE0:0C340004:FFFFFFFF:Invincibility PL1 (02/10):[ 1st-5th are against a firearm ]
+:sf:20910000:048AE4:0000103F:FFFFFFFF:Invincibility PL1 (03/10):1st = bra $48ae0, 2nd = cmpi.b #$04,($3f,A4,D1.w)
+:sf:20B10000:048AE6:670096AA:FFFFFFFF:Invincibility PL1 (04/10):beq $42192
+:sf:20B10000:048AEA:600096A0:FFFFFFFF:Invincibility PL1 (05/10):bra $4218c
+:sf:20B10000:042F52:60005B9A:FFFFFFFF:Invincibility PL1 (06/10):[ 6th-10th are against a normal attack ]
+:sf:20B10000:048AEE:0C3400B0:FFFFFFFF:Invincibility PL1 (07/10):bra $48aee
+:sf:20910000:048AF2:0000103F:FFFFFFFF:Invincibility PL1 (08/10):cmpi.b #$B0,($3f,A4,D1.w)
+:sf:20B10000:048AF4:6700A4E6:FFFFFFFF:Invincibility PL1 (09/10):beq $42fdc
+:sf:20B10000:048AF8:6000A45C:FFFFFFFF:Invincibility PL1 (10/10):bra $42f56
+:sf:00000000:FF86B8:00000002:FFFFFFFF:Finish round to win match PL1
+:sf:00000000:FF86B8:00000000:FFFFFFFF:Rounds won always = 0 PL1
+:sf:00000001:FF86B8:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
+:sf:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
+:sf:00000000:FF86C6:00000002:FFFFFFFF:Easy Tatsumaki PL1
+:sf:00000000:FF86C9:00000002:FFFFFFFF:Easy Syouryuuken PL1
+:sf:00000000:FF86CC:00000002:FFFFFFFF:Easy Hadouken PL1
+:sf:00000000:FF86E1:0000000B:FFFFFFFF:Infinite Energy PL2
+:sf:00010000:FF86E0:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
+:sf:00000000:FF86E1:00000000:FFFFFFFF:Always have No Energy PL2
+:sf:00010000:FF86E0:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
+:sf:00000001:FF86E1:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:sf:00010001:FF86E0:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+:sf:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
+:sf:60000000:000000:00000000:00000000:[ at the same time.                    ]
+:sf:20B00000:042188:60006956:FFFFFFFF:Invincibility PL2 - Single Play
+:sf:20B10000:048AE0:0C340004:FFFFFFFF:Invincibility PL2 - Single Play (02/10):[ 1st-5th are against a firearm ]
+:sf:20910000:048AE4:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (03/10):1st = bra $48ae0, 2nd = cmpi.b #$04,($3f,A4,D1.w)
+:sf:20B10000:048AE6:670096AA:FFFFFFFF:Invincibility PL2 - Single Play (04/10):beq $42192
+:sf:20B10000:048AEA:600096A0:FFFFFFFF:Invincibility PL2 - Single Play (05/10):bra $4218c
+:sf:20B10000:042F52:60005B9A:FFFFFFFF:Invincibility PL2 - Single Play (06/10):[ 6th-10th are against a normal attack ]
+:sf:20B10000:048AEE:0C3400DA:FFFFFFFF:Invincibility PL2 - Single Play (07/10):bra $48aee
+:sf:20910000:048AF2:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
+:sf:20B10000:048AF4:6700A4E6:FFFFFFFF:Invincibility PL2 - Single Play (09/10):beq $42fdc
+:sf:20B10000:048AF8:6000A45C:FFFFFFFF:Invincibility PL2 - Single Play (10/10):bra $42f56
+:sf:20B00000:042188:60006956:FFFFFFFF:Invincibility PL2 - Dual Play
+:sf:20B10000:048AE0:0C3400B0:FFFFFFFF:Invincibility PL2 - Dual Play (02/10):[ 1st-5th are against a firearm ]
+:sf:20910000:048AE4:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (03/10):1st = bra $48ae0, 2nd = cmpi.b #$B0,($3f,A4,D1.w)
+:sf:20B10000:048AE6:670096AA:FFFFFFFF:Invincibility PL2 - Dual Play (04/10):beq $42192
+:sf:20B10000:048AEA:600096A0:FFFFFFFF:Invincibility PL2 - Dual Play (05/10):bra $4218c
+:sf:20B10000:042F52:60005B9A:FFFFFFFF:Invincibility PL2 - Dual Play (06/10):[ 6th-10th are against a normal attack ]
+:sf:20B10000:048AEE:0C3400DA:FFFFFFFF:Invincibility PL2 - Dual Play (07/10):bra $48aee
+:sf:20910000:048AF2:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
+:sf:20B10000:048AF4:6700A4E6:FFFFFFFF:Invincibility PL2 - Dual Play (09/10):beq $42fdc
+:sf:20B10000:048AF8:6000A45C:FFFFFFFF:Invincibility PL2 - Dual Play (10/10):bra $42f56
+:sf:00000000:FF86E2:00000002:FFFFFFFF:Finish round to win match PL2
+:sf:00000000:FF86E2:00000000:FFFFFFFF:Rounds won always = 0 PL2
+:sf:00000001:FF86E2:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
+:sf:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
+:sf:00000000:FF86F0:00000002:FFFFFFFF:Easy Tatsumaki PL2
+:sf:00000000:FF86F3:00000002:FFFFFFFF:Easy Syouryuuken PL2
+:sf:00000000:FF86F6:00000002:FFFFFFFF:Easy Hadouken PL2
+
+; [ Street Fighter (Japan) (protected) ]
+:sfj:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
+:sfj:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
+:sfj:00010000:FFC66A:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
+:sfj:00000001:FFC66B:00000000:FFFFFFFF:Drain All Energy Now! CPU
+:sfj:00010001:FFC66A:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
+:sfj:00000000:FFC66C:00000000:FFFFFFFF:Rounds won always = 0 CPU
+:sfj:00000001:FFC66C:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
+:sfj:00000000:FF86B7:0000000B:FFFFFFFF:Infinite Energy PL1
+:sfj:00010000:FF86B6:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
+:sfj:00000000:FF86B7:00000000:FFFFFFFF:Always have No Energy PL1
+:sfj:00010000:FF86B6:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
+:sfj:00000001:FF86B7:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:sfj:00010001:FF86B6:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:sfj:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
+:sfj:60000000:000000:00000000:00000000:[ at the same time.                    ]
+:sfj:20B00000:042F96:600067D8:FFFFFFFF:Invincibility PL1
+:sfj:20B10000:049770:0C340064:FFFFFFFF:Invincibility PL1 (02/10):[ 1st-5th are against a firearm ]
+:sfj:20910000:049774:0000103F:FFFFFFFF:Invincibility PL1 (03/10):1st = bra $49770, 2nd = cmpi.b #$64,($3f,A4,D1.w)
+:sfj:20B10000:049776:67009828:FFFFFFFF:Invincibility PL1 (04/10):beq $42fa0
+:sfj:20B10000:04977A:6000981E:FFFFFFFF:Invincibility PL1 (05/10):bra $42f9a
+:sfj:20B10000:043C26:60005B56:FFFFFFFF:Invincibility PL1 (06/10):[ 6th-10th are against a normal attack ]
+:sfj:20B10000:04977E:0C3400B0:FFFFFFFF:Invincibility PL1 (07/10):bra $4977e
+:sfj:20910000:049782:0000103F:FFFFFFFF:Invincibility PL1 (08/10):cmpi.b #$B0,($3f,A4,D1.w)
+:sfj:20B10000:049784:6700A52A:FFFFFFFF:Invincibility PL1 (09/10):beq $43cb0
+:sfj:20B10000:049788:6000A4A0:FFFFFFFF:Invincibility PL1 (10/10):bra $43c2a
+:sfj:00000000:FF86B8:00000002:FFFFFFFF:Finish round to win match PL1
+:sfj:00000000:FF86B8:00000000:FFFFFFFF:Rounds won always = 0 PL1
+:sfj:00000001:FF86B8:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
+:sfj:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
+:sfj:00000000:FF86C6:00000002:FFFFFFFF:Easy Tatsumaki PL1
+:sfj:00000000:FF86C9:00000002:FFFFFFFF:Easy Syouryuuken PL1
+:sfj:00000000:FF86CC:00000002:FFFFFFFF:Easy Hadouken PL1
+:sfj:00000000:FF86E1:0000000B:FFFFFFFF:Infinite Energy PL2
+:sfj:00010000:FF86E0:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
+:sfj:00000000:FF86E1:00000000:FFFFFFFF:Always have No Energy PL2
+:sfj:00010000:FF86E0:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
+:sfj:00000001:FF86E1:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:sfj:00010001:FF86E0:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+:sfj:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
+:sfj:60000000:000000:00000000:00000000:[ at the same time.                    ]
+:sfj:20B00000:042F96:600067D8:FFFFFFFF:Invincibility PL2 - Single Play
+:sfj:20B10000:049770:0C340064:FFFFFFFF:Invincibility PL2 - Single Play (02/10):[ 1st-5th are against a firearm ]
+:sfj:20910000:049774:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (03/10):1st = bra $49770, 2nd = cmpi.b #$64,($3f,A4,D1.w)
+:sfj:20B10000:049776:67009828:FFFFFFFF:Invincibility PL2 - Single Play (04/10):beq $42fa0
+:sfj:20B10000:04977A:6000981E:FFFFFFFF:Invincibility PL2 - Single Play (05/10):bra $42f9a
+:sfj:20B10000:043C26:60005B56:FFFFFFFF:Invincibility PL2 - Single Play (06/10):[ 6th-10th are against a normal attack ]
+:sfj:20B10000:04977E:0C3400DA:FFFFFFFF:Invincibility PL2 - Single Play (07/10):bra $4977e
+:sfj:20910000:049782:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
+:sfj:20B10000:049784:6700A52A:FFFFFFFF:Invincibility PL2 - Single Play (09/10):beq $43cb0
+:sfj:20B10000:049788:6000A4A0:FFFFFFFF:Invincibility PL2 - Single Play (10/10):bra $43c2a
+:sfj:20B00000:042F96:600067D8:FFFFFFFF:Invincibility PL2 - Dual Play
+:sfj:20B10000:049770:0C3400B0:FFFFFFFF:Invincibility PL2 - Dual Play (02/10):[ 1st-5th are against a firearm ]
+:sfj:20910000:049774:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (03/10):1st = bra $49770, 2nd = cmpi.b #$B0,($3f,A4,D1.w)
+:sfj:20B10000:049776:67009828:FFFFFFFF:Invincibility PL2 - Dual Play (04/10):beq $42fa0
+:sfj:20B10000:04977A:6000981E:FFFFFFFF:Invincibility PL2 - Dual Play (05/10):bra $42f9a
+:sfj:20B10000:043C26:60005B56:FFFFFFFF:Invincibility PL2 - Dual Play (06/10):[ 6th-10th are against a normal attack ]
+:sfj:20B10000:04977E:0C3400DA:FFFFFFFF:Invincibility PL2 - Dual Play (07/10):bra $4977e
+:sfj:20910000:049782:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
+:sfj:20B10000:049784:6700A52A:FFFFFFFF:Invincibility PL2 - Dual Play (09/10):beq $43cb0
+:sfj:20B10000:049788:6000A4A0:FFFFFFFF:Invincibility PL2 - Dual Play (10/10):bra $43c2a
+:sfj:00000000:FF86E2:00000002:FFFFFFFF:Finish round to win match PL2
+:sfj:00000000:FF86E2:00000000:FFFFFFFF:Rounds won always = 0 PL2
+:sfj:00000001:FF86E2:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
+:sfj:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
+:sfj:00000000:FF86F0:00000002:FFFFFFFF:Easy Tatsumaki PL2
+:sfj:00000000:FF86F3:00000002:FFFFFFFF:Easy Syouryuuken PL2
+:sfj:00000000:FF86F6:00000002:FFFFFFFF:Easy Hadouken PL2
+
+; [ Street Fighter (prototype) ]
+:sfp:00000000:FF9440:00000009:FFFFFFFF:Infinite Time
+:sfp:20B00000:024DE2:60004A0C:FFFFFFFF:Invincibility
+:sfp:20B10000:0297F0:0C3400F0:FFFFFFFF:Invincibility (02/11):[ 1st-6th are against a firearm ]
+:sfp:20910000:0297F4:0000103F:FFFFFFFF:Invincibility (03/11):1st = bra $297f0, 2nd = cmpi.b #$F0,($3f,A4,D1.w)
+:sfp:20B10000:0297F6:6700B5F0:FFFFFFFF:Invincibility (04/11):beq $24de8
+:sfp:20B10000:0297FA:20742014:FFFFFFFF:Invincibility (05/11):movea.l ($14,A4,D2.w), A0
+:sfp:20910000:0297FE:00004ED0:FFFFFFFF:Invincibility (06/11):jmp (A0)
+:sfp:20B10000:02577A:60004084:FFFFFFFF:Invincibility (07/11):[ 7th-11th are against a normal attack ]
+:sfp:20B10000:029800:0C34009C:FFFFFFFF:Invincibility (08/11):bra $29800
+:sfp:20910000:029804:0000103F:FFFFFFFF:Invincibility (09/11):cmpi.b #$9C,($3f,A4,D1.w)
+:sfp:20B10000:029806:6700BFFC:FFFFFFFF:Invincibility (10/11):beq $25804
+:sfp:20B10000:02980A:6000BF72:FFFFFFFF:Invincibility (11/11):bra $2577e
+:sfp:00000000:FF86F7:00000000:FFFFFFFF:Always have No Energy CPU
+:sfp:00010000:FF86F6:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
+:sfp:00000001:FF86F7:00000000:FFFFFFFF:Drain All Energy Now! CPU
+:sfp:00010001:FF86F6:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
+:sfp:00000000:FF86F8:00000000:FFFFFFFF:Rounds won always = 0 CPU
+:sfp:00000001:FF86F8:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
+:sfp:00000000:FF86A3:0000000B:FFFFFFFF:Infinite Energy PL1
+:sfp:00010000:FF86A2:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
+:sfp:00000000:FF86A3:00000000:FFFFFFFF:Always have No Energy PL1
+:sfp:00010000:FF86A2:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
+:sfp:00000001:FF86A3:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:sfp:00010001:FF86A2:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:sfp:00000000:FF86A4:00000002:FFFFFFFF:Finish round to win match PL1
+:sfp:00000000:FF86A4:00000000:FFFFFFFF:Rounds won always = 0 PL1
+:sfp:00000001:FF86A4:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
+:sfp:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
+:sfp:00000000:FF86B2:00000002:FFFFFFFF:Easy Tatsumaki PL1
+:sfp:00000000:FF86B5:00000002:FFFFFFFF:Easy Syouryuuken PL1
+:sfp:00000000:FF86B8:00000002:FFFFFFFF:Easy Hadouken PL1
+:sfp:00000000:FF86CD:0000000B:FFFFFFFF:Infinite Energy PL2
+:sfp:00010000:FF86CC:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
+:sfp:00000000:FF86CD:00000000:FFFFFFFF:Always have No Energy PL2
+:sfp:00010000:FF86CC:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
+:sfp:00000001:FF86CD:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:sfp:00010001:FF86CC:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+:sfp:00000000:FF86CE:00000002:FFFFFFFF:Finish round to win match PL2
+:sfp:00000000:FF86CE:00000000:FFFFFFFF:Rounds won always = 0 PL2
+:sfp:00000001:FF86CE:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
+:sfp:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
+:sfp:00000000:FF86DC:00000002:FFFFFFFF:Easy Tatsumaki PL2
+:sfp:00000000:FF86DF:00000002:FFFFFFFF:Easy Syouryuuken PL2
+:sfp:00000000:FF86E2:00000002:FFFFFFFF:Easy Hadouken PL2
+
 ; [ Super Slam (set 1) ]
 :sslam:60000000:0000:00000000:00000000:[ PL1 = Team 1  -  PL2 = Team 2 ]
 :sslam:00000000:4018:00000075:FFFFFFFF:Infinite Time
@@ -148720,75 +148904,6 @@
 :sexyparo:00000000:C10867:0000000A:FFFFFFFF:Infinite Lives PL2
 :sexyparo:00000000:C03B4F:00000002:FFFFFFFF:Invincibility PL2
 
-; [ Street Fighter (World) ]
-:sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
-:sf:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
-:sf:00010000:FFC66A:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
-:sf:00000000:FFC66C:00000000:FFFFFFFF:Rounds won always = 0 CPU
-:sf:00000001:FFC66B:00000000:FFFFFFFF:Drain All Energy Now! CPU
-:sf:00010001:FFC66A:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
-:sf:00000001:FFC66C:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
-:sf:00000000:FF86B7:0000000B:FFFFFFFF:Infinite Energy PL1
-:sf:00010000:FF86B6:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
-:sf:00000000:FF86B7:00000000:FFFFFFFF:Always have No Energy PL1
-:sf:00010000:FF86B6:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
-:sf:00000001:FF86B7:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:sf:00010001:FF86B6:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:sf:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
-:sf:60000000:000000:00000000:00000000:[ at the same time.                    ]
-:sf:20B00000:042188:60006956:FFFFFFFF:Invincibility PL1
-:sf:20B10000:048AE0:0C340004:FFFFFFFF:Invincibility PL1 (02/10):[ 1st-5th are against a firearm ]
-:sf:20910000:048AE4:0000103F:FFFFFFFF:Invincibility PL1 (03/10):1st = bra $48ae0, 2nd = cmpi.b #$04,($3f,A4,D1.w)
-:sf:20B10000:048AE6:670096AA:FFFFFFFF:Invincibility PL1 (04/10):beq $42192
-:sf:20B10000:048AEA:600096A0:FFFFFFFF:Invincibility PL1 (05/10):bra $4218c
-:sf:20B10000:042F52:60005B9A:FFFFFFFF:Invincibility PL1 (06/10):[ 6th-10th are against a normal attack ]
-:sf:20B10000:048AEE:0C3400B0:FFFFFFFF:Invincibility PL1 (07/10):bra $48aee
-:sf:20910000:048AF2:0000103F:FFFFFFFF:Invincibility PL1 (08/10):cmpi.b #$B0,($3f,A4,D1.w)
-:sf:20B10000:048AF4:6700A4E6:FFFFFFFF:Invincibility PL1 (09/10):beq $42fdc
-:sf:20B10000:048AF8:6000A45C:FFFFFFFF:Invincibility PL1 (10/10):bra $42f56
-:sf:00000000:FF86B8:00000002:FFFFFFFF:Finish round to win match PL1
-:sf:00000000:FF86B8:00000000:FFFFFFFF:Rounds won always = 0 PL1
-:sf:00000001:FF86B8:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
-:sf:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
-:sf:00000000:FF86C6:00000002:FFFFFFFF:Easy Tatsumaki PL1
-:sf:00000000:FF86C9:00000002:FFFFFFFF:Easy Syouryuuken PL1
-:sf:00000000:FF86CC:00000002:FFFFFFFF:Easy Hadouken PL1
-:sf:00000000:FF86E1:0000000B:FFFFFFFF:Infinite Energy PL2
-:sf:00010000:FF86E0:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
-:sf:00000000:FF86E1:00000000:FFFFFFFF:Always have No Energy PL2
-:sf:00010000:FF86E0:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
-:sf:00000001:FF86E1:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:sf:00010001:FF86E0:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:sf:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
-:sf:60000000:000000:00000000:00000000:[ at the same time.                    ]
-:sf:20B00000:042188:60006956:FFFFFFFF:Invincibility PL2 - Single Play
-:sf:20B10000:048AE0:0C340004:FFFFFFFF:Invincibility PL2 - Single Play (02/10):[ 1st-5th are against a firearm ]
-:sf:20910000:048AE4:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (03/10):1st = bra $48ae0, 2nd = cmpi.b #$04,($3f,A4,D1.w)
-:sf:20B10000:048AE6:670096AA:FFFFFFFF:Invincibility PL2 - Single Play (04/10):beq $42192
-:sf:20B10000:048AEA:600096A0:FFFFFFFF:Invincibility PL2 - Single Play (05/10):bra $4218c
-:sf:20B10000:042F52:60005B9A:FFFFFFFF:Invincibility PL2 - Single Play (06/10):[ 6th-10th are against a normal attack ]
-:sf:20B10000:048AEE:0C3400DA:FFFFFFFF:Invincibility PL2 - Single Play (07/10):bra $48aee
-:sf:20910000:048AF2:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
-:sf:20B10000:048AF4:6700A4E6:FFFFFFFF:Invincibility PL2 - Single Play (09/10):beq $42fdc
-:sf:20B10000:048AF8:6000A45C:FFFFFFFF:Invincibility PL2 - Single Play (10/10):bra $42f56
-:sf:20B00000:042188:60006956:FFFFFFFF:Invincibility PL2 - Dual Play
-:sf:20B10000:048AE0:0C3400B0:FFFFFFFF:Invincibility PL2 - Dual Play (02/10):[ 1st-5th are against a firearm ]
-:sf:20910000:048AE4:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (03/10):1st = bra $48ae0, 2nd = cmpi.b #$B0,($3f,A4,D1.w)
-:sf:20B10000:048AE6:670096AA:FFFFFFFF:Invincibility PL2 - Dual Play (04/10):beq $42192
-:sf:20B10000:048AEA:600096A0:FFFFFFFF:Invincibility PL2 - Dual Play (05/10):bra $4218c
-:sf:20B10000:042F52:60005B9A:FFFFFFFF:Invincibility PL2 - Dual Play (06/10):[ 6th-10th are against a normal attack ]
-:sf:20B10000:048AEE:0C3400DA:FFFFFFFF:Invincibility PL2 - Dual Play (07/10):bra $48aee
-:sf:20910000:048AF2:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
-:sf:20B10000:048AF4:6700A4E6:FFFFFFFF:Invincibility PL2 - Dual Play (09/10):beq $42fdc
-:sf:20B10000:048AF8:6000A45C:FFFFFFFF:Invincibility PL2 - Dual Play (10/10):bra $42f56
-:sf:00000000:FF86E2:00000002:FFFFFFFF:Finish round to win match PL2
-:sf:00000000:FF86E2:00000000:FFFFFFFF:Rounds won always = 0 PL2
-:sf:00000001:FF86E2:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
-:sf:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
-:sf:00000000:FF86F0:00000002:FFFFFFFF:Easy Tatsumaki PL2
-:sf:00000000:FF86F3:00000002:FFFFFFFF:Easy Syouryuuken PL2
-:sf:00000000:FF86F6:00000002:FFFFFFFF:Easy Hadouken PL2
-
 ; [ Street Fighter II - The World Warrior (World 910522) ]
 :sf2:60000000:000000:00000000:00000000:[ You must turnoff all cheats with F6 at the beginning of ]
 :sf2:60000000:000000:00000000:00000000:[ the bonus levels.                                       ]
@@ -156190,75 +156305,6 @@
 :sfish2j:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :sfish2j:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Street Fighter (Japan) ]
-:sfjp:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
-:sfjp:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
-:sfjp:00010000:FFC66A:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
-:sfjp:00000001:FFC66B:00000000:FFFFFFFF:Drain All Energy Now! CPU
-:sfjp:00010001:FFC66A:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
-:sfjp:00000000:FFC66C:00000000:FFFFFFFF:Rounds won always = 0 CPU
-:sfjp:00000001:FFC66C:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
-:sfjp:00000000:FF86B7:0000000B:FFFFFFFF:Infinite Energy PL1
-:sfjp:00010000:FF86B6:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
-:sfjp:00000000:FF86B7:00000000:FFFFFFFF:Always have No Energy PL1
-:sfjp:00010000:FF86B6:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
-:sfjp:00000001:FF86B7:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:sfjp:00010001:FF86B6:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:sfjp:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
-:sfjp:60000000:000000:00000000:00000000:[ at the same time.                    ]
-:sfjp:20B00000:042F96:600067D8:FFFFFFFF:Invincibility PL1
-:sfjp:20B10000:049770:0C340064:FFFFFFFF:Invincibility PL1 (02/10):[ 1st-5th are against a firearm ]
-:sfjp:20910000:049774:0000103F:FFFFFFFF:Invincibility PL1 (03/10):1st = bra $49770, 2nd = cmpi.b #$64,($3f,A4,D1.w)
-:sfjp:20B10000:049776:67009828:FFFFFFFF:Invincibility PL1 (04/10):beq $42fa0
-:sfjp:20B10000:04977A:6000981E:FFFFFFFF:Invincibility PL1 (05/10):bra $42f9a
-:sfjp:20B10000:043C26:60005B56:FFFFFFFF:Invincibility PL1 (06/10):[ 6th-10th are against a normal attack ]
-:sfjp:20B10000:04977E:0C3400B0:FFFFFFFF:Invincibility PL1 (07/10):bra $4977e
-:sfjp:20910000:049782:0000103F:FFFFFFFF:Invincibility PL1 (08/10):cmpi.b #$B0,($3f,A4,D1.w)
-:sfjp:20B10000:049784:6700A52A:FFFFFFFF:Invincibility PL1 (09/10):beq $43cb0
-:sfjp:20B10000:049788:6000A4A0:FFFFFFFF:Invincibility PL1 (10/10):bra $43c2a
-:sfjp:00000000:FF86B8:00000002:FFFFFFFF:Finish round to win match PL1
-:sfjp:00000000:FF86B8:00000000:FFFFFFFF:Rounds won always = 0 PL1
-:sfjp:00000001:FF86B8:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
-:sfjp:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
-:sfjp:00000000:FF86C6:00000002:FFFFFFFF:Easy Tatsumaki PL1
-:sfjp:00000000:FF86C9:00000002:FFFFFFFF:Easy Syouryuuken PL1
-:sfjp:00000000:FF86CC:00000002:FFFFFFFF:Easy Hadouken PL1
-:sfjp:00000000:FF86E1:0000000B:FFFFFFFF:Infinite Energy PL2
-:sfjp:00010000:FF86E0:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
-:sfjp:00000000:FF86E1:00000000:FFFFFFFF:Always have No Energy PL2
-:sfjp:00010000:FF86E0:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
-:sfjp:00000001:FF86E1:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:sfjp:00010001:FF86E0:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:sfjp:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
-:sfjp:60000000:000000:00000000:00000000:[ at the same time.                    ]
-:sfjp:20B00000:042F96:600067D8:FFFFFFFF:Invincibility PL2 - Single Play
-:sfjp:20B10000:049770:0C340064:FFFFFFFF:Invincibility PL2 - Single Play (02/10):[ 1st-5th are against a firearm ]
-:sfjp:20910000:049774:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (03/10):1st = bra $49770, 2nd = cmpi.b #$64,($3f,A4,D1.w)
-:sfjp:20B10000:049776:67009828:FFFFFFFF:Invincibility PL2 - Single Play (04/10):beq $42fa0
-:sfjp:20B10000:04977A:6000981E:FFFFFFFF:Invincibility PL2 - Single Play (05/10):bra $42f9a
-:sfjp:20B10000:043C26:60005B56:FFFFFFFF:Invincibility PL2 - Single Play (06/10):[ 6th-10th are against a normal attack ]
-:sfjp:20B10000:04977E:0C3400DA:FFFFFFFF:Invincibility PL2 - Single Play (07/10):bra $4977e
-:sfjp:20910000:049782:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
-:sfjp:20B10000:049784:6700A52A:FFFFFFFF:Invincibility PL2 - Single Play (09/10):beq $43cb0
-:sfjp:20B10000:049788:6000A4A0:FFFFFFFF:Invincibility PL2 - Single Play (10/10):bra $43c2a
-:sfjp:20B00000:042F96:600067D8:FFFFFFFF:Invincibility PL2 - Dual Play
-:sfjp:20B10000:049770:0C3400B0:FFFFFFFF:Invincibility PL2 - Dual Play (02/10):[ 1st-5th are against a firearm ]
-:sfjp:20910000:049774:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (03/10):1st = bra $49770, 2nd = cmpi.b #$B0,($3f,A4,D1.w)
-:sfjp:20B10000:049776:67009828:FFFFFFFF:Invincibility PL2 - Dual Play (04/10):beq $42fa0
-:sfjp:20B10000:04977A:6000981E:FFFFFFFF:Invincibility PL2 - Dual Play (05/10):bra $42f9a
-:sfjp:20B10000:043C26:60005B56:FFFFFFFF:Invincibility PL2 - Dual Play (06/10):[ 6th-10th are against a normal attack ]
-:sfjp:20B10000:04977E:0C3400DA:FFFFFFFF:Invincibility PL2 - Dual Play (07/10):bra $4977e
-:sfjp:20910000:049782:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
-:sfjp:20B10000:049784:6700A52A:FFFFFFFF:Invincibility PL2 - Dual Play (09/10):beq $43cb0
-:sfjp:20B10000:049788:6000A4A0:FFFFFFFF:Invincibility PL2 - Dual Play (10/10):bra $43c2a
-:sfjp:00000000:FF86E2:00000002:FFFFFFFF:Finish round to win match PL2
-:sfjp:00000000:FF86E2:00000000:FFFFFFFF:Rounds won always = 0 PL2
-:sfjp:00000001:FF86E2:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
-:sfjp:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
-:sfjp:00000000:FF86F0:00000002:FFFFFFFF:Easy Tatsumaki PL2
-:sfjp:00000000:FF86F3:00000002:FFFFFFFF:Easy Syouryuuken PL2
-:sfjp:00000000:FF86F6:00000002:FFFFFFFF:Easy Hadouken PL2
-
 ; [ Straight Flush ]
 :sflush:00000000:020E:00000009:FFFFFFFF:Infinite Credits
 :sflush:00000000:007E:00000006:FFFFFFFF:Infinite Lives
@@ -156284,52 +156330,6 @@
 :sformula:00000000:FF8987:00000001:FFFFFFFF:Always be in Pole Position
 :sformula:00000000:FF898E:0000007F:FFFFFFFF:Always Max Speed
 :sformula:00000001:FF898E:0000007F:FFFFFFFF:Max Speed Now!
-
-; [ Street Fighter (prototype) ]
-:sfp:00000000:FF9440:00000009:FFFFFFFF:Infinite Time
-:sfp:20B00000:024DE2:60004A0C:FFFFFFFF:Invincibility
-:sfp:20B10000:0297F0:0C3400F0:FFFFFFFF:Invincibility (02/11):[ 1st-6th are against a firearm ]
-:sfp:20910000:0297F4:0000103F:FFFFFFFF:Invincibility (03/11):1st = bra $297f0, 2nd = cmpi.b #$F0,($3f,A4,D1.w)
-:sfp:20B10000:0297F6:6700B5F0:FFFFFFFF:Invincibility (04/11):beq $24de8
-:sfp:20B10000:0297FA:20742014:FFFFFFFF:Invincibility (05/11):movea.l ($14,A4,D2.w), A0
-:sfp:20910000:0297FE:00004ED0:FFFFFFFF:Invincibility (06/11):jmp (A0)
-:sfp:20B10000:02577A:60004084:FFFFFFFF:Invincibility (07/11):[ 7th-11th are against a normal attack ]
-:sfp:20B10000:029800:0C34009C:FFFFFFFF:Invincibility (08/11):bra $29800
-:sfp:20910000:029804:0000103F:FFFFFFFF:Invincibility (09/11):cmpi.b #$9C,($3f,A4,D1.w)
-:sfp:20B10000:029806:6700BFFC:FFFFFFFF:Invincibility (10/11):beq $25804
-:sfp:20B10000:02980A:6000BF72:FFFFFFFF:Invincibility (11/11):bra $2577e
-:sfp:00000000:FF86F7:00000000:FFFFFFFF:Always have No Energy CPU
-:sfp:00010000:FF86F6:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
-:sfp:00000001:FF86F7:00000000:FFFFFFFF:Drain All Energy Now! CPU
-:sfp:00010001:FF86F6:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
-:sfp:00000000:FF86F8:00000000:FFFFFFFF:Rounds won always = 0 CPU
-:sfp:00000001:FF86F8:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
-:sfp:00000000:FF86A3:0000000B:FFFFFFFF:Infinite Energy PL1
-:sfp:00010000:FF86A2:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
-:sfp:00000000:FF86A3:00000000:FFFFFFFF:Always have No Energy PL1
-:sfp:00010000:FF86A2:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
-:sfp:00000001:FF86A3:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:sfp:00010001:FF86A2:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:sfp:00000000:FF86A4:00000002:FFFFFFFF:Finish round to win match PL1
-:sfp:00000000:FF86A4:00000000:FFFFFFFF:Rounds won always = 0 PL1
-:sfp:00000001:FF86A4:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
-:sfp:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
-:sfp:00000000:FF86B2:00000002:FFFFFFFF:Easy Tatsumaki PL1
-:sfp:00000000:FF86B5:00000002:FFFFFFFF:Easy Syouryuuken PL1
-:sfp:00000000:FF86B8:00000002:FFFFFFFF:Easy Hadouken PL1
-:sfp:00000000:FF86CD:0000000B:FFFFFFFF:Infinite Energy PL2
-:sfp:00010000:FF86CC:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
-:sfp:00000000:FF86CD:00000000:FFFFFFFF:Always have No Energy PL2
-:sfp:00010000:FF86CC:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
-:sfp:00000001:FF86CD:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:sfp:00010001:FF86CC:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:sfp:00000000:FF86CE:00000002:FFFFFFFF:Finish round to win match PL2
-:sfp:00000000:FF86CE:00000000:FFFFFFFF:Rounds won always = 0 PL2
-:sfp:00000001:FF86CE:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
-:sfp:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
-:sfp:00000000:FF86DC:00000002:FFFFFFFF:Easy Tatsumaki PL2
-:sfp:00000000:FF86DF:00000002:FFFFFFFF:Easy Syouryuuken PL2
-:sfp:00000000:FF86E2:00000002:FFFFFFFF:Easy Hadouken PL2
 
 ; [ Sea Fighter Poseidon ]
 :sfposeid:00000000:8415:00000040:FFFFFFFF:Infinite Fuel
@@ -156709,75 +156709,6 @@
 :sftmj112:00010001:7330:0000000F:FFFFFFFF:Play as F7 Now! PL2 (2/2)
 :sftmj112:00000001:78C9:00000010:FFFFFFFF:Play as Khyber Now! PL2
 :sftmj112:00010001:7330:00000010:FFFFFFFF:Play as Khyber Now! PL2 (2/2)
-
-; [ Street Fighter (US) ]
-:sfus:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
-:sfus:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
-:sfus:00010000:FFC66A:00000000:FFFFFFFF:Always have No Energy CPU (2/2)
-:sfus:00000000:FFC66C:00000000:FFFFFFFF:Rounds won always = 0 CPU
-:sfus:00000001:FFC66B:00000000:FFFFFFFF:Drain All Energy Now! CPU
-:sfus:00010001:FFC66A:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
-:sfus:00000001:FFC66C:00000000:FFFFFFFF:Rounds won = 0 Now! CPU
-:sfus:00000000:FF86B7:0000000B:FFFFFFFF:Infinite Energy PL1
-:sfus:00010000:FF86B6:00000004:FFFFFFFF:Infinite Energy PL1 (2/2)
-:sfus:00000000:FF86B7:00000000:FFFFFFFF:Always have No Energy PL1
-:sfus:00010000:FF86B6:00000000:FFFFFFFF:Always have No Energy PL1 (2/2)
-:sfus:00000001:FF86B7:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:sfus:00010001:FF86B6:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:sfus:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
-:sfus:60000000:000000:00000000:00000000:[ at the same time.                    ]
-:sfus:20B00000:043134:6000699A:FFFFFFFF:Invincibility PL1
-:sfus:20B10000:049AD0:0C340064:FFFFFFFF:Invincibility PL1 (02/10):[ 1st-5th are against a firearm ]
-:sfus:20910000:049AD4:0000103F:FFFFFFFF:Invincibility PL1 (03/10):1st = bra $49ad0, 2nd = cmpi.b #$64,($3f,A4,D1.w)
-:sfus:20B10000:049AD6:67009666:FFFFFFFF:Invincibility PL1 (04/10):beq $4313e
-:sfus:20B10000:049ADA:6000965C:FFFFFFFF:Invincibility PL1 (05/10):bra $43138
-:sfus:20B10000:043F18:60005BC4:FFFFFFFF:Invincibility PL1 (06/10):[ 6th-10th are against a normal attack ]
-:sfus:20B10000:049ADE:0C3400B0:FFFFFFFF:Invincibility PL1 (07/10):bra $49ade
-:sfus:20910000:049AE2:0000103F:FFFFFFFF:Invincibility PL1 (08/10):cmpi.b #$B0,($3f,A4,D1.w)
-:sfus:20B10000:049AE4:6700A4BC:FFFFFFFF:Invincibility PL1 (09/10):beq $43fa2
-:sfus:20B10000:049AE8:6000A432:FFFFFFFF:Invincibility PL1 (10/10):bra $43f1c
-:sfus:00000000:FF86B8:00000002:FFFFFFFF:Finish round to win match PL1
-:sfus:00000000:FF86B8:00000000:FFFFFFFF:Rounds won always = 0 PL1
-:sfus:00000001:FF86B8:00000000:FFFFFFFF:Rounds won = 0 Now! PL1
-:sfus:00000000:FFE433:00000000:FFFFFFFF:Always quick motion PL1
-:sfus:00000000:FF86C6:00000002:FFFFFFFF:Easy Tatsumaki PL1
-:sfus:00000000:FF86C9:00000002:FFFFFFFF:Easy Syouryuuken PL1
-:sfus:00000000:FF86CC:00000002:FFFFFFFF:Easy Hadouken PL1
-:sfus:00000000:FF86E1:0000000B:FFFFFFFF:Infinite Energy PL2
-:sfus:00010000:FF86E0:00000004:FFFFFFFF:Infinite Energy PL2 (2/2)
-:sfus:00000000:FF86E1:00000000:FFFFFFFF:Always have No Energy PL2
-:sfus:00010000:FF86E0:00000000:FFFFFFFF:Always have No Energy PL2 (2/2)
-:sfus:00000001:FF86E1:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:sfus:00010001:FF86E0:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:sfus:60000000:000000:00000000:00000000:[ Both players can't get Invincibility ]
-:sfus:60000000:000000:00000000:00000000:[ at the same time.                    ]
-:sfus:20B00000:043134:6000699A:FFFFFFFF:Invincibility PL2 - Single Play
-:sfus:20B10000:049AD0:0C340064:FFFFFFFF:Invincibility PL2 - Single Play (02/10):[ 1st-5th are against a firearm ]
-:sfus:20910000:049AD4:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (03/10):1st = bra $49ad0, 2nd = cmpi.b #$64,($3f,A4,D1.w)
-:sfus:20B10000:049AD6:67009666:FFFFFFFF:Invincibility PL2 - Single Play (04/10):beq $4313e
-:sfus:20B10000:049ADA:6000965C:FFFFFFFF:Invincibility PL2 - Single Play (05/10):bra $43138
-:sfus:20B10000:043F18:60005BC4:FFFFFFFF:Invincibility PL2 - Single Play (06/10):[ 6th-10th are against a normal attack ]
-:sfus:20B10000:049ADE:0C3400DA:FFFFFFFF:Invincibility PL2 - Single Play (07/10):bra $49ade
-:sfus:20910000:049AE2:0000103F:FFFFFFFF:Invincibility PL2 - Single Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
-:sfus:20B10000:049AE4:6700A4BC:FFFFFFFF:Invincibility PL2 - Single Play (09/10):beq $43fa2
-:sfus:20B10000:049AE8:6000A432:FFFFFFFF:Invincibility PL2 - Single Play (10/10):bra $43f1c
-:sfus:20B00000:043134:6000699A:FFFFFFFF:Invincibility PL2 - Dual Play
-:sfus:20B10000:049AD0:0C3400B0:FFFFFFFF:Invincibility PL2 - Dual Play (02/10):[ 1st-5th are against a firearm ]
-:sfus:20910000:049AD4:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (03/10):1st = bra $49ad0, 2nd = cmpi.b #$B0,($3f,A4,D1.w)
-:sfus:20B10000:049AD6:67009666:FFFFFFFF:Invincibility PL2 - Dual Play (04/10):beq $4313e
-:sfus:20B10000:049ADA:6000965C:FFFFFFFF:Invincibility PL2 - Dual Play (05/10):bra $43138
-:sfus:20B10000:043F18:60005BC4:FFFFFFFF:Invincibility PL2 - Dual Play (06/10):[ 6th-10th are against a normal attack ]
-:sfus:20B10000:049ADE:0C3400DA:FFFFFFFF:Invincibility PL2 - Dual Play (07/10):bra $49ade
-:sfus:20910000:049AE2:0000103F:FFFFFFFF:Invincibility PL2 - Dual Play (08/10):cmpi.b #$DA,($3f,A4,D1.w)
-:sfus:20B10000:049AE4:6700A4BC:FFFFFFFF:Invincibility PL2 - Dual Play (09/10):beq $43fa2
-:sfus:20B10000:049AE8:6000A432:FFFFFFFF:Invincibility PL2 - Dual Play (10/10):bra $43f1c
-:sfus:00000000:FF86E2:00000002:FFFFFFFF:Finish round to win match PL2
-:sfus:00000000:FF86E2:00000000:FFFFFFFF:Rounds won always = 0 PL2
-:sfus:00000001:FF86E2:00000000:FFFFFFFF:Rounds won = 0 Now! PL2
-:sfus:00000000:FFE463:00000000:FFFFFFFF:Always quick motion PL2
-:sfus:00000000:FF86F0:00000002:FFFFFFFF:Easy Tatsumaki PL2
-:sfus:00000000:FF86F3:00000002:FFFFFFFF:Easy Syouryuuken PL2
-:sfus:00000000:FF86F6:00000002:FFFFFFFF:Easy Hadouken PL2
 
 ; [ SF-X ]
 :sfx:00000000:4108:0000000A:FFFFFFFF:Infinite Lives
@@ -204696,7 +204627,7 @@
 ;sextriv=statriv2=trivquiz~supertr2
 ;sf2049~sf2049se~sf2049te     (unchecked relationship)
 ;sf2=sf2eb=sf2j=sf2ja=sf2jc=sf2ua=sf2ub=sf2ud=sf2ue=sf2uf=sf2ui=sf2uk~(sf2accp2=sf2ce=sf2cej=sf2ceua=sf2ceub=sf2ceuc=sf2koryu=sf2m1=sf2m2=sf2m3=sf2m4=sf2m5=sf2m6=sf2m7=sf2rb=sf2rb2=sf2red=sf2v004=sf2yyc~=(sf2hf=sf2t=sf2tj)) [exact sf2 cheats missing some cheats from sf2ce -investigate please somebody(I hate this game)]
-;sf=sfjp=sfus~=sfp
+;sf=sfan=sfj=sfp
 ;sfa2=sfz2a=sfz2b=sfz2br1=sfz2h=sfz2n=sfz2j~=(sfz2aa=sfz2ab=sfz2ah=sfz2aj)~=(sfa3=sfa3b=sfa3r1=sfz3a=sfz3ar1=sfz3j=sfz3jr1=sfz3jr2)~=(vsav=vsava=vsavh=vsavj=vsavu~=vsav2~=(vhunt2=vhunt2r1))~(pfghtj=sgemf=sgemfa=sgemfh)
 ;sfa=sfar1=sfar2=sfau=sfza=sfzch=sfzb=sfzbr1=sfzh=sfzj=sfzjr1=sfzjr2
 ;sfex2=sfex2a=sfex2j

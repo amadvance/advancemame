@@ -2571,8 +2571,8 @@ const game_driver * const drivers[] =
 	DRIVER( blkdrgon )	/*  8/1987 (c) 1987 (Japan) */
 	DRIVER( blkdrgnb )	/* bootleg, hacked to say Black Tiger */
 	DRIVER( sf )		/*  8/1987 (c) 1987 (World) */
-	DRIVER( sfus )		/*  8/1987 (c) 1987 (US) */
-	DRIVER( sfjp )		/*  8/1987 (c) 1987 (Japan) */
+	DRIVER( sfan )		/*  8/1987 (c) 1987 (World) */
+	DRIVER( sfj )		/*  8/1987 (c) 1987 (Japan) */
 	DRIVER( sfp )		/*  8/1987 (c) 1987 */
 	DRIVER( supduck )
 	DRIVER( tigeroad )	/* 11/1987 (c) 1987 + Romstar (US) */
