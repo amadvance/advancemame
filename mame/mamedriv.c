@@ -7662,7 +7662,8 @@ const game_driver * const drivers[] =
 	/* ESD games */
 	/* http://www.esdgame.co.kr/english/ */
 	DRIVER( multchmp )	/* (c) 1998 (World) */
-	DRIVER( multchmk )	/* (c) 1998 (Korea) */
+	DRIVER( multchmp25 )	/* (c) 1998 (World) */
+	DRIVER( multchmpk )	/* (c) 1998 (Korea) */
 	DRIVER( mchampdx )	/* (c) 1999 ESD */
 	DRIVER( mchampda )	/* (c) 1999 ESD */
 	DRIVER( hedpanic )	/* (c) 2000 ESD */
