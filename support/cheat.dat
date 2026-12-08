@@ -3659,6 +3659,10 @@
 :spacefevo2:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
 :spacefevo2:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Spiker (6/9/86) ]
+:spiker:00000901:02FE:00000011:FFFFFFFF:Select Score PL1
+:spiker:00000901:032C:00000011:FFFFFFFF:Select Score PL2
+
 ; [ Splatter House (World, new version (SH3)) ]
 :splatter:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
 :splatter:00000000:018F:00000006:FFFFFFFF:Infinite Lives PL2
@@ -171088,10 +171092,6 @@
 :spikeout:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :spikeout:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :spikeout:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Spiker ]
-:spiker:00000901:02FE:00000011:FFFFFFFF:Select Score PL1
-:spiker:00000901:032C:00000011:FFFFFFFF:Select Score PL2
 
 ; [ Spinal Breakers (Japan) ]
 :spinlbrj:00000000:FF8F87:00000063:FFFFFFFF:Infinite Credits
