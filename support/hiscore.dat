@@ -6370,6 +6370,7 @@ shangupb:
 
 ;*********splash.c (splash!)
 splash:
+splash12:
 0:ffca10:50:00:00
 0:ffca5e:1:27:27
 
