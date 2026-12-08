@@ -2606,7 +2606,7 @@ const game_driver * const drivers[] =
 	DRIVER( lwings )	/* 11/1986 (c) 1986 */
 	DRIVER( lwings2 )	/* 11/1986 (c) 1986 */
 	DRIVER( fball )
-	DRIVER( lwingsjp )	/* 11/1986 (c) 1986 */
+	DRIVER( lwingsj )	/* 11/1986 (c) 1986 */
 	DRIVER( sidearms )	/* 12/1986 (c) 1986 (World) */
 	DRIVER( sidearmr )	/* 12/1986 (c) 1986 + Romstar license (US) */
 	DRIVER( sidearjp )	/* 12/1986 (c) 1986 (Japan) */

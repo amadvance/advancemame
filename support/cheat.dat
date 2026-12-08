@@ -96572,7 +96572,7 @@
 :lvpoker:60000000:0000:00000000:00000000:[ them on the cheat     ]:REASON 3
 :lvpoker:60000000:0000:00000000:00000000:[ forums.               ]:REASON 3
 
-; [ Legendary Wings (US set 1) ]
+; [ Legendary Wings (US, rev. C) ]
 :lwings:00000000:C09F:0000009A:FFFFFFFF:Infinite Time
 :lwings:00000000:C070:00000006:FFFFFFFF:Infinite Lives PL1
 :lwings:00000000:C100:000000FF:FFFFFFFF:Invincibility PL1
@@ -96630,34 +96630,34 @@
 :lwings2:00000001:C072:00000004:FFFFFFFF:Goto Level 5 Next
 :lwings2:00000303:C072:00000004:FFFFFFFF:Select next level
 
-; [ Ares no Tsubasa (Japan) ]
-:lwingsjp:00000000:C09F:0000009A:FFFFFFFF:Infinite Time
-:lwingsjp:00000000:C070:00000006:FFFFFFFF:Infinite Lives PL1
-:lwingsjp:00000000:C100:000000FF:FFFFFFFF:Invincibility PL1
-:lwingsjp:00000000:C118:00000000:FFFFFFFF:Always normal fire PL1
-:lwingsjp:00000000:C118:00000002:FFFFFFFF:Always 2-way fire PL1
-:lwingsjp:00000000:C118:00000004:FFFFFFFF:Always 3-way fire PL1
-:lwingsjp:00000000:C118:00000005:FFFFFFFF:Always max weapon fire PL1
-:lwingsjp:00000001:C118:00000000:FFFFFFFF:Get normal fire Now! PL1
-:lwingsjp:00000001:C118:00000002:FFFFFFFF:Get 2-way fire Now! PL1
-:lwingsjp:00000001:C118:00000004:FFFFFFFF:Get 3-way fire Now! PL1
-:lwingsjp:00000001:C118:00000005:FFFFFFFF:Get max weapon fire Now! PL1
-:lwingsjp:00000000:C071:00000006:FFFFFFFF:Infinite Lives PL2
-:lwingsjp:00000000:C120:000000FF:FFFFFFFF:Invincibility PL2
-:lwingsjp:00000000:C138:00000000:FFFFFFFF:Always normal fire PL2
-:lwingsjp:00000000:C138:00000002:FFFFFFFF:Always 2-way fire PL2
-:lwingsjp:00000000:C138:00000004:FFFFFFFF:Always 3-way fire PL2
-:lwingsjp:00000000:C138:00000005:FFFFFFFF:Always max weapon fire PL2
-:lwingsjp:00000001:C138:00000000:FFFFFFFF:Get normal fire Now! PL2
-:lwingsjp:00000001:C138:00000002:FFFFFFFF:Get 2-way fire Now! PL2
-:lwingsjp:00000001:C138:00000004:FFFFFFFF:Get 3-way fire Now! PL2
-:lwingsjp:00000001:C138:00000005:FFFFFFFF:Get max weapon fire Now! PL2
-:lwingsjp:00000001:C072:00000000:FFFFFFFF:Goto Level 1 Next
-:lwingsjp:00000001:C072:00000001:FFFFFFFF:Goto Level 2 Next
-:lwingsjp:00000001:C072:00000002:FFFFFFFF:Goto Level 3 Next
-:lwingsjp:00000001:C072:00000003:FFFFFFFF:Goto Level 4 Next
-:lwingsjp:00000001:C072:00000004:FFFFFFFF:Goto Level 5 Next
-:lwingsjp:00000303:C072:00000004:FFFFFFFF:Select next level
+; [ Ares no Tsubasa (Japan, rev. B) ]
+:lwingsj:00000000:C09F:0000009A:FFFFFFFF:Infinite Time
+:lwingsj:00000000:C070:00000006:FFFFFFFF:Infinite Lives PL1
+:lwingsj:00000000:C100:000000FF:FFFFFFFF:Invincibility PL1
+:lwingsj:00000000:C118:00000000:FFFFFFFF:Always normal fire PL1
+:lwingsj:00000000:C118:00000002:FFFFFFFF:Always 2-way fire PL1
+:lwingsj:00000000:C118:00000004:FFFFFFFF:Always 3-way fire PL1
+:lwingsj:00000000:C118:00000005:FFFFFFFF:Always max weapon fire PL1
+:lwingsj:00000001:C118:00000000:FFFFFFFF:Get normal fire Now! PL1
+:lwingsj:00000001:C118:00000002:FFFFFFFF:Get 2-way fire Now! PL1
+:lwingsj:00000001:C118:00000004:FFFFFFFF:Get 3-way fire Now! PL1
+:lwingsj:00000001:C118:00000005:FFFFFFFF:Get max weapon fire Now! PL1
+:lwingsj:00000000:C071:00000006:FFFFFFFF:Infinite Lives PL2
+:lwingsj:00000000:C120:000000FF:FFFFFFFF:Invincibility PL2
+:lwingsj:00000000:C138:00000000:FFFFFFFF:Always normal fire PL2
+:lwingsj:00000000:C138:00000002:FFFFFFFF:Always 2-way fire PL2
+:lwingsj:00000000:C138:00000004:FFFFFFFF:Always 3-way fire PL2
+:lwingsj:00000000:C138:00000005:FFFFFFFF:Always max weapon fire PL2
+:lwingsj:00000001:C138:00000000:FFFFFFFF:Get normal fire Now! PL2
+:lwingsj:00000001:C138:00000002:FFFFFFFF:Get 2-way fire Now! PL2
+:lwingsj:00000001:C138:00000004:FFFFFFFF:Get 3-way fire Now! PL2
+:lwingsj:00000001:C138:00000005:FFFFFFFF:Get max weapon fire Now! PL2
+:lwingsj:00000001:C072:00000000:FFFFFFFF:Goto Level 1 Next
+:lwingsj:00000001:C072:00000001:FFFFFFFF:Goto Level 2 Next
+:lwingsj:00000001:C072:00000002:FFFFFFFF:Goto Level 3 Next
+:lwingsj:00000001:C072:00000003:FFFFFFFF:Goto Level 4 Next
+:lwingsj:00000001:C072:00000004:FFFFFFFF:Goto Level 5 Next
+:lwingsj:00000303:C072:00000004:FFFFFFFF:Select next level
 
 ; [ M-4 ]
 :m4:00000000:20B9:00000099:FFFFFFFF:Infinite Time
@@ -204058,7 +204058,7 @@
 ;lsasquad=storming
 ;luplup=luplup29=puzlbang=suplup     (unchecked relationship)
 ;lvgirl94=zerozone
-;lwings=lwings2=lwingsjp
+;lwings=lwings2=lwingsj
 ;maddonna=maddonnb
 ;magic10=magic10a     (unchecked relationship)
 ;magicbua~=magicbub (everything apart from credits are different locations)
