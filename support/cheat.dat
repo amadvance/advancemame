@@ -15866,14 +15866,14 @@
 :99lstwark:20A10000:21B6:00009EC3:FFFFFFFF:Skip RAM/ROM Check (2/2):1st = RAM Check, 2nd = ROM Check
 
 ; [ 9-Ball Shootout (set 2) ]
-:9ballsh2:00000000:0003F91E:0000007F:FFFFFFFF:Infinite Credits
-:9ballsh2:00000000:0003F8DA:00000006:FFFFFFFF:Infinite Balls PL1
-:9ballsh2:00000000:0003F8DB:00000006:FFFFFFFF:Infinite Balls PL2
+:9ballsht2:00000000:0003F91E:0000007F:FFFFFFFF:Infinite Credits
+:9ballsht2:00000000:0003F8DA:00000006:FFFFFFFF:Infinite Balls PL1
+:9ballsht2:00000000:0003F8DB:00000006:FFFFFFFF:Infinite Balls PL2
 
 ; [ 9-Ball Shootout (set 3) ]
-:9ballsh3:00000000:0003F90E:0000007F:FFFFFFFF:Infinite Credits
-:9ballsh3:00000000:0003F8CA:00000006:FFFFFFFF:Infinite Balls PL1
-:9ballsh3:00000000:0003F8CB:00000006:FFFFFFFF:Infinite Balls PL2
+:9ballsht3:00000000:0003F90E:0000007F:FFFFFFFF:Infinite Credits
+:9ballsht3:00000000:0003F8CA:00000006:FFFFFFFF:Infinite Balls PL1
+:9ballsht3:00000000:0003F8CB:00000006:FFFFFFFF:Infinite Balls PL2
 
 ; [ 9-Ball Shootout (set 1) ]
 :9ballsht:00000000:0003F920:0000007F:FFFFFFFF:Infinite Credits
@@ -203379,7 +203379,7 @@
 ;8ball=8ball1
 ;8ballact=8ballact2~8bpm
 ;99lstwar=repulse=sonofphx~=99lstwara~=99lstwark
-;9ballsh2~9ballsh3~9ballsht~coolpool
+;9ballsht2~9ballsht3~9ballsht~coolpool
 ;aafb~=aafbd2p~=(aafbb=aafbc)
 ;abaseb=abaseb2
 ;abattle=abattle2=acombat=afire=astrof=astrof2=astrof3=sstarbtl
