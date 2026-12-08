@@ -5073,7 +5073,7 @@ const game_driver * const drivers[] =
 	DRIVER( thnderxj )	/* GX873 (c) 1988 (Japan) */
 	DRIVER( mainevt )	/* GX799 (c) 1988 */
 	DRIVER( mainevto )	/* GX799 (c) 1988 */
-	DRIVER( mainev2p )	/* GX799 (c) 1988 */
+	DRIVER( mainevt2p )	/* GX799 (c) 1988 */
 	DRIVER( ringohja )	/* GX799 (c) 1988 (Japan) */
 	DRIVER( devstors )	/* GX890 (c) 1988 */
 	DRIVER( devstorsx )	/* GX890 (c) 1988 */
