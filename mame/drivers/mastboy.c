@@ -106,6 +106,25 @@ ROM_START( mastboy )
 	ROM_REGION( 0x70000, REGION_GFX1, 0 ) /* these 3 are close together, might be accessed directly by the cpu / gfx / sound chips.. */
 	ROM_LOAD( "01.bin", 0x00000, 0x40000, CRC(36755831) SHA1(706fba5fc765502774643bfef8a3c9d2c01eb01b) ) /* 99% gfx */
 	ROM_LOAD( "02.bin", 0x40000, 0x20000, CRC(69cf6b7c) SHA1(a7bdc62051d09636dcd54db102706a9b42465e63) ) /* data of some kind.. (for cpu?) */
+	ROM_LOAD( "3.ic77", 0x60000, 0x10000, CRC(64a712ba) SHA1(a8318fa6f5b3fe1aaff4cef07aced927e3503542) ) /* sound data? (+ 1 piece of) 1ST AND 2ND HALF IDENTICAL */
+
+	ROM_REGION( 0x10000, REGION_GFX2, 0 ) /* this is further away, and a different format to the above gfx */
+	ROM_LOAD( "04.bin", 0x00000, 0x10000, CRC(565932f4) SHA1(4b184aa445b5671072031ad4a2ccb13868d6d3a4) )
+
+	ROM_REGION( 0x20000*6, REGION_USER1, 0 ) /* question data - 6 sockets */
+	ROM_LOAD( "05.bin", 0x00000, 0x20000, CRC(394cb674) SHA1(1390c666772f1e1e2da8866b960a3d24dc660e68) )
+	ROM_LOAD( "06.bin", 0x20000, 0x20000, CRC(aace7120) SHA1(5655b56a7c241bc7908081088042601174c0a0b2) )
+	ROM_LOAD( "07.bin", 0x40000, 0x20000, CRC(6618b002) SHA1(79942350da335a3362b6fc43527b6568ce134ceb) )
+	ROM_LOAD( "08.bin", 0x60000, 0x20000, CRC(6a4870dd) SHA1(f8ca94a5bc4ba3f512767901e4ae3579c2c6355a) )
+ROM_END
+
+ROM_START( mastboya )
+	ROM_REGION( 0x20000, REGION_CPU1, 0 )
+	ROM_LOAD( "hd647180x0cp6.cpu", 0x00000, 0x10000, NO_DUMP ) /* game code is internal to the CPU! */
+
+	ROM_REGION( 0x70000, REGION_GFX1, 0 ) /* these 3 are close together, might be accessed directly by the cpu / gfx / sound chips.. */
+	ROM_LOAD( "01.bin", 0x00000, 0x40000, CRC(36755831) SHA1(706fba5fc765502774643bfef8a3c9d2c01eb01b) ) /* 99% gfx */
+	ROM_LOAD( "02.bin", 0x40000, 0x20000, CRC(69cf6b7c) SHA1(a7bdc62051d09636dcd54db102706a9b42465e63) ) /* data of some kind.. (for cpu?) */
 	ROM_LOAD( "03.bin", 0x60000, 0x10000, CRC(5020a37f) SHA1(8bc75623232f3ab457b47d5af6cd1c3fb24c0d0e) ) /* sound data? (+ 1 piece of) 1ST AND 2ND HALF IDENTICAL */
 
 	ROM_REGION( 0x10000, REGION_GFX2, 0 ) /* this is further away, and a different format to the above gfx */
@@ -136,5 +155,6 @@ ROM_START( mastboyi )
 	ROM_LOAD( "7-rom.ic97", 0x40000, 0x20000, CRC(7818408f) SHA1(2a69688b6cda5baf2a45966dd86f10b2fcd54b66) )
 ROM_END
 
-GAME( 1991, mastboy,  0,          mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Spanish, PCB Rev A)", GAME_NO_SOUND|GAME_NOT_WORKING )
-GAME( 1991, mastboyi, mastboy,    mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Italian, PCB Rev A)", GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1991, mastboy,  0,          mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Spain, set 1, checksum E49B)", GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1991, mastboya, mastboy,    mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Spain, set 2, checksum E5AD)", GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1991, mastboyi, mastboy,    mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Italy, set 1, checksum E7C5)", GAME_NO_SOUND|GAME_NOT_WORKING )
