@@ -948,6 +948,39 @@ ROM_END
 
 ROM_START( backfirt )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
+	ROM_LOAD( "4.5s", 0x00000, 0x10000, CRC(0ab3bd4d) SHA1(2653d099c894304d3f9c2b2de9a7fed67be7b6dc) )	/* c000-ffff is not used */
+	ROM_LOAD( "5.6s", 0x10000, 0x10000, CRC(150b6949) SHA1(31870a2f471b71d79a4daa0b5baca0d941de12e4) )	/* banked at f000-f7ff */
+
+	ROM_REGION( 0x20000, REGION_CPU2, 0 )
+	ROM_LOAD( "3.5j", 0x00000, 0x08000, CRC(eb932b62) SHA1(967657e70d5fdbaba5e00ff45ca50676dc7d1d9c) )
+
+	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "2.3j", 0x00000, 0x08000, CRC(08ce729f) SHA1(8e426251b20edfb10f0837b3106b4f333bc114a4) )
+
+	ROM_REGION( 0x40000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "6.2c", 0x00000, 0x10000, CRC(c8c25e45) SHA1(d771d5e7d2d8082680f73b778ef2d88f2e9b8591) )
+	ROM_LOAD( "7.2d", 0x10000, 0x10000, CRC(25fb6a57) SHA1(7f411af7417fa901d65194c348ecec58c61b7cf7) )
+	ROM_LOAD( "8.2e", 0x20000, 0x10000, CRC(6bccac4e) SHA1(e042d049761affe4d3d0eac3c7a24f428643a9cf) )
+	ROM_LOAD( "9.2h", 0x30000, 0x10000, CRC(566a99b8) SHA1(a78825f0a85235399e66906cffafda98445a89a2) )
+
+	ROM_REGION( 0x40000, REGION_GFX3, ROMREGION_DISPOSE )
+	ROM_LOAD( "10.1p", 0x00000, 0x10000, CRC(8c7138bb) SHA1(0cfd69fa77d5b546f7dad80537d8d2497ae758bc) )
+	ROM_LOAD( "11.2p", 0x10000, 0x10000, CRC(6c03c476) SHA1(79ad800a2f4ba6d44ba5a31210cbd8566bb357b6) )
+	ROM_LOAD( "12.3p", 0x20000, 0x10000, CRC(0bc84b4b) SHA1(599041108d09fd61aab2b0aeac0e07715887476c) )
+	ROM_LOAD( "13.4p", 0x30000, 0x10000, CRC(ec149ec3) SHA1(7817dc2659fe4ba3bb810df278378d51d97065b3) )
+
+	ROM_REGION( 0x40000, REGION_GFX4, ROMREGION_DISPOSE )
+	ROM_LOAD( "14.1s", 0x00000, 0x10000, CRC(409df64b) SHA1(cada970bf9cc8f6522e7a71e00fe873568852873) )
+	ROM_LOAD( "15.2s", 0x10000, 0x10000, CRC(6e4052c9) SHA1(e2e3d7221b75cb044449a25a076a93c3def1f11b) )
+	ROM_LOAD( "16.3s", 0x20000, 0x10000, CRC(2b6cc20e) SHA1(4815819288753400935836cc1b0b69f4c4b43ddc) )
+	ROM_LOAD( "17.4s", 0x30000, 0x10000, CRC(afea5323) SHA1(cf4c07b2566067cf00665ed927f2c8e4a4c9c0c9) )
+
+	ROM_REGION( 0x8000, REGION_SOUND1, ROMREGION_ERASEFF )	/* ADPCM samples */
+	ROM_LOAD( "1.6b", 0x0000, 0x8000, CRC(7d25ad01) SHA1(7fb34546f70b888d16a2ac5b395b5542daca674d) )
+ROM_END
+
+ROM_START( backfirtb )
+	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "b5-e3.bin",           0x00000, 0x10000, CRC(0ab3bd4d) SHA1(2653d099c894304d3f9c2b2de9a7fed67be7b6dc) )	/* c000-ffff is not used */
 	ROM_LOAD( "b4-f3.bin",   0x10000, 0x10000, CRC(150b6949) SHA1(31870a2f471b71d79a4daa0b5baca0d941de12e4) )	/* banked at f000-f7ff */
 
@@ -997,4 +1030,5 @@ GAME( 1987, geminij,  gemini,   gemini,   gemini,   gemini,   ROT90, "Tecmo", "G
 GAME( 1988, silkworm, 0,        silkworm, silkworm, silkworm, ROT0,  "Tecmo", "Silk Worm (set 1)", 0 )
 GAME( 1988, silkwrm2, silkworm, silkworm, silkworm, silkworm, ROT0,  "Tecmo", "Silk Worm (set 2)", 0 )
 GAME( 1988, backfirt, 0,        gemini,   backfirt, gemini,   ROT0,  "Tecmo", "Back Fire (Tecmo)", 0 )
+GAME( 1988, backfirtb, backfirt, gemini,   backfirt, gemini,   ROT0,  "Tecmo", "Back Fire (Tecmo, bootleg)", 0 )
 
