@@ -3802,7 +3802,7 @@ const game_driver * const drivers[] =
 	DRIVER( endurobl )	/* (c) 1985 (Herb bootleg) */
 	DRIVER( hangon )	/* (c) 1985 */
 	DRIVER( sharrier )	/* (c) 1985 */
-	DRIVER( sharrirb )	/* (c) 1985 */
+	DRIVER( sharrier1 )	/* (c) 1985 */
 	DRIVER( shangonrb )	/* (c) 1992 (but bootleg, hangon hw?) */
 
 	/* Pre-16 */
