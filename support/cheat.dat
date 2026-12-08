@@ -23089,25 +23089,25 @@
 :batridrk:00000000:2042D8:00000002:FFFFFFFF:Maximum Option Fire Power PL2:Get an option first
 
 ; [ Battle Lane! Vol. 5 (set 2) ]
-:battlan2:21800000:4CA4:00000039:FFFFFFFF:Invincibility
-:battlan2:21810000:415E:00000039:FFFFFFFF:Invincibility (2/3):Parts 1 + 2 for sprite to sprite collisons, part 3 for sprite to background
-:battlan2:21810000:48FE:00000020:FFFFFFFF:Invincibility (3/3)
-:battlan2:00000000:0078:00000099:FFFFFFFF:Infinite Missiles
-:battlan2:00000000:0636:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:battlan2:00000000:0CDA:00000003:FFFFFFFF:Infinite Lives PL1
-:battlan2:00000000:0CE9:00000003:FFFFFFFF:Infinite Lives PL2
+:battlane2:21800000:4CA4:00000039:FFFFFFFF:Invincibility
+:battlane2:21810000:415E:00000039:FFFFFFFF:Invincibility (2/3):Parts 1 + 2 for sprite to sprite collisons, part 3 for sprite to background
+:battlane2:21810000:48FE:00000020:FFFFFFFF:Invincibility (3/3)
+:battlane2:00000000:0078:00000099:FFFFFFFF:Infinite Missiles
+:battlane2:00000000:0636:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:battlane2:00000000:0CDA:00000003:FFFFFFFF:Infinite Lives PL1
+:battlane2:00000000:0CE9:00000003:FFFFFFFF:Infinite Lives PL2
 ;Bypass the End Level Door Bug has been fixed now, so this cheat is commented out
 ;battlan2:0:654C:00:100:Bypass the End Level Door Bug:This will bypass the bug with the driver in post 0.76 MAMEs where you can't complete the levels as the Missiles pass straight through the End Doors rather than blowing holes in them. This is a quick fix, but it's NOT a permeanent solution.
 ;battlan2:0:654E:20:600:Bypass the End Level Door Bug (2/2)
 
 ; [ Battle Lane! Vol. 5 (set 3) ]
-:battlan3:21800000:4CA4:00000039:FFFFFFFF:Invincibility
-:battlan3:21810000:415E:00000039:FFFFFFFF:Invincibility (2/3):Parts 1 + 2 for sprite to sprite collisons, part 3 for sprite to background
-:battlan3:21810000:48FE:00000020:FFFFFFFF:Invincibility (3/3)
-:battlan3:00000000:0078:00000099:FFFFFFFF:Infinite Missiles
-:battlan3:00000000:0636:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:battlan3:00000000:0CDA:00000003:FFFFFFFF:Infinite Lives PL1
-:battlan3:00000000:0CE9:00000003:FFFFFFFF:Infinite Lives PL2
+:battlane3:21800000:4CA4:00000039:FFFFFFFF:Invincibility
+:battlane3:21810000:415E:00000039:FFFFFFFF:Invincibility (2/3):Parts 1 + 2 for sprite to sprite collisons, part 3 for sprite to background
+:battlane3:21810000:48FE:00000020:FFFFFFFF:Invincibility (3/3)
+:battlane3:00000000:0078:00000099:FFFFFFFF:Infinite Missiles
+:battlane3:00000000:0636:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:battlane3:00000000:0CDA:00000003:FFFFFFFF:Infinite Lives PL1
+:battlane3:00000000:0CE9:00000003:FFFFFFFF:Infinite Lives PL2
 ;Bypass the End Level Door Bug has been fixed now, so this cheat is commented out
 ;battlan3:0:654D:00:100:Bypass the End Level Door Bug:This will bypass the bug with the driver in post 0.76 MAMEs where you can't complete the levels as the Missiles pass straight through the End Doors rather than blowing holes in them. This is a quick fix, but it's NOT a permeanent solution.
 ;battlan3:0:654F:20:600:Bypass the End Level Door Bug (2/2)
@@ -203474,7 +203474,7 @@
 ;batman2~=condor~=(falcon=falconz=phoenix=phoenix3=phoenixb=phoenixc=phoenixt=vautour=vautourz(pleiads~capitol=pleiadce=pleiadbl))~=griffon
 ;batrider=batridra=batridrk
 ;batsugun=batsuguna=batsugunsp
-;battlane=battlan2=battlan3
+;battlane=battlane2=battlane3
 ;battleg=battlegb~=battlega=battlegc
 ;battlera=bldwolf
 ;battles=xevios~=sxevious~=xevious~=(xeviousa=xeviousb=xeviousc)
