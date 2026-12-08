@@ -147818,13 +147818,13 @@
 :romperso:00000001:0154:00000001:FFFFFFFF:Next Key finishes level Now!
 :romperso:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
-; [ Rong Rong (Germany) ]
-:rongrngg:00000000:7073:00000080:FFFFFFFF:Infinite Time
-:rongrngg:00000000:708C:00000004:FFFFFFFF:Infinite Helps
-:rongrngg:00000001:706F:00000000:FFFFFFFF:Finish this Round Now! PL1
-:rongrngg:00000001:70CB:00000000:FFFFFFFF:Finish this Round Now! PL2
+; [ Puzzle Game Rong Rong (Germany) ]
+:rongrongg:00000000:7073:00000080:FFFFFFFF:Infinite Time
+:rongrongg:00000000:708C:00000004:FFFFFFFF:Infinite Helps
+:rongrongg:00000001:706F:00000000:FFFFFFFF:Finish this Round Now! PL1
+:rongrongg:00000001:70CB:00000000:FFFFFFFF:Finish this Round Now! PL2
 
-; [ Rong Rong (Europe) ]
+; [ Puzzle Game Rong Rong (Europe) ]
 :rongrong:00000000:7073:00000080:FFFFFFFF:Infinite Time
 :rongrong:00000000:708C:00000004:FFFFFFFF:Infinite Helps
 :rongrong:00000001:706F:00000000:FFFFFFFF:Finish this Round Now! PL1
@@ -204335,7 +204335,7 @@
 ;rohga=rohga1=rohga2~=(rohgah=rohgau) (Rapid Fire and Select Mission addresses different)
 ;rollerg=rollergj
 ;rompers=romperso
-;rongrngg=rongrong
+;rongrongg=rongrong
 ;route16=route16c=route16b=route16bl=routex
 ;royalcrde=royalcrd=royalcrdd     (unchecked relationship)
 ;rpatrolb=rpatrolo~silvland
