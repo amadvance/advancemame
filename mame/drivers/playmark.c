@@ -1297,7 +1297,7 @@ ROM_START( wbeachvl )
 	ROM_LOAD( "wbv_01.bin",   0x00000, 0x100000, CRC(ac33f25f) SHA1(5d9ed16650aeb297d565376a99b31c88ab611668) )
 ROM_END
 
-ROM_START( wbeachv2 )
+ROM_START( wbeachvl2 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE( "2.bin",   0x000000, 0x40000, CRC(8993487e) SHA1(c927ae655807f9046f66ff96a30bd2c6fa671566) )
 	ROM_LOAD16_BYTE( "3.bin",   0x000001, 0x40000, CRC(15904789) SHA1(640c80bbf7302529e1a39c2ae60e018ecb176478) )
@@ -1569,7 +1569,7 @@ ROM_END
 
 GAME( 1995, bigtwin,  0,        bigtwin,  bigtwin,  bigtwin, ROT0, "Playmark", "Big Twin", GAME_NO_COCKTAIL )
 GAME( 1995, wbeachvl, 0,        wbeachvl_pic, wbeachvl, dumped_pic, ROT0, "Playmark", "World Beach Volley (set 1, PIC16C57 audio CPU)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
-GAME( 1995, wbeachv2, wbeachvl, wbeachvl, wbeachvl, 0,       ROT0, "Playmark", "World Beach Volley (set 2)",  GAME_NO_COCKTAIL | GAME_NO_SOUND )
+GAME( 1995, wbeachvl2, wbeachvl, wbeachvl, wbeachvl, 0,       ROT0, "Playmark", "World Beach Volley (set 2)",  GAME_NO_COCKTAIL | GAME_NO_SOUND )
 GAME( 1996, excelsr,  0,        excelsr,  excelsr,  bigtwin, ROT0, "Playmark", "Excelsior", 0 )
 GAME( 1994, hrdtimes, 0, hrdtimes, hrdtimes, dumped_pic, ROT0, "Playmark", "Hard Times (set 1)", 0 )
 GAME( 1995, hotmind,  0,        hotmind,  hotmind,  hotmind, ROT0, "Playmark", "Hot Mind (Hard Times hardware, set 1)", 0 )
