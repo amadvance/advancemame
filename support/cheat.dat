@@ -72648,45 +72648,45 @@
 :kaos:00000000:03B1:00000007:FFFFFFFF:Infinite Lives PL2
 :kaos:00000001:03B5:00000000:FFFFFFFF:1 coin to end level Now! PL2
 
-; [ Karate Blazers (Japan) ]
-:karatblj:00000000:0F8025:00000028:FFFFFFFF:Infinite Time:You must disable it at the start of each stage for a second or 2 or you'll wait for ever for another player
-:karatblj:00000000:0F80E1:00000003:FFFFFFFF:Infinite Lives PL1
-:karatblj:00000000:0F80B1:00000032:FFFFFFFF:Infinite Energy PL1
-:karatblj:00000000:0F80E7:000000B3:FFFFFFFF:Invincibility PL1
-:karatblj:00000000:0F80F9:00000003:FFFFFFFF:Infinite Scrolls PL1
-:karatblj:00000000:0F8161:00000003:FFFFFFFF:Infinite Lives PL2
-:karatblj:00000000:0F8131:00000032:FFFFFFFF:Infinite Energy PL2
-:karatblj:00000000:0F8167:000000B3:FFFFFFFF:Invincibility PL2
-:karatblj:00000000:0F8179:00000003:FFFFFFFF:Infinite Scrolls PL2
-:karatblj:00000000:0F81E1:00000003:FFFFFFFF:Infinite Lives PL3
-:karatblj:00000000:0F81B1:00000032:FFFFFFFF:Infinite Energy PL3
-:karatblj:00000000:0F81E7:000000B3:FFFFFFFF:Invincibility PL3
-:karatblj:00000000:0F81F9:00000003:FFFFFFFF:Infinite Scrolls PL3
-:karatblj:00000000:0F8261:00000003:FFFFFFFF:Infinite Lives PL4
-:karatblj:00000000:0F8231:00000032:FFFFFFFF:Infinite Energy PL4
-:karatblj:00000000:0F8267:000000B3:FFFFFFFF:Invincibility PL4
-:karatblj:00000000:0F8279:00000003:FFFFFFFF:Infinite Scrolls PL4
+; [ Toushin Blazers (Japan, Tecmo license) ]
+:karatblzj:00000000:0F8025:00000028:FFFFFFFF:Infinite Time:You must disable it at the start of each stage for a second or 2 or you'll wait for ever for another player
+:karatblzj:00000000:0F80E1:00000003:FFFFFFFF:Infinite Lives PL1
+:karatblzj:00000000:0F80B1:00000032:FFFFFFFF:Infinite Energy PL1
+:karatblzj:00000000:0F80E7:000000B3:FFFFFFFF:Invincibility PL1
+:karatblzj:00000000:0F80F9:00000003:FFFFFFFF:Infinite Scrolls PL1
+:karatblzj:00000000:0F8161:00000003:FFFFFFFF:Infinite Lives PL2
+:karatblzj:00000000:0F8131:00000032:FFFFFFFF:Infinite Energy PL2
+:karatblzj:00000000:0F8167:000000B3:FFFFFFFF:Invincibility PL2
+:karatblzj:00000000:0F8179:00000003:FFFFFFFF:Infinite Scrolls PL2
+:karatblzj:00000000:0F81E1:00000003:FFFFFFFF:Infinite Lives PL3
+:karatblzj:00000000:0F81B1:00000032:FFFFFFFF:Infinite Energy PL3
+:karatblzj:00000000:0F81E7:000000B3:FFFFFFFF:Invincibility PL3
+:karatblzj:00000000:0F81F9:00000003:FFFFFFFF:Infinite Scrolls PL3
+:karatblzj:00000000:0F8261:00000003:FFFFFFFF:Infinite Lives PL4
+:karatblzj:00000000:0F8231:00000032:FFFFFFFF:Infinite Energy PL4
+:karatblzj:00000000:0F8267:000000B3:FFFFFFFF:Invincibility PL4
+:karatblzj:00000000:0F8279:00000003:FFFFFFFF:Infinite Scrolls PL4
 
 ; [ Karate Blazers (US) ]
-:karatblu:00000000:0F8025:00000028:FFFFFFFF:Infinite Time:You must disable it at the start of each stage for a second or 2 or you'll wait for ever for another player
-:karatblu:00000000:0F80E1:00000003:FFFFFFFF:Infinite Lives PL1
-:karatblu:00000000:0F80B1:00000032:FFFFFFFF:Infinite Energy PL1
-:karatblu:00000000:0F80E7:000000B3:FFFFFFFF:Invincibility PL1
-:karatblu:00000000:0F80F9:00000003:FFFFFFFF:Infinite Scrolls PL1
-:karatblu:00000000:0F8161:00000003:FFFFFFFF:Infinite Lives PL2
-:karatblu:00000000:0F8131:00000032:FFFFFFFF:Infinite Energy PL2
-:karatblu:00000000:0F8167:000000B3:FFFFFFFF:Invincibility PL2
-:karatblu:00000000:0F8179:00000003:FFFFFFFF:Infinite Scrolls PL2
-:karatblu:00000000:0F81E1:00000003:FFFFFFFF:Infinite Lives PL3
-:karatblu:00000000:0F81B1:00000032:FFFFFFFF:Infinite Energy PL3
-:karatblu:00000000:0F81E7:000000B3:FFFFFFFF:Invincibility PL3
-:karatblu:00000000:0F81F9:00000003:FFFFFFFF:Infinite Scrolls PL3
-:karatblu:00000000:0F8261:00000003:FFFFFFFF:Infinite Lives PL4
-:karatblu:00000000:0F8231:00000032:FFFFFFFF:Infinite Energy PL4
-:karatblu:00000000:0F8267:000000B3:FFFFFFFF:Invincibility PL4
-:karatblu:00000000:0F8279:00000003:FFFFFFFF:Infinite Scrolls PL4
+:karatblzu:00000000:0F8025:00000028:FFFFFFFF:Infinite Time:You must disable it at the start of each stage for a second or 2 or you'll wait for ever for another player
+:karatblzu:00000000:0F80E1:00000003:FFFFFFFF:Infinite Lives PL1
+:karatblzu:00000000:0F80B1:00000032:FFFFFFFF:Infinite Energy PL1
+:karatblzu:00000000:0F80E7:000000B3:FFFFFFFF:Invincibility PL1
+:karatblzu:00000000:0F80F9:00000003:FFFFFFFF:Infinite Scrolls PL1
+:karatblzu:00000000:0F8161:00000003:FFFFFFFF:Infinite Lives PL2
+:karatblzu:00000000:0F8131:00000032:FFFFFFFF:Infinite Energy PL2
+:karatblzu:00000000:0F8167:000000B3:FFFFFFFF:Invincibility PL2
+:karatblzu:00000000:0F8179:00000003:FFFFFFFF:Infinite Scrolls PL2
+:karatblzu:00000000:0F81E1:00000003:FFFFFFFF:Infinite Lives PL3
+:karatblzu:00000000:0F81B1:00000032:FFFFFFFF:Infinite Energy PL3
+:karatblzu:00000000:0F81E7:000000B3:FFFFFFFF:Invincibility PL3
+:karatblzu:00000000:0F81F9:00000003:FFFFFFFF:Infinite Scrolls PL3
+:karatblzu:00000000:0F8261:00000003:FFFFFFFF:Infinite Lives PL4
+:karatblzu:00000000:0F8231:00000032:FFFFFFFF:Infinite Energy PL4
+:karatblzu:00000000:0F8267:000000B3:FFFFFFFF:Invincibility PL4
+:karatblzu:00000000:0F8279:00000003:FFFFFFFF:Infinite Scrolls PL4
 
-; [ Karate Blazers (World?) ]
+; [ Karate Blazers (World, set 1) ]
 :karatblz:00000000:0F8025:00000028:FFFFFFFF:Infinite Time:You must disable it at the start of each stage for a second or 2 or you'll wait for ever for another player
 :karatblz:00000000:0F80E1:00000003:FFFFFFFF:Infinite Lives PL1
 :karatblz:00000000:0F80B1:00000032:FFFFFFFF:Infinite Energy PL1
@@ -203980,7 +203980,7 @@
 ;kaguya~=(kaguya2=kaguya2f)~(otatidai=psailor2) (kaguya has character cheat)
 ;kamikcab=yellowcbb
 ;kangarooa=kangaroob=kangaroo
-;karatblj=karatblu=karatblz
+;karatblzj=karatblzu=karatblz
 ;karatedo=karatevs=kchamp=kchampvs
 ;karnov=karnova=karnovj
 ;kf10thep=kf2k5uni=kof10th~=(kf2k2mp=kf2k2mp2=kf2k2pla=kf2k2pls=kof2002~=kof2k4se(backdrop names) (All generally games added as straight clones of kof2002, all cheats haven't been confirmed beyond the basics - only difference spotted is the backdrops cheat)
