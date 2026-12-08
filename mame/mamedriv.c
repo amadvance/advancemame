@@ -8245,9 +8245,9 @@ const game_driver * const drivers[] =
 	DRIVER( exterm )	/* (c) 1989 Premier Technology - a Gottlieb game */
 	DRIVER( kingofb )	/* (c) 1985 Woodplace Inc. */
 	DRIVER( ringking )	/* (c) 1985 Data East USA */
-	DRIVER( ringkin2 )	/* (c) 1985 Data East USA */
-	DRIVER( ringkin3 )	/* (c) 1985 Data East USA */
-	DRIVER( ringkinw )	/* (c) 1985 Woodplace Inc. */
+	DRIVER( ringking2 )	/* (c) 1985 Data East USA */
+	DRIVER( ringking3 )	/* (c) 1985 Data East USA */
+	DRIVER( ringkingw )	/* (c) 1985 Woodplace Inc. */
 	DRIVER( ambush )	/* (c) 1983 Nippon Amuse Co-Ltd */
 	DRIVER( ambushj )	/* (c) 1983 Nippon Amuse Co-Ltd */
 	DRIVER( ambushh )	/* (c) 1983 Tecfri */
