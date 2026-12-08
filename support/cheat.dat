@@ -196988,7 +196988,7 @@
 :wndrplnt:00000001:6024D:00000003:FFFFFFFF:Get the Rocket Engine Now!
 :wndrplnt:00000001:6024D:00000004:FFFFFFFF:Get the Hyper Engine Now!
 
-; [ Warriors of Fate (World 921002) ]
+; [ Warriors of Fate (World 921031) ]
 :wof:00000000:FF81B2:0000003B:FFFFFFFF:Infinite Time
 :wof:00000000:FF81DE:00000063:FFFFFFFF:Infinite Boss Time
 :wof:00000001:FFD1DE:000000FF:FFFFFFFF:Kill all On-Screen Enemies Now!
@@ -197102,7 +197102,7 @@
 :wofa:00010000:FFC03E:00000000:FFFFFFFF:Always have Horse with Invincibility PL3 (2/3)
 :wofa:00010000:FFC03F:00000001:FFFFFFFF:Always have Horse with Invincibility PL3 (3/3)
 
-; [ Tenchi wo Kurau II - Sekiheki no Tatakai (Japan 921031) ]
+; [ Tenchi wo Kurau II: Sekiheki no Tatakai (Japan 921031) ]
 :wofj:00000000:FF81B2:0000003B:FFFFFFFF:Infinite Time
 :wofj:00000000:FF81DE:00000063:FFFFFFFF:Infinite Boss Time
 :wofj:00000001:FFD1DE:000000FF:FFFFFFFF:Kill all On-Screen Enemies Now!
@@ -197159,7 +197159,7 @@
 :wofj:00010000:FFC03E:00000000:FFFFFFFF:Always have Horse with Invincibility PL3 (2/3)
 :wofj:00010000:FFC03F:00000001:FFFFFFFF:Always have Horse with Invincibility PL3 (3/3)
 
-; [ Warriors of Fate (US 921031) ]
+; [ Warriors of Fate (USA 921031) ]
 :wofu:00000000:FF81B2:0000003B:FFFFFFFF:Infinite Time
 :wofu:00000000:FF81DE:00000063:FFFFFFFF:Infinite Boss Time
 :wofu:00000001:FFD1DE:000000FF:FFFFFFFF:Kill all On-Screen Enemies Now!
@@ -204800,7 +204800,7 @@
 ;wiseguy=yamyam
 ;wiz=wizt
 ;wizzquiz=wizzquza
-;wof=wofa=wofj=wofu
+;wof=wofr1=wofa=wofj=wofu
 ;woodpek=woodpeka
 ;wotw=wotwc
 ;wrestwar1=wrestwar2=wrestwar
