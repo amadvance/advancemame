@@ -2074,6 +2074,14 @@
 :ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
 :ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
 
+; [ Bang! (version 2, checksum 140E) ]
+:bang:00000000:FE2A8A:00000003:FFFFFFFF:Infinite Lives PL1
+:bang:00000000:FE2A8B:00000003:FFFFFFFF:Infinite Lives PL2
+
+; [ Gun Gabacho (Japan, version 2, checksum C6BB) ]
+:bangj:00000000:FE2A8A:00000003:FFFFFFFF:Infinite Lives PL1
+:bangj:00000000:FE2A8B:00000003:FFFFFFFF:Infinite Lives PL2
+
 ; [ Berzerk (revision RC31A) ]
 :berzerk:00000000:4349:00000005:FFFFFFFF:Infinite Lives
 :berzerk:20800000:15A9:000000CA:FFFFFFFF:Invincibility
@@ -14153,10 +14161,6 @@
 :bandido:00000000:61FF:00000009:FFFFFFFF:Infinite Lives PL1
 :bandido:00000000:62FF:00000009:FFFFFFFF:Infinite Lives PL2
 
-; [ Bang! ]
-:bang:00000000:FE2A8A:00000003:FFFFFFFF:Infinite Lives PL1
-:bang:00000000:FE2A8B:00000003:FFFFFFFF:Infinite Lives PL2
-
 ; [ Bang Bang Ball (v1.05) ]
 :bangball:00000000:F048B0:000000FF:FFFFFFFF:Infinite Credits
 :bangball:00000000:F04C35:00000009:FFFFFFFF:Infinite Time
@@ -14213,10 +14217,6 @@
 :bangbead:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
 :bangbead:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :bangbead:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
-; [ Gun Gabacho (Japan) ]
-:bangj:00000000:FE2A8A:00000003:FFFFFFFF:Infinite Lives PL1
-:bangj:00000000:FE2A8B:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Bank Panic ]
 :bankp:00000000:E0A5:00000038:FFFFFFFF:Infinite Time
@@ -203714,7 +203714,7 @@
 ;bakuhatu=mjgottsu~(cmehyou=ngpgal)~(finalbny=mjkoiura=mjuraden=mkoiuraa=qmhayaku=vanilla)~mmehyou
 ;bananadr=hanamomb=hanamomo=mgmen89=mjcamera=mjfocus=mjfocusm=mmcamera=mmcamerb=msjiken=peepshow~=idhimitu~=(mjsikakb=mjsikakc=mjsikakd=mjsikaku)~=(scandal=scandalm=telmahjn)~(kanatuen~=kyuhito~=otonano)
 ;bandido=sheriff
-;bang=bangj
+;bang=bangb=bangj
 ;bangball~=batlbubl
 ;baraduka=baraduke
 ;barricad=brickyrd
