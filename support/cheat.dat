@@ -93861,17 +93861,17 @@
 :kovsh:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :kovsh:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Kram (set 1) ]
+; [ Kram (rev 1) ]
 :kram:00000000:86D6:00000003:FFFFFFFF:Infinite Lives PL1
 :kram:00000000:86D7:00000003:FFFFFFFF:Infinite Lives PL2
 
-; [ Kram (set 2) ]
-:kram2:00000000:86D6:00000003:FFFFFFFF:Infinite Lives PL1
-:kram2:00000000:86D7:00000003:FFFFFFFF:Infinite Lives PL2
+; [ Kram ]
+:krama:00000000:86D6:00000003:FFFFFFFF:Infinite Lives PL1
+:krama:00000000:86D7:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Kram (encrypted) ]
-:kram3:00000000:86D6:00000003:FFFFFFFF:Infinite Lives PL1
-:kram3:00000000:86D7:00000003:FFFFFFFF:Infinite Lives PL2
+:krame:00000000:86D6:00000003:FFFFFFFF:Infinite Lives PL1
+:krame:00000000:86D7:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Kozmik Kroozr ]
 :kroozr:00000000:C2DF:00000064:FFFFFFFF:Infinite Shield
@@ -204011,7 +204011,7 @@
 ;kotm=kotmh
 ;kov2=kov2106=kov2p    (unchecked relationship)
 ;kov=kov115=kov111~kovplus
-;kram=kram2=kram3
+;kram=krama=krame
 ;ktiger2=tcobra2=tcobra2u
 ;kuhga=vaportra=vaportru
 ;kungfub=kungfub2=kungfud=kungfum=spartanx
