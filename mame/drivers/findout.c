@@ -491,12 +491,12 @@ ROM_START( quiz211 )
 	ROM_LOAD( "mondiali90.bin", 0x30000, 0x4000, CRC(35622870) SHA1(f2dab64106ca4ef07175a0ad9491470964d8a0d2) )
 
 	ROM_REGION( 0x0e00, REGION_PROMS, 0 ) /* unknown */
-	ROM_LOAD( "prom_27s13-1.bin", 0x0000, 0x0200, CRC(71df3345) SHA1(3d64c47b2ce093afad56d8963c151a7854451236) )
-	ROM_LOAD( "prom_27s13-2.bin", 0x0200, 0x0200, CRC(71df3345) SHA1(3d64c47b2ce093afad56d8963c151a7854451236) )
-	ROM_LOAD( "prom_27s13-3.bin", 0x0400, 0x0200, CRC(71df3345) SHA1(3d64c47b2ce093afad56d8963c151a7854451236) )
-	ROM_LOAD( "prom_27s13-4.bin", 0x0600, 0x0200, CRC(71df3345) SHA1(3d64c47b2ce093afad56d8963c151a7854451236) )
-	ROM_LOAD( "prom_27s13-5.bin", 0x0800, 0x0200, CRC(71df3345) SHA1(3d64c47b2ce093afad56d8963c151a7854451236) )
-	ROM_LOAD( "prom_27s13-6.bin", 0x0a00, 0x0200, CRC(71df3345) SHA1(3d64c47b2ce093afad56d8963c151a7854451236) )
+	ROM_LOAD( "prom_27s13-1.bin", 0x0000, 0x0200, NO_DUMP )
+	ROM_LOAD( "prom_27s13-2.bin", 0x0200, 0x0200, NO_DUMP )
+	ROM_LOAD( "prom_27s13-3.bin", 0x0400, 0x0200, NO_DUMP )
+	ROM_LOAD( "prom_27s13-4.bin", 0x0600, 0x0200, NO_DUMP )
+	ROM_LOAD( "prom_27s13-5.bin", 0x0800, 0x0200, NO_DUMP )
+	ROM_LOAD( "prom_27s13-6.bin", 0x0a00, 0x0200, NO_DUMP )
 	ROM_LOAD( "prom_6349-1n.bin", 0x0c00, 0x0200, CRC(19e3f161) SHA1(52da3c1e50c2329454de14cb9c46149e573e562b) )
 ROM_END
 
@@ -523,7 +523,7 @@ GAME( 1986, quiz,     0,      findout, quiz,    0, ROT0, "Italian bootleg",     
 
 GAME( 1987, findout,  0,      findout, findout, 0, ROT0, "Elettronolo",           "Find Out (Version 4.04)",                GAME_IMPERFECT_SOUND )
 
-GAME( 1991, quiz211,  0,      findout, quiz,    0, ROT0, "Elettronolo",           "Quiz (Revision 2.1)",                    GAME_IMPERFECT_SOUND )
+GAME( 1991, quiz211,  0,      findout, quiz,    0, ROT0, "Elettronolo",           "Quiz (Revision 2.11)",                    GAME_IMPERFECT_SOUND )
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or
