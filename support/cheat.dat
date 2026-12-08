@@ -72612,24 +72612,24 @@
 :kanatuen:00210001:FC98:00373737:FFFFFFFF:Get Winning Hand Now! (5/5)
 
 ; [ Kangaroo (Atari) ]
-:kangaroa:00000000:E167:00000099:FFFFFFFF:Infinite Bonus Time
-:kangaroa:20800000:1CF9:00000000:FFFFFFFF:Invincibility:You die though when you fall down a floor
-:kangaroa:20810000:1F8E:000000C9:FFFFFFFF:Invincibility (2/3)
-:kangaroa:20810000:2787:00000000:FFFFFFFF:Invincibility (3/3)
-:kangaroa:00000000:E0C2:00000000:00000080:Rapid Fire
-:kangaroa:00000000:E06A:00000006:FFFFFFFF:Infinite Lives PL1
-:kangaroa:00000000:E06B:00000006:FFFFFFFF:Infinite Lives PL2
-:kangaroa:00000000:E000:00000002:FFFFFFFF:Sound Test Timer Stop
+:kangarooa:00000000:E167:00000099:FFFFFFFF:Infinite Bonus Time
+:kangarooa:20800000:1CF9:00000000:FFFFFFFF:Invincibility:You die though when you fall down a floor
+:kangarooa:20810000:1F8E:000000C9:FFFFFFFF:Invincibility (2/3)
+:kangarooa:20810000:2787:00000000:FFFFFFFF:Invincibility (3/3)
+:kangarooa:00000000:E0C2:00000000:00000080:Rapid Fire
+:kangarooa:00000000:E06A:00000006:FFFFFFFF:Infinite Lives PL1
+:kangarooa:00000000:E06B:00000006:FFFFFFFF:Infinite Lives PL2
+:kangarooa:00000000:E000:00000002:FFFFFFFF:Sound Test Timer Stop
 
 ; [ Kangaroo (bootleg) ]
-:kangarob:00000000:E167:00000099:FFFFFFFF:Infinite Bonus Time
-:kangarob:20800000:1CF9:00000000:FFFFFFFF:Invincibility:You die though when you fall down a floor
-:kangarob:20810000:1F8E:000000C9:FFFFFFFF:Invincibility (2/3)
-:kangarob:20810000:2787:00000000:FFFFFFFF:Invincibility (3/3)
-:kangarob:00000000:E0C2:00000000:00000080:Rapid Fire
-:kangarob:00000000:E06A:00000006:FFFFFFFF:Infinite Lives PL1
-:kangarob:00000000:E06B:00000006:FFFFFFFF:Infinite Lives PL2
-:kangarob:00000000:E000:00000002:FFFFFFFF:Sound Test Timer Stop
+:kangaroob:00000000:E167:00000099:FFFFFFFF:Infinite Bonus Time
+:kangaroob:20800000:1CF9:00000000:FFFFFFFF:Invincibility:You die though when you fall down a floor
+:kangaroob:20810000:1F8E:000000C9:FFFFFFFF:Invincibility (2/3)
+:kangaroob:20810000:2787:00000000:FFFFFFFF:Invincibility (3/3)
+:kangaroob:00000000:E0C2:00000000:00000080:Rapid Fire
+:kangaroob:00000000:E06A:00000006:FFFFFFFF:Infinite Lives PL1
+:kangaroob:00000000:E06B:00000006:FFFFFFFF:Infinite Lives PL2
+:kangaroob:00000000:E000:00000002:FFFFFFFF:Sound Test Timer Stop
 
 ; [ Kangaroo ]
 :kangaroo:00000000:E167:00000099:FFFFFFFF:Infinite Bonus Time
@@ -203979,7 +203979,7 @@
 ;kageki=kagekiu=kagekih=kagekij
 ;kaguya~=(kaguya2=kaguya2f)~(otatidai=psailor2) (kaguya has character cheat)
 ;kamikcab=yellowcbb
-;kangaroa=kangarob=kangaroo
+;kangarooa=kangaroob=kangaroo
 ;karatblj=karatblu=karatblz
 ;karatedo=karatevs=kchamp=kchampvs
 ;karnov=karnova=karnovj
