@@ -2283,11 +2283,11 @@ battlegb:
 
 ;********atetris.c
 atetris:
-atetrsb2:
+atetrisb2:
 atetrisa:
 atetrisb:
-atetckt2:
-atetcktl:
+atetrisc2:
+atetrisc:
 0:979:90:30:52
 
 ;********turbo.c (buck rodgers: planet of doom & clones)
