@@ -4816,6 +4816,7 @@ const game_driver * const drivers[] =
 				/* MBV ?? */
 				/* MBW ?? */
 	DRIVER( wcvol95 )	/* MBX (c) 1993 Data East */
+	DRIVER( wcvol95j )	/* MBX (c) 1993 Data East */
 				/* MBY ?? */
 	DRIVER( backfire )	/* MBZ (c) 1995 */
 	DRIVER( backfira )	/* MBZ (c) 1995 */
