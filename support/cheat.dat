@@ -146626,7 +146626,7 @@
 :roboarmy:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :roboarmy:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Robocop (World revision 4) ]
+; [ Robocop (World, revision 4) ]
 :robocop:00000000:FF8DC5:00000099:FFFFFFFF:Infinite Credits
 :robocop:00000000:FF8FB7:00000059:FFFFFFFF:Infinite Time
 :robocop:00000000:FFB4D1:0000001E:FFFFFFFF:Infinite Time on Bonus Stage
@@ -146723,7 +146723,7 @@
 :robocopj:00000000:FFB21D:00000006:FFFFFFFF:Go To Stage 8 after Stage 1
 :robocopj:00000000:FFB21D:00000007:FFFFFFFF:Go To Stage 9 after Stage 1
 
-; [ Robocop (US revision 1) ]
+; [ Robocop (US, revision 1) ]
 :robocopu:00000000:FF8DC5:00000009:FFFFFFFF:Infinite Credits
 :robocopu:00000000:FF8FB7:00000059:FFFFFFFF:Infinite Time
 :robocopu:00000000:FFB4D1:0000001E:FFFFFFFF:Infinite Time on Bonus Stage
@@ -146752,7 +146752,7 @@
 :robocopu:00000000:FFB21D:00000006:FFFFFFFF:Go To Stage 8 after Stage 1
 :robocopu:00000000:FFB21D:00000007:FFFFFFFF:Go To Stage 9 after Stage 1
 
-; [ Robocop (World revision 3) ]
+; [ Robocop (World, revision 3) ]
 :robocopw:00000000:FF8DC5:00000099:FFFFFFFF:Infinite Credits
 :robocopw:00000000:FF8FB7:00000059:FFFFFFFF:Infinite Time
 :robocopw:00000000:FFB4D1:0000001E:FFFFFFFF:Infinite Time on Bonus Stage
@@ -146801,34 +146801,34 @@
 :robocp2u:00000000:1B90A5:00000021:FFFFFFFF:Infinite Energy PL2
 :robocp2u:00000000:1B90B5:00000006:FFFFFFFF:Infinite Ammo PL2
 
-; [ Robocop (US revision 0) ]
-:robocpu0:00000000:FF8DC5:00000009:FFFFFFFF:Infinite Credits
-:robocpu0:00000000:FF8FB7:00000059:FFFFFFFF:Infinite Time
-:robocpu0:00000000:FFB4D1:0000001E:FFFFFFFF:Infinite Time on Bonus Stage
-:robocpu0:00000000:FFB242:00000079:FFFFFFFF:Infinite Energy
-:robocpu0:00010000:FFB243:00000079:FFFFFFFF:Infinite Energy (2/2)
-:robocpu0:00000000:FFB54F:00000002:FFFFFFFF:Invincibility
-:robocpu0:00000000:FFB248:00000099:FFFFFFFF:Infinite Ammo
-:robocpu0:00000000:FFB249:00000000:FFFFFFFF:Always shoot fast
-:robocpu0:00000000:FFB247:00000000:FFFFFFFF:Always have Normal Gun
-:robocpu0:00000000:FFB247:00000001:FFFFFFFF:Always have 3 Way Gun
-:robocpu0:00000000:FFB247:00000002:FFFFFFFF:Always have Dual Laser
-:robocpu0:00000000:FFB247:00000003:FFFFFFFF:Always have Cobra Gun
-:robocpu0:00000001:FFB247:00000000:FFFFFFFF:Get Normal Gun Now!
-:robocpu0:00000001:FFB247:00000001:FFFFFFFF:Get 3 Way Gun Now!
-:robocpu0:00000001:FFB247:00000002:FFFFFFFF:Get Dual Laser Now!
-:robocpu0:00000001:FFB247:00000003:FFFFFFFF:Get Cobra Gun Now!
-:robocpu0:00000000:FF8DD2:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:robocpu0:60000000:000000:00000000:00000000:[The stage select cheat     ]
-:robocpu0:60000000:000000:00000000:00000000:[should be deactivated after]
-:robocpu0:60000000:000000:00000000:00000000:[finishing stage 1          ]
-:robocpu0:00000000:FFB21D:00000001:FFFFFFFF:Go To Stage 3 after Stage 1
-:robocpu0:00000000:FFB21D:00000002:FFFFFFFF:Go To Stage 4 after Stage 1
-:robocpu0:00000000:FFB21D:00000003:FFFFFFFF:Go To Stage 5 after Stage 1
-:robocpu0:00000000:FFB21D:00000004:FFFFFFFF:Go To Stage 6 after Stage 1
-:robocpu0:00000000:FFB21D:00000005:FFFFFFFF:Go To Stage 7 after Stage 1
-:robocpu0:00000000:FFB21D:00000006:FFFFFFFF:Go To Stage 8 after Stage 1
-:robocpu0:00000000:FFB21D:00000007:FFFFFFFF:Go To Stage 9 after Stage 1
+; [ Robocop (US, revision 0) ]
+:robocopu0:00000000:FF8DC5:00000009:FFFFFFFF:Infinite Credits
+:robocopu0:00000000:FF8FB7:00000059:FFFFFFFF:Infinite Time
+:robocopu0:00000000:FFB4D1:0000001E:FFFFFFFF:Infinite Time on Bonus Stage
+:robocopu0:00000000:FFB242:00000079:FFFFFFFF:Infinite Energy
+:robocopu0:00010000:FFB243:00000079:FFFFFFFF:Infinite Energy (2/2)
+:robocopu0:00000000:FFB54F:00000002:FFFFFFFF:Invincibility
+:robocopu0:00000000:FFB248:00000099:FFFFFFFF:Infinite Ammo
+:robocopu0:00000000:FFB249:00000000:FFFFFFFF:Always shoot fast
+:robocopu0:00000000:FFB247:00000000:FFFFFFFF:Always have Normal Gun
+:robocopu0:00000000:FFB247:00000001:FFFFFFFF:Always have 3 Way Gun
+:robocopu0:00000000:FFB247:00000002:FFFFFFFF:Always have Dual Laser
+:robocopu0:00000000:FFB247:00000003:FFFFFFFF:Always have Cobra Gun
+:robocopu0:00000001:FFB247:00000000:FFFFFFFF:Get Normal Gun Now!
+:robocopu0:00000001:FFB247:00000001:FFFFFFFF:Get 3 Way Gun Now!
+:robocopu0:00000001:FFB247:00000002:FFFFFFFF:Get Dual Laser Now!
+:robocopu0:00000001:FFB247:00000003:FFFFFFFF:Get Cobra Gun Now!
+:robocopu0:00000000:FF8DD2:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:robocopu0:60000000:000000:00000000:00000000:[The stage select cheat     ]
+:robocopu0:60000000:000000:00000000:00000000:[should be deactivated after]
+:robocopu0:60000000:000000:00000000:00000000:[finishing stage 1          ]
+:robocopu0:00000000:FFB21D:00000001:FFFFFFFF:Go To Stage 3 after Stage 1
+:robocopu0:00000000:FFB21D:00000002:FFFFFFFF:Go To Stage 4 after Stage 1
+:robocopu0:00000000:FFB21D:00000003:FFFFFFFF:Go To Stage 5 after Stage 1
+:robocopu0:00000000:FFB21D:00000004:FFFFFFFF:Go To Stage 6 after Stage 1
+:robocopu0:00000000:FFB21D:00000005:FFFFFFFF:Go To Stage 7 after Stage 1
+:robocopu0:00000000:FFB21D:00000006:FFFFFFFF:Go To Stage 8 after Stage 1
+:robocopu0:00000000:FFB21D:00000007:FFFFFFFF:Go To Stage 9 after Stage 1
 
 ; [ Atomic Robo-kid (Japan, Set 2) ]
 :robokdj2:00000000:0E12B:00000012:FFFFFFFF:Infinite Credits
