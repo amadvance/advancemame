@@ -4684,8 +4684,8 @@ naughtybc:
 
 ;(pop flamer (protected)) and clones (by GeoMan)- hiscore updates after new game start !!! 
 popflame:
-popflama:
-popflamb: 
+popflamea:
+popflameb:
 0:4004:3:0:0
 0:4021:3:0:0
 0:872f:1:20:20

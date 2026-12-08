@@ -138307,22 +138307,22 @@
 :popeyeu:00000000:890A:00000000:FFFFFFFF:One Heart at a Time
 
 ; [ Pop Flamer (not protected) ]
-:popflama:00001301:4029:000000FF:FFFFFFFF:Select Starting Round:Enable on the "PUSH PLAYER BUTTON" message screen
-:popflama:00000000:4028:00000003:FFFFFFFF:Infinite Lives
-:popflama:20800000:16DC:000000C9:FFFFFFFF:Invincibility
-:popflama:20810000:16F5:000000C9:FFFFFFFF:Invincibility (2/3)
-:popflama:20810000:3D54:000000C9:FFFFFFFF:Invincibility (3/3)
-:popflama:00000000:4292:0000000C:FFFFFFFF:Constant full length flame
-:popflama:00000000:4292:00000018:FFFFFFFF:Constant X2 length flame
+:popflamea:00001301:4029:000000FF:FFFFFFFF:Select Starting Round:Enable on the "PUSH PLAYER BUTTON" message screen
+:popflamea:00000000:4028:00000003:FFFFFFFF:Infinite Lives
+:popflamea:20800000:16DC:000000C9:FFFFFFFF:Invincibility
+:popflamea:20810000:16F5:000000C9:FFFFFFFF:Invincibility (2/3)
+:popflamea:20810000:3D54:000000C9:FFFFFFFF:Invincibility (3/3)
+:popflamea:00000000:4292:0000000C:FFFFFFFF:Constant full length flame
+:popflamea:00000000:4292:00000018:FFFFFFFF:Constant X2 length flame
 
 ; [ Pop Flamer (hack?) ]
-:popflamb:00001301:4029:000000FF:FFFFFFFF:Select Starting Round:Enable on the "PUSH PLAYER BUTTON" message screen
-:popflamb:00000000:4028:00000003:FFFFFFFF:Infinite Lives
-:popflamb:20800000:16DC:000000C9:FFFFFFFF:Invincibility
-:popflamb:20810000:16F5:000000C9:FFFFFFFF:Invincibility (2/3)
-:popflamb:20810000:3D54:000000C9:FFFFFFFF:Invincibility (3/3)
-:popflamb:00000000:4292:0000000C:FFFFFFFF:Constant full length flame
-:popflamb:00000000:4292:00000018:FFFFFFFF:Constant X2 length flame
+:popflameb:00001301:4029:000000FF:FFFFFFFF:Select Starting Round:Enable on the "PUSH PLAYER BUTTON" message screen
+:popflameb:00000000:4028:00000003:FFFFFFFF:Infinite Lives
+:popflameb:20800000:16DC:000000C9:FFFFFFFF:Invincibility
+:popflameb:20810000:16F5:000000C9:FFFFFFFF:Invincibility (2/3)
+:popflameb:20810000:3D54:000000C9:FFFFFFFF:Invincibility (3/3)
+:popflameb:00000000:4292:0000000C:FFFFFFFF:Constant full length flame
+:popflameb:00000000:4292:00000018:FFFFFFFF:Constant X2 length flame
 
 ; [ Pop Flamer (protected) ]
 :popflame:00001301:4029:000000FF:FFFFFFFF:Select Starting Round:Enable on the "PUSH PLAYER BUTTON" message screen
@@ -204243,7 +204243,7 @@
 ;ponpoko=ponpokov
 ;pootan=pooyan=pooyans
 ;popeye=popeyef=popeyeu~popeyeb2
-;popflama=popflamb=popflame
+;popflamea=popflameb=popflame
 ;popnpop=popnpopj=popnpopu
 ;portrait=portrata
 ;poundfor=poundforu
