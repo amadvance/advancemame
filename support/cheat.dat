@@ -146782,24 +146782,24 @@
 :robocopw:00000000:FFB21D:00000007:FFFFFFFF:Go To Stage 9 after Stage 1
 
 ; [ Robocop 2 (Japan v0.11) ]
-:robocp2j:00000000:1B8048:00000099:FFFFFFFF:Infinite Credits
-:robocp2j:000000A2:1B8103:00000099:FFFFFFFF:Infinite Time
-:robocp2j:00000000:1B9031:00000009:FFFFFFFF:Infinite Lives PL1
-:robocp2j:00000000:1B9025:00000021:FFFFFFFF:Infinite Energy PL1
-:robocp2j:00000000:1B9035:00000006:FFFFFFFF:Infinite Ammo PL1
-:robocp2j:00000000:1B90B1:00000009:FFFFFFFF:Infinite Lives PL2
-:robocp2j:00000000:1B90A5:00000021:FFFFFFFF:Infinite Energy PL2
-:robocp2j:00000000:1B90B5:00000006:FFFFFFFF:Infinite Ammo PL2
+:robocop2j:00000000:1B8048:00000099:FFFFFFFF:Infinite Credits
+:robocop2j:000000A2:1B8103:00000099:FFFFFFFF:Infinite Time
+:robocop2j:00000000:1B9031:00000009:FFFFFFFF:Infinite Lives PL1
+:robocop2j:00000000:1B9025:00000021:FFFFFFFF:Infinite Energy PL1
+:robocop2j:00000000:1B9035:00000006:FFFFFFFF:Infinite Ammo PL1
+:robocop2j:00000000:1B90B1:00000009:FFFFFFFF:Infinite Lives PL2
+:robocop2j:00000000:1B90A5:00000021:FFFFFFFF:Infinite Energy PL2
+:robocop2j:00000000:1B90B5:00000006:FFFFFFFF:Infinite Ammo PL2
 
 ; [ Robocop 2 (US v0.05) ]
-:robocp2u:00000000:1B8048:00000099:FFFFFFFF:Infinite Credits
-:robocp2u:000000A2:1B8103:00000099:FFFFFFFF:Infinite Time
-:robocp2u:00000000:1B9031:00000009:FFFFFFFF:Infinite Lives PL1
-:robocp2u:00000000:1B9025:00000021:FFFFFFFF:Infinite Energy PL1
-:robocp2u:00000000:1B9035:00000006:FFFFFFFF:Infinite Ammo PL1
-:robocp2u:00000000:1B90B1:00000009:FFFFFFFF:Infinite Lives PL2
-:robocp2u:00000000:1B90A5:00000021:FFFFFFFF:Infinite Energy PL2
-:robocp2u:00000000:1B90B5:00000006:FFFFFFFF:Infinite Ammo PL2
+:robocop2ua:00000000:1B8048:00000099:FFFFFFFF:Infinite Credits
+:robocop2ua:000000A2:1B8103:00000099:FFFFFFFF:Infinite Time
+:robocop2ua:00000000:1B9031:00000009:FFFFFFFF:Infinite Lives PL1
+:robocop2ua:00000000:1B9025:00000021:FFFFFFFF:Infinite Energy PL1
+:robocop2ua:00000000:1B9035:00000006:FFFFFFFF:Infinite Ammo PL1
+:robocop2ua:00000000:1B90B1:00000009:FFFFFFFF:Infinite Lives PL2
+:robocop2ua:00000000:1B90A5:00000021:FFFFFFFF:Infinite Energy PL2
+:robocop2ua:00000000:1B90B5:00000006:FFFFFFFF:Infinite Ammo PL2
 
 ; [ Robocop (US, revision 0) ]
 :robocopu0:00000000:FF8DC5:00000009:FFFFFFFF:Infinite Credits
@@ -204323,7 +204323,7 @@
 ;roadf=roadf2
 ;roadrun1~=roadrun2~=roadrunn
 ;roboarmy=roboarmya
-;robocop2=robocp2j=robocp2u
+;robocop2=robocop2j=robocop2ua
 ;robocop=robocopb=robocopj=robocopw~=(robocopu=robocpu0) (max credits value only difference so far)
 ;robokdj2=robokidj~=robokid
 ;robotron=robotryo
