@@ -181581,6 +181581,11 @@
 :techromnu:00000001:0005EE95:0000000C:FFFFFFFF:Play as Goldibus (1st) Now! PL2:Set on character selection screen
 :techromnu:00000001:0005EE95:0000000D:FFFFFFFF:Play as Goldibus (2nd) Now! PL2:Set on character selection screen
 
+; [ Tee'd Off (World) ]
+:teedoff:00000000:C961:00000063:FFFFFFFF:Infinite Balls
+:teedoff:00010000:CA99:00000063:FFFFFFFF:Infinite Balls (2/2)
+:teedoff:00000000:C960:00000000:FFFFFFFF:Infinite Strokes
+
 ; [ Task Force Harrier ]
 :tharrier:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
 :tharrier:00000000:F7751:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -181851,11 +181856,6 @@
 :teddybbo:00000000:0C60D:00000002:FFFFFFFF:Infinite Enemy Kick Time
 :teddybbo:00000000:0C60E:0000000F:FFFFFFFF:Always Enemy Kick = 50000 pts
 :teddybbo:00000000:0C629:00000000:00000002:Rapid Fire
-
-; [ Tee'd Off (Japan) ]
-:teedoff:00000000:C961:00000063:FFFFFFFF:Infinite Balls
-:teedoff:00010000:CA99:00000063:FFFFFFFF:Infinite Balls (2/2)
-:teedoff:00000000:C960:00000000:FFFFFFFF:Infinite Strokes
 
 ; [ Tehkan World Cup ]
 :tehkanwc:00000000:C080:00000005:FFFFFFFF:Constant Play
