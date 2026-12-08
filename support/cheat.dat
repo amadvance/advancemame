@@ -6183,6 +6183,10 @@
 :hdrivair:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :hdrivair:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
+; [ Head On 2 ]
+:headon2:00000000:E40D:00000007:FFFFFFFF:Infinite Lives PL1
+:headon2:00000000:E40E:00000007:FFFFFFFF:Infinite Lives PL2
+
 ; [ Head Panic (ver. 0117, 17/01/2000) ]
 :hedpanic:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
 :hedpanic:00000000:101C7C:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -65221,10 +65225,6 @@
 ; [ Head On (2 players) ]
 :headon:00000000:E5BE:00000008:FFFFFFFF:Infinite Lives PL1
 :headon:00000000:E5BF:00000008:FFFFFFFF:Infinite Lives PL2
-
-; [ Head On 2 ]
-:headon2:00000000:E40D:00000007:FFFFFFFF:Infinite Lives PL1
-:headon2:00000000:E40E:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Head On (1 player) ]
 :headon1:00000000:E593:00000008:FFFFFFFF:Infinite Lives
