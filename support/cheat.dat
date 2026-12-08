@@ -152449,45 +152449,45 @@
 :sentetst:60000000:000000:00000000:00000000:[a cheat for this diagnostic]
 :sentetst:60000000:000000:00000000:00000000:[cartridge......DO YOU??!!  ]
 
-; [ SAR - Search And Rescue (Japan) ]
-:sercharj:00000000:40121:00000099:FFFFFFFF:Infinite Lives PL1
-:sercharj:00000000:400F5:00000078:FFFFFFFF:Invincibility PL1
-:sercharj:00010000:40603:00000010:00000010:Invincibility PL1 (2/2)
-:sercharj:00000000:405FF:00000000:FFFFFFFF:Always have normal weapon PL1
-:sercharj:00000000:405FF:00000001:FFFFFFFF:Always have flame thrower PL1
-:sercharj:00000000:405FF:00000002:FFFFFFFF:Always have rocket launchrPL1
-:sercharj:00000001:405FF:00000000:FFFFFFFF:Get normal weapon Now!  PL1
-:sercharj:00000001:405FF:00000001:FFFFFFFF:Get flame thrower Now!  PL1
-:sercharj:00000001:405FF:00000002:FFFFFFFF:Get rocket launchr Now! PL1
-:sercharj:00000000:40123:00000099:FFFFFFFF:Infinite Lives PL2
-:sercharj:00000000:40105:00000078:FFFFFFFF:Invincibility PL2
-:sercharj:00010000:40643:00000010:00000010:Invincibility PL2 (2/2)
-:sercharj:00000000:4063F:00000000:FFFFFFFF:Always have normal weapon PL2
-:sercharj:00000000:4063F:00000001:FFFFFFFF:Always have flame thrower PL2
-:sercharj:00000000:4063F:00000002:FFFFFFFF:Always have rocket launchrPL2
-:sercharj:00000001:4063F:00000000:FFFFFFFF:Get normal weapon Now!  PL2
-:sercharj:00000001:4063F:00000001:FFFFFFFF:Get flame thrower Now!  PL2
-:sercharj:00000001:4063F:00000002:FFFFFFFF:Get rocket launchr Now! PL2
+; [ SAR - Search And Rescue (Japan version 3) ]
+:searcharj:00000000:40121:00000099:FFFFFFFF:Infinite Lives PL1
+:searcharj:00000000:400F5:00000078:FFFFFFFF:Invincibility PL1
+:searcharj:00010000:40603:00000010:00000010:Invincibility PL1 (2/2)
+:searcharj:00000000:405FF:00000000:FFFFFFFF:Always have normal weapon PL1
+:searcharj:00000000:405FF:00000001:FFFFFFFF:Always have flame thrower PL1
+:searcharj:00000000:405FF:00000002:FFFFFFFF:Always have rocket launchrPL1
+:searcharj:00000001:405FF:00000000:FFFFFFFF:Get normal weapon Now!  PL1
+:searcharj:00000001:405FF:00000001:FFFFFFFF:Get flame thrower Now!  PL1
+:searcharj:00000001:405FF:00000002:FFFFFFFF:Get rocket launchr Now! PL1
+:searcharj:00000000:40123:00000099:FFFFFFFF:Infinite Lives PL2
+:searcharj:00000000:40105:00000078:FFFFFFFF:Invincibility PL2
+:searcharj:00010000:40643:00000010:00000010:Invincibility PL2 (2/2)
+:searcharj:00000000:4063F:00000000:FFFFFFFF:Always have normal weapon PL2
+:searcharj:00000000:4063F:00000001:FFFFFFFF:Always have flame thrower PL2
+:searcharj:00000000:4063F:00000002:FFFFFFFF:Always have rocket launchrPL2
+:searcharj:00000001:4063F:00000000:FFFFFFFF:Get normal weapon Now!  PL2
+:searcharj:00000001:4063F:00000001:FFFFFFFF:Get flame thrower Now!  PL2
+:searcharj:00000001:4063F:00000002:FFFFFFFF:Get rocket launchr Now! PL2
 
 ; [ SAR - Search And Rescue (US) ]
-:sercharu:00000000:40121:00000099:FFFFFFFF:Infinite Lives PL1
-:sercharu:00000000:400F5:00000078:FFFFFFFF:Invincibility PL1
-:sercharu:00010000:40603:00000010:00000010:Invincibility PL1 (2/2)
-:sercharu:00000000:405FF:00000000:FFFFFFFF:Always have normal weapon PL1
-:sercharu:00000000:405FF:00000001:FFFFFFFF:Always have flame thrower PL1
-:sercharu:00000000:405FF:00000002:FFFFFFFF:Always have rocket launchrPL1
-:sercharu:00000001:405FF:00000000:FFFFFFFF:Get normal weapon Now!  PL1
-:sercharu:00000001:405FF:00000001:FFFFFFFF:Get flame thrower Now!  PL1
-:sercharu:00000001:405FF:00000002:FFFFFFFF:Get rocket launchr Now! PL1
-:sercharu:00000000:40123:00000099:FFFFFFFF:Infinite Lives PL2
-:sercharu:00000000:40105:00000078:FFFFFFFF:Invincibility PL2
-:sercharu:00010000:40643:00000010:00000010:Invincibility PL2 (2/2)
-:sercharu:00000000:4063F:00000000:FFFFFFFF:Always have normal weapon PL2
-:sercharu:00000000:4063F:00000001:FFFFFFFF:Always have flame thrower PL2
-:sercharu:00000000:4063F:00000002:FFFFFFFF:Always have rocket launchrPL2
-:sercharu:00000001:4063F:00000000:FFFFFFFF:Get normal weapon Now!  PL2
-:sercharu:00000001:4063F:00000001:FFFFFFFF:Get flame thrower Now!  PL2
-:sercharu:00000001:4063F:00000002:FFFFFFFF:Get rocket launchr Now! PL2
+:searcharu:00000000:40121:00000099:FFFFFFFF:Infinite Lives PL1
+:searcharu:00000000:400F5:00000078:FFFFFFFF:Invincibility PL1
+:searcharu:00010000:40603:00000010:00000010:Invincibility PL1 (2/2)
+:searcharu:00000000:405FF:00000000:FFFFFFFF:Always have normal weapon PL1
+:searcharu:00000000:405FF:00000001:FFFFFFFF:Always have flame thrower PL1
+:searcharu:00000000:405FF:00000002:FFFFFFFF:Always have rocket launchrPL1
+:searcharu:00000001:405FF:00000000:FFFFFFFF:Get normal weapon Now!  PL1
+:searcharu:00000001:405FF:00000001:FFFFFFFF:Get flame thrower Now!  PL1
+:searcharu:00000001:405FF:00000002:FFFFFFFF:Get rocket launchr Now! PL1
+:searcharu:00000000:40123:00000099:FFFFFFFF:Infinite Lives PL2
+:searcharu:00000000:40105:00000078:FFFFFFFF:Invincibility PL2
+:searcharu:00010000:40643:00000010:00000010:Invincibility PL2 (2/2)
+:searcharu:00000000:4063F:00000000:FFFFFFFF:Always have normal weapon PL2
+:searcharu:00000000:4063F:00000001:FFFFFFFF:Always have flame thrower PL2
+:searcharu:00000000:4063F:00000002:FFFFFFFF:Always have rocket launchrPL2
+:searcharu:00000001:4063F:00000000:FFFFFFFF:Get normal weapon Now!  PL2
+:searcharu:00000001:4063F:00000001:FFFFFFFF:Get flame thrower Now!  PL2
+:searcharu:00000001:4063F:00000002:FFFFFFFF:Get rocket launchr Now! PL2
 
 ; [ Sex Triv ]
 :sextriv:00000000:484B:0000009A:FFFFFFFF:Infinite Time
@@ -204369,7 +204369,7 @@
 ;scorpion=scorpionmc=scorpiona
 ;sctionza=sectionz
 ;scud~scudau~scudplus    (unchecked relationship - make machine single/standalone to play)
-;searchar=sercharj=sercharu
+;searchar=searcharj=searcharu
 ;secretab=secretag=slyspy=slyspy2
 ;sectrzon=seicross
 ;sengekij~sengekis
