@@ -7631,8 +7631,8 @@ const game_driver * const drivers[] =
 	DRIVER( dharma )	/* (c) 1994 */
 	DRIVER( dharmaj )	/* (c) 1994 */
 	DRIVER( lastfort )	/* (c) 1994 */
-	DRIVER( lastfero )	/* (c) 1994 */
-	DRIVER( lastforg )	/* (c) 1994 */
+	DRIVER( lastforte )	/* (c) 1994 */
+	DRIVER( lastfortg )	/* (c) 1994 */
 	DRIVER( toride2g )	/* (c) 1994 */
 	DRIVER( torid2gg )	/* (c) 1994 */
 	DRIVER( gunmast )	/* (c) 1994 */
