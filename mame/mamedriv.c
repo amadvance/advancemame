@@ -954,8 +954,8 @@ const game_driver * const drivers[] =
 	DRIVER( mrdu )		/* bootleg */
 	DRIVER( yankeedo )	/* bootleg */
 	DRIVER( docastle )	/* (c) 1983 */
-	DRIVER( docastl2 )	/* (c) 1983 */
-	DRIVER( docastlo )	/* (c) 1983 */
+	DRIVER( docastle2 )	/* (c) 1983 */
+	DRIVER( docastleo )	/* (c) 1983 */
 	DRIVER( douni )		/* (c) 1983 */
 	DRIVER( dorunrun )	/* (c) 1984 */
 	DRIVER( dorunru2 )	/* (c) 1984 */
