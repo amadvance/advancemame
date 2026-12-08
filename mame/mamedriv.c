@@ -7682,7 +7682,7 @@ const game_driver * const drivers[] =
 	DRIVER( magix )		/* (c) 1995 Yun Sung */
 	DRIVER( rocktris )	/* (c) 1994? Yun Sung */
 	DRIVER( magicbub )	/* (c) Yun Sung */
-	DRIVER( magicbua )	/* (c) Yun Sung */
+	DRIVER( magicbuba )	/* (c) Yun Sung */
 	DRIVER( paprazzi )	/* (c) 1996 Yun Sung */
 	DRIVER( shocking )	/* (c) 1997 Yun Sung */
 	DRIVER( bombkick )	/* (c) 1998 Yun Sung */
