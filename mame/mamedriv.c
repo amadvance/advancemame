@@ -1733,6 +1733,7 @@ const game_driver * const drivers[] =
 	DRIVER( storming )	/* A64 (c) 1986 Taito Corporation */
 	DRIVER( daikaiju )      /* A65 (c) 1986 Taito Corporation */
 	DRIVER( tokio )		/* A71 1986 */
+	DRIVER( tokioo )	/* A71 1986 */
 	DRIVER( tokiou )	/* A71 1986 */
 	DRIVER( tokiob )	/* bootleg */
 	DRIVER( bublbobl )	/* A78 (c) 1986 Taito Corporation */
