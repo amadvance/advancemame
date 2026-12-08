@@ -2608,8 +2608,8 @@ const game_driver * const drivers[] =
 	DRIVER( fball )
 	DRIVER( lwingsj )	/* 11/1986 (c) 1986 */
 	DRIVER( sidearms )	/* 12/1986 (c) 1986 (World) */
-	DRIVER( sidearmr )	/* 12/1986 (c) 1986 + Romstar license (US) */
-	DRIVER( sidearjp )	/* 12/1986 (c) 1986 (Japan) */
+	DRIVER( sidearmsur1 )	/* 12/1986 (c) 1986 + Romstar license (US) */
+	DRIVER( sidearmsj )	/* 12/1986 (c) 1986 (Japan) */
 	DRIVER( turtship )	/* (c) 1988 Philco (NOT A CAPCOM GAME but runs on modified Sidearms hardware) */
 	DRIVER( turtshipj )	/* (c) 1988 Philco (NOT A CAPCOM GAME but runs on modified Sidearms hardware) */
 	DRIVER( turtshipk )	/* (c) 1988 Philco (NOT A CAPCOM GAME but runs on modified Sidearms hardware) */
