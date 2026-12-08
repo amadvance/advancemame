@@ -505,7 +505,7 @@ atompunk:  ;******atomic punk (us)
 ;** (the screen with the game name and copyright displaying) or when the hiscore **
 ;** is being displayed in attract mode, or the save will not work **
 kamikcab:
-yellowcb:
+yellowcbb:
 0:636b:7c:00:20
 
 ;******Rock 'n Rage (Prototype?)
