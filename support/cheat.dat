@@ -5750,6 +5750,21 @@
 :primrage20:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
 :primrage20:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
 
+; [ Quintoon (UK, Game Card 95-750-206) ]
+:quintoon:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:quintoon:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Radar Scope (TRS02, rev. D) ]
 :radarscp:00000000:621D:00000005:FFFFFFFF:Infinite Lives
 :radarscp:00000000:60AD:00000000:FFFFFFFF:Infinite Damage
@@ -138313,21 +138328,6 @@
 :quester:00010001:6059:00000067:FFFFFFFF:Bounce Line dont count(11/13)
 :quester:00010001:6061:00000067:FFFFFFFF:Bounce Line dont count(12/13)
 :quester:00010001:6069:00000067:FFFFFFFF:Bounce Line dont count(13/13)
-
-; [ Quintoon (UK, Game Card 95-750-203) ]
-:quintoon:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Quiz (Revision 2) ]
 :quiz:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11

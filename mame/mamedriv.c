@@ -8102,6 +8102,7 @@ const game_driver * const drivers[] =
 	/* Scorpion 2+Video Board Games */
 	DRIVER( qntoondo )	/* 1993 */
 	DRIVER( quintoon )	/* 1993 */
+	DRIVER( quintono )	/* 1993 */
 	DRIVER( qntoond )	/* 1993 */
 	DRIVER( pokio )		/* 1994 */
 	DRIVER( slotsnl )	/* 1995 */
