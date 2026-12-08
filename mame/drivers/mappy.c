@@ -1959,7 +1959,7 @@ ROM_START( todruaga )
 	ROM_LOAD( "td1-3.3m",	0x0000, 0x0100, CRC(07104c40) SHA1(16db55525034bacb71e7dc8bd2a7c3c4464d4808) )
 ROM_END
 
-ROM_START( todruago )
+ROM_START( todruagao )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code for the first CPU  */
 	ROM_LOAD( "td1_3.1d",	0x8000, 0x4000, CRC(7ab4f5b2) SHA1(65035a5ecdff14bf23e01fe0f5e0935d156d94ff) )
 	ROM_LOAD( "td1_1.1b",	0xc000, 0x4000, CRC(8c20ef10) SHA1(12ea4875ce4d4590b88862139d3379ab9f5cec03) )
@@ -2103,8 +2103,8 @@ GAME( 1983, phozon,   0,        phozon,   phozon,   58_56i,   ROT90, "Namco", "P
 /* 2x6809, scroling tilemap, 4bpp sprites (Super Pacman type) */
 GAME( 1983, mappy,    0,        mappy,    mappy,    58_58,    ROT90, "Namco", "Mappy (US)", 0 )
 GAME( 1983, mappyj,   mappy,    mappy,    mappy,    58_58,    ROT90, "Namco", "Mappy (Japan)", 0 )
-GAME( 1984, todruaga, 0,        todruaga, todruaga, 58_56,    ROT90, "Namco", "Tower of Druaga (New Ver.)", 0 )
-GAME( 1984, todruago, todruaga, todruaga, todruaga, 58_56,    ROT90, "Namco", "Tower of Druaga (Old Ver.)", 0 )
+GAME( 1984, todruaga, 0,        todruaga, todruaga, 58_56,    ROT90, "Namco", "The Tower of Druaga (New Ver.)", 0 )
+GAME( 1984, todruagao, todruaga, todruaga, todruaga, 58_56,    ROT90, "Namco", "The Tower of Druaga (Old Ver.)", 0 )
 GAME( 1985, digdug2,  0,        mappy,    digdug2,  digdug2,  ROT90, "Namco", "Dig Dug II (New Ver.)", 0 )
 GAME( 1985, digdug2o, digdug2,  mappy,    digdug2,  digdug2,  ROT90, "Namco", "Dig Dug II (Old Ver.)", 0 )
 GAME( 1985, motos,    0,        mappy,    motos,    56out_56, ROT90, "Namco", "Motos", 0 )
