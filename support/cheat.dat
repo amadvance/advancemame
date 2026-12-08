@@ -31508,7 +31508,7 @@
 :chugokur:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
 :chugokur:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
 
-; [ Chuka Taisen (World) ]
+; [ Chuka Taisen (World) (P0-028-A PCB) ]
 :chukatai:00000000:EE28:00000010:FFFFFFFF:Infinite Shop Time
 :chukatai:00000000:E218:00000064:FFFFFFFF:Infinite Lives
 :chukatai:00000000:E26B:00000000:FFFFFFFF:Invincibility
@@ -31558,105 +31558,105 @@
 :chukatai:00000001:E219:00000080:FFFFFFFF:Go to boss - levels 2&4 Now!
 :chukatai:00000001:E219:000000A0:FFFFFFFF:Go to boss - level  5 Now!
 
-; [ Chuka Taisen (Japan) ]
-:chukataj:00000000:EE28:00000010:FFFFFFFF:Infinite Shop Time
-:chukataj:00000000:E218:00000064:FFFFFFFF:Infinite Lives
-:chukataj:00000000:E26B:00000000:FFFFFFFF:Invincibility
-:chukataj:00000000:E214:00000008:FFFFFFFF:Always have Max Fire Power
-:chukataj:00000301:E214:00000008:FFFFFFFF:Select Fire Power Now!
-:chukataj:00000000:E217:00000006:FFFFFFFF:Always have Maximum speed
-:chukataj:00000301:E217:00000006:FFFFFFFF:Select Speed Now!
-:chukataj:00000000:E220:00000001:FFFFFFFF:Infinite Special Shot "ON":Enable to use Special Shots
-:chukataj:00000001:E220:00000000:FFFFFFFF:Infinite Special Shot "OFF"
-:chukataj:00000000:E223:00000001:FFFFFFFF:Turn Auto fire ON
-:chukataj:00000001:E223:00000000:FFFFFFFF:Turn Auto fire OFF
-:chukataj:00000001:EE4C:00000000:FFFFFFFF:One hit for boss Now!
-:chukataj:00010001:EE4D:00000000:FFFFFFFF:One hit for boss Now! (2/2)
-:chukataj:60000000:0000:00000000:00000000:[    Special Shots Below    ]
-:chukataj:00000000:E215:00000000:FFFFFFFF:Always have Shield Flames 1
-:chukataj:00000000:E215:00000001:FFFFFFFF:Always have Shield Flames 2
-:chukataj:00000000:E215:00000002:FFFFFFFF:Always have Side + Rear Shot
-:chukataj:00000000:E215:00000003:FFFFFFFF:Always have Diagonal Shot
-:chukataj:00000000:E215:00000004:FFFFFFFF:Always have Little Men Shot
-:chukataj:00000000:E215:00000005:FFFFFFFF:Always have Banana Shot
-:chukataj:00000000:E215:00000006:FFFFFFFF:Always have Big Banana Shot
-:chukataj:00000000:E215:00000008:FFFFFFFF:Always have Circle Shot
-:chukataj:00000000:E215:00000009:FFFFFFFF:Always have Splitting Bombs
-:chukataj:00000000:E215:0000000A:FFFFFFFF:Always have Normal Bombs
-:chukataj:00000000:E215:0000000B:FFFFFFFF:Always have Homing Bombs
-:chukataj:00000000:E215:0000000C:FFFFFFFF:Always have Bouncing Bombs
-:chukataj:00000000:E215:0000000D:FFFFFFFF:Always have Bouncing Flames
-:chukataj:00000001:E215:00000000:FFFFFFFF:Get Shield Flames 1 Now!
-:chukataj:00000001:E215:00000001:FFFFFFFF:Get Shield Flames 2 Now!
-:chukataj:00000001:E215:00000002:FFFFFFFF:Get Side + Rear Shot Now!
-:chukataj:00000001:E215:00000003:FFFFFFFF:Get Diagonal Shot Now!
-:chukataj:00000001:E215:00000004:FFFFFFFF:Get Little Men Shot Now!
-:chukataj:00000001:E215:00000005:FFFFFFFF:Get Banana Shot Now!
-:chukataj:00000001:E215:00000006:FFFFFFFF:Get Big Banana Shot Now!
-:chukataj:00000001:E215:00000008:FFFFFFFF:Get Circle Shot Now!
-:chukataj:00000001:E215:00000009:FFFFFFFF:Get Splitting Bombs Now!
-:chukataj:00000001:E215:0000000A:FFFFFFFF:Get Normal Bombs Now!
-:chukataj:00000001:E215:0000000B:FFFFFFFF:Get Homing Bombs Now!
-:chukataj:00000001:E215:0000000C:FFFFFFFF:Get Bouncing Bombs Now!
-:chukataj:00000001:E215:0000000D:FFFFFFFF:Get Bouncing Flames Now!
-:chukataj:60000000:0000:00000000:00000000:[  Level associated cheats  ]
-:chukataj:00000301:E219:00000004:FFFFFFFF:Select current level
-:chukataj:00000303:E219:00000004:FFFFFFFF:Select next level
-:chukataj:00000001:E219:00000004:FFFFFFFF:Go to last level Now!
-:chukataj:00000001:E219:00000009:FFFFFFFF:Go to begining of level Now!
-:chukataj:00000001:E219:00000070:FFFFFFFF:Go to boss - levels 1&3 Now!
-:chukataj:00000001:E219:00000080:FFFFFFFF:Go to boss - levels 2&4 Now!
-:chukataj:00000001:E219:000000A0:FFFFFFFF:Go to boss - level  5 Now!
+; [ Chuka Taisen (Japan) (P0-028-A PCB) ]
+:chukataij:00000000:EE28:00000010:FFFFFFFF:Infinite Shop Time
+:chukataij:00000000:E218:00000064:FFFFFFFF:Infinite Lives
+:chukataij:00000000:E26B:00000000:FFFFFFFF:Invincibility
+:chukataij:00000000:E214:00000008:FFFFFFFF:Always have Max Fire Power
+:chukataij:00000301:E214:00000008:FFFFFFFF:Select Fire Power Now!
+:chukataij:00000000:E217:00000006:FFFFFFFF:Always have Maximum speed
+:chukataij:00000301:E217:00000006:FFFFFFFF:Select Speed Now!
+:chukataij:00000000:E220:00000001:FFFFFFFF:Infinite Special Shot "ON":Enable to use Special Shots
+:chukataij:00000001:E220:00000000:FFFFFFFF:Infinite Special Shot "OFF"
+:chukataij:00000000:E223:00000001:FFFFFFFF:Turn Auto fire ON
+:chukataij:00000001:E223:00000000:FFFFFFFF:Turn Auto fire OFF
+:chukataij:00000001:EE4C:00000000:FFFFFFFF:One hit for boss Now!
+:chukataij:00010001:EE4D:00000000:FFFFFFFF:One hit for boss Now! (2/2)
+:chukataij:60000000:0000:00000000:00000000:[    Special Shots Below    ]
+:chukataij:00000000:E215:00000000:FFFFFFFF:Always have Shield Flames 1
+:chukataij:00000000:E215:00000001:FFFFFFFF:Always have Shield Flames 2
+:chukataij:00000000:E215:00000002:FFFFFFFF:Always have Side + Rear Shot
+:chukataij:00000000:E215:00000003:FFFFFFFF:Always have Diagonal Shot
+:chukataij:00000000:E215:00000004:FFFFFFFF:Always have Little Men Shot
+:chukataij:00000000:E215:00000005:FFFFFFFF:Always have Banana Shot
+:chukataij:00000000:E215:00000006:FFFFFFFF:Always have Big Banana Shot
+:chukataij:00000000:E215:00000008:FFFFFFFF:Always have Circle Shot
+:chukataij:00000000:E215:00000009:FFFFFFFF:Always have Splitting Bombs
+:chukataij:00000000:E215:0000000A:FFFFFFFF:Always have Normal Bombs
+:chukataij:00000000:E215:0000000B:FFFFFFFF:Always have Homing Bombs
+:chukataij:00000000:E215:0000000C:FFFFFFFF:Always have Bouncing Bombs
+:chukataij:00000000:E215:0000000D:FFFFFFFF:Always have Bouncing Flames
+:chukataij:00000001:E215:00000000:FFFFFFFF:Get Shield Flames 1 Now!
+:chukataij:00000001:E215:00000001:FFFFFFFF:Get Shield Flames 2 Now!
+:chukataij:00000001:E215:00000002:FFFFFFFF:Get Side + Rear Shot Now!
+:chukataij:00000001:E215:00000003:FFFFFFFF:Get Diagonal Shot Now!
+:chukataij:00000001:E215:00000004:FFFFFFFF:Get Little Men Shot Now!
+:chukataij:00000001:E215:00000005:FFFFFFFF:Get Banana Shot Now!
+:chukataij:00000001:E215:00000006:FFFFFFFF:Get Big Banana Shot Now!
+:chukataij:00000001:E215:00000008:FFFFFFFF:Get Circle Shot Now!
+:chukataij:00000001:E215:00000009:FFFFFFFF:Get Splitting Bombs Now!
+:chukataij:00000001:E215:0000000A:FFFFFFFF:Get Normal Bombs Now!
+:chukataij:00000001:E215:0000000B:FFFFFFFF:Get Homing Bombs Now!
+:chukataij:00000001:E215:0000000C:FFFFFFFF:Get Bouncing Bombs Now!
+:chukataij:00000001:E215:0000000D:FFFFFFFF:Get Bouncing Flames Now!
+:chukataij:60000000:0000:00000000:00000000:[  Level associated cheats  ]
+:chukataij:00000301:E219:00000004:FFFFFFFF:Select current level
+:chukataij:00000303:E219:00000004:FFFFFFFF:Select next level
+:chukataij:00000001:E219:00000004:FFFFFFFF:Go to last level Now!
+:chukataij:00000001:E219:00000009:FFFFFFFF:Go to begining of level Now!
+:chukataij:00000001:E219:00000070:FFFFFFFF:Go to boss - levels 1&3 Now!
+:chukataij:00000001:E219:00000080:FFFFFFFF:Go to boss - levels 2&4 Now!
+:chukataij:00000001:E219:000000A0:FFFFFFFF:Go to boss - level  5 Now!
 
-; [ Chuka Taisen (US) ]
-:chukatau:00000000:EE28:00000010:FFFFFFFF:Infinite Shop Time
-:chukatau:00000000:E218:00000064:FFFFFFFF:Infinite Lives
-:chukatau:00000000:E26B:00000000:FFFFFFFF:Invincibility
-:chukatau:00000000:E214:00000008:FFFFFFFF:Always have Max Fire Power
-:chukatau:00000301:E214:00000008:FFFFFFFF:Select Fire Power Now!
-:chukatau:00000000:E217:00000006:FFFFFFFF:Always have Maximum speed
-:chukatau:00000301:E217:00000006:FFFFFFFF:Select Speed Now!
-:chukatau:00000000:E220:00000001:FFFFFFFF:Infinite Special Shot "ON":Enable to use Special Shots
-:chukatau:00000001:E220:00000000:FFFFFFFF:Infinite Special Shot "OFF"
-:chukatau:00000000:E223:00000001:FFFFFFFF:Turn Auto fire ON
-:chukatau:00000001:E223:00000000:FFFFFFFF:Turn Auto fire OFF
-:chukatau:00000001:EE4C:00000000:FFFFFFFF:One hit for boss Now!
-:chukatau:00010001:EE4D:00000000:FFFFFFFF:One hit for boss Now! (2/2)
-:chukatau:60000000:0000:00000000:00000000:[    Special Shots Below    ]
-:chukatau:00000000:E215:00000000:FFFFFFFF:Always have Shield Flames 1
-:chukatau:00000000:E215:00000001:FFFFFFFF:Always have Shield Flames 2
-:chukatau:00000000:E215:00000002:FFFFFFFF:Always have Side + Rear Shot
-:chukatau:00000000:E215:00000003:FFFFFFFF:Always have Diagonal Shot
-:chukatau:00000000:E215:00000004:FFFFFFFF:Always have Little Men Shot
-:chukatau:00000000:E215:00000005:FFFFFFFF:Always have Banana Shot
-:chukatau:00000000:E215:00000006:FFFFFFFF:Always have Big Banana Shot
-:chukatau:00000000:E215:00000008:FFFFFFFF:Always have Circle Shot
-:chukatau:00000000:E215:00000009:FFFFFFFF:Always have Splitting Bombs
-:chukatau:00000000:E215:0000000A:FFFFFFFF:Always have Normal Bombs
-:chukatau:00000000:E215:0000000B:FFFFFFFF:Always have Homing Bombs
-:chukatau:00000000:E215:0000000C:FFFFFFFF:Always have Bouncing Bombs
-:chukatau:00000000:E215:0000000D:FFFFFFFF:Always have Bouncing Flames
-:chukatau:00000001:E215:00000000:FFFFFFFF:Get Shield Flames 1 Now!
-:chukatau:00000001:E215:00000001:FFFFFFFF:Get Shield Flames 2 Now!
-:chukatau:00000001:E215:00000002:FFFFFFFF:Get Side + Rear Shot Now!
-:chukatau:00000001:E215:00000003:FFFFFFFF:Get Diagonal Shot Now!
-:chukatau:00000001:E215:00000004:FFFFFFFF:Get Little Men Shot Now!
-:chukatau:00000001:E215:00000005:FFFFFFFF:Get Banana Shot Now!
-:chukatau:00000001:E215:00000006:FFFFFFFF:Get Big Banana Shot Now!
-:chukatau:00000001:E215:00000008:FFFFFFFF:Get Circle Shot Now!
-:chukatau:00000001:E215:00000009:FFFFFFFF:Get Splitting Bombs Now!
-:chukatau:00000001:E215:0000000A:FFFFFFFF:Get Normal Bombs Now!
-:chukatau:00000001:E215:0000000B:FFFFFFFF:Get Homing Bombs Now!
-:chukatau:00000001:E215:0000000C:FFFFFFFF:Get Bouncing Bombs Now!
-:chukatau:00000001:E215:0000000D:FFFFFFFF:Get Bouncing Flames Now!
-:chukatau:60000000:0000:00000000:00000000:[  Level associated cheats  ]
-:chukatau:00000301:E219:00000004:FFFFFFFF:Select current level
-:chukatau:00000303:E219:00000004:FFFFFFFF:Select next level
-:chukatau:00000001:E219:00000004:FFFFFFFF:Go to last level Now!
-:chukatau:00000001:E219:00000009:FFFFFFFF:Go to begining of level Now!
-:chukatau:00000001:E219:00000070:FFFFFFFF:Go to boss - levels 1&3 Now!
-:chukatau:00000001:E219:00000080:FFFFFFFF:Go to boss - levels 2&4 Now!
-:chukatau:00000001:E219:000000A0:FFFFFFFF:Go to boss - level  5 Now!
+; [ Chuka Taisen (US) (P0-028-A PCB) ]
+:chukataiu:00000000:EE28:00000010:FFFFFFFF:Infinite Shop Time
+:chukataiu:00000000:E218:00000064:FFFFFFFF:Infinite Lives
+:chukataiu:00000000:E26B:00000000:FFFFFFFF:Invincibility
+:chukataiu:00000000:E214:00000008:FFFFFFFF:Always have Max Fire Power
+:chukataiu:00000301:E214:00000008:FFFFFFFF:Select Fire Power Now!
+:chukataiu:00000000:E217:00000006:FFFFFFFF:Always have Maximum speed
+:chukataiu:00000301:E217:00000006:FFFFFFFF:Select Speed Now!
+:chukataiu:00000000:E220:00000001:FFFFFFFF:Infinite Special Shot "ON":Enable to use Special Shots
+:chukataiu:00000001:E220:00000000:FFFFFFFF:Infinite Special Shot "OFF"
+:chukataiu:00000000:E223:00000001:FFFFFFFF:Turn Auto fire ON
+:chukataiu:00000001:E223:00000000:FFFFFFFF:Turn Auto fire OFF
+:chukataiu:00000001:EE4C:00000000:FFFFFFFF:One hit for boss Now!
+:chukataiu:00010001:EE4D:00000000:FFFFFFFF:One hit for boss Now! (2/2)
+:chukataiu:60000000:0000:00000000:00000000:[    Special Shots Below    ]
+:chukataiu:00000000:E215:00000000:FFFFFFFF:Always have Shield Flames 1
+:chukataiu:00000000:E215:00000001:FFFFFFFF:Always have Shield Flames 2
+:chukataiu:00000000:E215:00000002:FFFFFFFF:Always have Side + Rear Shot
+:chukataiu:00000000:E215:00000003:FFFFFFFF:Always have Diagonal Shot
+:chukataiu:00000000:E215:00000004:FFFFFFFF:Always have Little Men Shot
+:chukataiu:00000000:E215:00000005:FFFFFFFF:Always have Banana Shot
+:chukataiu:00000000:E215:00000006:FFFFFFFF:Always have Big Banana Shot
+:chukataiu:00000000:E215:00000008:FFFFFFFF:Always have Circle Shot
+:chukataiu:00000000:E215:00000009:FFFFFFFF:Always have Splitting Bombs
+:chukataiu:00000000:E215:0000000A:FFFFFFFF:Always have Normal Bombs
+:chukataiu:00000000:E215:0000000B:FFFFFFFF:Always have Homing Bombs
+:chukataiu:00000000:E215:0000000C:FFFFFFFF:Always have Bouncing Bombs
+:chukataiu:00000000:E215:0000000D:FFFFFFFF:Always have Bouncing Flames
+:chukataiu:00000001:E215:00000000:FFFFFFFF:Get Shield Flames 1 Now!
+:chukataiu:00000001:E215:00000001:FFFFFFFF:Get Shield Flames 2 Now!
+:chukataiu:00000001:E215:00000002:FFFFFFFF:Get Side + Rear Shot Now!
+:chukataiu:00000001:E215:00000003:FFFFFFFF:Get Diagonal Shot Now!
+:chukataiu:00000001:E215:00000004:FFFFFFFF:Get Little Men Shot Now!
+:chukataiu:00000001:E215:00000005:FFFFFFFF:Get Banana Shot Now!
+:chukataiu:00000001:E215:00000006:FFFFFFFF:Get Big Banana Shot Now!
+:chukataiu:00000001:E215:00000008:FFFFFFFF:Get Circle Shot Now!
+:chukataiu:00000001:E215:00000009:FFFFFFFF:Get Splitting Bombs Now!
+:chukataiu:00000001:E215:0000000A:FFFFFFFF:Get Normal Bombs Now!
+:chukataiu:00000001:E215:0000000B:FFFFFFFF:Get Homing Bombs Now!
+:chukataiu:00000001:E215:0000000C:FFFFFFFF:Get Bouncing Bombs Now!
+:chukataiu:00000001:E215:0000000D:FFFFFFFF:Get Bouncing Flames Now!
+:chukataiu:60000000:0000:00000000:00000000:[  Level associated cheats  ]
+:chukataiu:00000301:E219:00000004:FFFFFFFF:Select current level
+:chukataiu:00000303:E219:00000004:FFFFFFFF:Select next level
+:chukataiu:00000001:E219:00000004:FFFFFFFF:Go to last level Now!
+:chukataiu:00000001:E219:00000009:FFFFFFFF:Go to begining of level Now!
+:chukataiu:00000001:E219:00000070:FFFFFFFF:Go to boss - levels 1&3 Now!
+:chukataiu:00000001:E219:00000080:FFFFFFFF:Go to boss - levels 2&4 Now!
+:chukataiu:00000001:E219:000000A0:FFFFFFFF:Go to boss - level  5 Now!
 
 ; [ Champion Pro Wrestling ]
 :chwrestl:00000000:C002:00000009:FFFFFFFF:Infinite Credits
@@ -203601,7 +203601,7 @@
 ;chopper=choppera=chopperb=legofair
 ;chplft=chopliftu=chopliftbl
 ;chqflag=chqflagj
-;chukatai=chukataj=chukatau
+;chukatai=chukataij=chukataiu
 ;circusc=circusc2=circuscc=circusce~=circusc3
 ;citybmrj=citybomb
 ;citycon=citycona=cruisin
