@@ -188,7 +188,7 @@ const game_driver * const drivers[] =
 	DRIVER( pacmanbl )	/* bootleg */
 	DRIVER( devilfshgb )	/* (c) 1984 Vision / Artic (bootleg?) */
 	DRIVER( zigzagb )	/* (c) 1982 LAX */
-	DRIVER( zigzag2 )	/* (c) 1982 LAX */
+	DRIVER( zigzagb2 )	/* (c) 1982 LAX */
 	DRIVER( jumpbug )	/* (c) 1981 Rock-ola */
 	DRIVER( jumpbugb )	/* (c) 1981 Sega */
 	DRIVER( levers )	/* (c) 1983 Rock-ola */
