@@ -201252,8 +201252,8 @@
 :yarunara:00110000:76CC:00003737:FFFFFFFF:Always Winning Hand (4/4)
 
 ; [ Yellow Cab (bootleg) ]
-:yellowcb:00000000:001F:00000003:FFFFFFFF:Infinite Lives
-:yellowcb:00000000:002F:00000050:FFFFFFFF:Infinite Fuel
+:yellowcbb:00000000:001F:00000003:FFFFFFFF:Infinite Lives
+:yellowcbb:00000000:002F:00000050:FFFFFFFF:Infinite Fuel
 
 ; [ Yes/No Sinri Tokimeki Chart ]
 :yesnoj:00000000:2008B7:00000009:FFFFFFFF:Infinite Credits
@@ -203978,7 +203978,7 @@
 ;kabukiz=kabukizj
 ;kageki=kagekiu=kagekih=kagekij
 ;kaguya~=(kaguya2=kaguya2f)~(otatidai=psailor2) (kaguya has character cheat)
-;kamikcab=yellowcb
+;kamikcab=yellowcbb
 ;kangaroa=kangarob=kangaroo
 ;karatblj=karatblu=karatblz
 ;karatedo=karatevs=kchamp=kchampvs
