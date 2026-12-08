@@ -194160,11 +194160,6 @@
 :vulgus:00000000:E506:00000008:FFFFFFFF:Infinite Bombs
 :vulgus:00000000:E100:000000FF:FFFFFFFF:Invincibility
 
-; [ Vulgus (set 2) ]
-:vulgus2:00000000:E520:00000005:FFFFFFFF:Infinite Lives
-:vulgus2:00000000:E506:00000008:FFFFFFFF:Infinite Bombs
-:vulgus2:00000000:E100:000000FF:FFFFFFFF:Invincibility
-
 ; [ Vulgus (Japan?) ]
 :vulgusj:00000000:E520:00000005:FFFFFFFF:Infinite Lives
 :vulgusj:00000000:E506:00000008:FFFFFFFF:Infinite Bombs
@@ -205384,7 +205379,7 @@
 ;vspinbal=vspinbalj
 ;vstennis=vstennisa=vstennisb
 ;vstriker=vstrikra    (unchecked relationship)
-;vulgus=vulgus2=vulgusj
+;vulgus=vulgusa=vulgusj
 ;wallc=wallca
 ;warpwarp=warpwarpr=warpwarpr2
 ;wb3~=(wb31=wb32=wb33=wb34=wb3bbl)
