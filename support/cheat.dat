@@ -171617,11 +171617,11 @@
 :spool3i:00000000:008A:00000003:FFFFFFFF:Infinite Lives PL1
 :spool3i:00000000:04F1:0000006E:FFFFFFFF:Infinite Time PL1
 
-; [ Super Cross 2 (Japan set 1) ]
+; [ Super Cross II (Japan, set 1) ]
 :sprcros2:00000000:F03E:00000009:FFFFFFFF:Infinite Time
 
-; [ Super Cross 2 (Japan set 2) ]
-:sprcrs2a:00000000:F03E:00000009:FFFFFFFF:Infinite Time
+; [ Super Cross II (Japan, set 2) ]
+:sprcros2a:00000000:F03E:00000009:FFFFFFFF:Infinite Time
 
 ; [ Super Glob (Pac-Man hardware) German ]
 :sprglbpg:00000000:4C36:00000099:FFFFFFFF:Infinite Credits
@@ -204444,7 +204444,7 @@
 ;spinlbrkj=spinlbrk=spinlbrku
 ;splatterj=splatter=splatter2
 ;spool3=spool3i
-;sprcros2=sprcrs2a
+;sprcros2=sprcros2a
 ;sprint1~(sprint2=sprint2a)
 ;spy=spyu
 ;spyhnt2a=spyhunt2
