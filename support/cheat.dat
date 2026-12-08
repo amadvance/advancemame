@@ -201680,16 +201680,16 @@
 :zigzag:00000001:4183:00000099:FFFFFFFF:Go to Level 99 Next PL2
 :zigzag:00000F03:4183:00000099:FFFFFFFF:Select next level PL2
 
-; [ Zig Zag (Galaxian hardware, set 2) ]
-:zigzag2:20800000:0C82:00000018:FFFFFFFF:Invincibility
-:zigzag2:20810000:2B77:000000C9:FFFFFFFF:Invincibility (2/3):Part 1 takes care of sprite to sprite & Part 2 deals with dropping rocks
-:zigzag2:20810000:35E7:000000C9:FFFFFFFF:Invincibility (3/3):Part 3 sorts out the flames
-:zigzag2:00000000:4085:00000007:FFFFFFFF:Infinite Lives PL1
-:zigzag2:00000001:4083:00000099:FFFFFFFF:Go to Level 99 Next PL1
-:zigzag2:00000F03:4083:00000099:FFFFFFFF:Select next level PL1
-:zigzag2:00000000:4185:00000007:FFFFFFFF:Infinite Lives PL2
-:zigzag2:00000001:4183:00000099:FFFFFFFF:Go to Level 99 Next PL2
-:zigzag2:00000F03:4183:00000099:FFFFFFFF:Select next level PL2
+; [ Zig Zag (bootleg Dig Dug conversion on Galaxian hardware, set 2) ]
+:zigzagb2:20800000:0C82:00000018:FFFFFFFF:Invincibility
+:zigzagb2:20810000:2B77:000000C9:FFFFFFFF:Invincibility (2/3):Part 1 takes care of sprite to sprite & Part 2 deals with dropping rocks
+:zigzagb2:20810000:35E7:000000C9:FFFFFFFF:Invincibility (3/3):Part 3 sorts out the flames
+:zigzagb2:00000000:4085:00000007:FFFFFFFF:Infinite Lives PL1
+:zigzagb2:00000001:4083:00000099:FFFFFFFF:Go to Level 99 Next PL1
+:zigzagb2:00000F03:4083:00000099:FFFFFFFF:Select next level PL1
+:zigzagb2:00000000:4185:00000007:FFFFFFFF:Infinite Lives PL2
+:zigzagb2:00000001:4183:00000099:FFFFFFFF:Go to Level 99 Next PL2
+:zigzagb2:00000F03:4183:00000099:FFFFFFFF:Select next level PL2
 
 ; [ Zing Zing Zip ]
 :zingzip:00000000:2004F9:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -204635,7 +204635,7 @@
 ;yosakdona=yosakdon
 ;zaviga=zavigaj
 ;zeropnt=zeropnta
-;zigzag=zigzag2
+;zigzag=zigzagb2
 ;zookeep=zookeep2=zookeep3
 ;
 ;******************************************************************************
