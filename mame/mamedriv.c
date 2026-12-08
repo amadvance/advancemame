@@ -3059,6 +3059,7 @@ const game_driver * const drivers[] =
 	DRIVER( 1944j )
 	DRIVER( 1944u )
 	DRIVER( progear )
+	DRIVER( progearu )
 	DRIVER( progearj )
 	DRIVER( progeara )
 
