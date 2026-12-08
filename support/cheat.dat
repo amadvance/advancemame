@@ -3267,6 +3267,17 @@
 :dsaberj:00010000:460FF3:00000080:FFFFFFFF:Dragon Spirit
 :dsaberj:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
+; [ Ehrgeiz (World, EG2/VER.A) ]
+:ehrgeiz:00100000:00153B50:00001901:FFFFFFFF:Infinite Time
+:ehrgeiz:00100001:00153B50:00000001:FFFFFFFF:Finish this Set Now!
+:ehrgeiz:00000000:001ABC40:000000B8:FFFFFFFF:Infinite Energy PL1
+:ehrgeiz:00000001:001ABC40:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:ehrgeiz:00000000:001AE9F8:000000B8:FFFFFFFF:Infinite Energy PL2
+:ehrgeiz:00000001:001AE9F8:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:ehrgeiz:00300000:801659D4:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permanant, use the "All Clear" option in "Data Clear"
+:ehrgeiz:00310000:801659D8:FFFFFFFF:FFFFFFFF:Unlock All Characters
+:ehrgeiz:00310000:801659DC:FFFFFFFF:FFFFFFFF:Unlock All Characters
+
 ; [ Emeraldia (World) ]
 :emeralda:00000000:007F47:00000009:FFFFFFFF:Infinite Credits
 :emeralda:00000000:007F9D:00000005:FFFFFFFF:Hold Tile above Line PL1:Bind to an activation key and toggle when you are ready to drop
@@ -45458,28 +45469,6 @@
 :eggvntdx:00000000:000680B8:00000063:FFFFFFFF:Always have 99 hits PL1
 :eggvntdx:00000000:000680C8:00000005:FFFFFFFF:Infinite Lives PL2
 :eggvntdx:00000000:000680BA:00000063:FFFFFFFF:Always have 99 hits PL2
-
-; [ Ehrgeiz (EG3/VER.A) ]
-:ehrgeiz:00100000:00153B50:00001901:FFFFFFFF:Infinite Time
-:ehrgeiz:00100001:00153B50:00000001:FFFFFFFF:Finish this Set Now!
-:ehrgeiz:00000000:001ABC40:000000B8:FFFFFFFF:Infinite Energy PL1
-:ehrgeiz:00000001:001ABC40:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:ehrgeiz:00000000:001AE9F8:000000B8:FFFFFFFF:Infinite Energy PL2
-:ehrgeiz:00000001:001AE9F8:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:ehrgeiz:00300000:801659D4:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permanant, use the "All Clear" option in "Data Clear"
-:ehrgeiz:00310000:801659D8:FFFFFFFF:FFFFFFFF:Unlock All Characters
-:ehrgeiz:00310000:801659DC:FFFFFFFF:FFFFFFFF:Unlock All Characters
-
-; [ Ehrgeiz (EG2/VER.A) ]
-:ehrgeiza:00100000:00153B50:00001901:FFFFFFFF:Infinite Time
-:ehrgeiza:00100001:00153B50:00000001:FFFFFFFF:Finish this Set Now!
-:ehrgeiza:00000000:001ABC40:000000B8:FFFFFFFF:Infinite Energy PL1
-:ehrgeiza:00000001:001ABC40:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:ehrgeiza:00000000:001AE9F8:000000B8:FFFFFFFF:Infinite Energy PL2
-:ehrgeiza:00000001:001AE9F8:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:ehrgeiza:00300000:801659D4:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permanant, use the "All Clear" option in "Data Clear"
-:ehrgeiza:00310000:801659D8:FFFFFFFF:FFFFFFFF:Unlock All Characters
-:ehrgeiza:00310000:801659DC:FFFFFFFF:FFFFFFFF:Unlock All Characters
 
 ; [ Eight Forces ]
 :eightfrc:00000000:201D50:00000007:FFFFFFFF:Infinite Lives PL1
@@ -204002,7 +203991,7 @@
 ;eggor=eyes=eyes2=eyeszac
 ;eggs=scregg
 ;eggvent7=eggventr=eggvntdx
-;ehrgeiz=ehrgeiza
+;ehrgeiz=ehrgeizua
 ;elecyoy2=elecyoyo
 ;elevatorb=elevator
 ;elim2=elim2a~elim2c~(elim4=elim4p)
