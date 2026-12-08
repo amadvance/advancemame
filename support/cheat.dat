@@ -2989,6 +2989,29 @@
 :gradius3a:20900000:000096:000010A6:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 :gradius3a:00000020:040002:00000041:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
+; [ Grudge Match (v00.90, prototype) ]
+:grudge:00000000:0321:00000009:FFFFFFFF:Always 9 laps to go PL1:PL1 can never win
+:grudge:00000001:0321:00000001:FFFFFFFF:Last Lap Now! PL1:PL1 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
+:grudge:00000000:0301:00000063:FFFFFFFF:Always have Maximum Engine PL1
+:grudge:00000000:0302:00000063:FFFFFFFF:Always have Maximum Turbo PL1
+:grudge:00000000:0303:00000042:FFFFFFFF:Always have Maximum Steering PL1
+:grudge:00000000:0304:00000063:FFFFFFFF:Always have Maximum Tyres PL1
+:grudge:00000000:0305:0000000E:FFFFFFFF:Always have Maximum Luck PL1
+:grudge:00000000:037A:00000009:FFFFFFFF:Always 9 laps to go PL2:PL2 can never win
+:grudge:00000001:037A:00000001:FFFFFFFF:Last Lap Now! PL2:PL2 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
+:grudge:00000000:035A:00000063:FFFFFFFF:Always have Maximum Engine PL2
+:grudge:00000000:035B:00000063:FFFFFFFF:Always have Maximum Turbo PL2
+:grudge:00000000:035C:00000042:FFFFFFFF:Always have Maximum Steering PL2
+:grudge:00000000:035D:00000063:FFFFFFFF:Always have Maximum Tyres PL2
+:grudge:00000000:035E:0000000E:FFFFFFFF:Always have Maximum Luck PL2
+:grudge:00000000:03D3:00000009:FFFFFFFF:Always 9 laps to go PL3:PL3 can never win
+:grudge:00000001:03D3:00000001:FFFFFFFF:Last Lap Now! PL3:PL3 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
+:grudge:00000000:03B3:00000063:FFFFFFFF:Always have Maximum Engine PL3
+:grudge:00000000:03B4:00000063:FFFFFFFF:Always have Maximum Turbo PL3
+:grudge:00000000:03B5:00000042:FFFFFFFF:Always have Maximum Steering PL3
+:grudge:00000000:03B6:00000063:FFFFFFFF:Always have Maximum Tyres PL3
+:grudge:00000000:03B7:0000000E:FFFFFFFF:Always have Maximum Luck PL3
+
 ; [ Heavy Barrel (World) ]
 :hbarrel:00000000:FF8032:00000080:FFFFFFFF:Invincibility PL1
 :hbarrel:00000000:FF8033:00000080:FFFFFFFF:Super Invincibility PL1
@@ -54209,29 +54232,6 @@
 :grtwall:00210001:1001E0:00353535:FFFFFFFF:Get Winning Hand Now! (4/5)
 :grtwall:00110001:1001E3:00003636:FFFFFFFF:Get Winning Hand Now! (5/5)
 :grtwall:00010001:10016E:00000036:FFFFFFFF:Get Winning Hand Now! (5/5)
-
-; [ Grudge Match (prototype) ]
-:grudge:00000000:0321:00000009:FFFFFFFF:Always 9 laps to go PL1:PL1 can never win
-:grudge:00000001:0321:00000001:FFFFFFFF:Last Lap Now! PL1:PL1 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
-:grudge:00000000:0301:00000063:FFFFFFFF:Always have Maximum Engine PL1
-:grudge:00000000:0302:00000063:FFFFFFFF:Always have Maximum Turbo PL1
-:grudge:00000000:0303:00000042:FFFFFFFF:Always have Maximum Steering PL1
-:grudge:00000000:0304:00000063:FFFFFFFF:Always have Maximum Tyres PL1
-:grudge:00000000:0305:0000000E:FFFFFFFF:Always have Maximum Luck PL1
-:grudge:00000000:037A:00000009:FFFFFFFF:Always 9 laps to go PL2:PL2 can never win
-:grudge:00000001:037A:00000001:FFFFFFFF:Last Lap Now! PL2:PL2 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
-:grudge:00000000:035A:00000063:FFFFFFFF:Always have Maximum Engine PL2
-:grudge:00000000:035B:00000063:FFFFFFFF:Always have Maximum Turbo PL2
-:grudge:00000000:035C:00000042:FFFFFFFF:Always have Maximum Steering PL2
-:grudge:00000000:035D:00000063:FFFFFFFF:Always have Maximum Tyres PL2
-:grudge:00000000:035E:0000000E:FFFFFFFF:Always have Maximum Luck PL2
-:grudge:00000000:03D3:00000009:FFFFFFFF:Always 9 laps to go PL3:PL3 can never win
-:grudge:00000001:03D3:00000001:FFFFFFFF:Last Lap Now! PL3:PL3 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
-:grudge:00000000:03B3:00000063:FFFFFFFF:Always have Maximum Engine PL3
-:grudge:00000000:03B4:00000063:FFFFFFFF:Always have Maximum Turbo PL3
-:grudge:00000000:03B5:00000042:FFFFFFFF:Always have Maximum Steering PL3
-:grudge:00000000:03B6:00000063:FFFFFFFF:Always have Maximum Tyres PL3
-:grudge:00000000:03B7:0000000E:FFFFFFFF:Always have Maximum Luck PL3
 
 ; [ Gryzor ]
 :gryzor:00000000:3B1C:00000009:FFFFFFFF:Infinite Time

@@ -1417,6 +1417,7 @@ const game_driver * const drivers[] =
 	DRIVER( rescraid )	/* (c) 1987 */
 	DRIVER( rescrdsa )	/* (c) 1987 */
 	DRIVER( grudge )
+	DRIVER( grudgep )
 	DRIVER( shrike )	/* (c) 1987 */
 	DRIVER( gridlee )	/* [1983 Videa] prototype - no copyright notice */
 
