@@ -142632,14 +142632,14 @@
 :racknrol:00000000:1E0B:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Radar Zone (Rev.1) ]
-:radarzn1:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
-:radarzn1:00000000:1CA3:00000006:FFFFFFFF:Infinite Lives PL1
-:radarzn1:00000000:1CA4:00000006:FFFFFFFF:Infinite Lives PL2
+:radarzon1:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
+:radarzon1:00000000:1CA3:00000006:FFFFFFFF:Infinite Lives PL1
+:radarzon1:00000000:1CA4:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Radar Zone (Tuni) ]
-:radarznt:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
-:radarznt:00000000:1CA3:00000006:FFFFFFFF:Infinite Lives PL1
-:radarznt:00000000:1CA4:00000006:FFFFFFFF:Infinite Lives PL2
+:radarzont:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
+:radarzont:00000000:1CA3:00000006:FFFFFFFF:Infinite Lives PL1
+:radarzont:00000000:1CA4:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Radar Zone ]
 :radarzon:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
@@ -203922,7 +203922,7 @@
 ;helifirea=helifire
 ;hellfire1a~hellfire
 ;herbiedk~hncholms~huncholy
-;herodk=herodku=outline=radarzn1=radarznt=radarzon
+;herodk=herodku=outline=radarzon1=radarzont=radarzon
 ;hexpool=racknrol
 ;hiimpact3=hiimpact=hiimpact4~hiimpactp
 ;hiryuken=shangkid
