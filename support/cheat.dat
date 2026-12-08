@@ -51796,7 +51796,7 @@
 :dsoccr94:00000000:EB33B:00000000:FFFFFFFF:Always win Penalty Shootout PL2
 :dsoccr94:00010000:EB33C:00000001:FFFFFFFF:Always win Penalty Shootout PL2 (2/2)
 
-; [ Dragon Spirit (new version) ]
+; [ Dragon Spirit (new version (DS3)) ]
 :dspirit:00000000:4007:0000000B:FFFFFFFF:Infinite Lives
 :dspirit:00000000:41B0:00000005:FFFFFFFF:Infinite Energy
 :dspirit:00000000:41A0:00000001:FFFFFFFF:Invincibility
@@ -51835,44 +51835,44 @@
 :dspirit:00000303:4001:00000008:FFFFFFFF:Select next area
 :dspirit:00000301:4001:00000008:FFFFFFFF:Select current area
 
-; [ Dragon Spirit (old version) ]
-:dspirito:00000000:4007:0000000B:FFFFFFFF:Infinite Lives
-:dspirito:00000000:41B0:00000005:FFFFFFFF:Infinite Energy
-:dspirito:00000000:41A0:00000001:FFFFFFFF:Invincibility
-:dspirito:00000000:41BF:00000000:FFFFFFFF:Always have L1 shot
-:dspirito:00000000:41BF:00000001:FFFFFFFF:Always have L2 shot
-:dspirito:00000000:41BF:00000002:FFFFFFFF:Always have L3 shot
-:dspirito:00000000:41BE:00000000:FFFFFFFF:Always have normal dragon
-:dspirito:00000000:41BE:00000001:FFFFFFFF:Always have 2 headed dragon
-:dspirito:00000000:41BE:00000002:FFFFFFFF:Always have 3 headed dragon
-:dspirito:00000000:41BE:00000003:FFFFFFFF:Always have small dragon
-:dspirito:00000000:41BE:00000004:FFFFFFFF:Always EarthQuake dragon
-:dspirito:00000000:41C7:00000000:FFFFFFFF:Always Normal Fire
-:dspirito:00000000:41C7:00000001:FFFFFFFF:Always Long Fire
-:dspirito:00000000:41C7:00000002:FFFFFFFF:Always 3 way Fire
-:dspirito:00000000:41C7:00000003:FFFFFFFF:Always Homing Star Fire
-:dspirito:00000000:41C7:00000004:FFFFFFFF:Always Penetration Fire
-:dspirito:00000001:41BF:00000000:FFFFFFFF:Get L1 shot Now!
-:dspirito:00000001:41BF:00000001:FFFFFFFF:Get L2 shot Now!
-:dspirito:00000001:41BF:00000002:FFFFFFFF:Get L3 shot Now!
-:dspirito:00000001:41BE:00000000:FFFFFFFF:Get normal dragon Now!
-:dspirito:00000001:41BE:00000001:FFFFFFFF:Get 2 headed dragon Now!
-:dspirito:00000001:41BE:00000002:FFFFFFFF:Get 3 headed dragon Now!
-:dspirito:00000001:41BE:00000003:FFFFFFFF:Get small dragon Now!
-:dspirito:00000001:41BE:00000004:FFFFFFFF:Get EarthQuake dragon Now!
-:dspirito:00000001:41C7:00000000:FFFFFFFF:Get Normal Fire Now!
-:dspirito:00000001:41C7:00000001:FFFFFFFF:Get Long Fire Now!
-:dspirito:00000001:41C7:00000002:FFFFFFFF:Get 3 way Fire Now!
-:dspirito:00000001:41C7:00000003:FFFFFFFF:Get Homing Star Fire Now!
-:dspirito:00000001:41C7:00000004:FFFFFFFF:Get Penetration Fire Now!
-:dspirito:60000000:0000:00000000:00000000:[The current area cheat     ]
-:dspirito:60000000:0000:00000000:00000000:[should only be activated in]
-:dspirito:60000000:0000:00000000:00000000:[the game before you lose a ]
-:dspirito:60000000:0000:00000000:00000000:[life - ie no inf. energy!!!]
-:dspirito:60000000:0000:00000000:00000000:[Best activated on the hill ]
-:dspirito:60000000:0000:00000000:00000000:[sword/lightning screen     ]
-:dspirito:00000303:4001:00000008:FFFFFFFF:Select next area
-:dspirito:00000301:4001:00000008:FFFFFFFF:Select current area
+; [ Dragon Spirit (old version (DS1)) ]
+:dspirit1:00000000:4007:0000000B:FFFFFFFF:Infinite Lives
+:dspirit1:00000000:41B0:00000005:FFFFFFFF:Infinite Energy
+:dspirit1:00000000:41A0:00000001:FFFFFFFF:Invincibility
+:dspirit1:00000000:41BF:00000000:FFFFFFFF:Always have L1 shot
+:dspirit1:00000000:41BF:00000001:FFFFFFFF:Always have L2 shot
+:dspirit1:00000000:41BF:00000002:FFFFFFFF:Always have L3 shot
+:dspirit1:00000000:41BE:00000000:FFFFFFFF:Always have normal dragon
+:dspirit1:00000000:41BE:00000001:FFFFFFFF:Always have 2 headed dragon
+:dspirit1:00000000:41BE:00000002:FFFFFFFF:Always have 3 headed dragon
+:dspirit1:00000000:41BE:00000003:FFFFFFFF:Always have small dragon
+:dspirit1:00000000:41BE:00000004:FFFFFFFF:Always EarthQuake dragon
+:dspirit1:00000000:41C7:00000000:FFFFFFFF:Always Normal Fire
+:dspirit1:00000000:41C7:00000001:FFFFFFFF:Always Long Fire
+:dspirit1:00000000:41C7:00000002:FFFFFFFF:Always 3 way Fire
+:dspirit1:00000000:41C7:00000003:FFFFFFFF:Always Homing Star Fire
+:dspirit1:00000000:41C7:00000004:FFFFFFFF:Always Penetration Fire
+:dspirit1:00000001:41BF:00000000:FFFFFFFF:Get L1 shot Now!
+:dspirit1:00000001:41BF:00000001:FFFFFFFF:Get L2 shot Now!
+:dspirit1:00000001:41BF:00000002:FFFFFFFF:Get L3 shot Now!
+:dspirit1:00000001:41BE:00000000:FFFFFFFF:Get normal dragon Now!
+:dspirit1:00000001:41BE:00000001:FFFFFFFF:Get 2 headed dragon Now!
+:dspirit1:00000001:41BE:00000002:FFFFFFFF:Get 3 headed dragon Now!
+:dspirit1:00000001:41BE:00000003:FFFFFFFF:Get small dragon Now!
+:dspirit1:00000001:41BE:00000004:FFFFFFFF:Get EarthQuake dragon Now!
+:dspirit1:00000001:41C7:00000000:FFFFFFFF:Get Normal Fire Now!
+:dspirit1:00000001:41C7:00000001:FFFFFFFF:Get Long Fire Now!
+:dspirit1:00000001:41C7:00000002:FFFFFFFF:Get 3 way Fire Now!
+:dspirit1:00000001:41C7:00000003:FFFFFFFF:Get Homing Star Fire Now!
+:dspirit1:00000001:41C7:00000004:FFFFFFFF:Get Penetration Fire Now!
+:dspirit1:60000000:0000:00000000:00000000:[The current area cheat     ]
+:dspirit1:60000000:0000:00000000:00000000:[should only be activated in]
+:dspirit1:60000000:0000:00000000:00000000:[the game before you lose a ]
+:dspirit1:60000000:0000:00000000:00000000:[life - ie no inf. energy!!!]
+:dspirit1:60000000:0000:00000000:00000000:[Best activated on the hill ]
+:dspirit1:60000000:0000:00000000:00000000:[sword/lightning screen     ]
+:dspirit1:00000303:4001:00000008:FFFFFFFF:Select next area
+:dspirit1:00000301:4001:00000008:FFFFFFFF:Select current area
 
 ; [ Darkstalkers: The Night Warriors (Euro 940705) ]
 :dstlk:00000000:FF9409:00000099:FFFFFFFF:Infinite Time
@@ -203737,7 +203737,7 @@
 ;drtoppel=drtoppelj=drtoppelu
 ;dsaber=dsabera=dsaberj
 ;dsoccr94j~=dsoccr94
-;dspirit=dspirito
+;dspirit=dspirit1
 ;dstlk=dstlka=dstlku=dstlkur1=vampj=vampja=vampjr1
 ;dualaslt=liberatb=liberate
 ;duckhunt~=pc_duckh
