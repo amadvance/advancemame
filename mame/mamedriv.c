@@ -4904,8 +4904,8 @@ const game_driver * const drivers[] =
 	DRIVER( bombjack )	/* (c) 1984 Tehkan */
 	DRIVER( bombjack2 )	/* (c) 1984 Tehkan */
 	DRIVER( pbaction )	/* (c) 1985 Tehkan */
-	DRIVER( pbactio2 )	/* (c) 1985 Tehkan */
-	DRIVER( pbactio3 )	/* (c) 1985 Tehkan */
+	DRIVER( pbactiont )	/* (c) 1985 Tehkan */
+	DRIVER( pbaction2 )	/* (c) 1985 Tehkan */
 				/* 6009 Tank Busters */
 	DRIVER( ponttehk )	/* 6011 - (c) 1985 Tehkan */
 	DRIVER( lvpoker )	/* ???? - (c) 1985 Tehkan */
