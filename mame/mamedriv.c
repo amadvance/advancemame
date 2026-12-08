@@ -7224,6 +7224,7 @@ const game_driver * const drivers[] =
 	DRIVER( hvyunitjo )	/* (c) 1988 Kaneko + Taito (Japan Older) */
 	DRIVER( hvyunitu )	/* (c) 1988 Kaneko + Taito (USA) */
 	DRIVER( djboy )		/* (c) 1989 Kaneko */
+	DRIVER( djboyu )	/* (c) 1990 Kaneko */
 	DRIVER( djboyj )	/* (c) 1989 Kaneko */
 	DRIVER( airbustr )	/* (c) 1990 Kaneko + Namco */
 	DRIVER( airbustj )	/* (c) 1990 Kaneko + Namco (Japan) */
