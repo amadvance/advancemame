@@ -3419,6 +3419,25 @@
 :radarscp:00000000:6010:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
 :radarscp:00000000:6011:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
 
+; [ Tapper (Root Beer) ]
+:rbtapper:00000000:E011:00000009:FFFFFFFF:Infinite Credits
+:rbtapper:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
+:rbtapper:20800000:0798:000000C3:FFFFFFFF:Invincibility:Glasses will continue on their journey until collected and you won't get pulled down the bar. THe overall effect can be quite strange and there's only so many glasses sprites to go around so you might have to collect some empties to pull some more.
+:rbtapper:20810000:07A2:000000C3:FFFFFFFF:Invincibility (2/6):Parts 1-2 allows you to pick the empty glasses up whenever
+:rbtapper:20810000:0818:000000C3:FFFFFFFF:Invincibility (3/6)
+:rbtapper:20810000:0810:000000C3:FFFFFFFF:Invincibility (4/6):Parts 3-4 stops the full glasses smashing infact they continue wrap back around until picked up
+:rbtapper:20810000:08D3:000000C3:FFFFFFFF:Invincibility (5/6)
+:rbtapper:20810000:08E9:00000018:FFFFFFFF:Invincibility (6/6):Parts 5-6 stop angry and 'legless' customers pulling you down the bar...they just continue going
+:rbtapper:00000001:E711:00000001:FFFFFFFF:Serve one beer on this level
+:rbtapper:60000000:0000:00000000:00000000:[ This Nonstop Dancing Girls cheat    ]
+:rbtapper:60000000:0000:00000000:00000000:[ doesn't start until after you get   ]
+:rbtapper:60000000:0000:00000000:00000000:[ the money. Also new customers are   ]
+:rbtapper:60000000:0000:00000000:00000000:[ NOT distracted by them!!            ]
+:rbtapper:00000000:E712:000000FF:FFFFFFFF:Nonstop Dancing Girls
+:rbtapper:00001301:E4A8:00000062:FFFFFFFF:Select starting level:You should enable this cheat on the 'Press 1 or 2 player' screen ie. after credits have been inserted!
+:rbtapper:00000301:E4A8:00000062:FFFFFFFF:Select current level
+:rbtapper:00000303:E4A8:00000062:FFFFFFFF:Select next level
+
 ; [ Defend the Terra Attack on the Red UFO ]
 :redufo:00000000:421D:00000005:FFFFFFFF:Infinite Lives
 :redufo:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
@@ -140169,25 +140188,6 @@
 :rbmk:60000000:0000:00000000:00000000:[ them on the cheat     ]:REASON 3
 :rbmk:60000000:0000:00000000:00000000:[ forums.               ]:REASON 3
 
-; [ Tapper (Root Beer) ]
-:rbtapper:00000000:E011:00000009:FFFFFFFF:Infinite Credits
-:rbtapper:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
-:rbtapper:20800000:0798:000000C3:FFFFFFFF:Invincibility:Glasses will continue on their journey until collected and you won't get pulled down the bar. THe overall effect can be quite strange and there's only so many glasses sprites to go around so you might have to collect some empties to pull some more.
-:rbtapper:20810000:07A2:000000C3:FFFFFFFF:Invincibility (2/6):Parts 1-2 allows you to pick the empty glasses up whenever
-:rbtapper:20810000:0818:000000C3:FFFFFFFF:Invincibility (3/6)
-:rbtapper:20810000:0810:000000C3:FFFFFFFF:Invincibility (4/6):Parts 3-4 stops the full glasses smashing infact they continue wrap back around until picked up
-:rbtapper:20810000:08D3:000000C3:FFFFFFFF:Invincibility (5/6)
-:rbtapper:20810000:08E9:00000018:FFFFFFFF:Invincibility (6/6):Parts 5-6 stop angry and 'legless' customers pulling you down the bar...they just continue going
-:rbtapper:00000001:E711:00000001:FFFFFFFF:Serve one beer on this level
-:rbtapper:60000000:0000:00000000:00000000:[ This Nonstop Dancing Girls cheat    ]
-:rbtapper:60000000:0000:00000000:00000000:[ doesn't start until after you get   ]
-:rbtapper:60000000:0000:00000000:00000000:[ the money. Also new customers are   ]
-:rbtapper:60000000:0000:00000000:00000000:[ NOT distracted by them!!            ]
-:rbtapper:00000000:E712:000000FF:FFFFFFFF:Nonstop Dancing Girls
-:rbtapper:00001301:E4A8:00000062:FFFFFFFF:Select starting level:You should enable this cheat on the 'Press 1 or 2 player' screen ie. after credits have been inserted!
-:rbtapper:00000301:E4A8:00000062:FFFFFFFF:Select current level
-:rbtapper:00000303:E4A8:00000062:FFFFFFFF:Select next level
-
 ; [ Royal Casino ]
 :rcasino:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :rcasino:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -181129,7 +181129,7 @@
 :taotaido:00000001:FE78A7:00000000:FFFFFFFF:Drain All Energy Now! CPU
 :taotaido:00010001:FE78A6:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
 
-; [ Tapper (Budweiser) ]
+; [ Tapper (Budweiser, 1/27/84) ]
 :tapper:00000000:E011:00000009:FFFFFFFF:Infinite Credits
 :tapper:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
 :tapper:20800000:0798:000000C3:FFFFFFFF:Invincibility:Glasses will continue on their journey until collected and you won't get pulled down the bar. THe overall effect can be quite strange and there's only so many glasses sprites to go around so you might have to collect some empties to pull some more.
@@ -181148,24 +181148,24 @@
 :tapper:00000301:E4A8:00000062:FFFFFFFF:Select current level
 :tapper:00000303:E4A8:00000062:FFFFFFFF:Select next level
 
-; [ Tapper (alternate) ]
-:tappera:00000000:E011:00000009:FFFFFFFF:Infinite Credits
-:tappera:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
-:tappera:20800000:0798:000000C3:FFFFFFFF:Invincibility:Glasses will continue on their journey until collected and you won't get pulled down the bar. THe overall effect can be quite strange and there's only so many glasses sprites to go around so you might have to collect some empties to pull some more.
-:tappera:20810000:07A2:000000C3:FFFFFFFF:Invincibility (2/6):Parts 1-2 allows you to pick the empty glasses up whenever
-:tappera:20810000:0818:000000C3:FFFFFFFF:Invincibility (3/6)
-:tappera:20810000:0810:000000C3:FFFFFFFF:Invincibility (4/6):Parts 3-4 stops the full glasses smashing infact they continue wrap back around until picked up
-:tappera:20810000:08D3:000000C3:FFFFFFFF:Invincibility (5/6)
-:tappera:20810000:08E9:00000018:FFFFFFFF:Invincibility (6/6):Parts 5-6 stop angry and 'legless' customers pulling you down the bar...they just continue going
-:tappera:00000001:E711:00000001:FFFFFFFF:Serve one beer on this level
-:tappera:60000000:0000:00000000:00000000:[ This Nonstop Dancing Girls cheat    ]
-:tappera:60000000:0000:00000000:00000000:[ doesn't start until after you get   ]
-:tappera:60000000:0000:00000000:00000000:[ the money. Also new customers are   ]
-:tappera:60000000:0000:00000000:00000000:[ NOT distracted by them!!            ]
-:tappera:00000000:E712:000000FF:FFFFFFFF:Nonstop Dancing Girls
-:tappera:00001301:E4A8:00000062:FFFFFFFF:Select starting level:You should enable this cheat on the 'Press 1 or 2 player' screen ie. after credits have been inserted!
-:tappera:00000301:E4A8:00000062:FFFFFFFF:Select current level
-:tappera:00000303:E4A8:00000062:FFFFFFFF:Select next level
+; [ Tapper (Budweiser, 1/27/84 - Alternate graphics) ]
+:tapperg:00000000:E011:00000009:FFFFFFFF:Infinite Credits
+:tapperg:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
+:tapperg:20800000:0798:000000C3:FFFFFFFF:Invincibility:Glasses will continue on their journey until collected and you won't get pulled down the bar. THe overall effect can be quite strange and there's only so many glasses sprites to go around so you might have to collect some empties to pull some more.
+:tapperg:20810000:07A2:000000C3:FFFFFFFF:Invincibility (2/6):Parts 1-2 allows you to pick the empty glasses up whenever
+:tapperg:20810000:0818:000000C3:FFFFFFFF:Invincibility (3/6)
+:tapperg:20810000:0810:000000C3:FFFFFFFF:Invincibility (4/6):Parts 3-4 stops the full glasses smashing infact they continue wrap back around until picked up
+:tapperg:20810000:08D3:000000C3:FFFFFFFF:Invincibility (5/6)
+:tapperg:20810000:08E9:00000018:FFFFFFFF:Invincibility (6/6):Parts 5-6 stop angry and 'legless' customers pulling you down the bar...they just continue going
+:tapperg:00000001:E711:00000001:FFFFFFFF:Serve one beer on this level
+:tapperg:60000000:0000:00000000:00000000:[ This Nonstop Dancing Girls cheat    ]
+:tapperg:60000000:0000:00000000:00000000:[ doesn't start until after you get   ]
+:tapperg:60000000:0000:00000000:00000000:[ the money. Also new customers are   ]
+:tapperg:60000000:0000:00000000:00000000:[ NOT distracted by them!!            ]
+:tapperg:00000000:E712:000000FF:FFFFFFFF:Nonstop Dancing Girls
+:tapperg:00001301:E4A8:00000062:FFFFFFFF:Select starting level:You should enable this cheat on the 'Press 1 or 2 player' screen ie. after credits have been inserted!
+:tapperg:00000301:E4A8:00000062:FFFFFFFF:Select current level
+:tapperg:00000303:E4A8:00000062:FFFFFFFF:Select next level
 
 ; [ Targ ]
 :targ:00000000:00C1:00000009:FFFFFFFF:Infinite Lives
@@ -204547,7 +204547,7 @@
 ;raystormj~raystorm
 ;rbff2=rbff2h=rbff2k
 ;rbibb=rbibba
-;rbtapper=sutapper=tapper=tappera
+;rbtapper=sutapper=tapper=tappera=tapperg
 ;rdft2=rdft2a=rdft2aa=rdft2j~=rdft22kc~=rdft2us (minor differences)
 ;rdft=rdftau=rdftadia=rdftj=rdftu
 ;realbrk=realbrkj=realbrkk

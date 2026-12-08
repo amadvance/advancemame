@@ -1357,6 +1357,7 @@ const game_driver * const drivers[] =
 	/* MCR3 */
 	DRIVER( tapper )	/* (c) 1983 */
 	DRIVER( tappera )	/* (c) 1983 */
+	DRIVER( tapperg )	/* (c) 1983 */
 	DRIVER( sutapper )	/* (c) 1983 */
 	DRIVER( rbtapper )	/* (c) 1984 */
 	DRIVER( timber )	/* (c) 1984 */
