@@ -131024,107 +131024,107 @@
 :patimono:00010000:FD53:00000035:FFFFFFFF:Always winning hand (13/14)
 :patimono:00010000:FD54:00000035:FFFFFFFF:Always winning hand (14/14)
 
-; [ Pinball Action (set 2) ]
-:pbactio2:00000000:C15B:00000009:FFFFFFFF:Infinite Balls PL1
-:pbactio2:00000000:C15C:00000009:FFFFFFFF:Infinite Balls PL2
-:pbactio2:00000001:C1C7:00000001:FFFFFFFF:Light Extra Ball Now!
-:pbactio2:00010001:C5D1:00000001:FFFFFFFF:Light Extra Ball Now! (2/2)
-:pbactio2:00000000:C16D:00000063:FFFFFFFF:99 Bonus
-:pbactio2:00000001:C16D:00000063:FFFFFFFF:99 Bonus on current ball
-:pbactio2:00000000:C1BC:00000005:FFFFFFFF:5X Bonus Multiplier
-:pbactio2:00000000:C11A:00000001:00000001:Slots-Red Door Always Open
-:pbactio2:00000000:C11A:00000000:00000001:Slots-Red Door Never Open
-:pbactio2:00000000:C11A:00000002:00000002:Slots-Post Always Up
-:pbactio2:00000000:C11A:00000000:00000002:Slots-Post Always Down
-:pbactio2:00000000:C11A:00000004:00000004:Slots-Side Safety Always ON
-:pbactio2:00000000:C11A:00000000:00000004:Slots-Side Safety Always OFF
-:pbactio2:00000000:C11A:00000007:FFFFFFFF:Slots-Always Door+post+safety
-:pbactio2:00000000:C11A:00000000:FFFFFFFF:Slots-Board Inaccessible
-:pbactio2:00000001:C11A:00000001:00000001:Slots-Open Red Door Now!
-:pbactio2:00000001:C11A:00000000:00000001:Slots-Shut Red Door Now!
-:pbactio2:00000001:C11A:00000002:00000002:Slots-Post Up Now!
-:pbactio2:00000001:C11A:00000000:00000002:Slots-Post Down Now!
-:pbactio2:00000001:C11A:00000004:00000004:Slots-Side Safety ON Now!
-:pbactio2:00000001:C11A:00000000:00000004:Slots-Side Safety OFF Now!
-:pbactio2:00000000:C11B:00000001:00000001:Bowls-Green Door Always Open
-:pbactio2:00000000:C11B:00000000:00000001:Bowls-Green Door Never Open
-:pbactio2:00000000:C11B:00000002:00000002:Bowls-Post Always Up
-:pbactio2:00000000:C11B:00000000:00000002:Bowls-Post Always Down
-:pbactio2:00000000:C11B:00000004:00000004:Bowls-Side Safety Always ON
-:pbactio2:00000000:C11B:00000000:00000004:Bowls-Side Safety Always OFF
-:pbactio2:00000000:C11B:00000007:FFFFFFFF:Bowls-Always Door+post+safety
-:pbactio2:00000000:C11B:00000000:FFFFFFFF:Bowls-Board Inaccessible
-:pbactio2:00000001:C11B:00000001:00000001:Bowls-Open Green Door Now!
-:pbactio2:00000001:C11B:00000000:00000001:Bowls-Shut Green Door Now!
-:pbactio2:00000001:C11B:00000002:00000002:Bowls-Post Up Now!
-:pbactio2:00000001:C11B:00000000:00000002:Bowls-Post Down Now!
-:pbactio2:00000001:C11B:00000004:00000004:Bowls-Side Safety ON Now!
-:pbactio2:00000001:C11B:00000000:00000004:Bowls-Side Safety OFF Now!
-:pbactio2:00000000:C11C:00000001:00000001:Cards-Blue Door Always Open
-:pbactio2:00000000:C11C:00000000:00000001:Cards-Blue Door Never Open
-:pbactio2:00000000:C11C:00000002:00000002:Cards-Post Always Up
-:pbactio2:00000000:C11C:00000000:00000002:Cards-Post Always Down
-:pbactio2:00000000:C11C:00000004:00000004:Cards-Side Safety Always ON
-:pbactio2:00000000:C11C:00000000:00000004:Cards-Side Safety Always OFF
-:pbactio2:00000000:C11C:00000007:FFFFFFFF:Cards-Always Door+post+safety
-:pbactio2:00000000:C11C:00000000:FFFFFFFF:Cards-Board Inaccessible
-:pbactio2:00000001:C11C:00000001:00000001:Cards-Open Blue Door Now!
-:pbactio2:00000001:C11C:00000000:00000001:Cards-Shut Blue Door Now!
-:pbactio2:00000001:C11C:00000002:00000002:Cards-Post Up Now!
-:pbactio2:00000001:C11C:00000000:00000002:Cards-Post Down Now!
-:pbactio2:00000001:C11C:00000004:00000004:Cards-Side Safety ON Now!
-:pbactio2:00000001:C11C:00000000:00000004:Cards-Side Safety OFF Now!
+; [ Pinball Action (Tecfri, with external display) ]
+:pbactiont:00000000:C15B:00000009:FFFFFFFF:Infinite Balls PL1
+:pbactiont:00000000:C15C:00000009:FFFFFFFF:Infinite Balls PL2
+:pbactiont:00000001:C1C7:00000001:FFFFFFFF:Light Extra Ball Now!
+:pbactiont:00010001:C5D1:00000001:FFFFFFFF:Light Extra Ball Now! (2/2)
+:pbactiont:00000000:C16D:00000063:FFFFFFFF:99 Bonus
+:pbactiont:00000001:C16D:00000063:FFFFFFFF:99 Bonus on current ball
+:pbactiont:00000000:C1BC:00000005:FFFFFFFF:5X Bonus Multiplier
+:pbactiont:00000000:C11A:00000001:00000001:Slots-Red Door Always Open
+:pbactiont:00000000:C11A:00000000:00000001:Slots-Red Door Never Open
+:pbactiont:00000000:C11A:00000002:00000002:Slots-Post Always Up
+:pbactiont:00000000:C11A:00000000:00000002:Slots-Post Always Down
+:pbactiont:00000000:C11A:00000004:00000004:Slots-Side Safety Always ON
+:pbactiont:00000000:C11A:00000000:00000004:Slots-Side Safety Always OFF
+:pbactiont:00000000:C11A:00000007:FFFFFFFF:Slots-Always Door+post+safety
+:pbactiont:00000000:C11A:00000000:FFFFFFFF:Slots-Board Inaccessible
+:pbactiont:00000001:C11A:00000001:00000001:Slots-Open Red Door Now!
+:pbactiont:00000001:C11A:00000000:00000001:Slots-Shut Red Door Now!
+:pbactiont:00000001:C11A:00000002:00000002:Slots-Post Up Now!
+:pbactiont:00000001:C11A:00000000:00000002:Slots-Post Down Now!
+:pbactiont:00000001:C11A:00000004:00000004:Slots-Side Safety ON Now!
+:pbactiont:00000001:C11A:00000000:00000004:Slots-Side Safety OFF Now!
+:pbactiont:00000000:C11B:00000001:00000001:Bowls-Green Door Always Open
+:pbactiont:00000000:C11B:00000000:00000001:Bowls-Green Door Never Open
+:pbactiont:00000000:C11B:00000002:00000002:Bowls-Post Always Up
+:pbactiont:00000000:C11B:00000000:00000002:Bowls-Post Always Down
+:pbactiont:00000000:C11B:00000004:00000004:Bowls-Side Safety Always ON
+:pbactiont:00000000:C11B:00000000:00000004:Bowls-Side Safety Always OFF
+:pbactiont:00000000:C11B:00000007:FFFFFFFF:Bowls-Always Door+post+safety
+:pbactiont:00000000:C11B:00000000:FFFFFFFF:Bowls-Board Inaccessible
+:pbactiont:00000001:C11B:00000001:00000001:Bowls-Open Green Door Now!
+:pbactiont:00000001:C11B:00000000:00000001:Bowls-Shut Green Door Now!
+:pbactiont:00000001:C11B:00000002:00000002:Bowls-Post Up Now!
+:pbactiont:00000001:C11B:00000000:00000002:Bowls-Post Down Now!
+:pbactiont:00000001:C11B:00000004:00000004:Bowls-Side Safety ON Now!
+:pbactiont:00000001:C11B:00000000:00000004:Bowls-Side Safety OFF Now!
+:pbactiont:00000000:C11C:00000001:00000001:Cards-Blue Door Always Open
+:pbactiont:00000000:C11C:00000000:00000001:Cards-Blue Door Never Open
+:pbactiont:00000000:C11C:00000002:00000002:Cards-Post Always Up
+:pbactiont:00000000:C11C:00000000:00000002:Cards-Post Always Down
+:pbactiont:00000000:C11C:00000004:00000004:Cards-Side Safety Always ON
+:pbactiont:00000000:C11C:00000000:00000004:Cards-Side Safety Always OFF
+:pbactiont:00000000:C11C:00000007:FFFFFFFF:Cards-Always Door+post+safety
+:pbactiont:00000000:C11C:00000000:FFFFFFFF:Cards-Board Inaccessible
+:pbactiont:00000001:C11C:00000001:00000001:Cards-Open Blue Door Now!
+:pbactiont:00000001:C11C:00000000:00000001:Cards-Shut Blue Door Now!
+:pbactiont:00000001:C11C:00000002:00000002:Cards-Post Up Now!
+:pbactiont:00000001:C11C:00000000:00000002:Cards-Post Down Now!
+:pbactiont:00000001:C11C:00000004:00000004:Cards-Side Safety ON Now!
+:pbactiont:00000001:C11C:00000000:00000004:Cards-Side Safety OFF Now!
 
-; [ Pinball Action (set 3, encrypted) ]
-:pbactio3:00000000:C15B:00000009:FFFFFFFF:Infinite Balls PL1
-:pbactio3:00000000:C15C:00000009:FFFFFFFF:Infinite Balls PL2
-:pbactio3:00000001:C1C7:00000001:FFFFFFFF:Light Extra Ball Now!
-:pbactio3:00010001:C5D1:00000001:FFFFFFFF:Light Extra Ball Now! (2/2)
-:pbactio3:00000000:C16D:00000063:FFFFFFFF:99 Bonus
-:pbactio3:00000001:C16D:00000063:FFFFFFFF:99 Bonus on current ball
-:pbactio3:00000000:C1BC:00000005:FFFFFFFF:5X Bonus Multiplier
-:pbactio3:00000000:C11A:00000001:00000001:Slots-Red Door Always Open
-:pbactio3:00000000:C11A:00000000:00000001:Slots-Red Door Never Open
-:pbactio3:00000000:C11A:00000002:00000002:Slots-Post Always Up
-:pbactio3:00000000:C11A:00000000:00000002:Slots-Post Always Down
-:pbactio3:00000000:C11A:00000004:00000004:Slots-Side Safety Always ON
-:pbactio3:00000000:C11A:00000000:00000004:Slots-Side Safety Always OFF
-:pbactio3:00000000:C11A:00000007:FFFFFFFF:Slots-Always Door+post+safety
-:pbactio3:00000000:C11A:00000000:FFFFFFFF:Slots-Board Inaccessible
-:pbactio3:00000001:C11A:00000001:00000001:Slots-Open Red Door Now!
-:pbactio3:00000001:C11A:00000000:00000001:Slots-Shut Red Door Now!
-:pbactio3:00000001:C11A:00000002:00000002:Slots-Post Up Now!
-:pbactio3:00000001:C11A:00000000:00000002:Slots-Post Down Now!
-:pbactio3:00000001:C11A:00000004:00000004:Slots-Side Safety ON Now!
-:pbactio3:00000001:C11A:00000000:00000004:Slots-Side Safety OFF Now!
-:pbactio3:00000000:C11B:00000001:00000001:Bowls-Green Door Always Open
-:pbactio3:00000000:C11B:00000000:00000001:Bowls-Green Door Never Open
-:pbactio3:00000000:C11B:00000002:00000002:Bowls-Post Always Up
-:pbactio3:00000000:C11B:00000000:00000002:Bowls-Post Always Down
-:pbactio3:00000000:C11B:00000004:00000004:Bowls-Side Safety Always ON
-:pbactio3:00000000:C11B:00000000:00000004:Bowls-Side Safety Always OFF
-:pbactio3:00000000:C11B:00000007:FFFFFFFF:Bowls-Always Door+post+safety
-:pbactio3:00000000:C11B:00000000:FFFFFFFF:Bowls-Board Inaccessible
-:pbactio3:00000001:C11B:00000001:00000001:Bowls-Open Green Door Now!
-:pbactio3:00000001:C11B:00000000:00000001:Bowls-Shut Green Door Now!
-:pbactio3:00000001:C11B:00000002:00000002:Bowls-Post Up Now!
-:pbactio3:00000001:C11B:00000000:00000002:Bowls-Post Down Now!
-:pbactio3:00000001:C11B:00000004:00000004:Bowls-Side Safety ON Now!
-:pbactio3:00000001:C11B:00000000:00000004:Bowls-Side Safety OFF Now!
-:pbactio3:00000000:C11C:00000001:00000001:Cards-Blue Door Always Open
-:pbactio3:00000000:C11C:00000000:00000001:Cards-Blue Door Never Open
-:pbactio3:00000000:C11C:00000002:00000002:Cards-Post Always Up
-:pbactio3:00000000:C11C:00000000:00000002:Cards-Post Always Down
-:pbactio3:00000000:C11C:00000004:00000004:Cards-Side Safety Always ON
-:pbactio3:00000000:C11C:00000000:00000004:Cards-Side Safety Always OFF
-:pbactio3:00000000:C11C:00000007:FFFFFFFF:Cards-Always Door+post+safety
-:pbactio3:00000000:C11C:00000000:FFFFFFFF:Cards-Board Inaccessible
-:pbactio3:00000001:C11C:00000001:00000001:Cards-Open Blue Door Now!
-:pbactio3:00000001:C11C:00000000:00000001:Cards-Shut Blue Door Now!
-:pbactio3:00000001:C11C:00000002:00000002:Cards-Post Up Now!
-:pbactio3:00000001:C11C:00000000:00000002:Cards-Post Down Now!
-:pbactio3:00000001:C11C:00000004:00000004:Cards-Side Safety ON Now!
-:pbactio3:00000001:C11C:00000000:00000004:Cards-Side Safety OFF Now!
+; [ Pinball Action (set 2, encrypted) ]
+:pbaction2:00000000:C15B:00000009:FFFFFFFF:Infinite Balls PL1
+:pbaction2:00000000:C15C:00000009:FFFFFFFF:Infinite Balls PL2
+:pbaction2:00000001:C1C7:00000001:FFFFFFFF:Light Extra Ball Now!
+:pbaction2:00010001:C5D1:00000001:FFFFFFFF:Light Extra Ball Now! (2/2)
+:pbaction2:00000000:C16D:00000063:FFFFFFFF:99 Bonus
+:pbaction2:00000001:C16D:00000063:FFFFFFFF:99 Bonus on current ball
+:pbaction2:00000000:C1BC:00000005:FFFFFFFF:5X Bonus Multiplier
+:pbaction2:00000000:C11A:00000001:00000001:Slots-Red Door Always Open
+:pbaction2:00000000:C11A:00000000:00000001:Slots-Red Door Never Open
+:pbaction2:00000000:C11A:00000002:00000002:Slots-Post Always Up
+:pbaction2:00000000:C11A:00000000:00000002:Slots-Post Always Down
+:pbaction2:00000000:C11A:00000004:00000004:Slots-Side Safety Always ON
+:pbaction2:00000000:C11A:00000000:00000004:Slots-Side Safety Always OFF
+:pbaction2:00000000:C11A:00000007:FFFFFFFF:Slots-Always Door+post+safety
+:pbaction2:00000000:C11A:00000000:FFFFFFFF:Slots-Board Inaccessible
+:pbaction2:00000001:C11A:00000001:00000001:Slots-Open Red Door Now!
+:pbaction2:00000001:C11A:00000000:00000001:Slots-Shut Red Door Now!
+:pbaction2:00000001:C11A:00000002:00000002:Slots-Post Up Now!
+:pbaction2:00000001:C11A:00000000:00000002:Slots-Post Down Now!
+:pbaction2:00000001:C11A:00000004:00000004:Slots-Side Safety ON Now!
+:pbaction2:00000001:C11A:00000000:00000004:Slots-Side Safety OFF Now!
+:pbaction2:00000000:C11B:00000001:00000001:Bowls-Green Door Always Open
+:pbaction2:00000000:C11B:00000000:00000001:Bowls-Green Door Never Open
+:pbaction2:00000000:C11B:00000002:00000002:Bowls-Post Always Up
+:pbaction2:00000000:C11B:00000000:00000002:Bowls-Post Always Down
+:pbaction2:00000000:C11B:00000004:00000004:Bowls-Side Safety Always ON
+:pbaction2:00000000:C11B:00000000:00000004:Bowls-Side Safety Always OFF
+:pbaction2:00000000:C11B:00000007:FFFFFFFF:Bowls-Always Door+post+safety
+:pbaction2:00000000:C11B:00000000:FFFFFFFF:Bowls-Board Inaccessible
+:pbaction2:00000001:C11B:00000001:00000001:Bowls-Open Green Door Now!
+:pbaction2:00000001:C11B:00000000:00000001:Bowls-Shut Green Door Now!
+:pbaction2:00000001:C11B:00000002:00000002:Bowls-Post Up Now!
+:pbaction2:00000001:C11B:00000000:00000002:Bowls-Post Down Now!
+:pbaction2:00000001:C11B:00000004:00000004:Bowls-Side Safety ON Now!
+:pbaction2:00000001:C11B:00000000:00000004:Bowls-Side Safety OFF Now!
+:pbaction2:00000000:C11C:00000001:00000001:Cards-Blue Door Always Open
+:pbaction2:00000000:C11C:00000000:00000001:Cards-Blue Door Never Open
+:pbaction2:00000000:C11C:00000002:00000002:Cards-Post Always Up
+:pbaction2:00000000:C11C:00000000:00000002:Cards-Post Always Down
+:pbaction2:00000000:C11C:00000004:00000004:Cards-Side Safety Always ON
+:pbaction2:00000000:C11C:00000000:00000004:Cards-Side Safety Always OFF
+:pbaction2:00000000:C11C:00000007:FFFFFFFF:Cards-Always Door+post+safety
+:pbaction2:00000000:C11C:00000000:FFFFFFFF:Cards-Board Inaccessible
+:pbaction2:00000001:C11C:00000001:00000001:Cards-Open Blue Door Now!
+:pbaction2:00000001:C11C:00000000:00000001:Cards-Shut Blue Door Now!
+:pbaction2:00000001:C11C:00000002:00000002:Cards-Post Up Now!
+:pbaction2:00000001:C11C:00000000:00000002:Cards-Post Down Now!
+:pbaction2:00000001:C11C:00000004:00000004:Cards-Side Safety ON Now!
+:pbaction2:00000001:C11C:00000000:00000004:Cards-Side Safety OFF Now!
 
 ; [ Pinball Action (set 1) ]
 :pbaction:00000000:C15B:00000009:FFFFFFFF:Infinite Balls PL1
@@ -204203,7 +204203,7 @@
 ;paperboy=paperboyr2~paperboyr1
 ;parodiusj=parodius
 ;passht4b=passsht=passshta=passshtb=passshtj (passht4b,passshta,passshtj should probably have different descriptions due to being 4p games)
-;pbactio2=pbactio3=pbaction
+;pbactiont=pbaction2=pbaction
 ;pbchmp95=witch=witchs    (unchecked relationship)
 ;pbillrd=pbillrds
 ;pbobble2j=pbobble2u=pbobble2~=pbobble2x~pbobbl2n
