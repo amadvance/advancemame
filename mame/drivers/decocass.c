@@ -1304,13 +1304,23 @@ ROM_START( cexplore )
 	DECOCASS_COMMON_ROMS
 
 	ROM_REGION( 0x00020, REGION_USER1, 0 )	  /* dongle data */
-	ROM_LOAD( "de-0061.pro", 0x0000, 0x0020, CRC(e09ae5de) SHA1(7dec067d0739a6dad2607132641b66880a5b7751) )
+	/* The dongle data is reverse engineered by table analysis */
+	ROM_LOAD( "dp-1180_b.dgl", 0x0000, 0x0020, BAD_DUMP CRC(c7a9ac8f) SHA1(b0a566d948f71a4eddcde0dd5e9e69ca96f71c36) )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
 	ROM_LOAD( "cexplore.cas", 0x0000, 0x8000, CRC(fae49c66) SHA1(4ae69e2f706fdf30204f0aa1277619395cacc21b) )
 
-	ROM_REGION( 0x4000, REGION_USER3, 0 )	  /* roms from the overlay pcb */
-	ROM_LOAD( "cexplore_overlay_roms", 0x0000, 0x4000, NO_DUMP )
+	ROM_REGION( 0xa000, REGION_USER3, ROMREGION_ERASEFF )	  /* roms from the DECO GRO DE-0091C-1 overlay pcb */
+	ROM_LOAD( "x1_made_in_japan_18.x1",   0x0000, 0x1000, CRC(f2ca58f0) SHA1(5c9faeca6247b70586dc2a3765805ac96960ac79) )
+	ROM_LOAD( "x2_made_in_japan_18.x2",   0x1000, 0x1000, CRC(75d999bf) SHA1(7c257285d5b69642ec542dc56defdbb1f2072454) )
+	ROM_LOAD( "x3_made_in_japan_18.x3",   0x2000, 0x1000, CRC(941539c6) SHA1(2e879107f56bf258ad90fb83c2ab278027acb0bb) )	/* FIXED BITS (1xxxxxxx) (but correct?) */
+	ROM_LOAD( "x4_made_in_japan_18.x4",   0x3000, 0x1000, CRC(73388544) SHA1(9c98f79e431d0881e20eac4c6c4177db8973ce20) )	/* FIXED BITS (1xxxxxxx) (but correct?) */
+	ROM_LOAD( "x5_made_in_japan_18.x5",   0x4000, 0x1000, CRC(b40699c5) SHA1(4934283d2845dbd3ea9a7fa349f663a34fcdfdf8) )
+	ROM_LOAD( "y1_made_in_japan_18.y1",   0x5000, 0x1000, CRC(d887dc50) SHA1(9321e40d208bd029657ab87eaf815f8a09e49b48) )
+	ROM_LOAD( "y2_made_in_japan_18.y2",   0x6000, 0x1000, CRC(fe325d0d) SHA1(3e4aaba87e2aa656346169d512d70083605692c6) )
+	ROM_LOAD( "y3_made_in_japan_18.y3",   0x7000, 0x1000, CRC(7a787ecf) SHA1(5261747823b58be3fabb8d1a8cb4069082f95b30) )
+	ROM_LOAD( "y4_made_in_japan_18.y4",   0x8000, 0x1000, CRC(ac30e8c7) SHA1(f8f53b982df356e5bf2624afe0f8a72635b3b4b3) )
+	ROM_LOAD( "y5_made_in_japan_18.y5",   0x9000, 0x1000, CRC(0a6b8f03) SHA1(09b477579a5fed4c45299b6366141ef4a8c9a410) )
 ROM_END
 
 ROM_START( cprogolf )
@@ -1673,6 +1683,12 @@ static DRIVER_INIT( decocrom )
 	memory_configure_bank(1, 1, 1, memory_region(REGION_USER3), 0);
 	memory_configure_bank_decrypted(1, 0, 1, &decrypted[0x6000], 0);
 	memory_configure_bank_decrypted(1, 1, 1, decrypted2, 0);
+	/* the second row of ROMs of the DE-0091C-1 board (Explorer) */
+	if (romlength >= 0xa000)
+	{
+		memory_configure_bank(1, 2, 1, memory_region(REGION_USER3) + 0x5000, 0);
+		memory_configure_bank_decrypted(1, 2, 1, decrypted2 + 0x5000, 0);
+	}
 	memory_set_bank(1, 0);
 
 	/* install the bank selector */
@@ -1690,7 +1706,7 @@ GAMEB( 1981, csuperas,  decocass, decocass, csuperas, csuperas, decocass, ROT270
 GAMEB( 1981, castfant,  decocass, decocass, castfant, castfant, decocass, ROT270, "Data East Corporation", "Astro Fantasia (DECO Cassette) (US)", 0 )
 GAMEB( 1981, cluckypo,  decocass, decocass, cluckypo, cluckypo, decocass, ROT270, "Data East Corporation", "Lucky Poker (DECO Cassette) (US)", 0 )
 GAMEB( 1981, cterrani,  decocass, decocass, cterrani, cterrani, decocass, ROT270, "Data East Corporation", "Terranean (DECO Cassette) (US)", 0 )
-GAMEB( 1982, cexplore,  decocass, decocass, cexplore, cexplore, decocass, ROT270, "Data East Corporation", "Explorer (DECO Cassette) (US)", GAME_NOT_WORKING )
+GAMEB( 1982, cexplore,  decocass, decocass, cexplore, cexplore, decocrom, ROT270, "Data East Corporation", "Explorer (DECO Cassette) (US)", 0 )
 GAMEB( 1981, cprogolf,  decocass, decocass, cprogolf, cprogolf, decocass, ROT270, "Data East Corporation", "Tournament Pro Golf (DECO Cassette) (US)", 0 )
 GAMEB( 1982, cmissnx,   decocass, decocass, cmissnx,  cmissnx,  decocass, ROT270, "Data East Corporation", "Mission-X (DECO Cassette) (US)", 0 )
 GAMEB( 1982, cdiscon1,  decocass, decocass, cdiscon1, cdiscon1, decocass, ROT270, "Data East Corporation", "Disco No.1 (DECO Cassette) (US)", 0 )

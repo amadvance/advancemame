@@ -34,7 +34,7 @@ extern void *tape_timer;
 extern WRITE8_HANDLER( decocass_reset_w );
 extern READ8_HANDLER( decocass_type1_r );
 extern READ8_HANDLER( decocass_type1_map1_r );
-extern READ8_HANDLER( decocass_type1_map2_r );
+extern READ8_HANDLER( decocass_type1_cexplore_r );
 extern READ8_HANDLER( decocass_type1_map3_r );
 
 extern READ8_HANDLER( decocass_e5xx_r );

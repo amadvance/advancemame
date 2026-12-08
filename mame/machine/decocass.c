@@ -706,55 +706,15 @@ READ8_HANDLER( decocass_type1_map1_r )
 	return data;
 }
 
-READ8_HANDLER( decocass_type1_map2_r )
+/**
+ * Type 1 dongle with its own PROM (dp-1180_b.dgl), from the MAME
+ * type1_latch_26_pass_5_inv_2 map: bits 0,1,3,4,7 come from the PROM,
+ * bit 2 is the inverted latched bit, bit 5 passes, bit 6 is the latched bit.
+ */
+READ8_HANDLER( decocass_type1_cexplore_r )
 {
-	static UINT8 map[] = {
-/* 00 */0x06,0x1f,0x8f,0x0c,0x02,0x1b,0x8b,0x08,
-		0x1e,0x1d,0x8e,0x16,0x1a,0x19,0x8a,0x12,
-		0x95,0x17,0x94,0x05,0x91,0x13,0x90,0x01,
-		0x87,0x04,0x86,0x9f,0x83,0x00,0x82,0x9b,
-/* 20 */0x26,0x3f,0xaf,0x2c,0x22,0x3b,0xab,0x28,
-		0x3e,0x3d,0xae,0x36,0x3a,0x39,0xaa,0x32,
-		0xb5,0x37,0xb4,0x25,0xb1,0x33,0xb0,0x21,
-		0xa7,0x24,0xa6,0xbf,0xa3,0x20,0xa2,0xbb,
-/* 40 */0x46,0x5f,0xcf,0x4c,0x42,0x5b,0xcb,0x48,
-		0x5e,0x5d,0xce,0x56,0x5a,0x59,0xca,0x52,
-		0xd5,0x57,0xd4,0x45,0xd1,0x53,0xd0,0x41,
-		0xc7,0x44,0xc6,0xdf,0xc3,0x40,0xc2,0xdb,
-/* 60 */0x66,0x7f,0xef,0x6c,0x62,0x7b,0xeb,0x68,
-		0x7e,0x7d,0xee,0x76,0x7a,0x79,0xea,0x72,
-		0xf5,0x77,0xf4,0x65,0xf1,0x73,0xf0,0x61,
-		0xe7,0x64,0xe6,0xff,0xe3,0x60,0xe2,0xfb,
-/* 80 */0x1c,0x8d,0x8c,0x15,0x18,0x89,0x88,0x11,
-		0x0e,0x97,0x14,0x07,0x0a,0x93,0x10,0x03,
-		0x85,0x9e,0x0f,0x9d,0x81,0x9a,0x0b,0x99,
-		0x84,0x9c,0x0d,0x96,0x80,0x98,0x09,0x92,
-/* a0 */0x3c,0xad,0xac,0x35,0x38,0xa9,0xa8,0x31,
-		0x2e,0xb7,0x34,0x27,0x2a,0xb3,0x30,0x23,
-		0xa5,0xbe,0x2f,0xbd,0xa1,0xba,0x2b,0xb9,
-		0xa4,0xbc,0x2d,0xb6,0xa0,0xb8,0x29,0xb2,
-/* c0 */0x5c,0xcd,0xcc,0x55,0x58,0xc9,0xc8,0x51,
-		0x4e,0xd7,0x54,0x47,0x4a,0xd3,0x50,0x43,
-		0xc5,0xde,0x4f,0xdd,0xc1,0xda,0x4b,0xd9,
-		0xc4,0xdc,0x4d,0xd6,0xc0,0xd8,0x49,0xd2,
-/* e0 */0x7c,0xed,0xec,0x75,0x78,0xe9,0xe8,0x71,
-		0x6e,0xf7,0x74,0x67,0x6a,0xf3,0x70,0x63,
-		0xe5,0xfe,0x6f,0xfd,0xe1,0xfa,0x6b,0xf9,
-		0xe4,0xfc,0x6d,0xf6,0xe0,0xf8,0x69,0xf2
-	};
-	static UINT8 latch2;
-	UINT8 save, addr, data;
-
-	/*
-	 * read from tape:
-	 *  7d 43 5d 4f 04 ae e3 59 57 cb d6 55 4d 15
-	 * should become:
-	 *  ?? 48 44 52 42 30 31 44 45 43 4f 53 59 53
-	 * lookup entries with above values:
-	 *  ?? 47 59 4f 44 ae a7 59 53 cf d2 55 4d 55
-	 * difference:
-	 *     04 04 00 40 00 44 00 04 04 04 00 00 40
-	 */
+	static UINT8 latch1;
+	UINT8 data;
 
 	if (1 == (offset & 1))
 	{
@@ -763,32 +723,40 @@ READ8_HANDLER( decocass_type1_map2_r )
 		else
 			data = 0xff;
 
-		data =
-			(BIT0(data) << 0) |
-			(BIT1(data) << 1) |
-			(1			<< 2) |
-			(1			<< 3) |
-			(1			<< 4) |
-			(1			<< 5) |
-			(1			<< 6) |
-			(0			<< 7);
-		LOG(4,("%9.7f 6502-PC: %04x decocass_type1_r(%02x): $%02x <- (%s %s)\n",
-			timer_get_time(), activecpu_get_previouspc(), offset, data,
-			(data & 1) ? "OBF" : "-",
-			(data & 2) ? "IBF" : "-"));
+		data = BIT0(data) | (BIT1(data) << 1) | 0x7c;
 	}
 	else
 	{
+		offs_t promaddr;
+		UINT8 save;
+		UINT8 *prom = memory_region(REGION_USER1);
+
+		if (firsttime)
+		{
+			firsttime = 0;
+			latch1 = 0; 	 /* reset latch (??) */
+		}
+
 		if (0 == (offset & E5XX_MASK))
-			save = cpunum_get_reg(2, I8X41_DATA);
+			data = cpunum_get_reg(2, I8X41_DATA);
 		else
-			save = 0xff;
+			data = 0xff;
 
-		addr = (save & ~0x44) | (latch2 & 0x44);
-		data = map[addr];
+		save = data;	/* save the unmodifed data for the latch */
 
-		LOG(3,("%9.7f 6502-PC: %04x decocass_type1_r(%02x): $%02x '%c' <- map[%02x = %02x^((%02x^%02x)&%02x)] (%s)\n", timer_get_time(), activecpu_get_previouspc(), offset, data, (data >= 32) ? data : '.', addr, save, latch2, save, 0x44, 0 == (offset & E5XX_MASK) ? "8041-DATA" : "open bus"));
-		latch2 = save;
+		promaddr = (BIT0(data) << 0) | (BIT1(data) << 1) | (BIT3(data) << 2) | (BIT4(data) << 3) | (BIT7(data) << 4);
+
+		data =
+			(((prom[promaddr] >> 0) & 1) << 0) |
+			(((prom[promaddr] >> 1) & 1) << 1) |
+			((1 - ((latch1 >> 2) & 1)) << 2) |
+			(((prom[promaddr] >> 2) & 1) << 3) |
+			(((prom[promaddr] >> 3) & 1) << 4) |
+			(((save >> 5) & 1) << 5) |
+			(((latch1 >> 6) & 1) << 6) |
+			(((prom[promaddr] >> 4) & 1) << 7);
+
+		latch1 = save;		/* latch the data for the next A0 == 0 read */
 	}
 	return data;
 }
@@ -1441,29 +1409,24 @@ WRITE8_HANDLER( decocass_e5xx_w )
 /**
  * DE-0091xx daughter board handler
  *
- * The DE-0091xx daughter board seems to be a read-only ROM board with
- * two times five 4K ROMs. The only game using it (so far) is
- * Treasure Island, which has 4 ROMs.
- * The board's ROMs are mapped into view for reads between addresses
- * 0x6000 and 0xafff by setting bit0 of address 0xe900.
+ * The DE-0091xx daughter board is a ROM board with two times five 4K ROMs,
+ * used by Treasure Island (4 ROMs) and Explorer (10 ROMs).
+ * The two rows of ROMs are mapped into view for reads between addresses
+ * 0x6000 and 0xafff by setting bit0 or bit1 of address 0xe900.
  */
 WRITE8_HANDLER( decocass_e900_w )
 {
-	de0091_enable = data & 1;
-	memory_set_bank(1, data & 1);
-	/*
-	 * Perhaps the second row of ROMs is enabled by another bit.
-	 * There is no way to verify this yet, so for now just look
-	 * at bit 0 to enable the daughter board at reads between
-	 * 0x6000 and 0xafff.
-	 */
+	/* bit 0 selects the first row of ROMs, bit 1 the second one (Explorer), as in MAME */
+	de0091_enable = data & 3;
+	if (de0091_enable == 3) /* invalid */
+		return;
+	memory_set_bank(1, data & 3);
 }
 
 WRITE8_HANDLER( decocass_de0091_w )
 {
-	/* don't allow writes to the ROMs */
-	if (!de0091_enable)
-		decocass_charram_w(offset, data);
+	/* the writes always reach the RAM, Explorer requires them also with the ROMs mapped, as in MAME */
+	decocass_charram_w(offset, data);
 }
 
 static void decocass_state_save_postload(void)
@@ -1641,8 +1604,8 @@ MACHINE_RESET( cterrani )
 MACHINE_RESET( cexplore )
 {
 	decocass_init_common();
-	LOG(0,("dongle type #1 (DE-0061)\n"));
-	decocass_dongle_r = decocass_type1_map2_r;
+	LOG(0,("dongle type #1 (DP-1180 own PROM)\n"));
+	decocass_dongle_r = decocass_type1_cexplore_r;
 }
 
 MACHINE_RESET( cprogolf )
