@@ -2493,8 +2493,8 @@ const game_driver * const drivers[] =
 	DRIVER( bubblesp )	/* (c) 1982 */
 	DRIVER( splat )		/* (c) 1982 */
 	DRIVER( sinistar )	/* (c) 1982 */
-	DRIVER( sinista1 )	/* (c) 1982 */
-	DRIVER( sinista2 )	/* (c) 1982 */
+	DRIVER( sinistarp )	/* (c) 1982 */
+	DRIVER( sinistar2 )	/* (c) 1982 */
 	DRIVER( playball )	/* (c) 1983 */
 	DRIVER( blaster )	/* (c) 1983 */
 	DRIVER( blastero )	/* (c) 1983 */
