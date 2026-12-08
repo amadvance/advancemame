@@ -127041,35 +127041,35 @@
 :ninjak:00000000:1010C5:00000005:FFFFFFFF:Infinite Energy PL4
 :ninjak:00000000:1010F7:00000004:FFFFFFFF:Infinite Magic PL4
 
-; [ Ninja-Kid II (set 2) ]
-:ninjak2a:00000000:E20D:0000003C:FFFFFFFF:Infinite Time
-:ninjak2a:00000000:E130:00000007:FFFFFFFF:Infinite Lives PL1
-:ninjak2a:00000000:E169:00000007:FFFFFFFF:Infinite Lives PL2
-:ninjak2a:00000000:ECF2:00000000:FFFFFFFF:Invincibility
-:ninjak2a:00000000:E113:00000004:FFFFFFFF:All Ammo
-:ninjak2a:00010000:E117:00000002:FFFFFFFF:All Ammo (2/4)
-:ninjak2a:00010000:E118:00000003:FFFFFFFF:All Ammo (3/4)
-:ninjak2a:00010000:E119:00000004:FFFFFFFF:All Ammo (4/4)
-:ninjak2a:00000000:E111:000000FF:FFFFFFFF:Infinite Fireballs
-:ninjak2a:00000000:EC05:00000000:FFFFFFFF:Enemies NEVER shoot
-:ninjak2a:00000001:E110:00000006:FFFFFFFF:Clear this Round Now!
-:ninjak2a:00000303:E100:0000001F:FFFFFFFF:Select the Scene
+; [ Ninja-Kid II / NinjaKun Ashura no Shou (set 2, bootleg?) ]
+:ninjakd2a:00000000:E20D:0000003C:FFFFFFFF:Infinite Time
+:ninjakd2a:00000000:E130:00000007:FFFFFFFF:Infinite Lives PL1
+:ninjakd2a:00000000:E169:00000007:FFFFFFFF:Infinite Lives PL2
+:ninjakd2a:00000000:ECF2:00000000:FFFFFFFF:Invincibility
+:ninjakd2a:00000000:E113:00000004:FFFFFFFF:All Ammo
+:ninjakd2a:00010000:E117:00000002:FFFFFFFF:All Ammo (2/4)
+:ninjakd2a:00010000:E118:00000003:FFFFFFFF:All Ammo (3/4)
+:ninjakd2a:00010000:E119:00000004:FFFFFFFF:All Ammo (4/4)
+:ninjakd2a:00000000:E111:000000FF:FFFFFFFF:Infinite Fireballs
+:ninjakd2a:00000000:EC05:00000000:FFFFFFFF:Enemies NEVER shoot
+:ninjakd2a:00000001:E110:00000006:FFFFFFFF:Clear this Round Now!
+:ninjakd2a:00000303:E100:0000001F:FFFFFFFF:Select the Scene
 
-; [ Ninja-Kid II (set 3) ]
-:ninjak2b:00000000:E20B:0000003C:FFFFFFFF:Infinite Time
-:ninjak2b:00000000:E12F:00000007:FFFFFFFF:Infinite Lives PL1
-:ninjak2b:00000000:E167:00000007:FFFFFFFF:Infinite Lives PL2
-:ninjak2b:00000000:ECF0:00000000:FFFFFFFF:Invincibility
-:ninjak2b:00000000:E112:00000004:FFFFFFFF:All Ammo
-:ninjak2b:00010000:E116:00000002:FFFFFFFF:All Ammo (2/4)
-:ninjak2b:00010000:E117:00000003:FFFFFFFF:All Ammo (3/4)
-:ninjak2b:00010000:E118:00000004:FFFFFFFF:All Ammo (4/4)
-:ninjak2b:00000000:E110:000000FF:FFFFFFFF:Infinite Fireballs
-:ninjak2b:00000000:EC04:00000000:FFFFFFFF:Enemies NEVER shoot
-:ninjak2b:00000001:E10F:00000006:FFFFFFFF:Clear this Round Now!
-:ninjak2b:00000303:E0FF:0000001F:FFFFFFFF:Select the Scene
+; [ Ninja-Kid II / NinjaKun Ashura no Shou (set 3, bootleg?) ]
+:ninjakd2b:00000000:E20B:0000003C:FFFFFFFF:Infinite Time
+:ninjakd2b:00000000:E12F:00000007:FFFFFFFF:Infinite Lives PL1
+:ninjakd2b:00000000:E167:00000007:FFFFFFFF:Infinite Lives PL2
+:ninjakd2b:00000000:ECF0:00000000:FFFFFFFF:Invincibility
+:ninjakd2b:00000000:E112:00000004:FFFFFFFF:All Ammo
+:ninjakd2b:00010000:E116:00000002:FFFFFFFF:All Ammo (2/4)
+:ninjakd2b:00010000:E117:00000003:FFFFFFFF:All Ammo (3/4)
+:ninjakd2b:00010000:E118:00000004:FFFFFFFF:All Ammo (4/4)
+:ninjakd2b:00000000:E110:000000FF:FFFFFFFF:Infinite Fireballs
+:ninjakd2b:00000000:EC04:00000000:FFFFFFFF:Enemies NEVER shoot
+:ninjakd2b:00000001:E10F:00000006:FFFFFFFF:Clear this Round Now!
+:ninjakd2b:00000303:E0FF:0000001F:FFFFFFFF:Select the Scene
 
-; [ Ninja-Kid II (set 1) ]
+; [ Ninja-Kid II / NinjaKun Ashura no Shou (set 1) ]
 :ninjakd2:00000000:E20B:0000003C:FFFFFFFF:Infinite Time
 :ninjakd2:00000000:E12F:00000007:FFFFFFFF:Infinite Lives PL1
 :ninjakd2:00000000:E167:00000007:FFFFFFFF:Infinite Lives PL2
@@ -144147,7 +144147,7 @@
 :rckmanj:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :rckmanj:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Rad Action ]
+; [ Rad Action / NinjaKun Ashura no Shou ]
 :rdaction:00000000:E20D:0000003C:FFFFFFFF:Infinite Time
 :rdaction:00000000:E130:00000007:FFFFFFFF:Infinite Lives PL1
 :rdaction:00000000:E169:00000007:FFFFFFFF:Infinite Lives PL2
@@ -204161,7 +204161,7 @@
 ;news=newsa
 ;nibbler=nibblerp=nibblera=nibblerb=nibblero
 ;ninja=nprinces=nprincesb=nprinceso=nprincesu=seganinj=seganinju
-;ninjak2a=rdaction~(ninjak2b=ninjakd2)~(ninjakun [THIS GAME MISSING CHEATS!])
+;ninjakd2a=rdaction~(ninjak2b=ninjakd2)~(ninjakun [THIS GAME MISSING CHEATS!])
 ;ninjak=ninjakj=ninjaku
 ;ninjaw=ninjawj
 ;ninjemak=youma
