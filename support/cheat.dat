@@ -2497,6 +2497,9 @@
 :magworm:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
 :magworm:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
 
+; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
+:maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
+
 ; [ Millpac (bootleg of Centipede) ]
 :millpac:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :millpac:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -90313,9 +90316,6 @@
 :maniacsp:00000000:FF7059:00000009:FFFFFFFF:Infinite Credits
 :maniacsp:00000001:FF4D3D:00000000:FFFFFFFF:Get 1 Line to finish this Level Now! PL1
 :maniacsp:00000001:FF600F:00000000:FFFFFFFF:Get 1 Line to finish this Level Now! PL2
-
-; [ Maniac Square (unprotected) ]
-:maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
 
 ; [ Manx TT Superbike ]
 :manxtt:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204444,7 +204444,7 @@
 ;mainevt=mainevto=ringohja~=(mainev2p)
 ;majest12~ssi
 ;majtitl2=skingam2=skingame
-;maniacsp~maniacsq
+;maniacsp~maniacsq~maniacsqa
 ;mappy=mappyj
 ;marble=marble2=marble3=marble4
 ;mario=mariojp=masao=pestplce
