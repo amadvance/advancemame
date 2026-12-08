@@ -2457,7 +2457,7 @@ const game_driver * const drivers[] =
 	/* A comprehensive list of Capcom games with board info can be found here: */
 	/* http://www.arcadeflyers.com/strider/capcom_list.html */
 	DRIVER( vulgus )	/*  5/1984 (c) 1984 */
-	DRIVER( vulgus2 )	/*  5/1984 (c) 1984 */
+	DRIVER( vulgusa )	/*  5/1984 (c) 1984 */
 	DRIVER( vulgusj )	/*  5/1984 (c) 1984 */
 	DRIVER( sonson )	/*  7/1984 (c) 1984 */
 	DRIVER( sonsonj )	/*  7/1984 (c) 1984 (Japan) */

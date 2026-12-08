@@ -10499,10 +10499,11 @@ vigilant:
 
 ;********vulgus.c
 vulgus:
+vulgusa:
 0:EE00:41:00:20
 0:EE47:03:00:00
 
-vulgus2:
+vulgus:
 vulgusj:
 0:EE00:41:00:2E
 0:EE47:03:00:00
