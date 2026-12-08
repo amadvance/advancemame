@@ -7044,8 +7044,8 @@ const game_driver * const drivers[] =
 	DRIVER( svolly91 )	/* (c) 1991 Video System Co. (Japan) */
 	DRIVER( pspikesb )	/* bootleg */
 	DRIVER( karatblz )	/* (c) 1991 Video System Co. */
-	DRIVER( karatblu )	/* (c) 1991 Video System Co. (US) */
-	DRIVER( karatblj )	/* (c) 1991 Video System / Tecmo (Japan) */
+	DRIVER( karatblzu )	/* (c) 1991 Video System Co. (US) */
+	DRIVER( karatblzj )	/* (c) 1991 Video System / Tecmo (Japan) */
 	DRIVER( turbofrc )	/* (c) 1991 Video System Co. */
 	DRIVER( aerofgt )	/* (c) 1992 Video System Co. */
 	DRIVER( aerofgtb )	/* (c) 1992 Video System Co. */
