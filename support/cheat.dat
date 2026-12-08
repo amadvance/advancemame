@@ -128937,13 +128937,13 @@
 :onetwo:00000000:EA02:00000003:FFFFFFFF:Infinite Help PL1
 :onetwo:00000000:EA42:00000003:FFFFFFFF:Infinite Help PL2
 
-; [ Onna Sansirou - Typhoon Gal (set 2) ]
-:onna34ra:00000000:E26E:00000007:FFFFFFFF:Infinite Lives
-:onna34ra:00000000:E3BB:00000010:FFFFFFFF:Infinite Energy
-:onna34ra:00000000:E3BD:00000000:FFFFFFFF:Weak opponents
-:onna34ra:00010000:E3BE:00000000:FFFFFFFF:Weak opponents (2/2)
+; [ Onna Sanshirou - Typhoon Gal (bootleg) ]
+:onna34roa:00000000:E26E:00000007:FFFFFFFF:Infinite Lives
+:onna34roa:00000000:E3BB:00000010:FFFFFFFF:Infinite Energy
+:onna34roa:00000000:E3BD:00000000:FFFFFFFF:Weak opponents
+:onna34roa:00010000:E3BE:00000000:FFFFFFFF:Weak opponents (2/2)
 
-; [ Onna Sansirou - Typhoon Gal (set 1) ]
+; [ Onna Sanshirou - Typhoon Gal (rev 1) ]
 :onna34ro:00000000:E26E:00000007:FFFFFFFF:Infinite Lives
 :onna34ro:00000000:E3BB:00000010:FFFFFFFF:Infinite Energy
 :onna34ro:00000000:E3BD:00000000:FFFFFFFF:Weak opponents
@@ -204179,7 +204179,7 @@
 ;omegab=theend=theends
 ;omegaf=omegafs
 ;omni=pisces=piscesb
-;onna34ra=onna34ro
+;onna34roa=onna34ro
 ;opwolf3=opwolf3u
 ;opwolf=opwolfb=opwolfu
 ;ordyne=ordyneje=ordynej
