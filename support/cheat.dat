@@ -32097,18 +32097,18 @@
 :clowns1:00000000:200F:00000009:FFFFFFFF:Infinite Jumps
 
 ; [ Clash-Road (Status license) ]
-:clshrdst:00000000:81E5:00000059:FFFFFFFF:Infinite Time
-:clshrdst:00010000:81E6:00000000:FFFFFFFF:Infinite Time (2/3)
-:clshrdst:00010000:81E7:00000000:FFFFFFFF:Infinite Time (3/3)
-:clshrdst:00000000:81FD:00000003:FFFFFFFF:Infinite Energy
-:clshrdst:00010000:81FE:0000000E:FFFFFFFF:Infinite Energy (2/2)
-:clshrdst:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:clshrdst:60000000:0000:00000000:00000000:[enable Invincibility. It's ]
-:clshrdst:60000000:0000:00000000:00000000:[effect isn't Invincibility ]
-:clshrdst:60000000:0000:00000000:00000000:[though! Yse this cheat     ]
-:clshrdst:60000000:0000:00000000:00000000:[instead.                   ]
-:clshrdst:20800000:394A:00000018:FFFFFFFF:Invincibility
-:clshrdst:20810000:3B62:000000C9:FFFFFFFF:Invincibility (2/2)
+:clshroads:00000000:81E5:00000059:FFFFFFFF:Infinite Time
+:clshroads:00010000:81E6:00000000:FFFFFFFF:Infinite Time (2/3)
+:clshroads:00010000:81E7:00000000:FFFFFFFF:Infinite Time (3/3)
+:clshroads:00000000:81FD:00000003:FFFFFFFF:Infinite Energy
+:clshroads:00010000:81FE:0000000E:FFFFFFFF:Infinite Energy (2/2)
+:clshroads:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:clshroads:60000000:0000:00000000:00000000:[enable Invincibility. It's ]
+:clshroads:60000000:0000:00000000:00000000:[effect isn't Invincibility ]
+:clshroads:60000000:0000:00000000:00000000:[though! Yse this cheat     ]
+:clshroads:60000000:0000:00000000:00000000:[instead.                   ]
+:clshroads:20800000:394A:00000018:FFFFFFFF:Invincibility
+:clshroads:20810000:3B62:000000C9:FFFFFFFF:Invincibility (2/2)
 
 ; [ Clash-Road ]
 :clshroad:00000000:81E5:00000059:FFFFFFFF:Infinite Time
@@ -203609,7 +203609,7 @@
 ;clapapa=clapapa2
 ;cloak=cloakfr=cloakgr=cloaksp
 ;clowns~clowns1
-;clshrdst=clshroad
+;clshroads=clshroad
 ;cltchitr=cltchitrj~=mvp=mvpj(balls=4 on MVP)
 ;cnightst2=cnightst
 ;cninja=cninja0=cninjau=joemac=stoneage
