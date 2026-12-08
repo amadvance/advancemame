@@ -693,7 +693,7 @@ const game_driver * const drivers[] =
 	DRIVER( baraduke )	/* (c) 1985 */
 	DRIVER( baraduka )	/* (c) 1985 */
 	DRIVER( metrocrs )	/* (c) 1985 */
-	DRIVER( metrocra )	/* (c) 1985 */
+	DRIVER( metrocrsa )	/* (c) 1985 */
 
 	/* Namco System 86 games */
 	DRIVER( hopmappy )	/* (c) 1986 */
