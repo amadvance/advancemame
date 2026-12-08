@@ -23781,12 +23781,12 @@
 :beaminv:20810000:10E6:00000018:FFFFFFFF:Bullet Speed Up (2/2)
 :beaminv:00000000:1D6E:00000000:FFFFFFFF:Rapid Fire
 
-; [ Beastie Feastie ]
-:beastf:00000000:4C9D:000000A8:FFFFFFFF:Infinite Energy
-:beastf:20800000:19DE9:00000018:FFFFFFFF:Invincibility
-:beastf:20810000:1A1E8:0000001B:FFFFFFFF:Invincibility (2/2):1st = Enemy ($1DE9). 2nd = Elevator ($21E8)
-:beastf:00000000:4C96:00000005:FFFFFFFF:Infinite Lives PL1
-:beastf:00000000:4C98:00000005:FFFFFFFF:Infinite Lives PL2
+; [ Beastie Feastie (Pac-Man conversion, set 1) ]
+:beastfp:00000000:4C9D:000000A8:FFFFFFFF:Infinite Energy
+:beastfp:20800000:19DE9:00000018:FFFFFFFF:Invincibility
+:beastfp:20810000:1A1E8:0000001B:FFFFFFFF:Invincibility (2/2):1st = Enemy ($1DE9). 2nd = Elevator ($21E8)
+:beastfp:00000000:4C96:00000005:FFFFFFFF:Infinite Lives PL1
+:beastfp:00000000:4C98:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Beastorizer (USA Bootleg) ]
 :beastrzb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -171623,7 +171623,7 @@
 ; [ Super Cross II (Japan, set 2) ]
 :sprcros2a:00000000:F03E:00000009:FFFFFFFF:Infinite Time
 
-; [ Super Glob (Pac-Man hardware) German ]
+; [ Super Glob (Pac-Man hardware, German bootleg) ]
 :sprglbpg:00000000:4C36:00000099:FFFFFFFF:Infinite Credits
 :sprglbpg:00000000:4CA6:000000A8:FFFFFFFF:Infinite Energy:Display isn't true!
 :sprglbpg:20800000:1D89:00000018:FFFFFFFF:Invincibility
@@ -183429,7 +183429,7 @@
 :theglad:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :theglad:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Glob, The ]
+; [ The Glob ]
 :theglob:00000000:7D65:00000099:FFFFFFFF:Infinite Credits
 :theglob:00000000:7D79:000000B4:FFFFFFFF:Infinite Energy:Display isn't true!
 :theglob:20800000:2D2B:00000018:FFFFFFFF:Invincibility
@@ -183438,7 +183438,7 @@
 :theglob:00000000:7D83:00000005:FFFFFFFF:Infinite Lives PL1
 :theglob:00000000:7D85:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Glob, The (earlier) ]
+; [ The Glob (earlier) ]
 :theglob2:00000000:7D65:00000099:FFFFFFFF:Infinite Credits
 :theglob2:00000000:7D79:000000B4:FFFFFFFF:Infinite Energy:Display isn't true!
 :theglob2:20800000:2D2B:00000018:FFFFFFFF:Invincibility
@@ -183447,7 +183447,7 @@
 :theglob2:00000000:7D83:00000005:FFFFFFFF:Infinite Lives PL1
 :theglob2:00000000:7D85:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Glob, The (set 3) ]
+; [ The Glob (set 3) ]
 :theglob3:00000000:7BD1:00000099:FFFFFFFF:Infinite Credits
 :theglob3:00000000:7BE5:000000B5:FFFFFFFF:Infinite Energy:Display isn't true!
 :theglob3:20800000:2D92:00000018:FFFFFFFF:Invincibility
@@ -183456,7 +183456,7 @@
 :theglob3:00000000:7BEC:00000005:FFFFFFFF:Infinite Lives PL1
 :theglob3:00000000:7BEE:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Glob, The (Pac-Man hardware) ]
+; [ The Glob (Pac-Man hardware, set 1) ]
 :theglobp:00000000:04C36:00000099:FFFFFFFF:Infinite Credits
 :theglobp:00000000:04CA6:000000A8:FFFFFFFF:Infinite Energy:Display isn't true!
 :theglobp:20800000:19D89:00000018:FFFFFFFF:Invincibility
@@ -203486,7 +203486,7 @@
 ;bchopper=mrheli
 ;bcrusher=kncljoe=kncljoea
 ;bcstry=bcstrya
-;beastf~suprglob~(theglob=theglob2~theglob3)~(sprglbpg=sprglobp=theglobp)
+;beastfp~suprglob~(theglob=theglob2~theglob3)~(sprglbpg=sprglobp=theglobp)
 ;beezer~=beezer1
 ;berabohm=berabohmb
 ;berlwall~=berlwallt
