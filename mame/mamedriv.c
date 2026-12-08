@@ -2612,6 +2612,7 @@ const game_driver * const drivers[] =
 	DRIVER( sfp )		/*  8/1987 (c) 1987 */
 	DRIVER( supduck )
 	DRIVER( tigeroad )	/* 11/1987 (c) 1987 + Romstar (US) */
+	DRIVER( tigeroadu )	/* 11/1987 (c) 1987 + Romstar (US) */
 	DRIVER( toramich )	/* 11/1987 (c) 1987 (Japan) */
 	DRIVER( tigerodb )	/* bootleg */
 	DRIVER( f1dream )	/*  4/1988 (c) 1988 + Romstar */
