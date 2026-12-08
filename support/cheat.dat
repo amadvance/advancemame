@@ -97502,6 +97502,48 @@
 :matchit2:00000080:A0C0F:000000A0:FFFFFFFF:Infinite Time SOLO/VS PL1
 :matchit2:00000000:A0C13:0000005C:FFFFFFFF:Infinite Time VS PL2
 
+; [ Terra Cresta (YM3526 set 1) ]
+:terracre:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
+:terracre:00000000:202D5:00000009:FFFFFFFF:Infinite Lives PL2
+:terracre:00000000:20682:0000000C:FFFFFFFF:Invincibility
+:terracre:00010000:20683:000000F2:FFFFFFFF:Invincibility (2/4)
+:terracre:00010000:20684:000000FF:FFFFFFFF:Invincibility (3/4)
+:terracre:00010000:20A35:00000000:FFFFFFFF:Invincibility (4/4)
+:terracre:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
+:terracre:60000000:00000:00000000:00000000:[enable alternate           ]
+:terracre:60000000:00000:00000000:00000000:[Invincibility cheats.      ]
+:terracre:00000000:20A34:00000003:FFFFFFFF:Infinite polymorphes:Get a number first
+:terracre:00000000:20A37:000000F8:FFFFFFFF:Infinite polymorph time
+:terracre:00000000:20A38:00000000:FFFFFFFF:Rapid Fire
+
+; [ Terra Cresta (YM3526 set 3) ]
+:terracrea:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
+:terracrea:00000000:202D5:00000009:FFFFFFFF:Infinite Lives PL2
+:terracrea:00000000:20682:0000000C:FFFFFFFF:Invincibility
+:terracrea:00010000:20683:000000F2:FFFFFFFF:Invincibility (2/4)
+:terracrea:00010000:20684:000000FF:FFFFFFFF:Invincibility (3/4)
+:terracrea:00010000:20A35:00000000:FFFFFFFF:Invincibility (4/4)
+:terracrea:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
+:terracrea:60000000:00000:00000000:00000000:[enable alternate           ]
+:terracrea:60000000:00000:00000000:00000000:[Invincibility cheats.      ]
+:terracrea:00000000:20A34:00000003:FFFFFFFF:Infinite polymorphes:Get a number first
+:terracrea:00000000:20A37:000000F8:FFFFFFFF:Infinite polymorph time
+:terracrea:00000000:20A38:00000000:FFFFFFFF:Rapid Fire
+
+; [ Terra Cresta (YM2203) ]
+:terracren:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
+:terracren:00000000:202D5:00000009:FFFFFFFF:Infinite Lives PL2
+:terracren:00000000:20682:0000000C:FFFFFFFF:Invincibility
+:terracren:00010000:20683:000000F2:FFFFFFFF:Invincibility (2/4)
+:terracren:00010000:20684:000000FF:FFFFFFFF:Invincibility (3/4)
+:terracren:00010000:20A35:00000000:FFFFFFFF:Invincibility (4/4)
+:terracren:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
+:terracren:60000000:00000:00000000:00000000:[enable alternate           ]
+:terracren:60000000:00000:00000000:00000000:[Invincibility cheats.      ]
+:terracren:00000000:20A34:00000003:FFFFFFFF:Infinite polymorphes:Get a number first
+:terracren:00000000:20A37:000000F8:FFFFFFFF:Infinite polymorph time
+:terracren:00000000:20A38:00000000:FFFFFFFF:Rapid Fire
+
 ; [ The Mating Game (v0.4, Datapak) (MPU4 Video) ]
 :v4mated:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :v4mated:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -182873,48 +182915,6 @@
 :teplus2j:00000001:10E317:00000005:FFFFFFFF:Next shape is the Green Z shape Now! PL2
 :teplus2j:00000001:10E317:00000006:FFFFFFFF:Next shape is the Purple Z shape Now! PL2
 
-; [ Terra Cresta (YM2203) ]
-:terracra:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
-:terracra:00000000:202D5:00000009:FFFFFFFF:Infinite Lives PL2
-:terracra:00000000:20682:0000000C:FFFFFFFF:Invincibility
-:terracra:00010000:20683:000000F2:FFFFFFFF:Invincibility (2/4)
-:terracra:00010000:20684:000000FF:FFFFFFFF:Invincibility (3/4)
-:terracra:00010000:20A35:00000000:FFFFFFFF:Invincibility (4/4)
-:terracra:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
-:terracra:60000000:00000:00000000:00000000:[enable alternate           ]
-:terracra:60000000:00000:00000000:00000000:[Invincibility cheats.      ]
-:terracra:00000000:20A34:00000003:FFFFFFFF:Infinite polymorphes:Get a number first
-:terracra:00000000:20A37:000000F8:FFFFFFFF:Infinite polymorph time
-:terracra:00000000:20A38:00000000:FFFFFFFF:Rapid Fire
-
-; [ Terra Cresta (YM3526 set 2) ]
-:terracrb:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
-:terracrb:00000000:202D5:00000009:FFFFFFFF:Infinite Lives PL2
-:terracrb:00000000:20682:0000000C:FFFFFFFF:Invincibility
-:terracrb:00010000:20683:000000F2:FFFFFFFF:Invincibility (2/4)
-:terracrb:00010000:20684:000000FF:FFFFFFFF:Invincibility (3/4)
-:terracrb:00010000:20A35:00000000:FFFFFFFF:Invincibility (4/4)
-:terracrb:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
-:terracrb:60000000:00000:00000000:00000000:[enable alternate           ]
-:terracrb:60000000:00000:00000000:00000000:[Invincibility cheats.      ]
-:terracrb:00000000:20A34:00000003:FFFFFFFF:Infinite polymorphes:Get a number first
-:terracrb:00000000:20A37:000000F8:FFFFFFFF:Infinite polymorph time
-:terracrb:00000000:20A38:00000000:FFFFFFFF:Rapid Fire
-
-; [ Terra Cresta (YM3526 set 1) ]
-:terracre:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
-:terracre:00000000:202D5:00000009:FFFFFFFF:Infinite Lives PL2
-:terracre:00000000:20682:0000000C:FFFFFFFF:Invincibility
-:terracre:00010000:20683:000000F2:FFFFFFFF:Invincibility (2/4)
-:terracre:00010000:20684:000000FF:FFFFFFFF:Invincibility (3/4)
-:terracre:00010000:20A35:00000000:FFFFFFFF:Invincibility (4/4)
-:terracre:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
-:terracre:60000000:00000:00000000:00000000:[enable alternate           ]
-:terracre:60000000:00000:00000000:00000000:[Invincibility cheats.      ]
-:terracre:00000000:20A34:00000003:FFFFFFFF:Infinite polymorphes:Get a number first
-:terracre:00000000:20A37:000000F8:FFFFFFFF:Infinite polymorph time
-:terracre:00000000:20A38:00000000:FFFFFFFF:Rapid Fire
-
 ; [ Terra Force ]
 :terraf:00000000:606BE:00000003:FFFFFFFF:Infinite Lives PL1
 :terraf:00000000:606BF:00000003:FFFFFFFF:Infinite Lives PL2
@@ -204580,7 +204580,7 @@
 ;tenkomoj=tenkomor
 ;teplus2j=tetrisp2
 ;term2=term2la3=term2la1=term2la2
-;terracra=terracrb=terracre
+;terracren=terracrea=terracre=terracreo
 ;terraf=terrafu
 ;tetris=tetris1=tetris2=tetris3=tetrisbl~tetrist=tetrista (tetrist cheats are slightly different in method - I wanted them this way)
 ;tfrceac=tfrceacb=tfrceacj
