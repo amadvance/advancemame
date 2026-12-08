@@ -31689,22 +31689,22 @@
 :circus:00000001:0038:00000080:FFFFFFFF:Get a free jump Now!
 :circus:00000010:000B:00000009:FFFF09FF:Never Hit The Ground
 
-; [ Circus Charlie (Selectable level set 1) ]
+; [ Circus Charlie (level select, set 1) ]
 :circusc:00000000:2200:00000007:FFFFFFFF:Infinite Lives
 :circusc:00000000:227C:00000007:FFFFFFFF:Infinite Time
 
-; [ Circus Charlie (Selectable level set 2) ]
-:circusc2:00000000:2200:00000007:FFFFFFFF:Infinite Lives
-:circusc2:00000000:227C:00000007:FFFFFFFF:Infinite Time
-
-; [ Circus Charlie (No level select) ]
+; [ Circus Charlie (level select, set 3) ]
 :circusc3:00000000:2200:00000007:FFFFFFFF:Infinite Lives
 :circusc3:00000000:227C:00000007:FFFFFFFF:Infinite Time
-:circusc3:00000000:2201:00000001:FFFFFFFF:Start on Level 2
-:circusc3:00000000:2201:00000002:FFFFFFFF:Start on Level 3
-:circusc3:00000000:2201:00000003:FFFFFFFF:Start on Level 4
-:circusc3:00000000:2201:00000004:FFFFFFFF:Start on Level 5
-:circusc3:00000000:2201:00000005:FFFFFFFF:Start on Level 6
+
+; [ Circus Charlie (no level select) ]
+:circusc4:00000000:2200:00000007:FFFFFFFF:Infinite Lives
+:circusc4:00000000:227C:00000007:FFFFFFFF:Infinite Time
+:circusc4:00000000:2201:00000001:FFFFFFFF:Start on Level 2
+:circusc4:00000000:2201:00000002:FFFFFFFF:Start on Level 3
+:circusc4:00000000:2201:00000003:FFFFFFFF:Start on Level 4
+:circusc4:00000000:2201:00000004:FFFFFFFF:Start on Level 5
+:circusc4:00000000:2201:00000005:FFFFFFFF:Start on Level 6
 
 ; [ Circus Charlie (Centuri) ]
 :circuscc:00000000:2200:00000007:FFFFFFFF:Infinite Lives
@@ -203602,7 +203602,7 @@
 ;chplft=chopliftu=chopliftbl
 ;chqflag=chqflagj
 ;chukatai=chukataij=chukataiu
-;circusc=circusc2=circuscc=circusce~=circusc3
+;circusc=circusc3=circuscc=circusce~=circusc4
 ;citybmrj=citybomb
 ;citycon=citycona=cruisin
 ;citylove=mcitylov
