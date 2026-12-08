@@ -8024,6 +8024,7 @@ const game_driver * const drivers[] =
 
 	/* Nihon System games */
 	DRIVER( gigas )		/* (c) 1986 bootleg */
+	DRIVER( gigasb )	/* (c) 1986 bootleg */
 	DRIVER( gigasm2 )	/* (c) 1986 bootleg */
 	DRIVER( oigas )		/* (c) 1986 bootleg */
 	DRIVER( pbillrd )	/* (c) 1987 Nihon System */

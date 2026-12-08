@@ -2332,18 +2332,18 @@ void mc8123_decrypt_system1(void)
 }
 
 /**
- * Decrypt a fixed 32 KB main CPU ROM using the key ROM loaded in REGION_USER2
+ * Decrypt the first length bytes of the main CPU ROM using the key ROM loaded in REGION_USER2
  */
-void mc8123_decrypt_blockgal(void)
+void mc8123_decrypt_fixed(int length)
 {
-	UINT8 *decrypted = auto_malloc(0x8000);
+	UINT8 *decrypted = auto_malloc(length);
 	UINT8 *rom = memory_region(REGION_CPU1);
 	const UINT8 *key = memory_region(REGION_USER2);
 	int A;
 
-	memory_set_decrypted_region(0, 0x0000, 0x7fff, decrypted);
+	memory_set_decrypted_region(0, 0x0000, length - 1, decrypted);
 
-	for (A = 0x0000;A < 0x8000;A++)
+	for (A = 0x0000;A < length;A++)
 	{
 		UINT8 src = rom[A];
 
@@ -2353,6 +2353,14 @@ void mc8123_decrypt_blockgal(void)
 		/* decode the data */
 		rom[A] = key_mc8123_decrypt(A,src,key,0);
 	}
+}
+
+/**
+ * Decrypt a fixed 32 KB main CPU ROM using the key ROM loaded in REGION_USER2
+ */
+void mc8123_decrypt_blockgal(void)
+{
+	mc8123_decrypt_fixed(0x8000);
 }
 
 void mc8123_decrypt_ninjakid2(void)
