@@ -28490,14 +28490,14 @@
 :buggychl:60000000:0000:00000000:00000000:[enable Invincibility.      ]
 
 ; [ Buggy Challenge (Tecfri) ]
-:buggycht:00000000:8005:00000009:FFFFFFFF:Infinite Credits
-:buggycht:00000000:82D0:00000000:FFFFFFFF:Infinite Time
-:buggycht:00010000:82D1:00000000:FFFFFFFF:Infinite Time (2/2)
-:buggycht:00000000:81C0:00000012:FFFFFFFF:Infinite Fuel
-:buggycht:00010000:81C1:00000099:FFFFFFFF:Infinite Fuel (2/2)
-:buggycht:00000000:8200:000000FF:FFFFFFFF:Always Super Speed
-:buggycht:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:buggycht:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:buggychlt:00000000:8005:00000009:FFFFFFFF:Infinite Credits
+:buggychlt:00000000:82D0:00000000:FFFFFFFF:Infinite Time
+:buggychlt:00010000:82D1:00000000:FFFFFFFF:Infinite Time (2/2)
+:buggychlt:00000000:81C0:00000012:FFFFFFFF:Infinite Fuel
+:buggychlt:00010000:81C1:00000099:FFFFFFFF:Infinite Fuel (2/2)
+:buggychlt:00000000:8200:000000FF:FFFFFFFF:Always Super Speed
+:buggychlt:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:buggychlt:60000000:0000:00000000:00000000:[enable Invincibility.      ]
 
 ; [ Bullet (FD1094 317-0041) ]
 :bullet:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203555,7 +203555,7 @@
 ;buckrog=buckrogn~zoom909
 ;bucky=buckyua
 ;buggyboy=buggyboyjr
-;buggychl=buggycht
+;buggychl=buggychlt
 ;bullfgt=thetogyu
 ;bullfgtr=bullfgts
 ;bullsdrt~=porky

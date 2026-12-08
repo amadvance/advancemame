@@ -1720,7 +1720,7 @@ const game_driver * const drivers[] =
 	DRIVER( alphaxz )	/* ??? (c) 1986 Ed/Wood Place */
 	DRIVER( the26thz )	/* A72 (c) 1986 Ed/Taito */
 	DRIVER( buggychl )	/* A22 (c) 1984 Taito Corporation */
-	DRIVER( buggycht )	/* A22 (c) 1984 Taito Corporation + Tefri license */
+	DRIVER( buggychlt )	/* A22 (c) 1984 Taito Corporation + Tefri license */
 	DRIVER( spdheat )
 	DRIVER( spdheatj )
 	DRIVER( ssrj )		/* A40 (c) 1985 Taito Corporation */
