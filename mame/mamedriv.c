@@ -8235,6 +8235,7 @@ const game_driver * const drivers[] =
 	DRIVER( vmetal )	/* (c) 1995 Excellent System? */
 	DRIVER( vmetaln )	/* (c) 1995 Excellent System? */
 	DRIVER( aquarium )	/* (c) 1996 Excellent System */
+	DRIVER( aquariumj )	/* (c) 1996 Excellent System */
 	DRIVER( policetr )	/* (c) 1996 P&P Marketing */
 	DRIVER( policetr13 )	/* (c) 1996 P&P Marketing */
 	DRIVER( policetr11 )	/* (c) 1996 P&P Marketing */
