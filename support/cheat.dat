@@ -53938,9 +53938,9 @@
 :fantasia:00000000:C82662:00000003:FFFFFFFF:Infinite Lives PL1
 :fantasia:00000000:C82663:00000003:FFFFFFFF:Infinite Lives PL2
 
-; [ Fantasy (World) ]
-:fantasy:00000000:00C1:00000008:FFFFFFFF:Infinite Lives
-:fantasy:00000000:00A8:000000C0:FFFFFFFF:Invincibility
+; [ Fantasy (Germany, set 1) ]
+:fantasyg:00000000:00C1:00000008:FFFFFFFF:Infinite Lives
+:fantasyg:00000000:00A8:000000C0:FFFFFFFF:Invincibility
 
 ; [ Fantasy (Japan) ]
 :fantasyj:00000000:00C1:00000008:FFFFFFFF:Infinite Lives
@@ -203780,7 +203780,7 @@
 ;f1dream=f1dreamb
 ;fa=fghtatck
 ;fantasia=fantsy95=newfant=supmodel~(missmw96=missw96)~(fantsia2=fntsia2a)
-;fantasy=fantasyu=fantasyj (no relation to spectar!)
+;fantasyg=fantasyu=fantasyj (no relation to spectar!)
 ;fantjour~gokuparo~sexyparo
 ;fantland~fantlnda
 ;fantzone=fantzone1

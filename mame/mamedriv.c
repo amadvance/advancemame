@@ -5883,7 +5883,7 @@ const game_driver * const drivers[] =
 	DRIVER( vanguard )	/* (c) 1981 SNK */
 	DRIVER( vangrdce )	/* (c) 1981 SNK + Centuri */
 	DRIVER( vanguarj )	/* (c) 1981 SNK */
-	DRIVER( fantasy )	/* (c) 1981 SNK */
+	DRIVER( fantasyg )	/* (c) 1981 SNK */
 	DRIVER( fantasyu )	/* (c) 1981 Rock-ola */
 	DRIVER( fantasyj )	/* (c) 1981 SNK */
 	DRIVER( pballoon )	/* (c) 1982 SNK */

@@ -1346,7 +1346,7 @@ ROM_START( fantasyu )
 	ROM_LOAD( "fs_f_11.bin",  0x5000, 0x0800, CRC(3a352e1f) SHA1(af880ce3daed0877d454421bd08c86ff71f6bf72) )
 ROM_END
 
-ROM_START( fantasy )
+ROM_START( fantasyg )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "5.12",         0x3000, 0x1000, CRC(0968ab50) SHA1(f09d03a171349895c5cb69e684901be63d272b32) )
 	ROM_LOAD( "1.7",          0x4000, 0x1000, CRC(de83000e) SHA1(ede1dda46406b4d340f1efea3bc85b2227af9e1d) )
@@ -1578,7 +1578,7 @@ GAME( 1981, vanguard, 0,        vanguard, vanguard, 0, ROT90, "SNK", "Vanguard (
 GAME( 1981, vangrdce, vanguard, vanguard, vanguard, 0, ROT90, "SNK (Centuri license)", "Vanguard (Centuri)", 0 )
 GAME( 1981, vanguarj,  vanguard, vanguard, vanguard, 0, ROT90, "SNK", "Vanguard (Japan)", 0 )
 GAME( 1981, fantasyu, 0,        fantasy,  fantasy,  0, ROT90, "SNK (Rock-Ola license)", "Fantasy (US)", 0 )
-GAME( 1981, fantasy,  fantasyu, fantasy,  fantasy,  0, ROT90, "SNK", "Fantasy (World)", 0 )
+GAME( 1981, fantasyg, fantasyu, fantasy,  fantasy,  0, ROT90, "SNK", "Fantasy (Germany, set 1)", 0 )
 GAME( 1981, fantasyj, fantasyu, fantasy,  fantasy,  0, ROT90, "SNK", "Fantasy (Japan)", 0 )
 GAME( 1982, pballoon, 0,        pballoon, pballoon, 0, ROT90, "SNK", "Pioneer Balloon", 0 )
 GAME( 1982, nibbler,  0,        nibbler,  nibbler,  0, ROT90, "Rock-Ola", "Nibbler (rev 9, set 1)", 0 )
