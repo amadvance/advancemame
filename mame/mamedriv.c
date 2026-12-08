@@ -5015,7 +5015,7 @@ const game_driver * const drivers[] =
 	DRIVER( manhatan )	/* GX507 (c) 1986 (Japan) */
 	DRIVER( scotrsht )	/* GX545 (c) 1985 */
 	DRIVER( finalizr )	/* GX523 (c) 1985 */
-	DRIVER( finalizb )	/* bootleg */
+	DRIVER( finalizrb )	/* bootleg */
 	DRIVER( ironhors )	/* GX560 (c) 1986 */
 	DRIVER( ironhorsh )	/* GX560 (c) 1986 */
 	DRIVER( dairesya )	/* GX560 (c) 1986 (Japan) */
