@@ -26620,7 +26620,7 @@
 :brickyrd:20810000:02E7:00000000:FFFFFFFF:Invincibility (2/3)
 :brickyrd:20810000:02E8:00000000:FFFFFFFF:Invincibility (3/3)
 
-; [ Brick Zone (v5.0) ]
+; [ Brick Zone (v6.0, Joystick) ]
 :brickzn:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :brickzn:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :brickzn:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -26630,16 +26630,16 @@
 :brickzn:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :brickzn:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Brick Zone (v4.0) ]
-:brickzn3:00000000:C850:00000099:FFFFFFFF:Infinite Credits
-:brickzn3:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:brickzn3:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+; [ Brick Zone (v4.0, Spinner) ]
+:brickznv4:00000000:C850:00000099:FFFFFFFF:Infinite Credits
+:brickznv4:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:brickznv4:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Burning Rival (World) ]
 :brival:00000000:20F086:00000080:FFFFFFFF:Infinite Time

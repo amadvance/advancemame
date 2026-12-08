@@ -2250,7 +2250,7 @@ ROM_START( brickzn )
 	ROM_LOAD( "p6.h7", 0xa0000, 0x20000, CRC(bbf31081) SHA1(1fdbd0e0853082345225e18df340184a7a604b78) )
 ROM_END
 
-ROM_START( brickzn3 )
+ROM_START( brickznv4 )
 	ROM_REGION( 0x50000 + 0x40000, REGION_CPU1, 0 )		/* Main Z80 Code */
 	ROM_LOAD( "39",           0x00000, 0x08000, CRC(043380bd) SHA1(7eea7cc7d754815df233879b4a9d3d88eac5b28d) )	/* V3.0 1992,1,23 */
 	ROM_LOAD( "38",           0x10000, 0x20000, CRC(e16216e8) SHA1(e88ae97e8a632823d5f1fe500954b6f6542407d5) )
@@ -2454,4 +2454,4 @@ GAME( 1988, srangerw, sranger,  rranger,  rranger,	suna8,        ROT0,  "SunA (W
 GAME( 1989, sparkman, 0,       sparkman, sparkman, sparkman, ROT0,  "SunA",    "Spark Man (v2.0, set 1)",        0 )
 GAME( 1990, starfigh, 0,       starfigh, starfigh, starfigh, ROT90, "SunA",    "Star Fighter (v1)",             GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, brickzn,  0,       brickzn,  brickznv6, brickzn,  ROT90, "SunA",    "Brick Zone (v6.0, Joystick)",   0 )
-GAME( 1992, brickzn3, brickzn, brickzn,  brickzn,   brickzn3, ROT90, "SunA",    "Brick Zone (v4.0)",             GAME_NOT_WORKING )
+GAME( 1992, brickznv4, brickzn, brickzn,  brickzn,   brickzn3, ROT90, "SunA",    "Brick Zone (v4.0, Spinner)",             GAME_NOT_WORKING )
