@@ -2428,7 +2428,7 @@ const game_driver * const drivers[] =
 	DRIVER( agallet )	/* (c) 1996 Banpresto / Gazelle (country is in EEPROM) */
 	DRIVER( hotdogst )	/* (c) 1996 Marble */
 	DRIVER( ddonpach )	/* (c) 1997 Atlus/Cave */
-	DRIVER( ddonpchj )	/* (c) 1997 Atlus/Cave */
+	DRIVER( ddonpachj )	/* (c) 1997 Atlus/Cave */
 	DRIVER( ddonpachjh )
 	DRIVER( dfeveron )	/* (c) 1998 Cave + Nihon System license */
 	DRIVER( feversos )	/* (c) 1998 Cave + Nihon System license */
