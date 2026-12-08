@@ -5302,7 +5302,8 @@ const game_driver * const drivers[] =
 	DRIVER( nbapbp )	/* GX778 (c)1998 */
 	DRIVER( gradius4 )	/* GX837 (c)1999 */
 	DRIVER( sscope )	/* GX830 (c)1999 */
-	DRIVER( sscopea )	/* GX830 (c)1999 */
+	DRIVER( sscopeab )	/* GX830 (c)1999 */
+	DRIVER( sscopeaa )	/* GX830 (c)1999 */
 	DRIVER( sscope2 )	/* GX931 (c)2000 */
 	DRIVER( racingj )	/* GX676 (c)1998 */
 	DRIVER( racingj2 )	/* GX888 (c)1999 */
