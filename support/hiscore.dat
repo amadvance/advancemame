@@ -9997,6 +9997,7 @@ timescn:
 
 ;********tail2nos.c
 tail2nos:
+tail2nosa:
 sformula:
 0:ff89c4:130:0a:00
 0:ff8b05:f:40:00
