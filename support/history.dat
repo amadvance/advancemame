@@ -94941,7 +94941,7 @@ Sega Saturn (1996)
 $end
 
 
-$info=hyprolym,hyprolyb,
+$info=hyprolym,hyprolymba,
 $bio
 
 Hyper Olympic (c) 10/1983 Konami.
@@ -238365,7 +238365,7 @@ Licensed to Nintendo.
 $end
 
 
-$info=trackfld,trackflc,
+$info=trackfld,trackfldc,
 $bio
 
 Track and Field (c) 10/1983 Konami.
