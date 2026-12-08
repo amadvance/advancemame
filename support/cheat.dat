@@ -1851,6 +1851,18 @@
 :ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
 :ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
 
+; [ Battlezone (rev 2) ]
+:bzone:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
+:bzone:00000000:00CC:00000006:FFFFFFFF:Infinite Lives
+:bzone:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
+:bzone:00000000:00CB:00000000:FFFFFFFF:No Homing Missiles
+
+; [ Battlezone (cocktail) ]
+:bzonec:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
+:bzonec:00000000:00BD:00000006:FFFFFFFF:Infinite Lives
+:bzonec:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
+:bzonec:00000000:00BC:00000000:FFFFFFFF:No Homing Missiles
+
 ; [ Crime Fighters (World 2 players) ]
 :crimfght:00000000:0562:00000099:FFFFFFFF:Infinite Energy PL1
 :crimfght:00010000:0563:00000099:FFFFFFFF:Infinite Energy PL1 (2/2)
@@ -17222,24 +17234,6 @@
 :bwings:00010000:07BD:00000000:FFFFFFFF:Always Don't Break Wing (2/2)
 :bwings:00000000:0036:000000FD:FFFFFFFF:Always Falling
 :bwings:00000000:0036:00000000:FFFFFFFF:Always Rising
-
-; [ Battle Zone (set 1) ]
-:bzone:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
-:bzone:00000000:00CC:00000006:FFFFFFFF:Infinite Lives
-:bzone:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
-:bzone:00000000:00CB:00000000:FFFFFFFF:No Homing Missiles
-
-; [ Battle Zone (set 2) ]
-:bzone2:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
-:bzone2:00000000:00CC:00000006:FFFFFFFF:Infinite Lives
-:bzone2:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
-:bzone2:00000000:00CB:00000000:FFFFFFFF:No Homing Missiles
-
-; [ Battle Zone (cocktail) ]
-:bzonec:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
-:bzonec:00000000:00BD:00000006:FFFFFFFF:Infinite Lives
-:bzonec:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
-:bzonec:00000000:00BC:00000000:FFFFFFFF:No Homing Missiles
 
 ; [ Cabal (US set 1) ]
 :cabal:00000001:040084:00000001:FFFFFFFF:One enemy ends level Now!:Also one hit for boss
