@@ -55576,7 +55576,7 @@
 :flowerjb:00000000:C635:00000078:FFFFFFFF:Always have Maximum Options
 :flowerjb:00000000:C022:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
 
-; [ FairyLand Story, The ]
+; [ The FairyLand Story ]
 :flstory:00000000:E604:00000009:FFFFFFFF:Infinite Credits
 :flstory:00000000:E695:00000001:FFFFFFFF:Infinite Time-last enemy esc.
 :flstory:00000000:E694:00000001:FFFFFFFF:Infinite Time-last enemy stay
@@ -55600,29 +55600,29 @@
 :flstory:00000301:E781:00000064:FFFFFFFF:Select Current Round
 :flstory:00000303:E781:00000064:FFFFFFFF:Select Next Round
 
-; [ FairyLand Story, The (Japan) ]
-:flstoryj:00000000:E604:00000009:FFFFFFFF:Infinite Credits
-:flstoryj:00000000:E695:00000001:FFFFFFFF:Infinite Time-last enemy esc.
-:flstoryj:00000000:E694:00000001:FFFFFFFF:Infinite Time-last enemy stay
-:flstoryj:00000000:E6D1:000000FF:FFFFFFFF:Infinite Item Time
-:flstoryj:00000000:E782:00000005:FFFFFFFF:Infinite Lives
-:flstoryj:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:flstoryj:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:flstoryj:00000000:E6FC:00000008:FFFFFFFF:Coin point always x9
-:flstoryj:00000001:E786:00000003:FFFFFFFF:Make treasure appearNow!
-:flstoryj:00010001:E785:00000020:FFFFFFFF:Make treasure appearNow! (2/2)
-:flstoryj:00000000:E61F:00000000:FFFFFFFF:Always cast Normal Spell
-:flstoryj:00000000:E61F:00000001:FFFFFFFF:Always cast Long Spell
-:flstoryj:00000000:E61F:00000002:FFFFFFFF:Always cast Erase Spell
-:flstoryj:00000000:E61F:00000003:FFFFFFFF:Always cast Fire Spell
-:flstoryj:00000000:E61F:00000008:FFFFFFFF:Always cast Step Charm
-:flstoryj:00000001:E61F:00000000:FFFFFFFF:Get Normal Spell Now!
-:flstoryj:00000001:E61F:00000001:FFFFFFFF:Get Long Spell Now!
-:flstoryj:00000001:E61F:00000002:FFFFFFFF:Get Erase Spell Now!
-:flstoryj:00000001:E61F:00000003:FFFFFFFF:Get Fire Spell Now!
-:flstoryj:00000001:E61F:00000008:FFFFFFFF:Get Step charm Now!
-:flstoryj:00000301:E781:00000064:FFFFFFFF:Select Current Round
-:flstoryj:00000303:E781:00000064:FFFFFFFF:Select Next Round
+; [ The FairyLand Story (earlier) ]
+:flstoryo:00000000:E604:00000009:FFFFFFFF:Infinite Credits
+:flstoryo:00000000:E695:00000001:FFFFFFFF:Infinite Time-last enemy esc.
+:flstoryo:00000000:E694:00000001:FFFFFFFF:Infinite Time-last enemy stay
+:flstoryo:00000000:E6D1:000000FF:FFFFFFFF:Infinite Item Time
+:flstoryo:00000000:E782:00000005:FFFFFFFF:Infinite Lives
+:flstoryo:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:flstoryo:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:flstoryo:00000000:E6FC:00000008:FFFFFFFF:Coin point always x9
+:flstoryo:00000001:E786:00000003:FFFFFFFF:Make treasure appearNow!
+:flstoryo:00010001:E785:00000020:FFFFFFFF:Make treasure appearNow! (2/2)
+:flstoryo:00000000:E61F:00000000:FFFFFFFF:Always cast Normal Spell
+:flstoryo:00000000:E61F:00000001:FFFFFFFF:Always cast Long Spell
+:flstoryo:00000000:E61F:00000002:FFFFFFFF:Always cast Erase Spell
+:flstoryo:00000000:E61F:00000003:FFFFFFFF:Always cast Fire Spell
+:flstoryo:00000000:E61F:00000008:FFFFFFFF:Always cast Step Charm
+:flstoryo:00000001:E61F:00000000:FFFFFFFF:Get Normal Spell Now!
+:flstoryo:00000001:E61F:00000001:FFFFFFFF:Get Long Spell Now!
+:flstoryo:00000001:E61F:00000002:FFFFFFFF:Get Erase Spell Now!
+:flstoryo:00000001:E61F:00000003:FFFFFFFF:Get Fire Spell Now!
+:flstoryo:00000001:E61F:00000008:FFFFFFFF:Get Step charm Now!
+:flstoryo:00000301:E781:00000064:FFFFFFFF:Select Current Round
+:flstoryo:00000303:E781:00000064:FFFFFFFF:Select Next Round
 
 ; [ Flyball ]
 :flyball:00000000:00AC:00000000:FFFFFFFF:Infinite Strikes
