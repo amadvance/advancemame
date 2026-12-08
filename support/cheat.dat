@@ -10450,6 +10450,105 @@
 :sbagmans:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
 :sbagmans:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
 
+; [ Super Basketball (version I, encrypted) ]
+:sbasketb:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
+; Do not let activated at the end of a level
+:sbasketb:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
+; Do not let activated at the end of a level
+:sbasketb:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
+; Do not let activated at the end of a level
+:sbasketb:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
+:sbasketb:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
+:sbasketb:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
+:sbasketb:00000000:2201:00000001:FFFFFFFF:Start at High School
+:sbasketb:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
+:sbasketb:00000000:2201:00000002:FFFFFFFF:Start at College
+:sbasketb:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
+:sbasketb:00000000:2201:00000003:FFFFFFFF:Start at University
+:sbasketb:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
+:sbasketb:00000000:2201:00000004:FFFFFFFF:Start at Japan
+:sbasketb:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
+:sbasketb:00000000:2201:00000005:FFFFFFFF:Start at USA
+:sbasketb:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
+:sbasketb:00000000:2201:00000006:FFFFFFFF:Start at USR
+:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
+:sbasketb:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
+:sbasketb:00000000:2201:00000007:FFFFFFFF:Start at Pro
+:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
+:sbasketb:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
+:sbasketb:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
+:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
+:sbasketb:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
+:sbasketb:00000000:2201:00000009:FFFFFFFF:Start at World Champion
+:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
+:sbasketb:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
+
+; [ Super Basketball (version E, encrypted) ]
+:sbaskete:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
+; Do not let activated at the end of a level
+:sbaskete:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
+; Do not let activated at the end of a level
+:sbaskete:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
+; Do not let activated at the end of a level
+:sbaskete:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
+:sbaskete:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
+:sbaskete:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
+:sbaskete:00000000:2201:00000001:FFFFFFFF:Start at High School
+:sbaskete:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
+:sbaskete:00000000:2201:00000002:FFFFFFFF:Start at College
+:sbaskete:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
+:sbaskete:00000000:2201:00000003:FFFFFFFF:Start at University
+:sbaskete:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
+:sbaskete:00000000:2201:00000004:FFFFFFFF:Start at Japan
+:sbaskete:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
+:sbaskete:00000000:2201:00000005:FFFFFFFF:Start at USA
+:sbaskete:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
+:sbaskete:00000000:2201:00000006:FFFFFFFF:Start at USR
+:sbaskete:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
+:sbaskete:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
+:sbaskete:00000000:2201:00000007:FFFFFFFF:Start at Pro
+:sbaskete:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
+:sbaskete:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
+:sbaskete:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
+:sbaskete:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
+:sbaskete:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
+:sbaskete:00000000:2201:00000009:FFFFFFFF:Start at World Champion
+:sbaskete:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
+:sbaskete:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
+
+; [ Super Basketball (not encrypted) ]
+:sbasketu:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
+; Do not let activated at the end of a level
+:sbasketu:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
+; Do not let activated at the end of a level
+:sbasketu:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
+; Do not let activated at the end of a level
+:sbasketu:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
+:sbasketu:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
+:sbasketu:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
+:sbasketu:00000000:2201:00000001:FFFFFFFF:Start at High School
+:sbasketu:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
+:sbasketu:00000000:2201:00000002:FFFFFFFF:Start at College
+:sbasketu:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
+:sbasketu:00000000:2201:00000003:FFFFFFFF:Start at University
+:sbasketu:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
+:sbasketu:00000000:2201:00000004:FFFFFFFF:Start at Japan
+:sbasketu:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
+:sbasketu:00000000:2201:00000005:FFFFFFFF:Start at USA
+:sbasketu:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
+:sbasketu:00000000:2201:00000006:FFFFFFFF:Start at USR
+:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
+:sbasketu:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
+:sbasketu:00000000:2201:00000007:FFFFFFFF:Start at Pro
+:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
+:sbasketu:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
+:sbasketu:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
+:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
+:sbasketu:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
+:sbasketu:00000000:2201:00000009:FFFFFFFF:Start at World Champion
+:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
+:sbasketu:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
+
 ; [ Scud Hammer (ver 1.4) ]
 :scudhamm:00000000:FC85B:00000009:FFFFFFFF:Infinite Credits
 :scudhamm:00000000:FD369:000000B5:FFFFFFFF:Infinite Time:This ensures that you have hit the character when you win a round
@@ -150559,105 +150658,6 @@
 ; [ Super Champion Baseball (US) ]
 :sbasebal:00000000:402DB:00000099:FFFFFFFF:Infinite Time
 
-; [ Super Basketball (version G) ]
-:sbasketb:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
-; Do not let activated at the end of a level
-:sbasketb:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
-; Do not let activated at the end of a level
-:sbasketb:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
-; Do not let activated at the end of a level
-:sbasketb:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
-:sbasketb:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
-:sbasketb:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
-:sbasketb:00000000:2201:00000001:FFFFFFFF:Start at High School
-:sbasketb:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
-:sbasketb:00000000:2201:00000002:FFFFFFFF:Start at College
-:sbasketb:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
-:sbasketb:00000000:2201:00000003:FFFFFFFF:Start at University
-:sbasketb:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
-:sbasketb:00000000:2201:00000004:FFFFFFFF:Start at Japan
-:sbasketb:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
-:sbasketb:00000000:2201:00000005:FFFFFFFF:Start at USA
-:sbasketb:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
-:sbasketb:00000000:2201:00000006:FFFFFFFF:Start at USR
-:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
-:sbasketb:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
-:sbasketb:00000000:2201:00000007:FFFFFFFF:Start at Pro
-:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
-:sbasketb:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
-:sbasketb:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
-:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
-:sbasketb:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
-:sbasketb:00000000:2201:00000009:FFFFFFFF:Start at World Champion
-:sbasketb:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
-:sbasketb:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
-
-; [ Super Basketball (version E) ]
-:sbasketo:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
-; Do not let activated at the end of a level
-:sbasketo:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
-; Do not let activated at the end of a level
-:sbasketo:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
-; Do not let activated at the end of a level
-:sbasketo:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
-:sbasketo:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
-:sbasketo:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
-:sbasketo:00000000:2201:00000001:FFFFFFFF:Start at High School
-:sbasketo:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
-:sbasketo:00000000:2201:00000002:FFFFFFFF:Start at College
-:sbasketo:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
-:sbasketo:00000000:2201:00000003:FFFFFFFF:Start at University
-:sbasketo:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
-:sbasketo:00000000:2201:00000004:FFFFFFFF:Start at Japan
-:sbasketo:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
-:sbasketo:00000000:2201:00000005:FFFFFFFF:Start at USA
-:sbasketo:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
-:sbasketo:00000000:2201:00000006:FFFFFFFF:Start at USR
-:sbasketo:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
-:sbasketo:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
-:sbasketo:00000000:2201:00000007:FFFFFFFF:Start at Pro
-:sbasketo:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
-:sbasketo:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
-:sbasketo:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
-:sbasketo:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
-:sbasketo:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
-:sbasketo:00000000:2201:00000009:FFFFFFFF:Start at World Champion
-:sbasketo:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
-:sbasketo:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
-
-; [ Super Basketball (not encrypted) ]
-:sbasketu:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
-; Do not let activated at the end of a level
-:sbasketu:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
-; Do not let activated at the end of a level
-:sbasketu:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
-; Do not let activated at the end of a level
-:sbasketu:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
-:sbasketu:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
-:sbasketu:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
-:sbasketu:00000000:2201:00000001:FFFFFFFF:Start at High School
-:sbasketu:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
-:sbasketu:00000000:2201:00000002:FFFFFFFF:Start at College
-:sbasketu:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
-:sbasketu:00000000:2201:00000003:FFFFFFFF:Start at University
-:sbasketu:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
-:sbasketu:00000000:2201:00000004:FFFFFFFF:Start at Japan
-:sbasketu:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
-:sbasketu:00000000:2201:00000005:FFFFFFFF:Start at USA
-:sbasketu:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
-:sbasketu:00000000:2201:00000006:FFFFFFFF:Start at USR
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
-:sbasketu:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
-:sbasketu:00000000:2201:00000007:FFFFFFFF:Start at Pro
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
-:sbasketu:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
-:sbasketu:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
-:sbasketu:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
-:sbasketu:00000000:2201:00000009:FFFFFFFF:Start at World Champion
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
-:sbasketu:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
-
 ; [ Super Buster Bros. (US 901001) ]
 :sbbros:00000000:E1C1:00000099:FFFFFFFF:Infinite Time:Available in tour mode only
 :sbbros:00000001:E0D3:00000062:FFFFFFFF:Last Panic level next
@@ -204433,7 +204433,7 @@
 ;sandscrpb=sandscrp
 ;sarukani=vblokbrk=vblokbrka
 ;satansat=zarzon
-;sbasketb=sbasketo=sbasketu
+;sbasketb=sbasketg=sbaskete=sbasketu
 ;sbdk~superbik
 ;schaser=schasercv
 ;sci=scia=sciu
