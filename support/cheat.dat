@@ -96044,15 +96044,15 @@
 :matchit2:00000080:A0C0F:000000A0:FFFFFFFF:Infinite Time SOLO/VS PL1
 :matchit2:00000000:A0C13:0000005C:FFFFFFFF:Infinite Time VS PL2
 
-; [ Mating Game, The (Datapak) ]
-:mating:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:mating:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+; [ The Mating Game (v0.4, Datapak) (MPU4 Video) ]
+:v4mated:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:v4mated:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Mating Game, The (Standard) ]
 :matinga:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204138,7 +204138,7 @@
 ;masterw=masterwu
 ;matchit2=shisen2
 ;matchit=shisen=sichuan2=sichuana
-;mating=matinga   (unchecked relationship)
+;v4mated=matinga   (unchecked relationship)
 ;maxf_102=maxforce
 ;mayumi~=mjkjidai
 ;mazerbla=mzrblzra     (unchecked relationship)
