@@ -2320,7 +2320,7 @@ const game_driver * const drivers[] =
 	DRIVER( snowbro2 )	/* TP-??? (c) 1994 Hanafram */
 		/* see http://www.vsa-ag.ch/r8zing/ for a list of Raizing/8ing games */
 	DRIVER( sstriker )	/* (c) 1993 Raizing */
-	DRIVER( sstrikra )	/* (c) 1993 Raizing */
+	DRIVER( sstrikerk )	/* (c) 1993 Raizing */
 	DRIVER( mahoudai )	/* (c) 1993 Raizing + Able license */
 	DRIVER( shippumd )	/* (c) 1994 Raizing/8ing */
 	DRIVER( kingdmgp )	/* (c) 1994 Raizing/8ing (hack?) */
