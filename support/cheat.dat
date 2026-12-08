@@ -21606,40 +21606,40 @@
 :avengers:00000000:C43D:00000008:FFFFFFFF:Infinite Energy PL2
 :avengers:00000000:C420:00000000:00000080:Invincibility PL2
 
-; [ Avengers In Galactic Storm (Japan) ]
-:avengrgj:00000000:001088A1:00000009:FFFFFFFF:Infinite Credits
-:avengrgj:00000000:001084C9:00000063:FFFFFFFF:Infinite Time
-:avengrgj:00000001:001084C9:00000000:FFFFFFFF:Finish this Round Now!
-:avengrgj:00000000:00108DCC:00000001:FFFFFFFF:Infinite Energy PL1
-:avengrgj:00010000:00108DCD:0000004E:FFFFFFFF:Infinite Energy PL1 (2/2)
-:avengrgj:00000001:00108DCC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:avengrgj:00010001:00108DCD:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:avengrgj:00000000:00108F7C:00000001:FFFFFFFF:Infinite Energy PL2
-:avengrgj:00010000:00108F7D:0000004E:FFFFFFFF:Infinite Energy PL2 (2/2)
-:avengrgj:00000001:00108F7C:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:avengrgj:00010001:00108F7D:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:avengrgj:60000000:00000000:00000000:00000000:
-:avengrgj:60000000:00000000:00000000:00000000:VS MODE CHEATS
-:avengrgj:60000000:00000000:00000000:00000000:
-:avengrgj:00000000:00108DD7:00000000:FFFFFFFF:Always have Wins = 0 [VS MODE] PL1
-:avengrgj:00000000:00108DD7:00000002:FFFFFFFF:Always have Wins = 2 [VS MODE] PL1:As long as PL2 wins < 2 then PL1 wins the the battle automatically at the end of round
-:avengrgj:00000001:00108DD7:00000000:FFFFFFFF:Set Wins = 0 Now! [VS MODE] PL1
-:avengrgj:00000001:00108DD7:00000001:FFFFFFFF:Set Wins = 1 Now! [VS MODE] PL1
-:avengrgj:00000001:00108DD7:00000002:FFFFFFFF:Set Wins = 2 Now! [VS MODE] PL1:As long as PL2 wins < 2 then PL1 wins the battle automatically at the end of round
-:avengrgj:00000000:00108F87:00000000:FFFFFFFF:Always have Wins = 0 [VS MODE] PL2
-:avengrgj:00000000:00108F87:00000002:FFFFFFFF:Always have Wins = 2 [VS MODE] PL2:As long as PL1 wins < 2 then PL2 wins the the battle automatically at the end of round
-:avengrgj:00000001:00108F87:00000000:FFFFFFFF:Set Wins = 0 Now! [VS MODE] PL2
-:avengrgj:00000001:00108F87:00000001:FFFFFFFF:Set Wins = 1 Now! [VS MODE] PL2
-:avengrgj:00000001:00108F87:00000002:FFFFFFFF:Set Wins = 2 Now! [VS MODE] PL2:As long as PL1 wins < 2 then PL2 wins the battle automatically at the end of round
-:avengrgj:60000000:00000000:00000000:00000000:
-:avengrgj:60000000:00000000:00000000:00000000:STORY MODE CHEATS
-:avengrgj:60000000:00000000:00000000:00000000:
-:avengrgj:00000001:0010912C:00000000:FFFFFFFF:Drain All Enemy Energy Now! [STORY MODE]
-:avengrgj:00010001:0010912D:00000000:FFFFFFFF:Drain All Enemy Energy Now! [STORY MODE] (2/2)
-:avengrgj:00000000:00108DD8:00000009:FFFFFFFF:Infinite Lives [STORY MODE] PL1
-:avengrgj:00000000:00108F88:00000009:FFFFFFFF:Infinite Lives [STORY MODE] PL2
+; [ Avengers In Galactic Storm (Japan 1.2) ]
+:avengrgsj:00000000:001088A1:00000009:FFFFFFFF:Infinite Credits
+:avengrgsj:00000000:001084C9:00000063:FFFFFFFF:Infinite Time
+:avengrgsj:00000001:001084C9:00000000:FFFFFFFF:Finish this Round Now!
+:avengrgsj:00000000:00108DCC:00000001:FFFFFFFF:Infinite Energy PL1
+:avengrgsj:00010000:00108DCD:0000004E:FFFFFFFF:Infinite Energy PL1 (2/2)
+:avengrgsj:00000001:00108DCC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:avengrgsj:00010001:00108DCD:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:avengrgsj:00000000:00108F7C:00000001:FFFFFFFF:Infinite Energy PL2
+:avengrgsj:00010000:00108F7D:0000004E:FFFFFFFF:Infinite Energy PL2 (2/2)
+:avengrgsj:00000001:00108F7C:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:avengrgsj:00010001:00108F7D:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+:avengrgsj:60000000:00000000:00000000:00000000:
+:avengrgsj:60000000:00000000:00000000:00000000:VS MODE CHEATS
+:avengrgsj:60000000:00000000:00000000:00000000:
+:avengrgsj:00000000:00108DD7:00000000:FFFFFFFF:Always have Wins = 0 [VS MODE] PL1
+:avengrgsj:00000000:00108DD7:00000002:FFFFFFFF:Always have Wins = 2 [VS MODE] PL1:As long as PL2 wins < 2 then PL1 wins the the battle automatically at the end of round
+:avengrgsj:00000001:00108DD7:00000000:FFFFFFFF:Set Wins = 0 Now! [VS MODE] PL1
+:avengrgsj:00000001:00108DD7:00000001:FFFFFFFF:Set Wins = 1 Now! [VS MODE] PL1
+:avengrgsj:00000001:00108DD7:00000002:FFFFFFFF:Set Wins = 2 Now! [VS MODE] PL1:As long as PL2 wins < 2 then PL1 wins the battle automatically at the end of round
+:avengrgsj:00000000:00108F87:00000000:FFFFFFFF:Always have Wins = 0 [VS MODE] PL2
+:avengrgsj:00000000:00108F87:00000002:FFFFFFFF:Always have Wins = 2 [VS MODE] PL2:As long as PL1 wins < 2 then PL2 wins the the battle automatically at the end of round
+:avengrgsj:00000001:00108F87:00000000:FFFFFFFF:Set Wins = 0 Now! [VS MODE] PL2
+:avengrgsj:00000001:00108F87:00000001:FFFFFFFF:Set Wins = 1 Now! [VS MODE] PL2
+:avengrgsj:00000001:00108F87:00000002:FFFFFFFF:Set Wins = 2 Now! [VS MODE] PL2:As long as PL1 wins < 2 then PL2 wins the battle automatically at the end of round
+:avengrgsj:60000000:00000000:00000000:00000000:
+:avengrgsj:60000000:00000000:00000000:00000000:STORY MODE CHEATS
+:avengrgsj:60000000:00000000:00000000:00000000:
+:avengrgsj:00000001:0010912C:00000000:FFFFFFFF:Drain All Enemy Energy Now! [STORY MODE]
+:avengrgsj:00010001:0010912D:00000000:FFFFFFFF:Drain All Enemy Energy Now! [STORY MODE] (2/2)
+:avengrgsj:00000000:00108DD8:00000009:FFFFFFFF:Infinite Lives [STORY MODE] PL1
+:avengrgsj:00000000:00108F88:00000009:FFFFFFFF:Infinite Lives [STORY MODE] PL2
 
-; [ Avengers In Galactic Storm (US) ]
+; [ Avengers In Galactic Storm (US/Europe 1.0) ]
 :avengrgs:00000000:001088A1:00000009:FFFFFFFF:Infinite Credits
 :avengrgs:00000000:001084C9:00000063:FFFFFFFF:Infinite Time
 :avengrgs:00000001:001084C9:00000000:FFFFFFFF:Finish this Round Now!
@@ -203456,7 +203456,7 @@
 ;av2mj1bb=av2mj2rg=galkoku=galkaika=hyouban=mcontest=mjlstory=ntopstar=pstadium=tokimbsj=tokyogal=triplew1=triplew2=uchuuai
 ;avalnche=cascade
 ;avengersb=avengers=buraiken
-;avengrgj=avengrgs
+;avengrgsj=avengrgs
 ;avsp=avspa=avsph=avspj=avspu
 ;backfira=backfire
 ;baddudes=drgninja
