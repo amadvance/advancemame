@@ -856,11 +856,13 @@ const game_driver * const drivers[] =
 	DRIVER( winrun91 )
 	DRIVER( solvalou )	/* (c) 1991 (Japan) */
 	DRIVER( starblad )	/* (c) 1991 */
+	DRIVER( starbladj )	/* (c) 1991 */
 	DRIVER( driveyes )	/* (c) 1992? */
 				/* 1992, ShimDrive */
 	DRIVER( aircombj )	/* (c) 1992 (Japan) */
 	DRIVER( aircomb )	/* (c) 1992 (US) */
 	DRIVER( cybsled )	/* (c) 1993 */
+	DRIVER( cybsleda )	/* (c) 1993 */
 
 	/* Namco System 22 games */
 	DRIVER( ridgerac )
