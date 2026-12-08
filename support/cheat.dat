@@ -2513,6 +2513,38 @@
 :ikari3:00000000:040BC2:00000001:FFFFFFFF:Invincibility PL2
 :ikari3:00010000:040BC3:0000002C:FFFFFFFF:Invincibility PL2 (2/2)
 
+; [ Jump Coaster (World) ]
+:jumpcoas:20800000:5CE1:000000C9:FFFFFFFF:Invincibility:You die though when fall down a floor
+:jumpcoas:20810000:5EDE:000000C9:FFFFFFFF:Invincibility (2/2)
+:jumpcoas:00000001:C00C:00000001:FFFFFFFF:Go to Level 2
+:jumpcoas:00000001:C00C:00000002:FFFFFFFF:Go to Level 3
+:jumpcoas:00000001:C00C:00000003:FFFFFFFF:Go to Level 4
+:jumpcoas:00000000:C144:00000000:FFFFFFFF:Stop Cop 1 sprite
+:jumpcoas:00000000:C148:00000000:FFFFFFFF:Stop Cop 2 sprite
+:jumpcoas:00000000:C158:00000000:FFFFFFFF:Stop Cop 3 sprite
+:jumpcoas:00000000:C15C:00000000:FFFFFFFF:Stop Cop 4 sprite
+:jumpcoas:00000000:C150:00000000:FFFFFFFF:Stop Hat 1 sprite
+:jumpcoas:00000000:C154:00000000:FFFFFFFF:Stop Hat 2 sprite
+:jumpcoas:00000000:C14C:00000000:FFFFFFFF:Stop Gorilla sprite
+:jumpcoas:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
+:jumpcoas:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
+
+; [ Jump Coaster (Taito) ]
+:jumpcoast:20800000:5CE1:000000C9:FFFFFFFF:Invincibility:You die though when fall down a floor
+:jumpcoast:20810000:5EDE:000000C9:FFFFFFFF:Invincibility (2/2)
+:jumpcoast:00000001:C00C:00000001:FFFFFFFF:Go to Level 2
+:jumpcoast:00000001:C00C:00000002:FFFFFFFF:Go to Level 3
+:jumpcoast:00000001:C00C:00000003:FFFFFFFF:Go to Level 4
+:jumpcoast:00000000:C144:00000000:FFFFFFFF:Stop Cop 1 sprite
+:jumpcoast:00000000:C148:00000000:FFFFFFFF:Stop Cop 2 sprite
+:jumpcoast:00000000:C158:00000000:FFFFFFFF:Stop Cop 3 sprite
+:jumpcoast:00000000:C15C:00000000:FFFFFFFF:Stop Cop 4 sprite
+:jumpcoast:00000000:C150:00000000:FFFFFFFF:Stop Hat 1 sprite
+:jumpcoast:00000000:C154:00000000:FFFFFFFF:Stop Hat 2 sprite
+:jumpcoast:00000000:C14C:00000000:FFFFFFFF:Stop Gorilla sprite
+:jumpcoast:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
+:jumpcoast:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
+
 ; [ Leprechaun (set 1) ]
 :leprechn:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
 :leprechn:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
@@ -63601,38 +63633,6 @@
 :jumpbugb:00000000:421B:00000002:FFFFFFFF:Invincibility
 :jumpbugb:00000000:4219:00000005:FFFFFFFF:Infinite Lives PL1
 :jumpbugb:00000000:421A:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Jump Coaster ]
-:jumpcoas:20800000:5CE1:000000C9:FFFFFFFF:Invincibility:You die though when fall down a floor
-:jumpcoas:20810000:5EDE:000000C9:FFFFFFFF:Invincibility (2/2)
-:jumpcoas:00000001:C00C:00000001:FFFFFFFF:Go to Level 2
-:jumpcoas:00000001:C00C:00000002:FFFFFFFF:Go to Level 3
-:jumpcoas:00000001:C00C:00000003:FFFFFFFF:Go to Level 4
-:jumpcoas:00000000:C144:00000000:FFFFFFFF:Stop Cop 1 sprite
-:jumpcoas:00000000:C148:00000000:FFFFFFFF:Stop Cop 2 sprite
-:jumpcoas:00000000:C158:00000000:FFFFFFFF:Stop Cop 3 sprite
-:jumpcoas:00000000:C15C:00000000:FFFFFFFF:Stop Cop 4 sprite
-:jumpcoas:00000000:C150:00000000:FFFFFFFF:Stop Hat 1 sprite
-:jumpcoas:00000000:C154:00000000:FFFFFFFF:Stop Hat 2 sprite
-:jumpcoas:00000000:C14C:00000000:FFFFFFFF:Stop Gorilla sprite
-:jumpcoas:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
-:jumpcoas:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
-
-; [ Jump Coaster (Taito) ]
-:jumpcoat:20800000:5CE1:000000C9:FFFFFFFF:Invincibility:You die though when fall down a floor
-:jumpcoat:20810000:5EDE:000000C9:FFFFFFFF:Invincibility (2/2)
-:jumpcoat:00000001:C00C:00000001:FFFFFFFF:Go to Level 2
-:jumpcoat:00000001:C00C:00000002:FFFFFFFF:Go to Level 3
-:jumpcoat:00000001:C00C:00000003:FFFFFFFF:Go to Level 4
-:jumpcoat:00000000:C144:00000000:FFFFFFFF:Stop Cop 1 sprite
-:jumpcoat:00000000:C148:00000000:FFFFFFFF:Stop Cop 2 sprite
-:jumpcoat:00000000:C158:00000000:FFFFFFFF:Stop Cop 3 sprite
-:jumpcoat:00000000:C15C:00000000:FFFFFFFF:Stop Cop 4 sprite
-:jumpcoat:00000000:C150:00000000:FFFFFFFF:Stop Hat 1 sprite
-:jumpcoat:00000000:C154:00000000:FFFFFFFF:Stop Hat 2 sprite
-:jumpcoat:00000000:C14C:00000000:FFFFFFFF:Stop Gorilla sprite
-:jumpcoat:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
-:jumpcoat:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Jumping ]
 :jumping:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
