@@ -26181,31 +26181,31 @@
 :bonzeadv:000000A2:10D545:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Boogie Wings (Asia v1.5, 92.12.07) ]
-:boogwina:00000000:208045:00000099:FFFFFFFF:Infinite Credits
-:boogwina:00000000:2080C8:00000009:FFFFFFFF:Infinite Lives PL1
-:boogwina:00000000:208242:00000080:00000080:Invincibility PL1
-:boogwina:00010000:20823F:0000007E:FFFFFFFF:Invincibility PL1 (2/2)
-:boogwina:60000000:000000:00000000:00000000:[ If you are not in a Plane don't set Shot    ]
-:boogwina:60000000:000000:00000000:00000000:[ Power higher than 0 or it will cause the    ]
-:boogwina:60000000:000000:00000000:00000000:[ the game to RESET!!!                        ]
-:boogwina:00000100:208247:0000000F:FFFFFFFF:Select Shot Power PL1
-:boogwina:00000100:20823B:00000005:FFFFFFFF:Select Speed PL1
-:boogwina:00000000:208037:00000000:00000010:Rapid Fire PL1:Turn it OFF on name entry screen
-:boogwina:00000000:208255:00000001:FFFFFFFF:Auto Fire - Normal PL1
-:boogwina:00200000:208253:00000001:FFFFFFFF:Auto Fire - Special PL1
-:boogwina:00000000:2080E2:00000009:FFFFFFFF:Infinite Lives PL2
-:boogwina:00000000:208302:00000080:00000080:Invincibility PL2
-:boogwina:00010000:2082FF:0000007E:FFFFFFFF:Invincibility PL2 (2/2)
-:boogwina:60000000:000000:00000000:00000000:[ If you are not in a Plane don't set Shot    ]
-:boogwina:60000000:000000:00000000:00000000:[ Power higher than 0 or it will cause the    ]
-:boogwina:60000000:000000:00000000:00000000:[ the game to RESET!!!                        ]
-:boogwina:00000100:208307:0000000F:FFFFFFFF:Select Shot Power PL2
-:boogwina:00000100:2082FB:00000005:FFFFFFFF:Select Speed PL2
-:boogwina:00000000:208039:00000000:00000010:Rapid Fire PL2:Turn it OFF on name entry screen
-:boogwina:00000000:208315:00000002:FFFFFFFF:Auto Fire - Normal PL2
-:boogwina:00200000:208313:00000001:FFFFFFFF:Auto Fire - Special PL2
+:boogwinga:00000000:208045:00000099:FFFFFFFF:Infinite Credits
+:boogwinga:00000000:2080C8:00000009:FFFFFFFF:Infinite Lives PL1
+:boogwinga:00000000:208242:00000080:00000080:Invincibility PL1
+:boogwinga:00010000:20823F:0000007E:FFFFFFFF:Invincibility PL1 (2/2)
+:boogwinga:60000000:000000:00000000:00000000:[ If you are not in a Plane don't set Shot    ]
+:boogwinga:60000000:000000:00000000:00000000:[ Power higher than 0 or it will cause the    ]
+:boogwinga:60000000:000000:00000000:00000000:[ the game to RESET!!!                        ]
+:boogwinga:00000100:208247:0000000F:FFFFFFFF:Select Shot Power PL1
+:boogwinga:00000100:20823B:00000005:FFFFFFFF:Select Speed PL1
+:boogwinga:00000000:208037:00000000:00000010:Rapid Fire PL1:Turn it OFF on name entry screen
+:boogwinga:00000000:208255:00000001:FFFFFFFF:Auto Fire - Normal PL1
+:boogwinga:00200000:208253:00000001:FFFFFFFF:Auto Fire - Special PL1
+:boogwinga:00000000:2080E2:00000009:FFFFFFFF:Infinite Lives PL2
+:boogwinga:00000000:208302:00000080:00000080:Invincibility PL2
+:boogwinga:00010000:2082FF:0000007E:FFFFFFFF:Invincibility PL2 (2/2)
+:boogwinga:60000000:000000:00000000:00000000:[ If you are not in a Plane don't set Shot    ]
+:boogwinga:60000000:000000:00000000:00000000:[ Power higher than 0 or it will cause the    ]
+:boogwinga:60000000:000000:00000000:00000000:[ the game to RESET!!!                        ]
+:boogwinga:00000100:208307:0000000F:FFFFFFFF:Select Shot Power PL2
+:boogwinga:00000100:2082FB:00000005:FFFFFFFF:Select Speed PL2
+:boogwinga:00000000:208039:00000000:00000010:Rapid Fire PL2:Turn it OFF on name entry screen
+:boogwinga:00000000:208315:00000002:FFFFFFFF:Auto Fire - Normal PL2
+:boogwinga:00200000:208313:00000001:FFFFFFFF:Auto Fire - Special PL2
 
-; [ Boogie Wings (Euro v1.5, 92.12.07) ]
+; [ Boogie Wings (Europe v1.5, 92.12.07) ]
 :boogwing:00000000:208045:00000099:FFFFFFFF:Infinite Credits
 :boogwing:00000000:2080C8:00000009:FFFFFFFF:Infinite Lives PL1
 :boogwing:00000000:208242:00000080:00000080:Invincibility PL1
@@ -142767,7 +142767,7 @@
 :ragnagrd:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :ragnagrd:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Great Ragtime Show, The (Japan v1.5, 92.12.07) ]
+; [ The Great Ragtime Show (Japan v1.5, 92.12.07) ]
 :ragtime:00000000:20804E:00000099:FFFFFFFF:Infinite Credits
 :ragtime:00000000:2080C8:00000009:FFFFFFFF:Infinite Lives PL1
 :ragtime:00000000:208242:00000080:00000080:Invincibility PL1
@@ -203530,7 +203530,7 @@
 ;bombbee~=(geebee=geebeeg)
 ;bombjack2=bombjack
 ;bonzeadvo=bonzeadvu=bonzeadv=jigkmgri
-;boogwina=boogwing
+;boogwinga=boogwing
 ;bootcamp=combasc=combascb=combasct=combascj
 ;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
 ;bottom9=bottom9n~=mstadium
