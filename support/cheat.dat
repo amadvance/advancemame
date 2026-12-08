@@ -26141,33 +26141,33 @@
 :bonkadv:00000000:1059D0:00000000:00000010:Rapid Fire - Butt PL2
 :bonkadv:00000000:1059D0:00000000:00000020:Rapid Fire - Jump PL2:Enables long jump easy by springboard
 
-; [ Bonze Adventure (World, Older) ]
-:bonzeado:00000000:10F7B7:00000009:FFFFFFFF:Infinite Credits
-:bonzeado:000000A2:10CC42:00000050:FFFFFFFF:Infinite Time
-:bonzeado:00000000:10D5D5:00000002:FFFFFFFF:Invincibility
-:bonzeado:00000000:10CC35:00000005:FFFFFFFF:Always have Maximum fire speed
-:bonzeado:00000000:10CC37:00000008:FFFFFFFF:Always have Maximum bounce power
-:bonzeado:00000000:10CC3B:00000000:FFFFFFFF:Always have Blue bubble
-:bonzeado:00000000:10CC3F:00000004:FFFFFFFF:Always have Max. Red bubble size
-:bonzeado:00000000:10CC41:00000004:FFFFFFFF:Always have Max. Green bubble size
-:bonzeado:00000000:10CC3D:00000004:FFFFFFFF:Always have Max. Purple bubble size
-:bonzeado:000000A2:10D535:00000005:FFFFFFFF:Infinite Lives PL1
-:bonzeado:000000A2:10D545:00000005:FFFFFFFF:Infinite Lives PL2
+; [ Bonze Adventure (World) ]
+:bonzeadvo:00000000:10F7B7:00000009:FFFFFFFF:Infinite Credits
+:bonzeadvo:000000A2:10CC42:00000050:FFFFFFFF:Infinite Time
+:bonzeadvo:00000000:10D5D5:00000002:FFFFFFFF:Invincibility
+:bonzeadvo:00000000:10CC35:00000005:FFFFFFFF:Always have Maximum fire speed
+:bonzeadvo:00000000:10CC37:00000008:FFFFFFFF:Always have Maximum bounce power
+:bonzeadvo:00000000:10CC3B:00000000:FFFFFFFF:Always have Blue bubble
+:bonzeadvo:00000000:10CC3F:00000004:FFFFFFFF:Always have Max. Red bubble size
+:bonzeadvo:00000000:10CC41:00000004:FFFFFFFF:Always have Max. Green bubble size
+:bonzeadvo:00000000:10CC3D:00000004:FFFFFFFF:Always have Max. Purple bubble size
+:bonzeadvo:000000A2:10D535:00000005:FFFFFFFF:Infinite Lives PL1
+:bonzeadvo:000000A2:10D545:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Bonze Adventure (US) ]
-:bonzeadu:00000000:10F7B7:00000009:FFFFFFFF:Infinite Credits
-:bonzeadu:000000A2:10CC42:00000050:FFFFFFFF:Infinite Time
-:bonzeadu:00000000:10D5D5:00000002:FFFFFFFF:Invincibility
-:bonzeadu:00000000:10CC35:00000005:FFFFFFFF:Always have Maximum fire speed
-:bonzeadu:00000000:10CC37:00000008:FFFFFFFF:Always have Maximum bounce power
-:bonzeadu:00000000:10CC3B:00000000:FFFFFFFF:Always have Blue bubble
-:bonzeadu:00000000:10CC3F:00000004:FFFFFFFF:Always have Max. Red bubble size
-:bonzeadu:00000000:10CC41:00000004:FFFFFFFF:Always have Max. Green bubble size
-:bonzeadu:00000000:10CC3D:00000004:FFFFFFFF:Always have Max. Purple bubble size
-:bonzeadu:000000A2:10D535:00000005:FFFFFFFF:Infinite Lives PL1
-:bonzeadu:000000A2:10D545:00000005:FFFFFFFF:Infinite Lives PL2
+; [ Bonze Adventure (US, rev 1) ]
+:bonzeadvu:00000000:10F7B7:00000009:FFFFFFFF:Infinite Credits
+:bonzeadvu:000000A2:10CC42:00000050:FFFFFFFF:Infinite Time
+:bonzeadvu:00000000:10D5D5:00000002:FFFFFFFF:Invincibility
+:bonzeadvu:00000000:10CC35:00000005:FFFFFFFF:Always have Maximum fire speed
+:bonzeadvu:00000000:10CC37:00000008:FFFFFFFF:Always have Maximum bounce power
+:bonzeadvu:00000000:10CC3B:00000000:FFFFFFFF:Always have Blue bubble
+:bonzeadvu:00000000:10CC3F:00000004:FFFFFFFF:Always have Max. Red bubble size
+:bonzeadvu:00000000:10CC41:00000004:FFFFFFFF:Always have Max. Green bubble size
+:bonzeadvu:00000000:10CC3D:00000004:FFFFFFFF:Always have Max. Purple bubble size
+:bonzeadvu:000000A2:10D535:00000005:FFFFFFFF:Infinite Lives PL1
+:bonzeadvu:000000A2:10D545:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Bonze Adventure (World, Newer) ]
+; [ Bonze Adventure (World, rev 1) ]
 :bonzeadv:00000000:10F7B7:00000009:FFFFFFFF:Infinite Credits
 :bonzeadv:000000A2:10CC42:00000050:FFFFFFFF:Infinite Time
 :bonzeadv:00000000:10D5D5:00000002:FFFFFFFF:Invincibility
@@ -70934,7 +70934,7 @@
 :jgakuen:00000001:1FAF0014:00000003:FFFFFFFF:Unlock Secret Factor (NVRAM):You need to reset the game to see any effect after you've set it. Enable to select all characters and free selection mode
 :jgakuen:00000001:1FAF0014:00000000:FFFFFFFF:Lock Secret Factor (NVRAM):You need to reset the game to see any effect after you've set it
 
-; [ Jigoku Meguri (Japan) ]
+; [ Jigoku Meguri (Japan, rev 1) ]
 :jigkmgri:00000000:10F7B7:00000009:FFFFFFFF:Infinite Credits
 :jigkmgri:000000A2:10CC42:00000050:FFFFFFFF:Infinite Time
 :jigkmgri:00000000:10D5D5:00000002:FFFFFFFF:Invincibility
@@ -203529,7 +203529,7 @@
 ;boggy84~=(fastfred=flyboy=flyboyb)~=(jumpcoas=jumpcoat)
 ;bombbee~=(geebee=geebeeg)
 ;bombjack2=bombjack
-;bonzeado=bonzeadu=bonzeadv=jigkmgri
+;bonzeadvo=bonzeadvu=bonzeadv=jigkmgri
 ;boogwina=boogwing
 ;bootcamp=combasc=combascb=combasct=combascj
 ;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
