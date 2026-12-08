@@ -5586,7 +5586,7 @@ const game_driver * const drivers[] =
 	DRIVER( strtdriv )	/* 136091 (proto) */
 	/* Hard Drivin' Airbourne */
 	DRIVER( hdrivair )	/* 136098 (proto) */
-	DRIVER( hdrivaip )	/* 136098 (proto) */
+	DRIVER( hdrivair0 )	/* 136098 (proto) */
 
 	/* later Atari games */
 
