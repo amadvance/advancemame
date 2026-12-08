@@ -711,8 +711,8 @@ const game_driver * const drivers[] =
 
 	/* Namco System 1 games */
 	DRIVER( shadowld )	/* (c) 1987 */
-	DRIVER( youkaidk )	/* (c) 1987 (Japan new version) */
-	DRIVER( yokaidko )	/* (c) 1987 (Japan old version) */
+	DRIVER( youkaidk2 )	/* (c) 1987 (Japan new version) */
+	DRIVER( youkaidk1 )	/* (c) 1987 (Japan old version) */
 	DRIVER( dspirit )	/* (c) 1987 new version */
 	DRIVER( dspirit1 )	/* (c) 1987 old version */
 	DRIVER( blazer )	/* (c) 1987 (Japan) */
