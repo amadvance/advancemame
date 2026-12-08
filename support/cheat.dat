@@ -5498,6 +5498,21 @@
 :penta:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
 :penta:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
 
+; [ Phraze Craze (6221-40, U5-3A, Expanded Questions) ]
+:phrcraze:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:phrcraze:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Pipe Dream (World) ]
 :pipedrm:00000000:8603:00000009:FFFFFFFF:Infinite Credits
 :pipedrm:00000000:950F:00000001:FFFFFFFF:Stop 'Hurry' warning:Stops the annoying pause and the frozen controls
@@ -131904,21 +131919,6 @@
 :phozon:00010000:1835:000000CA:FFFFFFFF:Invincibility (5/7)
 :phozon:00010000:1836:0000008A:FFFFFFFF:Invincibility (6/7)
 :phozon:00010000:1837:0000005D:FFFFFFFF:Invincibility (7/7)
-
-; [ Phraze Craze ]
-:phrcraze:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:phrcraze:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Phraze Craze (Sex Kit) ]
 :phrcrazs:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
