@@ -1371,6 +1371,7 @@ const game_driver * const drivers[] =
 	DRIVER( dotrone )	/* (c) 1983 */
 	DRIVER( nflfoot )	/* (c) 1983 + laserdisk */
 	DRIVER( demoderb )	/* (c) 1984 */
+	DRIVER( demoderbc )	/* (c) 1984 */
 	DRIVER( demoderm )	/* (c) 1984 */
 	DRIVER( sarge )		/* (c) 1985 */
 	DRIVER( rampage )	/* (c) 1986 */
