@@ -6142,6 +6142,16 @@
 :spacefevo2:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
 :spacefevo2:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Speed Up (version 2.20, checksum 2037) ]
+:speedup:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:speedup:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Spiker (6/9/86) ]
 :spiker:00000901:02FE:00000011:FFFFFFFF:Select Score PL1
 :spiker:00000901:032C:00000011:FFFFFFFF:Select Score PL2
@@ -170911,16 +170921,6 @@
 :speedspn:00000001:B124:0000000B:FFFFFFFF:Score = 11 Now! PL2
 :speedspn:00000001:B124:00000000:FFFFFFFF:Score = 0 Now! PL2
 :speedspn:00000101:B124:00000015:FFFFFFFF:Select Score PL2
-
-; [ Speed Up ]
-:speedup:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:speedup:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Super Eagle Shot ]
 :speglsht:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
