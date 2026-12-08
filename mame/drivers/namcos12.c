@@ -1467,7 +1467,7 @@ MACHINE_RESET( namcos12 )
 		strcmp( Machine->gamedrv->name, "pacapp" ) == 0 ||
 		strcmp( Machine->gamedrv->name, "pacappsp" ) == 0 ||
 		strcmp( Machine->gamedrv->name, "pacapp2" ) == 0 ||
-		strcmp( Machine->gamedrv->name, "tenkomoj" ) == 0 ||
+		strcmp( Machine->gamedrv->name, "tenkomorja1" ) == 0 ||
 		strcmp( Machine->gamedrv->name, "tenkomor" ) == 0 ||
 		strcmp( Machine->gamedrv->name, "ptblank2" ) == 0 ||
 		strcmp( Machine->gamedrv->name, "ghlpanic" ) == 0 ||
@@ -3014,7 +3014,7 @@ ROM_START( tenkomor )
 	ROM_LOAD( "tkm1wave1.1",  0x0800000, 0x800000, CRC(7567796b) SHA1(99e4b867477da2ccddfa9bebc4be84adc5cba53c) )
 ROM_END
 
-ROM_START( tenkomoj )
+ROM_START( tenkomorja1 )
 	ROM_REGION32_LE( 0x00400000, REGION_USER1, 0 ) /* main prg */
 	ROM_LOAD16_BYTE( "tkm1vera.2e",  0x000000, 0x200000, CRC(d4c89229) SHA1(aba6686eef924868b3bd2142fd073303fe9c4042) )
 	ROM_LOAD16_BYTE( "tkm1vera.2j",  0x000001, 0x200000, CRC(a6bfcaf4) SHA1(55dfa65e07a63a413f6eb47084e60b4fc32bcde5) )
@@ -3162,8 +3162,8 @@ GAME( 1998, sws98, 0, sws98_crop, namcos12, sws98_crop, ROT0, "Namco", "Super Wo
 GAME( 1998, aplarail, 0, ns12, aplarail, namcos12, ROT0, "Namco / Tomy", "Attack Pla Rail (Japan, AP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1998, mdhorse,   0,        mdhorse_crop,   namcos12, mdhorse_crop, ROT0, "Namco",         "Derby Quiz My Dream Horse (MDH1/VER.A2)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC035 */
 GAME( 1998, technodr, 0, technodr_crop, technodr, technodr_crop, ROT0, "Namco", "Techno Drive (Japan, TH1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1998, tenkomor,  0,        tenkomor_crop,   namcos12, tenkomor_crop, ROT90, "Namco",        "Tenkomori Shooting (TKM2/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC036 */
-GAME( 1998, tenkomoj,  tenkomor, tenkomor_crop,   namcos12, tenkomor_crop, ROT90, "Namco",        "Tenkomori Shooting (TKM1/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC036 */
+GAME( 1998, tenkomor,  0,        tenkomor_crop,   namcos12, tenkomor_crop, ROT90, "Namco",        "Tenkomori Shooting (World, TKM2/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC036 */
+GAME( 1998, tenkomorja1, tenkomor, tenkomor_crop,   namcos12, tenkomor_crop, ROT90, "Namco",        "Tenkomori Shooting (Japan, TKM1/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC036 */
 GAME( 1998, fgtlayer,  0,        coh700,   namcos12, namcos12, ROT0, "Arika/Namco",   "Fighting Layer (Asia, FTL3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC037 */
 GAME( 1998, fgtlayerja, fgtlayer, coh700,   namcos12, namcos12, ROT0, "Arika/Namco",   "Fighting Layer (Japan, FTL0/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC037 */
 GAME( 1999, pacapp,    0,        pacapp,   namcos12, namcos12, ROT0, "Produce/Namco", "Paca Paca Passion (PPP1/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* KC038 */
