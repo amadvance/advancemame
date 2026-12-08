@@ -1670,7 +1670,7 @@ const game_driver * const drivers[] =
 	DRIVER( fgoal )		/*     (c) 1979 Taito Corporation */
 	DRIVER( fgoala )	/*     (c) 1979 Taito Corporation */
 	DRIVER( crbaloon )	/* CL  (c) 1980 Taito Corporation */
-	DRIVER( crbalon2 )	/* CL  (c) 1980 Taito Corporation */
+	DRIVER( crbaloon2 )	/* CL  (c) 1980 Taito Corporation */
 	DRIVER( sbowling )	/* KB  (c) 1982 Taito Corporation */
 	DRIVER( grchamp )	/* GM  (c) 1981 Taito Corporation */
 	DRIVER( marinedt )	/* ??? (c) 1981 Taito Corporation */
