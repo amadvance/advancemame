@@ -51141,15 +51141,15 @@
 :dorunrun:00010084:2D20:000000A0:FFFFFFFF:Invincibility (2/2)
 
 ; [ Dottori Kun (old version) ]
-:dotriku2:00000000:86CE:00000000:00000001:Invincibility
-:dotriku2:00000001:860B:00000000:FFFFFFFF:Finish this Level Now!
-:dotriku2:60000000:0000:00000000:00000000:[The Select next level      ]
-:dotriku2:60000000:0000:00000000:00000000:[(display) cheat is cosmetic]
-:dotriku2:60000000:0000:00000000:00000000:[only after level 11 the    ]
-:dotriku2:60000000:0000:00000000:00000000:[gets no harder only the    ]
-:dotriku2:60000000:0000:00000000:00000000:[displayed number increases!]
-:dotriku2:00000303:86CC:0000000A:FFFFFFFF:Select next level (actual)
-:dotriku2:00000903:86CD:00000098:FFFFFFFF:Select next level (display)
+:dotrikun2:00000000:86CE:00000000:00000001:Invincibility
+:dotrikun2:00000001:860B:00000000:FFFFFFFF:Finish this Level Now!
+:dotrikun2:60000000:0000:00000000:00000000:[The Select next level      ]
+:dotrikun2:60000000:0000:00000000:00000000:[(display) cheat is cosmetic]
+:dotrikun2:60000000:0000:00000000:00000000:[only after level 11 the    ]
+:dotrikun2:60000000:0000:00000000:00000000:[gets no harder only the    ]
+:dotrikun2:60000000:0000:00000000:00000000:[displayed number increases!]
+:dotrikun2:00000303:86CC:0000000A:FFFFFFFF:Select next level (actual)
+:dotrikun2:00000903:86CD:00000098:FFFFFFFF:Select next level (display)
 
 ; [ Dottori Kun (new version) ]
 :dotrikun:00000000:86CE:00000000:00000001:Invincibility

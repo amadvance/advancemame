@@ -3789,7 +3789,7 @@ const game_driver * const drivers[] =
 	DRIVER( suprloco )	/* (c) 1982 Sega */
 	DRIVER( suprlocoo )	/* (c) 1982 Sega */
 	DRIVER( dotrikun )	/* cabinet test board */
-	DRIVER( dotriku2 )	/* cabinet test board */
+	DRIVER( dotrikun2 )	/* cabinet test board */
 	DRIVER( spcpostn )	/* (c) 1986 Sega / Nasco" */
 	DRIVER( angelkds )	/* 833-6599 (c) 1988 Sega / Nasco? */
 	DRIVER( calorie )	/* (c) 1986 Sega */
