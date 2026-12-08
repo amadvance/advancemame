@@ -1831,6 +1831,17 @@
 :40love:00000001:8546:00000000:FFFFFFFF:"Game" Score = 0 Now! CPU
 :40love:00000001:8546:00000003:FFFFFFFF:"Game" Score = 30 Now! CPU
 
+; [ Air Inferno (World) ]
+:ainferno:00000000:0C0011:00000009:FFFFFFFF:Infinite Credits
+:ainferno:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:ainferno:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ American Poker II (bootleg, set 2) ]
 :ampkr2b2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :ampkr2b2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -5738,17 +5749,6 @@
 :agressb:00000000:1D7003:00000003:FFFFFFFF:Infinite Lives PL1
 :agressb:00000000:1D7005:00000003:FFFFFFFF:Infinite Lives PL2
 :agressb:00000000:1D401F:00000099:FFFFFFFF:Infinite Time (VS Game Only)
-
-; [ Air Inferno (US) ]
-:ainferno:00000000:0C0011:00000009:FFFFFFFF:Infinite Credits
-:ainferno:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:ainferno:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Air Attack ]
 :airattck:00000000:B9003:00000063:FFFFFFFF:Infinite Credits
