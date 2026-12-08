@@ -5742,6 +5742,21 @@
 :pipedrmj:00000001:80EF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL2
 :pipedrmj:00000001:80EF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL2
 
+; [ The Pit Boss (2214-07, U5-0A) ]
+:pitboss:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:pitboss:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Pit & Run - F-1 Race (rev 1) ]
 :pitnrun:00000000:8073:00000009:FFFFFFFF:Infinite Credits
 :pitnrun:00100000:84C1:00000000:FFFFFFFF:Infinite Time
@@ -132292,21 +132307,6 @@
 :pistoldm:00000301:0313:00000015:FFFFFFFF:Select current round
 :pistoldm:60000000:0000:00000000:00000000:[                           ]
 :pistoldm:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
-
-; [ Pit Boss ]
-:pitboss:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:pitboss:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Pitfall II ]
 :pitfall2:00000024:C461:0000003B:FFFFFFFF:Infinite Time
