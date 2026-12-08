@@ -70612,26 +70612,26 @@
 :jackpool:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Jack Rabbit (set 2) ]
-:jackrab2:00000001:7441:00000000:FFFFFFFF:Finish this Round Now!:Works on Counter Rounds (Rounds 1 + 3). Round 2 requires you to get to one of the two carrots at the end of the round.
-:jackrab2:20800000:322B:000000C3:FFFFFFFF:Invincibility:You can still die by jumping off cliffs/platforms into the water on Rounds 2 & 3 though. The farmer may still VERY VERY occasionally kill you.
-:jackrab2:20810000:8A88:000000C9:FFFFFFFF:Invincibility (2/6):Part 1 & 2 Protection against the farmer
-:jackrab2:20810000:8A3B:0000003A:FFFFFFFF:Invincibility (3/6):Protection against the Bear with the umbrella like sprite
-:jackrab2:20810000:84E3:000000C9:FFFFFFFF:Invincibility (4/6):Protection against falling down Holes (and other Bad Squares)
-:jackrab2:20E10000:5528:00C33255:FFFFFFFF:Invincibility (5/6):Protection against the Snake
-:jackrab2:20810000:97FE:000000C3:FFFFFFFF:Invincibility (6/6):Protection against the Round 3 Balls
-:jackrab2:00000000:7277:00000006:FFFFFFFF:Infinite Lives PL1
-:jackrab2:00000000:7278:00000006:FFFFFFFF:Infinite Lives PL2
+:jackrabt2:00000001:7441:00000000:FFFFFFFF:Finish this Round Now!:Works on Counter Rounds (Rounds 1 + 3). Round 2 requires you to get to one of the two carrots at the end of the round.
+:jackrabt2:20800000:322B:000000C3:FFFFFFFF:Invincibility:You can still die by jumping off cliffs/platforms into the water on Rounds 2 & 3 though. The farmer may still VERY VERY occasionally kill you.
+:jackrabt2:20810000:8A88:000000C9:FFFFFFFF:Invincibility (2/6):Part 1 & 2 Protection against the farmer
+:jackrabt2:20810000:8A3B:0000003A:FFFFFFFF:Invincibility (3/6):Protection against the Bear with the umbrella like sprite
+:jackrabt2:20810000:84E3:000000C9:FFFFFFFF:Invincibility (4/6):Protection against falling down Holes (and other Bad Squares)
+:jackrabt2:20E10000:5528:00C33255:FFFFFFFF:Invincibility (5/6):Protection against the Snake
+:jackrabt2:20810000:97FE:000000C3:FFFFFFFF:Invincibility (6/6):Protection against the Round 3 Balls
+:jackrabt2:00000000:7277:00000006:FFFFFFFF:Infinite Lives PL1
+:jackrabt2:00000000:7278:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Jack Rabbit (special) ]
-:jackrabs:00000001:7441:00000000:FFFFFFFF:Finish this Round Now!:Works on Counter Rounds (Rounds 1 + 3). Round 2 requires you to get to one of the two carrots at the end of the round.
-:jackrabs:20800000:322B:000000C3:FFFFFFFF:Invincibility:You can still die by jumping off cliffs/platforms into the water on Rounds 2 & 3 though. The farmer may still VERY VERY occasionally kill you.
-:jackrabs:20810000:8A8B:000000C9:FFFFFFFF:Invincibility (2/6):Part 1 & 2 Protection against the farmer
-:jackrabs:20810000:8A3E:0000003A:FFFFFFFF:Invincibility (3/6):Protection against the Bear with the umbrella like sprite
-:jackrabs:20810000:84DC:000000C9:FFFFFFFF:Invincibility (4/6):Protection against falling down Holes (and other Bad Squares)
-:jackrabs:20E10000:5528:00C33255:FFFFFFFF:Invincibility (5/6):Protection against the Snake
-:jackrabs:20810000:9801:000000C3:FFFFFFFF:Invincibility (6/6):Protection against the Round 3 Balls
-:jackrabs:00000000:7277:00000006:FFFFFFFF:Infinite Lives PL1
-:jackrabs:00000000:7278:00000006:FFFFFFFF:Infinite Lives PL2
+:jackrabts:00000001:7441:00000000:FFFFFFFF:Finish this Round Now!:Works on Counter Rounds (Rounds 1 + 3). Round 2 requires you to get to one of the two carrots at the end of the round.
+:jackrabts:20800000:322B:000000C3:FFFFFFFF:Invincibility:You can still die by jumping off cliffs/platforms into the water on Rounds 2 & 3 though. The farmer may still VERY VERY occasionally kill you.
+:jackrabts:20810000:8A8B:000000C9:FFFFFFFF:Invincibility (2/6):Part 1 & 2 Protection against the farmer
+:jackrabts:20810000:8A3E:0000003A:FFFFFFFF:Invincibility (3/6):Protection against the Bear with the umbrella like sprite
+:jackrabts:20810000:84DC:000000C9:FFFFFFFF:Invincibility (4/6):Protection against falling down Holes (and other Bad Squares)
+:jackrabts:20E10000:5528:00C33255:FFFFFFFF:Invincibility (5/6):Protection against the Snake
+:jackrabts:20810000:9801:000000C3:FFFFFFFF:Invincibility (6/6):Protection against the Round 3 Balls
+:jackrabts:00000000:7277:00000006:FFFFFFFF:Infinite Lives PL1
+:jackrabts:00000000:7278:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Jack Rabbit (set 1) ]
 :jackrabt:00000001:7441:00000000:FFFFFFFF:Finish this Round Now!:Works on Counter Rounds (Rounds 1 + 3). Round 2 requires you to get to one of the two carrots at the end of the round.
@@ -203957,7 +203957,7 @@
 ;invrvngedu=invrvnge
 ;jack=jack2=jack3=treahunt
 ;jackal=jackalj=topgunbl=topgunr
-;jackrab2=jackrabs=jackrabt
+;jackrabt2=jackrabts=jackrabt
 ;jailbrek=manhatan
 ;jchan=jchana~jchan2
 ;jgakuen=rvschoola=rvschool

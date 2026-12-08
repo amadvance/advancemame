@@ -6443,8 +6443,8 @@ const game_driver * const drivers[] =
 	DRIVER( catnmousa )	/* (c) 1982 */
 	DRIVER( monymony )	/* (c) 1983 */
 	DRIVER( jackrabt )	/* (c) 1984 */
-	DRIVER( jackrab2 )	/* (c) 1984 */
-	DRIVER( jackrabs )	/* (c) 1984 */
+	DRIVER( jackrabt2 )	/* (c) 1984 */
+	DRIVER( jackrabts )	/* (c) 1984 */
 
 	/* UPL games */
 	DRIVER( mouser )	/* UPL-83001 (c) 1983 */
