@@ -1620,7 +1620,7 @@ const game_driver * const drivers[] =
 
 	/* Taito "Qix hardware" games */
 	DRIVER( qix )		/* LK  (c) 1981 Taito America Corporation */
-	DRIVER( qixa )		/* LK  (c) 1981 Taito America Corporation */
+	DRIVER( qixo )		/* LK  (c) 1981 Taito America Corporation */
 	DRIVER( qixb )		/* LK  (c) 1981 Taito America Corporation */
 	DRIVER( qix2 )		/* ??  (c) 1981 Taito America Corporation */
 	DRIVER( sdungeon )	/* SD  (c) 1981 Taito America Corporation */
