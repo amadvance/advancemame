@@ -2416,7 +2416,7 @@ const game_driver * const drivers[] =
 	DRIVER( pwrinst2a )	/* (c) 1994 Atlus */
 	DRIVER( pwrinst2j )	/* (c) 1994 Atlus */
 	DRIVER( plegends )	/* (c) 1994 Atlus */
-	DRIVER( plegendj )	/* (c) 1994 Atlus */
+	DRIVER( plegendsj )	/* (c) 1994 Atlus */
 	DRIVER( mazinger )	/* (c) 1994 Banpresto (country is in EEPROM) */
 	DRIVER( donpachi )	/* (c) 1995 Atlus/Cave */
 	DRIVER( donpachij )	/* (c) 1995 Atlus/Cave */
