@@ -5173,6 +5173,7 @@ const game_driver * const drivers[] =
 	DRIVER( gijoeu )	/* GX069 (c) 1991 (US) */
 	DRIVER( gijoej )	/* GX069 (c) 1991 (Japan) */
 	DRIVER( thndrx2 )	/* GX073 (c) 1991 (Japan) */
+	DRIVER( thndrx2j )	/* GX073 (c) 1991 (Japan) */
 	DRIVER( thndrx2a )	/* GX073 (c) 1991 (Asia) */
 	DRIVER( prmrsocr )	/* GX101 (c) 1993 (Europe) */
 	DRIVER( prmrsocj )	/* GX101 (c) 1993 (Japan) */
