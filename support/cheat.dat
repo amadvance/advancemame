@@ -181681,6 +181681,74 @@
 :tron4:00000000:C422:00000003:FFFFFFFF:Start on Level 4
 :tron4:00000000:C422:00000004:FFFFFFFF:Start on Level 5
 
+; [ Turtle Ship (North America) ]
+:turtship:00000000:C085:00000009:FFFFFFFF:Infinite Slow Time
+:turtship:00000000:C084:00000001:FFFFFFFF:Enemies' Speed is Slow
+:turtship:00000001:C084:00000000:FFFFFFFF:Enemies' Speed is Normal
+:turtship:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:turtship:60000000:0000:00000000:00000000:[enable an alternate        ]
+:turtship:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+:turtship:00000000:C016:00000003:FFFFFFFF:Infinite Lives PL1
+:turtship:00000000:C080:00000001:00000001:Invincibility PL1
+:turtship:00010000:D005:00000013:00000013:Infinite Missiles PL1
+:turtship:00010000:D005:00000000:0000000C:Infinite Missiles PL1 (2/2)
+:turtship:00000000:D005:000000E0:000000E0:Infinite Thunders PL1
+:turtship:00000000:D004:00000002:00000002:Always have the missiles PL1
+:turtship:00000000:D004:00000004:00000004:Always have the thunders PL1
+:turtship:00000000:D004:00000001:00000001:Always have the sideways PL1
+:turtship:00000000:D004:00000010:00000010:Always have the power firePL1
+:turtship:00000001:D004:00000002:00000002:Get the missiles Now! PL1
+:turtship:00000001:D004:00000004:00000004:Get the thunders Now! PL1
+:turtship:00000001:D004:00000001:00000001:Get the sideways Now! PL1
+:turtship:00000001:D004:00000010:00000010:Get the power fire Now! PL1
+:turtship:00000000:C017:00000003:FFFFFFFF:Infinite Lives PL2
+:turtship:00000000:C080:00000002:00000002:Invincibility PL2
+:turtship:00010000:D085:00000013:00000013:Infinite Missiles PL2
+:turtship:00010000:D085:00000000:0000000C:Infinite Missiles PL2 (2/2)
+:turtship:00000000:D085:000000E0:000000E0:Infinite Thunders PL2
+:turtship:00000000:D084:00000002:00000002:Always have the missiles PL2
+:turtship:00000000:D084:00000004:00000004:Always have the thunders PL2
+:turtship:00000000:D084:00000001:00000001:Always have the sideways PL2
+:turtship:00000000:D084:00000010:00000010:Always have the power firePL2
+:turtship:00000001:D084:00000002:00000002:Get the missiles Now! PL2
+:turtship:00000001:D084:00000004:00000004:Get the thunders Now! PL2
+:turtship:00000001:D084:00000001:00000001:Get the sideways Now! PL2
+:turtship:00000001:D084:00000010:00000010:Get the power fire Now! PL2
+
+; [ Turtle Ship (Korea) ]
+:turtshipk:00000000:C085:00000009:FFFFFFFF:Infinite Slow Time
+:turtshipk:00000000:C084:00000001:FFFFFFFF:Enemies' Speed is Slow
+:turtshipk:00000001:C084:00000000:FFFFFFFF:Enemies' Speed is Normal
+:turtshipk:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:turtshipk:60000000:0000:00000000:00000000:[enable an alternate        ]
+:turtshipk:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+:turtshipk:00000000:C016:00000003:FFFFFFFF:Infinite Lives PL1
+:turtshipk:00000000:C080:00000001:00000001:Invincibility PL1
+:turtshipk:00010000:D005:00000013:00000013:Infinite Missiles PL1
+:turtshipk:00010000:D005:00000000:0000000C:Infinite Missiles PL1 (2/2)
+:turtshipk:00000000:D005:000000E0:000000E0:Infinite Thunders PL1
+:turtshipk:00000000:D004:00000002:00000002:Always have the missiles PL1
+:turtshipk:00000000:D004:00000004:00000004:Always have the thunders PL1
+:turtshipk:00000000:D004:00000001:00000001:Always have the sideways PL1
+:turtshipk:00000000:D004:00000010:00000010:Always have the power firePL1
+:turtshipk:00000001:D004:00000002:00000002:Get the missiles Now! PL1
+:turtshipk:00000001:D004:00000004:00000004:Get the thunders Now! PL1
+:turtshipk:00000001:D004:00000001:00000001:Get the sideways Now! PL1
+:turtshipk:00000001:D004:00000010:00000010:Get the power fire Now! PL1
+:turtshipk:00000000:C017:00000003:FFFFFFFF:Infinite Lives PL2
+:turtshipk:00000000:C080:00000002:00000002:Invincibility PL2
+:turtshipk:00010000:D085:00000013:00000013:Infinite Missiles PL2
+:turtshipk:00010000:D085:00000000:0000000C:Infinite Missiles PL2 (2/2)
+:turtshipk:00000000:D085:000000E0:000000E0:Infinite Thunders PL2
+:turtshipk:00000000:D084:00000002:00000002:Always have the missiles PL2
+:turtshipk:00000000:D084:00000004:00000004:Always have the thunders PL2
+:turtshipk:00000000:D084:00000001:00000001:Always have the sideways PL2
+:turtshipk:00000000:D084:00000010:00000010:Always have the power firePL2
+:turtshipk:00000001:D084:00000002:00000002:Get the missiles Now! PL2
+:turtshipk:00000001:D084:00000004:00000004:Get the thunders Now! PL2
+:turtshipk:00000001:D084:00000001:00000001:Get the sideways Now! PL2
+:turtshipk:00000001:D084:00000010:00000010:Get the power fire Now! PL2
+
 ; [ Tecmo World Cup Millennium (JAPAN) ]
 :twcupmil:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :twcupmil:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -187332,74 +187400,6 @@
 :turtles:00000000:8630:00000009:FFFFFFFF:Infinite Lives
 :turtles:00000000:8637:00000063:FFFFFFFF:Infinite Bombs
 :turtles:20800000:2B5D:00000000:FFFFFFFF:Invincibility
-
-; [ Turtle Ship (Korea) ]
-:turtshik:00000000:C085:00000009:FFFFFFFF:Infinite Slow Time
-:turtshik:00000000:C084:00000001:FFFFFFFF:Enemies' Speed is Slow
-:turtshik:00000001:C084:00000000:FFFFFFFF:Enemies' Speed is Normal
-:turtshik:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:turtshik:60000000:0000:00000000:00000000:[enable an alternate        ]
-:turtshik:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-:turtshik:00000000:C016:00000003:FFFFFFFF:Infinite Lives PL1
-:turtshik:00000000:C080:00000001:00000001:Invincibility PL1
-:turtshik:00010000:D005:00000013:00000013:Infinite Missiles PL1
-:turtshik:00010000:D005:00000000:0000000C:Infinite Missiles PL1 (2/2)
-:turtshik:00000000:D005:000000E0:000000E0:Infinite Thunders PL1
-:turtshik:00000000:D004:00000002:00000002:Always have the missiles PL1
-:turtshik:00000000:D004:00000004:00000004:Always have the thunders PL1
-:turtshik:00000000:D004:00000001:00000001:Always have the sideways PL1
-:turtshik:00000000:D004:00000010:00000010:Always have the power firePL1
-:turtshik:00000001:D004:00000002:00000002:Get the missiles Now! PL1
-:turtshik:00000001:D004:00000004:00000004:Get the thunders Now! PL1
-:turtshik:00000001:D004:00000001:00000001:Get the sideways Now! PL1
-:turtshik:00000001:D004:00000010:00000010:Get the power fire Now! PL1
-:turtshik:00000000:C017:00000003:FFFFFFFF:Infinite Lives PL2
-:turtshik:00000000:C080:00000002:00000002:Invincibility PL2
-:turtshik:00010000:D085:00000013:00000013:Infinite Missiles PL2
-:turtshik:00010000:D085:00000000:0000000C:Infinite Missiles PL2 (2/2)
-:turtshik:00000000:D085:000000E0:000000E0:Infinite Thunders PL2
-:turtshik:00000000:D084:00000002:00000002:Always have the missiles PL2
-:turtshik:00000000:D084:00000004:00000004:Always have the thunders PL2
-:turtshik:00000000:D084:00000001:00000001:Always have the sideways PL2
-:turtshik:00000000:D084:00000010:00000010:Always have the power firePL2
-:turtshik:00000001:D084:00000002:00000002:Get the missiles Now! PL2
-:turtshik:00000001:D084:00000004:00000004:Get the thunders Now! PL2
-:turtshik:00000001:D084:00000001:00000001:Get the sideways Now! PL2
-:turtshik:00000001:D084:00000010:00000010:Get the power fire Now! PL2
-
-; [ Turtle Ship (Japan) ]
-:turtship:00000000:C085:00000009:FFFFFFFF:Infinite Slow Time
-:turtship:00000000:C084:00000001:FFFFFFFF:Enemies' Speed is Slow
-:turtship:00000001:C084:00000000:FFFFFFFF:Enemies' Speed is Normal
-:turtship:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:turtship:60000000:0000:00000000:00000000:[enable an alternate        ]
-:turtship:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-:turtship:00000000:C016:00000003:FFFFFFFF:Infinite Lives PL1
-:turtship:00000000:C080:00000001:00000001:Invincibility PL1
-:turtship:00010000:D005:00000013:00000013:Infinite Missiles PL1
-:turtship:00010000:D005:00000000:0000000C:Infinite Missiles PL1 (2/2)
-:turtship:00000000:D005:000000E0:000000E0:Infinite Thunders PL1
-:turtship:00000000:D004:00000002:00000002:Always have the missiles PL1
-:turtship:00000000:D004:00000004:00000004:Always have the thunders PL1
-:turtship:00000000:D004:00000001:00000001:Always have the sideways PL1
-:turtship:00000000:D004:00000010:00000010:Always have the power firePL1
-:turtship:00000001:D004:00000002:00000002:Get the missiles Now! PL1
-:turtship:00000001:D004:00000004:00000004:Get the thunders Now! PL1
-:turtship:00000001:D004:00000001:00000001:Get the sideways Now! PL1
-:turtship:00000001:D004:00000010:00000010:Get the power fire Now! PL1
-:turtship:00000000:C017:00000003:FFFFFFFF:Infinite Lives PL2
-:turtship:00000000:C080:00000002:00000002:Invincibility PL2
-:turtship:00010000:D085:00000013:00000013:Infinite Missiles PL2
-:turtship:00010000:D085:00000000:0000000C:Infinite Missiles PL2 (2/2)
-:turtship:00000000:D085:000000E0:000000E0:Infinite Thunders PL2
-:turtship:00000000:D084:00000002:00000002:Always have the missiles PL2
-:turtship:00000000:D084:00000004:00000004:Always have the thunders PL2
-:turtship:00000000:D084:00000001:00000001:Always have the sideways PL2
-:turtship:00000000:D084:00000010:00000010:Always have the power firePL2
-:turtship:00000001:D084:00000002:00000002:Get the missiles Now! PL2
-:turtship:00000001:D084:00000004:00000004:Get the thunders Now! PL2
-:turtship:00000001:D084:00000001:00000001:Get the sideways Now! PL2
-:turtship:00000001:D084:00000010:00000010:Get the power fire Now! PL2
 
 ; [ Tutankham ]
 :tutankhm:00000000:8880:00000005:FFFFFFFF:Infinite Lives
@@ -204805,7 +204805,7 @@
 ;tturf=tturfbl=tturfu
 ;tunhunt=tunhuntc
 ;turbo=turboa=turbob
-;turtshik=turtship
+;turtshipk=turtship=turtshipj
 ;tutankhm=tutankst
 ;twotiger=twotigrc
 ;twcup94a=twrldc94     (twcup94a not working so untested)
