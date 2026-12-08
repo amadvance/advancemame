@@ -3941,7 +3941,7 @@ tubeit:
 ;********************************************************************************
 
 ;******(moon cresta (nichibutsu, old rev))
-mooncrsa:
+mooncrsto:
 0:8042:54:00:24
 0:804f:1:50:50
 
@@ -8495,7 +8495,7 @@ moonal2b:
 mooncrgx:
 0:4042:54:00:24
 
-mooncrsg:
+mooncrstg:
 0:8045:54:00:24
 
 moonqsr:
