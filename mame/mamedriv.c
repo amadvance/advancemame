@@ -608,8 +608,9 @@ const game_driver * const drivers[] =
 	DRIVER( commsega )	/* (c) 1983 Sega */
 	/* the following ones all have a custom I/O chip */
 	DRIVER( bosco )		/* (c) 1981 */
-	DRIVER( boscoo )	/* (c) 1981 */
-	DRIVER( boscoo2 )	/* (c) 1981 */
+	DRIVER( bosco3 )	/* (c) 1981 */
+	DRIVER( bosco1 )	/* (c) 1981 */
+	DRIVER( bosco1o )	/* (c) 1981 */
 	DRIVER( boscomd )	/* (c) 1981 Midway */
 	DRIVER( boscomdo )	/* (c) 1981 Midway */
 	DRIVER( galaga )	/* (c) 1981 */
