@@ -6647,6 +6647,7 @@ const game_driver * const drivers[] =
 	DRIVER( unclepoo )	/* (c) 1983 Diatec */
 	DRIVER( loverboy )	/* (c) 1983 G.T Enterprise Inc */
 	DRIVER( striv )		/* (c) 1985 Hara Industries */
+	DRIVER( strivf )	/* (c) 1985 Hara Industries */
 	DRIVER( jack )		/* (c) 1982 Cinematronics */
 	DRIVER( jack2 )		/* (c) 1982 Cinematronics */
 	DRIVER( jack3 )		/* (c) 1982 Cinematronics */
