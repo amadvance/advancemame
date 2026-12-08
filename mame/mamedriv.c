@@ -5136,7 +5136,7 @@ const game_driver * const drivers[] =
 
 	/* Konami "Nemesis hardware" games */
 	DRIVER( nemesis )	/* GX456 (c) 1985 */
-	DRIVER( nemesuk )	/* GX456 (c) 1985 */
+	DRIVER( nemesisuk )	/* GX456 (c) 1985 */
 	DRIVER( konamigt )	/* GX561 (c) 1985 */
 	DRIVER( salamand )	/* GX587 (c) 1986 */
 	DRIVER( salamanj )	/* GX587 (c) 1986 */
