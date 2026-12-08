@@ -475,7 +475,8 @@ ROM_START(cbusterj)
 
 	ROM_REGION(0x100000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("mab-00.4c", 0x00000, 0x80000, CRC(660eaabd) SHA1(e3d614e13fdb9af159d9758a869d9dae3dbe14e0)) /* Tiles */
-	ROM_LOAD16_BYTE("fu05-.rom", 0x80000, 0x10000, CRC(8134d412) SHA1(9c70ff6f9f24ec89c0bb4645afdf2a5ca27e9a0c)) /* Chars */
+	/* Note: Revision 01 fixes some Japanese fonts: see characters 0x118a / 0x118b / 0x11f9 (16x16) */
+	ROM_LOAD16_BYTE("fr05-1.6c", 0x80000, 0x10000, CRC(b1f0d910) SHA1(a2a2ee3a99db52e77e9c108dacffb0387da131a9)) /* Chars */
 	ROM_LOAD16_BYTE("fr06-1.7c", 0x80001, 0x10000, CRC(2f914a45) SHA1(bb44ba4779e45ee77ef0006363df91aac1f4559a))
 
 	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
@@ -584,6 +585,6 @@ static DRIVER_INIT(twocrude)
 
 GAME(1990, cbuster, 0, twocrude, twocrude, twocrude, ROT0, "Data East Corporation", "Crude Buster (World FX version)", 0)
 GAME(1990, cbusterw, cbuster, twocrude, twocrude, twocrude, ROT0, "Data East Corporation", "Crude Buster (World FU version)", 0)
-GAME(1990, cbusterj, cbuster, twocrude, twocrude, twocrude, ROT0, "Data East Corporation", "Crude Buster (Japan)", 0)
+GAME(1990, cbusterj, cbuster, twocrude, twocrude, twocrude, ROT0, "Data East Corporation", "Crude Buster (Japan FR revision 1)", 0)
 GAME(1990, twocrudea, cbuster, twocrude, twocrude, twocrude, ROT0, "Data East USA", "Two Crude (US FT version)", 0)
 
