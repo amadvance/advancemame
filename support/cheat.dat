@@ -2154,6 +2154,14 @@
 :boscomdo:20810000:0F2F:000000C9:FFFFFFFF:Invincibility (2/3)
 :boscomdo:20810000:0F21:00000023:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
 
+; [ Botanic (English / Spanish) ]
+:botanic:00000000:7004:00000009:FFFFFFFF:Infinite Credits
+:botanic:20800000:3B86:000000C9:FFFFFFFF:Invincibility
+:botanic:00000000:7070:00000005:FFFFFFFF:Infinite Lives PL1
+:botanic:00000000:7366:00000005:FFFFFFFF:Infinite Bombs PL1
+:botanic:00000000:7071:00000005:FFFFFFFF:Infinite Lives PL2
+:botanic:00000000:7367:00000005:FFFFFFFF:Infinite Bombs PL2
+
 ; [ Break Thru (World) ]
 :brkthru:00000000:0406:00000099:FFFFFFFF:Infinite Credits
 :brkthru:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
@@ -17759,14 +17767,6 @@
 :borntofi:00000000:0150A:00000006:FFFFFFFF:Infinite Grenades PL2
 :borntofi:00000000:05542:00000000:FFFFFFFF:Infinite Bullets PL2
 :borntofi:00000000:03BB6:00000009:FFFFFFFF:Always Have Free Bullet PL2
-
-; [ Botanic ]
-:botanic:00000000:7004:00000009:FFFFFFFF:Infinite Credits
-:botanic:20800000:3B86:000000C9:FFFFFFFF:Invincibility
-:botanic:00000000:7070:00000005:FFFFFFFF:Infinite Lives PL1
-:botanic:00000000:7366:00000005:FFFFFFFF:Infinite Bombs PL1
-:botanic:00000000:7071:00000005:FFFFFFFF:Infinite Lives PL2
-:botanic:00000000:7367:00000005:FFFFFFFF:Infinite Bombs PL2
 
 ; [ Battle of the Solar System (rev. 1.1) ]
 :botss:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
