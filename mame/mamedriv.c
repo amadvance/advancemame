@@ -5674,9 +5674,9 @@ const game_driver * const drivers[] =
 	DRIVER( stunrune )	/* 136070           (c) 1989 */
 	DRIVER( stunrun4 )	/* 136070           (c) 1989 */
 	DRIVER( stunrun3 )	/* 136070           (c) 1989 */
-	DRIVER( stunrn3e )	/* 136070           (c) 1989 */
+	DRIVER( stunrun3e )	/* 136070           (c) 1989 */
 	DRIVER( stunrun2 )	/* 136070           (c) 1989 */
-	DRIVER( stunrn2e )	/* 136070           (c) 1989 */
+	DRIVER( stunrun2e )	/* 136070           (c) 1989 */
 	DRIVER( stunrun0 )	/* 136070           (c) 1989 */
 	DRIVER( stunrunp )	/* (proto)          (c) 1989 */
 	/* Race Drivin' */
