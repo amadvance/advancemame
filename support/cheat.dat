@@ -94347,7 +94347,7 @@
 :kyuhito:00210001:FC95:00363636:FFFFFFFF:Get Winning Hand Now! (4/5)
 :kyuhito:00210001:FC98:00373737:FFFFFFFF:Get Winning Hand Now! (5/5)
 
-; [ Kyuukai Douchuuki (Japan new version) ]
+; [ Kyuukai Douchuuki (Japan, new version (Rev B)) ]
 :kyukaidk:00000000:409601:00000000:FFFFFFFF:Infinite Strikes
 :kyukaidk:00000000:409603:00000000:FFFFFFFF:Infinite Balls
 :kyukaidk:00000000:409605:00000000:FFFFFFFF:Infinite Outs
@@ -94360,18 +94360,18 @@
 :kyukaidk:00000101:409717:00000063:FFFFFFFF:Select Score PL1
 :kyukaidk:00000101:409737:00000063:FFFFFFFF:Select Score PL2
 
-; [ Kyuukai Douchuuki (Japan old version) ]
-:kyukaido:00000000:409601:00000000:FFFFFFFF:Infinite Strikes
-:kyukaido:00000000:409603:00000000:FFFFFFFF:Infinite Balls
-:kyukaido:00000000:409605:00000000:FFFFFFFF:Infinite Outs
-:kyukaido:00000001:409601:00000000:FFFFFFFF:Set Strikes to 0 Now!
-:kyukaido:00000001:409601:00000003:FFFFFFFF:Set Strikes to 3 Now!
-:kyukaido:00000001:409603:00000000:FFFFFFFF:Set Balls to 0 Now!
-:kyukaido:00000001:409603:00000003:FFFFFFFF:Set Balls to 3 Now!
-:kyukaido:00000001:409605:00000000:FFFFFFFF:Set Outs to 0 Now!
-:kyukaido:00000001:409605:00000003:FFFFFFFF:Set Outs to 3 Now!
-:kyukaido:00000101:409717:00000063:FFFFFFFF:Select Score PL1
-:kyukaido:00000101:409737:00000063:FFFFFFFF:Select Score PL2
+; [ Kyuukai Douchuuki (Japan, old version) ]
+:kyukaidko:00000000:409601:00000000:FFFFFFFF:Infinite Strikes
+:kyukaidko:00000000:409603:00000000:FFFFFFFF:Infinite Balls
+:kyukaidko:00000000:409605:00000000:FFFFFFFF:Infinite Outs
+:kyukaidko:00000001:409601:00000000:FFFFFFFF:Set Strikes to 0 Now!
+:kyukaidko:00000001:409601:00000003:FFFFFFFF:Set Strikes to 3 Now!
+:kyukaidko:00000001:409603:00000000:FFFFFFFF:Set Balls to 0 Now!
+:kyukaidko:00000001:409603:00000003:FFFFFFFF:Set Balls to 3 Now!
+:kyukaidko:00000001:409605:00000000:FFFFFFFF:Set Outs to 0 Now!
+:kyukaidko:00000001:409605:00000003:FFFFFFFF:Set Outs to 3 Now!
+:kyukaidko:00000101:409717:00000063:FFFFFFFF:Select Score PL1
+:kyukaidko:00000101:409737:00000063:FFFFFFFF:Select Score PL2
 
 ; [ Last Striker / Kyuukyoku no Striker ]
 :kyustrkr:00000000:F0201B:00000063:FFFFFFFF:Infinite Credits
@@ -204019,7 +204019,7 @@
 ;kuniokub=kuniokun=renegade
 ;kurikina~=(kurikinj=kurikint=kurikinu) [DIP SWITCH COMMENT + CREDIT DIFFERENCES]
 ;kyros=kyrosj
-;kyukaidk=kyukaido
+;kyukaidk=kyukaidko
 ;labyrunk=labyrunr=tricktrp
 ;ladygolf=ladygolfe=smgolf=smgolfb=smgolfj
 ;ladykill=moegonta
