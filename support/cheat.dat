@@ -17692,9 +17692,9 @@
 :alphamis:00000000:D819:00000002:FFFFFFFF:Sound Test Timer Stop
 
 ; [ Alpha One (prototype, 5 lives) ]
-:alphaona:00000000:08CE:0000000A:FFFFFFFF:Infinite Lives
-:alphaona:00000000:08CB:00000099:FFFFFFFF:Infinite Reactor Time
-:alphaona:00000000:08CD:000000FE:FFFFFFFF:Infinite Oxygen
+:alphaonea:00000000:08CE:0000000A:FFFFFFFF:Infinite Lives
+:alphaonea:00000000:08CB:00000099:FFFFFFFF:Infinite Reactor Time
+:alphaonea:00000000:08CD:000000FE:FFFFFFFF:Infinite Oxygen
 
 ; [ Alpha One (prototype, 3 lives) ]
 :alphaone:00000000:08CE:0000000A:FFFFFFFF:Infinite Lives
@@ -99984,7 +99984,7 @@
 :mhavocp:00000000:088F:0000000A:FFFFFFFF:Infinite Lives PL1
 :mhavocp:00000000:0890:0000000A:FFFFFFFF:Infinite Lives PL2
 
-; [ Major Havoc (Return to Vax) ]
+; [ Major Havoc - Return to Vax ]
 :mhavocrv:00000000:088D:000000FE:FFFFFFFF:Infinite Oxygen
 :mhavocrv:00000000:088A:00000099:FFFFFFFF:Infinite Reactor Time
 :mhavocrv:00000000:08AE:00000080:FFFFFFFF:Infinite Shields
@@ -203405,7 +203405,7 @@
 ;aliensynjo=aliensyn2=aliensyn3=aliensyn
 ;aligator=aligators=aligatun
 ;alphamis=aso
-;alphaona~alphaone=(mhavoc=mhavoc2=mhavocp=mhavocrv)
+;alphaonea~alphaone=(mhavoc=mhavoc2=mhavocp=mhavocrv)
 ;alphaxz=m660=m660b=m660j
 ;alpine=alpinea
 ;altbeast6=altbeast=altbeast2=altbeastj=altbeastj1=altbeastj3=altbeast4
