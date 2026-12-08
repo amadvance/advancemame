@@ -918,7 +918,7 @@ viprp1ot:  ;******Viper Phase 1 (Germany)
 0:1e600:c7:40:2e
 
 ;******Ring King (US, Woodplace license)
-ringkinw:
+ringkingw:
 1:8048:8C:00:12
 0:C22a:04:00:05
 
@@ -7730,7 +7730,7 @@ caractn:
 0:0640:f:42:53
 0:000a:3:12:01
 
-ringkin3:
+ringking3:
 1:8048:8C:00:12
 0:C234:04:00:05
 
@@ -8763,7 +8763,7 @@ kingofb:
 1:8048:8C:00:12
 
 ringking:
-ringkin2:
+ringking2:
 1:8049:8C:00:12
 0:C23B:04:00:05
 
