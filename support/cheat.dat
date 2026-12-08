@@ -196582,7 +196582,7 @@
 :wildplt:00000000:F01BF:00000004:FFFFFFFF:Infinite Missiles (Right)
 :wildplt:00000000:F01B1:00000002:FFFFFFFF:Infinite Bombs (Left)
 
-; [ Willow (US) ]
+; [ Willow (World) ]
 :willow:00000000:FF82A2:00000009:FFFFFFFF:Infinite Credits
 :willow:00000000:FF83C7:00000059:FFFFFFFF:Infinite Time
 :willow:00000000:FF8342:00000009:FFFFFFFF:Infinite Lives
@@ -196610,19 +196610,19 @@
 :willowj:00000001:FF8386:00000004:FFFFFFFF:Play as Madmartigan Now!
 :willowj:00010001:FF9866:00000004:FFFFFFFF:Play as Madmartigan Now! (2/2)
 
-; [ Willow (Japan, English) ]
-:willowje:00000000:FF82A2:00000009:FFFFFFFF:Infinite Credits
-:willowje:00000000:FF83C7:00000059:FFFFFFFF:Infinite Time
-:willowje:00000000:FF8342:00000009:FFFFFFFF:Infinite Lives
-:willowje:00000000:FF8362:00000006:FFFFFFFF:Infinite Energy
-:willowje:00000000:FF8369:00000090:FFFFFFFF:Infinite Money
-:willowje:00000000:FF835D:00000003:FFFFFFFF:Infinite Bracelets
-:willowje:00000301:FF8345:00000005:FFFFFFFF:Select current stage
-:willowje:00000303:FF8345:00000005:FFFFFFFF:Select next stage
-:willowje:00000001:FF8386:00000000:FFFFFFFF:Play as Willow Now!
-:willowje:00010001:FF9866:00000000:FFFFFFFF:Play as Willow Now! (2/2)
-:willowje:00000001:FF8386:00000004:FFFFFFFF:Play as Madmartigan Now!
-:willowje:00010001:FF9866:00000004:FFFFFFFF:Play as Madmartigan Now! (2/2)
+; [ Willow (USA Old Ver.) ]
+:willowuo:00000000:FF82A2:00000009:FFFFFFFF:Infinite Credits
+:willowuo:00000000:FF83C7:00000059:FFFFFFFF:Infinite Time
+:willowuo:00000000:FF8342:00000009:FFFFFFFF:Infinite Lives
+:willowuo:00000000:FF8362:00000006:FFFFFFFF:Infinite Energy
+:willowuo:00000000:FF8369:00000090:FFFFFFFF:Infinite Money
+:willowuo:00000000:FF835D:00000003:FFFFFFFF:Infinite Bracelets
+:willowuo:00000301:FF8345:00000005:FFFFFFFF:Select current stage
+:willowuo:00000303:FF8345:00000005:FFFFFFFF:Select next stage
+:willowuo:00000001:FF8386:00000000:FFFFFFFF:Play as Willow Now!
+:willowuo:00010001:FF9866:00000000:FFFFFFFF:Play as Willow Now! (2/2)
+:willowuo:00000001:FF8386:00000004:FFFFFFFF:Play as Madmartigan Now!
+:willowuo:00010001:FF9866:00000004:FFFFFFFF:Play as Madmartigan Now! (2/2)
 
 ; [ Wily Tower ]
 :wilytowr:00000000:D0F0:00000009:FFFFFFFF:Infinite Time
@@ -204794,7 +204794,7 @@
 ;wfortunea=wfortune
 ;wgp=wgpj~=(wgpjoy=wgpjoya)~wgp2
 ;wh1=wh1ha~(wh2~=wh2j~=whp)
-;willow=willowj=willowje
+;willow=willowu=willowj=willowuo
 ;wingwar=wingwara
 ;winspike=winspikej
 ;wiseguy=yamyam
