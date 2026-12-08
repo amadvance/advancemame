@@ -142622,7 +142622,7 @@
 :racingj2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :racingj2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Rack 'em Up ]
+; [ Rack 'em Up (version L) ]
 :rackemup:00000000:0879:00000009:FFFFFFFF:Infinite Shots
 :rackemup:00000000:087A:00000009:FFFFFFFF:Infinite Balls
 
@@ -183484,11 +183484,11 @@
 :thehand:00000000:5087:00000006:FFFFFFFF:Infinite Lives PL1
 :thehand:00000000:5088:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Hustler, The (Japan version J) ]
-:thehustj:00000000:11CC:00000009:FFFFFFFF:Infinite Shots
-:thehustj:00000000:11CD:00000009:FFFFFFFF:Infinite Balls
+; [ The Hustler (Japan, version J) ]
+:thehustlj:00000000:11CC:00000009:FFFFFFFF:Infinite Shots
+:thehustlj:00000000:11CD:00000009:FFFFFFFF:Infinite Balls
 
-; [ Hustler, The (Japan version M) ]
+; [ The Hustler (Japan, version M) ]
 :thehustl:00000000:11CC:00000009:FFFFFFFF:Infinite Shots
 :thehustl:00000000:11CD:00000009:FFFFFFFF:Infinite Balls
 
@@ -204512,7 +204512,7 @@
 ;tetris=tetris1=tetris2=tetris3=tetrisbl~tetrist=tetrista (tetrist cheats are slightly different in method - I wanted them this way)
 ;tfrceac=tfrceacb=tfrceacj
 ;tharrier=tharrieru
-;thehustj=thehustl
+;thehustlj=thehustl
 ;thnderxa~=(thnderxb=thnderxj=thunderx)
 ;thndfoxj=thndfoxu=thundfox
 ;thndrbld1=thndrbld
