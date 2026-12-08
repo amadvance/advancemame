@@ -63657,26 +63657,26 @@
 :gundamex:00000000:2045BF:00000093:FFFFFFFF:Infinite Energy PL2
 :gundamex:00000001:2045BF:00000000:FFFFFFFF:Drain All Energy Now! PL2
 
-; [ Gun Dealer (set 2) ]
-:gundeala:00000001:ED5F:0000000F:FFFFFFFF:Winning Score Now! PL1
-:gundeala:00010001:ED60:00000027:FFFFFFFF:Winning Score Now! PL1 (2/2)
-:gundeala:00000001:ED61:0000000F:FFFFFFFF:Winning Score Now! PL2
-:gundeala:00010001:ED62:00000027:FFFFFFFF:Winning Score Now! PL2 (2/2)
-:gundeala:00000001:ECAB:00000034:FFFFFFFF:Finish this level Now!
+; [ Gun Dealer (alt card set) ]
+:gundealra:00000001:ED5F:0000000F:FFFFFFFF:Winning Score Now! PL1
+:gundealra:00010001:ED60:00000027:FFFFFFFF:Winning Score Now! PL1 (2/2)
+:gundealra:00000001:ED61:0000000F:FFFFFFFF:Winning Score Now! PL2
+:gundealra:00010001:ED62:00000027:FFFFFFFF:Winning Score Now! PL2 (2/2)
+:gundealra:00000001:ECAB:00000034:FFFFFFFF:Finish this level Now!
 
-; [ Gun Dealer (set 1) ]
+; [ Gun Dealer ]
 :gundealr:00000001:ED5F:0000000F:FFFFFFFF:Winning Score Now! PL1
 :gundealr:00010001:ED60:00000027:FFFFFFFF:Winning Score Now! PL1 (2/2)
 :gundealr:00000001:ED61:0000000F:FFFFFFFF:Winning Score Now! PL2
 :gundealr:00010001:ED62:00000027:FFFFFFFF:Winning Score Now! PL2 (2/2)
 :gundealr:00000001:ECAB:00000034:FFFFFFFF:Finish this level Now!
 
-; [ Gun Dealer (Tecmo) ]
-:gundealt:00000001:ED5F:0000000F:FFFFFFFF:Winning Score Now! PL1
-:gundealt:00010001:ED60:00000027:FFFFFFFF:Winning Score Now! PL1 (2/2)
-:gundealt:00000001:ED61:0000000F:FFFFFFFF:Winning Score Now! PL2
-:gundealt:00010001:ED62:00000027:FFFFFFFF:Winning Score Now! PL2 (2/2)
-:gundealt:00000001:ECAB:00000034:FFFFFFFF:Finish this level Now!
+; [ Gun Dealer (Japan) ]
+:gundealrt:00000001:ED5F:0000000F:FFFFFFFF:Winning Score Now! PL1
+:gundealrt:00010001:ED60:00000027:FFFFFFFF:Winning Score Now! PL1 (2/2)
+:gundealrt:00000001:ED61:0000000F:FFFFFFFF:Winning Score Now! PL2
+:gundealrt:00010001:ED62:00000027:FFFFFFFF:Winning Score Now! PL2 (2/2)
+:gundealrt:00000001:ECAB:00000034:FFFFFFFF:Finish this level Now!
 
 ; [ Gundhara ]
 :gundhara:00000000:20A631:00000009:FFFFFFFF:Infinite Credits
@@ -203900,7 +203900,7 @@
 ;gunball~=nitrobal (select stage cheats differ slightly)
 ;gunbird=gunbirdj=gunbirdk
 ;gunbuletj~=ptblank (only difference - credits differently triggered)
-;gundeala=gundealr=gundealt
+;gundealra=gundealr=gundealrt
 ;gundl94=primella
 ;gunforce=gunforcj=gunforcu
 ;gunhohki=mysticri
