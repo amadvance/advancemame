@@ -313,6 +313,7 @@ const game_driver * const drivers[] =
 	DRIVER( frogseg2 )	/* 834-0068 (c) 1981 Sega */
 	DRIVER( froggrmc )	/* 800-3110 (c) 1981 Sega */
 	DRIVER( amidar )	/* GX337 (c) 1981 Konami */
+	DRIVER( amidar1 )	/* GX337 (c) 1981 Konami */
 	DRIVER( amidaru )	/* GX337 (c) 1982 Konami + Stern license */
 	DRIVER( amidaro )	/* GX337 (c) 1982 Konami + Olympia license */
 	DRIVER( amidarb )	/* bootleg */
