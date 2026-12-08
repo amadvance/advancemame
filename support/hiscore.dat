@@ -8778,8 +8778,8 @@ lasso:
 
 ;********lastduel.c
 lastduel:
-lstduela:
-lstduelb:
+lastduelo:
+lastduelb:
 0:ff87e2:4:00:00
 0:ffc6f2:68:c7:00
 0:fcc76d:1:20:20
