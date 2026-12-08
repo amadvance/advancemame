@@ -51722,44 +51722,44 @@
 :drtoppelu:00000000:E006:00000007:FFFFFFFF:Infinite Lives PL1
 :drtoppelu:00000000:E012:00000007:FFFFFFFF:Infinite Lives PL2
 
-; [ Dream Soccer '94 (Japan) ]
-:dsccr94j:00000000:EFF44:00000063:FFFFFFFF:Infinite Credits
-:dsccr94j:00000000:EA4B8:00000009:FFFFFFFF:Infinite Time
-:dsccr94j:00010000:EA4B7:00000005:FFFFFFFF:Infinite Time (2/3)
-:dsccr94j:00010000:EA4B6:00000009:FFFFFFFF:Infinite Time (3/3)
-:dsccr94j:00000001:EA4B8:00000000:FFFFFFFF:Finish this Game Now!
-:dsccr94j:00010001:EA4B7:00000000:FFFFFFFF:Finish this Game Now! (2/3)
-:dsccr94j:00010001:EA4B6:00000000:FFFFFFFF:Finish this Game Now! (3/3)
-:dsccr94j:00000001:EA9CC:00000006:FFFFFFFF:Goto Final Round Now!
-:dsccr94j:00000301:EA9CC:00000006:FFFFFFFF:Select Current Round
-:dsccr94j:60000000:00000:00000000:00000000:[ The displayed score won't be updated ]
-:dsccr94j:60000000:00000:00000000:00000000:[ until a goal is scored!              ]
-:dsccr94j:00000000:E06D5:00000000:FFFFFFFF:Score always = 0 PL1
-:dsccr94j:00010000:E06D4:00000000:FFFFFFFF:Score always = 0 PL1 (2/2)
-:dsccr94j:00000000:E06D5:00000009:FFFFFFFF:Score always = 99 PL1
-:dsccr94j:00010000:E06D4:00000009:FFFFFFFF:Score always = 99 PL1 (2/2)
-:dsccr94j:00000001:E06D5:00000000:FFFFFFFF:Score = 0 Now! PL1
-:dsccr94j:00010001:E06D4:00000000:FFFFFFFF:Score = 0 Now! PL1 (2/2)
-:dsccr94j:00000001:E06D5:00000005:FFFFFFFF:Score = 50 Now! PL1
-:dsccr94j:00010001:E06D4:00000000:FFFFFFFF:Score = 50 Now! PL1 (2/2)
-:dsccr94j:00000101:E06D5:00000009:FFFFFFFF:Select Score (tens) PL1
-:dsccr94j:00000101:E06D4:00000009:FFFFFFFF:Select Score (units) PL1
-:dsccr94j:00000000:EAB2D:00000001:FFFFFFFF:Always win Penalty Shootout PL1
-:dsccr94j:00010000:EAB2E:00000000:FFFFFFFF:Always win Penalty Shootout PL1 (2/2)
-:dsccr94j:00000000:E1257:00000000:FFFFFFFF:Score always = 0 PL2
-:dsccr94j:00010000:E1256:00000000:FFFFFFFF:Score always = 0 PL2 (2/2)
-:dsccr94j:00000000:E1257:00000009:FFFFFFFF:Score always = 99 PL2
-:dsccr94j:00010000:E1256:00000009:FFFFFFFF:Score always = 99 PL2 (2/2)
-:dsccr94j:00000001:E1257:00000000:FFFFFFFF:Score = 0 Now! PL2
-:dsccr94j:00010001:E1256:00000000:FFFFFFFF:Score = 0 Now! PL2 (2/2)
-:dsccr94j:00000001:E1257:00000005:FFFFFFFF:Score = 50 Now! PL2
-:dsccr94j:00010001:E1256:00000000:FFFFFFFF:Score = 50 Now! PL2 (2/2)
-:dsccr94j:00000101:E1257:00000009:FFFFFFFF:Select Score (tens) PL2
-:dsccr94j:00000101:E1256:00000009:FFFFFFFF:Select Score (units) PL2
-:dsccr94j:00000000:EAB2D:00000000:FFFFFFFF:Always win Penalty Shootout PL2
-:dsccr94j:00010000:EAB2E:00000001:FFFFFFFF:Always win Penalty Shootout PL2 (2/2)
+; [ Dream Soccer '94 (Japan, M92 hardware) ]
+:dsoccr94j:00000000:EFF44:00000063:FFFFFFFF:Infinite Credits
+:dsoccr94j:00000000:EA4B8:00000009:FFFFFFFF:Infinite Time
+:dsoccr94j:00010000:EA4B7:00000005:FFFFFFFF:Infinite Time (2/3)
+:dsoccr94j:00010000:EA4B6:00000009:FFFFFFFF:Infinite Time (3/3)
+:dsoccr94j:00000001:EA4B8:00000000:FFFFFFFF:Finish this Game Now!
+:dsoccr94j:00010001:EA4B7:00000000:FFFFFFFF:Finish this Game Now! (2/3)
+:dsoccr94j:00010001:EA4B6:00000000:FFFFFFFF:Finish this Game Now! (3/3)
+:dsoccr94j:00000001:EA9CC:00000006:FFFFFFFF:Goto Final Round Now!
+:dsoccr94j:00000301:EA9CC:00000006:FFFFFFFF:Select Current Round
+:dsoccr94j:60000000:00000:00000000:00000000:[ The displayed score won't be updated ]
+:dsoccr94j:60000000:00000:00000000:00000000:[ until a goal is scored!              ]
+:dsoccr94j:00000000:E06D5:00000000:FFFFFFFF:Score always = 0 PL1
+:dsoccr94j:00010000:E06D4:00000000:FFFFFFFF:Score always = 0 PL1 (2/2)
+:dsoccr94j:00000000:E06D5:00000009:FFFFFFFF:Score always = 99 PL1
+:dsoccr94j:00010000:E06D4:00000009:FFFFFFFF:Score always = 99 PL1 (2/2)
+:dsoccr94j:00000001:E06D5:00000000:FFFFFFFF:Score = 0 Now! PL1
+:dsoccr94j:00010001:E06D4:00000000:FFFFFFFF:Score = 0 Now! PL1 (2/2)
+:dsoccr94j:00000001:E06D5:00000005:FFFFFFFF:Score = 50 Now! PL1
+:dsoccr94j:00010001:E06D4:00000000:FFFFFFFF:Score = 50 Now! PL1 (2/2)
+:dsoccr94j:00000101:E06D5:00000009:FFFFFFFF:Select Score (tens) PL1
+:dsoccr94j:00000101:E06D4:00000009:FFFFFFFF:Select Score (units) PL1
+:dsoccr94j:00000000:EAB2D:00000001:FFFFFFFF:Always win Penalty Shootout PL1
+:dsoccr94j:00010000:EAB2E:00000000:FFFFFFFF:Always win Penalty Shootout PL1 (2/2)
+:dsoccr94j:00000000:E1257:00000000:FFFFFFFF:Score always = 0 PL2
+:dsoccr94j:00010000:E1256:00000000:FFFFFFFF:Score always = 0 PL2 (2/2)
+:dsoccr94j:00000000:E1257:00000009:FFFFFFFF:Score always = 99 PL2
+:dsoccr94j:00010000:E1256:00000009:FFFFFFFF:Score always = 99 PL2 (2/2)
+:dsoccr94j:00000001:E1257:00000000:FFFFFFFF:Score = 0 Now! PL2
+:dsoccr94j:00010001:E1256:00000000:FFFFFFFF:Score = 0 Now! PL2 (2/2)
+:dsoccr94j:00000001:E1257:00000005:FFFFFFFF:Score = 50 Now! PL2
+:dsoccr94j:00010001:E1256:00000000:FFFFFFFF:Score = 50 Now! PL2 (2/2)
+:dsoccr94j:00000101:E1257:00000009:FFFFFFFF:Select Score (tens) PL2
+:dsoccr94j:00000101:E1256:00000009:FFFFFFFF:Select Score (units) PL2
+:dsoccr94j:00000000:EAB2D:00000000:FFFFFFFF:Always win Penalty Shootout PL2
+:dsoccr94j:00010000:EAB2E:00000001:FFFFFFFF:Always win Penalty Shootout PL2 (2/2)
 
-; [ Dream Soccer '94 ]
+; [ Dream Soccer '94 (World, M107 hardware) ]
 :dsoccr94:00000000:EFF44:00000063:FFFFFFFF:Infinite Credits
 :dsoccr94:00000000:EACB8:00000009:FFFFFFFF:Infinite Time
 :dsoccr94:00010000:EACB7:00000005:FFFFFFFF:Infinite Time (2/3)
@@ -203736,7 +203736,7 @@
 ;drmario~=pc_drmro
 ;drtoppel=drtoppelj=drtoppelu
 ;dsaber=dsabera=dsaberj
-;dsccr94j~=dsoccr94
+;dsoccr94j~=dsoccr94
 ;dspirit=dspirito
 ;dstlk=dstlka=dstlku=dstlkur1=vampj=vampja=vampjr1
 ;dualaslt=liberatb=liberate
