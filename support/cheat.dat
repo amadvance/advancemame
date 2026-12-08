@@ -203424,7 +203424,7 @@
 ;amatelas~=amazon
 ;ambush=ambushj=ambushh
 ;amerdar2=amerdart (unchecked relationship)
-;amidar=amidar1=amidarb=amidaro=amidaru=amigo=amidars
+;amidar=amidar1=amidarb=amidaro=amidaru=amigo~=amidars
 ;ampoker2=ampkr2b3=ampkr2b2=pkrdewin (unchecked relationship)
 ;amspdwy=amspdwya
 ;anteater~(anteaterg=anteateruk)
@@ -203458,7 +203458,7 @@
 ;astrofl=transfrm
 ;astyanax~=lordofk
 ;atarifb=atarifb1=atarifb4
-;ataxx=ataxxa=ataxxj
+;ataxx=ataxxa~=ataxxj
 ;atetckt2=atetcktl=atetris=atetrisa=atetrisb=atetrsb2
 ;atlantis~atlantis2
 ;atlantol~=(hyprolyb=hyprolym=trackfld)  {atlantol has just 2 players}
@@ -203505,7 +203505,7 @@
 ;bermudata=worldwar~=(bermudatj=bermudat)
 ;berzerk=berzerka=berzerkb
 ;bestleag=bigstrik=bigstrkb
-;bigbang=tdragon2=tdragon2a=raphero
+;bigbang=tdragon2=tdragon2a~=raphero
 ;bonuscrd=bigdeal=bigdealb (unchecked relationship)
 ;bigkong=ckong=ckongpt2=ckongpt2a=ckongalc=ckongpt2b=ckongpt2jeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
 ;bigprowr=tagteam
@@ -203653,7 +203653,7 @@
 ;croquis=croquisg=logicpro
 ;crshrac2=crshrace
 ;crush=crush2=crush3=crush4=korosuke=maketrax=maketrxb=mbrush=paintrlr
-;crusnusa21~crusnusa40~crusnusa~crusnusa41~crusnwld13~crusnwld20~crusnwld~crusnwld23
+;crusnusa21~crusnusa40~crusnusa=crusnusa41~crusnwld13~crusnwld20~crusnwld=crusnwld23
 ;crystal2=crystalg~(mjderngr=dondenmj~=(mcnpshnt=mjdiplob=royalmah=tontonb))~ttmahjng
 ;crzralla=crzrallg=crzrally
 ;csclub=cscluba=csclubh=csclubj
@@ -203704,7 +203704,7 @@
 ;defcmnd=startrkd=zero~=(mayday=maydaya=maydayb)~=defence~=defender~=(defendg=defendw)
 ;defense=sdi=sdib
 ;deltrace=omegrace
-;demoderb=demoderbc=demoderm
+;demoderb=demoderbc~=demoderm
 ;demonwld2=demonwld3=demonwld
 ;depthch=depthv1=subhunt
 ;desterth=grescue=lrescue
@@ -203787,7 +203787,7 @@
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
 ;exerizrb=skyfox
-;exodus=galap1=galap4=galapx=galaxiaj=galaxian=galmidw=galmidwo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime=supergx=swarm~(moonal2=moonal2b)~=gmgalax
+;exodus=galap1=galap4=galapx=galaxiaj=galaxian=galmidw=galmidwo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
 ;exprraid=exprraidu=wexpressb2=wexpressb3=wexpressb1
 ;f1dream=f1dreamb
 ;fa=fghtatck
@@ -203847,7 +203847,7 @@
 ;galaga3a=galaga3c=galaga3m=gaplus=galaga3=gaplusd
 ;galaga=galagamk=galagamw=galagao=gallag=gatsbee
 ;galivan=galivan2=galivan3
-;galpania~galpanicb~galpanic~galpanica
+;galpania~galpanicb~galpanic=galpanica
 ;galpans2=galpans2j=panicstr
 ;galspnbl~hotpinbl
 ;galxwars2=galxwars=galxwarst=starw
@@ -203865,7 +203865,7 @@
 ;getstar=getstarb=getstarj=gtstarba
 ;gforce2=gforce2j
 ;ggreats2=opengolf2=opengolf
-;ghostb~ghostb2a~ghostb3~meikyuh
+;ghostb=ghostb2a~ghostb3~meikyuh
 ;gigandes=gigandesa (credits only the same other offset by 8)
 ;gigasb=oigas~gigasm2b
 ;gigawing=gwinga=gwingj
@@ -203936,7 +203936,7 @@
 ;herbiedk~hncholms~huncholy
 ;herodk=herodku=outline=radarzn1=radarznt=radarzon
 ;hexpool=racknrol
-;hiimpact3=hiimpact=hiimpact4=hiimpactp
+;hiimpact3=hiimpact=hiimpact4~hiimpactp
 ;hiryuken=shangkid
 ;hitme=hitme1=mirco21
 ;hitnmis2=hitnmiss
@@ -203971,9 +203971,9 @@
 ;jackal=jackalj=topgunbl=topgunr
 ;jackrab2=jackrabs=jackrabt
 ;jailbrek=manhatan
-;jchan~jchana~jchan2
+;jchan=jchana~jchan2
 ;jgakuen=rvschoola=rvschool
-;jjparad2~jjparads~ryouran~ryourano
+;jjparad2~jjparads~ryouran=ryourano
 ;jleague=svf=svs
 ;jogakuen~lemnangl~mjyougo
 ;jojoba=jojobaa      (unchecked relationship)
@@ -204054,7 +204054,7 @@
 ;ledstorm=madgear=madgearj
 ;legion=legiono
 ;legionna=legionnau
-;leprechn=leprechna=potogold=piratetr
+;leprechn=leprechna=potogold~=piratetr
 ;lethalth=thndblst
 ;lghost=lghostu
 ;lgtnfght=lgtnfghu=trigon
@@ -204079,7 +204079,7 @@
 ;mainevt=mainevto=ringohja~=(mainev2p)
 ;majest12~ssi
 ;majtitl2=skingam2=skingame
-;maniacsp~maniacsq~maniacsqa
+;maniacsp~maniacsq=maniacsqa
 ;mappy=mappyj
 ;marble=marble2=marble3=marble4
 ;mario=mariog=marioj=masao=pestplce
@@ -204115,7 +204115,7 @@
 ;mimonkey=mimonsco~mimonscr
 ;minefld=rescue
 ;minigol2=minigolf
-;missile=missile2=suprmatkd=suprmatk=missile1
+;missile=missile2=suprmatkd=suprmatk~missile1
 ;mjanbari~=pachiten
 ;mjchuuka~=mjdchuka (credits & CPU char selection diff)
 ;mjelct3=mjelct3a=mjelctrn~=mjfriday~=(mjelct3=mjelct3a=mjelctrn)~ojankoc
@@ -204163,7 +204163,7 @@
 ;nastar=nastarw=rastsag2
 ;natodef=natodefa
 ;naughtya=naughtyb=naughtyc
-;nbahangt=nbahangtl11=nbamht=nbamhtl10
+;nbahangt=nbahangtl11~nbamht=nbamhtl10
 ;nbajam~nbajamr2~(nbajamte=nbajamt1=nbajamt2=nbajamt3)
 ;ncombat=ncombath
 ;ncv1=ncv1j=ncv1j2 (ROM cheat differences don't count)
@@ -204235,7 +204235,7 @@
 ;phantoma=rallys=spectar=spectar1~=(targ=targc)
 ;pigout=pigouta
 ;pinbo==pinboa=pinbos
-;pipedrm=pipedrmu=pipedrmj (minor differences mainly 'Stop water from flowing' doesn't work for us version)
+;pipedrm=pipedrmu~=pipedrmj (minor differences mainly 'Stop water from flowing' doesn't work for us version)
 ;pipibibs=pipibibi~whoopee
 ;pitfall2=pitfall2u
 ;pitfight3=pitfight4=pitfightb=pitfight=pitfight6~=pitfightj
@@ -204262,7 +204262,7 @@
 ;pow=powj
 ;powerbal~powerbls
 ;powerinsa=powerinsb=powerins
-;primrage20~primrage~primrageo
+;primrage20~primrage=primrageo
 ;prmrsocj=prmrsocr
 ;prmtmfgto=prmtmfgt=trstar=trstarj=trstaro=trstaroj
 ;progear=progearu=progeara=progearj
@@ -204279,7 +204279,7 @@
 ;punkshot=punksht2~=punkshtj
 ;pushman=pushmana=pushmans
 ;puyo=puyoja=puyobl=puyoj~puyopuy2
-;puzzloopu~puzzloopj~puzzloop~puzzloope
+;puzzloopu~puzzloopj~puzzloop=puzzloope
 ;puzzldpr=puzzledp
 ;puzznic=puzznicj
 ;pwrinst2j=pwrinst2=pwrinst2a
@@ -204390,7 +204390,7 @@
 ;sextriv=statriv2=trivquiz~supertr2
 ;sf2049~sf2049se~sf2049te     (unchecked relationship)
 ;sf2=sf2eb=sf2j=sf2ja=sf2jc=sf2ua=sf2ub=sf2ud=sf2ue=sf2uf=sf2ui=sf2uk~(sf2accp2=sf2ce=sf2cej=sf2ceua=sf2ceub=sf2ceuc=sf2koryu=sf2m1=sf2m2=sf2m3=sf2m4=sf2m5=sf2m6=sf2m7=sf2rb=sf2rb2=sf2red=sf2v004=sf2yyc~=(sf2hf=sf2t=sf2tj)) [exact sf2 cheats missing some cheats from sf2ce -investigate please somebody(I hate this game)]
-;sf=sfan=sfj=sfp
+;sf=sfan=sfj~=sfp
 ;sfa2=sfz2a=sfz2b=sfz2br1=sfz2h=sfz2n=sfz2j~=(sfz2aa=sfz2ab=sfz2ah=sfz2aj)~=(sfa3=sfa3b=sfa3r1=sfz3a=sfz3ar1=sfz3j=sfz3jr1=sfz3jr2)~=(vsav=vsava=vsavh=vsavj=vsavu~=vsav2~=(vhunt2=vhunt2r1))~(pfghtj=sgemf=sgemfa=sgemfh)
 ;sfa=sfar1=sfar2=sfau=sfza=sfzch=sfzb=sfzbr1=sfzh=sfzj=sfzjr1=sfzjr2
 ;sfex2=sfex2a=sfex2j
@@ -204437,7 +204437,7 @@
 ;solrwarr=xsleena=xsleenaj=xsleenab
 ;sonic=sonicp
 ;sonson=sonsonj
-;soulclbrjc~soulclbrjb~soulclbrja2~soulclbr~soulclbrac
+;soulclbrjc~soulclbrjb~soulclbrja2~soulclbr=soulclbrac
 ;souledge=souledgeuc~(souledgeua=souledgeja)
 ;spacebrd=spacedem=spacefb=spacefbe2=spacefbb=spacefbg
 ;spacecho=speakres=stratvox
@@ -204478,7 +204478,7 @@
 ;stinger=stinger2
 ;stkclmnj=stkclmns
 ;stoneba2~=stonebal (Only difference is stonebal uses TEAM 1/2 instead of PL1/2 in descriptions)
-;strahl=strahlj=strahlja
+;strahl=strahlj~=strahlja
 ;stratab=stratab1
 ;stratgys=stratgyx
 ;streets1=streetsj=streetsm=streetsw
@@ -204512,7 +204512,7 @@
 ;teamqb=teamqb2
 ;teddybb=teddybbo
 ;tekken2=tekken2b~tekken2a
-;tekken3~tekken3je1~tekken3a~tekken3b (tekken3a & tekken3b only have time cheats at the moment)
+;tekken3=tekken3je1~tekken3a~tekken3b (tekken3a & tekken3b only have time cheats at the moment)
 ;tekken=tekkenac~(tekkenb=tekkenjb)
 ;tektagt=tektagtuc1=tektagtub~(tektagtb=tektagtc)
 ;tempest=tempest3=tempest1=tempest2=temptube
@@ -204560,7 +204560,7 @@
 ;trojan=trojanj=trojanr
 ;tron=tron2=tron3=tron4
 ;trvmstr=trvmstra
-;trvwzb=trvwz=trvwza=trvwhzva=trvwhzve=trvwhzii=trvwz4=trvwz4v
+;trvwzb=trvwz=trvwza=trvwhzva=trvwhzve~=trvwhzii~trvwz4=trvwz4v
 ;tsamurai=tsamura2
 ;tshingen=tshingena
 ;tstrike~=tstrikea (values for max shot power are different)
