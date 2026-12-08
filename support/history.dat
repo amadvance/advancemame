@@ -40568,7 +40568,7 @@ PC [MS Windows] (2005, "Taito Legends")
 $end
 
 
-$info=contra,contrab,contraj,contrajb,
+$info=contra,contra1,contrab,contraj,contraj1,
 $bio
 
 Contra (c) 02/1987 Konami.
@@ -85470,7 +85470,7 @@ Designed by : Owen Rubin
 $end
 
 
-$info=gryzor,
+$info=gryzor1,
 $bio
 
 Gryzor (c) 1987 Konami.
