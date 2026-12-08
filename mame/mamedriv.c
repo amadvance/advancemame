@@ -974,7 +974,7 @@ const game_driver * const drivers[] =
 	DRIVER( mmagic )	/* (c) 1979 Nintendo */
 	DRIVER( spacefevo2 )	/* (c) 1979 Nintendo */
 	DRIVER( highsplt )	/* (c) 1979 Nintendo */
-	DRIVER( highspla )	/* (c) 1979 Nintendo */
+	DRIVER( highsplta )	/* (c) 1979 Nintendo */
 	DRIVER( spacelnc )	/* (c) 1979 Nintendo */
 	DRIVER( sheriff )	/* (c) 1979 Nintendo */
 	DRIVER( bandido )	/* (c) 1980 Exidy */
