@@ -6348,6 +6348,7 @@ const game_driver * const drivers[] =
 	DRIVER( wwfwfestub )	/* bootleg */
 	DRIVER( wwfwfestj )	/* TA-0031 (c) 1991 (Japan) */
 	DRIVER( shadfrce )	/* TA-0032 (c) 1993 (US) */
+	DRIVER( shadfrceu )	/* TA-0032 (c) 1993 (US) */
 
 	/* Stern "Berzerk hardware" games */
 	DRIVER( berzerk )	/* (c) 1980 */
