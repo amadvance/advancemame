@@ -181650,6 +181650,18 @@
 :tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
 :tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
 
+; [ The Pit ]
+:thepit:00000000:802B:00000009:FFFFFFFF:Infinite Lives
+:thepit:20800000:2ACE:00000018:FFFFFFFF:Invincibility:You die when you fall into water though
+:thepit:20810000:2CF4:00000018:FFFFFFFF:Invincibility (2/3):1st = Rock, 2nd = Falling Object in Treasure Room
+:thepit:20810000:31CC:00000018:FFFFFFFF:Invincibility (3/3):Enemy
+
+; [ The Pit (US set 1) ]
+:thepitu1:00000000:802B:00000009:FFFFFFFF:Infinite Lives
+:thepitu1:20800000:2AD7:00000018:FFFFFFFF:Invincibility:You die when you fall into water though
+:thepitu1:20810000:2CF6:00000018:FFFFFFFF:Invincibility (2/3):1st = Rock, 2nd = Falling Object in Treasure Room
+:thepitu1:20810000:322F:00000018:FFFFFFFF:Invincibility (3/3):Enemy
+
 ; [ Thunder Cross II (World) ]
 :thndrx2:00000000:10000B:00000064:FFFFFFFF:Infinite Lives PL1
 :thndrx2:00000000:10000A:00000001:FFFFFFFF:Invincibility PL1
@@ -183656,24 +183668,6 @@
 :themj:00010000:A07B:00000003:FFFFFFFF:Always winning hand (12/14)
 :themj:00010000:A07C:00000004:FFFFFFFF:Always winning hand (13/14)
 :themj:00010000:A07D:00000004:FFFFFFFF:Always winning hand (14/14)
-
-; [ Pit, The ]
-:thepit:00000000:802B:00000009:FFFFFFFF:Infinite Lives
-:thepit:20800000:2ACE:00000018:FFFFFFFF:Invincibility:You die when you fall into water though
-:thepit:20810000:2CF4:00000018:FFFFFFFF:Invincibility (2/3):1st = Rock, 2nd = Falling Object in Treasure Room
-:thepit:20810000:31CC:00000018:FFFFFFFF:Invincibility (3/3):Enemy
-
-; [ Pit, The (Bootleg) ]
-:thepitb:00000000:802B:00000009:FFFFFFFF:Infinite Lives
-:thepitb:20800000:2B28:00000018:FFFFFFFF:Invincibility:You die when you fall into water though
-:thepitb:20810000:2D47:00000018:FFFFFFFF:Invincibility (2/3):1st = Rock, 2nd = Falling Object in Treasure Room
-:thepitb:20810000:3280:00000018:FFFFFFFF:Invincibility (3/3):Enemy
-
-; [ Pit, The (Centuri) ]
-:thepitc:00000000:802B:00000009:FFFFFFFF:Infinite Lives
-:thepitc:20800000:2AD7:00000018:FFFFFFFF:Invincibility:You die when you fall into water though
-:thepitc:20810000:2CF6:00000018:FFFFFFFF:Invincibility (2/3):1st = Rock, 2nd = Falling Object in Treasure Room
-:thepitc:20810000:322F:00000018:FFFFFFFF:Invincibility (3/3):Enemy
 
 ; [ Togyu, The (Japan) ]
 :thetogyu:00000000:F8E3:0000007E:FFFFFFFF:Invincibility
