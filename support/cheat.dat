@@ -2937,6 +2937,16 @@
 :ddungeon:000000E0:08C3:000000FA:FFFFFFFF:Infinite Energy PL2
 :ddungeon:00000000:08C1:00000004:FFFFFFFF:Infinite Bombs PL2
 
+; [ Decathlete (JUET 960709 V1.001) ]
+:decathlt:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:decathlt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Diet Go Go (Europe v1.1 1992.09.26, set 1) ]
 :dietgo:00000000:380064:00000099:FFFFFFFF:Infinite Credits
 :dietgo:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
@@ -42533,16 +42543,6 @@
 :deathbrd:00010001:100293:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/4)
 :deathbrd:00010001:100294:00000000:FFFFFFFF:Drain All Energy Now! PL2 (3/4)
 :deathbrd:00010001:100295:00000000:FFFFFFFF:Drain All Energy Now! PL2 (4/4)
-
-; [ Decathlete (JUET 960424 V1.000) ]
-:decathlt:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:decathlt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Defense Command (set 1) ]
 :defcmnd:00000000:A037:00000099:FFFFFFFF:Infinite Credits
