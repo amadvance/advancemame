@@ -7794,7 +7794,7 @@ const game_driver * const drivers[] =
 	DRIVER( quiz365 )	/* "78" (c) 1994 Nakanihon */
 	DRIVER( quiz365t )	/* "78" (c) 1994 Nakanihon (Taiwan) */
 	DRIVER( rongrong )	/* "80" (c) 1994 Nakanihon */
-	DRIVER( rongrngg )	/* "80" (c) 1994 Nakanihon */
+	DRIVER( rongrongg )	/* "80" (c) 1994 Nakanihon */
 	DRIVER( mjdchuka )	/*      (c) 1995 Nakanihon */
 	DRIVER( nettoqc )	/* "103" (c) 1995 Nakanihon */
 	DRIVER( ddenlovj )	/* "113" (c) 1996 Dynax */
