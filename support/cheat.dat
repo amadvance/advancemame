@@ -99468,70 +99468,70 @@
 :metamrph:20900000:0010D6:000010D8:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Metamorphic Force (ver JAA) ]
-:metamrpj:00000000:202631:00000063:FFFFFFFF:Infinite Credits
-:metamrpj:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
-:metamrpj:00010001:202A2C:00000000:FFFFFFFF:Stage 1
-:metamrpj:00010001:202A2C:00000001:FFFFFFFF:Stage 2
-:metamrpj:00010001:202A2C:00000002:FFFFFFFF:Bonus Stage 1
-:metamrpj:00010001:202A2C:00000003:FFFFFFFF:Stage 3
-:metamrpj:00010001:202A2C:00000004:FFFFFFFF:Stage 4
-:metamrpj:00010001:202A2C:00000005:FFFFFFFF:Bonus Stage 2
-:metamrpj:00010001:202A2C:00000006:FFFFFFFF:Stage 5
-:metamrpj:00010001:202A2C:00000007:FFFFFFFF:Stage 6
-:metamrpj:20800000:007D43:00000001:FFFFFFFF:Invincibility
-:metamrpj:20810000:009E0D:000000F6:FFFFFFFF:Invincibility (2/4):1st = Disabled Enemy's Catch
-:metamrpj:20810000:009EA8:00000060:FFFFFFFF:Invincibility (3/4):2nd = Punch, Hand Weapon (Sword, Axe) etc
-:metamrpj:20810000:009FAC:00000060:FFFFFFFF:Invincibility (4/4):3rd & 4th = Thrown Weapon, Iron Ball, Magic etc
-:metamrpj:00000000:204039:00000000:FFFFFFFF:1 Hit to Kill Enemy
-:metamrpj:00010000:2040B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (2/6):1st - 5th = Normal Enemy
-:metamrpj:00010000:204139:00000000:FFFFFFFF:1 Hit to Kill Enemy (3/6)
-:metamrpj:00010000:2041B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (4/6)
-:metamrpj:00010000:204239:00000000:FFFFFFFF:1 Hit to Kill Enemy (5/6)
-:metamrpj:00110000:20463A:00000000:FFFFFFFF:1 Hit to Kill Enemy (6/6):Boss
-:metamrpj:00000000:203200:00000063:FFFFFFFF:Infinite Lives PL1
-:metamrpj:00000000:203205:0000005F:FFFFFFFF:Infinite Energy PL1
-:metamrpj:00000000:202600:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:metamrpj:00000000:203210:00000063:FFFFFFFF:Infinite Lives PL2
-:metamrpj:00000000:203215:0000005F:FFFFFFFF:Infinite Energy PL2
-:metamrpj:00000000:202601:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:metamrpj:00000000:203220:00000063:FFFFFFFF:Infinite Lives PL3
-:metamrpj:00000000:203225:0000005F:FFFFFFFF:Infinite Energy PL3
-:metamrpj:00000000:202602:00000000:00000010:Rapid Fire PL3:Turn it OFF on the name entry screen
-:metamrpj:00000000:203230:00000063:FFFFFFFF:Infinite Lives PL4
-:metamrpj:00000000:203235:0000005F:FFFFFFFF:Infinite Energy PL4
-:metamrpj:00000000:202603:00000000:00000010:Rapid Fire PL4:Turn it OFF on the name entry screen
-:metamrpj:20900000:0010D6:000010D8:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
+:metamrphj:00000000:202631:00000063:FFFFFFFF:Infinite Credits
+:metamrphj:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
+:metamrphj:00010001:202A2C:00000000:FFFFFFFF:Stage 1
+:metamrphj:00010001:202A2C:00000001:FFFFFFFF:Stage 2
+:metamrphj:00010001:202A2C:00000002:FFFFFFFF:Bonus Stage 1
+:metamrphj:00010001:202A2C:00000003:FFFFFFFF:Stage 3
+:metamrphj:00010001:202A2C:00000004:FFFFFFFF:Stage 4
+:metamrphj:00010001:202A2C:00000005:FFFFFFFF:Bonus Stage 2
+:metamrphj:00010001:202A2C:00000006:FFFFFFFF:Stage 5
+:metamrphj:00010001:202A2C:00000007:FFFFFFFF:Stage 6
+:metamrphj:20800000:007D43:00000001:FFFFFFFF:Invincibility
+:metamrphj:20810000:009E0D:000000F6:FFFFFFFF:Invincibility (2/4):1st = Disabled Enemy's Catch
+:metamrphj:20810000:009EA8:00000060:FFFFFFFF:Invincibility (3/4):2nd = Punch, Hand Weapon (Sword, Axe) etc
+:metamrphj:20810000:009FAC:00000060:FFFFFFFF:Invincibility (4/4):3rd & 4th = Thrown Weapon, Iron Ball, Magic etc
+:metamrphj:00000000:204039:00000000:FFFFFFFF:1 Hit to Kill Enemy
+:metamrphj:00010000:2040B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (2/6):1st - 5th = Normal Enemy
+:metamrphj:00010000:204139:00000000:FFFFFFFF:1 Hit to Kill Enemy (3/6)
+:metamrphj:00010000:2041B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (4/6)
+:metamrphj:00010000:204239:00000000:FFFFFFFF:1 Hit to Kill Enemy (5/6)
+:metamrphj:00110000:20463A:00000000:FFFFFFFF:1 Hit to Kill Enemy (6/6):Boss
+:metamrphj:00000000:203200:00000063:FFFFFFFF:Infinite Lives PL1
+:metamrphj:00000000:203205:0000005F:FFFFFFFF:Infinite Energy PL1
+:metamrphj:00000000:202600:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:metamrphj:00000000:203210:00000063:FFFFFFFF:Infinite Lives PL2
+:metamrphj:00000000:203215:0000005F:FFFFFFFF:Infinite Energy PL2
+:metamrphj:00000000:202601:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:metamrphj:00000000:203220:00000063:FFFFFFFF:Infinite Lives PL3
+:metamrphj:00000000:203225:0000005F:FFFFFFFF:Infinite Energy PL3
+:metamrphj:00000000:202602:00000000:00000010:Rapid Fire PL3:Turn it OFF on the name entry screen
+:metamrphj:00000000:203230:00000063:FFFFFFFF:Infinite Lives PL4
+:metamrphj:00000000:203235:0000005F:FFFFFFFF:Infinite Energy PL4
+:metamrphj:00000000:202603:00000000:00000010:Rapid Fire PL4:Turn it OFF on the name entry screen
+:metamrphj:20900000:0010D6:000010D8:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Metamorphic Force (ver UAA) ]
-:metamrpu:00000000:202631:00000063:FFFFFFFF:Infinite Credits
-:metamrpu:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
-:metamrpu:00010001:202A2C:00000000:FFFFFFFF:Stage 1
-:metamrpu:00010001:202A2C:00000001:FFFFFFFF:Stage 2
-:metamrpu:00010001:202A2C:00000002:FFFFFFFF:Bonus Stage 1
-:metamrpu:00010001:202A2C:00000003:FFFFFFFF:Stage 3
-:metamrpu:00010001:202A2C:00000004:FFFFFFFF:Stage 4
-:metamrpu:00010001:202A2C:00000005:FFFFFFFF:Bonus Stage 2
-:metamrpu:00010001:202A2C:00000006:FFFFFFFF:Stage 5
-:metamrpu:00010001:202A2C:00000007:FFFFFFFF:Stage 6
-:metamrpu:20800000:007CE5:00000001:FFFFFFFF:Invincibility
-:metamrpu:20810000:009DAF:000000F6:FFFFFFFF:Invincibility (2/4):1st = Disabled Enemy's Catch
-:metamrpu:20810000:009E4A:00000060:FFFFFFFF:Invincibility (3/4):2nd = Punch, Hand Weapon (Sword, Axe) etc
-:metamrpu:20810000:009F4E:00000060:FFFFFFFF:Invincibility (4/4):3rd & 4th = Thrown Weapon, Iron Ball, Magic etc
-:metamrpu:00000000:204039:00000000:FFFFFFFF:1 Hit to Kill Enemy
-:metamrpu:00010000:2040B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (2/6):1st - 5th = Normal Enemy
-:metamrpu:00010000:204139:00000000:FFFFFFFF:1 Hit to Kill Enemy (3/6)
-:metamrpu:00010000:2041B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (4/6)
-:metamrpu:00010000:204239:00000000:FFFFFFFF:1 Hit to Kill Enemy (5/6)
-:metamrpu:00110000:20463A:00000000:FFFFFFFF:1 Hit to Kill Enemy (6/6):Boss
-:metamrpu:00100000:203204:0000271A:FFFFFFFF:Infinite Energy PL1
-:metamrpu:00000000:202600:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:metamrpu:00100000:203214:0000271A:FFFFFFFF:Infinite Energy PL2
-:metamrpu:00000000:202601:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:metamrpu:00100000:203224:0000271A:FFFFFFFF:Infinite Energy PL3
-:metamrpu:00000000:202602:00000000:00000010:Rapid Fire PL3:Turn it OFF on the name entry screen
-:metamrpu:00100000:203234:0000271A:FFFFFFFF:Infinite Energy PL4
-:metamrpu:00000000:202603:00000000:00000010:Rapid Fire PL4:Turn it OFF on the name entry screen
-:metamrpu:20900000:0010D6:000010D8:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
+:metamrphu:00000000:202631:00000063:FFFFFFFF:Infinite Credits
+:metamrphu:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
+:metamrphu:00010001:202A2C:00000000:FFFFFFFF:Stage 1
+:metamrphu:00010001:202A2C:00000001:FFFFFFFF:Stage 2
+:metamrphu:00010001:202A2C:00000002:FFFFFFFF:Bonus Stage 1
+:metamrphu:00010001:202A2C:00000003:FFFFFFFF:Stage 3
+:metamrphu:00010001:202A2C:00000004:FFFFFFFF:Stage 4
+:metamrphu:00010001:202A2C:00000005:FFFFFFFF:Bonus Stage 2
+:metamrphu:00010001:202A2C:00000006:FFFFFFFF:Stage 5
+:metamrphu:00010001:202A2C:00000007:FFFFFFFF:Stage 6
+:metamrphu:20800000:007CE5:00000001:FFFFFFFF:Invincibility
+:metamrphu:20810000:009DAF:000000F6:FFFFFFFF:Invincibility (2/4):1st = Disabled Enemy's Catch
+:metamrphu:20810000:009E4A:00000060:FFFFFFFF:Invincibility (3/4):2nd = Punch, Hand Weapon (Sword, Axe) etc
+:metamrphu:20810000:009F4E:00000060:FFFFFFFF:Invincibility (4/4):3rd & 4th = Thrown Weapon, Iron Ball, Magic etc
+:metamrphu:00000000:204039:00000000:FFFFFFFF:1 Hit to Kill Enemy
+:metamrphu:00010000:2040B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (2/6):1st - 5th = Normal Enemy
+:metamrphu:00010000:204139:00000000:FFFFFFFF:1 Hit to Kill Enemy (3/6)
+:metamrphu:00010000:2041B9:00000000:FFFFFFFF:1 Hit to Kill Enemy (4/6)
+:metamrphu:00010000:204239:00000000:FFFFFFFF:1 Hit to Kill Enemy (5/6)
+:metamrphu:00110000:20463A:00000000:FFFFFFFF:1 Hit to Kill Enemy (6/6):Boss
+:metamrphu:00100000:203204:0000271A:FFFFFFFF:Infinite Energy PL1
+:metamrphu:00000000:202600:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:metamrphu:00100000:203214:0000271A:FFFFFFFF:Infinite Energy PL2
+:metamrphu:00000000:202601:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:metamrphu:00100000:203224:0000271A:FFFFFFFF:Infinite Energy PL3
+:metamrphu:00000000:202602:00000000:00000010:Rapid Fire PL3:Turn it OFF on the name entry screen
+:metamrphu:00100000:203234:0000271A:FFFFFFFF:Infinite Energy PL4
+:metamrphu:00000000:202603:00000000:00000010:Rapid Fire PL4:Turn it OFF on the name entry screen
+:metamrphu:20900000:0010D6:000010D8:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Meteoroids ]
 :meteor:00000000:4007:00000099:FFFFFFFF:Infinite Credits
@@ -204090,7 +204090,7 @@
 ;mercs=mercsj=mercsur1=mercsu
 ;mermaid=yachtmn
 ;metalb=metalbj
-;metamrph=metamrpu~=metamrpj
+;metamrph=metamrphu~=metamrphj
 ;meteor=spcforc2=spcforce
 ;metlhawk=metlhwkj
 ;metmqstr=nmaster

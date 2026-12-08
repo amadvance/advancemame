@@ -5248,8 +5248,8 @@ const game_driver * const drivers[] =
 	DRIVER( mmaulers )	/* GX170 (c) 1993 (Europe) */
 	DRIVER( dadandrn )	/* GX170 (c) 1993 (Japan) */
 	DRIVER( metamrph )	/* GX224 (c) 1993 (Europe) */
-	DRIVER( metamrpu )	/* GX224 (c) 1993 (US) */
-	DRIVER( metamrpj )	/* GX224 (c) 1993 (Japan) */
+	DRIVER( metamrphu )	/* GX224 (c) 1993 (US) */
+	DRIVER( metamrphj )	/* GX224 (c) 1993 (Japan) */
 	DRIVER( mtlchamp )	/* GX234 (c) 1993 (World) */
 	DRIVER( mtlchmp1 )	/* GX234 (c) 1993 (World) */
 	DRIVER( mtlchmpu )	/* GX234 (c) 1993 (US) */
