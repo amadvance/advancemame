@@ -2596,7 +2596,7 @@ const game_driver * const drivers[] =
 	DRIVER( gunsmokeu )	/* 11/1985 (c) 1985 (US) */
 	DRIVER( gunsmokej )	/* 11/1985 (c) 1985 (Japan) */
 	DRIVER( sectionz )	/* 12/1985 (c) 1985 */
-	DRIVER( sctionza )	/* 12/1985 (c) 1985 */
+	DRIVER( sectionza )	/* 12/1985 (c) 1985 */
 	DRIVER( trojan )	/*  4/1986 (c) 1986 (US) */
 	DRIVER( trojanr )	/*  4/1986 (c) 1986 + Romstar */
 	DRIVER( trojanj )	/*  4/1986 (c) 1986 (Japan) */
