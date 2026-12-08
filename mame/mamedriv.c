@@ -5239,7 +5239,7 @@ const game_driver * const drivers[] =
 	DRIVER( gaiapolsu )	/* GX123 (c) 1993 (US) */
 	DRIVER( gaiapolsj )	/* GX123 (c) 1993 (Japan) */
 	DRIVER( mystwarr )	/* GX128 (c) 1993 (World) */
-	DRIVER( mystwaru )	/* GX128 (c) 1993 (US) */
+	DRIVER( mystwarru )	/* GX128 (c) 1993 (US) */
 	DRIVER( viostorm )	/* GX168 (c) 1993 (Europe) */
 	DRIVER( viostormeb )	/* GX168 (c) 1993 (Europe) */
 	DRIVER( viostormub )	/* GX168 (c) 1993 (US) */
