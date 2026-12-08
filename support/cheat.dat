@@ -37230,7 +37230,7 @@
 :darius:00000001:082BD5:00000001:FFFFFFFF:Get Silver Arm Now! PL2
 :darius:00000001:082BD5:00000002:FFFFFFFF:Get Gold Arm Now! PL2
 
-; [ Darius II (Japan) ]
+; [ Darius II (triple screen) (Japan, rev 1) ]
 :darius2:00000000:0C1FD9:00000009:FFFFFFFF:Infinite Credits
 :darius2:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
 :darius2:60000000:000000:00000000:00000000:[enable an alternate        ]
@@ -37240,7 +37240,7 @@
 :darius2:00000000:240513:00000009:FFFFFFFF:Infinite Lives PL2
 :darius2:00000000:24052D:000000EF:FFFFFFFF:Invincibility PL2
 
-; [ Darius II (dual screen) (Japan) ]
+; [ Darius II (dual screen) (Japan, Rev 2) ]
 :darius2d:00000000:109DED:00000009:FFFFFFFF:Infinite Credits
 :darius2d:00000000:101F7D:00000009:FFFFFFFF:Infinite Lives PL1
 :darius2d:00000000:101F97:000000EF:FFFFFFFF:Invincibility PL1
@@ -51596,13 +51596,13 @@
 :drifto94:00010000:003175:00000000:FFFFFFFF:Infinite Time (2/3)
 :drifto94:00010000:003176:00000000:FFFFFFFF:Infinite Time (3/3)
 
-; [ Darius II (dual screen) (Japan old version) ]
-:drius2do:00000000:109DED:00000009:FFFFFFFF:Infinite Credits
-:drius2do:00000000:101F7D:00000009:FFFFFFFF:Infinite Lives PL1
-:drius2do:00000000:101F97:000000EF:FFFFFFFF:Invincibility PL1
-:drius2do:00000000:1023B3:00000009:FFFFFFFF:Infinite Lives PL2
-:drius2do:00000000:1023CD:000000EF:FFFFFFFF:Invincibility PL2
-:drius2do:00000000:10155B:00000080:FFFFFFFF:Sound Test Timer Stop
+; [ Darius II (dual screen) (Japan, Rev 1) ]
+:darius2do:00000000:109DED:00000009:FFFFFFFF:Infinite Credits
+:darius2do:00000000:101F7D:00000009:FFFFFFFF:Infinite Lives PL1
+:darius2do:00000000:101F97:000000EF:FFFFFFFF:Invincibility PL1
+:darius2do:00000000:1023B3:00000009:FFFFFFFF:Infinite Lives PL2
+:darius2do:00000000:1023CD:000000EF:FFFFFFFF:Invincibility PL2
+:darius2do:00000000:10155B:00000080:FFFFFFFF:Sound Test Timer Stop
 
 ; [ Driver's Edge ]
 :drivedge:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
