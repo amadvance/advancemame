@@ -1778,7 +1778,7 @@ const game_driver * const drivers[] =
 	DRIVER( rastanub )	/* B04 (c) 1987 Taito America Corporation (US) */
 	DRIVER( rastsagab )	/* B04 (c) 1987 Taito Corporation (Japan)*/
 	DRIVER( topspeed )	/* B14 (c) 1987 Taito Corporation Japan (World) */
-	DRIVER( topspedu )	/* B14 (c) 1987 Taito America Corporation (US) */
+	DRIVER( topspeedu )	/* B14 (c) 1987 Taito America Corporation (US) */
 	DRIVER( fullthrl )	/* B14 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( opwolf )	/* B20 (c) 1987 Taito Corporation Japan (World) */
 	DRIVER( opwolfu )	/* B20 (c) 1987 Taito America Corporation (US) */
