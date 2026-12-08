@@ -194204,36 +194204,36 @@
 :wbdeluxe:00000001:C301:0000001F:FFFFFFFF:Goto Level 8-4 Next
 
 ; [ World Beach Volley (set 2) ]
-:wbeachv2:00000000:FF3BB9:00000063:FFFFFFFF:Infinite Credits PL1
-:wbeachv2:00000000:FF3BBB:00000063:FFFFFFFF:Infinite Credits PL2
-:wbeachv2:00000000:FF3BBD:00000063:FFFFFFFF:Infinite Credits PL3
-:wbeachv2:00000000:FF3BBF:00000063:FFFFFFFF:Infinite Credits PL4
-:wbeachv2:60000000:000000:00000000:00000000:[The Time cheats are only of]
-:wbeachv2:60000000:000000:00000000:00000000:[use with 3 or 4 players.   ]
-:wbeachv2:00000000:FFBBB9:00000059:FFFFFFFF:Infinite Time
-:wbeachv2:00010000:FFBBB8:00000009:FFFFFFFF:Infinite Time (2/2)
-:wbeachv2:00000001:FFBBB9:00000000:FFFFFFFF:No Time Left Now!
-:wbeachv2:00010001:FFBBB8:00000000:FFFFFFFF:No Time Left Now! (2/2)
-:wbeachv2:60000000:000000:00000000:00000000:[The Score cheats will not  ]
-:wbeachv2:60000000:000000:00000000:00000000:[display the correct score. ]
-:wbeachv2:00000000:FF57AA:00000000:FFFFFFFF:Left Team Score always = 0
-:wbeachv2:00010000:FFBBA1:00000000:FFFFFFFF:Left Team Score always = 0 (2/2)
-:wbeachv2:00000000:FF57AA:0000000F:FFFFFFFF:Left Team Score always = 15
-:wbeachv2:00010000:FFBBA1:0000000F:FFFFFFFF:Left Team Score always = 15 (2/2)
-:wbeachv2:00000001:FF57AA:00000000:FFFFFFFF:Left Team Score = 0 Now!
-:wbeachv2:00010001:FFBBA1:00000000:FFFFFFFF:Left Team Score = 0 Now! (2/2)
-:wbeachv2:00000001:FF57AA:0000000F:FFFFFFFF:Left Team Score = 15 Now!
-:wbeachv2:00010001:FFBBA1:0000000F:FFFFFFFF:Left Team Score = 15 Now! (2/2)
-:wbeachv2:00000000:FF585A:00000000:FFFFFFFF:Right Team Score always = 0
-:wbeachv2:00010000:FFBBA3:00000000:FFFFFFFF:Right Team Score always = 0 (2/2)
-:wbeachv2:00000000:FF585A:0000000F:FFFFFFFF:Right Team Score always = 15
-:wbeachv2:00010000:FFBBA3:0000000F:FFFFFFFF:Right Team Score always = 15 (2/2)
-:wbeachv2:00000001:FF585A:00000000:FFFFFFFF:Right Team Score = 0 Now!
-:wbeachv2:00010001:FFBBA3:00000000:FFFFFFFF:Right Team Score = 0 Now! (2/2)
-:wbeachv2:00000001:FF585A:0000000F:FFFFFFFF:Right Team Score = 15 Now!
-:wbeachv2:00010001:FFBBA3:0000000F:FFFFFFFF:Right Team Score = 15 Now! (2/2)
+:wbeachvl2:00000000:FF3BB9:00000063:FFFFFFFF:Infinite Credits PL1
+:wbeachvl2:00000000:FF3BBB:00000063:FFFFFFFF:Infinite Credits PL2
+:wbeachvl2:00000000:FF3BBD:00000063:FFFFFFFF:Infinite Credits PL3
+:wbeachvl2:00000000:FF3BBF:00000063:FFFFFFFF:Infinite Credits PL4
+:wbeachvl2:60000000:000000:00000000:00000000:[The Time cheats are only of]
+:wbeachvl2:60000000:000000:00000000:00000000:[use with 3 or 4 players.   ]
+:wbeachvl2:00000000:FFBBB9:00000059:FFFFFFFF:Infinite Time
+:wbeachvl2:00010000:FFBBB8:00000009:FFFFFFFF:Infinite Time (2/2)
+:wbeachvl2:00000001:FFBBB9:00000000:FFFFFFFF:No Time Left Now!
+:wbeachvl2:00010001:FFBBB8:00000000:FFFFFFFF:No Time Left Now! (2/2)
+:wbeachvl2:60000000:000000:00000000:00000000:[The Score cheats will not  ]
+:wbeachvl2:60000000:000000:00000000:00000000:[display the correct score. ]
+:wbeachvl2:00000000:FF57AA:00000000:FFFFFFFF:Left Team Score always = 0
+:wbeachvl2:00010000:FFBBA1:00000000:FFFFFFFF:Left Team Score always = 0 (2/2)
+:wbeachvl2:00000000:FF57AA:0000000F:FFFFFFFF:Left Team Score always = 15
+:wbeachvl2:00010000:FFBBA1:0000000F:FFFFFFFF:Left Team Score always = 15 (2/2)
+:wbeachvl2:00000001:FF57AA:00000000:FFFFFFFF:Left Team Score = 0 Now!
+:wbeachvl2:00010001:FFBBA1:00000000:FFFFFFFF:Left Team Score = 0 Now! (2/2)
+:wbeachvl2:00000001:FF57AA:0000000F:FFFFFFFF:Left Team Score = 15 Now!
+:wbeachvl2:00010001:FFBBA1:0000000F:FFFFFFFF:Left Team Score = 15 Now! (2/2)
+:wbeachvl2:00000000:FF585A:00000000:FFFFFFFF:Right Team Score always = 0
+:wbeachvl2:00010000:FFBBA3:00000000:FFFFFFFF:Right Team Score always = 0 (2/2)
+:wbeachvl2:00000000:FF585A:0000000F:FFFFFFFF:Right Team Score always = 15
+:wbeachvl2:00010000:FFBBA3:0000000F:FFFFFFFF:Right Team Score always = 15 (2/2)
+:wbeachvl2:00000001:FF585A:00000000:FFFFFFFF:Right Team Score = 0 Now!
+:wbeachvl2:00010001:FFBBA3:00000000:FFFFFFFF:Right Team Score = 0 Now! (2/2)
+:wbeachvl2:00000001:FF585A:0000000F:FFFFFFFF:Right Team Score = 15 Now!
+:wbeachvl2:00010001:FFBBA3:0000000F:FFFFFFFF:Right Team Score = 15 Now! (2/2)
 
-; [ World Beach Volley (set 1) ]
+; [ World Beach Volley (set 1, PIC16C57 audio CPU) ]
 :wbeachvl:00000000:FF3CCB:00000063:FFFFFFFF:Infinite Credits
 :wbeachvl:60000000:000000:00000000:00000000:[The Time cheats are only of]
 :wbeachvl:60000000:000000:00000000:00000000:[use with 3 or 4 players.   ]
@@ -204603,7 +204603,7 @@
 ;warpwarp=warpwarpr=warpwarpr2
 ;wb3~=(wb31=wb32=wb33=wb34=wb3bbl)
 ;wbdeluxe=wboy=wboy2=wboy2u=wboy3=wboyo=wboysys2=wboyu
-;wbeachv2~wbeachvl (+credit differences)
+;wbeachvl2~wbeachvl (+credit differences)
 ;wbml=wbmlb=wbmljb=wbmljo
 ;wc90~=(wc90a=wc90b=wc90t)
 ;wcbowl=wcbowl161=wcbowl165~wcbowl12
