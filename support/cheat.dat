@@ -69243,72 +69243,72 @@
 :indyheat:00000000:E482:00000001:FFFFFFFF:Always First Lap for Yellow Car:Yellow Car can never win
 
 ; [ Indiana Jones and the Temple of Doom (set 2) ]
-:indytem2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:indytem2:00000000:4005EB:00000006:FFFFFFFF:Infinite Lives PL1
-:indytem2:00000000:4005EF:00000006:FFFFFFFF:Infinite Lives PL2
-:indytem2:60000000:000000:00000000:00000000:[For the following cheats,  ]
-:indytem2:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
-:indytem2:60000000:000000:00000000:00000000:[one kid for the game to    ]
-:indytem2:60000000:000000:00000000:00000000:[re-read the value.         ]
-:indytem2:00000000:400C91:00000000:FFFFFFFF:All Children Rescued PL1
-:indytem2:00000000:400C95:00000000:FFFFFFFF:All Children Rescued PL2
-:indytem2:60000000:000000:00000000:00000000:[Don't be too silly with the]
-:indytem2:60000000:000000:00000000:00000000:[Invincibility please!!     ]
-:indytem2:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
-:indytem2:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
-:indytem2:00000000:400BBA:00000000:FFFFFFFF:Invincibility:Loads of side effects!
-:indytem2:00010000:400BBD:00000002:FFFFFFFF:Invincibility (2/2)
+:indytemp2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:indytemp2:00000000:4005EB:00000006:FFFFFFFF:Infinite Lives PL1
+:indytemp2:00000000:4005EF:00000006:FFFFFFFF:Infinite Lives PL2
+:indytemp2:60000000:000000:00000000:00000000:[For the following cheats,  ]
+:indytemp2:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
+:indytemp2:60000000:000000:00000000:00000000:[one kid for the game to    ]
+:indytemp2:60000000:000000:00000000:00000000:[re-read the value.         ]
+:indytemp2:00000000:400C91:00000000:FFFFFFFF:All Children Rescued PL1
+:indytemp2:00000000:400C95:00000000:FFFFFFFF:All Children Rescued PL2
+:indytemp2:60000000:000000:00000000:00000000:[Don't be too silly with the]
+:indytemp2:60000000:000000:00000000:00000000:[Invincibility please!!     ]
+:indytemp2:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
+:indytemp2:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
+:indytemp2:00000000:400BBA:00000000:FFFFFFFF:Invincibility:Loads of side effects!
+:indytemp2:00010000:400BBD:00000002:FFFFFFFF:Invincibility (2/2)
 
 ; [ Indiana Jones and the Temple of Doom (set 3) ]
-:indytem3:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:indytem3:00000000:4005EB:00000006:FFFFFFFF:Infinite Lives PL1
-:indytem3:00000000:4005EF:00000006:FFFFFFFF:Infinite Lives PL2
-:indytem3:60000000:000000:00000000:00000000:[For the following cheats,  ]
-:indytem3:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
-:indytem3:60000000:000000:00000000:00000000:[one kid for the game to    ]
-:indytem3:60000000:000000:00000000:00000000:[re-read the value.         ]
-:indytem3:00000000:400C91:00000000:FFFFFFFF:All Children Rescued PL1
-:indytem3:00000000:400C95:00000000:FFFFFFFF:All Children Rescued PL2
-:indytem3:60000000:000000:00000000:00000000:[Don't be too silly with the]
-:indytem3:60000000:000000:00000000:00000000:[Invincibility please!!     ]
-:indytem3:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
-:indytem3:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
-:indytem3:00000000:400B76:00000000:FFFFFFFF:Invincibility:Loads of side effects!
-:indytem3:00010000:400B77:00000002:FFFFFFFF:Invincibility (2/2)
+:indytemp3:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:indytemp3:00000000:4005EB:00000006:FFFFFFFF:Infinite Lives PL1
+:indytemp3:00000000:4005EF:00000006:FFFFFFFF:Infinite Lives PL2
+:indytemp3:60000000:000000:00000000:00000000:[For the following cheats,  ]
+:indytemp3:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
+:indytemp3:60000000:000000:00000000:00000000:[one kid for the game to    ]
+:indytemp3:60000000:000000:00000000:00000000:[re-read the value.         ]
+:indytemp3:00000000:400C91:00000000:FFFFFFFF:All Children Rescued PL1
+:indytemp3:00000000:400C95:00000000:FFFFFFFF:All Children Rescued PL2
+:indytemp3:60000000:000000:00000000:00000000:[Don't be too silly with the]
+:indytemp3:60000000:000000:00000000:00000000:[Invincibility please!!     ]
+:indytemp3:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
+:indytemp3:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
+:indytemp3:00000000:400B76:00000000:FFFFFFFF:Invincibility:Loads of side effects!
+:indytemp3:00010000:400B77:00000002:FFFFFFFF:Invincibility (2/2)
 
 ; [ Indiana Jones and the Temple of Doom (set 4) ]
-:indytem4:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:indytem4:00000000:40062F:00000006:FFFFFFFF:Infinite Lives PL1
-:indytem4:00000000:400633:00000006:FFFFFFFF:Infinite Lives PL2
-:indytem4:60000000:000000:00000000:00000000:[For the following cheats,  ]
-:indytem4:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
-:indytem4:60000000:000000:00000000:00000000:[one kid for the game to    ]
-:indytem4:60000000:000000:00000000:00000000:[re-read the value.         ]
-:indytem4:00000000:400CD5:00000000:FFFFFFFF:All Children Rescued PL1
-:indytem4:00000000:400CD9:00000000:FFFFFFFF:All Children Rescued PL2
-:indytem4:60000000:000000:00000000:00000000:[Don't be too silly with the]
-:indytem4:60000000:000000:00000000:00000000:[Invincibility please!!     ]
-:indytem4:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
-:indytem4:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
-:indytem4:00000000:400BBA:00000000:FFFFFFFF:Invincibility:Loads of side effects!
-:indytem4:00010000:400BBD:00000002:FFFFFFFF:Invincibility (2/2)
+:indytemp4:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:indytemp4:00000000:40062F:00000006:FFFFFFFF:Infinite Lives PL1
+:indytemp4:00000000:400633:00000006:FFFFFFFF:Infinite Lives PL2
+:indytemp4:60000000:000000:00000000:00000000:[For the following cheats,  ]
+:indytemp4:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
+:indytemp4:60000000:000000:00000000:00000000:[one kid for the game to    ]
+:indytemp4:60000000:000000:00000000:00000000:[re-read the value.         ]
+:indytemp4:00000000:400CD5:00000000:FFFFFFFF:All Children Rescued PL1
+:indytemp4:00000000:400CD9:00000000:FFFFFFFF:All Children Rescued PL2
+:indytemp4:60000000:000000:00000000:00000000:[Don't be too silly with the]
+:indytemp4:60000000:000000:00000000:00000000:[Invincibility please!!     ]
+:indytemp4:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
+:indytemp4:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
+:indytemp4:00000000:400BBA:00000000:FFFFFFFF:Invincibility:Loads of side effects!
+:indytemp4:00010000:400BBD:00000002:FFFFFFFF:Invincibility (2/2)
 
 ; [ Indiana Jones and the Temple of Doom (German) ]
-:indytemd:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:indytemd:00000000:40062F:00000006:FFFFFFFF:Infinite Lives PL1
-:indytemd:00000000:400633:00000006:FFFFFFFF:Infinite Lives PL2
-:indytemd:60000000:000000:00000000:00000000:[For the following cheats,  ]
-:indytemd:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
-:indytemd:60000000:000000:00000000:00000000:[one kid for the game to    ]
-:indytemd:60000000:000000:00000000:00000000:[re-read the value.         ]
-:indytemd:00000000:400CD5:00000000:FFFFFFFF:All Children Rescued PL1
-:indytemd:00000000:400CD9:00000000:FFFFFFFF:All Children Rescued PL2
-:indytemd:60000000:000000:00000000:00000000:[Don't be too silly with the]
-:indytemd:60000000:000000:00000000:00000000:[Invincibility please!!     ]
-:indytemd:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
-:indytemd:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
-:indytemd:00000000:400BBA:00000000:FFFFFFFF:Invincibility:Loads of side effects!
-:indytemd:00010000:400BBD:00000002:FFFFFFFF:Invincibility (2/2)
+:indytempd:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:indytempd:00000000:40062F:00000006:FFFFFFFF:Infinite Lives PL1
+:indytempd:00000000:400633:00000006:FFFFFFFF:Infinite Lives PL2
+:indytempd:60000000:000000:00000000:00000000:[For the following cheats,  ]
+:indytempd:60000000:000000:00000000:00000000:[you MUST rescue at least   ]
+:indytempd:60000000:000000:00000000:00000000:[one kid for the game to    ]
+:indytempd:60000000:000000:00000000:00000000:[re-read the value.         ]
+:indytempd:00000000:400CD5:00000000:FFFFFFFF:All Children Rescued PL1
+:indytempd:00000000:400CD9:00000000:FFFFFFFF:All Children Rescued PL2
+:indytempd:60000000:000000:00000000:00000000:[Don't be too silly with the]
+:indytempd:60000000:000000:00000000:00000000:[Invincibility please!!     ]
+:indytempd:60000000:000000:00000000:00000000:[Turn Invincibility OFF on  ]
+:indytempd:60000000:000000:00000000:00000000:[the Cart Scene!IMPORTANT!! ]
+:indytempd:00000000:400BBA:00000000:FFFFFFFF:Invincibility:Loads of side effects!
+:indytempd:00010000:400BBD:00000002:FFFFFFFF:Invincibility (2/2)
 
 ; [ Indiana Jones and the Temple of Doom (set 1) ]
 :indytemp:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -203951,7 +203951,7 @@
 ;iganinju=kazan
 ;ikari3=ikari3u
 ;imsorry=imsorryj
-;indytem2~=indytem3~=(indytem4=indytemd=indytemp)
+;indytemp2~=indytemp3~=(indytem4=indytemd=indytemp)
 ;inthunt=inthuntu=kaiteids
 ;intrepid2=intrepid=zaryavos
 ;invrvngedu=invrvnge
