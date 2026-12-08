@@ -3233,6 +3233,11 @@
 :decathlt:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :decathlt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Dharma Doujou ]
+:dharma:00000000:40E046:00000063:FFFFFFFF:Infinite Credits
+:dharma:00000000:40DD04:00000002:FFFFFFFF:Infinite Time
+:dharma:00010000:40DD05:00000050:FFFFFFFF:Infinite Time
+
 ; [ Diet Go Go (Europe v1.1 1992.09.26, set 1) ]
 :dietgo:00000000:380064:00000099:FFFFFFFF:Infinite Credits
 :dietgo:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
@@ -46417,11 +46422,6 @@
 :dfeveron:00000001:105A70:0000001E:FFFFFFFF:Get Speed Type 2 Now! PL2
 :dfeveron:00000001:105A70:00000029:FFFFFFFF:Get Speed Type 3 Now! PL2
 :dfeveron:00000001:105A70:0000002D:FFFFFFFF:Get Speed Type 4 Now! PL2
-
-; [ Dharma Doujou ]
-:dharma:00000000:40E046:00000063:FFFFFFFF:Infinite Credits
-:dharma:00000000:40DD04:00000002:FFFFFFFF:Infinite Time
-:dharma:00010000:40DD05:00000050:FFFFFFFF:Infinite Time
 
 ; [ Diamond Run ]
 :diamrun:00000000:049C:00000006:FFFFFFFF:Infinite Lives
