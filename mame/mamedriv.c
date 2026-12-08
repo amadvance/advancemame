@@ -186,7 +186,7 @@ const game_driver * const drivers[] =
 	DRIVER( exodus )	/* Subelectro - bootleg? */
 	DRIVER( streakng )	/* [1980] Shoei */
 	DRIVER( pacmanbl )	/* bootleg */
-	DRIVER( devilfsg )	/* (c) 1984 Vision / Artic (bootleg?) */
+	DRIVER( devilfshgb )	/* (c) 1984 Vision / Artic (bootleg?) */
 	DRIVER( zigzagb )	/* (c) 1982 LAX */
 	DRIVER( zigzag2 )	/* (c) 1982 LAX */
 	DRIVER( jumpbug )	/* (c) 1981 Rock-ola */

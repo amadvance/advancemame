@@ -49766,12 +49766,12 @@
 :detatwin:00000001:20406F:00000004:FFFFFFFF:Yellow bell = 50000pts Now!
 :detatwin:00000020:204011:000000F0:FFFFFFFF:Sound Test Code Stop:[PL2 Start]Next Code
 
-; [ Devil Fish (Galaxian hardware, bootleg?) ]
-:devilfsg:00000000:410E:00000003:FFFFFFFF:Infinite Lives
-:devilfsg:00000000:412E:00000010:FFFFFFFF:Infinite Fish
-:devilfsg:20800000:281A:000000C9:FFFFFFFF:Invincibility
+; [ Devil Fish (Galaxian hardware, bootleg) ]
+:devilfshgb:00000000:410E:00000003:FFFFFFFF:Infinite Lives
+:devilfshgb:00000000:412E:00000010:FFFFFFFF:Infinite Fish
+:devilfshgb:20800000:281A:000000C9:FFFFFFFF:Invincibility
 
-; [ Devil Fish ]
+; [ Devil Fish (Mars hardware) ]
 :devilfsh:00000000:410E:00000003:FFFFFFFF:Infinite Lives
 :devilfsh:00000000:412E:00000010:FFFFFFFF:Infinite Fish
 :devilfsh:20800000:28C7:000000C9:FFFFFFFF:Invincibility
@@ -203696,7 +203696,7 @@
 ;demonwld2=demonwld3=demonwld
 ;depthch=depthcho=subhunt
 ;desterth=grescue=lrescue
-;devilfsg=devilfsh
+;devilfshgb=devilfsh
 ;devstor2=garuka~=(devstor3=devstors)
 ;devzone=devzone2
 ;dfeveron=feversos
