@@ -3309,8 +3309,9 @@ const game_driver * const drivers[] =
 	DRIVER( ptblank2 )	/* Point Blank 2 (GNB5/VER.A) */
 	DRIVER( sws99 )		/* Super World Stadium '99 (SS91/VER.A3) */
 	DRIVER( tektagt )	/* Tekken Tag Tournament (TEG3/VER.C1) */
-	DRIVER( tektagta )	/* Tekken Tag Tournament (TEG3/VER.B) */
-	DRIVER( tektagtb )	/* Tekken Tag Tournament (TEG1/VER.B) */
+	DRIVER( tektagtuc1 )	/* Tekken Tag Tournament (TEG3/VER.C1) */
+	DRIVER( tektagtub )	/* Tekken Tag Tournament (TEG3/VER.B) */
+	DRIVER( tektagtjb )	/* Tekken Tag Tournament (TEG1/VER.B) */
 	DRIVER( tektagtc )	/* Tekken Tag Tournament (TEG1/VER.A) */
 	DRIVER( ghlpanic )	/* Ghoul Panic (OB2/VER.A) */
 	DRIVER( pacapp2 )	/* Paca Paca Passion 2 (PKS1/VER.A) */
