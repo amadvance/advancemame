@@ -255053,7 +255053,7 @@ This game is also known as "Twin Falcons".
 $end
 
 
-$info=whodunit,
+$info=whodunit,whodunit8,
 $bio
 
 Who Dunit (c) 06/1988 Exidy.
