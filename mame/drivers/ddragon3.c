@@ -737,8 +737,8 @@ ROM_START( ctribe )
 	ROM_LOAD( "ct_ep8.rom",  0x380000, 0x10000, CRC(4da1d8e5) SHA1(568e9e8d00f1b1ca27c28df5fc0ffc74ad91da7e) )
 
 	ROM_REGION( 0x040000, REGION_SOUND1, 0 )	/* ADPCM Samples */
-	ROM_LOAD( "ct_mr8.rom",   0x020000, 0x20000, CRC(9963a6be) SHA1(b09b8f52b7fe5ceac34bc7d70c235d60d808fcbf) )
-	ROM_CONTINUE(			  0x000000, 0x20000 )
+	ROM_LOAD( "28j9-0.ic83", 0x00000, 0x20000, CRC(f92a7f4a) SHA1(3717ef64876be9ada378b449749918ce9072073a) )
+	ROM_LOAD( "28j8-0.ic82", 0x20000, 0x20000, CRC(1a3a0b39) SHA1(8847530027cf4be03ffbc6d78dee97b459d03a04) )
 ROM_END
 
 ROM_START( ctribeb )
@@ -777,5 +777,5 @@ ROM_END
 GAME( 1990, ddragon3, 0,	ddragon3, ddragon3,  0, ROT0, "Technos", "Double Dragon 3 - The Rosetta Stone (US)", 0 )
 GAME( 1990, ddragon3j,ddragon3,	ddragon3, ddragon3,  0, ROT0, "Technos", "Double Dragon 3 - The Rosetta Stone (Japan)", 0 )
 GAME( 1990, ddrago3b, ddragon3, ddrago3b, ddrago3b,  0, ROT0, "bootleg", "Double Dragon 3 - The Rosetta Stone (bootleg)", 0 )
-GAME( 1990, ctribe,   0,	ctribe,   ctribe,    0, ROT0, "Technos", "The Combatribes (US)", 0 )
-GAME( 1990, ctribeb,  ctribe,	ctribe,   ctribe,    0, ROT0, "bootleg", "The Combatribes (bootleg)", 0 )
+GAME( 1990, ctribe,   0,	ctribe,   ctribe,    0, ROT0, "Technos", "The Combatribes (US, rev 2, set 1)", 0 )
+GAME( 1990, ctribeb,  ctribe,	ctribe,   ctribe,    0, ROT0, "bootleg", "The Combatribes (bootleg set 1)", 0 )
