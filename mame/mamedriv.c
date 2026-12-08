@@ -6352,7 +6352,8 @@ const game_driver * const drivers[] =
 
 	/* Stern "Berzerk hardware" games */
 	DRIVER( berzerk )	/* (c) 1980 */
-	DRIVER( berzerk1 )	/* (c) 1980 */
+	DRIVER( berzerka )	/* (c) 1980 */
+	DRIVER( berzerkb )	/* (c) 1980 */
 	DRIVER( frenzy )	/* (c) 1982 */
 	DRIVER( moonwarp )
 
