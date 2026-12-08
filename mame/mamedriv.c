@@ -4626,7 +4626,7 @@ const game_driver * const drivers[] =
 	DRIVER( kchampvs )	/* (c) 1984 Data East USA (US) */
 	DRIVER( karatevs )	/* (c) 1984 Data East Corporation (Japan) */
 	DRIVER( compgolf )	/* (c) 1985 Data East Corporation (Japan) */
-	DRIVER( compglfo )	/* (c) 1985 Data East Corporation (Japan) */
+	DRIVER( compgolfo )	/* (c) 1985 Data East Corporation (Japan) */
 	DRIVER( cntsteer )	/* (c) 1985 Data East Corporation */
 	DRIVER( zerotrgt )	/* (c) 1985 Data East Corporation */
 	DRIVER( zerotrgta )	/* (c) 1985 Data East Corporation */
