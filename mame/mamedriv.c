@@ -67,6 +67,7 @@ const game_driver * const drivers[] =
 	DRIVER( eyeszac )	/* (c) 1982 Zaccaria / bootleg */
 	DRIVER( mrtnt )		/* (c) 1983 Telko */
 	DRIVER( gorkans )	/* (c) 1984 Techstar */
+	DRIVER( cannonbp )	/* (c) 1985 Novomatic */
 	DRIVER( eggor )		/* (c) 1983 Telko */
 	DRIVER( jumpshot )	/* (c) 1985 Bally Midway */
 	DRIVER( jumpshtp )	/* (c) 1985 Bally Midway */
@@ -365,7 +366,7 @@ const game_driver * const drivers[] =
 	DRIVER( au )
 	DRIVER( tangramq )
 	DRIVER( guzzler )	/* (c) 1983 Tehkan */
-	DRIVER( cannonbp )	/* (c) 1985 Soft */
+	DRIVER( cannonb )	/* (c) 1985 Soft */
 	DRIVER( cannonb2 )	/* (c) 1985 TV Game Gruenberg */
 
 	/* Nichibutsu games */

@@ -243,7 +243,7 @@ chainrec:  ;******Chain Reaction (world, version 2.2 1995.09.25)
 0:400920:a:54:00
 
 cannonb:
-cannonb2:  ;******Cannonball (set 2)
+cannonb2:  ;******Cannon Ball (bootleg on Crazy Kong hardware) (set 2, buggy)
 0:6180:d4:00:01
 0:665c:3:00:01
 
