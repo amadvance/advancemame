@@ -4617,10 +4617,10 @@ const game_driver * const drivers[] =
 	DRIVER( sidepctb )	/* bootleg */
 	DRIVER( chanbara )
 	DRIVER( exprraid )	/* (c) 1986 Data East USA (US) */
-	DRIVER( exprrada )	/* (c) 1986 Data East USA (US) */
-	DRIVER( wexpress )	/* (c) 1986 Data East Corporation (World?) */
-	DRIVER( wexpresb )	/* bootleg */
-	DRIVER( wexpresc )	/* bootleg */
+	DRIVER( exprraidu )	/* (c) 1986 Data East USA (US) */
+	DRIVER( wexpressb1 )	/* (c) 1986 Data East Corporation (World?) */
+	DRIVER( wexpressb2 )	/* bootleg */
+	DRIVER( wexpressb3 )	/* bootleg */
 	DRIVER( pokechmp )
 	DRIVER( pcktgal )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( pcktgalb )	/* bootleg */

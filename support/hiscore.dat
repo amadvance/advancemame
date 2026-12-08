@@ -8372,11 +8372,12 @@ sidetrac:
 
 ;********exprraid.c
 exprraid:
+exprraidu:
 0:05fd:3:15:00
 0:0240:50:20:00
 
-wexpress:
-wexpresb:
+wexpressb1:
+wexpressb2:
 0:0245:3:15:00
 0:0240:50:20:00
 
