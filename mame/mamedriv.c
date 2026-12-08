@@ -768,7 +768,7 @@ const game_driver * const drivers[] =
 	DRIVER( valkyrie )	/* (c) 1989 (Japan) */
 	DRIVER( finehour )	/* (c) 1989 (Japan) */
 	DRIVER( burnforc )	/* (c) 1989 (Japan) */
-	DRIVER( burnfrco )	/* (c) 1989 (Japan) */
+	DRIVER( burnforco )	/* (c) 1989 (Japan) */
 	DRIVER( marvland )	/* (c) 1989 (US) */
 	DRIVER( marvlandup )	/* (c) 1989 (US) */
 	DRIVER( kyukaidk )	/* (c) 1990 (Japan) */
