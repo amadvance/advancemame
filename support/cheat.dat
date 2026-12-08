@@ -2018,6 +2018,13 @@
 ; [ Exciting Animal Land Jr. (USA, Canada, Mexico) ]
 :animaljr:00000000:00007848:000000FF:FFFFFFFF:Infinite Hits
 
+; [ Leader Board Golf (Arcadia, set 1, V 2.5) ]
+:ar_ldrb:00000000:77DC6:00000029:FFFFFFFF:Infinite Time
+:ar_ldrb:00000000:77DFF:00000000:FFFFFFFF:Always get a Hole in One PL1
+:ar_ldrb:00000001:77DFF:00000000:FFFFFFFF:Reset Strokes Now! PL1
+:ar_ldrb:00000000:77E3D:00000000:FFFFFFFF:Always get a Hole in One PL2
+:ar_ldrb:00000001:77E3D:00000000:FFFFFFFF:Reset Strokes Now! PL2
+
 ; [ Arm Champs II (ver 2.7) ]
 :armchmp2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :armchmp2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -12983,20 +12990,6 @@
 
 ; [ Magic Johnson's Fast Break (Arcadia, V 2.8) ]
 :ar_fast:00000100:42485:000000FF:FFFFFFFF:Select score PL1
-
-; [ Leader Board (Arcadia, V 2.4?) ]
-:ar_ldrb:00000000:77DC6:00000029:FFFFFFFF:Infinite Time
-:ar_ldrb:00000000:77DFF:00000000:FFFFFFFF:Always get a Hole in One PL1
-:ar_ldrb:00000001:77DFF:00000000:FFFFFFFF:Reset Strokes Now! PL1
-:ar_ldrb:00000000:77E3D:00000000:FFFFFFFF:Always get a Hole in One PL2
-:ar_ldrb:00000001:77E3D:00000000:FFFFFFFF:Reset Strokes Now! PL2
-
-; [ Leader Board (Arcadia, V 2.5) ]
-:ar_ldrba:00000000:77DC6:00000029:FFFFFFFF:Infinite Time
-:ar_ldrba:00000000:77DFF:00000000:FFFFFFFF:Always get a Hole in One PL1
-:ar_ldrba:00000001:77DFF:00000000:FFFFFFFF:Reset Strokes Now! PL1
-:ar_ldrba:00000000:77E3D:00000000:FFFFFFFF:Always get a Hole in One PL2
-:ar_ldrba:00000001:77E3D:00000000:FFFFFFFF:Reset Strokes Now! PL2
 
 ; [ Ninja Mission (Arcadia, V 2.5) ]
 :ar_ninj:00000000:22D03:000000FF:FFFFFFFF:Infinite Energy
