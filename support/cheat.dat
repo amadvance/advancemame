@@ -130537,16 +130537,16 @@
 :pangpang:00110000:1206E4:000002F0:FFFFFFFF:Always Have Barrier PL2 (2/2)
 :pangpang:00000001:120658:00000000:FFFFFFFF:Lose All Items Now! PL2
 
-; [ Pang Poms (Mitchell) ]
-:pangpomm:00000000:C0DE5A:00000063:FFFFFFFF:Infinite Credits
-:pangpomm:00000000:C0C80A:00000099:FFFFFFFF:Infinite Time
-:pangpomm:00000001:C0C802:00000000:FFFFFFFF:Finish this Screen Now!
-:pangpomm:00000000:C0C406:0000000A:FFFFFFFF:Infinite Lives PL1
-:pangpomm:00000000:C0C467:00000002:FFFFFFFF:Invincibility PL1
-:pangpomm:00000000:C0C606:0000000A:FFFFFFFF:Infinite Lives PL2
-:pangpomm:00000000:C0C667:00000002:FFFFFFFF:Invincibility PL2
+; [ Pang Pom's (Mitchell) ]
+:pangpomsm:00000000:C0DE5A:00000063:FFFFFFFF:Infinite Credits
+:pangpomsm:00000000:C0C80A:00000099:FFFFFFFF:Infinite Time
+:pangpomsm:00000001:C0C802:00000000:FFFFFFFF:Finish this Screen Now!
+:pangpomsm:00000000:C0C406:0000000A:FFFFFFFF:Infinite Lives PL1
+:pangpomsm:00000000:C0C467:00000002:FFFFFFFF:Invincibility PL1
+:pangpomsm:00000000:C0C606:0000000A:FFFFFFFF:Infinite Lives PL2
+:pangpomsm:00000000:C0C667:00000002:FFFFFFFF:Invincibility PL2
 
-; [ Pang Poms ]
+; [ Pang Pom's ]
 :pangpoms:00000000:C0DE5A:00000063:FFFFFFFF:Infinite Credits
 :pangpoms:00000000:C0C80A:00000099:FFFFFFFF:Infinite Time
 :pangpoms:00000001:C0C802:00000000:FFFFFFFF:Finish this Screen Now!
@@ -204198,7 +204198,7 @@
 ;paintlad=splash=splash12=splash10
 ;pairsnb=pairsten
 ;pang3=pang3b=pang3j
-;pangpomm=pangpoms
+;pangpomsm=pangpoms
 ;panic=panic2=panic3=panicger=panich
 ;paperboy=paperbr2~paperbr1
 ;parodisj=parodius
