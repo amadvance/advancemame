@@ -145100,13 +145100,13 @@
 :repulse:20800000:2221:00000000:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 :repulse:20A10000:219A:00009EC3:FFFFFFFF:Skip RAM/ROM Check (2/2):1st = RAM Check, 2nd = ROM Check
 
-; [ Rescue Raider ]
+; [ Rescue Raider (5/11/87) (non-cartridge) ]
 :rescraid:00000000:0140:00000005:FFFFFFFF:Infinite Lives
 :rescraid:00000000:0142:0000007F:FFFFFFFF:Infinite Fuel
 
-; [ Rescue Raider (Stand-Alone) ]
-:rescrdsa:00000000:0140:00000005:FFFFFFFF:Infinite Lives
-:rescrdsa:00000000:0142:0000007F:FFFFFFFF:Infinite Fuel
+; [ Rescue Raider (stand-alone) ]
+:rescraida:00000000:0140:00000005:FFFFFFFF:Infinite Lives
+:rescraida:00000000:0142:0000007F:FFFFFFFF:Infinite Fuel
 
 ; [ Rescue ]
 :rescue:00000000:8669:00000009:FFFFFFFF:Infinite Lives
@@ -204305,7 +204305,7 @@
 ;redclash=redclashta
 ;regulus=reguluso=regulusu
 ;relief~relief3
-;rescraid=rescrdsa
+;rescraid=rescraida
 ;retofinvb1=retofinvb2=retofinv=retofinvb
 ;rezon=rezono
 ;rfjet=rfjeta=rfjetj=rfjetu=rfjets
