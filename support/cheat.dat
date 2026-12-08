@@ -61909,7 +61909,7 @@
 :gpriderus:00100000:2802D0:000003E8:FFFFFFFF:Always ride at Crazy Speed (1000 KPH):Faster (max 65535) is possible but makes game unplayable
 :gpriderus:00100001:2802D0:000003E8:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect, hold down till the display shows the speed
 
-; [ Gradius ]
+; [ Gradius (Japan, ROM version) ]
 :gradius:00000000:0702A0:00000005:FFFFFFFF:Infinite Lives
 :gradius:00000000:070800:00000001:FFFFFFFF:Invincibility
 :gradius:00010000:07080A:00000002:FFFFFFFF:Invincibility (2/3)
@@ -126446,7 +126446,7 @@
 :nekkyoku:60000000:0000:00000000:00000000:[ 35h   Green "dragon"                                ]
 :nekkyoku:60000000:0000:00000000:00000000:[ 36h   Red   "dragon"                                ]
 
-; [ Nemesis ]
+; [ Nemesis (ROM version) ]
 :nemesis:00000000:0602A0:00000005:FFFFFFFF:Infinite Lives
 :nemesis:00000000:060800:00000001:FFFFFFFF:Invincibility
 :nemesis:00010000:06080A:00000002:FFFFFFFF:Invincibility (2/3)
@@ -126463,22 +126463,22 @@
 :nemesis:00000000:0602AC:00000006:FFFFFFFF:Infinite 6 Coins
 :nemesis:00000020:0605E3:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
-; [ Nemesis (World?) ]
-:nemesuk:00000000:0602A0:00000005:FFFFFFFF:Infinite Lives
-:nemesuk:00000000:060800:00000001:FFFFFFFF:Invincibility
-:nemesuk:00010000:06080A:00000002:FFFFFFFF:Invincibility (2/3)
-:nemesuk:00010000:060819:00000000:FFFFFFFF:Invincibility (3/3)
-:nemesuk:00000000:06080E:00000002:FFFFFFFF:Constant Speedup Speed=2
-:nemesuk:00000000:06080E:00000003:FFFFFFFF:Constant Speedup Speed=3
-:nemesuk:00000000:06080E:00000004:FFFFFFFF:Constant Speedup Speed=4
-:nemesuk:00000000:06080E:00000005:FFFFFFFF:Constant Speedup Speed=5
-:nemesuk:00000000:06080E:00000006:FFFFFFFF:Constant Speedup Speed=6-FULL
-:nemesuk:00000000:060825:00000001:FFFFFFFF:Constant Missile
-:nemesuk:00000000:060827:00000001:FFFFFFFF:Constant Double
-:nemesuk:00000000:060827:00000002:FFFFFFFF:Constant Laser
-:nemesuk:00000000:0602AC:00000005:FFFFFFFF:Infinite 5 Coins
-:nemesuk:00000000:0602AC:00000006:FFFFFFFF:Infinite 6 Coins
-:nemesuk:00000020:0605E3:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+; [ Nemesis (World?, ROM version) ]
+:nemesisuk:00000000:0602A0:00000005:FFFFFFFF:Infinite Lives
+:nemesisuk:00000000:060800:00000001:FFFFFFFF:Invincibility
+:nemesisuk:00010000:06080A:00000002:FFFFFFFF:Invincibility (2/3)
+:nemesisuk:00010000:060819:00000000:FFFFFFFF:Invincibility (3/3)
+:nemesisuk:00000000:06080E:00000002:FFFFFFFF:Constant Speedup Speed=2
+:nemesisuk:00000000:06080E:00000003:FFFFFFFF:Constant Speedup Speed=3
+:nemesisuk:00000000:06080E:00000004:FFFFFFFF:Constant Speedup Speed=4
+:nemesisuk:00000000:06080E:00000005:FFFFFFFF:Constant Speedup Speed=5
+:nemesisuk:00000000:06080E:00000006:FFFFFFFF:Constant Speedup Speed=6-FULL
+:nemesisuk:00000000:060825:00000001:FFFFFFFF:Constant Missile
+:nemesisuk:00000000:060827:00000001:FFFFFFFF:Constant Double
+:nemesisuk:00000000:060827:00000002:FFFFFFFF:Constant Laser
+:nemesisuk:00000000:0602AC:00000005:FFFFFFFF:Infinite 5 Coins
+:nemesisuk:00000000:0602AC:00000006:FFFFFFFF:Infinite 6 Coins
+:nemesisuk:00000020:0605E3:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Nemo (World 901130) ]
 :nemo:00000000:FF8525:00000059:FFFFFFFF:Infinite Time
@@ -203878,7 +203878,7 @@
 ;gpriderus=gpriderus  (unchecked relationship)
 ;gradius2=gradius2a=gradius2b=vulcan
 ;gradius3=gradius3ja=gradius3a
-;gradius~nemesis=nemesuk
+;gradius~nemesis=nemesisuk
 ;gratia=gratiaa
 ;gravitar=gravitr2~=gravp~lunarba1=lunarbat
 ;grdnstrm~=stagger1~redhawk=redhawkb
