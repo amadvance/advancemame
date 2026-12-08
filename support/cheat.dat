@@ -191600,7 +191600,7 @@
 :viewpoin:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :viewpoin:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Vigilante (World) ]
+; [ Vigilante (World, Rev E) ]
 :vigilant:000000A2:E045:00000099:FFFFFFFF:Infinite Time
 :vigilant:00000000:E08B:00000008:FFFFFFFF:Infinite Lives
 :vigilant:00000000:E149:00000070:FFFFFFFF:Infinite Energy
@@ -204653,7 +204653,7 @@
 ;vf3~vf3tb    (unchecked relationship)
 ;vformula=vr
 ;victorba~=victory
-;vigilant=vigilntj=vigilntu
+;vigilant=vigilantbl=vigilntj=vigilntu
 ;vimana=vimanaj=vimanan
 ;vindctr2r1=vindctr2r2=vindctr2~(vindice3=vindice4=vindict1=vindict2=vindict4=vindicte=vindictg=vindictr)
 ;viofight=viofightu
