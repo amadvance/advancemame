@@ -171701,12 +171701,12 @@
 :sprtmtch:00000000:7736:00000003:FFFFFFFF:Infinite Helps PL2
 
 ; [ Space Trek (cocktail) ]
-:sptrekct:00000000:E3A2:00000008:FFFFFFFF:Infinite Lives PL1
-:sptrekct:00000000:E3B5:00000020:FFFFFFFF:Infinite Power PL1
-:sptrekct:00000000:E3A6:00000099:FFFFFFFF:Infinite Bonus PL1
-:sptrekct:00000000:E3A3:00000008:FFFFFFFF:Infinite Lives PL2
-:sptrekct:00000000:E3B6:00000020:FFFFFFFF:Infinite Power PL2
-:sptrekct:00000000:E3A7:00000099:FFFFFFFF:Infinite Bonus PL2
+:spacetrkc:00000000:E3A2:00000008:FFFFFFFF:Infinite Lives PL1
+:spacetrkc:00000000:E3B5:00000020:FFFFFFFF:Infinite Power PL1
+:spacetrkc:00000000:E3A6:00000099:FFFFFFFF:Infinite Bonus PL1
+:spacetrkc:00000000:E3A3:00000008:FFFFFFFF:Infinite Lives PL2
+:spacetrkc:00000000:E3B6:00000020:FFFFFFFF:Infinite Power PL2
+:spacetrkc:00000000:E3A7:00000099:FFFFFFFF:Infinite Bonus PL2
 
 ; [ S.P.Y. - Special Project Y (World ver. N) ]
 :spy:00000000:0815:00000009:FFFFFFFF:Infinite Credits
@@ -204432,7 +204432,7 @@
 ;spacedx=spacedxj~spacedxo~spcinvdj
 ;spaceftr=starcas=starcas1=starcase=starcasp=stellcas
 ;spaceplt=timeplt=timeplta=timepltc
-;spacetrk=sptrekct
+;spacetrk=spacetrkc
 ;spacfura=spacfury
 ;spatter=ssanchan
 ;spbactn=spbactnj

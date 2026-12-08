@@ -1914,7 +1914,7 @@ ROM_START( spacetrk )
 	ROM_LOAD( "316-0042.u88", 0x0020, 0x0020, CRC(a1506b9d) SHA1(037c3db2ea40eca459e8acba9d1506dd28d72d10) )	/* sequence PROM */
 ROM_END
 
-ROM_START( sptrekct )
+ROM_START( spacetrkc )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "u33c.bin",     0x0000, 0x0400, CRC(b056b928) SHA1(1bbf5c30b226c5ca3c09fcff36a1b21132a524b6) )
 	ROM_LOAD( "u32c.bin",     0x0400, 0x0400, CRC(dffb11d9) SHA1(5c95b7e493ac9e8714d91d19b6f01967559ce55c) )
@@ -2302,7 +2302,7 @@ GAME( 1979, invinco,  0,        invinco3, invinco,  invinco,   ROT270, "Sega", "
 GAME( 1979, invds,    0,        invinco4, invds,    invds,     ROT270, "Sega", "Invinco / Deep Scan", GAME_IMPERFECT_SOUND )
 GAME( 1980, tranqgun, 0,        tranqgun, tranqgun, tranqgun,  ROT270, "Sega", "Tranquillizer Gun", GAME_IMPERFECT_SOUND )
 GAME( 1980, spacetrk, 0,        4ports,   spacetrk, spacetrk,  ROT270, "Sega", "Space Trek (upright)", GAME_NO_SOUND )
-GAME( 1980, sptrekct, spacetrk, 4ports,   sptrekct, sptrekct,  ROT270, "Sega", "Space Trek (cocktail)", GAME_NO_SOUND )
+GAME( 1980, spacetrkc, spacetrk, 4ports,   sptrekct, sptrekct,  ROT270, "Sega", "Space Trek (cocktail)", GAME_NO_SOUND )
 GAME( 1980, carnival, 0,        carnival, carnival, carnival,  ROT270, "Sega", "Carnival (upright, AY8912 music)", 0 )
 GAME( 1980, carnivalc, carnival, carnival, carnvckt, carnival,  ROT270, "Sega", "Carnival (cocktail)", 0 )
 GAME( 1981, brdrline, 0,        carnival, brdrline, carnival,  ROT270, "Sega", "Borderline", 0 )
