@@ -5178,7 +5178,7 @@ const game_driver * const drivers[] =
 	DRIVER( mia2 )		/* GX808 (c) 1989 */
 	DRIVER( tmnt )		/* GX963 (c) 1989 (World) */
 	DRIVER( tmntu )		/* GX963 (c) 1989 (US) */
-	DRIVER( tmntua )	/* GX963 (c) 1989 (US) */
+	DRIVER( tmntub )	/* GX963 (c) 1989 (US) */
 	DRIVER( tmht )		/* GX963 (c) 1989 (UK) */
 	DRIVER( tmntj )		/* GX963 (c) 1990 (Japan) */
 	DRIVER( tmht2p )	/* GX963 (c) 1989 (UK) */
