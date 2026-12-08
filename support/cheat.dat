@@ -176584,100 +176584,100 @@
 :ssprints:00000000:05F1:00000000:FFFFFFFF:Stop Green Car Winning
 
 ; [ Sunset Riders (2 Players ver ABD) ]
-:ssrdrabd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdrabd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdrabd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdrabd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdrabd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdrabd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2
+:ssridersabd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersabd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersabd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersabd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersabd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersabd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2
 
 ; [ Sunset Riders (4 Players ver ADD) ]
-:ssrdradd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdradd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdradd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdradd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdradd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdradd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
-:ssrdradd:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
-:ssrdradd:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
-:ssrdradd:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
-:ssrdradd:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
-:ssrdradd:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
-:ssrdradd:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
+:ssridersadd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersadd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersadd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersadd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersadd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersadd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersadd:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
+:ssridersadd:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
+:ssridersadd:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
+:ssridersadd:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
+:ssridersadd:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
+:ssridersadd:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
 
 ; [ Sunset Riders (4 Players ver EAA) ]
-:ssrdreaa:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdreaa:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdreaa:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdreaa:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdreaa:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdreaa:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
-:ssrdreaa:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
-:ssrdreaa:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
-:ssrdreaa:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
-:ssrdreaa:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
-:ssrdreaa:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
-:ssrdreaa:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
+:ssriderseaa:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssriderseaa:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssriderseaa:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssriderseaa:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssriderseaa:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssriderseaa:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssriderseaa:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
+:ssriderseaa:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
+:ssriderseaa:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
+:ssriderseaa:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
+:ssriderseaa:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
+:ssriderseaa:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
 
 ; [ Sunset Riders (2 Players ver EBC) ]
-:ssrdrebc:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdrebc:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdrebc:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdrebc:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdrebc:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdrebc:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersebc:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersebc:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersebc:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersebc:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersebc:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersebc:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
 
 ; [ Sunset Riders (2 Players ver EBD) ]
-:ssrdrebd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdrebd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdrebd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdrebd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdrebd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdrebd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersebd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersebd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersebd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersebd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersebd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersebd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
 
 ; [ Sunset Riders (2 Players ver JBD) ]
-:ssrdrjbd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdrjbd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdrjbd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdrjbd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdrjbd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdrjbd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersjbd:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersjbd:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersjbd:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersjbd:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersjbd:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersjbd:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
 
 ; [ Sunset Riders (4 Players ver UAC) ]
-:ssrdruac:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdruac:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdruac:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdruac:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdruac:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdruac:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
-:ssrdruac:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
-:ssrdruac:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
-:ssrdruac:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
-:ssrdruac:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
-:ssrdruac:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
-:ssrdruac:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
+:ssridersuac:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersuac:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersuac:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersuac:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersuac:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersuac:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersuac:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
+:ssridersuac:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
+:ssridersuac:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
+:ssridersuac:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
+:ssridersuac:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
+:ssridersuac:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
 
 ; [ Sunset Riders (2 Players ver UBC) ]
-:ssrdrubc:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdrubc:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdrubc:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdrubc:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdrubc:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdrubc:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersubc:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersubc:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersubc:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersubc:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersubc:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersubc:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
 
 ; [ Sunset Riders (4 Players ver UDA) ]
-:ssrdruda:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:ssrdruda:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:ssrdruda:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:ssrdruda:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:ssrdruda:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:ssrdruda:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
-:ssrdruda:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
-:ssrdruda:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
-:ssrdruda:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
-:ssrdruda:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
-:ssrdruda:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
-:ssrdruda:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
+:ssridersuda:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersuda:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersuda:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersuda:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersuda:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersuda:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersuda:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
+:ssridersuda:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
+:ssridersuda:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
+:ssridersuda:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
+:ssridersuda:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
+:ssridersuda:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
 
 ; [ Sunset Riders (4 Players ver EAC) ]
 :ssriders:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
@@ -178830,18 +178830,18 @@
 :sundance:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Sunset Riders (bootleg 4 Players ver ADD) ]
-:sunsetbl:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
-:sunsetbl:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
-:sunsetbl:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
-:sunsetbl:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
-:sunsetbl:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
-:sunsetbl:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
-:sunsetbl:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
-:sunsetbl:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
-:sunsetbl:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
-:sunsetbl:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
-:sunsetbl:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
-:sunsetbl:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
+:ssridersb:00000000:104200:000000FF:FFFFFFFF:Infinite Lives PL1
+:ssridersb:00000000:181CB9:000000B4:FFFFFFFF:Invincibility PL1
+:ssridersb:00010000:181CE0:00000000:000000C0:Invincibility PL1 (2/2)
+:ssridersb:00000000:104240:000000FF:FFFFFFFF:Infinite Lives PL2
+:ssridersb:00000000:181FB9:000000B4:FFFFFFFF:Invincibility PL2
+:ssridersb:00010000:181FE0:00000000:000000C0:Invincibility PL2 (2/2)
+:ssridersb:00000000:104280:000000FF:FFFFFFFF:Infinite Lives PL3
+:ssridersb:00000000:1822B9:000000B4:FFFFFFFF:Invincibility PL3
+:ssridersb:00010000:1822E0:00000000:000000C0:Invincibility PL3 (2/2)
+:ssridersb:00000000:1042C0:000000FF:FFFFFFFF:Infinite Lives PL4
+:ssridersb:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
+:ssridersb:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
 
 ; [ Super Burger Time (World) ]
 :supbtime:00000000:1000A7:00000003:FFFFFFFF:Infinite Lives PL1
@@ -204458,7 +204458,7 @@
 ;sslam=sslama
 ;sspaceatc=sspaceat2=sspaceat3=sspaceat~=(alphaho~[headon])
 ;sspirtfc=sspiritj=sspirits
-;ssrdrabd=ssrdrebc=ssrdrebd=ssrdrjbd=ssrdrubc~=(ssrdradd=ssrdreaa=ssrdruac=ssrdruda=ssriders=sunsetbl)
+;ssridersabd=ssridersebc=ssridersebd=ssridersjbd=ssridersubc~=(ssrdradd=ssrdreaa=ssrdruac=ssrdruda=ssriders=sunsetbl)
 ;starfira~=starfire
 ;starjack=starjacks
 ;starwar1=starwars

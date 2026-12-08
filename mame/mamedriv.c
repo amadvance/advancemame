@@ -5198,16 +5198,16 @@ const game_driver * const drivers[] =
 	DRIVER( tmnt22p )	/* GX063 (c) 1991 (US) */
 	DRIVER( tmnt2a )	/* GX063 (c) 1991 (Asia) */
 	DRIVER( ssriders )	/* GX064 (c) 1991 (World) */
-	DRIVER( ssrdrebd )	/* GX064 (c) 1991 (World) */
-	DRIVER( ssrdrebc )	/* GX064 (c) 1991 (World) */
-	DRIVER( ssrdruda )	/* GX064 (c) 1991 (US) */
-	DRIVER( ssrdreaa )	/* GX064 (c) 1991 (US) */
-	DRIVER( ssrdruac )	/* GX064 (c) 1991 (US) */
-	DRIVER( ssrdrubc )	/* GX064 (c) 1991 (US) */
-	DRIVER( ssrdrabd )	/* GX064 (c) 1991 (Asia) */
-	DRIVER( ssrdradd )	/* GX064 (c) 1991 (Asia) */
-	DRIVER( ssrdrjbd )	/* GX064 (c) 1991 (Japan) */
-	DRIVER( sunsetbl )	/* bootleg */
+	DRIVER( ssridersebd )	/* GX064 (c) 1991 (World) */
+	DRIVER( ssridersebc )	/* GX064 (c) 1991 (World) */
+	DRIVER( ssridersuda )	/* GX064 (c) 1991 (US) */
+	DRIVER( ssriderseaa )	/* GX064 (c) 1991 (US) */
+	DRIVER( ssridersuac )	/* GX064 (c) 1991 (US) */
+	DRIVER( ssridersubc )	/* GX064 (c) 1991 (US) */
+	DRIVER( ssridersabd )	/* GX064 (c) 1991 (Asia) */
+	DRIVER( ssridersadd )	/* GX064 (c) 1991 (Asia) */
+	DRIVER( ssridersjbd )	/* GX064 (c) 1991 (Japan) */
+	DRIVER( ssridersb )	/* bootleg */
 	DRIVER( xmen )		/* GX065 (c) 1992 (US) */
 	DRIVER( xmenu )		/* GX065 (c) 1992 (US) */
 	DRIVER( xmen2pa )	/* GX065 (c) 1992 (World) */
