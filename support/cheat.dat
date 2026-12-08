@@ -20541,17 +20541,17 @@
 :assaultp:00000000:10001B:0000001D:FFFFFFFF:Rapid Fire:Turn it OFF on the name entry screen
 :assaultp:00110000:100144:00000000:FFFFFFFF:Rapid Fire (2/2)
 
-; [ Asteroids Deluxe (rev 1) ]
-:astdelu1:00000000:0093:0000003F:FFFFFFFF:Infinite Credits
-:astdelu1:00000000:02EF:000000FF:FFFFFFFF:Infinite Shield
-:astdelu1:00000000:0219:00000001:FFFFFFFF:Invincibility
-:astdelu1:00010000:02EB:00000000:FFFFFFFF:Invincibility (2/2)
-:astdelu1:00000000:02E8:000000FF:FFFFFFFF:No UFOs at all
-:astdelu1:00000020:02E8:00000001:FFFFFFFF:Lots of UFOs
-:astdelu1:00000000:006F:00000006:FFFFFFFF:Infinite Lives PL1
-:astdelu1:00000000:0070:00000006:FFFFFFFF:Infinite Lives PL2
-
 ; [ Asteroids Deluxe (rev 2) ]
+:astdelux2:00000000:0093:0000003F:FFFFFFFF:Infinite Credits
+:astdelux2:00000000:02EF:000000FF:FFFFFFFF:Infinite Shield
+:astdelux2:00000000:0219:00000001:FFFFFFFF:Invincibility
+:astdelux2:00010000:02EB:00000000:FFFFFFFF:Invincibility (2/2)
+:astdelux2:00000000:02E8:000000FF:FFFFFFFF:No UFOs at all
+:astdelux2:00000020:02E8:00000001:FFFFFFFF:Lots of UFOs
+:astdelux2:00000000:006F:00000006:FFFFFFFF:Infinite Lives PL1
+:astdelux2:00000000:0070:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Asteroids Deluxe (rev 3) ]
 :astdelux:00000000:008C:0000003F:FFFFFFFF:Infinite Credits
 :astdelux:00000000:02EF:000000FF:FFFFFFFF:Infinite Shield
 :astdelux:00000000:0219:00000001:FFFFFFFF:Invincibility
@@ -203437,7 +203437,7 @@
 ;armwar=armwara=armwarr1=armwaru=pgear=pgearr1
 ;ashura~ashurau
 ;assault~=assaultj~=assaultp (values differ)
-;astdelu1=astdelux
+;astdelux2=astdelux
 ;asterix=astrxeaa=astrxeac
 ;asterock=(asteroi1=meteorts)~=(asteroid=asteroib)
 ;astinvad=kamikaze

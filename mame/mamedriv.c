@@ -5500,7 +5500,7 @@ const game_driver * const drivers[] =
 	DRIVER( asterock )	/* Sidam bootleg    (c) 1979 */
 	DRIVER( meteorts )	/* VCC bootleg      (c) 1979 */
 	DRIVER( astdelux )	/* 0351xx           (c) 1980 */
-	DRIVER( astdelu1 )	/* 0351xx           (c) 1980 */
+	DRIVER( astdelux2 )	/* 0351xx           (c) 1980 */
 	DRIVER( bzone )		/* 0364xx           (c) 1980 */
 	DRIVER( bzonea )	/* 0364xx           (c) 1980 */
 	DRIVER( bzonec )	/* 0364xx           (c) 1980 */
