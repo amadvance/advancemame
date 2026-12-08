@@ -36,9 +36,10 @@
  *
  * - TS 2005.02.06
  *   Preliminary emulation of X-Files. VRender0- is probably just framebuffer.
- *   Patch in DRIVER_INIT removes call at RAM adr $8f30 - protection ?
- *   (without fix, game freezes int one of startup screens - like on real
- *   board  with  protection PIC removed)
+ *
+ * - The X-Files security module (U100, dgPIX-PR1) is simulated like MAME:
+ *   only the answer to reset is sent, the program compares it with a
+ *   scrambled copy every 10ms and ends on a mismatch.
  */
 
 #include "driver.h"
@@ -196,6 +197,63 @@ static WRITE32_HANDLER( coin_w )
 	coin_counter_w(1, data & 2);
 }
 
+/*
+ * Security module (U100, dgPIX-PR1) high level simulation from MAME.
+ * At start-up the program pulses the reset line and reads an 18 bytes
+ * answer to reset one nibble at a time. Nothing is sent after that.
+ */
+static const UINT8 secmod_atr[18] = { 0x3b, 0x2f, 0x00, 0x6a, 'S', 'C', 'O', 'S', 'L', 'I', 'G', 'H', 'T', 'd', 'g', 'P', 'I', 'X' };
+static int secmod_reset;
+static int secmod_tx_pos;
+
+static READ32_HANDLER( secmod_status_r )
+{
+	UINT32 data = 0;
+
+	if (secmod_reset)
+	{
+		data |= 1;
+		if (secmod_tx_pos < sizeof(secmod_atr))
+			data |= 2;
+	}
+
+	return data;
+}
+
+static READ32_HANDLER( secmod_data_lo_r )
+{
+	return secmod_tx_pos < sizeof(secmod_atr) ? secmod_atr[secmod_tx_pos] & 0x0f : 0;
+}
+
+static READ32_HANDLER( secmod_data_hi_r )
+{
+	UINT32 data;
+
+	if (secmod_tx_pos >= sizeof(secmod_atr))
+		return 0;
+
+	/* the program reads the high nibble last, so step to the next byte here */
+	data = secmod_atr[secmod_tx_pos] >> 4;
+	++secmod_tx_pos;
+
+	return data;
+}
+
+static WRITE32_HANDLER( secmod_reset_w )
+{
+	/* the answer to reset is sent when reset is released */
+	if (!secmod_reset && (data & 1))
+		secmod_tx_pos = 0;
+
+	secmod_reset = data & 1;
+}
+
+static MACHINE_RESET( dgpix_secmod )
+{
+	secmod_reset = 1;
+	secmod_tx_pos = sizeof(secmod_atr);
+}
+
 static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00000000, 0x007fffff) AM_RAM
 	AM_RANGE(0x40000000, 0x4003ffff) AM_READWRITE(vram_r, vram_w)
@@ -210,6 +268,18 @@ static ADDRESS_MAP_START( io_map, ADDRESS_SPACE_IO, 32 )
 	AM_RANGE(0x0a10, 0x0a13) AM_READ(input_port_1_dword_r)
 	AM_RANGE(0x0200, 0x0203) AM_WRITE(coin_w)
 	AM_RANGE(0x0c00, 0x0c03) AM_WRITENOP /* writes only: 1, 0, 1 at startup */
+	AM_RANGE(0x0c80, 0x0c83) AM_READWRITE(ks0164_data_r, ks0164_data_w)
+	AM_RANGE(0x0c84, 0x0c87) AM_READWRITE(ks0164_status_r, ks0164_ctrl_w)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( io_secmod_map, ADDRESS_SPACE_IO, 32 )
+	AM_RANGE(0x0200, 0x0203) AM_READWRITE(secmod_status_r, coin_w)
+	AM_RANGE(0x0400, 0x0403) AM_READWRITE(input_port_0_dword_r, vbuffer_w)
+	AM_RANGE(0x0600, 0x0603) AM_READ(secmod_data_lo_r)
+	AM_RANGE(0x0800, 0x0803) AM_READ(secmod_data_hi_r)
+	AM_RANGE(0x0a00, 0x0a03) AM_WRITENOP /* transfer direction, the host never sends */
+	AM_RANGE(0x0a10, 0x0a13) AM_READ(input_port_1_dword_r)
+	AM_RANGE(0x0c00, 0x0c03) AM_WRITE(secmod_reset_w)
 	AM_RANGE(0x0c80, 0x0c83) AM_READWRITE(ks0164_data_r, ks0164_data_w)
 	AM_RANGE(0x0c84, 0x0c87) AM_READWRITE(ks0164_status_r, ks0164_ctrl_w)
 ADDRESS_MAP_END
@@ -297,7 +367,7 @@ VIDEO_UPDATE( dgpix )
 }
 
 static MACHINE_DRIVER_START( dgpix )
-	MDRV_CPU_ADD(E132XT, 20000000)
+	MDRV_CPU_ADD_TAG("main", E132XT, 20000000)
 	MDRV_CPU_PROGRAM_MAP(cpu_map,0)
 	MDRV_CPU_IO_MAP(io_map,0)
 
@@ -322,6 +392,14 @@ static MACHINE_DRIVER_START( dgpix )
 	MDRV_SOUND_CONFIG(ks0164_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( dgpix_secmod )
+	MDRV_IMPORT_FROM(dgpix)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_IO_MAP(io_secmod_map,0)
+
+	MDRV_MACHINE_RESET(dgpix_secmod)
 MACHINE_DRIVER_END
 
 /*
@@ -386,6 +464,16 @@ ROM_START( fmaniac2p )
 ROM_END
 
 ROM_START( xfiles )
+	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code & Data */
+	/* 0 - 0x17fffff empty space */
+	ROM_LOAD16_WORD_SWAP( "flash.u8", 0x1800000, 0x400000, CRC(231ad82a) SHA1(a1cc5c4122605e564d51137f1dca2afa82616202) )
+	ROM_LOAD16_WORD_SWAP( "flash.u9", 0x1c00000, 0x400000, CRC(d68994b7) SHA1(c1752d6795f7aaa6beef73643327205a1c32f0f5) )
+
+	ROM_REGION( 0x400000, REGION_CPU2, 0 ) /* sound rom */
+	ROM_LOAD16_WORD_SWAP( "flash.u10", 0x0000000, 0x400000, CRC(1af33cda) SHA1(9bbcfb07a4a5bcff3efc1c7bcc51bc16c47ca9e6) )
+ROM_END
+
+ROM_START( xfilesk )
 	ROM_REGION32_BE( 0x2000000, REGION_USER1, ROMREGION_ERASE00 ) /* Hyperstone CPU Code & Data */
 	/* 0 - 0x17fffff empty space */
 	ROM_LOAD16_WORD_SWAP( "u8.bin",  0x1800000, 0x400000, CRC(3b2c2bc1) SHA1(1c07fb5bd8a8c9b5fb169e6400fef845f3aee7aa) )
@@ -539,20 +627,6 @@ ROM_END
 
 static DRIVER_INIT( xfiles )
 {
-	UINT8 *rom = (UINT8 *)memory_region(REGION_USER1) + 0x1c00000;
-
-	rom[BYTE4_XOR_BE(0x3aa92e)] = 3;
-	rom[BYTE4_XOR_BE(0x3aa92f)] = 0;
-	rom[BYTE4_XOR_BE(0x3aa930)] = 3;
-	rom[BYTE4_XOR_BE(0x3aa931)] = 0;
-	rom[BYTE4_XOR_BE(0x3aa932)] = 3;
-	rom[BYTE4_XOR_BE(0x3aa933)] = 0;
-
-/*
- * protection related ?
- * memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c8b440, 0xf0c8b447, 0, 0, MRA32_NOP );
- */
-
 	flash_roms = 2;
 }
 
@@ -593,7 +667,8 @@ static DRIVER_INIT( fmaniac3 )
 }
 
 GAME( 1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND )
-GAME( 1999, xfiles,   0, dgpix, dgpix, xfiles,   ROT0, "dgPIX Entertainment Inc.", "X-Files",                           GAME_IMPERFECT_SOUND )
+GAME( 1999, xfiles,   0, dgpix_secmod, dgpix, xfiles,   ROT0, "dgPIX Entertainment Inc.", "The X-Files",                           GAME_IMPERFECT_SOUND )
+GAME( 1999, xfilesk,  xfiles, dgpix_secmod, dgpix, xfiles,   ROT0, "dgPIX Entertainment Inc.", "The X-Files (censored, Korea)",                           GAME_IMPERFECT_SOUND )
 GAME( 1999, kdynastg, 0, dgpix, dgpix, kdynastg, ROT0, "EZ Graphics",              "King of Dynast Gear (version 1.8)", GAME_IMPERFECT_SOUND )
 GAME( 2000, fmaniac2p, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 2+", GAME_IMPERFECT_SOUND )
 GAME( 2002, fmaniac3, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment",      "Fishing Maniac 3",                  GAME_IMPERFECT_SOUND )
