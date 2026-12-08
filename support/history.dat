@@ -126032,7 +126032,7 @@ This game is a two players version of "Mat Mania".
 $end
 
 
-$info=maniacsq,maniacsp,
+$info=maniacsq,maniacsqa,maniacsp,
 $bio
 
 Maniac Square (c) 04/1992 Gaelco.
