@@ -130712,11 +130712,11 @@
 :paradlx:00000000:E667:00000009:FFFFFFFF:Infinite Lives PL2
 :paradlx:20800000:97F9:000000C9:FFFFFFFF:Invincibility PL2
 
-; [ Parodius DA! (Japan) ]
-:parodisj:00000000:1867:00000010:FFFFFFFF:Infinite Lives PL1
-:parodisj:00000000:1868:00000010:FFFFFFFF:Infinite Lives PL2
-:parodisj:00000000:18B1:00000001:FFFFFFFF:Invincibility ON:Can't catch Bells either
-:parodisj:00000001:18B1:00000000:FFFFFFFF:Invincibility OFF
+; [ Parodius Da!: Shinwa kara Owarai e (Japan) ]
+:parodiusj:00000000:1867:00000010:FFFFFFFF:Infinite Lives PL1
+:parodiusj:00000000:1868:00000010:FFFFFFFF:Infinite Lives PL2
+:parodiusj:00000000:18B1:00000001:FFFFFFFF:Invincibility ON:Can't catch Bells either
+:parodiusj:00000001:18B1:00000000:FFFFFFFF:Invincibility OFF
 ;comments left in for now
 ;Comments from Hman
 ;Still open issues:
@@ -130727,62 +130727,62 @@
 ; turn it off then (if you used the Always cheat) and then activate the Laser cheat.
 ;- the "option", found the counter, how to activate it ? :To enable options, just keep enabling the 'Select Option' code
 ;until it stops giving them to you, then enable 1 of all the other option slots, and enable the last 'Option'.
-:parodisj:00000001:1893:00000001:FFFFFFFF:Select Speed
-:parodisj:00000001:1893:00000002:FFFFFFFF:Select Missile
-:parodisj:00000001:1893:00000003:FFFFFFFF:Select Double
-:parodisj:00000001:1893:00000004:FFFFFFFF:Select Laser
-:parodisj:00000001:1893:00000005:FFFFFFFF:Select Option
-:parodisj:00000001:1893:00000006:FFFFFFFF:Select "?"
-:parodisj:00000001:1893:00000007:FFFFFFFF:Select Shield
-:parodisj:60000000:0000:00000000:00000000:[Don't activate Missile &   ]
-:parodisj:60000000:0000:00000000:00000000:[Laser cheats at the same   ]
-:parodisj:60000000:0000:00000000:00000000:[time - they won't work! Use]
-:parodisj:60000000:0000:00000000:00000000:[one after the other. Make  ]
-:parodisj:60000000:0000:00000000:00000000:[sure one is off when you   ]
-:parodisj:60000000:0000:00000000:00000000:[activate the other cheat!!!]
-:parodisj:00000001:1891:00000001:00000001:Get Missile Now!:Don't use with Laser cheats
-:parodisj:00010001:18A0:00000001:00000001:Get Missile Now! (2/2)
-:parodisj:00000001:1891:00000001:00000001:Get Laser Now!:Don't use with Missile cheats
-:parodisj:00010001:18A0:00000004:00000004:Get Laser Now! (2/4)
-:parodisj:00010001:1891:00000000:00000008:Get Laser Now! (3/4)
-:parodisj:00010001:18A0:00000000:00000003:Get Laser Now! (4/4)
-:parodisj:00000000:1891:00000001:00000001:Always have Missile:Don't use with Laser cheats
-:parodisj:00010000:18A0:00000001:00000001:Always have Missile (2/2)
-:parodisj:00000000:1891:00000001:00000001:Always have Laser:Don't use with Missile cheats
-:parodisj:00010000:18A0:00000004:00000004:Always have Laser (2/4)
-:parodisj:00010000:1891:00000000:00000008:Always have Laser (3/4)
-:parodisj:00010000:18A0:00000000:00000003:Always have Laser (4/4)
-:parodisj:00000001:1894:00000001:FFFFFFFF:Get Speed 1 Now!
-:parodisj:00000001:1894:00000002:FFFFFFFF:Get Speed 2 Now!
-:parodisj:00000001:1894:00000003:FFFFFFFF:Get Speed 3 Now!
-:parodisj:00000001:1894:00000004:FFFFFFFF:Get Speed 4 Now!
-:parodisj:00000001:18AC:00000089:FFFFFFFF:Get Blue Bellpower Now!
-:parodisj:00010001:18AD:00000001:FFFFFFFF:Get Blue Bellpower Now! (2/2)
-:parodisj:00000000:1894:00000001:FFFFFFFF:Always have Speed 1
-:parodisj:00000000:1894:00000002:FFFFFFFF:Always have Speed 2
-:parodisj:00000000:1894:00000003:FFFFFFFF:Always have Speed 3
-:parodisj:00000000:1894:00000004:FFFFFFFF:Always have Speed 4
-:parodisj:00000000:18AC:00000089:FFFFFFFF:Always Blue Bellpower
-:parodisj:00010000:18AD:00000001:FFFFFFFF:Always Blue Bellpower (2/2)
-:parodisj:00000000:18AC:00000007:FFFFFFFF:Always Red Bellpower:In Sexy parodisj, it's called the KIKU Beam.
-:parodisj:00010000:18AD:00000001:FFFFFFFF:Always Red Bellpower (2/2)
-:parodisj:00000000:18AC:0000000B:FFFFFFFF:Always Green Bellpower Option:Use the Missile button to activate the Bell power as many times as you want.
-:parodisj:00010000:18AD:00000001:FFFFFFFF:Always Green Bellpower Option (2/2)
-:parodisj:00000000:18AC:00000005:FFFFFFFF:Always White Bellpower Option:Use the Missile button to activate the Bell power as many times as you want.
-:parodisj:00010000:18AD:00000001:FFFFFFFF:Always White Bellpower Option (2/2)
+:parodiusj:00000001:1893:00000001:FFFFFFFF:Select Speed
+:parodiusj:00000001:1893:00000002:FFFFFFFF:Select Missile
+:parodiusj:00000001:1893:00000003:FFFFFFFF:Select Double
+:parodiusj:00000001:1893:00000004:FFFFFFFF:Select Laser
+:parodiusj:00000001:1893:00000005:FFFFFFFF:Select Option
+:parodiusj:00000001:1893:00000006:FFFFFFFF:Select "?"
+:parodiusj:00000001:1893:00000007:FFFFFFFF:Select Shield
+:parodiusj:60000000:0000:00000000:00000000:[Don't activate Missile &   ]
+:parodiusj:60000000:0000:00000000:00000000:[Laser cheats at the same   ]
+:parodiusj:60000000:0000:00000000:00000000:[time - they won't work! Use]
+:parodiusj:60000000:0000:00000000:00000000:[one after the other. Make  ]
+:parodiusj:60000000:0000:00000000:00000000:[sure one is off when you   ]
+:parodiusj:60000000:0000:00000000:00000000:[activate the other cheat!!!]
+:parodiusj:00000001:1891:00000001:00000001:Get Missile Now!:Don't use with Laser cheats
+:parodiusj:00010001:18A0:00000001:00000001:Get Missile Now! (2/2)
+:parodiusj:00000001:1891:00000001:00000001:Get Laser Now!:Don't use with Missile cheats
+:parodiusj:00010001:18A0:00000004:00000004:Get Laser Now! (2/4)
+:parodiusj:00010001:1891:00000000:00000008:Get Laser Now! (3/4)
+:parodiusj:00010001:18A0:00000000:00000003:Get Laser Now! (4/4)
+:parodiusj:00000000:1891:00000001:00000001:Always have Missile:Don't use with Laser cheats
+:parodiusj:00010000:18A0:00000001:00000001:Always have Missile (2/2)
+:parodiusj:00000000:1891:00000001:00000001:Always have Laser:Don't use with Missile cheats
+:parodiusj:00010000:18A0:00000004:00000004:Always have Laser (2/4)
+:parodiusj:00010000:1891:00000000:00000008:Always have Laser (3/4)
+:parodiusj:00010000:18A0:00000000:00000003:Always have Laser (4/4)
+:parodiusj:00000001:1894:00000001:FFFFFFFF:Get Speed 1 Now!
+:parodiusj:00000001:1894:00000002:FFFFFFFF:Get Speed 2 Now!
+:parodiusj:00000001:1894:00000003:FFFFFFFF:Get Speed 3 Now!
+:parodiusj:00000001:1894:00000004:FFFFFFFF:Get Speed 4 Now!
+:parodiusj:00000001:18AC:00000089:FFFFFFFF:Get Blue Bellpower Now!
+:parodiusj:00010001:18AD:00000001:FFFFFFFF:Get Blue Bellpower Now! (2/2)
+:parodiusj:00000000:1894:00000001:FFFFFFFF:Always have Speed 1
+:parodiusj:00000000:1894:00000002:FFFFFFFF:Always have Speed 2
+:parodiusj:00000000:1894:00000003:FFFFFFFF:Always have Speed 3
+:parodiusj:00000000:1894:00000004:FFFFFFFF:Always have Speed 4
+:parodiusj:00000000:18AC:00000089:FFFFFFFF:Always Blue Bellpower
+:parodiusj:00010000:18AD:00000001:FFFFFFFF:Always Blue Bellpower (2/2)
+:parodiusj:00000000:18AC:00000007:FFFFFFFF:Always Red Bellpower:In Sexy parodisj, it's called the KIKU Beam.
+:parodiusj:00010000:18AD:00000001:FFFFFFFF:Always Red Bellpower (2/2)
+:parodiusj:00000000:18AC:0000000B:FFFFFFFF:Always Green Bellpower Option:Use the Missile button to activate the Bell power as many times as you want.
+:parodiusj:00010000:18AD:00000001:FFFFFFFF:Always Green Bellpower Option (2/2)
+:parodiusj:00000000:18AC:00000005:FFFFFFFF:Always White Bellpower Option:Use the Missile button to activate the Bell power as many times as you want.
+:parodiusj:00010000:18AD:00000001:FFFFFFFF:Always White Bellpower Option (2/2)
 ;18B0=C0 and 18B1=01 when Green Bell (giant player( is activated
 ;still not able to activate Giant Player at will
-:parodisj:00000001:18B0:000000C0:FFFFFFFF:Can't shoot Now!:As with Green Bell but small
-:parodisj:00000001:18B0:00000000:FFFFFFFF:Reset "Can't shoot" Now!
+:parodiusj:00000001:18B0:000000C0:FFFFFFFF:Can't shoot Now!:As with Green Bell but small
+:parodiusj:00000001:18B0:00000000:FFFFFFFF:Reset "Can't shoot" Now!
 ;189F holds the counter of Main ship + additional shooting ships
 ;however I wasn't able to find where the additional ships are activated
 ;also incrementing 189F won't give multiple ships at next activation
 ;of "option".
-:parodisj:00000006:189F:00000000:FFFFFFFF:Show "Option" counter
-:parodisj:00000000:1BAE:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
-:parodisj:00000100:1BAF:000000FF:FFFFFFFF:Always On Sound Select #:Music Values=80-9C,B4
+:parodiusj:00000006:189F:00000000:FFFFFFFF:Show "Option" counter
+:parodiusj:00000000:1BAE:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:parodiusj:00000100:1BAF:000000FF:FFFFFFFF:Always On Sound Select #:Music Values=80-9C,B4
 
-; [ Parodius DA! (World) ]
+; [ Parodius Da!: Shinwa kara Owarai e (World, set 1) ]
 :parodius:00000000:1867:00000010:FFFFFFFF:Infinite Lives PL1
 :parodius:00000000:1868:00000010:FFFFFFFF:Infinite Lives PL2
 :parodius:00000000:18B1:00000001:FFFFFFFF:Invincibility ON:Can't catch Bells either
@@ -204201,7 +204201,7 @@
 ;pangpomsm=pangpoms
 ;panic=panic2=panic3=panicger=panich
 ;paperboy=paperboyr2~paperboyr1
-;parodisj=parodius
+;parodiusj=parodius
 ;passht4b=passsht=passshta=passshtb=passshtj (passht4b,passshta,passshtj should probably have different descriptions due to being 4p games)
 ;pbactio2=pbactio3=pbaction
 ;pbchmp95=witch=witchs    (unchecked relationship)
