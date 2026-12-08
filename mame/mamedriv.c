@@ -4980,10 +4980,11 @@ const game_driver * const drivers[] =
 	DRIVER( topgunbl )	/* bootleg */
 	DRIVER( ddribble )	/* GX690 (c) 1986 */
 	DRIVER( contra )	/* GX633 (c) 1987 */
+	DRIVER( contra1 )	/* GX633 (c) 1987 */
 	DRIVER( contrab )	/* bootleg */
 	DRIVER( contraj )	/* GX633 (c) 1987 (Japan) */
-	DRIVER( contrajb )	/* bootleg */
-	DRIVER( gryzor )	/* GX633 (c) 1987 */
+	DRIVER( contraj1 )	/* bootleg */
+	DRIVER( gryzor1 )	/* GX633 (c) 1987 */
 	DRIVER( combatsc )	/* GX611 (c) 1988 */
 	DRIVER( combasct )	/* GX611 (c) 1987 */
 	DRIVER( combascj )	/* GX611 (c) 1987 (Japan) */
