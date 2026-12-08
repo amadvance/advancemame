@@ -196656,11 +196656,11 @@
 :wizzquiz:00000000:003E:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Wizz Quiz (version 4) ]
-:wizzquza:00000000:0006:00000090:FFFFFFFF:Infinite Credits
-:wizzquza:00000000:0023:00000080:FFFFFFFF:Infinite Time
-:wizzquza:000000E6:004F:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:wizzquza:00000000:003D:00000006:FFFFFFFF:Infinite Lives PL1
-:wizzquza:00000000:003E:00000006:FFFFFFFF:Infinite Lives PL2
+:wizzquiza:00000000:0006:00000090:FFFFFFFF:Infinite Credits
+:wizzquiza:00000000:0023:00000080:FFFFFFFF:Infinite Time
+:wizzquiza:000000E6:004F:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:wizzquiza:00000000:003D:00000006:FFFFFFFF:Infinite Lives PL1
+:wizzquiza:00000000:003E:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Windjammers / Flying Power Disc ]
 :wjammers:00000000:10008D:00000099:FFFFFFFF:Infinite Set Time
@@ -204616,7 +204616,7 @@
 ;winspike=winspikej
 ;wiseguy=yamyam
 ;wiz=wizt
-;wizzquiz=wizzquza
+;wizzquiz=wizzquiza
 ;wof=wofr1=wofa=wofj=wofu
 ;woodpek=woodpeka
 ;wotw=wotwc
