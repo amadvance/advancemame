@@ -6877,6 +6877,7 @@ const game_driver * const drivers[] =
 	DRIVER( f1gpstar )	/* (c) 1991 Jaleco */
 	DRIVER( f1gpstar2 )	/* (c) 1991 Jaleco */
 	DRIVER( armchmp2 )	/* (c) 1992 Jaleco */
+	DRIVER( armchmp2o )	/* (c) 1992 Jaleco */
 	DRIVER( wildplt )	/* (c) 1992 Jaleco */
 	DRIVER( f1gpstr2 )	/* (c) 1993 Jaleco */
 	DRIVER( scudhamm )	/* (c) 1994 Jaleco */
