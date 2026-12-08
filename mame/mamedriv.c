@@ -7123,7 +7123,7 @@ const game_driver * const drivers[] =
 	DRIVER( wanted )	/* (c) 1984 Sigma Ent. Inc. */
 	DRIVER( funkybee )	/* (c) 1982 Orca */
 	DRIVER( skylancr )	/* (c) 1983 Orca */
-	DRIVER( skylance )	/* (c) 1983 Orca + Esco Trading Co license */
+	DRIVER( skylancre )	/* (c) 1983 Orca + Esco Trading Co license */
 	DRIVER( zodiack )	/* (c) 1983 Orca + Esco Trading Co license */
 	DRIVER( dogfight )	/* (c) 1983 Thunderbolt */
 	DRIVER( moguchan )	/* (c) 1982 Orca + Eastern Commerce Inc. license (doesn't appear on screen) */

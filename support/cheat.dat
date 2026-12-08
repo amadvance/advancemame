@@ -167787,12 +167787,12 @@
 :skykido:00000000:4D50:00000001:FFFFFFFF:Invincibility PL2:Disable Invincibility with F6 so that you can land!!
 
 ; [ Sky Lancer (Esco Trading Co license) ]
-:skylance:00000000:8000:00000063:FFFFFFFF:Infinite Credits
-:skylance:20800000:3044:00000055:FFFFFFFF:Invincibility
-:skylance:00000000:8021:00000008:FFFFFFFF:Infinite Lives PL1
-:skylance:00001501:801F:00000062:FFFFFFFF:Select Starting Stage PL1:Set on "PUSH START BUTTON" screen. Doesn't start correctly if you choose a bonus stage
-:skylance:00000000:8022:00000008:FFFFFFFF:Infinite Lives PL2
-:skylance:00001501:8020:00000062:FFFFFFFF:Select Starting Stage PL2:Set on "PUSH START BUTTON" screen. Doesn't start correctly if you choose a bonus stage
+:skylancre:00000000:8000:00000063:FFFFFFFF:Infinite Credits
+:skylancre:20800000:3044:00000055:FFFFFFFF:Invincibility
+:skylancre:00000000:8021:00000008:FFFFFFFF:Infinite Lives PL1
+:skylancre:00001501:801F:00000062:FFFFFFFF:Select Starting Stage PL1:Set on "PUSH START BUTTON" screen. Doesn't start correctly if you choose a bonus stage
+:skylancre:00000000:8022:00000008:FFFFFFFF:Infinite Lives PL2
+:skylancre:00001501:8020:00000062:FFFFFFFF:Select Starting Stage PL2:Set on "PUSH START BUTTON" screen. Doesn't start correctly if you choose a bonus stage
 
 ; [ Sky Lancer ]
 :skylancr:00000000:8000:00000063:FFFFFFFF:Infinite Credits
@@ -203821,7 +203821,7 @@
 ;fswords=samsho3=samsho3h
 ;ftimpact=ftimpcta (ftimpact not working so untested)
 ;fullthrl=topspedu=topspeed
-;funkybee~=skylance=skylancr
+;funkybee~=skylancre=skylancr
 ;funkyjetj=funkyjet=funkyjeta
 ;funnymou=machomou=suprmous
 ;funystrp~puckpepl
