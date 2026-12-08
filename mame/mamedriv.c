@@ -7674,6 +7674,7 @@ const game_driver * const drivers[] =
 
 	/* Dyna Electronics / Dynax / Nakanihon games */
 	DRIVER( royalmj )	/* (c) 1982 Falcon */
+	DRIVER( royalmah )	/* (c) 1982 Falcon */
 	DRIVER( suzume )	/*  ??  (c) 1986 Dyna Electronics */
 	DRIVER( hnayayoi )	/* "02" (c) 1987 Dyna Electronics */
 	DRIVER( dondenmj )	/* "03" (c) 1986 Dyna Electronics */
