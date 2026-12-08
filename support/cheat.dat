@@ -195309,7 +195309,7 @@
 :wcbowl165:00010001:6001EC:000000FF:FFFFFFFF:10th Frame = Unbowled Now! PL1 (3/4)
 :wcbowl165:00010001:6001ED:000000FF:FFFFFFFF:10th Frame = Unbowled Now! PL1 (4/4)
 
-; [ World Cup Volley '95 (Japan v1.0) ]
+; [ World Cup Volley '95 (Asia v1.0) ]
 :wcvol95:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :wcvol95:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
 :wcvol95:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
