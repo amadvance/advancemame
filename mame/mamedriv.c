@@ -7576,7 +7576,7 @@ const game_driver * const drivers[] =
 	DRIVER( supmodl2 )
 	DRIVER( wownfant )
 	DRIVER( fantsia2 )	/* (c) 1997 Comad */
-	DRIVER( fntsia2a )	/* (c) 1997 Comad */
+	DRIVER( fantsia2a )	/* (c) 1997 Comad */
 	DRIVER( missw02 )
 	DRIVER( pgalvip )
 	DRIVER( galhustl )	/* (c) 1997 ACE International */
