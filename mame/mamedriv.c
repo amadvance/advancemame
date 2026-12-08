@@ -2335,7 +2335,7 @@ const game_driver * const drivers[] =
 	DRIVER( fixeighb )	/* bootleg */
 	DRIVER( vfive )		/* TP-027 (c) 1993 Toaplan (Japan) */
 	DRIVER( grindstm )	/* TP-027 (c) 1993 Toaplan + Unite Trading license (Korea) */
-	DRIVER( grindsta )	/* TP-027 (c) 1993 Toaplan + Unite Trading license (Korea) */
+	DRIVER( grindstma )	/* TP-027 (c) 1993 Toaplan + Unite Trading license (Korea) */
 	DRIVER( batsugun )	/* TP-030 (c) 1993 Toaplan */
 	DRIVER( batsuguna )	/* TP-030 (c) 1993 Toaplan */
 	DRIVER( batsugunsp )	/* TP-??? (c) 1993 Toaplan */
