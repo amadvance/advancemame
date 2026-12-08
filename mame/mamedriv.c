@@ -7617,7 +7617,7 @@ const game_driver * const drivers[] =
 	DRIVER( sauro )		/* (c) 1987 */
 	DRIVER( sauroa )	/* (c) 1987 */
 	DRIVER( trckydoc )	/* (c) 1987 */
-	DRIVER( trckydca )	/* (c) 1987 */
+	DRIVER( trckydoca )	/* (c) 1987 */
 
 	/* Metro games */
 	DRIVER( karatour )	/* (c) 1992 Mitchell */
