@@ -2053,6 +2053,24 @@
 :ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
 :ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
 
+; [ Berzerk (revision RC31A) ]
+:berzerk:00000000:4349:00000005:FFFFFFFF:Infinite Lives
+:berzerk:20800000:15A9:000000CA:FFFFFFFF:Invincibility
+:berzerk:20810000:27A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:berzerk:00000000:434E:0000000F:FFFFFFFF:No Evil Otto
+:berzerk:00000000:434B:00000000:FFFFFFFF:Robots Don't Fire
+:berzerk:00000000:437A:00000000:FFFFFFFF:Robots shoot slow lasers
+:berzerk:00000000:437A:00000002:FFFFFFFF:Robots shoot fast lasers
+
+; [ Berzerk (revision RC28) ]
+:berzerkb:00000000:4349:00000005:FFFFFFFF:Infinite Lives
+:berzerkb:20800000:15A3:000000C4:FFFFFFFF:Invincibility
+:berzerkb:20810000:2794:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:berzerkb:00000000:434E:0000000F:FFFFFFFF:No Evil Otto
+:berzerkb:00000000:434B:00000000:FFFFFFFF:Robots Don't Fire
+:berzerkb:00000000:437A:00000000:FFFFFFFF:Robots shoot slow lasers
+:berzerkb:00000000:437A:00000002:FFFFFFFF:Robots shoot fast lasers
+
 ; [ Bionic Commando (Euro) ]
 :bionicc:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
 :bionicc:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
@@ -14732,24 +14750,6 @@
 :bermudat:00000000:E450:00000099:FFFFFFFF:Infinite Lives PL2
 :bermudat:00000000:E467:000000BF:FFFFFFFF:Infinite Energy PL2
 :bermudat:00000000:E47B:0000009D:FFFFFFFF:Invincibility PL2
-
-; [ Berzerk (set 1) ]
-:berzerk:00000000:4349:00000005:FFFFFFFF:Infinite Lives
-:berzerk:20800000:15A9:000000CA:FFFFFFFF:Invincibility
-:berzerk:20810000:27A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:berzerk:00000000:434E:0000000F:FFFFFFFF:No Evil Otto
-:berzerk:00000000:434B:00000000:FFFFFFFF:Robots Don't Fire
-:berzerk:00000000:437A:00000000:FFFFFFFF:Robots shoot slow lasers
-:berzerk:00000000:437A:00000002:FFFFFFFF:Robots shoot fast lasers
-
-; [ Berzerk (set 2) ]
-:berzerk1:00000000:4349:00000005:FFFFFFFF:Infinite Lives
-:berzerk1:20800000:15A3:000000C4:FFFFFFFF:Invincibility
-:berzerk1:20810000:2794:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:berzerk1:00000000:434E:0000000F:FFFFFFFF:No Evil Otto
-:berzerk1:00000000:434B:00000000:FFFFFFFF:Robots Don't Fire
-:berzerk1:00000000:437A:00000000:FFFFFFFF:Robots shoot slow lasers
-:berzerk1:00000000:437A:00000002:FFFFFFFF:Robots shoot fast lasers
 
 ; [ Best League ]
 :bestleag:00000000:FF88FE:00000000:FFFFFFFF:Infinite Credits
@@ -203740,7 +203740,7 @@
 ;berabohm=beraboho
 ;berlwall~=berlwallt
 ;bermudata=worldwar~=(bermudatj=bermudat)
-;berzerk=berzerk1
+;berzerk=berzerka=berzerkb
 ;bestleag=bigstrik=bigstrkb
 ;bigbang=tdragon2~=raphero
 ;bigdeal=bigdealb (unchecked relationship)

@@ -7580,8 +7580,9 @@ battlan3:
 0:005f:3:00:00
 
 ;********berzerk.c
-berzerk: 
-berzerk1:
+berzerk:
+berzerka:
+berzerkb:
 0:4302:3c:00:00
 0:4301:1:42:42
 
