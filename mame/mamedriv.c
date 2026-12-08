@@ -5230,9 +5230,9 @@ const game_driver * const drivers[] =
 	DRIVER( prmrsocj )	/* GX101 (c) 1993 (Japan) */
 	DRIVER( qgakumon )	/* GX248 (c) 1993 (Japan) */
 	DRIVER( moomesa )	/* GX151 (c) 1992 (World) */
-	DRIVER( mooua )		/* GX151 (c) 1992 (US) */
-	DRIVER( mooaa )		/* GX151 (c) 1992 (US) */
-	DRIVER( moobl )		/* bootleg */
+	DRIVER( moomesauab )	/* GX151 (c) 1992 (US) */
+	DRIVER( moomesaaab )	/* GX151 (c) 1992 (US) */
+	DRIVER( moomesabl )	/* bootleg */
 	DRIVER( bucky )		/* GX173 (c) 1992 (World) */
 	DRIVER( buckyua )	/* GX173 (c) 1992 (US) */
 	DRIVER( gaiapols )	/* GX123 (c) 1993 (Europe) */
