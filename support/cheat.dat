@@ -5255,6 +5255,15 @@
 :palamed:00000001:837E:00000001:FFFFFFFF:One Line needed to complete level Now! PL2
 :palamed:00000703:837F:00000063:FFFFFFFF:Select next level PL2
 
+; [ Gyakuten!! Puzzle Bancho (Japan, set 1) ]
+:pbancho:00000000:400003:00000009:FFFFFFFF:Infinite Credits
+:pbancho:00000000:4017D1:00000000:FFFFFFFF:Never send any Blocks PL1
+:pbancho:00000001:4017D1:00000006:FFFFFFFF:Send 6 Blocks Now! PL1
+:pbancho:00000001:4017D1:00000012:FFFFFFFF:Send 18 Blocks Now! PL1
+:pbancho:00000000:4017D3:00000000:FFFFFFFF:Never send any Blocks PL2
+:pbancho:00000001:4017D3:00000006:FFFFFFFF:Send 6 Blocks Now! PL2
+:pbancho:00000001:4017D3:00000012:FFFFFFFF:Send 18 Blocks Now! PL2
+
 ; [ Pengo (World, not encrypted, rev A) ]
 :pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
 :pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
@@ -126630,15 +126639,6 @@
 :pballoon:00000000:009F:00000096:FFFFFFFF:Infinite Energy
 :pballoon:20800000:50EC:00000060:FFFFFFFF:Invincibility
 :pballoon:20810000:57ED:00000060:FFFFFFFF:Invincibility (2/2):1st = Scenery, 2nd = Object
-
-; [ Gyakuten!! Puzzle Bancho (Japan) ]
-:pbancho:00000000:400003:00000009:FFFFFFFF:Infinite Credits
-:pbancho:00000000:4017D1:00000000:FFFFFFFF:Never send any Blocks PL1
-:pbancho:00000001:4017D1:00000006:FFFFFFFF:Send 6 Blocks Now! PL1
-:pbancho:00000001:4017D1:00000012:FFFFFFFF:Send 18 Blocks Now! PL1
-:pbancho:00000000:4017D3:00000000:FFFFFFFF:Never send any Blocks PL2
-:pbancho:00000001:4017D3:00000006:FFFFFFFF:Send 6 Blocks Now! PL2
-:pbancho:00000001:4017D3:00000012:FFFFFFFF:Send 18 Blocks Now! PL2
 
 ; [ Powerful Baseball '96 (GV017 JAPAN 1.03) ]
 :powyak96:00000000:EA713:00000000:FFFFFFFF:Infinite Strikes
