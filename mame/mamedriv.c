@@ -1866,7 +1866,7 @@ const game_driver * const drivers[] =
 	DRIVER( superman )	/* B61 (c) 1988 Taito Corporation */
 	DRIVER( supermanj )	/* B61 (c) 1988 Taito Corporation */
 	DRIVER( twinhawk )	/* B87 (c) 1989 Taito Corporation Japan (World) */
-	DRIVER( twinhwku )	/* B87 (c) 1989 Taito America Corporation (US) */
+	DRIVER( twinhawku )	/* B87 (c) 1989 Taito America Corporation (US) */
 	DRIVER( daisenpu )	/* B87 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( gigandes )	/* (c) 1989 East Technology */
 	DRIVER( gigandesa )	/* (c) 1989 East Technology */
