@@ -5406,6 +5406,7 @@ const game_driver * const drivers[] =
 	DRIVER( sprint2 )	/* 005922           1976/11 [6502] */
 	DRIVER( sprint2a )	/* 005922           1976/11 [6502] */
 	DRIVER( sprint4 )	/* 008716           1977/12 [6502] */
+	DRIVER( sprint4b )	/* 008716           1977/12 [6502] */
 	DRIVER( sprint4a )	/* 008716           1977/12 [6502] */
 	DRIVER( nitedrvr )	/* 006321           1976/10 [6502] */
 	DRIVER( dominos )	/* 007305           1977/01 [6502] */

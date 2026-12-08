@@ -11078,6 +11078,36 @@
 :splatterj:60000000:0000:00000000:00000000:[                           ]
 :splatterj:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
 
+; [ Sprint 4 (Rev 03) ]
+:sprint4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:sprint4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
+; [ Sprint 4 (Rev 02, set 1) ]
+:sprint4a:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:sprint4a:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Silent Scope (ver UAD, Ver 1.33) ]
 :sscope:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :sscope:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -171593,36 +171623,6 @@
 
 ; [ Sprint 2 (set 2) ]
 :sprint2a:00000000:0450:0000003C:FFFFFFFF:Infinite Time
-
-; [ Sprint 4 (set 1) ]
-:sprint4:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:sprint4:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Sprint 4 (set 2) ]
-:sprint4a:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:sprint4a:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Sprint 8 ]
 :sprint8:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
