@@ -4670,9 +4670,9 @@ powerins:
 0:18e800:28:00:05
  
 ;Naughty Boy and clones (by GeoMan)- hiscore updates after new game start !!! - UPDATED
-naughtyb: 
-naughtya:
-naughtyc:
+naughtyb:
+naughtyba:
+naughtybc:
 0:4004:3:0:0
 0:4021:3:0:0
 0:872f:1:20:20
@@ -5635,8 +5635,8 @@ moguchan:
 
 ;Naughty Boy and clones (by GeoMan) - score updates after game start !!!
 naughtyb:
-naughtya:
-naughtyc:
+naughtyba:
+naughtybc:
 0:4004:3:0:0
 
 ;ThePit (by GeoMan)
