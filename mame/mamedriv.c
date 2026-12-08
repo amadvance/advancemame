@@ -659,11 +659,11 @@ const game_driver * const drivers[] =
 	DRIVER( grobda2 )	/* (c) 1984 */
 	DRIVER( grobda3 )	/* (c) 1984 */
 	DRIVER( gaplus )	/* (c) 1984 */
-	DRIVER( gaplusa )	/* (c) 1984 */
-	DRIVER( gapluso )	/* (c) 1984 */
 	DRIVER( galaga3 )	/* (c) 1984 */
-	DRIVER( galaga3m )	/* (c) 1984 */
+	DRIVER( gaplusd )	/* (c) 1984 */
 	DRIVER( galaga3a )	/* (c) 1984 */
+	DRIVER( galaga3m )	/* (c) 1984 */
+	DRIVER( galaga3c )	/* (c) 1984 */
 	/* Libble Rabble board (first Japanese game using a 68000) */
 	DRIVER( liblrabl )	/* (c) 1983 */
 	DRIVER( toypop )	/* (c) 1986 */
