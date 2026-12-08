@@ -1696,7 +1696,7 @@ eagle3: ;******Eagle (set 3)
 0:8042:54:00:24
 
 ;******Crazy Climber 2 (Japan Harder)
-cclmbr2a:
+cclimbr2a:
 0:612a7:49:10:00
 0:612f2:1:50:50
 
