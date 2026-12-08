@@ -183569,97 +183569,97 @@
 :thndblst:00000000:E3AFB:00000000:FFFFFFFF:Infinite Flame PL2
 :thndblst:00000000:E0009:00000000:00000080:Rapid Fire PL2:Turn it OFF on name entry screen. Don't use this cheat with the Flame and/or Laser cheats or the game may crash
 
-; [ Thunder Cross (Set 2) ]
-:thnderxa:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
-:thnderxa:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
-:thnderxa:20800000:AB80:00000060:FFFFFFFF:Invincibility
-:thnderxa:20810000:DB91:0000008F:FFFFFFFF:Invincibility (2/3):1st = Scenery, 2nd = Fire
-:thnderxa:20810000:DBC0:0000008F:FFFFFFFF:Invincibility (3/3):Enemy
-:thnderxa:00000000:40A0:00000064:FFFFFFFF:Infinite Lives PL1
-:thnderxa:00000000:468A:00000009:FFFFFFFF:Infinite Bombs PL1
-:thnderxa:00000000:4033:00000000:00000010:Rapid Fire - Main Shot PL1:Turn it OFF on name entry screen
-:thnderxa:62000000:0000:00000000:00000000:Select Weapon PL1
-:thnderxa:00010000:468A:00000000:00000080:Normal Shot
-:thnderxa:00010000:468A:00000080:00000080:Vulcan
-:thnderxa:00000000:40B0:00000064:FFFFFFFF:Infinite Lives PL2
-:thnderxa:00000000:46AA:00000009:FFFFFFFF:Infinite Bombs PL2
-:thnderxa:00000000:4035:00000000:00000010:Rapid Fire - Main Shot PL2:Turn it OFF on name entry screen
-:thnderxa:62000000:0000:00000000:00000000:Select Weapon PL2
-:thnderxa:00010000:46AA:00000000:00000080:Normal Shot
-:thnderxa:00010000:46AA:00000080:00000080:Vulcan
-:thnderxa:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
+; [ Thunder Cross (set 2) ]
+:thunderxa:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
+:thunderxa:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
+:thunderxa:20800000:AB80:00000060:FFFFFFFF:Invincibility
+:thunderxa:20810000:DB91:0000008F:FFFFFFFF:Invincibility (2/3):1st = Scenery, 2nd = Fire
+:thunderxa:20810000:DBC0:0000008F:FFFFFFFF:Invincibility (3/3):Enemy
+:thunderxa:00000000:40A0:00000064:FFFFFFFF:Infinite Lives PL1
+:thunderxa:00000000:468A:00000009:FFFFFFFF:Infinite Bombs PL1
+:thunderxa:00000000:4033:00000000:00000010:Rapid Fire - Main Shot PL1:Turn it OFF on name entry screen
+:thunderxa:62000000:0000:00000000:00000000:Select Weapon PL1
+:thunderxa:00010000:468A:00000000:00000080:Normal Shot
+:thunderxa:00010000:468A:00000080:00000080:Vulcan
+:thunderxa:00000000:40B0:00000064:FFFFFFFF:Infinite Lives PL2
+:thunderxa:00000000:46AA:00000009:FFFFFFFF:Infinite Bombs PL2
+:thunderxa:00000000:4035:00000000:00000010:Rapid Fire - Main Shot PL2:Turn it OFF on name entry screen
+:thunderxa:62000000:0000:00000000:00000000:Select Weapon PL2
+:thunderxa:00010000:46AA:00000000:00000080:Normal Shot
+:thunderxa:00010000:46AA:00000080:00000080:Vulcan
+:thunderxa:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Thunder Cross (Set 3) ]
-:thnderxb:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
-:thnderxb:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
-:thnderxb:20800000:AA9A:00000060:FFFFFFFF:Invincibility
-:thnderxb:20810000:DD7F:0000008F:FFFFFFFF:Invincibility (2/3):1st = Scenery, 2nd = Fire
-:thnderxb:20810000:DDAE:0000008F:FFFFFFFF:Invincibility (3/3):Enemy
-:thnderxb:00000000:40A0:00000064:FFFFFFFF:Infinite Lives PL1
-:thnderxb:00000100:49B6:00000005:FFFFFFFF:Select Speed PL1
-:thnderxb:00000000:49B8:00000002:FFFFFFFF:Always Maximum Shot Power PL1
-:thnderxb:00000000:499A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL1
-:thnderxb:62000000:0000:00000000:00000000:Select Weapon PL1
-:thnderxb:00010000:49B7:00000000:FFFFFFFF:Normal Shot
-:thnderxb:00010000:49B7:00000001:FFFFFFFF:Vulcan
-:thnderxb:00010000:49B7:00000002:FFFFFFFF:Boomerang
-:thnderxb:00010000:49B7:00000003:FFFFFFFF:Tail Laser
-:thnderxb:62000000:0000:00000000:00000000:Select Extra Weapon PL1:Enabled after get a optional unit
-:thnderxb:00110000:49B9:00000000:FFFFFFFF:No Extra Weapon
-:thnderxb:00110000:49B9:00000114:FFFFFFFF:Laser
-:thnderxb:00110000:49B9:00000214:FFFFFFFF:Flame
-:thnderxb:00110000:49B9:00000314:FFFFFFFF:Napalm
-:thnderxb:00000000:40B0:00000064:FFFFFFFF:Infinite Lives PL2
-:thnderxb:00000100:4A36:00000005:FFFFFFFF:Select Speed PL2
-:thnderxb:00000000:4A38:00000002:FFFFFFFF:Always Maximum Shot Power PL2
-:thnderxb:00000000:4A1A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL2
-:thnderxb:62000000:0000:00000000:00000000:Select Weapon PL2
-:thnderxb:00010000:4A37:00000000:FFFFFFFF:Normal Shot
-:thnderxb:00010000:4A37:00000001:FFFFFFFF:Vulcan
-:thnderxb:00010000:4A37:00000002:FFFFFFFF:Boomerang
-:thnderxb:00010000:4A37:00000003:FFFFFFFF:Tail Laser
-:thnderxb:62000000:0000:00000000:00000000:Select Extra Weapon PL2:Enabled after get a optional unit
-:thnderxb:00110000:4A39:00000000:FFFFFFFF:No Extra Weapon
-:thnderxb:00110000:4A39:00000114:FFFFFFFF:Laser
-:thnderxb:00110000:4A39:00000214:FFFFFFFF:Flame
-:thnderxb:00110000:4A39:00000314:FFFFFFFF:Napalm
-:thnderxb:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
+; [ Thunder Cross (set 3) ]
+:thunderxb:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
+:thunderxb:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
+:thunderxb:20800000:AA9A:00000060:FFFFFFFF:Invincibility
+:thunderxb:20810000:DD7F:0000008F:FFFFFFFF:Invincibility (2/3):1st = Scenery, 2nd = Fire
+:thunderxb:20810000:DDAE:0000008F:FFFFFFFF:Invincibility (3/3):Enemy
+:thunderxb:00000000:40A0:00000064:FFFFFFFF:Infinite Lives PL1
+:thunderxb:00000100:49B6:00000005:FFFFFFFF:Select Speed PL1
+:thunderxb:00000000:49B8:00000002:FFFFFFFF:Always Maximum Shot Power PL1
+:thunderxb:00000000:499A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL1
+:thunderxb:62000000:0000:00000000:00000000:Select Weapon PL1
+:thunderxb:00010000:49B7:00000000:FFFFFFFF:Normal Shot
+:thunderxb:00010000:49B7:00000001:FFFFFFFF:Vulcan
+:thunderxb:00010000:49B7:00000002:FFFFFFFF:Boomerang
+:thunderxb:00010000:49B7:00000003:FFFFFFFF:Tail Laser
+:thunderxb:62000000:0000:00000000:00000000:Select Extra Weapon PL1:Enabled after get a optional unit
+:thunderxb:00110000:49B9:00000000:FFFFFFFF:No Extra Weapon
+:thunderxb:00110000:49B9:00000114:FFFFFFFF:Laser
+:thunderxb:00110000:49B9:00000214:FFFFFFFF:Flame
+:thunderxb:00110000:49B9:00000314:FFFFFFFF:Napalm
+:thunderxb:00000000:40B0:00000064:FFFFFFFF:Infinite Lives PL2
+:thunderxb:00000100:4A36:00000005:FFFFFFFF:Select Speed PL2
+:thunderxb:00000000:4A38:00000002:FFFFFFFF:Always Maximum Shot Power PL2
+:thunderxb:00000000:4A1A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL2
+:thunderxb:62000000:0000:00000000:00000000:Select Weapon PL2
+:thunderxb:00010000:4A37:00000000:FFFFFFFF:Normal Shot
+:thunderxb:00010000:4A37:00000001:FFFFFFFF:Vulcan
+:thunderxb:00010000:4A37:00000002:FFFFFFFF:Boomerang
+:thunderxb:00010000:4A37:00000003:FFFFFFFF:Tail Laser
+:thunderxb:62000000:0000:00000000:00000000:Select Extra Weapon PL2:Enabled after get a optional unit
+:thunderxb:00110000:4A39:00000000:FFFFFFFF:No Extra Weapon
+:thunderxb:00110000:4A39:00000114:FFFFFFFF:Laser
+:thunderxb:00110000:4A39:00000214:FFFFFFFF:Flame
+:thunderxb:00110000:4A39:00000314:FFFFFFFF:Napalm
+:thunderxb:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
 ; [ Thunder Cross (Japan) ]
-:thnderxj:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
-:thnderxj:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
-:thnderxj:20800000:AA9A:00000060:FFFFFFFF:Invincibility
-:thnderxj:20810000:DD7F:0000008F:FFFFFFFF:Invincibility (2/3):1st = Scenery, 2nd = Fire
-:thnderxj:20810000:DDAE:0000008F:FFFFFFFF:Invincibility (3/3):Enemy
-:thnderxj:00000000:40A0:00000064:FFFFFFFF:Infinite Lives PL1
-:thnderxj:00000100:49B6:00000005:FFFFFFFF:Select Speed PL1
-:thnderxj:00000000:49B8:00000002:FFFFFFFF:Always Maximum Shot Power PL1
-:thnderxj:00000000:499A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL1
-:thnderxj:62000000:0000:00000000:00000000:Select Weapon PL1
-:thnderxj:00010000:49B7:00000000:FFFFFFFF:Normal Shot
-:thnderxj:00010000:49B7:00000001:FFFFFFFF:Vulcan
-:thnderxj:00010000:49B7:00000002:FFFFFFFF:Boomerang
-:thnderxj:00010000:49B7:00000003:FFFFFFFF:Tail Laser
-:thnderxj:62000000:0000:00000000:00000000:Select Extra Weapon PL1:Enabled after get a optional unit
-:thnderxj:00110000:49B9:00000000:FFFFFFFF:No Extra Weapon
-:thnderxj:00110000:49B9:00000114:FFFFFFFF:Laser
-:thnderxj:00110000:49B9:00000214:FFFFFFFF:Flame
-:thnderxj:00110000:49B9:00000314:FFFFFFFF:Napalm
-:thnderxj:00000000:40B0:00000064:FFFFFFFF:Infinite Lives PL2
-:thnderxj:00000100:4A36:00000005:FFFFFFFF:Select Speed PL2
-:thnderxj:00000000:4A38:00000002:FFFFFFFF:Always Maximum Shot Power PL2
-:thnderxj:00000000:4A1A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL2
-:thnderxj:62000000:0000:00000000:00000000:Select Weapon PL2
-:thnderxj:00010000:4A37:00000000:FFFFFFFF:Normal Shot
-:thnderxj:00010000:4A37:00000001:FFFFFFFF:Vulcan
-:thnderxj:00010000:4A37:00000002:FFFFFFFF:Boomerang
-:thnderxj:00010000:4A37:00000003:FFFFFFFF:Tail Laser
-:thnderxj:62000000:0000:00000000:00000000:Select Extra Weapon PL2:Enabled after get a optional unit
-:thnderxj:00110000:4A39:00000000:FFFFFFFF:No Extra Weapon
-:thnderxj:00110000:4A39:00000114:FFFFFFFF:Laser
-:thnderxj:00110000:4A39:00000214:FFFFFFFF:Flame
-:thnderxj:00110000:4A39:00000314:FFFFFFFF:Napalm
-:thnderxj:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
+:thunderxj:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
+:thunderxj:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
+:thunderxj:20800000:AA9A:00000060:FFFFFFFF:Invincibility
+:thunderxj:20810000:DD7F:0000008F:FFFFFFFF:Invincibility (2/3):1st = Scenery, 2nd = Fire
+:thunderxj:20810000:DDAE:0000008F:FFFFFFFF:Invincibility (3/3):Enemy
+:thunderxj:00000000:40A0:00000064:FFFFFFFF:Infinite Lives PL1
+:thunderxj:00000100:49B6:00000005:FFFFFFFF:Select Speed PL1
+:thunderxj:00000000:49B8:00000002:FFFFFFFF:Always Maximum Shot Power PL1
+:thunderxj:00000000:499A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL1
+:thunderxj:62000000:0000:00000000:00000000:Select Weapon PL1
+:thunderxj:00010000:49B7:00000000:FFFFFFFF:Normal Shot
+:thunderxj:00010000:49B7:00000001:FFFFFFFF:Vulcan
+:thunderxj:00010000:49B7:00000002:FFFFFFFF:Boomerang
+:thunderxj:00010000:49B7:00000003:FFFFFFFF:Tail Laser
+:thunderxj:62000000:0000:00000000:00000000:Select Extra Weapon PL1:Enabled after get a optional unit
+:thunderxj:00110000:49B9:00000000:FFFFFFFF:No Extra Weapon
+:thunderxj:00110000:49B9:00000114:FFFFFFFF:Laser
+:thunderxj:00110000:49B9:00000214:FFFFFFFF:Flame
+:thunderxj:00110000:49B9:00000314:FFFFFFFF:Napalm
+:thunderxj:00000000:40B0:00000064:FFFFFFFF:Infinite Lives PL2
+:thunderxj:00000100:4A36:00000005:FFFFFFFF:Select Speed PL2
+:thunderxj:00000000:4A38:00000002:FFFFFFFF:Always Maximum Shot Power PL2
+:thunderxj:00000000:4A1A:00000001:FFFFFFFF:Rapid Fire - Main Shot PL2
+:thunderxj:62000000:0000:00000000:00000000:Select Weapon PL2
+:thunderxj:00010000:4A37:00000000:FFFFFFFF:Normal Shot
+:thunderxj:00010000:4A37:00000001:FFFFFFFF:Vulcan
+:thunderxj:00010000:4A37:00000002:FFFFFFFF:Boomerang
+:thunderxj:00010000:4A37:00000003:FFFFFFFF:Tail Laser
+:thunderxj:62000000:0000:00000000:00000000:Select Extra Weapon PL2:Enabled after get a optional unit
+:thunderxj:00110000:4A39:00000000:FFFFFFFF:No Extra Weapon
+:thunderxj:00110000:4A39:00000114:FFFFFFFF:Laser
+:thunderxj:00110000:4A39:00000214:FFFFFFFF:Flame
+:thunderxj:00110000:4A39:00000314:FFFFFFFF:Napalm
+:thunderxj:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
 ; [ Thunder Fox (Japan) ]
 :thndfoxj:00000000:303B6D:00000009:FFFFFFFF:Infinite Credits
@@ -183835,7 +183835,7 @@
 :thunderl:00000000:FFC21B:00000009:FFFFFFFF:Infinite Credits
 :thunderl:00000000:FFD4C6:00000004:FFFFFFFF:Infinite Lives
 
-; [ Thunder Cross ]
+; [ Thunder Cross (set 1) ]
 :thunderx:00000000:4086:000000FF:FFFFFFFF:Infinite Credits
 :thunderx:00001301:40C0:00000006:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
 :thunderx:20800000:AA99:00000060:FFFFFFFF:Invincibility
