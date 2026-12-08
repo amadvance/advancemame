@@ -180966,21 +180966,21 @@
 :tantrkor:00000000:FF99C5:00000003:FFFFFFFF:Infinite Lives PL1
 :tantrkor:00000000:FF9DC5:00000003:FFFFFFFF:Infinite Lives PL2
 
-; [ Tao Taido (set 2) ]
-:taotaida:00000000:FE7823:00000001:FFFFFFFF:Infinite Energy PL1
-:taotaida:00010000:FE7822:00000052:FFFFFFFF:Infinite Energy PL1 (2/2)
-:taotaida:00000001:FE7823:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:taotaida:00010001:FE7822:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:taotaida:00000000:FE78C3:00000001:FFFFFFFF:Infinite Energy PL2
-:taotaida:00010000:FE78C2:00000052:FFFFFFFF:Infinite Energy PL2 (2/2)
-:taotaida:00000001:FE78C3:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:taotaida:00010001:FE78C2:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:taotaida:00000000:FE7A03:00000001:FFFFFFFF:Infinite Energy CPU
-:taotaida:00010000:FE7A02:00000052:FFFFFFFF:Infinite Energy CPU (2/2)
-:taotaida:00000001:FE7A03:00000000:FFFFFFFF:Drain All Energy Now! CPU
-:taotaida:00010001:FE7A02:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
+; [ Tao Taido (6 button version) ]
+:taotaidoa:00000000:FE7823:00000001:FFFFFFFF:Infinite Energy PL1
+:taotaidoa:00010000:FE7822:00000052:FFFFFFFF:Infinite Energy PL1 (2/2)
+:taotaidoa:00000001:FE7823:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:taotaidoa:00010001:FE7822:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
+:taotaidoa:00000000:FE78C3:00000001:FFFFFFFF:Infinite Energy PL2
+:taotaidoa:00010000:FE78C2:00000052:FFFFFFFF:Infinite Energy PL2 (2/2)
+:taotaidoa:00000001:FE78C3:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:taotaidoa:00010001:FE78C2:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
+:taotaidoa:00000000:FE7A03:00000001:FFFFFFFF:Infinite Energy CPU
+:taotaidoa:00010000:FE7A02:00000052:FFFFFFFF:Infinite Energy CPU (2/2)
+:taotaidoa:00000001:FE7A03:00000000:FFFFFFFF:Drain All Energy Now! CPU
+:taotaidoa:00010001:FE7A02:00000000:FFFFFFFF:Drain All Energy Now! CPU (2/2)
 
-; [ Tao Taido (set 1) ]
+; [ Tao Taido (2 button version) ]
 :taotaido:00000000:FE76C7:00000001:FFFFFFFF:Infinite Energy PL1
 :taotaido:00010000:FE76C6:00000052:FFFFFFFF:Infinite Energy PL1 (2/2)
 :taotaido:00000001:FE76C7:00000000:FFFFFFFF:Drain All Energy Now! PL1
@@ -204491,7 +204491,7 @@
 ;szaxxon~zaxxon=zaxxon2=zaxxonb
 ;tank8=tank8a=tank8b=tank8c=tank8d (tank8a tank8b & tank8d are untested)
 ;tankfrce=tankfrcej
-;taotaida~taotaido
+;taotaidoa~taotaido
 ;tattass=tattasso=tattassa
 ;tazmani2=tazmania=tazzmang
 ;tbowl=tbowlj
