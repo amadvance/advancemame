@@ -2713,6 +2713,16 @@
 :sslam:00000001:3FA7:00000000:FFFFFFFF:Score = 0 Now! PL2
 :sslam:00000000:3FA7:00000000:FFFFFFFF:Score always = 0 PL2
 
+; [ Stadium Hero '96 (Europe, EAJ, Tuning license) ]
+:stadhr96:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:stadhr96:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Idol Janshi Su-Chi-Pie 2 (v1.1) ]
 :suchie2:00000000:FEE00118:00000063:FFFFFFFF:Infinite Credits
 :suchie2:00000020:FEE00B01:00000005:FFFFFFFF:Infinite Time
@@ -177073,16 +177083,6 @@
 :stactics:00000000:4087:00000004:FFFFFFFF:Infinite Shields
 :stactics:20A00000:18CF:0018E3C3:FFFFFFFF:Invincibility
 
-; [ Stadium Hero 96 (Version EAJ) ]
-:stadh96a:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:stadh96a:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ Stadium Hero (Japan) ]
 :stadhero:00000000:FF801C:00000009:FFFFFFFF:Infinite Time
 :stadhero:00010000:FF801D:0000009A:FFFFFFFF:Infinite Time (2/2)
@@ -177099,16 +177099,6 @@
 :stadhero:00000001:FF8058:00000003:FFFFFFFF:Set Outs to 3 Now!
 :stadhero:00000901:FF8029:00000099:FFFFFFFF:Select score PL1
 :stadhero:00000901:FF802A:00000099:FFFFFFFF:Select score PL2
-
-; [ Stadium Hero 96 (Version EAD) ]
-:stadhr96:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:stadhr96:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Stagger I (Japan) ]
 :stagger1:00000000:3C0021:00000063:FFFFFFFF:Infinite Credits
