@@ -5840,7 +5840,7 @@ const game_driver * const drivers[] =
 	DRIVER( roadriot )	/* 136089           (c) 1991 */
 	DRIVER( roadriotb )	/* 136089           (c) 1991 */
 	DRIVER( offtwall )	/* 136090           (c) 1991 */
-	DRIVER( offtwalc )	/* 136090           (c) 1991 */
+	DRIVER( offtwallc )	/* 136090           (c) 1991 */
 	DRIVER( guardian )	/* 136092           (c) 1992 */
 	DRIVER( dangerex )	/* (proto)	    (c) 1992 */
 	DRIVER( relief )	/* 136093           (c) 1992 */
