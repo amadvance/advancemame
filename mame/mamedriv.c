@@ -4837,6 +4837,7 @@ const game_driver * const drivers[] =
 				/* MBK ?? */
 				/* MBL ?? */
 	DRIVER( lockload )	/* MBM (c) 1994 Data East Corporation (US) */
+	DRIVER( lockloadu )	/* MBM (c) 1994 Data East Corporation (US) */
 	DRIVER( joemacr )	/* MBN (c) 1994 */
 	DRIVER( joemacra )	/* MBN (c) 1994 */
 				/* MBO ?? */
