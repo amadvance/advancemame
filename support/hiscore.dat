@@ -10481,7 +10481,7 @@ tokiu:
 
 ;********topspeed.c 
 topspeed:
-topspedu:
+topspeedu:
 fullthrl:
 0:400080:6b:00:99
 0:400081:1:45:45

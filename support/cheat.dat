@@ -185487,22 +185487,22 @@
 :topskatr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Top Speed (US) ]
-:topspedu:00000000:400823:00000009:FFFFFFFF:Infinite Credits
-:topspedu:00000000:401C48:00000099:FFFFFFFF:Infinite Time
-:topspedu:00000000:4040A3:00000003:FFFFFFFF:Infinite Nitros
-:topspedu:60000000:000000:00000000:00000000:[ The Crazy Speed cheat is faster than Nitros   ]
-:topspedu:60000000:000000:00000000:00000000:[ but take care with it - with the Always cheat ]
-:topspedu:60000000:000000:00000000:00000000:[ you will keep going forward even when you     ]
-:topspedu:60000000:000000:00000000:00000000:[ crash. The Get Boost Now! cheat with an       ]
-:topspedu:60000000:000000:00000000:00000000:[ activation key assigned is better but don't   ]
-:topspedu:60000000:000000:00000000:00000000:[ activate it during the crash sequence or you  ]
-:topspedu:60000000:000000:00000000:00000000:[ may lose the car sprite!                      ]
-:topspedu:00000001:40411C:00000005:FFFFFFFF:Get a Crazy Speed Boost Now!
-:topspedu:00010001:40411D:000000FF:FFFFFFFF:Get a Crazy Speed Boost Now! (2/2)
-:topspedu:00000000:40411C:00000005:FFFFFFFF:Always drive at Crazy Speed
-:topspedu:00010000:40411D:000000FF:FFFFFFFF:Always drive at Crazy Speed (2/2)
+:topspeedu:00000000:400823:00000009:FFFFFFFF:Infinite Credits
+:topspeedu:00000000:401C48:00000099:FFFFFFFF:Infinite Time
+:topspeedu:00000000:4040A3:00000003:FFFFFFFF:Infinite Nitros
+:topspeedu:60000000:000000:00000000:00000000:[ The Crazy Speed cheat is faster than Nitros   ]
+:topspeedu:60000000:000000:00000000:00000000:[ but take care with it - with the Always cheat ]
+:topspeedu:60000000:000000:00000000:00000000:[ you will keep going forward even when you     ]
+:topspeedu:60000000:000000:00000000:00000000:[ crash. The Get Boost Now! cheat with an       ]
+:topspeedu:60000000:000000:00000000:00000000:[ activation key assigned is better but don't   ]
+:topspeedu:60000000:000000:00000000:00000000:[ activate it during the crash sequence or you  ]
+:topspeedu:60000000:000000:00000000:00000000:[ may lose the car sprite!                      ]
+:topspeedu:00000001:40411C:00000005:FFFFFFFF:Get a Crazy Speed Boost Now!
+:topspeedu:00010001:40411D:000000FF:FFFFFFFF:Get a Crazy Speed Boost Now! (2/2)
+:topspeedu:00000000:40411C:00000005:FFFFFFFF:Always drive at Crazy Speed
+:topspeedu:00010000:40411D:000000FF:FFFFFFFF:Always drive at Crazy Speed (2/2)
 
-; [ Top Speed (World) ]
+; [ Top Speed (World, rev 1) ]
 :topspeed:00000000:400823:00000009:FFFFFFFF:Infinite Credits
 :topspeed:00000000:401C48:00000099:FFFFFFFF:Infinite Time
 :topspeed:00000000:4040A3:00000003:FFFFFFFF:Infinite Nitros
@@ -203820,7 +203820,7 @@
 ;fshark=fsharkbt=hishouza=skyshark
 ;fswords=samsho3=samsho3h
 ;ftimpact=ftimpcta (ftimpact not working so untested)
-;fullthrl=topspedu=topspeed
+;fullthrl=topspeedu=topspeed
 ;funkybee~=skylancre=skylancr
 ;funkyjetj=funkyjet=funkyjeta
 ;funnymou=machomou=suprmous
