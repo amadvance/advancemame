@@ -28531,19 +28531,19 @@
 :bullfgtr:00000901:040021:00000099:FFFFFFFF:Select Score PL2
 
 ; [ Bull Fighter (Sega) ]
-:bullfgts:00000000:040023:00000059:FFFFFFFF:Infinite Time
-:bullfgts:00000001:040022:00000000:FFFFFFFF:Finish this Round Now!
-:bullfgts:00010001:040023:00000000:FFFFFFFF:Finish this Round Now! (2/2)
-:bullfgts:00000000:040020:00000010:FFFFFFFF:Team Score always = 10
-:bullfgts:00000000:040021:00000010:FFFFFFFF:CPUs Score always = 10
-:bullfgts:00000000:040020:00000000:FFFFFFFF:Team Score always = 0
-:bullfgts:00000000:040021:00000000:FFFFFFFF:CPUs Score always = 0
-:bullfgts:00000001:040020:00000010:FFFFFFFF:Team Score = 10 Now!
-:bullfgts:00000001:040021:00000010:FFFFFFFF:CPUs Score = 10 Now!
-:bullfgts:00000001:040020:00000000:FFFFFFFF:Team Score = 0 Now!
-:bullfgts:00000001:040021:00000000:FFFFFFFF:CPUs Score = 0 Now!
-:bullfgts:00000901:040020:00000099:FFFFFFFF:Select Score PL1
-:bullfgts:00000901:040021:00000099:FFFFFFFF:Select Score PL2
+:bullfgtrs:00000000:040023:00000059:FFFFFFFF:Infinite Time
+:bullfgtrs:00000001:040022:00000000:FFFFFFFF:Finish this Round Now!
+:bullfgtrs:00010001:040023:00000000:FFFFFFFF:Finish this Round Now! (2/2)
+:bullfgtrs:00000000:040020:00000010:FFFFFFFF:Team Score always = 10
+:bullfgtrs:00000000:040021:00000010:FFFFFFFF:CPUs Score always = 10
+:bullfgtrs:00000000:040020:00000000:FFFFFFFF:Team Score always = 0
+:bullfgtrs:00000000:040021:00000000:FFFFFFFF:CPUs Score always = 0
+:bullfgtrs:00000001:040020:00000010:FFFFFFFF:Team Score = 10 Now!
+:bullfgtrs:00000001:040021:00000010:FFFFFFFF:CPUs Score = 10 Now!
+:bullfgtrs:00000001:040020:00000000:FFFFFFFF:Team Score = 0 Now!
+:bullfgtrs:00000001:040021:00000000:FFFFFFFF:CPUs Score = 0 Now!
+:bullfgtrs:00000901:040020:00000099:FFFFFFFF:Select Score PL1
+:bullfgtrs:00000901:040021:00000099:FFFFFFFF:Select Score PL2
 
 ; [ Bulls Eye Darts ]
 :bullsdrt:00000000:1DAB:00000009:FFFFFFFF:Infinite Credits
@@ -203557,7 +203557,7 @@
 ;buggyboy=buggyboyjr
 ;buggychl=buggychlt
 ;bullfgt=thetogyu
-;bullfgtr=bullfgts
+;bullfgtr=bullfgtrs
 ;bullsdrt~=porky
 ;burnforc=burnfrco
 ;burningf=burningfh
