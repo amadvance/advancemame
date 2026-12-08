@@ -2605,9 +2605,9 @@ ROM_START( gauntleg )
 ROM_END
 
 
-ROM_START( gauntl12 )
+ROM_START( gauntleg12 )
 	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )	/* EPROM 1.3 9/25/1998 */
-	ROM_LOAD( "legend12.bin", 0x000000, 0x80000, CRC(34674c5f) SHA1(92ec1779f3ab32944cbd953b6e1889503a57794b) )
+	ROM_LOAD( "legend13.bin", 0x000000, 0x80000, CRC(34674c5f) SHA1(92ec1779f3ab32944cbd953b6e1889503a57794b) )
 
 	DISK_REGION( REGION_DISKS )	/* Guts 1.4 10/22/1998 Main 10/23/1998 */
 	DISK_IMAGE( "gauntl12", 0, MD5(d5712ae31835bcae086ec7259c2541e0) SHA1(40ba1b8464ffd4003aac5511306b4c34bfa227ea) )
@@ -2940,5 +2940,5 @@ GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Game
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME( 1998, gauntl12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
+GAME( 1998, gauntleg12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
 GAME( 1999, gauntd24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )
