@@ -7117,6 +7117,7 @@ const game_driver * const drivers[] =
 	DRIVER( thoop2 )	/* (c) 1994 - Ref ??? */
 	DRIVER( sltpcycl )
 	DRIVER( sltpstep )
+	DRIVER( sltpstepa )
 	DRIVER( aligator )	/* (c) 1994 - Ref 940411 */
 	DRIVER( aligatorun )	/* (c) 1994 - Ref 940411 (unprotected) */
 	DRIVER( biomtoy )	/* (c) 1995 - Ref 922804/2 - (unprotected) */
