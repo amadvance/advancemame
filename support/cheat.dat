@@ -148567,31 +148567,31 @@
 :runguna:00000001:601282:00000001:FFFFFFFF:Team 2 points = 100 Now!
 :runguna:00010001:601283:00000000:FFFFFFFF:Team 2 points = 100 Now! (2/2)
 
-; [ Run and Gun (ver UAB 1993 10.12) ]
-:rungunu:00000000:601319:00000003:FFFFFFFF:Infinite Time
-:rungunu:00010000:60131A:00000005:FFFFFFFF:Infinite Time (2/3)
-:rungunu:00010000:60131B:00000009:FFFFFFFF:Infinite Time (3/3)
-:rungunu:00000001:601319:00000000:FFFFFFFF:Finish this Quarter Now!
-:rungunu:00010001:60131A:00000000:FFFFFFFF:Finish this Quarter Now! (2/3)
-:rungunu:00010001:60131B:00000000:FFFFFFFF:Finish this Quarter Now! (3/3)
-:rungunu:60000000:000000:00000000:00000000:[ Team 1 is the team used by PL3 and PL4                    ]
-:rungunu:00000000:601280:00000000:FFFFFFFF:Team 1 points always = 0
-:rungunu:00010000:601281:00000000:FFFFFFFF:Team 1 points always = 0 (2/2)
-:rungunu:00000000:601280:00000001:FFFFFFFF:Team 1 points always = 100
-:rungunu:00010000:601281:00000000:FFFFFFFF:Team 1 points always = 100 (2/2)
-:rungunu:00000001:601280:00000000:FFFFFFFF:Team 1 points = 0 Now!
-:rungunu:00010001:601281:00000000:FFFFFFFF:Team 1 points = 0 Now! (2/2)
-:rungunu:00000001:601280:00000001:FFFFFFFF:Team 1 points = 100 Now!
-:rungunu:00010001:601281:00000000:FFFFFFFF:Team 1 points = 100 Now! (2/2)
-:rungunu:60000000:000000:00000000:00000000:[ Team 2 is the team used by PL1 and PL2 or the CPU         ]
-:rungunu:00000000:601282:00000000:FFFFFFFF:Team 2 points always = 0
-:rungunu:00010000:601283:00000000:FFFFFFFF:Team 2 points always = 0 (2/2)
-:rungunu:00000000:601282:00000001:FFFFFFFF:Team 2 points always = 100
-:rungunu:00010000:601283:00000000:FFFFFFFF:Team 2 points always = 100 (2/2)
-:rungunu:00000001:601282:00000000:FFFFFFFF:Team 2 points = 0 Now!
-:rungunu:00010001:601283:00000000:FFFFFFFF:Team 2 points = 0 Now! (2/2)
-:rungunu:00000001:601282:00000001:FFFFFFFF:Team 2 points = 100 Now!
-:rungunu:00010001:601283:00000000:FFFFFFFF:Team 2 points = 100 Now! (2/2)
+; [ Run and Gun (ver UAB 1993 10.12, dedicated twin cabinet) ]
+:rungunuabd:00000000:601319:00000003:FFFFFFFF:Infinite Time
+:rungunuabd:00010000:60131A:00000005:FFFFFFFF:Infinite Time (2/3)
+:rungunuabd:00010000:60131B:00000009:FFFFFFFF:Infinite Time (3/3)
+:rungunuabd:00000001:601319:00000000:FFFFFFFF:Finish this Quarter Now!
+:rungunuabd:00010001:60131A:00000000:FFFFFFFF:Finish this Quarter Now! (2/3)
+:rungunuabd:00010001:60131B:00000000:FFFFFFFF:Finish this Quarter Now! (3/3)
+:rungunuabd:60000000:000000:00000000:00000000:[ Team 1 is the team used by PL3 and PL4                    ]
+:rungunuabd:00000000:601280:00000000:FFFFFFFF:Team 1 points always = 0
+:rungunuabd:00010000:601281:00000000:FFFFFFFF:Team 1 points always = 0 (2/2)
+:rungunuabd:00000000:601280:00000001:FFFFFFFF:Team 1 points always = 100
+:rungunuabd:00010000:601281:00000000:FFFFFFFF:Team 1 points always = 100 (2/2)
+:rungunuabd:00000001:601280:00000000:FFFFFFFF:Team 1 points = 0 Now!
+:rungunuabd:00010001:601281:00000000:FFFFFFFF:Team 1 points = 0 Now! (2/2)
+:rungunuabd:00000001:601280:00000001:FFFFFFFF:Team 1 points = 100 Now!
+:rungunuabd:00010001:601281:00000000:FFFFFFFF:Team 1 points = 100 Now! (2/2)
+:rungunuabd:60000000:000000:00000000:00000000:[ Team 2 is the team used by PL1 and PL2 or the CPU         ]
+:rungunuabd:00000000:601282:00000000:FFFFFFFF:Team 2 points always = 0
+:rungunuabd:00010000:601283:00000000:FFFFFFFF:Team 2 points always = 0 (2/2)
+:rungunuabd:00000000:601282:00000001:FFFFFFFF:Team 2 points always = 100
+:rungunuabd:00010000:601283:00000000:FFFFFFFF:Team 2 points always = 100 (2/2)
+:rungunuabd:00000001:601282:00000000:FFFFFFFF:Team 2 points = 0 Now!
+:rungunuabd:00010001:601283:00000000:FFFFFFFF:Team 2 points = 0 Now! (2/2)
+:rungunuabd:00000001:601282:00000001:FFFFFFFF:Team 2 points = 100 Now!
+:rungunuabd:00010001:601283:00000000:FFFFFFFF:Team 2 points = 100 Now! (2/2)
 
 ; [ Run and Gun (ver UBA 1993 10.8) ]
 :rungunuba:00000000:601319:00000003:FFFFFFFF:Infinite Time
@@ -204347,7 +204347,7 @@
 ;rtypeleoj=rtypeleo
 ;rugrats=wiping
 ;rundeep~=thedeep
-;rungun=runguna=rungunu=rungunuba=slmdunkj
+;rungun=runguna=rungunuabd=rungunuba=slmdunkj
 ;rushcrsh=srumbler=srumblr2
 ;rygar=rygar2=rygarj
 ;s1945=s1945a=s1945j=s1945nj
