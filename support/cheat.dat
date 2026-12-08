@@ -19701,154 +19701,154 @@
 :arkbloc2:00000001:C658:00000087:FFFFFFFF:Change Pill to Black Now!
 
 ; [ Arkanoid - Revenge of DOH (Japan) ]
-:arknid2j:00000000:E00C:00000003:FFFFFFFF:Infinite Lives PL1
-:arknid2j:00000000:E011:00000003:FFFFFFFF:Infinite Lives PL2
-:arknid2j:00000001:E008:00000042:FFFFFFFF:Goto Last Level Now!
-:arknid2j:00000001:E393:00000000:FFFFFFFF:Finish Level Now!
-:arknid2j:00000000:E7EE:00000078:FFFFFFFF:Infinite Time
-:arknid2j:00000000:E39D:00000080:00000080:Warp door (Always)
-:arknid2j:00000001:E39D:00000080:00000080:Warp door (Opened)
-:arknid2j:00000001:E39D:00000000:00000080:Warp door (Closed)
-:arknid2j:00000000:E39D:00000001:00000001:Always 10000 when next
-:arknid2j:00000001:E39D:00000001:00000001:Get 10000 when next Now!
-:arknid2j:00000000:E5EF:00000000:FFFFFFFF:Always have Normal Bat
-:arknid2j:00000000:E5EF:00000001:FFFFFFFF:Always have Laser Bat
-:arknid2j:00010000:E5F0:00000001:FFFFFFFF:Always have Laser Bat (2/2)
-:arknid2j:00000000:E5EF:00000002:FFFFFFFF:Always have Enlarged Bat
-:arknid2j:00000000:E5EF:00000003:FFFFFFFF:Always have Twin Bats
-:arknid2j:00000000:E5EF:00000006:FFFFFFFF:Always have Catcher Bat
-:arknid2j:00000000:E5EF:00000007:FFFFFFFF:Always have Tracing Bat
-:arknid2j:00000000:E5EF:00000008:FFFFFFFF:Always have Reduced Bat
-:arknid2j:00000001:E5EF:00000000:FFFFFFFF:Get Normal Bat Now!
-:arknid2j:00000001:E5EF:00000001:FFFFFFFF:Get Laser Bat Now!
-:arknid2j:00010001:E5F0:00000001:FFFFFFFF:Get Laser Bat Now! (2/2)
-:arknid2j:00000001:E5EF:00000002:FFFFFFFF:Get Enlarged Bat Now!
-:arknid2j:00000001:E5EF:00000003:FFFFFFFF:Get Twin Bats Now!
-:arknid2j:00000001:E5EF:00000006:FFFFFFFF:Get Catcher Bat Now!
-:arknid2j:00000001:E5EF:00000007:FFFFFFFF:Get Tracing Bat Now!
-:arknid2j:00000001:E5EF:00000008:FFFFFFFF:Get Reduced Bat Now!
-:arknid2j:00000000:E5F7:00000008:FFFFFFFF:Always do BALL PLAQUE
-:arknid2j:00010000:E5F6:00000000:FFFFFFFF:Always do BALL PLAQUE (2/2)
-:arknid2j:00000001:E5F7:00000008:FFFFFFFF:Do BALL PLAQUE Now!
-:arknid2j:00010001:E5F6:00000000:FFFFFFFF:Do BALL PLAQUE Now! (2/2)
-:arknid2j:60000000:0000:00000000:00000000:[Use the following cheats   ]
-:arknid2j:60000000:0000:00000000:00000000:[only when you are playing  ]
-:arknid2j:60000000:0000:00000000:00000000:[and when a pill is falling!]
-:arknid2j:60000000:0000:00000000:00000000:[                           ]
-:arknid2j:60000000:0000:00000000:00000000:[L(Red)     = Laser         ]
-:arknid2j:60000000:0000:00000000:00000000:[E(Lt Blue) = Enlarged Bat  ]
-:arknid2j:60000000:0000:00000000:00000000:[T(Dk Blue) = Twin Bats     ]
-:arknid2j:60000000:0000:00000000:00000000:[C(Lt Green)= Catcher Bat   ]
-:arknid2j:60000000:0000:00000000:00000000:[I(Dk Green)= Tracing Bat   ]
-:arknid2j:60000000:0000:00000000:00000000:[R(Black)   = Reduced Bat   ]
-:arknid2j:60000000:0000:00000000:00000000:[P(Dk Grey) = Extra Life    ]
-:arknid2j:60000000:0000:00000000:00000000:[M(Purple)  = POW Multiballs]
-:arknid2j:60000000:0000:00000000:00000000:[S(Orange)  = Slower Ball   ]
-:arknid2j:60000000:0000:00000000:00000000:[B(Pink)    = Warp Door     ]
-:arknid2j:60000000:0000:00000000:00000000:[D(Cyan)    = Multiballs    ]
-:arknid2j:60000000:0000:00000000:00000000:[N(Lt Grey) = 3 Regen. Balls]
-:arknid2j:60000000:0000:00000000:00000000:[?(Multi)   = Mystery       ]
-:arknid2j:00000001:E5D6:00000081:FFFFFFFF:1st pill's power - L
-:arknid2j:00000001:E5D6:00000082:FFFFFFFF:1st pill's power - E
-:arknid2j:00000001:E5D6:00000083:FFFFFFFF:1st pill's power - T
-:arknid2j:00000001:E5D6:00000086:FFFFFFFF:1st pill's power - C
-:arknid2j:00000001:E5D6:00000087:FFFFFFFF:1st pill's power - I
-:arknid2j:00000001:E5D6:00000088:FFFFFFFF:1st pill's power - R
-:arknid2j:00000001:E5D6:0000008A:FFFFFFFF:1st pill's power - P
-:arknid2j:00000001:E5D6:0000008D:FFFFFFFF:1st pill's power - M
-:arknid2j:00000001:E5D6:0000008E:FFFFFFFF:1st pill's power - S
-:arknid2j:00000001:E5D6:00000090:FFFFFFFF:1st pill's power - B
-:arknid2j:00000001:E5D6:00000091:FFFFFFFF:1st pill's power - D
-:arknid2j:00000001:E5D6:00000092:FFFFFFFF:1st pill's power - N
-:arknid2j:00000001:E5D6:00000093:FFFFFFFF:1st pill's power - ?
-:arknid2j:00000001:E5DA:00000081:FFFFFFFF:2nd pill's power - L
-:arknid2j:00000001:E5DA:00000082:FFFFFFFF:2nd pill's power - E
-:arknid2j:00000001:E5DA:00000083:FFFFFFFF:2nd pill's power - T
-:arknid2j:00000001:E5DA:00000086:FFFFFFFF:2nd pill's power - C
-:arknid2j:00000001:E5DA:00000087:FFFFFFFF:2nd pill's power - I
-:arknid2j:00000001:E5DA:00000088:FFFFFFFF:2nd pill's power - R
-:arknid2j:00000001:E5DA:0000008A:FFFFFFFF:2nd pill's power - P
-:arknid2j:00000001:E5DA:0000008D:FFFFFFFF:2nd pill's power - M
-:arknid2j:00000001:E5DA:0000008E:FFFFFFFF:2nd pill's power - S
-:arknid2j:00000001:E5DA:00000090:FFFFFFFF:2nd pill's power - B
-:arknid2j:00000001:E5DA:00000091:FFFFFFFF:2nd pill's power - D
-:arknid2j:00000001:E5DA:00000092:FFFFFFFF:2nd pill's power - N
-:arknid2j:00000001:E5DA:00000093:FFFFFFFF:2nd pill's power - ?
+:arknoid2j:00000000:E00C:00000003:FFFFFFFF:Infinite Lives PL1
+:arknoid2j:00000000:E011:00000003:FFFFFFFF:Infinite Lives PL2
+:arknoid2j:00000001:E008:00000042:FFFFFFFF:Goto Last Level Now!
+:arknoid2j:00000001:E393:00000000:FFFFFFFF:Finish Level Now!
+:arknoid2j:00000000:E7EE:00000078:FFFFFFFF:Infinite Time
+:arknoid2j:00000000:E39D:00000080:00000080:Warp door (Always)
+:arknoid2j:00000001:E39D:00000080:00000080:Warp door (Opened)
+:arknoid2j:00000001:E39D:00000000:00000080:Warp door (Closed)
+:arknoid2j:00000000:E39D:00000001:00000001:Always 10000 when next
+:arknoid2j:00000001:E39D:00000001:00000001:Get 10000 when next Now!
+:arknoid2j:00000000:E5EF:00000000:FFFFFFFF:Always have Normal Bat
+:arknoid2j:00000000:E5EF:00000001:FFFFFFFF:Always have Laser Bat
+:arknoid2j:00010000:E5F0:00000001:FFFFFFFF:Always have Laser Bat (2/2)
+:arknoid2j:00000000:E5EF:00000002:FFFFFFFF:Always have Enlarged Bat
+:arknoid2j:00000000:E5EF:00000003:FFFFFFFF:Always have Twin Bats
+:arknoid2j:00000000:E5EF:00000006:FFFFFFFF:Always have Catcher Bat
+:arknoid2j:00000000:E5EF:00000007:FFFFFFFF:Always have Tracing Bat
+:arknoid2j:00000000:E5EF:00000008:FFFFFFFF:Always have Reduced Bat
+:arknoid2j:00000001:E5EF:00000000:FFFFFFFF:Get Normal Bat Now!
+:arknoid2j:00000001:E5EF:00000001:FFFFFFFF:Get Laser Bat Now!
+:arknoid2j:00010001:E5F0:00000001:FFFFFFFF:Get Laser Bat Now! (2/2)
+:arknoid2j:00000001:E5EF:00000002:FFFFFFFF:Get Enlarged Bat Now!
+:arknoid2j:00000001:E5EF:00000003:FFFFFFFF:Get Twin Bats Now!
+:arknoid2j:00000001:E5EF:00000006:FFFFFFFF:Get Catcher Bat Now!
+:arknoid2j:00000001:E5EF:00000007:FFFFFFFF:Get Tracing Bat Now!
+:arknoid2j:00000001:E5EF:00000008:FFFFFFFF:Get Reduced Bat Now!
+:arknoid2j:00000000:E5F7:00000008:FFFFFFFF:Always do BALL PLAQUE
+:arknoid2j:00010000:E5F6:00000000:FFFFFFFF:Always do BALL PLAQUE (2/2)
+:arknoid2j:00000001:E5F7:00000008:FFFFFFFF:Do BALL PLAQUE Now!
+:arknoid2j:00010001:E5F6:00000000:FFFFFFFF:Do BALL PLAQUE Now! (2/2)
+:arknoid2j:60000000:0000:00000000:00000000:[Use the following cheats   ]
+:arknoid2j:60000000:0000:00000000:00000000:[only when you are playing  ]
+:arknoid2j:60000000:0000:00000000:00000000:[and when a pill is falling!]
+:arknoid2j:60000000:0000:00000000:00000000:[                           ]
+:arknoid2j:60000000:0000:00000000:00000000:[L(Red)     = Laser         ]
+:arknoid2j:60000000:0000:00000000:00000000:[E(Lt Blue) = Enlarged Bat  ]
+:arknoid2j:60000000:0000:00000000:00000000:[T(Dk Blue) = Twin Bats     ]
+:arknoid2j:60000000:0000:00000000:00000000:[C(Lt Green)= Catcher Bat   ]
+:arknoid2j:60000000:0000:00000000:00000000:[I(Dk Green)= Tracing Bat   ]
+:arknoid2j:60000000:0000:00000000:00000000:[R(Black)   = Reduced Bat   ]
+:arknoid2j:60000000:0000:00000000:00000000:[P(Dk Grey) = Extra Life    ]
+:arknoid2j:60000000:0000:00000000:00000000:[M(Purple)  = POW Multiballs]
+:arknoid2j:60000000:0000:00000000:00000000:[S(Orange)  = Slower Ball   ]
+:arknoid2j:60000000:0000:00000000:00000000:[B(Pink)    = Warp Door     ]
+:arknoid2j:60000000:0000:00000000:00000000:[D(Cyan)    = Multiballs    ]
+:arknoid2j:60000000:0000:00000000:00000000:[N(Lt Grey) = 3 Regen. Balls]
+:arknoid2j:60000000:0000:00000000:00000000:[?(Multi)   = Mystery       ]
+:arknoid2j:00000001:E5D6:00000081:FFFFFFFF:1st pill's power - L
+:arknoid2j:00000001:E5D6:00000082:FFFFFFFF:1st pill's power - E
+:arknoid2j:00000001:E5D6:00000083:FFFFFFFF:1st pill's power - T
+:arknoid2j:00000001:E5D6:00000086:FFFFFFFF:1st pill's power - C
+:arknoid2j:00000001:E5D6:00000087:FFFFFFFF:1st pill's power - I
+:arknoid2j:00000001:E5D6:00000088:FFFFFFFF:1st pill's power - R
+:arknoid2j:00000001:E5D6:0000008A:FFFFFFFF:1st pill's power - P
+:arknoid2j:00000001:E5D6:0000008D:FFFFFFFF:1st pill's power - M
+:arknoid2j:00000001:E5D6:0000008E:FFFFFFFF:1st pill's power - S
+:arknoid2j:00000001:E5D6:00000090:FFFFFFFF:1st pill's power - B
+:arknoid2j:00000001:E5D6:00000091:FFFFFFFF:1st pill's power - D
+:arknoid2j:00000001:E5D6:00000092:FFFFFFFF:1st pill's power - N
+:arknoid2j:00000001:E5D6:00000093:FFFFFFFF:1st pill's power - ?
+:arknoid2j:00000001:E5DA:00000081:FFFFFFFF:2nd pill's power - L
+:arknoid2j:00000001:E5DA:00000082:FFFFFFFF:2nd pill's power - E
+:arknoid2j:00000001:E5DA:00000083:FFFFFFFF:2nd pill's power - T
+:arknoid2j:00000001:E5DA:00000086:FFFFFFFF:2nd pill's power - C
+:arknoid2j:00000001:E5DA:00000087:FFFFFFFF:2nd pill's power - I
+:arknoid2j:00000001:E5DA:00000088:FFFFFFFF:2nd pill's power - R
+:arknoid2j:00000001:E5DA:0000008A:FFFFFFFF:2nd pill's power - P
+:arknoid2j:00000001:E5DA:0000008D:FFFFFFFF:2nd pill's power - M
+:arknoid2j:00000001:E5DA:0000008E:FFFFFFFF:2nd pill's power - S
+:arknoid2j:00000001:E5DA:00000090:FFFFFFFF:2nd pill's power - B
+:arknoid2j:00000001:E5DA:00000091:FFFFFFFF:2nd pill's power - D
+:arknoid2j:00000001:E5DA:00000092:FFFFFFFF:2nd pill's power - N
+:arknoid2j:00000001:E5DA:00000093:FFFFFFFF:2nd pill's power - ?
 
 ; [ Arkanoid - Revenge of DOH (US) ]
-:arknid2u:00000000:E00C:00000003:FFFFFFFF:Infinite Lives PL1
-:arknid2u:00000000:E011:00000003:FFFFFFFF:Infinite Lives PL2
-:arknid2u:00000001:E008:00000042:FFFFFFFF:Goto Last Level Now!
-:arknid2u:00000001:E393:00000000:FFFFFFFF:Finish Level Now!
-:arknid2u:00000000:E7EE:00000078:FFFFFFFF:Infinite Time
-:arknid2u:00000000:E39D:00000080:00000080:Warp door (Always)
-:arknid2u:00000001:E39D:00000080:00000080:Warp door (Opened)
-:arknid2u:00000001:E39D:00000000:00000080:Warp door (Closed)
-:arknid2u:00000000:E39D:00000001:00000001:Always 10000 when next
-:arknid2u:00000001:E39D:00000001:00000001:Get 10000 when next Now!
-:arknid2u:00000000:E5EF:00000000:FFFFFFFF:Always have Normal Bat
-:arknid2u:00000000:E5EF:00000001:FFFFFFFF:Always have Laser Bat
-:arknid2u:00010000:E5F0:00000001:FFFFFFFF:Always have Laser Bat (2/2)
-:arknid2u:00000000:E5EF:00000002:FFFFFFFF:Always have Enlarged Bat
-:arknid2u:00000000:E5EF:00000003:FFFFFFFF:Always have Twin Bats
-:arknid2u:00000000:E5EF:00000006:FFFFFFFF:Always have Catcher Bat
-:arknid2u:00000000:E5EF:00000007:FFFFFFFF:Always have Tracing Bat
-:arknid2u:00000000:E5EF:00000008:FFFFFFFF:Always have Reduced Bat
-:arknid2u:00000001:E5EF:00000000:FFFFFFFF:Get Normal Bat Now!
-:arknid2u:00000001:E5EF:00000001:FFFFFFFF:Get Laser Bat Now!
-:arknid2u:00010001:E5F0:00000001:FFFFFFFF:Get Laser Bat Now! (2/2)
-:arknid2u:00000001:E5EF:00000002:FFFFFFFF:Get Enlarged Bat Now!
-:arknid2u:00000001:E5EF:00000003:FFFFFFFF:Get Twin Bats Now!
-:arknid2u:00000001:E5EF:00000006:FFFFFFFF:Get Catcher Bat Now!
-:arknid2u:00000001:E5EF:00000007:FFFFFFFF:Get Tracing Bat Now!
-:arknid2u:00000001:E5EF:00000008:FFFFFFFF:Get Reduced Bat Now!
-:arknid2u:00000000:E5F7:00000008:FFFFFFFF:Always do BALL PLAQUE
-:arknid2u:00010000:E5F6:00000000:FFFFFFFF:Always do BALL PLAQUE (2/2)
-:arknid2u:00000001:E5F7:00000008:FFFFFFFF:Do BALL PLAQUE Now!
-:arknid2u:00010001:E5F6:00000000:FFFFFFFF:Do BALL PLAQUE Now! (2/2)
-:arknid2u:60000000:0000:00000000:00000000:[Use the following cheats   ]
-:arknid2u:60000000:0000:00000000:00000000:[only when you are playing  ]
-:arknid2u:60000000:0000:00000000:00000000:[and when a pill is falling!]
-:arknid2u:60000000:0000:00000000:00000000:[                           ]
-:arknid2u:60000000:0000:00000000:00000000:[L(Red)     = Laser         ]
-:arknid2u:60000000:0000:00000000:00000000:[E(Lt Blue) = Enlarged Bat  ]
-:arknid2u:60000000:0000:00000000:00000000:[T(Dk Blue) = Twin Bats     ]
-:arknid2u:60000000:0000:00000000:00000000:[C(Lt Green)= Catcher Bat   ]
-:arknid2u:60000000:0000:00000000:00000000:[I(Dk Green)= Tracing Bat   ]
-:arknid2u:60000000:0000:00000000:00000000:[R(Black)   = Reduced Bat   ]
-:arknid2u:60000000:0000:00000000:00000000:[P(Dk Grey) = Extra Life    ]
-:arknid2u:60000000:0000:00000000:00000000:[M(Purple)  = POW Multiballs]
-:arknid2u:60000000:0000:00000000:00000000:[S(Orange)  = Slower Ball   ]
-:arknid2u:60000000:0000:00000000:00000000:[B(Pink)    = Warp Door     ]
-:arknid2u:60000000:0000:00000000:00000000:[D(Cyan)    = Multiballs    ]
-:arknid2u:60000000:0000:00000000:00000000:[N(Lt Grey) = 3 Regen. Balls]
-:arknid2u:60000000:0000:00000000:00000000:[?(Multi)   = Mystery       ]
-:arknid2u:00000001:E5D6:00000081:FFFFFFFF:1st pill's power - L
-:arknid2u:00000001:E5D6:00000082:FFFFFFFF:1st pill's power - E
-:arknid2u:00000001:E5D6:00000083:FFFFFFFF:1st pill's power - T
-:arknid2u:00000001:E5D6:00000086:FFFFFFFF:1st pill's power - C
-:arknid2u:00000001:E5D6:00000087:FFFFFFFF:1st pill's power - I
-:arknid2u:00000001:E5D6:00000088:FFFFFFFF:1st pill's power - R
-:arknid2u:00000001:E5D6:0000008A:FFFFFFFF:1st pill's power - P
-:arknid2u:00000001:E5D6:0000008D:FFFFFFFF:1st pill's power - M
-:arknid2u:00000001:E5D6:0000008E:FFFFFFFF:1st pill's power - S
-:arknid2u:00000001:E5D6:00000090:FFFFFFFF:1st pill's power - B
-:arknid2u:00000001:E5D6:00000091:FFFFFFFF:1st pill's power - D
-:arknid2u:00000001:E5D6:00000092:FFFFFFFF:1st pill's power - N
-:arknid2u:00000001:E5D6:00000093:FFFFFFFF:1st pill's power - ?
-:arknid2u:00000001:E5DA:00000081:FFFFFFFF:2nd pill's power - L
-:arknid2u:00000001:E5DA:00000082:FFFFFFFF:2nd pill's power - E
-:arknid2u:00000001:E5DA:00000083:FFFFFFFF:2nd pill's power - T
-:arknid2u:00000001:E5DA:00000086:FFFFFFFF:2nd pill's power - C
-:arknid2u:00000001:E5DA:00000087:FFFFFFFF:2nd pill's power - I
-:arknid2u:00000001:E5DA:00000088:FFFFFFFF:2nd pill's power - R
-:arknid2u:00000001:E5DA:0000008A:FFFFFFFF:2nd pill's power - P
-:arknid2u:00000001:E5DA:0000008D:FFFFFFFF:2nd pill's power - M
-:arknid2u:00000001:E5DA:0000008E:FFFFFFFF:2nd pill's power - S
-:arknid2u:00000001:E5DA:00000090:FFFFFFFF:2nd pill's power - B
-:arknid2u:00000001:E5DA:00000091:FFFFFFFF:2nd pill's power - D
-:arknid2u:00000001:E5DA:00000092:FFFFFFFF:2nd pill's power - N
-:arknid2u:00000001:E5DA:00000093:FFFFFFFF:2nd pill's power - ?
+:arknoid2u:00000000:E00C:00000003:FFFFFFFF:Infinite Lives PL1
+:arknoid2u:00000000:E011:00000003:FFFFFFFF:Infinite Lives PL2
+:arknoid2u:00000001:E008:00000042:FFFFFFFF:Goto Last Level Now!
+:arknoid2u:00000001:E393:00000000:FFFFFFFF:Finish Level Now!
+:arknoid2u:00000000:E7EE:00000078:FFFFFFFF:Infinite Time
+:arknoid2u:00000000:E39D:00000080:00000080:Warp door (Always)
+:arknoid2u:00000001:E39D:00000080:00000080:Warp door (Opened)
+:arknoid2u:00000001:E39D:00000000:00000080:Warp door (Closed)
+:arknoid2u:00000000:E39D:00000001:00000001:Always 10000 when next
+:arknoid2u:00000001:E39D:00000001:00000001:Get 10000 when next Now!
+:arknoid2u:00000000:E5EF:00000000:FFFFFFFF:Always have Normal Bat
+:arknoid2u:00000000:E5EF:00000001:FFFFFFFF:Always have Laser Bat
+:arknoid2u:00010000:E5F0:00000001:FFFFFFFF:Always have Laser Bat (2/2)
+:arknoid2u:00000000:E5EF:00000002:FFFFFFFF:Always have Enlarged Bat
+:arknoid2u:00000000:E5EF:00000003:FFFFFFFF:Always have Twin Bats
+:arknoid2u:00000000:E5EF:00000006:FFFFFFFF:Always have Catcher Bat
+:arknoid2u:00000000:E5EF:00000007:FFFFFFFF:Always have Tracing Bat
+:arknoid2u:00000000:E5EF:00000008:FFFFFFFF:Always have Reduced Bat
+:arknoid2u:00000001:E5EF:00000000:FFFFFFFF:Get Normal Bat Now!
+:arknoid2u:00000001:E5EF:00000001:FFFFFFFF:Get Laser Bat Now!
+:arknoid2u:00010001:E5F0:00000001:FFFFFFFF:Get Laser Bat Now! (2/2)
+:arknoid2u:00000001:E5EF:00000002:FFFFFFFF:Get Enlarged Bat Now!
+:arknoid2u:00000001:E5EF:00000003:FFFFFFFF:Get Twin Bats Now!
+:arknoid2u:00000001:E5EF:00000006:FFFFFFFF:Get Catcher Bat Now!
+:arknoid2u:00000001:E5EF:00000007:FFFFFFFF:Get Tracing Bat Now!
+:arknoid2u:00000001:E5EF:00000008:FFFFFFFF:Get Reduced Bat Now!
+:arknoid2u:00000000:E5F7:00000008:FFFFFFFF:Always do BALL PLAQUE
+:arknoid2u:00010000:E5F6:00000000:FFFFFFFF:Always do BALL PLAQUE (2/2)
+:arknoid2u:00000001:E5F7:00000008:FFFFFFFF:Do BALL PLAQUE Now!
+:arknoid2u:00010001:E5F6:00000000:FFFFFFFF:Do BALL PLAQUE Now! (2/2)
+:arknoid2u:60000000:0000:00000000:00000000:[Use the following cheats   ]
+:arknoid2u:60000000:0000:00000000:00000000:[only when you are playing  ]
+:arknoid2u:60000000:0000:00000000:00000000:[and when a pill is falling!]
+:arknoid2u:60000000:0000:00000000:00000000:[                           ]
+:arknoid2u:60000000:0000:00000000:00000000:[L(Red)     = Laser         ]
+:arknoid2u:60000000:0000:00000000:00000000:[E(Lt Blue) = Enlarged Bat  ]
+:arknoid2u:60000000:0000:00000000:00000000:[T(Dk Blue) = Twin Bats     ]
+:arknoid2u:60000000:0000:00000000:00000000:[C(Lt Green)= Catcher Bat   ]
+:arknoid2u:60000000:0000:00000000:00000000:[I(Dk Green)= Tracing Bat   ]
+:arknoid2u:60000000:0000:00000000:00000000:[R(Black)   = Reduced Bat   ]
+:arknoid2u:60000000:0000:00000000:00000000:[P(Dk Grey) = Extra Life    ]
+:arknoid2u:60000000:0000:00000000:00000000:[M(Purple)  = POW Multiballs]
+:arknoid2u:60000000:0000:00000000:00000000:[S(Orange)  = Slower Ball   ]
+:arknoid2u:60000000:0000:00000000:00000000:[B(Pink)    = Warp Door     ]
+:arknoid2u:60000000:0000:00000000:00000000:[D(Cyan)    = Multiballs    ]
+:arknoid2u:60000000:0000:00000000:00000000:[N(Lt Grey) = 3 Regen. Balls]
+:arknoid2u:60000000:0000:00000000:00000000:[?(Multi)   = Mystery       ]
+:arknoid2u:00000001:E5D6:00000081:FFFFFFFF:1st pill's power - L
+:arknoid2u:00000001:E5D6:00000082:FFFFFFFF:1st pill's power - E
+:arknoid2u:00000001:E5D6:00000083:FFFFFFFF:1st pill's power - T
+:arknoid2u:00000001:E5D6:00000086:FFFFFFFF:1st pill's power - C
+:arknoid2u:00000001:E5D6:00000087:FFFFFFFF:1st pill's power - I
+:arknoid2u:00000001:E5D6:00000088:FFFFFFFF:1st pill's power - R
+:arknoid2u:00000001:E5D6:0000008A:FFFFFFFF:1st pill's power - P
+:arknoid2u:00000001:E5D6:0000008D:FFFFFFFF:1st pill's power - M
+:arknoid2u:00000001:E5D6:0000008E:FFFFFFFF:1st pill's power - S
+:arknoid2u:00000001:E5D6:00000090:FFFFFFFF:1st pill's power - B
+:arknoid2u:00000001:E5D6:00000091:FFFFFFFF:1st pill's power - D
+:arknoid2u:00000001:E5D6:00000092:FFFFFFFF:1st pill's power - N
+:arknoid2u:00000001:E5D6:00000093:FFFFFFFF:1st pill's power - ?
+:arknoid2u:00000001:E5DA:00000081:FFFFFFFF:2nd pill's power - L
+:arknoid2u:00000001:E5DA:00000082:FFFFFFFF:2nd pill's power - E
+:arknoid2u:00000001:E5DA:00000083:FFFFFFFF:2nd pill's power - T
+:arknoid2u:00000001:E5DA:00000086:FFFFFFFF:2nd pill's power - C
+:arknoid2u:00000001:E5DA:00000087:FFFFFFFF:2nd pill's power - I
+:arknoid2u:00000001:E5DA:00000088:FFFFFFFF:2nd pill's power - R
+:arknoid2u:00000001:E5DA:0000008A:FFFFFFFF:2nd pill's power - P
+:arknoid2u:00000001:E5DA:0000008D:FFFFFFFF:2nd pill's power - M
+:arknoid2u:00000001:E5DA:0000008E:FFFFFFFF:2nd pill's power - S
+:arknoid2u:00000001:E5DA:00000090:FFFFFFFF:2nd pill's power - B
+:arknoid2u:00000001:E5DA:00000091:FFFFFFFF:2nd pill's power - D
+:arknoid2u:00000001:E5DA:00000092:FFFFFFFF:2nd pill's power - N
+:arknoid2u:00000001:E5DA:00000093:FFFFFFFF:2nd pill's power - ?
 
 ; [ Arkanoid - Revenge of DOH (World) ]
 :arknoid2:00000000:E00C:00000003:FFFFFFFF:Infinite Lives PL1
@@ -203431,7 +203431,7 @@
 ;area51=area51a~(a51mxr3k~a51r3k)
 ;area88=unsquad
 ;arkangc=arkanoid=arknoiuo=arktayt2=arkatour=arkbl2=arkbl3=arkblock=arkbloc2=arknoidu~=arknoidj=paddle2
-;arknid2j=arknid2u=arknoid2
+;arknoid2j=arknoid2u=arknoid2
 ;armora=armorap=armorar
 ;armorcar=armorcar2
 ;armwar=armwara=armwarr1=armwaru=pgear=pgearr1
