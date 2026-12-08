@@ -810,7 +810,7 @@ const game_driver * const drivers[] =
 	/* Namco NA-1 / NA-2 System games */
 	DRIVER( bkrtmaq )	/* (c) 1992 (Japan) */
 	DRIVER( cgangpzl )	/* (c) 1992 (US) */
-	DRIVER( cgangpzj )	/* (c) 1992 (Japan) */
+	DRIVER( cgangpzlj )	/* (c) 1992 (Japan) */
 	DRIVER( exvania )	/* (c) 1992 (Japan) */
 	DRIVER( exvaniaj )	/* (c) 1992 (Japan) */
 	DRIVER( fghtatck )	/* (c) 1992 (US) */
