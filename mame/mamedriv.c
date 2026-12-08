@@ -7095,6 +7095,7 @@ const game_driver * const drivers[] =
 	DRIVER( bigkarnk )	/* (c) 1991 - Ref 901112-1 */
 	/* Master Boy 2 */	/* (c) 1991 - Ref ??? */
 	DRIVER( splash )	/* (c) 1992 - Ref 922804 */
+	DRIVER( splash12 )	/* (c) 1992 - Ref 922804 */
 	DRIVER( splash10 )	/* (c) 1992 - Ref 922804 */
 	DRIVER( paintlad )	/* (c) 1992 - ver 1.3 */
 	DRIVER( roldfrog )	/* not a gaelco game but based on splash code */

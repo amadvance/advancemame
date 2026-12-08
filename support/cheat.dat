@@ -5128,6 +5128,40 @@
 :overdriv:00000000:04334E:000000FF:FFFFFFFF:Always drive at Maximum Speed
 :overdriv:00000001:04334E:000000FF:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an activation key for best effect
 
+; [ Painted Lady (ver. 1.3, checksum E7BEEEFA, North America) ]
+:paintlad:00000000:88192E:00000009:FFFFFFFF:Infinite Time
+:paintlad:00000000:881845:00000004:FFFFFFFF:Infinite Lives PL1
+:paintlad:00000000:881840:00000003:FFFFFFFF:Invincibility PL1
+:paintlad:00010000:881841:00000001:FFFFFFFF:Invincibility PL1 (2/2)
+:paintlad:00000000:881865:00000032:FFFFFFFF:Infinite Ammo PL1
+:paintlad:00000000:881866:00000009:FFFFFFFF:Infinite Bombs PL1
+:paintlad:00000000:88188B:00000004:FFFFFFFF:Infinite Lives PL2
+:paintlad:00000000:881886:00000003:FFFFFFFF:Invincibility PL2
+:paintlad:00010000:881887:00000001:FFFFFFFF:Invincibility PL2 (2/2)
+:paintlad:00000000:8818AB:00000032:FFFFFFFF:Infinite Ammo PL2
+:paintlad:00000000:8818AC:00000009:FFFFFFFF:Infinite Bombs PL2
+:paintlad:60000000:000000:00000000:00000000:[Pics will be in different  ]
+:paintlad:60000000:000000:00000000:00000000:[order depending if you     ]
+:paintlad:60000000:000000:00000000:00000000:[choose 'Light' or 'Hard'   ]
+:paintlad:00000001:FFE551:00000020:00000020:Light girl pictures
+:paintlad:00000001:FFE551:00000000:00000020:Hard girl pictures
+:paintlad:00000001:881931:00000009:FFFFFFFF:Finish this stage Now!
+:paintlad:00010001:881932:00000009:FFFFFFFF:Finish this stage Now! (2/4)
+:paintlad:00010001:881933:00000009:FFFFFFFF:Finish this stage Now! (3/4)
+:paintlad:00010001:881934:00000009:FFFFFFFF:Finish this stage Now! (4/4)
+:paintlad:60000000:000000:00000000:00000000:[These Select next stage    ]
+:paintlad:60000000:000000:00000000:00000000:[cheats are NOT linked you  ]
+:paintlad:60000000:000000:00000000:00000000:[should enable them both and]
+:paintlad:60000000:000000:00000000:00000000:[choose the SAME stage!!    ]
+:paintlad:00000303:FFCC43:00000041:FFFFFFFF:Select next level (1|2)
+:paintlad:00000303:881924:00000041:FFFFFFFF:Select next level (2|2):Background piccy
+:paintlad:60000000:000000:00000000:00000000:[Slideshow mode, enable and ]
+:paintlad:60000000:000000:00000000:00000000:[then sit back and watch!   ]
+:paintlad:00000000:881931:00000009:FFFFFFFF:Slideshow Mode
+:paintlad:00010000:881932:00000009:FFFFFFFF:Slideshow Mode (2/4)
+:paintlad:00010000:881933:00000009:FFFFFFFF:Slideshow Mode (3/4)
+:paintlad:00010000:881934:00000009:FFFFFFFF:Slideshow Mode (4/4)
+
 ; [ Palamedes (US) ]
 :palamed:00000000:880D:00000009:FFFFFFFF:Infinite Credits
 :palamed:00000000:82A5:00000006:FFFFFFFF:Dice Line always all 6s PL1
@@ -6097,6 +6131,74 @@
 ; [ Spiker (6/9/86) ]
 :spiker:00000901:02FE:00000011:FFFFFFFF:Select Score PL1
 :spiker:00000901:032C:00000011:FFFFFFFF:Select Score PL2
+
+; [ Splash! (ver. 1.3, checksum E7BEF3FA, World) ]
+:splash:00000000:88192E:00000009:FFFFFFFF:Infinite Time
+:splash:00000000:881845:00000004:FFFFFFFF:Infinite Lives PL1
+:splash:00000000:881840:00000003:FFFFFFFF:Invincibility PL1
+:splash:00010000:881841:00000001:FFFFFFFF:Invincibility PL1 (2/2)
+:splash:00000000:881865:00000032:FFFFFFFF:Infinite Ammo PL1
+:splash:00000000:881866:00000009:FFFFFFFF:Infinite Bombs PL1
+:splash:00000000:88188B:00000004:FFFFFFFF:Infinite Lives PL2
+:splash:00000000:881886:00000003:FFFFFFFF:Invincibility PL2
+:splash:00010000:881887:00000001:FFFFFFFF:Invincibility PL2 (2/2)
+:splash:00000000:8818AB:00000032:FFFFFFFF:Infinite Ammo PL2
+:splash:00000000:8818AC:00000009:FFFFFFFF:Infinite Bombs PL2
+:splash:60000000:000000:00000000:00000000:[Pics will be in different  ]
+:splash:60000000:000000:00000000:00000000:[order depending if you     ]
+:splash:60000000:000000:00000000:00000000:[choose 'Light' or 'Hard'   ]
+:splash:00000001:FFE551:00000020:00000020:Light girl pictures
+:splash:00000001:FFE551:00000000:00000020:Hard girl pictures
+:splash:00000001:881931:00000009:FFFFFFFF:Finish this stage Now!
+:splash:00010001:881932:00000009:FFFFFFFF:Finish this stage Now! (2/4)
+:splash:00010001:881933:00000009:FFFFFFFF:Finish this stage Now! (3/4)
+:splash:00010001:881934:00000009:FFFFFFFF:Finish this stage Now! (4/4)
+:splash:60000000:000000:00000000:00000000:[These Select next stage    ]
+:splash:60000000:000000:00000000:00000000:[cheats are NOT linked you  ]
+:splash:60000000:000000:00000000:00000000:[should enable them both and]
+:splash:60000000:000000:00000000:00000000:[choose the SAME stage!!    ]
+:splash:00000303:FFCC43:00000041:FFFFFFFF:Select next level (1|2)
+:splash:00000303:881924:00000041:FFFFFFFF:Select next level (2|2):Background piccy
+:splash:60000000:000000:00000000:00000000:[Slideshow mode, enable and ]
+:splash:60000000:000000:00000000:00000000:[then sit back and watch!   ]
+:splash:00000000:881931:00000009:FFFFFFFF:Slideshow Mode
+:splash:00010000:881932:00000009:FFFFFFFF:Slideshow Mode (2/4)
+:splash:00010000:881933:00000009:FFFFFFFF:Slideshow Mode (3/4)
+:splash:00010000:881934:00000009:FFFFFFFF:Slideshow Mode (4/4)
+
+; [ Splash! (ver. 1.0, checksum 2FC9AE1D, non North America) ]
+:splash10:00000000:88192E:00000009:FFFFFFFF:Infinite Time
+:splash10:00000000:881845:00000004:FFFFFFFF:Infinite Lives PL1
+:splash10:00000000:881840:00000003:FFFFFFFF:Invincibility PL1
+:splash10:00010000:881841:00000001:FFFFFFFF:Invincibility PL1 (2/2)
+:splash10:00000000:881865:00000032:FFFFFFFF:Infinite Ammo PL1
+:splash10:00000000:881866:00000009:FFFFFFFF:Infinite Bombs PL1
+:splash10:00000000:88188B:00000004:FFFFFFFF:Infinite Lives PL2
+:splash10:00000000:881886:00000003:FFFFFFFF:Invincibility PL2
+:splash10:00010000:881887:00000001:FFFFFFFF:Invincibility PL2 (2/2)
+:splash10:00000000:8818AB:00000032:FFFFFFFF:Infinite Ammo PL2
+:splash10:00000000:8818AC:00000009:FFFFFFFF:Infinite Bombs PL2
+:splash10:60000000:000000:00000000:00000000:[Pics will be in different  ]
+:splash10:60000000:000000:00000000:00000000:[order depending if you     ]
+:splash10:60000000:000000:00000000:00000000:[choose 'Light' or 'Hard'   ]
+:splash10:00000001:FFE551:00000020:00000020:Light girl pictures
+:splash10:00000001:FFE551:00000000:00000020:Hard girl pictures
+:splash10:00000001:881931:00000009:FFFFFFFF:Finish this stage Now!
+:splash10:00010001:881932:00000009:FFFFFFFF:Finish this stage Now! (2/4)
+:splash10:00010001:881933:00000009:FFFFFFFF:Finish this stage Now! (3/4)
+:splash10:00010001:881934:00000009:FFFFFFFF:Finish this stage Now! (4/4)
+:splash10:60000000:000000:00000000:00000000:[These Select next stage    ]
+:splash10:60000000:000000:00000000:00000000:[cheats are NOT linked you  ]
+:splash10:60000000:000000:00000000:00000000:[should enable them both and]
+:splash10:60000000:000000:00000000:00000000:[choose the SAME stage!!    ]
+:splash10:00000303:FFCC43:00000041:FFFFFFFF:Select next level (1|2)
+:splash10:00000303:881924:00000041:FFFFFFFF:Select next level (2|2):Background piccy
+:splash10:60000000:000000:00000000:00000000:[Slideshow mode, enable and ]
+:splash10:60000000:000000:00000000:00000000:[then sit back and watch!   ]
+:splash10:00000000:881931:00000009:FFFFFFFF:Slideshow Mode
+:splash10:00010000:881932:00000009:FFFFFFFF:Slideshow Mode (2/4)
+:splash10:00010000:881933:00000009:FFFFFFFF:Slideshow Mode (3/4)
+:splash10:00010000:881934:00000009:FFFFFFFF:Slideshow Mode (4/4)
 
 ; [ Splatter House (World, new version (SH3)) ]
 :splatter:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
@@ -125292,40 +125394,6 @@
 :paddlema:00000001:080058:00000010:FFFFFFFF:Score = 10 Now! [TEAM 2]
 :paddlema:00000901:080058:00000099:FFFFFFFF:Select Score [TEAM 2]
 
-; [ Painted Lady (Splash) (Ver. 1.3 US) ]
-:paintlad:00000000:88192E:00000009:FFFFFFFF:Infinite Time
-:paintlad:00000000:881845:00000004:FFFFFFFF:Infinite Lives PL1
-:paintlad:00000000:881840:00000003:FFFFFFFF:Invincibility PL1
-:paintlad:00010000:881841:00000001:FFFFFFFF:Invincibility PL1 (2/2)
-:paintlad:00000000:881865:00000032:FFFFFFFF:Infinite Ammo PL1
-:paintlad:00000000:881866:00000009:FFFFFFFF:Infinite Bombs PL1
-:paintlad:00000000:88188B:00000004:FFFFFFFF:Infinite Lives PL2
-:paintlad:00000000:881886:00000003:FFFFFFFF:Invincibility PL2
-:paintlad:00010000:881887:00000001:FFFFFFFF:Invincibility PL2 (2/2)
-:paintlad:00000000:8818AB:00000032:FFFFFFFF:Infinite Ammo PL2
-:paintlad:00000000:8818AC:00000009:FFFFFFFF:Infinite Bombs PL2
-:paintlad:60000000:000000:00000000:00000000:[Pics will be in different  ]
-:paintlad:60000000:000000:00000000:00000000:[order depending if you     ]
-:paintlad:60000000:000000:00000000:00000000:[choose 'Light' or 'Hard'   ]
-:paintlad:00000001:FFE551:00000020:00000020:Light girl pictures
-:paintlad:00000001:FFE551:00000000:00000020:Hard girl pictures
-:paintlad:00000001:881931:00000009:FFFFFFFF:Finish this stage Now!
-:paintlad:00010001:881932:00000009:FFFFFFFF:Finish this stage Now! (2/4)
-:paintlad:00010001:881933:00000009:FFFFFFFF:Finish this stage Now! (3/4)
-:paintlad:00010001:881934:00000009:FFFFFFFF:Finish this stage Now! (4/4)
-:paintlad:60000000:000000:00000000:00000000:[These Select next stage    ]
-:paintlad:60000000:000000:00000000:00000000:[cheats are NOT linked you  ]
-:paintlad:60000000:000000:00000000:00000000:[should enable them both and]
-:paintlad:60000000:000000:00000000:00000000:[choose the SAME stage!!    ]
-:paintlad:00000303:FFCC43:00000041:FFFFFFFF:Select next level (1|2)
-:paintlad:00000303:881924:00000041:FFFFFFFF:Select next level (2|2):Background piccy
-:paintlad:60000000:000000:00000000:00000000:[Slideshow mode, enable and ]
-:paintlad:60000000:000000:00000000:00000000:[then sit back and watch!   ]
-:paintlad:00000000:881931:00000009:FFFFFFFF:Slideshow Mode
-:paintlad:00010000:881932:00000009:FFFFFFFF:Slideshow Mode (2/4)
-:paintlad:00010000:881933:00000009:FFFFFFFF:Slideshow Mode (3/4)
-:paintlad:00010000:881934:00000009:FFFFFFFF:Slideshow Mode (4/4)
-
 ; [ Paint Roller ]
 :paintrlr:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :paintrlr:20800000:2BCA:000000C9:FFFFFFFF:Invincibility
@@ -171504,74 +171572,6 @@
 :spinner:00010000:1CBA:00000001:FFFFFFFF:Auto Fire (2/2)
 :spinner:00200000:1CA2:00000000:FFFFFFFF:No Spider & Super Web
 
-; [ Splash! (Ver. 1.2 World) ]
-:splash:00000000:88192E:00000009:FFFFFFFF:Infinite Time
-:splash:00000000:881845:00000004:FFFFFFFF:Infinite Lives PL1
-:splash:00000000:881840:00000003:FFFFFFFF:Invincibility PL1
-:splash:00010000:881841:00000001:FFFFFFFF:Invincibility PL1 (2/2)
-:splash:00000000:881865:00000032:FFFFFFFF:Infinite Ammo PL1
-:splash:00000000:881866:00000009:FFFFFFFF:Infinite Bombs PL1
-:splash:00000000:88188B:00000004:FFFFFFFF:Infinite Lives PL2
-:splash:00000000:881886:00000003:FFFFFFFF:Invincibility PL2
-:splash:00010000:881887:00000001:FFFFFFFF:Invincibility PL2 (2/2)
-:splash:00000000:8818AB:00000032:FFFFFFFF:Infinite Ammo PL2
-:splash:00000000:8818AC:00000009:FFFFFFFF:Infinite Bombs PL2
-:splash:60000000:000000:00000000:00000000:[Pics will be in different  ]
-:splash:60000000:000000:00000000:00000000:[order depending if you     ]
-:splash:60000000:000000:00000000:00000000:[choose 'Light' or 'Hard'   ]
-:splash:00000001:FFE551:00000020:00000020:Light girl pictures
-:splash:00000001:FFE551:00000000:00000020:Hard girl pictures
-:splash:00000001:881931:00000009:FFFFFFFF:Finish this stage Now!
-:splash:00010001:881932:00000009:FFFFFFFF:Finish this stage Now! (2/4)
-:splash:00010001:881933:00000009:FFFFFFFF:Finish this stage Now! (3/4)
-:splash:00010001:881934:00000009:FFFFFFFF:Finish this stage Now! (4/4)
-:splash:60000000:000000:00000000:00000000:[These Select next stage    ]
-:splash:60000000:000000:00000000:00000000:[cheats are NOT linked you  ]
-:splash:60000000:000000:00000000:00000000:[should enable them both and]
-:splash:60000000:000000:00000000:00000000:[choose the SAME stage!!    ]
-:splash:00000303:FFCC43:00000041:FFFFFFFF:Select next level (1|2)
-:splash:00000303:881924:00000041:FFFFFFFF:Select next level (2|2):Background piccy
-:splash:60000000:000000:00000000:00000000:[Slideshow mode, enable and ]
-:splash:60000000:000000:00000000:00000000:[then sit back and watch!   ]
-:splash:00000000:881931:00000009:FFFFFFFF:Slideshow Mode
-:splash:00010000:881932:00000009:FFFFFFFF:Slideshow Mode (2/4)
-:splash:00010000:881933:00000009:FFFFFFFF:Slideshow Mode (3/4)
-:splash:00010000:881934:00000009:FFFFFFFF:Slideshow Mode (4/4)
-
-; [ Splash! (Ver. 1.0 World) ]
-:splash10:00000000:88192E:00000009:FFFFFFFF:Infinite Time
-:splash10:00000000:881845:00000004:FFFFFFFF:Infinite Lives PL1
-:splash10:00000000:881840:00000003:FFFFFFFF:Invincibility PL1
-:splash10:00010000:881841:00000001:FFFFFFFF:Invincibility PL1 (2/2)
-:splash10:00000000:881865:00000032:FFFFFFFF:Infinite Ammo PL1
-:splash10:00000000:881866:00000009:FFFFFFFF:Infinite Bombs PL1
-:splash10:00000000:88188B:00000004:FFFFFFFF:Infinite Lives PL2
-:splash10:00000000:881886:00000003:FFFFFFFF:Invincibility PL2
-:splash10:00010000:881887:00000001:FFFFFFFF:Invincibility PL2 (2/2)
-:splash10:00000000:8818AB:00000032:FFFFFFFF:Infinite Ammo PL2
-:splash10:00000000:8818AC:00000009:FFFFFFFF:Infinite Bombs PL2
-:splash10:60000000:000000:00000000:00000000:[Pics will be in different  ]
-:splash10:60000000:000000:00000000:00000000:[order depending if you     ]
-:splash10:60000000:000000:00000000:00000000:[choose 'Light' or 'Hard'   ]
-:splash10:00000001:FFE551:00000020:00000020:Light girl pictures
-:splash10:00000001:FFE551:00000000:00000020:Hard girl pictures
-:splash10:00000001:881931:00000009:FFFFFFFF:Finish this stage Now!
-:splash10:00010001:881932:00000009:FFFFFFFF:Finish this stage Now! (2/4)
-:splash10:00010001:881933:00000009:FFFFFFFF:Finish this stage Now! (3/4)
-:splash10:00010001:881934:00000009:FFFFFFFF:Finish this stage Now! (4/4)
-:splash10:60000000:000000:00000000:00000000:[These Select next stage    ]
-:splash10:60000000:000000:00000000:00000000:[cheats are NOT linked you  ]
-:splash10:60000000:000000:00000000:00000000:[should enable them both and]
-:splash10:60000000:000000:00000000:00000000:[choose the SAME stage!!    ]
-:splash10:00000303:FFCC43:00000041:FFFFFFFF:Select next level (1|2)
-:splash10:00000303:881924:00000041:FFFFFFFF:Select next level (2|2):Background piccy
-:splash10:60000000:000000:00000000:00000000:[Slideshow mode, enable and ]
-:splash10:60000000:000000:00000000:00000000:[then sit back and watch!   ]
-:splash10:00000000:881931:00000009:FFFFFFFF:Slideshow Mode
-:splash10:00010000:881932:00000009:FFFFFFFF:Slideshow Mode (2/4)
-:splash10:00010000:881933:00000009:FFFFFFFF:Slideshow Mode (3/4)
-:splash10:00010000:881934:00000009:FFFFFFFF:Slideshow Mode (4/4)
-
 ; [ Splat! ]
 :splat:00000000:9911:00000005:FFFFFFFF:Infinite Lives PL1
 :splat:00000000:991A:00000005:FFFFFFFF:Infinite Lives PL2
@@ -204444,7 +204444,7 @@
 ;pacland=pacland2=pacland3=paclandm
 ;pacmania~=pacmanij
 ;pacnchmp=pacnpal=pacnpal2
-;paintlad=splash=splash10
+;paintlad=splash=splash12=splash10
 ;pairsnb=pairsten
 ;pang3=pang3j
 ;pangpomm=pangpoms
