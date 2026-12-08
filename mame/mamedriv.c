@@ -2224,7 +2224,7 @@ const game_driver * const drivers[] =
 	DRIVER( tigerh )	/* A47 (c) 1985 Taito America  Corporation   GX-551 [not a Konami board!] */
 	DRIVER( tigerh2 )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */
 	DRIVER( tigerhj )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */
-	DRIVER( tigerhb1 )	/* bootleg but (c) 1985 Taito Corporation */
+	DRIVER( tigerhb3 )	/* bootleg but (c) 1985 Taito Corporation */
 	DRIVER( tigerhb2 )	/* bootleg but (c) 1985 Taito Corporation */
 	DRIVER( slapfigh )	/* TP-??? */
 	DRIVER( slapfiga )	/* TP-??? */
