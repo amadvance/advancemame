@@ -6426,7 +6426,8 @@ const game_driver * const drivers[] =
 	DRIVER( blkhearj )	/* UPL-91069 */
 	DRIVER( acrobatm )	/* UPL-91073 (c) 1991 UPL + Taito license */
 	DRIVER( strahl )	/* UPL-91074 (c) 1992 UPL (Japan) */
-	DRIVER( strahla )	/* UPL-91074 (c) 1992 UPL (Japan) */
+	DRIVER( strahlj )	/* UPL-91074 (c) 1992 UPL (Japan) */
+	DRIVER( strahlja )	/* UPL-91074 (c) 1992 UPL (Japan) */
 	DRIVER( bjtwin )	/* UPL-93087 (c) 1993 NMK */
 	DRIVER( tdragon2 )	/* UPL-93091 (c) 1993 NMK */
 	DRIVER( bigbang )	/* UPL-93091 (c) 1993 NMK */

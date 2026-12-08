@@ -4307,6 +4307,7 @@ landmakr:
 
 ;********nmk16.c (koutetsu yousai strahl (japan set 1))
 strahl:
+strahlj:
 0:f30d9:18f:55:88
 0:f0d8a:4:00:50
 
@@ -7268,6 +7269,7 @@ dazzler:
 
 ;*******bjtwin.c (strahl)
 strahl:
+strahlj:
 0:f30d9:18f:55:88
 0:f0d8a:4:00:00
 
