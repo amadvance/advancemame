@@ -4718,7 +4718,7 @@ const game_driver * const drivers[] =
 	DRIVER( hippodrm )	/* (c) 1989 Data East USA (US) */
 	DRIVER( ffantasyj )	/* (c) 1989 Data East Corporation (Japan) */
 	DRIVER( ffantasya )	/* (c) 1989 Data East Corporation (Japan) */
-	DRIVER( slyspy )	/* (c) 1989 Data East USA (US) */
+	DRIVER( slyspy3 )	/* (c) 1989 Data East USA (US) */
 	DRIVER( slyspy2 )	/* (c) 1989 Data East USA (US) */
 	DRIVER( secretag )	/* (c) 1989 Data East Corporation (World) */
 	DRIVER( secretab )	/* bootleg */

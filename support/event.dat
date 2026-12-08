@@ -990,7 +990,7 @@ trog4:
 zerocoin:0:0021e129:match:ff:30
 demomode:0:0021e446:match:ff:00
 
-slyspy:
+slyspy3:
 zerocoin:0:30601b:match:ff:00
 demomode:0:30600c:match:ff:ff
 
