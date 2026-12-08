@@ -4671,6 +4671,12 @@
 :nbbatman:00000000:E46E4:00000064:FFFFFFFF:Infinite Energy PL4
 :nbbatman:00000000:E472B:00000002:FFFFFFFF:Invincibility (Buggy) PL4:Buggy = the bosses can sometimes hit you
 
+; [ Off Road Challenge (v1.63) ]
+:offroadc:00000000:00744AC:00000000:FFFFFFFF:Infinite Time
+:offroadc:00010000:00744A8:00000000:FFFFFFFF:Infinite Time (2/2)
+:offroadc:00100000:0070630:0000FFFF:FFFFFFFF:Infinite Nitros
+:offroadc:00000000:00703D0:00000000:FFFFFFFF:Always be in 1st Place
+
 ; [ Ordyne (World) ]
 :ordyne:00000000:40900B:00000008:FFFFFFFF:Infinite Lives PL1
 :ordyne:00000000:409501:00000001:FFFFFFFF:Invincibility PL1:Sprite can disappear though!
@@ -122853,12 +122859,6 @@
 :offroad:00000000:E46A:00000005:FFFFFFFF:Always have Maximum Shocks - Grey Car
 :offroad:00000000:E46B:00000005:FFFFFFFF:Always have Maximum Top Speed - Grey Car
 :offroad:00000000:E46C:00000005:FFFFFFFF:Always have Maximum Accel. Box - Grey Car
-
-; [ Off Road Challenge ]
-:offroadc:00000000:00744AC:00000000:FFFFFFFF:Infinite Time
-:offroadc:00010000:00744A8:00000000:FFFFFFFF:Infinite Time (2/2)
-:offroadc:00100000:0070630:0000FFFF:FFFFFFFF:Infinite Nitros
-:offroadc:00000000:00703D0:00000000:FFFFFFFF:Always be in 1st Place
 
 ; [ Ironman Stewart's Super Off-Road Track Pack ]
 :offroadt:00000001:E186:00000003:FFFFFFFF:Final Lap for Red Car Now!
