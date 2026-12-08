@@ -4612,7 +4612,7 @@ const game_driver * const drivers[] =
 	DRIVER( chelnovj )	/* (c) 1988 Data East Corporation (Japan) */
 		/* the following ones all run on similar hardware */
 	DRIVER( hbarrel )	/* (c) 1987 Data East USA (US) */
-	DRIVER( hbarrelw )	/* (c) 1987 Data East Corporation (World) */
+	DRIVER( hbarrelua )	/* (c) 1987 Data East USA (US) */
 	DRIVER( baddudes )	/* (c) 1988 Data East USA (US) */
 	DRIVER( drgninja )	/* (c) 1988 Data East Corporation (Japan) */
 	DRIVER( birdtry )	/* (c) 1988 Data East Corporation (Japan) */
