@@ -72160,13 +72160,13 @@
 :junofrst:00000000:8802:00000001:FFFFFFFF:Invincibility
 
 ; [ Juno First (Gottlieb) ]
-:junofstg:00000000:8880:0000000A:FFFFFFFF:Infinite Lives
-:junofstg:00000000:888A:00000002:FFFFFFFF:Infinite Warps
-:junofstg:60000000:0000:00000000:00000000:[Only turn ON Invincibility ]
-:junofstg:60000000:0000:00000000:00000000:[during play! You must turn ]
-:junofstg:60000000:0000:00000000:00000000:[it OFF before you kill the ]
-:junofstg:60000000:0000:00000000:00000000:[last alien on any level.   ]
-:junofstg:00000000:8802:00000001:FFFFFFFF:Invincibility
+:junofrstg:00000000:8880:0000000A:FFFFFFFF:Infinite Lives
+:junofrstg:00000000:888A:00000002:FFFFFFFF:Infinite Warps
+:junofrstg:60000000:0000:00000000:00000000:[Only turn ON Invincibility ]
+:junofrstg:60000000:0000:00000000:00000000:[during play! You must turn ]
+:junofrstg:60000000:0000:00000000:00000000:[it OFF before you kill the ]
+:junofrstg:60000000:0000:00000000:00000000:[last alien on any level.   ]
+:junofrstg:00000000:8802:00000001:FFFFFFFF:Invincibility
 
 ; [ Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den ]
 :kabukikl:20B00000:00B9F8:1D7C0099:FFFFFFFF:Infinite Time
@@ -203974,7 +203974,7 @@
 ;jumpshot=jumpshotp
 ;jungleh=junglek=junglehbr=junglekj2~=piratpet
 ;jungler=junglers
-;junofrst=junofstg
+;junofrst=junofrstg
 ;kabukiz=kabukizj
 ;kageki=kagekiu=kagekih=kagekij
 ;kaguya~=(kaguya2=kaguya2f)~(otatidai=psailor2) (kaguya has character cheat)
