@@ -2608,6 +2608,16 @@
 :dassault4:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
 :dassault4:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
 
+; [ Dangerous Dungeons (set 1) ]
+:ddungeon:00000000:08C4:00000010:FFFFFFFF:No Objects Ever Needed
+:ddungeon:00010000:08C5:00000010:FFFFFFFF:No Objects Ever Needed (2/2)
+:ddungeon:00000000:08BE:00000004:FFFFFFFF:Infinite Lives PL1
+:ddungeon:000000E0:08C2:000000FA:FFFFFFFF:Infinite Energy PL1
+:ddungeon:00000000:08C0:00000004:FFFFFFFF:Infinite Bombs PL1
+:ddungeon:00000000:08BF:00000004:FFFFFFFF:Infinite Lives PL2
+:ddungeon:000000E0:08C3:000000FA:FFFFFFFF:Infinite Energy PL2
+:ddungeon:00000000:08C1:00000004:FFFFFFFF:Infinite Bombs PL2
+
 ; [ Diet Go Go (Europe v1.1 1992.09.26, set 1) ]
 :dietgo:00000000:380064:00000099:FFFFFFFF:Infinite Credits
 :dietgo:00000001:380411:0000000C:FFFFFFFF:Start with Final Stage:Set on first world map screen
@@ -40607,16 +40617,6 @@
 :ddtodur1:00000000:FF8574:00000009:FFFFFFFF:Infinite Hold Person 'CLERIC' PL4
 :ddtodur1:00000000:FF8575:00000009:FFFFFFFF:Infinite Cont. Light 'CLERIC' PL4
 :ddtodur1:00000000:FF857F:00000009:FFFFFFFF:Infinite Striking 'CLERIC' PL4
-
-; [ Dangerous Dungeons ]
-:ddungeon:00000000:08C4:00000010:FFFFFFFF:No Objects Ever Needed
-:ddungeon:00010000:08C5:00000010:FFFFFFFF:No Objects Ever Needed (2/2)
-:ddungeon:00000000:08BE:00000004:FFFFFFFF:Infinite Lives PL1
-:ddungeon:000000E0:08C2:000000FA:FFFFFFFF:Infinite Energy PL1
-:ddungeon:00000000:08C0:00000004:FFFFFFFF:Infinite Bombs PL1
-:ddungeon:00000000:08BF:00000004:FFFFFFFF:Infinite Lives PL2
-:ddungeon:000000E0:08C3:000000FA:FFFFFFFF:Infinite Energy PL2
-:ddungeon:00000000:08C1:00000004:FFFFFFFF:Infinite Bombs PL2
 
 ; [ Dynamite Dux (set 2, FD1094 317-0096) ]
 :ddux:00000000:FFD493:00000099:FFFFFFFF:Infinite Bonus Time
@@ -203933,7 +203933,7 @@
 ;ddream95~(hoops95=hoops96)
 ;ddsom=ddsoma=ddsomj=ddsomjr1=ddsomr1=ddsomr2=ddsomu=ddsomur1
 ;ddtod=ddtoda=ddtodh=ddtodj=ddtodjr1=ddtodr1=ddtodu=ddtodur1
-;ddungeon=stoffy=stoffyu=toffy
+;ddungeon=ddungeone=stoffy=stoffyu=toffy
 ;ddux=ddux1=dduxbl  (unchecked relationships)
 ;deadang~ghunter
 ;deadconj=deadconx
