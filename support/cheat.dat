@@ -165982,7 +165982,7 @@
 :shtrider:00000000:E4C9:00000064:FFFFFFFF:Infinite Fuel
 
 ; [ Shot Rider (Sigma license) ]
-:shtridra:00000000:E4C9:00000064:FFFFFFFF:Infinite Fuel
+:shtridera:00000000:E4C9:00000064:FFFFFFFF:Infinite Fuel
 
 ; [ Shuffleboard ]
 :shuffle:60000000:0000:00000000:00000000:[The score will not update  ]
@@ -204401,7 +204401,7 @@
 ;shollow=shollow2
 ;shootoutb=shootoutj~shootout
 ;shougi=shougi2
-;shtrider=shtridra
+;shtrider=shtridera
 ;shufshot=shufshot139~=shufshot137
 ;shuuz=shuuz2
 ;sia2650=tinv2650
