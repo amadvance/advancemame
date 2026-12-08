@@ -25490,16 +25490,16 @@
 :bluehawk:00000000:E304:00000080:00000084:Invincibility PL2
 :bluehawk:00000000:F00F:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen or having Laser weapon
 
-; [ Blue Hawk (NTC) ]
-:bluehawn:00000000:F903:00000063:FFFFFFFF:Infinite Credits
-:bluehawn:00000000:F25B:0000000B:FFFFFFFF:Infinite Lives PL1
-:bluehawn:00000000:E018:00000004:FFFFFFFF:Infinite Smart Bombs PL1
-:bluehawn:00000000:E004:00000080:00000084:Invincibility PL1
-:bluehawn:00000000:F00D:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen or having Laser weapon
-:bluehawn:00000000:F25C:0000000B:FFFFFFFF:Infinite Lives PL2
-:bluehawn:00000000:E318:00000004:FFFFFFFF:Infinite Smart Bombs PL2
-:bluehawn:00000000:E304:00000080:00000084:Invincibility PL2
-:bluehawn:00000000:F00F:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen or having Laser weapon
+; [ Blue Hawk (Japan, NTC license, set 1) ]
+:bluehawkn:00000000:F903:00000063:FFFFFFFF:Infinite Credits
+:bluehawkn:00000000:F25B:0000000B:FFFFFFFF:Infinite Lives PL1
+:bluehawkn:00000000:E018:00000004:FFFFFFFF:Infinite Smart Bombs PL1
+:bluehawkn:00000000:E004:00000080:00000084:Invincibility PL1
+:bluehawkn:00000000:F00D:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen or having Laser weapon
+:bluehawkn:00000000:F25C:0000000B:FFFFFFFF:Infinite Lives PL2
+:bluehawkn:00000000:E318:00000004:FFFFFFFF:Infinite Smart Bombs PL2
+:bluehawkn:00000000:E304:00000080:00000084:Invincibility PL2
+:bluehawkn:00000000:F00F:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen or having Laser weapon
 
 ; [ Blue Print (Jaleco) ]
 :blueprnj:00000000:8094:00000009:FFFFFFFF:Infinite Credits
@@ -203520,7 +203520,7 @@
 ;bloxeed=bloxeedc=bloxeedu
 ;blsthead=blstroi2=blstroi3=blstroid=blstroig
 ;blswhstl=detatwin
-;bluehawk=bluehawn
+;bluehawk=bluehawkn
 ;blueprnj=blueprnt
 ;bnj=brubber=caractn
 ;bnzabros=bnzabrosj
