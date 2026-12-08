@@ -3297,6 +3297,13 @@
 :dassault4:01000000:3F81A1:000000C0:FFFFFFFF:Invincibility "ON" PL4:To be used when you blink
 :dassault4:01000001:3F81A1:00000001:FFFFFFFF:Invincibility "OFF" PL4
 
+; [ Dragon Ball Z (rev B) ]
+:dbz:00000000:486217:00000063:FFFFFFFF:Infinite Time
+:dbz:00000000:48567D:00000080:FFFFFFFF:Infinite Energy PL1
+:dbz:00000001:48567D:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:dbz:00000000:48587D:00000080:FFFFFFFF:Infinite Energy PL2
+:dbz:00000001:48587D:00000000:FFFFFFFF:Drain All Energy Now! PL2
+
 ; [ Double Dragon (World set 1) ]
 :ddragon:00000000:0E5E:00000099:FFFFFFFF:Infinite Time
 :ddragon:00000000:03EA:00000009:FFFFFFFF:Infinite Lives PL1
@@ -34440,13 +34447,6 @@
 :dbreedm72:00110000:90D84:000083F5:FFFFFFFF:Down + Roll Shot
 :dbreedm72:00001501:9095D:0000000B:FFFFFFFF:Select Starting Stage PL1:1 Loop = 6 Stages. Set on the "Push Start Button" screen after you've inserted a credit
 :dbreedm72:00001501:90984:0000000B:FFFFFFFF:Select Starting Stage PL2:1 Loop = 6 Stages. Set on the "Push Start Button" screen after you've inserted a credit
-
-; [ Dragonball Z ]
-:dbz:00000000:486217:00000063:FFFFFFFF:Infinite Time
-:dbz:00000000:48567D:00000080:FFFFFFFF:Infinite Energy PL1
-:dbz:00000001:48567D:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:dbz:00000000:48587D:00000080:FFFFFFFF:Infinite Energy PL2
-:dbz:00000001:48587D:00000000:FFFFFFFF:Drain All Energy Now! PL2
 
 ; [ Dragonball Z 2 - Super Battle ]
 :dbz2:00000000:48752D:00000063:FFFFFFFF:Infinite Time
