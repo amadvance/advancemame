@@ -56006,11 +56006,11 @@
 :fredmem:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :fredmem:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Free Kick (bootleg) ]
-:freekckb:00000000:D292:00000009:FFFFFFFF:Infinite Lives
-:freekckb:00000010:D2C5:0000002D:00000FFF:Always Keep Ball in Play
+; [ Free Kick (bootleg set 1) ]
+:freekickb1:00000000:D292:00000009:FFFFFFFF:Infinite Lives
+:freekickb1:00000010:D2C5:0000002D:00000FFF:Always Keep Ball in Play
 
-; [ Free Kick ]
+; [ Free Kick (NS6201-A 1987.10) ]
 :freekick:00000000:D292:00000009:FFFFFFFF:Infinite Lives
 :freekick:00000010:D2C5:0000002D:00000FFF:Always Keep Ball in Play
 
@@ -203813,7 +203813,7 @@
 ;forgottn=forgottnua=lostwrld
 ;fort2b=fort2ba  (unchecked relationship)
 ;fpoint=fpoint1=fpointbj=fpointbl
-;freekckb=freekick
+;freekickb1=freekick
 ;friskyt~=friskyta
 ;frogf=frogger=froggrmc=frogseg1=frogseg2~(froggers=frogg)
 ;fround=froundl=hpuncher
