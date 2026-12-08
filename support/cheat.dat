@@ -148772,63 +148772,63 @@
 :rygar:00000001:C0AE:00000019:FFFFFFFF:Change to Rank 25 Now!
 :rygar:00000001:C0AE:0000001E:FFFFFFFF:Change to Rank 30 Now!
 
-; [ Rygar (US set 2) ]
-:rygar2:20800000:45AA:000000C9:FFFFFFFF:Invincibility:You will still die if you drop into fire pits
-:rygar2:00000000:C038:00000000:00000001:Rapid Fire
-:rygar2:00000000:C0A0:00000008:FFFFFFFF:Infinite Lives PL1
-:rygar2:00000000:C0AA:00000064:FFFFFFFF:Infinite Time PL1
-:rygar2:00000000:C0EE:00000000:00000000:Always No Powers PL1
-:rygar2:00000000:C0EE:00000001:00000001:Always Long Shot PL1
-:rygar2:00000000:C0EE:00000002:00000002:Always Tiger Jump PL1
+; [ Rygar (US set 3 Old Version) ]
+:rygar3:20800000:45AA:000000C9:FFFFFFFF:Invincibility:You will still die if you drop into fire pits
+:rygar3:00000000:C038:00000000:00000001:Rapid Fire
+:rygar3:00000000:C0A0:00000008:FFFFFFFF:Infinite Lives PL1
+:rygar3:00000000:C0AA:00000064:FFFFFFFF:Infinite Time PL1
+:rygar3:00000000:C0EE:00000000:00000000:Always No Powers PL1
+:rygar3:00000000:C0EE:00000001:00000001:Always Long Shot PL1
+:rygar3:00000000:C0EE:00000002:00000002:Always Tiger Jump PL1
 ;Use ROM Invincibility above as this Always/Get Invincibility item enables you to kill an enemy by bodily crush. So it is hard that get secret bonus. (Kill Sniper by Tousatsu no Indra)
 ;rygar2:0:C0EE:04:020:Always Invincibility PL1
-:rygar2:00000000:C0EE:00000008:00000008:Always Multikill Shot PL1
-:rygar2:00000000:C0EE:00000010:00000010:Always Straight Up Shot PL1
-:rygar2:00000000:C0EE:0000001B:FFFFFFFF:Always all Powers PL1
-:rygar2:00000000:C0EE:0000001F:FFFFFFFF:Always Inv./Powers PL1
-:rygar2:00000000:C0BC:00000007:FFFFFFFF:Next Star always 70000pts PL1
-:rygar2:00000001:C0EE:00000000:00000000:Get No Powers Now! PL1
-:rygar2:00000001:C0EE:00000001:00000001:Get Long Shot Now! PL1
-:rygar2:00000001:C0EE:00000002:00000002:Get Tiger Jump Now! PL1
+:rygar3:00000000:C0EE:00000008:00000008:Always Multikill Shot PL1
+:rygar3:00000000:C0EE:00000010:00000010:Always Straight Up Shot PL1
+:rygar3:00000000:C0EE:0000001B:FFFFFFFF:Always all Powers PL1
+:rygar3:00000000:C0EE:0000001F:FFFFFFFF:Always Inv./Powers PL1
+:rygar3:00000000:C0BC:00000007:FFFFFFFF:Next Star always 70000pts PL1
+:rygar3:00000001:C0EE:00000000:00000000:Get No Powers Now! PL1
+:rygar3:00000001:C0EE:00000001:00000001:Get Long Shot Now! PL1
+:rygar3:00000001:C0EE:00000002:00000002:Get Tiger Jump Now! PL1
 ;Use ROM Invincibility above as this Always/Get Invincibility item enables you to kill an enemy by bodily crush. So it is hard that get secret bonus. (Kill Sniper by Tousatsu no Indra)
 ;rygar2:0:C0EE:04:021:Get Invincibility Now! PL1
-:rygar2:00000001:C0EE:00000008:00000008:Get Multikill Shot Now! PL1
-:rygar2:00000001:C0EE:00000010:00000010:Get Straight Up Shot Now! PL1
-:rygar2:00000001:C0EE:0000001B:FFFFFFFF:Get all Powers Now! PL1
-:rygar2:00000001:C0EE:0000001F:FFFFFFFF:Get Inv./Powers Now! PL1
-:rygar2:00000001:C0BC:00000007:FFFFFFFF:Next Star = 70000 pts Now!PL1
-:rygar2:00000000:C190:00000008:FFFFFFFF:Infinite Lives PL2
-:rygar2:00000000:C19A:00000064:FFFFFFFF:Infinite Time PL2
-:rygar2:00000000:C1DE:00000000:FFFFFFFF:Always No Powers PL2
-:rygar2:00000000:C1DE:00000001:00000001:Always Long Shot PL2
-:rygar2:00000000:C1DE:00000002:00000002:Always Tiger Jump PL2
+:rygar3:00000001:C0EE:00000008:00000008:Get Multikill Shot Now! PL1
+:rygar3:00000001:C0EE:00000010:00000010:Get Straight Up Shot Now! PL1
+:rygar3:00000001:C0EE:0000001B:FFFFFFFF:Get all Powers Now! PL1
+:rygar3:00000001:C0EE:0000001F:FFFFFFFF:Get Inv./Powers Now! PL1
+:rygar3:00000001:C0BC:00000007:FFFFFFFF:Next Star = 70000 pts Now!PL1
+:rygar3:00000000:C190:00000008:FFFFFFFF:Infinite Lives PL2
+:rygar3:00000000:C19A:00000064:FFFFFFFF:Infinite Time PL2
+:rygar3:00000000:C1DE:00000000:FFFFFFFF:Always No Powers PL2
+:rygar3:00000000:C1DE:00000001:00000001:Always Long Shot PL2
+:rygar3:00000000:C1DE:00000002:00000002:Always Tiger Jump PL2
 ;Use ROM Invincibility above as this Always/Get Invincibility item enables you to kill an enemy by bodily crush. So it is hard that get secret bonus. (Kill Sniper by Tousatsu no Indra)
 ;rygar2:0:C1DE:04:020:Always Invincibility PL2
-:rygar2:00000000:C1DE:00000008:00000008:Always Multikill Shot PL2
-:rygar2:00000000:C1DE:00000010:00000010:Always Straight Up Shot PL2
-:rygar2:00000000:C1DE:0000001B:FFFFFFFF:Always all Powers PL2
-:rygar2:00000000:C1DE:0000001F:FFFFFFFF:Always Inv./Powers PL2
-:rygar2:00000000:C1AC:00000007:FFFFFFFF:Next Star always 70000pts PL2
-:rygar2:00000001:C1DE:00000000:00000000:Get No Powers Now! PL2
-:rygar2:00000001:C1DE:00000001:00000001:Get Long Shot Now! PL2
-:rygar2:00000001:C1DE:00000002:00000002:Get Tiger Jump Now! PL2
+:rygar3:00000000:C1DE:00000008:00000008:Always Multikill Shot PL2
+:rygar3:00000000:C1DE:00000010:00000010:Always Straight Up Shot PL2
+:rygar3:00000000:C1DE:0000001B:FFFFFFFF:Always all Powers PL2
+:rygar3:00000000:C1DE:0000001F:FFFFFFFF:Always Inv./Powers PL2
+:rygar3:00000000:C1AC:00000007:FFFFFFFF:Next Star always 70000pts PL2
+:rygar3:00000001:C1DE:00000000:00000000:Get No Powers Now! PL2
+:rygar3:00000001:C1DE:00000001:00000001:Get Long Shot Now! PL2
+:rygar3:00000001:C1DE:00000002:00000002:Get Tiger Jump Now! PL2
 ;Use ROM Invincibility above as this Always/Get Invincibility item enables you to kill an enemy by bodily crush. So it is hard that get secret bonus. (Kill Sniper by Tousatsu no Indra)
 ;rygar2:0:C1DE:04:021:Get Invincibility Now! PL2
-:rygar2:00000001:C1DE:00000008:00000008:Get Multikill Shot Now! PL2
-:rygar2:00000001:C1DE:00000010:00000010:Get Straight Up Shot Now! PL2
-:rygar2:00000001:C1DE:0000001B:FFFFFFFF:Get all Powers Now! PL2
-:rygar2:00000001:C1DE:0000001F:FFFFFFFF:Get Inv./Powers Now! PL2
-:rygar2:00000001:C1AC:00000007:FFFFFFFF:Next Star = 70000 pts Now!PL2
-:rygar2:00000000:C461:00000014:FFFFFFFF:Inf. Cross Prot. On Pickup
-:rygar2:00000000:C461:00000064:FFFFFFFF:Stop Bonus Timer
-:rygar2:00000001:C0AE:00000005:FFFFFFFF:Change to Rank 5 Now!
-:rygar2:00000001:C0AE:0000000A:FFFFFFFF:Change to Rank 10 Now!
-:rygar2:00000001:C0AE:0000000F:FFFFFFFF:Change to Rank 15 Now!
-:rygar2:00000001:C0AE:00000014:FFFFFFFF:Change to Rank 20 Now!
-:rygar2:00000001:C0AE:00000019:FFFFFFFF:Change to Rank 25 Now!
-:rygar2:00000001:C0AE:0000001E:FFFFFFFF:Change to Rank 30 Now!
+:rygar3:00000001:C1DE:00000008:00000008:Get Multikill Shot Now! PL2
+:rygar3:00000001:C1DE:00000010:00000010:Get Straight Up Shot Now! PL2
+:rygar3:00000001:C1DE:0000001B:FFFFFFFF:Get all Powers Now! PL2
+:rygar3:00000001:C1DE:0000001F:FFFFFFFF:Get Inv./Powers Now! PL2
+:rygar3:00000001:C1AC:00000007:FFFFFFFF:Next Star = 70000 pts Now!PL2
+:rygar3:00000000:C461:00000014:FFFFFFFF:Inf. Cross Prot. On Pickup
+:rygar3:00000000:C461:00000064:FFFFFFFF:Stop Bonus Timer
+:rygar3:00000001:C0AE:00000005:FFFFFFFF:Change to Rank 5 Now!
+:rygar3:00000001:C0AE:0000000A:FFFFFFFF:Change to Rank 10 Now!
+:rygar3:00000001:C0AE:0000000F:FFFFFFFF:Change to Rank 15 Now!
+:rygar3:00000001:C0AE:00000014:FFFFFFFF:Change to Rank 20 Now!
+:rygar3:00000001:C0AE:00000019:FFFFFFFF:Change to Rank 25 Now!
+:rygar3:00000001:C0AE:0000001E:FFFFFFFF:Change to Rank 30 Now!
 
-; [ Argus no Senshi (Japan) ]
+; [ Argus no Senshi (Japan set 1) ]
 :rygarj:20800000:45AA:000000C9:FFFFFFFF:Invincibility:You will still die if you drop into fire pits
 :rygarj:00000000:C038:00000000:00000001:Rapid Fire
 :rygarj:00000000:C0A0:00000008:FFFFFFFF:Infinite Lives PL1
@@ -204349,7 +204349,7 @@
 ;rundeep~=thedeep
 ;rungun=runguna=rungunuabd=rungunuba=slmdunkj
 ;rushcrsh=srumbler=srumblr2
-;rygar=rygar2=rygarj
+;rygar=rygar3=rygarj
 ;s1945=s1945a=s1945j=s1945nj
 ;sabotenb=sabotnba
 ;sailormn=sailormo
