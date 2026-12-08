@@ -8520,7 +8520,7 @@ const game_driver * const drivers[] =
 	DRIVER( tictaca )	/* (c) 1985 Merit */
 	DRIVER( phrcraze )	/* (c) 1986 Merit */
 	DRIVER( phrcrazeb )	/* (c) 1986 Merit */
-	DRIVER( phrcrazs )	/* (c) 1986 Merit */
+	DRIVER( phrcrazev )	/* (c) 1986 Merit */
 	DRIVER( matchem )	/* (c) 1986 Merit */
 	DRIVER( couple )	/* (c) 1988 bootleg */
 	DRIVER( couplep )	/* (c) 1988 bootleg */
