@@ -2600,7 +2600,8 @@ const game_driver * const drivers[] =
 	DRIVER( bionicc2 )	/*  3/1987 (c) 1987 (US) */
 	DRIVER( topsecrt )	/*  3/1987 (c) 1987 (Japan) */
 	DRIVER( 1943 )		/*  6/1987 (c) 1987 (US) */
-	DRIVER( 1943j )		/*  6/1987 (c) 1987 (Japan) */
+	DRIVER( 1943u )		/*  6/1987 (c) 1987 (US) */
+	DRIVER( 1943jah )	/*  6/1987 (c) 1987 (Japan) */
 	DRIVER( blktiger )	/*  8/1987 (c) 1987 (US) */
 	DRIVER( bktigerb )	/* bootleg */
 	DRIVER( blkdrgon )	/*  8/1987 (c) 1987 (Japan) */
