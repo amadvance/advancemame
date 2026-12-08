@@ -32859,11 +32859,11 @@
 :comotion:00000000:E180:00000009:FFFFFFFF:Infinite Lives Left Player
 :comotion:00000000:E17F:0000000B:FFFFFFFF:Infinite Lives Right Player
 
-; [ Competition Golf Final Round (old version) ]
-:compglfo:00000000:001B:00000001:FFFFFFFF:Always get a Hole in One
-:compglfo:00000001:001B:00000001:FFFFFFFF:Reset Strokes to 1 Now!
+; [ Competition Golf Final Round (Japan, old version) ]
+:compgolfo:00000000:001B:00000001:FFFFFFFF:Always get a Hole in One
+:compgolfo:00000001:001B:00000001:FFFFFFFF:Reset Strokes to 1 Now!
 
-; [ Competition Golf Final Round (revision 3) ]
+; [ Competition Golf Final Round (World?, revision 3) ]
 :compgolf:00000000:001B:00000001:FFFFFFFF:Always get a Hole in One
 :compgolf:00000001:001B:00000001:FFFFFFFF:Reset Strokes to 1 Now!
 
@@ -203618,7 +203618,7 @@
 ;colt=nycaptor
 ;columns=columnsj=columnsu~=(column2j=columns2)
 ;commandoj=commando=commandou=sinvasn=sinvasnb
-;compglfo=compgolf
+;compgolfo=compgolf
 ;congo=tiptop
 ;contcirc=contcircu=contcircua
 ;contra=contra1=contrab=contraj=contraj1=gryzor1
