@@ -7037,8 +7037,8 @@ const game_driver * const drivers[] =
 	DRIVER( hatris )	/* (c) 1990 Video System Co. (Japan) */
 	DRIVER( hatrisj )	/* (c) 1990 Video System Co. (Japan) */
 	DRIVER( spinlbrk )	/* (c) 1990 V-System Co. (World) */
-	DRIVER( spinlbru )	/* (c) 1990 V-System Co. (US) */
-	DRIVER( spinlbrj )	/* (c) 1990 V-System Co. (Japan) */
+	DRIVER( spinlbrku )	/* (c) 1990 V-System Co. (US) */
+	DRIVER( spinlbrkj )	/* (c) 1990 V-System Co. (Japan) */
 	DRIVER( pspikes )	/* (c) 1991 Video System Co. (World) */
 	DRIVER( pspikesk )	/* (c) 1991 Video System Co. (Korea) */
 	DRIVER( svolly91 )	/* (c) 1991 Video System Co. (Japan) */
