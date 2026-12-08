@@ -7632,6 +7632,7 @@ const game_driver * const drivers[] =
 	/* Fuuki FG-3 games */
 	DRIVER( asurabld )	/* (c) 1998 (Japan) */
 	DRIVER( asurabus )	/* (c) 2000 (Japan) */
+	DRIVER( asurabusj )	/* (c) 2000 (Japan) */
 
 	/* Unico games */
 	DRIVER( drgnmst )	/* (c) 1994 */
