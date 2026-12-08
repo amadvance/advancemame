@@ -10626,7 +10626,7 @@ vendetas:
 
 ;*******vicdual.c
 carnival: ;*note* resetting corrupts the screen not the file
-carnvckt:
+carnivalc:
 0:e397:3c:00:00
 0:e5a2:9:20:20
 

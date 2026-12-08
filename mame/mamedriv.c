@@ -3636,7 +3636,7 @@ const game_driver * const drivers[] =
 	DRIVER( spacetrk )	/* 630-645 (c) 1980 Sega */
 	DRIVER( sptrekct )	/* (c) 1980 Sega */
 	DRIVER( carnival )	/* 651-666 (c) 1980 Sega */
-	DRIVER( carnvckt )	/* 501-516 (c) 1980 Sega */
+	DRIVER( carnivalc )	/* 501-516 (c) 1980 Sega */
 	DRIVER( brdrline )	/* (c) 1980 Sega */
 	DRIVER( brdrlinb )	/* bootleg */
 	DRIVER( digger )	/* 684-691 no copyright notice */
