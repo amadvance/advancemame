@@ -25781,7 +25781,7 @@
 :bnzabrosj:00000000:F0061A:00000009:FFFFFFFF:Infinite Lives PL2
 :bnzabrosj:00001101:FF8481:0000000C:FFFFFFFF:Select Starting Stage:Set on playing the training stage selection screen
 
-; [ Bobble Bobble ]
+; [ Bobble Bobble (bootleg of Bubble Bobble) ]
 :boblbobl:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
 :boblbobl:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
 :boblbobl:60000000:0000:00000000:00000000:[ the game too much!!!                ]
@@ -27125,183 +27125,183 @@
 :bubbletr:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :bubbletr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Bubble Bobble (US) ]
-:bubbobr1:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
-:bubbobr1:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
-:bubbobr1:60000000:0000:00000000:00000000:[ the game too much!!!                ]
-:bubbobr1:00000000:E366:00000063:FFFFFFFF:Infinite Credits
-:bubbobr1:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
-:bubbobr1:00000303:E64B:00000063:FFFFFFFF:Select next round
-:bubbobr1:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
-:bubbobr1:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
-:bubbobr1:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
-:bubbobr1:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
-:bubbobr1:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
-:bubbobr1:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
-:bubbobr1:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
-:bubbobr1:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
-:bubbobr1:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
-:bubbobr1:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
-:bubbobr1:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
-:bubbobr1:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
-:bubbobr1:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
-:bubbobr1:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
-:bubbobr1:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
-:bubbobr1:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
-:bubbobr1:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
-:bubbobr1:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
-:bubbobr1:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
-:bubbobr1:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
-:bubbobr1:00000001:E742:00000001:00000001:Get letter - E (red) PL1
-:bubbobr1:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
-:bubbobr1:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
-:bubbobr1:00000001:E742:00000008:00000008:Get letter - E (green) PL1
-:bubbobr1:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
-:bubbobr1:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
-:bubbobr1:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
-:bubbobr1:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
-:bubbobr1:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
-:bubbobr1:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
-:bubbobr1:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
-:bubbobr1:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
-:bubbobr1:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
-:bubbobr1:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
-:bubbobr1:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
-:bubbobr1:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
-:bubbobr1:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
-:bubbobr1:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
-:bubbobr1:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
-:bubbobr1:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
-:bubbobr1:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
-:bubbobr1:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
-:bubbobr1:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
-:bubbobr1:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
-:bubbobr1:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
-:bubbobr1:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
-:bubbobr1:00000001:E743:00000001:00000001:Get letter - E (red) PL2
-:bubbobr1:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
-:bubbobr1:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
-:bubbobr1:00000001:E743:00000008:00000008:Get letter - E (green) PL2
-:bubbobr1:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
-:bubbobr1:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
-:bubbobr1:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
-:bubbobr1:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
-:bubbobr1:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
-:bubbobr1:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
-:bubbobr1:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
-:bubbobr1:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
-:bubbobr1:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
-:bubbobr1:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
-:bubbobr1:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
-:bubbobr1:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
-:bubbobr1:00000000:E608:00000001:FFFFFFFF:Coke Can Item
-:bubbobr1:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
-:bubbobr1:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
-:bubbobr1:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
-:bubbobr1:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
-:bubbobr1:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
-:bubbobr1:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
-:bubbobr1:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
-:bubbobr1:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
-:bubbobr1:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
-:bubbobr1:00000000:E6BE:00000040:FFFFFFFF:Fireballs
-:bubbobr1:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
-:bubbobr1:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
-:bubbobr1:60000000:0000:00000000:00000000:[ of a level, before the item         ]
-:bubbobr1:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
-:bubbobr1:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
-:bubbobr1:60000000:0000:00000000:00000000:[ into an object.                     ]
-:bubbobr1:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
-:bubbobr1:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
-:bubbobr1:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
-:bubbobr1:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
-:bubbobr1:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
-:bubbobr1:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
-:bubbobr1:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
-:bubbobr1:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
-:bubbobr1:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
-:bubbobr1:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
-:bubbobr1:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
-:bubbobr1:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
-:bubbobr1:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
-:bubbobr1:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
-:bubbobr1:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
-:bubbobr1:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
-:bubbobr1:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
-:bubbobr1:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
-:bubbobr1:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
-:bubbobr1:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
-:bubbobr1:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
-:bubbobr1:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
-:bubbobr1:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
-:bubbobr1:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
-:bubbobr1:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
-:bubbobr1:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
-:bubbobr1:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
-:bubbobr1:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
-:bubbobr1:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
-:bubbobr1:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
-:bubbobr1:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
-:bubbobr1:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
-:bubbobr1:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
-:bubbobr1:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
-:bubbobr1:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
-:bubbobr1:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
-:bubbobr1:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
-:bubbobr1:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
-:bubbobr1:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
-:bubbobr1:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
-:bubbobr1:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
-:bubbobr1:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
-:bubbobr1:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
-:bubbobr1:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
-:bubbobr1:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
-:bubbobr1:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
-:bubbobr1:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
-:bubbobr1:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
-:bubbobr1:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
-:bubbobr1:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
-:bubbobr1:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
-:bubbobr1:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
-:bubbobr1:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
-:bubbobr1:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
-:bubbobr1:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
-:bubbobr1:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
-:bubbobr1:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
-:bubbobr1:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
-:bubbobr1:00000000:F44C:00000030:FFFFFFFF:Fruit 30
-:bubbobr1:00000000:F44C:00000031:FFFFFFFF:Fruit 31
-:bubbobr1:00000000:F44C:00000032:FFFFFFFF:Fruit 32
-:bubbobr1:00000000:F44C:00000033:FFFFFFFF:Fruit 33
-:bubbobr1:00000000:F44C:00000034:FFFFFFFF:Fruit 34
-:bubbobr1:00000000:F44C:00000035:FFFFFFFF:Fruit 35
-:bubbobr1:00000000:F44C:00000036:FFFFFFFF:Fruit 36
-:bubbobr1:00000000:F44C:00000037:FFFFFFFF:Fruit 37
-:bubbobr1:00000000:F44C:00000038:FFFFFFFF:Fruit 38
-:bubbobr1:00000000:F44C:00000039:FFFFFFFF:Fruit 39
-:bubbobr1:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
-:bubbobr1:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
-:bubbobr1:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
-:bubbobr1:00000000:E60A:00000001:FFFFFFFF:Lipstick
-:bubbobr1:00000000:E345:00000005:FFFFFFFF:Stop the Baron
-:bubbobr1:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
-:bubbobr1:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
-:bubbobr1:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
-:bubbobr1:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
-:bubbobr1:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
-:bubbobr1:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
-:bubbobr1:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
-:bubbobr1:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
-:bubbobr1:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
-:bubbobr1:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
-:bubbobr1:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
-:bubbobr1:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
-:bubbobr1:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
-:bubbobr1:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
-:bubbobr1:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
-:bubbobr1:60000000:0000:00000000:00000000:[ one at a time.                      ]
-:bubbobr1:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
-:bubbobr1:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
+; [ Bubble Bobble (US, Ver 1.0) ]
+:bublboblr1:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
+:bublboblr1:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
+:bublboblr1:60000000:0000:00000000:00000000:[ the game too much!!!                ]
+:bublboblr1:00000000:E366:00000063:FFFFFFFF:Infinite Credits
+:bublboblr1:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
+:bublboblr1:00000303:E64B:00000063:FFFFFFFF:Select next round
+:bublboblr1:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
+:bublboblr1:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
+:bublboblr1:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
+:bublboblr1:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
+:bublboblr1:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
+:bublboblr1:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
+:bublboblr1:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
+:bublboblr1:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
+:bublboblr1:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
+:bublboblr1:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
+:bublboblr1:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
+:bublboblr1:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
+:bublboblr1:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
+:bublboblr1:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
+:bublboblr1:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
+:bublboblr1:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
+:bublboblr1:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
+:bublboblr1:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
+:bublboblr1:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
+:bublboblr1:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
+:bublboblr1:00000001:E742:00000001:00000001:Get letter - E (red) PL1
+:bublboblr1:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
+:bublboblr1:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
+:bublboblr1:00000001:E742:00000008:00000008:Get letter - E (green) PL1
+:bublboblr1:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
+:bublboblr1:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
+:bublboblr1:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
+:bublboblr1:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
+:bublboblr1:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
+:bublboblr1:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
+:bublboblr1:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
+:bublboblr1:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
+:bublboblr1:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
+:bublboblr1:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
+:bublboblr1:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
+:bublboblr1:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
+:bublboblr1:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
+:bublboblr1:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
+:bublboblr1:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
+:bublboblr1:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
+:bublboblr1:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
+:bublboblr1:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
+:bublboblr1:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
+:bublboblr1:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
+:bublboblr1:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
+:bublboblr1:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
+:bublboblr1:00000001:E743:00000001:00000001:Get letter - E (red) PL2
+:bublboblr1:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
+:bublboblr1:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
+:bublboblr1:00000001:E743:00000008:00000008:Get letter - E (green) PL2
+:bublboblr1:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
+:bublboblr1:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
+:bublboblr1:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
+:bublboblr1:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
+:bublboblr1:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
+:bublboblr1:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
+:bublboblr1:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
+:bublboblr1:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
+:bublboblr1:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
+:bublboblr1:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
+:bublboblr1:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
+:bublboblr1:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
+:bublboblr1:00000000:E608:00000001:FFFFFFFF:Coke Can Item
+:bublboblr1:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
+:bublboblr1:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
+:bublboblr1:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
+:bublboblr1:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
+:bublboblr1:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
+:bublboblr1:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
+:bublboblr1:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
+:bublboblr1:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
+:bublboblr1:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
+:bublboblr1:00000000:E6BE:00000040:FFFFFFFF:Fireballs
+:bublboblr1:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
+:bublboblr1:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
+:bublboblr1:60000000:0000:00000000:00000000:[ of a level, before the item         ]
+:bublboblr1:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
+:bublboblr1:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
+:bublboblr1:60000000:0000:00000000:00000000:[ into an object.                     ]
+:bublboblr1:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
+:bublboblr1:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
+:bublboblr1:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
+:bublboblr1:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
+:bublboblr1:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
+:bublboblr1:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
+:bublboblr1:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
+:bublboblr1:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
+:bublboblr1:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
+:bublboblr1:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
+:bublboblr1:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
+:bublboblr1:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
+:bublboblr1:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
+:bublboblr1:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
+:bublboblr1:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
+:bublboblr1:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
+:bublboblr1:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
+:bublboblr1:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
+:bublboblr1:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
+:bublboblr1:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
+:bublboblr1:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
+:bublboblr1:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
+:bublboblr1:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
+:bublboblr1:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
+:bublboblr1:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
+:bublboblr1:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
+:bublboblr1:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
+:bublboblr1:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
+:bublboblr1:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
+:bublboblr1:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
+:bublboblr1:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
+:bublboblr1:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
+:bublboblr1:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
+:bublboblr1:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
+:bublboblr1:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
+:bublboblr1:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
+:bublboblr1:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
+:bublboblr1:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
+:bublboblr1:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
+:bublboblr1:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
+:bublboblr1:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
+:bublboblr1:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
+:bublboblr1:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
+:bublboblr1:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
+:bublboblr1:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
+:bublboblr1:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
+:bublboblr1:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
+:bublboblr1:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
+:bublboblr1:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
+:bublboblr1:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
+:bublboblr1:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
+:bublboblr1:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
+:bublboblr1:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
+:bublboblr1:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
+:bublboblr1:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
+:bublboblr1:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
+:bublboblr1:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
+:bublboblr1:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
+:bublboblr1:00000000:F44C:00000030:FFFFFFFF:Fruit 30
+:bublboblr1:00000000:F44C:00000031:FFFFFFFF:Fruit 31
+:bublboblr1:00000000:F44C:00000032:FFFFFFFF:Fruit 32
+:bublboblr1:00000000:F44C:00000033:FFFFFFFF:Fruit 33
+:bublboblr1:00000000:F44C:00000034:FFFFFFFF:Fruit 34
+:bublboblr1:00000000:F44C:00000035:FFFFFFFF:Fruit 35
+:bublboblr1:00000000:F44C:00000036:FFFFFFFF:Fruit 36
+:bublboblr1:00000000:F44C:00000037:FFFFFFFF:Fruit 37
+:bublboblr1:00000000:F44C:00000038:FFFFFFFF:Fruit 38
+:bublboblr1:00000000:F44C:00000039:FFFFFFFF:Fruit 39
+:bublboblr1:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
+:bublboblr1:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
+:bublboblr1:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
+:bublboblr1:00000000:E60A:00000001:FFFFFFFF:Lipstick
+:bublboblr1:00000000:E345:00000005:FFFFFFFF:Stop the Baron
+:bublboblr1:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
+:bublboblr1:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
+:bublboblr1:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
+:bublboblr1:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
+:bublboblr1:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
+:bublboblr1:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
+:bublboblr1:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
+:bublboblr1:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
+:bublboblr1:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
+:bublboblr1:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
+:bublboblr1:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
+:bublboblr1:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
+:bublboblr1:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
+:bublboblr1:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
+:bublboblr1:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
+:bublboblr1:60000000:0000:00000000:00000000:[ one at a time.                      ]
+:bublboblr1:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
+:bublboblr1:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
 
 ; [ Bubble 2000 ]
 :bubl2000:60000000:000000:00000000:00000000:[ There may be a slight delay before   ]
@@ -27505,183 +27505,183 @@
 :bubl2000:00000001:3C04F7:0000000B:FFFFFFFF:Next Bubble is a Mine Now! PL2:Mine = Straight Explosion
 :bubl2000:00010001:3CCE79:0000000B:FFFFFFFF:Next Bubble is a Mine Now! PL2 (2/2)
 
-; [ Bubble Bobble (older) ]
-:bublbob1:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
-:bublbob1:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
-:bublbob1:60000000:0000:00000000:00000000:[ the game too much!!!                ]
-:bublbob1:00000000:E366:00000063:FFFFFFFF:Infinite Credits
-:bublbob1:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
-:bublbob1:00000303:E64B:00000063:FFFFFFFF:Select next round
-:bublbob1:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
-:bublbob1:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
-:bublbob1:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
-:bublbob1:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
-:bublbob1:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
-:bublbob1:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
-:bublbob1:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
-:bublbob1:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
-:bublbob1:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
-:bublbob1:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
-:bublbob1:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
-:bublbob1:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
-:bublbob1:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
-:bublbob1:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
-:bublbob1:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
-:bublbob1:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
-:bublbob1:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
-:bublbob1:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
-:bublbob1:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
-:bublbob1:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
-:bublbob1:00000001:E742:00000001:00000001:Get letter - E (red) PL1
-:bublbob1:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
-:bublbob1:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
-:bublbob1:00000001:E742:00000008:00000008:Get letter - E (green) PL1
-:bublbob1:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
-:bublbob1:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
-:bublbob1:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
-:bublbob1:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
-:bublbob1:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
-:bublbob1:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
-:bublbob1:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
-:bublbob1:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
-:bublbob1:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
-:bublbob1:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
-:bublbob1:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
-:bublbob1:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
-:bublbob1:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
-:bublbob1:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
-:bublbob1:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
-:bublbob1:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
-:bublbob1:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
-:bublbob1:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
-:bublbob1:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
-:bublbob1:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
-:bublbob1:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
-:bublbob1:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
-:bublbob1:00000001:E743:00000001:00000001:Get letter - E (red) PL2
-:bublbob1:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
-:bublbob1:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
-:bublbob1:00000001:E743:00000008:00000008:Get letter - E (green) PL2
-:bublbob1:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
-:bublbob1:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
-:bublbob1:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
-:bublbob1:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
-:bublbob1:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
-:bublbob1:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
-:bublbob1:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
-:bublbob1:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
-:bublbob1:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
-:bublbob1:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
-:bublbob1:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
-:bublbob1:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
-:bublbob1:00000000:E608:00000001:FFFFFFFF:Coke Can Item
-:bublbob1:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
-:bublbob1:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
-:bublbob1:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
-:bublbob1:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
-:bublbob1:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
-:bublbob1:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
-:bublbob1:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
-:bublbob1:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
-:bublbob1:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
-:bublbob1:00000000:E6BE:00000040:FFFFFFFF:Fireballs
-:bublbob1:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
-:bublbob1:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
-:bublbob1:60000000:0000:00000000:00000000:[ of a level, before the item         ]
-:bublbob1:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
-:bublbob1:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
-:bublbob1:60000000:0000:00000000:00000000:[ into an object.                     ]
-:bublbob1:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
-:bublbob1:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
-:bublbob1:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
-:bublbob1:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
-:bublbob1:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
-:bublbob1:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
-:bublbob1:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
-:bublbob1:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
-:bublbob1:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
-:bublbob1:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
-:bublbob1:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
-:bublbob1:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
-:bublbob1:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
-:bublbob1:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
-:bublbob1:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
-:bublbob1:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
-:bublbob1:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
-:bublbob1:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
-:bublbob1:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
-:bublbob1:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
-:bublbob1:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
-:bublbob1:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
-:bublbob1:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
-:bublbob1:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
-:bublbob1:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
-:bublbob1:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
-:bublbob1:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
-:bublbob1:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
-:bublbob1:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
-:bublbob1:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
-:bublbob1:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
-:bublbob1:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
-:bublbob1:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
-:bublbob1:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
-:bublbob1:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
-:bublbob1:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
-:bublbob1:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
-:bublbob1:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
-:bublbob1:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
-:bublbob1:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
-:bublbob1:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
-:bublbob1:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
-:bublbob1:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
-:bublbob1:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
-:bublbob1:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
-:bublbob1:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
-:bublbob1:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
-:bublbob1:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
-:bublbob1:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
-:bublbob1:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
-:bublbob1:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
-:bublbob1:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
-:bublbob1:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
-:bublbob1:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
-:bublbob1:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
-:bublbob1:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
-:bublbob1:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
-:bublbob1:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
-:bublbob1:00000000:F44C:00000030:FFFFFFFF:Fruit 30
-:bublbob1:00000000:F44C:00000031:FFFFFFFF:Fruit 31
-:bublbob1:00000000:F44C:00000032:FFFFFFFF:Fruit 32
-:bublbob1:00000000:F44C:00000033:FFFFFFFF:Fruit 33
-:bublbob1:00000000:F44C:00000034:FFFFFFFF:Fruit 34
-:bublbob1:00000000:F44C:00000035:FFFFFFFF:Fruit 35
-:bublbob1:00000000:F44C:00000036:FFFFFFFF:Fruit 36
-:bublbob1:00000000:F44C:00000037:FFFFFFFF:Fruit 37
-:bublbob1:00000000:F44C:00000038:FFFFFFFF:Fruit 38
-:bublbob1:00000000:F44C:00000039:FFFFFFFF:Fruit 39
-:bublbob1:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
-:bublbob1:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
-:bublbob1:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
-:bublbob1:00000000:E60A:00000001:FFFFFFFF:Lipstick
-:bublbob1:00000000:E345:00000005:FFFFFFFF:Stop the Baron
-:bublbob1:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
-:bublbob1:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
-:bublbob1:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
-:bublbob1:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
-:bublbob1:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
-:bublbob1:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
-:bublbob1:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
-:bublbob1:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
-:bublbob1:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
-:bublbob1:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
-:bublbob1:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
-:bublbob1:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
-:bublbob1:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
-:bublbob1:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
-:bublbob1:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
-:bublbob1:60000000:0000:00000000:00000000:[ one at a time.                      ]
-:bublbob1:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
-:bublbob1:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
+; [ Bubble Bobble (Japan, Ver 0.0) ]
+:bublbobl1:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
+:bublbobl1:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
+:bublbobl1:60000000:0000:00000000:00000000:[ the game too much!!!                ]
+:bublbobl1:00000000:E366:00000063:FFFFFFFF:Infinite Credits
+:bublbobl1:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
+:bublbobl1:00000303:E64B:00000063:FFFFFFFF:Select next round
+:bublbobl1:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
+:bublbobl1:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
+:bublbobl1:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
+:bublbobl1:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
+:bublbobl1:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
+:bublbobl1:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
+:bublbobl1:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
+:bublbobl1:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
+:bublbobl1:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
+:bublbobl1:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
+:bublbobl1:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
+:bublbobl1:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
+:bublbobl1:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
+:bublbobl1:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
+:bublbobl1:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
+:bublbobl1:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
+:bublbobl1:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
+:bublbobl1:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
+:bublbobl1:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
+:bublbobl1:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
+:bublbobl1:00000001:E742:00000001:00000001:Get letter - E (red) PL1
+:bublbobl1:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
+:bublbobl1:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
+:bublbobl1:00000001:E742:00000008:00000008:Get letter - E (green) PL1
+:bublbobl1:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
+:bublbobl1:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
+:bublbobl1:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
+:bublbobl1:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
+:bublbobl1:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
+:bublbobl1:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
+:bublbobl1:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
+:bublbobl1:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
+:bublbobl1:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
+:bublbobl1:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
+:bublbobl1:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
+:bublbobl1:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
+:bublbobl1:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
+:bublbobl1:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
+:bublbobl1:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
+:bublbobl1:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
+:bublbobl1:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
+:bublbobl1:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
+:bublbobl1:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
+:bublbobl1:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
+:bublbobl1:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
+:bublbobl1:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
+:bublbobl1:00000001:E743:00000001:00000001:Get letter - E (red) PL2
+:bublbobl1:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
+:bublbobl1:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
+:bublbobl1:00000001:E743:00000008:00000008:Get letter - E (green) PL2
+:bublbobl1:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
+:bublbobl1:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
+:bublbobl1:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
+:bublbobl1:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
+:bublbobl1:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
+:bublbobl1:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
+:bublbobl1:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
+:bublbobl1:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
+:bublbobl1:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
+:bublbobl1:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
+:bublbobl1:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
+:bublbobl1:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
+:bublbobl1:00000000:E608:00000001:FFFFFFFF:Coke Can Item
+:bublbobl1:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
+:bublbobl1:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
+:bublbobl1:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
+:bublbobl1:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
+:bublbobl1:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
+:bublbobl1:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
+:bublbobl1:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
+:bublbobl1:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
+:bublbobl1:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
+:bublbobl1:00000000:E6BE:00000040:FFFFFFFF:Fireballs
+:bublbobl1:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
+:bublbobl1:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
+:bublbobl1:60000000:0000:00000000:00000000:[ of a level, before the item         ]
+:bublbobl1:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
+:bublbobl1:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
+:bublbobl1:60000000:0000:00000000:00000000:[ into an object.                     ]
+:bublbobl1:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
+:bublbobl1:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
+:bublbobl1:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
+:bublbobl1:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
+:bublbobl1:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
+:bublbobl1:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
+:bublbobl1:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
+:bublbobl1:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
+:bublbobl1:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
+:bublbobl1:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
+:bublbobl1:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
+:bublbobl1:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
+:bublbobl1:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
+:bublbobl1:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
+:bublbobl1:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
+:bublbobl1:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
+:bublbobl1:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
+:bublbobl1:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
+:bublbobl1:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
+:bublbobl1:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
+:bublbobl1:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
+:bublbobl1:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
+:bublbobl1:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
+:bublbobl1:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
+:bublbobl1:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
+:bublbobl1:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
+:bublbobl1:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
+:bublbobl1:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
+:bublbobl1:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
+:bublbobl1:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
+:bublbobl1:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
+:bublbobl1:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
+:bublbobl1:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
+:bublbobl1:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
+:bublbobl1:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
+:bublbobl1:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
+:bublbobl1:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
+:bublbobl1:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
+:bublbobl1:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
+:bublbobl1:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
+:bublbobl1:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
+:bublbobl1:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
+:bublbobl1:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
+:bublbobl1:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
+:bublbobl1:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
+:bublbobl1:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
+:bublbobl1:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
+:bublbobl1:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
+:bublbobl1:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
+:bublbobl1:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
+:bublbobl1:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
+:bublbobl1:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
+:bublbobl1:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
+:bublbobl1:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
+:bublbobl1:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
+:bublbobl1:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
+:bublbobl1:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
+:bublbobl1:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
+:bublbobl1:00000000:F44C:00000030:FFFFFFFF:Fruit 30
+:bublbobl1:00000000:F44C:00000031:FFFFFFFF:Fruit 31
+:bublbobl1:00000000:F44C:00000032:FFFFFFFF:Fruit 32
+:bublbobl1:00000000:F44C:00000033:FFFFFFFF:Fruit 33
+:bublbobl1:00000000:F44C:00000034:FFFFFFFF:Fruit 34
+:bublbobl1:00000000:F44C:00000035:FFFFFFFF:Fruit 35
+:bublbobl1:00000000:F44C:00000036:FFFFFFFF:Fruit 36
+:bublbobl1:00000000:F44C:00000037:FFFFFFFF:Fruit 37
+:bublbobl1:00000000:F44C:00000038:FFFFFFFF:Fruit 38
+:bublbobl1:00000000:F44C:00000039:FFFFFFFF:Fruit 39
+:bublbobl1:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
+:bublbobl1:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
+:bublbobl1:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
+:bublbobl1:00000000:E60A:00000001:FFFFFFFF:Lipstick
+:bublbobl1:00000000:E345:00000005:FFFFFFFF:Stop the Baron
+:bublbobl1:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
+:bublbobl1:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
+:bublbobl1:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
+:bublbobl1:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
+:bublbobl1:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
+:bublbobl1:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
+:bublbobl1:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
+:bublbobl1:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
+:bublbobl1:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
+:bublbobl1:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
+:bublbobl1:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
+:bublbobl1:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
+:bublbobl1:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
+:bublbobl1:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
+:bublbobl1:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
+:bublbobl1:60000000:0000:00000000:00000000:[ one at a time.                      ]
+:bublbobl1:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
+:bublbobl1:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
 
 ; [ Bubble Bobble II (Ver 2.5O 1994/10/05) ]
 :bublbob2:20800000:017A97:000000D0:FFFFFFFF:Stop Flicker during Invincibility
@@ -27769,7 +27769,7 @@
 :bublbob2:20800000:0FFFFF:00000002:FFFFFFFF:Region Switch = US
 :bublbob2:20800000:0FFFFF:00000003:FFFFFFFF:Region Switch = World/Europe
 
-; [ Bubble Bobble ]
+; [ Bubble Bobble (Japan, Ver 0.1) ]
 :bublbobl:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
 :bublbobl:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
 :bublbobl:60000000:0000:00000000:00000000:[ the game too much!!!                ]
@@ -27947,189 +27947,189 @@
 :bublbobl:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
 :bublbobl:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
 
-; [ Bubble Bobble (US with mode select) ]
-:bublbobr:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
-:bublbobr:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
-:bublbobr:60000000:0000:00000000:00000000:[ the game too much!!!                ]
-:bublbobr:00000000:E366:00000063:FFFFFFFF:Infinite Credits
-:bublbobr:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
-:bublbobr:00000303:E64B:00000063:FFFFFFFF:Select next round
-:bublbobr:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
-:bublbobr:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
-:bublbobr:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
-:bublbobr:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
-:bublbobr:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
-:bublbobr:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
-:bublbobr:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
-:bublbobr:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
-:bublbobr:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
-:bublbobr:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
-:bublbobr:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
-:bublbobr:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
-:bublbobr:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
-:bublbobr:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
-:bublbobr:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
-:bublbobr:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
-:bublbobr:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
-:bublbobr:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
-:bublbobr:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
-:bublbobr:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
-:bublbobr:00000001:E742:00000001:00000001:Get letter - E (red) PL1
-:bublbobr:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
-:bublbobr:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
-:bublbobr:00000001:E742:00000008:00000008:Get letter - E (green) PL1
-:bublbobr:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
-:bublbobr:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
-:bublbobr:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
-:bublbobr:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
-:bublbobr:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
-:bublbobr:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
-:bublbobr:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
-:bublbobr:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
-:bublbobr:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
-:bublbobr:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
-:bublbobr:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
-:bublbobr:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
-:bublbobr:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
-:bublbobr:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
-:bublbobr:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
-:bublbobr:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
-:bublbobr:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
-:bublbobr:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
-:bublbobr:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
-:bublbobr:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
-:bublbobr:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
-:bublbobr:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
-:bublbobr:00000001:E743:00000001:00000001:Get letter - E (red) PL2
-:bublbobr:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
-:bublbobr:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
-:bublbobr:00000001:E743:00000008:00000008:Get letter - E (green) PL2
-:bublbobr:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
-:bublbobr:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
-:bublbobr:60000000:0000:00000000:00000000:[This game has Super Mode by]
-:bublbobr:60000000:0000:00000000:00000000:[selection so these cheats  ]
-:bublbobr:60000000:0000:00000000:00000000:[in fact merely hardwires   ]
-:bublbobr:60000000:0000:00000000:00000000:[the Super Mode ON or OFF   ]
-:bublbobr:60000000:0000:00000000:00000000:[and you will be able to see]
-:bublbobr:60000000:0000:00000000:00000000:["super" on the Title Screen]
-:bublbobr:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
-:bublbobr:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
-:bublbobr:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
-:bublbobr:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
-:bublbobr:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
-:bublbobr:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
-:bublbobr:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
-:bublbobr:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
-:bublbobr:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
-:bublbobr:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
-:bublbobr:00000000:E608:00000001:FFFFFFFF:Coke Can Item
-:bublbobr:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
-:bublbobr:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
-:bublbobr:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
-:bublbobr:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
-:bublbobr:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
-:bublbobr:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
-:bublbobr:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
-:bublbobr:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
-:bublbobr:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
-:bublbobr:00000000:E6BE:00000040:FFFFFFFF:Fireballs
-:bublbobr:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
-:bublbobr:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
-:bublbobr:60000000:0000:00000000:00000000:[ of a level, before the item         ]
-:bublbobr:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
-:bublbobr:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
-:bublbobr:60000000:0000:00000000:00000000:[ into an object.                     ]
-:bublbobr:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
-:bublbobr:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
-:bublbobr:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
-:bublbobr:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
-:bublbobr:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
-:bublbobr:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
-:bublbobr:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
-:bublbobr:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
-:bublbobr:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
-:bublbobr:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
-:bublbobr:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
-:bublbobr:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
-:bublbobr:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
-:bublbobr:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
-:bublbobr:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
-:bublbobr:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
-:bublbobr:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
-:bublbobr:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
-:bublbobr:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
-:bublbobr:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
-:bublbobr:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
-:bublbobr:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
-:bublbobr:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
-:bublbobr:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
-:bublbobr:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
-:bublbobr:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
-:bublbobr:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
-:bublbobr:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
-:bublbobr:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
-:bublbobr:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
-:bublbobr:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
-:bublbobr:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
-:bublbobr:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
-:bublbobr:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
-:bublbobr:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
-:bublbobr:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
-:bublbobr:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
-:bublbobr:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
-:bublbobr:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
-:bublbobr:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
-:bublbobr:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
-:bublbobr:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
-:bublbobr:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
-:bublbobr:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
-:bublbobr:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
-:bublbobr:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
-:bublbobr:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
-:bublbobr:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
-:bublbobr:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
-:bublbobr:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
-:bublbobr:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
-:bublbobr:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
-:bublbobr:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
-:bublbobr:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
-:bublbobr:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
-:bublbobr:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
-:bublbobr:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
-:bublbobr:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
-:bublbobr:00000000:F44C:00000030:FFFFFFFF:Fruit 30
-:bublbobr:00000000:F44C:00000031:FFFFFFFF:Fruit 31
-:bublbobr:00000000:F44C:00000032:FFFFFFFF:Fruit 32
-:bublbobr:00000000:F44C:00000033:FFFFFFFF:Fruit 33
-:bublbobr:00000000:F44C:00000034:FFFFFFFF:Fruit 34
-:bublbobr:00000000:F44C:00000035:FFFFFFFF:Fruit 35
-:bublbobr:00000000:F44C:00000036:FFFFFFFF:Fruit 36
-:bublbobr:00000000:F44C:00000037:FFFFFFFF:Fruit 37
-:bublbobr:00000000:F44C:00000038:FFFFFFFF:Fruit 38
-:bublbobr:00000000:F44C:00000039:FFFFFFFF:Fruit 39
-:bublbobr:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
-:bublbobr:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
-:bublbobr:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
-:bublbobr:00000000:E60A:00000001:FFFFFFFF:Lipstick
-:bublbobr:00000000:E345:00000005:FFFFFFFF:Stop the Baron
-:bublbobr:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
-:bublbobr:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
-:bublbobr:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
-:bublbobr:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
-:bublbobr:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
-:bublbobr:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
-:bublbobr:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
-:bublbobr:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
-:bublbobr:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
-:bublbobr:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
-:bublbobr:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
-:bublbobr:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
-:bublbobr:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
-:bublbobr:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
-:bublbobr:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
-:bublbobr:60000000:0000:00000000:00000000:[ one at a time.                      ]
-:bublbobr:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
-:bublbobr:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
+; [ Bubble Bobble (US, Ver 5.1) ]
+:bublboblr:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
+:bublboblr:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
+:bublboblr:60000000:0000:00000000:00000000:[ the game too much!!!                ]
+:bublboblr:00000000:E366:00000063:FFFFFFFF:Infinite Credits
+:bublboblr:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
+:bublboblr:00000303:E64B:00000063:FFFFFFFF:Select next round
+:bublboblr:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
+:bublboblr:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
+:bublboblr:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
+:bublboblr:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
+:bublboblr:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
+:bublboblr:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
+:bublboblr:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
+:bublboblr:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
+:bublboblr:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
+:bublboblr:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
+:bublboblr:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
+:bublboblr:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
+:bublboblr:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
+:bublboblr:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
+:bublboblr:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
+:bublboblr:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
+:bublboblr:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
+:bublboblr:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
+:bublboblr:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
+:bublboblr:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
+:bublboblr:00000001:E742:00000001:00000001:Get letter - E (red) PL1
+:bublboblr:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
+:bublboblr:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
+:bublboblr:00000001:E742:00000008:00000008:Get letter - E (green) PL1
+:bublboblr:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
+:bublboblr:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
+:bublboblr:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
+:bublboblr:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
+:bublboblr:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
+:bublboblr:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
+:bublboblr:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
+:bublboblr:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
+:bublboblr:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
+:bublboblr:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
+:bublboblr:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
+:bublboblr:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
+:bublboblr:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
+:bublboblr:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
+:bublboblr:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
+:bublboblr:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
+:bublboblr:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
+:bublboblr:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
+:bublboblr:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
+:bublboblr:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
+:bublboblr:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
+:bublboblr:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
+:bublboblr:00000001:E743:00000001:00000001:Get letter - E (red) PL2
+:bublboblr:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
+:bublboblr:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
+:bublboblr:00000001:E743:00000008:00000008:Get letter - E (green) PL2
+:bublboblr:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
+:bublboblr:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
+:bublboblr:60000000:0000:00000000:00000000:[This game has Super Mode by]
+:bublboblr:60000000:0000:00000000:00000000:[selection so these cheats  ]
+:bublboblr:60000000:0000:00000000:00000000:[in fact merely hardwires   ]
+:bublboblr:60000000:0000:00000000:00000000:[the Super Mode ON or OFF   ]
+:bublboblr:60000000:0000:00000000:00000000:[and you will be able to see]
+:bublboblr:60000000:0000:00000000:00000000:["super" on the Title Screen]
+:bublboblr:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
+:bublboblr:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
+:bublboblr:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
+:bublboblr:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
+:bublboblr:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
+:bublboblr:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
+:bublboblr:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
+:bublboblr:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
+:bublboblr:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
+:bublboblr:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
+:bublboblr:00000000:E608:00000001:FFFFFFFF:Coke Can Item
+:bublboblr:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
+:bublboblr:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
+:bublboblr:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
+:bublboblr:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
+:bublboblr:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
+:bublboblr:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
+:bublboblr:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
+:bublboblr:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
+:bublboblr:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
+:bublboblr:00000000:E6BE:00000040:FFFFFFFF:Fireballs
+:bublboblr:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
+:bublboblr:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
+:bublboblr:60000000:0000:00000000:00000000:[ of a level, before the item         ]
+:bublboblr:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
+:bublboblr:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
+:bublboblr:60000000:0000:00000000:00000000:[ into an object.                     ]
+:bublboblr:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
+:bublboblr:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
+:bublboblr:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
+:bublboblr:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
+:bublboblr:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
+:bublboblr:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
+:bublboblr:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
+:bublboblr:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
+:bublboblr:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
+:bublboblr:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
+:bublboblr:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
+:bublboblr:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
+:bublboblr:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
+:bublboblr:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
+:bublboblr:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
+:bublboblr:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
+:bublboblr:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
+:bublboblr:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
+:bublboblr:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
+:bublboblr:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
+:bublboblr:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
+:bublboblr:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
+:bublboblr:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
+:bublboblr:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
+:bublboblr:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
+:bublboblr:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
+:bublboblr:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
+:bublboblr:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
+:bublboblr:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
+:bublboblr:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
+:bublboblr:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
+:bublboblr:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
+:bublboblr:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
+:bublboblr:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
+:bublboblr:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
+:bublboblr:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
+:bublboblr:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
+:bublboblr:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
+:bublboblr:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
+:bublboblr:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
+:bublboblr:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
+:bublboblr:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
+:bublboblr:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
+:bublboblr:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
+:bublboblr:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
+:bublboblr:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
+:bublboblr:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
+:bublboblr:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
+:bublboblr:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
+:bublboblr:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
+:bublboblr:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
+:bublboblr:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
+:bublboblr:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
+:bublboblr:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
+:bublboblr:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
+:bublboblr:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
+:bublboblr:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
+:bublboblr:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
+:bublboblr:00000000:F44C:00000030:FFFFFFFF:Fruit 30
+:bublboblr:00000000:F44C:00000031:FFFFFFFF:Fruit 31
+:bublboblr:00000000:F44C:00000032:FFFFFFFF:Fruit 32
+:bublboblr:00000000:F44C:00000033:FFFFFFFF:Fruit 33
+:bublboblr:00000000:F44C:00000034:FFFFFFFF:Fruit 34
+:bublboblr:00000000:F44C:00000035:FFFFFFFF:Fruit 35
+:bublboblr:00000000:F44C:00000036:FFFFFFFF:Fruit 36
+:bublboblr:00000000:F44C:00000037:FFFFFFFF:Fruit 37
+:bublboblr:00000000:F44C:00000038:FFFFFFFF:Fruit 38
+:bublboblr:00000000:F44C:00000039:FFFFFFFF:Fruit 39
+:bublboblr:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
+:bublboblr:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
+:bublboblr:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
+:bublboblr:00000000:E60A:00000001:FFFFFFFF:Lipstick
+:bublboblr:00000000:E345:00000005:FFFFFFFF:Stop the Baron
+:bublboblr:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
+:bublboblr:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
+:bublboblr:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
+:bublboblr:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
+:bublboblr:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
+:bublboblr:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
+:bublboblr:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
+:bublboblr:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
+:bublboblr:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
+:bublboblr:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
+:bublboblr:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
+:bublboblr:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
+:bublboblr:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
+:bublboblr:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
+:bublboblr:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
+:bublboblr:60000000:0000:00000000:00000000:[ one at a time.                      ]
+:bublboblr:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
+:bublboblr:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
 
 ; [ Bubble Symphony (Ver 2.5O 1994/10/05) ]
 :bubsymphe:20800000:017A97:000000D0:FFFFFFFF:Stop Flicker during Invincibility
@@ -150752,195 +150752,195 @@
 :sbm:00000000:105037:000000E7:FFFFFFFF:Hit Power always = 999
 :sbm:00010000:105036:00000003:FFFFFFFF:Hit Power always = 999 (2/2)
 
-; [ Super Bobble Bobble ]
-:sboblbob:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
-:sboblbob:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
-:sboblbob:60000000:0000:00000000:00000000:[ the game too much!!!                ]
-:sboblbob:00000000:E366:00000063:FFFFFFFF:Infinite Credits
-:sboblbob:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
-:sboblbob:00000303:E64B:00000063:FFFFFFFF:Select next round
-:sboblbob:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
-:sboblbob:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
-:sboblbob:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
-:sboblbob:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
-:sboblbob:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
-:sboblbob:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
-:sboblbob:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
-:sboblbob:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
-:sboblbob:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
-:sboblbob:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
-:sboblbob:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
-:sboblbob:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
-:sboblbob:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
-:sboblbob:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
-:sboblbob:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
-:sboblbob:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
-:sboblbob:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
-:sboblbob:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
-:sboblbob:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
-:sboblbob:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
-:sboblbob:00000001:E742:00000001:00000001:Get letter - E (red) PL1
-:sboblbob:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
-:sboblbob:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
-:sboblbob:00000001:E742:00000008:00000008:Get letter - E (green) PL1
-:sboblbob:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
-:sboblbob:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
-:sboblbob:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
-:sboblbob:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
-:sboblbob:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
-:sboblbob:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
-:sboblbob:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
-:sboblbob:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
-:sboblbob:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
-:sboblbob:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
-:sboblbob:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
-:sboblbob:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
-:sboblbob:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
-:sboblbob:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
-:sboblbob:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
-:sboblbob:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
-:sboblbob:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
-:sboblbob:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
-:sboblbob:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
-:sboblbob:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
-:sboblbob:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
-:sboblbob:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
-:sboblbob:00000001:E743:00000001:00000001:Get letter - E (red) PL2
-:sboblbob:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
-:sboblbob:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
-:sboblbob:00000001:E743:00000008:00000008:Get letter - E (green) PL2
-:sboblbob:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
-:sboblbob:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
-:sboblbob:60000000:0000:00000000:00000000:[This game has Super Mode by]
-:sboblbob:60000000:0000:00000000:00000000:[default so to be able to   ]
-:sboblbob:60000000:0000:00000000:00000000:[change it you must turn OFF]
-:sboblbob:60000000:0000:00000000:00000000:[the Hard Coded Super Mode! ]
-:sboblbob:20800000:1B32:000000DB:FFFFFFFF:Turn Hard Coded "Super" Mode OFF:This ROM has been hacked to have Super Mode on all the time - but you can change it so that it is possible to toggle it ON and OFF with this ROM cheat.
-:sboblbob:20810000:1B33:000000E5:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (2/8)
-:sboblbob:20810000:1B34:000000A7:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (3/8)
-:sboblbob:20810000:1B35:00000018:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (4/8)
-:sboblbob:20810000:2932:000000DB:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (5/8)
-:sboblbob:20810000:2933:000000E5:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (6/8)
-:sboblbob:20810000:2934:000000A7:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (7/8)
-:sboblbob:20810000:2935:000000C9:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (8/8)
-:sboblbob:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
-:sboblbob:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
-:sboblbob:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
-:sboblbob:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
-:sboblbob:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
-:sboblbob:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
-:sboblbob:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
-:sboblbob:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
-:sboblbob:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
-:sboblbob:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
-:sboblbob:00000000:E608:00000001:FFFFFFFF:Coke Can Item
-:sboblbob:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
-:sboblbob:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
-:sboblbob:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
-:sboblbob:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
-:sboblbob:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
-:sboblbob:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
-:sboblbob:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
-:sboblbob:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
-:sboblbob:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
-:sboblbob:00000000:E6BE:00000040:FFFFFFFF:Fireballs
-:sboblbob:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
-:sboblbob:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
-:sboblbob:60000000:0000:00000000:00000000:[ of a level, before the item         ]
-:sboblbob:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
-:sboblbob:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
-:sboblbob:60000000:0000:00000000:00000000:[ into an object.                     ]
-:sboblbob:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
-:sboblbob:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
-:sboblbob:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
-:sboblbob:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
-:sboblbob:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
-:sboblbob:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
-:sboblbob:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
-:sboblbob:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
-:sboblbob:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
-:sboblbob:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
-:sboblbob:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
-:sboblbob:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
-:sboblbob:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
-:sboblbob:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
-:sboblbob:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
-:sboblbob:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
-:sboblbob:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
-:sboblbob:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
-:sboblbob:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
-:sboblbob:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
-:sboblbob:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
-:sboblbob:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
-:sboblbob:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
-:sboblbob:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
-:sboblbob:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
-:sboblbob:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
-:sboblbob:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
-:sboblbob:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
-:sboblbob:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
-:sboblbob:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
-:sboblbob:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
-:sboblbob:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
-:sboblbob:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
-:sboblbob:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
-:sboblbob:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
-:sboblbob:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
-:sboblbob:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
-:sboblbob:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
-:sboblbob:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
-:sboblbob:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
-:sboblbob:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
-:sboblbob:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
-:sboblbob:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
-:sboblbob:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
-:sboblbob:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
-:sboblbob:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
-:sboblbob:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
-:sboblbob:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
-:sboblbob:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
-:sboblbob:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
-:sboblbob:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
-:sboblbob:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
-:sboblbob:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
-:sboblbob:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
-:sboblbob:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
-:sboblbob:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
-:sboblbob:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
-:sboblbob:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
-:sboblbob:00000000:F44C:00000030:FFFFFFFF:Fruit 30
-:sboblbob:00000000:F44C:00000031:FFFFFFFF:Fruit 31
-:sboblbob:00000000:F44C:00000032:FFFFFFFF:Fruit 32
-:sboblbob:00000000:F44C:00000033:FFFFFFFF:Fruit 33
-:sboblbob:00000000:F44C:00000034:FFFFFFFF:Fruit 34
-:sboblbob:00000000:F44C:00000035:FFFFFFFF:Fruit 35
-:sboblbob:00000000:F44C:00000036:FFFFFFFF:Fruit 36
-:sboblbob:00000000:F44C:00000037:FFFFFFFF:Fruit 37
-:sboblbob:00000000:F44C:00000038:FFFFFFFF:Fruit 38
-:sboblbob:00000000:F44C:00000039:FFFFFFFF:Fruit 39
-:sboblbob:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
-:sboblbob:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
-:sboblbob:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
-:sboblbob:00000000:E60A:00000001:FFFFFFFF:Lipstick
-:sboblbob:00000000:E345:00000005:FFFFFFFF:Stop the Baron
-:sboblbob:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
-:sboblbob:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
-:sboblbob:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
-:sboblbob:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
-:sboblbob:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
-:sboblbob:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
-:sboblbob:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
-:sboblbob:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
-:sboblbob:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
-:sboblbob:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
-:sboblbob:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
-:sboblbob:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
-:sboblbob:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
-:sboblbob:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
-:sboblbob:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
-:sboblbob:60000000:0000:00000000:00000000:[ one at a time.                      ]
-:sboblbob:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
-:sboblbob:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
+; [ Super Bobble Bobble (bootleg, set 3) ]
+:sboblboblb:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
+:sboblboblb:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
+:sboblboblb:60000000:0000:00000000:00000000:[ the game too much!!!                ]
+:sboblboblb:00000000:E366:00000063:FFFFFFFF:Infinite Credits
+:sboblboblb:00001301:E64B:00000063:FFFFFFFF:Select starting round:You should enable this cheat on the press 1/2 player button screen, ie. after credits have been inserted!
+:sboblboblb:00000303:E64B:00000063:FFFFFFFF:Select next round
+:sboblboblb:00000000:E645:00000006:FFFFFFFF:Infinite Lives PL1
+:sboblboblb:00000000:E6B6:00000077:FFFFFFFF:Invincibility PL1
+:sboblboblb:00000000:E6C1:0000000C:FFFFFFFF:Speed Always Normal PL1
+:sboblboblb:00000000:E6C1:00000014:FFFFFFFF:Speed Always Power-up PL1
+:sboblboblb:00000000:E6C1:00000028:FFFFFFFF:Speed Always Ultimate PL1
+:sboblboblb:00000001:E6C1:0000000C:FFFFFFFF:Speed to Normal Now! PL1
+:sboblboblb:00000001:E6C1:00000014:FFFFFFFF:Speed to Power-up Now! PL1
+:sboblboblb:00000001:E6C1:00000028:FFFFFFFF:Speed to Ultimate Now! PL1
+:sboblboblb:00000001:E6BF:00000014:FFFFFFFF:Fire Speed to Normal Now! PL1
+:sboblboblb:00000001:E6BF:00000005:FFFFFFFF:Fire Speed to Power-up NowPL1
+:sboblboblb:00000000:E6BF:00000001:FFFFFFFF:Fire Speed Always UltimatePL1
+:sboblboblb:00000000:E6C2:00000080:FFFFFFFF:Normal Range Bubbles PL1
+:sboblboblb:00000000:E6C2:00000080:FFFFFFFF:Long Range Bubbles PL1
+:sboblboblb:00000000:E6C2:000000FF:FFFFFFFF:Extra Long Range Bubbles PL1
+:sboblboblb:00000001:E6C0:00000003:FFFFFFFF:Head Power to Normal Now! PL1
+:sboblboblb:00000001:E6C0:00000006:FFFFFFFF:Head Power to Power-up NowPL1
+:sboblboblb:00000000:E6C0:00000009:FFFFFFFF:Head Power Always UltimatePL1
+:sboblboblb:00000001:F60F:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL1
+:sboblboblb:00000001:F60F:00000001:FFFFFFFF:Fire lightnings Now! PL1
+:sboblboblb:00000001:E742:0000003F:FFFFFFFF:Get EXTEND PL1
+:sboblboblb:00000001:E742:00000001:00000001:Get letter - E (red) PL1
+:sboblboblb:00000001:E742:00000002:00000002:Get letter - X (pink) PL1
+:sboblboblb:00000001:E742:00000004:00000004:Get letter - T (yellow) PL1
+:sboblboblb:00000001:E742:00000008:00000008:Get letter - E (green) PL1
+:sboblboblb:00000001:E742:00000010:00000010:Get letter - N (blue) PL1
+:sboblboblb:00000001:E742:00000020:00000020:Get letter - D (purple) PL1
+:sboblboblb:00000000:E64A:00000006:FFFFFFFF:Infinite Lives PL2
+:sboblboblb:00000000:E6E8:00000077:FFFFFFFF:Invincibility PL2
+:sboblboblb:00000000:E6F3:0000000C:FFFFFFFF:Speed Always Normal PL2
+:sboblboblb:00000000:E6F3:00000014:FFFFFFFF:Speed Always Power-up PL2
+:sboblboblb:00000000:E6F3:00000028:FFFFFFFF:Speed Always Ultimate PL2
+:sboblboblb:00000001:E6F3:0000000C:FFFFFFFF:Speed to Normal Now! PL2
+:sboblboblb:00000001:E6F3:00000014:FFFFFFFF:Speed to Power-up Now! PL2
+:sboblboblb:00000001:E6F3:00000028:FFFFFFFF:Speed to Ultimate Now! PL2
+:sboblboblb:00000001:E6F1:00000014:FFFFFFFF:Fire Speed to Normal Now! PL2
+:sboblboblb:00000001:E6F1:00000005:FFFFFFFF:Fire Speed to Power-up NowPL2
+:sboblboblb:00000000:E6F1:00000001:FFFFFFFF:Fire Speed Always UltimatePL2
+:sboblboblb:00000000:E6F4:00000040:FFFFFFFF:Normal Range Bubbles PL2
+:sboblboblb:00000000:E6F4:00000080:FFFFFFFF:Long Range Bubbles PL2
+:sboblboblb:00000000:E6F4:000000FF:FFFFFFFF:Extra Long Range Bubbles PL2
+:sboblboblb:00000001:E6F2:00000003:FFFFFFFF:Head Power to Normal Now! PL2
+:sboblboblb:00000001:E6F2:00000006:FFFFFFFF:Head Power to Power-up NowPL2
+:sboblboblb:00000000:E6F2:00000009:FFFFFFFF:Head Power Always UltimatePL2
+:sboblboblb:00000001:F610:00000000:FFFFFFFF:Fire bubbles Bubbles Now! PL2
+:sboblboblb:00000001:F610:00000001:FFFFFFFF:Fire lightnings Now! PL2
+:sboblboblb:00000001:E743:0000003F:FFFFFFFF:Get EXTEND PL2
+:sboblboblb:00000001:E743:00000001:00000001:Get letter - E (red) PL2
+:sboblboblb:00000001:E743:00000002:00000002:Get letter - X (pink) PL2
+:sboblboblb:00000001:E743:00000004:00000004:Get letter - T (yellow) PL2
+:sboblboblb:00000001:E743:00000008:00000008:Get letter - E (green) PL2
+:sboblboblb:00000001:E743:00000010:00000010:Get letter - N (blue) PL2
+:sboblboblb:00000001:E743:00000020:00000020:Get letter - D (purple) PL2
+:sboblboblb:60000000:0000:00000000:00000000:[This game has Super Mode by]
+:sboblboblb:60000000:0000:00000000:00000000:[default so to be able to   ]
+:sboblboblb:60000000:0000:00000000:00000000:[change it you must turn OFF]
+:sboblboblb:60000000:0000:00000000:00000000:[the Hard Coded Super Mode! ]
+:sboblboblb:20800000:1B32:000000DB:FFFFFFFF:Turn Hard Coded "Super" Mode OFF:This ROM has been hacked to have Super Mode on all the time - but you can change it so that it is possible to toggle it ON and OFF with this ROM cheat.
+:sboblboblb:20810000:1B33:000000E5:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (2/8)
+:sboblboblb:20810000:1B34:000000A7:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (3/8)
+:sboblboblb:20810000:1B35:00000018:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (4/8)
+:sboblboblb:20810000:2932:000000DB:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (5/8)
+:sboblboblb:20810000:2933:000000E5:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (6/8)
+:sboblboblb:20810000:2934:000000A7:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (7/8)
+:sboblboblb:20810000:2935:000000C9:FFFFFFFF:Turn Hard Coded "Super" Mode OFF (8/8)
+:sboblboblb:00000000:E5DB:00000001:FFFFFFFF:Enable "Super" Mode:Baddies from first 50 levels switch with last and levels change colour, Title will display "Super" if enabled before title displayed. Same as "1P,Jump,Bubble,Left,Right,Jump,1P,Right" on Title Screen
+:sboblboblb:00000000:E5DB:00000000:FFFFFFFF:Disable "Super" Mode
+:sboblboblb:00000000:E5D1:00000001:FFFFFFFF:Enable "Original" Mode:Doors still appear even if you die. Same as "Bubble,Jump,Bubble,Jump,Bubble,Jump,Right,1P" on Title Screen
+:sboblboblb:00000000:E5D1:00000000:FFFFFFFF:Disable "Original" Mode
+:sboblboblb:00000000:E5D2:00000001:FFFFFFFF:Enable "Power-Up" Mode:Fast feet, fast bubbles etc. Same as "Left,Jump,Left,1P,Left,Bubble,Left,1P" on Title Screen
+:sboblboblb:00000000:E5D2:00000000:FFFFFFFF:Disable "Power-Up" Mode
+:sboblboblb:00000000:E613:00000001:FFFFFFFF:Always get Bonus doors
+:sboblboblb:00000000:F676:00000001:FFFFFFFF:Constant Extend Letters
+:sboblboblb:00000000:E603:00000001:FFFFFFFF:Always Warn (Bell Item)
+:sboblboblb:00000000:E5FA:00000003:FFFFFFFF:Apple or Orange? You decide!
+:sboblboblb:00000000:E608:00000001:FFFFFFFF:Coke Can Item
+:sboblboblb:00000000:6E30:00000001:FFFFFFFF:Fireball Bubble - Always!
+:sboblboblb:00000000:6E30:00000003:FFFFFFFF:Fireball Bubble - 1 in 2
+:sboblboblb:00000000:6E30:00000005:FFFFFFFF:Fireball Bubble - 1 in 3
+:sboblboblb:00000000:6E30:00000007:FFFFFFFF:Fireball Bubble - 1 in 4
+:sboblboblb:00000000:6E30:00000015:FFFFFFFF:Fireball Bubble - 1 in 16
+:sboblboblb:00000000:6E30:0000001D:FFFFFFFF:Fireball Bubble - 1 in 256
+:sboblboblb:00000000:6E30:00000025:FFFFFFFF:Fireball Bubble - 1 in 4096
+:sboblboblb:00000000:5C2B:000000C9:FFFFFFFF:Disable Bubbles?
+:sboblboblb:00000001:E6BB:00000005:FFFFFFFF:Fireballs for 5 levels
+:sboblboblb:00000000:E6BE:00000040:FFFFFFFF:Fireballs
+:sboblboblb:00000000:E5EE:00000007:FFFFFFFF:Fireball Cross
+:sboblboblb:60000000:0000:00000000:00000000:[ Use these cheats only at the start  ]
+:sboblboblb:60000000:0000:00000000:00000000:[ of a level, before the item         ]
+:sboblboblb:60000000:0000:00000000:00000000:[ appears! When you are given a       ]
+:sboblboblb:60000000:0000:00000000:00000000:[ distribution, each bubble turns     ]
+:sboblboblb:60000000:0000:00000000:00000000:[ into an object.                     ]
+:sboblboblb:00000001:F45E:00000000:FFFFFFFF:1st Item = pink sweet:Gives you power-up fire range
+:sboblboblb:00000001:F45E:00000001:FFFFFFFF:1st Item = blue sweet:Gives you power-up head power
+:sboblboblb:00000001:F45E:00000002:FFFFFFFF:1st Item = yellow sweet:Gives you power-up fire speed
+:sboblboblb:00000001:F45E:00000003:FFFFFFFF:1st Item = shoe:Gives you power-up speed
+:sboblboblb:00000001:F45E:00000004:FFFFFFFF:1st Item = clock:Slows down the monsters
+:sboblboblb:00000001:F45E:00000005:FFFFFFFF:1st Item = bomb:Turns monsters into diamonds
+:sboblboblb:00000001:F45E:00000006:FFFFFFFF:1st Item = brown umbrella:Warps you 3 levels farther
+:sboblboblb:00000001:F45E:00000007:FFFFFFFF:1st Item = red umbrella:Warps you 5 levels farther
+:sboblboblb:00000001:F45E:00000008:FFFFFFFF:1st Item = pink umbrella:Warps you 7 levels farther
+:sboblboblb:00000001:F45E:00000009:FFFFFFFF:1st Item = orange potion:Gives a potion of sunflowers
+:sboblboblb:00000001:F45E:0000000A:FFFFFFFF:1st Item = red potion:Gives a potion of flowers
+:sboblboblb:00000001:F45E:0000000B:FFFFFFFF:1st Item = green potion:Gives a potion of clovers
+:sboblboblb:00000001:F45E:0000000C:FFFFFFFF:1st Item = yellow potion:Gives a potion of rainbows
+:sboblboblb:00000001:F45E:0000000D:FFFFFFFF:1st Item = purple potion:Gives a potion of music notes
+:sboblboblb:00000001:F45E:0000000E:FFFFFFFF:1st Item = heart:Invincibility&freeze monsters
+:sboblboblb:00000001:F45E:0000000F:FFFFFFFF:1st Item = blue ring:Gives points when you walk
+:sboblboblb:00000001:F45E:00000010:FFFFFFFF:1st Item = pink ring:Gives points when you jump
+:sboblboblb:00000001:F45E:00000011:FFFFFFFF:1st Item = red ring:Gives points when you bubble
+:sboblboblb:00000001:F45E:00000012:FFFFFFFF:1st Item = blue cross:Fills screen with water
+:sboblboblb:00000001:F45E:00000013:FFFFFFFF:1st Item = yellow cross:Make lightning strike
+:sboblboblb:00000001:F45E:00000014:FFFFFFFF:1st Item = orange cross:Fire flames NOT bubbles
+:sboblboblb:00000001:F45E:00000015:FFFFFFFF:1st Item = blue tea-pot:Pts when you walk.jump&bubble
+:sboblboblb:00000001:F45E:00000018:FFFFFFFF:1st Item = yellow tea-pot:pwrup fire range+speed& h pwr
+:sboblboblb:00000001:F45E:00000016:FFFFFFFF:1st Item = red tea-pot:Above two teapots combined
+:sboblboblb:00000001:F45E:00000017:FFFFFFFF:1st Item = purple tea-pot:Turns monsters into diamonds
+:sboblboblb:00000001:F45E:00000019:FFFFFFFF:1st Item = book:Turns monsters into diamonds
+:sboblboblb:00000001:F45E:0000001A:FFFFFFFF:1st Item = grey "ring?":Makes stars fall
+:sboblboblb:00000001:F45E:0000001B:FFFFFFFF:1st Item = orange necklace:Gives you the EXTEND letters
+:sboblboblb:00000001:F45E:0000001C:FFFFFFFF:1st Item = grey necklace:Produces a big fireball
+:sboblboblb:00000001:F45E:0000001D:FFFFFFFF:1st Item = fork:Makes fruits fall
+:sboblboblb:00000001:F45E:0000001E:FFFFFFFF:1st Item = pink chest:Pink diamonds on level end
+:sboblboblb:00000001:F45E:0000001F:FFFFFFFF:1st Item = yellow chest:Yellow diamonds on level end
+:sboblboblb:00000001:F45E:00000020:FFFFFFFF:1st Item = red chest:Red diamonds on level end
+:sboblboblb:00000001:F45E:00000021:FFFFFFFF:1st Item = blue chest:Blue diamonds on level end
+:sboblboblb:00000001:F45E:00000022:FFFFFFFF:1st Item = grey chest:Grey diamonds on level end
+:sboblboblb:00000001:F45E:00000023:FFFFFFFF:1st Item = white candy-stick:Cakes on level end
+:sboblboblb:00000001:F45E:00000024:FFFFFFFF:1st Item = yellow candy-stick:Chocolate cakes on level end
+:sboblboblb:00000001:F45E:00000025:FFFFFFFF:1st Item = red candy-stick:Watermelons on level end
+:sboblboblb:00000001:F45E:00000026:FFFFFFFF:1st Item = orange candy-stick:Oranges on level end
+:sboblboblb:00000001:F45E:00000027:FFFFFFFF:1st Item = brown candy-stick:Ice Creams on level end
+:sboblboblb:00000001:F45E:00000028:FFFFFFFF:1st Item = blue candy-stick:Ice Creams on level end
+:sboblboblb:00000001:F45E:00000029:FFFFFFFF:1st Item = bell:Destructive Item warning
+:sboblboblb:00000001:F45E:0000002A:FFFFFFFF:1st Item = octopussy:Wood Crosses on level end
+:sboblboblb:00000001:F45E:0000002B:FFFFFFFF:1st Item = pink floyd:Aliens on level end
+:sboblboblb:00000001:F45E:0000002C:FFFFFFFF:1st Item = glass of beer:???? on level end
+:sboblboblb:00000001:F45E:0000002D:FFFFFFFF:1st Item = knife:Makes fruits fall
+:sboblboblb:00000001:F45E:0000002E:FFFFFFFF:1st Item = crystal ball:Gives level beginning items
+:sboblboblb:00000001:F45E:00000030:FFFFFFFF:1st Item = skeleton:"Hurry up !" the monsters
+:sboblboblb:00000001:F45E:00000031:FFFFFFFF:1st Item = bonus door lev. 20:Warps you to room of diamonds
+:sboblboblb:00000001:F45E:00000032:FFFFFFFF:1st Item = bonus door lev. 30:Warps you to room of diamonds
+:sboblboblb:00000001:F45E:00000033:FFFFFFFF:1st Item = bonus door lev. 40:Warps you to room of diamonds
+:sboblboblb:00000001:F45E:00000034:FFFFFFFF:1st Item = bonus door lev. 50:Warps you to Level 70
+:sboblboblb:00000000:F44C:0000002A:FFFFFFFF:Fruit 2A
+:sboblboblb:00000000:F44C:0000002B:FFFFFFFF:Fruit 2B
+:sboblboblb:00000000:F44C:0000002C:FFFFFFFF:Fruit 2C
+:sboblboblb:00000000:F44C:0000002D:FFFFFFFF:Fruit 2D
+:sboblboblb:00000000:F44C:0000002E:FFFFFFFF:Fruit 2E
+:sboblboblb:00000000:F44C:0000002F:FFFFFFFF:Fruit 2F
+:sboblboblb:00000000:F44C:00000030:FFFFFFFF:Fruit 30
+:sboblboblb:00000000:F44C:00000031:FFFFFFFF:Fruit 31
+:sboblboblb:00000000:F44C:00000032:FFFFFFFF:Fruit 32
+:sboblboblb:00000000:F44C:00000033:FFFFFFFF:Fruit 33
+:sboblboblb:00000000:F44C:00000034:FFFFFFFF:Fruit 34
+:sboblboblb:00000000:F44C:00000035:FFFFFFFF:Fruit 35
+:sboblboblb:00000000:F44C:00000036:FFFFFFFF:Fruit 36
+:sboblboblb:00000000:F44C:00000037:FFFFFFFF:Fruit 37
+:sboblboblb:00000000:F44C:00000038:FFFFFFFF:Fruit 38
+:sboblboblb:00000000:F44C:00000039:FFFFFFFF:Fruit 39
+:sboblboblb:00000000:F44C:0000003A:FFFFFFFF:Fruit 3A
+:sboblboblb:00000000:F44C:0000003B:FFFFFFFF:Fruit 3B
+:sboblboblb:00000000:F44D:00000001:FFFFFFFF:Quick Fruit at start
+:sboblboblb:00000000:E60A:00000001:FFFFFFFF:Lipstick
+:sboblboblb:00000000:E345:00000005:FFFFFFFF:Stop the Baron
+:sboblboblb:60000000:0000:00000000:00000000:[ These 5 cheats will make a potion   ]
+:sboblboblb:60000000:0000:00000000:00000000:[ appear on the next screen. It will  ]
+:sboblboblb:60000000:0000:00000000:00000000:[ be of the type requested unless you ]
+:sboblboblb:60000000:0000:00000000:00000000:[ have earned a higher potion or you  ]
+:sboblboblb:60000000:0000:00000000:00000000:[ have fallen off the bottom of the   ]
+:sboblboblb:60000000:0000:00000000:00000000:[ screen since setting the cheat.     ]
+:sboblboblb:60000000:0000:00000000:00000000:[ Falling off the bottom will upgrade ]
+:sboblboblb:60000000:0000:00000000:00000000:[ the potion to the next one!         ]
+:sboblboblb:00000001:E5E7:0000000F:FFFFFFFF:Sunflower Potion(next screen)
+:sboblboblb:00000001:E5E7:00000010:FFFFFFFF:Flower Potion (next screen)
+:sboblboblb:00000001:E5E7:00000011:FFFFFFFF:Clover Potion (next screen)
+:sboblboblb:00000001:E5E7:00000012:FFFFFFFF:Rainbow Potion (next screen)
+:sboblboblb:00000001:E5E7:00000013:FFFFFFFF:Musical Potion (next screen)
+:sboblboblb:60000000:0000:00000000:00000000:[ These 2 cheats are useful when you  ]
+:sboblboblb:60000000:0000:00000000:00000000:[ get stuck on one screen. Use only   ]
+:sboblboblb:60000000:0000:00000000:00000000:[ one at a time.                      ]
+:sboblboblb:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
+:sboblboblb:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
 
 ; [ Space Bomber (ver. B) ]
 :sbomberb:00000000:6014381:00000003:FFFFFFFF:Infinite Lives PL1
@@ -203524,7 +203524,7 @@
 ;blueprntj=blueprnt
 ;bnjm=brubber=caractn
 ;bnzabros=bnzabrosj
-;boblbobl=bubbobr1=bublbob1=bublbobl=missb2~=bublbobr~=sboblbob
+;boblbobl=bublboblr1=bublbobl1=bublbobl=missb2~=bublboblr~=sboblboblb
 ;bodyslam=dumpmtmt
 ;boggy84~=(fastfred=flyboy=flyboyb)~=(jumpcoas=jumpcoat)
 ;bombbee~=(geebee=geebeeg)
