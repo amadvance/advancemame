@@ -2768,6 +2768,79 @@ ROM_END
 
 ROM_START( lockload )
 	ROM_REGION(0x400000, REGION_CPU1, 0 ) /* ARM 32 bit code */
+	ROM_LOAD32_BYTE( "nl-00-1.a6", 0x000002, 0x80000, CRC(7a39bf8d) SHA1(8b1a6407bab74b3960a243a6c04c0005a82126f1) )
+	ROM_LOAD32_BYTE( "nl-01-1.a8", 0x000000, 0x80000, CRC(d23afcb7) SHA1(de7b5bc936a87cc6511d588b0bf082bbf745581c) )
+	ROM_LOAD32_BYTE( "nl-02-1.d6", 0x000003, 0x80000, CRC(730e0168) SHA1(fdfa0d335c03c2c528326f90948e642f9ea43150) )
+	ROM_LOAD32_BYTE( "nl-03-1.d8", 0x000001, 0x80000, CRC(51a53ece) SHA1(ee2c8858844a47fa1e83c30c06d78cf49219dc33) )
+
+	ROM_REGION(0x10000, REGION_CPU2, 0 ) /* Sound CPU */
+	ROM_LOAD( "nm-06-.p22",  0x00000,  0x10000,  CRC(31d1c245) SHA1(326e35e7ebd8ea761d90e856c50d86512327f2a5) )
+
+	ROM_REGION( 0x020000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD16_BYTE( "nl-04-.a15",  0x00000,  0x10000,  CRC(f097b3d9) SHA1(5748de9a796afddd78dad7f5c184269ee533c51c) )	/* Encrypted tiles */
+	ROM_LOAD16_BYTE( "nl-05-.a17",  0x00001,  0x10000,  CRC(448fec1e) SHA1(9a107959621cbb3688fd3ad9a8320aa5584f7d13) )
+
+	ROM_REGION( 0x100000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "mbm-00.d15",  0x00000, 0x80000,  CRC(b97de8ff) SHA1(59508f7135af22c2ac89db78874b1e8a68c53434) )	/* Encrypted tiles */
+	ROM_LOAD( "mbm-01.d17",  0x80000, 0x80000,  CRC(6d4b8fa0) SHA1(56e2b9adb4d010ba2592eccba654a24141441141) )
+
+	ROM_REGION( 0x800000, REGION_GFX3, ROMREGION_DISPOSE )
+	ROM_LOAD( "mbm-02.b21",  0x000000, 0x40000,  CRC(e723019f) SHA1(15361d3e6db5707a7f0ead4254463c50163c864c) )	/* Encrypted tiles 0/4 */
+	ROM_CONTINUE(            0x200000, 0x40000 )	/* 2 bpp per 0x40000 chunk, 1/4 */
+	ROM_CONTINUE(            0x400000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x600000, 0x40000 )	/* 3/4 */
+	ROM_CONTINUE(            0x040000, 0x40000 )	/* Next block 2bpp 0/4 */
+	ROM_CONTINUE(            0x240000, 0x40000 )	/* 1/4 */
+	ROM_CONTINUE(            0x440000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x640000, 0x40000 )	/* 3/4 */
+	ROM_LOAD( "mbm-03.b22",  0x080000, 0x40000,  CRC(e0d09894) SHA1(be2faa81cf92b6fadfb2ec4ca2173157b05071ec) )	/* Encrypted tiles 0/4 */
+	ROM_CONTINUE(            0x280000, 0x40000 )	/* 2 bpp per 0x40000 chunk, 1/4 */
+	ROM_CONTINUE(            0x480000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x680000, 0x40000 )	/* 3/4 */
+	ROM_CONTINUE(            0x0c0000, 0x40000 )	/* Next block 2bpp 0/4 */
+	ROM_CONTINUE(            0x2c0000, 0x40000 )	/* 1/4 */
+	ROM_CONTINUE(            0x4c0000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x6c0000, 0x40000 )	/* 3/4 */
+	ROM_LOAD( "mbm-04.e21",  0x100000, 0x40000,  CRC(9e12466f) SHA1(51eaadfaf45d02d72b61052a606f97f36b3964fd) )	/* Encrypted tiles 0/4 */
+	ROM_CONTINUE(            0x300000, 0x40000 )	/* 2 bpp per 0x40000 chunk, 1/4 */
+	ROM_CONTINUE(            0x500000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x700000, 0x40000 )	/* 3/4 */
+	ROM_CONTINUE(            0x140000, 0x40000 )	/* Next block 2bpp 0/4 */
+	ROM_CONTINUE(            0x340000, 0x40000 )	/* 1/4 */
+	ROM_CONTINUE(            0x540000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x740000, 0x40000 )	/* 3/4 */
+	ROM_LOAD( "mbm-05.e22",  0x180000, 0x40000,  CRC(6ff02dc0) SHA1(5862e2189a09f963d5ec58ca4aa1c06210a3c7ef) )	/* Encrypted tiles 0/4 */
+	ROM_CONTINUE(            0x380000, 0x40000 )	/* 2 bpp per 0x40000 chunk, 1/4 */
+	ROM_CONTINUE(            0x580000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x780000, 0x40000 )	/* 3/4 */
+	ROM_CONTINUE(            0x1c0000, 0x40000 )	/* Next block 2bpp 0/4 */
+	ROM_CONTINUE(            0x3c0000, 0x40000 )	/* 1/4 */
+	ROM_CONTINUE(            0x5c0000, 0x40000 )	/* 2/4 */
+	ROM_CONTINUE(            0x7c0000, 0x40000 )	/* 3/4 */
+
+	ROM_REGION( 0x800000, REGION_GFX4, ROMREGION_DISPOSE )
+	ROM_LOAD32_BYTE( "mbm-08.a14",  0x000000, 0x100000,  CRC(5358a43b) SHA1(778637fc63a0957338c7da3adb2555ffada177c4) )
+	ROM_LOAD32_BYTE( "mbm-09.a16",  0x400000, 0x100000,  CRC(2cce162f) SHA1(db5795465a36971861e8fb7436db0805717ad101) )
+	ROM_LOAD32_BYTE( "mbm-10.a19",  0x000001, 0x100000,  CRC(232e1c91) SHA1(868d4eb4873ecc210cbb3a266cae0b6ad8f11add) )
+	ROM_LOAD32_BYTE( "mbm-11.a20",  0x400001, 0x100000,  CRC(8a2a2a9f) SHA1(d11e0ea2785e35123bc56a8f18ce22f58432b599) )
+	ROM_LOAD32_BYTE( "mbm-12.a21",  0x000002, 0x100000,  CRC(7d221d66) SHA1(25c9c20485e443969c0bf4d74c4211c3881dabcd) )
+	ROM_LOAD32_BYTE( "mbm-13.a22",  0x400002, 0x100000,  CRC(678b9052) SHA1(ae8fc921813e53e9dbc3960e772c1c4de94c22a7) )
+	ROM_LOAD32_BYTE( "mbm-14.a23",  0x000003, 0x100000,  CRC(5aaaf929) SHA1(5ee30db9b83db664d77e6b5e0988ce3366460df6) )
+	ROM_LOAD32_BYTE( "mbm-15.a25",  0x400003, 0x100000,  CRC(789ce7b1) SHA1(3fb390ce0620ce7a63f7f46eac1ff0eb8ed76d26) )
+
+	ROM_REGION( 0x100000, REGION_GFX5, ROMREGION_ERASE00 ) /* Video data - same as Dragongun, probably leftover from a conversion */
+
+	ROM_REGION(0x100000, REGION_SOUND1, 0 )
+	ROM_LOAD( "mbm-06.n17",  0x00000, 0x100000,  CRC(f34d5999) SHA1(265b5f4e8598bcf9183bf9bd95db69b01536acb2) )
+
+	ROM_REGION(0x80000, REGION_SOUND2, 0 )
+	ROM_LOAD( "mbm-07.n19",  0x00000, 0x80000,  CRC(414f3793) SHA1(ed5f63e57390d503193fd1e9f7294ae1da6d3539) )
+
+	ROM_REGION(0x80000, REGION_SOUND3, ROMREGION_ERASE00 )	/* mar-07.n19 of the Dragon Gun conversion is not present in this set, it's unused */
+ROM_END
+
+ROM_START( lockloadu )
+	ROM_REGION(0x400000, REGION_CPU1, 0 ) /* ARM 32 bit code */
 	ROM_LOAD32_BYTE( "nh-00-0.b5", 0x000002, 0x80000, CRC(b8a57164) SHA1(b700a08db2ad1aa1bf0a32635ffbd5d3f08713ee) )
 	ROM_LOAD32_BYTE( "nh-01-0.b8", 0x000000, 0x80000, CRC(e371ac50) SHA1(c448b54bc8962844b490994607b21b0c806d7714) )
 	ROM_LOAD32_BYTE( "nh-02-0.d5", 0x000003, 0x80000, CRC(3e361e82) SHA1(b5445d44f2a775c141fdc561d5489234c39445a4) )
@@ -3348,7 +3421,8 @@ GAME( 1993, fghthist, 0,        fghthsta, fghthist, fghthist, ROT0, "Data East C
 GAME( 1993, fghthista, fghthist, fghthist, fghthist, fghthist, ROT0, "Data East Corporation", "Fighter's History (World ver 43-07, DE-0380-2 PCB)", 0 )
 GAME( 1993, fghthistuc, fghthist, fghthist, fghthist, fghthist, ROT0, "Data East Corporation", "Fighter's History (US ver 42-03, DE-0380-2 PCB)", 0 )
 GAME( 1993, fghthistub, fghthist, fghthsta, fghthist, fghthist, ROT0, "Data East Corporation", "Fighter's History (US ver 42-05, DE-0395-1 PCB)", 0 )
-GAME( 1994, lockload, 0,        lockload, lockload, lockload, ROT0, "Data East Corporation", "Locked 'n Loaded (US)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
+GAME( 1994, lockload, 0,        lockload, lockload, lockload, ROT0, "Data East Corporation", "Locked 'n Loaded (World)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
+GAME( 1994, lockloadu, lockload, lockload, lockload, lockload, ROT0, "Data East Corporation", "Locked 'n Loaded (US, Dragon Gun conversion)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
 GAME( 1994, tattass,  0,        tattass,  tattass,  tattass,  ROT0, "Data East Pinball",     "Tattoo Assassins (US prototype, Mar 14 1995)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1994, tattasso, tattass,  tattass,  tattass,  tattass,  ROT0, "Data East Pinball",     "Tattoo Assassins (US prototype, Mar 14 1995, older sound)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1994, tattassa, tattass,  tattass,  tattass,  tattass,  ROT0, "Data East Pinball",     "Tattoo Assassins (Asia Prototype)", GAME_IMPERFECT_GRAPHICS )
