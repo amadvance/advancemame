@@ -64928,21 +64928,21 @@
 :hardhead:00000000:C1B5:00000004:FFFFFFFF:Infinite Energy PL2
 :hardhead:00000000:C1B6:00000003:FFFFFFFF:Normal Invincibility PL2
 
-; [ Hard Head (bootleg) ]
-:hardhedb:00000000:C040:00000099:FFFFFFFF:Infinite Credits
-:hardhedb:00000000:C025:0000005A:FFFFFFFF:Infinite Time
-:hardhedb:00010000:C026:00000009:FFFFFFFF:Infinite Time (2/2)
-:hardhedb:20800000:4BB8:000000C9:FFFFFFFF:Invincibility against bosses
-:hardhedb:00001301:C108:0000000F:FFFFFFFF:Select starting stage:You should enable this cheat on the Press START button screen, ie. after credits have been inserted!
-:hardhedb:00000303:C108:0000000F:FFFFFFFF:Select next stage
-:hardhedb:60000000:0000:00000000:00000000:[See the Dip Switch Menu to enable an ]
-:hardhedb:60000000:0000:00000000:00000000:[alternate Invincibility cheat.       ]
-:hardhedb:00000000:C104:00000005:FFFFFFFF:Infinite Lives PL1
-:hardhedb:00000000:C135:00000004:FFFFFFFF:Infinite Energy PL1
-:hardhedb:00000000:C136:00000003:FFFFFFFF:Normal Invincibility PL1
-:hardhedb:00000000:C184:00000005:FFFFFFFF:Infinite Lives PL2
-:hardhedb:00000000:C1B5:00000004:FFFFFFFF:Infinite Energy PL2
-:hardhedb:00000000:C1B6:00000003:FFFFFFFF:Normal Invincibility PL2
+; [ Hard Head (bootleg, set 1) ]
+:hardheadb:00000000:C040:00000099:FFFFFFFF:Infinite Credits
+:hardheadb:00000000:C025:0000005A:FFFFFFFF:Infinite Time
+:hardheadb:00010000:C026:00000009:FFFFFFFF:Infinite Time (2/2)
+:hardheadb:20800000:4BB8:000000C9:FFFFFFFF:Invincibility against bosses
+:hardheadb:00001301:C108:0000000F:FFFFFFFF:Select starting stage:You should enable this cheat on the Press START button screen, ie. after credits have been inserted!
+:hardheadb:00000303:C108:0000000F:FFFFFFFF:Select next stage
+:hardheadb:60000000:0000:00000000:00000000:[See the Dip Switch Menu to enable an ]
+:hardheadb:60000000:0000:00000000:00000000:[alternate Invincibility cheat.       ]
+:hardheadb:00000000:C104:00000005:FFFFFFFF:Infinite Lives PL1
+:hardheadb:00000000:C135:00000004:FFFFFFFF:Infinite Energy PL1
+:hardheadb:00000000:C136:00000003:FFFFFFFF:Normal Invincibility PL1
+:hardheadb:00000000:C184:00000005:FFFFFFFF:Infinite Lives PL2
+:hardheadb:00000000:C1B5:00000004:FFFFFFFF:Infinite Energy PL2
+:hardheadb:00000000:C1B6:00000003:FFFFFFFF:Normal Invincibility PL2
 
 ; [ Hard Yardage (v1.20) ]
 :hardyard:00000000:4048:00000001:FFFFFFFF:Infinite Time
@@ -138855,7 +138855,7 @@
 :popspops:00000000:C0211:00000004:FFFFFFFF:Infinite Lives PL1
 :popspops:00000000:C0213:00000004:FFFFFFFF:Infinite Lives PL2
 
-; [ Popper (Hard Head bootleg) ]
+; [ Popper (bootleg of Hard Head) ]
 :pop_hh:00000000:C040:00000099:FFFFFFFF:Infinite Credits
 :pop_hh:00000000:C025:0000005A:FFFFFFFF:Infinite Time
 :pop_hh:00010000:C026:00000009:FFFFFFFF:Infinite Time (2/2)
@@ -203915,7 +203915,7 @@
 ;hangon=shangonle=shangon=shangon1=shangon2=shangon3!shangupb
 ;harddrivb5=harddrivb6~harddrivc1~strtdriv
 ;harddunkj=harddunk
-;hardhead=hardhedb=pop_hh
+;hardhead=hardheadb=pop_hh
 ;hardyard=hardyard10
 ;hbarrel=hbarrelua
 ;hcastle=hcastleo=hcastlej=hcastljo
