@@ -2815,8 +2815,9 @@ magspot:
 
 ;********retofinv.c
 retofinv:
-retofin2:
-retofin1:
+retofinvb:
+retofinvb2:
+retofinvb1:
 0:9980:23:00:54
 0:990f:3:00:00
 
