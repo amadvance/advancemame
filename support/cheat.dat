@@ -179038,7 +179038,7 @@
 :superinv:00010001:2235:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (54/55)
 :superinv:00010001:2236:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (55/55)
 
-; [ Superman ]
+; [ Superman (World) ]
 :superman:00000000:F012B7:00000009:FFFFFFFF:Infinite Lives PL1
 :superman:00000000:F012B5:00000014:FFFFFFFF:Infinite Energy PL1
 :superman:00000000:F01291:00000078:FFFFFFFF:Invincibility PL1
@@ -179261,30 +179261,30 @@
 :suprloco:00000000:FA0F:00000000:FFFFFFFF:Invincibility
 
 ; [ Superman (Japan) ]
-:suprmanj:00000000:F012B7:00000009:FFFFFFFF:Infinite Lives PL1
-:suprmanj:00000000:F012B5:00000014:FFFFFFFF:Infinite Energy PL1
-:suprmanj:00000000:F01291:00000078:FFFFFFFF:Invincibility PL1
-:suprmanj:00000000:F012BB:0000000A:FFFFFFFF:Infinite yellow diamonds PL1
-:suprmanj:00000000:F010B7:00000009:FFFFFFFF:Infinite Lives PL2
-:suprmanj:00000000:F010B5:00000014:FFFFFFFF:Infinite Energy PL2
-:suprmanj:00000000:F01091:00000078:FFFFFFFF:Invincibility PL2
-:suprmanj:00000000:F010BB:0000000A:FFFFFFFF:Infinite yellow diamonds PL2
-:suprmanj:00000000:F02C09:00000000:FFFFFFFF:One hit for helicos
-:suprmanj:00010000:F03D0B:00000000:FFFFFFFF:One hit for helicos (2/4)
-:suprmanj:00010000:F03E4B:00000000:FFFFFFFF:One hit for helicos (3/4)
-:suprmanj:00010000:F03D8B:00000000:FFFFFFFF:One hit for helicos (4/4)
-:suprmanj:00000001:F00A76:00000000:FFFFFFFF:One hit for boss 1
-:suprmanj:00010001:F00A77:00000000:FFFFFFFF:One hit for boss 1 (2/2)
-:suprmanj:00000001:F00A72:00000000:FFFFFFFF:One hit for boss 2
-:suprmanj:00010001:F00A73:00000000:FFFFFFFF:One hit for boss 2 (2/2)
-:suprmanj:00000001:F00A5A:00000000:FFFFFFFF:One hit for boss 3
-:suprmanj:00010001:F00A5B:00000000:FFFFFFFF:One hit for boss 3 (2/2)
-:suprmanj:00000001:F00A6A:00000000:FFFFFFFF:One hit for boss 4
-:suprmanj:00010001:F00A6B:00000000:FFFFFFFF:One hit for boss 4 (2/2)
-:suprmanj:00000001:F00A6A:00000000:FFFFFFFF:One hit for boss 5a
-:suprmanj:00010001:F00A6B:00000000:FFFFFFFF:One hit for boss 5a (2/2)
-:suprmanj:00000001:F00A5F:00000000:FFFFFFFF:One hit for boss 5b
-:suprmanj:00010001:F00A67:00000000:FFFFFFFF:One hit for boss 5b (2/2)
+:supermanj:00000000:F012B7:00000009:FFFFFFFF:Infinite Lives PL1
+:supermanj:00000000:F012B5:00000014:FFFFFFFF:Infinite Energy PL1
+:supermanj:00000000:F01291:00000078:FFFFFFFF:Invincibility PL1
+:supermanj:00000000:F012BB:0000000A:FFFFFFFF:Infinite yellow diamonds PL1
+:supermanj:00000000:F010B7:00000009:FFFFFFFF:Infinite Lives PL2
+:supermanj:00000000:F010B5:00000014:FFFFFFFF:Infinite Energy PL2
+:supermanj:00000000:F01091:00000078:FFFFFFFF:Invincibility PL2
+:supermanj:00000000:F010BB:0000000A:FFFFFFFF:Infinite yellow diamonds PL2
+:supermanj:00000000:F02C09:00000000:FFFFFFFF:One hit for helicos
+:supermanj:00010000:F03D0B:00000000:FFFFFFFF:One hit for helicos (2/4)
+:supermanj:00010000:F03E4B:00000000:FFFFFFFF:One hit for helicos (3/4)
+:supermanj:00010000:F03D8B:00000000:FFFFFFFF:One hit for helicos (4/4)
+:supermanj:00000001:F00A76:00000000:FFFFFFFF:One hit for boss 1
+:supermanj:00010001:F00A77:00000000:FFFFFFFF:One hit for boss 1 (2/2)
+:supermanj:00000001:F00A72:00000000:FFFFFFFF:One hit for boss 2
+:supermanj:00010001:F00A73:00000000:FFFFFFFF:One hit for boss 2 (2/2)
+:supermanj:00000001:F00A5A:00000000:FFFFFFFF:One hit for boss 3
+:supermanj:00010001:F00A5B:00000000:FFFFFFFF:One hit for boss 3 (2/2)
+:supermanj:00000001:F00A6A:00000000:FFFFFFFF:One hit for boss 4
+:supermanj:00010001:F00A6B:00000000:FFFFFFFF:One hit for boss 4 (2/2)
+:supermanj:00000001:F00A6A:00000000:FFFFFFFF:One hit for boss 5a
+:supermanj:00010001:F00A6B:00000000:FFFFFFFF:One hit for boss 5a (2/2)
+:supermanj:00000001:F00A5F:00000000:FFFFFFFF:One hit for boss 5b
+:supermanj:00010001:F00A67:00000000:FFFFFFFF:One hit for boss 5b (2/2)
 
 ; [ Super Missile Attack (for rev 1) ]
 :suprmatk:000000A0:00A0:0000000B:FFFFFFFF:Infinite shots (Left)
@@ -204474,7 +204474,7 @@
 ;strnskil=guiness
 ;stunrun2e=stunrun3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
 ;supbtime=supbtimej
-;superman=suprmanj
+;superman=supermanj
 ;superpac=superpcm
 ;superx=superxm
 ;suprridr~=timelimt
