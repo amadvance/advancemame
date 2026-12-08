@@ -1726,7 +1726,7 @@ const game_driver * const drivers[] =
 	DRIVER( ssrj )		/* A40 (c) 1985 Taito Corporation */
 	DRIVER( bigevglf )	/* A67 (c) 1986 Taito America Corporation (US) */
 	DRIVER( flstory )	/* A45 (c) 1985 Taito Corporation */
-	DRIVER( flstoryj )	/* A45 (c) 1985 Taito Corporation (Japan) */
+	DRIVER( flstoryo )	/* A45 (c) 1985 Taito Corporation (Japan) */
 	DRIVER( onna34ro )	/* A52 (c) 1985 Taito Corporation (Japan) */
 	DRIVER( onna34ra )	/* A52 (c) 1985 Taito Corporation (Japan) */
 	DRIVER( victnine )	/* A16 (c) 1985 Taito Corporation (Japan) */
