@@ -2743,6 +2743,20 @@
 :exvania:00000000:00C3CC:00000040:FFFFFFFF:Always have a Fast Speed PL4
 :exvania:00000000:00C3CC:00000001:FFFFFFFF:Always have a Slow Speed PL4
 
+; [ Fire Trap (US, rev A) ]
+:firetrap:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
+:firetrap:00000000:C149:0000009A:FFFFFFFF:Infinite Time PL1
+:firetrap:00000000:C151:00000008:FFFFFFFF:Infinite Lives PL2
+:firetrap:00000000:C157:0000009A:FFFFFFFF:Infinite Time PL2
+:firetrap:00000000:C145:00000002:FFFFFFFF:3-Way Powerup
+
+; [ Fire Trap (Japan bootleg) ]
+:firetrapbl:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
+:firetrapbl:00000000:C149:0000009A:FFFFFFFF:Infinite Time PL1
+:firetrapbl:00000000:C151:00000008:FFFFFFFF:Infinite Lives PL2
+:firetrapbl:00000000:C157:0000009A:FFFFFFFF:Infinite Time PL2
+:firetrapbl:00000000:C145:00000002:FFFFFFFF:3-Way Powerup
+
 ; [ Cosmo Police Galivan (12/26/1985) ]
 :galivan:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
 :galivan:00000000:E285:00000009:FFFFFFFF:Infinite Lives PL2
@@ -46580,20 +46594,6 @@
 :fireshrk:00000001:0C1743:00000000:FFFFFFFF:Get Normal Weapon Now! PL2
 :fireshrk:00000001:0C1743:00000008:FFFFFFFF:Get Laser Weapon Now! PL2
 :fireshrk:00000001:0C1743:00000010:FFFFFFFF:Get Fire Weapon Now! PL2
-
-; [ Fire Trap (Japan bootleg) ]
-:firetpbl:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
-:firetpbl:00000000:C149:0000009A:FFFFFFFF:Infinite Time PL1
-:firetpbl:00000000:C151:00000008:FFFFFFFF:Infinite Lives PL2
-:firetpbl:00000000:C157:0000009A:FFFFFFFF:Infinite Time PL2
-:firetpbl:00000000:C145:00000002:FFFFFFFF:3-Way Powerup
-
-; [ Fire Trap (US) ]
-:firetrap:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
-:firetrap:00000000:C149:0000009A:FFFFFFFF:Infinite Time PL1
-:firetrap:00000000:C151:00000008:FFFFFFFF:Infinite Lives PL2
-:firetrap:00000000:C157:0000009A:FFFFFFFF:Infinite Time PL2
-:firetrap:00000000:C145:00000002:FFFFFFFF:3-Way Powerup
 
 ; [ Fire Truck ]
 :firetrk:00000000:0039:00000099:FFFFFFFF:Infinite Fuel
@@ -204049,7 +204049,7 @@
 ;finalizb=finalizr
 ;firehawk=spec2k
 ;fireshrk~=samesame2~samesame
-;firetpbl=firetrap
+;firetrapbl=firetrap=firetrapa
 ;fitter=roundup
 ;fixeighb=fixeight
 ;flamegunj=flamegun
