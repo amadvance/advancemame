@@ -7442,6 +7442,7 @@ const game_driver * const drivers[] =
 	DRIVER( route16b )	/* (c) 1981 Tehkan/Sun + Centuri license */
 	DRIVER( route16bl )	/* bootleg */
 	DRIVER( routex )	/* bootleg */
+	DRIVER( jongpute )	/* Taito */
 	DRIVER( ttmahjng )	/* Taito */
 	DRIVER( runaways )	/* (c) 1979 Sun Electronics */
 	DRIVER( dai3wksi )	/* (c) 1979 Sun Electronics */
