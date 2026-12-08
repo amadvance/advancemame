@@ -8063,6 +8063,7 @@ const game_driver * const drivers[] =
 	DRIVER( apache3 )	/* (c) 1988 */
 	DRIVER( roundup5 )	/* (c) 1989 */
 	DRIVER( cyclwarr )	/* (c) 1991 */
+	DRIVER( cyclwarra )	/* (c) 1991 */
 	DRIVER( bigfight )	/* (c) 1992 */
 
 	/* E.F.O. */
