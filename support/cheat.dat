@@ -52756,10 +52756,10 @@
 :eggs:00000000:005F:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Egg Venture (Release 7) ]
-:eggvent7:00000000:000680C6:00000005:FFFFFFFF:Infinite Lives PL1
-:eggvent7:00000000:000680B8:00000063:FFFFFFFF:Always have 99 hits PL1
-:eggvent7:00000000:000680C8:00000005:FFFFFFFF:Infinite Lives PL2
-:eggvent7:00000000:000680BA:00000063:FFFFFFFF:Always have 99 hits PL2
+:eggventr7:00000000:000680C6:00000005:FFFFFFFF:Infinite Lives PL1
+:eggventr7:00000000:000680B8:00000063:FFFFFFFF:Always have 99 hits PL1
+:eggventr7:00000000:000680C8:00000005:FFFFFFFF:Infinite Lives PL2
+:eggventr7:00000000:000680BA:00000063:FFFFFFFF:Always have 99 hits PL2
 
 ; [ Egg Venture (Release 10) ]
 :eggventr:00000000:000680C6:00000005:FFFFFFFF:Infinite Lives PL1
@@ -203752,7 +203752,7 @@
 ;edrandy=edrandy2=edrandyj
 ;eggor=eyes=eyes2=eyeszac
 ;eggs=scregg
-;eggvent7=eggventr=eggvntdx
+;eggventr7=eggventr=eggvntdx
 ;ehrgeiz=ehrgeizua
 ;elecyoy2=elecyoyo
 ;elevatorb=elevator
