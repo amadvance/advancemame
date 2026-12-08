@@ -196448,7 +196448,7 @@
 :whizz:00010000:F410:00000003:FFFFFFFF:Front & Side Shot
 :whizz:00010000:F410:00000004:FFFFFFFF:5 Way
 
-; [ Who Dunit (version 8.0) ]
+; [ Who Dunit (version 9.0) ]
 :whodunit:00000000:3317:00000000:FFFFFFFF:No time between bullets
 :whodunit:00000000:3347:00000003:FFFFFFFF:Infinite Lives PL1
 :whodunit:00000000:3369:00000003:FFFFFFFF:Infinite Lives PL2
