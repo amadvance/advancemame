@@ -139260,21 +139260,21 @@
 :primrag2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Premier Soccer (ver JAB) ]
-:prmrsocj:00000000:100D05:00000009:FFFFFFFF:Infinite Credits
-:prmrsocj:00000000:1001BB:0000005F:FFFFFFFF:Infinite Time
-:prmrsocj:00010000:1001BA:000000EA:FFFFFFFF:Infinite Time (2/2)
-:prmrsocj:00000001:1001BB:00000000:FFFFFFFF:Finish this Half Now!
-:prmrsocj:00010001:1001BA:00000000:FFFFFFFF:Finish this Half Now! (2/2)
-:prmrsocj:00000000:1001BC:00000000:FFFFFFFF:Score always 0 PL1
-:prmrsocj:00000000:1001BC:00000063:FFFFFFFF:Score always 99 PL1
-:prmrsocj:00000001:1001BC:00000000:FFFFFFFF:Set score = 0 Now! PL1
-:prmrsocj:00000001:1001BC:00000032:FFFFFFFF:Set score = 50 Now! PL1
-:prmrsocj:00000101:1001BC:00000063:FFFFFFFF:Select score Now! PL1
-:prmrsocj:00000000:1001BD:00000000:FFFFFFFF:Score always = 0 PL2
-:prmrsocj:00000000:1001BD:00000063:FFFFFFFF:Score always = 99 PL2
-:prmrsocj:00000001:1001BD:00000000:FFFFFFFF:Set score = 0 Now! PL2
-:prmrsocj:00000001:1001BD:00000032:FFFFFFFF:Set score = 50 Now! PL2
-:prmrsocj:00000101:1001BD:00000063:FFFFFFFF:Select score Now! PL2
+:prmrsocrj:00000000:100D05:00000009:FFFFFFFF:Infinite Credits
+:prmrsocrj:00000000:1001BB:0000005F:FFFFFFFF:Infinite Time
+:prmrsocrj:00010000:1001BA:000000EA:FFFFFFFF:Infinite Time (2/2)
+:prmrsocrj:00000001:1001BB:00000000:FFFFFFFF:Finish this Half Now!
+:prmrsocrj:00010001:1001BA:00000000:FFFFFFFF:Finish this Half Now! (2/2)
+:prmrsocrj:00000000:1001BC:00000000:FFFFFFFF:Score always 0 PL1
+:prmrsocrj:00000000:1001BC:00000063:FFFFFFFF:Score always 99 PL1
+:prmrsocrj:00000001:1001BC:00000000:FFFFFFFF:Set score = 0 Now! PL1
+:prmrsocrj:00000001:1001BC:00000032:FFFFFFFF:Set score = 50 Now! PL1
+:prmrsocrj:00000101:1001BC:00000063:FFFFFFFF:Select score Now! PL1
+:prmrsocrj:00000000:1001BD:00000000:FFFFFFFF:Score always = 0 PL2
+:prmrsocrj:00000000:1001BD:00000063:FFFFFFFF:Score always = 99 PL2
+:prmrsocrj:00000001:1001BD:00000000:FFFFFFFF:Set score = 0 Now! PL2
+:prmrsocrj:00000001:1001BD:00000032:FFFFFFFF:Set score = 50 Now! PL2
+:prmrsocrj:00000101:1001BD:00000063:FFFFFFFF:Select score Now! PL2
 
 ; [ Premier Soccer (ver EAB) ]
 :prmrsocr:00000000:100D05:00000009:FFFFFFFF:Infinite Credits
@@ -204251,7 +204251,7 @@
 ;powerbal~powerbals
 ;powerinsa=powerinsb=powerins
 ;primrage20~primrage=primrageo
-;prmrsocj=prmrsocr
+;prmrsocrj=prmrsocr
 ;prmtmfgto=prmtmfgt=trstar=trstarj=trstaro=trstaroj
 ;progear=progearu=progeara=progearj
 ;promutra=promutrb=promutrv    (unchecked relationship)
