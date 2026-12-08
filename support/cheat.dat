@@ -151338,11 +151338,11 @@
 :scorpiona:00000000:41EB:00000002:00000002:Rapid Fire - Shot
 :scorpiona:00000000:41EB:00000008:00000008:Rapid Fire - Missile
 
-; [ Section Z (set 2) ]
-:sctionza:00000000:CDA0:0000000B:FFFFFFFF:Infinite Lives
-:sctionza:00000000:C100:000000FF:FFFFFFFF:Invincibility
-:sctionza:00000000:C08F:00000004:FFFFFFFF:Maximum Power
-:sctionza:00000000:C10F:00000003:FFFFFFFF:Maximum Speed
+; [ Section Z (Japan, rev. A) ]
+:sectionza:00000000:CDA0:0000000B:FFFFFFFF:Infinite Lives
+:sectionza:00000000:C100:000000FF:FFFFFFFF:Invincibility
+:sectionza:00000000:C08F:00000004:FFFFFFFF:Maximum Power
+:sectionza:00000000:C10F:00000003:FFFFFFFF:Maximum Speed
 
 ; [ Scud Race (Australia) ]
 :scud:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -152030,7 +152030,7 @@
 :secretag:00010001:3053C4:00000007:FFFFFFFF:Scene 7 (Sea)
 :secretag:00010001:3053C4:00000008:FFFFFFFF:Scene 8
 
-; [ Section Z (set 1) ]
+; [ Section Z (US) ]
 :sectionz:00000000:CDA0:0000000B:FFFFFFFF:Infinite Lives
 :sectionz:00000000:C100:000000FF:FFFFFFFF:Invincibility
 :sectionz:00000000:C08F:00000004:FFFFFFFF:Maximum Power
@@ -204367,7 +204367,7 @@
 ;scion=scionc
 ;scontra=scontraj
 ;scorpion=scorpionmc=scorpiona
-;sctionza=sectionz
+;sectionza=sectionz
 ;scud~scudau~scudplus    (unchecked relationship - make machine single/standalone to play)
 ;searchar=searcharj=searcharu
 ;secretab=secretag=slyspy3=slyspy2
