@@ -124568,25 +124568,25 @@
 :mysticri:81010000:E8A72:00000000:000E0076:Rapid Fire - Special PL2 (2/2)
 
 ; [ Mysterious Stones - Dr. Kick in Adventure ]
-:myststno:00000000:0040:00000000:FFFFFFFF:Infinite Time
-:myststno:00000000:0031:00000006:FFFFFFFF:Infinite Lives
-:myststno:20800000:B8F5:000000B0:FFFFFFFF:Invincibility
-:myststno:20810000:B8F6:00000016:FFFFFFFF:Invincibility (02/17):Note the enemies may change on other levels the cheats are still good but the descriptions may differ
-:myststno:20810000:C00B:000000B0:FFFFFFFF:Invincibility (03/17):Parts 1 + 2 sorts out the  dragon man with sword
-:myststno:20810000:C00C:0000000C:FFFFFFFF:Invincibility (04/17):Parts 3 + 4 sorts out the balls
-:myststno:20810000:C69E:000000B0:FFFFFFFF:Invincibility (05/17)
-:myststno:20810000:C69F:0000000C:FFFFFFFF:Invincibility (06/17):Parts 5 + 6 sorts out the skulls
-:myststno:20810000:D87D:000000B0:FFFFFFFF:Invincibility (07/17)
-:myststno:20810000:D87E:00000009:FFFFFFFF:Invincibility (08/17):Parts 7 + 8 sorts out the grim reaper
-:myststno:20810000:A0FC:00000097:FFFFFFFF:Invincibility (09/17)
-:myststno:20810000:A0FD:000000A0:FFFFFFFF:Invincibility (10/17):Parts 9 + 10 sorts out the lava pit
-:myststno:20810000:BE05:000000B0:FFFFFFFF:Invincibility (11/17)
-:myststno:20810000:BE06:00000011:FFFFFFFF:Invincibility (12/17):Parts 11 + 12 sorts out the dragon man ON FIRE
-:myststno:20810000:5805:00000090:FFFFFFFF:Invincibility (13/17)
-:myststno:20810000:5806:00000012:FFFFFFFF:Invincibility (14/17):Parts 13 + 14 sorts out the crocodiles outside
-:myststno:20810000:A10A:00000097:FFFFFFFF:Invincibility (15/17)
-:myststno:20810000:A10B:000000A0:FFFFFFFF:Invincibility (16/17):Parts 15 + 16 sorts out the small fires
-:myststno:20810000:4EF4:000000A5:FFFFFFFF:Invincibility (17/17):Part 18 stops you being bounced by rebounding objects
+:myststono:00000000:0040:00000000:FFFFFFFF:Infinite Time
+:myststono:00000000:0031:00000006:FFFFFFFF:Infinite Lives
+:myststono:20800000:B8F5:000000B0:FFFFFFFF:Invincibility
+:myststono:20810000:B8F6:00000016:FFFFFFFF:Invincibility (02/17):Note the enemies may change on other levels the cheats are still good but the descriptions may differ
+:myststono:20810000:C00B:000000B0:FFFFFFFF:Invincibility (03/17):Parts 1 + 2 sorts out the  dragon man with sword
+:myststono:20810000:C00C:0000000C:FFFFFFFF:Invincibility (04/17):Parts 3 + 4 sorts out the balls
+:myststono:20810000:C69E:000000B0:FFFFFFFF:Invincibility (05/17)
+:myststono:20810000:C69F:0000000C:FFFFFFFF:Invincibility (06/17):Parts 5 + 6 sorts out the skulls
+:myststono:20810000:D87D:000000B0:FFFFFFFF:Invincibility (07/17)
+:myststono:20810000:D87E:00000009:FFFFFFFF:Invincibility (08/17):Parts 7 + 8 sorts out the grim reaper
+:myststono:20810000:A0FC:00000097:FFFFFFFF:Invincibility (09/17)
+:myststono:20810000:A0FD:000000A0:FFFFFFFF:Invincibility (10/17):Parts 9 + 10 sorts out the lava pit
+:myststono:20810000:BE05:000000B0:FFFFFFFF:Invincibility (11/17)
+:myststono:20810000:BE06:00000011:FFFFFFFF:Invincibility (12/17):Parts 11 + 12 sorts out the dragon man ON FIRE
+:myststono:20810000:5805:00000090:FFFFFFFF:Invincibility (13/17)
+:myststono:20810000:5806:00000012:FFFFFFFF:Invincibility (14/17):Parts 13 + 14 sorts out the crocodiles outside
+:myststono:20810000:A10A:00000097:FFFFFFFF:Invincibility (15/17)
+:myststono:20810000:A10B:000000A0:FFFFFFFF:Invincibility (16/17):Parts 15 + 16 sorts out the small fires
+:myststono:20810000:4EF4:000000A5:FFFFFFFF:Invincibility (17/17):Part 18 stops you being bounced by rebounding objects
 
 ; [ Mysterious Stones - Dr. John's Adventure ]
 :mystston:00000000:0040:00000000:FFFFFFFF:Infinite Time
@@ -204145,7 +204145,7 @@
 ;mwalk=mwalkbl=mwalkj=mwalku
 ;myhero=myherok=sscandal
 ;myqbert=qbertjp~=sqbert
-;myststno~=mystston (ROM indicates most locations are different)
+;myststono~=mystston (ROM indicates most locations are different)
 ;mystwarr=mystwaru
 ;narc=narc3
 ;nastar=nastarw=rastsag2
