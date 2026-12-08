@@ -80731,26 +80731,26 @@
 :knckhead:00000001:001CDD:00000000:FFFFFFFF:Drain all Energy Now! PL4
 
 ; [ Knuckle Heads (Japan) ]
-:knckhedj:00000000:007E24:0000000D:FFFFFFFF:Infinite Time
-:knckhedj:00010000:007E25:000000AB:FFFFFFFF:Infinite Time (2/2)
-:knckhedj:00000001:007E24:00000000:FFFFFFFF:Finish this Round Now!
-:knckhedj:00010001:007E25:00000000:FFFFFFFF:Finish this Round Now! (2/2)
-:knckhedj:60000000:000000:00000000:00000000:[ NOTE! The cheats are different if the   ]
-:knckhedj:60000000:000000:00000000:00000000:[ game has a 2 player or 4 player maximum ]
-:knckhedj:60000000:000000:00000000:00000000:[ These are for the 2 Player Maximum Game ]
-:knckhedj:00000000:0011F5:00000063:FFFFFFFF:Infinite Energy PL1
-:knckhedj:00000001:0011F5:00000000:FFFFFFFF:Drain all Energy Now! PL1
-:knckhedj:00000000:0014AF:00000063:FFFFFFFF:Infinite Energy PL2
-:knckhedj:00000001:0014AF:00000000:FFFFFFFF:Drain all Energy Now! PL2
-:knckhedj:60000000:000000:00000000:00000000:[ These are for the 4 Player Maximum Game ]
-:knckhedj:00000000:002251:00000063:FFFFFFFF:Infinite Energy PL1
-:knckhedj:00000001:002251:00000000:FFFFFFFF:Drain all Energy Now! PL1
-:knckhedj:00000000:0014AF:00000063:FFFFFFFF:Infinite Energy PL2
-:knckhedj:00000001:0014AF:00000000:FFFFFFFF:Drain all Energy Now! PL2
-:knckhedj:00000000:0011F5:00000063:FFFFFFFF:Infinite Energy PL3
-:knckhedj:00000001:0011F5:00000000:FFFFFFFF:Drain all Energy Now! PL3
-:knckhedj:00000000:001CDD:00000063:FFFFFFFF:Infinite Energy PL4
-:knckhedj:00000001:001CDD:00000000:FFFFFFFF:Drain all Energy Now! PL4
+:knckheadj:00000000:007E24:0000000D:FFFFFFFF:Infinite Time
+:knckheadj:00010000:007E25:000000AB:FFFFFFFF:Infinite Time (2/2)
+:knckheadj:00000001:007E24:00000000:FFFFFFFF:Finish this Round Now!
+:knckheadj:00010001:007E25:00000000:FFFFFFFF:Finish this Round Now! (2/2)
+:knckheadj:60000000:000000:00000000:00000000:[ NOTE! The cheats are different if the   ]
+:knckheadj:60000000:000000:00000000:00000000:[ game has a 2 player or 4 player maximum ]
+:knckheadj:60000000:000000:00000000:00000000:[ These are for the 2 Player Maximum Game ]
+:knckheadj:00000000:0011F5:00000063:FFFFFFFF:Infinite Energy PL1
+:knckheadj:00000001:0011F5:00000000:FFFFFFFF:Drain all Energy Now! PL1
+:knckheadj:00000000:0014AF:00000063:FFFFFFFF:Infinite Energy PL2
+:knckheadj:00000001:0014AF:00000000:FFFFFFFF:Drain all Energy Now! PL2
+:knckheadj:60000000:000000:00000000:00000000:[ These are for the 4 Player Maximum Game ]
+:knckheadj:00000000:002251:00000063:FFFFFFFF:Infinite Energy PL1
+:knckheadj:00000001:002251:00000000:FFFFFFFF:Drain all Energy Now! PL1
+:knckheadj:00000000:0014AF:00000063:FFFFFFFF:Infinite Energy PL2
+:knckheadj:00000001:0014AF:00000000:FFFFFFFF:Drain all Energy Now! PL2
+:knckheadj:00000000:0011F5:00000063:FFFFFFFF:Infinite Energy PL3
+:knckheadj:00000001:0011F5:00000000:FFFFFFFF:Drain all Energy Now! PL3
+:knckheadj:00000000:001CDD:00000063:FFFFFFFF:Infinite Energy PL4
+:knckheadj:00000001:001CDD:00000000:FFFFFFFF:Drain all Energy Now! PL4
 
 ; [ Knuckle Joe (set 1) ]
 :kncljoe:00000000:F000:00000099:FFFFFFFF:Infinite Credits
@@ -203999,7 +203999,7 @@
 ;kinst=kinst13=kinst14
 ;kittenk=nyanpani
 ;klax~klax2=klax3=klaxd=klaxj~(klaxp1=klaxp2)
-;knckhead=knckhedj
+;knckhead=knckheadj
 ;knights=knightsj=knightsu
 ;kod=kodr1=kodb=kodj=kodu
 ;kof95=kof95h
