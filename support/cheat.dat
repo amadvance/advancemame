@@ -51011,33 +51011,33 @@
 :dondenmj:00010000:700D:00000005:FFFFFFFF:Always winning hand (13/14)
 :dondenmj:00010000:700E:00000005:FFFFFFFF:Always winning hand (14/14)
 
-; [ Don Doko Don (Japan) ]
-:dondokdj:00000000:1028C7:00000009:FFFFFFFF:Infinite Credits
-:dondokdj:00001301:105B3B:00000031:FFFFFFFF:Select starting round:You should enable this cheat on the press 1 or 2 player button screen,  ie. after credits have been inserted!
-:dondokdj:00000303:105B3B:00000031:FFFFFFFF:Select next round
-:dondokdj:00000000:1084C6:000000FF:FFFFFFFF:Infinite Lives PL1
-:dondokdj:00000000:1084E7:00000010:FFFFFFFF:Always have Max Power PL1
-:dondokdj:00000000:1084B0:00000008:00000008:Invincibility "ON" PL1
-:dondokdj:00000001:1084B0:00000000:00000008:Invincibility "OFF" PL1
-:dondokdj:00000000:108504:000000FF:FFFFFFFF:Infinite Lives PL2
-:dondokdj:00000000:108525:00000010:FFFFFFFF:Always have Max Power PL2
-:dondokdj:00000000:1084EE:00000008:00000008:Invincibility "ON" PL2
-:dondokdj:00000001:1084EE:00000000:00000008:Invincibility "OFF" PL2
+; [ Don Doko Don (Japan, rev 1) ]
+:dondokodj:00000000:1028C7:00000009:FFFFFFFF:Infinite Credits
+:dondokodj:00001301:105B3B:00000031:FFFFFFFF:Select starting round:You should enable this cheat on the press 1 or 2 player button screen,  ie. after credits have been inserted!
+:dondokodj:00000303:105B3B:00000031:FFFFFFFF:Select next round
+:dondokodj:00000000:1084C6:000000FF:FFFFFFFF:Infinite Lives PL1
+:dondokodj:00000000:1084E7:00000010:FFFFFFFF:Always have Max Power PL1
+:dondokodj:00000000:1084B0:00000008:00000008:Invincibility "ON" PL1
+:dondokodj:00000001:1084B0:00000000:00000008:Invincibility "OFF" PL1
+:dondokodj:00000000:108504:000000FF:FFFFFFFF:Infinite Lives PL2
+:dondokodj:00000000:108525:00000010:FFFFFFFF:Always have Max Power PL2
+:dondokodj:00000000:1084EE:00000008:00000008:Invincibility "ON" PL2
+:dondokodj:00000001:1084EE:00000000:00000008:Invincibility "OFF" PL2
 
-; [ Don Doko Don (US) ]
-:dondokdu:00000000:1028C7:00000009:FFFFFFFF:Infinite Credits
-:dondokdu:00001301:105B3B:00000031:FFFFFFFF:Select starting round:You should enable this cheat on the press 1 or 2 player button screen,  ie. after credits have been inserted!
-:dondokdu:00000303:105B3B:00000031:FFFFFFFF:Select next round
-:dondokdu:00000000:1084C6:000000FF:FFFFFFFF:Infinite Lives PL1
-:dondokdu:00000000:1084E7:00000010:FFFFFFFF:Always have Max Power PL1
-:dondokdu:00000000:1084B0:00000008:00000008:Invincibility "ON" PL1
-:dondokdu:00000001:1084B0:00000000:00000008:Invincibility "OFF" PL1
-:dondokdu:00000000:108504:000000FF:FFFFFFFF:Infinite Lives PL2
-:dondokdu:00000000:108525:00000010:FFFFFFFF:Always have Max Power PL2
-:dondokdu:00000000:1084EE:00000008:00000008:Invincibility "ON" PL2
-:dondokdu:00000001:1084EE:00000000:00000008:Invincibility "OFF" PL2
+; [ Don Doko Don (US, rev 1) ]
+:dondokodu:00000000:1028C7:00000009:FFFFFFFF:Infinite Credits
+:dondokodu:00001301:105B3B:00000031:FFFFFFFF:Select starting round:You should enable this cheat on the press 1 or 2 player button screen,  ie. after credits have been inserted!
+:dondokodu:00000303:105B3B:00000031:FFFFFFFF:Select next round
+:dondokodu:00000000:1084C6:000000FF:FFFFFFFF:Infinite Lives PL1
+:dondokodu:00000000:1084E7:00000010:FFFFFFFF:Always have Max Power PL1
+:dondokodu:00000000:1084B0:00000008:00000008:Invincibility "ON" PL1
+:dondokodu:00000001:1084B0:00000000:00000008:Invincibility "OFF" PL1
+:dondokodu:00000000:108504:000000FF:FFFFFFFF:Infinite Lives PL2
+:dondokodu:00000000:108525:00000010:FFFFFFFF:Always have Max Power PL2
+:dondokodu:00000000:1084EE:00000008:00000008:Invincibility "ON" PL2
+:dondokodu:00000001:1084EE:00000000:00000008:Invincibility "OFF" PL2
 
-; [ Don Doko Don (World) ]
+; [ Don Doko Don (World, rev 1) ]
 :dondokod:00000000:1028C7:00000009:FFFFFFFF:Infinite Credits
 :dondokod:00001301:105B3B:00000031:FFFFFFFF:Select starting round:You should enable this cheat on the press 1 or 2 player button screen,  ie. after credits have been inserted!
 :dondokod:00000303:105B3B:00000031:FFFFFFFF:Select next round
@@ -203719,7 +203719,7 @@
 ;dogfgt=dogfgtj
 ;dogosoke=dogosokb~(ikari=ikarijp=ikarijpb)=victroad
 ;dokyusei~dokyusp
-;dondokdj=dondokdu=dondokod
+;dondokodj=dondokodu=dondokod
 ;donpachi=donpachj=donpachk
 ;dorodon=dorodon2~=(ladybgb2=ladybug=ladybugb~ladybugg)  {ladybugg still has cheats to translate from other clones}
 ;dorunru2=dorunrun=spiero~dorunrca=dorunruc
