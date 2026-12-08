@@ -8350,6 +8350,7 @@ const game_driver * const drivers[] =
 	DRIVER( ltcasino )	/* (c) 1982 Digital Controls Inc */
 	DRIVER( mv4in1 )	/* (c) 1983 Entertainment Enterprises */
 	DRIVER( ltcasin2 )	/* (c) 1984 Digital Controls Inc */
+	DRIVER( ltcasin2b )	/* (c) 1984 Digital Controls Inc */
 	DRIVER( coolmini )	/* (c) 1999 SemiCom */
 	DRIVER( coolminii )	/* (c) 1999 SemiCom */
 	DRIVER( aoh )
