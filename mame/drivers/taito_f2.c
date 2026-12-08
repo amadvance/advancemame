@@ -4936,7 +4936,7 @@ ROM_START( gunfront )
 /* Pals c71-16.28  c71-07.27 */
 ROM_END
 
-ROM_START( gunfronj )
+ROM_START( gunfrontj )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 )     /* 768k for 68000 code */
 	ROM_LOAD16_BYTE( "c71-09.ic42",  0x00000, 0x20000, CRC(10a544a2) SHA1(3b46bbd494b432d36aed3fd4b429cef074050c1d) )
 	ROM_LOAD16_BYTE( "c71-08.ic41",  0x00001, 0x20000, CRC(c17dc0a0) SHA1(f84e0d1afb403bb06480e8687558cd320d60099e) )
@@ -5872,7 +5872,7 @@ GAME( 1990, quizhq,   0,        quizhq,   quizhq,   0,        ROT0,   "Taito Cor
 GAME( 1990, ssi,      0,        ssi,      ssi,      0,        ROT270, "Taito Corporation Japan", "Super Space Invaders '91 (World)", 0 )
 GAME( 1990, majest12, ssi,      ssi,      majest12, 0,        ROT270, "Taito Corporation", "Majestic Twelve - The Space Invaders Part IV (Japan)", 0 )
 GAME( 1990, gunfront, 0,        gunfront, gunfront, 0,        ROT270, "Taito Corporation Japan", "Gun & Frontier (World)", 0 )
-GAME( 1990, gunfronj, gunfront, gunfront, gunfronj, 0,        ROT270, "Taito Corporation", "Gun Frontier (Japan)", 0 )
+GAME( 1990, gunfrontj, gunfront, gunfront, gunfronj, 0,        ROT270, "Taito Corporation", "Gun Frontier (Japan)", 0 )
 GAME( 1990, growl,    0,        growl,    growl,    0,        ROT0,   "Taito Corporation Japan", "Growl (World, Rev 1)", 0 )
 GAME( 1990, growla,   growl,    growl,    growl,    0,        ROT0,   "Taito Corporation Japan", "Growl (World)", 0 )
 GAME( 1990, growlu,   growl,    growl,    growlu,   0,        ROT0,   "Taito America Corporation", "Growl (US)", 0 )

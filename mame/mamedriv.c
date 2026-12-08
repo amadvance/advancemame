@@ -2060,7 +2060,7 @@ const game_driver * const drivers[] =
 	DRIVER( ssi )		/* C64 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( majest12 )	/* C64 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( gunfront )	/* C71 (c) 1990 Taito Corporation Japan (World) */
-	DRIVER( gunfronj )	/* C71 (c) 1990 Taito Corporation (Japan) */
+	DRIVER( gunfrontj )	/* C71 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( growl )		/* C74 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( growla )	/* C74 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( growlu )	/* C74 (c) 1990 Taito America Corporation (US) */
