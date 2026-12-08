@@ -143300,11 +143300,11 @@
 :rampartj:00000000:3E18AC:00000063:FFFFFFFF:Infinite Building Time
 :rampartj:00000001:3E18AC:00000000:FFFFFFFF:No more Building Time
 
-; [ Rampart (Joystick) ]
-:ramprt2p:00000000:3E1997:00000009:FFFFFFFF:Infinite Cannons PL1
-:ramprt2p:00000000:3E1A15:00000009:FFFFFFFF:Infinite Cannons PL2
-:ramprt2p:00000000:3E18B0:00000063:FFFFFFFF:Infinite Building Time
-:ramprt2p:00000001:3E18B0:00000000:FFFFFFFF:No more Building Time
+; [ Rampart (Joystick, bigger ROMs) ]
+:rampart2p:00000000:3E1997:00000009:FFFFFFFF:Infinite Cannons PL1
+:rampart2p:00000000:3E1A15:00000009:FFFFFFFF:Infinite Cannons PL2
+:rampart2p:00000000:3E18B0:00000063:FFFFFFFF:Infinite Building Time
+:rampart2p:00000001:3E18B0:00000000:FFFFFFFF:No more Building Time
 
 ; [ Rapid Hero (Media Trading) ]
 :rapheroa:00000000:1F900D:00000009:FFFFFFFF:Infinite Credits
@@ -204292,7 +204292,7 @@
 ;raimais=raimaisj
 ;rambo3p~=(rambo3=rambo3u)
 ;rampage=rampage2
-;rampart~rampartj~ramprt2p
+;rampart~rampartj~rampart2p
 ;rastan=rastana=rastanu=rastanub=rastsagab
 ;raveracj=raveracw    (unchecked relationship)
 ;raystormj~raystorm

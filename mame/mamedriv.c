@@ -5831,7 +5831,7 @@ const game_driver * const drivers[] =
 	DRIVER( pitfightj )	/* Japan */
 	DRIVER( pitfightb )	/* bootleg */
 	DRIVER( rampart )	/* 136082           (c) 1990 */
-	DRIVER( ramprt2p )	/* 136082           (c) 1990 */
+	DRIVER( rampart2p )	/* 136082           (c) 1990 */
 	DRIVER( rampartj )	/* 136082           (c) 1990 (Japan) */
 	DRIVER( shuuz )		/* 136083           (c) 1990 */
 	DRIVER( shuuz2 )	/* 136083           (c) 1990 */
