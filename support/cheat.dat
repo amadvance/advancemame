@@ -181463,6 +181463,46 @@
 :tekken3b:00000001:21DF68:00000001:FFFFFFFF:Finish this Round Now!
 :tekken3b:00010001:21DF69:00000000:FFFFFFFF:Finish this Round Now! (2/2)
 
+; [ Tekken Tag Tournament (World, TEG2/VER.C1, set 1) ]
+:tektagt:00100000:2434E0:00001B58:FFFFFFFF:Infinite Time
+:tektagt:00100001:2434E0:00000001:FFFFFFFF:Finish this Round Now!
+:tektagt:00100000:3A62D8:00001770:FFFFFFFF:Infinite Character Selection Time
+:tektagt:00300000:2FE4FC:FFFFFFFF:FFFFFFFF:Unlock All Time-Released Options:To make this permanent,delete the tektagt nvram file,and load the game. Press P as soon as the coloured bars appear. Enable the code & wait until after the 'First Power On' screen. It'll be saved then. Repeat steps if it didn't work, and pause faster.
+:tektagt:00000000:2A0D2A:00000000:FFFFFFFF:Player 2/CPU 1 Hit Death
+;above code needs sorting to Infinite Energy/Drain Energy cheats when the game works properly
+;:tektagt:00000000:3A62E8:00000000:FFFFFFFF:Selection Char Location
+;:tektagt:00000000:3A62F4:00000000:FFFFFFFF:Another Char Location
+
+; [ Tekken Tag Tournament (TEG1/VER.A3) ]
+:tektagtc:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:tektagtc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Tekken Tag Tournament (Japan, TEG1/VER.B) ]
+:tektagtjb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:tektagtjb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Tekken Tag Tournament (US, TEG3/VER.B) ]
+:tektagtub:00100000:2434E0:00001B58:FFFFFFFF:Infinite Time
+:tektagtub:00100001:2434E0:00000001:FFFFFFFF:Finish this Round Now!
+:tektagtub:00100000:3A62D8:00001770:FFFFFFFF:Infinite Character Selection Time
+:tektagtub:00300000:2FE4FC:FFFFFFFF:FFFFFFFF:Unlock All Time-Released Options:To make this permanent,delete the tektagta nvram file,and load the game. Press P as soon as the coloured bars appear. Enable the code & wait until after the 'First Power On' screen. It'll be saved then. Repeat steps if it didn't work, and pause faster.
+:tektagtub:00000000:2A0D2A:00000000:FFFFFFFF:Player 2/CPU 1 Hit Death
+;above code needs sorting to Infinite Energy/Drain Energy cheats when the game works properly
+;:tektagta:00000000:3A62E8:00000000:FFFFFFFF:Selection Char Location
+;:tektagta:00000000:3A62F4:00000000:FFFFFFFF:Another Char Location
+
 ; [ Tempest (rev 3, Revised Hardware) ]
 :tempest:00000000:0006:00000028:FFFFFFFF:Infinite Credits
 :tempest:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
@@ -182189,46 +182229,6 @@
 :tekkenjb:00000001:26561A:00000000:FFFFFFFF:Set Wins = 0 Now! PL2
 :tekkenjb:00000001:26561A:00000001:FFFFFFFF:Set Wins = 1 Now! PL2
 :tekkenjb:00000001:26561A:00000002:FFFFFFFF:Set Wins = 2 Now! PL2:As long as PL1 wins < 2 then PL2 wins the battle automatically at the end of round
-
-; [ Tekken Tag Tournament (TEG3/VER.C1) ]
-:tektagt:00100000:2434E0:00001B58:FFFFFFFF:Infinite Time
-:tektagt:00100001:2434E0:00000001:FFFFFFFF:Finish this Round Now!
-:tektagt:00100000:3A62D8:00001770:FFFFFFFF:Infinite Character Selection Time
-:tektagt:00300000:2FE4FC:FFFFFFFF:FFFFFFFF:Unlock All Time-Released Options:To make this permanent,delete the tektagt nvram file,and load the game. Press P as soon as the coloured bars appear. Enable the code & wait until after the 'First Power On' screen. It'll be saved then. Repeat steps if it didn't work, and pause faster.
-:tektagt:00000000:2A0D2A:00000000:FFFFFFFF:Player 2/CPU 1 Hit Death
-;above code needs sorting to Infinite Energy/Drain Energy cheats when the game works properly
-;:tektagt:00000000:3A62E8:00000000:FFFFFFFF:Selection Char Location
-;:tektagt:00000000:3A62F4:00000000:FFFFFFFF:Another Char Location
-
-; [ Tekken Tag Tournament (TEG3/VER.B) ]
-:tektagta:00100000:2434E0:00001B58:FFFFFFFF:Infinite Time
-:tektagta:00100001:2434E0:00000001:FFFFFFFF:Finish this Round Now!
-:tektagta:00100000:3A62D8:00001770:FFFFFFFF:Infinite Character Selection Time
-:tektagta:00300000:2FE4FC:FFFFFFFF:FFFFFFFF:Unlock All Time-Released Options:To make this permanent,delete the tektagta nvram file,and load the game. Press P as soon as the coloured bars appear. Enable the code & wait until after the 'First Power On' screen. It'll be saved then. Repeat steps if it didn't work, and pause faster.
-:tektagta:00000000:2A0D2A:00000000:FFFFFFFF:Player 2/CPU 1 Hit Death
-;above code needs sorting to Infinite Energy/Drain Energy cheats when the game works properly
-;:tektagta:00000000:3A62E8:00000000:FFFFFFFF:Selection Char Location
-;:tektagta:00000000:3A62F4:00000000:FFFFFFFF:Another Char Location
-
-; [ Tekken Tag Tournament (TEG1/VER.B) ]
-:tektagtb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:tektagtb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Tekken Tag Tournament (TEG1/VER.A3) ]
-:tektagtc:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Tel Jan ]
 :teljan:00000000:6002FD7:00000009:FFFFFFFF:Infinite Credits
@@ -204564,7 +204564,7 @@
 ;tekken2=tekken2b~tekken2a
 ;tekken3~tekken3je1~tekken3a~tekken3b (tekken3a & tekken3b only have time cheats at the moment)
 ;tekken=tekkenac~(tekkenb=tekkenjb)
-;tektagt=tektagta~(tektagtb=tektagtc)
+;tektagt=tektagtuc1=tektagtub~(tektagtb=tektagtc)
 ;tempest=tempest3=tempest1=tempest2=temptube
 ;tenkomoj=tenkomor
 ;teplus2j=tetrisp2
