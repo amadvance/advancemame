@@ -51101,34 +51101,34 @@
 :dorodon2:00000000:6067:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Do! Run Run (Do's Castle hardware, set 2) ]
-:dorunrca:00000000:8203:00000007:FFFFFFFF:Infinite Lives
-:dorunrca:00000000:8D38:00000078:FFFFFFFF:Always Have Powerball
-:dorunrca:00000000:8206:00000000:FFFFFFFF:No green monsters
-:dorunrca:00000000:8212:00000000:FFFFFFFF:No blue monsters
-:dorunrca:60000000:0000:00000000:00000000:[Activate Invincibility     ]
-:dorunrca:60000000:0000:00000000:00000000:[during play only!          ]
-:dorunrca:00000000:81C0:00000000:FFFFFFFF:Invincibility
-:dorunrca:00010084:8D20:000000A0:FFFFFFFF:Invincibility (2/2)
+:dorunrunca:00000000:8203:00000007:FFFFFFFF:Infinite Lives
+:dorunrunca:00000000:8D38:00000078:FFFFFFFF:Always Have Powerball
+:dorunrunca:00000000:8206:00000000:FFFFFFFF:No green monsters
+:dorunrunca:00000000:8212:00000000:FFFFFFFF:No blue monsters
+:dorunrunca:60000000:0000:00000000:00000000:[Activate Invincibility     ]
+:dorunrunca:60000000:0000:00000000:00000000:[during play only!          ]
+:dorunrunca:00000000:81C0:00000000:FFFFFFFF:Invincibility
+:dorunrunca:00010084:8D20:000000A0:FFFFFFFF:Invincibility (2/2)
 
 ; [ Do! Run Run (set 2) ]
-:dorunru2:00000000:2203:00000007:FFFFFFFF:Infinite Lives
-:dorunru2:00000000:2D38:00000078:FFFFFFFF:Always Have Powerball
-:dorunru2:00000000:2206:00000000:FFFFFFFF:No green monsters
-:dorunru2:00000000:2212:00000000:FFFFFFFF:No blue monsters
-:dorunru2:60000000:0000:00000000:00000000:[Activate Invincibility     ]
-:dorunru2:60000000:0000:00000000:00000000:[during play only!          ]
-:dorunru2:00000000:21C0:00000000:FFFFFFFF:Invincibility
-:dorunru2:00010084:2D20:000000A0:FFFFFFFF:Invincibility (2/2)
+:dorunrun2:00000000:2203:00000007:FFFFFFFF:Infinite Lives
+:dorunrun2:00000000:2D38:00000078:FFFFFFFF:Always Have Powerball
+:dorunrun2:00000000:2206:00000000:FFFFFFFF:No green monsters
+:dorunrun2:00000000:2212:00000000:FFFFFFFF:No blue monsters
+:dorunrun2:60000000:0000:00000000:00000000:[Activate Invincibility     ]
+:dorunrun2:60000000:0000:00000000:00000000:[during play only!          ]
+:dorunrun2:00000000:21C0:00000000:FFFFFFFF:Invincibility
+:dorunrun2:00010084:2D20:000000A0:FFFFFFFF:Invincibility (2/2)
 
 ; [ Do! Run Run (Do's Castle hardware, set 1) ]
-:dorunruc:00000000:8203:00000007:FFFFFFFF:Infinite Lives
-:dorunruc:00000000:8D38:00000078:FFFFFFFF:Always Have Powerball
-:dorunruc:00000000:8206:00000000:FFFFFFFF:No green monsters
-:dorunruc:00000000:8212:00000000:FFFFFFFF:No blue monsters
-:dorunruc:60000000:0000:00000000:00000000:[Activate Invincibility     ]
-:dorunruc:60000000:0000:00000000:00000000:[during play only!          ]
-:dorunruc:00000000:81C0:00000000:FFFFFFFF:Invincibility
-:dorunruc:00010084:8D20:000000A0:FFFFFFFF:Invincibility (2/2)
+:dorunrunc:00000000:8203:00000007:FFFFFFFF:Infinite Lives
+:dorunrunc:00000000:8D38:00000078:FFFFFFFF:Always Have Powerball
+:dorunrunc:00000000:8206:00000000:FFFFFFFF:No green monsters
+:dorunrunc:00000000:8212:00000000:FFFFFFFF:No blue monsters
+:dorunrunc:60000000:0000:00000000:00000000:[Activate Invincibility     ]
+:dorunrunc:60000000:0000:00000000:00000000:[during play only!          ]
+:dorunrunc:00000000:81C0:00000000:FFFFFFFF:Invincibility
+:dorunrunc:00010084:8D20:000000A0:FFFFFFFF:Invincibility (2/2)
 
 ; [ Do! Run Run (set 1) ]
 :dorunrun:00000000:2203:00000007:FFFFFFFF:Infinite Lives
@@ -203722,7 +203722,7 @@
 ;dondokodj=dondokodu=dondokod
 ;donpachi=donpachij=donpachk
 ;dorodon=dorodon2~=(ladybgb2=ladybug=ladybugb~ladybugg)  {ladybugg still has cheats to translate from other clones}
-;dorunru2=dorunrun=spiero~dorunrca=dorunruc
+;dorunrun2=dorunrun=spiero~dorunrunca=dorunrunc
 ;dotron=dotrona=dotrone
 ;downtown2=downtown=downtownp
 ;dplay=einnings
