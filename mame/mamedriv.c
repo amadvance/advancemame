@@ -5849,8 +5849,8 @@ const game_driver * const drivers[] =
 	DRIVER( sparkz )	/* (proto)          (c) 1992 */
 	DRIVER( motofren )	/* 136094           (c) 1992 */
 	DRIVER( motofrmd )	/* 136094           (c) 1992 */
-	DRIVER( motofrft )	/* 136094           (c) 1992 */
-	DRIVER( motomdft )	/* 136094           (c) 1992 */
+	DRIVER( motofrenft )	/* 136094           (c) 1992 */
+	DRIVER( motofrenmf )	/* 136094           (c) 1992 */
 	DRIVER( spclords )	/* 136095           (c) 1992 */
 	DRIVER( spclordb )	/* 136095           (c) 1992 */
 	DRIVER( spclorda )	/* 136095           (c) 1992 */
