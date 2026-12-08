@@ -2701,8 +2701,9 @@ const game_driver * const drivers[] =
 	DRIVER( kodj )		/* 05/08/1991 (c) 1991 (Japan) */
 	DRIVER( kodb )		/* bootleg */
 	DRIVER( captcomm )	/* 14/10/1991 (c) 1991 (World) */
-	DRIVER( captcomu )	/* 28/ 9/1991 (c) 1991 (US)    */
-	DRIVER( captcomj )	/* 02/12/1991 (c) 1991 (Japan) */
+	DRIVER( captcommr1 )	/* 14/10/1991 (c) 1991 (World) */
+	DRIVER( captcommu )	/* 28/ 9/1991 (c) 1991 (US)    */
+	DRIVER( captcommj )	/* 02/12/1991 (c) 1991 (Japan) */
 	DRIVER( knights )	/* 27/11/1991 (c) 1991 (World) */
 	DRIVER( knightsu )	/* 27/11/1991 (c) 1991 (US)    */
 	DRIVER( knightsj )	/* 27/11/1991 (c) 1991 (Japan) */

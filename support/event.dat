@@ -237,6 +237,7 @@ zerocoin:0:ff0ffe:match:ff:00
 demomode:0:ff10d5:match:ff:00
 
 captcomm:
+captcommr1:
 zerocoin:0:ffa850:match:ff:00
 demomode:0:ffa860:match:ff:00
 
