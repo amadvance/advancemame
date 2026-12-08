@@ -1414,7 +1414,7 @@ ROM_START( ddragon2 )
 	ROM_LOAD( "prom.16",      0x0000, 0x0200, CRC(46339529) SHA1(64f4c42a826d67b7cbaa8a23a45ebc4eb6248891) )	/* unknown (same as ddragon) */
 ROM_END
 
-ROM_START( ddragn2u )
+ROM_START( ddragon2u )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "26a9-04.bin",  0x08000, 0x8000, CRC(f2cfc649) SHA1(d3f1e0bae02472914a940222e4f600170a91736d) )
 	ROM_LOAD( "26aa-03.bin",  0x10000, 0x8000, CRC(44dd5d4b) SHA1(427c4e419668b41545928cfc96435c010ecdc88b) )
@@ -1768,8 +1768,8 @@ GAME( 1987, ddragonj, ddragon,  ddragon,  ddragon,  0, ROT0, "Technos", "Double 
 GAME( 1987, ddragona, ddragon,  ddragon,  ddragon,  0, ROT0, "[Technos] (Taito license)", "Double Dragon (World set 2)", 0 )
 GAME( 1987, ddragonu, ddragon,  ddragon,  ddragon,  0, ROT0, "[Technos] (Taito America license)", "Double Dragon (US set 1)", 0 )
 GAME( 1987, ddragonbl, ddragon,  ddragonb, ddragon,  0, ROT0, "bootleg", "Double Dragon (bootleg with HD6309)", 0 )
-GAME( 1988, ddragon2, 0,        ddragon2, ddragon2, 0, ROT0, "Technos", "Double Dragon II - The Revenge (World)", 0 )
-GAME( 1988, ddragn2u, ddragon2, ddragon2, ddragon2, 0, ROT0, "Technos", "Double Dragon II - The Revenge (US)", 0 )
+GAME( 1988, ddragon2, 0,        ddragon2, ddragon2, 0, ROT0, "Technos", "Double Dragon II: The Revenge (World)", 0 )
+GAME( 1988, ddragon2u, ddragon2, ddragon2, ddragon2, 0, ROT0, "Technos", "Double Dragon II: The Revenge (US)", 0 )
 
 /* these were conversions of double dragon */
 GAME( 1991, tstrike,   0,        darktowr,  tstrike,   0, ROT0, "East Coast Coin Company (Melbourne)", "Thunder Strike (Newer)", 0 )
