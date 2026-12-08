@@ -63456,18 +63456,18 @@
 :guiness:00001301:C100:00000005:FFFFFFFF:Select starting round:You should enable this cheat on the press 1 or 2 player button screen,  ie. after credits have been inserted!
 :guiness:00000303:C100:00000005:FFFFFFFF:Select next round
 
-; [ Gulf Storm (Media Shoji) ]
-:gulfstr2:00000000:C607:00000099:FFFFFFFF:Infinite Credits
-:gulfstr2:00000000:C60D:00000008:FFFFFFFF:Infinite Lives PL1
-:gulfstr2:00000000:C472:00000004:FFFFFFFF:Infinite Bombs PL1
-:gulfstr2:00000000:C474:0000001E:FFFFFFFF:Invincibility PL1
-:gulfstr2:00000000:C471:00000005:FFFFFFFF:Always Max Power Level PL1
-:gulfstr2:00000000:C60E:00000008:FFFFFFFF:Infinite Lives PL2
-:gulfstr2:00000000:C47A:00000004:FFFFFFFF:Infinite Bombs PL2
-:gulfstr2:00000000:C476:0000001E:FFFFFFFF:Invincibility PL2
-:gulfstr2:00000000:C479:00000005:FFFFFFFF:Always Max Power Level PL2
+; [ Gulf Storm (Japan, Media Shoji license) ]
+:gulfstrmm:00000000:C607:00000099:FFFFFFFF:Infinite Credits
+:gulfstrmm:00000000:C60D:00000008:FFFFFFFF:Infinite Lives PL1
+:gulfstrmm:00000000:C472:00000004:FFFFFFFF:Infinite Bombs PL1
+:gulfstrmm:00000000:C474:0000001E:FFFFFFFF:Invincibility PL1
+:gulfstrmm:00000000:C471:00000005:FFFFFFFF:Always Max Power Level PL1
+:gulfstrmm:00000000:C60E:00000008:FFFFFFFF:Infinite Lives PL2
+:gulfstrmm:00000000:C47A:00000004:FFFFFFFF:Infinite Bombs PL2
+:gulfstrmm:00000000:C476:0000001E:FFFFFFFF:Invincibility PL2
+:gulfstrmm:00000000:C479:00000005:FFFFFFFF:Always Max Power Level PL2
 
-; [ Gulf Storm ]
+; [ Gulf Storm (set 1) ]
 :gulfstrm:00000000:C607:00000099:FFFFFFFF:Infinite Credits
 :gulfstrm:00000000:C60D:00000008:FFFFFFFF:Infinite Lives PL1
 :gulfstrm:00000000:C472:00000004:FFFFFFFF:Infinite Bombs PL1
@@ -203895,7 +203895,7 @@
 ;gticlub=gticlubj  (unchecked relationship)
 ;gtmr2=gtmr2u~gtmr2a
 ;gtmr=gtmra~(gtmre=gtmrusa)
-;gulfstr2~=gulfstrm
+;gulfstrmm~=gulfstrm
 ;gulfwar2=ktigera=twincobr=twincobru
 ;gunball~=nitrobal (select stage cheats differ slightly)
 ;gunbird=gunbirdj=gunbirdk
