@@ -181720,6 +181720,26 @@
 :tomahawk:00000000:0057:00000009:FFFFFFFF:Infinite Lives
 :tomahawk:00000000:008E:00000080:FFFFFFFF:Invincibility
 
+; [ Touch and Go (World, checksum 059D0235) ]
+:touchgo:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:touchgo:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Touch and Go (non North America, checksum 056AA304) ]
+:touchgonnac:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:touchgonnac:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Tron (8/9) ]
 :tron:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
 :tron:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
@@ -185845,36 +185865,6 @@
 :totlvice:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :totlvice:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :totlvice:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Touch & Go (World) ]
-:touchgo:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:touchgo:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Touch & Go (earlier revision) ]
-:touchgoe:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:touchgoe:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Touch & Go (Non North America) ]
-:touchgon:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:touchgon:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Tournament Table (set 2) ]
 :tourtab2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204924,7 +204914,7 @@
 ;toobin=toobin2=toobin2e=toobine=toobing~=toobin1
 ;tophuntrh=tophuntr
 ;totcarn=totcarnp
-;touchgo=touchgoe=touchgon    (unchecked relationship)
+;touchgo=touchgoa=touchgonnac    (unchecked relationship)
 ;tourtab2=tourtabl
 ;toutrun=toutrun2=toutrun3
 ;tp84=tp84a~tp84b
