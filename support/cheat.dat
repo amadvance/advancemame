@@ -4500,6 +4500,52 @@
 :fgtlayer:00200001:1F14015A:00FF00FF:FFFFFFFF:Unlock Secret Characters (NVRAM):Unlock All Characters Now!:Reset the game to see any effect after you've set it. This value is saved in fgtlayer.nv file after you've exited MAME. So you must NOT set it on every boot.
 :fgtlayer:00200001:1F14015A:00000000:FFFFFFFF:Lock Secret Characters (NVRAM):Unlock All Characters Now!:Reset the game to see any effect after you've set it. This value is saved in fgtlayer.nv file after you've exited MAME. So you must NOT set it on every boot.
 
+; [ Finalizer: Super Transformation (set 1) ]
+:finalizr:00000000:03D00:000000FF:FFFFFFFF:Infinite Lives PL1
+:finalizr:00000000:03D80:000000FF:FFFFFFFF:Infinite Lives PL2
+:finalizr:20800000:18A83:00000039:FFFFFFFF:Invincibility
+:finalizr:20810000:18AEA:00000039:FFFFFFFF:Invincibility (2/3):1st = On Fighter
+:finalizr:20810000:18B1F:00000039:FFFFFFFF:Invincibility (3/3):2nd & 3rd = On Robot
+:finalizr:00000000:03C2E:00000000:FFFFFFFF:Rapid Fire - Left Weapon
+:finalizr:00000000:03C2D:00000000:FFFFFFFF:Rapid Fire - Right Weapon
+:finalizr:60000000:00000:00000000:00000000:[You need to be fully transformed]
+:finalizr:60000000:00000:00000000:00000000:[(have helmet and legs) to be    ]
+:finalizr:60000000:00000:00000000:00000000:[able to use these weapon cheats!]
+:finalizr:00000001:039C7:00000010:FFFFFFFF:Left Ammo Vulcan
+:finalizr:00000001:039C7:00000011:FFFFFFFF:Left Ammo Cannon
+:finalizr:00000001:039C7:00000012:FFFFFFFF:Left Ammo ShotGun 1
+:finalizr:00000001:039C7:00000013:FFFFFFFF:Left Ammo ShotGun 2
+:finalizr:00000001:039C7:00000014:FFFFFFFF:Left Ammo Punch
+:finalizr:00000001:039DF:00000010:FFFFFFFF:Right Ammo Vulcan
+:finalizr:00000001:039DF:00000011:FFFFFFFF:Right Ammo Cannon
+:finalizr:00000001:039DF:00000012:FFFFFFFF:Right Ammo ShotGun 1
+:finalizr:00000001:039DF:00000013:FFFFFFFF:Right Ammo ShotGun 2
+:finalizr:00000001:039DF:00000014:FFFFFFFF:Right Ammo Punch
+:finalizr:00000001:039DF:00000015:FFFFFFFF:Right Ammo Shield
+
+; [ Finalizer: Super Transformation (bootleg) ]
+:finalizrb:00000000:03D00:000000FF:FFFFFFFF:Infinite Lives PL1
+:finalizrb:00000000:03D80:000000FF:FFFFFFFF:Infinite Lives PL2
+:finalizrb:20800000:1897A:00000039:FFFFFFFF:Invincibility
+:finalizrb:20810000:189E1:00000039:FFFFFFFF:Invincibility (2/3):1st = On Fighter
+:finalizrb:20810000:18A15:00000039:FFFFFFFF:Invincibility (3/3):2nd & 3rd = On Robot
+:finalizrb:00000000:03C2E:00000000:FFFFFFFF:Rapid Fire - Left Weapon
+:finalizrb:00000000:03C2D:00000000:FFFFFFFF:Rapid Fire - Right Weapon
+:finalizrb:60000000:00000:00000000:00000000:[You need to be fully transformed]
+:finalizrb:60000000:00000:00000000:00000000:[(have helmet and legs) to be    ]
+:finalizrb:60000000:00000:00000000:00000000:[able to use these weapon cheats!]
+:finalizrb:00000001:039C7:00000010:FFFFFFFF:Left Ammo Vulcan
+:finalizrb:00000001:039C7:00000011:FFFFFFFF:Left Ammo Cannon
+:finalizrb:00000001:039C7:00000012:FFFFFFFF:Left Ammo ShotGun 1
+:finalizrb:00000001:039C7:00000013:FFFFFFFF:Left Ammo ShotGun 2
+:finalizrb:00000001:039C7:00000014:FFFFFFFF:Left Ammo Punch
+:finalizrb:00000001:039DF:00000010:FFFFFFFF:Right Ammo Vulcan
+:finalizrb:00000001:039DF:00000011:FFFFFFFF:Right Ammo Cannon
+:finalizrb:00000001:039DF:00000012:FFFFFFFF:Right Ammo ShotGun 1
+:finalizrb:00000001:039DF:00000013:FFFFFFFF:Right Ammo ShotGun 2
+:finalizrb:00000001:039DF:00000014:FFFFFFFF:Right Ammo Punch
+:finalizrb:00000001:039DF:00000015:FFFFFFFF:Right Ammo Shield
+
 ; [ Fire Trap (US, rev A) ]
 :firetrap:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
 :firetrap:00000000:C149:0000009A:FFFFFFFF:Infinite Time PL1
@@ -54890,52 +54936,6 @@
 :finalbu:00000001:1023A6:00000000:FFFFFFFF:Drain All Energy Now! PL2:One hit to knock out
 :finalbu:00010001:1023A7:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2):One hit to knock out
 :finalbu:00000000:1023AC:00000000:FFFFFFFF:Infinite Downs PL2
-
-; [ Finalizer - Super Transformation (bootleg) ]
-:finalizb:00000000:03D00:000000FF:FFFFFFFF:Infinite Lives PL1
-:finalizb:00000000:03D80:000000FF:FFFFFFFF:Infinite Lives PL2
-:finalizb:20800000:1897A:00000039:FFFFFFFF:Invincibility
-:finalizb:20810000:189E1:00000039:FFFFFFFF:Invincibility (2/3):1st = On Fighter
-:finalizb:20810000:18A15:00000039:FFFFFFFF:Invincibility (3/3):2nd & 3rd = On Robot
-:finalizb:00000000:03C2E:00000000:FFFFFFFF:Rapid Fire - Left Weapon
-:finalizb:00000000:03C2D:00000000:FFFFFFFF:Rapid Fire - Right Weapon
-:finalizb:60000000:00000:00000000:00000000:[You need to be fully transformed]
-:finalizb:60000000:00000:00000000:00000000:[(have helmet and legs) to be    ]
-:finalizb:60000000:00000:00000000:00000000:[able to use these weapon cheats!]
-:finalizb:00000001:039C7:00000010:FFFFFFFF:Left Ammo Vulcan
-:finalizb:00000001:039C7:00000011:FFFFFFFF:Left Ammo Cannon
-:finalizb:00000001:039C7:00000012:FFFFFFFF:Left Ammo ShotGun 1
-:finalizb:00000001:039C7:00000013:FFFFFFFF:Left Ammo ShotGun 2
-:finalizb:00000001:039C7:00000014:FFFFFFFF:Left Ammo Punch
-:finalizb:00000001:039DF:00000010:FFFFFFFF:Right Ammo Vulcan
-:finalizb:00000001:039DF:00000011:FFFFFFFF:Right Ammo Cannon
-:finalizb:00000001:039DF:00000012:FFFFFFFF:Right Ammo ShotGun 1
-:finalizb:00000001:039DF:00000013:FFFFFFFF:Right Ammo ShotGun 2
-:finalizb:00000001:039DF:00000014:FFFFFFFF:Right Ammo Punch
-:finalizb:00000001:039DF:00000015:FFFFFFFF:Right Ammo Shield
-
-; [ Finalizer - Super Transformation ]
-:finalizr:00000000:03D00:000000FF:FFFFFFFF:Infinite Lives PL1
-:finalizr:00000000:03D80:000000FF:FFFFFFFF:Infinite Lives PL2
-:finalizr:20800000:18A83:00000039:FFFFFFFF:Invincibility
-:finalizr:20810000:18AEA:00000039:FFFFFFFF:Invincibility (2/3):1st = On Fighter
-:finalizr:20810000:18B1F:00000039:FFFFFFFF:Invincibility (3/3):2nd & 3rd = On Robot
-:finalizr:00000000:03C2E:00000000:FFFFFFFF:Rapid Fire - Left Weapon
-:finalizr:00000000:03C2D:00000000:FFFFFFFF:Rapid Fire - Right Weapon
-:finalizr:60000000:00000:00000000:00000000:[You need to be fully transformed]
-:finalizr:60000000:00000:00000000:00000000:[(have helmet and legs) to be    ]
-:finalizr:60000000:00000:00000000:00000000:[able to use these weapon cheats!]
-:finalizr:00000001:039C7:00000010:FFFFFFFF:Left Ammo Vulcan
-:finalizr:00000001:039C7:00000011:FFFFFFFF:Left Ammo Cannon
-:finalizr:00000001:039C7:00000012:FFFFFFFF:Left Ammo ShotGun 1
-:finalizr:00000001:039C7:00000013:FFFFFFFF:Left Ammo ShotGun 2
-:finalizr:00000001:039C7:00000014:FFFFFFFF:Left Ammo Punch
-:finalizr:00000001:039DF:00000010:FFFFFFFF:Right Ammo Vulcan
-:finalizr:00000001:039DF:00000011:FFFFFFFF:Right Ammo Cannon
-:finalizr:00000001:039DF:00000012:FFFFFFFF:Right Ammo ShotGun 1
-:finalizr:00000001:039DF:00000013:FFFFFFFF:Right Ammo ShotGun 2
-:finalizr:00000001:039DF:00000014:FFFFFFFF:Right Ammo Punch
-:finalizr:00000001:039DF:00000015:FFFFFFFF:Right Ammo Shield
 
 ; [ Final Lap (Rev E) ]
 :finallap:00000000:107017:00000063:FFFFFFFF:Infinite Time
@@ -203870,7 +203870,7 @@
 ;finalap2=finalap3=finalapc=finalapd=finallap=finalp2j=finalp3j=finlapjb=finlapjc
 ;finalapr=finalapr1    (unchecked relationship)
 ;finalb=finalbj=finalbu
-;finalizb=finalizr
+;finalizrb=finalizr
 ;firehawk=spec2k
 ;fireshrk~=samesame2~samesame
 ;firetrapbl=firetrap=firetrapa
