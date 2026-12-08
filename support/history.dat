@@ -45735,7 +45735,7 @@ Buttons : 1
 $end
 
 
-$info=cybsled,
+$info=cybsled,cybsleda,
 $bio
 
 Cyber Sled (c) 1993 Namco.
@@ -207842,7 +207842,7 @@ Buttons : 2
 $end
 
 
-$info=starblad,
+$info=starblad,starbladj,
 $bio
 
 Starblade (c) 1991 Namco.
