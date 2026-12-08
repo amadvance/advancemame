@@ -63920,24 +63920,24 @@
 :gunpey:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :gunpey:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Gun.Smoke (US set 2) ]
-:gunsmoka:00000000:E040:00000006:FFFFFFFF:Infinite Lives
-:gunsmoka:20800000:1015:000000C9:FFFFFFFF:Invincibility
-:gunsmoka:20810000:1603:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:gunsmoka:00000000:F207:00000000:FFFFFFFF:Rapid Fire
-:gunsmoka:00000000:E037:000000FF:FFFFFFFF:Horse (Invincibility)
-:gunsmoka:00000000:E041:00000006:FFFFFFFF:Infinite Boots (Speed)
-:gunsmoka:00000000:E042:00000006:FFFFFFFF:Infinite Bullets (Shot Speed)
-:gunsmoka:00000000:E043:00000006:FFFFFFFF:Infinite Rifles (Range)
-:gunsmoka:00000001:F790:00000001:FFFFFFFF:One hit to kill boss Now!
-:gunsmoka:60000000:0000:00000000:00000000:[Only Bosses & some Indians ]
-:gunsmoka:60000000:0000:00000000:00000000:[shoot with this cheat.     ]
-:gunsmoka:00000000:E470:00000018:FFFFFFFF:Almost no enemies shoot
-:gunsmoka:60000000:0000:00000000:00000000:[Brown Enemies don't appear ]
-:gunsmoka:60000000:0000:00000000:00000000:[appear with the bosses.    ]
-:gunsmoka:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
+; [ Gun.Smoke (USA and Canada, 1986-04-08) ]
+:gunsmokeu:00000000:E040:00000006:FFFFFFFF:Infinite Lives
+:gunsmokeu:20800000:1015:000000C9:FFFFFFFF:Invincibility
+:gunsmokeu:20810000:1603:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:gunsmokeu:00000000:F207:00000000:FFFFFFFF:Rapid Fire
+:gunsmokeu:00000000:E037:000000FF:FFFFFFFF:Horse (Invincibility)
+:gunsmokeu:00000000:E041:00000006:FFFFFFFF:Infinite Boots (Speed)
+:gunsmokeu:00000000:E042:00000006:FFFFFFFF:Infinite Bullets (Shot Speed)
+:gunsmokeu:00000000:E043:00000006:FFFFFFFF:Infinite Rifles (Range)
+:gunsmokeu:00000001:F790:00000001:FFFFFFFF:One hit to kill boss Now!
+:gunsmokeu:60000000:0000:00000000:00000000:[Only Bosses & some Indians ]
+:gunsmokeu:60000000:0000:00000000:00000000:[shoot with this cheat.     ]
+:gunsmokeu:00000000:E470:00000018:FFFFFFFF:Almost no enemies shoot
+:gunsmokeu:60000000:0000:00000000:00000000:[Brown Enemies don't appear ]
+:gunsmokeu:60000000:0000:00000000:00000000:[appear with the bosses.    ]
+:gunsmokeu:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
 
-; [ Gun.Smoke (World) ]
+; [ Gun.Smoke (World, 1985-11-15) ]
 :gunsmoke:00000000:E040:00000006:FFFFFFFF:Infinite Lives
 :gunsmoke:20800000:100B:000000C9:FFFFFFFF:Invincibility
 :gunsmoke:20810000:15F9:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
@@ -63954,39 +63954,39 @@
 :gunsmoke:60000000:0000:00000000:00000000:[appear with the bosses.    ]
 :gunsmoke:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
 
-; [ Gun.Smoke (Japan) ]
-:gunsmokj:00000000:E040:00000006:FFFFFFFF:Infinite Lives
-:gunsmokj:20800000:100B:000000C9:FFFFFFFF:Invincibility
-:gunsmokj:20810000:15F9:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:gunsmokj:00000000:F207:00000000:FFFFFFFF:Rapid Fire
-:gunsmokj:00000000:E037:000000FF:FFFFFFFF:Horse (Invincibility)
-:gunsmokj:00000000:E041:00000006:FFFFFFFF:Infinite Boots (Speed)
-:gunsmokj:00000000:E042:00000006:FFFFFFFF:Infinite Bullets (Shot Speed)
-:gunsmokj:00000000:E043:00000006:FFFFFFFF:Infinite Rifles (Range)
-:gunsmokj:00000001:F790:00000001:FFFFFFFF:One hit to kill boss Now!
-:gunsmokj:60000000:0000:00000000:00000000:[Only Bosses & some Indians ]
-:gunsmokj:60000000:0000:00000000:00000000:[shoot with this cheat.     ]
-:gunsmokj:00000000:E470:00000018:FFFFFFFF:Almost no enemies shoot
-:gunsmokj:60000000:0000:00000000:00000000:[Brown Enemies don't appear ]
-:gunsmokj:60000000:0000:00000000:00000000:[appear with the bosses.    ]
-:gunsmokj:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
+; [ Gun.Smoke (Japan, 1985-11-15) ]
+:gunsmokej:00000000:E040:00000006:FFFFFFFF:Infinite Lives
+:gunsmokej:20800000:100B:000000C9:FFFFFFFF:Invincibility
+:gunsmokej:20810000:15F9:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:gunsmokej:00000000:F207:00000000:FFFFFFFF:Rapid Fire
+:gunsmokej:00000000:E037:000000FF:FFFFFFFF:Horse (Invincibility)
+:gunsmokej:00000000:E041:00000006:FFFFFFFF:Infinite Boots (Speed)
+:gunsmokej:00000000:E042:00000006:FFFFFFFF:Infinite Bullets (Shot Speed)
+:gunsmokej:00000000:E043:00000006:FFFFFFFF:Infinite Rifles (Range)
+:gunsmokej:00000001:F790:00000001:FFFFFFFF:One hit to kill boss Now!
+:gunsmokej:60000000:0000:00000000:00000000:[Only Bosses & some Indians ]
+:gunsmokej:60000000:0000:00000000:00000000:[shoot with this cheat.     ]
+:gunsmokej:00000000:E470:00000018:FFFFFFFF:Almost no enemies shoot
+:gunsmokej:60000000:0000:00000000:00000000:[Brown Enemies don't appear ]
+:gunsmokej:60000000:0000:00000000:00000000:[appear with the bosses.    ]
+:gunsmokej:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
 
-; [ Gun.Smoke (US set 1) ]
-:gunsmoku:00000000:E040:00000006:FFFFFFFF:Infinite Lives
-:gunsmoku:20800000:100B:000000C9:FFFFFFFF:Invincibility
-:gunsmoku:20810000:15F9:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:gunsmoku:00000000:F207:00000000:FFFFFFFF:Rapid Fire
-:gunsmoku:00000000:E037:000000FF:FFFFFFFF:Horse (Invincibility)
-:gunsmoku:00000000:E041:00000006:FFFFFFFF:Infinite Boots (Speed)
-:gunsmoku:00000000:E042:00000006:FFFFFFFF:Infinite Bullets (Shot Speed)
-:gunsmoku:00000000:E043:00000006:FFFFFFFF:Infinite Rifles (Range)
-:gunsmoku:00000001:F790:00000001:FFFFFFFF:One hit to kill boss Now!
-:gunsmoku:60000000:0000:00000000:00000000:[Only Bosses & some Indians ]
-:gunsmoku:60000000:0000:00000000:00000000:[shoot with this cheat.     ]
-:gunsmoku:00000000:E470:00000018:FFFFFFFF:Almost no enemies shoot
-:gunsmoku:60000000:0000:00000000:00000000:[Brown Enemies don't appear ]
-:gunsmoku:60000000:0000:00000000:00000000:[appear with the bosses.    ]
-:gunsmoku:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
+; [ Gun.Smoke (USA and Canada, 1985-11-15, set 2) ]
+:gunsmokeuc:00000000:E040:00000006:FFFFFFFF:Infinite Lives
+:gunsmokeuc:20800000:100B:000000C9:FFFFFFFF:Invincibility
+:gunsmokeuc:20810000:15F9:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:gunsmokeuc:00000000:F207:00000000:FFFFFFFF:Rapid Fire
+:gunsmokeuc:00000000:E037:000000FF:FFFFFFFF:Horse (Invincibility)
+:gunsmokeuc:00000000:E041:00000006:FFFFFFFF:Infinite Boots (Speed)
+:gunsmokeuc:00000000:E042:00000006:FFFFFFFF:Infinite Bullets (Shot Speed)
+:gunsmokeuc:00000000:E043:00000006:FFFFFFFF:Infinite Rifles (Range)
+:gunsmokeuc:00000001:F790:00000001:FFFFFFFF:One hit to kill boss Now!
+:gunsmokeuc:60000000:0000:00000000:00000000:[Only Bosses & some Indians ]
+:gunsmokeuc:60000000:0000:00000000:00000000:[shoot with this cheat.     ]
+:gunsmokeuc:00000000:E470:00000018:FFFFFFFF:Almost no enemies shoot
+:gunsmokeuc:60000000:0000:00000000:00000000:[Brown Enemies don't appear ]
+:gunsmokeuc:60000000:0000:00000000:00000000:[appear with the bosses.    ]
+:gunsmokeuc:00000000:E420:000000FF:FFFFFFFF:No Common Guys at Boss
 
 ; [ Gururin ]
 :gururin:00000000:101C5D:00000000:FFFFFFFF:No more level gain:Solo only
@@ -203905,7 +203905,7 @@
 ;gunforce=gunforcej=gunforceu
 ;gunhohki=mysticri
 ;gunlock=rayforce=rayforcej
-;gunsmoka=gunsmoke=gunsmokj=gunsmoku
+;gunsmokeu=gunsmoke=gunsmokej=gunsmokeuc
 ;gwar=gwara=gwarb=gwarj
 ;gyrodinet=gyrodine
 ;gyruss=gyrussce=venus
