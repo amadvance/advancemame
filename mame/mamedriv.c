@@ -393,6 +393,7 @@ const game_driver * const drivers[] =
 	DRIVER( horekidb )	/* bootleg */
 	DRIVER( galivan )	/* (c) 1985 */
 	DRIVER( galivan2 )	/* (c) 1985 */
+	DRIVER( galivan3 )	/* (c) 1985 */
 	DRIVER( dangar )	/* (c) 1986 */
 	DRIVER( dangar2 )	/* (c) 1986 */
 	DRIVER( dangarb )	/* bootleg */

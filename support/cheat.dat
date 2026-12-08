@@ -2115,6 +2115,50 @@
 :exodus:00100000:4013:00000000:00001010:Rapid Fire
 :exodus:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
+; [ Cosmo Police Galivan (12/26/1985) ]
+:galivan:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
+:galivan:00000000:E285:00000009:FFFFFFFF:Infinite Lives PL2
+:galivan:00000000:E286:00000080:FFFFFFFF:Infinite Power
+:galivan:00000000:E3B2:00000001:FFFFFFFF:Infinite Weapon Time
+:galivan:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:galivan:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:galivan:00000000:E3A6:00000000:FFFFFFFF:Always be Human
+:galivan:00000000:E3A6:00000005:FFFFFFFF:Always be Galivan
+:galivan:00000000:E3A7:00000000:FFFFFFFF:Always have Normal shot
+:galivan:00000000:E3A7:00000010:FFFFFFFF:Always have Beam shot
+:galivan:00000000:E3A7:00000020:FFFFFFFF:Always have 3-way shot
+:galivan:00000001:E3A6:00000000:FFFFFFFF:Change to Human Now!
+:galivan:00000001:E3A6:00000005:FFFFFFFF:Change to Galivan Now!
+:galivan:00000001:E3A7:00000000:FFFFFFFF:Get Normal shot Now!
+:galivan:00000001:E3A7:00000010:FFFFFFFF:Get Beam shot Now!
+:galivan:00000001:E3A7:00000020:FFFFFFFF:Get 3-way shot Now!
+:galivan:00000000:E22F:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:galivan:00010000:E22F:00000000:00000020:Rapid Fire (2/4)
+:galivan:00010000:E231:00000000:00000010:Rapid Fire (3/4)
+:galivan:00010000:E231:00000000:00000020:Rapid Fire (4/4)
+
+; [ Cosmo Police Galivan (12/11/1985) ]
+:galivan3:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
+:galivan3:00000000:E285:00000009:FFFFFFFF:Infinite Lives PL2
+:galivan3:00000000:E286:00000080:FFFFFFFF:Infinite Power
+:galivan3:00000000:E3B2:00000001:FFFFFFFF:Infinite Weapon Time
+:galivan3:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:galivan3:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:galivan3:00000000:E3A6:00000000:FFFFFFFF:Always be Human
+:galivan3:00000000:E3A6:00000005:FFFFFFFF:Always be Galivan
+:galivan3:00000000:E3A7:00000000:FFFFFFFF:Always have Normal shot
+:galivan3:00000000:E3A7:00000010:FFFFFFFF:Always have Beam shot
+:galivan3:00000000:E3A7:00000020:FFFFFFFF:Always have 3-way shot
+:galivan3:00000001:E3A6:00000000:FFFFFFFF:Change to Human Now!
+:galivan3:00000001:E3A6:00000005:FFFFFFFF:Change to Galivan Now!
+:galivan3:00000001:E3A7:00000000:FFFFFFFF:Get Normal shot Now!
+:galivan3:00000001:E3A7:00000010:FFFFFFFF:Get Beam shot Now!
+:galivan3:00000001:E3A7:00000020:FFFFFFFF:Get 3-way shot Now!
+:galivan3:00000000:E22F:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:galivan3:00010000:E22F:00000000:00000020:Rapid Fire (2/4)
+:galivan3:00010000:E231:00000000:00000010:Rapid Fire (3/4)
+:galivan3:00010000:E231:00000000:00000020:Rapid Fire (4/4)
+
 ; [ Gigandes ]
 :gigandes:00000000:F0001F:00000063:FFFFFFFF:Infinite Credits
 :gigandes:00000000:F00B67:000000A0:FFFFFFFF:Invincibility "ON":To be used when you blink
@@ -48056,50 +48100,6 @@
 :galhustl:00810000:E88D95:000000FF:FFFFFFFF:All Balls never Slow Down (09/11)
 :galhustl:00810000:E88DC5:000000FF:FFFFFFFF:All Balls never Slow Down (10/11)
 :galhustl:00810000:E88DF5:000000FF:FFFFFFFF:All Balls never Slow Down (11/11)
-
-; [ Galivan - Cosmo Police (12/16/1985) ]
-:galivan:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
-:galivan:00000000:E285:00000009:FFFFFFFF:Infinite Lives PL2
-:galivan:00000000:E286:00000080:FFFFFFFF:Infinite Power
-:galivan:00000000:E3B2:00000001:FFFFFFFF:Infinite Weapon Time
-:galivan:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:galivan:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:galivan:00000000:E3A6:00000000:FFFFFFFF:Always be Human
-:galivan:00000000:E3A6:00000005:FFFFFFFF:Always be Galivan
-:galivan:00000000:E3A7:00000000:FFFFFFFF:Always have Normal shot
-:galivan:00000000:E3A7:00000010:FFFFFFFF:Always have Beam shot
-:galivan:00000000:E3A7:00000020:FFFFFFFF:Always have 3-way shot
-:galivan:00000001:E3A6:00000000:FFFFFFFF:Change to Human Now!
-:galivan:00000001:E3A6:00000005:FFFFFFFF:Change to Galivan Now!
-:galivan:00000001:E3A7:00000000:FFFFFFFF:Get Normal shot Now!
-:galivan:00000001:E3A7:00000010:FFFFFFFF:Get Beam shot Now!
-:galivan:00000001:E3A7:00000020:FFFFFFFF:Get 3-way shot Now!
-:galivan:00000000:E22F:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:galivan:00010000:E22F:00000000:00000020:Rapid Fire (2/4)
-:galivan:00010000:E231:00000000:00000010:Rapid Fire (3/4)
-:galivan:00010000:E231:00000000:00000020:Rapid Fire (4/4)
-
-; [ Galivan - Cosmo Police (12/11/1985) ]
-:galivan2:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
-:galivan2:00000000:E285:00000009:FFFFFFFF:Infinite Lives PL2
-:galivan2:00000000:E286:00000080:FFFFFFFF:Infinite Power
-:galivan2:00000000:E3B2:00000001:FFFFFFFF:Infinite Weapon Time
-:galivan2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:galivan2:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:galivan2:00000000:E3A6:00000000:FFFFFFFF:Always be Human
-:galivan2:00000000:E3A6:00000005:FFFFFFFF:Always be Galivan
-:galivan2:00000000:E3A7:00000000:FFFFFFFF:Always have Normal shot
-:galivan2:00000000:E3A7:00000010:FFFFFFFF:Always have Beam shot
-:galivan2:00000000:E3A7:00000020:FFFFFFFF:Always have 3-way shot
-:galivan2:00000001:E3A6:00000000:FFFFFFFF:Change to Human Now!
-:galivan2:00000001:E3A6:00000005:FFFFFFFF:Change to Galivan Now!
-:galivan2:00000001:E3A7:00000000:FFFFFFFF:Get Normal shot Now!
-:galivan2:00000001:E3A7:00000010:FFFFFFFF:Get Beam shot Now!
-:galivan2:00000001:E3A7:00000020:FFFFFFFF:Get 3-way shot Now!
-:galivan2:00000000:E22F:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:galivan2:00010000:E22F:00000000:00000020:Rapid Fire (2/4)
-:galivan2:00010000:E231:00000000:00000010:Rapid Fire (3/4)
-:galivan2:00010000:E231:00000000:00000020:Rapid Fire (4/4)
 
 ; [ Mahjong Gal no Kaika (Japan) ]
 :galkaika:00000000:FD70:000000FF:FFFFFFFF:Buggy score
@@ -204083,7 +204083,7 @@
 ;galag88j=galaga88
 ;galaga3=galaga3a=galaga3m=gaplus=gaplusa=gapluso
 ;galaga=galagamk=galagamw=galagao=gallag=gatsbee
-;galivan=galivan2
+;galivan=galivan2=galivan3
 ;galpania~galpanib~galpanic
 ;galpans2=panicstr
 ;galspnbl~hotpinbl
