@@ -2071,6 +2071,17 @@
 :berzerkb:00000000:437A:00000000:FFFFFFFF:Robots shoot slow lasers
 :berzerkb:00000000:437A:00000002:FFFFFFFF:Robots shoot fast lasers
 
+; [ Big Bang (9th Nov. 1993, set 1) ]
+:bigbang:00000000:1F900D:00000009:FFFFFFFF:Infinite Credits
+:bigbang:00000000:1F7F29:00000006:FFFFFFFF:Infinite Lives PL1
+:bigbang:00000000:1F7F2F:00000008:FFFFFFFF:Infinite Bombs PL1
+:bigbang:00000000:1F7F31:00000003:FFFFFFFF:Max Firepower PL1
+:bigbang:00000000:1F7F2D:00000002:FFFFFFFF:Invicibility  PL1
+:bigbang:00000000:1F7E29:00000006:FFFFFFFF:Infinite Lives PL2
+:bigbang:00000000:1F7E2F:00000008:FFFFFFFF:Infinite Bombs PL2
+:bigbang:00000000:1F7E31:00000003:FFFFFFFF:Max Firepower PL2
+:bigbang:00000000:1F7E2D:00000002:FFFFFFFF:Invincibility PL2
+
 ; [ Bionic Commando (Euro) ]
 :bionicc:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
 :bionicc:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
@@ -14920,17 +14931,6 @@
 :bestleag:00000001:FF8A7B:00000010:FFFFFFFF:Score = 10 Now! PL2
 :bestleag:00000001:FF8A7B:00000000:FFFFFFFF:Score = 0 Now! PL2
 :bestleag:00000901:FF8A7B:00000099:FFFFFFFF:Select Score PL2
-
-; [ Big Bang ]
-:bigbang:00000000:1F900D:00000009:FFFFFFFF:Infinite Credits
-:bigbang:00000000:1F7F29:00000006:FFFFFFFF:Infinite Lives PL1
-:bigbang:00000000:1F7F2F:00000008:FFFFFFFF:Infinite Bombs PL1
-:bigbang:00000000:1F7F31:00000003:FFFFFFFF:Max Firepower PL1
-:bigbang:00000000:1F7F2D:00000002:FFFFFFFF:Invicibility  PL1
-:bigbang:00000000:1F7E29:00000006:FFFFFFFF:Infinite Lives PL2
-:bigbang:00000000:1F7E2F:00000008:FFFFFFFF:Infinite Bombs PL2
-:bigbang:00000000:1F7E31:00000003:FFFFFFFF:Max Firepower PL2
-:bigbang:00000000:1F7E2D:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Big Bucks ]
 :bigbucks:00100000:4CF5:00000A7F:000000FF:Infinite Time
@@ -181427,7 +181427,7 @@
 :tdragon:00000000:B7B1D:00000000:FFFFFFFF:Rapid Fire PL2
 :tdragon:00010000:B7B7B:00000000:FFFFFFFF:Rapid Fire PL2 (2/2)
 
-; [ Thunder Dragon 2 ]
+; [ Thunder Dragon 2 (9th Nov. 1993) ]
 :tdragon2:00000000:1F900D:00000009:FFFFFFFF:Infinite Credits
 :tdragon2:00000000:1F7F29:00000006:FFFFFFFF:Infinite Lives PL1
 :tdragon2:00000000:1F7F2F:00000008:FFFFFFFF:Infinite Bombs PL1
@@ -203742,7 +203742,7 @@
 ;bermudata=worldwar~=(bermudatj=bermudat)
 ;berzerk=berzerka=berzerkb
 ;bestleag=bigstrik=bigstrkb
-;bigbang=tdragon2~=raphero
+;bigbang=tdragon2=tdragon2a=raphero
 ;bigdeal=bigdealb (unchecked relationship)
 ;bigkong=ckong=ckonga=ckongalc=ckongb=ckongjeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
 ;bigprowr=tagteam
