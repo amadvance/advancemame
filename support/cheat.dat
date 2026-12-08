@@ -33943,12 +33943,12 @@
 :crossbow:00000000:2206:000000FF:FFFFFFFF:Always get Wizard back
 :crossbow:00000000:2207:000000FF:FFFFFFFF:Always get Child back
 
-; [ Lethal Crash Race (set 2) ]
-:crshrac2:00000000:FE217F:00000063:FFFFFFFF:Infinite Time
-:crshrac2:00000000:FE20FB:000000A8:FFFFFFFF:Infinite Damage PL1
-:crshrac2:00000000:FE211B:000000A8:FFFFFFFF:Infinite Damage PL2
+; [ Lethal Crash Race / Bakuretsu Crash Race (set 2) ]
+:crshrace2:00000000:FE217F:00000063:FFFFFFFF:Infinite Time
+:crshrace2:00000000:FE20FB:000000A8:FFFFFFFF:Infinite Damage PL1
+:crshrace2:00000000:FE211B:000000A8:FFFFFFFF:Infinite Damage PL2
 
-; [ Lethal Crash Race (set 1) ]
+; [ Lethal Crash Race / Bakuretsu Crash Race (set 1) ]
 :crshrace:00000000:FE217F:00000063:FFFFFFFF:Infinite Time
 :crshrace:00000000:FE20FB:000000A8:FFFFFFFF:Infinite Damage PL1
 :crshrace:00000000:FE211B:000000A8:FFFFFFFF:Infinite Damage PL2
@@ -203639,7 +203639,7 @@
 ;crkdown=crkdownj
 ;crmaze=crmazea=crmazeb (unchecked relationship)
 ;croquis=croquisg=logicpro
-;crshrac2=crshrace
+;crshrace2=crshrace
 ;crush=crush2=crush3=crush4=korosuke=maketrax=maketrxb=mbrush=paintrlr
 ;crusnusa21~crusnusa40~crusnusa=crusnusa41~crusnwld13~crusnwld20~crusnwld=crusnwld23
 ;crystal2=crystalg~(mjderngr=dondenmj~=(mcnpshnt=mjdiplob=royalmah=tontonb))~ttmahjng
