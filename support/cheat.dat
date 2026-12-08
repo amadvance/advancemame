@@ -169856,10 +169856,10 @@
 :spacegun:00000000:317D4A:00000009:FFFFFFFF:Infinite Freeze Weapons PL2
 
 ; [ Space Intruder (Japan) ]
-:spaceinj:00000000:2003:00000099:FFFFFFFF:Infinite Credits
-:spaceinj:00000000:2037:00000006:FFFFFFFF:Infinite Lives
-:spaceinj:20800000:0B26:000000C9:FFFFFFFF:Invincibility
-:spaceinj:20800000:08DD:00000000:FFFFFFFF:Bullet Speed Up
+:spaceintj:00000000:2003:00000099:FFFFFFFF:Infinite Credits
+:spaceintj:00000000:2037:00000006:FFFFFFFF:Infinite Lives
+:spaceintj:20800000:0B26:000000C9:FFFFFFFF:Invincibility
+:spaceintj:20800000:08DD:00000000:FFFFFFFF:Bullet Speed Up
 
 ; [ Space Intruder ]
 :spaceint:00000000:2004:00000099:FFFFFFFF:Infinite Credits
