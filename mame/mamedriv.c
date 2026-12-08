@@ -52,8 +52,8 @@ const game_driver * const drivers[] =
 	DRIVER( abscam )	/* hack */
 	DRIVER( crush )		/* (c) 1981 Kural Samno Electric Ltd */
 	DRIVER( crush2 )	/* (c) 1981 Kural Esco Electric Ltd - bootleg? */
-	DRIVER( crush3 )	/* Kural Electric Ltd - bootleg? */
-	DRIVER( crush4 )	/* Kural TWT */
+	DRIVER( crush4 )	/* Kural Electric Ltd - bootleg? */
+	DRIVER( crush5 )	/* Kural TWT */
 	DRIVER( maketrax )	/* (c) 1981 Williams, high score table says KRL (fur Kural) */
 	DRIVER( maketrxb )	/* (c) 1981 [Kural] (Williams license) */
 	DRIVER( korosuke )	/* (c) 1981 Kural Electric */
