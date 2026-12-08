@@ -32802,17 +32802,17 @@
 ; [ Combat (version 3.0) ]
 :combat:00000000:3318:00000000:FFFFFFFF:No time between bullets
 
-; [ Senjou no Ookami ]
-:commandj:00000000:E030:00000099:FFFFFFFF:Infinite Credits
-:commandj:00000000:EDA0:00000006:FFFFFFFF:Infinite Lives
-:commandj:00000000:E100:000000FF:FFFFFFFF:Invincibilty
-:commandj:00000000:EDA8:00000009:FFFFFFFF:Infinite Grenades
-:commandj:00000000:E212:00000000:FFFFFFFF:Long Shot
-:commandj:00010000:E232:00000000:FFFFFFFF:Long Shot (2/6)
-:commandj:00010000:E252:00000000:FFFFFFFF:Long Shot (3/6)
-:commandj:00010000:E272:00000000:FFFFFFFF:Long Shot (4/6)
-:commandj:00010000:E292:00000000:FFFFFFFF:Long Shot (5/6)
-:commandj:00010000:E2B2:00000000:FFFFFFFF:Long Shot (6/6)
+; [ Senjou no Ookami (Japan) ]
+:commandoj:00000000:E030:00000099:FFFFFFFF:Infinite Credits
+:commandoj:00000000:EDA0:00000006:FFFFFFFF:Infinite Lives
+:commandoj:00000000:E100:000000FF:FFFFFFFF:Invincibilty
+:commandoj:00000000:EDA8:00000009:FFFFFFFF:Infinite Grenades
+:commandoj:00000000:E212:00000000:FFFFFFFF:Long Shot
+:commandoj:00010000:E232:00000000:FFFFFFFF:Long Shot (2/6)
+:commandoj:00010000:E252:00000000:FFFFFFFF:Long Shot (3/6)
+:commandoj:00010000:E272:00000000:FFFFFFFF:Long Shot (4/6)
+:commandoj:00010000:E292:00000000:FFFFFFFF:Long Shot (5/6)
+:commandoj:00010000:E2B2:00000000:FFFFFFFF:Long Shot (6/6)
 
 ; [ Commando (World) ]
 :commando:00000000:E030:00000099:FFFFFFFF:Infinite Credits
@@ -32826,17 +32826,17 @@
 :commando:00010000:E292:00000000:FFFFFFFF:Long Shot (5/6)
 :commando:00010000:E2B2:00000000:FFFFFFFF:Long Shot (6/6)
 
-; [ Commando (US) ]
-:commandu:00000000:E030:00000099:FFFFFFFF:Infinite Credits
-:commandu:00000000:EDA0:00000006:FFFFFFFF:Infinite Lives
-:commandu:00000000:E100:000000FF:FFFFFFFF:Invincibilty
-:commandu:00000000:EDA8:00000009:FFFFFFFF:Infinite Grenades
-:commandu:00000000:E212:00000000:FFFFFFFF:Long Shot
-:commandu:00010000:E232:00000000:FFFFFFFF:Long Shot (2/6)
-:commandu:00010000:E252:00000000:FFFFFFFF:Long Shot (3/6)
-:commandu:00010000:E272:00000000:FFFFFFFF:Long Shot (4/6)
-:commandu:00010000:E292:00000000:FFFFFFFF:Long Shot (5/6)
-:commandu:00010000:E2B2:00000000:FFFFFFFF:Long Shot (6/6)
+; [ Commando (US set 1) ]
+:commandou:00000000:E030:00000099:FFFFFFFF:Infinite Credits
+:commandou:00000000:EDA0:00000006:FFFFFFFF:Infinite Lives
+:commandou:00000000:E100:000000FF:FFFFFFFF:Invincibilty
+:commandou:00000000:EDA8:00000009:FFFFFFFF:Infinite Grenades
+:commandou:00000000:E212:00000000:FFFFFFFF:Long Shot
+:commandou:00010000:E232:00000000:FFFFFFFF:Long Shot (2/6)
+:commandou:00010000:E252:00000000:FFFFFFFF:Long Shot (3/6)
+:commandou:00010000:E272:00000000:FFFFFFFF:Long Shot (4/6)
+:commandou:00010000:E292:00000000:FFFFFFFF:Long Shot (5/6)
+:commandou:00010000:E2B2:00000000:FFFFFFFF:Long Shot (6/6)
 
 ; [ Command War - Super Special Battle & War Game (Ver 0.0J) (Prototype) ]
 :commandw:00000000:40812B:00000009:FFFFFFFF:Infinite Credits
@@ -203617,7 +203617,7 @@
 ;colony7=colony7a
 ;colt=nycaptor
 ;columns=columnsj=columnsu~=(column2j=columns2)
-;commandj=commando=commandu=sinvasn=sinvasnb
+;commandoj=commando=commandou=sinvasn=sinvasnb
 ;compglfo=compgolf
 ;congo=tiptop
 ;contcirc=contcircu=contcircua
