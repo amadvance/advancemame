@@ -60226,32 +60226,32 @@
 :getstar:00000001:C23C:0000000E:FFFFFFFF:Get Super Punch Now!
 :getstar:00010001:C247:0000008C:FFFFFFFF:Get Super Punch Now! (2/2)
 
-; [ Get Star (bootleg, set 1) ]
-:getstarb:00000000:C803:00000063:FFFFFFFF:Infinite Credits
-:getstarb:00000000:C21D:0000000A:FFFFFFFF:Infinite Lives
-:getstarb:00000000:C239:00000004:FFFFFFFF:Infinite Energy
-:getstarb:20900000:1B30:00001E18:FFFFFFFF:Invincibility
-:getstarb:20810000:1B57:00000092:FFFFFFFF:Invincibility (2/2):1st = Skip collision check with an enemy, 2nd = Enable collision check with an item
-:getstarb:00000000:C23B:00000020:FFFFFFFF:Infinite Ammo/Time
-:getstarb:00000001:C23A:00000000:FFFFFFFF:One hit to kill boss Now!
-:getstarb:00000000:C252:00000002:FFFFFFFF:Always have Laser
-:getstarb:00000000:C23C:00000000:FFFFFFFF:Always have Normal Punch
-:getstarb:00010000:C247:00000080:FFFFFFFF:Always have Normal Punch (2/2)
-:getstarb:00000000:C23C:00000002:FFFFFFFF:Always have Speed Punch
-:getstarb:00010000:C247:00000088:FFFFFFFF:Always have Speed Punch (2/2)
-:getstarb:00000000:C23C:00000006:FFFFFFFF:Always have Fire Punch
-:getstarb:00010000:C247:0000008A:FFFFFFFF:Always have Fire Punch (2/2)
-:getstarb:00000000:C23C:0000000E:FFFFFFFF:Always have Super Punch
-:getstarb:00010000:C247:0000008C:FFFFFFFF:Always have Super Punch (2/2)
-:getstarb:00000001:C252:00000002:FFFFFFFF:Get Laser Now!
-:getstarb:00000001:C23C:00000000:FFFFFFFF:Get Normal Punch Now!
-:getstarb:00010001:C247:00000080:FFFFFFFF:Get Normal Punch Now! (2/2)
-:getstarb:00000001:C23C:00000002:FFFFFFFF:Get Speed Punch Now!
-:getstarb:00010001:C247:00000088:FFFFFFFF:Get Speed Punch Now! (2/2)
-:getstarb:00000001:C23C:00000006:FFFFFFFF:Get Fire Punch Now!
-:getstarb:00010001:C247:0000008A:FFFFFFFF:Get Fire Punch Now! (2/2)
-:getstarb:00000001:C23C:0000000E:FFFFFFFF:Get Super Punch Now!
-:getstarb:00010001:C247:0000008C:FFFFFFFF:Get Super Punch Now! (2/2)
+; [ Get Star (bootleg set 2) ]
+:getstarb2:00000000:C803:00000063:FFFFFFFF:Infinite Credits
+:getstarb2:00000000:C21D:0000000A:FFFFFFFF:Infinite Lives
+:getstarb2:00000000:C239:00000004:FFFFFFFF:Infinite Energy
+:getstarb2:20900000:1B30:00001E18:FFFFFFFF:Invincibility
+:getstarb2:20810000:1B57:00000092:FFFFFFFF:Invincibility (2/2):1st = Skip collision check with an enemy, 2nd = Enable collision check with an item
+:getstarb2:00000000:C23B:00000020:FFFFFFFF:Infinite Ammo/Time
+:getstarb2:00000001:C23A:00000000:FFFFFFFF:One hit to kill boss Now!
+:getstarb2:00000000:C252:00000002:FFFFFFFF:Always have Laser
+:getstarb2:00000000:C23C:00000000:FFFFFFFF:Always have Normal Punch
+:getstarb2:00010000:C247:00000080:FFFFFFFF:Always have Normal Punch (2/2)
+:getstarb2:00000000:C23C:00000002:FFFFFFFF:Always have Speed Punch
+:getstarb2:00010000:C247:00000088:FFFFFFFF:Always have Speed Punch (2/2)
+:getstarb2:00000000:C23C:00000006:FFFFFFFF:Always have Fire Punch
+:getstarb2:00010000:C247:0000008A:FFFFFFFF:Always have Fire Punch (2/2)
+:getstarb2:00000000:C23C:0000000E:FFFFFFFF:Always have Super Punch
+:getstarb2:00010000:C247:0000008C:FFFFFFFF:Always have Super Punch (2/2)
+:getstarb2:00000001:C252:00000002:FFFFFFFF:Get Laser Now!
+:getstarb2:00000001:C23C:00000000:FFFFFFFF:Get Normal Punch Now!
+:getstarb2:00010001:C247:00000080:FFFFFFFF:Get Normal Punch Now! (2/2)
+:getstarb2:00000001:C23C:00000002:FFFFFFFF:Get Speed Punch Now!
+:getstarb2:00010001:C247:00000088:FFFFFFFF:Get Speed Punch Now! (2/2)
+:getstarb2:00000001:C23C:00000006:FFFFFFFF:Get Fire Punch Now!
+:getstarb2:00010001:C247:0000008A:FFFFFFFF:Get Fire Punch Now! (2/2)
+:getstarb2:00000001:C23C:0000000E:FFFFFFFF:Get Super Punch Now!
+:getstarb2:00010001:C247:0000008C:FFFFFFFF:Get Super Punch Now! (2/2)
 
 ; [ Get Star (Japan) ]
 :getstarj:00000000:C803:00000063:FFFFFFFF:Infinite Credits
@@ -203850,7 +203850,7 @@
 ;gensitou=prehisle=prehislu
 ;geostorm=gunforc2
 ;gepoker=gepoker1=gepoker2=gepoker3 (unchecked relationship)
-;getstar=getstarb=getstarj=gtstarba
+;getstar=getstarb2=getstarj=gtstarba
 ;gforce2=gforce2j
 ;ggreats2=opengolf2=opengolf
 ;ghostb=ghostb2a~ghostb3~meikyuh
