@@ -6329,6 +6329,7 @@ const game_driver * const drivers[] =
 	DRIVER( stoffy )	/* (c) 1994 Midas + Unico */
 	DRIVER( stoffyu )	/* (c) 1994 Midas + Unico */
 	DRIVER( ddungeon )	/* Game Room */
+	DRIVER( ddungeone )	/* Game Room */
 	DRIVER( darktowr )	/* Game Room */
 	DRIVER( tstrike )	/* Game Room */
 	DRIVER( tstrikea )	/* Game Room */
