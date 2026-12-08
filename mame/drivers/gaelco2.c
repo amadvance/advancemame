@@ -1532,8 +1532,35 @@ MACHINE_DRIVER_END
 
 ROM_START( wrally2 )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
-	ROM_LOAD16_BYTE( "wr2.64",	0x000000, 0x080000, CRC(4cdf4e1e) SHA1(a3b3ff4a70336b61c7bba5d518527bf4bd901867) )
-	ROM_LOAD16_BYTE( "wr2.63",	0x000001, 0x080000, CRC(94887c9f) SHA1(ad09f1fbeff4c3ba47f72346d261b22fa6a51457) )
+	ROM_LOAD16_BYTE( "dallas_usa_wr-2_2_64_usa_e47e_31-7.bin",	0x000000, 0x080000, CRC(5e6a364a) SHA1(c1124f40c71f663ddac07c3d55a188692e8b65dc) )
+	ROM_LOAD16_BYTE( "dallas_usa_wr-2_1_63_usa_c584_31-7.bin",	0x000001, 0x080000, CRC(5c106494) SHA1(a8b93fad5b2e6d88b9a671ac44d7278abc8ea872) )
+
+	ROM_REGION( 0x0a00000, REGION_GFX1, 0 )	/* GFX + Sound */
+	ROM_LOAD( "wr2.16d",	0x0000000, 0x0080000, CRC(ad26086b) SHA1(487ffaaca57c9d030fc486b8cae6735ee40a0ac3) ) 	/* GFX only */
+	ROM_LOAD( "wr2.17d",	0x0080000, 0x0080000, CRC(c1ec0745) SHA1(a6c3ce9c889e6a53f4155f54d6655825af34a35b) ) 	/* GFX only */
+	ROM_LOAD( "wr2.18d",	0x0100000, 0x0080000, CRC(e3617814) SHA1(9f9514052bb07d7e243f33b11bae409a444b7d9f) ) 	/* Sound only */
+	ROM_LOAD( "wr2.19d",	0x0180000, 0x0080000, CRC(2dae988c) SHA1(a585e10b0e1519b828738b0b90698f8600082250) ) 	/* Sound only */
+	ROM_LOAD( "wr2.09d",	0x0200000, 0x0080000, CRC(372d70c8) SHA1(a6d8419765eab1fa20c6d3ddff9d026adaab5cd9) ) 	/* GFX only */
+	ROM_LOAD( "wr2.10d",	0x0280000, 0x0080000, CRC(5db67eb3) SHA1(faa58dafa26befb3291e5185ee04c39ce3b45b3f) ) 	/* GFX only */
+	ROM_LOAD( "wr2.11d",	0x0300000, 0x0080000, CRC(ae66b97c) SHA1(bd0eba0b1c77864e06a9e136cfd834b35f200683) ) 	/* Sound only */
+	ROM_LOAD( "wr2.12d",	0x0380000, 0x0080000, CRC(6dbdaa95) SHA1(f23df65e3df92d79f7b1e99d611c067a79fc849a) ) 	/* Sound only */
+	ROM_LOAD( "wr2.01d",	0x0400000, 0x0080000, CRC(753a138d) SHA1(b05348af6d25e95208fc39007eb2082b759384e8) ) 	/* GFX only */
+	ROM_LOAD( "wr2.02d",	0x0480000, 0x0080000, CRC(9c2a723c) SHA1(5259c8fa1ad73518e89a8df6e76a565b8f8799e3) ) 	/* GFX only */
+	ROM_FILL(				0x0500000, 0x0100000, 0x0 )			/* Empty */
+	ROM_LOAD( "wr2.20d",	0x0600000, 0x0080000, CRC(4f7ade84) SHA1(c8efcd4bcb1f2ad6ab8104ec0daea8324cefd3fd) ) 	/* GFX only */
+	ROM_LOAD( "wr2.13d",	0x0680000, 0x0080000, CRC(a4cd32f8) SHA1(bc4cc73b7a58aecd735bf55bb5062baa6dd22f83) ) 	/* GFX only */
+	ROM_FILL(				0x0700000, 0x0100000, 0x0 )			/* Empty */
+	ROM_LOAD( "wr2.21d",	0x0800000, 0x0080000, CRC(899b0583) SHA1(a313e679980cc4da22bc70f2c7c9685af4f3d6df) ) 	/* GFX only */
+	ROM_LOAD( "wr2.14d",	0x0880000, 0x0080000, CRC(6eb781d5) SHA1(d5c13db88e6de606b34805391cef9f3fbf09fac4) ) 	/* GFX only */
+	ROM_FILL(				0x0900000, 0x0100000, 0x0 )			/* Empty */
+	ROM_REGION( 0x8000, REGION_CPU2, 0 )
+	ROM_LOAD( "wrally2_ds5002fp_sram_new.bin", 0, 0x8000, CRC(bcf47f69) SHA1(8d2d5df2b2ed5ebc5c96241381ba687101dea834) )
+ROM_END
+
+ROM_START( wrally2b )
+	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
+	ROM_LOAD16_BYTE( "wr2_64.ic64",	0x000000, 0x080000, CRC(4cdf4e1e) SHA1(a3b3ff4a70336b61c7bba5d518527bf4bd901867) )
+	ROM_LOAD16_BYTE( "wr2_63.ic63",	0x000001, 0x080000, CRC(94887c9f) SHA1(ad09f1fbeff4c3ba47f72346d261b22fa6a51457) )
 
 	ROM_REGION( 0x0a00000, REGION_GFX1, 0 )	/* GFX + Sound */
 	ROM_LOAD( "wr2.16d",	0x0000000, 0x0080000, CRC(ad26086b) SHA1(487ffaaca57c9d030fc486b8cae6735ee40a0ac3) ) 	/* GFX only */
@@ -1733,7 +1760,8 @@ GAME( 1995, touchgo,  0,        touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gael
 GAME( 1995, touchgoa, touchgo,  touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (World, checksum 05A0C7FB)", 0 )
 GAME( 1995, touchgonnac, touchgo,  touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (non North America, checksum 056AA304)", 0 )
 GAME( 1995, touchgoun, touchgo,  touchgok, touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (unprotected, checksum 059CC336)", 0 )
-GAME( 1995, wrally2,  0,        wrally2_dallas,  wrally2,  0,        ROT0, "Gaelco", "World Rally 2: Twin Racing", 0 )
+GAME( 1995, wrally2,  0,        wrally2_dallas,  wrally2,  0,        ROT0, "Gaelco", "World Rally 2: Twin Racing (version 20-07, checksum B1B8)", 0 )
+GAME( 1995, wrally2b, wrally2,  wrally2_dallas,  wrally2,  0,        ROT0, "Gaelco", "World Rally 2: Twin Racing (version 26-06, checksum 3EDB)", 0 )
 GAME( 1996, maniacsq,  0,               maniacsq, maniacsq, 0,        ROT0, "Gaelco", "Maniac Square (unprotected, version 1.0, checksum BB73)", 0 )
 GAME( 1996, maniacsqa, maniacsq, maniacsq_dallas, maniacsq, 0, ROT0, "Gaelco", "Maniac Square (protected, version 1.0, checksum DEEE)", 0 )
 GAME( 1997, snowboar, 0, snowboar, snowboar, 0,        ROT0, "Gaelco", "Snow Board Championship (Version 2.1)", 0 )
