@@ -30197,33 +30197,33 @@
 :cclimberj:00010000:8164:00000000:FFFFFFFF:Dumb Enemies (2/3)
 :cclimberj:00010000:816C:00000000:FFFFFFFF:Dumb Enemies (3/3)
 
-; [ Crazy Climber 2 (Japan Harder) ]
-:cclmbr2a:00000000:0611F3:0000000A:FFFFFFFF:Infinite Lives PL1
-:cclmbr2a:00000000:0611F4:00000003:FFFFFFFF:Infinite Continues PL1
-:cclmbr2a:00000000:06121D:0000000A:FFFFFFFF:Infinite Lives PL2
-:cclmbr2a:00000000:06121E:00000003:FFFFFFFF:Infinite Continues PL2
-:cclmbr2a:00000000:0625AA:00000099:FFFFFFFF:Infinite Bonus (F6):F6 at the end of level
-:cclmbr2a:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:cclmbr2a:60000000:000000:00000000:00000000:[enable Invincibility.      ]
-:cclmbr2a:60000000:000000:00000000:00000000:[                           ]
-:cclmbr2a:60000000:000000:00000000:00000000:[These Select round cheats  ]
-:cclmbr2a:60000000:000000:00000000:00000000:[work for whichever player  ]
-:cclmbr2a:60000000:000000:00000000:00000000:[is playing at the time that]
-:cclmbr2a:60000000:000000:00000000:00000000:[you enable it.             ]
-:cclmbr2a:00000301:062623:00000005:FFFFFFFF:Select current round
-:cclmbr2a:00000303:062623:00000005:FFFFFFFF:Select next round
-:cclmbr2a:00001301:062623:00000005:FFFFFFFF:Select starting round PL1:You should enable this cheat on the 'Select PL1/2 screen' ie. after credits have been inserted! This cheat works for PL1 only
-:cclmbr2a:60000000:000000:00000000:00000000:[These Start on Round cheats]
-:cclmbr2a:60000000:000000:00000000:00000000:[must be enabled on the     ]
-:cclmbr2a:60000000:000000:00000000:00000000:[title screen and turned off]
-:cclmbr2a:60000000:000000:00000000:00000000:[when you start the round.  ]
-:cclmbr2a:60000000:000000:00000000:00000000:[They will work for PL2 if  ]
-:cclmbr2a:60000000:000000:00000000:00000000:[you it OFF during PL2s game]
-:cclmbr2a:00000000:062623:00000001:FFFFFFFF:Start on Round 2
-:cclmbr2a:00000000:062623:00000002:FFFFFFFF:Start on Round 3
-:cclmbr2a:00000000:062623:00000003:FFFFFFFF:Start on Round 4
-:cclmbr2a:00000000:062623:00000004:FFFFFFFF:Start on Round 5
-:cclmbr2a:00000000:062623:00000005:FFFFFFFF:Start on Round 6
+; [ Crazy Climber 2 (Japan, Harder) ]
+:cclimbr2a:00000000:0611F3:0000000A:FFFFFFFF:Infinite Lives PL1
+:cclimbr2a:00000000:0611F4:00000003:FFFFFFFF:Infinite Continues PL1
+:cclimbr2a:00000000:06121D:0000000A:FFFFFFFF:Infinite Lives PL2
+:cclimbr2a:00000000:06121E:00000003:FFFFFFFF:Infinite Continues PL2
+:cclimbr2a:00000000:0625AA:00000099:FFFFFFFF:Infinite Bonus (F6):F6 at the end of level
+:cclimbr2a:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
+:cclimbr2a:60000000:000000:00000000:00000000:[enable Invincibility.      ]
+:cclimbr2a:60000000:000000:00000000:00000000:[                           ]
+:cclimbr2a:60000000:000000:00000000:00000000:[These Select round cheats  ]
+:cclimbr2a:60000000:000000:00000000:00000000:[work for whichever player  ]
+:cclimbr2a:60000000:000000:00000000:00000000:[is playing at the time that]
+:cclimbr2a:60000000:000000:00000000:00000000:[you enable it.             ]
+:cclimbr2a:00000301:062623:00000005:FFFFFFFF:Select current round
+:cclimbr2a:00000303:062623:00000005:FFFFFFFF:Select next round
+:cclimbr2a:00001301:062623:00000005:FFFFFFFF:Select starting round PL1:You should enable this cheat on the 'Select PL1/2 screen' ie. after credits have been inserted! This cheat works for PL1 only
+:cclimbr2a:60000000:000000:00000000:00000000:[These Start on Round cheats]
+:cclimbr2a:60000000:000000:00000000:00000000:[must be enabled on the     ]
+:cclimbr2a:60000000:000000:00000000:00000000:[title screen and turned off]
+:cclimbr2a:60000000:000000:00000000:00000000:[when you start the round.  ]
+:cclimbr2a:60000000:000000:00000000:00000000:[They will work for PL2 if  ]
+:cclimbr2a:60000000:000000:00000000:00000000:[you it OFF during PL2s game]
+:cclimbr2a:00000000:062623:00000001:FFFFFFFF:Start on Round 2
+:cclimbr2a:00000000:062623:00000002:FFFFFFFF:Start on Round 3
+:cclimbr2a:00000000:062623:00000003:FFFFFFFF:Start on Round 4
+:cclimbr2a:00000000:062623:00000004:FFFFFFFF:Start on Round 5
+:cclimbr2a:00000000:062623:00000005:FFFFFFFF:Start on Round 6
 
 ; [ Disco No.1 (Cassette) ]
 :cdiscon1:00000000:0004:00000016:FFFFFFFF:Infinite Credits
@@ -203583,7 +203583,7 @@
 ;ccastles=ccastles3~ccastles2
 ;ccboot=ccboot2=cclimber=cclimberj
 ;cchasm=cchasm1
-;cclimbr2=cclmbr2a
+;cclimbr2=cclimbr2a
 ;cdiscon1~=csweetht
 ;cgangpzj=cgangpzl
 ;cgraplop=cgraplop2
