@@ -143306,39 +143306,39 @@
 :ramprt2p:00000000:3E18B0:00000063:FFFFFFFF:Infinite Building Time
 :ramprt2p:00000001:3E18B0:00000000:FFFFFFFF:No more Building Time
 
-; [ Rapid Hero (Japan?) ]
-:raphero:00000000:1F900D:00000009:FFFFFFFF:Infinite Credits
-:raphero:00000303:1F9021:00000007:FFFFFFFF:Select Starting Stage:Enable this cheat on the "Push Start" Screen for the best effect
-:raphero:00000000:1F7F29:00000006:FFFFFFFF:Infinite Lives PL1
-:raphero:00000000:1F7F2F:00000008:FFFFFFFF:Infinite Bombs PL1
-:raphero:00000000:1F7F31:00000003:FFFFFFFF:Max Firepower PL1
-:raphero:00000000:1F7F2D:00000002:FFFFFFFF:Invicibility PL1
-:raphero:00000000:1F7FF1:00000003:FFFFFFFF:Always Max Shot Power PL1
-:raphero:00000000:1F7FF5:00000002:FFFFFFFF:Always Max laser PL1
-:raphero:00000000:1F7FFD:00000002:FFFFFFFF:Always Max homing missile PL1
-:raphero:00000000:1F7F97:0000000E:FFFFFFFF:Always 10000pts BONUS PL1
-:raphero:00000000:1F7FF9:00000002:FFFFFFFF:Always have Missile  PL1
-:raphero:60000000:000000:00000000:00000000:[ Always shoot without pushing ]
-:raphero:60000000:000000:00000000:00000000:[ shot button                  ]
-:raphero:00000000:1F7FC3:00000002:FFFFFFFF:Always Shoot Normal Shot PL1
-:raphero:00000000:1F7FC7:00000001:FFFFFFFF:Always Shoot Laser PL1
-:raphero:00000000:1F7FCF:00000001:FFFFFFFF:Always Shoot Homing.M PL1
-:raphero:00000000:1F7FCB:00000001:FFFFFFFF:Always Shoot Missile PL1
-:raphero:00000000:1F7E29:00000006:FFFFFFFF:Infinite Lives PL2
-:raphero:00000000:1F7E2F:00000008:FFFFFFFF:Infinite Bombs PL2
-:raphero:00000000:1F7E31:00000003:FFFFFFFF:Max Firepower PL2
-:raphero:00000000:1F7E2D:00000002:FFFFFFFF:Invincibility PL2
-:raphero:00000000:1F7EF1:00000003:FFFFFFFF:Always Max Shot Power PL2
-:raphero:00000000:1F7EF5:00000002:FFFFFFFF:Always Max laser PL2
-:raphero:00000000:1F7EFD:00000002:FFFFFFFF:Always Max homing missile PL2
-:raphero:00000000:1F7E97:0000000E:FFFFFFFF:Always 10000pts BONUS PL2
-:raphero:00000000:1F7EF9:00000002:FFFFFFFF:Always have Missile PL2
-:raphero:60000000:000000:00000000:00000000:[ Always shoot without pushing ]
-:raphero:60000000:000000:00000000:00000000:[ shot button                  ]
-:raphero:00000000:1F7EC3:00000002:FFFFFFFF:Always Shoot Normal Shot PL2
-:raphero:00000000:1F7EC7:00000001:FFFFFFFF:Always Shoot Laser PL2
-:raphero:00000000:1F7ECF:00000001:FFFFFFFF:Always Shoot Homing.M PL2
-:raphero:00000000:1F7ECB:00000001:FFFFFFFF:Always Shoot Missile PL2
+; [ Rapid Hero (Media Trading) ]
+:rapheroa:00000000:1F900D:00000009:FFFFFFFF:Infinite Credits
+:rapheroa:00000303:1F9021:00000007:FFFFFFFF:Select Starting Stage:Enable this cheat on the "Push Start" Screen for the best effect
+:rapheroa:00000000:1F7F29:00000006:FFFFFFFF:Infinite Lives PL1
+:rapheroa:00000000:1F7F2F:00000008:FFFFFFFF:Infinite Bombs PL1
+:rapheroa:00000000:1F7F31:00000003:FFFFFFFF:Max Firepower PL1
+:rapheroa:00000000:1F7F2D:00000002:FFFFFFFF:Invicibility PL1
+:rapheroa:00000000:1F7FF1:00000003:FFFFFFFF:Always Max Shot Power PL1
+:rapheroa:00000000:1F7FF5:00000002:FFFFFFFF:Always Max laser PL1
+:rapheroa:00000000:1F7FFD:00000002:FFFFFFFF:Always Max homing missile PL1
+:rapheroa:00000000:1F7F97:0000000E:FFFFFFFF:Always 10000pts BONUS PL1
+:rapheroa:00000000:1F7FF9:00000002:FFFFFFFF:Always have Missile  PL1
+:rapheroa:60000000:000000:00000000:00000000:[ Always shoot without pushing ]
+:rapheroa:60000000:000000:00000000:00000000:[ shot button                  ]
+:rapheroa:00000000:1F7FC3:00000002:FFFFFFFF:Always Shoot Normal Shot PL1
+:rapheroa:00000000:1F7FC7:00000001:FFFFFFFF:Always Shoot Laser PL1
+:rapheroa:00000000:1F7FCF:00000001:FFFFFFFF:Always Shoot Homing.M PL1
+:rapheroa:00000000:1F7FCB:00000001:FFFFFFFF:Always Shoot Missile PL1
+:rapheroa:00000000:1F7E29:00000006:FFFFFFFF:Infinite Lives PL2
+:rapheroa:00000000:1F7E2F:00000008:FFFFFFFF:Infinite Bombs PL2
+:rapheroa:00000000:1F7E31:00000003:FFFFFFFF:Max Firepower PL2
+:rapheroa:00000000:1F7E2D:00000002:FFFFFFFF:Invincibility PL2
+:rapheroa:00000000:1F7EF1:00000003:FFFFFFFF:Always Max Shot Power PL2
+:rapheroa:00000000:1F7EF5:00000002:FFFFFFFF:Always Max laser PL2
+:rapheroa:00000000:1F7EFD:00000002:FFFFFFFF:Always Max homing missile PL2
+:rapheroa:00000000:1F7E97:0000000E:FFFFFFFF:Always 10000pts BONUS PL2
+:rapheroa:00000000:1F7EF9:00000002:FFFFFFFF:Always have Missile PL2
+:rapheroa:60000000:000000:00000000:00000000:[ Always shoot without pushing ]
+:rapheroa:60000000:000000:00000000:00000000:[ shot button                  ]
+:rapheroa:00000000:1F7EC3:00000002:FFFFFFFF:Always Shoot Normal Shot PL2
+:rapheroa:00000000:1F7EC7:00000001:FFFFFFFF:Always Shoot Laser PL2
+:rapheroa:00000000:1F7ECF:00000001:FFFFFFFF:Always Shoot Homing.M PL2
+:rapheroa:00000000:1F7ECB:00000001:FFFFFFFF:Always Shoot Missile PL2
 
 ; [ Rastan Saga 2 (Japan) ]
 :rastsag2:00000000:6004D9:00000009:FFFFFFFF:Infinite Credits
@@ -203493,7 +203493,7 @@
 ;bermudata=worldwar~=(bermudatj=bermudat)
 ;berzerk=berzerka=berzerkb
 ;bestleag=bigstrik=bigstrkb
-;bigbang=tdragon2=tdragon2a~=raphero
+;bigbang=tdragon2=tdragon2a~=rapheroa
 ;bonuscrd=bigdeal=bigdealb (unchecked relationship)
 ;bigkong=ckong=ckongpt2=ckongpt2a=ckongalc=ckongpt2b=ckongpt2jeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
 ;bigprowr=tagteam

@@ -4679,7 +4679,7 @@ ROM_START( arcadian )
 	ROM_LOAD( "prom3.u60",      0x0200, 0x0100, CRC(304f98c6) SHA1(8dfd9bf719087ec30c83efe95c4561666c7d1801) ) /* unknown */
 ROM_END
 
-ROM_START( raphero )
+ROM_START( rapheroa )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "rhp94099.3",      0x00000, 0x80000, CRC(ec9b4f05) SHA1(e5bd797620dc449fd78b41d87e9ba5a764eb8b44) )
 
@@ -5491,7 +5491,7 @@ GAME( 1993, tdragon2, 0,       tdragon2, tdragon2, 0,        ROT270, "NMK",				 
 GAME( 1993, tdragon2a, tdragon2, tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Thunder Dragon 2 (1st Oct. 1993)", GAME_NO_COCKTAIL )
 GAME( 1993, bigbang,  tdragon2, tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Big Bang (9th Nov. 1993, set 1)", GAME_NO_COCKTAIL )
 GAME( 1994, arcadian, 0,        raphero,  tdragon2, 0,        ROT270, "NMK",                  "Arcadia (NMK)", 0 )
-GAME( 1994, raphero,  arcadian, raphero,  tdragon2, 0,        ROT270, "Media Trading Corp",                  "Rapid Hero (Japan)", 0 ) /* 23rd July 1993 in test mode, (c)1994 on title screen */
+GAME( 1994, rapheroa, arcadian, raphero,  tdragon2, 0,        ROT270, "Media Trading Corp",                  "Rapid Hero (Media Trading)", 0 ) /* 23rd July 1993 in test mode, (c)1994 on title screen */
 GAME( 1992, sabotenb, 0,       bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 1)", GAME_NO_COCKTAIL )
 GAME( 1992, sabotnba, sabotenb,bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 2)", GAME_NO_COCKTAIL )
 GAME( 1993, bjtwin,   0,       bjtwin,   bjtwin,   bjtwin,   ROT270, "NMK",				    "Bombjack Twin", GAME_NO_COCKTAIL )
