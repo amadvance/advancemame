@@ -5800,7 +5800,8 @@ const game_driver * const drivers[] =
 	DRIVER( spclorda )	/* 136095           (c) 1992 */
 	DRIVER( spclordg )	/* 136095           (c) 1992 */
 	DRIVER( rrreveng )	/*     ??           (c) 1993 */
-	DRIVER( rrrevenp )	/*     ??           (c) 1993 */
+	DRIVER( rrrevengb )	/*     ??           (c) 1993 */
+	DRIVER( rrrevenga )	/*     ??           (c) 1993 */
 	DRIVER( beathead )	/* (proto)          (c) 1993 */
 	DRIVER( tmek )		/* 136100           (c) 1994 */
 	DRIVER( tmekprot )	/* 136100           (c) 1994 */
