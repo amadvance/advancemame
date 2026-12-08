@@ -7512,7 +7512,7 @@ const game_driver * const drivers[] =
 	DRIVER( srangerb )	/* bootleg */
 	DRIVER( srangerw )	/* (c) 1988 SunA (WDK License) */
 	DRIVER( hardhead )	/* (c) 1988 SunA */
-	DRIVER( hardhedb )	/* bootleg */
+	DRIVER( hardheadb )	/* bootleg */
 	DRIVER( pop_hh )	/* bootleg */
 	DRIVER( sparkman )	/* (c) 1989 SunA */
 	DRIVER( starfigh )	/* (c) 1990 SunA */
