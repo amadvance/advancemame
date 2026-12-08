@@ -221698,7 +221698,7 @@ Buttons : 2
 $end
 
 
-$info=ssprint,ssprint3,ssprint1,ssprints,ssprintg,sspring1,ssprintf,
+$info=ssprint,ssprint3,ssprint1,ssprints,ssprintg,ssprintg1,ssprintf,
 $bio
 
 Super Sprint (c) 04/1986 Atari Games.
