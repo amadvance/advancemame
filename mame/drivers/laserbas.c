@@ -258,7 +258,7 @@ ROM_START(laserbas)
 	ROM_LOAD("mb8516.8", 0xf000, 0x0800, CRC(623f558f) SHA1(be6c6565df658555f21c43a8c2459cf399794a84))
 ROM_END
 
-ROM_START(laserbsa)
+ROM_START(laserbasa)
 	ROM_REGION(0x10000, REGION_CPU1, 0)
 	ROM_LOAD("2732.u1", 0x0000, 0x1000, CRC(f3ab00dc) SHA1(4730b13b55c93c71ed483463e180e71e506cfbd6))
 	ROM_LOAD("2732.u2", 0x1000, 0x1000, CRC(0ba2236c) SHA1(416e4be957c395b05537d2e513e0c4561d8ca7c5))
@@ -284,5 +284,5 @@ ROM_END
 
 GAME(1980, futflash, 0, laserbas, laserbas, 0, ROT270, "Hoei", "Future Flash (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
 GAME(1981, laserbas, futflash, laserbas, laserbas, 0, ROT270, "Hoei (Amstar license)", "Laser Base (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
-GAME(1981, laserbsa, futflash, laserbas, laserbas, 0, ROT270, "Hoei (Amstar license)", "Laser Base (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
+GAME(1981, laserbasa, futflash, laserbas, laserbas, 0, ROT270, "Hoei (Amstar license)", "Laser Base (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
 
