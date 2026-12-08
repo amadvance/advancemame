@@ -197176,9 +197176,9 @@
 :woodpek:20800000:8A11:000000C9:FFFFFFFF:Invincibility
 
 ; [ Woodpecker (set 2) ]
-:woodpeka:00000000:4E6E:00000099:FFFFFFFF:Infinite Credits
-:woodpeka:00200000:4E28:00010000:FFFFFFFF:Infinite Time
-:woodpeka:00100000:4E14:00000505:FFFFFFFF:Infinite Lives
+:woodpeca:00000000:4E6E:00000099:FFFFFFFF:Infinite Credits
+:woodpeca:00200000:4E28:00010000:FFFFFFFF:Infinite Time
+:woodpeca:00100000:4E14:00000505:FFFFFFFF:Infinite Lives
 
 ; [ World Wars (World) ]
 :worldwar:00000000:E3CA:00000099:FFFFFFFF:Infinite Credits
@@ -204618,7 +204618,7 @@
 ;wiz=wizt
 ;wizzquiz=wizzquiza
 ;wof=wofr1=wofa=wofj=wofu
-;woodpek=woodpeka
+;woodpek=woodpeca
 ;wotw=wotwc
 ;wrestwar1=wrestwar2=wrestwar
 ;ws~=ws89=ws90

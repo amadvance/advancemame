@@ -81,7 +81,7 @@ const game_driver * const drivers[] =
 	DRIVER( mspacmat )	/* hack */
 	DRIVER( mspactwin )	/* hack */
 	DRIVER( woodpeck )
-	DRIVER( woodpeka )
+	DRIVER( woodpeca )
 	DRIVER( mspacmab )	/* bootleg */
 	DRIVER( mspacmbe )	/* bootleg */
 	DRIVER( pacgal )	/* hack */
