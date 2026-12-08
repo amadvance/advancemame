@@ -24819,19 +24819,19 @@
 :blkdrgon:00000303:F3A1:00000007:FFFFFFFF:Select next level
 
 ; [ Black Heart (Japan) ]
-:blkhearj:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
-:blkhearj:00000000:F7C29:0000000C:FFFFFFFF:Infinite Lives PL1
-:blkhearj:00000000:F7C2B:00000003:FFFFFFFF:Maximum Fire Power PL1
-:blkhearj:00000000:F7C2F:00000010:FFFFFFFF:Infinite Extra Weapon PL1
-:blkhearj:00000000:F7C2D:00000002:FFFFFFFF:Invincibility PL1:Move the character to the right at the begining of each stage
-:blkhearj:00000000:F7CE1:00000009:FFFFFFFF:Always One coin for life PL1
-:blkhearj:00000001:F7CE1:00000009:FFFFFFFF:One coin for life Now! PL1
-:blkhearj:00000000:F7D29:0000000C:FFFFFFFF:Infinite Lives PL2
-:blkhearj:00000000:F7D2B:00000003:FFFFFFFF:Maximum Fire Power PL2
-:blkhearj:00000000:F7D2F:00000010:FFFFFFFF:Infinite Extra Weapon PL2
-:blkhearj:00000000:F7D2D:00000002:FFFFFFFF:Invincibility PL2:Move the character to the right at the begining of each stage
-:blkhearj:00000000:F7DE1:00000009:FFFFFFFF:Always One coin for life PL2
-:blkhearj:00000001:F7DE1:00000009:FFFFFFFF:One coin for life Now! PL2
+:blkheartj:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
+:blkheartj:00000000:F7C29:0000000C:FFFFFFFF:Infinite Lives PL1
+:blkheartj:00000000:F7C2B:00000003:FFFFFFFF:Maximum Fire Power PL1
+:blkheartj:00000000:F7C2F:00000010:FFFFFFFF:Infinite Extra Weapon PL1
+:blkheartj:00000000:F7C2D:00000002:FFFFFFFF:Invincibility PL1:Move the character to the right at the begining of each stage
+:blkheartj:00000000:F7CE1:00000009:FFFFFFFF:Always One coin for life PL1
+:blkheartj:00000001:F7CE1:00000009:FFFFFFFF:One coin for life Now! PL1
+:blkheartj:00000000:F7D29:0000000C:FFFFFFFF:Infinite Lives PL2
+:blkheartj:00000000:F7D2B:00000003:FFFFFFFF:Maximum Fire Power PL2
+:blkheartj:00000000:F7D2F:00000010:FFFFFFFF:Infinite Extra Weapon PL2
+:blkheartj:00000000:F7D2D:00000002:FFFFFFFF:Invincibility PL2:Move the character to the right at the begining of each stage
+:blkheartj:00000000:F7DE1:00000009:FFFFFFFF:Always One coin for life PL2
+:blkheartj:00000001:F7DE1:00000009:FFFFFFFF:One coin for life Now! PL2
 
 ; [ Black Heart ]
 :blkheart:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
@@ -203510,7 +203510,7 @@
 ;blckout2=blckoutj~=blockout
 ;blitz~=blitz11~=blitz2k~=blitz99 (unchecked relationship)
 ;blkbustr=crazyblk=mrjong
-;blkhearj=blkheart
+;blkheartj=blkheart
 ;blmbycar=blmbycau
 ;block=blockr2=blockbl=blockj=blockr1
 ;blockade~=mineswpr
