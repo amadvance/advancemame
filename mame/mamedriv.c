@@ -1556,8 +1556,8 @@ const game_driver * const drivers[] =
 	DRIVER( shisen2 )	/* (c) 1993 Tamtex */
 	/* M92 */
 	DRIVER( gunforce )	/* (c) 1991 Irem (World) */
-	DRIVER( gunforcu )	/* (c) 1991 Irem America (US) */
-	DRIVER( gunforcj )	/* (c) 1991 Irem (Japan) */
+	DRIVER( gunforceu )	/* (c) 1991 Irem America (US) */
+	DRIVER( gunforcej )	/* (c) 1991 Irem (Japan) */
 	DRIVER( bmaster )	/* (c) 1991 Irem */
 	DRIVER( lethalth )	/* (c) 1991 Irem (World) */
 	DRIVER( thndblst )	/* (c) 1991 Irem (Japan) */
