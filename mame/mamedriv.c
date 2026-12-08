@@ -5229,6 +5229,7 @@ const game_driver * const drivers[] =
 	DRIVER( rungunuba )	/* GX247 (c) 1993 (US) */
 	DRIVER( slmdunkj )	/* GX247 (c) 1993 (Japan) */
 	DRIVER( dbz )		/* (c) 1993 Banpresto */
+	DRIVER( dbza )		/* (c) 1993 Banpresto */
 	DRIVER( dbz2 )		/* (c) 1994 Banpresto */
 	DRIVER( bishi )		/* GX575 (c) 1996 (Japan) */
 	DRIVER( sbishi )	/* GX675 (c) 1998 (Japan) */
