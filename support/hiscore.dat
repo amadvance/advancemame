@@ -2696,6 +2696,7 @@ genix:
 
 ;*******pit & run
 pitnrun:
+pitnruna:
 pitnruna:  ;******Pit & Run (set 2)
 0:8710:1e:00:01
 0:80aa:3:00:01

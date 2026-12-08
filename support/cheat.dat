@@ -1947,6 +1947,22 @@
 :penta:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
 :penta:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
 
+; [ Pit & Run - F-1 Race (rev 1) ]
+:pitnrun:00000000:8073:00000009:FFFFFFFF:Infinite Credits
+:pitnrun:00100000:84C1:00000000:FFFFFFFF:Infinite Time
+:pitnrun:00000000:8492:00000099:FFFFFFFF:Infinite Fuel
+:pitnrun:00100000:8110:00009999:FFFFFFFF:Infinite Gasoline
+:pitnrun:00000000:84F6:0000000A:FFFFFFFF:Always on Final Lap
+:pitnrun:00000001:8190:00000001:FFFFFFFF:Goal Now!
+:pitnrun:00000001:8192:00000001:FFFFFFFF:Retire Now!
+:pitnrun:00000000:8442:00000000:FFFFFFFF:Run Out Of Road:This cheat is incomplete as you can still suddenly retire and the retire cheat has ne effect
+:pitnrun:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to ]
+:pitnrun:60000000:0000:00000000:00000000:[ enable Invincibility.      ]
+:pitnrun:00000300:8201:000000FF:FFFFFFFF:Select Course PL1
+:pitnrun:00000300:8202:00000003:FFFFFFFF:Select Trial PL1
+:pitnrun:00000300:8101:000000FF:FFFFFFFF:Select Course PL2
+:pitnrun:00000300:8102:00000003:FFFFFFFF:Select Trial PL2
+
 ; [ Idol Janshi Su-Chi-Pie 2 (v1.1) ]
 :suchie2:00000000:FEE00118:00000063:FFFFFFFF:Infinite Credits
 :suchie2:00000020:FEE00B01:00000005:FFFFFFFF:Infinite Time
@@ -131516,38 +131532,6 @@
 :pitfight:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :pitfight:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :pitfight:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Pit & Run (set 1) ]
-:pitnrun:00000000:8073:00000009:FFFFFFFF:Infinite Credits
-:pitnrun:00100000:84C1:00000000:FFFFFFFF:Infinite Time
-:pitnrun:00000000:8492:00000099:FFFFFFFF:Infinite Fuel
-:pitnrun:00100000:8110:00009999:FFFFFFFF:Infinite Gasoline
-:pitnrun:00000000:84F6:0000000A:FFFFFFFF:Always on Final Lap
-:pitnrun:00000001:8190:00000001:FFFFFFFF:Goal Now!
-:pitnrun:00000001:8192:00000001:FFFFFFFF:Retire Now!
-:pitnrun:00000000:8442:00000000:FFFFFFFF:Run Out Of Road:This cheat is incomplete as you can still suddenly retire and the retire cheat has ne effect
-:pitnrun:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to ]
-:pitnrun:60000000:0000:00000000:00000000:[ enable Invincibility.      ]
-:pitnrun:00000300:8201:000000FF:FFFFFFFF:Select Course PL1
-:pitnrun:00000300:8202:00000003:FFFFFFFF:Select Trial PL1
-:pitnrun:00000300:8101:000000FF:FFFFFFFF:Select Course PL2
-:pitnrun:00000300:8102:00000003:FFFFFFFF:Select Trial PL2
-
-; [ Pit & Run (set 2) ]
-:pitnruna:00000000:8073:00000009:FFFFFFFF:Infinite Credits
-:pitnruna:00100000:84C1:00000000:FFFFFFFF:Infinite Time
-:pitnruna:00000000:8492:00000099:FFFFFFFF:Infinite Fuel
-:pitnruna:00100000:8110:00009999:FFFFFFFF:Infinite Gasoline
-:pitnruna:00000000:84F6:0000000A:FFFFFFFF:Always on Final Lap
-:pitnruna:00000001:8190:00000001:FFFFFFFF:Goal Now!
-:pitnruna:00000001:8192:00000001:FFFFFFFF:Retire Now!
-:pitnruna:00000000:8442:00000000:FFFFFFFF:Run Out Of Road:This cheat is incomplete as you can still suddenly retire and the retire cheat has ne effect
-:pitnruna:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to ]
-:pitnruna:60000000:0000:00000000:00000000:[ enable Invincibility.      ]
-:pitnruna:00000300:8201:000000FF:FFFFFFFF:Select Course PL1
-:pitnruna:00000300:8202:00000003:FFFFFFFF:Select Trial PL1
-:pitnruna:00000300:8101:000000FF:FFFFFFFF:Select Course PL2
-:pitnruna:00000300:8102:00000003:FFFFFFFF:Select Trial PL2
 
 ; [ Pachinko Gindama Shoubu (Japan) ]
 :pkgnsh:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
