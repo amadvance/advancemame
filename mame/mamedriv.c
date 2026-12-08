@@ -1627,8 +1627,8 @@ const game_driver * const drivers[] =
 	DRIVER( elecyoyo )	/* YY  (c) 1982 Taito America Corporation */
 	DRIVER( elecyoyoa )	/* YY  (c) 1982 Taito America Corporation */
 	DRIVER( kram )		/* KS  (c) 1982 Taito America Corporation */
-	DRIVER( kram2 )		/* KS  (c) 1982 Taito America Corporation */
-	DRIVER( kram3 )
+	DRIVER( krama )		/* KS  (c) 1982 Taito America Corporation */
+	DRIVER( krame )
 	DRIVER( zookeep )	/* ZA  (c) 1982 Taito America Corporation */
 	DRIVER( zookeep2 )	/* ZA  (c) 1982 Taito America Corporation */
 	DRIVER( zookeep3 )	/* ZA  (c) 1982 Taito America Corporation */
