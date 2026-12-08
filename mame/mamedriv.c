@@ -6315,10 +6315,10 @@ const game_driver * const drivers[] =
 	DRIVER( battlan2 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
 	DRIVER( battlan3 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
 	DRIVER( ddragon )	/* TA-0021 (c) 1987 */
+	DRIVER( ddragonj )	/* TA-0021 (c) 1987 */
 	DRIVER( ddragonu )	/* TA-0021 (c) 1987 Taito America */
-	DRIVER( ddragonw )	/* TA-0021 (c) 1987 Taito */
-	DRIVER( ddragnw1 )	/* TA-0021 (c) 1987 Taito */
-	DRIVER( ddragonb )	/* bootleg */
+	DRIVER( ddragona )	/* TA-0021 (c) 1987 Taito */
+	DRIVER( ddragonbl )	/* bootleg */
 	DRIVER( spdodgeb )	/* TA-0022 (c) 1987 */
 	DRIVER( nkdodgeb )	/* TA-0022 (c) 1987 (Japan) */
 	DRIVER( chinagat )	/* TA-0023 (c) 1988 Taito + Romstar license (US) */
