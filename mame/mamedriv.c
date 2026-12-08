@@ -7855,15 +7855,15 @@ const game_driver * const drivers[] =
 	DRIVER( grndtour )	/* (c) 1993 */
 	DRIVER( cabaret )
 	DRIVER( lhb )		/* (c) 1995 */
-	DRIVER( chindrag )	/* (c) 1995 */
-	DRIVER( chugokur )	/* (c) 1995 */
+	DRIVER( drgnwrldv21j )	/* (c) 1995 */
+	DRIVER( drgnwrldv20j )	/* (c) 1995 */
 	DRIVER( lhb2 )		/* (c) 1996 */
 	DRIVER( xymg )		/* (c) 1996 */
 	DRIVER( grtwall )	/* (c) 1996 */
 	DRIVER( vbowl )		/* (c) 1996 */
 	DRIVER( vbowlj )	/* (c) 1996 */
 	DRIVER( drgnwrld )	/* (c) 1997 */
-	DRIVER( drgwrld3 )	/* (c) 1995 */
+	DRIVER( drgnwrldv30 )	/* (c) 1995 */
 
 	DRIVER( lordgun )	/* (c) 1994 */
 	DRIVER( lordgunu )	/* (c) 1994 */
