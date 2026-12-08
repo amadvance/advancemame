@@ -1957,6 +1957,18 @@
 :ainferno:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :ainferno:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Alien Sector ]
+:aliensec:01000000:0080:00000063:FFFFFFFF:Infinite Credits
+:aliensec:00000000:00C0:00000008:FFFFFFFF:Infinite Lives
+:aliensec:00000000:00D5:00000008:FFFFFFFF:Infinite Energy
+:aliensec:00010000:00D6:00000008:FFFFFFFF:Infinite Energy (2/2)
+:aliensec:20800000:DEAE:00000039:FFFFFFFF:Invincibility
+:aliensec:20810000:91D4:00000039:FFFFFFFF:Invincibility (2/2)
+:aliensec:20800000:AA9C:000000F2:FFFFFFFF:Auto Secret Character Appearance
+:aliensec:00000001:007E:00000001:FFFFFFFF:Finish Current Floor Now!
+:aliensec:00000000:00DE:00000003:FFFFFFFF:Always have Maximum Power Gun
+:aliensec:00000000:00C9:00000008:FFFFFFFF:Maximum Saved Packet (Friend)
+
 ; [ Alligator Hunt (World, protected, checksum 2B34128B) ]
 :aligator:00000000:FE0027:00000004:FFFFFFFF:Infinite Energy PL1
 :aligator:00000000:FE002D:00000063:FFFFFFFF:Infinite Missiles PL1
@@ -22577,24 +22589,12 @@
 :bankp:20A10000:0368:00E01132:FFFFFFFF:Sound Test (17/18):ld ($E011),a
 :bankp:20910000:036B:0000C718:FFFFFFFF:Sound Test (18/18):jr $0334
 
-; [ Baraduke (set 2) ]
-:baraduka:01000000:0080:00000063:FFFFFFFF:Infinite Credits
-:baraduka:00000000:00C0:00000008:FFFFFFFF:Infinite Lives
-:baraduka:00000000:00D5:00000008:FFFFFFFF:Infinite Energy
-:baraduka:00010000:00D6:00000008:FFFFFFFF:Infinite Energy (2/2)
-:baraduka:20800000:DEB8:00000039:FFFFFFFF:Invincibility
-:baraduka:20810000:91D4:00000039:FFFFFFFF:Invincibility (2/2)
-:baraduka:20800000:AA9C:000000F2:FFFFFFFF:Auto Secret Character Appearance
-:baraduka:00000001:007E:00000001:FFFFFFFF:Finish Current Floor Now!
-:baraduka:00000000:00DE:00000003:FFFFFFFF:Always have Maximum Power Gun
-:baraduka:00000000:00C9:00000008:FFFFFFFF:Maximum Saved Packet (Friend)
-
-; [ Baraduke (set 1) ]
+; [ Baraduke ]
 :baraduke:01000000:0080:00000063:FFFFFFFF:Infinite Credits
 :baraduke:00000000:00C0:00000008:FFFFFFFF:Infinite Lives
 :baraduke:00000000:00D5:00000008:FFFFFFFF:Infinite Energy
 :baraduke:00010000:00D6:00000008:FFFFFFFF:Infinite Energy (2/2)
-:baraduke:20800000:DEAE:00000039:FFFFFFFF:Invincibility
+:baraduke:20800000:DEB8:00000039:FFFFFFFF:Invincibility
 :baraduke:20810000:91D4:00000039:FFFFFFFF:Invincibility (2/2)
 :baraduke:20800000:AA9C:000000F2:FFFFFFFF:Auto Secret Character Appearance
 :baraduke:00000001:007E:00000001:FFFFFFFF:Finish Current Floor Now!
@@ -203467,7 +203467,7 @@
 ;bandido=sheriff
 ;bang=bangb=bangj
 ;bangball~=batlbubl
-;baraduka=baraduke
+;aliensec=baraduke
 ;barricad=brickyrd
 ;bass=getbass (unchecked relationship)
 ;batcir=batcira=batcirj
@@ -204721,7 +204721,7 @@
 ; baluba (made by ShimaPong) [????]
 ; bandido (made by ShimaPong) [????]
 ; bankp (made by ShimaPong) [????]
-; baraduka (made by ShimaPong) [????]
+; aliensec (made by ShimaPong) [????]
 ; baraduke (made by ShimaPong) [????]
 ; barricad (made by Pugsy) [I8080]
 ; batman2 (made by Pugsy) [Z80]
