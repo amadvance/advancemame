@@ -52226,7 +52226,7 @@ Sharp X68000 (1991)
 $end
 
 
-$info=devstors,devstor2,devstor3,
+$info=devstors,devstorsx,devstorsv,
 $bio
 
 Devastators (c) 09/1988 Konami.
