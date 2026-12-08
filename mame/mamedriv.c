@@ -6358,8 +6358,8 @@ const game_driver * const drivers[] =
 	DRIVER( xsleenab )	/* bootleg */
 	DRIVER( solrwarr )	/* TA-0019 (c) 1986 Taito + Memetron license */
 	DRIVER( battlane )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
-	DRIVER( battlan2 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
-	DRIVER( battlan3 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
+	DRIVER( battlane2 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
+	DRIVER( battlane3 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
 	DRIVER( ddragon )	/* TA-0021 (c) 1987 */
 	DRIVER( ddragonj )	/* TA-0021 (c) 1987 */
 	DRIVER( ddragonu )	/* TA-0021 (c) 1987 Taito America */
