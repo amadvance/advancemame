@@ -148319,48 +148319,48 @@
 :rtype2j:00000000:E380D:00000000:00000080:Rapid Fire:You will not be able to shoot the BEAM with this cheat ON. Turn it OFF on the name entry screen
 
 ; [ R-Type Leo (Japan) ]
-:rtypelej:00000000:E003D:00000099:FFFFFFFF:Infinite Credits
-:rtypelej:60000000:00000:00000000:00000000:[ Turn on the cheats ingame NOT on Title Screen! ]
-:rtypelej:00000000:E229A:00000006:FFFFFFFF:Infinite Lives PL1
-:rtypelej:00000000:E2855:00000038:FFFFFFFF:Maximum Power Charge PL1
-:rtypelej:00000000:E282A:0000000A:FFFFFFFF:Maximum Speed PL1
-:rtypelej:00010000:E282C:0000005A:FFFFFFFF:Maximum Speed PL1 (2/2)
-:rtypelej:00000000:E286A:00000060:FFFFFFFF:Invincibility "ON" PL1
-:rtypelej:00010000:E27FD:00000080:00000080:Invincibility "ON" PL1  (2/2)
-:rtypelej:00000001:E286A:00000000:FFFFFFFF:Invincibility "OFF" PL1
-:rtypelej:00010001:E27FD:00000000:00000080:Invincibility "OFF" PL1 (2/2)
-:rtypelej:00000000:E2842:00000000:FFFFFFFF:Always have No Extra Fire PL1
-:rtypelej:00000000:E2842:00000001:FFFFFFFF:Always have the Red Extra Fire PL1
-:rtypelej:00000000:E2842:00000002:FFFFFFFF:Always have the Green Extra Fire PL1
-:rtypelej:00000000:E2842:00000003:FFFFFFFF:Always have the Blue Extra Fire PL1
-:rtypelej:00000000:E2842:00000000:FFFFFFFF:Lose all Extra Fire Now! PL1
-:rtypelej:00000001:E2842:00000001:FFFFFFFF:Get the Red Extra Fire Now! PL1
-:rtypelej:00000001:E2842:00000002:FFFFFFFF:Get the Green Extra Fire Now! PL1
-:rtypelej:00000001:E2842:00000003:FFFFFFFF:Get the Blue Extra Fire Now! PL1
-:rtypelej:00000000:E000A:00000000:00000080:Rapid Fire PL1:You will not be able to use Cy-bit attack with this cheat ON. Turn it OFF on the name entry screen
-:rtypelej:00010000:E2840:00000000:FFFFFFFF:Rapid Fire PL1 (2/4)
-:rtypelej:00010000:E2936:00000000:FFFFFFFF:Rapid Fire PL1 (3/4)
-:rtypelej:00010000:E29B6:00000000:FFFFFFFF:Rapid Fire PL1 (4/4)
-:rtypelej:00000000:E229B:00000006:FFFFFFFF:Infinite Lives PL2
-:rtypelej:00000000:E28D5:00000038:FFFFFFFF:Maximum Power Charge PL2
-:rtypelej:00000000:E28AA:0000000A:FFFFFFFF:Maximum Speed PL2
-:rtypelej:00010000:E28AC:0000005A:FFFFFFFF:Maximum Speed PL2 (2/2)
-:rtypelej:00000000:E28EA:00000060:FFFFFFFF:Invincibility "ON" PL2
-:rtypelej:00010000:E287D:00000080:00000080:Invincibility "ON" PL2 (2/2)
-:rtypelej:00000001:E28EA:00000000:FFFFFFFF:Invincibility "OFF" PL2
-:rtypelej:00010001:E287D:00000000:00000080:Invincibility "OFF" PL2 (2/2)
-:rtypelej:00000000:E28C2:00000000:FFFFFFFF:Always have No Extra Fire PL2
-:rtypelej:00000000:E28C2:00000001:FFFFFFFF:Always have the Red Extra Fire PL2
-:rtypelej:00000000:E28C2:00000002:FFFFFFFF:Always have the Green Extra Fire PL2
-:rtypelej:00000000:E28C2:00000003:FFFFFFFF:Always have the Blue Extra Fire PL2
-:rtypelej:00000001:E28C2:00000000:FFFFFFFF:Lose all Extra Fire Now! PL2
-:rtypelej:00000001:E28C2:00000001:FFFFFFFF:Get the Red Extra Fire Now! PL2
-:rtypelej:00000001:E28C2:00000002:FFFFFFFF:Get the Green Extra Fire Now! PL2
-:rtypelej:00000001:E28C2:00000003:FFFFFFFF:Get the Blue Extra Fire Now! PL2
-:rtypelej:00000000:E000B:00000000:00000080:Rapid Fire PL2:You will not be able to use Cy-bit attack during turning it ON. Turn it OFF on the name entry screen
-:rtypelej:00010000:E28C0:00000000:FFFFFFFF:Rapid Fire PL2 (2/4)
-:rtypelej:00010000:E2A36:00000000:FFFFFFFF:Rapid Fire PL2 (3/4)
-:rtypelej:00010000:E2AB6:00000000:FFFFFFFF:Rapid Fire PL2 (4/4)
+:rtypeleoj:00000000:E003D:00000099:FFFFFFFF:Infinite Credits
+:rtypeleoj:60000000:00000:00000000:00000000:[ Turn on the cheats ingame NOT on Title Screen! ]
+:rtypeleoj:00000000:E229A:00000006:FFFFFFFF:Infinite Lives PL1
+:rtypeleoj:00000000:E2855:00000038:FFFFFFFF:Maximum Power Charge PL1
+:rtypeleoj:00000000:E282A:0000000A:FFFFFFFF:Maximum Speed PL1
+:rtypeleoj:00010000:E282C:0000005A:FFFFFFFF:Maximum Speed PL1 (2/2)
+:rtypeleoj:00000000:E286A:00000060:FFFFFFFF:Invincibility "ON" PL1
+:rtypeleoj:00010000:E27FD:00000080:00000080:Invincibility "ON" PL1  (2/2)
+:rtypeleoj:00000001:E286A:00000000:FFFFFFFF:Invincibility "OFF" PL1
+:rtypeleoj:00010001:E27FD:00000000:00000080:Invincibility "OFF" PL1 (2/2)
+:rtypeleoj:00000000:E2842:00000000:FFFFFFFF:Always have No Extra Fire PL1
+:rtypeleoj:00000000:E2842:00000001:FFFFFFFF:Always have the Red Extra Fire PL1
+:rtypeleoj:00000000:E2842:00000002:FFFFFFFF:Always have the Green Extra Fire PL1
+:rtypeleoj:00000000:E2842:00000003:FFFFFFFF:Always have the Blue Extra Fire PL1
+:rtypeleoj:00000000:E2842:00000000:FFFFFFFF:Lose all Extra Fire Now! PL1
+:rtypeleoj:00000001:E2842:00000001:FFFFFFFF:Get the Red Extra Fire Now! PL1
+:rtypeleoj:00000001:E2842:00000002:FFFFFFFF:Get the Green Extra Fire Now! PL1
+:rtypeleoj:00000001:E2842:00000003:FFFFFFFF:Get the Blue Extra Fire Now! PL1
+:rtypeleoj:00000000:E000A:00000000:00000080:Rapid Fire PL1:You will not be able to use Cy-bit attack with this cheat ON. Turn it OFF on the name entry screen
+:rtypeleoj:00010000:E2840:00000000:FFFFFFFF:Rapid Fire PL1 (2/4)
+:rtypeleoj:00010000:E2936:00000000:FFFFFFFF:Rapid Fire PL1 (3/4)
+:rtypeleoj:00010000:E29B6:00000000:FFFFFFFF:Rapid Fire PL1 (4/4)
+:rtypeleoj:00000000:E229B:00000006:FFFFFFFF:Infinite Lives PL2
+:rtypeleoj:00000000:E28D5:00000038:FFFFFFFF:Maximum Power Charge PL2
+:rtypeleoj:00000000:E28AA:0000000A:FFFFFFFF:Maximum Speed PL2
+:rtypeleoj:00010000:E28AC:0000005A:FFFFFFFF:Maximum Speed PL2 (2/2)
+:rtypeleoj:00000000:E28EA:00000060:FFFFFFFF:Invincibility "ON" PL2
+:rtypeleoj:00010000:E287D:00000080:00000080:Invincibility "ON" PL2 (2/2)
+:rtypeleoj:00000001:E28EA:00000000:FFFFFFFF:Invincibility "OFF" PL2
+:rtypeleoj:00010001:E287D:00000000:00000080:Invincibility "OFF" PL2 (2/2)
+:rtypeleoj:00000000:E28C2:00000000:FFFFFFFF:Always have No Extra Fire PL2
+:rtypeleoj:00000000:E28C2:00000001:FFFFFFFF:Always have the Red Extra Fire PL2
+:rtypeleoj:00000000:E28C2:00000002:FFFFFFFF:Always have the Green Extra Fire PL2
+:rtypeleoj:00000000:E28C2:00000003:FFFFFFFF:Always have the Blue Extra Fire PL2
+:rtypeleoj:00000001:E28C2:00000000:FFFFFFFF:Lose all Extra Fire Now! PL2
+:rtypeleoj:00000001:E28C2:00000001:FFFFFFFF:Get the Red Extra Fire Now! PL2
+:rtypeleoj:00000001:E28C2:00000002:FFFFFFFF:Get the Green Extra Fire Now! PL2
+:rtypeleoj:00000001:E28C2:00000003:FFFFFFFF:Get the Blue Extra Fire Now! PL2
+:rtypeleoj:00000000:E000B:00000000:00000080:Rapid Fire PL2:You will not be able to use Cy-bit attack during turning it ON. Turn it OFF on the name entry screen
+:rtypeleoj:00010000:E28C0:00000000:FFFFFFFF:Rapid Fire PL2 (2/4)
+:rtypeleoj:00010000:E2A36:00000000:FFFFFFFF:Rapid Fire PL2 (3/4)
+:rtypeleoj:00010000:E2AB6:00000000:FFFFFFFF:Rapid Fire PL2 (4/4)
 
 ; [ R-Type Leo (World) ]
 :rtypeleo:00000000:E003D:00000099:FFFFFFFF:Infinite Credits
@@ -204344,7 +204344,7 @@
 ;rthunder=rthunder1
 ;rtype2=rtype2j
 ;rtype=rtypejp~=rtypeu
-;rtypelej=rtypeleo
+;rtypeleoj=rtypeleo
 ;rugrats=wiping
 ;rundeep~=thedeep
 ;rungun=runguna=rungunu=rungunuba=slmdunkj
