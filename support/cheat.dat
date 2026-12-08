@@ -127111,13 +127111,13 @@
 :olysoc92:00000001:109E5D:00000032:FFFFFFFF:Set score = 50 Now! Right Team
 :olysoc92:00000101:109E5D:00000063:FFFFFFFF:Select score Now! Right Team
 
-; [ Omega ]
-:omega:00000000:4002:00000063:FFFFFFFF:Infinite Credits
-:omega:00000000:411D:00000006:FFFFFFFF:Infinite Lives
-:omega:00000000:4116:00000030:FFFFFFFF:Eggs don't reappear
+; [ Omega (bootleg?) ]
+:omegab:00000000:4002:00000063:FFFFFFFF:Infinite Credits
+:omegab:00000000:411D:00000006:FFFFFFFF:Infinite Lives
+:omegab:00000000:4116:00000030:FFFFFFFF:Eggs don't reappear
 ;Remove after initial use to advance to next level
-:omega:00000000:4200:00000001:FFFFFFFF:Invincibility
-:omega:00000000:427C:00000001:FFFFFFFF:Autofire Mode "ON"
+:omegab:00000000:4200:00000001:FFFFFFFF:Invincibility
+:omegab:00000000:427C:00000001:FFFFFFFF:Autofire Mode "ON"
 
 ; [ Omega Fighter ]
 :omegaf:00000000:F6E7:00000009:FFFFFFFF:Infinite Credits
@@ -204238,7 +204238,7 @@
 ;offroad=offroadt
 ;offtwalc~offtwall
 ;olds=olds100=olds100a  (unchecked relationship)
-;omega=theend=theends
+;omegab=theend=theends
 ;omegaf=omegafs
 ;omni=pisces=piscesb
 ;onna34ra=onna34ro
