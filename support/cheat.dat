@@ -3120,6 +3120,23 @@
 :jumpcoast:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
 :jumpcoast:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Yakyuu Kakutou League-Man (Japan) ]
+:leaguemn:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
+:leaguemn:00000000:E254F:00000063:FFFFFFFF:Infinite Time
+:leaguemn:00000000:E313A:0000000A:FFFFFFFF:Infinite Bonus Round Time:Untested
+:leaguemn:00000000:E4222:00000064:FFFFFFFF:Infinite Lives PL1
+:leaguemn:00000000:E44A4:00000064:FFFFFFFF:Infinite Energy PL1
+:leaguemn:00000000:E44EB:00000002:FFFFFFFF:Invincibility (Buggy) PL1:Buggy = the bosses can sometimes hit you
+:leaguemn:00000000:E42E2:00000064:FFFFFFFF:Infinite Lives PL2
+:leaguemn:00000000:E4564:00000064:FFFFFFFF:Infinite Energy PL2
+:leaguemn:00000000:E45AB:00000002:FFFFFFFF:Invincibility (Buggy) PL2:Buggy = the bosses can sometimes hit you
+:leaguemn:00000000:E43A2:00000064:FFFFFFFF:Infinite Lives PL3
+:leaguemn:00000000:E4624:00000064:FFFFFFFF:Infinite Energy PL3
+:leaguemn:00000000:E466B:00000002:FFFFFFFF:Invincibility (Buggy) PL3:Buggy = the bosses can sometimes hit you
+:leaguemn:00000000:E4462:00000064:FFFFFFFF:Infinite Lives PL4
+:leaguemn:00000000:E46E4:00000064:FFFFFFFF:Infinite Energy PL4
+:leaguemn:00000000:E472B:00000002:FFFFFFFF:Invincibility (Buggy) PL4:Buggy = the bosses can sometimes hit you
+
 ; [ Leprechaun (set 1) ]
 :leprechn:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
 :leprechn:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
@@ -3160,6 +3177,23 @@
 :millpac:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
 :millpac:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
 :millpac:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Ninja Baseball Bat Man (World) ]
+:nbbatman:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
+:nbbatman:00000000:E254F:00000063:FFFFFFFF:Infinite Time
+:nbbatman:00000000:E313A:0000000A:FFFFFFFF:Infinite Bonus Round Time:Untested
+:nbbatman:00000000:E4222:00000064:FFFFFFFF:Infinite Lives PL1
+:nbbatman:00000000:E44A4:00000064:FFFFFFFF:Infinite Energy PL1
+:nbbatman:00000000:E44EB:00000002:FFFFFFFF:Invincibility (Buggy) PL1:Buggy = the bosses can sometimes hit you
+:nbbatman:00000000:E42E2:00000064:FFFFFFFF:Infinite Lives PL2
+:nbbatman:00000000:E4564:00000064:FFFFFFFF:Infinite Energy PL2
+:nbbatman:00000000:E45AB:00000002:FFFFFFFF:Invincibility (Buggy) PL2:Buggy = the bosses can sometimes hit you
+:nbbatman:00000000:E43A2:00000064:FFFFFFFF:Infinite Lives PL3
+:nbbatman:00000000:E4624:00000064:FFFFFFFF:Infinite Energy PL3
+:nbbatman:00000000:E466B:00000002:FFFFFFFF:Invincibility (Buggy) PL3:Buggy = the bosses can sometimes hit you
+:nbbatman:00000000:E4462:00000064:FFFFFFFF:Infinite Lives PL4
+:nbbatman:00000000:E46E4:00000064:FFFFFFFF:Infinite Energy PL4
+:nbbatman:00000000:E472B:00000002:FFFFFFFF:Invincibility (Buggy) PL4:Buggy = the bosses can sometimes hit you
 
 ; [ Ordyne (World) ]
 :ordyne:00000000:40900B:00000008:FFFFFFFF:Infinite Lives PL1
@@ -87991,23 +88025,6 @@
 :le2u:20800000:200CC8:00000060:FFFFFFFF:Skip RAM/ROM Check Error:It's better to use together with Pre-Enable
 :le2u:20810000:20101C:00000060:FFFFFFFF:Skip RAM/ROM Check Error (2/2):1st = RAM, 2nd = ROM
 
-; [ Yakyuu Kakutou League-Man (Japan) ]
-:leaguemn:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
-:leaguemn:00000000:E254F:00000063:FFFFFFFF:Infinite Time
-:leaguemn:00000000:E313A:0000000A:FFFFFFFF:Infinite Bonus Round Time:Untested
-:leaguemn:00000000:E4222:00000064:FFFFFFFF:Infinite Lives PL1
-:leaguemn:00000000:E44A4:00000064:FFFFFFFF:Infinite Energy PL1
-:leaguemn:00000000:E44EB:00000002:FFFFFFFF:Invincibility (Buggy) PL1:Buggy = the bosses can sometimes hit you
-:leaguemn:00000000:E42E2:00000064:FFFFFFFF:Infinite Lives PL2
-:leaguemn:00000000:E4564:00000064:FFFFFFFF:Infinite Energy PL2
-:leaguemn:00000000:E45AB:00000002:FFFFFFFF:Invincibility (Buggy) PL2:Buggy = the bosses can sometimes hit you
-:leaguemn:00000000:E43A2:00000064:FFFFFFFF:Infinite Lives PL3
-:leaguemn:00000000:E4624:00000064:FFFFFFFF:Infinite Energy PL3
-:leaguemn:00000000:E466B:00000002:FFFFFFFF:Invincibility (Buggy) PL3:Buggy = the bosses can sometimes hit you
-:leaguemn:00000000:E4462:00000064:FFFFFFFF:Infinite Lives PL4
-:leaguemn:00000000:E46E4:00000064:FFFFFFFF:Infinite Energy PL4
-:leaguemn:00000000:E472B:00000002:FFFFFFFF:Invincibility (Buggy) PL4:Buggy = the bosses can sometimes hit you
-
 ; [ Led Storm (US) ]
 :ledstorm:00000000:FF8827:00000000:FFFFFFFF:Infinite Time
 :ledstorm:00000000:FF8844:0000000B:FFFFFFFF:Infinite Energy
@@ -119389,23 +119406,6 @@
 :nbashowt:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :nbashowt:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :nbashowt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Ninja Baseball Batman (US) ]
-:nbbatman:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
-:nbbatman:00000000:E254F:00000063:FFFFFFFF:Infinite Time
-:nbbatman:00000000:E313A:0000000A:FFFFFFFF:Infinite Bonus Round Time:Untested
-:nbbatman:00000000:E4222:00000064:FFFFFFFF:Infinite Lives PL1
-:nbbatman:00000000:E44A4:00000064:FFFFFFFF:Infinite Energy PL1
-:nbbatman:00000000:E44EB:00000002:FFFFFFFF:Invincibility (Buggy) PL1:Buggy = the bosses can sometimes hit you
-:nbbatman:00000000:E42E2:00000064:FFFFFFFF:Infinite Lives PL2
-:nbbatman:00000000:E4564:00000064:FFFFFFFF:Infinite Energy PL2
-:nbbatman:00000000:E45AB:00000002:FFFFFFFF:Invincibility (Buggy) PL2:Buggy = the bosses can sometimes hit you
-:nbbatman:00000000:E43A2:00000064:FFFFFFFF:Infinite Lives PL3
-:nbbatman:00000000:E4624:00000064:FFFFFFFF:Infinite Energy PL3
-:nbbatman:00000000:E466B:00000002:FFFFFFFF:Invincibility (Buggy) PL3:Buggy = the bosses can sometimes hit you
-:nbbatman:00000000:E4462:00000064:FFFFFFFF:Infinite Lives PL4
-:nbbatman:00000000:E46E4:00000064:FFFFFFFF:Infinite Energy PL4
-:nbbatman:00000000:E472B:00000002:FFFFFFFF:Invincibility (Buggy) PL4:Buggy = the bosses can sometimes hit you
 
 ; [ Ninja Combat (NGM-009) ]
 :ncombat:00000103:1032DD:00000005:FFFFFFFF:Stage Select
@@ -204287,7 +204287,7 @@
 ;ldrun2=ldrun3=ldrun3jp~ldrun4
 ;ldrun=ldruna
 ;le2=le2u~le2j  {le2j untested as bad dump}
-;leaguemn=nbbatman
+;leaguemn=nbbatman=nbbatmanu
 ;ledstorm=madgear=madgearj
 ;legion=legiono
 ;legionna=legionnau
