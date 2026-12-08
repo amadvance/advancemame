@@ -181741,6 +181741,21 @@
 :thunderj:00000001:1644EF:00000004:FFFFFFFF:Get 3-Way Weapon Now! PL2
 :thunderj:00000001:1644EF:00000005:FFFFFFFF:Get Flame Thrower Now! PL2
 
+; [ Tic Tac Trivia (6221-23, U5-0C, 07/07/86) ]
+:tictac:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:tictac:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Tiger Road (US) ]
 :tigeroad:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
 :tigeroad:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
@@ -184120,21 +184135,6 @@
 
 ; [ Tickee Tickats ]
 :tickee:00000000:00068081:00000039:FFFFFFFF:Infinite Time
-
-; [ Tic Tac Trivia ]
-:tictac:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:tictac:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Tiger Heli (US) ]
 :tigerh:00000000:C22A:00000005:FFFFFFFF:Infinite Lives

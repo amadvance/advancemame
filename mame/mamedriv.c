@@ -8468,6 +8468,7 @@ const game_driver * const drivers[] =
 	DRIVER( trvwz4 )	/* (c) 1985 Merit */
 	DRIVER( trvwz4v )	/* (c) 1985 Merit */
 	DRIVER( tictac )	/* (c) 1985 Merit */
+	DRIVER( tictaca )	/* (c) 1985 Merit */
 	DRIVER( phrcraze )	/* (c) 1986 Merit */
 	DRIVER( phrcrazs )	/* (c) 1986 Merit */
 	DRIVER( matchem )	/* (c) 1986 Merit */
