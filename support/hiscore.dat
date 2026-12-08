@@ -7800,7 +7800,7 @@ cchasm1:
 
 ;********ccliber.c
 cclimber:
-cclimbrj:
+cclimberj:
 ccboot:
 ccboot2:
 0:8083:55:02:00
