@@ -1947,6 +1947,12 @@
 :ainferno:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :ainferno:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Alligator Hunt (World, protected, checksum 2B34128B) ]
+:aligator:00000000:FE0027:00000004:FFFFFFFF:Infinite Energy PL1
+:aligator:00000000:FE002D:00000063:FFFFFFFF:Infinite Missiles PL1
+:aligator:00000000:FE00A7:00000004:FFFFFFFF:Infinite Energy PL2
+:aligator:00000000:FE00AD:00000063:FFFFFFFF:Infinite Missiles PL2
+
 ; [ American Poker II (bootleg, set 2) ]
 :ampkr2b2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :ampkr2b2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -8993,12 +8999,6 @@
 :aliensyn:00000000:FFC2B4:00000005:FFFFFFFF:Infinite Lives PL2
 :aliensyn:00000000:FFC2B5:00000001:FFFFFFFF:Invincibility PL2
 :aliensyn:00000000:FFC2C3:00000000:FFFFFFFF:Rapid Fire PL2
-
-; [ Alligator Hunt ]
-:aligator:00000000:FE0027:00000004:FFFFFFFF:Infinite Energy PL1
-:aligator:00000000:FE002D:00000063:FFFFFFFF:Infinite Missiles PL1
-:aligator:00000000:FE00A7:00000004:FFFFFFFF:Infinite Energy PL2
-:aligator:00000000:FE00AD:00000063:FFFFFFFF:Infinite Missiles PL2
 
 ; [ Alligator Hunt (unprotected) ]
 :aligatun:00000000:FE0027:00000004:FFFFFFFF:Infinite Energy PL1
@@ -203652,7 +203652,7 @@
 ;alieninvp2=cosmicm2=cosmicmo=invaddlx=invader4=invaderl=invaders=invadpt2=invadrmr=invasion=jspecter=jspecter2=moonbase=searthina=searthin=sicv=sinvemag=sinvzen=sisv=sisv2=sitv=spaceat2=spaceatt=spacewr3=spceking=spcewars=sstrangr=sstrangr2=superinv~polaris~(highspla=highsplt=spacefev=spacefva~=spacelnc)
 ;aliens=aliens2=aliens3=aliensj=aliensj2=aliensu
 ;aliensynjo=aliensyn2=aliensyn3=aliensyn
-;aligator=aligatun
+;aligator=aligators=aligatun
 ;alphamis=aso
 ;alphaona~alphaone=(mhavoc=mhavoc2=mhavocp=mhavocrv)
 ;alphaxz=m660=m660b=m660j
