@@ -341,6 +341,7 @@ zerocoin:0:ff82ab:match:ff:00
 demomode:0:ff82ae:match:ff:00
 
 willow:
+willowu:
 ; This game doesn't accept coins during gameplay (as of MAME 0.37 beta 15),
 ; only when in demo mode, in "press start" or in the continue screens.
 ; Oddly, the service coin is accepted (key 9).

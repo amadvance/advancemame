@@ -3454,7 +3454,7 @@ sf2ceuc:
 0:ffd2ee:04:00:00
 
 ;willow (japan, english)(clone)(by tamphax)
-willowje:
+willowuo:
 0:ffefc6:50:00:20
 0:fff03e:04:00:00
 
@@ -8074,7 +8074,8 @@ varthu:
 0:fffa42:04:00:00
 
 willow:
-willowj: 
+willowu:
+willowj:
 0:ffefc6:50:00:20
 0:fff03e:04:00:00
 
