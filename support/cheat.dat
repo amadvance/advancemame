@@ -49973,11 +49973,11 @@
 :digdug2o:20900000:E60A:00002079:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Dig Dug (Atari, rev 1) ]
-:digduga1:00000000:8401:00000000:00000080:Invincibility
-:digduga1:00000701:840D:00000063:FFFFFFFF:Select current level
-:digduga1:00000703:840D:00000063:FFFFFFFF:Select next level
-:digduga1:00000000:840A:00000006:FFFFFFFF:Infinite Lives PL1
-:digduga1:00000000:840B:00000006:FFFFFFFF:Infinite Lives PL2
+:digdugat1:00000000:8401:00000000:00000080:Invincibility
+:digdugat1:00000701:840D:00000063:FFFFFFFF:Select current level
+:digdugat1:00000703:840D:00000063:FFFFFFFF:Select next level
+:digdugat1:00000000:840A:00000006:FFFFFFFF:Infinite Lives PL1
+:digdugat1:00000000:840B:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Dig Dug (Atari, rev 2) ]
 :digdugat:00000000:8401:00000000:00000080:Invincibility
@@ -49987,11 +49987,11 @@
 :digdugat:00000000:840B:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Dig Dug (rev 1) ]
-:digdugb:00000000:8401:00000000:00000080:Invincibility
-:digdugb:00000701:840D:00000063:FFFFFFFF:Select current level
-:digdugb:00000703:840D:00000063:FFFFFFFF:Select next level
-:digdugb:00000000:840A:00000006:FFFFFFFF:Infinite Lives PL1
-:digdugb:00000000:840B:00000006:FFFFFFFF:Infinite Lives PL2
+:digdug1:00000000:8401:00000000:00000080:Invincibility
+:digdug1:00000701:840D:00000063:FFFFFFFF:Select current level
+:digdug1:00000703:840D:00000063:FFFFFFFF:Select next level
+:digdug1:00000000:840A:00000006:FFFFFFFF:Infinite Lives PL1
+:digdug1:00000000:840B:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Digger ]
 :digger:20800000:1724:000000C9:FFFFFFFF:Invincibility
@@ -203702,7 +203702,7 @@
 ;dfeveron=feversos
 ;dietgo=dietgoea=dietgoeb=dietgoj=dietgou
 ;digdug2=digdug2o
-;digdug=digduga1=digdugat=digdugb=dzigzag
+;digdug=digdugat1=digdugat=digdug1=dzigzag
 ;dimahoo=gmahou
 ;dingo~dingoe
 ;dino=dinoj=dinou
