@@ -6500,6 +6500,7 @@ const game_driver * const drivers[] =
 	DRIVER( mkla4 )		/* (c) 1992 Midway */
 	DRIVER( mkyawdim )
 	DRIVER( term2 )		/* (c) 1992 Midway */
+	DRIVER( term2la3 )	/* (c) 1992 Midway */
 	DRIVER( term2la2 )	/* (c) 1992 Midway */
 	DRIVER( term2la1 )	/* (c) 1992 Midway */
 	DRIVER( totcarn )	/* (c) 1992 Midway */
