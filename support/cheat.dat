@@ -2386,6 +2386,60 @@
 :camltrua:00000000:106686:00000009:FFFFFFFF:Infinite Time
 :camltrua:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
 
+; [ Captain Commando (World 911202) ]
+:captcomm:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
+:captcomm:00000000:FFA9D1:00000048:FFFFFFFF:Infinite Energy PL1
+:captcomm:00000000:FFAA41:00000002:FFFFFFFF:Infinite Ammo on pickup PL1
+:captcomm:00000000:FFAA69:000000C8:FFFFFFFF:Invincibility PL1
+:captcomm:00000000:FFAB7C:00000064:FFFFFFFF:Infinite Lives PL2
+:captcomm:00000000:FFAAD1:00000048:FFFFFFFF:Infinite Energy PL2
+:captcomm:00000000:FFAB41:00000002:FFFFFFFF:Infinite Ammo on pickup PL2
+:captcomm:00000000:FFAB69:000000C8:FFFFFFFF:Invincibility PL2
+:captcomm:00000000:FFAC7C:00000064:FFFFFFFF:Infinite Lives PL3
+:captcomm:00000000:FFABD1:00000048:FFFFFFFF:Infinite Energy PL3
+:captcomm:00000000:FFAC41:00000002:FFFFFFFF:Infinite Ammo on pickup PL3
+:captcomm:00000000:FFAC69:000000C8:FFFFFFFF:Invincibility PL3
+:captcomm:00000000:FFAD7C:00000064:FFFFFFFF:Infinite Lives PL4
+:captcomm:00000000:FFACD1:00000048:FFFFFFFF:Infinite Energy PL4
+:captcomm:00000000:FFAD41:00000002:FFFFFFFF:Infinite Ammo on pickup PL4
+:captcomm:00000000:FFAD69:000000C8:FFFFFFFF:Invincibility PL4
+
+; [ Captain Commando (Japan 911202) ]
+:captcommj:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
+:captcommj:00000000:FFA9D1:00000048:FFFFFFFF:Infinite Energy PL1
+:captcommj:00000000:FFAA41:00000002:FFFFFFFF:Infinite Ammo on pickup PL1
+:captcommj:00000000:FFAA69:000000C8:FFFFFFFF:Invincibility PL1
+:captcommj:00000000:FFAB7C:00000064:FFFFFFFF:Infinite Lives PL2
+:captcommj:00000000:FFAAD1:00000048:FFFFFFFF:Infinite Energy PL2
+:captcommj:00000000:FFAB41:00000002:FFFFFFFF:Infinite Ammo on pickup PL2
+:captcommj:00000000:FFAB69:000000C8:FFFFFFFF:Invincibility PL2
+:captcommj:00000000:FFAC7C:00000064:FFFFFFFF:Infinite Lives PL3
+:captcommj:00000000:FFABD1:00000048:FFFFFFFF:Infinite Energy PL3
+:captcommj:00000000:FFAC41:00000002:FFFFFFFF:Infinite Ammo on pickup PL3
+:captcommj:00000000:FFAC69:000000C8:FFFFFFFF:Invincibility PL3
+:captcommj:00000000:FFAD7C:00000064:FFFFFFFF:Infinite Lives PL4
+:captcommj:00000000:FFACD1:00000048:FFFFFFFF:Infinite Energy PL4
+:captcommj:00000000:FFAD41:00000002:FFFFFFFF:Infinite Ammo on pickup PL4
+:captcommj:00000000:FFAD69:000000C8:FFFFFFFF:Invincibility PL4
+
+; [ Captain Commando (USA 910928) ]
+:captcommu:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
+:captcommu:00000000:FFA9D1:00000048:FFFFFFFF:Infinite Energy PL1
+:captcommu:00000000:FFAA41:00000002:FFFFFFFF:Infinite Ammo on pickup PL1
+:captcommu:00000000:FFAA69:000000C8:FFFFFFFF:Invincibility PL1
+:captcommu:00000000:FFAB7C:00000064:FFFFFFFF:Infinite Lives PL2
+:captcommu:00000000:FFAAD1:00000048:FFFFFFFF:Infinite Energy PL2
+:captcommu:00000000:FFAB41:00000002:FFFFFFFF:Infinite Ammo on pickup PL2
+:captcommu:00000000:FFAB69:000000C8:FFFFFFFF:Invincibility PL2
+:captcommu:00000000:FFAC7C:00000064:FFFFFFFF:Infinite Lives PL3
+:captcommu:00000000:FFABD1:00000048:FFFFFFFF:Infinite Energy PL3
+:captcommu:00000000:FFAC41:00000002:FFFFFFFF:Infinite Ammo on pickup PL3
+:captcommu:00000000:FFAC69:000000C8:FFFFFFFF:Invincibility PL3
+:captcommu:00000000:FFAD7C:00000064:FFFFFFFF:Infinite Lives PL4
+:captcommu:00000000:FFACD1:00000048:FFFFFFFF:Infinite Energy PL4
+:captcommu:00000000:FFAD41:00000002:FFFFFFFF:Infinite Ammo on pickup PL4
+:captcommu:00000000:FFAD69:000000C8:FFFFFFFF:Invincibility PL4
+
 ; [ Caterpillar (bootleg of Centipede) ]
 :caterplr:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :caterplr:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -21982,60 +22036,6 @@
 :captavuu:00000000:0120188:000000E8:FFFFFFFF:Infinite Energy PL4
 :captavuu:00010000:0120189:00000003:FFFFFFFF:Infinite Energy PL4 (2/2)
 :captavuu:00000000:01201C8:00000002:FFFFFFFF:Invincibility PL4
-
-; [ Captain Commando (Japan 911202) ]
-:captcomj:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
-:captcomj:00000000:FFA9D1:00000048:FFFFFFFF:Infinite Energy PL1
-:captcomj:00000000:FFAA41:00000002:FFFFFFFF:Infinite Ammo on pickup PL1
-:captcomj:00000000:FFAA69:000000C8:FFFFFFFF:Invincibility PL1
-:captcomj:00000000:FFAB7C:00000064:FFFFFFFF:Infinite Lives PL2
-:captcomj:00000000:FFAAD1:00000048:FFFFFFFF:Infinite Energy PL2
-:captcomj:00000000:FFAB41:00000002:FFFFFFFF:Infinite Ammo on pickup PL2
-:captcomj:00000000:FFAB69:000000C8:FFFFFFFF:Invincibility PL2
-:captcomj:00000000:FFAC7C:00000064:FFFFFFFF:Infinite Lives PL3
-:captcomj:00000000:FFABD1:00000048:FFFFFFFF:Infinite Energy PL3
-:captcomj:00000000:FFAC41:00000002:FFFFFFFF:Infinite Ammo on pickup PL3
-:captcomj:00000000:FFAC69:000000C8:FFFFFFFF:Invincibility PL3
-:captcomj:00000000:FFAD7C:00000064:FFFFFFFF:Infinite Lives PL4
-:captcomj:00000000:FFACD1:00000048:FFFFFFFF:Infinite Energy PL4
-:captcomj:00000000:FFAD41:00000002:FFFFFFFF:Infinite Ammo on pickup PL4
-:captcomj:00000000:FFAD69:000000C8:FFFFFFFF:Invincibility PL4
-
-; [ Captain Commando (World 911014) ]
-:captcomm:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
-:captcomm:00000000:FFA9D1:00000048:FFFFFFFF:Infinite Energy PL1
-:captcomm:00000000:FFAA41:00000002:FFFFFFFF:Infinite Ammo on pickup PL1
-:captcomm:00000000:FFAA69:000000C8:FFFFFFFF:Invincibility PL1
-:captcomm:00000000:FFAB7C:00000064:FFFFFFFF:Infinite Lives PL2
-:captcomm:00000000:FFAAD1:00000048:FFFFFFFF:Infinite Energy PL2
-:captcomm:00000000:FFAB41:00000002:FFFFFFFF:Infinite Ammo on pickup PL2
-:captcomm:00000000:FFAB69:000000C8:FFFFFFFF:Invincibility PL2
-:captcomm:00000000:FFAC7C:00000064:FFFFFFFF:Infinite Lives PL3
-:captcomm:00000000:FFABD1:00000048:FFFFFFFF:Infinite Energy PL3
-:captcomm:00000000:FFAC41:00000002:FFFFFFFF:Infinite Ammo on pickup PL3
-:captcomm:00000000:FFAC69:000000C8:FFFFFFFF:Invincibility PL3
-:captcomm:00000000:FFAD7C:00000064:FFFFFFFF:Infinite Lives PL4
-:captcomm:00000000:FFACD1:00000048:FFFFFFFF:Infinite Energy PL4
-:captcomm:00000000:FFAD41:00000002:FFFFFFFF:Infinite Ammo on pickup PL4
-:captcomm:00000000:FFAD69:000000C8:FFFFFFFF:Invincibility PL4
-
-; [ Captain Commando (US 910928) ]
-:captcomu:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
-:captcomu:00000000:FFA9D1:00000048:FFFFFFFF:Infinite Energy PL1
-:captcomu:00000000:FFAA41:00000002:FFFFFFFF:Infinite Ammo on pickup PL1
-:captcomu:00000000:FFAA69:000000C8:FFFFFFFF:Invincibility PL1
-:captcomu:00000000:FFAB7C:00000064:FFFFFFFF:Infinite Lives PL2
-:captcomu:00000000:FFAAD1:00000048:FFFFFFFF:Infinite Energy PL2
-:captcomu:00000000:FFAB41:00000002:FFFFFFFF:Infinite Ammo on pickup PL2
-:captcomu:00000000:FFAB69:000000C8:FFFFFFFF:Invincibility PL2
-:captcomu:00000000:FFAC7C:00000064:FFFFFFFF:Infinite Lives PL3
-:captcomu:00000000:FFABD1:00000048:FFFFFFFF:Infinite Energy PL3
-:captcomu:00000000:FFAC41:00000002:FFFFFFFF:Infinite Ammo on pickup PL3
-:captcomu:00000000:FFAC69:000000C8:FFFFFFFF:Invincibility PL3
-:captcomu:00000000:FFAD7C:00000064:FFFFFFFF:Infinite Lives PL4
-:captcomu:00000000:FFACD1:00000048:FFFFFFFF:Infinite Energy PL4
-:captcomu:00000000:FFAD41:00000002:FFFFFFFF:Infinite Ammo on pickup PL4
-:captcomu:00000000:FFAD69:000000C8:FFFFFFFF:Invincibility PL4
 
 ; [ Car Action ]
 :caractn:00000000:0001A:00000004:FFFFFFFF:Infinite Lives
@@ -203821,7 +203821,7 @@
 ;cannonb=cannonb2
 ;capbowl=capbowl2=clbowl~=(capbowl3=capbowl4)  (inf credits diff)
 ;captaven=captavna=captavne=captavnj=captavnu=captavuu
-;captcomj=captcomm=captcomu
+;captcommj=captcomm=captcommr1=captcommu
 ;catch22=combat
 ;caterplr=centiped2=centipdb=centiped=centiped3=magworm=millpac
 ;catmousa=catnmous (unchecked relationship)
