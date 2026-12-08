@@ -341,13 +341,15 @@ const game_driver * const drivers[] =
 	DRIVER( cclimbrj )	/* (c) 1980 Nichibutsu */
 	DRIVER( ccboot )	/* bootleg */
 	DRIVER( ccboot2 )	/* bootleg */
-	DRIVER( ckong )		/* (c) 1981 Falcon */
-	DRIVER( ckonga )	/* (c) 1981 Falcon */
-	DRIVER( ckongjeu )	/* bootleg */
+	DRIVER( ckong )		/* (c) 1981 Kyoei / Falcon */
 	DRIVER( ckongo )	/* bootleg */
 	DRIVER( ckongalc )	/* bootleg */
 	DRIVER( bigkong )	/* bootleg */
 	DRIVER( monkeyd )	/* bootleg */
+	DRIVER( ckongpt2 )	/* (c) 1981 Falcon */
+	DRIVER( ckongpt2a )	/* (c) 1981 Falcon */
+	DRIVER( ckongpt2jeu )	/* bootleg */
+	DRIVER( ckongpt2b )	/* bootleg */
 	DRIVER( rpatrol )	/* bootleg */
 	DRIVER( rpatrolo )	/* Orca, from a suspicious set */
 	DRIVER( silvland )	/* Falcon */
@@ -363,7 +365,6 @@ const game_driver * const drivers[] =
 	DRIVER( guzzler )	/* (c) 1983 Tehkan */
 	DRIVER( cannonbp )	/* (c) 1985 Soft */
 	DRIVER( cannonb2 )	/* (c) 1985 TV Game Gruenberg */
-	DRIVER( ckongb )	/* bootleg */
 
 	/* Nichibutsu games */
 	DRIVER( gomoku )	/* (c) 1981 */
