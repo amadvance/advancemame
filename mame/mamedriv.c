@@ -4840,8 +4840,8 @@ const game_driver * const drivers[] =
 	DRIVER( hvysmsh )	/* MBG */
 	DRIVER( hvysmshj )	/* MBG */
 	DRIVER( nslasher )	/* MBH (c) 1993 Data East Corporation */
-	DRIVER( nslashej )	/* MBH (c) 1993 Data East Corporation (Japan) */
-	DRIVER( nslashes )	/* MBH (c) 1993 Data East Corporation (Japan) */
+	DRIVER( nslasherj )	/* MBH (c) 1993 Data East Corporation (Japan) */
+	DRIVER( nslashers )	/* MBH (c) 1993 Data East Corporation (Japan) */
 	DRIVER( nslasheru )	/* MBH (c) 1993 Data East Corporation (USA) */
 				/* MBI ?? */
 				/* MBJ ?? */
