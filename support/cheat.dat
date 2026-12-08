@@ -6777,6 +6777,36 @@
 :slapshot:00000001:50841B:00000000:FFFFFFFF:Lose all Power Now! PL2:Works but display not correct!
 :slapshot:00010001:50C85E:00000000:FFFFFFFF:Lose all Power Now! PL2 (2/2)
 
+; [ Soul Calibur (World, SOC12/VER.A2) ]
+:soulclbr:00300000:803D09A8:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permeneant, use the "All Clear" option in "Data Clear"
+:soulclbr:00310000:803D09AC:FFFFFFFF:FFFFFFFF:Unlock All Characters (2/3)
+:soulclbr:00310000:803D09B0:FFFFFFFF:FFFFFFFF:Unlock All Characters (3/3)
+
+; [ Soul Calibur (Japan, SOC11/VER.A2) ]
+:soulclbrja2:00300000:803D0848:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permanant, use the "All Clear" option in "Data Clear"
+:soulclbrja2:00310000:803D084C:FFFFFFFF:FFFFFFFF:Unlock All Characters
+:soulclbrja2:00310000:803D0850:FFFFFFFF:FFFFFFFF:Unlock All Characters
+
+; [ Soul Calibur (Japan, SOC11/VER.B) ]
+:soulclbrjb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:soulclbrjb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Soul Calibur (Japan, SOC11/VER.C) ]
+:soulclbrjc:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:soulclbrjc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Space Bird (bootleg) ]
 :spacebrd:00000000:C002:00000009:FFFFFFFF:Infinite Lives
 
@@ -169388,36 +169418,6 @@
 :soukobdx:00000001:0218:00000000:FFFFFFFF:Finish this Round Now!
 :soukobdx:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
-; [ Soul Calibur (SOC11/VER.C) ]
-:soulclba:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:soulclba:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Soul Calibur (SOC11/VER.B) ]
-:soulclbb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:soulclbb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Soul Calibur (SOC11/VER.A2) ]
-:soulclbc:00300000:803D0848:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permanant, use the "All Clear" option in "Data Clear"
-:soulclbc:00310000:803D084C:FFFFFFFF:FFFFFFFF:Unlock All Characters
-:soulclbc:00310000:803D0850:FFFFFFFF:FFFFFFFF:Unlock All Characters
-
-; [ Soul Calibur (SOC14/VER.C) ]
-:soulclbr:00300000:803D09A8:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permeneant, use the "All Clear" option in "Data Clear"
-:soulclbr:00310000:803D09AC:FFFFFFFF:FFFFFFFF:Unlock All Characters (2/3)
-:soulclbr:00310000:803D09B0:FFFFFFFF:FFFFFFFF:Unlock All Characters (3/3)
-
 ; [ Soul Edge Ver. II (US, SO3/VER.C) ]
 :souledgeuc:00000000:121F44:00000063:FFFFFFFF:Infinite Time
 :souledgeuc:00000001:121F44:00000000:FFFFFFFF:Finish this Round Now!
@@ -204663,7 +204663,7 @@
 ;solarwar=xsleena=xsleenaj=xsleenab
 ;sonic=sonicp
 ;sonson=sonsonj
-;soulclba~soulclbb~soulclbc~soulclbr
+;soulclbrjc~soulclbrjb~soulclbrja2~soulclbr~soulclbrac
 ;souledge=souledgeuc~(souledgeua=souledgeja)
 ;spacebrd=spacedem=spacefb=spacefbe2=spacefbb=spacefbg
 ;spacecho=speakres=stratvox
