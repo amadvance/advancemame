@@ -189952,51 +189952,51 @@
 :vaportrp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Vapor Trail - Hyper Offence Formation (US) ]
-:vaportru:00000000:FFD7B9:0000009A:FFFFFFFF:Infinite Time(Final Attack)
-:vaportru:00000000:FFC1F8:00000003:FFFFFFFF:Infinite Lives PL1
-:vaportru:00000000:FFC1F9:00000003:FFFFFFFF:Infinite Energy PL1
-:vaportru:00000001:FFC256:0000001F:FFFFFFFF:Refill "roll" power Now! PL1:Use after "roll" has ended
-:vaportru:00000000:FFC213:00000003:FFFFFFFF:Invincibility 'ON' PL1
-:vaportru:00000001:FFC213:00000000:FFFFFFFF:Invincibility 'OFF' PL1
-:vaportru:00000301:FFC1FE:00000005:FFFFFFFF:Select Current Speed PL1
-:vaportru:00000000:FFC255:00000006:FFFFFFFF:Infinite Smart Bombs PL1
-:vaportru:00000000:FFC2A8:00000000:FFFFFFFF:Always Roll PL1
-:vaportru:00000000:FFC1FB:0000000C:FFFFFFFF:Maximum Shot Power PL1
-:vaportru:00000000:FFC1FD:00000000:FFFFFFFF:Always Normal Shot PL1
-:vaportru:00000000:FFC1FD:00000004:FFFFFFFF:Always Bomb Shot PL1
-:vaportru:00000000:FFC1FD:00000008:FFFFFFFF:Always Missile Shot PL1
-:vaportru:00000000:FFC1FD:0000000C:FFFFFFFF:Always Defender Shot PL1
-:vaportru:00000000:FFC1FD:00000010:FFFFFFFF:Always Special Shot PL1
-:vaportru:00000001:FFC1FD:00000000:FFFFFFFF:Get Normal Shot Now! PL1
-:vaportru:00000001:FFC1FD:00000004:FFFFFFFF:Get Bomb Shot Now! PL1
-:vaportru:00000001:FFC1FD:00000008:FFFFFFFF:Get Missile Shot Now! PL1
-:vaportru:00000001:FFC1FD:0000000C:FFFFFFFF:Get Defender Shot Now! PL1
-:vaportru:00000001:FFC1FD:00000010:FFFFFFFF:Get Special Shot Now! PL1
-:vaportru:00000000:FFC2B8:00000003:FFFFFFFF:Infinite Lives PL2
-:vaportru:00000000:FFC2B9:00000003:FFFFFFFF:Infinite Energy PL2
-:vaportru:00000001:FFC316:0000001F:FFFFFFFF:Refill "roll" power Now! PL2:Use after "roll" has ended
-:vaportru:00000000:FFC2D3:00000003:FFFFFFFF:Invincibility 'ON' PL2
-:vaportru:00000001:FFC2D3:00000000:FFFFFFFF:Invincibility 'OFF' PL2
-:vaportru:00000301:FFC2BE:00000005:FFFFFFFF:Select Current Speed PL2
-:vaportru:00000000:FFC315:00000006:FFFFFFFF:Infinite Smart Bombs PL2
-:vaportru:00000000:FFC368:00000000:FFFFFFFF:Always Roll PL2
-:vaportru:00000000:FFC2BB:0000000C:FFFFFFFF:Maximum Shot Power PL2
-:vaportru:00000000:FFC2BD:00000000:FFFFFFFF:Always Normal Shot PL2
-:vaportru:00000000:FFC2BD:00000004:FFFFFFFF:Always Bomb Shot PL2
-:vaportru:00000000:FFC2BD:00000008:FFFFFFFF:Always Missile Shot PL2
-:vaportru:00000000:FFC2BD:0000000C:FFFFFFFF:Always Defender Shot PL2
-:vaportru:00000000:FFC2BD:00000010:FFFFFFFF:Always Special Shot PL2
-:vaportru:00000001:FFC2BD:00000000:FFFFFFFF:Get Normal Shot Now! PL2
-:vaportru:00000001:FFC2BD:00000004:FFFFFFFF:Get Bomb Shot Now! PL2
-:vaportru:00000001:FFC2BD:00000008:FFFFFFFF:Get Missile Shot Now! PL2
-:vaportru:00000001:FFC2BD:0000000C:FFFFFFFF:Get Defender Shot Now! PL2
-:vaportru:00000001:FFC2BD:00000010:FFFFFFFF:Get Special Shot Now! PL2
-:vaportru:60000000:000000:00000000:00000000:[Use the Select current     ]
-:vaportru:60000000:000000:00000000:00000000:[level cheat on the select  ]
-:vaportru:60000000:000000:00000000:00000000:[fighter screen to start on ]
-:vaportru:60000000:000000:00000000:00000000:[that level.                ]
-:vaportru:00000301:FFC04D:00000005:FFFFFFFF:Select current level
-:vaportru:00000303:FFC04D:00000005:FFFFFFFF:Select next level
+:vaportrau:00000000:FFD7B9:0000009A:FFFFFFFF:Infinite Time(Final Attack)
+:vaportrau:00000000:FFC1F8:00000003:FFFFFFFF:Infinite Lives PL1
+:vaportrau:00000000:FFC1F9:00000003:FFFFFFFF:Infinite Energy PL1
+:vaportrau:00000001:FFC256:0000001F:FFFFFFFF:Refill "roll" power Now! PL1:Use after "roll" has ended
+:vaportrau:00000000:FFC213:00000003:FFFFFFFF:Invincibility 'ON' PL1
+:vaportrau:00000001:FFC213:00000000:FFFFFFFF:Invincibility 'OFF' PL1
+:vaportrau:00000301:FFC1FE:00000005:FFFFFFFF:Select Current Speed PL1
+:vaportrau:00000000:FFC255:00000006:FFFFFFFF:Infinite Smart Bombs PL1
+:vaportrau:00000000:FFC2A8:00000000:FFFFFFFF:Always Roll PL1
+:vaportrau:00000000:FFC1FB:0000000C:FFFFFFFF:Maximum Shot Power PL1
+:vaportrau:00000000:FFC1FD:00000000:FFFFFFFF:Always Normal Shot PL1
+:vaportrau:00000000:FFC1FD:00000004:FFFFFFFF:Always Bomb Shot PL1
+:vaportrau:00000000:FFC1FD:00000008:FFFFFFFF:Always Missile Shot PL1
+:vaportrau:00000000:FFC1FD:0000000C:FFFFFFFF:Always Defender Shot PL1
+:vaportrau:00000000:FFC1FD:00000010:FFFFFFFF:Always Special Shot PL1
+:vaportrau:00000001:FFC1FD:00000000:FFFFFFFF:Get Normal Shot Now! PL1
+:vaportrau:00000001:FFC1FD:00000004:FFFFFFFF:Get Bomb Shot Now! PL1
+:vaportrau:00000001:FFC1FD:00000008:FFFFFFFF:Get Missile Shot Now! PL1
+:vaportrau:00000001:FFC1FD:0000000C:FFFFFFFF:Get Defender Shot Now! PL1
+:vaportrau:00000001:FFC1FD:00000010:FFFFFFFF:Get Special Shot Now! PL1
+:vaportrau:00000000:FFC2B8:00000003:FFFFFFFF:Infinite Lives PL2
+:vaportrau:00000000:FFC2B9:00000003:FFFFFFFF:Infinite Energy PL2
+:vaportrau:00000001:FFC316:0000001F:FFFFFFFF:Refill "roll" power Now! PL2:Use after "roll" has ended
+:vaportrau:00000000:FFC2D3:00000003:FFFFFFFF:Invincibility 'ON' PL2
+:vaportrau:00000001:FFC2D3:00000000:FFFFFFFF:Invincibility 'OFF' PL2
+:vaportrau:00000301:FFC2BE:00000005:FFFFFFFF:Select Current Speed PL2
+:vaportrau:00000000:FFC315:00000006:FFFFFFFF:Infinite Smart Bombs PL2
+:vaportrau:00000000:FFC368:00000000:FFFFFFFF:Always Roll PL2
+:vaportrau:00000000:FFC2BB:0000000C:FFFFFFFF:Maximum Shot Power PL2
+:vaportrau:00000000:FFC2BD:00000000:FFFFFFFF:Always Normal Shot PL2
+:vaportrau:00000000:FFC2BD:00000004:FFFFFFFF:Always Bomb Shot PL2
+:vaportrau:00000000:FFC2BD:00000008:FFFFFFFF:Always Missile Shot PL2
+:vaportrau:00000000:FFC2BD:0000000C:FFFFFFFF:Always Defender Shot PL2
+:vaportrau:00000000:FFC2BD:00000010:FFFFFFFF:Always Special Shot PL2
+:vaportrau:00000001:FFC2BD:00000000:FFFFFFFF:Get Normal Shot Now! PL2
+:vaportrau:00000001:FFC2BD:00000004:FFFFFFFF:Get Bomb Shot Now! PL2
+:vaportrau:00000001:FFC2BD:00000008:FFFFFFFF:Get Missile Shot Now! PL2
+:vaportrau:00000001:FFC2BD:0000000C:FFFFFFFF:Get Defender Shot Now! PL2
+:vaportrau:00000001:FFC2BD:00000010:FFFFFFFF:Get Special Shot Now! PL2
+:vaportrau:60000000:000000:00000000:00000000:[Use the Select current     ]
+:vaportrau:60000000:000000:00000000:00000000:[level cheat on the select  ]
+:vaportrau:60000000:000000:00000000:00000000:[fighter screen to start on ]
+:vaportrau:60000000:000000:00000000:00000000:[that level.                ]
+:vaportrau:00000301:FFC04D:00000005:FFFFFFFF:Select current level
+:vaportrau:00000303:FFC04D:00000005:FFFFFFFF:Select next level
 
 ; [ Vapor TRX ]
 :vaportrx:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204013,7 +204013,7 @@
 ;kov=kov115=kov111~kovplus
 ;kram=krama=krame
 ;ktiger2=tcobra2=tcobra2u
-;kuhga=vaportra=vaportru
+;kuhga=vaportra=vaportrau
 ;kungfub=kungfub2=kungfumd=kungfum=spartanx
 ;kungfut=kungfuta (Different Comment due to door codes being different (different objects behind doors), locations the same though)
 ;kuniokunb=kuniokun=renegade

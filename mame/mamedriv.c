@@ -4732,7 +4732,7 @@ const game_driver * const drivers[] =
 	DRIVER( madmotor )	/* (c) [1989] Mitchell */
 		/* All these games have a unique code stamped on the mask roms */
 	DRIVER( vaportra )	/* MAA (c) 1989 Data East Corporation (World) */
-	DRIVER( vaportru )	/* MAA (c) 1989 Data East Corporation (US) */
+	DRIVER( vaportrau )	/* MAA (c) 1989 Data East Corporation (US) */
 	DRIVER( kuhga )		/* MAA (c) 1989 Data East Corporation (Japan) */
 	DRIVER( cbuster )	/* MAB (c) 1990 Data East Corporation (World) */
 	DRIVER( cbusterw )	/* MAB (c) 1990 Data East Corporation (World) */
