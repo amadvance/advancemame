@@ -4756,8 +4756,8 @@ const game_driver * const drivers[] =
 	DRIVER( joemac )	/* MAG (c) 1991 Data East Corporation (Japan) */
 	DRIVER( stoneage )	/* bootleg */
 	DRIVER( robocop2 )	/* MAH (c) 1991 Data East Corporation (World) */
-	DRIVER( robocp2u )	/* MAH (c) 1991 Data East Corporation (US) */
-	DRIVER( robocp2j )	/* MAH (c) 1991 Data East Corporation (Japan) */
+	DRIVER( robocop2ua )	/* MAH (c) 1991 Data East Corporation (US) */
+	DRIVER( robocop2j )	/* MAH (c) 1991 Data East Corporation (Japan) */
 	DRIVER( thndzone )	/* MAJ (c) 1991 Data East Corporation (World) */
 	DRIVER( thndzonea )	/* MAJ (c) 1991 Data East Corporation (World) */
 	DRIVER( dassault )	/* MAJ (c) 1991 Data East Corporation (US) */
