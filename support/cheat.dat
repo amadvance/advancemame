@@ -7060,6 +7060,14 @@
 :primrage20:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
 :primrage20:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
 
+; [ Pururun (Japan set 1) ]
+:pururun:00000000:80F046:00000063:FFFFFFFF:Infinite Credits
+:pururun:00000001:80C0AD:00000000:FFFFFFFF:Get one line to complete stage Now!
+:pururun:00001301:80F359:00000018:FFFFFFFF:Select starting stage:You should enable this cheat on the press START button screen, ie. after credits have been inserted! The Round display wont be correct
+:pururun:00000303:80F359:00000018:FFFFFFFF:Select next stage
+:pururun:00000000:80F387:00000006:FFFFFFFF:Infinite Bombs PL1
+:pururun:00000000:80F389:00000006:FFFFFFFF:Infinite Bombs PL2
+
 ; [ Puzz Loop (Europe, v0.94) ]
 :puzzloop:00000001:0608BF4B:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now!
 :puzzloop:00010001:0608FA8F:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (2/3)
@@ -139326,14 +139334,6 @@
 :punkshtj:00000001:080487:0000000A:FFFFFFFF:Set score = 10 Now! PL2
 :punkshtj:00000001:080487:00000000:FFFFFFFF:Set score = 0 Now! PL2
 :punkshtj:00000020:080282:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot1]Next Code
-
-; [ Pururun ]
-:pururun:00000000:80F046:00000063:FFFFFFFF:Infinite Credits
-:pururun:00000001:80C0AD:00000000:FFFFFFFF:Get one line to complete stage Now!
-:pururun:00001301:80F359:00000018:FFFFFFFF:Select starting stage:You should enable this cheat on the press START button screen, ie. after credits have been inserted! The Round display wont be correct
-:pururun:00000303:80F359:00000018:FFFFFFFF:Select next stage
-:pururun:00000000:80F387:00000006:FFFFFFFF:Infinite Bombs PL1
-:pururun:00000000:80F389:00000006:FFFFFFFF:Infinite Bombs PL2
 
 ; [ Pushman (Korea, set 1) ]
 :pushman:00000000:FFCC02:00000080:FFFFFFFF:Infinite Credits
