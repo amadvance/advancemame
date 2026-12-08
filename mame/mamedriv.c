@@ -4726,7 +4726,7 @@ const game_driver * const drivers[] =
 	DRIVER( midresu )	/* (c) 1989 Data East USA (US) */
 	DRIVER( midresj )	/* (c) 1989 Data East Corporation (Japan) */
 	DRIVER( bouldash )	/* (c) 1990 Data East Corporation (World) */
-	DRIVER( bouldshj )	/* (c) 1990 Data East Corporation (Japan) */
+	DRIVER( bouldashj )	/* (c) 1990 Data East Corporation (Japan) */
 		/* end of similar hardware */
 	DRIVER( stadhero )	/* (c) 1988 Data East Corporation (Japan) */
 	DRIVER( madmotor )	/* (c) [1989] Mitchell */
