@@ -198059,7 +198059,7 @@
 :wwfsstaru4:00000001:1C0085:00000006:FFFFFFFF:Play as Dibiase 4th Char
 :wwfsstaru4:00000001:1C0085:00000007:FFFFFFFF:Play as Andre 4th Char
 
-; [ WWF WrestleFest (US set 1) ]
+; [ WWF WrestleFest (World) ]
 :wwfwfest:00000000:1C004F:00000063:FFFFFFFF:Infinite Credits
 :wwfwfest:00000000:1C16A3:00000059:FFFFFFFF:Infinite Time
 :wwfwfest:00010000:1C16A1:00000099:FFFFFFFF:Infinite Time (2/2)
@@ -198140,248 +198140,167 @@
 :wwfwfest:00000001:1C092B:0000000A:FFFFFFFF:Play as Smash 4th Char
 :wwfwfest:00000001:1C092B:0000000B:FFFFFFFF:Play as Crush 4th Char
 
-; [ WWF WrestleFest (US Tecmo) ]
-:wwfwfsta:00000000:1C004F:00000063:FFFFFFFF:Infinite Credits
-:wwfwfsta:00000000:1C16A3:00000059:FFFFFFFF:Infinite Time
-:wwfwfsta:00010000:1C16A1:00000099:FFFFFFFF:Infinite Time (2/2)
-:wwfwfsta:00000000:1C0617:0000006E:FFFFFFFF:Infinite Energy 1st Character
-:wwfwfsta:00010000:1C061F:0000006E:FFFFFFFF:Infinite Energy 1st Character (2/2)
-:wwfwfsta:00000001:1C0617:00000000:FFFFFFFF:Drain All Energy Now! 1st Character
-:wwfwfsta:00010001:1C061F:00000000:FFFFFFFF:Drain All Energy Now! 1st Character (2/2)
-:wwfwfsta:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfsta:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfsta:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfsta:00000001:1C0607:00000000:FFFFFFFF:Play as Hulk Hogan 1st Char
-:wwfwfsta:00000001:1C0607:00000001:FFFFFFFF:Play as Ultimate Warrior 1st Char
-:wwfwfsta:00000001:1C0607:00000002:FFFFFFFF:Play as Jake Roberts 1st Char
-:wwfwfsta:00000001:1C0607:00000003:FFFFFFFF:Play as Big Boss Man 1st Char
-:wwfwfsta:00000001:1C0607:00000004:FFFFFFFF:Play as Hawk 1st Char
-:wwfwfsta:00000001:1C0607:00000005:FFFFFFFF:Play as Animal 1st Char
-:wwfwfsta:00000001:1C0607:00000006:FFFFFFFF:Play as Sgt Slaughter 1st Char
-:wwfwfsta:00000001:1C0607:00000007:FFFFFFFF:Play as Mr. Perfect 1st Char
-:wwfwfsta:00000001:1C0607:00000008:FFFFFFFF:Play as Earthquake 1st Char
-:wwfwfsta:00000001:1C0607:00000009:FFFFFFFF:Play as Ted DiBiase 1st Char
-:wwfwfsta:00000001:1C0607:0000000A:FFFFFFFF:Play as Smash 1st Char
-:wwfwfsta:00000001:1C0607:0000000B:FFFFFFFF:Play as Crush 1st Char
-:wwfwfsta:00000000:1C0723:0000006E:FFFFFFFF:Infinite Energy 2nd Character
-:wwfwfsta:00010000:1C072B:0000006E:FFFFFFFF:Infinite Energy 2nd Character (2/2)
-:wwfwfsta:00000001:1C0723:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character
-:wwfwfsta:00010001:1C072B:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character (2/2)
-:wwfwfsta:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfsta:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfsta:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfsta:00000001:1C0713:00000000:FFFFFFFF:Play as Hulk Hogan 2nd Char
-:wwfwfsta:00000001:1C0713:00000001:FFFFFFFF:Play as Ultimate Warrior 2nd Char
-:wwfwfsta:00000001:1C0713:00000002:FFFFFFFF:Play as Jake Roberts 2nd Char
-:wwfwfsta:00000001:1C0713:00000003:FFFFFFFF:Play as Big Boss Man 2nd Char
-:wwfwfsta:00000001:1C0713:00000004:FFFFFFFF:Play as Hawk 2nd Char
-:wwfwfsta:00000001:1C0713:00000005:FFFFFFFF:Play as Animal 2nd Char
-:wwfwfsta:00000001:1C0713:00000006:FFFFFFFF:Play as Sgt Slaughter 2nd Char
-:wwfwfsta:00000001:1C0713:00000007:FFFFFFFF:Play as Mr. Perfect 2nd Char
-:wwfwfsta:00000001:1C0713:00000008:FFFFFFFF:Play as Earthquake 2nd Char
-:wwfwfsta:00000001:1C0713:00000009:FFFFFFFF:Play as Ted DiBiase 2nd Char
-:wwfwfsta:00000001:1C0713:0000000A:FFFFFFFF:Play as Smash 2nd Char
-:wwfwfsta:00000001:1C0713:0000000B:FFFFFFFF:Play as Crush 2nd Char
-:wwfwfsta:00000000:1C082F:0000006E:FFFFFFFF:Infinite Energy 3rd Character
-:wwfwfsta:00010000:1C0837:0000006E:FFFFFFFF:Infinite Energy 3rd Character (2/2)
-:wwfwfsta:00000001:1C082F:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character
-:wwfwfsta:00010001:1C0837:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character (2/2)
-:wwfwfsta:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfsta:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfsta:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfsta:00000001:1C081F:00000000:FFFFFFFF:Play as Hulk Hogan 3rd Char
-:wwfwfsta:00000001:1C081F:00000001:FFFFFFFF:Play as Ultimate Warrior 3rd Char
-:wwfwfsta:00000001:1C081F:00000002:FFFFFFFF:Play as Jake Roberts 3rd Char
-:wwfwfsta:00000001:1C081F:00000003:FFFFFFFF:Play as Big Boss Man 3rd Char
-:wwfwfsta:00000001:1C081F:00000004:FFFFFFFF:Play as Hawk 3rd Char
-:wwfwfsta:00000001:1C081F:00000005:FFFFFFFF:Play as Animal 3rd Char
-:wwfwfsta:00000001:1C081F:00000006:FFFFFFFF:Play as Sgt Slaughter 3rd Char
-:wwfwfsta:00000001:1C081F:00000007:FFFFFFFF:Play as Mr. Perfect 3rd Char
-:wwfwfsta:00000001:1C081F:00000008:FFFFFFFF:Play as Earthquake 3rd Char
-:wwfwfsta:00000001:1C081F:00000009:FFFFFFFF:Play as Ted DiBiase 3rd Char
-:wwfwfsta:00000001:1C081F:0000000A:FFFFFFFF:Play as Smash 3rd Char
-:wwfwfsta:00000001:1C081F:0000000B:FFFFFFFF:Play as Crush 3rd Char
-:wwfwfsta:00000000:1C093B:0000006E:FFFFFFFF:Infinite Energy 4th Character
-:wwfwfsta:00010000:1C0942:0000006E:FFFFFFFF:Infinite Energy 4th Character (2/2)
-:wwfwfsta:00000001:1C093B:00000000:FFFFFFFF:Drain All Energy Now! 4th Character
-:wwfwfsta:00010001:1C0942:00000000:FFFFFFFF:Drain All Energy Now! 4th Character (2/2)
-:wwfwfsta:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfsta:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfsta:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfsta:00000001:1C092B:00000000:FFFFFFFF:Play as Hulk Hogan 4th Char
-:wwfwfsta:00000001:1C092B:00000001:FFFFFFFF:Play as Ultimate Warrior 4th Char
-:wwfwfsta:00000001:1C092B:00000002:FFFFFFFF:Play as Jake Roberts 4th Char
-:wwfwfsta:00000001:1C092B:00000003:FFFFFFFF:Play as Big Boss Man 4th Char
-:wwfwfsta:00000001:1C092B:00000004:FFFFFFFF:Play as Hawk 4th Char
-:wwfwfsta:00000001:1C092B:00000005:FFFFFFFF:Play as Animal 4th Char
-:wwfwfsta:00000001:1C092B:00000006:FFFFFFFF:Play as Sgt Slaughter 4th Char
-:wwfwfsta:00000001:1C092B:00000007:FFFFFFFF:Play as Mr. Perfect 4th Char
-:wwfwfsta:00000001:1C092B:00000008:FFFFFFFF:Play as Earthquake 4th Char
-:wwfwfsta:00000001:1C092B:00000009:FFFFFFFF:Play as Ted DiBiase 4th Char
-:wwfwfsta:00000001:1C092B:0000000A:FFFFFFFF:Play as Smash 4th Char
-:wwfwfsta:00000001:1C092B:0000000B:FFFFFFFF:Play as Crush 4th Char
+; [ WWF WrestleFest (Japan) ]
+:wwfwfestj:00000000:1C004F:00000063:FFFFFFFF:Infinite Credits
+:wwfwfestj:00000000:1C16A3:00000059:FFFFFFFF:Infinite Time
+:wwfwfestj:00010000:1C16A1:00000099:FFFFFFFF:Infinite Time (2/2)
+:wwfwfestj:00000000:1C0617:0000006E:FFFFFFFF:Infinite Energy 1st Character
+:wwfwfestj:00010000:1C061F:0000006E:FFFFFFFF:Infinite Energy 1st Character (2/2)
+:wwfwfestj:00000001:1C0617:00000000:FFFFFFFF:Drain All Energy Now! 1st Character
+:wwfwfestj:00010001:1C061F:00000000:FFFFFFFF:Drain All Energy Now! 1st Character (2/2)
+:wwfwfestj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestj:00000001:1C0607:00000000:FFFFFFFF:Play as Hulk Hogan 1st Char
+:wwfwfestj:00000001:1C0607:00000001:FFFFFFFF:Play as Ultimate Warrior 1st Char
+:wwfwfestj:00000001:1C0607:00000002:FFFFFFFF:Play as Jake Roberts 1st Char
+:wwfwfestj:00000001:1C0607:00000003:FFFFFFFF:Play as Big Boss Man 1st Char
+:wwfwfestj:00000001:1C0607:00000004:FFFFFFFF:Play as Hawk 1st Char
+:wwfwfestj:00000001:1C0607:00000005:FFFFFFFF:Play as Animal 1st Char
+:wwfwfestj:00000001:1C0607:00000006:FFFFFFFF:Play as Sgt Slaughter 1st Char
+:wwfwfestj:00000001:1C0607:00000007:FFFFFFFF:Play as Mr. Perfect 1st Char
+:wwfwfestj:00000001:1C0607:00000008:FFFFFFFF:Play as Earthquake 1st Char
+:wwfwfestj:00000001:1C0607:00000009:FFFFFFFF:Play as Ted DiBiase 1st Char
+:wwfwfestj:00000001:1C0607:0000000A:FFFFFFFF:Play as Smash 1st Char
+:wwfwfestj:00000001:1C0607:0000000B:FFFFFFFF:Play as Crush 1st Char
+:wwfwfestj:00000000:1C0723:0000006E:FFFFFFFF:Infinite Energy 2nd Character
+:wwfwfestj:00010000:1C072B:0000006E:FFFFFFFF:Infinite Energy 2nd Character (2/2)
+:wwfwfestj:00000001:1C0723:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character
+:wwfwfestj:00010001:1C072B:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character (2/2)
+:wwfwfestj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestj:00000001:1C0713:00000000:FFFFFFFF:Play as Hulk Hogan 2nd Char
+:wwfwfestj:00000001:1C0713:00000001:FFFFFFFF:Play as Ultimate Warrior 2nd Char
+:wwfwfestj:00000001:1C0713:00000002:FFFFFFFF:Play as Jake Roberts 2nd Char
+:wwfwfestj:00000001:1C0713:00000003:FFFFFFFF:Play as Big Boss Man 2nd Char
+:wwfwfestj:00000001:1C0713:00000004:FFFFFFFF:Play as Hawk 2nd Char
+:wwfwfestj:00000001:1C0713:00000005:FFFFFFFF:Play as Animal 2nd Char
+:wwfwfestj:00000001:1C0713:00000006:FFFFFFFF:Play as Sgt Slaughter 2nd Char
+:wwfwfestj:00000001:1C0713:00000007:FFFFFFFF:Play as Mr. Perfect 2nd Char
+:wwfwfestj:00000001:1C0713:00000008:FFFFFFFF:Play as Earthquake 2nd Char
+:wwfwfestj:00000001:1C0713:00000009:FFFFFFFF:Play as Ted DiBiase 2nd Char
+:wwfwfestj:00000001:1C0713:0000000A:FFFFFFFF:Play as Smash 2nd Char
+:wwfwfestj:00000001:1C0713:0000000B:FFFFFFFF:Play as Crush 2nd Char
+:wwfwfestj:00000000:1C082F:0000006E:FFFFFFFF:Infinite Energy 3rd Character
+:wwfwfestj:00010000:1C0837:0000006E:FFFFFFFF:Infinite Energy 3rd Character (2/2)
+:wwfwfestj:00000001:1C082F:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character
+:wwfwfestj:00010001:1C0837:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character (2/2)
+:wwfwfestj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestj:00000001:1C081F:00000000:FFFFFFFF:Play as Hulk Hogan 3rd Char
+:wwfwfestj:00000001:1C081F:00000001:FFFFFFFF:Play as Ultimate Warrior 3rd Char
+:wwfwfestj:00000001:1C081F:00000002:FFFFFFFF:Play as Jake Roberts 3rd Char
+:wwfwfestj:00000001:1C081F:00000003:FFFFFFFF:Play as Big Boss Man 3rd Char
+:wwfwfestj:00000001:1C081F:00000004:FFFFFFFF:Play as Hawk 3rd Char
+:wwfwfestj:00000001:1C081F:00000005:FFFFFFFF:Play as Animal 3rd Char
+:wwfwfestj:00000001:1C081F:00000006:FFFFFFFF:Play as Sgt Slaughter 3rd Char
+:wwfwfestj:00000001:1C081F:00000007:FFFFFFFF:Play as Mr. Perfect 3rd Char
+:wwfwfestj:00000001:1C081F:00000008:FFFFFFFF:Play as Earthquake 3rd Char
+:wwfwfestj:00000001:1C081F:00000009:FFFFFFFF:Play as Ted DiBiase 3rd Char
+:wwfwfestj:00000001:1C081F:0000000A:FFFFFFFF:Play as Smash 3rd Char
+:wwfwfestj:00000001:1C081F:0000000B:FFFFFFFF:Play as Crush 3rd Char
+:wwfwfestj:00000000:1C093B:0000006E:FFFFFFFF:Infinite Energy 4th Character
+:wwfwfestj:00010000:1C0942:0000006E:FFFFFFFF:Infinite Energy 4th Character (2/2)
+:wwfwfestj:00000001:1C093B:00000000:FFFFFFFF:Drain All Energy Now! 4th Character
+:wwfwfestj:00010001:1C0942:00000000:FFFFFFFF:Drain All Energy Now! 4th Character (2/2)
+:wwfwfestj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestj:00000001:1C092B:00000000:FFFFFFFF:Play as Hulk Hogan 4th Char
+:wwfwfestj:00000001:1C092B:00000001:FFFFFFFF:Play as Ultimate Warrior 4th Char
+:wwfwfestj:00000001:1C092B:00000002:FFFFFFFF:Play as Jake Roberts 4th Char
+:wwfwfestj:00000001:1C092B:00000003:FFFFFFFF:Play as Big Boss Man 4th Char
+:wwfwfestj:00000001:1C092B:00000004:FFFFFFFF:Play as Hawk 4th Char
+:wwfwfestj:00000001:1C092B:00000005:FFFFFFFF:Play as Animal 4th Char
+:wwfwfestj:00000001:1C092B:00000006:FFFFFFFF:Play as Sgt Slaughter 4th Char
+:wwfwfestj:00000001:1C092B:00000007:FFFFFFFF:Play as Mr. Perfect 4th Char
+:wwfwfestj:00000001:1C092B:00000008:FFFFFFFF:Play as Earthquake 4th Char
+:wwfwfestj:00000001:1C092B:00000009:FFFFFFFF:Play as Ted DiBiase 4th Char
+:wwfwfestj:00000001:1C092B:0000000A:FFFFFFFF:Play as Smash 4th Char
+:wwfwfestj:00000001:1C092B:0000000B:FFFFFFFF:Play as Crush 4th Char
 
 ; [ WWF WrestleFest (US bootleg) ]
-:wwfwfstb:00000000:1C004F:00000063:FFFFFFFF:Infinite Credits
-:wwfwfstb:00000000:1C16A3:00000059:FFFFFFFF:Infinite Time
-:wwfwfstb:00010000:1C16A1:00000099:FFFFFFFF:Infinite Time (2/2)
-:wwfwfstb:00000000:1C0617:0000006E:FFFFFFFF:Infinite Energy 1st Character
-:wwfwfstb:00010000:1C061F:0000006E:FFFFFFFF:Infinite Energy 1st Character (2/2)
-:wwfwfstb:00000001:1C0617:00000000:FFFFFFFF:Drain All Energy Now! 1st Character
-:wwfwfstb:00010001:1C061F:00000000:FFFFFFFF:Drain All Energy Now! 1st Character (2/2)
-:wwfwfstb:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstb:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstb:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstb:00000001:1C0607:00000000:FFFFFFFF:Play as Hulk Hogan 1st Char
-:wwfwfstb:00000001:1C0607:00000001:FFFFFFFF:Play as Ultimate Warrior 1st Char
-:wwfwfstb:00000001:1C0607:00000002:FFFFFFFF:Play as Jake Roberts 1st Char
-:wwfwfstb:00000001:1C0607:00000003:FFFFFFFF:Play as Big Boss Man 1st Char
-:wwfwfstb:00000001:1C0607:00000004:FFFFFFFF:Play as Hawk 1st Char
-:wwfwfstb:00000001:1C0607:00000005:FFFFFFFF:Play as Animal 1st Char
-:wwfwfstb:00000001:1C0607:00000006:FFFFFFFF:Play as Sgt Slaughter 1st Char
-:wwfwfstb:00000001:1C0607:00000007:FFFFFFFF:Play as Mr. Perfect 1st Char
-:wwfwfstb:00000001:1C0607:00000008:FFFFFFFF:Play as Earthquake 1st Char
-:wwfwfstb:00000001:1C0607:00000009:FFFFFFFF:Play as Ted DiBiase 1st Char
-:wwfwfstb:00000001:1C0607:0000000A:FFFFFFFF:Play as Smash 1st Char
-:wwfwfstb:00000001:1C0607:0000000B:FFFFFFFF:Play as Crush 1st Char
-:wwfwfstb:00000000:1C0723:0000006E:FFFFFFFF:Infinite Energy 2nd Character
-:wwfwfstb:00010000:1C072B:0000006E:FFFFFFFF:Infinite Energy 2nd Character (2/2)
-:wwfwfstb:00000001:1C0723:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character
-:wwfwfstb:00010001:1C072B:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character (2/2)
-:wwfwfstb:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstb:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstb:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstb:00000001:1C0713:00000000:FFFFFFFF:Play as Hulk Hogan 2nd Char
-:wwfwfstb:00000001:1C0713:00000001:FFFFFFFF:Play as Ultimate Warrior 2nd Char
-:wwfwfstb:00000001:1C0713:00000002:FFFFFFFF:Play as Jake Roberts 2nd Char
-:wwfwfstb:00000001:1C0713:00000003:FFFFFFFF:Play as Big Boss Man 2nd Char
-:wwfwfstb:00000001:1C0713:00000004:FFFFFFFF:Play as Hawk 2nd Char
-:wwfwfstb:00000001:1C0713:00000005:FFFFFFFF:Play as Animal 2nd Char
-:wwfwfstb:00000001:1C0713:00000006:FFFFFFFF:Play as Sgt Slaughter 2nd Char
-:wwfwfstb:00000001:1C0713:00000007:FFFFFFFF:Play as Mr. Perfect 2nd Char
-:wwfwfstb:00000001:1C0713:00000008:FFFFFFFF:Play as Earthquake 2nd Char
-:wwfwfstb:00000001:1C0713:00000009:FFFFFFFF:Play as Ted DiBiase 2nd Char
-:wwfwfstb:00000001:1C0713:0000000A:FFFFFFFF:Play as Smash 2nd Char
-:wwfwfstb:00000001:1C0713:0000000B:FFFFFFFF:Play as Crush 2nd Char
-:wwfwfstb:00000000:1C082F:0000006E:FFFFFFFF:Infinite Energy 3rd Character
-:wwfwfstb:00010000:1C0837:0000006E:FFFFFFFF:Infinite Energy 3rd Character (2/2)
-:wwfwfstb:00000001:1C082F:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character
-:wwfwfstb:00010001:1C0837:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character (2/2)
-:wwfwfstb:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstb:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstb:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstb:00000001:1C081F:00000000:FFFFFFFF:Play as Hulk Hogan 3rd Char
-:wwfwfstb:00000001:1C081F:00000001:FFFFFFFF:Play as Ultimate Warrior 3rd Char
-:wwfwfstb:00000001:1C081F:00000002:FFFFFFFF:Play as Jake Roberts 3rd Char
-:wwfwfstb:00000001:1C081F:00000003:FFFFFFFF:Play as Big Boss Man 3rd Char
-:wwfwfstb:00000001:1C081F:00000004:FFFFFFFF:Play as Hawk 3rd Char
-:wwfwfstb:00000001:1C081F:00000005:FFFFFFFF:Play as Animal 3rd Char
-:wwfwfstb:00000001:1C081F:00000006:FFFFFFFF:Play as Sgt Slaughter 3rd Char
-:wwfwfstb:00000001:1C081F:00000007:FFFFFFFF:Play as Mr. Perfect 3rd Char
-:wwfwfstb:00000001:1C081F:00000008:FFFFFFFF:Play as Earthquake 3rd Char
-:wwfwfstb:00000001:1C081F:00000009:FFFFFFFF:Play as Ted DiBiase 3rd Char
-:wwfwfstb:00000001:1C081F:0000000A:FFFFFFFF:Play as Smash 3rd Char
-:wwfwfstb:00000001:1C081F:0000000B:FFFFFFFF:Play as Crush 3rd Char
-:wwfwfstb:00000000:1C093B:0000006E:FFFFFFFF:Infinite Energy 4th Character
-:wwfwfstb:00010000:1C0942:0000006E:FFFFFFFF:Infinite Energy 4th Character (2/2)
-:wwfwfstb:00000001:1C093B:00000000:FFFFFFFF:Drain All Energy Now! 4th Character
-:wwfwfstb:00010001:1C0942:00000000:FFFFFFFF:Drain All Energy Now! 4th Character (2/2)
-:wwfwfstb:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstb:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstb:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstb:00000001:1C092B:00000000:FFFFFFFF:Play as Hulk Hogan 4th Char
-:wwfwfstb:00000001:1C092B:00000001:FFFFFFFF:Play as Ultimate Warrior 4th Char
-:wwfwfstb:00000001:1C092B:00000002:FFFFFFFF:Play as Jake Roberts 4th Char
-:wwfwfstb:00000001:1C092B:00000003:FFFFFFFF:Play as Big Boss Man 4th Char
-:wwfwfstb:00000001:1C092B:00000004:FFFFFFFF:Play as Hawk 4th Char
-:wwfwfstb:00000001:1C092B:00000005:FFFFFFFF:Play as Animal 4th Char
-:wwfwfstb:00000001:1C092B:00000006:FFFFFFFF:Play as Sgt Slaughter 4th Char
-:wwfwfstb:00000001:1C092B:00000007:FFFFFFFF:Play as Mr. Perfect 4th Char
-:wwfwfstb:00000001:1C092B:00000008:FFFFFFFF:Play as Earthquake 4th Char
-:wwfwfstb:00000001:1C092B:00000009:FFFFFFFF:Play as Ted DiBiase 4th Char
-:wwfwfstb:00000001:1C092B:0000000A:FFFFFFFF:Play as Smash 4th Char
-:wwfwfstb:00000001:1C092B:0000000B:FFFFFFFF:Play as Crush 4th Char
-
-; [ WWF WrestleFest (Japan) ]
-:wwfwfstj:00000000:1C004F:00000063:FFFFFFFF:Infinite Credits
-:wwfwfstj:00000000:1C16A3:00000059:FFFFFFFF:Infinite Time
-:wwfwfstj:00010000:1C16A1:00000099:FFFFFFFF:Infinite Time (2/2)
-:wwfwfstj:00000000:1C0617:0000006E:FFFFFFFF:Infinite Energy 1st Character
-:wwfwfstj:00010000:1C061F:0000006E:FFFFFFFF:Infinite Energy 1st Character (2/2)
-:wwfwfstj:00000001:1C0617:00000000:FFFFFFFF:Drain All Energy Now! 1st Character
-:wwfwfstj:00010001:1C061F:00000000:FFFFFFFF:Drain All Energy Now! 1st Character (2/2)
-:wwfwfstj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstj:00000001:1C0607:00000000:FFFFFFFF:Play as Hulk Hogan 1st Char
-:wwfwfstj:00000001:1C0607:00000001:FFFFFFFF:Play as Ultimate Warrior 1st Char
-:wwfwfstj:00000001:1C0607:00000002:FFFFFFFF:Play as Jake Roberts 1st Char
-:wwfwfstj:00000001:1C0607:00000003:FFFFFFFF:Play as Big Boss Man 1st Char
-:wwfwfstj:00000001:1C0607:00000004:FFFFFFFF:Play as Hawk 1st Char
-:wwfwfstj:00000001:1C0607:00000005:FFFFFFFF:Play as Animal 1st Char
-:wwfwfstj:00000001:1C0607:00000006:FFFFFFFF:Play as Sgt Slaughter 1st Char
-:wwfwfstj:00000001:1C0607:00000007:FFFFFFFF:Play as Mr. Perfect 1st Char
-:wwfwfstj:00000001:1C0607:00000008:FFFFFFFF:Play as Earthquake 1st Char
-:wwfwfstj:00000001:1C0607:00000009:FFFFFFFF:Play as Ted DiBiase 1st Char
-:wwfwfstj:00000001:1C0607:0000000A:FFFFFFFF:Play as Smash 1st Char
-:wwfwfstj:00000001:1C0607:0000000B:FFFFFFFF:Play as Crush 1st Char
-:wwfwfstj:00000000:1C0723:0000006E:FFFFFFFF:Infinite Energy 2nd Character
-:wwfwfstj:00010000:1C072B:0000006E:FFFFFFFF:Infinite Energy 2nd Character (2/2)
-:wwfwfstj:00000001:1C0723:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character
-:wwfwfstj:00010001:1C072B:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character (2/2)
-:wwfwfstj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstj:00000001:1C0713:00000000:FFFFFFFF:Play as Hulk Hogan 2nd Char
-:wwfwfstj:00000001:1C0713:00000001:FFFFFFFF:Play as Ultimate Warrior 2nd Char
-:wwfwfstj:00000001:1C0713:00000002:FFFFFFFF:Play as Jake Roberts 2nd Char
-:wwfwfstj:00000001:1C0713:00000003:FFFFFFFF:Play as Big Boss Man 2nd Char
-:wwfwfstj:00000001:1C0713:00000004:FFFFFFFF:Play as Hawk 2nd Char
-:wwfwfstj:00000001:1C0713:00000005:FFFFFFFF:Play as Animal 2nd Char
-:wwfwfstj:00000001:1C0713:00000006:FFFFFFFF:Play as Sgt Slaughter 2nd Char
-:wwfwfstj:00000001:1C0713:00000007:FFFFFFFF:Play as Mr. Perfect 2nd Char
-:wwfwfstj:00000001:1C0713:00000008:FFFFFFFF:Play as Earthquake 2nd Char
-:wwfwfstj:00000001:1C0713:00000009:FFFFFFFF:Play as Ted DiBiase 2nd Char
-:wwfwfstj:00000001:1C0713:0000000A:FFFFFFFF:Play as Smash 2nd Char
-:wwfwfstj:00000001:1C0713:0000000B:FFFFFFFF:Play as Crush 2nd Char
-:wwfwfstj:00000000:1C082F:0000006E:FFFFFFFF:Infinite Energy 3rd Character
-:wwfwfstj:00010000:1C0837:0000006E:FFFFFFFF:Infinite Energy 3rd Character (2/2)
-:wwfwfstj:00000001:1C082F:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character
-:wwfwfstj:00010001:1C0837:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character (2/2)
-:wwfwfstj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstj:00000001:1C081F:00000000:FFFFFFFF:Play as Hulk Hogan 3rd Char
-:wwfwfstj:00000001:1C081F:00000001:FFFFFFFF:Play as Ultimate Warrior 3rd Char
-:wwfwfstj:00000001:1C081F:00000002:FFFFFFFF:Play as Jake Roberts 3rd Char
-:wwfwfstj:00000001:1C081F:00000003:FFFFFFFF:Play as Big Boss Man 3rd Char
-:wwfwfstj:00000001:1C081F:00000004:FFFFFFFF:Play as Hawk 3rd Char
-:wwfwfstj:00000001:1C081F:00000005:FFFFFFFF:Play as Animal 3rd Char
-:wwfwfstj:00000001:1C081F:00000006:FFFFFFFF:Play as Sgt Slaughter 3rd Char
-:wwfwfstj:00000001:1C081F:00000007:FFFFFFFF:Play as Mr. Perfect 3rd Char
-:wwfwfstj:00000001:1C081F:00000008:FFFFFFFF:Play as Earthquake 3rd Char
-:wwfwfstj:00000001:1C081F:00000009:FFFFFFFF:Play as Ted DiBiase 3rd Char
-:wwfwfstj:00000001:1C081F:0000000A:FFFFFFFF:Play as Smash 3rd Char
-:wwfwfstj:00000001:1C081F:0000000B:FFFFFFFF:Play as Crush 3rd Char
-:wwfwfstj:00000000:1C093B:0000006E:FFFFFFFF:Infinite Energy 4th Character
-:wwfwfstj:00010000:1C0942:0000006E:FFFFFFFF:Infinite Energy 4th Character (2/2)
-:wwfwfstj:00000001:1C093B:00000000:FFFFFFFF:Drain All Energy Now! 4th Character
-:wwfwfstj:00010001:1C0942:00000000:FFFFFFFF:Drain All Energy Now! 4th Character (2/2)
-:wwfwfstj:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
-:wwfwfstj:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
-:wwfwfstj:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
-:wwfwfstj:00000001:1C092B:00000000:FFFFFFFF:Play as Hulk Hogan 4th Char
-:wwfwfstj:00000001:1C092B:00000001:FFFFFFFF:Play as Ultimate Warrior 4th Char
-:wwfwfstj:00000001:1C092B:00000002:FFFFFFFF:Play as Jake Roberts 4th Char
-:wwfwfstj:00000001:1C092B:00000003:FFFFFFFF:Play as Big Boss Man 4th Char
-:wwfwfstj:00000001:1C092B:00000004:FFFFFFFF:Play as Hawk 4th Char
-:wwfwfstj:00000001:1C092B:00000005:FFFFFFFF:Play as Animal 4th Char
-:wwfwfstj:00000001:1C092B:00000006:FFFFFFFF:Play as Sgt Slaughter 4th Char
-:wwfwfstj:00000001:1C092B:00000007:FFFFFFFF:Play as Mr. Perfect 4th Char
-:wwfwfstj:00000001:1C092B:00000008:FFFFFFFF:Play as Earthquake 4th Char
-:wwfwfstj:00000001:1C092B:00000009:FFFFFFFF:Play as Ted DiBiase 4th Char
-:wwfwfstj:00000001:1C092B:0000000A:FFFFFFFF:Play as Smash 4th Char
-:wwfwfstj:00000001:1C092B:0000000B:FFFFFFFF:Play as Crush 4th Char
+:wwfwfestub:00000000:1C004F:00000063:FFFFFFFF:Infinite Credits
+:wwfwfestub:00000000:1C16A3:00000059:FFFFFFFF:Infinite Time
+:wwfwfestub:00010000:1C16A1:00000099:FFFFFFFF:Infinite Time (2/2)
+:wwfwfestub:00000000:1C0617:0000006E:FFFFFFFF:Infinite Energy 1st Character
+:wwfwfestub:00010000:1C061F:0000006E:FFFFFFFF:Infinite Energy 1st Character (2/2)
+:wwfwfestub:00000001:1C0617:00000000:FFFFFFFF:Drain All Energy Now! 1st Character
+:wwfwfestub:00010001:1C061F:00000000:FFFFFFFF:Drain All Energy Now! 1st Character (2/2)
+:wwfwfestub:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestub:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestub:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestub:00000001:1C0607:00000000:FFFFFFFF:Play as Hulk Hogan 1st Char
+:wwfwfestub:00000001:1C0607:00000001:FFFFFFFF:Play as Ultimate Warrior 1st Char
+:wwfwfestub:00000001:1C0607:00000002:FFFFFFFF:Play as Jake Roberts 1st Char
+:wwfwfestub:00000001:1C0607:00000003:FFFFFFFF:Play as Big Boss Man 1st Char
+:wwfwfestub:00000001:1C0607:00000004:FFFFFFFF:Play as Hawk 1st Char
+:wwfwfestub:00000001:1C0607:00000005:FFFFFFFF:Play as Animal 1st Char
+:wwfwfestub:00000001:1C0607:00000006:FFFFFFFF:Play as Sgt Slaughter 1st Char
+:wwfwfestub:00000001:1C0607:00000007:FFFFFFFF:Play as Mr. Perfect 1st Char
+:wwfwfestub:00000001:1C0607:00000008:FFFFFFFF:Play as Earthquake 1st Char
+:wwfwfestub:00000001:1C0607:00000009:FFFFFFFF:Play as Ted DiBiase 1st Char
+:wwfwfestub:00000001:1C0607:0000000A:FFFFFFFF:Play as Smash 1st Char
+:wwfwfestub:00000001:1C0607:0000000B:FFFFFFFF:Play as Crush 1st Char
+:wwfwfestub:00000000:1C0723:0000006E:FFFFFFFF:Infinite Energy 2nd Character
+:wwfwfestub:00010000:1C072B:0000006E:FFFFFFFF:Infinite Energy 2nd Character (2/2)
+:wwfwfestub:00000001:1C0723:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character
+:wwfwfestub:00010001:1C072B:00000000:FFFFFFFF:Drain All Energy Now! 2nd Character (2/2)
+:wwfwfestub:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestub:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestub:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestub:00000001:1C0713:00000000:FFFFFFFF:Play as Hulk Hogan 2nd Char
+:wwfwfestub:00000001:1C0713:00000001:FFFFFFFF:Play as Ultimate Warrior 2nd Char
+:wwfwfestub:00000001:1C0713:00000002:FFFFFFFF:Play as Jake Roberts 2nd Char
+:wwfwfestub:00000001:1C0713:00000003:FFFFFFFF:Play as Big Boss Man 2nd Char
+:wwfwfestub:00000001:1C0713:00000004:FFFFFFFF:Play as Hawk 2nd Char
+:wwfwfestub:00000001:1C0713:00000005:FFFFFFFF:Play as Animal 2nd Char
+:wwfwfestub:00000001:1C0713:00000006:FFFFFFFF:Play as Sgt Slaughter 2nd Char
+:wwfwfestub:00000001:1C0713:00000007:FFFFFFFF:Play as Mr. Perfect 2nd Char
+:wwfwfestub:00000001:1C0713:00000008:FFFFFFFF:Play as Earthquake 2nd Char
+:wwfwfestub:00000001:1C0713:00000009:FFFFFFFF:Play as Ted DiBiase 2nd Char
+:wwfwfestub:00000001:1C0713:0000000A:FFFFFFFF:Play as Smash 2nd Char
+:wwfwfestub:00000001:1C0713:0000000B:FFFFFFFF:Play as Crush 2nd Char
+:wwfwfestub:00000000:1C082F:0000006E:FFFFFFFF:Infinite Energy 3rd Character
+:wwfwfestub:00010000:1C0837:0000006E:FFFFFFFF:Infinite Energy 3rd Character (2/2)
+:wwfwfestub:00000001:1C082F:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character
+:wwfwfestub:00010001:1C0837:00000000:FFFFFFFF:Drain All Energy Now! 3rd Character (2/2)
+:wwfwfestub:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestub:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestub:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestub:00000001:1C081F:00000000:FFFFFFFF:Play as Hulk Hogan 3rd Char
+:wwfwfestub:00000001:1C081F:00000001:FFFFFFFF:Play as Ultimate Warrior 3rd Char
+:wwfwfestub:00000001:1C081F:00000002:FFFFFFFF:Play as Jake Roberts 3rd Char
+:wwfwfestub:00000001:1C081F:00000003:FFFFFFFF:Play as Big Boss Man 3rd Char
+:wwfwfestub:00000001:1C081F:00000004:FFFFFFFF:Play as Hawk 3rd Char
+:wwfwfestub:00000001:1C081F:00000005:FFFFFFFF:Play as Animal 3rd Char
+:wwfwfestub:00000001:1C081F:00000006:FFFFFFFF:Play as Sgt Slaughter 3rd Char
+:wwfwfestub:00000001:1C081F:00000007:FFFFFFFF:Play as Mr. Perfect 3rd Char
+:wwfwfestub:00000001:1C081F:00000008:FFFFFFFF:Play as Earthquake 3rd Char
+:wwfwfestub:00000001:1C081F:00000009:FFFFFFFF:Play as Ted DiBiase 3rd Char
+:wwfwfestub:00000001:1C081F:0000000A:FFFFFFFF:Play as Smash 3rd Char
+:wwfwfestub:00000001:1C081F:0000000B:FFFFFFFF:Play as Crush 3rd Char
+:wwfwfestub:00000000:1C093B:0000006E:FFFFFFFF:Infinite Energy 4th Character
+:wwfwfestub:00010000:1C0942:0000006E:FFFFFFFF:Infinite Energy 4th Character (2/2)
+:wwfwfestub:00000001:1C093B:00000000:FFFFFFFF:Drain All Energy Now! 4th Character
+:wwfwfestub:00010001:1C0942:00000000:FFFFFFFF:Drain All Energy Now! 4th Character (2/2)
+:wwfwfestub:60000000:000000:00000000:00000000:[Enable these player selection cheats as your    ]
+:wwfwfestub:60000000:000000:00000000:00000000:[chosen characters are walking into the ring. If ]
+:wwfwfestub:60000000:000000:00000000:00000000:[necessary pause the game and enable them.       ]
+:wwfwfestub:00000001:1C092B:00000000:FFFFFFFF:Play as Hulk Hogan 4th Char
+:wwfwfestub:00000001:1C092B:00000001:FFFFFFFF:Play as Ultimate Warrior 4th Char
+:wwfwfestub:00000001:1C092B:00000002:FFFFFFFF:Play as Jake Roberts 4th Char
+:wwfwfestub:00000001:1C092B:00000003:FFFFFFFF:Play as Big Boss Man 4th Char
+:wwfwfestub:00000001:1C092B:00000004:FFFFFFFF:Play as Hawk 4th Char
+:wwfwfestub:00000001:1C092B:00000005:FFFFFFFF:Play as Animal 4th Char
+:wwfwfestub:00000001:1C092B:00000006:FFFFFFFF:Play as Sgt Slaughter 4th Char
+:wwfwfestub:00000001:1C092B:00000007:FFFFFFFF:Play as Mr. Perfect 4th Char
+:wwfwfestub:00000001:1C092B:00000008:FFFFFFFF:Play as Earthquake 4th Char
+:wwfwfestub:00000001:1C092B:00000009:FFFFFFFF:Play as Ted DiBiase 4th Char
+:wwfwfestub:00000001:1C092B:0000000A:FFFFFFFF:Play as Smash 4th Char
+:wwfwfestub:00000001:1C092B:0000000B:FFFFFFFF:Play as Crush 4th Char
 
 ; [ Wai Wai Jockey Gate-In! ]
 :wwjgtin:00000000:00B4:0000009A:FFFFFFFF:Infinite Select Time
@@ -205100,7 +205019,7 @@
 ;wwallyj=wwallyja
 ;wwestern1=wwestern
 ;wwfsstaa=wwfsstaj=wwfsstar=wwfsstau
-;wwfwfest=wwfwfsta=wwfwfstb=wwfwfstj
+;wwfwfest=wwfwfestu=wwfwfestub=wwfwfestj
 ;xexex~=xexexj
 ;xmcota=xmcotaa=xmcotah=xmcotaj=xmcotaj1=xmcotau
 ;xmen~=(xmen2p=xmen2pj)~=(xmen6p=xmen6pu)
