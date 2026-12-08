@@ -5132,7 +5132,7 @@ const game_driver * const drivers[] =
 	DRIVER( ultraman )	/* GX910 (c) 1991 Banpresto/Bandai */
 	DRIVER( hexion )	/* GX122 (c) 1992 */
 	DRIVER( lethalen )	/* GX191 (c) 1992 */
-	DRIVER( lethalej )	/* GX191 (c) 1992 */
+	DRIVER( lethalenj )	/* GX191 (c) 1992 */
 
 	/* Konami "Nemesis hardware" games */
 	DRIVER( nemesis )	/* GX456 (c) 1985 */

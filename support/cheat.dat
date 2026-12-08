@@ -95597,45 +95597,45 @@
 :lemnangl:00010000:4029:0000001F:FFFFFFFF:Always winning hand (14/15)
 :lemnangl:00010000:4025:0000001F:FFFFFFFF:Always winning hand (15/15)
 
-; [ Lethal Enforcers (ver JAD) ]
-:lethalej:00000000:2030:00000099:FFFFFFFF:Infinite Credits:Works after you've first inserted a credit
-:lethalej:62000000:0000:00000000:00000000:Select Starting Stage:Enable when the "Press 1P or 2P Start Button" message is displayed after you've inserted a credit.
-:lethalej:00010001:206D:00000000:FFFFFFFF:Stage 1-1
-:lethalej:00010001:206D:00000001:FFFFFFFF:Stage 1-2
-:lethalej:00010001:206D:00000002:FFFFFFFF:Stage 1-3
-:lethalej:00010001:206D:00000003:FFFFFFFF:Bonus Stage 1
-:lethalej:00010001:206D:00000004:FFFFFFFF:Stage 2-1
-:lethalej:00010001:206D:00000005:FFFFFFFF:Stage 2-2
-:lethalej:00010001:206D:00000006:FFFFFFFF:Stage 2-3
-:lethalej:00010001:206D:00000007:FFFFFFFF:Stage 2-4
-:lethalej:00010001:206D:00000008:FFFFFFFF:Stage 3-1
-:lethalej:00010001:206D:00000009:FFFFFFFF:Stage 3-2
-:lethalej:00010001:206D:0000000A:FFFFFFFF:Stage 3-3
-:lethalej:00010001:206D:0000000B:FFFFFFFF:Stage 3-4
-:lethalej:00010001:206D:0000000C:FFFFFFFF:Bonus Stage 2
-:lethalej:00010001:206D:0000000D:FFFFFFFF:Stage 4-1
-:lethalej:00010001:206D:0000000E:FFFFFFFF:Stage 4-2
-:lethalej:00010001:206D:0000000F:FFFFFFFF:Stage 4-3
-:lethalej:00010001:206D:00000010:FFFFFFFF:Stage 4-4
-:lethalej:00010001:206D:00000011:FFFFFFFF:Stage 5-1
-:lethalej:00010001:206D:00000012:FFFFFFFF:Stage 5-2
-:lethalej:00010001:206D:00000013:FFFFFFFF:Stage 5-3
-:lethalej:00000000:2196:00000002:FFFFFFFF:Invincibility PL1
-:lethalej:00000000:2191:00000099:FFFFFFFF:Infinite Energy PL1
-:lethalej:00000000:2193:0000000A:FFFFFFFF:Infinite Ammo PL1
-:lethalej:00000100:2192:00000006:FFFFFFFF:Select Gun PL1
-:lethalej:00000000:21A0:00000000:00000020:Rapid Fire (Normal) PL1
-:lethalej:00000000:21A0:00000000:00000020:Rapid Fire (Special) PL1
-:lethalej:00010000:219A:00000000:FFFFFFFF:Rapid Fire (Special) PL1 (2/2)
-:lethalej:00000000:21D6:00000002:FFFFFFFF:Invincibility PL2
-:lethalej:00000000:21D1:00000099:FFFFFFFF:Infinite Energy PL2
-:lethalej:00000000:21D3:00000006:FFFFFFFF:Infinite Ammo PL2
-:lethalej:00000100:21D2:00000006:FFFFFFFF:Select Gun PL2
-:lethalej:00000000:21E0:00000000:00000020:Rapid Fire (Normal) PL2
-:lethalej:00000000:21E0:00000000:00000020:Rapid Fire (Special) PL2
-:lethalej:00010000:21DA:00000000:FFFFFFFF:Rapid Fire (Special) PL2 (2/2)
+; [ Lethal Enforcers (ver JAD, 12/04/92 17:16) ]
+:lethalenj:00000000:2030:00000099:FFFFFFFF:Infinite Credits:Works after you've first inserted a credit
+:lethalenj:62000000:0000:00000000:00000000:Select Starting Stage:Enable when the "Press 1P or 2P Start Button" message is displayed after you've inserted a credit.
+:lethalenj:00010001:206D:00000000:FFFFFFFF:Stage 1-1
+:lethalenj:00010001:206D:00000001:FFFFFFFF:Stage 1-2
+:lethalenj:00010001:206D:00000002:FFFFFFFF:Stage 1-3
+:lethalenj:00010001:206D:00000003:FFFFFFFF:Bonus Stage 1
+:lethalenj:00010001:206D:00000004:FFFFFFFF:Stage 2-1
+:lethalenj:00010001:206D:00000005:FFFFFFFF:Stage 2-2
+:lethalenj:00010001:206D:00000006:FFFFFFFF:Stage 2-3
+:lethalenj:00010001:206D:00000007:FFFFFFFF:Stage 2-4
+:lethalenj:00010001:206D:00000008:FFFFFFFF:Stage 3-1
+:lethalenj:00010001:206D:00000009:FFFFFFFF:Stage 3-2
+:lethalenj:00010001:206D:0000000A:FFFFFFFF:Stage 3-3
+:lethalenj:00010001:206D:0000000B:FFFFFFFF:Stage 3-4
+:lethalenj:00010001:206D:0000000C:FFFFFFFF:Bonus Stage 2
+:lethalenj:00010001:206D:0000000D:FFFFFFFF:Stage 4-1
+:lethalenj:00010001:206D:0000000E:FFFFFFFF:Stage 4-2
+:lethalenj:00010001:206D:0000000F:FFFFFFFF:Stage 4-3
+:lethalenj:00010001:206D:00000010:FFFFFFFF:Stage 4-4
+:lethalenj:00010001:206D:00000011:FFFFFFFF:Stage 5-1
+:lethalenj:00010001:206D:00000012:FFFFFFFF:Stage 5-2
+:lethalenj:00010001:206D:00000013:FFFFFFFF:Stage 5-3
+:lethalenj:00000000:2196:00000002:FFFFFFFF:Invincibility PL1
+:lethalenj:00000000:2191:00000099:FFFFFFFF:Infinite Energy PL1
+:lethalenj:00000000:2193:0000000A:FFFFFFFF:Infinite Ammo PL1
+:lethalenj:00000100:2192:00000006:FFFFFFFF:Select Gun PL1
+:lethalenj:00000000:21A0:00000000:00000020:Rapid Fire (Normal) PL1
+:lethalenj:00000000:21A0:00000000:00000020:Rapid Fire (Special) PL1
+:lethalenj:00010000:219A:00000000:FFFFFFFF:Rapid Fire (Special) PL1 (2/2)
+:lethalenj:00000000:21D6:00000002:FFFFFFFF:Invincibility PL2
+:lethalenj:00000000:21D1:00000099:FFFFFFFF:Infinite Energy PL2
+:lethalenj:00000000:21D3:00000006:FFFFFFFF:Infinite Ammo PL2
+:lethalenj:00000100:21D2:00000006:FFFFFFFF:Select Gun PL2
+:lethalenj:00000000:21E0:00000000:00000020:Rapid Fire (Normal) PL2
+:lethalenj:00000000:21E0:00000000:00000020:Rapid Fire (Special) PL2
+:lethalenj:00010000:21DA:00000000:FFFFFFFF:Rapid Fire (Special) PL2 (2/2)
 
-; [ Lethal Enforcers (ver UAE) ]
+; [ Lethal Enforcers (ver UAE, 11/19/92 15:04) ]
 :lethalen:00000000:2030:00000099:FFFFFFFF:Infinite Credits:Works after you've first inserted a credit
 :lethalen:62000000:0000:00000000:00000000:Select Starting Stage:Enable when the "Press 1P or 2P Start Button" message is displayed after you've inserted a credit.
 :lethalen:00010001:206D:00000000:FFFFFFFF:Stage 1-1
