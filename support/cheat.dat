@@ -149239,12 +149239,12 @@
 :sabotenb:00000000:F016F:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Saboten Bombers (set 2) ]
-:sabotnba:00000000:F9003:00000009:FFFFFFFF:Infinite Credits
-:sabotnba:00000000:F906B:00000063:FFFFFFFF:Infinite Time
-:sabotnba:00000000:F0037:00000009:FFFFFFFF:Infinite Lives PL1
-:sabotnba:00000000:F006F:00000002:FFFFFFFF:Invincibility PL1
-:sabotnba:00000000:F0137:00000009:FFFFFFFF:Infinite Lives PL2
-:sabotnba:00000000:F016F:00000002:FFFFFFFF:Invincibility PL2
+:sabotenba:00000000:F9003:00000009:FFFFFFFF:Infinite Credits
+:sabotenba:00000000:F906B:00000063:FFFFFFFF:Infinite Time
+:sabotenba:00000000:F0037:00000009:FFFFFFFF:Infinite Lives PL1
+:sabotenba:00000000:F006F:00000002:FFFFFFFF:Invincibility PL1
+:sabotenba:00000000:F0137:00000009:FFFFFFFF:Infinite Lives PL2
+:sabotenba:00000000:F016F:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Sadari ]
 :sadari:00000000:C503:00000063:FFFFFFFF:Infinite Credits
@@ -204351,7 +204351,7 @@
 ;rushcrsh=srumbler=srumblr2
 ;rygar=rygar3=rygarj
 ;s1945=s1945a=s1945j=s1945nj
-;sabotenb=sabotnba
+;sabotenb=sabotenba
 ;sailormn=sailormo
 ;sailorwa=sailorws
 ;salamand=salamanj

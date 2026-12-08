@@ -6501,7 +6501,7 @@ const game_driver * const drivers[] =
 	DRIVER( gunnail )	/* (c) 1993 NMK / Tecmo */
 	DRIVER( macross2 )	/* (c) 1993 Banpresto */
 	DRIVER( sabotenb )	/* (c) 1992 NMK / Tecmo */
-	DRIVER( sabotnba )	/* (c) 1992 NMK / Tecmo */
+	DRIVER( sabotenba )	/* (c) 1992 NMK / Tecmo */
 	DRIVER( tomagic )
 	DRIVER( dolmen )
 	DRIVER( nouryoku )	/* (c) 1995 Tecmo */
