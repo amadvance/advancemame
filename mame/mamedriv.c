@@ -7142,6 +7142,7 @@ const game_driver * const drivers[] =
 	DRIVER( speedup12 )	/* (c) 1996 - Ref ??? */
 	DRIVER( surfplnt )	/* (c) 1997 - Ref 971223 */
 	DRIVER( radikalb )	/* (c) 1998 - Ref ??? */
+	DRIVER( radikalba )	/* (c) 1998 - Ref ??? */
 	DRIVER( footbpow )
 
 	/*

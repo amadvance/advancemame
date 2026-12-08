@@ -5593,6 +5593,10 @@
 :radarscp:00000000:6010:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
 :radarscp:00000000:6011:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
 
+; [ Radikal Bikers (version 2.02) ]
+:radikalb:00000000:FE42EF:00000009:FFFFFFFF:Infinite Credits
+:radikalb:00000000:FE4352:00000000:FFFFFFFF:Infinite Time
+
 ; [ Rastan (World Rev 1) ]
 :rastan:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
 :rastan:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
@@ -139013,10 +139017,6 @@
 :radarzon:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
 :radarzon:00000000:1CA3:00000006:FFFFFFFF:Infinite Lives PL1
 :radarzon:00000000:1CA4:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Radikal Bikers ]
-:radikalb:00000000:FE42EF:00000009:FFFFFFFF:Infinite Credits
-:radikalb:00000000:FE4352:00000000:FFFFFFFF:Infinite Time
 
 ; [ Rad Mobile (World) ]
 :radm:00000000:20F4B8:00000099:FFFFFFFF:Infinite Time
