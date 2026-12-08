@@ -4713,8 +4713,9 @@ const game_driver * const drivers[] =
 	DRIVER( robocp2u )	/* MAH (c) 1991 Data East Corporation (US) */
 	DRIVER( robocp2j )	/* MAH (c) 1991 Data East Corporation (Japan) */
 	DRIVER( thndzone )	/* MAJ (c) 1991 Data East Corporation (World) */
+	DRIVER( thndzonea )	/* MAJ (c) 1991 Data East Corporation (World) */
 	DRIVER( dassault )	/* MAJ (c) 1991 Data East Corporation (US) */
-	DRIVER( dassaul4 )	/* MAJ (c) 1991 Data East Corporation (US) */
+	DRIVER( dassault4 )	/* MAJ (c) 1991 Data East Corporation (US) */
 	DRIVER( chinatwn )	/* MAK (c) 1991 Data East Corporation (Japan) */
 	DRIVER( rohga )		/* MAM (c) 1991 Data East Corporation (Asia/Euro) */
 	DRIVER( rohga1 )	/* MAM (c) 1991 Data East Corporation (Asia/Euro) */
