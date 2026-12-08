@@ -4476,7 +4476,7 @@ blkheart:
 0:f9090:4:00:10
 
 ;********mcr68.c (spy hunter 2 (rev 1 & 2))
-spyhnt2a:
+spyhunt2a:
 spyhunt2:
 0:60130:4:00:00
 0:600b3:1:32:32
