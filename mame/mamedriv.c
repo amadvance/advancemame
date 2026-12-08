@@ -5852,9 +5852,9 @@ const game_driver * const drivers[] =
 	DRIVER( motofrenft )	/* 136094           (c) 1992 */
 	DRIVER( motofrenmf )	/* 136094           (c) 1992 */
 	DRIVER( spclords )	/* 136095           (c) 1992 */
-	DRIVER( spclordb )	/* 136095           (c) 1992 */
-	DRIVER( spclorda )	/* 136095           (c) 1992 */
-	DRIVER( spclordg )	/* 136095           (c) 1992 */
+	DRIVER( spclordsb )	/* 136095           (c) 1992 */
+	DRIVER( spclordsa )	/* 136095           (c) 1992 */
+	DRIVER( spclordsg )	/* 136095           (c) 1992 */
 	DRIVER( rrreveng )	/*     ??           (c) 1993 */
 	DRIVER( rrrevengb )	/*     ??           (c) 1993 */
 	DRIVER( rrrevenga )	/*     ??           (c) 1993 */
