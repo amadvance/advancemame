@@ -3443,6 +3443,60 @@
 ; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
 :maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
 
+; [ Super Marukin-Ban (Japan 911128) ]
+:marukin:00000020:E6A4:00000003:FFFFFFFF:Infinite Power
+:marukin:00010020:E6A5:00000000:FFFFFFFF:Infinite Power (2/3)
+:marukin:00010020:E6A6:00000000:FFFFFFFF:Infinite Power (3/3)
+:marukin:60000000:0000:00000000:00000000:[The winning hand cheat must]
+:marukin:60000000:0000:00000000:00000000:[be activated when there are]
+:marukin:60000000:0000:00000000:00000000:[14 tiles in your hand, then]
+:marukin:60000000:0000:00000000:00000000:[press the RON key .        ]
+:marukin:60000000:0000:00000000:00000000:[('Z' by default). The tiles]
+:marukin:60000000:0000:00000000:00000000:[do not visually change     ]
+:marukin:60000000:0000:00000000:00000000:[until you make a move.     ]
+:marukin:00000001:E2C0:00000031:FFFFFFFF:Get winning hand 1Now!
+:marukin:00010001:E2C1:00000031:FFFFFFFF:Get winning hand 1Now! (02/14)
+:marukin:00010001:E2C2:00000031:FFFFFFFF:Get winning hand 1Now! (03/14)
+:marukin:00010001:E2C3:00000032:FFFFFFFF:Get winning hand 1Now! (04/14)
+:marukin:00010001:E2C4:00000032:FFFFFFFF:Get winning hand 1Now! (05/14)
+:marukin:00010001:E2C5:00000032:FFFFFFFF:Get winning hand 1Now! (06/14)
+:marukin:00010001:E2C6:00000033:FFFFFFFF:Get winning hand 1Now! (07/14)
+:marukin:00010001:E2C7:00000033:FFFFFFFF:Get winning hand 1Now! (08/14)
+:marukin:00010001:E2C8:00000033:FFFFFFFF:Get winning hand 1Now! (09/14)
+:marukin:00010001:E2C9:00000034:FFFFFFFF:Get winning hand 1Now! (10/14)
+:marukin:00010001:E2CA:00000034:FFFFFFFF:Get winning hand 1Now! (11/14)
+:marukin:00010001:E2CB:00000034:FFFFFFFF:Get winning hand 1Now! (12/14)
+:marukin:00010001:E2CC:00000035:FFFFFFFF:Get winning hand 1Now! (13/14)
+:marukin:00010001:E2CD:00000035:FFFFFFFF:Get winning hand 1Now! (14/14)
+:marukin:60000000:0000:00000000:00000000:[Use this winning hand for  ]
+:marukin:60000000:0000:00000000:00000000:[less points. Useful if you ]
+:marukin:60000000:0000:00000000:00000000:[want to see the alternate  ]
+:marukin:60000000:0000:00000000:00000000:[bonus screen. You must play]
+:marukin:60000000:0000:00000000:00000000:[a bit to avoid being given ]
+:marukin:60000000:0000:00000000:00000000:['first shot winning' making]
+:marukin:60000000:0000:00000000:00000000:[ you unable to see the     ]
+:marukin:60000000:0000:00000000:00000000:[alternate bonus screen.    ]
+:marukin:60000000:0000:00000000:00000000:[This doesnt work every time]
+:marukin:00000001:E2C0:00000002:FFFFFFFF:Get winning hand 2Now!
+:marukin:00010001:E2C1:00000003:FFFFFFFF:Get winning hand 2Now! (02/14)
+:marukin:00010001:E2C2:00000004:FFFFFFFF:Get winning hand 2Now! (03/14)
+:marukin:00010001:E2C3:00000017:FFFFFFFF:Get winning hand 2Now! (04/14)
+:marukin:00010001:E2C4:00000017:FFFFFFFF:Get winning hand 2Now! (05/14)
+:marukin:00010001:E2C5:00000017:FFFFFFFF:Get winning hand 2Now! (06/14)
+:marukin:00010001:E2C6:00000025:FFFFFFFF:Get winning hand 2Now! (07/14)
+:marukin:00010001:E2C7:00000026:FFFFFFFF:Get winning hand 2Now! (08/14)
+:marukin:00010001:E2C8:00000027:FFFFFFFF:Get winning hand 2Now! (09/14)
+:marukin:00010001:E2C9:00000028:FFFFFFFF:Get winning hand 2Now! (10/14)
+:marukin:00010001:E2CA:00000028:FFFFFFFF:Get winning hand 2Now! (11/14)
+:marukin:00010001:E2CB:00000028:FFFFFFFF:Get winning hand 2Now! (12/14)
+:marukin:00010001:E2CC:00000029:FFFFFFFF:Get winning hand 2Now! (13/14)
+:marukin:00010001:E2CD:00000029:FFFFFFFF:Get winning hand 2Now! (14/14)
+:marukin:60000000:0000:00000000:00000000:[See this URL for mahjong   ]
+:marukin:60000000:0000:00000000:00000000:[rules (merge all lines!)   ]
+:marukin:60000000:0000:00000000:00000000:[www.tky.hut.fi/~kjmjm/     ]
+:marukin:60000000:0000:00000000:00000000:[english/majiang/rules/     ]
+:marukin:60000000:0000:00000000:00000000:[basics.html                ]
+
 ; [ Marvel Land (Japan) ]
 :marvland:00000000:40AB18:0000001B:FFFFFFFF:Infinite Time
 :marvland:00000000:40900B:00000004:FFFFFFFF:Infinite Lives PL1
@@ -91487,60 +91541,6 @@
 :maruchan:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :maruchan:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :maruchan:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Super Marukin-Ban (Japan 901017) ]
-:marukin:00000020:E6A4:00000003:FFFFFFFF:Infinite Power
-:marukin:00010020:E6A5:00000000:FFFFFFFF:Infinite Power (2/3)
-:marukin:00010020:E6A6:00000000:FFFFFFFF:Infinite Power (3/3)
-:marukin:60000000:0000:00000000:00000000:[The winning hand cheat must]
-:marukin:60000000:0000:00000000:00000000:[be activated when there are]
-:marukin:60000000:0000:00000000:00000000:[14 tiles in your hand, then]
-:marukin:60000000:0000:00000000:00000000:[press the RON key .        ]
-:marukin:60000000:0000:00000000:00000000:[('Z' by default). The tiles]
-:marukin:60000000:0000:00000000:00000000:[do not visually change     ]
-:marukin:60000000:0000:00000000:00000000:[until you make a move.     ]
-:marukin:00000001:E2C0:00000031:FFFFFFFF:Get winning hand 1Now!
-:marukin:00010001:E2C1:00000031:FFFFFFFF:Get winning hand 1Now! (02/14)
-:marukin:00010001:E2C2:00000031:FFFFFFFF:Get winning hand 1Now! (03/14)
-:marukin:00010001:E2C3:00000032:FFFFFFFF:Get winning hand 1Now! (04/14)
-:marukin:00010001:E2C4:00000032:FFFFFFFF:Get winning hand 1Now! (05/14)
-:marukin:00010001:E2C5:00000032:FFFFFFFF:Get winning hand 1Now! (06/14)
-:marukin:00010001:E2C6:00000033:FFFFFFFF:Get winning hand 1Now! (07/14)
-:marukin:00010001:E2C7:00000033:FFFFFFFF:Get winning hand 1Now! (08/14)
-:marukin:00010001:E2C8:00000033:FFFFFFFF:Get winning hand 1Now! (09/14)
-:marukin:00010001:E2C9:00000034:FFFFFFFF:Get winning hand 1Now! (10/14)
-:marukin:00010001:E2CA:00000034:FFFFFFFF:Get winning hand 1Now! (11/14)
-:marukin:00010001:E2CB:00000034:FFFFFFFF:Get winning hand 1Now! (12/14)
-:marukin:00010001:E2CC:00000035:FFFFFFFF:Get winning hand 1Now! (13/14)
-:marukin:00010001:E2CD:00000035:FFFFFFFF:Get winning hand 1Now! (14/14)
-:marukin:60000000:0000:00000000:00000000:[Use this winning hand for  ]
-:marukin:60000000:0000:00000000:00000000:[less points. Useful if you ]
-:marukin:60000000:0000:00000000:00000000:[want to see the alternate  ]
-:marukin:60000000:0000:00000000:00000000:[bonus screen. You must play]
-:marukin:60000000:0000:00000000:00000000:[a bit to avoid being given ]
-:marukin:60000000:0000:00000000:00000000:['first shot winning' making]
-:marukin:60000000:0000:00000000:00000000:[ you unable to see the     ]
-:marukin:60000000:0000:00000000:00000000:[alternate bonus screen.    ]
-:marukin:60000000:0000:00000000:00000000:[This doesnt work every time]
-:marukin:00000001:E2C0:00000002:FFFFFFFF:Get winning hand 2Now!
-:marukin:00010001:E2C1:00000003:FFFFFFFF:Get winning hand 2Now! (02/14)
-:marukin:00010001:E2C2:00000004:FFFFFFFF:Get winning hand 2Now! (03/14)
-:marukin:00010001:E2C3:00000017:FFFFFFFF:Get winning hand 2Now! (04/14)
-:marukin:00010001:E2C4:00000017:FFFFFFFF:Get winning hand 2Now! (05/14)
-:marukin:00010001:E2C5:00000017:FFFFFFFF:Get winning hand 2Now! (06/14)
-:marukin:00010001:E2C6:00000025:FFFFFFFF:Get winning hand 2Now! (07/14)
-:marukin:00010001:E2C7:00000026:FFFFFFFF:Get winning hand 2Now! (08/14)
-:marukin:00010001:E2C8:00000027:FFFFFFFF:Get winning hand 2Now! (09/14)
-:marukin:00010001:E2C9:00000028:FFFFFFFF:Get winning hand 2Now! (10/14)
-:marukin:00010001:E2CA:00000028:FFFFFFFF:Get winning hand 2Now! (11/14)
-:marukin:00010001:E2CB:00000028:FFFFFFFF:Get winning hand 2Now! (12/14)
-:marukin:00010001:E2CC:00000029:FFFFFFFF:Get winning hand 2Now! (13/14)
-:marukin:00010001:E2CD:00000029:FFFFFFFF:Get winning hand 2Now! (14/14)
-:marukin:60000000:0000:00000000:00000000:[See this URL for mahjong   ]
-:marukin:60000000:0000:00000000:00000000:[rules (merge all lines!)   ]
-:marukin:60000000:0000:00000000:00000000:[www.tky.hut.fi/~kjmjm/     ]
-:marukin:60000000:0000:00000000:00000000:[english/majiang/rules/     ]
-:marukin:60000000:0000:00000000:00000000:[basics.html                ]
 
 ; [ Chibi Maruko-chan: Maruko Deluxe Quiz ]
 :marukodq:00000000:100429:0000000F:FFFFFFFF:Infinite Answer Time
