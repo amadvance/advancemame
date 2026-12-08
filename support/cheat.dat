@@ -21315,10 +21315,10 @@
 :atlantis2:00000000:4007:00000008:00000008:Rapid Fire - Shot
 :atlantis2:00000000:4007:00000002:00000002:Rapid Fire - Missile
 
-; [ Atomic Boy ]
-:atomboy:00000000:D0F0:00000009:FFFFFFFF:Infinite Time
-:atomboy:00000000:D3D2:00000008:FFFFFFFF:Infinite Lives
-:atomboy:20800000:3FE3:000000C9:FFFFFFFF:Invincibility:Falling OFF the screen or dropping OFF high platforms will still kill you though!
+; [ Atomic Boy (revision A) ]
+:atomboya:00000000:D0F0:00000009:FFFFFFFF:Infinite Time
+:atomboya:00000000:D3D2:00000008:FFFFFFFF:Infinite Lives
+:atomboya:20800000:3FE3:000000C9:FFFFFFFF:Invincibility:Falling OFF the screen or dropping OFF high platforms will still kill you though!
 
 ; [ Atomic Point (Korea) ]
 :atomicp:00000000:FFDAFE:00000009:FFFFFFFF:Infinite Credits
@@ -203450,7 +203450,7 @@
 ;atetrisc2=atetrisc=atetris=atetrisa=atetrisb=atetrisb2
 ;atlantis~atlantis2
 ;atlantol~=(hyprolyb=hyprolym=trackfld)  {atlantol has just 2 players}
-;atomboy=wilytowr
+;atomboya=wilytowr
 ;atompunk=dynablst=dynablstb)~=(bbmanw=bbmanwj=bbmanwja=bomblord=newapunk~bombrman)  {bomblord is untested}
 ;aurail=aurail1=aurailj
 ;av2mj1bb=av2mj2rg=galkoku=galkaika=hyouban=mcontest=mjlstory=ntopstar=pstadium=tokimbsj=tokyogal=triplew1=triplew2=uchuuai
