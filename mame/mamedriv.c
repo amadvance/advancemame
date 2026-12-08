@@ -395,8 +395,9 @@ const game_driver * const drivers[] =
 	DRIVER( galivan2 )	/* (c) 1985 */
 	DRIVER( galivan3 )	/* (c) 1985 */
 	DRIVER( dangar )	/* (c) 1986 */
-	DRIVER( dangar2 )	/* (c) 1986 */
-	DRIVER( dangarb )	/* bootleg */
+	DRIVER( dangara )	/* (c) 1986 */
+	DRIVER( dangarb )	/* (c) 1986 */
+	DRIVER( dangarbt )	/* bootleg */
 	DRIVER( ninjemak )	/* (c) 1986 (US?) */
 	DRIVER( youma )		/* (c) 1986 (Japan) */
 	DRIVER( legion )	/* (c) 1986 */
