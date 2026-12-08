@@ -830,7 +830,7 @@ const game_driver * const drivers[] =
 	DRIVER( nebulray )	/* (c) 1994 (World) */
 	DRIVER( nebulryj )	/* (c) 1994 (Japan) */
 	DRIVER( ptblank )	/* (c) 1994 */
-	DRIVER( gunbulet )	/* (c) 1994 (Japan) */
+	DRIVER( gunbuletj )	/* (c) 1994 (Japan) */
 	DRIVER( gslugrsj )	/* (c) 1993 (Japan) */
 	DRIVER( gslgr94u )	/* (c) 1994 */
 	DRIVER( sws95 )		/* (c) 1995 (Japan) */

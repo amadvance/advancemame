@@ -5865,6 +5865,15 @@
 :gstrik2:00000001:FF8BAF:00000032:FFFFFFFF:Set Score = 50 Now! PL2
 :gstrik2:00000101:FF8BAF:00000063:FFFFFFFF:Select Score Now! PL2
 
+; [ Gun Bullet (Japan, GN1) ]
+:gunbuletj:00000000:1C004D:00000009:FFFFFFFF:Infinite Credits
+:gunbuletj:00000000:1C00B7:00000006:FFFFFFFF:Infinite Lives PL1
+:gunbuletj:00000000:1C006F:000000FF:FFFFFFFF:Infinite Ammo PL1
+:gunbuletj:00000000:1C00B3:00000000:FFFFFFFF:Never be penalised for bad shots PL1
+:gunbuletj:00000000:1C00B9:00000006:FFFFFFFF:Infinite Lives PL2
+:gunbuletj:00000000:1C0071:000000FF:FFFFFFFF:Infinite Ammo PL2
+:gunbuletj:00000000:1C00B5:00000000:FFFFFFFF:Never be penalised for bad shots PL2
+
 ; [ Gunbuster (World) ]
 :gunbustr:00000000:2000C2:00000009:FFFFFFFF:Infinite Credits
 :gunbustr:00000000:2002F5:0000000F:FFFFFFFF:Infinite Time
@@ -9918,6 +9927,14 @@
 :progearj:62000000:000000:00000000:00000000:Select Character Colour PL2
 :progearj:00010000:FF2342:00000002:00000002:Normal
 :progearj:00010000:FF2342:00000000:00000000:Extra
+
+; [ Point Blank (World, GN2 Rev B, set 1) ]
+:ptblank:00000000:1C00B7:00000006:FFFFFFFF:Infinite Lives PL1
+:ptblank:00000000:1C006F:000000FF:FFFFFFFF:Infinite Ammo PL1
+:ptblank:00000000:1C00B3:00000000:FFFFFFFF:Never be penalised for bad shots PL1
+:ptblank:00000000:1C00B9:00000006:FFFFFFFF:Infinite Lives PL2
+:ptblank:00000000:1C0071:000000FF:FFFFFFFF:Infinite Ammo PL2
+:ptblank:00000000:1C00B5:00000000:FFFFFFFF:Never be penalised for bad shots PL2
 
 ; [ Puck Man (Japan, set 1) ]
 :puckman:00000000:4E14:00000006:FFFFFFFF:Infinite Lives
@@ -63629,15 +63646,6 @@
 :gunblade:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :gunblade:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :gunblade:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Gun Bullet (Japan) ]
-:gunbulet:00000000:1C004D:00000009:FFFFFFFF:Infinite Credits
-:gunbulet:00000000:1C00B7:00000006:FFFFFFFF:Infinite Lives PL1
-:gunbulet:00000000:1C006F:000000FF:FFFFFFFF:Infinite Ammo PL1
-:gunbulet:00000000:1C00B3:00000000:FFFFFFFF:Never be penalised for bad shots PL1
-:gunbulet:00000000:1C00B9:00000006:FFFFFFFF:Infinite Lives PL2
-:gunbulet:00000000:1C0071:000000FF:FFFFFFFF:Infinite Ammo PL2
-:gunbulet:00000000:1C00B5:00000000:FFFFFFFF:Never be penalised for bad shots PL2
 
 ; [ Mobile Suit Gundam EX Revue ]
 :gundamex:00000000:2034EF:00000009:FFFFFFFF:Infinite Credits
@@ -139858,14 +139866,6 @@
 :psyforcex:00210000:203574:00000000:FFFFFFFF:Old PL1 Colour
 :psyforcex:00210000:203574:00000001:FFFFFFFF:Old PL2 Colour
 
-; [ Point Blank ]
-:ptblank:00000000:1C00B7:00000006:FFFFFFFF:Infinite Lives PL1
-:ptblank:00000000:1C006F:000000FF:FFFFFFFF:Infinite Ammo PL1
-:ptblank:00000000:1C00B3:00000000:FFFFFFFF:Never be penalised for bad shots PL1
-:ptblank:00000000:1C00B9:00000006:FFFFFFFF:Infinite Lives PL2
-:ptblank:00000000:1C0071:000000FF:FFFFFFFF:Infinite Ammo PL2
-:ptblank:00000000:1C00B5:00000000:FFFFFFFF:Never be penalised for bad shots PL2
-
 ; [ Point Blank 2 (GNB5/VER.A) ]
 :ptblank2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :ptblank2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -203972,7 +203972,7 @@
 ;gulfwar2=ktigera=twincobr=twincobru
 ;gunball~=nitrobal (select stage cheats differ slightly)
 ;gunbird=gunbirdj=gunbirdk
-;gunbulet~=ptblank (only difference - credits differently triggered)
+;gunbuletj~=ptblank (only difference - credits differently triggered)
 ;gundeala=gundealr=gundealt
 ;gundl94=primella
 ;gunforce=gunforcj=gunforcu
