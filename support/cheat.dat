@@ -146295,26 +146295,26 @@
 :rmpgwt11:00000001:22C4A2:00000060:FFFFFFFF:Game Over Now! PL3
 
 ; [ Road Blasters (cockpit, rev 1) ]
-:roadblc1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadblc1:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadblc1:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadblc1:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadblc1:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadblc1:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadblc1:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadblc1:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadblc1:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadblc1:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadblc1:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadblc1:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadblc1:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadblc1:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadblc1:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadblc1:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadblc1:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadblc1:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadblc1:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadblc1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblstc1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblstc1:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblstc1:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblstc1:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblstc1:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblstc1:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblstc1:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblstc1:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblstc1:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblstc1:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblstc1:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblstc1:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblstc1:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblstc1:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblstc1:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblstc1:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblstc1:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblstc1:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblstc1:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblstc1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (cockpit, German, rev 1) ]
 :roadblcg:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -146339,158 +146339,158 @@
 :roadblcg:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, German, rev 1) ]
-:roadblg1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadblg1:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadblg1:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadblg1:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadblg1:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadblg1:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadblg1:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadblg1:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadblg1:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadblg1:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadblg1:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadblg1:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadblg1:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadblg1:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadblg1:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadblg1:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadblg1:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadblg1:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadblg1:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadblg1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblstg1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblstg1:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblstg1:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblstg1:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblstg1:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblstg1:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblstg1:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblstg1:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblstg1:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblstg1:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblstg1:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblstg1:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblstg1:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblstg1:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblstg1:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblstg1:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblstg1:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblstg1:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblstg1:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblstg1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, German, rev 2) ]
-:roadblg2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadblg2:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadblg2:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadblg2:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadblg2:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadblg2:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadblg2:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadblg2:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadblg2:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadblg2:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadblg2:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadblg2:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadblg2:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadblg2:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadblg2:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadblg2:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadblg2:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadblg2:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadblg2:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadblg2:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblstg2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblstg2:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblstg2:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblstg2:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblstg2:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblstg2:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblstg2:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblstg2:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblstg2:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblstg2:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblstg2:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblstg2:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblstg2:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblstg2:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblstg2:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblstg2:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblstg2:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblstg2:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblstg2:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblstg2:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, rev 1) ]
-:roadbls1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadbls1:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadbls1:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadbls1:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadbls1:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadbls1:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadbls1:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadbls1:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadbls1:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadbls1:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadbls1:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadbls1:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadbls1:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadbls1:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadbls1:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadbls1:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadbls1:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadbls1:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadbls1:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadbls1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblst1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblst1:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblst1:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblst1:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblst1:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblst1:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblst1:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblst1:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblst1:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblst1:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblst1:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblst1:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblst1:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblst1:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblst1:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblst1:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblst1:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblst1:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblst1:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblst1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, rev 2) ]
-:roadbls2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadbls2:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadbls2:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadbls2:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadbls2:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadbls2:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadbls2:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadbls2:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadbls2:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadbls2:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadbls2:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadbls2:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadbls2:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadbls2:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadbls2:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadbls2:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadbls2:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadbls2:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadbls2:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadbls2:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblst2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblst2:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblst2:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblst2:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblst2:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblst2:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblst2:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblst2:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblst2:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblst2:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblst2:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblst2:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblst2:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblst2:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblst2:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblst2:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblst2:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblst2:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblst2:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblst2:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, rev 3) ]
-:roadbls3:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadbls3:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadbls3:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadbls3:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadbls3:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadbls3:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadbls3:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadbls3:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadbls3:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadbls3:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadbls3:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadbls3:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadbls3:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadbls3:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadbls3:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadbls3:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadbls3:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadbls3:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadbls3:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadbls3:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblst3:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblst3:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblst3:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblst3:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblst3:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblst3:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblst3:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblst3:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblst3:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblst3:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblst3:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblst3:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblst3:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblst3:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblst3:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblst3:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblst3:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblst3:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblst3:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblst3:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (cockpit, rev 2) ]
-:roadblsc:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadblsc:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadblsc:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadblsc:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadblsc:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadblsc:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadblsc:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadblsc:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadblsc:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadblsc:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadblsc:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadblsc:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadblsc:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadblsc:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadblsc:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadblsc:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadblsc:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadblsc:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadblsc:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadblsc:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblstc:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblstc:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblstc:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblstc:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblstc:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblstc:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblstc:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblstc:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblstc:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblstc:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblstc:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblstc:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblstc:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblstc:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblstc:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblstc:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblstc:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblstc:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblstc:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblstc:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, German, rev 3) ]
-:roadblsg:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadblsg:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadblsg:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadblsg:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadblsg:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadblsg:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadblsg:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadblsg:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadblsg:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadblsg:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadblsg:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadblsg:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadblsg:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadblsg:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadblsg:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadblsg:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadblsg:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadblsg:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadblsg:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadblsg:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblstg:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblstg:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblstg:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblstg:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblstg:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblstg:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblstg:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblstg:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblstg:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblstg:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblstg:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblstg:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblstg:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblstg:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblstg:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblstg:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblstg:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblstg:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblstg:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblstg:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, rev 4) ]
 :roadblst:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -204319,7 +204319,7 @@
 ;ringrage=ringragej=ringrageu
 ;rmhaihia=rmhaihib=rmhaijin=rmhaisei=themj
 ;rmpgwt=rmpgwt11
-;roadblc1=roadblcg=roadblg1=roadblg2=roadbls1=roadbls2=roadbls3=roadblsc=roadblsg=roadblst
+;roadblstc1=roadblcg=roadblstg1=roadblstg2=roadblst1=roadblst2=roadblst3=roadblstc=roadblstg=roadblst
 ;roadf=roadf2
 ;roadrun1~=roadrun2~=roadrunn
 ;roboarmy=roboarmya
