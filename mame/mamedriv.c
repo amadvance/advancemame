@@ -1897,6 +1897,7 @@ const game_driver * const drivers[] =
 	DRIVER( puzznicj )	/* C20 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( horshoes )	/* C47 (c) 1990 Taito America Corporation (US) */
 	DRIVER( palamed )	/* C63 (c) 1990 Taito Corporation (Japan) */
+	DRIVER( palamedj )	/* C63 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( cachat )	/* ??? (c) 1993 Taito Corporation (Japan) */
 	DRIVER( tubeit )	/* ??? no copyright message */
 	DRIVER( cubybop )	/* ??? no copyright message */

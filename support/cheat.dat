@@ -3456,6 +3456,37 @@
 :othunderua:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
 :othunderua:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
 
+; [ Palamedes (US) ]
+:palamed:00000000:880D:00000009:FFFFFFFF:Infinite Credits
+:palamed:00000000:82A5:00000006:FFFFFFFF:Dice Line always all 6s PL1
+:palamed:00010000:82A6:00000006:FFFFFFFF:Dice Line always all 6s PL1 (2/6)
+:palamed:00010000:82A7:00000006:FFFFFFFF:Dice Line always all 6s PL1 (3/6)
+:palamed:00010000:82A8:00000006:FFFFFFFF:Dice Line always all 6s PL1 (4/6)
+:palamed:00010000:82A9:00000006:FFFFFFFF:Dice Line always all 6s PL1 (5/6)
+:palamed:00010000:82AA:00000006:FFFFFFFF:Dice Line always all 6s PL1 (6/6)
+:palamed:00000001:82A5:00000006:FFFFFFFF:Dice Line all 6s Now! PL1
+:palamed:00010001:82A6:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (2/6)
+:palamed:00010001:82A7:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (3/6)
+:palamed:00010001:82A8:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (4/6)
+:palamed:00010001:82A9:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (5/6)
+:palamed:00010001:82AA:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (6/6)
+:palamed:00000001:830D:00000001:FFFFFFFF:One Line needed to complete level Now! PL1
+:palamed:00000703:830E:00000063:FFFFFFFF:Select next level PL1
+:palamed:00000000:835E:00000006:FFFFFFFF:Dice Line always all 6s PL2
+:palamed:00010000:835F:00000006:FFFFFFFF:Dice Line always all 6s PL2 (2/6)
+:palamed:00010000:8360:00000006:FFFFFFFF:Dice Line always all 6s PL2 (3/6)
+:palamed:00010000:8361:00000006:FFFFFFFF:Dice Line always all 6s PL2 (4/6)
+:palamed:00010000:8362:00000006:FFFFFFFF:Dice Line always all 6s PL2 (5/6)
+:palamed:00010000:8363:00000006:FFFFFFFF:Dice Line always all 6s PL2 (6/6)
+:palamed:00000001:835E:00000006:FFFFFFFF:Dice Line all 6s Now! PL2
+:palamed:00010001:835F:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (2/6)
+:palamed:00010001:8360:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (3/6)
+:palamed:00010001:8361:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (4/6)
+:palamed:00010001:8362:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (5/6)
+:palamed:00010001:8363:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (6/6)
+:palamed:00000001:837E:00000001:FFFFFFFF:One Line needed to complete level Now! PL2
+:palamed:00000703:837F:00000063:FFFFFFFF:Select next level PL2
+
 ; [ Pengo (World, not encrypted, rev A) ]
 :pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
 :pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
@@ -124933,37 +124964,6 @@
 :pairsten:00000000:F864:000000AB:FFFFFFFF:Infinite Gold
 :pairsten:00010000:F865:00000026:FFFFFFFF:Infinite Gold (2/2)
 :pairsten:00000000:F8B6:00000001:FFFFFFFF:Quick flip of cards
-
-; [ Palamedes (Japan) ]
-:palamed:00000000:880D:00000009:FFFFFFFF:Infinite Credits
-:palamed:00000000:82A5:00000006:FFFFFFFF:Dice Line always all 6s PL1
-:palamed:00010000:82A6:00000006:FFFFFFFF:Dice Line always all 6s PL1 (2/6)
-:palamed:00010000:82A7:00000006:FFFFFFFF:Dice Line always all 6s PL1 (3/6)
-:palamed:00010000:82A8:00000006:FFFFFFFF:Dice Line always all 6s PL1 (4/6)
-:palamed:00010000:82A9:00000006:FFFFFFFF:Dice Line always all 6s PL1 (5/6)
-:palamed:00010000:82AA:00000006:FFFFFFFF:Dice Line always all 6s PL1 (6/6)
-:palamed:00000001:82A5:00000006:FFFFFFFF:Dice Line all 6s Now! PL1
-:palamed:00010001:82A6:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (2/6)
-:palamed:00010001:82A7:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (3/6)
-:palamed:00010001:82A8:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (4/6)
-:palamed:00010001:82A9:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (5/6)
-:palamed:00010001:82AA:00000006:FFFFFFFF:Dice Line all 6s Now! PL1 (6/6)
-:palamed:00000001:830D:00000001:FFFFFFFF:One Line needed to complete level Now! PL1
-:palamed:00000703:830E:00000063:FFFFFFFF:Select next level PL1
-:palamed:00000000:835E:00000006:FFFFFFFF:Dice Line always all 6s PL2
-:palamed:00010000:835F:00000006:FFFFFFFF:Dice Line always all 6s PL2 (2/6)
-:palamed:00010000:8360:00000006:FFFFFFFF:Dice Line always all 6s PL2 (3/6)
-:palamed:00010000:8361:00000006:FFFFFFFF:Dice Line always all 6s PL2 (4/6)
-:palamed:00010000:8362:00000006:FFFFFFFF:Dice Line always all 6s PL2 (5/6)
-:palamed:00010000:8363:00000006:FFFFFFFF:Dice Line always all 6s PL2 (6/6)
-:palamed:00000001:835E:00000006:FFFFFFFF:Dice Line all 6s Now! PL2
-:palamed:00010001:835F:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (2/6)
-:palamed:00010001:8360:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (3/6)
-:palamed:00010001:8361:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (4/6)
-:palamed:00010001:8362:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (5/6)
-:palamed:00010001:8363:00000006:FFFFFFFF:Dice Line all 6s Now! PL2 (6/6)
-:palamed:00000001:837E:00000001:FFFFFFFF:One Line needed to complete level Now! PL2
-:palamed:00000703:837F:00000063:FFFFFFFF:Select next level PL2
 
 ; [ Pandora's Palace ]
 :pandoras:00000000:6092:00000099:FFFFFFFF:Infinite Time
