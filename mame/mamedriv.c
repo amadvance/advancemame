@@ -7410,6 +7410,7 @@ const game_driver * const drivers[] =
 	DRIVER( shangha2 )	/* (c) 1989 Sunsoft (Sun Electronics) */
 	DRIVER( kothello )	/* (c) 1990 Success */
 	DRIVER( shangha3 )	/* (c) 1993 Sunsoft */
+	DRIVER( shangha3j )	/* (c) 1993 Sunsoft */
 	DRIVER( heberpop )	/* (c) 1994 Sunsoft / Atlus */
 	DRIVER( blocken )	/* (c) 1994 KID / Visco */
 /*
