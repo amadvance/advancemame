@@ -169141,20 +169141,20 @@
 ;solarq:0:01BD:09:000:Infinite Lives PL1
 ;solarq:0:01BF:09:000:Infinite Lives PL2
 
-; [ Solar-Warrior ]
-:solarwar:00000000:0056:00000010:FFFFFFFF:Infinite Energy
-:solarwar:00000000:0060:00000005:FFFFFFFF:Infinite Lives
-:solarwar:00000000:1935:00000059:FFFFFFFF:Infinite Time
-:solarwar:00000000:0055:00000000:FFFFFFFF:Always have Normal weapon
-:solarwar:00000000:0055:00000001:FFFFFFFF:Always have Grenades
-:solarwar:00000000:0055:00000002:FFFFFFFF:Always have Double shot
-:solarwar:00000000:0055:00000003:FFFFFFFF:Always have Heavy shot
-:solarwar:00000000:0055:00000004:FFFFFFFF:Always have Triple shot
-:solarwar:00000001:0055:00000000:FFFFFFFF:Get Normal weapon Now!
-:solarwar:00000001:0055:00000001:FFFFFFFF:Get Grenades Now!
-:solarwar:00000001:0055:00000002:FFFFFFFF:Get Double shot Now!
-:solarwar:00000001:0055:00000003:FFFFFFFF:Get Heavy shot Now!
-:solarwar:00000001:0055:00000004:FFFFFFFF:Get Triple shot Now!
+; [ Solar-Warrior (US) ]
+:solrwarr:00000000:0056:00000010:FFFFFFFF:Infinite Energy
+:solrwarr:00000000:0060:00000005:FFFFFFFF:Infinite Lives
+:solrwarr:00000000:1935:00000059:FFFFFFFF:Infinite Time
+:solrwarr:00000000:0055:00000000:FFFFFFFF:Always have Normal weapon
+:solrwarr:00000000:0055:00000001:FFFFFFFF:Always have Grenades
+:solrwarr:00000000:0055:00000002:FFFFFFFF:Always have Double shot
+:solrwarr:00000000:0055:00000003:FFFFFFFF:Always have Heavy shot
+:solrwarr:00000000:0055:00000004:FFFFFFFF:Always have Triple shot
+:solrwarr:00000001:0055:00000000:FFFFFFFF:Get Normal weapon Now!
+:solrwarr:00000001:0055:00000001:FFFFFFFF:Get Grenades Now!
+:solrwarr:00000001:0055:00000002:FFFFFFFF:Get Double shot Now!
+:solrwarr:00000001:0055:00000003:FFFFFFFF:Get Heavy shot Now!
+:solrwarr:00000001:0055:00000004:FFFFFFFF:Get Triple shot Now!
 
 ; [ Soldam (Japan) ]
 :soldamj:00000000:F724D:00000018:FFFFFFFF:Always 1 colour block
@@ -204484,7 +204484,7 @@
 ;snowbalt~snowboar
 ;snowbro3~=(snowbrosa=snowbrosb=snowbrosc=snowbrosj=snowbros=wintbob) differences due to graphics ie. SNOW or BALL
 ;soccerssa=soccerssja=soccerss    (unchecked relationship)
-;solarwar=xsleena=xsleenaj=xsleenab
+;solrwarr=xsleena=xsleenaj=xsleenab
 ;sonic=sonicp
 ;sonson=sonsonj
 ;soulclbrjc~soulclbrjb~soulclbrja2~soulclbr~soulclbrac

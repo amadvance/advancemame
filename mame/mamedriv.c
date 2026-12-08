@@ -6329,7 +6329,7 @@ const game_driver * const drivers[] =
 	DRIVER( xsleena )	/* TA-0019 (c) 1986 */
 	DRIVER( xsleenaj )	/* TA-0019 (c) 1986 */
 	DRIVER( xsleenab )	/* bootleg */
-	DRIVER( solarwar )	/* TA-0019 (c) 1986 Taito + Memetron license */
+	DRIVER( solrwarr )	/* TA-0019 (c) 1986 Taito + Memetron license */
 	DRIVER( battlane )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
 	DRIVER( battlan2 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
 	DRIVER( battlan3 )	/* -0215, -0216 (Data East part number) (c) 1986 + Taito license */
