@@ -185625,15 +185625,15 @@
 :totcarn:00000000:21111E:000000FF:FFFFFFFF:Infinite Ammo PL2 (in a 2 Player started game):For this cheat to work both players must start the game together
 :totcarn:00000000:20F752:00000009:FFFFFFFF:Infinite Bombs PL2
 
-; [ Total Carnage (prototype, rev 1.0 01/25/92) ]
-:totcarnp:00000000:20F726:000000FA:FFFFFFFF:Infinite Keys
-:totcarnp:00000000:210F02:000000FF:FFFFFFFF:Infinite Ammo SOLO Player:This works for PL1 or PL2 if the game has been started as a single player game
-:totcarnp:00000000:20F70A:00000003:FFFFFFFF:Infinite Lives PL1
-:totcarnp:00000000:210FB6:000000FF:FFFFFFFF:Infinite Ammo PL1 (in a 2 Player started game):For this cheat to work both players must start the game together
-:totcarnp:00000000:20F70C:00000009:FFFFFFFF:Infinite Bombs PL1
-:totcarnp:00000000:20F750:00000003:FFFFFFFF:Infinite Lives PL2
-:totcarnp:00000000:21111E:000000FF:FFFFFFFF:Infinite Ammo PL2 (in a 2 Player started game):For this cheat to work both players must start the game together
-:totcarnp:00000000:20F752:00000009:FFFFFFFF:Infinite Bombs PL2
+; [ Total Carnage (prototype, proto v 1.0 01/25/92) ]
+:totcarnp1:00000000:20F726:000000FA:FFFFFFFF:Infinite Keys
+:totcarnp1:00000000:210F02:000000FF:FFFFFFFF:Infinite Ammo SOLO Player:This works for PL1 or PL2 if the game has been started as a single player game
+:totcarnp1:00000000:20F70A:00000003:FFFFFFFF:Infinite Lives PL1
+:totcarnp1:00000000:210FB6:000000FF:FFFFFFFF:Infinite Ammo PL1 (in a 2 Player started game):For this cheat to work both players must start the game together
+:totcarnp1:00000000:20F70C:00000009:FFFFFFFF:Infinite Bombs PL1
+:totcarnp1:00000000:20F750:00000003:FFFFFFFF:Infinite Lives PL2
+:totcarnp1:00000000:21111E:000000FF:FFFFFFFF:Infinite Ammo PL2 (in a 2 Player started game):For this cheat to work both players must start the game together
+:totcarnp1:00000000:20F752:00000009:FFFFFFFF:Infinite Bombs PL2
 
 ; [ Total Vice (ver JAA) ]
 :totlvice:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204536,7 +204536,7 @@
 ;tomahawk~tomahawk1
 ;toobin=toobin2=toobin2e=toobine=toobing~=toobin1
 ;tophuntrh=tophuntr
-;totcarn=totcarnp
+;totcarn=totcarnp1
 ;touchgo=touchgoa=touchgonnac    (unchecked relationship)
 ;tourtab2=tourtabl
 ;toutrun=toutrun2=toutrun3
