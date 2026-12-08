@@ -6952,6 +6952,7 @@ const game_driver * const drivers[] =
 	DRIVER( svolleyk )	/* (c) 1989 V-System Co. (Korea) */
 	DRIVER( svolleyu )	/* (c) 1989 V-System Co. + Data East license (US) */
 	DRIVER( tail2nos )	/* [1989] V-System Co. */
+	DRIVER( tail2nosa )	/* [1989] V-System Co. */
 	DRIVER( sformula )	/* [1989] V-System Co. (Japan) */
 	DRIVER( ojankoc )	/* [1986] V-System Co. (Japan) */
 	DRIVER( ojankoy )	/* [1986] V-System Co. (Japan) */
