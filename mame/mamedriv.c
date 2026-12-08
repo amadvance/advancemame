@@ -6466,7 +6466,7 @@ const game_driver * const drivers[] =
 	DRIVER( arkarea )	/* UPL-87007 (c) [1988?] */
 	DRIVER( robokid )	/* UPL-88013 (c) 1988 */
 	DRIVER( robokidj )	/* UPL-88013 (c) 1988 */
-	DRIVER( robokdj2 )	/* UPL-88013 (c) 1988 */
+	DRIVER( robokidj2 )	/* UPL-88013 (c) 1988 */
 	DRIVER( omegaf )	/* UPL-89016 (c) 1989 */
 	DRIVER( omegafs )	/* UPL-89016 (c) 1989 */
 
