@@ -352,6 +352,7 @@ const game_driver * const drivers[] =
 	DRIVER( ckongpt2jeu )	/* bootleg */
 	DRIVER( ckongpt2b )	/* bootleg */
 	DRIVER( rpatrol )	/* bootleg */
+	DRIVER( rpatrolb )	/* bootleg */
 	DRIVER( rpatrolo )	/* Orca, from a suspicious set */
 	DRIVER( silvland )	/* Falcon */
 	DRIVER( yamato )	/* (c) 1983 Sega */

@@ -1039,6 +1039,30 @@ ROM_END
 
 ROM_START( rpatrol )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
+	ROM_LOAD( "1.1h",    0x000000, 0x001000, CRC(065197f0) SHA1(6e482967949bdb126b7ac484abb84c24f4687a3a) )
+	ROM_LOAD( "2.1f",    0x001000, 0x001000, CRC(3614b820) SHA1(01966e6ae2ead93797d402bc8d789458b0bdcd75) )
+	ROM_LOAD( "3.1d",    0x002000, 0x001000, CRC(ba428bbf) SHA1(ac4cd6ac0adab79bc2cfec3ec2683291c5f0f376) )
+	ROM_LOAD( "4.1c",    0x003000, 0x001000, CRC(41497a94) SHA1(7550e74f93c1fd1d5e7fc70c4a2cd2d1b4c22ce5) )
+	ROM_LOAD( "5.1a",    0x004000, 0x001000, CRC(e20ee7e7) SHA1(53f7ec5c6805043d3e8f014ade2480cd6dbd94db) )
+
+	ROM_REGION( 0x4000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "6.6l.2732",    0x000000, 0x000800, CRC(b38d8aca) SHA1(b93aa0010b0c0ab23284188a881d4a9bb0fd4582) )
+	ROM_CONTINUE(             0x002000, 0x000800 )
+	ROM_LOAD( "7.6p.2732",    0x001000, 0x000800, CRC(bc2bddf9) SHA1(4057fc535b1a2db943f893290afe9bfd865ac84b) )
+	ROM_CONTINUE(             0x003000, 0x000800 )
+
+	ROM_REGION( 0x1000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "8.2s",    0x000000, 0x000800, CRC(59747c31) SHA1(92acf07489f3e17f0c1769a0df15b6ddb117830f) )
+	ROM_LOAD( "9.2t",    0x000800, 0x000800, CRC(065651a5) SHA1(5c2f9b44d8819d2f792525c06b5c341fe07329c0) )
+
+	ROM_REGION( 0x0060, REGION_PROMS, 0 )
+	ROM_LOAD( "mb7051.1b",    0x0000, 0x0020, CRC(f9a2383b) SHA1(4d88c177740efdb27708474c9ee0fcdca5a78c36) )	/* or compatible like 82S123 - Had a RED stipe across chip */
+	ROM_LOAD( "mb7051.1c",    0x0020, 0x0020, CRC(1743bd26) SHA1(9bb50f6e24a7ac3c9ddf3923e57c5532603009e5) )	/* or compatible like 82S123 - Had a BLUE stipe across chip */
+	ROM_LOAD( "mb7051.1u",    0x0040, 0x0020, CRC(ee03bc96) SHA1(45e33e750a536a904f30136d84dd7993d97e8e54) )	/* or compatible like 82S123 - Had a GREEN stipe across chip */
+ROM_END
+
+ROM_START( rpatrolb )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
 	ROM_LOAD( "rp1.4l",       0x0000, 0x1000, CRC(bfd7ae7a) SHA1(a06d1cc2674ed40d0bfa67dd6d724964c1e40600) )
 	ROM_LOAD( "rp2.4j",       0x1000, 0x1000, CRC(03f53340) SHA1(35336945f4b634fc4c7791ac9c9e6643c8cd8006) )
 	ROM_LOAD( "rp3.4f",       0x2000, 0x1000, CRC(8fa300df) SHA1(5c3ba1ef6c1ce8df437b4fa464293208630b5e8d) )
@@ -1197,6 +1221,19 @@ ROM_START( cannonb2 )
 	ROM_LOAD( "cb6.bin",    0x0000, 0x1000, CRC(5f0bcdfb) SHA1(7f79bf6de117348f606696ed7ea1937bbf926612) )
 	ROM_LOAD( "cb5.bin",    0x1000, 0x1000, CRC(9003ffbd) SHA1(fd016056aabc23957643f37230f03842294f795e) )
 ROM_END
+
+/* the program ROMs of the Japan set have the bits inverted */
+static DRIVER_INIT( rpatrol )
+{
+	UINT8 *rom = memory_region(REGION_CPU1);
+	int i;
+
+	for (i = 0x0000; i < 0x5000; i += 2)
+	{
+		rom[i] ^= 0x79;
+		rom[i + 1] ^= 0x5b;
+	}
+}
 
 static DRIVER_INIT( cannonb )
 {
@@ -2267,9 +2304,10 @@ GAME( 1981, ckongpt2a,   ckongpt2, cclimber, ckong,    0,        ROT270, "Falcon
 GAME( 1981, ckongpt2jeu, ckongpt2, cclimber, ckong,    0,        ROT270, "bootleg", "Crazy Kong Part II (Jeutel bootleg)", 0 )
 GAME( 198?, ckongpt2b,   ckongpt2, cclimber, ckongb,   ckongb,   ROT270, "bootleg", "Crazy Kong Part II (alternative levels)", 0 )
 
-GAME( 1981, rpatrol,  0,        cclimber, rpatrolb, 0,         ROT0,   "Orca", "River Patrol (Japan)", 0 )
+GAME( 1981, rpatrol,  0,        cclimber, rpatrolb, rpatrol,   ROT0,   "Orca", "River Patrol (Japan)", 0 )
+GAME( 1981, rpatrolb, rpatrol,  cclimber, rpatrolb, 0,         ROT0,   "bootleg", "River Patrol (bootleg)", 0 )
 GAME( 1981, rpatrolo, rpatrol,  cclimber, rpatrolb, 0,         ROT0,   "Orca",  "River Patrol (Orca)", 0 )
-GAME( 1981, silvland, rpatrol,  cclimber, rpatrolb, 0,         ROT0,   "Falcon", "Silver Land", 0 )
+GAME( 1981, silvland, rpatrol,  cclimber, rpatrolb, 0,         ROT0,   "Falcon", "Silver Land (hack of River Patrol)", 0 )
 
 GAME( 1983, tangramq, 0, tangramq, tangramq, 0, ROT270, "SNK", "Tangram Q", 0 )
 
