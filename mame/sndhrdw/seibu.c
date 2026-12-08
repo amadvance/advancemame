@@ -339,7 +339,7 @@ MACHINE_RESET(seibu_sound_1)
 
 	/* Denjin Makai definitely needs this at start-up, it never writes to the bankswitch */
 	{
-		if (strcmp(Machine->gamedrv->name, "denjinmk") == 0)
+		if (strcmp(Machine->gamedrv->name, "denjinmk") == 0 || strcmp(Machine->gamedrv->name, "denjinmka") == 0)
 			seibu_bank_w(1, 0);
 	}
 }
