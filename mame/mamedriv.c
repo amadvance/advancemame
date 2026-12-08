@@ -1863,8 +1863,8 @@ const game_driver * const drivers[] =
 	DRIVER( fhawk )		/* B70 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( fhawkj )	/* B70 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( plotting )	/* B96 (c) 1989 Taito Corporation Japan (World) */
-	DRIVER( plottinu )	/* B96 (c) 1989 Taito Corporation Japan (US) */
-	DRIVER( plottina )	/* B96 (c) 1989 Taito Corporation Japan (World) */
+	DRIVER( plottinga )	/* B96 (c) 1989 Taito Corporation Japan (World) */
+	DRIVER( plottingu )	/* B96 (c) 1989 Taito Corporation Japan (US) */
 	DRIVER( champwr )	/* C01 (c) 1989 Taito Corporation Japan (World) */
 	DRIVER( champwru )	/* C01 (c) 1989 Taito America Corporation (US) */
 	DRIVER( champwrj )	/* C01 (c) 1989 Taito Corporation (Japan) */
