@@ -6499,8 +6499,9 @@ const game_driver * const drivers[] =
 	DRIVER( smashtv5 )	/* (c) 1990 Williams */
 	DRIVER( smashtv4 )	/* (c) 1990 Williams */
 	DRIVER( hiimpact )	/* (c) 1990 Williams */
-	DRIVER( hiimpac3 )	/* (c) 1990 Williams */
-	DRIVER( hiimpacp )	/* (c) 1990 Williams */
+	DRIVER( hiimpact4 )	/* (c) 1990 Williams */
+	DRIVER( hiimpact3 )	/* (c) 1990 Williams */
+	DRIVER( hiimpactp )	/* (c) 1990 Williams */
 	DRIVER( shimpact )	/* (c) 1991 Midway */
 	DRIVER( shimpacp )	/* (c) 1991 Midway */
 	DRIVER( strkforc )	/* (c) 1991 Midway */
