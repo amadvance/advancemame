@@ -6482,7 +6482,7 @@ const game_driver * const drivers[] =
 	DRIVER( vandyjal )	/* UPL-90064 (c) Jaleco */
 	DRIVER( vandyja2 )	/* UPL-90064 (c) Jaleco */
 	DRIVER( blkheart )	/* UPL-91069 */
-	DRIVER( blkhearj )	/* UPL-91069 */
+	DRIVER( blkheartj )	/* UPL-91069 */
 	DRIVER( acrobatm )	/* UPL-91073 (c) 1991 UPL + Taito license */
 	DRIVER( strahl )	/* UPL-91074 (c) 1992 UPL (Japan) */
 	DRIVER( strahlj )	/* UPL-91074 (c) 1992 UPL (Japan) */

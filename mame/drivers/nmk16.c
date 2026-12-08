@@ -4135,7 +4135,7 @@ ROM_START( blkheart )
 	ROM_LOAD( "10.bpr",     0x0100, 0x0100, CRC(cfdbb86c) SHA1(588822f6308a860937349c9106c2b4b1a75823ec) )	/* unknown */
 ROM_END
 
-ROM_START( blkhearj )
+ROM_START( blkheartj )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 code */
 	ROM_LOAD16_BYTE( "7.bin",  0x00000, 0x20000, CRC(e0a5c667) SHA1(3ef39b2dc1f7ffdddf586f0b3080ecd1f362ec37) )
 	ROM_LOAD16_BYTE( "6.bin",  0x00001, 0x20000, CRC(7cce45e8) SHA1(72491e30d1f9be2eede21fdde5a7484d4f65cfbf) )
@@ -5476,7 +5476,7 @@ GAME( 1990, vandyke,  0,       vandyke,  vandyke,  0,        ROT270, "UPL",				 
 GAME( 1990, vandyjal, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, Set 1)",  GAME_IMPERFECT_SOUND )
 GAME( 1990, vandyja2, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, Set 2)",  GAME_IMPERFECT_SOUND )
 GAME( 1991, blkheart, 0,       macross,  blkheart, 0,        ROT0,   "UPL",				    "Black Heart", GAME_IMPERFECT_SOUND  )
-GAME( 1991, blkhearj, blkheart,macross,  blkheart, 0,        ROT0,   "UPL",				    "Black Heart (Japan)", GAME_IMPERFECT_SOUND )
+GAME( 1991, blkheartj, blkheart, macross,  blkheart, 0,        ROT0,   "UPL",				    "Black Heart (Japan)", GAME_IMPERFECT_SOUND )
 GAME( 1991, acrobatm, 0,       acrobatm, acrobatm, 0,        ROT270, "UPL (Taito license)",		    "Acrobat Mission", GAME_IMPERFECT_SOUND )
 GAME( 1992, strahl,   0,       strahl,   strahl,   0,        ROT0,   "UPL",				    "Koutetsu Yousai Strahl (World)", GAME_IMPERFECT_SOUND )
 GAME( 1992, strahlj,  strahl,  strahl,   strahl,   0,        ROT0,   "UPL",				    "Koutetsu Yousai Strahl (Japan set 1)", GAME_IMPERFECT_SOUND )
