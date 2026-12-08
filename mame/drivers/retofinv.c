@@ -8,11 +8,9 @@
  * the game was developed by UPL for Taito.
  *
  * Notes:
- * - I derived the ROM names from the board diagram in the manual. There might
- *   be some mistakes. The diagram actually shows 4 PROMs on the ROM board
- *   (a37-17, -18, -19 and -20), while we only have one: 82s191n. I think it's
- *   possible that the single 2KB PROM replaced four 512B PROMs in a later
- *   revision of the board.
+ * - The original board has the tile color lookup table in four 1kx4 PROMs
+ *   (a37-17, -18, -19 and -20), while the bootleg sets have a single 2KB PROM
+ *   (82s191n) with the same data in a different layout.
  *
  * - The video hardware (especially the sprite system) is quite obviously derived
  *   from a Namco design.
@@ -20,10 +18,10 @@
  * - Two bits of tilemap RAM might be used for tile flip, but the game never sets
  *   them so we can't verify without schematics.
  *
- * - We don't have a dump of the original MCU. We have a dump from a bootleg MCU,
- *   which however cannot be the same as the original. The game works fine with it,
- *   but only when the flip screen dip switch is set to off. If it is set to on, it
- *   hangs when starting a game because the mcu doesn't answer a command.
+ * - The original MCU (a37-09 in retofinv) has been dumped. The bootleg MCU
+ *   (retofinvb) is a reimplementation which works fine, but only when the flip
+ *   screen dip switch is set to off. If it is set to on, it hangs when starting
+ *   a game because the mcu doesn't answer a command.
  *   See MCU code at $206 and $435: when the dip switch is on, the lda #$00 should
  *   be replaced by lda #$01.
  */
@@ -415,6 +413,51 @@ MACHINE_DRIVER_END
 
 ROM_START( retofinv )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
+	ROM_LOAD( "a37__03.ic70", 0x0000, 0x2000, CRC(eae7459d) SHA1(c105f6adbd4c09decaad68ed13163d8f9b55e646) )
+	ROM_LOAD( "a37__02.ic71", 0x2000, 0x2000, CRC(72895e37) SHA1(42fb904338e9f92a79d587eac401d456e7fb6e55) )
+	ROM_LOAD( "a37__01.ic72", 0x4000, 0x2000, CRC(505dd20b) SHA1(3a34b1515bb834ff9e2d86b0b43a752d9619307b) )
+	/* ic73 socket is empty */
+
+	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for code */
+	ROM_LOAD( "a37__04.ic62", 0x0000, 0x2000, CRC(d2899cc1) SHA1(fdbec743b06f4cdcc134ef863e4e71337ad0b2c5) )
+	/* ic63 socket is empty */
+	/* ic64 socket is empty */
+	/* ic65 socket is empty */
+
+	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* 64k for sound cpu */
+	ROM_LOAD( "a37__05.ic17", 0x0000, 0x2000, CRC(9025abea) SHA1(2f03e8572f23624d7cd1215a55109e97fd66e271) )
+
+	ROM_REGION( 0x0800, REGION_CPU4, 0 )	/* 8k for the microcontroller */
+	ROM_LOAD( "a37__09.ic37", 0x00000, 0x0800, CRC(6a6d008d) SHA1(dce55b65db22ba97cb7b3d6d545575e7945d42ad) )	/* original mc68705p5 from Taito board, the security bit is not set and it runs the original Taito code */
+
+	ROM_REGION( 0x02000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "a37__16.gfxboard.ic61", 0x0000, 0x2000, CRC(4e3f501c) SHA1(2d832f4038ae65bfdeedfab870f6f1176ec6b676) )
+
+	ROM_REGION( 0x04000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "a37__14.gfxboard.ic55", 0x0000, 0x2000, CRC(ef7f8651) SHA1(2d91057501e5e9c4255e0d55fff0d99c2a5be7e8) )
+	ROM_LOAD( "a37__15.gfxboard.ic56", 0x2000, 0x2000, CRC(03b40905) SHA1(c10d87796e8a6e6a2a37c6fb713821cc87299cc8) )
+
+	ROM_REGION( 0x08000, REGION_GFX3, ROMREGION_DISPOSE )
+	ROM_LOAD( "a37__10.gfxboard.ic8",  0x0000, 0x2000, CRC(6afdeec8) SHA1(782fe0a8aea48c3c270318b7ba011fc6fce0db7a) )
+	ROM_LOAD( "a37__11.gfxboard.ic9",  0x2000, 0x2000, CRC(d3dc9da3) SHA1(0d98d6e993b5a4845a23802751023b7a593dce29) )
+	ROM_LOAD( "a37__12.gfxboard.ic10", 0x4000, 0x2000, CRC(d10b2eed) SHA1(3809a0adf935a119f9ee0d4c24f1456c35d2a6fa) )
+	ROM_LOAD( "a37__13.gfxboard.ic11", 0x6000, 0x2000, CRC(00ca6b3d) SHA1(08ce5b13d5ebc79cc803949f4ba9e630e6cd92b8) )
+
+	ROM_REGION( 0x0b00, REGION_PROMS, 0 )
+	/* these three are Fujitsu 7052 PROMS, == 82S129 256x4bit TS proms */
+	ROM_LOAD( "a37-06.ic13", 0x0000, 0x0100, CRC(e9643b8b) SHA1(7bbb92a42e7c3effb701fc7b2c24f2470f31b063) )	/* palette red bits */
+	ROM_LOAD( "a37-07.ic4",  0x0100, 0x0100, CRC(e8f34e11) SHA1(8f438561b8d46ffff00747ed8baf0ebb6a081615) )	/* palette green bits */
+	ROM_LOAD( "a37-08.ic3",  0x0200, 0x0100, CRC(50030af0) SHA1(e748ae0b8702b7d20fb65c254dceee23246b3d13) )	/* palette blue bits */
+
+	/* these four are Harris 7643 PROMS, == 82S137 1kx4 TS proms and form the tile color lookup tables; address is scrambled slightly, converted by DRIVER_INIT( retofinv ) */
+	ROM_LOAD_NIB_HIGH(  "a37-17.gfxboard.ic36",  0x00300, 0x0400, CRC(c63cf10e) SHA1(bca8823aef31ab8f4c22201c4efd51f9a4124c8f) )
+	ROM_LOAD_NIB_LOW (  "a37-18.gfxboard.ic37",  0x00300, 0x0400, CRC(6db07bd1) SHA1(05b6728a96fecedae16cb3aa02de642a3a32d99d) )
+	ROM_LOAD_NIB_HIGH(  "a37-19.gfxboard.ic83",  0x00700, 0x0400, CRC(a92aea27) SHA1(98e4726f40fdf0df2008ef03801ee35ede99e893) )
+	ROM_LOAD_NIB_LOW (  "a37-20.gfxboard.ic84",  0x00700, 0x0400, CRC(77a7aaf6) SHA1(61a474f1ad09b89ff8302f2d903b86a90823116c) )
+ROM_END
+
+ROM_START( retofinvb )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "a37-03.70", 0x0000, 0x2000, CRC(eae7459d) SHA1(c105f6adbd4c09decaad68ed13163d8f9b55e646) )
 	ROM_LOAD( "a37-02.71", 0x2000, 0x2000, CRC(72895e37) SHA1(42fb904338e9f92a79d587eac401d456e7fb6e55) )
 	ROM_LOAD( "a37-01.72", 0x4000, 0x2000, CRC(505dd20b) SHA1(3a34b1515bb834ff9e2d86b0b43a752d9619307b) )
@@ -426,8 +469,8 @@ ROM_START( retofinv )
 	ROM_LOAD( "a37-05.17", 0x0000, 0x2000, CRC(9025abea) SHA1(2f03e8572f23624d7cd1215a55109e97fd66e271) )
 
 	ROM_REGION( 0x0800, REGION_CPU4, 0 )	/* 8k for the microcontroller */
-	/* the only available dump is from a bootleg board, and is not the real thing (see notes at top of driver) */
-	ROM_LOAD( "a37-09.37", 0x00000, 0x0800, CRC(79bd6ded) SHA1(4967e95b4461c1bfb4e933d1804677799014f77b) )
+	/* reimplementation by bootleggers, see notes at top of driver */
+	ROM_LOAD( "a37-09_bootleg.37", 0x00000, 0x0800, CRC(79bd6ded) SHA1(4967e95b4461c1bfb4e933d1804677799014f77b) )
 
 	ROM_REGION( 0x02000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "a37-16.61", 0x0000, 0x2000, CRC(4e3f501c) SHA1(2d832f4038ae65bfdeedfab870f6f1176ec6b676) )
@@ -449,7 +492,7 @@ ROM_START( retofinv )
 	ROM_LOAD( "82s191n",   0x0300, 0x0800, CRC(93c891e3) SHA1(643a0107717b6a434432dda73a0102e6e8adbca7) )	/* lookup table */
 ROM_END
 
-ROM_START( retofin1 )
+ROM_START( retofinvb1 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "roi.02",  0x0000, 0x2000, CRC(d98fd462) SHA1(fd35e13b7dee58639a01b040b8f84d42bb40b633) )
 	ROM_LOAD( "roi.01b", 0x2000, 0x2000, CRC(3379f930) SHA1(c67d687a10b6240bd6e2fbdb15e1b7d276e6fc07) )
@@ -481,7 +524,7 @@ ROM_START( retofin1 )
 	ROM_LOAD( "82s191n",   0x0300, 0x0800, CRC(93c891e3) SHA1(643a0107717b6a434432dda73a0102e6e8adbca7) )	/* lookup table */
 ROM_END
 
-ROM_START( retofin2 )
+ROM_START( retofinvb2 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "ri-c.1e", 0x0000, 0x2000, CRC(e3c31260) SHA1(cc8774251c567da2e4a54091223927c95f497fe8) )
 	ROM_LOAD( "roi.01b", 0x2000, 0x2000, CRC(3379f930) SHA1(c67d687a10b6240bd6e2fbdb15e1b7d276e6fc07) )
@@ -515,6 +558,24 @@ ROM_END
 
 
 
-GAME( 1985, retofinv, 0,        retofinv, retofinv, 0, ROT90, "Taito Corporation", "Return of the Invaders", GAME_NOT_WORKING )
-GAME( 1985, retofin1, retofinv, retofinb, retofinv, 0, ROT90, "bootleg", "Return of the Invaders (bootleg set 1)", 0 )
-GAME( 1985, retofin2, retofinv, retofinb, retofin2, 0, ROT90, "bootleg", "Return of the Invaders (bootleg set 2)", 0 )
+/**
+ * The original board has the tile color lookup table in four 1kx4 PROMs with a
+ * slightly scrambled address. Convert it to the single 82s191n layout of the
+ * bootleg sets, which is the one expected by PALETTE_INIT( retofinv ).
+ */
+static DRIVER_INIT( retofinv )
+{
+	UINT8 *clut = memory_region(REGION_PROMS) + 0x300;
+	UINT8 buf[0x800];
+	int i;
+
+	memcpy(buf, clut, 0x800);
+	for (i = 0; i < 0x800; ++i)
+		clut[i] = BITSWAP8(buf[BITSWAP16(i,15,14,13,12,11,10,9,8,7,6,5,4,3,0,1,2)],4,5,6,7,3,2,1,0);
+}
+
+
+GAME( 1985, retofinv, 0,        retofinv, retofinv, retofinv, ROT90, "Taito Corporation", "Return of the Invaders", 0 )
+GAME( 1985, retofinvb, retofinv, retofinv, retofinv, 0, ROT90, "bootleg", "Return of the Invaders (bootleg, with MCU)", GAME_NOT_WORKING )
+GAME( 1985, retofinvb1, retofinv, retofinb, retofinv, 0, ROT90, "bootleg", "Return of the Invaders (bootleg, without MCU, set 1)", 0 )
+GAME( 1985, retofinvb2, retofinv, retofinb, retofin2, 0, ROT90, "bootleg", "Return of the Invaders (bootleg, without MCU, set 2)", 0 )

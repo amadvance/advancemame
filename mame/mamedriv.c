@@ -1688,8 +1688,9 @@ const game_driver * const drivers[] =
 	DRIVER( bygone )	/* A53 (c) 1985 Taito Corporation (prototype) */
 	DRIVER( msisaac )	/* A34 (c) 1985 Taito Corporation */
 	DRIVER( retofinv )	/* A37 (c) 1985 Taito Corporation */
-	DRIVER( retofin1 )	/* bootleg */
-	DRIVER( retofin2 )	/* bootleg */
+	DRIVER( retofinvb )	/* A37 (c) 1985 Taito Corporation */
+	DRIVER( retofinvb1 )	/* bootleg */
+	DRIVER( retofinvb2 )	/* bootleg */
 	DRIVER( fightrol )	/* (c) 1983 Taito */
 	DRIVER( rollace )	/* (c) 1983 Williams */
 	DRIVER( rollace2 )	/* (c) 1983 Williams */
