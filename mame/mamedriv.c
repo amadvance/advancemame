@@ -5037,8 +5037,8 @@ const game_driver * const drivers[] =
 	DRIVER( bootcamp )	/* GX611 (c) 1987 */
 	DRIVER( combascb )	/* bootleg */
 	DRIVER( rockrage )	/* GX620 (c) 1986 (World?) */
-	DRIVER( rockraga )	/* GX620 (c) 1986 (Prototype?) */
-	DRIVER( rockragj )	/* GX620 (c) 1986 (Japan) */
+	DRIVER( rockragea )	/* GX620 (c) 1986 (Prototype?) */
+	DRIVER( rockragej )	/* GX620 (c) 1986 (Japan) */
 	DRIVER( mx5000 )	/* GX669 (c) 1987 */
 	DRIVER( mx5000r )	/* GX669 (c) 1987 */
 	DRIVER( flkatck )	/* GX669 (c) 1987 (Japan) */

@@ -10862,6 +10862,99 @@
 :rockmanj:00000000:FF808D:00000008:FFFFFFFF:Region Switch = Euro
 :rockmanj:00000000:FF808D:0000000A:FFFFFFFF:Region Switch = Brazil
 
+; [ Rock'n Rage (World) ]
+:rockrage:00000000:48E0:00000009:FFFFFFFF:Infinite Lives PL1
+:rockrage:00000000:4F8C:00000001:00000001:Invincibility PL1
+:rockrage:00000000:4894:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:rockrage:00010000:4894:00000000:00000020:Rapid Fire PL1 (2/2)
+:rockrage:00000001:5800:00000002:FFFFFFFF:Get Little Shot Now! PL1
+:rockrage:00000001:5800:00000008:FFFFFFFF:Get 3 Shot Now! PL1
+:rockrage:00000001:5800:00000010:FFFFFFFF:Get Big Shot Now! PL1
+:rockrage:00000001:5800:00000004:FFFFFFFF:Get Small Shield Now! PL1
+:rockrage:00000001:5800:00000005:FFFFFFFF:Get Big Shield Now! PL1
+:rockrage:00000000:5800:00000002:FFFFFFFF:Always Little Shot PL1
+:rockrage:00000000:5800:00000008:FFFFFFFF:Always 3 Shot PL2
+:rockrage:00000000:5800:00000010:FFFFFFFF:Always Big Shot PL1
+:rockrage:00000000:5800:00000004:FFFFFFFF:Always Small Shield PL1
+:rockrage:00000000:5800:00000005:FFFFFFFF:Always Big Shield PL1
+:rockrage:00000000:48EE:00000009:FFFFFFFF:Infinite Lives PL2
+:rockrage:00000000:4F8C:00000002:00000002:Invincibility PL2
+:rockrage:00000000:4895:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:rockrage:00010000:4895:00000000:00000020:Rapid Fire PL2 (2/2)
+:rockrage:00000001:5801:00000002:FFFFFFFF:Get Little Shot Now! PL2
+:rockrage:00000001:5801:00000008:FFFFFFFF:Get 3 Shot Now! PL2
+:rockrage:00000001:5801:00000010:FFFFFFFF:Get Big Shot Now! PL2
+:rockrage:00000001:5801:00000004:FFFFFFFF:Get Small Shield Now! PL2
+:rockrage:00000001:5801:00000005:FFFFFFFF:Get Big Shield Now! PL2
+:rockrage:00000000:5801:00000002:FFFFFFFF:Always Little Shot PL2
+:rockrage:00000000:5801:00000008:FFFFFFFF:Always 3 Shot PL2
+:rockrage:00000000:5801:00000010:FFFFFFFF:Always Big Shot PL2
+:rockrage:00000000:5801:00000004:FFFFFFFF:Always Small Shield PL2
+:rockrage:00000000:5801:00000005:FFFFFFFF:Always Big Shield PL2
+:rockrage:00000000:486C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+
+; [ Rock'n Rage (prototype?) ]
+:rockragea:00000000:48E0:00000009:FFFFFFFF:Infinite Lives PL1
+:rockragea:00000000:4F8C:00000001:00000001:Invincibility PL1
+:rockragea:00000000:4894:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:rockragea:00010000:4894:00000000:00000020:Rapid Fire PL1 (2/2)
+:rockragea:00000001:5800:00000002:FFFFFFFF:Get Little Shot Now! PL1
+:rockragea:00000001:5800:00000008:FFFFFFFF:Get 3 Shot Now! PL1
+:rockragea:00000001:5800:00000010:FFFFFFFF:Get Big Shot Now! PL1
+:rockragea:00000001:5800:00000004:FFFFFFFF:Get Small Shield Now! PL1
+:rockragea:00000001:5800:00000005:FFFFFFFF:Get Big Shield Now! PL1
+:rockragea:00000000:5800:00000002:FFFFFFFF:Always Little Shot PL1
+:rockragea:00000000:5800:00000008:FFFFFFFF:Always 3 Shot PL2
+:rockragea:00000000:5800:00000010:FFFFFFFF:Always Big Shot PL1
+:rockragea:00000000:5800:00000004:FFFFFFFF:Always Small Shield PL1
+:rockragea:00000000:5800:00000005:FFFFFFFF:Always Big Shield PL1
+:rockragea:00000000:48EE:00000009:FFFFFFFF:Infinite Lives PL2
+:rockragea:00000000:4F8C:00000002:00000002:Invincibility PL2
+:rockragea:00000000:4895:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:rockragea:00010000:4895:00000000:00000020:Rapid Fire PL2 (2/2)
+:rockragea:00000001:5801:00000002:FFFFFFFF:Get Little Shot Now! PL2
+:rockragea:00000001:5801:00000008:FFFFFFFF:Get 3 Shot Now! PL2
+:rockragea:00000001:5801:00000010:FFFFFFFF:Get Big Shot Now! PL2
+:rockragea:00000001:5801:00000004:FFFFFFFF:Get Small Shield Now! PL2
+:rockragea:00000001:5801:00000005:FFFFFFFF:Get Big Shield Now! PL2
+:rockragea:00000000:5801:00000002:FFFFFFFF:Always Little Shot PL2
+:rockragea:00000000:5801:00000008:FFFFFFFF:Always 3 Shot PL2
+:rockragea:00000000:5801:00000010:FFFFFFFF:Always Big Shot PL2
+:rockragea:00000000:5801:00000004:FFFFFFFF:Always Small Shield PL2
+:rockragea:00000000:5801:00000005:FFFFFFFF:Always Big Shield PL2
+:rockragea:00000000:486C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+
+; [ Koi no Hotrock (Japan) ]
+:rockragej:00000000:48E0:00000009:FFFFFFFF:Infinite Lives PL1
+:rockragej:00000000:4F8C:00000001:00000001:Invincibility PL1
+:rockragej:00000000:4894:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:rockragej:00010000:4894:00000000:00000020:Rapid Fire PL1 (2/2)
+:rockragej:00000001:5800:00000002:FFFFFFFF:Get Little Shot Now! PL1
+:rockragej:00000001:5800:00000008:FFFFFFFF:Get 3 Shot Now! PL1
+:rockragej:00000001:5800:00000010:FFFFFFFF:Get Big Shot Now! PL1
+:rockragej:00000001:5800:00000004:FFFFFFFF:Get Small Shield Now! PL1
+:rockragej:00000001:5800:00000005:FFFFFFFF:Get Big Shield Now! PL1
+:rockragej:00000000:5800:00000002:FFFFFFFF:Always Little Shot PL1
+:rockragej:00000000:5800:00000008:FFFFFFFF:Always 3 Shot PL2
+:rockragej:00000000:5800:00000010:FFFFFFFF:Always Big Shot PL1
+:rockragej:00000000:5800:00000004:FFFFFFFF:Always Small Shield PL1
+:rockragej:00000000:5800:00000005:FFFFFFFF:Always Big Shield PL1
+:rockragej:00000000:48EE:00000009:FFFFFFFF:Infinite Lives PL2
+:rockragej:00000000:4F8C:00000002:00000002:Invincibility PL2
+:rockragej:00000000:4895:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:rockragej:00010000:4895:00000000:00000020:Rapid Fire PL2 (2/2)
+:rockragej:00000001:5801:00000002:FFFFFFFF:Get Little Shot Now! PL2
+:rockragej:00000001:5801:00000008:FFFFFFFF:Get 3 Shot Now! PL2
+:rockragej:00000001:5801:00000010:FFFFFFFF:Get Big Shot Now! PL2
+:rockragej:00000001:5801:00000004:FFFFFFFF:Get Small Shield Now! PL2
+:rockragej:00000001:5801:00000005:FFFFFFFF:Get Big Shield Now! PL2
+:rockragej:00000000:5801:00000002:FFFFFFFF:Always Little Shot PL2
+:rockragej:00000000:5801:00000008:FFFFFFFF:Always 3 Shot PL2
+:rockragej:00000000:5801:00000010:FFFFFFFF:Always Big Shot PL2
+:rockragej:00000000:5801:00000004:FFFFFFFF:Always Small Shield PL2
+:rockragej:00000000:5801:00000005:FFFFFFFF:Always Big Shield PL2
+:rockragej:00000000:486C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+
 ; [ Route 16 (Sun Electronics, set 1) ]
 :route16:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
 :route16:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
@@ -147009,99 +147102,6 @@
 :rocknms:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :rocknms:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Rock 'n Rage (Prototype?) ]
-:rockraga:00000000:48E0:00000009:FFFFFFFF:Infinite Lives PL1
-:rockraga:00000000:4F8C:00000001:00000001:Invincibility PL1
-:rockraga:00000000:4894:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:rockraga:00010000:4894:00000000:00000020:Rapid Fire PL1 (2/2)
-:rockraga:00000001:5800:00000002:FFFFFFFF:Get Little Shot Now! PL1
-:rockraga:00000001:5800:00000008:FFFFFFFF:Get 3 Shot Now! PL1
-:rockraga:00000001:5800:00000010:FFFFFFFF:Get Big Shot Now! PL1
-:rockraga:00000001:5800:00000004:FFFFFFFF:Get Small Shield Now! PL1
-:rockraga:00000001:5800:00000005:FFFFFFFF:Get Big Shield Now! PL1
-:rockraga:00000000:5800:00000002:FFFFFFFF:Always Little Shot PL1
-:rockraga:00000000:5800:00000008:FFFFFFFF:Always 3 Shot PL2
-:rockraga:00000000:5800:00000010:FFFFFFFF:Always Big Shot PL1
-:rockraga:00000000:5800:00000004:FFFFFFFF:Always Small Shield PL1
-:rockraga:00000000:5800:00000005:FFFFFFFF:Always Big Shield PL1
-:rockraga:00000000:48EE:00000009:FFFFFFFF:Infinite Lives PL2
-:rockraga:00000000:4F8C:00000002:00000002:Invincibility PL2
-:rockraga:00000000:4895:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:rockraga:00010000:4895:00000000:00000020:Rapid Fire PL2 (2/2)
-:rockraga:00000001:5801:00000002:FFFFFFFF:Get Little Shot Now! PL2
-:rockraga:00000001:5801:00000008:FFFFFFFF:Get 3 Shot Now! PL2
-:rockraga:00000001:5801:00000010:FFFFFFFF:Get Big Shot Now! PL2
-:rockraga:00000001:5801:00000004:FFFFFFFF:Get Small Shield Now! PL2
-:rockraga:00000001:5801:00000005:FFFFFFFF:Get Big Shield Now! PL2
-:rockraga:00000000:5801:00000002:FFFFFFFF:Always Little Shot PL2
-:rockraga:00000000:5801:00000008:FFFFFFFF:Always 3 Shot PL2
-:rockraga:00000000:5801:00000010:FFFFFFFF:Always Big Shot PL2
-:rockraga:00000000:5801:00000004:FFFFFFFF:Always Small Shield PL2
-:rockraga:00000000:5801:00000005:FFFFFFFF:Always Big Shield PL2
-:rockraga:00000000:486C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
-
-; [ Rock 'n Rage (World?) ]
-:rockrage:00000000:48E0:00000009:FFFFFFFF:Infinite Lives PL1
-:rockrage:00000000:4F8C:00000001:00000001:Invincibility PL1
-:rockrage:00000000:4894:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:rockrage:00010000:4894:00000000:00000020:Rapid Fire PL1 (2/2)
-:rockrage:00000001:5800:00000002:FFFFFFFF:Get Little Shot Now! PL1
-:rockrage:00000001:5800:00000008:FFFFFFFF:Get 3 Shot Now! PL1
-:rockrage:00000001:5800:00000010:FFFFFFFF:Get Big Shot Now! PL1
-:rockrage:00000001:5800:00000004:FFFFFFFF:Get Small Shield Now! PL1
-:rockrage:00000001:5800:00000005:FFFFFFFF:Get Big Shield Now! PL1
-:rockrage:00000000:5800:00000002:FFFFFFFF:Always Little Shot PL1
-:rockrage:00000000:5800:00000008:FFFFFFFF:Always 3 Shot PL2
-:rockrage:00000000:5800:00000010:FFFFFFFF:Always Big Shot PL1
-:rockrage:00000000:5800:00000004:FFFFFFFF:Always Small Shield PL1
-:rockrage:00000000:5800:00000005:FFFFFFFF:Always Big Shield PL1
-:rockrage:00000000:48EE:00000009:FFFFFFFF:Infinite Lives PL2
-:rockrage:00000000:4F8C:00000002:00000002:Invincibility PL2
-:rockrage:00000000:4895:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:rockrage:00010000:4895:00000000:00000020:Rapid Fire PL2 (2/2)
-:rockrage:00000001:5801:00000002:FFFFFFFF:Get Little Shot Now! PL2
-:rockrage:00000001:5801:00000008:FFFFFFFF:Get 3 Shot Now! PL2
-:rockrage:00000001:5801:00000010:FFFFFFFF:Get Big Shot Now! PL2
-:rockrage:00000001:5801:00000004:FFFFFFFF:Get Small Shield Now! PL2
-:rockrage:00000001:5801:00000005:FFFFFFFF:Get Big Shield Now! PL2
-:rockrage:00000000:5801:00000002:FFFFFFFF:Always Little Shot PL2
-:rockrage:00000000:5801:00000008:FFFFFFFF:Always 3 Shot PL2
-:rockrage:00000000:5801:00000010:FFFFFFFF:Always Big Shot PL2
-:rockrage:00000000:5801:00000004:FFFFFFFF:Always Small Shield PL2
-:rockrage:00000000:5801:00000005:FFFFFFFF:Always Big Shield PL2
-:rockrage:00000000:486C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
-
-; [ Koi no Hotrock (Japan) ]
-:rockragj:00000000:48E0:00000009:FFFFFFFF:Infinite Lives PL1
-:rockragj:00000000:4F8C:00000001:00000001:Invincibility PL1
-:rockragj:00000000:4894:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:rockragj:00010000:4894:00000000:00000020:Rapid Fire PL1 (2/2)
-:rockragj:00000001:5800:00000002:FFFFFFFF:Get Little Shot Now! PL1
-:rockragj:00000001:5800:00000008:FFFFFFFF:Get 3 Shot Now! PL1
-:rockragj:00000001:5800:00000010:FFFFFFFF:Get Big Shot Now! PL1
-:rockragj:00000001:5800:00000004:FFFFFFFF:Get Small Shield Now! PL1
-:rockragj:00000001:5800:00000005:FFFFFFFF:Get Big Shield Now! PL1
-:rockragj:00000000:5800:00000002:FFFFFFFF:Always Little Shot PL1
-:rockragj:00000000:5800:00000008:FFFFFFFF:Always 3 Shot PL2
-:rockragj:00000000:5800:00000010:FFFFFFFF:Always Big Shot PL1
-:rockragj:00000000:5800:00000004:FFFFFFFF:Always Small Shield PL1
-:rockragj:00000000:5800:00000005:FFFFFFFF:Always Big Shield PL1
-:rockragj:00000000:48EE:00000009:FFFFFFFF:Infinite Lives PL2
-:rockragj:00000000:4F8C:00000002:00000002:Invincibility PL2
-:rockragj:00000000:4895:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:rockragj:00010000:4895:00000000:00000020:Rapid Fire PL2 (2/2)
-:rockragj:00000001:5801:00000002:FFFFFFFF:Get Little Shot Now! PL2
-:rockragj:00000001:5801:00000008:FFFFFFFF:Get 3 Shot Now! PL2
-:rockragj:00000001:5801:00000010:FFFFFFFF:Get Big Shot Now! PL2
-:rockragj:00000001:5801:00000004:FFFFFFFF:Get Small Shield Now! PL2
-:rockragj:00000001:5801:00000005:FFFFFFFF:Get Big Shield Now! PL2
-:rockragj:00000000:5801:00000002:FFFFFFFF:Always Little Shot PL2
-:rockragj:00000000:5801:00000008:FFFFFFFF:Always 3 Shot PL2
-:rockragj:00000000:5801:00000010:FFFFFFFF:Always Big Shot PL2
-:rockragj:00000000:5801:00000004:FFFFFFFF:Always Small Shield PL2
-:rockragj:00000000:5801:00000005:FFFFFFFF:Always Big Shield PL2
-:rockragj:00000000:486C:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
-
 ; [ MTV Rock-N-Roll Trivia (Part 2) ]
 :rocktrv2:00000000:4D84:00000063:FFFFFFFF:Infinite Time
 :rocktrv2:000000E6:4E67:40000000:FFFFFFFF:Display the Correct Answer:Correct Answer (E=True & F=False)
@@ -204402,7 +204402,7 @@
 ;robotron=robotryo
 ;robowres=robowrb
 ;rockn=rockna
-;rockraga=rockrage=rockragj
+;rockragea=rockrage=rockragej
 ;rocnrope=rocnropk
 ;rodland~(rodlandj=rodlandjb)
 ;rohga=rohga1=rohga2~=(rohgah=rohgau) (Rapid Fire and Select Mission addresses different)
