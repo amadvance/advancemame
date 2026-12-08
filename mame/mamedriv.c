@@ -5110,10 +5110,10 @@ const game_driver * const drivers[] =
 	DRIVER( rollerg )	/* GX999 (c) 1991 (US) */
 	DRIVER( rollergj )	/* GX999 (c) 1991 (Japan) */
 	DRIVER( simpsons )	/* GX072 (c) 1991 */
-	DRIVER( simps4pa )	/* GX072 (c) 1991 */
-	DRIVER( simpsn2p )	/* GX072 (c) 1991 */
-	DRIVER( simps2pa )	/* GX072 (c) 1991 */
-	DRIVER( simps2pj )	/* GX072 (c) 1991 (Japan) */
+	DRIVER( simpsons4pe )	/* GX072 (c) 1991 */
+	DRIVER( simpsons2p )	/* GX072 (c) 1991 */
+	DRIVER( simpsons2p2 )	/* GX072 (c) 1991 */
+	DRIVER( simpsons2pj )	/* GX072 (c) 1991 (Japan) */
 	DRIVER( esckids )	/* GX975 (c) 1991 (Asia) */
 	DRIVER( esckidsj )	/* GX975 (c) 1991 (Japan) */
 	DRIVER( vendetta )	/* GX081 (c) 1991 (World) */
