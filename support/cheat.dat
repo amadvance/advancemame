@@ -52639,7 +52639,7 @@
 :edfu:00000001:061997:00000002:FFFFFFFF:Get Atomic Weapon Now! PL2
 :edfu:00000001:061997:00000003:FFFFFFFF:Get Homing Weapon Now! PL2
 
-; [ Cliffhanger - Edward Randy, The (World revision 2) ]
+; [ The Cliffhanger - Edward Randy (World ver 3) ]
 :edrandy:00000000:19400C:00000099:FFFFFFFF:Infinite Credits
 :edrandy:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the title screen after you've inserted a credit
 :edrandy:00011001:194107:00000008:FFFFFFFF:Stage 1
@@ -52660,28 +52660,28 @@
 :edrandy:00010000:195733:00000099:FFFFFFFF:Infinite Energy PL2 (4/4)
 :edrandy:00000000:19571B:00000000:FFFFFFFF:Invincibility PL2
 
-; [ Cliffhanger - Edward Randy, The (World revision 1) ]
-:edrandy1:00000000:19400C:00000099:FFFFFFFF:Infinite Credits
-:edrandy1:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the title screen after you've inserted a credit
-:edrandy1:00011001:194107:00000008:FFFFFFFF:Stage 1
-:edrandy1:00011001:194107:0000000C:FFFFFFFF:Stage 2
-:edrandy1:00011001:194107:00000010:FFFFFFFF:Stage 3
-:edrandy1:00011001:194107:00000014:FFFFFFFF:Stage 4
-:edrandy1:00011001:194107:00000000:FFFFFFFF:Stage 5
-:edrandy1:00011001:194107:00000004:FFFFFFFF:Stage 6
-:edrandy1:00011001:194107:00000018:FFFFFFFF:Stage 7
-:edrandy1:00000000:195530:00000000:FFFFFFFF:Infinite Energy PL1
-:edrandy1:00010000:195531:00000099:FFFFFFFF:Infinite Energy PL1 (2/4)
-:edrandy1:00010000:195532:00000099:FFFFFFFF:Infinite Energy PL1 (3/4)
-:edrandy1:00010000:195533:00000099:FFFFFFFF:Infinite Energy PL1 (4/4)
-:edrandy1:00000000:19551B:00000000:FFFFFFFF:Invincibility PL1
-:edrandy1:00000000:195730:00000000:FFFFFFFF:Infinite Energy PL2
-:edrandy1:00010000:195731:00000099:FFFFFFFF:Infinite Energy PL2 (2/4)
-:edrandy1:00010000:195732:00000099:FFFFFFFF:Infinite Energy PL2 (3/4)
-:edrandy1:00010000:195733:00000099:FFFFFFFF:Infinite Energy PL2 (4/4)
-:edrandy1:00000000:19571B:00000000:FFFFFFFF:Invincibility PL2
+; [ The Cliffhanger - Edward Randy (World ver 2) ]
+:edrandy2:00000000:19400C:00000099:FFFFFFFF:Infinite Credits
+:edrandy2:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the title screen after you've inserted a credit
+:edrandy2:00011001:194107:00000008:FFFFFFFF:Stage 1
+:edrandy2:00011001:194107:0000000C:FFFFFFFF:Stage 2
+:edrandy2:00011001:194107:00000010:FFFFFFFF:Stage 3
+:edrandy2:00011001:194107:00000014:FFFFFFFF:Stage 4
+:edrandy2:00011001:194107:00000000:FFFFFFFF:Stage 5
+:edrandy2:00011001:194107:00000004:FFFFFFFF:Stage 6
+:edrandy2:00011001:194107:00000018:FFFFFFFF:Stage 7
+:edrandy2:00000000:195530:00000000:FFFFFFFF:Infinite Energy PL1
+:edrandy2:00010000:195531:00000099:FFFFFFFF:Infinite Energy PL1 (2/4)
+:edrandy2:00010000:195532:00000099:FFFFFFFF:Infinite Energy PL1 (3/4)
+:edrandy2:00010000:195533:00000099:FFFFFFFF:Infinite Energy PL1 (4/4)
+:edrandy2:00000000:19551B:00000000:FFFFFFFF:Invincibility PL1
+:edrandy2:00000000:195730:00000000:FFFFFFFF:Infinite Energy PL2
+:edrandy2:00010000:195731:00000099:FFFFFFFF:Infinite Energy PL2 (2/4)
+:edrandy2:00010000:195732:00000099:FFFFFFFF:Infinite Energy PL2 (3/4)
+:edrandy2:00010000:195733:00000099:FFFFFFFF:Infinite Energy PL2 (4/4)
+:edrandy2:00000000:19571B:00000000:FFFFFFFF:Invincibility PL2
 
-; [ Cliffhanger - Edward Randy, The (Japan) ]
+; [ The Cliffhanger - Edward Randy (Japan ver 3) ]
 :edrandyj:00000000:19400C:00000099:FFFFFFFF:Infinite Credits
 :edrandyj:62000000:000000:00000000:00000000:Select Starting Stage:Enable on the title screen after you've inserted a credit
 :edrandyj:00011001:194107:00000008:FFFFFFFF:Stage 1
@@ -203749,7 +203749,7 @@
 ;eagle=eagle2=eagle3=fantazia=mooncrs2=mooncrs3=mooncrsa=mooncrsb=mooncrsg=mooncrst=mooncrsu=smooncrs=spctbird~mooncrgx
 ;ecofghta=ecofghtr=ecofghtu=uecology  (ecofghtu is untested as it's not working)
 ;edf=edfu
-;edrandy=edrandy1=edrandyj
+;edrandy=edrandy2=edrandyj
 ;eggor=eyes=eyes2=eyeszac
 ;eggs=scregg
 ;eggvent7=eggventr=eggvntdx
