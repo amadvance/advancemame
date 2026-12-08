@@ -4412,7 +4412,7 @@ const game_driver * const drivers[] =
 	DRIVER( ichirj )	/* (c) 1994 Sega */
 	DRIVER( ichirjbl )	/* bootleg */
 	DRIVER( stkclmns )	/* (c) 1994 Sega */
-	DRIVER( stkclmnj )	/* (c) 1994 Sega */
+	DRIVER( stkclmnsj )	/* (c) 1994 Sega */
 	DRIVER( puyopuy2 )	/* (c) 1994 Compile + Sega license */
 	DRIVER( puyopuy2e )	/* bootleg, English translation */
 	DRIVER( potopoto )	/* (c) 1994 Sega */
