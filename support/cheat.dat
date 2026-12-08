@@ -146830,33 +146830,33 @@
 :robocopu0:00000000:FFB21D:00000006:FFFFFFFF:Go To Stage 8 after Stage 1
 :robocopu0:00000000:FFB21D:00000007:FFFFFFFF:Go To Stage 9 after Stage 1
 
-; [ Atomic Robo-kid (Japan, Set 2) ]
-:robokdj2:00000000:0E12B:00000012:FFFFFFFF:Infinite Credits
-:robokdj2:00000000:0E1B3:00000099:FFFFFFFF:Infinite Time
-:robokdj2:00000000:0E021:00000005:FFFFFFFF:Infinite Lives
-:robokdj2:20900000:0536D:0000C9B7:FFFFFFFF:Invincibility (Test)
-:robokdj2:20910000:06070:00000030:FFFFFFFF:Invincibility (Test) (2/7):1st = Master Code but you can't touch the gate of the exit or shop
-:robokdj2:20910000:060E3:00000030:FFFFFFFF:Invincibility (Test) (3/7):2nd - 5th = Enable to pass the gate
-:robokdj2:20910000:134EB:00000030:FFFFFFFF:Invincibility (Test) (4/7):call $536D -> call $0030
-:robokdj2:20910000:13585:00000030:FFFFFFFF:Invincibility (Test) (5/7)
-:robokdj2:20B10000:00030:E1B521FD:FFFFFFFF:Invincibility (Test) (6/7):6th & 7th = Added original opcode to extended area ($0030-$0036)
-:robokdj2:20A10000:00034:005371C3:FFFFFFFF:Invincibility (Test) (7/7):6th = iy,$E1B5, 7th = jp $5371
-:robokdj2:00000000:0F0E1:00000000:00000010:Rapid Fire
-:robokdj2:00000000:0F0E5:00000001:FFFFFFFF:Always Have Fly
-:robokdj2:00000000:0F0E6:00000001:FFFFFFFF:Always Have Speed Up
-:robokdj2:00000000:0F0EE:00000001:FFFFFFFF:Always Have Rapid Fire Item
-:robokdj2:00000000:0F0E8:00000001:00000001:Always Have Fire-2
-:robokdj2:00010001:0F0E9:00000001:FFFFFFFF:Always Have Fire-2 (2/2)
-:robokdj2:00000000:0F0E8:00000002:00000002:Always Have 3-Way Beam
-:robokdj2:00010001:0F0E9:00000002:FFFFFFFF:Always Have 3-Way Beam (2/2)
-:robokdj2:00000000:0F0E8:00000004:00000004:Always Have Missile
-:robokdj2:00010001:0F0E9:00000004:FFFFFFFF:Always Have Missile (2/2)
-:robokdj2:00000000:0F0E8:00000008:00000008:Always Have 5-Way Vulcan
-:robokdj2:00010001:0F0E9:00000008:FFFFFFFF:Always Have 5-Way Vulcan (2/2)
-:robokdj2:20800000:000F7:00000098:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
-:robokdj2:20810000:032DA:000000C3:FFFFFFFF:Skip RAM/ROM Check (2/2)
+; [ Atomic Robo-kid (Japan, Type-2, set 2) ]
+:robokidj2:00000000:0E12B:00000012:FFFFFFFF:Infinite Credits
+:robokidj2:00000000:0E1B3:00000099:FFFFFFFF:Infinite Time
+:robokidj2:00000000:0E021:00000005:FFFFFFFF:Infinite Lives
+:robokidj2:20900000:0536D:0000C9B7:FFFFFFFF:Invincibility (Test)
+:robokidj2:20910000:06070:00000030:FFFFFFFF:Invincibility (Test) (2/7):1st = Master Code but you can't touch the gate of the exit or shop
+:robokidj2:20910000:060E3:00000030:FFFFFFFF:Invincibility (Test) (3/7):2nd - 5th = Enable to pass the gate
+:robokidj2:20910000:134EB:00000030:FFFFFFFF:Invincibility (Test) (4/7):call $536D -> call $0030
+:robokidj2:20910000:13585:00000030:FFFFFFFF:Invincibility (Test) (5/7)
+:robokidj2:20B10000:00030:E1B521FD:FFFFFFFF:Invincibility (Test) (6/7):6th & 7th = Added original opcode to extended area ($0030-$0036)
+:robokidj2:20A10000:00034:005371C3:FFFFFFFF:Invincibility (Test) (7/7):6th = iy,$E1B5, 7th = jp $5371
+:robokidj2:00000000:0F0E1:00000000:00000010:Rapid Fire
+:robokidj2:00000000:0F0E5:00000001:FFFFFFFF:Always Have Fly
+:robokidj2:00000000:0F0E6:00000001:FFFFFFFF:Always Have Speed Up
+:robokidj2:00000000:0F0EE:00000001:FFFFFFFF:Always Have Rapid Fire Item
+:robokidj2:00000000:0F0E8:00000001:00000001:Always Have Fire-2
+:robokidj2:00010001:0F0E9:00000001:FFFFFFFF:Always Have Fire-2 (2/2)
+:robokidj2:00000000:0F0E8:00000002:00000002:Always Have 3-Way Beam
+:robokidj2:00010001:0F0E9:00000002:FFFFFFFF:Always Have 3-Way Beam (2/2)
+:robokidj2:00000000:0F0E8:00000004:00000004:Always Have Missile
+:robokidj2:00010001:0F0E9:00000004:FFFFFFFF:Always Have Missile (2/2)
+:robokidj2:00000000:0F0E8:00000008:00000008:Always Have 5-Way Vulcan
+:robokidj2:00010001:0F0E9:00000008:FFFFFFFF:Always Have 5-Way Vulcan (2/2)
+:robokidj2:20800000:000F7:00000098:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
+:robokidj2:20810000:032DA:000000C3:FFFFFFFF:Skip RAM/ROM Check (2/2)
 
-; [ Atomic Robo-kid ]
+; [ Atomic Robo-kid (World, Type-2) ]
 :robokid:00000000:0E108:00000012:FFFFFFFF:Infinite Credits
 :robokid:00000000:0E190:00000099:FFFFFFFF:Infinite Time
 :robokid:00000000:0E021:00000005:FFFFFFFF:Infinite Lives
@@ -146882,7 +146882,7 @@
 :robokid:20800000:000F7:00000098:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 :robokid:20810000:032BB:000000C3:FFFFFFFF:Skip RAM/ROM Check (2/2)
 
-; [ Atomic Robo-kid (Japan, Set 1) ]
+; [ Atomic Robo-kid (Japan, Type-2, set 1) ]
 :robokidj:00000000:0E12B:00000012:FFFFFFFF:Infinite Credits
 :robokidj:00000000:0E1B3:00000099:FFFFFFFF:Infinite Time
 :robokidj:00000000:0E021:00000005:FFFFFFFF:Infinite Lives
@@ -204325,7 +204325,7 @@
 ;roboarmy=roboarmya
 ;robocop2=robocop2j=robocop2ua
 ;robocop=robocopb=robocopj=robocopw~=(robocopu=robocpu0) (max credits value only difference so far)
-;robokdj2=robokidj~=robokid
+;robokidj2=robokidj~=robokid
 ;robotron=robotryo
 ;robowres=robowrb
 ;rockn=rockna
