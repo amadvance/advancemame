@@ -5256,7 +5256,7 @@ freeze:
 
 ;(robotron) and clones (by GeoMan) - Changing DIP switch settings resets the Daily heroes table (ONLY)!
 robotron:
-robotryo:
+robotronyo:
 0:cf6e:8c:04:10
 
 ;********destroyr.c (destroyer)

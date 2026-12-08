@@ -2484,7 +2484,7 @@ const game_driver * const drivers[] =
 	DRIVER( stargate )	/* (c) 1981 */
 	DRIVER( conquest )
 	DRIVER( robotron )	/* (c) 1982 */
-	DRIVER( robotryo )	/* (c) 1982 */
+	DRIVER( robotronyo )	/* (c) 1982 */
 	DRIVER( joust )		/* (c) 1982 */
 	DRIVER( joustr )	/* (c) 1982 */
 	DRIVER( jousty )	/* (c) 1982 */
