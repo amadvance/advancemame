@@ -823,7 +823,7 @@ const game_driver * const drivers[] =
 	DRIVER( emeraldajb )	/* (c) 1993 (Japan) */
 	DRIVER( emeraldaj )	/* (c) 1993 (Japan) */
 	DRIVER( numanath )	/* (c) 1993 (World) */
-	DRIVER( numanatj )	/* (c) 1993 (Japan) */
+	DRIVER( numanathj )	/* (c) 1993 (Japan) */
 	DRIVER( quiztou )	/* (c) 1993 (Japan) */
 	DRIVER( tinklpit )	/* (c) 1993 (Japan) */
 	DRIVER( xday2 )		/* (c) 1995 (Japan) */
