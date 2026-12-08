@@ -1278,7 +1278,7 @@ ROM_END
  * VER 0.018.AUG,1986 SUMMER
  */
 
-ROM_START( bublbob1 )
+ROM_START( bublbobl1 )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
 	ROM_LOAD( "a78-06.51",    0x00000, 0x08000, CRC(32c8305b) SHA1(6bf69b3edfbefd33cd670a762b4bf0b39629a220) )
     /* ROMs banked at 8000-bfff */
@@ -1321,7 +1321,7 @@ ROM_END
  * VER 5.1 8.NOV,1986 SUMMER
  */
 
-ROM_START( bublbobr )
+ROM_START( bublboblr )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
 	ROM_LOAD( "a78-25.51",    0x00000, 0x08000, CRC(2d901c9d) SHA1(72504225d3a26212e8f35508a79200eeb91138b6) )
     /* ROMs banked at 8000-bfff */
@@ -1364,7 +1364,7 @@ ROM_END
  * VER 1.0 26.AUG,1986 SUMMER
  */
 
-ROM_START( bubbobr1 )
+ROM_START( bublboblr1 )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
 	ROM_LOAD( "a78-06.51",    0x00000, 0x08000, CRC(32c8305b) SHA1(6bf69b3edfbefd33cd670a762b4bf0b39629a220) )
     /* ROMs banked at 8000-bfff */
@@ -1434,7 +1434,7 @@ ROM_START( boblbobl )
 	ROM_LOAD( "a71-25.41",    0x0000, 0x0100, CRC(2d0f8545) SHA1(089c31e2f614145ef2743164f7b52ae35bc06808) )	/* video timing */
 ROM_END
 
-ROM_START( sboblbob )
+ROM_START( sboblboblb )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )
 	ROM_LOAD( "bbb-3.rom",    0x00000, 0x08000, CRC(f304152a) SHA1(103d9beddccef289ed739d28ebda69bbad3d42f9) )
     /* ROMs banked at 8000-bfff */
@@ -1560,18 +1560,18 @@ GAME( 1986, tokioo,   tokio,    tokio,    tokio,    tokio,    ROT90, "Taito Corp
 GAME( 1986, tokiou,   tokio,    tokio,    tokio,    tokio,    ROT90, "Taito America Corporation (Romstar license)", "Tokio / Scramble Formation (US)", 0 )
 GAME( 1986, tokiob,   tokio,    tokiob,   tokiob,   tokio,    ROT90, "bootleg", "Tokio / Scramble Formation (bootleg)", 0 )
 
-GAME( 1986, bublbobl, 0,        bublbobl, bublbobl, bublbobl, ROT0,  "Taito Corporation", "Bubble Bobble", 0 )
-GAME( 1986, bublbob1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "Taito Corporation", "Bubble Bobble (older)", 0 )
-GAME( 1986, bublbobr, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "Taito America Corporation (Romstar license)", "Bubble Bobble (US with mode select)", 0 )
-GAME( 1986, bubbobr1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "Taito America Corporation (Romstar license)", "Bubble Bobble (US)", 0 )
+GAME( 1986, bublbobl, 0,        bublbobl, bublbobl, bublbobl, ROT0,  "Taito Corporation", "Bubble Bobble (Japan, Ver 0.1)", 0 )
+GAME( 1986, bublbobl1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "Taito Corporation", "Bubble Bobble (Japan, Ver 0.0)", 0 )
+GAME( 1986, bublboblr, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "Taito America Corporation (Romstar license)", "Bubble Bobble (US, Ver 5.1)", 0 )
+GAME( 1986, bublboblr1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "Taito America Corporation (Romstar license)", "Bubble Bobble (US, Ver 1.0)", 0 )
 
-GAME( 1986, boblbobl, bublbobl, boblbobl, boblbobl, bublbobl, ROT0,  "bootleg", "Bobble Bobble", 0 )
-GAME( 1986, sboblbob, bublbobl, boblbobl, sboblbob, bublbobl, ROT0,  "bootleg", "Super Bobble Bobble", 0 )
+GAME( 1986, boblbobl, bublbobl, boblbobl, boblbobl, bublbobl, ROT0,  "bootleg", "Bobble Bobble (bootleg of Bubble Bobble)", 0 )
+GAME( 1986, sboblboblb, bublbobl, boblbobl, sboblbob, bublbobl, ROT0,  "bootleg", "Super Bobble Bobble (bootleg, set 3)", 0 )
 
 /* hacks */
-GAME( 2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble : Lost Cave V1.2", 0 )
+GAME( 2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble: Lost Cave V1.2", 0 )
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAME( 2012, bublboblu,bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble (Ultra Version)(USA)", 0 )
+GAME( 2012, bublboblu, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble (Ultra Version)(USA)", 0 )
 GAME( 2011, bublboblu2, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Penta Penguin", "Bubble Bobble (Ultra)", 0 )

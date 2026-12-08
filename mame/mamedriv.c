@@ -1755,11 +1755,11 @@ const game_driver * const drivers[] =
 	DRIVER( tokiou )	/* A71 1986 */
 	DRIVER( tokiob )	/* bootleg */
 	DRIVER( bublbobl )	/* A78 (c) 1986 Taito Corporation */
-	DRIVER( bublbob1 )	/* A78 (c) 1986 Taito Corporation */
-	DRIVER( bublbobr )	/* A78 (c) 1986 Taito America Corporation + Romstar license */
-	DRIVER( bubbobr1 )	/* A78 (c) 1986 Taito America Corporation + Romstar license */
+	DRIVER( bublbobl1 )	/* A78 (c) 1986 Taito Corporation */
+	DRIVER( bublboblr )	/* A78 (c) 1986 Taito America Corporation + Romstar license */
+	DRIVER( bublboblr1 )	/* A78 (c) 1986 Taito America Corporation + Romstar license */
 	DRIVER( boblbobl )	/* bootleg */
-	DRIVER( sboblbob )	/* bootleg */
+	DRIVER( sboblboblb )	/* bootleg */
         DRIVER( bublboblu )	/* bootleg */
 	DRIVER( bublboblu2 )
         DRIVER( bublcave )	/* bootleg */
