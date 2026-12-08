@@ -187584,10 +187584,10 @@
 :twotiger:00010000:C3E9:00000000:FFFFFFFF:No Sprite Collision (2/2)
 
 ; [ Two Tigers (Tron conversion) ]
-:twotigrc:00000000:C5F4:00000009:FFFFFFFF:Infinite Time
-:twotigrc:00000000:C456:00000005:FFFFFFFF:Infinite Lives
-:twotigrc:00000000:C3B2:00000000:FFFFFFFF:No Sprite Collision
-:twotigrc:00010000:C3E9:00000000:FFFFFFFF:No Sprite Collision (2/2)
+:twotigerc:00000000:C5F4:00000009:FFFFFFFF:Infinite Time
+:twotigerc:00000000:C456:00000005:FFFFFFFF:Infinite Lives
+:twotigerc:00000000:C3B2:00000000:FFFFFFFF:No Sprite Collision
+:twotigerc:00010000:C3E9:00000000:FFFFFFFF:No Sprite Collision (2/2)
 
 ; [ Tecmo World Cup '94 (set 2) ]
 :twcup94a:00000000:FFE064:00000009:FFFFFFFF:Infinite Credits
@@ -204558,7 +204558,7 @@
 ;turbo=turboa=turbob
 ;turtshipk=turtship=turtshipj
 ;tutankhm=tutankhms
-;twotiger=twotigrc
+;twotiger=twotigerc
 ;twcup94a=twrldc94     (twcup94a not working so untested)
 ;tx1=tx1a    (unchecked relationship)
 ;uccops=uccopsj
