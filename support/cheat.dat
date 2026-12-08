@@ -181588,6 +181588,33 @@
 :tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
 :tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
 
+; [ Tokio / Scramble Formation (newer) ]
+:tokio:01000000:949F:00000003:FFFFFFFF:Infinite Lives
+:tokio:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
+:tokio:21800000:49AF:000000BF:FFFFFFFF:Invincibility (Side Fighter)
+:tokio:00000000:E676:00000000:FFFFFFFF:Rapid Fire
+:tokio:00010000:E534:00000000:FFFFFFFF:Rapid Fire (2/2)
+:tokio:01000000:84FF:00000004:FFFFFFFF:Infinite red planes
+:tokio:01000001:8510:00000063:FFFFFFFF:Infinite add. red planes
+
+; [ Tokio / Scramble Formation (bootleg) ]
+:tokiob:01000000:949F:00000003:FFFFFFFF:Infinite Lives
+:tokiob:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
+:tokiob:21800000:49AF:000000BF:FFFFFFFF:Invincibility (Side Fighter)
+:tokiob:00000000:E676:00000000:FFFFFFFF:Rapid Fire
+:tokiob:00010000:E534:00000000:FFFFFFFF:Rapid Fire (2/2)
+:tokiob:01000000:84FF:00000004:FFFFFFFF:Infinite red planes
+:tokiob:01000001:8510:00000063:FFFFFFFF:Infinite add. red planes
+
+; [ Tokio / Scramble Formation (US) ]
+:tokiou:01000000:949F:00000003:FFFFFFFF:Infinite Lives
+:tokiou:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
+:tokiou:21800000:49AF:000000BF:FFFFFFFF:Invincibility (Side Fighter)
+:tokiou:00000000:E676:00000000:FFFFFFFF:Rapid Fire
+:tokiou:00010000:E534:00000000:FFFFFFFF:Rapid Fire (2/2)
+:tokiou:01000000:84FF:00000004:FFFFFFFF:Infinite red planes
+:tokiou:01000001:8510:00000063:FFFFFFFF:Infinite add. red planes
+
 ; [ Tomahawk 777 (rev 5) ]
 :tomahawk:00000000:0057:00000009:FFFFFFFF:Infinite Lives
 :tomahawk:00000000:008E:00000080:FFFFFFFF:Invincibility
@@ -185121,33 +185148,6 @@
 :tokimbsj:00010000:FC96:00000034:FFFFFFFF:Always winning hand (12/14)
 :tokimbsj:00010000:FC97:00000035:FFFFFFFF:Always winning hand (13/14)
 :tokimbsj:00010000:FC98:00000035:FFFFFFFF:Always winning hand (14/14)
-
-; [ Tokio / Scramble Formation ]
-:tokio:01000000:949F:00000003:FFFFFFFF:Infinite Lives
-:tokio:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
-:tokio:21800000:49AF:000000BF:FFFFFFFF:Invincibility (Side Fighter)
-:tokio:00000000:E676:00000000:FFFFFFFF:Rapid Fire
-:tokio:00010000:E534:00000000:FFFFFFFF:Rapid Fire (2/2)
-:tokio:01000000:84FF:00000004:FFFFFFFF:Infinite red planes
-:tokio:01000001:8510:00000063:FFFFFFFF:Infinite add. red planes
-
-; [ Tokio / Scramble Formation (bootleg) ]
-:tokiob:01000000:949F:00000003:FFFFFFFF:Infinite Lives
-:tokiob:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
-:tokiob:21800000:49AF:000000BF:FFFFFFFF:Invincibility (Side Fighter)
-:tokiob:00000000:E676:00000000:FFFFFFFF:Rapid Fire
-:tokiob:00010000:E534:00000000:FFFFFFFF:Rapid Fire (2/2)
-:tokiob:01000000:84FF:00000004:FFFFFFFF:Infinite red planes
-:tokiob:01000001:8510:00000063:FFFFFFFF:Infinite add. red planes
-
-; [ Tokio / Scramble Formation (US) ]
-:tokiou:01000000:949F:00000003:FFFFFFFF:Infinite Lives
-:tokiou:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
-:tokiou:21800000:49AF:000000BF:FFFFFFFF:Invincibility (Side Fighter)
-:tokiou:00000000:E676:00000000:FFFFFFFF:Rapid Fire
-:tokiou:00010000:E534:00000000:FFFFFFFF:Rapid Fire (2/2)
-:tokiou:01000000:84FF:00000004:FFFFFFFF:Infinite red planes
-:tokiou:01000001:8510:00000063:FFFFFFFF:Infinite add. red planes
 
 ; [ Toki no Senshi - Chrono Soldier ]
 :tokisens:00000000:C9FF:00000099:FFFFFFFF:Infinite Grenades
@@ -204780,7 +204780,7 @@
 ;tnk3=tnk3j
 ;tnzs=tnzsj~=tnzso
 ;todruaga=todruago
-;tokio=tokiob=tokiou
+;tokio=tokioo=tokiob=tokiou
 ;toki~=(tokia=tokib=tokij=tokiu)
 ;tomahawk~tomahawk1
 ;toobin=toobin2=toobin2e=toobine=toobing~=toobin1
