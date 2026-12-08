@@ -6657,6 +6657,7 @@ ninjak:
 
 ;********taito_f2.c (growl (us))
 growl:
+growla:
 0:10e340:f7:01:43
 
 ;********pacman.c (dream shopper)
