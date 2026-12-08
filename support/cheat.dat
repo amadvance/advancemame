@@ -61335,7 +61335,7 @@
 :godzilla:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :godzilla:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Go Go! Mile Smile ]
+; [ Susume! Mile Smile / Go Go! Mile Smile (newer) ]
 :gogomile:00000000:403441:00000009:FFFFFFFF:Infinite Credits
 :gogomile:00000000:400475:00000009:FFFFFFFF:Infinite Time
 :gogomile:00010000:400477:00000009:FFFFFFFF:Infinite Time (2/2)
@@ -61345,15 +61345,15 @@
 :gogomile:00000000:4003DF:00000005:FFFFFFFF:Infinite Lives PL2
 :gogomile:00000000:4001EB:00000002:FFFFFFFF:Invincibility PL2
 
-; [ Susume! Mile Smile (Japan) ]
-:gogomilj:00000000:40343F:00000009:FFFFFFFF:Infinite Credits
-:gogomilj:000000A2:400473:00000009:FFFFFFFF:Infinite Time
-:gogomilj:000100A2:400475:00000009:FFFFFFFF:Infinite Time (2/2)
-:gogomilj:00000001:400481:00000000:FFFFFFFF:Finish this Stage Now!
-:gogomilj:00000000:4003DB:00000005:FFFFFFFF:Infinite Lives PL1
-:gogomilj:00000000:4001E9:00000002:FFFFFFFF:Invincibility PL1
-:gogomilj:00000000:4003DD:00000005:FFFFFFFF:Infinite Lives PL2
-:gogomilj:00000000:4001EB:00000002:FFFFFFFF:Invincibility PL2
+; [ Susume! Mile Smile / Go Go! Mile Smile (older) ]
+:gogomileo:00000000:40343F:00000009:FFFFFFFF:Infinite Credits
+:gogomileo:000000A2:400473:00000009:FFFFFFFF:Infinite Time
+:gogomileo:000100A2:400475:00000009:FFFFFFFF:Infinite Time (2/2)
+:gogomileo:00000001:400481:00000000:FFFFFFFF:Finish this Stage Now!
+:gogomileo:00000000:4003DB:00000005:FFFFFFFF:Infinite Lives PL1
+:gogomileo:00000000:4001E9:00000002:FFFFFFFF:Invincibility PL1
+:gogomileo:00000000:4003DD:00000005:FFFFFFFF:Infinite Lives PL2
+:gogomileo:00000000:4001EB:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Goindol (World) ]
 :goindol:00000000:C014:00000099:FFFFFFFF:Infinite Time
@@ -203865,7 +203865,7 @@
 ;glfgreat=glfgreatj
 ;gmgalax~=(pacmanbl~(abscam~=ctrpllrp=hangly=hangly2=hangly3=joyman=newpuc2=newpuc2b=newpuckx=pacheart=pacman=pacmanf=pacmod=puckman=puckmana=puckmanf=puckmanh=puckmod~=(jrpacman~jrpacmbl)~=(mspacmab=mspacman=mspacmat=mspacmbe=mspacmnf=mspacpls=pacgal)~=pacplus~=(piranha=piranhah=piranhao)~=mschamp))~=alibaba~=(nmouse=nmouseb)
 ;gng=gngb=gngc=gngt=makaimurc=makaimurg=makaimur
-;gogomile~=gogomilj
+;gogomile~=gogomileo
 ;goindol=goindolj=goindolu=homo
 ;goldmeda=goldmedb=goldmedl
 ;goldnaxeb1=goldnaxe1=goldnaxe2=goldnaxe3=goldnaxe=goldnaxej=goldnaxeu
