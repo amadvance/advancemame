@@ -6578,6 +6578,7 @@ const game_driver * const drivers[] =
 	DRIVER( nbajam03 )
 	DRIVER( nbajam04 )
 	DRIVER( revx )		/* (c) 1994 Midway */
+	DRIVER( revx1 )		/* (c) 1994 Midway */
 	DRIVER( mk3 )		/* (c) 1994 Midway */
 	DRIVER( mk3r20 )	/* (c) 1994 Midway */
 	DRIVER( mk3r10 )	/* (c) 1994 Midway */
