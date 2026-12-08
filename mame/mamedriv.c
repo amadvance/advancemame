@@ -5393,7 +5393,7 @@ const game_driver * const drivers[] =
 	DRIVER( pepper2 )	/* (c) 1982 */
 	DRIVER( hardhat )	/* (c) 1982 */
 	DRIVER( fax )		/* (c) 1983 */
-	DRIVER( faxa )		/* (c) 1983 */
+	DRIVER( fax2 )		/* (c) 1983 */
 	DRIVER( circus )	/* no copyright notice [1977?] */
 	DRIVER( trapeze )
 	DRIVER( robotbwl )	/* no copyright notice */
