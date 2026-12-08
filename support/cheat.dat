@@ -5270,6 +5270,28 @@
 :safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
 :safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
 
+; [ Super Bagman (version 5) ]
+:sbagman:00000000:6000:00000090:FFFFFFFF:Infinite Credits
+:sbagman:00000000:6056:00000007:FFFFFFFF:Infinite Lives
+:sbagman:00000000:61E8:00000099:FFFFFFFF:Infinite Time
+:sbagman:00000000:6025:00000000:FFFFFFFF:Invincibility
+:sbagman:00010000:6029:00000001:FFFFFFFF:Invincibility (2/3)
+:sbagman:00010000:604E:00000000:FFFFFFFF:Invincibility (3/3)
+:sbagman:00000001:61E8:00000000:FFFFFFFF:Game Over Now!
+:sbagman:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
+:sbagman:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
+
+; [ Super Bagman (Stern) ]
+:sbagmans:00000000:6000:00000090:FFFFFFFF:Infinite Credits
+:sbagmans:00000000:6056:00000007:FFFFFFFF:Infinite Lives
+:sbagmans:00000000:61E8:00000099:FFFFFFFF:Infinite Time
+:sbagmans:00000000:6025:00000000:FFFFFFFF:Invincibility
+:sbagmans:00010000:6029:00000001:FFFFFFFF:Invincibility (2/3)
+:sbagmans:00010000:604E:00000000:FFFFFFFF:Invincibility (3/3)
+:sbagmans:00000001:61E8:00000000:FFFFFFFF:Game Over Now!
+:sbagmans:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
+:sbagmans:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
+
 ; [ Street Fighter (US, set 1) ]
 :sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
 :sf:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
@@ -147555,28 +147577,6 @@
 :savgbees:00000001:F095:00000008:FFFFFFFF:Get 3-way fire PL2 Now!
 :savgbees:00000001:F095:0000000F:FFFFFFFF:Get Super Weapon PL2 Now!
 
-; [ Super Bagman ]
-:sbagman:00000000:6000:00000090:FFFFFFFF:Infinite Credits
-:sbagman:00000000:6056:00000007:FFFFFFFF:Infinite Lives
-:sbagman:00000000:61E8:00000099:FFFFFFFF:Infinite Time
-:sbagman:00000000:6025:00000000:FFFFFFFF:Invincibility
-:sbagman:00010000:6029:00000001:FFFFFFFF:Invincibility (2/3)
-:sbagman:00010000:604E:00000000:FFFFFFFF:Invincibility (3/3)
-:sbagman:00000001:61E8:00000000:FFFFFFFF:Game Over Now!
-:sbagman:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
-:sbagman:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
-
-; [ Super Bagman (Stern) ]
-:sbagmans:00000000:6000:00000090:FFFFFFFF:Infinite Credits
-:sbagmans:00000000:6056:00000007:FFFFFFFF:Infinite Lives
-:sbagmans:00000000:61E8:00000099:FFFFFFFF:Infinite Time
-:sbagmans:00000000:6025:00000000:FFFFFFFF:Invincibility
-:sbagmans:00010000:6029:00000001:FFFFFFFF:Invincibility (2/3)
-:sbagmans:00010000:604E:00000000:FFFFFFFF:Invincibility (3/3)
-:sbagmans:00000001:61E8:00000000:FFFFFFFF:Game Over Now!
-:sbagmans:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
-:sbagmans:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
-
 ; [ Super Champion Baseball (US) ]
 :sbasebal:00000000:402DB:00000099:FFFFFFFF:Infinite Time
 
@@ -203709,7 +203709,7 @@
 ;avsp=avspa=avsph=avspj=avspu
 ;backfira=backfire
 ;baddudes=drgninja
-;bagman=bagmanmc=bagmans=bagmans2=bagnard=bagnarda=sbagman=sbagmans
+;bagman=bagmanmc=bagmans=bagmans2=bagnard=bagnarda=sbagman=sbagman2=sbagmans
 ;bakubrkr=explbrkr
 ;bakuhatu=mjgottsu~(cmehyou=ngpgal)~(finalbny=mjkoiura=mjuraden=mkoiuraa=qmhayaku=vanilla)~mmehyou
 ;bananadr=hanamomb=hanamomo=mgmen89=mjcamera=mjfocus=mjfocusm=mmcamera=mmcamerb=msjiken=peepshow~=idhimitu~=(mjsikakb=mjsikakc=mjsikakd=mjsikaku)~=(scandal=scandalm=telmahjn)~(kanatuen~=kyuhito~=otonano)

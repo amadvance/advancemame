@@ -128,6 +128,7 @@ demomode:0:00c2:match:ff:00
 ; In sbagman this time is reduced to a little more than a second.
 bagman:
 sbagman:
+sbagman2:
 zerocoin:0:6000:match:ff:00
 demomode:0:6210:match:ff:00
 
