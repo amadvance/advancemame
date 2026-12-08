@@ -2536,6 +2536,18 @@
 :croquis:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
 :croquis:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
+; [ Cruis'n USA (v4.5) ]
+:crusnusa:00000000:0039810:00000063:FFFFFFFF:Infinite Time
+:crusnusa:00000000:003981C:00000001:FFFFFFFF:Always in 1st Place
+
+; [ Cruis'n USA (v2.1) ]
+:crusnusa21:00000000:003DDA4:00000063:FFFFFFFF:Infinite Time
+:crusnusa21:00000000:003DDB0:00000001:FFFFFFFF:Always in 1st Place
+
+; [ Cruis'n USA (v4.0) ]
+:crusnusa40:00000000:0039870:00000063:FFFFFFFF:Infinite Time
+:crusnusa40:00000000:003987C:00000001:FFFFFFFF:Always in 1st Place
+
 ; [ Dai Ressya Goutou (Japan, version K) ]
 :dairesya:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
 :dairesya:00000000:3442:00000000:FFFFFFFF:Infinite Time
@@ -25484,18 +25496,6 @@
 :crusnexo:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :crusnexo:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :crusnexo:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Cruis'n USA (rev L2.1) ]
-:crusnu21:00000000:003DDA4:00000063:FFFFFFFF:Infinite Time
-:crusnu21:00000000:003DDB0:00000001:FFFFFFFF:Always in 1st Place
-
-; [ Cruis'n USA (rev L4.0) ]
-:crusnu40:00000000:0039870:00000063:FFFFFFFF:Infinite Time
-:crusnu40:00000000:003987C:00000001:FFFFFFFF:Always in 1st Place
-
-; [ Cruis'n USA (rev L4.1) ]
-:crusnusa:00000000:0039810:00000063:FFFFFFFF:Infinite Time
-:crusnusa:00000000:003981C:00000001:FFFFFFFF:Always in 1st Place
 
 ; [ Cruis'n World (rev L1.3) ]
 :crusnw13:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203890,7 +203890,7 @@
 ;croquis=croquisg=logicpro
 ;crshrac2=crshrace
 ;crush=crush2=crush3=crush4=korosuke=maketrax=maketrxb=mbrush=paintrlr
-;crusnu21~crusnu40~crusnusa~crusnw13~crusnw20~crusnwld
+;crusnusa21~crusnusa40~crusnusa~crusnusa41~crusnw13~crusnw20~crusnwld
 ;crystal2=crystalg~(mjderngr=dondenmj~=(mcnpshnt=mjdiplob=royalmah=tontonb))~ttmahjng
 ;crzralla=crzrallg=crzrally
 ;csclub=cscluba=csclubh=csclubj
