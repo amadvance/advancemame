@@ -54420,7 +54420,7 @@
 :fcombat:20800000:48A5:000000C9:FFFFFFFF:Invincibility
 :fcombat:20810000:6F73:000000C9:FFFFFFFF:Invincibility (2/2):1st Part against enemy, 2nd part against fire
 
-; [ Final Crash (World, bootleg) ]
+; [ Final Crash (bootleg of Final Fight) ]
 :fcrash:00000000:FF80AF:00000099:FFFFFFFF:Infinite Time
 :fcrash:00000001:FF8129:00000001:FFFFFFFF:Clear this Scene Now!:Turn Off Bonus Stage
 :fcrash:00000001:FF80BE:00000005:FFFFFFFF:Go to Final Stage Now!
@@ -54598,7 +54598,7 @@
 :ffantasy:00010000:FF8090:00000099:FFFFFFFF:Infinite Gold PL2 (3/3)
 :ffantasy:00000000:FF809D:00000099:FFFFFFFF:Infinite Necklaces PL2
 
-; [ Final Fight (World) ]
+; [ Final Fight (World, set 1) ]
 :ffight:00000000:FF80AF:00000099:FFFFFFFF:Infinite Time
 :ffight:00000001:FF8129:00000001:FFFFFFFF:Clear this Scene Now!:Turn Off Bonus Stage
 :ffight:00000001:FF80BE:00000005:FFFFFFFF:Go to Final Stage Now!
@@ -54703,42 +54703,7 @@
 :ffightj1:00000000:FF86CB:00000006:FFFFFFFF:Guy Finish PL2:Cody & Haggar is Punch
 :ffightj1:00000000:FF8650:00000001:FFFFFFFF:Action Speed Up PL2
 
-; [ Final Fight (US 900112) ]
-:ffightu:00000000:FF80AF:00000099:FFFFFFFF:Infinite Time
-:ffightu:00000001:FF8129:00000001:FFFFFFFF:Clear this Scene Now!:Turn Off Bonus Stage
-:ffightu:00000001:FF80BE:00000005:FFFFFFFF:Go to Final Stage Now!
-:ffightu:00000000:FF8701:00000000:FFFFFFFF:One Hit to Kill Goons
-:ffightu:00010000:FF87C1:00000000:FFFFFFFF:One Hit to Kill Goons (02/13)
-:ffightu:00010000:FF8881:00000000:FFFFFFFF:One Hit to Kill Goons (03/13)
-:ffightu:00010000:FF8941:00000000:FFFFFFFF:One Hit to Kill Goons (04/13)
-:ffightu:00010000:FF8A01:00000000:FFFFFFFF:One Hit to Kill Goons (05/13)
-:ffightu:00010000:FF8AC1:00000000:FFFFFFFF:One Hit to Kill Goons (06/13)
-:ffightu:00010000:FF8B81:00000000:FFFFFFFF:One Hit to Kill Goons (07/13)
-:ffightu:00010000:FF8C41:00000000:FFFFFFFF:One Hit to Kill Goons (08/13)
-:ffightu:00010000:FF8D01:00000000:FFFFFFFF:One Hit to Kill Goons (09/13)
-:ffightu:00010000:FF8DC1:00000000:FFFFFFFF:One Hit to Kill Goons (10/13)
-:ffightu:00010000:FF8E81:00000000:FFFFFFFF:One Hit to Kill Goons (11/13)
-:ffightu:00010000:FF8F41:00000000:FFFFFFFF:One Hit to Kill Goons (12/13)
-:ffightu:00010000:FF9001:00000000:FFFFFFFF:One Hit to Kill Goons (13/13)
-:ffightu:00100001:FF9A80:00000008:FFFFFFFF:Kill Boss Faster Now!
-:ffightu:00000000:FF85E8:00000009:FFFFFFFF:Infinite Lives PL1
-:ffightu:00000000:FF85C9:000000FE:FFFFFFFF:Invincibility PL1
-:ffightu:00000000:FF8581:00000090:FFFFFFFF:Infinite Energy PL1
-:ffightu:00000000:FF860B:00000000:FFFFFFFF:Punch Only Combo PL1
-:ffightu:00000000:FF860B:00000002:FFFFFFFF:Bodyblow Only Combo PL1:Haggar Finish
-:ffightu:00000000:FF860B:00000004:FFFFFFFF:Cody Finish PL1:Haggar is Punch
-:ffightu:00000000:FF860B:00000006:FFFFFFFF:Guy Finish PL1:Cody & Haggar is Punch
-:ffightu:00000000:FF8590:00000001:FFFFFFFF:Action Speed Up PL1
-:ffightu:00000000:FF86A8:00000009:FFFFFFFF:Infinite Lives PL2
-:ffightu:00000000:FF8689:000000FE:FFFFFFFF:Invincibility PL2
-:ffightu:00000000:FF8641:00000090:FFFFFFFF:Infinite Energy PL2
-:ffightu:00000000:FF86CB:00000000:FFFFFFFF:Punch Only Combo PL2
-:ffightu:00000000:FF86CB:00000002:FFFFFFFF:Bodyblow Only Combo PL2:Haggar Finish
-:ffightu:00000000:FF86CB:00000004:FFFFFFFF:Cody Finish PL2:Haggar is Punch
-:ffightu:00000000:FF86CB:00000006:FFFFFFFF:Guy Finish PL2:Cody & Haggar is Punch
-:ffightu:00000000:FF8650:00000001:FFFFFFFF:Action Speed Up PL2
-
-; [ Final Fight (US 900613) ]
+; [ Final Fight (USA 900112) ]
 :ffightua:00000000:FF80AF:00000099:FFFFFFFF:Infinite Time
 :ffightua:00000001:FF8129:00000001:FFFFFFFF:Clear this Scene Now!:Turn Off Bonus Stage
 :ffightua:00000001:FF80BE:00000005:FFFFFFFF:Go to Final Stage Now!
@@ -54772,6 +54737,41 @@
 :ffightua:00000000:FF86CB:00000004:FFFFFFFF:Cody Finish PL2:Haggar is Punch
 :ffightua:00000000:FF86CB:00000006:FFFFFFFF:Guy Finish PL2:Cody & Haggar is Punch
 :ffightua:00000000:FF8650:00000001:FFFFFFFF:Action Speed Up PL2
+
+; [ Final Fight (USA 900613) ]
+:ffightuc:00000000:FF80AF:00000099:FFFFFFFF:Infinite Time
+:ffightuc:00000001:FF8129:00000001:FFFFFFFF:Clear this Scene Now!:Turn Off Bonus Stage
+:ffightuc:00000001:FF80BE:00000005:FFFFFFFF:Go to Final Stage Now!
+:ffightuc:00000000:FF8701:00000000:FFFFFFFF:One Hit to Kill Goons
+:ffightuc:00010000:FF87C1:00000000:FFFFFFFF:One Hit to Kill Goons (02/13)
+:ffightuc:00010000:FF8881:00000000:FFFFFFFF:One Hit to Kill Goons (03/13)
+:ffightuc:00010000:FF8941:00000000:FFFFFFFF:One Hit to Kill Goons (04/13)
+:ffightuc:00010000:FF8A01:00000000:FFFFFFFF:One Hit to Kill Goons (05/13)
+:ffightuc:00010000:FF8AC1:00000000:FFFFFFFF:One Hit to Kill Goons (06/13)
+:ffightuc:00010000:FF8B81:00000000:FFFFFFFF:One Hit to Kill Goons (07/13)
+:ffightuc:00010000:FF8C41:00000000:FFFFFFFF:One Hit to Kill Goons (08/13)
+:ffightuc:00010000:FF8D01:00000000:FFFFFFFF:One Hit to Kill Goons (09/13)
+:ffightuc:00010000:FF8DC1:00000000:FFFFFFFF:One Hit to Kill Goons (10/13)
+:ffightuc:00010000:FF8E81:00000000:FFFFFFFF:One Hit to Kill Goons (11/13)
+:ffightuc:00010000:FF8F41:00000000:FFFFFFFF:One Hit to Kill Goons (12/13)
+:ffightuc:00010000:FF9001:00000000:FFFFFFFF:One Hit to Kill Goons (13/13)
+:ffightuc:00100001:FF9A80:00000008:FFFFFFFF:Kill Boss Faster Now!
+:ffightuc:00000000:FF85E8:00000009:FFFFFFFF:Infinite Lives PL1
+:ffightuc:00000000:FF85C9:000000FE:FFFFFFFF:Invincibility PL1
+:ffightuc:00000000:FF8581:00000090:FFFFFFFF:Infinite Energy PL1
+:ffightuc:00000000:FF860B:00000000:FFFFFFFF:Punch Only Combo PL1
+:ffightuc:00000000:FF860B:00000002:FFFFFFFF:Bodyblow Only Combo PL1:Haggar Finish
+:ffightuc:00000000:FF860B:00000004:FFFFFFFF:Cody Finish PL1:Haggar is Punch
+:ffightuc:00000000:FF860B:00000006:FFFFFFFF:Guy Finish PL1:Cody & Haggar is Punch
+:ffightuc:00000000:FF8590:00000001:FFFFFFFF:Action Speed Up PL1
+:ffightuc:00000000:FF86A8:00000009:FFFFFFFF:Infinite Lives PL2
+:ffightuc:00000000:FF8689:000000FE:FFFFFFFF:Invincibility PL2
+:ffightuc:00000000:FF8641:00000090:FFFFFFFF:Infinite Energy PL2
+:ffightuc:00000000:FF86CB:00000000:FFFFFFFF:Punch Only Combo PL2
+:ffightuc:00000000:FF86CB:00000002:FFFFFFFF:Bodyblow Only Combo PL2:Haggar Finish
+:ffightuc:00000000:FF86CB:00000004:FFFFFFFF:Cody Finish PL2:Haggar is Punch
+:ffightuc:00000000:FF86CB:00000006:FFFFFFFF:Guy Finish PL2:Cody & Haggar is Punch
+:ffightuc:00000000:FF8650:00000001:FFFFFFFF:Action Speed Up PL2
 
 ; [ Final Fight Revenge (JUET 990714 V1.000) ]
 :ffreveng:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203786,7 +203786,7 @@
 ;fantzone=fantzone1
 ;farmer=ikki
 ;fatfurspa=fatfursp
-;fcrash=ffight=ffightj=ffightj1=ffightu=ffightua
+;fcrash=ffight=ffightj=ffightj1=ffightua=ffightuc
 ;ffantasa=ffantasy=hippodrm
 ;fghthist=fghthista=fghthistub=fghthistuc
 ;fgoal=fgoala
