@@ -3634,7 +3634,7 @@ const game_driver * const drivers[] =
 				/* 450-465  Tranquilizer Gun (different version?) */
 				/* ???-??? Car Hunt / Deep Scan */
 	DRIVER( spacetrk )	/* 630-645 (c) 1980 Sega */
-	DRIVER( sptrekct )	/* (c) 1980 Sega */
+	DRIVER( spacetrkc )	/* (c) 1980 Sega */
 	DRIVER( carnival )	/* 651-666 (c) 1980 Sega */
 	DRIVER( carnivalc )	/* 501-516 (c) 1980 Sega */
 	DRIVER( brdrline )	/* (c) 1980 Sega */
