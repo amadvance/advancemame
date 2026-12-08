@@ -2044,8 +2044,8 @@ piratetr:
 ;** let game display hiscore table a few times in attract mode before **
 ;** starting a game **
 leprechn:
+leprechna:
 potogold:
-leprechp:
 0:02ca:50:55:00
 
 ;******super rider
