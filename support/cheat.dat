@@ -3045,6 +3045,17 @@
 :grudge:00000000:03B6:00000063:FFFFFFFF:Always have Maximum Tyres PL3
 :grudge:00000000:03B7:0000000E:FFFFFFFF:Always have Maximum Luck PL3
 
+; [ Gunbuster (World) ]
+:gunbustr:00000000:2000C2:00000009:FFFFFFFF:Infinite Credits
+:gunbustr:00000000:2002F5:0000000F:FFFFFFFF:Infinite Time
+:gunbustr:00010000:2002F4:00000027:FFFFFFFF:Infinite Time (2/2)
+:gunbustr:00000000:200608:00000004:FFFFFFFF:Infinite Energy PL1
+:gunbustr:00010000:200609:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
+:gunbustr:00000000:200675:00000002:FFFFFFFF:Invincibility PL1
+:gunbustr:00000000:20060A:00000004:FFFFFFFF:Infinite Energy PL2
+:gunbustr:00010000:20060B:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
+:gunbustr:00000000:200677:00000002:FFFFFFFF:Invincibility PL2
+
 ; [ Heavy Barrel (World) ]
 :hbarrel:00000000:FF8032:00000080:FFFFFFFF:Invincibility PL1
 :hbarrel:00000000:FF8033:00000080:FFFFFFFF:Super Invincibility PL1
@@ -55595,17 +55606,6 @@
 :gunbulet:00000000:1C00B9:00000006:FFFFFFFF:Infinite Lives PL2
 :gunbulet:00000000:1C0071:000000FF:FFFFFFFF:Infinite Ammo PL2
 :gunbulet:00000000:1C00B5:00000000:FFFFFFFF:Never be penalised for bad shots PL2
-
-; [ Gunbuster (Japan) ]
-:gunbustr:00000000:2000C2:00000009:FFFFFFFF:Infinite Credits
-:gunbustr:00000000:2002F5:0000000F:FFFFFFFF:Infinite Time
-:gunbustr:00010000:2002F4:00000027:FFFFFFFF:Infinite Time (2/2)
-:gunbustr:00000000:200608:00000004:FFFFFFFF:Infinite Energy PL1
-:gunbustr:00010000:200609:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:gunbustr:00000000:200675:00000002:FFFFFFFF:Invincibility PL1
-:gunbustr:00000000:20060A:00000004:FFFFFFFF:Infinite Energy PL2
-:gunbustr:00010000:20060B:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:gunbustr:00000000:200677:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Mobile Suit Gundam EX Revue ]
 :gundamex:00000000:2034EF:00000009:FFFFFFFF:Infinite Credits
