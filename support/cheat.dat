@@ -3251,6 +3251,75 @@
 :crusnwld20:00010000:003AEFA:00000000:FFFFFFFF:Infinite Time (3/4)
 :crusnwld20:00010000:003AEFB:00000000:FFFFFFFF:Infinite Time (4/4)
 
+; [ Captain Silver (World) ]
+:csilver:00000000:0054:00000003:FFFFFFFF:Infinite Lives
+:csilver:00000000:003E:000000F0:FFFFFFFF:Infinite Time
+:csilver:00000000:003C:00000001:FFFFFFFF:Invincibility
+:csilver:00000000:1107:000000ED:FFFFFFFF:Flickering OFF
+:csilver:00000000:0014:00000000:00000010:Rapid Fire
+:csilver:00000000:0C1D:00000001:FFFFFFFF:Always have Key
+:csilver:00000000:0C16:00000030:FFFFFFFF:Always have Sword
+:csilver:00000000:0C15:00000080:FFFFFFFF:Always have Hyper Sword
+:csilver:00000000:0C18:00000030:FFFFFFFF:Always have Boots
+:csilver:00000000:0C17:00000080:FFFFFFFF:Always have Hyper Boots
+:csilver:00000000:0C1A:00000030:FFFFFFFF:Always have Invicible Potion
+:csilver:00000000:0C1B:00000030:FFFFFFFF:Always have Clock
+:csilver:00000000:0C54:00000001:FFFFFFFF:Always Magic Power Level 1
+:csilver:00000000:0C54:00000002:FFFFFFFF:Always Magic Power Level 2
+:csilver:00000000:0C54:00000003:FFFFFFFF:Always Magic Power Level 3
+:csilver:00000000:0C54:00000004:FFFFFFFF:Always Magic Power Level 4
+:csilver:00000000:0C54:00000005:FFFFFFFF:Always Magic Power Level 5
+:csilver:00000000:0C54:00000006:FFFFFFFF:Always Magic Power Level 6
+:csilver:00000001:0C1D:00000001:FFFFFFFF:Get Key Now!
+:csilver:00000001:0C16:00000030:FFFFFFFF:Get Sword Now!
+:csilver:00000001:0C15:00000080:FFFFFFFF:Get Hyper Sword Now!
+:csilver:00000001:0C18:00000030:FFFFFFFF:Get Boots Now!
+:csilver:00000001:0C17:00000080:FFFFFFFF:Get Hyper Boots Now!
+:csilver:00000001:0C1A:00000030:FFFFFFFF:Get Invicible Potion Now!
+:csilver:00000001:0C1B:00000030:FFFFFFFF:Get Clock Now!
+:csilver:00000001:0C54:00000001:FFFFFFFF:Get Magic Power Level 1 Now!
+:csilver:00000001:0C54:00000002:FFFFFFFF:Get Magic Power Level 2 Now!
+:csilver:00000001:0C54:00000003:FFFFFFFF:Get Magic Power Level 3 Now!
+:csilver:00000001:0C54:00000004:FFFFFFFF:Get Magic Power Level 4 Now!
+:csilver:00000001:0C54:00000005:FFFFFFFF:Get Magic Power Level 5 Now!
+:csilver:00000001:0C54:00000006:FFFFFFFF:Get Magic Power Level 6 Now!
+:csilver:00000001:0C1F:00000001:FFFFFFFF:Get CAPTAIN SILVER Now!
+:csilver:00010001:0C20:0000003F:FFFFFFFF:Get CAPTAIN SILVER Now! (2/3)
+:csilver:00010001:0C21:0000003F:FFFFFFFF:Get CAPTAIN SILVER Now! (3/3)
+:csilver:00000001:0C1F:00000001:00000001:Get letter - C  Now!
+:csilver:00000001:0C20:00000020:00000020:Get letter - A (first) Now!
+:csilver:00000001:0C20:00000010:00000010:Get letter - P Now!
+:csilver:00000001:0C20:00000008:00000008:Get letter - T Now!
+:csilver:00000001:0C20:00000004:00000004:Get letter - A (second) Now!
+:csilver:00000001:0C20:00000002:00000002:Get letter - I (first) Now!
+:csilver:00000001:0C20:00000001:00000001:Get letter - N Now!
+:csilver:00000001:0C21:00000020:00000020:Get letter - S Now!
+:csilver:00000001:0C21:00000010:00000010:Get letter - I (second) Now!
+:csilver:00000001:0C21:00000008:00000008:Get letter - L Now!
+:csilver:00000001:0C21:00000004:00000004:Get letter - V Now!
+:csilver:00000001:0C21:00000002:00000002:Get letter - E Now!
+:csilver:00000001:0C21:00000001:00000001:Get letter - R Now!
+:csilver:00000000:0000:00000099:FFFFFFFF:Infinite Gold
+:csilver:00010000:0001:00000099:FFFFFFFF:Infinite Gold (2/3)
+:csilver:00010000:0002:00000099:FFFFFFFF:Infinite Gold (3/3)
+:csilver:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
+:csilver:60000000:0000:00000000:00000000:[ you've 1st inserted a credit]
+:csilver:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
+:csilver:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
+:csilver:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
+:csilver:20A10000:E16D:00F61801:FFFFFFFF:Sound Test (02/13):ldb $1801
+:csilver:20B10000:E170:D1012723:FFFFFFFF:Sound Test (03/13):cmpb $01 / beq $E197
+:csilver:20B10000:E174:C1FE270E:FFFFFFFF:Sound Test (04/13):cmpb #$FE / beq $E186
+:csilver:20B10000:E178:C1FD270E:FFFFFFFF:Sound Test (05/13):cmpb #$FD / beq $E18A
+:csilver:20B10000:E17C:C1DF270E:FFFFFFFF:Sound Test (06/13):cmpb #$DF / beq $E18E
+:csilver:20B10000:E180:C1EF270E:FFFFFFFF:Sound Test (07/13):cmpb #$EF / beq $E192
+:csilver:20B10000:E184:20110C00:FFFFFFFF:Sound Test (08/13):bra $E197 / inc $00
+:csilver:20B10000:E188:200D0A00:FFFFFFFF:Sound Test (09/13):bra $E197 / dec $00
+:csilver:20B10000:E18C:20098627:FFFFFFFF:Sound Test (10/13):bra $E197 / lda #$27
+:csilver:20B10000:E190:20029600:FFFFFFFF:Sound Test (11/13):bra $E194 / lda $00
+:csilver:20A10000:E194:00B7180C:FFFFFFFF:Sound Test (12/13):sta $180C
+:csilver:20B10000:E197:D70120D2:FFFFFFFF:Sound Test (13/13):stb $01 / bra $1801
+
 ; [ Cyvern - The Dragon Weapons (US) ]
 :cyvern:00000000:0604D50B:00000009:FFFFFFFF:Infinite Lives PL1
 :cyvern:00000000:0604D507:00000008:FFFFFFFF:Infinite Bombs PL1
@@ -30863,75 +30932,6 @@
 :cshootert:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :cshootert:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :cshootert:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Captain Silver (Japan) ]
-:csilver:00000000:0054:00000003:FFFFFFFF:Infinite Lives
-:csilver:00000000:003E:000000F0:FFFFFFFF:Infinite Time
-:csilver:00000000:003C:00000001:FFFFFFFF:Invincibility
-:csilver:00000000:1107:000000ED:FFFFFFFF:Flickering OFF
-:csilver:00000000:0014:00000000:00000010:Rapid Fire
-:csilver:00000000:0C1D:00000001:FFFFFFFF:Always have Key
-:csilver:00000000:0C16:00000030:FFFFFFFF:Always have Sword
-:csilver:00000000:0C15:00000080:FFFFFFFF:Always have Hyper Sword
-:csilver:00000000:0C18:00000030:FFFFFFFF:Always have Boots
-:csilver:00000000:0C17:00000080:FFFFFFFF:Always have Hyper Boots
-:csilver:00000000:0C1A:00000030:FFFFFFFF:Always have Invicible Potion
-:csilver:00000000:0C1B:00000030:FFFFFFFF:Always have Clock
-:csilver:00000000:0C54:00000001:FFFFFFFF:Always Magic Power Level 1
-:csilver:00000000:0C54:00000002:FFFFFFFF:Always Magic Power Level 2
-:csilver:00000000:0C54:00000003:FFFFFFFF:Always Magic Power Level 3
-:csilver:00000000:0C54:00000004:FFFFFFFF:Always Magic Power Level 4
-:csilver:00000000:0C54:00000005:FFFFFFFF:Always Magic Power Level 5
-:csilver:00000000:0C54:00000006:FFFFFFFF:Always Magic Power Level 6
-:csilver:00000001:0C1D:00000001:FFFFFFFF:Get Key Now!
-:csilver:00000001:0C16:00000030:FFFFFFFF:Get Sword Now!
-:csilver:00000001:0C15:00000080:FFFFFFFF:Get Hyper Sword Now!
-:csilver:00000001:0C18:00000030:FFFFFFFF:Get Boots Now!
-:csilver:00000001:0C17:00000080:FFFFFFFF:Get Hyper Boots Now!
-:csilver:00000001:0C1A:00000030:FFFFFFFF:Get Invicible Potion Now!
-:csilver:00000001:0C1B:00000030:FFFFFFFF:Get Clock Now!
-:csilver:00000001:0C54:00000001:FFFFFFFF:Get Magic Power Level 1 Now!
-:csilver:00000001:0C54:00000002:FFFFFFFF:Get Magic Power Level 2 Now!
-:csilver:00000001:0C54:00000003:FFFFFFFF:Get Magic Power Level 3 Now!
-:csilver:00000001:0C54:00000004:FFFFFFFF:Get Magic Power Level 4 Now!
-:csilver:00000001:0C54:00000005:FFFFFFFF:Get Magic Power Level 5 Now!
-:csilver:00000001:0C54:00000006:FFFFFFFF:Get Magic Power Level 6 Now!
-:csilver:00000001:0C1F:00000001:FFFFFFFF:Get CAPTAIN SILVER Now!
-:csilver:00010001:0C20:0000003F:FFFFFFFF:Get CAPTAIN SILVER Now! (2/3)
-:csilver:00010001:0C21:0000003F:FFFFFFFF:Get CAPTAIN SILVER Now! (3/3)
-:csilver:00000001:0C1F:00000001:00000001:Get letter - C  Now!
-:csilver:00000001:0C20:00000020:00000020:Get letter - A (first) Now!
-:csilver:00000001:0C20:00000010:00000010:Get letter - P Now!
-:csilver:00000001:0C20:00000008:00000008:Get letter - T Now!
-:csilver:00000001:0C20:00000004:00000004:Get letter - A (second) Now!
-:csilver:00000001:0C20:00000002:00000002:Get letter - I (first) Now!
-:csilver:00000001:0C20:00000001:00000001:Get letter - N Now!
-:csilver:00000001:0C21:00000020:00000020:Get letter - S Now!
-:csilver:00000001:0C21:00000010:00000010:Get letter - I (second) Now!
-:csilver:00000001:0C21:00000008:00000008:Get letter - L Now!
-:csilver:00000001:0C21:00000004:00000004:Get letter - V Now!
-:csilver:00000001:0C21:00000002:00000002:Get letter - E Now!
-:csilver:00000001:0C21:00000001:00000001:Get letter - R Now!
-:csilver:00000000:0000:00000099:FFFFFFFF:Infinite Gold
-:csilver:00010000:0001:00000099:FFFFFFFF:Infinite Gold (2/3)
-:csilver:00010000:0002:00000099:FFFFFFFF:Infinite Gold (3/3)
-:csilver:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
-:csilver:60000000:0000:00000000:00000000:[ you've 1st inserted a credit]
-:csilver:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
-:csilver:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
-:csilver:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
-:csilver:20A10000:E16D:00F61801:FFFFFFFF:Sound Test (02/13):ldb $1801
-:csilver:20B10000:E170:D1012723:FFFFFFFF:Sound Test (03/13):cmpb $01 / beq $E197
-:csilver:20B10000:E174:C1FE270E:FFFFFFFF:Sound Test (04/13):cmpb #$FE / beq $E186
-:csilver:20B10000:E178:C1FD270E:FFFFFFFF:Sound Test (05/13):cmpb #$FD / beq $E18A
-:csilver:20B10000:E17C:C1DF270E:FFFFFFFF:Sound Test (06/13):cmpb #$DF / beq $E18E
-:csilver:20B10000:E180:C1EF270E:FFFFFFFF:Sound Test (07/13):cmpb #$EF / beq $E192
-:csilver:20B10000:E184:20110C00:FFFFFFFF:Sound Test (08/13):bra $E197 / inc $00
-:csilver:20B10000:E188:200D0A00:FFFFFFFF:Sound Test (09/13):bra $E197 / dec $00
-:csilver:20B10000:E18C:20098627:FFFFFFFF:Sound Test (10/13):bra $E197 / lda #$27
-:csilver:20B10000:E190:20029600:FFFFFFFF:Sound Test (11/13):bra $E194 / lda $00
-:csilver:20A10000:E194:00B7180C:FFFFFFFF:Sound Test (12/13):sta $180C
-:csilver:20B10000:E197:D70120D2:FFFFFFFF:Sound Test (13/13):stb $01 / bra $1801
 
 ; [ Champion Skill (with Ability) ]
 :csk227it:00000000:F6A8:00000028:FFFFFFFF:Play freely 100 points:You must have points left
