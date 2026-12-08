@@ -8600,6 +8600,7 @@ const game_driver * const drivers[] =
 	DRIVER( vroulet )	/* (c) 1989 World Game */
 	DRIVER( rcasino )	/* (c) 1984 Dyna Electronics */
 	DRIVER( cmv823 )	/* (c) 198? Corsica */
+	DRIVER( cmv801 )	/* (c) 198? Corsica */
 	DRIVER( smotor )
 	DRIVER( pokerout )
 	DRIVER( ampoker2 )	/* (c) 198? Novomatic */

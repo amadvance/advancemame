@@ -372,6 +372,32 @@ MACHINE_DRIVER_END
 
 ROM_START( cmv823 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
+	ROM_LOAD( "sub-pcb.bin", 0x4000, 0x4000, CRC(0dae1586) SHA1(0e217fdd54b5855ef8a8543d1af861f577f8e0d3) )	/* encrypted */
+	ROM_CONTINUE(            0x0000, 0x4000 )
+	ROM_CONTINUE(            0x8000, 0x8000 )
+
+	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "m5.256",   0x00000, 0x8000, CRC(19cc1d67) SHA1(47487f9362bfb36a32100ed772960628844462bf) )
+	ROM_LOAD( "m6.256",   0x08000, 0x8000, CRC(63b3df4e) SHA1(9bacd23da598805ec18ec5ad15cab95d71eb9262) )
+	ROM_LOAD( "m7.256",   0x10000, 0x8000, CRC(e39fff9c) SHA1(22fdc517fa478441622c6245cecb5728c5595757) )
+
+	ROM_REGION( 0x8000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "m1.64",     0x0000, 0x2000, CRC(6dfcb188) SHA1(22430429c798954d9d979e62699b58feae7fdbf4) )
+	ROM_LOAD( "m2.64",     0x2000, 0x2000, CRC(9678ead2) SHA1(e80aefa98b2363fe9e6b2415762695ace272e4d3) )
+	ROM_LOAD( "m3.64",     0x4000, 0x2000, CRC(8607ffd9) SHA1(9bc94715554aa2473ae2ed249a47f29c7886b3dc) )
+	ROM_LOAD( "m4.64",     0x6000, 0x2000, CRC(c32367be) SHA1(ff217021b9c58e23b2226f8b0a7f5da966225715) )
+
+	ROM_REGION( 0x10000, REGION_USER1, 0 )	/* taken from other set, was missing in this dump */
+	ROM_LOAD( "27512.u53",  0x0000, 0x10000, CRC(e92443d3) SHA1(4b6ca4521841610054165f085ae05510e77af191) )
+
+	ROM_REGION( 0x300, REGION_PROMS, 0 )
+	ROM_LOAD( "prom1.287", 0x0000, 0x0100, CRC(50ec383b) SHA1(ae95b92bd3946b40134bcdc22708d5c6b0f4c23e) )
+	ROM_LOAD( "prom2.287", 0x0100, 0x0100, CRC(0489b760) SHA1(78f8632b17a76335183c5c204cdec856988368b0) )
+	ROM_LOAD( "prom3.287", 0x0200, 0x0100, CRC(21eb5b19) SHA1(9b8425bdb97f11f4855c998c7792c3291fd07470) )
+ROM_END
+
+ROM_START( cmv801 )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "prg512",   0x0000, 0x10000, CRC(2f6e3fe9) SHA1(c5ffa51478a0dc2d8ff6a0f286cfb461011bb55d) )
 
 	ROM_REGION( 0x18000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -391,4 +417,51 @@ ROM_START( cmv823 )
 	ROM_LOAD( "prom3.287", 0x0200, 0x0100, CRC(21eb5b19) SHA1(9b8425bdb97f11f4855c998c7792c3291fd07470) )
 ROM_END
 
-GAME( 198?, cmv823, 0, cmv801, cmv801, 0, ROT0, "Corsica", "Cherry Master (ED-96, Corsica CM v8.23)", GAME_IMPERFECT_GRAPHICS | GAME_WRONG_COLORS|GAME_NOT_WORKING )
+/* swap two blocks of 16 bytes */
+static void cmv823_swap16(UINT8 *a, UINT8 *b)
+{
+	int i;
+
+	for (i = 0; i < 16; ++i)
+	{
+		UINT8 t = a[i];
+		a[i] = b[i];
+		b[i] = t;
+	}
+}
+
+/* the program ROM of the sub PCB is encrypted, except the 0x8000-0xbfff range */
+static DRIVER_INIT( cmv823 )
+{
+	UINT8 *rom = memory_region(REGION_CPU1);
+	int i;
+
+	for (i = 0; i < 0x10000; i += 0x100)
+	{
+		if ((i & 0xc000) != 0x8000)
+		{
+			cmv823_swap16(&rom[i + 0x30], &rom[i + 0x10]);
+			cmv823_swap16(&rom[i + 0x20], &rom[i + 0x30]);
+			cmv823_swap16(&rom[i + 0x20], &rom[i + 0x00]);
+			cmv823_swap16(&rom[i + 0x60], &rom[i + 0x50]);
+			cmv823_swap16(&rom[i + 0x80], &rom[i + 0xb0]);
+			cmv823_swap16(&rom[i + 0xd0], &rom[i + 0xf0]);
+			cmv823_swap16(&rom[i + 0xc0], &rom[i + 0xd0]);
+			cmv823_swap16(&rom[i + 0xc0], &rom[i + 0xe0]);
+		}
+	}
+
+	for (i = 0; i < 0x10000; ++i)
+	{
+		if ((i & 0xc000) != 0x8000)
+		{
+			if ((i & 0x10) == 0)
+				rom[i] = (rom[i] & 0x08) ? BITSWAP8(rom[i] ^ 0x33, 5, 1, 2, 0, 3, 6, 7, 4) : BITSWAP8(rom[i] ^ 0xa6, 6, 4, 7, 2, 3, 5, 0, 1);
+			else
+				rom[i] = (rom[i] & 0x80) ? BITSWAP8(rom[i] ^ 0x2b, 7, 3, 6, 1, 2, 0, 4, 5) : BITSWAP8(rom[i] ^ 0x51, 7, 5, 0, 3, 4, 1, 6, 2);
+		}
+	}
+}
+
+GAME( 198?, cmv823, 0, cmv801, cmv801, cmv823, ROT0, "Corsica", "Cherry Master (ED-96, Corsica CM v8.23)", GAME_IMPERFECT_GRAPHICS | GAME_WRONG_COLORS|GAME_NOT_WORKING )
+GAME( 198?, cmv801, cmv823, cmv801, cmv801, 0, ROT0, "Corsica", "Cherry Master (ED-96, Corsica CM v8.01)", GAME_IMPERFECT_GRAPHICS | GAME_WRONG_COLORS|GAME_NOT_WORKING )
