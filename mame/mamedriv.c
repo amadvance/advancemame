@@ -5329,6 +5329,7 @@ const game_driver * const drivers[] =
 	DRIVER( hangplt )	/* GX685 (c)1997 */
 	DRIVER( hangpltu )	/* GX685 (c)1997 */
 	DRIVER( nbapbp )	/* GX778 (c)1998 */
+	DRIVER( nbaatwa )	/* GX778 (c)1998 */
 	DRIVER( gradius4 )	/* GX837 (c)1999 */
 	DRIVER( sscope )	/* GX830 (c)1999 */
 	DRIVER( sscopeab )	/* GX830 (c)1999 */
