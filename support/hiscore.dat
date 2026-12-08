@@ -1842,7 +1842,7 @@ sbagmans:
 0:6217:50:00:10
 
 ;********Last Fortress - Toride (German)
-lastforg:
+lastfortg:
 0:c0db1a:0a:01:64
 
 ;Mille Miglia 2: Great 1000 Miles Rally (95/05/24) & (95/04/04)
@@ -9015,7 +9015,7 @@ rtypeleo:
 
 ;*********metro.c (last fortress - toride / erotic)
 lastfort:
-lastfero:
+lastforte:
 0:40db1a:0a:01:64
 
 ;********m97.c

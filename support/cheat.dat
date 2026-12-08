@@ -95147,14 +95147,14 @@
 :lastduel:00000001:FF89F6:00000006:FFFFFFFF:Get Shotgun Now! PL2
 :lastduel:00000001:FF89F6:00000008:FFFFFFFF:Get Flame Now! PL2
 
-; [ Last Fortress - Toride (Erotic) ]
-:lastfero:00000000:40D844:00000063:FFFFFFFF:Infinite Credits
-:lastfero:00000001:40C008:00000001:FFFFFFFF:Finish this level Now!
-:lastfero:00010001:40C009:00000008:FFFFFFFF:Finish this level Now! (2/3)
-:lastfero:00010001:40C018:00000007:FFFFFFFF:Finish this level Now! (3/3)
-:lastfero:00000000:40C107:00000025:FFFFFFFF:Next Tile always Help
-:lastfero:000000A2:40C015:00000070:FFFFFFFF:Infinite Time PL1
-:lastfero:000000A2:40C017:00000070:FFFFFFFF:Infinite Time PL2
+; [ Last Fortress - Toride (China, Rev C) ]
+:lastforte:00000000:40D844:00000063:FFFFFFFF:Infinite Credits
+:lastforte:00000001:40C008:00000001:FFFFFFFF:Finish this level Now!
+:lastforte:00010001:40C009:00000008:FFFFFFFF:Finish this level Now! (2/3)
+:lastforte:00010001:40C018:00000007:FFFFFFFF:Finish this level Now! (3/3)
+:lastforte:00000000:40C107:00000025:FFFFFFFF:Next Tile always Help
+:lastforte:000000A2:40C015:00000070:FFFFFFFF:Infinite Time PL1
+:lastforte:000000A2:40C017:00000070:FFFFFFFF:Infinite Time PL2
 
 ; [ Last Fighting ]
 :lastfght:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -95166,16 +95166,16 @@
 :lastfght:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :lastfght:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Last Fortress - Toride (German) ]
-:lastforg:00000000:C0D844:00000063:FFFFFFFF:Infinite Credits
-:lastforg:00000001:C0C008:00000001:FFFFFFFF:Finish this level Now!
-:lastforg:00010001:C0C009:00000008:FFFFFFFF:Finish this level Now! (2/3)
-:lastforg:00010001:C0C018:00000007:FFFFFFFF:Finish this level Now! (3/3)
-:lastforg:00000000:C0C107:00000025:FFFFFFFF:Next Tile always Help
-:lastforg:000000A2:C0C015:00000070:FFFFFFFF:Infinite Time PL1
-:lastforg:000000A2:C0C017:00000070:FFFFFFFF:Infinite Time PL2
+; [ Last Fortress - Toride: Mah-jong (Germany) ]
+:lastfortg:00000000:C0D844:00000063:FFFFFFFF:Infinite Credits
+:lastfortg:00000001:C0C008:00000001:FFFFFFFF:Finish this level Now!
+:lastfortg:00010001:C0C009:00000008:FFFFFFFF:Finish this level Now! (2/3)
+:lastfortg:00010001:C0C018:00000007:FFFFFFFF:Finish this level Now! (3/3)
+:lastfortg:00000000:C0C107:00000025:FFFFFFFF:Next Tile always Help
+:lastfortg:000000A2:C0C015:00000070:FFFFFFFF:Infinite Time PL1
+:lastfortg:000000A2:C0C017:00000070:FFFFFFFF:Infinite Time PL2
 
-; [ Last Fortress - Toride ]
+; [ Last Fortress - Toride (Japan, VG420 PCB) ]
 :lastfort:00000000:40D844:00000063:FFFFFFFF:Infinite Credits
 :lastfort:00000001:40C008:00000001:FFFFFFFF:Finish this level Now!
 :lastfort:00010001:40C009:00000008:FFFFFFFF:Finish this level Now! (2/3)
@@ -204030,7 +204030,7 @@
 ;lastbrnj=lastbrnx   (unchecked relationship)
 ;lastday=lastdaya
 ;lastduel=lastduelo=lastduelb
-;lastfero=lastfort~lastforg
+;lastforte=lastfort~lastfortg
 ;lastmiss=lastmisnj=lastmisnu5
 ;lazarian~=laserbat (most locations different & lazarian doesn't need rapid fire)
 ;lazercmd~minferno
