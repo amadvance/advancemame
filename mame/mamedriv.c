@@ -5236,8 +5236,8 @@ const game_driver * const drivers[] =
 	DRIVER( bucky )		/* GX173 (c) 1992 (World) */
 	DRIVER( buckyua )	/* GX173 (c) 1992 (US) */
 	DRIVER( gaiapols )	/* GX123 (c) 1993 (Europe) */
-	DRIVER( gaiapolu )	/* GX123 (c) 1993 (US) */
-	DRIVER( gaiapolj )	/* GX123 (c) 1993 (Japan) */
+	DRIVER( gaiapolsu )	/* GX123 (c) 1993 (US) */
+	DRIVER( gaiapolsj )	/* GX123 (c) 1993 (Japan) */
 	DRIVER( mystwarr )	/* GX128 (c) 1993 (World) */
 	DRIVER( mystwaru )	/* GX128 (c) 1993 (US) */
 	DRIVER( viostorm )	/* GX168 (c) 1993 (Europe) */
