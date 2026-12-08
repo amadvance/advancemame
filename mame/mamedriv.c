@@ -6947,7 +6947,7 @@ const game_driver * const drivers[] =
 	DRIVER( scudhamm )	/* (c) 1994 Jaleco */
 	DRIVER( scudhamma )	/* (c) 1994 Jaleco */
 	DRIVER( tetrisp2 )	/* (c) 1997 Jaleco */
-	DRIVER( teplus2j )	/* (c) 1997 Jaleco */
+	DRIVER( tetrisp2j )	/* (c) 1997 Jaleco */
 	DRIVER( stepstag )	/* (c) 1999 Jaleco */
 	DRIVER( rockn )		/* (c) 1999 Jaleco */
 	DRIVER( rockna )	/* (c) 1999 Jaleco */
