@@ -50400,7 +50400,7 @@
 :dkongjo:00000701:6229:000000FF:FFFFFFFF:Select current round
 :dkongjo:00000703:6229:000000FF:FFFFFFFF:Select next round
 
-; [ Donkey Kong (Japan set 3) (bad dump?) ]
+; [ Donkey Kong (Japan set 3) ]
 :dkongjo1:00000000:6001:00000090:FFFFFFFF:Infinite Credits
 :dkongjo1:00000000:6228:00000006:FFFFFFFF:Infinite Lives
 :dkongjo1:20800000:19C9:000000C9:FFFFFFFF:Invincibility
@@ -50422,25 +50422,25 @@
 :dkongjo1:00000703:6229:000000FF:FFFFFFFF:Select next round
 
 ; [ Donkey Kong (Japan set 1) ]
-:dkongjp:00000000:6001:00000090:FFFFFFFF:Infinite Credits
-:dkongjp:00000000:6228:00000006:FFFFFFFF:Infinite Lives
-:dkongjp:20800000:19C9:000000C9:FFFFFFFF:Invincibility
-:dkongjp:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
-:dkongjp:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
-:dkongjp:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
-:dkongjp:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
-:dkongjp:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
-:dkongjp:00000000:65A0:00000000:FFFFFFFF:No pies on factory
-:dkongjp:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
-:dkongjp:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
-:dkongjp:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
-:dkongjp:00000000:6215:00000001:FFFFFFFF:Always climb
-:dkongjp:00000001:6215:00000000:FFFFFFFF:Deactivate climb
-:dkongjp:00000000:6217:00000001:FFFFFFFF:Hammer
-:dkongjp:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
-:dkongjp:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
-:dkongjp:00000701:6229:000000FF:FFFFFFFF:Select current round
-:dkongjp:00000703:6229:000000FF:FFFFFFFF:Select next round
+:dkongj:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:dkongj:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:dkongj:20800000:19C9:000000C9:FFFFFFFF:Invincibility
+:dkongj:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
+:dkongj:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:dkongj:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+:dkongj:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
+:dkongj:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
+:dkongj:00000000:65A0:00000000:FFFFFFFF:No pies on factory
+:dkongj:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
+:dkongj:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
+:dkongj:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
+:dkongj:00000000:6215:00000001:FFFFFFFF:Always climb
+:dkongj:00000001:6215:00000000:FFFFFFFF:Deactivate climb
+:dkongj:00000000:6217:00000001:FFFFFFFF:Hammer
+:dkongj:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
+:dkongj:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
+:dkongj:00000701:6229:000000FF:FFFFFFFF:Select current round
+:dkongj:00000703:6229:000000FF:FFFFFFFF:Select next round
 
 ; [ Donkey Kong Junior (US) ]
 :dkongjr:00000000:6001:00000090:FFFFFFFF:Infinite Credits
@@ -203495,7 +203495,7 @@
 ;bestleag=bigstrik=bigstrkb
 ;bigbang=tdragon2=tdragon2a~=rapheroa
 ;bonuscrd=bigdeal=bigdealb (unchecked relationship)
-;bigkong=ckong=ckongpt2=ckongpt2a=ckongalc=ckongpt2b=ckongpt2jeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
+;bigkong=ckong=ckongpt2=ckongpt2a=ckongalc=ckongpt2b=ckongpt2jeu=ckongo=ckongs=dkong=dkongj=dkongjo=dkongjo1=dkongo=monkeyd
 ;bigprowr=tagteam
 ;bigrun~=cischeat
 ;bijokkog=bijokkoy
