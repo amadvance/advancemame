@@ -4144,6 +4144,17 @@
 :gunbustr:00010000:20060B:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
 :gunbustr:00000000:200677:00000002:FFFFFFFF:Invincibility PL2
 
+; [ Hatris (US) ]
+:hatris:00000000:8211:00000009:FFFFFFFF:Infinite Credits
+:hatris:00000001:827D:000000FF:FFFFFFFF:Activate Sale Now! PL1
+:hatris:00000000:8272:00000080:FFFFFFFF:Infinite Sale PL1
+:hatris:00000000:860A:00000009:FFFFFFFF:Infinite Sale Time PL1
+:hatris:00000000:8274:0000000E:FFFFFFFF:Always have lowest speed PL1
+:hatris:00000001:82CD:000000FF:FFFFFFFF:Activate Sale Now! PL2
+:hatris:00000000:82C2:00000080:FFFFFFFF:Infinite Sale PL2
+:hatris:00000000:862A:00000009:FFFFFFFF:Infinite Sale Time PL2
+:hatris:00000000:82C4:0000000E:FFFFFFFF:Always have lowest speed PL2
+
 ; [ Heavy Barrel (World) ]
 :hbarrel:00000000:FF8032:00000080:FFFFFFFF:Invincibility PL1
 :hbarrel:00000000:FF8033:00000080:FFFFFFFF:Super Invincibility PL1
@@ -58286,17 +58297,6 @@
 :hatena:00000000:F061:0000000A:FFFFFFFF:Infinite  questions
 :hatena:000000E6:FB62:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 :hatena:00000001:F068:00000008:FFFFFFFF:Good answer ends quiz Now!
-
-; [ Hatris (Japan) ]
-:hatris:00000000:8211:00000009:FFFFFFFF:Infinite Credits
-:hatris:00000001:827D:000000FF:FFFFFFFF:Activate Sale Now! PL1
-:hatris:00000000:8272:00000080:FFFFFFFF:Infinite Sale PL1
-:hatris:00000000:860A:00000009:FFFFFFFF:Infinite Sale Time PL1
-:hatris:00000000:8274:0000000E:FFFFFFFF:Always have lowest speed PL1
-:hatris:00000001:82CD:000000FF:FFFFFFFF:Activate Sale Now! PL2
-:hatris:00000000:82C2:00000080:FFFFFFFF:Infinite Sale PL2
-:hatris:00000000:862A:00000009:FFFFFFFF:Infinite Sale Time PL2
-:hatris:00000000:82C4:0000000E:FFFFFFFF:Always have lowest speed PL2
 
 ; [ Hat Trick ]
 :hattrick:00000000:009A:000000FF:FFFFFFFF:Infinite Time
