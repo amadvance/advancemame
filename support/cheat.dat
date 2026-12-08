@@ -64683,60 +64683,60 @@
 :hangplt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Hard Drivin' (cockpit, British, rev 5) ]
-:harddrb5:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
-:harddrb5:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
-:harddrb5:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
-:harddrb5:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
+:harddrivb5:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
+:harddrivb5:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
+:harddrivb5:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
+:harddrivb5:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
 
 ; [ Hard Drivin' (cockpit, British, rev 6) ]
-:harddrb6:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
-:harddrb6:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
-:harddrb6:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
-:harddrb6:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
+:harddrivb6:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
+:harddrivb6:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
+:harddrivb6:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
+:harddrivb6:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
 
 ; [ Hard Drivin' (compact, rev 1) ]
-:harddrc1:00000000:FFF71C:00000019:FFFFFFFF:Infinite Credits
-:harddrc1:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
-:harddrc1:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
-:harddrc1:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
+:harddrivc1:00000000:FFF71C:00000019:FFFFFFFF:Infinite Credits
+:harddrivc1:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
+:harddrivc1:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
+:harddrivc1:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
 
 ; [ Hard Drivin' (compact, British, rev 2) ]
-:harddrcb:00000000:FFF71C:00000019:FFFFFFFF:Infinite Credits
-:harddrcb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrcb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivcb:00000000:FFF71C:00000019:FFFFFFFF:Infinite Credits
+:harddrivcb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivcb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (compact, German, rev 2) ]
-:harddrcg:00000000:FFF71C:00000019:FFFFFFFF:Infinite Credits
-:harddrcg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrcg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivcg:00000000:FFF71C:00000019:FFFFFFFF:Infinite Credits
+:harddrivcg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivcg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, German, rev 4) ]
-:harddrg4:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
-:harddrg4:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
-:harddrg4:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
-:harddrg4:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
+:harddrivg4:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
+:harddrivg4:00000000:FF9824:000000FF:FFFFFFFF:Infinite Time:Note that you may have to shut the cheats off after you wipe out so you can Game Over (there are some cases where you can't go anywhere without falling into oblivion after a crash).
+:harddrivg4:00010000:FF9830:000000FF:FFFFFFFF:Infinite Time (2/3)
+:harddrivg4:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
 
 ; [ Hard Drivin' (cockpit, rev 7) ]
 :harddriv:00000000:FFF768:00000019:FFFFFFFF:Infinite Credits
@@ -64745,124 +64745,124 @@
 :harddriv:00010000:FF9831:000000FF:FFFFFFFF:Infinite Time (3/3)
 
 ; [ Hard Drivin' (cockpit, Japan, rev 6) ]
-:harddrj6:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrj6:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivj6:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, rev 1) ]
-:harddrv1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrv1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddriv1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, rev 2) ]
-:harddrv2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrv2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddriv2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, rev 3) ]
-:harddrv3:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrv3:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddriv3:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, British, rev 7) ]
-:harddrvb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrvb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (compact, rev 2) ]
-:harddrvc:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrvc:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivc:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, German, rev 7) ]
-:harddrvg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrvg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivg:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Drivin' (cockpit, Japan, rev 7) ]
-:harddrvj:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:harddrvj:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:harddrivj:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Hard Dunk (Japan) ]
 :harddunkj:00000000:20FC44:00000009:FFFFFFFF:Infinite Credits
@@ -203913,7 +203913,7 @@
 ;halleycj=halleys=halleysc
 ;hanamai~hnkochou
 ;hangon=shangonle=shangon=shangon1=shangon2=shangon3!shangupb
-;harddrb5=harddrb6~harddrc1~strtdriv
+;harddrivb5=harddrivb6~harddrivc1~strtdriv
 ;harddunkj=harddunk
 ;hardhead=hardhedb=pop_hh
 ;hardyard=hardyard10
