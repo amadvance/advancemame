@@ -72131,7 +72131,7 @@ You also get a time bonus of 10 x the remaining seconds added to your score.
 $end
 
 
-$info=frogger,frogseg1,frogseg2,froggrmc,frogf,
+$info=frogger,froggers1,froggers2,froggermc,frogf,
 $bio
 
 Frogger (c) 06/1981 Konami.

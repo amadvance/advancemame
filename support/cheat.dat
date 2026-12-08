@@ -56048,7 +56048,7 @@
 :friskyta:00000000:7857:00000007:FFFFFFFF:Infinite Lives PL2
 :friskyta:20900000:000A:00000011:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
-; [ Frogger (Falcon bootleg) ]
+; [ Frog (Falcon bootleg) ]
 :frogf:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
 :frogf:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
 :frogf:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
@@ -56056,7 +56056,7 @@
 :frogf:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
 :frogf:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Frog (Galaxian hardware) ]
+; [ Frog (bootleg on Galaxian hardware) ]
 :frogg:00000000:43DD:0000003C:FFFFFFFF:Infinite Time
 :frogg:00010000:43DE:00000060:FFFFFFFF:Infinite Time (2/2)
 :frogg:00000000:4004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
@@ -56081,31 +56081,31 @@
 :froggers:00000000:43E6:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Frogger (Moon Cresta hardware) ]
-:froggrmc:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
-:froggrmc:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
-:froggrmc:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
-:froggrmc:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
-:froggrmc:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
-:froggrmc:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
+:froggermc:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
+:froggermc:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
+:froggermc:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
+:froggermc:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
+:froggermc:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
+:froggermc:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Frogs ]
 :frogs:00000000:E431:00000009:FFFFFFFF:Infinite Time
 
-; [ Frogger (Sega set 1) ]
-:frogseg1:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
-:frogseg1:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
-:frogseg1:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
-:frogseg1:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
-:frogseg1:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
-:frogseg1:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
+; [ Frogger (Sega, set 1) ]
+:froggers1:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
+:froggers1:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
+:froggers1:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
+:froggers1:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
+:froggers1:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
+:froggers1:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Frogger (Sega set 2) ]
-:frogseg2:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
-:frogseg2:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
-:frogseg2:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
-:frogseg2:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
-:frogseg2:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
-:frogseg2:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
+; [ Frogger (Sega, set 2) ]
+:froggers2:00000000:83DD:0000003C:FFFFFFFF:Infinite Time
+:froggers2:00010000:83DE:00000060:FFFFFFFF:Infinite Time (2/2)
+:froggers2:00000000:8004:00000000:FFFFFFFF:Limited Invincibility (Buggy!)
+:froggers2:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
+:froggers2:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
+:froggers2:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Taisen Mahjong FinalRomance 4 (Japan) ]
 :fromanc4:00000000:80A028:00000027:FFFFFFFF:Infinite Money
@@ -203815,7 +203815,7 @@
 ;fpoint=fpoint1=fpointbj=fpointbl
 ;freekickb1=freekick
 ;friskyt~=friskyta
-;frogf=frogger=froggrmc=frogseg1=frogseg2~(froggers=frogg)
+;frogf=frogger=froggermc=froggers1=froggers2~(froggers=frogg)
 ;fround=froundl=hpuncher
 ;fshark=fsharkbt=hishouza=skyshark
 ;fswords=samsho3=samsho3h
