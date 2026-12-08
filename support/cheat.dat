@@ -5530,6 +5530,14 @@
 :sfj:00000000:FF86F3:00000002:FFFFFFFF:Easy Syouryuuken PL2
 :sfj:00000000:FF86F6:00000002:FFFFFFFF:Easy Hadouken PL2
 
+; [ Super Formula (Japan, set 1) ]
+:sformula:00000000:FF8935:00000063:FFFFFFFF:Infinite Credits
+:sformula:00000000:FF8B15:00000000:FFFFFFFF:Infinite Time (Time Attack)
+:sformula:00000000:FF854B:00000028:FFFFFFFF:Infinite Time (Grand Prix)
+:sformula:00000000:FF8987:00000001:FFFFFFFF:Always be in Pole Position
+:sformula:00000000:FF898E:0000007F:FFFFFFFF:Always Max Speed
+:sformula:00000001:FF898E:0000007F:FFFFFFFF:Max Speed Now!
+
 ; [ Street Fighter (prototype) ]
 :sfp:00000000:FF9440:00000009:FFFFFFFF:Infinite Time
 :sfp:20B00000:024DE2:60004A0C:FFFFFFFF:Invincibility
@@ -156937,14 +156945,6 @@
 :sfootbal:00000901:02F2:00000099:FFFFFFFF:Select Score PL1
 :sfootbal:00000901:02FA:00000099:FFFFFFFF:Select Score PL2
 
-; [ Super Formula (Japan) ]
-:sformula:00000000:FF8935:00000063:FFFFFFFF:Infinite Credits
-:sformula:00000000:FF8B15:00000000:FFFFFFFF:Infinite Time (Time Attack)
-:sformula:00000000:FF854B:00000028:FFFFFFFF:Infinite Time (Grand Prix)
-:sformula:00000000:FF8987:00000001:FFFFFFFF:Always be in Pole Position
-:sformula:00000000:FF898E:0000007F:FFFFFFFF:Always Max Speed
-:sformula:00000001:FF898E:0000007F:FFFFFFFF:Max Speed Now!
-
 ; [ Sea Fighter Poseidon ]
 :sfposeid:00000000:8415:00000040:FFFFFFFF:Infinite Fuel
 :sfposeid:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
@@ -180847,7 +180847,7 @@
 ; [ Tag Team Wrestling ]
 :tagteam:00000000:00AC:00000010:FFFFFFFF:Infinite Power
 
-; [ Tail to Nose - Great Championship ]
+; [ Tail to Nose - Great Championship / Super Formula ]
 :tail2nos:00000000:FF8935:00000063:FFFFFFFF:Infinite Credits
 :tail2nos:00000000:FF8B15:00000000:FFFFFFFF:Infinite Time (Time Attack)
 :tail2nos:00000000:FF854B:00000028:FFFFFFFF:Infinite Time (Grand Prix)
@@ -204634,7 +204634,7 @@
 ;sfex2p=sfex2pa=sfex2pj
 ;sfex=sfexa=sfexj
 ;sfexp=sfexpj=sfexpu1
-;sformula=tail2nos
+;sformula=tail2nos=tail2nosa
 ;sftm=sftm110=sftm111=sftmj112
 ;sfx=skelagon
 ;sgmast=sgmastc=sgmastj   (sgmast not working so untested)
