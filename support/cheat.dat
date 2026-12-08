@@ -31726,10 +31726,10 @@
 :cischeat:00000001:0F319B:000000FF:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
 
 ; [ City Bomber (Japan) ]
-:citybmrj:00000000:080034:00000099:FFFFFFFF:Infinite Credits
-:citybmrj:000000A2:080493:00000059:FFFFFFFF:Infinite Time
-:citybmrj:00000001:0804AD:000000A0:FFFFFFFF:Finish this Round Now!
-:citybmrj:00000000:080143:00000080:FFFFFFFF:Sound Test Timer Stop
+:citybombj:00000000:080034:00000099:FFFFFFFF:Infinite Credits
+:citybombj:000000A2:080493:00000059:FFFFFFFF:Infinite Time
+:citybombj:00000001:0804AD:000000A0:FFFFFFFF:Finish this Round Now!
+:citybombj:00000000:080143:00000080:FFFFFFFF:Sound Test Timer Stop
 
 ; [ City Bomber (World) ]
 :citybomb:00000000:080034:00000099:FFFFFFFF:Infinite Credits
@@ -203603,7 +203603,7 @@
 ;chqflag=chqflagj
 ;chukatai=chukataij=chukataiu
 ;circusc=circusc3=circuscc=circusce~=circusc4
-;citybmrj=citybomb
+;citybombj=citybomb
 ;citycon=citycona=cruisin
 ;citylove=mcitylov
 ;clapapa=clapapa2
