@@ -8361,7 +8361,7 @@ const game_driver * const drivers[] =
 	DRIVER( galgame )
 	DRIVER( flipjack )
 	DRIVER( flower )	/* (c) 1986 Komax */
-	DRIVER( flowerbl )	/* bootleg but (c) 1986 Sega/Alpha */
+	DRIVER( flowerjb )	/* bootleg but (c) 1986 Sega/Alpha */
 	DRIVER( beaminv )	/* Tekunon Kougyou */
 	DRIVER( mcatadv )	/* (c) 1993 Wintechno */
 	DRIVER( mcatadvj )	/* (c) 1993 Wintechno */
