@@ -2509,11 +2509,12 @@ const game_driver * const drivers[] =
 	DRIVER( sinvasn )	/* Europe original? */
 	DRIVER( sinvasnb )	/* bootleg */
 	DRIVER( gng )		/*  9/1985 (c) 1985 */
-	DRIVER( gnga )		/*  9/1985 (c) 1985 */
+	DRIVER( gngb )		/*  9/1985 (c) 1985 */
+	DRIVER( gngc )		/*  9/1985 (c) 1985 */
 	DRIVER( gngt )		/*  9/1985 (c) 1985 */
 	DRIVER( makaimur )	/*  9/1985 (c) 1985 */
-	DRIVER( makaimuc )	/*  9/1985 (c) 1985 */
-	DRIVER( makaimug )	/*  9/1985 (c) 1985 */
+	DRIVER( makaimurc )	/*  9/1985 (c) 1985 */
+	DRIVER( makaimurg )	/*  9/1985 (c) 1985 */
 	DRIVER( gngprincess )		/* Hack */
 	DRIVER( gngprincessa )		/* Hack */
 	DRIVER( gngprincessaenh )	/* Hack */
