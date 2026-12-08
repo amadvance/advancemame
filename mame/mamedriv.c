@@ -8491,8 +8491,8 @@ const game_driver * const drivers[] =
 	DRIVER( fmaniac2p )
 	DRIVER( fmaniac3 )	/* (c) 2002 Saero Entertainment */
 	DRIVER( promutrv )	/* (c) 1985 Enerdyne Technologies Inc */
-	DRIVER( promutra )	/* (c) 1985 Enerdyne Technologies Inc */
-	DRIVER( promutrb )	/* (c) 1985 Enerdyne Technologies Inc */
+	DRIVER( promutrva )	/* (c) 1985 Enerdyne Technologies Inc */
+	DRIVER( promutrvb )	/* (c) 1985 Enerdyne Technologies Inc */
 	DRIVER( strvmstr )	/* (c) 1986 Enerdyne Technologies Inc */
 	DRIVER( dorachan )	/* (c) 1980 Craul Denshi */
 	DRIVER( ladyfrog )	/* (c) 1990 Mondial Games */
