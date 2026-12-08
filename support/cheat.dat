@@ -5813,6 +5813,11 @@
 :safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
 :safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
 
+; [ Sauro (set 1) ]
+:sauro:00000000:E207:0000005A:FFFFFFFF:Invincibility
+:sauro:00000000:E6A7:00000003:FFFFFFFF:Infinite Lives
+:sauro:00000000:E275:00000024:FFFFFFFF:Infinite Fuel
+
 ; [ Super Bagman (version 5) ]
 :sbagman:00000000:6000:00000090:FFFFFFFF:Infinite Credits
 :sbagman:00000000:6056:00000007:FFFFFFFF:Infinite Lives
@@ -147640,11 +147645,6 @@
 ; [ Saturn ]
 :saturnzi:00000000:80EB:00000009:FFFFFFFF:Infinite Lives PL1
 :saturnzi:00000000:80EC:00000009:FFFFFFFF:Infinite Lives PL2
-
-; [ Sauro ]
-:sauro:00000000:E207:0000005A:FFFFFFFF:Invincibility
-:sauro:00000000:E6A7:00000003:FFFFFFFF:Infinite Lives
-:sauro:00000000:E275:00000024:FFFFFFFF:Infinite Fuel
 
 ; [ Savage Reign / Fu'un Mokushiroku - Kakutou Sousei ]
 :savagere:00000000:1084A8:00000059:FFFFFFFF:Infinite Time

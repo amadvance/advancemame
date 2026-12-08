@@ -7539,6 +7539,7 @@ const game_driver * const drivers[] =
 	DRIVER( speedbala )	/* (c) 1987 */
 	DRIVER( musicbal )	/* (c) 1988 Tecfri / Desystem S.A. */
 	DRIVER( sauro )		/* (c) 1987 */
+	DRIVER( sauroa )	/* (c) 1987 */
 	DRIVER( trckydoc )	/* (c) 1987 */
 	DRIVER( trckydca )	/* (c) 1987 */
 
