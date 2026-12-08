@@ -49224,29 +49224,29 @@
 :deadang:00100000:01428:00007FFF:FFFFFFFF:Infinite Ammo PL2
 
 ; [ Dead Connection (Japan) ]
-:deadconj:00000000:102911:00000065:FFFFFFFF:Infinite Time
-:deadconj:00000001:102A2F:00000000:FFFFFFFF:Finish this Round Now!
-:deadconj:00000101:102A2F:000000FF:FFFFFFFF:Select number of enemies left Now!
-:deadconj:00000000:1035E2:0000000C:FFFFFFFF:Infinite Energy PL1
-:deadconj:00000000:103612:00000003:FFFFFFFF:Invincibility PL1
-:deadconj:00000000:103607:00000000:FFFFFFFF:Always have the Automatic PL1
-:deadconj:00000000:103607:00000001:FFFFFFFF:Always have the Revolver PL1
-:deadconj:00000000:103607:00000002:FFFFFFFF:Always have the Shotgun PL1
-:deadconj:00000000:103607:00000003:FFFFFFFF:Always have the Machine Gun PL1
-:deadconj:00000001:103607:00000000:FFFFFFFF:Get the Automatic Now! PL1
-:deadconj:00000001:103607:00000001:FFFFFFFF:Get the Revolver Now! PL1
-:deadconj:00000001:103607:00000002:FFFFFFFF:Get the Shotgun Now! PL1
-:deadconj:00000001:103607:00000003:FFFFFFFF:Get the Machine Gun Now! PL1
-:deadconj:00000000:103674:0000000C:FFFFFFFF:Infinite Energy PL2
-:deadconj:00000000:1036A4:00000003:FFFFFFFF:Invincibility PL2
-:deadconj:00000000:103699:00000000:FFFFFFFF:Always have the Automatic PL2
-:deadconj:00000000:103699:00000001:FFFFFFFF:Always have the Revolver PL2
-:deadconj:00000000:103699:00000002:FFFFFFFF:Always have the Shotgun PL2
-:deadconj:00000000:103699:00000003:FFFFFFFF:Always have the Machine Gun PL2
-:deadconj:00000001:103699:00000000:FFFFFFFF:Get the Automatic Now! PL2
-:deadconj:00000001:103699:00000001:FFFFFFFF:Get the Revolver Now! PL2
-:deadconj:00000001:103699:00000002:FFFFFFFF:Get the Shotgun Now! PL2
-:deadconj:00000001:103699:00000003:FFFFFFFF:Get the Machine Gun Now! PL2
+:deadconxj:00000000:102911:00000065:FFFFFFFF:Infinite Time
+:deadconxj:00000001:102A2F:00000000:FFFFFFFF:Finish this Round Now!
+:deadconxj:00000101:102A2F:000000FF:FFFFFFFF:Select number of enemies left Now!
+:deadconxj:00000000:1035E2:0000000C:FFFFFFFF:Infinite Energy PL1
+:deadconxj:00000000:103612:00000003:FFFFFFFF:Invincibility PL1
+:deadconxj:00000000:103607:00000000:FFFFFFFF:Always have the Automatic PL1
+:deadconxj:00000000:103607:00000001:FFFFFFFF:Always have the Revolver PL1
+:deadconxj:00000000:103607:00000002:FFFFFFFF:Always have the Shotgun PL1
+:deadconxj:00000000:103607:00000003:FFFFFFFF:Always have the Machine Gun PL1
+:deadconxj:00000001:103607:00000000:FFFFFFFF:Get the Automatic Now! PL1
+:deadconxj:00000001:103607:00000001:FFFFFFFF:Get the Revolver Now! PL1
+:deadconxj:00000001:103607:00000002:FFFFFFFF:Get the Shotgun Now! PL1
+:deadconxj:00000001:103607:00000003:FFFFFFFF:Get the Machine Gun Now! PL1
+:deadconxj:00000000:103674:0000000C:FFFFFFFF:Infinite Energy PL2
+:deadconxj:00000000:1036A4:00000003:FFFFFFFF:Invincibility PL2
+:deadconxj:00000000:103699:00000000:FFFFFFFF:Always have the Automatic PL2
+:deadconxj:00000000:103699:00000001:FFFFFFFF:Always have the Revolver PL2
+:deadconxj:00000000:103699:00000002:FFFFFFFF:Always have the Shotgun PL2
+:deadconxj:00000000:103699:00000003:FFFFFFFF:Always have the Machine Gun PL2
+:deadconxj:00000001:103699:00000000:FFFFFFFF:Get the Automatic Now! PL2
+:deadconxj:00000001:103699:00000001:FFFFFFFF:Get the Revolver Now! PL2
+:deadconxj:00000001:103699:00000002:FFFFFFFF:Get the Shotgun Now! PL2
+:deadconxj:00000001:103699:00000003:FFFFFFFF:Get the Machine Gun Now! PL2
 
 ; [ Dead Connection (World) ]
 :deadconx:00000000:102911:00000065:FFFFFFFF:Infinite Time
@@ -203687,7 +203687,7 @@
 ;ddungeon=ddungeone=stoffy=stoffyu=toffy
 ;ddux=ddux1=dduxbl  (unchecked relationships)
 ;deadang~ghunters
-;deadconj=deadconx
+;deadconxj=deadconx
 ;deathbrd=mutantf=mutantfa
 ;defcmnd=startrkd=zero~=(mayday=maydaya=maydayb)~=defence~=defender~=(defendg=defendw)
 ;defense=sdi=sdib

@@ -2084,7 +2084,7 @@ const game_driver * const drivers[] =
 	DRIVER( qzchikyu )	/* D19 (c) 1991 Taito Corporation (Japan) */
 	DRIVER( yesnoj )	/* D20 (c) 1992 Taito Corporation (Japan) */
 	DRIVER( deadconx )	/* D28 (c) 1992 Taito Corporation Japan (World) */
-	DRIVER( deadconj )	/* D28 (c) 1992 Taito Corporation (Japan) */
+	DRIVER( deadconxj )	/* D28 (c) 1992 Taito Corporation (Japan) */
 	DRIVER( dinorex )	/* D39 (c) 1992 Taito Corporation Japan (World) */
 	DRIVER( dinorexj )	/* D39 (c) 1992 Taito Corporation (Japan) */
 	DRIVER( dinorexu )	/* D39 (c) 1992 Taito America Corporation (US) */
