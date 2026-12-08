@@ -7170,6 +7170,7 @@ const game_driver * const drivers[] =
 	DRIVER( galpani2t )	/* (c) 1993 Kaneko */
 	DRIVER( galpani2j )	/* (c) 1993 Kaneko */
 	DRIVER( jchan )		/* (c) 1995 Kaneko */
+	DRIVER( jchana )	/* (c) 1995 Kaneko */
 	DRIVER( jchan2 )	/* (c) 1995 Kaneko */
 	DRIVER( galpani3 )	/* (c) 1995 Kaneko */
 	DRIVER( galpani3j )	/* (c) 1995 Kaneko */
