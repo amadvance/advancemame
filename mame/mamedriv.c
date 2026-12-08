@@ -8422,7 +8422,7 @@ const game_driver * const drivers[] =
 	DRIVER( skyarmy )	/* (c) 1982 Shoei */
 	DRIVER( lethalj )	/* (c) 1996 The Game Room */
 	DRIVER( eggventr )	/* (c) 1997 The Game Room */
-	DRIVER( eggvent7 )	/* (c) 1997 The Game Room */
+	DRIVER( eggventr7 )	/* (c) 1997 The Game Room */
 	DRIVER( eggvntdx )	/* (c) 1997 The Game Room */
 	DRIVER( ripribit )	/* (c) 1997 LAI Games */
 	DRIVER( cfarm )		/* (c) 1999 LAI Games */
