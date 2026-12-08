@@ -748,6 +748,7 @@ zerocoin:0:c013:match:ff:00
 demomode:0:c000:match:07:00
 
 pengo:
+pengoja:
 zerocoin:0:8808:match:ff:00
 demomode:0:8819:match:ff:00
 
