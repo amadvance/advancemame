@@ -1863,6 +1863,50 @@
 :bzonec:00000000:0026:00000000:FFFFFFFF:Enemy Tanks Can't Fire
 :bzonec:00000000:00BC:00000000:FFFFFFFF:No Homing Missiles
 
+; [ Caterpillar (bootleg of Centipede) ]
+:caterplr:20800000:2CB6:00000038:FFFFFFFF:Invincibility
+:caterplr:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
+:caterplr:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
+:caterplr:00000000:0061:000000FF:FFFFFFFF:No Spiders
+:caterplr:00000000:00B5:00000000:FFFFFFFF:No Spider sound
+:caterplr:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
+:caterplr:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
+:caterplr:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
+:caterplr:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Centipede (bootleg, set 1) ]
+:centipdb:20800000:2CB6:00000038:FFFFFFFF:Invincibility
+:centipdb:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
+:centipdb:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
+:centipdb:00000000:0061:000000FF:FFFFFFFF:No Spiders
+:centipdb:00000000:00B5:00000000:FFFFFFFF:No Spider sound
+:centipdb:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
+:centipdb:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
+:centipdb:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
+:centipdb:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Centipede (revision 4) ]
+:centiped:20800000:2CB5:00000038:FFFFFFFF:Invincibility
+:centiped:20810000:2CB6:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
+:centiped:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
+:centiped:00000000:0061:000000FF:FFFFFFFF:No Spiders
+:centiped:00000000:00B5:00000000:FFFFFFFF:No Spider sound
+:centiped:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
+:centiped:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
+:centiped:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
+:centiped:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Centipede (revision 2) ]
+:centiped2:20800000:2CB6:00000038:FFFFFFFF:Invincibility
+:centiped2:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
+:centiped2:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
+:centiped2:00000000:0061:000000FF:FFFFFFFF:No Spiders
+:centiped2:00000000:00B5:00000000:FFFFFFFF:No Spider sound
+:centiped2:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
+:centiped2:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
+:centiped2:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
+:centiped2:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
 ; [ Crime Fighters (World 2 players) ]
 :crimfght:00000000:0562:00000099:FFFFFFFF:Infinite Energy PL1
 :crimfght:00010000:0563:00000099:FFFFFFFF:Infinite Energy PL1 (2/2)
@@ -2414,6 +2458,28 @@
 :hbarrel:00000001:FF8754:00000080:FFFFFFFF:Get the Super weapon PL2
 :hbarrel:00000001:FF808D:00000000:FFFFFFFF:Get Normal Grenade Now! PL2
 :hbarrel:00000001:FF808D:00000001:FFFFFFFF:Get Red Grenade Now! PL2
+
+; [ Magic Worm (bootleg of Centipede, set 1) ]
+:magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
+:magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
+:magworm:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
+:magworm:00000000:0061:000000FF:FFFFFFFF:No Spiders
+:magworm:00000000:00B5:00000000:FFFFFFFF:No Spider sound
+:magworm:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
+:magworm:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
+:magworm:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
+:magworm:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Millpac (bootleg of Centipede) ]
+:millpac:20800000:2CB6:00000038:FFFFFFFF:Invincibility
+:millpac:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
+:millpac:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
+:millpac:00000000:0061:000000FF:FFFFFFFF:No Spiders
+:millpac:00000000:00B5:00000000:FFFFFFFF:No Spider sound
+:millpac:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
+:millpac:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
+:millpac:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
+:millpac:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Psycho-Nics Oscar (World revision 0) ]
 :oscar:000000A0:003E:00000099:FFFFFFFF:Infinite Time
@@ -18117,17 +18183,6 @@
 :catch22:00000000:36C4:00000063:FFFFFFFF:Infinite Credits
 :catch22:00000000:3318:00000000:FFFFFFFF:No time between bullets
 
-; [ Caterpillar ]
-:caterplr:20800000:2CB6:00000038:FFFFFFFF:Invincibility
-:caterplr:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:caterplr:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:caterplr:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:caterplr:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:caterplr:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:caterplr:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
-:caterplr:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
-:caterplr:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
-
 ; [ Cat and Mouse (set 2) ]
 :catmousa:00000000:1F09:00000060:FFFFFFFF:Infinite Credits
 :catmousa:20800000:0C05:0000001B:FFFFFFFF:Invincibility:Disabled against the 5th escaped mouse when the cages fills
@@ -18563,50 +18618,6 @@
 :cdiscon1:00000000:0017:0000000A:FFFFFFFF:Infinite Lives
 :cdiscon1:00000000:0018:00000008:FFFFFFFF:Infinite Music weapons
 :cdiscon1:00000000:007F:00000007:FFFFFFFF:Infinite Music time
-
-; [ Centipede (revision 2) ]
-:centipd2:20800000:2CB6:00000038:FFFFFFFF:Invincibility
-:centipd2:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:centipd2:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:centipd2:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:centipd2:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:centipd2:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:centipd2:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
-:centipd2:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
-:centipd2:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Centipede (bootleg) ]
-:centipdb:20800000:2CB6:00000038:FFFFFFFF:Invincibility
-:centipdb:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:centipdb:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:centipdb:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:centipdb:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:centipdb:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:centipdb:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
-:centipdb:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
-:centipdb:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Centipede (revision 3) ]
-:centiped:20800000:2CB5:00000038:FFFFFFFF:Invincibility
-:centiped:20810000:2CB6:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:centiped:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:centiped:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:centiped:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:centiped:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:centiped:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
-:centiped:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
-:centiped:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Centipede (1 player, timed) ]
-:centtime:00000000:00AB:00000059:FFFFFFFF:Infinite Time
-:centtime:00000000:00A5:00000006:FFFFFFFF:Infinite Lives
-:centtime:20800000:2CB9:00000038:FFFFFFFF:Invincibility
-:centtime:20810000:2CBA:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:centtime:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:centtime:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:centtime:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:centtime:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:centtime:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
 
 ; [ Cerberus ]
 :cerberus:00000000:E97B:00000009:FFFFFFFF:Infinite Credits
@@ -89637,17 +89648,6 @@
 :magspot2:00000000:6014:00000003:FFFFFFFF:Infinite Lives PL2
 :magspot2:00000000:608C:00000080:FFFFFFFF:Invincibility
 
-; [ Magic Worm (bootleg) ]
-:magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
-:magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:magworm:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:magworm:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:magworm:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:magworm:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:magworm:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
-:magworm:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
-:magworm:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
-
 ; [ Tokoro San no MahMahjan ]
 :mahmajn:60000000:000000:00000000:00000000:[ The winning hand cheat must be     ]
 :mahmajn:60000000:000000:00000000:00000000:[ activated when there are 14 tiles  ]
@@ -93462,17 +93462,6 @@
 :milliped:00000000:00C9:00000000:FFFFFFFF:No Ant or Earwig Sounds
 :milliped:00000000:00B3:00000006:FFFFFFFF:Infinite Lives PL1
 :milliped:00000000:00B4:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Millpac ]
-:millpac:20800000:2CB6:00000038:FFFFFFFF:Invincibility
-:millpac:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
-:millpac:00000000:0070:000000F8:FFFFFFFF:No Fleas and Scorpions
-:millpac:00000000:0061:000000FF:FFFFFFFF:No Spiders
-:millpac:00000000:00B5:00000000:FFFFFFFF:No Spider sound
-:millpac:00000000:0070:0000003B:FFFFFFFF:Alter Flea Behaviour 1
-:millpac:00000000:0040:0000002C:FFFFFFFF:Alter Flea Behaviour 2
-:millpac:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
-:millpac:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Mighty Monkey ]
 :mimonkey:00000000:84A0:00000009:FFFFFFFF:Infinite Credits
@@ -204087,7 +204076,7 @@
 ;captaven=captavna=captavne=captavnj=captavnu=captavuu
 ;captcomj=captcomm=captcomu
 ;catch22=combat
-;caterplr=centipd2=centipdb=centiped=magworm=millpac~=centtime
+;caterplr=centiped2=centipdb=centiped=centiped3=magworm=millpac
 ;catmousa=catnmous (unchecked relationship)
 ;catt=mcatadv=mcatadvj
 ;cawing=cawingj=cawingu
