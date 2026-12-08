@@ -138980,15 +138980,15 @@
 :powerbal:20800000:0009F2:00000060:FFFFFFFF:Invincibility
 
 ; [ Power Balls (Super Slam conversion) ]
-:powerbls:00000000:FF8179:00000063:FFFFFFFF:Infinite Credits
-:powerbls:00001301:FF819B:0000001E:FFFFFFFF:Select Starting Stage:Enable on the character selection screen
-:powerbls:00000001:FF8197:000000FF:FFFFFFFF:Finish Current Stage Now!
-:powerbls:00200000:FF8181:00090059:FFFFFFFF:Infinite Time
-:powerbls:00000000:FF8199:00000004:FFFFFFFF:Infinite Balls
-:powerbls:20900000:00786C:00000000:FFFFFFFF:Always Keep One Ball
-:powerbls:20B10000:007872:44A80016:FFFFFFFF:Always Keep One Ball (2/3):1st = cmpi.l #$0, D0, 2nd = neg.l (16,A0)
-:powerbls:20910000:007876:00006036:FFFFFFFF:Always Keep One Ball (3/3):bra 78AE
-:powerbls:20800000:0009F2:00000060:FFFFFFFF:Invincibility
+:powerbals:00000000:FF8179:00000063:FFFFFFFF:Infinite Credits
+:powerbals:00001301:FF819B:0000001E:FFFFFFFF:Select Starting Stage:Enable on the character selection screen
+:powerbals:00000001:FF8197:000000FF:FFFFFFFF:Finish Current Stage Now!
+:powerbals:00200000:FF8181:00090059:FFFFFFFF:Infinite Time
+:powerbals:00000000:FF8199:00000004:FFFFFFFF:Infinite Balls
+:powerbals:20900000:00786C:00000000:FFFFFFFF:Always Keep One Ball
+:powerbals:20B10000:007872:44A80016:FFFFFFFF:Always Keep One Ball (2/3):1st = cmpi.l #$0, D0, 2nd = neg.l (16,A0)
+:powerbals:20910000:007876:00006036:FFFFFFFF:Always Keep One Ball (3/3):bra 78AE
+:powerbals:20800000:0009F2:00000060:FFFFFFFF:Invincibility
 
 ; [ Power Drive ]
 :powerdrv:00000000:E023:00000000:FFFFFFFF:Infinite Official Time
@@ -204248,7 +204248,7 @@
 ;portrait=portrata
 ;poundfor=poundforu
 ;pow=powj
-;powerbal~powerbls
+;powerbal~powerbals
 ;powerinsa=powerinsb=powerins
 ;primrage20~primrage=primrageo
 ;prmrsocj=prmrsocr
