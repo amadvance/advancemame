@@ -5431,8 +5431,9 @@ const game_driver * const drivers[] =
 	/* Atari "Missile Command hardware" games */
 	DRIVER( missile )	/* 035820-035825    (c) 1980 */
 	DRIVER( missile2 )	/* 035820-035825    (c) 1980 */
+	DRIVER( missile1 )	/* 035820-035825    (c) 1980 */
 	DRIVER( suprmatk )	/*                  (c) 1980 + (c) 1981 Gencomp */
-	DRIVER( sprmatkd )	/*                  (c) 1980 + (c) 1981 Gencomp */
+	DRIVER( suprmatkd )	/*                  (c) 1980 + (c) 1981 Gencomp */
 
 	/* Atari vector games */
 	DRIVER( llander )	/* 0345xx           no copyright notice */
