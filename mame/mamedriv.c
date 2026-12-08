@@ -4627,8 +4627,9 @@ const game_driver * const drivers[] =
 
 	/* Data East 8-bit games */
 	DRIVER( lastmisn )	/* (c) 1986 Data East USA (US) */
-	DRIVER( lastmsno )	/* (c) 1986 Data East USA (US) */
-	DRIVER( lastmsnj )	/* (c) 1986 Data East Corporation (Japan) */
+	DRIVER( lastmisnu6 )	/* (c) 1986 Data East USA (US) */
+	DRIVER( lastmisnu5 )	/* (c) 1986 Data East USA (US) */
+	DRIVER( lastmisnj )	/* (c) 1986 Data East Corporation (Japan) */
 	DRIVER( shackled )	/* (c) 1986 Data East USA (US) */
 	DRIVER( breywood )	/* (c) 1986 Data East Corporation (Japan) */
 	DRIVER( csilver )	/* (c) 1987 Data East Corporation (Japan) */

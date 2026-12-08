@@ -113060,7 +113060,7 @@ Nintendo Super Famicom (1994, "Toride")
 $end
 
 
-$info=lastmisn,lastmsno,lastmsnj,
+$info=lastmisn,lastmisnu6,lastmisnu5,lastmisnj,
 $bio
 
 Last Mission (c) 10/1986 Data East.
