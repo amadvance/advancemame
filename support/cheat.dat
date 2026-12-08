@@ -95822,11 +95822,11 @@
 :lifefrce:00000000:083006:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Lifeforce (Japan) ]
-:lifefrcj:00000000:080380:00000003:FFFFFFFF:Infinite Lives PL1
-:lifefrcj:00000000:080500:00000000:00000040:Invincibility PL1
-:lifefrcj:00000000:0803C0:00000003:FFFFFFFF:Infinite Lives PL2
-:lifefrcj:00000000:080530:00000000:00000040:Invincibility PL2
-:lifefrcj:00000000:083006:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:lifefrcej:00000000:080380:00000003:FFFFFFFF:Infinite Lives PL1
+:lifefrcej:00000000:080500:00000000:00000040:Invincibility PL1
+:lifefrcej:00000000:0803C0:00000003:FFFFFFFF:Infinite Lives PL2
+:lifefrcej:00000000:080530:00000000:00000040:Invincibility PL2
+:lifefrcej:00000000:083006:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Light Bringer (Ver 2.1J 1994/02/18) ]
 :lightbr:00000000:400207:00000009:FFFFFFFF:Infinite Credits
@@ -149564,11 +149564,11 @@
 :salamand:00000000:083006:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Salamander (version J) ]
-:salamanj:00000000:080380:00000099:FFFFFFFF:Infinite Lives PL1
-:salamanj:00000000:080500:00000000:00000040:Invincibility PL1
-:salamanj:00000000:0803C0:00000099:FFFFFFFF:Infinite Lives PL2
-:salamanj:00000000:080530:00000000:00000040:Invincibility PL2
-:salamanj:00000000:083006:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:salamandj:00000000:080380:00000099:FFFFFFFF:Infinite Lives PL1
+:salamandj:00000000:080500:00000000:00000040:Invincibility PL1
+:salamandj:00000000:0803C0:00000099:FFFFFFFF:Infinite Lives PL2
+:salamandj:00000000:080530:00000000:00000040:Invincibility PL2
+:salamandj:00000000:083006:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Salamander 2 (ver JAA) ]
 :salmndr2:00000000:C00C29:00000063:FFFFFFFF:Infinite Credits
@@ -204047,7 +204047,7 @@
 ;lghost=lghostu
 ;lgtnfght=lgtnfghtu=trigon
 ;liberatrp~liberatr
-;lifefrce=lifefrcj=salamand
+;lifefrce=lifefrcej=salamand
 ;liquidk=liquidku=mizubaku
 ;lkage=lkagea=lkagebl1=lkagebl2=lkagebl3
 ;loderndfa~loderndf
@@ -204354,7 +204354,7 @@
 ;sabotenb=sabotenba
 ;sailormn=sailormo
 ;sailorwa=sailorws
-;salamand=salamanj
+;salamand=salamandj
 ;samsho5=samsho5b=samsho5h~=(samsh5sp=samsh5sph=samsh5spho) {character name differences, still to be corrected though}
 ;samuraia=sngkace
 ;sandscrpb=sandscrp

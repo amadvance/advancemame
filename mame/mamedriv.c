@@ -5139,9 +5139,9 @@ const game_driver * const drivers[] =
 	DRIVER( nemesisuk )	/* GX456 (c) 1985 */
 	DRIVER( konamigt )	/* GX561 (c) 1985 */
 	DRIVER( salamand )	/* GX587 (c) 1986 */
-	DRIVER( salamanj )	/* GX587 (c) 1986 */
+	DRIVER( salamandj )	/* GX587 (c) 1986 */
 	DRIVER( lifefrce )	/* GX587 (c) 1986 (US) */
-	DRIVER( lifefrcj )	/* GX587 (c) 1986 (Japan) */
+	DRIVER( lifefrcej )	/* GX587 (c) 1986 (Japan) */
 	DRIVER( blkpnthr )	/* GX604 (c) 1987 (Japan) */
 	DRIVER( citybomb )	/* GX787 (c) 1987 (World) */
 	DRIVER( citybombj )	/* GX787 (c) 1987 (Japan) */
