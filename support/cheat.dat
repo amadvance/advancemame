@@ -30260,103 +30260,103 @@
 :cflyball:00000000:0043:00000005:FFFFFFFF:Infinite Block-Up
 
 ; [ Cosmo Gang the Puzzle (Japan) ]
-:cgangpzj:00000000:0010FD:00000009:FFFFFFFF:Infinite Credits
-:cgangpzj:00000000:004B92:00000000:FFFFFFFF:Next Top Left Tile always Empty PL1
-:cgangpzj:00000000:004B92:00000002:FFFFFFFF:Next Top Left Tile always Arrow PL1
-:cgangpzj:00000000:004B92:00000004:FFFFFFFF:Next Top Left Tile always Star PL1
-:cgangpzj:00000000:004B92:00000006:FFFFFFFF:Next Top Left Tile always Block PL1
-:cgangpzj:00000000:004B92:00000008:FFFFFFFF:Next Top Left Tile always P Cosmo PL1
-:cgangpzj:00000000:004B92:0000000A:FFFFFFFF:Next Top Left Tile always G Cosmo PL1
-:cgangpzj:00000000:004B93:00000000:FFFFFFFF:Next Bottom Left Tile always Empty PL1
-:cgangpzj:00000000:004B93:00000002:FFFFFFFF:Next Bottom Left Tile always Arrow PL1
-:cgangpzj:00000000:004B93:00000004:FFFFFFFF:Next Bottom Left Tile always Star PL1
-:cgangpzj:00000000:004B93:00000006:FFFFFFFF:Next Bottom Left Tile always Block PL1
-:cgangpzj:00000000:004B93:00000008:FFFFFFFF:Next Bottom Left Tile always P Cosmo PL1
-:cgangpzj:00000000:004B93:0000000A:FFFFFFFF:Next Bottom Left Tile always G Cosmo PL1
-:cgangpzj:00000000:004B94:00000000:FFFFFFFF:Next Bottom Right Tile always Empty PL1
-:cgangpzj:00000000:004B94:00000002:FFFFFFFF:Next Bottom Right Tile always Arrow PL1
-:cgangpzj:00000000:004B94:00000004:FFFFFFFF:Next Bottom Right Tile always Star PL1
-:cgangpzj:00000000:004B94:00000006:FFFFFFFF:Next Bottom Right Tile always Block PL1
-:cgangpzj:00000000:004B94:00000008:FFFFFFFF:Next Bottom Right Tile always P Cosmo PL1
-:cgangpzj:00000000:004B94:0000000A:FFFFFFFF:Next Bottom Right Tile always G Cosmo PL1
-:cgangpzj:00000000:004B95:00000000:FFFFFFFF:Next Top Right Tile always Empty PL1
-:cgangpzj:00000000:004B95:00000002:FFFFFFFF:Next Top Right Tile always Arrow PL1
-:cgangpzj:00000000:004B95:00000004:FFFFFFFF:Next Top Right Tile always Star PL1
-:cgangpzj:00000000:004B95:00000006:FFFFFFFF:Next Top Right Tile always Block PL1
-:cgangpzj:00000000:004B95:00000008:FFFFFFFF:Next Top Right Tile always P Cosmo PL1
-:cgangpzj:00000000:004B95:0000000A:FFFFFFFF:Next Top Right Tile always G Cosmo PL1
-:cgangpzj:00000001:004B92:00000000:FFFFFFFF:Next Top Left Tile = Empty Now! PL1
-:cgangpzj:00000001:004B92:00000002:FFFFFFFF:Next Top Left Tile = Arrow Now! PL1
-:cgangpzj:00000001:004B92:00000004:FFFFFFFF:Next Top Left Tile = Star Now! PL1
-:cgangpzj:00000001:004B92:00000006:FFFFFFFF:Next Top Left Tile = Block Now! PL1
-:cgangpzj:00000001:004B92:00000008:FFFFFFFF:Next Top Left Tile = P Cosmo Now! PL1
-:cgangpzj:00000001:004B92:0000000A:FFFFFFFF:Next Top Left Tile = G Cosmo Now! PL1
-:cgangpzj:00000001:004B93:00000000:FFFFFFFF:Next Bottom Left Tile = Empty Now! PL1
-:cgangpzj:00000001:004B93:00000002:FFFFFFFF:Next Bottom Left Tile = Arrow Now! PL1
-:cgangpzj:00000001:004B93:00000004:FFFFFFFF:Next Bottom Left Tile = Star Now! PL1
-:cgangpzj:00000001:004B93:00000006:FFFFFFFF:Next Bottom Left Tile = Block Now! PL1
-:cgangpzj:00000001:004B93:00000008:FFFFFFFF:Next Bottom Left Tile = P Cosmo Now! PL1
-:cgangpzj:00000001:004B93:0000000A:FFFFFFFF:Next Bottom Left Tile = G Cosmo Now! PL1
-:cgangpzj:00000001:004B94:00000000:FFFFFFFF:Next Bottom Right Tile = Empty Now! PL1
-:cgangpzj:00000001:004B94:00000002:FFFFFFFF:Next Bottom Right Tile = Arrow Now! PL1
-:cgangpzj:00000001:004B94:00000004:FFFFFFFF:Next Bottom Right Tile = Star Now! PL1
-:cgangpzj:00000001:004B94:00000006:FFFFFFFF:Next Bottom Right Tile = Block Now! PL1
-:cgangpzj:00000001:004B94:00000008:FFFFFFFF:Next Bottom Right Tile = P Cosmo Now! PL1
-:cgangpzj:00000001:004B94:0000000A:FFFFFFFF:Next Bottom Right Tile = G Cosmo Now! PL1
-:cgangpzj:00000001:004B95:00000000:FFFFFFFF:Next Top Right Tile = Empty Now! PL1
-:cgangpzj:00000001:004B95:00000002:FFFFFFFF:Next Top Right Tile = Arrow Now! PL1
-:cgangpzj:00000001:004B95:00000004:FFFFFFFF:Next Top Right Tile = Star Now! PL1
-:cgangpzj:00000001:004B95:00000006:FFFFFFFF:Next Top Right Tile = Block Now! PL1
-:cgangpzj:00000001:004B95:00000008:FFFFFFFF:Next Top Right Tile = P Cosmo Now! PL1
-:cgangpzj:00000001:004B95:0000000A:FFFFFFFF:Next Top Right Tile = G Cosmo Now! PL1
-:cgangpzj:00000000:005D9E:00000000:FFFFFFFF:Next Top Left Tile always Empty PL2
-:cgangpzj:00000000:005D9E:00000002:FFFFFFFF:Next Top Left Tile always Arrow PL2
-:cgangpzj:00000000:005D9E:00000004:FFFFFFFF:Next Top Left Tile always Star PL2
-:cgangpzj:00000000:005D9E:00000006:FFFFFFFF:Next Top Left Tile always Block PL2
-:cgangpzj:00000000:005D9E:00000008:FFFFFFFF:Next Top Left Tile always P Cosmo PL2
-:cgangpzj:00000000:005D9E:0000000A:FFFFFFFF:Next Top Left Tile always G Cosmo PL2
-:cgangpzj:00000000:005D9F:00000000:FFFFFFFF:Next Bottom Left Tile always Empty PL2
-:cgangpzj:00000000:005D9F:00000002:FFFFFFFF:Next Bottom Left Tile always Arrow PL2
-:cgangpzj:00000000:005D9F:00000004:FFFFFFFF:Next Bottom Left Tile always Star PL2
-:cgangpzj:00000000:005D9F:00000006:FFFFFFFF:Next Bottom Left Tile always Block PL2
-:cgangpzj:00000000:005D9F:00000008:FFFFFFFF:Next Bottom Left Tile always P Cosmo PL2
-:cgangpzj:00000000:005D9F:0000000A:FFFFFFFF:Next Bottom Left Tile always G Cosmo PL2
-:cgangpzj:00000000:005DA0:00000000:FFFFFFFF:Next Bottom Right Tile always Empty PL2
-:cgangpzj:00000000:005DA0:00000002:FFFFFFFF:Next Bottom Right Tile always Arrow PL2
-:cgangpzj:00000000:005DA0:00000004:FFFFFFFF:Next Bottom Right Tile always Star PL2
-:cgangpzj:00000000:005DA0:00000006:FFFFFFFF:Next Bottom Right Tile always Block PL2
-:cgangpzj:00000000:005DA0:00000008:FFFFFFFF:Next Bottom Right Tile always P Cosmo PL2
-:cgangpzj:00000000:005DA0:0000000A:FFFFFFFF:Next Bottom Right Tile always G Cosmo PL2
-:cgangpzj:00000000:005DA1:00000000:FFFFFFFF:Next Top Right Tile always Empty PL2
-:cgangpzj:00000000:005DA1:00000002:FFFFFFFF:Next Top Right Tile always Arrow PL2
-:cgangpzj:00000000:005DA1:00000004:FFFFFFFF:Next Top Right Tile always Star PL2
-:cgangpzj:00000000:005DA1:00000006:FFFFFFFF:Next Top Right Tile always Block PL2
-:cgangpzj:00000000:005DA1:00000008:FFFFFFFF:Next Top Right Tile always P Cosmo PL2
-:cgangpzj:00000000:005DA1:0000000A:FFFFFFFF:Next Top Right Tile always G Cosmo PL2
-:cgangpzj:00000001:005D9E:00000000:FFFFFFFF:Next Top Left Tile = Empty Now! PL2
-:cgangpzj:00000001:005D9E:00000002:FFFFFFFF:Next Top Left Tile = Arrow Now! PL2
-:cgangpzj:00000001:005D9E:00000004:FFFFFFFF:Next Top Left Tile = Star Now! PL2
-:cgangpzj:00000001:005D9E:00000006:FFFFFFFF:Next Top Left Tile = Block Now! PL2
-:cgangpzj:00000001:005D9E:00000008:FFFFFFFF:Next Top Left Tile = P Cosmo Now! PL2
-:cgangpzj:00000001:005D9E:0000000A:FFFFFFFF:Next Top Left Tile = G Cosmo Now! PL2
-:cgangpzj:00000001:005D9F:00000000:FFFFFFFF:Next Bottom Left Tile = Empty Now! PL2
-:cgangpzj:00000001:005D9F:00000002:FFFFFFFF:Next Bottom Left Tile = Arrow Now! PL2
-:cgangpzj:00000001:005D9F:00000004:FFFFFFFF:Next Bottom Left Tile = Star Now! PL2
-:cgangpzj:00000001:005D9F:00000006:FFFFFFFF:Next Bottom Left Tile = Block Now! PL2
-:cgangpzj:00000001:005D9F:00000008:FFFFFFFF:Next Bottom Left Tile = P Cosmo Now! PL2
-:cgangpzj:00000001:005D9F:0000000A:FFFFFFFF:Next Bottom Left Tile = G Cosmo Now! PL2
-:cgangpzj:00000001:005DA0:00000000:FFFFFFFF:Next Bottom Right Tile = Empty Now! PL2
-:cgangpzj:00000001:005DA0:00000002:FFFFFFFF:Next Bottom Right Tile = Arrow Now! PL2
-:cgangpzj:00000001:005DA0:00000004:FFFFFFFF:Next Bottom Right Tile = Star Now! PL2
-:cgangpzj:00000001:005DA0:00000006:FFFFFFFF:Next Bottom Right Tile = Block Now! PL2
-:cgangpzj:00000001:005DA0:00000008:FFFFFFFF:Next Bottom Right Tile = P Cosmo Now! PL2
-:cgangpzj:00000001:005DA0:0000000A:FFFFFFFF:Next Bottom Right Tile = G Cosmo Now! PL2
-:cgangpzj:00000001:005DA1:00000000:FFFFFFFF:Next Top Right Tile = Empty Now! PL2
-:cgangpzj:00000001:005DA1:00000002:FFFFFFFF:Next Top Right Tile = Arrow Now! PL2
-:cgangpzj:00000001:005DA1:00000004:FFFFFFFF:Next Top Right Tile = Star Now! PL2
-:cgangpzj:00000001:005DA1:00000006:FFFFFFFF:Next Top Right Tile = Block Now! PL2
-:cgangpzj:00000001:005DA1:00000008:FFFFFFFF:Next Top Right Tile = P Cosmo Now! PL2
-:cgangpzj:00000001:005DA1:0000000A:FFFFFFFF:Next Top Right Tile = G Cosmo Now! PL2
+:cgangpzlj:00000000:0010FD:00000009:FFFFFFFF:Infinite Credits
+:cgangpzlj:00000000:004B92:00000000:FFFFFFFF:Next Top Left Tile always Empty PL1
+:cgangpzlj:00000000:004B92:00000002:FFFFFFFF:Next Top Left Tile always Arrow PL1
+:cgangpzlj:00000000:004B92:00000004:FFFFFFFF:Next Top Left Tile always Star PL1
+:cgangpzlj:00000000:004B92:00000006:FFFFFFFF:Next Top Left Tile always Block PL1
+:cgangpzlj:00000000:004B92:00000008:FFFFFFFF:Next Top Left Tile always P Cosmo PL1
+:cgangpzlj:00000000:004B92:0000000A:FFFFFFFF:Next Top Left Tile always G Cosmo PL1
+:cgangpzlj:00000000:004B93:00000000:FFFFFFFF:Next Bottom Left Tile always Empty PL1
+:cgangpzlj:00000000:004B93:00000002:FFFFFFFF:Next Bottom Left Tile always Arrow PL1
+:cgangpzlj:00000000:004B93:00000004:FFFFFFFF:Next Bottom Left Tile always Star PL1
+:cgangpzlj:00000000:004B93:00000006:FFFFFFFF:Next Bottom Left Tile always Block PL1
+:cgangpzlj:00000000:004B93:00000008:FFFFFFFF:Next Bottom Left Tile always P Cosmo PL1
+:cgangpzlj:00000000:004B93:0000000A:FFFFFFFF:Next Bottom Left Tile always G Cosmo PL1
+:cgangpzlj:00000000:004B94:00000000:FFFFFFFF:Next Bottom Right Tile always Empty PL1
+:cgangpzlj:00000000:004B94:00000002:FFFFFFFF:Next Bottom Right Tile always Arrow PL1
+:cgangpzlj:00000000:004B94:00000004:FFFFFFFF:Next Bottom Right Tile always Star PL1
+:cgangpzlj:00000000:004B94:00000006:FFFFFFFF:Next Bottom Right Tile always Block PL1
+:cgangpzlj:00000000:004B94:00000008:FFFFFFFF:Next Bottom Right Tile always P Cosmo PL1
+:cgangpzlj:00000000:004B94:0000000A:FFFFFFFF:Next Bottom Right Tile always G Cosmo PL1
+:cgangpzlj:00000000:004B95:00000000:FFFFFFFF:Next Top Right Tile always Empty PL1
+:cgangpzlj:00000000:004B95:00000002:FFFFFFFF:Next Top Right Tile always Arrow PL1
+:cgangpzlj:00000000:004B95:00000004:FFFFFFFF:Next Top Right Tile always Star PL1
+:cgangpzlj:00000000:004B95:00000006:FFFFFFFF:Next Top Right Tile always Block PL1
+:cgangpzlj:00000000:004B95:00000008:FFFFFFFF:Next Top Right Tile always P Cosmo PL1
+:cgangpzlj:00000000:004B95:0000000A:FFFFFFFF:Next Top Right Tile always G Cosmo PL1
+:cgangpzlj:00000001:004B92:00000000:FFFFFFFF:Next Top Left Tile = Empty Now! PL1
+:cgangpzlj:00000001:004B92:00000002:FFFFFFFF:Next Top Left Tile = Arrow Now! PL1
+:cgangpzlj:00000001:004B92:00000004:FFFFFFFF:Next Top Left Tile = Star Now! PL1
+:cgangpzlj:00000001:004B92:00000006:FFFFFFFF:Next Top Left Tile = Block Now! PL1
+:cgangpzlj:00000001:004B92:00000008:FFFFFFFF:Next Top Left Tile = P Cosmo Now! PL1
+:cgangpzlj:00000001:004B92:0000000A:FFFFFFFF:Next Top Left Tile = G Cosmo Now! PL1
+:cgangpzlj:00000001:004B93:00000000:FFFFFFFF:Next Bottom Left Tile = Empty Now! PL1
+:cgangpzlj:00000001:004B93:00000002:FFFFFFFF:Next Bottom Left Tile = Arrow Now! PL1
+:cgangpzlj:00000001:004B93:00000004:FFFFFFFF:Next Bottom Left Tile = Star Now! PL1
+:cgangpzlj:00000001:004B93:00000006:FFFFFFFF:Next Bottom Left Tile = Block Now! PL1
+:cgangpzlj:00000001:004B93:00000008:FFFFFFFF:Next Bottom Left Tile = P Cosmo Now! PL1
+:cgangpzlj:00000001:004B93:0000000A:FFFFFFFF:Next Bottom Left Tile = G Cosmo Now! PL1
+:cgangpzlj:00000001:004B94:00000000:FFFFFFFF:Next Bottom Right Tile = Empty Now! PL1
+:cgangpzlj:00000001:004B94:00000002:FFFFFFFF:Next Bottom Right Tile = Arrow Now! PL1
+:cgangpzlj:00000001:004B94:00000004:FFFFFFFF:Next Bottom Right Tile = Star Now! PL1
+:cgangpzlj:00000001:004B94:00000006:FFFFFFFF:Next Bottom Right Tile = Block Now! PL1
+:cgangpzlj:00000001:004B94:00000008:FFFFFFFF:Next Bottom Right Tile = P Cosmo Now! PL1
+:cgangpzlj:00000001:004B94:0000000A:FFFFFFFF:Next Bottom Right Tile = G Cosmo Now! PL1
+:cgangpzlj:00000001:004B95:00000000:FFFFFFFF:Next Top Right Tile = Empty Now! PL1
+:cgangpzlj:00000001:004B95:00000002:FFFFFFFF:Next Top Right Tile = Arrow Now! PL1
+:cgangpzlj:00000001:004B95:00000004:FFFFFFFF:Next Top Right Tile = Star Now! PL1
+:cgangpzlj:00000001:004B95:00000006:FFFFFFFF:Next Top Right Tile = Block Now! PL1
+:cgangpzlj:00000001:004B95:00000008:FFFFFFFF:Next Top Right Tile = P Cosmo Now! PL1
+:cgangpzlj:00000001:004B95:0000000A:FFFFFFFF:Next Top Right Tile = G Cosmo Now! PL1
+:cgangpzlj:00000000:005D9E:00000000:FFFFFFFF:Next Top Left Tile always Empty PL2
+:cgangpzlj:00000000:005D9E:00000002:FFFFFFFF:Next Top Left Tile always Arrow PL2
+:cgangpzlj:00000000:005D9E:00000004:FFFFFFFF:Next Top Left Tile always Star PL2
+:cgangpzlj:00000000:005D9E:00000006:FFFFFFFF:Next Top Left Tile always Block PL2
+:cgangpzlj:00000000:005D9E:00000008:FFFFFFFF:Next Top Left Tile always P Cosmo PL2
+:cgangpzlj:00000000:005D9E:0000000A:FFFFFFFF:Next Top Left Tile always G Cosmo PL2
+:cgangpzlj:00000000:005D9F:00000000:FFFFFFFF:Next Bottom Left Tile always Empty PL2
+:cgangpzlj:00000000:005D9F:00000002:FFFFFFFF:Next Bottom Left Tile always Arrow PL2
+:cgangpzlj:00000000:005D9F:00000004:FFFFFFFF:Next Bottom Left Tile always Star PL2
+:cgangpzlj:00000000:005D9F:00000006:FFFFFFFF:Next Bottom Left Tile always Block PL2
+:cgangpzlj:00000000:005D9F:00000008:FFFFFFFF:Next Bottom Left Tile always P Cosmo PL2
+:cgangpzlj:00000000:005D9F:0000000A:FFFFFFFF:Next Bottom Left Tile always G Cosmo PL2
+:cgangpzlj:00000000:005DA0:00000000:FFFFFFFF:Next Bottom Right Tile always Empty PL2
+:cgangpzlj:00000000:005DA0:00000002:FFFFFFFF:Next Bottom Right Tile always Arrow PL2
+:cgangpzlj:00000000:005DA0:00000004:FFFFFFFF:Next Bottom Right Tile always Star PL2
+:cgangpzlj:00000000:005DA0:00000006:FFFFFFFF:Next Bottom Right Tile always Block PL2
+:cgangpzlj:00000000:005DA0:00000008:FFFFFFFF:Next Bottom Right Tile always P Cosmo PL2
+:cgangpzlj:00000000:005DA0:0000000A:FFFFFFFF:Next Bottom Right Tile always G Cosmo PL2
+:cgangpzlj:00000000:005DA1:00000000:FFFFFFFF:Next Top Right Tile always Empty PL2
+:cgangpzlj:00000000:005DA1:00000002:FFFFFFFF:Next Top Right Tile always Arrow PL2
+:cgangpzlj:00000000:005DA1:00000004:FFFFFFFF:Next Top Right Tile always Star PL2
+:cgangpzlj:00000000:005DA1:00000006:FFFFFFFF:Next Top Right Tile always Block PL2
+:cgangpzlj:00000000:005DA1:00000008:FFFFFFFF:Next Top Right Tile always P Cosmo PL2
+:cgangpzlj:00000000:005DA1:0000000A:FFFFFFFF:Next Top Right Tile always G Cosmo PL2
+:cgangpzlj:00000001:005D9E:00000000:FFFFFFFF:Next Top Left Tile = Empty Now! PL2
+:cgangpzlj:00000001:005D9E:00000002:FFFFFFFF:Next Top Left Tile = Arrow Now! PL2
+:cgangpzlj:00000001:005D9E:00000004:FFFFFFFF:Next Top Left Tile = Star Now! PL2
+:cgangpzlj:00000001:005D9E:00000006:FFFFFFFF:Next Top Left Tile = Block Now! PL2
+:cgangpzlj:00000001:005D9E:00000008:FFFFFFFF:Next Top Left Tile = P Cosmo Now! PL2
+:cgangpzlj:00000001:005D9E:0000000A:FFFFFFFF:Next Top Left Tile = G Cosmo Now! PL2
+:cgangpzlj:00000001:005D9F:00000000:FFFFFFFF:Next Bottom Left Tile = Empty Now! PL2
+:cgangpzlj:00000001:005D9F:00000002:FFFFFFFF:Next Bottom Left Tile = Arrow Now! PL2
+:cgangpzlj:00000001:005D9F:00000004:FFFFFFFF:Next Bottom Left Tile = Star Now! PL2
+:cgangpzlj:00000001:005D9F:00000006:FFFFFFFF:Next Bottom Left Tile = Block Now! PL2
+:cgangpzlj:00000001:005D9F:00000008:FFFFFFFF:Next Bottom Left Tile = P Cosmo Now! PL2
+:cgangpzlj:00000001:005D9F:0000000A:FFFFFFFF:Next Bottom Left Tile = G Cosmo Now! PL2
+:cgangpzlj:00000001:005DA0:00000000:FFFFFFFF:Next Bottom Right Tile = Empty Now! PL2
+:cgangpzlj:00000001:005DA0:00000002:FFFFFFFF:Next Bottom Right Tile = Arrow Now! PL2
+:cgangpzlj:00000001:005DA0:00000004:FFFFFFFF:Next Bottom Right Tile = Star Now! PL2
+:cgangpzlj:00000001:005DA0:00000006:FFFFFFFF:Next Bottom Right Tile = Block Now! PL2
+:cgangpzlj:00000001:005DA0:00000008:FFFFFFFF:Next Bottom Right Tile = P Cosmo Now! PL2
+:cgangpzlj:00000001:005DA0:0000000A:FFFFFFFF:Next Bottom Right Tile = G Cosmo Now! PL2
+:cgangpzlj:00000001:005DA1:00000000:FFFFFFFF:Next Top Right Tile = Empty Now! PL2
+:cgangpzlj:00000001:005DA1:00000002:FFFFFFFF:Next Top Right Tile = Arrow Now! PL2
+:cgangpzlj:00000001:005DA1:00000004:FFFFFFFF:Next Top Right Tile = Star Now! PL2
+:cgangpzlj:00000001:005DA1:00000006:FFFFFFFF:Next Top Right Tile = Block Now! PL2
+:cgangpzlj:00000001:005DA1:00000008:FFFFFFFF:Next Top Right Tile = P Cosmo Now! PL2
+:cgangpzlj:00000001:005DA1:0000000A:FFFFFFFF:Next Top Right Tile = G Cosmo Now! PL2
 
 ; [ Cosmo Gang the Puzzle (US) ]
 :cgangpzl:00000000:0010FD:00000009:FFFFFFFF:Infinite Credits
@@ -203585,7 +203585,7 @@
 ;cchasm=cchasm1
 ;cclimbr2=cclimbr2a
 ;cdiscon1~=csweetht
-;cgangpzj=cgangpzl
+;cgangpzlj=cgangpzl
 ;cgraplop=cgraplop2
 ;champb2a=champbas=champbb2=champbbj=champbja
 ;champwr=champwrj=champwru
