@@ -6546,7 +6546,7 @@ transfrm:
 0:c080:4:00:00
 
 ;*******namconb1.c (gun bullet (japan))
-gunbulet:
+gunbuletj:
 0:21ccd4:68:00:01
 
 ;*******est16.c (multi champ (korea))
