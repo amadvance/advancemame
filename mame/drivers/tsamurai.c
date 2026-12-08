@@ -946,16 +946,16 @@ MACHINE_DRIVER_END
 
 ROM_START( tsamurai )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* Z80 code  - main CPU */
-	ROM_LOAD( "01.3r",      0x0000, 0x4000, CRC(d09c8609) SHA1(66b51897704250f520b4c58cb6f6f3aef8913459) )
-	ROM_LOAD( "02.3t",      0x4000, 0x4000, CRC(d0f2221c) SHA1(6cfa9a52b35d17776cfa3e14e679b1a6218d54fa) )
-	ROM_LOAD( "03.3v",      0x8000, 0x4000, CRC(eee8b0c9) SHA1(91dd47cdcd36d804e178b70d4338292ac36517f0) )
+	ROM_LOAD( "a35-01-1.3r", 0x0000, 0x4000, CRC(d09c8609) SHA1(66b51897704250f520b4c58cb6f6f3aef8913459) )
+	ROM_LOAD( "a35-02-1.3t", 0x4000, 0x4000, CRC(d0f2221c) SHA1(6cfa9a52b35d17776cfa3e14e679b1a6218d54fa) )
+	ROM_LOAD( "a35.03-1.3v", 0x8000, 0x4000, CRC(eee8b0c9) SHA1(91dd47cdcd36d804e178b70d4338292ac36517f0) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* Z80 code - sample player#1 */
-	ROM_LOAD( "14.4e",      0x0000, 0x2000, CRC(220e9c04) SHA1(660351c866995147d2ba69940707879d6cf11718) )
+	ROM_LOAD( "a35-14.4e",  0x0000, 0x2000, CRC(220e9c04) SHA1(660351c866995147d2ba69940707879d6cf11718) )
 	ROM_LOAD( "a35-15.4c",  0x2000, 0x2000, CRC(1e0d1e33) SHA1(02612f10c264f06f59f61f0de4df0ef84249e963) )
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 ) /* Z80 code - sample player#2 */
-	ROM_LOAD( "13.4j",      0x0000, 0x2000, CRC(73feb0e2) SHA1(7c650d0cdc517a60e14614083ab42aa934338556) )
+	ROM_LOAD( "a35-13.4j",  0x0000, 0x2000, CRC(73feb0e2) SHA1(7c650d0cdc517a60e14614083ab42aa934338556) )
 
 	ROM_REGION( 0x6000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "a35-04.10a", 0x0000, 0x2000, CRC(b97ce9b1) SHA1(3993001bd98758fd5673d91786846ae019c64027) ) /* tiles */
@@ -978,7 +978,7 @@ ROM_START( tsamurai )
 	ROM_LOAD( "a35-18.2m",  0x200, 0x0100, CRC(918e4732) SHA1(a38686b32d5ac0ebcba59fdba3201fe35c83d4d0) )
 ROM_END
 
-ROM_START( tsamurai2 )
+ROM_START( tsamuraia )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* Z80 code  - main CPU */
 	ROM_LOAD( "a35-01.3r",  0x0000, 0x4000, CRC(282d96ad) SHA1(c9d7a9b7acbe6431c061a9b50c05fab3ae664094) )
 	ROM_LOAD( "a35-02.3t",  0x4000, 0x4000, CRC(e3fa0cfa) SHA1(3ed8a67789f666fe12d7597014d39deea3c12506) )
@@ -1456,8 +1456,8 @@ static DRIVER_INIT( the26thz )
 GAME( 1984, vsgongf,   0,        vsgongf,  vsgongf,   0,        ROT90, "Kaneko", "VS Gong Fight", GAME_IMPERFECT_COLORS )
 GAME( 1984, ringfgt,   vsgongf,  vsgongf,  vsgongf,   0,        ROT90, "Taito", "Ring Fighter (set 1)", 0 )
 GAME( 1984, ringfgt2,  vsgongf,  vsgongf,  vsgongf,   0,        ROT90, "Taito", "Ring Fighter (set 2)", 0 )
-GAME( 1985, tsamurai,  0,        tsamurai, tsamurai,  0,        ROT90, "Taito", "Samurai Nihon-ichi (set 1)", 0 )
-GAME( 1985, tsamurai2, tsamurai, tsamurai, tsamurai,  0,        ROT90, "Taito", "Samurai Nihon-ichi (set 2)", 0 )
+GAME( 1985, tsamurai,  0,        tsamurai, tsamurai,  0,        ROT90, "Taito", "Samurai Nihon-Ichi (rev 1)", 0 )
+GAME( 1985, tsamuraia, tsamurai, tsamurai, tsamurai,  0,        ROT90, "Taito", "Samurai Nihon-Ichi", 0 )
 GAME( 1985, tsamuraih, tsamurai, tsamurai, tsamuraih, 0,        ROT90, "bootleg", "Samurai Nihon-Ichi (bootleg, harder)", 0 )
 GAME( 1985, ladymstr,  0,        tsamurai, ladymstr,  0,        ROT90, "Taito", "Lady Master of Kung Fu (rev 1)", 0 )
 GAME( 1985, ladymstra, ladymstr, tsamurai, ladymstr,  0,        ROT90, "Taito", "Lady Master of Kung Fu", 0 )
