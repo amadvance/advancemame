@@ -99655,29 +99655,29 @@
 :metmqstr:00000000:F080C1:00000000:00000040:Rapid Fire - Strong PL2:Turn it OFF on the name entry screen
 
 ; [ Metro-Cross (set 2) ]
-:metrocra:00000000:1543:00000001:FFFFFFFF:Infinite Time
-:metrocra:20800000:AB1C:00000000:FFFFFFFF:Invincibility
-:metrocra:20810000:AC17:00000000:FFFFFFFF:Invincibility (2/9):1st = Pit, 2nd = Slip Zone
-:metrocra:20810000:B215:00000039:FFFFFFFF:Invincibility (3/9):Jumbo Can
-:metrocra:20810000:B547:00000039:FFFFFFFF:Invincibility (4/9):Hurdle
-:metrocra:20810000:BB02:00000039:FFFFFFFF:Invincibility (5/9):Night & King
-:metrocra:20810000:BD29:00000000:FFFFFFFF:Invincibility (6/9):Mouse
-:metrocra:20810000:C298:00000039:FFFFFFFF:Invincibility (7/9):Cube
-:metrocra:20810000:C411:00000039:FFFFFFFF:Invincibility (8/9):Tire
-:metrocra:20810000:C83B:00000039:FFFFFFFF:Invincibility (9/9):Wall
-:metrocra:00000000:0A20:00000000:00000001:Always have Normal Speed
-:metrocra:00000000:0A20:00000001:00000001:Always have "Speed Up" Speed
-:metrocra:00000001:0A20:00000000:00000001:Get Normal Speed Now!
-:metrocra:00000001:0A20:00000001:00000001:Get "Speed Up" Speed Now!
-:metrocra:00000000:153A:00000000:FFFFFFFF:No slow down on Green tiles
-:metrocra:00000000:0A7A:00000013:FFFFFFFF:Always have Invisible Board
-:metrocra:00000001:0A7A:00000013:FFFFFFFF:Get Invisible Board Now!
-:metrocra:00000001:0A7A:00000000:FFFFFFFF:Lose Invisible Board Now!
-:metrocra:60000000:0000:00000000:00000000:[ This Select next round cheat works for    ]
-:metrocra:60000000:0000:00000000:00000000:[ whichever player is playing at the time   ]
-:metrocra:60000000:0000:00000000:00000000:[ you enable it.                            ]
-:metrocra:00000303:1701:0000001F:FFFFFFFF:Select Next Round
-:metrocra:00001301:1701:00000062:FFFFFFFF:Select Starting Round PL1:You should enable this cheat on the 'Select PL1/2 screen'  ie. after credits have been inserted! This cheat works for PL1 only
+:metrocrsa:00000000:1543:00000001:FFFFFFFF:Infinite Time
+:metrocrsa:20800000:AB1C:00000000:FFFFFFFF:Invincibility
+:metrocrsa:20810000:AC17:00000000:FFFFFFFF:Invincibility (2/9):1st = Pit, 2nd = Slip Zone
+:metrocrsa:20810000:B215:00000039:FFFFFFFF:Invincibility (3/9):Jumbo Can
+:metrocrsa:20810000:B547:00000039:FFFFFFFF:Invincibility (4/9):Hurdle
+:metrocrsa:20810000:BB02:00000039:FFFFFFFF:Invincibility (5/9):Night & King
+:metrocrsa:20810000:BD29:00000000:FFFFFFFF:Invincibility (6/9):Mouse
+:metrocrsa:20810000:C298:00000039:FFFFFFFF:Invincibility (7/9):Cube
+:metrocrsa:20810000:C411:00000039:FFFFFFFF:Invincibility (8/9):Tire
+:metrocrsa:20810000:C83B:00000039:FFFFFFFF:Invincibility (9/9):Wall
+:metrocrsa:00000000:0A20:00000000:00000001:Always have Normal Speed
+:metrocrsa:00000000:0A20:00000001:00000001:Always have "Speed Up" Speed
+:metrocrsa:00000001:0A20:00000000:00000001:Get Normal Speed Now!
+:metrocrsa:00000001:0A20:00000001:00000001:Get "Speed Up" Speed Now!
+:metrocrsa:00000000:153A:00000000:FFFFFFFF:No slow down on Green tiles
+:metrocrsa:00000000:0A7A:00000013:FFFFFFFF:Always have Invisible Board
+:metrocrsa:00000001:0A7A:00000013:FFFFFFFF:Get Invisible Board Now!
+:metrocrsa:00000001:0A7A:00000000:FFFFFFFF:Lose Invisible Board Now!
+:metrocrsa:60000000:0000:00000000:00000000:[ This Select next round cheat works for    ]
+:metrocrsa:60000000:0000:00000000:00000000:[ whichever player is playing at the time   ]
+:metrocrsa:60000000:0000:00000000:00000000:[ you enable it.                            ]
+:metrocrsa:00000303:1701:0000001F:FFFFFFFF:Select Next Round
+:metrocrsa:00001301:1701:00000062:FFFFFFFF:Select Starting Round PL1:You should enable this cheat on the 'Select PL1/2 screen'  ie. after credits have been inserted! This cheat works for PL1 only
 
 ; [ Metro-Cross (set 1) ]
 :metrocrs:00000000:1543:00000001:FFFFFFFF:Infinite Time
@@ -204094,7 +204094,7 @@
 ;meteor=spcforc2=spcforce
 ;metlhawk=metlhawkj
 ;metmqstr=nmaster
-;metrocra=metrocrs
+;metrocrsa=metrocrs
 ;mgcldate=mgcldtex   (mgcldate not working so untested)
 ;mgcrystlj~=mgcrystl~=mgcrystlo(no auto shot cheat)
 ;mia=mia2~miaj
