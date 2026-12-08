@@ -3382,6 +3382,70 @@
 :oscarj2:00000001:0091:00000004:FFFFFFFF:Highlight "P.C.U."
 :oscarj2:00000001:0091:00000005:FFFFFFFF:Highlight "GUN/ARMOR"
 
+; [ Operation Thunderbolt (World, rev 1) ]
+:othunder:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
+:othunder:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
+:othunder:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
+:othunder:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
+:othunder:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
+:othunder:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
+:othunder:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
+:othunder:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
+:othunder:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
+:othunder:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
+:othunder:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
+:othunder:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
+:othunder:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
+:othunder:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
+
+; [ Operation Thunderbolt (Japan) ]
+:othunderj:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
+:othunderj:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
+:othunderj:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
+:othunderj:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
+:othunderj:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
+:othunderj:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
+:othunderj:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
+:othunderj:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
+:othunderj:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
+:othunderj:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
+:othunderj:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
+:othunderj:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
+:othunderj:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
+:othunderj:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
+
+; [ Operation Thunderbolt (US, rev 1) ]
+:othunderu:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
+:othunderu:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
+:othunderu:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
+:othunderu:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
+:othunderu:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
+:othunderu:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
+:othunderu:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
+:othunderu:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
+:othunderu:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
+:othunderu:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
+:othunderu:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
+:othunderu:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
+:othunderu:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
+:othunderu:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
+
+; [ Operation Thunderbolt (US) ]
+:othunderua:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
+:othunderua:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
+:othunderua:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
+:othunderua:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
+:othunderua:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
+:othunderua:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
+:othunderua:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
+:othunderua:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
+:othunderua:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
+:othunderua:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
+:othunderua:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
+:othunderua:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
+:othunderua:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
+:othunderua:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
+
 ; [ Pengo (World, not encrypted, rev A) ]
 :pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
 :pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
@@ -123391,70 +123455,6 @@
 :othldrby:00000000:102F59:00000009:FFFFFFFF:Infinite Credits
 :othldrby:00000000:101517:00000064:FFFFFFFF:Infinite Time
 
-; [ Operation Thunderbolt (World) ]
-:othunder:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
-:othunder:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
-:othunder:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
-:othunder:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
-:othunder:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
-:othunder:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
-:othunder:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
-:othunder:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
-:othunder:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
-:othunder:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
-:othunder:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
-:othunder:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
-:othunder:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
-:othunder:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
-
-; [ Operation Thunderbolt (Japan) ]
-:othundrj:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
-:othundrj:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
-:othundrj:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
-:othundrj:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
-:othundrj:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
-:othundrj:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
-:othundrj:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
-:othundrj:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
-:othundrj:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
-:othundrj:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
-:othundrj:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
-:othundrj:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
-:othundrj:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
-:othundrj:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
-
-; [ Operation Thunderbolt (US) ]
-:othundu:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
-:othundu:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
-:othundu:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
-:othundu:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
-:othundu:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
-:othundu:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
-:othundu:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
-:othundu:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
-:othundu:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
-:othundu:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
-:othundu:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
-:othundu:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
-:othundu:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
-:othundu:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
-
-; [ Operation Thunderbolt (US, older) ]
-:othunduo:00000000:0826F1:00000009:FFFFFFFF:Infinite Credits
-:othunduo:00000000:083717:00000009:FFFFFFFF:All Hostages Rescued (Levels 4 & 6)
-:othunduo:00300000:082800:01400140:FFFFFFFF:Infinite Energy PL1
-:othunduo:00000000:0827CD:00000063:FFFFFFFF:Infinite Magazines PL1
-:othunduo:00000000:0827C9:00000063:FFFFFFFF:Infinite Bullets PL1
-:othunduo:00000000:0827D1:00000063:FFFFFFFF:Infinite Grenades PL1
-:othunduo:00000000:080CD1:00000002:FFFFFFFF:Invincibility PL1
-:othunduo:00000000:080CCD:00000000:FFFFFFFF:No Magazine Changing Delay PL1
-:othunduo:00300000:082804:01400140:FFFFFFFF:Infinite Energy PL2
-:othunduo:00000000:0827CF:00000063:FFFFFFFF:Infinite Magazines PL2
-:othunduo:00000000:0827CB:00000063:FFFFFFFF:Infinite Bullets PL2
-:othunduo:00000000:0827D3:00000063:FFFFFFFF:Infinite Grenades PL2
-:othunduo:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
-:othunduo:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
-
 ; [ Otona no Mahjong (Japan 880628) ]
 :otonano:60000000:0000:00000000:00000000:[ The winning hand cheat must be      ]
 :otonano:60000000:0000:00000000:00000000:[ activated when there are 14 tiles   ]
@@ -204435,7 +204435,7 @@
 ;orlegend105k=orlegend111c~(orlegend=orlegendc=orlegende)
 ;orunners=orunnersu
 ;oscar=oscaru=oscarj2=oscarj1
-;othunder=othundrj=othundu=othunduo
+;othunder=othundero=othunderj=othunderu=othunderua
 ;outfxesj=outfxies
 ;outrun=outrundxa=outrunra=outrunb
 ;outzone~=outzonea~=outzonec

@@ -1766,9 +1766,10 @@ const game_driver * const drivers[] =
 	DRIVER( opwolfu )	/* B20 (c) 1987 Taito America Corporation (US) */
 	DRIVER( opwolfb )	/* bootleg */
 	DRIVER( othunder )	/* B67 (c) 1988 Taito Corporation Japan (World) */
-	DRIVER( othundu )	/* B67 (c) 1988 Taito America Corporation (US) */
-	DRIVER( othunduo )	/* B67 (c) 1988 Taito America Corporation (US) */
-	DRIVER( othundrj )	/* B67 (c) 1988 Taito Corporation (Japan) */
+	DRIVER( othundero )	/* B67 (c) 1988 Taito Corporation Japan (World) */
+	DRIVER( othunderu )	/* B67 (c) 1988 Taito America Corporation (US) */
+	DRIVER( othunderua )	/* B67 (c) 1988 Taito America Corporation (US) */
+	DRIVER( othunderj )	/* B67 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( rainbow )	/* B22 (c) 1987 Taito Corporation */
 	DRIVER( rainbowo )	/* B22 (c) 1987 Taito Corporation */
 	DRIVER( rainbowe )	/* B39 (c) 1988 Taito Corporation */
