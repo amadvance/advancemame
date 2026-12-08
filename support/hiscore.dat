@@ -463,7 +463,7 @@ welltrisj:  ;******welltris (japan,2 players)
 0:ffb61c:50:0c:00 
 
 mshuttle:
-mshuttlj:
+mshuttlej:
 mshutlj2:  ;****** Moon Shuttle (Japan set 2)
 0:808a:58:00:24
 
@@ -1935,8 +1935,8 @@ megazone:
 megazonei:
 megazonea:
 megazoneb:
-megazonb:
-megazonc:
+megazonej:
+megazoneh:
 0:2446:89:00:55
 0:3b08:4:00:00
 
@@ -5584,7 +5584,7 @@ ddragon2u:
 0:0023:3:02:00
 
 ;CamelTry clones
-camltrua:
+cameltryau:
 cameltryj:
 0:106c9e:244:35:44
 0:1066b0:3e:06:00
@@ -7884,7 +7884,7 @@ stoneage:
 
 ;********combatsc.c
 combasc:
-combascb:
+combatscb:
 combatscj:
 combatsct:
 0:1320:46:02:07
@@ -8359,7 +8359,7 @@ exctsccra:
 0:7c90:30:4d:00
 0:7c60:3:02:00
 
-exctsccb:
+exctsccrb:
 ;exctscc2: ;*** game doesn't work yet
 0:8c90:30:4d:00
 0:8c60:3:02:00
@@ -8835,7 +8835,7 @@ buraiken:
 0:ce97:3:00:60
 
 lwings:
-lwings2:
+lwingsa:
 lwingsj:
 0:ce00:5b:00:2e
 0:ce97:d:00:00
@@ -9406,8 +9406,8 @@ pingpong:
 0:846d:6:10:00
 
 strider: ;*Missing: Stage completion information (Player name + Score)
+striderjr:
 striderj:
-stridrja:
 0:ff89aa:78:ff:20
 0:ff0ca4:04:00:00
 ;*DOES NOT WORK: Stage completion information (Player name + Score)
@@ -9774,7 +9774,7 @@ dygera:
 ;********sidepckt.c
 sidepckt:
 sidepcktb:
-sidepctj:
+sidepcktj:
 0:a0e:32:11:54
 
 ;********skyfox.c

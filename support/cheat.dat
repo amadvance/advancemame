@@ -2847,10 +2847,10 @@
 :cameltryj:00000000:106686:00000009:FFFFFFFF:Infinite Time
 :cameltryj:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
 
-; [ Cameltry (US, alt sound) ]
-:camltrua:00000000:102333:00000009:FFFFFFFF:Infinite Credits
-:camltrua:00000000:106686:00000009:FFFFFFFF:Infinite Time
-:camltrua:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
+; [ Cameltry (US, YM2203 + M6295) ]
+:cameltryau:00000000:102333:00000009:FFFFFFFF:Infinite Credits
+:cameltryau:00000000:106686:00000009:FFFFFFFF:Infinite Time
+:cameltryau:00010000:106687:00000099:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Captain Commando (World 911202) ]
 :captcomm:00000000:FFAA7C:00000064:FFFFFFFF:Infinite Lives PL1
@@ -7649,27 +7649,27 @@
 :megaman:00000000:FF808D:00000008:FFFFFFFF:Region Switch = Euro
 :megaman:00000000:FF808D:0000000A:FFFFFFFF:Region Switch = Brazil
 
-; [ Mega Zone (Kosuka set 1) ]
-:megazonb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
-:megazonb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
-:megazonb:20800000:185F4:00000039:FFFFFFFF:Invincibility
-:megazonb:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megazonb:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megazonb:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megazonb:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megazonb:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megazonb:00000000:03FA3:00000000:00000010:Rapid Fire
+; [ Mega Zone (version J) ]
+:megazonej:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
+:megazonej:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
+:megazonej:20800000:185F4:00000039:FFFFFFFF:Invincibility
+:megazonej:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazonej:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazonej:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazonej:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazonej:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazonej:00000000:03FA3:00000000:00000010:Rapid Fire
 
-; [ Mega Zone (Kosuka set 2) ]
-:megazonc:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
-:megazonc:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
-:megazonc:20800000:185DE:00000039:FFFFFFFF:Invincibility
-:megazonc:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megazonc:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megazonc:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megazonc:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megazonc:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megazonc:00000000:03FA3:00000000:00000010:Rapid Fire
+; [ Mega Zone (version H) ]
+:megazoneh:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
+:megazoneh:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
+:megazoneh:20800000:185DE:00000039:FFFFFFFF:Invincibility
+:megazoneh:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazoneh:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazoneh:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazoneh:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazoneh:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazoneh:00000000:03FA3:00000000:00000010:Rapid Fire
 
 ; [ Mega Zone (version L) ]
 :megazone:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
@@ -11348,38 +11348,38 @@
 :sbaskete:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
 :sbaskete:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
 
-; [ Super Basketball (not encrypted) ]
-:sbasketu:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
+; [ Super Basketball (version H, unprotected) ]
+:sbasketh:00000000:2280:00000059:FFFFFFFF:59 seconds PL1
 ; Do not let activated at the end of a level
-:sbasketu:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
+:sbasketh:00000000:2281:00000009:FFFFFFFF:9 minutes PL1
 ; Do not let activated at the end of a level
-:sbasketu:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
+:sbasketh:00000000:2282:00000059:FFFFFFFF:59 seconds PL2
 ; Do not let activated at the end of a level
-:sbasketu:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
-:sbasketu:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
-:sbasketu:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
-:sbasketu:00000000:2201:00000001:FFFFFFFF:Start at High School
-:sbasketu:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
-:sbasketu:00000000:2201:00000002:FFFFFFFF:Start at College
-:sbasketu:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
-:sbasketu:00000000:2201:00000003:FFFFFFFF:Start at University
-:sbasketu:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
-:sbasketu:00000000:2201:00000004:FFFFFFFF:Start at Japan
-:sbasketu:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
-:sbasketu:00000000:2201:00000005:FFFFFFFF:Start at USA
-:sbasketu:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
-:sbasketu:00000000:2201:00000006:FFFFFFFF:Start at USR
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
-:sbasketu:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
-:sbasketu:00000000:2201:00000007:FFFFFFFF:Start at Pro
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
-:sbasketu:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
-:sbasketu:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
-:sbasketu:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
-:sbasketu:00000000:2201:00000009:FFFFFFFF:Start at World Champion
-:sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
-:sbasketu:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
+:sbasketh:00000000:2283:00000009:FFFFFFFF:9 minutes PL2
+:sbasketh:00000001:2090:00000009:FFFFFFFF:Finish this Level Now! PL1
+:sbasketh:00000001:2092:00000009:FFFFFFFF:Finish this Level Now! PL2
+:sbasketh:00000000:2201:00000001:FFFFFFFF:Start at High School
+:sbasketh:00000000:2228:00000082:FFFFFFFF:Opponent Score 82
+:sbasketh:00000000:2201:00000002:FFFFFFFF:Start at College
+:sbasketh:00000000:2228:00000086:FFFFFFFF:Opponent Score 86
+:sbasketh:00000000:2201:00000003:FFFFFFFF:Start at University
+:sbasketh:00000000:2228:00000090:FFFFFFFF:Opponent Score 90
+:sbasketh:00000000:2201:00000004:FFFFFFFF:Start at Japan
+:sbasketh:00000000:2228:00000094:FFFFFFFF:Opponent Score 94
+:sbasketh:00000000:2201:00000005:FFFFFFFF:Start at USA
+:sbasketh:00000000:2228:00000098:FFFFFFFF:Opponent Score 98
+:sbasketh:00000000:2201:00000006:FFFFFFFF:Start at USR
+:sbasketh:00000000:2227:00000001:FFFFFFFF:Opponent Score 102
+:sbasketh:00010000:2228:00000002:FFFFFFFF:Opponent Score 102 (2/2)
+:sbasketh:00000000:2201:00000007:FFFFFFFF:Start at Pro
+:sbasketh:00000000:2227:00000001:FFFFFFFF:Opponent Score 106
+:sbasketh:00010000:2228:00000006:FFFFFFFF:Opponent Score 106 (2/2)
+:sbasketh:00000000:2201:00000008:FFFFFFFF:Start at Pro Champion
+:sbasketh:00000000:2227:00000001:FFFFFFFF:Opponent Score 110
+:sbasketh:00010000:2228:00000010:FFFFFFFF:Opponent Score 110 (2/2)
+:sbasketh:00000000:2201:00000009:FFFFFFFF:Start at World Champion
+:sbasketh:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
+:sbasketh:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
 
 ; [ Scion ]
 :scion:20900000:0CF9:00000CFB:FFFFFFFF:Invincibility
@@ -30465,71 +30465,71 @@
 :chameleo:20800000:693D:00000060:FFFFFFFF:Invincibility
 :chameleo:20810000:7826:00000060:FFFFFFFF:Invincibility (2/2):1st part against chickens/eggs, 2nd part against rocks
 
-; [ Champion Baseball II (set 2) ]
-:champb2a:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
-:champb2a:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
-:champb2a:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
-:champb2a:00000000:8C97:00000000:FFFFFFFF:Infinite Outs
-:champb2a:00000001:8C98:00000000:FFFFFFFF:Set Strikes to 0 Now!
-:champb2a:00000001:8C98:00000003:FFFFFFFF:Set Strikes to 3 Now!
-:champb2a:00000001:8C99:00000000:FFFFFFFF:Set Balls to 0 Now!
-:champb2a:00000001:8C99:00000004:FFFFFFFF:Set Balls to 4 Now!
-:champb2a:00000001:8C97:00000000:FFFFFFFF:Set Outs to 0 Now!
-:champb2a:00000001:8C97:00000003:FFFFFFFF:Set Outs to 3 Now!
-:champb2a:00000000:8C83:00000009:FFFFFFFF:Your R1 score always = 9
-:champb2a:00000000:8C84:00000009:FFFFFFFF:Your R2 score always = 9
-:champb2a:00000000:8C85:00000009:FFFFFFFF:Your R3 score always = 9
-:champb2a:00000000:8C86:00000009:FFFFFFFF:Your R4 score always = 9
-:champb2a:00000000:8C87:00000009:FFFFFFFF:Your R5 score always = 9
-:champb2a:00000000:8C88:00000009:FFFFFFFF:Your R6 score always = 9
-:champb2a:00000000:8C89:00000009:FFFFFFFF:Your R7 score always = 9
-:champb2a:00000000:8C8A:00000009:FFFFFFFF:Your R8 score always = 9
-:champb2a:00000000:8C8B:00000009:FFFFFFFF:Your R9 score always = 9
-:champb2a:00000001:8C83:00000009:FFFFFFFF:Your R1 score = 9 Now!
-:champb2a:00000001:8C84:00000009:FFFFFFFF:Your R2 score = 9 Now!
-:champb2a:00000001:8C85:00000009:FFFFFFFF:Your R3 score = 9 Now!
-:champb2a:00000001:8C86:00000009:FFFFFFFF:Your R4 score = 9 Now!
-:champb2a:00000001:8C87:00000009:FFFFFFFF:Your R5 score = 9 Now!
-:champb2a:00000001:8C88:00000009:FFFFFFFF:Your R6 score = 9 Now!
-:champb2a:00000001:8C89:00000009:FFFFFFFF:Your R7 score = 9 Now!
-:champb2a:00000001:8C8A:00000009:FFFFFFFF:Your R8 score = 9 Now!
-:champb2a:00000001:8C8B:00000009:FFFFFFFF:Your R9 score = 9 Now!
-:champb2a:00000101:8C83:00000079:FFFFFFFF:Select your R1 Score
-:champb2a:00000101:8C84:00000079:FFFFFFFF:Select your R2 Score
-:champb2a:00000101:8C85:00000079:FFFFFFFF:Select your R3 Score
-:champb2a:00000101:8C86:00000079:FFFFFFFF:Select your R4 Score
-:champb2a:00000101:8C87:00000079:FFFFFFFF:Select your R5 Score
-:champb2a:00000101:8C88:00000079:FFFFFFFF:Select your R6 Score
-:champb2a:00000101:8C89:00000079:FFFFFFFF:Select your R7 Score
-:champb2a:00000101:8C8A:00000079:FFFFFFFF:Select your R8 Score
-:champb2a:00000101:8C8B:00000079:FFFFFFFF:Select your R9 Score
-:champb2a:00000000:8C8D:00000000:FFFFFFFF:CPUs R1 score always = 0
-:champb2a:00000000:8C8E:00000000:FFFFFFFF:CPUs R2 score always = 0
-:champb2a:00000000:8C8F:00000000:FFFFFFFF:CPUs R3 score always = 0
-:champb2a:00000000:8C90:00000000:FFFFFFFF:CPUs R4 score always = 0
-:champb2a:00000000:8C91:00000000:FFFFFFFF:CPUs R5 score always = 0
-:champb2a:00000000:8C92:00000000:FFFFFFFF:CPUs R6 score always = 0
-:champb2a:00000000:8C93:00000000:FFFFFFFF:CPUs R7 score always = 0
-:champb2a:00000000:8C94:00000000:FFFFFFFF:CPUs R8 score always = 0
-:champb2a:00000000:8C95:00000000:FFFFFFFF:CPUs R9 score always = 0
-:champb2a:00000001:8C8D:00000000:FFFFFFFF:CPUs R1 score = 0 Now!
-:champb2a:00000001:8C8E:00000000:FFFFFFFF:CPUs R2 score = 0 Now!
-:champb2a:00000001:8C8F:00000000:FFFFFFFF:CPUs R3 score = 0 Now!
-:champb2a:00000001:8C90:00000000:FFFFFFFF:CPUs R4 score = 0 Now!
-:champb2a:00000001:8C91:00000000:FFFFFFFF:CPUs R5 score = 0 Now!
-:champb2a:00000001:8C92:00000000:FFFFFFFF:CPUs R6 score = 0 Now!
-:champb2a:00000001:8C93:00000000:FFFFFFFF:CPUs R7 score = 0 Now!
-:champb2a:00000001:8C94:00000000:FFFFFFFF:CPUs R8 score = 0 Now!
-:champb2a:00000001:8C95:00000000:FFFFFFFF:CPUs R9 score = 0 Now!
-:champb2a:00000101:8C8D:00000079:FFFFFFFF:Select CPUs R1 Score
-:champb2a:00000101:8C8E:00000079:FFFFFFFF:Select CPUs R2 Score
-:champb2a:00000101:8C8F:00000079:FFFFFFFF:Select CPUs R3 Score
-:champb2a:00000101:8C90:00000079:FFFFFFFF:Select CPUs R4 Score
-:champb2a:00000101:8C91:00000079:FFFFFFFF:Select CPUs R5 Score
-:champb2a:00000101:8C92:00000079:FFFFFFFF:Select CPUs R6 Score
-:champb2a:00000101:8C93:00000079:FFFFFFFF:Select CPUs R7 Score
-:champb2a:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
-:champb2a:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
+; [ Taikyoku Base Ball ]
+:tbasebal:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
+:tbasebal:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
+:tbasebal:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
+:tbasebal:00000000:8C97:00000000:FFFFFFFF:Infinite Outs
+:tbasebal:00000001:8C98:00000000:FFFFFFFF:Set Strikes to 0 Now!
+:tbasebal:00000001:8C98:00000003:FFFFFFFF:Set Strikes to 3 Now!
+:tbasebal:00000001:8C99:00000000:FFFFFFFF:Set Balls to 0 Now!
+:tbasebal:00000001:8C99:00000004:FFFFFFFF:Set Balls to 4 Now!
+:tbasebal:00000001:8C97:00000000:FFFFFFFF:Set Outs to 0 Now!
+:tbasebal:00000001:8C97:00000003:FFFFFFFF:Set Outs to 3 Now!
+:tbasebal:00000000:8C83:00000009:FFFFFFFF:Your R1 score always = 9
+:tbasebal:00000000:8C84:00000009:FFFFFFFF:Your R2 score always = 9
+:tbasebal:00000000:8C85:00000009:FFFFFFFF:Your R3 score always = 9
+:tbasebal:00000000:8C86:00000009:FFFFFFFF:Your R4 score always = 9
+:tbasebal:00000000:8C87:00000009:FFFFFFFF:Your R5 score always = 9
+:tbasebal:00000000:8C88:00000009:FFFFFFFF:Your R6 score always = 9
+:tbasebal:00000000:8C89:00000009:FFFFFFFF:Your R7 score always = 9
+:tbasebal:00000000:8C8A:00000009:FFFFFFFF:Your R8 score always = 9
+:tbasebal:00000000:8C8B:00000009:FFFFFFFF:Your R9 score always = 9
+:tbasebal:00000001:8C83:00000009:FFFFFFFF:Your R1 score = 9 Now!
+:tbasebal:00000001:8C84:00000009:FFFFFFFF:Your R2 score = 9 Now!
+:tbasebal:00000001:8C85:00000009:FFFFFFFF:Your R3 score = 9 Now!
+:tbasebal:00000001:8C86:00000009:FFFFFFFF:Your R4 score = 9 Now!
+:tbasebal:00000001:8C87:00000009:FFFFFFFF:Your R5 score = 9 Now!
+:tbasebal:00000001:8C88:00000009:FFFFFFFF:Your R6 score = 9 Now!
+:tbasebal:00000001:8C89:00000009:FFFFFFFF:Your R7 score = 9 Now!
+:tbasebal:00000001:8C8A:00000009:FFFFFFFF:Your R8 score = 9 Now!
+:tbasebal:00000001:8C8B:00000009:FFFFFFFF:Your R9 score = 9 Now!
+:tbasebal:00000101:8C83:00000079:FFFFFFFF:Select your R1 Score
+:tbasebal:00000101:8C84:00000079:FFFFFFFF:Select your R2 Score
+:tbasebal:00000101:8C85:00000079:FFFFFFFF:Select your R3 Score
+:tbasebal:00000101:8C86:00000079:FFFFFFFF:Select your R4 Score
+:tbasebal:00000101:8C87:00000079:FFFFFFFF:Select your R5 Score
+:tbasebal:00000101:8C88:00000079:FFFFFFFF:Select your R6 Score
+:tbasebal:00000101:8C89:00000079:FFFFFFFF:Select your R7 Score
+:tbasebal:00000101:8C8A:00000079:FFFFFFFF:Select your R8 Score
+:tbasebal:00000101:8C8B:00000079:FFFFFFFF:Select your R9 Score
+:tbasebal:00000000:8C8D:00000000:FFFFFFFF:CPUs R1 score always = 0
+:tbasebal:00000000:8C8E:00000000:FFFFFFFF:CPUs R2 score always = 0
+:tbasebal:00000000:8C8F:00000000:FFFFFFFF:CPUs R3 score always = 0
+:tbasebal:00000000:8C90:00000000:FFFFFFFF:CPUs R4 score always = 0
+:tbasebal:00000000:8C91:00000000:FFFFFFFF:CPUs R5 score always = 0
+:tbasebal:00000000:8C92:00000000:FFFFFFFF:CPUs R6 score always = 0
+:tbasebal:00000000:8C93:00000000:FFFFFFFF:CPUs R7 score always = 0
+:tbasebal:00000000:8C94:00000000:FFFFFFFF:CPUs R8 score always = 0
+:tbasebal:00000000:8C95:00000000:FFFFFFFF:CPUs R9 score always = 0
+:tbasebal:00000001:8C8D:00000000:FFFFFFFF:CPUs R1 score = 0 Now!
+:tbasebal:00000001:8C8E:00000000:FFFFFFFF:CPUs R2 score = 0 Now!
+:tbasebal:00000001:8C8F:00000000:FFFFFFFF:CPUs R3 score = 0 Now!
+:tbasebal:00000001:8C90:00000000:FFFFFFFF:CPUs R4 score = 0 Now!
+:tbasebal:00000001:8C91:00000000:FFFFFFFF:CPUs R5 score = 0 Now!
+:tbasebal:00000001:8C92:00000000:FFFFFFFF:CPUs R6 score = 0 Now!
+:tbasebal:00000001:8C93:00000000:FFFFFFFF:CPUs R7 score = 0 Now!
+:tbasebal:00000001:8C94:00000000:FFFFFFFF:CPUs R8 score = 0 Now!
+:tbasebal:00000001:8C95:00000000:FFFFFFFF:CPUs R9 score = 0 Now!
+:tbasebal:00000101:8C8D:00000079:FFFFFFFF:Select CPUs R1 Score
+:tbasebal:00000101:8C8E:00000079:FFFFFFFF:Select CPUs R2 Score
+:tbasebal:00000101:8C8F:00000079:FFFFFFFF:Select CPUs R3 Score
+:tbasebal:00000101:8C90:00000079:FFFFFFFF:Select CPUs R4 Score
+:tbasebal:00000101:8C91:00000079:FFFFFFFF:Select CPUs R5 Score
+:tbasebal:00000101:8C92:00000079:FFFFFFFF:Select CPUs R6 Score
+:tbasebal:00000101:8C93:00000079:FFFFFFFF:Select CPUs R7 Score
+:tbasebal:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
+:tbasebal:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
 
 ; [ Champion Base Ball ]
 :champbas:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
@@ -32643,39 +32643,39 @@
 :combasc:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
 
 ; [ Combat School (bootleg) ]
-:combascb:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
-:combascb:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
-:combascb:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
-:combascb:00000000:0855:00000070:FFFFFFFF:Always done 70 targets PL1
-:combascb:00000001:0855:00000070:FFFFFFFF:Get 70 targets Now! PL1
-:combascb:00000000:0AAD:00000099:FFFFFFFF:Infinite Time PL2
-:combascb:00000001:0AAC:00000000:FFFFFFFF:Reset Timer Now! PL2
-:combascb:00010001:0AAD:00000001:FFFFFFFF:Reset Timer Now! PL2 (2/2)
-:combascb:00000000:0857:00000070:FFFFFFFF:Always done 70 targets PL2
-:combascb:00000001:0857:00000070:FFFFFFFF:Get 70 targets Now! PL2
-:combascb:00000001:0C76:00000001:FFFFFFFF:One hit for Instructor Now!
-:combascb:60000000:0000:00000000:00000000:[Ensure the infinite damage ]
-:combascb:60000000:0000:00000000:00000000:[cheat is NOT turned on for ]
-:combascb:60000000:0000:00000000:00000000:[the Assault Course!!       ]
-:combascb:00000000:0C16:00000008:FFFFFFFF:Infinite Damage PL1
-:combascb:00000000:0C46:00000008:FFFFFFFF:Infinite Damage PL2
-:combascb:60000000:0000:00000000:00000000:[Enable these cheats on the ]
-:combascb:60000000:0000:00000000:00000000:[Player 1/2 Intro page, ie. ]
-:combascb:60000000:0000:00000000:00000000:[before the Obstacle Course ]
-:combascb:00000001:0991:00000002:FFFFFFFF:Goto the Firing Range 1 Now!
-:combascb:00000001:0991:00000003:FFFFFFFF:Goto the Iron Man Race Now!
-:combascb:00000001:0991:00000005:FFFFFFFF:Goto the Firing Range 2 Now!
-:combascb:00000001:0991:00000006:FFFFFFFF:Goto the Arm Wrestle Now!
-:combascb:00000001:0991:00000007:FFFFFFFF:Goto the Firing Range 3 Now!
-:combascb:00000001:0991:00000009:FFFFFFFF:Goto the Instructor Now!
-:combascb:00000001:0991:0000000E:FFFFFFFF:Goto the Mission Now!
-:combascb:60000000:0000:00000000:00000000:[The invincibility cheat is ]
-:combascb:60000000:0000:00000000:00000000:[buggy, you have to turn it ]
-:combascb:60000000:0000:00000000:00000000:[off with F6 to jump or to  ]
-:combascb:60000000:0000:00000000:00000000:[walk down stairs-YOU MUST!!]
-:combascb:00000000:0C01:00000002:00000002:Mission Invincibility
-:combascb:00010000:0C01:00000000:000000F8:Mission Invincibility (2/3)
-:combascb:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
+:combatscb:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
+:combatscb:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
+:combatscb:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
+:combatscb:00000000:0855:00000070:FFFFFFFF:Always done 70 targets PL1
+:combatscb:00000001:0855:00000070:FFFFFFFF:Get 70 targets Now! PL1
+:combatscb:00000000:0AAD:00000099:FFFFFFFF:Infinite Time PL2
+:combatscb:00000001:0AAC:00000000:FFFFFFFF:Reset Timer Now! PL2
+:combatscb:00010001:0AAD:00000001:FFFFFFFF:Reset Timer Now! PL2 (2/2)
+:combatscb:00000000:0857:00000070:FFFFFFFF:Always done 70 targets PL2
+:combatscb:00000001:0857:00000070:FFFFFFFF:Get 70 targets Now! PL2
+:combatscb:00000001:0C76:00000001:FFFFFFFF:One hit for Instructor Now!
+:combatscb:60000000:0000:00000000:00000000:[Ensure the infinite damage ]
+:combatscb:60000000:0000:00000000:00000000:[cheat is NOT turned on for ]
+:combatscb:60000000:0000:00000000:00000000:[the Assault Course!!       ]
+:combatscb:00000000:0C16:00000008:FFFFFFFF:Infinite Damage PL1
+:combatscb:00000000:0C46:00000008:FFFFFFFF:Infinite Damage PL2
+:combatscb:60000000:0000:00000000:00000000:[Enable these cheats on the ]
+:combatscb:60000000:0000:00000000:00000000:[Player 1/2 Intro page, ie. ]
+:combatscb:60000000:0000:00000000:00000000:[before the Obstacle Course ]
+:combatscb:00000001:0991:00000002:FFFFFFFF:Goto the Firing Range 1 Now!
+:combatscb:00000001:0991:00000003:FFFFFFFF:Goto the Iron Man Race Now!
+:combatscb:00000001:0991:00000005:FFFFFFFF:Goto the Firing Range 2 Now!
+:combatscb:00000001:0991:00000006:FFFFFFFF:Goto the Arm Wrestle Now!
+:combatscb:00000001:0991:00000007:FFFFFFFF:Goto the Firing Range 3 Now!
+:combatscb:00000001:0991:00000009:FFFFFFFF:Goto the Instructor Now!
+:combatscb:00000001:0991:0000000E:FFFFFFFF:Goto the Mission Now!
+:combatscb:60000000:0000:00000000:00000000:[The invincibility cheat is ]
+:combatscb:60000000:0000:00000000:00000000:[buggy, you have to turn it ]
+:combatscb:60000000:0000:00000000:00000000:[off with F6 to jump or to  ]
+:combatscb:60000000:0000:00000000:00000000:[walk down stairs-YOU MUST!!]
+:combatscb:00000000:0C01:00000002:00000002:Mission Invincibility
+:combatscb:00010000:0C01:00000000:000000F8:Mission Invincibility (2/3)
+:combatscb:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
 
 ; [ Combat School (Japan trackball) ]
 :combatscj:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
@@ -33033,13 +33033,13 @@
 :cosmica:00000000:4003:00000006:FFFFFFFF:Infinite Lives PL1
 :cosmica:00000000:4004:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Cosmic Alien (older) ]
-:cosmica2:00000000:4000:00000040:FFFFFFFF:Invincibility
-:cosmica2:00010000:404A:000000A0:FFFFFFFF:Invincibility (2/2)
-:cosmica2:00000000:408A:00000007:FFFFFFFF:Stop Enemy Attacks "ON"
-:cosmica2:00000001:408A:00000000:FFFFFFFF:Stop Enemy Attacks "OFF"
-:cosmica2:00000000:4003:00000006:FFFFFFFF:Infinite Lives PL1
-:cosmica2:00000000:4004:00000006:FFFFFFFF:Infinite Lives PL2
+; [ Cosmic Alien (early version II?) ]
+:cosmica2a:00000000:4000:00000040:FFFFFFFF:Invincibility
+:cosmica2a:00010000:404A:000000A0:FFFFFFFF:Invincibility (2/2)
+:cosmica2a:00000000:408A:00000007:FFFFFFFF:Stop Enemy Attacks "ON"
+:cosmica2a:00000001:408A:00000000:FFFFFFFF:Stop Enemy Attacks "OFF"
+:cosmica2a:00000000:4003:00000006:FFFFFFFF:Infinite Lives PL1
+:cosmica2a:00000000:4004:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Cosmic Guerilla ]
 :cosmicg:00000000:3C1C:00000000:FFFFFFFF:More Bonus Ships to shoot
@@ -51021,15 +51021,15 @@
 :donpachij:00000000:1021B9:00000004:FFFFFFFF:Maximum Fire Power PL2
 
 ; [ DonPachi (Korea) ]
-:donpachk:00000000:10139B:00000009:FFFFFFFF:Infinite Credits
-:donpachk:00000000:101A2F:00000007:FFFFFFFF:Infinite Lives PL1
-:donpachk:00000000:10217B:00000004:FFFFFFFF:Infinite Bombs PL1
-:donpachk:00000000:102196:00000002:FFFFFFFF:Invincibility PL1:Enable when you have a shield
-:donpachk:00000000:102179:00000004:FFFFFFFF:Maximum Fire Power PL1
-:donpachk:00000000:101A31:00000007:FFFFFFFF:Infinite Lives PL2
-:donpachk:00000000:1021BB:00000004:FFFFFFFF:Infinite Bombs PL2
-:donpachk:00000000:1021D6:00000002:FFFFFFFF:Invincibility PL2:Enable when you have a shield
-:donpachk:00000000:1021B9:00000004:FFFFFFFF:Maximum Fire Power PL2
+:donpachikr:00000000:10139B:00000009:FFFFFFFF:Infinite Credits
+:donpachikr:00000000:101A2F:00000007:FFFFFFFF:Infinite Lives PL1
+:donpachikr:00000000:10217B:00000004:FFFFFFFF:Infinite Bombs PL1
+:donpachikr:00000000:102196:00000002:FFFFFFFF:Invincibility PL1:Enable when you have a shield
+:donpachikr:00000000:102179:00000004:FFFFFFFF:Maximum Fire Power PL1
+:donpachikr:00000000:101A31:00000007:FFFFFFFF:Infinite Lives PL2
+:donpachikr:00000000:1021BB:00000004:FFFFFFFF:Infinite Bombs PL2
+:donpachikr:00000000:1021D6:00000002:FFFFFFFF:Invincibility PL2:Enable when you have a shield
+:donpachikr:00000000:1021B9:00000004:FFFFFFFF:Maximum Fire Power PL2
 
 ; [ Dorachan ]
 :dorachan:00000000:1821:0000002D:FFFFFFFF:Infinite Time
@@ -53623,12 +53623,12 @@
 :exctsccra:00000101:7C1C:00000009:FFFFFFFF:Select Score PL2
 
 ; [ Exciting Soccer (bootleg) ]
-:exctsccb:00000000:7C0D:00000099:FFFFFFFF:Infinite Time
-:exctsccb:00010000:7C0E:00000059:FFFFFFFF:Infinite Time (2/2)
-:exctsccb:00000001:7C0D:00000000:FFFFFFFF:Finish Match Now!
-:exctsccb:00010001:7C0E:00000001:FFFFFFFF:Finish Match Now! (2/2)
-:exctsccb:00000101:7C19:00000009:FFFFFFFF:Select Score PL1
-:exctsccb:00000101:7C1C:00000009:FFFFFFFF:Select Score PL2
+:exctsccrb:00000000:7C0D:00000099:FFFFFFFF:Infinite Time
+:exctsccrb:00010000:7C0E:00000059:FFFFFFFF:Infinite Time (2/2)
+:exctsccrb:00000001:7C0D:00000000:FFFFFFFF:Finish Match Now!
+:exctsccrb:00010001:7C0E:00000001:FFFFFFFF:Finish Match Now! (2/2)
+:exctsccrb:00000101:7C19:00000009:FFFFFFFF:Select Score PL1
+:exctsccrb:00000101:7C1C:00000009:FFFFFFFF:Select Score PL2
 
 ; [ Exciting Soccer ]
 :exctsccr:00000000:7C0D:00000099:FFFFFFFF:Infinite Time
@@ -55112,11 +55112,11 @@
 :finallapjb:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
 :finallapjb:00100000:104016:00000000:FFFFFFFF:Invincibility
 
-; [ Final Lap (Japan - Rev C) ]
-:finlapjc:00000000:107017:00000063:FFFFFFFF:Infinite Time
-:finlapjc:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:finlapjc:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:finlapjc:00100000:104016:00000000:FFFFFFFF:Invincibility
+; [ Final Lap (Japan, Rev C) ]
+:finallapjc:00000000:107017:00000063:FFFFFFFF:Infinite Time
+:finallapjc:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:finallapjc:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:finallapjc:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Arch (J 950714 V1.001) ]
 :finlarch:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -63327,32 +63327,32 @@
 :gtroyal:00000000:002F95:00000000:FFFFFFFF:Always get a Hole in One PL4
 :gtroyal:00000001:002F95:00000000:FFFFFFFF:Reset Strokes Now! PL4
 
-; [ Get Star (bootleg, set 2) ]
-:gtstarba:00000000:C803:00000063:FFFFFFFF:Infinite Credits
-:gtstarba:00000000:C21D:0000000A:FFFFFFFF:Infinite Lives
-:gtstarba:00000000:C239:00000004:FFFFFFFF:Infinite Energy
-:gtstarba:20900000:1B30:00001E18:FFFFFFFF:Invincibility
-:gtstarba:20810000:1B57:00000092:FFFFFFFF:Invincibility (2/2)
-:gtstarba:00000000:C23B:00000020:FFFFFFFF:Infinite Ammo/Time
-:gtstarba:00000001:C23A:00000000:FFFFFFFF:One hit to kill boss Now!
-:gtstarba:00000000:C252:00000002:FFFFFFFF:Always have Laser
-:gtstarba:00000000:C23C:00000000:FFFFFFFF:Always have Normal Punch
-:gtstarba:00010000:C247:00000080:FFFFFFFF:Always have Normal Punch (2/2)
-:gtstarba:00000000:C23C:00000002:FFFFFFFF:Always have Speed Punch
-:gtstarba:00010000:C247:00000088:FFFFFFFF:Always have Speed Punch (2/2)
-:gtstarba:00000000:C23C:00000006:FFFFFFFF:Always have Fire Punch
-:gtstarba:00010000:C247:0000008A:FFFFFFFF:Always have Fire Punch (2/2)
-:gtstarba:00000000:C23C:0000000E:FFFFFFFF:Always have Super Punch
-:gtstarba:00010000:C247:0000008C:FFFFFFFF:Always have Super Punch (2/2)
-:gtstarba:00000001:C252:00000002:FFFFFFFF:Get Laser Now!
-:gtstarba:00000001:C23C:00000000:FFFFFFFF:Get Normal Punch Now!
-:gtstarba:00010001:C247:00000080:FFFFFFFF:Get Normal Punch Now! (2/2)
-:gtstarba:00000001:C23C:00000002:FFFFFFFF:Get Speed Punch Now!
-:gtstarba:00010001:C247:00000088:FFFFFFFF:Get Speed Punch Now! (2/2)
-:gtstarba:00000001:C23C:00000006:FFFFFFFF:Get Fire Punch Now!
-:gtstarba:00010001:C247:0000008A:FFFFFFFF:Get Fire Punch Now! (2/2)
-:gtstarba:00000001:C23C:0000000E:FFFFFFFF:Get Super Punch Now!
-:gtstarba:00010001:C247:0000008C:FFFFFFFF:Get Super Punch Now! (2/2)
+; [ Get Star (bootleg set 1) ]
+:getstarb1:00000000:C803:00000063:FFFFFFFF:Infinite Credits
+:getstarb1:00000000:C21D:0000000A:FFFFFFFF:Infinite Lives
+:getstarb1:00000000:C239:00000004:FFFFFFFF:Infinite Energy
+:getstarb1:20900000:1B30:00001E18:FFFFFFFF:Invincibility
+:getstarb1:20810000:1B57:00000092:FFFFFFFF:Invincibility (2/2)
+:getstarb1:00000000:C23B:00000020:FFFFFFFF:Infinite Ammo/Time
+:getstarb1:00000001:C23A:00000000:FFFFFFFF:One hit to kill boss Now!
+:getstarb1:00000000:C252:00000002:FFFFFFFF:Always have Laser
+:getstarb1:00000000:C23C:00000000:FFFFFFFF:Always have Normal Punch
+:getstarb1:00010000:C247:00000080:FFFFFFFF:Always have Normal Punch (2/2)
+:getstarb1:00000000:C23C:00000002:FFFFFFFF:Always have Speed Punch
+:getstarb1:00010000:C247:00000088:FFFFFFFF:Always have Speed Punch (2/2)
+:getstarb1:00000000:C23C:00000006:FFFFFFFF:Always have Fire Punch
+:getstarb1:00010000:C247:0000008A:FFFFFFFF:Always have Fire Punch (2/2)
+:getstarb1:00000000:C23C:0000000E:FFFFFFFF:Always have Super Punch
+:getstarb1:00010000:C247:0000008C:FFFFFFFF:Always have Super Punch (2/2)
+:getstarb1:00000001:C252:00000002:FFFFFFFF:Get Laser Now!
+:getstarb1:00000001:C23C:00000000:FFFFFFFF:Get Normal Punch Now!
+:getstarb1:00010001:C247:00000080:FFFFFFFF:Get Normal Punch Now! (2/2)
+:getstarb1:00000001:C23C:00000002:FFFFFFFF:Get Speed Punch Now!
+:getstarb1:00010001:C247:00000088:FFFFFFFF:Get Speed Punch Now! (2/2)
+:getstarb1:00000001:C23C:00000006:FFFFFFFF:Get Fire Punch Now!
+:getstarb1:00010001:C247:0000008A:FFFFFFFF:Get Fire Punch Now! (2/2)
+:getstarb1:00000001:C23C:0000000E:FFFFFFFF:Get Super Punch Now!
+:getstarb1:00010001:C247:0000008C:FFFFFFFF:Get Super Punch Now! (2/2)
 
 ; [ Golden Tee Supreme Edition Tournament (v5.10) ]
 :gtsupreme:00000000:002EC5:00000000:FFFFFFFF:Always get a Hole in One PL1
@@ -96444,34 +96444,34 @@
 :lwings:00000001:C072:00000004:FFFFFFFF:Goto Level 5 Next
 :lwings:00000303:C072:00000004:FFFFFFFF:Select next level
 
-; [ Legendary Wings (US set 2) ]
-:lwings2:00000000:C09F:0000009A:FFFFFFFF:Infinite Time
-:lwings2:00000000:C070:00000006:FFFFFFFF:Infinite Lives PL1
-:lwings2:00000000:C100:000000FF:FFFFFFFF:Invincibility PL1
-:lwings2:00000000:C118:00000000:FFFFFFFF:Always normal fire PL1
-:lwings2:00000000:C118:00000002:FFFFFFFF:Always 2-way fire PL1
-:lwings2:00000000:C118:00000004:FFFFFFFF:Always 3-way fire PL1
-:lwings2:00000000:C118:00000005:FFFFFFFF:Always max weapon fire PL1
-:lwings2:00000001:C118:00000000:FFFFFFFF:Get normal fire Now! PL1
-:lwings2:00000001:C118:00000002:FFFFFFFF:Get 2-way fire Now! PL1
-:lwings2:00000001:C118:00000004:FFFFFFFF:Get 3-way fire Now! PL1
-:lwings2:00000001:C118:00000005:FFFFFFFF:Get max weapon fire Now! PL1
-:lwings2:00000000:C071:00000006:FFFFFFFF:Infinite Lives PL2
-:lwings2:00000000:C120:000000FF:FFFFFFFF:Invincibility PL2
-:lwings2:00000000:C138:00000000:FFFFFFFF:Always normal fire PL2
-:lwings2:00000000:C138:00000002:FFFFFFFF:Always 2-way fire PL2
-:lwings2:00000000:C138:00000004:FFFFFFFF:Always 3-way fire PL2
-:lwings2:00000000:C138:00000005:FFFFFFFF:Always max weapon fire PL2
-:lwings2:00000001:C138:00000000:FFFFFFFF:Get normal fire Now! PL2
-:lwings2:00000001:C138:00000002:FFFFFFFF:Get 2-way fire Now! PL2
-:lwings2:00000001:C138:00000004:FFFFFFFF:Get 3-way fire Now! PL2
-:lwings2:00000001:C138:00000005:FFFFFFFF:Get max weapon fire Now! PL2
-:lwings2:00000001:C072:00000000:FFFFFFFF:Goto Level 1 Next
-:lwings2:00000001:C072:00000001:FFFFFFFF:Goto Level 2 Next
-:lwings2:00000001:C072:00000002:FFFFFFFF:Goto Level 3 Next
-:lwings2:00000001:C072:00000003:FFFFFFFF:Goto Level 4 Next
-:lwings2:00000001:C072:00000004:FFFFFFFF:Goto Level 5 Next
-:lwings2:00000303:C072:00000004:FFFFFFFF:Select next level
+; [ Legendary Wings (US) ]
+:lwingsa:00000000:C09F:0000009A:FFFFFFFF:Infinite Time
+:lwingsa:00000000:C070:00000006:FFFFFFFF:Infinite Lives PL1
+:lwingsa:00000000:C100:000000FF:FFFFFFFF:Invincibility PL1
+:lwingsa:00000000:C118:00000000:FFFFFFFF:Always normal fire PL1
+:lwingsa:00000000:C118:00000002:FFFFFFFF:Always 2-way fire PL1
+:lwingsa:00000000:C118:00000004:FFFFFFFF:Always 3-way fire PL1
+:lwingsa:00000000:C118:00000005:FFFFFFFF:Always max weapon fire PL1
+:lwingsa:00000001:C118:00000000:FFFFFFFF:Get normal fire Now! PL1
+:lwingsa:00000001:C118:00000002:FFFFFFFF:Get 2-way fire Now! PL1
+:lwingsa:00000001:C118:00000004:FFFFFFFF:Get 3-way fire Now! PL1
+:lwingsa:00000001:C118:00000005:FFFFFFFF:Get max weapon fire Now! PL1
+:lwingsa:00000000:C071:00000006:FFFFFFFF:Infinite Lives PL2
+:lwingsa:00000000:C120:000000FF:FFFFFFFF:Invincibility PL2
+:lwingsa:00000000:C138:00000000:FFFFFFFF:Always normal fire PL2
+:lwingsa:00000000:C138:00000002:FFFFFFFF:Always 2-way fire PL2
+:lwingsa:00000000:C138:00000004:FFFFFFFF:Always 3-way fire PL2
+:lwingsa:00000000:C138:00000005:FFFFFFFF:Always max weapon fire PL2
+:lwingsa:00000001:C138:00000000:FFFFFFFF:Get normal fire Now! PL2
+:lwingsa:00000001:C138:00000002:FFFFFFFF:Get 2-way fire Now! PL2
+:lwingsa:00000001:C138:00000004:FFFFFFFF:Get 3-way fire Now! PL2
+:lwingsa:00000001:C138:00000005:FFFFFFFF:Get max weapon fire Now! PL2
+:lwingsa:00000001:C072:00000000:FFFFFFFF:Goto Level 1 Next
+:lwingsa:00000001:C072:00000001:FFFFFFFF:Goto Level 2 Next
+:lwingsa:00000001:C072:00000002:FFFFFFFF:Goto Level 3 Next
+:lwingsa:00000001:C072:00000003:FFFFFFFF:Goto Level 4 Next
+:lwingsa:00000001:C072:00000004:FFFFFFFF:Goto Level 5 Next
+:lwingsa:00000303:C072:00000004:FFFFFFFF:Select next level
 
 ; [ Ares no Tsubasa (Japan, rev. B) ]
 :lwingsj:00000000:C09F:0000009A:FFFFFFFF:Infinite Time
@@ -107055,9 +107055,9 @@
 :motofrenft:00010000:FFE36F:0000001E:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Moto Frenzy (Mini Deluxe) ]
-:motofrmd:00000000:FF8267:00000012:FFFFFFFF:Infinite Credits
-:motofrmd:00000000:FFE3F1:00000064:FFFFFFFF:Infinite Time
-:motofrmd:00010000:FFE3F3:0000001E:FFFFFFFF:Infinite Time (2/2)
+:motofrenmd:00000000:FF8267:00000012:FFFFFFFF:Infinite Credits
+:motofrenmd:00000000:FFE3F1:00000064:FFFFFFFF:Infinite Time
+:motofrenmd:00010000:FFE3F3:0000001E:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Moto Frenzy (Mini Deluxe Field Test Version) ]
 :motofrenmf:00000000:FF8267:0000001B:FFFFFFFF:Infinite Credits
@@ -108520,13 +108520,13 @@
 :mshu:00000000:FF4C23:0000000A:FFFFFFFF:Region Switch = Brazil
 
 ; [ Moon Shuttle (Japan set 2) ]
-:mshutlj2:00000000:80E5:0000000C:FFFFFFFF:Infinite Lives
+:mshuttlej2:00000000:80E5:0000000C:FFFFFFFF:Infinite Lives
 
 ; [ Moon Shuttle (US?) ]
 :mshuttle:00000000:80E5:0000000C:FFFFFFFF:Infinite Lives
 
-; [ Moon Shuttle (Japan) ]
-:mshuttlj:00000000:80E5:0000000C:FFFFFFFF:Infinite Lives
+; [ Moon Shuttle (Japan set 1) ]
+:mshuttlej:00000000:80E5:0000000C:FFFFFFFF:Infinite Lives
 
 ; [ Marvel Super Heroes Vs. Street Fighter (Euro 970625) ]
 :mshvsf:00000000:FF4808:00000099:FFFFFFFF:Infinite Time
@@ -138734,10 +138734,10 @@
 :portrait:00000000:9243:00000022:FFFFFFFF:Infinite Pictures PL2
 
 ; [ Portraits (set 2) ]
-:portrata:00000000:9249:0000000B:FFFFFFFF:Infinite Lives PL1
-:portrata:00000000:9242:00000022:FFFFFFFF:Infinite Pictures PL1
-:portrata:00000000:924A:0000000B:FFFFFFFF:Infinite Lives PL2
-:portrata:00000000:9243:00000022:FFFFFFFF:Infinite Pictures PL2
+:portraita:00000000:9249:0000000B:FFFFFFFF:Infinite Lives PL1
+:portraita:00000000:9242:00000022:FFFFFFFF:Infinite Pictures PL1
+:portraita:00000000:924A:0000000B:FFFFFFFF:Infinite Lives PL2
+:portraita:00000000:9243:00000022:FFFFFFFF:Infinite Pictures PL2
 
 ; [ Poto Poto (Japan) ]
 :potopoto:00000000:FFECBD:00000009:FFFFFFFF:Infinite Credits
@@ -146160,26 +146160,26 @@
 :roadblstc1:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (cockpit, German, rev 1) ]
-:roadblcg:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadblcg:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
-:roadblcg:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
-:roadblcg:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
-:roadblcg:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
-:roadblcg:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
-:roadblcg:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
-:roadblcg:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
-:roadblcg:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
-:roadblcg:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
-:roadblcg:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
-:roadblcg:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
-:roadblcg:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
-:roadblcg:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
-:roadblcg:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
-:roadblcg:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
-:roadblcg:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
-:roadblcg:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
-:roadblcg:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
-:roadblcg:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
+:roadblstcg:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadblstcg:00000000:4001E1:000000E0:FFFFFFFF:Infinite Fuel (Main)
+:roadblstcg:00000000:4014CF:00000063:FFFFFFFF:Always have x99 Bonus
+:roadblstcg:00000000:4014CF:00000063:FFFFFFFF:Get x99 Bonus Now!
+:roadblstcg:00000001:400253:00000030:FFFFFFFF:Goto Last Level (50) when this level ends
+:roadblstcg:00000000:401135:000000DA:FFFFFFFF:Infinite Special Weapons
+:roadblstcg:00000000:40013B:00000000:FFFFFFFF:Always No Special Weapon
+:roadblstcg:00000000:40013B:00000001:FFFFFFFF:Always Nitro Injector
+:roadblstcg:00000000:40013B:00000002:FFFFFFFF:Always Cruise Missile
+:roadblstcg:00000000:40013B:00000003:FFFFFFFF:Always Electro Shield
+:roadblstcg:00000000:40013B:00000004:FFFFFFFF:Always U.Z. Cannon
+:roadblstcg:00000001:40013B:00000000:FFFFFFFF:Lose Special Weapons Now!
+:roadblstcg:00000001:40013B:00000001:FFFFFFFF:Get Nitro Injector Now!
+:roadblstcg:00000001:40013B:00000002:FFFFFFFF:Get Cruise Missile Now!
+:roadblstcg:00000001:40013B:00000003:FFFFFFFF:Get Electro Shield Now!
+:roadblstcg:00000001:40013B:00000004:FFFFFFFF:Get U.Z. Cannon Now!
+:roadblstcg:00000000:40027E:00000010:FFFFFFFF:Always drive at High Speed
+:roadblstcg:00010000:40027D:00000002:FFFFFFFF:Always drive at High Speed (2/2)
+:roadblstcg:00000001:40027E:00000010:FFFFFFFF:Get a High Speed Boost Now!:Use this with an Activation Key for best effect
+:roadblstcg:00010001:40027D:00000002:FFFFFFFF:Get a High Speed Boost Now! (2/2)
 
 ; [ Road Blasters (upright, German, rev 1) ]
 :roadblstg1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -166110,10 +166110,10 @@
 :sidepcktb:00000000:00B0:00000006:FFFFFFFF:Infinite Balls PL2
 :sidepcktb:00000000:00BB:00000099:FFFFFFFF:Infinite Time
 
-; [ Side Pocket (Japan) ]
-:sidepctj:00000000:00AF:00000006:FFFFFFFF:Infinite Balls PL1
-:sidepctj:00000000:00B0:00000006:FFFFFFFF:Infinite Balls PL2
-:sidepctj:00000000:00BB:00000099:FFFFFFFF:Infinite Time
+; [ Side Pocket (Japan, Cocktail) ]
+:sidepcktj:00000000:00AF:00000006:FFFFFFFF:Infinite Balls PL1
+:sidepcktj:00000000:00B0:00000006:FFFFFFFF:Infinite Balls PL2
+:sidepcktj:00000000:00BB:00000099:FFFFFFFF:Infinite Time
 
 ; [ Side Track ]
 :sidetrac:00000000:000E:00000001:FFFFFFFF:Infinite Lives
@@ -167876,32 +167876,32 @@
 :slapfighb3:00000000:C1D9:00000028:FFFFFFFF:Rapid Fire - Shot
 :slapfighb3:00000000:C1DA:00000028:FFFFFFFF:Rapid Fire - Side Shot
 
-; [ Slap Fight (set 2) ]
-:slapfiga:00000000:C189:00000005:FFFFFFFF:Infinite Lives
-:slapfiga:20800000:6962:00000018:FFFFFFFF:Invincibility:Doesn't give your wings Invincibility so use the 'Always have Full Wings' cheat for that!
-:slapfiga:00000000:C18F:00000001:FFFFFFFF:Always have One Star
-:slapfiga:00000000:C1DE:00000040:FFFFFFFF:Always have Side Arms
-:slapfiga:00000000:C1DC:00000003:FFFFFFFF:Always have Full Wings
-:slapfiga:00010000:C209:00000082:FFFFFFFF:Always have Full Wings (2/3)
-:slapfiga:00010000:C219:00000082:FFFFFFFF:Always have Full Wings (3/3)
-:slapfiga:00000000:C1D7:00000001:FFFFFFFF:Always have Bomb
-:slapfiga:00010000:C1DD:00000005:FFFFFFFF:Always have Bomb (2/2)
-:slapfiga:00000000:C1D7:00000002:FFFFFFFF:Always have Laser
-:slapfiga:00010000:C1DD:00000003:FFFFFFFF:Always have Laser (2/2)
-:slapfiga:00000000:C1D7:00000003:FFFFFFFF:Always have H Mis
-:slapfiga:00010000:C1DD:00000007:FFFFFFFF:Always have H Mis (2/2)
-:slapfiga:00000000:C190:00000082:FFFFFFFF:Always have Shield
-:slapfiga:00010000:C1BF:00000007:FFFFFFFF:Always have Shield (2/2)
-:slapfiga:00000001:C18F:00000001:FFFFFFFF:Now have One Star
-:slapfiga:00000001:C18F:00000002:FFFFFFFF:Now have Two Stars
-:slapfiga:00000001:C18F:00000003:FFFFFFFF:Now have Three Stars
-:slapfiga:00000001:C18F:00000004:FFFFFFFF:Now have Four Stars
-:slapfiga:00000001:C18F:00000005:FFFFFFFF:Now have Five Stars
-:slapfiga:00000001:C18F:00000006:FFFFFFFF:Now have Six Stars
-:slapfiga:00000001:C18F:00000007:FFFFFFFF:Now have Seven Stars
-:slapfiga:00000001:C18F:00000008:FFFFFFFF:Now have Eight Stars
-:slapfiga:00000000:C1D9:00000028:FFFFFFFF:Rapid Fire - Shot
-:slapfiga:00000000:C1DA:00000028:FFFFFFFF:Rapid Fire - Side Shot
+; [ Slap Fight (Japan, A76 set, GX-006-A PCB) ]
+:slapfigha:00000000:C189:00000005:FFFFFFFF:Infinite Lives
+:slapfigha:20800000:6962:00000018:FFFFFFFF:Invincibility:Doesn't give your wings Invincibility so use the 'Always have Full Wings' cheat for that!
+:slapfigha:00000000:C18F:00000001:FFFFFFFF:Always have One Star
+:slapfigha:00000000:C1DE:00000040:FFFFFFFF:Always have Side Arms
+:slapfigha:00000000:C1DC:00000003:FFFFFFFF:Always have Full Wings
+:slapfigha:00010000:C209:00000082:FFFFFFFF:Always have Full Wings (2/3)
+:slapfigha:00010000:C219:00000082:FFFFFFFF:Always have Full Wings (3/3)
+:slapfigha:00000000:C1D7:00000001:FFFFFFFF:Always have Bomb
+:slapfigha:00010000:C1DD:00000005:FFFFFFFF:Always have Bomb (2/2)
+:slapfigha:00000000:C1D7:00000002:FFFFFFFF:Always have Laser
+:slapfigha:00010000:C1DD:00000003:FFFFFFFF:Always have Laser (2/2)
+:slapfigha:00000000:C1D7:00000003:FFFFFFFF:Always have H Mis
+:slapfigha:00010000:C1DD:00000007:FFFFFFFF:Always have H Mis (2/2)
+:slapfigha:00000000:C190:00000082:FFFFFFFF:Always have Shield
+:slapfigha:00010000:C1BF:00000007:FFFFFFFF:Always have Shield (2/2)
+:slapfigha:00000001:C18F:00000001:FFFFFFFF:Now have One Star
+:slapfigha:00000001:C18F:00000002:FFFFFFFF:Now have Two Stars
+:slapfigha:00000001:C18F:00000003:FFFFFFFF:Now have Three Stars
+:slapfigha:00000001:C18F:00000004:FFFFFFFF:Now have Four Stars
+:slapfigha:00000001:C18F:00000005:FFFFFFFF:Now have Five Stars
+:slapfigha:00000001:C18F:00000006:FFFFFFFF:Now have Six Stars
+:slapfigha:00000001:C18F:00000007:FFFFFFFF:Now have Seven Stars
+:slapfigha:00000001:C18F:00000008:FFFFFFFF:Now have Eight Stars
+:slapfigha:00000000:C1D9:00000028:FFFFFFFF:Rapid Fire - Shot
+:slapfigha:00000000:C1DA:00000028:FFFFFFFF:Rapid Fire - Side Shot
 
 ; [ Slap Fight (Japan, A77 set, 8606M PCB) ]
 :slapfigh:00000000:C189:00000005:FFFFFFFF:Infinite Lives
@@ -178219,21 +178219,21 @@
 :strider2:00210001:CFF7C:00040405:FFFFFFFF:Third Moon Scene 5
 :strider2:00210001:CFF7C:00050505:FFFFFFFF:Third Moon Scene 6
 
-; [ Strider Hiryu (Japan set 1) ]
-:striderj:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
-:striderj:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
-:striderj:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
-:striderj:00000000:FF0CE6:00000081:FFFFFFFF:Infinite Energy
-:striderj:00010000:FF0CE7:00000081:FFFFFFFF:Infinite Energy (2/5)
-:striderj:00010000:FF0CE8:00000081:FFFFFFFF:Infinite Energy (3/5)
-:striderj:00010000:FF0CE9:00000081:FFFFFFFF:Infinite Energy (4/5)
-:striderj:00010000:FF0CEA:00000081:FFFFFFFF:Infinite Energy (5/5)
-:striderj:00000000:FF0CE3:000000FF:FFFFFFFF:Infinite Psyfer (Sword Power)
-:striderj:00000000:FF0CF8:00000000:FFFFFFFF:Infinite wolf time
-:striderj:00010000:FF0CF9:000000FF:FFFFFFFF:Infinite wolf time (2/2)
-:striderj:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
-:striderj:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
-:striderj:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
+; [ Strider Hiryu (Japan Resale Ver.) ]
+:striderjr:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
+:striderjr:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
+:striderjr:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
+:striderjr:00000000:FF0CE6:00000081:FFFFFFFF:Infinite Energy
+:striderjr:00010000:FF0CE7:00000081:FFFFFFFF:Infinite Energy (2/5)
+:striderjr:00010000:FF0CE8:00000081:FFFFFFFF:Infinite Energy (3/5)
+:striderjr:00010000:FF0CE9:00000081:FFFFFFFF:Infinite Energy (4/5)
+:striderjr:00010000:FF0CEA:00000081:FFFFFFFF:Infinite Energy (5/5)
+:striderjr:00000000:FF0CE3:000000FF:FFFFFFFF:Infinite Psyfer (Sword Power)
+:striderjr:00000000:FF0CF8:00000000:FFFFFFFF:Infinite wolf time
+:striderjr:00010000:FF0CF9:000000FF:FFFFFFFF:Infinite wolf time (2/2)
+:striderjr:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
+:striderjr:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
+:striderjr:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
 
 ; [ Strider 2 (ASIA 991213) ]
 :strider2a:00000000:C3628:00000009:FFFFFFFF:Infinite Credits
@@ -178279,21 +178279,21 @@
 :strider2a:00210001:CFF7C:00040405:FFFFFFFF:Third Moon Scene 5
 :strider2a:00210001:CFF7C:00050505:FFFFFFFF:Third Moon Scene 6
 
-; [ Strider Hiryu (Japan set 2) ]
-:stridrja:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
-:stridrja:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
-:stridrja:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
-:stridrja:00000000:FF0CE6:00000081:FFFFFFFF:Infinite Energy
-:stridrja:00010000:FF0CE7:00000081:FFFFFFFF:Infinite Energy (2/5)
-:stridrja:00010000:FF0CE8:00000081:FFFFFFFF:Infinite Energy (3/5)
-:stridrja:00010000:FF0CE9:00000081:FFFFFFFF:Infinite Energy (4/5)
-:stridrja:00010000:FF0CEA:00000081:FFFFFFFF:Infinite Energy (5/5)
-:stridrja:00000000:FF0CE3:000000FF:FFFFFFFF:Infinite Psyfer (Sword Power)
-:stridrja:00000000:FF0CF8:00000000:FFFFFFFF:Infinite wolf time
-:stridrja:00010000:FF0CF9:000000FF:FFFFFFFF:Infinite wolf time (2/2)
-:stridrja:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
-:stridrja:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
-:stridrja:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
+; [ Strider Hiryu (Japan) ]
+:striderj:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
+:striderj:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
+:striderj:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
+:striderj:00000000:FF0CE6:00000081:FFFFFFFF:Infinite Energy
+:striderj:00010000:FF0CE7:00000081:FFFFFFFF:Infinite Energy (2/5)
+:striderj:00010000:FF0CE8:00000081:FFFFFFFF:Infinite Energy (3/5)
+:striderj:00010000:FF0CE9:00000081:FFFFFFFF:Infinite Energy (4/5)
+:striderj:00010000:FF0CEA:00000081:FFFFFFFF:Infinite Energy (5/5)
+:striderj:00000000:FF0CE3:000000FF:FFFFFFFF:Infinite Psyfer (Sword Power)
+:striderj:00000000:FF0CF8:00000000:FFFFFFFF:Infinite wolf time
+:striderj:00010000:FF0CF9:000000FF:FFFFFFFF:Infinite wolf time (2/2)
+:striderj:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
+:striderj:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
+:striderj:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
 
 ; [ Strider (USA, B-Board 89624B-3) ]
 :striderua:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
@@ -181334,15 +181334,15 @@
 ;:tektagt:00000000:3A62E8:00000000:FFFFFFFF:Selection Char Location
 ;:tektagt:00000000:3A62F4:00000000:FFFFFFFF:Another Char Location
 
-; [ Tekken Tag Tournament (TEG1/VER.A3) ]
-:tektagtc:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:tektagtc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+; [ Tekken Tag Tournament (Japan, TEG1/VER.A3) ]
+:tektagtja3:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:tektagtja3:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Tekken Tag Tournament (Japan, TEG1/VER.B) ]
 :tektagtjb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -181650,11 +181650,11 @@
 :tigeroad:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
 
 ; [ Tiger Road (US bootleg) ]
-:tigerodb:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
-:tigerodb:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
-:tigerodb:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
-:tigerodb:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
-:tigerodb:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
+:tigeroadb:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
+:tigeroadb:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
+:tigeroadb:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
+:tigeroadb:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
+:tigeroadb:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
 
 ; [ Tokio / Scramble Formation (newer) ]
 :tokio:01000000:949F:00000003:FFFFFFFF:Infinite Lives
@@ -183778,15 +183778,15 @@
 :tigerh:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
 :tigerh:00000000:C263:00000018:FFFFFFFF:Rapid Fire
 
-; [ Tiger Heli (Japan set 1) ]
-:tigerh2:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
-:tigerh2:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
-:tigerh2:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
-:tigerh2:20800000:187E:00000086:FFFFFFFF:Invincibility - Left Bomb
-:tigerh2:20800000:18A8:00000086:FFFFFFFF:Invincibility - Right Bomb
-:tigerh2:20800000:18FC:00000018:FFFFFFFF:Invincibility - Left Heli
-:tigerh2:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
-:tigerh2:00000000:C263:00000018:FFFFFFFF:Rapid Fire
+; [ Tiger-Heli (bootleg set 1) ]
+:tigerhb1:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
+:tigerhb1:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
+:tigerhb1:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
+:tigerhb1:20800000:187E:00000086:FFFFFFFF:Invincibility - Left Bomb
+:tigerhb1:20800000:18A8:00000086:FFFFFFFF:Invincibility - Right Bomb
+:tigerhb1:20800000:18FC:00000018:FFFFFFFF:Invincibility - Left Heli
+:tigerhb1:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
+:tigerhb1:00000000:C263:00000018:FFFFFFFF:Rapid Fire
 
 ; [ Tiger-Heli (bootleg set 3) ]
 :tigerhb3:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
@@ -191381,35 +191381,35 @@
 :vigilant:00000001:E089:00000004:FFFFFFFF:Go to Round 4 Next
 :vigilant:00000001:E089:00000005:FFFFFFFF:Go to Round 5 Next
 
-; [ Vigilante (Japan) ]
-:vigilntj:000000A2:E045:00000099:FFFFFFFF:Infinite Time
-:vigilntj:00000000:E08B:00000008:FFFFFFFF:Infinite Lives
-:vigilntj:00000000:E149:00000070:FFFFFFFF:Infinite Energy
-:vigilntj:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:vigilntj:60000000:0000:00000000:00000000:[enable Invincibility - it  ]
-:vigilntj:60000000:0000:00000000:00000000:[is only Infinite Energy!   ]
-:vigilntj:00000000:E08D:00000001:FFFFFFFF:Always Have Nutchakas
-:vigilntj:00000001:E08D:00000001:FFFFFFFF:Get Nutchakas Now!
-:vigilntj:00000001:E15C:00000000:FFFFFFFF:Kill This Boss Now!
-:vigilntj:00000000:E15C:00000000:FFFFFFFF:Always 1 Hit to Kill Boss
-:vigilntj:00000001:E089:00000003:FFFFFFFF:Go to Round 3 Next
-:vigilntj:00000001:E089:00000004:FFFFFFFF:Go to Round 4 Next
-:vigilntj:00000001:E089:00000005:FFFFFFFF:Go to Round 5 Next
+; [ Vigilante (Japan, Rev D) ]
+:vigilantd:000000A2:E045:00000099:FFFFFFFF:Infinite Time
+:vigilantd:00000000:E08B:00000008:FFFFFFFF:Infinite Lives
+:vigilantd:00000000:E149:00000070:FFFFFFFF:Infinite Energy
+:vigilantd:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:vigilantd:60000000:0000:00000000:00000000:[enable Invincibility - it  ]
+:vigilantd:60000000:0000:00000000:00000000:[is only Infinite Energy!   ]
+:vigilantd:00000000:E08D:00000001:FFFFFFFF:Always Have Nutchakas
+:vigilantd:00000001:E08D:00000001:FFFFFFFF:Get Nutchakas Now!
+:vigilantd:00000001:E15C:00000000:FFFFFFFF:Kill This Boss Now!
+:vigilantd:00000000:E15C:00000000:FFFFFFFF:Always 1 Hit to Kill Boss
+:vigilantd:00000001:E089:00000003:FFFFFFFF:Go to Round 3 Next
+:vigilantd:00000001:E089:00000004:FFFFFFFF:Go to Round 4 Next
+:vigilantd:00000001:E089:00000005:FFFFFFFF:Go to Round 5 Next
 
 ; [ Vigilante (US) ]
-:vigilntu:000000A2:E045:00000099:FFFFFFFF:Infinite Time
-:vigilntu:00000000:E08B:00000008:FFFFFFFF:Infinite Lives
-:vigilntu:00000000:E149:00000070:FFFFFFFF:Infinite Energy
-:vigilntu:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:vigilntu:60000000:0000:00000000:00000000:[enable Invincibility - it  ]
-:vigilntu:60000000:0000:00000000:00000000:[is only Infinite Energy!   ]
-:vigilntu:00000000:E08D:00000001:FFFFFFFF:Always Have Nutchakas
-:vigilntu:00000001:E08D:00000001:FFFFFFFF:Get Nutchakas Now!
-:vigilntu:00000001:E15C:00000000:FFFFFFFF:Kill This Boss Now!
-:vigilntu:00000000:E15C:00000000:FFFFFFFF:Always 1 Hit to Kill Boss
-:vigilntu:00000001:E089:00000003:FFFFFFFF:Go to Round 3 Next
-:vigilntu:00000001:E089:00000004:FFFFFFFF:Go to Round 4 Next
-:vigilntu:00000001:E089:00000005:FFFFFFFF:Go to Round 5 Next
+:vigilanto:000000A2:E045:00000099:FFFFFFFF:Infinite Time
+:vigilanto:00000000:E08B:00000008:FFFFFFFF:Infinite Lives
+:vigilanto:00000000:E149:00000070:FFFFFFFF:Infinite Energy
+:vigilanto:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:vigilanto:60000000:0000:00000000:00000000:[enable Invincibility - it  ]
+:vigilanto:60000000:0000:00000000:00000000:[is only Infinite Energy!   ]
+:vigilanto:00000000:E08D:00000001:FFFFFFFF:Always Have Nutchakas
+:vigilanto:00000001:E08D:00000001:FFFFFFFF:Get Nutchakas Now!
+:vigilanto:00000001:E15C:00000000:FFFFFFFF:Kill This Boss Now!
+:vigilanto:00000000:E15C:00000000:FFFFFFFF:Always 1 Hit to Kill Boss
+:vigilanto:00000001:E089:00000003:FFFFFFFF:Go to Round 3 Next
+:vigilanto:00000001:E089:00000004:FFFFFFFF:Go to Round 4 Next
+:vigilanto:00000001:E089:00000005:FFFFFFFF:Go to Round 5 Next
 
 ; [ Vimana ]
 :vimana:00000000:440005:00000009:FFFFFFFF:Infinite Credits
@@ -203233,7 +203233,7 @@
 ;airwolf=skywolf=skywolf2
 ;ajax=ajaxj=typhoon
 ;akkanvdr=spcinv95=spcinv95u
-;alcon=slapfighb1=slapfighb2=slapfighb3=slapfiga=slapfigh
+;alcon=slapfighb1=slapfighb2=slapfighb3=slapfigha=slapfigh
 ;alexkidd1=alexkidd
 ;alien3=alien3u
 ;alienar=alienaru
@@ -203368,7 +203368,7 @@
 ;bombjack2=bombjack
 ;bonzeadvo=bonzeadvu=bonzeadv=jigkmgri
 ;boogwinga=boogwing
-;bootcamp=combasc=combascb=combatsct=combatscj
+;bootcamp=combasc=combatscb=combatsct=combatscj
 ;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
 ;bottom9=bottom9n~=mstadium
 ;bouldash=bouldashj
@@ -203403,7 +203403,7 @@
 ;cadash=cadashf=cadashi=cadashj1=cadashu
 ;calorie=calorieb
 ;calspeedb=calspeed (unchecked relationship)
-;cameltryj=cameltry=cameltryu=camltrua
+;cameltryj=cameltry=cameltryu=cameltryau
 ;canbprot=canyon
 ;candance=osman
 ;cannonb=cannonb2
@@ -203424,7 +203424,7 @@
 ;cdiscon1~=csweetht
 ;cgangpzlj=cgangpzl
 ;cgraplop=cgraplop2
-;champb2a=champbas=champbb2=champbasj=champbasja
+;tbasebal=champbas=champbb2=champbasj=champbasja
 ;champwr=champwrj=champwru
 ;changes=changesa=looper
 ;chasehq=chasehqj
@@ -203461,7 +203461,7 @@
 ;contra=contra1=contrab=contraj=contraj1=gryzor1
 ;cop01~cop01a
 ;cosmccop~gallopm72
-;cosmica=cosmica2
+;cosmica=cosmica2a
 ;cosmogng=cosmogngj
 ;cotton=cottonja=cottonu
 ;cottong=gutangtn=locomotn
@@ -203557,7 +203557,7 @@
 ;dogosoke=dogosokb~(ikari=ikarijp=ikarijpb)=victroad
 ;dokyusei~dokyusp
 ;dondokodj=dondokodu=dondokod
-;donpachi=donpachij=donpachk
+;donpachi=donpachij=donpachikr
 ;dorodon=dorodon2~=(ladybgb2=ladybug=ladybugb~ladybugg)  {ladybugg still has cheats to translate from other clones}
 ;dorunrun2=dorunrun=spiero~dorunrunca=dorunrunc
 ;dotron=dotrona=dotrone
@@ -203608,7 +203608,7 @@
 ;euroch92~=(footchmp=hthero)
 ;excitebkj=excitebko=excitebk
 ;excthour=matmania~(maniach=maniach2)
-;exctscc2=exctsccra=exctsccb=exctsccr
+;exctscc2=exctsccra=exctsccrb=exctsccr
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
 ;exerizerb=skyfox
@@ -203631,7 +203631,7 @@
 ;fieldday=undoukai
 ;fightfev=fightfeva
 ;fightrol=rollace=rollace2
-;finalap2=finalap3=finallapc=finallapd=finallap=finalap2j=finalap3j=finallapjb=finlapjc
+;finalap2=finalap3=finallapc=finallapd=finallap=finalap2j=finalap3j=finallapjb=finallapjc
 ;finalapr=finalapr1    (unchecked relationship)
 ;finalb=finalbj=finalbu
 ;finalizrb=finalizr
@@ -203687,7 +203687,7 @@
 ;gensitou=prehisle=prehisleu
 ;geostorm=gunforc2
 ;gepoker=gepoker1=gepoker2=gepoker3 (unchecked relationship)
-;getstar=getstarb2=getstarj=gtstarba
+;getstar=getstarb2=getstarj=getstarb1
 ;gforce2=gforce2j
 ;ggreats2=opengolf2=opengolf
 ;ghostb=ghostb2a~ghostb3~meikyuh
@@ -203893,7 +203893,7 @@
 ;lsasquad=storming
 ;luplup=luplup29=puzlbang=suplup     (unchecked relationship)
 ;lvgirl94=zerozone
-;lwings=lwings2=lwingsj
+;lwings=lwingsa=lwingsj
 ;maddonna=maddonnab
 ;magic10=magic10b     (unchecked relationship)
 ;magicbuba~=magicbub (everything apart from credits are different locations)
@@ -203921,7 +203921,7 @@
 ;megab=megablstj
 ;megaforc=megaforcu=starforc=starforce
 ;megaman=megamana=rockmanj~=(megaman2=megamn2a=rckman2j)
-;megazonea=megazoneb=megazonb=megazonc=megazone=megazonei
+;megazonea=megazoneb=megazonej=megazoneh=megazone=megazonei
 ;mercs=mercsj=mercsur1=mercsu
 ;mermaid=yachtmn
 ;metalb=metalbj
@@ -203966,7 +203966,7 @@
 ;ms5pcb=ms5plus=mslug5
 ;msgundam1=msgundam
 ;msh=msha=mshb=mshh=mshj=mshjr1=mshu
-;mshuttle=mshutlj2=mshuttlj
+;mshuttle=mshuttlej2=mshuttlej
 ;mshvsf=mshvsfa=mshvsfa1=mshvsfb=mshvsfb1=mshvsfh=mshvsfj=mshvsfj1=mshvsfj2=mshvsfu=mshvsfu1
 ;mslug3=mslug3b6=mslug3h
 ;mspuzzle=mspuzzleb   (mspuzzleb not working so untested)
@@ -204080,7 +204080,7 @@
 ;popeye=popeyef=popeyeu~popeyeb2
 ;popflamea=popflameb=popflame
 ;popnpop=popnpopj=popnpopu
-;portrait=portrata
+;portrait=portraita
 ;poundfor=poundforu
 ;pow=powj
 ;powerbal~powerbals
@@ -204154,7 +204154,7 @@
 ;ringrage=ringragej=ringrageu
 ;rmhaihia=rmhaihib=rmhaijin=rmhaisei=themj
 ;rmpgwt=rmpgwt11
-;roadblstc1=roadblcg=roadblstg1=roadblstg2=roadblst1=roadblst2=roadblst3=roadblstc=roadblstg=roadblst
+;roadblstc1=roadblstcg=roadblstg1=roadblstg2=roadblst1=roadblst2=roadblst3=roadblstc=roadblstg=roadblst
 ;roadf=roadf2
 ;roadrunn1~=roadrunn2~=roadrunn
 ;roboarmy=roboarmya
@@ -204195,7 +204195,7 @@
 ;sandscrpb=sandscrp
 ;sarukani=vblokbrk=vblokbrka
 ;satansat=zarzon
-;sbasketb=sbasketg=sbaskete=sbasketu
+;sbasketb=sbasketg=sbaskete=sbasketh
 ;sbdk~superbik
 ;schaser=schasercv
 ;sci=scia=sciu
@@ -204241,7 +204241,7 @@
 ;shuuz=shuuz2
 ;sia2650=tinv2650
 ;sidearmsj=sidearmsur1=sidearms~=twinfalc=whizz
-;sidepckt=sidepcktb=sidepctj
+;sidepckt=sidepcktb=sidepcktj
 ;silentd=silentdj
 ;silkworm=silkwormj
 ;simpsons2p2=simpsons2pj=simpsons2p=simpsons4pe=simpsons
@@ -204304,7 +204304,7 @@
 ;stratab=stratab1
 ;stratgys=stratgyx
 ;streetsm1=streetsmj=streetsm=streetsmw
-;strider=striderj=stridrja=striderua
+;strider=striderjr=striderj=striderua
 ;strnskil=guiness
 ;stunrun2e=stunrun3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
 ;supbtime=supbtimej
@@ -204351,8 +204351,8 @@
 ;thundfoxj=thundfoxu=thundfox
 ;thndrbld1=thndrbld
 ;thndrx2=thndrx2j=thndrx2a
-;tigerh=tigerh2=tigerhb3=tigerhb2=tigerhj
-;tigeroad=tigeroadu=tigerodb=toramich
+;tigerh=tigerhb1=tigerhb3=tigerhb2=tigerhj
+;tigeroad=tigeroadu=tigeroadb=toramich
 ;timecris=timecrsa
 ;timekill131=timekill
 ;timescan=timescan1
@@ -204414,7 +204414,7 @@
 ;vf3~vf3tb    (unchecked relationship)
 ;vformula=vr
 ;victorba~=victory
-;vigilant=vigilantbl=vigilntj=vigilntu
+;vigilant=vigilantbl=vigilantd=vigilanto
 ;vimana=vimanaj=vimanan
 ;vindctr2r1=vindctr2r2=vindctr2~(vindice3=vindice4=vindict1=vindict2=vindict4=vindicte=vindictg=vindictr)
 ;viofight=viofightu
