@@ -62033,16 +62033,16 @@
 :gravitar:00000000:0169:00000099:FFFFFFFF:Infinite Fuel PL2
 
 ; [ Gravitar (version 2) ]
-:gravitr2:00000000:0042:00000006:FFFFFFFF:Infinite Lives PL1
-:gravitr2:00000000:016C:00000099:FFFFFFFF:Infinite Fuel PL1
-:gravitr2:00000000:0043:00000006:FFFFFFFF:Infinite Lives PL2
-:gravitr2:00000000:0169:00000099:FFFFFFFF:Infinite Fuel PL2
+:gravitar2:00000000:0042:00000006:FFFFFFFF:Infinite Lives PL1
+:gravitar2:00000000:016C:00000099:FFFFFFFF:Infinite Fuel PL1
+:gravitar2:00000000:0043:00000006:FFFFFFFF:Infinite Lives PL2
+:gravitar2:00000000:0169:00000099:FFFFFFFF:Infinite Fuel PL2
 
-; [ Gravitar (prototype) ]
-:gravp:00000000:0042:00000006:FFFFFFFF:Infinite Lives PL1
-:gravp:00000000:0168:00000099:FFFFFFFF:Infinite Fuel PL1
-:gravp:00000000:0043:00000006:FFFFFFFF:Infinite Lives PL2
-:gravp:00000000:0169:00000099:FFFFFFFF:Infinite Fuel PL2
+; [ Gravitar (version 1) ]
+:gravitar1:00000000:0042:00000006:FFFFFFFF:Infinite Lives PL1
+:gravitar1:00000000:0168:00000099:FFFFFFFF:Infinite Fuel PL1
+:gravitar1:00000000:0043:00000006:FFFFFFFF:Infinite Lives PL2
+:gravitar1:00000000:0169:00000099:FFFFFFFF:Infinite Fuel PL2
 
 ; [ Grand Champion ]
 :grchamp:00000000:4214:00000099:FFFFFFFF:Infinite Time
@@ -203880,7 +203880,7 @@
 ;gradius3=gradius3ja=gradius3a
 ;gradius~nemesis=nemesisuk
 ;gratia=gratiaa
-;gravitar=gravitr2~=gravp~lunarba1=lunarbat
+;gravitar=gravitar2~=gravitar1~lunarba1=lunarbat
 ;grdnstrm~=stagger1~redhawk=redhawkb
 ;grindstma~=grindstm~vfive (a lot of differences!)
 ;grobda=grobda2=grobda3
