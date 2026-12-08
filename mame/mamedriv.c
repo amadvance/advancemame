@@ -7507,7 +7507,7 @@ const game_driver * const drivers[] =
 	DRIVER( goindol )	/* (c) 1987 Sun a Electronics */
 	DRIVER( goindolu )	/* (c) 1987 Sun a Electronics */
 	DRIVER( goindolj )	/* (c) 1987 Sun a Electronics */
-	DRIVER( rranger )	/* (c) 1988 SunA + Sharp Image license */
+	DRIVER( rrangerb )	/* (c) 1988 SunA + Sharp Image license */
 	DRIVER( sranger )	/* (c) 1988 */
 	DRIVER( srangerb )	/* bootleg */
 	DRIVER( srangerw )	/* (c) 1988 SunA (WDK License) */
