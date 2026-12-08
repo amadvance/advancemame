@@ -772,7 +772,7 @@ const game_driver * const drivers[] =
 	DRIVER( marvland )	/* (c) 1989 (US) */
 	DRIVER( marvlandup )	/* (c) 1989 (US) */
 	DRIVER( kyukaidk )	/* (c) 1990 (Japan) */
-	DRIVER( kyukaido )	/* (c) 1990 (Japan) */
+	DRIVER( kyukaidko )	/* (c) 1990 (Japan) */
 	DRIVER( dsaber )	/* (c) 1990 */
 	DRIVER( dsabera )	/* (c) 1990 */
 	DRIVER( dsaberj )	/* (c) 1990 (Japan) */

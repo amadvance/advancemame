@@ -4337,7 +4337,7 @@ ROM_START( kyukaidk )
 ROM_END
 
 /* KYUUKAI DOUCHUUKI (OLD) */
-ROM_START( kyukaido )
+ROM_START( kyukaidko )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 ) 	 /* Master CPU */
 	ROM_LOAD16_BYTE( "ky1_mp0.bin",  0x000000, 0x010000, CRC(01978a19) SHA1(dac40f6629ee025733ac160d83523488c99794c7) )
 	ROM_LOAD16_BYTE( "ky1_mp1.bin",  0x000001, 0x010000, CRC(b40717a7) SHA1(10a0e4eaa2502f51f34949007e6cc9d3bf031554) )
@@ -4840,8 +4840,8 @@ GAME( 1989, burnforc, 0,        default3, default,  burnforc, ROT0,   "Namco", "
 GAME( 1989, burnforco, burnforc, default3, default,  burnforc, ROT0,   "Namco", "Burning Force (Japan, old version)", 0 )
 GAME( 1989, marvland, 0,        default,  default,  marvlanj, ROT0,   "Namco", "Marvel Land (Japan)", 0 )
 GAME( 1989, marvlandup, marvland, default,  default,  marvland, ROT0,   "Namco", "Marvel Land (US, prototype)", 0 )
-GAME( 1990, kyukaidk, 0,        default,  default,  kyukaidk, ROT0,   "Namco", "Kyuukai Douchuuki (Japan new version)", 0 )
-GAME( 1990, kyukaido, kyukaidk, default,  default,  kyukaidk, ROT0,   "Namco", "Kyuukai Douchuuki (Japan old version)", 0 )
+GAME( 1990, kyukaidk, 0,        default,  default,  kyukaidk, ROT0,   "Namco", "Kyuukai Douchuuki (Japan, new version (Rev B))", 0 )
+GAME( 1990, kyukaidko, kyukaidk, default,  default,  kyukaidk, ROT0,   "Namco", "Kyuukai Douchuuki (Japan, old version)", 0 )
 GAME( 1990, dsaber,   0,        default3, default,  dsaber,   ROT90,  "Namco", "Dragon Saber (World, DO2)", 0 )
 GAME( 1990, dsabera,  dsaber,   default3, default,  dsaber,   ROT90,  "Namco", "Dragon Saber (World, older?)", 0 )
 GAME( 1990, dsaberj,  dsaber,   default3, default,  dsaberj,  ROT90,  "Namco", "Dragon Saber (Japan, Rev B)", 0 )
