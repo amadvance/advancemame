@@ -723,7 +723,7 @@ const game_driver * const drivers[] =
 	DRIVER( galag88j )	/* (c) 1987 (Japan) */
 	DRIVER( ws )		/* (c) 1988 (Japan) */
 	DRIVER( berabohm )	/* (c) 1988 (Japan) */
-	DRIVER( beraboho )	/* (c) 1988 (Japan) */
+	DRIVER( berabohmb )	/* (c) 1988 (Japan) */
 				/* 1988 Alice in Wonderland (English version of Marchen maze) */
 	DRIVER( mmaze )		/* (c) 1988 (Japan) */
 	DRIVER( bakutotu )	/* (c) 1988 (Japan) */
