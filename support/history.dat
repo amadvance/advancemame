@@ -73954,7 +73954,7 @@ PC [MS Windows, CD-ROM] (2005, "Namco Museum 50th Anniversary")
 $end
 
 
-$info=galaga3,galaga3a,galaga3b,galaga3m,
+$info=galaga3,galaga3a,galaga3c,galaga3b,galaga3m,
 $bio
 
 Galaga 3 (c) 10/1984 Namco.
@@ -76137,7 +76137,7 @@ Hardware : Eiji Fukatsu
 $end
 
 
-$info=gaplus,gaplusa,gapluso,
+$info=gaplus,gaplusd,
 $bio
 
 Gaplus (c) 04/1984 Namco.
