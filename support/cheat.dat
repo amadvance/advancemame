@@ -49622,10 +49622,10 @@
 :depthch:00000000:8468:00000000:FFFFFFFF:Invincibility
 
 ; [ Depthcharge (older) ]
-:depthv1:00000000:E002:00000099:FFFFFFFF:Infinite Time
-:depthv1:00010000:8413:00000063:FFFFFFFF:Infinite Time (2/2)
-:depthv1:00000000:8012:000000CC:FFFFFFFF:Infinite Depth Charges
-:depthv1:00000000:8468:00000000:FFFFFFFF:Invincibility
+:depthcho:00000000:E002:00000099:FFFFFFFF:Infinite Time
+:depthcho:00010000:8413:00000063:FFFFFFFF:Infinite Time (2/2)
+:depthcho:00000000:8012:000000CC:FFFFFFFF:Infinite Depth Charges
+:depthcho:00000000:8468:00000000:FFFFFFFF:Invincibility
 
 ; [ Deroon DeroDero ]
 :deroon:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -178752,7 +178752,7 @@
 :stunrunp:00000001:FFDD1E:0000000B:FFFFFFFF:Get a Fast Speed Boost Now!:Best used with an activation key
 :stunrunp:00000001:FF9579:00000015:FFFFFFFF:Goto last level next
 
-; [ Sub Hunter ]
+; [ Sub Hunter (Gremlin / Taito) ]
 :subhunt:00000000:E002:00000099:FFFFFFFF:Infinite Time
 :subhunt:00010000:8413:00000063:FFFFFFFF:Infinite Time (2/2)
 :subhunt:00000000:8012:000000CC:FFFFFFFF:Infinite Depth Charges
@@ -203694,7 +203694,7 @@
 ;deltrace=omegrace
 ;demoderb=demoderbc~=demoderm
 ;demonwld2=demonwld3=demonwld
-;depthch=depthv1=subhunt
+;depthch=depthcho=subhunt
 ;desterth=grescue=lrescue
 ;devilfsg=devilfsh
 ;devstor2=garuka~=(devstor3=devstors)
