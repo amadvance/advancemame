@@ -5439,8 +5439,9 @@ const game_driver * const drivers[] =
 	DRIVER( llander )	/* 0345xx           no copyright notice */
 	DRIVER( llander1 )	/* 0345xx           no copyright notice */
 	DRIVER( asteroid )	/* 035127-035145    (c) 1979 */
-	DRIVER( asteroi1 )	/* 035127-035145    no copyright notice */
-	DRIVER( asteroib )	/* (bootleg) */
+	DRIVER( asteroid2 )	/* 035127-035145    (c) 1979 */
+	DRIVER( asteroid1 )	/* 035127-035145    no copyright notice */
+	DRIVER( asteroidb1 )	/* (bootleg) */
 	DRIVER( asterock )	/* Sidam bootleg    (c) 1979 */
 	DRIVER( meteorts )	/* VCC bootleg      (c) 1979 */
 	DRIVER( astdelux )	/* 0351xx           (c) 1980 */
