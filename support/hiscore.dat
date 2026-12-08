@@ -7664,7 +7664,7 @@ spacduel:
 
 ;********bzone.c
 bzone:
-bzone2:
+bzonea:
 0:0300:3c:05:38
 
 ;*note top score updates after a few seconds
