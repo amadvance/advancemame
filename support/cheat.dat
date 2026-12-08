@@ -3561,6 +3561,16 @@
 :forcebrk:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
 :forcebrk:00000000:0419:00000000:00000001:Rapid Fire
 
+; [ Forte Card (Ver 110, Spanish) ]
+:fortecrd:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:fortecrd:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Taisen Idol-Mahjong Final Romance 2 (Japan, newer) ]
 :fromanc2:00000000:D88158:00000027:FFFFFFFF:Infinite Money
 :fromanc2:00010000:D88159:0000000F:FFFFFFFF:Infinite Money (2/2)
@@ -48902,16 +48912,6 @@
 :fort2ba:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :fort2ba:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :fort2ba:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Forte Card ]
-:fortecar:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:fortecar:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Four Trax ]
 :fourtrax:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11

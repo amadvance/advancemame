@@ -166,15 +166,26 @@ static MACHINE_DRIVER_START( fortecar )
 	MDRV_VIDEO_UPDATE(fortecar)
 MACHINE_DRIVER_END
 
-ROM_START( fortecar )
+ROM_START( fortecrd )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "fortecar.u7", 0x00000, 0x10000, CRC(2a4b3429) SHA1(8fa630dac949e758678a1a36b05b3412abe8ae16)  )
+	ROM_LOAD( "forte_card_sp.u7", 0x00000, 0x10000, CRC(79fc6dd3) SHA1(5454f2ee12b62d573b61c54e48398f43332b000e)  )
 
 	ROM_REGION( 0x30000, REGION_GFX1, 0 )
-	ROM_LOAD( "fortecar.u38", 0x00000, 0x10000, CRC(c2090690) SHA1(f0aa8935b90a2ab6043555ece69f926372246648) )
-	ROM_LOAD( "fortecar.u39", 0x10000, 0x10000, CRC(fc3ddf4f) SHA1(4a95b24c4edb67f6d59f795f86dfbd12899e01b0) )
-	ROM_LOAD( "fortecar.u40", 0x20000, 0x10000, CRC(9693bb83) SHA1(e3e3bc750c89a1edd1072ce3890b2ce498dec633) )
+	ROM_LOAD( "forte_card_sp.u38", 0x00000, 0x10000, CRC(258fb7bf) SHA1(cd75001fe40836b2dc229caddfc38f6076df7a79) )
+	ROM_LOAD( "forte_card_sp.u39", 0x10000, 0x10000, CRC(3d9c478e) SHA1(eb86115d1c36038f2c80cd116f5aeddd94036424) )
+	ROM_LOAD( "forte_card_sp.u40", 0x20000, 0x10000, CRC(9693bb83) SHA1(e3e3bc750c89a1edd1072ce3890b2ce498dec633) )
+ROM_END
+
+ROM_START( fortecrde )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )
+	ROM_LOAD( "forte_card_en.u7", 0x00000, 0x10000, CRC(2a4b3429) SHA1(8fa630dac949e758678a1a36b05b3412abe8ae16)  )
+
+	ROM_REGION( 0x30000, REGION_GFX1, 0 )
+	ROM_LOAD( "forte_card_en.u38", 0x00000, 0x10000, CRC(c2090690) SHA1(f0aa8935b90a2ab6043555ece69f926372246648) )
+	ROM_LOAD( "forte_card_en.u39", 0x10000, 0x10000, CRC(fc3ddf4f) SHA1(4a95b24c4edb67f6d59f795f86dfbd12899e01b0) )
+	ROM_LOAD( "forte_card_en.u40", 0x20000, 0x10000, CRC(9693bb83) SHA1(e3e3bc750c89a1edd1072ce3890b2ce498dec633) )
 ROM_END
 
 
-GAME( 19??, fortecar, 0, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card",GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 19??, fortecrd, 0, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card (Ver 110, Spanish)",GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 19??, fortecrde, fortecrd, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card (Ver 103, English)",GAME_NO_SOUND|GAME_NOT_WORKING )
