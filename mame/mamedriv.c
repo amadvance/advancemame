@@ -4829,7 +4829,7 @@ const game_driver * const drivers[] =
 				/* MBB ?? */
 				/* MBC ?? */
 	DRIVER( boogwing )	/* MBD (c) 1992 */
-	DRIVER( boogwina )	/* MBD (c) 1992 */
+	DRIVER( boogwinga )	/* MBD (c) 1992 */
 	DRIVER( ragtime )	/* MBD (c) 1992 */
 	DRIVER( dblewing )	/* MBE (c) 1993 Mitchell */
 	DRIVER( dblewingb )	/* MBE (c) 1994 Mitchell */
