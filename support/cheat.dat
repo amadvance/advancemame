@@ -4772,6 +4772,106 @@
 :mnight:00000000:C02A:00000008:FFFFFFFF:Infinite Lives PL1
 :mnight:00000000:C052:00000008:FFFFFFFF:Infinite Lives PL2
 
+; [ Multi Champ (World, ver. 9.6) ]
+:multchmp:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
+:multchmp:60000000:000000:00000000:00000000:[     Cheats for All or Multiple Game Rounds     ]
+:multchmp:00000000:100300:00000063:FFFFFFFF:Infinite Time (Turn OFF at end of stage!)
+:multchmp:00000000:10030E:00000001:FFFFFFFF:Always 1 level only needed to complete Round
+:multchmp:00000000:10030E:00000003:FFFFFFFF:Practice this Round:Turn it OFF with the 'Complete one level to complete Round Now!' cheat
+:multchmp:00000001:10030E:00000001:FFFFFFFF:Complete 1 level to complete Round Now!
+:multchmp:00000000:1002E8:00000009:FFFFFFFF:Infinite Lives PL1
+:multchmp:00000000:1001A1:00000004:FFFFFFFF:Infinite Help PL1
+:multchmp:00000000:1002DC:00000009:FFFFFFFF:Infinite Lives PL2
+:multchmp:00000000:1001A2:00000004:FFFFFFFF:Infinite Help PL2
+:multchmp:60000000:000000:00000000:00000000:[           Spot the Difference Round            ]
+:multchmp:00000001:100140:00000000:FFFFFFFF:Next Difference spotted finishes level Now!
+:multchmp:00000000:100140:00000000:FFFFFFFF:One Difference spotted always finishes level
+:multchmp:60000000:000000:00000000:00000000:[           Shadow Identification Round          ]
+:multchmp:60000000:000000:00000000:00000000:[                    1   2   3                   ]
+:multchmp:60000000:000000:00000000:00000000:[                    4   5   6                   ]
+:multchmp:60000000:000000:00000000:00000000:[                    7   8   9                   ]
+:multchmp:000000E6:100184:31000000:FFFFFFFF:Display the Correct Shadow Answer:Correct Shadow
+:multchmp:60000000:000000:00000000:00000000:[              Slide Puzzle Round                ]
+:multchmp:60000000:000000:00000000:00000000:[   Click on a Tile after selecting the cheat!   ]
+:multchmp:00000001:100564:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1
+:multchmp:00010001:100565:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (2/9)
+:multchmp:00010001:100566:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (3/9)
+:multchmp:00010001:100567:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (4/9)
+:multchmp:00010001:100568:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (5/9)
+:multchmp:00010001:100569:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (6/9)
+:multchmp:00010001:10056A:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (7/9)
+:multchmp:00010001:10056B:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (8/9)
+:multchmp:00010001:10056C:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (9/9)
+:multchmp:00000001:1000A8:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2
+:multchmp:00010001:1000A9:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (2/9)
+:multchmp:00010001:1000AA:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (3/9)
+:multchmp:00010001:1000AB:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (4/9)
+:multchmp:00010001:1000AC:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (5/9)
+:multchmp:00010001:1000AD:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (6/9)
+:multchmp:00010001:1000AE:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (7/9)
+:multchmp:00010001:1000AF:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (8/9)
+:multchmp:00010001:1000B0:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (9/9)
+:multchmp:60000000:000000:00000000:00000000:[              Mallet Hitting Rounds             ]
+:multchmp:00000001:10004A:00000000:FFFFFFFF:Finish this Level Now! PL1
+:multchmp:00000001:10004B:00000000:FFFFFFFF:Finish this Level Now! PL2
+:multchmp:60000000:000000:00000000:00000000:[                Bonus Stage                     ]
+:multchmp:00000001:1003AC:0000001F:FFFFFFFF:Gets Extra Life Now!
+:multchmp:00010001:100300:00000000:FFFFFFFF:Gets Extra Life Now! (2/2)
+:multchmp:60000000:000000:00000000:00000000:[                Balloon Round                   ]
+:multchmp:00000001:100300:00000000:FFFFFFFF:Finish Stage Now!
+:multchmp:00000000:10012A:00000004:FFFFFFFF:Invincibility PL1
+:multchmp:00000000:100264:00000004:FFFFFFFF:Invincibility PL2
+
+; [ Multi Champ (Korea, older) ]
+:multchmpk:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
+:multchmpk:60000000:000000:00000000:00000000:[     Cheats for All or Multiple Game Rounds     ]
+:multchmpk:00000000:100300:00000063:FFFFFFFF:Infinite Time (Turn OFF at end of stage!)
+:multchmpk:00000000:10030E:00000001:FFFFFFFF:Always 1 level only needed to complete Round
+:multchmpk:00000000:10030E:00000003:FFFFFFFF:Practice this Round:Turn it OFF with the 'Complete one level to complete Round Now!' cheat
+:multchmpk:00000001:10030E:00000001:FFFFFFFF:Complete 1 level to complete Round Now!
+:multchmpk:00000000:1002E8:00000009:FFFFFFFF:Infinite Lives PL1
+:multchmpk:00000000:1001A1:00000004:FFFFFFFF:Infinite Help PL1
+:multchmpk:00000000:1002DC:00000009:FFFFFFFF:Infinite Lives PL2
+:multchmpk:00000000:1001A2:00000004:FFFFFFFF:Infinite Help PL2
+:multchmpk:60000000:000000:00000000:00000000:[           Spot the Difference Round            ]
+:multchmpk:00000001:100140:00000000:FFFFFFFF:Next Difference spotted finishes level Now!
+:multchmpk:00000000:100140:00000000:FFFFFFFF:One Difference spotted always finishes level
+:multchmpk:60000000:000000:00000000:00000000:[           Shadow Identification Round          ]
+:multchmpk:60000000:000000:00000000:00000000:[                    1   2   3                   ]
+:multchmpk:60000000:000000:00000000:00000000:[                    4   5   6                   ]
+:multchmpk:60000000:000000:00000000:00000000:[                    7   8   9                   ]
+:multchmpk:000000E6:100184:31000000:FFFFFFFF:Display the Correct Shadow Answer:Correct Shadow
+:multchmpk:60000000:000000:00000000:00000000:[              Slide Puzzle Round                ]
+:multchmpk:60000000:000000:00000000:00000000:[   Click on a Tile after selecting the cheat!   ]
+:multchmpk:00000001:100564:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1
+:multchmpk:00010001:100565:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (2/9)
+:multchmpk:00010001:100566:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (3/9)
+:multchmpk:00010001:100567:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (4/9)
+:multchmpk:00010001:100568:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (5/9)
+:multchmpk:00010001:100569:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (6/9)
+:multchmpk:00010001:10056A:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (7/9)
+:multchmpk:00010001:10056B:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (8/9)
+:multchmpk:00010001:10056C:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (9/9)
+:multchmpk:00000001:1000A8:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2
+:multchmpk:00010001:1000A9:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (2/9)
+:multchmpk:00010001:1000AA:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (3/9)
+:multchmpk:00010001:1000AB:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (4/9)
+:multchmpk:00010001:1000AC:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (5/9)
+:multchmpk:00010001:1000AD:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (6/9)
+:multchmpk:00010001:1000AE:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (7/9)
+:multchmpk:00010001:1000AF:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (8/9)
+:multchmpk:00010001:1000B0:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (9/9)
+:multchmpk:60000000:000000:00000000:00000000:[              Mallet Hitting Rounds             ]
+:multchmpk:00000001:10004A:00000000:FFFFFFFF:Finish this Level Now! PL1
+:multchmpk:00000001:10004B:00000000:FFFFFFFF:Finish this Level Now! PL2
+:multchmpk:60000000:000000:00000000:00000000:[                Bonus Stage                     ]
+:multchmpk:00000001:1003AC:0000001F:FFFFFFFF:Gets Extra Life Now!
+:multchmpk:00010001:100300:00000000:FFFFFFFF:Gets Extra Life Now! (2/2)
+:multchmpk:60000000:000000:00000000:00000000:[                Balloon Round                   ]
+:multchmpk:00000001:100300:00000000:FFFFFFFF:Finish Stage Now!
+:multchmpk:00000000:10012A:00000004:FFFFFFFF:Invincibility PL1
+:multchmpk:00000000:100264:00000004:FFFFFFFF:Invincibility PL2
+
 ; [ MX5000 (version U) ]
 :mx5000:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
 :mx5000:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
@@ -107336,106 +107436,6 @@
 :mugsmash:00010000:1C0AF3:00000000:FFFFFFFF:Rapid Fire - Punch (Infinite) PL2 (2/2)
 :mugsmash:00000000:1C179F:00000000:00000001:Rapid Fire - Kick PL2
 
-; [ Multi Champ (Korea) ]
-:multchmk:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
-:multchmk:60000000:000000:00000000:00000000:[     Cheats for All or Multiple Game Rounds     ]
-:multchmk:00000000:100300:00000063:FFFFFFFF:Infinite Time (Turn OFF at end of stage!)
-:multchmk:00000000:10030E:00000001:FFFFFFFF:Always 1 level only needed to complete Round
-:multchmk:00000000:10030E:00000003:FFFFFFFF:Practice this Round:Turn it OFF with the 'Complete one level to complete Round Now!' cheat
-:multchmk:00000001:10030E:00000001:FFFFFFFF:Complete 1 level to complete Round Now!
-:multchmk:00000000:1002E8:00000009:FFFFFFFF:Infinite Lives PL1
-:multchmk:00000000:1001A1:00000004:FFFFFFFF:Infinite Help PL1
-:multchmk:00000000:1002DC:00000009:FFFFFFFF:Infinite Lives PL2
-:multchmk:00000000:1001A2:00000004:FFFFFFFF:Infinite Help PL2
-:multchmk:60000000:000000:00000000:00000000:[           Spot the Difference Round            ]
-:multchmk:00000001:100140:00000000:FFFFFFFF:Next Difference spotted finishes level Now!
-:multchmk:00000000:100140:00000000:FFFFFFFF:One Difference spotted always finishes level
-:multchmk:60000000:000000:00000000:00000000:[           Shadow Identification Round          ]
-:multchmk:60000000:000000:00000000:00000000:[                    1   2   3                   ]
-:multchmk:60000000:000000:00000000:00000000:[                    4   5   6                   ]
-:multchmk:60000000:000000:00000000:00000000:[                    7   8   9                   ]
-:multchmk:000000E6:100184:31000000:FFFFFFFF:Display the Correct Shadow Answer:Correct Shadow
-:multchmk:60000000:000000:00000000:00000000:[              Slide Puzzle Round                ]
-:multchmk:60000000:000000:00000000:00000000:[   Click on a Tile after selecting the cheat!   ]
-:multchmk:00000001:100564:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1
-:multchmk:00010001:100565:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (2/9)
-:multchmk:00010001:100566:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (3/9)
-:multchmk:00010001:100567:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (4/9)
-:multchmk:00010001:100568:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (5/9)
-:multchmk:00010001:100569:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (6/9)
-:multchmk:00010001:10056A:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (7/9)
-:multchmk:00010001:10056B:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (8/9)
-:multchmk:00010001:10056C:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (9/9)
-:multchmk:00000001:1000A8:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2
-:multchmk:00010001:1000A9:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (2/9)
-:multchmk:00010001:1000AA:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (3/9)
-:multchmk:00010001:1000AB:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (4/9)
-:multchmk:00010001:1000AC:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (5/9)
-:multchmk:00010001:1000AD:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (6/9)
-:multchmk:00010001:1000AE:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (7/9)
-:multchmk:00010001:1000AF:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (8/9)
-:multchmk:00010001:1000B0:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (9/9)
-:multchmk:60000000:000000:00000000:00000000:[              Mallet Hitting Rounds             ]
-:multchmk:00000001:10004A:00000000:FFFFFFFF:Finish this Level Now! PL1
-:multchmk:00000001:10004B:00000000:FFFFFFFF:Finish this Level Now! PL2
-:multchmk:60000000:000000:00000000:00000000:[                Bonus Stage                     ]
-:multchmk:00000001:1003AC:0000001F:FFFFFFFF:Gets Extra Life Now!
-:multchmk:00010001:100300:00000000:FFFFFFFF:Gets Extra Life Now! (2/2)
-:multchmk:60000000:000000:00000000:00000000:[                Balloon Round                   ]
-:multchmk:00000001:100300:00000000:FFFFFFFF:Finish Stage Now!
-:multchmk:00000000:10012A:00000004:FFFFFFFF:Invincibility PL1
-:multchmk:00000000:100264:00000004:FFFFFFFF:Invincibility PL2
-
-; [ Multi Champ (World) ]
-:multchmp:00000000:10A8C3:00000063:FFFFFFFF:Infinite Credits
-:multchmp:60000000:000000:00000000:00000000:[     Cheats for All or Multiple Game Rounds     ]
-:multchmp:00000000:100300:00000063:FFFFFFFF:Infinite Time (Turn OFF at end of stage!)
-:multchmp:00000000:10030E:00000001:FFFFFFFF:Always 1 level only needed to complete Round
-:multchmp:00000000:10030E:00000003:FFFFFFFF:Practice this Round:Turn it OFF with the 'Complete one level to complete Round Now!' cheat
-:multchmp:00000001:10030E:00000001:FFFFFFFF:Complete 1 level to complete Round Now!
-:multchmp:00000000:1002E8:00000009:FFFFFFFF:Infinite Lives PL1
-:multchmp:00000000:1001A1:00000004:FFFFFFFF:Infinite Help PL1
-:multchmp:00000000:1002DC:00000009:FFFFFFFF:Infinite Lives PL2
-:multchmp:00000000:1001A2:00000004:FFFFFFFF:Infinite Help PL2
-:multchmp:60000000:000000:00000000:00000000:[           Spot the Difference Round            ]
-:multchmp:00000001:100140:00000000:FFFFFFFF:Next Difference spotted finishes level Now!
-:multchmp:00000000:100140:00000000:FFFFFFFF:One Difference spotted always finishes level
-:multchmp:60000000:000000:00000000:00000000:[           Shadow Identification Round          ]
-:multchmp:60000000:000000:00000000:00000000:[                    1   2   3                   ]
-:multchmp:60000000:000000:00000000:00000000:[                    4   5   6                   ]
-:multchmp:60000000:000000:00000000:00000000:[                    7   8   9                   ]
-:multchmp:000000E6:100184:31000000:FFFFFFFF:Display the Correct Shadow Answer:Correct Shadow
-:multchmp:60000000:000000:00000000:00000000:[              Slide Puzzle Round                ]
-:multchmp:60000000:000000:00000000:00000000:[   Click on a Tile after selecting the cheat!   ]
-:multchmp:00000001:100564:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1
-:multchmp:00010001:100565:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (2/9)
-:multchmp:00010001:100566:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (3/9)
-:multchmp:00010001:100567:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (4/9)
-:multchmp:00010001:100568:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (5/9)
-:multchmp:00010001:100569:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (6/9)
-:multchmp:00010001:10056A:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (7/9)
-:multchmp:00010001:10056B:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (8/9)
-:multchmp:00010001:10056C:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL1 (9/9)
-:multchmp:00000001:1000A8:00000001:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2
-:multchmp:00010001:1000A9:00000002:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (2/9)
-:multchmp:00010001:1000AA:00000003:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (3/9)
-:multchmp:00010001:1000AB:00000004:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (4/9)
-:multchmp:00010001:1000AC:00000005:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (5/9)
-:multchmp:00010001:1000AD:00000006:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (6/9)
-:multchmp:00010001:1000AE:00000007:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (7/9)
-:multchmp:00010001:1000AF:00000008:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (8/9)
-:multchmp:00010001:1000B0:00000009:FFFFFFFF:Automatically Complete most of Puzzle Now!PL2 (9/9)
-:multchmp:60000000:000000:00000000:00000000:[              Mallet Hitting Rounds             ]
-:multchmp:00000001:10004A:00000000:FFFFFFFF:Finish this Level Now! PL1
-:multchmp:00000001:10004B:00000000:FFFFFFFF:Finish this Level Now! PL2
-:multchmp:60000000:000000:00000000:00000000:[                Bonus Stage                     ]
-:multchmp:00000001:1003AC:0000001F:FFFFFFFF:Gets Extra Life Now!
-:multchmp:00010001:100300:00000000:FFFFFFFF:Gets Extra Life Now! (2/2)
-:multchmp:60000000:000000:00000000:00000000:[                Balloon Round                   ]
-:multchmp:00000001:100300:00000000:FFFFFFFF:Finish Stage Now!
-:multchmp:00000000:10012A:00000004:FFFFFFFF:Invincibility PL1
-:multchmp:00000000:100264:00000004:FFFFFFFF:Invincibility PL2
-
 ; [ Muroge Monaco ]
 :murogem:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :murogem:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -204388,7 +204388,7 @@
 ;msword=mswordj=mswordr1=mswordu
 ;mtlchamp=mtlchmp1=mtlchmpa=mtlchmpj=mtlchmpu
 ;mtrap=mtrap3=mtrap4
-;multchmk=multchmp
+;multchmpk=multchmp=multchmp25
 ;mustang=mustangb=mustangs=twinactn
 ;mvsc=mvsca=mvscar1=mvscb=mvsch=mvscj=mvscjr1=mvscu
 ;mwalk=mwalkbl=mwalkj=mwalku
