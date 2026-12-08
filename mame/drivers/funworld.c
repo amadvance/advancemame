@@ -865,6 +865,18 @@ ROM_END
 
 ROM_START( royalcrd )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
+	ROM_LOAD( "1.bin",  0x8000, 0x8000, CRC(7f920318) SHA1(acbfed8d0a0984fd0c572a4de42d8dc08fb99a82) )
+
+	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "2.bin", 0x0000, 0x8000, CRC(41f7a0b3) SHA1(9aff2b8832d2a4f868daa9849a0bfe5e44f88fc0) )
+	ROM_LOAD( "3.bin", 0x8000, 0x8000, CRC(c46d804f) SHA1(b089821c7dae6714b49401d787f8bed859815763) )
+
+	ROM_REGION( 0x0200, REGION_PROMS, 0 )
+	ROM_LOAD( "prom2.bin",      0x0000, 0x0200, CRC(7e5839e6) SHA1(5e8401d2b236f73cc017a73a369b3b3b821a1deb) )
+ROM_END
+
+ROM_START( royalcrdd )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "r2.bin", 0x8000, 0x8000, CRC(25dfe0dc) SHA1(1a857a910d0c34b6b5bfc2b6ea2e08ed8ed0cae0) )
 
 	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
@@ -875,7 +887,7 @@ ROM_START( royalcrd )
 	ROM_LOAD( "n82s147.bin",    0x0000, 0x0200, CRC(8bc86f48) SHA1(4c677ab9314a1f571e35104b22659e6811aeb194) )
 ROM_END
 
-ROM_START( royalcdb )
+ROM_START( royalcrde )
 	ROM_REGION( 0x18000, REGION_CPU1, 0 )
 	ROM_LOAD( "rc.bin", 0x8000, 0x10000, CRC(8a9a6dd6) SHA1(04c3f9f17d5404ac1414c51ef8f930df54530e72) )
 
@@ -928,6 +940,7 @@ GAME( 1986, bigdeal,  bonuscrd, bonuscrd, funworld, funworld, ROT0, "Fun World",
 GAME( 1986, bigdealb, bonuscrd, bonuscrd, funworld, funworld, ROT0, "Fun World",   "Big Deal (Hungarian, set 2)", GAME_WRONG_COLORS )
 GAME( 1997, cuoreuno, 0,        cuoreuno, funworld, funworld, ROT0, "bootleg?",    "Cuore Uno (Italia)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
 GAME( 1997, elephfam, 0,        cuoreuno, funworld, funworld, ROT0, "bootleg?",    "Elephant Family (Italia)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1991, royalcrd, 0,        funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (Austria, set 1)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
-GAME( 1991, royalcdb, royalcrd, funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (Austria, set 2)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
+GAME( 1991, royalcrd, 0,        funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (German, set 1)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
+GAME( 1991, royalcrdd, royalcrd, funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (German, set 5)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
+GAME( 1991, royalcrde, royalcrd, funworld, funworld, funworld, ROT0, "TAB-Austria", "Royal Card (German, set 6)", GAME_WRONG_COLORS | GAME_NOT_WORKING )
 GAME( 1996, magicrd2, 0,        magiccrd, magiccrd, funworld, ROT0, "Impera",      "Magic Card II (Bulgarian)", 0 )
