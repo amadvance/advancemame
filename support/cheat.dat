@@ -60088,7 +60088,7 @@
 :genpeitd:00000000:442F:00000001:FFFFFFFF:Always have Divine sword
 :genpeitd:00000000:4430:00000001:FFFFFFFF:Always have Divine mirror
 
-; [ Genshi-Tou 1930's ]
+; [ Genshitou 1930's (Japan) ]
 :gensitou:00000000:07012F:00000003:FFFFFFFF:Infinite Lives PL1
 :gensitou:00000000:0700FC:00000002:00000002:Invincibility PL1
 :gensitou:00010000:07012D:0000000F:FFFFFFFF:Invincibility PL1 (2/2)
@@ -139155,32 +139155,32 @@
 :prehisle:00210000:070BD5:00070670:FFFFFFFF:Always Have Optional Pod (Test) PL2 (8/8)
 
 ; [ Prehistoric Isle in 1930 (US) ]
-:prehislu:00000000:07012F:00000003:FFFFFFFF:Infinite Lives PL1
-:prehislu:00000000:0700FC:00000002:00000002:Invincibility PL1
-:prehislu:00010000:07012D:0000000F:FFFFFFFF:Invincibility PL1 (2/2)
-:prehislu:00000100:070109:00000003:FFFFFFFF:Select Speed PL1
-:prehislu:00000000:07011B:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL1
-:prehislu:00010010:070631:00000004:000001FF:Always Have Optional Pod (Test) PL1 (2/8)
-:prehislu:00010000:07063D:00000021:00000021:Always Have Optional Pod (Test) PL1 (3/8)
-:prehislu:00010000:070642:00000040:FFFFFFFF:Always Have Optional Pod (Test) PL1 (4/8)
-:prehislu:00010000:070647:00000001:FFFFFFFF:Always Have Optional Pod (Test) PL1 (5/8)
-:prehislu:00010000:07065B:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL1 (6/8)
-:prehislu:00010000:07063F:00000019:FFFFFFFF:Always Have Optional Pod (Test) PL1 (7/8)
-:prehislu:00210000:070655:000700F0:FFFFFFFF:Always Have Optional Pod (Test) PL1 (8/8)
-:prehislu:00000000:073429:00000010:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:prehislu:00000000:0706AF:00000003:FFFFFFFF:Infinite Lives PL2
-:prehislu:00000000:07067C:00000002:00000002:Invincibility PL2
-:prehislu:00010000:0706AD:0000000F:FFFFFFFF:Invincibility PL2 (2/2)
-:prehislu:00000100:070689:00000003:FFFFFFFF:Select Speed PL2
-:prehislu:00000000:07342F:00000010:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:prehislu:00000000:07069B:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL2
-:prehislu:00010010:070BB1:00000004:000001FF:Always Have Optional Pod (Test) PL2 (2/8)
-:prehislu:00010000:070BBD:00000022:00000022:Always Have Optional Pod (Test) PL2 (3/8)
-:prehislu:00010000:070BC2:00000050:FFFFFFFF:Always Have Optional Pod (Test) PL2 (4/8)
-:prehislu:00010000:070BC7:00000001:FFFFFFFF:Always Have Optional Pod (Test) PL2 (5/8)
-:prehislu:00010000:070BDB:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL2 (6/8)
-:prehislu:00010000:070BBF:00000019:FFFFFFFF:Always Have Optional Pod (Test) PL2 (7/8)
-:prehislu:00210000:070BD5:00070670:FFFFFFFF:Always Have Optional Pod (Test) PL2 (8/8)
+:prehisleu:00000000:07012F:00000003:FFFFFFFF:Infinite Lives PL1
+:prehisleu:00000000:0700FC:00000002:00000002:Invincibility PL1
+:prehisleu:00010000:07012D:0000000F:FFFFFFFF:Invincibility PL1 (2/2)
+:prehisleu:00000100:070109:00000003:FFFFFFFF:Select Speed PL1
+:prehisleu:00000000:07011B:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL1
+:prehisleu:00010010:070631:00000004:000001FF:Always Have Optional Pod (Test) PL1 (2/8)
+:prehisleu:00010000:07063D:00000021:00000021:Always Have Optional Pod (Test) PL1 (3/8)
+:prehisleu:00010000:070642:00000040:FFFFFFFF:Always Have Optional Pod (Test) PL1 (4/8)
+:prehisleu:00010000:070647:00000001:FFFFFFFF:Always Have Optional Pod (Test) PL1 (5/8)
+:prehisleu:00010000:07065B:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL1 (6/8)
+:prehisleu:00010000:07063F:00000019:FFFFFFFF:Always Have Optional Pod (Test) PL1 (7/8)
+:prehisleu:00210000:070655:000700F0:FFFFFFFF:Always Have Optional Pod (Test) PL1 (8/8)
+:prehisleu:00000000:073429:00000010:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:prehisleu:00000000:0706AF:00000003:FFFFFFFF:Infinite Lives PL2
+:prehisleu:00000000:07067C:00000002:00000002:Invincibility PL2
+:prehisleu:00010000:0706AD:0000000F:FFFFFFFF:Invincibility PL2 (2/2)
+:prehisleu:00000100:070689:00000003:FFFFFFFF:Select Speed PL2
+:prehisleu:00000000:07342F:00000010:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:prehisleu:00000000:07069B:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL2
+:prehisleu:00010010:070BB1:00000004:000001FF:Always Have Optional Pod (Test) PL2 (2/8)
+:prehisleu:00010000:070BBD:00000022:00000022:Always Have Optional Pod (Test) PL2 (3/8)
+:prehisleu:00010000:070BC2:00000050:FFFFFFFF:Always Have Optional Pod (Test) PL2 (4/8)
+:prehisleu:00010000:070BC7:00000001:FFFFFFFF:Always Have Optional Pod (Test) PL2 (5/8)
+:prehisleu:00010000:070BDB:00000005:FFFFFFFF:Always Have Optional Pod (Test) PL2 (6/8)
+:prehisleu:00010000:070BBF:00000019:FFFFFFFF:Always Have Optional Pod (Test) PL2 (7/8)
+:prehisleu:00210000:070BD5:00070670:FFFFFFFF:Always Have Optional Pod (Test) PL2 (8/8)
 
 ; [ Prehistoric Isle 2 ]
 :preisle2:00000000:105055:00000010:FFFFFFFF:Infinite Lives PL1
@@ -203847,7 +203847,7 @@
 ;gauntlet2pg1=gauntlet2pj2=gauntlet2pr3=gauntlet2p=gauntlet2pg=gauntlet2pj~=(gauntletg=gauntletj=gauntletj12=gauntlet=gauntlets)~(gauntletgr3=gauntletgr6=gauntletgr8=gauntletr1=gauntletr2=gauntletr4=gauntletr5=gauntletr7=gauntletr9)
 ;gberet=gberetb=rushatck
 ;gblchmp=kaiserknj=kaiserkn
-;gensitou=prehisle=prehislu
+;gensitou=prehisle=prehisleu
 ;geostorm=gunforc2
 ;gepoker=gepoker1=gepoker2=gepoker3 (unchecked relationship)
 ;getstar=getstarb2=getstarj=gtstarba
