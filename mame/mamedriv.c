@@ -2066,7 +2066,7 @@ const game_driver * const drivers[] =
 	DRIVER( growlu )	/* C74 (c) 1990 Taito America Corporation (US) */
 	DRIVER( runark )	/* C74 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( mjnquest )	/* C77 (c) 1990 Taito Corporation (Japan) */
-	DRIVER( mjnquesb )	/* C77 (c) 1990 Taito Corporation (Japan) */
+	DRIVER( mjnquestb )	/* C77 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( footchmp )	/* C80 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( htheroj )	/* C80 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( euroch92 )	/*     (c) 1992 Taito Corporation Japan (World) */
