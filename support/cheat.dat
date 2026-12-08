@@ -149254,7 +149254,7 @@
 ; [ Safari ]
 :safari:00000000:E44B:00000009:FFFFFFFF:Infinite Time
 
-; [ Pretty Soldier Sailor Moon (95/03/22B) ]
+; [ Pretty Soldier Sailor Moon (Version 95/03/22B, Europe) ]
 :sailormn:00000000:10835F:00000009:FFFFFFFF:Infinite Credits
 :sailormn:00000000:10A416:00000099:FFFFFFFF:Infinite Time
 :sailormn:00000000:1020F4:00000009:FFFFFFFF:Infinite Lives PL1
@@ -149310,61 +149310,61 @@
 :sailormn:61000000:000011:00000004:FFFFFFFF:Region Switch = Taiwan
 :sailormn:61000000:000011:00000005:FFFFFFFF:Region Switch = Korea
 
-; [ Pretty Soldier Sailor Moon (95/03/22) ]
-:sailormo:00000000:10835F:00000009:FFFFFFFF:Infinite Credits
-:sailormo:00000000:10A416:00000099:FFFFFFFF:Infinite Time
-:sailormo:00000000:1020F4:00000009:FFFFFFFF:Infinite Lives PL1
-:sailormo:00000000:102033:00000044:FFFFFFFF:Infinite Energy PL1
-:sailormo:00000000:102023:00000000:00000080:Invincibility "ON" PL1
-:sailormo:00000001:102023:00000080:00000080:Invincibility "OFF" PL1
-:sailormo:00000000:102039:00000000:FFFFFFFF:Always have Punch Only Combo PL1
-:sailormo:00000000:102039:00000004:FFFFFFFF:Always have Finish Only Combo PL1
-:sailormo:00000000:1094C5:00000001:FFFFFFFF:Always have Magic Level 1 PL1
-:sailormo:00000000:1094C5:00000002:FFFFFFFF:Always have Magic Level 2 PL1
-:sailormo:00000000:1094C5:00000003:FFFFFFFF:Always have Magic Level 3 PL1
-:sailormo:00000000:1094C5:00000004:FFFFFFFF:Always have Magic Level 4 PL1
-:sailormo:00000000:1094C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL1
-:sailormo:00000001:1094C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL1
-:sailormo:00000001:1094C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL1
-:sailormo:00000001:1094C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL1
-:sailormo:00000001:1094C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL1
-:sailormo:00000001:1094C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL1
-:sailormo:00000001:102001:00000001:FFFFFFFF:Play as Sailor Moon Now! PL1
-:sailormo:00000001:102001:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL1
-:sailormo:00000001:102001:00000003:FFFFFFFF:Play as Sailor Mars Now! PL1
-:sailormo:00000001:102001:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL1
-:sailormo:00000001:102001:00000005:FFFFFFFF:Play as Sailor Venus Now! PL1
-:sailormo:00000000:1021F4:00000009:FFFFFFFF:Infinite Lives PL2
-:sailormo:00000000:102133:00000044:FFFFFFFF:Infinite Energy PL2
-:sailormo:00000000:102123:00000000:00000080:Invincibility "ON" PL2
-:sailormo:00000001:102123:00000080:00000080:Invincibility "OFF" PL2
-:sailormo:00000000:102139:00000000:FFFFFFFF:Always have Punch Only Combo PL2
-:sailormo:00000000:102139:00000004:FFFFFFFF:Always have Finish Only Combo PL2
-:sailormo:00000000:1095C5:00000001:FFFFFFFF:Always have Magic Level 1 PL2
-:sailormo:00000000:1095C5:00000002:FFFFFFFF:Always have Magic Level 2 PL2
-:sailormo:00000000:1095C5:00000003:FFFFFFFF:Always have Magic Level 3 PL2
-:sailormo:00000000:1095C5:00000004:FFFFFFFF:Always have Magic Level 4 PL2
-:sailormo:00000000:1095C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL2
-:sailormo:00000001:1095C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL2
-:sailormo:00000001:1095C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL2
-:sailormo:00000001:1095C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL2
-:sailormo:00000001:1095C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL2
-:sailormo:00000001:1095C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL2
-:sailormo:00000001:102101:00000001:FFFFFFFF:Play as Sailor Moon Now! PL2
-:sailormo:00000001:102101:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL2
-:sailormo:00000001:102101:00000003:FFFFFFFF:Play as Sailor Mars Now! PL2
-:sailormo:00000001:102101:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL2
-:sailormo:00000001:102101:00000005:FFFFFFFF:Play as Sailor Venus Now! PL2
-:sailormo:60000000:000000:00000000:00000000:[ After you enable these region cheats to see    ]
-:sailormo:60000000:000000:00000000:00000000:[ any effect you must reset the game (with F3).  ]
-:sailormo:60000000:000000:00000000:00000000:[ Don't work about the 'BAD' the game will       ]
-:sailormo:60000000:000000:00000000:00000000:[ still start.                                   ]
-:sailormo:61000000:000011:00000000:FFFFFFFF:Region Switch = Japan
-:sailormo:61000000:000011:00000001:FFFFFFFF:Region Switch = US
-:sailormo:61000000:000011:00000002:FFFFFFFF:Region Switch = Europe
-:sailormo:61000000:000011:00000003:FFFFFFFF:Region Switch = Hong Kong
-:sailormo:61000000:000011:00000004:FFFFFFFF:Region Switch = Taiwan
-:sailormo:61000000:000011:00000005:FFFFFFFF:Region Switch = Korea
+; [ Pretty Soldier Sailor Moon (Version 95/03/22, Europe) ]
+:sailormnn:00000000:10835F:00000009:FFFFFFFF:Infinite Credits
+:sailormnn:00000000:10A416:00000099:FFFFFFFF:Infinite Time
+:sailormnn:00000000:1020F4:00000009:FFFFFFFF:Infinite Lives PL1
+:sailormnn:00000000:102033:00000044:FFFFFFFF:Infinite Energy PL1
+:sailormnn:00000000:102023:00000000:00000080:Invincibility "ON" PL1
+:sailormnn:00000001:102023:00000080:00000080:Invincibility "OFF" PL1
+:sailormnn:00000000:102039:00000000:FFFFFFFF:Always have Punch Only Combo PL1
+:sailormnn:00000000:102039:00000004:FFFFFFFF:Always have Finish Only Combo PL1
+:sailormnn:00000000:1094C5:00000001:FFFFFFFF:Always have Magic Level 1 PL1
+:sailormnn:00000000:1094C5:00000002:FFFFFFFF:Always have Magic Level 2 PL1
+:sailormnn:00000000:1094C5:00000003:FFFFFFFF:Always have Magic Level 3 PL1
+:sailormnn:00000000:1094C5:00000004:FFFFFFFF:Always have Magic Level 4 PL1
+:sailormnn:00000000:1094C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL1
+:sailormnn:00000001:1094C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL1
+:sailormnn:00000001:1094C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL1
+:sailormnn:00000001:1094C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL1
+:sailormnn:00000001:1094C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL1
+:sailormnn:00000001:1094C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL1
+:sailormnn:00000001:102001:00000001:FFFFFFFF:Play as Sailor Moon Now! PL1
+:sailormnn:00000001:102001:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL1
+:sailormnn:00000001:102001:00000003:FFFFFFFF:Play as Sailor Mars Now! PL1
+:sailormnn:00000001:102001:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL1
+:sailormnn:00000001:102001:00000005:FFFFFFFF:Play as Sailor Venus Now! PL1
+:sailormnn:00000000:1021F4:00000009:FFFFFFFF:Infinite Lives PL2
+:sailormnn:00000000:102133:00000044:FFFFFFFF:Infinite Energy PL2
+:sailormnn:00000000:102123:00000000:00000080:Invincibility "ON" PL2
+:sailormnn:00000001:102123:00000080:00000080:Invincibility "OFF" PL2
+:sailormnn:00000000:102139:00000000:FFFFFFFF:Always have Punch Only Combo PL2
+:sailormnn:00000000:102139:00000004:FFFFFFFF:Always have Finish Only Combo PL2
+:sailormnn:00000000:1095C5:00000001:FFFFFFFF:Always have Magic Level 1 PL2
+:sailormnn:00000000:1095C5:00000002:FFFFFFFF:Always have Magic Level 2 PL2
+:sailormnn:00000000:1095C5:00000003:FFFFFFFF:Always have Magic Level 3 PL2
+:sailormnn:00000000:1095C5:00000004:FFFFFFFF:Always have Magic Level 4 PL2
+:sailormnn:00000000:1095C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL2
+:sailormnn:00000001:1095C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL2
+:sailormnn:00000001:1095C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL2
+:sailormnn:00000001:1095C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL2
+:sailormnn:00000001:1095C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL2
+:sailormnn:00000001:1095C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL2
+:sailormnn:00000001:102101:00000001:FFFFFFFF:Play as Sailor Moon Now! PL2
+:sailormnn:00000001:102101:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL2
+:sailormnn:00000001:102101:00000003:FFFFFFFF:Play as Sailor Mars Now! PL2
+:sailormnn:00000001:102101:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL2
+:sailormnn:00000001:102101:00000005:FFFFFFFF:Play as Sailor Venus Now! PL2
+:sailormnn:60000000:000000:00000000:00000000:[ After you enable these region cheats to see    ]
+:sailormnn:60000000:000000:00000000:00000000:[ any effect you must reset the game (with F3).  ]
+:sailormnn:60000000:000000:00000000:00000000:[ Don't work about the 'BAD' the game will       ]
+:sailormnn:60000000:000000:00000000:00000000:[ still start.                                   ]
+:sailormnn:61000000:000011:00000000:FFFFFFFF:Region Switch = Japan
+:sailormnn:61000000:000011:00000001:FFFFFFFF:Region Switch = US
+:sailormnn:61000000:000011:00000002:FFFFFFFF:Region Switch = Europe
+:sailormnn:61000000:000011:00000003:FFFFFFFF:Region Switch = Hong Kong
+:sailormnn:61000000:000011:00000004:FFFFFFFF:Region Switch = Taiwan
+:sailormnn:61000000:000011:00000005:FFFFFFFF:Region Switch = Korea
 
 ; [ Mahjong Sailor Wars (Japan) (set 2) ]
 :sailorwa:00100000:FA1A:00000002:FFFFFFFF:Infinite Thinking Time
@@ -204352,7 +204352,7 @@
 ;rygar=rygar3=rygarj
 ;s1945=s1945a=s1945j=s1945nj
 ;sabotenb=sabotenba
-;sailormn=sailormo
+;sailormn=sailormnn
 ;sailorwa=sailorws
 ;salamand=salamandj
 ;samsho5=samsho5b=samsho5h~=(samsh5sp=samsh5sph=samsh5spho) {character name differences, still to be corrected though}
