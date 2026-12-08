@@ -1671,9 +1671,10 @@ const game_driver * const drivers[] =
 	DRIVER( pitnrun )	/* ??? (c) 1984 Taito Corporation */
 	DRIVER( pitnruna )	/* ??? (c) 1984 Taito Corporation */
 	DRIVER( lkage )		/* A54 (c) 1984 Taito Corporation */
-	DRIVER( lkageb )	/* bootleg */
-	DRIVER( lkageb2 )	/* bootleg */
-	DRIVER( lkageb3 )	/* bootleg */
+	DRIVER( lkagea )	/* A54 (c) 1984 Taito Corporation */
+	DRIVER( lkagebl1 )	/* bootleg */
+	DRIVER( lkagebl2 )	/* bootleg */
+	DRIVER( lkagebl3 )	/* bootleg */
 	DRIVER( bygone )	/* A53 (c) 1985 Taito Corporation (prototype) */
 	DRIVER( msisaac )	/* A34 (c) 1985 Taito Corporation */
 	DRIVER( retofinv )	/* A37 (c) 1985 Taito Corporation */
