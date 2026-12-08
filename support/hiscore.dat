@@ -1557,6 +1557,7 @@ hotbubl: ;******Hot Bubble
 
 ;********brkthru.c
 brkthru:
+brkthruu:
 brkthruj:
 forcebrk: ;******Force Break (Japan)
 0:0531:27:00:32

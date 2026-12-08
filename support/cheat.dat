@@ -1984,6 +1984,38 @@
 :boscomdo:20810000:0F2F:000000C9:FFFFFFFF:Invincibility (2/3)
 :boscomdo:20810000:0F21:00000023:FFFFFFFF:Invincibility (3/3):1 against bullets, 2 against rocks/mines & space stations, 3 against ships (also needs 2)
 
+; [ Break Thru (World) ]
+:brkthru:00000000:0406:00000099:FFFFFFFF:Infinite Credits
+:brkthru:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
+:brkthru:00000303:040E:00000004:FFFFFFFF:Select next level
+:brkthru:00000301:040E:00000004:FFFFFFFF:Select current level
+:brkthru:00000000:040F:00000099:FFFFFFFF:Infinite Lives
+:brkthru:00000000:0492:00000063:FFFFFFFF:Infinite Powerup Time
+:brkthru:00000000:05A3:00000080:FFFFFFFF:Always 3-Way Powerup
+:brkthru:00000001:05A3:00000080:FFFFFFFF:Get 3-Way Powerup Now!
+:brkthru:20800000:6B84:00000039:FFFFFFFF:Invincibility
+:brkthru:20810000:6D7C:00000039:FFFFFFFF:Invincibility (2/5):1st = Fire, 2nd = Enemy
+:brkthru:20810000:6DD7:00000039:FFFFFFFF:Invincibility (3/5):Scenery
+:brkthru:20810000:6F12:00000039:FFFFFFFF:Invincibility (4/5):Rock
+:brkthru:20810000:6F8F:00000039:FFFFFFFF:Invincibility (5/5):Missile
+:brkthru:00000000:0419:00000000:00000001:Rapid Fire
+
+; [ Kyoukou Toppa (Japan) ]
+:brkthruj:00000000:0406:00000099:FFFFFFFF:Infinite Credits
+:brkthruj:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
+:brkthruj:00000303:040E:00000004:FFFFFFFF:Select next level
+:brkthruj:00000301:040E:00000004:FFFFFFFF:Select current level
+:brkthruj:00000000:040F:00000099:FFFFFFFF:Infinite Lives
+:brkthruj:00000000:0492:00000063:FFFFFFFF:Infinite Powerup Time
+:brkthruj:00000000:05A3:00000080:FFFFFFFF:Always 3-Way Powerup
+:brkthruj:00000001:05A3:00000080:FFFFFFFF:Get 3-Way Powerup Now!
+:brkthruj:20800000:6803:00000039:FFFFFFFF:Invincibility
+:brkthruj:20810000:69FB:00000039:FFFFFFFF:Invincibility (2/5):1st = Fire, 2nd = Enemy
+:brkthruj:20810000:6A56:00000039:FFFFFFFF:Invincibility (3/5):Scenery
+:brkthruj:20810000:6B91:00000039:FFFFFFFF:Invincibility (4/5):Rock
+:brkthruj:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
+:brkthruj:00000000:0419:00000000:00000001:Rapid Fire
+
 ; [ Battlezone (rev 2) ]
 :bzone:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
 :bzone:00000000:00CC:00000006:FFFFFFFF:Infinite Lives
@@ -2756,6 +2788,22 @@
 :firetrapbl:00000000:C151:00000008:FFFFFFFF:Infinite Lives PL2
 :firetrapbl:00000000:C157:0000009A:FFFFFFFF:Infinite Time PL2
 :firetrapbl:00000000:C145:00000002:FFFFFFFF:3-Way Powerup
+
+; [ Force Break (bootleg) ]
+:forcebrk:00000000:0406:00000099:FFFFFFFF:Infinite Credits
+:forcebrk:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
+:forcebrk:00000303:040E:00000004:FFFFFFFF:Select next level
+:forcebrk:00000301:040E:00000004:FFFFFFFF:Select current level
+:forcebrk:00000000:040F:00000099:FFFFFFFF:Infinite Lives
+:forcebrk:00000000:0492:00000063:FFFFFFFF:Infinite Powerup Time
+:forcebrk:00000000:05A3:00000080:FFFFFFFF:Always 3-Way Powerup
+:forcebrk:00000001:05A3:00000080:FFFFFFFF:Get 3-Way Powerup Now!
+:forcebrk:20800000:6803:00000039:FFFFFFFF:Invincibility
+:forcebrk:20810000:69FB:00000039:FFFFFFFF:Invincibility (2/5):1st = Fire, 2nd = Enemy
+:forcebrk:20810000:6A56:00000039:FFFFFFFF:Invincibility (3/5):Scenery
+:forcebrk:20810000:6B91:00000039:FFFFFFFF:Invincibility (4/5):Rock
+:forcebrk:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
+:forcebrk:00000000:0419:00000000:00000001:Rapid Fire
 
 ; [ Cosmo Police Galivan (12/26/1985) ]
 :galivan:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
@@ -16889,38 +16937,6 @@
 :brix:00000000:4664:00000020:FFFFFFFF:Infinite Block Monster Time:Use with the above 'Block Monsters' cheat
 :brix:00010000:4665:00000020:FFFFFFFF:Infinite Block Monster Time (2/3)
 :brix:00010000:4666:00000020:FFFFFFFF:Infinite Block Monster Time (3/3)
-
-; [ Break Thru (US) ]
-:brkthru:00000000:0406:00000099:FFFFFFFF:Infinite Credits
-:brkthru:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
-:brkthru:00000303:040E:00000004:FFFFFFFF:Select next level
-:brkthru:00000301:040E:00000004:FFFFFFFF:Select current level
-:brkthru:00000000:040F:00000099:FFFFFFFF:Infinite Lives
-:brkthru:00000000:0492:00000063:FFFFFFFF:Infinite Powerup Time
-:brkthru:00000000:05A3:00000080:FFFFFFFF:Always 3-Way Powerup
-:brkthru:00000001:05A3:00000080:FFFFFFFF:Get 3-Way Powerup Now!
-:brkthru:20800000:6B84:00000039:FFFFFFFF:Invincibility
-:brkthru:20810000:6D7C:00000039:FFFFFFFF:Invincibility (2/5):1st = Fire, 2nd = Enemy
-:brkthru:20810000:6DD7:00000039:FFFFFFFF:Invincibility (3/5):Scenery
-:brkthru:20810000:6F12:00000039:FFFFFFFF:Invincibility (4/5):Rock
-:brkthru:20810000:6F8F:00000039:FFFFFFFF:Invincibility (5/5):Missile
-:brkthru:00000000:0419:00000000:00000001:Rapid Fire
-
-; [ Kyohkoh-Toppa (Japan) ]
-:brkthruj:00000000:0406:00000099:FFFFFFFF:Infinite Credits
-:brkthruj:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
-:brkthruj:00000303:040E:00000004:FFFFFFFF:Select next level
-:brkthruj:00000301:040E:00000004:FFFFFFFF:Select current level
-:brkthruj:00000000:040F:00000099:FFFFFFFF:Infinite Lives
-:brkthruj:00000000:0492:00000063:FFFFFFFF:Infinite Powerup Time
-:brkthruj:00000000:05A3:00000080:FFFFFFFF:Always 3-Way Powerup
-:brkthruj:00000001:05A3:00000080:FFFFFFFF:Get 3-Way Powerup Now!
-:brkthruj:20800000:6803:00000039:FFFFFFFF:Invincibility
-:brkthruj:20810000:69FB:00000039:FFFFFFFF:Invincibility (2/5):1st = Fire, 2nd = Enemy
-:brkthruj:20810000:6A56:00000039:FFFFFFFF:Invincibility (3/5):Scenery
-:brkthruj:20810000:6B91:00000039:FFFFFFFF:Invincibility (4/5):Rock
-:brkthruj:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
-:brkthruj:00000000:0419:00000000:00000001:Rapid Fire
 
 ; [ Bronx ]
 :bronx:00000000:E191:00000099:FFFFFFFF:Infinite Credits
@@ -47114,22 +47130,6 @@
 :footchmp:00000000:103437:00000000:FFFFFFFF:Fouls Always = 0 PL3
 :footchmp:00000000:10293B:00000009:FFFFFFFF:Infinite Credits PL4
 :footchmp:00000000:103477:00000000:FFFFFFFF:Fouls Always = 0 PL4
-
-; [ Force Break (bootleg) ]
-:forcebrk:00000000:0406:00000099:FFFFFFFF:Infinite Credits
-:forcebrk:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
-:forcebrk:00000303:040E:00000004:FFFFFFFF:Select next level
-:forcebrk:00000301:040E:00000004:FFFFFFFF:Select current level
-:forcebrk:00000000:040F:00000099:FFFFFFFF:Infinite Lives
-:forcebrk:00000000:0492:00000063:FFFFFFFF:Infinite Powerup Time
-:forcebrk:00000000:05A3:00000080:FFFFFFFF:Always 3-Way Powerup
-:forcebrk:00000001:05A3:00000080:FFFFFFFF:Get 3-Way Powerup Now!
-:forcebrk:20800000:6803:00000039:FFFFFFFF:Invincibility
-:forcebrk:20810000:69FB:00000039:FFFFFFFF:Invincibility (2/5):1st = Fire, 2nd = Enemy
-:forcebrk:20810000:6A56:00000039:FFFFFFFF:Invincibility (3/5):Scenery
-:forcebrk:20810000:6B91:00000039:FFFFFFFF:Invincibility (4/5):Rock
-:forcebrk:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
-:forcebrk:00000000:0419:00000000:00000001:Rapid Fire
 
 ; [ Forgotten Worlds (US) ]
 :forgottn:00000000:FFE1D2:00000021:FFFFFFFF:Infinite Shop Time
@@ -203791,7 +203791,7 @@
 ;breywood=shackled
 ;brival=brivalj
 ;brix=zzyzzyx2=zzyzzyxx
-;brkthru=brkthruj=forcebrk
+;brkthru=brkthruu=brkthruj=forcebrk
 ;bronx=cyclshtg (unchecked relationship)
 ;bshark=bsharkj
 ;btime=btime2=btimem=cbtime~=cookrace
