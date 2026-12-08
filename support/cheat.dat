@@ -129919,30 +129919,30 @@
 :pacmania:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
 ; [ Pac-Mania (Japan) ]
-:pacmanij:00000000:0059:000000FF:FFFFFFFF:Ghosts stay blue until eaten
-:pacmanij:00000000:0621:0000000E:FFFFFFFF:Infinite Lives PL1
-:pacmanij:00000001:0222:00000001:FFFFFFFF:Finish  level Now! PL1
-:pacmanij:00010001:0074:00000001:FFFFFFFF:Finish  level Now! PL1 (2/2)
-:pacmanij:00000000:0622:0000000E:FFFFFFFF:Infinite Lives PL2
-:pacmanij:00000001:0222:00000002:FFFFFFFF:Finish  level Now! PL2
-:pacmanij:00010001:0075:00000002:FFFFFFFF:Finish  level Now! PL2 (2/2)
-:pacmanij:60000000:0000:00000000:00000000:[Use these Select current   ]
-:pacmanij:60000000:0000:00000000:00000000:[level cheats during the    ]
-:pacmanij:60000000:0000:00000000:00000000:["slideshow" between levels ]
-:pacmanij:60000000:0000:00000000:00000000:[                           ]
-:pacmanij:60000000:0000:00000000:00000000:[ For reference the levels  ]
-:pacmanij:60000000:0000:00000000:00000000:[For reference the levels - ]
-:pacmanij:60000000:0000:00000000:00000000:[1,2,12,13,14 BLOCK TOWN    ]
-:pacmanij:60000000:0000:00000000:00000000:[3,4,5,15,16,17 PACMANS PARK]
-:pacmanij:60000000:0000:00000000:00000000:[6,7,8,18,19,20 SANDBOX LAND]
-:pacmanij:60000000:0000:00000000:00000000:[9,10,11,21-23 JUNGLY STEPS ]
-:pacmanij:00000701:0623:00000017:FFFFFFFF:Select current level PL1
-:pacmanij:00000701:0624:00000017:FFFFFFFF:Select current level PL2
-:pacmanij:60000000:0000:00000000:00000000:[                           ]
-:pacmanij:00000703:0623:00000017:FFFFFFFF:Select next level PL1
-:pacmanij:00000703:0624:00000017:FFFFFFFF:Select next level PL2
-:pacmanij:60000000:0000:00000000:00000000:[                           ]
-:pacmanij:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
+:pacmaniaj:00000000:0059:000000FF:FFFFFFFF:Ghosts stay blue until eaten
+:pacmaniaj:00000000:0621:0000000E:FFFFFFFF:Infinite Lives PL1
+:pacmaniaj:00000001:0222:00000001:FFFFFFFF:Finish  level Now! PL1
+:pacmaniaj:00010001:0074:00000001:FFFFFFFF:Finish  level Now! PL1 (2/2)
+:pacmaniaj:00000000:0622:0000000E:FFFFFFFF:Infinite Lives PL2
+:pacmaniaj:00000001:0222:00000002:FFFFFFFF:Finish  level Now! PL2
+:pacmaniaj:00010001:0075:00000002:FFFFFFFF:Finish  level Now! PL2 (2/2)
+:pacmaniaj:60000000:0000:00000000:00000000:[Use these Select current   ]
+:pacmaniaj:60000000:0000:00000000:00000000:[level cheats during the    ]
+:pacmaniaj:60000000:0000:00000000:00000000:["slideshow" between levels ]
+:pacmaniaj:60000000:0000:00000000:00000000:[                           ]
+:pacmaniaj:60000000:0000:00000000:00000000:[ For reference the levels  ]
+:pacmaniaj:60000000:0000:00000000:00000000:[For reference the levels - ]
+:pacmaniaj:60000000:0000:00000000:00000000:[1,2,12,13,14 BLOCK TOWN    ]
+:pacmaniaj:60000000:0000:00000000:00000000:[3,4,5,15,16,17 PACMANS PARK]
+:pacmaniaj:60000000:0000:00000000:00000000:[6,7,8,18,19,20 SANDBOX LAND]
+:pacmaniaj:60000000:0000:00000000:00000000:[9,10,11,21-23 JUNGLY STEPS ]
+:pacmaniaj:00000701:0623:00000017:FFFFFFFF:Select current level PL1
+:pacmaniaj:00000701:0624:00000017:FFFFFFFF:Select current level PL2
+:pacmaniaj:60000000:0000:00000000:00000000:[                           ]
+:pacmaniaj:00000703:0623:00000017:FFFFFFFF:Select next level PL1
+:pacmaniaj:00000703:0624:00000017:FFFFFFFF:Select next level PL2
+:pacmaniaj:60000000:0000:00000000:00000000:[                           ]
+:pacmaniaj:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
 ; [ Pac-Man & Chomp Chomp ]
 :pacnchmp:00000000:1175:00000007:FFFFFFFF:Infinite Lives
@@ -204193,7 +204193,7 @@
 ;ozmawars=ozmawars2=solfight=spaceph
 ;p47=p47j
 ;pacland=paclandj=paclandjo=paclandm
-;pacmania~=pacmanij
+;pacmania~=pacmaniaj
 ;pacnchmp=pacnpal=pacnpal2
 ;paintlad=splash=splash12=splash10
 ;pairsnb=pairsten

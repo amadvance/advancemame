@@ -718,7 +718,7 @@ const game_driver * const drivers[] =
 	DRIVER( blazer )	/* (c) 1987 (Japan) */
 	DRIVER( quester )	/* (c) 1987 (Japan) */
 	DRIVER( pacmania )	/* (c) 1987 */
-	DRIVER( pacmanij )	/* (c) 1987 (Japan) */
+	DRIVER( pacmaniaj )	/* (c) 1987 (Japan) */
 	DRIVER( galaga88 )	/* (c) 1987 */
 	DRIVER( galaga88j )	/* (c) 1987 (Japan) */
 	DRIVER( ws )		/* (c) 1988 (Japan) */
