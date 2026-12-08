@@ -166679,15 +166679,15 @@
 :sindbadm:00000000:E381:00000005:FFFFFFFF:Infinite Lives PL2
 :sindbadm:000000A0:E395:00000095:FFFFFFFF:Infinite Time PL2
 
-; [ Sinistar (prototype version) ]
-:sinista1:00000000:9FFC:00000006:FFFFFFFF:Infinite Lives
-:sinista1:00000000:A013:00000032:FFFFFFFF:Infinite Bombs
+; [ Sinistar (AMOA-82 prototype) ]
+:sinistarp:00000000:9FFC:00000006:FFFFFFFF:Infinite Lives
+:sinistarp:00000000:A013:00000032:FFFFFFFF:Infinite Bombs
 
-; [ Sinistar (revision 2) ]
-:sinista2:00000000:9FFC:00000006:FFFFFFFF:Infinite Lives
-:sinista2:00000000:A013:00000032:FFFFFFFF:Infinite Bombs
+; [ Sinistar (revision 2, upright) ]
+:sinistar2:00000000:9FFC:00000006:FFFFFFFF:Infinite Lives
+:sinistar2:00000000:A013:00000032:FFFFFFFF:Infinite Bombs
 
-; [ Sinistar (revision 3) ]
+; [ Sinistar (revision 3, upright) ]
 :sinistar:00000000:9FFC:00000006:FFFFFFFF:Infinite Lives
 :sinistar:00000000:A013:00000032:FFFFFFFF:Infinite Bombs
 
@@ -204410,7 +204410,7 @@
 ;silentd=silentdj
 ;silkworm=silkwormj
 ;simpsons2p2=simpsons2pj=simpsons2p=simpsons4pe=simpsons
-;sinista1=sinista2=sinistar
+;sinistarp=sinistar2=sinistar
 ;sjryuko=sjryuko1
 ;skullxb1=skullxb2=skullxb3=skullxb4=skullxbo
 ;skykid=skykidd=skykido~=skykiddo=skykiddx
