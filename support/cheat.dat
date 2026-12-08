@@ -139903,7 +139903,7 @@
 :puckpkmn:00000000:FF5247:00000002:FFFFFFFF:Infinite Lives PL2
 :puckpkmn:00000000:FF5255:0000001F:FFFFFFFF:Invincibility PL2
 
-; [ PuLiRuLa (World) ]
+; [ PuLiRuLa (World, dual PCB) ]
 :pulirula:00000000:307F0B:00000004:FFFFFFFF:Infinite Lives PL1
 :pulirula:00000000:307F0F:00000060:FFFFFFFF:Infinite Energy PL1
 :pulirula:00000000:307F0D:00000005:FFFFFFFF:Infinite Magic PL1
@@ -139914,14 +139914,14 @@
 :pulirula:00000000:307F66:00000001:FFFFFFFF:Invincibility PL2
 
 ; [ PuLiRuLa (Japan) ]
-:pulirulj:00000000:307F0B:00000004:FFFFFFFF:Infinite Lives PL1
-:pulirulj:00000000:307F0F:00000060:FFFFFFFF:Infinite Energy PL1
-:pulirulj:00000000:307F0D:00000005:FFFFFFFF:Infinite Magic PL1
-:pulirulj:00000000:307EDC:00000001:FFFFFFFF:Invincibility PL1
-:pulirulj:00000000:307F95:00000004:FFFFFFFF:Infinite Lives PL2
-:pulirulj:00000000:307F99:00000060:FFFFFFFF:Infinite Energy PL2
-:pulirulj:00000000:307F97:00000005:FFFFFFFF:Infinite Magic PL2
-:pulirulj:00000000:307F66:00000001:FFFFFFFF:Invincibility PL2
+:pulirulaj:00000000:307F0B:00000004:FFFFFFFF:Infinite Lives PL1
+:pulirulaj:00000000:307F0F:00000060:FFFFFFFF:Infinite Energy PL1
+:pulirulaj:00000000:307F0D:00000005:FFFFFFFF:Infinite Magic PL1
+:pulirulaj:00000000:307EDC:00000001:FFFFFFFF:Invincibility PL1
+:pulirulaj:00000000:307F95:00000004:FFFFFFFF:Infinite Lives PL2
+:pulirulaj:00000000:307F99:00000060:FFFFFFFF:Infinite Energy PL2
+:pulirulaj:00000000:307F97:00000005:FFFFFFFF:Infinite Magic PL2
+:pulirulaj:00000000:307F66:00000001:FFFFFFFF:Invincibility PL2
 
 ; [ Pulsar ]
 :pulsar:00000000:E596:00000006:FFFFFFFF:Infinite Lives PL1
@@ -204261,7 +204261,7 @@
 ;psychos=psychosj
 ;psyforce=psyforcej~psyforcex
 ;puchicar=puchicarj
-;pulirula=pulirulj
+;pulirula=pulirulaj
 ;punchout=spnchout=spnchoutj
 ;punisher=punishrj=punishru
 ;punkshot=punksht2~=punkshtj
