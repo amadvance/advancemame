@@ -7127,6 +7127,7 @@ const game_driver * const drivers[] =
 	DRIVER( touchgonnac )	/* (c) 1995 - Ref 950906 */
 	DRIVER( touchgoun )		/* (c) 1995 - Ref 950510-1 - (unprotected) */
 	DRIVER( wrally2 )	/* (c) 1995 - Ref 950510 */
+	DRIVER( wrally2b )	/* (c) 1995 - Ref 950510 */
 	DRIVER( maniacsp )	/* (c) 1996 - Ref 922804/2 - (prototype) */
 	DRIVER( maniacsq )
 	DRIVER( maniacsqa )
