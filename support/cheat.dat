@@ -4963,6 +4963,98 @@
 :karatour:00000000:FFC38D:00000006:FFFFFFFF:Infinite Energy PL2
 :karatour:00000001:FFC38D:00000001:FFFFFFFF:Drain All Energy Now! PL2
 
+; [ Karnov (US, rev 6) ]
+:karnov:00000000:6007B:00000099:FFFFFFFF:Infinite Time
+:karnov:62000000:00000:00000000:00000000:Select Starting Scene:Set after you've inserted a credit then press the start button
+:karnov:00211001:60063:00000000:FFFFFFFF:Scene 1
+:karnov:00211001:60063:00010001:FFFFFFFF:Scene 2
+:karnov:00211001:60063:00020002:FFFFFFFF:Scene 3
+:karnov:00211001:60063:00030003:FFFFFFFF:Scene 4
+:karnov:00211001:60063:00040004:FFFFFFFF:Scene 5
+:karnov:00211001:60063:00050005:FFFFFFFF:Scene 6
+:karnov:00211001:60063:00060006:FFFFFFFF:Scene 7
+:karnov:00211001:60063:00070007:FFFFFFFF:Scene 8
+:karnov:00211001:60063:00080008:FFFFFFFF:Scene 9
+:karnov:00000000:60066:00000002:FFFFFFFF:Infinite Lives
+:karnov:00000000:60072:00000009:FFFFFFFF:Infinite Bombs
+:karnov:00000000:6030E:00000099:FFFFFFFF:Infinite Super Fireball
+:karnov:00000000:60070:00000099:FFFFFFFF:Infinite Ks
+:karnov:20800000:030EA:00000060:FFFFFFFF:Invincibility:You die though when fall down a pit
+:karnov:20810000:09260:00000060:FFFFFFFF:Invincibility (2/4):1st = Bomb
+:karnov:20810000:0EEE2:00000060:FFFFFFFF:Invincibility (3/4):2nd & 3rd = Enemy
+:karnov:20810000:11226:00000060:FFFFFFFF:Invincibility (4/4):Fire
+:karnov:00000000:60C80:00000000:00000010:Rapid Fire
+:karnov:00800000:60541:00000001:00000001:Always Use Speed Shoes
+:karnov:00800000:60541:00000008:00000008:Always Use Boomerang:Can't use Super Fire together
+:karnov:00800000:60541:00000010:00000010:Always Use Super Fire:Can't use Boomerang together
+:karnov:00800000:60541:00000020:00000020:Always Use Wing:Can't use in water. Turn it OFF at the end of the scene
+:karnov:00800000:60541:00000040:00000040:Always Use Diving Helmet:Only in water
+:karnov:00800000:60541:00000080:00000080:Always Use Mask:You can see hidden items
+:karnov:00000001:60201:00000020:FFFFFFFF:Finish Present Scene
+:karnov:00000000:60200:0000003F:FFFFFFFF:Full Weapon Ammo
+:karnov:00000000:60071:00000001:FFFFFFFF:Always Have Jump Shoes
+:karnov:00000000:60073:00000001:FFFFFFFF:Always Have Ladder
+:karnov:00000000:60075:00000001:FFFFFFFF:Always Have Super Fireball
+:karnov:00000000:60074:00000001:FFFFFFFF:Always Have Boomerang
+:karnov:00000000:60077:00000001:FFFFFFFF:Always Have Diving Helmet
+:karnov:00000000:60076:00000001:FFFFFFFF:Always Have Wings
+:karnov:00000000:60079:00000001:FFFFFFFF:Always Have Speed Shoes
+:karnov:00000000:60078:00000001:FFFFFFFF:Always Have Mask
+:karnov:00000001:60071:00000001:FFFFFFFF:Get the Jump Shoes Now!
+:karnov:00000001:60073:00000001:FFFFFFFF:Get the Ladder Now!
+:karnov:00000001:60075:00000001:FFFFFFFF:Get the Super Fireball Now!
+:karnov:00000001:60074:00000001:FFFFFFFF:Get the Boomerang Now!
+:karnov:00000001:60077:00000001:FFFFFFFF:Get the Diving Helmet Now!
+:karnov:00000001:60076:00000001:FFFFFFFF:Get the Wings Now!
+:karnov:00000001:60079:00000001:FFFFFFFF:Get the Speed Shoes Now!
+:karnov:00000001:60078:00000001:FFFFFFFF:Get the Mask Now!
+
+; [ Karnov (Japan) ]
+:karnovj:00000000:6007B:00000099:FFFFFFFF:Infinite Time
+:karnovj:62000000:00000:00000000:00000000:Select Starting Scene:Set after you've inserted a credit then press the start button
+:karnovj:00211001:60063:00000000:FFFFFFFF:Scene 1
+:karnovj:00211001:60063:00010001:FFFFFFFF:Scene 2
+:karnovj:00211001:60063:00020002:FFFFFFFF:Scene 3
+:karnovj:00211001:60063:00030003:FFFFFFFF:Scene 4
+:karnovj:00211001:60063:00040004:FFFFFFFF:Scene 5
+:karnovj:00211001:60063:00050005:FFFFFFFF:Scene 6
+:karnovj:00211001:60063:00060006:FFFFFFFF:Scene 7
+:karnovj:00211001:60063:00070007:FFFFFFFF:Scene 8
+:karnovj:00211001:60063:00080008:FFFFFFFF:Scene 9
+:karnovj:00000000:60066:00000002:FFFFFFFF:Infinite Lives
+:karnovj:00000000:60072:00000009:FFFFFFFF:Infinite Bombs
+:karnovj:00000000:6030E:00000099:FFFFFFFF:Infinite Super Fireball
+:karnovj:00000000:60070:00000099:FFFFFFFF:Infinite Ks
+:karnovj:20800000:030E0:00000060:FFFFFFFF:Invincibility:You die though when fall down a pit
+:karnovj:20810000:091F8:00000060:FFFFFFFF:Invincibility (2/4):1st = Bomb
+:karnovj:20810000:0E890:00000060:FFFFFFFF:Invincibility (3/4):2nd & 3rd = Enemy
+:karnovj:20810000:109BC:00000060:FFFFFFFF:Invincibility (4/4):Fire
+:karnovj:00000000:60C80:00000000:00000010:Rapid Fire
+:karnovj:00800000:60541:00000001:00000001:Always Use Speed Shoes
+:karnovj:00800000:60541:00000008:00000008:Always Use Boomerang:Can't use Super Fire together
+:karnovj:00800000:60541:00000010:00000010:Always Use Super Fire:Can't use Boomerang together
+:karnovj:00800000:60541:00000020:00000020:Always Use Wing:Can't use in water. Turn it OFF at the end of the scene
+:karnovj:00800000:60541:00000040:00000040:Always Use Diving Helmet:Only in water
+:karnovj:00800000:60541:00000080:00000080:Always Use Mask:You can see hidden items
+:karnovj:00000001:60201:00000020:FFFFFFFF:Finish Present Scene
+:karnovj:00000000:60200:0000003F:FFFFFFFF:Full weapon ammo
+:karnovj:00000000:60071:00000001:FFFFFFFF:Always Have Jump Shoes
+:karnovj:00000000:60073:00000001:FFFFFFFF:Always Have Ladder
+:karnovj:00000000:60075:00000001:FFFFFFFF:Always Have Super Fireball
+:karnovj:00000000:60074:00000001:FFFFFFFF:Always Have Boomerang
+:karnovj:00000000:60077:00000001:FFFFFFFF:Always Have Diving Helmet
+:karnovj:00000000:60076:00000001:FFFFFFFF:Always Have Wings
+:karnovj:00000000:60079:00000001:FFFFFFFF:Always Have Speed Shoes
+:karnovj:00000000:60078:00000001:FFFFFFFF:Always Have Mask
+:karnovj:00000001:60071:00000001:FFFFFFFF:Get the Jump Shoes Now!
+:karnovj:00000001:60073:00000001:FFFFFFFF:Get the Ladder Now!
+:karnovj:00000001:60075:00000001:FFFFFFFF:Get the Super Fireball Now!
+:karnovj:00000001:60074:00000001:FFFFFFFF:Get the Boomerang Now!
+:karnovj:00000001:60077:00000001:FFFFFFFF:Get the Diving Helmet Now!
+:karnovj:00000001:60076:00000001:FFFFFFFF:Get the Wings Now!
+:karnovj:00000001:60079:00000001:FFFFFFFF:Get the Speed Shoes Now!
+:karnovj:00000001:60078:00000001:FFFFFFFF:Get the Mask Now!
+
 ; [ The King of Dragons (World 910805) ]
 :kod:00000000:FFE084:00000063:FFFFFFFF:Infinite Time
 :kod:00000001:FF431B:00000000:FFFFFFFF:Kill Guardian with 1 hit Now!
@@ -67328,98 +67420,6 @@
 :karianx:00000001:FF0549:00000007:FFFFFFFF:Play as Roke Now! PL2
 :karianx:00000001:FF0549:00000008:FFFFFFFF:Play as Elena Now! PL2
 :karianx:00000001:FF0549:00000009:FFFFFFFF:Play as Rancerot Now! PL2
-
-; [ Karnov (US) ]
-:karnov:00000000:6007B:00000099:FFFFFFFF:Infinite Time
-:karnov:62000000:00000:00000000:00000000:Select Starting Scene:Set after you've inserted a credit then press the start button
-:karnov:00211001:60063:00000000:FFFFFFFF:Scene 1
-:karnov:00211001:60063:00010001:FFFFFFFF:Scene 2
-:karnov:00211001:60063:00020002:FFFFFFFF:Scene 3
-:karnov:00211001:60063:00030003:FFFFFFFF:Scene 4
-:karnov:00211001:60063:00040004:FFFFFFFF:Scene 5
-:karnov:00211001:60063:00050005:FFFFFFFF:Scene 6
-:karnov:00211001:60063:00060006:FFFFFFFF:Scene 7
-:karnov:00211001:60063:00070007:FFFFFFFF:Scene 8
-:karnov:00211001:60063:00080008:FFFFFFFF:Scene 9
-:karnov:00000000:60066:00000002:FFFFFFFF:Infinite Lives
-:karnov:00000000:60072:00000009:FFFFFFFF:Infinite Bombs
-:karnov:00000000:6030E:00000099:FFFFFFFF:Infinite Super Fireball
-:karnov:00000000:60070:00000099:FFFFFFFF:Infinite Ks
-:karnov:20800000:030EA:00000060:FFFFFFFF:Invincibility:You die though when fall down a pit
-:karnov:20810000:09260:00000060:FFFFFFFF:Invincibility (2/4):1st = Bomb
-:karnov:20810000:0EEE2:00000060:FFFFFFFF:Invincibility (3/4):2nd & 3rd = Enemy
-:karnov:20810000:11226:00000060:FFFFFFFF:Invincibility (4/4):Fire
-:karnov:00000000:60C80:00000000:00000010:Rapid Fire
-:karnov:00800000:60541:00000001:00000001:Always Use Speed Shoes
-:karnov:00800000:60541:00000008:00000008:Always Use Boomerang:Can't use Super Fire together
-:karnov:00800000:60541:00000010:00000010:Always Use Super Fire:Can't use Boomerang together
-:karnov:00800000:60541:00000020:00000020:Always Use Wing:Can't use in water. Turn it OFF at the end of the scene
-:karnov:00800000:60541:00000040:00000040:Always Use Diving Helmet:Only in water
-:karnov:00800000:60541:00000080:00000080:Always Use Mask:You can see hidden items
-:karnov:00000001:60201:00000020:FFFFFFFF:Finish Present Scene
-:karnov:00000000:60200:0000003F:FFFFFFFF:Full Weapon Ammo
-:karnov:00000000:60071:00000001:FFFFFFFF:Always Have Jump Shoes
-:karnov:00000000:60073:00000001:FFFFFFFF:Always Have Ladder
-:karnov:00000000:60075:00000001:FFFFFFFF:Always Have Super Fireball
-:karnov:00000000:60074:00000001:FFFFFFFF:Always Have Boomerang
-:karnov:00000000:60077:00000001:FFFFFFFF:Always Have Diving Helmet
-:karnov:00000000:60076:00000001:FFFFFFFF:Always Have Wings
-:karnov:00000000:60079:00000001:FFFFFFFF:Always Have Speed Shoes
-:karnov:00000000:60078:00000001:FFFFFFFF:Always Have Mask
-:karnov:00000001:60071:00000001:FFFFFFFF:Get the Jump Shoes Now!
-:karnov:00000001:60073:00000001:FFFFFFFF:Get the Ladder Now!
-:karnov:00000001:60075:00000001:FFFFFFFF:Get the Super Fireball Now!
-:karnov:00000001:60074:00000001:FFFFFFFF:Get the Boomerang Now!
-:karnov:00000001:60077:00000001:FFFFFFFF:Get the Diving Helmet Now!
-:karnov:00000001:60076:00000001:FFFFFFFF:Get the Wings Now!
-:karnov:00000001:60079:00000001:FFFFFFFF:Get the Speed Shoes Now!
-:karnov:00000001:60078:00000001:FFFFFFFF:Get the Mask Now!
-
-; [ Karnov (Japan) ]
-:karnovj:00000000:6007B:00000099:FFFFFFFF:Infinite Time
-:karnovj:62000000:00000:00000000:00000000:Select Starting Scene:Set after you've inserted a credit then press the start button
-:karnovj:00211001:60063:00000000:FFFFFFFF:Scene 1
-:karnovj:00211001:60063:00010001:FFFFFFFF:Scene 2
-:karnovj:00211001:60063:00020002:FFFFFFFF:Scene 3
-:karnovj:00211001:60063:00030003:FFFFFFFF:Scene 4
-:karnovj:00211001:60063:00040004:FFFFFFFF:Scene 5
-:karnovj:00211001:60063:00050005:FFFFFFFF:Scene 6
-:karnovj:00211001:60063:00060006:FFFFFFFF:Scene 7
-:karnovj:00211001:60063:00070007:FFFFFFFF:Scene 8
-:karnovj:00211001:60063:00080008:FFFFFFFF:Scene 9
-:karnovj:00000000:60066:00000002:FFFFFFFF:Infinite Lives
-:karnovj:00000000:60072:00000009:FFFFFFFF:Infinite Bombs
-:karnovj:00000000:6030E:00000099:FFFFFFFF:Infinite Super Fireball
-:karnovj:00000000:60070:00000099:FFFFFFFF:Infinite Ks
-:karnovj:20800000:030E0:00000060:FFFFFFFF:Invincibility:You die though when fall down a pit
-:karnovj:20810000:091F8:00000060:FFFFFFFF:Invincibility (2/4):1st = Bomb
-:karnovj:20810000:0E890:00000060:FFFFFFFF:Invincibility (3/4):2nd & 3rd = Enemy
-:karnovj:20810000:109BC:00000060:FFFFFFFF:Invincibility (4/4):Fire
-:karnovj:00000000:60C80:00000000:00000010:Rapid Fire
-:karnovj:00800000:60541:00000001:00000001:Always Use Speed Shoes
-:karnovj:00800000:60541:00000008:00000008:Always Use Boomerang:Can't use Super Fire together
-:karnovj:00800000:60541:00000010:00000010:Always Use Super Fire:Can't use Boomerang together
-:karnovj:00800000:60541:00000020:00000020:Always Use Wing:Can't use in water. Turn it OFF at the end of the scene
-:karnovj:00800000:60541:00000040:00000040:Always Use Diving Helmet:Only in water
-:karnovj:00800000:60541:00000080:00000080:Always Use Mask:You can see hidden items
-:karnovj:00000001:60201:00000020:FFFFFFFF:Finish Present Scene
-:karnovj:00000000:60200:0000003F:FFFFFFFF:Full weapon ammo
-:karnovj:00000000:60071:00000001:FFFFFFFF:Always Have Jump Shoes
-:karnovj:00000000:60073:00000001:FFFFFFFF:Always Have Ladder
-:karnovj:00000000:60075:00000001:FFFFFFFF:Always Have Super Fireball
-:karnovj:00000000:60074:00000001:FFFFFFFF:Always Have Boomerang
-:karnovj:00000000:60077:00000001:FFFFFFFF:Always Have Diving Helmet
-:karnovj:00000000:60076:00000001:FFFFFFFF:Always Have Wings
-:karnovj:00000000:60079:00000001:FFFFFFFF:Always Have Speed Shoes
-:karnovj:00000000:60078:00000001:FFFFFFFF:Always Have Mask
-:karnovj:00000001:60071:00000001:FFFFFFFF:Get the Jump Shoes Now!
-:karnovj:00000001:60073:00000001:FFFFFFFF:Get the Ladder Now!
-:karnovj:00000001:60075:00000001:FFFFFFFF:Get the Super Fireball Now!
-:karnovj:00000001:60074:00000001:FFFFFFFF:Get the Boomerang Now!
-:karnovj:00000001:60077:00000001:FFFFFFFF:Get the Diving Helmet Now!
-:karnovj:00000001:60076:00000001:FFFFFFFF:Get the Wings Now!
-:karnovj:00000001:60079:00000001:FFFFFFFF:Get the Speed Shoes Now!
-:karnovj:00000001:60078:00000001:FFFFFFFF:Get the Mask Now!
 
 ; [ Karnov's Revenge / Fighter's History Dynamite ]
 :karnovr:00000000:103A70:00000063:FFFFFFFF:Infinite Time
@@ -204044,7 +204044,7 @@
 ;kangaroa=kangarob=kangaroo
 ;karatblj=karatblu=karatblz
 ;karatedo=karatevs=kchamp=kchampvs
-;karnov=karnovj
+;karnov=karnova=karnovj
 ;kf10thep=kf2k5uni=kof10th~=(kf2k2mp=kf2k2mp2=kf2k2pla=kf2k2pls=kof2002~=kof2k4se(backdrop names) (All generally games added as straight clones of kof2002, all cheats haven't been confirmed beyond the basics - only difference spotted is the backdrops cheat)
 ;kf2k3bl=kf2k3bla=kf2k3pl=kf2k3upl=kof2003
 ;kicker=shaolins
