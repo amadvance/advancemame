@@ -5052,7 +5052,7 @@ const game_driver * const drivers[] =
 	DRIVER( labyrunr )	/* GX771 (c) 1987 (Japan) */
 	DRIVER( labyrunk )	/* GX771 (c) 1987 (Japan) */
 	DRIVER( thehustl )	/* GX765 (c) 1987 (Japan) */
-	DRIVER( thehustj )	/* GX765 (c) 1987 (Japan) */
+	DRIVER( thehustlj )	/* GX765 (c) 1987 (Japan) */
 	DRIVER( rackemup )	/* GX765 (c) 1987 */
 	DRIVER( battlnts )	/* GX777 (c) 1987 */
 	DRIVER( battlntsj )	/* GX777 (c) 1987 (Japan) */
