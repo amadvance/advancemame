@@ -177631,20 +177631,20 @@
 :stdragon:00000303:F1AED:00000005:FFFFFFFF:Select next round
 
 ; [ Steel Talons (rev 1) ]
-:steelta1:00000000:FF979D:00000063:FFFFFFFF:Infinite Weapons
-:steelta1:00000000:FFDB31:00000078:FFFFFFFF:Infinite Fuel
+:steeltal1:00000000:FF979D:00000063:FFFFFFFF:Infinite Weapons
+:steeltal1:00000000:FFDB31:00000078:FFFFFFFF:Infinite Fuel
 
 ; [ Steel Talons (German, rev 2) ]
-:steeltag:00000000:FF979F:00000063:FFFFFFFF:Infinite Weapons
-:steeltag:00000000:FFDB33:00000078:FFFFFFFF:Infinite Fuel
+:steeltalg:00000000:FF979F:00000063:FFFFFFFF:Infinite Weapons
+:steeltalg:00000000:FFDB33:00000078:FFFFFFFF:Infinite Fuel
 
 ; [ Steel Talons (rev 2) ]
 :steeltal:00000000:FF979F:00000063:FFFFFFFF:Infinite Weapons
 :steeltal:00000000:FFDB33:00000078:FFFFFFFF:Infinite Fuel
 
 ; [ Steel Talons (prototype) ]
-:steeltap:00000000:FF979D:00000063:FFFFFFFF:Infinite Weapons
-:steeltap:00000000:FFDB31:00000078:FFFFFFFF:Infinite Fuel
+:steeltalp:00000000:FF979D:00000063:FFFFFFFF:Infinite Weapons
+:steeltalp:00000000:FFDB31:00000078:FFFFFFFF:Infinite Fuel
 
 ; [ Stellar Castle (Elettronolo) ]
 :stellcas:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 7
@@ -204462,7 +204462,7 @@
 ;starfirea~=starfire
 ;starjack=starjacks
 ;starwar1=starwars
-;steelta1=steeltap~(steeltag=steeltal) (steeltap cheats not checked though!)
+;steeltal1=steeltalp~(steeltag=steeltal) (steeltap cheats not checked though!)
 ;stinger=stinger2
 ;stkclmnj=stkclmns
 ;stoneba2~=stonebal (Only difference is stonebal uses TEAM 1/2 instead of PL1/2 in descriptions)
