@@ -6453,7 +6453,7 @@ const game_driver * const drivers[] =
 	DRIVER( nova2001u )	/* UPL-83005 (c) [1983] + Universal license */
 	DRIVER( ninjakun )	/* UPL-84003 (c) 1984 Taito Corporation */
 	DRIVER( raiders5 )	/* UPL-85004 (c) 1985 */
-	DRIVER( raidrs5t )
+	DRIVER( raiders5t )
 	DRIVER( pkunwar )	/* UPL-????? [1985?] */
 	DRIVER( pkunwarj )	/* UPL-????? [1985?] */
 	DRIVER( xxmissio )	/* UPL-86001 [1986] */
