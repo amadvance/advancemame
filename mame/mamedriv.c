@@ -5310,6 +5310,7 @@ const game_driver * const drivers[] =
 	DRIVER( thrilld )	/* GX713 (c)1998 */
 	DRIVER( midnrun )	/* GX??? (c)1995 */
 	DRIVER( windheat )	/* GX677 (c)1996 */
+	DRIVER( windheatu )	/* GX677 (c)1996 */
 	DRIVER( jetwave )	/* GX678 (c)1996 */
 
 	/* Konami M2 games */

@@ -196695,7 +196695,7 @@
 :wilytowr:00000000:D3D2:00000008:FFFFFFFF:Infinite Lives
 :wilytowr:20800000:41A0:000000C9:FFFFFFFF:Invincibility:Falling OFF the screen or dropping OFF high platforms will still kill you though!
 
-; [ Winding Heat ]
+; [ Winding Heat (EAA, Euro v2.11) ]
 :windheat:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :windheat:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :windheat:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
