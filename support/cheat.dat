@@ -5106,6 +5106,14 @@
 :splatterj:60000000:0000:00000000:00000000:[                           ]
 :splatterj:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
 
+; [ Super Shanghai Dragon's Eye (World) ]
+:sshangha:00000000:FEC5E7:00000000:FFFFFFFF:Infinite Time
+:sshangha:00000000:FF313B:00000003:FFFFFFFF:Infinite Helps
+
+; [ Super Shanghai Dragon's Eye (World, bootleg) ]
+:sshanghab:00000000:FEC5E7:00000000:FFFFFFFF:Infinite Time
+:sshanghab:00000000:FF313B:00000003:FFFFFFFF:Infinite Helps
+
 ; [ Super Slam (set 1) ]
 :sslam:60000000:0000:00000000:00000000:[ PL1 = Team 1  -  PL2 = Team 2 ]
 :sslam:00000000:4018:00000075:FFFFFFFF:Infinite Time
@@ -175945,14 +175953,6 @@
 :ssfindo:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :ssfindo:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Super Shanghai Dragon's Eye (Japan) ]
-:sshangha:00000000:FEC5E7:00000000:FFFFFFFF:Infinite Time
-:sshangha:00000000:FF313B:00000003:FFFFFFFF:Infinite Helps
-
-; [ Super Shanghai Dragon's Eye (World, bootleg) ]
-:sshanghb:00000000:FEC5E7:00000000:FFFFFFFF:Infinite Time
-:sshanghb:00000000:FF313B:00000003:FFFFFFFF:Infinite Helps
-
 ; [ Sharpshooter (Rev 1.1) ]
 :sshooter11:00000000:000173BD:00000000:FFFFFFFF:Infinite Lives PL1
 :sshooter11:00000000:0001740D:00000000:FFFFFFFF:Infinite Lives PL2
@@ -204702,7 +204702,7 @@
 ;srmp4=srmp4o
 ;sscope=sscopea      (unchecked relationship)
 ;ssf2=ssf2a=ssf2ar1=ssf2j=ssf2jr1=ssf2jr2=ssf2tb=ssf2tbj=ssf2tbr1=ssf2tur1=ssf2u~=(ssf2t=ssf2ta=ssf2tu=ssf2xj(UNTESTED ssf2xj,ssf2tb,ssf2tbj,ssf2tbr1))
-;sshangha=sshanghb
+;sshangha=sshanghaj=sshanghab
 ;sshooter11=sshooter12=sshooter
 ;sslam=sslama
 ;sspacatc=sspacat2=sspacat3=sspaceat~=(alphaho~[headon])

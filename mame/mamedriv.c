@@ -4832,7 +4832,8 @@ const game_driver * const drivers[] =
 	DRIVER( candance )	/* MCF (c) 1996 Mitchell */
 	DRIVER( sotsugyo )	/*     (c) 1995 Mitchell (Atlus license) */
 	DRIVER( sshangha )	/*     (c) 1992 Hot-B */
-	DRIVER( sshanghb )	/* bootleg */
+	DRIVER( sshanghaj )	/*     (c) 1992 Hot-B */
+	DRIVER( sshanghab )	/* bootleg */
 
 	/* Data East MLC Games */
 	DRIVER( hoops96 )	/* MCE (c) 1996 Data East Corporation */
