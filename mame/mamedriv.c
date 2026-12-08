@@ -5068,9 +5068,9 @@ const game_driver * const drivers[] =
 	DRIVER( scontra )	/* GX775 (c) 1988 */
 	DRIVER( scontraj )	/* GX775 (c) 1988 (Japan) */
 	DRIVER( thunderx )	/* GX873 (c) 1988 */
-	DRIVER( thnderxa )	/* GX873 (c) 1988 */
-	DRIVER( thnderxb )	/* GX873 (c) 1988 */
-	DRIVER( thnderxj )	/* GX873 (c) 1988 (Japan) */
+	DRIVER( thunderxa )	/* GX873 (c) 1988 */
+	DRIVER( thunderxb )	/* GX873 (c) 1988 */
+	DRIVER( thunderxj )	/* GX873 (c) 1988 (Japan) */
 	DRIVER( mainevt )	/* GX799 (c) 1988 */
 	DRIVER( mainevto )	/* GX799 (c) 1988 */
 	DRIVER( mainevt2p )	/* GX799 (c) 1988 */
