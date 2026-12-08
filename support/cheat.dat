@@ -167560,27 +167560,27 @@
 :skullxbo:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
 
 ; [ Sky Adventure (Japan) ]
-:skyadvnj:00000000:40005:00000099:FFFFFFFF:Infinite Credits
-:skyadvnj:00000000:4041F:00000099:FFFFFFFF:Infinite Lives PL1
-:skyadvnj:00000000:40162:00000003:FFFFFFFF:Infinite Ammo PL1
-:skyadvnj:00010000:40163:000000E7:FFFFFFFF:Infinite Ammo PL1 (2/2)
-:skyadvnj:00000000:4041E:00000002:00000002:Max. fire power - Plane A PL1
-:skyadvnj:00000000:4041E:00000008:00000008:Max. fire power - Plane B PL1
-:skyadvnj:00000000:4041E:00000020:00000020:Max. fire power - Plane C PL1
-:skyadvnj:00000000:4041E:00000080:00000080:Max. fire power - Plane D PL1
-:skyadvnj:00000000:40419:00000002:FFFFFFFF:Invincibility PL1
-:skyadvnj:00000000:40100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
-:skyadvnj:00000000:40102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
-:skyadvnj:00000000:4043F:00000099:FFFFFFFF:Infinite Lives PL2
-:skyadvnj:00000000:40164:00000003:FFFFFFFF:Infinite Ammo PL2
-:skyadvnj:00010000:40165:000000E7:FFFFFFFF:Infinite Ammo PL2 (2/2)
-:skyadvnj:00000000:4043E:00000002:00000002:Max. fire power - Plane A PL2
-:skyadvnj:00000000:4043E:00000008:00000008:Max. fire power - Plane B PL2
-:skyadvnj:00000000:4043E:00000020:00000020:Max. fire power - Plane C PL2
-:skyadvnj:00000000:4043E:00000080:00000080:Max. fire power - Plane D PL2
-:skyadvnj:00000000:40439:00000002:FFFFFFFF:Invincibility PL2
-:skyadvnj:00000000:40101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
-:skyadvnj:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
+:skyadvntj:00000000:40005:00000099:FFFFFFFF:Infinite Credits
+:skyadvntj:00000000:4041F:00000099:FFFFFFFF:Infinite Lives PL1
+:skyadvntj:00000000:40162:00000003:FFFFFFFF:Infinite Ammo PL1
+:skyadvntj:00010000:40163:000000E7:FFFFFFFF:Infinite Ammo PL1 (2/2)
+:skyadvntj:00000000:4041E:00000002:00000002:Max. fire power - Plane A PL1
+:skyadvntj:00000000:4041E:00000008:00000008:Max. fire power - Plane B PL1
+:skyadvntj:00000000:4041E:00000020:00000020:Max. fire power - Plane C PL1
+:skyadvntj:00000000:4041E:00000080:00000080:Max. fire power - Plane D PL1
+:skyadvntj:00000000:40419:00000002:FFFFFFFF:Invincibility PL1
+:skyadvntj:00000000:40100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
+:skyadvntj:00000000:40102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
+:skyadvntj:00000000:4043F:00000099:FFFFFFFF:Infinite Lives PL2
+:skyadvntj:00000000:40164:00000003:FFFFFFFF:Infinite Ammo PL2
+:skyadvntj:00010000:40165:000000E7:FFFFFFFF:Infinite Ammo PL2 (2/2)
+:skyadvntj:00000000:4043E:00000002:00000002:Max. fire power - Plane A PL2
+:skyadvntj:00000000:4043E:00000008:00000008:Max. fire power - Plane B PL2
+:skyadvntj:00000000:4043E:00000020:00000020:Max. fire power - Plane C PL2
+:skyadvntj:00000000:4043E:00000080:00000080:Max. fire power - Plane D PL2
+:skyadvntj:00000000:40439:00000002:FFFFFFFF:Invincibility PL2
+:skyadvntj:00000000:40101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
+:skyadvntj:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
 
 ; [ Sky Adventure (World) ]
 :skyadvnt:00000000:40005:00000099:FFFFFFFF:Infinite Credits
@@ -167606,27 +167606,27 @@
 :skyadvnt:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
 
 ; [ Sky Adventure (US) ]
-:skyadvnu:00000000:40005:00000099:FFFFFFFF:Infinite Credits
-:skyadvnu:00000000:4041F:00000099:FFFFFFFF:Infinite Lives PL1
-:skyadvnu:00000000:40162:00000003:FFFFFFFF:Infinite Ammo PL1
-:skyadvnu:00010000:40163:000000E7:FFFFFFFF:Infinite Ammo PL1 (2/2)
-:skyadvnu:00000000:4041E:00000002:00000002:Max. fire power - Plane A PL1
-:skyadvnu:00000000:4041E:00000008:00000008:Max. fire power - Plane B PL1
-:skyadvnu:00000000:4041E:00000020:00000020:Max. fire power - Plane C PL1
-:skyadvnu:00000000:4041E:00000080:00000080:Max. fire power - Plane D PL1
-:skyadvnu:00000000:40419:00000002:FFFFFFFF:Invincibility PL1
-:skyadvnu:00000000:40100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
-:skyadvnu:00000000:40102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
-:skyadvnu:00000000:4043F:00000099:FFFFFFFF:Infinite Lives PL2
-:skyadvnu:00000000:40164:00000003:FFFFFFFF:Infinite Ammo PL2
-:skyadvnu:00010000:40165:000000E7:FFFFFFFF:Infinite Ammo PL2 (2/2)
-:skyadvnu:00000000:4043E:00000002:00000002:Max. fire power - Plane A PL2
-:skyadvnu:00000000:4043E:00000008:00000008:Max. fire power - Plane B PL2
-:skyadvnu:00000000:4043E:00000020:00000020:Max. fire power - Plane C PL2
-:skyadvnu:00000000:4043E:00000080:00000080:Max. fire power - Plane D PL2
-:skyadvnu:00000000:40439:00000002:FFFFFFFF:Invincibility PL2
-:skyadvnu:00000000:40101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
-:skyadvnu:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
+:skyadvntu:00000000:40005:00000099:FFFFFFFF:Infinite Credits
+:skyadvntu:00000000:4041F:00000099:FFFFFFFF:Infinite Lives PL1
+:skyadvntu:00000000:40162:00000003:FFFFFFFF:Infinite Ammo PL1
+:skyadvntu:00010000:40163:000000E7:FFFFFFFF:Infinite Ammo PL1 (2/2)
+:skyadvntu:00000000:4041E:00000002:00000002:Max. fire power - Plane A PL1
+:skyadvntu:00000000:4041E:00000008:00000008:Max. fire power - Plane B PL1
+:skyadvntu:00000000:4041E:00000020:00000020:Max. fire power - Plane C PL1
+:skyadvntu:00000000:4041E:00000080:00000080:Max. fire power - Plane D PL1
+:skyadvntu:00000000:40419:00000002:FFFFFFFF:Invincibility PL1
+:skyadvntu:00000000:40100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
+:skyadvntu:00000000:40102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
+:skyadvntu:00000000:4043F:00000099:FFFFFFFF:Infinite Lives PL2
+:skyadvntu:00000000:40164:00000003:FFFFFFFF:Infinite Ammo PL2
+:skyadvntu:00010000:40165:000000E7:FFFFFFFF:Infinite Ammo PL2 (2/2)
+:skyadvntu:00000000:4043E:00000002:00000002:Max. fire power - Plane A PL2
+:skyadvntu:00000000:4043E:00000008:00000008:Max. fire power - Plane B PL2
+:skyadvntu:00000000:4043E:00000020:00000020:Max. fire power - Plane C PL2
+:skyadvntu:00000000:4043E:00000080:00000080:Max. fire power - Plane D PL2
+:skyadvntu:00000000:40439:00000002:FFFFFFFF:Invincibility PL2
+:skyadvntu:00000000:40101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
+:skyadvntu:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
 
 ; [ Sky Alert ]
 :skyalert:00000000:C0E044:00000063:FFFFFFFF:Infinite Credits
@@ -203546,7 +203546,7 @@
 ;bronx=cyclshtg (unchecked relationship)
 ;bshark=bsharkj
 ;btime=btime2=btimem=cbtime~=cookrace
-;btlfield=btlfildb=skyadvnj=skyadvnt=skyadvnu~=(timesol1=timesold~=skysoldr)
+;btlfield=btlfildb=skyadvntj=skyadvnt=skyadvntu~=(timesol1=timesold~=skysoldr)
 ;bubblem=bubblemj
 ;bubbles=bubblesp=bubblesr
 ;bubl2000=hotbubl
