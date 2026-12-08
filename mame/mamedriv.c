@@ -1879,8 +1879,8 @@ const game_driver * const drivers[] =
 	DRIVER( extrmatn )	/* B06 (c) 1987 World Games */
 	DRIVER( extrmatnu )	/* B06 (c) 1987 World Games */
 	DRIVER( arknoid2 )	/* B08 (c) 1987 Taito Corporation Japan (World) */
-	DRIVER( arknid2u )	/* B08 (c) 1987 Taito America Corporation + Romstar license (US) */
-	DRIVER( arknid2j )	/* B08 (c) 1987 Taito Corporation (Japan) */
+	DRIVER( arknoid2u )	/* B08 (c) 1987 Taito America Corporation + Romstar license (US) */
+	DRIVER( arknoid2j )	/* B08 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( drtoppel )	/* B19 (c) 1987 Taito Corporation Japan (World) */
 	DRIVER( drtopplu )	/* B19 (c) 1987 Taito Corporation (US) */
 	DRIVER( drtopplj )	/* B19 (c) 1987 Taito Corporation (Japan) */

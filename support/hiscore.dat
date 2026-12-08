@@ -6179,8 +6179,8 @@ toki:
 ;** before starting a game for this save to work **
 ;** this fix fixes the rom name changes within mame ** 
 ;** you can rename your .hi files to the new rom names & they should still work !! **
-arknid2u:
-arknid2j:
+arknoid2u:
+arknoid2j:
 arknoid2:
 0:ec81:27:01:4e
 0:e3a8:3:01:00
