@@ -5144,7 +5144,7 @@ const game_driver * const drivers[] =
 	DRIVER( lifefrcj )	/* GX587 (c) 1986 (Japan) */
 	DRIVER( blkpnthr )	/* GX604 (c) 1987 (Japan) */
 	DRIVER( citybomb )	/* GX787 (c) 1987 (World) */
-	DRIVER( citybmrj )	/* GX787 (c) 1987 (Japan) */
+	DRIVER( citybombj )	/* GX787 (c) 1987 (Japan) */
 	DRIVER( kittenk )	/* GX712 (c) 1988 */
 	DRIVER( nyanpani )	/* GX712 (c) 1988 (Japan) */
 	DRIVER( hcrash )	/* GX790 (c) 1987 */
