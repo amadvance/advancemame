@@ -5076,8 +5076,8 @@ const game_driver * const drivers[] =
 	DRIVER( mainev2p )	/* GX799 (c) 1988 */
 	DRIVER( ringohja )	/* GX799 (c) 1988 (Japan) */
 	DRIVER( devstors )	/* GX890 (c) 1988 */
-	DRIVER( devstor2 )	/* GX890 (c) 1988 */
-	DRIVER( devstor3 )	/* GX890 (c) 1988 */
+	DRIVER( devstorsx )	/* GX890 (c) 1988 */
+	DRIVER( devstorsv )	/* GX890 (c) 1988 */
 	DRIVER( garuka )	/* GX890 (c) 1988 (Japan) */
 	DRIVER( ddboy )
 	DRIVER( divebomb )

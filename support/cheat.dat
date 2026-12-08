@@ -49822,34 +49822,34 @@
 :devilw:02000000:060002:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL1 Start]Next Code
 
 ; [ Devastators (ver. X) ]
-:devstor2:00000000:4103:00000060:FFFFFFFF:Infinite Time
-:devstor2:00000000:410C:00000009:FFFFFFFF:Infinite Lives PL1
-:devstor2:00000000:410E:00000009:FFFFFFFF:Infinite Rockets PL1
-:devstor2:00000000:416B:00000009:FFFFFFFF:Infinite Flame thrower PL1:Used instead of rifle
-:devstor2:00000000:410D:00000009:FFFFFFFF:Infinite Normal Grenades PL1
-:devstor2:00000000:417C:00000009:FFFFFFFF:Infinite Fast Grenades PL1
-:devstor2:00000000:417B:00000009:FFFFFFFF:Infinite Napalm Grenades PL1
-:devstor2:00000000:4480:00000082:FFFFFFFF:Invincibility PL1
-:devstor2:00000000:4116:00000009:FFFFFFFF:Infinite Lives PL2
-:devstor2:00000000:4118:00000009:FFFFFFFF:Infinite Rockets PL2
-:devstor2:00000000:416C:00000009:FFFFFFFF:Infinite Flame Thrower PL2:Used instead of rifle
-:devstor2:00000000:4117:00000009:FFFFFFFF:Infinite Normal Grenades PL2
-:devstor2:00000000:417E:00000009:FFFFFFFF:Infinite Fast Grenades  PL2
-:devstor2:00000000:417D:00000009:FFFFFFFF:Infinite Napalm Grenades PL2
-:devstor2:00000000:45C0:00000082:FFFFFFFF:Invincibility PL2
-:devstor2:00000000:4011:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:devstorsx:00000000:4103:00000060:FFFFFFFF:Infinite Time
+:devstorsx:00000000:410C:00000009:FFFFFFFF:Infinite Lives PL1
+:devstorsx:00000000:410E:00000009:FFFFFFFF:Infinite Rockets PL1
+:devstorsx:00000000:416B:00000009:FFFFFFFF:Infinite Flame thrower PL1:Used instead of rifle
+:devstorsx:00000000:410D:00000009:FFFFFFFF:Infinite Normal Grenades PL1
+:devstorsx:00000000:417C:00000009:FFFFFFFF:Infinite Fast Grenades PL1
+:devstorsx:00000000:417B:00000009:FFFFFFFF:Infinite Napalm Grenades PL1
+:devstorsx:00000000:4480:00000082:FFFFFFFF:Invincibility PL1
+:devstorsx:00000000:4116:00000009:FFFFFFFF:Infinite Lives PL2
+:devstorsx:00000000:4118:00000009:FFFFFFFF:Infinite Rockets PL2
+:devstorsx:00000000:416C:00000009:FFFFFFFF:Infinite Flame Thrower PL2:Used instead of rifle
+:devstorsx:00000000:4117:00000009:FFFFFFFF:Infinite Normal Grenades PL2
+:devstorsx:00000000:417E:00000009:FFFFFFFF:Infinite Fast Grenades  PL2
+:devstorsx:00000000:417D:00000009:FFFFFFFF:Infinite Napalm Grenades PL2
+:devstorsx:00000000:45C0:00000082:FFFFFFFF:Invincibility PL2
+:devstorsx:00000000:4011:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Devastators (ver. V) ]
-:devstor3:00000000:4103:00000060:FFFFFFFF:Infinite Time
-:devstor3:00000000:410C:00000009:FFFFFFFF:Infinite Lives PL1
-:devstor3:00000000:410E:00000009:FFFFFFFF:Infinite Rockets PL1
-:devstor3:00000000:410D:00000009:FFFFFFFF:Infinite Normal Grenades PL1
-:devstor3:00000000:4480:00000082:FFFFFFFF:Invincibility PL1
-:devstor3:00000000:4116:00000009:FFFFFFFF:Infinite Lives PL2
-:devstor3:00000000:4118:00000009:FFFFFFFF:Infinite Rockets PL2
-:devstor3:00000000:4117:00000009:FFFFFFFF:Infinite Normal Grenades PL2
-:devstor3:00000000:45C0:00000082:FFFFFFFF:Invincibility PL2
-:devstor3:00000000:4011:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:devstorsv:00000000:4103:00000060:FFFFFFFF:Infinite Time
+:devstorsv:00000000:410C:00000009:FFFFFFFF:Infinite Lives PL1
+:devstorsv:00000000:410E:00000009:FFFFFFFF:Infinite Rockets PL1
+:devstorsv:00000000:410D:00000009:FFFFFFFF:Infinite Normal Grenades PL1
+:devstorsv:00000000:4480:00000082:FFFFFFFF:Invincibility PL1
+:devstorsv:00000000:4116:00000009:FFFFFFFF:Infinite Lives PL2
+:devstorsv:00000000:4118:00000009:FFFFFFFF:Infinite Rockets PL2
+:devstorsv:00000000:4117:00000009:FFFFFFFF:Infinite Normal Grenades PL2
+:devstorsv:00000000:45C0:00000082:FFFFFFFF:Invincibility PL2
+:devstorsv:00000000:4011:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Devastators (ver. Z) ]
 :devstors:00000000:4103:00000060:FFFFFFFF:Infinite Time
@@ -203697,7 +203697,7 @@
 ;depthch=depthcho=subhunt
 ;desterth=grescue=lrescue
 ;devilfshgb=devilfsh
-;devstor2=garuka~=(devstor3=devstors)
+;devstorsx=garuka~=(devstor3=devstors)
 ;devzone=devzone2
 ;dfeveron=feversos
 ;dietgo=dietgoea=dietgoeb=dietgoj=dietgou
