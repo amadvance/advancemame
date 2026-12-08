@@ -1882,8 +1882,8 @@ const game_driver * const drivers[] =
 	DRIVER( arknoid2u )	/* B08 (c) 1987 Taito America Corporation + Romstar license (US) */
 	DRIVER( arknoid2j )	/* B08 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( drtoppel )	/* B19 (c) 1987 Taito Corporation Japan (World) */
-	DRIVER( drtopplu )	/* B19 (c) 1987 Taito Corporation (US) */
-	DRIVER( drtopplj )	/* B19 (c) 1987 Taito Corporation (Japan) */
+	DRIVER( drtoppelu )	/* B19 (c) 1987 Taito Corporation (US) */
+	DRIVER( drtoppelj )	/* B19 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( kageki )	/* B35 (c) 1988 Taito America Corporation + Romstar license (US) */
 	DRIVER( kagekiu )	/* B35 (c) 1988 Taito America Corporation + Romstar license (US) */
 	DRIVER( kagekij )	/* B35 (c) 1988 Taito Corporation (Japan) */
