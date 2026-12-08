@@ -250644,7 +250644,7 @@ Sony PlayStation (1997)
 $end
 
 
-$info=vblokbrk,
+$info=vblokbrk,vblokbrka,
 $bio
 
 VS Block Breaker (c) 1997 Kaneko / Mediaworks.
