@@ -181910,6 +181910,12 @@
 :trvwz:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 :trvwz:00000000:640A:00000041:FFFFFFFF:Answer A always correct
 
+; [ Trivia ? Whiz Edition 4 (6221-10, U5-0A) ]
+:trvwz4:00000000:A02B:00000020:FFFFFFFF:Infinite Credits
+:trvwz4:00100000:A0B4:00000000:FFFFFFFF:Infinite Time
+:trvwz4:000000E6:A7ED:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:trvwz4:00000000:A7ED:00000041:FFFFFFFF:Answer A always correct
+
 ; [ Trivia ? Whiz (6221-00, alt Gen trivia) ]
 :trvwzb:00000000:602B:00000020:FFFFFFFF:Infinite Credits
 :trvwzb:00100000:60B4:00000000:FFFFFFFF:Infinite Time
@@ -186693,12 +186699,6 @@
 :trvwhzii:00100000:60B4:00000000:FFFFFFFF:Infinite Time
 :trvwhzii:000000E6:640C:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 :trvwhzii:00000000:640C:00000041:FFFFFFFF:Answer A always correct
-
-; [ Trivia ? Whiz (Edition 4) ]
-:trvwhziv:00000000:A02B:00000020:FFFFFFFF:Infinite Credits
-:trvwhziv:00100000:A0B4:00000000:FFFFFFFF:Infinite Time
-:trvwhziv:000000E6:A7ED:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:trvwhziv:00000000:A7ED:00000041:FFFFFFFF:Answer A always correct
 
 ; [ Trivia ? Whiz (Vertical - Question set 2) ]
 :trvwhzva:00000000:602B:00000020:FFFFFFFF:Infinite Credits
@@ -204797,7 +204797,7 @@
 ;trojan=trojanj=trojanr
 ;tron=tron2=tron3=tron4
 ;trvmstr=trvmstra
-;trvwzb=trvwz=trvwza=trvwhzva=trvwhzve=trvwhzii=trvwhziv
+;trvwzb=trvwz=trvwza=trvwhzva=trvwhzve=trvwhzii=trvwz4=trvwz4v
 ;tsamurai=tsamura2
 ;tshingen=tshingena
 ;tstrike~=tstrikea (values for max shot power are different)
