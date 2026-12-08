@@ -94391,22 +94391,22 @@
 :kyustrkr:00000901:F02919:00000099:FFFFFFFF:Select Score PL2
 
 ; [ Labyrinth Runner (World Ver. K) ]
-:labyrunk:00000000:2202:000000FF:FFFFFFFF:Infinite Credits
-:labyrunk:60000000:0000:00000000:00000000:[Turn ALL cheats OFF with F6]
-:labyrunk:60000000:0000:00000000:00000000:[at the end of each level!! ]
-:labyrunk:00000000:2489:00000009:FFFFFFFF:Infinite Time
-:labyrunk:00010000:248A:00000059:FFFFFFFF:Infinite Time (2/2)
-:labyrunk:00000000:2C81:00000000:00000002:Invincibility (flickering)
-:labyrunk:00000000:1C76:00000003:FFFFFFFF:Infinite Magic
-:labyrunk:00000000:1CCC:00000007:FFFFFFFF:Always have Maximum Shot
-:labyrunk:00000000:1CCD:00000005:FFFFFFFF:Always have Maximum Laser
-:labyrunk:00000000:1CCE:00000002:FFFFFFFF:Always have Maximum Bomb
-:labyrunk:00000000:1CC9:00000003:FFFFFFFF:Always have Maximum Speed
-:labyrunk:00000000:2401:00000005:FFFFFFFF:Infinite Lives PL1
-:labyrunk:00000000:240C:00000005:FFFFFFFF:Infinite Continues PL1
-:labyrunk:00000000:2441:00000005:FFFFFFFF:Infinite Lives PL2
-:labyrunk:00000000:244C:00000005:FFFFFFFF:Infinite Continues PL2
-:labyrunk:00000020:2582:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+:labyrunrk:00000000:2202:000000FF:FFFFFFFF:Infinite Credits
+:labyrunrk:60000000:0000:00000000:00000000:[Turn ALL cheats OFF with F6]
+:labyrunrk:60000000:0000:00000000:00000000:[at the end of each level!! ]
+:labyrunrk:00000000:2489:00000009:FFFFFFFF:Infinite Time
+:labyrunrk:00010000:248A:00000059:FFFFFFFF:Infinite Time (2/2)
+:labyrunrk:00000000:2C81:00000000:00000002:Invincibility (flickering)
+:labyrunrk:00000000:1C76:00000003:FFFFFFFF:Infinite Magic
+:labyrunrk:00000000:1CCC:00000007:FFFFFFFF:Always have Maximum Shot
+:labyrunrk:00000000:1CCD:00000005:FFFFFFFF:Always have Maximum Laser
+:labyrunrk:00000000:1CCE:00000002:FFFFFFFF:Always have Maximum Bomb
+:labyrunrk:00000000:1CC9:00000003:FFFFFFFF:Always have Maximum Speed
+:labyrunrk:00000000:2401:00000005:FFFFFFFF:Infinite Lives PL1
+:labyrunrk:00000000:240C:00000005:FFFFFFFF:Infinite Continues PL1
+:labyrunrk:00000000:2441:00000005:FFFFFFFF:Infinite Lives PL2
+:labyrunrk:00000000:244C:00000005:FFFFFFFF:Infinite Continues PL2
+:labyrunrk:00000020:2582:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
 ; [ Labyrinth Runner (Japan) ]
 :labyrunr:00000000:2202:000000FF:FFFFFFFF:Infinite Credits
@@ -204020,7 +204020,7 @@
 ;kurikina~=(kurikinj=kurikint=kurikinu) [DIP SWITCH COMMENT + CREDIT DIFFERENCES]
 ;kyros=kyrosj
 ;kyukaidk=kyukaidko
-;labyrunk=labyrunr=tricktrp
+;labyrunrk=labyrunr=tricktrp
 ;ladygolf=ladygolfe=smgolf=smgolfb=smgolfj
 ;ladykill=moegonta
 ;landbrk=landbrka
