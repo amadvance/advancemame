@@ -2684,6 +2684,19 @@
 :bmcompmx:00000000:404CFF:00000038:FFFFFFFF:Groove Meter always 100% PL2
 ;The above cheats have not yet been tested
 
+; [ Boggy '84 ]
+:boggy84:20900000:19B8:00003C18:FFFFFFFF:Invincibility
+:boggy84:20910000:1CEF:00003518:FFFFFFFF:Invincibility (2/9):1st = RD.1 Monkey, 2nd = RD.1 Enemy
+:boggy84:20910000:2C5B:00002918:FFFFFFFF:Invincibility (3/9):RD.2 Monkey
+:boggy84:20910000:2E7D:00002418:FFFFFFFF:Invincibility (4/9):RD.2 Enemy
+:boggy84:20910000:3F07:00002A18:FFFFFFFF:Invincibility (5/9):RD.3 Monkey 1
+:boggy84:20910000:435A:00002418:FFFFFFFF:Invincibility (6/9):RD.3 Enemy
+:boggy84:20910000:45FB:00000818:FFFFFFFF:Invincibility (7/9):RD.3 Monkey 2
+:boggy84:20910000:66BF:00002818:FFFFFFFF:Invincibility (8/9):RD.4 Monkey
+:boggy84:20910000:6913:00002418:FFFFFFFF:Invincibility (9/9):RD.4 Enemy
+:boggy84:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
+:boggy84:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
+
 ; [ Bonus Card (German) ]
 :bonuscrd:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :bonuscrd:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -22268,19 +22281,6 @@
 :bogeyman:00000006:040A:00000000:FFFFFFFF:Display Remain Crystal
 :bogeyman:00000000:002A:00000001:FFFFFFFF:House Select
 :bogeyman:00010000:152E:00000039:FFFFFFFF:House Select (2/2)
-
-; [ Boggy '84 ]
-:boggy84:20900000:19B8:00003C18:FFFFFFFF:Invincibility
-:boggy84:20910000:1CEF:00003518:FFFFFFFF:Invincibility (2/9):1st = RD.1 Monkey, 2nd = RD.1 Enemy
-:boggy84:20910000:2C5B:00002918:FFFFFFFF:Invincibility (3/9):RD.2 Monkey
-:boggy84:20910000:2E7D:00002418:FFFFFFFF:Invincibility (4/9):RD.2 Enemy
-:boggy84:20910000:3F07:00002A18:FFFFFFFF:Invincibility (5/9):RD.3 Monkey 1
-:boggy84:20910000:435A:00002418:FFFFFFFF:Invincibility (6/9):RD.3 Enemy
-:boggy84:20910000:45FB:00000818:FFFFFFFF:Invincibility (7/9):RD.3 Monkey 2
-:boggy84:20910000:66BF:00002818:FFFFFFFF:Invincibility (8/9):RD.4 Monkey
-:boggy84:20910000:6913:00002418:FFFFFFFF:Invincibility (9/9):RD.4 Enemy
-:boggy84:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
-:boggy84:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Bomb Bee ]
 :bombbee:00000000:22A4:00000001:FFFFFFFF:Infinite Balls

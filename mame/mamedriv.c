@@ -328,6 +328,7 @@ const game_driver * const drivers[] =
 	DRIVER( jumpcoasa )	/* (c) 1983 Kaneko */
 	DRIVER( jumpcoast )	/* (c) 1983 Taito */
 	DRIVER( boggy84 )	/* bootleg, original is (c)1983 Taito/Kaneko */
+	DRIVER( boggy84b )	/* bootleg, original is (c)1983 Taito/Kaneko */
 	DRIVER( redrobin )	/* (c) 1986 Elettronolo */
 	DRIVER( imago )
 	DRIVER( imagoa )
