@@ -255,6 +255,7 @@ static struct CPS1config cps1_config_table[]=
 {
 	/* name       CPSB    banks        tile limits            kludge */
 	{"forgottn",CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 7 },
+	{"forgottnua",CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 7 },
 	{"lostwrld",CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 7 },
 	{"ghouls",  CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 1 },
 	{"ghoulsu", CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 1 },
