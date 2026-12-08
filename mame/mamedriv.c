@@ -5596,15 +5596,15 @@ const game_driver * const drivers[] =
 	DRIVER( roadrun1 )	/* 136040           (c) 1985 */
 	/* Road Blasters */
 	DRIVER( roadblst )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadblsg )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadbls3 )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadblg2 )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadbls2 )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadblg1 )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadbls1 )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadblsc )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblstg )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblst3 )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblstg2 )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblst2 )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblstg1 )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblst1 )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblstc )	/* 136048           (c) 1986, 1987 */
 	DRIVER( roadblcg )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadblc1 )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblstc1 )	/* 136048           (c) 1986, 1987 */
 
 	DRIVER( reliefs1 )
 
