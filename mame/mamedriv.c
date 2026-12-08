@@ -7532,7 +7532,7 @@ const game_driver * const drivers[] =
 	DRIVER( lastday )	/* (c) 1990 Dooyong */
 	DRIVER( lastdaya )	/* (c) 1990 Dooyong */
 	DRIVER( gulfstrm )	/* (c) 1991 Dooyong */
-	DRIVER( gulfstr2 )	/* (c) 1991 Dooyong + distributed by Media Shoji */
+	DRIVER( gulfstrmm )	/* (c) 1991 Dooyong + distributed by Media Shoji */
 	DRIVER( pollux )	/* (c) 1991 Dooyong */
 	DRIVER( polluxa )	/* (c) 1991 Dooyong */
 	DRIVER( polluxa2 )	/* (c) 1991 Dooyong */
