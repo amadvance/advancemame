@@ -2820,7 +2820,7 @@ const game_driver * const drivers[] =
 	DRIVER( ssf2tbh )
 	DRIVER( ecofghtr )
 	DRIVER( ecofghtru )
-	DRIVER( ecofgturu1 )
+	DRIVER( ecofghtru1 )
 	DRIVER( uecology )
 	DRIVER( ecofghtra )
 	DRIVER( ecofghtrh )
