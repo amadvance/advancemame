@@ -195911,7 +195911,7 @@
 :wg3dh:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :wg3dh:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ World Grand Prix (US) ]
+; [ WGP: Real Race Feeling (World) ]
 :wgp:00000000:108E55:00000009:FFFFFFFF:Infinite Credits
 :wgp:00000000:10B6DF:00000000:FFFFFFFF:Infinite Race Time
 :wgp:00000000:10BB2A:00000000:FFFFFFFF:Always ride at 200km/h
@@ -195932,7 +195932,7 @@
 :wgp2:00000001:1096EC:00000001:FFFFFFFF:Get 280km/h speed boost Now!:Best used with an activation key for best effect (it's like a turbo option)
 :wgp2:00010001:1096ED:00000019:FFFFFFFF:Get 280km/h speed boost Now! (2/2)
 
-; [ World Grand Prix (Japan) ]
+; [ WGP: Real Race Feeling (Japan) ]
 :wgpj:00000000:108E55:00000009:FFFFFFFF:Infinite Credits
 :wgpj:00000000:10B6DF:00000000:FFFFFFFF:Infinite Race Time
 :wgpj:00000000:10BB2A:00000000:FFFFFFFF:Always ride at 200km/h
@@ -195943,7 +195943,7 @@
 :wgpj:00010001:10BB2B:00000019:FFFFFFFF:Get 280km/h speed boost Now! (2/2)
 :wgpj:00000000:142311:00000075:FFFFFFFF:Hands free game completion:Just watch and don't enable the speed cheats with this enabled
 
-; [ World Grand Prix (joystick version set 1) (Japan) ]
+; [ WGP: Real Race Feeling (joystick version) (Japan, set 1) ]
 :wgpjoy:00000000:108E59:00000009:FFFFFFFF:Infinite Credits
 :wgpjoy:00000000:10B6E2:00000000:FFFFFFFF:Infinite Race Time
 :wgpjoy:00010000:10B6E3:00000000:FFFFFFFF:Infinite Race Time (2/2)
@@ -195955,7 +195955,7 @@
 :wgpjoy:00010001:10BB2F:00000019:FFFFFFFF:Get 280km/h speed boost Now! (2/2)
 :wgpjoy:00000000:142311:00000075:FFFFFFFF:Hands free game completion:Just watch and don't enable the speed cheats with this enabled
 
-; [ World Grand Prix (joystick version set 2) (Japan) ]
+; [ WGP: Real Race Feeling (joystick version) (Japan, set 2) ]
 :wgpjoya:00000000:108E59:00000009:FFFFFFFF:Infinite Credits
 :wgpjoya:00000000:10B6E2:00000000:FFFFFFFF:Infinite Race Time
 :wgpjoya:00010000:10B6E3:00000000:FFFFFFFF:Infinite Race Time (2/2)
@@ -204661,7 +204661,7 @@
 ;wcbowl=wcbowl161=wcbowl165~wcbowl12
 ;welltrisj=welltris
 ;wfortunea=wfortune
-;wgp=wgpj~=(wgpjoy=wgpjoya)~wgp2
+;wgp=wgpu=wgpj~=(wgpjoy=wgpjoya)~wgp2
 ;wh1=wh1ha~(wh2~=wh2j~=whp)
 ;willow=willowu=willowj=willowuo
 ;wingwar=wingwara

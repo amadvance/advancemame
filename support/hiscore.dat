@@ -5720,6 +5720,7 @@ omegab:
 ;** starting a game, for the save to work ** 
 ;** THIS SAVE DOES NOT SAVE THE COURSE RECORDS **
 wgp:
+wgpu:
 0:10bbd9:c5:01:02
 0:10bc9b:1:44:44
 
