@@ -124624,18 +124624,18 @@
 :mystwarr:00000000:409446:00000002:FFFFFFFF:Invincibility PL4:Use this when you are flickering
 
 ; [ Mystic Warriors (ver UAA) ]
-:mystwaru:00000000:200200:000000FF:FFFFFFFF:Infinite Lives PL1
-:mystwaru:00000000:200201:00000003:FFFFFFFF:Infinite Energy PL1
-:mystwaru:00000000:407046:00000002:FFFFFFFF:Invincibility PL1:Use this when you are flickering
-:mystwaru:00000000:200240:000000FF:FFFFFFFF:Infinite Lives PL2
-:mystwaru:00000000:200241:00000003:FFFFFFFF:Infinite Energy PL2
-:mystwaru:00000000:407C46:00000002:FFFFFFFF:Invincibility PL2:Use this when you are flickering
-:mystwaru:00000000:200280:000000FF:FFFFFFFF:Infinite Lives PL3
-:mystwaru:00000000:200281:00000003:FFFFFFFF:Infinite Energy PL3
-:mystwaru:00000000:408846:00000002:FFFFFFFF:Invincibility PL3:Use this when you are flickering
-:mystwaru:00000000:2002C0:000000FF:FFFFFFFF:Infinite Lives PL4
-:mystwaru:00000000:2002C1:00000003:FFFFFFFF:Infinite Energy PL4
-:mystwaru:00000000:409446:00000002:FFFFFFFF:Invincibility PL4:Use this when you are flickering
+:mystwarru:00000000:200200:000000FF:FFFFFFFF:Infinite Lives PL1
+:mystwarru:00000000:200201:00000003:FFFFFFFF:Infinite Energy PL1
+:mystwarru:00000000:407046:00000002:FFFFFFFF:Invincibility PL1:Use this when you are flickering
+:mystwarru:00000000:200240:000000FF:FFFFFFFF:Infinite Lives PL2
+:mystwarru:00000000:200241:00000003:FFFFFFFF:Infinite Energy PL2
+:mystwarru:00000000:407C46:00000002:FFFFFFFF:Invincibility PL2:Use this when you are flickering
+:mystwarru:00000000:200280:000000FF:FFFFFFFF:Infinite Lives PL3
+:mystwarru:00000000:200281:00000003:FFFFFFFF:Infinite Energy PL3
+:mystwarru:00000000:408846:00000002:FFFFFFFF:Invincibility PL3:Use this when you are flickering
+:mystwarru:00000000:2002C0:000000FF:FFFFFFFF:Infinite Lives PL4
+:mystwarru:00000000:2002C1:00000003:FFFFFFFF:Infinite Energy PL4
+:mystwarru:00000000:409446:00000002:FFFFFFFF:Invincibility PL4:Use this when you are flickering
 
 ; [ Mazer Blazer (set 2) ]
 :mzrblzra:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204146,7 +204146,7 @@
 ;myhero=myherok=sscandal
 ;myqbert=qbertjp~=sqbert
 ;myststono~=mystston (ROM indicates most locations are different)
-;mystwarr=mystwaru
+;mystwarr=mystwarru
 ;narc=narc3
 ;nastar=nastarw=rastsag2
 ;natodef=natodefa
