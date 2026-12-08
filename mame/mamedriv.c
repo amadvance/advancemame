@@ -574,8 +574,8 @@ const game_driver * const drivers[] =
 	DRIVER( capitol )	/* bootleg? */
 	DRIVER( survival )	/* (c) 1982 Rock-Ola */
 	DRIVER( naughtyb )	/* (c) 1982 Jaleco */
-	DRIVER( naughtya )	/* bootleg */
-	DRIVER( naughtyc )	/* (c) 1982 Jaleco + Cinematronics */
+	DRIVER( naughtyba )	/* bootleg */
+	DRIVER( naughtybc )	/* (c) 1982 Jaleco + Cinematronics */
 	DRIVER( popflame )	/* (c) 1982 Jaleco */
 	DRIVER( popflama )	/* (c) 1982 Jaleco */
 	DRIVER( popflamb )	/* (c) 1982 Jaleco */
