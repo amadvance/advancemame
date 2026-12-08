@@ -38349,16 +38349,16 @@
 :ddp2:00210000:8158AF:00044040:FFFFFFFF:Infinite Bombs (Energy) PL2 (2/2)
 :ddp2:00000100:81266A:00000009:FFFFFFFF:Select Speed PL2:This cheat works after you've first used the beam attack (hold button 1)
 
-; [ Double Dragon II - The Revenge (US) ]
-:ddragn2u:00000000:0F49:00000099:FFFFFFFF:Infinite Time
-:ddragn2u:00000000:03EA:00000009:FFFFFFFF:Infinite Lives PL1
-:ddragn2u:00000000:03C1:00000035:FFFFFFFF:Infinite Energy PL1
-:ddragn2u:00000000:03CE:00000040:FFFFFFFF:Invincibility 'ON' PL1:To be used when you blink, you do not get invincibility against holds though!
-:ddragn2u:00000001:03CE:00000001:FFFFFFFF:Invincibility 'OFF' PL1
-:ddragn2u:00000000:0449:00000009:FFFFFFFF:Infinite Lives PL2
-:ddragn2u:00000000:0420:00000035:FFFFFFFF:Infinite Energy PL2
-:ddragn2u:00000000:042D:00000040:FFFFFFFF:Invincibility 'ON' PL2:To be used when you blink, you do not get invincibility against holds though!
-:ddragn2u:00000001:042D:00000001:FFFFFFFF:Invincibility 'OFF' PL2
+; [ Double Dragon II: The Revenge (US) ]
+:ddragon2u:00000000:0F49:00000099:FFFFFFFF:Infinite Time
+:ddragon2u:00000000:03EA:00000009:FFFFFFFF:Infinite Lives PL1
+:ddragon2u:00000000:03C1:00000035:FFFFFFFF:Infinite Energy PL1
+:ddragon2u:00000000:03CE:00000040:FFFFFFFF:Invincibility 'ON' PL1:To be used when you blink, you do not get invincibility against holds though!
+:ddragon2u:00000001:03CE:00000001:FFFFFFFF:Invincibility 'OFF' PL1
+:ddragon2u:00000000:0449:00000009:FFFFFFFF:Infinite Lives PL2
+:ddragon2u:00000000:0420:00000035:FFFFFFFF:Infinite Energy PL2
+:ddragon2u:00000000:042D:00000040:FFFFFFFF:Invincibility 'ON' PL2:To be used when you blink, you do not get invincibility against holds though!
+:ddragon2u:00000001:042D:00000001:FFFFFFFF:Invincibility 'OFF' PL2
 
 ; [ Double Dragon 3: The Rosetta Stone (bootleg) ]
 :ddragon3b:00000000:1C001E:00000009:FFFFFFFF:Infinite Time
@@ -38375,7 +38375,7 @@
 :ddragon3b:00000000:1C2214:00000003:FFFFFFFF:Infinite Energy PL3
 :ddragon3b:00010000:1C2215:000000E7:FFFFFFFF:Infinite Energy PL3 (2/2)
 
-; [ Double Dragon II - The Revenge (World) ]
+; [ Double Dragon II: The Revenge (World) ]
 :ddragon2:00000000:0F49:00000099:FFFFFFFF:Infinite Time
 :ddragon2:00000000:03EA:00000009:FFFFFFFF:Infinite Lives PL1
 :ddragon2:00000000:03C1:00000035:FFFFFFFF:Infinite Energy PL1
@@ -203679,7 +203679,7 @@
 ;ddayjlc=ddayjlca
 ;ddcrew~=(ddcrew1=ddcrewu)~=(ddcrew2=ddcrewj2)
 ;ddonpach=ddonpachj
-;ddragn2u=ddragona=ddragon=ddragonj=ddragon2=ddragonbl=ddragonu
+;ddragon2u=ddragona=ddragon=ddragonj=ddragon2=ddragonbl=ddragonu
 ;ddragon3b=ddragon3
 ;ddream95~(hoops95=hoops96)
 ;ddsom=ddsoma=ddsomj=ddsomjr1=ddsomr1=ddsomr2=ddsomu=ddsomur1
