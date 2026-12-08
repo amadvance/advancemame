@@ -5652,21 +5652,21 @@ const game_driver * const drivers[] =
 	DRIVER( irobot )	/* 136029           (c) 1983 */
 	/* Hard Drivin' */
 	DRIVER( harddriv )	/* 136052           (c) 1988 */
-	DRIVER( harddrvb )	/* 136052           (c) 1988 */
-	DRIVER( harddrvg )	/* 136052           (c) 1988 */
-	DRIVER( harddrvj )	/* 136052           (c) 1988 */
-	DRIVER( harddrb6 )	/* 136052           (c) 1988 */
-	DRIVER( harddrj6 )	/* 136052           (c) 1988 */
-	DRIVER( harddrb5 )	/* 136052           (c) 1988 */
-	DRIVER( harddrg4 )	/* 136052           (c) 1988 */
-	DRIVER( harddrv3 )	/* 136052           (c) 1988 */
-	DRIVER( harddrv2 )	/* 136052           (c) 1988 */
-	DRIVER( harddrv1 )	/* 136052           (c) 1988 */
+	DRIVER( harddrivb )	/* 136052           (c) 1988 */
+	DRIVER( harddrivg )	/* 136052           (c) 1988 */
+	DRIVER( harddrivj )	/* 136052           (c) 1988 */
+	DRIVER( harddrivb6 )	/* 136052           (c) 1988 */
+	DRIVER( harddrivj6 )	/* 136052           (c) 1988 */
+	DRIVER( harddrivb5 )	/* 136052           (c) 1988 */
+	DRIVER( harddrivg4 )	/* 136052           (c) 1988 */
+	DRIVER( harddriv3 )	/* 136052           (c) 1988 */
+	DRIVER( harddriv2 )	/* 136052           (c) 1988 */
+	DRIVER( harddriv1 )	/* 136052           (c) 1988 */
 	/* Hard Drivin' Compact */
-	DRIVER( harddrvc )	/* 136068           (c) 1990 */
-	DRIVER( harddrcg )	/* 136068           (c) 1990 */
-	DRIVER( harddrcb )	/* 136068           (c) 1990 */
-	DRIVER( harddrc1 )	/* 136068           (c) 1990 */
+	DRIVER( harddrivc )	/* 136068           (c) 1990 */
+	DRIVER( harddrivcg )	/* 136068           (c) 1990 */
+	DRIVER( harddrivcb )	/* 136068           (c) 1990 */
+	DRIVER( harddrivc1 )	/* 136068           (c) 1990 */
 	/* Stun Runner */
 	DRIVER( stunrun )	/* 136070           (c) 1989 */
 	DRIVER( stunrunj )	/* 136070           (c) 1989 */
