@@ -181751,6 +181751,34 @@
 :touchgonnac:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :touchgonnac:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Trog (rev LA5 3/29/91) ]
+:trog:00000501:20EED0:00000030:FFFFFFFF:Select Starting Island:Set on level selection screen
+:trog:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
+:trog:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
+:trog:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
+:trog:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
+
+; [ Trog (rev LA3 2/14/91) ]
+:trog3:00000501:20EED0:00000030:FFFFFFFF:Select Starting Island:Set on level selection screen
+:trog3:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
+:trog3:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
+:trog3:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
+:trog3:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
+
+; [ Trog (prototype, rev 4.00 7/27/90) ]
+:trogpa4:00000501:20EED2:0000001F:FFFFFFFF:Select Starting Island:Set on level selection screen
+:trogpa4:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
+:trogpa4:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
+:trogpa4:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
+:trogpa4:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
+
+; [ Trog (prototype, rev PA6-PAC 9/09/90) ]
+:trogpa6:00000501:20EED4:00000030:FFFFFFFF:Select Starting Island:Set on level selection screen
+:trogpa6:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
+:trogpa6:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
+:trogpa6:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
+:trogpa6:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
+
 ; [ Tron (8/9) ]
 :tron:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
 :tron:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
@@ -186435,34 +186463,6 @@
 :troangel:000000A0:E094:00000099:FFFFFFFF:Infinite Time
 :troangel:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
 :troangel:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-
-; [ Trog (rev LA4 03/11/91) ]
-:trog:00000501:20EED0:00000030:FFFFFFFF:Select Starting Island:Set on level selection screen
-:trog:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
-:trog:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
-:trog:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
-:trog:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
-
-; [ Trog (rev LA3 02/14/91) ]
-:trog3:00000501:20EED0:00000030:FFFFFFFF:Select Starting Island:Set on level selection screen
-:trog3:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
-:trog3:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
-:trog3:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
-:trog3:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
-
-; [ Trog (prototype, rev 4.00 07/27/90) ]
-:trogp:00000501:20EED2:0000001F:FFFFFFFF:Select Starting Island:Set on level selection screen
-:trogp:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
-:trogp:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
-:trogp:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
-:trogp:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
-
-; [ Trog (rev PA6-PAC 09/09/90) ]
-:trogpa6:00000501:20EED4:00000030:FFFFFFFF:Select Starting Island:Set on level selection screen
-:trogpa6:00000000:20ECAA:00000003:FFFFFFFF:Infinite Lives PL1
-:trogpa6:00000000:20ED34:00000003:FFFFFFFF:Infinite Lives PL2
-:trogpa6:00000000:20EDBE:00000003:FFFFFFFF:Infinite Lives PL3
-:trogpa6:00000000:20EE48:00000003:FFFFFFFF:Infinite Lives PL4
 
 ; [ Trojan (US) ]
 :trojan:00000000:CDA0:00000099:FFFFFFFF:Infinite Lives
@@ -204793,7 +204793,7 @@
 ;trckydca=trckydoc
 ;triothej=triothep
 ;triviabb=triviag2=triviasp=triviayp~=triviag1~=triviaes
-;trog=trog3=trogp=trogpa6
+;trog=trog4=trog3=trogpa4=trogpa6
 ;trojan=trojanj=trojanr
 ;tron=tron2=tron3=tron4
 ;trvmstr=trvmstra
