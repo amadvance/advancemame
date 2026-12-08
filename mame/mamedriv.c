@@ -7950,7 +7950,8 @@ const game_driver * const drivers[] =
 
 	/* RamTek games */
 	DRIVER( hitme )		/* (c) 1976 Ramtek */
-	DRIVER( mblkjack )	/* (c) 197? Mirco */
+	DRIVER( hitme1 )	/* (c) 1976 Ramtek */
+	DRIVER( mirco21 )	/* (c) 197? Mirco */
 	DRIVER( barricad )	/* (c) 1976 Ramtek */
 	DRIVER( brickyrd )	/* (c) 1976 Ramtek */
 	DRIVER( starcrus )	/* (c) 1977 Ramtek */
