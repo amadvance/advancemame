@@ -7519,7 +7519,8 @@ const game_driver * const drivers[] =
 	DRIVER( hotmind )	/* (c) 1995 */
 	DRIVER( drtomy )	/* (c) 1993 no copyright message (1993 on pcb), some code taken from 'Big Karnak' */
 	DRIVER( sderby )	/* (c) 1996 */
-	DRIVER( pmroulet )
+	DRIVER( croupier )
+	DRIVER( croupiera )
 	DRIVER( luckboom )	/* (c) 1996 */
 
 	/* Pacific Novelty games */

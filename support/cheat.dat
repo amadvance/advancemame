@@ -2634,6 +2634,16 @@
 :croquis:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
 :croquis:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
+; [ Croupier (Playmark Roulette v.20.05) ]
+:croupier:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:croupier:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Cruis'n USA (v4.5) ]
 :crusnusa:00000000:0039810:00000063:FFFFFFFF:Infinite Time
 :crusnusa:00000000:003981C:00000001:FFFFFFFF:Always in 1st Place
@@ -133068,16 +133078,6 @@
 :plygonet:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :plygonet:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :plygonet:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Croupier (Playmark Roulette) ]
-:pmroulet:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:pmroulet:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Pnickies (Japan 940608) ]
 :pnickj:00000000:FF88F4:00000000:FFFFFFFF:Next Top Shape is always Green PL1
