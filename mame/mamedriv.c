@@ -8165,7 +8165,8 @@ const game_driver * const drivers[] =
 	DRIVER( ringkin3 )	/* (c) 1985 Data East USA */
 	DRIVER( ringkinw )	/* (c) 1985 Woodplace Inc. */
 	DRIVER( ambush )	/* (c) 1983 Nippon Amuse Co-Ltd */
-	DRIVER( ambusht )	/* (c) 1983 Tecfri */
+	DRIVER( ambushj )	/* (c) 1983 Nippon Amuse Co-Ltd */
+	DRIVER( ambushh )	/* (c) 1983 Tecfri */
 	DRIVER( ambushv )	/* (c) 1983 Volt Elec co-ltd */
 	DRIVER( homo )		/* bootleg */
 	DRIVER( cubeqst )
