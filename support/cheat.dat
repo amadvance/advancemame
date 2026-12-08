@@ -60700,17 +60700,17 @@
 :ghox:00000303:80663:000000FF:FFFFFFFF:Select Next Stage
 :ghox:00000301:80661:000000FF:FFFFFFFF:Select Start Stage
 
-; [ Gang Hunter (Spain) ]
-:ghunter:00000000:157E:0000003B:FFFFFFFF:Infinite Time
-:ghunter:00010000:157C:00000009:FFFFFFFF:Infinite Time (2/2)
-:ghunter:00000000:1448:00000064:FFFFFFFF:Infinite Lives PL1
-:ghunter:00000000:144A:000000B4:FFFFFFFF:Infinite Energy PL1
-:ghunter:00100000:1450:00007FFF:FFFFFFFF:Infinite Grenades PL1
-:ghunter:00100000:144E:00007FFF:FFFFFFFF:Infinite Ammo PL1
-:ghunter:00000000:1462:00000064:FFFFFFFF:Infinite Lives PL2
-:ghunter:00000000:1464:000000B4:FFFFFFFF:Infinite Energy PL2
-:ghunter:00100000:146A:00007FFF:FFFFFFFF:Infinite Grenades PL2
-:ghunter:00100000:1468:00007FFF:FFFFFFFF:Infinite Ammo PL2
+; [ Gang Hunter / Dead Angle (Spain) ]
+:ghunters:00000000:157E:0000003B:FFFFFFFF:Infinite Time
+:ghunters:00010000:157C:00000009:FFFFFFFF:Infinite Time (2/2)
+:ghunters:00000000:1448:00000064:FFFFFFFF:Infinite Lives PL1
+:ghunters:00000000:144A:000000B4:FFFFFFFF:Infinite Energy PL1
+:ghunters:00100000:1450:00007FFF:FFFFFFFF:Infinite Grenades PL1
+:ghunters:00100000:144E:00007FFF:FFFFFFFF:Infinite Ammo PL1
+:ghunters:00000000:1462:00000064:FFFFFFFF:Infinite Lives PL2
+:ghunters:00000000:1464:000000B4:FFFFFFFF:Infinite Energy PL2
+:ghunters:00100000:146A:00007FFF:FFFFFFFF:Infinite Grenades PL2
+:ghunters:00100000:1468:00007FFF:FFFFFFFF:Infinite Ammo PL2
 
 ; [ Gigas (bootleg) ]
 :gigasb:00000000:C112:00000006:FFFFFFFF:Infinite Lives
@@ -203686,7 +203686,7 @@
 ;ddtod=ddtoda=ddtodh=ddtodj=ddtodjr1=ddtodr1=ddtodu=ddtodur1
 ;ddungeon=ddungeone=stoffy=stoffyu=toffy
 ;ddux=ddux1=dduxbl  (unchecked relationships)
-;deadang~ghunter
+;deadang~ghunters
 ;deadconj=deadconx
 ;deathbrd=mutantf=mutantfa
 ;defcmnd=startrkd=zero~=(mayday=maydaya=maydayb)~=defence~=defender~=(defendg=defendw)

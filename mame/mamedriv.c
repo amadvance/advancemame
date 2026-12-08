@@ -6761,7 +6761,7 @@ const game_driver * const drivers[] =
 	DRIVER( metlfrzr )	/* (c) 1989 Seibu Kaihatsu */
 	DRIVER( panicr )	/* Seibu / Taito */
 	DRIVER( deadang )	/* (c) 1988 Seibu Kaihatsu */
-	DRIVER( ghunter )	/* (c) 1988 Seibu Kaihatsu + Segasa/Sonic license */
+	DRIVER( ghunters )	/* (c) 1988 Seibu Kaihatsu + Segasa/Sonic license */
 	DRIVER( dynduke )	/* (c) 1989 Seibu Kaihatsu + Fabtek license */
 	DRIVER( dyndukej )	/* (c) 1989 Seibu Kaihatsu + Fabtek license */
 	DRIVER( dyndukeu )	/* (c) 1989 Seibu Kaihatsu + Fabtek license */
