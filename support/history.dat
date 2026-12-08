@@ -194122,7 +194122,7 @@ This game is also known as "Shisensho - Joshiryo-Hen".
 $end
 
 
-$info=sidearms,sidearmr,
+$info=sidearms,sidearmsur1,
 $bio
 
 Side Arms - Hyper Dyne (c) 12/1986 Capcom.
@@ -194228,7 +194228,7 @@ Commodore Amiga
 $end
 
 
-$info=sidearjp,
+$info=sidearmsj,
 $bio
 
 Side Arms - Hyper Dyne : Zettai Gattai (c) 12/1986 Capcom.

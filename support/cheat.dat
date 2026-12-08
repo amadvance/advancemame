@@ -166159,59 +166159,59 @@
 :sicv:00010001:2235:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (54/55)
 :sicv:00010001:2236:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (55/55)
 
-; [ Side Arms - Hyper Dyne (Japan) ]
-:sidearjp:00000000:E637:00000009:FFFFFFFF:Infinite Credits
-:sidearjp:00000000:E015:00000002:FFFFFFFF:Infinite Transforms on Pickup
-:sidearjp:00000000:F20B:00000009:FFFFFFFF:Infinite Lives PL1
-:sidearjp:60000000:0000:00000000:00000000:[You must turn Invincibility]
-:sidearjp:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
-:sidearjp:00000000:F20E:00000080:FFFFFFFF:Invincibility ON PL1
-:sidearjp:00000001:F20E:00000000:FFFFFFFF:Invincibility OFF PL1
-:sidearjp:00000000:F218:00000003:FFFFFFFF:Always have Full Speed PL1
-:sidearjp:00000000:F211:00000016:FFFFFFFF:Always have BIT PL1
-:sidearjp:00000000:F212:00000016:FFFFFFFF:Always have S.G. PL1
-:sidearjp:00000000:F213:00000016:FFFFFFFF:Always have M.B.L. PL1
-:sidearjp:00000000:F214:00000016:FFFFFFFF:Always have 3 Way PL1
-:sidearjp:00000000:F215:00000016:FFFFFFFF:Always have Autofire PL1
-:sidearjp:00000000:F40B:00000009:FFFFFFFF:Infinite Lives PL2
-:sidearjp:60000000:0000:00000000:00000000:[You must turn Invincibility]
-:sidearjp:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
-:sidearjp:00000000:F40E:00000080:FFFFFFFF:Invincibility ON PL2
-:sidearjp:00000001:F40E:00000000:FFFFFFFF:Invincibility OFF  PL2
-:sidearjp:00000000:F418:00000003:FFFFFFFF:Always have Full Speed PL2
-:sidearjp:00000000:F411:00000016:FFFFFFFF:Always have BIT PL2
-:sidearjp:00000000:F412:00000016:FFFFFFFF:Always have S.G. PL2
-:sidearjp:00000000:F413:00000016:FFFFFFFF:Always have M.B.L. PL2
-:sidearjp:00000000:F414:00000016:FFFFFFFF:Always have 3 Way PL2
-:sidearjp:00000000:F415:00000016:FFFFFFFF:Always have Autofire PL2
+; [ Hyper Dyne Side Arms (Japan, 861128) ]
+:sidearmsj:00000000:E637:00000009:FFFFFFFF:Infinite Credits
+:sidearmsj:00000000:E015:00000002:FFFFFFFF:Infinite Transforms on Pickup
+:sidearmsj:00000000:F20B:00000009:FFFFFFFF:Infinite Lives PL1
+:sidearmsj:60000000:0000:00000000:00000000:[You must turn Invincibility]
+:sidearmsj:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
+:sidearmsj:00000000:F20E:00000080:FFFFFFFF:Invincibility ON PL1
+:sidearmsj:00000001:F20E:00000000:FFFFFFFF:Invincibility OFF PL1
+:sidearmsj:00000000:F218:00000003:FFFFFFFF:Always have Full Speed PL1
+:sidearmsj:00000000:F211:00000016:FFFFFFFF:Always have BIT PL1
+:sidearmsj:00000000:F212:00000016:FFFFFFFF:Always have S.G. PL1
+:sidearmsj:00000000:F213:00000016:FFFFFFFF:Always have M.B.L. PL1
+:sidearmsj:00000000:F214:00000016:FFFFFFFF:Always have 3 Way PL1
+:sidearmsj:00000000:F215:00000016:FFFFFFFF:Always have Autofire PL1
+:sidearmsj:00000000:F40B:00000009:FFFFFFFF:Infinite Lives PL2
+:sidearmsj:60000000:0000:00000000:00000000:[You must turn Invincibility]
+:sidearmsj:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
+:sidearmsj:00000000:F40E:00000080:FFFFFFFF:Invincibility ON PL2
+:sidearmsj:00000001:F40E:00000000:FFFFFFFF:Invincibility OFF  PL2
+:sidearmsj:00000000:F418:00000003:FFFFFFFF:Always have Full Speed PL2
+:sidearmsj:00000000:F411:00000016:FFFFFFFF:Always have BIT PL2
+:sidearmsj:00000000:F412:00000016:FFFFFFFF:Always have S.G. PL2
+:sidearmsj:00000000:F413:00000016:FFFFFFFF:Always have M.B.L. PL2
+:sidearmsj:00000000:F414:00000016:FFFFFFFF:Always have 3 Way PL2
+:sidearmsj:00000000:F415:00000016:FFFFFFFF:Always have Autofire PL2
 
-; [ Side Arms - Hyper Dyne (US) ]
-:sidearmr:00000000:E637:00000009:FFFFFFFF:Infinite Credits
-:sidearmr:00000000:E015:00000002:FFFFFFFF:Infinite Transforms on Pickup
-:sidearmr:00000000:F20B:00000009:FFFFFFFF:Infinite Lives PL1
-:sidearmr:60000000:0000:00000000:00000000:[You must turn Invincibility]
-:sidearmr:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
-:sidearmr:00000000:F20E:00000080:FFFFFFFF:Invincibility ON PL1
-:sidearmr:00000001:F20E:00000000:FFFFFFFF:Invincibility OFF PL1
-:sidearmr:00000000:F218:00000003:FFFFFFFF:Always have Full Speed PL1
-:sidearmr:00000000:F211:00000016:FFFFFFFF:Always have BIT PL1
-:sidearmr:00000000:F212:00000016:FFFFFFFF:Always have S.G. PL1
-:sidearmr:00000000:F213:00000016:FFFFFFFF:Always have M.B.L. PL1
-:sidearmr:00000000:F214:00000016:FFFFFFFF:Always have 3 Way PL1
-:sidearmr:00000000:F215:00000016:FFFFFFFF:Always have Autofire PL1
-:sidearmr:00000000:F40B:00000009:FFFFFFFF:Infinite Lives PL2
-:sidearmr:60000000:0000:00000000:00000000:[You must turn Invincibility]
-:sidearmr:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
-:sidearmr:00000000:F40E:00000080:FFFFFFFF:Invincibility ON PL2
-:sidearmr:00000001:F40E:00000000:FFFFFFFF:Invincibility OFF  PL2
-:sidearmr:00000000:F418:00000003:FFFFFFFF:Always have Full Speed PL2
-:sidearmr:00000000:F411:00000016:FFFFFFFF:Always have BIT PL2
-:sidearmr:00000000:F412:00000016:FFFFFFFF:Always have S.G. PL2
-:sidearmr:00000000:F413:00000016:FFFFFFFF:Always have M.B.L. PL2
-:sidearmr:00000000:F414:00000016:FFFFFFFF:Always have 3 Way PL2
-:sidearmr:00000000:F415:00000016:FFFFFFFF:Always have Autofire PL2
+; [ Hyper Dyne Side Arms (US, 861128) ]
+:sidearmsur1:00000000:E637:00000009:FFFFFFFF:Infinite Credits
+:sidearmsur1:00000000:E015:00000002:FFFFFFFF:Infinite Transforms on Pickup
+:sidearmsur1:00000000:F20B:00000009:FFFFFFFF:Infinite Lives PL1
+:sidearmsur1:60000000:0000:00000000:00000000:[You must turn Invincibility]
+:sidearmsur1:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
+:sidearmsur1:00000000:F20E:00000080:FFFFFFFF:Invincibility ON PL1
+:sidearmsur1:00000001:F20E:00000000:FFFFFFFF:Invincibility OFF PL1
+:sidearmsur1:00000000:F218:00000003:FFFFFFFF:Always have Full Speed PL1
+:sidearmsur1:00000000:F211:00000016:FFFFFFFF:Always have BIT PL1
+:sidearmsur1:00000000:F212:00000016:FFFFFFFF:Always have S.G. PL1
+:sidearmsur1:00000000:F213:00000016:FFFFFFFF:Always have M.B.L. PL1
+:sidearmsur1:00000000:F214:00000016:FFFFFFFF:Always have 3 Way PL1
+:sidearmsur1:00000000:F215:00000016:FFFFFFFF:Always have Autofire PL1
+:sidearmsur1:00000000:F40B:00000009:FFFFFFFF:Infinite Lives PL2
+:sidearmsur1:60000000:0000:00000000:00000000:[You must turn Invincibility]
+:sidearmsur1:60000000:0000:00000000:00000000:[to OFF while polymorphing  ]
+:sidearmsur1:00000000:F40E:00000080:FFFFFFFF:Invincibility ON PL2
+:sidearmsur1:00000001:F40E:00000000:FFFFFFFF:Invincibility OFF  PL2
+:sidearmsur1:00000000:F418:00000003:FFFFFFFF:Always have Full Speed PL2
+:sidearmsur1:00000000:F411:00000016:FFFFFFFF:Always have BIT PL2
+:sidearmsur1:00000000:F412:00000016:FFFFFFFF:Always have S.G. PL2
+:sidearmsur1:00000000:F413:00000016:FFFFFFFF:Always have M.B.L. PL2
+:sidearmsur1:00000000:F414:00000016:FFFFFFFF:Always have 3 Way PL2
+:sidearmsur1:00000000:F415:00000016:FFFFFFFF:Always have Autofire PL2
 
-; [ Side Arms - Hyper Dyne (World) ]
+; [ Hyper Dyne Side Arms (World, 861129) ]
 :sidearms:00000000:E637:00000009:FFFFFFFF:Infinite Credits
 :sidearms:00000000:E015:00000002:FFFFFFFF:Infinite Transforms on Pickup
 :sidearms:00000000:F20B:00000009:FFFFFFFF:Infinite Lives PL1
@@ -204405,7 +204405,7 @@
 ;shufshot=shufshot139~=shufshot137
 ;shuuz=shuuz2
 ;sia2650=tinv2650
-;sidearjp=sidearmr=sidearms~=twinfalc=whizz
+;sidearmsj=sidearmsur1=sidearms~=twinfalc=whizz
 ;sidepckt=sidepctb=sidepctj
 ;silentd=silentdj
 ;silkworm=silkwrm2
