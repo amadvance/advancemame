@@ -939,7 +939,7 @@ const game_driver * const drivers[] =
 	DRIVER( cheekyms )	/* (c) 1980 Universal */
 	DRIVER( ladybug )	/* (c) 1981 */
 	DRIVER( ladybugb )	/* bootleg */
-	DRIVER( ladybgb2 )	/* bootleg */
+	DRIVER( ladybugb2 )	/* bootleg */
 	DRIVER( snapjack )	/* (c) */
 	DRIVER( sraider )	/* (c) 1982 Universal */
         DRIVER( mrsdyna )	/* (c) 1982 Universal */
