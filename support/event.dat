@@ -327,6 +327,7 @@ zerocoin:0:ff82dd:match:ff:00
 demomode:0:ff82e4:match:ff:00
 
 sf2ce:
+sf2ceea:
 zerocoin:0:ff82d9:match:ff:00
 demomode:0:ff82e0:match:ff:00
 ; This one is for adjustment
