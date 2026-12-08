@@ -200497,7 +200497,7 @@
 :xorworld:00000000:FFDA76:00000000:FFFFFFFF:Infinite Time PL1:Pattern never moves upwards
 :xorworld:00000000:FFDB74:00000000:FFFFFFFF:Infinite Time PL2:Pattern never moves upwards
 
-; [ Xain'd Sleena ]
+; [ Xain'd Sleena (World) ]
 :xsleena:00000000:0056:00000010:FFFFFFFF:Infinite Energy
 :xsleena:00000000:0060:00000007:FFFFFFFF:Infinite Lives
 :xsleena:00000000:1935:00000059:FFFFFFFF:Infinite Time
@@ -200512,7 +200512,7 @@
 :xsleena:00000001:0055:00000003:FFFFFFFF:Get Heavy shot Now!
 :xsleena:00000001:0055:00000004:FFFFFFFF:Get Triple shot Now!
 
-; [ Xain'd Sleena (bootleg) ]
+; [ Xain'd Sleena (bootleg, set 1) ]
 :xsleenab:00000000:0056:00000010:FFFFFFFF:Infinite Energy
 :xsleenab:00000000:0060:00000007:FFFFFFFF:Infinite Lives
 :xsleenab:00000000:1935:00000059:FFFFFFFF:Infinite Time
@@ -204671,7 +204671,7 @@
 ;snowbalt~snowboar
 ;snowbro3~=(snowbrosa=snowbrosb=snowbrosc=snowbrosj=snowbros=wintbob) differences due to graphics ie. SNOW or BALL
 ;soccerssa=soccerssja=soccerss    (unchecked relationship)
-;solarwar=xsleena=xsleenab
+;solarwar=xsleena=xsleenaj=xsleenab
 ;sonic=sonicp
 ;sonson=sonsonj
 ;soulclba~soulclbb~soulclbc~soulclbr
