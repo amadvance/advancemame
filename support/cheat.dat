@@ -57333,21 +57333,7 @@
 :galaga:00010000:936F:00000000:FFFFFFFF:Aliens don't shoot (8/8)
 :galaga:02100000:99B6:00000000:00001515:Auto Fire:Turn it OFF on the Name Entry screen
 
-; [ Galaga 3 (rev. C) ]
-:galaga3:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
-:galaga3:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
-:galaga3:00000000:101A:000000FF:FFFFFFFF:Invincibility
-:galaga3:00000001:1177:00000001:FFFFFFFF:Get SideWinder Shot Now!
-:galaga3:00000001:0F16:0000007F:FFFFFFFF:Change Hypership Now!
-:galaga3:00010001:10D4:000000A8:FFFFFFFF:Change Hypership Now! (2/2)
-:galaga3:00000000:1685:000000EE:FFFFFFFF:Stop Queen
-:galaga3:00010000:1687:000000DE:FFFFFFFF:Stop Queen (2/2)
-:galaga3:00000001:0EA2:0000003F:FFFFFFFF:Get Twin Shot Now!
-:galaga3:00010001:0EA4:0000003F:FFFFFFFF:Get Twin Shot Now! (2/4)
-:galaga3:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
-:galaga3:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
-
-; [ Galaga 3 (set 2) ]
+; [ Galaga 3 (GP3 rev. C) ]
 :galaga3a:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
 :galaga3a:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
 :galaga3a:00000000:101A:000000FF:FFFFFFFF:Invincibility
@@ -57361,7 +57347,21 @@
 :galaga3a:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
 :galaga3a:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
 
-; [ Galaga 3 (set 3) ]
+; [ Galaga 3 (set 4) ]
+:galaga3c:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
+:galaga3c:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
+:galaga3c:00000000:101A:000000FF:FFFFFFFF:Invincibility
+:galaga3c:00000001:1177:00000001:FFFFFFFF:Get SideWinder Shot Now!
+:galaga3c:00000001:0F16:0000007F:FFFFFFFF:Change Hypership Now!
+:galaga3c:00010001:10D4:000000A8:FFFFFFFF:Change Hypership Now! (2/2)
+:galaga3c:00000000:1685:000000EE:FFFFFFFF:Stop Queen
+:galaga3c:00010000:1687:000000DE:FFFFFFFF:Stop Queen (2/2)
+:galaga3c:00000001:0EA2:0000003F:FFFFFFFF:Get Twin Shot Now!
+:galaga3c:00010001:0EA4:0000003F:FFFFFFFF:Get Twin Shot Now! (2/4)
+:galaga3c:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
+:galaga3c:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
+
+; [ Galaga 3 (set 5) ]
 :galaga3m:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
 :galaga3m:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
 :galaga3m:00000000:101A:000000FF:FFFFFFFF:Invincibility
@@ -57961,7 +57961,7 @@
 :ganryu:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :ganryu:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Gaplus (rev. D) ]
+; [ Gaplus (GP2 rev. B) ]
 :gaplus:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
 :gaplus:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
 :gaplus:00000000:101A:000000FF:FFFFFFFF:Invincibility
@@ -57975,33 +57975,19 @@
 :gaplus:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
 :gaplus:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
 
-; [ Gaplus (alternate hardware) ]
-:gaplusa:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
-:gaplusa:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
-:gaplusa:00000000:101A:000000FF:FFFFFFFF:Invincibility
-:gaplusa:00000001:1177:00000001:FFFFFFFF:Get SideWinder Shot Now!
-:gaplusa:00000001:0F16:0000007F:FFFFFFFF:Get Hypership Now!
-:gaplusa:00010001:10D4:000000A8:FFFFFFFF:Get Hypership Now! (2/2)
-:gaplusa:00000000:1685:000000EE:FFFFFFFF:Stop Queen
-:gaplusa:00010000:1687:000000DE:FFFFFFFF:Stop Queen (2/2)
-:gaplusa:00000001:0EA2:0000003F:FFFFFFFF:Get Twin Shot Now!
-:gaplusa:00010001:0EA4:0000003F:FFFFFFFF:Get Twin Shot Now! (2/4)
-:gaplusa:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
-:gaplusa:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
-
-; [ Gaplus (rev. B) ]
-:gapluso:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
-:gapluso:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
-:gapluso:00000000:101A:000000FF:FFFFFFFF:Invincibility
-:gapluso:00000001:1177:00000001:FFFFFFFF:Get SideWinder Shot Now!
-:gapluso:00000001:0F16:0000007F:FFFFFFFF:Change Hypership Now!
-:gapluso:00010001:10D4:000000A8:FFFFFFFF:Change Hypership Now! (2/2)
-:gapluso:00000000:1685:000000EE:FFFFFFFF:Stop Queen
-:gapluso:00010000:1687:000000DE:FFFFFFFF:Stop Queen (2/2)
-:gapluso:00000001:0EA2:0000003F:FFFFFFFF:Get Twin Shot Now!
-:gapluso:00010001:0EA4:0000003F:FFFFFFFF:Get Twin Shot Now! (2/4)
-:gapluso:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
-:gapluso:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
+; [ Gaplus (GP2 rev D, alternate hardware) ]
+:gaplusd:00000000:1104:00000003:FFFFFFFF:Infinite Lives PL1
+:gaplusd:00000000:1105:00000003:FFFFFFFF:Infinite Lives PL2
+:gaplusd:00000000:101A:000000FF:FFFFFFFF:Invincibility
+:gaplusd:00000001:1177:00000001:FFFFFFFF:Get SideWinder Shot Now!
+:gaplusd:00000001:0F16:0000007F:FFFFFFFF:Get Hypership Now!
+:gaplusd:00010001:10D4:000000A8:FFFFFFFF:Get Hypership Now! (2/2)
+:gaplusd:00000000:1685:000000EE:FFFFFFFF:Stop Queen
+:gaplusd:00010000:1687:000000DE:FFFFFFFF:Stop Queen (2/2)
+:gaplusd:00000001:0EA2:0000003F:FFFFFFFF:Get Twin Shot Now!
+:gaplusd:00010001:0EA4:0000003F:FFFFFFFF:Get Twin Shot Now! (2/4)
+:gaplusd:00010001:0EA6:0000003F:FFFFFFFF:Get Twin Shot Now! (3/4)
+:gaplusd:00010001:0EA8:0000003F:FFFFFFFF:Get Twin Shot Now! (4/4)
 
 ; [ Gardia ]
 :gardia:00000000:0C028:00000009:FFFFFFFF:Infinite Credits
@@ -203905,7 +203891,7 @@
 ;gaiapolj=gaiapols=gaiapolu
 ;gal10ren~=jituroku
 ;galag88j=galaga88
-;galaga3=galaga3a=galaga3m=gaplus=gaplusa=gapluso
+;galaga3a=galaga3c=galaga3m=gaplus=galaga3=gaplusd
 ;galaga=galagamk=galagamw=galagao=gallag=gatsbee
 ;galivan=galivan2=galivan3
 ;galpania~galpanicb~galpanic~galpanica
