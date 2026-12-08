@@ -36287,7 +36287,7 @@ Nintendo Famicom / NES (1989)
 $end
 
 
-$info=csprint,csprint2,csprint1,csprintg,cspring1,csprintf,csprints,csprins1,
+$info=csprint,csprint2,csprint1,csprintg,csprintg1,csprintf,csprints,csprints1,
 $bio
 
 Championship Sprint (c) 09/1986 Atari Games.
