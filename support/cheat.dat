@@ -1953,6 +1953,48 @@
 :aligator:00000000:FE00A7:00000004:FFFFFFFF:Infinite Energy PL2
 :aligator:00000000:FE00AD:00000063:FFFFFFFF:Infinite Missiles PL2
 
+; [ Ambush ]
+:ambush:00000000:804C:00000099:FFFFFFFF:Infinite Credits
+:ambush:00000000:8434:00000000:FFFFFFFF:Infinite Time
+:ambush:00000000:844F:00000030:FFFFFFFF:Infinite Fuel
+:ambush:20800000:1993:000000C9:FFFFFFFF:Invincibility
+:ambush:20810000:4AA0:00000018:FFFFFFFF:Invincibility (2/5):1st = Object, 2nd = Course out (Side)
+:ambush:20810000:4F50:00000018:FFFFFFFF:Invincibility (3/5):Course out (Front)
+:ambush:20910000:7C9F:00001B18:FFFFFFFF:Invincibility (4/5):Fail of landing
+:ambush:20810000:7CD1:00000000:FFFFFFFF:Invincibility (5/5):Fail of landing out of course
+:ambush:20800000:4AB9:00000018:FFFFFFFF:No Speed Down Out of Course
+:ambush:00000000:8049:0000000A:0000000A:Rapid Fire
+:ambush:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
+:ambush:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
+
+; [ Ambush (hack?) ]
+:ambushh:00000000:804C:00000099:FFFFFFFF:Infinite Credits
+:ambushh:00000000:8434:00000000:FFFFFFFF:Infinite Time
+:ambushh:00000000:844F:00000030:FFFFFFFF:Infinite Fuel
+:ambushh:20800000:19B7:000000C9:FFFFFFFF:Invincibility
+:ambushh:20810000:4AA6:00000018:FFFFFFFF:Invincibility (2/4):1st = Object, 2nd = Course out (Side)
+:ambushh:20810000:4F56:00000018:FFFFFFFF:Invincibility (3/4):Course out (Front)
+:ambushh:20910000:7A28:00001B18:FFFFFFFF:Invincibility (4/5):Fail of landing
+:ambushh:20810000:7A5A:00000000:FFFFFFFF:Invincibility (5/5):Fail of landing out of course
+:ambushh:20800000:4ABF:00000018:FFFFFFFF:No Speed Down Out of Course
+:ambushh:00000000:8049:0000000A:0000000A:Rapid Fire
+:ambushh:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
+:ambushh:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
+
+; [ Ambush (Volt Electronics) ]
+:ambushv:00000000:804C:00000099:FFFFFFFF:Infinite Credits
+:ambushv:00000000:8434:00000000:FFFFFFFF:Infinite Time
+:ambushv:00000000:844F:00000030:FFFFFFFF:Infinite Fuel
+:ambushv:20800000:1993:000000C9:FFFFFFFF:Invincibility
+:ambushv:20810000:4AA0:00000018:FFFFFFFF:Invincibility (2/5):1st = Object, 2nd = Course out (Side)
+:ambushv:20810000:4F50:00000018:FFFFFFFF:Invincibility (3/5):Course out (Front)
+:ambushv:20910000:7C9F:00001B18:FFFFFFFF:Invincibility (4/5):Fail of landing
+:ambushv:20810000:7CD1:00000000:FFFFFFFF:Invincibility (5/5):Fail of landing out of course
+:ambushv:20800000:4AB9:00000018:FFFFFFFF:No Speed Down Out of Course
+:ambushv:00000000:8049:0000000A:0000000A:Rapid Fire
+:ambushv:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
+:ambushv:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
+
 ; [ American Poker II (bootleg, set 2) ]
 :ampkr2b2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :ampkr2b2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -9647,48 +9689,6 @@
 :amazon:00000000:40CCD:0000000B:FFFFFFFF:Infinite Lives PL2
 :amazon:20900000:084DE:0000606A:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 :amazon:20910000:08554:00006054:FFFFFFFF:Skip RAM/ROM Check (2/2):1st = RAM Check, 2nd = ROM Check
-
-; [ Ambush ]
-:ambush:00000000:804C:00000099:FFFFFFFF:Infinite Credits
-:ambush:00000000:8434:00000000:FFFFFFFF:Infinite Time
-:ambush:00000000:844F:00000030:FFFFFFFF:Infinite Fuel
-:ambush:20800000:1993:000000C9:FFFFFFFF:Invincibility
-:ambush:20810000:4AA0:00000018:FFFFFFFF:Invincibility (2/5):1st = Object, 2nd = Course out (Side)
-:ambush:20810000:4F50:00000018:FFFFFFFF:Invincibility (3/5):Course out (Front)
-:ambush:20910000:7C9F:00001B18:FFFFFFFF:Invincibility (4/5):Fail of landing
-:ambush:20810000:7CD1:00000000:FFFFFFFF:Invincibility (5/5):Fail of landing out of course
-:ambush:20800000:4AB9:00000018:FFFFFFFF:No Speed Down Out of Course
-:ambush:00000000:8049:0000000A:0000000A:Rapid Fire
-:ambush:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
-:ambush:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
-
-; [ Ambush (Tecfri) ]
-:ambusht:00000000:804C:00000099:FFFFFFFF:Infinite Credits
-:ambusht:00000000:8434:00000000:FFFFFFFF:Infinite Time
-:ambusht:00000000:844F:00000030:FFFFFFFF:Infinite Fuel
-:ambusht:20800000:19B7:000000C9:FFFFFFFF:Invincibility
-:ambusht:20810000:4AA6:00000018:FFFFFFFF:Invincibility (2/4):1st = Object, 2nd = Course out (Side)
-:ambusht:20810000:4F56:00000018:FFFFFFFF:Invincibility (3/4):Course out (Front)
-:ambusht:20910000:7A28:00001B18:FFFFFFFF:Invincibility (4/5):Fail of landing
-:ambusht:20810000:7A5A:00000000:FFFFFFFF:Invincibility (5/5):Fail of landing out of course
-:ambusht:20800000:4ABF:00000018:FFFFFFFF:No Speed Down Out of Course
-:ambusht:00000000:8049:0000000A:0000000A:Rapid Fire
-:ambusht:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
-:ambusht:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
-
-; [ Ambush (Volt Elec co-ltd) ]
-:ambushv:00000000:804C:00000099:FFFFFFFF:Infinite Credits
-:ambushv:00000000:8434:00000000:FFFFFFFF:Infinite Time
-:ambushv:00000000:844F:00000030:FFFFFFFF:Infinite Fuel
-:ambushv:20800000:1993:000000C9:FFFFFFFF:Invincibility
-:ambushv:20810000:4AA0:00000018:FFFFFFFF:Invincibility (2/5):1st = Object, 2nd = Course out (Side)
-:ambushv:20810000:4F50:00000018:FFFFFFFF:Invincibility (3/5):Course out (Front)
-:ambushv:20910000:7C9F:00001B18:FFFFFFFF:Invincibility (4/5):Fail of landing
-:ambushv:20810000:7CD1:00000000:FFFFFFFF:Invincibility (5/5):Fail of landing out of course
-:ambushv:20800000:4AB9:00000018:FFFFFFFF:No Speed Down Out of Course
-:ambushv:00000000:8049:0000000A:0000000A:Rapid Fire
-:ambushv:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
-:ambushv:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ AmeriDarts (set 2) ]
 :amerdar2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -203659,7 +203659,7 @@
 ;alpine=alpinea
 ;altbeast6=altbeast=altbeast2=altbeastj=altbeastj1=altbeastj3=altbeast4
 ;amatelas~=amazon
-;ambush=ambusht
+;ambush=ambushj=ambushh
 ;amerdar2=amerdart (unchecked relationship)
 ;amidar=amidarb=amidaro=amidaru=amigo~=amidars
 ;ampoker2=ampkr2b3=ampkr2b2=pkrdewin (unchecked relationship)
