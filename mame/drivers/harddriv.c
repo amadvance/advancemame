@@ -2949,7 +2949,7 @@ ROM_START( strtdriv )
 ROM_END
 
 
-ROM_START( hdrivair )
+ROM_START( hdrivair0 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )		/* 2MB for 68000 code */
 	ROM_LOAD16_BYTE( "stesthi.bin", 0x000000, 0x20000, CRC(b4bfa451) SHA1(002a5d213ba8ec76ad83a87d76aefbd98b1e4c94) )
 	ROM_LOAD16_BYTE( "stestlo.bin", 0x000001, 0x20000, CRC(58758419) SHA1(7951d4c8cf0b28b4fac3fe172ea3bc56f61bd9ff) )
@@ -3001,7 +3001,7 @@ ROM_START( hdrivair )
 ROM_END
 
 
-ROM_START( hdrivaip )
+ROM_START( hdrivair )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )		/* 2MB for 68000 code */
 	ROM_LOAD16_BYTE( "stest.0h",    0x000000, 0x20000, CRC(bf4bb6a0) SHA1(e38ec5ce245f98bfe8084ba684bffc85dc19d3be) )
 	ROM_LOAD16_BYTE( "stest.0l",    0x000001, 0x20000, CRC(f462b511) SHA1(d88efb8cc30322a8332a1f50de775a204758e176) )
@@ -3686,5 +3686,5 @@ GAME( 1991, steeltap, steeltal, steeltal, steeltal, steeltap, ROT0, "Atari Games
 
 GAME( 1993, strtdriv, 0,        strtdriv, strtdriv, strtdriv, ROT0, "Atari Games", "Street Drivin' (prototype)", 0 )
 
-GAME( 1993, hdrivair, 0,        hdrivair, hdrivair, hdrivair, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype)", GAME_NO_SOUND )
-GAME( 1993, hdrivaip, hdrivair, hdrivair, hdrivair, hdrivaip, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, early rev)", GAME_NOT_WORKING | GAME_NO_SOUND )
+GAME( 1993, hdrivair, 0,        hdrivair, hdrivair, hdrivaip, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, rev 2.7)", GAME_NOT_WORKING | GAME_NO_SOUND )
+GAME( 1993, hdrivair0, hdrivair, hdrivair, hdrivair, hdrivair, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, rev 2.0)", GAME_NO_SOUND )

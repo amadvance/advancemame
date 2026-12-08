@@ -2459,6 +2459,21 @@
 :hbarrel:00000001:FF808D:00000000:FFFFFFFF:Get Normal Grenade Now! PL2
 :hbarrel:00000001:FF808D:00000001:FFFFFFFF:Get Red Grenade Now! PL2
 
+; [ Hard Drivin's Airborne (prototype, rev 2.7) ]
+:hdrivair:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:hdrivair:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Magic Worm (bootleg of Centipede, set 1) ]
 :magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -56345,36 +56360,6 @@
 :hcrashc:00000000:80C30:00000086:FFFFFFFF:Always Turbo Speed
 :hcrashc:00001301:80F32:00000005:FFFFFFFF:Select Starting Stage:Set on displayed "Press Down Gas Pedal" message after you've inserted a credit
 :hcrashc:00000000:80F95:00000002:FFFFFFFF:Sound Test Timer Stop:[PL1 Button 3] Next Code
-
-; [ Hard Drivin's Airborne (prototype, early rev) ]
-:hdrivaip:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:hdrivaip:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Hard Drivin's Airborne (prototype) ]
-:hdrivair:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:hdrivair:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Head On (2 players) ]
 :headon:00000000:E5BE:00000008:FFFFFFFF:Infinite Lives PL1
