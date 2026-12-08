@@ -4712,7 +4712,7 @@ const game_driver * const drivers[] =
 	DRIVER( robocopw )	/* (c) 1988 Data East Corporation (World) */
 	DRIVER( robocopj )	/* (c) 1988 Data East Corporation (Japan) */
 	DRIVER( robocopu )	/* (c) 1988 Data East USA (US) */
-	DRIVER( robocpu0 )	/* (c) 1988 Data East USA (US) */
+	DRIVER( robocopu0 )	/* (c) 1988 Data East USA (US) */
 	DRIVER( robocopb )	/* bootleg */
 	DRIVER( bandit )
 	DRIVER( hippodrm )	/* (c) 1989 Data East USA (US) */
