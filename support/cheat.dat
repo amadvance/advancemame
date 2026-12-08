@@ -181493,6 +181493,102 @@
 :tekken3b:00000001:21DF68:00000001:FFFFFFFF:Finish this Round Now!
 :tekken3b:00010001:21DF69:00000000:FFFFFFFF:Finish this Round Now! (2/2)
 
+; [ Tempest (rev 3, Revised Hardware) ]
+:tempest:00000000:0006:00000028:FFFFFFFF:Infinite Credits
+:tempest:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
+:tempest:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
+:tempest:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
+:tempest:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
+:tempest:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
+:tempest:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
+:tempest:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
+:tempest:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
+:tempest:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
+:tempest:00000301:0046:00000062:FFFFFFFF:Select current level PL1
+:tempest:00000303:0046:00000062:FFFFFFFF:Select next level PL1
+:tempest:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
+:tempest:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
+:tempest:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
+:tempest:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
+:tempest:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
+:tempest:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
+:tempest:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
+:tempest:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
+:tempest:00000301:0047:00000062:FFFFFFFF:Select current level PL2
+:tempest:00000303:0047:00000062:FFFFFFFF:Select next level PL2
+
+; [ Tempest (rev 1) ]
+:tempest1:00000000:0006:00000028:FFFFFFFF:Infinite Credits
+:tempest1:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
+:tempest1:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
+:tempest1:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
+:tempest1:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
+:tempest1:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
+:tempest1:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
+:tempest1:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
+:tempest1:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
+:tempest1:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
+:tempest1:00000301:0046:00000062:FFFFFFFF:Select current level PL1
+:tempest1:00000303:0046:00000062:FFFFFFFF:Select next level PL1
+:tempest1:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
+:tempest1:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
+:tempest1:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
+:tempest1:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
+:tempest1:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
+:tempest1:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
+:tempest1:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
+:tempest1:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
+:tempest1:00000301:0047:00000062:FFFFFFFF:Select current level PL2
+:tempest1:00000303:0047:00000062:FFFFFFFF:Select next level PL2
+
+; [ Tempest (rev 2) ]
+:tempest2:00000000:0006:00000028:FFFFFFFF:Infinite Credits
+:tempest2:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
+:tempest2:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
+:tempest2:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
+:tempest2:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
+:tempest2:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
+:tempest2:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
+:tempest2:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
+:tempest2:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
+:tempest2:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
+:tempest2:00000301:0046:00000062:FFFFFFFF:Select current level PL1
+:tempest2:00000303:0046:00000062:FFFFFFFF:Select next level PL1
+:tempest2:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
+:tempest2:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
+:tempest2:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
+:tempest2:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
+:tempest2:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
+:tempest2:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
+:tempest2:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
+:tempest2:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
+:tempest2:00000301:0047:00000062:FFFFFFFF:Select current level PL2
+:tempest2:00000303:0047:00000062:FFFFFFFF:Select next level PL2
+
+; [ Tempest Tubes ]
+:temptube:00000000:0006:00000028:FFFFFFFF:Infinite Credits
+:temptube:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
+:temptube:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
+:temptube:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
+:temptube:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
+:temptube:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
+:temptube:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
+:temptube:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
+:temptube:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
+:temptube:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
+:temptube:00000301:0046:00000062:FFFFFFFF:Select current level PL1
+:temptube:00000303:0046:00000062:FFFFFFFF:Select next level PL1
+:temptube:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
+:temptube:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
+:temptube:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
+:temptube:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
+:temptube:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
+:temptube:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
+:temptube:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
+:temptube:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
+:temptube:00000301:0047:00000062:FFFFFFFF:Select current level PL2
+:temptube:00000303:0047:00000062:FFFFFFFF:Select next level PL2
+
 ; [ Terminator 2 - Judgment Day (rev LA4 08/03/92) ]
 :term2:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
 :term2:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
@@ -182342,126 +182438,6 @@
 :telmahjn:60000000:0000:00000000:00000000:[ 36h   Green "dragon"               ]
 :telmahjn:60000000:0000:00000000:00000000:[ 37h   Red   "dragon"               ]
 :telmahjn:60000000:0000:00000000:00000000:[ 3Fh   - no tile -                  ]
-
-; [ Tempest (rev 3) ]
-:tempest:00000000:0006:00000028:FFFFFFFF:Infinite Credits
-:tempest:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
-:tempest:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
-:tempest:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
-:tempest:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
-:tempest:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
-:tempest:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
-:tempest:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
-:tempest:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
-:tempest:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
-:tempest:00000301:0046:00000062:FFFFFFFF:Select current level PL1
-:tempest:00000303:0046:00000062:FFFFFFFF:Select next level PL1
-:tempest:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
-:tempest:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
-:tempest:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
-:tempest:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
-:tempest:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
-:tempest:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
-:tempest:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
-:tempest:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
-:tempest:00000301:0047:00000062:FFFFFFFF:Select current level PL2
-:tempest:00000303:0047:00000062:FFFFFFFF:Select next level PL2
-
-; [ Tempest (rev 1) ]
-:tempest1:00000000:0006:00000028:FFFFFFFF:Infinite Credits
-:tempest1:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
-:tempest1:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
-:tempest1:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
-:tempest1:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
-:tempest1:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
-:tempest1:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
-:tempest1:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
-:tempest1:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
-:tempest1:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
-:tempest1:00000301:0046:00000062:FFFFFFFF:Select current level PL1
-:tempest1:00000303:0046:00000062:FFFFFFFF:Select next level PL1
-:tempest1:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
-:tempest1:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
-:tempest1:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
-:tempest1:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
-:tempest1:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
-:tempest1:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
-:tempest1:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
-:tempest1:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
-:tempest1:00000301:0047:00000062:FFFFFFFF:Select current level PL2
-:tempest1:00000303:0047:00000062:FFFFFFFF:Select next level PL2
-
-; [ Tempest (rev 2) ]
-:tempest2:00000000:0006:00000028:FFFFFFFF:Infinite Credits
-:tempest2:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
-:tempest2:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
-:tempest2:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
-:tempest2:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
-:tempest2:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
-:tempest2:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
-:tempest2:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
-:tempest2:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
-:tempest2:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
-:tempest2:00000301:0046:00000062:FFFFFFFF:Select current level PL1
-:tempest2:00000303:0046:00000062:FFFFFFFF:Select next level PL1
-:tempest2:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
-:tempest2:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
-:tempest2:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
-:tempest2:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
-:tempest2:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
-:tempest2:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
-:tempest2:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
-:tempest2:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
-:tempest2:00000301:0047:00000062:FFFFFFFF:Select current level PL2
-:tempest2:00000303:0047:00000062:FFFFFFFF:Select next level PL2
-
-; [ Tempest (rev ?) ]
-:tempest3:00000000:0006:00000028:FFFFFFFF:Infinite Credits
-:tempest3:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
-:tempest3:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
-:tempest3:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
-:tempest3:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
-:tempest3:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
-:tempest3:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
-:tempest3:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
-:tempest3:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
-:tempest3:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
-:tempest3:00000301:0046:00000062:FFFFFFFF:Select current level PL1
-:tempest3:00000303:0046:00000062:FFFFFFFF:Select next level PL1
-:tempest3:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
-:tempest3:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
-:tempest3:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
-:tempest3:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
-:tempest3:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
-:tempest3:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
-:tempest3:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
-:tempest3:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
-:tempest3:00000301:0047:00000062:FFFFFFFF:Select current level PL2
-:tempest3:00000303:0047:00000062:FFFFFFFF:Select next level PL2
-
-; [ Tempest Tubes ]
-:temptube:00000000:0006:00000028:FFFFFFFF:Infinite Credits
-:temptube:00000022:03AA:00000000:FFFFFFFF:Super Zapper Recharge
-:temptube:00000000:0048:00000006:FFFFFFFF:Infinite Lives PL1
-:temptube:00000001:0046:00000000:FFFFFFFF:Goto the Blue Circle PL1
-:temptube:00000001:0046:00000010:FFFFFFFF:Goto the Red Circle PL1
-:temptube:00000001:0046:00000020:FFFFFFFF:Goto the Yellow Circle PL1
-:temptube:00000001:0046:00000030:FFFFFFFF:Goto the Cyan Circle PL1
-:temptube:00000001:0046:00000040:FFFFFFFF:Goto the Invisible Circle PL1
-:temptube:00000001:0046:00000050:FFFFFFFF:Goto the Green Circle PL1
-:temptube:00000001:0046:00000062:FFFFFFFF:Goto the Green Random PL1
-:temptube:00000301:0046:00000062:FFFFFFFF:Select current level PL1
-:temptube:00000303:0046:00000062:FFFFFFFF:Select next level PL1
-:temptube:00000000:0049:00000006:FFFFFFFF:Infinite Lives PL2
-:temptube:00000001:0047:00000000:FFFFFFFF:Goto the Blue Circle PL2
-:temptube:00000001:0047:00000010:FFFFFFFF:Goto the Red Circle PL2
-:temptube:00000001:0047:00000020:FFFFFFFF:Goto the Yellow Circle PL2
-:temptube:00000001:0047:00000030:FFFFFFFF:Goto the Cyan Circle PL2
-:temptube:00000001:0047:00000040:FFFFFFFF:Goto the Invisible Circle PL2
-:temptube:00000001:0047:00000050:FFFFFFFF:Goto the Green Circle PL2
-:temptube:00000001:0047:00000062:FFFFFFFF:Goto the Green Random PL2
-:temptube:00000301:0047:00000062:FFFFFFFF:Select current level PL2
-:temptube:00000303:0047:00000062:FFFFFFFF:Select next level PL2
 
 ; [ Tengai / Sengoku Blade: Sengoku Ace Episode II ]
 :tengai:00800000:FF8627:00000003:FFFFFFFF:Unlock Secret Character:Move cursor to "?" on character selection screen
@@ -204619,7 +204595,7 @@
 ;tekken3~tekken3je1~tekken3a~tekken3b (tekken3a & tekken3b only have time cheats at the moment)
 ;tekken=tekkenac~(tekkenb=tekkenjb)
 ;tektagt=tektagta~(tektagtb=tektagtc)
-;tempest=tempest1=tempest2=tempest3=temptube
+;tempest=tempest3=tempest1=tempest2=temptube
 ;tenkomoj=tenkomor
 ;teplus2j=tetrisp2
 ;term2=term2la3=term2la1=term2la2
