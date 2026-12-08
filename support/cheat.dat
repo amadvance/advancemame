@@ -180820,7 +180820,7 @@
 :tankbust:00000000:F293:00000006:FFFFFFFF:Infinite Lives PL1
 :tankbust:00000000:F2C3:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Tank Force (US) ]
+; [ Tank Force (US, 2 Players) ]
 :tankfrce:00000000:02E2:00000001:FFFFFFFF:Freeze All Enemy Tanks
 :tankfrce:00010000:02E4:00000001:FFFFFFFF:Freeze All Enemy Tanks (2/2)
 :tankfrce:00000000:02E7:00000065:FFFFFFFF:Invincible Command
@@ -180882,65 +180882,65 @@
 :tankfrce:00000303:027B:00000023:FFFFFFFF:Select next round
 
 ; [ Tank Force (Japan) ]
-:tankfrcj:00000000:02E2:00000001:FFFFFFFF:Freeze All Enemy Tanks
-:tankfrcj:00010000:02E4:00000001:FFFFFFFF:Freeze All Enemy Tanks (2/2)
-:tankfrcj:00000000:02E7:00000065:FFFFFFFF:Invincible Command
-:tankfrcj:00010000:7CD0:00000014:FFFFFFFF:Invincible Command (2/9)
-:tankfrcj:00010000:7CD4:00000014:FFFFFFFF:Invincible Command (3/9)
-:tankfrcj:00010000:7CD8:00000014:FFFFFFFF:Invincible Command (4/9)
-:tankfrcj:00010000:7CDC:00000014:FFFFFFFF:Invincible Command (5/9)
-:tankfrcj:00010000:7D60:00000014:FFFFFFFF:Invincible Command (6/9)
-:tankfrcj:00010000:7D6C:00000014:FFFFFFFF:Invincible Command (7/9)
-:tankfrcj:00010000:7DF0:00000014:FFFFFFFF:Invincible Command (8/9)
-:tankfrcj:00010000:7DFC:00000014:FFFFFFFF:Invincible Command (9/9)
-:tankfrcj:00100000:027C:00004500:FFFFFFFF:Air Strike Never Happens:The air strike kills you, so you don't want it.
-:tankfrcj:00100001:027C:00000000:FFFFFFFF:Air Strike Now!
-:tankfrcj:00000000:0297:00000087:FFFFFFFF:Infinite Lives PL1
-:tankfrcj:00000000:43A3:0000007B:FFFFFFFF:Invincibility PL1
-:tankfrcj:00010000:43A6:0000007B:FFFFFFFF:Invincibility PL1 (2/2)
-:tankfrcj:00000000:43B6:00000008:FFFFFFFF:Infinite Time PL1
-:tankfrcj:00010000:43B7:00000000:FFFFFFFF:Infinite Time PL1 (2/2)
-:tankfrcj:00000000:439A:0000000F:FFFFFFFF:Max Shot Power PL1
-:tankfrcj:00000000:438A:00000001:FFFFFFFF:Always Low Speed Tank PL1:Normal Tank Speed
-:tankfrcj:00000000:438A:00000002:FFFFFFFF:Always Mid Speed Tank PL1
-:tankfrcj:00000000:438A:00000003:FFFFFFFF:Always Top Speed Tank PL1
-:tankfrcj:00000001:438A:00000001:FFFFFFFF:Get Low Speed Tank Now! PL1:Normal Tank Speed
-:tankfrcj:00000001:438A:00000002:FFFFFFFF:Get Mid Speed Tank Now!PL1
-:tankfrcj:00000001:438A:00000003:FFFFFFFF:Get Top Speed Tank Now!PL1
-:tankfrcj:00000001:43B2:00000000:FFFFFFFF:Get Normal Tank Now! PL1
-:tankfrcj:00000001:43B2:00000001:FFFFFFFF:Get Normal+ Tank Now! PL1:Normal + better ammo
-:tankfrcj:00000001:43B2:00000002:FFFFFFFF:Get 4 Way Tank Now! PL1
-:tankfrcj:00000001:43B2:00000003:FFFFFFFF:Get Heavy Tank Now! PL1
-:tankfrcj:00000001:43B2:00000004:FFFFFFFF:Get Twin Tank Now! PL1
-:tankfrcj:00000001:43B2:00000005:FFFFFFFF:Get Wave Tank Now! PL1
-:tankfrcj:00000001:43B2:00000006:FFFFFFFF:Get Small Tank Now! PL1
-:tankfrcj:00000001:43B2:00000007:FFFFFFFF:Get Small+ Tank Now! PL1:Small + better ammo
-:tankfrcj:00000000:0298:00000087:FFFFFFFF:Infinite Lives PL2
-:tankfrcj:00000000:4323:0000007B:FFFFFFFF:Invincibility PL2
-:tankfrcj:00010000:4326:0000007B:FFFFFFFF:Invincibility PL2 (2/2)
-:tankfrcj:00000000:4336:00000008:FFFFFFFF:Infinite Time PL2
-:tankfrcj:00010000:4337:00000000:FFFFFFFF:Infinite Time PL2 (2/2)
-:tankfrcj:00000000:431A:0000000F:FFFFFFFF:Max Shot Power PL2
-:tankfrcj:00000000:430A:00000001:FFFFFFFF:Always Low Speed Tank PL2:Normal Tank Speed
-:tankfrcj:00000000:430A:00000002:FFFFFFFF:Always Mid Speed Tank PL2
-:tankfrcj:00000000:430A:00000003:FFFFFFFF:Always Top Speed Tank PL2
-:tankfrcj:00000001:430A:00000001:FFFFFFFF:Get Low Speed Tank Now! PL2:Normal Tank Speed
-:tankfrcj:00000001:430A:00000002:FFFFFFFF:Get Mid Speed Tank Now! PL2
-:tankfrcj:00000001:430A:00000003:FFFFFFFF:Get Top Speed Tank Now! PL2
-:tankfrcj:00000001:4332:00000000:FFFFFFFF:Get Normal Tank Now! PL2
-:tankfrcj:00000001:4332:00000001:FFFFFFFF:Get Normal+ Tank Now! PL2:Normal + better ammo
-:tankfrcj:00000001:4332:00000002:FFFFFFFF:Get 4 Way Tank Now! PL2
-:tankfrcj:00000001:4332:00000003:FFFFFFFF:Get Heavy Tank Now! PL2
-:tankfrcj:00000001:4332:00000004:FFFFFFFF:Get Twin Tank Now! PL2
-:tankfrcj:00000001:4332:00000005:FFFFFFFF:Get Wave Tank Now! PL2
-:tankfrcj:00000001:4332:00000006:FFFFFFFF:Get Small Tank Now! PL2
-:tankfrcj:00000001:4332:00000007:FFFFFFFF:Get Small+ Tank Now! PL2:Small + better ammo
-:tankfrcj:60000000:0000:00000000:00000000:[You should enable this     ]
-:tankfrcj:60000000:0000:00000000:00000000:[Select starting round cheat]
-:tankfrcj:60000000:0000:00000000:00000000:[on the game countdown      ]
-:tankfrcj:60000000:0000:00000000:00000000:[screen for it to work      ]
-:tankfrcj:00000301:027B:00000023:FFFFFFFF:Select starting round
-:tankfrcj:00000303:027B:00000023:FFFFFFFF:Select next round
+:tankfrcej:00000000:02E2:00000001:FFFFFFFF:Freeze All Enemy Tanks
+:tankfrcej:00010000:02E4:00000001:FFFFFFFF:Freeze All Enemy Tanks (2/2)
+:tankfrcej:00000000:02E7:00000065:FFFFFFFF:Invincible Command
+:tankfrcej:00010000:7CD0:00000014:FFFFFFFF:Invincible Command (2/9)
+:tankfrcej:00010000:7CD4:00000014:FFFFFFFF:Invincible Command (3/9)
+:tankfrcej:00010000:7CD8:00000014:FFFFFFFF:Invincible Command (4/9)
+:tankfrcej:00010000:7CDC:00000014:FFFFFFFF:Invincible Command (5/9)
+:tankfrcej:00010000:7D60:00000014:FFFFFFFF:Invincible Command (6/9)
+:tankfrcej:00010000:7D6C:00000014:FFFFFFFF:Invincible Command (7/9)
+:tankfrcej:00010000:7DF0:00000014:FFFFFFFF:Invincible Command (8/9)
+:tankfrcej:00010000:7DFC:00000014:FFFFFFFF:Invincible Command (9/9)
+:tankfrcej:00100000:027C:00004500:FFFFFFFF:Air Strike Never Happens:The air strike kills you, so you don't want it.
+:tankfrcej:00100001:027C:00000000:FFFFFFFF:Air Strike Now!
+:tankfrcej:00000000:0297:00000087:FFFFFFFF:Infinite Lives PL1
+:tankfrcej:00000000:43A3:0000007B:FFFFFFFF:Invincibility PL1
+:tankfrcej:00010000:43A6:0000007B:FFFFFFFF:Invincibility PL1 (2/2)
+:tankfrcej:00000000:43B6:00000008:FFFFFFFF:Infinite Time PL1
+:tankfrcej:00010000:43B7:00000000:FFFFFFFF:Infinite Time PL1 (2/2)
+:tankfrcej:00000000:439A:0000000F:FFFFFFFF:Max Shot Power PL1
+:tankfrcej:00000000:438A:00000001:FFFFFFFF:Always Low Speed Tank PL1:Normal Tank Speed
+:tankfrcej:00000000:438A:00000002:FFFFFFFF:Always Mid Speed Tank PL1
+:tankfrcej:00000000:438A:00000003:FFFFFFFF:Always Top Speed Tank PL1
+:tankfrcej:00000001:438A:00000001:FFFFFFFF:Get Low Speed Tank Now! PL1:Normal Tank Speed
+:tankfrcej:00000001:438A:00000002:FFFFFFFF:Get Mid Speed Tank Now!PL1
+:tankfrcej:00000001:438A:00000003:FFFFFFFF:Get Top Speed Tank Now!PL1
+:tankfrcej:00000001:43B2:00000000:FFFFFFFF:Get Normal Tank Now! PL1
+:tankfrcej:00000001:43B2:00000001:FFFFFFFF:Get Normal+ Tank Now! PL1:Normal + better ammo
+:tankfrcej:00000001:43B2:00000002:FFFFFFFF:Get 4 Way Tank Now! PL1
+:tankfrcej:00000001:43B2:00000003:FFFFFFFF:Get Heavy Tank Now! PL1
+:tankfrcej:00000001:43B2:00000004:FFFFFFFF:Get Twin Tank Now! PL1
+:tankfrcej:00000001:43B2:00000005:FFFFFFFF:Get Wave Tank Now! PL1
+:tankfrcej:00000001:43B2:00000006:FFFFFFFF:Get Small Tank Now! PL1
+:tankfrcej:00000001:43B2:00000007:FFFFFFFF:Get Small+ Tank Now! PL1:Small + better ammo
+:tankfrcej:00000000:0298:00000087:FFFFFFFF:Infinite Lives PL2
+:tankfrcej:00000000:4323:0000007B:FFFFFFFF:Invincibility PL2
+:tankfrcej:00010000:4326:0000007B:FFFFFFFF:Invincibility PL2 (2/2)
+:tankfrcej:00000000:4336:00000008:FFFFFFFF:Infinite Time PL2
+:tankfrcej:00010000:4337:00000000:FFFFFFFF:Infinite Time PL2 (2/2)
+:tankfrcej:00000000:431A:0000000F:FFFFFFFF:Max Shot Power PL2
+:tankfrcej:00000000:430A:00000001:FFFFFFFF:Always Low Speed Tank PL2:Normal Tank Speed
+:tankfrcej:00000000:430A:00000002:FFFFFFFF:Always Mid Speed Tank PL2
+:tankfrcej:00000000:430A:00000003:FFFFFFFF:Always Top Speed Tank PL2
+:tankfrcej:00000001:430A:00000001:FFFFFFFF:Get Low Speed Tank Now! PL2:Normal Tank Speed
+:tankfrcej:00000001:430A:00000002:FFFFFFFF:Get Mid Speed Tank Now! PL2
+:tankfrcej:00000001:430A:00000003:FFFFFFFF:Get Top Speed Tank Now! PL2
+:tankfrcej:00000001:4332:00000000:FFFFFFFF:Get Normal Tank Now! PL2
+:tankfrcej:00000001:4332:00000001:FFFFFFFF:Get Normal+ Tank Now! PL2:Normal + better ammo
+:tankfrcej:00000001:4332:00000002:FFFFFFFF:Get 4 Way Tank Now! PL2
+:tankfrcej:00000001:4332:00000003:FFFFFFFF:Get Heavy Tank Now! PL2
+:tankfrcej:00000001:4332:00000004:FFFFFFFF:Get Twin Tank Now! PL2
+:tankfrcej:00000001:4332:00000005:FFFFFFFF:Get Wave Tank Now! PL2
+:tankfrcej:00000001:4332:00000006:FFFFFFFF:Get Small Tank Now! PL2
+:tankfrcej:00000001:4332:00000007:FFFFFFFF:Get Small+ Tank Now! PL2:Small + better ammo
+:tankfrcej:60000000:0000:00000000:00000000:[You should enable this     ]
+:tankfrcej:60000000:0000:00000000:00000000:[Select starting round cheat]
+:tankfrcej:60000000:0000:00000000:00000000:[on the game countdown      ]
+:tankfrcej:60000000:0000:00000000:00000000:[screen for it to work      ]
+:tankfrcej:00000301:027B:00000023:FFFFFFFF:Select starting round
+:tankfrcej:00000303:027B:00000023:FFFFFFFF:Select next round
 
 ; [ Puzzle & Action: Tant-R (Japan) ]
 :tantr:00000000:FFFC18:00000009:FFFFFFFF:Infinite Credits
@@ -204490,7 +204490,7 @@
 ;swtrilgya=swtrilgy    (unchecked relationship)
 ;szaxxon~zaxxon=zaxxon2=zaxxonb
 ;tank8=tank8a=tank8b=tank8c=tank8d (tank8a tank8b & tank8d are untested)
-;tankfrce=tankfrcj
+;tankfrce=tankfrcej
 ;taotaida~taotaido
 ;tattass=tattasso=tattassa
 ;tazmani2=tazmania=tazzmang
