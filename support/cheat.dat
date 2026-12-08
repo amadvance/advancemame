@@ -182090,6 +182090,48 @@
 :techromnu:00000001:0005EE95:0000000C:FFFFFFFF:Play as Goldibus (1st) Now! PL2:Set on character selection screen
 :techromnu:00000001:0005EE95:0000000D:FFFFFFFF:Play as Goldibus (2nd) Now! PL2:Set on character selection screen
 
+; [ Tron (8/9) ]
+:tron:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
+:tron:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
+:tron:20800000:542F:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
+:tron:20800000:473B:00000018:FFFFFFFF:Invincibility TANK Game
+:tron:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
+:tron:20800000:68C1:000000C9:FFFFFFFF:Invincibility Circle Game
+:tron:20800000:3471:00000011:FFFFFFFF:Invincibility MCP Game
+:tron:20810000:346A:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
+:tron:00000000:C422:00000001:FFFFFFFF:Start on Level 2
+:tron:00000000:C422:00000002:FFFFFFFF:Start on Level 3
+:tron:00000000:C422:00000003:FFFFFFFF:Start on Level 4
+:tron:00000000:C422:00000004:FFFFFFFF:Start on Level 5
+
+; [ Tron (6/17) ]
+:tron3:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
+:tron3:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
+:tron3:20800000:542B:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
+:tron3:20800000:4710:00000018:FFFFFFFF:Invincibility TANK Game
+:tron3:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
+:tron3:20800000:68C1:000000C9:FFFFFFFF:Invincibility Circle Game
+:tron3:20800000:346B:00000011:FFFFFFFF:Invincibility MCP Game
+:tron3:20810000:3464:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
+:tron3:00000000:C422:00000001:FFFFFFFF:Start on Level 2
+:tron3:00000000:C422:00000002:FFFFFFFF:Start on Level 3
+:tron3:00000000:C422:00000003:FFFFFFFF:Start on Level 4
+:tron3:00000000:C422:00000004:FFFFFFFF:Start on Level 5
+
+; [ Tron (6/15) ]
+:tron4:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
+:tron4:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
+:tron4:20800000:542B:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
+:tron4:20800000:4710:00000018:FFFFFFFF:Invincibility TANK Game
+:tron4:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
+:tron4:20800000:68B3:000000C9:FFFFFFFF:Invincibility Circle Game
+:tron4:20800000:346B:00000011:FFFFFFFF:Invincibility MCP Game
+:tron4:20810000:3464:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
+:tron4:00000000:C422:00000001:FFFFFFFF:Start on Level 2
+:tron4:00000000:C422:00000002:FFFFFFFF:Start on Level 3
+:tron4:00000000:C422:00000003:FFFFFFFF:Start on Level 4
+:tron4:00000000:C422:00000004:FFFFFFFF:Start on Level 5
+
 ; [ Tecmo World Cup Millennium (JAPAN) ]
 :twcupmil:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :twcupmil:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -186898,62 +186940,6 @@
 :trojanr:00000000:CDA0:00000099:FFFFFFFF:Infinite Lives
 :trojanr:00000000:C078:00000000:FFFFFFFF:Infinite Energy
 :trojanr:00000000:C079:00000099:FFFFFFFF:Infinite Time
-
-; [ Tron (set 1) ]
-:tron:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
-:tron:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
-:tron:20800000:542F:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
-:tron:20800000:473B:00000018:FFFFFFFF:Invincibility TANK Game
-:tron:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
-:tron:20800000:68C1:000000C9:FFFFFFFF:Invincibility Circle Game
-:tron:20800000:3471:00000011:FFFFFFFF:Invincibility MCP Game
-:tron:20810000:346A:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
-:tron:00000000:C422:00000001:FFFFFFFF:Start on Level 2
-:tron:00000000:C422:00000002:FFFFFFFF:Start on Level 3
-:tron:00000000:C422:00000003:FFFFFFFF:Start on Level 4
-:tron:00000000:C422:00000004:FFFFFFFF:Start on Level 5
-
-; [ Tron (set 2) ]
-:tron2:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
-:tron2:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
-:tron2:20800000:542F:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
-:tron2:20800000:473B:00000018:FFFFFFFF:Invincibility TANK Game
-:tron2:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
-:tron2:20800000:68C1:000000C9:FFFFFFFF:Invincibility Circle Game
-:tron2:20800000:3471:00000011:FFFFFFFF:Invincibility MCP Game
-:tron2:20810000:346A:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
-:tron2:00000000:C422:00000001:FFFFFFFF:Start on Level 2
-:tron2:00000000:C422:00000002:FFFFFFFF:Start on Level 3
-:tron2:00000000:C422:00000003:FFFFFFFF:Start on Level 4
-:tron2:00000000:C422:00000004:FFFFFFFF:Start on Level 5
-
-; [ Tron (set 3) ]
-:tron3:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
-:tron3:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
-:tron3:20800000:542B:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
-:tron3:20800000:4710:00000018:FFFFFFFF:Invincibility TANK Game
-:tron3:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
-:tron3:20800000:68C1:000000C9:FFFFFFFF:Invincibility Circle Game
-:tron3:20800000:346B:00000011:FFFFFFFF:Invincibility MCP Game
-:tron3:20810000:3464:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
-:tron3:00000000:C422:00000001:FFFFFFFF:Start on Level 2
-:tron3:00000000:C422:00000002:FFFFFFFF:Start on Level 3
-:tron3:00000000:C422:00000003:FFFFFFFF:Start on Level 4
-:tron3:00000000:C422:00000004:FFFFFFFF:Start on Level 5
-
-; [ Tron (set 4) ]
-:tron4:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
-:tron4:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
-:tron4:20800000:542B:00000000:FFFFFFFF:Invincibility Light Cycle Game:Try not to go off-screen as it may have strange effects
-:tron4:20800000:4710:00000018:FFFFFFFF:Invincibility TANK Game
-:tron4:20810000:3F91:00000018:FFFFFFFF:Invincibility TANK Game (2/2):Part 1 takes care of bullets, Part 2 does Tank to Tank collisions
-:tron4:20800000:68B3:000000C9:FFFFFFFF:Invincibility Circle Game
-:tron4:20800000:346B:00000011:FFFFFFFF:Invincibility MCP Game
-:tron4:20810000:3464:00000018:FFFFFFFF:Invincibility MCP Game (2/2):Part 1 takes care of first collision, Part 2 does later collisions
-:tron4:00000000:C422:00000001:FFFFFFFF:Start on Level 2
-:tron4:00000000:C422:00000002:FFFFFFFF:Start on Level 3
-:tron4:00000000:C422:00000003:FFFFFFFF:Start on Level 4
-:tron4:00000000:C422:00000004:FFFFFFFF:Start on Level 5
 
 ; [ Top Ranking Stars (Ver 2.1O 1993/05/21) (New Version) ]
 :trstar:00000000:413000:00000009:FFFFFFFF:Infinite Credits
