@@ -2391,7 +2391,8 @@ const game_driver * const drivers[] =
 	/* Cave games */
 	/* Cave was formed in 1994 from the ruins of Toaplan, like Raizing was. */
 	DRIVER( pwrinst2 )	/* (c) 1994 Atlus */
-	DRIVER( pwrins2j )	/* (c) 1994 Atlus */
+	DRIVER( pwrinst2a )	/* (c) 1994 Atlus */
+	DRIVER( pwrinst2j )	/* (c) 1994 Atlus */
 	DRIVER( plegends )	/* (c) 1994 Atlus */
 	DRIVER( plegendj )	/* (c) 1994 Atlus */
 	DRIVER( mazinger )	/* (c) 1994 Banpresto (country is in EEPROM) */

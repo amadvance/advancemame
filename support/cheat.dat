@@ -6117,6 +6117,58 @@
 :primrage20:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
 :primrage20:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
 
+; [ Power Instinct 2 (US, Ver. 94.04.08, set 1) ]
+:pwrinst2:00000000:400344:00000099:FFFFFFFF:Infinite Time
+:pwrinst2:00000001:400344:00000000:FFFFFFFF:Finish this Round Now!
+:pwrinst2:00000000:40FE48:00000099:FFFFFFFF:Infinite Credits PL1
+:pwrinst2:00010000:40FF90:00000002:FFFFFFFF:Infinite Credits PL1 (2/2)
+:pwrinst2:00000000:40079D:000000E0:FFFFFFFF:Infinite Energy PL1:The energy displayed is incorrect so don't worry you do have infinite energy
+:pwrinst2:00000001:40079D:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pwrinst2:00000000:40FE03:00000000:00000010:Rapid Fire - Weak Punch PL1:Turn it OFF on the name entry screen
+:pwrinst2:00000000:40FE03:00000000:00000020:Rapid Fire - Weak Kick PL1:Turn it OFF on the name entry screen
+:pwrinst2:00000000:40FE03:00000000:00000040:Rapid Fire - Strong Punch PL1:Turn it OFF on the name entry screen
+:pwrinst2:00000000:40FE03:00000000:00000080:Rapid Fire - Strong Kick PL1:Turn it OFF on the name entry screen
+:pwrinst2:62000000:000000:00000000:00000000:Special Attack is Always PL1
+:pwrinst2:00010000:4007A3:00000040:FFFFFFFF:Enabled
+:pwrinst2:00010000:4007A3:00000000:FFFFFFFF:Disabled
+:pwrinst2:00000000:40FE49:00000099:FFFFFFFF:Infinite Credits PL2
+:pwrinst2:00010000:40FF91:00000002:FFFFFFFF:Infinite Credits PL2 (2/2)
+:pwrinst2:00000000:400B9D:000000E0:FFFFFFFF:Infinite Energy PL2:The energy displayed is incorrect so don't worry you do have infinite energy
+:pwrinst2:00000001:400B9D:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pwrinst2:00000000:40FE13:00000000:00000010:Rapid Fire - Weak Punch PL2:Turn it OFF on the name entry screen
+:pwrinst2:00000000:40FE13:00000000:00000020:Rapid Fire - Weak Kick PL2:Turn it OFF on the name entry screen
+:pwrinst2:00000000:40FE13:00000000:00000040:Rapid Fire - Strong Punch PL2:Turn it OFF on the name entry screen
+:pwrinst2:00000000:40FE13:00000000:00000080:Rapid Fire - Strong Kick PL2:Turn it OFF on the name entry screen
+:pwrinst2:62000000:000000:00000000:00000000:Special Attack is Always PL2
+:pwrinst2:00010000:400BA3:00000040:FFFFFFFF:Enabled
+:pwrinst2:00010000:400BA3:00000000:FFFFFFFF:Disabled
+
+; [ Gouketsuji Ichizoku 2 (Japan, Ver. 94.04.08, set 1) ]
+:pwrinst2j:00000000:400344:00000099:FFFFFFFF:Infinite Time
+:pwrinst2j:00000001:400344:00000000:FFFFFFFF:Finish this Round Now!
+:pwrinst2j:00000000:40FE48:00000099:FFFFFFFF:Infinite Credits PL1
+:pwrinst2j:00010000:40FF90:00000002:FFFFFFFF:Infinite Credits PL1 (2/2)
+:pwrinst2j:00000000:40079D:000000E0:FFFFFFFF:Infinite Energy PL1:The energy displayed is incorrect so don't worry you do have infinite energy
+:pwrinst2j:00000001:40079D:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pwrinst2j:00000000:40FE03:00000000:00000010:Rapid Fire - Weak Punch PL1:Turn it OFF on the name entry screen
+:pwrinst2j:00000000:40FE03:00000000:00000020:Rapid Fire - Weak Kick PL1:Turn it OFF on the name entry screen
+:pwrinst2j:00000000:40FE03:00000000:00000040:Rapid Fire - Strong Punch PL1:Turn it OFF on the name entry screen
+:pwrinst2j:00000000:40FE03:00000000:00000080:Rapid Fire - Strong Kick PL1:Turn it OFF on the name entry screen
+:pwrinst2j:62000000:000000:00000000:00000000:Special Attack is Always PL1
+:pwrinst2j:00010000:4007A3:00000040:FFFFFFFF:Enabled
+:pwrinst2j:00010000:4007A3:00000000:FFFFFFFF:Disabled
+:pwrinst2j:00000000:40FE49:00000099:FFFFFFFF:Infinite Credits PL2
+:pwrinst2j:00010000:40FF91:00000002:FFFFFFFF:Infinite Credits PL2 (2/2)
+:pwrinst2j:00000000:400B9D:000000E0:FFFFFFFF:Infinite Energy PL2:The energy displayed is incorrect so don't worry you do have infinite energy
+:pwrinst2j:00000001:400B9D:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pwrinst2j:00000000:40FE13:00000000:00000010:Rapid Fire - Weak Punch PL2:Turn it OFF on the name entry screen
+:pwrinst2j:00000000:40FE13:00000000:00000020:Rapid Fire - Weak Kick PL2:Turn it OFF on the name entry screen
+:pwrinst2j:00000000:40FE13:00000000:00000040:Rapid Fire - Strong Punch PL2:Turn it OFF on the name entry screen
+:pwrinst2j:00000000:40FE13:00000000:00000080:Rapid Fire - Strong Kick PL2:Turn it OFF on the name entry screen
+:pwrinst2j:62000000:000000:00000000:00000000:Special Attack is Always PL2
+:pwrinst2j:00010000:400BA3:00000040:FFFFFFFF:Enabled
+:pwrinst2j:00010000:400BA3:00000000:FFFFFFFF:Disabled
+
 ; [ Quintoon (UK, Game Card 95-750-206) ]
 :quintoon:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :quintoon:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -137427,58 +137479,6 @@
 :pwrgoal:20800000:0FFFFF:00000002:FFFFFFFF:Region Switch = US
 :pwrgoal:20800000:0FFFFF:00000003:FFFFFFFF:Region Switch = World
 
-; [ Gouketsuji Ichizoku 2 (Japan) ]
-:pwrins2j:00000000:400344:00000099:FFFFFFFF:Infinite Time
-:pwrins2j:00000001:400344:00000000:FFFFFFFF:Finish this Round Now!
-:pwrins2j:00000000:40FE48:00000099:FFFFFFFF:Infinite Credits PL1
-:pwrins2j:00010000:40FF90:00000002:FFFFFFFF:Infinite Credits PL1 (2/2)
-:pwrins2j:00000000:40079D:000000E0:FFFFFFFF:Infinite Energy PL1:The energy displayed is incorrect so don't worry you do have infinite energy
-:pwrins2j:00000001:40079D:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pwrins2j:00000000:40FE03:00000000:00000010:Rapid Fire - Weak Punch PL1:Turn it OFF on the name entry screen
-:pwrins2j:00000000:40FE03:00000000:00000020:Rapid Fire - Weak Kick PL1:Turn it OFF on the name entry screen
-:pwrins2j:00000000:40FE03:00000000:00000040:Rapid Fire - Strong Punch PL1:Turn it OFF on the name entry screen
-:pwrins2j:00000000:40FE03:00000000:00000080:Rapid Fire - Strong Kick PL1:Turn it OFF on the name entry screen
-:pwrins2j:62000000:000000:00000000:00000000:Special Attack is Always PL1
-:pwrins2j:00010000:4007A3:00000040:FFFFFFFF:Enabled
-:pwrins2j:00010000:4007A3:00000000:FFFFFFFF:Disabled
-:pwrins2j:00000000:40FE49:00000099:FFFFFFFF:Infinite Credits PL2
-:pwrins2j:00010000:40FF91:00000002:FFFFFFFF:Infinite Credits PL2 (2/2)
-:pwrins2j:00000000:400B9D:000000E0:FFFFFFFF:Infinite Energy PL2:The energy displayed is incorrect so don't worry you do have infinite energy
-:pwrins2j:00000001:400B9D:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pwrins2j:00000000:40FE13:00000000:00000010:Rapid Fire - Weak Punch PL2:Turn it OFF on the name entry screen
-:pwrins2j:00000000:40FE13:00000000:00000020:Rapid Fire - Weak Kick PL2:Turn it OFF on the name entry screen
-:pwrins2j:00000000:40FE13:00000000:00000040:Rapid Fire - Strong Punch PL2:Turn it OFF on the name entry screen
-:pwrins2j:00000000:40FE13:00000000:00000080:Rapid Fire - Strong Kick PL2:Turn it OFF on the name entry screen
-:pwrins2j:62000000:000000:00000000:00000000:Special Attack is Always PL2
-:pwrins2j:00010000:400BA3:00000040:FFFFFFFF:Enabled
-:pwrins2j:00010000:400BA3:00000000:FFFFFFFF:Disabled
-
-; [ Power Instinct 2 (USA) ]
-:pwrinst2:00000000:400344:00000099:FFFFFFFF:Infinite Time
-:pwrinst2:00000001:400344:00000000:FFFFFFFF:Finish this Round Now!
-:pwrinst2:00000000:40FE48:00000099:FFFFFFFF:Infinite Credits PL1
-:pwrinst2:00010000:40FF90:00000002:FFFFFFFF:Infinite Credits PL1 (2/2)
-:pwrinst2:00000000:40079D:000000E0:FFFFFFFF:Infinite Energy PL1:The energy displayed is incorrect so don't worry you do have infinite energy
-:pwrinst2:00000001:40079D:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pwrinst2:00000000:40FE03:00000000:00000010:Rapid Fire - Weak Punch PL1:Turn it OFF on the name entry screen
-:pwrinst2:00000000:40FE03:00000000:00000020:Rapid Fire - Weak Kick PL1:Turn it OFF on the name entry screen
-:pwrinst2:00000000:40FE03:00000000:00000040:Rapid Fire - Strong Punch PL1:Turn it OFF on the name entry screen
-:pwrinst2:00000000:40FE03:00000000:00000080:Rapid Fire - Strong Kick PL1:Turn it OFF on the name entry screen
-:pwrinst2:62000000:000000:00000000:00000000:Special Attack is Always PL1
-:pwrinst2:00010000:4007A3:00000040:FFFFFFFF:Enabled
-:pwrinst2:00010000:4007A3:00000000:FFFFFFFF:Disabled
-:pwrinst2:00000000:40FE49:00000099:FFFFFFFF:Infinite Credits PL2
-:pwrinst2:00010000:40FF91:00000002:FFFFFFFF:Infinite Credits PL2 (2/2)
-:pwrinst2:00000000:400B9D:000000E0:FFFFFFFF:Infinite Energy PL2:The energy displayed is incorrect so don't worry you do have infinite energy
-:pwrinst2:00000001:400B9D:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pwrinst2:00000000:40FE13:00000000:00000010:Rapid Fire - Weak Punch PL2:Turn it OFF on the name entry screen
-:pwrinst2:00000000:40FE13:00000000:00000020:Rapid Fire - Weak Kick PL2:Turn it OFF on the name entry screen
-:pwrinst2:00000000:40FE13:00000000:00000040:Rapid Fire - Strong Punch PL2:Turn it OFF on the name entry screen
-:pwrinst2:00000000:40FE13:00000000:00000080:Rapid Fire - Strong Kick PL2:Turn it OFF on the name entry screen
-:pwrinst2:62000000:000000:00000000:00000000:Special Attack is Always PL2
-:pwrinst2:00010000:400BA3:00000040:FFFFFFFF:Enabled
-:pwrinst2:00010000:400BA3:00000000:FFFFFFFF:Disabled
-
 ; [ Pyramid (Dutch, Game Card 95-750-898) ]
 :pyramid:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :pyramid:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -204508,7 +204508,7 @@
 ;puzloopu~puzloopj~puzzloop
 ;puzzldpr=puzzledp
 ;puzznic=puzznicj
-;pwrins2j=pwrinst2
+;pwrinst2j=pwrinst2=pwrinst2a
 ;pyros=wardner=wardnerj
 ;qbert=qberta=qberttst
 ;qix=qixa=qixb~=qix2

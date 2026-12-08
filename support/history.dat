@@ -82565,7 +82565,7 @@ This game is also known as "The Hand".
 $end
 
 
-$info=pwrins2j,
+$info=pwrinst2j,
 $bio
 
 Gouketsuji Ichizoku 2 (c) 1994 Atlus.
@@ -162138,7 +162138,7 @@ Sega Mega Drive (1994)
 $end
 
 
-$info=pwrinst2,
+$info=pwrinst2,pwrinst2a,
 $bio
 
 Power Instinct 2 (c) 04/1994 Atlus.
