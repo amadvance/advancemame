@@ -178229,30 +178229,30 @@
 :streakng:00000000:41FF:00000001:FFFFFFFF:No Fatigue
 
 ; [ Street Smart (US version 1) ]
-:streets1:00000000:43E03:00000030:FFFFFFFF:Infinite Time
-:streets1:00000000:4004C:0000007A:FFFFFFFF:Infinite Lives PL1
-:streets1:00000000:40034:0000004B:FFFFFFFF:Infinite Energy PL1
-:streets1:00000000:40079:00000078:FFFFFFFF:Invincibility PL1
-:streets1:00000001:40269:00000000:FFFFFFFF:Kill PL1 Oppo with 1 Hit Now!
-:streets1:00000000:40269:00000000:FFFFFFFF:Always only 1 Hit on PL1 Oppo
-:streets1:00000000:4014C:0000007A:FFFFFFFF:Infinite Lives PL2
-:streets1:00000000:40134:0000004B:FFFFFFFF:Infinite Energy PL2
-:streets1:00000000:40179:00000078:FFFFFFFF:Invincibility PL2
-:streets1:00000001:40369:00000000:FFFFFFFF:Kill PL2 Oppo with 1 Hit Now!
-:streets1:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
+:streetsm1:00000000:43E03:00000030:FFFFFFFF:Infinite Time
+:streetsm1:00000000:4004C:0000007A:FFFFFFFF:Infinite Lives PL1
+:streetsm1:00000000:40034:0000004B:FFFFFFFF:Infinite Energy PL1
+:streetsm1:00000000:40079:00000078:FFFFFFFF:Invincibility PL1
+:streetsm1:00000001:40269:00000000:FFFFFFFF:Kill PL1 Oppo with 1 Hit Now!
+:streetsm1:00000000:40269:00000000:FFFFFFFF:Always only 1 Hit on PL1 Oppo
+:streetsm1:00000000:4014C:0000007A:FFFFFFFF:Infinite Lives PL2
+:streetsm1:00000000:40134:0000004B:FFFFFFFF:Infinite Energy PL2
+:streetsm1:00000000:40179:00000078:FFFFFFFF:Invincibility PL2
+:streetsm1:00000001:40369:00000000:FFFFFFFF:Kill PL2 Oppo with 1 Hit Now!
+:streetsm1:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
 
 ; [ Street Smart (Japan version 1) ]
-:streetsj:00000000:43E03:00000030:FFFFFFFF:Infinite Time
-:streetsj:00000000:4004C:0000007A:FFFFFFFF:Infinite Lives PL1
-:streetsj:00000000:40034:0000004B:FFFFFFFF:Infinite Energy PL1
-:streetsj:00000000:40079:00000078:FFFFFFFF:Invincibility PL1
-:streetsj:00000001:40269:00000000:FFFFFFFF:Kill PL1 Oppo with 1 Hit Now!
-:streetsj:00000000:40269:00000000:FFFFFFFF:Always only 1 Hit on PL1 Oppo
-:streetsj:00000000:4014C:0000007A:FFFFFFFF:Infinite Lives PL2
-:streetsj:00000000:40134:0000004B:FFFFFFFF:Infinite Energy PL2
-:streetsj:00000000:40179:00000078:FFFFFFFF:Invincibility PL2
-:streetsj:00000001:40369:00000000:FFFFFFFF:Kill PL2 Oppo with 1 Hit Now!
-:streetsj:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
+:streetsmj:00000000:43E03:00000030:FFFFFFFF:Infinite Time
+:streetsmj:00000000:4004C:0000007A:FFFFFFFF:Infinite Lives PL1
+:streetsmj:00000000:40034:0000004B:FFFFFFFF:Infinite Energy PL1
+:streetsmj:00000000:40079:00000078:FFFFFFFF:Invincibility PL1
+:streetsmj:00000001:40269:00000000:FFFFFFFF:Kill PL1 Oppo with 1 Hit Now!
+:streetsmj:00000000:40269:00000000:FFFFFFFF:Always only 1 Hit on PL1 Oppo
+:streetsmj:00000000:4014C:0000007A:FFFFFFFF:Infinite Lives PL2
+:streetsmj:00000000:40134:0000004B:FFFFFFFF:Infinite Energy PL2
+:streetsmj:00000000:40179:00000078:FFFFFFFF:Invincibility PL2
+:streetsmj:00000001:40369:00000000:FFFFFFFF:Kill PL2 Oppo with 1 Hit Now!
+:streetsmj:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
 
 ; [ Street Smart (US version 2) ]
 :streetsm:00000000:43E03:00000030:FFFFFFFF:Infinite Time
@@ -178268,17 +178268,17 @@
 :streetsm:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
 
 ; [ Street Smart (World version 1) ]
-:streetsw:00000000:43E03:00000030:FFFFFFFF:Infinite Time
-:streetsw:00000000:4004C:0000007A:FFFFFFFF:Infinite Lives PL1
-:streetsw:00000000:40034:0000004B:FFFFFFFF:Infinite Energy PL1
-:streetsw:00000000:40079:00000078:FFFFFFFF:Invincibility PL1
-:streetsw:00000001:40269:00000000:FFFFFFFF:Kill PL1 Oppo with 1 Hit Now!
-:streetsw:00000000:40269:00000000:FFFFFFFF:Always only 1 Hit on PL1 Oppo
-:streetsw:00000000:4014C:0000007A:FFFFFFFF:Infinite Lives PL2
-:streetsw:00000000:40134:0000004B:FFFFFFFF:Infinite Energy PL2
-:streetsw:00000000:40179:00000078:FFFFFFFF:Invincibility PL2
-:streetsw:00000001:40369:00000000:FFFFFFFF:Kill PL2 Oppo with 1 Hit Now!
-:streetsw:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
+:streetsmw:00000000:43E03:00000030:FFFFFFFF:Infinite Time
+:streetsmw:00000000:4004C:0000007A:FFFFFFFF:Infinite Lives PL1
+:streetsmw:00000000:40034:0000004B:FFFFFFFF:Infinite Energy PL1
+:streetsmw:00000000:40079:00000078:FFFFFFFF:Invincibility PL1
+:streetsmw:00000001:40269:00000000:FFFFFFFF:Kill PL1 Oppo with 1 Hit Now!
+:streetsmw:00000000:40269:00000000:FFFFFFFF:Always only 1 Hit on PL1 Oppo
+:streetsmw:00000000:4014C:0000007A:FFFFFFFF:Infinite Lives PL2
+:streetsmw:00000000:40134:0000004B:FFFFFFFF:Infinite Energy PL2
+:streetsmw:00000000:40179:00000078:FFFFFFFF:Invincibility PL2
+:streetsmw:00000001:40369:00000000:FFFFFFFF:Kill PL2 Oppo with 1 Hit Now!
+:streetsmw:00000000:40369:00000000:FFFFFFFF:Always only 1 Hit on PL2 Oppo
 
 ; [ Strafe Bomb ]
 :strfbomb:00000000:4108:00000005:FFFFFFFF:Infinite Lives
@@ -204469,7 +204469,7 @@
 ;strahl=strahlj~=strahlja
 ;stratab=stratab1
 ;stratgys=stratgyx
-;streets1=streetsj=streetsm=streetsw
+;streetsm1=streetsmj=streetsm=streetsmw
 ;strider=striderj=stridrja=stridrua
 ;strnskil=guiness
 ;stunrn2e=stunrn3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
