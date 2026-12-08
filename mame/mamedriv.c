@@ -4138,6 +4138,7 @@ const game_driver * const drivers[] =
 	DRIVER( cottonbm )	/* (c) 1998 Success */
 	DRIVER( cottonbme )	/* bootleg, English translation */
 	DRIVER( decathlt )	/* (c) 1995 */
+	DRIVER( decathlto )	/* (c) 1995 */
 	DRIVER( diehard )	/* (c) 1996 */
 	DRIVER( dnmtdeka )	/* (c) 1996 */
 	DRIVER( ejihon )	/* (c) 1995 */
