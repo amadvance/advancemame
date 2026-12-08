@@ -10191,6 +10191,24 @@
 :redufo:00100000:4013:00000000:00001010:Rapid Fire
 :redufo:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
+; [ Return of the Invaders ]
+:retofinv:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:retofinv:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:retofinv:00000000:9928:00000009:FFFFFFFF:Infinite Lives PL1
+:retofinv:00000000:9929:00000009:FFFFFFFF:Infinite Lives PL2
+
+; [ Return of the Invaders (bootleg, without MCU, set 1) ]
+:retofinvb1:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:retofinvb1:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:retofinvb1:00000000:9928:00000009:FFFFFFFF:Infinite Lives PL1
+:retofinvb1:00000000:9929:00000009:FFFFFFFF:Infinite Lives PL2
+
+; [ Return of the Invaders (bootleg, without MCU, set 2) ]
+:retofinvb2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:retofinvb2:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:retofinvb2:00000000:9928:00000009:FFFFFFFF:Infinite Lives PL1
+:retofinvb2:00000000:9929:00000009:FFFFFFFF:Infinite Lives PL2
+
 ; [ Road Riot 4WD (04 Dec 1991, conversion kit) ]
 :roadriot:00000000:FF8093:00000012:FFFFFFFF:Infinite Credits
 :roadriot:00000000:FF858F:00000000:FFFFFFFF:Infinite Time
@@ -144872,24 +144890,6 @@
 :rescue:00000000:8273:00000001:FFFFFFFF:Fire always enabled
 :rescue:00000001:868F:00000001:FFFFFFFF:One man needed to land Now!
 
-; [ Return of the Invaders (bootleg set 1) ]
-:retofin1:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:retofin1:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:retofin1:00000000:9928:00000009:FFFFFFFF:Infinite Lives PL1
-:retofin1:00000000:9929:00000009:FFFFFFFF:Infinite Lives PL2
-
-; [ Return of the Invaders (bootleg set 2) ]
-:retofin2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:retofin2:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:retofin2:00000000:9928:00000009:FFFFFFFF:Infinite Lives PL1
-:retofin2:00000000:9929:00000009:FFFFFFFF:Infinite Lives PL2
-
-; [ Return of the Invaders ]
-:retofinv:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:retofinv:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:retofinv:00000000:9928:00000009:FFFFFFFF:Infinite Lives PL1
-:retofinv:00000000:9929:00000009:FFFFFFFF:Infinite Lives PL2
-
 ; [ Revenger ]
 :revenger:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :revenger:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -204379,7 +204379,7 @@
 ;regulus=reguluso=regulusu
 ;relief~relief2
 ;rescraid=rescrdsa
-;retofin1=retofin2=retofinv
+;retofinvb1=retofinvb2=retofinv=retofinvb
 ;rezon=rezono
 ;rfjet=rfjeta=rfjetj=rfjetu=rfjets
 ;ridingfj=ridingfu=ridingf

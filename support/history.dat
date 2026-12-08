@@ -177760,7 +177760,7 @@ Buttons : 2
 $end
 
 
-$info=retofinv,retofin1,retofin2,
+$info=retofinv,retofinvb,retofinvb1,retofinvb2,
 $bio
 
 Return of the Invaders (c) 09/1985 Taito.
