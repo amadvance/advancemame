@@ -777,7 +777,7 @@ const game_driver * const drivers[] =
 	DRIVER( dsabera )	/* (c) 1990 */
 	DRIVER( dsaberj )	/* (c) 1990 (Japan) */
 	DRIVER( finalap2 )	/* 90.8  Final Lap 2 */
-	DRIVER( finalp2j )	/* 90.8  Final Lap 2 (Japan) */
+	DRIVER( finalap2j )	/* 90.8  Final Lap 2 (Japan) */
 	DRIVER( gollygho )	/* 91.7  Golly Ghost */
 	DRIVER( rthun2 )	/* (c) 1990 */
 	DRIVER( rthun2j )	/* (c) 1990 (Japan) */
