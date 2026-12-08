@@ -1711,7 +1711,7 @@ const game_driver * const drivers[] =
 	DRIVER( tsamurai2 )	/* A35 (c) 1985 Taito */
 	DRIVER( tsamuraih )	/* bootleg */
 	DRIVER( ladymstr )	/* A49 (c) 1985 Taito */
-	DRIVER( ladymstr2 )	/* A49 (c) 1985 Taito */
+	DRIVER( ladymstra )	/* A49 (c) 1985 Taito */
 	DRIVER( nunchaku )	/* ??? (c) 1985 Taito */
 	DRIVER( yamagchi )	/* A38 (c) 1985 Taito */
 	DRIVER( m660 )		/* ??? (c) 1986 Taito America Corporation */

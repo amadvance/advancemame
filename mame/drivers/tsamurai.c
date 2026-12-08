@@ -1080,7 +1080,7 @@ ROM_START( ladymstr )
 	ROM_LOAD( "a49-18.2m",  0x200, 0x0100, CRC(f5ce3c45) SHA1(f2dcdaf95b55b8fd713bdbb965731c064b4a0757) )
 ROM_END
 
-ROM_START( ladymstr2 )
+ROM_START( ladymstra )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* Z80 code  - main CPU */
 	ROM_LOAD( "a49-01.3r",  0x0000, 0x4000, CRC(8729e50e) SHA1(0b75dd6da26e71b32cfd1dfc1160e35f928286c4) )
 	ROM_LOAD( "a49-02.3t",  0x4000, 0x4000, CRC(b0a9020b) SHA1(78c777ffa6e9063fe4e816d9a58e394f45bd875b) )
@@ -1459,8 +1459,8 @@ GAME( 1984, ringfgt2,  vsgongf,  vsgongf,  vsgongf,   0,        ROT90, "Taito", 
 GAME( 1985, tsamurai,  0,        tsamurai, tsamurai,  0,        ROT90, "Taito", "Samurai Nihon-ichi (set 1)", 0 )
 GAME( 1985, tsamurai2, tsamurai, tsamurai, tsamurai,  0,        ROT90, "Taito", "Samurai Nihon-ichi (set 2)", 0 )
 GAME( 1985, tsamuraih, tsamurai, tsamurai, tsamuraih, 0,        ROT90, "bootleg", "Samurai Nihon-Ichi (bootleg, harder)", 0 )
-GAME( 1985, ladymstr,  0,        tsamurai, ladymstr,  0,        ROT90, "Taito", "Lady Master of Kung Fu (set 1, newer)", 0 )
-GAME( 1985, ladymstr2, ladymstr, tsamurai, ladymstr,  0,        ROT90, "Taito", "Lady Master of Kung Fu (set 2, older)", 0 )
+GAME( 1985, ladymstr,  0,        tsamurai, ladymstr,  0,        ROT90, "Taito", "Lady Master of Kung Fu (rev 1)", 0 )
+GAME( 1985, ladymstra, ladymstr, tsamurai, ladymstr,  0,        ROT90, "Taito", "Lady Master of Kung Fu", 0 )
 GAME( 1985, nunchaku,  ladymstr, tsamurai, nunchaku,  0,        ROT90, "Taito", "Nunchackun", GAME_IMPERFECT_COLORS )
 GAME( 1985, yamagchi,  0,        tsamurai, yamagchi,  0,        ROT90, "Taito", "Go Go Mr. Yamaguchi / Yuke Yuke Yamaguchi-kun", GAME_IMPERFECT_COLORS )
 
