@@ -5821,10 +5821,11 @@ const game_driver * const drivers[] =
 	DRIVER( hydrap )	/* (proto)          (c) 1990 */
 	DRIVER( hydrap2 )	/* (proto)          (c) 1990 */
 	DRIVER( pitfight )	/* 136081           (c) 1990 */
-	DRIVER( pitfigh4 )	/* 136081           (c) 1990 */
-	DRIVER( pitfigh3 )	/* 136081           (c) 1990 */
-	DRIVER( pitfighj )	/* Japan */
-	DRIVER( pitfighb )	/* bootleg */
+	DRIVER( pitfight6 )	/* 136081           (c) 1990 */
+	DRIVER( pitfight4 )	/* 136081           (c) 1990 */
+	DRIVER( pitfight3 )	/* 136081           (c) 1990 */
+	DRIVER( pitfightj )	/* Japan */
+	DRIVER( pitfightb )	/* bootleg */
 	DRIVER( rampart )	/* 136082           (c) 1990 */
 	DRIVER( ramprt2p )	/* 136082           (c) 1990 */
 	DRIVER( rampartj )	/* 136082           (c) 1990 (Japan) */
