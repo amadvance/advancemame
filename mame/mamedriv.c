@@ -2058,7 +2058,7 @@ const game_driver * const drivers[] =
 	DRIVER( mizubaku )	/* C49 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( quizhq )	/* C53 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( ssi )		/* C64 (c) 1990 Taito Corporation Japan (World) */
-	DRIVER( majest12 )	/* C64 (c) 1990 Taito Corporation (Japan) */
+	DRIVER( majest12j )	/* C64 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( gunfront )	/* C71 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( gunfrontj )	/* C71 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( growl )		/* C74 (c) 1990 Taito Corporation Japan (World) */
