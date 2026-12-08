@@ -5464,9 +5464,9 @@ const game_driver * const drivers[] =
 	DRIVER( bradley )	/*     ??           (c) 1980 */
 	DRIVER( redbaron )	/* 036995-037007    (c) 1980 */
 	DRIVER( tempest )	/* 136002           (c) 1980 */
+	DRIVER( tempest3 )	/* 136002           (c) 1980 */
 	DRIVER( tempest1 )	/* 136002           (c) 1980 */
 	DRIVER( tempest2 )	/* 136002           (c) 1980 */
-	DRIVER( tempest3 )	/* 136002           (c) 1980 */
 	DRIVER( temptube )	/* (hack) */
 	DRIVER( tempcax )	/* (hack) */
 	DRIVER( spacduel )	/* 136006           (c) 1980 */
