@@ -21584,18 +21584,18 @@
 :avalnche:00010000:0018:00000001:FFFFFFFF:Always have All Bats (5/6)
 :avalnche:00010000:0019:00000001:FFFFFFFF:Always have All Bats (6/6)
 
-; [ Avengers (US set 2) ]
-:avenger2:00000000:C030:00000099:FFFFFFFF:Infinite Credits
-:avenger2:00000000:C0EB:0000009A:FFFFFFFF:Infinite Time
-:avenger2:00010000:C0EA:00000009:FFFFFFFF:Infinite Time (2/2)
-:avenger2:00000000:C0A4:0000009B:FFFFFFFF:Infinite Lives PL1
-:avenger2:00000000:C41D:00000008:FFFFFFFF:Infinite Energy PL1
-:avenger2:00000000:C400:00000000:00000080:Invincibility PL1
-:avenger2:00000000:C0A5:0000009B:FFFFFFFF:Infinite Lives PL2
-:avenger2:00000000:C43D:00000008:FFFFFFFF:Infinite Energy PL2
-:avenger2:00000000:C420:00000000:00000080:Invincibility PL2
+; [ Avengers (US, rev. A) ]
+:avengersb:00000000:C030:00000099:FFFFFFFF:Infinite Credits
+:avengersb:00000000:C0EB:0000009A:FFFFFFFF:Infinite Time
+:avengersb:00010000:C0EA:00000009:FFFFFFFF:Infinite Time (2/2)
+:avengersb:00000000:C0A4:0000009B:FFFFFFFF:Infinite Lives PL1
+:avengersb:00000000:C41D:00000008:FFFFFFFF:Infinite Energy PL1
+:avengersb:00000000:C400:00000000:00000080:Invincibility PL1
+:avengersb:00000000:C0A5:0000009B:FFFFFFFF:Infinite Lives PL2
+:avengersb:00000000:C43D:00000008:FFFFFFFF:Infinite Energy PL2
+:avengersb:00000000:C420:00000000:00000080:Invincibility PL2
 
-; [ Avengers (US set 1) ]
+; [ Avengers (US, rev. D) ]
 :avengers:00000000:C030:00000099:FFFFFFFF:Infinite Credits
 :avengers:00000000:C0EB:0000009A:FFFFFFFF:Infinite Time
 :avengers:00010000:C0EA:00000009:FFFFFFFF:Infinite Time (2/2)
@@ -28552,7 +28552,7 @@
 :bullsdrt:00000000:1C9D:00000004:FFFFFFFF:Infinite Lives PL2
 :bullsdrt:00500001:1EFB:00000028:FFFFFFFF:Get Double 20 to Finish 301 Now! PL2
 
-; [ Hissatsu Buraiken (Japan) ]
+; [ Hissatsu Buraiken (Japan, rev. A) ]
 :buraiken:00000000:C0EB:0000009A:FFFFFFFF:Infinite Time
 :buraiken:00010000:C0EA:00000009:FFFFFFFF:Infinite Time (2/2)
 :buraiken:00000000:C0A4:0000009B:FFFFFFFF:Infinite Lives PL1
@@ -203455,7 +203455,7 @@
 ;aurail=aurail1=aurailj
 ;av2mj1bb=av2mj2rg=galkoku=galkaika=hyouban=mcontest=mjlstory=ntopstar=pstadium=tokimbsj=tokyogal=triplew1=triplew2=uchuuai
 ;avalnche=cascade
-;avenger2=avengers=buraiken
+;avengersb=avengers=buraiken
 ;avengrgj=avengrgs
 ;avsp=avspa=avsph=avspj=avspu
 ;backfira=backfire
