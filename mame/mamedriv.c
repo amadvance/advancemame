@@ -6440,7 +6440,7 @@ const game_driver * const drivers[] =
 	DRIVER( laserbat )	/* (c) 1981 */
 	DRIVER( lazarian )	/* (c) 1981 */
 	DRIVER( catnmous )	/* (c) 1982 */
-	DRIVER( catmousa )	/* (c) 1982 */
+	DRIVER( catnmousa )	/* (c) 1982 */
 	DRIVER( monymony )	/* (c) 1983 */
 	DRIVER( jackrabt )	/* (c) 1984 */
 	DRIVER( jackrab2 )	/* (c) 1984 */
