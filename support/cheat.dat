@@ -2684,6 +2684,18 @@
 :pkrdewin:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :pkrdewin:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Plotting (World set 1) ]
+:plotting:00000000:860C:0000003B:FFFFFFFF:Infinite Time PL1
+:plotting:00000000:860F:00000004:FFFFFFFF:Infinite Wild Blocks PL1
+:plotting:00000000:8B0C:0000003B:FFFFFFFF:Infinite Time PL2
+:plotting:00000000:8B0F:00000004:FFFFFFFF:Infinite Wild Blocks PL2
+
+; [ Plotting (US) ]
+:plottingu:00000000:860C:0000003B:FFFFFFFF:Infinite Time PL1
+:plottingu:00000000:860F:00000004:FFFFFFFF:Infinite Wild Blocks PL1
+:plottingu:00000000:8B0C:0000003B:FFFFFFFF:Infinite Time PL2
+:plottingu:00000000:8B0F:00000004:FFFFFFFF:Infinite Wild Blocks PL2
+
 ; [ Super Slam (set 1) ]
 :sslam:60000000:0000:00000000:00000000:[ PL1 = Team 1  -  PL2 = Team 2 ]
 :sslam:00000000:4018:00000075:FFFFFFFF:Infinite Time
@@ -131644,24 +131656,6 @@
 :plgirls2:00000001:8079:00000001:FFFFFFFF:Invincibility "OFF"
 :plgirls2:00010001:86E0:00000000:00000040:Invincibility "OFF" (2/2)
 
-; [ Plotting (World set 2) ]
-:plottina:00000000:860C:0000003B:FFFFFFFF:Infinite Time PL1
-:plottina:00000000:860F:00000004:FFFFFFFF:Infinite Wild Blocks PL1
-:plottina:00000000:8B0C:0000003B:FFFFFFFF:Infinite Time PL2
-:plottina:00000000:8B0F:00000004:FFFFFFFF:Infinite Wild Blocks PL2
-
-; [ Plotting (World set 1) ]
-:plotting:00000000:860C:0000003B:FFFFFFFF:Infinite Time PL1
-:plotting:00000000:860F:00000004:FFFFFFFF:Infinite Wild Blocks PL1
-:plotting:00000000:8B0C:0000003B:FFFFFFFF:Infinite Time PL2
-:plotting:00000000:8B0F:00000004:FFFFFFFF:Infinite Wild Blocks PL2
-
-; [ Plotting (US) ]
-:plottinu:00000000:860C:0000003B:FFFFFFFF:Infinite Time PL1
-:plottinu:00000000:860F:00000004:FFFFFFFF:Infinite Wild Blocks PL1
-:plottinu:00000000:8B0C:0000003B:FFFFFFFF:Infinite Time PL2
-:plottinu:00000000:8B0F:00000004:FFFFFFFF:Infinite Wild Blocks PL2
-
 ; [ Plasma Sword (USA 980316) ]
 :plsmaswd:00000000:0030C7B0:00000009:FFFFFFFF:Infinite Credits
 :plsmaswd:00200000:002FB1F1:00000000:FFFFFFFF:Infinite Play Time
@@ -204573,7 +204567,7 @@
 ;pkunwar=pkunwarj
 ;policetr13b=policetr11=policetr
 ;plegendj=plegends
-;plottina=plottinu=plotting
+;plottingu=plotting=plottinga
 ;plsmaswd=stargld2
 ;pltkids=pltkidsa  (unchecked relationship)
 ;polaris=polarisa
