@@ -6883,7 +6883,7 @@ const game_driver * const drivers[] =
 	DRIVER( cabalbl )	/* bootleg */
 	DRIVER( toki )		/* (c) 1989 Tad (World) */
 	DRIVER( tokia )		/* (c) 1989 Tad (World) */
-	DRIVER( tokij )		/* (c) 1989 Tad (Japan) */
+	DRIVER( juju )		/* (c) 1989 Tad (Japan) */
 	DRIVER( tokiu )		/* (c) 1989 Tad + Fabtek license (US) */
 	DRIVER( tokib )		/* bootleg */
 	DRIVER( bloodbro )	/* (c) 1990 Tad */
