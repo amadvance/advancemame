@@ -54389,15 +54389,15 @@
 :fatfury3:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :fatfury3:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Fax ]
+; [ FAX ]
 :fax:20800000:8B9A:000000AD:FFFFFFFF:Infinite Time
 :fax:00010000:00A4:00000099:FFFFFFFF:Infinite Time (2/2)
 :fax:000000E6:00A7:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Fax (alt. questions) ]
-:faxa:20800000:8B9A:000000AD:FFFFFFFF:Infinite Time
-:faxa:00010000:00A4:00000099:FFFFFFFF:Infinite Time (2/2)
-:faxa:000000E6:00A7:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+; [ FAX 2 ]
+:fax2:20800000:8B9A:000000AD:FFFFFFFF:Infinite Time
+:fax2:00010000:00A4:00000099:FFFFFFFF:Infinite Time (2/2)
+:fax2:000000E6:00A7:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
 ; [ Football Frenzy (NGM-034 ~ NGH-034) ]
 :fbfrenzy:00000000:100AD8:00000099:FFFFFFFF:Infinite Time
