@@ -5057,7 +5057,7 @@ const game_driver * const drivers[] =
 	DRIVER( battlnts )	/* GX777 (c) 1987 */
 	DRIVER( battlntsj )	/* GX777 (c) 1987 (Japan) */
 	DRIVER( bladestl )	/* GX797 (c) 1987 */
-	DRIVER( bladstle )	/* GX797 (c) 1987 */
+	DRIVER( bladestle )	/* GX797 (c) 1987 */
 	DRIVER( hcastle )	/* GX768 (c) 1988 */
 	DRIVER( hcastleo )	/* GX768 (c) 1988 */
 	DRIVER( hcastlej )	/* GX768 (c) 1988 (Japan) */
