@@ -5891,6 +5891,7 @@ wbmlb:
 ;********wecleman.c (wec le mans 24)
 ;** only saves top 10 scores (ones you put your name to) **
 wecleman:
+weclemana:
 0:41110:64:00:20
 0:40006:4:00:00
 

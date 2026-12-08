@@ -5073,6 +5073,7 @@ const game_driver * const drivers[] =
 	DRIVER( vendettj )	/* GX081 (c) 1991 (Japan) */
 	DRIVER( mogura )	/* GX141 (c) 1991 */
 	DRIVER( wecleman )	/* GX602 (c) 1986 */
+	DRIVER( weclemana )	/* GX602 (c) 1986 */
 	DRIVER( hotchase )	/* GX763 (c) 1988 */
 	DRIVER( chqflag )	/* GX717 (c) 1988 */
 	DRIVER( chqflagj )	/* GX717 (c) 1988 (Japan) */
