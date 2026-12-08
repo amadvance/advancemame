@@ -1093,6 +1093,7 @@ pacmod:
 hangly:
 hangly2:
 puckman:
+puckmanb:
 piranha:
 piranhah:
 pacplus:
@@ -1100,16 +1101,16 @@ mspacman:
 mspacmnf:
 mschamp:
 newpuc2:
-newpuc2b: 
-joyman: 
+newpuc2b:
+joyman:
 mspacpls:
 pacgal:
 newpuckx:
 alibaba:
-mspacmat: 
+mspacmat:
 puckmod:
 puckmana:
-ctrpllrp:  
+ctrpllrp:
 puckmanh: ;******Puckman (Falcom?)
 00:4E88:04:00:00
 00:43ED:06:40:40
