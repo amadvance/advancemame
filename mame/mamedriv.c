@@ -1778,7 +1778,7 @@ const game_driver * const drivers[] =
 	DRIVER( othunderj )	/* B67 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( rainbow )	/* B22 (c) 1987 Taito Corporation */
 	DRIVER( rainbowo )	/* B22 (c) 1987 Taito Corporation */
-	DRIVER( rainbowe )	/* B39 (c) 1988 Taito Corporation */
+	DRIVER( rbislande )	/* B39 (c) 1988 Taito Corporation */
 	DRIVER( jumping )	/* bootleg */
 	DRIVER( arkanoid )	/* A75 (c) 1986 Taito Corporation Japan (World) */
 	DRIVER( arkanoidu )	/* A75 (c) 1986 Taito America Corporation + Romstar license (US) */

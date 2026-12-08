@@ -8195,6 +8195,82 @@
 :rastsagab:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
 :rastsagab:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
 
+; [ Rainbow Islands - Extra Version ]
+:rbislande:00000000:10E1C3:00000004:FFFFFFFF:Infinite Lives PL1
+:rbislande:00000000:10E1D3:00000004:FFFFFFFF:Infinite Lives PL2
+:rbislande:00000000:10D206:00000001:FFFFFFFF:Invincibility
+:rbislande:00010000:10D209:000000E3:FFFFFFFF:Invincibility (2/2)
+:rbislande:00000000:10D063:00000001:FFFFFFFF:Always X2 Rainbow
+:rbislande:00000000:10D063:00000002:FFFFFFFF:Always X3 Rainbow
+:rbislande:00000000:10D063:00000003:FFFFFFFF:Always X4 Rainbow
+:rbislande:00000000:10D063:00000004:FFFFFFFF:Always X5 Rainbow
+:rbislande:00000000:10D063:00000005:FFFFFFFF:Always X6 Rainbow
+:rbislande:00000000:10D064:00000000:FFFFFFFF:Always Normal Rainbows
+:rbislande:00000000:10D064:00000001:FFFFFFFF:Always Fast Rainbows
+:rbislande:00000000:10D064:00000007:FFFFFFFF:Always Very Fast Rainbows
+:rbislande:00000000:10E1D0:00000001:FFFFFFFF:Always have ROYGBIV PL1
+:rbislande:00000000:10E1E0:00000001:FFFFFFFF:Always have ROYGBIV PL2
+:rbislande:00000001:10D063:00000001:FFFFFFFF:Get X2 Rainbow Now!
+:rbislande:00000001:10D063:00000002:FFFFFFFF:Get X3 Rainbow Now!
+:rbislande:00000001:10D063:00000003:FFFFFFFF:Get X4 Rainbow Now!
+:rbislande:00000001:10D063:00000004:FFFFFFFF:Get X5 Rainbow Now!
+:rbislande:00000001:10D063:00000005:FFFFFFFF:Get X6 Rainbow Now!
+:rbislande:00000001:10D064:00000000:FFFFFFFF:Get Normal Rainbows Now!
+:rbislande:00000001:10D064:00000001:FFFFFFFF:Get Fast Rainbows Now!
+:rbislande:00000001:10D064:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
+:rbislande:00000001:10E1D0:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
+:rbislande:00000001:10E1E0:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
+:rbislande:00000000:10E1D1:00000000:FFFFFFFF:Always Monsters+items PL1
+:rbislande:00000000:10E1D1:00000001:FFFFFFFF:No Monsters+items ever! PL1
+:rbislande:00000000:10E1E1:00000000:FFFFFFFF:Always Monsters+items PL2
+:rbislande:00000000:10E1E1:00000001:FFFFFFFF:No Monsters+items ever! PL2
+:rbislande:60000000:000000:00000000:00000000:[You should enable this     ]
+:rbislande:60000000:000000:00000000:00000000:[speed power-up cheat on the]
+:rbislande:60000000:000000:00000000:00000000:[title screen or before     ]
+:rbislande:60000000:000000:00000000:00000000:[losing a life!             ]
+:rbislande:00000000:10D065:00000000:FFFFFFFF:Always have normal speed
+:rbislande:00000000:10D065:00000001:FFFFFFFF:Always have power-up speed
+:rbislande:00000000:10D065:00000003:FFFFFFFF:Always have max speed
+:rbislande:00000001:10D057:0000007F:FFFFFFFF:Get 7 big diamonds
+:rbislande:00010001:10D056:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
+:rbislande:00000001:10D057:00000080:FFFFFFFF:Get 3 mirrors
+:rbislande:00010001:10D056:00000003:FFFFFFFF:Get 3 mirrors (2/2)
+:rbislande:00000001:10D057:000000FF:FFFFFFFF:Get 7 big D and 3 M
+:rbislande:00010001:10D056:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
+:rbislande:00000001:10D057:00000001:00000001:Get big diamond - red Now!
+:rbislande:00000001:10D057:00000002:00000002:Get big diamond - orange Now!
+:rbislande:00000001:10D057:00000004:00000004:Get big diamond - yellow Now!
+:rbislande:00000001:10D057:00000008:00000008:Get big diamond - green Now!
+:rbislande:00000001:10D057:00000010:00000010:Get big diamond - blue Now!
+:rbislande:00000001:10D057:00000020:00000020:Get big diamond - indigo Now!
+:rbislande:00000001:10D057:00000040:00000040:Get big diamond - purple Now!
+:rbislande:00000001:10D057:00000080:00000080:Get mirror - red Now!
+:rbislande:00000001:10D056:00000001:00000001:Get mirror - grey Now!
+:rbislande:00000001:10D056:00000002:00000002:Get mirror - yellow Now!
+:rbislande:00000000:10D043:000000C7:FFFFFFFF:All permanent POWs
+:rbislande:00010000:10D042:00000002:FFFFFFFF:All permanent POWs (2/2)
+:rbislande:00000000:10D058:00000001:FFFFFFFF:Always have Bonus door
+:rbislande:00000000:10D1C8:00000001:FFFFFFFF:Always have wing power
+:rbislande:00000001:10D1C8:00000001:FFFFFFFF:Get wing power Now!
+:rbislande:60000000:000000:00000000:00000000:[These round select cheats  ]
+:rbislande:60000000:000000:00000000:00000000:[have two numbers, the first]
+:rbislande:60000000:000000:00000000:00000000:[one is the round you go to ]
+:rbislande:60000000:000000:00000000:00000000:[if you die and the second  ]
+:rbislande:60000000:000000:00000000:00000000:[one is the round you go to ]
+:rbislande:60000000:000000:00000000:00000000:[if you complete the round  ]
+:rbislande:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
+:rbislande:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
+:rbislande:00000001:10D04B:00000003:FFFFFFFF:Go to Round 4/5 Next
+:rbislande:00000001:10D04B:00000007:FFFFFFFF:Go to Round 8/9 Next
+:rbislande:00000001:10D04B:0000000B:FFFFFFFF:Go to Round 12/13 Next
+:rbislande:00000001:10D04B:0000000F:FFFFFFFF:Go to Round 16/17 Next
+:rbislande:00000001:10D04B:00000013:FFFFFFFF:Go to Round 20/21 Next
+:rbislande:00000001:10D04B:00000017:FFFFFFFF:Go to Round 24/25 Next
+:rbislande:00000001:10D04B:0000001B:FFFFFFFF:Go to First End Next
+:rbislande:00000001:10D04B:0000001C:FFFFFFFF:Go to Round 30 Next
+:rbislande:00000001:10D04B:00000026:FFFFFFFF:Go to Last Round on complete
+:rbislande:00000001:10D04B:00000027:FFFFFFFF:Go to Last Round on death
+
 ; [ Tapper (Root Beer) ]
 :rbtapper:00000000:E011:00000009:FFFFFFFF:Infinite Credits
 :rbtapper:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
@@ -142529,82 +142605,6 @@
 :rainbow:00000001:10D049:00000026:FFFFFFFF:Go to Last Round on complete
 :rainbow:00000001:10D049:00000027:FFFFFFFF:Go to Last Round on death
 
-; [ Rainbow Islands (Extra) ]
-:rainbowe:00000000:10E1C3:00000004:FFFFFFFF:Infinite Lives PL1
-:rainbowe:00000000:10E1D3:00000004:FFFFFFFF:Infinite Lives PL2
-:rainbowe:00000000:10D206:00000001:FFFFFFFF:Invincibility
-:rainbowe:00010000:10D209:000000E3:FFFFFFFF:Invincibility (2/2)
-:rainbowe:00000000:10D063:00000001:FFFFFFFF:Always X2 Rainbow
-:rainbowe:00000000:10D063:00000002:FFFFFFFF:Always X3 Rainbow
-:rainbowe:00000000:10D063:00000003:FFFFFFFF:Always X4 Rainbow
-:rainbowe:00000000:10D063:00000004:FFFFFFFF:Always X5 Rainbow
-:rainbowe:00000000:10D063:00000005:FFFFFFFF:Always X6 Rainbow
-:rainbowe:00000000:10D064:00000000:FFFFFFFF:Always Normal Rainbows
-:rainbowe:00000000:10D064:00000001:FFFFFFFF:Always Fast Rainbows
-:rainbowe:00000000:10D064:00000007:FFFFFFFF:Always Very Fast Rainbows
-:rainbowe:00000000:10E1D0:00000001:FFFFFFFF:Always have ROYGBIV PL1
-:rainbowe:00000000:10E1E0:00000001:FFFFFFFF:Always have ROYGBIV PL2
-:rainbowe:00000001:10D063:00000001:FFFFFFFF:Get X2 Rainbow Now!
-:rainbowe:00000001:10D063:00000002:FFFFFFFF:Get X3 Rainbow Now!
-:rainbowe:00000001:10D063:00000003:FFFFFFFF:Get X4 Rainbow Now!
-:rainbowe:00000001:10D063:00000004:FFFFFFFF:Get X5 Rainbow Now!
-:rainbowe:00000001:10D063:00000005:FFFFFFFF:Get X6 Rainbow Now!
-:rainbowe:00000001:10D064:00000000:FFFFFFFF:Get Normal Rainbows Now!
-:rainbowe:00000001:10D064:00000001:FFFFFFFF:Get Fast Rainbows Now!
-:rainbowe:00000001:10D064:00000007:FFFFFFFF:Get Very Fast Rainbows Now!
-:rainbowe:00000001:10E1D0:00000001:FFFFFFFF:Get ROYGBIV PL1 Now!
-:rainbowe:00000001:10E1E0:00000001:FFFFFFFF:Get ROYGBIV PL2 Now!
-:rainbowe:00000000:10E1D1:00000000:FFFFFFFF:Always Monsters+items PL1
-:rainbowe:00000000:10E1D1:00000001:FFFFFFFF:No Monsters+items ever! PL1
-:rainbowe:00000000:10E1E1:00000000:FFFFFFFF:Always Monsters+items PL2
-:rainbowe:00000000:10E1E1:00000001:FFFFFFFF:No Monsters+items ever! PL2
-:rainbowe:60000000:000000:00000000:00000000:[You should enable this     ]
-:rainbowe:60000000:000000:00000000:00000000:[speed power-up cheat on the]
-:rainbowe:60000000:000000:00000000:00000000:[title screen or before     ]
-:rainbowe:60000000:000000:00000000:00000000:[losing a life!             ]
-:rainbowe:00000000:10D065:00000000:FFFFFFFF:Always have normal speed
-:rainbowe:00000000:10D065:00000001:FFFFFFFF:Always have power-up speed
-:rainbowe:00000000:10D065:00000003:FFFFFFFF:Always have max speed
-:rainbowe:00000001:10D057:0000007F:FFFFFFFF:Get 7 big diamonds
-:rainbowe:00010001:10D056:00000000:FFFFFFFF:Get 7 big diamonds (2/2)
-:rainbowe:00000001:10D057:00000080:FFFFFFFF:Get 3 mirrors
-:rainbowe:00010001:10D056:00000003:FFFFFFFF:Get 3 mirrors (2/2)
-:rainbowe:00000001:10D057:000000FF:FFFFFFFF:Get 7 big D and 3 M
-:rainbowe:00010001:10D056:00000003:FFFFFFFF:Get 7 big D and 3 M (2/2)
-:rainbowe:00000001:10D057:00000001:00000001:Get big diamond - red Now!
-:rainbowe:00000001:10D057:00000002:00000002:Get big diamond - orange Now!
-:rainbowe:00000001:10D057:00000004:00000004:Get big diamond - yellow Now!
-:rainbowe:00000001:10D057:00000008:00000008:Get big diamond - green Now!
-:rainbowe:00000001:10D057:00000010:00000010:Get big diamond - blue Now!
-:rainbowe:00000001:10D057:00000020:00000020:Get big diamond - indigo Now!
-:rainbowe:00000001:10D057:00000040:00000040:Get big diamond - purple Now!
-:rainbowe:00000001:10D057:00000080:00000080:Get mirror - red Now!
-:rainbowe:00000001:10D056:00000001:00000001:Get mirror - grey Now!
-:rainbowe:00000001:10D056:00000002:00000002:Get mirror - yellow Now!
-:rainbowe:00000000:10D043:000000C7:FFFFFFFF:All permanent POWs
-:rainbowe:00010000:10D042:00000002:FFFFFFFF:All permanent POWs (2/2)
-:rainbowe:00000000:10D058:00000001:FFFFFFFF:Always have Bonus door
-:rainbowe:00000000:10D1C8:00000001:FFFFFFFF:Always have wing power
-:rainbowe:00000001:10D1C8:00000001:FFFFFFFF:Get wing power Now!
-:rainbowe:60000000:000000:00000000:00000000:[These round select cheats  ]
-:rainbowe:60000000:000000:00000000:00000000:[have two numbers, the first]
-:rainbowe:60000000:000000:00000000:00000000:[one is the round you go to ]
-:rainbowe:60000000:000000:00000000:00000000:[if you die and the second  ]
-:rainbowe:60000000:000000:00000000:00000000:[one is the round you go to ]
-:rainbowe:60000000:000000:00000000:00000000:[if you complete the round  ]
-:rainbowe:60000000:000000:00000000:00000000:[you are on (Eg If you have ]
-:rainbowe:60000000:000000:00000000:00000000:[Invincibility enabled).    ]
-:rainbowe:00000001:10D04B:00000003:FFFFFFFF:Go to Round 4/5 Next
-:rainbowe:00000001:10D04B:00000007:FFFFFFFF:Go to Round 8/9 Next
-:rainbowe:00000001:10D04B:0000000B:FFFFFFFF:Go to Round 12/13 Next
-:rainbowe:00000001:10D04B:0000000F:FFFFFFFF:Go to Round 16/17 Next
-:rainbowe:00000001:10D04B:00000013:FFFFFFFF:Go to Round 20/21 Next
-:rainbowe:00000001:10D04B:00000017:FFFFFFFF:Go to Round 24/25 Next
-:rainbowe:00000001:10D04B:0000001B:FFFFFFFF:Go to First End Next
-:rainbowe:00000001:10D04B:0000001C:FFFFFFFF:Go to Round 30 Next
-:rainbowe:00000001:10D04B:00000026:FFFFFFFF:Go to Last Round on complete
-:rainbowe:00000001:10D04B:00000027:FFFFFFFF:Go to Last Round on death
-
 ; [ Rainbow Islands (old version) ]
 :rainbowo:00000000:10D127:000000D2:FFFFFFFF:Infinite Time
 :rainbowo:00000000:10E1FF:00000004:FFFFFFFF:Infinite Lives PL1
@@ -204021,7 +204021,7 @@
 ;joust=joust2=joustg=joustr=joustwr
 ;joyfulr=mnchmobl
 ;jumpbug=jumpbugb
-;jumping=rainbow=rainbowo~rainbowe
+;jumping=rainbow=rainbowo~rbislande
 ;jumpkids~=pangpang~=(tumblep=tumbleb2=tumbleb=tumblepj)~fncywld(+ED8230 to address + other differences)
 ;jumpshot=jumpshtp
 ;jungleh=junglek=junglehbr=junglekj2~=piratpet
