@@ -678,6 +678,24 @@ MACHINE_DRIVER_END
 
 ROM_START( aligator )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
+	ROM_LOAD16_BYTE(	"1.u45",	0x000000, 0x080000, CRC(61c47c56) SHA1(6dd3fc6fdab252e0fb43c0793eef70203c888d7f) )
+	ROM_LOAD16_BYTE(	"2.u44",	0x000001, 0x080000, CRC(96bc77c2) SHA1(72975fa188598d8ed595cbba097b60efe14bd190) )
+
+	ROM_REGION( 0x1400000, REGION_GFX1, 0 ) /* GFX + Sound */
+	/* 0x0000000-0x0ffffff filled in in the DRIVER_INIT */
+	ROM_FILL(				0x1000000, 0x0400000, 0x0 )		/* to decode GFX as 5 bpp */
+
+	ROM_REGION( 0x1000000, REGION_GFX2, ROMREGION_DISPOSE ) /* Temporary storage */
+	ROM_LOAD( "u48",		0x0000000, 0x0400000, CRC(19e03bf1) SHA1(2b3a4bb438b0aebf4f6a9fd26b071e5c9dd222b8) )	/* GFX only */
+	ROM_LOAD( "u47",		0x0400000, 0x0400000, CRC(74a5a29f) SHA1(8ea2aa1f8a80c5b88ca9222c5ecc3c4794e0a160) )	/* GFX + Sound */
+	ROM_LOAD( "u50",		0x0800000, 0x0400000, CRC(85daecf9) SHA1(824f6d2491075b1ef96ecd6667c5510409338a2f) )	/* GFX only */
+	ROM_LOAD( "u49",		0x0c00000, 0x0400000, CRC(70a4ee0b) SHA1(07b09916f0366d0c6eed94a905ec0b9d6ac9e7e1) )	/* GFX + Sound */
+	ROM_REGION( 0x8000, REGION_CPU2, 0 )
+	ROM_LOAD( "aligator_ds5002fp_sram.bin", 0, 0x8000, CRC(6558f215) SHA1(c961a9c81aa6b746294baf83ea5d1fcf7acab9db) )
+ROM_END
+
+ROM_START( aligators )
+	ROM_REGION( 0x100000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE(	"u45",	0x000000, 0x080000, CRC(61c47c56) SHA1(6dd3fc6fdab252e0fb43c0793eef70203c888d7f) )
 	ROM_LOAD16_BYTE(	"u44",	0x000001, 0x080000, CRC(f0be007a) SHA1(2112b2e5f020028b50c8f2c72c83c9fee7a78224) )
 
@@ -1708,8 +1726,9 @@ ROM_START( sltpstepa )
 	ROM_LOAD( "6.pal16l8.u12", 0x0000, 0x0104, NO_DUMP )
 ROM_END
 
-GAME( 1994, aligator, 0,        alighunt_dallas, alighunt, alighunt, ROT0, "Gaelco", "Alligator Hunt", 0 )
-GAME( 1994, aligatorun, aligator, alighunt, alighunt, alighunt, ROT0, "Gaelco", "Alligator Hunt (unprotected)", 0 )
+GAME( 1994, aligator, 0,        alighunt_dallas, alighunt, alighunt, ROT0, "Gaelco", "Alligator Hunt (World, protected, checksum 2B34128B)", 0 )
+GAME( 1994, aligators, aligator, alighunt_dallas, alighunt, alighunt, ROT0, "Gaelco", "Alligator Hunt (Spain, protected, checksum 2B34128B)", 0 )
+GAME( 1994, aligatorun, aligator, alighunt, alighunt, alighunt, ROT0, "Gaelco", "Alligator Hunt (unprotected, checksum F9C6891D)", 0 )
 GAME( 1995, touchgo,  0,        touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (World, checksum 059D0235)", 0 )
 GAME( 1995, touchgoa, touchgo,  touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (World, checksum 05A0C7FB)", 0 )
 GAME( 1995, touchgonnac, touchgo,  touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (non North America, checksum 056AA304)", 0 )
