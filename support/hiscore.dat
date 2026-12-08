@@ -990,6 +990,7 @@ bwidow:
 
 ;********missile.c
 missile:
+missile2:
 suprmatk:
 sprmatkd:  ;******super missile attack (not encrypted)
 0:002c:30:47:00
@@ -5256,7 +5257,7 @@ ryukendn:
 0:62e47:1:09:09
 
 ;(missile command (set 2)) clone (by GeoMan) - modified hiscore save
-missile2:
+missile1:
 0:002c:30:4D:00
 
 ;(flash gal) (by GeoMan)

@@ -134145,7 +134145,7 @@ Levels contain samples and loops from these music tracks :
 $end
 
 
-$info=missile,missile2,
+$info=missile,missile2,missile1,
 $bio
 
 Missile Command (c) 06/1980 Atari.
@@ -218967,7 +218967,7 @@ Buttons : 3
 $end
 
 
-$info=suprmatk,sprmatkd,
+$info=suprmatk,suprmatkd,
 $bio
 
 Super Missile Attack (c) 05/1981 General Computer.

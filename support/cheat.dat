@@ -4330,6 +4330,20 @@
 :millpac:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
 :millpac:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
 
+; [ Missile Command (rev 3, A035467-02/04 PCBs) ]
+:missile:000000A0:00A0:0000000B:FFFFFFFF:Infinite shots (Left)
+:missile:000000A0:00A1:0000000B:FFFFFFFF:Infinite shots (Center)
+:missile:000000A0:00A2:0000000B:FFFFFFFF:Infinite shots (Right)
+:missile:00000000:00C0:00000006:FFFFFFFF:Infinite cities PL1
+:missile:00000000:00C1:00000006:FFFFFFFF:Infinite cities PL2
+
+; [ Missile Command (rev 1, A035467-02 PCBs) ]
+:missile1:000000A0:008E:0000000B:FFFFFFFF:Infinite shots (Left)
+:missile1:000000A0:008F:0000000B:FFFFFFFF:Infinite shots (Center)
+:missile1:000000A0:0090:0000000B:FFFFFFFF:Infinite shots (Right)
+:missile1:00000000:00AE:00000006:FFFFFFFF:Infinite cities PL1
+:missile1:00000000:00AF:00000006:FFFFFFFF:Infinite cities PL2
+
 ; [ MX5000 (version U) ]
 :mx5000:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
 :mx5000:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
@@ -94879,20 +94893,6 @@
 :missb2:00000001:F590:00000001:FFFFFFFF:Drown 'em All! Now! OR--->
 :missb2:00000001:E720:00000001:FFFFFFFF:Throw The Book At Them Now!
 
-; [ Missile Command (set 1) ]
-:missile:000000A0:00A0:0000000B:FFFFFFFF:Infinite shots (Left)
-:missile:000000A0:00A1:0000000B:FFFFFFFF:Infinite shots (Center)
-:missile:000000A0:00A2:0000000B:FFFFFFFF:Infinite shots (Right)
-:missile:00000000:00C0:00000006:FFFFFFFF:Infinite cities PL1
-:missile:00000000:00C1:00000006:FFFFFFFF:Infinite cities PL2
-
-; [ Missile Command (set 2) ]
-:missile2:000000A0:008E:0000000B:FFFFFFFF:Infinite shots (Left)
-:missile2:000000A0:008F:0000000B:FFFFFFFF:Infinite shots (Center)
-:missile2:000000A0:0090:0000000B:FFFFFFFF:Infinite shots (Right)
-:missile2:00000000:00AE:00000006:FFFFFFFF:Infinite cities PL1
-:missile2:00000000:00AF:00000006:FFFFFFFF:Infinite cities PL2
-
 ; [ Miss Mister World '96 (Nude) ]
 :missmw96:00000000:C00F82:00000009:FFFFFFFF:Infinite Credits
 :missmw96:00100000:C02674:0000093C:FFFFFFFF:Infinite Time
@@ -171578,13 +171578,6 @@
 :sprint8a:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :sprint8a:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Super Missile Attack (not encrypted) ]
-:sprmatkd:000000A0:00A0:0000000B:FFFFFFFF:Infinite shots (Left)
-:sprmatkd:000000A0:00A1:0000000B:FFFFFFFF:Infinite shots (Center)
-:sprmatkd:000000A0:00A2:0000000B:FFFFFFFF:Infinite shots (Right)
-:sprmatkd:00000000:00C0:00000006:FFFFFFFF:Infinite cities PL1
-:sprmatkd:00000000:00C1:00000006:FFFFFFFF:Infinite cities PL2
-
 ; [ Sports Match ]
 :sprtmtch:00000000:7741:00000063:FFFFFFFF:Infinite Credits
 :sprtmtch:00000000:7718:00000028:FFFFFFFF:Infinite Game Time
@@ -179428,12 +179421,19 @@
 :suprmanj:00000001:F00A5F:00000000:FFFFFFFF:One hit for boss 5b
 :suprmanj:00010001:F00A67:00000000:FFFFFFFF:One hit for boss 5b (2/2)
 
-; [ Super Missile Attack (for set 2) ]
+; [ Super Missile Attack (for rev 1) ]
 :suprmatk:000000A0:00A0:0000000B:FFFFFFFF:Infinite shots (Left)
 :suprmatk:000000A0:00A1:0000000B:FFFFFFFF:Infinite shots (Center)
 :suprmatk:000000A0:00A2:0000000B:FFFFFFFF:Infinite shots (Right)
 :suprmatk:00000000:00C0:00000006:FFFFFFFF:Infinite cities PL1
 :suprmatk:00000000:00C1:00000006:FFFFFFFF:Infinite cities PL2
+
+; [ Super Missile Attack (not encrypted) ]
+:suprmatkd:000000A0:00A0:0000000B:FFFFFFFF:Infinite shots (Left)
+:suprmatkd:000000A0:00A1:0000000B:FFFFFFFF:Infinite shots (Center)
+:suprmatkd:000000A0:00A2:0000000B:FFFFFFFF:Infinite shots (Right)
+:suprmatkd:00000000:00C0:00000006:FFFFFFFF:Infinite cities PL1
+:suprmatkd:00000000:00C1:00000006:FFFFFFFF:Infinite cities PL2
 
 ; [ Super Mouse ]
 :suprmous:00000000:841F:00000001:FFFFFFFF:Invincibility
@@ -204352,7 +204352,7 @@
 ;mimonkey=mimonsco~mimonscr
 ;minefld=rescue
 ;minigol2=minigolf
-;missile=sprmatkd=suprmatk~missile2
+;missile=missile2=suprmatkd=suprmatk=missile1
 ;mjanbari~=pachiten
 ;mjchuuka~=mjdchuka (credits & CPU char selection diff)
 ;mjelct3=mjelct3a=mjelctrn~=mjfriday~=(mjelct3=mjelct3a=mjelctrn)~ojankoc
