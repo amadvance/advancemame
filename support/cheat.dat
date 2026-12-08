@@ -3361,6 +3361,18 @@
 :exvania:00000000:00C3CC:00000040:FFFFFFFF:Always have a Fast Speed PL4
 :exvania:00000000:00C3CC:00000001:FFFFFFFF:Always have a Slow Speed PL4
 
+; [ Grand Prix Star (ver 4.0) ]
+:f1gpstar:00000000:0F902F:00000063:FFFFFFFF:Infinite Credits
+:f1gpstar:00000000:0FA008:00000003:FFFFFFFF:Infinite Time
+:f1gpstar:00010000:0FA009:000000E7:FFFFFFFF:Infinite Time (2/2)
+:f1gpstar:00000000:0FA2AB:000000C1:FFFFFFFF:Always drive at Maximum Speed:Turn it OFF if you are stuck in a crash position
+:f1gpstar:00010000:0FA2AA:00000001:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:f1gpstar:00000001:0FA2AB:000000C1:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
+:f1gpstar:00010001:0FA2AA:00000001:FFFFFFFF:Get Maximum Speed Boost Now! (2/2)
+:f1gpstar:00000000:0FA30D:00000000:FFFFFFFF:Always in Position 1
+:f1gpstar:00000001:0FA30D:00000000:FFFFFFFF:Get Position 1 Now!
+:f1gpstar:00000301:0FA30D:00000007:FFFFFFFF:Select Position Now!
+
 ; [ Far West ]
 :farwest:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
 :farwest:00000000:3442:00000000:FFFFFFFF:Infinite Time
@@ -45869,18 +45881,6 @@
 :f1gp2:00010000:FF9E18:00000000:FFFFFFFF:Infinite Lap Time (3/4)
 :f1gp2:00010000:FF9E19:00000000:FFFFFFFF:Infinite Lap Time (4/4)
 :f1gp2:00000000:FFAAB5:00000003:FFFFFFFF:Infinite Turbos
-
-; [ Grand Prix Star ]
-:f1gpstar:00000000:0F902F:00000063:FFFFFFFF:Infinite Credits
-:f1gpstar:00000000:0FA008:00000003:FFFFFFFF:Infinite Time
-:f1gpstar:00010000:0FA009:000000E7:FFFFFFFF:Infinite Time (2/2)
-:f1gpstar:00000000:0FA2AB:000000C1:FFFFFFFF:Always drive at Maximum Speed:Turn it OFF if you are stuck in a crash position
-:f1gpstar:00010000:0FA2AA:00000001:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:f1gpstar:00000001:0FA2AB:000000C1:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
-:f1gpstar:00010001:0FA2AA:00000001:FFFFFFFF:Get Maximum Speed Boost Now! (2/2)
-:f1gpstar:00000000:0FA30D:00000000:FFFFFFFF:Always in Position 1
-:f1gpstar:00000001:0FA30D:00000000:FFFFFFFF:Get Position 1 Now!
-:f1gpstar:00000301:0FA30D:00000007:FFFFFFFF:Select Position Now!
 
 ; [ F-1 Grand Prix Star II ]
 :f1gpstr2:00000000:0F0005:0000000A:FFFFFFFF:Infinite Time
