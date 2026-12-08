@@ -29174,7 +29174,7 @@
 :citylove:60000000:0000:00000000:00000000:[ 3Ah    "flower" (BONUS TILE?)       ]
 :citylove:60000000:0000:00000000:00000000:[ 3Bh    "flower" (BONUS TILE?)       ]
 
-; [ Crazy Kong (set 1) ]
+; [ Crazy Kong ]
 :ckong:00000000:6001:00000090:FFFFFFFF:Infinite Credits
 :ckong:00000000:6228:00000006:FFFFFFFF:Infinite Lives
 :ckong:20800000:19C9:000000C9:FFFFFFFF:Invincibility
@@ -29195,26 +29195,47 @@
 :ckong:00000701:6229:000000FF:FFFFFFFF:Select current round
 :ckong:00000703:6229:000000FF:FFFFFFFF:Select next round
 
-; [ Crazy Kong (set 2) ]
-:ckonga:00000000:6001:00000090:FFFFFFFF:Infinite Credits
-:ckonga:00000000:6228:00000006:FFFFFFFF:Infinite Lives
-:ckonga:20800000:19C9:000000C9:FFFFFFFF:Invincibility
-:ckonga:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
-:ckonga:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
-:ckonga:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
-:ckonga:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
-:ckonga:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
-:ckonga:00000000:65A0:00000000:FFFFFFFF:No pies on factory
-:ckonga:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
-:ckonga:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
-:ckonga:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
-:ckonga:00000000:6215:00000001:FFFFFFFF:Always climb
-:ckonga:00000001:6215:00000000:FFFFFFFF:Deactivate climb
-:ckonga:00000000:6217:00000001:FFFFFFFF:Hammer
-:ckonga:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
-:ckonga:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
-:ckonga:00000701:6229:000000FF:FFFFFFFF:Select current round
-:ckonga:00000703:6229:000000FF:FFFFFFFF:Select next round
+; [ Crazy Kong Part II (set 1) ]
+:ckongpt2:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:ckongpt2:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:ckongpt2:20800000:19C9:000000C9:FFFFFFFF:Invincibility
+:ckongpt2:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
+:ckongpt2:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:ckongpt2:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+:ckongpt2:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
+:ckongpt2:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
+:ckongpt2:00000000:65A0:00000000:FFFFFFFF:No pies on factory
+:ckongpt2:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
+:ckongpt2:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
+:ckongpt2:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
+:ckongpt2:00000000:6215:00000001:FFFFFFFF:Always climb
+:ckongpt2:00000001:6215:00000000:FFFFFFFF:Deactivate climb
+:ckongpt2:00000000:6217:00000001:FFFFFFFF:Hammer
+:ckongpt2:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
+:ckongpt2:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
+:ckongpt2:00000701:6229:000000FF:FFFFFFFF:Select current round
+:ckongpt2:00000703:6229:000000FF:FFFFFFFF:Select next round
+
+; [ Crazy Kong Part II (set 2) ]
+:ckongpt2a:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:ckongpt2a:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:ckongpt2a:20800000:19C9:000000C9:FFFFFFFF:Invincibility
+:ckongpt2a:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
+:ckongpt2a:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:ckongpt2a:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+:ckongpt2a:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
+:ckongpt2a:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
+:ckongpt2a:00000000:65A0:00000000:FFFFFFFF:No pies on factory
+:ckongpt2a:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
+:ckongpt2a:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
+:ckongpt2a:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
+:ckongpt2a:00000000:6215:00000001:FFFFFFFF:Always climb
+:ckongpt2a:00000001:6215:00000000:FFFFFFFF:Deactivate climb
+:ckongpt2a:00000000:6217:00000001:FFFFFFFF:Hammer
+:ckongpt2a:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
+:ckongpt2a:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
+:ckongpt2a:00000701:6229:000000FF:FFFFFFFF:Select current round
+:ckongpt2a:00000703:6229:000000FF:FFFFFFFF:Select next round
 
 ; [ Crazy Kong (Alca bootleg) ]
 :ckongalc:00000000:6001:00000090:FFFFFFFF:Infinite Credits
@@ -29237,47 +29258,47 @@
 :ckongalc:00000701:6229:000000FF:FFFFFFFF:Select current round
 :ckongalc:00000703:6229:000000FF:FFFFFFFF:Select next round
 
-; [ Crazy Kong (Alternative levels) ]
-:ckongb:00000000:6001:00000090:FFFFFFFF:Infinite Credits
-:ckongb:00000000:6228:00000006:FFFFFFFF:Infinite Lives
-:ckongb:20800000:19C9:000000C9:FFFFFFFF:Invincibility
-:ckongb:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
-:ckongb:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
-:ckongb:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
-:ckongb:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
-:ckongb:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
-:ckongb:00000000:65A0:00000000:FFFFFFFF:No pies on factory
-:ckongb:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
-:ckongb:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
-:ckongb:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
-:ckongb:00000000:6215:00000001:FFFFFFFF:Always climb
-:ckongb:00000001:6215:00000000:FFFFFFFF:Deactivate climb
-:ckongb:00000000:6217:00000001:FFFFFFFF:Hammer
-:ckongb:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
-:ckongb:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
-:ckongb:00000701:6229:000000FF:FFFFFFFF:Select current round
-:ckongb:00000703:6229:000000FF:FFFFFFFF:Select next round
+; [ Crazy Kong Part II (alternative levels) ]
+:ckongpt2b:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:ckongpt2b:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:ckongpt2b:20800000:19C9:000000C9:FFFFFFFF:Invincibility
+:ckongpt2b:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
+:ckongpt2b:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:ckongpt2b:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+:ckongpt2b:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
+:ckongpt2b:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
+:ckongpt2b:00000000:65A0:00000000:FFFFFFFF:No pies on factory
+:ckongpt2b:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
+:ckongpt2b:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
+:ckongpt2b:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
+:ckongpt2b:00000000:6215:00000001:FFFFFFFF:Always climb
+:ckongpt2b:00000001:6215:00000000:FFFFFFFF:Deactivate climb
+:ckongpt2b:00000000:6217:00000001:FFFFFFFF:Hammer
+:ckongpt2b:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
+:ckongpt2b:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
+:ckongpt2b:00000701:6229:000000FF:FFFFFFFF:Select current round
+:ckongpt2b:00000703:6229:000000FF:FFFFFFFF:Select next round
 
-; [ Crazy Kong (Jeutel bootleg) ]
-:ckongjeu:00000000:6001:00000090:FFFFFFFF:Infinite Credits
-:ckongjeu:00000000:6228:00000006:FFFFFFFF:Infinite Lives
-:ckongjeu:20800000:19C9:000000C9:FFFFFFFF:Invincibility
-:ckongjeu:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
-:ckongjeu:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
-:ckongjeu:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
-:ckongjeu:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
-:ckongjeu:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
-:ckongjeu:00000000:65A0:00000000:FFFFFFFF:No pies on factory
-:ckongjeu:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
-:ckongjeu:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
-:ckongjeu:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
-:ckongjeu:00000000:6215:00000001:FFFFFFFF:Always climb
-:ckongjeu:00000001:6215:00000000:FFFFFFFF:Deactivate climb
-:ckongjeu:00000000:6217:00000001:FFFFFFFF:Hammer
-:ckongjeu:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
-:ckongjeu:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
-:ckongjeu:00000701:6229:000000FF:FFFFFFFF:Select current round
-:ckongjeu:00000703:6229:000000FF:FFFFFFFF:Select next round
+; [ Crazy Kong Part II (Jeutel bootleg) ]
+:ckongpt2jeu:00000000:6001:00000090:FFFFFFFF:Infinite Credits
+:ckongpt2jeu:00000000:6228:00000006:FFFFFFFF:Infinite Lives
+:ckongpt2jeu:20800000:19C9:000000C9:FFFFFFFF:Invincibility
+:ckongpt2jeu:00000020:6394:0000000F:FFFFFFFF:Infinite hammer upon pickup
+:ckongpt2jeu:00000000:62B1:00000063:FFFFFFFF:Infinite bonus time
+:ckongpt2jeu:00010020:638C:00000099:FFFFFFFF:Infinite bonus time (2/2)
+:ckongpt2jeu:00000000:62B9:00000000:FFFFFFFF:No fireballs on ramps
+:ckongpt2jeu:00000000:6403:00000000:FFFFFFFF:No fireballs on factory
+:ckongpt2jeu:00000000:65A0:00000000:FFFFFFFF:No pies on factory
+:ckongpt2jeu:00000000:6400:00000000:FFFFFFFF:No fireballs on rivets
+:ckongpt2jeu:00000000:6500:00000000:FFFFFFFF:No jacks on elevators
+:ckongpt2jeu:00000000:6392:00000000:FFFFFFFF:No barrels on ramps
+:ckongpt2jeu:00000000:6215:00000001:FFFFFFFF:Always climb
+:ckongpt2jeu:00000001:6215:00000000:FFFFFFFF:Deactivate climb
+:ckongpt2jeu:00000000:6217:00000001:FFFFFFFF:Hammer
+:ckongpt2jeu:00010000:6691:00000001:FFFFFFFF:Hammer (2/2)
+:ckongpt2jeu:00000001:6290:00000000:FFFFFFFF:Finish sub-level 4 Now!
+:ckongpt2jeu:00000701:6229:000000FF:FFFFFFFF:Select current round
+:ckongpt2jeu:00000703:6229:000000FF:FFFFFFFF:Select next round
 
 ; [ Crazy Kong (Orca bootleg) ]
 :ckongo:00000000:6001:00000090:FFFFFFFF:Infinite Credits
@@ -203547,7 +203568,7 @@
 ;bestleag=bigstrik=bigstrkb
 ;bigbang=tdragon2=tdragon2a=raphero
 ;bonuscrd=bigdeal=bigdealb (unchecked relationship)
-;bigkong=ckong=ckonga=ckongalc=ckongb=ckongjeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
+;bigkong=ckong=ckongpt2=ckongpt2a=ckongalc=ckongpt2b=ckongpt2jeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
 ;bigprowr=tagteam
 ;bigrun~=cischeat
 ;bijokkog=bijokkoy
@@ -204857,10 +204878,11 @@
 ; chinher2 (made by ShimaPong) [Z80]
 ; chinhero (made by ShimaPong) [Z80]
 ; ckong (made by Pugsy) [Z80]
-; ckonga (made by Pugsy) [Z80]
+; ckongpt2 (made by Pugsy) [Z80]
+; ckongpt2a (made by Pugsy) [Z80]
 ; ckongalc (made by Pugsy) [Z80]
-; ckongb (made by Pugsy) [Z80]
-; ckongjeu (made by Pugsy) [Z80]
+; ckongpt2b (made by Pugsy) [Z80]
+; ckongpt2jeu (made by Pugsy) [Z80]
 ; ckongo (made by Pugsy) [Z80]
 ; ckongs (made by Pugsy) [Z80]
 ; clshrdst (made by ShimaPong) [????]
