@@ -6448,6 +6448,7 @@ extdwnhl:
 ;** hiscore & top score don`t update until you lose your first life, pretty **
 ;** lame way for doing a hiscore - but who am i to complain!! ;0)            **
 spacefb:
+spacefbe2:
 spacefbb:
 0:c0a0:1e:00:00
 0:c0e0:3:00:00
