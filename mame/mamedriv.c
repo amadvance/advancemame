@@ -5592,8 +5592,8 @@ const game_driver * const drivers[] =
 	DRIVER( indytempd )	/* 136036           (c) 1985 */
 	/* Road Runner */
 	DRIVER( roadrunn )	/* 136040           (c) 1985 */
-	DRIVER( roadrun2 )	/* 136040           (c) 1985 */
-	DRIVER( roadrun1 )	/* 136040           (c) 1985 */
+	DRIVER( roadrunn2 )	/* 136040           (c) 1985 */
+	DRIVER( roadrunn1 )	/* 136040           (c) 1985 */
 	/* Road Blasters */
 	DRIVER( roadblst )	/* 136048           (c) 1986, 1987 */
 	DRIVER( roadblstg )	/* 136048           (c) 1986, 1987 */

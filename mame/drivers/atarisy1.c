@@ -1265,7 +1265,7 @@ ROM_START( roadrunn )
 ROM_END
 
 
-ROM_START( roadrun2 )
+ROM_START( roadrunn2 )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "136040-x28.11c",  0x010000, 0x008000, CRC(fbd43085) SHA1(57f2f2f01e235f4525507583887d52b09f6267b4) )
@@ -1325,7 +1325,7 @@ ROM_START( roadrun2 )
 ROM_END
 
 
-ROM_START( roadrun1 )
+ROM_START( roadrunn1 )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "136040-128.11c",  0x010000, 0x008000, CRC(5e39d540) SHA1(69fae4c7db247062dffda0138a6e3bfb697f17bf) )
@@ -2194,8 +2194,8 @@ GAMEB( 1985, indytemp4, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, 
 GAMEB( 1985, indytempd, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (German)", 0 )
 
 GAMEB( 1985, roadrunn, 0,        atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 2)", 0 )
-GAMEB( 1985, roadrun2, roadrunn, atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 1+)", 0 )
-GAMEB( 1985, roadrun1, roadrunn, atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 1)", 0 )
+GAMEB( 1985, roadrunn2, roadrunn, atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 1+)", 0 )
+GAMEB( 1985, roadrunn1, roadrunn, atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 1)", 0 )
 
 GAMEB( 1987, roadblst, 0,        atarisy1, atarisy1, roadblst, roadb110, ROT0, "Atari Games", "Road Blasters (upright, rev 4)", 0 )
 GAMEB( 1987, roadblstg, roadblst, atarisy1, atarisy1, roadblst, roadb109, ROT0, "Atari Games", "Road Blasters (upright, German, rev 3)", 0 )
