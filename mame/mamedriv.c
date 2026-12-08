@@ -7406,6 +7406,7 @@ const game_driver * const drivers[] =
 	DRIVER( ikki )		/* TVG17 (c) 1985 Sun Electronics (Japan) */
 	DRIVER( farmer )	/* TVG17 (c) 1985 Sun Electronics */
 	DRIVER( shanghai )	/* (c) 1988 Sunsoft (Sun Electronics) */
+	DRIVER( shanghaij )	/* (c) 1988 Sunsoft (Sun Electronics) */
 	DRIVER( shangha2 )	/* (c) 1989 Sunsoft (Sun Electronics) */
 	DRIVER( kothello )	/* (c) 1990 Success */
 	DRIVER( shangha3 )	/* (c) 1993 Sunsoft */
