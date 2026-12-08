@@ -2270,6 +2270,13 @@
 :bloodbroj:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
 :bloodbroj:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
 
+; [ beatmania complete MIX (ver JA-C) ]
+:bmcompmx:00000000:4053A1:0000000B:FFFFFFFF:Infinite Credits
+:bmcompmx:00000000:404691:00000001:FFFFFFFF:Free All Songs
+:bmcompmx:00000000:404CFD:00000038:FFFFFFFF:Groove Meter always 100% PL1
+:bmcompmx:00000000:404CFF:00000038:FFFFFFFF:Groove Meter always 100% PL2
+;The above cheats have not yet been tested
+
 ; [ Bonus Card (German) ]
 :bonuscrd:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :bonuscrd:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -4589,6 +4596,11 @@
 :hedpanic:00000000:100993:00000002:FFFFFFFF:Invincibility PL1
 :hedpanic:00000000:101C70:0000000A:FFFFFFFF:Infinite Lives PL2
 :hedpanic:00000000:100994:00000002:FFFFFFFF:Invincibility PL2
+
+; [ hiphopmania complete MIX (ver UA-B) ]
+:hmcompmx:00000000:4053A7:0000000B:FFFFFFFF:Infinite Credits
+:hmcompmx:00000000:404D03:00000038:FFFFFFFF:Groove Meter always 100% PL1
+:hmcompmx:00000000:404D05:00000038:FFFFFFFF:Groove Meter always 100% PL2
 
 ; [ Heavy Smash (Europe version -2) ]
 :hvysmsh:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -18651,13 +18663,6 @@
 :bmcompm2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :bmcompm2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :bmcompm2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ beatmania complete MIX (ver JA-B) ]
-:bmcompmx:00000000:4053A1:0000000B:FFFFFFFF:Infinite Credits
-:bmcompmx:00000000:404691:00000001:FFFFFFFF:Free All Songs
-:bmcompmx:00000000:404CFD:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:bmcompmx:00000000:404CFF:00000038:FFFFFFFF:Groove Meter always 100% PL2
-;The above cheats have not yet been tested
 
 ; [ beatmania CORE REMIX (ver JA-A) ]
 :bmcorerm:00000000:405837:0000000B:FFFFFFFF:Infinite Credits
@@ -60474,11 +60479,6 @@
 :hmcompm2:00000000:405835:0000000B:FFFFFFFF:Infinite Credits
 :hmcompm2:00000000:40A1B9:00000038:FFFFFFFF:Groove Meter always 100% PL1
 :hmcompm2:00000000:40A1BB:00000038:FFFFFFFF:Groove Meter always 100% PL2
-
-; [ hiphopmania complete MIX (ver UA-B) ]
-:hmcompmx:00000000:4053A7:0000000B:FFFFFFFF:Infinite Credits
-:hmcompmx:00000000:404D03:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:hmcompmx:00000000:404D05:00000038:FFFFFFFF:Groove Meter always 100% PL2
 
 ; [ Hana Yayoi (Japan) ]
 :hnayayoi:00000001:790E:00000099:FFFFFFFF:Get Maximum Points Now!
