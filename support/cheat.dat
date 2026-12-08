@@ -1831,6 +1831,111 @@
 :40love:00000001:8546:00000000:FFFFFFFF:"Game" Score = 0 Now! CPU
 :40love:00000001:8546:00000003:FFFFFFFF:"Game" Score = 30 Now! CPU
 
+; [ Act-Fancer Cybernetick Hyper Weapon (World revision 3) ]
+:actfancr:00000000:1F0010:00000099:FFFFFFFF:Infinite Credits
+:actfancr:00000000:1F0C32:000000FF:FFFFFFFF:Infinite Time - Robot
+:actfancr:00000000:1F0C87:00000099:FFFFFFFF:Infinite Time - Bubbles
+:actfancr:00000000:1F00C6:00000005:FFFFFFFF:Infinite Lives
+:actfancr:00000000:1F0039:00000080:00000080:Invincibility "ON"
+:actfancr:00000001:1F0039:00000000:00000080:Invincibility "OFF"
+:actfancr:00000000:1F0C3E:00000000:FFFFFFFF:Rapid Fire
+:actfancr:00010000:1F0C42:00000000:FFFFFFFF:Rapid Fire (2/2)
+:actfancr:00000000:1F0C43:00000004:FFFFFFFF:Maximum bubbles power
+:actfancr:60000000:000000:00000000:00000000:[Remove current Robot cheats]
+:actfancr:60000000:000000:00000000:00000000:[before selecting a new one.]
+:actfancr:60000000:000000:00000000:00000000:[Robot level - Bubbles type ]
+:actfancr:00000001:1F00D5:00000000:00000001:Robot 0 - None    Now!
+:actfancr:00010001:1F00D5:00000000:00000002:Robot 0 - None    Now! (2/3)
+:actfancr:00010001:1F00D5:00000000:00000004:Robot 0 - None    Now! (3/3)
+:actfancr:00000001:1F00D5:00000001:00000001:Robot 1 - Normal  Now!
+:actfancr:00010001:1F00D5:00000000:00000002:Robot 1 - Normal  Now! (2/3)
+:actfancr:00010001:1F00D5:00000000:00000004:Robot 1 - Normal  Now! (3/3)
+:actfancr:00000001:1F00D5:00000000:00000001:Robot 2 - Flames  Now!
+:actfancr:00010001:1F00D5:00000002:00000002:Robot 2 - Flames  Now! (2/3)
+:actfancr:00010001:1F00D5:00000000:00000004:Robot 2 - Flames  Now! (3/3)
+:actfancr:00000001:1F00D5:00000001:00000001:Robot 3 - Air     Now!
+:actfancr:00010001:1F00D5:00000002:00000002:Robot 3 - Air     Now! (2/3)
+:actfancr:00010001:1F00D5:00000000:00000004:Robot 3 - Air     Now! (3/3)
+:actfancr:00000001:1F00D5:00000000:00000001:Robot 4 - Beam    Now!
+:actfancr:00010001:1F00D5:00000000:00000002:Robot 4 - Beam    Now! (2/3)
+:actfancr:00010001:1F00D5:00000004:00000004:Robot 4 - Beam    Now! (3/3)
+:actfancr:00000001:1F00D5:00000001:00000001:Robot 5 - Split   Now!
+:actfancr:00010001:1F00D5:00000000:00000002:Robot 5 - Split   Now! (2/3)
+:actfancr:00010001:1F00D5:00000004:00000004:Robot 5 - Split   Now! (3/3)
+:actfancr:00000001:1F00D5:00000000:00000001:Robot 6 - Homing  Now!
+:actfancr:00010001:1F00D5:00000002:00000002:Robot 6 - Homing  Now! (2/3)
+:actfancr:00010001:1F00D5:00000004:00000004:Robot 6 - Homing  Now! (3/3)
+
+; [ Act-Fancer Cybernetick Hyper Weapon (World revision 1) ]
+:actfancr1:00000000:1F0010:00000099:FFFFFFFF:Infinite Credits
+:actfancr1:00000000:1F0C32:000000FF:FFFFFFFF:Infinite Time - Robot
+:actfancr1:00000000:1F0C87:00000099:FFFFFFFF:Infinite Time - Bubbles
+:actfancr1:00000000:1F00C6:00000005:FFFFFFFF:Infinite Lives
+:actfancr1:00000000:1F0039:00000080:00000080:Invincibility "ON"
+:actfancr1:00000001:1F0039:00000000:00000080:Invincibility "OFF"
+:actfancr1:00000000:1F0C3E:00000000:FFFFFFFF:Rapid Fire
+:actfancr1:00010000:1F0C42:00000000:FFFFFFFF:Rapid Fire (2/2)
+:actfancr1:00000000:1F0C43:00000004:FFFFFFFF:Maximum bubbles power
+:actfancr1:60000000:000000:00000000:00000000:[Remove current Robot cheats]
+:actfancr1:60000000:000000:00000000:00000000:[before selecting a new one.]
+:actfancr1:60000000:000000:00000000:00000000:[Robot level - Bubbles type ]
+:actfancr1:00000001:1F00D5:00000000:00000001:Robot 0 - None    Now!
+:actfancr1:00010001:1F00D5:00000000:00000002:Robot 0 - None    Now! (2/3)
+:actfancr1:00010001:1F00D5:00000000:00000004:Robot 0 - None    Now! (3/3)
+:actfancr1:00000001:1F00D5:00000001:00000001:Robot 1 - Normal  Now!
+:actfancr1:00010001:1F00D5:00000000:00000002:Robot 1 - Normal  Now! (2/3)
+:actfancr1:00010001:1F00D5:00000000:00000004:Robot 1 - Normal  Now! (3/3)
+:actfancr1:00000001:1F00D5:00000000:00000001:Robot 2 - Flames  Now!
+:actfancr1:00010001:1F00D5:00000002:00000002:Robot 2 - Flames  Now! (2/3)
+:actfancr1:00010001:1F00D5:00000000:00000004:Robot 2 - Flames  Now! (3/3)
+:actfancr1:00000001:1F00D5:00000001:00000001:Robot 3 - Air     Now!
+:actfancr1:00010001:1F00D5:00000002:00000002:Robot 3 - Air     Now! (2/3)
+:actfancr1:00010001:1F00D5:00000000:00000004:Robot 3 - Air     Now! (3/3)
+:actfancr1:00000001:1F00D5:00000000:00000001:Robot 4 - Beam    Now!
+:actfancr1:00010001:1F00D5:00000000:00000002:Robot 4 - Beam    Now! (2/3)
+:actfancr1:00010001:1F00D5:00000004:00000004:Robot 4 - Beam    Now! (3/3)
+:actfancr1:00000001:1F00D5:00000001:00000001:Robot 5 - Split   Now!
+:actfancr1:00010001:1F00D5:00000000:00000002:Robot 5 - Split   Now! (2/3)
+:actfancr1:00010001:1F00D5:00000004:00000004:Robot 5 - Split   Now! (3/3)
+:actfancr1:00000001:1F00D5:00000000:00000001:Robot 6 - Homing  Now!
+:actfancr1:00010001:1F00D5:00000002:00000002:Robot 6 - Homing  Now! (2/3)
+:actfancr1:00010001:1F00D5:00000004:00000004:Robot 6 - Homing  Now! (3/3)
+
+; [ Act-Fancer Cybernetick Hyper Weapon (Japan revision 1) ]
+:actfancrj:00000000:1F0010:00000099:FFFFFFFF:Infinite Credits
+:actfancrj:00000000:1F0C32:000000FF:FFFFFFFF:Infinite Time - Robot
+:actfancrj:00000000:1F0C87:00000099:FFFFFFFF:Infinite Time - Bubbles
+:actfancrj:00000000:1F00C6:00000005:FFFFFFFF:Infinite Lives
+:actfancrj:00000000:1F0039:00000080:00000080:Invincibility "ON"
+:actfancrj:00000001:1F0039:00000000:00000080:Invincibility "OFF"
+:actfancrj:00000000:1F0C3E:00000000:FFFFFFFF:Rapid Fire
+:actfancrj:00010000:1F0C42:00000000:FFFFFFFF:Rapid Fire (2/2)
+:actfancrj:00000000:1F0C43:00000004:FFFFFFFF:Maximum bubbles power
+:actfancrj:60000000:000000:00000000:00000000:[Remove current Robot cheats]
+:actfancrj:60000000:000000:00000000:00000000:[before selecting a new one.]
+:actfancrj:60000000:000000:00000000:00000000:[Robot level - Bubbles type ]
+:actfancrj:00000001:1F00D5:00000000:00000001:Robot 0 - None    Now!
+:actfancrj:00010001:1F00D5:00000000:00000002:Robot 0 - None    Now! (2/3)
+:actfancrj:00010001:1F00D5:00000000:00000004:Robot 0 - None    Now! (3/3)
+:actfancrj:00000001:1F00D5:00000001:00000001:Robot 1 - Normal  Now!
+:actfancrj:00010001:1F00D5:00000000:00000002:Robot 1 - Normal  Now! (2/3)
+:actfancrj:00010001:1F00D5:00000000:00000004:Robot 1 - Normal  Now! (3/3)
+:actfancrj:00000001:1F00D5:00000000:00000001:Robot 2 - Flames  Now!
+:actfancrj:00010001:1F00D5:00000002:00000002:Robot 2 - Flames  Now! (2/3)
+:actfancrj:00010001:1F00D5:00000000:00000004:Robot 2 - Flames  Now! (3/3)
+:actfancrj:00000001:1F00D5:00000001:00000001:Robot 3 - Air     Now!
+:actfancrj:00010001:1F00D5:00000002:00000002:Robot 3 - Air     Now! (2/3)
+:actfancrj:00010001:1F00D5:00000000:00000004:Robot 3 - Air     Now! (3/3)
+:actfancrj:00000001:1F00D5:00000000:00000001:Robot 4 - Beam    Now!
+:actfancrj:00010001:1F00D5:00000000:00000002:Robot 4 - Beam    Now! (2/3)
+:actfancrj:00010001:1F00D5:00000004:00000004:Robot 4 - Beam    Now! (3/3)
+:actfancrj:00000001:1F00D5:00000001:00000001:Robot 5 - Split   Now!
+:actfancrj:00010001:1F00D5:00000000:00000002:Robot 5 - Split   Now! (2/3)
+:actfancrj:00010001:1F00D5:00000004:00000004:Robot 5 - Split   Now! (3/3)
+:actfancrj:00000001:1F00D5:00000000:00000001:Robot 6 - Homing  Now!
+:actfancrj:00010001:1F00D5:00000002:00000002:Robot 6 - Homing  Now! (2/3)
+:actfancrj:00010001:1F00D5:00000004:00000004:Robot 6 - Homing  Now! (3/3)
+
 ; [ Air Inferno (World) ]
 :ainferno:00000000:0C0011:00000009:FFFFFFFF:Infinite Credits
 :ainferno:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -5895,111 +6000,6 @@
 :acrobatm:00000000:080226:00000000:00000010:Rapid Fire PL2:This cheat has a problem with energy charging
 :acrobatm:00100000:080284:00000000:FFFFFFFF:Lock Energy Charge PL2
 :acrobatm:00000000:08028B:00000001:FFFFFFFF:Always Shoot Charge Shot PL2:Shoot charge shot automatically without pressing a fire button
-
-; [ Act-Fancer Cybernetick Hyper Weapon (World revision 1) ]
-:actfanc1:00000000:1F0010:00000099:FFFFFFFF:Infinite Credits
-:actfanc1:00000000:1F0C32:000000FF:FFFFFFFF:Infinite Time - Robot
-:actfanc1:00000000:1F0C87:00000099:FFFFFFFF:Infinite Time - Bubbles
-:actfanc1:00000000:1F00C6:00000005:FFFFFFFF:Infinite Lives
-:actfanc1:00000000:1F0039:00000080:00000080:Invincibility "ON"
-:actfanc1:00000001:1F0039:00000000:00000080:Invincibility "OFF"
-:actfanc1:00000000:1F0C3E:00000000:FFFFFFFF:Rapid Fire
-:actfanc1:00010000:1F0C42:00000000:FFFFFFFF:Rapid Fire (2/2)
-:actfanc1:00000000:1F0C43:00000004:FFFFFFFF:Maximum bubbles power
-:actfanc1:60000000:000000:00000000:00000000:[Remove current Robot cheats]
-:actfanc1:60000000:000000:00000000:00000000:[before selecting a new one.]
-:actfanc1:60000000:000000:00000000:00000000:[Robot level - Bubbles type ]
-:actfanc1:00000001:1F00D5:00000000:00000001:Robot 0 - None    Now!
-:actfanc1:00010001:1F00D5:00000000:00000002:Robot 0 - None    Now! (2/3)
-:actfanc1:00010001:1F00D5:00000000:00000004:Robot 0 - None    Now! (3/3)
-:actfanc1:00000001:1F00D5:00000001:00000001:Robot 1 - Normal  Now!
-:actfanc1:00010001:1F00D5:00000000:00000002:Robot 1 - Normal  Now! (2/3)
-:actfanc1:00010001:1F00D5:00000000:00000004:Robot 1 - Normal  Now! (3/3)
-:actfanc1:00000001:1F00D5:00000000:00000001:Robot 2 - Flames  Now!
-:actfanc1:00010001:1F00D5:00000002:00000002:Robot 2 - Flames  Now! (2/3)
-:actfanc1:00010001:1F00D5:00000000:00000004:Robot 2 - Flames  Now! (3/3)
-:actfanc1:00000001:1F00D5:00000001:00000001:Robot 3 - Air     Now!
-:actfanc1:00010001:1F00D5:00000002:00000002:Robot 3 - Air     Now! (2/3)
-:actfanc1:00010001:1F00D5:00000000:00000004:Robot 3 - Air     Now! (3/3)
-:actfanc1:00000001:1F00D5:00000000:00000001:Robot 4 - Beam    Now!
-:actfanc1:00010001:1F00D5:00000000:00000002:Robot 4 - Beam    Now! (2/3)
-:actfanc1:00010001:1F00D5:00000004:00000004:Robot 4 - Beam    Now! (3/3)
-:actfanc1:00000001:1F00D5:00000001:00000001:Robot 5 - Split   Now!
-:actfanc1:00010001:1F00D5:00000000:00000002:Robot 5 - Split   Now! (2/3)
-:actfanc1:00010001:1F00D5:00000004:00000004:Robot 5 - Split   Now! (3/3)
-:actfanc1:00000001:1F00D5:00000000:00000001:Robot 6 - Homing  Now!
-:actfanc1:00010001:1F00D5:00000002:00000002:Robot 6 - Homing  Now! (2/3)
-:actfanc1:00010001:1F00D5:00000004:00000004:Robot 6 - Homing  Now! (3/3)
-
-; [ Act-Fancer Cybernetick Hyper Weapon (Japan revision 1) ]
-:actfancj:00000000:1F0010:00000099:FFFFFFFF:Infinite Credits
-:actfancj:00000000:1F0C32:000000FF:FFFFFFFF:Infinite Time - Robot
-:actfancj:00000000:1F0C87:00000099:FFFFFFFF:Infinite Time - Bubbles
-:actfancj:00000000:1F00C6:00000005:FFFFFFFF:Infinite Lives
-:actfancj:00000000:1F0039:00000080:00000080:Invincibility "ON"
-:actfancj:00000001:1F0039:00000000:00000080:Invincibility "OFF"
-:actfancj:00000000:1F0C3E:00000000:FFFFFFFF:Rapid Fire
-:actfancj:00010000:1F0C42:00000000:FFFFFFFF:Rapid Fire (2/2)
-:actfancj:00000000:1F0C43:00000004:FFFFFFFF:Maximum bubbles power
-:actfancj:60000000:000000:00000000:00000000:[Remove current Robot cheats]
-:actfancj:60000000:000000:00000000:00000000:[before selecting a new one.]
-:actfancj:60000000:000000:00000000:00000000:[Robot level - Bubbles type ]
-:actfancj:00000001:1F00D5:00000000:00000001:Robot 0 - None    Now!
-:actfancj:00010001:1F00D5:00000000:00000002:Robot 0 - None    Now! (2/3)
-:actfancj:00010001:1F00D5:00000000:00000004:Robot 0 - None    Now! (3/3)
-:actfancj:00000001:1F00D5:00000001:00000001:Robot 1 - Normal  Now!
-:actfancj:00010001:1F00D5:00000000:00000002:Robot 1 - Normal  Now! (2/3)
-:actfancj:00010001:1F00D5:00000000:00000004:Robot 1 - Normal  Now! (3/3)
-:actfancj:00000001:1F00D5:00000000:00000001:Robot 2 - Flames  Now!
-:actfancj:00010001:1F00D5:00000002:00000002:Robot 2 - Flames  Now! (2/3)
-:actfancj:00010001:1F00D5:00000000:00000004:Robot 2 - Flames  Now! (3/3)
-:actfancj:00000001:1F00D5:00000001:00000001:Robot 3 - Air     Now!
-:actfancj:00010001:1F00D5:00000002:00000002:Robot 3 - Air     Now! (2/3)
-:actfancj:00010001:1F00D5:00000000:00000004:Robot 3 - Air     Now! (3/3)
-:actfancj:00000001:1F00D5:00000000:00000001:Robot 4 - Beam    Now!
-:actfancj:00010001:1F00D5:00000000:00000002:Robot 4 - Beam    Now! (2/3)
-:actfancj:00010001:1F00D5:00000004:00000004:Robot 4 - Beam    Now! (3/3)
-:actfancj:00000001:1F00D5:00000001:00000001:Robot 5 - Split   Now!
-:actfancj:00010001:1F00D5:00000000:00000002:Robot 5 - Split   Now! (2/3)
-:actfancj:00010001:1F00D5:00000004:00000004:Robot 5 - Split   Now! (3/3)
-:actfancj:00000001:1F00D5:00000000:00000001:Robot 6 - Homing  Now!
-:actfancj:00010001:1F00D5:00000002:00000002:Robot 6 - Homing  Now! (2/3)
-:actfancj:00010001:1F00D5:00000004:00000004:Robot 6 - Homing  Now! (3/3)
-
-; [ Act-Fancer Cybernetick Hyper Weapon (World revision 2) ]
-:actfancr:00000000:1F0010:00000099:FFFFFFFF:Infinite Credits
-:actfancr:00000000:1F0C32:000000FF:FFFFFFFF:Infinite Time - Robot
-:actfancr:00000000:1F0C87:00000099:FFFFFFFF:Infinite Time - Bubbles
-:actfancr:00000000:1F00C6:00000005:FFFFFFFF:Infinite Lives
-:actfancr:00000000:1F0039:00000080:00000080:Invincibility "ON"
-:actfancr:00000001:1F0039:00000000:00000080:Invincibility "OFF"
-:actfancr:00000000:1F0C3E:00000000:FFFFFFFF:Rapid Fire
-:actfancr:00010000:1F0C42:00000000:FFFFFFFF:Rapid Fire (2/2)
-:actfancr:00000000:1F0C43:00000004:FFFFFFFF:Maximum bubbles power
-:actfancr:60000000:000000:00000000:00000000:[Remove current Robot cheats]
-:actfancr:60000000:000000:00000000:00000000:[before selecting a new one.]
-:actfancr:60000000:000000:00000000:00000000:[Robot level - Bubbles type ]
-:actfancr:00000001:1F00D5:00000000:00000001:Robot 0 - None    Now!
-:actfancr:00010001:1F00D5:00000000:00000002:Robot 0 - None    Now! (2/3)
-:actfancr:00010001:1F00D5:00000000:00000004:Robot 0 - None    Now! (3/3)
-:actfancr:00000001:1F00D5:00000001:00000001:Robot 1 - Normal  Now!
-:actfancr:00010001:1F00D5:00000000:00000002:Robot 1 - Normal  Now! (2/3)
-:actfancr:00010001:1F00D5:00000000:00000004:Robot 1 - Normal  Now! (3/3)
-:actfancr:00000001:1F00D5:00000000:00000001:Robot 2 - Flames  Now!
-:actfancr:00010001:1F00D5:00000002:00000002:Robot 2 - Flames  Now! (2/3)
-:actfancr:00010001:1F00D5:00000000:00000004:Robot 2 - Flames  Now! (3/3)
-:actfancr:00000001:1F00D5:00000001:00000001:Robot 3 - Air     Now!
-:actfancr:00010001:1F00D5:00000002:00000002:Robot 3 - Air     Now! (2/3)
-:actfancr:00010001:1F00D5:00000000:00000004:Robot 3 - Air     Now! (3/3)
-:actfancr:00000001:1F00D5:00000000:00000001:Robot 4 - Beam    Now!
-:actfancr:00010001:1F00D5:00000000:00000002:Robot 4 - Beam    Now! (2/3)
-:actfancr:00010001:1F00D5:00000004:00000004:Robot 4 - Beam    Now! (3/3)
-:actfancr:00000001:1F00D5:00000001:00000001:Robot 5 - Split   Now!
-:actfancr:00010001:1F00D5:00000000:00000002:Robot 5 - Split   Now! (2/3)
-:actfancr:00010001:1F00D5:00000004:00000004:Robot 5 - Split   Now! (3/3)
-:actfancr:00000001:1F00D5:00000000:00000001:Robot 6 - Homing  Now!
-:actfancr:00010001:1F00D5:00000002:00000002:Robot 6 - Homing  Now! (2/3)
-:actfancr:00010001:1F00D5:00000004:00000004:Robot 6 - Homing  Now! (3/3)
 
 ; [ Action Hollywood ]
 :actionhw:00000000:FF1009:00000063:FFFFFFFF:Infinite Credits
@@ -203634,7 +203634,7 @@
 ;abattle=abattle2=acombat=afire=astrof=astrof2=astrof3=sstarbtl
 ;aburner~=aburner2
 ;acitya~bwcasino
-;actfanc1=actfancj=actfancr
+;actfancr1=actfancrj=actfancr=actfancr2
 ;aerfboot=aerofgtb=aerofgtc~=aerofgt~sonicwi   {aerofgt inf credits diff}
 ;aeroboto=formatz
 ;agress=agressb
