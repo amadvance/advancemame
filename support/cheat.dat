@@ -170692,19 +170692,19 @@
 :spclforc:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Space Lords (rev A) ]
-:spclorda:00000000:FFAE2F:0000000A:FFFFFFFF:Infinite Lives
-:spclorda:00000000:FFA40C:0000002F:FFFFFFFF:Infinite Energy
-:spclorda:00000000:FF98F7:00000008:FFFFFFFF:Infinite Nukes
+:spclordsa:00000000:FFAE2F:0000000A:FFFFFFFF:Infinite Lives
+:spclordsa:00000000:FFA40C:0000002F:FFFFFFFF:Infinite Energy
+:spclordsa:00000000:FF98F7:00000008:FFFFFFFF:Infinite Nukes
 
 ; [ Space Lords (rev B) ]
-:spclordb:00000000:FFAE33:0000000A:FFFFFFFF:Infinite Lives
-:spclordb:00000000:FFA410:0000002F:FFFFFFFF:Infinite Energy
-:spclordb:00000000:FF98FB:00000008:FFFFFFFF:Infinite Nukes
+:spclordsb:00000000:FFAE33:0000000A:FFFFFFFF:Infinite Lives
+:spclordsb:00000000:FFA410:0000002F:FFFFFFFF:Infinite Energy
+:spclordsb:00000000:FF98FB:00000008:FFFFFFFF:Infinite Nukes
 
 ; [ Space Lords (rev A, German) ]
-:spclordg:00000000:FFAE33:0000000A:FFFFFFFF:Infinite Lives
-:spclordg:00000000:FFA410:0000002F:FFFFFFFF:Infinite Energy
-:spclordg:00000000:FF98FB:00000008:FFFFFFFF:Infinite Nukes
+:spclordsg:00000000:FFAE33:0000000A:FFFFFFFF:Infinite Lives
+:spclordsg:00000000:FFA410:0000002F:FFFFFFFF:Infinite Energy
+:spclordsg:00000000:FF98FB:00000008:FFFFFFFF:Infinite Nukes
 
 ; [ Space Lords (rev C) ]
 :spclords:00000000:FFAE33:0000000A:FFFFFFFF:Infinite Lives
