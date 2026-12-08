@@ -6260,6 +6260,48 @@
 :primrage20:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
 :primrage20:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
 
+; [ Puzz Loop (Europe, v0.94) ]
+:puzzloop:00000001:0608BF4B:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now!
+:puzzloop:00010001:0608FA8F:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (2/3)
+:puzzloop:00010001:060935D3:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (3/3)
+:puzzloop:00000001:0609748B:00000063:FFFFFFFF:Go to the Last Stage (Tour Mode) Now!
+
+; [ Puzz Loop (Japan) ]
+:puzzloopj:00000001:609099B:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now!
+:puzzloopj:00010001:6094507:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (2/3)
+:puzzloopj:00010001:6098073:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (3/3)
+:puzzloopj:00000001:609BF5F:00000063:FFFFFFFF:Go to the Last Stage (Tour Mode) Now!
+
+; [ Puzz Loop (Korea) ]
+:puzzloopk:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:puzzloopk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
+; [ Puzz Loop (USA) ]
+:puzzloopu:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:puzzloopu:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Power Instinct 2 (US, Ver. 94.04.08, set 1) ]
 :pwrinst2:00000000:400344:00000099:FFFFFFFF:Infinite Time
 :pwrinst2:00000001:400344:00000000:FFFFFFFF:Finish this Round Now!
@@ -136999,42 +137041,6 @@
 :puzldama:00000000:C05EFE:00000000:FFFFFFFF:Never Get Attacked PL2
 :puzldama:00000001:C05EFC:00000018:FFFFFFFF:Attack Opponent With 24 Now! PL2
 
-; [ Puzz Loop (Japan) ]
-:puzloopj:00000001:609099B:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now!
-:puzloopj:00010001:6094507:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (2/3)
-:puzloopj:00010001:6098073:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (3/3)
-:puzloopj:00000001:609BF5F:00000063:FFFFFFFF:Go to the Last Stage (Tour Mode) Now!
-
-; [ Puzz Loop (Korea) ]
-:puzloopk:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:puzloopk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Puzz Loop (USA) ]
-:puzloopu:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:puzloopu:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/30/99 build) ]
 :puzlstar:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :puzlstar:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -137332,12 +137338,6 @@
 :puzzli2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :puzzli2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :puzzli2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Puzz Loop (Europe) ]
-:puzzloop:00000001:0608BF4B:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now!
-:puzzloop:00010001:0608FA8F:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (2/3)
-:puzzloop:00010001:060935D3:00000000:FFFFFFFF:Finish this Stage (Panic Mode) Now! (3/3)
-:puzzloop:00000001:0609748B:00000063:FFFFFFFF:Go to the Last Stage (Tour Mode) Now!
 
 ; [ Puzznic (World) ]
 :puzznic:000000A2:811C:00000003:FFFFFFFF:Infinite Time PL1
@@ -204450,7 +204450,7 @@
 ;punkshot=punksht2~=punkshtj
 ;pushman=pushmana=pushmans
 ;puyo=puyoja=puyobl=puyoj~puyopuy2
-;puzloopu~puzloopj~puzzloop
+;puzzloopu~puzzloopj~puzzloop~puzzloope
 ;puzzldpr=puzzledp
 ;puzznic=puzznicj
 ;pwrinst2j=pwrinst2=pwrinst2a
