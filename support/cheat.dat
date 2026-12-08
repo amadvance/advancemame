@@ -136567,94 +136567,94 @@
 :pitfall2u:00000000:C122:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ Pit Fighter (rev 3) ]
-:pitfigh3:00000000:FFC49A:00000000:FFFFFFFF:Infinite Time
-:pitfigh3:00010000:FFC49B:00000000:FFFFFFFF:Infinite Time (2/2)
-:pitfigh3:00000001:FFEDB2:00000000:FFFFFFFF:One hit for enemy Now!
-:pitfigh3:00010001:FFEDB3:00000001:FFFFFFFF:One hit for enemy Now! (2/2)
-:pitfigh3:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
-:pitfigh3:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
-:pitfigh3:00000000:FFEAAC:00000000:FFFFFFFF:Always have No Energy PL1
-:pitfigh3:00010000:FFEAAD:00000001:FFFFFFFF:Always have No Energy PL1 (2/2)
-:pitfigh3:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pitfigh3:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
-:pitfigh3:00000000:FFEBAE:00000000:FFFFFFFF:Infinite Energy PL2
-:pitfigh3:00010000:FFEBAF:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
-:pitfigh3:00000000:FFEBAE:00000000:FFFFFFFF:Always have No Energy PL2
-:pitfigh3:00010000:FFEBAF:00000001:FFFFFFFF:Always have No Energy PL2 (2/2)
-:pitfigh3:00000001:FFEBAE:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:pitfigh3:00010001:FFEBAF:00000001:FFFFFFFF:Drain All Energy Now! PL2
-:pitfigh3:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL3
-:pitfigh3:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL3 (2/2)
-:pitfigh3:00000000:FFECB0:00000000:FFFFFFFF:Always have No Energy PL3
-:pitfigh3:00010000:FFECB1:00000001:FFFFFFFF:Always have No Energy PL3 (2/2)
-:pitfigh3:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL3
-:pitfigh3:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL3
+:pitfight3:00000000:FFC49A:00000000:FFFFFFFF:Infinite Time
+:pitfight3:00010000:FFC49B:00000000:FFFFFFFF:Infinite Time (2/2)
+:pitfight3:00000001:FFEDB2:00000000:FFFFFFFF:One hit for enemy Now!
+:pitfight3:00010001:FFEDB3:00000001:FFFFFFFF:One hit for enemy Now! (2/2)
+:pitfight3:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
+:pitfight3:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
+:pitfight3:00000000:FFEAAC:00000000:FFFFFFFF:Always have No Energy PL1
+:pitfight3:00010000:FFEAAD:00000001:FFFFFFFF:Always have No Energy PL1 (2/2)
+:pitfight3:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pitfight3:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
+:pitfight3:00000000:FFEBAE:00000000:FFFFFFFF:Infinite Energy PL2
+:pitfight3:00010000:FFEBAF:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
+:pitfight3:00000000:FFEBAE:00000000:FFFFFFFF:Always have No Energy PL2
+:pitfight3:00010000:FFEBAF:00000001:FFFFFFFF:Always have No Energy PL2 (2/2)
+:pitfight3:00000001:FFEBAE:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:pitfight3:00010001:FFEBAF:00000001:FFFFFFFF:Drain All Energy Now! PL2
+:pitfight3:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL3
+:pitfight3:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL3 (2/2)
+:pitfight3:00000000:FFECB0:00000000:FFFFFFFF:Always have No Energy PL3
+:pitfight3:00010000:FFECB1:00000001:FFFFFFFF:Always have No Energy PL3 (2/2)
+:pitfight3:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL3
+:pitfight3:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL3
 
 ; [ Pit Fighter (rev 4) ]
-:pitfigh4:00000000:FFC49A:00000000:FFFFFFFF:Infinite Time
-:pitfigh4:00010000:FFC49B:00000000:FFFFFFFF:Infinite Time (2/2)
-:pitfigh4:00000001:FFEDB2:00000000:FFFFFFFF:One hit for enemy Now!
-:pitfigh4:00010001:FFEDB3:00000001:FFFFFFFF:One hit for enemy Now! (2/2)
-:pitfigh4:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
-:pitfigh4:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
-:pitfigh4:00000000:FFEAAC:00000000:FFFFFFFF:Always have No Energy PL1
-:pitfigh4:00010000:FFEAAD:00000001:FFFFFFFF:Always have No Energy PL1 (2/2)
-:pitfigh4:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pitfigh4:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
-:pitfigh4:00000000:FFEBAE:00000000:FFFFFFFF:Infinite Energy PL2
-:pitfigh4:00010000:FFEBAF:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
-:pitfigh4:00000000:FFEBAE:00000000:FFFFFFFF:Always have No Energy PL2
-:pitfigh4:00010000:FFEBAF:00000001:FFFFFFFF:Always have No Energy PL2 (2/2)
-:pitfigh4:00000001:FFEBAE:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:pitfigh4:00010001:FFEBAF:00000001:FFFFFFFF:Drain All Energy Now! PL2
-:pitfigh4:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL3
-:pitfigh4:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL3 (2/2)
-:pitfigh4:00000000:FFECB0:00000000:FFFFFFFF:Always have No Energy PL3
-:pitfigh4:00010000:FFECB1:00000001:FFFFFFFF:Always have No Energy PL3 (2/2)
-:pitfigh4:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL3
-:pitfigh4:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL3
+:pitfight4:00000000:FFC49A:00000000:FFFFFFFF:Infinite Time
+:pitfight4:00010000:FFC49B:00000000:FFFFFFFF:Infinite Time (2/2)
+:pitfight4:00000001:FFEDB2:00000000:FFFFFFFF:One hit for enemy Now!
+:pitfight4:00010001:FFEDB3:00000001:FFFFFFFF:One hit for enemy Now! (2/2)
+:pitfight4:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
+:pitfight4:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
+:pitfight4:00000000:FFEAAC:00000000:FFFFFFFF:Always have No Energy PL1
+:pitfight4:00010000:FFEAAD:00000001:FFFFFFFF:Always have No Energy PL1 (2/2)
+:pitfight4:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pitfight4:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
+:pitfight4:00000000:FFEBAE:00000000:FFFFFFFF:Infinite Energy PL2
+:pitfight4:00010000:FFEBAF:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
+:pitfight4:00000000:FFEBAE:00000000:FFFFFFFF:Always have No Energy PL2
+:pitfight4:00010000:FFEBAF:00000001:FFFFFFFF:Always have No Energy PL2 (2/2)
+:pitfight4:00000001:FFEBAE:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:pitfight4:00010001:FFEBAF:00000001:FFFFFFFF:Drain All Energy Now! PL2
+:pitfight4:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL3
+:pitfight4:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL3 (2/2)
+:pitfight4:00000000:FFECB0:00000000:FFFFFFFF:Always have No Energy PL3
+:pitfight4:00010000:FFECB1:00000001:FFFFFFFF:Always have No Energy PL3 (2/2)
+:pitfight4:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL3
+:pitfight4:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL3
 
 ; [ Pit Fighter (bootleg) ]
-:pitfighb:00000000:FFC49A:00000000:FFFFFFFF:Infinite Time
-:pitfighb:00010000:FFC49B:00000000:FFFFFFFF:Infinite Time (2/2)
-:pitfighb:00000001:FFEDB2:00000000:FFFFFFFF:One hit for enemy Now!
-:pitfighb:00010001:FFEDB3:00000001:FFFFFFFF:One hit for enemy Now! (2/2)
-:pitfighb:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
-:pitfighb:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
-:pitfighb:00000000:FFEAAC:00000000:FFFFFFFF:Always have No Energy PL1
-:pitfighb:00010000:FFEAAD:00000001:FFFFFFFF:Always have No Energy PL1 (2/2)
-:pitfighb:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pitfighb:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
-:pitfighb:00000000:FFEBAE:00000000:FFFFFFFF:Infinite Energy PL2
-:pitfighb:00010000:FFEBAF:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
-:pitfighb:00000000:FFEBAE:00000000:FFFFFFFF:Always have No Energy PL2
-:pitfighb:00010000:FFEBAF:00000001:FFFFFFFF:Always have No Energy PL2 (2/2)
-:pitfighb:00000001:FFEBAE:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:pitfighb:00010001:FFEBAF:00000001:FFFFFFFF:Drain All Energy Now! PL2
-:pitfighb:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL3
-:pitfighb:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL3 (2/2)
-:pitfighb:00000000:FFECB0:00000000:FFFFFFFF:Always have No Energy PL3
-:pitfighb:00010000:FFECB1:00000001:FFFFFFFF:Always have No Energy PL3 (2/2)
-:pitfighb:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL3
-:pitfighb:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL3
+:pitfightb:00000000:FFC49A:00000000:FFFFFFFF:Infinite Time
+:pitfightb:00010000:FFC49B:00000000:FFFFFFFF:Infinite Time (2/2)
+:pitfightb:00000001:FFEDB2:00000000:FFFFFFFF:One hit for enemy Now!
+:pitfightb:00010001:FFEDB3:00000001:FFFFFFFF:One hit for enemy Now! (2/2)
+:pitfightb:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
+:pitfightb:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
+:pitfightb:00000000:FFEAAC:00000000:FFFFFFFF:Always have No Energy PL1
+:pitfightb:00010000:FFEAAD:00000001:FFFFFFFF:Always have No Energy PL1 (2/2)
+:pitfightb:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pitfightb:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
+:pitfightb:00000000:FFEBAE:00000000:FFFFFFFF:Infinite Energy PL2
+:pitfightb:00010000:FFEBAF:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
+:pitfightb:00000000:FFEBAE:00000000:FFFFFFFF:Always have No Energy PL2
+:pitfightb:00010000:FFEBAF:00000001:FFFFFFFF:Always have No Energy PL2 (2/2)
+:pitfightb:00000001:FFEBAE:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:pitfightb:00010001:FFEBAF:00000001:FFFFFFFF:Drain All Energy Now! PL2
+:pitfightb:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL3
+:pitfightb:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL3 (2/2)
+:pitfightb:00000000:FFECB0:00000000:FFFFFFFF:Always have No Energy PL3
+:pitfightb:00010000:FFECB1:00000001:FFFFFFFF:Always have No Energy PL3 (2/2)
+:pitfightb:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL3
+:pitfightb:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL3
 
-; [ Pit Fighter (Japan, 2 players) ]
-:pitfighj:00000000:FFE549:00000000:FFFFFFFF:Infinite Time
-:pitfighj:00010000:FFE548:00000000:FFFFFFFF:Infinite Time (2/2)
-:pitfighj:00000001:FFEDB2:00000000:FFFFFFFF:Beat Enemy 1 Now!
-:pitfighj:00010001:FFEDB3:00000000:FFFFFFFF:Beat Enemy 1 Now! (2/2)
-:pitfighj:00000001:FFEFB6:00000000:FFFFFFFF:Beat Enemy 2 Now!
-:pitfighj:00010001:FFEFB7:00000000:FFFFFFFF:Beat Enemy 2 Now! (2/2)
-:pitfighj:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
-:pitfighj:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
-:pitfighj:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:pitfighj:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
-:pitfighj:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL2
-:pitfighj:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
-:pitfighj:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:pitfighj:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL2
+; [ Pit Fighter (Japan rev 3, 2 players) ]
+:pitfightj:00000000:FFE549:00000000:FFFFFFFF:Infinite Time
+:pitfightj:00010000:FFE548:00000000:FFFFFFFF:Infinite Time (2/2)
+:pitfightj:00000001:FFEDB2:00000000:FFFFFFFF:Beat Enemy 1 Now!
+:pitfightj:00010001:FFEDB3:00000000:FFFFFFFF:Beat Enemy 1 Now! (2/2)
+:pitfightj:00000001:FFEFB6:00000000:FFFFFFFF:Beat Enemy 2 Now!
+:pitfightj:00010001:FFEFB7:00000000:FFFFFFFF:Beat Enemy 2 Now! (2/2)
+:pitfightj:00000000:FFEAAC:00000000:FFFFFFFF:Infinite Energy PL1
+:pitfightj:00010000:FFEAAD:000000A0:FFFFFFFF:Infinite Energy PL1 (2/2)
+:pitfightj:00000001:FFEAAC:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:pitfightj:00010001:FFEAAD:00000001:FFFFFFFF:Drain All Energy Now! PL1
+:pitfightj:00000000:FFECB0:00000000:FFFFFFFF:Infinite Energy PL2
+:pitfightj:00010000:FFECB1:000000A0:FFFFFFFF:Infinite Energy PL2 (2/2)
+:pitfightj:00000001:FFECB0:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:pitfightj:00010001:FFECB1:00000001:FFFFFFFF:Drain All Energy Now! PL2
 
-; [ Pit Fighter (rev 5) ]
+; [ Pit Fighter (rev 9) ]
 :pitfight:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :pitfight:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
 :pitfight:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
@@ -204238,7 +204238,7 @@
 ;pipedrm=pipedrmu=pipedrmj (minor differences mainly 'Stop water from flowing' doesn't work for us version)
 ;pipibibs=pipibibi~whoopee
 ;pitfall2=pitfall2u
-;pitfigh3=pitfigh4=pitfighb=pitfight~=pitfighj
+;pitfight3=pitfight4=pitfightb=pitfight=pitfight6~=pitfightj
 ;pitnrun=pitnruna
 ;pkladiel=pkladies=pkladila
 ;pktgaldb=pktgaldj=pktgaldx

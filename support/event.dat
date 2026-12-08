@@ -999,6 +999,7 @@ zerocoin:0:6001:match:ff:00
 demomode:0:6005:match:03:01
 
 pitfight:
+pitfight6:
 zerocoin:0:ffc021:match:ff:00
 demomode:0:ffc11a:match:ff:00
 ; This one is for adjustment
