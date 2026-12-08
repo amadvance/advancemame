@@ -436,6 +436,7 @@ demomode:0:ff5100:match:ff:00
 demomode:0:ff5100:nomatch:ff:ff
 
 crimfght:
+crimfghtu:
 ; Needs special attention, to correctly identify zerocoin and demomode in
 ; this game was a hard task. Here's what I got so far:
 ;
@@ -457,6 +458,7 @@ demomode:0:5c62:match:ff:72
 demomode:0:5c82:match:ff:72
 
 crimfght:
+crimfghtu:
 zerocoin:0:0400:match:ff:00
 demomode:0:052b:match:ff:00
 demomode:0:052c:match:ff:00

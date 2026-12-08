@@ -4976,8 +4976,8 @@ const game_driver * const drivers[] =
 	DRIVER( gbusters )	/* GX878 (c) 1988 */
 	DRIVER( crazycop )	/* GX878 (c) 1988 (Japan) */
 	DRIVER( crimfght )	/* GX821 (c) 1989 (US) */
-	DRIVER( crimfgt2 )	/* GX821 (c) 1989 (World) */
-	DRIVER( crimfgtj )	/* GX821 (c) 1989 (Japan) */
+	DRIVER( crimfghtu )	/* GX821 (c) 1989 (US) */
+	DRIVER( crimfghtj )	/* GX821 (c) 1989 (Japan) */
 	DRIVER( spy )		/* GX857 (c) 1989 (World) */
 	DRIVER( spyu )		/* GX857 (c) 1989 (US) */
 	DRIVER( bottom9 )	/* GX891 (c) 1989 */

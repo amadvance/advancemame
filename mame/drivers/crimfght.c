@@ -370,7 +370,7 @@ static MACHINE_DRIVER_START( crimfght )
 	MDRV_SOUND_ROUTE(1, "right", 0.20)
 MACHINE_DRIVER_END
 
-ROM_START( crimfght )
+ROM_START( crimfghtu )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */
 	ROM_LOAD( "821l02.f24", 0x10000, 0x18000, CRC(588e7da6) SHA1(285febb3bcca31f82b34af3695a59eafae01cd30) )
 	ROM_CONTINUE(           0x08000, 0x08000 )
@@ -393,9 +393,9 @@ ROM_START( crimfght )
 	ROM_LOAD( "821k03.e5",  0x00000, 0x40000, CRC(fef8505a) SHA1(5c5121609f69001838963e961cb227d6b64e4f5f) )
 ROM_END
 
-ROM_START( crimfgtj )
+ROM_START( crimfghtj )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */
-	ROM_LOAD( "821p02.bin", 0x10000, 0x18000, CRC(f33fa2e1) SHA1(00fc9e8250fa51386f3af2fca0f137bec9e1c220) )
+	ROM_LOAD( "821p02.f24", 0x10000, 0x18000, CRC(f33fa2e1) SHA1(00fc9e8250fa51386f3af2fca0f137bec9e1c220) )
 	ROM_CONTINUE(           0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -416,9 +416,9 @@ ROM_START( crimfgtj )
 	ROM_LOAD( "821k03.e5",  0x00000, 0x40000, CRC(fef8505a) SHA1(5c5121609f69001838963e961cb227d6b64e4f5f) )
 ROM_END
 
-ROM_START( crimfgt2 )
+ROM_START( crimfght )
 ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* code + banked roms */
-	ROM_LOAD( "crimefb.r02", 0x10000, 0x18000, CRC(4ecdd923) SHA1(78e5260c4bb9b18d7818fb6300d7e1d3a577fb63) )
+	ROM_LOAD( "821r02.f24",  0x10000, 0x18000, CRC(4ecdd923) SHA1(78e5260c4bb9b18d7818fb6300d7e1d3a577fb63) )
 	ROM_CONTINUE(           0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -479,6 +479,6 @@ static DRIVER_INIT( crimfght )
 
 
 
-GAME( 1989, crimfght, 0,        crimfght, crimfght, crimfght, ROT0, "Konami", "Crime Fighters (US 4 players)", 0 )
-GAME( 1989, crimfgt2, crimfght, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (World 2 Players)", 0 )
-GAME( 1989, crimfgtj, crimfght, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (Japan 2 Players)", 0 )
+GAME( 1989, crimfght, 0,        crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (World 2 players)", 0 )
+GAME( 1989, crimfghtu, crimfght, crimfght, crimfght, crimfght, ROT0, "Konami", "Crime Fighters (US 4 Players)", 0 )
+GAME( 1989, crimfghtj, crimfght, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (Japan 2 Players)", 0 )
