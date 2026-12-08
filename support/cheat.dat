@@ -2192,6 +2192,12 @@
 :crimfghtj:00010001:04E3:00000080:FFFFFFFF:Get Gun Now! PL2 (3/3)
 :crimfghtj:00000000:1645:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot2]Next Code
 
+; [ Croquis (Korea) ]
+:croquis:00000000:FF05F2:00000063:FFFFFFFF:Infinite Credits
+:croquis:00000000:FF0195:0000001E:FFFFFFFF:Infinite Time
+:croquis:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
+:croquis:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
+
 ; [ Ufo Robo Dangar (4/09/1987) ]
 :dangar:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
 :dangar:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
@@ -3428,6 +3434,12 @@
 :lkagebl3:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
 :lkagebl3:60000000:0000:00000000:00000000:[enable an alternate        ]
 :lkagebl3:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+
+; [ Logic Pro (Japan) ]
+:logicpro:00000000:FF05F2:00000063:FFFFFFFF:Infinite Credits
+:logicpro:00000000:FF0195:0000001E:FFFFFFFF:Infinite Time
+:logicpro:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
+:logicpro:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
 ; [ Magic Worm (bootleg of Centipede, set 1) ]
 :magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
@@ -24317,12 +24329,6 @@
 :crmazeb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :crmazeb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :crmazeb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Croquis (Germany) ]
-:croquis:00000000:FF05F2:00000063:FFFFFFFF:Infinite Credits
-:croquis:00000000:FF0195:0000001E:FFFFFFFF:Infinite Time
-:croquis:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
-:croquis:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
 ; [ Cross Pang ]
 :crospang:00000000:328819:00000009:FFFFFFFF:Infinite Credits
@@ -89131,12 +89137,6 @@
 :logicpr2:00000001:FF8EC1:00000001:FFFFFFFF:Right item = Bomb Now! PL2
 :logicpr2:00000001:FF8EC1:00000002:FFFFFFFF:Right item = Hammer Now! PL2
 :logicpr2:00000001:FF8EC1:00000004:FFFFFFFF:Right item = Filler Now! PL2
-
-; [ Logic Pro (Japan) ]
-:logicpro:00000000:FF05F2:00000063:FFFFFFFF:Infinite Credits
-:logicpro:00000000:FF0195:0000001E:FFFFFFFF:Infinite Time
-:logicpro:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
-:logicpro:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
 ; [ Legend of Hero Tonma (World) ]
 :loht:00000000:A3B46:00000059:FFFFFFFF:Infinite Time
@@ -203887,7 +203887,7 @@
 ;crimfght~=(crimfgt2=crimfgtj)
 ;crkdown=crkdownj
 ;crmaze=crmazea=crmazeb (unchecked relationship)
-;croquis=logicpro
+;croquis=croquisg=logicpro
 ;crshrac2=crshrace
 ;crush=crush2=crush3=crush4=korosuke=maketrax=maketrxb=mbrush=paintrlr
 ;crusnu21~crusnu40~crusnusa~crusnw13~crusnw20~crusnwld
