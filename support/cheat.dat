@@ -184322,7 +184322,7 @@
 :tmekprot:00000000:FE8F8E:0000000A:FFFFFFFF:Infinite Time
 :tmekprot:00010000:FE8F8F:00000000:FFFFFFFF:Infinite Time (2/2)
 
-; [ Teenage Mutant Hero Turtles (UK 4 Players) ]
+; [ Teenage Mutant Hero Turtles (UK 4 Players, version F) ]
 :tmht:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmht:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmht:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184354,7 +184354,7 @@
 :tmht:00000000:6211D:000000AA:FFFFFFFF:Invincibility PL4
 :tmht:00000000:635F9:0000002C:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Teenage Mutant Hero Turtles (UK 2 Players) ]
+; [ Teenage Mutant Hero Turtles (UK 2 Players, version U) ]
 :tmht2p:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmht2p:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmht2p:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184389,7 +184389,7 @@
 :tmmjprd:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :tmmjprd:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Teenage Mutant Ninja Turtles (World 4 Players) ]
+; [ Teenage Mutant Ninja Turtles (World 4 Players, version X) ]
 :tmnt:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmnt:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmnt:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184491,7 +184491,7 @@
 :tmnt2a:00000000:104037:00000000:00000010:Rapid Fire PL4
 :tmnt2a:20900000:00114E:00001150:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
-; [ Teenage Mutant Ninja Turtles (Japan 2 Players) ]
+; [ Teenage Mutant Ninja Turtles (Japan 2 Players, version 1) ]
 :tmnt2pj:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmnt2pj:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmnt2pj:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184516,7 +184516,7 @@
 :tmnt2pj:00000000:62058:0000000A:FFFFFFFF:Infinite Energy PL2
 :tmnt2pj:00000000:6207D:000000AA:FFFFFFFF:Invincibility PL2
 
-; [ Teenage Mutant Ninja Turtles (Oceania 2 Players) ]
+; [ Teenage Mutant Ninja Turtles (Oceania 2 Players, version ?) ]
 :tmnt2po:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmnt2po:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmnt2po:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184541,7 +184541,7 @@
 :tmnt2po:00000000:62058:0000000A:FFFFFFFF:Infinite Energy PL2
 :tmnt2po:00000000:6207D:000000AA:FFFFFFFF:Invincibility PL2
 
-; [ Teenage Mutant Ninja Turtles (Japan 4 Players) ]
+; [ Teenage Mutant Ninja Turtles (Japan 4 Players, version 2) ]
 :tmntj:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmntj:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmntj:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184573,7 +184573,7 @@
 :tmntj:00000000:6211D:000000AA:FFFFFFFF:Invincibility PL4
 :tmntj:00000000:635F9:0000002C:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Teenage Mutant Ninja Turtles (US 4 Players, set 1) ]
+; [ Teenage Mutant Ninja Turtles (US 4 Players, version R) ]
 :tmntu:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
 :tmntu:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
 :tmntu:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
@@ -184605,37 +184605,37 @@
 :tmntu:00000000:6211D:000000AA:FFFFFFFF:Invincibility PL4
 :tmntu:00000000:635F9:0000002C:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Teenage Mutant Ninja Turtles (US 4 Players, set 2) ]
-:tmntua:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
-:tmntua:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
-:tmntua:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
-:tmntua:00010001:62509:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now! (2/2)
-:tmntua:00000001:62418:00000000:FFFFFFFF:1 Hit to Kill Level 2.2 Boss Now!
-:tmntua:00010001:62419:00000000:FFFFFFFF:1 Hit to Kill Level 2.2 Boss Now! (2/2)
-:tmntua:00000001:62698:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 Bebop Boss Now!
-:tmntua:00010001:62699:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 Bebop Boss Now! (2/2)
-:tmntua:00000001:625F8:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 RocksteadyBossNow!
-:tmntua:00010001:625F9:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 RocksteadyBossNow! (2/2)
-:tmntua:00000001:623E4:00000001:FFFFFFFF:1 Hit to Kill Level 4 Boss Now!
-:tmntua:00000001:624D4:00000001:FFFFFFFF:1 Hit to Kill Level 5 Robot Boss Now!
-:tmntua:00000001:62434:00000001:FFFFFFFF:1 Hit to Kill Level 5 Krang Boss Now!
-:tmntua:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 5 Shredder 1 Boss Now!
-:tmntua:00010001:623C9:00000001:FFFFFFFF:1 Hit to Kill Level 5 Shredder 1 Boss Now! (2/2)
-:tmntua:00000001:62468:00000000:FFFFFFFF:1 Hit to Kill Level 5 Shredder 2 Boss Now!
-:tmntua:00010001:62469:00000001:FFFFFFFF:1 Hit to Kill Level 5 Shredder 2 Boss Now! (2/2)
-:tmntua:00000000:60101:00000003:FFFFFFFF:Infinite Lives PL1
-:tmntua:00000000:62008:0000000A:FFFFFFFF:Infinite Energy PL1
-:tmntua:00000000:6202D:000000AA:FFFFFFFF:Invincibility PL1
-:tmntua:00000000:60109:00000003:FFFFFFFF:Infinite Lives PL2
-:tmntua:00000000:62058:0000000A:FFFFFFFF:Infinite Energy PL2
-:tmntua:00000000:6207D:000000AA:FFFFFFFF:Invincibility PL2
-:tmntua:00000000:60111:00000003:FFFFFFFF:Infinite Lives PL3
-:tmntua:00000000:620A8:0000000A:FFFFFFFF:Infinite Energy PL3
-:tmntua:00000000:620CD:000000AA:FFFFFFFF:Invincibility PL3
-:tmntua:00000000:60119:00000003:FFFFFFFF:Infinite Lives PL4
-:tmntua:00000000:620F8:0000000A:FFFFFFFF:Infinite Energy PL4
-:tmntua:00000000:6211D:000000AA:FFFFFFFF:Invincibility PL4
-:tmntua:00000000:635F9:0000002C:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
+; [ Teenage Mutant Ninja Turtles (US 4 Players, version J) ]
+:tmntub:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
+:tmntub:00010001:623C9:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now! (2/2)
+:tmntub:00000001:62508:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now!
+:tmntub:00010001:62509:00000000:FFFFFFFF:1 Hit to Kill Level 2.1 Boss Now! (2/2)
+:tmntub:00000001:62418:00000000:FFFFFFFF:1 Hit to Kill Level 2.2 Boss Now!
+:tmntub:00010001:62419:00000000:FFFFFFFF:1 Hit to Kill Level 2.2 Boss Now! (2/2)
+:tmntub:00000001:62698:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 Bebop Boss Now!
+:tmntub:00010001:62699:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 Bebop Boss Now! (2/2)
+:tmntub:00000001:625F8:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 RocksteadyBossNow!
+:tmntub:00010001:625F9:00000000:FFFFFFFF:1 Hit to Kill Level 2.3 RocksteadyBossNow! (2/2)
+:tmntub:00000001:623E4:00000001:FFFFFFFF:1 Hit to Kill Level 4 Boss Now!
+:tmntub:00000001:624D4:00000001:FFFFFFFF:1 Hit to Kill Level 5 Robot Boss Now!
+:tmntub:00000001:62434:00000001:FFFFFFFF:1 Hit to Kill Level 5 Krang Boss Now!
+:tmntub:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 5 Shredder 1 Boss Now!
+:tmntub:00010001:623C9:00000001:FFFFFFFF:1 Hit to Kill Level 5 Shredder 1 Boss Now! (2/2)
+:tmntub:00000001:62468:00000000:FFFFFFFF:1 Hit to Kill Level 5 Shredder 2 Boss Now!
+:tmntub:00010001:62469:00000001:FFFFFFFF:1 Hit to Kill Level 5 Shredder 2 Boss Now! (2/2)
+:tmntub:00000000:60101:00000003:FFFFFFFF:Infinite Lives PL1
+:tmntub:00000000:62008:0000000A:FFFFFFFF:Infinite Energy PL1
+:tmntub:00000000:6202D:000000AA:FFFFFFFF:Invincibility PL1
+:tmntub:00000000:60109:00000003:FFFFFFFF:Infinite Lives PL2
+:tmntub:00000000:62058:0000000A:FFFFFFFF:Infinite Energy PL2
+:tmntub:00000000:6207D:000000AA:FFFFFFFF:Invincibility PL2
+:tmntub:00000000:60111:00000003:FFFFFFFF:Infinite Lives PL3
+:tmntub:00000000:620A8:0000000A:FFFFFFFF:Infinite Energy PL3
+:tmntub:00000000:620CD:000000AA:FFFFFFFF:Invincibility PL3
+:tmntub:00000000:60119:00000003:FFFFFFFF:Infinite Lives PL4
+:tmntub:00000000:620F8:0000000A:FFFFFFFF:Infinite Energy PL4
+:tmntub:00000000:6211D:000000AA:FFFFFFFF:Invincibility PL4
+:tmntub:00000000:635F9:0000002C:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
 ; [ Thundercade / Twin Formation ]
 :tndrcade:00000000:E00741:00000009:FFFFFFFF:Infinite Lives PL1
@@ -204525,7 +204525,7 @@
 ;titlef=titlefu
 ;tknight=wildfang
 ;tmek~tmekprot
-;tmht=tmnt=tmntj=tmntu=tmntua~=(tmht2p=tmnt2p=tmnt2pj=tmnt2po)
+;tmht=tmnt=tmntj=tmntu=tmntub~=(tmht2p=tmnt2p=tmnt2pj=tmnt2po)
 ;tmnt2=tmnt2a~=tmnt22p
 ;tndrcade=tndrcadej
 ;tnk3=tnk3j
