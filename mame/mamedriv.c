@@ -3283,7 +3283,7 @@ const game_driver * const drivers[] =
 	DRIVER( soulclbb )	/* Soul Calibur (SOC11/VER.B) */
 	DRIVER( soulclbc )	/* Soul Calibur (SOC11/VER.A2) */
 	DRIVER( ehrgeiz )	/* Ehrgeiz (EG3/VER.A) */
-	DRIVER( ehrgeiza )	/* Ehrgeiz (EG2/VER.A) */
+	DRIVER( ehrgeizua )	/* Ehrgeiz (EG3/VER.A) */
 	DRIVER( sws98 )
 	DRIVER( aplarail )
 	DRIVER( mdhorse )	/* Derby Quiz My Dream Horse (MDH1/VER.A2) */
