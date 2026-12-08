@@ -6548,7 +6548,7 @@ const game_driver * const drivers[] =
 	DRIVER( hiimpact3 )	/* (c) 1990 Williams */
 	DRIVER( hiimpactp )	/* (c) 1990 Williams */
 	DRIVER( shimpact )	/* (c) 1991 Midway */
-	DRIVER( shimpacp )	/* (c) 1991 Midway */
+	DRIVER( shimpactp5 )	/* (c) 1991 Midway */
 	DRIVER( strkforc )	/* (c) 1991 Midway */
 	DRIVER( saurnfrnt )	/* (c) 1991 Williams */
 	DRIVER( mk )		/* (c) 1992 Midway */
