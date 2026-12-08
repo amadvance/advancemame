@@ -24623,30 +24623,30 @@
 :blockgalb:00000703:0C020:00000014:FFFFFFFF:Select next level PL2
 
 ; [ Block Out (set 2) ]
-:blckout2:00000000:1D5F23:00000099:FFFFFFFF:Infinite Credits
-:blckout2:00000000:1D5F15:00000063:FFFFFFFF:Infinite bonus time PL1
-:blckout2:00000001:1D5E8D:00000000:FFFFFFFF:Finish this Round Now! PL1
-:blckout2:00000000:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2
-:blckout2:00000000:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1
-:blckout2:00000001:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2 Now!
-:blckout2:00000001:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1 Now!
-:blckout2:00000000:1D5E91:00000000:FFFFFFFF:Score always set to 0 PL1
-:blckout2:00000000:1D5E93:00000000:FFFFFFFF:Score always set to 0 PL2
-:blckout2:00000001:1D5E91:00000000:FFFFFFFF:Set score to 0 Now! PL1
-:blckout2:00000001:1D5E93:00000000:FFFFFFFF:Set score to 0 Now! PL2
+:blockout2:00000000:1D5F23:00000099:FFFFFFFF:Infinite Credits
+:blockout2:00000000:1D5F15:00000063:FFFFFFFF:Infinite bonus time PL1
+:blockout2:00000001:1D5E8D:00000000:FFFFFFFF:Finish this Round Now! PL1
+:blockout2:00000000:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2
+:blockout2:00000000:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1
+:blockout2:00000001:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2 Now!
+:blockout2:00000001:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1 Now!
+:blockout2:00000000:1D5E91:00000000:FFFFFFFF:Score always set to 0 PL1
+:blockout2:00000000:1D5E93:00000000:FFFFFFFF:Score always set to 0 PL2
+:blockout2:00000001:1D5E91:00000000:FFFFFFFF:Set score to 0 Now! PL1
+:blockout2:00000001:1D5E93:00000000:FFFFFFFF:Set score to 0 Now! PL2
 
 ; [ Block Out (Japan) ]
-:blckoutj:00000000:1D5F23:00000099:FFFFFFFF:Infinite Credits
-:blckoutj:00000000:1D5F15:00000063:FFFFFFFF:Infinite bonus time PL1
-:blckoutj:00000001:1D5E8D:00000000:FFFFFFFF:Finish this Round Now! PL1
-:blckoutj:00000000:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2
-:blckoutj:00000000:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1
-:blckoutj:00000001:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2 Now!
-:blckoutj:00000001:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1 Now!
-:blckoutj:00000000:1D5E91:00000000:FFFFFFFF:Score always set to 0 PL1
-:blckoutj:00000000:1D5E93:00000000:FFFFFFFF:Score always set to 0 PL2
-:blckoutj:00000001:1D5E91:00000000:FFFFFFFF:Set score to 0 Now! PL1
-:blckoutj:00000001:1D5E93:00000000:FFFFFFFF:Set score to 0 Now! PL2
+:blockoutj:00000000:1D5F23:00000099:FFFFFFFF:Infinite Credits
+:blockoutj:00000000:1D5F15:00000063:FFFFFFFF:Infinite bonus time PL1
+:blockoutj:00000001:1D5E8D:00000000:FFFFFFFF:Finish this Round Now! PL1
+:blockoutj:00000000:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2
+:blockoutj:00000000:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1
+:blockoutj:00000001:1D5E95:00000001:FFFFFFFF:PL1 One face to beat PL2 Now!
+:blockoutj:00000001:1D5E97:00000001:FFFFFFFF:PL2 One face to beat PL1 Now!
+:blockoutj:00000000:1D5E91:00000000:FFFFFFFF:Score always set to 0 PL1
+:blockoutj:00000000:1D5E93:00000000:FFFFFFFF:Score always set to 0 PL2
+:blockoutj:00000001:1D5E91:00000000:FFFFFFFF:Set score to 0 Now! PL1
+:blockoutj:00000001:1D5E93:00000000:FFFFFFFF:Set score to 0 Now! PL2
 
 ; [ Bloody Wolf (US) ]
 :bldwolf:00000000:1F0009:00000099:FFFFFFFF:Infinite Credits
@@ -203507,7 +203507,7 @@
 ;blandia~blandiap
 ;blastero=blaster=blasterkit
 ;blockgalb=blockgal
-;blckout2=blckoutj~=blockout
+;blockout2=blockoutj~=blockout
 ;blitz~=blitz11~=blitz2k~=blitz99 (unchecked relationship)
 ;blkbustr=crazyblk=mrjong
 ;blkheartj=blkheart

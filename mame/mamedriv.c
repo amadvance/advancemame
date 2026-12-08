@@ -6395,8 +6395,8 @@ const game_driver * const drivers[] =
 	DRIVER( ctribe )	/* TA-0028 (c) 1990 (US) */
 	DRIVER( ctribeb )	/* bootleg */
 	DRIVER( blockout )	/* TA-0029 (c) 1989 + California Dreams */
-	DRIVER( blckout2 )	/* TA-0029 (c) 1989 + California Dreams */
-	DRIVER( blckoutj )	/* TA-0029 (c) 1989 + California Dreams (Japan) */
+	DRIVER( blockout2 )	/* TA-0029 (c) 1989 + California Dreams */
+	DRIVER( blockoutj )	/* TA-0029 (c) 1989 + California Dreams (Japan) */
 	DRIVER( agress )	/* TA-0029 (c) 1991 Palco */
 	DRIVER( agressb )	/* TA-0029 (c) 1991 Palco */
 	DRIVER( ddragon3 )	/* TA-0030 (c) 1990 (US) */
