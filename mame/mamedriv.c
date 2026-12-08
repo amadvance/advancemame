@@ -4599,9 +4599,9 @@ const game_driver * const drivers[] =
 	DRIVER( cobracom )	/* (c) 1988 Data East Corporation (World) */
 	DRIVER( cobracmj )	/* (c) 1988 Data East Corporation (Japan) */
 	DRIVER( oscar )		/* (c) 1988 Data East USA (US) */
-	DRIVER( oscarj )	/* (c) 1987 Data East Corporation (Japan) */
+	DRIVER( oscaru )	/* (c) 1988 Data East USA (US) */
+	DRIVER( oscarj2 )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( oscarj1 )	/* (c) 1987 Data East Corporation (Japan) */
-	DRIVER( oscarj0 )	/* (c) 1987 Data East Corporation (Japan) */
 
 	/* Data East 16-bit games */
 	DRIVER( karnov )	/* (c) 1987 Data East USA (US) */
