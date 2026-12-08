@@ -54517,86 +54517,86 @@
 :feversos:00000001:105A70:0000002D:FFFFFFFF:Get Speed Type 4 Now! PL2
 
 ; [ Fighting Fantasy (Japan) ]
-:ffantasa:00000000:FF87FD:00000059:FFFFFFFF:Infinite Time
-:ffantasa:00010000:FF87FC:00000009:FFFFFFFF:Infinite Time (2/2)
-:ffantasa:00000001:FF87FD:00000000:FFFFFFFF:Finish this Stage Now!
-:ffantasa:00010001:FF87FC:00000000:FFFFFFFF:Finish this Stage Now! (2/2)
-:ffantasa:00000001:FF800D:00000008:FFFFFFFF:End the game next stage:Enable during play!
-:ffantasa:00000000:FF82F4:00000000:FFFFFFFF:Always 1 hit to kill boss
-:ffantasa:00010000:FF8324:00000000:FFFFFFFF:Always 1 hit to kill boss (2/2)
-:ffantasa:00000001:FF82F4:00000000:FFFFFFFF:Kill Boss with 1 hit Now!
-:ffantasa:00010001:FF8324:00000000:FFFFFFFF:Kill Boss with 1 hit Now! (2/2)
-:ffantasa:00000000:FF805E:00000005:FFFFFFFF:Infinite Lives PL1
-:ffantasa:00000000:FF8032:00000020:FFFFFFFF:Infinite Energy PL1
-:ffantasa:00010000:FF805C:00000020:FFFFFFFF:Infinite Energy PL1 (2/2)
-:ffantasa:00000001:FF8032:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:ffantasa:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
-:ffantasa:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
-:ffantasa:20800000:013AB0:00000060:FFFFFFFF:Invincibility PL1
-:ffantasa:20910000:01D1C8:00004E71:FFFFFFFF:Invincibility PL1 (2/4)
-:ffantasa:20910000:01D264:00004E71:FFFFFFFF:Invincibility PL1 (3/4)
-:ffantasa:20910000:01E2C4:00004E71:FFFFFFFF:Invincibility PL1 (4/4)
-:ffantasa:00000000:FF8052:00000099:FFFFFFFF:Infinite Gold PL1
-:ffantasa:00010000:FF8051:00000099:FFFFFFFF:Infinite Gold PL1 (2/3)
-:ffantasa:00010000:FF8050:00000099:FFFFFFFF:Infinite Gold PL1 (3/3)
-:ffantasa:00000000:FF805D:00000099:FFFFFFFF:Infinite Necklaces PL1
-:ffantasa:60000000:000000:00000000:00000000:[These PL2 cheats are for a ]
-:ffantasa:60000000:000000:00000000:00000000:[real player ONLY!!         ]
-:ffantasa:00000000:FF809E:00000005:FFFFFFFF:Infinite Lives PL2
-:ffantasa:00000000:FF8072:00000020:FFFFFFFF:Infinite Energy PL2
-:ffantasa:00010000:FF809C:00000020:FFFFFFFF:Infinite Energy PL2 (2/2)
-:ffantasa:00000001:FF8072:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:ffantasa:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
-:ffantasa:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
-:ffantasa:20800000:013AB0:00000060:FFFFFFFF:Invincibility PL2
-:ffantasa:20910000:01D4F2:00004E71:FFFFFFFF:Invincibility PL2 (2/4)
-:ffantasa:20910000:01D58E:00004E71:FFFFFFFF:Invincibility PL2 (3/4)
-:ffantasa:20910000:01E426:00004E71:FFFFFFFF:Invincibility PL2 (4/4)
-:ffantasa:00000000:FF8092:00000099:FFFFFFFF:Infinite Gold PL2
-:ffantasa:00010000:FF8091:00000099:FFFFFFFF:Infinite Gold PL2 (2/3)
-:ffantasa:00010000:FF8090:00000099:FFFFFFFF:Infinite Gold PL2 (3/3)
-:ffantasa:00000000:FF809D:00000099:FFFFFFFF:Infinite Necklaces PL2
+:ffantasya:00000000:FF87FD:00000059:FFFFFFFF:Infinite Time
+:ffantasya:00010000:FF87FC:00000009:FFFFFFFF:Infinite Time (2/2)
+:ffantasya:00000001:FF87FD:00000000:FFFFFFFF:Finish this Stage Now!
+:ffantasya:00010001:FF87FC:00000000:FFFFFFFF:Finish this Stage Now! (2/2)
+:ffantasya:00000001:FF800D:00000008:FFFFFFFF:End the game next stage:Enable during play!
+:ffantasya:00000000:FF82F4:00000000:FFFFFFFF:Always 1 hit to kill boss
+:ffantasya:00010000:FF8324:00000000:FFFFFFFF:Always 1 hit to kill boss (2/2)
+:ffantasya:00000001:FF82F4:00000000:FFFFFFFF:Kill Boss with 1 hit Now!
+:ffantasya:00010001:FF8324:00000000:FFFFFFFF:Kill Boss with 1 hit Now! (2/2)
+:ffantasya:00000000:FF805E:00000005:FFFFFFFF:Infinite Lives PL1
+:ffantasya:00000000:FF8032:00000020:FFFFFFFF:Infinite Energy PL1
+:ffantasya:00010000:FF805C:00000020:FFFFFFFF:Infinite Energy PL1 (2/2)
+:ffantasya:00000001:FF8032:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:ffantasya:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
+:ffantasya:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
+:ffantasya:20800000:013AB0:00000060:FFFFFFFF:Invincibility PL1
+:ffantasya:20910000:01D1C8:00004E71:FFFFFFFF:Invincibility PL1 (2/4)
+:ffantasya:20910000:01D264:00004E71:FFFFFFFF:Invincibility PL1 (3/4)
+:ffantasya:20910000:01E2C4:00004E71:FFFFFFFF:Invincibility PL1 (4/4)
+:ffantasya:00000000:FF8052:00000099:FFFFFFFF:Infinite Gold PL1
+:ffantasya:00010000:FF8051:00000099:FFFFFFFF:Infinite Gold PL1 (2/3)
+:ffantasya:00010000:FF8050:00000099:FFFFFFFF:Infinite Gold PL1 (3/3)
+:ffantasya:00000000:FF805D:00000099:FFFFFFFF:Infinite Necklaces PL1
+:ffantasya:60000000:000000:00000000:00000000:[These PL2 cheats are for a ]
+:ffantasya:60000000:000000:00000000:00000000:[real player ONLY!!         ]
+:ffantasya:00000000:FF809E:00000005:FFFFFFFF:Infinite Lives PL2
+:ffantasya:00000000:FF8072:00000020:FFFFFFFF:Infinite Energy PL2
+:ffantasya:00010000:FF809C:00000020:FFFFFFFF:Infinite Energy PL2 (2/2)
+:ffantasya:00000001:FF8072:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:ffantasya:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
+:ffantasya:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
+:ffantasya:20800000:013AB0:00000060:FFFFFFFF:Invincibility PL2
+:ffantasya:20910000:01D4F2:00004E71:FFFFFFFF:Invincibility PL2 (2/4)
+:ffantasya:20910000:01D58E:00004E71:FFFFFFFF:Invincibility PL2 (3/4)
+:ffantasya:20910000:01E426:00004E71:FFFFFFFF:Invincibility PL2 (4/4)
+:ffantasya:00000000:FF8092:00000099:FFFFFFFF:Infinite Gold PL2
+:ffantasya:00010000:FF8091:00000099:FFFFFFFF:Infinite Gold PL2 (2/3)
+:ffantasya:00010000:FF8090:00000099:FFFFFFFF:Infinite Gold PL2 (3/3)
+:ffantasya:00000000:FF809D:00000099:FFFFFFFF:Infinite Necklaces PL2
 
-; [ Fighting Fantasy (Japan revision 2) ]
-:ffantasy:00000000:FF87FD:00000059:FFFFFFFF:Infinite Time
-:ffantasy:00010000:FF87FC:00000009:FFFFFFFF:Infinite Time (2/2)
-:ffantasy:00000001:FF87FD:00000000:FFFFFFFF:Finish this Stage Now!
-:ffantasy:00010001:FF87FC:00000000:FFFFFFFF:Finish this Stage Now! (2/2)
-:ffantasy:00000001:FF800D:00000008:FFFFFFFF:End the game next stage:Enable during play!
-:ffantasy:00000000:FF82F4:00000000:FFFFFFFF:Always 1 hit to kill boss
-:ffantasy:00010000:FF8324:00000000:FFFFFFFF:Always 1 hit to kill boss (2/2)
-:ffantasy:00000001:FF82F4:00000000:FFFFFFFF:Kill Boss with 1 hit Now!
-:ffantasy:00010001:FF8324:00000000:FFFFFFFF:Kill Boss with 1 hit Now! (2/2)
-:ffantasy:00000000:FF805E:00000005:FFFFFFFF:Infinite Lives PL1
-:ffantasy:00000000:FF8032:00000020:FFFFFFFF:Infinite Energy PL1
-:ffantasy:00010000:FF805C:00000020:FFFFFFFF:Infinite Energy PL1 (2/2)
-:ffantasy:00000001:FF8032:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:ffantasy:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
-:ffantasy:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
-:ffantasy:20800000:013A7E:00000060:FFFFFFFF:Invincibility PL1
-:ffantasy:20910000:01D196:00004E71:FFFFFFFF:Invincibility PL1 (2/4)
-:ffantasy:20910000:01D232:00004E71:FFFFFFFF:Invincibility PL1 (3/4)
-:ffantasy:20910000:01E292:00004E71:FFFFFFFF:Invincibility PL1 (4/4)
-:ffantasy:00000000:FF8052:00000099:FFFFFFFF:Infinite Gold PL1
-:ffantasy:00010000:FF8051:00000099:FFFFFFFF:Infinite Gold PL1 (2/3)
-:ffantasy:00010000:FF8050:00000099:FFFFFFFF:Infinite Gold PL1 (3/3)
-:ffantasy:00000000:FF805D:00000099:FFFFFFFF:Infinite Necklaces PL1
-:ffantasy:60000000:000000:00000000:00000000:[These PL2 cheats are for a ]
-:ffantasy:60000000:000000:00000000:00000000:[real player ONLY!!         ]
-:ffantasy:00000000:FF809E:00000005:FFFFFFFF:Infinite Lives PL2
-:ffantasy:00000000:FF8072:00000020:FFFFFFFF:Infinite Energy PL2
-:ffantasy:00010000:FF809C:00000020:FFFFFFFF:Infinite Energy PL2 (2/2)
-:ffantasy:00000001:FF8072:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:ffantasy:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
-:ffantasy:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
-:ffantasy:20800000:013A7E:00000060:FFFFFFFF:Invincibility PL2
-:ffantasy:20910000:01D4C0:00004E71:FFFFFFFF:Invincibility PL2 (2/4)
-:ffantasy:20910000:01D55C:00004E71:FFFFFFFF:Invincibility PL2 (3/4)
-:ffantasy:20910000:01E3F4:00004E71:FFFFFFFF:Invincibility PL2 (4/4)
-:ffantasy:00000000:FF8092:00000099:FFFFFFFF:Infinite Gold PL2
-:ffantasy:00010000:FF8091:00000099:FFFFFFFF:Infinite Gold PL2 (2/3)
-:ffantasy:00010000:FF8090:00000099:FFFFFFFF:Infinite Gold PL2 (3/3)
-:ffantasy:00000000:FF809D:00000099:FFFFFFFF:Infinite Necklaces PL2
+; [ Fighting Fantasy (Japan, revision 2) ]
+:ffantasyj:00000000:FF87FD:00000059:FFFFFFFF:Infinite Time
+:ffantasyj:00010000:FF87FC:00000009:FFFFFFFF:Infinite Time (2/2)
+:ffantasyj:00000001:FF87FD:00000000:FFFFFFFF:Finish this Stage Now!
+:ffantasyj:00010001:FF87FC:00000000:FFFFFFFF:Finish this Stage Now! (2/2)
+:ffantasyj:00000001:FF800D:00000008:FFFFFFFF:End the game next stage:Enable during play!
+:ffantasyj:00000000:FF82F4:00000000:FFFFFFFF:Always 1 hit to kill boss
+:ffantasyj:00010000:FF8324:00000000:FFFFFFFF:Always 1 hit to kill boss (2/2)
+:ffantasyj:00000001:FF82F4:00000000:FFFFFFFF:Kill Boss with 1 hit Now!
+:ffantasyj:00010001:FF8324:00000000:FFFFFFFF:Kill Boss with 1 hit Now! (2/2)
+:ffantasyj:00000000:FF805E:00000005:FFFFFFFF:Infinite Lives PL1
+:ffantasyj:00000000:FF8032:00000020:FFFFFFFF:Infinite Energy PL1
+:ffantasyj:00010000:FF805C:00000020:FFFFFFFF:Infinite Energy PL1 (2/2)
+:ffantasyj:00000001:FF8032:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:ffantasyj:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
+:ffantasyj:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
+:ffantasyj:20800000:013A7E:00000060:FFFFFFFF:Invincibility PL1
+:ffantasyj:20910000:01D196:00004E71:FFFFFFFF:Invincibility PL1 (2/4)
+:ffantasyj:20910000:01D232:00004E71:FFFFFFFF:Invincibility PL1 (3/4)
+:ffantasyj:20910000:01E292:00004E71:FFFFFFFF:Invincibility PL1 (4/4)
+:ffantasyj:00000000:FF8052:00000099:FFFFFFFF:Infinite Gold PL1
+:ffantasyj:00010000:FF8051:00000099:FFFFFFFF:Infinite Gold PL1 (2/3)
+:ffantasyj:00010000:FF8050:00000099:FFFFFFFF:Infinite Gold PL1 (3/3)
+:ffantasyj:00000000:FF805D:00000099:FFFFFFFF:Infinite Necklaces PL1
+:ffantasyj:60000000:000000:00000000:00000000:[These PL2 cheats are for a ]
+:ffantasyj:60000000:000000:00000000:00000000:[real player ONLY!!         ]
+:ffantasyj:00000000:FF809E:00000005:FFFFFFFF:Infinite Lives PL2
+:ffantasyj:00000000:FF8072:00000020:FFFFFFFF:Infinite Energy PL2
+:ffantasyj:00010000:FF809C:00000020:FFFFFFFF:Infinite Energy PL2 (2/2)
+:ffantasyj:00000001:FF8072:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:ffantasyj:60000000:000000:00000000:00000000:[ Invincibility cheat ONLY works ]
+:ffantasyj:60000000:000000:00000000:00000000:[ on VS CPU mode.                ]
+:ffantasyj:20800000:013A7E:00000060:FFFFFFFF:Invincibility PL2
+:ffantasyj:20910000:01D4C0:00004E71:FFFFFFFF:Invincibility PL2 (2/4)
+:ffantasyj:20910000:01D55C:00004E71:FFFFFFFF:Invincibility PL2 (3/4)
+:ffantasyj:20910000:01E3F4:00004E71:FFFFFFFF:Invincibility PL2 (4/4)
+:ffantasyj:00000000:FF8092:00000099:FFFFFFFF:Infinite Gold PL2
+:ffantasyj:00010000:FF8091:00000099:FFFFFFFF:Infinite Gold PL2 (2/3)
+:ffantasyj:00010000:FF8090:00000099:FFFFFFFF:Infinite Gold PL2 (3/3)
+:ffantasyj:00000000:FF809D:00000099:FFFFFFFF:Infinite Necklaces PL2
 
 ; [ Final Fight (World, set 1) ]
 :ffight:00000000:FF80AF:00000099:FFFFFFFF:Infinite Time
@@ -203787,7 +203787,7 @@
 ;farmer=ikki
 ;fatfurspa=fatfursp
 ;fcrash=ffight=ffightj=ffightj1=ffightua=ffightuc
-;ffantasa=ffantasy=hippodrm
+;ffantasya=ffantasyj=hippodrm
 ;fghthist=fghthista=fghthistub=fghthistuc
 ;fgoal=fgoala
 ;fhawk=fhawkj
