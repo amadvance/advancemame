@@ -66058,23 +66058,23 @@
 :higemaru:00000000:E660:00000006:FFFFFFFF:Infinite Lives PL2
 :higemaru:00000000:E100:000000FF:FFFFFFFF:Invincibility
 
-; [ Space Fever High Splitter (set 2) ]
-:highspla:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
-:highspla:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
-:highspla:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
-:highspla:20800000:0BD3:000000C9:FFFFFFFF:Invincibility
-:highspla:62000000:0000:00000000:00000000:Bullet Speed always =
-:highspla:00010000:602C:00000002:FFFFFFFF:Slow
-:highspla:00010000:602C:00000004:FFFFFFFF:Normal
-:highspla:00010000:602C:00000006:FFFFFFFF:Fast
-:highspla:00010000:602C:00000008:FFFFFFFF:V Fast
-:highspla:00010000:602C:0000000A:FFFFFFFF:Turbo
-:highspla:00000000:602D:00000000:FFFFFFFF:Rapid Fire
-:highspla:20800000:0962:00000002:FFFFFFFF:Penetrable Shot:Enabled against invaders.This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
-:highspla:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
-:highspla:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
+; [ SF-HiSplitter (set 2) ]
+:highsplta:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
+:highsplta:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
+:highsplta:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
+:highsplta:20800000:0BD3:000000C9:FFFFFFFF:Invincibility
+:highsplta:62000000:0000:00000000:00000000:Bullet Speed always =
+:highsplta:00010000:602C:00000002:FFFFFFFF:Slow
+:highsplta:00010000:602C:00000004:FFFFFFFF:Normal
+:highsplta:00010000:602C:00000006:FFFFFFFF:Fast
+:highsplta:00010000:602C:00000008:FFFFFFFF:V Fast
+:highsplta:00010000:602C:0000000A:FFFFFFFF:Turbo
+:highsplta:00000000:602D:00000000:FFFFFFFF:Rapid Fire
+:highsplta:20800000:0962:00000002:FFFFFFFF:Penetrable Shot:Enabled against invaders.This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
+:highsplta:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
+:highsplta:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
 
-; [ Space Fever High Splitter (set 1) ]
+; [ SF-HiSplitter (set 1) ]
 :highsplt:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
 :highsplt:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
 :highsplt:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
