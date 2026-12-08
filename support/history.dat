@@ -45910,7 +45910,7 @@ SNK Neo-Geo CD (1995) : The game will display a cut scene telling the game's sto
 $end
 
 
-$info=cyberbal,cyberba2,cyberbap,
+$info=cyberbal,cyberbal2,cyberbalp,
 $bio
 
 Cyberball - Football in the 21st Century (c) 09/1988 Atari Games.
@@ -46007,7 +46007,7 @@ Sinclair ZX Spectrum (1992)
 $end
 
 
-$info=cyberb2p,cyberb23,cyberb22,cyberb21,
+$info=cyberbal2p,cyberbal2p3,cyberbal2p2,cyberbal2p1,
 $bio
 
 Cyberball 2072 (c) 11/1989 Atari Games.
@@ -237952,7 +237952,7 @@ Sony PlayStation (1997)
 $end
 
 
-$info=cyberbt,cyberbt1,
+$info=cyberbalt,cyberbalt1,
 $bio
 
 Tournament Cyberball 2072 (c) 1989 Atari Games.
