@@ -1831,6 +1831,26 @@
 :40love:00000001:8546:00000000:FFFFFFFF:"Game" Score = 0 Now! CPU
 :40love:00000001:8546:00000003:FFFFFFFF:"Game" Score = 30 Now! CPU
 
+; [ Ataxx (rev 5) ]
+:ataxx:00000000:E641:0000000E:FFFFFFFF:Infinite Time (Red)
+:ataxx:00010000:E642:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
+:ataxx:00000001:E62B:00000000:FFFFFFFF:Win this game Now! (Red)
+:ataxx:00010001:E62A:00000009:FFFFFFFF:Win this game Now! (Red) (2/2)
+:ataxx:00000000:E645:0000000E:FFFFFFFF:Infinite Time (Blue)
+:ataxx:00010000:E646:00000027:FFFFFFFF:Infinite Time (Blue) (2/2)
+:ataxx:00000001:E62A:00000000:FFFFFFFF:Win this game Now! (Blue)
+:ataxx:00010001:E62B:00000009:FFFFFFFF:Win this game Now! (Blue) (2/2)
+
+; [ Ataxx (Japan) ]
+:ataxxj:00000000:E6D9:0000000E:FFFFFFFF:Infinite Time (Red)
+:ataxxj:00010000:E6DA:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
+:ataxxj:00000001:E6A6:00000000:FFFFFFFF:Win this game Now! (Red)
+:ataxxj:00010001:E6A5:00000009:FFFFFFFF:Win this game Now! (Red) (2/2)
+:ataxxj:00000000:E6DD:0000000E:FFFFFFFF:Infinite Time (Blue)
+:ataxxj:00010000:E6DE:00000027:FFFFFFFF:Infinite Time (Blue) (2/2)
+:ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
+:ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
+
 ; [ Discs of Tron (Upright, 10/4/83) ]
 :dotron:00000303:E012:0000000C:FFFFFFFF:Select next level
 :dotron:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
@@ -8154,36 +8174,6 @@
 
 ; [ Atari Football (4 players) ]
 :atarifb4:00000000:005B:00000059:FFFFFFFF:Infinite Time
-
-; [ Ataxx (set 1) ]
-:ataxx:00000000:E641:0000000E:FFFFFFFF:Infinite Time (Red)
-:ataxx:00010000:E642:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
-:ataxx:00000001:E62B:00000000:FFFFFFFF:Win this game Now! (Red)
-:ataxx:00010001:E62A:00000009:FFFFFFFF:Win this game Now! (Red) (2/2)
-:ataxx:00000000:E645:0000000E:FFFFFFFF:Infinite Time (Blue)
-:ataxx:00010000:E646:00000027:FFFFFFFF:Infinite Time (Blue) (2/2)
-:ataxx:00000001:E62A:00000000:FFFFFFFF:Win this game Now! (Blue)
-:ataxx:00010001:E62B:00000009:FFFFFFFF:Win this game Now! (Blue) (2/2)
-
-; [ Ataxx (set 2) ]
-:ataxxa:00000000:E6D2:0000000E:FFFFFFFF:Infinite Time (Red)
-:ataxxa:00010000:E6D3:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
-:ataxxa:00000001:E6A6:00000000:FFFFFFFF:Win this game Now! (Red)
-:ataxxa:00010001:E6A5:00000009:FFFFFFFF:Win this game Now! (Red) (2/2)
-:ataxxa:00000000:E6D6:0000000E:FFFFFFFF:Infinite Time (Blue)
-:ataxxa:00010000:E6D7:00000027:FFFFFFFF:Infinite Time (Blue) (2/2)
-:ataxxa:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
-:ataxxa:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
-
-; [ Ataxx (Japan) ]
-:ataxxj:00000000:E6D9:0000000E:FFFFFFFF:Infinite Time (Red)
-:ataxxj:00010000:E6DA:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
-:ataxxj:00000001:E6A6:00000000:FFFFFFFF:Win this game Now! (Red)
-:ataxxj:00010001:E6A5:00000009:FFFFFFFF:Win this game Now! (Red) (2/2)
-:ataxxj:00000000:E6DD:0000000E:FFFFFFFF:Infinite Time (Blue)
-:ataxxj:00010000:E6DE:00000027:FFFFFFFF:Infinite Time (Blue) (2/2)
-:ataxxj:00000001:E6A5:00000000:FFFFFFFF:Win this game Now! (Blue)
-:ataxxj:00010001:E6A6:00000009:FFFFFFFF:Win this game Now! (Blue)
 
 ; [ Athena no Hatena ? ]
 :atehate:00000000:906029:00000009:FFFFFFFF:Infinite Credits
@@ -204227,7 +204217,7 @@
 ;astrofl=transfrm
 ;astyanax~=lordofk
 ;atarifb=atarifb1=atarifb4
-;ataxx~=ataxxa~=ataxxj
+;ataxx=ataxxa=ataxxj
 ;atetckt2=atetcktl=atetris=atetrisa=atetrisb=atetrsb2
 ;atlantis~atlantis2
 ;atlantol~=(hyprolyb=hyprolym=trackfld)  {atlantol has just 2 players}
