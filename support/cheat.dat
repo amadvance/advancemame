@@ -60814,16 +60814,16 @@
 :gimeabrk:00000000:01C1:0000000C:FFFFFFFF:Infinite Shots PL1
 :gimeabrk:00000000:01DF:00000001:FFFFFFFF:Infinite Shots PL2
 
-; [ Ginga NinkyouDen (set 2) ]
-:gingania:00000000:0200A5:00000099:FFFFFFFF:Infinite Time
-:gingania:00010000:0200A4:00000009:FFFFFFFF:Infinite Time (2/2)
-:gingania:00000000:0200A9:00000008:FFFFFFFF:Infinite Energy
-:gingania:00000000:02024D:00000014:FFFFFFFF:Infinite Beam
-:gingania:00000000:02008D:00000003:FFFFFFFF:Infinite Sword
-:gingania:00000000:020059:00000005:FFFFFFFF:Infinite Lives PL1
-:gingania:00000000:02005D:00000005:FFFFFFFF:Infinite Lives PL2
+; [ Ginga Ninkyouden (set 2) ]
+:ginganina:00000000:0200A5:00000099:FFFFFFFF:Infinite Time
+:ginganina:00010000:0200A4:00000009:FFFFFFFF:Infinite Time (2/2)
+:ginganina:00000000:0200A9:00000008:FFFFFFFF:Infinite Energy
+:ginganina:00000000:02024D:00000014:FFFFFFFF:Infinite Beam
+:ginganina:00000000:02008D:00000003:FFFFFFFF:Infinite Sword
+:ginganina:00000000:020059:00000005:FFFFFFFF:Infinite Lives PL1
+:ginganina:00000000:02005D:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Ginga NinkyouDen (set 1) ]
+; [ Ginga Ninkyouden (set 1) ]
 :ginganin:00000000:0200A5:00000099:FFFFFFFF:Infinite Time
 :ginganin:00010000:0200A4:00000009:FFFFFFFF:Infinite Time (2/2)
 :ginganin:00000000:0200A9:00000008:FFFFFFFF:Infinite Energy
@@ -203858,7 +203858,7 @@
 ;gigasb=oigas~gigasm2b
 ;gigawing=gwinga=gwingj
 ;gijoe=gijoej=gijoeu
-;gingania=ginganin
+;ginganina=ginganin
 ;gionbana~=maiko
 ;gladiatr=greatgur=ogonsiro
 ;glass=glass10=glass10a  (unchecked relationship)
