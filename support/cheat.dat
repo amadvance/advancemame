@@ -4904,6 +4904,55 @@
 :magworm:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
 :magworm:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
 
+; [ Mahou Daisakusen (Japan) ]
+:mahoudai:00000000:100393:00000009:FFFFFFFF:Infinite Credits
+:mahoudai:00000000:1004A5:00000009:FFFFFFFF:Infinite Lives PL1
+:mahoudai:00000000:10173D:00000009:FFFFFFFF:Infinite Bombs PL1
+:mahoudai:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
+:mahoudai:60000000:000000:00000000:00000000:[after launch when you can  ]
+:mahoudai:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
+:mahoudai:00000000:10173B:00000002:FFFFFFFF:Invincibility PL1
+:mahoudai:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
+:mahoudai:60000000:000000:00000000:00000000:[enable an alternate        ]
+:mahoudai:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
+:mahoudai:60000000:000000:00000000:00000000:[But the cheat is better as ]
+:mahoudai:60000000:000000:00000000:00000000:[the dipswitch causes a game]
+:mahoudai:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
+:mahoudai:00000000:101745:00000005:FFFFFFFF:Maximum Main Weapon Power PL1
+:mahoudai:00000000:101759:00000002:FFFFFFFF:Maximum Extra Weapon Power PL1:Get an extra weapon first
+:mahoudai:00000001:10175F:00000000:00000004:Next Extra Weapon=Front Now!PL1:Get an extra weapon first
+:mahoudai:00010001:10175F:00000000:00000008:Next Extra Weapon=Front Now!PL1 (2/2)
+:mahoudai:00000001:10175F:00000004:00000004:Next Extra Weapon=Wide Now!PL1:Get an extra weapon first
+:mahoudai:00010001:10175F:00000000:00000008:Next Extra Weapon=Wide Now!PL1 (2/2)
+:mahoudai:00000001:10175F:00000000:00000004:Next Extra Weapon=Homing Now!PL1:Get an extra weapon first
+:mahoudai:00010001:10175F:00000008:00000008:Next Extra Weapon=Homing Now!PL1 (2/2)
+:mahoudai:00000000:10175F:00000000:00000004:Always a Front Extra Weapon PL1:Get an extra weapon first
+:mahoudai:00010000:10175F:00000000:00000008:Always a Front Extra Weapon PL1 (2/2)
+:mahoudai:00000000:10175F:00000004:00000004:Always a Wide Extra Weapon PL1:Get an extra weapon first
+:mahoudai:00010000:10175F:00000000:00000008:Always a Wide Extra Weapon PL1 (2/2)
+:mahoudai:00000000:10175F:00000000:00000004:Always a Homing Extra Weapon PL1:Get an extra weapon first
+:mahoudai:00010000:10175F:00000008:00000008:Always a Homing Extra Weapon PL1 (2/2)
+:mahoudai:00000000:1004A7:00000009:FFFFFFFF:Infinite Lives PL2
+:mahoudai:00000000:1017FD:00000009:FFFFFFFF:Infinite Bombs PL2
+:mahoudai:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
+:mahoudai:60000000:000000:00000000:00000000:[after launch when you can  ]
+:mahoudai:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
+:mahoudai:00000000:1017FB:00000002:FFFFFFFF:Invincibility PL2
+:mahoudai:00000000:101805:00000005:FFFFFFFF:Maximum Main Weapon Power PL2
+:mahoudai:00000000:101819:00000002:FFFFFFFF:Maximum Extra Weapon Power PL2:Get an extra weapon first
+:mahoudai:00000000:10181F:00000000:00000004:Always a Front Extra Weapon PL2:Get an extra weapon first
+:mahoudai:00010000:10181F:00000000:00000008:Always a Front Extra Weapon PL2 (2/2)
+:mahoudai:00000000:10181F:00000004:00000004:Always a Wide Extra Weapon PL2:Get an extra weapon first
+:mahoudai:00010000:10181F:00000000:00000008:Always a Wide Extra Weapon PL2 (2/2)
+:mahoudai:00000000:10181F:00000000:00000004:Always a Homing Extra Weapon PL2:Get an extra weapon first
+:mahoudai:00010000:10181F:00000008:00000008:Always a Homing Extra Weapon PL2 (2/2)
+:mahoudai:00000001:10181F:00000000:00000004:Next Extra Weapon=Front Now!PL2:Get an extra weapon first
+:mahoudai:00010001:10181F:00000000:00000008:Next Extra Weapon=Front Now!PL2 (2/2)
+:mahoudai:00000001:10181F:00000004:00000004:Next Extra Weapon=Wide Now!PL2:Get an extra weapon first
+:mahoudai:00010001:10181F:00000000:00000008:Next Extra Weapon=Wide Now!PL2 (2/2)
+:mahoudai:00000001:10181F:00000000:00000004:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
+:mahoudai:00010001:10181F:00000008:00000008:Next Extra Weapon=Homing Now!PL2 (2/2)
+
 ; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
 :maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
 
@@ -7288,6 +7337,55 @@
 :sslam:00000001:3FA7:00000003:FFFFFFFF:Score = 40 Now! PL2
 :sslam:00000001:3FA7:00000000:FFFFFFFF:Score = 0 Now! PL2
 :sslam:00000000:3FA7:00000000:FFFFFFFF:Score always = 0 PL2
+
+; [ Sorcer Striker ]
+:sstriker:00000000:100393:00000009:FFFFFFFF:Infinite Credits
+:sstriker:00000000:1004A5:00000009:FFFFFFFF:Infinite Lives PL1
+:sstriker:00000000:10173D:00000009:FFFFFFFF:Infinite Bombs PL1
+:sstriker:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
+:sstriker:60000000:000000:00000000:00000000:[after launch when you can  ]
+:sstriker:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
+:sstriker:00000000:10173B:00000002:FFFFFFFF:Invincibility PL1
+:sstriker:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
+:sstriker:60000000:000000:00000000:00000000:[enable an alternate        ]
+:sstriker:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
+:sstriker:60000000:000000:00000000:00000000:[But the cheat is better as ]
+:sstriker:60000000:000000:00000000:00000000:[the dipswitch causes a game]
+:sstriker:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
+:sstriker:00000000:101745:00000005:FFFFFFFF:Maximum Main Weapon Power PL1
+:sstriker:00000000:101759:00000002:FFFFFFFF:Maximum Extra Weapon Power PL1:Get an extra weapon first
+:sstriker:00000001:10175F:00000000:00000004:Next Extra Weapon=Front Now!PL1:Get an extra weapon first
+:sstriker:00010001:10175F:00000000:00000008:Next Extra Weapon=Front Now!PL1 (2/2)
+:sstriker:00000001:10175F:00000004:00000004:Next Extra Weapon=Wide Now!PL1:Get an extra weapon first
+:sstriker:00010001:10175F:00000000:00000008:Next Extra Weapon=Wide Now!PL1 (2/2)
+:sstriker:00000001:10175F:00000000:00000004:Next Extra Weapon=Homing Now!PL1:Get an extra weapon first
+:sstriker:00010001:10175F:00000008:00000008:Next Extra Weapon=Homing Now!PL1 (2/2)
+:sstriker:00000000:10175F:00000000:00000004:Always a Front Extra Weapon PL1:Get an extra weapon first
+:sstriker:00010000:10175F:00000000:00000008:Always a Front Extra Weapon PL1 (2/2)
+:sstriker:00000000:10175F:00000004:00000004:Always a Wide Extra Weapon PL1:Get an extra weapon first
+:sstriker:00010000:10175F:00000000:00000008:Always a Wide Extra Weapon PL1 (2/2)
+:sstriker:00000000:10175F:00000000:00000004:Always a Homing Extra Weapon PL1:Get an extra weapon first
+:sstriker:00010000:10175F:00000008:00000008:Always a Homing Extra Weapon PL1 (2/2)
+:sstriker:00000000:1004A7:00000009:FFFFFFFF:Infinite Lives PL2
+:sstriker:00000000:1017FD:00000009:FFFFFFFF:Infinite Bombs PL2
+:sstriker:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
+:sstriker:60000000:000000:00000000:00000000:[after launch when you can  ]
+:sstriker:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
+:sstriker:00000000:1017FB:00000002:FFFFFFFF:Invincibility PL2
+:sstriker:00000000:101805:00000005:FFFFFFFF:Maximum Main Weapon Power PL2
+:sstriker:00000000:101819:00000002:FFFFFFFF:Maximum Extra Weapon Power PL2:Get an extra weapon first
+:sstriker:00000000:10181F:00000000:00000004:Always a Front Extra Weapon PL2:Get an extra weapon first
+:sstriker:00010000:10181F:00000000:00000008:Always a Front Extra Weapon PL2 (2/2)
+:sstriker:00000000:10181F:00000004:00000004:Always a Wide Extra Weapon PL2:Get an extra weapon first
+:sstriker:00010000:10181F:00000000:00000008:Always a Wide Extra Weapon PL2 (2/2)
+:sstriker:00000000:10181F:00000000:00000004:Always a Homing Extra Weapon PL2:Get an extra weapon first
+:sstriker:00010000:10181F:00000008:00000008:Always a Homing Extra Weapon PL2 (2/2)
+:sstriker:00000001:10181F:00000000:00000004:Next Extra Weapon=Front Now!PL2:Get an extra weapon first
+:sstriker:00010001:10181F:00000000:00000008:Next Extra Weapon=Front Now!PL2 (2/2)
+:sstriker:00000001:10181F:00000004:00000004:Next Extra Weapon=Wide Now!PL2:Get an extra weapon first
+:sstriker:00010001:10181F:00000000:00000008:Next Extra Weapon=Wide Now!PL2 (2/2)
+:sstriker:00000001:10181F:00000000:00000004:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
+:sstriker:00010001:10181F:00000008:00000008:Next Extra Weapon=Homing Now!PL2 (2/2)
 
 ; [ Stadium Hero '96 (Europe, EAJ, Tuning license) ]
 :stadhr96:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -92051,55 +92149,6 @@
 :mahmajn2:00010000:085945:00000004:FFFFFFFF:Always winning hand (12/14)
 :mahmajn2:00010000:085946:00000005:FFFFFFFF:Always winning hand (13/14)
 :mahmajn2:00010000:085947:00000005:FFFFFFFF:Always winning hand (14/14)
-
-; [ Mahou Daisakusen (Japan) ]
-:mahoudai:00000000:100393:00000009:FFFFFFFF:Infinite Credits
-:mahoudai:00000000:1004A5:00000009:FFFFFFFF:Infinite Lives PL1
-:mahoudai:00000000:10173D:00000009:FFFFFFFF:Infinite Bombs PL1
-:mahoudai:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
-:mahoudai:60000000:000000:00000000:00000000:[after launch when you can  ]
-:mahoudai:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
-:mahoudai:00000000:10173B:00000002:FFFFFFFF:Invincibility PL1
-:mahoudai:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:mahoudai:60000000:000000:00000000:00000000:[enable an alternate        ]
-:mahoudai:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
-:mahoudai:60000000:000000:00000000:00000000:[But the cheat is better as ]
-:mahoudai:60000000:000000:00000000:00000000:[the dipswitch causes a game]
-:mahoudai:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
-:mahoudai:00000000:101745:00000005:FFFFFFFF:Maximum Main Weapon Power PL1
-:mahoudai:00000000:101759:00000002:FFFFFFFF:Maximum Extra Weapon Power PL1:Get an extra weapon first
-:mahoudai:00000001:10175F:00000000:00000004:Next Extra Weapon=Front Now!PL1:Get an extra weapon first
-:mahoudai:00010001:10175F:00000000:00000008:Next Extra Weapon=Front Now!PL1 (2/2)
-:mahoudai:00000001:10175F:00000004:00000004:Next Extra Weapon=Wide Now!PL1:Get an extra weapon first
-:mahoudai:00010001:10175F:00000000:00000008:Next Extra Weapon=Wide Now!PL1 (2/2)
-:mahoudai:00000001:10175F:00000000:00000004:Next Extra Weapon=Homing Now!PL1:Get an extra weapon first
-:mahoudai:00010001:10175F:00000008:00000008:Next Extra Weapon=Homing Now!PL1 (2/2)
-:mahoudai:00000000:10175F:00000000:00000004:Always a Front Extra Weapon PL1:Get an extra weapon first
-:mahoudai:00010000:10175F:00000000:00000008:Always a Front Extra Weapon PL1 (2/2)
-:mahoudai:00000000:10175F:00000004:00000004:Always a Wide Extra Weapon PL1:Get an extra weapon first
-:mahoudai:00010000:10175F:00000000:00000008:Always a Wide Extra Weapon PL1 (2/2)
-:mahoudai:00000000:10175F:00000000:00000004:Always a Homing Extra Weapon PL1:Get an extra weapon first
-:mahoudai:00010000:10175F:00000008:00000008:Always a Homing Extra Weapon PL1 (2/2)
-:mahoudai:00000000:1004A7:00000009:FFFFFFFF:Infinite Lives PL2
-:mahoudai:00000000:1017FD:00000009:FFFFFFFF:Infinite Bombs PL2
-:mahoudai:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
-:mahoudai:60000000:000000:00000000:00000000:[after launch when you can  ]
-:mahoudai:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
-:mahoudai:00000000:1017FB:00000002:FFFFFFFF:Invincibility PL2
-:mahoudai:00000000:101805:00000005:FFFFFFFF:Maximum Main Weapon Power PL2
-:mahoudai:00000000:101819:00000002:FFFFFFFF:Maximum Extra Weapon Power PL2:Get an extra weapon first
-:mahoudai:00000000:10181F:00000000:00000004:Always a Front Extra Weapon PL2:Get an extra weapon first
-:mahoudai:00010000:10181F:00000000:00000008:Always a Front Extra Weapon PL2 (2/2)
-:mahoudai:00000000:10181F:00000004:00000004:Always a Wide Extra Weapon PL2:Get an extra weapon first
-:mahoudai:00010000:10181F:00000000:00000008:Always a Wide Extra Weapon PL2 (2/2)
-:mahoudai:00000000:10181F:00000000:00000004:Always a Homing Extra Weapon PL2:Get an extra weapon first
-:mahoudai:00010000:10181F:00000008:00000008:Always a Homing Extra Weapon PL2 (2/2)
-:mahoudai:00000001:10181F:00000000:00000004:Next Extra Weapon=Front Now!PL2:Get an extra weapon first
-:mahoudai:00010001:10181F:00000000:00000008:Next Extra Weapon=Front Now!PL2 (2/2)
-:mahoudai:00000001:10181F:00000004:00000004:Next Extra Weapon=Wide Now!PL2:Get an extra weapon first
-:mahoudai:00010001:10181F:00000000:00000008:Next Extra Weapon=Wide Now!PL2 (2/2)
-:mahoudai:00000001:10181F:00000000:00000004:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
-:mahoudai:00010001:10181F:00000008:00000008:Next Extra Weapon=Homing Now!PL2 (2/2)
 
 ; [ Mahjong Kyo Retsuden (NGM-004 ~ NGH-004) ]
 :mahretsu:00000000:10019D:000000FF:FFFFFFFF:Infinite Main Game Time
@@ -176896,104 +176945,6 @@
 :sstrike:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :sstrike:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Sorcer Striker (World) ]
-:sstriker:00000000:100393:00000009:FFFFFFFF:Infinite Credits
-:sstriker:00000000:1004A5:00000009:FFFFFFFF:Infinite Lives PL1
-:sstriker:00000000:10173D:00000009:FFFFFFFF:Infinite Bombs PL1
-:sstriker:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
-:sstriker:60000000:000000:00000000:00000000:[after launch when you can  ]
-:sstriker:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
-:sstriker:00000000:10173B:00000002:FFFFFFFF:Invincibility PL1
-:sstriker:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:sstriker:60000000:000000:00000000:00000000:[enable an alternate        ]
-:sstriker:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
-:sstriker:60000000:000000:00000000:00000000:[But the cheat is better as ]
-:sstriker:60000000:000000:00000000:00000000:[the dipswitch causes a game]
-:sstriker:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
-:sstriker:00000000:101745:00000005:FFFFFFFF:Maximum Main Weapon Power PL1
-:sstriker:00000000:101759:00000002:FFFFFFFF:Maximum Extra Weapon Power PL1:Get an extra weapon first
-:sstriker:00000001:10175F:00000000:00000004:Next Extra Weapon=Front Now!PL1:Get an extra weapon first
-:sstriker:00010001:10175F:00000000:00000008:Next Extra Weapon=Front Now!PL1 (2/2)
-:sstriker:00000001:10175F:00000004:00000004:Next Extra Weapon=Wide Now!PL1:Get an extra weapon first
-:sstriker:00010001:10175F:00000000:00000008:Next Extra Weapon=Wide Now!PL1 (2/2)
-:sstriker:00000001:10175F:00000000:00000004:Next Extra Weapon=Homing Now!PL1:Get an extra weapon first
-:sstriker:00010001:10175F:00000008:00000008:Next Extra Weapon=Homing Now!PL1 (2/2)
-:sstriker:00000000:10175F:00000000:00000004:Always a Front Extra Weapon PL1:Get an extra weapon first
-:sstriker:00010000:10175F:00000000:00000008:Always a Front Extra Weapon PL1 (2/2)
-:sstriker:00000000:10175F:00000004:00000004:Always a Wide Extra Weapon PL1:Get an extra weapon first
-:sstriker:00010000:10175F:00000000:00000008:Always a Wide Extra Weapon PL1 (2/2)
-:sstriker:00000000:10175F:00000000:00000004:Always a Homing Extra Weapon PL1:Get an extra weapon first
-:sstriker:00010000:10175F:00000008:00000008:Always a Homing Extra Weapon PL1 (2/2)
-:sstriker:00000000:1004A7:00000009:FFFFFFFF:Infinite Lives PL2
-:sstriker:00000000:1017FD:00000009:FFFFFFFF:Infinite Bombs PL2
-:sstriker:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
-:sstriker:60000000:000000:00000000:00000000:[after launch when you can  ]
-:sstriker:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
-:sstriker:00000000:1017FB:00000002:FFFFFFFF:Invincibility PL2
-:sstriker:00000000:101805:00000005:FFFFFFFF:Maximum Main Weapon Power PL2
-:sstriker:00000000:101819:00000002:FFFFFFFF:Maximum Extra Weapon Power PL2:Get an extra weapon first
-:sstriker:00000000:10181F:00000000:00000004:Always a Front Extra Weapon PL2:Get an extra weapon first
-:sstriker:00010000:10181F:00000000:00000008:Always a Front Extra Weapon PL2 (2/2)
-:sstriker:00000000:10181F:00000004:00000004:Always a Wide Extra Weapon PL2:Get an extra weapon first
-:sstriker:00010000:10181F:00000000:00000008:Always a Wide Extra Weapon PL2 (2/2)
-:sstriker:00000000:10181F:00000000:00000004:Always a Homing Extra Weapon PL2:Get an extra weapon first
-:sstriker:00010000:10181F:00000008:00000008:Always a Homing Extra Weapon PL2 (2/2)
-:sstriker:00000001:10181F:00000000:00000004:Next Extra Weapon=Front Now!PL2:Get an extra weapon first
-:sstriker:00010001:10181F:00000000:00000008:Next Extra Weapon=Front Now!PL2 (2/2)
-:sstriker:00000001:10181F:00000004:00000004:Next Extra Weapon=Wide Now!PL2:Get an extra weapon first
-:sstriker:00010001:10181F:00000000:00000008:Next Extra Weapon=Wide Now!PL2 (2/2)
-:sstriker:00000001:10181F:00000000:00000004:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
-:sstriker:00010001:10181F:00000008:00000008:Next Extra Weapon=Homing Now!PL2 (2/2)
-
-; [ Sorcer Striker (World, alt) ]
-:sstrikra:00000000:100393:00000009:FFFFFFFF:Infinite Credits
-:sstrikra:00000000:1004A5:00000009:FFFFFFFF:Infinite Lives PL1
-:sstrikra:00000000:10173D:00000009:FFFFFFFF:Infinite Bombs PL1
-:sstrikra:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
-:sstrikra:60000000:000000:00000000:00000000:[after launch when you can  ]
-:sstrikra:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
-:sstrikra:00000000:10173B:00000002:FFFFFFFF:Invincibility PL1
-:sstrikra:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:sstrikra:60000000:000000:00000000:00000000:[enable an alternate        ]
-:sstrikra:60000000:000000:00000000:00000000:[Invincibility PL1 cheat.   ]
-:sstrikra:60000000:000000:00000000:00000000:[But the cheat is better as ]
-:sstrikra:60000000:000000:00000000:00000000:[the dipswitch causes a game]
-:sstrikra:60000000:000000:00000000:00000000:[crash when PL2 is selected.]
-:sstrikra:00000000:101745:00000005:FFFFFFFF:Maximum Main Weapon Power PL1
-:sstrikra:00000000:101759:00000002:FFFFFFFF:Maximum Extra Weapon Power PL1:Get an extra weapon first
-:sstrikra:00000001:10175F:00000000:00000004:Next Extra Weapon=Front Now!PL1:Get an extra weapon first
-:sstrikra:00010001:10175F:00000000:00000008:Next Extra Weapon=Front Now!PL1 (2/2)
-:sstrikra:00000001:10175F:00000004:00000004:Next Extra Weapon=Wide Now!PL1:Get an extra weapon first
-:sstrikra:00010001:10175F:00000000:00000008:Next Extra Weapon=Wide Now!PL1 (2/2)
-:sstrikra:00000001:10175F:00000000:00000004:Next Extra Weapon=Homing Now!PL1:Get an extra weapon first
-:sstrikra:00010001:10175F:00000008:00000008:Next Extra Weapon=Homing Now!PL1 (2/2)
-:sstrikra:00000000:10175F:00000000:00000004:Always a Front Extra Weapon PL1:Get an extra weapon first
-:sstrikra:00010000:10175F:00000000:00000008:Always a Front Extra Weapon PL1 (2/2)
-:sstrikra:00000000:10175F:00000004:00000004:Always a Wide Extra Weapon PL1:Get an extra weapon first
-:sstrikra:00010000:10175F:00000000:00000008:Always a Wide Extra Weapon PL1 (2/2)
-:sstrikra:00000000:10175F:00000000:00000004:Always a Homing Extra Weapon PL1:Get an extra weapon first
-:sstrikra:00010000:10175F:00000008:00000008:Always a Homing Extra Weapon PL1 (2/2)
-:sstrikra:00000000:1004A7:00000009:FFFFFFFF:Infinite Lives PL2
-:sstrikra:00000000:1017FD:00000009:FFFFFFFF:Infinite Bombs PL2
-:sstrikra:60000000:000000:00000000:00000000:[Only enable Invincibility  ]
-:sstrikra:60000000:000000:00000000:00000000:[after launch when you can  ]
-:sstrikra:60000000:000000:00000000:00000000:[shoot your weapons!!       ]
-:sstrikra:00000000:1017FB:00000002:FFFFFFFF:Invincibility PL2
-:sstrikra:00000000:101805:00000005:FFFFFFFF:Maximum Main Weapon Power PL2
-:sstrikra:00000000:101819:00000002:FFFFFFFF:Maximum Extra Weapon Power PL2:Get an extra weapon first
-:sstrikra:00000000:10181F:00000000:00000004:Always a Front Extra Weapon PL2:Get an extra weapon first
-:sstrikra:00010000:10181F:00000000:00000008:Always a Front Extra Weapon PL2 (2/2)
-:sstrikra:00000000:10181F:00000004:00000004:Always a Wide Extra Weapon PL2:Get an extra weapon first
-:sstrikra:00010000:10181F:00000000:00000008:Always a Wide Extra Weapon PL2 (2/2)
-:sstrikra:00000000:10181F:00000000:00000004:Always a Homing Extra Weapon PL2:Get an extra weapon first
-:sstrikra:00010000:10181F:00000008:00000008:Always a Homing Extra Weapon PL2 (2/2)
-:sstrikra:00000001:10181F:00000000:00000004:Next Extra Weapon=Front Now!PL2:Get an extra weapon first
-:sstrikra:00010001:10181F:00000000:00000008:Next Extra Weapon=Front Now!PL2 (2/2)
-:sstrikra:00000001:10181F:00000004:00000004:Next Extra Weapon=Wide Now!PL2:Get an extra weapon first
-:sstrikra:00010001:10181F:00000000:00000008:Next Extra Weapon=Wide Now!PL2 (2/2)
-:sstrikra:00000001:10181F:00000000:00000004:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
-:sstrikra:00010001:10181F:00000008:00000008:Next Extra Weapon=Homing Now!PL2 (2/2)
-
 ; [ Space Stranger 2 ]
 :sstrangr2:00000000:2009:00000078:FFFFFFFF:Invaders never drop
 :sstrangr2:00000000:2069:00000000:FFFFFFFF:Invaders don't fire
@@ -204301,7 +204252,7 @@
 ;magic10=magic10a     (unchecked relationship)
 ;magicbua~=magicbub (everything apart from credits are different locations)
 ;maglord~maglordh
-;mahoudai=sstriker=sstrikra
+;mahoudai=sstriker=sstrikerk
 ;mainevt=mainevto=ringohja~=(mainev2p)
 ;majest12~ssi
 ;majtitl2=skingam2=skingame
