@@ -56835,70 +56835,70 @@
 :gaia:00810000:10A817:000000EC:FFFFFFFF:Enable Secret Characters PL2 (2/2)
 
 ; [ Gaiapolis (ver JAF) ]
-:gaiapolj:00000000:60018D:000000FF:FFFFFFFF:Infinite Credits
-:gaiapolj:00200000:603840:00990059:FFFFFFFF:Infinite Time
-:gaiapolj:62000000:000000:00000000:00000000:Select Starting Stage:Set on character selection or map screen.
-:gaiapolj:00010001:600240:00000000:FFFFFFFF:Avalon
-:gaiapolj:00010001:600240:00000001:FFFFFFFF:Neomosc1
-:gaiapolj:00010001:600240:00000002:FFFFFFFF:Turan
-:gaiapolj:00010001:600240:00000003:FFFFFFFF:First Key
-:gaiapolj:00010001:600240:00000004:FFFFFFFF:Maharishi
-:gaiapolj:00010001:600240:00000005:FFFFFFFF:Koben (Secret)
-:gaiapolj:00010001:600240:00000006:FFFFFFFF:Neomosc2 (Secret)
-:gaiapolj:00010001:600240:00000007:FFFFFFFF:Blancmute
-:gaiapolj:00010001:600240:00000008:FFFFFFFF:Dark Corridor
-:gaiapolj:00010001:600240:00000009:FFFFFFFF:Second Key
-:gaiapolj:00010001:600240:0000000A:FFFFFFFF:Aleista
-:gaiapolj:00010001:600240:0000000B:FFFFFFFF:Atlantica
-:gaiapolj:00010001:600240:0000000C:FFFFFFFF:Los
-:gaiapolj:00010001:600240:0000000D:FFFFFFFF:Third Key
-:gaiapolj:00010001:600240:0000000E:FFFFFFFF:High-way
-:gaiapolj:00010001:600240:0000000F:FFFFFFFF:Gaiapolis
-:gaiapolj:00010001:600240:00000010:FFFFFFFF:Last Battle
-:gaiapolj:00000000:605266:00000003:FFFFFFFF:Always Have 3 Stone Idols:Enable to break haunted Tower in Mahalishi
-:gaiapolj:00000000:6002DF:00000001:FFFFFFFF:Always Have Magical Stone:Enable to go to Koben (Secret) from Mahalishi
-:gaiapolj:00000000:402612:00000000:00000080:Invincibility PL1
-:gaiapolj:00010000:601AEB:00000002:FFFFFFFF:Invincibility PL1 (2/2)
-:gaiapolj:00300000:601A20:01000100:FFFFFFFF:Infinite Energy PL1
-:gaiapolj:00300001:601A30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL1:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
-:gaiapolj:00300000:601A34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL1:1 hit, 1 Level Up
-:gaiapolj:00100000:601B3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL1:Enable 1 hit to kill an enemy
-:gaiapolj:00000100:601ABC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL1:Changed gfx but not strength
-:gaiapolj:00000100:601ABD:00000005:FFFFFFFF:Select Shield / Armor PL1
-:gaiapolj:62000000:000000:00000000:00000000:Select Magic PL1
-:gaiapolj:00010000:601A6C:00000000:FFFFFFFF:No Magic
-:gaiapolj:00010000:601A6C:00000001:FFFFFFFF:Mega Earth
-:gaiapolj:00010000:601A6C:00000002:FFFFFFFF:Ice Wolves
-:gaiapolj:00010000:601A6C:00000003:FFFFFFFF:Schwarz
-:gaiapolj:00010000:601A6C:00000004:FFFFFFFF:Star Bow
-:gaiapolj:00010000:601A6C:00000005:FFFFFFFF:Lightning Sword
-:gaiapolj:00010000:601A6C:00000006:FFFFFFFF:Dragon Laser
-:gaiapolj:00010000:601A6C:00000009:FFFFFFFF:Golden Hawk
-:gaiapolj:00000000:601A67:00000005:FFFFFFFF:Infinite Animal Energy PL1
-:gaiapolj:00210000:601A83:00500050:FFFFFFFF:Infinite Animal Energy PL1 (2/2)
-:gaiapolj:00000000:601B38:00000002:FFFFFFFF:Always Have Red Crystal PL1
-:gaiapolj:00000000:600058:00000000:00000010:Rapid Fire PL1:Can't Guard
-:gaiapolj:00000000:402E12:00000000:00000080:Invincibility PL2
-:gaiapolj:00010000:601CEB:00000002:FFFFFFFF:Invincibility PL2 (2/2)
-:gaiapolj:00300000:601C20:01000100:FFFFFFFF:Infinite Energy PL2
-:gaiapolj:00300001:601C30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL2:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
-:gaiapolj:00300000:601C34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL2:1 hit, 1 Level Up
-:gaiapolj:00100000:601D3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL2:Enable 1 hit to kill an enemy
-:gaiapolj:00000100:601CBC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL2:Changed gfx but not strength
-:gaiapolj:00000100:601CBD:00000005:FFFFFFFF:Select Shield / Armor PL2
-:gaiapolj:62000000:000000:00000000:00000000:Select Magic PL2
-:gaiapolj:00010000:601C6C:00000000:FFFFFFFF:No Magic
-:gaiapolj:00010000:601C6C:00000001:FFFFFFFF:Mega Earth
-:gaiapolj:00010000:601C6C:00000002:FFFFFFFF:Ice Wolves
-:gaiapolj:00010000:601C6C:00000003:FFFFFFFF:Schwarz
-:gaiapolj:00010000:601C6C:00000004:FFFFFFFF:Star Bow
-:gaiapolj:00010000:601C6C:00000005:FFFFFFFF:Lightning Sword
-:gaiapolj:00010000:601C6C:00000006:FFFFFFFF:Dragon Laser
-:gaiapolj:00010000:601C6C:00000009:FFFFFFFF:Golden Hawk
-:gaiapolj:00000000:601C67:00000005:FFFFFFFF:Infinite Animal Energy PL2
-:gaiapolj:00210000:601C83:00500050:FFFFFFFF:Infinite Animal Energy PL2 (2/2)
-:gaiapolj:00000000:601D38:00000002:FFFFFFFF:Always Have Red Crystal PL2
-:gaiapolj:00000000:600059:00000000:00000010:Rapid Fire PL2:Can't Guard
+:gaiapolsj:00000000:60018D:000000FF:FFFFFFFF:Infinite Credits
+:gaiapolsj:00200000:603840:00990059:FFFFFFFF:Infinite Time
+:gaiapolsj:62000000:000000:00000000:00000000:Select Starting Stage:Set on character selection or map screen.
+:gaiapolsj:00010001:600240:00000000:FFFFFFFF:Avalon
+:gaiapolsj:00010001:600240:00000001:FFFFFFFF:Neomosc1
+:gaiapolsj:00010001:600240:00000002:FFFFFFFF:Turan
+:gaiapolsj:00010001:600240:00000003:FFFFFFFF:First Key
+:gaiapolsj:00010001:600240:00000004:FFFFFFFF:Maharishi
+:gaiapolsj:00010001:600240:00000005:FFFFFFFF:Koben (Secret)
+:gaiapolsj:00010001:600240:00000006:FFFFFFFF:Neomosc2 (Secret)
+:gaiapolsj:00010001:600240:00000007:FFFFFFFF:Blancmute
+:gaiapolsj:00010001:600240:00000008:FFFFFFFF:Dark Corridor
+:gaiapolsj:00010001:600240:00000009:FFFFFFFF:Second Key
+:gaiapolsj:00010001:600240:0000000A:FFFFFFFF:Aleista
+:gaiapolsj:00010001:600240:0000000B:FFFFFFFF:Atlantica
+:gaiapolsj:00010001:600240:0000000C:FFFFFFFF:Los
+:gaiapolsj:00010001:600240:0000000D:FFFFFFFF:Third Key
+:gaiapolsj:00010001:600240:0000000E:FFFFFFFF:High-way
+:gaiapolsj:00010001:600240:0000000F:FFFFFFFF:Gaiapolis
+:gaiapolsj:00010001:600240:00000010:FFFFFFFF:Last Battle
+:gaiapolsj:00000000:605266:00000003:FFFFFFFF:Always Have 3 Stone Idols:Enable to break haunted Tower in Mahalishi
+:gaiapolsj:00000000:6002DF:00000001:FFFFFFFF:Always Have Magical Stone:Enable to go to Koben (Secret) from Mahalishi
+:gaiapolsj:00000000:402612:00000000:00000080:Invincibility PL1
+:gaiapolsj:00010000:601AEB:00000002:FFFFFFFF:Invincibility PL1 (2/2)
+:gaiapolsj:00300000:601A20:01000100:FFFFFFFF:Infinite Energy PL1
+:gaiapolsj:00300001:601A30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL1:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
+:gaiapolsj:00300000:601A34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL1:1 hit, 1 Level Up
+:gaiapolsj:00100000:601B3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL1:Enable 1 hit to kill an enemy
+:gaiapolsj:00000100:601ABC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL1:Changed gfx but not strength
+:gaiapolsj:00000100:601ABD:00000005:FFFFFFFF:Select Shield / Armor PL1
+:gaiapolsj:62000000:000000:00000000:00000000:Select Magic PL1
+:gaiapolsj:00010000:601A6C:00000000:FFFFFFFF:No Magic
+:gaiapolsj:00010000:601A6C:00000001:FFFFFFFF:Mega Earth
+:gaiapolsj:00010000:601A6C:00000002:FFFFFFFF:Ice Wolves
+:gaiapolsj:00010000:601A6C:00000003:FFFFFFFF:Schwarz
+:gaiapolsj:00010000:601A6C:00000004:FFFFFFFF:Star Bow
+:gaiapolsj:00010000:601A6C:00000005:FFFFFFFF:Lightning Sword
+:gaiapolsj:00010000:601A6C:00000006:FFFFFFFF:Dragon Laser
+:gaiapolsj:00010000:601A6C:00000009:FFFFFFFF:Golden Hawk
+:gaiapolsj:00000000:601A67:00000005:FFFFFFFF:Infinite Animal Energy PL1
+:gaiapolsj:00210000:601A83:00500050:FFFFFFFF:Infinite Animal Energy PL1 (2/2)
+:gaiapolsj:00000000:601B38:00000002:FFFFFFFF:Always Have Red Crystal PL1
+:gaiapolsj:00000000:600058:00000000:00000010:Rapid Fire PL1:Can't Guard
+:gaiapolsj:00000000:402E12:00000000:00000080:Invincibility PL2
+:gaiapolsj:00010000:601CEB:00000002:FFFFFFFF:Invincibility PL2 (2/2)
+:gaiapolsj:00300000:601C20:01000100:FFFFFFFF:Infinite Energy PL2
+:gaiapolsj:00300001:601C30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL2:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
+:gaiapolsj:00300000:601C34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL2:1 hit, 1 Level Up
+:gaiapolsj:00100000:601D3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL2:Enable 1 hit to kill an enemy
+:gaiapolsj:00000100:601CBC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL2:Changed gfx but not strength
+:gaiapolsj:00000100:601CBD:00000005:FFFFFFFF:Select Shield / Armor PL2
+:gaiapolsj:62000000:000000:00000000:00000000:Select Magic PL2
+:gaiapolsj:00010000:601C6C:00000000:FFFFFFFF:No Magic
+:gaiapolsj:00010000:601C6C:00000001:FFFFFFFF:Mega Earth
+:gaiapolsj:00010000:601C6C:00000002:FFFFFFFF:Ice Wolves
+:gaiapolsj:00010000:601C6C:00000003:FFFFFFFF:Schwarz
+:gaiapolsj:00010000:601C6C:00000004:FFFFFFFF:Star Bow
+:gaiapolsj:00010000:601C6C:00000005:FFFFFFFF:Lightning Sword
+:gaiapolsj:00010000:601C6C:00000006:FFFFFFFF:Dragon Laser
+:gaiapolsj:00010000:601C6C:00000009:FFFFFFFF:Golden Hawk
+:gaiapolsj:00000000:601C67:00000005:FFFFFFFF:Infinite Animal Energy PL2
+:gaiapolsj:00210000:601C83:00500050:FFFFFFFF:Infinite Animal Energy PL2 (2/2)
+:gaiapolsj:00000000:601D38:00000002:FFFFFFFF:Always Have Red Crystal PL2
+:gaiapolsj:00000000:600059:00000000:00000010:Rapid Fire PL2:Can't Guard
 
 ; [ Gaiapolis (ver EAF) ]
 :gaiapols:00000000:60018D:000000FF:FFFFFFFF:Infinite Credits
@@ -56967,70 +56967,70 @@
 :gaiapols:00000000:600059:00000000:00000010:Rapid Fire PL2:Can't Guard
 
 ; [ Gaiapolis (ver UAF) ]
-:gaiapolu:00000000:60018D:000000FF:FFFFFFFF:Infinite Credits
-:gaiapolu:00200000:603840:00990059:FFFFFFFF:Infinite Time
-:gaiapolu:62000000:000000:00000000:00000000:Select Starting Stage:Set on character selection or map screen.
-:gaiapolu:00010001:600240:00000000:FFFFFFFF:Avalon
-:gaiapolu:00010001:600240:00000001:FFFFFFFF:Neomosc1
-:gaiapolu:00010001:600240:00000002:FFFFFFFF:Turan
-:gaiapolu:00010001:600240:00000003:FFFFFFFF:First Key
-:gaiapolu:00010001:600240:00000004:FFFFFFFF:Maharishi
-:gaiapolu:00010001:600240:00000005:FFFFFFFF:Koben (Secret)
-:gaiapolu:00010001:600240:00000006:FFFFFFFF:Neomosc2 (Secret)
-:gaiapolu:00010001:600240:00000007:FFFFFFFF:Blancmute
-:gaiapolu:00010001:600240:00000008:FFFFFFFF:Dark Corridor
-:gaiapolu:00010001:600240:00000009:FFFFFFFF:Second Key
-:gaiapolu:00010001:600240:0000000A:FFFFFFFF:Aleista
-:gaiapolu:00010001:600240:0000000B:FFFFFFFF:Atlantica
-:gaiapolu:00010001:600240:0000000C:FFFFFFFF:Los
-:gaiapolu:00010001:600240:0000000D:FFFFFFFF:Third Key
-:gaiapolu:00010001:600240:0000000E:FFFFFFFF:High-way
-:gaiapolu:00010001:600240:0000000F:FFFFFFFF:Gaiapolis
-:gaiapolu:00010001:600240:00000010:FFFFFFFF:Last Battle
-:gaiapolu:00000000:605266:00000003:FFFFFFFF:Always Have 3 Stone Idols:Enable to break haunted Tower in Mahalishi
-:gaiapolu:00000000:6002DF:00000001:FFFFFFFF:Always Have Magical Stone:Enable to go to Koben (Secret) from Mahalishi
-:gaiapolu:00000000:402612:00000000:00000080:Invincibility PL1
-:gaiapolu:00010000:601AEB:00000002:FFFFFFFF:Invincibility PL1 (2/2)
-:gaiapolu:00300000:601A20:01000100:FFFFFFFF:Infinite Energy PL1
-:gaiapolu:00300001:601A30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL1:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
-:gaiapolu:00300000:601A34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL1:1 hit, 1 Level Up
-:gaiapolu:00100000:601B3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL1:Enable 1 hit to kill an enemy
-:gaiapolu:00000100:601ABC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL1:Changed gfx but not strength
-:gaiapolu:00000100:601ABD:00000005:FFFFFFFF:Select Shield / Armor PL1
-:gaiapolu:62000000:000000:00000000:00000000:Select Magic PL1
-:gaiapolu:00010000:601A6C:00000000:FFFFFFFF:No Magic
-:gaiapolu:00010000:601A6C:00000001:FFFFFFFF:Mega Earth
-:gaiapolu:00010000:601A6C:00000002:FFFFFFFF:Ice Wolves
-:gaiapolu:00010000:601A6C:00000003:FFFFFFFF:Schwarz
-:gaiapolu:00010000:601A6C:00000004:FFFFFFFF:Star Bow
-:gaiapolu:00010000:601A6C:00000005:FFFFFFFF:Lightning Sword
-:gaiapolu:00010000:601A6C:00000006:FFFFFFFF:Dragon Laser
-:gaiapolu:00010000:601A6C:00000009:FFFFFFFF:Golden Hawk
-:gaiapolu:00000000:601A67:00000005:FFFFFFFF:Infinite Animal Energy PL1
-:gaiapolu:00210000:601A83:00500050:FFFFFFFF:Infinite Animal Energy PL1 (2/2)
-:gaiapolu:00000000:601B38:00000002:FFFFFFFF:Always Have Red Crystal PL1
-:gaiapolu:00000000:600058:00000000:00000010:Rapid Fire PL1:Can't Guard
-:gaiapolu:00000000:402E12:00000000:00000080:Invincibility PL2
-:gaiapolu:00010000:601CEB:00000002:FFFFFFFF:Invincibility PL2 (2/2)
-:gaiapolu:00300000:601C20:01000100:FFFFFFFF:Infinite Energy PL2
-:gaiapolu:00300001:601C30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL2:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
-:gaiapolu:00300000:601C34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL2:1 hit, 1 Level Up
-:gaiapolu:00100000:601D3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL2:Enable 1 hit to kill an enemy
-:gaiapolu:00000100:601CBC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL2:Changed gfx but not strength
-:gaiapolu:00000100:601CBD:00000005:FFFFFFFF:Select Shield / Armor PL2
-:gaiapolu:62000000:000000:00000000:00000000:Select Magic PL2
-:gaiapolu:00010000:601C6C:00000000:FFFFFFFF:No Magic
-:gaiapolu:00010000:601C6C:00000001:FFFFFFFF:Mega Earth
-:gaiapolu:00010000:601C6C:00000002:FFFFFFFF:Ice Wolves
-:gaiapolu:00010000:601C6C:00000003:FFFFFFFF:Schwarz
-:gaiapolu:00010000:601C6C:00000004:FFFFFFFF:Star Bow
-:gaiapolu:00010000:601C6C:00000005:FFFFFFFF:Lightning Sword
-:gaiapolu:00010000:601C6C:00000006:FFFFFFFF:Dragon Laser
-:gaiapolu:00010000:601C6C:00000009:FFFFFFFF:Golden Hawk
-:gaiapolu:00000000:601C67:00000005:FFFFFFFF:Infinite Animal Energy PL2
-:gaiapolu:00210000:601C83:00500050:FFFFFFFF:Infinite Animal Energy PL2 (2/2)
-:gaiapolu:00000000:601D38:00000002:FFFFFFFF:Always Have Red Crystal PL2
-:gaiapolu:00000000:600059:00000000:00000010:Rapid Fire PL2:Can't Guard
+:gaiapolsu:00000000:60018D:000000FF:FFFFFFFF:Infinite Credits
+:gaiapolsu:00200000:603840:00990059:FFFFFFFF:Infinite Time
+:gaiapolsu:62000000:000000:00000000:00000000:Select Starting Stage:Set on character selection or map screen.
+:gaiapolsu:00010001:600240:00000000:FFFFFFFF:Avalon
+:gaiapolsu:00010001:600240:00000001:FFFFFFFF:Neomosc1
+:gaiapolsu:00010001:600240:00000002:FFFFFFFF:Turan
+:gaiapolsu:00010001:600240:00000003:FFFFFFFF:First Key
+:gaiapolsu:00010001:600240:00000004:FFFFFFFF:Maharishi
+:gaiapolsu:00010001:600240:00000005:FFFFFFFF:Koben (Secret)
+:gaiapolsu:00010001:600240:00000006:FFFFFFFF:Neomosc2 (Secret)
+:gaiapolsu:00010001:600240:00000007:FFFFFFFF:Blancmute
+:gaiapolsu:00010001:600240:00000008:FFFFFFFF:Dark Corridor
+:gaiapolsu:00010001:600240:00000009:FFFFFFFF:Second Key
+:gaiapolsu:00010001:600240:0000000A:FFFFFFFF:Aleista
+:gaiapolsu:00010001:600240:0000000B:FFFFFFFF:Atlantica
+:gaiapolsu:00010001:600240:0000000C:FFFFFFFF:Los
+:gaiapolsu:00010001:600240:0000000D:FFFFFFFF:Third Key
+:gaiapolsu:00010001:600240:0000000E:FFFFFFFF:High-way
+:gaiapolsu:00010001:600240:0000000F:FFFFFFFF:Gaiapolis
+:gaiapolsu:00010001:600240:00000010:FFFFFFFF:Last Battle
+:gaiapolsu:00000000:605266:00000003:FFFFFFFF:Always Have 3 Stone Idols:Enable to break haunted Tower in Mahalishi
+:gaiapolsu:00000000:6002DF:00000001:FFFFFFFF:Always Have Magical Stone:Enable to go to Koben (Secret) from Mahalishi
+:gaiapolsu:00000000:402612:00000000:00000080:Invincibility PL1
+:gaiapolsu:00010000:601AEB:00000002:FFFFFFFF:Invincibility PL1 (2/2)
+:gaiapolsu:00300000:601A20:01000100:FFFFFFFF:Infinite Energy PL1
+:gaiapolsu:00300001:601A30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL1:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
+:gaiapolsu:00300000:601A34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL1:1 hit, 1 Level Up
+:gaiapolsu:00100000:601B3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL1:Enable 1 hit to kill an enemy
+:gaiapolsu:00000100:601ABC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL1:Changed gfx but not strength
+:gaiapolsu:00000100:601ABD:00000005:FFFFFFFF:Select Shield / Armor PL1
+:gaiapolsu:62000000:000000:00000000:00000000:Select Magic PL1
+:gaiapolsu:00010000:601A6C:00000000:FFFFFFFF:No Magic
+:gaiapolsu:00010000:601A6C:00000001:FFFFFFFF:Mega Earth
+:gaiapolsu:00010000:601A6C:00000002:FFFFFFFF:Ice Wolves
+:gaiapolsu:00010000:601A6C:00000003:FFFFFFFF:Schwarz
+:gaiapolsu:00010000:601A6C:00000004:FFFFFFFF:Star Bow
+:gaiapolsu:00010000:601A6C:00000005:FFFFFFFF:Lightning Sword
+:gaiapolsu:00010000:601A6C:00000006:FFFFFFFF:Dragon Laser
+:gaiapolsu:00010000:601A6C:00000009:FFFFFFFF:Golden Hawk
+:gaiapolsu:00000000:601A67:00000005:FFFFFFFF:Infinite Animal Energy PL1
+:gaiapolsu:00210000:601A83:00500050:FFFFFFFF:Infinite Animal Energy PL1 (2/2)
+:gaiapolsu:00000000:601B38:00000002:FFFFFFFF:Always Have Red Crystal PL1
+:gaiapolsu:00000000:600058:00000000:00000010:Rapid Fire PL1:Can't Guard
+:gaiapolsu:00000000:402E12:00000000:00000080:Invincibility PL2
+:gaiapolsu:00010000:601CEB:00000002:FFFFFFFF:Invincibility PL2 (2/2)
+:gaiapolsu:00300000:601C20:01000100:FFFFFFFF:Infinite Energy PL2
+:gaiapolsu:00300001:601C30:05F5E0FF:FFFFFFFF:Get Maximum EXP Now! PL2:Enabled after 1 hit and you will get maximum Level (Lv.30) at the same time
+:gaiapolsu:00300000:601C34:00000001:FFFFFFFF:Needed 1 EXP to Level Up PL2:1 hit, 1 Level Up
+:gaiapolsu:00100000:601D3E:0000FFFF:FFFFFFFF:Always Maximum Strength PL2:Enable 1 hit to kill an enemy
+:gaiapolsu:00000100:601CBC:00000004:FFFFFFFF:Select Weapon (Incomplete) PL2:Changed gfx but not strength
+:gaiapolsu:00000100:601CBD:00000005:FFFFFFFF:Select Shield / Armor PL2
+:gaiapolsu:62000000:000000:00000000:00000000:Select Magic PL2
+:gaiapolsu:00010000:601C6C:00000000:FFFFFFFF:No Magic
+:gaiapolsu:00010000:601C6C:00000001:FFFFFFFF:Mega Earth
+:gaiapolsu:00010000:601C6C:00000002:FFFFFFFF:Ice Wolves
+:gaiapolsu:00010000:601C6C:00000003:FFFFFFFF:Schwarz
+:gaiapolsu:00010000:601C6C:00000004:FFFFFFFF:Star Bow
+:gaiapolsu:00010000:601C6C:00000005:FFFFFFFF:Lightning Sword
+:gaiapolsu:00010000:601C6C:00000006:FFFFFFFF:Dragon Laser
+:gaiapolsu:00010000:601C6C:00000009:FFFFFFFF:Golden Hawk
+:gaiapolsu:00000000:601C67:00000005:FFFFFFFF:Infinite Animal Energy PL2
+:gaiapolsu:00210000:601C83:00500050:FFFFFFFF:Infinite Animal Energy PL2 (2/2)
+:gaiapolsu:00000000:601D38:00000002:FFFFFFFF:Always Have Red Crystal PL2
+:gaiapolsu:00000000:600059:00000000:00000010:Rapid Fire PL2:Can't Guard
 
 ; [ Ninja Gaiden (US) ]
 :gaiden:00000000:062F15:00000009:FFFFFFFF:Infinite Credits
@@ -203829,7 +203829,7 @@
 ;fx=srdmissn
 ;g13knd~golgo13
 ;ga2=ga2j=ga2u
-;gaiapolj=gaiapols=gaiapolu
+;gaiapolsj=gaiapols=gaiapolsu
 ;gal10ren~=jituroku
 ;galag88j=galaga88
 ;galaga3a=galaga3c=galaga3m=gaplus=galaga3=gaplusd
