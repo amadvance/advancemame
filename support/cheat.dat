@@ -97675,7 +97675,7 @@
 :majs101b:00010000:700d:00000005:FFFFFFFF:Always have Winning Hand (13/14)
 :majs101b:00010000:700e:00000005:FFFFFFFF:Always have Winning Hand (14/14)
 
-; [ Major Title 2 (World) ]
+; [ Major Title 2 (World, set 1, 017 sound CPU) ]
 :majtitl2:00000000:ED45E:00000001:FFFFFFFF:Always score Hole in Ones PL1
 :majtitl2:00000001:ED45E:00000000:FFFFFFFF:This shot=1st Shot Now! PL1
 :majtitl2:00000000:ED460:00000001:FFFFFFFF:Always score Hole in Ones PL2
@@ -167479,17 +167479,17 @@
 :skiltrek:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :skiltrek:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Irem Skins Game, The (US set 2) ]
-:skingam2:00000000:ED45E:00000001:FFFFFFFF:Always score Hole in Ones PL1
-:skingam2:00000001:ED45E:00000000:FFFFFFFF:This shot=1st Shot Now! PL1
-:skingam2:00000000:ED460:00000001:FFFFFFFF:Always score Hole in Ones PL2
-:skingam2:00000001:ED460:00000000:FFFFFFFF:This shot=1st Shot Now! PL2
-:skingam2:00000000:ED462:00000001:FFFFFFFF:Always score Hole in Ones PL3
-:skingam2:00000001:ED462:00000000:FFFFFFFF:This shot=1st Shot Now! PL3
-:skingam2:00000000:ED464:00000001:FFFFFFFF:Always score Hole in Ones PL4
-:skingam2:00000001:ED464:00000000:FFFFFFFF:This shot=1st Shot Now! PL4
+; [ The Irem Skins Game (US set 2) ]
+:skingame2:00000000:ED45E:00000001:FFFFFFFF:Always score Hole in Ones PL1
+:skingame2:00000001:ED45E:00000000:FFFFFFFF:This shot=1st Shot Now! PL1
+:skingame2:00000000:ED460:00000001:FFFFFFFF:Always score Hole in Ones PL2
+:skingame2:00000001:ED460:00000000:FFFFFFFF:This shot=1st Shot Now! PL2
+:skingame2:00000000:ED462:00000001:FFFFFFFF:Always score Hole in Ones PL3
+:skingame2:00000001:ED462:00000000:FFFFFFFF:This shot=1st Shot Now! PL3
+:skingame2:00000000:ED464:00000001:FFFFFFFF:Always score Hole in Ones PL4
+:skingame2:00000001:ED464:00000000:FFFFFFFF:This shot=1st Shot Now! PL4
 
-; [ Irem Skins Game, The (US set 1) ]
+; [ The Irem Skins Game (US set 1) ]
 :skingame:00000000:ED45E:00000001:FFFFFFFF:Always score Hole in Ones PL1
 :skingame:00000001:ED45E:00000000:FFFFFFFF:This shot=1st Shot Now! PL1
 :skingame:00000000:ED460:00000001:FFFFFFFF:Always score Hole in Ones PL2
@@ -204066,7 +204066,7 @@
 ;mahoudai=sstriker=sstrikerk
 ;mainevt=mainevto=ringohja~=(mainev2p)
 ;majest12~ssi
-;majtitl2=skingam2=skingame
+;majtitl2=skingame2=skingame
 ;maniacsp~maniacsq=maniacsqa
 ;mappy=mappyj
 ;marble=marble2=marble3=marble4
