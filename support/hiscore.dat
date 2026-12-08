@@ -1533,7 +1533,8 @@ yachtmn:  ;******Yachtsman
 
 ;********asteroid.c
 asteroid:
-asteroib:
+asteroid2:
+asteroidb1:
 meteorts:  ;******Meteorites top score not displayed properly
 0:001d:35:00:00
 
@@ -7494,7 +7495,7 @@ terrafu:
 0:6066e:3c:00:4a
 0:606b2:4:00:00
 
-asteroi1:
+asteroid1:
 0:001c:35:00:00
 
 ;********astrocde.c
