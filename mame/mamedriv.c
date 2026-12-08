@@ -756,7 +756,7 @@ const game_driver * const drivers[] =
 	DRIVER( assaultj )	/* (c) 1988 (Japan) */
 	DRIVER( assaultp )	/* (c) 1988 (Japan) */
 	DRIVER( metlhawk )	/* (c) 1988 */
-	DRIVER( metlhwkj )	/* (c) 1988 */
+	DRIVER( metlhawkj )	/* (c) 1988 */
 	DRIVER( ordyne )	/* (c) 1988 */
 	DRIVER( ordyneje )	/* (c) 1988 */
 	DRIVER( ordynej )	/* (c) 1988 */
