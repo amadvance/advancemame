@@ -7545,6 +7545,7 @@ const game_driver * const drivers[] =
 
 	/* Metro games */
 	DRIVER( karatour )	/* (c) 1992 Mitchell */
+	DRIVER( karatourj )	/* (c) 1992 Mitchell */
 	DRIVER( ladykill )	/* Yanyaka + Mitchell license */
 	DRIVER( moegonta )	/* Yanyaka (Japan) */
 	DRIVER( pangpoms )	/* (c) 1992 */
