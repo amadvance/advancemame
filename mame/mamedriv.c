@@ -786,7 +786,7 @@ const game_driver * const drivers[] =
 	DRIVER( sgunner2 )	/* (c) 1991 (US) */
 	DRIVER( sgunnr2j )	/* (c) 1991 (Japan) */
 	DRIVER( cosmogng )	/* (c) 1991 (US) */
-	DRIVER( cosmognj )	/* (c) 1991 (Japan) */
+	DRIVER( cosmogngj )	/* (c) 1991 (Japan) */
 	DRIVER( bubbletr )	/* (c) 1992 */
 	DRIVER( finalap3 )	/* 92.9  Final Lap 3 */
 	DRIVER( finalap3j )	/* 92.9  Final Lap 3 */
