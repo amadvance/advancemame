@@ -3874,6 +3874,36 @@
 :sfp:00000000:FF86DF:00000002:FFFFFFFF:Easy Syouryuuken PL2
 :sfp:00000000:FF86E2:00000002:FFFFFFFF:Easy Hadouken PL2
 
+; [ Slap Shot (Ver 3.0 O) ]
+:slapshot:00000000:5004F9:00000009:FFFFFFFF:Infinite Credits
+:slapshot:00010000:500505:00000009:FFFFFFFF:Infinite Credits (2/2):Coin inserted check
+:slapshot:00000000:50C264:00000063:FFFFFFFF:Infinite Time
+:slapshot:00000001:50C264:00000001:FFFFFFFF:Finish this Round Now!
+:slapshot:00000001:50C259:00000002:FFFFFFFF:Win this Round Now! PL1
+:slapshot:00010001:50C25A:00000000:FFFFFFFF:Win this Round Now! PL1 (2/2)
+:slapshot:00000000:50C259:00000000:FFFFFFFF:Goals always = 0 PL1
+:slapshot:00000001:50C259:00000000:FFFFFFFF:Goals = 0 Now! PL1
+:slapshot:00000000:50839B:0000001A:FFFFFFFF:Always have Max Power PL1:Works but display not correct!
+:slapshot:00010000:50C7BE:0000001A:FFFFFFFF:Always have Max Power PL1 (2/2)
+:slapshot:00000000:50839B:00000000:FFFFFFFF:Always have No Power PL1:Works but display not correct!
+:slapshot:00010000:50C7BE:00000000:FFFFFFFF:Always have No Power PL1 (2/2)
+:slapshot:00000001:50839B:0000001A:FFFFFFFF:Get Max Power Now! PL1:Works but display not correct!
+:slapshot:00010001:50C7BE:0000001A:FFFFFFFF:Get Max Power Now! PL1 (2/2)
+:slapshot:00000001:50839B:00000000:FFFFFFFF:Lose all Power Now! PL1:Works but display not correct!
+:slapshot:00010001:50C7BE:00000000:FFFFFFFF:Lose all Power Now! PL1 (2/2)
+:slapshot:00000001:50C259:00000000:FFFFFFFF:Win this Round Now! PL2
+:slapshot:00010001:50C25A:00000002:FFFFFFFF:Win this Round Now! PL2 (2/2)
+:slapshot:00000000:50C25A:00000000:FFFFFFFF:Goals always = 0 PL2
+:slapshot:00000001:50C25A:00000000:FFFFFFFF:Goals = 0 Now! PL2
+:slapshot:00000000:50841B:0000001A:FFFFFFFF:Always have Max Power PL2:Works but display not correct!
+:slapshot:00010000:50C85E:0000001A:FFFFFFFF:Always have Max Power PL2 (2/2)
+:slapshot:00000000:50841B:00000000:FFFFFFFF:Always have No Power PL2:Works but display not correct!
+:slapshot:00010000:50C85E:00000000:FFFFFFFF:Always have No Power PL2 (2/2)
+:slapshot:00000001:50841B:0000001A:FFFFFFFF:Get Max Power Now! PL2:Works but display not correct!
+:slapshot:00010001:50C85E:0000001A:FFFFFFFF:Get Max Power Now! PL2 (2/2)
+:slapshot:00000001:50841B:00000000:FFFFFFFF:Lose all Power Now! PL2:Works but display not correct!
+:slapshot:00010001:50C85E:00000000:FFFFFFFF:Lose all Power Now! PL2 (2/2)
+
 ; [ Space Fever (new version) ]
 :spacefev:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
 :spacefev:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
@@ -167709,36 +167739,6 @@
 :slapfigh:00000001:C18F:00000008:FFFFFFFF:Now have Eight Stars
 :slapfigh:00000000:C1D9:00000028:FFFFFFFF:Rapid Fire - Shot
 :slapfigh:00000000:C1DA:00000028:FFFFFFFF:Rapid Fire - Side Shot
-
-; [ Slap Shot (Japan) ]
-:slapshot:00000000:5004F9:00000009:FFFFFFFF:Infinite Credits
-:slapshot:00010000:500505:00000009:FFFFFFFF:Infinite Credits (2/2):Coin inserted check
-:slapshot:00000000:50C264:00000063:FFFFFFFF:Infinite Time
-:slapshot:00000001:50C264:00000001:FFFFFFFF:Finish this Round Now!
-:slapshot:00000001:50C259:00000002:FFFFFFFF:Win this Round Now! PL1
-:slapshot:00010001:50C25A:00000000:FFFFFFFF:Win this Round Now! PL1 (2/2)
-:slapshot:00000000:50C259:00000000:FFFFFFFF:Goals always = 0 PL1
-:slapshot:00000001:50C259:00000000:FFFFFFFF:Goals = 0 Now! PL1
-:slapshot:00000000:50839B:0000001A:FFFFFFFF:Always have Max Power PL1:Works but display not correct!
-:slapshot:00010000:50C7BE:0000001A:FFFFFFFF:Always have Max Power PL1 (2/2)
-:slapshot:00000000:50839B:00000000:FFFFFFFF:Always have No Power PL1:Works but display not correct!
-:slapshot:00010000:50C7BE:00000000:FFFFFFFF:Always have No Power PL1 (2/2)
-:slapshot:00000001:50839B:0000001A:FFFFFFFF:Get Max Power Now! PL1:Works but display not correct!
-:slapshot:00010001:50C7BE:0000001A:FFFFFFFF:Get Max Power Now! PL1 (2/2)
-:slapshot:00000001:50839B:00000000:FFFFFFFF:Lose all Power Now! PL1:Works but display not correct!
-:slapshot:00010001:50C7BE:00000000:FFFFFFFF:Lose all Power Now! PL1 (2/2)
-:slapshot:00000001:50C259:00000000:FFFFFFFF:Win this Round Now! PL2
-:slapshot:00010001:50C25A:00000002:FFFFFFFF:Win this Round Now! PL2 (2/2)
-:slapshot:00000000:50C25A:00000000:FFFFFFFF:Goals always = 0 PL2
-:slapshot:00000001:50C25A:00000000:FFFFFFFF:Goals = 0 Now! PL2
-:slapshot:00000000:50841B:0000001A:FFFFFFFF:Always have Max Power PL2:Works but display not correct!
-:slapshot:00010000:50C85E:0000001A:FFFFFFFF:Always have Max Power PL2 (2/2)
-:slapshot:00000000:50841B:00000000:FFFFFFFF:Always have No Power PL2:Works but display not correct!
-:slapshot:00010000:50C85E:00000000:FFFFFFFF:Always have No Power PL2 (2/2)
-:slapshot:00000001:50841B:0000001A:FFFFFFFF:Get Max Power Now! PL2:Works but display not correct!
-:slapshot:00010001:50C85E:0000001A:FFFFFFFF:Get Max Power Now! PL2 (2/2)
-:slapshot:00000001:50841B:00000000:FFFFFFFF:Lose all Power Now! PL2:Works but display not correct!
-:slapshot:00010001:50C85E:00000000:FFFFFFFF:Lose all Power Now! PL2 (2/2)
 
 ; [ Slick Shot (V1.6) ]
 :slikshot16:00000000:2439:00000000:FFFFFFFF:Infinite Shot Time
