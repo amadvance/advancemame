@@ -103,7 +103,7 @@ const game_driver * const drivers[] =
 	DRIVER( beastf )	/* (c) 1984 Epos Corporation */
 	DRIVER( rocktrv2 )	/* (c) 1986 Triumph Software Inc */
 	DRIVER( bigbucks )	/* (c) 1986 Dynasoft Inc. */
-	DRIVER( mschamp )	/* hack */
+	DRIVER( mschamps )	/* hack */
 
 	DRIVER( pactetris )
 	DRIVER( pollen )
