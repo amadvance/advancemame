@@ -816,7 +816,7 @@ const game_driver * const drivers[] =
 	DRIVER( fghtatck )	/* (c) 1992 (US) */
 	DRIVER( fa )		/* (c) 1992 (Japan) */
 	DRIVER( knckhead )	/* (c) 1992 (World) */
-	DRIVER( knckhedj )	/* (c) 1992 (Japan) */
+	DRIVER( knckheadj )	/* (c) 1992 (Japan) */
 	DRIVER( swcourt )	/* (c) 1992 (Japan) */
 	DRIVER( swcourtj )	/* (c) 1992 (Japan) */
 	DRIVER( emeralda )	/* (c) 1993 (Japan) */
