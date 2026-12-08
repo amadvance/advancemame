@@ -63727,7 +63727,7 @@
 :gunforc2:00010000:E03E1:00000003:FFFFFFFF:Infinite Item Ammo PL2 (2/2
 :gunforc2:00000000:E03E8:00000002:FFFFFFFF:Invincibility PL2
 
-; [ Gunforce - Battle Fire Engulfed Terror Island (World) ]
+; [ Gunforce: Battle Fire Engulfed Terror Island (World) ]
 :gunforce:00000000:E6370:00000063:FFFFFFFF:Infinite Time
 :gunforce:60000000:00000:00000000:00000000:[These Start on Level cheats]
 :gunforce:60000000:00000:00000000:00000000:[must be enabled on the     ]
@@ -63744,39 +63744,39 @@
 :gunforce:00000000:E61C4:00000009:FFFFFFFF:Infinite Lives PL2
 :gunforce:00000000:E015E:00000064:FFFFFFFF:Invincibility PL2
 
-; [ Gunforce - Battle Fire Engulfed Terror Island (Japan) ]
-:gunforcj:00000000:E6370:00000063:FFFFFFFF:Infinite Time
-:gunforcj:60000000:00000:00000000:00000000:[These Start on Level cheats]
-:gunforcj:60000000:00000:00000000:00000000:[must be enabled on the     ]
-:gunforcj:60000000:00000:00000000:00000000:[title screen and turned off]
-:gunforcj:60000000:00000:00000000:00000000:[when you start the level.  ]
-:gunforcj:00000000:E0002:00000001:FFFFFFFF:Start on Level 2
-:gunforcj:00000000:E0002:00000002:FFFFFFFF:Start on Level 3
-:gunforcj:00000000:E0002:00000003:FFFFFFFF:Start on Level 4
-:gunforcj:00000000:E0002:00000004:FFFFFFFF:Start on Level 5
-:gunforcj:00000000:E0002:00000005:FFFFFFFF:Start on Level 5
-:gunforcj:00000303:E0002:00000005:FFFFFFFF:Select next level
-:gunforcj:00000000:E61C2:00000009:FFFFFFFF:Infinite Lives PL1
-:gunforcj:00000000:E011E:00000064:FFFFFFFF:Invincibility PL1
-:gunforcj:00000000:E61C4:00000009:FFFFFFFF:Infinite Lives PL2
-:gunforcj:00000000:E015E:00000064:FFFFFFFF:Invincibility PL2
+; [ Gunforce: Battle Fire Engulfed Terror Island (Japan) ]
+:gunforcej:00000000:E6370:00000063:FFFFFFFF:Infinite Time
+:gunforcej:60000000:00000:00000000:00000000:[These Start on Level cheats]
+:gunforcej:60000000:00000:00000000:00000000:[must be enabled on the     ]
+:gunforcej:60000000:00000:00000000:00000000:[title screen and turned off]
+:gunforcej:60000000:00000:00000000:00000000:[when you start the level.  ]
+:gunforcej:00000000:E0002:00000001:FFFFFFFF:Start on Level 2
+:gunforcej:00000000:E0002:00000002:FFFFFFFF:Start on Level 3
+:gunforcej:00000000:E0002:00000003:FFFFFFFF:Start on Level 4
+:gunforcej:00000000:E0002:00000004:FFFFFFFF:Start on Level 5
+:gunforcej:00000000:E0002:00000005:FFFFFFFF:Start on Level 5
+:gunforcej:00000303:E0002:00000005:FFFFFFFF:Select next level
+:gunforcej:00000000:E61C2:00000009:FFFFFFFF:Infinite Lives PL1
+:gunforcej:00000000:E011E:00000064:FFFFFFFF:Invincibility PL1
+:gunforcej:00000000:E61C4:00000009:FFFFFFFF:Infinite Lives PL2
+:gunforcej:00000000:E015E:00000064:FFFFFFFF:Invincibility PL2
 
-; [ Gunforce - Battle Fire Engulfed Terror Island (US) ]
-:gunforcu:00000000:E6370:00000063:FFFFFFFF:Infinite Time
-:gunforcu:60000000:00000:00000000:00000000:[These Start on Level cheats]
-:gunforcu:60000000:00000:00000000:00000000:[must be enabled on the     ]
-:gunforcu:60000000:00000:00000000:00000000:[title screen and turned off]
-:gunforcu:60000000:00000:00000000:00000000:[when you start the level.  ]
-:gunforcu:00000000:E0002:00000001:FFFFFFFF:Start on Level 2
-:gunforcu:00000000:E0002:00000002:FFFFFFFF:Start on Level 3
-:gunforcu:00000000:E0002:00000003:FFFFFFFF:Start on Level 4
-:gunforcu:00000000:E0002:00000004:FFFFFFFF:Start on Level 5
-:gunforcu:00000000:E0002:00000005:FFFFFFFF:Start on Level 5
-:gunforcu:00000303:E0002:00000005:FFFFFFFF:Select next level
-:gunforcu:00000000:E61C2:00000009:FFFFFFFF:Infinite Lives PL1
-:gunforcu:00000000:E011E:00000064:FFFFFFFF:Invincibility  PL1
-:gunforcu:00000000:E61C4:00000009:FFFFFFFF:Infinite Lives PL2
-:gunforcu:00000000:E015E:00000064:FFFFFFFF:Invincibility PL2
+; [ Gunforce: Battle Fire Engulfed Terror Island (US) ]
+:gunforceu:00000000:E6370:00000063:FFFFFFFF:Infinite Time
+:gunforceu:60000000:00000:00000000:00000000:[These Start on Level cheats]
+:gunforceu:60000000:00000:00000000:00000000:[must be enabled on the     ]
+:gunforceu:60000000:00000:00000000:00000000:[title screen and turned off]
+:gunforceu:60000000:00000:00000000:00000000:[when you start the level.  ]
+:gunforceu:00000000:E0002:00000001:FFFFFFFF:Start on Level 2
+:gunforceu:00000000:E0002:00000002:FFFFFFFF:Start on Level 3
+:gunforceu:00000000:E0002:00000003:FFFFFFFF:Start on Level 4
+:gunforceu:00000000:E0002:00000004:FFFFFFFF:Start on Level 5
+:gunforceu:00000000:E0002:00000005:FFFFFFFF:Start on Level 5
+:gunforceu:00000303:E0002:00000005:FFFFFFFF:Select next level
+:gunforceu:00000000:E61C2:00000009:FFFFFFFF:Infinite Lives PL1
+:gunforceu:00000000:E011E:00000064:FFFFFFFF:Invincibility  PL1
+:gunforceu:00000000:E61C4:00000009:FFFFFFFF:Infinite Lives PL2
+:gunforceu:00000000:E015E:00000064:FFFFFFFF:Invincibility PL2
 
 ; [ Gun Frontier (Japan) ]
 :gunfronj:00000000:107BE6:00000005:FFFFFFFF:Infinite Lives PL1
@@ -203902,7 +203902,7 @@
 ;gunbuletj~=ptblank (only difference - credits differently triggered)
 ;gundealra=gundealr=gundealrt
 ;gundl94=primella
-;gunforce=gunforcj=gunforcu
+;gunforce=gunforcej=gunforceu
 ;gunhohki=mysticri
 ;gunlock=rayforce=rayforcej
 ;gunsmoka=gunsmoke=gunsmokj=gunsmoku
