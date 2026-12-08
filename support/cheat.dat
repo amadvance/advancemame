@@ -2555,6 +2555,16 @@
 :botanic:00000000:7071:00000005:FFFFFFFF:Infinite Lives PL2
 :botanic:00000000:7367:00000005:FFFFFFFF:Infinite Bombs PL2
 
+; [ Boxy Boy (World, SB2) ]
+:boxyboy:00000000:020A:00000099:FFFFFFFF:Infinite Time
+:boxyboy:00010000:020B:00000099:FFFFFFFF:Infinite Time (2/2)
+:boxyboy:00000001:020A:00000000:FFFFFFFF:Set Time to 0000 Now!
+:boxyboy:00010001:020B:00000000:FFFFFFFF:Set Time to 0000 Now! (2/2)
+:boxyboy:00000000:0188:00000000:FFFFFFFF:Infinite Steps
+:boxyboy:00010000:0189:00000000:FFFFFFFF:Infinite Steps (2/2)
+:boxyboy:00000001:0218:00000000:FFFFFFFF:Finish this Round Now!
+:boxyboy:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
+
 ; [ Break Thru (World) ]
 :brkthru:00000000:0406:00000099:FFFFFFFF:Infinite Credits
 :brkthru:00001301:040E:00000004:FFFFFFFF:Select starting level:You should enable this cheat on the title screen and press 1 or 2 before it enters the demo mode which would disable the cheat.
@@ -10590,6 +10600,16 @@
 :slapshot:00010001:50C85E:0000001A:FFFFFFFF:Get Max Power Now! PL2 (2/2)
 :slapshot:00000001:50841B:00000000:FFFFFFFF:Lose all Power Now! PL2:Works but display not correct!
 :slapshot:00010001:50C85E:00000000:FFFFFFFF:Lose all Power Now! PL2 (2/2)
+
+; [ Souko Ban Deluxe (Japan, SB1) ]
+:soukobdx:00000000:020A:00000099:FFFFFFFF:Infinite Time
+:soukobdx:00010000:020B:00000099:FFFFFFFF:Infinite Time (2/2)
+:soukobdx:00000001:020A:00000000:FFFFFFFF:Set Time to 0000 Now!
+:soukobdx:00010001:020B:00000000:FFFFFFFF:Set Time to 0000 Now! (2/2)
+:soukobdx:00000000:0188:00000000:FFFFFFFF:Infinite Steps
+:soukobdx:00010000:0189:00000000:FFFFFFFF:Infinite Steps (2/2)
+:soukobdx:00000001:0218:00000000:FFFFFFFF:Finish this Round Now!
+:soukobdx:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
 ; [ Soul Calibur (World, SOC12/VER.A2) ]
 :soulclbr:00300000:803D09A8:FFFFFFFF:FFFFFFFF:Unlock All Characters:To make this permeneant, use the "All Clear" option in "Data Clear"
@@ -22638,16 +22658,6 @@
 ;boxingb:0:011A:03:500:Infinite Panics PL1 (2/2)
 ;boxingb:0:011D:E7:000:Infinite Panics PL2
 ;boxingb:0:011C:03:500:Infinite Panics PL2 (2/2)
-
-; [ Boxy Boy (US) ]
-:boxyboy:00000000:020A:00000099:FFFFFFFF:Infinite Time
-:boxyboy:00010000:020B:00000099:FFFFFFFF:Infinite Time (2/2)
-:boxyboy:00000001:020A:00000000:FFFFFFFF:Set Time to 0000 Now!
-:boxyboy:00010001:020B:00000000:FFFFFFFF:Set Time to 0000 Now! (2/2)
-:boxyboy:00000000:0188:00000000:FFFFFFFF:Infinite Steps
-:boxyboy:00010000:0189:00000000:FFFFFFFF:Infinite Steps (2/2)
-:boxyboy:00000001:0218:00000000:FFFFFFFF:Finish this Round Now!
-:boxyboy:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
 
 ; [ Bradley Trainer ]
 :bradley:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
@@ -169360,16 +169370,6 @@
 :sotsugyo:00000000:14006C:00000005:FFFFFFFF:Infinite Lives PL1
 :sotsugyo:00000000:14006D:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Souko Ban Deluxe (Japan) ]
-:soukobdx:00000000:020A:00000099:FFFFFFFF:Infinite Time
-:soukobdx:00010000:020B:00000099:FFFFFFFF:Infinite Time (2/2)
-:soukobdx:00000001:020A:00000000:FFFFFFFF:Set Time to 0000 Now!
-:soukobdx:00010001:020B:00000000:FFFFFFFF:Set Time to 0000 Now! (2/2)
-:soukobdx:00000000:0188:00000000:FFFFFFFF:Infinite Steps
-:soukobdx:00010000:0189:00000000:FFFFFFFF:Infinite Steps (2/2)
-:soukobdx:00000001:0218:00000000:FFFFFFFF:Finish this Round Now!
-:soukobdx:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 1
-
 ; [ Soul Edge Ver. II (US, SO3/VER.C) ]
 :souledgeuc:00000000:121F44:00000063:FFFFFFFF:Infinite Time
 :souledgeuc:00000001:121F44:00000000:FFFFFFFF:Finish this Round Now!
@@ -203597,7 +203597,7 @@
 ;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
 ;bottom9=bottom9n~=mstadium
 ;bouldash=bouldshj
-;boxyboy=soukobdx
+;boxyboy=boxyboya=soukobdx
 ;bradley~=(bzone=bzone2)~=bzonec
 ;brdrlinb=brdrline
 ;breakers~breakrev
