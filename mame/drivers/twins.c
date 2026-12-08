@@ -42,6 +42,10 @@
  *
  * Electronic Devices was printed on rom labels
  * 1994 date string is in ROM
+ *
+ * The Ecogames set (twins) has a different port map than the first
+ * Electronic Devices set (twinsed1): the palette is a VGA style RAMDAC
+ * with 6 bit components and the AY8910 and eeprom ports are moved.
  */
 
 #include "driver.h"
@@ -107,19 +111,71 @@ static ADDRESS_MAP_START( twins_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x000f, 0x000f) AM_WRITE(portf_paloff1_w)
 ADDRESS_MAP_END
 
+/**
+ * RAMDAC of the Ecogames set, the components are written in R, G, B order
+ * after setting the index, then the index advances.
+ */
+static UINT8 ramdac_index, ramdac_component, ramdac_rgb[3];
+
+static WRITE8_HANDLER( twins_ramdac_index_w )
+{
+	ramdac_index = data;
+	ramdac_component = 0;
+}
+
+static WRITE8_HANDLER( twins_ramdac_pal_w )
+{
+	ramdac_rgb[ramdac_component] = data & 0x3f;
+	if (++ramdac_component == 3)
+	{
+		palette_set_color(ramdac_index, pal6bit(ramdac_rgb[0]), pal6bit(ramdac_rgb[1]), pal6bit(ramdac_rgb[2]));
+		ramdac_component = 0;
+		++ramdac_index;
+	}
+}
+
+static ADDRESS_MAP_START( twins_ecogames_io, ADDRESS_SPACE_IO, 8 )
+	AM_RANGE(0x0000, 0x0001) AM_READ(MRA8_NOP)
+	AM_RANGE(0x0000, 0x0000) AM_WRITE(twins_ramdac_index_w)
+	AM_RANGE(0x0002, 0x0002) AM_WRITE(MWA8_NOP)	/* RAMDAC mask */
+	AM_RANGE(0x0004, 0x0004) AM_READ(MRA8_NOP) AM_WRITE(twins_ramdac_pal_w)
+	AM_RANGE(0x0008, 0x0008) AM_WRITE(AY8910_control_port_0_w)
+	AM_RANGE(0x0010, 0x0010) AM_READ(AY8910_read_port_0_r) AM_WRITE(AY8910_write_port_0_w)
+	AM_RANGE(0x0018, 0x0018) AM_READ(twins_port4_r) AM_WRITE(twins_port4_w)
+ADDRESS_MAP_END
+
 VIDEO_START(twins)
 {
 	twins_pal = auto_malloc(0x100*2);
 	return 0;
 }
 
-VIDEO_UPDATE(twins)
+static void twins_draw(mame_bitmap *bitmap)
 {
 	int y,x,count;
-	int i;
 	static int xxx=320,yyy=204;
 
 	fillbitmap(bitmap, get_black_pen(), 0);
+
+	count=0;
+	for (y=0;y<yyy;y++)
+	{
+		for(x=0;x<xxx;x++)
+		{
+			plot_pixel(bitmap, x,y, twins_videoram[count]);
+			count++;
+		}
+	}
+}
+
+VIDEO_UPDATE(twins)
+{
+	twins_draw(bitmap);
+}
+
+VIDEO_UPDATE(twinsed1)
+{
+	int i;
 
 	for (i=0;i<0x100;i++)
 	{
@@ -138,15 +194,7 @@ VIDEO_UPDATE(twins)
 		palette_set_color(i, r*8,g*8,b*8);
 	}
 
-	count=0;
-	for (y=0;y<yyy;y++)
-	{
-		for(x=0;x<xxx;x++)
-		{
-			plot_pixel(bitmap, x,y, twins_videoram[count]);
-			count++;
-		}
-	}
+	twins_draw(bitmap);
 }
 
 
@@ -179,9 +227,9 @@ static struct AY8910interface ay8910_interface =
 	input_port_1_r
 };
 
-static MACHINE_DRIVER_START( twins )
+static MACHINE_DRIVER_START( twinsed1 )
 	/* basic machine hardware */
-	MDRV_CPU_ADD(V30, 8000000)
+	MDRV_CPU_ADD_TAG("main", V30, 8000000)
 	MDRV_CPU_PROGRAM_MAP(twins_map, 0)
 	MDRV_CPU_IO_MAP(twins_io,0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse,1)
@@ -196,7 +244,7 @@ static MACHINE_DRIVER_START( twins )
 	MDRV_PALETTE_LENGTH(0x100)
 
 	MDRV_VIDEO_START(twins)
-	MDRV_VIDEO_UPDATE(twins)
+	MDRV_VIDEO_UPDATE(twinsed1)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -205,6 +253,29 @@ static MACHINE_DRIVER_START( twins )
 	MDRV_SOUND_CONFIG(ay8910_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( twins )
+	MDRV_IMPORT_FROM(twinsed1)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_IO_MAP(twins_ecogames_io, 0)
+
+	MDRV_VIDEO_UPDATE(twins)
+MACHINE_DRIVER_END
+
+/**
+ * The program pings the eeprom after round 1 and expects a response that
+ * isn't emulated, skip the two checks like MAME (MT07516 workaround).
+ */
+static DRIVER_INIT( twins )
+{
+	UINT8 *rom = memory_region(REGION_CPU1);
+
+	rom[0x3497d] = 0x90;
+	rom[0x3497e] = 0x90;
+
+	rom[0x34986] = 0x90;
+	rom[0x34987] = 0x90;
+}
 
 static UINT8 spider_ram[0x10000], spider_bg[0x10000], spider_fg[0x10000];
 static UINT8 spider_eeprom[0x100];
@@ -450,6 +521,12 @@ MACHINE_DRIVER_END
 
 ROM_START( twins )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )
+	ROM_LOAD16_BYTE( "2.u8",  0x000000, 0x080000, CRC(1ec942b0) SHA1(627deb739c50f93c4cb61b8baf2a07213f1613b3) )
+	ROM_LOAD16_BYTE( "1.u9",  0x000001, 0x080000, CRC(4417ff34) SHA1(be992128fe48556a0a7c018953702b4ce9076526) )
+ROM_END
+
+ROM_START( twinsed1 )
+	ROM_REGION( 0x100000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "1.bin", 0x000000, 0x080000, CRC(d5ef7b0d) SHA1(7261dca5bb0aef755b4f2b85a159b356e7ac8219) )
 	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x080000, CRC(8a5392f4) SHA1(e6a2ecdb775138a87d27aa4ad267bdec33c26baa) )
 ROM_END
@@ -462,5 +539,6 @@ ROM_START( spider )
 	ROM_LOAD( "24c02", 0x000, 0x100, CRC(6f710d66) SHA1(1cc6d1134c5b81b7d0913f09c07d73675770d817) )
 ROM_END
 
-GAME( 1994, twins, 0, twins, twins, 0, ROT0, "Electronic Devices", "Twins", 0 )
+GAME( 1993, twins, 0, twins, twins, twins, ROT0, "Ecogames", "Twins (newer)", 0 )
+GAME( 1994, twinsed1, twins, twinsed1, twins, 0, ROT0, "Ecogames (Electronic Devices license)", "Twins (Electronic Devices license, older)", 0 )
 GAME( 1994, spider, 0, spider, twins, 0, ROT0, "Buena Vision", "Spider (Buena Vision, without nudity)", GAME_IMPERFECT_GRAPHICS )

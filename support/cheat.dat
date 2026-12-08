@@ -187510,7 +187510,7 @@
 :twinqix:20800000:0FFFFF:00000002:FFFFFFFF:Region Switch = US
 :twinqix:20800000:0FFFFF:00000003:FFFFFFFF:Region Switch = World
 
-; [ Twins ]
+; [ Twins (newer) ]
 :twins:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :twins:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
 :twins:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
