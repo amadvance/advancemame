@@ -2348,12 +2348,12 @@ const game_driver * const drivers[] =
 	DRIVER( kingdmgp )	/* (c) 1994 Raizing/8ing (hack?) */
 
 	/* AdvanceMAME new games from ThunderMAME32Plus-v0.106X/ThunderMAME32Plus-2015-09-02-src.7z */
-	DRIVER( bgaregga )  /* (c) 1996 Raizing/8ing */
-	DRIVER( bgareghk )  /* (c) 1996 Raizing/8ing */
-	DRIVER( bgaregnv )  /* (c) 1996 Raizing/8ing */
-	DRIVER( bgaregt2 )  /* (c) 1996 Raizing/8ing */
-	DRIVER( bgaregcn )  /* (c) 1996 Raizing/8ing */
-	DRIVER( bgaregtw )  /* (c) 1996 Raizing/8ing */
+	DRIVER( bgaregga )	/* (c) 1996 Raizing/8ing */
+	DRIVER( bgareggahk )	/* (c) 1996 Raizing/8ing */
+	DRIVER( bgaregganv )	/* (c) 1996 Raizing/8ing */
+	DRIVER( bgareggat2 )	/* (c) 1996 Raizing/8ing */
+	DRIVER( bgareggacn )	/* (c) 1996 Raizing/8ing */
+	DRIVER( bgareggatw )	/* (c) 1996 Raizing/8ing */
 	DRIVER( bgaregga01 )
 	DRIVER( kgpe )
 	DRIVER( batrider )  /* (c) 1998 Raizing/8ing */
