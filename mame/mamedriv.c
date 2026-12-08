@@ -7609,8 +7609,8 @@ const game_driver * const drivers[] =
 	/* Tecfri games */
 	DRIVER( holeland )	/* (c) 1984 */
 	DRIVER( crzrally )	/* (c) 1985 */
-	DRIVER( crzralla )	/* (c) 1985 */
-	DRIVER( crzrallg )	/* (c) 1985 */
+	DRIVER( crzrallya )	/* (c) 1985 */
+	DRIVER( crzrallyg )	/* (c) 1985 */
 	DRIVER( speedbal )	/* (c) 1987 */
 	DRIVER( speedbala )	/* (c) 1987 */
 	DRIVER( musicbal )	/* (c) 1988 Tecfri / Desystem S.A. */

@@ -34223,28 +34223,28 @@
 :crystalg:60000000:0000:00000000:00000000:[ 3Ch   Red   "dragon"                ]
 
 ; [ Crazy Rally (set 2) ]
-:crzralla:00000000:C20B:00000099:FFFFFFFF:Infinite Credits
-:crzralla:00000000:C735:00000059:FFFFFFFF:Infinite Time:You will need to turn this cheat OFF at the Goal
-:crzralla:00010000:C736:00000009:FFFFFFFF:Infinite Time (2/2)
-:crzralla:20900000:5B05:0000C9F1:FFFFFFFF:Invincibility
-:crzralla:20810000:5E4B:000000C9:FFFFFFFF:Invincibility (2/3):1st = Oil (pop af/ret), 2nd = Normal Car
-:crzralla:20810000:8FFC:000000C9:FFFFFFFF:Invincibility (3/3):Large Car
-:crzralla:00000000:C228:00000081:FFFFFFFF:Always drive at Maximum Speed
-:crzralla:00000000:C228:000000FF:FFFFFFFF:Always drive at Crazy Speed
-:crzralla:20800000:7BF8:000000C9:FFFFFFFF:No Slowing Down when OffRoad
-:crzralla:00000001:C228:000000FF:FFFFFFFF:Get Crazy Speed Boost Now!:Use this with an Activation Key for best effect
+:crzrallya:00000000:C20B:00000099:FFFFFFFF:Infinite Credits
+:crzrallya:00000000:C735:00000059:FFFFFFFF:Infinite Time:You will need to turn this cheat OFF at the Goal
+:crzrallya:00010000:C736:00000009:FFFFFFFF:Infinite Time (2/2)
+:crzrallya:20900000:5B05:0000C9F1:FFFFFFFF:Invincibility
+:crzrallya:20810000:5E4B:000000C9:FFFFFFFF:Invincibility (2/3):1st = Oil (pop af/ret), 2nd = Normal Car
+:crzrallya:20810000:8FFC:000000C9:FFFFFFFF:Invincibility (3/3):Large Car
+:crzrallya:00000000:C228:00000081:FFFFFFFF:Always drive at Maximum Speed
+:crzrallya:00000000:C228:000000FF:FFFFFFFF:Always drive at Crazy Speed
+:crzrallya:20800000:7BF8:000000C9:FFFFFFFF:No Slowing Down when OffRoad
+:crzrallya:00000001:C228:000000FF:FFFFFFFF:Get Crazy Speed Boost Now!:Use this with an Activation Key for best effect
 
 ; [ Crazy Rally (Gecas license) ]
-:crzrallg:00000000:C20B:00000099:FFFFFFFF:Infinite Credits
-:crzrallg:00000000:C735:00000059:FFFFFFFF:Infinite Time:You will need to turn this cheat OFF at the Goal
-:crzrallg:00010000:C736:00000009:FFFFFFFF:Infinite Time (2/2)
-:crzrallg:20900000:5B4E:0000C9F1:FFFFFFFF:Invincibility
-:crzrallg:20810000:5E94:000000C9:FFFFFFFF:Invincibility (2/3):1st = Oil (pop af/ret), 2nd = Normal Car
-:crzrallg:20810000:9030:000000C9:FFFFFFFF:Invincibility (3/3):Large Car
-:crzrallg:00000000:C228:00000081:FFFFFFFF:Always drive at Maximum Speed
-:crzrallg:00000000:C228:000000FF:FFFFFFFF:Always drive at Crazy Speed
-:crzrallg:20800000:7C41:000000C9:FFFFFFFF:No Slowing Down when OffRoad
-:crzrallg:00000001:C228:000000FF:FFFFFFFF:Get Crazy Speed Boost Now!:Use this with an Activation Key for best effect
+:crzrallyg:00000000:C20B:00000099:FFFFFFFF:Infinite Credits
+:crzrallyg:00000000:C735:00000059:FFFFFFFF:Infinite Time:You will need to turn this cheat OFF at the Goal
+:crzrallyg:00010000:C736:00000009:FFFFFFFF:Infinite Time (2/2)
+:crzrallyg:20900000:5B4E:0000C9F1:FFFFFFFF:Invincibility
+:crzrallyg:20810000:5E94:000000C9:FFFFFFFF:Invincibility (2/3):1st = Oil (pop af/ret), 2nd = Normal Car
+:crzrallyg:20810000:9030:000000C9:FFFFFFFF:Invincibility (3/3):Large Car
+:crzrallyg:00000000:C228:00000081:FFFFFFFF:Always drive at Maximum Speed
+:crzrallyg:00000000:C228:000000FF:FFFFFFFF:Always drive at Crazy Speed
+:crzrallyg:20800000:7C41:000000C9:FFFFFFFF:No Slowing Down when OffRoad
+:crzrallyg:00000001:C228:000000FF:FFFFFFFF:Get Crazy Speed Boost Now!:Use this with an Activation Key for best effect
 
 ; [ Crazy Rally (set 1) ]
 :crzrally:00000000:C20B:00000099:FFFFFFFF:Infinite Credits
@@ -203643,7 +203643,7 @@
 ;crush=crush2=crush4=crush5=korosuke=maketrax=maketrxb=mbrush=paintrlr
 ;crusnusa21~crusnusa40~crusnusa=crusnusa41~crusnwld13~crusnwld20~crusnwld=crusnwld23
 ;crystal2=crystalg~(mjderngr=dondenmj~=(mcnpshnt=mjdiplob=royalmah=tontonb))~ttmahjng
-;crzralla=crzrallg=crzrally
+;crzrallya=crzrallyg=crzrally
 ;csclub=cscluba=csclubh=csclubj
 ;cscrtry~=cscrtry2
 ;csk227it~csk234it
