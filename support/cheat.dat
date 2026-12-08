@@ -4937,6 +4937,14 @@
 :roadriot:00000000:FFBB92:00000001:FFFFFFFF:Always in Position 1
 :roadriot:00000001:FFBB92:00000001:FFFFFFFF:Get Position 1 Now!
 
+; [ Road Riot's Revenge (prototype, Sep 06, 1994) ]
+:rrreveng:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
+:rrreveng:00000000:FFDE2F:00000063:FFFFFFFF:Infinite Missiles
+
+; [ Road Riot's Revenge (prototype, Jan 27, 1994, set 1) ]
+:rrrevenga:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
+:rrrevenga:00000000:FFDE2F:00000063:FFFFFFFF:Infinite Missiles
+
 ; [ Runark (Japan) ]
 :runark:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
 :runark:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
@@ -144733,14 +144741,6 @@
 :rranger:00000000:CA57:00000005:FFFFFFFF:Infinite Lives PL2
 :rranger:00000000:CA5A:00000099:FFFFFFFF:Infinite Ammo PL2
 
-; [ Road Riot's Revenge (prototype) ]
-:rrreveng:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
-:rrreveng:00000000:FFDE2F:00000063:FFFFFFFF:Infinite Missiles
-
-; [ Road Riot's Revenge (prototype alt) ]
-:rrrevenp:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
-:rrrevenp:00000000:FFDE2F:00000063:FFFFFFFF:Infinite Missiles
-
 ; [ Radiant Silvergun (JUET 980523 V1.000) ]
 :rsgun:00200000:0183D05:00090009:FFFFFFFF:Infinite Credits
 :rsgun:00000000:6074062:00000009:FFFFFFFF:Infinite Lives PL1
@@ -204588,7 +204588,7 @@
 ;route16=route16a=route16b=routex
 ;royalcdb=royalcrd     (unchecked relationship)
 ;rpatrolb=rpatrolo~silvland
-;rrrevenp=rrreveng
+;rrrevenga=rrreveng=rrrevengb
 ;rthun2=rthun2j
 ;rthunder=rthundro
 ;rtype2=rtype2j
