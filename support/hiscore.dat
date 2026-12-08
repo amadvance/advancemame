@@ -1740,7 +1740,7 @@ tetrista:
 0:8023ac:64:45:08
 
 ;******Street Fighter II' - Hyper Fighting (World 921209)
-sf2hf:   
+sf2hf:
 0:ffd276:28:00:20
 0:ffd2c6:14:ff:96
 0:ffd2ee:04:00:00
@@ -8075,8 +8075,8 @@ sf2ceub:
 sf2cejb:
 sf2rb:
 ;sf2accp2:  ;* game not working cant test
-sf2t:
-sf2tj:   
+sf2hfu:
+sf2hfj:
 0:ffd276:28:00:20
 0:ffd2c6:14:ff:96
 0:ffd2ee:04:00:00
