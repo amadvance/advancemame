@@ -29526,14 +29526,14 @@
 :cannball:00000001:EAD5:0000001A:FFFFFFFF:Next Ball = White Now! PL2
 :cannball:00000001:EAD5:0000001C:FFFFFFFF:Next Ball = ArrowUp Now! PL2
 
-; [ Cannon Ball (Crazy Climber hardware) ]
+; [ Cannon Ball (bootleg on Crazy Kong hardware) (set 1, buggy) ]
 :cannonb:00000000:60FC:00000099:FFFFFFFF:Infinite Credits
 :cannonb:00010000:60FD:00000099:FFFFFFFF:Infinite Credits (2/3)
 :cannonb:00010000:60FE:00000099:FFFFFFFF:Infinite Credits (3/3)
 :cannonb:00000000:616F:0000000C:FFFFFFFF:Infinite Lives
 :cannonb:00000010:60C4:00000024:000010FF:Always Keep Ball in Play
 
-; [ Cannonball (set 2) ]
+; [ Cannon Ball (bootleg on Crazy Kong hardware) (set 2, buggy) ]
 :cannonb2:00000000:60FC:00000099:FFFFFFFF:Infinite Credits
 :cannonb2:00010000:60FD:00000099:FFFFFFFF:Infinite Credits (2/3)
 :cannonb2:00010000:60FE:00000099:FFFFFFFF:Infinite Credits (3/3)
