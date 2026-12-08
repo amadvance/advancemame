@@ -5626,10 +5626,10 @@ const game_driver * const drivers[] =
 	DRIVER( csprint2 )	/* 136045           (c) 1986 */
 	DRIVER( csprint1 )	/* 136045           (c) 1986 */
 	DRIVER( csprintg )	/* 136045           (c) 1986 */
-	DRIVER( cspring1 )	/* 136045           (c) 1986 */
+	DRIVER( csprintg1 )	/* 136045           (c) 1986 */
 	DRIVER( csprintf )	/* 136045           (c) 1986 */
 	DRIVER( csprints )	/* 136045           (c) 1986 */
-	DRIVER( csprins1 )	/* 136045           (c) 1986 */
+	DRIVER( csprints1 )	/* 136045           (c) 1986 */
 	/* 720 Degrees */
 	DRIVER( 720 )		/* 136047           (c) 1986 */
 	DRIVER( 720r3 )		/* 136047           (c) 1986 */
