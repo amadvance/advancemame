@@ -6692,6 +6692,12 @@
 :lkagebl3:60000000:0000:00000000:00000000:[enable an alternate        ]
 :lkagebl3:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
 
+; [ Locked 'n Loaded (World) ]
+:lockload:00000000:0110014:00000063:FFFFFFFF:Infinite Lives PL1
+:lockload:00000000:01100CC:00000008:FFFFFFFF:Infinite Ammo PL1
+:lockload:00000000:0110114:00000063:FFFFFFFF:Infinite Lives PL2
+:lockload:00000000:01101CC:00000008:FFFFFFFF:Infinite Ammo PL2
+
 ; [ Logic Pro (Japan) ]
 :logicpro:00000000:FF05F2:00000063:FFFFFFFF:Infinite Credits
 :logicpro:00000000:FF0195:0000001E:FFFFFFFF:Infinite Time
@@ -95367,12 +95373,6 @@
 :lnc:60000000:0000:00000000:00000000:[Disable invincibility with ]
 :lnc:60000000:0000:00000000:00000000:[F6 before you go 'OUT'     ]
 :lnc:00000000:003B:00000011:FFFFFFFF:Invincibility
-
-; [ Locked 'n Loaded (US) ]
-:lockload:00000000:0110014:00000063:FFFFFFFF:Infinite Lives PL1
-:lockload:00000000:01100CC:00000008:FFFFFFFF:Infinite Ammo PL1
-:lockload:00000000:0110114:00000063:FFFFFFFF:Infinite Lives PL2
-:lockload:00000000:01101CC:00000008:FFFFFFFF:Infinite Ammo PL2
 
 ; [ Lock-On ]
 :lockon:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1

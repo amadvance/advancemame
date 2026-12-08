@@ -115866,7 +115866,7 @@ Buttons : 4
 $end
 
 
-$info=lockload,
+$info=lockload,lockloadu,
 $bio
 
 Locked 'n Loaded (c) 1994 Data East.
