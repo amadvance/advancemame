@@ -1851,6 +1851,36 @@
 :ampoker2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :ampoker2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Armed F (Japan) ]
+:armedf:00000000:0611A6:00000009:FFFFFFFF:Infinite Credits
+:armedf:00000000:061106:00000003:FFFFFFFF:Infinite Lives PL1
+:armedf:00000000:061126:00000003:FFFFFFFF:Infinite Lives PL2
+:armedf:20900000:006FBE:00004E75:FFFFFFFF:Invincibility
+:armedf:20910000:009A14:00006066:FFFFFFFF:Invincibility (2/2)
+:armedf:00000000:063C52:00000003:FFFFFFFF:Infinite polymorphs:Get the F first
+:armedf:00000000:063C47:000000F8:FFFFFFFF:Infinite polymorph time
+:armedf:00000001:063C46:00000000:FFFFFFFF:No more morph time
+:armedf:00010001:063C47:00000001:FFFFFFFF:No more morph time  (2/2)
+:armedf:00000000:063970:00000004:FFFFFFFF:Maximum speed
+:armedf:00000000:063C4A:00000002:FFFFFFFF:Maximum fire power
+:armedf:00200000:061001:00000000:00100010:Rapid Fire - Normal:Turn it OFF on the name entry screen
+:armedf:00200000:061001:00000000:00100010:Rapid Fire - Special:Turn it OFF on the name entry screen
+:armedf:00010000:061108:00000000:FFFFFFFF:Rapid Fire - Special (2/5):Fighter - 1P
+:armedf:00010000:061128:00000000:FFFFFFFF:Rapid Fire - Special (3/5):Fighter - 2P
+:armedf:00010000:061529:00000000:FFFFFFFF:Rapid Fire - Special (4/5):Right Option
+:armedf:00010000:061569:00000000:FFFFFFFF:Rapid Fire - Special (5/5):Left Option
+:armedf:60000000:000000:00000000:00000000:[These extra weapon cheats  ]
+:armedf:60000000:000000:00000000:00000000:[require you to have any    ]
+:armedf:60000000:000000:00000000:00000000:[extra weapon first!        ]
+:armedf:00000000:063C48:00000000:FFFFFFFF:Extra weapon always Laser
+:armedf:00000000:063C48:00000002:FFFFFFFF:Extra weapon always Bomb
+:armedf:00000000:063C48:00000004:FFFFFFFF:Extra weapon always Cutter
+:armedf:00000000:063C48:00000006:FFFFFFFF:Extra weapon always Homing
+:armedf:00000001:063C48:00000000:FFFFFFFF:Extra weapon = Laser  Now!
+:armedf:00000001:063C48:00000002:FFFFFFFF:Extra weapon = Bomb   Now!
+:armedf:00000001:063C48:00000004:FFFFFFFF:Extra weapon = Cutter Now!
+:armedf:00000001:063C48:00000006:FFFFFFFF:Extra weapon = Homing Now!
+
 ; [ Ataxx (rev 5) ]
 :ataxx:00000000:E641:0000000E:FFFFFFFF:Infinite Time (Red)
 :ataxx:00010000:E642:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
@@ -8257,36 +8287,6 @@
 :armchmp2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :armchmp2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :armchmp2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Armed Formation ]
-:armedf:00000000:0611A6:00000009:FFFFFFFF:Infinite Credits
-:armedf:00000000:061106:00000003:FFFFFFFF:Infinite Lives PL1
-:armedf:00000000:061126:00000003:FFFFFFFF:Infinite Lives PL2
-:armedf:20900000:006FBE:00004E75:FFFFFFFF:Invincibility
-:armedf:20910000:009A14:00006066:FFFFFFFF:Invincibility (2/2)
-:armedf:00000000:063C52:00000003:FFFFFFFF:Infinite polymorphs:Get the F first
-:armedf:00000000:063C47:000000F8:FFFFFFFF:Infinite polymorph time
-:armedf:00000001:063C46:00000000:FFFFFFFF:No more morph time
-:armedf:00010001:063C47:00000001:FFFFFFFF:No more morph time  (2/2)
-:armedf:00000000:063970:00000004:FFFFFFFF:Maximum speed
-:armedf:00000000:063C4A:00000002:FFFFFFFF:Maximum fire power
-:armedf:00200000:061001:00000000:00100010:Rapid Fire - Normal:Turn it OFF on the name entry screen
-:armedf:00200000:061001:00000000:00100010:Rapid Fire - Special:Turn it OFF on the name entry screen
-:armedf:00010000:061108:00000000:FFFFFFFF:Rapid Fire - Special (2/5):Fighter - 1P
-:armedf:00010000:061128:00000000:FFFFFFFF:Rapid Fire - Special (3/5):Fighter - 2P
-:armedf:00010000:061529:00000000:FFFFFFFF:Rapid Fire - Special (4/5):Right Option
-:armedf:00010000:061569:00000000:FFFFFFFF:Rapid Fire - Special (5/5):Left Option
-:armedf:60000000:000000:00000000:00000000:[These extra weapon cheats  ]
-:armedf:60000000:000000:00000000:00000000:[require you to have any    ]
-:armedf:60000000:000000:00000000:00000000:[extra weapon first!        ]
-:armedf:00000000:063C48:00000000:FFFFFFFF:Extra weapon always Laser
-:armedf:00000000:063C48:00000002:FFFFFFFF:Extra weapon always Bomb
-:armedf:00000000:063C48:00000004:FFFFFFFF:Extra weapon always Cutter
-:armedf:00000000:063C48:00000006:FFFFFFFF:Extra weapon always Homing
-:armedf:00000001:063C48:00000000:FFFFFFFF:Extra weapon = Laser  Now!
-:armedf:00000001:063C48:00000002:FFFFFFFF:Extra weapon = Bomb   Now!
-:armedf:00000001:063C48:00000004:FFFFFFFF:Extra weapon = Cutter Now!
-:armedf:00000001:063C48:00000006:FFFFFFFF:Extra weapon = Homing Now!
 
 ; [ Armor Attack ]
 :armora:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 7
