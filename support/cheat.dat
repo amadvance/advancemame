@@ -34644,48 +34644,48 @@
 :csk234it:00000000:F85C:0000000E:FFFFFFFF:Joker always Fifth Card
 
 ; [ Championship Sprint (German, rev 1) ]
-:cspring1:00000000:051A:00000009:FFFFFFFF:Infinite Credits PL1
-:cspring1:00000000:0660:00000005:FFFFFFFF:Infinite Wrenches PL1
-:cspring1:00000000:0664:00000005:FFFFFFFF:Max Top Speed PL1
-:cspring1:00000000:0668:00000005:FFFFFFFF:Max Traction PL1
-:cspring1:00000000:066C:00000005:FFFFFFFF:Max Acceleration PL1
-:cspring1:00000000:0670:00000005:FFFFFFFF:Fastest Chopper PL1
-:cspring1:00000000:051B:00000009:FFFFFFFF:Infinite Credits PL2
-:cspring1:00000000:0661:00000005:FFFFFFFF:Infinite Wrenches PL2
-:cspring1:00000000:0665:00000005:FFFFFFFF:Max Top Speed PL2
-:cspring1:00000000:0669:00000005:FFFFFFFF:Max Traction PL2
-:cspring1:00000000:066D:00000005:FFFFFFFF:Max Acceleration PL2
-:cspring1:00000000:0671:00000005:FFFFFFFF:Fastest Chopper PL2
-:cspring1:00000001:05EE:00000004:FFFFFFFF:Make Blue Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:cspring1:00000001:05EF:00000004:FFFFFFFF:Make Red Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:cspring1:00000001:05F0:00000004:FFFFFFFF:Make Yellow Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:cspring1:00000001:05F1:00000004:FFFFFFFF:Make Green Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:cspring1:00000000:05EE:00000000:FFFFFFFF:Stop Blue Car Winning
-:cspring1:00000000:05EF:00000000:FFFFFFFF:Stop Red Car Winning
-:cspring1:00000000:05F0:00000000:FFFFFFFF:Stop Yellow Car Winning
-:cspring1:00000000:05F1:00000000:FFFFFFFF:Stop Green Car Winning
+:csprintg1:00000000:051A:00000009:FFFFFFFF:Infinite Credits PL1
+:csprintg1:00000000:0660:00000005:FFFFFFFF:Infinite Wrenches PL1
+:csprintg1:00000000:0664:00000005:FFFFFFFF:Max Top Speed PL1
+:csprintg1:00000000:0668:00000005:FFFFFFFF:Max Traction PL1
+:csprintg1:00000000:066C:00000005:FFFFFFFF:Max Acceleration PL1
+:csprintg1:00000000:0670:00000005:FFFFFFFF:Fastest Chopper PL1
+:csprintg1:00000000:051B:00000009:FFFFFFFF:Infinite Credits PL2
+:csprintg1:00000000:0661:00000005:FFFFFFFF:Infinite Wrenches PL2
+:csprintg1:00000000:0665:00000005:FFFFFFFF:Max Top Speed PL2
+:csprintg1:00000000:0669:00000005:FFFFFFFF:Max Traction PL2
+:csprintg1:00000000:066D:00000005:FFFFFFFF:Max Acceleration PL2
+:csprintg1:00000000:0671:00000005:FFFFFFFF:Fastest Chopper PL2
+:csprintg1:00000001:05EE:00000004:FFFFFFFF:Make Blue Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprintg1:00000001:05EF:00000004:FFFFFFFF:Make Red Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprintg1:00000001:05F0:00000004:FFFFFFFF:Make Yellow Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprintg1:00000001:05F1:00000004:FFFFFFFF:Make Green Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprintg1:00000000:05EE:00000000:FFFFFFFF:Stop Blue Car Winning
+:csprintg1:00000000:05EF:00000000:FFFFFFFF:Stop Red Car Winning
+:csprintg1:00000000:05F0:00000000:FFFFFFFF:Stop Yellow Car Winning
+:csprintg1:00000000:05F1:00000000:FFFFFFFF:Stop Green Car Winning
 
 ; [ Championship Sprint (Spanish, rev 1) ]
-:csprins1:00000000:051A:00000009:FFFFFFFF:Infinite Credits PL1
-:csprins1:00000000:067C:00000005:FFFFFFFF:Infinite Wrenches PL1
-:csprins1:00000000:0680:00000005:FFFFFFFF:Max Top Speed PL1
-:csprins1:00000000:0684:00000005:FFFFFFFF:Max Traction PL1
-:csprins1:00000000:0688:00000005:FFFFFFFF:Max Acceleration PL1
-:csprins1:00000000:068C:00000005:FFFFFFFF:Fastest Chopper PL1
-:csprins1:00000000:051B:00000009:FFFFFFFF:Infinite Credits PL2
-:csprins1:00000000:067D:00000005:FFFFFFFF:Infinite Wrenches PL2
-:csprins1:00000000:0681:00000005:FFFFFFFF:Max Top Speed PL2
-:csprins1:00000000:0685:00000005:FFFFFFFF:Max Traction PL2
-:csprins1:00000000:0689:00000005:FFFFFFFF:Max Acceleration PL2
-:csprins1:00000000:068D:00000005:FFFFFFFF:Fastest Chopper PL2
-:csprins1:00000001:060A:00000004:FFFFFFFF:Make Blue Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:csprins1:00000001:060B:00000004:FFFFFFFF:Make Red Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:csprins1:00000001:060C:00000004:FFFFFFFF:Make Yellow Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:csprins1:00000001:060D:00000004:FFFFFFFF:Make Green Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:csprins1:00000000:060A:00000000:FFFFFFFF:Stop Blue Car Winning
-:csprins1:00000000:060B:00000000:FFFFFFFF:Stop Red Car Winning
-:csprins1:00000000:060C:00000000:FFFFFFFF:Stop Yellow Car Winning
-:csprins1:00000000:060D:00000000:FFFFFFFF:Stop Green Car Winning
+:csprints1:00000000:051A:00000009:FFFFFFFF:Infinite Credits PL1
+:csprints1:00000000:067C:00000005:FFFFFFFF:Infinite Wrenches PL1
+:csprints1:00000000:0680:00000005:FFFFFFFF:Max Top Speed PL1
+:csprints1:00000000:0684:00000005:FFFFFFFF:Max Traction PL1
+:csprints1:00000000:0688:00000005:FFFFFFFF:Max Acceleration PL1
+:csprints1:00000000:068C:00000005:FFFFFFFF:Fastest Chopper PL1
+:csprints1:00000000:051B:00000009:FFFFFFFF:Infinite Credits PL2
+:csprints1:00000000:067D:00000005:FFFFFFFF:Infinite Wrenches PL2
+:csprints1:00000000:0681:00000005:FFFFFFFF:Max Top Speed PL2
+:csprints1:00000000:0685:00000005:FFFFFFFF:Max Traction PL2
+:csprints1:00000000:0689:00000005:FFFFFFFF:Max Acceleration PL2
+:csprints1:00000000:068D:00000005:FFFFFFFF:Fastest Chopper PL2
+:csprints1:00000001:060A:00000004:FFFFFFFF:Make Blue Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprints1:00000001:060B:00000004:FFFFFFFF:Make Red Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprints1:00000001:060C:00000004:FFFFFFFF:Make Yellow Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprints1:00000001:060D:00000004:FFFFFFFF:Make Green Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:csprints1:00000000:060A:00000000:FFFFFFFF:Stop Blue Car Winning
+:csprints1:00000000:060B:00000000:FFFFFFFF:Stop Red Car Winning
+:csprints1:00000000:060C:00000000:FFFFFFFF:Stop Yellow Car Winning
+:csprints1:00000000:060D:00000000:FFFFFFFF:Stop Green Car Winning
 
 ; [ Championship Sprint (rev 3) ]
 :csprint:00000000:0D7C:00000009:FFFFFFFF:Infinite Credits PL1
