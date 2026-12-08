@@ -802,6 +802,7 @@ const game_driver * const drivers[] =
 	DRIVER( cgangpzl )	/* (c) 1992 (US) */
 	DRIVER( cgangpzj )	/* (c) 1992 (Japan) */
 	DRIVER( exvania )	/* (c) 1992 (Japan) */
+	DRIVER( exvaniaj )	/* (c) 1992 (Japan) */
 	DRIVER( fghtatck )	/* (c) 1992 (US) */
 	DRIVER( fa )		/* (c) 1992 (Japan) */
 	DRIVER( knckhead )	/* (c) 1992 (World) */
