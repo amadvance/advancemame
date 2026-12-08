@@ -32509,22 +32509,22 @@
 :cntsteer:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Cobra-Command (Japan) ]
-:cobracmj:20800000:AED5:000000B6:FFFFFFFF:Invincibility
-:cobracmj:00000000:003B:00000001:FFFFFFFF:Always have the laser
-:cobracmj:00000000:0037:00000002:FFFFFFFF:Maximum speed
-:cobracmj:00000000:0038:00000003:FFFFFFFF:Maximum fire power
-:cobracmj:00000000:0039:00000003:FFFFFFFF:Maximum missile power
-:cobracmj:00000000:0143:00000000:FFFFFFFF:Always 1 hit to kill boss
-:cobracmj:00000001:0143:00000000:FFFFFFFF:1 hit to kill this boss Now!
-:cobracmj:60000000:0000:00000000:00000000:[Enable these select        ]
-:cobracmj:60000000:0000:00000000:00000000:[starting stage/scene cheats]
-:cobracmj:60000000:0000:00000000:00000000:[on the 'Good Luck' screens.]
-:cobracmj:00000301:011D:00000004:FFFFFFFF:Select the Starting Stage
-:cobracmj:00000301:011E:00000002:FFFFFFFF:Select the Starting Scene
-:cobracmj:00000000:011F:00000009:FFFFFFFF:Infinite Lives PL1
-:cobracmj:00000000:0120:00000009:FFFFFFFF:Infinite Lives PL2
+:cobracomj:20800000:AED5:000000B6:FFFFFFFF:Invincibility
+:cobracomj:00000000:003B:00000001:FFFFFFFF:Always have the laser
+:cobracomj:00000000:0037:00000002:FFFFFFFF:Maximum speed
+:cobracomj:00000000:0038:00000003:FFFFFFFF:Maximum fire power
+:cobracomj:00000000:0039:00000003:FFFFFFFF:Maximum missile power
+:cobracomj:00000000:0143:00000000:FFFFFFFF:Always 1 hit to kill boss
+:cobracomj:00000001:0143:00000000:FFFFFFFF:1 hit to kill this boss Now!
+:cobracomj:60000000:0000:00000000:00000000:[Enable these select        ]
+:cobracomj:60000000:0000:00000000:00000000:[starting stage/scene cheats]
+:cobracomj:60000000:0000:00000000:00000000:[on the 'Good Luck' screens.]
+:cobracomj:00000301:011D:00000004:FFFFFFFF:Select the Starting Stage
+:cobracomj:00000301:011E:00000002:FFFFFFFF:Select the Starting Scene
+:cobracomj:00000000:011F:00000009:FFFFFFFF:Infinite Lives PL1
+:cobracomj:00000000:0120:00000009:FFFFFFFF:Infinite Lives PL2
 
-; [ Cobra-Command (World revision 5) ]
+; [ Cobra-Command (World/US revision 5) ]
 :cobracom:20800000:AE74:000000B6:FFFFFFFF:Invincibility
 :cobracom:00000000:003B:00000001:FFFFFFFF:Always have the laser
 :cobracom:00000000:0037:00000002:FFFFFFFF:Maximum speed
@@ -203613,7 +203613,7 @@
 ;cltchitr=cltchitrj~=mvp=mvpj(balls=4 on MVP)
 ;cnightst2=cnightst
 ;cninja=cninja0=cninjau=joemac=stoneage
-;cobracmj=cobracom
+;cobracomj=cobracom
 ;colony7=colony7a
 ;colt=nycaptor
 ;columns=columnsj=columnsu~=(column2j=columns2)
