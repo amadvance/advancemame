@@ -37,12 +37,6 @@
  *
  * Stephh's notes (based on the game M68000 code and some tests) :
  *
- *   - The current set is a Japan set (0x0a5c.w = 0x0000), so there must exist
- *     a non-Japan set which is AFAIK not dumped at the moment.
- *     I have however no clue about what should be the value in the non-Japan set.
- *   - Use AQUARIUS_HACK to be able to change the game to English language
- *     via the FAKE Dip Switch.
- *     Change the Dip Switch then reset the game to make the changes effective.
  *   - I haven't found a way to enter sort of "test mode", even if there seems
  *     to be code (or at least data) for it.
  */
@@ -51,8 +45,6 @@
 #include "driver.h"
 #include "sound/2151intf.h"
 #include "sound/okim6295.h"
-
-#define AQUARIUS_HACK	0
 
 static int aquarium_snd_ack;
 
@@ -67,19 +59,6 @@ WRITE16_HANDLER( aquarium_bak_videoram_w );
 
 VIDEO_START(aquarium);
 VIDEO_UPDATE(aquarium);
-
-#if AQUARIUS_HACK
-static MACHINE_RESET( aquarium )
-{
-	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
-	int data = readinputportbytag("FAKE");
-
-	/* Language : 0x0000 = Japanese - Other value = English */
-
-	RAM[0x000a5c/2] = data;
-
-}
-#endif
 
 static READ16_HANDLER( aquarium_coins_r )
 {
@@ -267,13 +246,6 @@ INPUT_PORTS_START( aquarium )
 	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* sound status */
-
-#if AQUARIUS_HACK
-	PORT_START_TAG("FAKE")	/* FAKE DSW to support language */
-	PORT_DIPNAME( 0xffff, 0x0001, DEF_STR( Language ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Japanese ) )
-	PORT_DIPSETTING(      0x0001, DEF_STR( English ) )		/* This is a guess of what should be the value */
-#endif
 INPUT_PORTS_END
 
 static const gfx_layout char5bpplayout =
@@ -388,10 +360,6 @@ static MACHINE_DRIVER_START( aquarium )
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-#if AQUARIUS_HACK
-	MDRV_MACHINE_RESET(aquarium)
-#endif
-
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*8, 64*8)
@@ -446,8 +414,4 @@ ROM_START( aquarium )
 	ROM_LOAD( "aquar4",  0x000000, 0x80000, CRC(9a4af531) SHA1(bb201b7a6c9fd5924a0d79090257efffd8d4aba1) )
 ROM_END
 
-#if !AQUARIUS_HACK
 GAME( 1996, aquarium, 0, aquarium, aquarium, aquarium, ROT0, "Excellent System", "Aquarium (Japan)", GAME_NO_COCKTAIL )
-#else
-GAME( 1996, aquarium, 0, aquarium, aquarium, aquarium, ROT0, "Excellent System", "Aquarium", GAME_NO_COCKTAIL )
-#endif
