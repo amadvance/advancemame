@@ -128707,7 +128707,7 @@ Once per match, you CAN do two big moves in a row. You are guaranteed to be able
 $end
 
 
-$info=matchit,
+$info=matchit,matchitb,
 $bio
 
 Match It (c) 1989 Tamtex.
@@ -194074,7 +194074,7 @@ Staff : Mike Albaugh, Sid, Sam Lee, Cris Drobny, Bridget Erdmann, Tim Hubberstey
 $end
 
 
-$info=sichuan2,sichuana,
+$info=sichuan2,sichuan2a,
 $bio
 
 Sichuan II (c) 1989 Tamtex.

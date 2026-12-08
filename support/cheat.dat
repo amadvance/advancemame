@@ -7192,6 +7192,16 @@
 :mastboyi:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :mastboyi:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Match It ]
+:matchit:00000000:EA06:00000099:FFFFFFFF:Infinite Time
+:matchit:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
+:matchit:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
+:matchit:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
+:matchit:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
+:matchit:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
+:matchit:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
+:matchit:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
+
 ; [ Mega Zone (Kosuka set 1) ]
 :megazonb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
 :megazonb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
@@ -13627,6 +13637,36 @@
 :shanghai:00010000:21E0:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
 :shanghai:00000000:20D9:00000003:FFFFFFFF:Infinite Help PL2
 :shanghai:00010000:21E1:00000003:FFFFFFFF:Infinite Help PL2 (2/2)
+
+; [ Shisensho - Joshiryo-Hen (Japan) ]
+:shisen:00000000:EA06:00000099:FFFFFFFF:Infinite Time
+:shisen:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
+:shisen:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
+:shisen:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
+:shisen:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
+:shisen:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
+:shisen:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
+:shisen:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
+
+; [ Sichuan II (bootleg, set 1) ]
+:sichuan2:00000000:EA06:00000099:FFFFFFFF:Infinite Time
+:sichuan2:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
+:sichuan2:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
+:sichuan2:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
+:sichuan2:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
+:sichuan2:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
+:sichuan2:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
+:sichuan2:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
+
+; [ Sichuan II (bootleg, set 2) ]
+:sichuan2a:00000000:EA06:00000099:FFFFFFFF:Infinite Time
+:sichuan2a:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
+:sichuan2a:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
+:sichuan2a:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
+:sichuan2a:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
+:sichuan2a:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
+:sichuan2a:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
+:sichuan2a:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
 
 ; [ Skull Fang (Europe 1.13) ]
 :skullfng:00100000:10000E:00006363:FFFFFFFF:Infinite Credits
@@ -97750,16 +97790,6 @@
 :mastkin:00000000:2A81:00000005:FFFFFFFF:Infinite Lives PL1
 :mastkin:00000000:2AC1:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Match It ]
-:matchit:00000000:EA06:00000099:FFFFFFFF:Infinite Time
-:matchit:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
-:matchit:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
-:matchit:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
-:matchit:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
-:matchit:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
-:matchit:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
-:matchit:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
-
 ; [ Match It II ]
 :matchit2:00000060:A0BD6:00000004:FFFFFFFF:Infinite Helpers
 :matchit2:00000080:A0C0F:000000A0:FFFFFFFF:Infinite Time SOLO/VS PL1
@@ -165478,16 +165508,6 @@
 :shiryu2:00210001:CFF7C:00040405:FFFFFFFF:Third Moon Scene 5
 :shiryu2:00210001:CFF7C:00050505:FFFFFFFF:Third Moon Scene 6
 
-; [ Shisensho - Joshiryo-Hen (Japan) ]
-:shisen:00000000:EA06:00000099:FFFFFFFF:Infinite Time
-:shisen:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
-:shisen:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
-:shisen:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
-:shisen:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
-:shisen:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
-:shisen:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
-:shisen:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
-
 ; [ Shisensho II ]
 :shisen2:00000060:A0BD6:00000004:FFFFFFFF:Infinite Helpers
 :shisen2:00000080:A0C0F:000000A0:FFFFFFFF:Infinite Time SOLO/VS PL1
@@ -166064,26 +166084,6 @@
 :sia2650:00000000:1D09:00000091:FFFFFFFF:Infinite Credits
 :sia2650:00000000:1D0A:00000004:FFFFFFFF:Infinite Lives PL1
 :sia2650:00000000:1D0B:00000004:FFFFFFFF:Infinite Lives PL2
-
-; [ Sichuan II (hack?) (set 1) ]
-:sichuan2:00000000:EA06:00000099:FFFFFFFF:Infinite Time
-:sichuan2:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
-:sichuan2:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
-:sichuan2:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
-:sichuan2:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
-:sichuan2:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
-:sichuan2:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
-:sichuan2:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
-
-; [ Sichuan II (hack?) (set 2) ]
-:sichuana:00000000:EA06:00000099:FFFFFFFF:Infinite Time
-:sichuana:00000001:E181:00000000:FFFFFFFF:Finish this stage Now!
-:sichuana:00000000:E181:00000000:FFFFFFFF:Slide Show Mode
-:sichuana:000000A2:EA02:00000003:FFFFFFFF:Infinite Help PL1
-:sichuana:000100A2:EA22:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
-:sichuana:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
-:sichuana:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
-:sichuana:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
 
 ; [ Space Invaders (CV Version) ]
 :sicv:00000000:2009:00000078:FFFFFFFF:Invaders never drop
@@ -204148,7 +204148,7 @@
 ;mastboy=mastboya=mastboyi (unchecked relationship)
 ;masterw=masterwu
 ;matchit2=shisen2
-;matchit=shisen=sichuan2=sichuana
+;matchit=matchitb=shisen=sichuan2=sichuan2a
 ;v4mated=matinga   (unchecked relationship)
 ;maxf_102=maxforce
 ;mayumi~=mjkjidai
