@@ -254,7 +254,7 @@ const game_driver * const drivers[] =
 	DRIVER( atlantis2 )	/* (c) 1981 Comsoft */
 	DRIVER( theend )	/* (c) 1980 Konami */
 	DRIVER( theends )	/* (c) 1980 Stern */
-	DRIVER( omega )		/* bootleg */
+	DRIVER( omegab )		/* bootleg */
 	DRIVER( ckongs )	/* bootleg */
 	DRIVER( froggers )	/* bootleg */
 	DRIVER( frogf )		/* bootleg */
