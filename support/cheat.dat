@@ -11232,6 +11232,18 @@
 :sbasketu:00000000:2227:00000001:FFFFFFFF:Opponent Score 114
 :sbasketu:00010000:2228:00000014:FFFFFFFF:Opponent Score 114 (2/2)
 
+; [ Scion ]
+:scion:20900000:0CF9:00000CFB:FFFFFFFF:Invincibility
+:scion:00000000:C030:00000000:00000040:Rapid Fire - Antiair
+:scion:00000000:C04C:00000003:FFFFFFFF:Infinite Lives PL1
+:scion:00000000:C04D:00000003:FFFFFFFF:Infinite Lives PL2
+
+; [ Scion (Cinematronics) ]
+:scionc:20900000:0CF9:00000CFB:FFFFFFFF:Invincibility
+:scionc:00000000:C030:00000000:00000040:Rapid Fire - Antiair
+:scionc:00000000:C04C:00000003:FFFFFFFF:Infinite Lives PL1
+:scionc:00000000:C04D:00000003:FFFFFFFF:Infinite Lives PL2
+
 ; [ Scud Hammer (ver 1.4) ]
 :scudhamm:00000000:FC85B:00000009:FFFFFFFF:Infinite Credits
 :scudhamm:00000000:FD369:000000B5:FFFFFFFF:Infinite Time:This ensures that you have hit the character when you win a round
@@ -151189,18 +151201,6 @@
 :scia:00000000:101936:00000007:FFFFFFFF:Infinite Boosts
 :scia:00000000:10A058:00000004:FFFFFFFF:Always drive at Maximum Speed
 :scia:00010000:10A059:00000090:FFFFFFFF:Always drive at Maximum Speed (2/2)
-
-; [ Scion ]
-:scion:20900000:0CF9:00000CFB:FFFFFFFF:Invincibility
-:scion:00000000:C030:00000000:00000040:Rapid Fire - Antiair
-:scion:00000000:C04C:00000003:FFFFFFFF:Infinite Lives PL1
-:scion:00000000:C04D:00000003:FFFFFFFF:Infinite Lives PL2
-
-; [ Scion (Cinematronics) ]
-:scionc:20900000:0CF9:00000CFB:FFFFFFFF:Invincibility
-:scionc:00000000:C030:00000000:00000040:Rapid Fire - Antiair
-:scionc:00000000:C04C:00000003:FFFFFFFF:Infinite Lives PL1
-:scionc:00000000:C04D:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Special Criminal Investigation (US) ]
 :sciu:00000000:101648:00000009:FFFFFFFF:Infinite Credits
