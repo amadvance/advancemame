@@ -102347,41 +102347,41 @@
 :mjnatsu:00000000:C702:00000000:FFFFFFFF:Always winning hand (dealer)
 :mjnatsu:00010000:CB02:00000001:FFFFFFFF:Always winning hand (dealer) (2/2)
 
-; [ Mahjong Quest (No Nudity) ]
-:mjnquesb:60000000:000000:00000000:00000000:The winning hand cheat must
-:mjnquesb:60000000:000000:00000000:00000000:be activated when there is
-:mjnquesb:60000000:000000:00000000:00000000:14 tiles in hand, then press
-:mjnquesb:60000000:000000:00000000:00000000:the RON key ('Z' by default).
-:mjnquesb:60000000:000000:00000000:00000000:The tiles does not visually
-:mjnquesb:60000000:000000:00000000:00000000:change until you make a move.
-:mjnquesb:00000001:11A301:00000000:FFFFFFFF:Winning hand (1a)
-:mjnquesb:00010001:11A300:00000004:FFFFFFFF:Winning hand (1b)
-:mjnquesb:00010001:11A305:00000000:FFFFFFFF:Winning hand (2a)
-:mjnquesb:00010001:11A304:00000004:FFFFFFFF:Winning hand (2b)
-:mjnquesb:00010001:11A309:00000000:FFFFFFFF:Winning hand (3a)
-:mjnquesb:00010001:11A308:00000004:FFFFFFFF:Winning hand (3b)
-:mjnquesb:00010001:11A30D:00000001:FFFFFFFF:Winning hand (4a)
-:mjnquesb:00010001:11A30C:00000004:FFFFFFFF:Winning hand (4b)
-:mjnquesb:00010001:11A311:00000001:FFFFFFFF:Winning hand (5a)
-:mjnquesb:00010001:11A310:00000004:FFFFFFFF:Winning hand (5b)
-:mjnquesb:00010001:11A315:00000001:FFFFFFFF:Winning hand (6a)
-:mjnquesb:00010001:11A314:00000004:FFFFFFFF:Winning hand (6b)
-:mjnquesb:00010001:11A319:00000002:FFFFFFFF:Winning hand (7a)
-:mjnquesb:00010001:11A318:00000004:FFFFFFFF:Winning hand (7b)
-:mjnquesb:00010001:11A31D:00000002:FFFFFFFF:Winning hand (8a)
-:mjnquesb:00010001:11A31C:00000004:FFFFFFFF:Winning hand (8b)
-:mjnquesb:00010001:11A321:00000002:FFFFFFFF:Winning hand (9a)
-:mjnquesb:00010001:11A320:00000004:FFFFFFFF:Winning hand (9b)
-:mjnquesb:00010001:11A325:00000003:FFFFFFFF:Winning hand (10a)
-:mjnquesb:00010001:11A324:00000004:FFFFFFFF:Winning hand (10b)
-:mjnquesb:00010001:11A329:00000003:FFFFFFFF:Winning hand (11a)
-:mjnquesb:00010001:11A328:00000004:FFFFFFFF:Winning hand (11b)
-:mjnquesb:00010001:11A32D:00000003:FFFFFFFF:Winning hand (12a)
-:mjnquesb:00010001:11A32C:00000004:FFFFFFFF:Winning hand (12b)
-:mjnquesb:00010001:11A331:00000004:FFFFFFFF:Winning hand (11a)
-:mjnquesb:00010001:11A330:00000004:FFFFFFFF:Winning hand (11b)
-:mjnquesb:00010001:11A335:00000004:FFFFFFFF:Winning hand (12a)
-:mjnquesb:00010001:11A334:00000004:FFFFFFFF:Winning hand (12b)
+; [ Mahjong Quest (Japan, No Nudity) ]
+:mjnquestb:60000000:000000:00000000:00000000:The winning hand cheat must
+:mjnquestb:60000000:000000:00000000:00000000:be activated when there is
+:mjnquestb:60000000:000000:00000000:00000000:14 tiles in hand, then press
+:mjnquestb:60000000:000000:00000000:00000000:the RON key ('Z' by default).
+:mjnquestb:60000000:000000:00000000:00000000:The tiles does not visually
+:mjnquestb:60000000:000000:00000000:00000000:change until you make a move.
+:mjnquestb:00000001:11A301:00000000:FFFFFFFF:Winning hand (1a)
+:mjnquestb:00010001:11A300:00000004:FFFFFFFF:Winning hand (1b)
+:mjnquestb:00010001:11A305:00000000:FFFFFFFF:Winning hand (2a)
+:mjnquestb:00010001:11A304:00000004:FFFFFFFF:Winning hand (2b)
+:mjnquestb:00010001:11A309:00000000:FFFFFFFF:Winning hand (3a)
+:mjnquestb:00010001:11A308:00000004:FFFFFFFF:Winning hand (3b)
+:mjnquestb:00010001:11A30D:00000001:FFFFFFFF:Winning hand (4a)
+:mjnquestb:00010001:11A30C:00000004:FFFFFFFF:Winning hand (4b)
+:mjnquestb:00010001:11A311:00000001:FFFFFFFF:Winning hand (5a)
+:mjnquestb:00010001:11A310:00000004:FFFFFFFF:Winning hand (5b)
+:mjnquestb:00010001:11A315:00000001:FFFFFFFF:Winning hand (6a)
+:mjnquestb:00010001:11A314:00000004:FFFFFFFF:Winning hand (6b)
+:mjnquestb:00010001:11A319:00000002:FFFFFFFF:Winning hand (7a)
+:mjnquestb:00010001:11A318:00000004:FFFFFFFF:Winning hand (7b)
+:mjnquestb:00010001:11A31D:00000002:FFFFFFFF:Winning hand (8a)
+:mjnquestb:00010001:11A31C:00000004:FFFFFFFF:Winning hand (8b)
+:mjnquestb:00010001:11A321:00000002:FFFFFFFF:Winning hand (9a)
+:mjnquestb:00010001:11A320:00000004:FFFFFFFF:Winning hand (9b)
+:mjnquestb:00010001:11A325:00000003:FFFFFFFF:Winning hand (10a)
+:mjnquestb:00010001:11A324:00000004:FFFFFFFF:Winning hand (10b)
+:mjnquestb:00010001:11A329:00000003:FFFFFFFF:Winning hand (11a)
+:mjnquestb:00010001:11A328:00000004:FFFFFFFF:Winning hand (11b)
+:mjnquestb:00010001:11A32D:00000003:FFFFFFFF:Winning hand (12a)
+:mjnquestb:00010001:11A32C:00000004:FFFFFFFF:Winning hand (12b)
+:mjnquestb:00010001:11A331:00000004:FFFFFFFF:Winning hand (11a)
+:mjnquestb:00010001:11A330:00000004:FFFFFFFF:Winning hand (11b)
+:mjnquestb:00010001:11A335:00000004:FFFFFFFF:Winning hand (12a)
+:mjnquestb:00010001:11A334:00000004:FFFFFFFF:Winning hand (12b)
 
 ; [ Mahjong Quest (Japan) ]
 :mjnquest:60000000:000000:00000000:00000000:The winning hand cheat must
@@ -204108,7 +204108,7 @@
 ;mjchuuka~=mjdchuka (credits & CPU char selection diff)
 ;mjelct3=mjelct3a=mjelctrn~=mjfriday~=(mjelct3=mjelct3a=mjelctrn)~ojankoc
 ;mjkojink~=vitaminc
-;mjnquesb=mjnquest
+;mjnquestb=mjnquest
 ;mjyuugi=mjyuugia
 ;mk2=mk2r14=mk2r21=mk2r32~=(mk2chal=mk2r42=mk2r91)
 ;mk3=mk3r20~mk3r10~(umk3=umk3r10=umk3r11)
