@@ -53737,14 +53737,14 @@
 :exeriont:00000000:6098:00000000:00000010:Rapid Fire - Twin Shot
 :exeriont:20800000:19D0:000000FA:FFFFFFFF:Bonus challenge bugfix
 
-; [ Exerizer (Japan) (bootleg) ]
-:exerizrb:00000000:C001:00000009:FFFFFFFF:Infinite Credits
-:exerizrb:00000000:C042:00000003:FFFFFFFF:Infinite Lives
-:exerizrb:20A00000:4EA5:000000C9:FFFFFFFF:Invincibility
-:exerizrb:00000000:C048:00000099:FFFFFFFF:Infinite Ammo
-:exerizrb:00010000:C049:00000099:FFFFFFFF:Infinite Ammo (2/2)
-:exerizrb:00000000:C118:00000000:00000010:Rapid Fire - Normal Shot
-:exerizrb:00000000:C118:00000000:00000020:Rapid Fire - Sub Shot
+; [ Exerizer (bootleg) ]
+:exerizerb:00000000:C001:00000009:FFFFFFFF:Infinite Credits
+:exerizerb:00000000:C042:00000003:FFFFFFFF:Infinite Lives
+:exerizerb:20A00000:4EA5:000000C9:FFFFFFFF:Invincibility
+:exerizerb:00000000:C048:00000099:FFFFFFFF:Infinite Ammo
+:exerizerb:00010000:C049:00000099:FFFFFFFF:Infinite Ammo (2/2)
+:exerizerb:00000000:C118:00000000:00000010:Rapid Fire - Normal Shot
+:exerizerb:00000000:C118:00000000:00000020:Rapid Fire - Sub Shot
 
 ; [ Explosive Breaker ]
 :explbrkr:00000000:100082:00000009:FFFFFFFF:Infinite Credits
@@ -203774,7 +203774,7 @@
 ;exctscc2=exctscca=exctsccb=exctsccr
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
-;exerizrb=skyfox
+;exerizerb=skyfox
 ;exodus=galap1=galap4=galapx=galaxiana=galaxian=galaxianm=galaxianmo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
 ;exprraid=exprraidu=wexpressb2=wexpressb3=wexpressb1
 ;f1dream=f1dreamb
