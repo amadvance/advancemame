@@ -184309,7 +184309,7 @@
 :tkoboxng:00000000:0319:000000FF:FFFFFFFF:Infinite Energy PL2
 :tkoboxng:00000001:0319:00000000:FFFFFFFF:Drain All Energy Now! PL2
 
-; [ T-MEK ]
+; [ T-MEK (v5.1, The Warlords) ]
 :tmek:00000000:FFAE9A:0000000A:FFFFFFFF:Infinite Time
 :tmek:00010000:FFAE9B:00000000:FFFFFFFF:Infinite Time (2/2)
 :tmek:00000000:FFB253:00000094:FFFFFFFF:Infinite Shields
@@ -184318,9 +184318,9 @@
 :tmek:00010000:FFB27E:00000004:FFFFFFFF:Infinite Defense (2/2)
 :tmek:00000000:FFB27D:00000005:FFFFFFFF:Infinite Offense
 
-; [ T-MEK (prototype) ]
-:tmekprot:00000000:FE8F8E:0000000A:FFFFFFFF:Infinite Time
-:tmekprot:00010000:FE8F8F:00000000:FFFFFFFF:Infinite Time (2/2)
+; [ T-MEK (v2.0, prototype) ]
+:tmek20:00000000:FE8F8E:0000000A:FFFFFFFF:Infinite Time
+:tmek20:00010000:FE8F8F:00000000:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Teenage Mutant Hero Turtles (UK 4 Players, version F) ]
 :tmht:00000001:623C8:00000000:FFFFFFFF:1 Hit to Kill Level 1 Boss Now!
@@ -204524,7 +204524,7 @@
 ;timescan=timescan1
 ;titlef=titlefu
 ;tknight=wildfang
-;tmek~tmekprot
+;tmek~tmek20
 ;tmht=tmnt=tmntj=tmntu=tmntub~=(tmht2p=tmnt2p=tmnt2pj=tmnt2po)
 ;tmnt2=tmnt2a~=tmnt22pu
 ;tndrcade=tndrcadej
