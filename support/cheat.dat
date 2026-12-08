@@ -181588,6 +181588,20 @@
 :tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
 :tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
 
+; [ Tiger Road (US) ]
+:tigeroad:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
+:tigeroad:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
+:tigeroad:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
+:tigeroad:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
+:tigeroad:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
+
+; [ Tiger Road (US bootleg) ]
+:tigerodb:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
+:tigerodb:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
+:tigerodb:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
+:tigerodb:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
+:tigerodb:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
+
 ; [ Tokio / Scramble Formation (newer) ]
 :tokio:01000000:949F:00000003:FFFFFFFF:Infinite Lives
 :tokio:21800000:493D:000000C9:FFFFFFFF:Invincibility (Player)
@@ -181639,6 +181653,13 @@
 :topsecrt:00000000:FFC999:00000001:FFFFFFFF:Always have fast arm "ON"
 :topsecrt:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
 :topsecrt:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
+
+; [ Tora e no Michi (Japan) ]
+:toramich:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
+:toramich:00000000:FFC096:0000009A:FFFFFFFF:Infinite Lives
+:toramich:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
+:toramich:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
+:toramich:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
 
 ; [ Touch and Go (World, checksum 059D0235) ]
 :touchgo:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -184119,20 +184140,6 @@
 :tigerhj:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
 :tigerhj:00000000:C263:00000018:FFFFFFFF:Rapid Fire
 
-; [ Tiger Road (US) ]
-:tigeroad:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
-:tigeroad:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
-:tigeroad:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
-:tigeroad:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
-:tigeroad:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
-
-; [ Tiger Road (US bootleg) ]
-:tigerodb:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
-:tigerodb:00000000:FFC096:0000006A:FFFFFFFF:Infinite Lives
-:tigerodb:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
-:tigerodb:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
-:tigerodb:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
-
 ; [ Timber ]
 :timber:00000000:E537:00000008:FFFFFFFF:Infinite Lives PL1
 :timber:00000000:E53B:00000008:FFFFFFFF:Infinite Lives PL2
@@ -185671,13 +185678,6 @@
 :topspeed:00010001:40411D:000000FF:FFFFFFFF:Get a Crazy Speed Boost Now! (2/2)
 :topspeed:00000000:40411C:00000005:FFFFFFFF:Always drive at Crazy Speed
 :topspeed:00010000:40411D:000000FF:FFFFFFFF:Always drive at Crazy Speed (2/2)
-
-; [ Tora-he no Michi (Japan) ]
-:toramich:00000000:FFC09D:0000005A:FFFFFFFF:Infinite Time
-:toramich:00000000:FFC096:0000009A:FFFFFFFF:Infinite Lives
-:toramich:00000000:FFC660:00000040:FFFFFFFF:Infinite Energy:Don't enable when under attack
-:toramich:00000001:FFC0D0:00000000:FFFFFFFF:Kill this Boss Now!
-:toramich:00000001:FFC61F:00000006:FFFFFFFF:Change to Flying Mode Now!
 
 ; [ Tora Tora ]
 :toratora:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204767,7 +204767,7 @@
 ;thndrbld1=thndrbld
 ;thndrx2=thndrx2a
 ;tigerh=tigerh2=tigerhb1=tigerhb2=tigerhj
-;tigeroad=tigerodb=toramich
+;tigeroad=tigeroadu=tigerodb=toramich
 ;timecris=timecrsa
 ;timekill131=timekill
 ;timescan=timescan1
