@@ -8517,6 +8517,7 @@ const game_driver * const drivers[] =
 	DRIVER( jolycdab )	/* (c) 1990 Inter Games */
 	DRIVER( filetto )	/* (c) 1990 Novarmatic */
 	DRIVER( tetriskr )	/* (c) 1988? bootleg */
+	DRIVER( bonuscrd )	/* (c) 1986 Fun World */
 	DRIVER( bigdeal )	/* (c) 1986 Fun World */
 	DRIVER( bigdealb )	/* (c) 1986 Fun World */
 	DRIVER( cuoreuno )	/* (c) 1997 bootleg? */

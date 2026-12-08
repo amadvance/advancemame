@@ -2156,6 +2156,21 @@
 :bigbang:00000000:1F7E31:00000003:FFFFFFFF:Max Firepower PL2
 :bigbang:00000000:1F7E2D:00000002:FFFFFFFF:Invincibility PL2
 
+; [ Big Deal (Hungarian, set 2) ]
+:bigdealb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:bigdealb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Bionic Commando (Euro) ]
 :bionicc:00000000:FFC550:00000000:FFFFFFFF:Infinite Credits
 :bionicc:00010000:FFC551:00000063:FFFFFFFF:Infinite Credits (2/2)
@@ -2247,6 +2262,21 @@
 :bloodbroj:00000001:80F34:00000000:FFFFFFFF:Get Normal Gun Now! PL2
 :bloodbroj:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
 :bloodbroj:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
+
+; [ Bonus Card (German) ]
+:bonuscrd:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:bonuscrd:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Bosconian - Star Destroyer (version 5) ]
 :bosco:00000000:83E2:00000005:FFFFFFFF:Infinite Lives
@@ -15996,36 +16026,6 @@
 :bigbucks:00000000:4D05:00000003:FFFFFFFF:Infinite Keys
 :bigbucks:000000E6:4D2B:40000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 :bigbucks:00000000:4D2B:00000001:00000000:Answer A Always Correct
-
-; [ Big Deal (Hungary, set 1) ]
-:bigdeal:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bigdeal:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Big Deal (Hungary, set 2) ]
-:bigdealb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bigdealb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Big Event Golf ]
 :bigevglf:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -203743,7 +203743,7 @@
 ;berzerk=berzerka=berzerkb
 ;bestleag=bigstrik=bigstrkb
 ;bigbang=tdragon2=tdragon2a=raphero
-;bigdeal=bigdealb (unchecked relationship)
+;bonuscrd=bigdeal=bigdealb (unchecked relationship)
 ;bigkong=ckong=ckonga=ckongalc=ckongb=ckongjeu=ckongo=ckongs=dkong=dkongjp=dkongjo=dkongjo1=dkongo=monkeyd
 ;bigprowr=tagteam
 ;bigrun~=cischeat
