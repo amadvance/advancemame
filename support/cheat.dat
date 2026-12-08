@@ -55085,10 +55085,10 @@
 :finallap:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap 2 (Japan) ]
-:finalp2j:00000000:107017:00000063:FFFFFFFF:Infinite Time
-:finalp2j:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:finalp2j:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:finalp2j:00100000:104016:00000000:FFFFFFFF:Invincibility
+:finalap2j:00000000:107017:00000063:FFFFFFFF:Infinite Time
+:finalap2j:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:finalap2j:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:finalap2j:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap 3 (Japan) ]
 :finalap3j:00000000:107017:00000063:FFFFFFFF:Infinite Time
@@ -203794,7 +203794,7 @@
 ;fieldday=undoukai
 ;fightfev=fightfeva
 ;fightrol=rollace=rollace2
-;finalap2=finalap3=finalapc=finalapd=finallap=finalp2j=finalap3j=finlapjb=finlapjc
+;finalap2=finalap3=finalapc=finalapd=finallap=finalap2j=finalap3j=finlapjb=finlapjc
 ;finalapr=finalapr1    (unchecked relationship)
 ;finalb=finalbj=finalbu
 ;finalizrb=finalizr
