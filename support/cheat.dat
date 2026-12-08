@@ -171333,46 +171333,46 @@
 :spikeout:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Spinal Breakers (Japan) ]
-:spinlbrj:00000000:FF8F87:00000063:FFFFFFFF:Infinite Credits
-:spinlbrj:00000000:FF9735:000000B4:FFFFFFFF:Infinite Time
-:spinlbrj:00100000:FFA4C6:000003E7:FFFFFFFF:Infinite Energy PL1
-:spinlbrj:00000000:FFA4C9:00000003:FFFFFFFF:Infinite Bombs PL1
-:spinlbrj:00000000:FFA4D5:0000000F:FFFFFFFF:Infinite Ammo PL1
-:spinlbrj:00000000:FFA4C5:00000004:FFFFFFFF:Invincibility PL1
-:spinlbrj:00000000:FFA4D4:00000000:FFFFFFFF:Rapid Fire PL1
-:spinlbrj:00000000:FFA4E9:00000050:FFFFFFFF:Always Using Normal Gun PL1:Machine Gun
-:spinlbrj:00010000:FF86F0:00000000:FFFFFFFF:Always Using Normal Gun PL1
-:spinlbrj:00000000:FFA4E9:00000056:FFFFFFFF:Always Using Drum Clip PL1:High-Speed Machine Gun
-:spinlbrj:00010000:FF86F0:00000000:FFFFFFFF:Always Using Drum Clip PL1
-:spinlbrj:00000000:FFA4E9:0000005C:FFFFFFFF:Always Using M Clip PL1:Low-Spread Shotgun
-:spinlbrj:00010000:FF86F0:00000011:FFFFFFFF:Always Using M Clip PL1
-:spinlbrj:00000000:FFA4E9:00000062:FFFFFFFF:Always Using +P Clip PL1:Medium-Spread Shotgun
-:spinlbrj:00010000:FF86F0:00000011:FFFFFFFF:Always Using +P Clip PL1
-:spinlbrj:00000000:FFA4E9:00000068:FFFFFFFF:Always Using +PM Clip PL1:High-Spread Shotgun
-:spinlbrj:00010000:FF86F0:00000011:FFFFFFFF:Always Using +PM Clip PL1
-:spinlbrj:00100000:FFA4CA:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4CA:00000201:FFFFFFFF:Spare Clip 1 Always M PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4CA:00000202:FFFFFFFF:Spare Clip 1 Always +P PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4CA:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4F8:000003E7:FFFFFFFF:Infinite Energy PL2
-:spinlbrj:00000000:FFA4FB:00000003:FFFFFFFF:Infinite Bombs PL2
-:spinlbrj:00000000:FFA507:0000000F:FFFFFFFF:Infinite Ammo PL2
-:spinlbrj:00000000:FFA4F7:00000004:FFFFFFFF:Invincibility PL2
-:spinlbrj:00000000:FFA506:00000000:FFFFFFFF:Rapid Fire PL2
-:spinlbrj:00000000:FFA51B:00000050:FFFFFFFF:Always Using Normal Gun PL2:Machine Gun
-:spinlbrj:00010000:FF86E8:00000000:FFFFFFFF:Always Using Normal Gun PL2
-:spinlbrj:00000000:FFA51B:00000056:FFFFFFFF:Always Using Drum Clip PL2:High-Speed Machine Gun
-:spinlbrj:00010000:FF86E8:00000000:FFFFFFFF:Always Using Drum Clip PL2
-:spinlbrj:00000000:FFA51B:0000005C:FFFFFFFF:Always Using M Clip PL2:Low-Spread Shotgun
-:spinlbrj:00010000:FF86E8:00000011:FFFFFFFF:Always Using M Clip PL2
-:spinlbrj:00000000:FFA51B:00000062:FFFFFFFF:Always Using +P Clip PL2:Medium-Spread Shotgun
-:spinlbrj:00010000:FF86E8:00000011:FFFFFFFF:Always Using +P Clip PL2
-:spinlbrj:00000000:FFA51B:00000068:FFFFFFFF:Always Using +PM Clip PL2:High-Spread Shotgun
-:spinlbrj:00010000:FF86E8:00000011:FFFFFFFF:Always Using +PM Clip PL2
-:spinlbrj:00100000:FFA4FC:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4FC:00000201:FFFFFFFF:Spare Clip 1 Always M PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4FC:00000202:FFFFFFFF:Spare Clip 1 Always +P PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbrj:00100000:FFA4FC:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00000000:FF8F87:00000063:FFFFFFFF:Infinite Credits
+:spinlbrkj:00000000:FF9735:000000B4:FFFFFFFF:Infinite Time
+:spinlbrkj:00100000:FFA4C6:000003E7:FFFFFFFF:Infinite Energy PL1
+:spinlbrkj:00000000:FFA4C9:00000003:FFFFFFFF:Infinite Bombs PL1
+:spinlbrkj:00000000:FFA4D5:0000000F:FFFFFFFF:Infinite Ammo PL1
+:spinlbrkj:00000000:FFA4C5:00000004:FFFFFFFF:Invincibility PL1
+:spinlbrkj:00000000:FFA4D4:00000000:FFFFFFFF:Rapid Fire PL1
+:spinlbrkj:00000000:FFA4E9:00000050:FFFFFFFF:Always Using Normal Gun PL1:Machine Gun
+:spinlbrkj:00010000:FF86F0:00000000:FFFFFFFF:Always Using Normal Gun PL1
+:spinlbrkj:00000000:FFA4E9:00000056:FFFFFFFF:Always Using Drum Clip PL1:High-Speed Machine Gun
+:spinlbrkj:00010000:FF86F0:00000000:FFFFFFFF:Always Using Drum Clip PL1
+:spinlbrkj:00000000:FFA4E9:0000005C:FFFFFFFF:Always Using M Clip PL1:Low-Spread Shotgun
+:spinlbrkj:00010000:FF86F0:00000011:FFFFFFFF:Always Using M Clip PL1
+:spinlbrkj:00000000:FFA4E9:00000062:FFFFFFFF:Always Using +P Clip PL1:Medium-Spread Shotgun
+:spinlbrkj:00010000:FF86F0:00000011:FFFFFFFF:Always Using +P Clip PL1
+:spinlbrkj:00000000:FFA4E9:00000068:FFFFFFFF:Always Using +PM Clip PL1:High-Spread Shotgun
+:spinlbrkj:00010000:FF86F0:00000011:FFFFFFFF:Always Using +PM Clip PL1
+:spinlbrkj:00100000:FFA4CA:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4CA:00000201:FFFFFFFF:Spare Clip 1 Always M PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4CA:00000202:FFFFFFFF:Spare Clip 1 Always +P PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4CA:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4F8:000003E7:FFFFFFFF:Infinite Energy PL2
+:spinlbrkj:00000000:FFA4FB:00000003:FFFFFFFF:Infinite Bombs PL2
+:spinlbrkj:00000000:FFA507:0000000F:FFFFFFFF:Infinite Ammo PL2
+:spinlbrkj:00000000:FFA4F7:00000004:FFFFFFFF:Invincibility PL2
+:spinlbrkj:00000000:FFA506:00000000:FFFFFFFF:Rapid Fire PL2
+:spinlbrkj:00000000:FFA51B:00000050:FFFFFFFF:Always Using Normal Gun PL2:Machine Gun
+:spinlbrkj:00010000:FF86E8:00000000:FFFFFFFF:Always Using Normal Gun PL2
+:spinlbrkj:00000000:FFA51B:00000056:FFFFFFFF:Always Using Drum Clip PL2:High-Speed Machine Gun
+:spinlbrkj:00010000:FF86E8:00000000:FFFFFFFF:Always Using Drum Clip PL2
+:spinlbrkj:00000000:FFA51B:0000005C:FFFFFFFF:Always Using M Clip PL2:Low-Spread Shotgun
+:spinlbrkj:00010000:FF86E8:00000011:FFFFFFFF:Always Using M Clip PL2
+:spinlbrkj:00000000:FFA51B:00000062:FFFFFFFF:Always Using +P Clip PL2:Medium-Spread Shotgun
+:spinlbrkj:00010000:FF86E8:00000011:FFFFFFFF:Always Using +P Clip PL2
+:spinlbrkj:00000000:FFA51B:00000068:FFFFFFFF:Always Using +PM Clip PL2:High-Spread Shotgun
+:spinlbrkj:00010000:FF86E8:00000011:FFFFFFFF:Always Using +PM Clip PL2
+:spinlbrkj:00100000:FFA4FC:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4FC:00000201:FFFFFFFF:Spare Clip 1 Always M PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4FC:00000202:FFFFFFFF:Spare Clip 1 Always +P PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrkj:00100000:FFA4FC:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
 
 ; [ Spinal Breakers (World) ]
 :spinlbrk:00000000:FF8F87:00000063:FFFFFFFF:Infinite Credits
@@ -171417,46 +171417,46 @@
 :spinlbrk:00100000:FFA4FC:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
 
 ; [ Spinal Breakers (US) ]
-:spinlbru:00000000:FF8F87:00000063:FFFFFFFF:Infinite Credits
-:spinlbru:00000000:FF9735:000000B4:FFFFFFFF:Infinite Time
-:spinlbru:00100000:FFA4C6:000003E7:FFFFFFFF:Infinite Energy PL1
-:spinlbru:00000000:FFA4C9:00000003:FFFFFFFF:Infinite Bombs PL1
-:spinlbru:00000000:FFA4D5:0000000F:FFFFFFFF:Infinite Ammo PL1
-:spinlbru:00000000:FFA4C5:00000004:FFFFFFFF:Invincibility PL1
-:spinlbru:00000000:FFA4D4:00000000:FFFFFFFF:Rapid Fire PL1
-:spinlbru:00000000:FFA4E9:00000050:FFFFFFFF:Always Using Normal Gun PL1:Machine Gun
-:spinlbru:00010000:FF86F0:00000000:FFFFFFFF:Always Using Normal Gun PL1
-:spinlbru:00000000:FFA4E9:00000056:FFFFFFFF:Always Using Drum Clip PL1:High-Speed Machine Gun
-:spinlbru:00010000:FF86F0:00000000:FFFFFFFF:Always Using Drum Clip PL1
-:spinlbru:00000000:FFA4E9:0000005C:FFFFFFFF:Always Using M Clip PL1:Low-Spread Shotgun
-:spinlbru:00010000:FF86F0:00000011:FFFFFFFF:Always Using M Clip PL1
-:spinlbru:00000000:FFA4E9:00000062:FFFFFFFF:Always Using +P Clip PL1:Medium-Spread Shotgun
-:spinlbru:00010000:FF86F0:00000011:FFFFFFFF:Always Using +P Clip PL1
-:spinlbru:00000000:FFA4E9:00000068:FFFFFFFF:Always Using +PM Clip PL1:High-Spread Shotgun
-:spinlbru:00010000:FF86F0:00000011:FFFFFFFF:Always Using +PM Clip PL1
-:spinlbru:00100000:FFA4CA:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4CA:00000201:FFFFFFFF:Spare Clip 1 Always M PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4CA:00000202:FFFFFFFF:Spare Clip 1 Always +P PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4CA:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4F8:000003E7:FFFFFFFF:Infinite Energy PL2
-:spinlbru:00000000:FFA4FB:00000003:FFFFFFFF:Infinite Bombs PL2
-:spinlbru:00000000:FFA507:0000000F:FFFFFFFF:Infinite Ammo PL2
-:spinlbru:00000000:FFA4F7:00000004:FFFFFFFF:Invincibility PL2
-:spinlbru:00000000:FFA506:00000000:FFFFFFFF:Rapid Fire PL2
-:spinlbru:00000000:FFA51B:00000050:FFFFFFFF:Always Using Normal Gun PL2:Machine Gun
-:spinlbru:00010000:FF86E8:00000000:FFFFFFFF:Always Using Normal Gun PL2
-:spinlbru:00000000:FFA51B:00000056:FFFFFFFF:Always Using Drum Clip PL2:High-Speed Machine Gun
-:spinlbru:00010000:FF86E8:00000000:FFFFFFFF:Always Using Drum Clip PL2
-:spinlbru:00000000:FFA51B:0000005C:FFFFFFFF:Always Using M Clip PL2:Low-Spread Shotgun
-:spinlbru:00010000:FF86E8:00000011:FFFFFFFF:Always Using M Clip PL2
-:spinlbru:00000000:FFA51B:00000062:FFFFFFFF:Always Using +P Clip PL2:Medium-Spread Shotgun
-:spinlbru:00010000:FF86E8:00000011:FFFFFFFF:Always Using +P Clip PL2
-:spinlbru:00000000:FFA51B:00000068:FFFFFFFF:Always Using +PM Clip PL2:High-Spread Shotgun
-:spinlbru:00010000:FF86E8:00000011:FFFFFFFF:Always Using +PM Clip PL2
-:spinlbru:00100000:FFA4FC:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4FC:00000201:FFFFFFFF:Spare Clip 1 Always M PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4FC:00000202:FFFFFFFF:Spare Clip 1 Always +P PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
-:spinlbru:00100000:FFA4FC:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00000000:FF8F87:00000063:FFFFFFFF:Infinite Credits
+:spinlbrku:00000000:FF9735:000000B4:FFFFFFFF:Infinite Time
+:spinlbrku:00100000:FFA4C6:000003E7:FFFFFFFF:Infinite Energy PL1
+:spinlbrku:00000000:FFA4C9:00000003:FFFFFFFF:Infinite Bombs PL1
+:spinlbrku:00000000:FFA4D5:0000000F:FFFFFFFF:Infinite Ammo PL1
+:spinlbrku:00000000:FFA4C5:00000004:FFFFFFFF:Invincibility PL1
+:spinlbrku:00000000:FFA4D4:00000000:FFFFFFFF:Rapid Fire PL1
+:spinlbrku:00000000:FFA4E9:00000050:FFFFFFFF:Always Using Normal Gun PL1:Machine Gun
+:spinlbrku:00010000:FF86F0:00000000:FFFFFFFF:Always Using Normal Gun PL1
+:spinlbrku:00000000:FFA4E9:00000056:FFFFFFFF:Always Using Drum Clip PL1:High-Speed Machine Gun
+:spinlbrku:00010000:FF86F0:00000000:FFFFFFFF:Always Using Drum Clip PL1
+:spinlbrku:00000000:FFA4E9:0000005C:FFFFFFFF:Always Using M Clip PL1:Low-Spread Shotgun
+:spinlbrku:00010000:FF86F0:00000011:FFFFFFFF:Always Using M Clip PL1
+:spinlbrku:00000000:FFA4E9:00000062:FFFFFFFF:Always Using +P Clip PL1:Medium-Spread Shotgun
+:spinlbrku:00010000:FF86F0:00000011:FFFFFFFF:Always Using +P Clip PL1
+:spinlbrku:00000000:FFA4E9:00000068:FFFFFFFF:Always Using +PM Clip PL1:High-Spread Shotgun
+:spinlbrku:00010000:FF86F0:00000011:FFFFFFFF:Always Using +PM Clip PL1
+:spinlbrku:00100000:FFA4CA:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4CA:00000201:FFFFFFFF:Spare Clip 1 Always M PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4CA:00000202:FFFFFFFF:Spare Clip 1 Always +P PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4CA:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL1:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4F8:000003E7:FFFFFFFF:Infinite Energy PL2
+:spinlbrku:00000000:FFA4FB:00000003:FFFFFFFF:Infinite Bombs PL2
+:spinlbrku:00000000:FFA507:0000000F:FFFFFFFF:Infinite Ammo PL2
+:spinlbrku:00000000:FFA4F7:00000004:FFFFFFFF:Invincibility PL2
+:spinlbrku:00000000:FFA506:00000000:FFFFFFFF:Rapid Fire PL2
+:spinlbrku:00000000:FFA51B:00000050:FFFFFFFF:Always Using Normal Gun PL2:Machine Gun
+:spinlbrku:00010000:FF86E8:00000000:FFFFFFFF:Always Using Normal Gun PL2
+:spinlbrku:00000000:FFA51B:00000056:FFFFFFFF:Always Using Drum Clip PL2:High-Speed Machine Gun
+:spinlbrku:00010000:FF86E8:00000000:FFFFFFFF:Always Using Drum Clip PL2
+:spinlbrku:00000000:FFA51B:0000005C:FFFFFFFF:Always Using M Clip PL2:Low-Spread Shotgun
+:spinlbrku:00010000:FF86E8:00000011:FFFFFFFF:Always Using M Clip PL2
+:spinlbrku:00000000:FFA51B:00000062:FFFFFFFF:Always Using +P Clip PL2:Medium-Spread Shotgun
+:spinlbrku:00010000:FF86E8:00000011:FFFFFFFF:Always Using +P Clip PL2
+:spinlbrku:00000000:FFA51B:00000068:FFFFFFFF:Always Using +PM Clip PL2:High-Spread Shotgun
+:spinlbrku:00010000:FF86E8:00000011:FFFFFFFF:Always Using +PM Clip PL2
+:spinlbrku:00100000:FFA4FC:00000200:FFFFFFFF:Spare Clip 1 Always Drum PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4FC:00000201:FFFFFFFF:Spare Clip 1 Always M PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4FC:00000202:FFFFFFFF:Spare Clip 1 Always +P PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
+:spinlbrku:00100000:FFA4FC:00000203:FFFFFFFF:Spare Clip 1 Always +PM PL2:This gives you 2 while the code is on. When you run out of ammo, you'll see the ammo type icon
 
 ; [ Spin Master / Miracle Adventure ]
 :spinmast:00000000:105015:00000003:FFFFFFFF:Infinite Lives PL1:F6 at the end of game
@@ -204441,7 +204441,7 @@
 ;spf2t=spf2ta=spf2xj
 ;spiders=spiders2~spinner
 ;spidman~=spidmanu
-;spinlbrj=spinlbrk=spinlbru
+;spinlbrkj=spinlbrk=spinlbrku
 ;splatterj=splatter=splatter2
 ;spool3=spool3i
 ;sprcros2=sprcrs2a
