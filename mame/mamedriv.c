@@ -5514,8 +5514,8 @@ const game_driver * const drivers[] =
 	DRIVER( tempcax )	/* (hack) */
 	DRIVER( spacduel )	/* 136006           (c) 1980 */
 	DRIVER( gravitar )	/* 136010           (c) 1982 */
-	DRIVER( gravitr2 )	/* 136010           (c) 1982 */
-	DRIVER( gravp )		/* (proto)          (c) 1982 */
+	DRIVER( gravitar2 )	/* 136010           (c) 1982 */
+	DRIVER( gravitar1 )	/* (proto)          (c) 1982 */
 	DRIVER( lunarbat )	/* (proto)          (c) 1982 */
 	DRIVER( lunarba1 )	/* (proto)          (c) 1982 */
 	DRIVER( quantum )	/* 136016           (c) 1982 */	/* made by Gencomp */
