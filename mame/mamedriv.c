@@ -100,7 +100,7 @@ const game_driver * const drivers[] =
 	DRIVER( theglobp )	/* (c) 1983 Epos Corporation */
 	DRIVER( sprglobp )	/* (c) 1983 Epos Corporation */
 	DRIVER( sprglbpg )	/* German bootleg */
-	DRIVER( beastf )	/* (c) 1984 Epos Corporation */
+	DRIVER( beastfp )	/* (c) 1984 Epos Corporation */
 	DRIVER( rocktrv2 )	/* (c) 1986 Triumph Software Inc */
 	DRIVER( bigbucks )	/* (c) 1986 Dynasoft Inc. */
 	DRIVER( mschamps )	/* hack */
