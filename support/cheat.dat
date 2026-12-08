@@ -7663,6 +7663,11 @@
 :safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
 :safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
 
+; [ Saru-Kani-Hamu-Zou (Japan) ]
+:sarukani:00000022:06017241:000000C8:FFFFFFFF:Infinite Time [SOLO MODE]
+:sarukani:00000000:06027C5B:00000003:FFFFFFFF:Infinite Lives PL1
+:sarukani:00000000:06027C5F:00000003:FFFFFFFF:Infinite Lives PL2
+
 ; [ Sauro (set 1) ]
 :sauro:00000000:E207:0000005A:FFFFFFFF:Invincibility
 :sauro:00000000:E6A7:00000003:FFFFFFFF:Infinite Lives
@@ -150380,11 +150385,6 @@
 :sarge:00000000:E173:00000006:FFFFFFFF:Invincible Tank PL1
 :sarge:00000000:E174:00000006:FFFFFFFF:Invincible Copter PL1
 
-; [ Saru-Kani-Hamu-Zou (Japan) ]
-:sarukani:00000022:06017241:000000C8:FFFFFFFF:Infinite Time [SOLO MODE]
-:sarukani:00000000:06027C5B:00000003:FFFFFFFF:Infinite Lives PL1
-:sarukani:00000000:06027C5F:00000003:FFFFFFFF:Infinite Lives PL2
-
 ; [ Taisen Tanto-R Sashissu!! (J 980216 V1.000) ]
 :sasissu:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :sasissu:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -190332,7 +190332,7 @@
 :vball2pj:00000101:0057:00000006:FFFFFFFF:Select Score PL2
 :vball2pj:00000000:0057:00000000:FFFFFFFF:Score always = 0 PL2
 
-; [ VS Block Breaker (Asia) ]
+; [ VS Block Breaker (Europe) ]
 :vblokbrk:00000022:6017241:000000C8:FFFFFFFF:Infinite Time [SOLO MODE]
 :vblokbrk:00000000:6027C5B:00000003:FFFFFFFF:Infinite Lives PL1
 :vblokbrk:00000000:6027C5F:00000003:FFFFFFFF:Infinite Lives PL2
@@ -204420,7 +204420,7 @@
 ;samsho5=samsho5b=samsho5h~=(samsh5sp=samsh5sph=samsh5spho) {character name differences, still to be corrected though}
 ;samuraia=sngkace
 ;sandscrpb=sandscrp
-;sarukani=vblokbrk
+;sarukani=vblokbrk=vblokbrka
 ;satansat=zarzon
 ;sbasketb=sbasketo=sbasketu
 ;sbdk~superbik
