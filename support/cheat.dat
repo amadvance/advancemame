@@ -95467,7 +95467,7 @@
 :legendos:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :legendos:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Legion (ver 2.03) ]
+; [ Legion - Spinner-87 (World ver 2.03) ]
 :legion:20800000:00D9E4:0000004E:FFFFFFFF:Invincibility
 :legion:20810000:00D9E5:00000075:FFFFFFFF:Invincibility (2/2)
 :legion:00000000:062CE4:00000006:FFFFFFFF:Infinite Lives PL1
@@ -95496,22 +95496,22 @@
 :legionnau:00000000:1097DE:00000038:FFFFFFFF:Infinite Energy PL1
 :legionnau:00000000:10984E:00000038:FFFFFFFF:Infinite Energy PL2
 
-; [ Legion (ver 1.05) ]
-:legiono:20800000:00D81C:0000004E:FFFFFFFF:Invincibility
-:legiono:20810000:00D81D:00000075:FFFFFFFF:Invincibility (2/2)
-:legiono:00000000:062CE4:00000006:FFFFFFFF:Infinite Lives PL1
-:legiono:00000000:062CE9:00000003:FFFFFFFF:Infinite Bombs PL1
-:legiono:00100000:061644:00000302:FFFFFFFF:Always Have Speed Up PL1
-:legiono:00110000:062D04:00000002:FFFFFFFF:Always Have Speed Up PL1 (2/2)
-:legiono:00100000:062CDA:00000002:FFFFFFFF:Always Have Laser PL1
-:legiono:00000010:062CD8:00000000:00000001:Rapid Fire PL1:Turn it OFF on name entry screen
-:legiono:00000000:062D16:00000006:FFFFFFFF:Infinite Lives PL2
-:legiono:00000000:062D1B:00000003:FFFFFFFF:Infinite Bombs PL2
-:legiono:00100000:061684:00000302:FFFFFFFF:Always Have Speed Up PL2
-:legiono:00110000:062D36:00000002:FFFFFFFF:Always Have Speed Up PL2 (2/2)
-:legiono:00100000:062D0C:00000002:FFFFFFFF:Always Have Laser PL2
-:legiono:00000010:062D0A:00000000:00000001:Rapid Fire PL2:Turn it OFF on name entry screen
-:legiono:20900000:0001B6:00000002:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
+; [ Chouji Meikyuu Legion (Japan ver 1.05, bootleg set 1) ]
+:legionjb:20800000:00D81C:0000004E:FFFFFFFF:Invincibility
+:legionjb:20810000:00D81D:00000075:FFFFFFFF:Invincibility (2/2)
+:legionjb:00000000:062CE4:00000006:FFFFFFFF:Infinite Lives PL1
+:legionjb:00000000:062CE9:00000003:FFFFFFFF:Infinite Bombs PL1
+:legionjb:00100000:061644:00000302:FFFFFFFF:Always Have Speed Up PL1
+:legionjb:00110000:062D04:00000002:FFFFFFFF:Always Have Speed Up PL1 (2/2)
+:legionjb:00100000:062CDA:00000002:FFFFFFFF:Always Have Laser PL1
+:legionjb:00000010:062CD8:00000000:00000001:Rapid Fire PL1:Turn it OFF on name entry screen
+:legionjb:00000000:062D16:00000006:FFFFFFFF:Infinite Lives PL2
+:legionjb:00000000:062D1B:00000003:FFFFFFFF:Infinite Bombs PL2
+:legionjb:00100000:061684:00000302:FFFFFFFF:Always Have Speed Up PL2
+:legionjb:00110000:062D36:00000002:FFFFFFFF:Always Have Speed Up PL2 (2/2)
+:legionjb:00100000:062D0C:00000002:FFFFFFFF:Always Have Laser PL2
+:legionjb:00000010:062D0A:00000000:00000001:Rapid Fire PL2:Turn it OFF on name entry screen
+:legionjb:20900000:0001B6:00000002:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Koukuu Kihei Monogatari - The Legend of Air Cavalry (Japan) ]
 :legofair:00000000:E45E:00000099:FFFFFFFF:Infinite Credits
@@ -204040,7 +204040,7 @@
 ;le2=le2u~le2j  {le2j untested as bad dump}
 ;leaguemn=nbbatman=nbbatmanu
 ;ledstorm=madgear=madgearj
-;legion=legiono
+;legion=legionjb
 ;legionna=legionnau
 ;leprechn=leprechna=potogold~=piratetr
 ;lethalth=thndblst
