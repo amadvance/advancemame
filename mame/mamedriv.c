@@ -154,9 +154,9 @@ const game_driver * const drivers[] =
 	DRIVER( sbhoei )
 	DRIVER( 119 )
 	DRIVER( galaxian )	/* (c) Namco */
-	DRIVER( galaxiaj )	/* (c) Namco */
-	DRIVER( galmidw )	/* (c) Midway */
-	DRIVER( galmidwo )	/* (c) Midway */
+	DRIVER( galaxiana )	/* (c) Namco */
+	DRIVER( galaxianm )	/* (c) Midway */
+	DRIVER( galaxianmo )	/* (c) Midway */
 	DRIVER( superg )	/* hack */
 	DRIVER( galapx )	/* hack */
 	DRIVER( moonaln )	/* [Nichibutsu] (Karateco license) or hack */
