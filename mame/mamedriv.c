@@ -4791,6 +4791,7 @@ const game_driver * const drivers[] =
 	DRIVER( fghthstu )	/* MBF (c) 1993 Data East Corporation (US) */
 	DRIVER( fghthsta )	/* MBF (c) 1993 Data East Corporation (US) */
 	DRIVER( hvysmsh )	/* MBG */
+	DRIVER( hvysmshj )	/* MBG */
 	DRIVER( nslasher )	/* MBH (c) 1993 Data East Corporation */
 	DRIVER( nslashej )	/* MBH (c) 1993 Data East Corporation (Japan) */
 	DRIVER( nslashes )	/* MBH (c) 1993 Data East Corporation (Japan) */
