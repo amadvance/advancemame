@@ -2954,6 +2954,51 @@
 :galivan3:00010000:E231:00000000:00000010:Rapid Fire (3/4)
 :galivan3:00010000:E231:00000000:00000020:Rapid Fire (4/4)
 
+; [ The Real Ghostbusters (US 2 Players, revision 2) ]
+:ghostb:00000000:006E:00000059:FFFFFFFF:Infinite Time
+:ghostb:00000000:0238:00000001:FFFFFFFF:Always have Slimer
+:ghostb:00000001:0238:00000001:FFFFFFFF:Get Slimer Now!
+:ghostb:00000000:010F:00000003:FFFFFFFF:Infinite Lives PL1
+:ghostb:00000000:0110:00000002:FFFFFFFF:Infinite Energy PL1
+:ghostb:00010000:0111:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
+:ghostb:00000000:0105:0000001F:FFFFFFFF:Invincibility PL1
+:ghostb:00000000:0121:00000008:FFFFFFFF:Always have maximum ghosts  PL1
+:ghostb:00010000:0122:00000099:FFFFFFFF:Always have maximum ghosts  PL1 (2/2)
+:ghostb:00000000:010C:00000003:FFFFFFFF:Maximum Shot Power PL1
+:ghostb:00000000:014F:00000003:FFFFFFFF:Infinite Lives PL2
+:ghostb:00000000:0150:00000002:FFFFFFFF:Infinite Energy PL2
+:ghostb:00010000:0151:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
+:ghostb:00000000:0145:0000001F:FFFFFFFF:Invincibility PL2
+:ghostb:00000000:0161:00000008:FFFFFFFF:Always have maximum ghosts  PL2
+:ghostb:00010000:0162:00000099:FFFFFFFF:Always have maximum ghosts  PL2 (2/2)
+:ghostb:00000000:014C:00000003:FFFFFFFF:Maximum Shot Power PL2
+
+; [ The Real Ghostbusters (US 3 Players, revision 3B?) ]
+:ghostb3:00000000:006E:00000059:FFFFFFFF:Infinite Time
+:ghostb3:00000000:0238:00000001:FFFFFFFF:Always have Slimer
+:ghostb3:00000001:0238:00000001:FFFFFFFF:Get Slimer Now!
+:ghostb3:00000000:010F:00000003:FFFFFFFF:Infinite Lives PL1
+:ghostb3:00000000:0110:00000002:FFFFFFFF:Infinite Energy PL1
+:ghostb3:00010000:0111:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
+:ghostb3:00000000:0105:0000001F:FFFFFFFF:Invincibility PL1
+:ghostb3:00000000:0121:00000008:FFFFFFFF:Always have maximum ghosts  PL1
+:ghostb3:00010000:0122:00000099:FFFFFFFF:Always have maximum ghosts  PL1 (2/2)
+:ghostb3:00000000:010C:00000003:FFFFFFFF:Maximum Shot Power PL1
+:ghostb3:00000000:014F:00000003:FFFFFFFF:Infinite Lives PL2
+:ghostb3:00000000:0150:00000002:FFFFFFFF:Infinite Energy PL2
+:ghostb3:00010000:0151:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
+:ghostb3:00000000:0145:0000001F:FFFFFFFF:Invincibility PL2
+:ghostb3:00000000:014C:00000003:FFFFFFFF:Maximum Shot Power PL2
+:ghostb3:00000000:0161:00000008:FFFFFFFF:Always have maximum ghosts  PL2
+:ghostb3:00010000:0162:00000099:FFFFFFFF:Always have maximum ghosts  PL2 (2/2)
+:ghostb3:00000000:018F:00000003:FFFFFFFF:Infinite Lives PL3
+:ghostb3:00000000:0190:00000002:FFFFFFFF:Infinite Energy PL3
+:ghostb3:00010000:0191:00000000:FFFFFFFF:Infinite Energy PL3 (2/2)
+:ghostb3:00000000:0185:0000001F:FFFFFFFF:Invincibility PL3
+:ghostb3:00000000:01A1:00000008:FFFFFFFF:Always have maximum ghosts  PL3
+:ghostb3:00010000:01A2:00000099:FFFFFFFF:Always have maximum ghosts  PL3 (2/2)
+:ghostb3:00000000:018C:00000003:FFFFFFFF:Maximum Shot Power PL3
+
 ; [ Gigandes ]
 :gigandes:00000000:F0001F:00000063:FFFFFFFF:Infinite Credits
 :gigandes:00000000:F00B67:000000A0:FFFFFFFF:Invincibility "ON":To be used when you blink
@@ -52287,51 +52332,6 @@
 :ghoshunt:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :ghoshunt:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :ghoshunt:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Real Ghostbusters, The (US 2 Players) ]
-:ghostb:00000000:006E:00000059:FFFFFFFF:Infinite Time
-:ghostb:00000000:0238:00000001:FFFFFFFF:Always have Slimer
-:ghostb:00000001:0238:00000001:FFFFFFFF:Get Slimer Now!
-:ghostb:00000000:010F:00000003:FFFFFFFF:Infinite Lives PL1
-:ghostb:00000000:0110:00000002:FFFFFFFF:Infinite Energy PL1
-:ghostb:00010000:0111:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:ghostb:00000000:0105:0000001F:FFFFFFFF:Invincibility PL1
-:ghostb:00000000:0121:00000008:FFFFFFFF:Always have maximum ghosts  PL1
-:ghostb:00010000:0122:00000099:FFFFFFFF:Always have maximum ghosts  PL1 (2/2)
-:ghostb:00000000:010C:00000003:FFFFFFFF:Maximum Shot Power PL1
-:ghostb:00000000:014F:00000003:FFFFFFFF:Infinite Lives PL2
-:ghostb:00000000:0150:00000002:FFFFFFFF:Infinite Energy PL2
-:ghostb:00010000:0151:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:ghostb:00000000:0145:0000001F:FFFFFFFF:Invincibility PL2
-:ghostb:00000000:0161:00000008:FFFFFFFF:Always have maximum ghosts  PL2
-:ghostb:00010000:0162:00000099:FFFFFFFF:Always have maximum ghosts  PL2 (2/2)
-:ghostb:00000000:014C:00000003:FFFFFFFF:Maximum Shot Power PL2
-
-; [ Real Ghostbusters, The (US 3 Players) ]
-:ghostb3:00000000:006E:00000059:FFFFFFFF:Infinite Time
-:ghostb3:00000000:0238:00000001:FFFFFFFF:Always have Slimer
-:ghostb3:00000001:0238:00000001:FFFFFFFF:Get Slimer Now!
-:ghostb3:00000000:010F:00000003:FFFFFFFF:Infinite Lives PL1
-:ghostb3:00000000:0110:00000002:FFFFFFFF:Infinite Energy PL1
-:ghostb3:00010000:0111:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:ghostb3:00000000:0105:0000001F:FFFFFFFF:Invincibility PL1
-:ghostb3:00000000:0121:00000008:FFFFFFFF:Always have maximum ghosts  PL1
-:ghostb3:00010000:0122:00000099:FFFFFFFF:Always have maximum ghosts  PL1 (2/2)
-:ghostb3:00000000:010C:00000003:FFFFFFFF:Maximum Shot Power PL1
-:ghostb3:00000000:014F:00000003:FFFFFFFF:Infinite Lives PL2
-:ghostb3:00000000:0150:00000002:FFFFFFFF:Infinite Energy PL2
-:ghostb3:00010000:0151:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:ghostb3:00000000:0145:0000001F:FFFFFFFF:Invincibility PL2
-:ghostb3:00000000:014C:00000003:FFFFFFFF:Maximum Shot Power PL2
-:ghostb3:00000000:0161:00000008:FFFFFFFF:Always have maximum ghosts  PL2
-:ghostb3:00010000:0162:00000099:FFFFFFFF:Always have maximum ghosts  PL2 (2/2)
-:ghostb3:00000000:018F:00000003:FFFFFFFF:Infinite Lives PL3
-:ghostb3:00000000:0190:00000002:FFFFFFFF:Infinite Energy PL3
-:ghostb3:00010000:0191:00000000:FFFFFFFF:Infinite Energy PL3 (2/2)
-:ghostb3:00000000:0185:0000001F:FFFFFFFF:Invincibility PL3
-:ghostb3:00000000:01A1:00000008:FFFFFFFF:Always have maximum ghosts  PL3
-:ghostb3:00010000:01A2:00000099:FFFFFFFF:Always have maximum ghosts  PL3 (2/2)
-:ghostb3:00000000:018C:00000003:FFFFFFFF:Maximum Shot Power PL3
 
 ; [ Ghostlop (prototype) ]
 :ghostlop:00000000:10C847:00000009:FFFFFFFF:Infinite Time
@@ -204102,7 +204102,7 @@
 ;getstar=getstarb=getstarj=gtstarba
 ;gforce2=gforce2j
 ;ggreats2=opengolf2=opengolf
-;ghostb~ghostb3~meikyuh
+;ghostb~ghostb2a~ghostb3~meikyuh
 ;gigandes=gigandesa (credits only the same other offset by 8)
 ;gigasb=oigas~gigasm2b
 ;gigawing=gwinga=gwingj
