@@ -808,7 +808,7 @@ ROM_START( mchampdx )
 	ROM_LOAD16_WORD( "eeprom", 0x0000, 0x0080, CRC(646b2f53) SHA1(f6673f68084b63a69c612a03c58f57435d5a9496) )
 ROM_END
 
-ROM_START( mchampda )
+ROM_START( mchampdxa )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )		/* 68000 Code */
 	ROM_LOAD16_BYTE( "esd2.cu02", 0x000000, 0x040000, CRC(4cca802c) SHA1(5e6e81febbb56b7c4630b530e546e7ab59c6c6c1) )
 	ROM_LOAD16_BYTE( "esd1.cu03", 0x000001, 0x040000, CRC(0af1cd0a) SHA1(d2befcb596d83d523317d17b4c1c71f99de0d33e) )
@@ -1134,7 +1134,7 @@ GAME( 1998, multchmpk, multchmp, multchmp, multchmp, 0, ROT0, "ESD",  "Multi Cha
 
 /* ESD 08-26-1999 */
 GAME( 2000, mchampdx, 0,        mchampdx, hedpanic, 0, ROT0, "ESD",  "Multi Champ Deluxe (ver. 0106, 06/01/2000)", 0 )
-GAME( 1999, mchampda, mchampdx, mchampdx, hedpanic, 0, ROT0, "ESD",  "Multi Champ Deluxe (ver. 1126, 26/11/1999)", 0 )
+GAME( 1999, mchampdxa, mchampdx, mchampdx, hedpanic, 0, ROT0, "ESD",  "Multi Champ Deluxe (ver. 1126, 26/11/1999)", 0 )
 GAME( 2000, hedpanic, 0,        hedpanic, hedpanic, 0, ROT0, "ESD / Fuuki", "Head Panic (ver. 0117, 17/01/2000)", 0 ) /* 15/03/2000 ? */
 GAME( 2000, hedpanicf, hedpanic, hedpanic, hedpanic, 0, ROT0, "ESD / Fuuki", "Head Panic (ver. 0315, 15/03/2000)", 0 ) /* 15/03/2000 ? */
 

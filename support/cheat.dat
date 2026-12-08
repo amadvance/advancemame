@@ -98564,22 +98564,22 @@
 :mcatadvj:00010011:101009:00000001:00000109:Select Starting Level Now! (2/2):Part 2 pokes the credit counter with 1 if it = 0, for user friendliness
 
 ; [ Multi Champ Deluxe (ver. 1126, 26/11/1999) ]
-:mchampda:00000000:20A8C3:00000063:FFFFFFFF:Infinite Credits
-:mchampda:60000000:000000:00000000:00000000:"Columns" game
-:mchampda:00000000:203F90:00000004:FFFFFFFF:Infinite Helps PL1
-:mchampda:00000000:203F6C:00000004:FFFFFFFF:Infinite Helps PL2
-:mchampda:60000000:000000:00000000:00000000:"Pang" Game
-:mchampda:00100000:2030CA:000003E7:FFFFFFFF:Infinite Time
-:mchampda:60000000:000000:00000000:00000000:"Solitaire" Game
-:mchampda:00000000:2030BE:00000000:FFFFFFFF:Infinite Time
-:mchampda:60000000:000000:00000000:00000000:"Shanghai" Game
-:mchampda:00000000:2030BE:00000000:FFFFFFFF:Infinite Time
-:mchampda:00000000:200019:00000003:FFFFFFFF:Infinite Helps PL1
-:mchampda:00000000:20001A:00000003:FFFFFFFF:Infinite Helps PL2
-:mchampda:60000000:000000:00000000:00000000:"Pac-Man" Game
-:mchampda:00000001:2030CF:00000001:FFFFFFFF:Get One Pill to Finish this Round Now!
-:mchampda:60000000:000000:00000000:00000000:"Tetris" Game
-:mchampda:00000001:2019A9:00000000:FFFFFFFF:Finish this Round Now! [SOLO]
+:mchampdxa:00000000:20A8C3:00000063:FFFFFFFF:Infinite Credits
+:mchampdxa:60000000:000000:00000000:00000000:"Columns" game
+:mchampdxa:00000000:203F90:00000004:FFFFFFFF:Infinite Helps PL1
+:mchampdxa:00000000:203F6C:00000004:FFFFFFFF:Infinite Helps PL2
+:mchampdxa:60000000:000000:00000000:00000000:"Pang" Game
+:mchampdxa:00100000:2030CA:000003E7:FFFFFFFF:Infinite Time
+:mchampdxa:60000000:000000:00000000:00000000:"Solitaire" Game
+:mchampdxa:00000000:2030BE:00000000:FFFFFFFF:Infinite Time
+:mchampdxa:60000000:000000:00000000:00000000:"Shanghai" Game
+:mchampdxa:00000000:2030BE:00000000:FFFFFFFF:Infinite Time
+:mchampdxa:00000000:200019:00000003:FFFFFFFF:Infinite Helps PL1
+:mchampdxa:00000000:20001A:00000003:FFFFFFFF:Infinite Helps PL2
+:mchampdxa:60000000:000000:00000000:00000000:"Pac-Man" Game
+:mchampdxa:00000001:2030CF:00000001:FFFFFFFF:Get One Pill to Finish this Round Now!
+:mchampdxa:60000000:000000:00000000:00000000:"Tetris" Game
+:mchampdxa:00000001:2019A9:00000000:FFFFFFFF:Finish this Round Now! [SOLO]
 
 ; [ Multi Champ Deluxe (ver. 0106, 06/01/2000) ]
 :mchampdx:00000000:20A8C3:00000063:FFFFFFFF:Infinite Credits
@@ -204081,7 +204081,7 @@
 ;mayumi~=mjkjidai
 ;mazerbla=mzrblzra     (unchecked relationship)
 ;mbomberj=slammast~(mbombrd=mbombrdj)
-;mchampda~=mchampdx
+;mchampdxa~=mchampdx
 ;mechatt=mechattu
 ;megab=megabj
 ;megaforc=megaforcu=starforc=starforce
