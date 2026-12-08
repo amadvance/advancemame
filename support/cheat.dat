@@ -2244,6 +2244,17 @@
 :brkthruj:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
 :brkthruj:00000000:0419:00000000:00000001:Rapid Fire
 
+; [ Butasan - Pig's & Bomber's (Japan, English) ]
+:butasan:00000000:E018:00000099:FFFFFFFF:Infinite Credits
+:butasan:00000000:E18D:00000059:FFFFFFFF:Infinite Time
+:butasan:00010000:E18E:00000099:FFFFFFFF:Infinite Time (2/3)
+:butasan:00010000:E18C:00000099:FFFFFFFF:Infinite Time (3/3)
+:butasan:00000000:E26F:00000099:FFFFFFFF:Infinite Gas Time
+:butasan:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:butasan:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:butasan:00000000:E220:00000008:FFFFFFFF:Infinite Lives PL1
+:butasan:00000000:E320:00000008:FFFFFFFF:Infinite Lives PL2
+
 ; [ Battlezone (rev 2) ]
 :bzone:00000020:000E:000000FF:FFFFFFFF:Infinite Credits
 :bzone:00000000:00CC:00000006:FFFFFFFF:Infinite Lives
@@ -20118,17 +20129,6 @@
 :burningfh:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
 :burningfh:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :burningfh:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
-; [ Butasan (Japan) ]
-:butasan:00000000:E018:00000099:FFFFFFFF:Infinite Credits
-:butasan:00000000:E18D:00000059:FFFFFFFF:Infinite Time
-:butasan:00010000:E18E:00000099:FFFFFFFF:Infinite Time (2/3)
-:butasan:00010000:E18C:00000099:FFFFFFFF:Infinite Time (3/3)
-:butasan:00000000:E26F:00000099:FFFFFFFF:Infinite Gas Time
-:butasan:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:butasan:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:butasan:00000000:E220:00000008:FFFFFFFF:Infinite Lives PL1
-:butasan:00000000:E320:00000008:FFFFFFFF:Infinite Lives PL2
 
 ; [ Boardwalk Casino ]
 :bwcasino:00700000:4C2D:99999999:FFFFFFFF:Infinite Max. Points PL1
