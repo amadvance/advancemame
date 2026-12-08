@@ -192259,7 +192259,7 @@
 :viofightu:00000000:A002B7:00000016:FFFFFFFF:Always have Maximum Power PL2
 :viofightu:00000000:A002B7:00000000:FFFFFFFF:Always have No Power PL2
 
-; [ Violent Storm (ver EAB) ]
+; [ Violent Storm (ver EAC) ]
 :viostorm:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
 :viostorm:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
 :viostorm:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
@@ -192268,28 +192268,28 @@
 :viostorm:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
 
 ; [ Violent Storm (ver AAC) ]
-:viostrma:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
-:viostrma:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
-:viostrma:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
-:viostrma:00000000:211163:00000060:FFFFFFFF:Infinite Energy PL2
-:viostrma:00000000:20090C:0000000A:FFFFFFFF:Infinite Lives PL3
-:viostrma:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
+:viostorma:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
+:viostorma:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
+:viostorma:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
+:viostorma:00000000:211163:00000060:FFFFFFFF:Infinite Energy PL2
+:viostorma:00000000:20090C:0000000A:FFFFFFFF:Infinite Lives PL3
+:viostorma:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
 
 ; [ Violent Storm (ver JAC) ]
-:viostrmj:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
-:viostrmj:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
-:viostrmj:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
-:viostrmj:00000000:211163:00000060:FFFFFFFF:Infinite Energy PL2
-:viostrmj:00000000:20090C:0000000A:FFFFFFFF:Infinite Lives PL3
-:viostrmj:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
+:viostormj:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
+:viostormj:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
+:viostormj:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
+:viostormj:00000000:211163:00000060:FFFFFFFF:Infinite Energy PL2
+:viostormj:00000000:20090C:0000000A:FFFFFFFF:Infinite Lives PL3
+:viostormj:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
 
 ; [ Violent Storm (ver UAB) ]
-:viostrmu:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
-:viostrmu:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
-:viostrmu:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
-:viostrmu:00000000:211163:00000060:FFFFFFFF:Infinite Energy PL2
-:viostrmu:00000000:20090C:0000000A:FFFFFFFF:Infinite Lives PL3
-:viostrmu:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
+:viostormub:00000000:20080C:0000000A:FFFFFFFF:Infinite Lives PL1
+:viostormub:00000000:211063:00000060:FFFFFFFF:Infinite Energy PL1
+:viostormub:00000000:20088C:0000000A:FFFFFFFF:Infinite Lives PL2
+:viostormub:00000000:211163:00000060:FFFFFFFF:Infinite Energy PL2
+:viostormub:00000000:20090C:0000000A:FFFFFFFF:Infinite Lives PL3
+:viostormub:00000000:211263:00000060:FFFFFFFF:Infinite Energy PL3
 
 ; [ Vip Club - Maru-hi Ippatsu Kaihou [BET] (Japan 880310) ]
 :vipclub:60000000:0000:00000000:00000000:[ The winning hand cheat must be      ]
@@ -204833,7 +204833,7 @@
 ;vimana=vimanaj=vimanan
 ;vindctr2r1=vindctr2r2=vindctr2~(vindice3=vindice4=vindict1=vindict2=vindict4=vindicte=vindictg=vindictr)
 ;viofight=viofightu
-;viostorm=viostrma=viostrmj=viostrmu
+;viostorm=viostormeb=viostorma=viostormj=viostormub
 ;viprp1=viprp1s~=(viprp1oj=viprp1ot)
 ;vliner=vliner54  (unchecked relationship)
 ;vmetal=vmetaln
