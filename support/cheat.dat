@@ -183929,7 +183929,7 @@
 ; [ Tickee Tickats ]
 :tickee:00000000:00068081:00000039:FFFFFFFF:Infinite Time
 
-; [ Tiger Heli (US) ]
+; [ Tiger-Heli (US) ]
 :tigerh:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
 :tigerh:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
 :tigerh:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
@@ -183949,17 +183949,17 @@
 :tigerh2:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
 :tigerh2:00000000:C263:00000018:FFFFFFFF:Rapid Fire
 
-; [ Tiger Heli (bootleg set 1) ]
-:tigerhb1:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
-:tigerhb1:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
-:tigerhb1:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
-:tigerhb1:20800000:187E:00000086:FFFFFFFF:Invincibility - Left Bomb
-:tigerhb1:20800000:18A8:00000086:FFFFFFFF:Invincibility - Right Bomb
-:tigerhb1:20800000:18FC:00000018:FFFFFFFF:Invincibility - Left Heli
-:tigerhb1:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
-:tigerhb1:00000000:C263:00000018:FFFFFFFF:Rapid Fire
+; [ Tiger-Heli (bootleg set 3) ]
+:tigerhb3:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
+:tigerhb3:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
+:tigerhb3:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
+:tigerhb3:20800000:187E:00000086:FFFFFFFF:Invincibility - Left Bomb
+:tigerhb3:20800000:18A8:00000086:FFFFFFFF:Invincibility - Right Bomb
+:tigerhb3:20800000:18FC:00000018:FFFFFFFF:Invincibility - Left Heli
+:tigerhb3:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
+:tigerhb3:00000000:C263:00000018:FFFFFFFF:Rapid Fire
 
-; [ Tiger Heli (bootleg set 2) ]
+; [ Tiger-Heli (bootleg set 2) ]
 :tigerhb2:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
 :tigerhb2:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
 :tigerhb2:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
@@ -183969,7 +183969,7 @@
 :tigerhb2:20800000:1912:000000C9:FFFFFFFF:Invincibility - Right Heli
 :tigerhb2:00000000:C263:00000018:FFFFFFFF:Rapid Fire
 
-; [ Tiger Heli (Japan set 2) ]
+; [ Tiger-Heli (Japan) ]
 :tigerhj:00000000:C22A:00000005:FFFFFFFF:Infinite Lives
 :tigerhj:00000000:C221:00000002:FFFFFFFF:Infinite Bombs
 :tigerhj:20800000:18F3:00000086:FFFFFFFF:Invincibility - Heli
@@ -204517,7 +204517,7 @@
 ;thundfoxj=thundfoxu=thundfox
 ;thndrbld1=thndrbld
 ;thndrx2=thndrx2j=thndrx2a
-;tigerh=tigerh2=tigerhb1=tigerhb2=tigerhj
+;tigerh=tigerh2=tigerhb3=tigerhb2=tigerhj
 ;tigeroad=tigeroadu=tigerodb=toramich
 ;timecris=timecrsa
 ;timekill131=timekill
