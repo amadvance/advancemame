@@ -1333,6 +1333,7 @@ tetris:  ;******tetris (Japan, System 16A, FD1094 317-0093)
 
 ;*******jump coaster
 jumpcoas:
+jumpcoasa:
 jumpcoat:  ;******Jump Coaster (Taito)
 0:c400:3f:00:11
 0:c04b:3:00:00
