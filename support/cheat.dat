@@ -164958,7 +164958,7 @@
 :shackled:00010000:01B0:00000008:FFFFFFFF:Always x2 with Flame Thrower PL2 (2/3)
 :shackled:00010000:01D0:00000008:FFFFFFFF:Always x2 with Flame Thrower PL2 (3/3)
 
-; [ Shadowland ]
+; [ Shadowland (YD3) ]
 :shadowld:00000000:50E1:00000010:FFFFFFFF:Infinite Energy
 :shadowld:00000000:477C:00000009:FFFFFFFF:Infinite Money
 :shadowld:00000000:4062:00000002:FFFFFFFF:Invincibility
@@ -201303,17 +201303,17 @@
 :yiear2:00000000:51CA:00000002:FFFFFFFF:Sound Test Timer Stop
 :yiear2:20A00000:817C:0016FE81:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
-; [ Yokai Douchuuki (Japan old version) ]
-:yokaidko:00000000:50E1:00000010:FFFFFFFF:Infinite Energy
-:yokaidko:00000000:477C:00000009:FFFFFFFF:Infinite Money
-:yokaidko:00000000:4062:00000002:FFFFFFFF:Invincibility
-:yokaidko:00000000:40BA:00000004:FFFFFFFF:Always have 4-shot
-:yokaidko:00000000:40CF:00000099:FFFFFFFF:Always have Mega Shot
-:yokaidko:00000000:50C1:00000040:FFFFFFFF:Infinite Energy Toraji
-:yokaidko:00000000:50C2:00000060:FFFFFFFF:Infinite Energy Gonta
-:yokaidko:00000000:40DA:00000002:FFFFFFFF:Tarosuke can always fly
-:yokaidko:60000000:0000:00000000:00000000:[ Watch Values - 00=Chou(Even) 01=Han(Odd)  ]
-:yokaidko:00000006:40B0:00000000:FFFFFFFF:Watch me for answer
+; [ Youkai Douchuuki (Japan, old version (YD1)) ]
+:youkaidk1:00000000:50E1:00000010:FFFFFFFF:Infinite Energy
+:youkaidk1:00000000:477C:00000009:FFFFFFFF:Infinite Money
+:youkaidk1:00000000:4062:00000002:FFFFFFFF:Invincibility
+:youkaidk1:00000000:40BA:00000004:FFFFFFFF:Always have 4-shot
+:youkaidk1:00000000:40CF:00000099:FFFFFFFF:Always have Mega Shot
+:youkaidk1:00000000:50C1:00000040:FFFFFFFF:Infinite Energy Toraji
+:youkaidk1:00000000:50C2:00000060:FFFFFFFF:Infinite Energy Gonta
+:youkaidk1:00000000:40DA:00000002:FFFFFFFF:Tarosuke can always fly
+:youkaidk1:60000000:0000:00000000:00000000:[ Watch Values - 00=Chou(Even) 01=Han(Odd)  ]
+:youkaidk1:00000006:40B0:00000000:FFFFFFFF:Watch me for answer
 
 ; [ Yosaku To Donbei (set 2) ]
 :yosakdona:00000000:23A7:00000099:FFFFFFFF:Infinite Credits
@@ -201354,17 +201354,17 @@
 :youjyudn:00000000:E3F1:00000009:FFFFFFFF:Infinite Lives PL1
 :youjyudn:00000000:E3F7:00000009:FFFFFFFF:Infinite Lives PL2
 
-; [ Yokai Douchuuki (Japan new version) ]
-:youkaidk:00000000:50E1:00000010:FFFFFFFF:Infinite Energy
-:youkaidk:00000000:477C:00000009:FFFFFFFF:Infinite Money
-:youkaidk:00000000:4062:00000002:FFFFFFFF:Invincibility
-:youkaidk:00000000:40BA:00000004:FFFFFFFF:Always have 4-shot
-:youkaidk:00000000:40CF:00000099:FFFFFFFF:Always have Mega Shot
-:youkaidk:00000000:50C1:00000040:FFFFFFFF:Infinite Energy Toraji
-:youkaidk:00000000:50C2:00000060:FFFFFFFF:Infinite Energy Gonta
-:youkaidk:00000000:40DA:00000002:FFFFFFFF:Tarosuke can always fly
-:youkaidk:60000000:0000:00000000:00000000:[ Watch Values - 00=Chou(Even) 01=Han(Odd)  ]
-:youkaidk:00000006:40B0:00000000:FFFFFFFF:Watch me for answer
+; [ Youkai Douchuuki (Japan, new version (YD2, Rev B)) ]
+:youkaidk2:00000000:50E1:00000010:FFFFFFFF:Infinite Energy
+:youkaidk2:00000000:477C:00000009:FFFFFFFF:Infinite Money
+:youkaidk2:00000000:4062:00000002:FFFFFFFF:Invincibility
+:youkaidk2:00000000:40BA:00000004:FFFFFFFF:Always have 4-shot
+:youkaidk2:00000000:40CF:00000099:FFFFFFFF:Always have Mega Shot
+:youkaidk2:00000000:50C1:00000040:FFFFFFFF:Infinite Energy Toraji
+:youkaidk2:00000000:50C2:00000060:FFFFFFFF:Infinite Energy Gonta
+:youkaidk2:00000000:40DA:00000002:FFFFFFFF:Tarosuke can always fly
+:youkaidk2:60000000:0000:00000000:00000000:[ Watch Values - 00=Chou(Even) 01=Han(Odd)  ]
+:youkaidk2:00000006:40B0:00000000:FFFFFFFF:Watch me for answer
 
 ; [ Youma Ninpou Chou (Japan) ]
 :youma:00000000:E4E6:00000003:FFFFFFFF:Infinite Lives
@@ -204391,7 +204391,7 @@
 ;sgmast=sgmastc=sgmastj   (sgmast not working so untested)
 ;sgunner2=sgunnr2j
 ;sgunner=sgunnerj
-;shadowld=yokaidko=youkaidk
+;shadowld=youkaidk1=youkaidk2
 ;sharrier=sharrirb
 ;shdancbl=shdancer=shdancer1=shdancerj
 ;shimpacp=shimpact
