@@ -97041,19 +97041,19 @@
 :magic102:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Magic's 10 (ver. 16.45) ]
-:magic10a:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:magic10a:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:magic10b:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Magic Bubble (Adult version) ]
 :magicbua:00000000:FF000B:00000009:FFFFFFFF:Infinite Credits
@@ -204060,7 +204060,7 @@
 ;lvgirl94=zerozone
 ;lwings=lwings2=lwingsj
 ;maddonna=maddonnab
-;magic10=magic10a     (unchecked relationship)
+;magic10=magic10b     (unchecked relationship)
 ;magicbua~=magicbub (everything apart from credits are different locations)
 ;maglord~maglordh
 ;mahoudai=sstriker=sstrikerk

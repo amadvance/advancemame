@@ -8635,7 +8635,7 @@ const game_driver * const drivers[] =
 	DRIVER( supnudg2 )	/* (c) 1989 Coinmaster */
 	DRIVER( egghunt )	/* (c) 1995 Invi Image */
 	DRIVER( magic10 )	/* (c) 1995 A.W.P. Games */
-	DRIVER( magic10a )	/* (c) 1995 A.W.P. Games */
+	DRIVER( magic10b )	/* (c) 1995 A.W.P. Games */
 	DRIVER( magic102 )	/* (c) 1997 ABM Games */
 	DRIVER( dwarfd )	/* (c) 198? Electro-Sports */
 	DRIVER( trvquest )	/* (c) 1984 Sunn / Techstar */
