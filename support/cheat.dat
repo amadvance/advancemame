@@ -166443,191 +166443,191 @@
 :simpbowl:00000001:800F6E4C:00000004:FFFFFFFF:Get Bomb Ball Now!
 :simpbowl:00010001:800F6F54:00000004:FFFFFFFF:Get Bomb Ball Now! (2/2)
 
-; [ Simpsons, The (2 Players alt) ]
-:simps2pa:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge
-:simps2pa:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge
-:simps2pa:00000000:4A5B:00000028:00000028:Invincibility for Marge
-:simps2pa:00010000:4A7E:00000001:FFFFFFFF:Invincibility for Marge (2/2)
-:simps2pa:00000000:4A80:00000006:FFFFFFFF:Marge always has Broom
-:simps2pa:00000000:4A80:00000007:FFFFFFFF:Marge always has Hammer
-:simps2pa:00000000:4A80:00000008:FFFFFFFF:Marge always has Catapult
-:simps2pa:00000001:4A80:00000006:FFFFFFFF:Get Broom for Marge Now!
-:simps2pa:00000001:4A80:00000007:FFFFFFFF:Get Hammer for Marge Now!
-:simps2pa:00000001:4A80:00000008:FFFFFFFF:Get Catapult for Marge Now!
-:simps2pa:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer
-:simps2pa:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer
-:simps2pa:00000000:4B1B:00000028:00000028:Invincibility for Homer
-:simps2pa:00010000:4B3E:00000001:FFFFFFFF:Invincibility for Homer (2/2)
-:simps2pa:00000000:4B40:00000006:FFFFFFFF:Homer always has Broom
-:simps2pa:00000000:4B40:00000007:FFFFFFFF:Homer always has Hammer
-:simps2pa:00000000:4B40:00000008:FFFFFFFF:Homer always has Catapult
-:simps2pa:00000001:4B40:00000006:FFFFFFFF:Get Broom for Homer Now!
-:simps2pa:00000001:4B40:00000007:FFFFFFFF:Get Hammer for Homer Now!
-:simps2pa:00000001:4B40:00000008:FFFFFFFF:Get Catapult for Homer Now!
-:simps2pa:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart
-:simps2pa:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart
-:simps2pa:00000000:4BDB:00000028:00000028:Invincibility for Bart
-:simps2pa:00010000:4BFE:00000001:FFFFFFFF:Invincibility for Bart (2/2)
-:simps2pa:00000000:4C00:00000006:FFFFFFFF:Bart always has Broom
-:simps2pa:00000000:4C00:00000007:FFFFFFFF:Bart always has Hammer
-:simps2pa:00000000:4C00:00000008:FFFFFFFF:Bart always has Catapult
-:simps2pa:00000001:4C00:00000006:FFFFFFFF:Get Broom for Bart Now!
-:simps2pa:00000001:4C00:00000007:FFFFFFFF:Get Hammer for Bart Now!
-:simps2pa:00000001:4C00:00000008:FFFFFFFF:Get Catapult for Bart Now!
-:simps2pa:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa
-:simps2pa:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa
-:simps2pa:00000000:4C9B:00000028:00000028:Invincibility for Lisa
-:simps2pa:00010000:4CBE:00000001:FFFFFFFF:Invincibility for Lisa (2/2)
-:simps2pa:00000000:4CC0:00000006:FFFFFFFF:Lisa always has Broom
-:simps2pa:00000000:4CC0:00000007:FFFFFFFF:Lisa always has Hammer
-:simps2pa:00000000:4CC0:00000008:FFFFFFFF:Lisa always has Catapult
-:simps2pa:00000001:4CC0:00000006:FFFFFFFF:Get Broom for Lisa Now!
-:simps2pa:00000001:4CC0:00000007:FFFFFFFF:Get Hammer for Lisa Now!
-:simps2pa:00000001:4CC0:00000008:FFFFFFFF:Get Catapult for Lisa Now!
-:simps2pa:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
-:simps2pa:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
-:simps2pa:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
-:simps2pa:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
+; [ The Simpsons (2 Players World, set 2) ]
+:simpsons2p2:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge
+:simpsons2p2:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge
+:simpsons2p2:00000000:4A5B:00000028:00000028:Invincibility for Marge
+:simpsons2p2:00010000:4A7E:00000001:FFFFFFFF:Invincibility for Marge (2/2)
+:simpsons2p2:00000000:4A80:00000006:FFFFFFFF:Marge always has Broom
+:simpsons2p2:00000000:4A80:00000007:FFFFFFFF:Marge always has Hammer
+:simpsons2p2:00000000:4A80:00000008:FFFFFFFF:Marge always has Catapult
+:simpsons2p2:00000001:4A80:00000006:FFFFFFFF:Get Broom for Marge Now!
+:simpsons2p2:00000001:4A80:00000007:FFFFFFFF:Get Hammer for Marge Now!
+:simpsons2p2:00000001:4A80:00000008:FFFFFFFF:Get Catapult for Marge Now!
+:simpsons2p2:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer
+:simpsons2p2:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer
+:simpsons2p2:00000000:4B1B:00000028:00000028:Invincibility for Homer
+:simpsons2p2:00010000:4B3E:00000001:FFFFFFFF:Invincibility for Homer (2/2)
+:simpsons2p2:00000000:4B40:00000006:FFFFFFFF:Homer always has Broom
+:simpsons2p2:00000000:4B40:00000007:FFFFFFFF:Homer always has Hammer
+:simpsons2p2:00000000:4B40:00000008:FFFFFFFF:Homer always has Catapult
+:simpsons2p2:00000001:4B40:00000006:FFFFFFFF:Get Broom for Homer Now!
+:simpsons2p2:00000001:4B40:00000007:FFFFFFFF:Get Hammer for Homer Now!
+:simpsons2p2:00000001:4B40:00000008:FFFFFFFF:Get Catapult for Homer Now!
+:simpsons2p2:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart
+:simpsons2p2:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart
+:simpsons2p2:00000000:4BDB:00000028:00000028:Invincibility for Bart
+:simpsons2p2:00010000:4BFE:00000001:FFFFFFFF:Invincibility for Bart (2/2)
+:simpsons2p2:00000000:4C00:00000006:FFFFFFFF:Bart always has Broom
+:simpsons2p2:00000000:4C00:00000007:FFFFFFFF:Bart always has Hammer
+:simpsons2p2:00000000:4C00:00000008:FFFFFFFF:Bart always has Catapult
+:simpsons2p2:00000001:4C00:00000006:FFFFFFFF:Get Broom for Bart Now!
+:simpsons2p2:00000001:4C00:00000007:FFFFFFFF:Get Hammer for Bart Now!
+:simpsons2p2:00000001:4C00:00000008:FFFFFFFF:Get Catapult for Bart Now!
+:simpsons2p2:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa
+:simpsons2p2:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa
+:simpsons2p2:00000000:4C9B:00000028:00000028:Invincibility for Lisa
+:simpsons2p2:00010000:4CBE:00000001:FFFFFFFF:Invincibility for Lisa (2/2)
+:simpsons2p2:00000000:4CC0:00000006:FFFFFFFF:Lisa always has Broom
+:simpsons2p2:00000000:4CC0:00000007:FFFFFFFF:Lisa always has Hammer
+:simpsons2p2:00000000:4CC0:00000008:FFFFFFFF:Lisa always has Catapult
+:simpsons2p2:00000001:4CC0:00000006:FFFFFFFF:Get Broom for Lisa Now!
+:simpsons2p2:00000001:4CC0:00000007:FFFFFFFF:Get Hammer for Lisa Now!
+:simpsons2p2:00000001:4CC0:00000008:FFFFFFFF:Get Catapult for Lisa Now!
+:simpsons2p2:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
+:simpsons2p2:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
+:simpsons2p2:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
+:simpsons2p2:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
 
-; [ Simpsons, The (2 Players Japan) ]
-:simps2pj:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge
-:simps2pj:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge
-:simps2pj:00000000:4A5B:00000028:00000028:Invincibility for Marge
-:simps2pj:00010000:4A7E:00000001:FFFFFFFF:Invincibility for Marge (2/2)
-:simps2pj:00000000:4A80:00000006:FFFFFFFF:Marge always has Broom
-:simps2pj:00000000:4A80:00000007:FFFFFFFF:Marge always has Hammer
-:simps2pj:00000000:4A80:00000008:FFFFFFFF:Marge always has Catapult
-:simps2pj:00000001:4A80:00000006:FFFFFFFF:Get Broom for Marge Now!
-:simps2pj:00000001:4A80:00000007:FFFFFFFF:Get Hammer for Marge Now!
-:simps2pj:00000001:4A80:00000008:FFFFFFFF:Get Catapult for Marge Now!
-:simps2pj:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer
-:simps2pj:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer
-:simps2pj:00000000:4B1B:00000028:00000028:Invincibility for Homer
-:simps2pj:00010000:4B3E:00000001:FFFFFFFF:Invincibility for Homer (2/2)
-:simps2pj:00000000:4B40:00000006:FFFFFFFF:Homer always has Broom
-:simps2pj:00000000:4B40:00000007:FFFFFFFF:Homer always has Hammer
-:simps2pj:00000000:4B40:00000008:FFFFFFFF:Homer always has Catapult
-:simps2pj:00000001:4B40:00000006:FFFFFFFF:Get Broom for Homer Now!
-:simps2pj:00000001:4B40:00000007:FFFFFFFF:Get Hammer for Homer Now!
-:simps2pj:00000001:4B40:00000008:FFFFFFFF:Get Catapult for Homer Now!
-:simps2pj:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart
-:simps2pj:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart
-:simps2pj:00000000:4BDB:00000028:00000028:Invincibility for Bart
-:simps2pj:00010000:4BFE:00000001:FFFFFFFF:Invincibility for Bart (2/2)
-:simps2pj:00000000:4C00:00000006:FFFFFFFF:Bart always has Broom
-:simps2pj:00000000:4C00:00000007:FFFFFFFF:Bart always has Hammer
-:simps2pj:00000000:4C00:00000008:FFFFFFFF:Bart always has Catapult
-:simps2pj:00000001:4C00:00000006:FFFFFFFF:Get Broom for Bart Now!
-:simps2pj:00000001:4C00:00000007:FFFFFFFF:Get Hammer for Bart Now!
-:simps2pj:00000001:4C00:00000008:FFFFFFFF:Get Catapult for Bart Now!
-:simps2pj:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa
-:simps2pj:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa
-:simps2pj:00000000:4C9B:00000028:00000028:Invincibility for Lisa
-:simps2pj:00010000:4CBE:00000001:FFFFFFFF:Invincibility for Lisa (2/2)
-:simps2pj:00000000:4CC0:00000006:FFFFFFFF:Lisa always has Broom
-:simps2pj:00000000:4CC0:00000007:FFFFFFFF:Lisa always has Hammer
-:simps2pj:00000000:4CC0:00000008:FFFFFFFF:Lisa always has Catapult
-:simps2pj:00000001:4CC0:00000006:FFFFFFFF:Get Broom for Lisa Now!
-:simps2pj:00000001:4CC0:00000007:FFFFFFFF:Get Hammer for Lisa Now!
-:simps2pj:00000001:4CC0:00000008:FFFFFFFF:Get Catapult for Lisa Now!
-:simps2pj:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
-:simps2pj:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
-:simps2pj:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
-:simps2pj:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
+; [ The Simpsons (2 Players Japan) ]
+:simpsons2pj:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge
+:simpsons2pj:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge
+:simpsons2pj:00000000:4A5B:00000028:00000028:Invincibility for Marge
+:simpsons2pj:00010000:4A7E:00000001:FFFFFFFF:Invincibility for Marge (2/2)
+:simpsons2pj:00000000:4A80:00000006:FFFFFFFF:Marge always has Broom
+:simpsons2pj:00000000:4A80:00000007:FFFFFFFF:Marge always has Hammer
+:simpsons2pj:00000000:4A80:00000008:FFFFFFFF:Marge always has Catapult
+:simpsons2pj:00000001:4A80:00000006:FFFFFFFF:Get Broom for Marge Now!
+:simpsons2pj:00000001:4A80:00000007:FFFFFFFF:Get Hammer for Marge Now!
+:simpsons2pj:00000001:4A80:00000008:FFFFFFFF:Get Catapult for Marge Now!
+:simpsons2pj:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer
+:simpsons2pj:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer
+:simpsons2pj:00000000:4B1B:00000028:00000028:Invincibility for Homer
+:simpsons2pj:00010000:4B3E:00000001:FFFFFFFF:Invincibility for Homer (2/2)
+:simpsons2pj:00000000:4B40:00000006:FFFFFFFF:Homer always has Broom
+:simpsons2pj:00000000:4B40:00000007:FFFFFFFF:Homer always has Hammer
+:simpsons2pj:00000000:4B40:00000008:FFFFFFFF:Homer always has Catapult
+:simpsons2pj:00000001:4B40:00000006:FFFFFFFF:Get Broom for Homer Now!
+:simpsons2pj:00000001:4B40:00000007:FFFFFFFF:Get Hammer for Homer Now!
+:simpsons2pj:00000001:4B40:00000008:FFFFFFFF:Get Catapult for Homer Now!
+:simpsons2pj:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart
+:simpsons2pj:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart
+:simpsons2pj:00000000:4BDB:00000028:00000028:Invincibility for Bart
+:simpsons2pj:00010000:4BFE:00000001:FFFFFFFF:Invincibility for Bart (2/2)
+:simpsons2pj:00000000:4C00:00000006:FFFFFFFF:Bart always has Broom
+:simpsons2pj:00000000:4C00:00000007:FFFFFFFF:Bart always has Hammer
+:simpsons2pj:00000000:4C00:00000008:FFFFFFFF:Bart always has Catapult
+:simpsons2pj:00000001:4C00:00000006:FFFFFFFF:Get Broom for Bart Now!
+:simpsons2pj:00000001:4C00:00000007:FFFFFFFF:Get Hammer for Bart Now!
+:simpsons2pj:00000001:4C00:00000008:FFFFFFFF:Get Catapult for Bart Now!
+:simpsons2pj:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa
+:simpsons2pj:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa
+:simpsons2pj:00000000:4C9B:00000028:00000028:Invincibility for Lisa
+:simpsons2pj:00010000:4CBE:00000001:FFFFFFFF:Invincibility for Lisa (2/2)
+:simpsons2pj:00000000:4CC0:00000006:FFFFFFFF:Lisa always has Broom
+:simpsons2pj:00000000:4CC0:00000007:FFFFFFFF:Lisa always has Hammer
+:simpsons2pj:00000000:4CC0:00000008:FFFFFFFF:Lisa always has Catapult
+:simpsons2pj:00000001:4CC0:00000006:FFFFFFFF:Get Broom for Lisa Now!
+:simpsons2pj:00000001:4CC0:00000007:FFFFFFFF:Get Hammer for Lisa Now!
+:simpsons2pj:00000001:4CC0:00000008:FFFFFFFF:Get Catapult for Lisa Now!
+:simpsons2pj:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
+:simpsons2pj:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
+:simpsons2pj:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
+:simpsons2pj:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
 
-; [ Simpsons, The (4 Players alt) ]
-:simps4pa:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge PL1
-:simps4pa:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge PL1
-:simps4pa:00000000:4A5B:00000028:00000028:Invincibility-Marge PL1
-:simps4pa:00010000:4A7E:00000001:FFFFFFFF:Invincibility-Marge PL1 (2/2)
-:simps4pa:00000000:4A80:00000006:FFFFFFFF:Always have Broom-Marge PL1
-:simps4pa:00000000:4A80:00000007:FFFFFFFF:Always have Hammer-Marge PL1
-:simps4pa:00000000:4A80:00000008:FFFFFFFF:Always have Catapult-MargePL1
-:simps4pa:00000001:4A80:00000006:FFFFFFFF:Get Broom Now!-Marge PL1
-:simps4pa:00000001:4A80:00000007:FFFFFFFF:Get Hammer Now!-Marge PL1
-:simps4pa:00000001:4A80:00000008:FFFFFFFF:Get Catapult Now!-Marge PL1
-:simps4pa:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer PL2
-:simps4pa:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer PL2
-:simps4pa:00000000:4B1B:00000028:00000028:Invincibility-Homer PL2
-:simps4pa:00010000:4B3E:00000001:FFFFFFFF:Invincibility-Homer PL2 (2/2)
-:simps4pa:00000000:4B40:00000006:FFFFFFFF:Always have Broom-Homer PL2
-:simps4pa:00000000:4B40:00000007:FFFFFFFF:Always have Hammer-Homer PL2
-:simps4pa:00000000:4B40:00000008:FFFFFFFF:Always have Catapult-HomerPL2
-:simps4pa:00000001:4B40:00000006:FFFFFFFF:Get Broom Now!-Homer PL2
-:simps4pa:00000001:4B40:00000007:FFFFFFFF:Get Hammer Now!-Homer PL2
-:simps4pa:00000001:4B40:00000008:FFFFFFFF:Get Catapult Now!-Homer PL2
-:simps4pa:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart PL3
-:simps4pa:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart PL3
-:simps4pa:00000000:4BDB:00000028:00000028:Invincibility-Bart PL3
-:simps4pa:00010000:4BFE:00000001:FFFFFFFF:Invincibility-Bart PL3 (2/2)
-:simps4pa:00000000:4C00:00000006:FFFFFFFF:Always have Broom-Bart PL3
-:simps4pa:00000000:4C00:00000007:FFFFFFFF:Always have Hammer-Bart PL3
-:simps4pa:00000000:4C00:00000008:FFFFFFFF:Always have Catapult-Bart PL3
-:simps4pa:00000001:4C00:00000006:FFFFFFFF:Get Broom Now!-Bart PL3
-:simps4pa:00000001:4C00:00000007:FFFFFFFF:Get Hammer Now!-Bart PL3
-:simps4pa:00000001:4C00:00000008:FFFFFFFF:Get Catapult Now!-Bart PL3
-:simps4pa:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa PL4
-:simps4pa:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa PL4
-:simps4pa:00000000:4C9B:00000028:00000028:Invincibility-Lisa PL4
-:simps4pa:00010000:4CBE:00000001:FFFFFFFF:Invincibility-Lisa PL4 (2/2)
-:simps4pa:00000000:4CC0:00000006:FFFFFFFF:Always have Broom-Lisa PL4
-:simps4pa:00000000:4CC0:00000007:FFFFFFFF:Always have Hammer-Lisa PL4
-:simps4pa:00000000:4CC0:00000008:FFFFFFFF:Always have Catapult-Lisa PL4
-:simps4pa:00000001:4CC0:00000006:FFFFFFFF:Get Broom Now!-Lisa PL4
-:simps4pa:00000001:4CC0:00000007:FFFFFFFF:Get Hammer Now!-Lisa PL4
-:simps4pa:00000001:4CC0:00000008:FFFFFFFF:Get Catapult Now!-Lisa PL4
-:simps4pa:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
-:simps4pa:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
-:simps4pa:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
-:simps4pa:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
+; [ The Simpsons (4 Players World, set 2) ]
+:simpsons4pe:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge PL1
+:simpsons4pe:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge PL1
+:simpsons4pe:00000000:4A5B:00000028:00000028:Invincibility-Marge PL1
+:simpsons4pe:00010000:4A7E:00000001:FFFFFFFF:Invincibility-Marge PL1 (2/2)
+:simpsons4pe:00000000:4A80:00000006:FFFFFFFF:Always have Broom-Marge PL1
+:simpsons4pe:00000000:4A80:00000007:FFFFFFFF:Always have Hammer-Marge PL1
+:simpsons4pe:00000000:4A80:00000008:FFFFFFFF:Always have Catapult-MargePL1
+:simpsons4pe:00000001:4A80:00000006:FFFFFFFF:Get Broom Now!-Marge PL1
+:simpsons4pe:00000001:4A80:00000007:FFFFFFFF:Get Hammer Now!-Marge PL1
+:simpsons4pe:00000001:4A80:00000008:FFFFFFFF:Get Catapult Now!-Marge PL1
+:simpsons4pe:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer PL2
+:simpsons4pe:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer PL2
+:simpsons4pe:00000000:4B1B:00000028:00000028:Invincibility-Homer PL2
+:simpsons4pe:00010000:4B3E:00000001:FFFFFFFF:Invincibility-Homer PL2 (2/2)
+:simpsons4pe:00000000:4B40:00000006:FFFFFFFF:Always have Broom-Homer PL2
+:simpsons4pe:00000000:4B40:00000007:FFFFFFFF:Always have Hammer-Homer PL2
+:simpsons4pe:00000000:4B40:00000008:FFFFFFFF:Always have Catapult-HomerPL2
+:simpsons4pe:00000001:4B40:00000006:FFFFFFFF:Get Broom Now!-Homer PL2
+:simpsons4pe:00000001:4B40:00000007:FFFFFFFF:Get Hammer Now!-Homer PL2
+:simpsons4pe:00000001:4B40:00000008:FFFFFFFF:Get Catapult Now!-Homer PL2
+:simpsons4pe:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart PL3
+:simpsons4pe:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart PL3
+:simpsons4pe:00000000:4BDB:00000028:00000028:Invincibility-Bart PL3
+:simpsons4pe:00010000:4BFE:00000001:FFFFFFFF:Invincibility-Bart PL3 (2/2)
+:simpsons4pe:00000000:4C00:00000006:FFFFFFFF:Always have Broom-Bart PL3
+:simpsons4pe:00000000:4C00:00000007:FFFFFFFF:Always have Hammer-Bart PL3
+:simpsons4pe:00000000:4C00:00000008:FFFFFFFF:Always have Catapult-Bart PL3
+:simpsons4pe:00000001:4C00:00000006:FFFFFFFF:Get Broom Now!-Bart PL3
+:simpsons4pe:00000001:4C00:00000007:FFFFFFFF:Get Hammer Now!-Bart PL3
+:simpsons4pe:00000001:4C00:00000008:FFFFFFFF:Get Catapult Now!-Bart PL3
+:simpsons4pe:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa PL4
+:simpsons4pe:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa PL4
+:simpsons4pe:00000000:4C9B:00000028:00000028:Invincibility-Lisa PL4
+:simpsons4pe:00010000:4CBE:00000001:FFFFFFFF:Invincibility-Lisa PL4 (2/2)
+:simpsons4pe:00000000:4CC0:00000006:FFFFFFFF:Always have Broom-Lisa PL4
+:simpsons4pe:00000000:4CC0:00000007:FFFFFFFF:Always have Hammer-Lisa PL4
+:simpsons4pe:00000000:4CC0:00000008:FFFFFFFF:Always have Catapult-Lisa PL4
+:simpsons4pe:00000001:4CC0:00000006:FFFFFFFF:Get Broom Now!-Lisa PL4
+:simpsons4pe:00000001:4CC0:00000007:FFFFFFFF:Get Hammer Now!-Lisa PL4
+:simpsons4pe:00000001:4CC0:00000008:FFFFFFFF:Get Catapult Now!-Lisa PL4
+:simpsons4pe:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
+:simpsons4pe:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
+:simpsons4pe:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
+:simpsons4pe:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
 
-; [ Simpsons, The (2 Players) ]
-:simpsn2p:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge
-:simpsn2p:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge
-:simpsn2p:00000000:4A5B:00000028:00000028:Invincibility for Marge
-:simpsn2p:00010000:4A7E:00000001:FFFFFFFF:Invincibility for Marge (2/2)
-:simpsn2p:00000000:4A80:00000006:FFFFFFFF:Marge always has Broom
-:simpsn2p:00000000:4A80:00000007:FFFFFFFF:Marge always has Hammer
-:simpsn2p:00000000:4A80:00000008:FFFFFFFF:Marge always has Catapult
-:simpsn2p:00000001:4A80:00000006:FFFFFFFF:Get Broom for Marge Now!
-:simpsn2p:00000001:4A80:00000007:FFFFFFFF:Get Hammer for Marge Now!
-:simpsn2p:00000001:4A80:00000008:FFFFFFFF:Get Catapult for Marge Now!
-:simpsn2p:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer
-:simpsn2p:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer
-:simpsn2p:00000000:4B1B:00000028:00000028:Invincibility for Homer
-:simpsn2p:00010000:4B3E:00000001:FFFFFFFF:Invincibility for Homer (2/2)
-:simpsn2p:00000000:4B40:00000006:FFFFFFFF:Homer always has Broom
-:simpsn2p:00000000:4B40:00000007:FFFFFFFF:Homer always has Hammer
-:simpsn2p:00000000:4B40:00000008:FFFFFFFF:Homer always has Catapult
-:simpsn2p:00000001:4B40:00000006:FFFFFFFF:Get Broom for Homer Now!
-:simpsn2p:00000001:4B40:00000007:FFFFFFFF:Get Hammer for Homer Now!
-:simpsn2p:00000001:4B40:00000008:FFFFFFFF:Get Catapult for Homer Now!
-:simpsn2p:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart
-:simpsn2p:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart
-:simpsn2p:00000000:4BDB:00000028:00000028:Invincibility for Bart
-:simpsn2p:00010000:4BFE:00000001:FFFFFFFF:Invincibility for Bart (2/2)
-:simpsn2p:00000000:4C00:00000006:FFFFFFFF:Bart always has Broom
-:simpsn2p:00000000:4C00:00000007:FFFFFFFF:Bart always has Hammer
-:simpsn2p:00000000:4C00:00000008:FFFFFFFF:Bart always has Catapult
-:simpsn2p:00000001:4C00:00000006:FFFFFFFF:Get Broom for Bart Now!
-:simpsn2p:00000001:4C00:00000007:FFFFFFFF:Get Hammer for Bart Now!
-:simpsn2p:00000001:4C00:00000008:FFFFFFFF:Get Catapult for Bart Now!
-:simpsn2p:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa
-:simpsn2p:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa
-:simpsn2p:00000000:4C9B:00000028:00000028:Invincibility for Lisa
-:simpsn2p:00010000:4CBE:00000001:FFFFFFFF:Invincibility for Lisa (2/2)
-:simpsn2p:00000000:4CC0:00000006:FFFFFFFF:Lisa always has Broom
-:simpsn2p:00000000:4CC0:00000007:FFFFFFFF:Lisa always has Hammer
-:simpsn2p:00000000:4CC0:00000008:FFFFFFFF:Lisa always has Catapult
-:simpsn2p:00000001:4CC0:00000006:FFFFFFFF:Get Broom for Lisa Now!
-:simpsn2p:00000001:4CC0:00000007:FFFFFFFF:Get Hammer for Lisa Now!
-:simpsn2p:00000001:4CC0:00000008:FFFFFFFF:Get Catapult for Lisa Now!
-:simpsn2p:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
-:simpsn2p:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
-:simpsn2p:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
-:simpsn2p:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
+; [ The Simpsons (2 Players World, set 1) ]
+:simpsons2p:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge
+:simpsons2p:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge
+:simpsons2p:00000000:4A5B:00000028:00000028:Invincibility for Marge
+:simpsons2p:00010000:4A7E:00000001:FFFFFFFF:Invincibility for Marge (2/2)
+:simpsons2p:00000000:4A80:00000006:FFFFFFFF:Marge always has Broom
+:simpsons2p:00000000:4A80:00000007:FFFFFFFF:Marge always has Hammer
+:simpsons2p:00000000:4A80:00000008:FFFFFFFF:Marge always has Catapult
+:simpsons2p:00000001:4A80:00000006:FFFFFFFF:Get Broom for Marge Now!
+:simpsons2p:00000001:4A80:00000007:FFFFFFFF:Get Hammer for Marge Now!
+:simpsons2p:00000001:4A80:00000008:FFFFFFFF:Get Catapult for Marge Now!
+:simpsons2p:00000000:49D9:00000064:FFFFFFFF:Infinite Lives for Homer
+:simpsons2p:00000000:4B1B:00000028:FFFFFFFF:Infinite Energy for Homer
+:simpsons2p:00000000:4B1B:00000028:00000028:Invincibility for Homer
+:simpsons2p:00010000:4B3E:00000001:FFFFFFFF:Invincibility for Homer (2/2)
+:simpsons2p:00000000:4B40:00000006:FFFFFFFF:Homer always has Broom
+:simpsons2p:00000000:4B40:00000007:FFFFFFFF:Homer always has Hammer
+:simpsons2p:00000000:4B40:00000008:FFFFFFFF:Homer always has Catapult
+:simpsons2p:00000001:4B40:00000006:FFFFFFFF:Get Broom for Homer Now!
+:simpsons2p:00000001:4B40:00000007:FFFFFFFF:Get Hammer for Homer Now!
+:simpsons2p:00000001:4B40:00000008:FFFFFFFF:Get Catapult for Homer Now!
+:simpsons2p:00000000:49E1:00000064:FFFFFFFF:Infinite Lives for Bart
+:simpsons2p:00000000:4BDB:00000028:FFFFFFFF:Infinite Energy for Bart
+:simpsons2p:00000000:4BDB:00000028:00000028:Invincibility for Bart
+:simpsons2p:00010000:4BFE:00000001:FFFFFFFF:Invincibility for Bart (2/2)
+:simpsons2p:00000000:4C00:00000006:FFFFFFFF:Bart always has Broom
+:simpsons2p:00000000:4C00:00000007:FFFFFFFF:Bart always has Hammer
+:simpsons2p:00000000:4C00:00000008:FFFFFFFF:Bart always has Catapult
+:simpsons2p:00000001:4C00:00000006:FFFFFFFF:Get Broom for Bart Now!
+:simpsons2p:00000001:4C00:00000007:FFFFFFFF:Get Hammer for Bart Now!
+:simpsons2p:00000001:4C00:00000008:FFFFFFFF:Get Catapult for Bart Now!
+:simpsons2p:00000000:49E9:00000064:FFFFFFFF:Infinite Lives for Lisa
+:simpsons2p:00000000:4C9B:00000028:FFFFFFFF:Infinite Energy for Lisa
+:simpsons2p:00000000:4C9B:00000028:00000028:Invincibility for Lisa
+:simpsons2p:00010000:4CBE:00000001:FFFFFFFF:Invincibility for Lisa (2/2)
+:simpsons2p:00000000:4CC0:00000006:FFFFFFFF:Lisa always has Broom
+:simpsons2p:00000000:4CC0:00000007:FFFFFFFF:Lisa always has Hammer
+:simpsons2p:00000000:4CC0:00000008:FFFFFFFF:Lisa always has Catapult
+:simpsons2p:00000001:4CC0:00000006:FFFFFFFF:Get Broom for Lisa Now!
+:simpsons2p:00000001:4CC0:00000007:FFFFFFFF:Get Hammer for Lisa Now!
+:simpsons2p:00000001:4CC0:00000008:FFFFFFFF:Get Catapult for Lisa Now!
+:simpsons2p:00000001:4F9B:00000001:FFFFFFFF:Kill Wrestler clown/bear Now!
+:simpsons2p:00000001:50BB:00000001:FFFFFFFF:Kill Big MIB Now!
+:simpsons2p:00000001:505B:00000001:FFFFFFFF:Kill Little MIB Now!
+:simpsons2p:00000001:4F9B:00000001:FFFFFFFF:Kill Drunken Punk Now!
 
-; [ Simpsons, The (4 Players) ]
+; [ The Simpsons (4 Players World, set 1) ]
 :simpsons:00000000:49D1:00000064:FFFFFFFF:Infinite Lives for Marge PL1
 :simpsons:00000000:4A5B:00000028:FFFFFFFF:Infinite Energy for Marge PL1
 :simpsons:00000000:4A5B:00000028:00000028:Invincibility-Marge PL1
@@ -204409,7 +204409,7 @@
 ;sidepckt=sidepcktb=sidepctj
 ;silentd=silentdj
 ;silkworm=silkwormj
-;simps2pa=simps2pj=simpsn2p=simps4pa=simpsons
+;simpsons2p2=simpsons2pj=simpsons2p=simpsons4pe=simpsons
 ;sinista1=sinista2=sinistar
 ;sjryuko=sjryuko1
 ;skullxb1=skullxb2=skullxb3=skullxb4=skullxbo
