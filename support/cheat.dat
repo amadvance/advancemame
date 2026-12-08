@@ -16643,45 +16643,45 @@
 :airattck:00010000:B7B7B:00000000:FFFFFFFF:Rapid Fire PL2 (2/2)
 
 ; [ Air Buster: Trouble Specialty Raid Unit (Japan) ]
-:airbustj:00000000:F000:00000009:FFFFFFFF:Infinite Credits
-:airbustj:00000000:F007:0000000A:FFFFFFFF:Infinite Lives PL1
-:airbustj:00000000:C840:00000000:FFFFFFFF:Invincibility PL1
-:airbustj:00000000:E667:00000009:FFFFFFFF:Maximum fire power PL1
-:airbustj:00000000:E666:00000000:FFFFFFFF:Always no extra weapons PL1
-:airbustj:00000000:E666:00000001:FFFFFFFF:Always have Side shot PL1
-:airbustj:00000000:E666:00000002:FFFFFFFF:Always have Rear shot PL1
-:airbustj:00000000:E666:00000003:FFFFFFFF:Always have 6-way PL1
-:airbustj:00000000:E666:00000004:FFFFFFFF:Always have Powerball PL1
-:airbustj:00000000:E666:00000005:FFFFFFFF:Always have B PL1
-:airbustj:00000000:E666:00000006:FFFFFFFF:Always have R Missiles PL1
-:airbustj:00000000:E666:00000007:FFFFFFFF:Always have G Missiles PL1
-:airbustj:00000001:E666:00000000:FFFFFFFF:No extra weapon Now! PL1
-:airbustj:00000001:E666:00000001:FFFFFFFF:Get Side shot Now! PL1
-:airbustj:00000001:E666:00000002:FFFFFFFF:Get Rear shot Now! PL1
-:airbustj:00000001:E666:00000003:FFFFFFFF:Get 6-way Now! PL1
-:airbustj:00000001:E666:00000004:FFFFFFFF:Get Powerball Now! PL1
-:airbustj:00000001:E666:00000005:FFFFFFFF:Get B Now! PL1
-:airbustj:00000001:E666:00000006:FFFFFFFF:Get R Missiles Now! PL1
-:airbustj:00000001:E666:00000007:FFFFFFFF:Get G Missiles Now! PL1
-:airbustj:00000000:F008:0000000A:FFFFFFFF:Infinite Lives PL2
-:airbustj:00000000:C848:00000000:FFFFFFFF:Invincibility PL2
-:airbustj:00000000:E67B:00000009:FFFFFFFF:Maximum fire power PL2
-:airbustj:00000000:E67A:00000000:FFFFFFFF:Always no extra weapons PL2
-:airbustj:00000000:E67A:00000001:FFFFFFFF:Always have Side shot PL2
-:airbustj:00000000:E67A:00000002:FFFFFFFF:Always have Rear shot PL2
-:airbustj:00000000:E67A:00000003:FFFFFFFF:Always have 6-way PL2
-:airbustj:00000000:E67A:00000004:FFFFFFFF:Always have Powerball PL2
-:airbustj:00000000:E67A:00000005:FFFFFFFF:Always have B PL2
-:airbustj:00000000:E67A:00000006:FFFFFFFF:Always have R Missiles PL2
-:airbustj:00000000:E67A:00000007:FFFFFFFF:Always have G Missiles PL2
-:airbustj:00000001:E67A:00000000:FFFFFFFF:No extra weapon Now! PL2
-:airbustj:00000001:E67A:00000001:FFFFFFFF:Get Side shot Now! PL2
-:airbustj:00000001:E67A:00000002:FFFFFFFF:Get Rear shot Now! PL2
-:airbustj:00000001:E67A:00000003:FFFFFFFF:Get 6-way Now! PL2
-:airbustj:00000001:E67A:00000004:FFFFFFFF:Get Powerball Now! PL2
-:airbustj:00000001:E67A:00000005:FFFFFFFF:Get B Now! PL2
-:airbustj:00000001:E67A:00000006:FFFFFFFF:Get R Missiles Now! PL2
-:airbustj:00000001:E67A:00000007:FFFFFFFF:Get G Missiles Now! PL2
+:airbustrj:00000000:F000:00000009:FFFFFFFF:Infinite Credits
+:airbustrj:00000000:F007:0000000A:FFFFFFFF:Infinite Lives PL1
+:airbustrj:00000000:C840:00000000:FFFFFFFF:Invincibility PL1
+:airbustrj:00000000:E667:00000009:FFFFFFFF:Maximum fire power PL1
+:airbustrj:00000000:E666:00000000:FFFFFFFF:Always no extra weapons PL1
+:airbustrj:00000000:E666:00000001:FFFFFFFF:Always have Side shot PL1
+:airbustrj:00000000:E666:00000002:FFFFFFFF:Always have Rear shot PL1
+:airbustrj:00000000:E666:00000003:FFFFFFFF:Always have 6-way PL1
+:airbustrj:00000000:E666:00000004:FFFFFFFF:Always have Powerball PL1
+:airbustrj:00000000:E666:00000005:FFFFFFFF:Always have B PL1
+:airbustrj:00000000:E666:00000006:FFFFFFFF:Always have R Missiles PL1
+:airbustrj:00000000:E666:00000007:FFFFFFFF:Always have G Missiles PL1
+:airbustrj:00000001:E666:00000000:FFFFFFFF:No extra weapon Now! PL1
+:airbustrj:00000001:E666:00000001:FFFFFFFF:Get Side shot Now! PL1
+:airbustrj:00000001:E666:00000002:FFFFFFFF:Get Rear shot Now! PL1
+:airbustrj:00000001:E666:00000003:FFFFFFFF:Get 6-way Now! PL1
+:airbustrj:00000001:E666:00000004:FFFFFFFF:Get Powerball Now! PL1
+:airbustrj:00000001:E666:00000005:FFFFFFFF:Get B Now! PL1
+:airbustrj:00000001:E666:00000006:FFFFFFFF:Get R Missiles Now! PL1
+:airbustrj:00000001:E666:00000007:FFFFFFFF:Get G Missiles Now! PL1
+:airbustrj:00000000:F008:0000000A:FFFFFFFF:Infinite Lives PL2
+:airbustrj:00000000:C848:00000000:FFFFFFFF:Invincibility PL2
+:airbustrj:00000000:E67B:00000009:FFFFFFFF:Maximum fire power PL2
+:airbustrj:00000000:E67A:00000000:FFFFFFFF:Always no extra weapons PL2
+:airbustrj:00000000:E67A:00000001:FFFFFFFF:Always have Side shot PL2
+:airbustrj:00000000:E67A:00000002:FFFFFFFF:Always have Rear shot PL2
+:airbustrj:00000000:E67A:00000003:FFFFFFFF:Always have 6-way PL2
+:airbustrj:00000000:E67A:00000004:FFFFFFFF:Always have Powerball PL2
+:airbustrj:00000000:E67A:00000005:FFFFFFFF:Always have B PL2
+:airbustrj:00000000:E67A:00000006:FFFFFFFF:Always have R Missiles PL2
+:airbustrj:00000000:E67A:00000007:FFFFFFFF:Always have G Missiles PL2
+:airbustrj:00000001:E67A:00000000:FFFFFFFF:No extra weapon Now! PL2
+:airbustrj:00000001:E67A:00000001:FFFFFFFF:Get Side shot Now! PL2
+:airbustrj:00000001:E67A:00000002:FFFFFFFF:Get Rear shot Now! PL2
+:airbustrj:00000001:E67A:00000003:FFFFFFFF:Get 6-way Now! PL2
+:airbustrj:00000001:E67A:00000004:FFFFFFFF:Get Powerball Now! PL2
+:airbustrj:00000001:E67A:00000005:FFFFFFFF:Get B Now! PL2
+:airbustrj:00000001:E67A:00000006:FFFFFFFF:Get R Missiles Now! PL2
+:airbustrj:00000001:E67A:00000007:FFFFFFFF:Get G Missiles Now! PL2
 
 ; [ Air Buster: Trouble Specialty Raid Unit (World) ]
 :airbustr:00000000:F000:00000009:FFFFFFFF:Infinite Credits
@@ -203390,7 +203390,7 @@
 ;aeroboto=formatz
 ;agress=agressb
 ;airattck=ssmissin~=(tdragon=tdragonb) {credit location & max value only difference}
-;airbustj=airbustr
+;airbustrj=airbustr
 ;aircombj=aircombu
 ;airraid=cshooter=cshootert
 ;airwolf=skywolf=skywolf2
