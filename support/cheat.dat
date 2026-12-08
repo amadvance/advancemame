@@ -190323,7 +190323,7 @@
 :vautourz:00000000:43C0:00000084:FFFFFFFF:Infinite Shields
 :vautourz:20800000:0CC4:000000C9:FFFFFFFF:Invincibility
 
-; [ U.S. Championship V'ball (set 1) ]
+; [ U.S. Championship V'ball (US) ]
 :vball:00000000:004A:00000059:FFFFFFFF:Infinite Time
 :vball:00010000:004B:00000009:FFFFFFFF:Infinite Time (2/2)
 :vball:00000001:004A:00000000:FFFFFFFF:Finish this Game Now!
@@ -204645,7 +204645,7 @@
 ;varth=varthj=varthr1=varthu
 ;vasara2=vasara2a
 ;vastar=vastar2
-;vball~=vball2pj
+;vball=vballb~=vball2pj
 ;vbowl=vbowlj     (unchecked relationship)
 ;vendet2p=vendetas=vendettj=vendtaso~=(vendetao=vendett2=vendetta)
 ;venture=venture2=venture4
