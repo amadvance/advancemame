@@ -753,6 +753,7 @@ const game_driver * const drivers[] =
 	DRIVER( ordynej )	/* (c) 1988 */
 	DRIVER( mirninja )	/* (c) 1988 (Japan) */
 	DRIVER( phelios )	/* (c) 1988 (Japan) */
+	DRIVER( pheliosj )	/* (c) 1988 (Japan) */
 	DRIVER( dirtfoxj )	/* (c) 1989 (Japan) */
 	DRIVER( fourtrax )	/* 89.11 */
 	DRIVER( valkyrie )	/* (c) 1989 (Japan) */

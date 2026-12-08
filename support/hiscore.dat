@@ -5888,6 +5888,7 @@ pbobble2x:
 
 ;********namcos2.c (phelios (japan))
 phelios:
+pheliosj:
 0:100012:44:00:45
 0:40c478:4:00:50
 0:109373:11:02:01
