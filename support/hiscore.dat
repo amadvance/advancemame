@@ -305,7 +305,7 @@ sandscrpb:  ;******Sand Scorpion (set 2)
 0:700048:4:00:00
 
 ;******Crush Roller (Kural TWT)
-crush4:
+crush5:
 0:4c80:3:00:00
 0:4c83:1:04:04
 
@@ -9378,12 +9378,12 @@ omegrace:
 crush:
 maketrax:
 maketrxb:
-korosuke: 
+korosuke:
 0:4C80:03:00:00
 0:4E40:1E:4B:00
 
 crush2:
-crush3:
+crush4:
 mbrush:
 paintrlr:
 0:43D2:02:49:48
