@@ -2506,6 +2506,12 @@
 :ikari3:00000000:040BC2:00000001:FFFFFFFF:Invincibility PL2
 :ikari3:00010000:040BC3:0000002C:FFFFFFFF:Invincibility PL2 (2/2)
 
+; [ Leprechaun (set 1) ]
+:leprechn:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
+:leprechn:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
+:leprechn:00000000:0123:00000008:FFFFFFFF:Infinite Lives PL1
+:leprechn:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
+
 ; [ Magic Worm (bootleg of Centipede, set 1) ]
 :magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -2695,6 +2701,12 @@
 :plottingu:00000000:860F:00000004:FFFFFFFF:Infinite Wild Blocks PL1
 :plottingu:00000000:8B0C:0000003B:FFFFFFFF:Infinite Time PL2
 :plottingu:00000000:8B0F:00000004:FFFFFFFF:Infinite Wild Blocks PL2
+
+; [ Pot of Gold ]
+:potogold:00000000:0123:00000008:FFFFFFFF:Infinite Lives PL1
+:potogold:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
+:potogold:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
+:potogold:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
 
 ; [ Super Slam (set 1) ]
 :sslam:60000000:0000:00000000:00000000:[ PL1 = Team 1  -  PL2 = Team 2 ]
@@ -87511,18 +87523,6 @@
 :lemnangl:00010000:4029:0000001F:FFFFFFFF:Always winning hand (14/15)
 :lemnangl:00010000:4025:0000001F:FFFFFFFF:Always winning hand (15/15)
 
-; [ Leprechaun ]
-:leprechn:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
-:leprechn:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
-:leprechn:00000000:0123:00000008:FFFFFFFF:Infinite Lives PL1
-:leprechn:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
-
-; [ Leprechaun (Pacific Polytechnical license) ]
-:leprechp:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
-:leprechp:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
-:leprechp:00000000:0123:00000008:FFFFFFFF:Infinite Lives PL1
-:leprechp:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
-
 ; [ Lethal Enforcers (ver JAD) ]
 :lethalej:00000000:2030:00000099:FFFFFFFF:Infinite Credits:Works after you've first inserted a credit
 :lethalej:62000000:0000:00000000:00000000:Select Starting Stage:Enable when the "Press 1P or 2P Start Button" message is displayed after you've inserted a credit.
@@ -133451,12 +133451,6 @@
 :portrata:00000000:9242:00000022:FFFFFFFF:Infinite Pictures PL1
 :portrata:00000000:924A:0000000B:FFFFFFFF:Infinite Lives PL2
 :portrata:00000000:9243:00000022:FFFFFFFF:Infinite Pictures PL2
-
-; [ Pot of Gold ]
-:potogold:00000000:0123:00000008:FFFFFFFF:Infinite Lives PL1
-:potogold:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
-:potogold:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
-:potogold:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
 
 ; [ Poto Poto (Japan) ]
 :potopoto:00000000:FFECBD:00000009:FFFFFFFF:Infinite Credits
@@ -204366,7 +204360,7 @@
 ;ledstorm=madgear=madgearj
 ;legion=legiono
 ;legionna=legionnau
-;leprechn=leprechp=potogold~=piratetr
+;leprechn=leprechna=potogold=piratetr
 ;lethalth=thndblst
 ;lghost=lghostu
 ;lgtnfght=lgtnfghu=trigon

@@ -7361,8 +7361,8 @@ const game_driver * const drivers[] =
 
 	/* Tong Electronic games */
 	DRIVER( leprechn )	/* (c) 1982 */
+	DRIVER( leprechna )	/* (c) 1982 */
 	DRIVER( potogold )	/* (c) 1982 */
-	DRIVER( leprechp )	/* (c) 1982 */
 	DRIVER( piratetr )	/* (c) 1982 */
 	DRIVER( beezer )	/* (c) 1982 */
 	DRIVER( beezer1 )	/* (c) 1982 */
