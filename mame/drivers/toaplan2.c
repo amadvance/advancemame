@@ -5097,7 +5097,7 @@ ROM_START( vfive )
 ROM_END
 
 
-ROM_START( batsugun )
+ROM_START( batsuguna )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* Main 68K code */
 	ROM_LOAD16_WORD_SWAP( "tp030_01.bin", 0x000000, 0x080000, CRC(3873d7dd) SHA1(baf6187d7d554cfcf4a86b63f07fc30df7ef84c9) )
 
@@ -5122,7 +5122,7 @@ ROM_START( batsugun )
 ROM_END
 
 
-ROM_START( batsugna )
+ROM_START( batsugun )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* Main 68K code */
 	ROM_LOAD16_WORD_SWAP( "tp030_1a.bin", 0x000000, 0x080000,  CRC(cb1d4554) SHA1(ef31f24d77e1c13bdf5558a04a6253e2e3e6a790) )
 
@@ -5147,9 +5147,9 @@ ROM_START( batsugna )
 ROM_END
 
 
-ROM_START( batugnsp )
+ROM_START( batsugunsp )
 	ROM_REGION( 0x080000, REGION_CPU1, 0 )			/* Main 68K code */
-	ROM_LOAD16_WORD_SWAP( "tp030-sp.u69", 0x000000, 0x080000, CRC(8072a0cd) SHA1(3a0a9cdf894926a16800c4882a2b00383d981367) )
+	ROM_LOAD16_WORD_SWAP( "tp-030sp.u69", 0x000000, 0x080000, CRC(8072a0cd) SHA1(3a0a9cdf894926a16800c4882a2b00383d981367) )
 
 	/* Secondary CPU is a Toaplan marked chip, (TS-007-Spy  TOA PLAN) */
 	/* Its likely to be a NEC V25+ (PLCC94). */
@@ -5728,9 +5728,9 @@ GAME( 1992, fixeighb, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg",
 GAME( 1992, grindstm, 0,        vfive,    grindstm, vfive,    ROT270, "Toaplan", "Grind Stormer", 0 )
 GAME( 1992, grindsta, grindstm, vfive,    grindstm, vfive,    ROT270, "Toaplan", "Grind Stormer (older set)", 0 )
 GAME( 1993, vfive,    grindstm, vfive,    vfive,    vfive,    ROT270, "Toaplan", "V-Five (Japan)", 0 )
-GAME( 1993, batsugun, 0,        batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (set 1)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1993, batsugna, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (set 2)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1993, batugnsp, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (Special Ver.)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1993, batsugun, 0,        batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun", GAME_IMPERFECT_GRAPHICS )
+GAME( 1993, batsuguna, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (older, set 1)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1993, batsugunsp, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun - Special Version", GAME_IMPERFECT_GRAPHICS )
 GAME( 1994, snowbro2, 0,        snowbro2, snowbro2, T2_noZ80, ROT0,   "[Toaplan] Hanafram", "Snow Bros. 2 - With New Elves / Otenki Paradise", 0 )
 GAME( 1993, sstriker, 0,        mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker" , 0) /* from korean board */
 GAME( 1993, sstrikerk, sstriker, mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker (Korea)" , 0) /* from korean board */
