@@ -2946,6 +2946,28 @@
 :forcebrk:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
 :forcebrk:00000000:0419:00000000:00000001:Rapid Fire
 
+; [ Funky Jet (World, rev 1) ]
+:funkyjet:00000000:143869:00000009:FFFFFFFF:Infinite Credits
+:funkyjet:00000010:1438A6:00000005:00000007:Infinite Time
+:funkyjet:00100001:143068:00008004:FFFFFFFF:Get Berserk Pack Now!
+:funkyjet:00000000:143051:00000009:FFFFFFFF:Infinite Lives PL1
+:funkyjet:00000000:143053:00000024:FFFFFFFF:Infinite Energy PL1
+:funkyjet:00000000:14302B:00000002:FFFFFFFF:Invincibility PL1
+:funkyjet:00000000:143151:00000009:FFFFFFFF:Infinite Lives PL2
+:funkyjet:00000000:143153:00000024:FFFFFFFF:Infinite Energy PL2
+:funkyjet:00000000:14312B:00000002:FFFFFFFF:Invincibility PL2
+
+; [ Funky Jet (Japan, rev 2) ]
+:funkyjetj:00000000:143869:00000009:FFFFFFFF:Infinite Credits
+:funkyjetj:00000010:1438A6:00000005:00000007:Infinite Time
+:funkyjetj:00100001:143068:00008004:FFFFFFFF:Get Berserk Pack Now!
+:funkyjetj:00000000:143051:00000009:FFFFFFFF:Infinite Lives PL1
+:funkyjetj:00000000:143053:00000024:FFFFFFFF:Infinite Energy PL1
+:funkyjetj:00000000:14302B:00000002:FFFFFFFF:Invincibility PL1
+:funkyjetj:00000000:143151:00000009:FFFFFFFF:Infinite Lives PL2
+:funkyjetj:00000000:143153:00000024:FFFFFFFF:Infinite Energy PL2
+:funkyjetj:00000000:14312B:00000002:FFFFFFFF:Invincibility PL2
+
 ; [ Cosmo Police Galivan (12/26/1985) ]
 :galivan:00000000:E284:00000009:FFFFFFFF:Infinite Lives PL1
 :galivan:00000000:E285:00000009:FFFFFFFF:Infinite Lives PL2
@@ -48342,28 +48364,6 @@
 :funkyfig:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :funkyfig:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :funkyfig:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Funky Jet (Japan) ]
-:funkyjej:00000000:143869:00000009:FFFFFFFF:Infinite Credits
-:funkyjej:00000010:1438A6:00000005:00000007:Infinite Time
-:funkyjej:00100001:143068:00008004:FFFFFFFF:Get Berserk Pack Now!
-:funkyjej:00000000:143051:00000009:FFFFFFFF:Infinite Lives PL1
-:funkyjej:00000000:143053:00000024:FFFFFFFF:Infinite Energy PL1
-:funkyjej:00000000:14302B:00000002:FFFFFFFF:Invincibility PL1
-:funkyjej:00000000:143151:00000009:FFFFFFFF:Infinite Lives PL2
-:funkyjej:00000000:143153:00000024:FFFFFFFF:Infinite Energy PL2
-:funkyjej:00000000:14312B:00000002:FFFFFFFF:Invincibility PL2
-
-; [ Funky Jet (World) ]
-:funkyjet:00000000:143869:00000009:FFFFFFFF:Infinite Credits
-:funkyjet:00000010:1438A6:00000005:00000007:Infinite Time
-:funkyjet:00100001:143068:00008004:FFFFFFFF:Get Berserk Pack Now!
-:funkyjet:00000000:143051:00000009:FFFFFFFF:Infinite Lives PL1
-:funkyjet:00000000:143053:00000024:FFFFFFFF:Infinite Energy PL1
-:funkyjet:00000000:14302B:00000002:FFFFFFFF:Invincibility PL1
-:funkyjet:00000000:143151:00000009:FFFFFFFF:Infinite Lives PL2
-:funkyjet:00000000:143153:00000024:FFFFFFFF:Infinite Energy PL2
-:funkyjet:00000000:14312B:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Funny Mouse ]
 :funnymou:00000000:841F:00000001:FFFFFFFF:Invincibility
@@ -204071,7 +204071,7 @@
 ;ftimpact=ftimpcta (ftimpact not working so untested)
 ;fullthrl=topspedu=topspeed
 ;funkybee~=skylance=skylancr
-;funkyjej=funkyjet
+;funkyjetj=funkyjet=funkyjeta
 ;funnymou=machomou=suprmous
 ;funystrp~puckpepl
 ;futflash=laserbas=laserbsa  (unchecked relationship)
