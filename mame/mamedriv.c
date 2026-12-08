@@ -2737,6 +2737,7 @@ const game_driver * const drivers[] =
 	DRIVER( varthj )	/* 14/07/1992 (c) 1992 (Japan) */
 	DRIVER( cworld2j )	/* 11/06/1992 (QUIZ 5) (c) 1992 (Japan) */
 	DRIVER( wof )		/* 02/10/1992 (c) 1992 (World) (CPS1 + QSound) */
+	DRIVER( wofr1 )		/* 02/10/1992 (c) 1992 (World) (CPS1 + QSound) */
 	DRIVER( wofa )		/* 05/10/1992 (c) 1992 (Asia)  (CPS1 + QSound) */
 	DRIVER( wofu )		/* 31/10/1992 (c) 1992 (US) (CPS1 + QSound) */
 	DRIVER( wofj )		/* 31/10/1992 (c) 1992 (Japan) (CPS1 + QSound) */
