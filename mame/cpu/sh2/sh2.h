@@ -57,6 +57,12 @@ enum {
 
 struct sh2_config {
 	int flags;
+	/*
+	 * optional, called for each unit read by the DMA controller with the
+	 * value read: returns the value to write (CPS-3, where the DMA bypasses
+	 * the decryption applied to the reads of the CPU)
+	 */
+	UINT32 (*dma_kludge)(UINT32 src, UINT32 dst, UINT32 data, int size);
 };
 
 extern void sh2_get_info(UINT32 state, union cpuinfo* info);
