@@ -165136,10 +165136,10 @@
 :sharrier:00000000:1240DB:00000001:FFFFFFFF:Invincibility
 
 ; [ Space Harrier (8751 315-5163) ]
-:sharrirb:00000000:0404F0:00000099:FFFFFFFF:Infinite Time
-:sharrirb:00000000:0404E1:0000000F:FFFFFFFF:Infinite Lives
-:sharrirb:00010000:0404E0:00000027:FFFFFFFF:Infinite Lives (2/2)
-:sharrirb:00000000:1240DB:00000001:FFFFFFFF:Invincibility
+:sharrier1:00000000:0404F0:00000099:FFFFFFFF:Infinite Time
+:sharrier1:00000000:0404E1:0000000F:FFFFFFFF:Infinite Lives
+:sharrier1:00010000:0404E0:00000027:FFFFFFFF:Infinite Lives (2/2)
+:sharrier1:00000000:1240DB:00000001:FFFFFFFF:Invincibility
 
 ; [ Shadow Dancer (bootleg) ]
 :shdancbl:00000000:FFC407:00000059:FFFFFFFF:Infinite Time
@@ -204392,7 +204392,7 @@
 ;sgunner2=sgunnr2j
 ;sgunner=sgunnerj
 ;shadowld=youkaidk1=youkaidk2
-;sharrier=sharrirb
+;sharrier=sharrier1
 ;shdancbl=shdancer=shdancer1=shdancerj
 ;shimpacp=shimpact
 ;shinobi=shinobi1=shinobi2=shinobi3=shinobi4=shinobls
