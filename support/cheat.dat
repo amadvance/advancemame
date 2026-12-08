@@ -62880,37 +62880,37 @@
 :gt103a:00000060:406D:00000009:FFFFFFFF:Infinite Time
 :gt103a:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Trivia (Version 1.03a) (alt 1) ]
+; [ Trivia (Unsorted question ROMs) ]
 :gt103a1:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
 :gt103a1:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
 :gt103a1:00000060:406D:00000009:FFFFFFFF:Infinite Time
 :gt103a1:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Trivia (Version 1.03a) (alt 2) ]
-:gt103a2:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt103a2:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt103a2:00000060:406D:00000009:FFFFFFFF:Infinite Time
-:gt103a2:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+; [ Trivia (Questions Series 11) ]
+:gtsers11:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
+:gtsers11:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
+:gtsers11:00000060:406D:00000009:FFFFFFFF:Infinite Time
+:gtsers11:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Trivia (Version 1.03a) (alt 3) ]
-:gt103a3:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt103a3:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt103a3:00000060:406D:00000009:FFFFFFFF:Infinite Time
-:gt103a3:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+; [ Trivia (Questions Series 10) ]
+:gtsers10:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
+:gtsers10:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
+:gtsers10:00000060:406D:00000009:FFFFFFFF:Infinite Time
+:gtsers10:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Trivia (Version 1.03a Alt questions 1) ]
+; [ Trivia (Version 1.03a, alt questions 1) ]
 :gt103aa:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
 :gt103aa:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
 :gt103aa:00000060:406D:00000009:FFFFFFFF:Infinite Time
 :gt103aa:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Trivia (Version 1.03a Alt questions 2) ]
+; [ Trivia (Version 1.03a, alt questions 2) ]
 :gt103ab:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
 :gt103ab:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
 :gt103ab:00000060:406D:00000009:FFFFFFFF:Infinite Time
 :gt103ab:000000E6:4061:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Trivia (Version 1.03a Sex questions) ]
+; [ Trivia (Version 1.03a, sex questions) ]
 :gt103asx:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
 :gt103asx:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
 :gt103asx:00000060:406D:00000009:FFFFFFFF:Infinite Time
