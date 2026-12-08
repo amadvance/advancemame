@@ -5377,7 +5377,7 @@ const game_driver * const drivers[] =
 	DRIVER( astdelux )	/* 0351xx           (c) 1980 */
 	DRIVER( astdelu1 )	/* 0351xx           (c) 1980 */
 	DRIVER( bzone )		/* 0364xx           (c) 1980 */
-	DRIVER( bzone2 )	/* 0364xx           (c) 1980 */
+	DRIVER( bzonea )	/* 0364xx           (c) 1980 */
 	DRIVER( bzonec )	/* 0364xx           (c) 1980 */
 	DRIVER( bradley )	/*     ??           (c) 1980 */
 	DRIVER( redbaron )	/* 036995-037007    (c) 1980 */
