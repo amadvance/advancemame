@@ -29911,7 +29911,7 @@ Caveman characters are taken from the PC game "Prehistorik 2" (Titus, 1993). The
 $end
 
 
-$info=bublbobl,bublbob1,bublbobr,bubbobr1,
+$info=bublbobl,bublbobl1,bublboblr,bublboblr1,
 $bio
 
 Bubble Bobble (c) 08/1986 Taito.
@@ -215616,7 +215616,7 @@ Buttons : 3
 $end
 
 
-$info=sboblbob,
+$info=sboblboblb,
 $bio
 
 Super Bobble Bobble (c) 19??.
