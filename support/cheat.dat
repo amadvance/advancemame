@@ -130638,42 +130638,42 @@
 :paperboy:00000000:0CCB:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Paperboy (rev 1) ]
-:paperbr1:01000000:0029:0000001F:FFFFFFFF:Infinite Credits
-:paperbr1:00000000:0CC2:000000E0:FFFFFFFF:Infinite Course Time:Also Max Breakage Bonus
-:paperbr1:00010000:0CC3:0000007F:FFFFFFFF:Infinite Course Time (2/2)
-:paperbr1:20800000:A73C:00000087:FFFFFFFF:Invincibility
-:paperbr1:20810000:A73D:00000000:FFFFFFFF:Invincibility (2/2)
-:paperbr1:60000000:0000:00000000:00000000:[ NOTE - It's best not to use the     ]
-:paperbr1:60000000:0000:00000000:00000000:[ various paper cheats - especially   ]
-:paperbr1:60000000:0000:00000000:00000000:[ with invincibility as if you throw  ]
-:paperbr1:60000000:0000:00000000:00000000:[ too many papers with the one life   ]
-:paperbr1:60000000:0000:00000000:00000000:[ the game will crash. I'd recommend  ]
-:paperbr1:60000000:0000:00000000:00000000:[ only using Infinite Papers at most  ]
-:paperbr1:60000000:0000:00000000:00000000:[ and don't go mad!                   ]
-:paperbr1:00000000:0CB1:0000000A:FFFFFFFF:Infinite Papers
-:paperbr1:00000000:0CB2:00000000:FFFFFFFF:No paper bunch changeover delay
-:paperbr1:00000000:0AD4:00000000:FFFFFFFF:Throw all papers as one bunch
-:paperbr1:00000000:0CB8:00000005:FFFFFFFF:Infinite Lives PL1
-:paperbr1:00000000:0CB9:00000005:FFFFFFFF:Infinite Lives PL2
+:paperboyr1:01000000:0029:0000001F:FFFFFFFF:Infinite Credits
+:paperboyr1:00000000:0CC2:000000E0:FFFFFFFF:Infinite Course Time:Also Max Breakage Bonus
+:paperboyr1:00010000:0CC3:0000007F:FFFFFFFF:Infinite Course Time (2/2)
+:paperboyr1:20800000:A73C:00000087:FFFFFFFF:Invincibility
+:paperboyr1:20810000:A73D:00000000:FFFFFFFF:Invincibility (2/2)
+:paperboyr1:60000000:0000:00000000:00000000:[ NOTE - It's best not to use the     ]
+:paperboyr1:60000000:0000:00000000:00000000:[ various paper cheats - especially   ]
+:paperboyr1:60000000:0000:00000000:00000000:[ with invincibility as if you throw  ]
+:paperboyr1:60000000:0000:00000000:00000000:[ too many papers with the one life   ]
+:paperboyr1:60000000:0000:00000000:00000000:[ the game will crash. I'd recommend  ]
+:paperboyr1:60000000:0000:00000000:00000000:[ only using Infinite Papers at most  ]
+:paperboyr1:60000000:0000:00000000:00000000:[ and don't go mad!                   ]
+:paperboyr1:00000000:0CB1:0000000A:FFFFFFFF:Infinite Papers
+:paperboyr1:00000000:0CB2:00000000:FFFFFFFF:No paper bunch changeover delay
+:paperboyr1:00000000:0AD4:00000000:FFFFFFFF:Throw all papers as one bunch
+:paperboyr1:00000000:0CB8:00000005:FFFFFFFF:Infinite Lives PL1
+:paperboyr1:00000000:0CB9:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Paperboy (rev 2) ]
-:paperbr2:01000000:002A:0000001F:FFFFFFFF:Infinite Credits
-:paperbr2:00000000:0CD4:000000E0:FFFFFFFF:Infinite Course Time:Also Max Breakage Bonus
-:paperbr2:00010000:0CD5:0000007F:FFFFFFFF:Infinite Course Time (2/2)
-:paperbr2:20800000:A73C:00000087:FFFFFFFF:Invincibility
-:paperbr2:20810000:A73D:00000000:FFFFFFFF:Invincibility (2/2)
-:paperbr2:60000000:0000:00000000:00000000:[ NOTE - It's best not to use the     ]
-:paperbr2:60000000:0000:00000000:00000000:[ various paper cheats - especially   ]
-:paperbr2:60000000:0000:00000000:00000000:[ with invincibility as if you throw  ]
-:paperbr2:60000000:0000:00000000:00000000:[ too many papers with the one life   ]
-:paperbr2:60000000:0000:00000000:00000000:[ the game will crash. I'd recommend  ]
-:paperbr2:60000000:0000:00000000:00000000:[ only using Infinite Papers at most  ]
-:paperbr2:60000000:0000:00000000:00000000:[ and don't go mad!                   ]
-:paperbr2:00000000:0CC3:0000000A:FFFFFFFF:Infinite Papers
-:paperbr2:00000000:0CC4:00000000:FFFFFFFF:No paper bunch changeover delay
-:paperbr2:00000000:0AE6:00000000:FFFFFFFF:Throw all papers as one bunch
-:paperbr2:00000000:0CCA:00000005:FFFFFFFF:Infinite Lives PL1
-:paperbr2:00000000:0CCB:00000005:FFFFFFFF:Infinite Lives PL2
+:paperboyr2:01000000:002A:0000001F:FFFFFFFF:Infinite Credits
+:paperboyr2:00000000:0CD4:000000E0:FFFFFFFF:Infinite Course Time:Also Max Breakage Bonus
+:paperboyr2:00010000:0CD5:0000007F:FFFFFFFF:Infinite Course Time (2/2)
+:paperboyr2:20800000:A73C:00000087:FFFFFFFF:Invincibility
+:paperboyr2:20810000:A73D:00000000:FFFFFFFF:Invincibility (2/2)
+:paperboyr2:60000000:0000:00000000:00000000:[ NOTE - It's best not to use the     ]
+:paperboyr2:60000000:0000:00000000:00000000:[ various paper cheats - especially   ]
+:paperboyr2:60000000:0000:00000000:00000000:[ with invincibility as if you throw  ]
+:paperboyr2:60000000:0000:00000000:00000000:[ too many papers with the one life   ]
+:paperboyr2:60000000:0000:00000000:00000000:[ the game will crash. I'd recommend  ]
+:paperboyr2:60000000:0000:00000000:00000000:[ only using Infinite Papers at most  ]
+:paperboyr2:60000000:0000:00000000:00000000:[ and don't go mad!                   ]
+:paperboyr2:00000000:0CC3:0000000A:FFFFFFFF:Infinite Papers
+:paperboyr2:00000000:0CC4:00000000:FFFFFFFF:No paper bunch changeover delay
+:paperboyr2:00000000:0AE6:00000000:FFFFFFFF:Throw all papers as one bunch
+:paperboyr2:00000000:0CCA:00000005:FFFFFFFF:Infinite Lives PL1
+:paperboyr2:00000000:0CCB:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Paradice (Dutch, Game Card 95-750-615) ]
 :paradice:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204200,7 +204200,7 @@
 ;pang3=pang3b=pang3j
 ;pangpomsm=pangpoms
 ;panic=panic2=panic3=panicger=panich
-;paperboy=paperbr2~paperbr1
+;paperboy=paperboyr2~paperboyr1
 ;parodisj=parodius
 ;passht4b=passsht=passshta=passshtb=passshtj (passht4b,passshta,passshtj should probably have different descriptions due to being 4p games)
 ;pbactio2=pbactio3=pbaction
