@@ -1827,6 +1827,7 @@ const game_driver * const drivers[] =
 	DRIVER( earthjkr )	/* (c) 1993 Visco (Japan) */
 	DRIVER( eto )		/* (c) 1994 Visco (Japan) */
 	DRIVER( wgp )		/* C32 (c) 1989 Taito America Corporation (US) */
+	DRIVER( wgpu )		/* C32 (c) 1989 Taito America Corporation (US) */
 	DRIVER( wgpj )		/* C32 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( wgpjoy )	/* C32 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( wgpjoya )	/* C32 (c) 1989 Taito Corporation (Japan) */
