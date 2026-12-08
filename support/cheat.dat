@@ -188876,22 +188876,22 @@
 :undrfire:00000000:20D573:00000009:FFFFFFFF:Infinite Shotgun Ammo PL2
 
 ; [ Under Fire (Japan) ]
-:undrfirj:00000000:200655:00000009:FFFFFFFF:Infinite Credits
-:undrfirj:00000000:20D4E9:00000010:FFFFFFFF:Infinite Energy PL1
-:undrfirj:00000000:20D4F3:00000019:FFFFFFFF:Infinite Normal Ammo PL1
-:undrfirj:00000000:20D4FB:00000009:FFFFFFFF:Infinite Shotgun Ammo PL1
-:undrfirj:00000000:20D561:00000010:FFFFFFFF:Infinite Energy PL2
-:undrfirj:00000000:20D56B:00000019:FFFFFFFF:Infinite Normal Ammo PL2
-:undrfirj:00000000:20D573:00000009:FFFFFFFF:Infinite Shotgun Ammo PL2
+:undrfirej:00000000:200655:00000009:FFFFFFFF:Infinite Credits
+:undrfirej:00000000:20D4E9:00000010:FFFFFFFF:Infinite Energy PL1
+:undrfirej:00000000:20D4F3:00000019:FFFFFFFF:Infinite Normal Ammo PL1
+:undrfirej:00000000:20D4FB:00000009:FFFFFFFF:Infinite Shotgun Ammo PL1
+:undrfirej:00000000:20D561:00000010:FFFFFFFF:Infinite Energy PL2
+:undrfirej:00000000:20D56B:00000019:FFFFFFFF:Infinite Normal Ammo PL2
+:undrfirej:00000000:20D573:00000009:FFFFFFFF:Infinite Shotgun Ammo PL2
 
 ; [ Under Fire (US) ]
-:undrfiru:00000000:200655:00000009:FFFFFFFF:Infinite Credits
-:undrfiru:00000000:20D4E9:00000010:FFFFFFFF:Infinite Energy PL1
-:undrfiru:00000000:20D4F3:00000019:FFFFFFFF:Infinite Normal Ammo PL1
-:undrfiru:00000000:20D4FB:00000009:FFFFFFFF:Infinite Shotgun Ammo PL1
-:undrfiru:00000000:20D561:00000010:FFFFFFFF:Infinite Energy PL2
-:undrfiru:00000000:20D56B:00000019:FFFFFFFF:Infinite Normal Ammo PL2
-:undrfiru:00000000:20D573:00000009:FFFFFFFF:Infinite Shotgun Ammo PL2
+:undrfireu:00000000:200655:00000009:FFFFFFFF:Infinite Credits
+:undrfireu:00000000:20D4E9:00000010:FFFFFFFF:Infinite Energy PL1
+:undrfireu:00000000:20D4F3:00000019:FFFFFFFF:Infinite Normal Ammo PL1
+:undrfireu:00000000:20D4FB:00000009:FFFFFFFF:Infinite Shotgun Ammo PL1
+:undrfireu:00000000:20D561:00000010:FFFFFFFF:Infinite Energy PL2
+:undrfireu:00000000:20D56B:00000019:FFFFFFFF:Infinite Normal Ammo PL2
+:undrfireu:00000000:20D573:00000009:FFFFFFFF:Infinite Shotgun Ammo PL2
 
 ; [ UniWar S ]
 :uniwars:00000000:421D:00000009:FFFFFFFF:Infinite Lives
@@ -204563,7 +204563,7 @@
 ;tx1=tx1a    (unchecked relationship)
 ;uccops=uccopsj
 ;ufosensib=ufosensi
-;undrfire=undrfirj=undrfiru
+;undrfire=undrfirej=undrfireu
 ;upndown~=upndownu
 ;usg183~=usg252~(usg32=usg82=usg83=usg83x) [different max values though and games differ - basic locations all the same]
 ;vandyjal=vandyja2=vandyke

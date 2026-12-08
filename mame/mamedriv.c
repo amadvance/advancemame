@@ -2031,8 +2031,8 @@ const game_driver * const drivers[] =
 	DRIVER( superchsu )	/* D46 (c) 1992 Taito America Corporation (US) */
 	DRIVER( groundfx )	/* D51 (c) 1992 Taito Coporation */
 	DRIVER( undrfire )	/* D67 (c) 1993 Taito Coporation Japan (World) */
-	DRIVER( undrfiru )	/* D67 (c) 1993  Taito America Corporation (US) */
-	DRIVER( undrfirj )	/* D67 (c) 1993 Taito Coporation (Japan) */
+	DRIVER( undrfireu )	/* D67 (c) 1993  Taito America Corporation (US) */
+	DRIVER( undrfirej )	/* D67 (c) 1993 Taito Coporation (Japan) */
 	DRIVER( cbombers )	/* D?? (c) 1994 Taito Coporation Japan (World) */
 	DRIVER( galastrm )	/* C99 (c) 1992 Taito Corporation (Japan) */
 
