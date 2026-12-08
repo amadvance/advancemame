@@ -1494,7 +1494,7 @@ const game_driver * const drivers[] =
 	DRIVER( vigilntu )	/* (c) 1988 (US) */
 	DRIVER( vigilntj )	/* (c) 1988 (Japan) */
 	DRIVER( kikcubic )	/* (c) 1988 (Japan) */
-	DRIVER( kikcubib )	/* bootleg */
+	DRIVER( kikcubicb )	/* bootleg */
 	DRIVER( buccanrs )	/* (c) 1989 Duintronic */
 	DRIVER( buccanrsa )	/* (c) 1989 Duintronic */
 	DRIVER( bowmen )
