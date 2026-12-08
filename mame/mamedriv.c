@@ -4910,6 +4910,7 @@ const game_driver * const drivers[] =
 	DRIVER( gemini )	/* (c) 1987 Tecmo */
 	DRIVER( geminij )	/* (c) 1987 Tecmo */
         DRIVER( backfirt )	/* 6217 - (c) 1988 Tecmo */
+        DRIVER( backfirtb )	/* 6217 - (c) 1988 Tecmo */
 	DRIVER( silkworm )	/* 6217 - (c) 1988 Tecmo */
 	DRIVER( silkwrm2 )	/* 6217 - (c) 1988 Tecmo */
 	DRIVER( tbowl )		/* 6206 - (c) 1987 Tecmo */
