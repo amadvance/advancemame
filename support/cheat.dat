@@ -176402,30 +176402,30 @@
 :sspirtfc:00010000:F02C70:000000FF:FFFFFFFF:Big
 
 ; [ Super Sprint (German, rev 1) ]
-:sspring1:00000000:0DD6:0000001F:FFFFFFFF:Infinite Credits
-:sspring1:00010000:0DD5:0000001F:FFFFFFFF:Infinite Credits (2/3)
-:sspring1:00010000:0DD4:0000001F:FFFFFFFF:Infinite Credits (3/3)
-:sspring1:00000000:0E00:00000003:FFFFFFFF:Infinite Wrenches PL1
-:sspring1:00000000:0E04:00000005:FFFFFFFF:Max Top Speed PL1
-:sspring1:00000000:0E08:00000005:FFFFFFFF:Max Traction PL1
-:sspring1:00000000:0E0C:00000005:FFFFFFFF:Max Acceleration PL1
-:sspring1:00000000:0E01:00000003:FFFFFFFF:Infinite Wrenches PL2
-:sspring1:00000000:0E05:00000005:FFFFFFFF:Max Top Speed PL2
-:sspring1:00000000:0E09:00000005:FFFFFFFF:Max Traction PL2
-:sspring1:00000000:0E0D:00000005:FFFFFFFF:Max Acceleration PL2
-:sspring1:00000000:0E02:00000003:FFFFFFFF:Infinite Wrenches PL3
-:sspring1:00000000:0E06:00000005:FFFFFFFF:Max Top Speed PL3
-:sspring1:00000000:0E0A:00000005:FFFFFFFF:Max Traction PL3
-:sspring1:00000000:0E0E:00000005:FFFFFFFF:Max Acceleration PL3
-:sspring1:00000000:0E12:00000005:FFFFFFFF:Fastest Chopper
-:sspring1:00000001:05BC:00000004:FFFFFFFF:Make Blue Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:sspring1:00000001:05BD:00000004:FFFFFFFF:Make Red Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:sspring1:00000001:05BE:00000004:FFFFFFFF:Make Yellow Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:sspring1:00000001:05BF:00000004:FFFFFFFF:Make Green Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
-:sspring1:00000000:05BC:00000000:FFFFFFFF:Stop Blue Car Winning
-:sspring1:00000000:05BD:00000000:FFFFFFFF:Stop Red Car Winning
-:sspring1:00000000:05BE:00000000:FFFFFFFF:Stop Yellow Car Winning
-:sspring1:00000000:05BF:00000000:FFFFFFFF:Stop Green Car Winning
+:ssprintg1:00000000:0DD6:0000001F:FFFFFFFF:Infinite Credits
+:ssprintg1:00010000:0DD5:0000001F:FFFFFFFF:Infinite Credits (2/3)
+:ssprintg1:00010000:0DD4:0000001F:FFFFFFFF:Infinite Credits (3/3)
+:ssprintg1:00000000:0E00:00000003:FFFFFFFF:Infinite Wrenches PL1
+:ssprintg1:00000000:0E04:00000005:FFFFFFFF:Max Top Speed PL1
+:ssprintg1:00000000:0E08:00000005:FFFFFFFF:Max Traction PL1
+:ssprintg1:00000000:0E0C:00000005:FFFFFFFF:Max Acceleration PL1
+:ssprintg1:00000000:0E01:00000003:FFFFFFFF:Infinite Wrenches PL2
+:ssprintg1:00000000:0E05:00000005:FFFFFFFF:Max Top Speed PL2
+:ssprintg1:00000000:0E09:00000005:FFFFFFFF:Max Traction PL2
+:ssprintg1:00000000:0E0D:00000005:FFFFFFFF:Max Acceleration PL2
+:ssprintg1:00000000:0E02:00000003:FFFFFFFF:Infinite Wrenches PL3
+:ssprintg1:00000000:0E06:00000005:FFFFFFFF:Max Top Speed PL3
+:ssprintg1:00000000:0E0A:00000005:FFFFFFFF:Max Traction PL3
+:ssprintg1:00000000:0E0E:00000005:FFFFFFFF:Max Acceleration PL3
+:ssprintg1:00000000:0E12:00000005:FFFFFFFF:Fastest Chopper
+:ssprintg1:00000001:05BC:00000004:FFFFFFFF:Make Blue Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:ssprintg1:00000001:05BD:00000004:FFFFFFFF:Make Red Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:ssprintg1:00000001:05BE:00000004:FFFFFFFF:Make Yellow Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:ssprintg1:00000001:05BF:00000004:FFFFFFFF:Make Green Car Win Now!:This cheat can be a bit hit and miss, for best effect you should have overtaken the other cars, and be just ahead of the finishing line or just experiment!
+:ssprintg1:00000000:05BC:00000000:FFFFFFFF:Stop Blue Car Winning
+:ssprintg1:00000000:05BD:00000000:FFFFFFFF:Stop Red Car Winning
+:ssprintg1:00000000:05BE:00000000:FFFFFFFF:Stop Yellow Car Winning
+:ssprintg1:00000000:05BF:00000000:FFFFFFFF:Stop Green Car Winning
 
 ; [ Super Sprint (rev 4) ]
 :ssprint:00000000:0DD6:0000001F:FFFFFFFF:Infinite Credits

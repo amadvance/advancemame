@@ -5618,7 +5618,7 @@ const game_driver * const drivers[] =
 	DRIVER( ssprint3 )	/* 136042           (c) 1986 */
 	DRIVER( ssprint1 )	/* 136042           (c) 1986 */
 	DRIVER( ssprintg )	/* 136042           (c) 1986 */
-	DRIVER( sspring1 )	/* 136042           (c) 1986 */
+	DRIVER( ssprintg1 )	/* 136042           (c) 1986 */
 	DRIVER( ssprintf )	/* 136042           (c) 1986 */
 	DRIVER( ssprints )	/* 136042           (c) 1986 */
 	/* Championship Sprint */
