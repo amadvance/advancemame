@@ -1017,7 +1017,7 @@ ROM_START( indytemp )
 ROM_END
 
 
-ROM_START( indytem2 )
+ROM_START( indytemp2 )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "136036.470",   0x10000, 0x08000, CRC(7fac1dd8) SHA1(043daf709209e76115899a1e301f8fb262b3a749) )
@@ -1064,7 +1064,7 @@ ROM_START( indytem2 )
 ROM_END
 
 
-ROM_START( indytem3 )
+ROM_START( indytemp3 )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "232.10b",      0x10000, 0x08000, CRC(1e80108f) SHA1(663ef81b865c4d13fd73eca4f82ee64a4bdeaad5) )
@@ -1111,7 +1111,7 @@ ROM_START( indytem3 )
 ROM_END
 
 
-ROM_START( indytem4 )
+ROM_START( indytemp4 )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "136036.332",   0x10000, 0x08000, CRC(a5563773) SHA1(52701b53e62aae691f7b9483f5e843d805223a0a) )
@@ -1158,7 +1158,7 @@ ROM_START( indytem4 )
 ROM_END
 
 
-ROM_START( indytemd )
+ROM_START( indytempd )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "136036.462",   0x10000, 0x08000, CRC(317dc430) SHA1(563f09fb1b096bd40e1a73acb7f11d3809f9f19f) )
@@ -2188,10 +2188,10 @@ GAMEB( 1984, marble4,  marble,   atarisy1, atarisy1, marble,   marble,   ROT0, "
 GAMEB( 1984, peterpak, 0,        atarisy1, atarisy1, peterpak, peterpak, ROT0, "Atari Games", "Peter Pack-Rat", 0 )
 
 GAMEB( 1985, indytemp, 0,        atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 1)", 0 )
-GAMEB( 1985, indytem2, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 2)", 0 )
-GAMEB( 1985, indytem3, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 3)", 0 )
-GAMEB( 1985, indytem4, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 4)", 0 )
-GAMEB( 1985, indytemd, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (German)", 0 )
+GAMEB( 1985, indytemp2, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 2)", 0 )
+GAMEB( 1985, indytemp3, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 3)", 0 )
+GAMEB( 1985, indytemp4, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 4)", 0 )
+GAMEB( 1985, indytempd, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (German)", 0 )
 
 GAMEB( 1985, roadrunn, 0,        atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 2)", 0 )
 GAMEB( 1985, roadrun2, roadrunn, atarisy1, atarisy1, roadrunn, roadrunn, ROT0, "Atari Games", "Road Runner (rev 1+)", 0 )

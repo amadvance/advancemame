@@ -5586,10 +5586,10 @@ const game_driver * const drivers[] =
 	DRIVER( marble4 )	/* 136033           (c) 1984 */
 	/* Indiana Jones and the Temple of Doom */
 	DRIVER( indytemp )	/* 136036           (c) 1985 */
-	DRIVER( indytem2 )	/* 136036           (c) 1985 */
-	DRIVER( indytem3 )	/* 136036           (c) 1985 */
-	DRIVER( indytem4 )	/* 136036           (c) 1985 */
-	DRIVER( indytemd )	/* 136036           (c) 1985 */
+	DRIVER( indytemp2 )	/* 136036           (c) 1985 */
+	DRIVER( indytemp3 )	/* 136036           (c) 1985 */
+	DRIVER( indytemp4 )	/* 136036           (c) 1985 */
+	DRIVER( indytempd )	/* 136036           (c) 1985 */
 	/* Road Runner */
 	DRIVER( roadrunn )	/* 136040           (c) 1985 */
 	DRIVER( roadrun2 )	/* 136040           (c) 1985 */
