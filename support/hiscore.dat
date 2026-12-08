@@ -9913,7 +9913,7 @@ gigandesa:
 
 ;********superpac.c
 superpac:
-superpcm:
+superpacm:
 0:1138:28:00:20
 0:1087:3:00:00
 0:3ee:7:30:20

@@ -645,7 +645,7 @@ const game_driver * const drivers[] =
 	DRIVER( battles )	/* bootleg */
 	DRIVER( sxevious )	/* (c) 1984 */
 	DRIVER( superpac )	/* (c) 1982 */
-	DRIVER( superpcm )	/* (c) 1982 Midway */
+	DRIVER( superpacm )	/* (c) 1982 Midway */
 	DRIVER( pacnpal )	/* (c) 1983 */
 	DRIVER( pacnpal2 )	/* (c) 1983 */
 	DRIVER( pacnchmp )	/* (c) 1983 */
