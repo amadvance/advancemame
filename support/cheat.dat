@@ -3547,6 +3547,54 @@
 :jumpcoast:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
 :jumpcoast:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Last Mission (World revision 8) ]
+:lastmisn:00000000:0069:00000000:00000080:Invincibility
+:lastmisn:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lastmisn:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lastmisn:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+:lastmisn:00000000:0078:00000006:FFFFFFFF:Infinite Smart Bombs
+:lastmisn:00000000:096E:0000000A:FFFFFFFF:Have Best Laser
+:lastmisn:00000000:0972:000000CA:FFFFFFFF:Infinite Best K-CAN
+:lastmisn:00010000:0973:00000030:FFFFFFFF:Infinite Best K-CAN (2/2)
+:lastmisn:00000000:096A:000000AA:FFFFFFFF:Infinite Best PULS
+:lastmisn:00010000:096B:00000030:FFFFFFFF:Infinite Best PULS (2/2)
+:lastmisn:00000000:0976:000000E8:FFFFFFFF:Infinite Best HYPER
+:lastmisn:00010000:0977:00000030:FFFFFFFF:Infinite Best HYPER (2/2)
+:lastmisn:00000000:0984:00000003:FFFFFFFF:Infinite Lives PL1
+:lastmisn:00000000:099C:00000003:FFFFFFFF:Infinite Lives PL2
+
+; [ Last Mission (Japan) ]
+:lastmisnj:00000000:0069:00000000:00000080:Invincibility
+:lastmisnj:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lastmisnj:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lastmisnj:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+:lastmisnj:00000000:0078:00000006:FFFFFFFF:Infinite Smart Bombs
+:lastmisnj:00000000:096E:0000000A:FFFFFFFF:Have Best Laser
+:lastmisnj:00000000:0972:000000CA:FFFFFFFF:Infinite Best K-CAN
+:lastmisnj:00010000:0973:00000030:FFFFFFFF:Infinite Best K-CAN (2/2)
+:lastmisnj:00000000:096A:000000AA:FFFFFFFF:Infinite Best PULS
+:lastmisnj:00010000:096B:00000030:FFFFFFFF:Infinite Best PULS (2/2)
+:lastmisnj:00000000:0976:000000E8:FFFFFFFF:Infinite Best HYPER
+:lastmisnj:00010000:0977:00000030:FFFFFFFF:Infinite Best HYPER (2/2)
+:lastmisnj:00000000:0984:00000003:FFFFFFFF:Infinite Lives PL1
+:lastmisnj:00000000:099C:00000003:FFFFFFFF:Infinite Lives PL2
+
+; [ Last Mission (US revision 5) ]
+:lastmisnu5:00000000:0069:00000000:00000080:Invincibility
+:lastmisnu5:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lastmisnu5:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lastmisnu5:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+:lastmisnu5:00000000:0078:00000006:FFFFFFFF:Infinite Smart Bombs
+:lastmisnu5:00000000:096E:0000000A:FFFFFFFF:Have Best Laser
+:lastmisnu5:00000000:0972:000000CA:FFFFFFFF:Infinite Best K-CAN
+:lastmisnu5:00010000:0973:00000030:FFFFFFFF:Infinite Best K-CAN (2/2)
+:lastmisnu5:00000000:096A:000000AA:FFFFFFFF:Infinite Best PULS
+:lastmisnu5:00010000:096B:00000030:FFFFFFFF:Infinite Best PULS (2/2)
+:lastmisnu5:00000000:0976:000000E8:FFFFFFFF:Infinite Best HYPER
+:lastmisnu5:00010000:0977:00000030:FFFFFFFF:Infinite Best HYPER (2/2)
+:lastmisnu5:00000000:0984:00000003:FFFFFFFF:Infinite Lives PL1
+:lastmisnu5:00000000:099C:00000003:FFFFFFFF:Infinite Lives PL2
+
 ; [ Yakyuu Kakutou League-Man (Japan) ]
 :leaguemn:00000000:E09B0:00000063:FFFFFFFF:Infinite Credits
 :leaguemn:00000000:E254F:00000063:FFFFFFFF:Infinite Time
@@ -88119,54 +88167,6 @@
 :lastfort:00000000:40C107:00000025:FFFFFFFF:Next Tile always Help
 :lastfort:000000A2:40C015:00000070:FFFFFFFF:Infinite Time PL1
 :lastfort:000000A2:40C017:00000070:FFFFFFFF:Infinite Time PL2
-
-; [ Last Mission (US revision 6) ]
-:lastmisn:00000000:0069:00000000:00000080:Invincibility
-:lastmisn:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lastmisn:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lastmisn:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-:lastmisn:00000000:0078:00000006:FFFFFFFF:Infinite Smart Bombs
-:lastmisn:00000000:096E:0000000A:FFFFFFFF:Have Best Laser
-:lastmisn:00000000:0972:000000CA:FFFFFFFF:Infinite Best K-CAN
-:lastmisn:00010000:0973:00000030:FFFFFFFF:Infinite Best K-CAN (2/2)
-:lastmisn:00000000:096A:000000AA:FFFFFFFF:Infinite Best PULS
-:lastmisn:00010000:096B:00000030:FFFFFFFF:Infinite Best PULS (2/2)
-:lastmisn:00000000:0976:000000E8:FFFFFFFF:Infinite Best HYPER
-:lastmisn:00010000:0977:00000030:FFFFFFFF:Infinite Best HYPER (2/2)
-:lastmisn:00000000:0984:00000003:FFFFFFFF:Infinite Lives PL1
-:lastmisn:00000000:099C:00000003:FFFFFFFF:Infinite Lives PL2
-
-; [ Last Mission (Japan) ]
-:lastmsnj:00000000:0069:00000000:00000080:Invincibility
-:lastmsnj:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lastmsnj:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lastmsnj:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-:lastmsnj:00000000:0078:00000006:FFFFFFFF:Infinite Smart Bombs
-:lastmsnj:00000000:096E:0000000A:FFFFFFFF:Have Best Laser
-:lastmsnj:00000000:0972:000000CA:FFFFFFFF:Infinite Best K-CAN
-:lastmsnj:00010000:0973:00000030:FFFFFFFF:Infinite Best K-CAN (2/2)
-:lastmsnj:00000000:096A:000000AA:FFFFFFFF:Infinite Best PULS
-:lastmsnj:00010000:096B:00000030:FFFFFFFF:Infinite Best PULS (2/2)
-:lastmsnj:00000000:0976:000000E8:FFFFFFFF:Infinite Best HYPER
-:lastmsnj:00010000:0977:00000030:FFFFFFFF:Infinite Best HYPER (2/2)
-:lastmsnj:00000000:0984:00000003:FFFFFFFF:Infinite Lives PL1
-:lastmsnj:00000000:099C:00000003:FFFFFFFF:Infinite Lives PL2
-
-; [ Last Mission (US revision 5) ]
-:lastmsno:00000000:0069:00000000:00000080:Invincibility
-:lastmsno:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lastmsno:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lastmsno:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-:lastmsno:00000000:0078:00000006:FFFFFFFF:Infinite Smart Bombs
-:lastmsno:00000000:096E:0000000A:FFFFFFFF:Have Best Laser
-:lastmsno:00000000:0972:000000CA:FFFFFFFF:Infinite Best K-CAN
-:lastmsno:00010000:0973:00000030:FFFFFFFF:Infinite Best K-CAN (2/2)
-:lastmsno:00000000:096A:000000AA:FFFFFFFF:Infinite Best PULS
-:lastmsno:00010000:096B:00000030:FFFFFFFF:Infinite Best PULS (2/2)
-:lastmsno:00000000:0976:000000E8:FFFFFFFF:Infinite Best HYPER
-:lastmsno:00010000:0977:00000030:FFFFFFFF:Infinite Best HYPER (2/2)
-:lastmsno:00000000:0984:00000003:FFFFFFFF:Infinite Lives PL1
-:lastmsno:00000000:099C:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ The Last Soldier (Korean release of The Last Blade) ]
 :lastsold:00000000:10E32B:00000061:FFFFFFFF:Infinite Time
@@ -204280,7 +204280,7 @@
 ;lastday=lastdaya
 ;lastduel=lstduela=lstduelb
 ;lastfero=lastfort~lastforg
-;lastmiss=lastmsnj=lastmsno
+;lastmiss=lastmisnj=lastmisnu5
 ;lazarian~=laserbat (most locations different & lazarian doesn't need rapid fire)
 ;lazercmd~minferno
 ;lckywldj=luckywld
