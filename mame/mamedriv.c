@@ -6545,8 +6545,9 @@ const game_driver * const drivers[] =
 	DRIVER( crusnusa40 )	/* (c) 1994 Midway */
 	DRIVER( crusnusa21 )	/* (c) 1994 Midway */
 	DRIVER( crusnwld )	/* (c) 1996 Midway */
-	DRIVER( crusnw20 )	/* (c) 1996 Midway */
-	DRIVER( crusnw13 )	/* (c) 1996 Midway */
+	DRIVER( crusnwld23 )	/* (c) 1996 Midway */
+	DRIVER( crusnwld20 )	/* (c) 1996 Midway */
+	DRIVER( crusnwld13 )	/* (c) 1996 Midway */
 	DRIVER( offroadc )	/* (c) 1997 Midway */
 	DRIVER( wargods )	/* (c) 1996 Midway */
 	DRIVER( mk4 )		/* (c) 1997 Midway */

@@ -2548,6 +2548,28 @@
 :crusnusa40:00000000:0039870:00000063:FFFFFFFF:Infinite Time
 :crusnusa40:00000000:003987C:00000001:FFFFFFFF:Always in 1st Place
 
+; [ Cruis'n World (v2.5) ]
+:crusnwld:00000000:003AF88:0000000F:FFFFFFFF:Infinite Time
+:crusnwld:00010000:003AF89:00000027:FFFFFFFF:Infinite Time (2/4)
+:crusnwld:00010000:003AF8A:00000000:FFFFFFFF:Infinite Time (3/4)
+:crusnwld:00010000:003AF8B:00000000:FFFFFFFF:Infinite Time (4/4)
+
+; [ Cruis'n World (v1.3) ]
+:crusnwld13:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:crusnwld13:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Cruis'n World (v2.0) ]
+:crusnwld20:00000000:003AEF8:0000000F:FFFFFFFF:Infinite Time
+:crusnwld20:00010000:003AEF9:00000027:FFFFFFFF:Infinite Time (2/4)
+:crusnwld20:00010000:003AEFA:00000000:FFFFFFFF:Infinite Time (3/4)
+:crusnwld20:00010000:003AEFB:00000000:FFFFFFFF:Infinite Time (4/4)
+
 ; [ Dai Ressya Goutou (Japan, version K) ]
 :dairesya:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
 :dairesya:00000000:3442:00000000:FFFFFFFF:Infinite Time
@@ -25496,28 +25518,6 @@
 :crusnexo:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :crusnexo:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :crusnexo:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Cruis'n World (rev L1.3) ]
-:crusnw13:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:crusnw13:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Cruis'n World (rev L2.0) ]
-:crusnw20:00000000:003AEF8:0000000F:FFFFFFFF:Infinite Time
-:crusnw20:00010000:003AEF9:00000027:FFFFFFFF:Infinite Time (2/4)
-:crusnw20:00010000:003AEFA:00000000:FFFFFFFF:Infinite Time (3/4)
-:crusnw20:00010000:003AEFB:00000000:FFFFFFFF:Infinite Time (4/4)
-
-; [ Cruis'n World (rev L2.3) ]
-:crusnwld:00000000:003AF88:0000000F:FFFFFFFF:Infinite Time
-:crusnwld:00010000:003AF89:00000027:FFFFFFFF:Infinite Time (2/4)
-:crusnwld:00010000:003AF8A:00000000:FFFFFFFF:Infinite Time (3/4)
-:crusnwld:00010000:003AF8B:00000000:FFFFFFFF:Infinite Time (4/4)
 
 ; [ Crypt Killer (GQ420 UAA) ]
 :cryptklr:00000000:002189C1:00000063:FFFFFFFF:Infinite Credits
@@ -203890,7 +203890,7 @@
 ;croquis=croquisg=logicpro
 ;crshrac2=crshrace
 ;crush=crush2=crush3=crush4=korosuke=maketrax=maketrxb=mbrush=paintrlr
-;crusnusa21~crusnusa40~crusnusa~crusnusa41~crusnw13~crusnw20~crusnwld
+;crusnusa21~crusnusa40~crusnusa~crusnusa41~crusnwld13~crusnwld20~crusnwld~crusnwld23
 ;crystal2=crystalg~(mjderngr=dondenmj~=(mcnpshnt=mjdiplob=royalmah=tontonb))~ttmahjng
 ;crzralla=crzrallg=crzrally
 ;csclub=cscluba=csclubh=csclubj
