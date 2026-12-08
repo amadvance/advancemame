@@ -25745,13 +25745,13 @@
 :bnglngby:00000000:00D4:00000009:FFFFFFFF:Infinite Lives
 :bnglngby:00000000:0242:00000009:FFFFFFFF:Infinite Bombs
 
-; [ Bump 'n' Jump ]
-:bnj:00000000:0001A:00000005:FFFFFFFF:Infinite Lives
-:bnj:20800000:1C50D:00000060:FFFFFFFF:Invincibility
-:bnj:20810000:1C640:00000060:FFFFFFFF:Invincibility (2/2)
-:bnj:00000000:00090:00000001:FFFFFFFF:Jump Always O.K.
-:bnj:00000000:00080:00000019:FFFFFFFF:Never Come Down From Jump
-:bnj:00000000:00021:00000000:FFFFFFFF:0 cars smashed (50000 pts)
+; [ Bump 'n' Jump (Midway) ]
+:bnjm:00000000:0001A:00000005:FFFFFFFF:Infinite Lives
+:bnjm:20800000:1C50D:00000060:FFFFFFFF:Invincibility
+:bnjm:20810000:1C640:00000060:FFFFFFFF:Invincibility (2/2)
+:bnjm:00000000:00090:00000001:FFFFFFFF:Jump Always O.K.
+:bnjm:00000000:00080:00000019:FFFFFFFF:Never Come Down From Jump
+:bnjm:00000000:00021:00000000:FFFFFFFF:0 cars smashed (50000 pts)
 
 ; [ Bonanza Bros (US, Floppy DS3-5000-07d?) ]
 :bnzabros:00000000:FF8428:00000018:FFFFFFFF:Infinite Credits
@@ -29699,7 +29699,7 @@
 :captavuu:00010000:0120189:00000003:FFFFFFFF:Infinite Energy PL4 (2/2)
 :captavuu:00000000:01201C8:00000002:FFFFFFFF:Invincibility PL4
 
-; [ Car Action ]
+; [ Car Action (set 1) ]
 :caractn:00000000:0001A:00000004:FFFFFFFF:Infinite Lives
 :caractn:20800000:1C50D:00000060:FFFFFFFF:Invincibility
 :caractn:20810000:1C640:00000060:FFFFFFFF:Invincibility (2/2)
@@ -203522,7 +203522,7 @@
 ;blswhstl=detatwin
 ;bluehawk=bluehawkn
 ;blueprntj=blueprnt
-;bnj=brubber=caractn
+;bnjm=brubber=caractn
 ;bnzabros=bnzabrosj
 ;boblbobl=bubbobr1=bublbob1=bublbobl=missb2~=bublbobr~=sboblbob
 ;bodyslam=dumpmtmt
