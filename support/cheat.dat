@@ -33702,10 +33702,10 @@
 :crazyfgt:00000001:405D8B:00000000:FFFFFFFF:1 Kill to Finish this Stage Now!
 
 ; [ Crazy Balloon (set 2) ]
-:crbalon2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:crbalon2:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:crbalon2:00000000:40F0:00000005:FFFFFFFF:Infinite Lives PL1
-:crbalon2:00000000:40F1:00000005:FFFFFFFF:Infinite Lives PL2
+:crbaloon2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:crbaloon2:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:crbaloon2:00000000:40F0:00000005:FFFFFFFF:Infinite Lives PL1
+:crbaloon2:00000000:40F1:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Crazy Balloon (set 1) ]
 :crbaloon:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
@@ -203633,7 +203633,7 @@
 ;couple=couplei=couplep
 ;cppicf=cppicf2
 ;crazycop=gbusters
-;crbalon2=crbaloon
+;crbaloon2=crbaloon
 ;crgolf=crgolfa=crgolfb=crgolfc
 ;crimfght~=(crimfgt2=crimfgtj)
 ;crkdown=crkdownj
