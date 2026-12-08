@@ -94426,60 +94426,60 @@
 :labyrunr:00000000:244C:00000005:FFFFFFFF:Infinite Continues PL2
 :labyrunr:00000020:2582:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
-; [ Lady Bug (bootleg Set 2) ]
-:ladybgb2:20800000:07D5:000000C3:FFFFFFFF:Invincibility
-:ladybgb2:20910000:087A:0000087C:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Bone
-:ladybgb2:60000000:0000:00000000:00000000:[Red bonuses are for SPECIAL]
-:ladybgb2:60000000:0000:00000000:00000000:[Yellow bonuses arefor EXTRA]
-:ladybgb2:60000000:0000:00000000:00000000:[Blue bonuses only score    ]
-:ladybgb2:60000000:0000:00000000:00000000:[But hearts will increase   ]
-:ladybgb2:60000000:0000:00000000:00000000:[the multiplier             ]
-:ladybgb2:00000000:6199:00000010:FFFFFFFF:Bonuses always red:Scores 800*multiplier
-:ladybgb2:00000000:6199:00000070:FFFFFFFF:Bonuses always yellow:Scores 300*multiplier
-:ladybgb2:00000000:6199:000000C0:FFFFFFFF:Bonuses always blue:Scores 100*multiplier
-:ladybgb2:00000001:60A9:00000001:FFFFFFFF:Get one object to end level!
-:ladybgb2:00000000:6066:00000006:FFFFFFFF:Infinite Lives PL1
-:ladybgb2:00000000:6067:00000002:FFFFFFFF:Infinite Lives PL2
-:ladybgb2:60000000:0000:00000000:00000000:[None of the cheats that    ]
-:ladybgb2:60000000:0000:00000000:00000000:[follow update the display  ]
-:ladybgb2:00000000:609F:00000003:FFFFFFFF:Multiplier always x5 PL1
-:ladybgb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
-:ladybgb2:60000000:0000:00000000:00000000:[whilst bonuses are yellow  ]
-:ladybgb2:60000000:0000:00000000:00000000:[to complete 'EXTRA'        ]
-:ladybgb2:00000001:609E:000000F0:FFFFFFFF:Get EXTR- Now! PL1
-:ladybgb2:00000001:609E:000000E8:FFFFFFFF:Get EXT-A Now! PL1
-:ladybgb2:00000001:609E:000000E4:FFFFFFFF:Get EX-RA Now! PL1
-:ladybgb2:00000001:609E:000000E2:FFFFFFFF:Get E-TRA Now! PL1
-:ladybgb2:00000001:609E:000000E1:FFFFFFFF:Get -XTRA Now! PL1
-:ladybgb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
-:ladybgb2:60000000:0000:00000000:00000000:[whilst bonuses are red     ]
-:ladybgb2:60000000:0000:00000000:00000000:[to complete 'SPECIAL'      ]
-:ladybgb2:00000001:609D:000000C0:FFFFFFFF:Get SPECIA- Now! PL1
-:ladybgb2:00000001:609D:000000A0:FFFFFFFF:Get SPECI-L Now! PL1
-:ladybgb2:00000001:609D:00000090:FFFFFFFF:Get SPEC-AL Now! PL1
-:ladybgb2:00000001:609D:00000088:FFFFFFFF:Get SPE-IAL Now! PL1
-:ladybgb2:00000001:609D:00000084:FFFFFFFF:Get SP-CIAL Now! PL1
-:ladybgb2:00000001:609D:00000082:FFFFFFFF:Get S-ECIAL Now! PL1
-:ladybgb2:00000001:609D:00000081:FFFFFFFF:Get -PECIAL Now! PL1
-:ladybgb2:00000000:60A2:00000003:FFFFFFFF:Multiplier always x5 PL2
-:ladybgb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
-:ladybgb2:60000000:0000:00000000:00000000:[whilst bonuses are yellow  ]
-:ladybgb2:60000000:0000:00000000:00000000:[to complete 'EXTRA'        ]
-:ladybgb2:00000001:60A1:000000F0:FFFFFFFF:Get EXTR- Now! PL2
-:ladybgb2:00000001:60A1:000000E8:FFFFFFFF:Get EXT-A Now! PL2
-:ladybgb2:00000001:60A1:000000E4:FFFFFFFF:Get EX-RA Now! PL2
-:ladybgb2:00000001:60A1:000000E2:FFFFFFFF:Get E-TRA Now! PL2
-:ladybgb2:00000001:60A1:000000E1:FFFFFFFF:Get -XTRA Now! PL2
-:ladybgb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
-:ladybgb2:60000000:0000:00000000:00000000:[whilst bonuses are red     ]
-:ladybgb2:60000000:0000:00000000:00000000:[to complete 'SPECIAL'      ]
-:ladybgb2:00000001:60A0:000000C0:FFFFFFFF:Get SPECIA- Now! PL2
-:ladybgb2:00000001:60A0:000000A0:FFFFFFFF:Get SPECI-L Now! PL2
-:ladybgb2:00000001:60A0:00000090:FFFFFFFF:Get SPEC-AL Now! PL2
-:ladybgb2:00000001:60A0:00000088:FFFFFFFF:Get SPE-IAL Now! PL2
-:ladybgb2:00000001:60A0:00000084:FFFFFFFF:Get SP-CIAL Now! PL2
-:ladybgb2:00000001:60A0:00000082:FFFFFFFF:Get S-ECIAL Now! PL2
-:ladybgb2:00000001:60A0:00000081:FFFFFFFF:Get -PECIAL Now! PL2
+; [ Coccinelle (bootleg of Lady Bug) ]
+:ladybugb2:20800000:07D5:000000C3:FFFFFFFF:Invincibility
+:ladybugb2:20910000:087A:0000087C:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Bone
+:ladybugb2:60000000:0000:00000000:00000000:[Red bonuses are for SPECIAL]
+:ladybugb2:60000000:0000:00000000:00000000:[Yellow bonuses arefor EXTRA]
+:ladybugb2:60000000:0000:00000000:00000000:[Blue bonuses only score    ]
+:ladybugb2:60000000:0000:00000000:00000000:[But hearts will increase   ]
+:ladybugb2:60000000:0000:00000000:00000000:[the multiplier             ]
+:ladybugb2:00000000:6199:00000010:FFFFFFFF:Bonuses always red:Scores 800*multiplier
+:ladybugb2:00000000:6199:00000070:FFFFFFFF:Bonuses always yellow:Scores 300*multiplier
+:ladybugb2:00000000:6199:000000C0:FFFFFFFF:Bonuses always blue:Scores 100*multiplier
+:ladybugb2:00000001:60A9:00000001:FFFFFFFF:Get one object to end level!
+:ladybugb2:00000000:6066:00000006:FFFFFFFF:Infinite Lives PL1
+:ladybugb2:00000000:6067:00000002:FFFFFFFF:Infinite Lives PL2
+:ladybugb2:60000000:0000:00000000:00000000:[None of the cheats that    ]
+:ladybugb2:60000000:0000:00000000:00000000:[follow update the display  ]
+:ladybugb2:00000000:609F:00000003:FFFFFFFF:Multiplier always x5 PL1
+:ladybugb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
+:ladybugb2:60000000:0000:00000000:00000000:[whilst bonuses are yellow  ]
+:ladybugb2:60000000:0000:00000000:00000000:[to complete 'EXTRA'        ]
+:ladybugb2:00000001:609E:000000F0:FFFFFFFF:Get EXTR- Now! PL1
+:ladybugb2:00000001:609E:000000E8:FFFFFFFF:Get EXT-A Now! PL1
+:ladybugb2:00000001:609E:000000E4:FFFFFFFF:Get EX-RA Now! PL1
+:ladybugb2:00000001:609E:000000E2:FFFFFFFF:Get E-TRA Now! PL1
+:ladybugb2:00000001:609E:000000E1:FFFFFFFF:Get -XTRA Now! PL1
+:ladybugb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
+:ladybugb2:60000000:0000:00000000:00000000:[whilst bonuses are red     ]
+:ladybugb2:60000000:0000:00000000:00000000:[to complete 'SPECIAL'      ]
+:ladybugb2:00000001:609D:000000C0:FFFFFFFF:Get SPECIA- Now! PL1
+:ladybugb2:00000001:609D:000000A0:FFFFFFFF:Get SPECI-L Now! PL1
+:ladybugb2:00000001:609D:00000090:FFFFFFFF:Get SPEC-AL Now! PL1
+:ladybugb2:00000001:609D:00000088:FFFFFFFF:Get SPE-IAL Now! PL1
+:ladybugb2:00000001:609D:00000084:FFFFFFFF:Get SP-CIAL Now! PL1
+:ladybugb2:00000001:609D:00000082:FFFFFFFF:Get S-ECIAL Now! PL1
+:ladybugb2:00000001:609D:00000081:FFFFFFFF:Get -PECIAL Now! PL1
+:ladybugb2:00000000:60A2:00000003:FFFFFFFF:Multiplier always x5 PL2
+:ladybugb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
+:ladybugb2:60000000:0000:00000000:00000000:[whilst bonuses are yellow  ]
+:ladybugb2:60000000:0000:00000000:00000000:[to complete 'EXTRA'        ]
+:ladybugb2:00000001:60A1:000000F0:FFFFFFFF:Get EXTR- Now! PL2
+:ladybugb2:00000001:60A1:000000E8:FFFFFFFF:Get EXT-A Now! PL2
+:ladybugb2:00000001:60A1:000000E4:FFFFFFFF:Get EX-RA Now! PL2
+:ladybugb2:00000001:60A1:000000E2:FFFFFFFF:Get E-TRA Now! PL2
+:ladybugb2:00000001:60A1:000000E1:FFFFFFFF:Get -XTRA Now! PL2
+:ladybugb2:60000000:0000:00000000:00000000:[Get the missing letter     ]
+:ladybugb2:60000000:0000:00000000:00000000:[whilst bonuses are red     ]
+:ladybugb2:60000000:0000:00000000:00000000:[to complete 'SPECIAL'      ]
+:ladybugb2:00000001:60A0:000000C0:FFFFFFFF:Get SPECIA- Now! PL2
+:ladybugb2:00000001:60A0:000000A0:FFFFFFFF:Get SPECI-L Now! PL2
+:ladybugb2:00000001:60A0:00000090:FFFFFFFF:Get SPEC-AL Now! PL2
+:ladybugb2:00000001:60A0:00000088:FFFFFFFF:Get SPE-IAL Now! PL2
+:ladybugb2:00000001:60A0:00000084:FFFFFFFF:Get SP-CIAL Now! PL2
+:ladybugb2:00000001:60A0:00000082:FFFFFFFF:Get S-ECIAL Now! PL2
+:ladybugb2:00000001:60A0:00000081:FFFFFFFF:Get -PECIAL Now! PL2
 
 ; [ Lady Bug ]
 :ladybug:20800000:07D5:000000C3:FFFFFFFF:Invincibility
@@ -94591,7 +94591,7 @@
 :ladybugb:00000001:60A0:00000082:FFFFFFFF:Get S-ECIAL Now! PL2
 :ladybugb:00000001:60A0:00000081:FFFFFFFF:Get -PECIAL Now! PL2
 
-; [ Ladybug (bootleg on Galaxian hardware) ]
+; [ Lady Bug (bootleg on Galaxian hardware, unencrypted) ]
 :ladybugg:20800000:2C78:00000018:FFFFFFFF:Invincibility
 :ladybugg:20910000:276A:00004818:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Bone
 :ladybugg:00000000:413D:00000006:FFFFFFFF:Infinite Lives PL1
