@@ -5703,9 +5703,9 @@ const game_driver * const drivers[] =
 				/* 136086 - BMX Heat (proto) */
 	/* Steel Talons */
 	DRIVER( steeltal )	/* 136087           (c) 1990 */
-	DRIVER( steeltag )	/* 136087           (c) 1990 */
-	DRIVER( steelta1 )	/* 136087           (c) 1990 */
-	DRIVER( steeltap )	/* 136087           (c) 1990 */
+	DRIVER( steeltalg )	/* 136087           (c) 1990 */
+	DRIVER( steeltal1 )	/* 136087           (c) 1990 */
+	DRIVER( steeltalp )	/* 136087           (c) 1990 */
 				/* 136088 - Race Drivin' Panorama */
 	/* Street Drivin' */
 	DRIVER( strtdriv )	/* 136091 (proto) */
