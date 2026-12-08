@@ -4739,10 +4739,10 @@ const game_driver * const drivers[] =
 	DRIVER( cbusterj )	/* MAB (c) 1990 Data East Corporation (Japan) */
 	DRIVER( twocrudea )	/* MAB (c) 1990 Data East USA (US) */
 	DRIVER( darkseal )	/* MAC (c) 1990 Data East Corporation (World) */
-	DRIVER( darksea1 )	/* MAC (c) 1990 Data East Corporation (World) */
-	DRIVER( darkseaj )	/* MAC (c) 1990 Data East Corporation (Japan) */
+	DRIVER( darkseal1 )	/* MAC (c) 1990 Data East Corporation (World) */
+	DRIVER( darksealj )	/* MAC (c) 1990 Data East Corporation (Japan) */
 	DRIVER( gatedoom )	/* MAC (c) 1990 Data East Corporation (US) */
-	DRIVER( gatedom1 )	/* MAC (c) 1990 Data East Corporation (US) */
+	DRIVER( gatedoom1 )	/* MAC (c) 1990 Data East Corporation (US) */
 	DRIVER( edrandy )	/* MAD (c) 1990 Data East Corporation (World) */
 	DRIVER( edrandy1 )	/* MAD (c) 1990 Data East Corporation (World) */
 	DRIVER( edrandyj )	/* MAD (c) 1990 Data East Corporation (Japan) */

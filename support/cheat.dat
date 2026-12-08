@@ -37673,54 +37673,54 @@
 :darkplnt:00000000:8695:00000007:FFFFFFFF:Infinite Lives
 
 ; [ Dark Seal (World revision 1) ]
-:darksea1:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
-:darksea1:00000000:100036:00000007:FFFFFFFF:Infinite Lives PL1
-:darksea1:00000000:100037:0000000C:FFFFFFFF:Infinite Energy PL1
-:darksea1:00000001:10003E:00000080:FFFFFFFF:Fill Magic Bar to Top PL1
-:darksea1:00000000:10003E:00000080:FFFFFFFF:Stop Magic Bar decreasing PL1
-:darksea1:00000000:10004B:000000C0:FFFFFFFF:Invincibility PL1:To be used when you blink
-:darksea1:00000000:100086:0000000A:FFFFFFFF:Infinite Gloves PL1
-:darksea1:00010000:100038:00000010:00000010:Infinite Gloves PL1 (2/3)
-:darksea1:00010001:100017:00000040:FFFFFFFF:Infinite Gloves PL1 (3/3)
-:darksea1:00000000:100084:0000000A:FFFFFFFF:Infinite Boots PL1
-:darksea1:00010000:100038:00000020:00000020:Infinite Boots PL1 (2/3)
-:darksea1:00010001:100048:00000002:FFFFFFFF:Infinite Boots PL1 (3/3)
-:darksea1:00000000:1000B6:00000007:FFFFFFFF:Infinite Lives PL2
-:darksea1:00000000:1000B7:0000000A:FFFFFFFF:Infinite Energy PL2
-:darksea1:00000001:1000BE:00000080:FFFFFFFF:Fill Magic Bar to Top PL2
-:darksea1:00000000:1000BE:00000080:FFFFFFFF:Stop Magic Bar decreasing PL2
-:darksea1:00000000:1000CB:000000C0:FFFFFFFF:Invincibility PL2:To be used when you blink
-:darksea1:00000000:100106:0000000A:FFFFFFFF:Infinite Gloves PL2
-:darksea1:00010000:1000B8:00000010:00000010:Infinite Gloves PL2 (2/3)
-:darksea1:00010001:100097:00000040:FFFFFFFF:Infinite Gloves PL2 (3/3)
-:darksea1:00000000:100104:0000000A:FFFFFFFF:Infinite Boots PL2
-:darksea1:00010000:1000B8:00000020:00000020:Infinite Boots PL2 (2/3)
-:darksea1:00010001:1000C8:00000002:FFFFFFFF:Infinite Boots PL2 (3/3)
+:darkseal1:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
+:darkseal1:00000000:100036:00000007:FFFFFFFF:Infinite Lives PL1
+:darkseal1:00000000:100037:0000000C:FFFFFFFF:Infinite Energy PL1
+:darkseal1:00000001:10003E:00000080:FFFFFFFF:Fill Magic Bar to Top PL1
+:darkseal1:00000000:10003E:00000080:FFFFFFFF:Stop Magic Bar decreasing PL1
+:darkseal1:00000000:10004B:000000C0:FFFFFFFF:Invincibility PL1:To be used when you blink
+:darkseal1:00000000:100086:0000000A:FFFFFFFF:Infinite Gloves PL1
+:darkseal1:00010000:100038:00000010:00000010:Infinite Gloves PL1 (2/3)
+:darkseal1:00010001:100017:00000040:FFFFFFFF:Infinite Gloves PL1 (3/3)
+:darkseal1:00000000:100084:0000000A:FFFFFFFF:Infinite Boots PL1
+:darkseal1:00010000:100038:00000020:00000020:Infinite Boots PL1 (2/3)
+:darkseal1:00010001:100048:00000002:FFFFFFFF:Infinite Boots PL1 (3/3)
+:darkseal1:00000000:1000B6:00000007:FFFFFFFF:Infinite Lives PL2
+:darkseal1:00000000:1000B7:0000000A:FFFFFFFF:Infinite Energy PL2
+:darkseal1:00000001:1000BE:00000080:FFFFFFFF:Fill Magic Bar to Top PL2
+:darkseal1:00000000:1000BE:00000080:FFFFFFFF:Stop Magic Bar decreasing PL2
+:darkseal1:00000000:1000CB:000000C0:FFFFFFFF:Invincibility PL2:To be used when you blink
+:darkseal1:00000000:100106:0000000A:FFFFFFFF:Infinite Gloves PL2
+:darkseal1:00010000:1000B8:00000010:00000010:Infinite Gloves PL2 (2/3)
+:darkseal1:00010001:100097:00000040:FFFFFFFF:Infinite Gloves PL2 (3/3)
+:darkseal1:00000000:100104:0000000A:FFFFFFFF:Infinite Boots PL2
+:darkseal1:00010000:1000B8:00000020:00000020:Infinite Boots PL2 (2/3)
+:darkseal1:00010001:1000C8:00000002:FFFFFFFF:Infinite Boots PL2 (3/3)
 
-; [ Dark Seal (Japan) ]
-:darkseaj:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
-:darkseaj:00000000:100036:00000007:FFFFFFFF:Infinite Lives PL1
-:darkseaj:00000000:100037:0000000C:FFFFFFFF:Infinite Energy PL1
-:darkseaj:00000001:10003E:00000080:FFFFFFFF:Fill Magic Bar to Top PL1
-:darkseaj:00000000:10003E:00000080:FFFFFFFF:Stop Magic Bar decreasing PL1
-:darkseaj:00000000:10004B:000000C0:FFFFFFFF:Invincibility PL1:To be used when you blink
-:darkseaj:00000000:100086:0000000A:FFFFFFFF:Infinite Gloves PL1
-:darkseaj:00010000:100038:00000010:00000010:Infinite Gloves PL1 (2/3)
-:darkseaj:00010001:100017:00000040:FFFFFFFF:Infinite Gloves PL1 (3/3)
-:darkseaj:00000000:100084:0000000A:FFFFFFFF:Infinite Boots PL1
-:darkseaj:00010000:100038:00000020:00000020:Infinite Boots PL1 (2/3)
-:darkseaj:00010001:100048:00000002:FFFFFFFF:Infinite Boots PL1 (3/3)
-:darkseaj:00000000:1000B6:00000007:FFFFFFFF:Infinite Lives PL2
-:darkseaj:00000000:1000B7:0000000A:FFFFFFFF:Infinite Energy PL2
-:darkseaj:00000001:1000BE:00000080:FFFFFFFF:Fill Magic Bar to Top PL2
-:darkseaj:00000000:1000BE:00000080:FFFFFFFF:Stop Magic Bar decreasing PL2
-:darkseaj:00000000:1000CB:000000C0:FFFFFFFF:Invincibility PL2:To be used when you blink
-:darkseaj:00000000:100106:0000000A:FFFFFFFF:Infinite Gloves PL2
-:darkseaj:00010000:1000B8:00000010:00000010:Infinite Gloves PL2 (2/3)
-:darkseaj:00010001:100097:00000040:FFFFFFFF:Infinite Gloves PL2 (3/3)
-:darkseaj:00000000:100104:0000000A:FFFFFFFF:Infinite Boots PL2
-:darkseaj:00010000:1000B8:00000020:00000020:Infinite Boots PL2 (2/3)
-:darkseaj:00010001:1000C8:00000002:FFFFFFFF:Infinite Boots PL2 (3/3)
+; [ Dark Seal (Japan revision 4) ]
+:darksealj:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
+:darksealj:00000000:100036:00000007:FFFFFFFF:Infinite Lives PL1
+:darksealj:00000000:100037:0000000C:FFFFFFFF:Infinite Energy PL1
+:darksealj:00000001:10003E:00000080:FFFFFFFF:Fill Magic Bar to Top PL1
+:darksealj:00000000:10003E:00000080:FFFFFFFF:Stop Magic Bar decreasing PL1
+:darksealj:00000000:10004B:000000C0:FFFFFFFF:Invincibility PL1:To be used when you blink
+:darksealj:00000000:100086:0000000A:FFFFFFFF:Infinite Gloves PL1
+:darksealj:00010000:100038:00000010:00000010:Infinite Gloves PL1 (2/3)
+:darksealj:00010001:100017:00000040:FFFFFFFF:Infinite Gloves PL1 (3/3)
+:darksealj:00000000:100084:0000000A:FFFFFFFF:Infinite Boots PL1
+:darksealj:00010000:100038:00000020:00000020:Infinite Boots PL1 (2/3)
+:darksealj:00010001:100048:00000002:FFFFFFFF:Infinite Boots PL1 (3/3)
+:darksealj:00000000:1000B6:00000007:FFFFFFFF:Infinite Lives PL2
+:darksealj:00000000:1000B7:0000000A:FFFFFFFF:Infinite Energy PL2
+:darksealj:00000001:1000BE:00000080:FFFFFFFF:Fill Magic Bar to Top PL2
+:darksealj:00000000:1000BE:00000080:FFFFFFFF:Stop Magic Bar decreasing PL2
+:darksealj:00000000:1000CB:000000C0:FFFFFFFF:Invincibility PL2:To be used when you blink
+:darksealj:00000000:100106:0000000A:FFFFFFFF:Infinite Gloves PL2
+:darksealj:00010000:1000B8:00000010:00000010:Infinite Gloves PL2 (2/3)
+:darksealj:00010001:100097:00000040:FFFFFFFF:Infinite Gloves PL2 (3/3)
+:darksealj:00000000:100104:0000000A:FFFFFFFF:Infinite Boots PL2
+:darksealj:00010000:1000B8:00000020:00000020:Infinite Boots PL2 (2/3)
+:darksealj:00010001:1000C8:00000002:FFFFFFFF:Infinite Boots PL2 (3/3)
 
 ; [ Dark Seal (World revision 3) ]
 :darkseal:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
@@ -58337,29 +58337,29 @@
 :garyoret:00000000:0058:00000008:FFFFFFFF:Always have Horse PL2
 
 ; [ Gate of Doom (US revision 1) ]
-:gatedom1:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
-:gatedom1:00000000:100036:00000007:FFFFFFFF:Infinite Lives PL1
-:gatedom1:00000000:100037:0000000C:FFFFFFFF:Infinite Energy PL1
-:gatedom1:00000001:10003E:00000080:FFFFFFFF:Fill Magic Bar to Top PL1
-:gatedom1:00000000:10003E:00000080:FFFFFFFF:Stop Magic Bar decreasing PL1
-:gatedom1:00000000:10004B:000000C0:FFFFFFFF:Invincibility PL1:To be used when you blink
-:gatedom1:00000000:100086:0000000A:FFFFFFFF:Infinite Gloves PL1
-:gatedom1:00010000:100038:00000010:00000010:Infinite Gloves PL1 (2/3)
-:gatedom1:00010001:100017:00000040:FFFFFFFF:Infinite Gloves PL1 (3/3)
-:gatedom1:00000000:100084:0000000A:FFFFFFFF:Infinite Boots PL1
-:gatedom1:00010000:100038:00000020:00000020:Infinite Boots PL1 (2/3)
-:gatedom1:00010001:100048:00000002:FFFFFFFF:Infinite Boots PL1 (3/3)
-:gatedom1:00000000:1000B6:00000007:FFFFFFFF:Infinite Lives PL2
-:gatedom1:00000000:1000B7:0000000A:FFFFFFFF:Infinite Energy PL2
-:gatedom1:00000001:1000BE:00000080:FFFFFFFF:Fill Magic Bar to Top PL2
-:gatedom1:00000000:1000BE:00000080:FFFFFFFF:Stop Magic Bar decreasing PL2
-:gatedom1:00000000:1000CB:000000C0:FFFFFFFF:Invincibility PL2:To be used when you blink
-:gatedom1:00000000:100106:0000000A:FFFFFFFF:Infinite Gloves PL2
-:gatedom1:00010000:1000B8:00000010:00000010:Infinite Gloves PL2 (2/3)
-:gatedom1:00010001:100097:00000040:FFFFFFFF:Infinite Gloves PL2 (3/3)
-:gatedom1:00000000:100104:0000000A:FFFFFFFF:Infinite Boots PL2
-:gatedom1:00010000:1000B8:00000020:00000020:Infinite Boots PL2 (2/3)
-:gatedom1:00010001:1000C8:00000002:FFFFFFFF:Infinite Boots PL2 (3/3)
+:gatedoom1:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
+:gatedoom1:00000000:100036:00000007:FFFFFFFF:Infinite Lives PL1
+:gatedoom1:00000000:100037:0000000C:FFFFFFFF:Infinite Energy PL1
+:gatedoom1:00000001:10003E:00000080:FFFFFFFF:Fill Magic Bar to Top PL1
+:gatedoom1:00000000:10003E:00000080:FFFFFFFF:Stop Magic Bar decreasing PL1
+:gatedoom1:00000000:10004B:000000C0:FFFFFFFF:Invincibility PL1:To be used when you blink
+:gatedoom1:00000000:100086:0000000A:FFFFFFFF:Infinite Gloves PL1
+:gatedoom1:00010000:100038:00000010:00000010:Infinite Gloves PL1 (2/3)
+:gatedoom1:00010001:100017:00000040:FFFFFFFF:Infinite Gloves PL1 (3/3)
+:gatedoom1:00000000:100084:0000000A:FFFFFFFF:Infinite Boots PL1
+:gatedoom1:00010000:100038:00000020:00000020:Infinite Boots PL1 (2/3)
+:gatedoom1:00010001:100048:00000002:FFFFFFFF:Infinite Boots PL1 (3/3)
+:gatedoom1:00000000:1000B6:00000007:FFFFFFFF:Infinite Lives PL2
+:gatedoom1:00000000:1000B7:0000000A:FFFFFFFF:Infinite Energy PL2
+:gatedoom1:00000001:1000BE:00000080:FFFFFFFF:Fill Magic Bar to Top PL2
+:gatedoom1:00000000:1000BE:00000080:FFFFFFFF:Stop Magic Bar decreasing PL2
+:gatedoom1:00000000:1000CB:000000C0:FFFFFFFF:Invincibility PL2:To be used when you blink
+:gatedoom1:00000000:100106:0000000A:FFFFFFFF:Infinite Gloves PL2
+:gatedoom1:00010000:1000B8:00000010:00000010:Infinite Gloves PL2 (2/3)
+:gatedoom1:00010001:100097:00000040:FFFFFFFF:Infinite Gloves PL2 (3/3)
+:gatedoom1:00000000:100104:0000000A:FFFFFFFF:Infinite Boots PL2
+:gatedoom1:00010000:1000B8:00000020:00000020:Infinite Boots PL2 (2/3)
+:gatedoom1:00010001:1000C8:00000002:FFFFFFFF:Infinite Boots PL2 (3/3)
 
 ; [ Gate of Doom (US revision 4) ]
 :gatedoom:00000001:100B3B:00000000:FFFFFFFF:Kill Dragon Now!!
@@ -203667,7 +203667,7 @@
 ;darius~dariuse~(dariusj=dariuso)
 ;darkadv~=devilw=majuu (the weapon cheats for darkadv are completely different!)
 ;darkedge=darkedgej
-;darksea1=darkseaj=darkseal=gatedom1=gatedoom
+;darkseal1=darksealj=darkseal=gatedoom1=gatedoom
 ;darksel2=wizdfire
 ;dassault4=dassault=thndzone=thndzonea
 ;daytona=daytonam=daytonat (unchecked relationship)
