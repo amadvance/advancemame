@@ -1996,6 +1996,7 @@ const game_driver * const drivers[] =
 	/* Taito Air System games */
 	DRIVER( topland )	/* B62 (c) 1988 Taito Coporation Japan (World) */
 	DRIVER( ainferno )	/* C45 (c) 1990 Taito America Corporation (US) */
+	DRIVER( ainfernou )	/* C45 (c) 1990 Taito America Corporation (US) */
 
 	/* Taito Midnight Landing games */
 	DRIVER( mlanding )	/* B09 (c) 1987 Taito America Corporation (Germany) */
