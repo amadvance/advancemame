@@ -7063,7 +7063,7 @@ const game_driver * const drivers[] =
 	DRIVER( crshrace )	/* (c) 1993 Video System Co. */
 	DRIVER( crshrace2 )	/* (c) 1993 Video System Co. */
 	DRIVER( taotaido )	/* (c) 1993 Video System Co. */
-	DRIVER( taotaida )	/* (c) 1993 Video System Co. */
+	DRIVER( taotaidoa )	/* (c) 1993 Video System Co. */
 	DRIVER( gstriker )	/* (c) [1993] Human */
 	DRIVER( vgoalsoc )
 	DRIVER( vgoalsoca )
