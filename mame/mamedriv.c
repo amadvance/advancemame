@@ -7230,6 +7230,7 @@ const game_driver * const drivers[] =
 	DRIVER( cyvernj )	/* (c) 1998 Kaneko (Japan) */
 	DRIVER( galpans3 )
 	DRIVER( galpans2 )	/* (c) 1999 Kaneko (Japan) */
+	DRIVER( galpans2j )	/* (c) 1999 Kaneko (Japan) */
 	DRIVER( panicstr )	/* (c) 1999 Kaneko (Japan) */
 	DRIVER( senknow )	/* (c) 1999 Kaneko / Kouyousha (Japan) */
 	DRIVER( gutsn )		/* (c) 2000 Kaneko / Kouyousha (Japan) */

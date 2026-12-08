@@ -3846,6 +3846,23 @@
 :galpanis:00000000:600D3AD:00000003:FFFFFFFF:Infinite Lives PL1
 :galpanis:00000000:600D3F9:00000003:FFFFFFFF:Infinite Lives PL2
 
+; [ Gals Panic S2 (Europe, version 3) ]
+:galpans2:00000000:60001E8:0000007D:FFFFFFFF:Infinite Time
+:galpans2:00010000:60001E9:00000000:FFFFFFFF:Infinite Time (2/2)
+:galpans2:00000001:60001D9:00000001:FFFFFFFF:Finish round with 100% Now!
+:galpans2:00010001:60001DA:00000000:FFFFFFFF:Finish round with 100% Now! (2/3)
+:galpans2:00010001:60001DB:00000000:FFFFFFFF:Finish round with 100% Now! (3/3)
+:galpans2:00000000:6000108:00000003:FFFFFFFF:Infinite Lives PL1
+:galpans2:00000000:6000218:00000004:FFFFFFFF:Always have Maximum Speed PL1
+:galpans2:00010000:600024E:00000004:FFFFFFFF:Always have Maximum Speed PL1 (2/2)
+:galpans2:00000000:600021A:00000004:FFFFFFFF:Always have Maximum Power PL1
+:galpans2:00010000:600024C:00000004:FFFFFFFF:Always have Maximum Power PL1 (2/2)
+:galpans2:00000000:6000109:00000003:FFFFFFFF:Infinite Lives PL2
+:galpans2:00000000:6000219:00000004:FFFFFFFF:Always have Maximum Speed PL2
+:galpans2:00010000:600024F:00000004:FFFFFFFF:Always have Maximum Speed PL2 (2/2)
+:galpans2:00000000:600021B:00000004:FFFFFFFF:Always have Maximum Power PL2
+:galpans2:00010000:600024D:00000004:FFFFFFFF:Always have Maximum Power PL2 (2/2)
+
 ; [ Gemini Wing (World) ]
 :gemini:00000000:C303:0000000A:FFFFFFFF:Infinite Lives PL1
 :gemini:00000000:C067:00000010:00000010:Invincibility PL1
@@ -51476,23 +51493,6 @@
 :galpanic:60000000:000000:00000000:00000000:[ silhouette is displayed.       ]
 :galpanic:00000001:53E7DD:00000002:FFFFFFFF:Last sub-level  (naked girl)
 :galpanic:00000000:53D535:00000001:FFFFFFFF:Challenge stage (special)
-
-; [ Gals Panic S2 (Japan) ]
-:galpans2:00000000:60001E8:0000007D:FFFFFFFF:Infinite Time
-:galpans2:00010000:60001E9:00000000:FFFFFFFF:Infinite Time (2/2)
-:galpans2:00000001:60001D9:00000001:FFFFFFFF:Finish round with 100% Now!
-:galpans2:00010001:60001DA:00000000:FFFFFFFF:Finish round with 100% Now! (2/3)
-:galpans2:00010001:60001DB:00000000:FFFFFFFF:Finish round with 100% Now! (3/3)
-:galpans2:00000000:6000108:00000003:FFFFFFFF:Infinite Lives PL1
-:galpans2:00000000:6000218:00000004:FFFFFFFF:Always have Maximum Speed PL1
-:galpans2:00010000:600024E:00000004:FFFFFFFF:Always have Maximum Speed PL1 (2/2)
-:galpans2:00000000:600021A:00000004:FFFFFFFF:Always have Maximum Power PL1
-:galpans2:00010000:600024C:00000004:FFFFFFFF:Always have Maximum Power PL1 (2/2)
-:galpans2:00000000:6000109:00000003:FFFFFFFF:Infinite Lives PL2
-:galpans2:00000000:6000219:00000004:FFFFFFFF:Always have Maximum Speed PL2
-:galpans2:00010000:600024F:00000004:FFFFFFFF:Always have Maximum Speed PL2 (2/2)
-:galpans2:00000000:600021B:00000004:FFFFFFFF:Always have Maximum Power PL2
-:galpans2:00010000:600024D:00000004:FFFFFFFF:Always have Maximum Power PL2 (2/2)
 
 ; [ Gals Pinball ]
 :galspnbl:00000000:700039:00000009:FFFFFFFF:Infinite Credits
@@ -204019,7 +204019,7 @@
 ;galaga=galagamk=galagamw=galagao=gallag=gatsbee
 ;galivan=galivan2=galivan3
 ;galpania~galpanib~galpanic
-;galpans2=panicstr
+;galpans2=galpans2j=panicstr
 ;galspnbl~hotpinbl
 ;galxwars2=galxwars=galxwarst=starw
 ;gangonta=prtytime
