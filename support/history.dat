@@ -231709,7 +231709,7 @@ Sharp X68000 (19??, "Video Game Anthology Vol. 01 - Terra Cresta")
 $end
 
 
-$info=terraf,terrafu,
+$info=terraf,terrafb,terrafu,
 $bio
 
 Terra Force (c) 12/1987 Nichibutsu.
