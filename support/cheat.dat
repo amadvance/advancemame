@@ -19073,10 +19073,10 @@
 :arcadecl:60000000:000000:00000000:00000000:[   like powerups & new enemies   ]
 
 ; [ Waga Seishun no Arcadia ]
-:arcadia:00000000:0036:00000003:FFFFFFFF:Fast Fire Mode
-:arcadia:20800000:E192:00000020:FFFFFFFF:Invincibility
-:arcadia:00000000:034D:0000000B:FFFFFFFF:Infinite Lives PL1
-:arcadia:00000000:0356:0000000B:FFFFFFFF:Infinite Lives PL2
+:warcadia:00000000:0036:00000003:FFFFFFFF:Fast Fire Mode
+:warcadia:20800000:E192:00000020:FFFFFFFF:Invincibility
+:warcadia:00000000:034D:0000000B:FFFFFFFF:Infinite Lives PL1
+:warcadia:00000000:0356:0000000B:FFFFFFFF:Infinite Lives PL2
 
 ; [ Arch Rivals (rev 2.0 5/03/89) ]
 :archrivla:00000000:61E1C:00000009:FFFFFFFF:Infinite Credits
@@ -128280,13 +128280,13 @@
 :nycaptor:00000301:E298:00000003:FFFFFFFF:Select Starting Stage:Set on training spot
 :nycaptor:00001101:E296:00000004:FFFFFFFF:Select Starting Stage (Display):Set on training spot
 
-; [ New York New York ]
+; [ New York! New York! ]
 :nyny:00000000:0036:00000001:FFFFFFFF:Fast Fire Mode
 :nyny:20800000:E16E:00000020:FFFFFFFF:Invincibility
 :nyny:00000000:034D:00000002:FFFFFFFF:Infinite Lives PL1
 :nyny:00000000:0356:00000002:FFFFFFFF:Infinite Lives PL2
 
-; [ New York New York (Gottlieb) ]
+; [ New York! New York! (Gottlieb) ]
 :nynyg:00000000:0036:00000001:FFFFFFFF:Fast Fire Mode
 :nynyg:20800000:E17A:00000020:FFFFFFFF:Invincibility
 :nynyg:00000000:034D:00000002:FFFFFFFF:Infinite Lives PL1
@@ -203426,7 +203426,7 @@
 ;arabfgt=arabfgtj=arabfgtu
 ;arabianmj=arabianmu=arabianm
 ;arabian=arabiana
-;arcadia=nyny=nynyg
+;warcadia=nyny=nynyg
 ;archrivla=archrivl
 ;area51=area51a~(a51mxr3k~a51r3k)
 ;area88=unsquad

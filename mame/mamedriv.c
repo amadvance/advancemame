@@ -7817,7 +7817,7 @@ const game_driver * const drivers[] =
 	/* Sigma games */
 	DRIVER( nyny )		/* (c) 1980 Sigma Ent. Inc. */
 	DRIVER( nynyg )		/* (c) 1980 Sigma Ent. Inc. + Gottlieb */
-	DRIVER( arcadia )	/* (c) 1982 Sigma Ent. Inc. */
+	DRIVER( warcadia )	/* (c) 1982 Sigma Ent. Inc. */
 	DRIVER( r2dtank )	/* (c) 1980 Sigma Ent. Inc. */
 	DRIVER( spiders )	/* (c) 1981 Sigma Ent. Inc. */
 	DRIVER( spiders2 )	/* (c) 1981 Sigma Ent. Inc. */
