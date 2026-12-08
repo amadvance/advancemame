@@ -53978,11 +53978,11 @@
 :fantland:00000000:03994:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ Fantasy Land (set 2) ]
-:fantlnda:00000000:03A64:00000063:FFFFFFFF:Infinite Credits
-:fantlnda:00000000:0362A:00000047:FFFFFFFF:Infinite Energy
-:fantlnda:00000000:039AC:00000002:FFFFFFFF:Invincibility
-:fantlnda:00000000:0399E:00000009:FFFFFFFF:Infinite Lives PL1
-:fantlnda:00000000:039A0:00000009:FFFFFFFF:Infinite Lives PL2
+:fantlanda:00000000:03A64:00000063:FFFFFFFF:Infinite Credits
+:fantlanda:00000000:0362A:00000047:FFFFFFFF:Infinite Energy
+:fantlanda:00000000:039AC:00000002:FFFFFFFF:Invincibility
+:fantlanda:00000000:0399E:00000009:FFFFFFFF:Infinite Lives PL1
+:fantlanda:00000000:039A0:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ Fantasia II (Explicit) ]
 :fantsia2:00000000:F80F82:00000009:FFFFFFFF:Infinite Credits
@@ -203782,7 +203782,7 @@
 ;fantasia=fantsy95=newfant=supmodel~(missmw96=missw96)~(fantsia2=fntsia2a)
 ;fantasyg=fantasyu=fantasyj (no relation to spectar!)
 ;fantjour~gokuparo~sexyparo
-;fantland~fantlnda
+;fantland~fantlanda
 ;fantzone=fantzone1
 ;farmer=ikki
 ;fatfurspa=fatfursp

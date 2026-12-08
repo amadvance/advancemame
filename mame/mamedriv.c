@@ -8138,7 +8138,7 @@ const game_driver * const drivers[] =
 	DRIVER( stlforce )	/* (c) 1994 Electronic Devices (Italy) / Ecogames S.L. (Spain) */
 	DRIVER( fantland )	/* (c) 198? Electronic Devices Italy */
 	DRIVER( wheelrun )
-	DRIVER( fantlnda )	/* (c) 198? Electronic Devices Italy */
+	DRIVER( fantlanda )	/* (c) 198? Electronic Devices Italy */
 	DRIVER( galaxygn )	/* (c) 1989 Electronic Devices Italy */
 	DRIVER( borntofi )	/* (c) International Games? */
 	DRIVER( diverboy )	/* (c) 1992 Electronic Devices */
