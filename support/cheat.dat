@@ -25981,21 +25981,21 @@
 :bombbee:00000000:22A4:00000001:FFFFFFFF:Infinite Balls
 :bombbee:00000010:229C:000000E5:FFFF00FB:Always Keep Ball in Play
 
-; [ Bomb Jack (set 2) ]
-:bombjac2:00000000:819B:00000005:FFFFFFFF:Infinite Lives
-:bombjac2:00000000:824A:0000001E:FFFFFFFF:Invincibility
-:bombjac2:00000000:81AC:00000004:FFFFFFFF:Always Bonus Multiplier x 5
-:bombjac2:00000001:81AC:00000004:FFFFFFFF:Bonus Multiplier x 5 Now!
-:bombjac2:00000000:8036:000000FF:FFFFFFFF:Infinite Power Time
-:bombjac2:00000001:81A2:00000000:FFFFFFFF:Finish this Level Now!
-:bombjac2:00000000:81AB:00000023:FFFFFFFF:Always Perfect Firebombs
-:bombjac2:00000001:81AB:00000023:FFFFFFFF:Perfect Firebombs Now!
-:bombjac2:00000000:890C:00000001:FFFFFFFF:Bonus gives multiplier
-:bombjac2:00000000:890C:00000002:FFFFFFFF:Bonus gives extra life
-:bombjac2:00000000:890C:00000003:FFFFFFFF:Bonus gives extra credit
-:bombjac2:00000000:81A7:00000014:FFFFFFFF:P always present
+; [ Bomb Jack (earlier) ]
+:bombjack2:00000000:819B:00000005:FFFFFFFF:Infinite Lives
+:bombjack2:00000000:824A:0000001E:FFFFFFFF:Invincibility
+:bombjack2:00000000:81AC:00000004:FFFFFFFF:Always Bonus Multiplier x 5
+:bombjack2:00000001:81AC:00000004:FFFFFFFF:Bonus Multiplier x 5 Now!
+:bombjack2:00000000:8036:000000FF:FFFFFFFF:Infinite Power Time
+:bombjack2:00000001:81A2:00000000:FFFFFFFF:Finish this Level Now!
+:bombjack2:00000000:81AB:00000023:FFFFFFFF:Always Perfect Firebombs
+:bombjack2:00000001:81AB:00000023:FFFFFFFF:Perfect Firebombs Now!
+:bombjack2:00000000:890C:00000001:FFFFFFFF:Bonus gives multiplier
+:bombjack2:00000000:890C:00000002:FFFFFFFF:Bonus gives extra life
+:bombjack2:00000000:890C:00000003:FFFFFFFF:Bonus gives extra credit
+:bombjack2:00000000:81A7:00000014:FFFFFFFF:P always present
 
-; [ Bomb Jack (set 1) ]
+; [ Bomb Jack ]
 :bombjack:00000000:819B:00000005:FFFFFFFF:Infinite Lives
 :bombjack:00000000:824A:0000001E:FFFFFFFF:Invincibility
 :bombjack:00000000:81AC:00000004:FFFFFFFF:Always Bonus Multiplier x 5
@@ -203528,7 +203528,7 @@
 ;bodyslam=dumpmtmt
 ;boggy84~=(fastfred=flyboy=flyboyb)~=(jumpcoas=jumpcoat)
 ;bombbee~=(geebee=geebeeg)
-;bombjac2=bombjack
+;bombjack2=bombjack
 ;bonzeado=bonzeadu=bonzeadv=jigkmgri
 ;boogwina=boogwing
 ;bootcamp=combasc=combascb=combasct=combascj

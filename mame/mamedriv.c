@@ -4902,7 +4902,7 @@ const game_driver * const drivers[] =
 	DRIVER( megaforcu )	/* (c) 1985 Tehkan + Video Ware license */
 	DRIVER( baluba )	/* (c) 1986 Able Corp. */
 	DRIVER( bombjack )	/* (c) 1984 Tehkan */
-	DRIVER( bombjac2 )	/* (c) 1984 Tehkan */
+	DRIVER( bombjack2 )	/* (c) 1984 Tehkan */
 	DRIVER( pbaction )	/* (c) 1985 Tehkan */
 	DRIVER( pbactio2 )	/* (c) 1985 Tehkan */
 	DRIVER( pbactio3 )	/* (c) 1985 Tehkan */
