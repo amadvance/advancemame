@@ -199784,7 +199784,7 @@ Sega Saturn (1997)
 $end
 
 
-$info=soulclbr,soulclba,
+$info=soulclbr,soulclbrac,soulclbrjc,
 $bio
 
 Soul Calibur (c) 07/1998 Namco.

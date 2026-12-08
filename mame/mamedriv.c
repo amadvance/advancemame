@@ -3282,9 +3282,10 @@ const game_driver * const drivers[] =
 	DRIVER( lbgrande )	/* Libero Grande (LG2/VER.A) */
 	DRIVER( toukon3 )
 	DRIVER( soulclbr )	/* Soul Calibur (SOC14/VER.C) */
-	DRIVER( soulclba )	/* Soul Calibur (SOC11/VER.C) */
-	DRIVER( soulclbb )	/* Soul Calibur (SOC11/VER.B) */
-	DRIVER( soulclbc )	/* Soul Calibur (SOC11/VER.A2) */
+	DRIVER( soulclbrac )	/* Soul Calibur (SOC14/VER.C) */
+	DRIVER( soulclbrjc )	/* Soul Calibur (SOC11/VER.C) */
+	DRIVER( soulclbrjb )	/* Soul Calibur (SOC11/VER.B) */
+	DRIVER( soulclbrja2 )	/* Soul Calibur (SOC11/VER.A2) */
 	DRIVER( ehrgeiz )	/* Ehrgeiz (EG3/VER.A) */
 	DRIVER( ehrgeizua )	/* Ehrgeiz (EG3/VER.A) */
 	DRIVER( sws98 )
