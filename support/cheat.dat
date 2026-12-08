@@ -24469,7 +24469,7 @@
 :bktigerb:00000301:F3A1:00000007:FFFFFFFF:Select current level
 :bktigerb:00000303:F3A1:00000007:FFFFFFFF:Select next level
 
-; [ Blades of Steel (version T) ]
+; [ Blades of Steel (version T, Joystick) ]
 :bladestl:00000000:4041:00000099:FFFFFFFF:Infinite Time
 :bladestl:00010000:4042:00000059:FFFFFFFF:Infinite Time (2/2)
 :bladestl:00000001:4041:00000000:FFFFFFFF:Finish Period Now!
@@ -24482,18 +24482,18 @@
 :bladestl:00000901:404A:00000009:FFFFFFFF:Select Score 100-900 PL2
 :bladestl:00000000:41FF:000000FF:FFFFFFFF:Sound Test Timer Stop:[Unknown]Next Code
 
-; [ Blades of Steel (version E) ]
-:bladstle:00000000:4041:00000099:FFFFFFFF:Infinite Time
-:bladstle:00010000:4042:00000059:FFFFFFFF:Infinite Time (2/2)
-:bladstle:00000001:4041:00000000:FFFFFFFF:Finish Period Now!
-:bladstle:00010001:4042:00000000:FFFFFFFF:Finish Period Now! (2/2)
-:bladstle:00000000:4045:00000099:FFFFFFFF:Infinite Play Time
-:bladstle:00010000:4046:00000059:FFFFFFFF:Infinite Play Time (2/2)
-:bladstle:00000901:4049:00000099:FFFFFFFF:Select Score 0-99 PL1
-:bladstle:00000901:4048:00000009:FFFFFFFF:Select Score 100-900 PL1
-:bladstle:00000901:404B:00000099:FFFFFFFF:Select Score 0-99 PL2
-:bladstle:00000901:404A:00000009:FFFFFFFF:Select Score 100-900 PL2
-:bladstle:00000000:41FF:000000FF:FFFFFFFF:Sound Test Timer Stop:[Unknown]Next Code
+; [ Blades of Steel (version E, Trackball) ]
+:bladestle:00000000:4041:00000099:FFFFFFFF:Infinite Time
+:bladestle:00010000:4042:00000059:FFFFFFFF:Infinite Time (2/2)
+:bladestle:00000001:4041:00000000:FFFFFFFF:Finish Period Now!
+:bladestle:00010001:4042:00000000:FFFFFFFF:Finish Period Now! (2/2)
+:bladestle:00000000:4045:00000099:FFFFFFFF:Infinite Play Time
+:bladestle:00010000:4046:00000059:FFFFFFFF:Infinite Play Time (2/2)
+:bladestle:00000901:4049:00000099:FFFFFFFF:Select Score 0-99 PL1
+:bladestle:00000901:4048:00000009:FFFFFFFF:Select Score 100-900 PL1
+:bladestle:00000901:404B:00000099:FFFFFFFF:Select Score 0-99 PL2
+:bladestle:00000901:404A:00000009:FFFFFFFF:Select Score 100-900 PL2
+:bladestle:00000000:41FF:000000FF:FFFFFFFF:Sound Test Timer Stop:[Unknown]Next Code
 
 ; [ Blandia ]
 :blandia:00000000:300ABF:00000009:FFFFFFFF:Infinite Credits
@@ -203503,7 +203503,7 @@
 ;bionicc=bionicc1=bionicc2=topsecrt
 ;bking=bking2~=bking3
 ;bktigerb=blkdrgnb=blkdrgon=blktiger
-;bladestl=bladstle
+;bladestl=bladestle
 ;blandia~blandiap
 ;blast30=blaster=blastkit
 ;blockgalb=blockgal
