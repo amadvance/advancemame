@@ -186499,17 +186499,11 @@
 :trvwhzii:000000E6:640C:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 :trvwhzii:00000000:640C:00000041:FFFFFFFF:Answer A always correct
 
-; [ Trivia ? Whiz (Vertical - Question set 2) ]
-:trvwhzva:00000000:602B:00000020:FFFFFFFF:Infinite Credits
-:trvwhzva:00100000:60B4:00000000:FFFFFFFF:Infinite Time
-:trvwhzva:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:trvwhzva:00000000:640A:00000041:FFFFFFFF:Answer A always correct
-
-; [ Trivia ? Whiz (Vertical - Question set 1) ]
-:trvwhzve:00000000:602B:00000020:FFFFFFFF:Infinite Credits
-:trvwhzve:00100000:60B4:00000000:FFFFFFFF:Infinite Time
-:trvwhzve:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:trvwhzve:00000000:640A:00000041:FFFFFFFF:Answer A always correct
+; [ Trivia ? Whiz (6221-02, Vertical) ]
+:trvwzv:00000000:602B:00000020:FFFFFFFF:Infinite Credits
+:trvwzv:00100000:60B4:00000000:FFFFFFFF:Infinite Time
+:trvwzv:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:trvwzv:00000000:640A:00000041:FFFFFFFF:Answer A always correct
 
 ; [ Pro Baseball Skill Tryout (Japan) ]
 :tryout:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204560,7 +204554,7 @@
 ;trojan=trojanj=trojanr
 ;tron=tron2=tron3=tron4
 ;trvmstr=trvmstra
-;trvwzb=trvwz=trvwza=trvwhzva=trvwhzve~=trvwhzii~trvwz4=trvwz4v
+;trvwzb=trvwz=trvwza=trvwzv~=trvwhzii~trvwz4=trvwz4v
 ;tsamurai=tsamura2
 ;tshingen=tshingena
 ;tstrike~=tstrikea (values for max shot power are different)
