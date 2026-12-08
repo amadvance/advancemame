@@ -480,7 +480,7 @@ ROM_END
  * from sc_12 to sc_15
  */
 
-ROM_START( cupsocbl )
+ROM_START( cupsocsb )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* 68000 Code */
 	ROM_LOAD16_BYTE( "sc_04.bin", 0x00001, 0x80000, CRC(22566087) SHA1(4392f46ca50cc9947823a5190aa25f5e9654aa0d) )
 	ROM_LOAD16_BYTE( "sc_05.bin", 0x00000, 0x80000, CRC(2f977dff) SHA1(4d8d6e7d06ce17bb7292072965911f8b1f1067e2) )
@@ -515,4 +515,4 @@ ROM_START( cupsocbl )
 ROM_END
 
 GAME( 1992, goal92,   cupsoc, goal92,   goal92, 0, ROT0, "bootleg", "Goal! '92", GAME_IMPERFECT_SOUND )
-GAME( 1992, cupsocbl, cupsoc, cupsocbl, goal92, 0, ROT0, "bootleg", "Seibu Cup Soccer (bootleg)", GAME_NOT_WORKING | GAME_NO_SOUND )
+GAME( 1992, cupsocsb, cupsoc, cupsocbl, goal92, 0, ROT0, "bootleg", "Seibu Cup Soccer :Selection: (bootleg, set 1)", GAME_NOT_WORKING | GAME_NO_SOUND )
