@@ -2538,7 +2538,7 @@ captaven:
 0:127040:A0:20:0
 
 ;******puzz loop (usa)
-puzloopu:
+puzzloopu:
 0:609c5d8:41:00:31
 0:609c700:41:00:30
 
@@ -3585,6 +3585,7 @@ histryma:
 
 ;******(puzz loop (europe))
 puzzloop:
+puzzloope:
 0:60985ac:41:00:31
 0:60986d4:41:00:30
 
