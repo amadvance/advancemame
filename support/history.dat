@@ -152742,7 +152742,7 @@ This is "Ms. Pac-Man" with a color change and a new name. Also, the Midway name 
 $end
 
 
-$info=pacland,pacland2,pacland3,paclandm,
+$info=pacland,paclandj,paclandjo,paclandm,
 $bio
 
 Pac-Land (c) 08/1984 Namco.
