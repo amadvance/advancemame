@@ -1995,6 +1995,60 @@
 :ambushv:00000000:8059:00000003:FFFFFFFF:Infinite Lives PL1
 :ambushv:00000000:805A:00000003:FFFFFFFF:Infinite Lives PL2
 
+; [ Amidar ]
+:amidar:00000000:8002:00000063:FFFFFFFF:Infinite Credits
+:amidar:00000000:8288:00000006:FFFFFFFF:Infinite Lives
+:amidar:00000000:8285:00000006:FFFFFFFF:Infinite Jump
+:amidar:00000000:81F5:000000FF:FFFFFFFF:Invincibility
+:amidar:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
+:amidar:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
+:amidar:00000000:8352:000000FF:FFFFFFFF:Always Paint
+
+; [ Amidar (bootleg, set 1) ]
+:amidarb:00000000:8002:00000063:FFFFFFFF:Infinite Credits
+:amidarb:00000000:8288:00000006:FFFFFFFF:Infinite Lives
+:amidarb:00000000:8285:00000006:FFFFFFFF:Infinite Jump
+:amidarb:00000000:81F5:000000FF:FFFFFFFF:Invincibility
+:amidarb:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
+:amidarb:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
+:amidarb:00000000:8352:000000FF:FFFFFFFF:Always Paint
+
+; [ Amidar (Olympia) ]
+:amidaro:00000000:8002:00000063:FFFFFFFF:Infinite Credits
+:amidaro:00000000:8288:00000006:FFFFFFFF:Infinite Lives
+:amidaro:00000000:8285:00000006:FFFFFFFF:Infinite Jump
+:amidaro:00000000:81F5:000000FF:FFFFFFFF:Invincibility
+:amidaro:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
+:amidaro:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
+:amidaro:00000000:8352:000000FF:FFFFFFFF:Always Paint
+
+; [ Amidar (Scramble hardware) ]
+:amidars:00000000:4002:00000063:FFFFFFFF:Infinite Credits
+:amidars:00000000:4288:00000006:FFFFFFFF:Infinite Lives
+:amidars:00000000:4285:00000006:FFFFFFFF:Infinite Jump
+:amidars:00000000:41F5:000000FF:FFFFFFFF:Invincibility
+:amidars:00010000:41F6:0000000A:FFFFFFFF:Invincibility (2/2)
+:amidars:00000000:4352:000000FF:FFFFFFFF:Always Paint
+:amidars:00000000:41F1:00000001:FFFFFFFF:No Monsters/Music
+
+; [ Amidar (Stern Electronics) ]
+:amidaru:00000000:8002:00000063:FFFFFFFF:Infinite Credits
+:amidaru:00000000:8288:00000006:FFFFFFFF:Infinite Lives
+:amidaru:00000000:8285:00000006:FFFFFFFF:Infinite Jump
+:amidaru:00000000:81F5:000000FF:FFFFFFFF:Invincibility
+:amidaru:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
+:amidaru:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
+:amidaru:00000000:8352:000000FF:FFFFFFFF:Always Paint
+
+; [ Amigo (bootleg of Amidar, set 1) ]
+:amigo:00000000:8002:00000063:FFFFFFFF:Infinite Credits
+:amigo:00000000:8288:00000006:FFFFFFFF:Infinite Lives
+:amigo:00000000:8285:00000006:FFFFFFFF:Infinite Jump
+:amigo:00000000:81F5:000000FF:FFFFFFFF:Invincibility
+:amigo:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
+:amigo:00000000:8352:000000FF:FFFFFFFF:Always Paint
+:amigo:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
+
 ; [ American Poker II (bootleg, set 2) ]
 :ampkr2b2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :ampkr2b2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -14249,60 +14303,6 @@
 :amerdart:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :amerdart:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :amerdart:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Amidar ]
-:amidar:00000000:8002:00000063:FFFFFFFF:Infinite Credits
-:amidar:00000000:8288:00000006:FFFFFFFF:Infinite Lives
-:amidar:00000000:8285:00000006:FFFFFFFF:Infinite Jump
-:amidar:00000000:81F5:000000FF:FFFFFFFF:Invincibility
-:amidar:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
-:amidar:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
-:amidar:00000000:8352:000000FF:FFFFFFFF:Always Paint
-
-; [ Amidar (Bootleg) ]
-:amidarb:00000000:8002:00000063:FFFFFFFF:Infinite Credits
-:amidarb:00000000:8288:00000006:FFFFFFFF:Infinite Lives
-:amidarb:00000000:8285:00000006:FFFFFFFF:Infinite Jump
-:amidarb:00000000:81F5:000000FF:FFFFFFFF:Invincibility
-:amidarb:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
-:amidarb:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
-:amidarb:00000000:8352:000000FF:FFFFFFFF:Always Paint
-
-; [ Amidar (Olympia) ]
-:amidaro:00000000:8002:00000063:FFFFFFFF:Infinite Credits
-:amidaro:00000000:8288:00000006:FFFFFFFF:Infinite Lives
-:amidaro:00000000:8285:00000006:FFFFFFFF:Infinite Jump
-:amidaro:00000000:81F5:000000FF:FFFFFFFF:Invincibility
-:amidaro:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
-:amidaro:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
-:amidaro:00000000:8352:000000FF:FFFFFFFF:Always Paint
-
-; [ Amidar (Scramble hardware) ]
-:amidars:00000000:4002:00000063:FFFFFFFF:Infinite Credits
-:amidars:00000000:4288:00000006:FFFFFFFF:Infinite Lives
-:amidars:00000000:4285:00000006:FFFFFFFF:Infinite Jump
-:amidars:00000000:41F5:000000FF:FFFFFFFF:Invincibility
-:amidars:00010000:41F6:0000000A:FFFFFFFF:Invincibility (2/2)
-:amidars:00000000:4352:000000FF:FFFFFFFF:Always Paint
-:amidars:00000000:41F1:00000001:FFFFFFFF:No Monsters/Music
-
-; [ Amidar (Stern) ]
-:amidaru:00000000:8002:00000063:FFFFFFFF:Infinite Credits
-:amidaru:00000000:8288:00000006:FFFFFFFF:Infinite Lives
-:amidaru:00000000:8285:00000006:FFFFFFFF:Infinite Jump
-:amidaru:00000000:81F5:000000FF:FFFFFFFF:Invincibility
-:amidaru:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
-:amidaru:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
-:amidaru:00000000:8352:000000FF:FFFFFFFF:Always Paint
-
-; [ Amigo ]
-:amigo:00000000:8002:00000063:FFFFFFFF:Infinite Credits
-:amigo:00000000:8288:00000006:FFFFFFFF:Infinite Lives
-:amigo:00000000:8285:00000006:FFFFFFFF:Infinite Jump
-:amigo:00000000:81F5:000000FF:FFFFFFFF:Invincibility
-:amigo:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
-:amigo:00000000:8352:000000FF:FFFFFFFF:Always Paint
-:amigo:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
 
 ; [ American Speedway (set 1) ]
 :amspdwy:00000000:E187:00000019:FFFFFFFF:Infinite Credits
@@ -203474,7 +203474,7 @@
 ;amatelas~=amazon
 ;ambush=ambushj=ambushh
 ;amerdar2=amerdart (unchecked relationship)
-;amidar=amidarb=amidaro=amidaru=amigo~=amidars
+;amidar=amidar1=amidarb=amidaro=amidaru=amigo=amidars
 ;ampoker2=ampkr2b3=ampkr2b2=pkrdewin (unchecked relationship)
 ;amspdwy=amspdwya
 ;anteater~(anteaterg=anteateruk)
