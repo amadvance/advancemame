@@ -2592,9 +2592,9 @@ const game_driver * const drivers[] =
 	DRIVER( makknightgenh )
 	DRIVER( diamrun )	/* (c) 1989 KH Video (NOT A CAPCOM GAME but runs on GnG hardware) */
 	DRIVER( gunsmoke )	/* 11/1985 (c) 1985 (World) */
-	DRIVER( gunsmoku )	/* 11/1985 (c) 1985 + Romstar (US) */
-	DRIVER( gunsmoka )	/* 11/1985 (c) 1985 (US) */
-	DRIVER( gunsmokj )	/* 11/1985 (c) 1985 (Japan) */
+	DRIVER( gunsmokeuc )	/* 11/1985 (c) 1985 + Romstar (US) */
+	DRIVER( gunsmokeu )	/* 11/1985 (c) 1985 (US) */
+	DRIVER( gunsmokej )	/* 11/1985 (c) 1985 (Japan) */
 	DRIVER( sectionz )	/* 12/1985 (c) 1985 */
 	DRIVER( sctionza )	/* 12/1985 (c) 1985 */
 	DRIVER( trojan )	/*  4/1986 (c) 1986 (US) */
