@@ -2601,7 +2601,7 @@ const game_driver * const drivers[] =
 	DRIVER( trojanr )	/*  4/1986 (c) 1986 + Romstar */
 	DRIVER( trojanj )	/*  4/1986 (c) 1986 (Japan) */
 	DRIVER( srumbler )	/*  9/1986 (c) 1986 */
-	DRIVER( srumblr2 )	/*  9/1986 (c) 1986 */
+	DRIVER( srumbler2 )	/*  9/1986 (c) 1986 */
 	DRIVER( rushcrsh )	/*  9/1986 (c) 1986 */
 	DRIVER( lwings )	/* 11/1986 (c) 1986 */
 	DRIVER( lwings2 )	/* 11/1986 (c) 1986 */
