@@ -1003,7 +1003,7 @@ const game_driver * const drivers[] =
 	DRIVER( spclforc )
 	DRIVER( spcfrcii )
 	DRIVER( 8ballact )
-	DRIVER( 8ballat2 )
+	DRIVER( 8ballact2 )
 	DRIVER( shootgal )
 	DRIVER( drakton )
 	DRIVER( strtheat )
