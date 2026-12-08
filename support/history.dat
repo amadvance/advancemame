@@ -18108,7 +18108,7 @@ Buttons : 1
 $end
 
 
-$info=btlfield,btlfildb,
+$info=btlfield,btlfieldb,
 $bio
 
 Battle Field (c) 11/1987 Alpha Denshi.
@@ -234834,7 +234834,7 @@ Atari ST (1989)
 $end
 
 
-$info=timesold,timesol1,
+$info=timesold,timesold1,
 $bio
 
 Time Soldier (c) 11/1987 Alpha Denshi.

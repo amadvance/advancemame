@@ -26892,22 +26892,22 @@
 :btlfield:00000000:040103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
 
 ; [ Battle Field (bootleg) ]
-:btlfildb:00000000:040005:00000099:FFFFFFFF:Infinite Credits
-:btlfildb:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
-:btlfildb:60000000:000000:00000000:00000000:[enable an alternate        ]
-:btlfildb:60000000:000000:00000000:00000000:[Invincibility cheat.       ]
-:btlfildb:00000000:04041F:00000099:FFFFFFFF:Infinite Lives PL1
-:btlfildb:00000000:04041E:00000080:FFFFFFFF:Infinite Ammo PL1:Get a weapon first
-:btlfildb:00000000:040163:00000064:FFFFFFFF:Infinite Bombs PL1
-:btlfildb:00000000:040419:00000002:FFFFFFFF:Invincibility PL1
-:btlfildb:00000000:040100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
-:btlfildb:00000000:040102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
-:btlfildb:00000000:04043F:00000099:FFFFFFFF:Infinite Lives PL2
-:btlfildb:00000000:04043E:00000080:FFFFFFFF:Infinite Ammo PL2:Get a weapon first
-:btlfildb:00000000:040165:00000064:FFFFFFFF:Infinite Bombs PL2
-:btlfildb:00000000:040439:00000002:FFFFFFFF:Invincibility PL2
-:btlfildb:00000000:040101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
-:btlfildb:00000000:040103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
+:btlfieldb:00000000:040005:00000099:FFFFFFFF:Infinite Credits
+:btlfieldb:60000000:000000:00000000:00000000:[See the Dip Switch Menu to ]
+:btlfieldb:60000000:000000:00000000:00000000:[enable an alternate        ]
+:btlfieldb:60000000:000000:00000000:00000000:[Invincibility cheat.       ]
+:btlfieldb:00000000:04041F:00000099:FFFFFFFF:Infinite Lives PL1
+:btlfieldb:00000000:04041E:00000080:FFFFFFFF:Infinite Ammo PL1:Get a weapon first
+:btlfieldb:00000000:040163:00000064:FFFFFFFF:Infinite Bombs PL1
+:btlfieldb:00000000:040419:00000002:FFFFFFFF:Invincibility PL1
+:btlfieldb:00000000:040100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
+:btlfieldb:00000000:040102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
+:btlfieldb:00000000:04043F:00000099:FFFFFFFF:Infinite Lives PL2
+:btlfieldb:00000000:04043E:00000080:FFFFFFFF:Infinite Ammo PL2:Get a weapon first
+:btlfieldb:00000000:040165:00000064:FFFFFFFF:Infinite Bombs PL2
+:btlfieldb:00000000:040439:00000002:FFFFFFFF:Invincibility PL2
+:btlfieldb:00000000:040101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
+:btlfieldb:00000000:040103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
 
 ; [ Battle K-Road ]
 :btlkroad:00000000:FE1A09:00000009:FFFFFFFF:Infinite Credits
@@ -184090,22 +184090,22 @@
 :timescan:00010000:FFC204:00000001:FFFFFFFF:Infinite Lives (2/2)
 
 ; [ Time Soldiers (US Rev 1) ]
-:timesol1:00000000:40005:00000099:FFFFFFFF:Infinite Credits
-:timesol1:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
-:timesol1:60000000:00000:00000000:00000000:[enable an alternate        ]
-:timesol1:60000000:00000:00000000:00000000:[Invincibility cheat.       ]
-:timesol1:00000000:4041F:00000099:FFFFFFFF:Infinite Lives PL1
-:timesol1:00000000:4041E:00000080:FFFFFFFF:Infinite Ammo PL1:Get a weapon first
-:timesol1:00000000:40163:00000064:FFFFFFFF:Infinite Bombs PL1
-:timesol1:00000000:40419:00000002:FFFFFFFF:Invincibility PL1
-:timesol1:00000000:40100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
-:timesol1:00000000:40102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
-:timesol1:00000000:4043F:00000099:FFFFFFFF:Infinite Lives PL2
-:timesol1:00000000:4043E:00000080:FFFFFFFF:Infinite Ammo PL2:Get a weapon first
-:timesol1:00000000:40165:00000064:FFFFFFFF:Infinite Bombs PL2
-:timesol1:00000000:40439:00000002:FFFFFFFF:Invincibility PL2
-:timesol1:00000000:40101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
-:timesol1:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
+:timesold1:00000000:40005:00000099:FFFFFFFF:Infinite Credits
+:timesold1:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
+:timesold1:60000000:00000:00000000:00000000:[enable an alternate        ]
+:timesold1:60000000:00000:00000000:00000000:[Invincibility cheat.       ]
+:timesold1:00000000:4041F:00000099:FFFFFFFF:Infinite Lives PL1
+:timesold1:00000000:4041E:00000080:FFFFFFFF:Infinite Ammo PL1:Get a weapon first
+:timesold1:00000000:40163:00000064:FFFFFFFF:Infinite Bombs PL1
+:timesold1:00000000:40419:00000002:FFFFFFFF:Invincibility PL1
+:timesold1:00000000:40100:00000000:FFFFFFFF:Rapid Fire - Shot PL1
+:timesold1:00000000:40102:00000000:FFFFFFFF:Rapid Fire - E.W. PL1
+:timesold1:00000000:4043F:00000099:FFFFFFFF:Infinite Lives PL2
+:timesold1:00000000:4043E:00000080:FFFFFFFF:Infinite Ammo PL2:Get a weapon first
+:timesold1:00000000:40165:00000064:FFFFFFFF:Infinite Bombs PL2
+:timesold1:00000000:40439:00000002:FFFFFFFF:Invincibility PL2
+:timesold1:00000000:40101:00000000:FFFFFFFF:Rapid Fire - Shot PL2
+:timesold1:00000000:40103:00000000:FFFFFFFF:Rapid Fire - E.W. PL2
 
 ; [ Time Soldiers (US Rev 3) ]
 :timesold:00000000:40005:00000099:FFFFFFFF:Infinite Credits
@@ -203546,7 +203546,7 @@
 ;bronx=cyclshtg (unchecked relationship)
 ;bshark=bsharkj
 ;btime=btime2=btimem=cbtime~=cookrace
-;btlfield=btlfildb=skyadvntj=skyadvnt=skyadvntu~=(timesol1=timesold~=skysoldr)
+;btlfield=btlfieldb=skyadvntj=skyadvnt=skyadvntu~=(timesol1=timesold~=skysoldr)
 ;bubblem=bubblemj
 ;bubbles=bubblesp=bubblesr
 ;bubl2000=hotbubl
