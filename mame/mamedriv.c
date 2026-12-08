@@ -2078,7 +2078,7 @@ const game_driver * const drivers[] =
 	DRIVER( solfigtr )	/* C91 (c) 1991 Taito Corporation Japan (World) */
 	DRIVER( qzquest )	/* C92 (c) 1991 Taito Corporation (Japan) */
 	DRIVER( pulirula )	/* C98 (c) 1991 Taito Corporation Japan (World) */
-	DRIVER( pulirulj )	/* C98 (c) 1991 Taito Corporation (Japan) */
+	DRIVER( pulirulaj )	/* C98 (c) 1991 Taito Corporation (Japan) */
 	DRIVER( metalb )	/* D16? (c) 1991 Taito Corporation Japan (World) */
 	DRIVER( metalbj )	/* D12 (c) 1991 Taito Corporation (Japan) */
 	DRIVER( qzchikyu )	/* D19 (c) 1991 Taito Corporation (Japan) */
