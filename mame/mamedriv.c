@@ -1421,7 +1421,7 @@ const game_driver * const drivers[] =
 	DRIVER( triviaes )	/* (c) 1984 */
 	DRIVER( gimeabrk )	/* (c) 1985 */
 	DRIVER( minigolf )	/* (c) 1985 */
-	DRIVER( minigol2 )	/* (c) 1985 */
+	DRIVER( minigolfb )	/* (c) 1985 */
 	DRIVER( toggle )	/* (c) 1985 */
 	DRIVER( nametune )	/* (c) 1986 */
 	DRIVER( nstocker )	/* (c) 1986 */
