@@ -79290,7 +79290,7 @@ Programmed by : XLR250 Noel 4WD
 $end
 
 
-$info=gteikoku,gteikokb,gteikob2,
+$info=gteikoku,gteikokub,gteikokub2,
 $bio
 
 Ginga Teikoku no Gyakushuu (c) 1980 Irem.
@@ -200244,7 +200244,7 @@ This game is a copy of "Space Invaders".
 $end
 
 
-$info=spacbatt,
+$info=spacbat2,
 $bio
 
 Space Battle (c) 19??.

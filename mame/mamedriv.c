@@ -175,9 +175,9 @@ const game_driver * const drivers[] =
 	DRIVER( omni )		/* bootleg */
 	DRIVER( uniwars )	/* (c) Irem */
 	DRIVER( gteikoku )	/* (c) Irem */
-	DRIVER( gteikokb )	/* bootleg */
-	DRIVER( gteikob2 )	/* bootleg */
-	DRIVER( spacbatt )	/* bootleg */
+	DRIVER( gteikokub )	/* bootleg */
+	DRIVER( gteikokub2 )	/* bootleg */
+	DRIVER( spacbat2 )	/* bootleg */
 	DRIVER( skyraidr )	/* bootleg */
 	DRIVER( batman2 )	/* bootleg */
 	DRIVER( warofbug )	/* (c) 1981 Armenia */
