@@ -95797,8 +95797,8 @@
 :liberat2:00000001:0063:00000001:FFFFFFFF:Get 1 base to end level Now!
 
 ; [ Liberation (bootleg) ]
-:liberatb:00000000:004F:00000003:FFFFFFFF:Infinite Lives
-:liberatb:00000000:0052:00000000:00000001:Invincibility
+:liberateb:00000000:004F:00000003:FFFFFFFF:Infinite Lives
+:liberateb:00000000:0052:00000000:00000001:Invincibility
 
 ; [ Liberation ]
 :liberate:00000000:004F:0000009B:FFFFFFFF:Infinite Lives
@@ -203739,7 +203739,7 @@
 ;dsoccr94j~=dsoccr94
 ;dspirit=dspirit1
 ;dstlk=dstlka=dstlku=dstlkur1=vampj=vampja=vampjr1
-;dualaslt=liberatb=liberate
+;dualaslt=liberateb=liberate
 ;duckhunt~=pc_duckh
 ;dungeonmu=dungeonm=lightbr
 ;dunkmnia=dunkmniajc

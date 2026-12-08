@@ -114856,7 +114856,7 @@ Sharp X68000 (1993)
 $end
 
 
-$info=liberate,liberatb,
+$info=liberate,liberateb,
 $bio
 
 Liberation (c) 1984 Data East.
