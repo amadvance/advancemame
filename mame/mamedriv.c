@@ -329,6 +329,7 @@ const game_driver * const drivers[] =
 	DRIVER( boggy84 )	/* bootleg, original is (c)1983 Taito/Kaneko */
 	DRIVER( redrobin )	/* (c) 1986 Elettronolo */
 	DRIVER( imago )
+	DRIVER( imagoa )
 	DRIVER( scorpion )	/* (c) 1982 Zaccaria */
 	DRIVER( scorpiona )	/* (c) 1982 Zaccaria */
 	DRIVER( ad2083 )	/* (c) 1983 Midcoin */
