@@ -5028,7 +5028,7 @@ ROM_START( fixeight )
 ROM_END
 
 
-ROM_START( fixeighb )
+ROM_START( fixeightbl )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 )			/* Main 68K code */
 	ROM_LOAD16_BYTE( "3.bin", 0x000000, 0x80000, CRC(cc77d4b4) SHA1(4d3376cbae13d90c6314d8bb9236c2183fc6253c) )
 	ROM_LOAD16_BYTE( "2.bin", 0x000001, 0x80000, CRC(ed715488) SHA1(37be9bc8ff6b54a1f660d89469c6c2da6301e9cd) )
@@ -5724,7 +5724,7 @@ GAME( 1991, pipibibs, 0,        pipibibs, pipibibs, T2_Z80,   ROT0,   "Toaplan",
 GAME( 1991, whoopee,  pipibibs, tekipaki, whoopee,  T2_Z180,  ROT0,   "Toaplan", "Pipi & Bibis / Whoopee!! (Teki Paki hardware)", 0 )
 GAME( 1991, pipibibsbl, pipibibs, pipibibi, pipibibi, pipibibi, ROT0,   "[Toaplan] Ryouta Kikaku", "Pipi & Bibis / Whoopee!! (bootleg, encrypted)", 0 )
 GAME( 1992, fixeight, 0,        fixeight, fixeight, fixeight, ROT270, "Toaplan", "FixEight", GAME_IMPERFECT_GRAPHICS )
-GAME( 1992, fixeighb, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg", "FixEight (bootleg)", 0 )
+GAME( 1992, fixeightbl, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg", "FixEight (Korea, bootleg)", 0 )
 GAME( 1992, grindstm, 0,        vfive,    grindstm, vfive,    ROT270, "Toaplan", "Grind Stormer", 0 )
 GAME( 1992, grindstma, grindstm, vfive,    grindstm, vfive,    ROT270, "Toaplan", "Grind Stormer (older set)", 0 )
 GAME( 1993, vfive,    grindstm, vfive,    vfive,    vfive,    ROT270, "Toaplan", "V-Five (Japan)", 0 )

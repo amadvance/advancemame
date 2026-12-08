@@ -419,8 +419,6 @@ ROM_START( starwars1 )
 	ROM_LOAD( "136021-109.4b", 0x1000, 0x0100, CRC(82fc3eb2) SHA1(184231c7baef598294860a7d2b8a23798c5c7da6) ) /* AVG PROM */
 ROM_END
 
-#define rom_starwar1 rom_starwars1
-
 
 ROM_START( starwarso )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )     /* 2 64k ROM spaces */
@@ -533,7 +531,6 @@ static DRIVER_INIT( esb )
 
 GAME( 1983, starwars,  0,        starwars, starwars, starwars, ROT0, "Atari", "Star Wars (set 1)", 0 )
 GAME( 1983, starwars1, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (set 2)", 0 )
-GAME( 1983, starwar1,  starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (set 2)", 0 )
 GAME( 1983, starwarso, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (set 3)", 0 )
 GAME( 1985, esb,       0,        starwars, esb,      esb,      ROT0, "Atari Games", "The Empire Strikes Back", 0 )
 

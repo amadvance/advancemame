@@ -826,7 +826,7 @@ VIDEO_UPDATE(skns)
 			!strcmp(Machine->gamedrv->name,"vblokbrka") ||
 			!strcmp(Machine->gamedrv->name,"sarukani") ||
 			!strcmp(Machine->gamedrv->name,"sengekis") ||
-			!strcmp(Machine->gamedrv->name,"sengekij"))
+			!strcmp(Machine->gamedrv->name,"sengekisj"))
 		{
 			supernova_pri_b = 0;
 			supernova_pri_a = 1;

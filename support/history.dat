@@ -15517,7 +15517,7 @@ Amstrad CPC
 $end
 
 
-$info=bagman,bagmans,bagmans2,bagmanmc,
+$info=bagman,bagmans,bagmans4,bagmanmc,
 $bio
 
 Bagman (c) 1982 Valadon Automation.
@@ -30800,7 +30800,7 @@ Apple II
 $end
 
 
-$info=bucky,buckyua,
+$info=bucky,buckyuab,
 $bio
 
 Bucky O'Hare (c) 1992 Konami.
@@ -64221,7 +64221,7 @@ Sharp X68000 (1994)
 $end
 
 
-$info=exctsccr,exctscca,exctsccb,
+$info=exctsccr,exctsccra,exctsccb,
 $bio
 
 Exciting Soccer (c) 1983 Alpha Denshi.
@@ -70597,7 +70597,7 @@ This game is also known as "Round-Up".
 $end
 
 
-$info=fixeight,fixeighb,
+$info=fixeight,fixeightbl,
 $bio
 
 Fixeight (c) 1992 Toaplan.
@@ -104179,7 +104179,7 @@ Licensed to Centuri.
 $end
 
 
-$info=kinst,kinst14,kinst13,kinstp,
+$info=kinst,kinstp,
 $bio
 
 Killer Instinct (c) 1994 Rare.
@@ -104490,7 +104490,7 @@ Nintendo Game Boy (1995)
 $end
 
 
-$info=kinst2,kinst213,kinst211,kinst210,kinst2k,
+$info=kinst2,kinst2uk,
 $bio
 
 Killer Instinct 2 (c) 1994 Rare.
@@ -143540,7 +143540,7 @@ Buttons : 6
 $end
 
 
-$info=nebulray,nebulryj,
+$info=nebulray,nebulrayj,
 $bio
 
 Nebulasray (c) 1994 Namco.
@@ -146114,7 +146114,7 @@ Revision 2 :
 $end
 
 
-$info=nibbler,nibblerp,nibblera,nibblerb,nibblero,
+$info=nibbler,nibblerp,nibblera,nibbler8,nibblero,
 $bio
 
 Nibbler (c) 12/1982 Rock-ola.
@@ -151949,7 +151949,7 @@ Music and sound created by : Tatsuya Uemura
 $end
 
 
-$info=outfxies,outfxesj,
+$info=outfxies,outfxiesj,
 $bio
 
 The Outfoxies (c) 1994 Namco.
@@ -168077,7 +168077,7 @@ Programmers : Mamoru Shiratani, Yuuki <3 Miku
 $end
 
 
-$info=qbert,qberta,qbertjp,myqbert,qberttst,
+$info=qbert,qberta,qbertj,myqbert,qberttst,
 $bio
 
 Q*Bert (c) 10/1982 Gottlieb.
@@ -189991,7 +189991,7 @@ Note : The kanji on the titlescreen reads 'sennou' which means 'brainwashing'. '
 $end
 
 
-$info=sengekis,sengekij,
+$info=sengekis,sengekisj,
 $bio
 
 Sengeki Striker (c) 1997 Kaneko / Warashi.
@@ -207530,7 +207530,7 @@ This game is a bootleg of "Galaxy Wars".
 $end
 
 
-$info=starwars,starwar1,
+$info=starwars,
 $bio
 
 Star Wars (c) 05/1983 Atari.
@@ -208363,7 +208363,7 @@ Producers : K. Sawano, K. Tashiro
 $end
 
 
-$info=sgunner2,sgunnr2j,
+$info=sgunner2,sgunner2j,
 $bio
 
 Steel Gunner 2 (c) 1991 Namco.
@@ -224715,7 +224715,7 @@ Sony PlayStation (1996, "Susume! Taisen Pazurudama")
 $end
 
 
-$info=suzuka8h,suzuk8hj,
+$info=suzuka8h,suzuka8hj,
 $bio
 
 Suzuka 8 Hours - Coca-Cola (c) 1992 Namco.
@@ -247124,7 +247124,7 @@ Sega Mega Drive (1991)
 $end
 
 
-$info=vaportrx,vaportrp,
+$info=vaportrx,vaportrxp,
 $bio
 
 Vapor TRX (c) 04/1998 Atari Games.

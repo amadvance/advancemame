@@ -2532,7 +2532,7 @@ ROM_START( calspeed )
 ROM_END
 
 
-ROM_START( calspeda )
+ROM_START( calspeedb )
 	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )	/* Boot Code Version 1.2 (2/18/98) */
 	ROM_LOAD( "caspd1_2.u32", 0x000000, 0x80000, CRC(0a235e4e) SHA1(b352f10fad786260b58bd344b5002b6ea7aaf76d) )
 
@@ -2556,7 +2556,7 @@ ROM_START( vaportrx )
 ROM_END
 
 
-ROM_START( vaportrp )
+ROM_START( vaportrxp )
 	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )
 	ROM_LOAD( "vtrxboot.bin", 0x000000, 0x80000, CRC(ee487a6c) SHA1(fb9efda85047cf615f24f7276a9af9fd542f3354) )
 
@@ -2591,17 +2591,6 @@ ROM_START( blitz )
 	DISK_IMAGE( "blitz", 0, MD5(9cec59456c4d239ba05c7802082489e4) SHA1(0f001488b3709d40cee5e278603df2bbae1116b8) )
 ROM_END
 
-
-ROM_START( blitz11 )
-	ROM_REGION16_LE( 0x10000, REGION_SOUND1, 0 )	/* ADSP-2115 data Version 1.02 */
-	ROM_LOAD16_BYTE( "sound102.u95", 0x000000, 0x8000, CRC(bec7d3ae) SHA1(db80aa4a645804a4574b07b9f34dec6b6b64190d) )
-
-	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )	/* Boot Code Version 1.1 */
-	ROM_LOAD( "blitz1_1.u32", 0x000000, 0x80000, CRC(8163ce02) SHA1(89b432d8879052f6c5534ee49599f667f50a010f) )
-
-	DISK_REGION( REGION_DISKS )	/* Hard Drive Version 1.21 */
-	DISK_IMAGE( "blitz", 0, MD5(9cec59456c4d239ba05c7802082489e4) SHA1(0f001488b3709d40cee5e278603df2bbae1116b8) )
-ROM_END
 
 
 ROM_START( blitz99 )
@@ -2863,7 +2852,6 @@ GAME( 1998, vaportrx, 0,        vaportrx,   vaportrx, vaportrx, ROT0, "Atari Gam
 /* Midway */
 GAME( 1997, biofreak, 0,        biofreak,   biofreak, biofreak, ROT0, "Midway Games", "BioFreaks (prototype)", 0 )
 GAME( 1997, blitz,    0,        seattle150, blitz,    blitz,    ROT0, "Midway Games", "NFL Blitz (boot ROM 1.2)", 0 )
-GAME( 1997, blitz11,  blitz,    seattle150, blitz,    blitz,    ROT0, "Midway Games", "NFL Blitz (boot ROM 1.1)", 0 )
 GAME( 1998, blitz99,  0,        seattle150, blitz99,  blitz99,  ROT0, "Midway Games", "NFL Blitz '99 (ver 1.30, Sep 22 1998)", 0 )
 GAME( 1999, blitz2k,  0,        seattle150, blitz99,  blitz2k,  ROT0, "Midway Games", "NFL Blitz 2000 Gold Edition (ver 1.2, Sep 22 1999)", 0 )
 GAME( 1998, carnevil, 0,        carnevil,   carnevil, carnevil, ROT0, "Midway Games", "CarnEvil", 0 )
@@ -2874,5 +2862,5 @@ GAME( 1998, hyprdriv, 0,        seattle200, hyprdriv, hyprdriv, ROT0, "Midway Ga
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME( 1998, calspeda, calspeed, seattle150, calspeed, calspeed, ROT0, "Atari Games",  "California Speed (Version 1.0r7a 3/4/98)", 0 )
-GAME( 1998, vaportrp, vaportrx, vaportrx,   vaportrx, vaportrx, ROT0, "Atari Games",  "Vapor TRX (prototype)", 0 )
+GAME( 1998, calspeedb, calspeed, seattle150, calspeed, calspeed, ROT0, "Atari Games",  "California Speed (Version 1.0r7a Mar 4 1998, GUTS Mar 3 1998 / MAIN Jan 19 1998)", 0 )
+GAME( 1998, vaportrxp, vaportrx, vaportrx,   vaportrx, vaportrx, ROT0, "Atari Games",  "Vapor TRX (GUTS Apr 10 1998 / MAIN Apr 10 1998)", 0 )

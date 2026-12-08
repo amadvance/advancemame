@@ -2009,7 +2009,7 @@ ROM_START( qberta )
 	ROM_LOAD( "qb-fg0.bin",   0x6000, 0x2000, CRC(2f695b85) SHA1(807d16459838f129e10b913890bbc95065d5dd40) )
 ROM_END
 
-ROM_START( qbertjp )
+ROM_START( qbertj )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )     /* 64k for code */
 	ROM_LOAD( "qbj-rom2.bin", 0xa000, 0x2000, CRC(67bb1cb2) SHA1(23a7f8c86d6db9220a98b3f630c5d000e80f2d53) )
 	ROM_LOAD( "qbj-rom1.bin", 0xc000, 0x2000, CRC(c61216e7) SHA1(e727b85dddc2963e33af6c02b675243f6fbe2710) )
@@ -2524,7 +2524,7 @@ static DRIVER_INIT( qbert )
 GAME( 1982, reactor,  0,        reactor,  reactor,  0,        ROT0,   "Gottlieb", "Reactor", 0 )
 GAME( 1982, qbert,    0,        qbert,    qbert,    qbert,    ROT270, "Gottlieb", "Q*bert (US set 1)", 0 )
 GAME( 1982, qberta,   qbert,    qbert,    qbert,    qbert,    ROT270, "Gottlieb", "Q*bert (US set 2)", 0 )
-GAME( 1982, qbertjp,  qbert,    qbert,    qbert,    qbert,    ROT270, "Gottlieb (Konami license)", "Q*bert (Japan)", 0 )
+GAME( 1982, qbertj,  qbert,    qbert,    qbert,    qbert,    ROT270, "Gottlieb (Konami license)", "Q*bert (Japan)", 0 )
 GAME( 1982, myqbert,  qbert,    qbert,    qbert,    qbert,    ROT270, "Gottlieb", "Mello Yello Q*bert", 0 )
 GAME( 1982, qberttst, qbert,    qbert,    qbert,    qbert,    ROT270, "Gottlieb", "Q*bert (early test version)", 0 )
 GAME( 1982, qbtrktst, qbert,    qbert,    qbert,    0,        ROT270, "Gottlieb", "Q*bert Board Input Test Rom", 0 )

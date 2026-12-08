@@ -1663,13 +1663,13 @@ pengo4: ;******Pengo (set 4)
 nibbler:
 nibblerp:
 nibblera:
-nibblerb:
+nibbler8:
 nibblero: ;******Nibbler (Olympia)
 0:0290:28:00:00
 0:02d0:1e:13:14
 
 ;******FixEight & FixEight (bootleg)
-fixeighb:
+fixeightbl:
 fixeight:
 0:100408:3:00:53
 0:10043c:82:00:04
@@ -1835,7 +1835,7 @@ bagman:
 bagnard:
 bagnarda:
 bagmans:
-bagmans2:
+bagmans4:
 sbagman:
 sbagman2:
 sbagmans:
@@ -2852,7 +2852,7 @@ dragoonj:
 
 ;********(steel gunner 2)
 sgunner2:
-sgunnr2j:
+sgunner2j:
 0:108e2b:1b7:00:02
 0:108c6b:9:00:00
 
@@ -4892,7 +4892,7 @@ minefld:
  
 ;(bucky o'hare (world version ea) and clones (by GeoMan) 
 bucky:
-buckyua:
+buckyuab:
 0:801e0:50:00:04
  
 ;(mister viking) and clones (by GeoMan)
@@ -8355,7 +8355,7 @@ espiale:
 
 ;********exctsccr.c
 exctsccr:
-exctscca:
+exctsccra:
 0:7c90:30:4d:00
 0:7c60:3:02:00
 
@@ -9887,7 +9887,6 @@ esb:
 0:4b3f:af:0f:90
 
 starwars:
-starwar1:
 0:4a8e:46:01:0d
 
 ;********spdodgeb.c

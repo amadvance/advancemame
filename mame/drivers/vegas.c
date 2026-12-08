@@ -2629,7 +2629,7 @@ ROM_START( gauntdl )
 ROM_END
 
 
-ROM_START( gauntd24 )
+ROM_START( gauntdl24 )
 	ROM_REGION32_LE( 0x80000, REGION_USER1, 0 )	/* EPROM 1.7 12/14/1999 */
 	ROM_LOAD( "gauntdl.bin", 0x000000, 0x80000, CRC(3d631518) SHA1(d7f5a3bc109a19c9c7a711d607ff87e11868b536) )
 
@@ -2942,4 +2942,4 @@ GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Game
  */
 
 GAME( 1998, gauntleg12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
-GAME( 1999, gauntd24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )
+GAME( 1999, gauntdl24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )
