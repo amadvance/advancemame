@@ -5766,13 +5766,13 @@ const game_driver * const drivers[] =
 	DRIVER( blsthead )	/* (proto)          (c) 1987 */
 	/* Vindicators */
 	DRIVER( vindictr )	/* 136059           (c) 1988 */
-	DRIVER( vindicte )	/* 136059           (c) 1988 */
-	DRIVER( vindictg )	/* 136059           (c) 1988 */
-	DRIVER( vindice4 )	/* 136059           (c) 1988 */
-	DRIVER( vindict4 )	/* 136059           (c) 1988 */
-	DRIVER( vindice3 )	/* 136059           (c) 1988 */
-	DRIVER( vindict2 )	/* 136059           (c) 1988 */
-	DRIVER( vindict1 )	/* 136059           (c) 1988 */
+	DRIVER( vindictre )	/* 136059           (c) 1988 */
+	DRIVER( vindictrg )	/* 136059           (c) 1988 */
+	DRIVER( vindictre4 )	/* 136059           (c) 1988 */
+	DRIVER( vindictr4 )	/* 136059           (c) 1988 */
+	DRIVER( vindictre3 )	/* 136059           (c) 1988 */
+	DRIVER( vindictr2 )	/* 136059           (c) 1988 */
+	DRIVER( vindictr1 )	/* 136059           (c) 1988 */
 	/* Toobin */
 	DRIVER( toobin )	/* 136061           (c) 1988 */
 	DRIVER( toobine )	/* 136061           (c) 1988 */
