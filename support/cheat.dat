@@ -6011,6 +6011,26 @@
 :roadriot:00000000:FFBB92:00000001:FFFFFFFF:Always in Position 1
 :roadriot:00000001:FFBB92:00000001:FFFFFFFF:Get Position 1 Now!
 
+; [ Royal Card (German, set 1) ]
+:royalcrd:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:royalcrd:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Royal Card (German, set 6) ]
+:royalcrde:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:royalcrde:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Road Riot's Revenge (prototype, Sep 06, 1994) ]
 :rrreveng:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
 :rrreveng:00000000:FFDE2F:00000063:FFFFFFFF:Infinite Missiles
@@ -144899,26 +144919,6 @@
 :routex:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
 :routex:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Royal Card (Austria, set 2) ]
-:royalcdb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:royalcdb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Royal Card (Austria, set 1) ]
-:royalcrd:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:royalcrd:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ Royal Mahjong (Japan) ]
 :royalmah:60000000:0000:00000000:00000000:[ The winning hand cheat must be      ]
 :royalmah:60000000:0000:00000000:00000000:[ activated when there are 14 tiles   ]
@@ -204586,7 +204586,7 @@
 ;rompers=romperso
 ;rongrngg=rongrong
 ;route16=route16a=route16b=routex
-;royalcdb=royalcrd     (unchecked relationship)
+;royalcrde=royalcrd=royalcrdd     (unchecked relationship)
 ;rpatrolb=rpatrolo~silvland
 ;rrrevenga=rrreveng=rrrevengb
 ;rthun2=rthun2j

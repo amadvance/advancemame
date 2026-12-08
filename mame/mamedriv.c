@@ -8523,7 +8523,8 @@ const game_driver * const drivers[] =
 	DRIVER( cuoreuno )	/* (c) 1997 bootleg? */
 	DRIVER( elephfam )	/* (c) 1997 bootleg? */
 	DRIVER( royalcrd )	/* (c) 1991 TAB-Austria */
-	DRIVER( royalcdb )	/* (c) 1991 TAB-Austria */
+	DRIVER( royalcrdd )	/* (c) 1991 TAB-Austria */
+	DRIVER( royalcrde )	/* (c) 1991 TAB-Austria */
 	DRIVER( magicrd2 )	/* (c) 1996 Impera */
 	DRIVER( vroulet )	/* (c) 1989 World Game */
 	DRIVER( rcasino )	/* (c) 1984 Dyna Electronics */
