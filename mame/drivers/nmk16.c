@@ -3884,7 +3884,7 @@ ROM_START( vandyja2 )
 	ROM_LOAD( "ic101.bpr", 0x0100, 0x0100, CRC(cfdbb86c) SHA1(588822f6308a860937349c9106c2b4b1a75823ec) )	/* H-sync hw (unused) */
 ROM_END
 
-ROM_START( tharrier )
+ROM_START( tharrieru )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "2" ,   0x00000, 0x20000, CRC(78923aaa) SHA1(28338f49581180604403e1bd200f524fc4cb8b9f) )
 	ROM_LOAD16_BYTE( "3" ,   0x00001, 0x20000, CRC(99cea259) SHA1(75abfb08b2358dd13809ade5a2dfffeb8b8df82c) )
@@ -3899,15 +3899,15 @@ ROM_START( tharrier )
 	ROM_LOAD( "89050-4" ,  0x000000, 0x80000, CRC(64d7d687) SHA1(dcfeac71fd577439e31cc1186b720388fbdc6ca0) )
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD16_BYTE( "89050-13",	0x000000, 0x80000, CRC(24db3fa4) SHA1(e0d76c479dfcacf03c04ec4760caecf3fd1e2ff7) )	/* Sprites */
-	ROM_LOAD16_BYTE( "89050-17",	0x000001, 0x80000, CRC(7f715421) SHA1(bde5e0e1e22519e51ca0fd806909e90cc5b1c5b8) )
+	ROM_LOAD16_BYTE( "89050-13.16d",	0x000000, 0x80000, CRC(24db3fa4) SHA1(e0d76c479dfcacf03c04ec4760caecf3fd1e2ff7) )	/* Sprites */
+	ROM_LOAD16_BYTE( "89050-17.16e",	0x000001, 0x80000, CRC(7f715421) SHA1(bde5e0e1e22519e51ca0fd806909e90cc5b1c5b8) )
 
 	ROM_REGION(0xa0000, REGION_SOUND1, 0 )	/* Oki sample data */
-	ROM_LOAD( "89050-8",     0x00000, 0x20000, CRC(11ee4c39) SHA1(163295c385cff963a5bf87dc3e7bef6019e10ba8) )
+	ROM_LOAD( "89050-8.4j",  0x00000, 0x20000, CRC(11ee4c39) SHA1(163295c385cff963a5bf87dc3e7bef6019e10ba8) )
 	ROM_CONTINUE(            0x40000, 0x60000 )	/* banked */
 
 	ROM_REGION(0xa0000, REGION_SOUND2, 0 )	/* Oki sample data */
-	ROM_LOAD( "89050-10",    0x00000, 0x20000, CRC(893552ab) SHA1(b0a34291f4e482858ed295203ae031b17c2dbabc) )
+	ROM_LOAD( "89050-10.14j", 0x00000, 0x20000, CRC(893552ab) SHA1(b0a34291f4e482858ed295203ae031b17c2dbabc) )
 	ROM_CONTINUE(            0x40000, 0x60000 )	/* banked */
 
 
@@ -3920,7 +3920,7 @@ ROM_START( tharrier )
 	ROM_LOAD( "26.bpr",  0x00120, 0x020, CRC(0cbfb33e) SHA1(5dfee031a0a14bcd667fe2af2fa9cdfac3941d22) )
 ROM_END
 
-ROM_START( tharierj )
+ROM_START( tharrier )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "2.bin" ,   0x00000, 0x20000, CRC(f3887a44) SHA1(4e5b660d33ba1d1e00263030efa67e2db376a234) )
 	ROM_LOAD16_BYTE( "3.bin" ,   0x00001, 0x20000, CRC(65c247f6) SHA1(9f35f2b6f54814b4c4d23e2d78db8043e678fef2) )
@@ -3935,15 +3935,15 @@ ROM_START( tharierj )
 	ROM_LOAD( "89050-4" ,  0x000000, 0x80000, CRC(64d7d687) SHA1(dcfeac71fd577439e31cc1186b720388fbdc6ca0) )
 
 	ROM_REGION( 0x100000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD16_BYTE( "89050-13",	0x000000, 0x80000, CRC(24db3fa4) SHA1(e0d76c479dfcacf03c04ec4760caecf3fd1e2ff7) )	/* Sprites */
-	ROM_LOAD16_BYTE( "89050-17",	0x000001, 0x80000, CRC(7f715421) SHA1(bde5e0e1e22519e51ca0fd806909e90cc5b1c5b8) )
+	ROM_LOAD16_BYTE( "89050-13.16d",	0x000000, 0x80000, CRC(24db3fa4) SHA1(e0d76c479dfcacf03c04ec4760caecf3fd1e2ff7) )	/* Sprites */
+	ROM_LOAD16_BYTE( "89050-17.16e",	0x000001, 0x80000, CRC(7f715421) SHA1(bde5e0e1e22519e51ca0fd806909e90cc5b1c5b8) )
 
 	ROM_REGION(0xa0000, REGION_SOUND1, 0 )	/* Oki sample data */
-	ROM_LOAD( "89050-8",     0x00000, 0x20000, CRC(11ee4c39) SHA1(163295c385cff963a5bf87dc3e7bef6019e10ba8) )
+	ROM_LOAD( "89050-8.4j",  0x00000, 0x20000, CRC(11ee4c39) SHA1(163295c385cff963a5bf87dc3e7bef6019e10ba8) )
 	ROM_CONTINUE(            0x40000, 0x60000 )	/* banked */
 
 	ROM_REGION(0xa0000, REGION_SOUND2, 0 )	/* Oki sample data */
-	ROM_LOAD( "89050-10",    0x00000, 0x20000, CRC(893552ab) SHA1(b0a34291f4e482858ed295203ae031b17c2dbabc) )
+	ROM_LOAD( "89050-10.14j", 0x00000, 0x20000, CRC(893552ab) SHA1(b0a34291f4e482858ed295203ae031b17c2dbabc) )
 	ROM_CONTINUE(            0x40000, 0x60000 )	/* banked */
 
 	ROM_REGION( 0x140, REGION_PROMS, 0 )
@@ -5407,8 +5407,8 @@ ROM_START( dolmen )
 	ROM_LOAD( "afega3.su13", 0x040000, 0x40000, CRC(d3531018) SHA1(940067a8634339258666c89319cb0e1b43f2af56) )
 ROM_END
 
-GAME( 1989, tharrier, 0,       tharrier, tharrier, 0, 	     ROT270, "UPL (American Sammy license)",	    "Task Force Harrier", 0 )
-GAME( 1989, tharierj, tharrier,tharrier, tharrier, 0,        ROT270, "UPL",	                            "Task Force Harrier (Japan)", 0 )
+GAME( 1989, tharrier, 0,       tharrier, tharrier, 0,        ROT270, "UPL",	                            "Task Force Harrier", 0 )
+GAME( 1989, tharrieru, tharrier, tharrier, tharrier, 0,	     ROT270, "UPL (American Sammy license)",	    "Task Force Harrier (US)", 0 )
 GAME( 1990, mustang,  0,       mustang,  mustang,  0,        ROT0,   "UPL",				    "US AAF Mustang (Japan)", GAME_IMPERFECT_SOUND)
 GAME( 1990, mustangs, mustang, mustang,  mustang,  0,        ROT0,   "UPL (Seoul Trading license)",	    "US AAF Mustang (Seoul Trading)", GAME_IMPERFECT_SOUND )
 GAME( 1990, bioship,  0,       bioship,  bioship,  0,        ROT0,   "UPL (American Sammy license)",	    "Bio-ship Paladin", GAME_IMPERFECT_SOUND )

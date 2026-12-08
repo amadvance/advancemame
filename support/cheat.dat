@@ -181709,6 +181709,13 @@
 :techromnu:00000001:0005EE95:0000000C:FFFFFFFF:Play as Goldibus (1st) Now! PL2:Set on character selection screen
 :techromnu:00000001:0005EE95:0000000D:FFFFFFFF:Play as Goldibus (2nd) Now! PL2:Set on character selection screen
 
+; [ Task Force Harrier ]
+:tharrier:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
+:tharrier:00000000:F7751:0000000A:FFFFFFFF:Infinite Lives PL1
+:tharrier:00000000:F7749:00000002:FFFFFFFF:Invincibility PL1:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
+:tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
+:tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
+
 ; [ Tomahawk 777 (rev 5) ]
 :tomahawk:00000000:0057:00000009:FFFFFFFF:Infinite Lives
 :tomahawk:00000000:008E:00000080:FFFFFFFF:Invincibility
@@ -183400,20 +183407,6 @@
 :tgtballa:00000000:FC4D:00000009:FFFFFFFF:Infinite Credits
 :tgtballa:00000000:EEC1:000000F0:FFFFFFFF:Infinite Time
 :tgtballa:00000000:EEE2:00000010:FFFFFFFF:Infinite Lives [1 PLAYER GAME]
-
-; [ Task Force Harrier (Japan) ]
-:tharierj:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
-:tharierj:00000000:F7751:0000000A:FFFFFFFF:Infinite Lives PL1
-:tharierj:00000000:F7749:00000002:FFFFFFFF:Invincibility PL1:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
-:tharierj:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
-:tharierj:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
-
-; [ Task Force Harrier ]
-:tharrier:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
-:tharrier:00000000:F7751:0000000A:FFFFFFFF:Infinite Lives PL1
-:tharrier:00000000:F7749:00000002:FFFFFFFF:Invincibility PL1:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
-:tharrier:00000000:F7B51:0000000A:FFFFFFFF:Infinite Lives PL2
-:tharrier:00000000:F7B49:00000002:FFFFFFFF:Invincibility PL2:Enable this cheat after the harrier appears on-screen..and turn it OFF at the level end if you encounter any problems
 
 ; [ Deep, The (Japan) ]
 :thedeep:00000000:C233:00000009:FFFFFFFF:Infinite Credits
@@ -204905,7 +204898,7 @@
 ;terraf=terrafu
 ;tetris=tetris1=tetris2=tetris3=tetrisbl~tetrist=tetrista (tetrist cheats are slightly different in method - I wanted them this way)
 ;tfrceac=tfrceacb=tfrceacj
-;tharierj=tharrier
+;tharrier=tharrieru
 ;thehustj=thehustl
 ;thnderxa~=(thnderxb=thnderxj=thunderx)
 ;thndfoxj=thndfoxu=thundfox
