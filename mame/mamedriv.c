@@ -5414,8 +5414,8 @@ const game_driver * const drivers[] =
 	/* Atari "Centipede hardware" games */
 	DRIVER( warlords )	/* 037153-037159    (c) 1980 */
 	DRIVER( centiped )	/* 136001           (c) 1980 */
-	DRIVER( centipd2 )	/* 136001           (c) 1980 */
-	DRIVER( centtime )	/* 136001           (c) 1980 */
+	DRIVER( centiped3 )	/* 136001           (c) 1980 */
+	DRIVER( centiped2 )	/* 136001           (c) 1980 */
 	DRIVER( centipdb )	/* (bootleg) */
 	DRIVER( caterplr )	/* (bootleg) */
 	DRIVER( millpac )	/* Valadon */
