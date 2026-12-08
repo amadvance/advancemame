@@ -1661,6 +1661,7 @@ pengo4: ;******Pengo (set 4)
 
 ;********rockola.c
 nibbler:
+nibblerp:
 nibblera:
 nibblerb:
 nibblero: ;******Nibbler (Olympia)
