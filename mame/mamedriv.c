@@ -8174,7 +8174,7 @@ const game_driver * const drivers[] =
 	DRIVER( crmazeb )	/* 1994 */
 	DRIVER( v4turnov )	/* 199? */
 	DRIVER( v4skltrk )	/* 1992 */
-	DRIVER( mating )	/* 199? */
+	DRIVER( v4mated )	/* 199? */
 	DRIVER( v4mate )	/* 199? */
 
 	/* SemiCom 68020 based hardware */
