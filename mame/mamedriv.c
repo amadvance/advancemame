@@ -2044,7 +2044,7 @@ const game_driver * const drivers[] =
 	DRIVER( dondokodu )	/* B95 (c) 1989 Taito America Corporation (US) */
 	DRIVER( dondokodj )	/* B95 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( megablst )	/* C11 (c) 1989 Taito Corporation Japan (World) */
-	DRIVER( megabj )	/* C11 (c) 1989 Taito Corporation (Japan) */
+	DRIVER( megablstj )	/* C11 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( thundfox )	/* C28 (c) 1990 Taito Corporation Japan (World) */
 	DRIVER( thndfoxu )	/* C28 (c) 1990 Taito America Corporation (US) */
 	DRIVER( thndfoxj )	/* C28 (c) 1990 Taito Corporation (Japan) */
