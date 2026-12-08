@@ -2064,6 +2064,56 @@
 :crimfghtj:00010001:04E3:00000080:FFFFFFFF:Get Gun Now! PL2 (3/3)
 :crimfghtj:00000000:1645:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot2]Next Code
 
+; [ Ufo Robo Dangar (4/09/1987) ]
+:dangar:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
+:dangar:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
+:dangar:00000001:EC19:00000002:FFFFFFFF:No more morph time
+:dangar:00010001:EC1A:00000000:FFFFFFFF:No more morph time (2/2)
+:dangar:00000001:EC01:00000084:FFFFFFFF:Get Formation Robot Now!
+:dangar:00010001:EC04:00000000:00000002:Get Formation Robot Now! (2/2)
+:dangar:00000000:EC04:00000002:FFFFFFFF:Invincibility "ON"
+:dangar:00000001:EC04:00000000:FFFFFFFF:Invincibility "OFF"
+:dangar:00000000:E1E7:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:dangar:00010000:E1E9:00000000:00000010:Rapid Fire (2/2)
+:dangar:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
+:dangar:00000000:E3A8:000000FF:FFFFFFFF:Infinite Continues PL1
+:dangar:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
+:dangar:00000000:E3A9:000000FF:FFFFFFFF:Infinite Continues PL2
+
+; [ Ufo Robo Dangar (9/26/1986, bootleg set 1) ]
+:dangarb:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
+:dangarb:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
+:dangarb:00000001:EC19:00000002:FFFFFFFF:No more morph time
+:dangarb:00010001:EC1A:00000000:FFFFFFFF:No more morph time (2/2)
+:dangarb:00000001:EC01:00000084:FFFFFFFF:Get Formation Robot Now!
+:dangarb:00010001:EC04:00000000:00000002:Get Formation Robot Now! (2/2)
+:dangarb:00000000:EC04:00000002:FFFFFFFF:Invincibility "ON"
+:dangarb:00000001:EC04:00000000:FFFFFFFF:Invincibility "OFF"
+:dangarb:00000000:E1E7:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:dangarb:00010000:E1E9:00000000:00000010:Rapid Fire (2/2)
+:dangarb:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:dangarb:60000000:0000:00000000:00000000:[enable alternate           ]
+:dangarb:60000000:0000:00000000:00000000:[Invincibility cheats.      ]
+:dangarb:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
+:dangarb:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Ufo Robo Dangar (9/26/1986, bootleg set 2) ]
+:dangarbt:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
+:dangarbt:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
+:dangarbt:00000001:EC19:00000002:FFFFFFFF:No more morph time
+:dangarbt:00010001:EC1A:00000000:FFFFFFFF:No more morph time (2/2)
+:dangarbt:00000001:EC01:00000084:FFFFFFFF:Get Formation Robot Now!
+:dangarbt:00010001:EC04:00000000:00000002:Get Formation Robot Now! (2/2)
+:dangarbt:00000000:EC04:00000002:FFFFFFFF:Invincibility "ON"
+:dangarbt:00000001:EC04:00000000:FFFFFFFF:Invincibility "OFF"
+:dangarbt:00000000:E1E7:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+:dangarbt:00010000:E1E9:00000000:00000010:Rapid Fire (2/2)
+:dangarbt:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:dangarbt:60000000:0000:00000000:00000000:[enable alternate           ]
+:dangarbt:60000000:0000:00000000:00000000:[Invincibility cheats.      ]
+:dangarbt:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
+:dangarbt:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
+
 ; [ Discs of Tron (Upright, 10/4/83) ]
 :dotron:00000303:E012:0000000C:FFFFFFFF:Select next level
 :dotron:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
@@ -26207,56 +26257,6 @@
 :danchih:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :danchih:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :danchih:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Dangar - Ufo Robo (12/1/1986) ]
-:dangar:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
-:dangar:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
-:dangar:00000001:EC19:00000002:FFFFFFFF:No more morph time
-:dangar:00010001:EC1A:00000000:FFFFFFFF:No more morph time (2/2)
-:dangar:00000001:EC01:00000084:FFFFFFFF:Get Formation Robot Now!
-:dangar:00010001:EC04:00000000:00000002:Get Formation Robot Now! (2/2)
-:dangar:00000000:EC04:00000002:FFFFFFFF:Invincibility "ON"
-:dangar:00000001:EC04:00000000:FFFFFFFF:Invincibility "OFF"
-:dangar:00000000:E1E7:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:dangar:00010000:E1E9:00000000:00000010:Rapid Fire (2/2)
-:dangar:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
-:dangar:00000000:E3A8:000000FF:FFFFFFFF:Infinite Continues PL1
-:dangar:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
-:dangar:00000000:E3A9:000000FF:FFFFFFFF:Infinite Continues PL2
-
-; [ Dangar - Ufo Robo (9/26/1986) ]
-:dangar2:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
-:dangar2:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
-:dangar2:00000001:EC19:00000002:FFFFFFFF:No more morph time
-:dangar2:00010001:EC1A:00000000:FFFFFFFF:No more morph time (2/2)
-:dangar2:00000001:EC01:00000084:FFFFFFFF:Get Formation Robot Now!
-:dangar2:00010001:EC04:00000000:00000002:Get Formation Robot Now! (2/2)
-:dangar2:00000000:EC04:00000002:FFFFFFFF:Invincibility "ON"
-:dangar2:00000001:EC04:00000000:FFFFFFFF:Invincibility "OFF"
-:dangar2:00000000:E1E7:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:dangar2:00010000:E1E9:00000000:00000010:Rapid Fire (2/2)
-:dangar2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:dangar2:60000000:0000:00000000:00000000:[enable alternate           ]
-:dangar2:60000000:0000:00000000:00000000:[Invincibility cheats.      ]
-:dangar2:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
-:dangar2:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Dangar - Ufo Robo (bootleg) ]
-:dangarb:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
-:dangarb:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
-:dangarb:00000001:EC19:00000002:FFFFFFFF:No more morph time
-:dangarb:00010001:EC1A:00000000:FFFFFFFF:No more morph time (2/2)
-:dangarb:00000001:EC01:00000084:FFFFFFFF:Get Formation Robot Now!
-:dangarb:00010001:EC04:00000000:00000002:Get Formation Robot Now! (2/2)
-:dangarb:00000000:EC04:00000002:FFFFFFFF:Invincibility "ON"
-:dangarb:00000001:EC04:00000000:FFFFFFFF:Invincibility "OFF"
-:dangarb:00000000:E1E7:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
-:dangarb:00010000:E1E9:00000000:00000010:Rapid Fire (2/2)
-:dangarb:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:dangarb:60000000:0000:00000000:00000000:[enable alternate           ]
-:dangarb:60000000:0000:00000000:00000000:[Invincibility cheats.      ]
-:dangarb:00000000:E38C:00000005:FFFFFFFF:Infinite Lives PL1
-:dangarb:00000000:E38D:00000005:FFFFFFFF:Infinite Lives PL2
 
 ; [ Danger Zone ]
 :dangerz:00000000:E123:00000009:FFFFFFFF:Infinite Credits
