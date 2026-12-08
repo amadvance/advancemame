@@ -95990,30 +95990,30 @@
 :locomotn:20810000:3BE3:00000000:FFFFFFFF:Invincibility (3/3)
 
 ; [ Lode Runner - The Dig Fight (ver. A) ]
-:loderdfa:00000000:600A460:00000009:FFFFFFFF:Infinite Credits [Left Screen]
-:loderdfa:00000000:600A461:00000009:FFFFFFFF:Infinite Credits [Right Screen]
-:loderdfa:00000001:60FFF43:0000000E:FFFFFFFF:Enable Maintenance Mode:Use in test mode, see the history.dat file for what the codes are. If you have any other questions email Tourniquet ;-)
-:loderdfa:00010001:600A7D3:00000001:FFFFFFFF:Enable Maintenance Mode
-:loderdfa:00000001:60FFF43:00000007:FFFFFFFF:Disable Maintenance Mode:Use in test mode
-:loderdfa:00010001:600A7D3:00000000:FFFFFFFF:Disable Maintenance Mode
-:loderdfa:00000000:600A473:00000001:FFFFFFFF:Language = English
-:loderdfa:60000000:0000000:00000000:00000000:[ These Cheats work on the Left Screen           ]
-:loderdfa:00000000:6021E3C:00000000:FFFFFFFF:Infinite Time
-:loderdfa:00010000:6021E3D:00000012:FFFFFFFF:Infinite Time (2/4)
-:loderdfa:00010000:6021E3E:000000C2:FFFFFFFF:Infinite Time (3/4)
-:loderdfa:00010000:6021E3F:00000000:FFFFFFFF:Infinite Time (4/4)
-:loderdfa:00000001:6021E41:00000001:FFFFFFFF:Get a Gold Bar to Finish this Level Now!
-:loderdfa:60000000:0000000:00000000:00000000:[ These Cheats work on the Right Screen          ]
-:loderdfa:00000000:60251EC:00000000:FFFFFFFF:Infinite Time
-:loderdfa:00010000:60251ED:00000012:FFFFFFFF:Infinite Time (2/4)
-:loderdfa:00010000:60251EE:000000C2:FFFFFFFF:Infinite Time (3/4)
-:loderdfa:00010000:60251EF:00000000:FFFFFFFF:Infinite Time (4/4)
-:loderdfa:00000001:60251F1:00000001:FFFFFFFF:Get a Gold Bar to Finish this Level Now!
-:loderdfa:60000000:0000000:00000000:00000000:[ These Cheats work on the Left Vs Right Game    ]
-:loderdfa:00000000:6021E38:00000000:FFFFFFFF:Infinite Time
-:loderdfa:00010000:6021E39:00000000:FFFFFFFF:Infinite Time (2/4)
-:loderdfa:00010000:6021E3A:00000002:FFFFFFFF:Infinite Time (3/4)
-:loderdfa:00010000:6021E3B:00000000:FFFFFFFF:Infinite Time (4/4)
+:loderndfa:00000000:600A460:00000009:FFFFFFFF:Infinite Credits [Left Screen]
+:loderndfa:00000000:600A461:00000009:FFFFFFFF:Infinite Credits [Right Screen]
+:loderndfa:00000001:60FFF43:0000000E:FFFFFFFF:Enable Maintenance Mode:Use in test mode, see the history.dat file for what the codes are. If you have any other questions email Tourniquet ;-)
+:loderndfa:00010001:600A7D3:00000001:FFFFFFFF:Enable Maintenance Mode
+:loderndfa:00000001:60FFF43:00000007:FFFFFFFF:Disable Maintenance Mode:Use in test mode
+:loderndfa:00010001:600A7D3:00000000:FFFFFFFF:Disable Maintenance Mode
+:loderndfa:00000000:600A473:00000001:FFFFFFFF:Language = English
+:loderndfa:60000000:0000000:00000000:00000000:[ These Cheats work on the Left Screen           ]
+:loderndfa:00000000:6021E3C:00000000:FFFFFFFF:Infinite Time
+:loderndfa:00010000:6021E3D:00000012:FFFFFFFF:Infinite Time (2/4)
+:loderndfa:00010000:6021E3E:000000C2:FFFFFFFF:Infinite Time (3/4)
+:loderndfa:00010000:6021E3F:00000000:FFFFFFFF:Infinite Time (4/4)
+:loderndfa:00000001:6021E41:00000001:FFFFFFFF:Get a Gold Bar to Finish this Level Now!
+:loderndfa:60000000:0000000:00000000:00000000:[ These Cheats work on the Right Screen          ]
+:loderndfa:00000000:60251EC:00000000:FFFFFFFF:Infinite Time
+:loderndfa:00010000:60251ED:00000012:FFFFFFFF:Infinite Time (2/4)
+:loderndfa:00010000:60251EE:000000C2:FFFFFFFF:Infinite Time (3/4)
+:loderndfa:00010000:60251EF:00000000:FFFFFFFF:Infinite Time (4/4)
+:loderndfa:00000001:60251F1:00000001:FFFFFFFF:Get a Gold Bar to Finish this Level Now!
+:loderndfa:60000000:0000000:00000000:00000000:[ These Cheats work on the Left Vs Right Game    ]
+:loderndfa:00000000:6021E38:00000000:FFFFFFFF:Infinite Time
+:loderndfa:00010000:6021E39:00000000:FFFFFFFF:Infinite Time (2/4)
+:loderndfa:00010000:6021E3A:00000002:FFFFFFFF:Infinite Time (3/4)
+:loderndfa:00010000:6021E3B:00000000:FFFFFFFF:Infinite Time (4/4)
 
 ; [ Lode Runner - The Dig Fight (ver. B) ]
 :loderndf:00000000:600A520:00000009:FFFFFFFF:Infinite Credits [Left Screen]
@@ -204050,7 +204050,7 @@
 ;lifefrce=lifefrcj=salamand
 ;liquidk=liquidku=mizubaku
 ;lkage=lkagea=lkagebl1=lkagebl2=lkagebl3
-;loderdfa~loderndf
+;loderndfa~loderndf
 ;loffire=loffirej=loffireu
 ;lomakai=makaiden
 ;looping=loopingua~=skybump

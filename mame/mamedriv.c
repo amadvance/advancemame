@@ -7107,7 +7107,7 @@ const game_driver * const drivers[] =
 	DRIVER( hotgm4ev )	/* (c) 2000 */
 	DRIVER( hotgmcki )	/* (c) 2001 */
 	DRIVER( loderndf )	/* (c) 2000 */
-	DRIVER( loderdfa )	/* (c) 2000 */
+	DRIVER( loderndfa )	/* (c) 2000 */
 	DRIVER( hotdebut )	/* (c) 2000 */
 
 	/* Orca games */
