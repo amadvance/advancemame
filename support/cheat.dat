@@ -4956,6 +4956,30 @@
 ; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
 :maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
 
+; [ Mario Bros. (US, revision E) ]
+:mario:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
+:mario:00000000:6860:00000002:FFFFFFFF:Infinite POW
+:mario:00000000:603B:00000005:FFFFFFFF:Start on Level 5
+:mario:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
+:mario:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
+:mario:00000000:603B:00000014:FFFFFFFF:Start on Level 20
+:mario:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
+:mario:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
+:mario:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
+:mario:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
+
+; [ Mario Bros. (Japan, revision C) ]
+:marioj:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
+:marioj:00000000:6860:00000002:FFFFFFFF:Infinite POW
+:marioj:00000000:603B:00000005:FFFFFFFF:Start on Level 5
+:marioj:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
+:marioj:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
+:marioj:00000000:603B:00000014:FFFFFFFF:Start on Level 20
+:marioj:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
+:marioj:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
+:marioj:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
+:marioj:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
+
 ; [ Super Marukin-Ban (Japan 911128) ]
 :marukin:00000020:E6A4:00000003:FFFFFFFF:Infinite Power
 :marukin:00010020:E6A5:00000000:FFFFFFFF:Infinite Power (2/3)
@@ -5019,6 +5043,18 @@
 :marvland:60000000:000000:00000000:00000000:[times.                     ]
 :marvland:00000000:100079:0000004E:FFFFFFFF:Invincibility
 :marvland:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
+
+; [ Masao ]
+:masao:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
+:masao:00000000:6860:00000002:FFFFFFFF:Infinite POW
+:masao:00000000:603B:00000005:FFFFFFFF:Start on Level 5
+:masao:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
+:masao:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
+:masao:00000000:603B:00000014:FFFFFFFF:Start on Level 20
+:masao:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
+:masao:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
+:masao:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
+:masao:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Master Boy (Spain, set 1, checksum E49B) ]
 :mastboy:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -5815,6 +5851,18 @@
 :penta:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
 :penta:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
 :penta:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Pest Place ]
+:pestplce:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
+:pestplce:00000000:6860:00000002:FFFFFFFF:Infinite POW
+:pestplce:00000000:603B:00000005:FFFFFFFF:Start on Level 5
+:pestplce:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
+:pestplce:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
+:pestplce:00000000:603B:00000014:FFFFFFFF:Start on Level 20
+:pestplce:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
+:pestplce:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
+:pestplce:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
+:pestplce:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Phelios ]
 :phelios:00000000:1006C4:00000003:FFFFFFFF:Infinite Lives
@@ -92818,30 +92866,6 @@
 :mariner:00000301:411E:00000005:FFFFFFFF:Select current level
 :mariner:00000303:411E:00000005:FFFFFFFF:Select next level
 
-; [ Mario Bros. (US) ]
-:mario:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
-:mario:00000000:6860:00000002:FFFFFFFF:Infinite POW
-:mario:00000000:603B:00000005:FFFFFFFF:Start on Level 5
-:mario:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
-:mario:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
-:mario:00000000:603B:00000014:FFFFFFFF:Start on Level 20
-:mario:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
-:mario:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
-:mario:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
-:mario:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
-
-; [ Mario Bros. (Japan) ]
-:mariojp:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
-:mariojp:00000000:6860:00000002:FFFFFFFF:Infinite POW
-:mariojp:00000000:603B:00000005:FFFFFFFF:Start on Level 5
-:mariojp:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
-:mariojp:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
-:mariojp:00000000:603B:00000014:FFFFFFFF:Start on Level 20
-:mariojp:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
-:mariojp:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
-:mariojp:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
-:mariojp:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
-
 ; [ Markham ]
 :markham:00000000:C067:00000099:FFFFFFFF:Infinite Credits
 :markham:21800000:02AA:000000C9:FFFFFFFF:Invincibility
@@ -92902,18 +92926,6 @@
 ; [ Marvin's Maze ]
 :marvins:00000000:D565:0000000A:FFFFFFFF:Infinite Lives
 :marvins:20800000:1FC0:00000018:FFFFFFFF:Invincibility
-
-; [ Masao ]
-:masao:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
-:masao:00000000:6860:00000002:FFFFFFFF:Infinite POW
-:masao:00000000:603B:00000005:FFFFFFFF:Start on Level 5
-:masao:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
-:masao:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
-:masao:00000000:603B:00000014:FFFFFFFF:Start on Level 20
-:masao:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
-:masao:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
-:masao:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
-:masao:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Master of Weapon (World) ]
 :masterw:00000000:200708:00000009:FFFFFFFF:Infinite Credits
@@ -131761,18 +131773,6 @@
 :perfrmau:00000000:8803:00000063:FFFFFFFF:Infinite Credits
 :perfrmau:00000000:8056:0000000A:FFFFFFFF:Infinite Lives
 :perfrmau:20800000:1843:00000018:FFFFFFFF:Invincibility
-
-; [ Pest Place ]
-:pestplce:00000000:66D4:00000099:FFFFFFFF:Infinite Bonus Time
-:pestplce:00000000:6860:00000002:FFFFFFFF:Infinite POW
-:pestplce:00000000:603B:00000005:FFFFFFFF:Start on Level 5
-:pestplce:00000000:603B:0000000A:FFFFFFFF:Start on Level 10
-:pestplce:00000000:603B:0000000F:FFFFFFFF:Start on Level 15
-:pestplce:00000000:603B:00000014:FFFFFFFF:Start on Level 20
-:pestplce:00000000:603B:0000007F:FFFFFFFF:Start on Level 127
-:pestplce:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
-:pestplce:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
-:pestplce:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Peter Pack-Rat ]
 :peterpak:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -204253,7 +204253,7 @@
 ;maniacsp~maniacsq~maniacsqa
 ;mappy=mappyj
 ;marble=marble2=marble3=marble4
-;mario=mariojp=masao=pestplce
+;mario=mariog=marioj=masao=pestplce
 ;marvland=marvlandup
 ;mastboy=mastboya=mastboyi (unchecked relationship)
 ;masterw=masterwu
