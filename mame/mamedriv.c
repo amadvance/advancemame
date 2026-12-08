@@ -5158,7 +5158,8 @@ const game_driver * const drivers[] =
 	DRIVER( ssrdrjbd )	/* GX064 (c) 1991 (Japan) */
 	DRIVER( sunsetbl )	/* bootleg */
 	DRIVER( xmen )		/* GX065 (c) 1992 (US) */
-	DRIVER( xmen2p )	/* GX065 (c) 1992 (World) */
+	DRIVER( xmenu )		/* GX065 (c) 1992 (US) */
+	DRIVER( xmen2pa )	/* GX065 (c) 1992 (World) */
 	DRIVER( xmen2pj )	/* GX065 (c) 1992 (Japan) */
 	DRIVER( xmen6p )	/* GX065 (c) 1992 */
 	DRIVER( xmen6pu )	/* GX065 (c) 1992 */
