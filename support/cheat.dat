@@ -5870,6 +5870,14 @@
 :scudhamm:00000000:FC85B:00000009:FFFFFFFF:Infinite Credits
 :scudhamm:00000000:FD369:000000B5:FFFFFFFF:Infinite Time:This ensures that you have hit the character when you win a round
 
+; [ Search Eye (English / Korean / Japanese / Italian) ]
+:searchey:00000000:123F41:00000000:FFFFFFFF:Infinite Time PL1
+:searchey:00000000:123F0D:00000009:FFFFFFFF:Infinite Lives PL1
+:searchey:00000000:123F0F:00000009:FFFFFFFF:Infinite Clues PL1
+:searchey:00000000:123EF5:00000000:FFFFFFFF:Infinite Time PL2
+:searchey:00000000:123EC1:00000009:FFFFFFFF:Infinite Lives PL2
+:searchey:00000000:123EC3:00000009:FFFFFFFF:Infinite Clues PL2
+
 ; [ Street Fighter (US, set 1) ]
 :sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
 :sf:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
@@ -148733,14 +148741,6 @@
 :searchar:00000001:4063F:00000000:FFFFFFFF:Get normal weapon Now!  PL2
 :searchar:00000001:4063F:00000001:FFFFFFFF:Get flame thrower Now!  PL2
 :searchar:00000001:4063F:00000002:FFFFFFFF:Get rocket launchr Now! PL2
-
-; [ Search Eye ]
-:searchey:00000000:123F41:00000000:FFFFFFFF:Infinite Time PL1
-:searchey:00000000:123F0D:00000009:FFFFFFFF:Infinite Lives PL1
-:searchey:00000000:123F0F:00000009:FFFFFFFF:Infinite Clues PL1
-:searchey:00000000:123EF5:00000000:FFFFFFFF:Infinite Time PL2
-:searchey:00000000:123EC1:00000009:FFFFFFFF:Infinite Lives PL2
-:searchey:00000000:123EC3:00000009:FFFFFFFF:Infinite Clues PL2
 
 ; [ Super Earth Invasion (set 2) ]
 :searthina:00000000:2009:00000078:FFFFFFFF:Invaders never drop
