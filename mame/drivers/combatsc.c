@@ -734,7 +734,7 @@ ROM_START( combatsc )
 	ROM_LOAD( "611g04.rom",  0x00000, 0x20000, CRC(2987e158) SHA1(87c5129161d3be29a339083349807e60b625c3f7) )
 ROM_END
 
-ROM_START( combasct )
+ROM_START( combatsct )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 6309 code */
 	ROM_LOAD( "g01.rom",     0x30000, 0x08000, CRC(489c132f) SHA1(c717195f89add4be4a21ecc1ddd58361b0ab4a74) )
 	ROM_CONTINUE(            0x08000, 0x08000 )
@@ -762,7 +762,7 @@ ROM_START( combasct )
 	ROM_LOAD( "611g04.rom",  0x00000, 0x20000, CRC(2987e158) SHA1(87c5129161d3be29a339083349807e60b625c3f7) )
 ROM_END
 
-ROM_START( combascj )
+ROM_START( combatscj )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 6309 code */
 	ROM_LOAD( "611p01.a14",  0x30000, 0x08000, CRC(d748268e) SHA1(91588b6a0d3af47065204b980a56544a9f29b6d9) )
 	ROM_CONTINUE(            0x08000, 0x08000 )
@@ -886,7 +886,7 @@ static DRIVER_INIT( combascb )
 
 
 GAME( 1988, combatsc, 0,        combasc,  combasc,  combasc,  ROT0, "Konami", "Combat School (joystick)", 0 )
-GAME( 1987, combasct, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (trackball)", 0 )
-GAME( 1987, combascj, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (Japan trackball)", 0 )
-GAME( 1987, bootcamp, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Boot Camp", 0 )
+GAME( 1987, combatsct, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (trackball)", 0 )
+GAME( 1987, combatscj, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (Japan trackball)", 0 )
+GAME( 1987, bootcamp, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Boot Camp (set 1)", 0 )
 GAME( 1988, combascb, combatsc, combascb, combascb, combascb, ROT0, "bootleg", "Combat School (bootleg)", GAME_IMPERFECT_COLORS )

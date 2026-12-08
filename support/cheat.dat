@@ -26233,7 +26233,7 @@
 ; [ Boomer Rang'r / Genesis ]
 :boomrang:00000000:0021:0000009B:FFFFFFFF:Infinite Lives
 
-; [ Boot Camp ]
+; [ Boot Camp (set 1) ]
 :bootcamp:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
 :bootcamp:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
 :bootcamp:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
@@ -32730,74 +32730,74 @@
 :combascb:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
 
 ; [ Combat School (Japan trackball) ]
-:combascj:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
-:combascj:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
-:combascj:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
-:combascj:00000000:0855:00000070:FFFFFFFF:Always done 70 targets PL1
-:combascj:00000001:0855:00000070:FFFFFFFF:Get 70 targets Now! PL1
-:combascj:00000000:0AAD:00000099:FFFFFFFF:Infinite Time PL2
-:combascj:00000001:0AAC:00000000:FFFFFFFF:Reset Timer Now! PL2
-:combascj:00010001:0AAD:00000001:FFFFFFFF:Reset Timer Now! PL2 (2/2)
-:combascj:00000000:0857:00000070:FFFFFFFF:Always done 70 targets PL2
-:combascj:00000001:0857:00000070:FFFFFFFF:Get 70 targets Now! PL2
-:combascj:00000001:0C76:00000001:FFFFFFFF:One hit for Instructor Now!
-:combascj:60000000:0000:00000000:00000000:[Ensure the infinite damage ]
-:combascj:60000000:0000:00000000:00000000:[cheat is NOT turned on for ]
-:combascj:60000000:0000:00000000:00000000:[the Assault Course!!       ]
-:combascj:00000000:0C16:00000008:FFFFFFFF:Infinite Damage PL1
-:combascj:00000000:0C46:00000008:FFFFFFFF:Infinite Damage PL2
-:combascj:60000000:0000:00000000:00000000:[Enable these cheats on the ]
-:combascj:60000000:0000:00000000:00000000:[Player 1/2 Intro page, ie. ]
-:combascj:60000000:0000:00000000:00000000:[before the Obstacle Course ]
-:combascj:00000001:0991:00000002:FFFFFFFF:Goto the Firing Range 1 Now!
-:combascj:00000001:0991:00000003:FFFFFFFF:Goto the Iron Man Race Now!
-:combascj:00000001:0991:00000005:FFFFFFFF:Goto the Firing Range 2 Now!
-:combascj:00000001:0991:00000006:FFFFFFFF:Goto the Arm Wrestle Now!
-:combascj:00000001:0991:00000007:FFFFFFFF:Goto the Firing Range 3 Now!
-:combascj:00000001:0991:00000009:FFFFFFFF:Goto the Instructor Now!
-:combascj:00000001:0991:0000000E:FFFFFFFF:Goto the Mission Now!
-:combascj:60000000:0000:00000000:00000000:[The invincibility cheat is ]
-:combascj:60000000:0000:00000000:00000000:[buggy, you have to turn it ]
-:combascj:60000000:0000:00000000:00000000:[off with F6 to jump or to  ]
-:combascj:60000000:0000:00000000:00000000:[walk down stairs-YOU MUST!!]
-:combascj:00000000:0C01:00000002:00000002:Mission Invincibility
-:combascj:00010000:0C01:00000000:000000F8:Mission Invincibility (2/3)
-:combascj:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
+:combatscj:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
+:combatscj:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
+:combatscj:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
+:combatscj:00000000:0855:00000070:FFFFFFFF:Always done 70 targets PL1
+:combatscj:00000001:0855:00000070:FFFFFFFF:Get 70 targets Now! PL1
+:combatscj:00000000:0AAD:00000099:FFFFFFFF:Infinite Time PL2
+:combatscj:00000001:0AAC:00000000:FFFFFFFF:Reset Timer Now! PL2
+:combatscj:00010001:0AAD:00000001:FFFFFFFF:Reset Timer Now! PL2 (2/2)
+:combatscj:00000000:0857:00000070:FFFFFFFF:Always done 70 targets PL2
+:combatscj:00000001:0857:00000070:FFFFFFFF:Get 70 targets Now! PL2
+:combatscj:00000001:0C76:00000001:FFFFFFFF:One hit for Instructor Now!
+:combatscj:60000000:0000:00000000:00000000:[Ensure the infinite damage ]
+:combatscj:60000000:0000:00000000:00000000:[cheat is NOT turned on for ]
+:combatscj:60000000:0000:00000000:00000000:[the Assault Course!!       ]
+:combatscj:00000000:0C16:00000008:FFFFFFFF:Infinite Damage PL1
+:combatscj:00000000:0C46:00000008:FFFFFFFF:Infinite Damage PL2
+:combatscj:60000000:0000:00000000:00000000:[Enable these cheats on the ]
+:combatscj:60000000:0000:00000000:00000000:[Player 1/2 Intro page, ie. ]
+:combatscj:60000000:0000:00000000:00000000:[before the Obstacle Course ]
+:combatscj:00000001:0991:00000002:FFFFFFFF:Goto the Firing Range 1 Now!
+:combatscj:00000001:0991:00000003:FFFFFFFF:Goto the Iron Man Race Now!
+:combatscj:00000001:0991:00000005:FFFFFFFF:Goto the Firing Range 2 Now!
+:combatscj:00000001:0991:00000006:FFFFFFFF:Goto the Arm Wrestle Now!
+:combatscj:00000001:0991:00000007:FFFFFFFF:Goto the Firing Range 3 Now!
+:combatscj:00000001:0991:00000009:FFFFFFFF:Goto the Instructor Now!
+:combatscj:00000001:0991:0000000E:FFFFFFFF:Goto the Mission Now!
+:combatscj:60000000:0000:00000000:00000000:[The invincibility cheat is ]
+:combatscj:60000000:0000:00000000:00000000:[buggy, you have to turn it ]
+:combatscj:60000000:0000:00000000:00000000:[off with F6 to jump or to  ]
+:combatscj:60000000:0000:00000000:00000000:[walk down stairs-YOU MUST!!]
+:combatscj:00000000:0C01:00000002:00000002:Mission Invincibility
+:combatscj:00010000:0C01:00000000:000000F8:Mission Invincibility (2/3)
+:combatscj:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
 
 ; [ Combat School (trackball) ]
-:combasct:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
-:combasct:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
-:combasct:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
-:combasct:00000000:0855:00000070:FFFFFFFF:Always done 70 targets PL1
-:combasct:00000001:0855:00000070:FFFFFFFF:Get 70 targets Now! PL1
-:combasct:00000000:0AAD:00000099:FFFFFFFF:Infinite Time PL2
-:combasct:00000001:0AAC:00000000:FFFFFFFF:Reset Timer Now! PL2
-:combasct:00010001:0AAD:00000001:FFFFFFFF:Reset Timer Now! PL2 (2/2)
-:combasct:00000000:0857:00000070:FFFFFFFF:Always done 70 targets PL2
-:combasct:00000001:0857:00000070:FFFFFFFF:Get 70 targets Now! PL2
-:combasct:00000001:0C76:00000001:FFFFFFFF:One hit for Instructor Now!
-:combasct:60000000:0000:00000000:00000000:[Ensure the infinite damage ]
-:combasct:60000000:0000:00000000:00000000:[cheat is NOT turned on for ]
-:combasct:60000000:0000:00000000:00000000:[the Assault Course!!       ]
-:combasct:00000000:0C16:00000008:FFFFFFFF:Infinite Damage PL1
-:combasct:00000000:0C46:00000008:FFFFFFFF:Infinite Damage PL2
-:combasct:60000000:0000:00000000:00000000:[Enable these cheats on the ]
-:combasct:60000000:0000:00000000:00000000:[Player 1/2 Intro page, ie. ]
-:combasct:60000000:0000:00000000:00000000:[before the Obstacle Course ]
-:combasct:00000001:0991:00000002:FFFFFFFF:Goto the Firing Range 1 Now!
-:combasct:00000001:0991:00000003:FFFFFFFF:Goto the Iron Man Race Now!
-:combasct:00000001:0991:00000005:FFFFFFFF:Goto the Firing Range 2 Now!
-:combasct:00000001:0991:00000006:FFFFFFFF:Goto the Arm Wrestle Now!
-:combasct:00000001:0991:00000007:FFFFFFFF:Goto the Firing Range 3 Now!
-:combasct:00000001:0991:00000009:FFFFFFFF:Goto the Instructor Now!
-:combasct:00000001:0991:0000000E:FFFFFFFF:Goto the Mission Now!
-:combasct:60000000:0000:00000000:00000000:[The invincibility cheat is ]
-:combasct:60000000:0000:00000000:00000000:[buggy, you have to turn it ]
-:combasct:60000000:0000:00000000:00000000:[off with F6 to jump or to  ]
-:combasct:60000000:0000:00000000:00000000:[walk down stairs-YOU MUST!!]
-:combasct:00000000:0C01:00000002:00000002:Mission Invincibility
-:combasct:00010000:0C01:00000000:000000F8:Mission Invincibility (2/3)
-:combasct:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
+:combatsct:00000000:0A8D:00000099:FFFFFFFF:Infinite Time PL1
+:combatsct:00000001:0A8C:00000000:FFFFFFFF:Reset Timer Now! PL1
+:combatsct:00010001:0A8D:00000001:FFFFFFFF:Reset Timer Now! PL1 (2/2)
+:combatsct:00000000:0855:00000070:FFFFFFFF:Always done 70 targets PL1
+:combatsct:00000001:0855:00000070:FFFFFFFF:Get 70 targets Now! PL1
+:combatsct:00000000:0AAD:00000099:FFFFFFFF:Infinite Time PL2
+:combatsct:00000001:0AAC:00000000:FFFFFFFF:Reset Timer Now! PL2
+:combatsct:00010001:0AAD:00000001:FFFFFFFF:Reset Timer Now! PL2 (2/2)
+:combatsct:00000000:0857:00000070:FFFFFFFF:Always done 70 targets PL2
+:combatsct:00000001:0857:00000070:FFFFFFFF:Get 70 targets Now! PL2
+:combatsct:00000001:0C76:00000001:FFFFFFFF:One hit for Instructor Now!
+:combatsct:60000000:0000:00000000:00000000:[Ensure the infinite damage ]
+:combatsct:60000000:0000:00000000:00000000:[cheat is NOT turned on for ]
+:combatsct:60000000:0000:00000000:00000000:[the Assault Course!!       ]
+:combatsct:00000000:0C16:00000008:FFFFFFFF:Infinite Damage PL1
+:combatsct:00000000:0C46:00000008:FFFFFFFF:Infinite Damage PL2
+:combatsct:60000000:0000:00000000:00000000:[Enable these cheats on the ]
+:combatsct:60000000:0000:00000000:00000000:[Player 1/2 Intro page, ie. ]
+:combatsct:60000000:0000:00000000:00000000:[before the Obstacle Course ]
+:combatsct:00000001:0991:00000002:FFFFFFFF:Goto the Firing Range 1 Now!
+:combatsct:00000001:0991:00000003:FFFFFFFF:Goto the Iron Man Race Now!
+:combatsct:00000001:0991:00000005:FFFFFFFF:Goto the Firing Range 2 Now!
+:combatsct:00000001:0991:00000006:FFFFFFFF:Goto the Arm Wrestle Now!
+:combatsct:00000001:0991:00000007:FFFFFFFF:Goto the Firing Range 3 Now!
+:combatsct:00000001:0991:00000009:FFFFFFFF:Goto the Instructor Now!
+:combatsct:00000001:0991:0000000E:FFFFFFFF:Goto the Mission Now!
+:combatsct:60000000:0000:00000000:00000000:[The invincibility cheat is ]
+:combatsct:60000000:0000:00000000:00000000:[buggy, you have to turn it ]
+:combatsct:60000000:0000:00000000:00000000:[off with F6 to jump or to  ]
+:combatsct:60000000:0000:00000000:00000000:[walk down stairs-YOU MUST!!]
+:combatsct:00000000:0C01:00000002:00000002:Mission Invincibility
+:combatsct:00010000:0C01:00000000:000000F8:Mission Invincibility (2/3)
+:combatsct:00010000:0C16:00000008:FFFFFFFF:Mission Invincibility (3/3)
 
 ; [ Combat (version 3.0) ]
 :combat:00000000:3318:00000000:FFFFFFFF:No time between bullets
@@ -203531,7 +203531,7 @@
 ;bombjack2=bombjack
 ;bonzeadvo=bonzeadvu=bonzeadv=jigkmgri
 ;boogwinga=boogwing
-;bootcamp=combasc=combascb=combasct=combascj
+;bootcamp=combasc=combascb=combatsct=combatscj
 ;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
 ;bottom9=bottom9n~=mstadium
 ;bouldash=bouldashj
