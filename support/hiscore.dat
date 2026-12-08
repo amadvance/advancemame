@@ -1918,8 +1918,9 @@ mvsca:
 
 ;********megazone.c
 megazone:
-megaznik:
-megazona:
+megazonei:
+megazonea:
+megazoneb:
 megazonb:
 megazonc:
 0:2446:89:00:55

@@ -4917,10 +4917,11 @@ const game_driver * const drivers[] =
 	DRIVER( spaceplt )	/* bootleg */
 	DRIVER( psurge )	/* (c) 1988 unknown (NOT Konami) */
 	DRIVER( megazone )	/* GX319 (c) 1983 */
-	DRIVER( megazona )	/* GX319 (c) 1983 */
+	DRIVER( megazonei )	/* GX319 (c) 1983 */
+	DRIVER( megazoneb )	/* GX319 (c) 1983 */
 	DRIVER( megazonb )	/* GX319 (c) 1983 + Kosuka */
 	DRIVER( megazonc )	/* GX319 (c) 1983 + Kosuka */
-	DRIVER( megaznik )	/* GX319 (c) 1983 + Interlogic / Kosuka */
+	DRIVER( megazonea )	/* GX319 (c) 1983 + Interlogic / Kosuka */
 	DRIVER( pandoras )	/* GX328 (c) 1984 + Interlogic */
 	DRIVER( gyruss )	/* GX347 (c) 1983 */
 	DRIVER( gyrussce )	/* GX347 (c) 1983 + Centuri license */
