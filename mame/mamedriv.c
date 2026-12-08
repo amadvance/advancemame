@@ -7106,7 +7106,8 @@ const game_driver * const drivers[] =
 	DRIVER( thoop )		/* (c) 1992 - Ref 922804/1 */
 	DRIVER( squash )	/* (c) 1992 - Ref 922804/2 */
 	DRIVER( wrally )	/* (c) 1993 - Ref 930705 */
-	DRIVER( wrallya )	/* (c) 1993 - Ref 930705 */
+	DRIVER( wrallyd )	/* (c) 1993 - Ref 930705 */
+	DRIVER( wrallyc )	/* (c) 1993 - Ref 930705 */
 	DRIVER( glass )		/* (c) 1993 - Ref 931021 */
 	DRIVER( glasskr )	/* (c) 1994 - Ref 931021 Anime girls, unprotected */
 	DRIVER( glass10 )	/* (c) 1993 - Ref 931021 */

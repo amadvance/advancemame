@@ -197465,7 +197465,7 @@
 :wpksoc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :wpksoc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ World Rally (set 1) ]
+; [ World Rally Championship (version 1.0, checksum DE0D, 08 Nov 1993) ]
 :wrally:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :wrally:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :wrally:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -197481,15 +197481,15 @@
 :wrally2:00000000:FEFDBA:00000000:FFFFFFFF:Infinite Time PL2
 :wrally2:00010000:FEFDBB:00000000:FFFFFFFF:Infinite Time PL2 (2/2)
 
-; [ World Rally (set 2) ]
-:wrallya:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:wrallya:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+; [ World Rally Championship (version 1.0, checksum 3873, 06 Apr 1993) ]
+:wrallyc:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:wrallyc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Vs. Wrecking Crew ]
 :wrecking:00000000:0318:00000004:FFFFFFFF:Infinite Lives PL1
