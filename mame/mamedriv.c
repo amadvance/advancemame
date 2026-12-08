@@ -5218,6 +5218,7 @@ const game_driver * const drivers[] =
 
 	/* Konami dual 68000 games */
 	DRIVER( overdriv )	/* GX789 (c) 1990 */
+	DRIVER( overdriva )	/* GX789 (c) 1990 */
 	DRIVER( gradius3 )	/* GX945 (c) 1989 (Japan) */
 	DRIVER( gradius3ja )	/* GX945 (c) 1989 (Japan) */
 	DRIVER( gradius3a )	/* GX945 (c) 1989 (Asia) */

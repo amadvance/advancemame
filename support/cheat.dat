@@ -4594,6 +4594,13 @@
 :othunderua:00000000:080ED3:00000002:FFFFFFFF:Invincibility PL2
 :othunderua:00000000:080ECF:00000000:FFFFFFFF:No Magazine Changing Delay PL2
 
+; [ Over Drive (set 1) ]
+:overdriv:00000000:040014:00000099:FFFFFFFF:Infinite Credits
+:overdriv:00000000:200012:00000099:FFFFFFFF:Infinite Time
+:overdriv:00010000:200013:00000099:FFFFFFFF:Infinite Time (2/2)
+:overdriv:00000000:04334E:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:overdriv:00000001:04334E:000000FF:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an activation key for best effect
+
 ; [ Palamedes (US) ]
 :palamed:00000000:880D:00000009:FFFFFFFF:Infinite Credits
 :palamed:00000000:82A5:00000006:FFFFFFFF:Dice Line always all 6s PL1
@@ -123893,13 +123900,6 @@
 :outzoneb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :outzoneb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :outzoneb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Over Drive ]
-:overdriv:00000000:040014:00000099:FFFFFFFF:Infinite Credits
-:overdriv:00000000:200012:00000099:FFFFFFFF:Infinite Time
-:overdriv:00010000:200013:00000099:FFFFFFFF:Infinite Time (2/2)
-:overdriv:00000000:04334E:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:overdriv:00000001:04334E:000000FF:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an activation key for best effect
 
 ; [ Over Rev ]
 :overrev:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
