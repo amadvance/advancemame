@@ -2693,8 +2693,8 @@ const game_driver * const drivers[] =
 	DRIVER( 1941j )		/*  2/1990 (c) 1990 (Japan) */
 	DRIVER( 1943mii )       /*  6/1987 (c) 1987 (US) */
 	DRIVER( mercs )		/* 02/03/1990 (c) 1990 (World) */
-	DRIVER( mercsu )	/* 02/03/1990 (c) 1990 (US)    */
-	DRIVER( mercsua )	/* 08/06/1990 (c) 1990 (US)    */
+	DRIVER( mercsur1 )	/* 02/03/1990 (c) 1990 (US)    */
+	DRIVER( mercsu )	/* 08/06/1990 (c) 1990 (US)    */
 	DRIVER( mercsj )	/* 02/03/1990 (c) 1990 (Japan) */
 	DRIVER( mtwins )	/* 19/06/1990 (c) 1990 (World) */
 	DRIVER( chikij )	/* 19/06/1990 (c) 1990 (Japan) */
