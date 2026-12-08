@@ -7669,12 +7669,12 @@ macross:
 
 ;********blktiger.c
 blktiger:
-bktigerb:
+blktigerb1:
 0:e200:50:00:20
 0:e1e0:8:00:00
 
 blkdrgon:
-blkdrgnb:
+blkdrgonb:
 0:e200:50:00:26
 0:e1e0:8:00:00
 
