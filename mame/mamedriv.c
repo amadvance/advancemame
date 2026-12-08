@@ -8087,7 +8087,7 @@ const game_driver * const drivers[] =
 	DRIVER( ultennis )	/* (c) 1993 */
 	DRIVER( cheesech )	/* (c) 1994 */
 	DRIVER( stonebal )	/* (c) 1994 */
-	DRIVER( stoneba2 )	/* (c) 1994 */
+	DRIVER( stonebal2 )	/* (c) 1994 */
 
 	/* Taiyo games */
 	DRIVER( dynamski )	/* (c) 1984 Taiyo */
