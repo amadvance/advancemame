@@ -8338,7 +8338,7 @@ const game_driver * const drivers[] =
 	DRIVER( sextriv1 )	/* (c) 1985 Kinky Kit and Game Co. */
 	DRIVER( sextriv2 )	/* (c) 1985 Kinky Kit and Game Co. */
 	DRIVER( dribling )	/* (c) 1983 Model Racing */
-	DRIVER( driblino )	/* (c) 1983 Olympia */
+	DRIVER( driblingo )	/* (c) 1983 Olympia */
 	DRIVER( imolagp )
 	DRIVER( imolagpo )
 	DRIVER( ace )		/* [1976 Allied Leisure] */

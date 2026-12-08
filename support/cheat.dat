@@ -51564,7 +51564,7 @@
 :drgnwrldv30:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
 :drgnwrldv30:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
 
-; [ Dribbling ]
+; [ Dribbling (set 1) ]
 :dribling:00000000:2143:00000099:FFFFFFFF:Infinite Time
 :dribling:00000000:2166:00000000:FFFFFFFF:Score always = 0 PL1:Score won't be correctly displayed until the player scores a goal
 :dribling:00000000:2166:00000010:FFFFFFFF:Score always = 10 PL1:Score won't be correctly displayed until the player scores a goal
@@ -51578,17 +51578,17 @@
 :dribling:00000F01:2167:00000099:FFFFFFFF:Select Score PL2:Score won't be correctly displayed until the player scores a goal
 
 ; [ Dribbling (Olympia) ]
-:driblino:00000000:2143:00000099:FFFFFFFF:Infinite Time
-:driblino:00000000:2166:00000000:FFFFFFFF:Score always = 0 PL1:Score won't be correctly displayed until the player scores a goal
-:driblino:00000000:2166:00000010:FFFFFFFF:Score always = 10 PL1:Score won't be correctly displayed until the player scores a goal
-:driblino:00000001:2166:00000000:FFFFFFFF:Score = 0 Now! PL1:Score won't be correctly displayed until the player scores a goal
-:driblino:00000001:2166:00000010:FFFFFFFF:Score = 10 Now! PL1:Score won't be correctly displayed until the player scores a goal
-:driblino:00000F01:2166:00000099:FFFFFFFF:Select Score PL1:Score won't be correctly displayed until the player scores a goal
-:driblino:00000000:2167:00000000:FFFFFFFF:Score always = 0 PL2:Score won't be correctly displayed until the player scores a goal
-:driblino:00000000:2167:00000010:FFFFFFFF:Score always = 10 PL2:Score won't be correctly displayed until the player scores a goal
-:driblino:00000001:2167:00000000:FFFFFFFF:Score = 0 Now! PL2:Score won't be correctly displayed until the player scores a goal
-:driblino:00000001:2167:00000010:FFFFFFFF:Score = 10 Now! PL2:Score won't be correctly displayed until the player scores a goal
-:driblino:00000F01:2167:00000099:FFFFFFFF:Select Score PL2:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000000:2143:00000099:FFFFFFFF:Infinite Time
+:driblingo:00000000:2166:00000000:FFFFFFFF:Score always = 0 PL1:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000000:2166:00000010:FFFFFFFF:Score always = 10 PL1:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000001:2166:00000000:FFFFFFFF:Score = 0 Now! PL1:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000001:2166:00000010:FFFFFFFF:Score = 10 Now! PL1:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000F01:2166:00000099:FFFFFFFF:Select Score PL1:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000000:2167:00000000:FFFFFFFF:Score always = 0 PL2:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000000:2167:00000010:FFFFFFFF:Score always = 10 PL2:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000001:2167:00000000:FFFFFFFF:Score = 0 Now! PL2:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000001:2167:00000010:FFFFFFFF:Score = 10 Now! PL2:Score won't be correctly displayed until the player scores a goal
+:driblingo:00000F01:2167:00000099:FFFFFFFF:Select Score PL2:Score won't be correctly displayed until the player scores a goal
 
 ; [ Drift Out '94 - The Hard Order (Japan) ]
 :drifto94:00000000:002026:00000009:FFFFFFFF:Infinite Credits
@@ -203730,7 +203730,7 @@
 ;drgnbowl=gaiden=ryukendn=shadoww=shadowwa
 ;drgpunch~=maya~sprtmtch
 ;drgw2~drgw2c~drgw2j
-;dribling=driblino
+;dribling=driblingo
 ;driftout=driftoutj=driveout
 ;drivfrcb=drivfrcg~drivfrcp
 ;drmario~=pc_drmro
