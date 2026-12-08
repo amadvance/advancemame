@@ -51711,16 +51711,16 @@
 :drtoppel:00000000:E012:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Dr. Toppel's Tankentai (Japan) ]
-:drtopplj:20800000:166A:000000C1:FFFFFFFF:Invincibility
-:drtopplj:20810000:166B:00000016:FFFFFFFF:Invincibility (2/2)
-:drtopplj:00000000:E006:00000007:FFFFFFFF:Infinite Lives PL1
-:drtopplj:00000000:E012:00000007:FFFFFFFF:Infinite Lives PL2
+:drtoppelj:20800000:166A:000000C1:FFFFFFFF:Invincibility
+:drtoppelj:20810000:166B:00000016:FFFFFFFF:Invincibility (2/2)
+:drtoppelj:00000000:E006:00000007:FFFFFFFF:Infinite Lives PL1
+:drtoppelj:00000000:E012:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Dr. Toppel's Adventure (US) ]
-:drtopplu:20800000:166A:000000C1:FFFFFFFF:Invincibility
-:drtopplu:20810000:166B:00000016:FFFFFFFF:Invincibility (2/2)
-:drtopplu:00000000:E006:00000007:FFFFFFFF:Infinite Lives PL1
-:drtopplu:00000000:E012:00000007:FFFFFFFF:Infinite Lives PL2
+:drtoppelu:20800000:166A:000000C1:FFFFFFFF:Invincibility
+:drtoppelu:20810000:166B:00000016:FFFFFFFF:Invincibility (2/2)
+:drtoppelu:00000000:E006:00000007:FFFFFFFF:Infinite Lives PL1
+:drtoppelu:00000000:E012:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Dream Soccer '94 (Japan) ]
 :dsccr94j:00000000:EFF44:00000063:FFFFFFFF:Infinite Credits
@@ -203734,7 +203734,7 @@
 ;driftout=driftoutj=driveout
 ;drivfrcb=drivfrcg~drivfrcp
 ;drmario~=pc_drmro
-;drtoppel=drtopplj=drtopplu
+;drtoppel=drtoppelj=drtoppelu
 ;dsaber=dsabera=dsaberj
 ;dsccr94j~=dsoccr94
 ;dspirit=dspirito
