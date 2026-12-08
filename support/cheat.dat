@@ -166385,7 +166385,7 @@
 :silkroad:00010000:FE35D7:00000003:FFFFFFFF:Infinite & Max Level Spells PL2 (7/8)
 :silkroad:00010000:FE35DF:00000003:FFFFFFFF:Infinite & Max Level Spells PL2 (8/8)
 
-; [ Silk Worm (set 1) ]
+; [ Silk Worm (World) ]
 :silkworm:00000000:D531:00000005:FFFFFFFF:Infinite Lives PL1
 :silkworm:00000000:D555:00000005:FFFFFFFF:Infinite Lives PL2
 ;Activate the invincibilty cheats ingame to avoid corrupted sprites
@@ -166402,22 +166402,22 @@
 :silkworm:00000000:D5A7:000000A9:FFFFFFFF:Killer jeep
 :silkworm:00000000:D56B:0000000F:FFFFFFFF:Jeep has auto+double shot
 
-; [ Silk Worm (set 2) ]
-:silkwrm2:00000000:D531:00000005:FFFFFFFF:Infinite Lives PL1
-:silkwrm2:00000000:D555:00000005:FFFFFFFF:Infinite Lives PL2
+; [ Silk Worm (Japan) ]
+:silkwormj:00000000:D531:00000005:FFFFFFFF:Infinite Lives PL1
+:silkwormj:00000000:D555:00000005:FFFFFFFF:Infinite Lives PL2
 ;Activate the invincibilty cheats ingame to avoid corrupted sprites
-:silkwrm2:00000000:D576:00000011:FFFFFFFF:Invincibility PL1
-:silkwrm2:00010000:D579:00000004:FFFFFFFF:Invincibility PL1 (2/3)
-:silkwrm2:00010000:D57C:00000040:FFFFFFFF:Invincibility PL1 (3/3)
-:silkwrm2:00000000:D5A6:00000011:FFFFFFFF:Invincibility PL2
-:silkwrm2:00010000:D5A9:0000000C:FFFFFFFF:Invincibility PL2 (2/3)
-:silkwrm2:00010000:D5AC:00000040:FFFFFFFF:Invincibility PL2 (3/3)
-:silkwrm2:00000000:D578:0000000D:FFFFFFFF:Invincibility Heli/PL1
-:silkwrm2:00000000:D577:000000A9:FFFFFFFF:Killer heli
-:silkwrm2:00000000:D547:0000000F:FFFFFFFF:Heli has auto+double shot
-:silkwrm2:00000000:D5A8:0000000D:FFFFFFFF:Invincibility Jeep/PL2
-:silkwrm2:00000000:D5A7:000000A9:FFFFFFFF:Killer jeep
-:silkwrm2:00000000:D56B:0000000F:FFFFFFFF:Jeep has auto+double shot
+:silkwormj:00000000:D576:00000011:FFFFFFFF:Invincibility PL1
+:silkwormj:00010000:D579:00000004:FFFFFFFF:Invincibility PL1 (2/3)
+:silkwormj:00010000:D57C:00000040:FFFFFFFF:Invincibility PL1 (3/3)
+:silkwormj:00000000:D5A6:00000011:FFFFFFFF:Invincibility PL2
+:silkwormj:00010000:D5A9:0000000C:FFFFFFFF:Invincibility PL2 (2/3)
+:silkwormj:00010000:D5AC:00000040:FFFFFFFF:Invincibility PL2 (3/3)
+:silkwormj:00000000:D578:0000000D:FFFFFFFF:Invincibility Heli/PL1
+:silkwormj:00000000:D577:000000A9:FFFFFFFF:Killer heli
+:silkwormj:00000000:D547:0000000F:FFFFFFFF:Heli has auto+double shot
+:silkwormj:00000000:D5A8:0000000D:FFFFFFFF:Invincibility Jeep/PL2
+:silkwormj:00000000:D5A7:000000A9:FFFFFFFF:Killer jeep
+:silkwormj:00000000:D56B:0000000F:FFFFFFFF:Jeep has auto+double shot
 
 ; [ Simpsons Bowling (GQ829 UAA) ]
 :simpbowl:60000000:00000000:00000000:00000000:[ To enable the game to ]
@@ -204408,7 +204408,7 @@
 ;sidearmsj=sidearmsur1=sidearms~=twinfalc=whizz
 ;sidepckt=sidepcktb=sidepctj
 ;silentd=silentdj
-;silkworm=silkwrm2
+;silkworm=silkwormj
 ;simps2pa=simps2pj=simpsn2p=simps4pa=simpsons
 ;sinista1=sinista2=sinistar
 ;sjryuko=sjryuko1
