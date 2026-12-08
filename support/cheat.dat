@@ -98955,111 +98955,111 @@
 :megab:00010000:2043E5:00000007:FFFFFFFF:Next Round is 7(2/2)
 
 ; [ Mega Blast (Japan) ]
-:megabj:00000000:2030F7:00000009:FFFFFFFF:Infinite Credits
-:megabj:00000000:2043F9:00000003:FFFFFFFF:Infinite Lives PL1
-:megabj:00000000:2010B3:00000003:FFFFFFFF:Max. fire power - Front PL1
-:megabj:00000000:2010D3:00000003:FFFFFFFF:Max. fire power - Back PL1
-:megabj:00000000:2010F3:00000003:FFFFFFFF:Max. fire power - Upper PL1
-:megabj:00000000:201113:00000003:FFFFFFFF:Max. fire power - Lower PL1
-:megabj:00000000:20105E:00000000:FFFFFFFF:Invincibility PL1
-:megabj:00000000:2010B1:00000001:FFFFFFFF:Front shot always Laser PL1
-:megabj:00000000:2010B1:00000002:FFFFFFFF:Front shot always Normal PL1
-:megabj:00000000:2010B1:00000003:FFFFFFFF:Front shot always Bound PL1
-:megabj:00000000:2010B1:00000004:FFFFFFFF:Front shot always Red shotPL1
-:megabj:00000000:2010B1:00000005:FFFFFFFF:Front shot always Homing PL1
-:megabj:00000000:2010D1:00000001:FFFFFFFF:Back shot always Laser PL1
-:megabj:00000000:2010D1:00000002:FFFFFFFF:Back shot always Normal PL1
-:megabj:00000000:2010D1:00000003:FFFFFFFF:Back shot always Bound PL1
-:megabj:00000000:2010D1:00000004:FFFFFFFF:Back shot always Red shot PL1
-:megabj:00000000:2010D1:00000005:FFFFFFFF:Back shot always Homing PL1
-:megabj:00000000:2010F1:00000001:FFFFFFFF:Upper shot always Laser PL1
-:megabj:00000000:2010F1:00000002:FFFFFFFF:Upper shot always Normal PL1
-:megabj:00000000:2010F1:00000003:FFFFFFFF:Upper shot always Bound PL1
-:megabj:00000000:2010F1:00000004:FFFFFFFF:Upper shot always Red shotPL1
-:megabj:00000000:2010F1:00000005:FFFFFFFF:Upper shot always Homing PL1
-:megabj:00000000:201111:00000001:FFFFFFFF:Lower shot always Laser PL1
-:megabj:00000000:201111:00000002:FFFFFFFF:Lower shot always Normal PL1
-:megabj:00000000:201111:00000003:FFFFFFFF:Lower shot always Bound PL1
-:megabj:00000000:201111:00000004:FFFFFFFF:Lower shot always Red shotPL1
-:megabj:00000000:201111:00000005:FFFFFFFF:Lower shot always Homing PL1
-:megabj:00000001:2010B1:00000001:FFFFFFFF:Front shot = Laser Now! PL1
-:megabj:00000001:2010B1:00000002:FFFFFFFF:Front shot = Normal Now! PL1
-:megabj:00000001:2010B1:00000003:FFFFFFFF:Front shot = Bound Now! PL1
-:megabj:00000001:2010B1:00000004:FFFFFFFF:Front shot = Red shot Now!PL1
-:megabj:00000001:2010B1:00000005:FFFFFFFF:Front shot = Homing Now! PL1
-:megabj:00000001:2010D1:00000001:FFFFFFFF:Back shot = Laser Now! PL1
-:megabj:00000001:2010D1:00000002:FFFFFFFF:Back shot = Normal Now! PL1
-:megabj:00000001:2010D1:00000003:FFFFFFFF:Back shot = Bound Now! PL1
-:megabj:00000001:2010D1:00000004:FFFFFFFF:Back shot = Red shot Now! PL1
-:megabj:00000001:2010D1:00000005:FFFFFFFF:Back shot = Homing Now! PL1
-:megabj:00000001:2010F1:00000001:FFFFFFFF:Upper shot = Laser Now! PL1
-:megabj:00000001:2010F1:00000002:FFFFFFFF:Upper shot = Normal Now! PL1
-:megabj:00000001:2010F1:00000003:FFFFFFFF:Upper shot = Bound Now! PL1
-:megabj:00000001:2010F1:00000004:FFFFFFFF:Upper shot = Red shot Now!PL1
-:megabj:00000001:2010F1:00000005:FFFFFFFF:Upper shot = Homing Now! PL1
-:megabj:00000001:201111:00000001:FFFFFFFF:Lower shot = Laser Now! PL1
-:megabj:00000001:201111:00000002:FFFFFFFF:Lower shot = Normal Now! PL1
-:megabj:00000001:201111:00000003:FFFFFFFF:Lower shot = Bound Now! PL1
-:megabj:00000001:201111:00000004:FFFFFFFF:Lower shot = Red shotNow! PL1
-:megabj:00000001:201111:00000005:FFFFFFFF:Lower shot = Homing Now! PL1
-:megabj:00000000:20440D:00000003:FFFFFFFF:Infinite Lives PL2
-:megabj:00000000:202053:00000003:FFFFFFFF:Max. fire power - Front PL2
-:megabj:00000000:202073:00000003:FFFFFFFF:Max. fire power - Back PL2
-:megabj:00000000:202093:00000003:FFFFFFFF:Max. fire power - Upper PL2
-:megabj:00000000:2020B3:00000003:FFFFFFFF:Max. fire power - Lower PL2
-:megabj:00000000:201FFE:00000000:FFFFFFFF:Invincibility PL2
-:megabj:00000000:202051:00000001:FFFFFFFF:Front shot always Laser PL2
-:megabj:00000000:202051:00000002:FFFFFFFF:Front shot always Normal PL2
-:megabj:00000000:202051:00000003:FFFFFFFF:Front shot always Bound PL2
-:megabj:00000000:202051:00000004:FFFFFFFF:Front shot always Red shotPL2
-:megabj:00000000:202051:00000005:FFFFFFFF:Front shot always Homing PL2
-:megabj:00000000:202071:00000001:FFFFFFFF:Back shot always Laser PL2
-:megabj:00000000:202071:00000002:FFFFFFFF:Back shot always Normal PL2
-:megabj:00000000:202071:00000003:FFFFFFFF:Back shot always Bound PL2
-:megabj:00000000:202071:00000004:FFFFFFFF:Back shot always Red shot PL2
-:megabj:00000000:202071:00000005:FFFFFFFF:Back shot always Homing PL2
-:megabj:00000000:202091:00000001:FFFFFFFF:Upper shot always Laser PL2
-:megabj:00000000:202091:00000002:FFFFFFFF:Upper shot always Normal PL2
-:megabj:00000000:202091:00000003:FFFFFFFF:Upper shot always Bound PL2
-:megabj:00000000:202091:00000004:FFFFFFFF:Upper shot always Red shotPL2
-:megabj:00000000:202091:00000005:FFFFFFFF:Upper shot always Homing PL2
-:megabj:00000000:2020B1:00000001:FFFFFFFF:Lower shot always Laser PL2
-:megabj:00000000:2020B1:00000002:FFFFFFFF:Lower shot always Normal PL2
-:megabj:00000000:2020B1:00000003:FFFFFFFF:Lower shot always Bound PL2
-:megabj:00000000:2020B1:00000004:FFFFFFFF:Lower shot always Red shotPL2
-:megabj:00000000:2020B1:00000005:FFFFFFFF:Lower shot always Homing PL2
-:megabj:00000001:202051:00000001:FFFFFFFF:Front shot = Laser Now! PL2
-:megabj:00000001:202051:00000002:FFFFFFFF:Front shot = Normal Now! PL2
-:megabj:00000001:202051:00000003:FFFFFFFF:Front shot = Bound Now! PL2
-:megabj:00000001:202051:00000004:FFFFFFFF:Front shot = Red shot Now!PL2
-:megabj:00000001:202051:00000005:FFFFFFFF:Front shot = Homing Now! PL2
-:megabj:00000001:202071:00000001:FFFFFFFF:Back shot = Laser Now! PL2
-:megabj:00000001:202071:00000002:FFFFFFFF:Back shot = Normal Now! PL2
-:megabj:00000001:202071:00000003:FFFFFFFF:Back shot = Bound Now! PL2
-:megabj:00000001:202071:00000004:FFFFFFFF:Back shot = Red shot Now! PL2
-:megabj:00000001:202071:00000005:FFFFFFFF:Back shot = Homing Now! PL2
-:megabj:00000001:202091:00000001:FFFFFFFF:Upper shot = Laser Now! PL2
-:megabj:00000001:202091:00000002:FFFFFFFF:Upper shot = Normal Now! PL2
-:megabj:00000001:202091:00000003:FFFFFFFF:Upper shot = Bound Now! PL2
-:megabj:00000001:202091:00000004:FFFFFFFF:Upper shot = Red shot Now!PL2
-:megabj:00000001:202091:00000005:FFFFFFFF:Upper shot = Homing Now! PL2
-:megabj:00000001:2020B1:00000001:FFFFFFFF:Lower shot = Laser Now! PL2
-:megabj:00000001:2020B1:00000002:FFFFFFFF:Lower shot = Normal Now! PL2
-:megabj:00000001:2020B1:00000003:FFFFFFFF:Lower shot = Bound Now! PL2
-:megabj:00000001:2020B1:00000004:FFFFFFFF:Lower shot = Red shot Now!PL2
-:megabj:00000001:2020B1:00000005:FFFFFFFF:Lower shot = Homing Now! PL2
-:megabj:60000000:000000:00000000:00000000:[Round cheats are buggy so  ]
-:megabj:60000000:000000:00000000:00000000:[activate at enemy boss.    ]
-:megabj:00000000:204451:00000003:FFFFFFFF:Next Round is 3
-:megabj:00010000:2043E5:00000003:FFFFFFFF:Next Round is 3(2/2)
-:megabj:00000000:204451:00000004:FFFFFFFF:Next Round is 4
-:megabj:00010000:2043E5:00000004:FFFFFFFF:Next Round is 4(2/2)
-:megabj:00000000:204451:00000005:FFFFFFFF:Next Round is 5
-:megabj:00010000:2043E5:00000005:FFFFFFFF:Next Round is 5(2/2)
-:megabj:00000000:204451:00000006:FFFFFFFF:Next Round is 6
-:megabj:00010000:2043E5:00000006:FFFFFFFF:Next Round is 6(2/2)
-:megabj:00000000:204451:00000007:FFFFFFFF:Next Round is 7
-:megabj:00010000:2043E5:00000007:FFFFFFFF:Next Round is 7(2/2)
+:megablstj:00000000:2030F7:00000009:FFFFFFFF:Infinite Credits
+:megablstj:00000000:2043F9:00000003:FFFFFFFF:Infinite Lives PL1
+:megablstj:00000000:2010B3:00000003:FFFFFFFF:Max. fire power - Front PL1
+:megablstj:00000000:2010D3:00000003:FFFFFFFF:Max. fire power - Back PL1
+:megablstj:00000000:2010F3:00000003:FFFFFFFF:Max. fire power - Upper PL1
+:megablstj:00000000:201113:00000003:FFFFFFFF:Max. fire power - Lower PL1
+:megablstj:00000000:20105E:00000000:FFFFFFFF:Invincibility PL1
+:megablstj:00000000:2010B1:00000001:FFFFFFFF:Front shot always Laser PL1
+:megablstj:00000000:2010B1:00000002:FFFFFFFF:Front shot always Normal PL1
+:megablstj:00000000:2010B1:00000003:FFFFFFFF:Front shot always Bound PL1
+:megablstj:00000000:2010B1:00000004:FFFFFFFF:Front shot always Red shotPL1
+:megablstj:00000000:2010B1:00000005:FFFFFFFF:Front shot always Homing PL1
+:megablstj:00000000:2010D1:00000001:FFFFFFFF:Back shot always Laser PL1
+:megablstj:00000000:2010D1:00000002:FFFFFFFF:Back shot always Normal PL1
+:megablstj:00000000:2010D1:00000003:FFFFFFFF:Back shot always Bound PL1
+:megablstj:00000000:2010D1:00000004:FFFFFFFF:Back shot always Red shot PL1
+:megablstj:00000000:2010D1:00000005:FFFFFFFF:Back shot always Homing PL1
+:megablstj:00000000:2010F1:00000001:FFFFFFFF:Upper shot always Laser PL1
+:megablstj:00000000:2010F1:00000002:FFFFFFFF:Upper shot always Normal PL1
+:megablstj:00000000:2010F1:00000003:FFFFFFFF:Upper shot always Bound PL1
+:megablstj:00000000:2010F1:00000004:FFFFFFFF:Upper shot always Red shotPL1
+:megablstj:00000000:2010F1:00000005:FFFFFFFF:Upper shot always Homing PL1
+:megablstj:00000000:201111:00000001:FFFFFFFF:Lower shot always Laser PL1
+:megablstj:00000000:201111:00000002:FFFFFFFF:Lower shot always Normal PL1
+:megablstj:00000000:201111:00000003:FFFFFFFF:Lower shot always Bound PL1
+:megablstj:00000000:201111:00000004:FFFFFFFF:Lower shot always Red shotPL1
+:megablstj:00000000:201111:00000005:FFFFFFFF:Lower shot always Homing PL1
+:megablstj:00000001:2010B1:00000001:FFFFFFFF:Front shot = Laser Now! PL1
+:megablstj:00000001:2010B1:00000002:FFFFFFFF:Front shot = Normal Now! PL1
+:megablstj:00000001:2010B1:00000003:FFFFFFFF:Front shot = Bound Now! PL1
+:megablstj:00000001:2010B1:00000004:FFFFFFFF:Front shot = Red shot Now!PL1
+:megablstj:00000001:2010B1:00000005:FFFFFFFF:Front shot = Homing Now! PL1
+:megablstj:00000001:2010D1:00000001:FFFFFFFF:Back shot = Laser Now! PL1
+:megablstj:00000001:2010D1:00000002:FFFFFFFF:Back shot = Normal Now! PL1
+:megablstj:00000001:2010D1:00000003:FFFFFFFF:Back shot = Bound Now! PL1
+:megablstj:00000001:2010D1:00000004:FFFFFFFF:Back shot = Red shot Now! PL1
+:megablstj:00000001:2010D1:00000005:FFFFFFFF:Back shot = Homing Now! PL1
+:megablstj:00000001:2010F1:00000001:FFFFFFFF:Upper shot = Laser Now! PL1
+:megablstj:00000001:2010F1:00000002:FFFFFFFF:Upper shot = Normal Now! PL1
+:megablstj:00000001:2010F1:00000003:FFFFFFFF:Upper shot = Bound Now! PL1
+:megablstj:00000001:2010F1:00000004:FFFFFFFF:Upper shot = Red shot Now!PL1
+:megablstj:00000001:2010F1:00000005:FFFFFFFF:Upper shot = Homing Now! PL1
+:megablstj:00000001:201111:00000001:FFFFFFFF:Lower shot = Laser Now! PL1
+:megablstj:00000001:201111:00000002:FFFFFFFF:Lower shot = Normal Now! PL1
+:megablstj:00000001:201111:00000003:FFFFFFFF:Lower shot = Bound Now! PL1
+:megablstj:00000001:201111:00000004:FFFFFFFF:Lower shot = Red shotNow! PL1
+:megablstj:00000001:201111:00000005:FFFFFFFF:Lower shot = Homing Now! PL1
+:megablstj:00000000:20440D:00000003:FFFFFFFF:Infinite Lives PL2
+:megablstj:00000000:202053:00000003:FFFFFFFF:Max. fire power - Front PL2
+:megablstj:00000000:202073:00000003:FFFFFFFF:Max. fire power - Back PL2
+:megablstj:00000000:202093:00000003:FFFFFFFF:Max. fire power - Upper PL2
+:megablstj:00000000:2020B3:00000003:FFFFFFFF:Max. fire power - Lower PL2
+:megablstj:00000000:201FFE:00000000:FFFFFFFF:Invincibility PL2
+:megablstj:00000000:202051:00000001:FFFFFFFF:Front shot always Laser PL2
+:megablstj:00000000:202051:00000002:FFFFFFFF:Front shot always Normal PL2
+:megablstj:00000000:202051:00000003:FFFFFFFF:Front shot always Bound PL2
+:megablstj:00000000:202051:00000004:FFFFFFFF:Front shot always Red shotPL2
+:megablstj:00000000:202051:00000005:FFFFFFFF:Front shot always Homing PL2
+:megablstj:00000000:202071:00000001:FFFFFFFF:Back shot always Laser PL2
+:megablstj:00000000:202071:00000002:FFFFFFFF:Back shot always Normal PL2
+:megablstj:00000000:202071:00000003:FFFFFFFF:Back shot always Bound PL2
+:megablstj:00000000:202071:00000004:FFFFFFFF:Back shot always Red shot PL2
+:megablstj:00000000:202071:00000005:FFFFFFFF:Back shot always Homing PL2
+:megablstj:00000000:202091:00000001:FFFFFFFF:Upper shot always Laser PL2
+:megablstj:00000000:202091:00000002:FFFFFFFF:Upper shot always Normal PL2
+:megablstj:00000000:202091:00000003:FFFFFFFF:Upper shot always Bound PL2
+:megablstj:00000000:202091:00000004:FFFFFFFF:Upper shot always Red shotPL2
+:megablstj:00000000:202091:00000005:FFFFFFFF:Upper shot always Homing PL2
+:megablstj:00000000:2020B1:00000001:FFFFFFFF:Lower shot always Laser PL2
+:megablstj:00000000:2020B1:00000002:FFFFFFFF:Lower shot always Normal PL2
+:megablstj:00000000:2020B1:00000003:FFFFFFFF:Lower shot always Bound PL2
+:megablstj:00000000:2020B1:00000004:FFFFFFFF:Lower shot always Red shotPL2
+:megablstj:00000000:2020B1:00000005:FFFFFFFF:Lower shot always Homing PL2
+:megablstj:00000001:202051:00000001:FFFFFFFF:Front shot = Laser Now! PL2
+:megablstj:00000001:202051:00000002:FFFFFFFF:Front shot = Normal Now! PL2
+:megablstj:00000001:202051:00000003:FFFFFFFF:Front shot = Bound Now! PL2
+:megablstj:00000001:202051:00000004:FFFFFFFF:Front shot = Red shot Now!PL2
+:megablstj:00000001:202051:00000005:FFFFFFFF:Front shot = Homing Now! PL2
+:megablstj:00000001:202071:00000001:FFFFFFFF:Back shot = Laser Now! PL2
+:megablstj:00000001:202071:00000002:FFFFFFFF:Back shot = Normal Now! PL2
+:megablstj:00000001:202071:00000003:FFFFFFFF:Back shot = Bound Now! PL2
+:megablstj:00000001:202071:00000004:FFFFFFFF:Back shot = Red shot Now! PL2
+:megablstj:00000001:202071:00000005:FFFFFFFF:Back shot = Homing Now! PL2
+:megablstj:00000001:202091:00000001:FFFFFFFF:Upper shot = Laser Now! PL2
+:megablstj:00000001:202091:00000002:FFFFFFFF:Upper shot = Normal Now! PL2
+:megablstj:00000001:202091:00000003:FFFFFFFF:Upper shot = Bound Now! PL2
+:megablstj:00000001:202091:00000004:FFFFFFFF:Upper shot = Red shot Now!PL2
+:megablstj:00000001:202091:00000005:FFFFFFFF:Upper shot = Homing Now! PL2
+:megablstj:00000001:2020B1:00000001:FFFFFFFF:Lower shot = Laser Now! PL2
+:megablstj:00000001:2020B1:00000002:FFFFFFFF:Lower shot = Normal Now! PL2
+:megablstj:00000001:2020B1:00000003:FFFFFFFF:Lower shot = Bound Now! PL2
+:megablstj:00000001:2020B1:00000004:FFFFFFFF:Lower shot = Red shot Now!PL2
+:megablstj:00000001:2020B1:00000005:FFFFFFFF:Lower shot = Homing Now! PL2
+:megablstj:60000000:000000:00000000:00000000:[Round cheats are buggy so  ]
+:megablstj:60000000:000000:00000000:00000000:[activate at enemy boss.    ]
+:megablstj:00000000:204451:00000003:FFFFFFFF:Next Round is 3
+:megablstj:00010000:2043E5:00000003:FFFFFFFF:Next Round is 3(2/2)
+:megablstj:00000000:204451:00000004:FFFFFFFF:Next Round is 4
+:megablstj:00010000:2043E5:00000004:FFFFFFFF:Next Round is 4(2/2)
+:megablstj:00000000:204451:00000005:FFFFFFFF:Next Round is 5
+:megablstj:00010000:2043E5:00000005:FFFFFFFF:Next Round is 5(2/2)
+:megablstj:00000000:204451:00000006:FFFFFFFF:Next Round is 6
+:megablstj:00010000:2043E5:00000006:FFFFFFFF:Next Round is 6(2/2)
+:megablstj:00000000:204451:00000007:FFFFFFFF:Next Round is 7
+:megablstj:00010000:2043E5:00000007:FFFFFFFF:Next Round is 7(2/2)
 
 ; [ Megadon ]
 :megadon:00000000:79D0:00000006:FFFFFFFF:Infinite Lives PL1
@@ -204083,7 +204083,7 @@
 ;mbomberj=slammast~(mbombrd=mbombrdj)
 ;mchampdxa~=mchampdx
 ;mechatt=mechattu
-;megab=megabj
+;megab=megablstj
 ;megaforc=megaforcu=starforc=starforce
 ;megaman=megamana=rockmanj~=(megaman2=megamn2a=rckman2j)
 ;megazonea=megazoneb=megazonb=megazonc=megazone=megazonei
