@@ -6046,6 +6046,13 @@
 :shadfrce:00010000:1F251F:00000000:00000004:Rapid Fire PL2 (3/4)
 :shadfrce:00010000:1F251F:00000000:00000005:Rapid Fire PL2 (4/4)
 
+; [ Shanghai (World) ]
+:shanghai:00000000:2157:000000F0:FFFFFFFF:Infinite Time
+:shanghai:00000000:20D8:00000003:FFFFFFFF:Infinite Help PL1
+:shanghai:00010000:21E0:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
+:shanghai:00000000:20D9:00000003:FFFFFFFF:Infinite Help PL2
+:shanghai:00010000:21E1:00000003:FFFFFFFF:Infinite Help PL2 (2/2)
+
 ; [ Skull Fang (Europe 1.13) ]
 :skullfng:00100000:10000E:00006363:FFFFFFFF:Infinite Credits
 :skullfng:00100000:10007A:00003E7F:FFFFFFFF:Infinite Time (Chase Mode):Don't set scroll mode or character selection screen
@@ -164848,13 +164855,6 @@
 :shangha3:00000001:30239B:00000001:FFFFFFFF:Time Over Now! PL1
 :shangha3:00000000:3026BF:00000060:FFFFFFFF:Infinite Time PL2
 :shangha3:00000001:3026BF:00000001:FFFFFFFF:Time Over Now! PL2
-
-; [ Shanghai (Japan) ]
-:shanghai:00000000:2157:000000F0:FFFFFFFF:Infinite Time
-:shanghai:00000000:20D8:00000003:FFFFFFFF:Infinite Help PL1
-:shanghai:00010000:21E0:00000003:FFFFFFFF:Infinite Help PL1 (2/2)
-:shanghai:00000000:20D9:00000003:FFFFFFFF:Infinite Help PL2
-:shanghai:00010000:21E1:00000003:FFFFFFFF:Infinite Help PL2 (2/2)
 
 ; [ Shanghai Kid ]
 :shangkid:00000000:E002:00000063:FFFFFFFF:Infinite Credits
