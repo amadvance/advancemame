@@ -4842,7 +4842,7 @@ ROM_START(whoopee)
 	ROM_LOAD("tp025-3.bin", 0x100000, 0x100000, CRC(7b16101e) SHA1(ae0119bbfa0937d18c4fbb0a3ef7cdc3b9fa6b56))
 ROM_END
 
-ROM_START(pipibibi)
+ROM_START(pipibibsbl)
 	ROM_REGION(0x040000, REGION_CPU1, 0) /* Main 68K code */
 	ROM_LOAD16_BYTE("ppbb06.bin", 0x000000, 0x020000, CRC(14c92515) SHA1(2d7f7c89272bb2a8115f163ad651bef3bca5107e))
 	ROM_LOAD16_BYTE("ppbb05.bin", 0x000001, 0x020000, CRC(3d51133c) SHA1(d7bd94ad11e9aeb5a5165c5ac6f71950849bcd2f))
@@ -5556,9 +5556,9 @@ GAME(1992, dogyuunto, dogyuun, dogyuunto, dogyuun, T2_Z80, ROT270, "Toaplan", "D
 GAME(1993, kbash, 0, kbash, kbash, kbash, ROT0, "Toaplan", "Knuckle Bash", 0)
 GAME(1999, kbash2, 0, kbash2, kbash2, T2_noZ80, ROT0, "bootleg", "Knuckle Bash 2 (bootleg)", 0)
 GAME(1992, truxton2, 0, truxton2, truxton2, T2_noZ80, ROT270, "Toaplan", "Truxton II / Tatsujin Oh", 0)
-GAME(1991, pipibibs, 0, pipibibs, pipibibs, T2_Z80, ROT0, "Toaplan", "Pipi & Bibis / Whoopee!!", 0)
-GAME(1991, whoopee, pipibibs, tekipaki, whoopee, T2_Z180, ROT0, "Toaplan", "Whoopee!! / Pipi & Bibis", 0)
-GAME(1991, pipibibi, pipibibs, pipibibi, pipibibi, pipibibi, ROT0, "[Toaplan] Ryouta Kikaku", "Pipi & Bibis / Whoopee!! (bootleg ?)", 0)
+GAME(1991, pipibibs, 0, pipibibs, pipibibs, T2_Z80, ROT0, "Toaplan", "Pipi & Bibis / Whoopee!! (Z80 sound cpu, set 1)", 0)
+GAME(1991, whoopee, pipibibs, tekipaki, whoopee, T2_Z180, ROT0, "Toaplan", "Pipi & Bibis / Whoopee!! (Teki Paki hardware)", 0)
+GAME(1991, pipibibsbl, pipibibs, pipibibi, pipibibi, pipibibi, ROT0, "[Toaplan] Ryouta Kikaku", "Pipi & Bibis / Whoopee!! (bootleg, encrypted)", 0)
 GAME(1992, fixeight, 0, fixeight, fixeight, fixeight, ROT270, "Toaplan", "FixEight", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, fixeighb, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg", "FixEight (bootleg)", 0)
 GAME(1992, grindstm, 0, vfive, grindstm, vfive, ROT270, "Toaplan", "Grind Stormer", 0)
