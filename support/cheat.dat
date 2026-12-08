@@ -148143,19 +148143,19 @@
 :rpunch:00000000:FC3E9:000000FF:FFFFFFFF:Invincibility PL2
 :rpunch:00010000:FC3EA:000000FF:FFFFFFFF:Invincibility (flicker off) PL2
 
-; [ Rough Ranger (v2.0) ]
-:rranger:00000000:C830:00000099:FFFFFFFF:Infinite Credits
-:rranger:00000000:C895:00000059:FFFFFFFF:Infinite Time
-:rranger:20800000:47CA:000000C9:FFFFFFFF:Invincibility
-:rranger:20810000:4ACF:00000018:FFFFFFFF:Invincibility (2/2)
-:rranger:00000001:C9FF:00000003:FFFFFFFF:Machine Gun Mode "ON" Now!:Use this cheat with caution as it's very buggy
-:rranger:00000001:C9FF:00000000:FFFFFFFF:Machine Gun Mode "OFF" Now!
-:rranger:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to enable ]
-:rranger:60000000:0000:00000000:00000000:[ an alternate Invincibility cheat. ]
-:rranger:00000000:CA07:00000005:FFFFFFFF:Infinite Lives PL1
-:rranger:00000000:CA0A:00000099:FFFFFFFF:Infinite Ammo PL1
-:rranger:00000000:CA57:00000005:FFFFFFFF:Infinite Lives PL2
-:rranger:00000000:CA5A:00000099:FFFFFFFF:Infinite Ammo PL2
+; [ Rough Ranger (v2.0, bootleg) ]
+:rrangerb:00000000:C830:00000099:FFFFFFFF:Infinite Credits
+:rrangerb:00000000:C895:00000059:FFFFFFFF:Infinite Time
+:rrangerb:20800000:47CA:000000C9:FFFFFFFF:Invincibility
+:rrangerb:20810000:4ACF:00000018:FFFFFFFF:Invincibility (2/2)
+:rrangerb:00000001:C9FF:00000003:FFFFFFFF:Machine Gun Mode "ON" Now!:Use this cheat with caution as it's very buggy
+:rrangerb:00000001:C9FF:00000000:FFFFFFFF:Machine Gun Mode "OFF" Now!
+:rrangerb:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to enable ]
+:rrangerb:60000000:0000:00000000:00000000:[ an alternate Invincibility cheat. ]
+:rrangerb:00000000:CA07:00000005:FFFFFFFF:Infinite Lives PL1
+:rrangerb:00000000:CA0A:00000099:FFFFFFFF:Infinite Ammo PL1
+:rrangerb:00000000:CA57:00000005:FFFFFFFF:Infinite Lives PL2
+:rrangerb:00000000:CA5A:00000099:FFFFFFFF:Infinite Ammo PL2
 
 ; [ Radiant Silvergun (JUET 980523 V1.000) ]
 :rsgun:00200000:0183D05:00090009:FFFFFFFF:Infinite Credits
@@ -171979,7 +171979,7 @@
 :sranger:00000000:CA57:00000005:FFFFFFFF:Infinite Lives PL2
 :sranger:00000000:CA5A:00000099:FFFFFFFF:Infinite Ammo PL2
 
-; [ Super Ranger (bootleg) ]
+; [ Super Ranger (older, bootleg) ]
 :srangerb:00000000:C830:00000099:FFFFFFFF:Infinite Credits
 :srangerb:00000000:C895:00000059:FFFFFFFF:Infinite Time
 :srangerb:20800000:4403:000000C9:FFFFFFFF:Invincibility
@@ -171993,7 +171993,7 @@
 :srangerb:00000000:CA57:00000005:FFFFFFFF:Infinite Lives PL2
 :srangerb:00000000:CA5A:00000099:FFFFFFFF:Infinite Ammo PL2
 
-; [ Super Ranger (WDK) ]
+; [ Super Ranger (older, WDK license) ]
 :srangerw:00000000:C830:00000099:FFFFFFFF:Infinite Credits
 :srangerw:00000000:C895:00000059:FFFFFFFF:Infinite Time
 :srangerw:20800000:4403:000000C9:FFFFFFFF:Invincibility
