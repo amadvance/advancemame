@@ -7538,7 +7538,7 @@ const game_driver * const drivers[] =
 	DRIVER( polluxa2 )	/* (c) 1991 Dooyong */
 	DRIVER( flytiger )	/* (c) 1992 Dooyong */
 	DRIVER( bluehawk )	/* (c) 1993 Dooyong */
-	DRIVER( bluehawn )	/* (c) 1993 NTC */
+	DRIVER( bluehawkn )	/* (c) 1993 NTC */
 	DRIVER( sadari )	/* (c) 1993 NTC */
 	DRIVER( gundl94 )	/* (c) 1994 Dooyong */
 	DRIVER( primella )	/* (c) 1994 NTC */
