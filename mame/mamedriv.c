@@ -577,8 +577,8 @@ const game_driver * const drivers[] =
 	DRIVER( naughtyba )	/* bootleg */
 	DRIVER( naughtybc )	/* (c) 1982 Jaleco + Cinematronics */
 	DRIVER( popflame )	/* (c) 1982 Jaleco */
-	DRIVER( popflama )	/* (c) 1982 Jaleco */
-	DRIVER( popflamb )	/* (c) 1982 Jaleco */
+	DRIVER( popflamea )	/* (c) 1982 Jaleco */
+	DRIVER( popflameb )	/* (c) 1982 Jaleco */
 	DRIVER( trvmstr )	/* (c) 1985 Enerdyne Technologies Inc. */
 	DRIVER( trvmstra )	/* (c) 1985 Enerdyne Technologies Inc. */
 	DRIVER( trvgns )	/* (c) 198? Enerdyne Technologies Inc. */
