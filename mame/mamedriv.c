@@ -3803,7 +3803,7 @@ const game_driver * const drivers[] =
 	DRIVER( hangon )	/* (c) 1985 */
 	DRIVER( sharrier )	/* (c) 1985 */
 	DRIVER( sharrirb )	/* (c) 1985 */
-	DRIVER( shangupb )	/* (c) 1992 (but bootleg, hangon hw?) */
+	DRIVER( shangonrb )	/* (c) 1992 (but bootleg, hangon hw?) */
 
 	/* Pre-16 */
 	DRIVER( aliensynjo )	/* (c) 1987 (FD1094, decrypted) */
