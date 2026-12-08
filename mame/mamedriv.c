@@ -6639,7 +6639,7 @@ const game_driver * const drivers[] =
 
 	/* Midway / Atari  Voodoo 2 & 3 - based Hardware (Vegas, Denver, Durango) */
 	DRIVER( gauntleg )	/* (c) 1998 Atari Games */
-	DRIVER( gauntl12 )	/* (c) 1998 Atari Games */
+	DRIVER( gauntleg12 )	/* (c) 1998 Atari Games */
 	DRIVER( tenthdeg )	/* (c) 1998 Atari Games (prototype) */
 	DRIVER( roadburn )	/* (c) 1999 Atari Games */
 	DRIVER( roadburn1 )
