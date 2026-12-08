@@ -7419,8 +7419,9 @@ const game_driver * const drivers[] =
 	DRIVER( stratvox )	/* [1980 Sun Electronics] Taito */
 	DRIVER( spacecho )	/* bootleg */
 	DRIVER( route16 )	/* (c) 1981 Tehkan/Sun + Centuri license */
-	DRIVER( route16a )	/* (c) 1981 Tehkan/Sun + Centuri license */
-	DRIVER( route16b )	/* bootleg */
+	DRIVER( route16c )	/* (c) 1981 Tehkan/Sun + Centuri license */
+	DRIVER( route16b )	/* (c) 1981 Tehkan/Sun + Centuri license */
+	DRIVER( route16bl )	/* bootleg */
 	DRIVER( routex )	/* bootleg */
 	DRIVER( ttmahjng )	/* Taito */
 	DRIVER( runaways )	/* (c) 1979 Sun Electronics */

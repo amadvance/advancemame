@@ -5614,7 +5614,7 @@ markham:
 0:c0c4:3c:2a:00
 
 ;Route16b clone
-route16b:
+route16bl:
 0:4032:9:0:0
 
 ;Moguchan (by GeoMan)
@@ -9537,6 +9537,7 @@ rollace:
 
 ;********route16.c
 route16:
+route16c:
 0:4032:9:00:00
 
 stratvox:
