@@ -166263,9 +166263,9 @@
 :sidepckt:00000000:00BB:00000099:FFFFFFFF:Infinite Time
 
 ; [ Side Pocket (bootleg) ]
-:sidepctb:00000000:00AF:00000006:FFFFFFFF:Infinite Balls PL1
-:sidepctb:00000000:00B0:00000006:FFFFFFFF:Infinite Balls PL2
-:sidepctb:00000000:00BB:00000099:FFFFFFFF:Infinite Time
+:sidepcktb:00000000:00AF:00000006:FFFFFFFF:Infinite Balls PL1
+:sidepcktb:00000000:00B0:00000006:FFFFFFFF:Infinite Balls PL2
+:sidepcktb:00000000:00BB:00000099:FFFFFFFF:Infinite Time
 
 ; [ Side Pocket (Japan) ]
 :sidepctj:00000000:00AF:00000006:FFFFFFFF:Infinite Balls PL1
@@ -204406,7 +204406,7 @@
 ;shuuz=shuuz2
 ;sia2650=tinv2650
 ;sidearmsj=sidearmsur1=sidearms~=twinfalc=whizz
-;sidepckt=sidepctb=sidepctj
+;sidepckt=sidepcktb=sidepctj
 ;silentd=silentdj
 ;silkworm=silkwrm2
 ;simps2pa=simps2pj=simpsn2p=simps4pa=simpsons
