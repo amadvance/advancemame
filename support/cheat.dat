@@ -54913,7 +54913,7 @@
 :finalap2:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
 :finalap2:00100000:104016:00000000:FFFFFFFF:Invincibility
 
-; [ Final Lap 3 (World) ]
+; [ Final Lap 3 (World, Rev C) ]
 :finalap3:00000000:107017:00000063:FFFFFFFF:Infinite Time
 :finalap3:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
 :finalap3:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
@@ -55091,10 +55091,10 @@
 :finalp2j:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap 3 (Japan) ]
-:finalp3j:00000000:107017:00000063:FFFFFFFF:Infinite Time
-:finalp3j:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:finalp3j:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:finalp3j:00100000:104016:00000000:FFFFFFFF:Invincibility
+:finalap3j:00000000:107017:00000063:FFFFFFFF:Infinite Time
+:finalap3j:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:finalap3j:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:finalap3j:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Tetris ]
 :finalttr:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -203853,7 +203853,7 @@
 ;fieldday=undoukai
 ;fightfev=fightfeva
 ;fightrol=rollace=rollace2
-;finalap2=finalap3=finalapc=finalapd=finallap=finalp2j=finalp3j=finlapjb=finlapjc
+;finalap2=finalap3=finalapc=finalapd=finallap=finalp2j=finalap3j=finlapjb=finlapjc
 ;finalapr=finalapr1    (unchecked relationship)
 ;finalb=finalbj=finalbu
 ;finalizrb=finalizr
