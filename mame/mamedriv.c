@@ -196,9 +196,9 @@ const game_driver * const drivers[] =
 	DRIVER( orbitron )	/* Signatron USA */
 	DRIVER( mooncrgx )	/* bootleg */
 	DRIVER( mooncrst )	/* (c) 1980 Nichibutsu */
-	DRIVER( mooncrsu )	/* (c) 1980 Nichibutsu USA */
-	DRIVER( mooncrsa )	/* (c) 1980 Nichibutsu */
-	DRIVER( mooncrsg )	/* (c) 1980 Gremlin */
+	DRIVER( mooncrstuu )	/* (c) 1980 Nichibutsu USA */
+	DRIVER( mooncrsto )	/* (c) 1980 Nichibutsu */
+	DRIVER( mooncrstg )	/* (c) 1980 Gremlin */
 	DRIVER( smooncrs )	/* Gremlin */
 	DRIVER( mooncrsb )	/* bootleg */
 	DRIVER( mooncrs2 )	/* bootleg */

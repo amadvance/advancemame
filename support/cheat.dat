@@ -53950,7 +53950,7 @@
 :fantasyu:00000000:00C1:00000008:FFFFFFFF:Infinite Lives
 :fantasyu:00000000:00A8:000000C0:FFFFFFFF:Invincibility
 
-; [ Fantazia ]
+; [ Fantazia (bootleg?) ]
 :fantazia:20800000:2124:000000C9:FFFFFFFF:Invincibility
 :fantazia:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
 :fantazia:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
@@ -104430,7 +104430,7 @@
 :moonbase:00010001:2235:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (54/55)
 :moonbase:00010001:2236:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (55/55)
 
-; [ Moon Cresta (Galaxian hardware) ]
+; [ Moon Cresta (bootleg on Galaxian hardware) ]
 :mooncrgx:20800000:2124:000000C9:FFFFFFFF:Invincibility
 :mooncrgx:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
 :mooncrgx:00100000:4230:00000999:FFFFFFFF:Infinite Docking Time
@@ -104475,18 +104475,18 @@
 :mooncrs3:20900000:0005:000000AD:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Moon Cresta (Nichibutsu, old rev) ]
-:mooncrsa:20800000:2124:000000C9:FFFFFFFF:Invincibility
-:mooncrsa:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
-:mooncrsa:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
-:mooncrsa:20800100:340B:00000008:FFFFFFFF:Select Bullet Speed
-:mooncrsa:00000000:8234:00000000:FFFFFFFF:Rapid Fire
-:mooncrsa:00000000:8140:00000001:FFFFFFFF:Always Have Full Size Ship:Best used with Invincibility, enable it as the full ship starts to move up the screen at the start of the game for the best effect
-:mooncrsa:00010000:8143:000000C2:FFFFFFFF:Always Have Full Size Ship (2/6)
-:mooncrsa:00010000:8145:00000001:FFFFFFFF:Always Have Full Size Ship (3/6)
-:mooncrsa:00010000:8148:000000C8:FFFFFFFF:Always Have Full Size Ship (4/6)
-:mooncrsa:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
-:mooncrsa:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
-:mooncrsa:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
+:mooncrsto:20800000:2124:000000C9:FFFFFFFF:Invincibility
+:mooncrsto:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
+:mooncrsto:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
+:mooncrsto:20800100:340B:00000008:FFFFFFFF:Select Bullet Speed
+:mooncrsto:00000000:8234:00000000:FFFFFFFF:Rapid Fire
+:mooncrsto:00000000:8140:00000001:FFFFFFFF:Always Have Full Size Ship:Best used with Invincibility, enable it as the full ship starts to move up the screen at the start of the game for the best effect
+:mooncrsto:00010000:8143:000000C2:FFFFFFFF:Always Have Full Size Ship (2/6)
+:mooncrsto:00010000:8145:00000001:FFFFFFFF:Always Have Full Size Ship (3/6)
+:mooncrsto:00010000:8148:000000C8:FFFFFFFF:Always Have Full Size Ship (4/6)
+:mooncrsto:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
+:mooncrsto:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
+:mooncrsto:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
 
 ; [ Moon Cresta (bootleg set 1) ]
 :mooncrsb:20800000:2124:000000C9:FFFFFFFF:Invincibility
@@ -104503,18 +104503,18 @@
 :mooncrsb:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
 
 ; [ Moon Cresta (Gremlin) ]
-:mooncrsg:20800000:2124:000000C9:FFFFFFFF:Invincibility
-:mooncrsg:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
-:mooncrsg:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
-:mooncrsg:20800100:341B:00000008:FFFFFFFF:Select Bullet Speed
-:mooncrsg:00000000:8234:00000000:FFFFFFFF:Rapid Fire
-:mooncrsg:00000000:8140:00000001:FFFFFFFF:Always Have Full Size Ship:Best used with Invincibility, enable it as the full ship starts to move up the screen at the start of the game for the best effect
-:mooncrsg:00010000:8143:000000C2:FFFFFFFF:Always Have Full Size Ship (2/6)
-:mooncrsg:00010000:8145:00000001:FFFFFFFF:Always Have Full Size Ship (3/6)
-:mooncrsg:00010000:8148:000000C8:FFFFFFFF:Always Have Full Size Ship (4/6)
-:mooncrsg:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
-:mooncrsg:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
-:mooncrsg:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
+:mooncrstg:20800000:2124:000000C9:FFFFFFFF:Invincibility
+:mooncrstg:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
+:mooncrstg:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
+:mooncrstg:20800100:341B:00000008:FFFFFFFF:Select Bullet Speed
+:mooncrstg:00000000:8234:00000000:FFFFFFFF:Rapid Fire
+:mooncrstg:00000000:8140:00000001:FFFFFFFF:Always Have Full Size Ship:Best used with Invincibility, enable it as the full ship starts to move up the screen at the start of the game for the best effect
+:mooncrstg:00010000:8143:000000C2:FFFFFFFF:Always Have Full Size Ship (2/6)
+:mooncrstg:00010000:8145:00000001:FFFFFFFF:Always Have Full Size Ship (3/6)
+:mooncrstg:00010000:8148:000000C8:FFFFFFFF:Always Have Full Size Ship (4/6)
+:mooncrstg:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
+:mooncrstg:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
+:mooncrstg:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
 
 ; [ Moon Cresta (Nichibutsu) ]
 :mooncrst:20800000:2124:000000C9:FFFFFFFF:Invincibility
@@ -104530,19 +104530,19 @@
 :mooncrst:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
 :mooncrst:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
 
-; [ Moon Cresta (Nichibutsu, unencrypted) ]
-:mooncrsu:20800000:2124:000000C9:FFFFFFFF:Invincibility
-:mooncrsu:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
-:mooncrsu:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
-:mooncrsu:20800100:340B:00000008:FFFFFFFF:Select Bullet Speed
-:mooncrsu:00000000:8234:00000000:FFFFFFFF:Rapid Fire
-:mooncrsu:00000000:8140:00000001:FFFFFFFF:Always Have Full Size Ship:Best used with Invincibility, enable it as the full ship starts to move up the screen at the start of the game for the best effect
-:mooncrsu:00010000:8143:000000C2:FFFFFFFF:Always Have Full Size Ship (2/6)
-:mooncrsu:00010000:8145:00000001:FFFFFFFF:Always Have Full Size Ship (3/6)
-:mooncrsu:00010000:8148:000000C8:FFFFFFFF:Always Have Full Size Ship (4/6)
-:mooncrsu:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
-:mooncrsu:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
-:mooncrsu:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
+; [ Moon Cresta (Nichibutsu USA, unencrypted) ]
+:mooncrstuu:20800000:2124:000000C9:FFFFFFFF:Invincibility
+:mooncrstuu:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
+:mooncrstuu:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
+:mooncrstuu:20800100:340B:00000008:FFFFFFFF:Select Bullet Speed
+:mooncrstuu:00000000:8234:00000000:FFFFFFFF:Rapid Fire
+:mooncrstuu:00000000:8140:00000001:FFFFFFFF:Always Have Full Size Ship:Best used with Invincibility, enable it as the full ship starts to move up the screen at the start of the game for the best effect
+:mooncrstuu:00010000:8143:000000C2:FFFFFFFF:Always Have Full Size Ship (2/6)
+:mooncrstuu:00010000:8145:00000001:FFFFFFFF:Always Have Full Size Ship (3/6)
+:mooncrstuu:00010000:8148:000000C8:FFFFFFFF:Always Have Full Size Ship (4/6)
+:mooncrstuu:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
+:mooncrstuu:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
+:mooncrstuu:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
 
 ; [ Moon Light ]
 :moonlght:60000000:0000:00000000:00000000:[Activate 1 of these cheats ]
@@ -168625,7 +168625,7 @@
 :smleague:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :smleague:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Super Moon Cresta ]
+; [ Super Moon Cresta (Gremlin, bootleg) ]
 :smooncrs:20800000:2124:000000C9:FFFFFFFF:Invincibility
 :smooncrs:20810000:257C:000000C3:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Docking
 :smooncrs:00100000:8230:00000999:FFFFFFFF:Infinite Docking Time
@@ -203746,7 +203746,7 @@
 ;dyger=dygera
 ;dynamcop=dyndeka2~dynmcopb
 ;dynwar=dynwarj
-;eagle=eagle2=eagle3=fantazia=mooncrs2=mooncrs3=mooncrsa=mooncrsb=mooncrsg=mooncrst=mooncrsu=smooncrs=spctbird~mooncrgx
+;eagle=eagle2=eagle3=fantazia=mooncrs2=mooncrs3=mooncrsto=mooncrsb=mooncrstg=mooncrst=mooncrstuu=smooncrs=spctbird~mooncrgx
 ;ecofghta=ecofghtr=ecofghtu=uecology  (ecofghtu is untested as it's not working)
 ;edf=edfu
 ;edrandy=edrandy2=edrandyj
