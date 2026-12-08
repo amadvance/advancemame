@@ -4615,7 +4615,7 @@ const game_driver * const drivers[] =
 	DRIVER( yellowcbb )	/* bootleg */
 	DRIVER( liberate )	/* (c) 1984  Data East Corporation */
 	DRIVER( dualaslt )	/* (c) 1984  Data East USA (US) */
-	DRIVER( liberatb )	/* bootleg */
+	DRIVER( liberateb )	/* bootleg */
 	DRIVER( bwings )	/* (c) 1984 */
 	DRIVER( bwingso )	/* (c) 1984 */
 	DRIVER( bwingsa )	/* (c) 1984 */
