@@ -6370,6 +6370,7 @@ const game_driver * const drivers[] =
 	DRIVER( wwfsstarb )	/* bootleg */
 	DRIVER( wwfsstarb2 )	/* bootleg */
 	DRIVER( vball )		/* TA-0025 (c) 1988 */
+	DRIVER( vballb )	/* TA-0025 (c) 1988 */
 	DRIVER( vball2pj )	/* TA-0025 (c) 1988 (Japan) */
 	DRIVER( ddragon2 )	/* TA-0026 (c) 1988 (World) */
 	DRIVER( ddragn2u )	/* TA-0026 (c) 1988 (US) */
