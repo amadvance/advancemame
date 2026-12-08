@@ -2474,6 +2474,18 @@
 :hdrivair:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :hdrivair:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
+; [ Ikari III - The Rescue (World version 1, 8-Way Joystick) ]
+:ikari3:00000000:041A04:00000050:FFFFFFFF:Infinite Time
+:ikari3:00000000:040B51:00000032:FFFFFFFF:Infinite Ammo (when have MG)
+:ikari3:00000000:040B64:00000099:FFFFFFFF:Infinite Lives PL1
+:ikari3:00000000:040B16:00000014:FFFFFFFF:Infinite Energy PL1
+:ikari3:00000000:040B62:00000001:FFFFFFFF:Invincibility PL1
+:ikari3:00010000:040B63:0000002C:FFFFFFFF:Invincibility PL1 (2/2)
+:ikari3:00000000:040BC4:00000099:FFFFFFFF:Infinite Lives PL2
+:ikari3:00000000:040B76:00000014:FFFFFFFF:Infinite Energy PL2
+:ikari3:00000000:040BC2:00000001:FFFFFFFF:Invincibility PL2
+:ikari3:00010000:040BC3:0000002C:FFFFFFFF:Invincibility PL2 (2/2)
+
 ; [ Magic Worm (bootleg of Centipede, set 1) ]
 :magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -60197,30 +60209,6 @@
 :ikari:00000001:FE07:00000004:00000004:Get red grenades Now!     PL2
 :ikari:00000001:FE07:00000000:00000008:Get black bullets Now!    PL2
 :ikari:00000001:FE07:00000008:00000008:Get red bullets Now!      PL2
-
-; [ Ikari III - The Rescue (Rotary Joystick) ]
-:ikari3:00000000:041A04:00000050:FFFFFFFF:Infinite Time
-:ikari3:00000000:040B51:00000032:FFFFFFFF:Infinite Ammo (when have MG)
-:ikari3:00000000:040B64:00000099:FFFFFFFF:Infinite Lives PL1
-:ikari3:00000000:040B16:00000014:FFFFFFFF:Infinite Energy PL1
-:ikari3:00000000:040B62:00000001:FFFFFFFF:Invincibility PL1
-:ikari3:00010000:040B63:0000002C:FFFFFFFF:Invincibility PL1 (2/2)
-:ikari3:00000000:040BC4:00000099:FFFFFFFF:Infinite Lives PL2
-:ikari3:00000000:040B76:00000014:FFFFFFFF:Infinite Energy PL2
-:ikari3:00000000:040BC2:00000001:FFFFFFFF:Invincibility PL2
-:ikari3:00010000:040BC3:0000002C:FFFFFFFF:Invincibility PL2 (2/2)
-
-; [ Ikari III - The Rescue (8-Way Joystick) ]
-:ikari3nr:00000000:041A04:00000050:FFFFFFFF:Infinite Time
-:ikari3nr:00000000:040B51:00000032:FFFFFFFF:Infinite Ammo (when have MG)
-:ikari3nr:00000000:040B64:00000099:FFFFFFFF:Infinite Lives PL1
-:ikari3nr:00000000:040B16:00000014:FFFFFFFF:Infinite Energy PL1
-:ikari3nr:00000000:040B62:00000001:FFFFFFFF:Invincibility PL1
-:ikari3nr:00010000:040B63:0000002C:FFFFFFFF:Invincibility PL1 (2/2)
-:ikari3nr:00000000:040BC4:00000099:FFFFFFFF:Infinite Lives PL2
-:ikari3nr:00000000:040B76:00000014:FFFFFFFF:Infinite Energy PL2
-:ikari3nr:00000000:040BC2:00000001:FFFFFFFF:Invincibility PL2
-:ikari3nr:00010000:040BC3:0000002C:FFFFFFFF:Invincibility PL2 (2/2)
 
 ; [ Ikari (Japan) ]
 :ikarijp:00000000:FDC6:00000008:FFFFFFFF:Infinite Lives PL1
@@ -204436,7 +204424,7 @@
 ;iceclimb=iceclimba~=iceclmrj
 ;ichir=ichirj=ichirjbl=ichirk~=(tantr=tantrbl=tantrbl2=tantrkor)
 ;iganinju=kazan
-;ikari3=ikari3nr
+;ikari3=ikari3u
 ;imsorry=imsorryj
 ;indytem2~=indytem3~=(indytem4=indytemd=indytemp)
 ;inthunt=inthuntu=kaiteids
