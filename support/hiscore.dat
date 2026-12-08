@@ -4057,6 +4057,7 @@ grdnstrm:
 
 ;(shadow force (us) (by GeoMan)
 shadfrce:
+shadfrceu:
 0:1f002a:2:00:05
 0:1f002c:26:00:00
 0:1f0022:4:00:00
