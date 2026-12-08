@@ -89,7 +89,7 @@ static PALETTE_INIT( laserbat )
 	static const int cat_weights[] = { 0, 40, 51, 87, 123, 189, 224, 255 };
 	static const int cat_blue[] = { 0, 70, 165, 255 };
 	int entry;
-	int cat = !strcmp(Machine->gamedrv->name, "catnmous") || !strcmp(Machine->gamedrv->name, "catmousa");
+	int cat = !strcmp(Machine->gamedrv->name, "catnmous") || !strcmp(Machine->gamedrv->name, "catnmousa");
 	for (entry = 0; entry < 256; entry++)
 	{
 		int r = ((entry & 1) << 1) | ((entry & 8) >> 1) | ((entry & 0x40) >> 6);
@@ -205,7 +205,7 @@ VIDEO_START( laserbat )
 	UINT8 sums[48], mask;
 	int term, byte, bit;
 	UINT32 inp;
-	is_catnmous = !strcmp(Machine->gamedrv->name, "catnmous") || !strcmp(Machine->gamedrv->name, "catmousa");
+	is_catnmous = !strcmp(Machine->gamedrv->name, "catnmous") || !strcmp(Machine->gamedrv->name, "catnmousa");
 	for (term = 0; term < 48; term++)
 	{
 		products[term] = 0;
@@ -881,47 +881,47 @@ ROM_END
 
 ROM_START( catnmous )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )
-	ROM_LOAD( "02-1.7c",      0x0000, 0x0400, CRC(d26ec566) SHA1(ceb16f64a3c1ff25a9eab6549f1ae24085bb9e27) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_1.7c", 0x0000, 0x0400, CRC(d26ec566) SHA1(ceb16f64a3c1ff25a9eab6549f1ae24085bb9e27) )
 	ROM_CONTINUE(			  0x4000, 0x0400 )
-	ROM_LOAD( "02-2.6c",      0x0400, 0x0400, CRC(02a7e36c) SHA1(8495b2906ecb0791a47e9b6f1959ed6cbc14cce8) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_2.6c", 0x0400, 0x0400, CRC(02a7e36c) SHA1(8495b2906ecb0791a47e9b6f1959ed6cbc14cce8) )
 	ROM_CONTINUE(			  0x4400, 0x0400 )
-	ROM_LOAD( "02-3.5c",      0x0800, 0x0400, CRC(ee9f90ee) SHA1(dc280dae3a18a9044497bdee41827d2510a04d06) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_3.5c", 0x0800, 0x0400, CRC(ee9f90ee) SHA1(dc280dae3a18a9044497bdee41827d2510a04d06) )
 	ROM_CONTINUE(			  0x4800, 0x0400 )
-	ROM_LOAD( "02-4.3c",      0x0c00, 0x0400, CRC(71b97af9) SHA1(6735184dc16c8db3050be3b7b5dfdb7d46a671fe) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_4.3c", 0x0c00, 0x0400, CRC(71b97af9) SHA1(6735184dc16c8db3050be3b7b5dfdb7d46a671fe) )
 	ROM_CONTINUE(			  0x4c00, 0x0400 )
-	ROM_LOAD( "02-5.2c",      0x1000, 0x0400, CRC(887a1da2) SHA1(9e2548d1792c2d2b76811a1e0daae4d378f1f354) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_5.2c", 0x1000, 0x0400, CRC(887a1da2) SHA1(9e2548d1792c2d2b76811a1e0daae4d378f1f354) )
 	ROM_CONTINUE(			  0x5000, 0x0400 )
-	ROM_LOAD( "02-6.7b",      0x2000, 0x0400, CRC(22e045e9) SHA1(dd332e918500d8024d1329bc12c6f939fd41e4a7) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_6.7b", 0x2000, 0x0400, CRC(22e045e9) SHA1(dd332e918500d8024d1329bc12c6f939fd41e4a7) )
 	ROM_CONTINUE(			  0x6000, 0x0400 )
-	ROM_LOAD( "02-7.6b",      0x2400, 0x0400, CRC(af330ad2) SHA1(cac70341687edd1daee323c0e332297c80057e1e) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_7.6b", 0x2400, 0x0400, CRC(af330ad2) SHA1(cac70341687edd1daee323c0e332297c80057e1e) )
 	ROM_CONTINUE(			  0x6400, 0x0400 )
-	ROM_LOAD( "02-8.5b",      0x2800, 0x0400, CRC(c7d38401) SHA1(33a3bb393451cd3fefa23b5c8013068b5b0de7a5) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_8.5b", 0x2800, 0x0400, CRC(c7d38401) SHA1(33a3bb393451cd3fefa23b5c8013068b5b0de7a5) )
 	ROM_CONTINUE(			  0x6800, 0x0400 )
-	ROM_LOAD( "02-9.3b",      0x2c00, 0x0400, CRC(c4a33f20) SHA1(355c4345daa681fa2bcfa1e345d2db34f9d94113) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_9.3b", 0x2c00, 0x0400, CRC(c4a33f20) SHA1(355c4345daa681fa2bcfa1e345d2db34f9d94113) )
 	ROM_CONTINUE(			  0x6c00, 0x0400 )
-	ROM_LOAD( "02-10-11.2b",  0x3800, 0x0400, CRC(3f7d4b89) SHA1(c8e9be0149a2f728526a416ec5663e69cc2e6758) )
+	ROM_LOAD( "cat_n_mouse_type_02_mem_n_10-11.2b", 0x3800, 0x0400, CRC(3f7d4b89) SHA1(c8e9be0149a2f728526a416ec5663e69cc2e6758) )
 	ROM_CONTINUE(			  0x7800, 0x0400 )
 	ROM_CONTINUE(			  0x3000, 0x0400 )
 	ROM_CONTINUE(			  0x7000, 0x0400 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "sound01.1d",   0xe000, 0x1000, CRC(f65cb9d0) SHA1(a2fe7563c6da055bf6aa20797b2d9fa184f0133c) )
-	ROM_LOAD( "sound01.1f",   0xc000, 0x1000, CRC(473c44de) SHA1(ff08b02d45a2c23cabb5db716aa203225a931424) )
-	ROM_LOAD( "sound01.1e",   0xf000, 0x1000, CRC(1bd90c93) SHA1(20fd2b765a42e25cf7f716e6631b8c567785a866) )
+	ROM_LOAD( "cat_n_mouse_sound_01_mem_n_1d.1d", 0xe000, 0x1000, CRC(f65cb9d0) SHA1(a2fe7563c6da055bf6aa20797b2d9fa184f0133c) )
+	ROM_LOAD( "cat_n_mouse_sound_01_mem_n_1f.1f", 0xc000, 0x1000, CRC(473c44de) SHA1(ff08b02d45a2c23cabb5db716aa203225a931424) )
+	ROM_LOAD( "cat_n_mouse_sound_01_mem_n_1e.1e", 0xf000, 0x1000, CRC(1bd90c93) SHA1(20fd2b765a42e25cf7f716e6631b8c567785a866) )
 
 	ROM_REGION( 0x1800, REGION_GFX1, 0 )
-	ROM_LOAD( "type01.8g",    0x0000, 0x0800, CRC(2b180d4a) SHA1(b6f48ffdbad64b4d9f1fe838000187800c51228c) )
-	ROM_LOAD( "type01.10g",   0x0800, 0x0800, CRC(e5259f9b) SHA1(396753291ab36c3ed72208d619665fc0f33d1e17) )
-	ROM_LOAD( "type01.11g",   0x1000, 0x0800, CRC(2999f378) SHA1(929082383b2b0006de171587adb932ce57316963) )
+	ROM_LOAD( "cat_n_mouse_type_01_mem_n_8g.8g", 0x0000, 0x0800, CRC(2b180d4a) SHA1(b6f48ffdbad64b4d9f1fe838000187800c51228c) )
+	ROM_LOAD( "cat_n_mouse_type_01_mem_n_10g.10g", 0x0800, 0x0800, CRC(e5259f9b) SHA1(396753291ab36c3ed72208d619665fc0f33d1e17) )
+	ROM_LOAD( "cat_n_mouse_type_01_mem_n_11g.11g", 0x1000, 0x0800, CRC(2999f378) SHA1(929082383b2b0006de171587adb932ce57316963) )
 
 	ROM_REGION( 0x1000, REGION_GFX2, 0 )
 	ROM_LOAD( "cat_n_mouse_type_01_mem_n_14l.14l", 0x0000, 0x1000, CRC(83502383) SHA1(9561f87e1a6425bb9544e71340336db8d43c1fd9) )
 
 	ROM_REGION( 0x0100, REGION_PLDS, 0 )
-	ROM_LOAD( "82s100.13m",   0x0000, 0x00f5, CRC(6b724cdb) SHA1(8a0ca3b171b103661a3b2fffbca3d7162089e243) )
+	ROM_LOAD( "82s100.10m",   0x0000, 0x00f5, CRC(6b724cdb) SHA1(8a0ca3b171b103661a3b2fffbca3d7162089e243) )
 ROM_END
 
-ROM_START( catmousa )
+ROM_START( catnmousa )
 	ROM_REGION( 0x8000, REGION_CPU1, 0 )
 	ROM_LOAD( "cat_n_mouse_type_01_mem_n_1.7c",  0x0000, 0x0400, CRC(0bf9fc06) SHA1(7d5857121fe51f43e4ae7db34df720198994afdd) )
 	ROM_CONTINUE(                                0x4000, 0x0400 )
@@ -966,5 +966,5 @@ ROM_END
 
 GAME( 1981, laserbat, 0,        laserbat, laserbat, 0, ROT0,  "Zaccaria", "Laser Battle",                    GAME_IMPERFECT_SOUND )
 GAME( 1981, lazarian, laserbat, laserbat, lazarian, 0, ROT0,  "Bally Midway (Zaccaria License)", "Lazarian", GAME_IMPERFECT_SOUND )
-GAME( 1982, catnmous, 0,        catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (set 1)",           GAME_IMPERFECT_SOUND )
-GAME( 1982, catmousa, catnmous, catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (set 2)",           GAME_IMPERFECT_SOUND )
+GAME( 1982, catnmous, 0,        catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (type 02 program)",           GAME_IMPERFECT_SOUND )
+GAME( 1982, catnmousa, catnmous, catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (type 01 program)",           GAME_IMPERFECT_SOUND )

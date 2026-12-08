@@ -29795,16 +29795,16 @@
 :catch22:00000000:36C4:00000063:FFFFFFFF:Infinite Credits
 :catch22:00000000:3318:00000000:FFFFFFFF:No time between bullets
 
-; [ Cat and Mouse (set 2) ]
-:catmousa:00000000:1F09:00000060:FFFFFFFF:Infinite Credits
-:catmousa:20800000:0C05:0000001B:FFFFFFFF:Invincibility:Disabled against the 5th escaped mouse when the cages fills
-:catmousa:20910000:20C1:0000011B:FFFFFFFF:Invincibility (2/4):1st = Mouse on a cage, 2nd = Yellow Mouse
-:catmousa:20810000:2239:0000001B:FFFFFFFF:Invincibility (3/4):Dog
-:catmousa:20810000:783D:0000001B:FFFFFFFF:Invincibility (4/4):Ball
-:catmousa:00000000:155F:00000008:FFFFFFFF:Infinite Lives PL1
-:catmousa:00000000:1560:00000008:FFFFFFFF:Infinite Lives PL2
+; [ Cat and Mouse (type 01 program) ]
+:catnmousa:00000000:1F09:00000060:FFFFFFFF:Infinite Credits
+:catnmousa:20800000:0C05:0000001B:FFFFFFFF:Invincibility:Disabled against the 5th escaped mouse when the cages fills
+:catnmousa:20910000:20C1:0000011B:FFFFFFFF:Invincibility (2/4):1st = Mouse on a cage, 2nd = Yellow Mouse
+:catnmousa:20810000:2239:0000001B:FFFFFFFF:Invincibility (3/4):Dog
+:catnmousa:20810000:783D:0000001B:FFFFFFFF:Invincibility (4/4):Ball
+:catnmousa:00000000:155F:00000008:FFFFFFFF:Infinite Lives PL1
+:catnmousa:00000000:1560:00000008:FFFFFFFF:Infinite Lives PL2
 
-; [ Cat and Mouse (set 1) ]
+; [ Cat and Mouse (type 02 program) ]
 :catnmous:00000000:1F09:00000060:FFFFFFFF:Infinite Credits
 :catnmous:20800000:0C53:0000001B:FFFFFFFF:Invincibility:Disabled against the 5th escaped mouse when the cages fills
 :catnmous:20910000:20C1:0000011B:FFFFFFFF:Invincibility (2/4):1st = Mouse on a cage, 2nd = Yellow Mouse
@@ -203575,7 +203575,7 @@
 ;captcommj=captcomm=captcommr1=captcommu
 ;catch22=combat
 ;caterplr=centiped2=centipdb=centiped=centiped3=magworm=millpac
-;catmousa=catnmous (unchecked relationship)
+;catnmousa=catnmous (unchecked relationship)
 ;catt=mcatadv=mcatadvj
 ;cawing=cawingj=cawingu
 ;cbnj=cburnrub~=cburnrub2
