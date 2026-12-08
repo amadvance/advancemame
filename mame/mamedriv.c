@@ -3409,8 +3409,9 @@ const game_driver * const drivers[] =
 				/* 4/1991 Ashita Tenki ni Naare (golf) */
 	DRIVER( qsangoku )	/* 07/06/1991 (QUIZ 4) (c) 1991 Capcom (Japan) */
 	DRIVER( block )		/* 10/09/1991 (c) 1991 Capcom (World) */
+	DRIVER( blockr2 )	/* 10/09/1991 (c) 1991 Capcom (World) */
 	DRIVER( blockj )	/* 10/09/1991 (c) 1991 Capcom (Japan) */
-	DRIVER( blockjoy )	/* 06/11/1991 (c) 1991 Capcom (World) (Joystick version, bad dump?) */
+	DRIVER( blockr1 )	/* 06/11/1991 (c) 1991 Capcom (World) (Joystick version, bad dump?) */
 	DRIVER( blockbl )	/* bootleg */
 
 	/* Incredible Technologies games */

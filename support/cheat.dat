@@ -2445,6 +2445,134 @@
 :bionicc2:00000001:FFC999:00000000:FFFFFFFF:Turn fast arm "OFF"
 :bionicc2:00000000:FFC55A:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
 
+; [ Block Block (World 911219 Joystick) ]
+:block:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
+:block:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
+:block:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
+:block:00000703:E045:00000032:FFFFFFFF:Select next level
+:block:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
+:block:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
+:block:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
+:block:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
+:block:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
+:block:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
+:block:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
+:block:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
+:block:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
+:block:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
+:block:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
+:block:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
+:block:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
+:block:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
+:block:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
+:block:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
+:block:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
+:block:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
+:block:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
+:block:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
+:block:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
+:block:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
+:block:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
+:block:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
+:block:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
+:block:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
+
+; [ Block Block (bootleg) ]
+:blockbl:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
+:blockbl:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
+:blockbl:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
+:blockbl:00000703:E045:00000032:FFFFFFFF:Select next level
+:blockbl:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
+:blockbl:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
+:blockbl:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
+:blockbl:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
+:blockbl:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
+:blockbl:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
+:blockbl:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
+:blockbl:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
+:blockbl:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
+:blockbl:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
+:blockbl:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
+:blockbl:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
+:blockbl:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
+:blockbl:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
+:blockbl:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
+:blockbl:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
+:blockbl:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
+:blockbl:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
+:blockbl:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
+:blockbl:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
+:blockbl:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
+:blockbl:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
+:blockbl:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
+:blockbl:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
+:blockbl:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
+:blockbl:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
+
+; [ Block Block (Japan 910910) ]
+:blockj:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
+:blockj:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
+:blockj:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
+:blockj:00000703:E045:00000032:FFFFFFFF:Select next level
+:blockj:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
+:blockj:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
+:blockj:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
+:blockj:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
+:blockj:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
+:blockj:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
+:blockj:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
+:blockj:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
+:blockj:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
+:blockj:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
+:blockj:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
+:blockj:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
+:blockj:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
+:blockj:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
+:blockj:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
+:blockj:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
+:blockj:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
+:blockj:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
+:blockj:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
+:blockj:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
+:blockj:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
+:blockj:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
+:blockj:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
+:blockj:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
+:blockj:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
+:blockj:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
+
+; [ Block Block (World 911106 Joystick) ]
+:blockr1:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
+:blockr1:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
+:blockr1:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
+:blockr1:00000703:E045:00000032:FFFFFFFF:Select next level
+:blockr1:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
+:blockr1:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
+:blockr1:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
+:blockr1:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
+:blockr1:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
+:blockr1:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
+:blockr1:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
+:blockr1:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
+:blockr1:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
+:blockr1:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
+:blockr1:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
+:blockr1:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
+:blockr1:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
+:blockr1:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
+:blockr1:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
+:blockr1:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
+:blockr1:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
+:blockr1:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
+:blockr1:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
+:blockr1:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
+:blockr1:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
+:blockr1:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
+:blockr1:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
+:blockr1:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
+:blockr1:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
+:blockr1:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
+
 ; [ Blood Bros. (World?) ]
 :bloodbro:00000000:8002D:00000099:FFFFFFFF:Infinite Credits
 :bloodbro:00000001:85C21:00000001:FFFFFFFF:One enemy ends levelNow!:Also one hit for boss
@@ -21001,38 +21129,6 @@
 :blmbycau:00000000:FECCC7:00000016:FFFFFFFF:Always drive at Maximum Speed:Turn it OFF when you crash!
 :blmbycau:00000001:FECCC7:00000016:FFFFFFFF:Get Maximum Speed Boost Now!:Use this with an Activation Key for best effect
 
-; [ Block Block (World 910910) ]
-:block:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
-:block:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
-:block:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
-:block:00000703:E045:00000032:FFFFFFFF:Select next level
-:block:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
-:block:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
-:block:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
-:block:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
-:block:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
-:block:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
-:block:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
-:block:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
-:block:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
-:block:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
-:block:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
-:block:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
-:block:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
-:block:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
-:block:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
-:block:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
-:block:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
-:block:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
-:block:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
-:block:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
-:block:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
-:block:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
-:block:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
-:block:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
-:block:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
-:block:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
-
 ; [ Blockade ]
 :blockade:00000000:FF07:00000000:FFFFFFFF:Score always set to 0 PL1
 :blockade:00000001:FF07:00000000:FFFFFFFF:Set Score to 0 Now! PL1
@@ -21040,38 +21136,6 @@
 :blockade:00000000:FF08:00000000:FFFFFFFF:Score always set to 0 PL2
 :blockade:00000001:FF08:00000000:FFFFFFFF:Set Score to 0 Now! PL2
 :blockade:00000101:FF08:00000006:FFFFFFFF:Select score PL2
-
-; [ Block Block (bootleg) ]
-:blockbl:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
-:blockbl:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
-:blockbl:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
-:blockbl:00000703:E045:00000032:FFFFFFFF:Select next level
-:blockbl:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
-:blockbl:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
-:blockbl:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
-:blockbl:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
-:blockbl:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
-:blockbl:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
-:blockbl:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
-:blockbl:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
-:blockbl:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
-:blockbl:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
-:blockbl:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
-:blockbl:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
-:blockbl:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
-:blockbl:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
-:blockbl:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
-:blockbl:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
-:blockbl:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
-:blockbl:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
-:blockbl:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
-:blockbl:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
-:blockbl:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
-:blockbl:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
-:blockbl:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
-:blockbl:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
-:blockbl:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
-:blockbl:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
 
 ; [ Block Carnival / Thunder & Lightning 2 ]
 :blockcar:00000000:F0004A:00000009:FFFFFFFF:Infinite Credits
@@ -21117,70 +21181,6 @@
 :blockhl:00000000:40A0:00000002:FFFFFFFF:Infinite Lives PL1
 :blockhl:00000000:40B0:00000002:FFFFFFFF:Infinite Lives PL2
 :blockhl:00000000:4007:00000000:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
-
-; [ Block Block (Japan 910910) ]
-:blockj:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
-:blockj:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
-:blockj:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
-:blockj:00000703:E045:00000032:FFFFFFFF:Select next level
-:blockj:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
-:blockj:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
-:blockj:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
-:blockj:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
-:blockj:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
-:blockj:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
-:blockj:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
-:blockj:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
-:blockj:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
-:blockj:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
-:blockj:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
-:blockj:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
-:blockj:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
-:blockj:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
-:blockj:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
-:blockj:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
-:blockj:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
-:blockj:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
-:blockj:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
-:blockj:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
-:blockj:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
-:blockj:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
-:blockj:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
-:blockj:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
-:blockj:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
-:blockj:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
-
-; [ Block Block (World 911106 Joystick) ]
-:blockjoy:00000000:E05B:00000009:FFFFFFFF:Infinite Bonus
-:blockjoy:00010000:E05C:00000099:FFFFFFFF:Infinite Bonus (2/2)
-:blockjoy:00000001:E045:00000031:FFFFFFFF:Level 50 when level ends
-:blockjoy:00000703:E045:00000032:FFFFFFFF:Select next level
-:blockjoy:00000000:E1AD:00000099:FFFFFFFF:Infinite Lives PL1
-:blockjoy:00000000:E1B5:000000B4:FFFFFFFF:Infinite Magnet time PL1:Get the magnet first
-:blockjoy:00000000:E1B3:00000063:FFFFFFFF:Bat never reduces PL1
-:blockjoy:00010000:E1AA:00000000:FFFFFFFF:Bat never reduces PL1 (2/3)
-:blockjoy:00010000:E1AB:00000099:FFFFFFFF:Bat never reduces PL1 (3/3)
-:blockjoy:00000000:E1B1:00000006:FFFFFFFF:Maximum bat size PL1
-:blockjoy:00000000:E1A9:00000000:FFFFFFFF:Always have normal ball PL1
-:blockjoy:00000000:E1A9:00000001:FFFFFFFF:Always have super ball PL1
-:blockjoy:00000000:E1B4:00000043:FFFFFFFF:Always have magnet PL1
-:blockjoy:00000001:E1A9:00000000:FFFFFFFF:Get the normal ball Now! PL1
-:blockjoy:00000001:E1A9:00000001:FFFFFFFF:Get the super ball Now! PL1
-:blockjoy:00000001:E1B4:00000043:FFFFFFFF:Get the magnet Now! PL1
-:blockjoy:00000001:E1B4:00000000:FFFFFFFF:Lose the magnet Now! PL1
-:blockjoy:00000000:E1ED:00000099:FFFFFFFF:Infinite Lives PL2
-:blockjoy:00000000:E1F5:000000B4:FFFFFFFF:Infinite Magnet time PL2:Get the magnet first
-:blockjoy:00000000:E1F3:00000063:FFFFFFFF:Bat never reduces PL2
-:blockjoy:00010000:E1EA:00000000:FFFFFFFF:Bat never reduces PL2 (2/3)
-:blockjoy:00010000:E1EB:00000099:FFFFFFFF:Bat never reduces PL2 (3/3)
-:blockjoy:00000000:E1F1:00000006:FFFFFFFF:Maximum bat size PL2
-:blockjoy:00000000:E1E9:00000001:FFFFFFFF:Always have normal ball PL2
-:blockjoy:00000000:E1E9:00000001:FFFFFFFF:Always have super ball PL2
-:blockjoy:00000000:E1F4:00000043:FFFFFFFF:Always have magnet PL2
-:blockjoy:00000001:E1E9:00000001:FFFFFFFF:Get the normal ball Now! PL2
-:blockjoy:00000001:E1E9:00000001:FFFFFFFF:Get the super ball  Now! PL2
-:blockjoy:00000001:E1F4:00000043:FFFFFFFF:Get the magnet Now! PL2
-:blockjoy:00000001:E1F4:00000000:FFFFFFFF:Lose the magnet Now! PL2
 
 ; [ Block Out (set 1) ]
 :blockout:00000000:1D5F25:00000099:FFFFFFFF:Infinite Credits
@@ -203574,7 +203574,7 @@
 ;blkbustr=crazyblk=mrjong
 ;blkhearj=blkheart
 ;blmbycar=blmbycau
-;block=blockbl=blockj=blockjoy
+;block=blockr2=blockbl=blockj=blockr1
 ;blockade~=mineswpr
 ;blockhl=quarth
 ;bloodbroj=bloodbro=bloodbroja=weststry
