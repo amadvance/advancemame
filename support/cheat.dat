@@ -3508,6 +3508,94 @@
 :radarscp:00000000:6010:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
 :radarscp:00000000:6011:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
 
+; [ Rastan (World Rev 1) ]
+:rastan:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
+:rastan:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
+:rastan:20B00000:054A80:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
+:rastan:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
+:rastan:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
+:rastan:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
+:rastan:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
+:rastan:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
+:rastan:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
+:rastan:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
+:rastan:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
+:rastan:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
+:rastan:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
+:rastan:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
+:rastan:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
+:rastan:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
+:rastan:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
+:rastan:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
+:rastan:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
+:rastan:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
+
+; [ Rastan (US Rev 1) ]
+:rastanu:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
+:rastanu:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
+:rastanu:20B00000:054A80:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
+:rastanu:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
+:rastanu:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
+:rastanu:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
+:rastanu:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
+:rastanu:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
+:rastanu:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
+:rastanu:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
+:rastanu:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
+:rastanu:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
+:rastanu:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
+:rastanu:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
+:rastanu:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
+:rastanu:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
+:rastanu:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
+:rastanu:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
+:rastanu:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
+:rastanu:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
+
+; [ Rastan (US, earlier code base) ]
+:rastanub:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
+:rastanub:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
+:rastanub:20B00000:054972:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
+:rastanub:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
+:rastanub:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
+:rastanub:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
+:rastanub:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
+:rastanub:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
+:rastanub:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
+:rastanub:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
+:rastanub:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
+:rastanub:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
+:rastanub:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
+:rastanub:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
+:rastanub:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
+:rastanub:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
+:rastanub:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
+:rastanub:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
+:rastanub:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
+:rastanub:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
+
+; [ Rastan Saga (Japan, earlier code base) ]
+:rastsagab:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
+:rastsagab:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
+:rastsagab:20B00000:054992:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
+:rastsagab:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
+:rastsagab:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
+:rastsagab:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
+:rastsagab:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
+:rastsagab:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
+:rastsagab:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
+:rastsagab:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
+:rastsagab:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
+:rastsagab:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
+:rastsagab:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
+:rastsagab:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
+:rastsagab:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
+:rastsagab:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
+:rastsagab:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
+:rastsagab:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
+:rastsagab:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
+:rastsagab:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
+
 ; [ Tapper (Root Beer) ]
 :rbtapper:00000000:E011:00000009:FFFFFFFF:Infinite Credits
 :rbtapper:00000000:E4A7:00000006:FFFFFFFF:Infinite Lives
@@ -139404,72 +139492,6 @@
 :raphero:00000000:1F7ECF:00000001:FFFFFFFF:Always Shoot Homing.M PL2
 :raphero:00000000:1F7ECB:00000001:FFFFFFFF:Always Shoot Missile PL2
 
-; [ Rastan (World) ]
-:rastan:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
-:rastan:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
-:rastan:20B00000:054A80:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
-:rastan:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
-:rastan:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
-:rastan:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
-:rastan:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
-:rastan:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
-:rastan:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
-:rastan:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
-:rastan:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
-:rastan:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
-:rastan:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
-:rastan:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
-:rastan:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
-:rastan:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
-:rastan:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
-:rastan:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
-:rastan:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
-:rastan:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
-
-; [ Rastan (US set 1) ]
-:rastanu:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
-:rastanu:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
-:rastanu:20B00000:054A80:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
-:rastanu:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
-:rastanu:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
-:rastanu:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
-:rastanu:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
-:rastanu:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
-:rastanu:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
-:rastanu:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
-:rastanu:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
-:rastanu:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
-:rastanu:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
-:rastanu:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
-:rastanu:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
-:rastanu:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
-:rastanu:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
-:rastanu:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
-:rastanu:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
-:rastanu:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
-
-; [ Rastan (US set 2) ]
-:rastanu2:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
-:rastanu2:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
-:rastanu2:20B00000:054972:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
-:rastanu2:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
-:rastanu2:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
-:rastanu2:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
-:rastanu2:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
-:rastanu2:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
-:rastanu2:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
-:rastanu2:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
-:rastanu2:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
-:rastanu2:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
-:rastanu2:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
-:rastanu2:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
-:rastanu2:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
-:rastanu2:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
-:rastanu2:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
-:rastanu2:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
-:rastanu2:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
-:rastanu2:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
-
 ; [ Rastan Saga 2 (Japan) ]
 :rastsag2:00000000:6004D9:00000009:FFFFFFFF:Infinite Credits
 :rastsag2:00000000:601B60:0000000A:FFFFFFFF:Infinite Time
@@ -139516,28 +139538,6 @@
 :rastsag2:00000001:600527:00000002:FFFFFFFF:Get the Ice shot Now! PL2
 :rastsag2:00000001:600527:00000003:FFFFFFFF:Get the Barrier shot Now! PL2
 :rastsag2:00010001:601ED9:0000000F:FFFFFFFF:Get the Barrier shot Now! PL2 (2/2)
-
-; [ Rastan Saga (Japan) ]
-:rastsaga:00000000:10C13A:00000030:FFFFFFFF:Infinite Energy
-:rastsaga:00000000:10C101:00000003:FFFFFFFF:Infinite Lives
-:rastsaga:20B00000:054992:60000096:FFFFFFFF:Invincibility:You die though when fall down into the water or fire
-:rastsaga:00000000:10D3C9:000000FF:FFFFFFFF:Rapid Fire
-:rastsaga:00000000:10D2FB:00000001:FFFFFFFF:Always have Sword
-:rastsaga:00000000:10D2FB:00000002:FFFFFFFF:Always have Big Axe
-:rastsaga:00000000:10D2FB:00000003:FFFFFFFF:Always have Ball & Chain
-:rastsaga:00000000:10D2FB:00000004:FFFFFFFF:Always have Fire Sword
-:rastsaga:00000000:10D2FB:00000005:FFFFFFFF:Always have No Weapons
-:rastsaga:00000001:10D2FB:00000001:FFFFFFFF:Get Sword Now!
-:rastsaga:00000001:10D2FB:00000002:FFFFFFFF:Get Big Axe Now!
-:rastsaga:00000001:10D2FB:00000003:FFFFFFFF:Get Ball & Chain Now!
-:rastsaga:00000001:10D2FB:00000004:FFFFFFFF:Get Fire Sword Now!
-:rastsaga:00000001:10D2FB:00000005:FFFFFFFF:Lose All Weapons Now!
-:rastsaga:00000000:10D391:0000000F:FFFFFFFF:Always have the Ring:Having the ring let's you fire faster
-:rastsaga:00010000:10D40F:00000001:FFFFFFFF:Always have the Ring (2/2)
-:rastsaga:00000001:10D391:0000000F:FFFFFFFF:Get the Ring Now!:Having the ring let's you fire faster
-:rastsaga:00010001:10D40F:00000001:FFFFFFFF:Get the Ring Now! (2/2)
-:rastsaga:00000001:10D391:00000018:FFFFFFFF:Lose the Ring Now!:Turn off 'Always have the Ring' before activating.
-:rastsaga:00010001:10D40F:000000FF:FFFFFFFF:Lose the Ring Now! (2/2)
 
 ; [ Rave Racer (Rev. RV1 Ver.B, Japan) ]
 :raveracj:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204542,7 +204542,7 @@
 ;rambo3p~=(rambo3=rambo3u)
 ;rampage=rampage2
 ;rampart~rampartj~ramprt2p
-;rastan=rastanu=rastanu2=rastsaga
+;rastan=rastana=rastanu=rastanub=rastsagab
 ;raveracj=raveracw    (unchecked relationship)
 ;raystormj~raystorm
 ;rbff2=rbff2h=rbff2k

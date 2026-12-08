@@ -175009,7 +175009,7 @@ Planner : Morio
 $end
 
 
-$info=rastan,rastanu,rastanu2,
+$info=rastan,rastana,rastanu,rastanub,
 $bio
 
 Rastan (c) 03/1987 Taito.
@@ -175169,7 +175169,7 @@ PC [MS Windows] (2005, "Taito Legends")
 $end
 
 
-$info=rastsaga,
+$info=rastsagab,
 $bio
 
 Rastan Saga (c) 1987 Taito.
