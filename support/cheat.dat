@@ -4020,6 +4020,61 @@
 :marvland:00000000:100079:0000004E:FFFFFFFF:Invincibility
 :marvland:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
+; [ Mega Zone (Kosuka set 1) ]
+:megazonb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
+:megazonb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
+:megazonb:20800000:185F4:00000039:FFFFFFFF:Invincibility
+:megazonb:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazonb:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazonb:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazonb:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazonb:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazonb:00000000:03FA3:00000000:00000010:Rapid Fire
+
+; [ Mega Zone (Kosuka set 2) ]
+:megazonc:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
+:megazonc:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
+:megazonc:20800000:185DE:00000039:FFFFFFFF:Invincibility
+:megazonc:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazonc:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazonc:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazonc:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazonc:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazonc:00000000:03FA3:00000000:00000010:Rapid Fire
+
+; [ Mega Zone (version L) ]
+:megazone:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
+:megazone:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
+:megazone:20800000:185E0:00000039:FFFFFFFF:Invincibility
+:megazone:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazone:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazone:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazone:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazone:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazone:00000000:03FA3:00000000:00000010:Rapid Fire
+
+; [ Mega Zone (unknown version 1) ]
+:megazonea:00000000:3B1D:00000099:FFFFFFFF:Infinite Credits
+:megazonea:00000000:3BA0:00000003:FFFFFFFF:Infinite Lives
+:megazonea:20800000:185DE:00000039:FFFFFFFF:Invincibility
+:megazonea:00000000:3FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazonea:00010000:3F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazonea:00010000:3F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazonea:00010000:3FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazonea:00010000:3FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazonea:00000000:3FA3:00000000:00000010:Rapid Fire
+
+; [ Mega Zone (unknown version 2) ]
+:megazoneb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
+:megazoneb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
+:megazoneb:20800000:185F7:00000039:FFFFFFFF:Invincibility
+:megazoneb:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
+:megazoneb:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
+:megazoneb:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
+:megazoneb:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
+:megazoneb:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
+:megazoneb:00000000:03FA3:00000000:00000010:Rapid Fire
+
 ; [ Millpac (bootleg of Centipede) ]
 :millpac:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :millpac:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -92856,61 +92911,6 @@
 ; [ Megatack ]
 :megatack:00000000:00B5:00000009:FFFFFFFF:Infinite Lives PL1
 :megatack:00000000:00B6:00000009:FFFFFFFF:Infinite Lives PL2
-
-; [ Mega Zone (Interlogic + Kosuka) ]
-:megaznik:00000000:3B1D:00000099:FFFFFFFF:Infinite Credits
-:megaznik:00000000:3BA0:00000003:FFFFFFFF:Infinite Lives
-:megaznik:20800000:185DE:00000039:FFFFFFFF:Invincibility
-:megaznik:00000000:3FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megaznik:00010000:3F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megaznik:00010000:3F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megaznik:00010000:3FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megaznik:00010000:3FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megaznik:00000000:3FA3:00000000:00000010:Rapid Fire
-
-; [ Mega Zone (Konami set 2) ]
-:megazona:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
-:megazona:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
-:megazona:20800000:185F7:00000039:FFFFFFFF:Invincibility
-:megazona:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megazona:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megazona:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megazona:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megazona:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megazona:00000000:03FA3:00000000:00000010:Rapid Fire
-
-; [ Mega Zone (Kosuka set 1) ]
-:megazonb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
-:megazonb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
-:megazonb:20800000:185F4:00000039:FFFFFFFF:Invincibility
-:megazonb:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megazonb:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megazonb:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megazonb:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megazonb:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megazonb:00000000:03FA3:00000000:00000010:Rapid Fire
-
-; [ Mega Zone (Kosuka set 2) ]
-:megazonc:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
-:megazonc:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
-:megazonc:20800000:185DE:00000039:FFFFFFFF:Invincibility
-:megazonc:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megazonc:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megazonc:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megazonc:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megazonc:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megazonc:00000000:03FA3:00000000:00000010:Rapid Fire
-
-; [ Mega Zone (Konami set 1) ]
-:megazone:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
-:megazone:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
-:megazone:20800000:185E0:00000039:FFFFFFFF:Invincibility
-:megazone:00000000:03FAF:00000001:FFFFFFFF:Power Up + Invincibility
-:megazone:00010000:03F77:000000E0:FFFFFFFF:Power Up + Invincibility (2/5)
-:megazone:00010000:03F8F:000000E1:FFFFFFFF:Power Up + Invincibility (3/5)
-:megazone:00010000:03FA7:000000E3:FFFFFFFF:Power Up + Invincibility (4/5)
-:megazone:00010000:03FBF:000000E2:FFFFFFFF:Power Up + Invincibility (5/5)
-:megazone:00000000:03FA3:00000000:00000010:Rapid Fire
 
 ; [ Meijinsen ]
 :meijinsn:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204335,7 +204335,7 @@
 ;megab=megabj
 ;megaforc=megaforcu=starforc=starforce
 ;megaman=rockmanj~=(megaman2=megamn2a=rckman2j)
-;megaznik=megazona=megazonb=megazonc=megazone
+;megazonea=megazoneb=megazonb=megazonc=megazone=megazonei
 ;mercs=mercsj=mercsu=mercsua
 ;mermaid=yachtmn
 ;metalb=metalbj
