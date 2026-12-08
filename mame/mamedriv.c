@@ -8442,6 +8442,7 @@ const game_driver * const drivers[] =
 	DRIVER( fort2ba )	/* (c) 2001 Eolith */
 	DRIVER( klondkp )	/* (c) 1999 Eolith */
 	DRIVER( xfiles )	/* (c) 1999 dgPIX Entertainment Inc */
+	DRIVER( xfilesk )	/* (c) 1999 dgPIX Entertainment Inc */
 	DRIVER( jumpjump )
 	DRIVER( kdynastg )	/* (c) 1999 EZ Graphics */
 	DRIVER( fmaniac2p )
