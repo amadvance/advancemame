@@ -3143,6 +3143,38 @@
 :leprechn:00000000:0123:00000008:FFFFFFFF:Infinite Lives PL1
 :leprechn:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
 
+; [ The Legend of Kage (rev 2) ]
+:lkage:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
+:lkage:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
+:lkage:00000000:E44E:00000000:FFFFFFFF:Invincibility
+:lkage:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lkage:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lkage:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+
+; [ The Legend of Kage (bootleg set 1) ]
+:lkagebl1:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
+:lkagebl1:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
+:lkagebl1:00000000:E44E:00000000:FFFFFFFF:Invincibility
+:lkagebl1:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lkagebl1:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lkagebl1:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+
+; [ The Legend of Kage (bootleg set 2) ]
+:lkagebl2:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
+:lkagebl2:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
+:lkagebl2:00000000:E44E:00000000:FFFFFFFF:Invincibility
+:lkagebl2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lkagebl2:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lkagebl2:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+
+; [ The Legend of Kage (bootleg set 3) ]
+:lkagebl3:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
+:lkagebl3:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
+:lkagebl3:00000000:E44E:00000000:FFFFFFFF:Invincibility
+:lkagebl3:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:lkagebl3:60000000:0000:00000000:00000000:[enable an alternate        ]
+:lkagebl3:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
+
 ; [ Magic Worm (bootleg of Centipede, set 1) ]
 :magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -88574,38 +88606,6 @@
 :lizwiz:20810000:3554:000000B7:FFFFFFFF:Invincibility (3/3):Fire Breath
 :lizwiz:00000000:4DA1:00000009:FFFFFFFF:Infinite Lives PL1
 :lizwiz:00000000:4DA2:00000009:FFFFFFFF:Infinite Lives PL2
-
-; [ Legend of Kage, The ]
-:lkage:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
-:lkage:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
-:lkage:00000000:E44E:00000000:FFFFFFFF:Invincibility
-:lkage:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lkage:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lkage:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-
-; [ Legend of Kage, The (bootleg set 1) ]
-:lkageb:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
-:lkageb:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
-:lkageb:00000000:E44E:00000000:FFFFFFFF:Invincibility
-:lkageb:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lkageb:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lkageb:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-
-; [ Legend of Kage, The (bootleg set 2) ]
-:lkageb2:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
-:lkageb2:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
-:lkageb2:00000000:E44E:00000000:FFFFFFFF:Invincibility
-:lkageb2:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lkageb2:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lkageb2:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
-
-; [ Legend of Kage, The (bootleg set 3) ]
-:lkageb3:00000000:E225:000000FF:FFFFFFFF:Infinite Lives PL1
-:lkageb3:00000000:E22C:000000FF:FFFFFFFF:Infinite Lives PL2
-:lkageb3:00000000:E44E:00000000:FFFFFFFF:Invincibility
-:lkageb3:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:lkageb3:60000000:0000:00000000:00000000:[enable an alternate        ]
-:lkageb3:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
 
 ; [ Lunar Lander (rev 2) ]
 :llander:00000000:01AD:00000099:FFFFFFFF:Infinite Fuel
@@ -204298,7 +204298,7 @@
 ;liberat2~liberatr
 ;lifefrce=lifefrcj=salamand
 ;liquidk=liquidku=mizubaku
-;lkage=lkageb=lkageb2=lkageb3
+;lkage=lkagea=lkagebl1=lkagebl2=lkagebl3
 ;loderdfa~loderndf
 ;loffire=loffirej=loffireu
 ;lomakai=makaiden
