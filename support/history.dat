@@ -190834,7 +190834,7 @@ A cartridge used to test the components of Bally Sente game machines.
 $end
 
 
-$info=minigolf,minigol2,
+$info=minigolf,minigolfb,
 $bio
 
 Sente Mini Golf (c) 11/1985 Bally Sente.
