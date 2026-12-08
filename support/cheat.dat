@@ -184958,7 +184958,7 @@
 :toggle:00000001:018D:00000000:FFFFFFFF:Finish this Round Now!
 :toggle:00010001:018C:00000000:FFFFFFFF:Finish this Round Now! (2/2)
 
-; [ Toki (World set 1) ]
+; [ Toki (World, set 1) ]
 :toki:00000000:60876:00000099:FFFFFFFF:Infinite Time
 :toki:00000000:60A5F:00000009:FFFFFFFF:Infinite Lives
 :toki:20800000:196A4:0000004E:FFFFFFFF:Invincibility:You can still die by falling down bottomless pits and falling in lava though
@@ -184981,7 +184981,7 @@
 :toki:00000000:60AA3:00000001:FFFFFFFF:Helmet Effect
 :toki:00000000:60AA3:00000002:FFFFFFFF:Sneakers Effect
 
-; [ Toki (World set 2) ]
+; [ Toki (World, set 2) ]
 :tokia:00000000:6087E:00000099:FFFFFFFF:Infinite Time
 :tokia:00000000:60A67:00000009:FFFFFFFF:Infinite Lives
 :tokia:20800000:19726:0000004E:FFFFFFFF:Invincibility:You can still die by falling down bottomless pits and falling in lava though
@@ -185004,7 +185004,7 @@
 :tokia:00000000:60AAB:00000001:FFFFFFFF:Helmet Effect
 :tokia:00000000:60AAB:00000002:FFFFFFFF:Sneakers Effect
 
-; [ Toki (bootleg) ]
+; [ Toki (Datsu bootleg) ]
 :tokib:00000000:6087E:00000099:FFFFFFFF:Infinite Time
 :tokib:00000000:60A67:00000009:FFFFFFFF:Infinite Lives
 :tokib:20800000:19726:0000004E:FFFFFFFF:Invincibility:You can still die by falling down bottomless pits and falling in lava though
@@ -185028,27 +185028,27 @@
 :tokib:00000000:60AAB:00000002:FFFFFFFF:Sneakers Effect
 
 ; [ JuJu Densetsu (Japan) ]
-:tokij:00000000:6087E:00000099:FFFFFFFF:Infinite Time
-:tokij:00000000:60A67:00000009:FFFFFFFF:Infinite Lives
-:tokij:20800000:19726:0000004E:FFFFFFFF:Invincibility:You can still die by falling down bottomless pits and falling in lava though
-:tokij:20810000:19727:00000075:FFFFFFFF:Invincibility (2/2)
-:tokij:00000000:60AA7:00000001:FFFFFFFF:Always Walk
-:tokij:00000000:60AA7:00000005:FFFFFFFF:Always Swim
-:tokij:00000000:60AA9:00000000:FFFFFFFF:Always have Default Weapon
-:tokij:00000000:60AA9:00000001:FFFFFFFF:Always have Big Balls
-:tokij:00000000:60AA9:00000002:FFFFFFFF:Always have Whirler
-:tokij:00000000:60AA9:00000003:FFFFFFFF:Always have Flamer
-:tokij:00000000:60AA9:00000004:FFFFFFFF:Always have Lava
-:tokij:00000000:60AA9:00000005:FFFFFFFF:Always have 3-Way
-:tokij:00000001:60AA9:00000000:FFFFFFFF:Get Default Weapon Now!
-:tokij:00000001:60AA9:00000001:FFFFFFFF:Get Big Balls Now!
-:tokij:00000001:60AA9:00000002:FFFFFFFF:Get Whirler Now!
-:tokij:00000001:60AA9:00000003:FFFFFFFF:Get Flamer Now!
-:tokij:00000001:60AA9:00000004:FFFFFFFF:Get Lava Now!
-:tokij:00000001:60AA9:00000005:FFFFFFFF:Get 3-Way Now!
-:tokij:00000000:60ADA:000000FC:FFFFFFFF:Lava Always Maxed
-:tokij:00000000:60AAB:00000001:FFFFFFFF:Helmet Effect
-:tokij:00000000:60AAB:00000002:FFFFFFFF:Sneakers Effect
+:juju:00000000:6087E:00000099:FFFFFFFF:Infinite Time
+:juju:00000000:60A67:00000009:FFFFFFFF:Infinite Lives
+:juju:20800000:19726:0000004E:FFFFFFFF:Invincibility:You can still die by falling down bottomless pits and falling in lava though
+:juju:20810000:19727:00000075:FFFFFFFF:Invincibility (2/2)
+:juju:00000000:60AA7:00000001:FFFFFFFF:Always Walk
+:juju:00000000:60AA7:00000005:FFFFFFFF:Always Swim
+:juju:00000000:60AA9:00000000:FFFFFFFF:Always have Default Weapon
+:juju:00000000:60AA9:00000001:FFFFFFFF:Always have Big Balls
+:juju:00000000:60AA9:00000002:FFFFFFFF:Always have Whirler
+:juju:00000000:60AA9:00000003:FFFFFFFF:Always have Flamer
+:juju:00000000:60AA9:00000004:FFFFFFFF:Always have Lava
+:juju:00000000:60AA9:00000005:FFFFFFFF:Always have 3-Way
+:juju:00000001:60AA9:00000000:FFFFFFFF:Get Default Weapon Now!
+:juju:00000001:60AA9:00000001:FFFFFFFF:Get Big Balls Now!
+:juju:00000001:60AA9:00000002:FFFFFFFF:Get Whirler Now!
+:juju:00000001:60AA9:00000003:FFFFFFFF:Get Flamer Now!
+:juju:00000001:60AA9:00000004:FFFFFFFF:Get Lava Now!
+:juju:00000001:60AA9:00000005:FFFFFFFF:Get 3-Way Now!
+:juju:00000000:60ADA:000000FC:FFFFFFFF:Lava Always Maxed
+:juju:00000000:60AAB:00000001:FFFFFFFF:Helmet Effect
+:juju:00000000:60AAB:00000002:FFFFFFFF:Sneakers Effect
 
 ; [ Tokimeki Bishoujo [BET] (Japan) ]
 :tokimbsj:60000000:0000:00000000:00000000:[ The winning hand cheat must be activated when  ]
@@ -185096,7 +185096,7 @@
 :tokisens:00000000:C0B7:00000099:FFFFFFFF:Infinite Lives PL1
 :tokisens:00000000:C0B8:00000099:FFFFFFFF:Infinite Lives PL2
 
-; [ Toki (US) ]
+; [ Toki (US, set 1) ]
 :tokiu:00000000:6087E:00000099:FFFFFFFF:Infinite Time
 :tokiu:00000000:60A67:00000009:FFFFFFFF:Infinite Lives
 :tokiu:20800000:196EC:0000004E:FFFFFFFF:Invincibility:You can still die by falling down bottomless pits and falling in lava though
