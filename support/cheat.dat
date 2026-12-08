@@ -3717,6 +3717,21 @@
 :hdrivair:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :hdrivair:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
+; [ Heavy Smash (Europe version -2) ]
+:hvysmsh:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:hvysmsh:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Ikari III - The Rescue (World version 1, 8-Way Joystick) ]
 :ikari3:00000000:041A04:00000050:FFFFFFFF:Infinite Time
 :ikari3:00000000:040B51:00000032:FFFFFFFF:Infinite Ammo (when have MG)
@@ -60556,21 +60571,6 @@
 :hvymetal:00000001:C2D0:00000001:00000001:Get Invincibility Now!
 :hvymetal:00000001:C2D0:00000002:00000002:Get Shot PowerUp Now!
 :hvymetal:00000001:C2D0:00000004:00000004:Get Missile PowerUp Now!
-
-; [ Heavy Smash (Japan version -2) ]
-:hvysmsh:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:hvysmsh:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Heavyweight Champ ]
 :hwchamp:00000000:FFC532:00000003:FFFFFFFF:Infinite Time
