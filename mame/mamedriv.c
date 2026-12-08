@@ -7654,7 +7654,7 @@ const game_driver * const drivers[] =
 	DRIVER( gstrik2 )	/* (c) 1996 Human Amusement */
 	DRIVER( gstrik2j )	/* (c) 1996 Human Amusement */
 	DRIVER( hyprduel )	/* (c) 1993 Technosoft (World) */
-	DRIVER( hyprdelj )	/* (c) 1993 Technosoft (Japan) */
+	DRIVER( hyprduel2 )	/* (c) 1993 Technosoft (Japan) */
 	DRIVER( magerror )	/* (c) 199? Technosoft (Japan) */
 
 	/* Venture Line games */
