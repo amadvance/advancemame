@@ -7595,7 +7595,8 @@ const game_driver * const drivers[] =
 	DRIVER( paradlx )	/* (c) >1994 Yun Sung */
 	DRIVER( para2dx )	/* (c) 199? Yun Sung */
 	DRIVER( tgtbal96 )	/* (c) 1995 Yun Sung */
-	DRIVER( tgtballa )	/* (c) 1995 Yun Sung */
+	DRIVER( tgtballn )	/* (c) 1995 Yun Sung */
+	DRIVER( tgtball )	/* (c) 1995 Yun Sung */
 	DRIVER( penky )		/* (c) 1996 Yun Sung */
 	DRIVER( torus )		/* (c) 1996 Yun Sung */
 	DRIVER( madball )	/* (c) 1998 Yun Sung */

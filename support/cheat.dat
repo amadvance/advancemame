@@ -181664,6 +181664,11 @@
 :term2la2:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
 :term2la2:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
 
+; [ Target Ball ]
+:tgtball:00000000:FC4D:00000009:FFFFFFFF:Infinite Credits
+:tgtball:00000000:EEC1:000000F0:FFFFFFFF:Infinite Time
+:tgtball:00000000:EEE2:00000010:FFFFFFFF:Infinite Lives [1 PLAYER GAME]
+
 ; [ Task Force Harrier ]
 :tharrier:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
 :tharrier:00000000:F7751:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -183524,11 +183529,6 @@
 :tgtball:00000000:FC4D:00000009:FFFFFFFF:Infinite Credits
 :tgtball:00000000:EEC1:000000F0:FFFFFFFF:Infinite Time
 :tgtball:00000000:EEE2:00000010:FFFFFFFF:Infinite Lives [1 PLAYER GAME]
-
-; [ Target Ball ]
-:tgtballa:00000000:FC4D:00000009:FFFFFFFF:Infinite Credits
-:tgtballa:00000000:EEC1:000000F0:FFFFFFFF:Infinite Time
-:tgtballa:00000000:EEE2:00000010:FFFFFFFF:Infinite Lives [1 PLAYER GAME]
 
 ; [ Deep, The (Japan) ]
 :thedeep:00000000:C233:00000009:FFFFFFFF:Infinite Credits
