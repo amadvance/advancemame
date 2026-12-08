@@ -7238,6 +7238,7 @@ const game_driver * const drivers[] =
 	DRIVER( sengekis )	/* (c) 1997 Kaneko / Warashi (Asia) */
 	DRIVER( sengekij )	/* (c) 1997 Kaneko / Warashi (Japan) */
 	DRIVER( vblokbrk )	/* (c) 1997 Kaneko / Mediaworks (Asia) */
+	DRIVER( vblokbrka )	/* (c) 1997 Kaneko / Mediaworks (Asia) */
 	DRIVER( sarukani )	/* (c) 1997 Kaneko / Mediaworks (Japan) */
 	DRIVER( cyvern )	/* (c) 1998 Kaneko (Japan) */
 	DRIVER( cyvernj )	/* (c) 1998 Kaneko (Japan) */
