@@ -3550,6 +3550,7 @@ const game_driver * const drivers[] =
 	DRIVER( ataxxa )	/* (c) 1990 Leland */
 	DRIVER( ataxxj )	/* (c) 1990 Leland */
 	DRIVER( wsf )		/* (c) 1990 Leland */
+	DRIVER( wsf3 )		/* (c) 1990 Leland */
 	DRIVER( indyheat )	/* (c) 1991 Leland */
 	DRIVER( brutforc )	/* (c) 1991 Leland */
 	DRIVER( asylum )	/* (c) 1991 Leland */

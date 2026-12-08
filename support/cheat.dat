@@ -197581,7 +197581,7 @@
 :wseries:00000901:EA90:00000099:FFFFFFFF:Select Score - Away Team (Top Scoreboard)
 :wseries:00000901:EA91:00000099:FFFFFFFF:Select Score - Home Team (Bottom Scoreboard)
 
-; [ World Soccer Finals ]
+; [ World Soccer Finals (rev 4) ]
 :wsf:00000000:E099:00000063:FFFFFFFF:Infinite Credits
 :wsf:00010000:E882:00000001:FFFFFFFF:Infinite Credits (2/2):Coin impulse to wake machine out of attract
 :wsf:00000020:E788:00000000:FFFFFFFF:Infinite Time:Enable this cheat before the match starts or the 'Finish Match Now!' will probably not work!
