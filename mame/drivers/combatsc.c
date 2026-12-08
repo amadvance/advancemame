@@ -13,8 +13,7 @@
  *   sprites).
  * - in combascb, wrong sprite/char priority (see cpu head at beginning of arm
  *   wrestling, and heads in intermission after firing range III)
- * - hook up sound in bootleg (the current sound is a hack, making use of the
- *   Konami ROMset)
+ * - improve sound hook up in bootleg.
  * - understand how the trackball really works
  * - YM2203 pitch is wrong. Fixing it screws up the tempo.
  *
@@ -82,8 +81,6 @@
  *
  *         Sound chips: OKI M5205 & YM2203
  *
- *         We are using the other sound hardware for now.
- *
  * * Combat School (Original) *
  *
  * 0000-005f   Video Registers (banked)
@@ -111,6 +108,7 @@
 #include "cpu/z80/z80.h"
 #include "sound/2203intf.h"
 #include "sound/upd7759.h"
+#include "sound/msm5205.h"
 
 /* from vidhrdw/combasc.c */
 PALETTE_INIT( combasc );
@@ -295,6 +293,39 @@ static ADDRESS_MAP_START( combascb_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)				/* ROM */
 ADDRESS_MAP_END
 
+static WRITE8_HANDLER( combascb_msm_w )
+{
+	memory_set_bankptr(2, memory_region(REGION_CPU2) + 0x8000 + (data & 0x80 ? 0x4000 : 0));
+
+	MSM5205_reset_w(0, data & 0x10);
+	MSM5205_data_w(0, data & 0x0f);
+}
+
+static WRITE8_HANDLER( combascb_sound_irq_ack_w )
+{
+	cpunum_set_input_line(1, 0, CLEAR_LINE);
+}
+
+static ADDRESS_MAP_START( combascb_readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
+	AM_RANGE(0x8000, 0x87ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x9000, 0x9000) AM_READ(YM2203_status_port_0_r)
+	AM_RANGE(0x9001, 0x9001) AM_READ(YM2203_read_port_0_r)
+	AM_RANGE(0x9008, 0x9008) AM_READ(YM2203_status_port_0_r)	/* ??? */
+	AM_RANGE(0x9009, 0x9009) AM_READ(YM2203_read_port_0_r)	/* ??? */
+	AM_RANGE(0xa000, 0xa000) AM_READ(soundlatch_r)
+	AM_RANGE(0xc000, 0xffff) AM_READ(MRA8_BANK2)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( combascb_writemem_sound, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
+	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x9000, 0x9000) AM_WRITE(YM2203_control_port_0_w)
+	AM_RANGE(0x9001, 0x9001) AM_WRITE(YM2203_write_port_0_w)
+	AM_RANGE(0x9800, 0x9800) AM_WRITE(combascb_msm_w)
+	AM_RANGE(0xa800, 0xa800) AM_WRITE(combascb_sound_irq_ack_w)
+	AM_RANGE(0xc000, 0xffff) AM_WRITE(MWA8_ROM)
+ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( combasc_readmem_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)					/* ROM */
@@ -618,6 +649,22 @@ static struct upd7759_interface upd7759_interface =
 	0
 };
 
+static struct YM2203interface combascb_ym2203_interface =
+{
+	0
+};
+
+static void combascb_msm_vck(int num)
+{
+	cpunum_set_input_line(1, 0, ASSERT_LINE);
+}
+
+static struct MSM5205interface combascb_msm5205_interface =
+{
+	combascb_msm_vck,
+	MSM5205_S96_4B
+};
+
 
 
 /* combat school (original) */
@@ -670,9 +717,9 @@ static MACHINE_DRIVER_START( combascb )
 	MDRV_CPU_PROGRAM_MAP(combascb_readmem,combascb_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
-	MDRV_CPU_ADD(Z80,3579545)	/* 3.579545 MHz */
+	MDRV_CPU_ADD(Z80,3000000)	/* 3 MHz? */
 	/* audio CPU */
-	MDRV_CPU_PROGRAM_MAP(combasc_readmem_sound,combasc_writemem_sound) /* FAKE */
+	MDRV_CPU_PROGRAM_MAP(combascb_readmem_sound,combascb_writemem_sound)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -692,15 +739,15 @@ static MACHINE_DRIVER_START( combascb )
 	MDRV_VIDEO_START(combascb)
 	MDRV_VIDEO_UPDATE(combascb)
 
-	/* We are using the original sound subsystem */
+	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(YM2203, 3000000)
-	MDRV_SOUND_CONFIG(ym2203_interface)
+	MDRV_SOUND_CONFIG(combascb_ym2203_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.20)
 
-	MDRV_SOUND_ADD(UPD7759, UPD7759_STANDARD_CLOCK)
-	MDRV_SOUND_CONFIG(upd7759_interface)
+	MDRV_SOUND_ADD(MSM5205, 384000)
+	MDRV_SOUND_CONFIG(combascb_msm5205_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.70)
 MACHINE_DRIVER_END
 
@@ -818,7 +865,7 @@ ROM_START( bootcamp )
 	ROM_LOAD( "611g04.rom",  0x00000, 0x20000, CRC(2987e158) SHA1(87c5129161d3be29a339083349807e60b625c3f7) )
 ROM_END
 
-ROM_START( combascb )
+ROM_START( combatscb )
 	ROM_REGION( 0x40000, REGION_CPU1, 0 ) /* 6809 code */
 	ROM_LOAD( "combat.002",	 0x30000, 0x08000, CRC(0996755d) SHA1(bb6bbbf7ab3b5fab5e1c6cebc7b3f0d720493c3b) )
 	ROM_CONTINUE(            0x08000, 0x08000 )
@@ -828,7 +875,6 @@ ROM_START( combascb )
 
 	ROM_REGION( 0x10000 , REGION_CPU2, 0 ) /* sound CPU */
 	ROM_LOAD( "combat.001",  0x00000, 0x10000, CRC(61456b3b) SHA1(320db628283dd1bec465e95020d1a1158e6d6ae4) )
-	ROM_LOAD( "611g03.rom",  0x00000, 0x08000, CRC(2a544db5) SHA1(94a97c3c54bf13ccc665aa5057ac6b1d700fae2d) ) /* FAKE - from Konami set! */
 
 	ROM_REGION( 0x80000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT )
 	ROM_LOAD( "combat.006",  0x00000, 0x10000, CRC(8dc29a1f) SHA1(564dd7c6acff34db93b8e300dda563f5f38ba159) ) /* tiles, bank 0 */
@@ -853,9 +899,6 @@ ROM_START( combascb )
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	ROM_LOAD( "prom.d10",    0x0000, 0x0100, CRC(265f4c97) SHA1(76f1b75a593d3d77ef6173a1948f842d5b27d418) ) /* sprites lookup table */
 	ROM_LOAD( "prom.c11",    0x0100, 0x0100, CRC(a7a5c0b4) SHA1(48bfc3af40b869599a988ebb3ed758141bcfd4fc) ) /* priority? */
-
-	ROM_REGION( 0x20000, REGION_SOUND1, 0 )	/* uPD7759 data */
-	ROM_LOAD( "611g04.rom",  0x00000, 0x20000, CRC(2987e158) SHA1(87c5129161d3be29a339083349807e60b625c3f7) )	/* FAKE - from Konami set! */
 ROM_END
 
 
@@ -881,6 +924,8 @@ static DRIVER_INIT( combasc )
 static DRIVER_INIT( combascb )
 {
 	combasc_init_common();
+
+	memory_set_bankptr(2, memory_region(REGION_CPU2) + 0x8000);
 }
 
 
@@ -889,4 +934,4 @@ GAME( 1988, combatsc, 0,        combasc,  combasc,  combasc,  ROT0, "Konami", "C
 GAME( 1987, combatsct, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (trackball)", 0 )
 GAME( 1987, combatscj, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (Japan trackball)", 0 )
 GAME( 1987, bootcamp, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Boot Camp (set 1)", 0 )
-GAME( 1988, combascb, combatsc, combascb, combascb, combascb, ROT0, "bootleg", "Combat School (bootleg)", GAME_IMPERFECT_COLORS )
+GAME( 1988, combatscb, combatsc, combascb, combascb, combascb, ROT0, "bootleg", "Combat School (bootleg)", GAME_IMPERFECT_COLORS )

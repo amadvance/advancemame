@@ -1905,7 +1905,7 @@ ROM_START( roadblstc )
 ROM_END
 
 
-ROM_START( roadblcg )
+ROM_START( roadblstcg )
 	ROM_REGION( 0x88000, REGION_CPU1, 0 )	/* 8.5*64k for 68000 code & slapstic ROM */
 	ATARISY1_BIOS( ATARISY1_BIOS_LOAD )
 	ROM_LOAD16_BYTE( "136048-1235.7p",  0x010000, 0x008000, CRC(58b2998f) SHA1(7e9f4ca2b15cf60c61e0615f214f9fcc518cb194) )
@@ -1922,9 +1922,8 @@ ROM_START( roadblcg )
 	ROM_LOAD16_BYTE( "136048-2148.8k",  0x080001, 0x004000, CRC(d9ac8966) SHA1(7d056c1eb8184b4261c5713b0d5799b2fd8bde2a) )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for 6502 code */
-	ROM_LOAD( "136048-1149.14e", 0x4000, 0x4000, CRC(2e54f95e) SHA1(5056ddec3c88384ada1d2ee9b1532b9ba9f34e08) )
-	ROM_LOAD( "136048-1169.1516e", 0x8000, 0x4000, CRC(ee318052) SHA1(f66ff39499697b7439dc62567e727fec769c1505) )
-	ROM_LOAD( "136048-1170.17e", 0xc000, 0x4000, CRC(75dfec33) SHA1(3092348b98419bb23181d21406733d5d21cd3d82) )
+	ROM_LOAD( "136048-1149.c8",  0x4000, 0x4000, CRC(2e54f95e) SHA1(5056ddec3c88384ada1d2ee9b1532b9ba9f34e08) )
+	ROM_LOAD( "136048-1150.d7", 0x8000, 0x8000, CRC(e89e7fc8) SHA1(d944bc27de2f2f675680c62d999cacf84a08fd4b) )
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
 	ATARISY1_ALPHA( ATARISY1_BIOS_LOAD )
@@ -2205,7 +2204,7 @@ GAMEB( 1987, roadblst2, roadblst, atarisy1, atarisy1, roadblst, roadb110, ROT0, 
 GAMEB( 1987, roadblstg1, roadblst, atarisy1, atarisy1, roadblst, roadb109, ROT0, "Atari Games", "Road Blasters (upright, German, rev 1)", 0 )
 GAMEB( 1987, roadblst1, roadblst, atarisy1, atarisy1, roadblst, roadb109, ROT0, "Atari Games", "Road Blasters (upright, rev 1)", 0 )
 GAMEB( 1987, roadblstc, roadblst, atarisy1, atarisy1, roadblst, roadb110, ROT0, "Atari Games", "Road Blasters (cockpit, rev 2)", 0 )
-GAMEB( 1987, roadblcg, roadblst, atarisy1, atarisy1, roadblst, roadb109, ROT0, "Atari Games", "Road Blasters (cockpit, German, rev 1)", GAME_IMPERFECT_GRAPHICS )
+GAMEB( 1987, roadblstcg, roadblst, atarisy1, atarisy1, roadblst, roadb109, ROT0, "Atari Games", "Road Blasters (cockpit, German, rev 1)", GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1987, roadblstc1, roadblst, atarisy1, atarisy1, roadblst, roadb109, ROT0, "Atari Games", "Road Blasters (cockpit, rev 1)", GAME_IMPERFECT_GRAPHICS )
 
 GAMEB( 1986, reliefs1, atarisy1, atarisy1, atarisy1, reliefs1, reliefs1, ROT0, "Atari Games", "Relief Pitcher (System 1, prototype)", 0 )

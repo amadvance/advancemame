@@ -304,7 +304,7 @@ WRITE8_HANDLER( combasc_vreg_w )
 WRITE8_HANDLER( combascb_sh_irqtrigger_w )
 {
 	soundlatch_w(offset,data);
-	cpunum_set_input_line_and_vector(1,0,HOLD_LINE,0xff);
+	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
 READ8_HANDLER( combascb_io_r )

@@ -206,8 +206,8 @@ const game_driver * const drivers[] =
 	DRIVER( fantazia )	/* bootleg */
 	DRIVER( moonqsr )	/* (c) 1980 Nichibutsu */
 	DRIVER( mshuttle )	/* (c) 1981 Nichibutsu */
-	DRIVER( mshuttlj )	/* (c) 1981 Nichibutsu */
-	DRIVER( mshutlj2 )	/* (c) 1981 Nichibutsu */
+	DRIVER( mshuttlej )	/* (c) 1981 Nichibutsu */
+	DRIVER( mshuttlej2 )	/* (c) 1981 Nichibutsu */
 	DRIVER( moonal2 )	/* Nichibutsu */
 	DRIVER( moonal2b )	/* Nichibutsu */
 	DRIVER( supergx )	/* ? */
@@ -746,7 +746,7 @@ const game_driver * const drivers[] =
 	DRIVER( finallap )	/* 87.12 Final Lap */
 	DRIVER( finallapd )	/* 87.12 Final Lap */
 	DRIVER( finallapc )	/* 87.12 Final Lap */
-	DRIVER( finlapjc )	/* 87.12 Final Lap */
+	DRIVER( finallapjc )	/* 87.12 Final Lap */
 	DRIVER( finallapjb )	/* 87.12 Final Lap */
 	DRIVER( assault )	/* (c) 1988 */
 	DRIVER( assaultj )	/* (c) 1988 (Japan) */
@@ -913,7 +913,7 @@ const game_driver * const drivers[] =
 	/* Universal games */
 	DRIVER( cosmicg )	/* 7907 (c) 1979 */
 	DRIVER( cosmica )	/* 7910 (c) [1979] */
-	DRIVER( cosmica2 )	/* 7910 (c) 1979 */
+	DRIVER( cosmica2a )	/* 7910 (c) 1979 */
 	DRIVER( panic )		/* (c) 1980 */
 	DRIVER( panic2 )	/* (c) 1980 */
 	DRIVER( panic3 )	/* (c) 1980 */
@@ -1486,8 +1486,8 @@ const game_driver * const drivers[] =
 
 	DRIVER( vigilant )	/* (c) 1988 (World) */
 	DRIVER( vigilantbl )	/* (c) 1988 (World) */
-	DRIVER( vigilntu )	/* (c) 1988 (US) */
-	DRIVER( vigilntj )	/* (c) 1988 (Japan) */
+	DRIVER( vigilanto )	/* (c) 1988 (US) */
+	DRIVER( vigilantd )	/* (c) 1988 (Japan) */
 	DRIVER( kikcubic )	/* (c) 1988 (Japan) */
 	DRIVER( kikcubicb )	/* bootleg */
 	DRIVER( buccanrs )	/* (c) 1989 Duintronic */
@@ -2045,7 +2045,7 @@ const game_driver * const drivers[] =
 	DRIVER( thundfoxj )	/* C28 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( cameltry )	/* C38 (c) 1989 Taito America Corporation (US) */
 	DRIVER( cameltryu )	/* C38 (c) 1989 Taito America Corporation (US) */
-	DRIVER( camltrua )	/* C38 (c) 1989 Taito America Corporation (US) */
+	DRIVER( cameltryau )	/* C38 (c) 1989 Taito America Corporation (US) */
 	DRIVER( cameltryj )	/* C38 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( qtorimon )	/* C41 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( liquidk )	/* C49 (c) 1990 Taito Corporation Japan (World) */
@@ -2217,12 +2217,12 @@ const game_driver * const drivers[] =
 	DRIVER( perfrman )	/* (c) 1985 Data East Corporation (Japan) */
 	DRIVER( perfrmanu )	/* (c) 1985 Data East USA (US) */
 	DRIVER( tigerh )	/* A47 (c) 1985 Taito America  Corporation   GX-551 [not a Konami board!] */
-	DRIVER( tigerh2 )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */
+	DRIVER( tigerhb1 )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */
 	DRIVER( tigerhj )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */
 	DRIVER( tigerhb3 )	/* bootleg but (c) 1985 Taito Corporation */
 	DRIVER( tigerhb2 )	/* bootleg but (c) 1985 Taito Corporation */
 	DRIVER( slapfigh )	/* TP-??? */
-	DRIVER( slapfiga )	/* TP-??? */
+	DRIVER( slapfigha )	/* TP-??? */
 	DRIVER( slapfighb1 )	/* bootleg but (c) 1986 Taito Corporation */
 	DRIVER( slapfighb2 )	/* bootleg but (c) 1986 Taito Corporation */
 	DRIVER( slapfighb3 )	/* bootleg */
@@ -2230,7 +2230,7 @@ const game_driver * const drivers[] =
 	DRIVER( grdian )	/* A68 (c) 1986 Taito Corporation */
 	DRIVER( getstarj )	/* A68 (c) 1986 Taito Corporation */
 	DRIVER( getstarb2 )	/* GX-006 bootleg but (c) 1986 Taito Corporation */
-	DRIVER( gtstarba )	/* GX-006 bootleg but (c) 1986 Taito Corporation */
+	DRIVER( getstarb1 )	/* GX-006 bootleg but (c) 1986 Taito Corporation */
 	DRIVER( mjsister )	/* (c) 1986 Toaplan */
 
 	DRIVER( fshark )	/* TP-007 (c) 1987 Taito Corporation (World) */
@@ -2415,7 +2415,7 @@ const game_driver * const drivers[] =
 	DRIVER( mazinger )	/* (c) 1994 Banpresto (country is in EEPROM) */
 	DRIVER( donpachi )	/* (c) 1995 Atlus/Cave */
 	DRIVER( donpachij )	/* (c) 1995 Atlus/Cave */
-	DRIVER( donpachk )	/* (c) 1995 Atlus/Cave */
+	DRIVER( donpachikr )	/* (c) 1995 Atlus/Cave */
 	DRIVER( metmqstr )	/* (c) 1995 Banpresto / Pandorabox */
 	DRIVER( nmaster )	/* (c) 1995 Banpresto / Pandorabox */
 	DRIVER( sailormn )	/* (c) 1995 Banpresto (country is in EEPROM) */
@@ -2599,7 +2599,7 @@ const game_driver * const drivers[] =
 	DRIVER( srumbler2 )	/*  9/1986 (c) 1986 */
 	DRIVER( rushcrsh )	/*  9/1986 (c) 1986 */
 	DRIVER( lwings )	/* 11/1986 (c) 1986 */
-	DRIVER( lwings2 )	/* 11/1986 (c) 1986 */
+	DRIVER( lwingsa )	/* 11/1986 (c) 1986 */
 	DRIVER( fball )
 	DRIVER( lwingsj )	/* 11/1986 (c) 1986 */
 	DRIVER( sidearms )	/* 12/1986 (c) 1986 (World) */
@@ -2634,7 +2634,7 @@ const game_driver * const drivers[] =
 	DRIVER( tigeroad )	/* 11/1987 (c) 1987 + Romstar (US) */
 	DRIVER( tigeroadu )	/* 11/1987 (c) 1987 + Romstar (US) */
 	DRIVER( toramich )	/* 11/1987 (c) 1987 (Japan) */
-	DRIVER( tigerodb )	/* bootleg */
+	DRIVER( tigeroadb )	/* bootleg */
 	DRIVER( f1dream )	/*  4/1988 (c) 1988 + Romstar */
 	DRIVER( f1dreamb )	/* bootleg */
 	DRIVER( 1943kai )	/*  6/1988 (c) 1987 (Japan) */
@@ -2667,8 +2667,8 @@ const game_driver * const drivers[] =
 	DRIVER( daimakai )	/* 12/1988 (c) 1988 (Japan) */
 	DRIVER( strider )	/*  3/1989 (c) 1989 (not explicitly stated but should be US) */
 	DRIVER( striderua )	/*  3/1989 (c) 1989 (not explicitly stated but should be US) */
+	DRIVER( striderjr )	/*  3/1989 (c) 1989 */
 	DRIVER( striderj )	/*  3/1989 (c) 1989 */
-	DRIVER( stridrja )	/*  3/1989 (c) 1989 */
 	DRIVER( dynwar )	/*  4/1989 (c) 1989 (World) */
 	DRIVER( dynwarj )	/*  4/1989 (c) 1989 (Japan) */
 	DRIVER( willow )	/*  6/1989 (c) 1989 (US) */
@@ -3361,7 +3361,7 @@ const game_driver * const drivers[] =
 	DRIVER( tektagtuc1 )	/* Tekken Tag Tournament (TEG3/VER.C1) */
 	DRIVER( tektagtub )	/* Tekken Tag Tournament (TEG3/VER.B) */
 	DRIVER( tektagtjb )	/* Tekken Tag Tournament (TEG1/VER.B) */
-	DRIVER( tektagtc )	/* Tekken Tag Tournament (TEG1/VER.A) */
+	DRIVER( tektagtja3 )	/* Tekken Tag Tournament (TEG1/VER.A) */
 	DRIVER( ghlpanic )	/* Ghoul Panic (OB2/VER.A) */
 	DRIVER( pacapp2 )	/* Paca Paca Passion 2 (PKS1/VER.A) */
 	DRIVER( mrdrillr )	/* Mr. Driller (US, DRI3/VER.A2) */
@@ -4672,7 +4672,7 @@ const game_driver * const drivers[] =
 	DRIVER( shootoutj )	/* (c) 1985 Data East USA (Japan) */
 	DRIVER( shootoutb )	/* bootleg */
 	DRIVER( sidepckt )	/* (c) 1986 Data East Corporation */
-	DRIVER( sidepctj )	/* (c) 1986 Data East Corporation */
+	DRIVER( sidepcktj )	/* (c) 1986 Data East Corporation */
 	DRIVER( sidepcktb )	/* bootleg */
 	DRIVER( chanbara )
 	DRIVER( exprraid )	/* (c) 1986 Data East USA (US) */
@@ -4996,8 +4996,8 @@ const game_driver * const drivers[] =
 	DRIVER( megazone )	/* GX319 (c) 1983 */
 	DRIVER( megazonei )	/* GX319 (c) 1983 */
 	DRIVER( megazoneb )	/* GX319 (c) 1983 */
-	DRIVER( megazonb )	/* GX319 (c) 1983 + Kosuka */
-	DRIVER( megazonc )	/* GX319 (c) 1983 + Kosuka */
+	DRIVER( megazonej )	/* GX319 (c) 1983 + Kosuka */
+	DRIVER( megazoneh )	/* GX319 (c) 1983 + Kosuka */
 	DRIVER( megazonea )	/* GX319 (c) 1983 + Interlogic / Kosuka */
 	DRIVER( pandoras )	/* GX328 (c) 1984 + Interlogic */
 	DRIVER( gyruss )	/* GX347 (c) 1983 */
@@ -5027,7 +5027,7 @@ const game_driver * const drivers[] =
 	DRIVER( sbasketb )	/* GX405 (c) 1984 */
 	DRIVER( sbasketg )	/* GX405 (c) 1984 */
 	DRIVER( sbaskete )	/* GX405 (c) 1984 */
-	DRIVER( sbasketu )	/* GX405 (c) 1984 */
+	DRIVER( sbasketh )	/* GX405 (c) 1984 */
 	DRIVER( mikie )		/* GX469 (c) 1984 */
 	DRIVER( mikiej )	/* GX469 (c) 1984 */
 	DRIVER( mikiehs )	/* GX469 (c) 1984 */
@@ -5067,7 +5067,7 @@ const game_driver * const drivers[] =
 	DRIVER( combatsct )	/* GX611 (c) 1987 */
 	DRIVER( combatscj )	/* GX611 (c) 1987 (Japan) */
 	DRIVER( bootcamp )	/* GX611 (c) 1987 */
-	DRIVER( combascb )	/* bootleg */
+	DRIVER( combatscb )	/* bootleg */
 	DRIVER( rockrage )	/* GX620 (c) 1986 (World?) */
 	DRIVER( rockragea )	/* GX620 (c) 1986 (Prototype?) */
 	DRIVER( rockragej )	/* GX620 (c) 1986 (Japan) */
@@ -5629,7 +5629,7 @@ const game_driver * const drivers[] =
 	DRIVER( roadblstg1 )	/* 136048           (c) 1986, 1987 */
 	DRIVER( roadblst1 )	/* 136048           (c) 1986, 1987 */
 	DRIVER( roadblstc )	/* 136048           (c) 1986, 1987 */
-	DRIVER( roadblcg )	/* 136048           (c) 1986, 1987 */
+	DRIVER( roadblstcg )	/* 136048           (c) 1986, 1987 */
 	DRIVER( roadblstc1 )	/* 136048           (c) 1986, 1987 */
 
 	DRIVER( reliefs1 )
@@ -5874,7 +5874,7 @@ const game_driver * const drivers[] =
 	DRIVER( arcadecl )	/* (proto)          (c) 1992 */
 	DRIVER( sparkz )	/* (proto)          (c) 1992 */
 	DRIVER( motofren )	/* 136094           (c) 1992 */
-	DRIVER( motofrmd )	/* 136094           (c) 1992 */
+	DRIVER( motofrenmd )	/* 136094           (c) 1992 */
 	DRIVER( motofrenft )	/* 136094           (c) 1992 */
 	DRIVER( motofrenmf )	/* 136094           (c) 1992 */
 	DRIVER( spclords )	/* 136095           (c) 1992 */
@@ -6317,10 +6317,10 @@ const game_driver * const drivers[] =
 	DRIVER( champbasj )	/* (c) 1983 Alpha Denshi Co. */
 	DRIVER( champbasja )	/* (c) 1983 Alpha Denshi Co. */
 	DRIVER( champbb2 )	/* (c) 1983 Sega */
-	DRIVER( champb2a )	/* (c) 1983 ? */
+	DRIVER( tbasebal )	/* (c) 1983 ? */
 	DRIVER( exctsccr )	/* (c) 1983 Alpha Denshi Co. */
 	DRIVER( exctsccra )	/* (c) 1983 Alpha Denshi Co. */
-	DRIVER( exctsccb )	/* bootleg */
+	DRIVER( exctsccrb )	/* bootleg */
 	DRIVER( exctscc2 )	/* (c) 1984 Alpha Denshi Co. */
 	DRIVER( talbot )	/* Volt Electronics */
 	DRIVER( equites )	/* (c) 1984 Alpha Denshi Co. */
@@ -8449,7 +8449,7 @@ const game_driver * const drivers[] =
 	DRIVER( rotaryf )
 	DRIVER( sbugger )	/* (c) 1981 Game-A-Tron */
 	DRIVER( portrait )	/* (c) 1983 Olympia */
-	DRIVER( portrata )	/* (c) 1983 Olympia */
+	DRIVER( portraita )	/* (c) 1983 Olympia */
 	DRIVER( enigma2 )	/* (c) 1981 Game Plan (Zilec Electronics license) */
 	DRIVER( enigma2a )	/* (c) 1984 Zilec Electronics (bootleg?) */
 	DRIVER( ltcasino )	/* (c) 1982 Digital Controls Inc */
