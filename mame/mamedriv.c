@@ -4971,6 +4971,7 @@ const game_driver * const drivers[] =
 	DRIVER( finalizr )	/* GX523 (c) 1985 */
 	DRIVER( finalizb )	/* bootleg */
 	DRIVER( ironhors )	/* GX560 (c) 1986 */
+	DRIVER( ironhorsh )	/* GX560 (c) 1986 */
 	DRIVER( dairesya )	/* GX560 (c) 1986 (Japan) */
 	DRIVER( farwest )
 	DRIVER( jackal )	/* GX631 (c) 1986 (World) */
