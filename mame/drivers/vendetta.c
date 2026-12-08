@@ -608,7 +608,7 @@ MACHINE_DRIVER_END
 
 ROM_START( vendetta )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
-	ROM_LOAD( "081t01", 0x10000, 0x38000, CRC(e76267f5) SHA1(efef6c2edb4c181374661f358dad09123741b63d) )
+	ROM_LOAD( "081t01.17c", 0x10000, 0x38000, CRC(e76267f5) SHA1(efef6c2edb4c181374661f358dad09123741b63d) )
 	ROM_CONTINUE(		0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -628,9 +628,9 @@ ROM_START( vendetta )
 	ROM_LOAD( "081a03", 0x000000, 0x100000, CRC(14b6baea) SHA1(fe15ee57f19f5acaad6c1642d51f390046a7468a) )
 ROM_END
 
-ROM_START( vendetao )
+ROM_START( vendettar )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
-	ROM_LOAD( "081r01", 0x10000, 0x38000, CRC(84796281) SHA1(e4330c6eaa17adda5b4bd3eb824388c89fb07918) )
+	ROM_LOAD( "081r01.17c", 0x10000, 0x38000, CRC(84796281) SHA1(e4330c6eaa17adda5b4bd3eb824388c89fb07918) )
 	ROM_CONTINUE(		0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -650,9 +650,9 @@ ROM_START( vendetao )
 	ROM_LOAD( "081a03", 0x000000, 0x100000, CRC(14b6baea) SHA1(fe15ee57f19f5acaad6c1642d51f390046a7468a) )
 ROM_END
 
-ROM_START( vendet2p )
+ROM_START( vendetta2pw )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
-	ROM_LOAD( "081w01", 0x10000, 0x38000, CRC(cee57132) SHA1(8b6413877e127511daa76278910c2ee3247d613a) )
+	ROM_LOAD( "081w01.17c", 0x10000, 0x38000, CRC(cee57132) SHA1(8b6413877e127511daa76278910c2ee3247d613a) )
 	ROM_CONTINUE(		0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -672,9 +672,9 @@ ROM_START( vendet2p )
 	ROM_LOAD( "081a03", 0x000000, 0x100000, CRC(14b6baea) SHA1(fe15ee57f19f5acaad6c1642d51f390046a7468a) )
 ROM_END
 
-ROM_START( vendetas )
+ROM_START( vendetta2pu )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
-	ROM_LOAD( "081u01", 0x10000, 0x38000, CRC(b4d9ade5) SHA1(fbd543738cb0b68c80ff05eed7849b608de03395) )
+	ROM_LOAD( "081u01.17c", 0x10000, 0x38000, CRC(b4d9ade5) SHA1(fbd543738cb0b68c80ff05eed7849b608de03395) )
 	ROM_CONTINUE(		0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -694,9 +694,9 @@ ROM_START( vendetas )
 	ROM_LOAD( "081a03", 0x000000, 0x100000, CRC(14b6baea) SHA1(fe15ee57f19f5acaad6c1642d51f390046a7468a) )
 ROM_END
 
-ROM_START( vendtaso )
+ROM_START( vendetta2pd )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
-	ROM_LOAD( "081d01", 0x10000, 0x38000, CRC(335da495) SHA1(ea74680eb898aeecf9f1eec95f151bcf66e6b6cb) )
+	ROM_LOAD( "081d01.17c", 0x10000, 0x38000, CRC(335da495) SHA1(ea74680eb898aeecf9f1eec95f151bcf66e6b6cb) )
 	ROM_CONTINUE(		0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -716,9 +716,9 @@ ROM_START( vendtaso )
 	ROM_LOAD( "081a03", 0x000000, 0x100000, CRC(14b6baea) SHA1(fe15ee57f19f5acaad6c1642d51f390046a7468a) )
 ROM_END
 
-ROM_START( vendettj )
+ROM_START( vendetta2pp )
 	ROM_REGION( 0x49000, REGION_CPU1, 0 ) /* code + banked roms + banked ram */
-	ROM_LOAD( "081p01", 0x10000, 0x38000, CRC(5fe30242) SHA1(2ea98e66637fa2ad60044b1a2b0dd158a82403a2) )
+	ROM_LOAD( "081p01.17c", 0x10000, 0x38000, CRC(5fe30242) SHA1(2ea98e66637fa2ad60044b1a2b0dd158a82403a2) )
 	ROM_CONTINUE(		0x08000, 0x08000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* 64k for the sound CPU */
@@ -825,11 +825,11 @@ static DRIVER_INIT( esckids )
 
 
 
-GAME( 1991, vendetta, 0,        vendetta, vendet4p, vendetta, ROT0, "Konami", "Vendetta (World 4 Players ver. T)", 0 )
-GAME( 1991, vendetao, vendetta, vendetta, vendet4p, vendetta, ROT0, "Konami", "Vendetta (World 4 Players ver. R)", 0 )
-GAME( 1991, vendet2p, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Vendetta (World 2 Players ver. W)", 0 )
-GAME( 1991, vendetas, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Vendetta (Asia 2 Players ver. U)", 0 )
-GAME( 1991, vendtaso, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Vendetta (Asia 2 Players ver. D)", 0 )
-GAME( 1991, vendettj, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Crime Fighters 2 (Japan 2 Players ver. P)", 0 )
+GAME( 1991, vendetta, 0,        vendetta, vendet4p, vendetta, ROT0, "Konami", "Vendetta (World, 4 Players, ver. T)", 0 )
+GAME( 1991, vendettar, vendetta, vendetta, vendet4p, vendetta, ROT0, "Konami", "Vendetta (US, 4 Players, ver. R)", 0 )
+GAME( 1991, vendetta2pw, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Vendetta (World, 2 Players, ver. W)", 0 )
+GAME( 1991, vendetta2pu, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Vendetta (Asia, 2 Players, ver. U)", 0 )
+GAME( 1991, vendetta2pd, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Vendetta (Asia, 2 Players, ver. D)", 0 )
+GAME( 1991, vendetta2pp, vendetta, vendetta, vendetta, vendetta, ROT0, "Konami", "Crime Fighters 2 (Japan, 2 Players, ver. P)", 0 )
 GAME( 1991, esckids,  0,        esckids,  esckids,  esckids,  ROT0, "Konami", "Escape Kids (Asia, 4 Players)", 0 )
 GAME( 1991, esckidsj, esckids,  esckids,  esckidsj, esckids,  ROT0, "Konami", "Escape Kids (Japan, 2 Players)", 0 )
