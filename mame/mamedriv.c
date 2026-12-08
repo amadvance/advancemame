@@ -7213,7 +7213,8 @@ const game_driver * const drivers[] =
 	DRIVER( airbustr )	/* (c) 1990 Kaneko + Namco */
 	DRIVER( airbustj )	/* (c) 1990 Kaneko + Namco (Japan) */
 	DRIVER( galpanic )	/* (c) 1990 Kaneko */
-	DRIVER( galpanib )	/* (c) 1990 Kaneko */
+	DRIVER( galpanica )	/* (c) 1990 Kaneko */
+	DRIVER( galpanicb )	/* (c) 1990 Kaneko */
 	DRIVER( galsnew )	/* (c) 1990 Kaneko */
 	DRIVER( galpani2 )	/* (c) 1993 Kaneko */
 	DRIVER( galpani2t )	/* (c) 1993 Kaneko */

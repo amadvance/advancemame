@@ -4722,6 +4722,29 @@
 :galpani4:00000000:0600BAC9:0000000A:FFFFFFFF:Infinite Lives PL1
 :galpani4:00000000:0600BB9D:0000000A:FFFFFFFF:Infinite Lives PL2
 
+; [ Gals Panic (unprotected, ver. 2.0) ]
+:galpanic:00000000:53D064:00000009:FFFFFFFF:Infinite Credits
+:galpanic:00000000:53E7E7:0000003B:FFFFFFFF:Infinite Time
+:galpanic:00000000:53E78D:00000014:FFFFFFFF:Infinite Energy
+:galpanic:00010000:53E793:0000001C:FFFFFFFF:Infinite Energy (2/2)
+:galpanic:00000001:53C0CD:00000064:FFFFFFFF:Finish round with 100% Now!
+:galpanic:00010001:53C0CF:00000000:FFFFFFFF:Finish round with 100% Now! (2/2)
+:galpanic:00000000:53E7D4:00000006:FFFFFFFF:Infinite Lives PL1
+:galpanic:00000000:53E7D5:00000006:FFFFFFFF:Infinite Lives PL2
+:galpanic:60000000:000000:00000000:00000000:[ Use these cheats when the      ]
+:galpanic:60000000:000000:00000000:00000000:[ silhouette is displayed.       ]
+:galpanic:00000001:53E7DD:00000002:FFFFFFFF:Last sub-level  (naked girl)
+:galpanic:00000000:53D535:00000001:FFFFFFFF:Challenge stage (special)
+
+; [ Gals Panic (ULA protected, set 1) ]
+:galpanicb:00000000:53E647:0000003B:FFFFFFFF:Infinite Time
+:galpanicb:00000000:53E5ED:00000014:FFFFFFFF:Infinite Energy
+:galpanicb:00010000:53E5F3:0000001C:FFFFFFFF:Infinite Energy (2/2)
+:galpanicb:00000001:53E733:00000064:FFFFFFFF:Finish round with 100% Now!
+:galpanicb:00010001:53E735:00000000:FFFFFFFF:Finish round with 100% Now! (2/2)
+:galpanicb:00000000:53E634:00000063:FFFFFFFF:Infinite Lives PL1
+:galpanicb:00000000:53E635:00000063:FFFFFFFF:Infinite Lives PL2
+
 ; [ Gals Panic S - Extra Edition (Europe, revision 1) ]
 :galpanis:00000000:6014F2D:00000099:FFFFFFFF:Infinite Time
 :galpanis:60000000:0000000:00000000:00000000:[ These Cheats are for the One Player game       ]
@@ -57205,29 +57228,6 @@
 :galpania:60000000:000000:00000000:00000000:[ Use these cheats when the      ]
 :galpania:60000000:000000:00000000:00000000:[ silhouette is displayed.       ]
 :galpania:00000001:C8266B:00000002:FFFFFFFF:Last sub-level  (naked girl)
-
-; [ Gals Panic (set 2) ]
-:galpanib:00000000:53E647:0000003B:FFFFFFFF:Infinite Time
-:galpanib:00000000:53E5ED:00000014:FFFFFFFF:Infinite Energy
-:galpanib:00010000:53E5F3:0000001C:FFFFFFFF:Infinite Energy (2/2)
-:galpanib:00000001:53E733:00000064:FFFFFFFF:Finish round with 100% Now!
-:galpanib:00010001:53E735:00000000:FFFFFFFF:Finish round with 100% Now! (2/2)
-:galpanib:00000000:53E634:00000063:FFFFFFFF:Infinite Lives PL1
-:galpanib:00000000:53E635:00000063:FFFFFFFF:Infinite Lives PL2
-
-; [ Gals Panic (set 1) ]
-:galpanic:00000000:53D064:00000009:FFFFFFFF:Infinite Credits
-:galpanic:00000000:53E7E7:0000003B:FFFFFFFF:Infinite Time
-:galpanic:00000000:53E78D:00000014:FFFFFFFF:Infinite Energy
-:galpanic:00010000:53E793:0000001C:FFFFFFFF:Infinite Energy (2/2)
-:galpanic:00000001:53C0CD:00000064:FFFFFFFF:Finish round with 100% Now!
-:galpanic:00010001:53C0CF:00000000:FFFFFFFF:Finish round with 100% Now! (2/2)
-:galpanic:00000000:53E7D4:00000006:FFFFFFFF:Infinite Lives PL1
-:galpanic:00000000:53E7D5:00000006:FFFFFFFF:Infinite Lives PL2
-:galpanic:60000000:000000:00000000:00000000:[ Use these cheats when the      ]
-:galpanic:60000000:000000:00000000:00000000:[ silhouette is displayed.       ]
-:galpanic:00000001:53E7DD:00000002:FFFFFFFF:Last sub-level  (naked girl)
-:galpanic:00000000:53D535:00000001:FFFFFFFF:Challenge stage (special)
 
 ; [ Gals Pinball ]
 :galspnbl:00000000:700039:00000009:FFFFFFFF:Infinite Credits
@@ -203908,7 +203908,7 @@
 ;galaga3=galaga3a=galaga3m=gaplus=gaplusa=gapluso
 ;galaga=galagamk=galagamw=galagao=gallag=gatsbee
 ;galivan=galivan2=galivan3
-;galpania~galpanib~galpanic
+;galpania~galpanicb~galpanic~galpanica
 ;galpans2=galpans2j=panicstr
 ;galspnbl~hotpinbl
 ;galxwars2=galxwars=galxwarst=starw
