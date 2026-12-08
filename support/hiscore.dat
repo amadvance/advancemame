@@ -1570,6 +1570,7 @@ forcebrk: ;******Force Break (Japan)
 
 ;******twin brats
 twinbrat:
+twinbratb:
 0:11200e:3c:00:20
 
 ;******twins
