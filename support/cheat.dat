@@ -183661,95 +183661,95 @@
 :thunderxj:00110000:4A39:00000314:FFFFFFFF:Napalm
 :thunderxj:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Thunder Fox (Japan) ]
-:thndfoxj:00000000:303B6D:00000009:FFFFFFFF:Infinite Credits
-:thndfoxj:00000000:301223:000000E7:FFFFFFFF:Infinite Time:Turn this OFF at the end of each level
-:thndfoxj:00010000:301222:00000003:FFFFFFFF:Infinite Time (2/2)
-:thndfoxj:00000000:303C72:00000007:FFFFFFFF:Infinite Lives PL1
-:thndfoxj:00000000:303C73:0000000C:FFFFFFFF:Infinite Energy PL1
-:thndfoxj:00000000:30002D:00000003:FFFFFFFF:Invincibility PL1
-:thndfoxj:00000000:303C6F:00000063:FFFFFFFF:Infinite Ammo PL1
-:thndfoxj:00000000:300037:00000000:FFFFFFFF:Always have No Vehicle PL1
-:thndfoxj:00000000:300037:0000000D:FFFFFFFF:Always have a Gyro-Copter PL1
-:thndfoxj:00000000:300037:0000000A:FFFFFFFF:Always have a Jet-Ski PL1
-:thndfoxj:00000001:300037:00000000:FFFFFFFF:Lose any Vehicle Now! PL1
-:thndfoxj:00000001:300037:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL1
-:thndfoxj:00000001:300037:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL1
-:thndfoxj:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
-:thndfoxj:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
-:thndfoxj:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
-:thndfoxj:00000000:303C6E:00000000:FFFFFFFF:Start with NO weapon PL1
-:thndfoxj:00000000:303C6E:00000004:FFFFFFFF:Start with Bayonet PL1
-:thndfoxj:00000000:303C6E:00000006:FFFFFFFF:Start with Revolver PL1
-:thndfoxj:00000000:303C6E:00000005:FFFFFFFF:Start with Machine Gun PL1
-:thndfoxj:00000000:303C6E:00000002:FFFFFFFF:Start with Flamethrower PL1
-:thndfoxj:00000000:303C6E:00000003:FFFFFFFF:Start with Grenades PL1
-:thndfoxj:00000000:303C6E:00000001:FFFFFFFF:Start with Rocket Launcher PL1
-:thndfoxj:00000000:303C84:00000007:FFFFFFFF:Infinite Lives PL2
-:thndfoxj:00000000:303C85:0000000C:FFFFFFFF:Infinite Energy PL2
-:thndfoxj:00000000:30006D:00000003:FFFFFFFF:Invincibility PL2
-:thndfoxj:00000000:303C81:00000063:FFFFFFFF:Infinite Ammo PL2
-:thndfoxj:00000000:300077:00000000:FFFFFFFF:Always have No Vehicle PL2
-:thndfoxj:00000000:300077:0000000D:FFFFFFFF:Always have a Gyro-Copter PL2
-:thndfoxj:00000000:300077:0000000A:FFFFFFFF:Always have a Jet-Ski PL2
-:thndfoxj:00000001:300077:00000000:FFFFFFFF:Lose any Vehicle Now! PL2
-:thndfoxj:00000001:300077:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL2
-:thndfoxj:00000001:300077:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL2
-:thndfoxj:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
-:thndfoxj:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
-:thndfoxj:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
-:thndfoxj:00000000:303C80:00000000:FFFFFFFF:Start with NO weapon PL2
-:thndfoxj:00000000:303C80:00000004:FFFFFFFF:Start with Bayonet PL2
-:thndfoxj:00000000:303C80:00000006:FFFFFFFF:Start with Revolver PL2
-:thndfoxj:00000000:303C80:00000005:FFFFFFFF:Start with Machine Gun PL2
-:thndfoxj:00000000:303C80:00000002:FFFFFFFF:Start with Flamethrower PL2
-:thndfoxj:00000000:303C80:00000003:FFFFFFFF:Start with Grenades PL2
-:thndfoxj:00000000:303C80:00000001:FFFFFFFF:Start with Rocket Launcher PL2
+; [ Thunder Fox (Japan, rev 1) ]
+:thundfoxj:00000000:303B6D:00000009:FFFFFFFF:Infinite Credits
+:thundfoxj:00000000:301223:000000E7:FFFFFFFF:Infinite Time:Turn this OFF at the end of each level
+:thundfoxj:00010000:301222:00000003:FFFFFFFF:Infinite Time (2/2)
+:thundfoxj:00000000:303C72:00000007:FFFFFFFF:Infinite Lives PL1
+:thundfoxj:00000000:303C73:0000000C:FFFFFFFF:Infinite Energy PL1
+:thundfoxj:00000000:30002D:00000003:FFFFFFFF:Invincibility PL1
+:thundfoxj:00000000:303C6F:00000063:FFFFFFFF:Infinite Ammo PL1
+:thundfoxj:00000000:300037:00000000:FFFFFFFF:Always have No Vehicle PL1
+:thundfoxj:00000000:300037:0000000D:FFFFFFFF:Always have a Gyro-Copter PL1
+:thundfoxj:00000000:300037:0000000A:FFFFFFFF:Always have a Jet-Ski PL1
+:thundfoxj:00000001:300037:00000000:FFFFFFFF:Lose any Vehicle Now! PL1
+:thundfoxj:00000001:300037:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL1
+:thundfoxj:00000001:300037:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL1
+:thundfoxj:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
+:thundfoxj:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
+:thundfoxj:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
+:thundfoxj:00000000:303C6E:00000000:FFFFFFFF:Start with NO weapon PL1
+:thundfoxj:00000000:303C6E:00000004:FFFFFFFF:Start with Bayonet PL1
+:thundfoxj:00000000:303C6E:00000006:FFFFFFFF:Start with Revolver PL1
+:thundfoxj:00000000:303C6E:00000005:FFFFFFFF:Start with Machine Gun PL1
+:thundfoxj:00000000:303C6E:00000002:FFFFFFFF:Start with Flamethrower PL1
+:thundfoxj:00000000:303C6E:00000003:FFFFFFFF:Start with Grenades PL1
+:thundfoxj:00000000:303C6E:00000001:FFFFFFFF:Start with Rocket Launcher PL1
+:thundfoxj:00000000:303C84:00000007:FFFFFFFF:Infinite Lives PL2
+:thundfoxj:00000000:303C85:0000000C:FFFFFFFF:Infinite Energy PL2
+:thundfoxj:00000000:30006D:00000003:FFFFFFFF:Invincibility PL2
+:thundfoxj:00000000:303C81:00000063:FFFFFFFF:Infinite Ammo PL2
+:thundfoxj:00000000:300077:00000000:FFFFFFFF:Always have No Vehicle PL2
+:thundfoxj:00000000:300077:0000000D:FFFFFFFF:Always have a Gyro-Copter PL2
+:thundfoxj:00000000:300077:0000000A:FFFFFFFF:Always have a Jet-Ski PL2
+:thundfoxj:00000001:300077:00000000:FFFFFFFF:Lose any Vehicle Now! PL2
+:thundfoxj:00000001:300077:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL2
+:thundfoxj:00000001:300077:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL2
+:thundfoxj:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
+:thundfoxj:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
+:thundfoxj:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
+:thundfoxj:00000000:303C80:00000000:FFFFFFFF:Start with NO weapon PL2
+:thundfoxj:00000000:303C80:00000004:FFFFFFFF:Start with Bayonet PL2
+:thundfoxj:00000000:303C80:00000006:FFFFFFFF:Start with Revolver PL2
+:thundfoxj:00000000:303C80:00000005:FFFFFFFF:Start with Machine Gun PL2
+:thundfoxj:00000000:303C80:00000002:FFFFFFFF:Start with Flamethrower PL2
+:thundfoxj:00000000:303C80:00000003:FFFFFFFF:Start with Grenades PL2
+:thundfoxj:00000000:303C80:00000001:FFFFFFFF:Start with Rocket Launcher PL2
 
-; [ Thunder Fox (US) ]
-:thndfoxu:00000000:303B6D:00000009:FFFFFFFF:Infinite Credits
-:thndfoxu:00000000:301223:000000E7:FFFFFFFF:Infinite Time:Turn this OFF at the end of each level
-:thndfoxu:00010000:301222:00000003:FFFFFFFF:Infinite Time (2/2)
-:thndfoxu:00000000:303C72:00000007:FFFFFFFF:Infinite Lives PL1
-:thndfoxu:00000000:303C73:0000000C:FFFFFFFF:Infinite Energy PL1
-:thndfoxu:00000000:30002D:00000003:FFFFFFFF:Invincibility PL1
-:thndfoxu:00000000:303C6F:00000063:FFFFFFFF:Infinite Ammo PL1
-:thndfoxu:00000000:300037:00000000:FFFFFFFF:Always have No Vehicle PL1
-:thndfoxu:00000000:300037:0000000D:FFFFFFFF:Always have a Gyro-Copter PL1
-:thndfoxu:00000000:300037:0000000A:FFFFFFFF:Always have a Jet-Ski PL1
-:thndfoxu:00000001:300037:00000000:FFFFFFFF:Lose any Vehicle Now! PL1
-:thndfoxu:00000001:300037:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL1
-:thndfoxu:00000001:300037:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL1
-:thndfoxu:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
-:thndfoxu:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
-:thndfoxu:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
-:thndfoxu:00000000:303C6E:00000000:FFFFFFFF:Start with NO weapon PL1
-:thndfoxu:00000000:303C6E:00000004:FFFFFFFF:Start with Bayonet PL1
-:thndfoxu:00000000:303C6E:00000006:FFFFFFFF:Start with Revolver PL1
-:thndfoxu:00000000:303C6E:00000005:FFFFFFFF:Start with Machine Gun PL1
-:thndfoxu:00000000:303C6E:00000002:FFFFFFFF:Start with Flamethrower PL1
-:thndfoxu:00000000:303C6E:00000003:FFFFFFFF:Start with Grenades PL1
-:thndfoxu:00000000:303C6E:00000001:FFFFFFFF:Start with Rocket Launcher PL1
-:thndfoxu:00000000:303C84:00000007:FFFFFFFF:Infinite Lives PL2
-:thndfoxu:00000000:303C85:0000000C:FFFFFFFF:Infinite Energy PL2
-:thndfoxu:00000000:30006D:00000003:FFFFFFFF:Invincibility PL2
-:thndfoxu:00000000:303C81:00000063:FFFFFFFF:Infinite Ammo PL2
-:thndfoxu:00000000:300077:00000000:FFFFFFFF:Always have No Vehicle PL2
-:thndfoxu:00000000:300077:0000000D:FFFFFFFF:Always have a Gyro-Copter PL2
-:thndfoxu:00000000:300077:0000000A:FFFFFFFF:Always have a Jet-Ski PL2
-:thndfoxu:00000001:300077:00000000:FFFFFFFF:Lose any Vehicle Now! PL2
-:thndfoxu:00000001:300077:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL2
-:thndfoxu:00000001:300077:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL2
-:thndfoxu:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
-:thndfoxu:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
-:thndfoxu:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
-:thndfoxu:00000000:303C80:00000000:FFFFFFFF:Start with NO weapon PL2
-:thndfoxu:00000000:303C80:00000004:FFFFFFFF:Start with Bayonet PL2
-:thndfoxu:00000000:303C80:00000006:FFFFFFFF:Start with Revolver PL2
-:thndfoxu:00000000:303C80:00000005:FFFFFFFF:Start with Machine Gun PL2
-:thndfoxu:00000000:303C80:00000002:FFFFFFFF:Start with Flamethrower PL2
-:thndfoxu:00000000:303C80:00000003:FFFFFFFF:Start with Grenades PL2
-:thndfoxu:00000000:303C80:00000001:FFFFFFFF:Start with Rocket Launcher PL2
+; [ Thunder Fox (US, rev 1) ]
+:thundfoxu:00000000:303B6D:00000009:FFFFFFFF:Infinite Credits
+:thundfoxu:00000000:301223:000000E7:FFFFFFFF:Infinite Time:Turn this OFF at the end of each level
+:thundfoxu:00010000:301222:00000003:FFFFFFFF:Infinite Time (2/2)
+:thundfoxu:00000000:303C72:00000007:FFFFFFFF:Infinite Lives PL1
+:thundfoxu:00000000:303C73:0000000C:FFFFFFFF:Infinite Energy PL1
+:thundfoxu:00000000:30002D:00000003:FFFFFFFF:Invincibility PL1
+:thundfoxu:00000000:303C6F:00000063:FFFFFFFF:Infinite Ammo PL1
+:thundfoxu:00000000:300037:00000000:FFFFFFFF:Always have No Vehicle PL1
+:thundfoxu:00000000:300037:0000000D:FFFFFFFF:Always have a Gyro-Copter PL1
+:thundfoxu:00000000:300037:0000000A:FFFFFFFF:Always have a Jet-Ski PL1
+:thundfoxu:00000001:300037:00000000:FFFFFFFF:Lose any Vehicle Now! PL1
+:thundfoxu:00000001:300037:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL1
+:thundfoxu:00000001:300037:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL1
+:thundfoxu:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
+:thundfoxu:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
+:thundfoxu:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
+:thundfoxu:00000000:303C6E:00000000:FFFFFFFF:Start with NO weapon PL1
+:thundfoxu:00000000:303C6E:00000004:FFFFFFFF:Start with Bayonet PL1
+:thundfoxu:00000000:303C6E:00000006:FFFFFFFF:Start with Revolver PL1
+:thundfoxu:00000000:303C6E:00000005:FFFFFFFF:Start with Machine Gun PL1
+:thundfoxu:00000000:303C6E:00000002:FFFFFFFF:Start with Flamethrower PL1
+:thundfoxu:00000000:303C6E:00000003:FFFFFFFF:Start with Grenades PL1
+:thundfoxu:00000000:303C6E:00000001:FFFFFFFF:Start with Rocket Launcher PL1
+:thundfoxu:00000000:303C84:00000007:FFFFFFFF:Infinite Lives PL2
+:thundfoxu:00000000:303C85:0000000C:FFFFFFFF:Infinite Energy PL2
+:thundfoxu:00000000:30006D:00000003:FFFFFFFF:Invincibility PL2
+:thundfoxu:00000000:303C81:00000063:FFFFFFFF:Infinite Ammo PL2
+:thundfoxu:00000000:300077:00000000:FFFFFFFF:Always have No Vehicle PL2
+:thundfoxu:00000000:300077:0000000D:FFFFFFFF:Always have a Gyro-Copter PL2
+:thundfoxu:00000000:300077:0000000A:FFFFFFFF:Always have a Jet-Ski PL2
+:thundfoxu:00000001:300077:00000000:FFFFFFFF:Lose any Vehicle Now! PL2
+:thundfoxu:00000001:300077:0000000D:FFFFFFFF:Get a Gyro-Copter Now! PL2
+:thundfoxu:00000001:300077:0000000A:FFFFFFFF:Get a Jet-Ski Now! PL2
+:thundfoxu:60000000:000000:00000000:00000000:[  You will need to die to make these weapon     ]
+:thundfoxu:60000000:000000:00000000:00000000:[  cheats effective. Or just enable it prior to  ]
+:thundfoxu:60000000:000000:00000000:00000000:[  starting the game - DON'T be greedy,ONE only! ]
+:thundfoxu:00000000:303C80:00000000:FFFFFFFF:Start with NO weapon PL2
+:thundfoxu:00000000:303C80:00000004:FFFFFFFF:Start with Bayonet PL2
+:thundfoxu:00000000:303C80:00000006:FFFFFFFF:Start with Revolver PL2
+:thundfoxu:00000000:303C80:00000005:FFFFFFFF:Start with Machine Gun PL2
+:thundfoxu:00000000:303C80:00000002:FFFFFFFF:Start with Flamethrower PL2
+:thundfoxu:00000000:303C80:00000003:FFFFFFFF:Start with Grenades PL2
+:thundfoxu:00000000:303C80:00000001:FFFFFFFF:Start with Rocket Launcher PL2
 
 ; [ Thunder Blade (deluxe/standing) (unprotected) ]
 :thndrbld1:00000000:FF80F0:00000009:FFFFFFFF:Infinite Credits
@@ -183871,7 +183871,7 @@
 :thunderx:00110000:4A39:00000314:FFFFFFFF:Napalm
 :thunderx:00000020:4612:000000A0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Thunder Fox (World) ]
+; [ Thunder Fox (World, rev 1) ]
 :thundfox:00000000:303B6D:00000009:FFFFFFFF:Infinite Credits
 :thundfox:00000000:301223:000000E7:FFFFFFFF:Infinite Time:Turn this OFF at the end of each level
 :thundfox:00010000:301222:00000003:FFFFFFFF:Infinite Time (2/2)
@@ -204514,7 +204514,7 @@
 ;tharrier=tharrieru
 ;thehustlj=thehustl
 ;thnderxa~=(thnderxb=thnderxj=thunderx)
-;thndfoxj=thndfoxu=thundfox
+;thundfoxj=thundfoxu=thundfox
 ;thndrbld1=thndrbld
 ;thndrx2=thndrx2j=thndrx2a
 ;tigerh=tigerh2=tigerhb1=tigerhb2=tigerhj
