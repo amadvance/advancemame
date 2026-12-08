@@ -72092,29 +72092,29 @@
 :jumpshot:00010000:4C43:00000000:FFFFFFFF:Home Score always = 0 (2/2)
 
 ; [ Jump Shot Engineering Sample ]
-:jumpshtp:00000000:4CE1:00000009:FFFFFFFF:Infinite Credits
-:jumpshtp:00000000:4CD7:00000059:FFFFFFFF:Infinite Game Time
-:jumpshtp:00010000:4CD6:00000009:FFFFFFFF:Infinite Game Time (2/2)
-:jumpshtp:00000001:4CD7:00000000:FFFFFFFF:Finish this Half Now!
-:jumpshtp:00010001:4CD6:00000000:FFFFFFFF:Finish this Half Now! (2/2)
-:jumpshtp:00000000:4CDA:00000009:FFFFFFFF:Infinite Shot Time
-:jumpshtp:00010000:4CD9:00000009:FFFFFFFF:Infinite Shot Time (2/2)
-:jumpshtp:00000001:4CDA:00000000:FFFFFFFF:Shot Time = 0 Now!
-:jumpshtp:00010001:4CD9:00000000:FFFFFFFF:Shot Time = 0 Now! (2/2)
-:jumpshtp:00000101:4C60:00000009:FFFFFFFF:Select 00X Away Score
-:jumpshtp:00000101:4C5F:00000009:FFFFFFFF:Select 0X0 Away Score
-:jumpshtp:00000101:4C5E:00000009:FFFFFFFF:Select X00 Away Score
-:jumpshtp:00000000:4C60:00000009:FFFFFFFF:Away Score always = 99
-:jumpshtp:00010000:4C5F:00000009:FFFFFFFF:Away Score always = 99 (2/2)
-:jumpshtp:00000000:4C60:00000000:FFFFFFFF:Away Score always = 0
-:jumpshtp:00010000:4C5F:00000000:FFFFFFFF:Away Score always = 0 (2/2)
-:jumpshtp:00000101:4C44:00000009:FFFFFFFF:Select 00X Home Score
-:jumpshtp:00000101:4C43:00000009:FFFFFFFF:Select 0X0 Home Score
-:jumpshtp:00000101:4C42:00000009:FFFFFFFF:Select X00 Home Score
-:jumpshtp:00000000:4C44:00000009:FFFFFFFF:Home Score always = 99
-:jumpshtp:00010000:4C43:00000009:FFFFFFFF:Home Score always = 99 (2/2)
-:jumpshtp:00000000:4C44:00000000:FFFFFFFF:Home Score always = 0
-:jumpshtp:00010000:4C43:00000000:FFFFFFFF:Home Score always = 0 (2/2)
+:jumpshotp:00000000:4CE1:00000009:FFFFFFFF:Infinite Credits
+:jumpshotp:00000000:4CD7:00000059:FFFFFFFF:Infinite Game Time
+:jumpshotp:00010000:4CD6:00000009:FFFFFFFF:Infinite Game Time (2/2)
+:jumpshotp:00000001:4CD7:00000000:FFFFFFFF:Finish this Half Now!
+:jumpshotp:00010001:4CD6:00000000:FFFFFFFF:Finish this Half Now! (2/2)
+:jumpshotp:00000000:4CDA:00000009:FFFFFFFF:Infinite Shot Time
+:jumpshotp:00010000:4CD9:00000009:FFFFFFFF:Infinite Shot Time (2/2)
+:jumpshotp:00000001:4CDA:00000000:FFFFFFFF:Shot Time = 0 Now!
+:jumpshotp:00010001:4CD9:00000000:FFFFFFFF:Shot Time = 0 Now! (2/2)
+:jumpshotp:00000101:4C60:00000009:FFFFFFFF:Select 00X Away Score
+:jumpshotp:00000101:4C5F:00000009:FFFFFFFF:Select 0X0 Away Score
+:jumpshotp:00000101:4C5E:00000009:FFFFFFFF:Select X00 Away Score
+:jumpshotp:00000000:4C60:00000009:FFFFFFFF:Away Score always = 99
+:jumpshotp:00010000:4C5F:00000009:FFFFFFFF:Away Score always = 99 (2/2)
+:jumpshotp:00000000:4C60:00000000:FFFFFFFF:Away Score always = 0
+:jumpshotp:00010000:4C5F:00000000:FFFFFFFF:Away Score always = 0 (2/2)
+:jumpshotp:00000101:4C44:00000009:FFFFFFFF:Select 00X Home Score
+:jumpshotp:00000101:4C43:00000009:FFFFFFFF:Select 0X0 Home Score
+:jumpshotp:00000101:4C42:00000009:FFFFFFFF:Select X00 Home Score
+:jumpshotp:00000000:4C44:00000009:FFFFFFFF:Home Score always = 99
+:jumpshotp:00010000:4C43:00000009:FFFFFFFF:Home Score always = 99 (2/2)
+:jumpshotp:00000000:4C44:00000000:FFFFFFFF:Home Score always = 0
+:jumpshotp:00010000:4C43:00000000:FFFFFFFF:Home Score always = 0 (2/2)
 
 ; [ Jungle Hunt (US) ]
 :jungleh:00000000:842F:00000099:FFFFFFFF:Infinite Time
@@ -203971,7 +203971,7 @@
 ;jumpbug=jumpbugb
 ;jumping=rbisland=rbislando~rbislande
 ;jumpkids~=pangpang~=(tumblep=tumbleb2=tumbleb=tumblepj)~fncywld(+ED8230 to address + other differences)
-;jumpshot=jumpshtp
+;jumpshot=jumpshotp
 ;jungleh=junglek=junglehbr=junglekj2~=piratpet
 ;jungler=junglers
 ;junofrst=junofstg
