@@ -224,6 +224,7 @@ zerocoin:0:8012:match:ff:00
 demomode:0:8005:match:ff:01
 
 1941:
+1941r1:
 zerocoin:0:ff0d59:match:ff:00
 demomode:0:ff0d82:match:ff:00
 
