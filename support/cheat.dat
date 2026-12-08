@@ -3818,6 +3818,22 @@
 :galpani4:00000000:0600BAC9:0000000A:FFFFFFFF:Infinite Lives PL1
 :galpani4:00000000:0600BB9D:0000000A:FFFFFFFF:Infinite Lives PL2
 
+; [ Gals Panic S - Extra Edition (Europe, revision 1) ]
+:galpanis:00000000:6014F2D:00000099:FFFFFFFF:Infinite Time
+:galpanis:60000000:0000000:00000000:00000000:[ These Cheats are for the One Player game       ]
+:galpanis:00000001:6014FA1:00000001:FFFFFFFF:Finish round with 100% Now!
+:galpanis:00010001:6014FA2:00000000:FFFFFFFF:Finish round with 100% Now! (2/3)
+:galpanis:00010001:6014FA3:00000000:FFFFFFFF:Finish round with 100% Now! (3/3)
+:galpanis:00000000:600D3AB:00000003:FFFFFFFF:Infinite Lives PL1
+:galpanis:00000000:600D3B7:00000004:FFFFFFFF:Always have Maximum Speed PL1
+:galpanis:00000000:600D3B5:0000000F:FFFFFFFF:Always have Maximum Power PL1
+:galpanis:00000000:600D3F7:00000003:FFFFFFFF:Infinite Lives PL2
+:galpanis:00000000:600D403:00000004:FFFFFFFF:Always have Maximum Speed PL2
+:galpanis:00000000:600D401:0000000F:FFFFFFFF:Always have Maximum Power PL2
+:galpanis:60000000:0000000:00000000:00000000:[ These Cheats are for the PL1 VS PL2 game       ]
+:galpanis:00000000:600D3AD:00000003:FFFFFFFF:Infinite Lives PL1
+:galpanis:00000000:600D3F9:00000003:FFFFFFFF:Infinite Lives PL2
+
 ; [ Gemini Wing (World) ]
 :gemini:00000000:C303:0000000A:FFFFFFFF:Infinite Lives PL1
 :gemini:00000000:C067:00000010:00000010:Invincibility PL1
@@ -51315,22 +51331,6 @@
 :galpanic:60000000:000000:00000000:00000000:[ silhouette is displayed.       ]
 :galpanic:00000001:53E7DD:00000002:FFFFFFFF:Last sub-level  (naked girl)
 :galpanic:00000000:53D535:00000001:FFFFFFFF:Challenge stage (special)
-
-; [ Gals Panic S - Extra Edition (Japan) ]
-:galpanis:00000000:6014F2D:00000099:FFFFFFFF:Infinite Time
-:galpanis:60000000:0000000:00000000:00000000:[ These Cheats are for the One Player game       ]
-:galpanis:00000001:6014FA1:00000001:FFFFFFFF:Finish round with 100% Now!
-:galpanis:00010001:6014FA2:00000000:FFFFFFFF:Finish round with 100% Now! (2/3)
-:galpanis:00010001:6014FA3:00000000:FFFFFFFF:Finish round with 100% Now! (3/3)
-:galpanis:00000000:600D3AB:00000003:FFFFFFFF:Infinite Lives PL1
-:galpanis:00000000:600D3B7:00000004:FFFFFFFF:Always have Maximum Speed PL1
-:galpanis:00000000:600D3B5:0000000F:FFFFFFFF:Always have Maximum Power PL1
-:galpanis:00000000:600D3F7:00000003:FFFFFFFF:Infinite Lives PL2
-:galpanis:00000000:600D403:00000004:FFFFFFFF:Always have Maximum Speed PL2
-:galpanis:00000000:600D401:0000000F:FFFFFFFF:Always have Maximum Power PL2
-:galpanis:60000000:0000000:00000000:00000000:[ These Cheats are for the PL1 VS PL2 game       ]
-:galpanis:00000000:600D3AD:00000003:FFFFFFFF:Infinite Lives PL1
-:galpanis:00000000:600D3F9:00000003:FFFFFFFF:Infinite Lives PL2
 
 ; [ Gals Panic S2 (Japan) ]
 :galpans2:00000000:60001E8:0000007D:FFFFFFFF:Infinite Time
