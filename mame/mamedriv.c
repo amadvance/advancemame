@@ -5193,7 +5193,7 @@ const game_driver * const drivers[] =
 	DRIVER( blswhstl )	/* GX060 (c) 1991 */
 	DRIVER( detatwin )	/* GX060 (c) 1991 (Japan) */
 	DRIVER( glfgreat )	/* GX061 (c) 1991 */
-	DRIVER( glfgretj )	/* GX061 (c) 1991 (Japan) */
+	DRIVER( glfgreatj )	/* GX061 (c) 1991 (Japan) */
 	DRIVER( tmnt2 )		/* GX063 (c) 1991 (US) */
 	DRIVER( tmnt22p )	/* GX063 (c) 1991 (US) */
 	DRIVER( tmnt2a )	/* GX063 (c) 1991 (Asia) */

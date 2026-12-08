@@ -61000,7 +61000,7 @@
 :gldncrwn:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :gldncrwn:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Golfing Greats ]
+; [ Golfing Greats (World, version L) ]
 :glfgreat:00000000:10282C:00000001:FFFFFFFF:Always get a Hole in One PL1
 :glfgreat:00000001:10282C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL1
 :glfgreat:00000000:10292C:00000001:FFFFFFFF:Always get a Hole in One PL2
@@ -61010,15 +61010,15 @@
 :glfgreat:00000000:102B2C:00000001:FFFFFFFF:Always get a Hole in One PL4
 :glfgreat:00000001:102B2C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL4
 
-; [ Golfing Greats (Japan) ]
-:glfgretj:00000000:10282C:00000001:FFFFFFFF:Always get a Hole in One PL1
-:glfgretj:00000001:10282C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL1
-:glfgretj:00000000:10292C:00000001:FFFFFFFF:Always get a Hole in One PL2
-:glfgretj:00000001:10292C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL2
-:glfgretj:00000000:102A2C:00000001:FFFFFFFF:Always get a Hole in One PL3
-:glfgretj:00000001:102A2C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL3
-:glfgretj:00000000:102B2C:00000001:FFFFFFFF:Always get a Hole in One PL4
-:glfgretj:00000001:102B2C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL4
+; [ Golfing Greats (Japan, version J) ]
+:glfgreatj:00000000:10282C:00000001:FFFFFFFF:Always get a Hole in One PL1
+:glfgreatj:00000001:10282C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL1
+:glfgreatj:00000000:10292C:00000001:FFFFFFFF:Always get a Hole in One PL2
+:glfgreatj:00000001:10292C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL2
+:glfgreatj:00000000:102A2C:00000001:FFFFFFFF:Always get a Hole in One PL3
+:glfgreatj:00000001:102A2C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL3
+:glfgreatj:00000000:102B2C:00000001:FFFFFFFF:Always get a Hole in One PL4
+:glfgreatj:00000001:102B2C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL4
 
 ; [ G-LOC Air Battle (World) ]
 :gloc:00000000:CFD00:00000009:FFFFFFFF:Infinite Credits
@@ -203862,7 +203862,7 @@
 ;gionbana~=maiko
 ;gladiatr=greatgur=ogonsiro
 ;glass=glass10=glass10a  (unchecked relationship)
-;glfgreat=glfgretj
+;glfgreat=glfgreatj
 ;gmgalax~=(pacmanbl~(abscam~=ctrpllrp=hangly=hangly2=hangly3=joyman=newpuc2=newpuc2b=newpuckx=pacheart=pacman=pacmanf=pacmod=puckman=puckmana=puckmanf=puckmanh=puckmod~=(jrpacman~jrpacmbl)~=(mspacmab=mspacman=mspacmat=mspacmbe=mspacmnf=mspacpls=pacgal)~=pacplus~=(piranha=piranhah=piranhao)~=mschamp))~=alibaba~=(nmouse=nmouseb)
 ;gng=gngb=gngc=gngt=makaimurc=makaimurg=makaimur
 ;gogomile~=gogomilj
