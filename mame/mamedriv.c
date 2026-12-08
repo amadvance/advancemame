@@ -5867,7 +5867,7 @@ const game_driver * const drivers[] =
 	DRIVER( fishfren )
 	DRIVER( freezeat )
 	DRIVER( area51 )	/* 136105           (c) 1995 */
-	DRIVER( area51t )	/* 136105           (c) 1995 */
+	DRIVER( area51ta )	/* 136105           (c) 1995 */
 	DRIVER( area51a )	/* 136105           (c) 1995 */
 	DRIVER( area51mx )	/* 136105           (c) 1998 */
 	DRIVER( a51mxr3k )	/*     ??           (c) 1998 */
