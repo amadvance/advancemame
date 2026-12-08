@@ -7743,7 +7743,7 @@ const game_driver * const drivers[] =
 	DRIVER( multchmp25 )	/* (c) 1998 (World) */
 	DRIVER( multchmpk )	/* (c) 1998 (Korea) */
 	DRIVER( mchampdx )	/* (c) 1999 ESD */
-	DRIVER( mchampda )	/* (c) 1999 ESD */
+	DRIVER( mchampdxa )	/* (c) 1999 ESD */
 	DRIVER( hedpanic )	/* (c) 2000 ESD */
 	DRIVER( hedpanicf )	/* (c) 2000 ESD */
 	DRIVER( deluxe5 )	/* (c) 2000 ESD */
