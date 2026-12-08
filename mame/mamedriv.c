@@ -8482,6 +8482,7 @@ const game_driver * const drivers[] =
 	DRIVER( 3x3puzzla )	/* (c) 1998 Ace Enterprise */
 	DRIVER( casanova )	/* (c) 199? Promat */
 	DRIVER( witch )		/* (c) 1992 Sega / Vic Tokai / Excellent Systems */
+	DRIVER( witchs )	/* (c) 1992 Sega / Vic Tokai / Excellent Systems */
 	DRIVER( pbchmp95 )	/* (c) 1995 Veltmeijer Automaten */
 	DRIVER( cardline )	/* (c) 199? Veltmeijer */
 	DRIVER( blackt96 )
