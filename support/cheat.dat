@@ -80120,7 +80120,7 @@
 :kingdmgp:00000001:1013DB:00000000:00000001:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
 :kingdmgp:00010001:1013DB:00000002:00000002:Next Extra Weapon=Homing Now!PL2 (2/2)
 
-; [ King of Boxer (English) ]
+; [ King of Boxer (World) ]
 :kingofb:00000000:C190:00000000:FFFFFFFF:Infinite Time
 :kingofb:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
 :kingofb:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
@@ -145883,36 +145883,36 @@
 :ringfgt2:00000000:C565:000000FF:FFFFFFFF:Damage always = max PL2
 
 ; [ Ring King (US set 2) ]
-:ringkin2:00000000:C190:00000000:FFFFFFFF:Infinite Time
-:ringkin2:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
-:ringkin2:20A00000:4296:00C0093A:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
-:ringkin2:20810000:429B:000000D8:FFFFFFFF:Invincibility (2/2):1st = ld a,($C009), 2nd = ret c
-:ringkin2:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
-:ringkin2:00000000:C019:00000000:FFFFFFFF:CPU Energy always = 0
-:ringkin2:00000001:C019:00000000:FFFFFFFF:Drain All CPU Energy Now!
-:ringkin2:00000000:C061:000000FA:FFFFFFFF:Ply's hits always set to 250
-:ringkin2:00000000:C021:00000000:FFFFFFFF:CPU's hits always set to 0
-:ringkin2:00000001:C061:000000FA:FFFFFFFF:Set Ply's hits set = 250 Now!
-:ringkin2:00000001:C021:00000000:FFFFFFFF:Set CPU's hits set to 0 Now!
-:ringkin2:00000101:C061:000000FF:FFFFFFFF:Select Player's hits
-:ringkin2:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
-:ringkin2:00000000:C055:00000000:00000010:Rapid Fire
+:ringking2:00000000:C190:00000000:FFFFFFFF:Infinite Time
+:ringking2:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
+:ringking2:20A00000:4296:00C0093A:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
+:ringking2:20810000:429B:000000D8:FFFFFFFF:Invincibility (2/2):1st = ld a,($C009), 2nd = ret c
+:ringking2:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
+:ringking2:00000000:C019:00000000:FFFFFFFF:CPU Energy always = 0
+:ringking2:00000001:C019:00000000:FFFFFFFF:Drain All CPU Energy Now!
+:ringking2:00000000:C061:000000FA:FFFFFFFF:Ply's hits always set to 250
+:ringking2:00000000:C021:00000000:FFFFFFFF:CPU's hits always set to 0
+:ringking2:00000001:C061:000000FA:FFFFFFFF:Set Ply's hits set = 250 Now!
+:ringking2:00000001:C021:00000000:FFFFFFFF:Set CPU's hits set to 0 Now!
+:ringking2:00000101:C061:000000FF:FFFFFFFF:Select Player's hits
+:ringking2:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
+:ringking2:00000000:C055:00000000:00000010:Rapid Fire
 
 ; [ Ring King (US set 3) ]
-:ringkin3:00000000:C190:00000000:FFFFFFFF:Infinite Time
-:ringkin3:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
-:ringkin3:20A00000:4275:00C0093A:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
-:ringkin3:20810000:427A:000000D8:FFFFFFFF:Invincibility (2/2):1st = ld a,($C009), 2nd = ret c
-:ringkin3:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
-:ringkin3:00000000:C019:00000000:FFFFFFFF:CPU Energy always = 0
-:ringkin3:00000001:C019:00000000:FFFFFFFF:Drain All CPU Energy Now!
-:ringkin3:00000000:C061:000000FA:FFFFFFFF:Ply's hits always set to 250
-:ringkin3:00000000:C021:00000000:FFFFFFFF:CPU's hits always set to 0
-:ringkin3:00000001:C061:000000FA:FFFFFFFF:Set Ply's hits set = 250 Now!
-:ringkin3:00000001:C021:00000000:FFFFFFFF:Set CPU's hits set to 0 Now!
-:ringkin3:00000101:C061:000000FF:FFFFFFFF:Select Player's hits
-:ringkin3:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
-:ringkin3:00000000:C055:00000000:00000010:Rapid Fire
+:ringking3:00000000:C190:00000000:FFFFFFFF:Infinite Time
+:ringking3:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
+:ringking3:20A00000:4275:00C0093A:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
+:ringking3:20810000:427A:000000D8:FFFFFFFF:Invincibility (2/2):1st = ld a,($C009), 2nd = ret c
+:ringking3:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
+:ringking3:00000000:C019:00000000:FFFFFFFF:CPU Energy always = 0
+:ringking3:00000001:C019:00000000:FFFFFFFF:Drain All CPU Energy Now!
+:ringking3:00000000:C061:000000FA:FFFFFFFF:Ply's hits always set to 250
+:ringking3:00000000:C021:00000000:FFFFFFFF:CPU's hits always set to 0
+:ringking3:00000001:C061:000000FA:FFFFFFFF:Set Ply's hits set = 250 Now!
+:ringking3:00000001:C021:00000000:FFFFFFFF:Set CPU's hits set to 0 Now!
+:ringking3:00000101:C061:000000FF:FFFFFFFF:Select Player's hits
+:ringking3:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
+:ringking3:00000000:C055:00000000:00000010:Rapid Fire
 
 ; [ Ring King (US set 1) ]
 :ringking:00000000:C190:00000000:FFFFFFFF:Infinite Time
@@ -145930,21 +145930,21 @@
 :ringking:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
 :ringking:00000000:C055:00000000:00000010:Rapid Fire
 
-; [ Ring King (US, Woodplace license) ]
-:ringkinw:00000000:C190:00000000:FFFFFFFF:Infinite Time
-:ringkinw:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
-:ringkinw:20A00000:3A3A:00C0093A:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
-:ringkinw:20810000:3A3F:000000D8:FFFFFFFF:Invincibility (2/2):1st = ld a,($C009), 2nd = ret c
-:ringkinw:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
-:ringkinw:00000000:C019:00000000:FFFFFFFF:CPU Energy always = 0
-:ringkinw:00000001:C019:00000000:FFFFFFFF:Drain All CPU Energy Now!
-:ringkinw:00000000:C061:000000FA:FFFFFFFF:Ply's hits always set to 250
-:ringkinw:00000000:C021:00000000:FFFFFFFF:CPU's hits always set to 0
-:ringkinw:00000001:C061:000000FA:FFFFFFFF:Set Ply's hits set = 250 Now!
-:ringkinw:00000001:C021:00000000:FFFFFFFF:Set CPU's hits set to 0 Now!
-:ringkinw:00000101:C061:000000FF:FFFFFFFF:Select Player's hits
-:ringkinw:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
-:ringkinw:00000000:C055:00000000:00000010:Rapid Fire
+; [ Ring King (US, Woodplace Inc.) ]
+:ringkingw:00000000:C190:00000000:FFFFFFFF:Infinite Time
+:ringkingw:00000001:C190:0000003B:FFFFFFFF:Finish this Round Now!
+:ringkingw:20A00000:3A3A:00C0093A:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
+:ringkingw:20810000:3A3F:000000D8:FFFFFFFF:Invincibility (2/2):1st = ld a,($C009), 2nd = ret c
+:ringkingw:00000000:C059:000000FF:FFFFFFFF:Infinite Energy
+:ringkingw:00000000:C019:00000000:FFFFFFFF:CPU Energy always = 0
+:ringkingw:00000001:C019:00000000:FFFFFFFF:Drain All CPU Energy Now!
+:ringkingw:00000000:C061:000000FA:FFFFFFFF:Ply's hits always set to 250
+:ringkingw:00000000:C021:00000000:FFFFFFFF:CPU's hits always set to 0
+:ringkingw:00000001:C061:000000FA:FFFFFFFF:Set Ply's hits set = 250 Now!
+:ringkingw:00000001:C021:00000000:FFFFFFFF:Set CPU's hits set to 0 Now!
+:ringkingw:00000101:C061:000000FF:FFFFFFFF:Select Player's hits
+:ringkingw:00000101:C021:000000FF:FFFFFFFF:Select Computer's hits
+:ringkingw:00000000:C055:00000000:00000010:Rapid Fire
 
 ; [ Ring no Ohja (Japan 2 Players ver. N) ]
 :ringohja:00000000:4125:00000099:FFFFFFFF:Infinite Energy PL1
@@ -203994,7 +203994,7 @@
 ;killbld=killbldt   (unchecked relationship as killbld doesn't work at all)
 ;kingballj=kingball
 ;kingdmgp=shippumd
-;kingofb=ringkin2=ringkin3=ringking=ringkinw
+;kingofb=ringking2=ringking3=ringking=ringkingw
 ;kinst2=kinst211=kinst213
 ;kinst=kinst13=kinst14
 ;kittenk=nyanpani
