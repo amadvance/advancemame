@@ -149506,38 +149506,38 @@
 :sailorws:00011001:F83C:00000005:FFFFFFFF:Princess Artenal (St.6)
 
 ; [ Sai Yu Gou Ma Roku (Japan bootleg 1) ]
-:saiyugb1:00000000:00C77:00000099:FFFFFFFF:Infinite Time
-:saiyugb1:21800000:14105:0000007E:FFFFFFFF:Invincibility
-:saiyugb1:21910000:14261:00001CFE:FFFFFFFF:Invincibility (2/8):1st = Enemy [JSR $447E], 2nd = Boss [ANDCC #$00FE], 3rd-8th = Fire
-:saiyugb1:21A10000:14B50:007E7FA0:FFFFFFFF:Invincibility (3/8):JMP $7FA0
-:saiyugb1:21A10000:17FA0:008C01A1:FFFFFFFF:Invincibility (4/8):CMPX #$01A1 [Player or Enemy ?]
-:saiyugb1:21910000:17FA3:00002306:FFFFFFFF:Invincibility (5/8):BLS $7FAB
-:saiyugb1:21A10000:17FA5:0010AE2D:FFFFFFFF:Invincibility (6/8):LDY 000D,Y
-:saiyugb1:21A10000:17FA8:007E4B53:FFFFFFFF:Invincibility (7/8):JMP $4B53
-:saiyugb1:21910000:17FAB:000035B0:FFFFFFFF:Invincibility (8/8):PULS X,Y,PC
-:saiyugb1:00000000:00168:00000009:FFFFFFFF:Infinite Lives PL1
-:saiyugb1:00000000:00141:00000018:FFFFFFFF:Infinite Energy PL1
-:saiyugb1:00000000:0015A:00000000:00000001:Rapid Fire PL1
-:saiyugb1:00000000:001ED:00000009:FFFFFFFF:Infinite Lives PL2
-:saiyugb1:00000000:001C6:00000018:FFFFFFFF:Infinite Energy PL2
-:saiyugb1:00000000:001DF:00000000:00000001:Rapid Fire PL2
+:saiyugoub1:00000000:00C77:00000099:FFFFFFFF:Infinite Time
+:saiyugoub1:21800000:14105:0000007E:FFFFFFFF:Invincibility
+:saiyugoub1:21910000:14261:00001CFE:FFFFFFFF:Invincibility (2/8):1st = Enemy [JSR $447E], 2nd = Boss [ANDCC #$00FE], 3rd-8th = Fire
+:saiyugoub1:21A10000:14B50:007E7FA0:FFFFFFFF:Invincibility (3/8):JMP $7FA0
+:saiyugoub1:21A10000:17FA0:008C01A1:FFFFFFFF:Invincibility (4/8):CMPX #$01A1 [Player or Enemy ?]
+:saiyugoub1:21910000:17FA3:00002306:FFFFFFFF:Invincibility (5/8):BLS $7FAB
+:saiyugoub1:21A10000:17FA5:0010AE2D:FFFFFFFF:Invincibility (6/8):LDY 000D,Y
+:saiyugoub1:21A10000:17FA8:007E4B53:FFFFFFFF:Invincibility (7/8):JMP $4B53
+:saiyugoub1:21910000:17FAB:000035B0:FFFFFFFF:Invincibility (8/8):PULS X,Y,PC
+:saiyugoub1:00000000:00168:00000009:FFFFFFFF:Infinite Lives PL1
+:saiyugoub1:00000000:00141:00000018:FFFFFFFF:Infinite Energy PL1
+:saiyugoub1:00000000:0015A:00000000:00000001:Rapid Fire PL1
+:saiyugoub1:00000000:001ED:00000009:FFFFFFFF:Infinite Lives PL2
+:saiyugoub1:00000000:001C6:00000018:FFFFFFFF:Infinite Energy PL2
+:saiyugoub1:00000000:001DF:00000000:00000001:Rapid Fire PL2
 
 ; [ Sai Yu Gou Ma Roku (Japan bootleg 2) ]
-:saiyugb2:00000000:00C77:00000099:FFFFFFFF:Infinite Time
-:saiyugb2:21800000:14105:0000007E:FFFFFFFF:Invincibility
-:saiyugb2:21910000:14261:00001CFE:FFFFFFFF:Invincibility (2/8):1st = Enemy [JSR $447E], 2nd = Boss [ANDCC #$00FE], 3rd-8th = Fire
-:saiyugb2:21A10000:14B50:007E7FA0:FFFFFFFF:Invincibility (3/8):JMP $7FA0
-:saiyugb2:21A10000:17FA0:008C01A1:FFFFFFFF:Invincibility (4/8):CMPX #$01A1 [Player or Enemy ?]
-:saiyugb2:21910000:17FA3:00002306:FFFFFFFF:Invincibility (5/8):BLS $7FAB
-:saiyugb2:21A10000:17FA5:0010AE2D:FFFFFFFF:Invincibility (6/8):LDY 000D,Y
-:saiyugb2:21A10000:17FA8:007E4B53:FFFFFFFF:Invincibility (7/8):JMP $4B53
-:saiyugb2:21910000:17FAB:000035B0:FFFFFFFF:Invincibility (8/8):PULS X,Y,PC
-:saiyugb2:00000000:00168:00000009:FFFFFFFF:Infinite Lives PL1
-:saiyugb2:00000000:00141:00000018:FFFFFFFF:Infinite Energy PL1
-:saiyugb2:00000000:0015A:00000000:00000001:Rapid Fire PL1
-:saiyugb2:00000000:001ED:00000009:FFFFFFFF:Infinite Lives PL2
-:saiyugb2:00000000:001C6:00000018:FFFFFFFF:Infinite Energy PL2
-:saiyugb2:00000000:001DF:00000000:00000001:Rapid Fire PL2
+:saiyugoub2:00000000:00C77:00000099:FFFFFFFF:Infinite Time
+:saiyugoub2:21800000:14105:0000007E:FFFFFFFF:Invincibility
+:saiyugoub2:21910000:14261:00001CFE:FFFFFFFF:Invincibility (2/8):1st = Enemy [JSR $447E], 2nd = Boss [ANDCC #$00FE], 3rd-8th = Fire
+:saiyugoub2:21A10000:14B50:007E7FA0:FFFFFFFF:Invincibility (3/8):JMP $7FA0
+:saiyugoub2:21A10000:17FA0:008C01A1:FFFFFFFF:Invincibility (4/8):CMPX #$01A1 [Player or Enemy ?]
+:saiyugoub2:21910000:17FA3:00002306:FFFFFFFF:Invincibility (5/8):BLS $7FAB
+:saiyugoub2:21A10000:17FA5:0010AE2D:FFFFFFFF:Invincibility (6/8):LDY 000D,Y
+:saiyugoub2:21A10000:17FA8:007E4B53:FFFFFFFF:Invincibility (7/8):JMP $4B53
+:saiyugoub2:21910000:17FAB:000035B0:FFFFFFFF:Invincibility (8/8):PULS X,Y,PC
+:saiyugoub2:00000000:00168:00000009:FFFFFFFF:Infinite Lives PL1
+:saiyugoub2:00000000:00141:00000018:FFFFFFFF:Infinite Energy PL1
+:saiyugoub2:00000000:0015A:00000000:00000001:Rapid Fire PL1
+:saiyugoub2:00000000:001ED:00000009:FFFFFFFF:Infinite Lives PL2
+:saiyugoub2:00000000:001C6:00000018:FFFFFFFF:Infinite Energy PL2
+:saiyugoub2:00000000:001DF:00000000:00000001:Rapid Fire PL2
 
 ; [ Sai Yu Gou Ma Roku (Japan) ]
 :saiyugou:00000000:00C77:00000099:FFFFFFFF:Infinite Time
@@ -203594,7 +203594,7 @@
 ;checkmanj~checkman
 ;chelnov=chelnovj=chelnovu
 ;chikij=mtwins
-;chinagat=saiyugb1=saiyugb2=saiyugou
+;chinagat=saiyugoub1=saiyugoub2=saiyugou
 ;chindrag=chugokur=drgnwrld=drgwrld3
 ;chinher2=chinhero
 ;chinmoku=iemoto=mjnanpaa=mjnanpas=mjnanpau=mladyhtr=seiha=seiham~=(orangec~=orangeci~=mmsikaku)~=vipclub~(iemotom=ryuuha~=ojousan~=ojousanm)~(club90s=club90sa)~ [lovehous also relationship unknown]
