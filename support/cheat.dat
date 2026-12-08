@@ -3462,6 +3462,104 @@
 :forcebrk:20810000:6C0E:00000039:FFFFFFFF:Invincibility (5/5):Missile
 :forcebrk:00000000:0419:00000000:00000001:Rapid Fire
 
+; [ Taisen Idol-Mahjong Final Romance 2 (Japan, newer) ]
+:fromanc2:00000000:D88158:00000027:FFFFFFFF:Infinite Money
+:fromanc2:00010000:D88159:0000000F:FFFFFFFF:Infinite Money (2/2)
+:fromanc2:00000000:D88156:00000000:FFFFFFFF:CPU Money Permanently 0
+:fromanc2:00010000:D88157:00000000:FFFFFFFF:CPU Money Permanently 0 (2/2)
+:fromanc2:60000000:000000:00000000:00000000:[ The winning hand cheat must be activated when there ]
+:fromanc2:60000000:000000:00000000:00000000:[ are 14 tiles in your hand, then press the RON key   ]
+:fromanc2:60000000:000000:00000000:00000000:[ ('Z' by default). The tiles do not visually change  ]
+:fromanc2:60000000:000000:00000000:00000000:[ until you make a move.                              ]
+:fromanc2:02300000:00C100:00000000:FFFFFFFF:Always Winning Hand
+:fromanc2:02310000:00C104:00000000:FFFFFFFF:Always Winning Hand (02/22)
+:fromanc2:02310000:00C108:00000000:FFFFFFFF:Always Winning Hand (03/22)
+:fromanc2:02310000:00C110:00000000:FFFFFFFF:Always Winning Hand (04/22)
+:fromanc2:02310000:00C114:00000000:FFFFFFFF:Always Winning Hand (05/22)
+:fromanc2:02010000:00C118:00000000:FFFFFFFF:Always Winning Hand (06/22)
+:fromanc2:02310000:00C120:00000000:FFFFFFFF:Always Winning Hand (07/22)
+:fromanc2:02310000:00C124:00000000:FFFFFFFF:Always Winning Hand (08/22)
+:fromanc2:02010000:00C128:00000000:FFFFFFFF:Always Winning Hand (09/22)
+:fromanc2:02310000:00C130:00000302:FFFFFFFF:Always Winning Hand (10/22)
+:fromanc2:02210000:00C134:00030303:FFFFFFFF:Always Winning Hand (11/22)
+:fromanc2:02310000:00C600:00000000:FFFFFFFF:Always Winning Hand (12/22)
+:fromanc2:02310000:00C604:00000000:FFFFFFFF:Always Winning Hand (13/22)
+:fromanc2:02310000:00C608:00000000:FFFFFFFF:Always Winning Hand (14/22)
+:fromanc2:02310000:00C610:00000000:FFFFFFFF:Always Winning Hand (15/22)
+:fromanc2:02310000:00C614:00000000:FFFFFFFF:Always Winning Hand (16/22)
+:fromanc2:02010000:00C618:00000000:FFFFFFFF:Always Winning Hand (17/22)
+:fromanc2:02310000:00C620:00000000:FFFFFFFF:Always Winning Hand (18/22)
+:fromanc2:02310000:00C624:00000000:FFFFFFFF:Always Winning Hand (19/22)
+:fromanc2:02010000:00C628:00000000:FFFFFFFF:Always Winning Hand (20/22)
+:fromanc2:02310000:00C630:00000302:FFFFFFFF:Always Winning Hand (21/22)
+:fromanc2:02210000:00C634:00030303:FFFFFFFF:Always Winning Hand (22/22)
+:fromanc2:00000006:D88019:00000000:FFFFFFFF:Watch tile A - Player
+:fromanc2:00000006:D8801B:00000000:FFFFFFFF:Watch tile B - Player
+:fromanc2:00000006:D8801D:00000000:FFFFFFFF:Watch tile C - Player
+:fromanc2:00000006:D8801F:00000000:FFFFFFFF:Watch tile D - Player
+:fromanc2:00000006:D88021:00000000:FFFFFFFF:Watch tile E - Player
+:fromanc2:00000006:D88023:00000000:FFFFFFFF:Watch tile F - Player
+:fromanc2:00000006:D88025:00000000:FFFFFFFF:Watch tile G - Player
+:fromanc2:00000006:D88027:00000000:FFFFFFFF:Watch tile H - Player
+:fromanc2:00000006:D88029:00000000:FFFFFFFF:Watch tile I - Player
+:fromanc2:00000006:D8802B:00000000:FFFFFFFF:Watch tile J - Player
+:fromanc2:00000006:D8802D:00000000:FFFFFFFF:Watch tile K - Player
+:fromanc2:00000006:D8802F:00000000:FFFFFFFF:Watch tile L - Player
+:fromanc2:00000006:D88031:00000000:FFFFFFFF:Watch tile M - Player
+:fromanc2:00000006:D88033:00000000:FFFFFFFF:Watch tile N - Player
+:fromanc2:00000006:D8806F:00000000:FFFFFFFF:Watch tile A - C.P.U.
+:fromanc2:00000006:D88071:00000000:FFFFFFFF:Watch tile B - C.P.U.
+:fromanc2:00000006:D88073:00000000:FFFFFFFF:Watch tile C - C.P.U.
+:fromanc2:00000006:D88075:00000000:FFFFFFFF:Watch tile D - C.P.U.
+:fromanc2:00000006:D88077:00000000:FFFFFFFF:Watch tile E - C.P.U.
+:fromanc2:00000006:D88079:00000000:FFFFFFFF:Watch tile F - C.P.U.
+:fromanc2:00000006:D8807B:00000000:FFFFFFFF:Watch tile G - C.P.U.
+:fromanc2:00000006:D8807D:00000000:FFFFFFFF:Watch tile H - C.P.U.
+:fromanc2:00000006:D8807F:00000000:FFFFFFFF:Watch tile I - C.P.U.
+:fromanc2:00000006:D88081:00000000:FFFFFFFF:Watch tile J - C.P.U.
+:fromanc2:00000006:D88083:00000000:FFFFFFFF:Watch tile K - C.P.U.
+:fromanc2:00000006:D88085:00000000:FFFFFFFF:Watch tile L - C.P.U.
+:fromanc2:00000006:D88087:00000000:FFFFFFFF:Watch tile M - C.P.U.
+:fromanc2:00000006:D88089:00000000:FFFFFFFF:Watch tile N - C.P.U.
+:fromanc2:60000000:000000:00000000:00000000:[ Here is the look-up list for the above watches.     ]
+:fromanc2:60000000:000000:00000000:00000000:[                                                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ value  common name     chinese name                 ]
+:fromanc2:60000000:000000:00000000:00000000:[ ??h    - no tile -                                  ]
+:fromanc2:60000000:000000:00000000:00000000:[ 00h   1 "characters"   1 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 01h   2 "characters"   2 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 02h   3 "characters"   3 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 03h   4 "characters"   4 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 04h   5 "characters"   5 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 05h   6 "characters"   6 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 06h   7 "characters"   7 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 07h   8 "characters"   8 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 08h   9 "characters"   9 "wan"                      ]
+:fromanc2:60000000:000000:00000000:00000000:[ 10h   1 "dots"         1 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 11h   2 "dots"         2 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 12h   3 "dots"         3 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 13h   4 "dots"         4 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 14h   5 "dots"         5 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 15h   6 "dots"         6 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 16h   7 "dots"         7 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 17h   8 "dots"         8 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 18h   9 "dots"         9 "tung"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 20h   1 "bamboo"       1"tiao/Bird"                 ]
+:fromanc2:60000000:000000:00000000:00000000:[ 21h   2 "bamboo"       2 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 22h   3 "bamboo"       3 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 23h   4 "bamboo"       4 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 24h   5 "bamboo"       5 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 25h   6 "bamboo"       6 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 26h   7 "bamboo"       7 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 27h   8 "bamboo"       8 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 28h   9 "bamboo"       9 "tiao"                     ]
+:fromanc2:60000000:000000:00000000:00000000:[ 30h   East  "wind"                                  ]
+:fromanc2:60000000:000000:00000000:00000000:[ 31h   South "wind"                                  ]
+:fromanc2:60000000:000000:00000000:00000000:[ 32h   West  "wind"                                  ]
+:fromanc2:60000000:000000:00000000:00000000:[ 33h   North "wind"                                  ]
+:fromanc2:60000000:000000:00000000:00000000:[ 34h   White "dragon"                                ]
+:fromanc2:60000000:000000:00000000:00000000:[ 35h   Green "dragon"                                ]
+:fromanc2:60000000:000000:00000000:00000000:[ 36h   Red   "dragon"                                ]
+
 ; [ Funky Jet (World, rev 1) ]
 :funkyjet:00000000:143869:00000009:FFFFFFFF:Infinite Credits
 :funkyjet:00000010:1438A6:00000005:00000007:Infinite Time
@@ -48651,104 +48749,6 @@
 :frogseg2:00000001:825C:00000005:FFFFFFFF:Finish this Level Now!
 :frogseg2:00000000:83E5:00000006:FFFFFFFF:Infinite Lives PL1
 :frogseg2:00000000:83E6:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Taisen Idol-Mahjong Final Romance 2 (Japan) ]
-:fromanc2:00000000:D88158:00000027:FFFFFFFF:Infinite Money
-:fromanc2:00010000:D88159:0000000F:FFFFFFFF:Infinite Money (2/2)
-:fromanc2:00000000:D88156:00000000:FFFFFFFF:CPU Money Permanently 0
-:fromanc2:00010000:D88157:00000000:FFFFFFFF:CPU Money Permanently 0 (2/2)
-:fromanc2:60000000:000000:00000000:00000000:[ The winning hand cheat must be activated when there ]
-:fromanc2:60000000:000000:00000000:00000000:[ are 14 tiles in your hand, then press the RON key   ]
-:fromanc2:60000000:000000:00000000:00000000:[ ('Z' by default). The tiles do not visually change  ]
-:fromanc2:60000000:000000:00000000:00000000:[ until you make a move.                              ]
-:fromanc2:02300000:00C100:00000000:FFFFFFFF:Always Winning Hand
-:fromanc2:02310000:00C104:00000000:FFFFFFFF:Always Winning Hand (02/22)
-:fromanc2:02310000:00C108:00000000:FFFFFFFF:Always Winning Hand (03/22)
-:fromanc2:02310000:00C110:00000000:FFFFFFFF:Always Winning Hand (04/22)
-:fromanc2:02310000:00C114:00000000:FFFFFFFF:Always Winning Hand (05/22)
-:fromanc2:02010000:00C118:00000000:FFFFFFFF:Always Winning Hand (06/22)
-:fromanc2:02310000:00C120:00000000:FFFFFFFF:Always Winning Hand (07/22)
-:fromanc2:02310000:00C124:00000000:FFFFFFFF:Always Winning Hand (08/22)
-:fromanc2:02010000:00C128:00000000:FFFFFFFF:Always Winning Hand (09/22)
-:fromanc2:02310000:00C130:00000302:FFFFFFFF:Always Winning Hand (10/22)
-:fromanc2:02210000:00C134:00030303:FFFFFFFF:Always Winning Hand (11/22)
-:fromanc2:02310000:00C600:00000000:FFFFFFFF:Always Winning Hand (12/22)
-:fromanc2:02310000:00C604:00000000:FFFFFFFF:Always Winning Hand (13/22)
-:fromanc2:02310000:00C608:00000000:FFFFFFFF:Always Winning Hand (14/22)
-:fromanc2:02310000:00C610:00000000:FFFFFFFF:Always Winning Hand (15/22)
-:fromanc2:02310000:00C614:00000000:FFFFFFFF:Always Winning Hand (16/22)
-:fromanc2:02010000:00C618:00000000:FFFFFFFF:Always Winning Hand (17/22)
-:fromanc2:02310000:00C620:00000000:FFFFFFFF:Always Winning Hand (18/22)
-:fromanc2:02310000:00C624:00000000:FFFFFFFF:Always Winning Hand (19/22)
-:fromanc2:02010000:00C628:00000000:FFFFFFFF:Always Winning Hand (20/22)
-:fromanc2:02310000:00C630:00000302:FFFFFFFF:Always Winning Hand (21/22)
-:fromanc2:02210000:00C634:00030303:FFFFFFFF:Always Winning Hand (22/22)
-:fromanc2:00000006:D88019:00000000:FFFFFFFF:Watch tile A - Player
-:fromanc2:00000006:D8801B:00000000:FFFFFFFF:Watch tile B - Player
-:fromanc2:00000006:D8801D:00000000:FFFFFFFF:Watch tile C - Player
-:fromanc2:00000006:D8801F:00000000:FFFFFFFF:Watch tile D - Player
-:fromanc2:00000006:D88021:00000000:FFFFFFFF:Watch tile E - Player
-:fromanc2:00000006:D88023:00000000:FFFFFFFF:Watch tile F - Player
-:fromanc2:00000006:D88025:00000000:FFFFFFFF:Watch tile G - Player
-:fromanc2:00000006:D88027:00000000:FFFFFFFF:Watch tile H - Player
-:fromanc2:00000006:D88029:00000000:FFFFFFFF:Watch tile I - Player
-:fromanc2:00000006:D8802B:00000000:FFFFFFFF:Watch tile J - Player
-:fromanc2:00000006:D8802D:00000000:FFFFFFFF:Watch tile K - Player
-:fromanc2:00000006:D8802F:00000000:FFFFFFFF:Watch tile L - Player
-:fromanc2:00000006:D88031:00000000:FFFFFFFF:Watch tile M - Player
-:fromanc2:00000006:D88033:00000000:FFFFFFFF:Watch tile N - Player
-:fromanc2:00000006:D8806F:00000000:FFFFFFFF:Watch tile A - C.P.U.
-:fromanc2:00000006:D88071:00000000:FFFFFFFF:Watch tile B - C.P.U.
-:fromanc2:00000006:D88073:00000000:FFFFFFFF:Watch tile C - C.P.U.
-:fromanc2:00000006:D88075:00000000:FFFFFFFF:Watch tile D - C.P.U.
-:fromanc2:00000006:D88077:00000000:FFFFFFFF:Watch tile E - C.P.U.
-:fromanc2:00000006:D88079:00000000:FFFFFFFF:Watch tile F - C.P.U.
-:fromanc2:00000006:D8807B:00000000:FFFFFFFF:Watch tile G - C.P.U.
-:fromanc2:00000006:D8807D:00000000:FFFFFFFF:Watch tile H - C.P.U.
-:fromanc2:00000006:D8807F:00000000:FFFFFFFF:Watch tile I - C.P.U.
-:fromanc2:00000006:D88081:00000000:FFFFFFFF:Watch tile J - C.P.U.
-:fromanc2:00000006:D88083:00000000:FFFFFFFF:Watch tile K - C.P.U.
-:fromanc2:00000006:D88085:00000000:FFFFFFFF:Watch tile L - C.P.U.
-:fromanc2:00000006:D88087:00000000:FFFFFFFF:Watch tile M - C.P.U.
-:fromanc2:00000006:D88089:00000000:FFFFFFFF:Watch tile N - C.P.U.
-:fromanc2:60000000:000000:00000000:00000000:[ Here is the look-up list for the above watches.     ]
-:fromanc2:60000000:000000:00000000:00000000:[                                                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ value  common name     chinese name                 ]
-:fromanc2:60000000:000000:00000000:00000000:[ ??h    - no tile -                                  ]
-:fromanc2:60000000:000000:00000000:00000000:[ 00h   1 "characters"   1 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 01h   2 "characters"   2 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 02h   3 "characters"   3 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 03h   4 "characters"   4 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 04h   5 "characters"   5 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 05h   6 "characters"   6 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 06h   7 "characters"   7 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 07h   8 "characters"   8 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 08h   9 "characters"   9 "wan"                      ]
-:fromanc2:60000000:000000:00000000:00000000:[ 10h   1 "dots"         1 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 11h   2 "dots"         2 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 12h   3 "dots"         3 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 13h   4 "dots"         4 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 14h   5 "dots"         5 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 15h   6 "dots"         6 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 16h   7 "dots"         7 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 17h   8 "dots"         8 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 18h   9 "dots"         9 "tung"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 20h   1 "bamboo"       1"tiao/Bird"                 ]
-:fromanc2:60000000:000000:00000000:00000000:[ 21h   2 "bamboo"       2 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 22h   3 "bamboo"       3 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 23h   4 "bamboo"       4 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 24h   5 "bamboo"       5 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 25h   6 "bamboo"       6 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 26h   7 "bamboo"       7 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 27h   8 "bamboo"       8 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 28h   9 "bamboo"       9 "tiao"                     ]
-:fromanc2:60000000:000000:00000000:00000000:[ 30h   East  "wind"                                  ]
-:fromanc2:60000000:000000:00000000:00000000:[ 31h   South "wind"                                  ]
-:fromanc2:60000000:000000:00000000:00000000:[ 32h   West  "wind"                                  ]
-:fromanc2:60000000:000000:00000000:00000000:[ 33h   North "wind"                                  ]
-:fromanc2:60000000:000000:00000000:00000000:[ 34h   White "dragon"                                ]
-:fromanc2:60000000:000000:00000000:00000000:[ 35h   Green "dragon"                                ]
-:fromanc2:60000000:000000:00000000:00000000:[ 36h   Red   "dragon"                                ]
 
 ; [ Taisen Mahjong FinalRomance 4 (Japan) ]
 :fromanc4:00000000:80A028:00000027:FFFFFFFF:Infinite Money
