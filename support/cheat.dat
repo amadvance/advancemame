@@ -4373,6 +4373,18 @@
 :ironhors:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
 :ironhors:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
 
+; [ Jackie Chan - The Kung-Fu Master (rev 4?) ]
+:jchan:00000000:200AF8:00000009:FFFFFFFF:Infinite Credits
+:jchan:00000000:200101:00000099:FFFFFFFF:Infinite Time
+:jchan:00000001:200101:00000001:FFFFFFFF:Finish this Round Now!
+:jchan:00100000:200004:00000002:FFFFFFFF:Infinite Character Select Time
+:jchan:00000000:200015:00000000:FFFFFFFF:Secret Character 1 PL1:Untested
+:jchan:00000000:200015:00000001:FFFFFFFF:Secret Character 2 PL1:Untested
+:jchan:00000000:200015:00000002:FFFFFFFF:Secret Character 3 PL1:Untested
+:jchan:00000000:200017:00000000:FFFFFFFF:Secret Character 1 PL2:Untested
+:jchan:00000000:200017:00000001:FFFFFFFF:Secret Character 2 PL2:Untested
+:jchan:00000000:200017:00000002:FFFFFFFF:Secret Character 3 PL2:Untested
+
 ; [ Jump Coaster (World) ]
 :jumpcoas:20800000:5CE1:000000C9:FFFFFFFF:Invincibility:You die though when fall down a floor
 :jumpcoas:20810000:5EDE:000000C9:FFFFFFFF:Invincibility (2/2)
@@ -64274,18 +64286,6 @@
 :jantouki:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :jantouki:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :jantouki:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Jackie Chan - The Kung-Fu Master ]
-:jchan:00000000:200AF8:00000009:FFFFFFFF:Infinite Credits
-:jchan:00000000:200101:00000099:FFFFFFFF:Infinite Time
-:jchan:00000001:200101:00000001:FFFFFFFF:Finish this Round Now!
-:jchan:00100000:200004:00000002:FFFFFFFF:Infinite Character Select Time
-:jchan:00000000:200015:00000000:FFFFFFFF:Secret Character 1 PL1:Untested
-:jchan:00000000:200015:00000001:FFFFFFFF:Secret Character 2 PL1:Untested
-:jchan:00000000:200015:00000002:FFFFFFFF:Secret Character 3 PL1:Untested
-:jchan:00000000:200017:00000000:FFFFFFFF:Secret Character 1 PL2:Untested
-:jchan:00000000:200017:00000001:FFFFFFFF:Secret Character 2 PL2:Untested
-:jchan:00000000:200017:00000002:FFFFFFFF:Secret Character 3 PL2:Untested
 
 ; [ Jackie Chan in Fists of Fire ]
 :jchan2:00000000:200BC0:00000009:FFFFFFFF:Infinite Credits
@@ -204208,7 +204208,7 @@
 ;jackal=jackalj=topgunbl=topgunr
 ;jackrab2=jackrabs=jackrabt
 ;jailbrek=manhatan
-;jchan~jchan2
+;jchan~jchana~jchan2
 ;jgakuen=rvschoola=rvschool
 ;jjparad2~jjparads~ryouran
 ;jleague=svf=svs
