@@ -7625,7 +7625,7 @@ const game_driver * const drivers[] =
 	DRIVER( ladykill )	/* Yanyaka + Mitchell license */
 	DRIVER( moegonta )	/* Yanyaka (Japan) */
 	DRIVER( pangpoms )	/* (c) 1992 */
-	DRIVER( pangpomm )	/* (c) 1992 Mitchell / Metro */
+	DRIVER( pangpomsm )	/* (c) 1992 Mitchell / Metro */
 	DRIVER( skyalert )	/* (c) 1992 */
 	DRIVER( poitto )	/* (c) 1993 Metro / Able Corp. */
 	DRIVER( dharma )	/* (c) 1994 */
