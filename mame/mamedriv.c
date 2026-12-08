@@ -4977,9 +4977,9 @@ const game_driver * const drivers[] =
 	DRIVER( gyrussce )	/* GX347 (c) 1983 + Centuri license */
 	DRIVER( venus )		/* bootleg */
 	DRIVER( trackfld )	/* GX361 (c) 1983 */
-	DRIVER( trackflc )	/* GX361 (c) 1983 + Centuri license */
+	DRIVER( trackfldc )	/* GX361 (c) 1983 + Centuri license */
 	DRIVER( hyprolym )	/* GX361 (c) 1983 */
-	DRIVER( hyprolyb )	/* bootleg */
+	DRIVER( hyprolymba )	/* bootleg */
 	DRIVER( atlantol )	/* bootleg */
 	DRIVER( wizzquiz )	/* (c) 1985 Konami */
 	DRIVER( reaktor )

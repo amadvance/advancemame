@@ -21252,7 +21252,7 @@
 :atlantis:00000000:4007:00000008:00000008:Rapid Fire - Shot
 :atlantis:00000000:4007:00000002:00000002:Rapid Fire - Missile
 
-; [ Atlant Olimpic ]
+; [ Atlant Olimpic (Italian bootleg) ]
 :atlantol:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
 :atlantol:00000000:28D9:00000000:FFFFFFFF:No False Starts PL1
 :atlantol:00000000:28F9:00000000:FFFFFFFF:No False Starts PL2
@@ -68526,62 +68526,62 @@
 :hypreact:60000000:000000:00000000:00000000:[ 21h     20h    Green "dragon"                  ]
 :hypreact:60000000:000000:00000000:00000000:[ 22h     21h    Red   "dragon"                  ]
 
-; [ Hyper Olympic (bootleg) ]
-:hyprolyb:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
-:hyprolyb:00000000:28D9:00000000:FFFFFFFF:No False Starts PL1 & PL3
-:hyprolyb:00000000:28F9:00000000:FFFFFFFF:No False Starts PL2 & PL4
-:hyprolyb:00000000:28C9:00000000:FFFFFFFF:No Long Jump fouls
-:hyprolyb:00000000:2B9F:00000000:FFFFFFFF:No High Jump Faults PL1
-:hyprolyb:00000000:2BBF:00000000:FFFFFFFF:No High Jump Faults PL2
-:hyprolyb:00000000:2BDF:00000000:FFFFFFFF:No High Jump Faults PL3
-:hyprolyb:00000000:2BFF:00000000:FFFFFFFF:No High Jump Faults PL4
-:hyprolyb:00000000:2B81:00000002:FFFFFFFF:Infinite Lives PL1
-:hyprolyb:00000000:2BA1:00000002:FFFFFFFF:Infinite Lives PL2
-:hyprolyb:00000000:2BC1:00000002:FFFFFFFF:Infinite Lives PL3
-:hyprolyb:00000000:2BE1:00000002:FFFFFFFF:Infinite Lives PL4
-:hyprolyb:00000000:2A38:0000002D:FFFFFFFF:Super Hammer Throw
-:hyprolyb:60000000:0000:00000000:00000000:[Turn the 'Start on' cheats ]
-:hyprolyb:60000000:0000:00000000:00000000:[ON on the title screen and ]
-:hyprolyb:60000000:0000:00000000:00000000:[DON'T forget to turn off   ]
-:hyprolyb:60000000:0000:00000000:00000000:[them OFF when you are on   ]
-:hyprolyb:60000000:0000:00000000:00000000:[the event or you won't     ]
-:hyprolyb:60000000:0000:00000000:00000000:[progress any further!!     ]
-:hyprolyb:00000000:2884:00000000:FFFFFFFF:Start on 100 Meter Dash
-:hyprolyb:00000000:2884:00000001:FFFFFFFF:Start on Long Jump
-:hyprolyb:00000000:2884:00000002:FFFFFFFF:Start on Javelin Throw
-:hyprolyb:00000000:2884:00000003:FFFFFFFF:Start on 110 Meter Hurdles
-:hyprolyb:00000000:2884:00000004:FFFFFFFF:Start on Hammer Throw
-:hyprolyb:00000000:2884:00000005:FFFFFFFF:Start on High Jump
-:hyprolyb:60000000:0000:00000000:00000000:[The Superman cheat allows  ]
-:hyprolyb:60000000:0000:00000000:00000000:[you to leap tall buildings ]
-:hyprolyb:60000000:0000:00000000:00000000:[in one bound - handy for   ]
-:hyprolyb:60000000:0000:00000000:00000000:[the High Jump!! It DOES NOT]
-:hyprolyb:60000000:0000:00000000:00000000:[work well with the Auto    ]
-:hyprolyb:60000000:0000:00000000:00000000:[Angle cheat so turn ONE    ]
-:hyprolyb:60000000:0000:00000000:00000000:[of them OFF!!!!!           ]
-:hyprolyb:00000000:28B3:00000009:FFFFFFFF:Superman
-:hyprolyb:00000000:28D8:0000002D:FFFFFFFF:Auto 45 degrees angle
-:hyprolyb:60000000:0000:00000000:00000000:[On the High Jump it's best ]
-:hyprolyb:60000000:0000:00000000:00000000:[to disable the Full Speed  ]
-:hyprolyb:60000000:0000:00000000:00000000:[and use the Superman cheat.]
-:hyprolyb:00000000:28B0:00000001:FFFFFFFF:Full Speed
-:hyprolyb:00010000:28B1:00000005:FFFFFFFF:Full Speed (2/3)
-:hyprolyb:00010000:28B2:00000000:FFFFFFFF:Full Speed (3/3)
-:hyprolyb:60000000:0000:00000000:00000000:[Don't use the Full Speed   ]
-:hyprolyb:60000000:0000:00000000:00000000:[cheat on the Hurdles - it  ]
-:hyprolyb:60000000:0000:00000000:00000000:[is TOO fast, use Fast for  ]
-:hyprolyb:60000000:0000:00000000:00000000:[Hurdles instead.           ]
-:hyprolyb:00000000:28B0:00000001:FFFFFFFF:Fast for Hurdles
-:hyprolyb:00010000:28B1:00000002:FFFFFFFF:Fast for Hurdles (2/3)
-:hyprolyb:00010000:28B2:00000000:FFFFFFFF:Fast for Hurdles (3/3)
-:hyprolyb:60000000:0000:00000000:00000000:[The Take steroids cheat is ]
-:hyprolyb:60000000:0000:00000000:00000000:[better than the Full Speed ]
-:hyprolyb:60000000:0000:00000000:00000000:[cheat. However, you must be]
-:hyprolyb:60000000:0000:00000000:00000000:[careful with it or you'll  ]
-:hyprolyb:60000000:0000:00000000:00000000:[run off the pitch and the  ]
-:hyprolyb:60000000:0000:00000000:00000000:[anti-doping control will   ]
-:hyprolyb:60000000:0000:00000000:00000000:[catch you!! ;-)            ]
-:hyprolyb:00000000:2834:00000000:FFFFFFFF:Take steroids
+; [ Hyper Olympic (bootleg, set 2) ]
+:hyprolymba:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
+:hyprolymba:00000000:28D9:00000000:FFFFFFFF:No False Starts PL1 & PL3
+:hyprolymba:00000000:28F9:00000000:FFFFFFFF:No False Starts PL2 & PL4
+:hyprolymba:00000000:28C9:00000000:FFFFFFFF:No Long Jump fouls
+:hyprolymba:00000000:2B9F:00000000:FFFFFFFF:No High Jump Faults PL1
+:hyprolymba:00000000:2BBF:00000000:FFFFFFFF:No High Jump Faults PL2
+:hyprolymba:00000000:2BDF:00000000:FFFFFFFF:No High Jump Faults PL3
+:hyprolymba:00000000:2BFF:00000000:FFFFFFFF:No High Jump Faults PL4
+:hyprolymba:00000000:2B81:00000002:FFFFFFFF:Infinite Lives PL1
+:hyprolymba:00000000:2BA1:00000002:FFFFFFFF:Infinite Lives PL2
+:hyprolymba:00000000:2BC1:00000002:FFFFFFFF:Infinite Lives PL3
+:hyprolymba:00000000:2BE1:00000002:FFFFFFFF:Infinite Lives PL4
+:hyprolymba:00000000:2A38:0000002D:FFFFFFFF:Super Hammer Throw
+:hyprolymba:60000000:0000:00000000:00000000:[Turn the 'Start on' cheats ]
+:hyprolymba:60000000:0000:00000000:00000000:[ON on the title screen and ]
+:hyprolymba:60000000:0000:00000000:00000000:[DON'T forget to turn off   ]
+:hyprolymba:60000000:0000:00000000:00000000:[them OFF when you are on   ]
+:hyprolymba:60000000:0000:00000000:00000000:[the event or you won't     ]
+:hyprolymba:60000000:0000:00000000:00000000:[progress any further!!     ]
+:hyprolymba:00000000:2884:00000000:FFFFFFFF:Start on 100 Meter Dash
+:hyprolymba:00000000:2884:00000001:FFFFFFFF:Start on Long Jump
+:hyprolymba:00000000:2884:00000002:FFFFFFFF:Start on Javelin Throw
+:hyprolymba:00000000:2884:00000003:FFFFFFFF:Start on 110 Meter Hurdles
+:hyprolymba:00000000:2884:00000004:FFFFFFFF:Start on Hammer Throw
+:hyprolymba:00000000:2884:00000005:FFFFFFFF:Start on High Jump
+:hyprolymba:60000000:0000:00000000:00000000:[The Superman cheat allows  ]
+:hyprolymba:60000000:0000:00000000:00000000:[you to leap tall buildings ]
+:hyprolymba:60000000:0000:00000000:00000000:[in one bound - handy for   ]
+:hyprolymba:60000000:0000:00000000:00000000:[the High Jump!! It DOES NOT]
+:hyprolymba:60000000:0000:00000000:00000000:[work well with the Auto    ]
+:hyprolymba:60000000:0000:00000000:00000000:[Angle cheat so turn ONE    ]
+:hyprolymba:60000000:0000:00000000:00000000:[of them OFF!!!!!           ]
+:hyprolymba:00000000:28B3:00000009:FFFFFFFF:Superman
+:hyprolymba:00000000:28D8:0000002D:FFFFFFFF:Auto 45 degrees angle
+:hyprolymba:60000000:0000:00000000:00000000:[On the High Jump it's best ]
+:hyprolymba:60000000:0000:00000000:00000000:[to disable the Full Speed  ]
+:hyprolymba:60000000:0000:00000000:00000000:[and use the Superman cheat.]
+:hyprolymba:00000000:28B0:00000001:FFFFFFFF:Full Speed
+:hyprolymba:00010000:28B1:00000005:FFFFFFFF:Full Speed (2/3)
+:hyprolymba:00010000:28B2:00000000:FFFFFFFF:Full Speed (3/3)
+:hyprolymba:60000000:0000:00000000:00000000:[Don't use the Full Speed   ]
+:hyprolymba:60000000:0000:00000000:00000000:[cheat on the Hurdles - it  ]
+:hyprolymba:60000000:0000:00000000:00000000:[is TOO fast, use Fast for  ]
+:hyprolymba:60000000:0000:00000000:00000000:[Hurdles instead.           ]
+:hyprolymba:00000000:28B0:00000001:FFFFFFFF:Fast for Hurdles
+:hyprolymba:00010000:28B1:00000002:FFFFFFFF:Fast for Hurdles (2/3)
+:hyprolymba:00010000:28B2:00000000:FFFFFFFF:Fast for Hurdles (3/3)
+:hyprolymba:60000000:0000:00000000:00000000:[The Take steroids cheat is ]
+:hyprolymba:60000000:0000:00000000:00000000:[better than the Full Speed ]
+:hyprolymba:60000000:0000:00000000:00000000:[cheat. However, you must be]
+:hyprolymba:60000000:0000:00000000:00000000:[careful with it or you'll  ]
+:hyprolymba:60000000:0000:00000000:00000000:[run off the pitch and the  ]
+:hyprolymba:60000000:0000:00000000:00000000:[anti-doping control will   ]
+:hyprolymba:60000000:0000:00000000:00000000:[catch you!! ;-)            ]
+:hyprolymba:00000000:2834:00000000:FFFFFFFF:Take steroids
 
 ; [ Hyper Olympic ]
 :hyprolym:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
@@ -185827,61 +185827,61 @@
 :tpgolf:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
 ; [ Track & Field (Centuri) ]
-:trackflc:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
-:trackflc:00000000:28D9:00000000:FFFFFFFF:No False Starts PL1 & PL3
-:trackflc:00000000:28F9:00000000:FFFFFFFF:No False Starts PL2 & PL4
-:trackflc:00000000:28C9:00000000:FFFFFFFF:No Long Jump fouls
-:trackflc:00000000:2B9F:00000000:FFFFFFFF:No High Jump Faults PL1
-:trackflc:00000000:2BBF:00000000:FFFFFFFF:No High Jump Faults PL2
-:trackflc:00000000:2BDF:00000000:FFFFFFFF:No High Jump Faults PL3
-:trackflc:00000000:2BFF:00000000:FFFFFFFF:No High Jump Faults PL4
-:trackflc:00000000:2B81:00000002:FFFFFFFF:Infinite Lives PL1
-:trackflc:00000000:2BA1:00000002:FFFFFFFF:Infinite Lives PL2
-:trackflc:00000000:2BC1:00000002:FFFFFFFF:Infinite Lives PL3
-:trackflc:00000000:2BE1:00000002:FFFFFFFF:Infinite Lives PL4
-:trackflc:00000000:2A38:0000002D:FFFFFFFF:Super Hammer Throw
-:trackflc:60000000:0000:00000000:00000000:[Turn the 'Start on' cheats ]
-:trackflc:60000000:0000:00000000:00000000:[ON on the title screen and ]
-:trackflc:60000000:0000:00000000:00000000:[DON'T forget to turn off   ]
-:trackflc:60000000:0000:00000000:00000000:[them OFF when you are on   ]
-:trackflc:60000000:0000:00000000:00000000:[the event or you won't     ]
-:trackflc:60000000:0000:00000000:00000000:[progress any further!!     ]
-:trackflc:00000000:2884:00000000:FFFFFFFF:Start on 100 Meter Dash
-:trackflc:00000000:2884:00000001:FFFFFFFF:Start on Long Jump
-:trackflc:00000000:2884:00000002:FFFFFFFF:Start on Javelin Throw
-:trackflc:00000000:2884:00000003:FFFFFFFF:Start on 110 Meter Hurdles
-:trackflc:00000000:2884:00000004:FFFFFFFF:Start on Hammer Throw
-:trackflc:00000000:2884:00000005:FFFFFFFF:Start on High Jump
-:trackflc:60000000:0000:00000000:00000000:[The Superman cheat allows  ]
-:trackflc:60000000:0000:00000000:00000000:[you to leap tall buildings ]
-:trackflc:60000000:0000:00000000:00000000:[in one bound - handy for   ]
-:trackflc:60000000:0000:00000000:00000000:[the High Jump!! It DOES NOT]
-:trackflc:60000000:0000:00000000:00000000:[work well with the Auto    ]
-:trackflc:60000000:0000:00000000:00000000:[Angle cheat so turn ONE    ]
-:trackflc:60000000:0000:00000000:00000000:[of them OFF!!!!!           ]
-:trackflc:00000000:28B3:00000009:FFFFFFFF:Superman
-:trackflc:00000000:28D8:0000002D:FFFFFFFF:Auto 45 degrees angle
-:trackflc:60000000:0000:00000000:00000000:[On the High Jump it's best ]
-:trackflc:60000000:0000:00000000:00000000:[to disable the Full Speed  ]
-:trackflc:60000000:0000:00000000:00000000:[and use the Superman cheat.]
-:trackflc:00000000:28B0:00000001:FFFFFFFF:Full Speed
-:trackflc:00010000:28B1:00000005:FFFFFFFF:Full Speed (2/3)
-:trackflc:00010000:28B2:00000000:FFFFFFFF:Full Speed (3/3)
-:trackflc:60000000:0000:00000000:00000000:[Don't use the Full Speed   ]
-:trackflc:60000000:0000:00000000:00000000:[cheat on the Hurdles - it  ]
-:trackflc:60000000:0000:00000000:00000000:[is TOO fast, use Fast for  ]
-:trackflc:60000000:0000:00000000:00000000:[Hurdles instead.           ]
-:trackflc:00000000:28B0:00000001:FFFFFFFF:Fast for Hurdles
-:trackflc:00010000:28B1:00000002:FFFFFFFF:Fast for Hurdles (2/3)
-:trackflc:00010000:28B2:00000000:FFFFFFFF:Fast for Hurdles (3/3)
-:trackflc:60000000:0000:00000000:00000000:[The Take steroids cheat is ]
-:trackflc:60000000:0000:00000000:00000000:[better than the Full Speed ]
-:trackflc:60000000:0000:00000000:00000000:[cheat. However, you must be]
-:trackflc:60000000:0000:00000000:00000000:[careful with it or you'll  ]
-:trackflc:60000000:0000:00000000:00000000:[run off the pitch and the  ]
-:trackflc:60000000:0000:00000000:00000000:[anti-doping control will   ]
-:trackflc:60000000:0000:00000000:00000000:[catch you!! ;-)            ]
-:trackflc:00000000:2834:00000000:FFFFFFFF:Take steroids
+:trackfldc:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
+:trackfldc:00000000:28D9:00000000:FFFFFFFF:No False Starts PL1 & PL3
+:trackfldc:00000000:28F9:00000000:FFFFFFFF:No False Starts PL2 & PL4
+:trackfldc:00000000:28C9:00000000:FFFFFFFF:No Long Jump fouls
+:trackfldc:00000000:2B9F:00000000:FFFFFFFF:No High Jump Faults PL1
+:trackfldc:00000000:2BBF:00000000:FFFFFFFF:No High Jump Faults PL2
+:trackfldc:00000000:2BDF:00000000:FFFFFFFF:No High Jump Faults PL3
+:trackfldc:00000000:2BFF:00000000:FFFFFFFF:No High Jump Faults PL4
+:trackfldc:00000000:2B81:00000002:FFFFFFFF:Infinite Lives PL1
+:trackfldc:00000000:2BA1:00000002:FFFFFFFF:Infinite Lives PL2
+:trackfldc:00000000:2BC1:00000002:FFFFFFFF:Infinite Lives PL3
+:trackfldc:00000000:2BE1:00000002:FFFFFFFF:Infinite Lives PL4
+:trackfldc:00000000:2A38:0000002D:FFFFFFFF:Super Hammer Throw
+:trackfldc:60000000:0000:00000000:00000000:[Turn the 'Start on' cheats ]
+:trackfldc:60000000:0000:00000000:00000000:[ON on the title screen and ]
+:trackfldc:60000000:0000:00000000:00000000:[DON'T forget to turn off   ]
+:trackfldc:60000000:0000:00000000:00000000:[them OFF when you are on   ]
+:trackfldc:60000000:0000:00000000:00000000:[the event or you won't     ]
+:trackfldc:60000000:0000:00000000:00000000:[progress any further!!     ]
+:trackfldc:00000000:2884:00000000:FFFFFFFF:Start on 100 Meter Dash
+:trackfldc:00000000:2884:00000001:FFFFFFFF:Start on Long Jump
+:trackfldc:00000000:2884:00000002:FFFFFFFF:Start on Javelin Throw
+:trackfldc:00000000:2884:00000003:FFFFFFFF:Start on 110 Meter Hurdles
+:trackfldc:00000000:2884:00000004:FFFFFFFF:Start on Hammer Throw
+:trackfldc:00000000:2884:00000005:FFFFFFFF:Start on High Jump
+:trackfldc:60000000:0000:00000000:00000000:[The Superman cheat allows  ]
+:trackfldc:60000000:0000:00000000:00000000:[you to leap tall buildings ]
+:trackfldc:60000000:0000:00000000:00000000:[in one bound - handy for   ]
+:trackfldc:60000000:0000:00000000:00000000:[the High Jump!! It DOES NOT]
+:trackfldc:60000000:0000:00000000:00000000:[work well with the Auto    ]
+:trackfldc:60000000:0000:00000000:00000000:[Angle cheat so turn ONE    ]
+:trackfldc:60000000:0000:00000000:00000000:[of them OFF!!!!!           ]
+:trackfldc:00000000:28B3:00000009:FFFFFFFF:Superman
+:trackfldc:00000000:28D8:0000002D:FFFFFFFF:Auto 45 degrees angle
+:trackfldc:60000000:0000:00000000:00000000:[On the High Jump it's best ]
+:trackfldc:60000000:0000:00000000:00000000:[to disable the Full Speed  ]
+:trackfldc:60000000:0000:00000000:00000000:[and use the Superman cheat.]
+:trackfldc:00000000:28B0:00000001:FFFFFFFF:Full Speed
+:trackfldc:00010000:28B1:00000005:FFFFFFFF:Full Speed (2/3)
+:trackfldc:00010000:28B2:00000000:FFFFFFFF:Full Speed (3/3)
+:trackfldc:60000000:0000:00000000:00000000:[Don't use the Full Speed   ]
+:trackfldc:60000000:0000:00000000:00000000:[cheat on the Hurdles - it  ]
+:trackfldc:60000000:0000:00000000:00000000:[is TOO fast, use Fast for  ]
+:trackfldc:60000000:0000:00000000:00000000:[Hurdles instead.           ]
+:trackfldc:00000000:28B0:00000001:FFFFFFFF:Fast for Hurdles
+:trackfldc:00010000:28B1:00000002:FFFFFFFF:Fast for Hurdles (2/3)
+:trackfldc:00010000:28B2:00000000:FFFFFFFF:Fast for Hurdles (3/3)
+:trackfldc:60000000:0000:00000000:00000000:[The Take steroids cheat is ]
+:trackfldc:60000000:0000:00000000:00000000:[better than the Full Speed ]
+:trackfldc:60000000:0000:00000000:00000000:[cheat. However, you must be]
+:trackfldc:60000000:0000:00000000:00000000:[careful with it or you'll  ]
+:trackfldc:60000000:0000:00000000:00000000:[run off the pitch and the  ]
+:trackfldc:60000000:0000:00000000:00000000:[anti-doping control will   ]
+:trackfldc:60000000:0000:00000000:00000000:[catch you!! ;-)            ]
+:trackfldc:00000000:2834:00000000:FFFFFFFF:Take steroids
 
 ; [ Track & Field ]
 :trackfld:00000000:287F:00000001:FFFFFFFF:Always Qualify in u 2 sec
