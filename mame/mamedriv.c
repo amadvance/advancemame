@@ -2487,7 +2487,7 @@ const game_driver * const drivers[] =
 	DRIVER( robotryo )	/* (c) 1982 */
 	DRIVER( joust )		/* (c) 1982 */
 	DRIVER( joustr )	/* (c) 1982 */
-	DRIVER( joustwr )	/* (c) 1982 */
+	DRIVER( jousty )	/* (c) 1982 */
 	DRIVER( bubbles )	/* (c) 1982 */
 	DRIVER( bubblesr )	/* (c) 1982 */
 	DRIVER( bubblesp )	/* (c) 1982 */

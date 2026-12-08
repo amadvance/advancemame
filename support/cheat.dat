@@ -71550,7 +71550,7 @@
 ; [ Journey ]
 :journey:00000000:C213:00000006:FFFFFFFF:Infinite Lives
 
-; [ Joust (White/Green label) ]
+; [ Joust (Green label) ]
 :joust:00000000:A051:00000004:FFFFFFFF:Infinite Lives PL1
 :joust:00010000:A052:00000005:FFFFFFFF:Infinite Lives PL1 (2/2)
 :joust:00000000:A05B:00000004:FFFFFFFF:Infinite Lives PL2
@@ -71562,17 +71562,17 @@
 :joust2:00000000:A063:00000004:FFFFFFFF:Infinite Lives PL2
 :joust2:00010000:A064:00000005:FFFFFFFF:Infinite Lives PL2 (2/2)
 
-; [ Joust (Solid Red label) ]
+; [ Joust (Red label) ]
 :joustr:00000000:A051:00000004:FFFFFFFF:Infinite Lives PL1
 :joustr:00010000:A052:00000005:FFFFFFFF:Infinite Lives PL1 (2/2)
 :joustr:00000000:A05B:00000004:FFFFFFFF:Infinite Lives PL2
 :joustr:00010000:A05C:00000005:FFFFFFFF:Infinite Lives PL2 (2/2)
 
-; [ Joust (White/Red label) ]
-:joustwr:00000000:A051:00000004:FFFFFFFF:Infinite Lives PL1
-:joustwr:00010000:A052:00000005:FFFFFFFF:Infinite Lives PL1 (2/2)
-:joustwr:00000000:A05B:00000004:FFFFFFFF:Infinite Lives PL2
-:joustwr:00010000:A05C:00000005:FFFFFFFF:Infinite Lives PL2 (2/2)
+; [ Joust (Yellow label) ]
+:jousty:00000000:A051:00000004:FFFFFFFF:Infinite Lives PL1
+:jousty:00010000:A052:00000005:FFFFFFFF:Infinite Lives PL1 (2/2)
+:jousty:00000000:A05B:00000004:FFFFFFFF:Infinite Lives PL2
+:jousty:00010000:A05C:00000005:FFFFFFFF:Infinite Lives PL2 (2/2)
 
 ; [ Joyful Road (Japan) ]
 :joyfulr:00000000:811F:00000078:FFFFFFFF:Infinite Fuel
@@ -203966,7 +203966,7 @@
 ;jogakuen~lemnangl~mjyougo
 ;jojoba=jojobaa      (unchecked relationship)
 ;jolycdab=jolycdat=jolycdcr=jolycdit=jollycrd    (unchecked relationship)
-;joust=joust2=joustg=joustr=joustwr
+;joust=joust2=joustg=joustr=jousty
 ;joyfulr=mnchmobl
 ;jumpbug=jumpbugb
 ;jumping=rbisland=rbislando~rbislande
