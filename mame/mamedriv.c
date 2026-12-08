@@ -5869,6 +5869,7 @@ const game_driver * const drivers[] =
 	DRIVER( fantasyj )	/* (c) 1981 SNK */
 	DRIVER( pballoon )	/* (c) 1982 SNK */
 	DRIVER( nibbler )	/* (c) 1982 Rock-ola */
+	DRIVER( nibblerp )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblera )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblerb )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblero )	/* (c) 1982 Olympia */
