@@ -5365,6 +5365,7 @@ const game_driver * const drivers[] =
 	DRIVER( hitnmiss )	/* (c) 1987 */
 	DRIVER( hitnmis2 )	/* (c) 1987 */
 	DRIVER( whodunit )	/* (c) 1988 */
+	DRIVER( whodunit8 )	/* (c) 1988 */
 	DRIVER( showdown )	/* (c) 1988 */
 
 	/* Exidy Max-A-Flex */
