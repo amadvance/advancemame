@@ -6593,6 +6593,109 @@
 :runark:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
 :runark:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
 
+; [ VS Mahjong Otome Ryouran (revision 2) ]
+:ryouran:60000000:0000000:00000000:00000000:[ The winning hand cheat must be activated when  ]
+:ryouran:60000000:0000000:00000000:00000000:[ there are 14 tiles in your hand, then press    ]
+:ryouran:60000000:0000000:00000000:00000000:[ the RON key (default is 'Left Alt' key then    ]
+:ryouran:60000000:0000000:00000000:00000000:[ 2nd choice) or you discard a tile. The tiles   ]
+:ryouran:60000000:0000000:00000000:00000000:[ do not visually change until you make a move.  ]
+:ryouran:00000001:6003248:00000003:FFFFFFFF:Get winning hand Now!
+:ryouran:00010001:6003249:00000001:FFFFFFFF:Get winning hand Now! (02/28)
+:ryouran:00010001:600324A:00000003:FFFFFFFF:Get winning hand Now! (03/28)
+:ryouran:00010001:600324B:00000001:FFFFFFFF:Get winning hand Now! (04/28)
+:ryouran:00010001:600324C:00000003:FFFFFFFF:Get winning hand Now! (05/28)
+:ryouran:00010001:600324D:00000001:FFFFFFFF:Get winning hand Now! (06/28)
+:ryouran:00010001:600324E:00000003:FFFFFFFF:Get winning hand Now! (07/28)
+:ryouran:00010001:600324F:00000002:FFFFFFFF:Get winning hand Now! (08/28)
+:ryouran:00010001:6003250:00000003:FFFFFFFF:Get winning hand Now! (09/28)
+:ryouran:00010001:6003251:00000002:FFFFFFFF:Get winning hand Now! (10/28)
+:ryouran:00010001:6003252:00000003:FFFFFFFF:Get winning hand Now! (11/28)
+:ryouran:00010001:6003253:00000002:FFFFFFFF:Get winning hand Now! (12/28)
+:ryouran:00010001:6003254:00000003:FFFFFFFF:Get winning hand Now! (13/28)
+:ryouran:00010001:6003255:00000003:FFFFFFFF:Get winning hand Now! (14/28)
+:ryouran:00010001:6003256:00000003:FFFFFFFF:Get winning hand Now! (15/28)
+:ryouran:00010001:6003257:00000003:FFFFFFFF:Get winning hand Now! (16/28)
+:ryouran:00010001:6003258:00000003:FFFFFFFF:Get winning hand Now! (17/28)
+:ryouran:00010001:6003259:00000003:FFFFFFFF:Get winning hand Now! (18/28)
+:ryouran:00010001:600325A:00000003:FFFFFFFF:Get winning hand Now! (19/28)
+:ryouran:00010001:600325B:00000004:FFFFFFFF:Get winning hand Now! (20/28)
+:ryouran:00010001:600325C:00000003:FFFFFFFF:Get winning hand Now! (21/28)
+:ryouran:00010001:600325D:00000004:FFFFFFFF:Get winning hand Now! (22/28)
+:ryouran:00010001:600325E:00000003:FFFFFFFF:Get winning hand Now! (23/28)
+:ryouran:00010001:600325F:00000004:FFFFFFFF:Get winning hand Now! (24/28)
+:ryouran:00010001:6003260:00000003:FFFFFFFF:Get winning hand Now! (25/28)
+:ryouran:00010001:6003261:00000005:FFFFFFFF:Get winning hand Now! (26/28)
+:ryouran:00010001:6003262:00000003:FFFFFFFF:Get winning hand Now! (27/28)
+:ryouran:00010001:6003263:00000005:FFFFFFFF:Get winning hand Now! (28/28)
+:ryouran:00000000:6003248:00000003:FFFFFFFF:Always winning hand
+:ryouran:00010000:6003249:00000001:FFFFFFFF:Always winning hand (02/28)
+:ryouran:00010000:600324A:00000003:FFFFFFFF:Always winning hand (03/28)
+:ryouran:00010000:600324B:00000001:FFFFFFFF:Always winning hand (04/28)
+:ryouran:00010000:600324C:00000003:FFFFFFFF:Always winning hand (05/28)
+:ryouran:00010000:600324D:00000001:FFFFFFFF:Always winning hand (06/28)
+:ryouran:00010000:600324E:00000003:FFFFFFFF:Always winning hand (07/28)
+:ryouran:00010000:600324F:00000002:FFFFFFFF:Always winning hand (08/28)
+:ryouran:00010000:6003250:00000003:FFFFFFFF:Always winning hand (09/28)
+:ryouran:00010000:6003251:00000002:FFFFFFFF:Always winning hand (10/28)
+:ryouran:00010000:6003252:00000003:FFFFFFFF:Always winning hand (11/28)
+:ryouran:00010000:6003253:00000002:FFFFFFFF:Always winning hand (12/28)
+:ryouran:00010000:6003254:00000003:FFFFFFFF:Always winning hand (13/28)
+:ryouran:00010000:6003255:00000003:FFFFFFFF:Always winning hand (14/28)
+:ryouran:00010000:6003256:00000003:FFFFFFFF:Always winning hand (15/28)
+:ryouran:00010000:6003257:00000003:FFFFFFFF:Always winning hand (16/28)
+:ryouran:00010000:6003258:00000003:FFFFFFFF:Always winning hand (17/28)
+:ryouran:00010000:6003259:00000003:FFFFFFFF:Always winning hand (18/28)
+:ryouran:00010000:600325A:00000003:FFFFFFFF:Always winning hand (19/28)
+:ryouran:00010000:600325B:00000004:FFFFFFFF:Always winning hand (20/28)
+:ryouran:00010000:600325C:00000003:FFFFFFFF:Always winning hand (21/28)
+:ryouran:00010000:600325D:00000004:FFFFFFFF:Always winning hand (22/28)
+:ryouran:00010000:600325E:00000003:FFFFFFFF:Always winning hand (23/28)
+:ryouran:00010000:600325F:00000004:FFFFFFFF:Always winning hand (24/28)
+:ryouran:00010000:6003260:00000003:FFFFFFFF:Always winning hand (25/28)
+:ryouran:00010000:6003261:00000005:FFFFFFFF:Always winning hand (26/28)
+:ryouran:00010000:6003262:00000003:FFFFFFFF:Always winning hand (27/28)
+:ryouran:00010000:6003263:00000005:FFFFFFFF:Always winning hand (28/28)
+:ryouran:00100006:6003248:000A000D:00000000:Watch ALL 14 tiles - Player
+:ryouran:00100006:600322A:000A000D:00000008:Watch ALL 14 tiles - C.P.U.
+:ryouran:60000000:0000000:00000000:00000000:[ Here is the look-up list for the above watches ]
+:ryouran:60000000:0000000:00000000:00000000:[                                                ]
+:ryouran:60000000:0000000:00000000:00000000:[ family  rank     common name     chinese name  ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    01h     1 "characters"  1 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    02h     2 "characters"  2 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    03h     3 "characters"  3 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    04h     4 "characters"  4 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    05h     5 "characters"  5 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    06h     6 "characters"  6 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    07h     7 "characters"  7 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    08h     8 "characters"  8 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   00h    09h     9 "characters"  9 "wan"       ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    01h     1 "dots"        1 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    02h     2 "dots"        2 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    03h     3 "dots"        3 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    04h     4 "dots"        4 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    05h     5 "dots"        5 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    06h     6 "dots"        6 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    07h     7 "dots"        7 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    08h     8 "dots"        8 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   01h    09h     9 "dots"        9 "tung"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    01h     1 "bamboo"      1"tiao/Bird"  ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    02h     2 "bamboo"      2 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    03h     3 "bamboo"      3 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    04h     4 "bamboo"      4 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    05h     5 "bamboo"      5 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    06h     6 "bamboo"      6 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    07h     7 "bamboo"      7 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    08h     8 "bamboo"      8 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   02h    09h     9 "bamboo"      9 "tiao"      ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    01h     East  "wind"                  ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    02h     South "wind"                  ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    03h     West  "wind"                  ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    04h     North "wind"                  ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    05h     White "dragon"                ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    06h     Green "dragon"                ]
+:ryouran:60000000:0000000:00000000:00000000:[   03h    07h     Red   "dragon"                ]
+:ryouran:60000000:0000000:00000000:00000000:[   FFh    FFh     - no tile -                   ]
+
 ; [ Safari Rally (World) ]
 :safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
 :safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
@@ -145878,109 +145981,6 @@
 :ryorioh:00000000:4509:00000014:FFFFFFFF:Always have a x20 Bonus PL2
 :ryorioh:00000001:4509:00000014:FFFFFFFF:Get a x20 Bonus Now! PL2
 
-; [ VS Mahjong Otome Ryouran ]
-:ryouran:60000000:0000000:00000000:00000000:[ The winning hand cheat must be activated when  ]
-:ryouran:60000000:0000000:00000000:00000000:[ there are 14 tiles in your hand, then press    ]
-:ryouran:60000000:0000000:00000000:00000000:[ the RON key (default is 'Left Alt' key then    ]
-:ryouran:60000000:0000000:00000000:00000000:[ 2nd choice) or you discard a tile. The tiles   ]
-:ryouran:60000000:0000000:00000000:00000000:[ do not visually change until you make a move.  ]
-:ryouran:00000001:6003248:00000003:FFFFFFFF:Get winning hand Now!
-:ryouran:00010001:6003249:00000001:FFFFFFFF:Get winning hand Now! (02/28)
-:ryouran:00010001:600324A:00000003:FFFFFFFF:Get winning hand Now! (03/28)
-:ryouran:00010001:600324B:00000001:FFFFFFFF:Get winning hand Now! (04/28)
-:ryouran:00010001:600324C:00000003:FFFFFFFF:Get winning hand Now! (05/28)
-:ryouran:00010001:600324D:00000001:FFFFFFFF:Get winning hand Now! (06/28)
-:ryouran:00010001:600324E:00000003:FFFFFFFF:Get winning hand Now! (07/28)
-:ryouran:00010001:600324F:00000002:FFFFFFFF:Get winning hand Now! (08/28)
-:ryouran:00010001:6003250:00000003:FFFFFFFF:Get winning hand Now! (09/28)
-:ryouran:00010001:6003251:00000002:FFFFFFFF:Get winning hand Now! (10/28)
-:ryouran:00010001:6003252:00000003:FFFFFFFF:Get winning hand Now! (11/28)
-:ryouran:00010001:6003253:00000002:FFFFFFFF:Get winning hand Now! (12/28)
-:ryouran:00010001:6003254:00000003:FFFFFFFF:Get winning hand Now! (13/28)
-:ryouran:00010001:6003255:00000003:FFFFFFFF:Get winning hand Now! (14/28)
-:ryouran:00010001:6003256:00000003:FFFFFFFF:Get winning hand Now! (15/28)
-:ryouran:00010001:6003257:00000003:FFFFFFFF:Get winning hand Now! (16/28)
-:ryouran:00010001:6003258:00000003:FFFFFFFF:Get winning hand Now! (17/28)
-:ryouran:00010001:6003259:00000003:FFFFFFFF:Get winning hand Now! (18/28)
-:ryouran:00010001:600325A:00000003:FFFFFFFF:Get winning hand Now! (19/28)
-:ryouran:00010001:600325B:00000004:FFFFFFFF:Get winning hand Now! (20/28)
-:ryouran:00010001:600325C:00000003:FFFFFFFF:Get winning hand Now! (21/28)
-:ryouran:00010001:600325D:00000004:FFFFFFFF:Get winning hand Now! (22/28)
-:ryouran:00010001:600325E:00000003:FFFFFFFF:Get winning hand Now! (23/28)
-:ryouran:00010001:600325F:00000004:FFFFFFFF:Get winning hand Now! (24/28)
-:ryouran:00010001:6003260:00000003:FFFFFFFF:Get winning hand Now! (25/28)
-:ryouran:00010001:6003261:00000005:FFFFFFFF:Get winning hand Now! (26/28)
-:ryouran:00010001:6003262:00000003:FFFFFFFF:Get winning hand Now! (27/28)
-:ryouran:00010001:6003263:00000005:FFFFFFFF:Get winning hand Now! (28/28)
-:ryouran:00000000:6003248:00000003:FFFFFFFF:Always winning hand
-:ryouran:00010000:6003249:00000001:FFFFFFFF:Always winning hand (02/28)
-:ryouran:00010000:600324A:00000003:FFFFFFFF:Always winning hand (03/28)
-:ryouran:00010000:600324B:00000001:FFFFFFFF:Always winning hand (04/28)
-:ryouran:00010000:600324C:00000003:FFFFFFFF:Always winning hand (05/28)
-:ryouran:00010000:600324D:00000001:FFFFFFFF:Always winning hand (06/28)
-:ryouran:00010000:600324E:00000003:FFFFFFFF:Always winning hand (07/28)
-:ryouran:00010000:600324F:00000002:FFFFFFFF:Always winning hand (08/28)
-:ryouran:00010000:6003250:00000003:FFFFFFFF:Always winning hand (09/28)
-:ryouran:00010000:6003251:00000002:FFFFFFFF:Always winning hand (10/28)
-:ryouran:00010000:6003252:00000003:FFFFFFFF:Always winning hand (11/28)
-:ryouran:00010000:6003253:00000002:FFFFFFFF:Always winning hand (12/28)
-:ryouran:00010000:6003254:00000003:FFFFFFFF:Always winning hand (13/28)
-:ryouran:00010000:6003255:00000003:FFFFFFFF:Always winning hand (14/28)
-:ryouran:00010000:6003256:00000003:FFFFFFFF:Always winning hand (15/28)
-:ryouran:00010000:6003257:00000003:FFFFFFFF:Always winning hand (16/28)
-:ryouran:00010000:6003258:00000003:FFFFFFFF:Always winning hand (17/28)
-:ryouran:00010000:6003259:00000003:FFFFFFFF:Always winning hand (18/28)
-:ryouran:00010000:600325A:00000003:FFFFFFFF:Always winning hand (19/28)
-:ryouran:00010000:600325B:00000004:FFFFFFFF:Always winning hand (20/28)
-:ryouran:00010000:600325C:00000003:FFFFFFFF:Always winning hand (21/28)
-:ryouran:00010000:600325D:00000004:FFFFFFFF:Always winning hand (22/28)
-:ryouran:00010000:600325E:00000003:FFFFFFFF:Always winning hand (23/28)
-:ryouran:00010000:600325F:00000004:FFFFFFFF:Always winning hand (24/28)
-:ryouran:00010000:6003260:00000003:FFFFFFFF:Always winning hand (25/28)
-:ryouran:00010000:6003261:00000005:FFFFFFFF:Always winning hand (26/28)
-:ryouran:00010000:6003262:00000003:FFFFFFFF:Always winning hand (27/28)
-:ryouran:00010000:6003263:00000005:FFFFFFFF:Always winning hand (28/28)
-:ryouran:00100006:6003248:000A000D:00000000:Watch ALL 14 tiles - Player
-:ryouran:00100006:600322A:000A000D:00000008:Watch ALL 14 tiles - C.P.U.
-:ryouran:60000000:0000000:00000000:00000000:[ Here is the look-up list for the above watches ]
-:ryouran:60000000:0000000:00000000:00000000:[                                                ]
-:ryouran:60000000:0000000:00000000:00000000:[ family  rank     common name     chinese name  ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    01h     1 "characters"  1 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    02h     2 "characters"  2 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    03h     3 "characters"  3 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    04h     4 "characters"  4 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    05h     5 "characters"  5 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    06h     6 "characters"  6 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    07h     7 "characters"  7 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    08h     8 "characters"  8 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   00h    09h     9 "characters"  9 "wan"       ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    01h     1 "dots"        1 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    02h     2 "dots"        2 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    03h     3 "dots"        3 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    04h     4 "dots"        4 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    05h     5 "dots"        5 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    06h     6 "dots"        6 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    07h     7 "dots"        7 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    08h     8 "dots"        8 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   01h    09h     9 "dots"        9 "tung"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    01h     1 "bamboo"      1"tiao/Bird"  ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    02h     2 "bamboo"      2 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    03h     3 "bamboo"      3 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    04h     4 "bamboo"      4 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    05h     5 "bamboo"      5 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    06h     6 "bamboo"      6 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    07h     7 "bamboo"      7 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    08h     8 "bamboo"      8 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   02h    09h     9 "bamboo"      9 "tiao"      ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    01h     East  "wind"                  ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    02h     South "wind"                  ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    03h     West  "wind"                  ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    04h     North "wind"                  ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    05h     White "dragon"                ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    06h     Green "dragon"                ]
-:ryouran:60000000:0000000:00000000:00000000:[   03h    07h     Red   "dragon"                ]
-:ryouran:60000000:0000000:00000000:00000000:[   FFh    FFh     - no tile -                   ]
-
 ; [ Ryu Jin (Japan, ET910000B PCB) ]
 :ryujin:00000000:100114:00000009:FFFFFFFF:Infinite Credits
 :ryujin:00000301:101603:00000005:FFFFFFFF:Select starting level:Use on character select screen to select start level. It only changes the current level if you lose all your lives and then continue the game.
@@ -204144,7 +204144,7 @@
 ;jailbrek=manhatan
 ;jchan~jchana~jchan2
 ;jgakuen=rvschoola=rvschool
-;jjparad2~jjparads~ryouran
+;jjparad2~jjparads~ryouran~ryourano
 ;jleague=svf=svs
 ;jogakuen~lemnangl~mjyougo
 ;jojoba=jojobaa      (unchecked relationship)
