@@ -8045,10 +8045,11 @@ sf2accp2:
 0:ffd2ee:4:00:00
 
 sf2ce:
-sf2ceua:  
-sf2ceub:  
-sf2cej:  
-sf2rb:   
+sf2ceea:
+sf2ceua:
+sf2ceub:
+sf2cejb:
+sf2rb:
 ;sf2accp2:  ;* game not working cant test
 sf2t:
 sf2tj:   
