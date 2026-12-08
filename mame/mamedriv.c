@@ -5881,8 +5881,8 @@ const game_driver * const drivers[] =
 	DRIVER( satansat )	/* (c) 1981 SNK */
 	DRIVER( zarzon )	/* (c) 1981 Taito, gameplay says SNK */
 	DRIVER( vanguard )	/* (c) 1981 SNK */
-	DRIVER( vangrdce )	/* (c) 1981 SNK + Centuri */
-	DRIVER( vanguarj )	/* (c) 1981 SNK */
+	DRIVER( vanguardc )	/* (c) 1981 SNK + Centuri */
+	DRIVER( vanguardj )	/* (c) 1981 SNK */
 	DRIVER( fantasyg )	/* (c) 1981 SNK */
 	DRIVER( fantasyu )	/* (c) 1981 Rock-ola */
 	DRIVER( fantasyj )	/* (c) 1981 SNK */

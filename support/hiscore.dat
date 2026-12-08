@@ -1495,7 +1495,7 @@ sfz3jr2:  ;******street fighter zero 3 (japan 980629)
 
 ;********rockola.c (vanguard)
 vanguard:
-vangrdce:
+vanguardc:
 vanguarj:  ;******Vanguard (Japan)
 0:220:70:11:30 
 0:25:3:00:00

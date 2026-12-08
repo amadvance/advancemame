@@ -189822,16 +189822,16 @@
 :vangrd2:00000000:F45E:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ Vanguard (Centuri) ]
-:vangrdce:00000000:00BE:00000008:FFFFFFFF:Infinite Lives
-:vangrdce:00000000:00A0:00000003:FFFFFFFF:Infinite Energy:Effectively Invincibility but you can't shoot and so you can only kill enemies by crashing into them
+:vanguardc:00000000:00BE:00000008:FFFFFFFF:Infinite Lives
+:vanguardc:00000000:00A0:00000003:FFFFFFFF:Infinite Energy:Effectively Invincibility but you can't shoot and so you can only kill enemies by crashing into them
 
-; [ Vanguard (SNK) ]
+; [ Vanguard (SNK, set 1) ]
 :vanguard:00000000:00BE:00000008:FFFFFFFF:Infinite Lives
 :vanguard:00000000:00A0:00000003:FFFFFFFF:Infinite Energy:Effectively Invincibility but you can't shoot and so you can only kill enemies by crashing into them
 
 ; [ Vanguard (Japan) ]
-:vanguarj:00000000:00BE:00000008:FFFFFFFF:Infinite Lives
-:vanguarj:00000000:00A0:00000003:FFFFFFFF:Infinite Energy:Effectively Invincibility but you can't shoot and so you can only kill enemies by crashing into them
+:vanguardj:00000000:00BE:00000008:FFFFFFFF:Infinite Lives
+:vanguardj:00000000:00A0:00000003:FFFFFFFF:Infinite Energy:Effectively Invincibility but you can't shoot and so you can only kill enemies by crashing into them
 
 ; [ Mahjong Vanilla Syndrome (Japan) ]
 :vanilla:00000000:F952:00000063:FFFFFFFF:Infinite Carrot
@@ -204567,7 +204567,7 @@
 ;upndown~=upndownu
 ;usg183~=usg252~(usg32=usg82=usg83=usg83x) [different max values though and games differ - basic locations all the same]
 ;vandykejal=vandykejal2=vandyke
-;vangrdce=vanguard=vanguarj
+;vanguardc=vanguard=vanguardj
 ;vanvan=vanvanb=vanvank
 ;varth=varthj=varthr1=varthu
 ;vasara2=vasara2a
