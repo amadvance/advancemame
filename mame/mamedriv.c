@@ -2784,7 +2784,7 @@ const game_driver * const drivers[] =
 	DRIVER( mpumpkin )
 	DRIVER( pnickj )	/* 08/06/1994 (c) 1994 Compile + Capcom license (Japan) not listed on Capcom's site */
 	DRIVER( qad )		/* 01/07/1992 (c) 1992 (US)    */
-	DRIVER( qadj )		/* 21/09/1994 (c) 1994 (Japan) */
+	DRIVER( qadjr )		/* 21/09/1994 (c) 1994 (Japan) */
 	DRIVER( qtono2j )	/* 23/01/1995 (c) 1995 (Japan) */
 	DRIVER( pang3 )		/* 11/05/1995 (c) 1995 Mitchell (Euro) not listed on Capcom's site */
 	DRIVER( pang3b )	/* 11/05/1995 (c) 1995 Mitchell (Euro) not listed on Capcom's site */
