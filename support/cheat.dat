@@ -177821,85 +177821,85 @@
 :stinger2:00000000:C2A1:00000005:FFFFFFFF:Infinite Orbs PL2
 
 ; [ Stack Columns (Japan) ]
-:stkclmnj:00000000:FFFC00:00000009:FFFFFFFF:Infinite Credits
-:stkclmnj:00000000:FFC08D:00000000:FFFFFFFF:Never get walled up PL1
-:stkclmnj:00000001:FFC48D:0000000D:FFFFFFFF:Win this Round Now! PL1
-:stkclmnj:60000000:000000:00000000:00000000:[These gem cheats don't update the side display!]
-:stkclmnj:00000000:FFC137:00000001:FFFFFFFF:Next top gem always Green PL1
-:stkclmnj:00000000:FFC137:00000002:FFFFFFFF:Next top gem always Orange PL1
-:stkclmnj:00000000:FFC137:00000003:FFFFFFFF:Next top gem always Purple PL1
-:stkclmnj:00000000:FFC137:00000004:FFFFFFFF:Next top gem always Blue PL1
-:stkclmnj:00000000:FFC137:00000005:FFFFFFFF:Next top gem always Red PL1
-:stkclmnj:00000000:FFC137:00000006:FFFFFFFF:Next top gem always Yellow PL1
-:stkclmnj:00000000:FFC177:00000001:FFFFFFFF:Next middle gem always Green PL1
-:stkclmnj:00000000:FFC177:00000002:FFFFFFFF:Next middle gem always Orange PL1
-:stkclmnj:00000000:FFC177:00000003:FFFFFFFF:Next middle gem always Purple PL1
-:stkclmnj:00000000:FFC177:00000004:FFFFFFFF:Next middle gem always Blue PL1
-:stkclmnj:00000000:FFC177:00000005:FFFFFFFF:Next middle gem always Red PL1
-:stkclmnj:00000000:FFC177:00000006:FFFFFFFF:Next middle gem always Yellow PL1
-:stkclmnj:00000000:FFC1B7:00000001:FFFFFFFF:Next bottom gem always Green PL1
-:stkclmnj:00000000:FFC1B7:00000002:FFFFFFFF:Next bottom gem always Orange PL1
-:stkclmnj:00000000:FFC1B7:00000003:FFFFFFFF:Next bottom gem always Purple PL1
-:stkclmnj:00000000:FFC1B7:00000004:FFFFFFFF:Next bottom gem always Blue PL1
-:stkclmnj:00000000:FFC1B7:00000005:FFFFFFFF:Next bottom gem always Red PL1
-:stkclmnj:00000000:FFC1B7:00000006:FFFFFFFF:Next bottom gem always Yellow PL1
-:stkclmnj:00000001:FFC137:00000001:FFFFFFFF:Next top gem is Green Now! PL1
-:stkclmnj:00000001:FFC137:00000002:FFFFFFFF:Next top gem is Orange Now! PL1
-:stkclmnj:00000001:FFC137:00000003:FFFFFFFF:Next top gem is Purple Now! PL1
-:stkclmnj:00000001:FFC137:00000004:FFFFFFFF:Next top gem is Blue Now! PL1
-:stkclmnj:00000001:FFC137:00000005:FFFFFFFF:Next top gem is Red Now! PL1
-:stkclmnj:00000001:FFC137:00000006:FFFFFFFF:Next top gem is Yellow Now! PL1
-:stkclmnj:00000001:FFC177:00000001:FFFFFFFF:Next middle gem is Green Now! PL1
-:stkclmnj:00000001:FFC177:00000002:FFFFFFFF:Next middle gem is Orange Now! PL1
-:stkclmnj:00000001:FFC177:00000003:FFFFFFFF:Next middle gem is Purple Now! PL1
-:stkclmnj:00000001:FFC177:00000004:FFFFFFFF:Next middle gem is Blue Now! PL1
-:stkclmnj:00000001:FFC177:00000005:FFFFFFFF:Next middle gem is Red Now! PL1
-:stkclmnj:00000001:FFC177:00000006:FFFFFFFF:Next middle gem is Yellow Now! PL1
-:stkclmnj:00000001:FFC1B7:00000001:FFFFFFFF:Next bottom gem is Green Now! PL1
-:stkclmnj:00000001:FFC1B7:00000002:FFFFFFFF:Next bottom gem is Orange Now! PL1
-:stkclmnj:00000001:FFC1B7:00000003:FFFFFFFF:Next bottom gem is Purple Now! PL1
-:stkclmnj:00000001:FFC1B7:00000004:FFFFFFFF:Next bottom gem is Blue Now! PL1
-:stkclmnj:00000001:FFC1B7:00000005:FFFFFFFF:Next bottom gem is Red Now! PL1
-:stkclmnj:00000001:FFC1B7:00000006:FFFFFFFF:Next bottom gem is Yellow Now! PL1
-:stkclmnj:00000000:FFC48D:00000000:FFFFFFFF:Never get walled up PL2
-:stkclmnj:00000001:FFC08D:0000000D:FFFFFFFF:Win this Round Now! PL2
-:stkclmnj:60000000:000000:00000000:00000000:[These gem cheats don't update the side display!]
-:stkclmnj:00000000:FFC537:00000001:FFFFFFFF:Next top gem always Green PL2
-:stkclmnj:00000000:FFC537:00000002:FFFFFFFF:Next top gem always Orange PL2
-:stkclmnj:00000000:FFC537:00000003:FFFFFFFF:Next top gem always Purple PL2
-:stkclmnj:00000000:FFC537:00000004:FFFFFFFF:Next top gem always Blue PL2
-:stkclmnj:00000000:FFC537:00000005:FFFFFFFF:Next top gem always Red PL2
-:stkclmnj:00000000:FFC537:00000006:FFFFFFFF:Next top gem always Yellow PL2
-:stkclmnj:00000000:FFC577:00000001:FFFFFFFF:Next middle gem always Green PL2
-:stkclmnj:00000000:FFC577:00000002:FFFFFFFF:Next middle gem always Orange PL2
-:stkclmnj:00000000:FFC577:00000003:FFFFFFFF:Next middle gem always Purple PL2
-:stkclmnj:00000000:FFC577:00000004:FFFFFFFF:Next middle gem always Blue PL2
-:stkclmnj:00000000:FFC577:00000005:FFFFFFFF:Next middle gem always Red PL2
-:stkclmnj:00000000:FFC577:00000006:FFFFFFFF:Next middle gem always Yellow PL2
-:stkclmnj:00000000:FFC5B7:00000001:FFFFFFFF:Next bottom gem always Green PL2
-:stkclmnj:00000000:FFC5B7:00000002:FFFFFFFF:Next bottom gem always Orange PL2
-:stkclmnj:00000000:FFC5B7:00000003:FFFFFFFF:Next bottom gem always Purple PL2
-:stkclmnj:00000000:FFC5B7:00000004:FFFFFFFF:Next bottom gem always Blue PL2
-:stkclmnj:00000000:FFC5B7:00000005:FFFFFFFF:Next bottom gem always Red PL2
-:stkclmnj:00000000:FFC5B7:00000006:FFFFFFFF:Next bottom gem always Yellow PL2
-:stkclmnj:00000001:FFC537:00000001:FFFFFFFF:Next top gem is Green Now! PL2
-:stkclmnj:00000001:FFC537:00000002:FFFFFFFF:Next top gem is Orange Now! PL2
-:stkclmnj:00000001:FFC537:00000003:FFFFFFFF:Next top gem is Purple Now! PL2
-:stkclmnj:00000001:FFC537:00000004:FFFFFFFF:Next top gem is Blue Now! PL2
-:stkclmnj:00000001:FFC537:00000005:FFFFFFFF:Next top gem is Red Now! PL2
-:stkclmnj:00000001:FFC537:00000006:FFFFFFFF:Next top gem is Yellow Now! PL2
-:stkclmnj:00000001:FFC577:00000001:FFFFFFFF:Next middle gem is Green Now! PL2
-:stkclmnj:00000001:FFC577:00000002:FFFFFFFF:Next middle gem is Orange Now! PL2
-:stkclmnj:00000001:FFC577:00000003:FFFFFFFF:Next middle gem is Purple Now! PL2
-:stkclmnj:00000001:FFC577:00000004:FFFFFFFF:Next middle gem is Blue Now! PL2
-:stkclmnj:00000001:FFC577:00000005:FFFFFFFF:Next middle gem is Red Now! PL2
-:stkclmnj:00000001:FFC577:00000006:FFFFFFFF:Next middle gem is Yellow Now! PL2
-:stkclmnj:00000001:FFC5B7:00000001:FFFFFFFF:Next bottom gem is Green Now! PL2
-:stkclmnj:00000001:FFC5B7:00000002:FFFFFFFF:Next bottom gem is Orange Now! PL2
-:stkclmnj:00000001:FFC5B7:00000003:FFFFFFFF:Next bottom gem is Purple Now! PL2
-:stkclmnj:00000001:FFC5B7:00000004:FFFFFFFF:Next bottom gem is Blue Now! PL2
-:stkclmnj:00000001:FFC5B7:00000005:FFFFFFFF:Next bottom gem is Red Now! PL2
-:stkclmnj:00000001:FFC5B7:00000006:FFFFFFFF:Next bottom gem is Yellow Now! PL2
+:stkclmnsj:00000000:FFFC00:00000009:FFFFFFFF:Infinite Credits
+:stkclmnsj:00000000:FFC08D:00000000:FFFFFFFF:Never get walled up PL1
+:stkclmnsj:00000001:FFC48D:0000000D:FFFFFFFF:Win this Round Now! PL1
+:stkclmnsj:60000000:000000:00000000:00000000:[These gem cheats don't update the side display!]
+:stkclmnsj:00000000:FFC137:00000001:FFFFFFFF:Next top gem always Green PL1
+:stkclmnsj:00000000:FFC137:00000002:FFFFFFFF:Next top gem always Orange PL1
+:stkclmnsj:00000000:FFC137:00000003:FFFFFFFF:Next top gem always Purple PL1
+:stkclmnsj:00000000:FFC137:00000004:FFFFFFFF:Next top gem always Blue PL1
+:stkclmnsj:00000000:FFC137:00000005:FFFFFFFF:Next top gem always Red PL1
+:stkclmnsj:00000000:FFC137:00000006:FFFFFFFF:Next top gem always Yellow PL1
+:stkclmnsj:00000000:FFC177:00000001:FFFFFFFF:Next middle gem always Green PL1
+:stkclmnsj:00000000:FFC177:00000002:FFFFFFFF:Next middle gem always Orange PL1
+:stkclmnsj:00000000:FFC177:00000003:FFFFFFFF:Next middle gem always Purple PL1
+:stkclmnsj:00000000:FFC177:00000004:FFFFFFFF:Next middle gem always Blue PL1
+:stkclmnsj:00000000:FFC177:00000005:FFFFFFFF:Next middle gem always Red PL1
+:stkclmnsj:00000000:FFC177:00000006:FFFFFFFF:Next middle gem always Yellow PL1
+:stkclmnsj:00000000:FFC1B7:00000001:FFFFFFFF:Next bottom gem always Green PL1
+:stkclmnsj:00000000:FFC1B7:00000002:FFFFFFFF:Next bottom gem always Orange PL1
+:stkclmnsj:00000000:FFC1B7:00000003:FFFFFFFF:Next bottom gem always Purple PL1
+:stkclmnsj:00000000:FFC1B7:00000004:FFFFFFFF:Next bottom gem always Blue PL1
+:stkclmnsj:00000000:FFC1B7:00000005:FFFFFFFF:Next bottom gem always Red PL1
+:stkclmnsj:00000000:FFC1B7:00000006:FFFFFFFF:Next bottom gem always Yellow PL1
+:stkclmnsj:00000001:FFC137:00000001:FFFFFFFF:Next top gem is Green Now! PL1
+:stkclmnsj:00000001:FFC137:00000002:FFFFFFFF:Next top gem is Orange Now! PL1
+:stkclmnsj:00000001:FFC137:00000003:FFFFFFFF:Next top gem is Purple Now! PL1
+:stkclmnsj:00000001:FFC137:00000004:FFFFFFFF:Next top gem is Blue Now! PL1
+:stkclmnsj:00000001:FFC137:00000005:FFFFFFFF:Next top gem is Red Now! PL1
+:stkclmnsj:00000001:FFC137:00000006:FFFFFFFF:Next top gem is Yellow Now! PL1
+:stkclmnsj:00000001:FFC177:00000001:FFFFFFFF:Next middle gem is Green Now! PL1
+:stkclmnsj:00000001:FFC177:00000002:FFFFFFFF:Next middle gem is Orange Now! PL1
+:stkclmnsj:00000001:FFC177:00000003:FFFFFFFF:Next middle gem is Purple Now! PL1
+:stkclmnsj:00000001:FFC177:00000004:FFFFFFFF:Next middle gem is Blue Now! PL1
+:stkclmnsj:00000001:FFC177:00000005:FFFFFFFF:Next middle gem is Red Now! PL1
+:stkclmnsj:00000001:FFC177:00000006:FFFFFFFF:Next middle gem is Yellow Now! PL1
+:stkclmnsj:00000001:FFC1B7:00000001:FFFFFFFF:Next bottom gem is Green Now! PL1
+:stkclmnsj:00000001:FFC1B7:00000002:FFFFFFFF:Next bottom gem is Orange Now! PL1
+:stkclmnsj:00000001:FFC1B7:00000003:FFFFFFFF:Next bottom gem is Purple Now! PL1
+:stkclmnsj:00000001:FFC1B7:00000004:FFFFFFFF:Next bottom gem is Blue Now! PL1
+:stkclmnsj:00000001:FFC1B7:00000005:FFFFFFFF:Next bottom gem is Red Now! PL1
+:stkclmnsj:00000001:FFC1B7:00000006:FFFFFFFF:Next bottom gem is Yellow Now! PL1
+:stkclmnsj:00000000:FFC48D:00000000:FFFFFFFF:Never get walled up PL2
+:stkclmnsj:00000001:FFC08D:0000000D:FFFFFFFF:Win this Round Now! PL2
+:stkclmnsj:60000000:000000:00000000:00000000:[These gem cheats don't update the side display!]
+:stkclmnsj:00000000:FFC537:00000001:FFFFFFFF:Next top gem always Green PL2
+:stkclmnsj:00000000:FFC537:00000002:FFFFFFFF:Next top gem always Orange PL2
+:stkclmnsj:00000000:FFC537:00000003:FFFFFFFF:Next top gem always Purple PL2
+:stkclmnsj:00000000:FFC537:00000004:FFFFFFFF:Next top gem always Blue PL2
+:stkclmnsj:00000000:FFC537:00000005:FFFFFFFF:Next top gem always Red PL2
+:stkclmnsj:00000000:FFC537:00000006:FFFFFFFF:Next top gem always Yellow PL2
+:stkclmnsj:00000000:FFC577:00000001:FFFFFFFF:Next middle gem always Green PL2
+:stkclmnsj:00000000:FFC577:00000002:FFFFFFFF:Next middle gem always Orange PL2
+:stkclmnsj:00000000:FFC577:00000003:FFFFFFFF:Next middle gem always Purple PL2
+:stkclmnsj:00000000:FFC577:00000004:FFFFFFFF:Next middle gem always Blue PL2
+:stkclmnsj:00000000:FFC577:00000005:FFFFFFFF:Next middle gem always Red PL2
+:stkclmnsj:00000000:FFC577:00000006:FFFFFFFF:Next middle gem always Yellow PL2
+:stkclmnsj:00000000:FFC5B7:00000001:FFFFFFFF:Next bottom gem always Green PL2
+:stkclmnsj:00000000:FFC5B7:00000002:FFFFFFFF:Next bottom gem always Orange PL2
+:stkclmnsj:00000000:FFC5B7:00000003:FFFFFFFF:Next bottom gem always Purple PL2
+:stkclmnsj:00000000:FFC5B7:00000004:FFFFFFFF:Next bottom gem always Blue PL2
+:stkclmnsj:00000000:FFC5B7:00000005:FFFFFFFF:Next bottom gem always Red PL2
+:stkclmnsj:00000000:FFC5B7:00000006:FFFFFFFF:Next bottom gem always Yellow PL2
+:stkclmnsj:00000001:FFC537:00000001:FFFFFFFF:Next top gem is Green Now! PL2
+:stkclmnsj:00000001:FFC537:00000002:FFFFFFFF:Next top gem is Orange Now! PL2
+:stkclmnsj:00000001:FFC537:00000003:FFFFFFFF:Next top gem is Purple Now! PL2
+:stkclmnsj:00000001:FFC537:00000004:FFFFFFFF:Next top gem is Blue Now! PL2
+:stkclmnsj:00000001:FFC537:00000005:FFFFFFFF:Next top gem is Red Now! PL2
+:stkclmnsj:00000001:FFC537:00000006:FFFFFFFF:Next top gem is Yellow Now! PL2
+:stkclmnsj:00000001:FFC577:00000001:FFFFFFFF:Next middle gem is Green Now! PL2
+:stkclmnsj:00000001:FFC577:00000002:FFFFFFFF:Next middle gem is Orange Now! PL2
+:stkclmnsj:00000001:FFC577:00000003:FFFFFFFF:Next middle gem is Purple Now! PL2
+:stkclmnsj:00000001:FFC577:00000004:FFFFFFFF:Next middle gem is Blue Now! PL2
+:stkclmnsj:00000001:FFC577:00000005:FFFFFFFF:Next middle gem is Red Now! PL2
+:stkclmnsj:00000001:FFC577:00000006:FFFFFFFF:Next middle gem is Yellow Now! PL2
+:stkclmnsj:00000001:FFC5B7:00000001:FFFFFFFF:Next bottom gem is Green Now! PL2
+:stkclmnsj:00000001:FFC5B7:00000002:FFFFFFFF:Next bottom gem is Orange Now! PL2
+:stkclmnsj:00000001:FFC5B7:00000003:FFFFFFFF:Next bottom gem is Purple Now! PL2
+:stkclmnsj:00000001:FFC5B7:00000004:FFFFFFFF:Next bottom gem is Blue Now! PL2
+:stkclmnsj:00000001:FFC5B7:00000005:FFFFFFFF:Next bottom gem is Red Now! PL2
+:stkclmnsj:00000001:FFC5B7:00000006:FFFFFFFF:Next bottom gem is Yellow Now! PL2
 
 ; [ Stack Columns (World) ]
 :stkclmns:00000000:FFFC00:00000009:FFFFFFFF:Infinite Credits
@@ -204464,7 +204464,7 @@
 ;starwar1=starwars
 ;steeltal1=steeltalp~(steeltag=steeltal) (steeltap cheats not checked though!)
 ;stinger=stinger2
-;stkclmnj=stkclmns
+;stkclmnsj=stkclmns
 ;stoneba2~=stonebal (Only difference is stonebal uses TEAM 1/2 instead of PL1/2 in descriptions)
 ;strahl=strahlj~=strahlja
 ;stratab=stratab1
