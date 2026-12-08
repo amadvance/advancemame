@@ -146571,18 +146571,18 @@
 :roadf2:00000001:03089:00000000:FFFFFFFF:Brake Now!
 
 ; [ Road Runner (rev 1) ]
-:roadrun1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadrun1:20800000:01A632:00000060:FFFFFFFF:Uncatchable:Although Wile E. Coyote can't catch you this is not invincibility, vehicles still kill you and you will have to turn the cheat OFF if you get hit by a rock.
-:roadrun1:00000000:401585:00000005:FFFFFFFF:No missed birdseed (no fainting)
-:roadrun1:00000000:400C78:00000009:FFFFFFFF:Infinite Lives PL1
-:roadrun1:00000000:400C79:00000009:FFFFFFFF:Infinite Lives PL2
+:roadrunn1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadrunn1:20800000:01A632:00000060:FFFFFFFF:Uncatchable:Although Wile E. Coyote can't catch you this is not invincibility, vehicles still kill you and you will have to turn the cheat OFF if you get hit by a rock.
+:roadrunn1:00000000:401585:00000005:FFFFFFFF:No missed birdseed (no fainting)
+:roadrunn1:00000000:400C78:00000009:FFFFFFFF:Infinite Lives PL1
+:roadrunn1:00000000:400C79:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ Road Runner (rev 1+) ]
-:roadrun2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
-:roadrun2:20800000:01A618:00000060:FFFFFFFF:Uncatchable:Although Wile E. Coyote can't catch you this is not invincibility, vehicles still kill you and you will have to turn the cheat OFF if you get hit by a rock.
-:roadrun2:00000000:40157D:00000005:FFFFFFFF:No missed birdseed (no fainting)
-:roadrun2:00000000:400C78:00000009:FFFFFFFF:Infinite Lives PL1
-:roadrun2:00000000:400C79:00000009:FFFFFFFF:Infinite Lives PL2
+:roadrunn2:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
+:roadrunn2:20800000:01A618:00000060:FFFFFFFF:Uncatchable:Although Wile E. Coyote can't catch you this is not invincibility, vehicles still kill you and you will have to turn the cheat OFF if you get hit by a rock.
+:roadrunn2:00000000:40157D:00000005:FFFFFFFF:No missed birdseed (no fainting)
+:roadrunn2:00000000:400C78:00000009:FFFFFFFF:Infinite Lives PL1
+:roadrunn2:00000000:400C79:00000009:FFFFFFFF:Infinite Lives PL2
 
 ; [ Road Runner (rev 2) ]
 :roadrunn:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -204321,7 +204321,7 @@
 ;rmpgwt=rmpgwt11
 ;roadblstc1=roadblcg=roadblstg1=roadblstg2=roadblst1=roadblst2=roadblst3=roadblstc=roadblstg=roadblst
 ;roadf=roadf2
-;roadrun1~=roadrun2~=roadrunn
+;roadrunn1~=roadrunn2~=roadrunn
 ;roboarmy=roboarmya
 ;robocop2=robocop2j=robocop2ua
 ;robocop=robocopb=robocopj=robocopw~=(robocopu=robocpu0) (max credits value only difference so far)
