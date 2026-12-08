@@ -23283,40 +23283,40 @@
 :battlex:00000000:A002:00000005:FFFFFFFF:Infinite Lives PL1
 :battlex:00000000:A003:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Battlantis (Japan) ]
-:battlntj:00000000:1082:00000063:FFFFFFFF:Infinite Credits
-:battlntj:60000000:0000:00000000:00000000:[ Stage 1  - Stage 16 = 1st Loop ]
-:battlntj:60000000:0000:00000000:00000000:[ Stage 17 - Stage 32 = 2nd Loop ]
-:battlntj:00001301:109B:0000001F:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
-:battlntj:00000000:10A4:00000000:FFFFFFFF:Infinite Continues
-:battlntj:00000000:1090:000000FF:FFFFFFFF:Infinite Lives
-:battlntj:20800000:A304:00000039:FFFFFFFF:Invincibility
-:battlntj:20810000:A36E:00000020:FFFFFFFF:Invincibility (2/4):1st = Fire, 2nd = Alien (Final Boss)
-:battlntj:20810000:A38E:00000020:FFFFFFFF:Invincibility (3/4):Frog's Tongue
-:battlntj:20A10000:D1FE:0016FE78:FFFFFFFF:Invincibility (4/4):Enemy
-:battlntj:00000000:1410:000000F0:FFFFFFFF:Fast Shoot
-:battlntj:00010000:1430:000000F0:FFFFFFFF:Fast Shoot (2/4)
-:battlntj:00010000:1450:000000F0:FFFFFFFF:Fast Shoot (3/4)
-:battlntj:00010000:1470:000000F0:FFFFFFFF:Fast Shoot (4/4)
-:battlntj:00000000:1033:00000000:00000010:Rapid Fire
-:battlntj:00000000:13B9:0000000C:FFFFFFFF:Infinite Item Time
-:battlntj:60000000:0000:00000000:00000000:[Enable Infinite Item Time  ]
-:battlntj:60000000:0000:00000000:00000000:[before using these codes.  ]
-:battlntj:00000000:1399:00000000:FFFFFFFF:Never any special item
-:battlntj:00000000:1399:00000002:FFFFFFFF:Always have Machine Gun
-:battlntj:00000000:1399:00000003:FFFFFFFF:Always have Harpoon
-:battlntj:00000000:1399:00000006:FFFFFFFF:Always have Invisibility
-:battlntj:00000000:1399:00000007:FFFFFFFF:Always have Bombs
-:battlntj:00000000:1399:00000008:FFFFFFFF:Always have Side Shot
-:battlntj:00000001:1399:00000000:FFFFFFFF:Lose any special item Now!
-:battlntj:00000001:1399:00000002:FFFFFFFF:Get Machine Gun Now!
-:battlntj:00000001:1399:00000003:FFFFFFFF:Get Harpoon Now!
-:battlntj:00000001:1399:00000006:FFFFFFFF:Get Invisibility Now!
-:battlntj:00000001:1399:00000007:FFFFFFFF:Get Bombs Now!
-:battlntj:00000001:1399:00000008:FFFFFFFF:Get Side Shot Now!
-:battlntj:00000000:1B05:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
+; [ Battlantis (Japan, version E) ]
+:battlntsj:00000000:1082:00000063:FFFFFFFF:Infinite Credits
+:battlntsj:60000000:0000:00000000:00000000:[ Stage 1  - Stage 16 = 1st Loop ]
+:battlntsj:60000000:0000:00000000:00000000:[ Stage 17 - Stage 32 = 2nd Loop ]
+:battlntsj:00001301:109B:0000001F:FFFFFFFF:Select Starting Stage:Enable on the "Press Start" screen after you've inserted a credit
+:battlntsj:00000000:10A4:00000000:FFFFFFFF:Infinite Continues
+:battlntsj:00000000:1090:000000FF:FFFFFFFF:Infinite Lives
+:battlntsj:20800000:A304:00000039:FFFFFFFF:Invincibility
+:battlntsj:20810000:A36E:00000020:FFFFFFFF:Invincibility (2/4):1st = Fire, 2nd = Alien (Final Boss)
+:battlntsj:20810000:A38E:00000020:FFFFFFFF:Invincibility (3/4):Frog's Tongue
+:battlntsj:20A10000:D1FE:0016FE78:FFFFFFFF:Invincibility (4/4):Enemy
+:battlntsj:00000000:1410:000000F0:FFFFFFFF:Fast Shoot
+:battlntsj:00010000:1430:000000F0:FFFFFFFF:Fast Shoot (2/4)
+:battlntsj:00010000:1450:000000F0:FFFFFFFF:Fast Shoot (3/4)
+:battlntsj:00010000:1470:000000F0:FFFFFFFF:Fast Shoot (4/4)
+:battlntsj:00000000:1033:00000000:00000010:Rapid Fire
+:battlntsj:00000000:13B9:0000000C:FFFFFFFF:Infinite Item Time
+:battlntsj:60000000:0000:00000000:00000000:[Enable Infinite Item Time  ]
+:battlntsj:60000000:0000:00000000:00000000:[before using these codes.  ]
+:battlntsj:00000000:1399:00000000:FFFFFFFF:Never any special item
+:battlntsj:00000000:1399:00000002:FFFFFFFF:Always have Machine Gun
+:battlntsj:00000000:1399:00000003:FFFFFFFF:Always have Harpoon
+:battlntsj:00000000:1399:00000006:FFFFFFFF:Always have Invisibility
+:battlntsj:00000000:1399:00000007:FFFFFFFF:Always have Bombs
+:battlntsj:00000000:1399:00000008:FFFFFFFF:Always have Side Shot
+:battlntsj:00000001:1399:00000000:FFFFFFFF:Lose any special item Now!
+:battlntsj:00000001:1399:00000002:FFFFFFFF:Get Machine Gun Now!
+:battlntsj:00000001:1399:00000003:FFFFFFFF:Get Harpoon Now!
+:battlntsj:00000001:1399:00000006:FFFFFFFF:Get Invisibility Now!
+:battlntsj:00000001:1399:00000007:FFFFFFFF:Get Bombs Now!
+:battlntsj:00000001:1399:00000008:FFFFFFFF:Get Side Shot Now!
+:battlntsj:00000000:1B05:00000000:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
-; [ Battlantis ]
+; [ Battlantis (version G) ]
 :battlnts:00000000:1082:00000063:FFFFFFFF:Infinite Credits
 :battlnts:60000000:0000:00000000:00000000:[ Stage 1  - Stage 16 = 1st Loop ]
 :battlnts:60000000:0000:00000000:00000000:[ Stage 17 - Stage 32 = 2nd Loop ]
@@ -203478,7 +203478,7 @@
 ;battleg=battlegb~=battlega=battlegc
 ;battlera=bldwolf
 ;battles=xevios~=sxevious~=xevious~=(xeviousa=xeviousb=xeviousc)
-;battlntj=battlnts
+;battlntsj=battlnts
 ;batwings=bwing=bwings
 ;bayroute1=bayroute=bayroutej=bayrouteb1=bayrouteb2
 ;bbakradu=bbakraid
