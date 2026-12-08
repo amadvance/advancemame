@@ -1755,9 +1755,10 @@ const game_driver * const drivers[] =
 	DRIVER( dariuso )	/* A96 (c) 1986 Taito Corporation (Japan) */
 	DRIVER( dariuse )	/* A96 (c) 1986 Taito Corporation (Japan) */
 	DRIVER( rastan )	/* B04 (c) 1987 Taito Corporation Japan (World) */
+	DRIVER( rastana )	/* B04 (c) 1987 Taito Corporation Japan (World) */
 	DRIVER( rastanu )	/* B04 (c) 1987 Taito America Corporation (US) */
-	DRIVER( rastanu2 )	/* B04 (c) 1987 Taito America Corporation (US) */
-	DRIVER( rastsaga )	/* B04 (c) 1987 Taito Corporation (Japan)*/
+	DRIVER( rastanub )	/* B04 (c) 1987 Taito America Corporation (US) */
+	DRIVER( rastsagab )	/* B04 (c) 1987 Taito Corporation (Japan)*/
 	DRIVER( topspeed )	/* B14 (c) 1987 Taito Corporation Japan (World) */
 	DRIVER( topspedu )	/* B14 (c) 1987 Taito America Corporation (US) */
 	DRIVER( fullthrl )	/* B14 (c) 1987 Taito Corporation (Japan) */
