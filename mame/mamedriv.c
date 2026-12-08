@@ -8053,8 +8053,8 @@ const game_driver * const drivers[] =
 	DRIVER( freekick )	/* (c) 1988 Nihon System (+ optional Sega) */
 	DRIVER( freekckb )	/* (c) 1987 bootleg */
 	DRIVER( countrun )	/* (c) 1988 Nihon System (+ optional Sega) */
-	DRIVER( countrnb )	/* (c) 1988 bootleg */
-	DRIVER( countrb2 )	/* (c) 1988 bootleg */
+	DRIVER( countrunb )	/* (c) 1988 bootleg */
+	DRIVER( countrunb2 )	/* (c) 1988 bootleg */
 
 	/* Alba games */
 	DRIVER( rmhaihai )	/* (c) 1985 Alba */

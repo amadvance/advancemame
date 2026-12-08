@@ -33549,24 +33549,24 @@
 :cottonu:00010000:203E9C:000000FF:FFFFFFFF:Second Loop
 
 ; [ Counter Run (bootleg set 2) ]
-:countrb2:00000000:D220:00000009:FFFFFFFF:Infinite Credits
-:countrb2:00000000:D355:00000001:FFFFFFFF:1 Fruit to Finish Current Stage
-:countrb2:00200000:D357:00000000:FFFFFFFF:Infinite Time
-:countrb2:00000000:D342:00000008:FFFFFFFF:Infinite Lives
-:countrb2:20800000:372F:00000018:FFFFFFFF:Invincibility
-:countrb2:20810000:338C:000000C9:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Water
-:countrb2:00000000:D23A:00000020:FFFFFFFF:Always Fast Speed
+:countrunb2:00000000:D220:00000009:FFFFFFFF:Infinite Credits
+:countrunb2:00000000:D355:00000001:FFFFFFFF:1 Fruit to Finish Current Stage
+:countrunb2:00200000:D357:00000000:FFFFFFFF:Infinite Time
+:countrunb2:00000000:D342:00000008:FFFFFFFF:Infinite Lives
+:countrunb2:20800000:372F:00000018:FFFFFFFF:Invincibility
+:countrunb2:20810000:338C:000000C9:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Water
+:countrunb2:00000000:D23A:00000020:FFFFFFFF:Always Fast Speed
 
 ; [ Counter Run (bootleg set 1) ]
-:countrnb:00000000:D220:00000009:FFFFFFFF:Infinite Credits
-:countrnb:00000000:D355:00000001:FFFFFFFF:1 Fruit to Finish Current Stage
-:countrnb:00200000:D357:00000000:FFFFFFFF:Infinite Time
-:countrnb:00000000:D342:00000008:FFFFFFFF:Infinite Lives
-:countrnb:20800000:372F:00000018:FFFFFFFF:Invincibility
-:countrnb:20810000:338C:000000C9:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Water
-:countrnb:00000000:D23A:00000020:FFFFFFFF:Always Fast Speed
+:countrunb:00000000:D220:00000009:FFFFFFFF:Infinite Credits
+:countrunb:00000000:D355:00000001:FFFFFFFF:1 Fruit to Finish Current Stage
+:countrunb:00200000:D357:00000000:FFFFFFFF:Infinite Time
+:countrunb:00000000:D342:00000008:FFFFFFFF:Infinite Lives
+:countrunb:20800000:372F:00000018:FFFFFFFF:Invincibility
+:countrunb:20810000:338C:000000C9:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Water
+:countrunb:00000000:D23A:00000020:FFFFFFFF:Always Fast Speed
 
-; [ Counter Run ]
+; [ Counter Run (NS6201-A 1988.3) ]
 :countrun:00000000:D220:00000009:FFFFFFFF:Infinite Credits
 :countrun:00000000:D355:00000001:FFFFFFFF:1 Fruit to Finish Current Stage
 :countrun:00200000:D357:00000000:FFFFFFFF:Infinite Time
@@ -203628,7 +203628,7 @@
 ;cosmogng=cosmogngj
 ;cotton=cottonja=cottonu
 ;cottong=gutangtn=locomotn
-;countrb2=countrnb=countrun
+;countrunb2=countrunb=countrun
 ;countryc=fitegolfu=fitegolf
 ;couple=couplei=couplep
 ;cppicf=cppicf2
