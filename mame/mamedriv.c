@@ -7579,6 +7579,7 @@ const game_driver * const drivers[] =
 	DRIVER( skyalert )	/* (c) 1992 */
 	DRIVER( poitto )	/* (c) 1993 Metro / Able Corp. */
 	DRIVER( dharma )	/* (c) 1994 */
+	DRIVER( dharmaj )	/* (c) 1994 */
 	DRIVER( lastfort )	/* (c) 1994 */
 	DRIVER( lastfero )	/* (c) 1994 */
 	DRIVER( lastforg )	/* (c) 1994 */
