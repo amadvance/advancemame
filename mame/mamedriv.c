@@ -6403,6 +6403,7 @@ const game_driver * const drivers[] =
 	DRIVER( ninjak2b )	/* UPL-????? (c) 1987 */
 	DRIVER( rdaction )	/* UPL-87003?(c) 1987 + World Games license */
 	DRIVER( mnight )	/* UPL-????? (c) 1987 distributed by Kawakus */
+	DRIVER( mnightj )	/* UPL-????? (c) 1987 distributed by Kawakus */
 	DRIVER( arkarea )	/* UPL-87007 (c) [1988?] */
 	DRIVER( robokid )	/* UPL-88013 (c) 1988 */
 	DRIVER( robokidj )	/* UPL-88013 (c) 1988 */

@@ -4417,6 +4417,29 @@
 :missile1:00000000:00AE:00000006:FFFFFFFF:Infinite cities PL1
 :missile1:00000000:00AF:00000006:FFFFFFFF:Infinite cities PL2
 
+; [ Mutant Night ]
+:mnight:00000000:C195:00000099:FFFFFFFF:Infinite Time
+:mnight:00000001:C195:00000001:FFFFFFFF:Lose remaining time Now!
+:mnight:00001301:C02B:0000005C:FFFFFFFF:Select Starting Act:Set on the "Push One (or Two) Player Start Button" screen after you've inserted a credit
+:mnight:00000000:CB1C:00000000:FFFFFFFF:Invincibility
+:mnight:00000000:CDAD:00000000:FFFFFFFF:Rapid Fire
+:mnight:60000000:0000:00000000:00000000:[ Normal size to enter trap ]
+:mnight:60000000:0000:00000000:00000000:[ Big size == invincibility ]
+:mnight:00000001:CDB0:00000000:FFFFFFFF:Size is Normal Now!
+:mnight:00000001:CDB0:00000002:FFFFFFFF:Size is Big Now!
+:mnight:00000001:CDB0:00000003:FFFFFFFF:Size is Small Now!
+:mnight:00000000:CDB3:00000080:FFFFFFFF:Always Multiway shot
+:mnight:00010000:CDB5:000000B0:FFFFFFFF:Always Multiway shot (2/3)
+:mnight:00010000:CDB6:00000004:FFFFFFFF:Always Multiway shot (3/3)
+:mnight:00000001:CDB3:00000080:FFFFFFFF:Get Multiway shot Now!
+:mnight:00010001:CDB5:000000B0:FFFFFFFF:Get Multiway shot Now! (2/3)
+:mnight:00010001:CDB6:00000004:FFFFFFFF:Get Multiway shot Now! (3/3)
+:mnight:00000001:CDB3:00000000:FFFFFFFF:Get Normal shot Now!
+:mnight:00010001:CDB5:00000001:FFFFFFFF:Get Normal shot Now! (2/3)
+:mnight:00010001:CDB6:00000000:FFFFFFFF:Get Normal shot Now! (3/3)
+:mnight:00000000:C02A:00000008:FFFFFFFF:Infinite Lives PL1
+:mnight:00000000:C052:00000008:FFFFFFFF:Infinite Lives PL2
+
 ; [ MX5000 (version U) ]
 :mx5000:00000000:397E:00000009:FFFFFFFF:Infinite Lives PL1
 :mx5000:00000000:39DE:00000009:FFFFFFFF:Infinite Lives PL2
@@ -97892,29 +97915,6 @@
 :mnchmobl:00000000:82DC:00000000:FFFFFFFF:Invincibility
 :mnchmobl:00000000:8138:00000006:FFFFFFFF:Infinite Lives PL1
 :mnchmobl:00000000:8139:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Mutant Night ]
-:mnight:00000000:C195:00000099:FFFFFFFF:Infinite Time
-:mnight:00000001:C195:00000001:FFFFFFFF:Lose remaining time Now!
-:mnight:00001301:C02B:0000005C:FFFFFFFF:Select Starting Act:Set on the "Push One (or Two) Player Start Button" screen after you've inserted a credit
-:mnight:00000000:CB1C:00000000:FFFFFFFF:Invincibility
-:mnight:00000000:CDAD:00000000:FFFFFFFF:Rapid Fire
-:mnight:60000000:0000:00000000:00000000:[ Normal size to enter trap ]
-:mnight:60000000:0000:00000000:00000000:[ Big size == invincibility ]
-:mnight:00000001:CDB0:00000000:FFFFFFFF:Size is Normal Now!
-:mnight:00000001:CDB0:00000002:FFFFFFFF:Size is Big Now!
-:mnight:00000001:CDB0:00000003:FFFFFFFF:Size is Small Now!
-:mnight:00000000:CDB3:00000080:FFFFFFFF:Always Multiway shot
-:mnight:00010000:CDB5:000000B0:FFFFFFFF:Always Multiway shot (2/3)
-:mnight:00010000:CDB6:00000004:FFFFFFFF:Always Multiway shot (3/3)
-:mnight:00000001:CDB3:00000080:FFFFFFFF:Get Multiway shot Now!
-:mnight:00010001:CDB5:000000B0:FFFFFFFF:Get Multiway shot Now! (2/3)
-:mnight:00010001:CDB6:00000004:FFFFFFFF:Get Multiway shot Now! (3/3)
-:mnight:00000001:CDB3:00000000:FFFFFFFF:Get Normal shot Now!
-:mnight:00010001:CDB5:00000001:FFFFFFFF:Get Normal shot Now! (2/3)
-:mnight:00010001:CDB6:00000000:FFFFFFFF:Get Normal shot Now! (3/3)
-:mnight:00000000:C02A:00000008:FFFFFFFF:Infinite Lives PL1
-:mnight:00000000:C052:00000008:FFFFFFFF:Infinite Lives PL2
 
 ; [ Moeyo Gonta!! (Japan) ]
 :moegonta:00000000:FFC175:00000009:FFFFFFFF:Infinite Credits
