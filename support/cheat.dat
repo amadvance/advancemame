@@ -30145,7 +30145,7 @@
 :cchasm1:00000000:FFEC9B:00000006:FFFFFFFF:Infinite Lives PL1
 :cchasm1:00000000:FFEC9D:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Crazy Climber (US) ]
+; [ Crazy Climber (US set 1) ]
 :cclimber:00000000:80D8:00000006:FFFFFFFF:Infinite Lives
 :cclimber:000000A2:80E5:00000089:FFFFFFFF:Infinite Bonus
 :cclimber:00000000:82AD:000000FF:FFFFFFFF:No Closing Windows
@@ -30186,16 +30186,16 @@
 :cclimbr2:00000000:062623:00000005:FFFFFFFF:Start on Round 6
 
 ; [ Crazy Climber (Japan) ]
-:cclimbrj:00000000:80D8:00000006:FFFFFFFF:Infinite Lives
-:cclimbrj:000000A2:80E5:00000089:FFFFFFFF:Infinite Bonus
-:cclimbrj:00000000:82AD:000000FF:FFFFFFFF:No Closing Windows
-:cclimbrj:60000000:0000:00000000:00000000:[You still have to look out ]
-:cclimbrj:60000000:0000:00000000:00000000:[for falling 'Crazy Climber']
-:cclimbrj:60000000:0000:00000000:00000000:[Boards and watch out for   ]
-:cclimbrj:60000000:0000:00000000:00000000:[one beam in the 4th Buildng]
-:cclimbrj:00000000:815C:00000000:FFFFFFFF:Dumb Enemies
-:cclimbrj:00010000:8164:00000000:FFFFFFFF:Dumb Enemies (2/3)
-:cclimbrj:00010000:816C:00000000:FFFFFFFF:Dumb Enemies (3/3)
+:cclimberj:00000000:80D8:00000006:FFFFFFFF:Infinite Lives
+:cclimberj:000000A2:80E5:00000089:FFFFFFFF:Infinite Bonus
+:cclimberj:00000000:82AD:000000FF:FFFFFFFF:No Closing Windows
+:cclimberj:60000000:0000:00000000:00000000:[You still have to look out ]
+:cclimberj:60000000:0000:00000000:00000000:[for falling 'Crazy Climber']
+:cclimberj:60000000:0000:00000000:00000000:[Boards and watch out for   ]
+:cclimberj:60000000:0000:00000000:00000000:[one beam in the 4th Buildng]
+:cclimberj:00000000:815C:00000000:FFFFFFFF:Dumb Enemies
+:cclimberj:00010000:8164:00000000:FFFFFFFF:Dumb Enemies (2/3)
+:cclimberj:00010000:816C:00000000:FFFFFFFF:Dumb Enemies (3/3)
 
 ; [ Crazy Climber 2 (Japan Harder) ]
 :cclmbr2a:00000000:0611F3:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -203581,7 +203581,7 @@
 ;cbnj=cburnrub~=cburnrub2
 ;cbuster=cbusterj=cbusterw=twocrudea
 ;ccastles=ccastles3~ccastles2
-;ccboot=ccboot2=cclimber=cclimbrj
+;ccboot=ccboot2=cclimber=cclimberj
 ;cchasm=cchasm1
 ;cclimbr2=cclmbr2a
 ;cdiscon1~=csweetht
