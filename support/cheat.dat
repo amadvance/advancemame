@@ -51062,15 +51062,15 @@
 :donpachi:00000000:1021B9:00000004:FFFFFFFF:Maximum Fire Power PL2
 
 ; [ DonPachi (Japan) ]
-:donpachj:00000000:10139B:00000009:FFFFFFFF:Infinite Credits
-:donpachj:00000000:101A2F:00000007:FFFFFFFF:Infinite Lives PL1
-:donpachj:00000000:10217B:00000004:FFFFFFFF:Infinite Bombs PL1
-:donpachj:00000000:102196:00000002:FFFFFFFF:Invincibility PL1:Enable when you have a shield
-:donpachj:00000000:102179:00000004:FFFFFFFF:Maximum Fire Power PL1
-:donpachj:00000000:101A31:00000007:FFFFFFFF:Infinite Lives PL2
-:donpachj:00000000:1021BB:00000004:FFFFFFFF:Infinite Bombs PL2
-:donpachj:00000000:1021D6:00000002:FFFFFFFF:Invincibility PL2:Enable when you have a shield
-:donpachj:00000000:1021B9:00000004:FFFFFFFF:Maximum Fire Power PL2
+:donpachij:00000000:10139B:00000009:FFFFFFFF:Infinite Credits
+:donpachij:00000000:101A2F:00000007:FFFFFFFF:Infinite Lives PL1
+:donpachij:00000000:10217B:00000004:FFFFFFFF:Infinite Bombs PL1
+:donpachij:00000000:102196:00000002:FFFFFFFF:Invincibility PL1:Enable when you have a shield
+:donpachij:00000000:102179:00000004:FFFFFFFF:Maximum Fire Power PL1
+:donpachij:00000000:101A31:00000007:FFFFFFFF:Infinite Lives PL2
+:donpachij:00000000:1021BB:00000004:FFFFFFFF:Infinite Bombs PL2
+:donpachij:00000000:1021D6:00000002:FFFFFFFF:Invincibility PL2:Enable when you have a shield
+:donpachij:00000000:1021B9:00000004:FFFFFFFF:Maximum Fire Power PL2
 
 ; [ DonPachi (Korea) ]
 :donpachk:00000000:10139B:00000009:FFFFFFFF:Infinite Credits
@@ -203720,7 +203720,7 @@
 ;dogosoke=dogosokb~(ikari=ikarijp=ikarijpb)=victroad
 ;dokyusei~dokyusp
 ;dondokodj=dondokodu=dondokod
-;donpachi=donpachj=donpachk
+;donpachi=donpachij=donpachk
 ;dorodon=dorodon2~=(ladybgb2=ladybug=ladybugb~ladybugg)  {ladybugg still has cheats to translate from other clones}
 ;dorunru2=dorunrun=spiero~dorunrca=dorunruc
 ;dotron=dotrona=dotrone
