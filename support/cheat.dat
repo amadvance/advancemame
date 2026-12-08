@@ -5102,6 +5102,250 @@
 :penta:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
 :penta:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
 
+; [ Pipe Dream (World) ]
+:pipedrm:00000000:8603:00000009:FFFFFFFF:Infinite Credits
+:pipedrm:00000000:950F:00000001:FFFFFFFF:Stop 'Hurry' warning:Stops the annoying pause and the frozen controls
+:pipedrm:00000000:865A:00000004:FFFFFFFF:Infinite Lives
+:pipedrm:00000301:863D:00000032:FFFFFFFF:Select Round
+:pipedrm:60000000:0000:00000000:00000000:### These PL1 Cheats are for a solo player! ###
+:pipedrm:00000000:80AF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
+:pipedrm:00000000:80AF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
+:pipedrm:00000000:80AF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
+:pipedrm:00000000:80AF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
+:pipedrm:00000000:80AF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
+:pipedrm:00000000:80AF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
+:pipedrm:00000000:80AF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
+:pipedrm:00000000:80AF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
+:pipedrm:00000000:80AF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
+:pipedrm:00000000:80AF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
+:pipedrm:00000000:80AF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
+:pipedrm:00000000:80AF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
+:pipedrm:00000001:80AF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
+:pipedrm:00000001:80AF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
+:pipedrm:00000001:80AF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
+:pipedrm:00000001:80AF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
+:pipedrm:00000001:80AF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
+:pipedrm:00000001:80AF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
+:pipedrm:00000001:80AF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80AF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
+:pipedrm:60000000:0000:00000000:00000000:###  These are for use in a 2-player game   ###
+:pipedrm:00000000:80CF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
+:pipedrm:00000000:80CF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
+:pipedrm:00000000:80CF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
+:pipedrm:00000000:80CF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
+:pipedrm:00000000:80CF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
+:pipedrm:00000000:80CF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
+:pipedrm:00000000:80CF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
+:pipedrm:00000000:80CF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
+:pipedrm:00000000:80CF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
+:pipedrm:00000000:80CF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
+:pipedrm:00000000:80CF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
+:pipedrm:00000000:80CF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
+:pipedrm:00000001:80CF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
+:pipedrm:00000001:80CF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
+:pipedrm:00000001:80CF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
+:pipedrm:00000001:80CF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
+:pipedrm:00000001:80CF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
+:pipedrm:00000001:80CF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
+:pipedrm:00000001:80CF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
+:pipedrm:00000001:80CF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
+:pipedrm:00000000:80EF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL2
+:pipedrm:00000000:80EF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000004:FFFFFFFF:Always have a Vertical Pipe PL2
+:pipedrm:00000000:80EF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL2
+:pipedrm:00000000:80EF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL2
+:pipedrm:00000000:80EF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL2
+:pipedrm:00000000:80EF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL2
+:pipedrm:00000000:80EF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL2
+:pipedrm:00000000:80EF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL2
+:pipedrm:00000000:80EF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL2
+:pipedrm:00000000:80EF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL2
+:pipedrm:00000000:80EF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL2
+:pipedrm:00000000:80EF:00000013:FFFFFFFF:Always have a Cross Pipe PL2
+:pipedrm:00000001:80EF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL2
+:pipedrm:00000001:80EF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL2
+:pipedrm:00000001:80EF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL2
+:pipedrm:00000001:80EF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL2
+:pipedrm:00000001:80EF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL2
+:pipedrm:00000001:80EF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL2
+:pipedrm:00000001:80EF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL2
+:pipedrm:00000001:80EF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL2
+
+; [ Pipe Dream (Japan) ]
+:pipedrmj:00000000:8603:00000009:FFFFFFFF:Infinite Credits
+:pipedrmj:00000000:9468:00000001:FFFFFFFF:Stop water from flowing
+:pipedrmj:00000000:865A:00000004:FFFFFFFF:Infinite Lives
+:pipedrmj:00000301:863D:00000032:FFFFFFFF:Select Round
+:pipedrmj:60000000:0000:00000000:00000000:### These PL1 Cheats are for a solo player! ###
+:pipedrmj:00000000:80AF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
+:pipedrmj:00000000:80AF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
+:pipedrmj:00000000:80AF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
+:pipedrmj:00000000:80AF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
+:pipedrmj:00000000:80AF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
+:pipedrmj:00000000:80AF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
+:pipedrmj:00000000:80AF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80AF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
+:pipedrmj:00000001:80AF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
+:pipedrmj:00000001:80AF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
+:pipedrmj:00000001:80AF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80AF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
+:pipedrmj:60000000:0000:00000000:00000000:###  These are for use in a 2-player game   ###
+:pipedrmj:00000000:80CF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
+:pipedrmj:00000000:80CF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
+:pipedrmj:00000000:80CF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
+:pipedrmj:00000000:80CF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
+:pipedrmj:00000000:80CF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
+:pipedrmj:00000000:80CF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
+:pipedrmj:00000000:80CF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
+:pipedrmj:00000000:80CF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
+:pipedrmj:00000001:80CF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
+:pipedrmj:00000001:80CF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
+:pipedrmj:00000001:80CF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
+:pipedrmj:00000001:80CF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
+:pipedrmj:00000000:80EF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL2
+:pipedrmj:00000000:80EF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000004:FFFFFFFF:Always have a Vertical Pipe PL2
+:pipedrmj:00000000:80EF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL2
+:pipedrmj:00000000:80EF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL2
+:pipedrmj:00000000:80EF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL2
+:pipedrmj:00000000:80EF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL2
+:pipedrmj:00000000:80EF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL2
+:pipedrmj:00000000:80EF:00000013:FFFFFFFF:Always have a Cross Pipe PL2
+:pipedrmj:00000001:80EF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL2
+:pipedrmj:00000001:80EF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL2
+:pipedrmj:00000001:80EF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL2
+:pipedrmj:00000001:80EF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL2
+
 ; [ Pit & Run - F-1 Race (rev 1) ]
 :pitnrun:00000000:8073:00000009:FFFFFFFF:Infinite Credits
 :pitnrun:00100000:84C1:00000000:FFFFFFFF:Infinite Time
@@ -131575,250 +131819,6 @@
 :pingpong:00000901:9193:00000015:FFFFFFFF:Select score PL2
 :pingpong:00000020:9190:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
-; [ Pipe Dream (US) ]
-:pipedrm:00000000:8603:00000009:FFFFFFFF:Infinite Credits
-:pipedrm:00000000:950F:00000001:FFFFFFFF:Stop 'Hurry' warning:Stops the annoying pause and the frozen controls
-:pipedrm:00000000:865A:00000004:FFFFFFFF:Infinite Lives
-:pipedrm:00000301:863D:00000032:FFFFFFFF:Select Round
-:pipedrm:60000000:0000:00000000:00000000:### These PL1 Cheats are for a solo player! ###
-:pipedrm:00000000:80AF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
-:pipedrm:00000000:80AF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
-:pipedrm:00000000:80AF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
-:pipedrm:00000000:80AF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
-:pipedrm:00000000:80AF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
-:pipedrm:00000000:80AF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
-:pipedrm:00000000:80AF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
-:pipedrm:00000000:80AF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
-:pipedrm:00000000:80AF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
-:pipedrm:00000000:80AF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
-:pipedrm:00000000:80AF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
-:pipedrm:00000000:80AF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
-:pipedrm:00000001:80AF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
-:pipedrm:00000001:80AF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
-:pipedrm:00000001:80AF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
-:pipedrm:00000001:80AF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
-:pipedrm:00000001:80AF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
-:pipedrm:00000001:80AF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
-:pipedrm:00000001:80AF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80AF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
-:pipedrm:60000000:0000:00000000:00000000:###  These are for use in a 2-player game   ###
-:pipedrm:00000000:80CF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
-:pipedrm:00000000:80CF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
-:pipedrm:00000000:80CF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
-:pipedrm:00000000:80CF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
-:pipedrm:00000000:80CF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
-:pipedrm:00000000:80CF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
-:pipedrm:00000000:80CF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
-:pipedrm:00000000:80CF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
-:pipedrm:00000000:80CF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
-:pipedrm:00000000:80CF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
-:pipedrm:00000000:80CF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
-:pipedrm:00000000:80CF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
-:pipedrm:00000001:80CF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
-:pipedrm:00000001:80CF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
-:pipedrm:00000001:80CF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
-:pipedrm:00000001:80CF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
-:pipedrm:00000001:80CF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
-:pipedrm:00000001:80CF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
-:pipedrm:00000001:80CF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
-:pipedrm:00000001:80CF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
-:pipedrm:00000000:80EF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL2
-:pipedrm:00000000:80EF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000004:FFFFFFFF:Always have a Vertical Pipe PL2
-:pipedrm:00000000:80EF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL2
-:pipedrm:00000000:80EF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL2
-:pipedrm:00000000:80EF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL2
-:pipedrm:00000000:80EF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL2
-:pipedrm:00000000:80EF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL2
-:pipedrm:00000000:80EF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL2
-:pipedrm:00000000:80EF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL2
-:pipedrm:00000000:80EF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL2
-:pipedrm:00000000:80EF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL2
-:pipedrm:00000000:80EF:00000013:FFFFFFFF:Always have a Cross Pipe PL2
-:pipedrm:00000001:80EF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL2
-:pipedrm:00000001:80EF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL2
-:pipedrm:00000001:80EF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL2
-:pipedrm:00000001:80EF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL2
-:pipedrm:00000001:80EF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL2
-:pipedrm:00000001:80EF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL2
-:pipedrm:00000001:80EF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL2
-:pipedrm:00000001:80EF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL2
-
-; [ Pipe Dream (Japan) ]
-:pipedrmj:00000000:8603:00000009:FFFFFFFF:Infinite Credits
-:pipedrmj:00000000:9468:00000001:FFFFFFFF:Stop water from flowing
-:pipedrmj:00000000:865A:00000004:FFFFFFFF:Infinite Lives
-:pipedrmj:00000301:863D:00000032:FFFFFFFF:Select Round
-:pipedrmj:60000000:0000:00000000:00000000:### These PL1 Cheats are for a solo player! ###
-:pipedrmj:00000000:80AF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
-:pipedrmj:00000000:80AF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
-:pipedrmj:00000000:80AF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
-:pipedrmj:00000000:80AF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
-:pipedrmj:00000000:80AF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
-:pipedrmj:00000000:80AF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
-:pipedrmj:00000000:80AF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80AF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
-:pipedrmj:00000001:80AF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
-:pipedrmj:00000001:80AF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
-:pipedrmj:00000001:80AF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80AF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
-:pipedrmj:60000000:0000:00000000:00000000:###  These are for use in a 2-player game   ###
-:pipedrmj:00000000:80CF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL1
-:pipedrmj:00000000:80CF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000004:FFFFFFFF:Always have a Vertical Pipe PL1
-:pipedrmj:00000000:80CF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL1
-:pipedrmj:00000000:80CF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL1
-:pipedrmj:00000000:80CF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL1
-:pipedrmj:00000000:80CF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL1
-:pipedrmj:00000000:80CF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL1
-:pipedrmj:00000000:80CF:00000013:FFFFFFFF:Always have a Cross Pipe PL1
-:pipedrmj:00000001:80CF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL1
-:pipedrmj:00000001:80CF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL1
-:pipedrmj:00000001:80CF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL1
-:pipedrmj:00000001:80CF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL1
-:pipedrmj:00000000:80EF:00000001:FFFFFFFF:Always have a Horizontal Pipe PL2
-:pipedrmj:00000000:80EF:00000002:FFFFFFFF:Always have a Horizontal(Right Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000003:FFFFFFFF:Always have a Horizontal(Left Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000004:FFFFFFFF:Always have a Vertical Pipe PL2
-:pipedrmj:00000000:80EF:00000005:FFFFFFFF:Always have a Vertical(Up Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000006:FFFFFFFF:Always have a Vertical(Down Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000007:FFFFFFFF:Always have a Top & Left Pipe PL2
-:pipedrmj:00000000:80EF:00000008:FFFFFFFF:Always have a Top & Left(Up Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000009:FFFFFFFF:Always have a Top & Left(Down Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:0000000A:FFFFFFFF:Always have a Top & Right Pipe PL2
-:pipedrmj:00000000:80EF:0000000C:FFFFFFFF:Always have a Top & Right(Up Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:0000000B:FFFFFFFF:Always have a Top & Right(Down Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:0000000D:FFFFFFFF:Always have a Bottom & Right Pipe PL2
-:pipedrmj:00000000:80EF:0000000E:FFFFFFFF:Always have a Bottom & Right(Up Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:0000000F:FFFFFFFF:Always have a Bottom & Right(Down Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000010:FFFFFFFF:Always have a Bottom & Left Pipe PL2
-:pipedrmj:00000000:80EF:00000012:FFFFFFFF:Always have a Bottom & Left(Up Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000011:FFFFFFFF:Always have a Bottom & Left(Down Arrow) Pipe PL2
-:pipedrmj:00000000:80EF:00000013:FFFFFFFF:Always have a Cross Pipe PL2
-:pipedrmj:00000001:80EF:00000001:FFFFFFFF:Get a Horizontal Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000002:FFFFFFFF:Get a Horizontal(Right Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000003:FFFFFFFF:Get a Horizontal(Left Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000004:FFFFFFFF:Get a Vertical Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000005:FFFFFFFF:Get a Vertical(Up Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000006:FFFFFFFF:Get a Vertical(Down Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000007:FFFFFFFF:Get a Top & Left Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000008:FFFFFFFF:Get a Top & Left(Up Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000009:FFFFFFFF:Get a Top & Left(Down Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:0000000A:FFFFFFFF:Get a Top & Right Pipe Now! PL2
-:pipedrmj:00000001:80EF:0000000C:FFFFFFFF:Get a Top & Right(Up Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:0000000B:FFFFFFFF:Get a Top & Right(Down Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:0000000D:FFFFFFFF:Get a Bottom & Right Pipe Now! PL2
-:pipedrmj:00000001:80EF:0000000E:FFFFFFFF:Get a Bottom & Right(Up Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:0000000F:FFFFFFFF:Get a Bottom & Right(Down Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000010:FFFFFFFF:Get a Bottom & Left Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000012:FFFFFFFF:Get a Bottom & Left(Up Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000011:FFFFFFFF:Get a Bottom & Left(Down Arrow) Pipe Now! PL2
-:pipedrmj:00000001:80EF:00000013:FFFFFFFF:Get a Cross Pipe Now! PL2
-
 ; [ Pipeline ]
 :pipeline:00000000:832D:00000002:000000FF:Infinite Lives
 :pipeline:00000000:8460:00000000:FFFFFFFF:Stop Water Flowing:This doesn`t stop the water timer but it stops the water flowing in the pipes dead. So you will need to turn it OFF when you are happy with your pipework.
@@ -204472,7 +204472,7 @@
 ;phantoma=rallys=spectar=spectar1~=(targ=targc)
 ;pigout=pigouta
 ;pinbo==pinboa=pinbos
-;pipedrm~=pipedrmj (minor differences mainly 'Stop water from flowing' doesn't work for us version)
+;pipedrm=pipedrmu=pipedrmj (minor differences mainly 'Stop water from flowing' doesn't work for us version)
 ;pipibibs=pipibibi~whoopee
 ;pitfall2=pitfall2u
 ;pitfigh3=pitfigh4=pitfighb=pitfight~=pitfighj
