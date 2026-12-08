@@ -7227,6 +7227,7 @@ const game_driver * const drivers[] =
 	DRIVER( vblokbrk )	/* (c) 1997 Kaneko / Mediaworks (Asia) */
 	DRIVER( sarukani )	/* (c) 1997 Kaneko / Mediaworks (Japan) */
 	DRIVER( cyvern )	/* (c) 1998 Kaneko (Japan) */
+	DRIVER( cyvernj )	/* (c) 1998 Kaneko (Japan) */
 	DRIVER( galpans3 )
 	DRIVER( galpans2 )	/* (c) 1999 Kaneko (Japan) */
 	DRIVER( panicstr )	/* (c) 1999 Kaneko (Japan) */

@@ -2807,6 +2807,18 @@
 :crusnwld20:00010000:003AEFA:00000000:FFFFFFFF:Infinite Time (3/4)
 :crusnwld20:00010000:003AEFB:00000000:FFFFFFFF:Infinite Time (4/4)
 
+; [ Cyvern - The Dragon Weapons (US) ]
+:cyvern:00000000:0604D50B:00000009:FFFFFFFF:Infinite Lives PL1
+:cyvern:00000000:0604D507:00000008:FFFFFFFF:Infinite Bombs PL1
+:cyvern:00000000:0604D501:0000003F:FFFFFFFF:Infinite "Banish" PL1
+:cyvern:00000000:0604D4FF:00000008:FFFFFFFF:Maximum Fire Power PL1
+:cyvern:00000000:0600011B:00000002:FFFFFFFF:Invincibility PL1
+:cyvern:00000000:0604D553:00000009:FFFFFFFF:Infinite Lives PL2
+:cyvern:00000000:0604D54F:00000008:FFFFFFFF:Infinite Bombs PL2
+:cyvern:00000000:0604D549:0000003F:FFFFFFFF:Infinite "Banish" PL2
+:cyvern:00000000:0604D547:00000008:FFFFFFFF:Maximum Fire Power PL2
+:cyvern:00000000:0600021B:00000002:FFFFFFFF:Invincibility PL2
+
 ; [ Dai Ressya Goutou (Japan, version K) ]
 :dairesya:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
 :dairesya:00000000:3442:00000000:FFFFFFFF:Infinite Time
@@ -29724,18 +29736,6 @@
 :cyclwarr:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :cyclwarr:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :cyclwarr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Cyvern (Japan) ]
-:cyvern:00000000:0604D50B:00000009:FFFFFFFF:Infinite Lives PL1
-:cyvern:00000000:0604D507:00000008:FFFFFFFF:Infinite Bombs PL1
-:cyvern:00000000:0604D501:0000003F:FFFFFFFF:Infinite "Banish" PL1
-:cyvern:00000000:0604D4FF:00000008:FFFFFFFF:Maximum Fire Power PL1
-:cyvern:00000000:0600011B:00000002:FFFFFFFF:Invincibility PL1
-:cyvern:00000000:0604D553:00000009:FFFFFFFF:Infinite Lives PL2
-:cyvern:00000000:0604D54F:00000008:FFFFFFFF:Infinite Bombs PL2
-:cyvern:00000000:0604D549:0000003F:FFFFFFFF:Infinite "Banish" PL2
-:cyvern:00000000:0604D547:00000008:FFFFFFFF:Maximum Fire Power PL2
-:cyvern:00000000:0600021B:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Zeroize (Cassette) ]
 :czeroize:00800000:0EA0:00000053:FFFFFFFF:Invincibility:Don't enable this cheat during the loading of the game from cassette tape to prevent any problems
