@@ -791,7 +791,7 @@ const game_driver * const drivers[] =
 	DRIVER( finalap3 )	/* 92.9  Final Lap 3 */
 	DRIVER( finalap3j )	/* 92.9  Final Lap 3 */
 	DRIVER( luckywld )	/* (c) 1992 */
-	DRIVER( lckywldj )	/* (c) 1992 */
+	DRIVER( luckywldj )	/* (c) 1992 */
 	DRIVER( suzuka8h )	/* (c) 1992 (World) */
 	DRIVER( suzuk8hj )	/* (c) 1992 (Japan) */
 	DRIVER( sws )		/* (c) 1992 (Japan) */
