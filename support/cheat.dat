@@ -68286,18 +68286,18 @@
 :hyperspt:00010000:30B1:00000002:FFFFFFFF:Fast Enough for TJ (2/2)
 
 ; [ Hyper Duel (Japan set 2) ]
-:hyprdelj:00000000:FFF3D3:00000016:FFFFFFFF:Infinite Lives PL1
-:hyprdelj:00000000:FFAB5E:00000000:FFFFFFFF:Invincibility PL1:To be used when you blink
-:hyprdelj:00010000:FFAB5F:00000002:FFFFFFFF:Invincibility PL1 (2/2)
-:hyprdelj:00000000:FFAB31:00000003:FFFFFFFF:Maximum Fire Power PL1
-:hyprdelj:00000000:FFAB54:00000002:FFFFFFFF:Maximum "Special" PL1
-:hyprdelj:00010000:FFAB55:0000007F:FFFFFFFF:Maximum "Special" PL1 (2/2)
-:hyprdelj:00000000:FFF3D5:00000016:FFFFFFFF:Infinite Lives PL2
-:hyprdelj:00000000:FFACDE:00000000:FFFFFFFF:Invincibility PL2:To be used when you blink
-:hyprdelj:00010000:FFACDF:00000002:FFFFFFFF:Invincibility PL2 (2/2)
-:hyprdelj:00000000:FFACB1:00000003:FFFFFFFF:Maximum Fire Power PL2
-:hyprdelj:00000000:FFACD4:00000002:FFFFFFFF:Maximum "Special" PL2
-:hyprdelj:00010000:FFACD5:0000007F:FFFFFFFF:Maximum "Special" PL2 (2/2)
+:hyprduel2:00000000:FFF3D3:00000016:FFFFFFFF:Infinite Lives PL1
+:hyprduel2:00000000:FFAB5E:00000000:FFFFFFFF:Invincibility PL1:To be used when you blink
+:hyprduel2:00010000:FFAB5F:00000002:FFFFFFFF:Invincibility PL1 (2/2)
+:hyprduel2:00000000:FFAB31:00000003:FFFFFFFF:Maximum Fire Power PL1
+:hyprduel2:00000000:FFAB54:00000002:FFFFFFFF:Maximum "Special" PL1
+:hyprduel2:00010000:FFAB55:0000007F:FFFFFFFF:Maximum "Special" PL1 (2/2)
+:hyprduel2:00000000:FFF3D5:00000016:FFFFFFFF:Infinite Lives PL2
+:hyprduel2:00000000:FFACDE:00000000:FFFFFFFF:Invincibility PL2:To be used when you blink
+:hyprduel2:00010000:FFACDF:00000002:FFFFFFFF:Invincibility PL2 (2/2)
+:hyprduel2:00000000:FFACB1:00000003:FFFFFFFF:Maximum Fire Power PL2
+:hyprduel2:00000000:FFACD4:00000002:FFFFFFFF:Maximum "Special" PL2
+:hyprduel2:00010000:FFACD5:0000007F:FFFFFFFF:Maximum "Special" PL2 (2/2)
 
 ; [ Hyperdrive ]
 :hyprdriv:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203945,7 +203945,7 @@
 ;hydra=hydrap2~=hydrap
 ;hyperpac=hyperpacb
 ;hyperpac~hyperpacb
-;hyprdelj=hyprduel
+;hyprduel2=hyprduel
 ;iceclimb=iceclimba~=iceclmrj
 ;ichir=ichirj=ichirjbl=ichirk~=(tantr=tantrbl=tantrbl2=tantrkor)
 ;iganinju=kazan
