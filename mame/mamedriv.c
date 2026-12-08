@@ -3082,26 +3082,58 @@ const game_driver * const drivers[] =
 	DRIVER( progeara )
 
 	/* Capcom CPS3 games */
-	DRIVER( redearth )	/* 10/1996 Red Earth (Europe) */
-	DRIVER( warzard )	/* 10/1996 Warzard */
-	DRIVER( sfiii )		/* 02/1997 Street Fighter III - New Generation (Europe) */
-	DRIVER( sfiiij )		/* 02/1997 Street Fighter III - New Generation */
-	DRIVER( jojo )		/* 01/1999 Jojo's Venture (Europe) */
-	DRIVER( jojojr2 )		/* ??/???? Jojo's Venture */
-
-	/* AdvanceMAME new games from ThunderMAME32Plus-v0.106X/ThunderMAME32Plus-2015-09-02-src.7z */
-	DRIVER( jojojr1 )		/* ??/???? Jojo's Venture */
-
-	DRIVER( jojoba )	/* ??/???? Jojo's Bizarre Adventure (Europe, NO CD) */
-	DRIVER( jojobanr2 )	/* ??/???? Jojo's Bizarre Adventure */
-	DRIVER( jojobajr2 )	/* ??/???? Jojo's Bizarre Adventure */
-	DRIVER( sfiii2 )	/* ??/???? Street Fighter 3: Second Impact ~giant attack~ (USA) */
-	DRIVER( sfiii2j )	/* ??/???? Street Fighter 3: Second Impact ~giant attack~ */
-	DRIVER( sfiii3 )	/* ??/???? Street Fighter 3: Third Strike ~fight to the finish~ (Europe) */
-	DRIVER( sfiii3ur1 )	/* ??/???? Street Fighter 3: Third Strike ~fight to the finish~ */
-
-	/* AdvanceMAME new games from ThunderMAME32Plus-v0.106X/ThunderMAME32Plus-2015-09-02-src.7z */
-	DRIVER( sfiii3u )	/* ??/???? Street Fighter 3: Third Strike ~fight to the finish~ */
+	DRIVER( redearth )
+	DRIVER( redearthn )
+	DRIVER( redearthnr1 )
+	DRIVER( redearthr1 )
+	DRIVER( warzard )
+	DRIVER( warzardr1 )
+	DRIVER( sfiii )
+	DRIVER( sfiiia )
+	DRIVER( sfiiih )
+	DRIVER( sfiiij )
+	DRIVER( sfiiin )
+	DRIVER( sfiiina )
+	DRIVER( sfiiiu )
+	DRIVER( sfiii2 )
+	DRIVER( sfiii2h )
+	DRIVER( sfiii2j )
+	DRIVER( sfiii2n )
+	DRIVER( jojo )
+	DRIVER( jojoa )
+	DRIVER( jojoar1 )
+	DRIVER( jojoar2 )
+	DRIVER( jojoj )
+	DRIVER( jojojr1 )
+	DRIVER( jojojr2 )
+	DRIVER( jojon )
+	DRIVER( jojonr1 )
+	DRIVER( jojonr2 )
+	DRIVER( jojor1 )
+	DRIVER( jojor2 )
+	DRIVER( jojou )
+	DRIVER( jojour1 )
+	DRIVER( jojour2 )
+	DRIVER( sfiii3 )
+	DRIVER( sfiii3j )
+	DRIVER( sfiii3jr1 )
+	DRIVER( sfiii3n )
+	DRIVER( sfiii3na )
+	DRIVER( sfiii3nar1 )
+	DRIVER( sfiii3nr1 )
+	DRIVER( sfiii3r1 )
+	DRIVER( sfiii3u )
+	DRIVER( sfiii3ur1 )
+	DRIVER( jojoba )
+	DRIVER( jojobajr1 )
+	DRIVER( jojobajr2 )
+	DRIVER( jojoban )
+	DRIVER( jojobaner1 )
+	DRIVER( jojobaner2 )
+	DRIVER( jojobanr1 )
+	DRIVER( jojobanr2 )
+	DRIVER( jojobar1 )
+	DRIVER( jojobar2 )
 	DRIVER( sfiii4n )	/* 2013 Street Fighter 3: Third Strike (4rd Arrange Edition) */
 
 	/* Capcom ZN1 */

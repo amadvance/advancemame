@@ -1700,7 +1700,7 @@ static UINT32 jit_verify_block(struct jit_block* block)
  */
 static UINT16 jit_fetch(UINT32 pc)
 {
-	return cpu_readop16(WORD_XOR_BE((UINT32)(pc & AM)));
+	return cpu_readop16(WORD_XOR_BE((UINT32)(pc & FETCH_AM)));
 }
 
 /**
@@ -2101,7 +2101,7 @@ static INLINE int sh2_jit_run(void)
 	}
 	if (sh2_icount == before)
 		return 0;
-	change_pc(sh2.pc & AM);
+	change_pc(sh2.pc & FETCH_AM);
 	/* an interrupt a memory handler raised is taken after its instruction */
 	if (sh2.test_irq) {
 		CHECK_PENDING_IRQ("sh2_jit_run");

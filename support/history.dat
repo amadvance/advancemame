@@ -99442,7 +99442,7 @@ Players : 1
 $end
 
 
-$info=jojoba,jojobanr2,jojobaa,
+$info=jojoba,jojobajr1,jojobajr2,jojoban,jojobaner1,jojobaner2,jojobanr1,jojobanr2,jojobar1,jojobar2,
 $bio
 
 JoJo's Bizarre Adventure - Heritage for the Future (c) 1999 Capcom.
@@ -99499,7 +99499,7 @@ Sony PlayStation (1999)
 $end
 
 
-$info=jojo,jojojr2,
+$info=jojo,jojoa,jojoar1,jojoar2,jojoj,jojojr1,jojojr2,jojon,jojonr1,jojonr2,jojor1,jojor2,jojou,jojour1,jojour2,
 $bio
 
 JoJo's Venture (c) 1998 Capcom.
@@ -212212,7 +212212,7 @@ Microsoft XBOX (2005, "Capcom Classics Collection")
 $end
 
 
-$info=sfiii,sfiiij,
+$info=sfiii,sfiiia,sfiiih,sfiiij,sfiiin,sfiiina,sfiiiu,
 $bio
 
 Street Fighter III - New Generation (c) 02/1997 Capcom.
@@ -212310,7 +212310,7 @@ Sega Dreamcast (1999, JP "Street Fighter III W Inpact" and 2000, US "Street Figh
 $end
 
 
-$info=sfiii2,sfiii2j,
+$info=sfiii2,sfiii2h,sfiii2j,sfiii2n,
 $bio
 
 Street Fighter III - Second Impact : Giant Attack (c) 1998 Capcom.
@@ -212400,7 +212400,7 @@ Sega Dreamcast (1999, JP "Street Fighter III W Impact" and 2000, US "Street Figh
 $end
 
 
-$info=sfiii3,sfiii3ur1,
+$info=sfiii3,sfiii3j,sfiii3jr1,sfiii3n,sfiii3na,sfiii3nar1,sfiii3nr1,sfiii3r1,sfiii3u,sfiii3ur1,
 $bio
 
 Street Fighter III - Third Strike : Fight For The Future (c) 1999 Capcom.
@@ -254295,7 +254295,7 @@ Sound : T. Yomage, Toshi Bull, Oyabun, Inu
 $end
 
 
-$info=redearth,warzard,
+$info=redearth,redearthn,redearthnr1,redearthr1,warzard,warzardr1,
 $bio
 
 Warzard (c) 1996 Capcom.
