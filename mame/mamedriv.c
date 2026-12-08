@@ -5802,10 +5802,10 @@ const game_driver * const drivers[] =
 	DRIVER( cyberbal2p1 )	/* 136071           (c) 1989 */
 	/* Skull and Crossbones */
 	DRIVER( skullxbo )	/* 136072           (c) 1989 */
-	DRIVER( skullxb4 )	/* 136072           (c) 1989 */
-	DRIVER( skullxb3 )	/* 136072           (c) 1989 */
-	DRIVER( skullxb2 )	/* 136072           (c) 1989 */
-	DRIVER( skullxb1 )	/* 136072           (c) 1989 */
+	DRIVER( skullxbo4 )	/* 136072           (c) 1989 */
+	DRIVER( skullxbo3 )	/* 136072           (c) 1989 */
+	DRIVER( skullxbo2 )	/* 136072           (c) 1989 */
+	DRIVER( skullxbo1 )	/* 136072           (c) 1989 */
 	/* Cyberball Tournament */
 	DRIVER( cyberbalt )	/* 136073           (c) 1989 */
 	DRIVER( cyberbalt1 )	/* 136073           (c) 1989 */
