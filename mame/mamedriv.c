@@ -5185,8 +5185,8 @@ const game_driver * const drivers[] =
 	DRIVER( tmnt2pj )	/* GX963 (c) 1990 (Japan) */
 	DRIVER( tmnt2po )	/* GX963 (c) 1989 (Oceania) */
 	DRIVER( punkshot )	/* GX907 (c) 1990 (US) */
-	DRIVER( punksht2 )	/* GX907 (c) 1990 (US) */
-	DRIVER( punkshtj )	/* GX907 (c) 1990 (Japan) */
+	DRIVER( punkshot2 )	/* GX907 (c) 1990 (US) */
+	DRIVER( punkshotj )	/* GX907 (c) 1990 (Japan) */
 	DRIVER( lgtnfght )	/* GX939 (c) 1990 (World) */
 	DRIVER( lgtnfghtu )	/* GX939 (c) 1990 (US) */
 	DRIVER( trigon )	/* GX939 (c) 1990 (Japan) */
