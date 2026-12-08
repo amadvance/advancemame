@@ -99571,7 +99571,7 @@
 :metlclsh:00010000:8267:00000082:FFFFFFFF:Shield?
 :metlclsh:00010000:8267:00000083:FFFFFFFF:Knife
 
-; [ Metal Hawk ]
+; [ Metal Hawk (Rev C) ]
 :metlhawk:00000000:409077:00000099:FFFFFFFF:Infinite Time
 :metlhawk:00010000:409076:00000009:FFFFFFFF:Infinite Time (2/2)
 :metlhawk:00000000:100705:0000000F:FFFFFFFF:Infinite Lives
@@ -99581,15 +99581,15 @@
 :metlhawk:00000000:1001F1:00000000:FFFFFFFF:Rapid Fire - Antiair
 :metlhawk:01000000:100047:00000000:FFFFFFFF:Rapid Fire - Antisurface
 
-; [ Metal Hawk (Japan) ]
-:metlhwkj:00000000:409077:00000099:FFFFFFFF:Infinite Time
-:metlhwkj:00010000:409076:00000009:FFFFFFFF:Infinite Time (2/2)
-:metlhwkj:00000000:100705:0000000F:FFFFFFFF:Infinite Lives
-:metlhwkj:20800000:00DF94:00000060:FFFFFFFF:Invincibility
-:metlhwkj:20810000:00DFE4:00000060:FFFFFFFF:Invincibility (2/3):1st = Enemy (Air), 2nd = Fire (Air)
-:metlhwkj:21810000:00AD5C:00000060:FFFFFFFF:Invincibility (3/3):Fire (Surface)
-:metlhwkj:00000000:1001F1:00000000:FFFFFFFF:Rapid Fire - Antiair
-:metlhwkj:01000000:100047:00000000:FFFFFFFF:Rapid Fire - Antisurface
+; [ Metal Hawk (Japan, Rev F) ]
+:metlhawkj:00000000:409077:00000099:FFFFFFFF:Infinite Time
+:metlhawkj:00010000:409076:00000009:FFFFFFFF:Infinite Time (2/2)
+:metlhawkj:00000000:100705:0000000F:FFFFFFFF:Infinite Lives
+:metlhawkj:20800000:00DF94:00000060:FFFFFFFF:Invincibility
+:metlhawkj:20810000:00DFE4:00000060:FFFFFFFF:Invincibility (2/3):1st = Enemy (Air), 2nd = Fire (Air)
+:metlhawkj:21810000:00AD5C:00000060:FFFFFFFF:Invincibility (3/3):Fire (Surface)
+:metlhawkj:00000000:1001F1:00000000:FFFFFFFF:Rapid Fire - Antiair
+:metlhawkj:01000000:100047:00000000:FFFFFFFF:Rapid Fire - Antisurface
 
 ; [ Metal Saver ]
 :metlsavr:00000000:12020D:00000063:FFFFFFFF:Infinite Credits
@@ -204092,7 +204092,7 @@
 ;metalb=metalbj
 ;metamrph=metamrphu~=metamrphj
 ;meteor=spcforc2=spcforce
-;metlhawk=metlhwkj
+;metlhawk=metlhawkj
 ;metmqstr=nmaster
 ;metrocra=metrocrs
 ;mgcldate=mgcldtex   (mgcldate not working so untested)
