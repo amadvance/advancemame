@@ -633,9 +633,9 @@ const game_driver * const drivers[] =
 	DRIVER( galaga01 )
 	DRIVER( galaga02 )
 	DRIVER( digdug )	/* (c) 1982 */
-	DRIVER( digdugb )	/* (c) 1982 */
+	DRIVER( digdug1 )	/* (c) 1982 */
 	DRIVER( digdugat )	/* 136007   (c) 1982 Atari */
-	DRIVER( digduga1 )	/* 136007   (c) 1982 Atari */
+	DRIVER( digdugat1 )	/* 136007   (c) 1982 Atari */
 	DRIVER( dzigzag )	/* bootleg */
 	DRIVER( xevious )	/* (c) 1982 */
 	DRIVER( xeviousa )	/* 136018   (c) 1982 + Atari license */
