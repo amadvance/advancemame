@@ -176317,16 +176317,16 @@
 :sspacaho:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Space Attack (upright set 2) ]
-:sspacat2:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
-:sspacat2:00000000:E5DB:00000006:FFFFFFFF:Infinite Lives PL2
+:sspaceat2:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
+:sspaceat2:00000000:E5DB:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Space Attack (upright set 3) ]
-:sspacat3:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
-:sspacat3:00000000:E5DB:00000006:FFFFFFFF:Infinite Lives PL2
+:sspaceat3:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
+:sspaceat3:00000000:E5DB:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Space Attack (cocktail) ]
-:sspacatc:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
-:sspacatc:00000000:E5DB:00000006:FFFFFFFF:Infinite Lives PL2
+:sspaceatc:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
+:sspaceatc:00000000:E5DB:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Space Attack (upright set 1) ]
 :sspaceat:00000000:E5D9:00000006:FFFFFFFF:Infinite Lives PL1
@@ -204456,7 +204456,7 @@
 ;sshangha=sshanghaj=sshanghab
 ;sshooter11=sshooter12=sshooter
 ;sslam=sslama
-;sspacatc=sspacat2=sspacat3=sspaceat~=(alphaho~[headon])
+;sspaceatc=sspaceat2=sspaceat3=sspaceat~=(alphaho~[headon])
 ;sspirtfc=sspiritj=sspirits
 ;ssrdrabd=ssrdrebc=ssrdrebd=ssrdrjbd=ssrdrubc~=(ssrdradd=ssrdreaa=ssrdruac=ssrdruda=ssriders=sunsetbl)
 ;starfira~=starfire

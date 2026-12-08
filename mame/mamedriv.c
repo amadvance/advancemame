@@ -3613,9 +3613,9 @@ const game_driver * const drivers[] =
 	DRIVER( safari )	/* 57-66 [1977 Gremlin?] */
 	DRIVER( frogs )		/* 112-119 [1978 Gremlin?] */
 	DRIVER( sspaceat )	/* 155-162 (c) */
-	DRIVER( sspacat2 )
-	DRIVER( sspacat3 )
-	DRIVER( sspacatc )	/* 139-146 (c) */
+	DRIVER( sspaceat2 )
+	DRIVER( sspaceat3 )
+	DRIVER( sspaceatc )	/* 139-146 (c) */
 	DRIVER( sspacaho )	/* ? epr00001.bin - epr00008.bin */
 	DRIVER( headon )	/* 163-167/192-193 (c) Gremlin */
 	DRIVER( headon1 )	/* 163-167/192-193 (c) Gremlin */

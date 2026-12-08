@@ -1631,8 +1631,8 @@ repulse:
 
 ;******Space Attack (upright set 1, 2, 3)
 sspaceat:
-sspacat2:
-sspacat3:
+sspaceat2:
+sspaceat3:
 0:84cb:b:00:00
 
 ;******Raiders 
