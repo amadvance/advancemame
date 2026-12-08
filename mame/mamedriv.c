@@ -5190,9 +5190,10 @@ const game_driver * const drivers[] =
 	DRIVER( mystwarr )	/* GX128 (c) 1993 (World) */
 	DRIVER( mystwaru )	/* GX128 (c) 1993 (US) */
 	DRIVER( viostorm )	/* GX168 (c) 1993 (Europe) */
-	DRIVER( viostrmu )	/* GX168 (c) 1993 (US) */
-	DRIVER( viostrmj )	/* GX168 (c) 1993 (Japan) */
-	DRIVER( viostrma )	/* GX168 (c) 1993 (Asia) */
+	DRIVER( viostormeb )	/* GX168 (c) 1993 (Europe) */
+	DRIVER( viostormub )	/* GX168 (c) 1993 (US) */
+	DRIVER( viostormj )	/* GX168 (c) 1993 (Japan) */
+	DRIVER( viostorma )	/* GX168 (c) 1993 (Asia) */
 	DRIVER( mmaulers )	/* GX170 (c) 1993 (Europe) */
 	DRIVER( dadandrn )	/* GX170 (c) 1993 (Japan) */
 	DRIVER( metamrph )	/* GX224 (c) 1993 (Europe) */
