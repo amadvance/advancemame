@@ -1973,6 +1973,9 @@
 :ampoker2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :ampoker2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ Exciting Animal Land Jr. (USA, Canada, Mexico) ]
+:animaljr:00000000:00007848:000000FF:FFFFFFFF:Infinite Hits
+
 ; [ Arm Champs II (ver 2.7) ]
 :armchmp2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :armchmp2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -9830,9 +9833,6 @@
 :angelkds:00000000:CB84:00000020:00000020:Always Have Star
 :angelkds:00210000:D41A:008002F2:FF80FFFF:Always Have Star (2/3)
 :angelkds:00110000:D41D:00000301:FFFFFFFF:Always Have Star (3/3)
-
-; [ Animalandia Jr. ]
-:animaljr:00000000:00007848:000000FF:FFFFFFFF:Infinite Hits
 
 ; [ Anteater ]
 :anteater:00000000:80EE:00000099:FFFFFFFF:Infinite Credits
