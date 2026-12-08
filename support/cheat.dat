@@ -167510,44 +167510,44 @@
 :skisuprg:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Skull & Crossbones (rev 1) ]
-:skullxb1:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
-:skullxb1:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
-:skullxb1:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
-:skullxb1:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
-:skullxb1:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
-:skullxb1:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
-:skullxb1:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
-:skullxb1:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
+:skullxbo1:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
+:skullxbo1:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
+:skullxbo1:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
+:skullxbo1:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
+:skullxbo1:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
+:skullxbo1:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
+:skullxbo1:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
+:skullxbo1:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
 
 ; [ Skull & Crossbones (rev 2) ]
-:skullxb2:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
-:skullxb2:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
-:skullxb2:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
-:skullxb2:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
-:skullxb2:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
-:skullxb2:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
-:skullxb2:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
-:skullxb2:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
+:skullxbo2:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
+:skullxbo2:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
+:skullxbo2:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
+:skullxbo2:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
+:skullxbo2:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
+:skullxbo2:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
+:skullxbo2:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
+:skullxbo2:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
 
 ; [ Skull & Crossbones (rev 3) ]
-:skullxb3:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
-:skullxb3:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
-:skullxb3:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
-:skullxb3:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
-:skullxb3:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
-:skullxb3:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
-:skullxb3:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
-:skullxb3:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
+:skullxbo3:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
+:skullxbo3:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
+:skullxbo3:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
+:skullxbo3:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
+:skullxbo3:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
+:skullxbo3:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
+:skullxbo3:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
+:skullxbo3:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
 
 ; [ Skull & Crossbones (rev 4) ]
-:skullxb4:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
-:skullxb4:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
-:skullxb4:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
-:skullxb4:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
-:skullxb4:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
-:skullxb4:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
-:skullxb4:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
-:skullxb4:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
+:skullxbo4:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
+:skullxbo4:60000000:000000:00000000:00000000:[ you've inserted any coins for that player!!!      ]
+:skullxbo4:00000000:FFE0EE:0000000B:FFFFFFFF:Infinite Energy PL1
+:skullxbo4:00010000:FFE0EF:000000B8:FFFFFFFF:Infinite Energy PL1 (2/2)
+:skullxbo4:00000000:FFE0F7:00000040:FFFFFFFF:Infinite Sword Power PL1
+:skullxbo4:00000000:FFE14E:0000000B:FFFFFFFF:Infinite Energy PL2
+:skullxbo4:00010000:FFE14F:000000B8:FFFFFFFF:Infinite Energy PL2 (2/2)
+:skullxbo4:00000000:FFE157:00000040:FFFFFFFF:Infinite Sword Power PL2
 
 ; [ Skull & Crossbones (rev 5) ]
 :skullxbo:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
@@ -204412,7 +204412,7 @@
 ;simpsons2p2=simpsons2pj=simpsons2p=simpsons4pe=simpsons
 ;sinistarp=sinistar2=sinistar
 ;sjryuko=sjryuko1
-;skullxb1=skullxb2=skullxb3=skullxb4=skullxbo
+;skullxbo1=skullxbo2=skullxbo3=skullxbo4=skullxbo
 ;skykid=skykidd=skykido~=skykiddxo=skykiddx
 ;slikshot16=slikshot17~slikshot
 ;slither=slithera
