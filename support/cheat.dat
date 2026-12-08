@@ -187561,21 +187561,21 @@
 :twinsqua:00000000:E07033:00000000:FFFFFFFF:Always No Attack Block PL2
 :twinsqua:00001301:E07049:00000009:FFFFFFFF:Select Starting Level PL2:Set on game mode selection screen then select Vs. Computer (single play)
 
-; [ Two Crude (US) ]
-:twocrude:00000000:80032:00000099:FFFFFFFF:Infinite Credits
-:twocrude:00000000:80043:00000099:FFFFFFFF:Infinite Time
-:twocrude:00010000:80042:00000009:FFFFFFFF:Infinite Time (2/2)
-:twocrude:00000001:81005:00000000:FFFFFFFF:1 hit to kill enemy Now!
-:twocrude:00010001:81045:00000000:FFFFFFFF:1 hit to kill enemy Now! (2/5)
-:twocrude:00010001:81085:00000000:FFFFFFFF:1 hit to kill enemy Now! (3/5)
-:twocrude:00010001:810C5:00000000:FFFFFFFF:1 hit to kill enemy Now! (4/5)
-:twocrude:00010001:81105:00000000:FFFFFFFF:1 hit to kill enemy Now! (5/5)
-:twocrude:00000000:80114:00000009:FFFFFFFF:Infinite Lives PL1
-:twocrude:00000000:80113:00000038:FFFFFFFF:Infinite Energy PL1
-:twocrude:00000000:80137:00000002:FFFFFFFF:Invincibility PL1:Sprite Flickers
-:twocrude:00000000:80194:00000009:FFFFFFFF:Infinite Lives PL2
-:twocrude:00000000:80193:00000038:FFFFFFFF:Infinite Energy PL2
-:twocrude:00000000:801B7:00000002:FFFFFFFF:Invincibility PL2:Sprite Flickers
+; [ Two Crude (US FT version) ]
+:twocrudea:00000000:80032:00000099:FFFFFFFF:Infinite Credits
+:twocrudea:00000000:80043:00000099:FFFFFFFF:Infinite Time
+:twocrudea:00010000:80042:00000009:FFFFFFFF:Infinite Time (2/2)
+:twocrudea:00000001:81005:00000000:FFFFFFFF:1 hit to kill enemy Now!
+:twocrudea:00010001:81045:00000000:FFFFFFFF:1 hit to kill enemy Now! (2/5)
+:twocrudea:00010001:81085:00000000:FFFFFFFF:1 hit to kill enemy Now! (3/5)
+:twocrudea:00010001:810C5:00000000:FFFFFFFF:1 hit to kill enemy Now! (4/5)
+:twocrudea:00010001:81105:00000000:FFFFFFFF:1 hit to kill enemy Now! (5/5)
+:twocrudea:00000000:80114:00000009:FFFFFFFF:Infinite Lives PL1
+:twocrudea:00000000:80113:00000038:FFFFFFFF:Infinite Energy PL1
+:twocrudea:00000000:80137:00000002:FFFFFFFF:Invincibility PL1:Sprite Flickers
+:twocrudea:00000000:80194:00000009:FFFFFFFF:Infinite Lives PL2
+:twocrudea:00000000:80193:00000038:FFFFFFFF:Infinite Energy PL2
+:twocrudea:00000000:801B7:00000002:FFFFFFFF:Invincibility PL2:Sprite Flickers
 
 ; [ Two Tigers (dedicated) ]
 :twotiger:00000000:C5F4:00000009:FFFFFFFF:Infinite Time
@@ -203579,7 +203579,7 @@
 ;catt=mcatadv=mcatadvj
 ;cawing=cawingj=cawingur1
 ;cbnj=cburnrub~=cburnrub2
-;cbuster=cbusterj=cbusterw=twocrude
+;cbuster=cbusterj=cbusterw=twocrudea
 ;ccastles=ccastle3~ccastle2
 ;ccboot=ccboot2=cclimber=cclimbrj
 ;cchasm=cchasm1

@@ -4737,7 +4737,7 @@ const game_driver * const drivers[] =
 	DRIVER( cbuster )	/* MAB (c) 1990 Data East Corporation (World) */
 	DRIVER( cbusterw )	/* MAB (c) 1990 Data East Corporation (World) */
 	DRIVER( cbusterj )	/* MAB (c) 1990 Data East Corporation (Japan) */
-	DRIVER( twocrude )	/* MAB (c) 1990 Data East USA (US) */
+	DRIVER( twocrudea )	/* MAB (c) 1990 Data East USA (US) */
 	DRIVER( darkseal )	/* MAC (c) 1990 Data East Corporation (World) */
 	DRIVER( darksea1 )	/* MAC (c) 1990 Data East Corporation (World) */
 	DRIVER( darkseaj )	/* MAC (c) 1990 Data East Corporation (Japan) */
