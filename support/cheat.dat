@@ -186604,7 +186604,7 @@
 :tsamura2:00000000:C00C:00000006:FFFFFFFF:Infinite Lives PL1
 :tsamura2:00000000:C00D:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Samurai Nihon-ichi (set 1) ]
+; [ Samurai Nihon-Ichi (rev 1) ]
 :tsamurai:00000000:C310:00000009:FFFFFFFF:Infinite Time
 :tsamurai:00010000:C311:00000009:FFFFFFFF:Infinite Time (2/3)
 :tsamurai:00010000:C312:00000009:FFFFFFFF:Infinite Time (3/3)
