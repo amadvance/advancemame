@@ -1625,7 +1625,7 @@ const game_driver * const drivers[] =
 	DRIVER( qix2 )		/* ??  (c) 1981 Taito America Corporation */
 	DRIVER( sdungeon )	/* SD  (c) 1981 Taito America Corporation */
 	DRIVER( elecyoyo )	/* YY  (c) 1982 Taito America Corporation */
-	DRIVER( elecyoy2 )	/* YY  (c) 1982 Taito America Corporation */
+	DRIVER( elecyoyoa )	/* YY  (c) 1982 Taito America Corporation */
 	DRIVER( kram )		/* KS  (c) 1982 Taito America Corporation */
 	DRIVER( kram2 )		/* KS  (c) 1982 Taito America Corporation */
 	DRIVER( kram3 )
