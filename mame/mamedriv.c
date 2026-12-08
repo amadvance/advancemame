@@ -7859,7 +7859,7 @@ const game_driver * const drivers[] =
 	DRIVER( drgnwrldv20j )	/* (c) 1995 */
 	DRIVER( lhb2 )		/* (c) 1996 */
 	DRIVER( xymg )		/* (c) 1996 */
-	DRIVER( grtwall )	/* (c) 1996 */
+	DRIVER( wlcc )		/* (c) 1996 */
 	DRIVER( vbowl )		/* (c) 1996 */
 	DRIVER( vbowlj )	/* (c) 1996 */
 	DRIVER( drgnwrld )	/* (c) 1997 */

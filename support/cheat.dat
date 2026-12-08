@@ -62614,19 +62614,19 @@
 :groundfx:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :groundfx:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Wan Li Chang Cheng (V638C) ]
-:grtwall:00100000:1001D8:00003030:FFFFFFFF:Always Winning Hand
-:grtwall:00210000:1001DA:00313131:FFFFFFFF:Always Winning Hand (2/5)
-:grtwall:00210000:1001DD:00343434:FFFFFFFF:Always Winning Hand (3/5)
-:grtwall:00210000:1001E0:00353535:FFFFFFFF:Always Winning Hand (4/5)
-:grtwall:00110000:1001E3:00003636:FFFFFFFF:Always Winning Hand (5/5)
-:grtwall:00010000:10016E:00000036:FFFFFFFF:Always Winning Hand (5/5)
-:grtwall:00100001:1001D8:00003030:FFFFFFFF:Get Winning Hand Now!
-:grtwall:00210001:1001DA:00313131:FFFFFFFF:Get Winning Hand Now! (2/5)
-:grtwall:00210001:1001DD:00343434:FFFFFFFF:Get Winning Hand Now! (3/5)
-:grtwall:00210001:1001E0:00353535:FFFFFFFF:Get Winning Hand Now! (4/5)
-:grtwall:00110001:1001E3:00003636:FFFFFFFF:Get Winning Hand Now! (5/5)
-:grtwall:00010001:10016E:00000036:FFFFFFFF:Get Winning Hand Now! (5/5)
+; [ Wanli Changcheng (China, V638C) ]
+:wlcc:00100000:1001D8:00003030:FFFFFFFF:Always Winning Hand
+:wlcc:00210000:1001DA:00313131:FFFFFFFF:Always Winning Hand (2/5)
+:wlcc:00210000:1001DD:00343434:FFFFFFFF:Always Winning Hand (3/5)
+:wlcc:00210000:1001E0:00353535:FFFFFFFF:Always Winning Hand (4/5)
+:wlcc:00110000:1001E3:00003636:FFFFFFFF:Always Winning Hand (5/5)
+:wlcc:00010000:10016E:00000036:FFFFFFFF:Always Winning Hand (5/5)
+:wlcc:00100001:1001D8:00003030:FFFFFFFF:Get Winning Hand Now!
+:wlcc:00210001:1001DA:00313131:FFFFFFFF:Get Winning Hand Now! (2/5)
+:wlcc:00210001:1001DD:00343434:FFFFFFFF:Get Winning Hand Now! (3/5)
+:wlcc:00210001:1001E0:00353535:FFFFFFFF:Get Winning Hand Now! (4/5)
+:wlcc:00110001:1001E3:00003636:FFFFFFFF:Get Winning Hand Now! (5/5)
+:wlcc:00010001:10016E:00000036:FFFFFFFF:Get Winning Hand Now! (5/5)
 
 ; [ Selection (Version 40.02TMB) set 1 ]
 :gs4002:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -201095,7 +201095,7 @@
 :xybotsg:00010001:FF9063:00000000:00000002:Get Faster move Now! PL2 (2/3)
 :xybotsg:00010001:FF9063:00000000:00000001:Get Faster move Now! PL2 (3/3)
 
-; [ Xing Yen Man Guan (V651C) ]
+; [ Xingyun Manguan (China, V651C, set 1) ]
 :xymg:00100000:1F01FC:00003030:FFFFFFFF:Always Winning Hand
 :xymg:00210000:1F01FE:00313131:FFFFFFFF:Always Winning Hand (2/5)
 :xymg:00210000:1F0201:00343434:FFFFFFFF:Always Winning Hand (3/5)

@@ -2629,14 +2629,14 @@ ROM_END
  * 14.488    U5-6C5E.G22
  */
 
-ROM_START( grtwall )
+ROM_START( wlcc )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )
 	ROM_LOAD16_WORD_SWAP( "wlcc4096.rom", 0x00000, 0x80000, CRC(3b16729f) SHA1(4ef4e5cbd6ccc65775e36c2c8b459bc1767d6574) )
 	ROM_CONTINUE        (                 0x00000, 0x80000 ) /* 1ST+2ND IDENTICAL */
 
 	ROM_REGION( 0x280000, REGION_GFX1, ROMREGION_ERASE00 )
 	ROM_LOAD( "m0201-ig.160", 0x000000, 0x200000, CRC(ec54452c) SHA1(0ee7ffa3d4845af083944e64faf5a1c78247aaa2) )
-	ROM_LOAD( "grtwall.gfx",  0x200000, 0x080000, CRC(1f7ad299) SHA1(ab0a8fb31906519b9352ba172def48456e8d565c) )
+	ROM_LOAD( "wlcc.gfx",     0x200000, 0x080000, CRC(1f7ad299) SHA1(ab0a8fb31906519b9352ba172def48456e8d565c) )
 
 	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
 	ROM_LOAD( "040-c3c2.snd", 0x00000, 0x80000, CRC(220949aa) SHA1(1e0dba168a0687d32aaaed42714ae24358f4a3e7) ) /* 2 banks */
@@ -2760,8 +2760,8 @@ GAME( 1995, lhb,      0,        lhb,      lhb,      lhb,      ROT0, "IGS",      
 GAME( 1995, drgnwrldv21j, drgnwrld, chindrag, chindrag, chindrag, ROT0, "IGS / ALTA", "Chuugokuryuu (Japan, V021J)",   0 )
 GAME( 1995, drgnwrldv20j, drgnwrld, chindrag, chindrag, chugokur, ROT0, "IGS / ALTA", "Chuugokuryuu (Japan, V020J)",   0 )
 GAME( 1996, lhb2,     0,        chmplst2, chmplst2, chmplst2, ROT0, "IGS",        "Lung Fu Bong II (Hong Kong, V185H)",                 GAME_IMPERFECT_GRAPHICS )
-GAME( 1996, xymg,     0,        xymg,     xymg,     xymg,     ROT0, "IGS",        "Xing Yen Man Guan (V651C)",       GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
-GAME( 1996, grtwall,  xymg,     grtwall,  grtwall,  grtwall,  ROT0, "IGS",        "Wan Li Chang Cheng (V638C)",      GAME_IMPERFECT_GRAPHICS )
+GAME( 1996, xymg,     0,        xymg,     xymg,     xymg,     ROT0, "IGS",        "Xingyun Manguan (China, V651C, set 1)",       GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
+GAME( 1996, wlcc,     xymg,     grtwall,  grtwall,  grtwall,  ROT0, "IGS",        "Wanli Changcheng (China, V638C)",      GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, vbowl,    0,        vbowl,    vbowl,    vbowlj,   ROT0, "Alta / IGS", "Virtua Bowling (World, V101XCM)", GAME_NOT_WORKING )
 GAME( 1996, vbowlj,   vbowl,    vbowl,    vbowl,    vbowlj,   ROT0, "Alta / IGS", "Virtua Bowling (Japan, V100JCM)", GAME_IMPERFECT_SOUND )
 GAME( 1997, drgnwrld, 0,        chindrag, drgnwrld, drgnwrld, ROT0, "IGS",        "Dragon World (World, V040O)",     0 )
