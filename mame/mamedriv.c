@@ -4823,8 +4823,8 @@ const game_driver * const drivers[] =
 	DRIVER( dietgou )	/* MAY (c) 1993 */
 	DRIVER( dietgoj )	/* MAY (c) 1993 */
 	DRIVER( pktgaldx )	/* MAZ (c) 1993 Data East (Euro v3.00) */
-	DRIVER( pktgaldj )	/* MAZ (c) 1993 */
-	DRIVER( pktgaldb )	/* bootleg */
+	DRIVER( pktgaldxj )	/* MAZ (c) 1993 */
+	DRIVER( pktgaldxb )	/* bootleg */
 				/* MBA ?? */
 				/* MBB ?? */
 				/* MBC ?? */

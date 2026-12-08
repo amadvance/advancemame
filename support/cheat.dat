@@ -136900,17 +136900,17 @@
 :pkscram:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :pkscram:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Pocket Gal Deluxe (Euro v3.00, bootleg) ]
-:pktgaldb:00000000:174044:00000099:000000FF:Infinite Credits
-:pktgaldb:00100000:174102:00009999:FFFFFFFF:Infinite Time
-:pktgaldb:00000000:17C094:00000009:FFFFFFFF:Infinite Lives [SOLO]:For 1 Player Game Only
+; [ Pocket Gal Deluxe (Europe v3.00, bootleg) ]
+:pktgaldxb:00000000:174044:00000099:000000FF:Infinite Credits
+:pktgaldxb:00100000:174102:00009999:FFFFFFFF:Infinite Time
+:pktgaldxb:00000000:17C094:00000009:FFFFFFFF:Infinite Lives [SOLO]:For 1 Player Game Only
 
 ; [ Pocket Gal Deluxe (Japan v3.00) ]
-:pktgaldj:00000000:174044:00000099:000000FF:Infinite Credits
-:pktgaldj:00100000:174102:00009999:FFFFFFFF:Infinite Time
-:pktgaldj:00000000:17C094:00000009:FFFFFFFF:Infinite Lives [SOLO]:For 1 Player Game Only
+:pktgaldxj:00000000:174044:00000099:000000FF:Infinite Credits
+:pktgaldxj:00100000:174102:00009999:FFFFFFFF:Infinite Time
+:pktgaldxj:00000000:17C094:00000009:FFFFFFFF:Infinite Lives [SOLO]:For 1 Player Game Only
 
-; [ Pocket Gal Deluxe (Euro v3.00) ]
+; [ Pocket Gal Deluxe (Europe v3.00) ]
 :pktgaldx:00000000:174044:00000099:000000FF:Infinite Credits
 :pktgaldx:00100000:174102:00009999:FFFFFFFF:Infinite Time
 :pktgaldx:00000000:17C094:00000009:FFFFFFFF:Infinite Lives [SOLO]:For 1 Player Game Only
@@ -204229,7 +204229,7 @@
 ;pitfight3=pitfight4=pitfightb=pitfight=pitfight6~=pitfightj
 ;pitnrun=pitnruna
 ;pkladiesl=pkladies=pkladiesla
-;pktgaldb=pktgaldj=pktgaldx
+;pktgaldxb=pktgaldxj=pktgaldx
 ;pkunwar=pkunwarj
 ;policetr13b=policetr11=policetr
 ;plegendj=plegends
