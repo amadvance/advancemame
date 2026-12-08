@@ -172007,19 +172007,19 @@
 :srangerw:00000000:CA57:00000005:FFFFFFFF:Infinite Lives PL2
 :srangerw:00000000:CA5A:00000099:FFFFFFFF:Infinite Ammo PL2
 
-; [ Super Real Darwin (World) ]
+; [ SRD: Super Real Darwin (World) ]
 :srdarwin:00000000:10EB:00000099:FFFFFFFF:Infinite Credits
 :srdarwin:20800000:96E4:00000039:FFFFFFFF:Invincibility
 :srdarwin:00000001:0357:00000000:FFFFFFFF:Kill Boss with one shot Now!:Works fine on one part bosses
 :srdarwin:00000000:10EE:0000009A:FFFFFFFF:Infinite Lives PL1
 :srdarwin:00000000:10EF:0000009A:FFFFFFFF:Infinite Lives PL2
 
-; [ Super Real Darwin (Japan) ]
-:srdarwnj:00000000:10EB:00000099:FFFFFFFF:Infinite Credits
-:srdarwnj:20800000:96E4:00000039:FFFFFFFF:Invincibility
-:srdarwnj:00000001:0357:00000000:FFFFFFFF:Kill Boss with one shot Now!:Works fine on one part bosses
-:srdarwnj:00000000:10EE:0000009A:FFFFFFFF:Infinite Lives PL1
-:srdarwnj:00000000:10EF:0000009A:FFFFFFFF:Infinite Lives PL2
+; [ SRD: Super Real Darwin (Japan) ]
+:srdarwinj:00000000:10EB:00000099:FFFFFFFF:Infinite Credits
+:srdarwinj:20800000:96E4:00000039:FFFFFFFF:Invincibility
+:srdarwinj:00000001:0357:00000000:FFFFFFFF:Kill Boss with one shot Now!:Works fine on one part bosses
+:srdarwinj:00000000:10EE:0000009A:FFFFFFFF:Infinite Lives PL1
+:srdarwinj:00000000:10EF:0000009A:FFFFFFFF:Infinite Lives PL2
 
 ; [ S.R.D. Mission ]
 :srdmissn:00000000:E001:00000063:FFFFFFFF:Infinite Credits
@@ -204449,7 +204449,7 @@
 ;spy=spyu
 ;spyhunt2a=spyhunt2
 ;srally2=srally2dx
-;srdarwin=srdarwnj
+;srdarwin=srdarwinj
 ;srmp4=srmp4o
 ;sscope=sscopeab=sscopeaa      (unchecked relationship)
 ;ssf2=ssf2a=ssf2ar1=ssf2j=ssf2jr1=ssf2jr2=ssf2tb=ssf2tbj=ssf2tbr1=ssf2tur1=ssf2u~=(ssf2t=ssf2ta=ssf2tu=ssf2xj(UNTESTED ssf2xj,ssf2tb,ssf2tbj,ssf2tbr1))
