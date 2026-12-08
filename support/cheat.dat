@@ -141393,7 +141393,7 @@
 :qgh:00000000:F24D35:00000005:FFFFFFFF:Infinite Lives PL2
 :qgh:000000E6:F24835:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer
 
-; [ Qix (set 1) ]
+; [ Qix (Rev 2) ]
 :qix:00000000:8319:00000001:FFFFFFFF:Infinite Lives
 :qix:00000000:836E:00000026:FFFFFFFF:Stop Skill Timer
 :qix:00000000:8541:00000050:FFFFFFFF:No Sparx Timer
@@ -141402,12 +141402,12 @@
 :qix2:00000000:8306:00000002:FFFFFFFF:Infinite Lives
 :qix2:00000000:836E:00000026:FFFFFFFF:Stop Skill Timer
 
-; [ Qix (set 2) ]
-:qixa:00000000:8319:00000001:FFFFFFFF:Infinite Lives
-:qixa:00000000:836E:00000026:FFFFFFFF:Stop Skill Timer
-:qixa:00000000:8541:00000050:FFFFFFFF:No Sparx Timer
+; [ Qix (set 3, earlier) ]
+:qixo:00000000:8319:00000001:FFFFFFFF:Infinite Lives
+:qixo:00000000:836E:00000026:FFFFFFFF:Stop Skill Timer
+:qixo:00000000:8541:00000050:FFFFFFFF:No Sparx Timer
 
-; [ Qix (set 3) ]
+; [ Qix (set 2, larger roms) ]
 :qixb:00000000:8319:00000001:FFFFFFFF:Infinite Lives
 :qixb:00000000:836E:00000026:FFFFFFFF:Stop Skill Timer
 :qixb:00000000:8541:00000050:FFFFFFFF:No Sparx Timer
@@ -204273,7 +204273,7 @@
 ;pwrinst2j=pwrinst2=pwrinst2a
 ;pyros=wardner=wardnerj
 ;qbert=qberta=qberttst
-;qix=qixa=qixb~=qix2
+;qix=qixo=qixb~=qix2
 ;qntoond=qntoondo    (unchecked relationship)
 ;quantum=quantum1=quantump
 ;quarterb=quartrba
