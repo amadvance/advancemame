@@ -10368,6 +10368,21 @@
 :royalcrde:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :royalcrde:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
+; [ River Patrol (Orca) ]
+:rpatrolo:000000A2:801B:000000FF:FFFFFFFF:Infinite Water
+:rpatrolo:00000001:8116:00000000:FFFFFFFF:Finish Round Now!
+:rpatrolo:20800000:1122:0000009E:FFFFFFFF:Invincibility - Player
+:rpatrolo:20810000:34F9:00000018:FFFFFFFF:Invincibility - Player (2/5):1st = Side Wall (set -> res), 2nd = Alligator
+:rpatrolo:20810000:3C5A:000000C9:FFFFFFFF:Invincibility - Player (3/5):Scenery
+:rpatrolo:20810000:434C:000000C9:FFFFFFFF:Invincibility - Player (4/5):Log
+:rpatrolo:20810000:46F9:00000018:FFFFFFFF:Invincibility - Player (5/5):Whirlpool
+:rpatrolo:20800000:4584:00000018:FFFFFFFF:Invincibility - Drowing Man
+:rpatrolo:00000000:8019:00000009:FFFFFFFF:Infinite Lives PL1
+:rpatrolo:00000000:801A:00000009:FFFFFFFF:Infinite Lives PL2
+:rpatrolo:20900000:02D5:000002E2:FFFFFFFF:Skip RAM/ROM Check
+:rpatrolo:20910000:02E6:000002F2:FFFFFFFF:Skip RAM/ROM Check (2/3):1st & 2nd = RAM Check
+:rpatrolo:20910000:03D0:00001F18:FFFFFFFF:Skip RAM/ROM Check (3/3):ROM Check
+
 ; [ Road Riot's Revenge (prototype, Sep 06, 1994) ]
 :rrreveng:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
 :rrreveng:00000000:FFDE2F:00000063:FFFFFFFF:Infinite Missiles
@@ -13696,6 +13711,20 @@
 :sichuan2a:00000000:EA28:00000009:FFFFFFFF:Infinite Turn Time PL1
 :sichuan2a:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
 :sichuan2a:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
+
+; [ Silver Land (hack of River Patrol) ]
+:silvland:00000001:8116:00000000:FFFFFFFF:Finish Round Now!
+:silvland:20800000:1122:0000009E:FFFFFFFF:Invincibility - Player
+:silvland:20810000:34F9:00000018:FFFFFFFF:Invincibility - Player (2/5):1st = Side Wall (set -> res), 2nd = Alligator
+:silvland:20810000:3C5A:000000C9:FFFFFFFF:Invincibility - Player (3/5):Scenery
+:silvland:20810000:434C:000000C9:FFFFFFFF:Invincibility - Player (4/5):Log
+:silvland:20810000:46F9:00000018:FFFFFFFF:Invincibility - Player (5/5):Whirlpool
+:silvland:20800000:4584:00000018:FFFFFFFF:Invincibility - Rabbit
+:silvland:00000000:8019:00000009:FFFFFFFF:Infinite Lives PL1
+:silvland:00000000:801A:00000009:FFFFFFFF:Infinite Lives PL2
+:silvland:20900000:02D5:000002E2:FFFFFFFF:Skip RAM/ROM Check
+:silvland:20910000:02E6:000002F2:FFFFFFFF:Skip RAM/ROM Check (2/3):1st & 2nd = RAM Check
+:silvland:20910000:03D0:00001F18:FFFFFFFF:Skip RAM/ROM Check (3/3):ROM Check
 
 ; [ Skull Fang (Europe 1.13) ]
 :skullfng:00100000:10000E:00006363:FFFFFFFF:Infinite Credits
@@ -148141,21 +148170,6 @@
 :rpatrolb:20910000:02E6:000002F2:FFFFFFFF:Skip RAM/ROM Check (2/3):1st & 2nd = RAM Check
 :rpatrolb:20910000:03D0:00001F18:FFFFFFFF:Skip RAM/ROM Check (3/3):ROM Check
 
-; [ River Patrol (Orca) ]
-:rpatrolo:000000A2:801B:000000FF:FFFFFFFF:Infinite Water
-:rpatrolo:00000001:8116:00000000:FFFFFFFF:Finish Round Now!
-:rpatrolo:20800000:1122:0000009E:FFFFFFFF:Invincibility - Player
-:rpatrolo:20810000:34F9:00000018:FFFFFFFF:Invincibility - Player (2/5):1st = Side Wall (set -> res), 2nd = Alligator
-:rpatrolo:20810000:3C5A:000000C9:FFFFFFFF:Invincibility - Player (3/5):Scenery
-:rpatrolo:20810000:434C:000000C9:FFFFFFFF:Invincibility - Player (4/5):Log
-:rpatrolo:20810000:46F9:00000018:FFFFFFFF:Invincibility - Player (5/5):Whirlpool
-:rpatrolo:20800000:4584:00000018:FFFFFFFF:Invincibility - Drowing Man
-:rpatrolo:00000000:8019:00000009:FFFFFFFF:Infinite Lives PL1
-:rpatrolo:00000000:801A:00000009:FFFFFFFF:Infinite Lives PL2
-:rpatrolo:20900000:02D5:000002E2:FFFFFFFF:Skip RAM/ROM Check
-:rpatrolo:20910000:02E6:000002F2:FFFFFFFF:Skip RAM/ROM Check (2/3):1st & 2nd = RAM Check
-:rpatrolo:20910000:03D0:00001F18:FFFFFFFF:Skip RAM/ROM Check (3/3):ROM Check
-
 ; [ Rabbit Punch (US) ]
 :rpunch:00000000:FC3D9:00000003:FFFFFFFF:Infinite Lives PL1
 :rpunch:00000000:FC3D8:00000000:FFFFFFFF:Infinite Energy PL1
@@ -166471,20 +166485,6 @@
 :silkwrm2:00000000:D5A8:0000000D:FFFFFFFF:Invincibility Jeep/PL2
 :silkwrm2:00000000:D5A7:000000A9:FFFFFFFF:Killer jeep
 :silkwrm2:00000000:D56B:0000000F:FFFFFFFF:Jeep has auto+double shot
-
-; [ Silver Land ]
-:silvland:00000001:8116:00000000:FFFFFFFF:Finish Round Now!
-:silvland:20800000:1122:0000009E:FFFFFFFF:Invincibility - Player
-:silvland:20810000:34F9:00000018:FFFFFFFF:Invincibility - Player (2/5):1st = Side Wall (set -> res), 2nd = Alligator
-:silvland:20810000:3C5A:000000C9:FFFFFFFF:Invincibility - Player (3/5):Scenery
-:silvland:20810000:434C:000000C9:FFFFFFFF:Invincibility - Player (4/5):Log
-:silvland:20810000:46F9:00000018:FFFFFFFF:Invincibility - Player (5/5):Whirlpool
-:silvland:20800000:4584:00000018:FFFFFFFF:Invincibility - Rabbit
-:silvland:00000000:8019:00000009:FFFFFFFF:Infinite Lives PL1
-:silvland:00000000:801A:00000009:FFFFFFFF:Infinite Lives PL2
-:silvland:20900000:02D5:000002E2:FFFFFFFF:Skip RAM/ROM Check
-:silvland:20910000:02E6:000002F2:FFFFFFFF:Skip RAM/ROM Check (2/3):1st & 2nd = RAM Check
-:silvland:20910000:03D0:00001F18:FFFFFFFF:Skip RAM/ROM Check (3/3):ROM Check
 
 ; [ Simpsons Bowling (GQ829 UAA) ]
 :simpbowl:60000000:00000000:00000000:00000000:[ To enable the game to ]
