@@ -97055,139 +97055,139 @@
 :magic10b:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :magic10b:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Magic Bubble (Adult version) ]
-:magicbua:00000000:FF000B:00000009:FFFFFFFF:Infinite Credits
-:magicbua:60000000:000000:00000000:00000000:[The following cheats are for use in Puzzle Mode ]
-:magicbua:00000000:FFC1D5:00000080:00000080:Help line "ON"
-:magicbua:00000001:FFC1D5:00000000:00000080:Help line "OFF"
-:magicbua:00000000:FFC872:00000002:FFFFFFFF:Infinite Move Time
-:magicbua:00010000:FFC873:00000058:FFFFFFFF:Infinite Move Time (2/2)
-:magicbua:00000000:FFACC5:00000010:FFFFFFFF:Current bubble always Red
-:magicbua:00000000:FFACC5:00000011:FFFFFFFF:Current bubble always Yellow
-:magicbua:00000000:FFACC5:00000012:FFFFFFFF:Current bubble always Blue
-:magicbua:00000000:FFACC5:00000013:FFFFFFFF:Current bubble always Green
-:magicbua:00000000:FFACC5:00000014:FFFFFFFF:Current bubble always Purple
-:magicbua:00000000:FFACC5:00000015:FFFFFFFF:Current bubble always Violet
-:magicbua:00000000:FFACC5:00000016:FFFFFFFF:Current bubble always Grey
-:magicbua:00000000:FFACC5:00000017:FFFFFFFF:Current bubble always Dark Grey
-:magicbua:00000000:FFAB45:00000010:FFFFFFFF:Next bubble always Red
-:magicbua:00000000:FFAB45:00000011:FFFFFFFF:Next bubble always Yellow
-:magicbua:00000000:FFAB45:00000012:FFFFFFFF:Next bubble always Blue
-:magicbua:00000000:FFAB45:00000013:FFFFFFFF:Next bubble always Green
-:magicbua:00000000:FFAB45:00000014:FFFFFFFF:Next bubble always Purple
-:magicbua:00000000:FFAB45:00000015:FFFFFFFF:Next bubble always Violet
-:magicbua:00000000:FFAB45:00000016:FFFFFFFF:Next bubble always Grey
-:magicbua:00000000:FFAB45:00000017:FFFFFFFF:Next bubble always Dark Grey
-:magicbua:00000001:FFACC5:00000010:FFFFFFFF:Current bubble is Red Now!
-:magicbua:00000001:FFACC5:00000011:FFFFFFFF:Current bubble is Yellow Now!
-:magicbua:00000001:FFACC5:00000012:FFFFFFFF:Current bubble is Blue Now!
-:magicbua:00000001:FFACC5:00000013:FFFFFFFF:Current bubble is Green Now!
-:magicbua:00000001:FFACC5:00000014:FFFFFFFF:Current bubble is Purple Now!
-:magicbua:00000001:FFACC5:00000015:FFFFFFFF:Current bubble is Violet Now!
-:magicbua:00000001:FFACC5:00000016:FFFFFFFF:Current bubble is Grey Now!
-:magicbua:00000001:FFACC5:00000017:FFFFFFFF:Current bubble is Dark Grey Now!
-:magicbua:00000001:FFAB45:00000010:FFFFFFFF:Next bubble is Red Now!
-:magicbua:00000001:FFAB45:00000011:FFFFFFFF:Next bubble is Yellow Now!
-:magicbua:00000001:FFAB45:00000012:FFFFFFFF:Next bubble is Blue Now!
-:magicbua:00000001:FFAB45:00000013:FFFFFFFF:Next bubble is Green Now!
-:magicbua:00000001:FFAB45:00000014:FFFFFFFF:Next bubble is Purple Now!
-:magicbua:00000001:FFAB45:00000015:FFFFFFFF:Next bubble is Violet Now!
-:magicbua:00000001:FFAB45:00000016:FFFFFFFF:Next bubble is Grey Now!
-:magicbua:00000001:FFAB45:00000017:FFFFFFFF:Next bubble is Dark Grey Now!
-:magicbua:60000000:000000:00000000:00000000:[The following cheats are for use in Versus Mode ]
-:magicbua:00000000:FFB5B8:00000002:FFFFFFFF:Infinite Move Time PL1
-:magicbua:00010000:FFB5B9:00000058:FFFFFFFF:Infinite Move Time PL1 (2/2)
-:magicbua:00000000:FFAAE5:00000010:FFFFFFFF:Current bubble always Red PL1
-:magicbua:00000000:FFAAE5:00000011:FFFFFFFF:Current bubble always Yellow PL1
-:magicbua:00000000:FFAAE5:00000012:FFFFFFFF:Current bubble always Blue PL1
-:magicbua:00000000:FFAAE5:00000013:FFFFFFFF:Current bubble always Green PL1
-:magicbua:00000000:FFAAE5:00000014:FFFFFFFF:Current bubble always Purple PL1
-:magicbua:00000000:FFAAE5:00000015:FFFFFFFF:Current bubble always Violet PL1
-:magicbua:00000000:FFAAE5:00000016:FFFFFFFF:Current bubble always Grey PL1
-:magicbua:00000000:FFAAE5:00000017:FFFFFFFF:Current bubble always Dark Grey PL1
-:magicbua:00000000:FFAAC5:00000010:FFFFFFFF:Next bubble always Red PL1
-:magicbua:00000000:FFAAC5:00000011:FFFFFFFF:Next bubble always Yellow PL1
-:magicbua:00000000:FFAAC5:00000012:FFFFFFFF:Next bubble always Blue PL1
-:magicbua:00000000:FFAAC5:00000013:FFFFFFFF:Next bubble always Green PL1
-:magicbua:00000000:FFAAC5:00000014:FFFFFFFF:Next bubble always Purple PL1
-:magicbua:00000000:FFAAC5:00000015:FFFFFFFF:Next bubble always Violet PL1
-:magicbua:00000000:FFAAC5:00000016:FFFFFFFF:Next bubble always Grey PL1
-:magicbua:00000000:FFAAC5:00000017:FFFFFFFF:Next bubble always Dark Grey PL1
-:magicbua:00000001:FFAAE5:00000010:FFFFFFFF:Current bubble is Red Now! PL1
-:magicbua:00000001:FFAAE5:00000011:FFFFFFFF:Current bubble is Yellow Now! PL1
-:magicbua:00000001:FFAAE5:00000012:FFFFFFFF:Current bubble is Blue Now! PL1
-:magicbua:00000001:FFAAE5:00000013:FFFFFFFF:Current bubble is Green Now! PL1
-:magicbua:00000001:FFAAE5:00000014:FFFFFFFF:Current bubble is Purple Now! PL1
-:magicbua:00000001:FFAAE5:00000015:FFFFFFFF:Current bubble is Violet Now! PL1
-:magicbua:00000001:FFAAE5:00000016:FFFFFFFF:Current bubble is Grey Now! PL1
-:magicbua:00000001:FFAAE5:00000017:FFFFFFFF:Current bubble is Dark Grey Now! PL1
-:magicbua:00000001:FFAAC5:00000010:FFFFFFFF:Next bubble is Red Now! PL1
-:magicbua:00000001:FFAAC5:00000011:FFFFFFFF:Next bubble is Yellow Now! PL1
-:magicbua:00000001:FFAAC5:00000012:FFFFFFFF:Next bubble is Blue Now! PL1
-:magicbua:00000001:FFAAC5:00000013:FFFFFFFF:Next bubble is Green Now! PL1
-:magicbua:00000001:FFAAC5:00000014:FFFFFFFF:Next bubble is Purple Now! PL1
-:magicbua:00000001:FFAAC5:00000015:FFFFFFFF:Next bubble is Violet Now! PL1
-:magicbua:00000001:FFAAC5:00000016:FFFFFFFF:Next bubble is Grey Now! PL1
-:magicbua:00000001:FFAAC5:00000017:FFFFFFFF:Next bubble is Dark Grey Now! PL1
-:magicbua:00000000:FFB9C4:00000002:FFFFFFFF:Infinite Move Time PL2
-:magicbua:00010000:FFB9C5:00000058:FFFFFFFF:Infinite Move Time PL2 (2/2)
-:magicbua:00000000:FF9CE5:00000010:FFFFFFFF:Current bubble always Red PL2
-:magicbua:00000000:FF9CE5:00000011:FFFFFFFF:Current bubble always Yellow PL2
-:magicbua:00000000:FF9CE5:00000012:FFFFFFFF:Current bubble always Blue PL2
-:magicbua:00000000:FF9CE5:00000013:FFFFFFFF:Current bubble always Green PL2
-:magicbua:00000000:FF9CE5:00000014:FFFFFFFF:Current bubble always Purple PL2
-:magicbua:00000000:FF9CE5:00000015:FFFFFFFF:Current bubble always Violet PL2
-:magicbua:00000000:FF9CE5:00000016:FFFFFFFF:Current bubble always Grey PL2
-:magicbua:00000000:FF9CE5:00000017:FFFFFFFF:Current bubble always Dark Grey PL2
-:magicbua:00000000:FF9CC5:00000010:FFFFFFFF:Next bubble always Red PL2
-:magicbua:00000000:FF9CC5:00000011:FFFFFFFF:Next bubble always Yellow PL2
-:magicbua:00000000:FF9CC5:00000012:FFFFFFFF:Next bubble always Blue PL2
-:magicbua:00000000:FF9CC5:00000013:FFFFFFFF:Next bubble always Green PL2
-:magicbua:00000000:FF9CC5:00000014:FFFFFFFF:Next bubble always Purple PL2
-:magicbua:00000000:FF9CC5:00000015:FFFFFFFF:Next bubble always Violet PL2
-:magicbua:00000000:FF9CC5:00000016:FFFFFFFF:Next bubble always Grey PL2
-:magicbua:00000000:FF9CC5:00000017:FFFFFFFF:Next bubble always Dark Grey PL2
-:magicbua:00000001:FF9CE5:00000010:FFFFFFFF:Current bubble is Red Now! PL2
-:magicbua:00000001:FF9CE5:00000011:FFFFFFFF:Current bubble is Yellow Now! PL2
-:magicbua:00000001:FF9CE5:00000012:FFFFFFFF:Current bubble is Blue Now! PL2
-:magicbua:00000001:FF9CE5:00000013:FFFFFFFF:Current bubble is Green Now! PL2
-:magicbua:00000001:FF9CE5:00000014:FFFFFFFF:Current bubble is Purple Now! PL2
-:magicbua:00000001:FF9CE5:00000015:FFFFFFFF:Current bubble is Violet Now! PL2
-:magicbua:00000001:FF9CE5:00000016:FFFFFFFF:Current bubble is Grey Now! PL2
-:magicbua:00000001:FF9CE5:00000017:FFFFFFFF:Current bubble is Dark Grey Now! PL2
-:magicbua:00000001:FF9CC5:00000010:FFFFFFFF:Next bubble is Red Now! PL2
-:magicbua:00000001:FF9CC5:00000011:FFFFFFFF:Next bubble is Yellow Now! PL2
-:magicbua:00000001:FF9CC5:00000012:FFFFFFFF:Next bubble is Blue Now! PL2
-:magicbua:00000001:FF9CC5:00000013:FFFFFFFF:Next bubble is Green Now! PL2
-:magicbua:00000001:FF9CC5:00000014:FFFFFFFF:Next bubble is Purple Now! PL2
-:magicbua:00000001:FF9CC5:00000015:FFFFFFFF:Next bubble is Violet Now! PL2
-:magicbua:00000001:FF9CC5:00000016:FFFFFFFF:Next bubble is Grey Now! PL2
-:magicbua:00000001:FF9CC5:00000017:FFFFFFFF:Next bubble is Dark Grey Now! PL2
-:magicbua:60000000:000000:00000000:00000000:[The following cheat is for use in Puzzle Mode  ]
-:magicbua:60000000:000000:00000000:00000000:[at the Difficulty select start-up screen only. ]
-:magicbua:60000000:000000:00000000:00000000:[Use the Pause key to stop the select timing out]
-:magicbua:62000001:000000:00000000:00000000:Start game at route select
-:magicbua:00010001:FFC1E7:00000000:FFFFFFFF:Path A or B (Def.)
-:magicbua:00010001:FFC1E7:00000001:FFFFFFFF:Path C or D
-:magicbua:00010001:FFC1E7:00000002:FFFFFFFF:Path D or E
-:magicbua:00010001:FFC1E7:00000003:FFFFFFFF:Path F or G
-:magicbua:00010001:FFC1E7:00000004:FFFFFFFF:Path G or H
-:magicbua:00010001:FFC1E7:00000005:FFFFFFFF:Path H or I
-:magicbua:00010001:FFC1E7:00000006:FFFFFFFF:Path J or K
-:magicbua:00010001:FFC1E7:00000007:FFFFFFFF:Path K or L
-:magicbua:00010001:FFC1E7:00000008:FFFFFFFF:Path L or M
-:magicbua:00010001:FFC1E7:00000009:FFFFFFFF:Path M or N
-:magicbua:00010001:FFC1E7:0000000A:FFFFFFFF:Path O or P
-:magicbua:00010001:FFC1E7:0000000B:FFFFFFFF:Path P or Q
-:magicbua:00010001:FFC1E7:0000000C:FFFFFFFF:Path Q or R
-:magicbua:00010001:FFC1E7:0000000D:FFFFFFFF:Path R or S
-:magicbua:00010001:FFC1E7:0000000E:FFFFFFFF:Path S or T
-:magicbua:00010001:FFC1E7:0000000F:FFFFFFFF:Path U or V
-:magicbua:00010001:FFC1E7:00000010:FFFFFFFF:Path V or W
-:magicbua:00010001:FFC1E7:00000011:FFFFFFFF:Path W or X
-:magicbua:00010001:FFC1E7:00000012:FFFFFFFF:Path X or Y
-:magicbua:00010001:FFC1E7:00000013:FFFFFFFF:Path Y or Z
-:magicbua:00010001:FFC1E7:00000014:FFFFFFFF:Path Y or ?
+; [ Magic Bubble (Adult version, YS1302 PCB, set 1) ]
+:magicbuba:00000000:FF000B:00000009:FFFFFFFF:Infinite Credits
+:magicbuba:60000000:000000:00000000:00000000:[The following cheats are for use in Puzzle Mode ]
+:magicbuba:00000000:FFC1D5:00000080:00000080:Help line "ON"
+:magicbuba:00000001:FFC1D5:00000000:00000080:Help line "OFF"
+:magicbuba:00000000:FFC872:00000002:FFFFFFFF:Infinite Move Time
+:magicbuba:00010000:FFC873:00000058:FFFFFFFF:Infinite Move Time (2/2)
+:magicbuba:00000000:FFACC5:00000010:FFFFFFFF:Current bubble always Red
+:magicbuba:00000000:FFACC5:00000011:FFFFFFFF:Current bubble always Yellow
+:magicbuba:00000000:FFACC5:00000012:FFFFFFFF:Current bubble always Blue
+:magicbuba:00000000:FFACC5:00000013:FFFFFFFF:Current bubble always Green
+:magicbuba:00000000:FFACC5:00000014:FFFFFFFF:Current bubble always Purple
+:magicbuba:00000000:FFACC5:00000015:FFFFFFFF:Current bubble always Violet
+:magicbuba:00000000:FFACC5:00000016:FFFFFFFF:Current bubble always Grey
+:magicbuba:00000000:FFACC5:00000017:FFFFFFFF:Current bubble always Dark Grey
+:magicbuba:00000000:FFAB45:00000010:FFFFFFFF:Next bubble always Red
+:magicbuba:00000000:FFAB45:00000011:FFFFFFFF:Next bubble always Yellow
+:magicbuba:00000000:FFAB45:00000012:FFFFFFFF:Next bubble always Blue
+:magicbuba:00000000:FFAB45:00000013:FFFFFFFF:Next bubble always Green
+:magicbuba:00000000:FFAB45:00000014:FFFFFFFF:Next bubble always Purple
+:magicbuba:00000000:FFAB45:00000015:FFFFFFFF:Next bubble always Violet
+:magicbuba:00000000:FFAB45:00000016:FFFFFFFF:Next bubble always Grey
+:magicbuba:00000000:FFAB45:00000017:FFFFFFFF:Next bubble always Dark Grey
+:magicbuba:00000001:FFACC5:00000010:FFFFFFFF:Current bubble is Red Now!
+:magicbuba:00000001:FFACC5:00000011:FFFFFFFF:Current bubble is Yellow Now!
+:magicbuba:00000001:FFACC5:00000012:FFFFFFFF:Current bubble is Blue Now!
+:magicbuba:00000001:FFACC5:00000013:FFFFFFFF:Current bubble is Green Now!
+:magicbuba:00000001:FFACC5:00000014:FFFFFFFF:Current bubble is Purple Now!
+:magicbuba:00000001:FFACC5:00000015:FFFFFFFF:Current bubble is Violet Now!
+:magicbuba:00000001:FFACC5:00000016:FFFFFFFF:Current bubble is Grey Now!
+:magicbuba:00000001:FFACC5:00000017:FFFFFFFF:Current bubble is Dark Grey Now!
+:magicbuba:00000001:FFAB45:00000010:FFFFFFFF:Next bubble is Red Now!
+:magicbuba:00000001:FFAB45:00000011:FFFFFFFF:Next bubble is Yellow Now!
+:magicbuba:00000001:FFAB45:00000012:FFFFFFFF:Next bubble is Blue Now!
+:magicbuba:00000001:FFAB45:00000013:FFFFFFFF:Next bubble is Green Now!
+:magicbuba:00000001:FFAB45:00000014:FFFFFFFF:Next bubble is Purple Now!
+:magicbuba:00000001:FFAB45:00000015:FFFFFFFF:Next bubble is Violet Now!
+:magicbuba:00000001:FFAB45:00000016:FFFFFFFF:Next bubble is Grey Now!
+:magicbuba:00000001:FFAB45:00000017:FFFFFFFF:Next bubble is Dark Grey Now!
+:magicbuba:60000000:000000:00000000:00000000:[The following cheats are for use in Versus Mode ]
+:magicbuba:00000000:FFB5B8:00000002:FFFFFFFF:Infinite Move Time PL1
+:magicbuba:00010000:FFB5B9:00000058:FFFFFFFF:Infinite Move Time PL1 (2/2)
+:magicbuba:00000000:FFAAE5:00000010:FFFFFFFF:Current bubble always Red PL1
+:magicbuba:00000000:FFAAE5:00000011:FFFFFFFF:Current bubble always Yellow PL1
+:magicbuba:00000000:FFAAE5:00000012:FFFFFFFF:Current bubble always Blue PL1
+:magicbuba:00000000:FFAAE5:00000013:FFFFFFFF:Current bubble always Green PL1
+:magicbuba:00000000:FFAAE5:00000014:FFFFFFFF:Current bubble always Purple PL1
+:magicbuba:00000000:FFAAE5:00000015:FFFFFFFF:Current bubble always Violet PL1
+:magicbuba:00000000:FFAAE5:00000016:FFFFFFFF:Current bubble always Grey PL1
+:magicbuba:00000000:FFAAE5:00000017:FFFFFFFF:Current bubble always Dark Grey PL1
+:magicbuba:00000000:FFAAC5:00000010:FFFFFFFF:Next bubble always Red PL1
+:magicbuba:00000000:FFAAC5:00000011:FFFFFFFF:Next bubble always Yellow PL1
+:magicbuba:00000000:FFAAC5:00000012:FFFFFFFF:Next bubble always Blue PL1
+:magicbuba:00000000:FFAAC5:00000013:FFFFFFFF:Next bubble always Green PL1
+:magicbuba:00000000:FFAAC5:00000014:FFFFFFFF:Next bubble always Purple PL1
+:magicbuba:00000000:FFAAC5:00000015:FFFFFFFF:Next bubble always Violet PL1
+:magicbuba:00000000:FFAAC5:00000016:FFFFFFFF:Next bubble always Grey PL1
+:magicbuba:00000000:FFAAC5:00000017:FFFFFFFF:Next bubble always Dark Grey PL1
+:magicbuba:00000001:FFAAE5:00000010:FFFFFFFF:Current bubble is Red Now! PL1
+:magicbuba:00000001:FFAAE5:00000011:FFFFFFFF:Current bubble is Yellow Now! PL1
+:magicbuba:00000001:FFAAE5:00000012:FFFFFFFF:Current bubble is Blue Now! PL1
+:magicbuba:00000001:FFAAE5:00000013:FFFFFFFF:Current bubble is Green Now! PL1
+:magicbuba:00000001:FFAAE5:00000014:FFFFFFFF:Current bubble is Purple Now! PL1
+:magicbuba:00000001:FFAAE5:00000015:FFFFFFFF:Current bubble is Violet Now! PL1
+:magicbuba:00000001:FFAAE5:00000016:FFFFFFFF:Current bubble is Grey Now! PL1
+:magicbuba:00000001:FFAAE5:00000017:FFFFFFFF:Current bubble is Dark Grey Now! PL1
+:magicbuba:00000001:FFAAC5:00000010:FFFFFFFF:Next bubble is Red Now! PL1
+:magicbuba:00000001:FFAAC5:00000011:FFFFFFFF:Next bubble is Yellow Now! PL1
+:magicbuba:00000001:FFAAC5:00000012:FFFFFFFF:Next bubble is Blue Now! PL1
+:magicbuba:00000001:FFAAC5:00000013:FFFFFFFF:Next bubble is Green Now! PL1
+:magicbuba:00000001:FFAAC5:00000014:FFFFFFFF:Next bubble is Purple Now! PL1
+:magicbuba:00000001:FFAAC5:00000015:FFFFFFFF:Next bubble is Violet Now! PL1
+:magicbuba:00000001:FFAAC5:00000016:FFFFFFFF:Next bubble is Grey Now! PL1
+:magicbuba:00000001:FFAAC5:00000017:FFFFFFFF:Next bubble is Dark Grey Now! PL1
+:magicbuba:00000000:FFB9C4:00000002:FFFFFFFF:Infinite Move Time PL2
+:magicbuba:00010000:FFB9C5:00000058:FFFFFFFF:Infinite Move Time PL2 (2/2)
+:magicbuba:00000000:FF9CE5:00000010:FFFFFFFF:Current bubble always Red PL2
+:magicbuba:00000000:FF9CE5:00000011:FFFFFFFF:Current bubble always Yellow PL2
+:magicbuba:00000000:FF9CE5:00000012:FFFFFFFF:Current bubble always Blue PL2
+:magicbuba:00000000:FF9CE5:00000013:FFFFFFFF:Current bubble always Green PL2
+:magicbuba:00000000:FF9CE5:00000014:FFFFFFFF:Current bubble always Purple PL2
+:magicbuba:00000000:FF9CE5:00000015:FFFFFFFF:Current bubble always Violet PL2
+:magicbuba:00000000:FF9CE5:00000016:FFFFFFFF:Current bubble always Grey PL2
+:magicbuba:00000000:FF9CE5:00000017:FFFFFFFF:Current bubble always Dark Grey PL2
+:magicbuba:00000000:FF9CC5:00000010:FFFFFFFF:Next bubble always Red PL2
+:magicbuba:00000000:FF9CC5:00000011:FFFFFFFF:Next bubble always Yellow PL2
+:magicbuba:00000000:FF9CC5:00000012:FFFFFFFF:Next bubble always Blue PL2
+:magicbuba:00000000:FF9CC5:00000013:FFFFFFFF:Next bubble always Green PL2
+:magicbuba:00000000:FF9CC5:00000014:FFFFFFFF:Next bubble always Purple PL2
+:magicbuba:00000000:FF9CC5:00000015:FFFFFFFF:Next bubble always Violet PL2
+:magicbuba:00000000:FF9CC5:00000016:FFFFFFFF:Next bubble always Grey PL2
+:magicbuba:00000000:FF9CC5:00000017:FFFFFFFF:Next bubble always Dark Grey PL2
+:magicbuba:00000001:FF9CE5:00000010:FFFFFFFF:Current bubble is Red Now! PL2
+:magicbuba:00000001:FF9CE5:00000011:FFFFFFFF:Current bubble is Yellow Now! PL2
+:magicbuba:00000001:FF9CE5:00000012:FFFFFFFF:Current bubble is Blue Now! PL2
+:magicbuba:00000001:FF9CE5:00000013:FFFFFFFF:Current bubble is Green Now! PL2
+:magicbuba:00000001:FF9CE5:00000014:FFFFFFFF:Current bubble is Purple Now! PL2
+:magicbuba:00000001:FF9CE5:00000015:FFFFFFFF:Current bubble is Violet Now! PL2
+:magicbuba:00000001:FF9CE5:00000016:FFFFFFFF:Current bubble is Grey Now! PL2
+:magicbuba:00000001:FF9CE5:00000017:FFFFFFFF:Current bubble is Dark Grey Now! PL2
+:magicbuba:00000001:FF9CC5:00000010:FFFFFFFF:Next bubble is Red Now! PL2
+:magicbuba:00000001:FF9CC5:00000011:FFFFFFFF:Next bubble is Yellow Now! PL2
+:magicbuba:00000001:FF9CC5:00000012:FFFFFFFF:Next bubble is Blue Now! PL2
+:magicbuba:00000001:FF9CC5:00000013:FFFFFFFF:Next bubble is Green Now! PL2
+:magicbuba:00000001:FF9CC5:00000014:FFFFFFFF:Next bubble is Purple Now! PL2
+:magicbuba:00000001:FF9CC5:00000015:FFFFFFFF:Next bubble is Violet Now! PL2
+:magicbuba:00000001:FF9CC5:00000016:FFFFFFFF:Next bubble is Grey Now! PL2
+:magicbuba:00000001:FF9CC5:00000017:FFFFFFFF:Next bubble is Dark Grey Now! PL2
+:magicbuba:60000000:000000:00000000:00000000:[The following cheat is for use in Puzzle Mode  ]
+:magicbuba:60000000:000000:00000000:00000000:[at the Difficulty select start-up screen only. ]
+:magicbuba:60000000:000000:00000000:00000000:[Use the Pause key to stop the select timing out]
+:magicbuba:62000001:000000:00000000:00000000:Start game at route select
+:magicbuba:00010001:FFC1E7:00000000:FFFFFFFF:Path A or B (Def.)
+:magicbuba:00010001:FFC1E7:00000001:FFFFFFFF:Path C or D
+:magicbuba:00010001:FFC1E7:00000002:FFFFFFFF:Path D or E
+:magicbuba:00010001:FFC1E7:00000003:FFFFFFFF:Path F or G
+:magicbuba:00010001:FFC1E7:00000004:FFFFFFFF:Path G or H
+:magicbuba:00010001:FFC1E7:00000005:FFFFFFFF:Path H or I
+:magicbuba:00010001:FFC1E7:00000006:FFFFFFFF:Path J or K
+:magicbuba:00010001:FFC1E7:00000007:FFFFFFFF:Path K or L
+:magicbuba:00010001:FFC1E7:00000008:FFFFFFFF:Path L or M
+:magicbuba:00010001:FFC1E7:00000009:FFFFFFFF:Path M or N
+:magicbuba:00010001:FFC1E7:0000000A:FFFFFFFF:Path O or P
+:magicbuba:00010001:FFC1E7:0000000B:FFFFFFFF:Path P or Q
+:magicbuba:00010001:FFC1E7:0000000C:FFFFFFFF:Path Q or R
+:magicbuba:00010001:FFC1E7:0000000D:FFFFFFFF:Path R or S
+:magicbuba:00010001:FFC1E7:0000000E:FFFFFFFF:Path S or T
+:magicbuba:00010001:FFC1E7:0000000F:FFFFFFFF:Path U or V
+:magicbuba:00010001:FFC1E7:00000010:FFFFFFFF:Path V or W
+:magicbuba:00010001:FFC1E7:00000011:FFFFFFFF:Path W or X
+:magicbuba:00010001:FFC1E7:00000012:FFFFFFFF:Path X or Y
+:magicbuba:00010001:FFC1E7:00000013:FFFFFFFF:Path Y or Z
+:magicbuba:00010001:FFC1E7:00000014:FFFFFFFF:Path Y or ?
 
 ; [ Magic Bubble ]
 :magicbub:00000000:FF000B:00000009:FFFFFFFF:Infinite Credits
@@ -204061,7 +204061,7 @@
 ;lwings=lwings2=lwingsj
 ;maddonna=maddonnab
 ;magic10=magic10b     (unchecked relationship)
-;magicbua~=magicbub (everything apart from credits are different locations)
+;magicbuba~=magicbub (everything apart from credits are different locations)
 ;maglord~maglordh
 ;mahoudai=sstriker=sstrikerk
 ;mainevt=mainevto=ringohja~=(mainev2p)
