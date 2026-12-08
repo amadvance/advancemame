@@ -189135,91 +189135,91 @@
 :usg182:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Games V18.7C ]
-:usg185:60000000:0000:00000000:00000000:[                      Draw Poker cheats                      ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Hands PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Hands PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Hands PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Hands PL4
-:usg185:60000000:0000:00000000:00000000:[                    Seven Card Stud cheats                   ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Hands PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Hands PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Hands PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Hands PL4
-:usg185:60000000:0000:00000000:00000000:[                       Blackjack cheats                      ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Hands PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Hands PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Hands PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Hands PL4
-:usg185:60000000:0000:00000000:00000000:[                         Craps cheats                        ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Chances PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Chances PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Chances PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Chances PL4
-:usg185:60000000:0000:00000000:00000000:[                     Chariot Race cheats                     ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Races PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Races PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Races PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Races PL4
-:usg185:60000000:0000:00000000:00000000:[                       Rush Hour cheats                      ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Lives PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Lives PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Lives PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Lives PL4
-:usg185:60000000:0000:00000000:00000000:[                      U. S. Slots cheats                     ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Spins PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Spins PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Spins PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Spins PL4
-:usg185:60000000:0000:00000000:00000000:[                      Brick-Break cheats                     ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Lives PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Lives PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Lives PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Lives PL4
-:usg185:60000000:0000:00000000:00000000:[                    Brick-Break II cheats                    ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Lives PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Lives PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Lives PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Lives PL4
-:usg185:60000000:0000:00000000:00000000:[                     Reflex Tester cheats                    ]
-:usg185:00000000:0022:00000004:FFFFFFFF:Infinite Tries PL1
-:usg185:00000000:0023:00000004:FFFFFFFF:Infinite Tries PL2
-:usg185:00000000:0024:00000004:FFFFFFFF:Infinite Tries PL3
-:usg185:00000000:0025:00000004:FFFFFFFF:Infinite Tries PL4
-:usg185:60000000:0000:00000000:00000000:[                     Sports Trivia cheats                    ]
-:usg185:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:usg185:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
-:usg185:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
-:usg185:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
-:usg185:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
-:usg185:60000000:0000:00000000:00000000:[                   Mixology Trivia cheats                    ]
-:usg185:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:usg185:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
-:usg185:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
-:usg185:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
-:usg185:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
-:usg185:60000000:0000:00000000:00000000:[                      USA Trivia cheats                      ]
-:usg185:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:usg185:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
-:usg185:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
-:usg185:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
-:usg185:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
-:usg185:60000000:0000:00000000:00000000:[                    Entertainment cheats                     ]
-:usg185:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:usg185:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
-:usg185:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
-:usg185:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
-:usg185:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
-:usg185:60000000:0000:00000000:00000000:[                    Sex Trivs 1 2 3 cheats                   ]
-:usg185:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:usg185:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
-:usg185:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
-:usg185:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
-:usg185:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
-:usg185:60000000:0000:00000000:00000000:[                   Wizard of Words cheats                    ]
-:usg185:00000000:0022:00000005:FFFFFFFF:Infinite Turns PL1
-:usg185:00000000:0023:00000005:FFFFFFFF:Infinite Turns PL2
-:usg185:00000000:0024:00000005:FFFFFFFF:Infinite Turns PL3
-:usg185:00000000:0025:00000005:FFFFFFFF:Infinite Turns PL4
+:usg187c:60000000:0000:00000000:00000000:[                      Draw Poker cheats                      ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Hands PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Hands PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Hands PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Hands PL4
+:usg187c:60000000:0000:00000000:00000000:[                    Seven Card Stud cheats                   ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Hands PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Hands PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Hands PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Hands PL4
+:usg187c:60000000:0000:00000000:00000000:[                       Blackjack cheats                      ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Hands PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Hands PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Hands PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Hands PL4
+:usg187c:60000000:0000:00000000:00000000:[                         Craps cheats                        ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Chances PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Chances PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Chances PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Chances PL4
+:usg187c:60000000:0000:00000000:00000000:[                     Chariot Race cheats                     ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Races PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Races PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Races PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Races PL4
+:usg187c:60000000:0000:00000000:00000000:[                       Rush Hour cheats                      ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Lives PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Lives PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Lives PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Lives PL4
+:usg187c:60000000:0000:00000000:00000000:[                      U. S. Slots cheats                     ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Spins PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Spins PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Spins PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Spins PL4
+:usg187c:60000000:0000:00000000:00000000:[                      Brick-Break cheats                     ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Lives PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Lives PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Lives PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Lives PL4
+:usg187c:60000000:0000:00000000:00000000:[                    Brick-Break II cheats                    ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Lives PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Lives PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Lives PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Lives PL4
+:usg187c:60000000:0000:00000000:00000000:[                     Reflex Tester cheats                    ]
+:usg187c:00000000:0022:00000004:FFFFFFFF:Infinite Tries PL1
+:usg187c:00000000:0023:00000004:FFFFFFFF:Infinite Tries PL2
+:usg187c:00000000:0024:00000004:FFFFFFFF:Infinite Tries PL3
+:usg187c:00000000:0025:00000004:FFFFFFFF:Infinite Tries PL4
+:usg187c:60000000:0000:00000000:00000000:[                     Sports Trivia cheats                    ]
+:usg187c:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:usg187c:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
+:usg187c:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
+:usg187c:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
+:usg187c:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
+:usg187c:60000000:0000:00000000:00000000:[                   Mixology Trivia cheats                    ]
+:usg187c:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:usg187c:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
+:usg187c:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
+:usg187c:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
+:usg187c:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
+:usg187c:60000000:0000:00000000:00000000:[                      USA Trivia cheats                      ]
+:usg187c:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:usg187c:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
+:usg187c:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
+:usg187c:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
+:usg187c:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
+:usg187c:60000000:0000:00000000:00000000:[                    Entertainment cheats                     ]
+:usg187c:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:usg187c:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
+:usg187c:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
+:usg187c:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
+:usg187c:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
+:usg187c:60000000:0000:00000000:00000000:[                    Sex Trivs 1 2 3 cheats                   ]
+:usg187c:000000E6:031B:41000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:usg187c:00000000:0022:00000004:FFFFFFFF:Infinite Questions PL1
+:usg187c:00000000:0023:00000004:FFFFFFFF:Infinite Questions PL2
+:usg187c:00000000:0024:00000004:FFFFFFFF:Infinite Questions PL3
+:usg187c:00000000:0025:00000004:FFFFFFFF:Infinite Questions PL4
+:usg187c:60000000:0000:00000000:00000000:[                   Wizard of Words cheats                    ]
+:usg187c:00000000:0022:00000005:FFFFFFFF:Infinite Turns PL1
+:usg187c:00000000:0023:00000005:FFFFFFFF:Infinite Turns PL2
+:usg187c:00000000:0024:00000005:FFFFFFFF:Infinite Turns PL3
+:usg187c:00000000:0025:00000005:FFFFFFFF:Infinite Turns PL4
 
 ; [ Games V25.4X ]
 :usg252:60000000:0000:00000000:00000000:[                    Ten Game Trivia cheats                   ]

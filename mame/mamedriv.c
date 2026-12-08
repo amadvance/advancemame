@@ -8013,7 +8013,7 @@ const game_driver * const drivers[] =
 	DRIVER( superten )	/* (c) 1988 */
 	DRIVER( usg83x )	/* (c) 1988 */
 	DRIVER( usg182 )	/* (c) 1989 */
-	DRIVER( usg185 )	/* (c) 1991 */
+	DRIVER( usg187c )	/* (c) 1991 */
 	DRIVER( usgames )	/* (c) 1992 */
 
 	/* Sanritsu games */
