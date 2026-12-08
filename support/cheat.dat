@@ -139965,7 +139965,7 @@
 :punchout:00000000:D02E:00000000:FFFFFFFF:Player TKO Count always = 0
 :punchout:00000000:D02F:00000003:FFFFFFFF:CPU TKO Count always = 3:Effectively get a TKO on the first knockout
 
-; [ Punisher, The (World 930422) ]
+; [ The Punisher (World 930422) ]
 :punisher:00000000:FF18AB:000000BF:FFFFFFFF:Infinite Time
 :punisher:00000000:FF5D96:00000001:FFFFFFFF:Always have Gun drawn
 :punisher:20B00000:092FE6:4E714E71:FFFFFFFF:Infinite Weapon on Pickup:This is for the count-down on weapons. Knives can still be lost instantly.
@@ -139978,31 +139978,31 @@
 :punisher:00000000:FF5BA5:00000003:FFFFFFFF:Infinite Lives PL2
 :punisher:00000000:FF8FB5:000000F0:FFFFFFFF:Invincibility PL2
 
-; [ Punisher, The (Japan 930422) ]
-:punishrj:00000000:FF18AB:000000BF:FFFFFFFF:Infinite Time
-:punishrj:00000000:FF5D96:00000001:FFFFFFFF:Always have Gun drawn
-:punishrj:20B00000:092FE6:4E714E71:FFFFFFFF:Infinite Weapon on Pickup:This is for the count-down on weapons. Knives can still be lost instantly.
-:punishrj:00000000:FF5BA4:00000003:FFFFFFFF:Infinite Lives PL1
-:punishrj:00000000:FF8E9F:00000088:FFFFFFFF:Infinite Energy PL1
-:punishrj:00000000:FF5BCA:00000009:FFFFFFFF:Infinite Bombs PL1
-:punishrj:00000000:FF8EB5:000000F0:FFFFFFFF:Invincibility PL1
-:punishrj:00000000:FF8F9F:00000088:FFFFFFFF:Infinite Energy PL2
-:punishrj:00000000:FF5BCB:00000009:FFFFFFFF:Infinite Bombs PL2
-:punishrj:00000000:FF5BA5:00000003:FFFFFFFF:Infinite Lives PL2
-:punishrj:00000000:FF8FB5:000000F0:FFFFFFFF:Invincibility PL2
+; [ The Punisher (Japan 930422) ]
+:punisherj:00000000:FF18AB:000000BF:FFFFFFFF:Infinite Time
+:punisherj:00000000:FF5D96:00000001:FFFFFFFF:Always have Gun drawn
+:punisherj:20B00000:092FE6:4E714E71:FFFFFFFF:Infinite Weapon on Pickup:This is for the count-down on weapons. Knives can still be lost instantly.
+:punisherj:00000000:FF5BA4:00000003:FFFFFFFF:Infinite Lives PL1
+:punisherj:00000000:FF8E9F:00000088:FFFFFFFF:Infinite Energy PL1
+:punisherj:00000000:FF5BCA:00000009:FFFFFFFF:Infinite Bombs PL1
+:punisherj:00000000:FF8EB5:000000F0:FFFFFFFF:Invincibility PL1
+:punisherj:00000000:FF8F9F:00000088:FFFFFFFF:Infinite Energy PL2
+:punisherj:00000000:FF5BCB:00000009:FFFFFFFF:Infinite Bombs PL2
+:punisherj:00000000:FF5BA5:00000003:FFFFFFFF:Infinite Lives PL2
+:punisherj:00000000:FF8FB5:000000F0:FFFFFFFF:Invincibility PL2
 
-; [ Punisher, The (US 930422) ]
-:punishru:00000000:FF18AB:000000BF:FFFFFFFF:Infinite Time
-:punishru:00000000:FF5D96:00000001:FFFFFFFF:Always have Gun drawn
-:punishru:20B00000:092FE6:4E714E71:FFFFFFFF:Infinite Weapon on Pickup:This is for the count-down on weapons. Knives can still be lost instantly.
-:punishru:00000000:FF5BA4:00000003:FFFFFFFF:Infinite Lives PL1
-:punishru:00000000:FF8E9F:00000088:FFFFFFFF:Infinite Energy PL1
-:punishru:00000000:FF5BCA:00000009:FFFFFFFF:Infinite Bombs PL1
-:punishru:00000000:FF8EB5:000000F0:FFFFFFFF:Invincibility PL1
-:punishru:00000000:FF8F9F:00000088:FFFFFFFF:Infinite Energy PL2
-:punishru:00000000:FF5BCB:00000009:FFFFFFFF:Infinite Bombs PL2
-:punishru:00000000:FF5BA5:00000003:FFFFFFFF:Infinite Lives PL2
-:punishru:00000000:FF8FB5:000000F0:FFFFFFFF:Invincibility PL2
+; [ The Punisher (USA 930422) ]
+:punisheru:00000000:FF18AB:000000BF:FFFFFFFF:Infinite Time
+:punisheru:00000000:FF5D96:00000001:FFFFFFFF:Always have Gun drawn
+:punisheru:20B00000:092FE6:4E714E71:FFFFFFFF:Infinite Weapon on Pickup:This is for the count-down on weapons. Knives can still be lost instantly.
+:punisheru:00000000:FF5BA4:00000003:FFFFFFFF:Infinite Lives PL1
+:punisheru:00000000:FF8E9F:00000088:FFFFFFFF:Infinite Energy PL1
+:punisheru:00000000:FF5BCA:00000009:FFFFFFFF:Infinite Bombs PL1
+:punisheru:00000000:FF8EB5:000000F0:FFFFFFFF:Invincibility PL1
+:punisheru:00000000:FF8F9F:00000088:FFFFFFFF:Infinite Energy PL2
+:punisheru:00000000:FF5BCB:00000009:FFFFFFFF:Infinite Bombs PL2
+:punisheru:00000000:FF5BA5:00000003:FFFFFFFF:Infinite Lives PL2
+:punisheru:00000000:FF8FB5:000000F0:FFFFFFFF:Invincibility PL2
 
 ; [ Punk Shot (US 4 Players) ]
 :punkshot:00000000:0802B3:0000003B:FFFFFFFF:Infinite Time
@@ -204263,7 +204263,7 @@
 ;puchicar=puchicarj
 ;pulirula=pulirulaj
 ;punchout=spnchout=spnchoutj
-;punisher=punishrj=punishru
+;punisher=punisherj=punisheru
 ;punkshot=punksht2~=punkshtj
 ;pushman=pushmana=pushmans
 ;puyo=puyoja=puyobl=puyoj~puyopuy2
