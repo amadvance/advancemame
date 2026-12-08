@@ -3942,6 +3942,34 @@
 :dsaberj:00010000:460FF3:00000080:FFFFFFFF:Dragon Spirit
 :dsaberj:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
+; [ Dynamite Duke (Europe, 03SEP89) ]
+:dynduke:00000000:012EA:00000096:FFFFFFFF:Infinite Energy
+:dynduke:00000000:012F4:000000E8:FFFFFFFF:Infinite Ammo
+:dynduke:00010000:012F5:00000003:FFFFFFFF:Infinite Ammo (2/2)
+:dynduke:00000000:00124:00000002:FFFFFFFF:Invincibility
+:dynduke:00000000:012F8:00000008:FFFFFFFF:Infinite MegaPunch
+:dynduke:00000000:02864:0000002D:FFFFFFFF:Constant MegaPunch:Note, unsurprisingly the screen won't scroll very fast with this cheat ON
+:dynduke:00000000:012EF:00000002:FFFFFFFF:Full Autofire "ON"
+:dynduke:00010000:012EE:0000007F:FFFFFFFF:Full Autofire "ON" (2/2)
+:dynduke:00000001:012EF:00000000:FFFFFFFF:Full Autofire "OFF"
+:dynduke:00010001:012EE:00000000:FFFFFFFF:Full Autofire "OFF" (2/2)
+:dynduke:00000000:0169D:00000000:00000010:Rapid Fire - Gun
+:dynduke:00000000:0169D:00000000:00000020:Rapid Fire - Punch
+
+; [ Dynamite Duke (US, 25JUL89) ]
+:dyndukeu:00000000:012EA:00000096:FFFFFFFF:Infinite Energy
+:dyndukeu:00000000:012F4:000000E8:FFFFFFFF:Infinite Ammo
+:dyndukeu:00010000:012F5:00000003:FFFFFFFF:Infinite Ammo (2/2)
+:dyndukeu:00000000:00124:00000002:FFFFFFFF:Invincibility
+:dyndukeu:00000000:012F8:00000008:FFFFFFFF:Infinite MegaPunch
+:dyndukeu:00000000:02864:0000002D:FFFFFFFF:Constant MegaPunch:Note, unsurprisingly the screen won't scroll very fast with this cheat ON
+:dyndukeu:00000000:012EF:00000002:FFFFFFFF:Full Autofire "ON"
+:dyndukeu:00010000:012EE:0000007F:FFFFFFFF:Full Autofire "ON" (2/2)
+:dyndukeu:00000001:012EF:00000000:FFFFFFFF:Full Autofire "OFF"
+:dyndukeu:00010001:012EE:00000000:FFFFFFFF:Full Autofire "OFF" (2/2)
+:dyndukeu:00000000:0169D:00000000:00000010:Rapid Fire - Gun
+:dyndukeu:00000000:0169D:00000000:00000020:Rapid Fire - Punch
+
 ; [ Ehrgeiz (World, EG2/VER.A) ]
 :ehrgeiz:00100000:00153B50:00001901:FFFFFFFF:Infinite Time
 :ehrgeiz:00100001:00153B50:00000001:FFFFFFFF:Finish this Set Now!
@@ -49376,34 +49404,6 @@
 :dyndeka2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :dyndeka2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :dyndeka2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Dynamite Duke (Japan) ]
-:dynduke:00000000:012EA:00000096:FFFFFFFF:Infinite Energy
-:dynduke:00000000:012F4:000000E8:FFFFFFFF:Infinite Ammo
-:dynduke:00010000:012F5:00000003:FFFFFFFF:Infinite Ammo (2/2)
-:dynduke:00000000:00124:00000002:FFFFFFFF:Invincibility
-:dynduke:00000000:012F8:00000008:FFFFFFFF:Infinite MegaPunch
-:dynduke:00000000:02864:0000002D:FFFFFFFF:Constant MegaPunch:Note, unsurprisingly the screen won't scroll very fast with this cheat ON
-:dynduke:00000000:012EF:00000002:FFFFFFFF:Full Autofire "ON"
-:dynduke:00010000:012EE:0000007F:FFFFFFFF:Full Autofire "ON" (2/2)
-:dynduke:00000001:012EF:00000000:FFFFFFFF:Full Autofire "OFF"
-:dynduke:00010001:012EE:00000000:FFFFFFFF:Full Autofire "OFF" (2/2)
-:dynduke:00000000:0169D:00000000:00000010:Rapid Fire - Gun
-:dynduke:00000000:0169D:00000000:00000020:Rapid Fire - Punch
-
-; [ Dynamite Duke (US) ]
-:dyndukf:00000000:012EA:00000096:FFFFFFFF:Infinite Energy
-:dyndukf:00000000:012F4:000000E8:FFFFFFFF:Infinite Ammo
-:dyndukf:00010000:012F5:00000003:FFFFFFFF:Infinite Ammo (2/2)
-:dyndukf:00000000:00124:00000002:FFFFFFFF:Invincibility
-:dyndukf:00000000:012F8:00000008:FFFFFFFF:Infinite MegaPunch
-:dyndukf:00000000:02864:0000002D:FFFFFFFF:Constant MegaPunch:Note, unsurprisingly the screen won't scroll very fast with this cheat ON
-:dyndukf:00000000:012EF:00000002:FFFFFFFF:Full Autofire "ON"
-:dyndukf:00010000:012EE:0000007F:FFFFFFFF:Full Autofire "ON" (2/2)
-:dyndukf:00000001:012EF:00000000:FFFFFFFF:Full Autofire "OFF"
-:dyndukf:00010001:012EE:00000000:FFFFFFFF:Full Autofire "OFF" (2/2)
-:dyndukf:00000000:0169D:00000000:00000010:Rapid Fire - Gun
-:dyndukf:00000000:0169D:00000000:00000020:Rapid Fire - Punch
 
 ; [ Dynamite Cop (Model 2B) ]
 :dynmcopb:00000000:005110C0:0000001D:FFFFFFFF:Infinite Credits
@@ -203724,7 +203724,7 @@
 ;dassault4=dassault=thndzone=thndzonea
 ;daytona=daytonam=daytonat (unchecked relationship)
 ;dblaxle=pwheelsj
-;dbldynj=dbldynu~(dynduke=dyndukf) (these are a LOT different!)
+;dbldynj=dbldynu~(dynduke=dyndukej=dyndukeu) (these are a LOT different!)
 ;dblplay~=strkzone~wseries
 ;dbreed~dbreedm72
 ;dday=ddayc
