@@ -748,10 +748,10 @@ const game_driver * const drivers[] =
 
 	/* Namco System 2 games */
 	DRIVER( finallap )	/* 87.12 Final Lap */
-	DRIVER( finalapd )	/* 87.12 Final Lap */
-	DRIVER( finalapc )	/* 87.12 Final Lap */
+	DRIVER( finallapd )	/* 87.12 Final Lap */
+	DRIVER( finallapc )	/* 87.12 Final Lap */
 	DRIVER( finlapjc )	/* 87.12 Final Lap */
-	DRIVER( finlapjb )	/* 87.12 Final Lap */
+	DRIVER( finallapjb )	/* 87.12 Final Lap */
 	DRIVER( assault )	/* (c) 1988 */
 	DRIVER( assaultj )	/* (c) 1988 (Japan) */
 	DRIVER( assaultp )	/* (c) 1988 (Japan) */
