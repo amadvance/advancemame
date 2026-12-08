@@ -5745,7 +5745,7 @@ spf2xj:
 0:ff8081:1:01:01
 
 ;********deco.c (sly spy (us revision 3))
-slyspy:
+slyspy3:
 0:306adc:4:00:00
 0:304000:9f:00:33
 0;306add:1:30:30

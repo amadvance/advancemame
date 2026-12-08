@@ -151976,7 +151976,7 @@
 :secretab:00010001:3053C4:00000007:FFFFFFFF:Scene 7 (Sea)
 :secretab:00010001:3053C4:00000008:FFFFFFFF:Scene 8
 
-; [ Secret Agent (World) ]
+; [ Secret Agent (World, revision 3) ]
 :secretag:00000000:30601B:00000099:FFFFFFFF:Infinite Credits
 :secretag:00000000:306AD2:00000049:FFFFFFFF:Infinite Time
 :secretag:00000000:306C98:00000014:FFFFFFFF:Infinite Energy
@@ -168319,61 +168319,61 @@
 :sltblgtk:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :sltblgtk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Sly Spy (US revision 3) ]
-:slyspy:00000000:30601B:00000099:FFFFFFFF:Infinite Credits
-:slyspy:00000000:306AD2:00000049:FFFFFFFF:Infinite Time
-:slyspy:00000000:306C98:00000014:FFFFFFFF:Infinite Energy
-:slyspy:00010000:3050C0:00000014:FFFFFFFF:Infinite Energy (2/2)
-:slyspy:00000000:3050D1:00000002:FFFFFFFF:Invincibility
-:slyspy:00000000:30686B:00000000:00000010:Rapid Fire:Turn it OFF on the coed entry screen
-:slyspy:00000000:305366:00000009:FFFFFFFF:Infinite Normal Ammo
-:slyspy:00010000:305367:00000099:FFFFFFFF:Infinite Normal Ammo (2/2)
-:slyspy:00000000:305368:00000009:FFFFFFFF:Infinite Machine Gun Ammo
-:slyspy:00010000:305369:00000099:FFFFFFFF:Infinite Machine Gun Ammo (2/2)
-:slyspy:00000001:305374:00000005:FFFFFFFF:Get the Golden Gun Now!:Can be used in any scene
-:slyspy:00100000:305376:00000500:FFFFFFFF:Infinite Golden Gun Time
-:slyspy:00000000:30536A:00000009:FFFFFFFF:Infinite Golden Gun Ammo
-:slyspy:00010000:30536B:00000099:FFFFFFFF:Infinite Golden Gun Ammo (2/2)
-:slyspy:60000000:000000:00000000:00000000:[ The following equipment cheats ]
-:slyspy:60000000:000000:00000000:00000000:[ ONLY use in the normal scene.  ]
-:slyspy:60000000:000000:00000000:00000000:[ NOT use in the sky / sea /     ]
-:slyspy:60000000:000000:00000000:00000000:[ motorcycle scene !             ]
-:slyspy:00000001:3050A2:00000000:FFFFFFFF:Get the Normal Gun Now!
-:slyspy:00000001:3050A2:00000001:FFFFFFFF:Get the Machine Gun Now!
-:slyspy:00000001:3050A2:00000002:FFFFFFFF:Lose All Guns Now!:Empty-handed
-:slyspy:00000001:3050A3:00000010:00000000:Get the Jet Engine Now!
-:slyspy:00000001:3050A3:00000000:00000010:Lose the Jet Engine Now!
-:slyspy:60000000:000000:00000000:00000000:[ The following equipment cheats ]
-:slyspy:60000000:000000:00000000:00000000:[ ONLY use in the sea.           ]
-:slyspy:60000000:000000:00000000:00000000:[ NOT use in the sky / normal /  ]
-:slyspy:60000000:000000:00000000:00000000:[ motorcycle scene !             ]
-:slyspy:00000001:3050A2:00000003:FFFFFFFF:Get the Harpoon Now!
-:slyspy:00000001:3050A2:00000004:FFFFFFFF:Get the Gun Now!
-:slyspy:00000001:3050A2:00000005:FFFFFFFF:Get the Knife Now!
-:slyspy:00000001:3050A3:00000003:00000000:Get the Aqua Jet Now!
-:slyspy:00000001:3050A3:00000000:00000003:Lose the Aqua Jet Now!
-:slyspy:62000000:000000:00000000:00000000:Select Starting Scene PL1:Set on Code Entry Screen
-:slyspy:00010001:3053AC:00000000:FFFFFFFF:Scene 1-1 (Sky)
-:slyspy:00010001:3053AC:00000001:FFFFFFFF:Scene 1-2
-:slyspy:00010001:3053AC:00000002:FFFFFFFF:Scene 2 (Motorcycle)
-:slyspy:00010001:3053AC:00000003:FFFFFFFF:Scene 3
-:slyspy:00010001:3053AC:00000004:FFFFFFFF:Scene 4 (Sea)
-:slyspy:00010001:3053AC:00000005:FFFFFFFF:Scene 5
-:slyspy:00010001:3053AC:00000006:FFFFFFFF:Scene 6
-:slyspy:00010001:3053AC:00000007:FFFFFFFF:Scene 7 (Sea)
-:slyspy:00010001:3053AC:00000008:FFFFFFFF:Scene 8
-:slyspy:62000000:000000:00000000:00000000:Select Starting Scene PL2:Set on Code Entry Screen
-:slyspy:00010001:3053C4:00000000:FFFFFFFF:Scene 1-1 (Sky)
-:slyspy:00010001:3053C4:00000001:FFFFFFFF:Scene 1-2
-:slyspy:00010001:3053C4:00000002:FFFFFFFF:Scene 2 (Motorcycle)
-:slyspy:00010001:3053C4:00000003:FFFFFFFF:Scene 3
-:slyspy:00010001:3053C4:00000004:FFFFFFFF:Scene 4 (Sea)
-:slyspy:00010001:3053C4:00000005:FFFFFFFF:Scene 5
-:slyspy:00010001:3053C4:00000006:FFFFFFFF:Scene 6
-:slyspy:00010001:3053C4:00000007:FFFFFFFF:Scene 7 (Sea)
-:slyspy:00010001:3053C4:00000008:FFFFFFFF:Scene 8
+; [ Sly Spy (US, revision 3) ]
+:slyspy3:00000000:30601B:00000099:FFFFFFFF:Infinite Credits
+:slyspy3:00000000:306AD2:00000049:FFFFFFFF:Infinite Time
+:slyspy3:00000000:306C98:00000014:FFFFFFFF:Infinite Energy
+:slyspy3:00010000:3050C0:00000014:FFFFFFFF:Infinite Energy (2/2)
+:slyspy3:00000000:3050D1:00000002:FFFFFFFF:Invincibility
+:slyspy3:00000000:30686B:00000000:00000010:Rapid Fire:Turn it OFF on the coed entry screen
+:slyspy3:00000000:305366:00000009:FFFFFFFF:Infinite Normal Ammo
+:slyspy3:00010000:305367:00000099:FFFFFFFF:Infinite Normal Ammo (2/2)
+:slyspy3:00000000:305368:00000009:FFFFFFFF:Infinite Machine Gun Ammo
+:slyspy3:00010000:305369:00000099:FFFFFFFF:Infinite Machine Gun Ammo (2/2)
+:slyspy3:00000001:305374:00000005:FFFFFFFF:Get the Golden Gun Now!:Can be used in any scene
+:slyspy3:00100000:305376:00000500:FFFFFFFF:Infinite Golden Gun Time
+:slyspy3:00000000:30536A:00000009:FFFFFFFF:Infinite Golden Gun Ammo
+:slyspy3:00010000:30536B:00000099:FFFFFFFF:Infinite Golden Gun Ammo (2/2)
+:slyspy3:60000000:000000:00000000:00000000:[ The following equipment cheats ]
+:slyspy3:60000000:000000:00000000:00000000:[ ONLY use in the normal scene.  ]
+:slyspy3:60000000:000000:00000000:00000000:[ NOT use in the sky / sea /     ]
+:slyspy3:60000000:000000:00000000:00000000:[ motorcycle scene !             ]
+:slyspy3:00000001:3050A2:00000000:FFFFFFFF:Get the Normal Gun Now!
+:slyspy3:00000001:3050A2:00000001:FFFFFFFF:Get the Machine Gun Now!
+:slyspy3:00000001:3050A2:00000002:FFFFFFFF:Lose All Guns Now!:Empty-handed
+:slyspy3:00000001:3050A3:00000010:00000000:Get the Jet Engine Now!
+:slyspy3:00000001:3050A3:00000000:00000010:Lose the Jet Engine Now!
+:slyspy3:60000000:000000:00000000:00000000:[ The following equipment cheats ]
+:slyspy3:60000000:000000:00000000:00000000:[ ONLY use in the sea.           ]
+:slyspy3:60000000:000000:00000000:00000000:[ NOT use in the sky / normal /  ]
+:slyspy3:60000000:000000:00000000:00000000:[ motorcycle scene !             ]
+:slyspy3:00000001:3050A2:00000003:FFFFFFFF:Get the Harpoon Now!
+:slyspy3:00000001:3050A2:00000004:FFFFFFFF:Get the Gun Now!
+:slyspy3:00000001:3050A2:00000005:FFFFFFFF:Get the Knife Now!
+:slyspy3:00000001:3050A3:00000003:00000000:Get the Aqua Jet Now!
+:slyspy3:00000001:3050A3:00000000:00000003:Lose the Aqua Jet Now!
+:slyspy3:62000000:000000:00000000:00000000:Select Starting Scene PL1:Set on Code Entry Screen
+:slyspy3:00010001:3053AC:00000000:FFFFFFFF:Scene 1-1 (Sky)
+:slyspy3:00010001:3053AC:00000001:FFFFFFFF:Scene 1-2
+:slyspy3:00010001:3053AC:00000002:FFFFFFFF:Scene 2 (Motorcycle)
+:slyspy3:00010001:3053AC:00000003:FFFFFFFF:Scene 3
+:slyspy3:00010001:3053AC:00000004:FFFFFFFF:Scene 4 (Sea)
+:slyspy3:00010001:3053AC:00000005:FFFFFFFF:Scene 5
+:slyspy3:00010001:3053AC:00000006:FFFFFFFF:Scene 6
+:slyspy3:00010001:3053AC:00000007:FFFFFFFF:Scene 7 (Sea)
+:slyspy3:00010001:3053AC:00000008:FFFFFFFF:Scene 8
+:slyspy3:62000000:000000:00000000:00000000:Select Starting Scene PL2:Set on Code Entry Screen
+:slyspy3:00010001:3053C4:00000000:FFFFFFFF:Scene 1-1 (Sky)
+:slyspy3:00010001:3053C4:00000001:FFFFFFFF:Scene 1-2
+:slyspy3:00010001:3053C4:00000002:FFFFFFFF:Scene 2 (Motorcycle)
+:slyspy3:00010001:3053C4:00000003:FFFFFFFF:Scene 3
+:slyspy3:00010001:3053C4:00000004:FFFFFFFF:Scene 4 (Sea)
+:slyspy3:00010001:3053C4:00000005:FFFFFFFF:Scene 5
+:slyspy3:00010001:3053C4:00000006:FFFFFFFF:Scene 6
+:slyspy3:00010001:3053C4:00000007:FFFFFFFF:Scene 7 (Sea)
+:slyspy3:00010001:3053C4:00000008:FFFFFFFF:Scene 8
 
-; [ Sly Spy (US revision 2) ]
+; [ Sly Spy (US, revision 2) ]
 :slyspy2:00000000:30601B:00000099:FFFFFFFF:Infinite Credits
 :slyspy2:00000000:306AD2:00000049:FFFFFFFF:Infinite Time
 :slyspy2:00000000:306C98:00000014:FFFFFFFF:Infinite Energy
@@ -204370,7 +204370,7 @@
 ;sctionza=sectionz
 ;scud~scudau~scudplus    (unchecked relationship - make machine single/standalone to play)
 ;searchar=searcharj=searcharu
-;secretab=secretag=slyspy=slyspy2
+;secretab=secretag=slyspy3=slyspy2
 ;sectrzon=seicross
 ;sengekij~sengekis
 ;sengokuh=sengoku
