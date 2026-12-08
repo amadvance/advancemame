@@ -237,7 +237,8 @@ static mame_file *rom_open_fallback_file(const game_driver *game, const char *ar
 		return 0;
 
 	crc = ((UINT32)crcs[0] << 24) | ((UINT32)crcs[1] << 16) | ((UINT32)crcs[2] << 8) | crcs[3];
-	size = ROM_GETLENGTH(rom);
+	/* the table has the file size, including the ROM_CONTINUE and ROM_IGNORE chunks */
+	size = rom_archive_file_length(rom);
 
 	/* binary search of the first entry with the key */
 	low = 0;
