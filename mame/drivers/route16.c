@@ -77,7 +77,7 @@ extern unsigned char *route16_videoram2;
 extern size_t route16_videoram_size;
 extern int route16_hardware;
 
-DRIVER_INIT( route16 );
+DRIVER_INIT( route16c );
 DRIVER_INIT( route16b );
 DRIVER_INIT( stratvox );
 PALETTE_INIT( route16 );
@@ -473,6 +473,27 @@ MACHINE_DRIVER_END
 
 ROM_START( route16 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )  /* 64k for the first CPU */
+	ROM_LOAD( "stvg54.a0",    0x0000, 0x0800, CRC(b8471cdc) SHA1(2a890782e15fa74a6c706b06f91216f427435700) )
+	ROM_LOAD( "stvg55.a1",    0x0800, 0x0800, CRC(3ec52fe5) SHA1(451969b5caedd665231ef78cf262679d6d4c8507) )
+	ROM_LOAD( "stvg56.a2",    0x1000, 0x0800, CRC(a8e92871) SHA1(68a709c14309d2b617997b76ae9d7b80fd326f39) )
+	ROM_LOAD( "stvg57.a3",    0x1800, 0x0800, CRC(a0fc9fc5) SHA1(7013750c1b3d403b12eac10282a930538ed9c73e) )
+	ROM_LOAD( "stvg58.a4",    0x2000, 0x0800, CRC(cc95c02c) SHA1(c0b85070883463a98098d72282c52e14822c204e) )
+	ROM_LOAD( "stvg59.a5",    0x2800, 0x0800, CRC(a39ef648) SHA1(866095d9880b60b01f7ca66b332f5f6c4b41a5ac) )
+
+	ROM_REGION( 0x10000, REGION_CPU2, 0 )  /* 64k for the second CPU */
+	ROM_LOAD( "stvg60.b0",    0x0000, 0x0800, CRC(fef605f3) SHA1(bfbffa0ded3e285c034f0ad832864021ef3f2256) )
+	ROM_LOAD( "stvg61.b1",    0x0800, 0x0800, CRC(d0d6c189) SHA1(75cec891e20cf05aae354c8950857aea83c6dadc) )
+	ROM_LOAD( "stvg62.b2",    0x1000, 0x0800, CRC(defc5797) SHA1(aec8179e647de70016e0e63b720f932752adacc1) )
+	ROM_LOAD( "stvg63.b3",    0x1800, 0x0800, CRC(88d94a66) SHA1(163e952ada7c05110d1f1c681bd57d3b9ea8866e) )
+
+	ROM_REGION( 0x0200, REGION_PROMS, 0 )
+	/* The upper 128 bytes are 0's, used by the hardware to blank the display */
+	ROM_LOAD( "mb7052.59",    0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
+	ROM_LOAD( "mb7052.61",    0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
+ROM_END
+
+ROM_START( route16c )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )  /* 64k for the first CPU */
 	ROM_LOAD( "route16.a0",   0x0000, 0x0800, CRC(8f9101bd) SHA1(b2c0156d41e295282387fb85fc272b031a6d1b64) )
 	ROM_LOAD( "route16.a1",   0x0800, 0x0800, CRC(389bc077) SHA1(b0606f6e647e81ceae7148bda96bd4673a51e823) )
 	ROM_LOAD( "route16.a2",   0x1000, 0x0800, CRC(1065a468) SHA1(4a707a42fb5a718043c173cb98ff3523eb274ccc) )
@@ -488,11 +509,11 @@ ROM_START( route16 )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	/* The upper 128 bytes are 0's, used by the hardware to blank the display */
-	ROM_LOAD( "pr09",         0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
-	ROM_LOAD( "pr10",         0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
+	ROM_LOAD( "im5623.f10",   0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
+	ROM_LOAD( "im5623.f12",   0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
 ROM_END
 
-ROM_START( route16a )
+ROM_START( route16b )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )  /* 64k for the first CPU */
 	ROM_LOAD( "vg-54",        0x0000, 0x0800, CRC(0c966319) SHA1(2f57e9a30dab864bbee2ccb0107c1b4212c5abaf) )
 	ROM_LOAD( "vg-55",        0x0800, 0x0800, CRC(a6a8c212) SHA1(a4a695d401b1e495c863c6938296a99592df0e7d) )
@@ -509,11 +530,11 @@ ROM_START( route16a )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	/* The upper 128 bytes are 0's, used by the hardware to blank the display */
-	ROM_LOAD( "pr09",         0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
-	ROM_LOAD( "pr10",         0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
+	ROM_LOAD( "im5623.f10",   0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
+	ROM_LOAD( "im5623.f12",   0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
 ROM_END
 
-ROM_START( route16b )
+ROM_START( route16bl )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )  /* 64k for the first CPU */
 	ROM_LOAD( "rt16.0",       0x0000, 0x0800, CRC(b1f0f636) SHA1(f21915ed40ebdf64970fb7e3cd8071ebfc4aa0b5) )
 	ROM_LOAD( "rt16.1",       0x0800, 0x0800, CRC(3ec52fe5) SHA1(451969b5caedd665231ef78cf262679d6d4c8507) )
@@ -530,8 +551,8 @@ ROM_START( route16b )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	/* The upper 128 bytes are 0's, used by the hardware to blank the display */
-	ROM_LOAD( "pr09",         0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
-	ROM_LOAD( "pr10",         0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
+	ROM_LOAD( "im5623.f10",   0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
+	ROM_LOAD( "im5623.f12",   0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
 ROM_END
 
 ROM_START( routex )
@@ -552,8 +573,8 @@ ROM_START( routex )
 
 	ROM_REGION( 0x0200, REGION_PROMS, 0 )
 	/* The upper 128 bytes are 0's, used by the hardware to blank the display */
-	ROM_LOAD( "pr09",         0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
-	ROM_LOAD( "pr10",         0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
+	ROM_LOAD( "im5623.f10",   0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* top bitmap */
+	ROM_LOAD( "im5623.f12",   0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca) ) /* bottom bitmap */
 ROM_END
 
 ROM_START( stratvox )
@@ -623,7 +644,7 @@ DRIVER_INIT( route16b )
     route16_hardware = 1;
 }
 
-DRIVER_INIT( route16 )
+DRIVER_INIT( route16c )
 {
 	unsigned char *rom = memory_region(REGION_CPU1);
 	/*
@@ -641,7 +662,7 @@ DRIVER_INIT( route16 )
 	init_route16b();
 }
 
-DRIVER_INIT( route16a )
+DRIVER_INIT( route16 )
 {
 	UINT8 *ROM = memory_region(REGION_CPU1);
 	/* TO DO : Replace these patches with simulation of the protection device */
@@ -672,10 +693,11 @@ DRIVER_INIT( stratvox )
 
 
 
-GAME( 1981, route16,  0,        route16,  route16,  route16,  ROT270, "Tehkan/Sun (Centuri license)", "Route 16", 0 )
-GAME( 1981, route16a, route16,  route16,  route16,  route16a, ROT270, "Tehkan/Sun (Centuri license)", "Route 16 (set 2)", 0 )
-GAME( 1981, route16b, route16,  route16,  route16,  route16b, ROT270, "bootleg", "Route 16 (bootleg)", 0 )
-GAME( 1981, routex,   route16,  routex,   route16,  route16b, ROT270, "bootleg", "Route X (bootleg)", 0 )
+GAME( 1981, route16,  0,        route16,  route16,  route16,  ROT270, "Sun Electronics", "Route 16 (Sun Electronics, set 1)", 0 )
+GAME( 1981, route16c, route16,  route16,  route16,  route16c, ROT270, "Tehkan/Sun (Centuri license)", "Route 16 (Centuri license, set 3, bootleg?)", 0 )
+GAME( 1981, route16b, route16,  route16,  route16,  route16,  ROT270, "Tehkan/Sun (Centuri license)", "Route 16 (Centuri license, set 2)", 0 )
+GAME( 1981, route16bl, route16,  route16,  route16,  route16b, ROT270, "bootleg", "Route 16 (bootleg)", 0 )
+GAME( 1981, routex,   route16,  routex,   route16,  route16b, ROT270, "bootleg", "Route X (bootleg, set 1)", 0 )
 GAME( 1980, speakres, 0,        speakres, speakres, stratvox, ROT270, "Sun Electronics", "Speak & Rescue", 0 )
 GAME( 1980, stratvox, speakres, stratvox, stratvox, stratvox, ROT270, "[Sun Electronics] (Taito license)", "Stratovox", 0 )
 GAME( 1980, spacecho, speakres, spacecho, spacecho, stratvox, ROT270, "bootleg", "Space Echo", 0 )

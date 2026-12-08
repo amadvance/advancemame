@@ -7881,6 +7881,30 @@
 :roadriot:00000000:FFBB92:00000001:FFFFFFFF:Always in Position 1
 :roadriot:00000001:FFBB92:00000001:FFFFFFFF:Get Position 1 Now!
 
+; [ Route 16 (Sun Electronics, set 1) ]
+:route16:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
+:route16:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
+:route16:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
+:route16:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Route 16 (Centuri license, set 2) ]
+:route16b:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
+:route16b:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
+:route16b:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
+:route16b:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Route 16 (bootleg) ]
+:route16bl:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
+:route16bl:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
+:route16bl:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
+:route16bl:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Route X (bootleg, set 1) ]
+:routex:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
+:routex:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
+:routex:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
+:routex:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
+
 ; [ Royal Card (German, set 1) ]
 :royalcrd:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :royalcrd:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -147750,30 +147774,6 @@
 :roundup5:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :roundup5:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Route 16 ]
-:route16:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
-:route16:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
-:route16:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
-:route16:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Route 16 (set 2) ]
-:route16a:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
-:route16a:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
-:route16a:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
-:route16a:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Route 16 (bootleg) ]
-:route16b:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
-:route16b:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
-:route16b:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
-:route16b:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Route X (bootleg) ]
-:routex:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
-:routex:00010000:40C6:00000099:FFFFFFFF:Infinite Fuel (2/2)
-:routex:00000000:406A:00000006:FFFFFFFF:Infinite Lives PL1
-:routex:00000000:406B:00000006:FFFFFFFF:Infinite Lives PL2
-
 ; [ Royal Mahjong (Japan) ]
 :royalmah:60000000:0000:00000000:00000000:[ The winning hand cheat must be      ]
 :royalmah:60000000:0000:00000000:00000000:[ activated when there are 14 tiles   ]
@@ -204398,7 +204398,7 @@
 ;rollerg=rollergj
 ;rompers=romperso
 ;rongrngg=rongrong
-;route16=route16a=route16b=routex
+;route16=route16c=route16b=route16bl=routex
 ;royalcrde=royalcrd=royalcrdd     (unchecked relationship)
 ;rpatrolb=rpatrolo~silvland
 ;rrrevenga=rrreveng=rrrevengb
