@@ -145856,7 +145856,7 @@
 :ringdest:00000000:FF7445:00000005:FFFFFFFF:Region Switch = Hispanic
 :ringdest:00000000:FF7445:0000000A:FFFFFFFF:Region Switch = Brazil
 
-; [ Ring Fighter (set 1) ]
+; [ Ring Fighter (rev 1) ]
 :ringfgt:00000000:C310:00000000:FFFFFFFF:Infinite Time
 :ringfgt:00000001:C310:00000009:FFFFFFFF:Finish this Round Now!
 :ringfgt:00010001:C311:00000005:FFFFFFFF:Finish this Round Now! (2/2)
@@ -145869,18 +145869,18 @@
 :ringfgt:00000000:C549:00000000:FFFFFFFF:Always have No Energy PL2
 :ringfgt:00000000:C565:000000FF:FFFFFFFF:Damage always = max PL2
 
-; [ Ring Fighter (set 2) ]
-:ringfgt2:00000000:C310:00000000:FFFFFFFF:Infinite Time
-:ringfgt2:00000001:C310:00000009:FFFFFFFF:Finish this Round Now!
-:ringfgt2:00010001:C311:00000005:FFFFFFFF:Finish this Round Now! (2/2)
-:ringfgt2:00000000:C509:000000FF:FFFFFFFF:Infinite Energy PL1
-:ringfgt2:00000000:C525:00000000:FFFFFFFF:Infinite Damage PL1
-:ringfgt2:00000000:C509:00000000:FFFFFFFF:Always have No Energy PL1
-:ringfgt2:00000000:C525:000000FF:FFFFFFFF:Damage always = max PL1
-:ringfgt2:00000000:C549:000000FF:FFFFFFFF:Infinite Energy PL2
-:ringfgt2:00000000:C565:00000000:FFFFFFFF:Infinite Damage PL2
-:ringfgt2:00000000:C549:00000000:FFFFFFFF:Always have No Energy PL2
-:ringfgt2:00000000:C565:000000FF:FFFFFFFF:Damage always = max PL2
+; [ Ring Fighter ]
+:ringfgta:00000000:C310:00000000:FFFFFFFF:Infinite Time
+:ringfgta:00000001:C310:00000009:FFFFFFFF:Finish this Round Now!
+:ringfgta:00010001:C311:00000005:FFFFFFFF:Finish this Round Now! (2/2)
+:ringfgta:00000000:C509:000000FF:FFFFFFFF:Infinite Energy PL1
+:ringfgta:00000000:C525:00000000:FFFFFFFF:Infinite Damage PL1
+:ringfgta:00000000:C509:00000000:FFFFFFFF:Always have No Energy PL1
+:ringfgta:00000000:C525:000000FF:FFFFFFFF:Damage always = max PL1
+:ringfgta:00000000:C549:000000FF:FFFFFFFF:Infinite Energy PL2
+:ringfgta:00000000:C565:00000000:FFFFFFFF:Infinite Damage PL2
+:ringfgta:00000000:C549:00000000:FFFFFFFF:Always have No Energy PL2
+:ringfgta:00000000:C565:000000FF:FFFFFFFF:Damage always = max PL2
 
 ; [ Ring King (US set 2) ]
 :ringking2:00000000:C190:00000000:FFFFFFFF:Infinite Time
@@ -204315,7 +204315,7 @@
 ;ridhero=ridheroh
 ;rimrockn=rimrockn20~(rimrockn12~=rimrockn16)
 ;ringdest=smbomb=smbombr1
-;ringfgt=ringfgt2=vsgongf
+;ringfgt=ringfgta=vsgongf
 ;ringrage=ringragej=ringrageu
 ;rmhaihia=rmhaihib=rmhaijin=rmhaisei=themj
 ;rmpgwt=rmpgwt11
