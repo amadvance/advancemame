@@ -178843,7 +178843,7 @@
 :ssridersb:00000000:1825B9:000000B4:FFFFFFFF:Invincibility PL4
 :ssridersb:00010000:1825E0:00000000:000000C0:Invincibility PL4 (2/2)
 
-; [ Super Burger Time (World) ]
+; [ Super Burger Time (World, set 1) ]
 :supbtime:00000000:1000A7:00000003:FFFFFFFF:Infinite Lives PL1
 :supbtime:00000000:1000AC:00000099:FFFFFFFF:Infinite Pepper PL1
 :supbtime:00000000:1000EA:00000001:FFFFFFFF:Invincibility PL1
@@ -178854,14 +178854,14 @@
 :supbtime:00010000:100103:00000010:00000010:Invincibility PL2  (2/2)
 
 ; [ Super Burger Time (Japan) ]
-:supbtimj:00000000:1000A7:00000003:FFFFFFFF:Infinite Lives PL1
-:supbtimj:00000000:1000AC:00000099:FFFFFFFF:Infinite Pepper PL1
-:supbtimj:00000000:1000EA:00000001:FFFFFFFF:Invincibility PL1
-:supbtimj:00010000:1000A3:00000010:00000010:Invincibility PL1  (2/2)
-:supbtimj:00000000:100107:00000003:FFFFFFFF:Infinite Lives PL2
-:supbtimj:00000000:10010C:00000099:FFFFFFFF:Infinite Pepper PL2
-:supbtimj:00000000:10014A:00000001:FFFFFFFF:Invincibility PL2
-:supbtimj:00010000:100103:00000010:00000010:Invincibility PL2  (2/2)
+:supbtimej:00000000:1000A7:00000003:FFFFFFFF:Infinite Lives PL1
+:supbtimej:00000000:1000AC:00000099:FFFFFFFF:Infinite Pepper PL1
+:supbtimej:00000000:1000EA:00000001:FFFFFFFF:Invincibility PL1
+:supbtimej:00010000:1000A3:00000010:00000010:Invincibility PL1  (2/2)
+:supbtimej:00000000:100107:00000003:FFFFFFFF:Infinite Lives PL2
+:supbtimej:00000000:10010C:00000099:FFFFFFFF:Infinite Pepper PL2
+:supbtimej:00000000:10014A:00000001:FFFFFFFF:Invincibility PL2
+:supbtimej:00010000:100103:00000010:00000010:Invincibility PL2  (2/2)
 
 ; [ Super Draw Poker ]
 :supdrapo:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204473,7 +204473,7 @@
 ;strider=striderj=stridrja=striderua
 ;strnskil=guiness
 ;stunrun2e=stunrun3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
-;supbtime=supbtimj
+;supbtime=supbtimej
 ;superman=suprmanj
 ;superpac=superpcm
 ;superx=superxm
