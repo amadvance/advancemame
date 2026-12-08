@@ -95274,10 +95274,10 @@
 :lbowling:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
 ; [ Lucky & Wild (Japan) ]
-:lckywldj:00000000:107156:00000075:FFFFFFFF:Infinite Time
-:lckywldj:00010000:107157:00000030:FFFFFFFF:Infinite Time (2/2)
-:lckywldj:00000000:100C0E:0000005F:FFFFFFFF:Infinite Damage
-:lckywldj:00010000:100C0F:000000FF:FFFFFFFF:Infinite Damage (2/2)
+:luckywldj:00000000:107156:00000075:FFFFFFFF:Infinite Time
+:luckywldj:00010000:107157:00000030:FFFFFFFF:Infinite Time (2/2)
+:luckywldj:00000000:100C0E:0000005F:FFFFFFFF:Infinite Damage
+:luckywldj:00010000:100C0F:000000FF:FFFFFFFF:Infinite Damage (2/2)
 
 ; [ Lode Runner (set 1) ]
 :ldrun:00000000:E5B2:00000099:FFFFFFFF:Infinite Credits
@@ -204034,7 +204034,7 @@
 ;lastmiss=lastmisnj=lastmisnu5
 ;lazarian~=laserbat (most locations different & lazarian doesn't need rapid fire)
 ;lazercmd~minferno
-;lckywldj=luckywld
+;luckywldj=luckywld
 ;ldrun2=ldrun3=ldrun3j~ldrun4
 ;ldrun=ldruna
 ;le2=le2u~le2j  {le2j untested as bad dump}
