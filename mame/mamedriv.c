@@ -5681,25 +5681,25 @@ const game_driver * const drivers[] =
 	DRIVER( stunrunp )	/* (proto)          (c) 1989 */
 	/* Race Drivin' */
 	DRIVER( racedriv )	/* 136077           (c) 1990 */
-	DRIVER( racedrvb )	/* 136077           (c) 1990 */
-	DRIVER( racedrvg )	/* 136077           (c) 1990 */
-	DRIVER( racedrv4 )	/* 136077           (c) 1990 */
-	DRIVER( racedrb4 )	/* 136077           (c) 1990 */
-	DRIVER( racedrg4 )	/* 136077           (c) 1990 */
-	DRIVER( racedrv3 )	/* 136077           (c) 1990 */
-	DRIVER( racedrv2 )	/* 136077           (c) 1990 */
-	DRIVER( racedrv1 )	/* 136077           (c) 1990 */
-	DRIVER( racedrb1 )	/* 136077           (c) 1990 */
-	DRIVER( racedrg1 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivb )	/* 136077           (c) 1990 */
+	DRIVER( racedrivg )	/* 136077           (c) 1990 */
+	DRIVER( racedriv4 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivb4 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivg4 )	/* 136077           (c) 1990 */
+	DRIVER( racedriv3 )	/* 136077           (c) 1990 */
+	DRIVER( racedriv2 )	/* 136077           (c) 1990 */
+	DRIVER( racedriv1 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivb1 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivg1 )	/* 136077           (c) 1990 */
 	/* Race Drivin' Compact */
-	DRIVER( racedrvc )	/* 136077           (c) 1990 */
-	DRIVER( racedrcb )	/* 136077           (c) 1990 */
-	DRIVER( racedrcg )	/* 136077           (c) 1990 */
-	DRIVER( racedrc4 )	/* 136077           (c) 1990 */
-	DRIVER( racedcb4 )	/* 136077           (c) 1990 */
-	DRIVER( racedcg4 )	/* 136077           (c) 1990 */
-	DRIVER( racedrc2 )	/* 136077           (c) 1990 */
-	DRIVER( racedrc1 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivc )	/* 136077           (c) 1990 */
+	DRIVER( racedrivcb )	/* 136077           (c) 1990 */
+	DRIVER( racedrivcg )	/* 136077           (c) 1990 */
+	DRIVER( racedrivc4 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivcb4 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivcg4 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivc2 )	/* 136077           (c) 1990 */
+	DRIVER( racedrivc1 )	/* 136077           (c) 1990 */
 				/* 136086 - BMX Heat (proto) */
 	/* Steel Talons */
 	DRIVER( steeltal )	/* 136087           (c) 1990 */
