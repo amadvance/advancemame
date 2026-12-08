@@ -3277,6 +3277,7 @@ const game_driver * const drivers[] =
 
 	/* Namco System 12 */
 	DRIVER( tekken3 )	/* Tekken 3 (TET1/VER.E1) */
+	DRIVER( tekken3je1 )	/* Tekken 3 (TET1/VER.E1) */
 	DRIVER( tekken3a )	/* Tekken 3 (TET2/VER.B) */
 	DRIVER( tekken3b )	/* Tekken 3 (TET2/VER.A) */
 	DRIVER( lbgrande )	/* Libero Grande (LG2/VER.A) */

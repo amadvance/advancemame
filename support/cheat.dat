@@ -181526,6 +181526,40 @@
 :teedoff:00010000:CA99:00000063:FFFFFFFF:Infinite Balls (2/2)
 :teedoff:00000000:C960:00000000:FFFFFFFF:Infinite Strokes
 
+; [ Tekken 3 (World, TET2/VER.E1) ]
+:tekken3:00000000:21FB8C:00000032:FFFFFFFF:Infinite Time
+:tekken3:00010000:21FB8D:00000017:FFFFFFFF:Infinite Time (2/2)
+:tekken3:00000001:21FB8C:00000001:FFFFFFFF:Finish this Round Now!
+:tekken3:00010001:21FB8D:00000000:FFFFFFFF:Finish this Round Now! (2/2)
+:tekken3:00300000:2F4B8C:FFFFFFFF:FFFFFFFF:Unlock All Characters
+:tekken3:00000000:21FC08:00000001:FFFFFFFF:Always Round 1
+:tekken3:00000000:31E492:00000082:FFFFFFFF:Infinite Energy PL1
+:tekken3:00000001:31E492:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:tekken3:00000000:31E188:00000000:FFFFFFFF:Always have Wins = 0 PL1
+:tekken3:00000000:31E188:00000002:FFFFFFFF:Always have Wins = 2 PL1:As long as PL2 wins < 2 then PL1 wins the battle automatically at the end of round
+:tekken3:00000001:31E188:00000000:FFFFFFFF:Set Wins = 0 Now! PL1
+:tekken3:00000001:31E188:00000001:FFFFFFFF:Set Wins = 1 Now! PL1
+:tekken3:00000001:31E188:00000002:FFFFFFFF:Set Wins = 2 Now! PL1:As long as PL2 wins < 2 then PL1 wins the battle automatically at the end of round
+:tekken3:00000000:31FF76:00000082:FFFFFFFF:Infinite Energy PL2
+:tekken3:00000001:31FF76:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:tekken3:00000000:31FC6C:00000000:FFFFFFFF:Always have Wins = 0 PL2
+:tekken3:00000000:31FC6C:00000002:FFFFFFFF:Always have Wins = 2 PL2
+:tekken3:00000001:31FC6C:00000000:FFFFFFFF:Set Wins = 0 Now! PL2
+:tekken3:00000001:31FC6C:00000001:FFFFFFFF:Set Wins = 1 Now! PL2
+:tekken3:00000001:31FC6C:00000002:FFFFFFFF:Set Wins = 2 Now! PL2:As long as PL1 wins < 2 then PL2 wins the battle automatically at the end of round
+
+; [ Tekken 3 (TET2/VER.B) ]
+:tekken3a:00000000:21F854:00000032:FFFFFFFF:Infinite Time
+:tekken3a:00010000:21F855:00000017:FFFFFFFF:Infinite Time (2/2)
+:tekken3a:00000001:21F854:00000001:FFFFFFFF:Finish this Round Now!
+:tekken3a:00010001:21F855:00000000:FFFFFFFF:Finish this Round Now! (2/2)
+
+; [ Tekken 3 (TET2/VER.A) ]
+:tekken3b:00000000:21DF68:00000032:FFFFFFFF:Infinite Time
+:tekken3b:00010000:21DF69:00000017:FFFFFFFF:Infinite Time (2/2)
+:tekken3b:00000001:21DF68:00000001:FFFFFFFF:Finish this Round Now!
+:tekken3b:00010001:21DF69:00000000:FFFFFFFF:Finish this Round Now! (2/2)
+
 ; [ Terminator 2 - Judgment Day (rev LA4 08/03/92) ]
 :term2:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
 :term2:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
@@ -182084,40 +182118,6 @@
 :tekken2a:00000001:3064D6:00000000:FFFFFFFF:Set Wins = 0 Now! PL2
 :tekken2a:00000001:3064D6:00000001:FFFFFFFF:Set Wins = 1 Now! PL2
 :tekken2a:00000001:3064D6:00000002:FFFFFFFF:Set Wins = 2 Now! PL2:As long as PL1 wins < 2 then PL2 wins the battle automatically at the end of round
-
-; [ Tekken 3 (TET1/VER.E1) ]
-:tekken3:00000000:21FB8C:00000032:FFFFFFFF:Infinite Time
-:tekken3:00010000:21FB8D:00000017:FFFFFFFF:Infinite Time (2/2)
-:tekken3:00000001:21FB8C:00000001:FFFFFFFF:Finish this Round Now!
-:tekken3:00010001:21FB8D:00000000:FFFFFFFF:Finish this Round Now! (2/2)
-:tekken3:00300000:2F4B8C:FFFFFFFF:FFFFFFFF:Unlock All Characters
-:tekken3:00000000:21FC08:00000001:FFFFFFFF:Always Round 1
-:tekken3:00000000:31E492:00000082:FFFFFFFF:Infinite Energy PL1
-:tekken3:00000001:31E492:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:tekken3:00000000:31E188:00000000:FFFFFFFF:Always have Wins = 0 PL1
-:tekken3:00000000:31E188:00000002:FFFFFFFF:Always have Wins = 2 PL1:As long as PL2 wins < 2 then PL1 wins the battle automatically at the end of round
-:tekken3:00000001:31E188:00000000:FFFFFFFF:Set Wins = 0 Now! PL1
-:tekken3:00000001:31E188:00000001:FFFFFFFF:Set Wins = 1 Now! PL1
-:tekken3:00000001:31E188:00000002:FFFFFFFF:Set Wins = 2 Now! PL1:As long as PL2 wins < 2 then PL1 wins the battle automatically at the end of round
-:tekken3:00000000:31FF76:00000082:FFFFFFFF:Infinite Energy PL2
-:tekken3:00000001:31FF76:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:tekken3:00000000:31FC6C:00000000:FFFFFFFF:Always have Wins = 0 PL2
-:tekken3:00000000:31FC6C:00000002:FFFFFFFF:Always have Wins = 2 PL2
-:tekken3:00000001:31FC6C:00000000:FFFFFFFF:Set Wins = 0 Now! PL2
-:tekken3:00000001:31FC6C:00000001:FFFFFFFF:Set Wins = 1 Now! PL2
-:tekken3:00000001:31FC6C:00000002:FFFFFFFF:Set Wins = 2 Now! PL2:As long as PL1 wins < 2 then PL2 wins the battle automatically at the end of round
-
-; [ Tekken 3 (TET2/VER.B) ]
-:tekken3a:00000000:21F854:00000032:FFFFFFFF:Infinite Time
-:tekken3a:00010000:21F855:00000017:FFFFFFFF:Infinite Time (2/2)
-:tekken3a:00000001:21F854:00000001:FFFFFFFF:Finish this Round Now!
-:tekken3a:00010001:21F855:00000000:FFFFFFFF:Finish this Round Now! (2/2)
-
-; [ Tekken 3 (TET2/VER.A) ]
-:tekken3b:00000000:21DF68:00000032:FFFFFFFF:Infinite Time
-:tekken3b:00010000:21DF69:00000017:FFFFFFFF:Infinite Time (2/2)
-:tekken3b:00000001:21DF68:00000001:FFFFFFFF:Finish this Round Now!
-:tekken3b:00010001:21DF69:00000000:FFFFFFFF:Finish this Round Now! (2/2)
 
 ; [ Tekken (World, TE2/VER.C) ]
 :tekken:00000000:267038:00000009:FFFFFFFF:Infinite Credits
@@ -204689,7 +204689,7 @@
 ;teamqb=teamqb2
 ;teddybb=teddybbo
 ;tekken2=tekken2b~tekken2a
-;tekken3~tekken3a~tekken3b (tekken3a & tekken3b only have time cheats at the moment)
+;tekken3~tekken3je1~tekken3a~tekken3b (tekken3a & tekken3b only have time cheats at the moment)
 ;tekken=tekkenac~(tekkenb=tekkenjb)
 ;tektagt=tektagta~(tektagtb=tektagtc)
 ;tempest=tempest1=tempest2=tempest3=temptube
