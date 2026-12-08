@@ -64,7 +64,7 @@ const game_driver * const drivers[] =
 	DRIVER( ctrpllrp )	/* hack */
 	DRIVER( eyes )		/* (c) 1982 Digitrex Techstar + "Rockola presents" */
 	DRIVER( eyes2 )		/* (c) 1982 Techstar + "Rockola presents" */
-	DRIVER( eyeszac )	/* (c) 1982 Zaccaria / bootleg */
+	DRIVER( eyeszacb )	/* (c) 1982 Zaccaria / bootleg */
 	DRIVER( mrtnt )		/* (c) 1983 Telko */
 	DRIVER( gorkans )	/* (c) 1984 Techstar */
 	DRIVER( cannonbp )	/* (c) 1985 Novomatic */

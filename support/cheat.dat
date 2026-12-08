@@ -53801,23 +53801,23 @@
 :exterm:40800000:1FFF19E2:00000000:FFFFFFFF:Infinite Energy:Yes it's true this REALLY works!! Fear my TMS34010 assembly reading skills! I am so happy to get this baby working and thanks to Ian Patterson for changing the cheat engine to make it all possible.
 :exterm:40810000:1FFF19E3:00000003:FFFFFFFF:Infinite Energy (2/2)
 
-; [ Eyes (Digitrex Techstar) ]
+; [ Eyes (US, set 1) ]
 :eyes:20900000:33A4:000033A6:FFFFFFFF:Invincibility
 :eyes:00000000:4E1B:00000000:00000004:Rapid Fire
 :eyes:00000000:4CEC:0000000A:FFFFFFFF:Infinite Lives PL1
 :eyes:00000000:4CED:0000000A:FFFFFFFF:Infinite Lives PL2
 
-; [ Eyes (Techstar) ]
+; [ Eyes (US, set 2) ]
 :eyes2:20900000:337B:0000337D:FFFFFFFF:Invincibility
 :eyes2:00000000:4E1B:00000000:00000004:Rapid Fire
 :eyes2:00000000:4CEC:0000000A:FFFFFFFF:Infinite Lives PL1
 :eyes2:00000000:4CED:0000000A:FFFFFFFF:Infinite Lives PL2
 
-; [ Eyes (Zaccaria) ]
-:eyeszac:20900000:33A4:000033A6:FFFFFFFF:Invincibility
-:eyeszac:00000000:4E1B:00000000:00000004:Rapid Fire
-:eyeszac:00000000:4CEC:0000000A:FFFFFFFF:Infinite Lives PL1
-:eyeszac:00000000:4CED:0000000A:FFFFFFFF:Infinite Lives PL2
+; [ Eyes (bootleg, set 2, decrypted) ]
+:eyeszacb:20900000:33A4:000033A6:FFFFFFFF:Invincibility
+:eyeszacb:00000000:4E1B:00000000:00000004:Rapid Fire
+:eyeszacb:00000000:4CEC:0000000A:FFFFFFFF:Infinite Lives PL1
+:eyeszacb:00000000:4CED:0000000A:FFFFFFFF:Infinite Lives PL2
 
 ; [ F-15 Strike Eagle (rev. 2.1) ]
 :f15se:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203750,7 +203750,7 @@
 ;ecofghta=ecofghtr=ecofghtu=uecology  (ecofghtu is untested as it's not working)
 ;edf=edfu
 ;edrandy=edrandy2=edrandyj
-;eggor=eyes=eyes2=eyeszac
+;eggor=eyes=eyes2=eyeszacb
 ;eggs=scregg
 ;eggventr7=eggventr=eggvntdx
 ;ehrgeiz=ehrgeizua
