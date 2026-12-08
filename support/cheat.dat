@@ -20797,24 +20797,24 @@
 :astrofl:00000000:F3B7:00000001:FFFFFFFF:Rapid Fire
 
 ; [ Asterix (ver EAA) ]
-:astrxeaa:00000000:1040B2:00000099:FFFFFFFF:Infinite Credits
-:astrxeaa:00000000:10423A:00000099:FFFFFFFF:Infinite Bonus Time:Turn OFF after bonus stages
-:astrxeaa:00000000:104604:00000008:FFFFFFFF:Infinite Lives PL1
-:astrxeaa:00000000:104605:0000000D:FFFFFFFF:Infinite Energy PL1
-:astrxeaa:00000000:10504B:00000002:FFFFFFFF:Invincibility PL1
-:astrxeaa:00000000:104624:00000008:FFFFFFFF:Infinite Lives PL2
-:astrxeaa:00000000:104625:0000000D:FFFFFFFF:Infinite Energy PL2
-:astrxeaa:00000000:10509B:00000002:FFFFFFFF:Invincibility PL2
+:asterixeaa:00000000:1040B2:00000099:FFFFFFFF:Infinite Credits
+:asterixeaa:00000000:10423A:00000099:FFFFFFFF:Infinite Bonus Time:Turn OFF after bonus stages
+:asterixeaa:00000000:104604:00000008:FFFFFFFF:Infinite Lives PL1
+:asterixeaa:00000000:104605:0000000D:FFFFFFFF:Infinite Energy PL1
+:asterixeaa:00000000:10504B:00000002:FFFFFFFF:Invincibility PL1
+:asterixeaa:00000000:104624:00000008:FFFFFFFF:Infinite Lives PL2
+:asterixeaa:00000000:104625:0000000D:FFFFFFFF:Infinite Energy PL2
+:asterixeaa:00000000:10509B:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Asterix (ver EAC) ]
-:astrxeac:00000000:1040B2:00000099:FFFFFFFF:Infinite Credits
-:astrxeac:00000000:10423A:00000099:FFFFFFFF:Infinite Bonus Time:Turn OFF after bonus stages
-:astrxeac:00000000:104604:00000008:FFFFFFFF:Infinite Lives PL1
-:astrxeac:00000000:104605:0000000D:FFFFFFFF:Infinite Energy PL1
-:astrxeac:00000000:10504B:00000002:FFFFFFFF:Invincibility PL1
-:astrxeac:00000000:104624:00000008:FFFFFFFF:Infinite Lives PL2
-:astrxeac:00000000:104625:0000000D:FFFFFFFF:Infinite Energy PL2
-:astrxeac:00000000:10509B:00000002:FFFFFFFF:Invincibility PL2
+:asterixeac:00000000:1040B2:00000099:FFFFFFFF:Infinite Credits
+:asterixeac:00000000:10423A:00000099:FFFFFFFF:Infinite Bonus Time:Turn OFF after bonus stages
+:asterixeac:00000000:104604:00000008:FFFFFFFF:Infinite Lives PL1
+:asterixeac:00000000:104605:0000000D:FFFFFFFF:Infinite Energy PL1
+:asterixeac:00000000:10504B:00000002:FFFFFFFF:Invincibility PL1
+:asterixeac:00000000:104624:00000008:FFFFFFFF:Infinite Lives PL2
+:asterixeac:00000000:104625:0000000D:FFFFFFFF:Infinite Energy PL2
+:asterixeac:00000000:10509B:00000002:FFFFFFFF:Invincibility PL2
 
 ; [ Astyanax, The ]
 :astyanax:00000000:FF883F:00000009:FFFFFFFF:Infinite Credits
@@ -203438,7 +203438,7 @@
 ;ashura~ashurau
 ;assault~=assaultj~=assaultp (values differ)
 ;astdelux2=astdelux
-;asterix=astrxeaa=astrxeac
+;asterix=asterixeaa=asterixeac
 ;asterock=(asteroi1=meteorts)~=(asteroid=asteroib)
 ;astinvad=kamikaze
 ;astorm=astormj~=(astorm3=astormu)~astormbl
