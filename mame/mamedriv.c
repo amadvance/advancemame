@@ -6352,7 +6352,7 @@ const game_driver * const drivers[] =
 	DRIVER( renegade )	/* TA-0018 (c) 1986 + Taito America license */
 	DRIVER( renegadeb )	/* bootleg */
 	DRIVER( kuniokun )	/* TA-0018 (c) 1986 */
-	DRIVER( kuniokub )	/* bootleg */
+	DRIVER( kuniokunb )	/* bootleg */
 	DRIVER( xsleena )	/* TA-0019 (c) 1986 */
 	DRIVER( xsleenaj )	/* TA-0019 (c) 1986 */
 	DRIVER( xsleenab )	/* bootleg */
