@@ -4688,7 +4688,7 @@ const game_driver * const drivers[] =
 	DRIVER( makyosen )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( garyoret )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( cobracom )	/* (c) 1988 Data East Corporation (World) */
-	DRIVER( cobracmj )	/* (c) 1988 Data East Corporation (Japan) */
+	DRIVER( cobracomj )	/* (c) 1988 Data East Corporation (Japan) */
 	DRIVER( oscar )		/* (c) 1988 Data East USA (US) */
 	DRIVER( oscaru )	/* (c) 1988 Data East USA (US) */
 	DRIVER( oscarj2 )	/* (c) 1987 Data East Corporation (Japan) */
