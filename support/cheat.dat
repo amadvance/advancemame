@@ -2883,6 +2883,10 @@
 :redufo:00100000:4013:00000000:00001010:Rapid Fire
 :redufo:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
+; [ Safari Rally (World) ]
+:safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
+:safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
+
 ; [ Street Fighter (US, set 1) ]
 :sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
 :sf:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
@@ -145482,10 +145486,6 @@
 
 ; [ Safari ]
 :safari:00000000:E44B:00000009:FFFFFFFF:Infinite Time
-
-; [ Safari Rally (Japan) ]
-:safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
-:safarir:00000000:2391:0000000A:FFFFFFFF:Infinite Lives PL2
 
 ; [ Pretty Soldier Sailor Moon (95/03/22B) ]
 :sailormn:00000000:10835F:00000009:FFFFFFFF:Infinite Credits
