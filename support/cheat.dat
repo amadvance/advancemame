@@ -30568,7 +30568,7 @@
 :champb2a:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
 :champb2a:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
 
-; [ Champion Baseball ]
+; [ Champion Base Ball ]
 :champbas:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
 :champbas:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
 :champbas:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
@@ -30700,137 +30700,137 @@
 :champbb2:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
 :champbb2:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
 
-; [ Champion Baseball (Japan set 1) ]
-:champbbj:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
-:champbbj:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
-:champbbj:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
-:champbbj:00000000:8C97:00000000:FFFFFFFF:Infinite Outs
-:champbbj:00000001:8C98:00000000:FFFFFFFF:Set Strikes to 0 Now!
-:champbbj:00000001:8C98:00000003:FFFFFFFF:Set Strikes to 3 Now!
-:champbbj:00000001:8C99:00000000:FFFFFFFF:Set Balls to 0 Now!
-:champbbj:00000001:8C99:00000004:FFFFFFFF:Set Balls to 4 Now!
-:champbbj:00000001:8C97:00000000:FFFFFFFF:Set Outs to 0 Now!
-:champbbj:00000001:8C97:00000003:FFFFFFFF:Set Outs to 3 Now!
-:champbbj:00000000:8C83:00000009:FFFFFFFF:Your R1 score always = 9
-:champbbj:00000000:8C84:00000009:FFFFFFFF:Your R2 score always = 9
-:champbbj:00000000:8C85:00000009:FFFFFFFF:Your R3 score always = 9
-:champbbj:00000000:8C86:00000009:FFFFFFFF:Your R4 score always = 9
-:champbbj:00000000:8C87:00000009:FFFFFFFF:Your R5 score always = 9
-:champbbj:00000000:8C88:00000009:FFFFFFFF:Your R6 score always = 9
-:champbbj:00000000:8C89:00000009:FFFFFFFF:Your R7 score always = 9
-:champbbj:00000000:8C8A:00000009:FFFFFFFF:Your R8 score always = 9
-:champbbj:00000000:8C8B:00000009:FFFFFFFF:Your R9 score always = 9
-:champbbj:00000001:8C83:00000009:FFFFFFFF:Your R1 score = 9 Now!
-:champbbj:00000001:8C84:00000009:FFFFFFFF:Your R2 score = 9 Now!
-:champbbj:00000001:8C85:00000009:FFFFFFFF:Your R3 score = 9 Now!
-:champbbj:00000001:8C86:00000009:FFFFFFFF:Your R4 score = 9 Now!
-:champbbj:00000001:8C87:00000009:FFFFFFFF:Your R5 score = 9 Now!
-:champbbj:00000001:8C88:00000009:FFFFFFFF:Your R6 score = 9 Now!
-:champbbj:00000001:8C89:00000009:FFFFFFFF:Your R7 score = 9 Now!
-:champbbj:00000001:8C8A:00000009:FFFFFFFF:Your R8 score = 9 Now!
-:champbbj:00000001:8C8B:00000009:FFFFFFFF:Your R9 score = 9 Now!
-:champbbj:00000101:8C83:00000079:FFFFFFFF:Select your R1 Score
-:champbbj:00000101:8C84:00000079:FFFFFFFF:Select your R2 Score
-:champbbj:00000101:8C85:00000079:FFFFFFFF:Select your R3 Score
-:champbbj:00000101:8C86:00000079:FFFFFFFF:Select your R4 Score
-:champbbj:00000101:8C87:00000079:FFFFFFFF:Select your R5 Score
-:champbbj:00000101:8C88:00000079:FFFFFFFF:Select your R6 Score
-:champbbj:00000101:8C89:00000079:FFFFFFFF:Select your R7 Score
-:champbbj:00000101:8C8A:00000079:FFFFFFFF:Select your R8 Score
-:champbbj:00000101:8C8B:00000079:FFFFFFFF:Select your R9 Score
-:champbbj:00000000:8C8D:00000000:FFFFFFFF:CPUs R1 score always = 0
-:champbbj:00000000:8C8E:00000000:FFFFFFFF:CPUs R2 score always = 0
-:champbbj:00000000:8C8F:00000000:FFFFFFFF:CPUs R3 score always = 0
-:champbbj:00000000:8C90:00000000:FFFFFFFF:CPUs R4 score always = 0
-:champbbj:00000000:8C91:00000000:FFFFFFFF:CPUs R5 score always = 0
-:champbbj:00000000:8C92:00000000:FFFFFFFF:CPUs R6 score always = 0
-:champbbj:00000000:8C93:00000000:FFFFFFFF:CPUs R7 score always = 0
-:champbbj:00000000:8C94:00000000:FFFFFFFF:CPUs R8 score always = 0
-:champbbj:00000000:8C95:00000000:FFFFFFFF:CPUs R9 score always = 0
-:champbbj:00000001:8C8D:00000000:FFFFFFFF:CPUs R1 score = 0 Now!
-:champbbj:00000001:8C8E:00000000:FFFFFFFF:CPUs R2 score = 0 Now!
-:champbbj:00000001:8C8F:00000000:FFFFFFFF:CPUs R3 score = 0 Now!
-:champbbj:00000001:8C90:00000000:FFFFFFFF:CPUs R4 score = 0 Now!
-:champbbj:00000001:8C91:00000000:FFFFFFFF:CPUs R5 score = 0 Now!
-:champbbj:00000001:8C92:00000000:FFFFFFFF:CPUs R6 score = 0 Now!
-:champbbj:00000001:8C93:00000000:FFFFFFFF:CPUs R7 score = 0 Now!
-:champbbj:00000001:8C94:00000000:FFFFFFFF:CPUs R8 score = 0 Now!
-:champbbj:00000001:8C95:00000000:FFFFFFFF:CPUs R9 score = 0 Now!
-:champbbj:00000101:8C8D:00000079:FFFFFFFF:Select CPUs R1 Score
-:champbbj:00000101:8C8E:00000079:FFFFFFFF:Select CPUs R2 Score
-:champbbj:00000101:8C8F:00000079:FFFFFFFF:Select CPUs R3 Score
-:champbbj:00000101:8C90:00000079:FFFFFFFF:Select CPUs R4 Score
-:champbbj:00000101:8C91:00000079:FFFFFFFF:Select CPUs R5 Score
-:champbbj:00000101:8C92:00000079:FFFFFFFF:Select CPUs R6 Score
-:champbbj:00000101:8C93:00000079:FFFFFFFF:Select CPUs R7 Score
-:champbbj:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
-:champbbj:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
+; [ Champion Base Ball (Japan set 1) ]
+:champbasj:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
+:champbasj:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
+:champbasj:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
+:champbasj:00000000:8C97:00000000:FFFFFFFF:Infinite Outs
+:champbasj:00000001:8C98:00000000:FFFFFFFF:Set Strikes to 0 Now!
+:champbasj:00000001:8C98:00000003:FFFFFFFF:Set Strikes to 3 Now!
+:champbasj:00000001:8C99:00000000:FFFFFFFF:Set Balls to 0 Now!
+:champbasj:00000001:8C99:00000004:FFFFFFFF:Set Balls to 4 Now!
+:champbasj:00000001:8C97:00000000:FFFFFFFF:Set Outs to 0 Now!
+:champbasj:00000001:8C97:00000003:FFFFFFFF:Set Outs to 3 Now!
+:champbasj:00000000:8C83:00000009:FFFFFFFF:Your R1 score always = 9
+:champbasj:00000000:8C84:00000009:FFFFFFFF:Your R2 score always = 9
+:champbasj:00000000:8C85:00000009:FFFFFFFF:Your R3 score always = 9
+:champbasj:00000000:8C86:00000009:FFFFFFFF:Your R4 score always = 9
+:champbasj:00000000:8C87:00000009:FFFFFFFF:Your R5 score always = 9
+:champbasj:00000000:8C88:00000009:FFFFFFFF:Your R6 score always = 9
+:champbasj:00000000:8C89:00000009:FFFFFFFF:Your R7 score always = 9
+:champbasj:00000000:8C8A:00000009:FFFFFFFF:Your R8 score always = 9
+:champbasj:00000000:8C8B:00000009:FFFFFFFF:Your R9 score always = 9
+:champbasj:00000001:8C83:00000009:FFFFFFFF:Your R1 score = 9 Now!
+:champbasj:00000001:8C84:00000009:FFFFFFFF:Your R2 score = 9 Now!
+:champbasj:00000001:8C85:00000009:FFFFFFFF:Your R3 score = 9 Now!
+:champbasj:00000001:8C86:00000009:FFFFFFFF:Your R4 score = 9 Now!
+:champbasj:00000001:8C87:00000009:FFFFFFFF:Your R5 score = 9 Now!
+:champbasj:00000001:8C88:00000009:FFFFFFFF:Your R6 score = 9 Now!
+:champbasj:00000001:8C89:00000009:FFFFFFFF:Your R7 score = 9 Now!
+:champbasj:00000001:8C8A:00000009:FFFFFFFF:Your R8 score = 9 Now!
+:champbasj:00000001:8C8B:00000009:FFFFFFFF:Your R9 score = 9 Now!
+:champbasj:00000101:8C83:00000079:FFFFFFFF:Select your R1 Score
+:champbasj:00000101:8C84:00000079:FFFFFFFF:Select your R2 Score
+:champbasj:00000101:8C85:00000079:FFFFFFFF:Select your R3 Score
+:champbasj:00000101:8C86:00000079:FFFFFFFF:Select your R4 Score
+:champbasj:00000101:8C87:00000079:FFFFFFFF:Select your R5 Score
+:champbasj:00000101:8C88:00000079:FFFFFFFF:Select your R6 Score
+:champbasj:00000101:8C89:00000079:FFFFFFFF:Select your R7 Score
+:champbasj:00000101:8C8A:00000079:FFFFFFFF:Select your R8 Score
+:champbasj:00000101:8C8B:00000079:FFFFFFFF:Select your R9 Score
+:champbasj:00000000:8C8D:00000000:FFFFFFFF:CPUs R1 score always = 0
+:champbasj:00000000:8C8E:00000000:FFFFFFFF:CPUs R2 score always = 0
+:champbasj:00000000:8C8F:00000000:FFFFFFFF:CPUs R3 score always = 0
+:champbasj:00000000:8C90:00000000:FFFFFFFF:CPUs R4 score always = 0
+:champbasj:00000000:8C91:00000000:FFFFFFFF:CPUs R5 score always = 0
+:champbasj:00000000:8C92:00000000:FFFFFFFF:CPUs R6 score always = 0
+:champbasj:00000000:8C93:00000000:FFFFFFFF:CPUs R7 score always = 0
+:champbasj:00000000:8C94:00000000:FFFFFFFF:CPUs R8 score always = 0
+:champbasj:00000000:8C95:00000000:FFFFFFFF:CPUs R9 score always = 0
+:champbasj:00000001:8C8D:00000000:FFFFFFFF:CPUs R1 score = 0 Now!
+:champbasj:00000001:8C8E:00000000:FFFFFFFF:CPUs R2 score = 0 Now!
+:champbasj:00000001:8C8F:00000000:FFFFFFFF:CPUs R3 score = 0 Now!
+:champbasj:00000001:8C90:00000000:FFFFFFFF:CPUs R4 score = 0 Now!
+:champbasj:00000001:8C91:00000000:FFFFFFFF:CPUs R5 score = 0 Now!
+:champbasj:00000001:8C92:00000000:FFFFFFFF:CPUs R6 score = 0 Now!
+:champbasj:00000001:8C93:00000000:FFFFFFFF:CPUs R7 score = 0 Now!
+:champbasj:00000001:8C94:00000000:FFFFFFFF:CPUs R8 score = 0 Now!
+:champbasj:00000001:8C95:00000000:FFFFFFFF:CPUs R9 score = 0 Now!
+:champbasj:00000101:8C8D:00000079:FFFFFFFF:Select CPUs R1 Score
+:champbasj:00000101:8C8E:00000079:FFFFFFFF:Select CPUs R2 Score
+:champbasj:00000101:8C8F:00000079:FFFFFFFF:Select CPUs R3 Score
+:champbasj:00000101:8C90:00000079:FFFFFFFF:Select CPUs R4 Score
+:champbasj:00000101:8C91:00000079:FFFFFFFF:Select CPUs R5 Score
+:champbasj:00000101:8C92:00000079:FFFFFFFF:Select CPUs R6 Score
+:champbasj:00000101:8C93:00000079:FFFFFFFF:Select CPUs R7 Score
+:champbasj:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
+:champbasj:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
 
-; [ Champion Baseball (Japan set 2) ]
-:champbja:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
-:champbja:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
-:champbja:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
-:champbja:00000000:8C97:00000000:FFFFFFFF:Infinite Outs
-:champbja:00000001:8C98:00000000:FFFFFFFF:Set Strikes to 0 Now!
-:champbja:00000001:8C98:00000003:FFFFFFFF:Set Strikes to 3 Now!
-:champbja:00000001:8C99:00000000:FFFFFFFF:Set Balls to 0 Now!
-:champbja:00000001:8C99:00000004:FFFFFFFF:Set Balls to 4 Now!
-:champbja:00000001:8C97:00000000:FFFFFFFF:Set Outs to 0 Now!
-:champbja:00000001:8C97:00000003:FFFFFFFF:Set Outs to 3 Now!
-:champbja:00000000:8C83:00000009:FFFFFFFF:Your R1 score always = 9
-:champbja:00000000:8C84:00000009:FFFFFFFF:Your R2 score always = 9
-:champbja:00000000:8C85:00000009:FFFFFFFF:Your R3 score always = 9
-:champbja:00000000:8C86:00000009:FFFFFFFF:Your R4 score always = 9
-:champbja:00000000:8C87:00000009:FFFFFFFF:Your R5 score always = 9
-:champbja:00000000:8C88:00000009:FFFFFFFF:Your R6 score always = 9
-:champbja:00000000:8C89:00000009:FFFFFFFF:Your R7 score always = 9
-:champbja:00000000:8C8A:00000009:FFFFFFFF:Your R8 score always = 9
-:champbja:00000000:8C8B:00000009:FFFFFFFF:Your R9 score always = 9
-:champbja:00000001:8C83:00000009:FFFFFFFF:Your R1 score = 9 Now!
-:champbja:00000001:8C84:00000009:FFFFFFFF:Your R2 score = 9 Now!
-:champbja:00000001:8C85:00000009:FFFFFFFF:Your R3 score = 9 Now!
-:champbja:00000001:8C86:00000009:FFFFFFFF:Your R4 score = 9 Now!
-:champbja:00000001:8C87:00000009:FFFFFFFF:Your R5 score = 9 Now!
-:champbja:00000001:8C88:00000009:FFFFFFFF:Your R6 score = 9 Now!
-:champbja:00000001:8C89:00000009:FFFFFFFF:Your R7 score = 9 Now!
-:champbja:00000001:8C8A:00000009:FFFFFFFF:Your R8 score = 9 Now!
-:champbja:00000001:8C8B:00000009:FFFFFFFF:Your R9 score = 9 Now!
-:champbja:00000101:8C83:00000079:FFFFFFFF:Select your R1 Score
-:champbja:00000101:8C84:00000079:FFFFFFFF:Select your R2 Score
-:champbja:00000101:8C85:00000079:FFFFFFFF:Select your R3 Score
-:champbja:00000101:8C86:00000079:FFFFFFFF:Select your R4 Score
-:champbja:00000101:8C87:00000079:FFFFFFFF:Select your R5 Score
-:champbja:00000101:8C88:00000079:FFFFFFFF:Select your R6 Score
-:champbja:00000101:8C89:00000079:FFFFFFFF:Select your R7 Score
-:champbja:00000101:8C8A:00000079:FFFFFFFF:Select your R8 Score
-:champbja:00000101:8C8B:00000079:FFFFFFFF:Select your R9 Score
-:champbja:00000000:8C8D:00000000:FFFFFFFF:CPUs R1 score always = 0
-:champbja:00000000:8C8E:00000000:FFFFFFFF:CPUs R2 score always = 0
-:champbja:00000000:8C8F:00000000:FFFFFFFF:CPUs R3 score always = 0
-:champbja:00000000:8C90:00000000:FFFFFFFF:CPUs R4 score always = 0
-:champbja:00000000:8C91:00000000:FFFFFFFF:CPUs R5 score always = 0
-:champbja:00000000:8C92:00000000:FFFFFFFF:CPUs R6 score always = 0
-:champbja:00000000:8C93:00000000:FFFFFFFF:CPUs R7 score always = 0
-:champbja:00000000:8C94:00000000:FFFFFFFF:CPUs R8 score always = 0
-:champbja:00000000:8C95:00000000:FFFFFFFF:CPUs R9 score always = 0
-:champbja:00000001:8C8D:00000000:FFFFFFFF:CPUs R1 score = 0 Now!
-:champbja:00000001:8C8E:00000000:FFFFFFFF:CPUs R2 score = 0 Now!
-:champbja:00000001:8C8F:00000000:FFFFFFFF:CPUs R3 score = 0 Now!
-:champbja:00000001:8C90:00000000:FFFFFFFF:CPUs R4 score = 0 Now!
-:champbja:00000001:8C91:00000000:FFFFFFFF:CPUs R5 score = 0 Now!
-:champbja:00000001:8C92:00000000:FFFFFFFF:CPUs R6 score = 0 Now!
-:champbja:00000001:8C93:00000000:FFFFFFFF:CPUs R7 score = 0 Now!
-:champbja:00000001:8C94:00000000:FFFFFFFF:CPUs R8 score = 0 Now!
-:champbja:00000001:8C95:00000000:FFFFFFFF:CPUs R9 score = 0 Now!
-:champbja:00000101:8C8D:00000079:FFFFFFFF:Select CPUs R1 Score
-:champbja:00000101:8C8E:00000079:FFFFFFFF:Select CPUs R2 Score
-:champbja:00000101:8C8F:00000079:FFFFFFFF:Select CPUs R3 Score
-:champbja:00000101:8C90:00000079:FFFFFFFF:Select CPUs R4 Score
-:champbja:00000101:8C91:00000079:FFFFFFFF:Select CPUs R5 Score
-:champbja:00000101:8C92:00000079:FFFFFFFF:Select CPUs R6 Score
-:champbja:00000101:8C93:00000079:FFFFFFFF:Select CPUs R7 Score
-:champbja:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
-:champbja:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
+; [ Champion Base Ball (Japan set 2) ]
+:champbasja:00000000:8C04:00000099:FFFFFFFF:Infinite Credits
+:champbasja:00000000:8C98:00000000:FFFFFFFF:Infinite Strikes
+:champbasja:00000000:8C99:00000000:FFFFFFFF:Infinite Balls
+:champbasja:00000000:8C97:00000000:FFFFFFFF:Infinite Outs
+:champbasja:00000001:8C98:00000000:FFFFFFFF:Set Strikes to 0 Now!
+:champbasja:00000001:8C98:00000003:FFFFFFFF:Set Strikes to 3 Now!
+:champbasja:00000001:8C99:00000000:FFFFFFFF:Set Balls to 0 Now!
+:champbasja:00000001:8C99:00000004:FFFFFFFF:Set Balls to 4 Now!
+:champbasja:00000001:8C97:00000000:FFFFFFFF:Set Outs to 0 Now!
+:champbasja:00000001:8C97:00000003:FFFFFFFF:Set Outs to 3 Now!
+:champbasja:00000000:8C83:00000009:FFFFFFFF:Your R1 score always = 9
+:champbasja:00000000:8C84:00000009:FFFFFFFF:Your R2 score always = 9
+:champbasja:00000000:8C85:00000009:FFFFFFFF:Your R3 score always = 9
+:champbasja:00000000:8C86:00000009:FFFFFFFF:Your R4 score always = 9
+:champbasja:00000000:8C87:00000009:FFFFFFFF:Your R5 score always = 9
+:champbasja:00000000:8C88:00000009:FFFFFFFF:Your R6 score always = 9
+:champbasja:00000000:8C89:00000009:FFFFFFFF:Your R7 score always = 9
+:champbasja:00000000:8C8A:00000009:FFFFFFFF:Your R8 score always = 9
+:champbasja:00000000:8C8B:00000009:FFFFFFFF:Your R9 score always = 9
+:champbasja:00000001:8C83:00000009:FFFFFFFF:Your R1 score = 9 Now!
+:champbasja:00000001:8C84:00000009:FFFFFFFF:Your R2 score = 9 Now!
+:champbasja:00000001:8C85:00000009:FFFFFFFF:Your R3 score = 9 Now!
+:champbasja:00000001:8C86:00000009:FFFFFFFF:Your R4 score = 9 Now!
+:champbasja:00000001:8C87:00000009:FFFFFFFF:Your R5 score = 9 Now!
+:champbasja:00000001:8C88:00000009:FFFFFFFF:Your R6 score = 9 Now!
+:champbasja:00000001:8C89:00000009:FFFFFFFF:Your R7 score = 9 Now!
+:champbasja:00000001:8C8A:00000009:FFFFFFFF:Your R8 score = 9 Now!
+:champbasja:00000001:8C8B:00000009:FFFFFFFF:Your R9 score = 9 Now!
+:champbasja:00000101:8C83:00000079:FFFFFFFF:Select your R1 Score
+:champbasja:00000101:8C84:00000079:FFFFFFFF:Select your R2 Score
+:champbasja:00000101:8C85:00000079:FFFFFFFF:Select your R3 Score
+:champbasja:00000101:8C86:00000079:FFFFFFFF:Select your R4 Score
+:champbasja:00000101:8C87:00000079:FFFFFFFF:Select your R5 Score
+:champbasja:00000101:8C88:00000079:FFFFFFFF:Select your R6 Score
+:champbasja:00000101:8C89:00000079:FFFFFFFF:Select your R7 Score
+:champbasja:00000101:8C8A:00000079:FFFFFFFF:Select your R8 Score
+:champbasja:00000101:8C8B:00000079:FFFFFFFF:Select your R9 Score
+:champbasja:00000000:8C8D:00000000:FFFFFFFF:CPUs R1 score always = 0
+:champbasja:00000000:8C8E:00000000:FFFFFFFF:CPUs R2 score always = 0
+:champbasja:00000000:8C8F:00000000:FFFFFFFF:CPUs R3 score always = 0
+:champbasja:00000000:8C90:00000000:FFFFFFFF:CPUs R4 score always = 0
+:champbasja:00000000:8C91:00000000:FFFFFFFF:CPUs R5 score always = 0
+:champbasja:00000000:8C92:00000000:FFFFFFFF:CPUs R6 score always = 0
+:champbasja:00000000:8C93:00000000:FFFFFFFF:CPUs R7 score always = 0
+:champbasja:00000000:8C94:00000000:FFFFFFFF:CPUs R8 score always = 0
+:champbasja:00000000:8C95:00000000:FFFFFFFF:CPUs R9 score always = 0
+:champbasja:00000001:8C8D:00000000:FFFFFFFF:CPUs R1 score = 0 Now!
+:champbasja:00000001:8C8E:00000000:FFFFFFFF:CPUs R2 score = 0 Now!
+:champbasja:00000001:8C8F:00000000:FFFFFFFF:CPUs R3 score = 0 Now!
+:champbasja:00000001:8C90:00000000:FFFFFFFF:CPUs R4 score = 0 Now!
+:champbasja:00000001:8C91:00000000:FFFFFFFF:CPUs R5 score = 0 Now!
+:champbasja:00000001:8C92:00000000:FFFFFFFF:CPUs R6 score = 0 Now!
+:champbasja:00000001:8C93:00000000:FFFFFFFF:CPUs R7 score = 0 Now!
+:champbasja:00000001:8C94:00000000:FFFFFFFF:CPUs R8 score = 0 Now!
+:champbasja:00000001:8C95:00000000:FFFFFFFF:CPUs R9 score = 0 Now!
+:champbasja:00000101:8C8D:00000079:FFFFFFFF:Select CPUs R1 Score
+:champbasja:00000101:8C8E:00000079:FFFFFFFF:Select CPUs R2 Score
+:champbasja:00000101:8C8F:00000079:FFFFFFFF:Select CPUs R3 Score
+:champbasja:00000101:8C90:00000079:FFFFFFFF:Select CPUs R4 Score
+:champbasja:00000101:8C91:00000079:FFFFFFFF:Select CPUs R5 Score
+:champbasja:00000101:8C92:00000079:FFFFFFFF:Select CPUs R6 Score
+:champbasja:00000101:8C93:00000079:FFFFFFFF:Select CPUs R7 Score
+:champbasja:00000101:8C94:00000079:FFFFFFFF:Select CPUs R8 Score
+:champbasja:00000101:8C95:00000079:FFFFFFFF:Select CPUs R9 Score
 
 ; [ Championship Bowling ]
 :champbwl:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -203587,7 +203587,7 @@
 ;cdiscon1~=csweetht
 ;cgangpzlj=cgangpzl
 ;cgraplop=cgraplop2
-;champb2a=champbas=champbb2=champbbj=champbja
+;champb2a=champbas=champbb2=champbasj=champbasja
 ;champwr=champwrj=champwru
 ;changes=changesa=looper
 ;chasehq=chasehqj
