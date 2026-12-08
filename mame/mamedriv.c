@@ -7525,8 +7525,8 @@ const game_driver * const drivers[] =
 
 	/* Dooyong games */
 	DRIVER( gundealr )	/* (c) 1990 Dooyong */
-	DRIVER( gundeala )	/* (c) 1990 Dooyong */
-	DRIVER( gundealt )	/* (c) 1990 Tecmo */
+	DRIVER( gundealra )	/* (c) 1990 Dooyong */
+	DRIVER( gundealrt )	/* (c) 1990 Tecmo */
 	DRIVER( yamyam )	/* (c) 1990 Dooyong */
 	DRIVER( wiseguy )	/* (c) 1990 Dooyong */
 	DRIVER( lastday )	/* (c) 1990 Dooyong */
