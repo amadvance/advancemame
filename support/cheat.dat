@@ -62839,35 +62839,29 @@
 :gsword2:00000001:9871:0000000E:FFFFFFFF:Go to Roman 6 Next
 :gsword2:00000001:9871:0000000E:FFFFFFFF:Go to Roman 7/End Next
 
-; [ Trivia (Version 1.02B) ]
-:gt102b:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt102b:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt102b:00000060:4088:00000009:FFFFFFFF:Infinite Time
-:gt102b:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
+; [ Trivia (Questions Series 3) ]
+:gtsers3:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
+:gtsers3:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
+:gtsers3:00000060:4088:00000009:FFFFFFFF:Infinite Time
+:gtsers3:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
 
-; [ Trivia (Version 1.02C) ]
-:gt102c:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt102c:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt102c:00000060:4088:00000009:FFFFFFFF:Infinite Time
-:gt102c:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
+; [ Trivia (Questions Series 4) ]
+:gtsers4:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
+:gtsers4:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
+:gtsers4:00000060:4088:00000009:FFFFFFFF:Infinite Time
+:gtsers4:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
 
-; [ Trivia (Version 1.02C Alt questions 1) ]
-:gt102c1:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt102c1:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt102c1:00000060:4088:00000009:FFFFFFFF:Infinite Time
-:gt102c1:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
+; [ Trivia (Alt revision questions set 1) ]
+:gtsersa:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
+:gtsersa:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
+:gtsersa:00000060:4088:00000009:FFFFFFFF:Infinite Time
+:gtsersa:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
 
-; [ Trivia (Version 1.02C Alt questions 2) ]
-:gt102c2:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt102c2:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt102c2:00000060:4088:00000009:FFFFFFFF:Infinite Time
-:gt102c2:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
-
-; [ Trivia (Version 1.02C Alt questions 3) ]
-:gt102c3:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
-:gt102c3:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
-:gt102c3:00000060:4088:00000009:FFFFFFFF:Infinite Time
-:gt102c3:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
+; [ Trivia (Alt revision questions set 2) ]
+:gtsersb:00000000:4045:0000000E:FFFFFFFF:Infinite Credits
+:gtsersb:00010000:4046:00000027:FFFFFFFF:Infinite Credits (2/2)
+:gtsersb:00000060:4088:00000009:FFFFFFFF:Infinite Time
+:gtsersb:000000E6:4081:30000000:FFFFFFFF:Display the Correct Answer:Correct Answer (Note '4' is actually '3')
 
 ; [ Trivia (Version 1.03) ]
 :gt103:00000000:4012:000000FE:FFFFFFFF:Infinite Credits
@@ -203895,7 +203889,7 @@
 ;gseeker=gseekerj=gseekeru
 ;gslgr94u~gslugrsj
 ;gsword=gsword2
-;gt102b=gt102c=gt102c1=gt102c2=gt102c3=sextriv1=sextriv2~=(gt103a=gt103a1=gt103a2=gt103a3=gt103aa=gt103ab=gt103asx)~gt103~gt507uk
+;gtsers3=gtsers4=gtsersa=gtsersb=sextriv1=sextriv2~=(gt103a=gt103a1=gtsers11=gtsers10=gt103aa=gt103ab=gt103asx)~gt103~gt507uk
 ;gt2k=gt2ks100=gtclassc=gtclasscp=gtclasscs~gt2kt500~gt3d~(gt3dl191=gt3dl192)~gt3ds192~gt3dt211~gt3dt231~gt3dv14~gt3dv15~(gt3dv16=gt3dv17=gt3dv18)~(gt97=gt97v122=gt98=gt98s100=gt98v100)~(gt97s121=gt97v120=gt97v121)~gt97t240~gt98t303~(gt99=gt99s100)~gt99t400~gtroyal~gtsupreme
 ;gtg~=(gtg2=gtg2t)~=gtg2j~=gtgt10
 ;gticlub=gticlubj  (unchecked relationship)

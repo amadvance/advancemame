@@ -8324,11 +8324,12 @@ const game_driver * const drivers[] =
 	DRIVER( gepoker1 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gepoker2 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gepoker3 )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gt102c )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gt102b )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gt102c1 )	/* (c) 1985 Greyhound Electronics */
-	DRIVER( gt102c2 )	/* (c) 1985 Greyhound Electronics */
-	DRIVER( gt102c3 )	/* (c) 1985 Greyhound Electronics */
+	DRIVER( gtsers1 )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsers4 )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsers3 )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsers2 )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsersa )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsersb )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( sextriv1 )	/* (c) 1985 Kinky Kit and Game Co. */
 	DRIVER( sextriv2 )	/* (c) 1985 Kinky Kit and Game Co. */
 	DRIVER( dribling )	/* (c) 1983 Model Racing */
