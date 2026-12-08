@@ -136970,62 +136970,62 @@
 :policetr13b:00100000:00018DA6:0000270F:FFFFFFFF:Infinite Ammo PL2
 :policetr13b:00100000:000177E2:0000270F:FFFFFFFF:Always 9999 Score PL2
 
-; [ Gouketsuji Ichizoku Saikyou Densetsu (Japan) ]
-:plegendj:00100000:40FE48:00009999:FFFFFFFF:Infinite Credits
-:plegendj:00110000:40FF90:00006363:FFFFFFFF:Infinite Credits (2/2)
-:plegendj:00000000:40034C:00000099:FFFFFFFF:Infinite Time
-:plegendj:00000001:40034C:00000000:FFFFFFFF:Finish this Round Now!
-:plegendj:20800000:04E5B5:00000002:FFFFFFFF:Selectable Ninja-Boy as Leader
-:plegendj:00000001:400340:00000007:FFFFFFFF:Set Next Stage as VS. Chuck
-:plegendj:00000000:4007A1:000000E0:FFFFFFFF:Infinite Energy PL1
-:plegendj:00000001:4007A1:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:plegendj:00000000:4007A7:00000040:00000040:Infinite Power PL1
-:plegendj:00010000:4007C5:00000080:FFFFFFFF:Infinite Power PL1 (2/2)
-:plegendj:00000000:4007A7:00000000:00000040:Always No Power PL1:Don't have this cheat enabled on the Character Selection Screen or the game will crash
-:plegendj:00010000:4007C5:00000080:FFFFFFFF:Always No Power PL1 (2/2)
-:plegendj:20B00000:02FD70:4EF9001D:FFFFFFFF:Invincibility (TEST) PL1:You can't use this cheat with Invincibility (TEST) PL2 active at the same time. This cheat hasn't been fully tested, report any problems on the cheat forums
-:plegendj:20910000:02FD74:000049A8:FFFFFFFF:Invincibility (TEST) PL1 (2/8):1st & 2nd = jmp $1d49a8.l
-:plegendj:20B10000:1D49A8:0C29000B:FFFFFFFF:Invincibility (TEST) PL1 (3/8):cmpi.b #$0B, ($1a,A1)
-:plegendj:20B10000:1D49AC:001C670E:FFFFFFFF:Invincibility (TEST) PL1 (4/8):beq $1d49be
-:plegendj:20B10000:1D49B0:11450066:FFFFFFFF:Invincibility (TEST) PL1 (5/8):move.b D5, ($66,A0)
-:plegendj:20B10000:1D49B4:11440071:FFFFFFFF:Invincibility (TEST) PL1 (6/8):move.b D4, ($71,A0)
-:plegendj:20B10000:1D49B8:4EF90002:FFFFFFFF:Invincibility (TEST) PL1 (7/8):jmp $02fd78
-:plegendj:20B10000:1D49BC:FD784E75:FFFFFFFF:Invincibility (TEST) PL1 (8/8):ret
-:plegendj:00000001:40E550:00000040:00000040:Unlock Chuck PL1:Set on character selection screen
-:plegendj:00000000:40FE03:00000000:00000010:Rapid Fire - Weak Punch PL1
-:plegendj:00000000:40FE03:00000000:00000040:Rapid Fire - Strong Punch PL1
-:plegendj:00000000:40FE03:00000000:00000020:Rapid Fire - Weak Kick PL1
-:plegendj:00000000:40FE03:00000000:00000080:Rapid Fire - Strong Kick PL1
-:plegendj:00000000:400BA1:000000E0:FFFFFFFF:Infinite Energy PL2
-:plegendj:00000001:400BA1:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:plegendj:00000000:400BA7:00000040:00000040:Infinite Power PL2
-:plegendj:00010000:400BC5:00000080:FFFFFFFF:Infinite Power PL2 (2/2)
-:plegendj:00000000:400BA7:00000000:00000040:Always No Power PL2
-:plegendj:00010000:400BC5:00000080:FFFFFFFF:Always No Power PL2 (2/2)
-:plegendj:20B00000:02FD70:4EF9001D:FFFFFFFF:Invincibility (TEST) PL2:You can't use this cheat with Invincibility (TEST) PL1 active at the same time. This cheat hasn't been fully tested, report any problems on the cheat forums
-:plegendj:20910000:02FD74:000049A8:FFFFFFFF:Invincibility (TEST) PL2 (2/8):1st & 2nd = jmp $1d49a8.l
-:plegendj:20B10000:1D49A8:0C290007:FFFFFFFF:Invincibility (TEST) PL2 (3/8):cmpi.b #$07, ($1a,A1)
-:plegendj:20B10000:1D49AC:001C670E:FFFFFFFF:Invincibility (TEST) PL2 (4/8):beq $1d49be
-:plegendj:20B10000:1D49B0:11450066:FFFFFFFF:Invincibility (TEST) PL2 (5/8):move.b D5, ($66,A0)
-:plegendj:20B10000:1D49B4:11440071:FFFFFFFF:Invincibility (TEST) PL2 (6/8):move.b D4, ($71,A0)
-:plegendj:20B10000:1D49B8:4EF90002:FFFFFFFF:Invincibility (TEST) PL2 (7/8):jmp $02fd78
-:plegendj:20B10000:1D49BC:FD784E75:FFFFFFFF:Invincibility (TEST) PL2 (8/8):ret
-:plegendj:00000001:40E560:00000040:00000040:Unlock Chuck PL2:Set on character selection screen
-:plegendj:00000000:40FE13:00000000:00000010:Rapid Fire - Weak Punch PL2
-:plegendj:00000000:40FE13:00000000:00000040:Rapid Fire - Strong Punch PL2
-:plegendj:00000000:40FE13:00000000:00000020:Rapid Fire - Weak Kick PL2
-:plegendj:00000000:40FE13:00000000:00000080:Rapid Fire - Strong Kick PL2
-:plegendj:60000000:000000:00000000:00000000:[ Set Debug Mode then push Service Mode Button. ]
-:plegendj:60000000:000000:00000000:00000000:[ You can use this mode to play around with the ]
-:plegendj:60000000:000000:00000000:00000000:[ sounds. And you will get debug items like No  ]
-:plegendj:60000000:000000:00000000:00000000:[ Hit, but the setting will be cleared if you   ]
-:plegendj:60000000:000000:00000000:00000000:[ you use the reset or service mode button to   ]
-:plegendj:60000000:000000:00000000:00000000:[ exit this mode. You must exit the debug mode  ]
-:plegendj:60000000:000000:00000000:00000000:[ by pushing both Start Buttons to enable the   ]
-:plegendj:60000000:000000:00000000:00000000:[ debug setting.                                ]
-:plegendj:00000000:40FF09:0000000B:FFFFFFFF:Unlock Debug Mode:You will be able to hear a music in this mode.Sound Code_H is a bank and Sound Code_L is a code. Button 1 is code+1, Button 2 is code-1.Music - Set a code for H as 0x01 then select L. SFX or Voice - Set a code for H as 0x03 - 0x06 then select L.
+; [ Gouketsuji Gaiden - Saikyou Densetsu (Japan, Ver. 95.06.20) ]
+:plegendsj:00100000:40FE48:00009999:FFFFFFFF:Infinite Credits
+:plegendsj:00110000:40FF90:00006363:FFFFFFFF:Infinite Credits (2/2)
+:plegendsj:00000000:40034C:00000099:FFFFFFFF:Infinite Time
+:plegendsj:00000001:40034C:00000000:FFFFFFFF:Finish this Round Now!
+:plegendsj:20800000:04E5B5:00000002:FFFFFFFF:Selectable Ninja-Boy as Leader
+:plegendsj:00000001:400340:00000007:FFFFFFFF:Set Next Stage as VS. Chuck
+:plegendsj:00000000:4007A1:000000E0:FFFFFFFF:Infinite Energy PL1
+:plegendsj:00000001:4007A1:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:plegendsj:00000000:4007A7:00000040:00000040:Infinite Power PL1
+:plegendsj:00010000:4007C5:00000080:FFFFFFFF:Infinite Power PL1 (2/2)
+:plegendsj:00000000:4007A7:00000000:00000040:Always No Power PL1:Don't have this cheat enabled on the Character Selection Screen or the game will crash
+:plegendsj:00010000:4007C5:00000080:FFFFFFFF:Always No Power PL1 (2/2)
+:plegendsj:20B00000:02FD70:4EF9001D:FFFFFFFF:Invincibility (TEST) PL1:You can't use this cheat with Invincibility (TEST) PL2 active at the same time. This cheat hasn't been fully tested, report any problems on the cheat forums
+:plegendsj:20910000:02FD74:000049A8:FFFFFFFF:Invincibility (TEST) PL1 (2/8):1st & 2nd = jmp $1d49a8.l
+:plegendsj:20B10000:1D49A8:0C29000B:FFFFFFFF:Invincibility (TEST) PL1 (3/8):cmpi.b #$0B, ($1a,A1)
+:plegendsj:20B10000:1D49AC:001C670E:FFFFFFFF:Invincibility (TEST) PL1 (4/8):beq $1d49be
+:plegendsj:20B10000:1D49B0:11450066:FFFFFFFF:Invincibility (TEST) PL1 (5/8):move.b D5, ($66,A0)
+:plegendsj:20B10000:1D49B4:11440071:FFFFFFFF:Invincibility (TEST) PL1 (6/8):move.b D4, ($71,A0)
+:plegendsj:20B10000:1D49B8:4EF90002:FFFFFFFF:Invincibility (TEST) PL1 (7/8):jmp $02fd78
+:plegendsj:20B10000:1D49BC:FD784E75:FFFFFFFF:Invincibility (TEST) PL1 (8/8):ret
+:plegendsj:00000001:40E550:00000040:00000040:Unlock Chuck PL1:Set on character selection screen
+:plegendsj:00000000:40FE03:00000000:00000010:Rapid Fire - Weak Punch PL1
+:plegendsj:00000000:40FE03:00000000:00000040:Rapid Fire - Strong Punch PL1
+:plegendsj:00000000:40FE03:00000000:00000020:Rapid Fire - Weak Kick PL1
+:plegendsj:00000000:40FE03:00000000:00000080:Rapid Fire - Strong Kick PL1
+:plegendsj:00000000:400BA1:000000E0:FFFFFFFF:Infinite Energy PL2
+:plegendsj:00000001:400BA1:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:plegendsj:00000000:400BA7:00000040:00000040:Infinite Power PL2
+:plegendsj:00010000:400BC5:00000080:FFFFFFFF:Infinite Power PL2 (2/2)
+:plegendsj:00000000:400BA7:00000000:00000040:Always No Power PL2
+:plegendsj:00010000:400BC5:00000080:FFFFFFFF:Always No Power PL2 (2/2)
+:plegendsj:20B00000:02FD70:4EF9001D:FFFFFFFF:Invincibility (TEST) PL2:You can't use this cheat with Invincibility (TEST) PL1 active at the same time. This cheat hasn't been fully tested, report any problems on the cheat forums
+:plegendsj:20910000:02FD74:000049A8:FFFFFFFF:Invincibility (TEST) PL2 (2/8):1st & 2nd = jmp $1d49a8.l
+:plegendsj:20B10000:1D49A8:0C290007:FFFFFFFF:Invincibility (TEST) PL2 (3/8):cmpi.b #$07, ($1a,A1)
+:plegendsj:20B10000:1D49AC:001C670E:FFFFFFFF:Invincibility (TEST) PL2 (4/8):beq $1d49be
+:plegendsj:20B10000:1D49B0:11450066:FFFFFFFF:Invincibility (TEST) PL2 (5/8):move.b D5, ($66,A0)
+:plegendsj:20B10000:1D49B4:11440071:FFFFFFFF:Invincibility (TEST) PL2 (6/8):move.b D4, ($71,A0)
+:plegendsj:20B10000:1D49B8:4EF90002:FFFFFFFF:Invincibility (TEST) PL2 (7/8):jmp $02fd78
+:plegendsj:20B10000:1D49BC:FD784E75:FFFFFFFF:Invincibility (TEST) PL2 (8/8):ret
+:plegendsj:00000001:40E560:00000040:00000040:Unlock Chuck PL2:Set on character selection screen
+:plegendsj:00000000:40FE13:00000000:00000010:Rapid Fire - Weak Punch PL2
+:plegendsj:00000000:40FE13:00000000:00000040:Rapid Fire - Strong Punch PL2
+:plegendsj:00000000:40FE13:00000000:00000020:Rapid Fire - Weak Kick PL2
+:plegendsj:00000000:40FE13:00000000:00000080:Rapid Fire - Strong Kick PL2
+:plegendsj:60000000:000000:00000000:00000000:[ Set Debug Mode then push Service Mode Button. ]
+:plegendsj:60000000:000000:00000000:00000000:[ You can use this mode to play around with the ]
+:plegendsj:60000000:000000:00000000:00000000:[ sounds. And you will get debug items like No  ]
+:plegendsj:60000000:000000:00000000:00000000:[ Hit, but the setting will be cleared if you   ]
+:plegendsj:60000000:000000:00000000:00000000:[ you use the reset or service mode button to   ]
+:plegendsj:60000000:000000:00000000:00000000:[ exit this mode. You must exit the debug mode  ]
+:plegendsj:60000000:000000:00000000:00000000:[ by pushing both Start Buttons to enable the   ]
+:plegendsj:60000000:000000:00000000:00000000:[ debug setting.                                ]
+:plegendsj:00000000:40FF09:0000000B:FFFFFFFF:Unlock Debug Mode:You will be able to hear a music in this mode.Sound Code_H is a bank and Sound Code_L is a code. Button 1 is code+1, Button 2 is code-1.Music - Set a code for H as 0x01 then select L. SFX or Voice - Set a code for H as 0x03 - 0x06 then select L.
 
-; [ Power Instinct Legends (USA) ]
+; [ Gogetsuji Legends (US, Ver. 95.06.20) ]
 :plegends:00100000:40FE48:00009999:FFFFFFFF:Infinite Credits
 :plegends:00110000:40FF90:00006363:FFFFFFFF:Infinite Credits (2/2)
 :plegends:00000000:40034C:00000099:FFFFFFFF:Infinite Time
@@ -204232,7 +204232,7 @@
 ;pktgaldxb=pktgaldxj=pktgaldx
 ;pkunwar=pkunwarj
 ;policetr13b=policetr11=policetr
-;plegendj=plegends
+;plegendsj=plegends
 ;plottingu=plotting=plottinga
 ;plsmaswd=stargld2
 ;pltkids=pltkidsa  (unchecked relationship)
