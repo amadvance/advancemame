@@ -78304,7 +78304,7 @@ Sega Dreamcast (1999)
 $end
 
 
-$info=getstarb,getstarj,
+$info=getstarb2,getstarj,
 $bio
 
 Get Star (c) 1986 Taito.

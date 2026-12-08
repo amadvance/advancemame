@@ -2234,7 +2234,7 @@ const game_driver * const drivers[] =
 	DRIVER( alcon )		/* TP-??? */
 	DRIVER( grdian )	/* A68 (c) 1986 Taito Corporation */
 	DRIVER( getstarj )	/* A68 (c) 1986 Taito Corporation */
-	DRIVER( getstarb )	/* GX-006 bootleg but (c) 1986 Taito Corporation */
+	DRIVER( getstarb2 )	/* GX-006 bootleg but (c) 1986 Taito Corporation */
 	DRIVER( gtstarba )	/* GX-006 bootleg but (c) 1986 Taito Corporation */
 	DRIVER( mjsister )	/* (c) 1986 Toaplan */
 
