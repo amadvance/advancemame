@@ -190340,72 +190340,72 @@
 :vcop2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :vcop2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Vendetta (World 2 Players ver. W) ]
-:vendet2p:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
-:vendet2p:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
-:vendet2p:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
-:vendet2p:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
-:vendet2p:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
-:vendet2p:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
-:vendet2p:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
-:vendet2p:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
-:vendet2p:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
-:vendet2p:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
-:vendet2p:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
-:vendet2p:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
-:vendet2p:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
-:vendet2p:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
-:vendet2p:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
-:vendet2p:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
-:vendet2p:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
+; [ Vendetta (World, 2 Players, ver. W) ]
+:vendetta2pw:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
+:vendetta2pw:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
+:vendetta2pw:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
+:vendetta2pw:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
+:vendetta2pw:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
+:vendetta2pw:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
+:vendetta2pw:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
+:vendetta2pw:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
+:vendetta2pw:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
+:vendetta2pw:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
+:vendetta2pw:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
+:vendetta2pw:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
+:vendetta2pw:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
+:vendetta2pw:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
+:vendetta2pw:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
+:vendetta2pw:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
+:vendetta2pw:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
 
-; [ Vendetta (World 4 Players ver. R) ]
-:vendetao:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
-:vendetao:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
-:vendetao:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
-:vendetao:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
-:vendetao:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
-:vendetao:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
-:vendetao:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
-:vendetao:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
-:vendetao:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
-:vendetao:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
-:vendetao:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
-:vendetao:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
-:vendetao:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
-:vendetao:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
-:vendetao:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
-:vendetao:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
-:vendetao:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
-:vendetao:00000000:3DC0:00000063:FFFFFFFF:Infinite Lives PL3
-:vendetao:00000000:3DC1:00000010:FFFFFFFF:Infinite Energy PL3
-:vendetao:00000000:2EC0:00000000:00000040:Invincibility 'ON' PL3
-:vendetao:00000001:2EC0:00000040:00000040:Invincibility 'OFF' PL3
-:vendetao:00000000:3E20:00000063:FFFFFFFF:Infinite Lives PL4
-:vendetao:00000000:3E21:00000010:FFFFFFFF:Infinite Energy PL4
-:vendetao:00000000:2F20:00000000:00000040:Invincibility 'ON' PL4
-:vendetao:00000001:2F20:00000040:00000040:Invincibility 'OFF' PL4
+; [ Vendetta (US, 4 Players, ver. R) ]
+:vendettar:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
+:vendettar:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
+:vendettar:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
+:vendettar:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
+:vendettar:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
+:vendettar:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
+:vendettar:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
+:vendettar:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
+:vendettar:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
+:vendettar:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
+:vendettar:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
+:vendettar:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
+:vendettar:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
+:vendettar:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
+:vendettar:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
+:vendettar:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
+:vendettar:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
+:vendettar:00000000:3DC0:00000063:FFFFFFFF:Infinite Lives PL3
+:vendettar:00000000:3DC1:00000010:FFFFFFFF:Infinite Energy PL3
+:vendettar:00000000:2EC0:00000000:00000040:Invincibility 'ON' PL3
+:vendettar:00000001:2EC0:00000040:00000040:Invincibility 'OFF' PL3
+:vendettar:00000000:3E20:00000063:FFFFFFFF:Infinite Lives PL4
+:vendettar:00000000:3E21:00000010:FFFFFFFF:Infinite Energy PL4
+:vendettar:00000000:2F20:00000000:00000040:Invincibility 'ON' PL4
+:vendettar:00000001:2F20:00000040:00000040:Invincibility 'OFF' PL4
 
-; [ Vendetta (Asia 2 Players ver. U) ]
-:vendetas:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
-:vendetas:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
-:vendetas:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
-:vendetas:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
-:vendetas:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
-:vendetas:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
-:vendetas:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
-:vendetas:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
-:vendetas:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
-:vendetas:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
-:vendetas:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
-:vendetas:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
-:vendetas:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
-:vendetas:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
-:vendetas:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
-:vendetas:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
-:vendetas:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
+; [ Vendetta (Asia, 2 Players, ver. U) ]
+:vendetta2pu:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
+:vendetta2pu:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
+:vendetta2pu:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
+:vendetta2pu:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
+:vendetta2pu:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
+:vendetta2pu:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
+:vendetta2pu:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
+:vendetta2pu:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
+:vendetta2pu:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
+:vendetta2pu:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
+:vendetta2pu:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
+:vendetta2pu:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
+:vendetta2pu:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
+:vendetta2pu:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
+:vendetta2pu:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
+:vendetta2pu:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
+:vendetta2pu:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
 
-; [ Vendetta (World 4 Players ver. T) ]
+; [ Vendetta (World, 4 Players, ver. T) ]
 :vendetta:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
 :vendetta:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
 :vendetta:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
@@ -190432,43 +190432,43 @@
 :vendetta:00000000:2F20:00000000:00000040:Invincibility 'ON' PL4
 :vendetta:00000001:2F20:00000040:00000040:Invincibility 'OFF' PL4
 
-; [ Crime Fighters 2 (Japan 2 Players ver. P) ]
-:vendettj:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
-:vendettj:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
-:vendettj:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
-:vendettj:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
-:vendettj:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
-:vendettj:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
-:vendettj:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
-:vendettj:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
-:vendettj:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
-:vendettj:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
-:vendettj:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
-:vendettj:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
-:vendettj:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
-:vendettj:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
-:vendettj:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
-:vendettj:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
-:vendettj:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
+; [ Crime Fighters 2 (Japan, 2 Players, ver. P) ]
+:vendetta2pp:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
+:vendetta2pp:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
+:vendetta2pp:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
+:vendetta2pp:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
+:vendetta2pp:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
+:vendetta2pp:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
+:vendetta2pp:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
+:vendetta2pp:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
+:vendetta2pp:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
+:vendetta2pp:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
+:vendetta2pp:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
+:vendetta2pp:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
+:vendetta2pp:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
+:vendetta2pp:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
+:vendetta2pp:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
+:vendetta2pp:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
+:vendetta2pp:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
 
-; [ Vendetta (Asia 2 Players ver. D) ]
-:vendtaso:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
-:vendtaso:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
-:vendtaso:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
-:vendtaso:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
-:vendtaso:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
-:vendtaso:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
-:vendtaso:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
-:vendtaso:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
-:vendtaso:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
-:vendtaso:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
-:vendtaso:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
-:vendtaso:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
-:vendtaso:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
-:vendtaso:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
-:vendtaso:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
-:vendtaso:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
-:vendtaso:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
+; [ Vendetta (Asia, 2 Players, ver. D) ]
+:vendetta2pd:00000001:3227:00000000:FFFFFFFF:One Hit to kill Boss Now!
+:vendetta2pd:00000000:3287:00000006:FFFFFFFF:Infinite Weapon
+:vendetta2pd:00010000:32E7:00000006:FFFFFFFF:Infinite Weapon (2/8)
+:vendetta2pd:00010000:3347:00000006:FFFFFFFF:Infinite Weapon (3/8)
+:vendetta2pd:00010000:33A7:00000006:FFFFFFFF:Infinite Weapon (4/8)
+:vendetta2pd:00010000:3407:00000006:FFFFFFFF:Infinite Weapon (5/8)
+:vendetta2pd:00010000:3467:00000006:FFFFFFFF:Infinite Weapon (6/8)
+:vendetta2pd:00010000:35E7:00000006:FFFFFFFF:Infinite Weapon (7/8)
+:vendetta2pd:00010000:3887:00000006:FFFFFFFF:Infinite Weapon (8/8)
+:vendetta2pd:00000000:3D00:00000063:FFFFFFFF:Infinite Lives PL1
+:vendetta2pd:00000000:3D01:00000010:FFFFFFFF:Infinite Energy PL1
+:vendetta2pd:00000000:2E00:00000000:00000040:Invincibility 'ON' PL1
+:vendetta2pd:00000001:2E00:00000040:00000040:Invincibility 'OFF' PL1
+:vendetta2pd:00000000:3D60:00000063:FFFFFFFF:Infinite Lives PL2
+:vendetta2pd:00000000:3D61:00000010:FFFFFFFF:Infinite Energy PL2
+:vendetta2pd:00000000:2E60:00000000:00000040:Invincibility 'ON' PL2
+:vendetta2pd:00000001:2E60:00000040:00000040:Invincibility 'OFF' PL2
 
 ; [ Venture (version 5 set 1) ]
 :venture:20B00000:86F0:21B100A0:FFFFFFFF:Invincibility
@@ -204574,7 +204574,7 @@
 ;vastar=vastar2
 ;vball=vballb~=vball2pj
 ;vbowl=vbowlj     (unchecked relationship)
-;vendet2p=vendetas=vendettj=vendtaso~=(vendetao=vendett2=vendetta)
+;vendetta2pw=vendetta2pu=vendetta2pp=vendetta2pd~=(vendetao=vendett2=vendetta)
 ;venture=venture2=venture4
 ;vf2=vf2b=vf2o
 ;vf3~vf3tb    (unchecked relationship)
