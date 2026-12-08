@@ -4807,6 +4807,7 @@ const game_driver * const drivers[] =
 				/* MBP ?? */
 				/* MBQ ?? */
 	DRIVER( tattass )	/* prototype (c) 1994 Data East Pinball (US) */
+	DRIVER( tattasso )	/* prototype (c) 1994 Data East Pinball (US) */
 	DRIVER( tattassa )	/* prototype (c) 1994 Data East Pinball (Asia) */
 	DRIVER( charlien )	/* MBR (c) 1994 Mitchell */
 				/* MBS ?? */

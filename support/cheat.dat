@@ -181207,7 +181207,7 @@
 :tattack:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :tattack:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Tattoo Assassins (US Prototype) ]
+; [ Tattoo Assassins (US prototype, Mar 14 1995) ]
 :tattass:00000000:104924:00000063:FFFFFFFF:Infinite Time
 :tattass:00000001:104924:00000000:FFFFFFFF:Finish this Round Now!
 :tattass:00000000:102510:00000080:FFFFFFFF:Infinite Energy PL1
@@ -204741,7 +204741,7 @@
 ;tank8=tank8a=tank8b=tank8c=tank8d (tank8a tank8b & tank8d are untested)
 ;tankfrce=tankfrcj
 ;taotaida~taotaido
-;tattass=tattassa
+;tattass=tattasso=tattassa
 ;tazmani2=tazmania=tazzmang
 ;tbowl=tbowlj
 ;tceptor=tceptor2
