@@ -5388,6 +5388,10 @@
 :sbagmans:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
 :sbagmans:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
 
+; [ Scud Hammer (ver 1.4) ]
+:scudhamm:00000000:FC85B:00000009:FFFFFFFF:Infinite Credits
+:scudhamm:00000000:FD369:000000B5:FFFFFFFF:Infinite Time:This ensures that you have hit the character when you win a round
+
 ; [ Street Fighter (US, set 1) ]
 :sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
 :sf:00000000:FFC66B:00000000:FFFFFFFF:Always have No Energy CPU
@@ -148366,10 +148370,6 @@
 :scudau:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :scudau:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :scudau:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Scud Hammer ]
-:scudhamm:00000000:FC85B:00000009:FFFFFFFF:Infinite Credits
-:scudhamm:00000000:FD369:000000B5:FFFFFFFF:Infinite Time:This ensures that you have hit the character when you win a round
 
 ; [ Scud Race Plus ]
 :scudplus:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
