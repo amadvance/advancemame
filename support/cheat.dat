@@ -8328,17 +8328,17 @@
 :nibblera:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
 :nibblera:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
 
-; [ Nibbler (set 3) ]
-:nibblerb:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
-:nibblerb:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
-:nibblerb:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
-:nibblerb:60000000:0000:00000000:00000000:[during play and you must   ]
-:nibblerb:60000000:0000:00000000:00000000:[disable Invincibility with ]
-:nibblerb:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
-:nibblerb:00000000:00FC:00000000:FFFFFFFF:Invincibility
-:nibblerb:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
-:nibblerb:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
-:nibblerb:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
+; [ Nibbler (rev 8) ]
+:nibbler8:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
+:nibbler8:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
+:nibbler8:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
+:nibbler8:60000000:0000:00000000:00000000:[during play and you must   ]
+:nibbler8:60000000:0000:00000000:00000000:[disable Invincibility with ]
+:nibbler8:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
+:nibbler8:00000000:00FC:00000000:FFFFFFFF:Invincibility
+:nibbler8:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
+:nibbler8:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
+:nibbler8:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
 
 ; [ Nibbler (Olympia) ]
 :nibblero:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
@@ -11069,21 +11069,6 @@
 :royalcrde:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :royalcrde:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :royalcrde:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ River Patrol (Orca) ]
-:rpatrolo:000000A2:801B:000000FF:FFFFFFFF:Infinite Water
-:rpatrolo:00000001:8116:00000000:FFFFFFFF:Finish Round Now!
-:rpatrolo:20800000:1122:0000009E:FFFFFFFF:Invincibility - Player
-:rpatrolo:20810000:34F9:00000018:FFFFFFFF:Invincibility - Player (2/5):1st = Side Wall (set -> res), 2nd = Alligator
-:rpatrolo:20810000:3C5A:000000C9:FFFFFFFF:Invincibility - Player (3/5):Scenery
-:rpatrolo:20810000:434C:000000C9:FFFFFFFF:Invincibility - Player (4/5):Log
-:rpatrolo:20810000:46F9:00000018:FFFFFFFF:Invincibility - Player (5/5):Whirlpool
-:rpatrolo:20800000:4584:00000018:FFFFFFFF:Invincibility - Drowing Man
-:rpatrolo:00000000:8019:00000009:FFFFFFFF:Infinite Lives PL1
-:rpatrolo:00000000:801A:00000009:FFFFFFFF:Infinite Lives PL2
-:rpatrolo:20900000:02D5:000002E2:FFFFFFFF:Skip RAM/ROM Check
-:rpatrolo:20910000:02E6:000002F2:FFFFFFFF:Skip RAM/ROM Check (2/3):1st & 2nd = RAM Check
-:rpatrolo:20910000:03D0:00001F18:FFFFFFFF:Skip RAM/ROM Check (3/3):ROM Check
 
 ; [ Road Riot's Revenge (prototype, Sep 06, 1994) ]
 :rrreveng:00000000:FFCE5B:00000063:FFFFFFFF:Infinite Shields
@@ -22099,16 +22084,16 @@
 :bagmans:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
 :bagmans:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
 
-; [ Bagman (Stern set 2) ]
-:bagmans2:00000000:6000:00000090:FFFFFFFF:Infinite Credits
-:bagmans2:00000000:6056:00000005:FFFFFFFF:Infinite Lives
-:bagmans2:00000000:61E8:00000099:FFFFFFFF:Infinite Time
-:bagmans2:00000000:6025:00000000:FFFFFFFF:Invincibility
-:bagmans2:00010000:6029:00000001:FFFFFFFF:Invincibility (2/3)
-:bagmans2:00010000:604E:00000000:FFFFFFFF:Invincibility (3/3)
-:bagmans2:00000001:61E8:00000000:FFFFFFFF:Game Over Now!
-:bagmans2:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
-:bagmans2:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
+; [ Bagman (Stern Electronics, revision A4) ]
+:bagmans4:00000000:6000:00000090:FFFFFFFF:Infinite Credits
+:bagmans4:00000000:6056:00000005:FFFFFFFF:Infinite Lives
+:bagmans4:00000000:61E8:00000099:FFFFFFFF:Infinite Time
+:bagmans4:00000000:6025:00000000:FFFFFFFF:Invincibility
+:bagmans4:00010000:6029:00000001:FFFFFFFF:Invincibility (2/3)
+:bagmans4:00010000:604E:00000000:FFFFFFFF:Invincibility (3/3)
+:bagmans4:00000001:61E8:00000000:FFFFFFFF:Game Over Now!
+:bagmans4:00000000:61CF:00000001:FFFFFFFF:Always carry a pick:Turn off when not needed!
+:bagmans4:00000001:61CF:00000001:FFFFFFFF:Get the pick Now!
 
 ; [ Le Bagnard (set 1) ]
 :bagnard:00000000:6000:00000090:FFFFFFFF:Infinite Credits
@@ -24716,28 +24701,6 @@
 :blitz:60000000:0000:00000000:00000000:[ forums first though as]:REASON 10
 :blitz:60000000:0000:00000000:00000000:[ cheats may have been  ]:REASON 10
 :blitz:60000000:0000:00000000:00000000:[ found in the meanwhile]:REASON 10
-
-; [ NFL Blitz (boot ROM 1.1) ]
-:blitz11:00000000:00277748:0000001E:FFFFFFFF:Infinite Credits
-:blitz11:60000000:0000:00000000:00000000:[ This game should be   ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ quite straighforward  ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ enough to find cheats ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ for. But no cheats    ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ had been submitted    ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ at the time this cheat]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ file was compiled     ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ due to the game       ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ generating zero       ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ interest from cheat   ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ finders. If you have  ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ made some cheats for  ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ this game please post ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ them on the cheat     ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ forums. Don't forget  ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ to search the cheat   ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ forums first though as]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ cheats may have been  ]:REASON 10
-:blitz11:60000000:0000:00000000:00000000:[ found in the meanwhile]:REASON 10
 
 ; [ NFL Blitz 2000 Gold Edition ]
 :blitz2k:00000000:00277748:0000001E:FFFFFFFF:Infinite Credits
@@ -28454,24 +28417,24 @@
 :bucky:00000000:080ACC:00000005:FFFFFFFF:Infinite Bombs PL4
 :bucky:00000000:080AE7:00000001:FFFFFFFF:Invincibility PL4
 
-; [ Bucky O'Hare (ver UA) ]
-:buckyua:00000000:080051:00000063:FFFFFFFF:Infinite Credits
-:buckyua:00000000:080945:0000000A:FFFFFFFF:Infinite Lives PL1
-:buckyua:00000000:080946:00000005:FFFFFFFF:Infinite Energy PL1
-:buckyua:00000000:08094C:00000005:FFFFFFFF:Infinite Bombs PL1
-:buckyua:00000000:080967:00000001:FFFFFFFF:Invincibility PL1
-:buckyua:00000000:0809C5:0000000A:FFFFFFFF:Infinite Lives PL2
-:buckyua:00000000:0809C6:00000005:FFFFFFFF:Infinite Energy PL2
-:buckyua:00000000:0809CC:00000005:FFFFFFFF:Infinite Bombs PL2
-:buckyua:00000000:0809E7:00000001:FFFFFFFF:Invincibility PL2
-:buckyua:00000000:080A45:0000000A:FFFFFFFF:Infinite Lives PL3
-:buckyua:00000000:080A46:00000005:FFFFFFFF:Infinite Energy PL3
-:buckyua:00000000:080A4C:00000005:FFFFFFFF:Infinite Bombs PL3
-:buckyua:00000000:080A67:00000001:FFFFFFFF:Invincibility PL3
-:buckyua:00000000:080AC5:0000000A:FFFFFFFF:Infinite Lives PL4
-:buckyua:00000000:080AC6:00000005:FFFFFFFF:Infinite Energy PL4
-:buckyua:00000000:080ACC:00000005:FFFFFFFF:Infinite Bombs PL4
-:buckyua:00000000:080AE7:00000001:FFFFFFFF:Invincibility PL4
+; [ Bucky O'Hare (ver UAB) ]
+:buckyuab:00000000:080051:00000063:FFFFFFFF:Infinite Credits
+:buckyuab:00000000:080945:0000000A:FFFFFFFF:Infinite Lives PL1
+:buckyuab:00000000:080946:00000005:FFFFFFFF:Infinite Energy PL1
+:buckyuab:00000000:08094C:00000005:FFFFFFFF:Infinite Bombs PL1
+:buckyuab:00000000:080967:00000001:FFFFFFFF:Invincibility PL1
+:buckyuab:00000000:0809C5:0000000A:FFFFFFFF:Infinite Lives PL2
+:buckyuab:00000000:0809C6:00000005:FFFFFFFF:Infinite Energy PL2
+:buckyuab:00000000:0809CC:00000005:FFFFFFFF:Infinite Bombs PL2
+:buckyuab:00000000:0809E7:00000001:FFFFFFFF:Invincibility PL2
+:buckyuab:00000000:080A45:0000000A:FFFFFFFF:Infinite Lives PL3
+:buckyuab:00000000:080A46:00000005:FFFFFFFF:Infinite Energy PL3
+:buckyuab:00000000:080A4C:00000005:FFFFFFFF:Infinite Bombs PL3
+:buckyuab:00000000:080A67:00000001:FFFFFFFF:Invincibility PL3
+:buckyuab:00000000:080AC5:0000000A:FFFFFFFF:Infinite Lives PL4
+:buckyuab:00000000:080AC6:00000005:FFFFFFFF:Infinite Energy PL4
+:buckyuab:00000000:080ACC:00000005:FFFFFFFF:Infinite Bombs PL4
+:buckyuab:00000000:080AE7:00000001:FFFFFFFF:Invincibility PL4
 
 ; [ Buggy Boy ]
 :buggyboy:00100000:00549:0000FFFF:FFFFFFFF:Infinite Time
@@ -29409,20 +29372,20 @@
 :calorieb:00000000:0C416:0000000A:FFFFFFFF:Infinite Lives PL2
 :calorieb:00000000:0C429:00000009:FFFFFFFF:Infinite Bombs PL2
 
-; [ California Speed (Version 1.0r7a 3/4/98) ]
-:calspeda:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:calspeda:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+; [ California Speed (Version 1.0r7a Mar 4 1998, GUTS Mar 3 1998 / MAIN Jan 19 1998) ]
+:calspeedb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:calspeedb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ California Speed (Version 2.1a, 4/17/98) ]
 :calspeed:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -53652,12 +53615,12 @@
 :exctscc2:00000101:7C1C:00000009:FFFFFFFF:Select Score PL2
 
 ; [ Exciting Soccer (alternate music) ]
-:exctscca:00000000:7C0D:00000099:FFFFFFFF:Infinite Time
-:exctscca:00010000:7C0E:00000059:FFFFFFFF:Infinite Time (2/2)
-:exctscca:00000001:7C0D:00000000:FFFFFFFF:Finish Match Now!
-:exctscca:00010001:7C0E:00000001:FFFFFFFF:Finish Match Now! (2/2)
-:exctscca:00000101:7C19:00000009:FFFFFFFF:Select Score PL1
-:exctscca:00000101:7C1C:00000009:FFFFFFFF:Select Score PL2
+:exctsccra:00000000:7C0D:00000099:FFFFFFFF:Infinite Time
+:exctsccra:00010000:7C0E:00000059:FFFFFFFF:Infinite Time (2/2)
+:exctsccra:00000001:7C0D:00000000:FFFFFFFF:Finish Match Now!
+:exctsccra:00010001:7C0E:00000001:FFFFFFFF:Finish Match Now! (2/2)
+:exctsccra:00000101:7C19:00000009:FFFFFFFF:Select Score PL1
+:exctsccra:00000101:7C1C:00000009:FFFFFFFF:Select Score PL2
 
 ; [ Exciting Soccer (bootleg) ]
 :exctsccb:00000000:7C0D:00000099:FFFFFFFF:Infinite Time
@@ -55336,32 +55299,32 @@
 :fitter:00000000:808E:00000000:FFFFFFFF:Invincibility:This may make your character look weird, but it works.
 :fitter:00010000:8181:00000000:FFFFFFFF:Invincibility (2/2)
 
-; [ FixEight (bootleg) ]
-:fixeighb:00000000:100677:0000000B:FFFFFFFF:Infinite Bombs
-:fixeighb:00000000:100671:00000005:FFFFFFFF:Infinite Lives PL1
-:fixeighb:00000000:1006AB:00000004:FFFFFFFF:Maximum Fire Power PL1
-:fixeighb:60000000:000000:00000000:00000000:[ See the Dip Switch Menu to ]
-:fixeighb:60000000:000000:00000000:00000000:[ enable an alternate        ]
-:fixeighb:60000000:000000:00000000:00000000:[ Invincibility cheat.       ]
-:fixeighb:00000000:1026D9:00000002:FFFFFFFF:Invincibility PL1
-:fixeighb:00000000:10069F:00000000:FFFFFFFF:Always have Rapid Cannon PL1
-:fixeighb:00000000:10069F:00000010:FFFFFFFF:Always have Spread Cannon PL1
-:fixeighb:00000000:102691:00000030:00000030:Always Have Speed Up PL1
-:fixeighb:00000000:102691:00000050:00000050:Always Have Shield PL1
-:fixeighb:00000000:102691:00000080:00000080:Always Have Special Weapon PL1
-:fixeighb:00100000:1026B4:00000000:FFFFFFFF:Rapid Fire PL1
-:fixeighb:00000000:100673:00000005:FFFFFFFF:Infinite Lives PL2
-:fixeighb:00000000:1006AD:00000004:FFFFFFFF:Maximum Fire Power PL2
-:fixeighb:60000000:000000:00000000:00000000:[ See the Dip Switch Menu to ]
-:fixeighb:60000000:000000:00000000:00000000:[ enable an alternate        ]
-:fixeighb:60000000:000000:00000000:00000000:[ Invincibility cheat.       ]
-:fixeighb:00000000:102759:00000002:FFFFFFFF:Invincibility PL2
-:fixeighb:00000000:1006A1:00000000:FFFFFFFF:Always have Rapid Cannon PL2
-:fixeighb:00000000:1006A1:00000010:FFFFFFFF:Always have Spread Cannon PL2
-:fixeighb:00000000:102711:00000030:00000030:Always Have Speed Up PL2
-:fixeighb:00000000:102711:00000050:00000050:Always Have Shield PL2
-:fixeighb:00000000:102711:00000080:00000080:Always Have Special Weapon PL2
-:fixeighb:00100000:102734:00000000:FFFFFFFF:Rapid Fire PL2
+; [ FixEight (Korea, bootleg) ]
+:fixeightbl:00000000:100677:0000000B:FFFFFFFF:Infinite Bombs
+:fixeightbl:00000000:100671:00000005:FFFFFFFF:Infinite Lives PL1
+:fixeightbl:00000000:1006AB:00000004:FFFFFFFF:Maximum Fire Power PL1
+:fixeightbl:60000000:000000:00000000:00000000:[ See the Dip Switch Menu to ]
+:fixeightbl:60000000:000000:00000000:00000000:[ enable an alternate        ]
+:fixeightbl:60000000:000000:00000000:00000000:[ Invincibility cheat.       ]
+:fixeightbl:00000000:1026D9:00000002:FFFFFFFF:Invincibility PL1
+:fixeightbl:00000000:10069F:00000000:FFFFFFFF:Always have Rapid Cannon PL1
+:fixeightbl:00000000:10069F:00000010:FFFFFFFF:Always have Spread Cannon PL1
+:fixeightbl:00000000:102691:00000030:00000030:Always Have Speed Up PL1
+:fixeightbl:00000000:102691:00000050:00000050:Always Have Shield PL1
+:fixeightbl:00000000:102691:00000080:00000080:Always Have Special Weapon PL1
+:fixeightbl:00100000:1026B4:00000000:FFFFFFFF:Rapid Fire PL1
+:fixeightbl:00000000:100673:00000005:FFFFFFFF:Infinite Lives PL2
+:fixeightbl:00000000:1006AD:00000004:FFFFFFFF:Maximum Fire Power PL2
+:fixeightbl:60000000:000000:00000000:00000000:[ See the Dip Switch Menu to ]
+:fixeightbl:60000000:000000:00000000:00000000:[ enable an alternate        ]
+:fixeightbl:60000000:000000:00000000:00000000:[ Invincibility cheat.       ]
+:fixeightbl:00000000:102759:00000002:FFFFFFFF:Invincibility PL2
+:fixeightbl:00000000:1006A1:00000000:FFFFFFFF:Always have Rapid Cannon PL2
+:fixeightbl:00000000:1006A1:00000010:FFFFFFFF:Always have Spread Cannon PL2
+:fixeightbl:00000000:102711:00000030:00000030:Always Have Speed Up PL2
+:fixeightbl:00000000:102711:00000050:00000050:Always Have Shield PL2
+:fixeightbl:00000000:102711:00000080:00000080:Always Have Special Weapon PL2
+:fixeightbl:00100000:102734:00000000:FFFFFFFF:Rapid Fire PL2
 
 ; [ FixEight ]
 :fixeight:00000000:100677:0000000B:FFFFFFFF:Infinite Bombs
@@ -59057,19 +59020,19 @@
 :gauntlet2pj:00000000:9048EF:00000006:FFFFFFFF:Infinite Potions (Elf)
 
 ; [ Gauntlet Dark Legacy (version DL 2.4) ]
-:gauntd24:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:gauntd24:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:gauntdl24:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Gauntlet Dark Legacy (version DL 2.52) ]
 :gauntdl:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -71434,35 +71397,20 @@
 :jolycdab:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :jolycdab:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Jolly Card (Austria, Fun World) ]
-:jolycdat:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:jolycdat:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Jolly Card (Croatia) ]
-:jolycdcr:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:jolycdcr:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+; [ Jolly Card (Croatian, set 2) ]
+:jolyccrb:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:jolyccrb:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Jolly Card (Italia, bad dump?) ]
 :jolycdit:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -80136,36 +80084,6 @@
 :kinst:00010001:8808BD54:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
 :kinst:00000000:8808F36C:0000000A:FFFFFFFF:Always play as Eyedol PL2:Use on or before the character select screen
 
-; [ Killer Instinct (v1.3) ]
-:kinst13:00000000:880884F8:00000046:FFFFFFFF:Infinite Time
-:kinst13:00010000:880884F9:00000009:FFFFFFFF:Infinite Time (2/3)
-:kinst13:00010000:880884FA:00000009:FFFFFFFF:Infinite Time (3/3)
-:kinst13:00000000:8808BC55:00000078:FFFFFFFF:Infinite Energy PL1
-:kinst13:00010000:8808BC54:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:kinst13:00000001:8808BC55:00000000:FFFFFFFF:Drain All Energy Now! PL1:You may need to use this cheat again if they recharge their energy and stand back up!
-:kinst13:00010001:8808BC54:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:kinst13:00000000:8808F304:0000000A:FFFFFFFF:Always play as Eyedol PL1:Use on or before the character select screen
-:kinst13:00000000:8808BD55:00000078:FFFFFFFF:Infinite Energy PL2
-:kinst13:00010000:8808BD54:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:kinst13:00000001:8808BD55:00000000:FFFFFFFF:Drain All Energy Now! PL2:You may need to use this cheat again if they recharge their energy and stand back up!
-:kinst13:00010001:8808BD54:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:kinst13:00000000:8808F36C:0000000A:FFFFFFFF:Always play as Eyedol PL2:Use on or before the character select screen
-
-; [ Killer Instinct (v1.4) ]
-:kinst14:00000000:880884F8:00000046:FFFFFFFF:Infinite Time
-:kinst14:00010000:880884F9:00000009:FFFFFFFF:Infinite Time (2/3)
-:kinst14:00010000:880884FA:00000009:FFFFFFFF:Infinite Time (3/3)
-:kinst14:00000000:8808BC55:00000078:FFFFFFFF:Infinite Energy PL1
-:kinst14:00010000:8808BC54:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:kinst14:00000001:8808BC55:00000000:FFFFFFFF:Drain All Energy Now! PL1:You may need to use this cheat again if they recharge their energy and stand back up!
-:kinst14:00010001:8808BC54:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:kinst14:00000000:8808F304:0000000A:FFFFFFFF:Always play as Eyedol PL1:Use on or before the character select screen
-:kinst14:00000000:8808BD55:00000078:FFFFFFFF:Infinite Energy PL2
-:kinst14:00010000:8808BD54:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:kinst14:00000001:8808BD55:00000000:FFFFFFFF:Drain All Energy Now! PL2:You may need to use this cheat again if they recharge their energy and stand back up!
-:kinst14:00010001:8808BD54:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:kinst14:00000000:8808F36C:0000000A:FFFFFFFF:Always play as Eyedol PL2:Use on or before the character select screen
-
 ; [ Killer Instinct 2 (v1.4) ]
 :kinst2:00000000:887F7A10:00000046:FFFFFFFF:Infinite Time
 :kinst2:00010000:887F7A11:00000009:FFFFFFFF:Infinite Time (2/3)
@@ -80181,65 +80099,20 @@
 :kinst2:00010001:887FC206:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
 :kinst2:00100000:887FF280:0000FF20:FFFFFFFF:Always play as Gargos PL2:Use on or before the character select screen
 
-; [ Killer Instinct 2 (v1.0) ]
-:kinst210:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:kinst210:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Killer Instinct 2 (v1.1) ]
-:kinst211:00000000:887F7A10:00000046:FFFFFFFF:Infinite Time
-:kinst211:00010000:887F7A11:00000009:FFFFFFFF:Infinite Time (2/3)
-:kinst211:00010000:887F7A12:00000009:FFFFFFFF:Infinite Time (2/3)
-:kinst211:00000000:887FC105:00000078:FFFFFFFF:Infinite Energy PL1
-:kinst211:00010000:887FC106:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:kinst211:00000001:887FC105:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:kinst211:00010001:887FC106:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:kinst211:00100000:887FF150:0000FF20:FFFFFFFF:Always play as Gargos PL1:Use on or before the character select screen
-:kinst211:00000000:887FC205:00000078:FFFFFFFF:Infinite Energy PL2
-:kinst211:00010000:887FC206:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:kinst211:00000001:887FC205:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:kinst211:00010001:887FC206:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:kinst211:00100000:887FF280:0000FF20:FFFFFFFF:Always play as Gargos PL2:Use on or before the character select screen
-
-; [ Killer Instinct 2 (v1.3) ]
-:kinst213:00000000:887F7A10:00000046:FFFFFFFF:Infinite Time
-:kinst213:00010000:887F7A11:00000009:FFFFFFFF:Infinite Time (2/3)
-:kinst213:00010000:887F7A12:00000009:FFFFFFFF:Infinite Time (2/3)
-:kinst213:00000000:887FC105:00000078:FFFFFFFF:Infinite Energy PL1
-:kinst213:00010000:887FC106:00000000:FFFFFFFF:Infinite Energy PL1 (2/2)
-:kinst213:00000001:887FC105:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:kinst213:00010001:887FC106:00000000:FFFFFFFF:Drain All Energy Now! PL1 (2/2)
-:kinst213:00100000:887FF150:0000FF20:FFFFFFFF:Always play as Gargos PL1:Use on or before the character select screen
-:kinst213:00000000:887FC205:00000078:FFFFFFFF:Infinite Energy PL2
-:kinst213:00010000:887FC206:00000000:FFFFFFFF:Infinite Energy PL2 (2/2)
-:kinst213:00000001:887FC205:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:kinst213:00010001:887FC206:00000000:FFFFFFFF:Drain All Energy Now! PL2 (2/2)
-:kinst213:00100000:887FF280:0000FF20:FFFFFFFF:Always play as Gargos PL2:Use on or before the character select screen
-
-; [ Killer Instinct 2 (v1.4k, upgrade kit) ]
-:kinst2k:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:kinst2k:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+; [ Killer Instinct 2 (upgrade kit) ]
+:kinst2uk:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:kinst2uk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Killer Instinct (proto v4.7) ]
 :kinstp:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -126281,56 +126154,56 @@
 :nebulray:00010000:22A69D:00000000:FFFFFFFF:Rapid Fire PL2 (2/3)
 :nebulray:00010000:22A695:00000000:FFFFFFFF:Rapid Fire PL2 (3/3)
 
-; [ Nebulas Ray (Japan) ]
-:nebulryj:00000000:23BD6D:00000009:FFFFFFFF:Infinite Credits
-:nebulryj:00000000:22A593:00000005:FFFFFFFF:Infinite Lives PL1
-:nebulryj:00000000:22A5BB:00000007:FFFFFFFF:Infinite Bombs PL1
-:nebulryj:00000000:22A55D:00000003:FFFFFFFF:Invicibility PL1
-:nebulryj:00000000:22A5A5:00000004:FFFFFFFF:Always have Maximum Speed PL1
-:nebulryj:00000000:22A5A7:00000004:FFFFFFFF:Always have Max Shot PowerPL1
-:nebulryj:00000000:22A5AB:00000000:FFFFFFFF:Always have Windshot PL1
-:nebulryj:00000000:22A5AB:00000001:FFFFFFFF:Always have Growshot PL1
-:nebulryj:00000001:22A5AB:00000000:FFFFFFFF:Get Windshot Now! PL1
-:nebulryj:00000001:22A5AB:00000001:FFFFFFFF:Get Growshot Now! PL1
-:nebulryj:00000000:22A5B2:00000004:FFFFFFFF:Infinite Weapon Time PL1
-:nebulryj:00010000:22A5B3:000000B0:FFFFFFFF:Infinite Weapon Time PL1 (2/2)
-:nebulryj:00000000:22A5AF:00000000:FFFFFFFF:Always have no Weapons PL1
-:nebulryj:00000000:22A5AF:00000001:FFFFFFFF:Always have the F Weapon PL1
-:nebulryj:00000000:22A5AF:00000002:FFFFFFFF:Always have the H Weapon PL1
-:nebulryj:00000000:22A5AF:00000003:FFFFFFFF:Always have the L Weapon PL1
-:nebulryj:00000000:22A5AF:00000004:FFFFFFFF:Always have the D Weapon PL1
-:nebulryj:00000001:22A5AF:00000000:FFFFFFFF:Lose All Weapons Now! PL2
-:nebulryj:00000001:22A5AF:00000001:FFFFFFFF:Get the F Weapon Now! PL1
-:nebulryj:00000001:22A5AF:00000002:FFFFFFFF:Get the H Weapon Now! PL1
-:nebulryj:00000001:22A5AF:00000003:FFFFFFFF:Get the L Weapon Now! PL1
-:nebulryj:00000001:22A5AF:00000004:FFFFFFFF:Get the D Weapon Now! PL1
-:nebulryj:00000000:23BDB7:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:nebulryj:00010000:22A5B9:00000000:FFFFFFFF:Rapid Fire PL1 (2/3)
-:nebulryj:00010000:22A5B1:00000000:FFFFFFFF:Rapid Fire PL1 (3/3)
-:nebulryj:00000000:22A677:00000005:FFFFFFFF:Infinite Lives PL2
-:nebulryj:00000000:22A69F:00000007:FFFFFFFF:Infinite Bombs PL2
-:nebulryj:00000000:22A641:00000003:FFFFFFFF:Invicibility PL2
-:nebulryj:00000000:22A689:00000004:FFFFFFFF:Always have Maximum Speed PL2
-:nebulryj:00000000:22A68B:00000004:FFFFFFFF:Always have Max Shot PowerPL2
-:nebulryj:00000000:22A68F:00000000:FFFFFFFF:Always have Windshot PL2
-:nebulryj:00000000:22A68F:00000001:FFFFFFFF:Always have Growshot PL2
-:nebulryj:00000001:22A68F:00000000:FFFFFFFF:Get Windshot Now! PL2
-:nebulryj:00000001:22A68F:00000001:FFFFFFFF:Get Growshot Now! PL2
-:nebulryj:00000000:22A696:00000004:FFFFFFFF:Infinite Weapons Time PL2
-:nebulryj:00010000:22A697:000000B0:FFFFFFFF:Infinite Weapons Time PL2 (2/2)
-:nebulryj:00000000:22A693:00000000:FFFFFFFF:Always have no Weapons PL2
-:nebulryj:00000000:22A693:00000001:FFFFFFFF:Always have the F Weapon PL2
-:nebulryj:00000000:22A693:00000002:FFFFFFFF:Always have the H Weapon PL2
-:nebulryj:00000000:22A693:00000003:FFFFFFFF:Always have the L Weapon PL2
-:nebulryj:00000000:22A693:00000004:FFFFFFFF:Always have the D Weapon PL2
-:nebulryj:00000001:22A693:00000000:FFFFFFFF:Lose All Weapons Now! PL2
-:nebulryj:00000001:22A693:00000001:FFFFFFFF:Get the F Weapon Now! PL2
-:nebulryj:00000001:22A693:00000002:FFFFFFFF:Get the H Weapon Now! PL2
-:nebulryj:00000001:22A693:00000003:FFFFFFFF:Get the L Weapon Now! PL2
-:nebulryj:00000001:22A693:00000004:FFFFFFFF:Get the D Weapon Now! PL2
-:nebulryj:00000000:23BDBF:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
-:nebulryj:00010000:22A69D:00000000:FFFFFFFF:Rapid Fire PL2 (2/3)
-:nebulryj:00010000:22A695:00000000:FFFFFFFF:Rapid Fire PL2 (3/3)
+; [ Nebulas Ray (Japan, NR1) ]
+:nebulrayj:00000000:23BD6D:00000009:FFFFFFFF:Infinite Credits
+:nebulrayj:00000000:22A593:00000005:FFFFFFFF:Infinite Lives PL1
+:nebulrayj:00000000:22A5BB:00000007:FFFFFFFF:Infinite Bombs PL1
+:nebulrayj:00000000:22A55D:00000003:FFFFFFFF:Invicibility PL1
+:nebulrayj:00000000:22A5A5:00000004:FFFFFFFF:Always have Maximum Speed PL1
+:nebulrayj:00000000:22A5A7:00000004:FFFFFFFF:Always have Max Shot PowerPL1
+:nebulrayj:00000000:22A5AB:00000000:FFFFFFFF:Always have Windshot PL1
+:nebulrayj:00000000:22A5AB:00000001:FFFFFFFF:Always have Growshot PL1
+:nebulrayj:00000001:22A5AB:00000000:FFFFFFFF:Get Windshot Now! PL1
+:nebulrayj:00000001:22A5AB:00000001:FFFFFFFF:Get Growshot Now! PL1
+:nebulrayj:00000000:22A5B2:00000004:FFFFFFFF:Infinite Weapon Time PL1
+:nebulrayj:00010000:22A5B3:000000B0:FFFFFFFF:Infinite Weapon Time PL1 (2/2)
+:nebulrayj:00000000:22A5AF:00000000:FFFFFFFF:Always have no Weapons PL1
+:nebulrayj:00000000:22A5AF:00000001:FFFFFFFF:Always have the F Weapon PL1
+:nebulrayj:00000000:22A5AF:00000002:FFFFFFFF:Always have the H Weapon PL1
+:nebulrayj:00000000:22A5AF:00000003:FFFFFFFF:Always have the L Weapon PL1
+:nebulrayj:00000000:22A5AF:00000004:FFFFFFFF:Always have the D Weapon PL1
+:nebulrayj:00000001:22A5AF:00000000:FFFFFFFF:Lose All Weapons Now! PL2
+:nebulrayj:00000001:22A5AF:00000001:FFFFFFFF:Get the F Weapon Now! PL1
+:nebulrayj:00000001:22A5AF:00000002:FFFFFFFF:Get the H Weapon Now! PL1
+:nebulrayj:00000001:22A5AF:00000003:FFFFFFFF:Get the L Weapon Now! PL1
+:nebulrayj:00000001:22A5AF:00000004:FFFFFFFF:Get the D Weapon Now! PL1
+:nebulrayj:00000000:23BDB7:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:nebulrayj:00010000:22A5B9:00000000:FFFFFFFF:Rapid Fire PL1 (2/3)
+:nebulrayj:00010000:22A5B1:00000000:FFFFFFFF:Rapid Fire PL1 (3/3)
+:nebulrayj:00000000:22A677:00000005:FFFFFFFF:Infinite Lives PL2
+:nebulrayj:00000000:22A69F:00000007:FFFFFFFF:Infinite Bombs PL2
+:nebulrayj:00000000:22A641:00000003:FFFFFFFF:Invicibility PL2
+:nebulrayj:00000000:22A689:00000004:FFFFFFFF:Always have Maximum Speed PL2
+:nebulrayj:00000000:22A68B:00000004:FFFFFFFF:Always have Max Shot PowerPL2
+:nebulrayj:00000000:22A68F:00000000:FFFFFFFF:Always have Windshot PL2
+:nebulrayj:00000000:22A68F:00000001:FFFFFFFF:Always have Growshot PL2
+:nebulrayj:00000001:22A68F:00000000:FFFFFFFF:Get Windshot Now! PL2
+:nebulrayj:00000001:22A68F:00000001:FFFFFFFF:Get Growshot Now! PL2
+:nebulrayj:00000000:22A696:00000004:FFFFFFFF:Infinite Weapons Time PL2
+:nebulrayj:00010000:22A697:000000B0:FFFFFFFF:Infinite Weapons Time PL2 (2/2)
+:nebulrayj:00000000:22A693:00000000:FFFFFFFF:Always have no Weapons PL2
+:nebulrayj:00000000:22A693:00000001:FFFFFFFF:Always have the F Weapon PL2
+:nebulrayj:00000000:22A693:00000002:FFFFFFFF:Always have the H Weapon PL2
+:nebulrayj:00000000:22A693:00000003:FFFFFFFF:Always have the L Weapon PL2
+:nebulrayj:00000000:22A693:00000004:FFFFFFFF:Always have the D Weapon PL2
+:nebulrayj:00000001:22A693:00000000:FFFFFFFF:Lose All Weapons Now! PL2
+:nebulrayj:00000001:22A693:00000001:FFFFFFFF:Get the F Weapon Now! PL2
+:nebulrayj:00000001:22A693:00000002:FFFFFFFF:Get the H Weapon Now! PL2
+:nebulrayj:00000001:22A693:00000003:FFFFFFFF:Get the L Weapon Now! PL2
+:nebulrayj:00000001:22A693:00000004:FFFFFFFF:Get the D Weapon Now! PL2
+:nebulrayj:00000000:23BDBF:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+:nebulrayj:00010000:22A69D:00000000:FFFFFFFF:Rapid Fire PL2 (2/3)
+:nebulrayj:00010000:22A695:00000000:FFFFFFFF:Rapid Fire PL2 (3/3)
 
 ; [ Neck-n-Neck (v1.2) ]
 :neckneck:00000000:282C:00000003:FFFFFFFF:Infinite Credits
@@ -129340,17 +129213,17 @@
 :otwalls:00000101:0140:0000000B:FFFFFFFF:Select Score PL1
 :otwalls:00000101:0141:0000000B:FFFFFFFF:Select Score PL2
 
-; [ Outfoxies (Japan) ]
-:outfxesj:00000000:20601F:0000000A:FFFFFFFF:Infinite Credits
-:outfxesj:00100000:208092:0000EA5C:FFFFFFFF:Infinite Time
-:outfxesj:00000000:208D59:000000F0:FFFFFFFF:Infinite Energy PL1
-:outfxesj:00000000:208D73:00000004:00000004:Invincibility PL1
-:outfxesj:00010000:208D37:00000002:FFFFFFFF:Invincibility PL1 (2/2)
-:outfxesj:00000000:2080C8:00000000:00000010:Rapid Fire PL1
-:outfxesj:00000000:208E0D:000000F0:FFFFFFFF:Infinite Energy PL2
-:outfxesj:00000000:208E27:00000004:00000004:Invincibility PL2
-:outfxesj:00010000:208DEB:00000002:FFFFFFFF:Invincibility PL2 (2/2)
-:outfxesj:00000000:2080CA:00000000:00000010:Rapid Fire PL2
+; [ The Outfoxies (Japan, OU1) ]
+:outfxiesj:00000000:20601F:0000000A:FFFFFFFF:Infinite Credits
+:outfxiesj:00100000:208092:0000EA5C:FFFFFFFF:Infinite Time
+:outfxiesj:00000000:208D59:000000F0:FFFFFFFF:Infinite Energy PL1
+:outfxiesj:00000000:208D73:00000004:00000004:Invincibility PL1
+:outfxiesj:00010000:208D37:00000002:FFFFFFFF:Invincibility PL1 (2/2)
+:outfxiesj:00000000:2080C8:00000000:00000010:Rapid Fire PL1
+:outfxiesj:00000000:208E0D:000000F0:FFFFFFFF:Infinite Energy PL2
+:outfxiesj:00000000:208E27:00000004:00000004:Invincibility PL2
+:outfxiesj:00010000:208DEB:00000002:FFFFFFFF:Invincibility PL2 (2/2)
+:outfxiesj:00000000:2080CA:00000000:00000010:Rapid Fire PL2
 
 ; [ Outfoxies ]
 :outfxies:00000000:20601F:0000000A:FFFFFFFF:Infinite Credits
@@ -141260,7 +141133,7 @@
 :qberta:00000000:0085:00000080:FFFFFFFF:No Enemies
 
 ; [ Q*bert (Japan) ]
-:qbertjp:00000000:1000:00000004:FFFFFFFF:Infinite Lives
+:qbertj:00000000:1000:00000004:FFFFFFFF:Infinite Lives
 
 ; [ Q*bert's Qubes ]
 :qbertqub:00000000:0819:00000004:FFFFFFFF:Infinite Lives
@@ -152155,16 +152028,16 @@
 :semibase:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Sengeki Striker (Japan) ]
-:sengekij:00000000:60B1D4D:00000005:FFFFFFFF:Infinite Lives PL1
-:sengekij:00000000:60B1D55:00000063:FFFFFFFF:Infinite Bombs PL1
-:sengekij:00000000:60C9E62:00000000:FFFFFFFF:Invincibility PL1
-:sengekij:00010000:60C9E63:00000003:FFFFFFFF:Invincibility PL1 (2/2)
-:sengekij:00000000:60B1D3F:00000003:FFFFFFFF:Maximum Fire Power PL1
-:sengekij:00000000:60B1D4F:00000005:FFFFFFFF:Infinite Lives PL2
-:sengekij:00000000:60B1D57:00000063:FFFFFFFF:Infinite Bombs PL2
-:sengekij:00000000:60C9ED2:00000000:FFFFFFFF:Invincibility PL2
-:sengekij:00010000:60C9ED3:00000003:FFFFFFFF:Invincibility PL2 (2/2)
-:sengekij:00000000:60B1D43:00000003:FFFFFFFF:Maximum Fire Power PL2
+:sengekisj:00000000:60B1D4D:00000005:FFFFFFFF:Infinite Lives PL1
+:sengekisj:00000000:60B1D55:00000063:FFFFFFFF:Infinite Bombs PL1
+:sengekisj:00000000:60C9E62:00000000:FFFFFFFF:Invincibility PL1
+:sengekisj:00010000:60C9E63:00000003:FFFFFFFF:Invincibility PL1 (2/2)
+:sengekisj:00000000:60B1D3F:00000003:FFFFFFFF:Maximum Fire Power PL1
+:sengekisj:00000000:60B1D4F:00000005:FFFFFFFF:Infinite Lives PL2
+:sengekisj:00000000:60B1D57:00000063:FFFFFFFF:Infinite Bombs PL2
+:sengekisj:00000000:60C9ED2:00000000:FFFFFFFF:Invincibility PL2
+:sengekisj:00010000:60C9ED3:00000003:FFFFFFFF:Invincibility PL2 (2/2)
+:sengekisj:00000000:60B1D43:00000003:FFFFFFFF:Maximum Fire Power PL2
 
 ; [ Sengeki Striker (Asia) ]
 :sengekis:00000000:60B1E89:00000005:FFFFFFFF:Infinite Lives PL1
@@ -164836,17 +164709,17 @@
 :sgunnerj:00000000:100301:00000002:FFFFFFFF:Invincibility PL2
 :sgunnerj:00000000:1002F1:00000000:FFFFFFFF:Rapid Fire PL2
 
-; [ Steel Gunner 2 (Japan) ]
-:sgunnr2j:00000000:108C11:00000063:FFFFFFFF:Infinite Credits PL1
-:sgunnr2j:00000000:108C25:00000014:FFFFFFFF:Infinite Energy PL1
-:sgunnr2j:00000000:108D3F:00000063:FFFFFFFF:Infinite Missiles PL1
-:sgunnr2j:00000000:108D33:00000002:FFFFFFFF:Invincibility PL1
-:sgunnr2j:00000000:108D2B:00000000:FFFFFFFF:Rapid Fire PL1
-:sgunnr2j:00000000:108C13:00000063:FFFFFFFF:Infinite Credits PL2
-:sgunnr2j:00000000:108C27:00000014:FFFFFFFF:Infinite Energy PL2
-:sgunnr2j:00000000:108D41:00000063:FFFFFFFF:Infinite Missiles PL2
-:sgunnr2j:00000000:108D35:00000002:FFFFFFFF:Invincibility PL2
-:sgunnr2j:00000000:108D2D:00000000:FFFFFFFF:Rapid Fire PL2
+; [ Steel Gunner 2 (Japan, Rev A) ]
+:sgunner2j:00000000:108C11:00000063:FFFFFFFF:Infinite Credits PL1
+:sgunner2j:00000000:108C25:00000014:FFFFFFFF:Infinite Energy PL1
+:sgunner2j:00000000:108D3F:00000063:FFFFFFFF:Infinite Missiles PL1
+:sgunner2j:00000000:108D33:00000002:FFFFFFFF:Invincibility PL1
+:sgunner2j:00000000:108D2B:00000000:FFFFFFFF:Rapid Fire PL1
+:sgunner2j:00000000:108C13:00000063:FFFFFFFF:Infinite Credits PL2
+:sgunner2j:00000000:108C27:00000014:FFFFFFFF:Infinite Energy PL2
+:sgunner2j:00000000:108D41:00000063:FFFFFFFF:Infinite Missiles PL2
+:sgunner2j:00000000:108D35:00000002:FFFFFFFF:Invincibility PL2
+:sgunner2j:00000000:108D2D:00000000:FFFFFFFF:Rapid Fire PL2
 
 ; [ Shackled (US) ]
 :shackled:00000000:0079:00000002:FFFFFFFF:Never see the Green Blob
@@ -177553,10 +177426,6 @@
 ; [ Star Wars ]
 :starw:00000000:2061:00000005:FFFFFFFF:Infinite Lives
 
-; [ Star Wars (rev 1) ]
-:starwar1:00000000:4860:00000009:FFFFFFFF:Infinite Shields
-:starwar1:00000000:4B36:00000000:FFFFFFFF:Always have FORCE
-
 ; [ Star Wars (rev 2) ]
 :starwars:00000000:4860:00000009:FFFFFFFF:Infinite Shields
 :starwars:00000000:4B36:00000000:FFFFFFFF:Always have FORCE
@@ -179476,9 +179345,9 @@
 :suzuk8h2:00000000:107156:00000017:FFFFFFFF:Infinite Time
 :suzuk8h2:00010000:107157:00000034:FFFFFFFF:Infinite Time (2/2)
 
-; [ Suzuka 8 Hours (Japan) ]
-:suzuk8hj:00000000:107156:00000017:FFFFFFFF:Infinite Time
-:suzuk8hj:00010000:107157:00000034:FFFFFFFF:Infinite Time (2/2)
+; [ Suzuka 8 Hours (Japan, Rev B) ]
+:suzuka8hj:00000000:107156:00000017:FFFFFFFF:Infinite Time
+:suzuka8hj:00010000:107157:00000034:FFFFFFFF:Infinite Time (2/2)
 
 ; [ Suzuka 8 Hours (World) ]
 :suzuka8h:00000000:107156:00000017:FFFFFFFF:Infinite Time
@@ -189906,20 +189775,20 @@
 :vaportra:00000301:FFC04D:00000005:FFFFFFFF:Select current level
 :vaportra:00000303:FFC04D:00000005:FFFFFFFF:Select next level
 
-; [ Vapor TRX (prototype) ]
-:vaportrp:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:vaportrp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+; [ Vapor TRX (GUTS Apr 10 1998 / MAIN Apr 10 1998) ]
+:vaportrxp:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:vaportrxp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Vapor Trail - Hyper Offence Formation (US) ]
 :vaportrau:00000000:FFD7B9:0000009A:FFFFFFFF:Infinite Time(Final Attack)
@@ -203428,7 +203297,7 @@
 ;avsp=avspa=avsph=avspj=avspu
 ;backfirea=backfire
 ;baddudes=drgninja
-;bagman=bagmanmc=bagmans=bagmans2=bagnard=bagnarda=sbagman=sbagman2=sbagmans
+;bagman=bagmanmc=bagmans=bagmans4=bagnard=bagnarda=sbagman=sbagman2=sbagmans
 ;bakubrkr=explbrkr
 ;bakuhatu=mjgottsu~(cmehyou=ngpgal)~(finalbny=mjkoiura=mjuraden=mkoiuraa=qmhayaku=vanilla)~mmehyou
 ;bananadr=hanamomb=hanamomo=mgmen89=mjcamera=mjfocus=mjfocusm=mmcamera=mmcamerb=msjiken=peepshow~=idhimitu~=(mjsikakb=mjsikakc=mjsikakd=mjsikaku)~=(scandal=scandalm=telmahjn)~(kanatuen~=kyuhito~=otonano)
@@ -203476,7 +203345,7 @@
 ;blastero=blaster=blasterkit
 ;blockgalb=blockgal
 ;blockout2=blockoutj~=blockout
-;blitz~=blitz11~=blitz2k~=blitz99 (unchecked relationship)
+;blitz=blitz2k=blitz99 (unchecked relationship)
 ;blkbustr=crazyblk=mrjong
 ;blkheartj=blkheart
 ;blmbycar=blmbycaru
@@ -203521,7 +203390,7 @@
 ;bublbob2=bubsymphe=bubsymphj=bubsymphu
 ;buccanrsa~=buccanrs
 ;buckrog=buckrogn~zoom909
-;bucky=buckyua
+;bucky=buckyuab
 ;buggyboy=buggyboyjr
 ;buggychl=buggychlt
 ;bullfgt=thetogyu
@@ -203533,7 +203402,7 @@
 ;cachat=tubeit
 ;cadash=cadashf=cadashi=cadashj1=cadashu
 ;calorie=calorieb
-;calspeda=calspeed (unchecked relationship)
+;calspeedb=calspeed (unchecked relationship)
 ;cameltryj=cameltry=cameltryu=camltrua
 ;canbprot=canyon
 ;candance=osman
@@ -203739,7 +203608,7 @@
 ;euroch92~=(footchmp=hthero)
 ;excitebkj=excitebko=excitebk
 ;excthour=matmania~(maniach=maniach2)
-;exctscc2=exctscca=exctsccb=exctsccr
+;exctscc2=exctsccra=exctsccb=exctsccr
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
 ;exerizerb=skyfox
@@ -203770,7 +203639,7 @@
 ;fireshrk~=samesame2~samesame
 ;firetrapbl=firetrap=firetrapa
 ;fitter=roundup
-;fixeighb=fixeight
+;fixeightbl=fixeight
 ;flamegunj=flamegun
 ;flashgal=flashgala
 ;flicky=flicky2
@@ -203933,7 +203802,7 @@
 ;jleague=svf=svs
 ;jogakuen~lemnangl~mjyougo
 ;jojoba=jojobaa      (unchecked relationship)
-;jolycdab=jolycdat=jolycdcr=jolycdit=jollycrd    (unchecked relationship)
+;jolycdab=jolyccrb=jolycdit=jollycrd    (unchecked relationship)
 ;joust=joust2=joustg=joustr=jousty
 ;joyfulr=mnchmobl
 ;jumpbug=jumpbugb
@@ -203963,8 +203832,6 @@
 ;kingballj=kingball
 ;kingdmgp=shippumd
 ;kingofb=ringking2=ringking3=ringking=ringkingw
-;kinst2=kinst211=kinst213
-;kinst=kinst13=kinst14
 ;kittenk=nyanpani
 ;klax~klax5=klax4=klaxd2=klaxj3~(klaxp1=klaxp2)
 ;knckhead=knckheadj
@@ -204112,7 +203979,7 @@
 ;mvsc=mvsca=mvscar1=mvscb=mvsch=mvscj=mvscjr1=mvscu
 ;mwalk=mwalkbl=mwalkj=mwalku
 ;myhero=myherok=sscandal
-;myqbert=qbertjp~=sqbert
+;myqbert=qbertj=sqbert
 ;myststono~=mystston (ROM indicates most locations are different)
 ;mystwarr=mystwarru
 ;narc=narc3
@@ -204123,11 +203990,11 @@
 ;nbajam~nbajamr2~(nbajamte=nbajamt1=nbajamt2=nbajamt3)
 ;ncombat=ncombath
 ;ncv1=ncv1j=ncv1j2 (ROM cheat differences don't count)
-;nebulray=nebulryj
+;nebulray=nebulrayj
 ;nemo=nemoj
 ;neocup98=ssideki3
 ;news=newsa
-;nibbler=nibblerp=nibblera=nibblerb=nibblero
+;nibbler=nibblerp=nibblera=nibbler8=nibblero
 ;ninja=nprinces=nprincesb=nprinceso=nprincesu=seganinj=seganinju
 ;ninjakd2a=rdaction~(ninjak2b=ninjakd2)~(ninjakun [THIS GAME MISSING CHEATS!])
 ;ninjak=ninjakj=ninjaku
@@ -204155,7 +204022,7 @@
 ;orunners=orunnersu
 ;oscar=oscaru=oscarj2=oscarj1
 ;othunder=othundero=othunderj=othunderu=othunderua
-;outfxesj=outfxies
+;outfxiesj=outfxies
 ;outrun=outrundxa=outrunra=outrunb
 ;outzone~=outzonea~=outzonec
 ;ozmawars=ozmawars2=solfight=spaceph
@@ -204306,7 +204173,7 @@
 ;rongrongg=rongrong
 ;route16=route16c=route16b=route16bl=routex
 ;royalcrde=royalcrd=royalcrdd     (unchecked relationship)
-;rpatrolb=rpatrolo~silvland
+;rpatrolb=silvland
 ;rrrevenga=rrreveng=rrrevengb
 ;rthun2=rthun2j
 ;rthunder=rthunder1
@@ -204340,7 +204207,7 @@
 ;searchar=searcharj=searcharu
 ;secretab=secretag=slyspy3=slyspy2
 ;sectrzona=seicross
-;sengekij~sengekis
+;sengekisj~sengekis
 ;sengokuh=sengoku
 ;senkyu=senkyua    (unchecked relationship)
 ;sextriv=statriv2=trivquiz~supertr2
@@ -204357,7 +204224,7 @@
 ;sftm=sftm110=sftm111=sftmj112
 ;sfx=skelagon
 ;sgmast=sgmastc=sgmastj   (sgmast not working so untested)
-;sgunner2=sgunnr2j
+;sgunner2=sgunner2j
 ;sgunner=sgunnerj
 ;shadowld=youkaidk1=youkaidk2
 ;sharrier=sharrier1
@@ -204429,7 +204296,6 @@
 ;ssridersabd=ssridersebc=ssridersebd=ssridersjbd=ssridersubc~=(ssrdradd=ssrdreaa=ssrdruac=ssrdruda=ssriders=sunsetbl)
 ;starfirea~=starfire
 ;starjack=starjacks
-;starwar1=starwars
 ;steeltal1=steeltalp~(steeltag=steeltal) (steeltap cheats not checked though!)
 ;stinger=stinger2
 ;stkclmnsj=stkclmns
@@ -204448,7 +204314,7 @@
 ;suprridr~=timelimt
 ;suratk=suratka=suratkj
 ;survarts=survartsu
-;suzuk8h2=suzuk8hj=suzuka8h
+;suzuk8h2=suzuka8hj=suzuka8h
 ;svc=svcboot=svcpcb=svcpcba~=(svcplus=svcplusa=svcsplus)   [relationship untested]
 ;svolley=svolleyk=svolleyu
 ;swcourt=swcourtj

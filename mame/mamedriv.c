@@ -352,7 +352,6 @@ const game_driver * const drivers[] =
 	DRIVER( ckongpt2b )	/* bootleg */
 	DRIVER( rpatrol )	/* bootleg */
 	DRIVER( rpatrolb )	/* bootleg */
-	DRIVER( rpatrolo )	/* Orca, from a suspicious set */
 	DRIVER( silvland )	/* Falcon */
 	DRIVER( yamato )	/* (c) 1983 Sega */
 	DRIVER( yamatoa )	/* (c) 1983 Sega */
@@ -781,7 +780,7 @@ const game_driver * const drivers[] =
 	DRIVER( sgunner )	/* (c) 1990 */
 	DRIVER( sgunnerj )	/* (c) 1990 */
 	DRIVER( sgunner2 )	/* (c) 1991 (US) */
-	DRIVER( sgunnr2j )	/* (c) 1991 (Japan) */
+	DRIVER( sgunner2j )	/* (c) 1991 (Japan) */
 	DRIVER( cosmogng )	/* (c) 1991 (US) */
 	DRIVER( cosmogngj )	/* (c) 1991 (Japan) */
 	DRIVER( bubbletr )	/* (c) 1992 */
@@ -790,7 +789,7 @@ const game_driver * const drivers[] =
 	DRIVER( luckywld )	/* (c) 1992 */
 	DRIVER( luckywldj )	/* (c) 1992 */
 	DRIVER( suzuka8h )	/* (c) 1992 (World) */
-	DRIVER( suzuk8hj )	/* (c) 1992 (Japan) */
+	DRIVER( suzuka8hj )	/* (c) 1992 (Japan) */
 	DRIVER( sws )		/* (c) 1992 (Japan) */
 	DRIVER( sws92 )		/* (c) 1992 (Japan) */
 	DRIVER( sws92g )	/* (c) 1992 (Japan) */
@@ -827,7 +826,7 @@ const game_driver * const drivers[] =
 
 	/* Namco NB-1 / NB-2 System games */
 	DRIVER( nebulray )	/* (c) 1994 (World) */
-	DRIVER( nebulryj )	/* (c) 1994 (Japan) */
+	DRIVER( nebulrayj )	/* (c) 1994 (Japan) */
 	DRIVER( ptblank )	/* (c) 1994 */
 	DRIVER( gunbuletj )	/* (c) 1994 (Japan) */
 	DRIVER( gslugrsj )	/* (c) 1993 (Japan) */
@@ -837,7 +836,7 @@ const game_driver * const drivers[] =
 	DRIVER( sws97 )		/* (c) 1997 (Japan) */
 	DRIVER( vshoot )	/* (c) 1994 */
 	DRIVER( outfxies )	/* (c) 1994 */
-	DRIVER( outfxesj )	/* (c) 1994 (Japan) */
+	DRIVER( outfxiesj )	/* (c) 1994 (Japan) */
 	DRIVER( machbrkr )	/* (c) 1995 (Japan) */
 	DRIVER( machbrkrj )	/* (c) 1995 (Japan) */
 
@@ -1593,7 +1592,7 @@ const game_driver * const drivers[] =
 	DRIVER( mplanetsuk )	/* GV-102 (c) 1983 Gottlieb */
 	DRIVER( qbert )		/* GV-103 (c) 1982 Gottlieb */
 	DRIVER( qberta )	/* GV-103 (c) 1982 Gottlieb */
-	DRIVER( qbertjp )	/* GV-103 (c) 1982 Gottlieb + Konami license */
+	DRIVER( qbertj )	/* GV-103 (c) 1982 Gottlieb + Konami license */
 	DRIVER( myqbert )	/* GV-103?(c) 1982 Gottlieb */
 	DRIVER( qberttst )	/* GV-103 (c) 1982 Gottlieb */
 	DRIVER( qbtrktst )	/* GV-103 (c) 1982 Gottlieb */
@@ -2328,7 +2327,7 @@ const game_driver * const drivers[] =
 	DRIVER( whoopee )	/* TP-025 */
 	DRIVER( pipibibsbl )	/* (c) 1991 Ryouta Kikaku (bootleg?) */
 	DRIVER( fixeight )	/* TP-026 (c) 1992 + Taito license */
-	DRIVER( fixeighb )	/* bootleg */
+	DRIVER( fixeightbl )	/* bootleg */
 	DRIVER( vfive )		/* TP-027 (c) 1993 Toaplan (Japan) */
 	DRIVER( grindstm )	/* TP-027 (c) 1993 Toaplan + Unite Trading license (Korea) */
 	DRIVER( grindstma )	/* TP-027 (c) 1993 Toaplan + Unite Trading license (Korea) */
@@ -5262,7 +5261,7 @@ const game_driver * const drivers[] =
 	DRIVER( moomesaaab )	/* GX151 (c) 1992 (US) */
 	DRIVER( moomesabl )	/* bootleg */
 	DRIVER( bucky )		/* GX173 (c) 1992 (World) */
-	DRIVER( buckyua )	/* GX173 (c) 1992 (US) */
+	DRIVER( buckyuab )	/* GX173 (c) 1992 (US) */
 	DRIVER( gaiapols )	/* GX123 (c) 1993 (Europe) */
 	DRIVER( gaiapolsu )	/* GX123 (c) 1993 (US) */
 	DRIVER( gaiapolsj )	/* GX123 (c) 1993 (Japan) */
@@ -5552,7 +5551,6 @@ const game_driver * const drivers[] =
 	DRIVER( bwidow )	/* 136017           (c) 1982 */
 	DRIVER( starwars )	/* 136021           (c) 1983 */
 	DRIVER( starwars1 )	/* 136021           (c) 1983 */
-	DRIVER( starwar1 )	/* 136021           (c) 1983 */
 	DRIVER( starwarso )	/* 136021           (c) 1983 */
 	DRIVER( mhavoc )	/* 136025           (c) 1983 */
 	DRIVER( mhavoc2 )	/* 136025           (c) 1983 */
@@ -5918,7 +5916,7 @@ const game_driver * const drivers[] =
 	DRIVER( nibbler )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblerp )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblera )	/* (c) 1982 Rock-ola */
-	DRIVER( nibblerb )	/* (c) 1982 Rock-ola */
+	DRIVER( nibbler8 )	/* (c) 1982 Rock-ola */
 	DRIVER( nibblero )	/* (c) 1982 Olympia */
 
 	/*
@@ -6321,7 +6319,7 @@ const game_driver * const drivers[] =
 	DRIVER( champbb2 )	/* (c) 1983 Sega */
 	DRIVER( champb2a )	/* (c) 1983 ? */
 	DRIVER( exctsccr )	/* (c) 1983 Alpha Denshi Co. */
-	DRIVER( exctscca )	/* (c) 1983 Alpha Denshi Co. */
+	DRIVER( exctsccra )	/* (c) 1983 Alpha Denshi Co. */
 	DRIVER( exctsccb )	/* bootleg */
 	DRIVER( exctscc2 )	/* (c) 1984 Alpha Denshi Co. */
 	DRIVER( talbot )	/* Volt Electronics */
@@ -6654,13 +6652,12 @@ const game_driver * const drivers[] =
 	DRIVER( sfrush )	/* (c) 1996 Atari Games */
 	DRIVER( sfrushrk )	/* (c) 1996 Atari Games */
 	DRIVER( calspeed )	/* (c) 1996 Atari Games */
-	DRIVER( calspeda )	/* (c) 1996 Atari Games */
+	DRIVER( calspeedb )	/* (c) 1996 Atari Games */
 	DRIVER( vaportrx )	/* (c) 1998 Atari Games */
-	DRIVER( vaportrp )	/* (c) 1998 Atari Games */
+	DRIVER( vaportrxp )	/* (c) 1998 Atari Games */
 	DRIVER( carnevil )	/* (c) 1998 Midway Games */
 	DRIVER( biofreak )	/* (c) 1997 Midway Games (prototype) */
 	DRIVER( blitz )		/* (c) 1997 Midway Games */
-	DRIVER( blitz11 )	/* (c) 1997 Midway Games */
 	DRIVER( blitz99 )	/* (c) 1998 Midway Games */
 	DRIVER( blitz2k )	/* (c) 1999 Midway Games */
 	DRIVER( hyprdriv )	/* (c) 1998 Midway Games */
@@ -6679,7 +6676,7 @@ const game_driver * const drivers[] =
 	DRIVER( nbanfl )	/* (c) 1999 Midway Games */
 	DRIVER( nbagold )
 	DRIVER( gauntdl )	/* (c) 1999 Midway Games */
-	DRIVER( gauntd24 )	/* (c) 1999 Midway Games */
+	DRIVER( gauntdl24 )	/* (c) 1999 Midway Games */
 	DRIVER( cartfury )	/* (c) 2000 Midway Games */
 
 	/* Cinematronics raster games */
@@ -6753,7 +6750,7 @@ const game_driver * const drivers[] =
 	DRIVER( bagnard )	/* (c) 1982 */
 	DRIVER( bagnarda )	/* (c) 1982 */
 	DRIVER( bagmans )	/* (c) 1982 + Stern license */
-	DRIVER( bagmans2 )	/* (c) 1982 + Stern license */
+	DRIVER( bagmans4 )	/* (c) 1982 + Stern license */
 	DRIVER( sbagman )	/* (c) 1984 */
 	DRIVER( sbagman2 )	/* (c) 1984 */
 	DRIVER( sbagmans )	/* (c) 1984 + Stern license */
@@ -7308,7 +7305,7 @@ const game_driver * const drivers[] =
 	DRIVER( galpanis )	/* (c) 1997 Kaneko (Japan) */
 	DRIVER( galpanisj )	/* (c) 1997 Kaneko (Japan) */
 	DRIVER( sengekis )	/* (c) 1997 Kaneko / Warashi (Asia) */
-	DRIVER( sengekij )	/* (c) 1997 Kaneko / Warashi (Japan) */
+	DRIVER( sengekisj )	/* (c) 1997 Kaneko / Warashi (Japan) */
 	DRIVER( vblokbrk )	/* (c) 1997 Kaneko / Mediaworks (Asia) */
 	DRIVER( vblokbrka )	/* (c) 1997 Kaneko / Mediaworks (Asia) */
 	DRIVER( sarukani )	/* (c) 1997 Kaneko / Mediaworks (Japan) */
@@ -8061,14 +8058,9 @@ const game_driver * const drivers[] =
 	DRIVER( xtheball )	/* (c) 1991 Rare */
 	DRIVER( btoads )	/* (c) 1994 Rare */
 	DRIVER( kinst )		/* (c) 1994 Rare */
-	DRIVER( kinst14 )	/* (c) 1994 Rare */
-	DRIVER( kinst13 )	/* (c) 1994 Rare */
 	DRIVER( kinstp )	/* (c) 1994 Rare */
 	DRIVER( kinst2 )	/* (c) 1995 Rare */
-	DRIVER( kinst2k )	/* (c) 1995 Rare */
-	DRIVER( kinst213 )	/* (c) 1995 Rare */
-	DRIVER( kinst211 )	/* (c) 1995 Rare */
-	DRIVER( kinst210 )	/* (c) 1995 Rare */
+	DRIVER( kinst2uk )	/* (c) 1995 Rare */
 
 	/* Nihon System games */
 	DRIVER( gigas )		/* (c) 1986 bootleg */
@@ -8624,9 +8616,8 @@ const game_driver * const drivers[] =
 	DRIVER( cybertnk )	/* (c) 1988 Coreland */
 	DRIVER( pkscram )	/* (c) 1993 Cosmo Electronics Corporation */
 	DRIVER( jollycrd )	/* (c) 1985 TAB-Austria */
-	DRIVER( jolycdcr )	/* (c) 1993 Soft Design */
+	DRIVER( jolyccrb )	/* (c) 1993 Soft Design */
 	DRIVER( jolycdit )	/* 199? bootleg? */
-	DRIVER( jolycdat )	/* (c) 1986 Fun World */
 	DRIVER( jolycdab )	/* (c) 1990 Inter Games */
 	DRIVER( filetto )	/* (c) 1990 Novarmatic */
 	DRIVER( tetriskr )	/* (c) 1988? bootleg */
