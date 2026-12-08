@@ -4578,6 +4578,26 @@
 :marvland:00000000:100079:0000004E:FFFFFFFF:Invincibility
 :marvland:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
+; [ Master Boy (Spain, set 1, checksum E49B) ]
+:mastboy:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:mastboy:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Master Boy (Italy, set 1, checksum E7C5) ]
+:mastboyi:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:mastboyi:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Mega Zone (Kosuka set 1) ]
 :megazonb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
 :megazonb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
@@ -92403,26 +92423,6 @@
 :masao:00000000:603B:000000FF:FFFFFFFF:Start on Level 255
 :masao:00000000:6116:00000007:FFFFFFFF:Infinite Lives PL1
 :masao:00000000:6156:00000007:FFFFFFFF:Infinite Lives PL2
-
-; [ Master Boy (Spanish, PCB Rev A) ]
-:mastboy:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:mastboy:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Master Boy (Italian, PCB Rev A) ]
-:mastboyi:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:mastboyi:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Master of Weapon (World) ]
 :masterw:00000000:200708:00000009:FFFFFFFF:Infinite Credits
@@ -204321,7 +204321,7 @@
 ;marble=marble2=marble3=marble4
 ;mario=mariojp=masao=pestplce
 ;marvland=marvlandup
-;mastboy=mastboyi (unchecked relationship)
+;mastboy=mastboya=mastboyi (unchecked relationship)
 ;masterw=masterwu
 ;matchit2=shisen2
 ;matchit=shisen=sichuan2=sichuana
