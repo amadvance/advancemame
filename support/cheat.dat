@@ -148235,7 +148235,7 @@
 :rthun2j:00000000:1003DF:00000080:FFFFFFFF:Invincibility PL2
 :rthun2j:00000301:1001C1:00000007:FFFFFFFF:Select the current round
 
-; [ Rolling Thunder (new version) ]
+; [ Rolling Thunder (rev 3) ]
 :rthunder:00000040:5612:00000099:FFFFFFFF:Infinite Time
 :rthunder:00000000:56C1:00000040:FFFFFFFF:Infinite Energy
 :rthunder:00000000:56CB:00000099:FFFFFFFF:Infinite Bullets
@@ -148247,17 +148247,17 @@
 :rthunder:00000000:5480:00000099:FFFFFFFF:Infinite Lives PL1
 :rthunder:00000000:54A0:00000099:FFFFFFFF:Infinite Lives PL2
 
-; [ Rolling Thunder (old version) ]
-:rthundro:00000040:5612:00000099:FFFFFFFF:Infinite Time
-:rthundro:00000000:56C1:00000040:FFFFFFFF:Infinite Energy
-:rthundro:00000000:56CB:00000099:FFFFFFFF:Infinite Bullets
-:rthundro:00000000:56CD:00000099:FFFFFFFF:Infinite Machine Gun ammo
-:rthundro:00000000:56CE:00000001:FFFFFFFF:Always have Machine Gun
-:rthundro:00000001:56CE:00000001:FFFFFFFF:Get Machine Gun Now!
-:rthundro:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:rthundro:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:rthundro:00000000:5480:00000099:FFFFFFFF:Infinite Lives PL1
-:rthundro:00000000:54A0:00000099:FFFFFFFF:Infinite Lives PL2
+; [ Rolling Thunder (rev 1) ]
+:rthunder1:00000040:5612:00000099:FFFFFFFF:Infinite Time
+:rthunder1:00000000:56C1:00000040:FFFFFFFF:Infinite Energy
+:rthunder1:00000000:56CB:00000099:FFFFFFFF:Infinite Bullets
+:rthunder1:00000000:56CD:00000099:FFFFFFFF:Infinite Machine Gun ammo
+:rthunder1:00000000:56CE:00000001:FFFFFFFF:Always have Machine Gun
+:rthunder1:00000001:56CE:00000001:FFFFFFFF:Get Machine Gun Now!
+:rthunder1:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:rthunder1:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:rthunder1:00000000:5480:00000099:FFFFFFFF:Infinite Lives PL1
+:rthunder1:00000000:54A0:00000099:FFFFFFFF:Infinite Lives PL2
 
 ; [ Romar Triv ]
 :rtriv:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204341,7 +204341,7 @@
 ;rpatrolb=rpatrolo~silvland
 ;rrrevenga=rrreveng=rrrevengb
 ;rthun2=rthun2j
-;rthunder=rthundro
+;rthunder=rthunder1
 ;rtype2=rtype2j
 ;rtype=rtypejp~=rtypeu
 ;rtypelej=rtypeleo

@@ -702,7 +702,7 @@ const game_driver * const drivers[] =
 	DRIVER( roishtar )	/* (c) 1986 */
 	DRIVER( genpeitd )	/* (c) 1986 */
 	DRIVER( rthunder )	/* (c) 1986 new version */
-	DRIVER( rthundro )	/* (c) 1986 old version */
+	DRIVER( rthunder1 )	/* (c) 1986 old version */
 	DRIVER( wndrmomo )	/* (c) 1987 */
 
 	/* Thunder Ceptor HW */
