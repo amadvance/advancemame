@@ -2220,7 +2220,7 @@ const game_driver * const drivers[] =
 
 	/* Toaplan games */
 	DRIVER( perfrman )	/* (c) 1985 Data East Corporation (Japan) */
-	DRIVER( perfrmau )	/* (c) 1985 Data East USA (US) */
+	DRIVER( perfrmanu )	/* (c) 1985 Data East USA (US) */
 	DRIVER( tigerh )	/* A47 (c) 1985 Taito America  Corporation   GX-551 [not a Konami board!] */
 	DRIVER( tigerh2 )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */
 	DRIVER( tigerhj )	/* A47 (c) 1985 Taito Corporation   GX-551 [not a Konami board!] */

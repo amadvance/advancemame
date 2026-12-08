@@ -136080,9 +136080,9 @@
 :perfrman:20800000:1843:00000018:FFFFFFFF:Invincibility
 
 ; [ Performan (US) ]
-:perfrmau:00000000:8803:00000063:FFFFFFFF:Infinite Credits
-:perfrmau:00000000:8056:0000000A:FFFFFFFF:Infinite Lives
-:perfrmau:20800000:1843:00000018:FFFFFFFF:Invincibility
+:perfrmanu:00000000:8803:00000063:FFFFFFFF:Infinite Credits
+:perfrmanu:00000000:8056:0000000A:FFFFFFFF:Infinite Lives
+:perfrmanu:20800000:1843:00000018:FFFFFFFF:Invincibility
 
 ; [ Peter Pack-Rat ]
 :peterpak:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits
@@ -204219,7 +204219,7 @@
 ;peggle~=pegglet
 ;pengo=pengoja=pengoa=pengoj=pengo4u=pengob=penta
 ;perestrof=perestro=sqix=sqixb1=sqixb2
-;perfrman=perfrmau
+;perfrman=perfrmanu
 ;phantoma=rallys=spectar=spectar1~=(targ=targc)
 ;pigout=pigouta
 ;pinbo==pinboa=pinbos
