@@ -33994,7 +33994,7 @@
 :cruisin:00000303:0002:0000000B:FFFFFFFF:Select next stage (1|2)
 :cruisin:00000303:0003:0000000B:FFFFFFFF:Select next stage (2|2)
 
-; [ Crush Roller (Kural Samno) ]
+; [ Crush Roller (set 1) ]
 :crush:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :crush:20800000:12BC3:000000C9:FFFFFFFF:Invincibility
 :crush:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -34004,7 +34004,7 @@
 :crush:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
 :crush:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Crush Roller (Kural Esco - bootleg?) ]
+; [ Crush Roller (set 2) ]
 :crush2:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :crush2:20800000:2BC3:000000C9:FFFFFFFF:Invincibility
 :crush2:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -34014,25 +34014,25 @@
 :crush2:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
 :crush2:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Crush Roller (Kural - bootleg?) ]
-:crush3:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
-:crush3:20800000:2BCA:000000C9:FFFFFFFF:Invincibility
-:crush3:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
-:crush3:00000000:4FCA:0000004C:FFFFFFFF:Green can't eat you
-:crush3:00000001:4FC8:000000E0:FFFFFFFF:Yellow can eat you
-:crush3:00000001:4FCA:000000E0:FFFFFFFF:Green can eat you
-:crush3:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
-:crush3:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Crush Roller (Kural TWT) ]
+; [ Crush Roller (set 4) ]
 :crush4:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
-:crush4:20800000:1ABCA:000000C9:FFFFFFFF:Invincibility
+:crush4:20800000:2BCA:000000C9:FFFFFFFF:Invincibility
 :crush4:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
 :crush4:00000000:4FCA:0000004C:FFFFFFFF:Green can't eat you
 :crush4:00000001:4FC8:000000E0:FFFFFFFF:Yellow can eat you
 :crush4:00000001:4FCA:000000E0:FFFFFFFF:Green can eat you
 :crush4:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
 :crush4:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
+
+; [ Crush Roller (set 5) ]
+:crush5:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
+:crush5:20800000:1ABCA:000000C9:FFFFFFFF:Invincibility
+:crush5:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
+:crush5:00000000:4FCA:0000004C:FFFFFFFF:Green can't eat you
+:crush5:00000001:4FC8:000000E0:FFFFFFFF:Yellow can eat you
+:crush5:00000001:4FCA:000000E0:FFFFFFFF:Green can eat you
+:crush5:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
+:crush5:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Cruis'n Exotica ]
 :crusnexo:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -93563,7 +93563,7 @@
 :korokoro:00010001:3002A1:0000000A:FFFFFFFF:God Dragon
 :korokoro:00010001:3002A1:0000000B:FFFFFFFF:Maou
 
-; [ Korosuke Roller ]
+; [ Korosuke Roller (Japan) ]
 :korosuke:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :korosuke:20800000:12B0D:000000C9:FFFFFFFF:Invincibility
 :korosuke:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -97797,7 +97797,7 @@
 :makaiden:00010001:0FC031:00000000:00000003:Get double axe EW Now! (2/2)
 :makaiden:00000001:0FC031:00000080:00000080:Get story-teller bird Now!
 
-; [ Make Trax (set 1) ]
+; [ Make Trax (US set 1) ]
 :maketrax:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :maketrax:20800000:12BC3:000000C9:FFFFFFFF:Invincibility
 :maketrax:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -97807,7 +97807,7 @@
 :maketrax:00000000:4C1C:00000006:FFFFFFFF:Infinite Lives PL1
 :maketrax:00000000:4C1D:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Make Trax (set 2) ]
+; [ Make Trax (US set 2) ]
 :maketrxb:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :maketrxb:20800000:12BC3:000000C9:FFFFFFFF:Invincibility
 :maketrxb:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -98535,7 +98535,7 @@
 :mbombrdj:00000000:FF967B:000000FF:FFFFFFFF:Infinite Energy PL4
 :mbombrdj:00000001:FF967B:00000000:FFFFFFFF:Drain ALL Energy Now! PL4
 
-; [ Magic Brush ]
+; [ Magic Brush (bootleg of Crush Roller) ]
 :mbrush:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :mbrush:20800000:2BCA:000000C9:FFFFFFFF:Invincibility
 :mbrush:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -130106,7 +130106,7 @@
 :paddlema:00000001:080058:00000010:FFFFFFFF:Score = 10 Now! [TEAM 2]
 :paddlema:00000901:080058:00000099:FFFFFFFF:Select Score [TEAM 2]
 
-; [ Paint Roller ]
+; [ Paint Roller (bootleg of Crush Roller) ]
 :paintrlr:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :paintrlr:20800000:2BCA:000000C9:FFFFFFFF:Invincibility
 :paintrlr:00000000:4FC8:0000004C:FFFFFFFF:Yellow can't eat you
@@ -203640,7 +203640,7 @@
 ;crmaze=crmazea=crmazeb (unchecked relationship)
 ;croquis=croquisg=logicpro
 ;crshrace2=crshrace
-;crush=crush2=crush3=crush4=korosuke=maketrax=maketrxb=mbrush=paintrlr
+;crush=crush2=crush4=crush5=korosuke=maketrax=maketrxb=mbrush=paintrlr
 ;crusnusa21~crusnusa40~crusnusa=crusnusa41~crusnwld13~crusnwld20~crusnwld=crusnwld23
 ;crystal2=crystalg~(mjderngr=dondenmj~=(mcnpshnt=mjdiplob=royalmah=tontonb))~ttmahjng
 ;crzralla=crzrallg=crzrally
