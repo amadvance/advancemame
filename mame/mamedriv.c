@@ -714,7 +714,7 @@ const game_driver * const drivers[] =
 	DRIVER( youkaidk )	/* (c) 1987 (Japan new version) */
 	DRIVER( yokaidko )	/* (c) 1987 (Japan old version) */
 	DRIVER( dspirit )	/* (c) 1987 new version */
-	DRIVER( dspirito )	/* (c) 1987 old version */
+	DRIVER( dspirit1 )	/* (c) 1987 old version */
 	DRIVER( blazer )	/* (c) 1987 (Japan) */
 	DRIVER( quester )	/* (c) 1987 (Japan) */
 	DRIVER( pacmania )	/* (c) 1987 */
