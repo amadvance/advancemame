@@ -14476,6 +14476,21 @@
 :strahlja:00000001:F0D37:00000002:FFFFFFFF:Get BIG Bomb Now! PL2
 :strahlja:00000001:F0D37:00000003:FFFFFFFF:Get NAPALM Bomb Now! PL2
 
+; [ Super Triv (English questions) ]
+:striv:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:striv:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+
 ; [ Idol Janshi Su-Chi-Pie 2 (v1.1) ]
 :suchie2:00000000:FEE00118:00000063:FFFFFFFF:Infinite Credits
 :suchie2:00000020:FEE00B01:00000005:FFFFFFFF:Infinite Time
@@ -178523,21 +178538,6 @@
 :stridrua:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
 :stridrua:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
 :stridrua:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
-
-; [ Super Triv ]
-:striv:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:striv:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Strike Fighter (World) ]
 :strkfgtr:00000000:CF400:00000009:FFFFFFFF:Infinite Credits
