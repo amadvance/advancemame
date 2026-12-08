@@ -29734,11 +29734,11 @@
 :carnevil:00000000:001E0624:00000008:FFFFFFFF:Invincibility PL2
 :carnevil:00000000:001E05EC:00000006:FFFFFFFF:Infinite Ammo PL2
 
-; [ Carnival (upright) ]
+; [ Carnival (upright, AY8912 music) ]
 :carnival:000000A2:E590:00000030:FFFFFFFF:Infinite Ammo
 
 ; [ Carnival (cocktail) ]
-:carnvckt:000000A2:E590:00000030:FFFFFFFF:Infinite Ammo
+:carnivalc:000000A2:E590:00000030:FFFFFFFF:Infinite Ammo
 
 ; [ Car Polo ]
 :carpolo:00000000:0012:0000009A:FFFFFFFF:Infinite Time
