@@ -66201,16 +66201,16 @@
 :hitice:00000901:80082D:00000099:FFFFFFFF:Select Score for Blue Team Now!
 
 ; [ Hit 'n Miss (version 2.0) ]
-:hitnmis2:00000000:2205:00000000:FFFFFFFF:Infinite Teddy bears
-:hitnmis2:00000000:3317:00000000:FFFFFFFF:No time between bullets
-:hitnmis2:000000A0:333A:00000080:FFFFFFFF:Infinite Time PL1
-:hitnmis2:00000001:3335:00000000:FFFFFFFF:Finish level Now! PL1
-:hitnmis2:00010001:3336:00000000:FFFFFFFF:Finish level Now! PL1  (2/3)
-:hitnmis2:00010001:3337:00000000:FFFFFFFF:Finish level Now! PL1  (3/3)
-:hitnmis2:000000A0:334E:00000080:FFFFFFFF:Infinite Time PL2
-:hitnmis2:00000001:3349:00000000:FFFFFFFF:Finish level Now! PL2
-:hitnmis2:00010001:334A:00000000:FFFFFFFF:Finish level Now! PL2  (2/3)
-:hitnmis2:00010001:334B:00000000:FFFFFFFF:Finish level Now! PL2  (3/3)
+:hitnmiss2:00000000:2205:00000000:FFFFFFFF:Infinite Teddy bears
+:hitnmiss2:00000000:3317:00000000:FFFFFFFF:No time between bullets
+:hitnmiss2:000000A0:333A:00000080:FFFFFFFF:Infinite Time PL1
+:hitnmiss2:00000001:3335:00000000:FFFFFFFF:Finish level Now! PL1
+:hitnmiss2:00010001:3336:00000000:FFFFFFFF:Finish level Now! PL1  (2/3)
+:hitnmiss2:00010001:3337:00000000:FFFFFFFF:Finish level Now! PL1  (3/3)
+:hitnmiss2:000000A0:334E:00000080:FFFFFFFF:Infinite Time PL2
+:hitnmiss2:00000001:3349:00000000:FFFFFFFF:Finish level Now! PL2
+:hitnmiss2:00010001:334A:00000000:FFFFFFFF:Finish level Now! PL2  (2/3)
+:hitnmiss2:00010001:334B:00000000:FFFFFFFF:Finish level Now! PL2  (3/3)
 
 ; [ Hit 'n Miss (version 3.0) ]
 :hitnmiss:00000000:2205:00000000:FFFFFFFF:Infinite Teddy bears
@@ -203927,7 +203927,7 @@
 ;hiimpact3=hiimpact=hiimpact4~hiimpactp
 ;hiryuken=shangkid
 ;hitme=hitme1=mirco21
-;hitnmis2=hitnmiss
+;hitnmiss2=hitnmiss
 ;hnayayoi=hnfubuki
 ;hoccer~hoccer2
 ;hogalley~=pc_hgaly

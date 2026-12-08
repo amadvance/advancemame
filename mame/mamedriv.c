@@ -5417,7 +5417,7 @@ const game_driver * const drivers[] =
 	DRIVER( chiller )	/* (c) 1986 */
 	DRIVER( topsecex )	/* (c) 1986 */
 	DRIVER( hitnmiss )	/* (c) 1987 */
-	DRIVER( hitnmis2 )	/* (c) 1987 */
+	DRIVER( hitnmiss2 )	/* (c) 1987 */
 	DRIVER( whodunit )	/* (c) 1988 */
 	DRIVER( whodunit8 )	/* (c) 1988 */
 	DRIVER( showdown )	/* (c) 1988 */
