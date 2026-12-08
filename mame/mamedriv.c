@@ -7703,7 +7703,7 @@ const game_driver * const drivers[] =
 
 	/* Fuuki FG-2 games */
 	DRIVER( gogomile )	/* (c) 1995 */
-	DRIVER( gogomilj )	/* (c) 1995 (Japan) */
+	DRIVER( gogomileo )	/* (c) 1995 (Japan) */
 	DRIVER( pbancho )	/* (c) 1996 (Japan) */
 	DRIVER( pbanchoa )	/* (c) 1996 (Japan) */
 
