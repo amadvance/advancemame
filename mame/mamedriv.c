@@ -4772,11 +4772,11 @@ const game_driver * const drivers[] =
 	DRIVER( hangzo )	/*     (c) 1992 Hot B */
 	DRIVER( schmeisr )	/*     (c) 1993 Hot B */
 	DRIVER( captaven )	/* MAN (c) 1991 Data East Corporation (Asia) */
-	DRIVER( captavna )	/* MAN (c) 1991 Data East Corporation (Asia) */
-	DRIVER( captavne )	/* MAN (c) 1991 Data East Corporation (UK) */
-	DRIVER( captavnu )	/* MAN (c) 1991 Data East Corporation (US) */
-	DRIVER( captavuu )	/* MAN (c) 1991 Data East Corporation (US) */
-	DRIVER( captavnj )	/* MAN (c) 1991 Data East Corporation (Japan) */
+	DRIVER( captavena )	/* MAN (c) 1991 Data East Corporation (Asia) */
+	DRIVER( captavene )	/* MAN (c) 1991 Data East Corporation (UK) */
+	DRIVER( captavenu )	/* MAN (c) 1991 Data East Corporation (US) */
+	DRIVER( captavenuu )	/* MAN (c) 1991 Data East Corporation (US) */
+	DRIVER( captavenj )	/* MAN (c) 1991 Data East Corporation (Japan) */
 				/* MAO ?? */
 	DRIVER( tumblep )	/* MAP (c) 1991 Data East Corporation (World) */
 	DRIVER( tumblepj )	/* MAP (c) 1991 Data East Corporation (Japan) */
