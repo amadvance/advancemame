@@ -15789,9 +15789,9 @@
 :8ballact:00000000:1D7D:00000003:FFFFFFFF:Infinite Balls PL2
 
 ; [ Eight Ball Action (DKJr conversion) ]
-:8ballat2:00000000:1D8B:00000017:FFFFFFFF:Infinite Credits
-:8ballat2:00000000:1D7C:00000003:FFFFFFFF:Infinite Balls PL1
-:8ballat2:00000000:1D7D:00000003:FFFFFFFF:Infinite Balls PL2
+:8ballact2:00000000:1D8B:00000017:FFFFFFFF:Infinite Credits
+:8ballact2:00000000:1D7C:00000003:FFFFFFFF:Infinite Balls PL1
+:8ballact2:00000000:1D7D:00000003:FFFFFFFF:Infinite Balls PL2
 
 ; [ Eight Ball Action (Pac-Man conversion) ]
 :8bpm:00000000:1CCF:00000099:FFFFFFFF:Infinite Credits
@@ -203377,7 +203377,7 @@
 ;800fath=mariner=scramblb~=explorer=scramble=strfbomb~=scrambles~=(scobra=scobrase~=(scobrab=scobras))
 ;88games=hypsptsp=konami88
 ;8ball=8ball1
-;8ballact=8ballat2~8bpm
+;8ballact=8ballact2~8bpm
 ;99lstwar=repulse=sonofphx~=99lstwara~=99lstwark
 ;9ballsh2~9ballsh3~9ballsht~coolpool
 ;aafb~=aafbd2p~=(aafbb=aafbc)
