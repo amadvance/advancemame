@@ -7061,7 +7061,7 @@ const game_driver * const drivers[] =
 	DRIVER( f1gpa )		/* (c) 1991 Video System Co. */
 	DRIVER( f1gp2 )		/* (c) 1992 Video System Co. */
 	DRIVER( crshrace )	/* (c) 1993 Video System Co. */
-	DRIVER( crshrac2 )	/* (c) 1993 Video System Co. */
+	DRIVER( crshrace2 )	/* (c) 1993 Video System Co. */
 	DRIVER( taotaido )	/* (c) 1993 Video System Co. */
 	DRIVER( taotaida )	/* (c) 1993 Video System Co. */
 	DRIVER( gstriker )	/* (c) [1993] Human */
