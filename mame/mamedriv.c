@@ -8310,8 +8310,8 @@ const game_driver * const drivers[] =
 	DRIVER( gt507uk )	/* (c) 1986 Grayhound Electronics */
 	DRIVER( gtsers8 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gt103a1 )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gt103a2 )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gt103a3 )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsers11 )	/* (c) 1984 Greyhound Electronics */
+	DRIVER( gtsers10 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gt103asx )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gt103aa )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gt103ab )	/* (c) 1984 Greyhound Electronics */
