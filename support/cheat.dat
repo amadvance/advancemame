@@ -147721,17 +147721,17 @@
 :roishtar:00800000:1E2C:00000001:FFFFFFFF:Always Have Orange Key
 :roishtar:00800000:1E2D:00000001:FFFFFFFF:Always Have Light Blue Key
 
-; [ Return of Lady Frog, The (set 2) ]
-:roldfrga:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:roldfrga:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+; [ The Return of Lady Frog (set 2) ]
+:roldfroga:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:roldfroga:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Return of Lady Frog, The ]
+; [ The Return of Lady Frog (set 1) ]
 :roldfrog:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :roldfrog:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :roldfrog:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1

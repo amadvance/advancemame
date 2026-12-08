@@ -7164,7 +7164,7 @@ const game_driver * const drivers[] =
 	DRIVER( splash10 )	/* (c) 1992 - Ref 922804 */
 	DRIVER( paintlad )	/* (c) 1992 - ver 1.3 */
 	DRIVER( roldfrog )	/* not a gaelco game but based on splash code */
-	DRIVER( roldfrga )	/* not a gaelco game but based on splash code */
+	DRIVER( roldfroga )	/* not a gaelco game but based on splash code */
 	DRIVER( rebus )		/* not a gaelco game but on similar hw to splash */
 	DRIVER( funystrp )	/* not a gaelco game but on similar hw to splash */
 	DRIVER( puckpepl )	/* not a gaelco game but on similar hw to splash */
