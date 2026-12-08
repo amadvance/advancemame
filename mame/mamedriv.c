@@ -8459,8 +8459,9 @@ const game_driver * const drivers[] =
 	DRIVER( bmcbowl )	/* (c) 1994 BMC */
 	DRIVER( pitboss )	/* (c) 1983 Merit */
 	DRIVER( pitbossps )	/* (c) 1983 Merit */
-	DRIVER( trvwhzho )	/* (c) 1985 Merit */
-	DRIVER( trvwhzha )	/* (c) 1985 Merit */
+	DRIVER( trvwz )		/* (c) 1985 Merit */
+	DRIVER( trvwza )	/* (c) 1985 Merit */
+	DRIVER( trvwzb )	/* (c) 1985 Merit */
 	DRIVER( trvwhzve )	/* (c) 1985 Merit */
 	DRIVER( trvwhzva )	/* (c) 1985 Merit */
 	DRIVER( trvwz2 )	/* (c) 1985 Merit */

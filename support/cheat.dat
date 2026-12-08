@@ -181904,6 +181904,18 @@
 :tron4:00000000:C422:00000003:FFFFFFFF:Start on Level 4
 :tron4:00000000:C422:00000004:FFFFFFFF:Start on Level 5
 
+; [ Trivia ? Whiz (6221-03, U5-0) ]
+:trvwz:00000000:602B:00000020:FFFFFFFF:Infinite Credits
+:trvwz:00100000:60B4:00000000:FFFFFFFF:Infinite Time
+:trvwz:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:trvwz:00000000:640A:00000041:FFFFFFFF:Answer A always correct
+
+; [ Trivia ? Whiz (6221-00, alt Gen trivia) ]
+:trvwzb:00000000:602B:00000020:FFFFFFFF:Infinite Credits
+:trvwzb:00100000:60B4:00000000:FFFFFFFF:Infinite Time
+:trvwzb:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
+:trvwzb:00000000:640A:00000041:FFFFFFFF:Answer A always correct
+
 ; [ Turtle Ship (North America) ]
 :turtship:00000000:C085:00000009:FFFFFFFF:Infinite Slow Time
 :turtship:00000000:C084:00000001:FFFFFFFF:Enemies' Speed is Slow
@@ -186675,18 +186687,6 @@
 :trvquest:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :trvquest:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :trvquest:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Trivia ? Whiz (Horizontal - Question set 2) ]
-:trvwhzha:00000000:602B:00000020:FFFFFFFF:Infinite Credits
-:trvwhzha:00100000:60B4:00000000:FFFFFFFF:Infinite Time
-:trvwhzha:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:trvwhzha:00000000:640A:00000041:FFFFFFFF:Answer A always correct
-
-; [ Trivia ? Whiz (Horizontal - Question set 1) ]
-:trvwhzho:00000000:602B:00000020:FFFFFFFF:Infinite Credits
-:trvwhzho:00100000:60B4:00000000:FFFFFFFF:Infinite Time
-:trvwhzho:000000E6:640A:00000000:FFFFFFFF:Display the Correct Answer:Correct Answer
-:trvwhzho:00000000:640A:00000041:FFFFFFFF:Answer A always correct
 
 ; [ Trivia ? Whiz (Edition 2) ]
 :trvwhzii:00000000:602B:00000020:FFFFFFFF:Infinite Credits
@@ -204797,7 +204797,7 @@
 ;trojan=trojanj=trojanr
 ;tron=tron2=tron3=tron4
 ;trvmstr=trvmstra
-;trvwhzha=trvwhzho=trvwhzva=trvwhzve~=trvwhzii~trvwhziv
+;trvwzb=trvwz=trvwza=trvwhzva=trvwhzve=trvwhzii=trvwhziv
 ;tsamurai=tsamura2
 ;tshingen=tshingena
 ;tstrike~=tstrikea (values for max shot power are different)
