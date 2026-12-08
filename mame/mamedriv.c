@@ -4619,8 +4619,9 @@ const game_driver * const drivers[] =
 	DRIVER( battlera )	/* (c) 1988 Data East Corporation (World) */
 	DRIVER( bldwolf )	/* (c) 1988 Data East USA (US) */
 	DRIVER( actfancr )	/* (c) 1989 Data East Corporation (World) */
-	DRIVER( actfanc1 )	/* (c) 1989 Data East Corporation (World) */
-	DRIVER( actfancj )	/* (c) 1989 Data East Corporation (Japan) */
+	DRIVER( actfancr2 )	/* (c) 1989 Data East Corporation (World) */
+	DRIVER( actfancr1 )	/* (c) 1989 Data East Corporation (World) */
+	DRIVER( actfancrj )	/* (c) 1989 Data East Corporation (Japan) */
 	DRIVER( triothep )	/* (c) 1989 Data East Corporation (World) */
 	DRIVER( triothej )	/* (c) 1989 Data East Corporation (Japan) */
 
