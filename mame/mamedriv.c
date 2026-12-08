@@ -4988,8 +4988,8 @@ const game_driver * const drivers[] =
 	DRIVER( rocnrope )	/* GX364 (c) 1983 */
 	DRIVER( rocnropk )	/* GX364 (c) 1983 + Kosuka */
 	DRIVER( circusc )	/* GX380 (c) 1984 */
-	DRIVER( circusc2 )	/* GX380 (c) 1984 */
 	DRIVER( circusc3 )	/* GX380 (c) 1984 */
+	DRIVER( circusc4 )	/* GX380 (c) 1984 */
 	DRIVER( circuscc )	/* GX380 (c) 1984 + Centuri license */
 	DRIVER( circusce )	/* GX380 (c) 1984 + Centuri license */
 	DRIVER( tp84 )		/* GX388 (c) 1984 */
