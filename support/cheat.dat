@@ -127489,14 +127489,14 @@
 :nouryoku:00000000:0F9C5A:00000099:FFFFFFFF:Infinite Energy PL2
 
 ; [ Nova 2001 (US) ]
-:nov2001u:00000000:E120:00000005:FFFFFFFF:Infinite Lives
-:nov2001u:000000A2:E10F:00000003:FFFFFFFF:Bonus Always > 3000 Pts
-:nov2001u:00000001:E100:00000004:FFFFFFFF:Go to Level 5 on Death
-:nov2001u:00010001:E101:00000004:FFFFFFFF:Go to Level 5 on Death (2/2)
-:nov2001u:00000001:E100:00000009:FFFFFFFF:Go to Level 10 on Death
-:nov2001u:00010001:E101:00000009:FFFFFFFF:Go to Level 10 on Death (2/2)
-:nov2001u:00000001:E100:00000014:FFFFFFFF:Go to Level 15 on Death
-:nov2001u:00010001:E101:00000014:FFFFFFFF:Go to Level 15 on Death (2/2)
+:nova2001u:00000000:E120:00000005:FFFFFFFF:Infinite Lives
+:nova2001u:000000A2:E10F:00000003:FFFFFFFF:Bonus Always > 3000 Pts
+:nova2001u:00000001:E100:00000004:FFFFFFFF:Go to Level 5 on Death
+:nova2001u:00010001:E101:00000004:FFFFFFFF:Go to Level 5 on Death (2/2)
+:nova2001u:00000001:E100:00000009:FFFFFFFF:Go to Level 10 on Death
+:nova2001u:00010001:E101:00000009:FFFFFFFF:Go to Level 10 on Death (2/2)
+:nova2001u:00000001:E100:00000014:FFFFFFFF:Go to Level 15 on Death
+:nova2001u:00010001:E101:00000014:FFFFFFFF:Go to Level 15 on Death (2/2)
 
 ; [ Nova 2001 (Japan) ]
 :nova2001:00000000:E120:00000005:FFFFFFFF:Infinite Lives
@@ -204168,7 +204168,7 @@
 ;nkdodgeb=spdodgeb
 ;nomnlnd~nomnlndg
 ;nost=nostj=nostk
-;nov2001u=nova2001
+;nova2001u=nova2001
 ;nrallyx=rallyx=rallyxm
 ;nslashej=nslasher=nslashes
 ;nspirit=nspiritj
