@@ -1703,7 +1703,7 @@ const game_driver * const drivers[] =
 	DRIVER( rollace2 )	/* (c) 1983 Williams */
 	DRIVER( vsgongf )	/* (c) 1984 Kaneko */
 	DRIVER( ringfgt )	/* (c) 1984 Taito */
-	DRIVER( ringfgt2 )	/* (c) 1984 Taito */
+	DRIVER( ringfgta )	/* (c) 1984 Taito */
 	DRIVER( fieldday )	/* A23 (c) 1984 Taito */
 	DRIVER( undoukai )	/* A17 (c) 1984 Taito */
 	DRIVER( 40love )	/* A30 (c) 1984 Taito */
