@@ -135677,40 +135677,6 @@ Designed and programmed by : Norm Avellar
 $end
 
 
-$info=monzagp,
-$bio
-
-Monza GP (c) 1981 Leante Games.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) Z80 (@ 4 Mhz)
-
-Sound Chips : AY8910 (@ 2 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 100
-
-
-Players : 1
-
-Control : dial
-
-Buttons : 3
-
-$end
-
-
 $info=moonaln,
 $bio
 

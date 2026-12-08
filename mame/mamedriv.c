@@ -8537,7 +8537,6 @@ const game_driver * const drivers[] =
 	DRIVER( poizone )	/* (c) 1991 Eterna */
 	DRIVER( ssfindo )	/* (c) 1999 Icarus */
 	DRIVER( ppcar )		/* (c) 1999 Icarus */
-	DRIVER( monzagp )	/* (c) 1981 Leante Games */
 	DRIVER( dambust )	/* (c) 19?? GAT */
 	DRIVER( dambustr )
 	DRIVER( gunpey )	/* (c) 2000 Banpresto */
