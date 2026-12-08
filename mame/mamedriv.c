@@ -2497,8 +2497,8 @@ const game_driver * const drivers[] =
 	DRIVER( sinista2 )	/* (c) 1982 */
 	DRIVER( playball )	/* (c) 1983 */
 	DRIVER( blaster )	/* (c) 1983 */
-	DRIVER( blast30 )	/* (c) 1983 */
-	DRIVER( blastkit )	/* (c) 1983 */
+	DRIVER( blastero )	/* (c) 1983 */
+	DRIVER( blasterkit )	/* (c) 1983 */
 	DRIVER( spdball )	/* (c) 1985 */
 	DRIVER( alienar )	/* (c) 1985 Duncan Brown */
 	DRIVER( alienaru )	/* (c) 1985 Duncan Brown */

@@ -24521,13 +24521,13 @@
 :blandiap:00000001:2010CF:00000000:FFFFFFFF:Drain all Energy Now! PL2
 :blandiap:00010001:2010D3:00000000:FFFFFFFF:Drain all Energy Now! PL2 (2/2)
 
-; [ Blaster (early 30 wave version) ]
-:blast30:00000000:BD89:00000099:FFFFFFFF:Infinite Credits
-:blast30:00000000:973E:00000003:FFFFFFFF:Infinite Energy
-:blast30:00000000:BD26:00000009:FFFFFFFF:Infinite Lives PL1
-:blast30:00000303:BD29:00000063:FFFFFFFF:Select Next Wave PL1:Level 20 equates to Paradise!
-:blast30:00000000:BD44:00000009:FFFFFFFF:Infinite Lives PL2
-:blast30:00000303:BD47:00000063:FFFFFFFF:Select Next Wave PL2:Level 20 equates to Paradis
+; [ Blaster (location test) ]
+:blastero:00000000:BD89:00000099:FFFFFFFF:Infinite Credits
+:blastero:00000000:973E:00000003:FFFFFFFF:Infinite Energy
+:blastero:00000000:BD26:00000009:FFFFFFFF:Infinite Lives PL1
+:blastero:00000303:BD29:00000063:FFFFFFFF:Select Next Wave PL1:Level 20 equates to Paradise!
+:blastero:00000000:BD44:00000009:FFFFFFFF:Infinite Lives PL2
+:blastero:00000303:BD47:00000063:FFFFFFFF:Select Next Wave PL2:Level 20 equates to Paradis
 
 ; [ Blasted ]
 :blasted:00000000:060BBB:00000032:FFFFFFFF:Infinite Energy PL1
@@ -24541,13 +24541,13 @@
 :blaster:00000000:BD44:00000009:FFFFFFFF:Infinite Lives PL2
 :blaster:00000303:BD47:00000063:FFFFFFFF:Select Next Wave PL2:Level 20 equates to Paradise!
 
-; [ Blaster (kit) ]
-:blastkit:00000000:BD89:00000099:FFFFFFFF:Infinite Credits
-:blastkit:00000000:973E:00000003:FFFFFFFF:Infinite Energy
-:blastkit:00000000:BD26:00000009:FFFFFFFF:Infinite Lives PL1
-:blastkit:00000303:BD29:00000063:FFFFFFFF:Select Next Wave PL1:Level 20 equates to Paradise!
-:blastkit:00000000:BD44:00000009:FFFFFFFF:Infinite Lives PL2
-:blastkit:00000303:BD47:00000063:FFFFFFFF:Select Next Wave PL2:Level 20 equates to Paradise!
+; [ Blaster (conversion kit) ]
+:blasterkit:00000000:BD89:00000099:FFFFFFFF:Infinite Credits
+:blasterkit:00000000:973E:00000003:FFFFFFFF:Infinite Energy
+:blasterkit:00000000:BD26:00000009:FFFFFFFF:Infinite Lives PL1
+:blasterkit:00000303:BD29:00000063:FFFFFFFF:Select Next Wave PL1:Level 20 equates to Paradise!
+:blasterkit:00000000:BD44:00000009:FFFFFFFF:Infinite Lives PL2
+:blasterkit:00000303:BD47:00000063:FFFFFFFF:Select Next Wave PL2:Level 20 equates to Paradise!
 
 ; [ Blasto ]
 :blasto:00000000:FF06:00000030:FFFFFFFF:Infinite Time
@@ -203505,7 +203505,7 @@
 ;bktigerb=blkdrgnb=blkdrgon=blktiger
 ;bladestl=bladestle
 ;blandia~blandiap
-;blast30=blaster=blastkit
+;blastero=blaster=blasterkit
 ;blockgalb=blockgal
 ;blckout2=blckoutj~=blockout
 ;blitz~=blitz11~=blitz2k~=blitz99 (unchecked relationship)
