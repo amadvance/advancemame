@@ -184421,7 +184421,7 @@
 :tmnt:00000000:6211D:000000AA:FFFFFFFF:Invincibility PL4
 :tmnt:00000000:635F9:0000002C:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
-; [ Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver UAA) ]
+; [ Teenage Mutant Ninja Turtles: Turtles in Time (4 Players ver UAA) ]
 :tmnt2:00003301:104120:00000008:FFFFFFFF:Select the Starting Level:Use on character select screen
 :tmnt2:20B00000:031770:14280006:FFFFFFFF:Invincibility:Not fully tested, seems to work fine any problems post about them on the cheat forums
 :tmnt2:20B10000:031774:0C020013:FFFFFFFF:Invincibility (2/6):1st = move.b ($06,A0), D2, 2nd = cmpi.b #$13, D2 (0x13 = Pizza Power)
@@ -184447,25 +184447,25 @@
 :tmnt2:00000000:104037:00000000:00000010:Rapid Fire PL4
 :tmnt2:20900000:00114E:00001150:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
-; [ Teenage Mutant Ninja Turtles - Turtles in Time (2 Players ver UDA) ]
-:tmnt22p:00003301:104120:00000008:FFFFFFFF:Select the Starting Level:Use on character select screen
-:tmnt22p:20B00000:031F6E:14280006:FFFFFFFF:Invincibility:Not fully tested, seems to work fine any problems post about them on the cheat forums
-:tmnt22p:20B10000:031F72:0C020013:FFFFFFFF:Invincibility (2/6):1st = move.b ($06,A0), D2, 2nd = cmpi.b #$13, D2 (0x13 = Pizza Power)
-:tmnt22p:20910000:031F76:0000671A:FFFFFFFF:Invincibility (3/6):beq 31794
-:tmnt22p:20B10000:031F78:0C020014:FFFFFFFF:Invincibility (4/6):cmpi.b #$14, D2 (0x14 = Pizza)
-:tmnt22p:20910000:031F7C:00006714:FFFFFFFF:Invincibility (5/6):beq 31794
-:tmnt22p:20910000:031F7E:00006054:FFFFFFFF:Invincibility (6/6):bra 317D6
-:tmnt22p:00000000:104101:0000009A:FFFFFFFF:Infinite Lives PL1
-:tmnt22p:00010000:104100:00000009:FFFFFFFF:Infinite Lives PL1 (2/2)
-:tmnt22p:00000000:106008:0000000A:FFFFFFFF:Infinite Energy PL1
-:tmnt22p:00000000:104034:00000000:00000010:Rapid Fire PL1
-:tmnt22p:00000000:104109:0000009A:FFFFFFFF:Infinite Lives PL2
-:tmnt22p:00010000:104108:00000009:FFFFFFFF:Infinite Lives PL2 (2/2)
-:tmnt22p:00000000:106068:0000000A:FFFFFFFF:Infinite Energy PL2
-:tmnt22p:00000000:104035:00000000:00000010:Rapid Fire PL2
-:tmnt22p:20900000:00114E:00001150:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
+; [ Teenage Mutant Ninja Turtles: Turtles in Time (2 Players ver UDA) ]
+:tmnt22pu:00003301:104120:00000008:FFFFFFFF:Select the Starting Level:Use on character select screen
+:tmnt22pu:20B00000:031F6E:14280006:FFFFFFFF:Invincibility:Not fully tested, seems to work fine any problems post about them on the cheat forums
+:tmnt22pu:20B10000:031F72:0C020013:FFFFFFFF:Invincibility (2/6):1st = move.b ($06,A0), D2, 2nd = cmpi.b #$13, D2 (0x13 = Pizza Power)
+:tmnt22pu:20910000:031F76:0000671A:FFFFFFFF:Invincibility (3/6):beq 31794
+:tmnt22pu:20B10000:031F78:0C020014:FFFFFFFF:Invincibility (4/6):cmpi.b #$14, D2 (0x14 = Pizza)
+:tmnt22pu:20910000:031F7C:00006714:FFFFFFFF:Invincibility (5/6):beq 31794
+:tmnt22pu:20910000:031F7E:00006054:FFFFFFFF:Invincibility (6/6):bra 317D6
+:tmnt22pu:00000000:104101:0000009A:FFFFFFFF:Infinite Lives PL1
+:tmnt22pu:00010000:104100:00000009:FFFFFFFF:Infinite Lives PL1 (2/2)
+:tmnt22pu:00000000:106008:0000000A:FFFFFFFF:Infinite Energy PL1
+:tmnt22pu:00000000:104034:00000000:00000010:Rapid Fire PL1
+:tmnt22pu:00000000:104109:0000009A:FFFFFFFF:Infinite Lives PL2
+:tmnt22pu:00010000:104108:00000009:FFFFFFFF:Infinite Lives PL2 (2/2)
+:tmnt22pu:00000000:106068:0000000A:FFFFFFFF:Infinite Energy PL2
+:tmnt22pu:00000000:104035:00000000:00000010:Rapid Fire PL2
+:tmnt22pu:20900000:00114E:00001150:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
-; [ Teenage Mutant Ninja Turtles - Turtles in Time (4 Players ver ADA) ]
+; [ Teenage Mutant Ninja Turtles: Turtles in Time (4 Players ver ADA) ]
 :tmnt2a:00003301:104120:00000008:FFFFFFFF:Select the Starting Level:Use on character select screen
 :tmnt2a:20B00000:0316B4:14280006:FFFFFFFF:Invincibility:Not fully tested, seems to work fine any problems post about them on the cheat forums
 :tmnt2a:20B10000:0316B8:0C020013:FFFFFFFF:Invincibility (2/6):1st = move.b ($06,A0), D2, 2nd = cmpi.b #$13, D2 (0x13 = Pizza Power)
@@ -204526,7 +204526,7 @@
 ;tknight=wildfang
 ;tmek~tmekprot
 ;tmht=tmnt=tmntj=tmntu=tmntub~=(tmht2p=tmnt2p=tmnt2pj=tmnt2po)
-;tmnt2=tmnt2a~=tmnt22p
+;tmnt2=tmnt2a~=tmnt22pu
 ;tndrcade=tndrcadej
 ;tnk3=tnk3j
 ;tnzs=tnzsj~=tnzso
