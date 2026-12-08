@@ -1493,7 +1493,7 @@ ROM_START( fantsia2 )
 	ROM_LOAD( "music1.1a",    0xc0000, 0x80000, CRC(864167c2) SHA1(c454b26b6dea993e6bd64546f92beef05e46d7d7) )
 ROM_END
 
-ROM_START( fntsia2a )
+ROM_START( fantsia2a )
 	ROM_REGION( 0x500000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE( "fnt2-22.bin",    0x000000, 0x80000, CRC(a3a92c4b) SHA1(6affdcb57e1e0a77c7cc33135dafe86843e9e3d8) )
 	ROM_LOAD16_BYTE( "fnt2-17.bin",    0x000001, 0x80000, CRC(d0ce4493) SHA1(9cec088e6630555b6d584df23236c279909820cf) )
@@ -1760,7 +1760,7 @@ GAME( 1996, missw96,  0,        comad,    missw96,  0, ROT0,  "Comad", "Miss Wor
 GAME( 1996, missmw96, missw96,  comad,    missw96,  0, ROT0,  "Comad", "Miss Mister World '96 (Nude)", GAME_NO_COCKTAIL )
 GAME( 1996, smissw, 0, smissw, missw96, 0, ROT0, "Comad", "Super Miss World", GAME_NO_COCKTAIL )
 GAME( 1997, fantsia2, 0,        fantsia2, missw96,  0, ROT0,  "Comad", "Fantasia II (Explicit)", GAME_NO_COCKTAIL )
-GAME( 1997, fntsia2a, fantsia2, fantsia2, missw96,  0, ROT0,  "Comad", "Fantasia II (Less Explicit)", GAME_NO_COCKTAIL )
+GAME( 1997, fantsia2a, fantsia2, fantsia2, missw96,  0, ROT0,  "Comad", "Fantasia II (Less Explicit)", GAME_NO_COCKTAIL )
 GAME( 1997, supmodl2, 0, supmodl2, missw96, 0, ROT0, "Comad", "Super Model II", GAME_NO_COCKTAIL )
 GAME( 2002, wownfant, 0, wownfant, missw96, 0, ROT0, "Comad", "WOW New Fantasia (Explicit)", GAME_NO_COCKTAIL )
 GAME( 2002, missw02, 0, wownfant, missw96, 0, ROT0, "Comad", "Miss World 2002", GAME_NO_COCKTAIL )
