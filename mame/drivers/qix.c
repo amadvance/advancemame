@@ -854,7 +854,7 @@ ROM_START( kram )
 ROM_END
 
 
-ROM_START( kram2 )
+ROM_START( krama )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
     ROM_LOAD( "ks14", 0xa000, 0x1000, CRC(a2eac1ff) SHA1(128f83b1760492cbb272828ad8c67ea9a5db862a) )
     ROM_LOAD( "ks15", 0xb000, 0x1000, CRC(4b2c175e) SHA1(4f9d4dcc78a12e994d499b182c8229d5fa63b805) )
@@ -879,7 +879,7 @@ ROM_START( kram2 )
 ROM_END
 
 
-ROM_START( kram3 )
+ROM_START( krame )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* encrypted */
     ROM_LOAD( "kr-u14", 0xa000, 0x1000, CRC(02c1bd1e) SHA1(5f13f32ca2da0e93ed43b052c8c33af9ac67cb6c) )
     ROM_LOAD( "kr-u15", 0xb000, 0x1000, CRC(46b3ff33) SHA1(7db45971972df144a21fee4cc015b0190b502e12) )
@@ -3133,9 +3133,9 @@ GAME( 1981, qix2,     qix,      qix,      qix,      0,        ROT270, "Taito Ame
 GAME( 1981, sdungeon, 0,        mcu,      sdungeon, 0,        ROT270, "Taito America Corporation", "Space Dungeon", GAME_SUPPORTS_SAVE )
 GAME( 1982, elecyoyo, 0,        mcu,      elecyoyo, 0,        ROT270, "Taito America Corporation", "The Electric Yo-Yo (rev 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, elecyoyoa, elecyoyo, mcu,      elecyoyo, 0,        ROT270, "Taito America Corporation", "The Electric Yo-Yo", GAME_SUPPORTS_SAVE )
-GAME( 1982, kram,     0,        mcu,      kram,     0,        ROT0,   "Taito America Corporation", "Kram (set 1)", GAME_SUPPORTS_SAVE )
-GAME( 1982, kram2,    kram,     mcu,      kram,     0,        ROT0,   "Taito America Corporation", "Kram (set 2)", GAME_SUPPORTS_SAVE )
-GAME( 1982, kram3,    kram,     qix,      kram,     kram3,    ROT0,   "Taito America Corporation", "Kram (encrypted)", GAME_SUPPORTS_SAVE )
+GAME( 1982, kram,     0,        mcu,      kram,     0,        ROT0,   "Taito America Corporation", "Kram (rev 1)", GAME_SUPPORTS_SAVE )
+GAME( 1982, krama,    kram,     mcu,      kram,     0,        ROT0,   "Taito America Corporation", "Kram", GAME_SUPPORTS_SAVE )
+GAME( 1982, krame,    kram,     qix,      kram,     kram3,    ROT0,   "Taito America Corporation", "Kram (encrypted)", GAME_SUPPORTS_SAVE )
 GAME( 1982, zookeep,  0,        zookeep,  zookeep,  zookeep,  ROT0,   "Taito America Corporation", "Zoo Keeper (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, zookeep2, zookeep,  zookeep,  zookeep,  zookeep,  ROT0,   "Taito America Corporation", "Zoo Keeper (set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1982, zookeep3, zookeep,  zookeep,  zookeep,  zookeep,  ROT0,   "Taito America Corporation", "Zoo Keeper (set 3)", GAME_SUPPORTS_SAVE )
