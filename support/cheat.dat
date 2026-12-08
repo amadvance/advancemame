@@ -184728,7 +184728,7 @@
 :tnk3j:00000001:FD90:00000002:00000002:Get far shot range Now! PL2:Only works with better shot
 :tnk3j:00000001:FDB6:000000F0:FFFFFFFF:Get rapid shot speed Now! PL2
 
-; [ NewZealand Story, The (World, newer) ]
+; [ The NewZealand Story (World, new version) (P0-043A PCB) ]
 :tnzs:00000000:E6B3:00000003:FFFFFFFF:Infinite Lives
 :tnzs:00000000:E6B7:0000003F:FFFFFFFF:Infinite Time
 :tnzs:00000000:E7D6:00000000:FFFFFFFF:Infinite SCUBA Air
@@ -184748,45 +184748,45 @@
 :tnzs:60000000:0000:00000000:00000000:[or 2 player button screen! ]
 :tnzs:00000303:E6B6:0000000C:FFFFFFFF:Select Starting Level
 
-; [ NewZealand Story, The (Japan) ]
-:tnzsj:00000000:E6B3:00000003:FFFFFFFF:Infinite Lives
-:tnzsj:00000000:E6B7:0000003F:FFFFFFFF:Infinite Time
-:tnzsj:00000000:E7D6:00000000:FFFFFFFF:Infinite SCUBA Air
-:tnzsj:00000000:E7C1:0000005A:FFFFFFFF:Invincibility
-:tnzsj:00010000:E7C0:000000FF:FFFFFFFF:Invincibility (2/2)
-:tnzsj:00000000:EF28:00000001:FFFFFFFF:Always have Arrows
-:tnzsj:00000000:EF28:00000002:FFFFFFFF:Always have Bombs
-:tnzsj:00000000:EF28:00000004:FFFFFFFF:Always have Flames
-:tnzsj:00000000:EF28:00000008:FFFFFFFF:Always have Laser
-:tnzsj:00000001:EF28:00000001:FFFFFFFF:Get Arrows Now!
-:tnzsj:00000001:EF28:00000002:FFFFFFFF:Get Bombs Now!
-:tnzsj:00000001:EF28:00000004:FFFFFFFF:Get Flames Now!
-:tnzsj:00000001:EF28:00000008:FFFFFFFF:Get Laser Now!
-:tnzsj:00000303:E6B6:0000000C:FFFFFFFF:Select Next Level
-:tnzsj:60000000:0000:00000000:00000000:[Use the Select starting    ]
-:tnzsj:60000000:0000:00000000:00000000:[level cheat on the push 1  ]
-:tnzsj:60000000:0000:00000000:00000000:[or 2 player button screen! ]
-:tnzsj:00000303:E6B6:0000000C:FFFFFFFF:Select Starting Level
+; [ The NewZealand Story (Japan, old version) (P0-041A PCB) ]
+:tnzsjo:00000000:E6B3:00000003:FFFFFFFF:Infinite Lives
+:tnzsjo:00000000:E6B7:0000003F:FFFFFFFF:Infinite Time
+:tnzsjo:00000000:E7D6:00000000:FFFFFFFF:Infinite SCUBA Air
+:tnzsjo:00000000:E7C1:0000005A:FFFFFFFF:Invincibility
+:tnzsjo:00010000:E7C0:000000FF:FFFFFFFF:Invincibility (2/2)
+:tnzsjo:00000000:EF28:00000001:FFFFFFFF:Always have Arrows
+:tnzsjo:00000000:EF28:00000002:FFFFFFFF:Always have Bombs
+:tnzsjo:00000000:EF28:00000004:FFFFFFFF:Always have Flames
+:tnzsjo:00000000:EF28:00000008:FFFFFFFF:Always have Laser
+:tnzsjo:00000001:EF28:00000001:FFFFFFFF:Get Arrows Now!
+:tnzsjo:00000001:EF28:00000002:FFFFFFFF:Get Bombs Now!
+:tnzsjo:00000001:EF28:00000004:FFFFFFFF:Get Flames Now!
+:tnzsjo:00000001:EF28:00000008:FFFFFFFF:Get Laser Now!
+:tnzsjo:00000303:E6B6:0000000C:FFFFFFFF:Select Next Level
+:tnzsjo:60000000:0000:00000000:00000000:[Use the Select starting    ]
+:tnzsjo:60000000:0000:00000000:00000000:[level cheat on the push 1  ]
+:tnzsjo:60000000:0000:00000000:00000000:[or 2 player button screen! ]
+:tnzsjo:00000303:E6B6:0000000C:FFFFFFFF:Select Starting Level
 
-; [ NewZealand Story, The (World, older) ]
-:tnzso:00000000:E6BE:00000003:FFFFFFFF:Infinite Lives
-:tnzso:00000000:E6C2:0000003F:FFFFFFFF:Infinite Time
-:tnzso:00000000:E729:00000000:FFFFFFFF:Infinite SCUBA Air
-:tnzso:00000000:E715:0000003C:FFFFFFFF:Invincibility
-:tnzso:00010000:E714:000000FF:FFFFFFFF:Invincibility (2/2)
-:tnzso:00000000:EF28:00000001:FFFFFFFF:Always have Arrows
-:tnzso:00000000:EF28:00000002:FFFFFFFF:Always have Bombs
-:tnzso:00000000:EF28:00000004:FFFFFFFF:Always have Flames
-:tnzso:00000000:EF28:00000008:FFFFFFFF:Always have Laser
-:tnzso:00000001:EF28:00000001:FFFFFFFF:Get Arrows Now!
-:tnzso:00000001:EF28:00000002:FFFFFFFF:Get Bombs Now!
-:tnzso:00000001:EF28:00000004:FFFFFFFF:Get Flames Now!
-:tnzso:00000001:EF28:00000008:FFFFFFFF:Get Laser Now!
-:tnzso:00000303:E6C1:0000000C:FFFFFFFF:Select next level
-:tnzso:60000000:0000:00000000:00000000:[Use the Select starting    ]
-:tnzso:60000000:0000:00000000:00000000:[level cheat on the push 1  ]
-:tnzso:60000000:0000:00000000:00000000:[or 2 player button screen! ]
-:tnzso:00000303:E6C1:0000000C:FFFFFFFF:Select starting level
+; [ The NewZealand Story (World, prototype) (P0-041-1 PCB) ]
+:tnzsop:00000000:E6BE:00000003:FFFFFFFF:Infinite Lives
+:tnzsop:00000000:E6C2:0000003F:FFFFFFFF:Infinite Time
+:tnzsop:00000000:E729:00000000:FFFFFFFF:Infinite SCUBA Air
+:tnzsop:00000000:E715:0000003C:FFFFFFFF:Invincibility
+:tnzsop:00010000:E714:000000FF:FFFFFFFF:Invincibility (2/2)
+:tnzsop:00000000:EF28:00000001:FFFFFFFF:Always have Arrows
+:tnzsop:00000000:EF28:00000002:FFFFFFFF:Always have Bombs
+:tnzsop:00000000:EF28:00000004:FFFFFFFF:Always have Flames
+:tnzsop:00000000:EF28:00000008:FFFFFFFF:Always have Laser
+:tnzsop:00000001:EF28:00000001:FFFFFFFF:Get Arrows Now!
+:tnzsop:00000001:EF28:00000002:FFFFFFFF:Get Bombs Now!
+:tnzsop:00000001:EF28:00000004:FFFFFFFF:Get Flames Now!
+:tnzsop:00000001:EF28:00000008:FFFFFFFF:Get Laser Now!
+:tnzsop:00000303:E6C1:0000000C:FFFFFFFF:Select next level
+:tnzsop:60000000:0000:00000000:00000000:[Use the Select starting    ]
+:tnzsop:60000000:0000:00000000:00000000:[level cheat on the push 1  ]
+:tnzsop:60000000:0000:00000000:00000000:[or 2 player button screen! ]
+:tnzsop:00000303:E6C1:0000000C:FFFFFFFF:Select starting level
 
 ; [ Tower of Druaga (New Ver.) ]
 :todruaga:00000000:1703:00000005:FFFFFFFF:Infinite Lives
@@ -204529,7 +204529,7 @@
 ;tmnt2=tmnt2a~=tmnt22pu
 ;tndrcade=tndrcadej
 ;tnk3=tnk3j
-;tnzs=tnzsj~=tnzso
+;tnzs=tnzsjo~=tnzsop
 ;todruaga=todruago
 ;tokio=tokioo=tokiob=tokiou
 ;toki~=(tokia=tokib=tokij=tokiu)
