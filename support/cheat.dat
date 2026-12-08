@@ -140022,36 +140022,36 @@
 :punkshot:00000020:080282:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot1]Next Code
 
 ; [ Punk Shot (US 2 Players) ]
-:punksht2:00000000:0802B3:0000003B:FFFFFFFF:Infinite Time
-:punksht2:00010000:0802B2:00000009:FFFFFFFF:Infinite Time (2/2)
-:punksht2:00000001:0802B3:00000000:FFFFFFFF:Finish this Game Now!
-:punksht2:00010001:0802B2:00000000:FFFFFFFF:Finish this Game Now! (2/2)
-:punksht2:00000000:080005:00000090:FFFFFFFF:Infinite Energy PL1
-:punksht2:00000000:080485:0000000A:FFFFFFFF:Score always = 10 PL1
-:punksht2:00000000:080485:00000000:FFFFFFFF:Score always = 0 PL1
-:punksht2:00000001:080485:0000000A:FFFFFFFF:Set score = 10 Now! PL1
-:punksht2:00000001:080485:00000000:FFFFFFFF:Set score = 0 Now! PL1
-:punksht2:00000000:080085:0000008E:FFFFFFFF:Infinite Energy PL2
-:punksht2:00000000:080487:0000000A:FFFFFFFF:Score always = 10 PL2
-:punksht2:00000000:080487:00000000:FFFFFFFF:Score always = 0 PL2
-:punksht2:00000001:080487:0000000A:FFFFFFFF:Set score = 10 Now! PL2
-:punksht2:00000001:080487:00000000:FFFFFFFF:Set score = 0 Now! PL2
-:punksht2:00000020:080282:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot1]Next Code
+:punkshot2:00000000:0802B3:0000003B:FFFFFFFF:Infinite Time
+:punkshot2:00010000:0802B2:00000009:FFFFFFFF:Infinite Time (2/2)
+:punkshot2:00000001:0802B3:00000000:FFFFFFFF:Finish this Game Now!
+:punkshot2:00010001:0802B2:00000000:FFFFFFFF:Finish this Game Now! (2/2)
+:punkshot2:00000000:080005:00000090:FFFFFFFF:Infinite Energy PL1
+:punkshot2:00000000:080485:0000000A:FFFFFFFF:Score always = 10 PL1
+:punkshot2:00000000:080485:00000000:FFFFFFFF:Score always = 0 PL1
+:punkshot2:00000001:080485:0000000A:FFFFFFFF:Set score = 10 Now! PL1
+:punkshot2:00000001:080485:00000000:FFFFFFFF:Set score = 0 Now! PL1
+:punkshot2:00000000:080085:0000008E:FFFFFFFF:Infinite Energy PL2
+:punkshot2:00000000:080487:0000000A:FFFFFFFF:Score always = 10 PL2
+:punkshot2:00000000:080487:00000000:FFFFFFFF:Score always = 0 PL2
+:punkshot2:00000001:080487:0000000A:FFFFFFFF:Set score = 10 Now! PL2
+:punkshot2:00000001:080487:00000000:FFFFFFFF:Set score = 0 Now! PL2
+:punkshot2:00000020:080282:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot1]Next Code
 
 ; [ Punk Shot (Japan 2 Players) ]
-:punkshtj:00000000:0802B3:0000003B:FFFFFFFF:Infinite Time
-:punkshtj:00010000:0802B2:00000009:FFFFFFFF:Infinite Time (2/2)
-:punkshtj:00000001:0802B3:00000000:FFFFFFFF:Finish this Game Now!
-:punkshtj:00010001:0802B2:00000000:FFFFFFFF:Finish this Game Now! (2/2)
-:punkshtj:00000000:080485:0000000A:FFFFFFFF:Score always = 10 PL1
-:punkshtj:00000000:080485:00000000:FFFFFFFF:Score always = 0 PL1
-:punkshtj:00000001:080485:0000000A:FFFFFFFF:Set score = 10 Now! PL1
-:punkshtj:00000001:080485:00000000:FFFFFFFF:Set score = 0 Now! PL1
-:punkshtj:00000000:080487:0000000A:FFFFFFFF:Score always = 10 PL2
-:punkshtj:00000000:080487:00000000:FFFFFFFF:Score always = 0 PL2
-:punkshtj:00000001:080487:0000000A:FFFFFFFF:Set score = 10 Now! PL2
-:punkshtj:00000001:080487:00000000:FFFFFFFF:Set score = 0 Now! PL2
-:punkshtj:00000020:080282:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot1]Next Code
+:punkshotj:00000000:0802B3:0000003B:FFFFFFFF:Infinite Time
+:punkshotj:00010000:0802B2:00000009:FFFFFFFF:Infinite Time (2/2)
+:punkshotj:00000001:0802B3:00000000:FFFFFFFF:Finish this Game Now!
+:punkshotj:00010001:0802B2:00000000:FFFFFFFF:Finish this Game Now! (2/2)
+:punkshotj:00000000:080485:0000000A:FFFFFFFF:Score always = 10 PL1
+:punkshotj:00000000:080485:00000000:FFFFFFFF:Score always = 0 PL1
+:punkshotj:00000001:080485:0000000A:FFFFFFFF:Set score = 10 Now! PL1
+:punkshotj:00000001:080485:00000000:FFFFFFFF:Set score = 0 Now! PL1
+:punkshotj:00000000:080487:0000000A:FFFFFFFF:Score always = 10 PL2
+:punkshotj:00000000:080487:00000000:FFFFFFFF:Score always = 0 PL2
+:punkshotj:00000001:080487:0000000A:FFFFFFFF:Set score = 10 Now! PL2
+:punkshotj:00000001:080487:00000000:FFFFFFFF:Set score = 0 Now! PL2
+:punkshotj:00000020:080282:000000FF:FFFFFFFF:Sound Test Timer Stop:[PL2 Shot1]Next Code
 
 ; [ Pushman (Korea, set 1) ]
 :pushman:00000000:FFCC02:00000080:FFFFFFFF:Infinite Credits
@@ -204264,7 +204264,7 @@
 ;pulirula=pulirulaj
 ;punchout=spnchout=spnchoutj
 ;punisher=punisherj=punisheru
-;punkshot=punksht2~=punkshtj
+;punkshot=punkshot2~=punkshotj
 ;pushman=pushmana=pushmans
 ;puyo=puyoja=puyobl=puyoj~puyopuy2
 ;puzzloopu~puzzloopj~puzzloop=puzzloope

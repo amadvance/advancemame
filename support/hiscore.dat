@@ -4655,9 +4655,9 @@ pzlbowl:
 0:20a9c4:60:0a:a8
  
 ;(punk shot (us 4 players)) and clones (by GeoMan)
-punkshot: 
-punkshtj:
-punksht2:
+punkshot:
+punkshotj:
+punkshot2:
 0:80700:30:00:40
 
 ;(power surge) (by GeoMan) - Hiscores appear correctly after game enters attract mode!
