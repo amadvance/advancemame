@@ -141117,7 +141117,7 @@ SNK Neo-Geo CD (1995)
 $end
 
 
-$info=mx5000,
+$info=mx5000,mx5000r,
 $bio
 
 MX5000 (c) 08/1987 Konami.
