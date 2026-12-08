@@ -7590,7 +7590,7 @@ const game_driver * const drivers[] =
 	DRIVER( bigtwin )	/* (c) 1995 */
 	DRIVER( hrdtimes )
 	DRIVER( wbeachvl )	/* (c) 1995 */
-	DRIVER( wbeachv2 )	/* (c) 1995 */
+	DRIVER( wbeachvl2 )	/* (c) 1995 */
 	DRIVER( excelsr )	/* (c) 1995 */
 	DRIVER( hotmind )	/* (c) 1995 */
 	DRIVER( drtomy )	/* (c) 1993 no copyright message (1993 on pcb), some code taken from 'Big Karnak' */
