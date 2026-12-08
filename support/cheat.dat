@@ -1831,6 +1831,26 @@
 :40love:00000001:8546:00000000:FFFFFFFF:"Game" Score = 0 Now! CPU
 :40love:00000001:8546:00000003:FFFFFFFF:"Game" Score = 30 Now! CPU
 
+; [ American Poker II (bootleg, set 2) ]
+:ampkr2b2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:ampkr2b2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ American Poker II ]
+:ampoker2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:ampoker2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Ataxx (rev 5) ]
 :ataxx:00000000:E641:0000000E:FFFFFFFF:Infinite Time (Red)
 :ataxx:00010000:E642:00000027:FFFFFFFF:Infinite Time (Red) (2/2)
@@ -2643,6 +2663,16 @@
 :pitnrun:00000300:8202:00000003:FFFFFFFF:Select Trial PL1
 :pitnrun:00000300:8101:000000FF:FFFFFFFF:Select Course PL2
 :pitnrun:00000300:8102:00000003:FFFFFFFF:Select Trial PL2
+
+; [ Poker De Win ]
+:pkrdewin:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:pkrdewin:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Super Slam (set 1) ]
 :sslam:60000000:0000:00000000:00000000:[ PL1 = Team 1  -  PL2 = Team 2 ]
@@ -5586,46 +5616,6 @@
 :amigo:00010000:81F6:0000000A:FFFFFFFF:Invincibility (2/2)
 :amigo:00000000:8352:000000FF:FFFFFFFF:Always Paint
 :amigo:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
-
-; [ American Poker II (set 1) ]
-:ampoker2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:ampoker2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ American Poker II (set 2) ]
-:ampokr2a:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:ampokr2a:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ American Poker II (set 3) ]
-:ampokr2b:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:ampokr2b:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ American Poker II (set 4) ]
-:ampokr2c:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:ampokr2c:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ American Speedway (set 1) ]
 :amspdwy:00000000:E187:00000019:FFFFFFFF:Infinite Credits
@@ -203773,7 +203763,7 @@
 ;ambush=ambusht
 ;amerdar2=amerdart (unchecked relationship)
 ;amidar=amidarb=amidaro=amidaru=amigo~=amidars
-;ampoker2=ampokr2a=ampokr2b=ampokr2c (unchecked relationship)
+;ampoker2=ampkr2b3=ampkr2b2=pkrdewin (unchecked relationship)
 ;amspdwy=amspdwya
 ;anteater~(anteaterg=anteateruk)
 ;aof2=aof2a
