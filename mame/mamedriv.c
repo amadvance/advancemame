@@ -4983,7 +4983,8 @@ const game_driver * const drivers[] =
 	DRIVER( hyperspt )	/* GX330 (c) 1984 + Centuri */
 	DRIVER( hpolym84 )	/* GX330 (c) 1984 */
 	DRIVER( sbasketb )	/* GX405 (c) 1984 */
-	DRIVER( sbasketo )	/* GX405 (c) 1984 */
+	DRIVER( sbasketg )	/* GX405 (c) 1984 */
+	DRIVER( sbaskete )	/* GX405 (c) 1984 */
 	DRIVER( sbasketu )	/* GX405 (c) 1984 */
 	DRIVER( mikie )		/* GX469 (c) 1984 */
 	DRIVER( mikiej )	/* GX469 (c) 1984 */

@@ -6989,6 +6989,7 @@ prehisle:
 
 ;*******sbasketb.c (super basketball)(fix)
 sbasketb:
+sbasketg:
 0:2a26:194:ef:14
 0:20ac:3:00:00
 0:3521:1:10:10
