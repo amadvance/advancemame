@@ -553,6 +553,7 @@ zerocoin:0:8032:match:ff:00
 demomode:0:8035:match:01:00
 
 redufo:
+redufob:
 zerocoin:0:4002:match:ff:00
 demomode:0:4005:nomatch:02:02
 demomode:0:4005:nomatch:04:04

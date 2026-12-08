@@ -2108,6 +2108,13 @@
 :dotrone:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
 :dotrone:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
 
+; [ Exodus (bootleg?) ]
+:exodus:00000000:421D:00000005:FFFFFFFF:Infinite Lives
+:exodus:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
+:exodus:20810000:12A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:exodus:00100000:4013:00000000:00001010:Rapid Fire
+:exodus:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
+
 ; [ Gigandes ]
 :gigandes:00000000:F0001F:00000063:FFFFFFFF:Infinite Credits
 :gigandes:00000000:F00B67:000000A0:FFFFFFFF:Invincibility "ON":To be used when you blink
@@ -2707,6 +2714,13 @@
 :potogold:00000000:0134:00000008:FFFFFFFF:Infinite Lives PL2
 :potogold:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
 :potogold:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
+
+; [ Defend the Terra Attack on the Red UFO ]
+:redufo:00000000:421D:00000005:FFFFFFFF:Infinite Lives
+:redufo:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
+:redufo:20810000:12A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
+:redufo:00100000:4013:00000000:00001010:Rapid Fire
+:redufo:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
 ; [ Street Fighter (US, set 1) ]
 :sf:00000000:FF8E1A:00000009:FFFFFFFF:Infinite Time
@@ -43574,13 +43588,6 @@
 :exerizrb:00010000:C049:00000099:FFFFFFFF:Infinite Ammo (2/2)
 :exerizrb:00000000:C118:00000000:00000010:Rapid Fire - Normal Shot
 :exerizrb:00000000:C118:00000000:00000020:Rapid Fire - Sub Shot
-
-; [ Exodus (bootleg?) ]
-:exodus:00000000:421D:00000005:FFFFFFFF:Infinite Lives
-:exodus:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
-:exodus:20810000:12A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:exodus:00100000:4013:00000000:00001010:Rapid Fire
-:exodus:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
 ; [ Explosive Breaker ]
 :explbrkr:00000000:100082:00000009:FFFFFFFF:Infinite Credits
@@ -140684,13 +140691,6 @@
 :redrobin:00000000:C1E2:00000006:FFFFFFFF:Infinite Lives PL1
 :redrobin:00000000:C1EA:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Defend the Terra Attack on the Red UFO ]
-:redufo:00000000:421D:00000005:FFFFFFFF:Infinite Lives
-:redufo:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
-:redufo:20810000:12A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
-:redufo:00100000:4013:00000000:00001010:Rapid Fire
-:redufo:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
-
 ; [ Regulus (New Ver.) ]
 :regulus:20800000:02556:00000058:FFFFFFFF:Invincibility
 :regulus:20810000:125D1:000000C9:FFFFFFFF:Invincibility (2/5):1st = Scenery, 2nd = Pitfall
@@ -204024,7 +204024,7 @@
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
 ;exerizrb=skyfox
-;exodus=galap1=galap4=galapx=galaxiaj=galaxian=galmidw=galmidwo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=skyraidr=spacbatt=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
+;exodus=galap1=galap4=galapx=galaxiaj=galaxian=galmidw=galmidwo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime=supergx=swarm~(moonal2=moonal2b)~=gmgalax
 ;exprrada=exprraid=wexpresb=wexpresc=wexpress
 ;f1dream=f1dreamb
 ;fa=fghtatck
