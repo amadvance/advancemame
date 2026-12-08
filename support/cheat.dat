@@ -6759,6 +6759,11 @@
 :pbancho:00000001:4017D3:00000006:FFFFFFFF:Send 6 Blocks Now! PL2
 :pbancho:00000001:4017D3:00000012:FFFFFFFF:Send 18 Blocks Now! PL2
 
+; [ Pinball Champ '95 ]
+:pbchmp95:00000000:F56F:00000063:FFFFFFFF:Infinite Time
+:pbchmp95:00100000:F573:00000099:FFFFFFFF:Infinite Time (2/2)
+;game is not working properly at 0104u5 hence why only one cheat
+
 ; [ Pengo (World, not encrypted, rev A) ]
 :pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
 :pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
@@ -129711,11 +129716,6 @@
 :powyak96:00000001:EA715:00000000:FFFFFFFF:Set Outs to 0 Now!
 :powyak96:00000001:EA715:00000002:FFFFFFFF:Set Outs to 2 Now!
 
-; [ Pinball Champ '95 (bootleg?) ]
-:pbchmp95:00000000:F56F:00000063:FFFFFFFF:Infinite Time
-:pbchmp95:00100000:F573:00000099:FFFFFFFF:Infinite Time (2/2)
-;game is not working properly at 0104u5 hence why only one cheat
-
 ; [ Prebillian ]
 :pbillian:00000000:F23D:00000009:FFFFFFFF:Infinite Credits
 :pbillian:00000000:F208:00000006:FFFFFFFF:Infinite Lives PL1
@@ -204266,7 +204266,7 @@
 ;parodisj=parodius
 ;passht4b=passsht=passshta=passshtb=passshtj (passht4b,passshta,passshtj should probably have different descriptions due to being 4p games)
 ;pbactio2=pbactio3=pbaction
-;pbchmp95=witch    (unchecked relationship)
+;pbchmp95=witch=witchs    (unchecked relationship)
 ;pbillrd=pbillrds
 ;pbobble2j=pbobble2u=pbobble2~=pbobble2x~pbobbl2n
 ;pbobble3j=pbobble3u=pbobble3
