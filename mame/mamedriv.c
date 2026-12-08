@@ -5860,7 +5860,7 @@ const game_driver * const drivers[] =
 	DRIVER( rrrevenga )	/*     ??           (c) 1993 */
 	DRIVER( beathead )	/* (proto)          (c) 1993 */
 	DRIVER( tmek )		/* 136100           (c) 1994 */
-	DRIVER( tmekprot )	/* 136100           (c) 1994 */
+	DRIVER( tmek20 )	/* 136100           (c) 1994 */
 	DRIVER( primrage )	/* 136102           (c) 1994 */
 	DRIVER( primrageo )	/* 136102           (c) 1994 */
 	DRIVER( primrage20 )	/* 136102           (c) 1994 */

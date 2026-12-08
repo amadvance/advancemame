@@ -225226,7 +225226,7 @@ Sharp X68000 (1990)
 $end
 
 
-$info=tmek,tmekprot,
+$info=tmek,tmek20,
 $bio
 
 T-MEK - The Warlords (c) 1994 Atari Games.

@@ -798,7 +798,7 @@ ROM_START( tmek )
 ROM_END
 
 
-ROM_START( tmekprot )
+ROM_START( tmek20 )
 	ROM_REGION( 0x200000, REGION_CPU1, 0 )	/* 8*64k for 68000 code */
 	ROM_LOAD32_BYTE( "pgm0", 0x00000, 0x20000, CRC(f5f7f7be) SHA1(66be472e7c0ef26e2ce2b45488a8e4cfc1b0f80a) )
 	ROM_LOAD32_BYTE( "pgm1", 0x00001, 0x20000, CRC(284f7971) SHA1(5327f6368abd2ab9740a5150a8660c420f750476) )
@@ -1078,8 +1078,8 @@ static DRIVER_INIT( primraga ) { primrage_init_common(0x48a4); }
 
 
 
-GAME( 1994, tmek,     0,        atarigt,  tmek,     tmek,     ROT0, "Atari Games", "T-MEK", GAME_UNEMULATED_PROTECTION )
-GAME( 1994, tmekprot, tmek,     atarigt,  tmek,     tmek,     ROT0, "Atari Games", "T-MEK (prototype)", 0 )
+GAME( 1994, tmek,     0,        atarigt,  tmek,     tmek,     ROT0, "Atari Games", "T-MEK (v5.1, The Warlords)", GAME_UNEMULATED_PROTECTION )
+GAME( 1994, tmek20,   tmek,     atarigt,  tmek,     tmek,     ROT0, "Atari Games", "T-MEK (v2.0, prototype)", 0 )
 GAME( 1994, primrage, 0,        atarigt,  primrage, primrage, ROT0, "Atari Games", "Primal Rage (version 2.3, Jan 1995)", GAME_UNEMULATED_PROTECTION )
 GAME( 1994, primrageo, primrage, atarigt,  primrage, primrage, ROT0, "Atari Games", "Primal Rage (version 2.3, Dec 1994)", GAME_UNEMULATED_PROTECTION )
 GAME( 1994, primrage20, primrage, atarigt,  primrage, primraga, ROT0, "Atari Games", "Primal Rage (version 2.0)", GAME_UNEMULATED_PROTECTION )
