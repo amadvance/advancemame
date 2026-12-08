@@ -55550,7 +55550,7 @@
 :flipshot:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :flipshot:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Flower ]
+; [ Flower (US) ]
 :flower:00000000:C62C:0000000A:FFFFFFFF:Infinite Lives
 :flower:20A00000:09E4:00C97C60:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
 :flower:20910000:7C60:0000E5FD:FFFFFFFF:Invincibility (2/4)
@@ -55563,18 +55563,18 @@
 :flower:00000000:C635:00000078:FFFFFFFF:Always have Maximum Options
 :flower:00000000:C022:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
 
-; [ Flower (bootleg) ]
-:flowerbl:00000000:C62C:0000000A:FFFFFFFF:Infinite Lives
-:flowerbl:20A00000:09E4:00C97C60:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
-:flowerbl:20910000:7C60:0000E5FD:FFFFFFFF:Invincibility (2/4)
-:flowerbl:20A10000:7C62:000C78CD:FFFFFFFF:Invincibility (3/4)
-:flowerbl:20A10000:7C65:000C6BC3:FFFFFFFF:Invincibility (4/4)
-:flowerbl:00000000:C631:00000078:FFFFFFFF:Always have Maximum Speed
-:flowerbl:00000000:C632:00000078:FFFFFFFF:Always have Maximum Missiles
-:flowerbl:00000000:C633:00000078:FFFFFFFF:Always have Maximum Laser
-:flowerbl:00000000:C634:00000078:FFFFFFFF:Always have Maximum Cutter
-:flowerbl:00000000:C635:00000078:FFFFFFFF:Always have Maximum Options
-:flowerbl:00000000:C022:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
+; [ Flower (Japan, bootleg?) ]
+:flowerjb:00000000:C62C:0000000A:FFFFFFFF:Infinite Lives
+:flowerjb:20A00000:09E4:00C97C60:FFFFFFFF:Invincibility:This cheat has not been fully tested, if you encounter any problems or you've finished the game with no problems please post on the cheat forums
+:flowerjb:20910000:7C60:0000E5FD:FFFFFFFF:Invincibility (2/4)
+:flowerjb:20A10000:7C62:000C78CD:FFFFFFFF:Invincibility (3/4)
+:flowerjb:20A10000:7C65:000C6BC3:FFFFFFFF:Invincibility (4/4)
+:flowerjb:00000000:C631:00000078:FFFFFFFF:Always have Maximum Speed
+:flowerjb:00000000:C632:00000078:FFFFFFFF:Always have Maximum Missiles
+:flowerjb:00000000:C633:00000078:FFFFFFFF:Always have Maximum Laser
+:flowerjb:00000000:C634:00000078:FFFFFFFF:Always have Maximum Cutter
+:flowerjb:00000000:C635:00000078:FFFFFFFF:Always have Maximum Options
+:flowerjb:00000000:C022:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
 
 ; [ FairyLand Story, The ]
 :flstory:00000000:E604:00000009:FFFFFFFF:Infinite Credits
@@ -203807,7 +203807,7 @@
 ;flashgal=flashgala
 ;flicky=flicky2
 ;flkatck=mx5000=mx5000r
-;flower=flowerbl
+;flower=flowerjb
 ;flstory=flstoryJ
 ;foodf=foodf2=foodfc
 ;forgottn=forgottnua=lostwrld
