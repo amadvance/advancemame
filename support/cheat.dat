@@ -194621,15 +194621,15 @@
 :wc90:00000901:80B1:00000099:FFFFFFFF:Select score PL1
 :wc90:00000901:80B2:00000099:FFFFFFFF:Select score PL2
 
-; [ Tecmo World Cup '90 (set 2) ]
-:wc90a:00000000:80AB:00000059:FFFFFFFF:Infinite Time:Only enable when the game has started! If accidently enabled before, then use Finish this Game Now! to disable it.
-:wc90a:00010000:80AC:00000099:FFFFFFFF:Infinite Time (2/2)
-:wc90a:00000001:80AB:00000000:FFFFFFFF:Finish this Game Now!
-:wc90a:00010001:80AC:00000000:FFFFFFFF:Finish this Game Now! (2/2)
-:wc90a:00000001:80AE:00000006:FFFFFFFF:Make this the last round
-:wc90a:00000301:80AE:00000006:FFFFFFFF:Select current round
-:wc90a:00000901:80AF:00000099:FFFFFFFF:Select score PL1
-:wc90a:00000901:80B0:00000099:FFFFFFFF:Select score PL2
+; [ Tecmo World Cup '90 (Europe set 1) ]
+:twcup90a:00000000:80AB:00000059:FFFFFFFF:Infinite Time:Only enable when the game has started! If accidently enabled before, then use Finish this Game Now! to disable it.
+:twcup90a:00010000:80AC:00000099:FFFFFFFF:Infinite Time (2/2)
+:twcup90a:00000001:80AB:00000000:FFFFFFFF:Finish this Game Now!
+:twcup90a:00010001:80AC:00000000:FFFFFFFF:Finish this Game Now! (2/2)
+:twcup90a:00000001:80AE:00000006:FFFFFFFF:Make this the last round
+:twcup90a:00000301:80AE:00000006:FFFFFFFF:Select current round
+:twcup90a:00000901:80AF:00000099:FFFFFFFF:Select score PL1
+:twcup90a:00000901:80B0:00000099:FFFFFFFF:Select score PL2
 
 ; [ Euro League ]
 :wc90b:00000000:80AB:00000059:FFFFFFFF:Infinite Time:Only enable when the game has started! If accidently enabled before, then use Finish this Game Now! to disable it.
@@ -194641,15 +194641,15 @@
 :wc90b:00000901:80AF:00000099:FFFFFFFF:Select score PL1
 :wc90b:00000901:80B0:00000099:FFFFFFFF:Select score PL2
 
-; [ Tecmo World Cup '90 (trackball) ]
-:wc90t:00000000:80AB:00000059:FFFFFFFF:Infinite Time:Only enable when the game has started! If accidently enabled before, then use Finish this Game Now! to disable it.
-:wc90t:00010000:80AC:00000099:FFFFFFFF:Infinite Time (2/2)
-:wc90t:00000001:80AB:00000000:FFFFFFFF:Finish this Game Now!
-:wc90t:00010001:80AC:00000000:FFFFFFFF:Finish this Game Now! (2/2)
-:wc90t:00000001:80AE:00000006:FFFFFFFF:Make this the last round
-:wc90t:00000301:80AE:00000006:FFFFFFFF:Select current round
-:wc90t:00000901:80AF:00000099:FFFFFFFF:Select score PL1
-:wc90t:00000901:80B0:00000099:FFFFFFFF:Select score PL2
+; [ Tecmo World Cup '90 (trackball set 1) ]
+:twcup90t:00000000:80AB:00000059:FFFFFFFF:Infinite Time:Only enable when the game has started! If accidently enabled before, then use Finish this Game Now! to disable it.
+:twcup90t:00010000:80AC:00000099:FFFFFFFF:Infinite Time (2/2)
+:twcup90t:00000001:80AB:00000000:FFFFFFFF:Finish this Game Now!
+:twcup90t:00010001:80AC:00000000:FFFFFFFF:Finish this Game Now! (2/2)
+:twcup90t:00000001:80AE:00000006:FFFFFFFF:Make this the last round
+:twcup90t:00000301:80AE:00000006:FFFFFFFF:Select current round
+:twcup90t:00000901:80AF:00000099:FFFFFFFF:Select score PL1
+:twcup90t:00000901:80B0:00000099:FFFFFFFF:Select score PL2
 
 ; [ Mahjong Wakuwaku Catcher (Japan) ]
 :wcatcher:00100000:FAD6:00000002:FFFFFFFF:Infinite Thinking Time

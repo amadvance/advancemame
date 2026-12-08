@@ -4937,8 +4937,8 @@ const game_driver * const drivers[] =
 	DRIVER( raiga )		/* (c) 1991 Tecmo */
 	DRIVER( drgnbowl )	/* (c) 1992 Nics */
 	DRIVER( twcup90 )	/* (c) 1989 Tecmo */
-	DRIVER( wc90a )		/* (c) 1989 Tecmo */
-	DRIVER( wc90t )		/* (c) 1989 Tecmo */
+	DRIVER( twcup90a )	/* (c) 1989 Tecmo */
+	DRIVER( twcup90t )	/* (c) 1989 Tecmo */
 	DRIVER( wc90b )		/* bootleg */
 	DRIVER( spbactn )	/* 9002 - (c) 1991 Tecmo */
 	DRIVER( spbactnj )	/* 9002 - (c) 1991 Tecmo */
