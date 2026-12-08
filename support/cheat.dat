@@ -25502,21 +25502,21 @@
 :bluehawkn:00000000:F00F:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen or having Laser weapon
 
 ; [ Blue Print (Jaleco) ]
-:blueprnj:00000000:8094:00000009:FFFFFFFF:Infinite Credits
-:blueprnj:00000000:80E1:0000000A:FFFFFFFF:Infinite Lives
-:blueprnj:00000000:80C0:000000FF:FFFFFFFF:Infinite Fast Run Time
-:blueprnj:00000000:82C1:0000006F:FFFFFFFF:Infinite Run
-:blueprnj:00010000:82D1:00000047:FFFFFFFF:Infinite Run (2/2)
-:blueprnj:20800000:0BB5:000000C3:FFFFFFFF:Invincibility - Player
-:blueprnj:20810000:0F2A:000000C3:FFFFFFFF:Invincibility - Player (2/3):1st = Enemy 1, 2nd = Bomb
-:blueprnj:20810000:17B2:000000B4:FFFFFFFF:Invincibility - Player (3/3):Enemy 2
-:blueprnj:20800000:0CE6:000000C3:FFFFFFFF:Invincibility - Lady
-:blueprnj:00000000:80C5:00000001:FFFFFFFF:Always Have Speed Up
-:blueprnj:00000000:82EB:000000AE:FFFFFFFF:Bomb Never Explodes
-:blueprnj:00000000:808A:00000011:FFFFFFFF:Enemy 1 Stop Move
-:blueprnj:00010000:82B1:000000FF:FFFFFFFF:Enemy 1 Stop Move (2/2)
-:blueprnj:00000000:82A1:000000E7:FFFFFFFF:Enemy 2 Stop Move
-:blueprnj:00010000:82A2:00000069:FFFFFFFF:Enemy 2 Stop Move (2/2)
+:blueprntj:00000000:8094:00000009:FFFFFFFF:Infinite Credits
+:blueprntj:00000000:80E1:0000000A:FFFFFFFF:Infinite Lives
+:blueprntj:00000000:80C0:000000FF:FFFFFFFF:Infinite Fast Run Time
+:blueprntj:00000000:82C1:0000006F:FFFFFFFF:Infinite Run
+:blueprntj:00010000:82D1:00000047:FFFFFFFF:Infinite Run (2/2)
+:blueprntj:20800000:0BB5:000000C3:FFFFFFFF:Invincibility - Player
+:blueprntj:20810000:0F2A:000000C3:FFFFFFFF:Invincibility - Player (2/3):1st = Enemy 1, 2nd = Bomb
+:blueprntj:20810000:17B2:000000B4:FFFFFFFF:Invincibility - Player (3/3):Enemy 2
+:blueprntj:20800000:0CE6:000000C3:FFFFFFFF:Invincibility - Lady
+:blueprntj:00000000:80C5:00000001:FFFFFFFF:Always Have Speed Up
+:blueprntj:00000000:82EB:000000AE:FFFFFFFF:Bomb Never Explodes
+:blueprntj:00000000:808A:00000011:FFFFFFFF:Enemy 1 Stop Move
+:blueprntj:00010000:82B1:000000FF:FFFFFFFF:Enemy 1 Stop Move (2/2)
+:blueprntj:00000000:82A1:000000E7:FFFFFFFF:Enemy 2 Stop Move
+:blueprntj:00010000:82A2:00000069:FFFFFFFF:Enemy 2 Stop Move (2/2)
 
 ; [ Blue Print (Midway) ]
 :blueprnt:00000000:8094:00000009:FFFFFFFF:Infinite Credits
@@ -203521,7 +203521,7 @@
 ;blsthead=blstroi2=blstroi3=blstroid=blstroig
 ;blswhstl=detatwin
 ;bluehawk=bluehawkn
-;blueprnj=blueprnt
+;blueprntj=blueprnt
 ;bnj=brubber=caractn
 ;bnzabros=bnzabrosj
 ;boblbobl=bubbobr1=bublbob1=bublbobl=missb2~=bublbobr~=sboblbob
