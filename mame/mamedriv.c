@@ -5812,10 +5812,10 @@ const game_driver * const drivers[] =
 
 	DRIVER( badlands )	/* 136074           (c) 1989 */
 	DRIVER( klax )		/* 136075           (c) 1989 */
-	DRIVER( klax2 )		/* 136075           (c) 1989 */
-	DRIVER( klax3 )		/* 136075           (c) 1989 */
-	DRIVER( klaxj )		/* 136075           (c) 1989 (Japan) */
-	DRIVER( klaxd )		/* 136075           (c) 1989 (Germany) */
+	DRIVER( klax5 )		/* 136075           (c) 1989 */
+	DRIVER( klax4 )		/* 136075           (c) 1989 */
+	DRIVER( klaxj3 )	/* 136075           (c) 1989 (Japan) */
+	DRIVER( klaxd2 )	/* 136075           (c) 1989 (Germany) */
 	DRIVER( klaxp1 )	/* prototype */
 	DRIVER( klaxp2 )	/* prototype */
 	DRIVER( thunderj )	/* 136076           (c) 1990 */
