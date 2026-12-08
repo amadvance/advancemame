@@ -146912,7 +146912,7 @@
 :robotbwl:00000000:0009:00000055:FFFFFFFF:Infinite Time
 :robotbwl:00000000:000A:0000007E:FFFFFFFF:Always make a strike
 
-; [ Robotron (Solid Blue label) ]
+; [ Robotron: 2084 (Solid Blue label) ]
 :robotron:20800000:130C2:00000000:FFFFFFFF:Invincibility:Unfortunately due to the nature of the game all enemies move towards you so you may end up with a load of enemies around you - if you do either shoot them or use a teleport cheat
 :robotron:20810000:130CE:00000000:FFFFFFFF:Invincibility (2/3)
 :robotron:20810000:130DA:00000000:FFFFFFFF:Invincibility (3/3)
@@ -146929,22 +146929,22 @@
 :robotron:00000000:0BDEC:00000008:FFFFFFFF:Infinite Lives PL1
 :robotron:00000000:0BE28:00000008:FFFFFFFF:Infinite Lives PL2
 
-; [ Robotron (Yellow/Orange label) ]
-:robotryo:20800000:13087:00000000:FFFFFFFF:Invincibility:Unfortunately due to the nature of the game all enemies move towards you so you may end up with a load of enemies around you - if you do either shoot them or use a teleport cheat
-:robotryo:20810000:13093:00000000:FFFFFFFF:Invincibility (2/3)
-:robotryo:20810000:1309F:00000000:FFFFFFFF:Invincibility (3/3)
-:robotryo:00000001:09864:0000004A:FFFFFFFF:Teleport to Centre Now!:Assign this to an activation key for the best effect
-:robotryo:00010001:09866:0000007C:FFFFFFFF:Teleport to Centre Now! (2/2)
-:robotryo:00000001:09864:00000007:FFFFFFFF:Teleport to Top Left Now!:Assign this to an activation key for the best effect
-:robotryo:00010001:09866:00000018:FFFFFFFF:Teleport to Top Left Now! (2/2)
-:robotryo:00000001:09864:0000008C:FFFFFFFF:Teleport to Top Right Now!:Assign this to an activation key for the best effect
-:robotryo:00010001:09866:00000018:FFFFFFFF:Teleport to Top Right Now! (2/2)
-:robotryo:00000001:09864:00000007:FFFFFFFF:Teleport to Bottom Left Now!:Assign this to an activation key for the best effect
-:robotryo:00010001:09866:000000DF:FFFFFFFF:Teleport to Bottom Left Now! (2/2)
-:robotryo:00000001:09864:0000008C:FFFFFFFF:Teleport to Bottom Right Now!:Assign this to an activation key for the best effect
-:robotryo:00010001:09866:000000DF:FFFFFFFF:Teleport to Bottom Right Now! (2/2)
-:robotryo:00000000:0BDEC:00000008:FFFFFFFF:Infinite Lives PL1
-:robotryo:00000000:0BE28:00000008:FFFFFFFF:Infinite Lives PL2
+; [ Robotron: 2084 (Yellow/Orange label) ]
+:robotronyo:20800000:13087:00000000:FFFFFFFF:Invincibility:Unfortunately due to the nature of the game all enemies move towards you so you may end up with a load of enemies around you - if you do either shoot them or use a teleport cheat
+:robotronyo:20810000:13093:00000000:FFFFFFFF:Invincibility (2/3)
+:robotronyo:20810000:1309F:00000000:FFFFFFFF:Invincibility (3/3)
+:robotronyo:00000001:09864:0000004A:FFFFFFFF:Teleport to Centre Now!:Assign this to an activation key for the best effect
+:robotronyo:00010001:09866:0000007C:FFFFFFFF:Teleport to Centre Now! (2/2)
+:robotronyo:00000001:09864:00000007:FFFFFFFF:Teleport to Top Left Now!:Assign this to an activation key for the best effect
+:robotronyo:00010001:09866:00000018:FFFFFFFF:Teleport to Top Left Now! (2/2)
+:robotronyo:00000001:09864:0000008C:FFFFFFFF:Teleport to Top Right Now!:Assign this to an activation key for the best effect
+:robotronyo:00010001:09866:00000018:FFFFFFFF:Teleport to Top Right Now! (2/2)
+:robotronyo:00000001:09864:00000007:FFFFFFFF:Teleport to Bottom Left Now!:Assign this to an activation key for the best effect
+:robotronyo:00010001:09866:000000DF:FFFFFFFF:Teleport to Bottom Left Now! (2/2)
+:robotronyo:00000001:09864:0000008C:FFFFFFFF:Teleport to Bottom Right Now!:Assign this to an activation key for the best effect
+:robotronyo:00010001:09866:000000DF:FFFFFFFF:Teleport to Bottom Right Now! (2/2)
+:robotronyo:00000000:0BDEC:00000008:FFFFFFFF:Infinite Lives PL1
+:robotronyo:00000000:0BE28:00000008:FFFFFFFF:Infinite Lives PL2
 
 ; [ Robo Wres 2001 (bootleg) ]
 :robowrb:00000000:E02B:00000063:FFFFFFFF:Infinite Credits
@@ -204326,7 +204326,7 @@
 ;robocop2=robocop2j=robocop2ua
 ;robocop=robocopb=robocopj=robocopw~=(robocopu=robocpu0) (max credits value only difference so far)
 ;robokidj2=robokidj~=robokid
-;robotron=robotryo
+;robotron=robotronyo
 ;robowres=robowrb
 ;rockn=rockna
 ;rockragea=rockrage=rockragej
