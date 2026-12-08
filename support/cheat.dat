@@ -1831,6 +1831,50 @@
 :40love:00000001:8546:00000000:FFFFFFFF:"Game" Score = 0 Now! CPU
 :40love:00000001:8546:00000003:FFFFFFFF:"Game" Score = 30 Now! CPU
 
+; [ Discs of Tron (Upright, 10/4/83) ]
+:dotron:00000303:E012:0000000C:FFFFFFFF:Select next level
+:dotron:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
+:dotron:60000000:0000:00000000:00000000:[ Sark is the CPU (your enemy!)       ]
+:dotron:00000000:E00C:00000006:FFFFFFFF:Infinite Lives (Tron)
+:dotron:00000000:E43A:00000009:FFFFFFFF:Infinite Shields (Tron)
+:dotron:00000000:E430:00000007:FFFFFFFF:Infinite Deflects
+:dotron:00000000:E09C:0000003E:FFFFFFFF:Always have HeatSeeker Disc(Tron):This cheat is slightly buggy graphically
+:dotron:00000000:E042:0000007F:FFFFFFFF:Always have Rapid Fire (Tron):This cheat is slightly buggy graphically
+:dotron:00000000:E4A5:00000000:FFFFFFFF:Always have Slow Throw (Tron)
+:dotron:00000000:E4A5:00000010:FFFFFFFF:Always have Fast Throw (Tron)
+:dotron:00000000:E4A5:0000001A:FFFFFFFF:Always have Turbo Throw (Tron)
+:dotron:00000000:E4A9:00000000:FFFFFFFF:Always have Slow Fetch (Tron)
+:dotron:00000000:E4A9:00000020:FFFFFFFF:Always have Fast Fetch (Tron)
+:dotron:00000000:E4A9:00000050:FFFFFFFF:Always have Turbo Fetch (Tron)
+:dotron:00000000:E4A7:00000000:FFFFFFFF:Always have Slow Throw (Sark)
+:dotron:00000000:E4A7:00000010:FFFFFFFF:Always have Fast Throw (Sark)
+:dotron:00000000:E4A7:0000001A:FFFFFFFF:Always have Turbo Throw (Sark)
+:dotron:00000000:E4AB:00000000:FFFFFFFF:Always have Slow Fetch (Sark)
+:dotron:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
+:dotron:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
+
+; [ Discs of Tron (Environmental) ]
+:dotrone:00000303:E012:0000000C:FFFFFFFF:Select next level
+:dotrone:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
+:dotrone:60000000:0000:00000000:00000000:[ Sark is the CPU (your enemy!)       ]
+:dotrone:00000000:E00C:00000006:FFFFFFFF:Infinite Lives (Tron)
+:dotrone:00000000:E43A:00000009:FFFFFFFF:Infinite Shields (Tron)
+:dotrone:00000000:E430:00000007:FFFFFFFF:Infinite Deflects
+:dotrone:00000000:E09C:0000003E:FFFFFFFF:Always have HeatSeeker Disc(Tron):This cheat is slightly buggy graphically
+:dotrone:00000000:E042:0000007F:FFFFFFFF:Always have Rapid Fire (Tron):This cheat is slightly buggy graphically
+:dotrone:00000000:E4A5:00000000:FFFFFFFF:Always have Slow Throw (Tron)
+:dotrone:00000000:E4A5:00000010:FFFFFFFF:Always have Fast Throw (Tron)
+:dotrone:00000000:E4A5:0000001A:FFFFFFFF:Always have Turbo Throw (Tron)
+:dotrone:00000000:E4A9:00000000:FFFFFFFF:Always have Slow Fetch (Tron)
+:dotrone:00000000:E4A9:00000020:FFFFFFFF:Always have Fast Fetch (Tron)
+:dotrone:00000000:E4A9:00000050:FFFFFFFF:Always have Turbo Fetch (Tron)
+:dotrone:00000000:E4A7:00000000:FFFFFFFF:Always have Slow Throw (Sark)
+:dotrone:00000000:E4A7:00000010:FFFFFFFF:Always have Fast Throw (Sark)
+:dotrone:00000000:E4A7:0000001A:FFFFFFFF:Always have Turbo Throw (Sark)
+:dotrone:00000000:E4AB:00000000:FFFFFFFF:Always have Slow Fetch (Sark)
+:dotrone:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
+:dotrone:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
+
 ; [ Pengo (World, not encrypted, rev A) ]
 :pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
 :pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
@@ -39859,72 +39903,6 @@
 :dotrikun:60000000:0000:00000000:00000000:[displayed number increases!]
 :dotrikun:00000303:86CC:0000000A:FFFFFFFF:Select next level (actual)
 :dotrikun:00000903:86CD:00000098:FFFFFFFF:Select next level (display)
-
-; [ Discs of Tron (Upright) ]
-:dotron:00000303:E012:0000000C:FFFFFFFF:Select next level
-:dotron:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
-:dotron:60000000:0000:00000000:00000000:[ Sark is the CPU (your enemy!)       ]
-:dotron:00000000:E00C:00000006:FFFFFFFF:Infinite Lives (Tron)
-:dotron:00000000:E43A:00000009:FFFFFFFF:Infinite Shields (Tron)
-:dotron:00000000:E430:00000007:FFFFFFFF:Infinite Deflects
-:dotron:00000000:E09C:0000003E:FFFFFFFF:Always have HeatSeeker Disc(Tron):This cheat is slightly buggy graphically
-:dotron:00000000:E042:0000007F:FFFFFFFF:Always have Rapid Fire (Tron):This cheat is slightly buggy graphically
-:dotron:00000000:E4A5:00000000:FFFFFFFF:Always have Slow Throw (Tron)
-:dotron:00000000:E4A5:00000010:FFFFFFFF:Always have Fast Throw (Tron)
-:dotron:00000000:E4A5:0000001A:FFFFFFFF:Always have Turbo Throw (Tron)
-:dotron:00000000:E4A9:00000000:FFFFFFFF:Always have Slow Fetch (Tron)
-:dotron:00000000:E4A9:00000020:FFFFFFFF:Always have Fast Fetch (Tron)
-:dotron:00000000:E4A9:00000050:FFFFFFFF:Always have Turbo Fetch (Tron)
-:dotron:00000000:E4A7:00000000:FFFFFFFF:Always have Slow Throw (Sark)
-:dotron:00000000:E4A7:00000010:FFFFFFFF:Always have Fast Throw (Sark)
-:dotron:00000000:E4A7:0000001A:FFFFFFFF:Always have Turbo Throw (Sark)
-:dotron:00000000:E4AB:00000000:FFFFFFFF:Always have Slow Fetch (Sark)
-:dotron:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
-:dotron:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
-
-; [ Discs of Tron (Upright alternate) ]
-:dotrona:00000303:E012:0000000C:FFFFFFFF:Select next level
-:dotrona:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
-:dotrona:60000000:0000:00000000:00000000:[ Sark is the CPU (your enemy!)       ]
-:dotrona:00000000:E00C:00000006:FFFFFFFF:Infinite Lives (Tron)
-:dotrona:00000000:E43A:00000009:FFFFFFFF:Infinite Shields (Tron)
-:dotrona:00000000:E430:00000007:FFFFFFFF:Infinite Deflects
-:dotrona:00000000:E09C:0000003E:FFFFFFFF:Always have HeatSeeker Disc(Tron):This cheat is slightly buggy graphically
-:dotrona:00000000:E042:0000007F:FFFFFFFF:Always have Rapid Fire (Tron):This cheat is slightly buggy graphically
-:dotrona:00000000:E4A5:00000000:FFFFFFFF:Always have Slow Throw (Tron)
-:dotrona:00000000:E4A5:00000010:FFFFFFFF:Always have Fast Throw (Tron)
-:dotrona:00000000:E4A5:0000001A:FFFFFFFF:Always have Turbo Throw (Tron)
-:dotrona:00000000:E4A9:00000000:FFFFFFFF:Always have Slow Fetch (Tron)
-:dotrona:00000000:E4A9:00000020:FFFFFFFF:Always have Fast Fetch (Tron)
-:dotrona:00000000:E4A9:00000050:FFFFFFFF:Always have Turbo Fetch (Tron)
-:dotrona:00000000:E4A7:00000000:FFFFFFFF:Always have Slow Throw (Sark)
-:dotrona:00000000:E4A7:00000010:FFFFFFFF:Always have Fast Throw (Sark)
-:dotrona:00000000:E4A7:0000001A:FFFFFFFF:Always have Turbo Throw (Sark)
-:dotrona:00000000:E4AB:00000000:FFFFFFFF:Always have Slow Fetch (Sark)
-:dotrona:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
-:dotrona:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
-
-; [ Discs of Tron (Environmental) ]
-:dotrone:00000303:E012:0000000C:FFFFFFFF:Select next level
-:dotrone:60000000:0000:00000000:00000000:[ Tron is the Player (i.e. You!)      ]
-:dotrone:60000000:0000:00000000:00000000:[ Sark is the CPU (your enemy!)       ]
-:dotrone:00000000:E00C:00000006:FFFFFFFF:Infinite Lives (Tron)
-:dotrone:00000000:E43A:00000009:FFFFFFFF:Infinite Shields (Tron)
-:dotrone:00000000:E430:00000007:FFFFFFFF:Infinite Deflects
-:dotrone:00000000:E09C:0000003E:FFFFFFFF:Always have HeatSeeker Disc(Tron):This cheat is slightly buggy graphically
-:dotrone:00000000:E042:0000007F:FFFFFFFF:Always have Rapid Fire (Tron):This cheat is slightly buggy graphically
-:dotrone:00000000:E4A5:00000000:FFFFFFFF:Always have Slow Throw (Tron)
-:dotrone:00000000:E4A5:00000010:FFFFFFFF:Always have Fast Throw (Tron)
-:dotrone:00000000:E4A5:0000001A:FFFFFFFF:Always have Turbo Throw (Tron)
-:dotrone:00000000:E4A9:00000000:FFFFFFFF:Always have Slow Fetch (Tron)
-:dotrone:00000000:E4A9:00000020:FFFFFFFF:Always have Fast Fetch (Tron)
-:dotrone:00000000:E4A9:00000050:FFFFFFFF:Always have Turbo Fetch (Tron)
-:dotrone:00000000:E4A7:00000000:FFFFFFFF:Always have Slow Throw (Sark)
-:dotrone:00000000:E4A7:00000010:FFFFFFFF:Always have Fast Throw (Sark)
-:dotrone:00000000:E4A7:0000001A:FFFFFFFF:Always have Turbo Throw (Sark)
-:dotrone:00000000:E4AB:00000000:FFFFFFFF:Always have Slow Fetch (Sark)
-:dotrone:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
-:dotrone:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
 
 ; [ Double Dragon (Neo-Geo) ]
 :doubledr:00000000:10FD89:00000064:FFFFFFFF:Infinite Continues
