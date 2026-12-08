@@ -2869,6 +2869,21 @@ DRIVER_INIT (gldncrwn)
 
 ROM_START( quintoon )
 	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
+	ROM_LOAD( "95750206.p1",    0x0000, 0x10000,  CRC(05f4bfad) SHA1(22751573f3a51a9fd2d2a75a7d1b20d78112e0bb))
+
+	ROM_REGION( 0x20000, REGION_CPU2, 0 )
+	ROM_LOAD( "quinp132", 0x0000, 0x20000,  CRC(63896a7f) SHA1(81aa56874a15faa3aabdfc0fc524b2e25b751f22))
+
+	ROM_REGION( 0x20000, REGION_SOUND1, 0 ) /* samples - using Dutch version, need to check a UK Quintoon PCB */
+	ROM_LOAD( "95001016.snd", 0x00000, 0x20000, CRC(cf097d41) SHA1(6712f93896483360256d8baffc05977c8e532ef1) BAD_DUMP)
+
+	ROM_REGION( 0x40000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF )
+	ROM_LOAD( "quinp233",0x00000, 0x20000, CRC(3d4ebecf) SHA1(b339cf16797ccf7a1ec20fcebf52b6edad9a1047))
+
+ROM_END
+
+ROM_START( quintono )
+	ROM_REGION( 0x12000, REGION_CPU1, 0 )	/* 64 + 8k for code */
 	ROM_LOAD( "95750203.bin",   0x0000, 0x10000,  CRC(037ef2d0) SHA1(6958624e29629a7639a80e8929b833a8b0201833))
 
 	ROM_REGION( 0x20000, REGION_CPU2, 0 )
@@ -3073,7 +3088,8 @@ ROM_END
 
 /* year, name,     parent,    machine,       input,     init,       monitor, company,    fullname */
 GAME ( 1993, qntoondo, qntoond,	  scorpion2_vid, qntoond,   qntoond,    0,       "BFM/ELAM", "Quintoon (Dutch, Game Card 95-750-136)",0)
-GAME(  1993, quintoon, 0,   	  scorpion2_vid, quintoon,  quintoon,   0,       "BFM",      "Quintoon (UK, Game Card 95-750-203)", GAME_IMPERFECT_SOUND  ) /* Current samples need verification */
+GAME(  1993, quintoon, 0,   	  scorpion2_vid, quintoon,  quintoon,   0,       "BFM",      "Quintoon (UK, Game Card 95-750-206)", GAME_IMPERFECT_SOUND  ) /* Current samples need verification */
+GAME(  1993, quintono, quintoon,	  scorpion2_vid, quintoon,  quintoon,   0,       "BFM",      "Quintoon (UK, Game Card 95-750-203)", GAME_IMPERFECT_SOUND  ) /* Current samples need verification */
 GAME ( 1993, qntoond,  0,		  scorpion2_vid, qntoond,   qntoond,    0,       "BFM/ELAM", "Quintoon (Dutch, Game Card 95-750-243)",0)
 GAME ( 1994, pokio,    0,		  scorpion2_vid, pokio,     pokio,      0,       "BFM/ELAM", "Pokio (Dutch, Game Card 95-750-278)",0)
 GAME ( 1995, slotsnl,  0,		  scorpion2_vid, slotsnl,   slotsnl,    0,       "BFM/ELAM", "Slots (Dutch, Game Card 95-750-368)",0)
