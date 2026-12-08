@@ -6860,6 +6860,7 @@ const game_driver * const drivers[] =
 	DRIVER( argus )		/* (c) 1986 Jaleco */
 	DRIVER( valtric )	/* (c) 1986 Jaleco */
 	DRIVER( butasan )	/* (c) 1987 Jaleco */
+	DRIVER( butasanj )	/* (c) 1987 Jaleco */
 	DRIVER( psychic5 )	/* (c) 1987 Jaleco */
 	DRIVER( psychic5j )	/* (c) 1987 Jaleco */
 	DRIVER( bombsa )

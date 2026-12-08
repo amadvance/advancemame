@@ -111,6 +111,7 @@ zerocoin:0:e021:match:ff:00
 demomode:0:e000:match:f0:00
 
 butasan:
+butasanj:
 zerocoin:0:e018:match:ff:00
 demomode:0:e000:match:ff:03
 
