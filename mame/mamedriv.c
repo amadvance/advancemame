@@ -744,7 +744,7 @@ const game_driver * const drivers[] =
 	DRIVER( soukobdx )	/* (c) 1990 (Japan) */
 	DRIVER( puzlclub )	/* (c) 1990 (Japan) */
 	DRIVER( tankfrce )	/* (c) 1991 (US) */
-	DRIVER( tankfrcj )	/* (c) 1991 (Japan) */
+	DRIVER( tankfrcej )	/* (c) 1991 (Japan) */
 
 	/* Namco System 2 games */
 	DRIVER( finallap )	/* 87.12 Final Lap */
