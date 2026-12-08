@@ -4427,6 +4427,15 @@
 :jumpcoast:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
 :jumpcoast:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ The Karate Tournament ]
+:karatour:00000000:FFC0AB:00000099:FFFFFFFF:Infinite Time
+:karatour:00000000:FFC0D6:0000000A:FFFFFFFF:Infinite Lives PL1
+:karatour:00000000:FFC28D:00000006:FFFFFFFF:Infinite Energy PL1
+:karatour:00000001:FFC28D:00000001:FFFFFFFF:Drain All Energy Now! PL1
+:karatour:00000000:FFC0D7:0000000A:FFFFFFFF:Infinite Lives PL2
+:karatour:00000000:FFC38D:00000006:FFFFFFFF:Infinite Energy PL2
+:karatour:00000001:FFC38D:00000001:FFFFFFFF:Drain All Energy Now! PL2
+
 ; [ Last Mission (World revision 8) ]
 :lastmisn:00000000:0069:00000000:00000080:Invincibility
 :lastmisn:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
@@ -66462,15 +66471,6 @@
 :karatevs:00010001:C91D:00000001:FFFFFFFF:One hit to win Now! PL2 (2/2)
 :karatevs:00000001:C91C:00000000:FFFFFFFF:Set PL2 Points to 0 Now!
 :karatevs:00010001:C91D:00000000:FFFFFFFF:Set PL2 Points to 0 Now! (2/2)
-
-; [ Karate Tournament, The ]
-:karatour:00000000:FFC0AB:00000099:FFFFFFFF:Infinite Time
-:karatour:00000000:FFC0D6:0000000A:FFFFFFFF:Infinite Lives PL1
-:karatour:00000000:FFC28D:00000006:FFFFFFFF:Infinite Energy PL1
-:karatour:00000001:FFC28D:00000001:FFFFFFFF:Drain All Energy Now! PL1
-:karatour:00000000:FFC0D7:0000000A:FFFFFFFF:Infinite Lives PL2
-:karatour:00000000:FFC38D:00000006:FFFFFFFF:Infinite Energy PL2
-:karatour:00000001:FFC38D:00000001:FFFFFFFF:Drain All Energy Now! PL2
 
 ; [ Karian Cross (Rev. 1.0) ]
 :karianx:00000000:FF05E6:00000009:FFFFFFFF:Infinite Credits
