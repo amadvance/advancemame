@@ -28390,20 +28390,20 @@
 :bubsymphu:20800000:0FFFFF:00000003:FFFFFFFF:Region Switch = World/Europe
 
 ; [ Buccaneers (set 2) ]
-:buccanra:00000000:E112:00000099:FFFFFFFF:Infinite Credits
-:buccanra:00100000:E345:00000999:FFFFFFFF:Infinite Time:Turn it OFF at the end of the stage
-:buccanra:00000000:E14D:00000006:FFFFFFFF:Infinite Lives
-:buccanra:00000000:E166:00000014:FFFFFFFF:Infinite Energy
-:buccanra:00000000:E11C:00000002:FFFFFFFF:Invincibility
-:buccanra:00000300:E153:00000003:FFFFFFFF:Select Starting Stage:Enable on the title screen then turn it OFF after you've started the selected stage
-:buccanra:00000000:E175:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit:You can't get the pistol in Stage 3 with this ON
-:buccanra:00010000:E184:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (2/6)
-:buccanra:00010000:E193:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (3/6)
-:buccanra:00010000:E1A2:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (4/6)
-:buccanra:00010000:E1B1:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (5/6)
-:buccanra:00010000:E1C0:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (6/6)
-:buccanra:00000000:E11A:00000000:00000020:Rapid Fire - Punch (Buggy):Can't control your character with this ON
-:buccanra:00000000:E11A:00000000:00000010:Rapid Fire - Kick
+:buccanrsa:00000000:E112:00000099:FFFFFFFF:Infinite Credits
+:buccanrsa:00100000:E345:00000999:FFFFFFFF:Infinite Time:Turn it OFF at the end of the stage
+:buccanrsa:00000000:E14D:00000006:FFFFFFFF:Infinite Lives
+:buccanrsa:00000000:E166:00000014:FFFFFFFF:Infinite Energy
+:buccanrsa:00000000:E11C:00000002:FFFFFFFF:Invincibility
+:buccanrsa:00000300:E153:00000003:FFFFFFFF:Select Starting Stage:Enable on the title screen then turn it OFF after you've started the selected stage
+:buccanrsa:00000000:E175:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit:You can't get the pistol in Stage 3 with this ON
+:buccanrsa:00010000:E184:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (2/6)
+:buccanrsa:00010000:E193:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (3/6)
+:buccanrsa:00010000:E1A2:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (4/6)
+:buccanrsa:00010000:E1B1:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (5/6)
+:buccanrsa:00010000:E1C0:00000001:FFFFFFFF:Always Kill each Enemy with 1 Hit (6/6)
+:buccanrsa:00000000:E11A:00000000:00000020:Rapid Fire - Punch (Buggy):Can't control your character with this ON
+:buccanrsa:00000000:E11A:00000000:00000010:Rapid Fire - Kick
 
 ; [ Buccaneers (set 1) ]
 :buccanrs:00000000:E112:00000099:FFFFFFFF:Infinite Credits
@@ -203551,7 +203551,7 @@
 ;bubbles=bubblesp=bubblesr
 ;bubl2000=hotbubl
 ;bublbob2=bubsymphe=bubsymphj=bubsymphu
-;buccanra~=buccanrs
+;buccanrsa~=buccanrs
 ;buckrog=buckrogn~zoom909
 ;bucky=buckyua
 ;buggyboy=buggyboyjr
