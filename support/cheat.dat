@@ -97618,19 +97618,19 @@
 :maiko:00000000:FD78:00000000:FFFFFFFF:Opponent can NEVER score
 :maiko:60000000:0000:00000000:00000000:Open&Surf here for a tutorial:Check out this site for a great Hanafuda tutorial - http
 
-; [ Main Event, The (2 Players ver. X) ]
-:mainev2p:00000000:4125:00000099:FFFFFFFF:Infinite Energy PL1
-:mainev2p:00000000:4135:00000099:FFFFFFFF:Infinite Energy PL2
-:mainev2p:00000000:4017:00000000:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot2]Next Code
+; [ The Main Event (2 Players ver. X) ]
+:mainevt2p:00000000:4125:00000099:FFFFFFFF:Infinite Energy PL1
+:mainevt2p:00000000:4135:00000099:FFFFFFFF:Infinite Energy PL2
+:mainevt2p:00000000:4017:00000000:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot2]Next Code
 
-; [ Main Event, The (4 Players ver. Y) ]
+; [ The Main Event (4 Players ver. Y) ]
 :mainevt:00000000:4125:00000099:FFFFFFFF:Infinite Energy PL1
 :mainevt:00000000:4135:00000099:FFFFFFFF:Infinite Energy PL2
 :mainevt:00000000:4145:00000099:FFFFFFFF:Infinite Energy PL3
 :mainevt:00000000:4155:00000099:FFFFFFFF:Infinite Energy PL4
 :mainevt:00000000:4017:00000000:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot2]Next Code
 
-; [ Main Event, The (4 Players ver. F) ]
+; [ The Main Event (4 Players ver. F) ]
 :mainevto:00000000:4125:00000099:FFFFFFFF:Infinite Energy PL1
 :mainevto:00000000:4135:00000099:FFFFFFFF:Infinite Energy PL2
 :mainevto:00000000:4145:00000099:FFFFFFFF:Infinite Energy PL3
