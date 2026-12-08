@@ -8372,7 +8372,7 @@ const game_driver * const drivers[] =
 	DRIVER( 4enraya )	/* (c) 1990 IDSA */
 	DRIVER( oneshot )	/* no copyright notice */
 	DRIVER( maddonna )	/* (c) 1995 Tuning */
-	DRIVER( maddonnb )	/* (c) 1995 Tuning */
+	DRIVER( maddonnab )	/* (c) 1995 Tuning */
 	DRIVER( tugboat )	/* (c) 1982 ETM */
 	DRIVER( noahsark )	/* (c) 1983 Enter-Tech */
 	DRIVER( gotcha )	/* (c) 1997 Dongsung + "presented by Para" */
