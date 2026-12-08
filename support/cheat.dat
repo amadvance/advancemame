@@ -202021,18 +202021,18 @@
 :zwackery:00000000:0801B5:0000000F:FFFFFFFF:Infinite Energy
 
 ; [ Zzyzzyxx (set 2) ]
-:zzyzzyx2:00000000:5010:0000005A:FFFFFFFF:Infinite Credits
-:zzyzzyx2:00000000:45FE:000000FF:FFFFFFFF:Infinite Move Time:Take your own time to move
-:zzyzzyx2:00000000:460E:00000005:FFFFFFFF:Infinite Lives
-:zzyzzyx2:00000000:44FD:00000002:FFFFFFFF:Freeze monsters
-:zzyzzyx2:00010000:44FE:00000002:FFFFFFFF:Freeze monsters (2/3)
-:zzyzzyx2:00010000:44FF:00000002:FFFFFFFF:Freeze monsters (3/3)
-:zzyzzyx2:00000000:465D:00000002:FFFFFFFF:Freeze Bomb/Missile
-:zzyzzyx2:00000000:4667:00000020:FFFFFFFF:Block Monsters:You are able to trap a monster in a Block
-:zzyzzyx2:00010000:4668:00000001:FFFFFFFF:Block Monsters (2/2)
-:zzyzzyx2:00000000:4664:00000020:FFFFFFFF:Infinite Block Monster Time:Use with the above 'Block Monsters' cheat
-:zzyzzyx2:00010000:4665:00000020:FFFFFFFF:Infinite Block Monster Time (2/3)
-:zzyzzyx2:00010000:4666:00000020:FFFFFFFF:Infinite Block Monster Time (3/3)
+:zzyzzyxx2:00000000:5010:0000005A:FFFFFFFF:Infinite Credits
+:zzyzzyxx2:00000000:45FE:000000FF:FFFFFFFF:Infinite Move Time:Take your own time to move
+:zzyzzyxx2:00000000:460E:00000005:FFFFFFFF:Infinite Lives
+:zzyzzyxx2:00000000:44FD:00000002:FFFFFFFF:Freeze monsters
+:zzyzzyxx2:00010000:44FE:00000002:FFFFFFFF:Freeze monsters (2/3)
+:zzyzzyxx2:00010000:44FF:00000002:FFFFFFFF:Freeze monsters (3/3)
+:zzyzzyxx2:00000000:465D:00000002:FFFFFFFF:Freeze Bomb/Missile
+:zzyzzyxx2:00000000:4667:00000020:FFFFFFFF:Block Monsters:You are able to trap a monster in a Block
+:zzyzzyxx2:00010000:4668:00000001:FFFFFFFF:Block Monsters (2/2)
+:zzyzzyxx2:00000000:4664:00000020:FFFFFFFF:Infinite Block Monster Time:Use with the above 'Block Monsters' cheat
+:zzyzzyxx2:00010000:4665:00000020:FFFFFFFF:Infinite Block Monster Time (2/3)
+:zzyzzyxx2:00010000:4666:00000020:FFFFFFFF:Infinite Block Monster Time (3/3)
 
 ; [ Zzyzzyxx (set 1) ]
 :zzyzzyxx:00000000:5010:0000005A:FFFFFFFF:Infinite Credits
@@ -203541,7 +203541,7 @@
 ;breakers~breakrev
 ;breywood=shackled
 ;brival=brivalj
-;brix=zzyzzyx2=zzyzzyxx
+;brix=zzyzzyxx2=zzyzzyxx
 ;brkthru=brkthruu=brkthruj=forcebrk
 ;bronx=cyclshtg (unchecked relationship)
 ;bshark=bsharkj

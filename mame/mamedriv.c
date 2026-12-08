@@ -6668,7 +6668,7 @@ const game_driver * const drivers[] =
 	DRIVER( jack3 )		/* (c) 1982 Cinematronics */
 	DRIVER( treahunt )	/* (c) 1982 Hara Ind. */
 	DRIVER( zzyzzyxx )	/* (c) 1982 Cinematronics + Advanced Microcomputer Systems */
-	DRIVER( zzyzzyx2 )	/* (c) 1982 Cinematronics + Advanced Microcomputer Systems */
+	DRIVER( zzyzzyxx2 )	/* (c) 1982 Cinematronics + Advanced Microcomputer Systems */
 	DRIVER( brix )		/* (c) 1982 Cinematronics + Advanced Microcomputer Systems */
 	DRIVER( freeze )	/* Cinematronics */
 	DRIVER( sucasino )	/* (c) 1982 Data Amusement */
