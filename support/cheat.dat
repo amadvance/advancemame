@@ -4614,6 +4614,16 @@
 :logicpro:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
 :logicpro:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
+; [ Little Casino II (v30.0) ]
+:ltcasin2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:ltcasin2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Magic Worm (bootleg of Centipede, set 1) ]
 :magworm:20800000:2CB6:00000038:FFFFFFFF:Invincibility
 :magworm:20810000:2CB7:000000EA:FFFFFFFF:Invincibility (2/2):Change "cmp  #$07" to sec, nop to force the following BCS to branch
@@ -90758,16 +90768,6 @@
 :lstduelb:00000001:FF89F6:00000004:FFFFFFFF:Get 3-way Now! PL2
 :lstduelb:00000001:FF89F6:00000006:FFFFFFFF:Get Shotgun Now! PL2
 :lstduelb:00000001:FF89F6:00000008:FFFFFFFF:Get Flame Now! PL2
-
-; [ Little Casino 2 ]
-:ltcasin2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:ltcasin2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Little Casino ]
 :ltcasino:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
