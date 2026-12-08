@@ -764,6 +764,7 @@ const game_driver * const drivers[] =
 	DRIVER( kyukaidk )	/* (c) 1990 (Japan) */
 	DRIVER( kyukaido )	/* (c) 1990 (Japan) */
 	DRIVER( dsaber )	/* (c) 1990 */
+	DRIVER( dsabera )	/* (c) 1990 */
 	DRIVER( dsaberj )	/* (c) 1990 (Japan) */
 	DRIVER( finalap2 )	/* 90.8  Final Lap 2 */
 	DRIVER( finalp2j )	/* 90.8  Final Lap 2 (Japan) */

@@ -6371,6 +6371,7 @@ ssf2u:
 
 ;********namcos2.c (dragon saber)
 dsaber:
+dsabera:
 0:108080:8c:ce:60
 0:10819e:40:00:00
 0:1081d9:1:70:70
