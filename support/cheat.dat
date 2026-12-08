@@ -4931,6 +4931,12 @@
 :redufo:00100000:4013:00000000:00001010:Rapid Fire
 :redufo:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
+; [ Road Riot 4WD (04 Dec 1991, conversion kit) ]
+:roadriot:00000000:FF8093:00000012:FFFFFFFF:Infinite Credits
+:roadriot:00000000:FF858F:00000000:FFFFFFFF:Infinite Time
+:roadriot:00000000:FFBB92:00000001:FFFFFFFF:Always in Position 1
+:roadriot:00000001:FFBB92:00000001:FFFFFFFF:Get Position 1 Now!
+
 ; [ Runark (Japan) ]
 :runark:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
 :runark:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
@@ -142915,12 +142921,6 @@
 :roadf2:00000001:03089:00000007:FFFFFFFF:Get Normal Max Speed Now!
 :roadf2:00000001:03089:0000002D:FFFFFFFF:Get Super Max Speed Now!
 :roadf2:00000001:03089:00000000:FFFFFFFF:Brake Now!
-
-; [ Road Riot 4WD ]
-:roadriot:00000000:FF8093:00000012:FFFFFFFF:Infinite Credits
-:roadriot:00000000:FF858F:00000000:FFFFFFFF:Infinite Time
-:roadriot:00000000:FFBB92:00000001:FFFFFFFF:Always in Position 1
-:roadriot:00000001:FFBB92:00000001:FFFFFFFF:Get Position 1 Now!
 
 ; [ Road Runner (rev 1) ]
 :roadrun1:00000000:401FF5:00000019:FFFFFFFF:Infinite Credits

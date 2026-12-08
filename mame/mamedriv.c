@@ -5782,6 +5782,7 @@ const game_driver * const drivers[] =
 	DRIVER( marblmd2 )	/* 136084           (c) 1991 (proto) */
 	DRIVER( batman )	/* 136085           (c) 1991 */
 	DRIVER( roadriot )	/* 136089           (c) 1991 */
+	DRIVER( roadriotb )	/* 136089           (c) 1991 */
 	DRIVER( offtwall )	/* 136090           (c) 1991 */
 	DRIVER( offtwalc )	/* 136090           (c) 1991 */
 	DRIVER( guardian )	/* 136092           (c) 1992 */
