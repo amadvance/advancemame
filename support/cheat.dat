@@ -99294,7 +99294,19 @@
 :mercsj:00000000:FF12F0:00000059:FFFFFFFF:Invincibility PL3
 :mercsj:00000000:FF12DC:00000099:FFFFFFFF:Infinite Missiles PL3
 
-; [ Mercs (US 900302) ]
+; [ Mercs (USA 900302) ]
+:mercsur1:00000000:FF0ECD:00000009:FFFFFFFF:Infinite Time
+:mercsur1:00000000:FF1175:00000030:FFFFFFFF:Infinite Energy PL1
+:mercsur1:00000000:FF1190:00000059:FFFFFFFF:Invincibility PL1
+:mercsur1:00000000:FF117C:00000099:FFFFFFFF:Infinite Missiles PL1
+:mercsur1:00000000:FF1225:00000030:FFFFFFFF:Infinite Energy PL2
+:mercsur1:00000000:FF1240:00000059:FFFFFFFF:Invincibility PL2
+:mercsur1:00000000:FF122C:00000099:FFFFFFFF:Infinite Missiles PL2
+:mercsur1:00000000:FF12D5:00000030:FFFFFFFF:Infinite Energy PL3
+:mercsur1:00000000:FF12F0:00000059:FFFFFFFF:Invincibility PL3
+:mercsur1:00000000:FF12DC:00000099:FFFFFFFF:Infinite Missiles PL3
+
+; [ Mercs (USA 900608) ]
 :mercsu:00000000:FF0ECD:00000009:FFFFFFFF:Infinite Time
 :mercsu:00000000:FF1175:00000030:FFFFFFFF:Infinite Energy PL1
 :mercsu:00000000:FF1190:00000059:FFFFFFFF:Invincibility PL1
@@ -99305,18 +99317,6 @@
 :mercsu:00000000:FF12D5:00000030:FFFFFFFF:Infinite Energy PL3
 :mercsu:00000000:FF12F0:00000059:FFFFFFFF:Invincibility PL3
 :mercsu:00000000:FF12DC:00000099:FFFFFFFF:Infinite Missiles PL3
-
-; [ Mercs (US 900608) ]
-:mercsua:00000000:FF0ECD:00000009:FFFFFFFF:Infinite Time
-:mercsua:00000000:FF1175:00000030:FFFFFFFF:Infinite Energy PL1
-:mercsua:00000000:FF1190:00000059:FFFFFFFF:Invincibility PL1
-:mercsua:00000000:FF117C:00000099:FFFFFFFF:Infinite Missiles PL1
-:mercsua:00000000:FF1225:00000030:FFFFFFFF:Infinite Energy PL2
-:mercsua:00000000:FF1240:00000059:FFFFFFFF:Invincibility PL2
-:mercsua:00000000:FF122C:00000099:FFFFFFFF:Infinite Missiles PL2
-:mercsua:00000000:FF12D5:00000030:FFFFFFFF:Infinite Energy PL3
-:mercsua:00000000:FF12F0:00000059:FFFFFFFF:Invincibility PL3
-:mercsua:00000000:FF12DC:00000099:FFFFFFFF:Infinite Missiles PL3
 
 ; [ Merlins Money Maze ]
 :merlinmm:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -204087,7 +204087,7 @@
 ;megaforc=megaforcu=starforc=starforce
 ;megaman=megamana=rockmanj~=(megaman2=megamn2a=rckman2j)
 ;megazonea=megazoneb=megazonb=megazonc=megazone=megazonei
-;mercs=mercsj=mercsu=mercsua
+;mercs=mercsj=mercsur1=mercsu
 ;mermaid=yachtmn
 ;metalb=metalbj
 ;metamrph=metamrpu~=metamrpj
