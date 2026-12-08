@@ -1323,8 +1323,8 @@ const game_driver * const drivers[] =
 	DRIVER( diggerc )	/* (c) 1982 Century */
 	DRIVER( wallst )	/* (c) 1982 Century */
 	DRIVER( radarzon )	/* (c) 1982 Century */
-	DRIVER( radarzn1 )	/* (c) 1982 Century */
-	DRIVER( radarznt )	/* (c) 1982 Tuni Electro Service */
+	DRIVER( radarzon1 )	/* (c) 1982 Century */
+	DRIVER( radarzont )	/* (c) 1982 Tuni Electro Service */
 	DRIVER( outline )	/* (c) 1982 Century */
 	DRIVER( goldbug )	/* (c) 1982 Century */
 	DRIVER( heartatk )	/* (c) 1983 Century Electronics */
