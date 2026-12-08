@@ -5819,7 +5819,7 @@ const game_driver * const drivers[] =
 	DRIVER( tdfeverj )	/* A6006 'TD' (c) 1987 */
 	DRIVER( tdfever2 )	/* A6006 'TD'?(c) 1988 */
 	DRIVER( ikari3 )	/* A7007 'IK3'(c) 1989 */
-	DRIVER( ikari3nr )	/* A7007 'IK3'(c) 1989 */
+	DRIVER( ikari3u )	/* A7007 'IK3'(c) 1989 */
 	DRIVER( pow )		/* A7008 'DG' (c) 1988 */
 	DRIVER( powj )		/* A7008 'DG' (c) 1988 */
 	DRIVER( searchar )	/* A8007 'BH' (c) 1989 */
