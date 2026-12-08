@@ -2938,6 +2938,9 @@
 :centiped2:00000000:00A5:00000006:FFFFFFFF:Infinite Lives PL1
 :centiped2:00000000:00A6:00000006:FFFFFFFF:Infinite Lives PL2
 
+; [ Explorer (DECO Cassette) (US) ]
+:cexplore:00000000:00C2:00000005:FFFFFFFF:Infinite Lives
+
 ; [ Contra (US / Asia, set 1) ]
 :contra:00000000:3B1C:00000009:FFFFFFFF:Infinite Time
 :contra:00000000:1081:00000099:FFFFFFFF:Infinite Lives PL1
@@ -30216,9 +30219,6 @@
 ; [ Cerberus ]
 :cerberus:00000000:E97B:00000009:FFFFFFFF:Infinite Credits
 :cerberus:00000000:E306:00000003:FFFFFFFF:Always Beat Level:This makes it so the level always ends very quickly, and it can end even if you have no attachments on the ship
-
-; [ Explorer (Cassette) ]
-:cexplore:00000000:00C2:00000005:FFFFFFFF:Infinite Lives
 
 ; [ Fighting Ice Hockey (Cassette) ]
 :cfghtice:00000000:00BC:00000009:FFFFFFFF:Infinite Credits
