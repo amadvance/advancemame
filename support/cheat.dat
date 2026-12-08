@@ -7483,6 +7483,78 @@
 :matchit:000000A2:EA42:00000003:FFFFFFFF:Infinite Help PL2
 :matchit:00000000:EA48:00000009:FFFFFFFF:Infinite Turn Time PL2
 
+; [ Mega Man: The Power Battle (CPS1, USA 951006) ]
+:megaman:00000000:FF8119:00000045:FFFFFFFF:Infinite Time
+:megaman:00000001:FFD851:00000000:FFFFFFFF:One hit for Crash-man
+:megaman:00000001:FFDA51:00000000:FFFFFFFF:One hit for other enemies
+:megaman:00000001:FFD951:00000000:FFFFFFFF:Kill small enemies - Lv 7
+:megaman:00000001:FFDA51:00000000:FFFFFFFF:One hit for prof - hands
+:megaman:00000001:FFD751:00000000:FFFFFFFF:One hit for prof - nails
+:megaman:00000001:FFD951:00000000:FFFFFFFF:One hit for prof - head
+:megaman:00000000:FF8351:00000010:FFFFFFFF:Infinite Energy PL1
+:megaman:00000000:FF8352:00000002:FFFFFFFF:Invincibility PL1
+:megaman:00000000:FF8459:0000001C:FFFFFFFF:Infinite Weapon Energy PL1
+:megaman:00010000:FF8453:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (2/6)
+:megaman:00010000:FF8455:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (3/6)
+:megaman:00010000:FF845B:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (4/6)
+:megaman:00010000:FF845D:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (5/6)
+:megaman:00010000:FF8457:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (6/6)
+:megaman:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
+:megaman:00000000:FF8449:00000001:FFFFFFFF:Always have extra weapon 1 PL1
+:megaman:00000000:FF844A:00000001:FFFFFFFF:Always have extra weapon 2 PL1
+:megaman:00000000:FF844B:00000001:FFFFFFFF:Always have extra weapon 3 PL1
+:megaman:00000000:FF844C:00000001:FFFFFFFF:Always have extra weapon 4 PL1
+:megaman:00000000:FF844D:00000001:FFFFFFFF:Always have extra weapon 5 PL1
+:megaman:00000000:FF844E:00000001:FFFFFFFF:Always have extra weapon 6 PL1
+:megaman:00000001:FF8449:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL1
+:megaman:00000001:FF844A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL1
+:megaman:00000001:FF844B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL1
+:megaman:00000001:FF844C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL1
+:megaman:00000001:FF844D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL1
+:megaman:00000001:FF844E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL1
+:megaman:00000000:FF8751:00000010:FFFFFFFF:Infinite Energy PL2
+:megaman:00000000:FF8752:00000002:FFFFFFFF:Invincibility PL2
+:megaman:00000000:FF8859:0000001C:FFFFFFFF:Infinite Weapon Energy PL2
+:megaman:00010000:FF8853:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (2/6)
+:megaman:00010000:FF8855:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (3/6)
+:megaman:00010000:FF885B:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (4/6)
+:megaman:00010000:FF885D:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (5/6)
+:megaman:00010000:FF8857:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (6/6)
+:megaman:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
+:megaman:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
+:megaman:00000000:FF8849:00000001:FFFFFFFF:Always have extra weapon 1 PL2
+:megaman:00000000:FF884A:00000001:FFFFFFFF:Always have extra weapon 2 PL2
+:megaman:00000000:FF884B:00000001:FFFFFFFF:Always have extra weapon 3 PL2
+:megaman:00000000:FF884C:00000001:FFFFFFFF:Always have extra weapon 4 PL2
+:megaman:00000000:FF884D:00000001:FFFFFFFF:Always have extra weapon 5 PL2
+:megaman:00000000:FF884E:00000001:FFFFFFFF:Always have extra weapon 6 PL2
+:megaman:00000001:FF8849:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL2
+:megaman:00000001:FF884A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL2
+:megaman:00000001:FF884B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL2
+:megaman:00000001:FF884C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL2
+:megaman:00000001:FF884D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL2
+:megaman:00000001:FF884E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL2
+:megaman:60000000:000000:00000000:00000000:[ These are the codes to set the machine region - the    ]
+:megaman:60000000:000000:00000000:00000000:[ effectiveness may vary! You have to enable these ASAP  ]
+:megaman:60000000:000000:00000000:00000000:[ - ON or before the ROM check screen! Or enable & RESET ]
+:megaman:00000000:FF808D:00000000:FFFFFFFF:Region Switch = Japan
+:megaman:00000000:FF808D:00000002:FFFFFFFF:Region Switch = USA
+:megaman:00000000:FF808D:00000004:FFFFFFFF:Region Switch = Hispanic
+:megaman:00000000:FF808D:00000006:FFFFFFFF:Region Switch = Asia
+:megaman:00000000:FF808D:00000008:FFFFFFFF:Region Switch = Euro
+:megaman:00000000:FF808D:0000000A:FFFFFFFF:Region Switch = Brazil
+
 ; [ Mega Zone (Kosuka set 1) ]
 :megazonb:00000000:03B1D:00000099:FFFFFFFF:Infinite Credits
 :megazonb:00000000:03BA0:00000003:FFFFFFFF:Infinite Lives
@@ -10575,6 +10647,78 @@
 :roadriot:00000000:FF858F:00000000:FFFFFFFF:Infinite Time
 :roadriot:00000000:FFBB92:00000001:FFFFFFFF:Always in Position 1
 :roadriot:00000001:FFBB92:00000001:FFFFFFFF:Get Position 1 Now!
+
+; [ Rockman: The Power Battle (CPS1, Japan 950922) ]
+:rockmanj:00000000:FF8119:00000045:FFFFFFFF:Infinite Time
+:rockmanj:00000001:FFD851:00000000:FFFFFFFF:One hit for Crash-man
+:rockmanj:00000001:FFDA51:00000000:FFFFFFFF:One hit for other enemies
+:rockmanj:00000001:FFD951:00000000:FFFFFFFF:Kill small enemies - Lv 7
+:rockmanj:00000001:FFDA51:00000000:FFFFFFFF:One hit for prof - hands
+:rockmanj:00000001:FFD751:00000000:FFFFFFFF:One hit for prof - nails
+:rockmanj:00000001:FFD951:00000000:FFFFFFFF:One hit for prof - head
+:rockmanj:00000000:FF8351:00000010:FFFFFFFF:Infinite Energy PL1
+:rockmanj:00000000:FF8352:00000002:FFFFFFFF:Invincibility PL1
+:rockmanj:00000000:FF8459:0000001C:FFFFFFFF:Infinite Weapon Energy PL1
+:rockmanj:00010000:FF8453:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (2/6)
+:rockmanj:00010000:FF8455:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (3/6)
+:rockmanj:00010000:FF845B:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (4/6)
+:rockmanj:00010000:FF845D:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (5/6)
+:rockmanj:00010000:FF8457:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (6/6)
+:rockmanj:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
+:rockmanj:00000000:FF8449:00000001:FFFFFFFF:Always have extra weapon 1 PL1
+:rockmanj:00000000:FF844A:00000001:FFFFFFFF:Always have extra weapon 2 PL1
+:rockmanj:00000000:FF844B:00000001:FFFFFFFF:Always have extra weapon 3 PL1
+:rockmanj:00000000:FF844C:00000001:FFFFFFFF:Always have extra weapon 4 PL1
+:rockmanj:00000000:FF844D:00000001:FFFFFFFF:Always have extra weapon 5 PL1
+:rockmanj:00000000:FF844E:00000001:FFFFFFFF:Always have extra weapon 6 PL1
+:rockmanj:00000001:FF8449:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL1
+:rockmanj:00000001:FF844A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL1
+:rockmanj:00000001:FF844B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL1
+:rockmanj:00000001:FF844C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL1
+:rockmanj:00000001:FF844D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL1
+:rockmanj:00000001:FF844E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL1
+:rockmanj:00000000:FF8751:00000010:FFFFFFFF:Infinite Energy PL2
+:rockmanj:00000000:FF8752:00000002:FFFFFFFF:Invincibility PL2
+:rockmanj:00000000:FF8859:0000001C:FFFFFFFF:Infinite Weapon Energy PL2
+:rockmanj:00010000:FF8853:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (2/6)
+:rockmanj:00010000:FF8855:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (3/6)
+:rockmanj:00010000:FF885B:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (4/6)
+:rockmanj:00010000:FF885D:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (5/6)
+:rockmanj:00010000:FF8857:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (6/6)
+:rockmanj:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
+:rockmanj:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
+:rockmanj:00000000:FF8849:00000001:FFFFFFFF:Always have extra weapon 1 PL2
+:rockmanj:00000000:FF884A:00000001:FFFFFFFF:Always have extra weapon 2 PL2
+:rockmanj:00000000:FF884B:00000001:FFFFFFFF:Always have extra weapon 3 PL2
+:rockmanj:00000000:FF884C:00000001:FFFFFFFF:Always have extra weapon 4 PL2
+:rockmanj:00000000:FF884D:00000001:FFFFFFFF:Always have extra weapon 5 PL2
+:rockmanj:00000000:FF884E:00000001:FFFFFFFF:Always have extra weapon 6 PL2
+:rockmanj:00000001:FF8849:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL2
+:rockmanj:00000001:FF884A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL2
+:rockmanj:00000001:FF884B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL2
+:rockmanj:00000001:FF884C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL2
+:rockmanj:00000001:FF884D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL2
+:rockmanj:00000001:FF884E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL2
+:rockmanj:60000000:000000:00000000:00000000:[ These are the codes to set the machine region - the    ]
+:rockmanj:60000000:000000:00000000:00000000:[ effectiveness may vary! You have to enable these ASAP  ]
+:rockmanj:60000000:000000:00000000:00000000:[ - ON or before the ROM check screen! Or enable & RESET ]
+:rockmanj:00000000:FF808D:00000000:FFFFFFFF:Region Switch = Japan
+:rockmanj:00000000:FF808D:00000002:FFFFFFFF:Region Switch = USA
+:rockmanj:00000000:FF808D:00000004:FFFFFFFF:Region Switch = Hispanic
+:rockmanj:00000000:FF808D:00000006:FFFFFFFF:Region Switch = Asia
+:rockmanj:00000000:FF808D:00000008:FFFFFFFF:Region Switch = Euro
+:rockmanj:00000000:FF808D:0000000A:FFFFFFFF:Region Switch = Brazil
 
 ; [ Route 16 (Sun Electronics, set 1) ]
 :route16:00000000:40C7:00000099:FFFFFFFF:Infinite Fuel
@@ -98778,78 +98922,6 @@
 :megaforcu:00000000:8198:00000009:FFFFFFFF:Infinite Lives PL2
 :megaforcu:00000000:81B0:000000F9:FFFFFFFF:1 Hit to goto Boss Now! PL2
 
-; [ Mega Man - The Power Battle (CPS1 Asia 951006) ]
-:megaman:00000000:FF8119:00000045:FFFFFFFF:Infinite Time
-:megaman:00000001:FFD851:00000000:FFFFFFFF:One hit for Crash-man
-:megaman:00000001:FFDA51:00000000:FFFFFFFF:One hit for other enemies
-:megaman:00000001:FFD951:00000000:FFFFFFFF:Kill small enemies - Lv 7
-:megaman:00000001:FFDA51:00000000:FFFFFFFF:One hit for prof - hands
-:megaman:00000001:FFD751:00000000:FFFFFFFF:One hit for prof - nails
-:megaman:00000001:FFD951:00000000:FFFFFFFF:One hit for prof - head
-:megaman:00000000:FF8351:00000010:FFFFFFFF:Infinite Energy PL1
-:megaman:00000000:FF8352:00000002:FFFFFFFF:Invincibility PL1
-:megaman:00000000:FF8459:0000001C:FFFFFFFF:Infinite Weapon Energy PL1
-:megaman:00010000:FF8453:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (2/6)
-:megaman:00010000:FF8455:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (3/6)
-:megaman:00010000:FF845B:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (4/6)
-:megaman:00010000:FF845D:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (5/6)
-:megaman:00010000:FF8457:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (6/6)
-:megaman:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
-:megaman:00000000:FF8449:00000001:FFFFFFFF:Always have extra weapon 1 PL1
-:megaman:00000000:FF844A:00000001:FFFFFFFF:Always have extra weapon 2 PL1
-:megaman:00000000:FF844B:00000001:FFFFFFFF:Always have extra weapon 3 PL1
-:megaman:00000000:FF844C:00000001:FFFFFFFF:Always have extra weapon 4 PL1
-:megaman:00000000:FF844D:00000001:FFFFFFFF:Always have extra weapon 5 PL1
-:megaman:00000000:FF844E:00000001:FFFFFFFF:Always have extra weapon 6 PL1
-:megaman:00000001:FF8449:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL1
-:megaman:00000001:FF844A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL1
-:megaman:00000001:FF844B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL1
-:megaman:00000001:FF844C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL1
-:megaman:00000001:FF844D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL1
-:megaman:00000001:FF844E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL1
-:megaman:00000000:FF8751:00000010:FFFFFFFF:Infinite Energy PL2
-:megaman:00000000:FF8752:00000002:FFFFFFFF:Invincibility PL2
-:megaman:00000000:FF8859:0000001C:FFFFFFFF:Infinite Weapon Energy PL2
-:megaman:00010000:FF8853:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (2/6)
-:megaman:00010000:FF8855:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (3/6)
-:megaman:00010000:FF885B:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (4/6)
-:megaman:00010000:FF885D:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (5/6)
-:megaman:00010000:FF8857:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (6/6)
-:megaman:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
-:megaman:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
-:megaman:00000000:FF8849:00000001:FFFFFFFF:Always have extra weapon 1 PL2
-:megaman:00000000:FF884A:00000001:FFFFFFFF:Always have extra weapon 2 PL2
-:megaman:00000000:FF884B:00000001:FFFFFFFF:Always have extra weapon 3 PL2
-:megaman:00000000:FF884C:00000001:FFFFFFFF:Always have extra weapon 4 PL2
-:megaman:00000000:FF884D:00000001:FFFFFFFF:Always have extra weapon 5 PL2
-:megaman:00000000:FF884E:00000001:FFFFFFFF:Always have extra weapon 6 PL2
-:megaman:00000001:FF8849:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL2
-:megaman:00000001:FF884A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL2
-:megaman:00000001:FF884B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL2
-:megaman:00000001:FF884C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL2
-:megaman:00000001:FF884D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL2
-:megaman:00000001:FF884E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL2
-:megaman:60000000:000000:00000000:00000000:[ These are the codes to set the machine region - the    ]
-:megaman:60000000:000000:00000000:00000000:[ effectiveness may vary! You have to enable these ASAP  ]
-:megaman:60000000:000000:00000000:00000000:[ - ON or before the ROM check screen! Or enable & RESET ]
-:megaman:00000000:FF808D:00000000:FFFFFFFF:Region Switch = Japan
-:megaman:00000000:FF808D:00000002:FFFFFFFF:Region Switch = USA
-:megaman:00000000:FF808D:00000004:FFFFFFFF:Region Switch = Hispanic
-:megaman:00000000:FF808D:00000006:FFFFFFFF:Region Switch = Asia
-:megaman:00000000:FF808D:00000008:FFFFFFFF:Region Switch = Euro
-:megaman:00000000:FF808D:0000000A:FFFFFFFF:Region Switch = Brazil
-
 ; [ Mega Man 2: The Power Fighters (US 960708) ]
 :megaman2:00000000:FF8119:00000045:FFFFFFFF:Infinite Time
 :megaman2:00000000:FFA83A:00000007:FFFFFFFF:Infinite Final Dr. Wily Time
@@ -146872,78 +146944,6 @@
 
 ; [ Rock Climber ]
 :rockclim:00000000:8097:00000008:FFFFFFFF:Infinite Lives
-
-; [ Rockman - The Power Battle (CPS1 Japan 950922) ]
-:rockmanj:00000000:FF8119:00000045:FFFFFFFF:Infinite Time
-:rockmanj:00000001:FFD851:00000000:FFFFFFFF:One hit for Crash-man
-:rockmanj:00000001:FFDA51:00000000:FFFFFFFF:One hit for other enemies
-:rockmanj:00000001:FFD951:00000000:FFFFFFFF:Kill small enemies - Lv 7
-:rockmanj:00000001:FFDA51:00000000:FFFFFFFF:One hit for prof - hands
-:rockmanj:00000001:FFD751:00000000:FFFFFFFF:One hit for prof - nails
-:rockmanj:00000001:FFD951:00000000:FFFFFFFF:One hit for prof - head
-:rockmanj:00000000:FF8351:00000010:FFFFFFFF:Infinite Energy PL1
-:rockmanj:00000000:FF8352:00000002:FFFFFFFF:Invincibility PL1
-:rockmanj:00000000:FF8459:0000001C:FFFFFFFF:Infinite Weapon Energy PL1
-:rockmanj:00010000:FF8453:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (2/6)
-:rockmanj:00010000:FF8455:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (3/6)
-:rockmanj:00010000:FF845B:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (4/6)
-:rockmanj:00010000:FF845D:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (5/6)
-:rockmanj:00010000:FF8457:0000001C:FFFFFFFF:Infinite Weapon Energy PL1 (6/6)
-:rockmanj:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
-:rockmanj:00000000:FF8449:00000001:FFFFFFFF:Always have extra weapon 1 PL1
-:rockmanj:00000000:FF844A:00000001:FFFFFFFF:Always have extra weapon 2 PL1
-:rockmanj:00000000:FF844B:00000001:FFFFFFFF:Always have extra weapon 3 PL1
-:rockmanj:00000000:FF844C:00000001:FFFFFFFF:Always have extra weapon 4 PL1
-:rockmanj:00000000:FF844D:00000001:FFFFFFFF:Always have extra weapon 5 PL1
-:rockmanj:00000000:FF844E:00000001:FFFFFFFF:Always have extra weapon 6 PL1
-:rockmanj:00000001:FF8449:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL1
-:rockmanj:00000001:FF844A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL1
-:rockmanj:00000001:FF844B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL1
-:rockmanj:00000001:FF844C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL1
-:rockmanj:00000001:FF844D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL1
-:rockmanj:00000001:FF844E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL1
-:rockmanj:00000000:FF8751:00000010:FFFFFFFF:Infinite Energy PL2
-:rockmanj:00000000:FF8752:00000002:FFFFFFFF:Invincibility PL2
-:rockmanj:00000000:FF8859:0000001C:FFFFFFFF:Infinite Weapon Energy PL2
-:rockmanj:00010000:FF8853:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (2/6)
-:rockmanj:00010000:FF8855:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (3/6)
-:rockmanj:00010000:FF885B:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (4/6)
-:rockmanj:00010000:FF885D:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (5/6)
-:rockmanj:00010000:FF8857:0000001C:FFFFFFFF:Infinite Weapon Energy PL2 (6/6)
-:rockmanj:60000000:000000:00000000:00000000:[          Story 1        Story 2        Story 3         ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 1 shadow blade   rolling cutter super arm       ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 2 plant barrier  power stone    pharao wave     ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 3 gyro attack    crush noise    air shooter     ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 4 centaur arrow  thunder beam   quick boomerang ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 5 bubble lead    dive missile   gemini laser    ]
-:rockmanj:60000000:000000:00000000:00000000:[ Weapon 6 atomic fire    slash claw     napalm bomb     ]
-:rockmanj:00000000:FF8849:00000001:FFFFFFFF:Always have extra weapon 1 PL2
-:rockmanj:00000000:FF884A:00000001:FFFFFFFF:Always have extra weapon 2 PL2
-:rockmanj:00000000:FF884B:00000001:FFFFFFFF:Always have extra weapon 3 PL2
-:rockmanj:00000000:FF884C:00000001:FFFFFFFF:Always have extra weapon 4 PL2
-:rockmanj:00000000:FF884D:00000001:FFFFFFFF:Always have extra weapon 5 PL2
-:rockmanj:00000000:FF884E:00000001:FFFFFFFF:Always have extra weapon 6 PL2
-:rockmanj:00000001:FF8849:00000000:FFFFFFFF:Lose extra weapon 1 Now! PL2
-:rockmanj:00000001:FF884A:00000000:FFFFFFFF:Lose extra weapon 2 Now! PL2
-:rockmanj:00000001:FF884B:00000000:FFFFFFFF:Lose extra weapon 3 Now! PL2
-:rockmanj:00000001:FF884C:00000000:FFFFFFFF:Lose extra weapon 4 Now! PL2
-:rockmanj:00000001:FF884D:00000000:FFFFFFFF:Lose extra weapon 5 Now! PL2
-:rockmanj:00000001:FF884E:00000000:FFFFFFFF:Lose extra weapon 6 Now! PL2
-:rockmanj:60000000:000000:00000000:00000000:[ These are the codes to set the machine region - the    ]
-:rockmanj:60000000:000000:00000000:00000000:[ effectiveness may vary! You have to enable these ASAP  ]
-:rockmanj:60000000:000000:00000000:00000000:[ - ON or before the ROM check screen! Or enable & RESET ]
-:rockmanj:00000000:FF808D:00000000:FFFFFFFF:Region Switch = Japan
-:rockmanj:00000000:FF808D:00000002:FFFFFFFF:Region Switch = USA
-:rockmanj:00000000:FF808D:00000004:FFFFFFFF:Region Switch = Hispanic
-:rockmanj:00000000:FF808D:00000006:FFFFFFFF:Region Switch = Asia
-:rockmanj:00000000:FF808D:00000008:FFFFFFFF:Region Switch = Euro
-:rockmanj:00000000:FF808D:0000000A:FFFFFFFF:Region Switch = Brazil
 
 ; [ Rock'n Tread (Japan) ]
 :rockn:00000000:104019:00000009:FFFFFFFF:Infinite Credits
@@ -204158,7 +204158,7 @@
 ;mechatt=mechattu
 ;megab=megabj
 ;megaforc=megaforcu=starforc=starforce
-;megaman=rockmanj~=(megaman2=megamn2a=rckman2j)
+;megaman=megamana=rockmanj~=(megaman2=megamn2a=rckman2j)
 ;megazonea=megazoneb=megazonb=megazonc=megazone=megazonei
 ;mercs=mercsj=mercsu=mercsua
 ;mermaid=yachtmn
