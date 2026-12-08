@@ -95763,21 +95763,21 @@
 :lgtnfght:00000020:092C88:000000F0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
 ; [ Lightning Fighters (US) ]
-:lgtnfghu:60000000:000000:00000000:00000000:[Enable invincibility during]
-:lgtnfghu:60000000:000000:00000000:00000000:[game play ONLY!!           ]
-:lgtnfghu:00000000:090200:00000064:FFFFFFFF:Infinite Lives PL1
-:lgtnfghu:00000000:0902A0:00000001:FFFFFFFF:Infinite Beam S. Weapon PL1
-:lgtnfghu:00000000:0902A0:00000002:FFFFFFFF:Infinite Flame S. Weapon PL1
-:lgtnfghu:00000000:092952:00000001:FFFFFFFF:Invincibility PL1
-:lgtnfghu:00010000:092954:00000000:FFFFFFFF:Invincibility PL1 (2/3)
-:lgtnfghu:00010000:09295A:00000000:FFFFFFFF:Invincibility PL1 (3/3)
-:lgtnfghu:00000000:090300:00000064:FFFFFFFF:Infinite Lives PL2
-:lgtnfghu:00000000:0902B0:00000001:FFFFFFFF:Infinite Beam S. Weapon PL2
-:lgtnfghu:00000000:0902B0:00000002:FFFFFFFF:Infinite Flame S. Weapon PL2
-:lgtnfghu:00000000:092A32:00000001:FFFFFFFF:Invincibility PL2
-:lgtnfghu:00010000:092A34:00000000:FFFFFFFF:Invincibility PL2 (2/3)
-:lgtnfghu:00010000:092A3A:00000000:FFFFFFFF:Invincibility PL2 (3/3)
-:lgtnfghu:00000020:092C88:000000F0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
+:lgtnfghtu:60000000:000000:00000000:00000000:[Enable invincibility during]
+:lgtnfghtu:60000000:000000:00000000:00000000:[game play ONLY!!           ]
+:lgtnfghtu:00000000:090200:00000064:FFFFFFFF:Infinite Lives PL1
+:lgtnfghtu:00000000:0902A0:00000001:FFFFFFFF:Infinite Beam S. Weapon PL1
+:lgtnfghtu:00000000:0902A0:00000002:FFFFFFFF:Infinite Flame S. Weapon PL1
+:lgtnfghtu:00000000:092952:00000001:FFFFFFFF:Invincibility PL1
+:lgtnfghtu:00010000:092954:00000000:FFFFFFFF:Invincibility PL1 (2/3)
+:lgtnfghtu:00010000:09295A:00000000:FFFFFFFF:Invincibility PL1 (3/3)
+:lgtnfghtu:00000000:090300:00000064:FFFFFFFF:Infinite Lives PL2
+:lgtnfghtu:00000000:0902B0:00000001:FFFFFFFF:Infinite Beam S. Weapon PL2
+:lgtnfghtu:00000000:0902B0:00000002:FFFFFFFF:Infinite Flame S. Weapon PL2
+:lgtnfghtu:00000000:092A32:00000001:FFFFFFFF:Invincibility PL2
+:lgtnfghtu:00010000:092A34:00000000:FFFFFFFF:Invincibility PL2 (2/3)
+:lgtnfghtu:00010000:092A3A:00000000:FFFFFFFF:Invincibility PL2 (3/3)
+:lgtnfghtu:00000020:092C88:000000F0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
 ; [ Long Hu Bang ]
 :lhb:00100000:100158:00003030:FFFFFFFF:Always Winning Hand
@@ -204045,7 +204045,7 @@
 ;leprechn=leprechna=potogold~=piratetr
 ;lethalth=thndblst
 ;lghost=lghostu
-;lgtnfght=lgtnfghu=trigon
+;lgtnfght=lgtnfghtu=trigon
 ;liberat2~liberatr
 ;lifefrce=lifefrcj=salamand
 ;liquidk=liquidku=mizubaku
