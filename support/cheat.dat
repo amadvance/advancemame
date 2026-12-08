@@ -170941,11 +170941,11 @@
 :speglsht:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Spelunker (Japan) ]
-:spelnkrj:00000000:E200:00000009:FFFFFFFF:Infinite Lives
-:spelnkrj:00000000:E15E:000000A5:FFFFFFFF:Infinite Energy
-:spelnkrj:00000000:E234:00000009:FFFFFFFF:Infinite Bombs
-:spelnkrj:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:spelnkrj:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:spelunkrj:00000000:E200:00000009:FFFFFFFF:Infinite Lives
+:spelunkrj:00000000:E15E:000000A5:FFFFFFFF:Infinite Energy
+:spelunkrj:00000000:E234:00000009:FFFFFFFF:Infinite Bombs
+:spelunkrj:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:spelunkrj:60000000:0000:00000000:00000000:[enable Invincibility.      ]
 
 ; [ Spelunker II ]
 :spelunk2:00000000:E200:00000003:FFFFFFFF:Infinite Lives
@@ -204437,7 +204437,7 @@
 ;spatter=ssanchan
 ;spbactn=spbactnj
 ;spclorda~(spclordb=spclordg=spclords)
-;spelnkrj=spelunkr~=spelunk2
+;spelunkrj=spelunkr~=spelunk2
 ;spf2t=spf2ta=spf2xj
 ;spiders=spiders2~spinner
 ;spidman~=spidmanu

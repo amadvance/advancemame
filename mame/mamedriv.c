@@ -1484,7 +1484,7 @@ const game_driver * const drivers[] =
 	DRIVER( yanchamr )	/* (c) 1986 (Japan) */
 	DRIVER( lithero )	/* bootleg */
 	DRIVER( spelunkr )	/* (c) 1985 licensed from Broderbund */
-	DRIVER( spelnkrj )	/* (c) 1985 licensed from Broderbund */
+	DRIVER( spelunkrj )	/* (c) 1985 licensed from Broderbund */
 	DRIVER( spelunk2 )	/* (c) 1986 licensed from Broderbund */
 	DRIVER( horizon )	/* (c) 1985 */
 	DRIVER( youjyudn )	/* (c) 1986 (Japan) */
