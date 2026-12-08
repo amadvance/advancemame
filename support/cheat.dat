@@ -79972,18 +79972,18 @@
 :kikaioh:00000001:0005EE95:0000000D:FFFFFFFF:Play as Goldibus (2nd) Now! PL2:Set on character selection screen
 
 ; [ Kickle Cubele ]
-:kikcubib:00000000:E007:00000099:FFFFFFFF:Infinite Time
-:kikcubib:00000000:E000:0000000A:FFFFFFFF:Infinite Lives
-:kikcubib:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:kikcubib:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:kikcubib:00000701:E001:00000014:FFFFFFFF:Select current level
-:kikcubib:60000000:0000:00000000:00000000:[You can use the Select next]
-:kikcubib:60000000:0000:00000000:00000000:[level cheat on the title   ]
-:kikcubib:60000000:0000:00000000:00000000:[screen to choose the start ]
-:kikcubib:60000000:0000:00000000:00000000:[level if you wish. BUT you ]
-:kikcubib:60000000:0000:00000000:00000000:[MUST enable it before you  ]
-:kikcubib:60000000:0000:00000000:00000000:[you insert ANY coins!!!    ]
-:kikcubib:00000703:E001:00000014:FFFFFFFF:Select next level
+:kikcubicb:00000000:E007:00000099:FFFFFFFF:Infinite Time
+:kikcubicb:00000000:E000:0000000A:FFFFFFFF:Infinite Lives
+:kikcubicb:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:kikcubicb:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:kikcubicb:00000701:E001:00000014:FFFFFFFF:Select current level
+:kikcubicb:60000000:0000:00000000:00000000:[You can use the Select next]
+:kikcubicb:60000000:0000:00000000:00000000:[level cheat on the title   ]
+:kikcubicb:60000000:0000:00000000:00000000:[screen to choose the start ]
+:kikcubicb:60000000:0000:00000000:00000000:[level if you wish. BUT you ]
+:kikcubicb:60000000:0000:00000000:00000000:[MUST enable it before you  ]
+:kikcubicb:60000000:0000:00000000:00000000:[you insert ANY coins!!!    ]
+:kikcubicb:00000703:E001:00000014:FFFFFFFF:Select next level
 
 ; [ Meikyu Jima (Japan) ]
 :kikcubic:00000000:E007:00000099:FFFFFFFF:Infinite Time
@@ -203990,7 +203990,7 @@
 ;kick~kickc
 ;kidniki=kidnikiu=lithero=yanchamr
 ;kikaioh=techromn=techromnu
-;kikcubib=kikcubic
+;kikcubicb=kikcubic
 ;killbld=killbldt   (unchecked relationship as killbld doesn't work at all)
 ;kingballj=kingball
 ;kingdmgp=shippumd
