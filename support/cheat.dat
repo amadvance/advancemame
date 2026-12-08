@@ -178320,7 +178320,7 @@
 :strhoop:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :strhoop:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Strider (US set 1) ]
+; [ Strider (USA, B-Board 89624B-2) ]
 :strider:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
 :strider:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
 :strider:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
@@ -178456,21 +178456,21 @@
 :stridrja:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
 :stridrja:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
 
-; [ Strider (US set 2) ]
-:stridrua:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
-:stridrua:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
-:stridrua:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
-:stridrua:00000000:FF0CE6:00000081:FFFFFFFF:Infinite Energy
-:stridrua:00010000:FF0CE7:00000081:FFFFFFFF:Infinite Energy (2/5)
-:stridrua:00010000:FF0CE8:00000081:FFFFFFFF:Infinite Energy (3/5)
-:stridrua:00010000:FF0CE9:00000081:FFFFFFFF:Infinite Energy (4/5)
-:stridrua:00010000:FF0CEA:00000081:FFFFFFFF:Infinite Energy (5/5)
-:stridrua:00000000:FF0CE3:000000FF:FFFFFFFF:Infinite Psyfer (Sword Power)
-:stridrua:00000000:FF0CF8:00000000:FFFFFFFF:Infinite wolf time
-:stridrua:00010000:FF0CF9:000000FF:FFFFFFFF:Infinite wolf time (2/2)
-:stridrua:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
-:stridrua:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
-:stridrua:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
+; [ Strider (USA, B-Board 89624B-3) ]
+:striderua:00000000:FF0CA8:00000003:FFFFFFFF:Infinite Lives
+:striderua:00000000:FF0F6A:00000050:FFFFFFFF:Infinite Time
+:striderua:00000000:FF0CF5:0000006B:FFFFFFFF:Invincibility
+:striderua:00000000:FF0CE6:00000081:FFFFFFFF:Infinite Energy
+:striderua:00010000:FF0CE7:00000081:FFFFFFFF:Infinite Energy (2/5)
+:striderua:00010000:FF0CE8:00000081:FFFFFFFF:Infinite Energy (3/5)
+:striderua:00010000:FF0CE9:00000081:FFFFFFFF:Infinite Energy (4/5)
+:striderua:00010000:FF0CEA:00000081:FFFFFFFF:Infinite Energy (5/5)
+:striderua:00000000:FF0CE3:000000FF:FFFFFFFF:Infinite Psyfer (Sword Power)
+:striderua:00000000:FF0CF8:00000000:FFFFFFFF:Infinite wolf time
+:striderua:00010000:FF0CF9:000000FF:FFFFFFFF:Infinite wolf time (2/2)
+:striderua:00000001:FF0CF8:00000000:FFFFFFFF:No more wolf Now!
+:striderua:00010001:FF0CF9:00000001:FFFFFFFF:No more wolf Now! (2/2)
+:striderua:00000000:FF0CE4:00000002:FFFFFFFF:Always Maximum pods (bug!)
 
 ; [ Strike Fighter (World) ]
 :strkfgtr:00000000:CF400:00000009:FFFFFFFF:Infinite Credits
@@ -204470,7 +204470,7 @@
 ;stratab=stratab1
 ;stratgys=stratgyx
 ;streetsm1=streetsmj=streetsm=streetsmw
-;strider=striderj=stridrja=stridrua
+;strider=striderj=stridrja=striderua
 ;strnskil=guiness
 ;stunrn2e=stunrn3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
 ;supbtime=supbtimj
