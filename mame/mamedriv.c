@@ -6665,6 +6665,7 @@ const game_driver * const drivers[] =
 	DRIVER( bagmans )	/* (c) 1982 + Stern license */
 	DRIVER( bagmans2 )	/* (c) 1982 + Stern license */
 	DRIVER( sbagman )	/* (c) 1984 */
+	DRIVER( sbagman2 )	/* (c) 1984 */
 	DRIVER( sbagmans )	/* (c) 1984 + Stern license */
 	DRIVER( pickin )	/* (c) 1983 */
 	DRIVER( botanic )	/* (c) 1985 */
