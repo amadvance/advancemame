@@ -380,7 +380,7 @@ const game_driver * const drivers[] =
 	DRIVER( friskyta )	/* (c) 1981 */
 	DRIVER( radrad )	/* (c) 1982 Nichibutsu USA */
 	DRIVER( seicross )	/* (c) 1984 + Alice */
-	DRIVER( sectrzon )	/* (c) 1984 + Alice */
+	DRIVER( sectrzona )	/* (c) 1984 + Alice */
 	DRIVER( firebatl )	/* (c) 1984 Taito */
 	DRIVER( clshroad )	/* (c) 1986 Woodplace Inc. */
 	DRIVER( clshroads )	/* (c) 1986 Status Games */
