@@ -24456,18 +24456,18 @@
 :bkrtmaq:00000000:002109:00000006:FFFFFFFF:Infinite Lives PL1
 :bkrtmaq:00000000:002129:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Black Tiger (bootleg) ]
-:bktigerb:00000000:F3A0:00000009:FFFFFFFF:Infinite Lives
-:bktigerb:00000000:F3B1:0000003B:FFFFFFFF:Infinite Time
-:bktigerb:00000000:F3AD:00000006:FFFFFFFF:Infinite Shield
-:bktigerb:00000000:F3A8:000000FF:FFFFFFFF:Infinite Money
-:bktigerb:00000000:F3B0:00000009:FFFFFFFF:Infinite Potions
-:bktigerb:00000000:F3AB:00000009:FFFFFFFF:Infinite Keys
-:bktigerb:00000000:E905:00000001:FFFFFFFF:Invincibility:Falling down holes kills!
-:bktigerb:00010000:F424:0000000F:FFFFFFFF:Invincibility (2/2)
-:bktigerb:00000000:F3AC:00000004:FFFFFFFF:Always have the Best weapon
-:bktigerb:00000301:F3A1:00000007:FFFFFFFF:Select current level
-:bktigerb:00000303:F3A1:00000007:FFFFFFFF:Select next level
+; [ Black Tiger (bootleg set 1) ]
+:blktigerb1:00000000:F3A0:00000009:FFFFFFFF:Infinite Lives
+:blktigerb1:00000000:F3B1:0000003B:FFFFFFFF:Infinite Time
+:blktigerb1:00000000:F3AD:00000006:FFFFFFFF:Infinite Shield
+:blktigerb1:00000000:F3A8:000000FF:FFFFFFFF:Infinite Money
+:blktigerb1:00000000:F3B0:00000009:FFFFFFFF:Infinite Potions
+:blktigerb1:00000000:F3AB:00000009:FFFFFFFF:Infinite Keys
+:blktigerb1:00000000:E905:00000001:FFFFFFFF:Invincibility:Falling down holes kills!
+:blktigerb1:00010000:F424:0000000F:FFFFFFFF:Invincibility (2/2)
+:blktigerb1:00000000:F3AC:00000004:FFFFFFFF:Always have the Best weapon
+:blktigerb1:00000301:F3A1:00000007:FFFFFFFF:Select current level
+:blktigerb1:00000303:F3A1:00000007:FFFFFFFF:Select next level
 
 ; [ Blades of Steel (version T, Joystick) ]
 :bladestl:00000000:4041:00000099:FFFFFFFF:Infinite Time
@@ -24793,19 +24793,19 @@
 :blkbustr:00010000:A064:000000FF:FFFFFFFF:Never have any Enemies (4/4)
 
 ; [ Black Dragon (bootleg) ]
-:blkdrgnb:00000000:F3A0:00000009:FFFFFFFF:Infinite Lives
-:blkdrgnb:00000000:F3B1:0000003B:FFFFFFFF:Infinite Time
-:blkdrgnb:00000000:F3AD:00000006:FFFFFFFF:Infinite Shield
-:blkdrgnb:00000000:F3A8:000000FF:FFFFFFFF:Infinite Money
-:blkdrgnb:00000000:F3B0:00000009:FFFFFFFF:Infinite Potions
-:blkdrgnb:00000000:F3AB:00000009:FFFFFFFF:Infinite Keys
-:blkdrgnb:00000000:E905:00000001:FFFFFFFF:Invincibility:Falling down holes kills!
-:blkdrgnb:00010000:F424:0000000F:FFFFFFFF:Invincibility (2/2)
-:blkdrgnb:00000000:F3AC:00000004:FFFFFFFF:Always have the Best weapon
-:blkdrgnb:00000301:F3A1:00000007:FFFFFFFF:Select current level
-:blkdrgnb:00000303:F3A1:00000007:FFFFFFFF:Select next level
+:blkdrgonb:00000000:F3A0:00000009:FFFFFFFF:Infinite Lives
+:blkdrgonb:00000000:F3B1:0000003B:FFFFFFFF:Infinite Time
+:blkdrgonb:00000000:F3AD:00000006:FFFFFFFF:Infinite Shield
+:blkdrgonb:00000000:F3A8:000000FF:FFFFFFFF:Infinite Money
+:blkdrgonb:00000000:F3B0:00000009:FFFFFFFF:Infinite Potions
+:blkdrgonb:00000000:F3AB:00000009:FFFFFFFF:Infinite Keys
+:blkdrgonb:00000000:E905:00000001:FFFFFFFF:Invincibility:Falling down holes kills!
+:blkdrgonb:00010000:F424:0000000F:FFFFFFFF:Invincibility (2/2)
+:blkdrgonb:00000000:F3AC:00000004:FFFFFFFF:Always have the Best weapon
+:blkdrgonb:00000301:F3A1:00000007:FFFFFFFF:Select current level
+:blkdrgonb:00000303:F3A1:00000007:FFFFFFFF:Select next level
 
-; [ Black Dragon ]
+; [ Black Dragon (Japan) ]
 :blkdrgon:00000000:F3A0:00000009:FFFFFFFF:Infinite Lives
 :blkdrgon:00000000:F3B1:0000003B:FFFFFFFF:Infinite Time
 :blkdrgon:00000000:F3AD:00000006:FFFFFFFF:Infinite Shield
@@ -203502,7 +203502,7 @@
 ;billiard=hustler=hustlerb=vpool
 ;bionicc=bionicc1=bionicc2=topsecrt
 ;bking=bking2~=bking3
-;bktigerb=blkdrgnb=blkdrgon=blktiger
+;blktigerb1=blkdrgonb=blkdrgon=blktiger
 ;bladestl=bladestle
 ;blandia~blandiap
 ;blastero=blaster=blasterkit

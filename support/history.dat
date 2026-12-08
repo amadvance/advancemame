@@ -23371,7 +23371,7 @@ The title of this game translates from Japanese as 'Pretty Mahjong Warrior Prett
 $end
 
 
-$info=blkdrgon,blkdrgnb,
+$info=blkdrgon,blkdrgonb,
 $bio
 
 Black Dragon (c) 08/1987 Capcom.
@@ -23610,7 +23610,7 @@ Buttons : 2
 $end
 
 
-$info=blktiger,bktigerb,
+$info=blktiger,blktigerb1,
 $bio
 
 Black Tiger (c) 08/1987 Capcom.
