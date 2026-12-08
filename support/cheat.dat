@@ -26384,15 +26384,15 @@
 :bouldash:00000301:306933:00000004:FFFFFFFF:Select current Stage:You will advance to this stage when you lose a life, or the stage after if you complete the stage without dieing after enabling the cheat
 
 ; [ Boulder Dash / Boulder Dash Part 2 (Japan) ]
-:bouldshj:00000000:306113:00000099:FFFFFFFF:Infinite Credits
-:bouldshj:000000A2:306959:00000009:FFFFFFFF:Infinite Time:Display still changes
-:bouldshj:00000000:306E05:00000099:FFFFFFFF:Infinite reserve time
-:bouldshj:00000000:306AF7:00000005:FFFFFFFF:Infinite Lives
-:bouldshj:00000000:306991:00000000:FFFFFFFF:Exit always Open
-:bouldshj:00000001:306991:00000000:FFFFFFFF:Open Exit Now!
-:bouldshj:00000001:306959:00000001:FFFFFFFF:Zero Timer Now! (bonus level)
-:bouldshj:00000301:306931:00000005:FFFFFFFF:Select current World:You will advance to this world when you lose a life, or the stage after if you complete the stage without dieing after enabling the cheat
-:bouldshj:00000301:306933:00000004:FFFFFFFF:Select current Stage:You will advance to this stage when you lose a life, or the stage after if you complete the stage without dieing after enabling the cheat
+:bouldashj:00000000:306113:00000099:FFFFFFFF:Infinite Credits
+:bouldashj:000000A2:306959:00000009:FFFFFFFF:Infinite Time:Display still changes
+:bouldashj:00000000:306E05:00000099:FFFFFFFF:Infinite reserve time
+:bouldashj:00000000:306AF7:00000005:FFFFFFFF:Infinite Lives
+:bouldashj:00000000:306991:00000000:FFFFFFFF:Exit always Open
+:bouldashj:00000001:306991:00000000:FFFFFFFF:Open Exit Now!
+:bouldashj:00000001:306959:00000001:FFFFFFFF:Zero Timer Now! (bonus level)
+:bouldashj:00000301:306931:00000005:FFFFFFFF:Select current World:You will advance to this world when you lose a life, or the stage after if you complete the stage without dieing after enabling the cheat
+:bouldashj:00000301:306933:00000004:FFFFFFFF:Select current Stage:You will advance to this stage when you lose a life, or the stage after if you complete the stage without dieing after enabling the cheat
 
 ; [ Bounty, The ]
 :bounty:00000000:5824:00000060:FFFFFFFF:Infinite Fuel
@@ -203534,7 +203534,7 @@
 ;bootcamp=combasc=combascb=combasct=combascj
 ;bosco=bosco3=boscomd=boscomdo=bosco1=bosco1o
 ;bottom9=bottom9n~=mstadium
-;bouldash=bouldshj
+;bouldash=bouldashj
 ;boxyboy=boxyboya=soukobdx
 ;bradley~=(bzone=bzone2)~=bzonec
 ;brdrlinb=brdrline
