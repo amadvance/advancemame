@@ -53340,7 +53340,7 @@
 :espialu:00000000:59EC:00000083:FFFFFFFF:Invincibility
 :espialu:00010000:58FA:00000083:FFFFFFFF:Invincibility (2/2)
 
-; [ ESP Ra.De. (International Ver 1998 4/22) ]
+; [ ESP Ra.De. (World, 1998 4/22 International Ver.) ]
 :esprade:00000000:101227:00000009:FFFFFFFF:Infinite Credits
 :esprade:00000000:10254F:00000007:FFFFFFFF:Infinite Lives PL1
 :esprade:00000000:102750:0000000F:FFFFFFFF:Infinite Bombs PL1
@@ -53351,7 +53351,7 @@
 :esprade:00000000:102798:000000F0:FFFFFFFF:Invincibility PL2
 :esprade:00000000:10277B:00000004:FFFFFFFF:Maximum Power PL2
 
-; [ ESP Ra.De. (Japan Ver 1998 4/21) ]
+; [ ESP Ra.De. (Japan, 1998 4/21 Master Ver.) ]
 :espradej:00000000:101227:00000009:FFFFFFFF:Infinite Credits
 :espradej:00000000:10254F:00000007:FFFFFFFF:Infinite Lives PL1
 :espradej:00000000:102750:0000000F:FFFFFFFF:Infinite Bombs PL1
@@ -53362,16 +53362,16 @@
 :espradej:00000000:102798:000000F0:FFFFFFFF:Invincibility PL2
 :espradej:00000000:10277B:00000004:FFFFFFFF:Maximum Power PL2
 
-; [ ESP Ra.De. (Japan Ver 1998 4/14) ]
-:espradeo:00000000:101227:00000009:FFFFFFFF:Infinite Credits
-:espradeo:00000000:10254F:00000007:FFFFFFFF:Infinite Lives PL1
-:espradeo:00000000:102750:0000000F:FFFFFFFF:Infinite Bombs PL1
-:espradeo:00000000:102748:000000F0:FFFFFFFF:Invincibility PL1
-:espradeo:00000000:10272B:00000004:FFFFFFFF:Maximum Power PL1
-:espradeo:00000000:102551:00000007:FFFFFFFF:Infinite Lives PL2
-:espradeo:00000000:1027A0:0000000F:FFFFFFFF:Infinite Bombs PL2
-:espradeo:00000000:102798:000000F0:FFFFFFFF:Invincibility PL2
-:espradeo:00000000:10277B:00000004:FFFFFFFF:Maximum Power PL2
+; [ ESP Ra.De. (Japan, 1998 4/14 Master Ver.) ]
+:espradejo:00000000:101227:00000009:FFFFFFFF:Infinite Credits
+:espradejo:00000000:10254F:00000007:FFFFFFFF:Infinite Lives PL1
+:espradejo:00000000:102750:0000000F:FFFFFFFF:Infinite Bombs PL1
+:espradejo:00000000:102748:000000F0:FFFFFFFF:Invincibility PL1
+:espradejo:00000000:10272B:00000004:FFFFFFFF:Maximum Power PL1
+:espradejo:00000000:102551:00000007:FFFFFFFF:Infinite Lives PL2
+:espradejo:00000000:1027A0:0000000F:FFFFFFFF:Infinite Bombs PL2
+:espradejo:00000000:102798:000000F0:FFFFFFFF:Invincibility PL2
+:espradejo:00000000:10277B:00000004:FFFFFFFF:Maximum Power PL2
 
 ; [ E-Swat - Cyber Police (set 3, World, FD1094 317-0130) ]
 :eswat:00000000:FFC07C:00000009:FFFFFFFF:Infinite Credits
@@ -203766,7 +203766,7 @@
 ;equites=equitess
 ;esckids~=esckidsj
 ;espial=espialu
-;esprade=espradej=espradeo
+;esprade=espradej=espradejo
 ;eswat=eswatbl=eswatj=eswatu
 ;euroch92~=(footchmp=hthero)
 ;excitebkj=excitebko=excitebk
