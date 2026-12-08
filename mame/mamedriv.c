@@ -1365,7 +1365,7 @@ const game_driver * const drivers[] =
 	DRIVER( domino )	/* (c) 1982 */
 	DRIVER( wacko )		/* (c) 1982 */
 	DRIVER( twotiger )	/* (c) 1984 */
-	DRIVER( twotigrc )	/* (c) 1984 */
+	DRIVER( twotigerc )	/* (c) 1984 */
 	/* MCR2 + MCR3 sprites */
 	DRIVER( journey )	/* (c) 1983 */
 	/* MCR3 */
