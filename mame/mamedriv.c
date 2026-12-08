@@ -5844,7 +5844,7 @@ const game_driver * const drivers[] =
 	DRIVER( guardian )	/* 136092           (c) 1992 */
 	DRIVER( dangerex )	/* (proto)	    (c) 1992 */
 	DRIVER( relief )	/* 136093           (c) 1992 */
-	DRIVER( relief2 )	/* 136093           (c) 1992 */
+	DRIVER( relief3 )	/* 136093           (c) 1992 */
 	DRIVER( arcadecl )	/* (proto)          (c) 1992 */
 	DRIVER( sparkz )	/* (proto)          (c) 1992 */
 	DRIVER( motofren )	/* 136094           (c) 1992 */
