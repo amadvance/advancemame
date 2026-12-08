@@ -667,10 +667,10 @@
     },
     {
       "shortnames": [
-        "cyberb21",
-        "cyberb22",
-        "cyberb23",
-        "cyberb2p"
+        "cyberbal2p1",
+        "cyberbal2p2",
+        "cyberbal2p3",
+        "cyberbal2p"
       ],
       "title": "Cyberball 2072",
       "category": "clone",
@@ -678,7 +678,7 @@
     },
     {
       "shortnames": [
-        "cyberbap"
+        "cyberbalp"
       ],
       "title": "Cyberball",
       "category": "prototype",
@@ -687,8 +687,8 @@
     },
     {
       "shortnames": [
-        "cyberbt",
-        "cyberbt1"
+        "cyberbalt",
+        "cyberbalt1"
       ],
       "title": "Tournament Cyberball 2072",
       "category": "clone",

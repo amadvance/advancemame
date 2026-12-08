@@ -5782,8 +5782,8 @@ const game_driver * const drivers[] =
 	DRIVER( toobin1 )	/* 136061           (c) 1988 */
 	/* Cyberball */
 	DRIVER( cyberbal )	/* 136064           (c) 1989 */
-	DRIVER( cyberba2 )	/* 136064           (c) 1989 */
-	DRIVER( cyberbap )	/* 136064           (c) 1989 */
+	DRIVER( cyberbal2 )	/* 136064           (c) 1989 */
+	DRIVER( cyberbalp )	/* 136064           (c) 1989 */
 	/* Atari Tetris */
 	DRIVER( atetrisc )	/* 136066           (c) 1989 */
 	DRIVER( atetrisc2 )	/* 136066           (c) 1989 */
@@ -5796,10 +5796,10 @@ const game_driver * const drivers[] =
 	DRIVER( eprom2 )	/* 136069           (c) 1989 */
     DRIVER( guts )	    /* prototype */
 	/* Cyberball 2 Player */
-	DRIVER( cyberb2p )	/* 136071           (c) 1989 */
-	DRIVER( cyberb23 )	/* 136071           (c) 1989 */
-	DRIVER( cyberb22 )	/* 136071           (c) 1989 */
-	DRIVER( cyberb21 )	/* 136071           (c) 1989 */
+	DRIVER( cyberbal2p )	/* 136071           (c) 1989 */
+	DRIVER( cyberbal2p3 )	/* 136071           (c) 1989 */
+	DRIVER( cyberbal2p2 )	/* 136071           (c) 1989 */
+	DRIVER( cyberbal2p1 )	/* 136071           (c) 1989 */
 	/* Skull and Crossbones */
 	DRIVER( skullxbo )	/* 136072           (c) 1989 */
 	DRIVER( skullxb4 )	/* 136072           (c) 1989 */
@@ -5807,8 +5807,8 @@ const game_driver * const drivers[] =
 	DRIVER( skullxb2 )	/* 136072           (c) 1989 */
 	DRIVER( skullxb1 )	/* 136072           (c) 1989 */
 	/* Cyberball Tournament */
-	DRIVER( cyberbt )	/* 136073           (c) 1989 */
-	DRIVER( cyberbt1 )	/* 136073           (c) 1989 */
+	DRIVER( cyberbalt )	/* 136073           (c) 1989 */
+	DRIVER( cyberbalt1 )	/* 136073           (c) 1989 */
 
 	DRIVER( badlands )	/* 136074           (c) 1989 */
 	DRIVER( klax )		/* 136075           (c) 1989 */
