@@ -6191,6 +6191,10 @@
 :spacefevo2:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
 :spacefevo2:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Speed Ball (set 1) ]
+:speedbal:00000000:F8D4:0000000A:FFFFFFFF:Infinite Lives
+:speedbal:00000001:F8D6:00000099:FFFFFFFF:Get Maximum bonus Now!
+
 ; [ Speed Up (version 2.20, checksum 2037) ]
 :speedup:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :speedup:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -170870,10 +170874,6 @@
 :speedatk:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :speedatk:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :speedatk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Speed Ball ]
-:speedbal:00000000:F8D4:0000000A:FFFFFFFF:Infinite Lives
-:speedbal:00000001:F8D6:00000099:FFFFFFFF:Get Maximum bonus Now!
 
 ; [ Speed Freak ]
 :speedfrk:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 7

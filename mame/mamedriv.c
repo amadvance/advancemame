@@ -7536,6 +7536,7 @@ const game_driver * const drivers[] =
 	DRIVER( crzralla )	/* (c) 1985 */
 	DRIVER( crzrallg )	/* (c) 1985 */
 	DRIVER( speedbal )	/* (c) 1987 */
+	DRIVER( speedbala )	/* (c) 1987 */
 	DRIVER( musicbal )	/* (c) 1988 Tecfri / Desystem S.A. */
 	DRIVER( sauro )		/* (c) 1987 */
 	DRIVER( trckydoc )	/* (c) 1987 */
