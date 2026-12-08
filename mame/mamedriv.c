@@ -3304,6 +3304,7 @@ const game_driver * const drivers[] =
 	DRIVER( tenkomor )	/* Tenkomori Shooting (TKM2/VER.A1) */
 	DRIVER( tenkomoj )	/* Tenkomori Shooting (TKM1/VER.A1) */
 	DRIVER( fgtlayer )	/* Fighting Layer (FTL0/VER.A) */
+	DRIVER( fgtlayerja )	/* Fighting Layer (FTL0/VER.A) */
 	DRIVER( pacapp )	/* Paca Paca Passion (PPP1/VER.A2) */
 	DRIVER( ptblank2 )	/* Point Blank 2 (GNB5/VER.A) */
 	DRIVER( sws99 )		/* Super World Stadium '99 (SS91/VER.A3) */

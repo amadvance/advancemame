@@ -4081,6 +4081,33 @@
 :farwest:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
 :farwest:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
 
+; [ Fighting Layer (Asia, FTL3/VER.A) ]
+:fgtlayer:00000000:1F083900:00000009:FFFFFFFF:Infinite Credits
+:fgtlayer:00000000:00335430:00000063:FFFFFFFF:Infinite Time
+:fgtlayer:00000001:00335430:00000000:FFFFFFFF:Finish this Round Now!
+:fgtlayer:00000000:0034BC44:000000C8:FFFFFFFF:Infinite Energy PL1
+:fgtlayer:00000001:0034BC44:00000000:FFFFFFFF:Drain All Energy Now! PL1
+:fgtlayer:00000000:0034BC45:00000096:FFFFFFFF:Infinite Power PL1
+:fgtlayer:00000001:0034BC45:00000000:FFFFFFFF:Drain All Power Now! PL1
+:fgtlayer:00000000:0034BC2B:00000000:00000008:Rapid Fire - Weak Punch PL1
+:fgtlayer:00000000:0034BC2B:00000000:00000001:Rapid Fire - Middle Punch PL1
+:fgtlayer:00000000:0034BC2A:00000000:00000080:Rapid Fire - Strong Punch PL1
+:fgtlayer:00000000:0034BC2B:00000000:00000004:Rapid Fire - Weak Kick PL1
+:fgtlayer:00000000:0034BC2B:00000000:00000002:Rapid Fire - Middle Kick PL1
+:fgtlayer:00000000:0034BC2A:00000000:00000040:Rapid Fire - Strong Kick PL1
+:fgtlayer:00000000:0034D7C0:000000C8:FFFFFFFF:Infinite Energy PL2
+:fgtlayer:00000001:0034D7C0:00000000:FFFFFFFF:Drain All Energy Now! PL2
+:fgtlayer:00000000:0034D7C1:00000096:FFFFFFFF:Infinite Power PL2
+:fgtlayer:00000001:0034D7C1:00000000:FFFFFFFF:Drain All Power Now! PL2
+:fgtlayer:00000000:0034D7A7:00000000:00000008:Rapid Fire - Weak Punch PL2
+:fgtlayer:00000000:0034D7A7:00000000:00000001:Rapid Fire - Middle Punch PL2
+:fgtlayer:00000000:0034D7A6:00000000:00000080:Rapid Fire - Strong Punch PL2
+:fgtlayer:00000000:0034D7A7:00000000:00000004:Rapid Fire - Weak Kick PL2
+:fgtlayer:00000000:0034D7A7:00000000:00000002:Rapid Fire - Middle Kick PL2
+:fgtlayer:00000000:0034D7A6:00000000:00000040:Rapid Fire - Strong Kick PL2
+:fgtlayer:00200001:1F14015A:00FF00FF:FFFFFFFF:Unlock Secret Characters (NVRAM):Unlock All Characters Now!:Reset the game to see any effect after you've set it. This value is saved in fgtlayer.nv file after you've exited MAME. So you must NOT set it on every boot.
+:fgtlayer:00200001:1F14015A:00000000:FFFFFFFF:Lock Secret Characters (NVRAM):Unlock All Characters Now!:Reset the game to see any effect after you've set it. This value is saved in fgtlayer.nv file after you've exited MAME. So you must NOT set it on every boot.
+
 ; [ Fire Trap (US, rev A) ]
 :firetrap:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
 :firetrap:00000000:C149:0000009A:FFFFFFFF:Infinite Time PL1
@@ -51437,33 +51464,6 @@
 :fgoala:20910000:BA54:00002B03:FFFFFFFF:Auto Bouncing a Ball (2/4):1st = tst $0c, 2nd = bmi $BA59
 :fgoala:20A10000:BA56:0070000C:FFFFFFFF:Auto Bouncing a Ball (3/4):neg $0C
 :fgoala:20910000:BA59:000020EA:FFFFFFFF:Auto Bouncing a Ball (4/4):bra $BA45
-
-; [ Fighting Layer (FTL0/VER.A) ]
-:fgtlayer:00000000:1F083900:00000009:FFFFFFFF:Infinite Credits
-:fgtlayer:00000000:00335430:00000063:FFFFFFFF:Infinite Time
-:fgtlayer:00000001:00335430:00000000:FFFFFFFF:Finish this Round Now!
-:fgtlayer:00000000:0034BC44:000000C8:FFFFFFFF:Infinite Energy PL1
-:fgtlayer:00000001:0034BC44:00000000:FFFFFFFF:Drain All Energy Now! PL1
-:fgtlayer:00000000:0034BC45:00000096:FFFFFFFF:Infinite Power PL1
-:fgtlayer:00000001:0034BC45:00000000:FFFFFFFF:Drain All Power Now! PL1
-:fgtlayer:00000000:0034BC2B:00000000:00000008:Rapid Fire - Weak Punch PL1
-:fgtlayer:00000000:0034BC2B:00000000:00000001:Rapid Fire - Middle Punch PL1
-:fgtlayer:00000000:0034BC2A:00000000:00000080:Rapid Fire - Strong Punch PL1
-:fgtlayer:00000000:0034BC2B:00000000:00000004:Rapid Fire - Weak Kick PL1
-:fgtlayer:00000000:0034BC2B:00000000:00000002:Rapid Fire - Middle Kick PL1
-:fgtlayer:00000000:0034BC2A:00000000:00000040:Rapid Fire - Strong Kick PL1
-:fgtlayer:00000000:0034D7C0:000000C8:FFFFFFFF:Infinite Energy PL2
-:fgtlayer:00000001:0034D7C0:00000000:FFFFFFFF:Drain All Energy Now! PL2
-:fgtlayer:00000000:0034D7C1:00000096:FFFFFFFF:Infinite Power PL2
-:fgtlayer:00000001:0034D7C1:00000000:FFFFFFFF:Drain All Power Now! PL2
-:fgtlayer:00000000:0034D7A7:00000000:00000008:Rapid Fire - Weak Punch PL2
-:fgtlayer:00000000:0034D7A7:00000000:00000001:Rapid Fire - Middle Punch PL2
-:fgtlayer:00000000:0034D7A6:00000000:00000080:Rapid Fire - Strong Punch PL2
-:fgtlayer:00000000:0034D7A7:00000000:00000004:Rapid Fire - Weak Kick PL2
-:fgtlayer:00000000:0034D7A7:00000000:00000002:Rapid Fire - Middle Kick PL2
-:fgtlayer:00000000:0034D7A6:00000000:00000040:Rapid Fire - Strong Kick PL2
-:fgtlayer:00200001:1F14015A:00FF00FF:FFFFFFFF:Unlock Secret Characters (NVRAM):Unlock All Characters Now!:Reset the game to see any effect after you've set it. This value is saved in fgtlayer.nv file after you've exited MAME. So you must NOT set it on every boot.
-:fgtlayer:00200001:1F14015A:00000000:FFFFFFFF:Lock Secret Characters (NVRAM):Unlock All Characters Now!:Reset the game to see any effect after you've set it. This value is saved in fgtlayer.nv file after you've exited MAME. So you must NOT set it on every boot.
 
 ; [ Fighting Hawk (World) ]
 :fhawk:00000000:9012:00000009:FFFFFFFF:Infinite Bombs
