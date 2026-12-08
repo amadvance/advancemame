@@ -8109,6 +8109,7 @@ const game_driver * const drivers[] =
 	DRIVER( ppmast93 )	/* (c) 1993 Electronic Devices S.R.L. */
 	DRIVER( spider )
 	DRIVER( twins )		/* (c) 1994 */
+	DRIVER( twinsed1 )	/* (c) 1994 */
 	DRIVER( mwarr )
 
 	/* Arcadia System */
