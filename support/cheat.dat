@@ -4736,6 +4736,62 @@
 :sfp:00000000:FF86DF:00000002:FFFFFFFF:Easy Syouryuuken PL2
 :sfp:00000000:FF86E2:00000002:FFFFFFFF:Easy Hadouken PL2
 
+; [ Skull Fang (Europe 1.13) ]
+:skullfng:00100000:10000E:00006363:FFFFFFFF:Infinite Credits
+:skullfng:00100000:10007A:00003E7F:FFFFFFFF:Infinite Time (Chase Mode):Don't set scroll mode or character selection screen
+:skullfng:62000000:000000:00000000:00000000:Select Starting Stage:Set on selection screen. In case of Special Stage, the game is end if you destroy 1st boss
+:skullfng:00010000:100080:00000000:FFFFFFFF:Stage 1
+:skullfng:00010000:100080:00000001:FFFFFFFF:Stage 2
+:skullfng:00010000:100080:00000002:FFFFFFFF:Stage 3
+:skullfng:00010000:100080:00000003:FFFFFFFF:Stage 4
+:skullfng:00010000:100080:00000004:FFFFFFFF:Stage 5
+:skullfng:00010000:100080:00000005:FFFFFFFF:Stage 6
+:skullfng:00010000:100080:00000006:FFFFFFFF:Special Stage (Buggy)
+:skullfng:00000000:10105E:000000FF:FFFFFFFF:Infinite Shield PL1
+:skullfng:00010000:101077:000000FF:FFFFFFFF:Infinite Shield PL1 (2/2)
+:skullfng:00000000:10102E:00000000:00000020:Infinite Energy PL1
+:skullfng:00010000:10108A:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
+:skullfng:00000000:101096:00000002:FFFFFFFF:Invincibility PL1
+:skullfng:62000000:000000:00000000:00000000:Select Speed PL1
+:skullfng:00010000:10102C:00000000:00000018:1
+:skullfng:00010000:10102C:00000008:00000018:2
+:skullfng:00010000:10102C:00000010:00000018:3
+:skullfng:00010000:10102C:00000018:00000018:4
+:skullfng:00000000:10102E:00000008:00000008:Always Have Max Shot Power PL1
+:skullfng:62000000:000000:00000000:00000000:Select Weapon PL1
+:skullfng:00010000:10102E:00000000:00000003:Vulcan
+:skullfng:00010000:10102E:00000001:00000003:H.Missile
+:skullfng:00010000:10102E:00000002:00000003:Cluster
+:skullfng:00010000:10102E:00000003:00000003:Laser
+:skullfng:00000000:10002C:00000000:00000010:Rapid Fire - Shot PL1:Turn it OFF on name entry screen
+:skullfng:00000000:10002C:00000000:00000020:Rapid Fire - Throttle PL1:Turn it OFF on name entry screen. Enabled Overboost easily but this button works as Shot on Auto Mode
+:skullfng:00000000:10121E:000000FF:FFFFFFFF:Infinite Shield PL2
+:skullfng:00010000:101237:000000FF:FFFFFFFF:Infinite Shield PL2 (2/2)
+:skullfng:00000000:1011EE:00000000:00000020:Infinite Energy PL2
+:skullfng:00010000:10124A:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
+:skullfng:00000000:101256:00000002:FFFFFFFF:Invincibility PL2
+:skullfng:62000000:000000:00000000:00000000:Select Speed PL2
+:skullfng:00010000:1011EC:00000000:00000018:1
+:skullfng:00010000:1011EC:00000008:00000018:2
+:skullfng:00010000:1011EC:00000010:00000018:3
+:skullfng:00010000:1011EC:00000018:00000018:4
+:skullfng:00000000:1011EE:00000018:00000018:Always Have Max Shot Power PL2
+:skullfng:62000000:000000:00000000:00000000:Select Weapon PL2
+:skullfng:00010000:1011EE:00000010:00000013:Vulcan
+:skullfng:00010000:1011EE:00000011:00000013:H.Missile
+:skullfng:00010000:1011EE:00000012:00000013:Cluster
+:skullfng:00010000:1011EE:00000013:00000013:Laser
+:skullfng:00000000:10002D:00000000:00000010:Rapid Fire - Shot PL2:Turn it OFF on name entry screen
+:skullfng:00000000:10002D:00000000:00000020:Rapid Fire - Throttle PL2:Turn it OFF on name entry screen. Enabled Overboost easily but this button works as Shot on Auto Mode
+:skullfng:60000000:000000:00000000:00000000:[ Set the following Secret Modes  ]
+:skullfng:60000000:000000:00000000:00000000:[ on scroll mode selection screen ]
+:skullfng:00000001:100042:00000004:00000004:Unlock Special Mode
+:skullfng:00210001:10A3CD:00010001:FFFFFFFF:Unlock Special Mode (2/2)
+:skullfng:00000001:100008:00000006:FFFFFFFF:Unlock Very Hard Mode
+:skullfng:00110001:10A0A4:00000E6A:FFFFFFFF:Unlock Very Hard Mode (2/2)
+:skullfng:00000001:100008:00000007:FFFFFFFF:Unlock Hardest Mode
+:skullfng:00110001:10A0A4:00000E69:FFFFFFFF:Unlock Hardest Mode (2/2)
+
 ; [ Slap Shot (Ver 3.0 O) ]
 :slapshot:00000000:5004F9:00000009:FFFFFFFF:Infinite Credits
 :slapshot:00010000:500505:00000009:FFFFFFFF:Infinite Credits (2/2):Coin inserted check
@@ -167113,62 +167169,6 @@
 :skisuprg:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :skisuprg:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :skisuprg:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Skull Fang (Japan) ]
-:skullfng:00100000:10000E:00006363:FFFFFFFF:Infinite Credits
-:skullfng:00100000:10007A:00003E7F:FFFFFFFF:Infinite Time (Chase Mode):Don't set scroll mode or character selection screen
-:skullfng:62000000:000000:00000000:00000000:Select Starting Stage:Set on selection screen. In case of Special Stage, the game is end if you destroy 1st boss
-:skullfng:00010000:100080:00000000:FFFFFFFF:Stage 1
-:skullfng:00010000:100080:00000001:FFFFFFFF:Stage 2
-:skullfng:00010000:100080:00000002:FFFFFFFF:Stage 3
-:skullfng:00010000:100080:00000003:FFFFFFFF:Stage 4
-:skullfng:00010000:100080:00000004:FFFFFFFF:Stage 5
-:skullfng:00010000:100080:00000005:FFFFFFFF:Stage 6
-:skullfng:00010000:100080:00000006:FFFFFFFF:Special Stage (Buggy)
-:skullfng:00000000:10105E:000000FF:FFFFFFFF:Infinite Shield PL1
-:skullfng:00010000:101077:000000FF:FFFFFFFF:Infinite Shield PL1 (2/2)
-:skullfng:00000000:10102E:00000000:00000020:Infinite Energy PL1
-:skullfng:00010000:10108A:000000FF:FFFFFFFF:Infinite Energy PL1 (2/2)
-:skullfng:00000000:101096:00000002:FFFFFFFF:Invincibility PL1
-:skullfng:62000000:000000:00000000:00000000:Select Speed PL1
-:skullfng:00010000:10102C:00000000:00000018:1
-:skullfng:00010000:10102C:00000008:00000018:2
-:skullfng:00010000:10102C:00000010:00000018:3
-:skullfng:00010000:10102C:00000018:00000018:4
-:skullfng:00000000:10102E:00000008:00000008:Always Have Max Shot Power PL1
-:skullfng:62000000:000000:00000000:00000000:Select Weapon PL1
-:skullfng:00010000:10102E:00000000:00000003:Vulcan
-:skullfng:00010000:10102E:00000001:00000003:H.Missile
-:skullfng:00010000:10102E:00000002:00000003:Cluster
-:skullfng:00010000:10102E:00000003:00000003:Laser
-:skullfng:00000000:10002C:00000000:00000010:Rapid Fire - Shot PL1:Turn it OFF on name entry screen
-:skullfng:00000000:10002C:00000000:00000020:Rapid Fire - Throttle PL1:Turn it OFF on name entry screen. Enabled Overboost easily but this button works as Shot on Auto Mode
-:skullfng:00000000:10121E:000000FF:FFFFFFFF:Infinite Shield PL2
-:skullfng:00010000:101237:000000FF:FFFFFFFF:Infinite Shield PL2 (2/2)
-:skullfng:00000000:1011EE:00000000:00000020:Infinite Energy PL2
-:skullfng:00010000:10124A:000000FF:FFFFFFFF:Infinite Energy PL2 (2/2)
-:skullfng:00000000:101256:00000002:FFFFFFFF:Invincibility PL2
-:skullfng:62000000:000000:00000000:00000000:Select Speed PL2
-:skullfng:00010000:1011EC:00000000:00000018:1
-:skullfng:00010000:1011EC:00000008:00000018:2
-:skullfng:00010000:1011EC:00000010:00000018:3
-:skullfng:00010000:1011EC:00000018:00000018:4
-:skullfng:00000000:1011EE:00000018:00000018:Always Have Max Shot Power PL2
-:skullfng:62000000:000000:00000000:00000000:Select Weapon PL2
-:skullfng:00010000:1011EE:00000010:00000013:Vulcan
-:skullfng:00010000:1011EE:00000011:00000013:H.Missile
-:skullfng:00010000:1011EE:00000012:00000013:Cluster
-:skullfng:00010000:1011EE:00000013:00000013:Laser
-:skullfng:00000000:10002D:00000000:00000010:Rapid Fire - Shot PL2:Turn it OFF on name entry screen
-:skullfng:00000000:10002D:00000000:00000020:Rapid Fire - Throttle PL2:Turn it OFF on name entry screen. Enabled Overboost easily but this button works as Shot on Auto Mode
-:skullfng:60000000:000000:00000000:00000000:[ Set the following Secret Modes  ]
-:skullfng:60000000:000000:00000000:00000000:[ on scroll mode selection screen ]
-:skullfng:00000001:100042:00000004:00000004:Unlock Special Mode
-:skullfng:00210001:10A3CD:00010001:FFFFFFFF:Unlock Special Mode (2/2)
-:skullfng:00000001:100008:00000006:FFFFFFFF:Unlock Very Hard Mode
-:skullfng:00110001:10A0A4:00000E6A:FFFFFFFF:Unlock Very Hard Mode (2/2)
-:skullfng:00000001:100008:00000007:FFFFFFFF:Unlock Hardest Mode
-:skullfng:00110001:10A0A4:00000E69:FFFFFFFF:Unlock Hardest Mode (2/2)
 
 ; [ Skull & Crossbones (rev 1) ]
 :skullxb1:60000000:000000:00000000:00000000:[ DON'T activate the Infinite Energy cheats before  ]
