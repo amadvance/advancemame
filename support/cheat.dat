@@ -184788,7 +184788,7 @@
 :tnzsop:60000000:0000:00000000:00000000:[or 2 player button screen! ]
 :tnzsop:00000303:E6C1:0000000C:FFFFFFFF:Select starting level
 
-; [ Tower of Druaga (New Ver.) ]
+; [ The Tower of Druaga (New Ver.) ]
 :todruaga:00000000:1703:00000005:FFFFFFFF:Infinite Lives
 :todruaga:00000000:101B:00000020:FFFFFFFF:Infinite Time
 :todruaga:00000000:15EF:00000030:FFFFFFFF:Invincibility
@@ -184865,82 +184865,82 @@
 :todruaga:00000001:1704:00000014:FFFFFFFF:Go to floor 20 Next
 :todruaga:00010001:1706:00000020:FFFFFFFF:Go to floor 20 Next (2/2)
 
-; [ Tower of Druaga (Old Ver.) ]
-:todruago:00000000:1703:00000005:FFFFFFFF:Infinite Lives
-:todruago:00000000:101B:00000020:FFFFFFFF:Infinite Time
-:todruago:00000000:15EF:00000030:FFFFFFFF:Invincibility
-:todruago:00000000:1022:00000001:FFFFFFFF:Always have the key
-:todruago:00000001:1022:00000001:FFFFFFFF:Get the key Now!
-:todruago:00000001:1017:00000000:FFFFFFFF:Kill all monsters Now!
-:todruago:00000001:1027:00000001:FFFFFFFF:Make treasure appear Now!
-:todruago:00000001:1B0F:00000035:FFFFFFFF:Get Treasure Now!
-:todruago:00000001:1710:00000001:FFFFFFFF:Get Athena boots Now!
-:todruago:00000001:1711:00000001:FFFFFFFF:Get Armour Now!
-:todruago:00000001:1712:00000001:FFFFFFFF:Get Helmet Now!
-:todruago:00000001:1713:00000001:FFFFFFFF:Get Sword Now!
-:todruago:00000001:1714:00000001:FFFFFFFF:Get Gauntlet Now!
-:todruago:00000001:1715:00000001:FFFFFFFF:Get Shield Now!
-:todruago:00000001:1716:00000001:FFFFFFFF:Get Rod Now!
-:todruago:00000001:1717:00000001:FFFFFFFF:Get Grey potion Now!
-:todruago:00000001:1717:00000002:FFFFFFFF:Get Green potion Now!
-:todruago:00000001:1717:00000003:FFFFFFFF:Get Orange potion Now!
-:todruago:00000001:1717:00000004:FFFFFFFF:Get Red potion Now!
-:todruago:00000001:1718:00000001:FFFFFFFF:Get Gem Now!
-:todruago:00000001:1719:00000001:FFFFFFFF:Get Necklace Now!
-:todruago:00000001:171A:00000001:FFFFFFFF:Get Ring Now!
-:todruago:00000001:171B:00000001:FFFFFFFF:Get Book Now!
-:todruago:00000001:171C:00000004:FFFFFFFF:Get Candle Now!
-:todruago:00000001:171D:00000001:FFFFFFFF:Get Bell Now!
-:todruago:00000001:171E:00000001:FFFFFFFF:Get Sceptre Now!
-:todruago:00000001:171F:00000001:FFFFFFFF:Get pick Now!
-:todruago:00000001:1020:00000001:FFFFFFFF:Finish this Floor Now!
-:todruago:00010001:1022:00000001:FFFFFFFF:Finish this Floor Now! (2/2)
-:todruago:60000000:0000:00000000:00000000:[These floor skip cheats    ]
-:todruago:60000000:0000:00000000:00000000:[will advance you to that   ]
-:todruago:60000000:0000:00000000:00000000:[floor when you lose a life.]
-:todruago:60000000:0000:00000000:00000000:[If you use the Finish this ]
-:todruago:60000000:0000:00000000:00000000:[Floor cheat you will go to ]
-:todruago:60000000:0000:00000000:00000000:[the next floor on!!        ]
-:todruago:00000001:1704:00000001:FFFFFFFF:Go to floor 01 Next
-:todruago:00010001:1706:00000001:FFFFFFFF:Go to floor 01 Next (2/2)
-:todruago:00000001:1704:00000002:FFFFFFFF:Go to floor 02 Next
-:todruago:00010001:1706:00000002:FFFFFFFF:Go to floor 02 Next (2/2)
-:todruago:00000001:1704:00000003:FFFFFFFF:Go to floor 03 Next
-:todruago:00010001:1706:00000003:FFFFFFFF:Go to floor 03 Next (2/2)
-:todruago:00000001:1704:00000004:FFFFFFFF:Go to floor 04 Next
-:todruago:00010001:1706:00000004:FFFFFFFF:Go to floor 04 Next (2/2)
-:todruago:00000001:1704:00000005:FFFFFFFF:Go to floor 05 Next
-:todruago:00010001:1706:00000005:FFFFFFFF:Go to floor 05 Next (2/2)
-:todruago:00000001:1704:00000006:FFFFFFFF:Go to floor 06 Next
-:todruago:00010001:1706:00000006:FFFFFFFF:Go to floor 06 Next (2/2)
-:todruago:00000001:1704:00000007:FFFFFFFF:Go to floor 07 Next
-:todruago:00010001:1706:00000007:FFFFFFFF:Go to floor 07 Next (2/2)
-:todruago:00000001:1704:00000008:FFFFFFFF:Go to floor 08 Next
-:todruago:00010001:1706:00000008:FFFFFFFF:Go to floor 08 Next (2/2)
-:todruago:00000001:1704:00000009:FFFFFFFF:Go to floor 09 Next
-:todruago:00010001:1706:00000009:FFFFFFFF:Go to floor 09 Next (2/2)
-:todruago:00000001:1704:0000000A:FFFFFFFF:Go to floor 10 Next
-:todruago:00010001:1706:00000010:FFFFFFFF:Go to floor 10 Next (2/2)
-:todruago:00000001:1704:0000000B:FFFFFFFF:Go to floor 11 Next
-:todruago:00010001:1706:00000011:FFFFFFFF:Go to floor 11 Next (2/2)
-:todruago:00000001:1704:0000000C:FFFFFFFF:Go to floor 12 Next
-:todruago:00010001:1706:00000012:FFFFFFFF:Go to floor 12 Next (2/2)
-:todruago:00000001:1704:0000000D:FFFFFFFF:Go to floor 13 Next
-:todruago:00010001:1706:00000013:FFFFFFFF:Go to floor 13 Next (2/2)
-:todruago:00000001:1704:0000000E:FFFFFFFF:Go to floor 14 Next
-:todruago:00010001:1706:00000014:FFFFFFFF:Go to floor 14 Next (2/2)
-:todruago:00000001:1704:0000000F:FFFFFFFF:Go to floor 15 Next
-:todruago:00010001:1706:00000015:FFFFFFFF:Go to floor 15 Next (2/2)
-:todruago:00000001:1704:00000010:FFFFFFFF:Go to floor 16 Next
-:todruago:00010001:1706:00000016:FFFFFFFF:Go to floor 16 Next (2/2)
-:todruago:00000001:1704:00000011:FFFFFFFF:Go to floor 17 Next
-:todruago:00010001:1706:00000017:FFFFFFFF:Go to floor 17 Next (2/2)
-:todruago:00000001:1704:00000012:FFFFFFFF:Go to floor 18 Next
-:todruago:00010001:1706:00000018:FFFFFFFF:Go to floor 18 Next (2/2)
-:todruago:00000001:1704:00000013:FFFFFFFF:Go to floor 19 Next
-:todruago:00010001:1706:00000019:FFFFFFFF:Go to floor 19 Next (2/2)
-:todruago:00000001:1704:00000014:FFFFFFFF:Go to floor 20 Next
-:todruago:00010001:1706:00000020:FFFFFFFF:Go to floor 20 Next (2/2)
+; [ The Tower of Druaga (Old Ver.) ]
+:todruagao:00000000:1703:00000005:FFFFFFFF:Infinite Lives
+:todruagao:00000000:101B:00000020:FFFFFFFF:Infinite Time
+:todruagao:00000000:15EF:00000030:FFFFFFFF:Invincibility
+:todruagao:00000000:1022:00000001:FFFFFFFF:Always have the key
+:todruagao:00000001:1022:00000001:FFFFFFFF:Get the key Now!
+:todruagao:00000001:1017:00000000:FFFFFFFF:Kill all monsters Now!
+:todruagao:00000001:1027:00000001:FFFFFFFF:Make treasure appear Now!
+:todruagao:00000001:1B0F:00000035:FFFFFFFF:Get Treasure Now!
+:todruagao:00000001:1710:00000001:FFFFFFFF:Get Athena boots Now!
+:todruagao:00000001:1711:00000001:FFFFFFFF:Get Armour Now!
+:todruagao:00000001:1712:00000001:FFFFFFFF:Get Helmet Now!
+:todruagao:00000001:1713:00000001:FFFFFFFF:Get Sword Now!
+:todruagao:00000001:1714:00000001:FFFFFFFF:Get Gauntlet Now!
+:todruagao:00000001:1715:00000001:FFFFFFFF:Get Shield Now!
+:todruagao:00000001:1716:00000001:FFFFFFFF:Get Rod Now!
+:todruagao:00000001:1717:00000001:FFFFFFFF:Get Grey potion Now!
+:todruagao:00000001:1717:00000002:FFFFFFFF:Get Green potion Now!
+:todruagao:00000001:1717:00000003:FFFFFFFF:Get Orange potion Now!
+:todruagao:00000001:1717:00000004:FFFFFFFF:Get Red potion Now!
+:todruagao:00000001:1718:00000001:FFFFFFFF:Get Gem Now!
+:todruagao:00000001:1719:00000001:FFFFFFFF:Get Necklace Now!
+:todruagao:00000001:171A:00000001:FFFFFFFF:Get Ring Now!
+:todruagao:00000001:171B:00000001:FFFFFFFF:Get Book Now!
+:todruagao:00000001:171C:00000004:FFFFFFFF:Get Candle Now!
+:todruagao:00000001:171D:00000001:FFFFFFFF:Get Bell Now!
+:todruagao:00000001:171E:00000001:FFFFFFFF:Get Sceptre Now!
+:todruagao:00000001:171F:00000001:FFFFFFFF:Get pick Now!
+:todruagao:00000001:1020:00000001:FFFFFFFF:Finish this Floor Now!
+:todruagao:00010001:1022:00000001:FFFFFFFF:Finish this Floor Now! (2/2)
+:todruagao:60000000:0000:00000000:00000000:[These floor skip cheats    ]
+:todruagao:60000000:0000:00000000:00000000:[will advance you to that   ]
+:todruagao:60000000:0000:00000000:00000000:[floor when you lose a life.]
+:todruagao:60000000:0000:00000000:00000000:[If you use the Finish this ]
+:todruagao:60000000:0000:00000000:00000000:[Floor cheat you will go to ]
+:todruagao:60000000:0000:00000000:00000000:[the next floor on!!        ]
+:todruagao:00000001:1704:00000001:FFFFFFFF:Go to floor 01 Next
+:todruagao:00010001:1706:00000001:FFFFFFFF:Go to floor 01 Next (2/2)
+:todruagao:00000001:1704:00000002:FFFFFFFF:Go to floor 02 Next
+:todruagao:00010001:1706:00000002:FFFFFFFF:Go to floor 02 Next (2/2)
+:todruagao:00000001:1704:00000003:FFFFFFFF:Go to floor 03 Next
+:todruagao:00010001:1706:00000003:FFFFFFFF:Go to floor 03 Next (2/2)
+:todruagao:00000001:1704:00000004:FFFFFFFF:Go to floor 04 Next
+:todruagao:00010001:1706:00000004:FFFFFFFF:Go to floor 04 Next (2/2)
+:todruagao:00000001:1704:00000005:FFFFFFFF:Go to floor 05 Next
+:todruagao:00010001:1706:00000005:FFFFFFFF:Go to floor 05 Next (2/2)
+:todruagao:00000001:1704:00000006:FFFFFFFF:Go to floor 06 Next
+:todruagao:00010001:1706:00000006:FFFFFFFF:Go to floor 06 Next (2/2)
+:todruagao:00000001:1704:00000007:FFFFFFFF:Go to floor 07 Next
+:todruagao:00010001:1706:00000007:FFFFFFFF:Go to floor 07 Next (2/2)
+:todruagao:00000001:1704:00000008:FFFFFFFF:Go to floor 08 Next
+:todruagao:00010001:1706:00000008:FFFFFFFF:Go to floor 08 Next (2/2)
+:todruagao:00000001:1704:00000009:FFFFFFFF:Go to floor 09 Next
+:todruagao:00010001:1706:00000009:FFFFFFFF:Go to floor 09 Next (2/2)
+:todruagao:00000001:1704:0000000A:FFFFFFFF:Go to floor 10 Next
+:todruagao:00010001:1706:00000010:FFFFFFFF:Go to floor 10 Next (2/2)
+:todruagao:00000001:1704:0000000B:FFFFFFFF:Go to floor 11 Next
+:todruagao:00010001:1706:00000011:FFFFFFFF:Go to floor 11 Next (2/2)
+:todruagao:00000001:1704:0000000C:FFFFFFFF:Go to floor 12 Next
+:todruagao:00010001:1706:00000012:FFFFFFFF:Go to floor 12 Next (2/2)
+:todruagao:00000001:1704:0000000D:FFFFFFFF:Go to floor 13 Next
+:todruagao:00010001:1706:00000013:FFFFFFFF:Go to floor 13 Next (2/2)
+:todruagao:00000001:1704:0000000E:FFFFFFFF:Go to floor 14 Next
+:todruagao:00010001:1706:00000014:FFFFFFFF:Go to floor 14 Next (2/2)
+:todruagao:00000001:1704:0000000F:FFFFFFFF:Go to floor 15 Next
+:todruagao:00010001:1706:00000015:FFFFFFFF:Go to floor 15 Next (2/2)
+:todruagao:00000001:1704:00000010:FFFFFFFF:Go to floor 16 Next
+:todruagao:00010001:1706:00000016:FFFFFFFF:Go to floor 16 Next (2/2)
+:todruagao:00000001:1704:00000011:FFFFFFFF:Go to floor 17 Next
+:todruagao:00010001:1706:00000017:FFFFFFFF:Go to floor 17 Next (2/2)
+:todruagao:00000001:1704:00000012:FFFFFFFF:Go to floor 18 Next
+:todruagao:00010001:1706:00000018:FFFFFFFF:Go to floor 18 Next (2/2)
+:todruagao:00000001:1704:00000013:FFFFFFFF:Go to floor 19 Next
+:todruagao:00010001:1706:00000019:FFFFFFFF:Go to floor 19 Next (2/2)
+:todruagao:00000001:1704:00000014:FFFFFFFF:Go to floor 20 Next
+:todruagao:00010001:1706:00000020:FFFFFFFF:Go to floor 20 Next (2/2)
 
 ; [ Toffy ]
 :toffy:00000000:08C4:00000010:FFFFFFFF:No Objects Ever Needed
@@ -204530,7 +204530,7 @@
 ;tndrcade=tndrcadej
 ;tnk3=tnk3j
 ;tnzs=tnzsjo~=tnzsop
-;todruaga=todruago
+;todruaga=todruagao
 ;tokio=tokioo=tokiob=tokiou
 ;toki~=(tokia=tokib=tokij=tokiu)
 ;tomahawk~tomahawk1
