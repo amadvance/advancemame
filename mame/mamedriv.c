@@ -8582,7 +8582,7 @@ const game_driver * const drivers[] =
 	DRIVER( wldarrow )	/* (c) 19?? */
 	DRIVER( mdrawpkr )	/* (c) 19?? */
 	DRIVER( laserbas )	/* (c) 1981 Amstar/HOEI */
-	DRIVER( laserbsa )	/* (c) 1981 Amstar/HOEI */
+	DRIVER( laserbasa )	/* (c) 1981 Amstar/HOEI */
 	DRIVER( futflash )	/* (c) 1980 Hoei */
 	DRIVER( turbosub )
 	DRIVER( turbosubc5 )

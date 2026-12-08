@@ -56703,7 +56703,7 @@
 :funystrp:00000010:FF3650:0000000E:000001FF:Invincibility PL2
 :funystrp:00010000:FF3667:00000002:FFFFFFFF:Invincibility PL2 (2/2)
 
-; [ Future Flash ]
+; [ Future Flash (set 1) ]
 :futflash:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :futflash:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :futflash:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -94837,14 +94837,14 @@
 :laserbat:00010000:1D4E:0000000E:FFFFFFFF:Infinite Fuel PL2 (2/2)
 
 ; [ Laser Base (set 2) ]
-:laserbsa:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:laserbsa:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:laserbasa:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Lasso ]
 :lasso:00000000:0047:00000006:FFFFFFFF:Infinite Lives
@@ -203825,7 +203825,7 @@
 ;funkyjetj=funkyjet=funkyjeta
 ;funnymou=machomou=suprmous
 ;funystrp~puckpepl
-;futflash=laserbas=laserbsa  (unchecked relationship)
+;futflash=laserbas=laserbasa  (unchecked relationship)
 ;fx=srdmissn
 ;g13knd~golgo13
 ;ga2=ga2j=ga2u
