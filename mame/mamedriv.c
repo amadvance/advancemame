@@ -1889,8 +1889,8 @@ const game_driver * const drivers[] =
 	DRIVER( kagekij )	/* B35 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( kagekih )	/* B35 (c) 1992 (hack?) */
 	DRIVER( chukatai )	/* B44 (c) 1988 Taito Corporation Japan (World) */
-	DRIVER( chukatau )	/* B44 (c) 1988 Taito Corporation (US) */
-	DRIVER( chukataj )	/* B44 (c) 1988 Taito Corporation (Japan) */
+	DRIVER( chukataiu )	/* B44 (c) 1988 Taito Corporation (US) */
+	DRIVER( chukataij )	/* B44 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( kabukiz )	/* B50 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( kabukizj )	/* B50 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( tnzs )		/* B53 (c) 1988 Taito Corporation Japan (World) (new logo) */
