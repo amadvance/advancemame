@@ -165874,18 +165874,18 @@
 :shootgal:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Shoot Out (Korean Bootleg) ]
-:shootoub:00000000:006D:00000006:FFFFFFFF:Infinite Lives
-:shootoub:00000000:0064:00000000:FFFFFFFF:Invincibility
-:shootoub:20810000:E475:00000040:FFFFFFFF:Invincibility (2/2)
-:shootoub:00000301:0067:00000007:FFFFFFFF:Scene Select
-:shootoub:00000001:0077:00000001:FFFFFFFF:Kill one enemy to clear scene
+:shootoutb:00000000:006D:00000006:FFFFFFFF:Infinite Lives
+:shootoutb:00000000:0064:00000000:FFFFFFFF:Invincibility
+:shootoutb:20810000:E475:00000040:FFFFFFFF:Invincibility (2/2)
+:shootoutb:00000301:0067:00000007:FFFFFFFF:Scene Select
+:shootoutb:00000001:0077:00000001:FFFFFFFF:Kill one enemy to clear scene
 
 ; [ Shoot Out (Japan) ]
-:shootouj:00000000:006D:00000006:FFFFFFFF:Infinite Lives
-:shootouj:00000000:0064:00000000:FFFFFFFF:Invincibility
-:shootouj:20810000:E475:00000040:FFFFFFFF:Invincibility (2/2)
-:shootouj:00000301:0067:00000007:FFFFFFFF:Scene Select
-:shootouj:00000001:0077:00000001:FFFFFFFF:Kill one enemy to clear scene
+:shootoutj:00000000:006D:00000006:FFFFFFFF:Infinite Lives
+:shootoutj:00000000:0064:00000000:FFFFFFFF:Invincibility
+:shootoutj:20810000:E475:00000040:FFFFFFFF:Invincibility (2/2)
+:shootoutj:00000301:0067:00000007:FFFFFFFF:Scene Select
+:shootoutj:00000001:0077:00000001:FFFFFFFF:Kill one enemy to clear scene
 
 ; [ Shoot Out (US) ]
 :shootout:00000000:0061:00000006:FFFFFFFF:Infinite Lives
@@ -204399,7 +204399,7 @@
 ;shiryu2=strider2=strider2a
 ;shocktro=shocktroa
 ;shollow=shollow2
-;shootoub=shootouj~shootout
+;shootoutb=shootoutj~shootout
 ;shougi=shougi2
 ;shtrider=shtridra
 ;shufshot=shufshot139~=shufshot137
