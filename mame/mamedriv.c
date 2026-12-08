@@ -698,7 +698,7 @@ const game_driver * const drivers[] =
 	/* Namco System 86 games */
 	DRIVER( hopmappy )	/* (c) 1986 */
 	DRIVER( skykiddx )	/* (c) 1986 */
-	DRIVER( skykiddo )	/* (c) 1986 */
+	DRIVER( skykiddxo )	/* (c) 1986 */
 	DRIVER( roishtar )	/* (c) 1986 */
 	DRIVER( genpeitd )	/* (c) 1986 */
 	DRIVER( rthunder )	/* (c) 1986 new version */
