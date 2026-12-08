@@ -172284,19 +172284,19 @@
 :srmp7:60000000:00000:00000000:00000000:[ 21h    Red   "dragon"                             ]
 :srmp7:60000000:00000:00000000:00000000:[ FFh    - no tile -                                ]
 
-; [ Speed Rumbler, The (set 1) ]
+; [ The Speed Rumbler (set 1) ]
 :srumbler:00000000:04BC:00000000:FFFFFFFF:Infinite Energy
 :srumbler:00000000:00AF:00000003:FFFFFFFF:Infinite Lives
 :srumbler:00000000:00B4:00000000:FFFFFFFF:Infinite Time
 :srumbler:00000000:04E8:00000002:FFFFFFFF:Super Shots
 :srumbler:00000000:04E0:0000000F:FFFFFFFF:Super Speed
 
-; [ Speed Rumbler, The (set 2) ]
-:srumblr2:00000000:04BC:00000000:FFFFFFFF:Infinite Energy
-:srumblr2:00000000:00AF:00000003:FFFFFFFF:Infinite Lives
-:srumblr2:00000000:00B4:00000000:FFFFFFFF:Infinite Time
-:srumblr2:00000000:04E8:00000002:FFFFFFFF:Super Shots
-:srumblr2:00000000:04E0:0000000F:FFFFFFFF:Super Speed
+; [ The Speed Rumbler (set 2) ]
+:srumbler2:00000000:04BC:00000000:FFFFFFFF:Infinite Energy
+:srumbler2:00000000:00AF:00000003:FFFFFFFF:Infinite Lives
+:srumbler2:00000000:00B4:00000000:FFFFFFFF:Infinite Time
+:srumbler2:00000000:04E8:00000002:FFFFFFFF:Super Shots
+:srumbler2:00000000:04E0:0000000F:FFFFFFFF:Super Speed
 
 ; [ Sanrin San Chan (Japan) ]
 :ssanchan:00000000:C0E0:00000009:FFFFFFFF:Infinite Credits
@@ -204348,7 +204348,7 @@
 ;rugrats=wiping
 ;rundeep~=thedeep
 ;rungun=runguna=rungunuabd=rungunuba=slmdunkj
-;rushcrsh=srumbler=srumblr2
+;rushcrsh=srumbler=srumbler2
 ;rygar=rygar3=rygarj
 ;s1945=s1945a=s1945j=s1945nj
 ;sabotenb=sabotenba
