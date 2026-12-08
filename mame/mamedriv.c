@@ -8051,7 +8051,7 @@ const game_driver * const drivers[] =
 	DRIVER( pbillrd )	/* (c) 1987 Nihon System */
 	DRIVER( pbillrds )	/* (c) 1988 Nihon System (+ optional Sega) */
 	DRIVER( freekick )	/* (c) 1988 Nihon System (+ optional Sega) */
-	DRIVER( freekckb )	/* (c) 1987 bootleg */
+	DRIVER( freekickb1 )	/* (c) 1987 bootleg */
 	DRIVER( countrun )	/* (c) 1988 Nihon System (+ optional Sega) */
 	DRIVER( countrunb )	/* (c) 1988 bootleg */
 	DRIVER( countrunb2 )	/* (c) 1988 bootleg */
