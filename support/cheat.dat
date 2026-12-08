@@ -129849,7 +129849,7 @@
 :pachiten:00010000:FDD6:00000035:FFFFFFFF:Always winning hand (13/14)
 :pachiten:00010000:FDD7:00000035:FFFFFFFF:Always winning hand (14/14)
 
-; [ Pac-Land (set 1) ]
+; [ Pac-Land (World) ]
 :pacland:00000000:221B:00000009:FFFFFFFF:Infinite Time
 :pacland:00800000:2222:00000001:FFFFFFFF:Invincibility:You still lose a life though if you fall down a pit or run out of time
 :pacland:00800000:2223:00000001:FFFFFFFF:Always have Key:Key is used in Round 14, 19 and 30
@@ -129860,27 +129860,27 @@
 :pacland:00000000:2100:00000006:FFFFFFFF:Infinite Lives PL1
 :pacland:00000000:2101:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Pac-Land (set 2) ]
-:pacland2:00000000:221B:00000009:FFFFFFFF:Infinite Time
-:pacland2:00800000:2222:00000001:FFFFFFFF:Invincibility:You still lose a life though if you fall down a pit or run out of time
-:pacland2:00800000:2223:00000001:FFFFFFFF:Always have Key:Key is used in Round 14, 19 and 30
-:pacland2:00000000:2115:00000001:FFFFFFFF:Always Have Hard Hat
-:pacland2:00000000:20FD:00000001:FFFFFFFF:Always Have Magic Boots
-:pacland2:00000001:2115:00000001:FFFFFFFF:Get Hard Hat Now!
-:pacland2:00000001:20FD:00000001:FFFFFFFF:Get Magic Boots Now!
-:pacland2:00000000:2100:00000006:FFFFFFFF:Infinite Lives PL1
-:pacland2:00000000:2101:00000006:FFFFFFFF:Infinite Lives PL2
+; [ Pac-Land (Japan new) ]
+:paclandj:00000000:221B:00000009:FFFFFFFF:Infinite Time
+:paclandj:00800000:2222:00000001:FFFFFFFF:Invincibility:You still lose a life though if you fall down a pit or run out of time
+:paclandj:00800000:2223:00000001:FFFFFFFF:Always have Key:Key is used in Round 14, 19 and 30
+:paclandj:00000000:2115:00000001:FFFFFFFF:Always Have Hard Hat
+:paclandj:00000000:20FD:00000001:FFFFFFFF:Always Have Magic Boots
+:paclandj:00000001:2115:00000001:FFFFFFFF:Get Hard Hat Now!
+:paclandj:00000001:20FD:00000001:FFFFFFFF:Get Magic Boots Now!
+:paclandj:00000000:2100:00000006:FFFFFFFF:Infinite Lives PL1
+:paclandj:00000000:2101:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Pac-Land (set 3) ]
-:pacland3:00000000:221B:00000009:FFFFFFFF:Infinite Time
-:pacland3:00800000:2222:00000001:FFFFFFFF:Invincibility:You still lose a life though if you fall down a pit or run out of time
-:pacland3:00800000:2223:00000001:FFFFFFFF:Always have Key:Key is used in Round 14, 19 and 30
-:pacland3:00000000:2115:00000001:FFFFFFFF:Always Have Hard Hat
-:pacland3:00000000:20FD:00000001:FFFFFFFF:Always Have Magic Boots
-:pacland3:00000001:2115:00000001:FFFFFFFF:Get Hard Hat Now!
-:pacland3:00000001:20FD:00000001:FFFFFFFF:Get Magic Boots Now!
-:pacland3:00000000:2100:00000006:FFFFFFFF:Infinite Lives PL1
-:pacland3:00000000:2101:00000006:FFFFFFFF:Infinite Lives PL2
+; [ Pac-Land (Japan old) ]
+:paclandjo:00000000:221B:00000009:FFFFFFFF:Infinite Time
+:paclandjo:00800000:2222:00000001:FFFFFFFF:Invincibility:You still lose a life though if you fall down a pit or run out of time
+:paclandjo:00800000:2223:00000001:FFFFFFFF:Always have Key:Key is used in Round 14, 19 and 30
+:paclandjo:00000000:2115:00000001:FFFFFFFF:Always Have Hard Hat
+:paclandjo:00000000:20FD:00000001:FFFFFFFF:Always Have Magic Boots
+:paclandjo:00000001:2115:00000001:FFFFFFFF:Get Hard Hat Now!
+:paclandjo:00000001:20FD:00000001:FFFFFFFF:Get Magic Boots Now!
+:paclandjo:00000000:2100:00000006:FFFFFFFF:Infinite Lives PL1
+:paclandjo:00000000:2101:00000006:FFFFFFFF:Infinite Lives PL2
 
 ; [ Pac-Land (Midway) ]
 :paclandm:00000000:221B:00000009:FFFFFFFF:Infinite Time
@@ -204192,7 +204192,7 @@
 ;outzone~=outzonea~=outzonec
 ;ozmawars=ozmawars2=solfight=spaceph
 ;p47=p47j
-;pacland=pacland2=pacland3=paclandm
+;pacland=paclandj=paclandjo=paclandm
 ;pacmania~=pacmanij
 ;pacnchmp=pacnpal=pacnpal2
 ;paintlad=splash=splash12=splash10
