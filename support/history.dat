@@ -213694,7 +213694,7 @@ SNK Neo-Geo CD (1995)
 $end
 
 
-$info=streetsm,streets1,streetsw,streetsj,
+$info=streetsm,streetsm1,streetsmw,streetsmj,
 $bio
 
 Street Smart (c) 08/1989 SNK.
