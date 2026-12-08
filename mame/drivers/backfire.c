@@ -611,7 +611,7 @@ ROM_START( backfire )
 	ROM_LOAD( "mbz-06.19l",    0x200000, 0x080000,  CRC(4a38c635) SHA1(7f0fb6a7a4aa6774c04fa38e53ceff8744fe1e9f) )
 ROM_END
 
-ROM_START( backfira )
+ROM_START( backfirea )
 	ROM_REGION( 0x100000, REGION_CPU1, 0 ) /* DE156 code (encrypted) */
 	ROM_LOAD32_WORD( "rb-00h.h2",    0x000002, 0x080000, CRC(60973046) SHA1(e70d9be9cb172920da2a2ac9d317768b1438c59d) )
 	ROM_LOAD32_WORD( "rb-01l.h3",    0x000000, 0x080000, CRC(27472f60) SHA1(d73b1e68dc51e28b1148db39ce22bd2e93f6fd0a) )
@@ -688,7 +688,7 @@ static DRIVER_INIT( backfire )
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0170018, 0x017001b, 0, 0, backfire_speedup_r );
 }
 
-GAME( 1995, backfire, 0,        backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire!", 0 )
-GAME( 1995, backfira, backfire, backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire! (set 2)", 0 ) /* defaults to wheel controls, must change to joystick to play */
+GAME( 1995, backfire, 0,        backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire! (Data East, Japan, set 1)", 0 )
+GAME( 1995, backfirea, backfire, backfire,      backfire, backfire, ROT0, "Data East Corporation", "Backfire! (Data East, Japan, set 2)", 0 ) /* defaults to wheel controls, must change to joystick to play */
 
 

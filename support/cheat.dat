@@ -22001,15 +22001,15 @@
 :azurian:20810000:1735:000000C9:FFFFFFFF:Invincibility (3/4):Asteroid 1
 :azurian:20810000:1984:000000C9:FFFFFFFF:Invincibility (4/4):Asteroid 2
 
-; [ Backfire! (set 2) ]
-:backfira:00000000:017000E:00000063:FFFFFFFF:Infinite Credits PL1
-:backfira:00100000:017004C:00001644:FFFFFFFF:Infinite Time PL1
-:backfira:00100000:0170048:00000000:FFFFFFFF:Always Minimum Lap Time PL1:Only enable this during actual play
-:backfira:00000000:017000F:00000063:FFFFFFFF:Infinite Credits PL2
-:backfira:00100000:017006C:00001644:FFFFFFFF:Infinite Time PL2
-:backfira:00100000:0170068:00000000:FFFFFFFF:Always Minimum Lap Time PL2:Only enable this during actual play
+; [ Backfire! (Data East, Japan, set 2) ]
+:backfirea:00000000:017000E:00000063:FFFFFFFF:Infinite Credits PL1
+:backfirea:00100000:017004C:00001644:FFFFFFFF:Infinite Time PL1
+:backfirea:00100000:0170048:00000000:FFFFFFFF:Always Minimum Lap Time PL1:Only enable this during actual play
+:backfirea:00000000:017000F:00000063:FFFFFFFF:Infinite Credits PL2
+:backfirea:00100000:017006C:00001644:FFFFFFFF:Infinite Time PL2
+:backfirea:00100000:0170068:00000000:FFFFFFFF:Always Minimum Lap Time PL2:Only enable this during actual play
 
-; [ Backfire! ]
+; [ Backfire! (Data East, Japan, set 1) ]
 :backfire:00000000:017000E:00000063:FFFFFFFF:Infinite Credits PL1
 :backfire:00100000:017004C:00001644:FFFFFFFF:Infinite Time PL1
 :backfire:00100000:0170048:00000000:FFFFFFFF:Always Minimum Lap Time PL1:Only enable this during actual play
@@ -203458,7 +203458,7 @@
 ;avengersb=avengers=buraiken
 ;avengrgsj=avengrgs
 ;avsp=avspa=avsph=avspj=avspu
-;backfira=backfire
+;backfirea=backfire
 ;baddudes=drgninja
 ;bagman=bagmanmc=bagmans=bagmans2=bagnard=bagnarda=sbagman=sbagman2=sbagmans
 ;bakubrkr=explbrkr
