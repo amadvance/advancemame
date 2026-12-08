@@ -23840,15 +23840,15 @@
 :benberob:00000000:FA39:00000005:FFFFFFFF:Infinite Lives PL1
 :benberob:00000000:FA3A:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Beraboh Man (Japan version C) ]
+; [ Chou Zetsurinjin Berabowman (Japan, Rev C) ]
 :berabohm:00000000:205E:00000063:FFFFFFFF:Infinite Credits
 :berabohm:00000000:2064:00000078:FFFFFFFF:Infinite Energy
 :berabohm:00000000:20C9:000000C0:FFFFFFFF:Invincibility
 
-; [ Beraboh Man (Japan version B) ]
-:beraboho:00000000:205E:00000063:FFFFFFFF:Infinite Credits
-:beraboho:00000000:2064:00000078:FFFFFFFF:Infinite Energy
-:beraboho:00000000:20C9:000000C0:FFFFFFFF:Invincibility
+; [ Chou Zetsurinjin Berabowman (Japan, Rev B) ]
+:berabohmb:00000000:205E:00000063:FFFFFFFF:Infinite Credits
+:berabohmb:00000000:2064:00000078:FFFFFFFF:Infinite Energy
+:berabohmb:00000000:20C9:000000C0:FFFFFFFF:Invincibility
 
 ; [ Berlin Wall, The ]
 :berlwall:00000000:200020:00000009:FFFFFFFF:Infinite Credits
@@ -203488,7 +203488,7 @@
 ;bcstry=bcstrya
 ;beastf~suprglob~(theglob=theglob2~theglob3)~(sprglbpg=sprglobp=theglobp)
 ;beezer~=beezer1
-;berabohm=beraboho
+;berabohm=berabohmb
 ;berlwall~=berlwallt
 ;bermudata=worldwar~=(bermudatj=bermudat)
 ;berzerk=berzerka=berzerkb
