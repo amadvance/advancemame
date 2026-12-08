@@ -4733,7 +4733,7 @@ ROM_START( sabotenb )
 	ROM_LOAD( "ic27.sb7",    0x040000, 0x100000, CRC(43e33a7e) SHA1(51068b63f4415712eaa25dcf1ee6b0cc2850974e) )	/* all banked */
 ROM_END
 
-ROM_START( sabotnba )
+ROM_START( sabotenba )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 )		/* 68000 code */
 	ROM_LOAD16_BYTE( "sb1.76",  0x00000, 0x40000, CRC(df6f65e2) SHA1(6ad9e9f13539310646895c5e7992c6546e75684b) )
 	ROM_LOAD16_BYTE( "sb2.75",  0x00001, 0x40000, CRC(0d2c1ab8) SHA1(abb43a8c5398195c0ad48d8d772ef47635bf25c2) )
@@ -5493,7 +5493,7 @@ GAME( 1993, bigbang,  tdragon2, tdragon2, tdragon2, 0,        ROT270, "NMK",				
 GAME( 1994, arcadian, 0,        raphero,  tdragon2, 0,        ROT270, "NMK",                  "Arcadia (NMK)", 0 )
 GAME( 1994, rapheroa, arcadian, raphero,  tdragon2, 0,        ROT270, "Media Trading Corp",                  "Rapid Hero (Media Trading)", 0 ) /* 23rd July 1993 in test mode, (c)1994 on title screen */
 GAME( 1992, sabotenb, 0,       bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 1)", GAME_NO_COCKTAIL )
-GAME( 1992, sabotnba, sabotenb,bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 2)", GAME_NO_COCKTAIL )
+GAME( 1992, sabotenba, sabotenb, bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 2)", GAME_NO_COCKTAIL )
 GAME( 1993, bjtwin,   0,       bjtwin,   bjtwin,   bjtwin,   ROT270, "NMK",				    "Bombjack Twin", GAME_NO_COCKTAIL )
 GAME( 1995, nouryoku, 0,       bjtwin,   nouryoku, nmk,      ROT0,   "Tecmo",				    "Nouryoku Koujou Iinkai", GAME_NO_COCKTAIL )
 GAME( 1991, manybloc, 0,       manybloc, manybloc, 0,        ROT270, "Bee-Oh",                              "Many Block", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
