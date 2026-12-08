@@ -1903,9 +1903,9 @@ const game_driver * const drivers[] =
 	DRIVER( raimais )	/* B36 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( raimaisj )	/* B36 (c) 1988 Taito Corporation */
 	DRIVER( kurikint )	/* B42 (c) 1988 Taito Corporation Japan (World) */
-	DRIVER( kurikinu )	/* B42 (c) 1988 Taito America Corporation (US) */
-	DRIVER( kurikinj )	/* B42 (c) 1988 Taito Corporation (Japan) */
-	DRIVER( kurikina )	/* B42 (c) 1988 Taito Corporation Japan (World) */
+	DRIVER( kurikintu )	/* B42 (c) 1988 Taito America Corporation (US) */
+	DRIVER( kurikintj )	/* B42 (c) 1988 Taito Corporation (Japan) */
+	DRIVER( kurikinta )	/* B42 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( evilston )	/* C67 (c) 1990 Spacy Industrial, Ltd */
 	DRIVER( fhawk )		/* B70 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( fhawkj )	/* B70 (c) 1988 Taito Corporation (Japan) */

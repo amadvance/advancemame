@@ -94250,22 +94250,22 @@
 :kuniokun:60000000:0000:00000000:00000000:[on level 4 (room 2)        ]
 :kuniokun:00000000:0229:00000000:FFFFFFFF:Weak Enemy #8
 
-; [ Kuri Kinton (World, prototype?) ]
-:kurikina:00000000:08B63:00000009:FFFFFFFF:Infinite Credits
-:kurikina:00000000:0A010:00000060:FFFFFFFF:Infinite Energy:Alternatively see the DIP Switch Menu and enable Invincibility, it is actually Infinite Energy!
-:kurikina:20800000:03059:00000018:FFFFFFFF:Invincibility
-:kurikina:20810000:0317B:000000C9:FFFFFFFF:Invincibility (2/4):1st = Punch or Kick, 2nd = Fire
-:kurikina:20810000:1C065:00000018:FFFFFFFF:Invincibility (3/4):Trap
-:kurikina:20810000:1C073:00000018:FFFFFFFF:Invincibility (4/4):Lava
-:kurikina:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
+; [ Kuri Kinton (World, prototype) ]
+:kurikinta:00000000:08B63:00000009:FFFFFFFF:Infinite Credits
+:kurikinta:00000000:0A010:00000060:FFFFFFFF:Infinite Energy:Alternatively see the DIP Switch Menu and enable Invincibility, it is actually Infinite Energy!
+:kurikinta:20800000:03059:00000018:FFFFFFFF:Invincibility
+:kurikinta:20810000:0317B:000000C9:FFFFFFFF:Invincibility (2/4):1st = Punch or Kick, 2nd = Fire
+:kurikinta:20810000:1C065:00000018:FFFFFFFF:Invincibility (3/4):Trap
+:kurikinta:20810000:1C073:00000018:FFFFFFFF:Invincibility (4/4):Lava
+:kurikinta:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
 
 ; [ Kuri Kinton (Japan) ]
-:kurikinj:00000000:08187:00000009:FFFFFFFF:Infinite Credits
-:kurikinj:00000000:0A010:00000060:FFFFFFFF:Infinite Energy
-:kurikinj:20800000:0352A:00000018:FFFFFFFF:Invincibility
-:kurikinj:20810000:03666:000000C9:FFFFFFFF:Invincibility (2/3)
-:kurikinj:20810000:1C072:00000018:FFFFFFFF:Invincibility (3/3):1st = Punch or Kick, 2nd = Fire, 3rd = Trap
-:kurikinj:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
+:kurikintj:00000000:08187:00000009:FFFFFFFF:Infinite Credits
+:kurikintj:00000000:0A010:00000060:FFFFFFFF:Infinite Energy
+:kurikintj:20800000:0352A:00000018:FFFFFFFF:Invincibility
+:kurikintj:20810000:03666:000000C9:FFFFFFFF:Invincibility (2/3)
+:kurikintj:20810000:1C072:00000018:FFFFFFFF:Invincibility (3/3):1st = Punch or Kick, 2nd = Fire, 3rd = Trap
+:kurikintj:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
 
 ; [ Kuri Kinton (World) ]
 :kurikint:00000000:08187:00000009:FFFFFFFF:Infinite Credits
@@ -94276,12 +94276,12 @@
 :kurikint:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
 
 ; [ Kuri Kinton (US) ]
-:kurikinu:00000000:08187:00000009:FFFFFFFF:Infinite Credits
-:kurikinu:00000000:0A010:00000060:FFFFFFFF:Infinite Energy
-:kurikinu:20800000:0352A:00000018:FFFFFFFF:Invincibility
-:kurikinu:20810000:03666:000000C9:FFFFFFFF:Invincibility (2/3)
-:kurikinu:20810000:1C072:00000018:FFFFFFFF:Invincibility (3/3):1st = Punch or Kick, 2nd = Fire, 3rd = Trap
-:kurikinu:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
+:kurikintu:00000000:08187:00000009:FFFFFFFF:Infinite Credits
+:kurikintu:00000000:0A010:00000060:FFFFFFFF:Infinite Energy
+:kurikintu:20800000:0352A:00000018:FFFFFFFF:Invincibility
+:kurikintu:20810000:03666:000000C9:FFFFFFFF:Invincibility (2/3)
+:kurikintu:20810000:1C072:00000018:FFFFFFFF:Invincibility (3/3):1st = Punch or Kick, 2nd = Fire, 3rd = Trap
+:kurikintu:00000001:0A050:00000001:FFFFFFFF:One hit to kill boss Now!
 
 ; [ Kyros ]
 :kyros:00000000:2000F:00000099:FFFFFFFF:Infinite Credits
