@@ -1399,7 +1399,7 @@ const game_driver * const drivers[] =
 	DRIVER( spyhnt2a )	/* (c) 1987 */
 	DRIVER( blasted )	/* (c) 1988 */
 	DRIVER( archrivl )	/* (c) 1989 */
-	DRIVER( archriv2 )	/* (c) 1989 */
+	DRIVER( archrivla )	/* (c) 1989 */
 	DRIVER( trisport )	/* (c) 1989 */
 	DRIVER( pigskin )	/* (c) 1990 */
 
