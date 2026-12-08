@@ -2366,6 +2366,220 @@
 :dsaberj:00010000:460FF3:00000080:FFFFFFFF:Dragon Spirit
 :dsaberj:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
+; [ Emeraldia (World) ]
+:emeralda:00000000:007F47:00000009:FFFFFFFF:Infinite Credits
+:emeralda:00000000:007F9D:00000005:FFFFFFFF:Hold Tile above Line PL1:Bind to an activation key and toggle when you are ready to drop
+:emeralda:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
+:emeralda:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
+:emeralda:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
+:emeralda:00000001:007FA9:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL1
+:emeralda:00000001:007FA9:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL1
+:emeralda:00000001:007FA9:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FA9:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL1
+:emeralda:00000001:007FA9:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL1
+:emeralda:00000001:007FA9:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL1
+:emeralda:00000001:007FAB:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL1
+:emeralda:00000001:007FAB:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL1
+:emeralda:00000001:007FAB:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FAB:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL1
+:emeralda:00000001:007FAB:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL1
+:emeralda:00000001:007FAB:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL1
+:emeralda:00000001:007FAD:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL1
+:emeralda:00000001:007FAD:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL1
+:emeralda:00000001:007FAD:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FAD:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL1
+:emeralda:00000001:007FAD:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL1
+:emeralda:00000001:007FAD:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL1
+:emeralda:00000001:007FAF:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL1
+:emeralda:00000001:007FAF:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL1
+:emeralda:00000001:007FAF:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FAF:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL1
+:emeralda:00000001:007FAF:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL1
+:emeralda:00000001:007FAF:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL1
+:emeralda:00000001:007FB9:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL1
+:emeralda:00000001:007FB9:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL1
+:emeralda:00000001:007FB9:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FB9:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL1
+:emeralda:00000001:007FB9:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL1
+:emeralda:00000001:007FB9:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL1
+:emeralda:00000001:007FBB:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL1
+:emeralda:00000001:007FBB:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL1
+:emeralda:00000001:007FBB:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FBB:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL1
+:emeralda:00000001:007FBB:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL1
+:emeralda:00000001:007FBB:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL1
+:emeralda:00000001:007FBD:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL1
+:emeralda:00000001:007FBD:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL1
+:emeralda:00000001:007FBD:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FBD:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL1
+:emeralda:00000001:007FBD:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL1
+:emeralda:00000001:007FBD:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL1
+:emeralda:00000001:007FBF:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL1
+:emeralda:00000001:007FBF:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL1
+:emeralda:00000001:007FBF:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeralda:00000001:007FBF:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL1
+:emeralda:00000001:007FBF:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL1
+:emeralda:00000001:007FBF:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL1
+:emeralda:00000000:008E3D:00000005:FFFFFFFF:Hold Tile above Line PL2:Bind to an activation key and toggle when you are ready to drop
+:emeralda:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
+:emeralda:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
+:emeralda:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
+:emeralda:00000001:008E49:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL2
+:emeralda:00000001:008E49:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL2
+:emeralda:00000001:008E49:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E49:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL2
+:emeralda:00000001:008E49:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL2
+:emeralda:00000001:008E49:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL2
+:emeralda:00000001:008E4B:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL2
+:emeralda:00000001:008E4B:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL2
+:emeralda:00000001:008E4B:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E4B:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL2
+:emeralda:00000001:008E4B:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL2
+:emeralda:00000001:008E4B:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL2
+:emeralda:00000001:008E4D:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL2
+:emeralda:00000001:008E4D:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL2
+:emeralda:00000001:008E4D:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E4D:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL2
+:emeralda:00000001:008E4D:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL2
+:emeralda:00000001:008E4D:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL2
+:emeralda:00000001:008E4F:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL2
+:emeralda:00000001:008E4F:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL2
+:emeralda:00000001:008E4F:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E4F:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL2
+:emeralda:00000001:008E4F:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL2
+:emeralda:00000001:008E4F:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL2
+:emeralda:00000001:008E59:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL2
+:emeralda:00000001:008E59:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL2
+:emeralda:00000001:008E59:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E59:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL2
+:emeralda:00000001:008E59:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL2
+:emeralda:00000001:008E59:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL2
+:emeralda:00000001:008E5B:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL2
+:emeralda:00000001:008E5B:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL2
+:emeralda:00000001:008E5B:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E5B:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL2
+:emeralda:00000001:008E5B:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL2
+:emeralda:00000001:008E5B:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL2
+:emeralda:00000001:008E5D:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL2
+:emeralda:00000001:008E5D:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL2
+:emeralda:00000001:008E5D:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E5D:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL2
+:emeralda:00000001:008E5D:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL2
+:emeralda:00000001:008E5D:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL2
+:emeralda:00000001:008E5F:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL2
+:emeralda:00000001:008E5F:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL2
+:emeralda:00000001:008E5F:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeralda:00000001:008E5F:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL2
+:emeralda:00000001:008E5F:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL2
+:emeralda:00000001:008E5F:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL2
+
+; [ Emeraldia (Japan) ]
+:emeraldaj:00000000:007F47:00000009:FFFFFFFF:Infinite Credits
+:emeraldaj:00000000:007F9D:00000005:FFFFFFFF:Hold Tile above Line PL1:Bind to an activation key and toggle when you are ready to drop
+:emeraldaj:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
+:emeraldaj:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
+:emeraldaj:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
+:emeraldaj:00000001:007FA9:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL1
+:emeraldaj:00000001:007FA9:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL1
+:emeraldaj:00000001:007FA9:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FA9:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FA9:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL1
+:emeraldaj:00000001:007FA9:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL1
+:emeraldaj:00000001:007FAB:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL1
+:emeraldaj:00000001:007FAB:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL1
+:emeraldaj:00000001:007FAB:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FAB:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FAB:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL1
+:emeraldaj:00000001:007FAB:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL1
+:emeraldaj:00000001:007FAD:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL1
+:emeraldaj:00000001:007FAD:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL1
+:emeraldaj:00000001:007FAD:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FAD:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FAD:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL1
+:emeraldaj:00000001:007FAD:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL1
+:emeraldaj:00000001:007FAF:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL1
+:emeraldaj:00000001:007FAF:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL1
+:emeraldaj:00000001:007FAF:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FAF:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FAF:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL1
+:emeraldaj:00000001:007FAF:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL1
+:emeraldaj:00000001:007FB9:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL1
+:emeraldaj:00000001:007FB9:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL1
+:emeraldaj:00000001:007FB9:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FB9:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FB9:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL1
+:emeraldaj:00000001:007FB9:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL1
+:emeraldaj:00000001:007FBB:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL1
+:emeraldaj:00000001:007FBB:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL1
+:emeraldaj:00000001:007FBB:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FBB:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FBB:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL1
+:emeraldaj:00000001:007FBB:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL1
+:emeraldaj:00000001:007FBD:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL1
+:emeraldaj:00000001:007FBD:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL1
+:emeraldaj:00000001:007FBD:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FBD:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FBD:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL1
+:emeraldaj:00000001:007FBD:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL1
+:emeraldaj:00000001:007FBF:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL1
+:emeraldaj:00000001:007FBF:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL1
+:emeraldaj:00000001:007FBF:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:007FBF:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL1
+:emeraldaj:00000001:007FBF:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL1
+:emeraldaj:00000001:007FBF:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL1
+:emeraldaj:00000000:008E3D:00000005:FFFFFFFF:Hold Tile above Line PL2:Bind to an activation key and toggle when you are ready to drop
+:emeraldaj:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
+:emeraldaj:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
+:emeraldaj:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
+:emeraldaj:00000001:008E49:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL2
+:emeraldaj:00000001:008E49:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL2
+:emeraldaj:00000001:008E49:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E49:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E49:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL2
+:emeraldaj:00000001:008E49:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL2
+:emeraldaj:00000001:008E4B:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL2
+:emeraldaj:00000001:008E4B:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL2
+:emeraldaj:00000001:008E4B:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E4B:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E4B:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL2
+:emeraldaj:00000001:008E4B:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL2
+:emeraldaj:00000001:008E4D:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL2
+:emeraldaj:00000001:008E4D:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL2
+:emeraldaj:00000001:008E4D:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E4D:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E4D:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL2
+:emeraldaj:00000001:008E4D:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL2
+:emeraldaj:00000001:008E4F:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL2
+:emeraldaj:00000001:008E4F:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL2
+:emeraldaj:00000001:008E4F:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E4F:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E4F:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL2
+:emeraldaj:00000001:008E4F:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL2
+:emeraldaj:00000001:008E59:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL2
+:emeraldaj:00000001:008E59:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL2
+:emeraldaj:00000001:008E59:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E59:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E59:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL2
+:emeraldaj:00000001:008E59:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL2
+:emeraldaj:00000001:008E5B:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL2
+:emeraldaj:00000001:008E5B:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL2
+:emeraldaj:00000001:008E5B:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E5B:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E5B:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL2
+:emeraldaj:00000001:008E5B:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL2
+:emeraldaj:00000001:008E5D:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL2
+:emeraldaj:00000001:008E5D:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL2
+:emeraldaj:00000001:008E5D:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E5D:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E5D:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL2
+:emeraldaj:00000001:008E5D:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL2
+:emeraldaj:00000001:008E5F:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL2
+:emeraldaj:00000001:008E5F:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL2
+:emeraldaj:00000001:008E5F:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
+:emeraldaj:00000001:008E5F:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL2
+:emeraldaj:00000001:008E5F:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL2
+:emeraldaj:00000001:008E5F:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL2
+
 ; [ Exodus (bootleg?) ]
 :exodus:00000000:421D:00000005:FFFFFFFF:Infinite Lives
 :exodus:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
@@ -43336,220 +43550,6 @@
 :embargo:00000000:1E60:00000000:FFFFFFFF:Wins Always = 0 PL2
 :embargo:00000000:1E61:00000000:FFFFFFFF:Wins Always = 0 PL3
 :embargo:00000000:1E62:00000000:FFFFFFFF:Wins Always = 0 PL4
-
-; [ Emeraldia (Japan Version B) ]
-:emeralda:00000000:007F47:00000009:FFFFFFFF:Infinite Credits
-:emeralda:00000000:007F9D:00000005:FFFFFFFF:Hold Tile above Line PL1:Bind to an activation key and toggle when you are ready to drop
-:emeralda:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
-:emeralda:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
-:emeralda:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
-:emeralda:00000001:007FA9:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL1
-:emeralda:00000001:007FA9:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL1
-:emeralda:00000001:007FA9:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FA9:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL1
-:emeralda:00000001:007FA9:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL1
-:emeralda:00000001:007FA9:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL1
-:emeralda:00000001:007FAB:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL1
-:emeralda:00000001:007FAB:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL1
-:emeralda:00000001:007FAB:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FAB:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL1
-:emeralda:00000001:007FAB:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL1
-:emeralda:00000001:007FAB:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL1
-:emeralda:00000001:007FAD:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL1
-:emeralda:00000001:007FAD:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL1
-:emeralda:00000001:007FAD:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FAD:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL1
-:emeralda:00000001:007FAD:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL1
-:emeralda:00000001:007FAD:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL1
-:emeralda:00000001:007FAF:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL1
-:emeralda:00000001:007FAF:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL1
-:emeralda:00000001:007FAF:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FAF:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL1
-:emeralda:00000001:007FAF:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL1
-:emeralda:00000001:007FAF:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL1
-:emeralda:00000001:007FB9:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL1
-:emeralda:00000001:007FB9:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL1
-:emeralda:00000001:007FB9:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FB9:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL1
-:emeralda:00000001:007FB9:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL1
-:emeralda:00000001:007FB9:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL1
-:emeralda:00000001:007FBB:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL1
-:emeralda:00000001:007FBB:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL1
-:emeralda:00000001:007FBB:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FBB:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL1
-:emeralda:00000001:007FBB:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL1
-:emeralda:00000001:007FBB:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL1
-:emeralda:00000001:007FBD:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL1
-:emeralda:00000001:007FBD:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL1
-:emeralda:00000001:007FBD:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FBD:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL1
-:emeralda:00000001:007FBD:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL1
-:emeralda:00000001:007FBD:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL1
-:emeralda:00000001:007FBF:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL1
-:emeralda:00000001:007FBF:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL1
-:emeralda:00000001:007FBF:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emeralda:00000001:007FBF:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL1
-:emeralda:00000001:007FBF:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL1
-:emeralda:00000001:007FBF:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL1
-:emeralda:00000000:008E3D:00000005:FFFFFFFF:Hold Tile above Line PL2:Bind to an activation key and toggle when you are ready to drop
-:emeralda:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
-:emeralda:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
-:emeralda:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
-:emeralda:00000001:008E49:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL2
-:emeralda:00000001:008E49:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL2
-:emeralda:00000001:008E49:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E49:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL2
-:emeralda:00000001:008E49:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL2
-:emeralda:00000001:008E49:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL2
-:emeralda:00000001:008E4B:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL2
-:emeralda:00000001:008E4B:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL2
-:emeralda:00000001:008E4B:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E4B:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL2
-:emeralda:00000001:008E4B:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL2
-:emeralda:00000001:008E4B:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL2
-:emeralda:00000001:008E4D:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL2
-:emeralda:00000001:008E4D:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL2
-:emeralda:00000001:008E4D:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E4D:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL2
-:emeralda:00000001:008E4D:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL2
-:emeralda:00000001:008E4D:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL2
-:emeralda:00000001:008E4F:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL2
-:emeralda:00000001:008E4F:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL2
-:emeralda:00000001:008E4F:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E4F:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL2
-:emeralda:00000001:008E4F:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL2
-:emeralda:00000001:008E4F:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL2
-:emeralda:00000001:008E59:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL2
-:emeralda:00000001:008E59:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL2
-:emeralda:00000001:008E59:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E59:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL2
-:emeralda:00000001:008E59:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL2
-:emeralda:00000001:008E59:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL2
-:emeralda:00000001:008E5B:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL2
-:emeralda:00000001:008E5B:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL2
-:emeralda:00000001:008E5B:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E5B:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL2
-:emeralda:00000001:008E5B:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL2
-:emeralda:00000001:008E5B:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL2
-:emeralda:00000001:008E5D:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL2
-:emeralda:00000001:008E5D:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL2
-:emeralda:00000001:008E5D:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E5D:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL2
-:emeralda:00000001:008E5D:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL2
-:emeralda:00000001:008E5D:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL2
-:emeralda:00000001:008E5F:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL2
-:emeralda:00000001:008E5F:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL2
-:emeralda:00000001:008E5F:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emeralda:00000001:008E5F:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL2
-:emeralda:00000001:008E5F:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL2
-:emeralda:00000001:008E5F:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL2
-
-; [ Emeraldia (Japan) ]
-:emerldaa:00000000:007F47:00000009:FFFFFFFF:Infinite Credits
-:emerldaa:00000000:007F9D:00000005:FFFFFFFF:Hold Tile above Line PL1:Bind to an activation key and toggle when you are ready to drop
-:emerldaa:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
-:emerldaa:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
-:emerldaa:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
-:emerldaa:00000001:007FA9:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL1
-:emerldaa:00000001:007FA9:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL1
-:emerldaa:00000001:007FA9:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FA9:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FA9:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL1
-:emerldaa:00000001:007FA9:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL1
-:emerldaa:00000001:007FAB:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL1
-:emerldaa:00000001:007FAB:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL1
-:emerldaa:00000001:007FAB:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FAB:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FAB:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL1
-:emerldaa:00000001:007FAB:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL1
-:emerldaa:00000001:007FAD:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL1
-:emerldaa:00000001:007FAD:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL1
-:emerldaa:00000001:007FAD:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FAD:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FAD:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL1
-:emerldaa:00000001:007FAD:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL1
-:emerldaa:00000001:007FAF:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL1
-:emerldaa:00000001:007FAF:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL1
-:emerldaa:00000001:007FAF:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FAF:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FAF:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL1
-:emerldaa:00000001:007FAF:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL1
-:emerldaa:00000001:007FB9:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL1
-:emerldaa:00000001:007FB9:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL1
-:emerldaa:00000001:007FB9:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FB9:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FB9:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL1
-:emerldaa:00000001:007FB9:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL1
-:emerldaa:00000001:007FBB:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL1
-:emerldaa:00000001:007FBB:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL1
-:emerldaa:00000001:007FBB:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FBB:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FBB:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL1
-:emerldaa:00000001:007FBB:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL1
-:emerldaa:00000001:007FBD:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL1
-:emerldaa:00000001:007FBD:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL1
-:emerldaa:00000001:007FBD:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FBD:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FBD:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL1
-:emerldaa:00000001:007FBD:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL1
-:emerldaa:00000001:007FBF:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL1
-:emerldaa:00000001:007FBF:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL1
-:emerldaa:00000001:007FBF:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL1:Purple in 1P, Brown in 2P
-:emerldaa:00000001:007FBF:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL1
-:emerldaa:00000001:007FBF:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL1
-:emerldaa:00000001:007FBF:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL1
-:emerldaa:00000000:008E3D:00000005:FFFFFFFF:Hold Tile above Line PL2:Bind to an activation key and toggle when you are ready to drop
-:emerldaa:60000000:000000:00000000:00000000:[   Select the colour of the falling tiles    ]
-:emerldaa:60000000:000000:00000000:00000000:[      Do Not Use If The Square Is Empty      ]
-:emerldaa:60000000:000000:00000000:00000000:[        (Set to Red if this happens)         ]
-:emerldaa:00000001:008E49:00000000:FFFFFFFF:Curr Top Left Tile=Red Now! PL2
-:emerldaa:00000001:008E49:00000030:FFFFFFFF:Curr Top Left Tile=Green Now! PL2
-:emerldaa:00000001:008E49:00000080:FFFFFFFF:Curr Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E49:00000090:FFFFFFFF:Curr Top Left Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E49:000000A0:FFFFFFFF:Curr Top Left Tile=Blue Now! PL2
-:emerldaa:00000001:008E49:000000B0:FFFFFFFF:Curr Top Left Tile=Gold Now! PL2
-:emerldaa:00000001:008E4B:00000000:FFFFFFFF:Curr Top Right Tile=Red Now! PL2
-:emerldaa:00000001:008E4B:00000030:FFFFFFFF:Curr Top Right Tile=Green Now! PL2
-:emerldaa:00000001:008E4B:00000080:FFFFFFFF:Curr Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E4B:00000090:FFFFFFFF:Curr Top Right Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E4B:000000A0:FFFFFFFF:Curr Top Right Tile=Blue Now! PL2
-:emerldaa:00000001:008E4B:000000B0:FFFFFFFF:Curr Top Right Tile=Gold Now! PL2
-:emerldaa:00000001:008E4D:00000000:FFFFFFFF:Curr Bot Left Tile=Red Now! PL2
-:emerldaa:00000001:008E4D:00000030:FFFFFFFF:Curr Bot Left Tile=Green Now! PL2
-:emerldaa:00000001:008E4D:00000080:FFFFFFFF:Curr Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E4D:00000090:FFFFFFFF:Curr Bot Left Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E4D:000000A0:FFFFFFFF:Curr Bot Left Tile=Blue Now! PL2
-:emerldaa:00000001:008E4D:000000B0:FFFFFFFF:Curr Bot Left Tile=Gold Now! PL2
-:emerldaa:00000001:008E4F:00000000:FFFFFFFF:Curr Bot Right Tile=Red Now! PL2
-:emerldaa:00000001:008E4F:00000030:FFFFFFFF:Curr Bot Right Tile=Green Now! PL2
-:emerldaa:00000001:008E4F:00000080:FFFFFFFF:Curr Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E4F:00000090:FFFFFFFF:Curr Bot Right Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E4F:000000A0:FFFFFFFF:Curr Bot Right Tile=Blue Now! PL2
-:emerldaa:00000001:008E4F:000000B0:FFFFFFFF:Curr Bot Right Tile=Gold Now! PL2
-:emerldaa:00000001:008E59:00000000:FFFFFFFF:Next Top Left Tile=Red Now! PL2
-:emerldaa:00000001:008E59:00000030:FFFFFFFF:Next Top Left Tile=Green Now! PL2
-:emerldaa:00000001:008E59:00000080:FFFFFFFF:Next Top Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E59:00000090:FFFFFFFF:Next Top Left Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E59:000000A0:FFFFFFFF:Next Top Left Tile=Blue Now! PL2
-:emerldaa:00000001:008E59:000000B0:FFFFFFFF:Next Top Left Tile=Gold Now! PL2
-:emerldaa:00000001:008E5B:00000000:FFFFFFFF:Next Top Right Tile=Red Now! PL2
-:emerldaa:00000001:008E5B:00000030:FFFFFFFF:Next Top Right Tile=Green Now! PL2
-:emerldaa:00000001:008E5B:00000080:FFFFFFFF:Next Top Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E5B:00000090:FFFFFFFF:Next Top Right Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E5B:000000A0:FFFFFFFF:Next Top Right Tile=Blue Now! PL2
-:emerldaa:00000001:008E5B:000000B0:FFFFFFFF:Next Top Right Tile=Gold Now! PL2
-:emerldaa:00000001:008E5D:00000000:FFFFFFFF:Next Bot Left Tile=Red Now! PL2
-:emerldaa:00000001:008E5D:00000030:FFFFFFFF:Next Bot Left Tile=Green Now! PL2
-:emerldaa:00000001:008E5D:00000080:FFFFFFFF:Next Bot Left Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E5D:00000090:FFFFFFFF:Next Bot Left Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E5D:000000A0:FFFFFFFF:Next Bot Left Tile=Blue Now! PL2
-:emerldaa:00000001:008E5D:000000B0:FFFFFFFF:Next Bot Left Tile=Gold Now! PL2
-:emerldaa:00000001:008E5F:00000000:FFFFFFFF:Next Bot Right Tile=Red Now! PL2
-:emerldaa:00000001:008E5F:00000030:FFFFFFFF:Next Bot Right Tile=Green Now! PL2
-:emerldaa:00000001:008E5F:00000080:FFFFFFFF:Next Bot Right Tile=Purple/Brown Now! PL2:Purple in 1P, Brown in 2P
-:emerldaa:00000001:008E5F:00000090:FFFFFFFF:Next Bot Right Tile=Light Blue Now! PL2
-:emerldaa:00000001:008E5F:000000A0:FFFFFFFF:Next Bot Right Tile=Blue Now! PL2
-:emerldaa:00000001:008E5F:000000B0:FFFFFFFF:Next Bot Right Tile=Gold Now! PL2
 
 ; [ Empire City: 1931 (bootleg?) ]
 :empcity:00000000:E000:00000099:FFFFFFFF:Infinite Credits
@@ -204007,7 +204007,7 @@
 ;elevatorb=elevator
 ;elim2=elim2a~elim2c~(elim4=elim4p)
 ;elvact2u=elvactr=elvactrj
-;emeralda=emerldaa
+;emeralda=emeraldajb=emeraldaj
 ;empcity=empcityj=empcityu=stfight=stfighta
 ;endurob2=endurobl=enduror
 ;enigma2~enigma2a
