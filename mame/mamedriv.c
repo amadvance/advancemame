@@ -2070,6 +2070,7 @@ const game_driver * const drivers[] =
 	DRIVER( qcrayon )	/* D55 (c) 1993 Taito Corporation (Japan) */
 	DRIVER( qcrayon2 )	/* D63 (c) 1993 Taito Corporation (Japan) */
 	DRIVER( driftout )	/* (c) 1991 Visco */
+	DRIVER( driftoutj )	/* (c) 1991 Visco */
 	DRIVER( driveout )	/* bootleg */
 
 	/* Taito F3 games */

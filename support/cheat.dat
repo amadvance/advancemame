@@ -2256,6 +2256,35 @@
 :dotrone:00000000:E4AB:00000020:FFFFFFFF:Always have Fast Fetch (Sark)
 :dotrone:00000000:E4AB:00000050:FFFFFFFF:Always have Turbo Fetch (Sark)
 
+; [ Drift Out (Europe) ]
+:driftout:00000000:300837:00000009:FFFFFFFF:Infinite Credits
+:driftout:00000000:300E5C:00000013:FFFFFFFF:Infinite Time
+:driftout:00010000:300E5D:00000088:FFFFFFFF:Infinite Time (2/2)
+:driftout:00000000:300E36:00000000:FFFFFFFF:Total Time always 0'00"00
+:driftout:00010000:300E37:00000000:FFFFFFFF:Total Time always 0'00"00 (2/2)
+:driftout:00000000:300E54:00000000:FFFFFFFF:SS1 Time always 0'00"00
+:driftout:00010000:300E55:00000000:FFFFFFFF:SS1 Time always 0'00"00 (2/2)
+:driftout:00000000:300E56:00000000:FFFFFFFF:SS2 Time always 0'00"00
+:driftout:00010000:300E57:00000000:FFFFFFFF:SS2 Time always 0'00"00 (2/2)
+:driftout:00000000:300E58:00000000:FFFFFFFF:SS3 Time always 0'00"00
+:driftout:00010000:300E59:00000000:FFFFFFFF:SS3 Time always 0'00"00 (2/2)
+:driftout:00000000:300E5A:00000000:FFFFFFFF:SS4 Time always 0'00"00
+:driftout:00010000:300E5B:00000000:FFFFFFFF:SS4 Time always 0'00"00 (2/2)
+
+; [ Drive Out (bootleg of Drift Out) ]
+:driveout:00000000:300E5C:00000013:FFFFFFFF:Infinite Time
+:driveout:00010000:300E5D:00000088:FFFFFFFF:Infinite Time (2/2)
+:driveout:00000000:300E36:00000000:FFFFFFFF:Total Time always 0'00"00
+:driveout:00010000:300E37:00000000:FFFFFFFF:Total Time always 0'00"00 (2/2)
+:driveout:00000000:300E54:00000000:FFFFFFFF:SS1 Time always 0'00"00
+:driveout:00010000:300E55:00000000:FFFFFFFF:SS1 Time always 0'00"00 (2/2)
+:driveout:00000000:300E56:00000000:FFFFFFFF:SS2 Time always 0'00"00
+:driveout:00010000:300E57:00000000:FFFFFFFF:SS2 Time always 0'00"00 (2/2)
+:driveout:00000000:300E58:00000000:FFFFFFFF:SS3 Time always 0'00"00
+:driveout:00010000:300E59:00000000:FFFFFFFF:SS3 Time always 0'00"00 (2/2)
+:driveout:00000000:300E5A:00000000:FFFFFFFF:SS4 Time always 0'00"00
+:driveout:00010000:300E5B:00000000:FFFFFFFF:SS4 Time always 0'00"00 (2/2)
+
 ; [ Dragon Saber (World, DO2) ]
 :dsaber:00000000:10C683:00000003:FFFFFFFF:Infinite Lives PL1
 :dsaber:00000000:10900F:00000001:FFFFFFFF:Infinite Energy PL1
@@ -42464,21 +42493,6 @@
 :drifto94:00010000:003175:00000000:FFFFFFFF:Infinite Time (2/3)
 :drifto94:00010000:003176:00000000:FFFFFFFF:Infinite Time (3/3)
 
-; [ Drift Out (Japan) ]
-:driftout:00000000:300837:00000009:FFFFFFFF:Infinite Credits
-:driftout:00000000:300E5C:00000013:FFFFFFFF:Infinite Time
-:driftout:00010000:300E5D:00000088:FFFFFFFF:Infinite Time (2/2)
-:driftout:00000000:300E36:00000000:FFFFFFFF:Total Time always 0'00"00
-:driftout:00010000:300E37:00000000:FFFFFFFF:Total Time always 0'00"00 (2/2)
-:driftout:00000000:300E54:00000000:FFFFFFFF:SS1 Time always 0'00"00
-:driftout:00010000:300E55:00000000:FFFFFFFF:SS1 Time always 0'00"00 (2/2)
-:driftout:00000000:300E56:00000000:FFFFFFFF:SS2 Time always 0'00"00
-:driftout:00010000:300E57:00000000:FFFFFFFF:SS2 Time always 0'00"00 (2/2)
-:driftout:00000000:300E58:00000000:FFFFFFFF:SS3 Time always 0'00"00
-:driftout:00010000:300E59:00000000:FFFFFFFF:SS3 Time always 0'00"00 (2/2)
-:driftout:00000000:300E5A:00000000:FFFFFFFF:SS4 Time always 0'00"00
-:driftout:00010000:300E5B:00000000:FFFFFFFF:SS4 Time always 0'00"00 (2/2)
-
 ; [ Darius II (dual screen) (Japan old version) ]
 :drius2do:00000000:109DED:00000009:FFFFFFFF:Infinite Credits
 :drius2do:00000000:101F7D:00000009:FFFFFFFF:Infinite Lives PL1
@@ -42501,20 +42515,6 @@
 :drivedge:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :drivedge:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :drivedge:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Drive Out ]
-:driveout:00000000:300E5C:00000013:FFFFFFFF:Infinite Time
-:driveout:00010000:300E5D:00000088:FFFFFFFF:Infinite Time (2/2)
-:driveout:00000000:300E36:00000000:FFFFFFFF:Total Time always 0'00"00
-:driveout:00010000:300E37:00000000:FFFFFFFF:Total Time always 0'00"00 (2/2)
-:driveout:00000000:300E54:00000000:FFFFFFFF:SS1 Time always 0'00"00
-:driveout:00010000:300E55:00000000:FFFFFFFF:SS1 Time always 0'00"00 (2/2)
-:driveout:00000000:300E56:00000000:FFFFFFFF:SS2 Time always 0'00"00
-:driveout:00010000:300E57:00000000:FFFFFFFF:SS2 Time always 0'00"00 (2/2)
-:driveout:00000000:300E58:00000000:FFFFFFFF:SS3 Time always 0'00"00
-:driveout:00010000:300E59:00000000:FFFFFFFF:SS3 Time always 0'00"00 (2/2)
-:driveout:00000000:300E5A:00000000:FFFFFFFF:SS4 Time always 0'00"00
-:driveout:00010000:300E5B:00000000:FFFFFFFF:SS4 Time always 0'00"00 (2/2)
 
 ; [ Driver's Eyes ]
 :driveyes:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -203980,7 +203980,7 @@
 ;drgpunch~=maya~sprtmtch
 ;drgw2~drgw2c~drgw2j
 ;dribling=driblino
-;driftout=driveout
+;driftout=driftoutj=driveout
 ;drivfrcb=drivfrcg~drivfrcp
 ;drmario~=pc_drmro
 ;drtoppel=drtopplj=drtopplu
