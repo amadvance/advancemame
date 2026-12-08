@@ -1831,6 +1831,78 @@
 :40love:00000001:8546:00000000:FFFFFFFF:"Game" Score = 0 Now! CPU
 :40love:00000001:8546:00000003:FFFFFFFF:"Game" Score = 30 Now! CPU
 
+; [ Pengo (World, not encrypted, rev A) ]
+:pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
+:pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
+:pengo:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
+:pengo:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
+:pengo:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
+:pengo:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
+:pengo:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
+:pengo:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
+:pengo:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
+:pengo:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Pengo (World, 315-5010 type, set 1) ]
+:pengoa:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
+:pengoa:20800000:14C2B:00000000:FFFFFFFF:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
+:pengoa:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
+:pengoa:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
+:pengoa:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
+:pengoa:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
+:pengoa:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
+:pengoa:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
+:pengoa:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
+:pengoa:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Pengo (bootleg) ]
+:pengob:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
+:pengob:20800000:14C2B:00000000:FFFFFFFF:Invincibility
+:pengob:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
+:pengob:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
+:pengob:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
+:pengob:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
+:pengob:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
+:pengob:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
+:pengob:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
+:pengob:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Pengo (World, 315-5010 type, set 3) ]
+:pengoc:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
+:pengoc:20800000:14C2B:00000000:FFFFFFFF:Invincibility
+:pengoc:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
+:pengoc:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
+:pengoc:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
+:pengoc:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
+:pengoc:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
+:pengoc:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
+:pengoc:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
+:pengoc:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Pengo (Japan, not encrypted) ]
+:pengoj:00100000:8C5B:00000100:FFFFFFFF:Infinite Game Time
+:pengoj:20800000:4C2B:00000000:FFFFFFFF:Invincibility
+:pengoj:00000000:8D1F:00000004:FFFFFFFF:Always Stone Monster 1
+:pengoj:00000000:8D3F:00000004:FFFFFFFF:Always Stone Monster 2
+:pengoj:00000000:8D5F:00000004:FFFFFFFF:Always Stone Monster 3
+:pengoj:00000001:8D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
+:pengoj:00000001:8D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
+:pengoj:00000001:8D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
+:pengoj:00000000:8814:00000005:FFFFFFFF:Infinite Lives PL1
+:pengoj:00000000:8815:00000005:FFFFFFFF:Infinite Lives PL2
+
+; [ Penta (bootleg) ]
+:penta:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
+:penta:20800000:14C2B:00000000:FFFFFFFF:Invincibility
+:penta:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
+:penta:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
+:penta:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
+:penta:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
+:penta:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
+:penta:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
+:penta:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
+:penta:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
+
 ; [ Idol Janshi Su-Chi-Pie 2 (v1.1) ]
 :suchie2:00000000:FEE00118:00000063:FFFFFFFF:Infinite Credits
 :suchie2:00000020:FEE00B01:00000005:FFFFFFFF:Infinite Time
@@ -130267,90 +130339,6 @@
 :penbros:00000000:203753:00000003:FFFFFFFF:Infinite Lives PL2
 :penbros:00000000:2036FE:00000002:FFFFFFFF:Invincibility PL2
 
-; [ Pengo (set 1 rev c) ]
-:pengo:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
-:pengo:20800000:14C2B:00000000:FFFFFFFF:Invincibility:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
-:pengo:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:pengo:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:pengo:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:pengo:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:pengo:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:pengo:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:pengo:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
-:pengo:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Pengo (set 2) ]
-:pengo2:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
-:pengo2:20800000:14C2B:00000000:FFFFFFFF:Invincibility:For use with MAME 0.101u1 or earlier - there are Memory System issues with later versions
-:pengo2:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:pengo2:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:pengo2:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:pengo2:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:pengo2:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:pengo2:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:pengo2:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
-:pengo2:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Pengo (set 2 not encrypted) ]
-:pengo2u:00100000:8C5B:00000100:FFFFFFFF:Infinite Game Time
-:pengo2u:20800000:4C2B:00000000:FFFFFFFF:Invincibility
-:pengo2u:00000000:8D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:pengo2u:00000000:8D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:pengo2u:00000000:8D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:pengo2u:00000001:8D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:pengo2u:00000001:8D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:pengo2u:00000001:8D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:pengo2u:00000000:8814:00000005:FFFFFFFF:Infinite Lives PL1
-:pengo2u:00000000:8815:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Pengo (set 3 not encrypted) ]
-:pengo3u:00100000:8C5B:00000100:FFFFFFFF:Infinite Game Time
-:pengo3u:20800000:4C2B:00000000:FFFFFFFF:Invincibility
-:pengo3u:00000000:8D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:pengo3u:00000000:8D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:pengo3u:00000000:8D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:pengo3u:00000001:8D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:pengo3u:00000001:8D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:pengo3u:00000001:8D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:pengo3u:00000000:8814:00000005:FFFFFFFF:Infinite Lives PL1
-:pengo3u:00000000:8815:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Pengo (set 4) ]
-:pengo4:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
-:pengo4:20800000:14C2B:00000000:FFFFFFFF:Invincibility
-:pengo4:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:pengo4:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:pengo4:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:pengo4:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:pengo4:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:pengo4:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:pengo4:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
-:pengo4:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Pengo (bootleg) ]
-:pengob:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
-:pengob:20800000:14C2B:00000000:FFFFFFFF:Invincibility
-:pengob:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:pengob:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:pengob:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:pengob:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:pengob:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:pengob:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:pengob:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
-:pengob:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
-
-; [ Penta ]
-:penta:00100000:08C5B:00000100:FFFFFFFF:Infinite Game Time
-:penta:20800000:14C2B:00000000:FFFFFFFF:Invincibility
-:penta:00000000:08D1F:00000004:FFFFFFFF:Always Stone Monster 1
-:penta:00000000:08D3F:00000004:FFFFFFFF:Always Stone Monster 2
-:penta:00000000:08D5F:00000004:FFFFFFFF:Always Stone Monster 3
-:penta:00000001:08D1F:00000004:FFFFFFFF:Stone Monster 1 Now!
-:penta:00000001:08D3F:00000004:FFFFFFFF:Stone Monster 2 Now!
-:penta:00000001:08D5F:00000004:FFFFFFFF:Stone Monster 3 Now!
-:penta:00000000:08814:00000005:FFFFFFFF:Infinite Lives PL1
-:penta:00000000:08815:00000005:FFFFFFFF:Infinite Lives PL2
-
 ; [ Pepper II ]
 :pepper2:00000000:0052:00000009:FFFFFFFF:Infinite Lives PL1
 :pepper2:00000000:0053:00000009:FFFFFFFF:Infinite Lives PL2
@@ -205108,7 +205096,7 @@
 ;pclubys=pclubysa
 ;pdrift=pdrifte=pdriftjb
 ;peggle~=pegglet
-;pengo=pengo2=pengo2u==pengo3u=pengo4u=pengob=penta
+;pengo=pengoja=pengoa=pengoj=pengo4u=pengob=penta
 ;perestrof=perestro=sqix=sqixb1=sqixb2
 ;perfrman=perfrmau
 ;phantoma=rallys=spectar=spectar1~=(targ=targc)

@@ -1624,17 +1624,18 @@ raiders:
 
 ;********pengo.c
 pengo:
+pengoja:
 pengob: ;******pengo (bootleg)
 0:8840:1e:d0:41
 0:880c:2:d0:07
 
 ;******pengo (set 3 not encrypted)
-pengo3u:
+pengoj:
 0:8840:1e:d0:4d
 0:880c:2:d0:07
 
-pengo2:
-pengo2u:
+pengoa:
+pengo:
 pengo4: ;******Pengo (set 4)
 0:8840:1e:00:4d
 0:880c:2:00:00
