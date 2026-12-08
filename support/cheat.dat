@@ -69546,10 +69546,10 @@
 :inthuntu:00000303:E0084:00000007:FFFFFFFF:Select next stage
 
 ; [ Intrepid (set 2) ]
-:intrepi2:00000000:8101:00000009:FFFFFFFF:Infinite Lives
-:intrepi2:00000000:808E:00000099:FFFFFFFF:Infinite Bonus
-:intrepi2:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to     ]
-:intrepi2:60000000:0000:00000000:00000000:[ enable Invincibility.          ]
+:intrepid2:00000000:8101:00000009:FFFFFFFF:Infinite Lives
+:intrepid2:00000000:808E:00000099:FFFFFFFF:Infinite Bonus
+:intrepid2:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to     ]
+:intrepid2:60000000:0000:00000000:00000000:[ enable Invincibility.          ]
 
 ; [ Intrepid (set 1) ]
 :intrepid:00000000:8101:00000009:FFFFFFFF:Infinite Lives
@@ -203953,7 +203953,7 @@
 ;imsorry=imsorryj
 ;indytem2~=indytem3~=(indytem4=indytemd=indytemp)
 ;inthunt=inthuntu=kaiteids
-;intrepi2=intrepid=zaryavos
+;intrepid2=intrepid=zaryavos
 ;invrvngedu=invrvnge
 ;jack=jack2=jack3=treahunt
 ;jackal=jackalj=topgunbl=topgunr
