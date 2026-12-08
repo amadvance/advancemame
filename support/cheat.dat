@@ -187160,12 +187160,12 @@
 :tutankhm:00000000:8885:00000001:FFFFFFFF:Always have a Key
 :tutankhm:00000001:8885:00000001:FFFFFFFF:Get a Key Now!
 
-; [ Tutankham (Stern) ]
-:tutankst:00000000:8880:00000005:FFFFFFFF:Infinite Lives
-:tutankst:00000000:8882:00000006:FFFFFFFF:Infinite Bombs
-:tutankst:00000000:886D:000000FF:FFFFFFFF:Infinite Time
-:tutankst:00000000:8885:00000001:FFFFFFFF:Always have a Key
-:tutankst:00000001:8885:00000001:FFFFFFFF:Get a Key Now!
+; [ Tutankham (Stern Electronics) ]
+:tutankhms:00000000:8880:00000005:FFFFFFFF:Infinite Lives
+:tutankhms:00000000:8882:00000006:FFFFFFFF:Infinite Bombs
+:tutankhms:00000000:886D:000000FF:FFFFFFFF:Infinite Time
+:tutankhms:00000000:8885:00000001:FFFFFFFF:Always have a Key
+:tutankhms:00000001:8885:00000001:FFFFFFFF:Get a Key Now!
 
 ; [ Tut's Tomb ]
 :tutstomb:00100000:00060036:00003939:FFFFFFFF:Infinite Time
@@ -204557,7 +204557,7 @@
 ;tunhunt=tunhuntc
 ;turbo=turboa=turbob
 ;turtshipk=turtship=turtshipj
-;tutankhm=tutankst
+;tutankhm=tutankhms
 ;twotiger=twotigrc
 ;twcup94a=twrldc94     (twcup94a not working so untested)
 ;tx1=tx1a    (unchecked relationship)

@@ -4951,7 +4951,7 @@ const game_driver * const drivers[] =
 
 	/* Konami bitmap games */
 	DRIVER( tutankhm )	/* GX350 (c) 1982 Konami */
-	DRIVER( tutankst )	/* GX350 (c) 1982 Stern */
+	DRIVER( tutankhms )	/* GX350 (c) 1982 Stern */
 	DRIVER( junofrst )	/* GX310 (c) 1983 Konami */
 	DRIVER( junofrstg )	/* GX310 (c) 1983 Konami + Gottlieb license */
 
