@@ -5954,8 +5954,8 @@ const game_driver * const drivers[] =
 	DRIVER( pow )		/* A7008 'DG' (c) 1988 */
 	DRIVER( powj )		/* A7008 'DG' (c) 1988 */
 	DRIVER( searchar )	/* A8007 'BH' (c) 1989 */
-	DRIVER( sercharu )	/* A8007 'BH' (c) 1989 */
-	DRIVER( sercharj )	/* A8007 'BH' (c) 1989 */
+	DRIVER( searcharu )	/* A8007 'BH' (c) 1989 */
+	DRIVER( searcharj )	/* A8007 'BH' (c) 1989 */
 	DRIVER( streetsm )	/* A8007 'S2' (c) 1989 */
 	DRIVER( streets1 )	/* A7008 'S2' (c) 1989 */
 	DRIVER( streetsw )	/*            (c) 1989 */
