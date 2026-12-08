@@ -108110,70 +108110,70 @@
 :msbingo:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :msbingo:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Ms. Pacman Champion Edition / Super Zola Pac Gal ]
-:mschamp:00000000:04E6E:00000099:FFFFFFFF:Infinite Credits
-:mschamp:00000000:04120:00000009:FFFFFFFF:Infinite Time
-:mschamp:00000000:04E14:00000006:FFFFFFFF:Infinite Lives
-:mschamp:00010000:04E15:00000005:FFFFFFFF:Infinite Lives (2/2)
-:mschamp:20A00000:19774:001FF0C3:FFFFFFFF:Invincibility
-:mschamp:20A10000:19FF0:000420A7:FFFFFFFF:Invincibility (2/4):1st = jp $1FF0, 2nd = and a/jp nz, $1FF7
-:mschamp:20B10000:19FF3:1764C3AF:FFFFFFFF:Invincibility (3/4):xor a/jp $1764 (Normal Ghost)
-:mschamp:20B10000:19FF7:1777C3AF:FFFFFFFF:Invincibility (4/4):xor a/jp $1777 (Blue Ghost)
-:mschamp:20800000:1980B:00000001:FFFFFFFF:Enable Speed Hack:This will greatly speed up your character.
-:mschamp:00000001:04E0E:000000F4:FFFFFFFF:Finish this Level Now!
-:mschamp:60000000:00000:00000000:00000000:[ ------- Starting Levels ------ ]
-:mschamp:60000000:00000:00000000:00000000:[Deactivate the cheats after     ]
-:mschamp:60000000:00000:00000000:00000000:[starting the level or leave them]
-:mschamp:60000000:00000:00000000:00000000:[active to repeat the level.     ]
-:mschamp:00000000:04E0A:0000007E:FFFFFFFF:Start at Kite
-:mschamp:00010000:04E13:00000001:FFFFFFFF:Start at Kite (2/2)
-:mschamp:00000000:04E0A:0000007F:FFFFFFFF:Start at Drum
-:mschamp:00010000:04E13:00000002:FFFFFFFF:Start at Drum (2/2)
-:mschamp:00000000:04E0A:00000080:FFFFFFFF:Start at Balloon
-:mschamp:00010000:04E13:00000003:FFFFFFFF:Start at Balloon (2/2)
-:mschamp:00000000:04E0A:00000081:FFFFFFFF:Start at Train
-:mschamp:00010000:04E13:00000004:FFFFFFFF:Start at Train (2/2)
-:mschamp:00000000:04E0A:00000082:FFFFFFFF:Start at Skateboard
-:mschamp:00010000:04E13:00000005:FFFFFFFF:Start at Skateboard (2/2)
-:mschamp:00000000:04E0A:00000083:FFFFFFFF:Start at Frothy Pint
-:mschamp:00010000:04E13:00000006:FFFFFFFF:Start at Frothy Pint (2/2)
-:mschamp:00000000:04E0A:00000084:FFFFFFFF:Start at Multifruit 1a
-:mschamp:00010000:04E13:00000007:FFFFFFFF:Start at Multifruit 1a (2/2)
-:mschamp:00000000:04E0A:00000085:FFFFFFFF:Start at Multifruit 1b
-:mschamp:00010000:04E13:00000008:FFFFFFFF:Start at Multifruit 1b (2/2)
-:mschamp:00000000:04E0A:00000086:FFFFFFFF:Start at Multifruit 2
-:mschamp:00010000:04E13:00000009:FFFFFFFF:Start at Multifruit 2 (2/2)
-:mschamp:60000000:00000:00000000:00000000:[ ------- Practice Levels ------ ]
-:mschamp:00000000:04E13:00000000:FFFFFFFF:Practice Tricycle
-:mschamp:00000000:04E13:00000001:FFFFFFFF:Practice Kite
-:mschamp:00000000:04E13:00000002:FFFFFFFF:Practice Drum
-:mschamp:00000000:04E13:00000003:FFFFFFFF:Practice Balloon
-:mschamp:00000000:04E13:00000004:FFFFFFFF:Practice Train
-:mschamp:00000000:04E13:00000005:FFFFFFFF:Practice Skateboard
-:mschamp:00000000:04E13:00000006:FFFFFFFF:Practice Frothy Pint
-:mschamp:00000000:04E13:00000007:FFFFFFFF:Practice Multifruit (board 1)
-:mschamp:00000000:04E13:00000009:FFFFFFFF:Practice Multifruit (board 2)
-:mschamp:00000000:04E13:000000FF:FFFFFFFF:Split-Screen (Unplayable)
-:mschamp:00000000:04E13:000000FE:FFFFFFFF:No maze or dots(Unfinishable)
-:mschamp:60000000:00000:00000000:00000000:[ ------- Practice Speeds ------ ]
-:mschamp:00000000:04DBD:00000000:FFFFFFFF:Stay blue until eaten
-:mschamp:00010000:04DBE:00000000:FFFFFFFF:Stay blue until eaten (2/2)
-:mschamp:00000000:04DBD:00000058:FFFFFFFF:Slow changeback
-:mschamp:00010000:04DBE:00000002:FFFFFFFF:Slow changeback (2/2)
-:mschamp:00000000:04DBD:00000068:FFFFFFFF:Moderate changeback
-:mschamp:00010000:04DBE:00000001:FFFFFFFF:Moderate changeback (2/2)
-:mschamp:00000000:04DBD:000000F0:FFFFFFFF:Quick changeback
-:mschamp:00010000:04DBE:00000000:FFFFFFFF:Quick changeback (2/2)
-:mschamp:00000000:04DBD:00000078:FFFFFFFF:Lightning changeback
-:mschamp:00010000:04DBE:00000000:FFFFFFFF:Lightning changeback (2/2)
-:mschamp:00000000:04DBD:00000001:FFFFFFFF:No change to blue
-:mschamp:00010000:04DBE:00000000:FFFFFFFF:No change to blue (2/2)
-:mschamp:60000000:00000:00000000:00000000:[ -------- Ghost Status -------- ]
-:mschamp:00000000:04DA7:00000001:FFFFFFFF:Red always blue
-:mschamp:00000000:04DA8:00000001:FFFFFFFF:Pink always blue
-:mschamp:00000000:04DA9:00000001:FFFFFFFF:Green always blue
-:mschamp:00000000:04DAA:00000001:FFFFFFFF:Orange always blue
-:mschamp:00000000:04DA5:00000000:FFFFFFFF:Ghosts Always Edible (No Pts)
+; [ Ms. Pacman Champion Edition / Super Zola-Puc Gal ]
+:mschamps:00000000:04E6E:00000099:FFFFFFFF:Infinite Credits
+:mschamps:00000000:04120:00000009:FFFFFFFF:Infinite Time
+:mschamps:00000000:04E14:00000006:FFFFFFFF:Infinite Lives
+:mschamps:00010000:04E15:00000005:FFFFFFFF:Infinite Lives (2/2)
+:mschamps:20A00000:19774:001FF0C3:FFFFFFFF:Invincibility
+:mschamps:20A10000:19FF0:000420A7:FFFFFFFF:Invincibility (2/4):1st = jp $1FF0, 2nd = and a/jp nz, $1FF7
+:mschamps:20B10000:19FF3:1764C3AF:FFFFFFFF:Invincibility (3/4):xor a/jp $1764 (Normal Ghost)
+:mschamps:20B10000:19FF7:1777C3AF:FFFFFFFF:Invincibility (4/4):xor a/jp $1777 (Blue Ghost)
+:mschamps:20800000:1980B:00000001:FFFFFFFF:Enable Speed Hack:This will greatly speed up your character.
+:mschamps:00000001:04E0E:000000F4:FFFFFFFF:Finish this Level Now!
+:mschamps:60000000:00000:00000000:00000000:[ ------- Starting Levels ------ ]
+:mschamps:60000000:00000:00000000:00000000:[Deactivate the cheats after     ]
+:mschamps:60000000:00000:00000000:00000000:[starting the level or leave them]
+:mschamps:60000000:00000:00000000:00000000:[active to repeat the level.     ]
+:mschamps:00000000:04E0A:0000007E:FFFFFFFF:Start at Kite
+:mschamps:00010000:04E13:00000001:FFFFFFFF:Start at Kite (2/2)
+:mschamps:00000000:04E0A:0000007F:FFFFFFFF:Start at Drum
+:mschamps:00010000:04E13:00000002:FFFFFFFF:Start at Drum (2/2)
+:mschamps:00000000:04E0A:00000080:FFFFFFFF:Start at Balloon
+:mschamps:00010000:04E13:00000003:FFFFFFFF:Start at Balloon (2/2)
+:mschamps:00000000:04E0A:00000081:FFFFFFFF:Start at Train
+:mschamps:00010000:04E13:00000004:FFFFFFFF:Start at Train (2/2)
+:mschamps:00000000:04E0A:00000082:FFFFFFFF:Start at Skateboard
+:mschamps:00010000:04E13:00000005:FFFFFFFF:Start at Skateboard (2/2)
+:mschamps:00000000:04E0A:00000083:FFFFFFFF:Start at Frothy Pint
+:mschamps:00010000:04E13:00000006:FFFFFFFF:Start at Frothy Pint (2/2)
+:mschamps:00000000:04E0A:00000084:FFFFFFFF:Start at Multifruit 1a
+:mschamps:00010000:04E13:00000007:FFFFFFFF:Start at Multifruit 1a (2/2)
+:mschamps:00000000:04E0A:00000085:FFFFFFFF:Start at Multifruit 1b
+:mschamps:00010000:04E13:00000008:FFFFFFFF:Start at Multifruit 1b (2/2)
+:mschamps:00000000:04E0A:00000086:FFFFFFFF:Start at Multifruit 2
+:mschamps:00010000:04E13:00000009:FFFFFFFF:Start at Multifruit 2 (2/2)
+:mschamps:60000000:00000:00000000:00000000:[ ------- Practice Levels ------ ]
+:mschamps:00000000:04E13:00000000:FFFFFFFF:Practice Tricycle
+:mschamps:00000000:04E13:00000001:FFFFFFFF:Practice Kite
+:mschamps:00000000:04E13:00000002:FFFFFFFF:Practice Drum
+:mschamps:00000000:04E13:00000003:FFFFFFFF:Practice Balloon
+:mschamps:00000000:04E13:00000004:FFFFFFFF:Practice Train
+:mschamps:00000000:04E13:00000005:FFFFFFFF:Practice Skateboard
+:mschamps:00000000:04E13:00000006:FFFFFFFF:Practice Frothy Pint
+:mschamps:00000000:04E13:00000007:FFFFFFFF:Practice Multifruit (board 1)
+:mschamps:00000000:04E13:00000009:FFFFFFFF:Practice Multifruit (board 2)
+:mschamps:00000000:04E13:000000FF:FFFFFFFF:Split-Screen (Unplayable)
+:mschamps:00000000:04E13:000000FE:FFFFFFFF:No maze or dots(Unfinishable)
+:mschamps:60000000:00000:00000000:00000000:[ ------- Practice Speeds ------ ]
+:mschamps:00000000:04DBD:00000000:FFFFFFFF:Stay blue until eaten
+:mschamps:00010000:04DBE:00000000:FFFFFFFF:Stay blue until eaten (2/2)
+:mschamps:00000000:04DBD:00000058:FFFFFFFF:Slow changeback
+:mschamps:00010000:04DBE:00000002:FFFFFFFF:Slow changeback (2/2)
+:mschamps:00000000:04DBD:00000068:FFFFFFFF:Moderate changeback
+:mschamps:00010000:04DBE:00000001:FFFFFFFF:Moderate changeback (2/2)
+:mschamps:00000000:04DBD:000000F0:FFFFFFFF:Quick changeback
+:mschamps:00010000:04DBE:00000000:FFFFFFFF:Quick changeback (2/2)
+:mschamps:00000000:04DBD:00000078:FFFFFFFF:Lightning changeback
+:mschamps:00010000:04DBE:00000000:FFFFFFFF:Lightning changeback (2/2)
+:mschamps:00000000:04DBD:00000001:FFFFFFFF:No change to blue
+:mschamps:00010000:04DBE:00000000:FFFFFFFF:No change to blue (2/2)
+:mschamps:60000000:00000:00000000:00000000:[ -------- Ghost Status -------- ]
+:mschamps:00000000:04DA7:00000001:FFFFFFFF:Red always blue
+:mschamps:00000000:04DA8:00000001:FFFFFFFF:Pink always blue
+:mschamps:00000000:04DA9:00000001:FFFFFFFF:Green always blue
+:mschamps:00000000:04DAA:00000001:FFFFFFFF:Orange always blue
+:mschamps:00000000:04DA5:00000000:FFFFFFFF:Ghosts Always Edible (No Pts)
 
 ; [ Mahjong Scout Man (Japan) ]
 :mscoutm:60000000:0000:00000000:00000000:[The winning hand cheat must]
@@ -111132,7 +111132,7 @@
 :mslugx:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :mslugx:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Ms. Pac-Man (bootleg) ]
+; [ Ms. Pac-Man (bootleg, set 1) ]
 :mspacmab:00000000:4E14:00000006:FFFFFFFF:Infinite Lives
 :mspacmab:00010000:4E15:00000005:FFFFFFFF:Infinite Lives (2/2)
 :mspacmab:20A00000:1774:003CE0C3:FFFFFFFF:Invincibility
@@ -111321,7 +111321,7 @@
 :mspacmat:00000000:04DAA:00000001:FFFFFFFF:Orange always blue
 :mspacmat:00000000:04DA5:00000000:FFFFFFFF:Ghosts Always Edible (No Pts)
 
-; [ Ms. Pac-Man (bootleg, (encrypted)) ]
+; [ Ms. Pac-Man (bootleg, encrypted) ]
 :mspacmbe:00000000:4E14:00000006:FFFFFFFF:Infinite Lives
 :mspacmbe:00010000:4E15:00000005:FFFFFFFF:Infinite Lives (2/2)
 :mspacmbe:20A00000:1774:003CE0C3:FFFFFFFF:Invincibility
@@ -111384,7 +111384,7 @@
 :mspacmbe:00000000:4DAA:00000001:FFFFFFFF:Orange always blue
 :mspacmbe:00000000:4DA5:00000000:FFFFFFFF:Ghosts Always Edible (No Pts)
 
-; [ Ms. Pac-Man (with speedup hack) ]
+; [ Ms. Pac-Man (speedup hack) ]
 :mspacmnf:00000000:04E14:00000006:FFFFFFFF:Infinite Lives
 :mspacmnf:00010000:04E15:00000005:FFFFFFFF:Infinite Lives (2/2)
 :mspacmnf:20A00000:11774:003CE0C3:FFFFFFFF:Invincibility
@@ -129743,7 +129743,7 @@
 :pacappsp:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :pacappsp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Pac-Gal ]
+; [ Pac-Gal (set 1) ]
 :pacgal:00000000:4E14:00000006:FFFFFFFF:Infinite Lives
 :pacgal:00010000:4E15:00000005:FFFFFFFF:Infinite Lives (2/2)
 :pacgal:20A00000:1774:003CE0C3:FFFFFFFF:Invincibility
