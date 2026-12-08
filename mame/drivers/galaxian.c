@@ -6915,6 +6915,7 @@ GAME( 1981, mshuttlj, mshuttle, mshuttle, mshuttle, cclimbrj, ROT0,   "Nichibuts
 GAME( 1981, mshutlj2, mshuttle, mshuttle, mshuttle, cclimbrj, ROT0,   "Nichibutsu", "Moon Shuttle (Japan set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1980, moonal2,  0,        mooncrst, moonal2,  0,        ROT90,  "Nichibutsu", "Moon Alien Part 2", GAME_SUPPORTS_SAVE )
 GAME( 1980, moonal2b, moonal2,  mooncrst, moonal2,  0,        ROT90,  "Nichibutsu", "Moon Alien Part 2 (older version)", GAME_SUPPORTS_SAVE )
+/* parent differs from MAME on purpose: grouped with moonal2, the other Nichibutsu game on the same hardware sharing its ROMs */
 GAME( 1980, supergx,  moonal2,  galaxian, superg,   0,        ROT90,  "Nichibutsu", "Super GX", GAME_NOT_WORKING | GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE )
 GAME( 1982, skybase,  0,        skybase,  skybase,  0,        ROT90,  "Omori Electric Co., Ltd.", "Sky Base", GAME_SUPPORTS_SAVE )
 GAME( 19??, omegab,   theend,   galaxian, omega,    0,        ROT270, "bootleg?", "Omega (bootleg?)", GAME_SUPPORTS_SAVE )
@@ -6939,6 +6940,7 @@ GAME( 1986, racknrol, 0,        racknrol, racknrol, 0,	      ROT0,   "Status (Sh
 GAME( 1986, hexpool,  racknrol, racknrol, racknrol, 0,	      ROT90,  "Shinkai", "Hex Pool", GAME_SUPPORTS_SAVE )
 GAME( 1985, trvchlng, 0,        racknrol, trvchlng, 0,	      ROT90,  "Joyland (Senko License)", "Trivia Challenge", GAME_NOT_WORKING | GAME_SUPPORTS_SAVE )
 GAME( 1980, luctoday, 0,        galaxian, luctoday, 0,        ROT270, "Sigma", "Lucky Today",GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE )
+/* parent differs from MAME on purpose: standalone game, it shares no ROMs with luctoday */
 GAME( 19??, chewing,  luctoday, galaxian, luctoday, 0,        ROT90,  "unknown", "Chewing Gum", GAME_SUPPORTS_SAVE | GAME_STANDALONE )
 
 GAME( 1982, monsterz, 0, monsterz, monsterz, monsterz, ORIENTATION_FLIP_X, "Nihon Game", "Monster Zero (set 1)", GAME_SUPPORTS_SAVE )

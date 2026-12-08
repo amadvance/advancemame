@@ -2527,8 +2527,11 @@ GAME( 1994, headonch, 0,        segac2,   headonch, c2boot,   ROT0, "Sega",     
 
 /* Atlus Print Club 'Games' (C-2 Hardware, might not be possible to support them because they use camera + printer, really just put here for reference) */
 GAME( 1995, pclubj,   0,        segac2,   pclub,    pclub,    ROT0, "Atlus",                  "Print Club (Japan Vol.1)", GAME_NOT_WORKING )
+/* parent differs from MAME on purpose: grouped with pclubj, a later volume of the same game */
 GAME( 1995, pclubjv2, pclubj,   segac2,   pclub,    pclubjv2, ROT0, "Atlus",                  "Print Club (Japan Vol.2)", GAME_NOT_WORKING )
+/* parent differs from MAME on purpose: grouped with pclubj, a later volume of the same game */
 GAME( 1996, pclubjv4, pclubj,   segac2,   pclub,    pclubjv4, ROT0, "Atlus",                  "Print Club (Japan Vol.4)", GAME_NOT_WORKING )
+/* parent differs from MAME on purpose: grouped with pclubj, a later volume of the same game */
 GAME( 1996, pclubjv5, pclubj,   segac2,   pclub,    pclubjv5, ROT0, "Atlus",                  "Print Club (Japan Vol.5)", GAME_NOT_WORKING )
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */

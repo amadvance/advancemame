@@ -7273,5 +7273,7 @@ GAME( 1991, lockonph, 0, lockonph, lockonph, lockonph, ROT0, "Philko", "Lock On 
 GAME( 1991, dfjail, 0, dfjail, dfjail, dfjail, ROT0, "Philko", "The Destroyer From Jail (Korea)", GAME_NO_COCKTAIL )
 
 DEVICE( 2006, isgsm, "bootleg (ISG)", "ISG Selection Master Type 2006 BIOS" )
+/* parent differs from MAME on purpose: grouped with tetris, a Korean bootleg of the same game */
 GAME( 2006, tetrbx, tetris, isgsm, tetrbx, tetrbx, ROT0, "bootleg (ISG)", "Tetris / Bloxeed (Korean System 16 bootleg) (ISG Selection Master Type 2006)", 0 )
+/* parent differs from MAME on purpose: grouped with shinobi, a Korean bootleg of the same game */
 GAME( 2008, shinfz, shinobi, isgsm, shinfz, shinfz, ROT0, "bootleg (ISG)", "Shinobi / FZ-2006 (Korean System 16 bootleg) (ISG Selection Master Type 2006)", 0 )

@@ -8908,7 +8908,7 @@ GAMEB( 2004, kf2k5uni, kof2002,  neogeo, neogeo, neogeo,  kf2k5uni, ROT0, "bootl
 GAMEB( 2005, kf10thep, kof2002,  neogeo, neogeo, neogeo,  kf10thep, ROT0, "bootleg", "The King of Fighters 10th Anniversary Extra Plus (bootleg of The King of Fighters 2002)", 0 ) /* fake SNK copyright */
 GAMEB( 2004, kof2k4se, kof2002,  neogeo, neogeo, neogeo,  kof2k4se, ROT0, "bootleg", "The King of Fighters Special Edition 2004 (bootleg of The King of Fighters 2002)", 0 ) /* Hack / Bootleg of kof2002 */
 GAMEB( 2003, mslug5, neogeo,   neogeo, neogeo, neogeo,  mslug5,   ROT0, "SNK Playmore", "Metal Slug 5 (NGM-2680)", 0 )
-/* clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
+/* parent differs from MAME on purpose: clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
 GAME ( 2003, ms5pcb,   mslug5,          neogeo, neogeo,  ms5pcb,   ROT0, "SNK Playmore", "Metal Slug 5 (JAMMA PCB)", 0 )
 GAMEB( 2003, ms5plus, mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "bootleg", "Metal Slug 5 Plus (bootleg)",0 )
 GAME ( 2003, svcpcb,   0,                neogeo, svcpcb,  svcpcb,   ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", 0 ) /* not a clone of neogeo because it's NOT a neogeo cart. */
@@ -9077,6 +9077,7 @@ GAMEB( 2001, vliner6e, vliner,   neogeo, neogeo, vliner,  vliner,   ROT0, "Dyna 
 GAMEB( 2001, vliner54, vliner,   neogeo, neogeo, vliner,  vliner,   ROT0, "Dyna / BrezzaSoft", "V-Liner (v0.54)", 0 )
 
 /* Bootleg NeoCD to MVS conversion */
+/* parent differs from MAME on purpose: grouped with csw2, the full CD music version of the same game */
 GAMEB( 1996, crswd2bl, csw2,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "bootleg (Razoola)", "Crossed Swords 2 (bootleg of CD version)", 0 )
 
 /* Kyle Hodgetts */

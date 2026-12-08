@@ -380,4 +380,5 @@ ROM_START( shougi2 )
 ROM_END
 
 GAME( 198?, shougi,  0,        shougi,  shougi,  0, ROT0, "Alpha Denshi", "Shougi", GAME_UNEMULATED_PROTECTION )
+/* parent differs from MAME on purpose: grouped with shougi, the sequel on the same hardware */
 GAME( 198?, shougi2, shougi,   shougi,  shougi,  0, ROT0, "Alpha Denshi", "Shougi 2", GAME_UNEMULATED_PROTECTION )
