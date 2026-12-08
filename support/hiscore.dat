@@ -6331,6 +6331,7 @@ dharma:
 ;*******shangha3.c (shanghai iii (japan))
 ;** you must let the highscore display in attract mode before starting a game  ** 
 shangha3:
+shangha3j:
 0:307be2:78:00:1d
 
 ;********shanghai.c (shanghai ii (japan))
