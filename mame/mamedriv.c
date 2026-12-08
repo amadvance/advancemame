@@ -2466,8 +2466,8 @@ const game_driver * const drivers[] =
 
 	/* Williams games */
 	DRIVER( defender )	/* (c) 1980 */
-	DRIVER( defendg )	/* (c) 1980 */
-	DRIVER( defendw )	/* (c) 1980 */
+	DRIVER( defenderg )	/* (c) 1980 */
+	DRIVER( defenderb )	/* (c) 1980 */
 	DRIVER( defndjeu )	/* bootleg */
 	DRIVER( tornado1 )	/* bootleg */
 	DRIVER( tornado2 )	/* bootleg */

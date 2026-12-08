@@ -49309,7 +49309,7 @@
 :deathbrd:00010001:100294:00000000:FFFFFFFF:Drain All Energy Now! PL2 (3/4)
 :deathbrd:00010001:100295:00000000:FFFFFFFF:Drain All Energy Now! PL2 (4/4)
 
-; [ Defense Command (set 1) ]
+; [ Defense Command (bootleg of Defender) ]
 :defcmnd:00000000:A037:00000099:FFFFFFFF:Infinite Credits
 :defcmnd:20800000:E8A4:00000000:FFFFFFFF:Invincibility
 :defcmnd:20810000:E8AB:00000020:FFFFFFFF:Invincibility (2/2)
@@ -49323,7 +49323,7 @@
 :defcmnd:00000701:A1DF:00000063:FFFFFFFF:Select Current Attack Wave PL2
 :defcmnd:00000703:A1DF:00000063:FFFFFFFF:Select Next Attack Wave PL2
 
-; [ Defence Command ]
+; [ Defence Command (bootleg of Defender) ]
 :defence:00000000:A037:00000099:FFFFFFFF:Infinite Credits
 :defence:20800000:E861:00000000:FFFFFFFF:Invincibility
 :defence:20810000:E868:00000020:FFFFFFFF:Invincibility (2/2)
@@ -49352,32 +49352,32 @@
 :defender:00000703:A207:00000063:FFFFFFFF:Select Next Attack Wave PL2
 
 ; [ Defender (Green label) ]
-:defendg:00000000:A037:00000099:FFFFFFFF:Infinite Credits
-:defendg:20800000:E7EC:00000000:FFFFFFFF:Invincibility
-:defendg:20810000:E7F3:00000020:FFFFFFFF:Invincibility (2/2)
-:defendg:00000000:A0BD:0000000A:FFFFFFFF:Always start and end with 10 defendees:You will never go onto space with this cheat but the defendees will disappear as they are captured or destroyed.
-:defendg:00000000:A1A4:00000005:FFFFFFFF:Infinite Lives PL1
-:defendg:00000000:A1A6:00000004:FFFFFFFF:Infinite Smart Bombs PL1
-:defendg:00000701:A1A5:00000063:FFFFFFFF:Select Current Attack Wave PL1
-:defendg:00000703:A1A5:00000063:FFFFFFFF:Select Next Attack Wave PL1
-:defendg:00000000:A1E1:00000005:FFFFFFFF:Infinite Lives PL2
-:defendg:00000000:A1E3:00000004:FFFFFFFF:Infinite Smart Bombs PL2
-:defendg:00000701:A1E2:00000063:FFFFFFFF:Select Current Attack Wave PL2
-:defendg:00000703:A1E2:00000063:FFFFFFFF:Select Next Attack Wave PL2
+:defenderg:00000000:A037:00000099:FFFFFFFF:Infinite Credits
+:defenderg:20800000:E7EC:00000000:FFFFFFFF:Invincibility
+:defenderg:20810000:E7F3:00000020:FFFFFFFF:Invincibility (2/2)
+:defenderg:00000000:A0BD:0000000A:FFFFFFFF:Always start and end with 10 defendees:You will never go onto space with this cheat but the defendees will disappear as they are captured or destroyed.
+:defenderg:00000000:A1A4:00000005:FFFFFFFF:Infinite Lives PL1
+:defenderg:00000000:A1A6:00000004:FFFFFFFF:Infinite Smart Bombs PL1
+:defenderg:00000701:A1A5:00000063:FFFFFFFF:Select Current Attack Wave PL1
+:defenderg:00000703:A1A5:00000063:FFFFFFFF:Select Next Attack Wave PL1
+:defenderg:00000000:A1E1:00000005:FFFFFFFF:Infinite Lives PL2
+:defenderg:00000000:A1E3:00000004:FFFFFFFF:Infinite Smart Bombs PL2
+:defenderg:00000701:A1E2:00000063:FFFFFFFF:Select Current Attack Wave PL2
+:defenderg:00000703:A1E2:00000063:FFFFFFFF:Select Next Attack Wave PL2
 
-; [ Defender (White label) ]
-:defendw:00000000:A037:00000099:FFFFFFFF:Infinite Credits
-:defendw:20800000:E7EC:00000000:FFFFFFFF:Invincibility
-:defendw:20810000:E7F3:00000020:FFFFFFFF:Invincibility (2/2)
-:defendw:00000000:A0BD:0000000A:FFFFFFFF:Always start and end with 10 defendees:You will never go onto space with this cheat but the defendees will disappear as they are captured or destroyed.
-:defendw:00000000:A1A4:00000005:FFFFFFFF:Infinite Lives PL1
-:defendw:00000000:A1A6:00000004:FFFFFFFF:Infinite Smart Bombs PL1
-:defendw:00000701:A1A5:00000063:FFFFFFFF:Select Current Attack Wave PL1
-:defendw:00000703:A1A5:00000063:FFFFFFFF:Select Next Attack Wave PL1
-:defendw:00000000:A1E1:00000005:FFFFFFFF:Infinite Lives PL2
-:defendw:00000000:A1E3:00000004:FFFFFFFF:Infinite Smart Bombs PL2
-:defendw:00000701:A1E2:00000063:FFFFFFFF:Select Current Attack Wave PL2
-:defendw:00000703:A1E2:00000063:FFFFFFFF:Select Next Attack Wave PL2
+; [ Defender (Blue label) ]
+:defenderb:00000000:A037:00000099:FFFFFFFF:Infinite Credits
+:defenderb:20800000:E7EC:00000000:FFFFFFFF:Invincibility
+:defenderb:20810000:E7F3:00000020:FFFFFFFF:Invincibility (2/2)
+:defenderb:00000000:A0BD:0000000A:FFFFFFFF:Always start and end with 10 defendees:You will never go onto space with this cheat but the defendees will disappear as they are captured or destroyed.
+:defenderb:00000000:A1A4:00000005:FFFFFFFF:Infinite Lives PL1
+:defenderb:00000000:A1A6:00000004:FFFFFFFF:Infinite Smart Bombs PL1
+:defenderb:00000701:A1A5:00000063:FFFFFFFF:Select Current Attack Wave PL1
+:defenderb:00000703:A1A5:00000063:FFFFFFFF:Select Next Attack Wave PL1
+:defenderb:00000000:A1E1:00000005:FFFFFFFF:Infinite Lives PL2
+:defenderb:00000000:A1E3:00000004:FFFFFFFF:Infinite Smart Bombs PL2
+:defenderb:00000701:A1E2:00000063:FFFFFFFF:Select Current Attack Wave PL2
+:defenderb:00000703:A1E2:00000063:FFFFFFFF:Select Next Attack Wave PL2
 
 ; [ Defense (System 16B, FD1089A 317-0028) ]
 :defense:00000000:FFC60D:00000009:FFFFFFFF:Infinite Credits
@@ -177566,7 +177566,7 @@
 :startrgn:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :startrgn:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Star Trek (Defender bootleg) ]
+; [ Star Trek (bootleg of Defender) ]
 :startrkd:00000000:A037:00000099:FFFFFFFF:Infinite Credits
 :startrkd:20800000:E8A4:00000000:FFFFFFFF:Invincibility
 :startrkd:20810000:E8AB:00000020:FFFFFFFF:Invincibility (2/2)
@@ -185555,7 +185555,7 @@
 :toride2g:00000000:40D215:0000006E:FFFFFFFF:Infinite Time PL1
 :toride2g:00000000:40D415:0000006E:FFFFFFFF:Infinite Time PL2
 
-; [ Tornado (bootleg set 1) ]
+; [ Tornado (bootleg of Defender, set 1) ]
 :tornado1:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :tornado1:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :tornado1:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -185565,7 +185565,7 @@
 :tornado1:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :tornado1:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Tornado (bootleg set 2) ]
+; [ Tornado (bootleg of Defender, set 2) ]
 :tornado2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :tornado2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :tornado2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -201523,7 +201523,7 @@
 :zektor:00000000:CD31:0000000A:FFFFFFFF:Infinite Lives PL1
 :zektor:00000000:CD32:0000000A:FFFFFFFF:Infinite Lives PL2
 
-; [ Zero ]
+; [ Zero (bootleg of Defender, set 1) ]
 :zero:00000000:A037:00000099:FFFFFFFF:Infinite Credits
 :zero:20800000:E8A4:00000000:FFFFFFFF:Invincibility
 :zero:20810000:E8AB:00000020:FFFFFFFF:Invincibility (2/2)
