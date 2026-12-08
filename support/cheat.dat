@@ -185991,18 +185991,18 @@
 :travrusa:60000000:0000:00000000:00000000:[enable an alternate        ]
 :travrusa:60000000:0000:00000000:00000000:[Invincibility cheat.       ]
 
-; [ Tricky Doc (Set 2) ]
-:trckydca:00000000:E0B4:00000090:FFFFFFFF:Infinite Credits
-:trckydca:00000301:E6A0:00000005:FFFFFFFF:Select Starting Stage:Set on the map screen
-:trckydca:00000000:E0F2:00000000:FFFFFFFF:Infinite Time
-:trckydca:00000000:E6AC:00000008:FFFFFFFF:Infinite Lives
-:trckydca:20800000:1B67:000000C9:FFFFFFFF:Invincibility:You die though when you fall off a high platform
-:trckydca:20810000:2755:000000C9:FFFFFFFF:Invincibility (2/2)
-:trckydca:00000000:E25A:0000000A:FFFFFFFF:Always Have Spray
-:trckydca:00010000:E6A9:000000FF:FFFFFFFF:Always Have Spray (2/2)
-:trckydca:00000000:E356:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
+; [ Tricky Doc (set 2) ]
+:trckydoca:00000000:E0B4:00000090:FFFFFFFF:Infinite Credits
+:trckydoca:00000301:E6A0:00000005:FFFFFFFF:Select Starting Stage:Set on the map screen
+:trckydoca:00000000:E0F2:00000000:FFFFFFFF:Infinite Time
+:trckydoca:00000000:E6AC:00000008:FFFFFFFF:Infinite Lives
+:trckydoca:20800000:1B67:000000C9:FFFFFFFF:Invincibility:You die though when you fall off a high platform
+:trckydoca:20810000:2755:000000C9:FFFFFFFF:Invincibility (2/2)
+:trckydoca:00000000:E25A:0000000A:FFFFFFFF:Always Have Spray
+:trckydoca:00010000:E6A9:000000FF:FFFFFFFF:Always Have Spray (2/2)
+:trckydoca:00000000:E356:00000000:00000002:Rapid Fire:Turn it OFF on the name entry screen
 
-; [ Tricky Doc (Set 1) ]
+; [ Tricky Doc (set 1) ]
 :trckydoc:00000000:E0B4:00000090:FFFFFFFF:Infinite Credits
 :trckydoc:00000301:E6A0:00000005:FFFFFFFF:Select Starting Stage:Set on the map screen
 :trckydoc:00000000:E0F2:00000000:FFFFFFFF:Infinite Time
@@ -204541,7 +204541,7 @@
 ;tourtab2=tourtabl
 ;toutrun=toutrun2=toutrun3
 ;tp84=tp84a~tp84b
-;trckydca=trckydoc
+;trckydoca=trckydoc
 ;triothej=triothep
 ;triviabb=triviag2=triviasp=triviayp~=triviag1~=triviaes
 ;trog=trog4=trog3=trogpa4=trogpa6
