@@ -6824,7 +6824,8 @@ const game_driver * const drivers[] =
 	DRIVER( tokiu )		/* (c) 1989 Tad + Fabtek license (US) */
 	DRIVER( tokib )		/* bootleg */
 	DRIVER( bloodbro )	/* (c) 1990 Tad */
-	DRIVER( bloodbra )	/* (c) 1990 Tad */
+	DRIVER( bloodbroja )	/* (c) 1990 Tad */
+	DRIVER( bloodbroj )	/* (c) 1990 Tad */
 	DRIVER( weststry )	/* bootleg */
 	DRIVER( skysmash )	/* (c) 1990 Nihon System Inc. */
 	DRIVER( legionna )	/* (c) 1992 TAD Corporation (World) */
