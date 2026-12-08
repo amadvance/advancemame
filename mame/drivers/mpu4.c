@@ -1869,11 +1869,6 @@ MACHINE_DRIVER_END
 #define VID_BIOS \
 	BIOS_LOAD("v4bios", "vid.p1",  0x0000, 0x10000,  CRC(e996bc18) SHA1(49798165640627eb31024319353da04380787b10))
 
-ROM_START( bctvidbs )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
-	VID_BIOS
-ROM_END
-
 ROM_START( v4cmaze3 ) /* this set runs in MFME, so should be OK */
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
 	VID_BIOS
@@ -2033,17 +2028,16 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME( 1994, v4cmaze3,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze Team Challenge (v0.9) (MPU4 Video)",							GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1994, v4cmaze3,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze Team Challenge (v0.9) (MPU4 Video)",							GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 1994, crmazea, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze (AMLD version SWP)",								GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 1994, crmazeb, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze - Now Featuring Ocean Zone (AMLD Version SWP)",	GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
-GAME( 199?, v4turnov,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Turnover (v2.3) (MPU4 Video)",														GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
-GAME( 1990, v4skltrk,bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Skill Trek (v1.1) (MPU4 Video, set 1)",														GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 199?, v4turnov,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Turnover (v2.3) (MPU4 Video)",														GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
+GAME( 1990, v4skltrk,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Skill Trek (v1.1) (MPU4 Video, set 1)",														GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 199?, v4mated, v4mate,  mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Mating Game (v0.4, Datapak) (MPU4 Video)",										GAME_NOT_WORKING|GAME_NO_SOUND )
-GAME( 1996?, v4mate,  bctvidbs,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Mating Game (v0.4) (MPU4 Video)",										GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1996?, v4mate,  0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Mating Game (v0.4) (MPU4 Video)",										GAME_NOT_WORKING|GAME_NO_SOUND )
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME( 199?, bctvidbs,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "MPU4 Video Firmware",												NOT_A_DRIVER )
