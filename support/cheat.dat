@@ -152036,15 +152036,15 @@
 :sectionz:00000000:C08F:00000004:FFFFFFFF:Maximum Power
 :sectionz:00000000:C10F:00000003:FFFFFFFF:Maximum Speed
 
-; [ Sector Zone ]
-:sectrzon:00000000:78A1:00000099:FFFFFFFF:Infinite Lives
-:sectrzon:00000000:78A6:00000090:FFFFFFFF:Infinite Energy
-:sectrzon:00000000:781A:00000004:FFFFFFFF:Invincibility
-:sectrzon:60000000:0000:00000000:00000000:[Also see the Dip Switch Menu  ]
-:sectrzon:60000000:0000:00000000:00000000:[to enable Invincibility. The  ]
-:sectrzon:60000000:0000:00000000:00000000:[above has the benefit of no   ]
-:sectrzon:60000000:0000:00000000:00000000:[background collision          ]
-:sectrzon:60000000:0000:00000000:00000000:[detection.                    ]
+; [ Sector Zone (set 2) ]
+:sectrzona:00000000:78A1:00000099:FFFFFFFF:Infinite Lives
+:sectrzona:00000000:78A6:00000090:FFFFFFFF:Infinite Energy
+:sectrzona:00000000:781A:00000004:FFFFFFFF:Invincibility
+:sectrzona:60000000:0000:00000000:00000000:[Also see the Dip Switch Menu  ]
+:sectrzona:60000000:0000:00000000:00000000:[to enable Invincibility. The  ]
+:sectrzona:60000000:0000:00000000:00000000:[above has the benefit of no   ]
+:sectrzona:60000000:0000:00000000:00000000:[background collision          ]
+:sectrzona:60000000:0000:00000000:00000000:[detection.                    ]
 
 ; [ Sega Ninja ]
 :seganinj:00000000:C039:00000000:FFFFFFFF:Infinite Time
@@ -152066,7 +152066,7 @@
 :seganinju:00000000:C02C:00000009:FFFFFFFF:Infinite Lives PL1
 :seganinju:00000000:C02D:00000009:FFFFFFFF:Infinite Lives PL2
 
-; [ Seicross ]
+; [ Seicross (set 1) ]
 :seicross:00000000:78A1:00000099:FFFFFFFF:Infinite Lives
 :seicross:00000000:78A6:00000090:FFFFFFFF:Infinite Energy
 :seicross:00000000:781A:00000004:FFFFFFFF:Invincibility
@@ -204371,7 +204371,7 @@
 ;scud~scudau~scudplus    (unchecked relationship - make machine single/standalone to play)
 ;searchar=searcharj=searcharu
 ;secretab=secretag=slyspy3=slyspy2
-;sectrzon=seicross
+;sectrzona=seicross
 ;sengekij~sengekis
 ;sengokuh=sengoku
 ;senkyu=senkyua    (unchecked relationship)
