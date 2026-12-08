@@ -3101,6 +3101,316 @@
 :sfp:00000000:FF86DF:00000002:FFFFFFFF:Easy Syouryuuken PL2
 :sfp:00000000:FF86E2:00000002:FFFFFFFF:Easy Hadouken PL2
 
+; [ Splatter House (World, new version (SH3)) ]
+:splatter:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
+:splatter:00000000:018F:00000006:FFFFFFFF:Infinite Lives PL2
+:splatter:00000000:0139:00000006:FFFFFFFF:Infinite Energy PL1
+:splatter:00000000:0179:00000006:FFFFFFFF:Infinite Energy PL2
+:splatter:60000000:0000:00000000:00000000:[ In a 2 player game, use   ]
+:splatter:60000000:0000:00000000:00000000:[  'Invincibility "OFF"'    ]
+:splatter:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
+:splatter:00000000:011D:00000002:FFFFFFFF:Invincibility "ON" PL1
+:splatter:00000001:011D:00000001:FFFFFFFF:Invincibility "OFF" PL1
+:splatter:00000000:015D:00000002:FFFFFFFF:Invincibility "ON" PL2
+:splatter:00000001:015D:00000001:FFFFFFFF:Invincibility "OFF" PL2
+:splatter:60000000:0000:00000000:00000000:[ If you ever forgot to use ]
+:splatter:60000000:0000:00000000:00000000:[   'Invincibility "OFF"'   ]
+:splatter:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
+:splatter:00000001:011D:00000000:FFFFFFFF:Make player disappear PL1
+:splatter:00000001:015D:00000000:FFFFFFFF:Make player disappear PL2
+:splatter:60000000:0000:00000000:00000000:[Infinite Ammo only work on ]
+:splatter:60000000:0000:00000000:00000000:[stages where one of the    ]
+:splatter:60000000:0000:00000000:00000000:[weapons is a rifle and you ]
+:splatter:60000000:0000:00000000:00000000:[have it (weapon 1-5 cheats)]
+:splatter:00000000:09B9:00000009:FFFFFFFF:Infinite Ammo for weapon 1
+:splatter:00000000:09D9:00000009:FFFFFFFF:Infinite Ammo for weapon 2
+:splatter:00000000:09F9:00000009:FFFFFFFF:Infinite Ammo for weapon 3
+:splatter:00000000:0A19:00000009:FFFFFFFF:Infinite Ammo for weapon 4
+:splatter:00000000:0A39:00000009:FFFFFFFF:Infinite Ammo for weapon 5
+:splatter:60000000:0000:00000000:00000000:[NOTE- The weapons change   ]
+:splatter:60000000:0000:00000000:00000000:[depending on which stage   ]
+:splatter:60000000:0000:00000000:00000000:[you are playing.           ]
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:60000000:0000:00000000:00000000:[ List of available weapons ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 1-1   - 1 2        ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 1-2   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 2-1   - 1 2        ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 2-2   - 1          ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 2-3   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 3     - 1 2 3 4    ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 3+    - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 4-1   - 1 2 3 4 5  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 4-1+  - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 4-2   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 4-3   - 1          ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 5-1   - 1          ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 5-2   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 5-3   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 5-4   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 5-5   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 5-6   - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 6     - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[  Stage 7     - no weapon  ]
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:60000000:0000:00000000:00000000:[  Use these codes only if  ]
+:splatter:60000000:0000:00000000:00000000:[  the weapon is available  ]
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:00000001:0143:00000009:FFFFFFFF:Get Weapon 1 Now! PL1
+:splatter:00010001:0144:0000009D:FFFFFFFF:Get Weapon 1 Now! PL1 (2/2)
+:splatter:00000001:0143:00000009:FFFFFFFF:Get Weapon 2 Now! PL1
+:splatter:00010001:0144:000000BD:FFFFFFFF:Get Weapon 2 Now! PL1 (2/2)
+:splatter:00000001:0143:00000009:FFFFFFFF:Get Weapon 3 Now! PL1
+:splatter:00010001:0144:000000FD:FFFFFFFF:Get Weapon 3 Now! PL1 (2/2)
+:splatter:00000001:0143:000000A0:FFFFFFFF:Get Weapon 4 Now! PL1
+:splatter:00010001:0144:0000001D:FFFFFFFF:Get Weapon 4 Now! PL1 (2/2)
+:splatter:00000001:0143:000000A0:FFFFFFFF:Get Weapon 5 Now! PL1
+:splatter:00010001:0144:0000003D:FFFFFFFF:Get Weapon 5 Now! PL1 (2/2)
+:splatter:00000001:0183:00000009:FFFFFFFF:Get Weapon 1 Now! PL2
+:splatter:00010001:0184:0000009D:FFFFFFFF:Get Weapon 1 Now! PL2 (2/2)
+:splatter:00000001:0183:00000009:FFFFFFFF:Get Weapon 2 Now! PL2
+:splatter:00010001:0184:000000BD:FFFFFFFF:Get Weapon 2 Now! PL2 (2/2)
+:splatter:00000001:0183:00000009:FFFFFFFF:Get Weapon 3 Now! PL2
+:splatter:00010001:0184:000000FD:FFFFFFFF:Get Weapon 3 Now! PL2 (2/2)
+:splatter:00000001:0183:000000A0:FFFFFFFF:Get Weapon 4 Now! PL2
+:splatter:00010001:0184:0000001D:FFFFFFFF:Get Weapon 4 Now! PL2 (2/2)
+:splatter:00000001:0183:000000A0:FFFFFFFF:Get Weapon 5 Now! PL2
+:splatter:00010001:0184:0000003D:FFFFFFFF:Get Weapon 5 Now! PL2 (2/2)
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:60000000:0000:00000000:00000000:[Here is the list of stages ]
+:splatter:60000000:0000:00000000:00000000:[and the weapon type that is]
+:splatter:60000000:0000:00000000:00000000:[used on that stage. KEY -  ]
+:splatter:60000000:0000:00000000:00000000:[W1-W5 = Weapon 1-5         ]
+:splatter:60000000:0000:00000000:00000000:[RAZ=Razor RIF=Rifle AX=AXE ]
+:splatter:60000000:0000:00000000:00000000:[BOS=Bo Stick HAR=Harpoon   ]
+:splatter:60000000:0000:00000000:00000000:[STO=Stone WRE=Wrench       ]
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:60000000:0000:00000000:00000000:[ Stage  W1  W2  W3  W4  W5 ]
+:splatter:60000000:0000:00000000:00000000:[ 1-1   RAZ BOS  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 1-2    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 2-1   RAZ WRE  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 2-2   BOS  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 2-3    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 3     RIF STO STO RIF  no ]
+:splatter:60000000:0000:00000000:00000000:[ 3+     no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 4-1   HAR HAR HAR HAR HAR ]
+:splatter:60000000:0000:00000000:00000000:[ 4-1+   no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 4-2    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 4-3   AXE  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 5-1   BOS  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 5-2    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 5-3    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 5-4    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 5-5    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 5-6    no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 6      no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[ 7      no  no  no  no  no ]
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:00000001:09A6:00000002:FFFFFFFF:Make Weapon 1 = Razor Now!
+:splatter:00000001:09A6:00000003:FFFFFFFF:Make Weapon 1 = Rifle Now!
+:splatter:00000001:09A6:00000004:FFFFFFFF:Make Weapon 1 = Axe Now!
+:splatter:00000001:09A6:00000005:FFFFFFFF:Make Weapon 1 = Bo stick Now!
+:splatter:00000001:09A6:0000000A:FFFFFFFF:Make Weapon 1 = Harpoon Now!
+:splatter:00000001:09C6:00000005:FFFFFFFF:Make Weapon 2 = Bo stick Now!
+:splatter:00000001:09C6:00000007:FFFFFFFF:Make Weapon 2 = Stone Now!
+:splatter:00000001:09C6:00000008:FFFFFFFF:Make Weapon 2 = Wrench Now!
+:splatter:00000001:09C6:0000000A:FFFFFFFF:Make Weapon 2 = Harpoon Now!
+:splatter:00000001:09F6:00000007:FFFFFFFF:Make Weapon 3 = Stone Now!
+:splatter:00000001:09F6:0000000A:FFFFFFFF:Make Weapon 3 = Harpoon Now!
+:splatter:00000001:0A16:00000003:FFFFFFFF:Make Weapon 4 =  Rifle Now!
+:splatter:00000001:0A16:0000000A:FFFFFFFF:Make Weapon 4 =  Harpoon Now!
+:splatter:00000001:0A36:0000000A:FFFFFFFF:Make Weapon 5 =  Harpoon Now!
+:splatter:60000000:0000:00000000:00000000:[These Start on Stage cheats]
+:splatter:60000000:0000:00000000:00000000:[must be enabled on the     ]
+:splatter:60000000:0000:00000000:00000000:[title screen and turned off]
+:splatter:60000000:0000:00000000:00000000:[when the screen with the   ]
+:splatter:60000000:0000:00000000:00000000:[stage number is displayed. ]
+:splatter:00000000:0065:0000000A:FFFFFFFF:Start on Stage 2
+:splatter:00010000:014D:00000002:FFFFFFFF:Start on Stage 2 (2/2)
+:splatter:00000000:0065:00000004:FFFFFFFF:Start on Stage 3
+:splatter:00010000:014D:00000005:FFFFFFFF:Start on Stage 3 (2/2)
+:splatter:00000000:0065:00000005:FFFFFFFF:Start on Stage 4
+:splatter:00010000:014D:00000006:FFFFFFFF:Start on Stage 4 (2/2)
+:splatter:00000000:0065:00000008:FFFFFFFF:Start on Stage 5
+:splatter:00010000:014D:0000000D:FFFFFFFF:Start on Stage 5 (2/2)
+:splatter:00000000:0065:00000013:FFFFFFFF:Start on Stage 6
+:splatter:00010000:014D:00000014:FFFFFFFF:Start on Stage 6 (2/2)
+:splatter:00000000:0065:00000014:FFFFFFFF:Start on Stage 7
+:splatter:00010000:014D:00000017:FFFFFFFF:Start on Stage 7 (2/2)
+:splatter:60000000:0000:00000000:00000000:[These Current Stage cheats ]
+:splatter:60000000:0000:00000000:00000000:[require you to lose a life ]
+:splatter:60000000:0000:00000000:00000000:[to jump to that stage!     ]
+:splatter:00000001:014D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL1
+:splatter:00000001:014D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL1
+:splatter:00000001:014D:00000005:FFFFFFFF:Current Stage = 3 Now! PL1
+:splatter:00000001:014D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL1
+:splatter:00000001:014D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL1
+:splatter:00000001:014D:00000014:FFFFFFFF:Current Stage = 6 Now! PL1
+:splatter:00000001:014D:00000017:FFFFFFFF:Current Stage = 7 Now! PL1
+:splatter:00000001:018D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL2
+:splatter:00000001:018D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL2
+:splatter:00000001:018D:00000005:FFFFFFFF:Current Stage = 3 Now! PL2
+:splatter:00000001:018D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL2
+:splatter:00000001:018D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL2
+:splatter:00000001:018D:00000014:FFFFFFFF:Current Stage = 6 Now! PL2
+:splatter:00000001:018D:00000017:FFFFFFFF:Current Stage = 7 Now! PL2
+:splatter:60000000:0000:00000000:00000000:[                           ]
+:splatter:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
+
+; [ Splatter House (Japan, SH1) ]
+:splatterj:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
+:splatterj:00000000:018F:00000006:FFFFFFFF:Infinite Lives PL2
+:splatterj:00000000:0139:00000006:FFFFFFFF:Infinite Energy PL1
+:splatterj:00000000:0179:00000006:FFFFFFFF:Infinite Energy PL2
+:splatterj:60000000:0000:00000000:00000000:[ In a 2 player game, use   ]
+:splatterj:60000000:0000:00000000:00000000:[  'Invincibility "OFF"'    ]
+:splatterj:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
+:splatterj:00000000:011D:00000002:FFFFFFFF:Invincibility "ON" PL1
+:splatterj:00000001:011D:00000001:FFFFFFFF:Invincibility "OFF" PL1
+:splatterj:00000000:015D:00000002:FFFFFFFF:Invincibility "ON" PL2
+:splatterj:00000001:015D:00000001:FFFFFFFF:Invincibility "OFF" PL2
+:splatterj:60000000:0000:00000000:00000000:[ If you ever forgot to use ]
+:splatterj:60000000:0000:00000000:00000000:[   'Invincibility "OFF"'   ]
+:splatterj:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
+:splatterj:00000001:011D:00000000:FFFFFFFF:Make player disappear PL1
+:splatterj:00000001:015D:00000000:FFFFFFFF:Make player disappear PL2
+:splatterj:60000000:0000:00000000:00000000:[Infinite Ammo only work on ]
+:splatterj:60000000:0000:00000000:00000000:[stages where one of the    ]
+:splatterj:60000000:0000:00000000:00000000:[weapons is a rifle and you ]
+:splatterj:60000000:0000:00000000:00000000:[have it (weapon 1-5 cheats)]
+:splatterj:00000000:09B9:00000009:FFFFFFFF:Infinite Ammo for weapon 1
+:splatterj:00000000:09D9:00000009:FFFFFFFF:Infinite Ammo for weapon 2
+:splatterj:00000000:09F9:00000009:FFFFFFFF:Infinite Ammo for weapon 3
+:splatterj:00000000:0A19:00000009:FFFFFFFF:Infinite Ammo for weapon 4
+:splatterj:00000000:0A39:00000009:FFFFFFFF:Infinite Ammo for weapon 5
+:splatterj:60000000:0000:00000000:00000000:[NOTE- The weapons change   ]
+:splatterj:60000000:0000:00000000:00000000:[depending on which stage   ]
+:splatterj:60000000:0000:00000000:00000000:[you are playing.           ]
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:60000000:0000:00000000:00000000:[ List of available weapons ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 1-1   - 1 2        ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 1-2   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 2-1   - 1 2        ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 2-2   - 1          ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 2-3   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 3     - 1 2 3 4    ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 3+    - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 4-1   - 1 2 3 4 5  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 4-1+  - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 4-2   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 4-3   - 1          ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 5-1   - 1          ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 5-2   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 5-3   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 5-4   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 5-5   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 5-6   - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 6     - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[  Stage 7     - no weapon  ]
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:60000000:0000:00000000:00000000:[  Use these codes only if  ]
+:splatterj:60000000:0000:00000000:00000000:[  the weapon is available  ]
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:00000001:0143:00000009:FFFFFFFF:Get Weapon 1 Now! PL1
+:splatterj:00010001:0144:0000009D:FFFFFFFF:Get Weapon 1 Now! PL1 (2/2)
+:splatterj:00000001:0143:00000009:FFFFFFFF:Get Weapon 2 Now! PL1
+:splatterj:00010001:0144:000000BD:FFFFFFFF:Get Weapon 2 Now! PL1 (2/2)
+:splatterj:00000001:0143:00000009:FFFFFFFF:Get Weapon 3 Now! PL1
+:splatterj:00010001:0144:000000FD:FFFFFFFF:Get Weapon 3 Now! PL1 (2/2)
+:splatterj:00000001:0143:000000A0:FFFFFFFF:Get Weapon 4 Now! PL1
+:splatterj:00010001:0144:0000001D:FFFFFFFF:Get Weapon 4 Now! PL1 (2/2)
+:splatterj:00000001:0143:000000A0:FFFFFFFF:Get Weapon 5 Now! PL1
+:splatterj:00010001:0144:0000003D:FFFFFFFF:Get Weapon 5 Now! PL1 (2/2)
+:splatterj:00000001:0183:00000009:FFFFFFFF:Get Weapon 1 Now! PL2
+:splatterj:00010001:0184:0000009D:FFFFFFFF:Get Weapon 1 Now! PL2 (2/2)
+:splatterj:00000001:0183:00000009:FFFFFFFF:Get Weapon 2 Now! PL2
+:splatterj:00010001:0184:000000BD:FFFFFFFF:Get Weapon 2 Now! PL2 (2/2)
+:splatterj:00000001:0183:00000009:FFFFFFFF:Get Weapon 3 Now! PL2
+:splatterj:00010001:0184:000000FD:FFFFFFFF:Get Weapon 3 Now! PL2 (2/2)
+:splatterj:00000001:0183:000000A0:FFFFFFFF:Get Weapon 4 Now! PL2
+:splatterj:00010001:0184:0000001D:FFFFFFFF:Get Weapon 4 Now! PL2 (2/2)
+:splatterj:00000001:0183:000000A0:FFFFFFFF:Get Weapon 5 Now! PL2
+:splatterj:00010001:0184:0000003D:FFFFFFFF:Get Weapon 5 Now! PL2 (2/2)
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:60000000:0000:00000000:00000000:[Here is the list of stages ]
+:splatterj:60000000:0000:00000000:00000000:[and the weapon type that is]
+:splatterj:60000000:0000:00000000:00000000:[used on that stage. KEY -  ]
+:splatterj:60000000:0000:00000000:00000000:[W1-W5 = Weapon 1-5         ]
+:splatterj:60000000:0000:00000000:00000000:[RAZ=Razor RIF=Rifle AX=AXE ]
+:splatterj:60000000:0000:00000000:00000000:[BOS=Bo Stick HAR=Harpoon   ]
+:splatterj:60000000:0000:00000000:00000000:[STO=Stone WRE=Wrench       ]
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:60000000:0000:00000000:00000000:[ Stage  W1  W2  W3  W4  W5 ]
+:splatterj:60000000:0000:00000000:00000000:[ 1-1   RAZ BOS  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 1-2    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 2-1   RAZ WRE  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 2-2   BOS  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 2-3    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 3     RIF STO STO RIF  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 3+     no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 4-1   HAR HAR HAR HAR HAR ]
+:splatterj:60000000:0000:00000000:00000000:[ 4-1+   no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 4-2    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 4-3   AXE  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 5-1   BOS  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 5-2    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 5-3    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 5-4    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 5-5    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 5-6    no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 6      no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[ 7      no  no  no  no  no ]
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:00000001:09A6:00000002:FFFFFFFF:Make Weapon 1 = Razor Now!
+:splatterj:00000001:09A6:00000003:FFFFFFFF:Make Weapon 1 = Rifle Now!
+:splatterj:00000001:09A6:00000004:FFFFFFFF:Make Weapon 1 = Axe Now!
+:splatterj:00000001:09A6:00000005:FFFFFFFF:Make Weapon 1 = Bo stick Now!
+:splatterj:00000001:09A6:0000000A:FFFFFFFF:Make Weapon 1 = Harpoon Now!
+:splatterj:00000001:09C6:00000005:FFFFFFFF:Make Weapon 2 = Bo stick Now!
+:splatterj:00000001:09C6:00000007:FFFFFFFF:Make Weapon 2 = Stone Now!
+:splatterj:00000001:09C6:00000008:FFFFFFFF:Make Weapon 2 = Wrench Now!
+:splatterj:00000001:09C6:0000000A:FFFFFFFF:Make Weapon 2 = Harpoon Now!
+:splatterj:00000001:09F6:00000007:FFFFFFFF:Make Weapon 3 = Stone Now!
+:splatterj:00000001:09F6:0000000A:FFFFFFFF:Make Weapon 3 = Harpoon Now!
+:splatterj:00000001:0A16:00000003:FFFFFFFF:Make Weapon 4 =  Rifle Now!
+:splatterj:00000001:0A16:0000000A:FFFFFFFF:Make Weapon 4 =  Harpoon Now!
+:splatterj:00000001:0A36:0000000A:FFFFFFFF:Make Weapon 5 =  Harpoon Now!
+:splatterj:60000000:0000:00000000:00000000:[These Start on Stage cheats]
+:splatterj:60000000:0000:00000000:00000000:[must be enabled on the     ]
+:splatterj:60000000:0000:00000000:00000000:[title screen and turned off]
+:splatterj:60000000:0000:00000000:00000000:[when the screen with the   ]
+:splatterj:60000000:0000:00000000:00000000:[stage number is displayed. ]
+:splatterj:00000000:0065:0000000A:FFFFFFFF:Start on Stage 2
+:splatterj:00010000:014D:00000002:FFFFFFFF:Start on Stage 2 (2/2)
+:splatterj:00000000:0065:00000004:FFFFFFFF:Start on Stage 3
+:splatterj:00010000:014D:00000005:FFFFFFFF:Start on Stage 3 (2/2)
+:splatterj:00000000:0065:00000005:FFFFFFFF:Start on Stage 4
+:splatterj:00010000:014D:00000006:FFFFFFFF:Start on Stage 4 (2/2)
+:splatterj:00000000:0065:00000008:FFFFFFFF:Start on Stage 5
+:splatterj:00010000:014D:0000000D:FFFFFFFF:Start on Stage 5 (2/2)
+:splatterj:00000000:0065:00000013:FFFFFFFF:Start on Stage 6
+:splatterj:00010000:014D:00000014:FFFFFFFF:Start on Stage 6 (2/2)
+:splatterj:00000000:0065:00000014:FFFFFFFF:Start on Stage 7
+:splatterj:00010000:014D:00000017:FFFFFFFF:Start on Stage 7 (2/2)
+:splatterj:60000000:0000:00000000:00000000:[These Current Stage cheats ]
+:splatterj:60000000:0000:00000000:00000000:[require you to lose a life ]
+:splatterj:60000000:0000:00000000:00000000:[to jump to that stage!     ]
+:splatterj:00000001:014D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL1
+:splatterj:00000001:014D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL1
+:splatterj:00000001:014D:00000005:FFFFFFFF:Current Stage = 3 Now! PL1
+:splatterj:00000001:014D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL1
+:splatterj:00000001:014D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL1
+:splatterj:00000001:014D:00000014:FFFFFFFF:Current Stage = 6 Now! PL1
+:splatterj:00000001:014D:00000017:FFFFFFFF:Current Stage = 7 Now! PL1
+:splatterj:00000001:018D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL2
+:splatterj:00000001:018D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL2
+:splatterj:00000001:018D:00000005:FFFFFFFF:Current Stage = 3 Now! PL2
+:splatterj:00000001:018D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL2
+:splatterj:00000001:018D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL2
+:splatterj:00000001:018D:00000014:FFFFFFFF:Current Stage = 6 Now! PL2
+:splatterj:00000001:018D:00000017:FFFFFFFF:Current Stage = 7 Now! PL2
+:splatterj:60000000:0000:00000000:00000000:[                           ]
+:splatterj:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
+
 ; [ Super Slam (set 1) ]
 :sslam:60000000:0000:00000000:00000000:[ PL1 = Team 1  -  PL2 = Team 2 ]
 :sslam:00000000:4018:00000075:FFFFFFFF:Infinite Time
@@ -171103,316 +171413,6 @@
 :splat:00000000:9911:00000005:FFFFFFFF:Infinite Lives PL1
 :splat:00000000:991A:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Splatter House (Japan) ]
-:splattej:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
-:splattej:00000000:018F:00000006:FFFFFFFF:Infinite Lives PL2
-:splattej:00000000:0139:00000006:FFFFFFFF:Infinite Energy PL1
-:splattej:00000000:0179:00000006:FFFFFFFF:Infinite Energy PL2
-:splattej:60000000:0000:00000000:00000000:[ In a 2 player game, use   ]
-:splattej:60000000:0000:00000000:00000000:[  'Invincibility "OFF"'    ]
-:splattej:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
-:splattej:00000000:011D:00000002:FFFFFFFF:Invincibility "ON" PL1
-:splattej:00000001:011D:00000001:FFFFFFFF:Invincibility "OFF" PL1
-:splattej:00000000:015D:00000002:FFFFFFFF:Invincibility "ON" PL2
-:splattej:00000001:015D:00000001:FFFFFFFF:Invincibility "OFF" PL2
-:splattej:60000000:0000:00000000:00000000:[ If you ever forgot to use ]
-:splattej:60000000:0000:00000000:00000000:[   'Invincibility "OFF"'   ]
-:splattej:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
-:splattej:00000001:011D:00000000:FFFFFFFF:Make player disappear PL1
-:splattej:00000001:015D:00000000:FFFFFFFF:Make player disappear PL2
-:splattej:60000000:0000:00000000:00000000:[Infinite Ammo only work on ]
-:splattej:60000000:0000:00000000:00000000:[stages where one of the    ]
-:splattej:60000000:0000:00000000:00000000:[weapons is a rifle and you ]
-:splattej:60000000:0000:00000000:00000000:[have it (weapon 1-5 cheats)]
-:splattej:00000000:09B9:00000009:FFFFFFFF:Infinite Ammo for weapon 1
-:splattej:00000000:09D9:00000009:FFFFFFFF:Infinite Ammo for weapon 2
-:splattej:00000000:09F9:00000009:FFFFFFFF:Infinite Ammo for weapon 3
-:splattej:00000000:0A19:00000009:FFFFFFFF:Infinite Ammo for weapon 4
-:splattej:00000000:0A39:00000009:FFFFFFFF:Infinite Ammo for weapon 5
-:splattej:60000000:0000:00000000:00000000:[NOTE- The weapons change   ]
-:splattej:60000000:0000:00000000:00000000:[depending on which stage   ]
-:splattej:60000000:0000:00000000:00000000:[you are playing.           ]
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:60000000:0000:00000000:00000000:[ List of available weapons ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 1-1   - 1 2        ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 1-2   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 2-1   - 1 2        ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 2-2   - 1          ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 2-3   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 3     - 1 2 3 4    ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 3+    - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 4-1   - 1 2 3 4 5  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 4-1+  - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 4-2   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 4-3   - 1          ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 5-1   - 1          ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 5-2   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 5-3   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 5-4   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 5-5   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 5-6   - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 6     - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[  Stage 7     - no weapon  ]
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:60000000:0000:00000000:00000000:[  Use these codes only if  ]
-:splattej:60000000:0000:00000000:00000000:[  the weapon is available  ]
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:00000001:0143:00000009:FFFFFFFF:Get Weapon 1 Now! PL1
-:splattej:00010001:0144:0000009D:FFFFFFFF:Get Weapon 1 Now! PL1 (2/2)
-:splattej:00000001:0143:00000009:FFFFFFFF:Get Weapon 2 Now! PL1
-:splattej:00010001:0144:000000BD:FFFFFFFF:Get Weapon 2 Now! PL1 (2/2)
-:splattej:00000001:0143:00000009:FFFFFFFF:Get Weapon 3 Now! PL1
-:splattej:00010001:0144:000000FD:FFFFFFFF:Get Weapon 3 Now! PL1 (2/2)
-:splattej:00000001:0143:000000A0:FFFFFFFF:Get Weapon 4 Now! PL1
-:splattej:00010001:0144:0000001D:FFFFFFFF:Get Weapon 4 Now! PL1 (2/2)
-:splattej:00000001:0143:000000A0:FFFFFFFF:Get Weapon 5 Now! PL1
-:splattej:00010001:0144:0000003D:FFFFFFFF:Get Weapon 5 Now! PL1 (2/2)
-:splattej:00000001:0183:00000009:FFFFFFFF:Get Weapon 1 Now! PL2
-:splattej:00010001:0184:0000009D:FFFFFFFF:Get Weapon 1 Now! PL2 (2/2)
-:splattej:00000001:0183:00000009:FFFFFFFF:Get Weapon 2 Now! PL2
-:splattej:00010001:0184:000000BD:FFFFFFFF:Get Weapon 2 Now! PL2 (2/2)
-:splattej:00000001:0183:00000009:FFFFFFFF:Get Weapon 3 Now! PL2
-:splattej:00010001:0184:000000FD:FFFFFFFF:Get Weapon 3 Now! PL2 (2/2)
-:splattej:00000001:0183:000000A0:FFFFFFFF:Get Weapon 4 Now! PL2
-:splattej:00010001:0184:0000001D:FFFFFFFF:Get Weapon 4 Now! PL2 (2/2)
-:splattej:00000001:0183:000000A0:FFFFFFFF:Get Weapon 5 Now! PL2
-:splattej:00010001:0184:0000003D:FFFFFFFF:Get Weapon 5 Now! PL2 (2/2)
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:60000000:0000:00000000:00000000:[Here is the list of stages ]
-:splattej:60000000:0000:00000000:00000000:[and the weapon type that is]
-:splattej:60000000:0000:00000000:00000000:[used on that stage. KEY -  ]
-:splattej:60000000:0000:00000000:00000000:[W1-W5 = Weapon 1-5         ]
-:splattej:60000000:0000:00000000:00000000:[RAZ=Razor RIF=Rifle AX=AXE ]
-:splattej:60000000:0000:00000000:00000000:[BOS=Bo Stick HAR=Harpoon   ]
-:splattej:60000000:0000:00000000:00000000:[STO=Stone WRE=Wrench       ]
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:60000000:0000:00000000:00000000:[ Stage  W1  W2  W3  W4  W5 ]
-:splattej:60000000:0000:00000000:00000000:[ 1-1   RAZ BOS  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 1-2    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 2-1   RAZ WRE  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 2-2   BOS  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 2-3    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 3     RIF STO STO RIF  no ]
-:splattej:60000000:0000:00000000:00000000:[ 3+     no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 4-1   HAR HAR HAR HAR HAR ]
-:splattej:60000000:0000:00000000:00000000:[ 4-1+   no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 4-2    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 4-3   AXE  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 5-1   BOS  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 5-2    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 5-3    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 5-4    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 5-5    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 5-6    no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 6      no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[ 7      no  no  no  no  no ]
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:00000001:09A6:00000002:FFFFFFFF:Make Weapon 1 = Razor Now!
-:splattej:00000001:09A6:00000003:FFFFFFFF:Make Weapon 1 = Rifle Now!
-:splattej:00000001:09A6:00000004:FFFFFFFF:Make Weapon 1 = Axe Now!
-:splattej:00000001:09A6:00000005:FFFFFFFF:Make Weapon 1 = Bo stick Now!
-:splattej:00000001:09A6:0000000A:FFFFFFFF:Make Weapon 1 = Harpoon Now!
-:splattej:00000001:09C6:00000005:FFFFFFFF:Make Weapon 2 = Bo stick Now!
-:splattej:00000001:09C6:00000007:FFFFFFFF:Make Weapon 2 = Stone Now!
-:splattej:00000001:09C6:00000008:FFFFFFFF:Make Weapon 2 = Wrench Now!
-:splattej:00000001:09C6:0000000A:FFFFFFFF:Make Weapon 2 = Harpoon Now!
-:splattej:00000001:09F6:00000007:FFFFFFFF:Make Weapon 3 = Stone Now!
-:splattej:00000001:09F6:0000000A:FFFFFFFF:Make Weapon 3 = Harpoon Now!
-:splattej:00000001:0A16:00000003:FFFFFFFF:Make Weapon 4 =  Rifle Now!
-:splattej:00000001:0A16:0000000A:FFFFFFFF:Make Weapon 4 =  Harpoon Now!
-:splattej:00000001:0A36:0000000A:FFFFFFFF:Make Weapon 5 =  Harpoon Now!
-:splattej:60000000:0000:00000000:00000000:[These Start on Stage cheats]
-:splattej:60000000:0000:00000000:00000000:[must be enabled on the     ]
-:splattej:60000000:0000:00000000:00000000:[title screen and turned off]
-:splattej:60000000:0000:00000000:00000000:[when the screen with the   ]
-:splattej:60000000:0000:00000000:00000000:[stage number is displayed. ]
-:splattej:00000000:0065:0000000A:FFFFFFFF:Start on Stage 2
-:splattej:00010000:014D:00000002:FFFFFFFF:Start on Stage 2 (2/2)
-:splattej:00000000:0065:00000004:FFFFFFFF:Start on Stage 3
-:splattej:00010000:014D:00000005:FFFFFFFF:Start on Stage 3 (2/2)
-:splattej:00000000:0065:00000005:FFFFFFFF:Start on Stage 4
-:splattej:00010000:014D:00000006:FFFFFFFF:Start on Stage 4 (2/2)
-:splattej:00000000:0065:00000008:FFFFFFFF:Start on Stage 5
-:splattej:00010000:014D:0000000D:FFFFFFFF:Start on Stage 5 (2/2)
-:splattej:00000000:0065:00000013:FFFFFFFF:Start on Stage 6
-:splattej:00010000:014D:00000014:FFFFFFFF:Start on Stage 6 (2/2)
-:splattej:00000000:0065:00000014:FFFFFFFF:Start on Stage 7
-:splattej:00010000:014D:00000017:FFFFFFFF:Start on Stage 7 (2/2)
-:splattej:60000000:0000:00000000:00000000:[These Current Stage cheats ]
-:splattej:60000000:0000:00000000:00000000:[require you to lose a life ]
-:splattej:60000000:0000:00000000:00000000:[to jump to that stage!     ]
-:splattej:00000001:014D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL1
-:splattej:00000001:014D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL1
-:splattej:00000001:014D:00000005:FFFFFFFF:Current Stage = 3 Now! PL1
-:splattej:00000001:014D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL1
-:splattej:00000001:014D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL1
-:splattej:00000001:014D:00000014:FFFFFFFF:Current Stage = 6 Now! PL1
-:splattej:00000001:014D:00000017:FFFFFFFF:Current Stage = 7 Now! PL1
-:splattej:00000001:018D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL2
-:splattej:00000001:018D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL2
-:splattej:00000001:018D:00000005:FFFFFFFF:Current Stage = 3 Now! PL2
-:splattej:00000001:018D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL2
-:splattej:00000001:018D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL2
-:splattej:00000001:018D:00000014:FFFFFFFF:Current Stage = 6 Now! PL2
-:splattej:00000001:018D:00000017:FFFFFFFF:Current Stage = 7 Now! PL2
-:splattej:60000000:0000:00000000:00000000:[                           ]
-:splattej:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
-
-; [ Splatter House (World) ]
-:splatter:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
-:splatter:00000000:018F:00000006:FFFFFFFF:Infinite Lives PL2
-:splatter:00000000:0139:00000006:FFFFFFFF:Infinite Energy PL1
-:splatter:00000000:0179:00000006:FFFFFFFF:Infinite Energy PL2
-:splatter:60000000:0000:00000000:00000000:[ In a 2 player game, use   ]
-:splatter:60000000:0000:00000000:00000000:[  'Invincibility "OFF"'    ]
-:splatter:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
-:splatter:00000000:011D:00000002:FFFFFFFF:Invincibility "ON" PL1
-:splatter:00000001:011D:00000001:FFFFFFFF:Invincibility "OFF" PL1
-:splatter:00000000:015D:00000002:FFFFFFFF:Invincibility "ON" PL2
-:splatter:00000001:015D:00000001:FFFFFFFF:Invincibility "OFF" PL2
-:splatter:60000000:0000:00000000:00000000:[ If you ever forgot to use ]
-:splatter:60000000:0000:00000000:00000000:[   'Invincibility "OFF"'   ]
-:splatter:60000000:0000:00000000:00000000:[ at the end of a sub-level ]
-:splatter:00000001:011D:00000000:FFFFFFFF:Make player disappear PL1
-:splatter:00000001:015D:00000000:FFFFFFFF:Make player disappear PL2
-:splatter:60000000:0000:00000000:00000000:[Infinite Ammo only work on ]
-:splatter:60000000:0000:00000000:00000000:[stages where one of the    ]
-:splatter:60000000:0000:00000000:00000000:[weapons is a rifle and you ]
-:splatter:60000000:0000:00000000:00000000:[have it (weapon 1-5 cheats)]
-:splatter:00000000:09B9:00000009:FFFFFFFF:Infinite Ammo for weapon 1
-:splatter:00000000:09D9:00000009:FFFFFFFF:Infinite Ammo for weapon 2
-:splatter:00000000:09F9:00000009:FFFFFFFF:Infinite Ammo for weapon 3
-:splatter:00000000:0A19:00000009:FFFFFFFF:Infinite Ammo for weapon 4
-:splatter:00000000:0A39:00000009:FFFFFFFF:Infinite Ammo for weapon 5
-:splatter:60000000:0000:00000000:00000000:[NOTE- The weapons change   ]
-:splatter:60000000:0000:00000000:00000000:[depending on which stage   ]
-:splatter:60000000:0000:00000000:00000000:[you are playing.           ]
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:60000000:0000:00000000:00000000:[ List of available weapons ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 1-1   - 1 2        ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 1-2   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 2-1   - 1 2        ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 2-2   - 1          ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 2-3   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 3     - 1 2 3 4    ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 3+    - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 4-1   - 1 2 3 4 5  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 4-1+  - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 4-2   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 4-3   - 1          ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 5-1   - 1          ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 5-2   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 5-3   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 5-4   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 5-5   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 5-6   - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 6     - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[  Stage 7     - no weapon  ]
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:60000000:0000:00000000:00000000:[  Use these codes only if  ]
-:splatter:60000000:0000:00000000:00000000:[  the weapon is available  ]
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:00000001:0143:00000009:FFFFFFFF:Get Weapon 1 Now! PL1
-:splatter:00010001:0144:0000009D:FFFFFFFF:Get Weapon 1 Now! PL1 (2/2)
-:splatter:00000001:0143:00000009:FFFFFFFF:Get Weapon 2 Now! PL1
-:splatter:00010001:0144:000000BD:FFFFFFFF:Get Weapon 2 Now! PL1 (2/2)
-:splatter:00000001:0143:00000009:FFFFFFFF:Get Weapon 3 Now! PL1
-:splatter:00010001:0144:000000FD:FFFFFFFF:Get Weapon 3 Now! PL1 (2/2)
-:splatter:00000001:0143:000000A0:FFFFFFFF:Get Weapon 4 Now! PL1
-:splatter:00010001:0144:0000001D:FFFFFFFF:Get Weapon 4 Now! PL1 (2/2)
-:splatter:00000001:0143:000000A0:FFFFFFFF:Get Weapon 5 Now! PL1
-:splatter:00010001:0144:0000003D:FFFFFFFF:Get Weapon 5 Now! PL1 (2/2)
-:splatter:00000001:0183:00000009:FFFFFFFF:Get Weapon 1 Now! PL2
-:splatter:00010001:0184:0000009D:FFFFFFFF:Get Weapon 1 Now! PL2 (2/2)
-:splatter:00000001:0183:00000009:FFFFFFFF:Get Weapon 2 Now! PL2
-:splatter:00010001:0184:000000BD:FFFFFFFF:Get Weapon 2 Now! PL2 (2/2)
-:splatter:00000001:0183:00000009:FFFFFFFF:Get Weapon 3 Now! PL2
-:splatter:00010001:0184:000000FD:FFFFFFFF:Get Weapon 3 Now! PL2 (2/2)
-:splatter:00000001:0183:000000A0:FFFFFFFF:Get Weapon 4 Now! PL2
-:splatter:00010001:0184:0000001D:FFFFFFFF:Get Weapon 4 Now! PL2 (2/2)
-:splatter:00000001:0183:000000A0:FFFFFFFF:Get Weapon 5 Now! PL2
-:splatter:00010001:0184:0000003D:FFFFFFFF:Get Weapon 5 Now! PL2 (2/2)
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:60000000:0000:00000000:00000000:[Here is the list of stages ]
-:splatter:60000000:0000:00000000:00000000:[and the weapon type that is]
-:splatter:60000000:0000:00000000:00000000:[used on that stage. KEY -  ]
-:splatter:60000000:0000:00000000:00000000:[W1-W5 = Weapon 1-5         ]
-:splatter:60000000:0000:00000000:00000000:[RAZ=Razor RIF=Rifle AX=AXE ]
-:splatter:60000000:0000:00000000:00000000:[BOS=Bo Stick HAR=Harpoon   ]
-:splatter:60000000:0000:00000000:00000000:[STO=Stone WRE=Wrench       ]
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:60000000:0000:00000000:00000000:[ Stage  W1  W2  W3  W4  W5 ]
-:splatter:60000000:0000:00000000:00000000:[ 1-1   RAZ BOS  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 1-2    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 2-1   RAZ WRE  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 2-2   BOS  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 2-3    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 3     RIF STO STO RIF  no ]
-:splatter:60000000:0000:00000000:00000000:[ 3+     no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 4-1   HAR HAR HAR HAR HAR ]
-:splatter:60000000:0000:00000000:00000000:[ 4-1+   no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 4-2    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 4-3   AXE  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 5-1   BOS  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 5-2    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 5-3    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 5-4    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 5-5    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 5-6    no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 6      no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[ 7      no  no  no  no  no ]
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:00000001:09A6:00000002:FFFFFFFF:Make Weapon 1 = Razor Now!
-:splatter:00000001:09A6:00000003:FFFFFFFF:Make Weapon 1 = Rifle Now!
-:splatter:00000001:09A6:00000004:FFFFFFFF:Make Weapon 1 = Axe Now!
-:splatter:00000001:09A6:00000005:FFFFFFFF:Make Weapon 1 = Bo stick Now!
-:splatter:00000001:09A6:0000000A:FFFFFFFF:Make Weapon 1 = Harpoon Now!
-:splatter:00000001:09C6:00000005:FFFFFFFF:Make Weapon 2 = Bo stick Now!
-:splatter:00000001:09C6:00000007:FFFFFFFF:Make Weapon 2 = Stone Now!
-:splatter:00000001:09C6:00000008:FFFFFFFF:Make Weapon 2 = Wrench Now!
-:splatter:00000001:09C6:0000000A:FFFFFFFF:Make Weapon 2 = Harpoon Now!
-:splatter:00000001:09F6:00000007:FFFFFFFF:Make Weapon 3 = Stone Now!
-:splatter:00000001:09F6:0000000A:FFFFFFFF:Make Weapon 3 = Harpoon Now!
-:splatter:00000001:0A16:00000003:FFFFFFFF:Make Weapon 4 =  Rifle Now!
-:splatter:00000001:0A16:0000000A:FFFFFFFF:Make Weapon 4 =  Harpoon Now!
-:splatter:00000001:0A36:0000000A:FFFFFFFF:Make Weapon 5 =  Harpoon Now!
-:splatter:60000000:0000:00000000:00000000:[These Start on Stage cheats]
-:splatter:60000000:0000:00000000:00000000:[must be enabled on the     ]
-:splatter:60000000:0000:00000000:00000000:[title screen and turned off]
-:splatter:60000000:0000:00000000:00000000:[when the screen with the   ]
-:splatter:60000000:0000:00000000:00000000:[stage number is displayed. ]
-:splatter:00000000:0065:0000000A:FFFFFFFF:Start on Stage 2
-:splatter:00010000:014D:00000002:FFFFFFFF:Start on Stage 2 (2/2)
-:splatter:00000000:0065:00000004:FFFFFFFF:Start on Stage 3
-:splatter:00010000:014D:00000005:FFFFFFFF:Start on Stage 3 (2/2)
-:splatter:00000000:0065:00000005:FFFFFFFF:Start on Stage 4
-:splatter:00010000:014D:00000006:FFFFFFFF:Start on Stage 4 (2/2)
-:splatter:00000000:0065:00000008:FFFFFFFF:Start on Stage 5
-:splatter:00010000:014D:0000000D:FFFFFFFF:Start on Stage 5 (2/2)
-:splatter:00000000:0065:00000013:FFFFFFFF:Start on Stage 6
-:splatter:00010000:014D:00000014:FFFFFFFF:Start on Stage 6 (2/2)
-:splatter:00000000:0065:00000014:FFFFFFFF:Start on Stage 7
-:splatter:00010000:014D:00000017:FFFFFFFF:Start on Stage 7 (2/2)
-:splatter:60000000:0000:00000000:00000000:[These Current Stage cheats ]
-:splatter:60000000:0000:00000000:00000000:[require you to lose a life ]
-:splatter:60000000:0000:00000000:00000000:[to jump to that stage!     ]
-:splatter:00000001:014D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL1
-:splatter:00000001:014D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL1
-:splatter:00000001:014D:00000005:FFFFFFFF:Current Stage = 3 Now! PL1
-:splatter:00000001:014D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL1
-:splatter:00000001:014D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL1
-:splatter:00000001:014D:00000014:FFFFFFFF:Current Stage = 6 Now! PL1
-:splatter:00000001:014D:00000017:FFFFFFFF:Current Stage = 7 Now! PL1
-:splatter:00000001:018D:00000001:FFFFFFFF:Current Stage = 1-1 Now! PL2
-:splatter:00000001:018D:00000002:FFFFFFFF:Current Stage = 2-1 Now! PL2
-:splatter:00000001:018D:00000005:FFFFFFFF:Current Stage = 3 Now! PL2
-:splatter:00000001:018D:00000006:FFFFFFFF:Current Stage = 4-1 Now! PL2
-:splatter:00000001:018D:0000000D:FFFFFFFF:Current Stage = 5-1 Now! PL2
-:splatter:00000001:018D:00000014:FFFFFFFF:Current Stage = 6 Now! PL2
-:splatter:00000001:018D:00000017:FFFFFFFF:Current Stage = 7 Now! PL2
-:splatter:60000000:0000:00000000:00000000:[                           ]
-:splatter:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
-
 ; [ Splendor Blast ]
 :splndrbt:00000000:0400B7:00000000:FFFFFFFF:Infinite Time
 :splndrbt:00000000:0400B0:00000020:FFFFFFFF:Infinite Energy
@@ -204691,7 +204691,7 @@
 ;spiders=spiders2~spinner
 ;spidman~=spidmanu
 ;spinlbrj=spinlbrk=spinlbru
-;splattej=splatter
+;splatterj=splatter=splatter2
 ;spool3=spool3i
 ;sprcros2=sprcrs2a
 ;sprint1~(sprint2=sprint2a)
