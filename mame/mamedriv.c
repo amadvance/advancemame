@@ -4762,7 +4762,8 @@ const game_driver * const drivers[] =
 	DRIVER( wizdfireu )	/* MAS (c) 1992 Data East Corporation (US) */
 	DRIVER( darkseal2 )	/* MAS (c) 1992 Data East Corporation (Japan) */
 	DRIVER( funkyjet )	/* MAT (c) 1992 Mitchell */
-	DRIVER( funkyjej )	/* MAT (c) 1992 Mitchell */
+	DRIVER( funkyjeta )	/* MAT (c) 1992 Mitchell */
+	DRIVER( funkyjetj )	/* MAT (c) 1992 Mitchell */
 				/* MAU ?? */
 	DRIVER( nitrobal )	/* MAV (c) 1992 Data East Corporation (World set 1) */
 	DRIVER( nitrobala )	/* MAV (c) 1992 Data East Corporation (World set 2) */
