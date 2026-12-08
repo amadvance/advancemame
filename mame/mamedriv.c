@@ -5360,7 +5360,7 @@ const game_driver * const drivers[] =
 	/* DJ Main */
 	DRIVER( bm1stmix )	/* GQ753 (c) 1997 (Japan) */
 	DRIVER( bm2ndmix )	/* GX853 (c) 1998 (Japan) */
-	DRIVER( bm2ndmxa )	/* GX853 (c) 1998 (Japan) */
+	DRIVER( bm2ndmixa )	/* GX853 (c) 1998 (Japan) */
 	DRIVER( bmcompmx )	/* GX858 (c) 1999 (Japan) */
 	DRIVER( bmcompmxb )	/* GX858 (c) 1999 (Japan) */
 	DRIVER( hmcompmx )	/* GX858 (c) 1999 */
