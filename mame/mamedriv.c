@@ -120,10 +120,10 @@ const game_driver * const drivers[] =
 	DRIVER( numcrash )
 
 	DRIVER( pengo )		/* 834-0386 (c) 1982 Sega */
-	DRIVER( pengo2 )	/* 834-0386 (c) 1982 Sega */
-	DRIVER( pengo2u )	/* 834-0386 (c) 1982 Sega */
-	DRIVER( pengo3u )	/* 834-0386 (c) 1982 Sega */
-	DRIVER( pengo4 )	/* 834-0386 (c) 1982 Sega */
+	DRIVER( pengoja )	/* 834-0386 (c) 1982 Sega */
+	DRIVER( pengoa )	/* 834-0386 (c) 1982 Sega */
+	DRIVER( pengoj )	/* 834-0386 (c) 1982 Sega */
+	DRIVER( pengoc )	/* 834-0386 (c) 1982 Sega */
 	DRIVER( pengob )	/* bootleg */
 	DRIVER( penta )		/* bootleg */
 	DRIVER( jrpacmbl )	/* bootleg on Pengo HW */
