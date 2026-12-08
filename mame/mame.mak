@@ -1649,7 +1649,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/micro3d.o $(OBJ)/vidhrdw/micro3d.o $(OBJ)/sndhrdw/micro3d.o \
 	$(OBJ)/drivers/mirax.o \
 	$(OBJ)/drivers/mole.o $(OBJ)/vidhrdw/mole.o \
-	$(OBJ)/drivers/monzagp.o \
 	$(OBJ)/drivers/mosaic.o $(OBJ)/vidhrdw/mosaic.o \
 	$(OBJ)/drivers/mrjong.o $(OBJ)/vidhrdw/mrjong.o \
 	$(OBJ)/drivers/murogem.o \
