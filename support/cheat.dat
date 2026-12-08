@@ -178015,7 +178015,7 @@
 :stmblade:00000000:01B5:00000003:FFFFFFFF:Maximum Fire Power PL2
 :stmblade:00000000:01BC:00000002:FFFFFFFF:Invincibility "ON" PL2
 
-; [ Stocker ]
+; [ Stocker (3/19/85) ]
 :stocker:00000000:017C:00000028:FFFFFFFF:Infinite Fuel
 :stocker:00000000:016F:00000000:FFFFFFFF:Infinite Tickets
 
