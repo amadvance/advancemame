@@ -2010,7 +2010,7 @@ GAME( 1987, shangon,  0,        shangon,  shangon,  shangon,  ROT0, "Sega",    "
 GAME( 1987, shangon3, shangon,  shangon,  shangon,  shangon3, ROT0, "Sega",    "Super Hang-On (sitdown/upright) (FD1089B 317-0034)", 0 )
 GAME( 1987, shangon2, shangon,  shangon,  shangon,  shangon3, ROT0, "Sega",    "Super Hang-On (mini ride-on, Rev A) (FD1089B 317-0034)", 0 )
 GAME( 1987, shangon1, shangon,  shangon,  shangon,  shangon3, ROT0, "Sega",    "Super Hang-On (mini ride-on) (FD1089B 317-0034)", 0 )
-GAME( 1991, shangonle,shangon,  shangon,  shangon,  shangon,  ROT0, "Sega",    "Limited Edition Hang-On", 0 )
+GAME( 1991, shangonle, shangon,  shangon,  shangon,  shangon,  ROT0, "Sega",    "Limited Edition Hang-On", 0 )
 GAME( 1989, toutrun,  0,        outrun,   toutrun,  outrun,   ROT0, "Sega",    "Turbo Out Run (Out Run upgrade) (FD1094 317-0118)" , 0 )
 GAME( 1989, toutrun3, toutrun,  outrun,   toutrun2, outrun,   ROT0, "Sega",    "Turbo Out Run (cockpit) (FD1094 317-0107)", 0 )
 GAME( 1989, toutrun2, toutrun,  outrun,   toutrun,  outrun,   ROT0, "Sega",    "Turbo Out Run (cockpit) (FD1094 317-0106)", 0 )

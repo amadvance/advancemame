@@ -165032,7 +165032,7 @@
 :shangonle:00100000:260078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
 :shangonle:00100001:260078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
 
-; [ Super Hang-On (set 4, 68000) ]
+; [ Super Hang-On (sitdown/upright) (unprotected) ]
 :shangon:00000000:066052:00000009:FFFFFFFF:Infinite Credits
 :shangon:00000000:060500:00000099:FFFFFFFF:Infinite Time
 :shangon:20800000:007150:00000060:FFFFFFFF:Invincibility
@@ -165043,7 +165043,7 @@
 :shangon:00100000:260078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
 :shangon:00100001:260078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
 
-; [ Super Hang-On (set 1, FD1089B 317-0034) ]
+; [ Super Hang-On (mini ride-on) (FD1089B 317-0034) ]
 :shangon1:00000000:060052:00000009:FFFFFFFF:Infinite Credits
 :shangon1:00000000:060500:00000099:FFFFFFFF:Infinite Time
 ;:shangon1:20800000:006F32:00000060:FFFFFFFF:Invincibility (NOT WORK)
@@ -165054,7 +165054,7 @@
 :shangon1:00100000:260078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
 :shangon1:00100001:260078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
 
-; [ Super Hang-On (set 2, FD1089B 317-0034) ]
+; [ Super Hang-On (mini ride-on, Rev A) (FD1089B 317-0034) ]
 :shangon2:00000000:066052:00000009:FFFFFFFF:Infinite Credits
 :shangon2:00000000:060500:00000099:FFFFFFFF:Infinite Time
 ;:shangon2:20800000:0070EC:00000060:FFFFFFFF:Invincibility (NOT WORK)
@@ -165065,7 +165065,7 @@
 :shangon2:00100000:260078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
 :shangon2:00100001:260078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
 
-; [ Super Hang-On (set 3, FD1089B 317-0034) ]
+; [ Super Hang-On (sitdown/upright) (FD1089B 317-0034) ]
 :shangon3:00000000:066052:00000009:FFFFFFFF:Infinite Credits
 :shangon3:00000000:060500:00000099:FFFFFFFF:Infinite Time
 ;:shangon3:20800000:007150:00000060:FFFFFFFF:Invincibility (NOT WORK)
@@ -165076,16 +165076,16 @@
 :shangon3:00100000:260078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
 :shangon3:00100001:260078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
 
-; [ Super Hang-On (Hang-On upgrade, bootleg) ]
-:shangupb:00000000:20C052:00000009:FFFFFFFF:Infinite Credits
-:shangupb:00000000:20C500:00000099:FFFFFFFF:Infinite Time
-:shangupb:20800000:007504:00000060:FFFFFFFF:Invincibility
-:shangupb:20810000:007806:00000060:FFFFFFFF:Invincibility (2/2):1st = Obstacle, 2nd = Bike
-:shangupb:20800000:0082C4:00000060:FFFFFFFF:No Speed Down Out of Course
-:shangupb:20800000:00688D:00000000:FFFFFFFF:Always Enable to Use Turbo
-:shangupb:00100000:C7E078:000000F3:FFFFFFFF:Always Ride at Maximum Speed
-:shangupb:00100000:C7E078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
-:shangupb:00100001:C7E078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
+; [ Super Hang-On (Hang-On conversion, bootleg) ]
+:shangonrb:00000000:20C052:00000009:FFFFFFFF:Infinite Credits
+:shangonrb:00000000:20C500:00000099:FFFFFFFF:Infinite Time
+:shangonrb:20800000:007504:00000060:FFFFFFFF:Invincibility
+:shangonrb:20810000:007806:00000060:FFFFFFFF:Invincibility (2/2):1st = Obstacle, 2nd = Bike
+:shangonrb:20800000:0082C4:00000060:FFFFFFFF:No Speed Down Out of Course
+:shangonrb:20800000:00688D:00000000:FFFFFFFF:Always Enable to Use Turbo
+:shangonrb:00100000:C7E078:000000F3:FFFFFFFF:Always Ride at Maximum Speed
+:shangonrb:00100000:C7E078:0000035D:FFFFFFFF:Always Ride at Crazy Speed (1000KPH)
+:shangonrb:00100001:C7E078:0000035D:FFFFFFFF:Get Crazy Speed (1000 KPH) Boost Now!:Use this with an Activation Key for best effect
 
 ; [ Shanghai - The Great Wall / Shanghai Triple Threat (JUE 950623 V1.005) ]
 :shanhigw:00000000:0183D05:00000009:FFFFFFFF:Infinite Credits
