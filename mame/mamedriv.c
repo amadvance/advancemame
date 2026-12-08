@@ -6267,9 +6267,9 @@ const game_driver * const drivers[] =
 	DRIVER( ddragon3j )	/* TA-0030 (c) 1990 (Japan) */
 	DRIVER( ddrago3b )	/* bootleg */
 	DRIVER( wwfwfest )	/* TA-0031 (c) 1991 (US) */
-	DRIVER( wwfwfsta )	/* TA-0031 (c) 1991 + Tecmo license (US) */
-	DRIVER( wwfwfstb )	/* bootleg */
-	DRIVER( wwfwfstj )	/* TA-0031 (c) 1991 (Japan) */
+	DRIVER( wwfwfestu )	/* TA-0031 (c) 1991 (US) */
+	DRIVER( wwfwfestub )	/* bootleg */
+	DRIVER( wwfwfestj )	/* TA-0031 (c) 1991 (Japan) */
 	DRIVER( shadfrce )	/* TA-0032 (c) 1993 (US) */
 
 	/* Stern "Berzerk hardware" games */
