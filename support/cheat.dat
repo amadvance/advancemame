@@ -135083,20 +135083,20 @@
 :phozon:00010000:1836:0000008A:FFFFFFFF:Invincibility (6/7)
 :phozon:00010000:1837:0000005D:FFFFFFFF:Invincibility (7/7)
 
-; [ Phraze Craze (Sex Kit) ]
-:phrcrazs:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:phrcrazs:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+; [ Phraze Craze (6221-45, U5-2, Vertical) ]
+:phrcrazev:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:phrcrazev:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Pickin' ]
 :pickin:00000000:71F7:00000099:FFFFFFFF:Infinite Bonus
