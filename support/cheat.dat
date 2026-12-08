@@ -4178,6 +4178,114 @@
 :gigandes:00000000:F00B92:00000079:FFFFFFFF:Infinite Lives PL1
 :gigandes:00000000:F00BBA:00000079:FFFFFFFF:Infinite Lives PL2
 
+; [ Ghosts'n Goblins (World? set 1) ]
+:gng:00000000:00AA:00000002:FFFFFFFF:Infinite Time
+:gng:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
+:gng:00000000:0060:00000008:FFFFFFFF:Infinite Lives
+:gng:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
+:gng:20100000:9564:00000440:FFFFFFFF:Always have Normal Jump
+:gng:20100000:9564:00000660:FFFFFFFF:Always have High Jump
+:gng:20100000:9564:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
+:gng:20800000:EFCF:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
+:gng:00000000:00AC:00000000:FFFFFFFF:Always Have Armour
+:gng:00000000:00AC:00000001:FFFFFFFF:Never Have Armour
+:gng:00000000:0073:00000000:FFFFFFFF:Always Have Torch
+:gng:00000000:0073:00000001:FFFFFFFF:Always Have Lance
+:gng:00000000:0073:00000002:FFFFFFFF:Always Have Axe
+:gng:00000000:0073:00000003:FFFFFFFF:Always Have Shield
+:gng:00000000:0073:00000004:FFFFFFFF:Always Have Sword
+:gng:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
+:gng:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
+:gng:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
+:gng:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
+:gng:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
+:gng:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
+:gng:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
+:gng:00000000:0528:00000001:FFFFFFFF:Never change into frog
+:gng:00000301:0072:00000006:FFFFFFFF:Select current level
+:gng:00000303:0072:00000006:FFFFFFFF:Select next level
+:gng:20800000:E355:00000001:FFFFFFFF:Always cast spell with 1 Shot
+:gng:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
+:gng:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
+:gng:20800000:B737:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
+:gng:20800000:CF5F:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
+:gng:20800000:E01B:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
+:gng:20800000:C554:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
+:gng:20800000:BEF2:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
+:gng:20800000:DB1C:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
+
+; [ Ghosts'n Goblins (World? set 4) ]
+:gngc:00000000:00AA:00000002:FFFFFFFF:Infinite Time
+:gngc:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
+:gngc:00000000:0060:00000008:FFFFFFFF:Infinite Lives
+:gngc:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
+:gngc:20100000:93C7:00000440:FFFFFFFF:Always have Normal Jump
+:gngc:20100000:93C7:00000660:FFFFFFFF:Always have High Jump
+:gngc:20100000:93C7:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
+:gngc:20800000:EEFC:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
+:gngc:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
+:gngc:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
+:gngc:00000000:0073:00000000:FFFFFFFF:Always have the Torch
+:gngc:00000000:0073:00000001:FFFFFFFF:Always have the Lance
+:gngc:00000000:0073:00000002:FFFFFFFF:Always have the Axe
+:gngc:00000000:0073:00000003:FFFFFFFF:Always have the Shield
+:gngc:00000000:0073:00000004:FFFFFFFF:Always have the Sword
+:gngc:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
+:gngc:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
+:gngc:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
+:gngc:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
+:gngc:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
+:gngc:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
+:gngc:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
+:gngc:00000000:0528:00000001:FFFFFFFF:Never change into frog
+:gngc:00000301:0072:00000006:FFFFFFFF:Select current level
+:gngc:00000303:0072:00000006:FFFFFFFF:Select next level
+:gngc:20800000:E254:00000001:FFFFFFFF:Always cast spell with 1 Shot
+:gngc:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
+:gngc:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
+:gngc:20800000:B5AA:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
+:gngc:20800000:CE48:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
+:gngc:20800000:DF1A:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
+:gngc:20800000:C404:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
+:gngc:20800000:BDCB:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
+:gngc:20800000:DA1B:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
+
+; [ Ghosts'n Goblins (US) ]
+:gngt:00000000:00AA:00000002:FFFFFFFF:Infinite Time
+:gngt:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
+:gngt:00000000:0060:00000008:FFFFFFFF:Infinite Lives
+:gngt:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
+:gngt:20100000:9574:00000440:FFFFFFFF:Always have Normal Jump
+:gngt:20100000:9574:00000660:FFFFFFFF:Always have High Jump
+:gngt:20100000:9574:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
+:gngt:20800000:EFEF:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
+:gngt:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
+:gngt:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
+:gngt:00000000:0073:00000000:FFFFFFFF:Always have the Torch
+:gngt:00000000:0073:00000001:FFFFFFFF:Always have the Lance
+:gngt:00000000:0073:00000002:FFFFFFFF:Always have the Axe
+:gngt:00000000:0073:00000003:FFFFFFFF:Always have the Shield
+:gngt:00000000:0073:00000004:FFFFFFFF:Always have the Sword
+:gngt:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
+:gngt:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
+:gngt:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
+:gngt:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
+:gngt:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
+:gngt:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
+:gngt:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
+:gngt:00000000:0528:00000001:FFFFFFFF:Never change into frog
+:gngt:00000301:0072:00000006:FFFFFFFF:Select current level
+:gngt:00000303:0072:00000006:FFFFFFFF:Select next level
+:gngt:20800000:E365:00000001:FFFFFFFF:Always cast spell with 1 Shot
+:gngt:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
+:gngt:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
+:gngt:20800000:B747:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
+:gngt:20800000:CF6F:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
+:gngt:20800000:E02B:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
+:gngt:20800000:C564:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
+:gngt:20800000:BF02:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
+:gngt:20800000:DB2C:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
+
 ; [ Gradius III (World, version R) ]
 :gradius3:00000000:101050:00000003:FFFFFFFF:Infinite Lives
 :gradius3:20900000:007B72:000060F8:FFFFFFFF:Invincibility
@@ -5197,6 +5305,116 @@
 :mahoudai:00010001:10181F:00000000:00000008:Next Extra Weapon=Wide Now!PL2 (2/2)
 :mahoudai:00000001:10181F:00000000:00000004:Next Extra Weapon=Homing Now!PL2:Get an extra weapon first
 :mahoudai:00010001:10181F:00000008:00000008:Next Extra Weapon=Homing Now!PL2 (2/2)
+
+; [ Makaimura (Japan) ]
+:makaimur:00000000:00AA:00000002:FFFFFFFF:Infinite Time
+:makaimur:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
+:makaimur:00000000:0060:00000008:FFFFFFFF:Infinite Lives
+:makaimur:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
+:makaimur:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to enable an  ]
+:makaimur:60000000:0000:00000000:00000000:[ alternate Invincibility cheat.        ]
+:makaimur:20100000:93BB:00000440:FFFFFFFF:Always have Normal Jump
+:makaimur:20100000:93BB:00000660:FFFFFFFF:Always have High Jump
+:makaimur:20100000:93BB:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
+:makaimur:20800000:EF1F:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
+:makaimur:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
+:makaimur:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
+:makaimur:00000000:0073:00000000:FFFFFFFF:Always have the Torch
+:makaimur:00000000:0073:00000001:FFFFFFFF:Always have the Lance
+:makaimur:00000000:0073:00000002:FFFFFFFF:Always have the Axe
+:makaimur:00000000:0073:00000003:FFFFFFFF:Always have the Shield
+:makaimur:00000000:0073:00000004:FFFFFFFF:Always have the Sword
+:makaimur:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
+:makaimur:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
+:makaimur:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
+:makaimur:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
+:makaimur:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
+:makaimur:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
+:makaimur:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
+:makaimur:00000000:0528:00000001:FFFFFFFF:Never change into frog
+:makaimur:00000301:0072:00000006:FFFFFFFF:Select current level
+:makaimur:00000303:0072:00000006:FFFFFFFF:Select next level
+:makaimur:20800000:E291:00000001:FFFFFFFF:Always cast spell with 1 Shot
+:makaimur:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
+:makaimur:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
+:makaimur:20800000:B5A5:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
+:makaimur:20800000:CE4F:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
+:makaimur:20800000:DF57:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
+:makaimur:20800000:C3FB:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
+:makaimur:20800000:BDC6:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
+:makaimur:20800000:DA58:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
+
+; [ Makaimura (Japan revision C) ]
+:makaimurc:00000000:00AA:00000002:FFFFFFFF:Infinite Time
+:makaimurc:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
+:makaimurc:00000000:0060:00000008:FFFFFFFF:Infinite Lives
+:makaimurc:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
+:makaimurc:20100000:93C4:00000440:FFFFFFFF:Always have Normal Jump
+:makaimurc:20100000:93C4:00000660:FFFFFFFF:Always have High Jump
+:makaimurc:20100000:93C4:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
+:makaimurc:20800000:EF14:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
+:makaimurc:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
+:makaimurc:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
+:makaimurc:00000000:0073:00000000:FFFFFFFF:Always have the Torch
+:makaimurc:00000000:0073:00000001:FFFFFFFF:Always have the Lance
+:makaimurc:00000000:0073:00000002:FFFFFFFF:Always have the Axe
+:makaimurc:00000000:0073:00000003:FFFFFFFF:Always have the Shield
+:makaimurc:00000000:0073:00000004:FFFFFFFF:Always have the Sword
+:makaimurc:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
+:makaimurc:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
+:makaimurc:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
+:makaimurc:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
+:makaimurc:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
+:makaimurc:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
+:makaimurc:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
+:makaimurc:00000000:0528:00000001:FFFFFFFF:Never change into frog
+:makaimurc:00000301:0072:00000006:FFFFFFFF:Select current level
+:makaimurc:00000303:0072:00000006:FFFFFFFF:Select next level
+:makaimurc:20800000:E28A:00000001:FFFFFFFF:Always cast spell with 1 Shot
+:makaimurc:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
+:makaimurc:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
+:makaimurc:20800000:B5AB:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
+:makaimurc:20800000:CE4C:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
+:makaimurc:20800000:DF50:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
+:makaimurc:20800000:C3FD:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
+:makaimurc:20800000:BDCB:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
+:makaimurc:20800000:DA51:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
+
+; [ Makaimura (Japan revision G) ]
+:makaimurg:00000000:00AA:00000002:FFFFFFFF:Infinite Time
+:makaimurg:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
+:makaimurg:00000000:0060:00000008:FFFFFFFF:Infinite Lives
+:makaimurg:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
+:makaimurg:20100000:93C7:00000440:FFFFFFFF:Always have Normal Jump
+:makaimurg:20100000:93C7:00000660:FFFFFFFF:Always have High Jump
+:makaimurg:20100000:93C7:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
+:makaimurg:20800000:EF2B:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
+:makaimurg:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
+:makaimurg:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
+:makaimurg:00000000:0073:00000000:FFFFFFFF:Always have the Torch
+:makaimurg:00000000:0073:00000001:FFFFFFFF:Always have the Lance
+:makaimurg:00000000:0073:00000002:FFFFFFFF:Always have the Axe
+:makaimurg:00000000:0073:00000003:FFFFFFFF:Always have the Shield
+:makaimurg:00000000:0073:00000004:FFFFFFFF:Always have the Sword
+:makaimurg:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
+:makaimurg:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
+:makaimurg:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
+:makaimurg:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
+:makaimurg:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
+:makaimurg:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
+:makaimurg:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
+:makaimurg:00000000:0528:00000001:FFFFFFFF:Never change into frog
+:makaimurg:00000301:0072:00000006:FFFFFFFF:Select current level
+:makaimurg:00000303:0072:00000006:FFFFFFFF:Select next level
+:makaimurg:20800000:E29D:00000001:FFFFFFFF:Always cast spell with 1 Shot
+:makaimurg:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
+:makaimurg:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
+:makaimurg:20800000:B5B1:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
+:makaimurg:20800000:CE5B:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
+:makaimurg:20800000:DF63:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
+:makaimurg:20800000:C407:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
+:makaimurg:20800000:BDD2:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
+:makaimurg:20800000:DA64:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
 
 ; [ Maniac Square (unprotected, version 1.0, checksum BB73) ]
 :maniacsq:00000000:FE7FF7:0000003C:FFFFFFFF:Infinite Time [SOLO GAME]
@@ -54894,114 +55112,6 @@
 :gnbarich:00000001:06070B20:00000001:FFFFFFFF:Enable Maintenance Mode:Use in test mode
 :gnbarich:00010001:060CFFA1:0000000B:FFFFFFFF:Enable Maintenance Mode
 
-; [ Ghosts'n Goblins (World? set 1) ]
-:gng:00000000:00AA:00000002:FFFFFFFF:Infinite Time
-:gng:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
-:gng:00000000:0060:00000008:FFFFFFFF:Infinite Lives
-:gng:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
-:gng:20100000:9564:00000440:FFFFFFFF:Always have Normal Jump
-:gng:20100000:9564:00000660:FFFFFFFF:Always have High Jump
-:gng:20100000:9564:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
-:gng:20800000:EFCF:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
-:gng:00000000:00AC:00000000:FFFFFFFF:Always Have Armour
-:gng:00000000:00AC:00000001:FFFFFFFF:Never Have Armour
-:gng:00000000:0073:00000000:FFFFFFFF:Always Have Torch
-:gng:00000000:0073:00000001:FFFFFFFF:Always Have Lance
-:gng:00000000:0073:00000002:FFFFFFFF:Always Have Axe
-:gng:00000000:0073:00000003:FFFFFFFF:Always Have Shield
-:gng:00000000:0073:00000004:FFFFFFFF:Always Have Sword
-:gng:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
-:gng:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
-:gng:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
-:gng:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
-:gng:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
-:gng:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
-:gng:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
-:gng:00000000:0528:00000001:FFFFFFFF:Never change into frog
-:gng:00000301:0072:00000006:FFFFFFFF:Select current level
-:gng:00000303:0072:00000006:FFFFFFFF:Select next level
-:gng:20800000:E355:00000001:FFFFFFFF:Always cast spell with 1 Shot
-:gng:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
-:gng:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
-:gng:20800000:B737:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
-:gng:20800000:CF5F:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
-:gng:20800000:E01B:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
-:gng:20800000:C554:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
-:gng:20800000:BEF2:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
-:gng:20800000:DB1C:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
-
-; [ Ghosts'n Goblins (World? set 2) ]
-:gnga:00000000:00AA:00000002:FFFFFFFF:Infinite Time
-:gnga:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
-:gnga:00000000:0060:00000008:FFFFFFFF:Infinite Lives
-:gnga:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
-:gnga:20100000:93C7:00000440:FFFFFFFF:Always have Normal Jump
-:gnga:20100000:93C7:00000660:FFFFFFFF:Always have High Jump
-:gnga:20100000:93C7:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
-:gnga:20800000:EEFC:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
-:gnga:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
-:gnga:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
-:gnga:00000000:0073:00000000:FFFFFFFF:Always have the Torch
-:gnga:00000000:0073:00000001:FFFFFFFF:Always have the Lance
-:gnga:00000000:0073:00000002:FFFFFFFF:Always have the Axe
-:gnga:00000000:0073:00000003:FFFFFFFF:Always have the Shield
-:gnga:00000000:0073:00000004:FFFFFFFF:Always have the Sword
-:gnga:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
-:gnga:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
-:gnga:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
-:gnga:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
-:gnga:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
-:gnga:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
-:gnga:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
-:gnga:00000000:0528:00000001:FFFFFFFF:Never change into frog
-:gnga:00000301:0072:00000006:FFFFFFFF:Select current level
-:gnga:00000303:0072:00000006:FFFFFFFF:Select next level
-:gnga:20800000:E254:00000001:FFFFFFFF:Always cast spell with 1 Shot
-:gnga:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
-:gnga:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
-:gnga:20800000:B5AA:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
-:gnga:20800000:CE48:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
-:gnga:20800000:DF1A:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
-:gnga:20800000:C404:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
-:gnga:20800000:BDCB:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
-:gnga:20800000:DA1B:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
-
-; [ Ghosts'n Goblins (US) ]
-:gngt:00000000:00AA:00000002:FFFFFFFF:Infinite Time
-:gngt:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
-:gngt:00000000:0060:00000008:FFFFFFFF:Infinite Lives
-:gngt:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
-:gngt:20100000:9574:00000440:FFFFFFFF:Always have Normal Jump
-:gngt:20100000:9574:00000660:FFFFFFFF:Always have High Jump
-:gngt:20100000:9574:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
-:gngt:20800000:EFEF:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
-:gngt:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
-:gngt:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
-:gngt:00000000:0073:00000000:FFFFFFFF:Always have the Torch
-:gngt:00000000:0073:00000001:FFFFFFFF:Always have the Lance
-:gngt:00000000:0073:00000002:FFFFFFFF:Always have the Axe
-:gngt:00000000:0073:00000003:FFFFFFFF:Always have the Shield
-:gngt:00000000:0073:00000004:FFFFFFFF:Always have the Sword
-:gngt:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
-:gngt:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
-:gngt:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
-:gngt:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
-:gngt:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
-:gngt:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
-:gngt:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
-:gngt:00000000:0528:00000001:FFFFFFFF:Never change into frog
-:gngt:00000301:0072:00000006:FFFFFFFF:Select current level
-:gngt:00000303:0072:00000006:FFFFFFFF:Select next level
-:gngt:20800000:E365:00000001:FFFFFFFF:Always cast spell with 1 Shot
-:gngt:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
-:gngt:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
-:gngt:20800000:B747:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
-:gngt:20800000:CF6F:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
-:gngt:20800000:E02B:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
-:gngt:20800000:C564:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
-:gngt:20800000:BF02:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
-:gngt:20800000:DB2C:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
-
 ; [ Go 2000 ]
 :go2000:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :go2000:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -92460,116 +92570,6 @@
 :makaiden:00000001:0FC031:00000004:00000004:Get double axe EW Now!
 :makaiden:00010001:0FC031:00000000:00000003:Get double axe EW Now! (2/2)
 :makaiden:00000001:0FC031:00000080:00000080:Get story-teller bird Now!
-
-; [ Makai-Mura (Japan Revision C) ]
-:makaimuc:00000000:00AA:00000002:FFFFFFFF:Infinite Time
-:makaimuc:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
-:makaimuc:00000000:0060:00000008:FFFFFFFF:Infinite Lives
-:makaimuc:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
-:makaimuc:20100000:93C4:00000440:FFFFFFFF:Always have Normal Jump
-:makaimuc:20100000:93C4:00000660:FFFFFFFF:Always have High Jump
-:makaimuc:20100000:93C4:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
-:makaimuc:20800000:EF14:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
-:makaimuc:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
-:makaimuc:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
-:makaimuc:00000000:0073:00000000:FFFFFFFF:Always have the Torch
-:makaimuc:00000000:0073:00000001:FFFFFFFF:Always have the Lance
-:makaimuc:00000000:0073:00000002:FFFFFFFF:Always have the Axe
-:makaimuc:00000000:0073:00000003:FFFFFFFF:Always have the Shield
-:makaimuc:00000000:0073:00000004:FFFFFFFF:Always have the Sword
-:makaimuc:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
-:makaimuc:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
-:makaimuc:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
-:makaimuc:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
-:makaimuc:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
-:makaimuc:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
-:makaimuc:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
-:makaimuc:00000000:0528:00000001:FFFFFFFF:Never change into frog
-:makaimuc:00000301:0072:00000006:FFFFFFFF:Select current level
-:makaimuc:00000303:0072:00000006:FFFFFFFF:Select next level
-:makaimuc:20800000:E28A:00000001:FFFFFFFF:Always cast spell with 1 Shot
-:makaimuc:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
-:makaimuc:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
-:makaimuc:20800000:B5AB:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
-:makaimuc:20800000:CE4C:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
-:makaimuc:20800000:DF50:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
-:makaimuc:20800000:C3FD:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
-:makaimuc:20800000:BDCB:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
-:makaimuc:20800000:DA51:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
-
-; [ Makai-Mura (Japan Revision G) ]
-:makaimug:00000000:00AA:00000002:FFFFFFFF:Infinite Time
-:makaimug:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
-:makaimug:00000000:0060:00000008:FFFFFFFF:Infinite Lives
-:makaimug:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
-:makaimug:20100000:93C7:00000440:FFFFFFFF:Always have Normal Jump
-:makaimug:20100000:93C7:00000660:FFFFFFFF:Always have High Jump
-:makaimug:20100000:93C7:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
-:makaimug:20800000:EF2B:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
-:makaimug:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
-:makaimug:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
-:makaimug:00000000:0073:00000000:FFFFFFFF:Always have the Torch
-:makaimug:00000000:0073:00000001:FFFFFFFF:Always have the Lance
-:makaimug:00000000:0073:00000002:FFFFFFFF:Always have the Axe
-:makaimug:00000000:0073:00000003:FFFFFFFF:Always have the Shield
-:makaimug:00000000:0073:00000004:FFFFFFFF:Always have the Sword
-:makaimug:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
-:makaimug:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
-:makaimug:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
-:makaimug:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
-:makaimug:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
-:makaimug:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
-:makaimug:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
-:makaimug:00000000:0528:00000001:FFFFFFFF:Never change into frog
-:makaimug:00000301:0072:00000006:FFFFFFFF:Select current level
-:makaimug:00000303:0072:00000006:FFFFFFFF:Select next level
-:makaimug:20800000:E29D:00000001:FFFFFFFF:Always cast spell with 1 Shot
-:makaimug:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
-:makaimug:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
-:makaimug:20800000:B5B1:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
-:makaimug:20800000:CE5B:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
-:makaimug:20800000:DF63:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
-:makaimug:20800000:C407:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
-:makaimug:20800000:BDD2:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
-:makaimug:20800000:DA64:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
-
-; [ Makai-Mura (Japan) ]
-:makaimur:00000000:00AA:00000002:FFFFFFFF:Infinite Time
-:makaimur:00010000:00AB:00000058:FFFFFFFF:Infinite Time (2/2)
-:makaimur:00000000:0060:00000008:FFFFFFFF:Infinite Lives
-:makaimur:00000000:00AD:0000007F:FFFFFFFF:Invincibility (Water Still Kills!)
-:makaimur:60000000:0000:00000000:00000000:[ See the Dip Switch Menu to enable an  ]
-:makaimur:60000000:0000:00000000:00000000:[ alternate Invincibility cheat.        ]
-:makaimur:20100000:93BB:00000440:FFFFFFFF:Always have Normal Jump
-:makaimur:20100000:93BB:00000660:FFFFFFFF:Always have High Jump
-:makaimur:20100000:93BB:00000880:FFFFFFFF:Always have Mega Jump:Use this sparingly, basically okish on the first level...the High Jump cheat is better
-:makaimur:20800000:EF1F:00000000:FFFFFFFF:Always kill Boss/Devil with 1 Shot
-:makaimur:00000000:00AC:00000000:FFFFFFFF:Always have the Armour
-:makaimur:00000000:00AC:00000001:FFFFFFFF:Never have the Armour
-:makaimur:00000000:0073:00000000:FFFFFFFF:Always have the Torch
-:makaimur:00000000:0073:00000001:FFFFFFFF:Always have the Lance
-:makaimur:00000000:0073:00000002:FFFFFFFF:Always have the Axe
-:makaimur:00000000:0073:00000003:FFFFFFFF:Always have the Shield
-:makaimur:00000000:0073:00000004:FFFFFFFF:Always have the Sword
-:makaimur:00000001:0073:00000000:FFFFFFFF:Get the Torch Now!
-:makaimur:00000001:0073:00000001:FFFFFFFF:Get the Lance Now!
-:makaimur:00000001:0073:00000002:FFFFFFFF:Get the Axe Now!
-:makaimur:00000001:0073:00000003:FFFFFFFF:Get the Shield Now!
-:makaimur:00000001:0073:00000004:FFFFFFFF:Get the Sword Now!
-:makaimur:00000001:050A:000000FF:FFFFFFFF:Warp To Top Of Screen Now!
-:makaimur:00000001:0503:00000004:FFFFFFFF:Turn into frog Now!
-:makaimur:00000000:0528:00000001:FFFFFFFF:Never change into frog
-:makaimur:00000301:0072:00000006:FFFFFFFF:Select current level
-:makaimur:00000303:0072:00000006:FFFFFFFF:Select next level
-:makaimur:20800000:E291:00000001:FFFFFFFF:Always cast spell with 1 Shot
-:makaimur:60000000:0000:00000000:00000000:[ These are actually the opposite of    ]
-:makaimur:60000000:0000:00000000:00000000:[ cheats they make the game harder!     ]
-:makaimur:20800000:B5A5:00000006:FFFFFFFF:Devil always twice as hard:Needs 6 shots to kill it/them
-:makaimur:20800000:CE4F:00000014:FFFFFFFF:Gargoyle always twice as hard:Needs 20 shots to kill it/them
-:makaimur:20800000:DF57:00000008:FFFFFFFF:Stalagmite always twice as hard:Needs 8 shots to kill it/them
-:makaimur:20800000:C3FB:00000014:FFFFFFFF:Boss Giant always twice as hard:Needs 20 shots to kill it/them
-:makaimur:20800000:BDC6:00000014:FFFFFFFF:Boss Devil always twice as hard:Needs 20 shots to kill it/them
-:makaimur:20800000:DA58:00000014:FFFFFFFF:Boss Satan always twice as hard:Needs 20 shots to kill it/them
 
 ; [ Make Trax (set 1) ]
 :maketrax:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
@@ -203926,7 +203926,7 @@
 ;glass=glass10=glass10a  (unchecked relationship)
 ;glfgreat=glfgretj
 ;gmgalax~=(pacmanbl~(abscam~=ctrpllrp=hangly=hangly2=hangly3=joyman=newpuc2=newpuc2b=newpuckx=pacheart=pacman=pacmanf=pacmod=puckman=puckmana=puckmanf=puckmanh=puckmod~=(jrpacman~jrpacmbl)~=(mspacmab=mspacman=mspacmat=mspacmbe=mspacmnf=mspacpls=pacgal)~=pacplus~=(piranha=piranhah=piranhao)~=mschamp))~=alibaba~=(nmouse=nmouseb)
-;gng=gnga=gngt=makaimuc=makaimug=makaimur
+;gng=gngb=gngc=gngt=makaimurc=makaimurg=makaimur
 ;gogomile~=gogomilj
 ;goindol=goindolj=goindolu=homo
 ;goldmeda=goldmedb=goldmedl

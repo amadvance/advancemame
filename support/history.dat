@@ -78509,7 +78509,7 @@ In this bootleg, the colors, sounds and names of the ghosts have been changed. T
 $end
 
 
-$info=gng,gngt,gnga,
+$info=gng,gngb,gngt,gngc,
 $bio
 
 Ghosts'n Goblins (c) 09/1985 Capcom.
@@ -125567,7 +125567,7 @@ Sound composers : Shizuyoshi Okamura, K (Tecchan)
 $end
 
 
-$info=makaimur,makaimuc,makaimug,
+$info=makaimur,makaimurc,makaimurg,
 $bio
 
 Makaimura (c) 09/1985 Capcom.
