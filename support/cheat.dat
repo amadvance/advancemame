@@ -54920,16 +54920,16 @@
 :finalap3:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap (Rev C) ]
-:finalapc:00000000:107017:00000063:FFFFFFFF:Infinite Time
-:finalapc:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:finalapc:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:finalapc:00100000:104016:00000000:FFFFFFFF:Invincibility
+:finallapc:00000000:107017:00000063:FFFFFFFF:Infinite Time
+:finallapc:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:finallapc:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:finallapc:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap (Rev D) ]
-:finalapd:00000000:107017:00000063:FFFFFFFF:Infinite Time
-:finalapd:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:finalapd:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:finalapd:00100000:104016:00000000:FFFFFFFF:Invincibility
+:finallapd:00000000:107017:00000063:FFFFFFFF:Infinite Time
+:finallapd:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:finallapd:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:finallapd:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap R ]
 :finalapr1:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -55158,11 +55158,11 @@
 :finfurl2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :finfurl2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Final Lap (Japan - Rev B) ]
-:finlapjb:00000000:107017:00000063:FFFFFFFF:Infinite Time
-:finlapjb:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
-:finlapjb:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
-:finlapjb:00100000:104016:00000000:FFFFFFFF:Invincibility
+; [ Final Lap (Japan, Rev B) ]
+:finallapjb:00000000:107017:00000063:FFFFFFFF:Infinite Time
+:finallapjb:00000000:100032:000000FF:FFFFFFFF:Always drive at Maximum Speed
+:finallapjb:00010000:10010B:00000070:FFFFFFFF:Always drive at Maximum Speed (2/2)
+:finallapjb:00100000:104016:00000000:FFFFFFFF:Invincibility
 
 ; [ Final Lap (Japan - Rev C) ]
 :finlapjc:00000000:107017:00000063:FFFFFFFF:Infinite Time
@@ -203794,7 +203794,7 @@
 ;fieldday=undoukai
 ;fightfev=fightfeva
 ;fightrol=rollace=rollace2
-;finalap2=finalap3=finalapc=finalapd=finallap=finalap2j=finalap3j=finlapjb=finlapjc
+;finalap2=finalap3=finallapc=finallapd=finallap=finalap2j=finalap3j=finallapjb=finlapjc
 ;finalapr=finalapr1    (unchecked relationship)
 ;finalb=finalbj=finalbu
 ;finalizrb=finalizr
