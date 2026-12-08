@@ -178566,38 +178566,38 @@
 :strvmstr:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ S.T.U.N. Runner (rev 2, Europe) ]
-:stunrn2e:00000000:FF948E:00000019:FFFFFFFF:Infinite Credits
-:stunrn2e:00000000:FF956A:00000055:FFFFFFFF:Infinite Time:Turn OFF at the end of level
-:stunrn2e:00010000:FF956B:000000C8:FFFFFFFF:Infinite Time (2/2)
-:stunrn2e:00000000:FFDD81:00000006:FFFFFFFF:Maximum Shockwaves
-:stunrn2e:00000000:FFDD02:00000003:FFFFFFFF:Maximum Stars
-:stunrn2e:00010000:FFDD03:000000E7:FFFFFFFF:Maximum Stars (2/2)
-:stunrn2e:00000000:FFDD06:00000003:FFFFFFFF:Maximum Kills
-:stunrn2e:00010000:FFDD07:000000E7:FFFFFFFF:Maximum Kills (2/2)
-:stunrn2e:00000000:FFDD08:00000003:FFFFFFFF:Maximum Boosts
-:stunrn2e:00010000:FFDD09:000000E7:FFFFFFFF:Maximum Boosts (2/2)
-:stunrn2e:00000000:FFDD4F:0000003C:FFFFFFFF:Invincibility "ON":Also gives full speed
-:stunrn2e:00000001:FFDD4F:00000001:FFFFFFFF:Invincibility "OFF"
-:stunrn2e:00000000:FFDD16:0000000B:FFFFFFFF:Always drive at a Fast Speed
-:stunrn2e:00000001:FFDD16:0000000B:FFFFFFFF:Get a Fast Speed Boost Now!:Best used with an activation key
-:stunrn2e:00000001:FF9579:00000015:FFFFFFFF:Goto last level next
+:stunrun2e:00000000:FF948E:00000019:FFFFFFFF:Infinite Credits
+:stunrun2e:00000000:FF956A:00000055:FFFFFFFF:Infinite Time:Turn OFF at the end of level
+:stunrun2e:00010000:FF956B:000000C8:FFFFFFFF:Infinite Time (2/2)
+:stunrun2e:00000000:FFDD81:00000006:FFFFFFFF:Maximum Shockwaves
+:stunrun2e:00000000:FFDD02:00000003:FFFFFFFF:Maximum Stars
+:stunrun2e:00010000:FFDD03:000000E7:FFFFFFFF:Maximum Stars (2/2)
+:stunrun2e:00000000:FFDD06:00000003:FFFFFFFF:Maximum Kills
+:stunrun2e:00010000:FFDD07:000000E7:FFFFFFFF:Maximum Kills (2/2)
+:stunrun2e:00000000:FFDD08:00000003:FFFFFFFF:Maximum Boosts
+:stunrun2e:00010000:FFDD09:000000E7:FFFFFFFF:Maximum Boosts (2/2)
+:stunrun2e:00000000:FFDD4F:0000003C:FFFFFFFF:Invincibility "ON":Also gives full speed
+:stunrun2e:00000001:FFDD4F:00000001:FFFFFFFF:Invincibility "OFF"
+:stunrun2e:00000000:FFDD16:0000000B:FFFFFFFF:Always drive at a Fast Speed
+:stunrun2e:00000001:FFDD16:0000000B:FFFFFFFF:Get a Fast Speed Boost Now!:Best used with an activation key
+:stunrun2e:00000001:FF9579:00000015:FFFFFFFF:Goto last level next
 
 ; [ S.T.U.N. Runner (rev 3, Europe) ]
-:stunrn3e:00000000:FF948E:00000019:FFFFFFFF:Infinite Credits
-:stunrn3e:00000000:FF956A:00000055:FFFFFFFF:Infinite Time:Turn OFF at the end of level
-:stunrn3e:00010000:FF956B:000000C8:FFFFFFFF:Infinite Time (2/2)
-:stunrn3e:00000000:FFDD81:00000006:FFFFFFFF:Maximum Shockwaves
-:stunrn3e:00000000:FFDD02:00000003:FFFFFFFF:Maximum Stars
-:stunrn3e:00010000:FFDD03:000000E7:FFFFFFFF:Maximum Stars (2/2)
-:stunrn3e:00000000:FFDD06:00000003:FFFFFFFF:Maximum Kills
-:stunrn3e:00010000:FFDD07:000000E7:FFFFFFFF:Maximum Kills (2/2)
-:stunrn3e:00000000:FFDD08:00000003:FFFFFFFF:Maximum Boosts
-:stunrn3e:00010000:FFDD09:000000E7:FFFFFFFF:Maximum Boosts (2/2)
-:stunrn3e:00000000:FFDD4F:0000003C:FFFFFFFF:Invincibility "ON":Also gives full speed
-:stunrn3e:00000001:FFDD4F:00000001:FFFFFFFF:Invincibility "OFF"
-:stunrn3e:00000000:FFDD16:0000000B:FFFFFFFF:Always drive at a Fast Speed
-:stunrn3e:00000001:FFDD16:0000000B:FFFFFFFF:Get a Fast Speed Boost Now!:Best used with an activation key
-:stunrn3e:00000001:FF9579:00000015:FFFFFFFF:Goto last level next
+:stunrun3e:00000000:FF948E:00000019:FFFFFFFF:Infinite Credits
+:stunrun3e:00000000:FF956A:00000055:FFFFFFFF:Infinite Time:Turn OFF at the end of level
+:stunrun3e:00010000:FF956B:000000C8:FFFFFFFF:Infinite Time (2/2)
+:stunrun3e:00000000:FFDD81:00000006:FFFFFFFF:Maximum Shockwaves
+:stunrun3e:00000000:FFDD02:00000003:FFFFFFFF:Maximum Stars
+:stunrun3e:00010000:FFDD03:000000E7:FFFFFFFF:Maximum Stars (2/2)
+:stunrun3e:00000000:FFDD06:00000003:FFFFFFFF:Maximum Kills
+:stunrun3e:00010000:FFDD07:000000E7:FFFFFFFF:Maximum Kills (2/2)
+:stunrun3e:00000000:FFDD08:00000003:FFFFFFFF:Maximum Boosts
+:stunrun3e:00010000:FFDD09:000000E7:FFFFFFFF:Maximum Boosts (2/2)
+:stunrun3e:00000000:FFDD4F:0000003C:FFFFFFFF:Invincibility "ON":Also gives full speed
+:stunrun3e:00000001:FFDD4F:00000001:FFFFFFFF:Invincibility "OFF"
+:stunrun3e:00000000:FFDD16:0000000B:FFFFFFFF:Always drive at a Fast Speed
+:stunrun3e:00000001:FFDD16:0000000B:FFFFFFFF:Get a Fast Speed Boost Now!:Best used with an activation key
+:stunrun3e:00000001:FF9579:00000015:FFFFFFFF:Goto last level next
 
 ; [ S.T.U.N. Runner (rev 6) ]
 :stunrun:00000000:FF948E:00000019:FFFFFFFF:Infinite Credits
@@ -204472,7 +204472,7 @@
 ;streetsm1=streetsmj=streetsm=streetsmw
 ;strider=striderj=stridrja=striderua
 ;strnskil=guiness
-;stunrn2e=stunrn3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
+;stunrun2e=stunrun3e=stunrun=stunrun0=stunrun2=stunrun3=stunrun4=stunrun5=stunrune~=(stunrunj=stunrunp)
 ;supbtime=supbtimj
 ;superman=suprmanj
 ;superpac=superpcm
