@@ -211980,7 +211980,7 @@ In this hacked version of SFII CE :
 $end
 
 
-$info=sf2hf,sf2t,
+$info=sf2hf,sf2hfu,
 $bio
 
 Street Fighter II' - Hyper Fighting (c) 12/1992 Capcom.
@@ -212091,7 +212091,7 @@ Sega Mega Drive (1993, "Street Fighter II' Special Champion Edition")
 $end
 
 
-$info=sf2tj,
+$info=sf2hfj,
 $bio
 
 Street Fighter II' Turbo - Hyper Fighting (c) 12/1992 Capcom.
