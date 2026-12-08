@@ -63225,25 +63225,25 @@
 :gtclasscs:00000000:0023A9:00000000:FFFFFFFF:Always get a Hole in One PL4
 :gtclasscs:00000001:0023A9:00000000:FFFFFFFF:Reset Strokes Now! PL4
 
-; [ Gingateikoku No Gyakushu (bootleg set 2) ]
-:gteikob2:00000000:421D:00000006:FFFFFFFF:Infinite Lives
-:gteikob2:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
-:gteikob2:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
-:gteikob2:20810000:12CB:000000C9:FFFFFFFF:Invincibility (3/4)
-:gteikob2:20810000:3321:000000C3:FFFFFFFF:Invincibility (4/4)
-:gteikob2:00100000:4013:00000000:00001010:Rapid Fire
-:gteikob2:20800100:08C6:0000000C:FFFFFFFF:Select Bullet Speed
+; [ Gingateikoku no Gyakushu (bootleg set 2) ]
+:gteikokub2:00000000:421D:00000006:FFFFFFFF:Infinite Lives
+:gteikokub2:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
+:gteikokub2:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
+:gteikokub2:20810000:12CB:000000C9:FFFFFFFF:Invincibility (3/4)
+:gteikokub2:20810000:3321:000000C3:FFFFFFFF:Invincibility (4/4)
+:gteikokub2:00100000:4013:00000000:00001010:Rapid Fire
+:gteikokub2:20800100:08C6:0000000C:FFFFFFFF:Select Bullet Speed
 
-; [ Gingateikoku No Gyakushu (bootleg set 1) ]
-:gteikokb:00000000:421D:00000006:FFFFFFFF:Infinite Lives
-:gteikokb:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
-:gteikokb:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
-:gteikokb:20810000:12CB:000000C9:FFFFFFFF:Invincibility (3/4)
-:gteikokb:20810000:3321:000000C3:FFFFFFFF:Invincibility (4/4)
-:gteikokb:00100000:4013:00000000:00001010:Rapid Fire
-:gteikokb:20800100:08C6:0000000C:FFFFFFFF:Select Bullet Speed
+; [ Gingateikoku no Gyakushu (bootleg set 1) ]
+:gteikokub:00000000:421D:00000006:FFFFFFFF:Infinite Lives
+:gteikokub:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
+:gteikokub:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
+:gteikokub:20810000:12CB:000000C9:FFFFFFFF:Invincibility (3/4)
+:gteikokub:20810000:3321:000000C3:FFFFFFFF:Invincibility (4/4)
+:gteikokub:00100000:4013:00000000:00001010:Rapid Fire
+:gteikokub:20800100:08C6:0000000C:FFFFFFFF:Select Bullet Speed
 
-; [ Gingateikoku No Gyakushu ]
+; [ Gingateikoku no Gyakushu ]
 :gteikoku:00000000:421D:00000006:FFFFFFFF:Infinite Lives
 :gteikoku:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
 :gteikoku:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
@@ -167805,7 +167805,7 @@
 ; [ Sky Raider ]
 :skyraid:00000000:004A:00000099:FFFFFFFF:Infinite Time
 
-; [ Sky Raiders ]
+; [ Sky Raider (bootleg of UniWar S) ]
 :skyraidr:00000000:421D:00000009:FFFFFFFF:Infinite Lives
 :skyraidr:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
 :skyraidr:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
@@ -169485,14 +169485,14 @@
 :souledge:00000000:317C1C:00000060:FFFFFFFF:Always have Maximum Power PL2
 :souledge:00000001:317C1C:00000000:FFFFFFFF:Drain All Power Now! PL2
 
-; [ Space Battle ]
-:spacbatt:00000000:421D:00000005:FFFFFFFF:Infinite Lives
-:spacbatt:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
-:spacbatt:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
-:spacbatt:20810000:12CB:000000C9:FFFFFFFF:Invincibility (3/4)
-:spacbatt:20810000:3321:000000C3:FFFFFFFF:Invincibility (4/4)
-:spacbatt:00100000:4013:00000000:00001010:Rapid Fire
-:spacbatt:20800100:08C6:0000000C:FFFFFFFF:Select Bullet Speed
+; [ Space Battle (bootleg set 2) ]
+:spacbat2:00000000:421D:00000005:FFFFFFFF:Infinite Lives
+:spacbat2:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
+:spacbat2:20810000:12B8:000000C9:FFFFFFFF:Invincibility (2/4)
+:spacbat2:20810000:12CB:000000C9:FFFFFFFF:Invincibility (3/4)
+:spacbat2:20810000:3321:000000C3:FFFFFFFF:Invincibility (4/4)
+:spacbat2:00100000:4013:00000000:00001010:Rapid Fire
+:spacbat2:20800100:08C6:0000000C:FFFFFFFF:Select Bullet Speed
 
 ; [ Space Beam ]
 :spacbeam:00000000:0008:00000099:FFFFFFFF:Infinite Credits
@@ -203775,7 +203775,7 @@
 ;exedexes=savgbees
 ;exerion=exerionb=exeriont
 ;exerizerb=skyfox
-;exodus=galap1=galap4=galapx=galaxiana=galaxian=galaxianm=galaxianmo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
+;exodus=galap1=galap4=galapx=galaxiana=galaxian=galaxianm=galaxianmo=galturbo=gteikokub2=gteikokub=gteikoku=moonaln=redufo=redufob=skyraidr=spacbat2=starfght=superg=uniwars=zerotime~=supergx=swarm~(moonal2=moonal2b)~=gmgalax
 ;exprraid=exprraidu=wexpressb2=wexpressb3=wexpressb1
 ;f1dream=f1dreamb
 ;fa=fghtatck
