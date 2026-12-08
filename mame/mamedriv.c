@@ -5611,8 +5611,8 @@ const game_driver * const drivers[] =
 	/* Atari System 2 games */
 	/* Paperboy */
 	DRIVER( paperboy )	/* 136034           (c) 1984 */
-	DRIVER( paperbr2 )	/* 136034           (c) 1984 */
-	DRIVER( paperbr1 )	/* 136034           (c) 1984 */
+	DRIVER( paperboyr2 )	/* 136034           (c) 1984 */
+	DRIVER( paperboyr1 )	/* 136034           (c) 1984 */
 	/* Super Sprint */
 	DRIVER( ssprint )	/* 136042           (c) 1986 */
 	DRIVER( ssprint3 )	/* 136042           (c) 1986 */
