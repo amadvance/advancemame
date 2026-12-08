@@ -95106,7 +95106,7 @@
 :lastdaya:00000000:E05D:00000003:FFFFFFFF:Infinite Lives PL2
 :lastdaya:00000000:E11D:00000009:FFFFFFFF:Infinite Bombs PL2
 
-; [ Last Duel (US set 1) ]
+; [ Last Duel (US New Ver.) ]
 :lastduel:00000000:FF8819:00000099:FFFFFFFF:Infinite Time
 :lastduel:00000000:FF8826:0000000B:FFFFFFFF:Infinite Lives PL1
 :lastduel:00000020:FF897B:00000080:FFFFFFFF:Invincibility PL1
@@ -96395,99 +96395,52 @@
 :lsasquad:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
 :lsasquad:60000000:0000:00000000:00000000:[enable Invincibility.      ]
 
-; [ Last Duel (US set 2) ]
-:lstduela:00000000:FF8819:00000099:FFFFFFFF:Infinite Time
-:lstduela:00000000:FF8826:0000000B:FFFFFFFF:Infinite Lives PL1
-:lstduela:00000020:FF897B:00000080:FFFFFFFF:Invincibility PL1
-:lstduela:00000000:FF8978:00000006:FFFFFFFF:Infinite Rolling PL1
-:lstduela:00000000:FF8977:00000006:FFFFFFFF:Maximum homing missiles PL1
-:lstduela:00000000:FF993C:00000001:FFFFFFFF:Pod ON  - Left PL1
-:lstduela:00000000:FF999C:00000001:FFFFFFFF:Pod ON  - Right PL1
-:lstduela:00000001:FF8972:00000060:FFFFFFFF:Get Maximum speed - car PL1
-:lstduela:00000001:FF8972:0000000C:FFFFFFFF:Get Maximum speed - plane PL1
-:lstduela:00000000:FF8979:00000000:FFFFFFFF:Rapid fire - Weapon PL1
-:lstduela:00000000:FF897A:00000000:FFFFFFFF:Rapid fire - H. missiles PL1
-:lstduela:00000000:FF996E:00000000:FFFFFFFF:Rapid fire - Left pod PL1
-:lstduela:00000000:FF99CE:00000000:FFFFFFFF:Rapid fire - Right pod PL1
-:lstduela:00000000:FF8976:00000000:FFFFFFFF:Always have normal weapon PL1
-:lstduela:00000000:FF8976:00000002:FFFFFFFF:Always have Double PL1
-:lstduela:00000000:FF8976:00000004:FFFFFFFF:Always have 3-way PL1
-:lstduela:00000000:FF8976:00000006:FFFFFFFF:Always have Shotgun PL1
-:lstduela:00000000:FF8976:00000008:FFFFFFFF:Always have Flame PL1
-:lstduela:00000001:FF8976:00000000:FFFFFFFF:Get normal weapon Now! PL1
-:lstduela:00000001:FF8976:00000002:FFFFFFFF:Get Double Now! PL1
-:lstduela:00000001:FF8976:00000004:FFFFFFFF:Get 3-way Now! PL1
-:lstduela:00000001:FF8976:00000006:FFFFFFFF:Get Shotgun Now! PL1
-:lstduela:00000001:FF8976:00000008:FFFFFFFF:Get Flame Now! PL1
-:lstduela:00000000:FF8827:0000000B:FFFFFFFF:Infinite Lives PL2
-:lstduela:00000020:FF89FB:00000080:FFFFFFFF:Invincibility PL2
-:lstduela:00000000:FF89F8:00000006:FFFFFFFF:Infinite Rolling PL2
-:lstduela:00000000:FF89F7:00000006:FFFFFFFF:Maximum homing missiles PL2
-:lstduela:00000000:FF99FC:00000001:FFFFFFFF:Pod ON  - Left PL2
-:lstduela:00000000:FF9A5C:00000001:FFFFFFFF:Pod ON  - Right PL2
-:lstduela:00000001:FF89F2:00000060:FFFFFFFF:Get Maximum speed - car PL2
-:lstduela:00000001:FF89F2:0000000C:FFFFFFFF:Get Maximum speed - plane PL2
-:lstduela:00000000:FF89F9:00000000:FFFFFFFF:Rapid fire - Weapon PL2
-:lstduela:00000000:FF89FA:00000000:FFFFFFFF:Rapid fire - H. missiles PL2
-:lstduela:00000000:FF9A2E:00000000:FFFFFFFF:Rapid fire - Left pod PL2
-:lstduela:00000000:FF9A8E:00000000:FFFFFFFF:Rapid fire - Right pod PL2
-:lstduela:00000000:FF89F6:00000000:FFFFFFFF:Always have normal weapon PL2
-:lstduela:00000000:FF89F6:00000002:FFFFFFFF:Always have Double PL2
-:lstduela:00000000:FF89F6:00000004:FFFFFFFF:Always have 3-way PL2
-:lstduela:00000000:FF89F6:00000006:FFFFFFFF:Always have Shotgun PL2
-:lstduela:00000000:FF89F6:00000008:FFFFFFFF:Always have Flame PL2
-:lstduela:00000001:FF89F6:00000000:FFFFFFFF:Get normal weapon Now! PL2
-:lstduela:00000001:FF89F6:00000002:FFFFFFFF:Get Double Now! PL2
-:lstduela:00000001:FF89F6:00000004:FFFFFFFF:Get 3-way Now! PL2
-:lstduela:00000001:FF89F6:00000006:FFFFFFFF:Get Shotgun Now! PL2
-:lstduela:00000001:FF89F6:00000008:FFFFFFFF:Get Flame Now! PL2
-
 ; [ Last Duel (bootleg) ]
-:lstduelb:00000000:FF8819:00000099:FFFFFFFF:Infinite Time
-:lstduelb:00000000:FF8826:0000000B:FFFFFFFF:Infinite Lives PL1
-:lstduelb:00000020:FF897B:00000080:FFFFFFFF:Invincibility PL1
-:lstduelb:00000000:FF8978:00000006:FFFFFFFF:Infinite Rolling PL1
-:lstduelb:00000000:FF8977:00000006:FFFFFFFF:Maximum homing missiles PL1
-:lstduelb:00000000:FF993C:00000001:FFFFFFFF:Pod ON  - Left PL1
-:lstduelb:00000000:FF999C:00000001:FFFFFFFF:Pod ON  - Right PL1
-:lstduelb:00000001:FF8972:00000060:FFFFFFFF:Get Maximum speed - car PL1
-:lstduelb:00000001:FF8972:0000000C:FFFFFFFF:Get Maximum speed - plane PL1
-:lstduelb:00000000:FF8979:00000000:FFFFFFFF:Rapid fire - Weapon PL1
-:lstduelb:00000000:FF897A:00000000:FFFFFFFF:Rapid fire - H. missiles PL1
-:lstduelb:00000000:FF996E:00000000:FFFFFFFF:Rapid fire - Left pod PL1
-:lstduelb:00000000:FF99CE:00000000:FFFFFFFF:Rapid fire - Right pod PL1
-:lstduelb:00000000:FF8976:00000000:FFFFFFFF:Always have normal weapon PL1
-:lstduelb:00000000:FF8976:00000002:FFFFFFFF:Always have Double PL1
-:lstduelb:00000000:FF8976:00000004:FFFFFFFF:Always have 3-way PL1
-:lstduelb:00000000:FF8976:00000006:FFFFFFFF:Always have Shotgun PL1
-:lstduelb:00000000:FF8976:00000008:FFFFFFFF:Always have Flame PL1
-:lstduelb:00000001:FF8976:00000000:FFFFFFFF:Get normal weapon Now! PL1
-:lstduelb:00000001:FF8976:00000002:FFFFFFFF:Get Double Now! PL1
-:lstduelb:00000001:FF8976:00000004:FFFFFFFF:Get 3-way Now! PL1
-:lstduelb:00000001:FF8976:00000006:FFFFFFFF:Get Shotgun Now! PL1
-:lstduelb:00000001:FF8976:00000008:FFFFFFFF:Get Flame Now! PL1
-:lstduelb:00000000:FF8827:0000000B:FFFFFFFF:Infinite Lives PL2
-:lstduelb:00000020:FF89FB:00000080:FFFFFFFF:Invincibility PL2
-:lstduelb:00000000:FF89F8:00000006:FFFFFFFF:Infinite Rolling PL2
-:lstduelb:00000000:FF89F7:00000006:FFFFFFFF:Maximum homing missiles PL2
-:lstduelb:00000000:FF99FC:00000001:FFFFFFFF:Pod ON  - Left PL2
-:lstduelb:00000000:FF9A5C:00000001:FFFFFFFF:Pod ON  - Right PL2
-:lstduelb:00000001:FF89F2:00000060:FFFFFFFF:Get Maximum speed - car PL2
-:lstduelb:00000001:FF89F2:0000000C:FFFFFFFF:Get Maximum speed - plane PL2
-:lstduelb:00000000:FF89F9:00000000:FFFFFFFF:Rapid fire - Weapon PL2
-:lstduelb:00000000:FF89FA:00000000:FFFFFFFF:Rapid fire - H. missiles PL2
-:lstduelb:00000000:FF9A2E:00000000:FFFFFFFF:Rapid fire - Left pod PL2
-:lstduelb:00000000:FF9A8E:00000000:FFFFFFFF:Rapid fire - Right pod PL2
-:lstduelb:00000000:FF89F6:00000000:FFFFFFFF:Always have normal weapon PL2
-:lstduelb:00000000:FF89F6:00000002:FFFFFFFF:Always have Double PL2
-:lstduelb:00000000:FF89F6:00000004:FFFFFFFF:Always have 3-way PL2
-:lstduelb:00000000:FF89F6:00000006:FFFFFFFF:Always have Shotgun PL2
-:lstduelb:00000000:FF89F6:00000008:FFFFFFFF:Always have Flame PL2
-:lstduelb:00000001:FF89F6:00000000:FFFFFFFF:Get normal weapon Now! PL2
-:lstduelb:00000001:FF89F6:00000002:FFFFFFFF:Get Double Now! PL2
-:lstduelb:00000001:FF89F6:00000004:FFFFFFFF:Get 3-way Now! PL2
-:lstduelb:00000001:FF89F6:00000006:FFFFFFFF:Get Shotgun Now! PL2
-:lstduelb:00000001:FF89F6:00000008:FFFFFFFF:Get Flame Now! PL2
+:lastduelb:00000000:FF8819:00000099:FFFFFFFF:Infinite Time
+:lastduelb:00000000:FF8826:0000000B:FFFFFFFF:Infinite Lives PL1
+:lastduelb:00000020:FF897B:00000080:FFFFFFFF:Invincibility PL1
+:lastduelb:00000000:FF8978:00000006:FFFFFFFF:Infinite Rolling PL1
+:lastduelb:00000000:FF8977:00000006:FFFFFFFF:Maximum homing missiles PL1
+:lastduelb:00000000:FF993C:00000001:FFFFFFFF:Pod ON  - Left PL1
+:lastduelb:00000000:FF999C:00000001:FFFFFFFF:Pod ON  - Right PL1
+:lastduelb:00000001:FF8972:00000060:FFFFFFFF:Get Maximum speed - car PL1
+:lastduelb:00000001:FF8972:0000000C:FFFFFFFF:Get Maximum speed - plane PL1
+:lastduelb:00000000:FF8979:00000000:FFFFFFFF:Rapid fire - Weapon PL1
+:lastduelb:00000000:FF897A:00000000:FFFFFFFF:Rapid fire - H. missiles PL1
+:lastduelb:00000000:FF996E:00000000:FFFFFFFF:Rapid fire - Left pod PL1
+:lastduelb:00000000:FF99CE:00000000:FFFFFFFF:Rapid fire - Right pod PL1
+:lastduelb:00000000:FF8976:00000000:FFFFFFFF:Always have normal weapon PL1
+:lastduelb:00000000:FF8976:00000002:FFFFFFFF:Always have Double PL1
+:lastduelb:00000000:FF8976:00000004:FFFFFFFF:Always have 3-way PL1
+:lastduelb:00000000:FF8976:00000006:FFFFFFFF:Always have Shotgun PL1
+:lastduelb:00000000:FF8976:00000008:FFFFFFFF:Always have Flame PL1
+:lastduelb:00000001:FF8976:00000000:FFFFFFFF:Get normal weapon Now! PL1
+:lastduelb:00000001:FF8976:00000002:FFFFFFFF:Get Double Now! PL1
+:lastduelb:00000001:FF8976:00000004:FFFFFFFF:Get 3-way Now! PL1
+:lastduelb:00000001:FF8976:00000006:FFFFFFFF:Get Shotgun Now! PL1
+:lastduelb:00000001:FF8976:00000008:FFFFFFFF:Get Flame Now! PL1
+:lastduelb:00000000:FF8827:0000000B:FFFFFFFF:Infinite Lives PL2
+:lastduelb:00000020:FF89FB:00000080:FFFFFFFF:Invincibility PL2
+:lastduelb:00000000:FF89F8:00000006:FFFFFFFF:Infinite Rolling PL2
+:lastduelb:00000000:FF89F7:00000006:FFFFFFFF:Maximum homing missiles PL2
+:lastduelb:00000000:FF99FC:00000001:FFFFFFFF:Pod ON  - Left PL2
+:lastduelb:00000000:FF9A5C:00000001:FFFFFFFF:Pod ON  - Right PL2
+:lastduelb:00000001:FF89F2:00000060:FFFFFFFF:Get Maximum speed - car PL2
+:lastduelb:00000001:FF89F2:0000000C:FFFFFFFF:Get Maximum speed - plane PL2
+:lastduelb:00000000:FF89F9:00000000:FFFFFFFF:Rapid fire - Weapon PL2
+:lastduelb:00000000:FF89FA:00000000:FFFFFFFF:Rapid fire - H. missiles PL2
+:lastduelb:00000000:FF9A2E:00000000:FFFFFFFF:Rapid fire - Left pod PL2
+:lastduelb:00000000:FF9A8E:00000000:FFFFFFFF:Rapid fire - Right pod PL2
+:lastduelb:00000000:FF89F6:00000000:FFFFFFFF:Always have normal weapon PL2
+:lastduelb:00000000:FF89F6:00000002:FFFFFFFF:Always have Double PL2
+:lastduelb:00000000:FF89F6:00000004:FFFFFFFF:Always have 3-way PL2
+:lastduelb:00000000:FF89F6:00000006:FFFFFFFF:Always have Shotgun PL2
+:lastduelb:00000000:FF89F6:00000008:FFFFFFFF:Always have Flame PL2
+:lastduelb:00000001:FF89F6:00000000:FFFFFFFF:Get normal weapon Now! PL2
+:lastduelb:00000001:FF89F6:00000002:FFFFFFFF:Get Double Now! PL2
+:lastduelb:00000001:FF89F6:00000004:FFFFFFFF:Get 3-way Now! PL2
+:lastduelb:00000001:FF89F6:00000006:FFFFFFFF:Get Shotgun Now! PL2
+:lastduelb:00000001:FF89F6:00000008:FFFFFFFF:Get Flame Now! PL2
 
 ; [ Little Casino ]
 :ltcasino:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204088,7 +204041,7 @@
 ;lastblad=lastbladh=lastsold
 ;lastbrnj=lastbrnx   (unchecked relationship)
 ;lastday=lastdaya
-;lastduel=lstduela=lstduelb
+;lastduel=lastduelo=lastduelb
 ;lastfero=lastfort~lastforg
 ;lastmiss=lastmisnj=lastmisnu5
 ;lazarian~=laserbat (most locations different & lazarian doesn't need rapid fire)
