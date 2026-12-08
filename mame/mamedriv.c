@@ -810,7 +810,8 @@ const game_driver * const drivers[] =
 	DRIVER( swcourt )	/* (c) 1992 (Japan) */
 	DRIVER( swcourtj )	/* (c) 1992 (Japan) */
 	DRIVER( emeralda )	/* (c) 1993 (Japan) */
-	DRIVER( emerldaa )	/* (c) 1993 (Japan) */
+	DRIVER( emeraldajb )	/* (c) 1993 (Japan) */
+	DRIVER( emeraldaj )	/* (c) 1993 (Japan) */
 	DRIVER( numanath )	/* (c) 1993 (World) */
 	DRIVER( numanatj )	/* (c) 1993 (Japan) */
 	DRIVER( quiztou )	/* (c) 1993 (Japan) */
