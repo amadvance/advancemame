@@ -64753,7 +64753,7 @@ Producer : Hiroshi Kaneko
 $end
 
 
-$info=exprraid,exprrada,
+$info=exprraid,exprraidu,
 $bio
 
 Express Raider (c) 01/1986 Data East.
@@ -254831,7 +254831,7 @@ This game is a bootleg of "Blood Bros.".
 $end
 
 
-$info=wexpress,wexpresc,wexpresb,
+$info=wexpressb1,wexpressb3,wexpressb2,
 $bio
 
 Western Express (c) 1986 Data East.

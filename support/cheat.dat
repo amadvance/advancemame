@@ -3579,6 +3579,55 @@
 :exodus:00100000:4013:00000000:00001010:Rapid Fire
 :exodus:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
 
+; [ Express Raider (World, Rev 4) ]
+:exprraid:00000000:000C:00000099:FFFFFFFF:Infinite Lives
+:exprraid:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
+:exprraid:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
+:exprraid:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
+:exprraid:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
+:exprraid:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
+:exprraid:60000000:0000:00000000:00000000:[off the train or encounter ]
+:exprraid:60000000:0000:00000000:00000000:[problems with the box      ]
+:exprraid:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
+:exprraid:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
+:exprraid:00000000:0031:00000050:FFFFFFFF:Infinite Energy
+:exprraid:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
+:exprraid:60000000:0000:00000000:00000000:[should be disabled when you]
+:exprraid:60000000:0000:00000000:00000000:[you reach the engine with  ]
+:exprraid:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
+:exprraid:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
+:exprraid:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
+:exprraid:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
+:exprraid:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
+:exprraid:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
+:exprraid:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
+:exprraid:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
+:exprraid:20800000:550E:0000001C:FFFFFFFF:Invincibility - Even Stage
+:exprraid:20810000:60B2:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
+:exprraid:20810000:6606:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
+:exprraid:00000000:001E:00000000:00000010:Rapid Fire - Button 1
+:exprraid:00000000:001E:00000000:00000020:Rapid Fire - Button 2
+:exprraid:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
+:exprraid:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
+:exprraid:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
+:exprraid:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
+:exprraid:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
+:exprraid:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
+:exprraid:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
+:exprraid:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
+:exprraid:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
+:exprraid:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
+:exprraid:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
+:exprraid:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
+:exprraid:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
+:exprraid:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
+:exprraid:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
+:exprraid:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
+:exprraid:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
+:exprraid:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
+:exprraid:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
+:exprraid:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
+
 ; [ Extermination (World) ]
 :extrmatn:20800000:17AB:000000C9:FFFFFFFF:Invincibility
 :extrmatn:20810000:233E:00000018:FFFFFFFF:Invincibility (2/2):1st = Object, 2nd = Water
@@ -47080,104 +47129,6 @@
 :explorer:60000000:0000:00000000:00000000:[Level 6 = Base             ]
 :explorer:00000301:411E:00000005:FFFFFFFF:Select current level
 :explorer:00000303:411E:00000005:FFFFFFFF:Select next level
-
-; [ Express Raider (US set 2) ]
-:exprrada:00000000:000C:00000099:FFFFFFFF:Infinite Lives
-:exprrada:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
-:exprrada:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
-:exprrada:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
-:exprrada:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
-:exprrada:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
-:exprrada:60000000:0000:00000000:00000000:[off the train or encounter ]
-:exprrada:60000000:0000:00000000:00000000:[problems with the box      ]
-:exprrada:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
-:exprrada:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
-:exprrada:00000000:0031:00000050:FFFFFFFF:Infinite Energy
-:exprrada:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
-:exprrada:60000000:0000:00000000:00000000:[should be disabled when you]
-:exprrada:60000000:0000:00000000:00000000:[you reach the engine with  ]
-:exprrada:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
-:exprrada:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
-:exprrada:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
-:exprrada:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
-:exprrada:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
-:exprrada:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
-:exprrada:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
-:exprrada:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
-:exprrada:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
-:exprrada:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
-:exprrada:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
-:exprrada:00000000:001E:00000000:00000010:Rapid Fire - Button 1
-:exprrada:00000000:001E:00000000:00000020:Rapid Fire - Button 2
-:exprrada:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
-:exprrada:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
-:exprrada:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
-:exprrada:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
-:exprrada:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
-:exprrada:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
-:exprrada:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
-:exprrada:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
-:exprrada:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
-:exprrada:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
-:exprrada:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
-:exprrada:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
-:exprrada:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
-:exprrada:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
-:exprrada:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
-:exprrada:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
-:exprrada:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
-:exprrada:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
-:exprrada:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
-:exprrada:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
-
-; [ Express Raider (US) ]
-:exprraid:00000000:000C:00000099:FFFFFFFF:Infinite Lives
-:exprraid:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
-:exprraid:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
-:exprraid:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
-:exprraid:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
-:exprraid:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
-:exprraid:60000000:0000:00000000:00000000:[off the train or encounter ]
-:exprraid:60000000:0000:00000000:00000000:[problems with the box      ]
-:exprraid:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
-:exprraid:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
-:exprraid:00000000:0031:00000050:FFFFFFFF:Infinite Energy
-:exprraid:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
-:exprraid:60000000:0000:00000000:00000000:[should be disabled when you]
-:exprraid:60000000:0000:00000000:00000000:[you reach the engine with  ]
-:exprraid:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
-:exprraid:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
-:exprraid:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
-:exprraid:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
-:exprraid:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
-:exprraid:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
-:exprraid:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
-:exprraid:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
-:exprraid:20800000:550E:0000001C:FFFFFFFF:Invincibility - Even Stage
-:exprraid:20810000:60B2:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
-:exprraid:20810000:6606:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
-:exprraid:00000000:001E:00000000:00000010:Rapid Fire - Button 1
-:exprraid:00000000:001E:00000000:00000020:Rapid Fire - Button 2
-:exprraid:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
-:exprraid:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
-:exprraid:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
-:exprraid:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
-:exprraid:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
-:exprraid:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
-:exprraid:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
-:exprraid:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
-:exprraid:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
-:exprraid:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
-:exprraid:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
-:exprraid:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
-:exprraid:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
-:exprraid:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
-:exprraid:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
-:exprraid:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
-:exprraid:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
-:exprraid:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
-:exprraid:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
-:exprraid:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
 
 ; [ Extreme Downhill (v1.5) ]
 :extdwnhl:00000000:20009D:00000009:FFFFFFFF:Infinite Credits
@@ -195849,151 +195800,151 @@
 :weststry:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
 
 ; [ Western Express (bootleg set 1) ]
-:wexpresb:00000000:000C:00000099:FFFFFFFF:Infinite Lives
-:wexpresb:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
-:wexpresb:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
-:wexpresb:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
-:wexpresb:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
-:wexpresb:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
-:wexpresb:60000000:0000:00000000:00000000:[off the train or encounter ]
-:wexpresb:60000000:0000:00000000:00000000:[problems with the box      ]
-:wexpresb:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
-:wexpresb:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
-:wexpresb:00000000:0031:00000050:FFFFFFFF:Infinite Energy
-:wexpresb:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
-:wexpresb:60000000:0000:00000000:00000000:[should be disabled when you]
-:wexpresb:60000000:0000:00000000:00000000:[you reach the engine with  ]
-:wexpresb:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
-:wexpresb:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
-:wexpresb:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
-:wexpresb:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
-:wexpresb:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
-:wexpresb:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
-:wexpresb:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
-:wexpresb:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
-:wexpresb:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
-:wexpresb:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
-:wexpresb:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
-:wexpresb:00000000:001E:00000000:00000010:Rapid Fire - Button 1
-:wexpresb:00000000:001E:00000000:00000020:Rapid Fire - Button 2
-:wexpresb:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
-:wexpresb:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
-:wexpresb:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
-:wexpresb:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
-:wexpresb:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
-:wexpresb:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
-:wexpresb:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
-:wexpresb:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
-:wexpresb:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
-:wexpresb:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
-:wexpresb:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
-:wexpresb:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
-:wexpresb:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
-:wexpresb:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
-:wexpresb:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
-:wexpresb:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
-:wexpresb:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
-:wexpresb:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
-:wexpresb:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
-:wexpresb:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
+:wexpressb1:00000000:000C:00000099:FFFFFFFF:Infinite Lives
+:wexpressb1:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
+:wexpressb1:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
+:wexpressb1:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
+:wexpressb1:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
+:wexpressb1:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
+:wexpressb1:60000000:0000:00000000:00000000:[off the train or encounter ]
+:wexpressb1:60000000:0000:00000000:00000000:[problems with the box      ]
+:wexpressb1:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
+:wexpressb1:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
+:wexpressb1:00000000:0031:00000050:FFFFFFFF:Infinite Energy
+:wexpressb1:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
+:wexpressb1:60000000:0000:00000000:00000000:[should be disabled when you]
+:wexpressb1:60000000:0000:00000000:00000000:[you reach the engine with  ]
+:wexpressb1:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
+:wexpressb1:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
+:wexpressb1:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
+:wexpressb1:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
+:wexpressb1:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
+:wexpressb1:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
+:wexpressb1:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
+:wexpressb1:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
+:wexpressb1:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
+:wexpressb1:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
+:wexpressb1:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
+:wexpressb1:00000000:001E:00000000:00000010:Rapid Fire - Button 1
+:wexpressb1:00000000:001E:00000000:00000020:Rapid Fire - Button 2
+:wexpressb1:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
+:wexpressb1:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
+:wexpressb1:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
+:wexpressb1:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
+:wexpressb1:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
+:wexpressb1:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
+:wexpressb1:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
+:wexpressb1:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
+:wexpressb1:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
+:wexpressb1:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
+:wexpressb1:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
+:wexpressb1:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
+:wexpressb1:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
+:wexpressb1:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
+:wexpressb1:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
+:wexpressb1:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
+:wexpressb1:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
+:wexpressb1:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
+:wexpressb1:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
+:wexpressb1:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
 
 ; [ Western Express (bootleg set 2) ]
-:wexpresc:00000000:000C:00000099:FFFFFFFF:Infinite Lives
-:wexpresc:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
-:wexpresc:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
-:wexpresc:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
-:wexpresc:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
-:wexpresc:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
-:wexpresc:60000000:0000:00000000:00000000:[off the train or encounter ]
-:wexpresc:60000000:0000:00000000:00000000:[problems with the box      ]
-:wexpresc:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
-:wexpresc:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
-:wexpresc:00000000:0031:00000050:FFFFFFFF:Infinite Energy
-:wexpresc:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
-:wexpresc:60000000:0000:00000000:00000000:[should be disabled when you]
-:wexpresc:60000000:0000:00000000:00000000:[you reach the engine with  ]
-:wexpresc:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
-:wexpresc:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
-:wexpresc:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
-:wexpresc:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
-:wexpresc:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
-:wexpresc:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
-:wexpresc:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
-:wexpresc:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
-:wexpresc:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
-:wexpresc:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
-:wexpresc:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
-:wexpresc:00000000:001E:00000000:00000010:Rapid Fire - Button 1
-:wexpresc:00000000:001E:00000000:00000020:Rapid Fire - Button 2
-:wexpresc:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
-:wexpresc:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
-:wexpresc:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
-:wexpresc:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
-:wexpresc:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
-:wexpresc:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
-:wexpresc:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
-:wexpresc:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
-:wexpresc:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
-:wexpresc:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
-:wexpresc:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
-:wexpresc:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
-:wexpresc:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
-:wexpresc:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
-:wexpresc:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
-:wexpresc:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
-:wexpresc:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
-:wexpresc:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
-:wexpresc:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
-:wexpresc:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
+:wexpressb2:00000000:000C:00000099:FFFFFFFF:Infinite Lives
+:wexpressb2:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
+:wexpressb2:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
+:wexpressb2:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
+:wexpressb2:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
+:wexpressb2:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
+:wexpressb2:60000000:0000:00000000:00000000:[off the train or encounter ]
+:wexpressb2:60000000:0000:00000000:00000000:[problems with the box      ]
+:wexpressb2:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
+:wexpressb2:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
+:wexpressb2:00000000:0031:00000050:FFFFFFFF:Infinite Energy
+:wexpressb2:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
+:wexpressb2:60000000:0000:00000000:00000000:[should be disabled when you]
+:wexpressb2:60000000:0000:00000000:00000000:[you reach the engine with  ]
+:wexpressb2:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
+:wexpressb2:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
+:wexpressb2:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
+:wexpressb2:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
+:wexpressb2:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
+:wexpressb2:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
+:wexpressb2:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
+:wexpressb2:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
+:wexpressb2:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
+:wexpressb2:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
+:wexpressb2:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
+:wexpressb2:00000000:001E:00000000:00000010:Rapid Fire - Button 1
+:wexpressb2:00000000:001E:00000000:00000020:Rapid Fire - Button 2
+:wexpressb2:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
+:wexpressb2:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
+:wexpressb2:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
+:wexpressb2:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
+:wexpressb2:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
+:wexpressb2:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
+:wexpressb2:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
+:wexpressb2:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
+:wexpressb2:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
+:wexpressb2:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
+:wexpressb2:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
+:wexpressb2:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
+:wexpressb2:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
+:wexpressb2:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
+:wexpressb2:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
+:wexpressb2:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
+:wexpressb2:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
+:wexpressb2:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
+:wexpressb2:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
+:wexpressb2:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
 
-; [ Western Express (World?) ]
-:wexpress:00000000:000C:00000099:FFFFFFFF:Infinite Lives
-:wexpress:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
-:wexpress:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
-:wexpress:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
-:wexpress:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
-:wexpress:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
-:wexpress:60000000:0000:00000000:00000000:[off the train or encounter ]
-:wexpress:60000000:0000:00000000:00000000:[problems with the box      ]
-:wexpress:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
-:wexpress:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
-:wexpress:00000000:0031:00000050:FFFFFFFF:Infinite Energy
-:wexpress:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
-:wexpress:60000000:0000:00000000:00000000:[should be disabled when you]
-:wexpress:60000000:0000:00000000:00000000:[you reach the engine with  ]
-:wexpress:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
-:wexpress:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
-:wexpress:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
-:wexpress:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
-:wexpress:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
-:wexpress:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
-:wexpress:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
-:wexpress:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
-:wexpress:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
-:wexpress:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
-:wexpress:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
-:wexpress:00000000:001E:00000000:00000010:Rapid Fire - Button 1
-:wexpress:00000000:001E:00000000:00000020:Rapid Fire - Button 2
-:wexpress:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
-:wexpress:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
-:wexpress:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
-:wexpress:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
-:wexpress:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
-:wexpress:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
-:wexpress:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
-:wexpress:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
-:wexpress:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
-:wexpress:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
-:wexpress:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
-:wexpress:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
-:wexpress:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
-:wexpress:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
-:wexpress:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
-:wexpress:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
-:wexpress:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
-:wexpress:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
-:wexpress:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
-:wexpress:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
+; [ Western Express (bootleg set 3) ]
+:wexpressb3:00000000:000C:00000099:FFFFFFFF:Infinite Lives
+:wexpressb3:00000001:0012:00000005:FFFFFFFF:Get 1 more to finish Exp2 car
+:wexpressb3:00000000:0056:00000000:FFFFFFFF:Stop Train Bombs
+:wexpressb3:60000000:0000:00000000:00000000:[This Infinite Energy cheat ]
+:wexpressb3:60000000:0000:00000000:00000000:[may have to be turned OFF  ]
+:wexpressb3:60000000:0000:00000000:00000000:[with F6 if you get pushed  ]
+:wexpressb3:60000000:0000:00000000:00000000:[off the train or encounter ]
+:wexpressb3:60000000:0000:00000000:00000000:[problems with the box      ]
+:wexpressb3:60000000:0000:00000000:00000000:[pusher. Turn the cheat back]
+:wexpressb3:60000000:0000:00000000:00000000:[ON with the F6 key.        ]
+:wexpressb3:00000000:0031:00000050:FFFFFFFF:Infinite Energy
+:wexpressb3:60000000:0000:00000000:00000000:[This Infinite Time cheat   ]
+:wexpressb3:60000000:0000:00000000:00000000:[should be disabled when you]
+:wexpressb3:60000000:0000:00000000:00000000:[you reach the engine with  ]
+:wexpressb3:60000000:0000:00000000:00000000:[F6 or better use the Lose  ]
+:wexpressb3:60000000:0000:00000000:00000000:[All Exp2 Time Now! cheat   ]
+:wexpressb3:00000000:0028:00000059:FFFFFFFF:Infinite Exp2 Time
+:wexpressb3:00000001:0028:00000001:FFFFFFFF:Lose All Exp2 Time Now!
+:wexpressb3:20800000:A698:00000060:FFFFFFFF:Invincibility - Odd Stage
+:wexpressb3:20810000:BE0B:00000060:FFFFFFFF:Invincibility - Odd Stage (2/4):1st = Enemy from train, 2nd = Signboard
+:wexpressb3:20810000:BE55:00000060:FFFFFFFF:Invincibility - Odd Stage (3/4):Tunnel
+:wexpressb3:20810000:CF95:00000060:FFFFFFFF:Invincibility - Odd Stage (4/4):Enemy
+:wexpressb3:20800000:54EA:0000001C:FFFFFFFF:Invincibility - Even Stage
+:wexpressb3:20810000:6077:00000060:FFFFFFFF:Invincibility - Even Stage (2/3):1st = Miss Shot, 2nd = Fire
+:wexpressb3:20810000:65C7:00000060:FFFFFFFF:Invincibility - Even Stage (3/3):Bird
+:wexpressb3:00000000:001E:00000000:00000010:Rapid Fire - Button 1
+:wexpressb3:00000000:001E:00000000:00000020:Rapid Fire - Button 2
+:wexpressb3:60000000:0000:00000000:00000000:[ Sound Test is enabled after ]
+:wexpressb3:60000000:0000:00000000:00000000:[ 1st inserted a credit.      ]
+:wexpressb3:60000000:0000:00000000:00000000:[ Up / Down = Select a code,  ]
+:wexpressb3:60000000:0000:00000000:00000000:[ B1 = Play, B2 = Stop        ]
+:wexpressb3:00000086:0000:00000000:FFFFFFFF:Sound Test:Sound Code
+:wexpressb3:20A10000:810F:001801AE:FFFFFFFF:Sound Test (02/17):ldx $1801
+:wexpressb3:20B10000:8112:27F001E4:FFFFFFFF:Sound Test (03/17):cpx $01 / beq $813D
+:wexpressb3:20B10000:8116:0EF0FBE0:FFFFFFFF:Sound Test (04/17):cpx #$FB / beq $8128
+:wexpressb3:20B10000:811A:0FF0F7E0:FFFFFFFF:Sound Test (05/17):cpx #$F7 / beq $812D
+:wexpressb3:20B10000:811E:14F0EFE0:FFFFFFFF:Sound Test (06/17):cpx #$EF / beq $8136
+:wexpressb3:20B10000:8122:0CF0DFE0:FFFFFFFF:Sound Test (07/17):cpx #$DF / beq $8132
+:wexpressb3:20B10000:8126:00E613D0:FFFFFFFF:Sound Test (08/17):bne $813B / inc $00
+:wexpressb3:20A10000:812A:00813B4C:FFFFFFFF:Sound Test (09/17):jmp $813B
+:wexpressb3:20910000:812D:000000C6:FFFFFFFF:Sound Test (10/17):dec $00
+:wexpressb3:20A10000:812F:00813B4C:FFFFFFFF:Sound Test (11/17):jmp $813B
+:wexpressb3:20B10000:8132:02F000A9:FFFFFFFF:Sound Test (12/17):lda #$00 / beq $8138
+:wexpressb3:20910000:8136:000000A5:FFFFFFFF:Sound Test (13/17):lda $00
+:wexpressb3:20A10000:8138:0020018D:FFFFFFFF:Sound Test (15/17):sta $2001
+:wexpressb3:20910000:813B:00000186:FFFFFFFF:Sound Test (16/17):stx $01
+:wexpressb3:20A10000:813D:00810F4C:FFFFFFFF:Sound Test (17/17):jmp $810F
 
 ; [ Wheel Of Fortune (alternate) ]
 :wfortunea:00000000:2101:00000063:FFFFFFFF:Infinite Credits
@@ -203941,7 +203892,7 @@
 ;exerion=exerionb=exeriont
 ;exerizrb=skyfox
 ;exodus=galap1=galap4=galapx=galaxiaj=galaxian=galmidw=galmidwo=galturbo=gteikob2=gteikokb=gteikoku=moonaln=redufo=redufob=skyraidr=spacbatt=starfght=superg=uniwars=zerotime=supergx=swarm~(moonal2=moonal2b)~=gmgalax
-;exprrada=exprraid=wexpresb=wexpresc=wexpress
+;exprraid=exprraidu=wexpressb2=wexpressb3=wexpressb1
 ;f1dream=f1dreamb
 ;fa=fghtatck
 ;fantasia=fantsy95=newfant=supmodel~(missmw96=missw96)~(fantsia2=fntsia2a)
