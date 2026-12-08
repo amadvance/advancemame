@@ -4807,6 +4807,22 @@
 :potogold:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
 :potogold:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
 
+; [ Primal Rage (version 2.3, Jan 1995) ]
+:primrage:00000000:00FFE8B9:00000064:FFFFFFFF:Infinite Time
+:primrage:00000001:00FFE8B9:00000000:FFFFFFFF:Finish this Round Now!
+:primrage:00000000:00FFE7EA:00000000:FFFFFFFF:Infinite Energy PL1
+:primrage:00000001:00FFE7EA:00000078:FFFFFFFF:Drain All Energy Now! PL1
+:primrage:00000000:00FFE87E:00000000:FFFFFFFF:Infinite Energy PL2
+:primrage:00000001:00FFE87E:00000078:FFFFFFFF:Drain All Energy Now! PL2
+
+; [ Primal Rage (version 2.0) ]
+:primrage20:00000000:00FFE5B8:00000064:FFFFFFFF:Infinite Time
+:primrage20:00000001:00FFE5B8:00000000:FFFFFFFF:Finish this Round Now!
+:primrage20:00000000:00FFE4FA:00000000:FFFFFFFF:Infinite Energy PL1
+:primrage20:00000001:00FFE4FA:00000078:FFFFFFFF:Drain All Energy Now! PL1
+:primrage20:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
+:primrage20:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
+
 ; [ Radar Scope (TRS02, rev. D) ]
 :radarscp:00000000:621D:00000005:FFFFFFFF:Infinite Lives
 :radarscp:00000000:60AD:00000000:FFFFFFFF:Infinite Damage
@@ -134657,22 +134673,6 @@
 :primrag2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :primrag2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Primal Rage (version 2.0) ]
-:primraga:00000000:00FFE5B8:00000064:FFFFFFFF:Infinite Time
-:primraga:00000001:00FFE5B8:00000000:FFFFFFFF:Finish this Round Now!
-:primraga:00000000:00FFE4FA:00000000:FFFFFFFF:Infinite Energy PL1
-:primraga:00000001:00FFE4FA:00000078:FFFFFFFF:Drain All Energy Now! PL1
-:primraga:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
-:primraga:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
-
-; [ Primal Rage (version 2.3) ]
-:primrage:00000000:00FFE8B9:00000064:FFFFFFFF:Infinite Time
-:primrage:00000001:00FFE8B9:00000000:FFFFFFFF:Finish this Round Now!
-:primrage:00000000:00FFE7EA:00000000:FFFFFFFF:Infinite Energy PL1
-:primrage:00000001:00FFE7EA:00000078:FFFFFFFF:Drain All Energy Now! PL1
-:primrage:00000000:00FFE87E:00000000:FFFFFFFF:Infinite Energy PL2
-:primrage:00000001:00FFE87E:00000078:FFFFFFFF:Drain All Energy Now! PL2
-
 ; [ Premier Soccer (ver JAB) ]
 :prmrsocj:00000000:100D05:00000009:FFFFFFFF:Infinite Credits
 :prmrsocj:00000000:1001BB:0000005F:FFFFFFFF:Infinite Time
@@ -204499,7 +204499,7 @@
 ;pow=powj
 ;powerbal~powerbls
 ;powerinsa=powerinsb=powerins
-;primraga~primrage
+;primrage20~primrage~primrageo
 ;prmrsocj=prmrsocr
 ;prmtmfgto=prmtmfgt=trstar=trstarj=trstaro=trstaroj
 ;progear=progeara=progearj
