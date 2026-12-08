@@ -7646,6 +7646,168 @@
 :primrage20:00000000:00FFE586:00000000:FFFFFFFF:Infinite Energy PL2
 :primrage20:00000001:00FFE586:00000078:FFFFFFFF:Drain All Energy Now! PL2
 
+; [ Progear (Europe 010117) ]
+:progear:00000000:FF2389:00000009:FFFFFFFF:Infinite Credits
+:progear:62000001:FF3FA9:00000000:00000000:Set Current Loop:Enable after you've started the game
+:progear:00010001:FF3FA9:00000000:FFFFFFFF:1st Loop
+:progear:00010001:FF3FA9:00000001:FFFFFFFF:2nd Loop
+:progear:00000000:FF3F73:0000000A:FFFFFFFF:Infinite Lives PL1
+:progear:00000000:FF4320:00000002:FFFFFFFF:Invincibility PL1
+:progear:00000000:FF4305:00000003:FFFFFFFF:Infinite Bombs PL1
+:progear:00000000:FF4303:00000008:FFFFFFFF:Always Maximum Shot Power PL1
+:progear:00000000:FF4187:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL1
+:progear:00010000:FF419B:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL1 (2/2)
+:progear:00200000:FF4177:000F423F:FFFFFFFF:Always Have Maximum Jewels PL1
+:progear:00010000:FF4195:00000099:FFFFFFFF:Always Have Maximum Jewels PL1 (2/2)
+:progear:00000000:FF42E2:00000002:00000002:Always Have Double Rate Item PL1
+:progear:62000000:000000:00000000:00000000:Select Fighter PL1:Works after you die or finish the stage
+:progear:00010000:FF39E5:00000000:FFFFFFFF:Gambler
+:progear:00010000:FF39E5:00000001:FFFFFFFF:Militant
+:progear:62000000:000000:00000000:00000000:Select Gunner PL1
+:progear:00010000:FF39E9:00000000:FFFFFFFF:Type-Alpha (Missile)
+:progear:00010000:FF39E9:00000001:FFFFFFFF:Type-Beta (Mine)
+:progear:00010000:FF39E9:00000002:FFFFFFFF:Type-Gumma (Homing)
+:progear:00000100:FF430B:00000040:FFFFFFFF:Select Fighter Mode Maximum Speed PL1
+:progear:00000100:FF430A:00000040:FFFFFFFF:Select Gunner Mode Minimum Speed PL1
+:progear:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL1
+:progear:00010000:FF3EFF:00000000:FFFFFFFF:Normal
+:progear:00010000:FF3EFF:00000001:FFFFFFFF:Extra
+:progear:62000000:000000:00000000:00000000:Select Character Colour PL1
+:progear:00010000:FF2342:00000000:00000000:Normal
+:progear:00010000:FF2342:00000001:00000001:Extra
+:progear:00000000:FF3F75:0000000A:FFFFFFFF:Infinite Lives PL2
+:progear:00000000:FF4380:00000002:FFFFFFFF:Invincibility PL2
+:progear:00000000:FF4365:00000003:FFFFFFFF:Infinite Bombs PL2
+:progear:00000000:FF4363:00000008:FFFFFFFF:Always Maximum Shot Power PL2
+:progear:00000000:FF418B:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL2
+:progear:00010000:FF419D:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL2 (2/2)
+:progear:00200000:FF417B:000F423F:FFFFFFFF:Always Have Maximum Jewels PL2
+:progear:00010000:FF4199:00000099:FFFFFFFF:Always Have Maximum Jewels PL2 (2/2)
+:progear:00000000:FF4342:00000002:00000002:Always Have Double Rate Item PL2
+:progear:62000000:000000:00000000:00000000:Select Fighter PL2:Works after you die or finish the stage
+:progear:00010000:FF39E7:00000000:FFFFFFFF:Gambler
+:progear:00010000:FF39E7:00000001:FFFFFFFF:Militant
+:progear:62000000:000000:00000000:00000000:Select Gunner PL2
+:progear:00010000:FF39EB:00000000:FFFFFFFF:Type-Alpha (Missile)
+:progear:00010000:FF39EB:00000001:FFFFFFFF:Type-Beta (Mine)
+:progear:00010000:FF39EB:00000002:FFFFFFFF:Type-Gumma (Homing)
+:progear:00000100:FF436B:00000040:FFFFFFFF:Select Fighter Mode Speed PL2
+:progear:00000100:FF436A:00000040:FFFFFFFF:Select Gunner Mode Speed PL2
+:progear:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL2
+:progear:00010000:FF3F01:00000000:FFFFFFFF:Normal
+:progear:00010000:FF3f01:00000001:FFFFFFFF:Extra
+:progear:62000000:000000:00000000:00000000:Select Character Colour PL2
+:progear:00010000:FF2342:00000002:00000002:Normal
+:progear:00010000:FF2342:00000000:00000000:Extra
+
+; [ Progear (Asia 010117) ]
+:progeara:00000000:FF2389:00000009:FFFFFFFF:Infinite Credits
+:progeara:62000001:FF3FA9:00000000:00000000:Set Current Loop:Enable after you've started the game
+:progeara:00010001:FF3FA9:00000000:FFFFFFFF:1st Loop
+:progeara:00010001:FF3FA9:00000001:FFFFFFFF:2nd Loop
+:progeara:00000000:FF3F73:0000000A:FFFFFFFF:Infinite Lives PL1
+:progeara:00000000:FF4320:00000002:FFFFFFFF:Invincibility PL1
+:progeara:00000000:FF4305:00000003:FFFFFFFF:Infinite Bombs PL1
+:progeara:00000000:FF4303:00000008:FFFFFFFF:Always Maximum Shot Power PL1
+:progeara:00000000:FF4187:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL1
+:progeara:00010000:FF419B:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL1 (2/2)
+:progeara:00200000:FF4177:000F423F:FFFFFFFF:Always Have Maximum Jewels PL1
+:progeara:00010000:FF4195:00000099:FFFFFFFF:Always Have Maximum Jewels PL1 (2/2)
+:progeara:00000000:FF42E2:00000002:00000002:Always Have Double Rate Item PL1
+:progeara:62000000:000000:00000000:00000000:Select Fighter PL1:Works after you die or finish the stage
+:progeara:00010000:FF39E5:00000000:FFFFFFFF:Gambler
+:progeara:00010000:FF39E5:00000001:FFFFFFFF:Militant
+:progeara:62000000:000000:00000000:00000000:Select Gunner PL1
+:progeara:00010000:FF39E9:00000000:FFFFFFFF:Type-Alpha (Missile)
+:progeara:00010000:FF39E9:00000001:FFFFFFFF:Type-Beta (Mine)
+:progeara:00010000:FF39E9:00000002:FFFFFFFF:Type-Gumma (Homing)
+:progeara:00000100:FF430B:00000040:FFFFFFFF:Select Fighter Mode Maximum Speed PL1
+:progeara:00000100:FF430A:00000040:FFFFFFFF:Select Gunner Mode Minimum Speed PL1
+:progeara:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL1
+:progeara:00010000:FF3EFF:00000000:FFFFFFFF:Normal
+:progeara:00010000:FF3EFF:00000001:FFFFFFFF:Extra
+:progeara:62000000:000000:00000000:00000000:Select Character Colour PL1
+:progeara:00010000:FF2342:00000000:00000000:Normal
+:progeara:00010000:FF2342:00000001:00000001:Extra
+:progeara:00000000:FF3F75:0000000A:FFFFFFFF:Infinite Lives PL2
+:progeara:00000000:FF4380:00000002:FFFFFFFF:Invincibility PL2
+:progeara:00000000:FF4365:00000003:FFFFFFFF:Infinite Bombs PL2
+:progeara:00000000:FF4363:00000008:FFFFFFFF:Always Maximum Shot Power PL2
+:progeara:00000000:FF418B:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL2
+:progeara:00010000:FF419D:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL2 (2/2)
+:progeara:00200000:FF417B:000F423F:FFFFFFFF:Always Have Maximum Jewels PL2
+:progeara:00010000:FF4199:00000099:FFFFFFFF:Always Have Maximum Jewels PL2 (2/2)
+:progeara:00000000:FF4342:00000002:00000002:Always Have Double Rate Item PL2
+:progeara:62000000:000000:00000000:00000000:Select Fighter PL2:Works after you die or finish the stage
+:progeara:00010000:FF39E7:00000000:FFFFFFFF:Gambler
+:progeara:00010000:FF39E7:00000001:FFFFFFFF:Militant
+:progeara:62000000:000000:00000000:00000000:Select Gunner PL2
+:progeara:00010000:FF39EB:00000000:FFFFFFFF:Type-Alpha (Missile)
+:progeara:00010000:FF39EB:00000001:FFFFFFFF:Type-Beta (Mine)
+:progeara:00010000:FF39EB:00000002:FFFFFFFF:Type-Gumma (Homing)
+:progeara:00000100:FF436B:00000040:FFFFFFFF:Select Fighter Mode Speed PL2
+:progeara:00000100:FF436A:00000040:FFFFFFFF:Select Gunner Mode Speed PL2
+:progeara:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL2
+:progeara:00010000:FF3F01:00000000:FFFFFFFF:Normal
+:progeara:00010000:FF3f01:00000001:FFFFFFFF:Extra
+:progeara:62000000:000000:00000000:00000000:Select Character Colour PL2
+:progeara:00010000:FF2342:00000002:00000002:Normal
+:progeara:00010000:FF2342:00000000:00000000:Extra
+
+; [ Progear no Arashi (Japan 010117) ]
+:progearj:00000000:FF2389:00000009:FFFFFFFF:Infinite Credits
+:progearj:62000001:FF3FA9:00000000:00000000:Set Current Loop:Enable after you've started the game
+:progearj:00010001:FF3FA9:00000000:FFFFFFFF:1st Loop
+:progearj:00010001:FF3FA9:00000001:FFFFFFFF:2nd Loop
+:progearj:00000000:FF3F73:0000000A:FFFFFFFF:Infinite Lives PL1
+:progearj:00000000:FF4320:00000002:FFFFFFFF:Invincibility PL1
+:progearj:00000000:FF4305:00000003:FFFFFFFF:Infinite Bombs PL1
+:progearj:00000000:FF4303:00000008:FFFFFFFF:Always Maximum Shot Power PL1
+:progearj:00000000:FF4187:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL1
+:progearj:00010000:FF419B:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL1 (2/2)
+:progearj:00200000:FF4177:000F423F:FFFFFFFF:Always Have Maximum Jewels PL1
+:progearj:00010000:FF4195:00000099:FFFFFFFF:Always Have Maximum Jewels PL1 (2/2)
+:progearj:00000000:FF42E2:00000002:00000002:Always Have Double Rate Item PL1
+:progearj:62000000:000000:00000000:00000000:Select Fighter PL1:Works after you die or finish the stage
+:progearj:00010000:FF39E5:00000000:FFFFFFFF:Gambler
+:progearj:00010000:FF39E5:00000001:FFFFFFFF:Militant
+:progearj:62000000:000000:00000000:00000000:Select Gunner PL1
+:progearj:00010000:FF39E9:00000000:FFFFFFFF:Type-Alpha (Missile)
+:progearj:00010000:FF39E9:00000001:FFFFFFFF:Type-Beta (Mine)
+:progearj:00010000:FF39E9:00000002:FFFFFFFF:Type-Gumma (Homing)
+:progearj:00000100:FF430B:00000040:FFFFFFFF:Select Fighter Mode Maximum Speed PL1
+:progearj:00000100:FF430A:00000040:FFFFFFFF:Select Gunner Mode Minimum Speed PL1
+:progearj:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL1
+:progearj:00010000:FF3EFF:00000000:FFFFFFFF:Normal
+:progearj:00010000:FF3EFF:00000001:FFFFFFFF:Extra
+:progearj:62000000:000000:00000000:00000000:Select Character Colour PL1
+:progearj:00010000:FF2342:00000000:00000000:Normal
+:progearj:00010000:FF2342:00000001:00000001:Extra
+:progearj:00000000:FF3F75:0000000A:FFFFFFFF:Infinite Lives PL2
+:progearj:00000000:FF4380:00000002:FFFFFFFF:Invincibility PL2
+:progearj:00000000:FF4365:00000003:FFFFFFFF:Infinite Bombs PL2
+:progearj:00000000:FF4363:00000008:FFFFFFFF:Always Maximum Shot Power PL2
+:progearj:00000000:FF418B:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL2
+:progearj:00010000:FF419D:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL2 (2/2)
+:progearj:00200000:FF417B:000F423F:FFFFFFFF:Always Have Maximum Jewels PL2
+:progearj:00010000:FF4199:00000099:FFFFFFFF:Always Have Maximum Jewels PL2 (2/2)
+:progearj:00000000:FF4342:00000002:00000002:Always Have Double Rate Item PL2
+:progearj:62000000:000000:00000000:00000000:Select Fighter PL2:Works after you die or finish the stage
+:progearj:00010000:FF39E7:00000000:FFFFFFFF:Gambler
+:progearj:00010000:FF39E7:00000001:FFFFFFFF:Militant
+:progearj:62000000:000000:00000000:00000000:Select Gunner PL2
+:progearj:00010000:FF39EB:00000000:FFFFFFFF:Type-Alpha (Missile)
+:progearj:00010000:FF39EB:00000001:FFFFFFFF:Type-Beta (Mine)
+:progearj:00010000:FF39EB:00000002:FFFFFFFF:Type-Gumma (Homing)
+:progearj:00000100:FF436B:00000040:FFFFFFFF:Select Fighter Mode Speed PL2
+:progearj:00000100:FF436A:00000040:FFFFFFFF:Select Gunner Mode Speed PL2
+:progearj:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL2
+:progearj:00010000:FF3F01:00000000:FFFFFFFF:Normal
+:progearj:00010000:FF3f01:00000001:FFFFFFFF:Extra
+:progearj:62000000:000000:00000000:00000000:Select Character Colour PL2
+:progearj:00010000:FF2342:00000002:00000002:Normal
+:progearj:00010000:FF2342:00000000:00000000:Extra
+
 ; [ Pururun (Japan set 1) ]
 :pururun:00000000:80F046:00000063:FFFFFFFF:Infinite Credits
 :pururun:00000001:80C0AD:00000000:FFFFFFFF:Get one line to complete stage Now!
@@ -138104,168 +138266,6 @@
 :profpac:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :profpac:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Progear (US 010117) ]
-:progear:00000000:FF2389:00000009:FFFFFFFF:Infinite Credits
-:progear:62000001:FF3FA9:00000000:00000000:Set Current Loop:Enable after you've started the game
-:progear:00010001:FF3FA9:00000000:FFFFFFFF:1st Loop
-:progear:00010001:FF3FA9:00000001:FFFFFFFF:2nd Loop
-:progear:00000000:FF3F73:0000000A:FFFFFFFF:Infinite Lives PL1
-:progear:00000000:FF4320:00000002:FFFFFFFF:Invincibility PL1
-:progear:00000000:FF4305:00000003:FFFFFFFF:Infinite Bombs PL1
-:progear:00000000:FF4303:00000008:FFFFFFFF:Always Maximum Shot Power PL1
-:progear:00000000:FF4187:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL1
-:progear:00010000:FF419B:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL1 (2/2)
-:progear:00200000:FF4177:000F423F:FFFFFFFF:Always Have Maximum Jewels PL1
-:progear:00010000:FF4195:00000099:FFFFFFFF:Always Have Maximum Jewels PL1 (2/2)
-:progear:00000000:FF42E2:00000002:00000002:Always Have Double Rate Item PL1
-:progear:62000000:000000:00000000:00000000:Select Fighter PL1:Works after you die or finish the stage
-:progear:00010000:FF39E5:00000000:FFFFFFFF:Gambler
-:progear:00010000:FF39E5:00000001:FFFFFFFF:Militant
-:progear:62000000:000000:00000000:00000000:Select Gunner PL1
-:progear:00010000:FF39E9:00000000:FFFFFFFF:Type-Alpha (Missile)
-:progear:00010000:FF39E9:00000001:FFFFFFFF:Type-Beta (Mine)
-:progear:00010000:FF39E9:00000002:FFFFFFFF:Type-Gumma (Homing)
-:progear:00000100:FF430B:00000040:FFFFFFFF:Select Fighter Mode Maximum Speed PL1
-:progear:00000100:FF430A:00000040:FFFFFFFF:Select Gunner Mode Minimum Speed PL1
-:progear:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL1
-:progear:00010000:FF3EFF:00000000:FFFFFFFF:Normal
-:progear:00010000:FF3EFF:00000001:FFFFFFFF:Extra
-:progear:62000000:000000:00000000:00000000:Select Character Colour PL1
-:progear:00010000:FF2342:00000000:00000000:Normal
-:progear:00010000:FF2342:00000001:00000001:Extra
-:progear:00000000:FF3F75:0000000A:FFFFFFFF:Infinite Lives PL2
-:progear:00000000:FF4380:00000002:FFFFFFFF:Invincibility PL2
-:progear:00000000:FF4365:00000003:FFFFFFFF:Infinite Bombs PL2
-:progear:00000000:FF4363:00000008:FFFFFFFF:Always Maximum Shot Power PL2
-:progear:00000000:FF418B:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL2
-:progear:00010000:FF419D:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL2 (2/2)
-:progear:00200000:FF417B:000F423F:FFFFFFFF:Always Have Maximum Jewels PL2
-:progear:00010000:FF4199:00000099:FFFFFFFF:Always Have Maximum Jewels PL2 (2/2)
-:progear:00000000:FF4342:00000002:00000002:Always Have Double Rate Item PL2
-:progear:62000000:000000:00000000:00000000:Select Fighter PL2:Works after you die or finish the stage
-:progear:00010000:FF39E7:00000000:FFFFFFFF:Gambler
-:progear:00010000:FF39E7:00000001:FFFFFFFF:Militant
-:progear:62000000:000000:00000000:00000000:Select Gunner PL2
-:progear:00010000:FF39EB:00000000:FFFFFFFF:Type-Alpha (Missile)
-:progear:00010000:FF39EB:00000001:FFFFFFFF:Type-Beta (Mine)
-:progear:00010000:FF39EB:00000002:FFFFFFFF:Type-Gumma (Homing)
-:progear:00000100:FF436B:00000040:FFFFFFFF:Select Fighter Mode Speed PL2
-:progear:00000100:FF436A:00000040:FFFFFFFF:Select Gunner Mode Speed PL2
-:progear:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL2
-:progear:00010000:FF3F01:00000000:FFFFFFFF:Normal
-:progear:00010000:FF3f01:00000001:FFFFFFFF:Extra
-:progear:62000000:000000:00000000:00000000:Select Character Colour PL2
-:progear:00010000:FF2342:00000002:00000002:Normal
-:progear:00010000:FF2342:00000000:00000000:Extra
-
-; [ Progear (Asia 010117) ]
-:progeara:00000000:FF2389:00000009:FFFFFFFF:Infinite Credits
-:progeara:62000001:FF3FA9:00000000:00000000:Set Current Loop:Enable after you've started the game
-:progeara:00010001:FF3FA9:00000000:FFFFFFFF:1st Loop
-:progeara:00010001:FF3FA9:00000001:FFFFFFFF:2nd Loop
-:progeara:00000000:FF3F73:0000000A:FFFFFFFF:Infinite Lives PL1
-:progeara:00000000:FF4320:00000002:FFFFFFFF:Invincibility PL1
-:progeara:00000000:FF4305:00000003:FFFFFFFF:Infinite Bombs PL1
-:progeara:00000000:FF4303:00000008:FFFFFFFF:Always Maximum Shot Power PL1
-:progeara:00000000:FF4187:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL1
-:progeara:00010000:FF419B:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL1 (2/2)
-:progeara:00200000:FF4177:000F423F:FFFFFFFF:Always Have Maximum Jewels PL1
-:progeara:00010000:FF4195:00000099:FFFFFFFF:Always Have Maximum Jewels PL1 (2/2)
-:progeara:00000000:FF42E2:00000002:00000002:Always Have Double Rate Item PL1
-:progeara:62000000:000000:00000000:00000000:Select Fighter PL1:Works after you die or finish the stage
-:progeara:00010000:FF39E5:00000000:FFFFFFFF:Gambler
-:progeara:00010000:FF39E5:00000001:FFFFFFFF:Militant
-:progeara:62000000:000000:00000000:00000000:Select Gunner PL1
-:progeara:00010000:FF39E9:00000000:FFFFFFFF:Type-Alpha (Missile)
-:progeara:00010000:FF39E9:00000001:FFFFFFFF:Type-Beta (Mine)
-:progeara:00010000:FF39E9:00000002:FFFFFFFF:Type-Gumma (Homing)
-:progeara:00000100:FF430B:00000040:FFFFFFFF:Select Fighter Mode Maximum Speed PL1
-:progeara:00000100:FF430A:00000040:FFFFFFFF:Select Gunner Mode Minimum Speed PL1
-:progeara:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL1
-:progeara:00010000:FF3EFF:00000000:FFFFFFFF:Normal
-:progeara:00010000:FF3EFF:00000001:FFFFFFFF:Extra
-:progeara:62000000:000000:00000000:00000000:Select Character Colour PL1
-:progeara:00010000:FF2342:00000000:00000000:Normal
-:progeara:00010000:FF2342:00000001:00000001:Extra
-:progeara:00000000:FF3F75:0000000A:FFFFFFFF:Infinite Lives PL2
-:progeara:00000000:FF4380:00000002:FFFFFFFF:Invincibility PL2
-:progeara:00000000:FF4365:00000003:FFFFFFFF:Infinite Bombs PL2
-:progeara:00000000:FF4363:00000008:FFFFFFFF:Always Maximum Shot Power PL2
-:progeara:00000000:FF418B:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL2
-:progeara:00010000:FF419D:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL2 (2/2)
-:progeara:00200000:FF417B:000F423F:FFFFFFFF:Always Have Maximum Jewels PL2
-:progeara:00010000:FF4199:00000099:FFFFFFFF:Always Have Maximum Jewels PL2 (2/2)
-:progeara:00000000:FF4342:00000002:00000002:Always Have Double Rate Item PL2
-:progeara:62000000:000000:00000000:00000000:Select Fighter PL2:Works after you die or finish the stage
-:progeara:00010000:FF39E7:00000000:FFFFFFFF:Gambler
-:progeara:00010000:FF39E7:00000001:FFFFFFFF:Militant
-:progeara:62000000:000000:00000000:00000000:Select Gunner PL2
-:progeara:00010000:FF39EB:00000000:FFFFFFFF:Type-Alpha (Missile)
-:progeara:00010000:FF39EB:00000001:FFFFFFFF:Type-Beta (Mine)
-:progeara:00010000:FF39EB:00000002:FFFFFFFF:Type-Gumma (Homing)
-:progeara:00000100:FF436B:00000040:FFFFFFFF:Select Fighter Mode Speed PL2
-:progeara:00000100:FF436A:00000040:FFFFFFFF:Select Gunner Mode Speed PL2
-:progeara:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL2
-:progeara:00010000:FF3F01:00000000:FFFFFFFF:Normal
-:progeara:00010000:FF3f01:00000001:FFFFFFFF:Extra
-:progeara:62000000:000000:00000000:00000000:Select Character Colour PL2
-:progeara:00010000:FF2342:00000002:00000002:Normal
-:progeara:00010000:FF2342:00000000:00000000:Extra
-
-; [ Progear no Arashi (Japan 010117) ]
-:progearj:00000000:FF2389:00000009:FFFFFFFF:Infinite Credits
-:progearj:62000001:FF3FA9:00000000:00000000:Set Current Loop:Enable after you've started the game
-:progearj:00010001:FF3FA9:00000000:FFFFFFFF:1st Loop
-:progearj:00010001:FF3FA9:00000001:FFFFFFFF:2nd Loop
-:progearj:00000000:FF3F73:0000000A:FFFFFFFF:Infinite Lives PL1
-:progearj:00000000:FF4320:00000002:FFFFFFFF:Invincibility PL1
-:progearj:00000000:FF4305:00000003:FFFFFFFF:Infinite Bombs PL1
-:progearj:00000000:FF4303:00000008:FFFFFFFF:Always Maximum Shot Power PL1
-:progearj:00000000:FF4187:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL1
-:progearj:00010000:FF419B:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL1 (2/2)
-:progearj:00200000:FF4177:000F423F:FFFFFFFF:Always Have Maximum Jewels PL1
-:progearj:00010000:FF4195:00000099:FFFFFFFF:Always Have Maximum Jewels PL1 (2/2)
-:progearj:00000000:FF42E2:00000002:00000002:Always Have Double Rate Item PL1
-:progearj:62000000:000000:00000000:00000000:Select Fighter PL1:Works after you die or finish the stage
-:progearj:00010000:FF39E5:00000000:FFFFFFFF:Gambler
-:progearj:00010000:FF39E5:00000001:FFFFFFFF:Militant
-:progearj:62000000:000000:00000000:00000000:Select Gunner PL1
-:progearj:00010000:FF39E9:00000000:FFFFFFFF:Type-Alpha (Missile)
-:progearj:00010000:FF39E9:00000001:FFFFFFFF:Type-Beta (Mine)
-:progearj:00010000:FF39E9:00000002:FFFFFFFF:Type-Gumma (Homing)
-:progearj:00000100:FF430B:00000040:FFFFFFFF:Select Fighter Mode Maximum Speed PL1
-:progearj:00000100:FF430A:00000040:FFFFFFFF:Select Gunner Mode Minimum Speed PL1
-:progearj:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL1
-:progearj:00010000:FF3EFF:00000000:FFFFFFFF:Normal
-:progearj:00010000:FF3EFF:00000001:FFFFFFFF:Extra
-:progearj:62000000:000000:00000000:00000000:Select Character Colour PL1
-:progearj:00010000:FF2342:00000000:00000000:Normal
-:progearj:00010000:FF2342:00000001:00000001:Extra
-:progearj:00000000:FF3F75:0000000A:FFFFFFFF:Infinite Lives PL2
-:progearj:00000000:FF4380:00000002:FFFFFFFF:Invincibility PL2
-:progearj:00000000:FF4365:00000003:FFFFFFFF:Infinite Bombs PL2
-:progearj:00000000:FF4363:00000008:FFFFFFFF:Always Maximum Shot Power PL2
-:progearj:00000000:FF418B:000000A0:FFFFFFFF:Always Maximum Jewel Symbol PL2
-:progearj:00010000:FF419D:00000078:FFFFFFFF:Always Maximum Jewel Symbol PL2 (2/2)
-:progearj:00200000:FF417B:000F423F:FFFFFFFF:Always Have Maximum Jewels PL2
-:progearj:00010000:FF4199:00000099:FFFFFFFF:Always Have Maximum Jewels PL2 (2/2)
-:progearj:00000000:FF4342:00000002:00000002:Always Have Double Rate Item PL2
-:progearj:62000000:000000:00000000:00000000:Select Fighter PL2:Works after you die or finish the stage
-:progearj:00010000:FF39E7:00000000:FFFFFFFF:Gambler
-:progearj:00010000:FF39E7:00000001:FFFFFFFF:Militant
-:progearj:62000000:000000:00000000:00000000:Select Gunner PL2
-:progearj:00010000:FF39EB:00000000:FFFFFFFF:Type-Alpha (Missile)
-:progearj:00010000:FF39EB:00000001:FFFFFFFF:Type-Beta (Mine)
-:progearj:00010000:FF39EB:00000002:FFFFFFFF:Type-Gumma (Homing)
-:progearj:00000100:FF436B:00000040:FFFFFFFF:Select Fighter Mode Speed PL2
-:progearj:00000100:FF436A:00000040:FFFFFFFF:Select Gunner Mode Speed PL2
-:progearj:62000000:000000:00000000:00000000:Select Gun-flyer Formation PL2
-:progearj:00010000:FF3F01:00000000:FFFFFFFF:Normal
-:progearj:00010000:FF3f01:00000001:FFFFFFFF:Extra
-:progearj:62000000:000000:00000000:00000000:Select Character Colour PL2
-:progearj:00010000:FF2342:00000002:00000002:Normal
-:progearj:00010000:FF2342:00000000:00000000:Extra
-
 ; [ Progress ]
 :progress:00000000:8083:00000009:FFFFFFFF:Infinite Credits
 :progress:00000000:8100:00000008:FFFFFFFF:Infinite Lives
@@ -204315,7 +204315,7 @@
 ;primrage20~primrage~primrageo
 ;prmrsocj=prmrsocr
 ;prmtmfgto=prmtmfgt=trstar=trstarj=trstaro=trstaroj
-;progear=progeara=progearj
+;progear=progearu=progeara=progearj
 ;promutra=promutrb=promutrv    (unchecked relationship)
 ;psoldier=ssoldier
 ;pspikes=pspikesb
