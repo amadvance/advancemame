@@ -29232,59 +29232,59 @@
 :cadashi:00000000:103EE3:000000FA:FFFFFFFF:Maximum AGL PL2
 :cadashi:00100009:103ED8:0000EA60:0000FFFF:Get Maximum EXP Now! PL2:Get Maximum Level Soon
 
-; [ Cadash (Japan) ]
-:cadashj:00000000:1031CD:00000009:FFFFFFFF:Infinite Credits
-:cadashj:00800000:10361B:000000FF:FFFFFFFF:Enable Debug Mode:Set on character select screen (In Debug Mode, you will be able to select starting scene, gold, EXP and several items after you've chosen your character and name.)
-:cadashj:00000000:1039E8:00000017:FFFFFFFF:Infinite Time
-:cadashj:00010000:1039E9:00000070:FFFFFFFF:Infinite Time (2/2)
-:cadashj:00000000:104176:00000003:FFFFFFFF:Max STR - Fighter
-:cadashj:00010000:104177:000000E7:FFFFFFFF:Max STR - Fighter (2/2)
-:cadashj:00000000:104162:00000003:FFFFFFFF:Max A.C. - Fighter
-:cadashj:00010000:104163:000000E7:FFFFFFFF:Max A.C. - Fighter (2/2)
-:cadashj:00000000:104165:000000FF:FFFFFFFF:Max armor - Fighter
-:cadashj:00000000:104178:00000003:FFFFFFFF:Max STR - Mage
-:cadashj:00010000:104179:000000E7:FFFFFFFF:Max STR - Mage (2/2)
-:cadashj:00000000:104166:00000003:FFFFFFFF:Max A.C. - Mage
-:cadashj:00010000:104167:000000E7:FFFFFFFF:Max A.C. - Mage (2/2)
-:cadashj:00000000:104169:000000FF:FFFFFFFF:Max armor - Mage
-:cadashj:00000000:10417A:00000003:FFFFFFFF:Max STR - Priest
-:cadashj:00010000:10417B:000000E7:FFFFFFFF:Max STR - Priest (2/2)
-:cadashj:00000000:10416A:00000003:FFFFFFFF:Max A.C. - Priest
-:cadashj:00010000:10416B:000000E7:FFFFFFFF:Max A.C. - Priest (2/2)
-:cadashj:00000000:10416D:000000FF:FFFFFFFF:Max armor - Priest
-:cadashj:00000000:10417C:00000003:FFFFFFFF:Max STR - Ninja
-:cadashj:00010000:10417D:000000E7:FFFFFFFF:Max STR - Ninja (2/2)
-:cadashj:00000000:10416E:00000003:FFFFFFFF:Max A.C. - Ninja
-:cadashj:00010000:10416F:000000E7:FFFFFFFF:Max A.C. - Ninja (2/2)
-:cadashj:00000000:104171:000000FF:FFFFFFFF:Max armor - Ninja
-:cadashj:00000000:103E4B:00000059:FFFFFFFF:Invincibility "ON" PL1
-:cadashj:00000001:103E4B:00000001:FFFFFFFF:Invincibility "OFF" PL1
-:cadashj:00000000:103DF1:000000C8:FFFFFFFF:Infinite H.P. PL1
-:cadashj:00010000:103DF3:000000C8:FFFFFFFF:Infinite H.P. PL1 (2/2)
-:cadashj:00000000:103E3A:000000FA:FFFFFFFF:Infinite Magic PL1
-:cadashj:00000000:103E36:00000009:FFFFFFFF:Infinite Medicine PL1
-:cadashj:00000000:103E37:00000009:FFFFFFFF:Infinite Antidote PL1
-:cadashj:00000000:103E35:00000008:FFFFFFFF:Infinite Elixir PL1
-:cadashj:00000000:103E32:000000EA:FFFFFFFF:Infinite Gold PL1
-:cadashj:00010000:103E33:00000060:FFFFFFFF:Infinite Gold PL1 (2/2)
-:cadashj:00000000:103E38:00000063:FFFFFFFF:Maximum Level PL1
-:cadashj:00000000:103E39:000000FA:FFFFFFFF:Maximum AGL PL1
-:cadashj:00100009:103E2E:0000EA60:0000FFFF:Get Maximum EXP Now! PL1:Get Maximum Level Soon
-:cadashj:00000000:103EF5:00000059:FFFFFFFF:Invincibility "ON" PL2
-:cadashj:00000001:103EF5:00000001:FFFFFFFF:Invincibility "OFF" PL2
-:cadashj:00000000:103E9B:000000C8:FFFFFFFF:Infinite H.P. PL2
-:cadashj:00010000:103E9D:000000C8:FFFFFFFF:Infinite H.P. PL2 (2/2)
-:cadashj:00000000:103EE4:000000FA:FFFFFFFF:Infinite Magic PL2
-:cadashj:00000000:103EE0:00000009:FFFFFFFF:Infinite Medicine PL2
-:cadashj:00000000:103EE1:00000009:FFFFFFFF:Infinite Antidote PL2
-:cadashj:00000000:103EDF:00000008:FFFFFFFF:Infinite Elixir PL2
-:cadashj:00000000:103EDC:000000EA:FFFFFFFF:Infinite Gold PL2
-:cadashj:00010000:103EDD:00000060:FFFFFFFF:Infinite Gold PL2 (2/2)
-:cadashj:00000000:103EE2:00000063:FFFFFFFF:Maximum Level PL2
-:cadashj:00000000:103EE3:000000FA:FFFFFFFF:Maximum AGL PL2
-:cadashj:00100009:103ED8:0000EA60:0000FFFF:Get Maximum EXP Now! PL2:Get Maximum Level Soon
+; [ Cadash (Japan, rev 1) ]
+:cadashj1:00000000:1031CD:00000009:FFFFFFFF:Infinite Credits
+:cadashj1:00800000:10361B:000000FF:FFFFFFFF:Enable Debug Mode:Set on character select screen (In Debug Mode, you will be able to select starting scene, gold, EXP and several items after you've chosen your character and name.)
+:cadashj1:00000000:1039E8:00000017:FFFFFFFF:Infinite Time
+:cadashj1:00010000:1039E9:00000070:FFFFFFFF:Infinite Time (2/2)
+:cadashj1:00000000:104176:00000003:FFFFFFFF:Max STR - Fighter
+:cadashj1:00010000:104177:000000E7:FFFFFFFF:Max STR - Fighter (2/2)
+:cadashj1:00000000:104162:00000003:FFFFFFFF:Max A.C. - Fighter
+:cadashj1:00010000:104163:000000E7:FFFFFFFF:Max A.C. - Fighter (2/2)
+:cadashj1:00000000:104165:000000FF:FFFFFFFF:Max armor - Fighter
+:cadashj1:00000000:104178:00000003:FFFFFFFF:Max STR - Mage
+:cadashj1:00010000:104179:000000E7:FFFFFFFF:Max STR - Mage (2/2)
+:cadashj1:00000000:104166:00000003:FFFFFFFF:Max A.C. - Mage
+:cadashj1:00010000:104167:000000E7:FFFFFFFF:Max A.C. - Mage (2/2)
+:cadashj1:00000000:104169:000000FF:FFFFFFFF:Max armor - Mage
+:cadashj1:00000000:10417A:00000003:FFFFFFFF:Max STR - Priest
+:cadashj1:00010000:10417B:000000E7:FFFFFFFF:Max STR - Priest (2/2)
+:cadashj1:00000000:10416A:00000003:FFFFFFFF:Max A.C. - Priest
+:cadashj1:00010000:10416B:000000E7:FFFFFFFF:Max A.C. - Priest (2/2)
+:cadashj1:00000000:10416D:000000FF:FFFFFFFF:Max armor - Priest
+:cadashj1:00000000:10417C:00000003:FFFFFFFF:Max STR - Ninja
+:cadashj1:00010000:10417D:000000E7:FFFFFFFF:Max STR - Ninja (2/2)
+:cadashj1:00000000:10416E:00000003:FFFFFFFF:Max A.C. - Ninja
+:cadashj1:00010000:10416F:000000E7:FFFFFFFF:Max A.C. - Ninja (2/2)
+:cadashj1:00000000:104171:000000FF:FFFFFFFF:Max armor - Ninja
+:cadashj1:00000000:103E4B:00000059:FFFFFFFF:Invincibility "ON" PL1
+:cadashj1:00000001:103E4B:00000001:FFFFFFFF:Invincibility "OFF" PL1
+:cadashj1:00000000:103DF1:000000C8:FFFFFFFF:Infinite H.P. PL1
+:cadashj1:00010000:103DF3:000000C8:FFFFFFFF:Infinite H.P. PL1 (2/2)
+:cadashj1:00000000:103E3A:000000FA:FFFFFFFF:Infinite Magic PL1
+:cadashj1:00000000:103E36:00000009:FFFFFFFF:Infinite Medicine PL1
+:cadashj1:00000000:103E37:00000009:FFFFFFFF:Infinite Antidote PL1
+:cadashj1:00000000:103E35:00000008:FFFFFFFF:Infinite Elixir PL1
+:cadashj1:00000000:103E32:000000EA:FFFFFFFF:Infinite Gold PL1
+:cadashj1:00010000:103E33:00000060:FFFFFFFF:Infinite Gold PL1 (2/2)
+:cadashj1:00000000:103E38:00000063:FFFFFFFF:Maximum Level PL1
+:cadashj1:00000000:103E39:000000FA:FFFFFFFF:Maximum AGL PL1
+:cadashj1:00100009:103E2E:0000EA60:0000FFFF:Get Maximum EXP Now! PL1:Get Maximum Level Soon
+:cadashj1:00000000:103EF5:00000059:FFFFFFFF:Invincibility "ON" PL2
+:cadashj1:00000001:103EF5:00000001:FFFFFFFF:Invincibility "OFF" PL2
+:cadashj1:00000000:103E9B:000000C8:FFFFFFFF:Infinite H.P. PL2
+:cadashj1:00010000:103E9D:000000C8:FFFFFFFF:Infinite H.P. PL2 (2/2)
+:cadashj1:00000000:103EE4:000000FA:FFFFFFFF:Infinite Magic PL2
+:cadashj1:00000000:103EE0:00000009:FFFFFFFF:Infinite Medicine PL2
+:cadashj1:00000000:103EE1:00000009:FFFFFFFF:Infinite Antidote PL2
+:cadashj1:00000000:103EDF:00000008:FFFFFFFF:Infinite Elixir PL2
+:cadashj1:00000000:103EDC:000000EA:FFFFFFFF:Infinite Gold PL2
+:cadashj1:00010000:103EDD:00000060:FFFFFFFF:Infinite Gold PL2 (2/2)
+:cadashj1:00000000:103EE2:00000063:FFFFFFFF:Maximum Level PL2
+:cadashj1:00000000:103EE3:000000FA:FFFFFFFF:Maximum AGL PL2
+:cadashj1:00100009:103ED8:0000EA60:0000FFFF:Get Maximum EXP Now! PL2:Get Maximum Level Soon
 
-; [ Cadash (US) ]
+; [ Cadash (US, rev 2) ]
 :cadashu:00000000:1031CD:00000009:FFFFFFFF:Infinite Credits
 :cadashu:00800000:10361B:000000FF:FFFFFFFF:Enable Debug Mode:Set on character select screen (In Debug Mode, you will be able to select starting scene, gold, EXP and several items after you've chosen your character and name.)
 :cadashu:00000000:1039E8:00000017:FFFFFFFF:Infinite Time
@@ -203563,7 +203563,7 @@
 ;burningf=burningfh
 ;cabal=cabal2=cabalbl
 ;cachat=tubeit
-;cadash=cadashf=cadashi=cadashj=cadashu
+;cadash=cadashf=cadashi=cadashj1=cadashu
 ;calorie=calorieb
 ;calspeda=calspeed (unchecked relationship)
 ;cameltryj=cameltry=cameltryu=camltrua
