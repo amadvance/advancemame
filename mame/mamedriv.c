@@ -8060,6 +8060,7 @@ const game_driver * const drivers[] =
 	DRIVER( borntofi )	/* (c) International Games? */
 	DRIVER( diverboy )	/* (c) 1992 Electronic Devices */
 	DRIVER( twinbrat )	/* (c) 1995 */
+	DRIVER( twinbratb )	/* (c) 1995 */
 	DRIVER( ppmast93 )	/* (c) 1993 Electronic Devices S.R.L. */
 	DRIVER( spider )
 	DRIVER( twins )		/* (c) 1994 */

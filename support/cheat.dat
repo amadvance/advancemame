@@ -187473,7 +187473,7 @@
 :twinbee:00000000:1EC35:0000003F:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 :twinbee:00000000:1FF06:000000FF:FFFFFFFF:WakeUp Music Timer Stop:Start again after the use
 
-; [ Twin Brats ]
+; [ Twin Brats (set 1) ]
 :twinbrat:00000000:112416:00000009:FFFFFFFF:Infinite Credits
 :twinbrat:00100000:1125CC:00000100:FFFFFFFF:Infinite Enemy Time
 :twinbrat:00100000:1125D2:00000002:FFFFFFFF:Freeze All Enemies
