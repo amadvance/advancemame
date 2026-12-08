@@ -6714,7 +6714,7 @@ const game_driver * const drivers[] =
 	DRIVER( machomou )	/* (c) 1982 Techstar */
 	DRIVER( desertdn )	/* (c) 1982 Kawakusu (Video Optics license) */
 	DRIVER( intrepid )	/* (c) 1983 Nova Games Ltd. */
-	DRIVER( intrepi2 )	/* (c) 1983 Nova Games Ltd. */
+	DRIVER( intrepid2 )	/* (c) 1983 Nova Games Ltd. */
 	DRIVER( zaryavos )	/* (c) 1983 Nova Games of Canada (prototype) */
 	DRIVER( timelimt )	/* (c) 1983 Chuo Co. Ltd */
 	DRIVER( progress )	/* (c) 1984 Chuo Co. Ltd */
