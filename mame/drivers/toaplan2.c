@@ -4918,7 +4918,7 @@ ROM_START(grindstm)
 	ROM_LOAD("tp027_03.bin", 0x100000, 0x100000, CRC(b1fc6362) SHA1(5e97e3cce31be57689d394a50178cda4d80cce5f))
 ROM_END
 
-ROM_START(grindsta)
+ROM_START(grindstma)
 	ROM_REGION(0x080000, REGION_CPU1, 0) /* Main 68K code */
 	ROM_LOAD16_WORD_SWAP("tp027-01.rom", 0x000000, 0x080000, CRC(8d8c0392) SHA1(824dde274c8bef8a87c54d8ccdda7f0feb8d11e1))
 
@@ -5562,7 +5562,7 @@ GAME(1991, pipibibi, pipibibs, pipibibi, pipibibi, pipibibi, ROT0, "[Toaplan] Ry
 GAME(1992, fixeight, 0, fixeight, fixeight, fixeight, ROT270, "Toaplan", "FixEight", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, fixeighb, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg", "FixEight (bootleg)", 0)
 GAME(1992, grindstm, 0, vfive, grindstm, vfive, ROT270, "Toaplan", "Grind Stormer", 0)
-GAME(1992, grindsta, grindstm, vfive, grindstm, vfive, ROT270, "Toaplan", "Grind Stormer (older set)", 0)
+GAME(1992, grindstma, grindstm, vfive, grindstm, vfive, ROT270, "Toaplan", "Grind Stormer (older set)", 0)
 GAME(1993, vfive, grindstm, vfive, vfive, vfive, ROT270, "Toaplan", "V-Five (Japan)", 0)
 GAME(1993, batsugun, 0, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun", GAME_IMPERFECT_GRAPHICS)
 GAME(1993, batsuguna, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (older, set 1)", GAME_IMPERFECT_GRAPHICS)
