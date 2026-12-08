@@ -4646,7 +4646,7 @@ const game_driver * const drivers[] =
 	DRIVER( shootoutb )	/* bootleg */
 	DRIVER( sidepckt )	/* (c) 1986 Data East Corporation */
 	DRIVER( sidepctj )	/* (c) 1986 Data East Corporation */
-	DRIVER( sidepctb )	/* bootleg */
+	DRIVER( sidepcktb )	/* bootleg */
 	DRIVER( chanbara )
 	DRIVER( exprraid )	/* (c) 1986 Data East USA (US) */
 	DRIVER( exprraidu )	/* (c) 1986 Data East USA (US) */
