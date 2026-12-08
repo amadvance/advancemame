@@ -30096,16 +30096,16 @@
 :ccasino:60000000:0000:00000000:00000000:[ 36h   Red   "dragon"                      ]
 
 ; [ Crystal Castles (version 2) ]
-:ccastle2:00000000:840A:00000008:FFFFFFFF:Infinite Lives
-:ccastle2:00000000:862E:000000FF:FFFFFFFF:Invincibility
-:ccastle2:00000001:006B:00000000:FFFFFFFF:Finish this Screen Now!
-:ccastle2:00010001:006C:00000000:FFFFFFFF:Finish this Screen Now! (2/2)
+:ccastles2:00000000:840A:00000008:FFFFFFFF:Infinite Lives
+:ccastles2:00000000:862E:000000FF:FFFFFFFF:Invincibility
+:ccastles2:00000001:006B:00000000:FFFFFFFF:Finish this Screen Now!
+:ccastles2:00010001:006C:00000000:FFFFFFFF:Finish this Screen Now! (2/2)
 
 ; [ Crystal Castles (version 3) ]
-:ccastle3:00000000:840A:00000008:FFFFFFFF:Infinite Lives
-:ccastle3:00000000:862E:000000FF:FFFFFFFF:Invincibility
-:ccastle3:00000001:006C:00000000:FFFFFFFF:Finish this Screen Now!
-:ccastle3:00010001:006D:00000000:FFFFFFFF:Finish this Screen Now! (2/2)
+:ccastles3:00000000:840A:00000008:FFFFFFFF:Infinite Lives
+:ccastles3:00000000:862E:000000FF:FFFFFFFF:Invincibility
+:ccastles3:00000001:006C:00000000:FFFFFFFF:Finish this Screen Now!
+:ccastles3:00010001:006D:00000000:FFFFFFFF:Finish this Screen Now! (2/2)
 
 ; [ Crystal Castles (version 4) ]
 :ccastles:00000000:840A:00000008:FFFFFFFF:Infinite Lives
@@ -203580,7 +203580,7 @@
 ;cawing=cawingj=cawingur1
 ;cbnj=cburnrub~=cburnrub2
 ;cbuster=cbusterj=cbusterw=twocrudea
-;ccastles=ccastle3~ccastle2
+;ccastles=ccastles3~ccastles2
 ;ccboot=ccboot2=cclimber=cclimbrj
 ;cchasm=cchasm1
 ;cclimbr2=cclmbr2a

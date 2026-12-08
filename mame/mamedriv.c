@@ -5565,9 +5565,9 @@ const game_driver * const drivers[] =
 	DRIVER( foodf2 )	/* 136020           (c) 1982 */	/* made by Gencomp */
 	DRIVER( foodfc )	/* 136020           (c) 1982 */	/* made by Gencomp */
 	DRIVER( ccastles )	/* 136022           (c) 1983 */
-	DRIVER( ccastle3 )	/* 136022           (c) 1983 */
-	DRIVER( ccastle2 )	/* 136022           (c) 1983 */
-        DRIVER( ccastlej )	/* 136022           (c) 1983 */
+	DRIVER( ccastles3 )	/* 136022           (c) 1983 */
+	DRIVER( ccastles2 )	/* 136022           (c) 1983 */
+        DRIVER( ccastlesj )	/* 136022           (c) 1983 */
 	DRIVER( cloak )		/* 136023           (c) 1983 */
 	DRIVER( cloaksp )	/* 136023           (c) 1983 */
 	DRIVER( cloakfr )	/* 136023           (c) 1983 */
