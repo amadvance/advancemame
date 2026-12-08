@@ -349,13 +349,28 @@ MACHINE_DRIVER_END
 
 ROM_START( nhomerun )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
-	ROM_LOAD( "homerun.43",        0x0000, 0x20000, CRC(e759e476) SHA1(ad4f356ff26209033320a3e6353e4d4d9beb59c1) )
+	ROM_LOAD( "1.ic43",            0x0000, 0x20000, CRC(aed96d6d) SHA1(5cb3932f4cfa3f6c0134ac20a1747c562db31a65) )
 
 	ROM_REGION( 0x010000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "homerun.60",  0x00000, 0x10000, CRC(69a720d1) SHA1(0f0a4877578f358e9e829ece8c31e23f01adcf83) )
+	ROM_LOAD( "3.ic60",      0x00000, 0x10000, CRC(69a720d1) SHA1(0f0a4877578f358e9e829ece8c31e23f01adcf83) )
 
 	ROM_REGION( 0x020000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "homerun.120",  0x00000, 0x20000, CRC(52f0709b) SHA1(19e675bcccadb774f60ec5929fc1fb5cf0d3f617) )
+	ROM_LOAD( "2.ic120",      0x00000, 0x20000, CRC(57e9b757) SHA1(8190d690721005407a5b06d13d64e70301d1e925) )
+
+	ROM_REGION( 0x01000, REGION_SOUND1, 0 )
+	ROM_LOAD( "homerun.snd",  0x00000, 0x1000, NO_DUMP ) /* D7756C internal rom */
+
+ROM_END
+
+ROM_START( homerun )
+	ROM_REGION( 0x20000, REGION_CPU1, 0 )
+	ROM_LOAD( "homerun.ic43",      0x0000, 0x20000, CRC(e759e476) SHA1(ad4f356ff26209033320a3e6353e4d4d9beb59c1) )
+
+	ROM_REGION( 0x010000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "homerun.ic60", 0x00000, 0x10000, CRC(69a720d1) SHA1(0f0a4877578f358e9e829ece8c31e23f01adcf83) )
+
+	ROM_REGION( 0x020000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "homerun.ic120", 0x00000, 0x20000, CRC(52f0709b) SHA1(19e675bcccadb774f60ec5929fc1fb5cf0d3f617) )
 
 	ROM_REGION( 0x01000, REGION_SOUND1, 0 )
 	ROM_LOAD( "homerun.snd",  0x00000, 0x1000, NO_DUMP ) /* D7756C internal rom */
@@ -393,5 +408,6 @@ ROM_END
 
 
 GAME( 1988, nhomerun, 0, homerun, homerun, 0, ROT0, "Jaleco", "NEW Moero!! Pro Yakyuu Homerun Kyousou",GAME_IMPERFECT_GRAPHICS)
+GAME( 1988, homerun,  nhomerun, homerun, homerun, 0, ROT0, "Jaleco", "Moero!! Pro Yakyuu Homerun Kyousou",GAME_IMPERFECT_GRAPHICS)
 GAME( 1988, dynashot, 0, homerun, dynashot, 0, ROT0, "Jaleco", "Dynamic Shoot Kyousou", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1990, ganjaja, 0, ganjaja, ganjaja, 0, ROT0, "Jaleco", "Ganbare Jajamaru Saisho wa Goo / Ganbare Jajamaru Hop Step & Jump", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
