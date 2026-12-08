@@ -165266,18 +165266,18 @@
 :shienryu:00000000:60ACBAB:00000002:FFFFFFFF:Always have Missile Gun PL2
 :shienryu:00010000:60ACB7F:00000003:FFFFFFFF:Always have Missile Gun PL2 (2/2)
 
-; [ Super High Impact (prototype, rev 5.0 09/15/91) ]
-:shimpacp:00000000:20A2C8:0000003B:FFFFFFFF:Infinite Quarter Time
-:shimpacp:00000001:20A2C6:00000000:FFFFFFFF:End Quarter Now!
-:shimpacp:00010001:20A2C8:00000000:FFFFFFFF:End Quarter Now! (2/2)
-:shimpacp:00000000:20A2D4:000000E7:FFFFFFFF:Infinite Time PL1
-:shimpacp:00010000:20A2D5:00000003:FFFFFFFF:Infinite Time PL1 (2/2)
-:shimpacp:00000000:20A2D6:000000E7:FFFFFFFF:Infinite Time PL2
-:shimpacp:00010000:20A2D7:00000003:FFFFFFFF:Infinite Time PL2 (2/2)
-:shimpacp:00000000:20A2D8:000000E7:FFFFFFFF:Infinite Time PL3
-:shimpacp:00010000:20A2D9:00000003:FFFFFFFF:Infinite Time PL3 (2/2)
-:shimpacp:00000000:20A2DA:000000E7:FFFFFFFF:Infinite Time PL4
-:shimpacp:00010000:20A2DB:00000003:FFFFFFFF:Infinite Time PL4 (2/2)
+; [ Super High Impact (prototype, proto 5.0 09/15/91) ]
+:shimpactp5:00000000:20A2C8:0000003B:FFFFFFFF:Infinite Quarter Time
+:shimpactp5:00000001:20A2C6:00000000:FFFFFFFF:End Quarter Now!
+:shimpactp5:00010001:20A2C8:00000000:FFFFFFFF:End Quarter Now! (2/2)
+:shimpactp5:00000000:20A2D4:000000E7:FFFFFFFF:Infinite Time PL1
+:shimpactp5:00010000:20A2D5:00000003:FFFFFFFF:Infinite Time PL1 (2/2)
+:shimpactp5:00000000:20A2D6:000000E7:FFFFFFFF:Infinite Time PL2
+:shimpactp5:00010000:20A2D7:00000003:FFFFFFFF:Infinite Time PL2 (2/2)
+:shimpactp5:00000000:20A2D8:000000E7:FFFFFFFF:Infinite Time PL3
+:shimpactp5:00010000:20A2D9:00000003:FFFFFFFF:Infinite Time PL3 (2/2)
+:shimpactp5:00000000:20A2DA:000000E7:FFFFFFFF:Infinite Time PL4
+:shimpactp5:00010000:20A2DB:00000003:FFFFFFFF:Infinite Time PL4 (2/2)
 
 ; [ Super High Impact (rev LA1 09/30/91) ]
 :shimpact:00000000:20A2C8:0000003B:FFFFFFFF:Infinite Quarter Time
@@ -204394,7 +204394,7 @@
 ;shadowld=youkaidk1=youkaidk2
 ;sharrier=sharrier1
 ;shdancbl=shdancer=shdancer1=shdancerj
-;shimpacp=shimpact
+;shimpactp5=shimpact
 ;shinobi=shinobi1=shinobi2=shinobi3=shinobi4=shinobls
 ;shiryu2=strider2=strider2a
 ;shocktro=shocktroa
