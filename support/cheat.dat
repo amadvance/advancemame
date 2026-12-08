@@ -181586,6 +181586,84 @@
 :teedoff:00010000:CA99:00000063:FFFFFFFF:Infinite Balls (2/2)
 :teedoff:00000000:C960:00000000:FFFFFFFF:Infinite Strokes
 
+; [ Terminator 2 - Judgment Day (rev LA4 08/03/92) ]
+:term2:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
+:term2:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
+:term2:60000000:000000:00000000:00000000:[ level cheat on the green "Attraction" screen which is also   ]
+:term2:60000000:000000:00000000:00000000:[ where you should use the Start on End Sequence! cheat.       ]
+:term2:00000703:21465C:00000007:FFFFFFFF:Select next level
+:term2:00000701:21465C:00000007:FFFFFFFF:Select current level
+:term2:00000001:21465C:00000008:FFFFFFFF:Start on End Sequence!
+:term2:00000001:2146D4:00000000:FFFFFFFF:Set Equipment Intact to 0 Now!
+:term2:00000000:214480:00000064:FFFFFFFF:Infinite Energy PL1
+:term2:00000000:214484:000000E7:FFFFFFFF:Infinite Missiles PL1
+:term2:00010000:214485:00000003:FFFFFFFF:Infinite Missiles PL1 (2/2)
+:term2:00000000:214486:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL1:This overides the standard 'Infinite Missiles' cheat
+:term2:00010000:214487:00000003:FFFFFFFF:Infinite 3-Way Missiles PL1 (2/2)
+:term2:00000000:214482:000000DC:FFFFFFFF:Infinite Gun Power PL1
+:term2:00000000:214504:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL1
+:term2:00000000:21450B:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL1
+:term2:00000000:214536:00000064:FFFFFFFF:Infinite Energy PL2
+:term2:00000000:21453A:000000E7:FFFFFFFF:Infinite Missiles PL2
+:term2:00010000:21453B:00000003:FFFFFFFF:Infinite Missiles PL2 (2/2)
+:term2:00000000:21453C:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL2:This overides the standard 'Infinite Missiles' cheat
+:term2:00010000:21453D:00000003:FFFFFFFF:Infinite 3-Way Missiles PL2 (2/2)
+:term2:00000000:21457A:000000DC:FFFFFFFF:Infinite Gun Power PL2
+:term2:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
+:term2:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
+
+; [ Terminator 2 - Judgment Day (rev LA1 11/01/91) ]
+:term2la1:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
+:term2la1:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
+:term2la1:60000000:000000:00000000:00000000:[ level cheat on the green "Attraction" screen which is also   ]
+:term2la1:60000000:000000:00000000:00000000:[ where you should use the Start on End Sequence! cheat.       ]
+:term2la1:00000703:21465C:00000007:FFFFFFFF:Select next level
+:term2la1:00000701:21465C:00000007:FFFFFFFF:Select current level
+:term2la1:00000001:21465C:00000008:FFFFFFFF:Start on End Sequence!
+:term2la1:00000001:2146D4:00000000:FFFFFFFF:Set Equipment Intact to 0 Now!
+:term2la1:00000000:214480:00000064:FFFFFFFF:Infinite Energy PL1
+:term2la1:00000000:214484:000000E7:FFFFFFFF:Infinite Missiles PL1
+:term2la1:00010000:214485:00000003:FFFFFFFF:Infinite Missiles PL1 (2/2)
+:term2la1:00000000:214486:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL1:This overides the standard 'Infinite Missiles' cheat
+:term2la1:00010000:214487:00000003:FFFFFFFF:Infinite 3-Way Missiles PL1 (2/2)
+:term2la1:00000000:214482:000000DC:FFFFFFFF:Infinite Gun Power PL1
+:term2la1:00000000:214504:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL1
+:term2la1:00000000:21450B:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL1
+:term2la1:00000000:214536:00000064:FFFFFFFF:Infinite Energy PL2
+:term2la1:00000000:21453A:000000E7:FFFFFFFF:Infinite Missiles PL2
+:term2la1:00010000:21453B:00000003:FFFFFFFF:Infinite Missiles PL2 (2/2)
+:term2la1:00000000:21453C:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL2:This overides the standard 'Infinite Missiles' cheat
+:term2la1:00010000:21453D:00000003:FFFFFFFF:Infinite 3-Way Missiles PL2 (2/2)
+:term2la1:00000000:21457A:000000DC:FFFFFFFF:Infinite Gun Power PL2
+:term2la1:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
+:term2la1:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
+
+; [ Terminator 2 - Judgment Day (rev LA2 12/09/91) ]
+:term2la2:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
+:term2la2:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
+:term2la2:60000000:000000:00000000:00000000:[ level cheat on the green "Attraction" screen which is also   ]
+:term2la2:60000000:000000:00000000:00000000:[ where you should use the Start on End Sequence! cheat.       ]
+:term2la2:00000703:21465C:00000007:FFFFFFFF:Select next level
+:term2la2:00000701:21465C:00000007:FFFFFFFF:Select current level
+:term2la2:00000001:21465C:00000008:FFFFFFFF:Start on End Sequence!
+:term2la2:00000001:2146D4:00000000:FFFFFFFF:Set Equipment Intact to 0 Now!
+:term2la2:00000000:214480:00000064:FFFFFFFF:Infinite Energy PL1
+:term2la2:00000000:214484:000000E7:FFFFFFFF:Infinite Missiles PL1
+:term2la2:00010000:214485:00000003:FFFFFFFF:Infinite Missiles PL1 (2/2)
+:term2la2:00000000:214486:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL1:This overides the standard 'Infinite Missiles' cheat
+:term2la2:00010000:214487:00000003:FFFFFFFF:Infinite 3-Way Missiles PL1 (2/2)
+:term2la2:00000000:214482:000000DC:FFFFFFFF:Infinite Gun Power PL1
+:term2la2:00000000:214504:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL1
+:term2la2:00000000:21450B:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL1
+:term2la2:00000000:214536:00000064:FFFFFFFF:Infinite Energy PL2
+:term2la2:00000000:21453A:000000E7:FFFFFFFF:Infinite Missiles PL2
+:term2la2:00010000:21453B:00000003:FFFFFFFF:Infinite Missiles PL2 (2/2)
+:term2la2:00000000:21453C:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL2:This overides the standard 'Infinite Missiles' cheat
+:term2la2:00010000:21453D:00000003:FFFFFFFF:Infinite 3-Way Missiles PL2 (2/2)
+:term2la2:00000000:21457A:000000DC:FFFFFFFF:Infinite Gun Power PL2
+:term2la2:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
+:term2la2:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
+
 ; [ Task Force Harrier ]
 :tharrier:00000000:F9019:00000063:FFFFFFFF:Infinite Credits
 :tharrier:00000000:F7751:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -182914,84 +182992,6 @@
 :teplus2j:00000001:10E317:00000004:FFFFFFFF:Next shape is the Orange L shape Now! PL2
 :teplus2j:00000001:10E317:00000005:FFFFFFFF:Next shape is the Green Z shape Now! PL2
 :teplus2j:00000001:10E317:00000006:FFFFFFFF:Next shape is the Purple Z shape Now! PL2
-
-; [ Terminator 2 - Judgment Day (rev LA3 03/27/92) ]
-:term2:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
-:term2:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
-:term2:60000000:000000:00000000:00000000:[ level cheat on the green "Attraction" screen which is also   ]
-:term2:60000000:000000:00000000:00000000:[ where you should use the Start on End Sequence! cheat.       ]
-:term2:00000703:21465C:00000007:FFFFFFFF:Select next level
-:term2:00000701:21465C:00000007:FFFFFFFF:Select current level
-:term2:00000001:21465C:00000008:FFFFFFFF:Start on End Sequence!
-:term2:00000001:2146D4:00000000:FFFFFFFF:Set Equipment Intact to 0 Now!
-:term2:00000000:214480:00000064:FFFFFFFF:Infinite Energy PL1
-:term2:00000000:214484:000000E7:FFFFFFFF:Infinite Missiles PL1
-:term2:00010000:214485:00000003:FFFFFFFF:Infinite Missiles PL1 (2/2)
-:term2:00000000:214486:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL1:This overides the standard 'Infinite Missiles' cheat
-:term2:00010000:214487:00000003:FFFFFFFF:Infinite 3-Way Missiles PL1 (2/2)
-:term2:00000000:214482:000000DC:FFFFFFFF:Infinite Gun Power PL1
-:term2:00000000:214504:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL1
-:term2:00000000:21450B:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL1
-:term2:00000000:214536:00000064:FFFFFFFF:Infinite Energy PL2
-:term2:00000000:21453A:000000E7:FFFFFFFF:Infinite Missiles PL2
-:term2:00010000:21453B:00000003:FFFFFFFF:Infinite Missiles PL2 (2/2)
-:term2:00000000:21453C:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL2:This overides the standard 'Infinite Missiles' cheat
-:term2:00010000:21453D:00000003:FFFFFFFF:Infinite 3-Way Missiles PL2 (2/2)
-:term2:00000000:21457A:000000DC:FFFFFFFF:Infinite Gun Power PL2
-:term2:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
-:term2:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
-
-; [ Terminator 2 - Judgment Day (rev LA1 11/01/91) ]
-:term2la1:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
-:term2la1:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
-:term2la1:60000000:000000:00000000:00000000:[ level cheat on the green "Attraction" screen which is also   ]
-:term2la1:60000000:000000:00000000:00000000:[ where you should use the Start on End Sequence! cheat.       ]
-:term2la1:00000703:21465C:00000007:FFFFFFFF:Select next level
-:term2la1:00000701:21465C:00000007:FFFFFFFF:Select current level
-:term2la1:00000001:21465C:00000008:FFFFFFFF:Start on End Sequence!
-:term2la1:00000001:2146D4:00000000:FFFFFFFF:Set Equipment Intact to 0 Now!
-:term2la1:00000000:214480:00000064:FFFFFFFF:Infinite Energy PL1
-:term2la1:00000000:214484:000000E7:FFFFFFFF:Infinite Missiles PL1
-:term2la1:00010000:214485:00000003:FFFFFFFF:Infinite Missiles PL1 (2/2)
-:term2la1:00000000:214486:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL1:This overides the standard 'Infinite Missiles' cheat
-:term2la1:00010000:214487:00000003:FFFFFFFF:Infinite 3-Way Missiles PL1 (2/2)
-:term2la1:00000000:214482:000000DC:FFFFFFFF:Infinite Gun Power PL1
-:term2la1:00000000:214504:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL1
-:term2la1:00000000:21450B:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL1
-:term2la1:00000000:214536:00000064:FFFFFFFF:Infinite Energy PL2
-:term2la1:00000000:21453A:000000E7:FFFFFFFF:Infinite Missiles PL2
-:term2la1:00010000:21453B:00000003:FFFFFFFF:Infinite Missiles PL2 (2/2)
-:term2la1:00000000:21453C:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL2:This overides the standard 'Infinite Missiles' cheat
-:term2la1:00010000:21453D:00000003:FFFFFFFF:Infinite 3-Way Missiles PL2 (2/2)
-:term2la1:00000000:21457A:000000DC:FFFFFFFF:Infinite Gun Power PL2
-:term2la1:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
-:term2la1:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
-
-; [ Terminator 2 - Judgment Day (rev LA2 12/09/91) ]
-:term2la2:60000000:000000:00000000:00000000:[ The Select next level cheat can be used on the title screen  ]
-:term2la2:60000000:000000:00000000:00000000:[ to select the starting level. Or use the Select current      ]
-:term2la2:60000000:000000:00000000:00000000:[ level cheat on the green "Attraction" screen which is also   ]
-:term2la2:60000000:000000:00000000:00000000:[ where you should use the Start on End Sequence! cheat.       ]
-:term2la2:00000703:21465C:00000007:FFFFFFFF:Select next level
-:term2la2:00000701:21465C:00000007:FFFFFFFF:Select current level
-:term2la2:00000001:21465C:00000008:FFFFFFFF:Start on End Sequence!
-:term2la2:00000001:2146D4:00000000:FFFFFFFF:Set Equipment Intact to 0 Now!
-:term2la2:00000000:214480:00000064:FFFFFFFF:Infinite Energy PL1
-:term2la2:00000000:214484:000000E7:FFFFFFFF:Infinite Missiles PL1
-:term2la2:00010000:214485:00000003:FFFFFFFF:Infinite Missiles PL1 (2/2)
-:term2la2:00000000:214486:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL1:This overides the standard 'Infinite Missiles' cheat
-:term2la2:00010000:214487:00000003:FFFFFFFF:Infinite 3-Way Missiles PL1 (2/2)
-:term2la2:00000000:214482:000000DC:FFFFFFFF:Infinite Gun Power PL1
-:term2la2:00000000:214504:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL1
-:term2la2:00000000:21450B:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL1
-:term2la2:00000000:214536:00000064:FFFFFFFF:Infinite Energy PL2
-:term2la2:00000000:21453A:000000E7:FFFFFFFF:Infinite Missiles PL2
-:term2la2:00010000:21453B:00000003:FFFFFFFF:Infinite Missiles PL2 (2/2)
-:term2la2:00000000:21453C:000000E7:FFFFFFFF:Infinite 3-Way Missiles PL2:This overides the standard 'Infinite Missiles' cheat
-:term2la2:00010000:21453D:00000003:FFFFFFFF:Infinite 3-Way Missiles PL2 (2/2)
-:term2la2:00000000:21457A:000000DC:FFFFFFFF:Infinite Gun Power PL2
-:term2la2:00000000:2145BA:00000001:FFFFFFFF:Always have Plasma Pulse Energizer PL2
-:term2la2:00000000:2145C1:00000000:FFFFFFFF:No Human Casualties L1 & L2 PL2
 
 ; [ Terra Cresta (YM2203) ]
 :terracra:00000000:202D4:00000009:FFFFFFFF:Infinite Lives PL1
@@ -204755,7 +204755,7 @@
 ;tempest=tempest1=tempest2=tempest3=temptube
 ;tenkomoj=tenkomor
 ;teplus2j=tetrisp2
-;term2=term2la1=term2la2
+;term2=term2la3=term2la1=term2la2
 ;terracra=terracrb=terracre
 ;terraf=terrafu
 ;tetris=tetris1=tetris2=tetris3=tetrisbl~tetrist=tetrista (tetrist cheats are slightly different in method - I wanted them this way)
