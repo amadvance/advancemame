@@ -6054,6 +6054,42 @@
 :jchan:00000000:200017:00000001:FFFFFFFF:Secret Character 2 PL2:Untested
 :jchan:00000000:200017:00000002:FFFFFFFF:Secret Character 3 PL2:Untested
 
+; [ Jongputer ]
+:jongpute:60000000:0000:00000000:00000000:[ The winning hand cheat must be      ]
+:jongpute:60000000:0000:00000000:00000000:[ activated when there are 14 tiles   ]
+:jongpute:60000000:0000:00000000:00000000:[ in your hand, then press the RON    ]
+:jongpute:60000000:0000:00000000:00000000:[ key (SPACE by default). The tiles   ]
+:jongpute:60000000:0000:00000000:00000000:[ do not visually change until you    ]
+:jongpute:60000000:0000:00000000:00000000:[ make a move.                        ]
+:jongpute:00000001:4001:00000031:FFFFFFFF:Get winning hand Now!
+:jongpute:00010001:4002:00000031:FFFFFFFF:Get winning hand Now! (02/14)
+:jongpute:00010001:4003:00000031:FFFFFFFF:Get winning hand Now! (03/14)
+:jongpute:00010001:4004:00000032:FFFFFFFF:Get winning hand Now! (04/14)
+:jongpute:00010001:4005:00000032:FFFFFFFF:Get winning hand Now! (05/14)
+:jongpute:00010001:4006:00000032:FFFFFFFF:Get winning hand Now! (06/14)
+:jongpute:00010001:4007:00000033:FFFFFFFF:Get winning hand Now! (07/14)
+:jongpute:00010001:4008:00000033:FFFFFFFF:Get winning hand Now! (08/14)
+:jongpute:00010001:4009:00000033:FFFFFFFF:Get winning hand Now! (09/14)
+:jongpute:00010001:400A:00000034:FFFFFFFF:Get winning hand Now! (10/14)
+:jongpute:00010001:400B:00000034:FFFFFFFF:Get winning hand Now! (11/14)
+:jongpute:00010001:400C:00000034:FFFFFFFF:Get winning hand Now! (12/14)
+:jongpute:00010001:400D:00000035:FFFFFFFF:Get winning hand Now! (13/14)
+:jongpute:00010001:400E:00000035:FFFFFFFF:Get winning hand Now! (14/14)
+:jongpute:00000000:4001:00000031:FFFFFFFF:Always winning hand
+:jongpute:00010000:4002:00000031:FFFFFFFF:Always winning hand (02/14)
+:jongpute:00010000:4003:00000031:FFFFFFFF:Always winning hand (03/14)
+:jongpute:00010000:4004:00000032:FFFFFFFF:Always winning hand (04/14)
+:jongpute:00010000:4005:00000032:FFFFFFFF:Always winning hand (05/14)
+:jongpute:00010000:4006:00000032:FFFFFFFF:Always winning hand (06/14)
+:jongpute:00010000:4007:00000033:FFFFFFFF:Always winning hand (07/14)
+:jongpute:00010000:4008:00000033:FFFFFFFF:Always winning hand (08/14)
+:jongpute:00010000:4009:00000033:FFFFFFFF:Always winning hand (09/14)
+:jongpute:00010000:400A:00000034:FFFFFFFF:Always winning hand (10/14)
+:jongpute:00010000:400B:00000034:FFFFFFFF:Always winning hand (11/14)
+:jongpute:00010000:400C:00000034:FFFFFFFF:Always winning hand (12/14)
+:jongpute:00010000:400D:00000035:FFFFFFFF:Always winning hand (13/14)
+:jongpute:00010000:400E:00000035:FFFFFFFF:Always winning hand (14/14)
+
 ; [ Joyman ]
 :joyman:00000000:4E14:00000006:FFFFFFFF:Infinite Lives
 :joyman:00010000:4E15:00000005:FFFFFFFF:Infinite Lives (2/2)
@@ -186739,42 +186775,6 @@
 :ttchampa:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :ttchampa:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :ttchampa:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Mahjong ]
-:ttmahjng:60000000:0000:00000000:00000000:[ The winning hand cheat must be      ]
-:ttmahjng:60000000:0000:00000000:00000000:[ activated when there are 14 tiles   ]
-:ttmahjng:60000000:0000:00000000:00000000:[ in your hand, then press the RON    ]
-:ttmahjng:60000000:0000:00000000:00000000:[ key (SPACE by default). The tiles   ]
-:ttmahjng:60000000:0000:00000000:00000000:[ do not visually change until you    ]
-:ttmahjng:60000000:0000:00000000:00000000:[ make a move.                        ]
-:ttmahjng:00000001:4001:00000031:FFFFFFFF:Get winning hand Now!
-:ttmahjng:00010001:4002:00000031:FFFFFFFF:Get winning hand Now! (02/14)
-:ttmahjng:00010001:4003:00000031:FFFFFFFF:Get winning hand Now! (03/14)
-:ttmahjng:00010001:4004:00000032:FFFFFFFF:Get winning hand Now! (04/14)
-:ttmahjng:00010001:4005:00000032:FFFFFFFF:Get winning hand Now! (05/14)
-:ttmahjng:00010001:4006:00000032:FFFFFFFF:Get winning hand Now! (06/14)
-:ttmahjng:00010001:4007:00000033:FFFFFFFF:Get winning hand Now! (07/14)
-:ttmahjng:00010001:4008:00000033:FFFFFFFF:Get winning hand Now! (08/14)
-:ttmahjng:00010001:4009:00000033:FFFFFFFF:Get winning hand Now! (09/14)
-:ttmahjng:00010001:400A:00000034:FFFFFFFF:Get winning hand Now! (10/14)
-:ttmahjng:00010001:400B:00000034:FFFFFFFF:Get winning hand Now! (11/14)
-:ttmahjng:00010001:400C:00000034:FFFFFFFF:Get winning hand Now! (12/14)
-:ttmahjng:00010001:400D:00000035:FFFFFFFF:Get winning hand Now! (13/14)
-:ttmahjng:00010001:400E:00000035:FFFFFFFF:Get winning hand Now! (14/14)
-:ttmahjng:00000000:4001:00000031:FFFFFFFF:Always winning hand
-:ttmahjng:00010000:4002:00000031:FFFFFFFF:Always winning hand (02/14)
-:ttmahjng:00010000:4003:00000031:FFFFFFFF:Always winning hand (03/14)
-:ttmahjng:00010000:4004:00000032:FFFFFFFF:Always winning hand (04/14)
-:ttmahjng:00010000:4005:00000032:FFFFFFFF:Always winning hand (05/14)
-:ttmahjng:00010000:4006:00000032:FFFFFFFF:Always winning hand (06/14)
-:ttmahjng:00010000:4007:00000033:FFFFFFFF:Always winning hand (07/14)
-:ttmahjng:00010000:4008:00000033:FFFFFFFF:Always winning hand (08/14)
-:ttmahjng:00010000:4009:00000033:FFFFFFFF:Always winning hand (09/14)
-:ttmahjng:00010000:400A:00000034:FFFFFFFF:Always winning hand (10/14)
-:ttmahjng:00010000:400B:00000034:FFFFFFFF:Always winning hand (11/14)
-:ttmahjng:00010000:400C:00000034:FFFFFFFF:Always winning hand (12/14)
-:ttmahjng:00010000:400D:00000035:FFFFFFFF:Always winning hand (13/14)
-:ttmahjng:00010000:400E:00000035:FFFFFFFF:Always winning hand (14/14)
 
 ; [ Tough Turf (set 2, Japan, 8751 317-0104) ]
 :tturf:00000000:20009C:00000009:FFFFFFFF:Infinite Credits
