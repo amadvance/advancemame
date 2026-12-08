@@ -70,6 +70,7 @@
 #include "sound/msm5205.h"
 #include "sound/2612intf.h"
 #include "sound/rf5c68.h"
+#include "sound/okim6295.h"
 
 void fd1094_machine_init(void);
 void fd1094_driver_init(void);
@@ -765,6 +766,42 @@ static DRIVER_INIT( shdancbl )
 
 /* Moonwalker (Bootleg) */
 
+/*
+ * The bootleg replaces the original sound board with a Z80 and an OKI M6295.
+ * The OKI sees 0x00000-0x2ffff as fixed and 0x30000-0x3ffff banked over the
+ * remaining 64K blocks, so the region is expanded at init into one 256K window
+ * per bank, selected with OKIM6295_set_bank_base().
+ */
+static WRITE16_HANDLER( mwalkbl_sound_command_w ){
+	if( ACCESSING_LSB ){
+		soundlatch_w( 0,data&0xff );
+		cpunum_set_input_line(1, 0, ASSERT_LINE);
+	}
+}
+
+static READ8_HANDLER( mwalkbl_soundlatch_r ){
+	cpunum_set_input_line(1, 0, CLEAR_LINE);
+	return soundlatch_r(0);
+}
+
+static WRITE8_HANDLER( mwalkbl_okibank_w ){
+	OKIM6295_set_bank_base(0, (data & 0x07) * 0x40000);
+}
+
+static ADDRESS_MAP_START( mwalkbl_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
+	AM_RANGE(0x8000, 0x87ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x9800, 0x9800) AM_READ(OKIM6295_status_0_r)
+	AM_RANGE(0xa000, 0xa000) AM_READ(mwalkbl_soundlatch_r)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( mwalkbl_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
+	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x9000, 0x9000) AM_WRITE(mwalkbl_okibank_w)
+	AM_RANGE(0x9800, 0x9800) AM_WRITE(OKIM6295_data_0_w)
+ADDRESS_MAP_END
+
 static READ16_HANDLER( mwalkbl_skip_r ){
 	if (activecpu_get_pc()==0x308a) {cpu_spinuntil_int(); return 0xffff;}
 	return sys16_workingram[0x202c/2];
@@ -797,7 +834,7 @@ static ADDRESS_MAP_START( mwalkbl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x440000, 0x440fff) AM_WRITE(SYS16_MWA16_SPRITERAM) AM_BASE(&sys16_spriteram)
 	AM_RANGE(0x840000, 0x840fff) AM_WRITE(SYS16_MWA16_PALETTERAM) AM_BASE(&paletteram16)
 	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(vdp_w)
-	AM_RANGE(0xc40006, 0xc40007) AM_WRITE(sound_command_nmi_w)
+	AM_RANGE(0xc40006, 0xc40007) AM_WRITE(mwalkbl_sound_command_w)
 	AM_RANGE(0xc46600, 0xc46601) AM_WRITE(sys18_refreshenable_w)
 	AM_RANGE(0xc46800, 0xc46801) AM_WRITE(sys18_tilebank_w)
 	AM_RANGE(0xe40000, 0xe4ffff) AM_WRITE(SYS16_MWA16_EXTRAM2) AM_BASE(&sys16_extraram2)
@@ -879,21 +916,21 @@ static MACHINE_RESET( mwalkbl ){
 }
 
 static DRIVER_INIT( mwalkbl ){
-	unsigned char *RAM= memory_region(REGION_CPU2);
-	static const int mwalk_sound_info[] =
-	{
-		0x0f, 0x00000, /* ROM #1 = 128K */
-		0x1f, 0x20000, /* ROM #2 = 256K */
-		0x1f, 0x60000, /* ROM #3 = 256K */
-		0x1f, 0xA0000  /* ROM #4 = 256K */
-	};
+	UINT8 *oki = memory_region(REGION_SOUND1);
+	UINT8 *src = malloc_or_die(0xb0000);
+	int bank;
 
 	machine_reset_sys16_onetime();
 	sys18_splittab_fg_x=&sys16_textram[0x0f80/2];
 	sys18_splittab_bg_x=&sys16_textram[0x0fc0/2];
 
-	memcpy(sys18_sound_info, mwalk_sound_info, sizeof(sys18_sound_info));
-	memcpy(RAM,&RAM[0x10000],0xa000);
+	/* the ROMs are loaded at 0x00000-0xaffff, the copy is needed because the expanded windows overlap them */
+	memcpy(src, oki, 0xb0000);
+	for (bank = 0; bank < 8; ++bank) {
+		memcpy(oki + bank * 0x40000, src, 0x30000);
+		memcpy(oki + bank * 0x40000 + 0x30000, src + 0x30000 + bank * 0x10000, 0x10000);
+	}
+	free(src);
 }
 
 
@@ -1143,7 +1180,21 @@ static MACHINE_DRIVER_START( mwalkbl )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(mwalkbl_readmem,mwalkbl_writemem)
 
+	MDRV_CPU_REPLACE("sound", Z80, 4000000)
+	MDRV_CPU_PROGRAM_MAP(mwalkbl_sound_readmem,mwalkbl_sound_writemem)
+	MDRV_CPU_IO_MAP(0,0)
+
 	MDRV_MACHINE_RESET(mwalkbl)
+
+	/* 1 OKI M6295 instead of original sound hardware */
+	MDRV_SOUND_REMOVE("3438.0")
+	MDRV_SOUND_REMOVE("3438.1")
+	MDRV_SOUND_REMOVE("5c68")
+
+	MDRV_SOUND_ADD(OKIM6295, 1000000/132)
+	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
 
@@ -1349,20 +1400,35 @@ ROM_START( mwalkbl )
 	ROM_LOAD( "mpr13218.b3", 0x80000, 0x40000, CRC(56d3393c) SHA1(50a2d065060692c9ecaa56046a781cb21d93e554) )
 
 	ROM_REGION( 0x200000, REGION_GFX2, 0 ) /* sprites */
-	ROM_LOAD16_BYTE( "mpr13224.b11", 0x000001, 0x40000, CRC(c59f107b) SHA1(10fa60fca6e34eda277c483bb1c0e81bb88c8a47) )
-	ROM_LOAD16_BYTE( "mpr13231.a11", 0x000000, 0x40000, CRC(a5e96346) SHA1(a854f4dd5dc16975373255110fdb8ab3d121b1af) )
-	ROM_LOAD16_BYTE( "mpr13223.b10", 0x080001, 0x40000, CRC(364f60ff) SHA1(9ac887ec0b2e32b504b7c6a5f3bb1ce3fe41a15a) )
-	ROM_LOAD16_BYTE( "mpr13230.a10", 0x080000, 0x40000, CRC(9550091f) SHA1(bb6e898f7b540e130fd338c10f74609a7604cef4) )
-	ROM_LOAD16_BYTE( "mpr13222.b9",  0x100001, 0x40000, CRC(523df3ed) SHA1(2e496125e75decd674c3a08404fbdb53791a965d) )
-	ROM_LOAD16_BYTE( "mpr13229.a9",  0x100000, 0x40000, CRC(f40dc45d) SHA1(e9468cef428f52ecdf6837c6d9a9fea934e7676c) )
-	ROM_LOAD16_BYTE( "epr13221.b8",  0x180001, 0x40000, CRC(9ae7546a) SHA1(5413b0131881b0b32bac8de51da9a299835014bb) )
-	ROM_LOAD16_BYTE( "epr13228.a8",  0x180000, 0x40000, CRC(de3786be) SHA1(2279bb390aa3efab9aeee0a643e5cb6a4f5933b6) )
+	ROM_LOAD16_BYTE( "mwb22obj.bin", 0x000001, 0x20000, CRC(57f533d9) SHA1(9cb4412974a86ee2f472cbdad9acf1f9d83489a6) )
+	ROM_LOAD16_BYTE( "mwb29obj.bin", 0x000000, 0x20000, CRC(54988614) SHA1(40c7dc8a5df48412c6d97f330c47cad6a3150542) )
+	ROM_LOAD16_BYTE( "mwb20obj.bin", 0x080001, 0x20000, CRC(542d217a) SHA1(153c32a263d6df5254ce1a5f8c72a1803e430899) )
+	ROM_LOAD16_BYTE( "mwb27obj.bin", 0x080000, 0x20000, CRC(f249363a) SHA1(ae52ceb67eb943fc6da9a0819a5bbd8fdddfda4b) )
+	ROM_LOAD16_BYTE( "mwb18obj.bin",  0x100001, 0x20000, CRC(78d7410d) SHA1(d4b18fa62252960b5d1fdcc2b61fb535b6821101) )
+	ROM_LOAD16_BYTE( "mwb25obj.bin",  0x100000, 0x20000, CRC(a8f8190f) SHA1(be9d4c61cf3f09c20354fd7a1841ae0beac4639d) )
+	ROM_LOAD16_BYTE( "mwb16obj.bin",  0x180001, 0x20000, CRC(160611d3) SHA1(c091b197635e8d35c8b605189597e5f9749ed7fb) )
+	ROM_LOAD16_BYTE( "mwb23obj.bin",  0x180000, 0x20000, CRC(786f9f76) SHA1(19adc8731625ca0b53fff85cc2f9c6118ad61cf2) )
+	ROM_LOAD16_BYTE( "mwb31obj.bin", 0x040001, 0x20000, CRC(9cf9f268) SHA1(85c6e62c4d7d2f8e6222986c049ae752f4338da8) )
+	ROM_LOAD16_BYTE( "mwb30obj.bin", 0x040000, 0x20000, CRC(1a819d08) SHA1(cf12f3f1c964232d57d02578bf96a7e1e9438768) )
+	ROM_LOAD16_BYTE( "mwb21obj.bin", 0x0c0001, 0x20000, CRC(bc0f0a21) SHA1(c5d28de33f520f91b15df645d28072b1b6f638a5) )
+	ROM_LOAD16_BYTE( "mwb28obj.bin", 0x0c0000, 0x20000, CRC(12dc375b) SHA1(7958120eb6c9c5a1b8bd6ad8a8119189eab8d851) )
+	ROM_LOAD16_BYTE( "mwb19obj.bin",  0x140001, 0x20000, CRC(4e91d106) SHA1(a137f8a46d55e4f17165a2a5cb625e77132ca773) )
+	ROM_LOAD16_BYTE( "mwb26obj.bin",  0x140000, 0x20000, CRC(660d43b2) SHA1(eb4cd62642b63d0120fda6598bdc7f39c4b7a8ea) )
+	ROM_LOAD16_BYTE( "mwb17obj.bin",  0x1c0001, 0x20000, CRC(97353bad) SHA1(ea830478c96237a95382367bf60c765f4f6bb67e) )
+	ROM_LOAD16_BYTE( "mwb24obj.bin",  0x1c0000, 0x20000, CRC(a0ec7855) SHA1(f4e69eccfc3f93bd1531c4674afb1eade6ddc08c) )
 
-	ROM_REGION( 0x100000, REGION_CPU2, 0 ) /* sound CPU */
-	ROM_LOAD( "epr13225.a4", 0x10000, 0x20000, CRC(56c2e82b) SHA1(d5755a1bb6e889d274dc60e883d4d65f12fdc877) )
-	ROM_LOAD( "mpr13219.b4", 0x30000, 0x40000, CRC(19e2061f) SHA1(2dcf1718a43dab4da53b4f67722664e70ddd2169) )
-	ROM_LOAD( "mpr13220.b5", 0x70000, 0x40000, CRC(58d4d9ce) SHA1(725e73a656845b02702ef131b4c0aa2a73cdd02e) )
-	ROM_LOAD( "mpr13249.b6", 0xb0000, 0x40000, CRC(623edc5d) SHA1(c32d9f818d40f311877fbe6532d9e95b6045c3c4) )
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* new z80 program */
+	ROM_LOAD( "mwb5snd.bin", 0x00000, 0x08000, CRC(f8f9817e) SHA1(e23595891cee84c5bce15021ce0643acb4520da9) )
+	ROM_CONTINUE(0x0000, 0x8000) /* first half is empty */
+
+	ROM_REGION( 0x200000, REGION_SOUND1, 0 ) /* 6295 samples, expanded to 8 banks of 256K at init */
+	ROM_LOAD( "mwb10snd.bin", 0x00000, 0x20000, CRC(5325c4e6) SHA1(d6e3e6a34f5b8a63eece877dc8fe03f534f74cff) ) /* sample table in here */
+	ROM_LOAD( "mwb11snd.bin", 0x20000, 0x10000, CRC(6f2b6250) SHA1(de3b0a553a195ef9b120b768a98628837f0d0a2d) ) /* sound effects */
+	/* BGM (banked 0x30000-0x3ffff) */
+	ROM_LOAD( "mwb12snd.bin", 0x30000, 0x20000, CRC(239a4c59) SHA1(323ded2fe7c50f400c21332b1adefe2df7ba7fad) )
+	ROM_LOAD( "mwb13snd.bin", 0x50000, 0x20000, CRC(9af67cc4) SHA1(bc9fbbea63b0c15c0f47e12c83a5aba35c6897c5) )
+	ROM_LOAD( "mwb14snd.bin", 0x70000, 0x20000, CRC(9d8f84ad) SHA1(1e1e645dcf974edb58adc58f0ead9041bb0af0a7) )
+	ROM_LOAD( "mwb15snd.bin", 0x90000, 0x20000, CRC(05d5abcb) SHA1(c8ac197a655c8f8fa0f4a38cbc4b7adbf256cd48) )
 ROM_END
 
 

@@ -347,35 +347,36 @@ ROM_END
 
 ROM_START( shisen )
 	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k+128k for main CPU */
-	ROM_LOAD( "a-27-a.rom",   0x00000, 0x20000, CRC(de2ecf05) SHA1(7256c5587f92db10a52c43001e3236f3be3df5df) )
+	ROM_LOAD( "sis_a-27-d.ic27",   0x00000, 0x20000, CRC(feaf8b13) SHA1(7d98fdda42aa203073679e5e441e835350a2342b) )
 	ROM_RELOAD(               0x10000, 0x20000 )
 
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for the audio CPU */
 	ROM_LOAD( "sis_a-22-.ic22", 0x00000, 0x10000, CRC(51b0a26c) SHA1(af2482cfe8d395848c8e1bf07bf1049ffc6ee69b) )
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "ic08.04",      0x00000, 0x10000, CRC(1c0e221c) SHA1(87561f7dabf25309be784e797ac237aa3956ea1c) )
-	ROM_LOAD( "ic09.05",      0x10000, 0x10000, CRC(8a7d8284) SHA1(56b5d352b506c5bfab24102b11c877dd28c8ad36) )
-	ROM_LOAD( "ic12.08",      0x20000, 0x10000, CRC(48e1d043) SHA1(4fbd409aff593c0b27fc58c218a470adf48ee0b7) )
-	ROM_LOAD( "ic13.09",      0x30000, 0x10000, CRC(3feff3f2) SHA1(2e87e4fb158379486de5d13feff5bf1965690e14) )
-	ROM_LOAD( "ic14.10",      0x40000, 0x10000, CRC(b76a517d) SHA1(6dcab31ecc127c2fdc6912802cddfa62161d83a2) )
-	ROM_LOAD( "ic15.11",      0x50000, 0x10000, CRC(8ff5ee7a) SHA1(c8f4d374a43fcc818378c4e73af2c03238a93ad0) )
-	ROM_LOAD( "ic16.12",      0x60000, 0x10000, CRC(64e5d837) SHA1(030f9704dfdb06cd3ac583b857ce9239e1409f60) )
-	ROM_LOAD( "ic17.13",      0x70000, 0x10000, CRC(02c1b2c4) SHA1(6e4fe801189766559859eb0d628f3ae65c05ad16) )
-	ROM_LOAD( "ic18.14",      0x80000, 0x10000, CRC(f5a8370e) SHA1(b270af116ee15b5de048fc218215bf91a2ce6b46) )
-	ROM_LOAD( "ic19.15",      0x90000, 0x10000, CRC(7a9b7671) SHA1(ddb9b412b494f2f259c56a163e5511353cf4ebb5) )
-	ROM_LOAD( "ic20.16",      0xa0000, 0x10000, CRC(7fb396ad) SHA1(b245bb9a6a4c1ec518906c59c3a3da5e412369ab) )
-	ROM_LOAD( "ic21.17",      0xb0000, 0x10000, CRC(fb83c652) SHA1(3d124e5c751732e8055bbb7b6853b6e64435a85d) )
-	ROM_LOAD( "ic22.18",      0xc0000, 0x10000, CRC(d8b689e9) SHA1(14db7ba2246f12db9b6b5b4dcb4a648e4a65ace4) )
-	ROM_LOAD( "ic23.19",      0xd0000, 0x10000, CRC(e6611947) SHA1(9267dad097b318174706d51fb94d613208b04f60) )
-	ROM_LOAD( "ic10.06",      0xe0000, 0x10000, CRC(473b349a) SHA1(9f5d08e07c8175bc7ec3854499177af2c398bd76) )
-	ROM_LOAD( "ic11.07",      0xf0000, 0x10000, CRC(d9a60285) SHA1(f8ef211e022e9c8ea25f6d8fb16266867656a591) )
+	ROM_LOAD( "c2l.ic51", 0x000000, 0x40000, CRC(e19276a9) SHA1(6350f61225e9b1bdb60554807553d08eb3b3d626) ) /* NEC D23C2001C mask ROM */
+	ROM_LOAD( "c2h.ic50", 0x040000, 0x40000, CRC(e1dc099e) SHA1(3089b51150e13486eb4f233e598a7cc75d97375a) ) /* NEC D23C2001C mask ROM */
+	ROM_LOAD( "c0l.ic53", 0x080000, 0x80000, CRC(10fde9fb) SHA1(6d69ddbe3e90679a9b6f70c030a7d7e7db8c03ca) ) /* Toshiba TC534000P mask ROM */
 
 	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* samples */
-	ROM_LOAD( "ic02.02",      0x00000, 0x10000, CRC(92f0093d) SHA1(530b924aa991283045577d03524dfc7eacf1be49) )
-	ROM_LOAD( "ic03.03",      0x10000, 0x10000, CRC(116a049c) SHA1(656c0d1d7f945c5f5637892721a58421b682fd01) )
-	ROM_LOAD( "ic04.04",      0x20000, 0x10000, CRC(6840692b) SHA1(f6f7b063ecf7206e172843515be38376f8845b42) )
-	ROM_LOAD( "ic05.05",      0x30000, 0x10000, CRC(92ffe22a) SHA1(19dcaf6e25bb7498d4ab19fa0a63f3326b9bff8f) )
+	ROM_LOAD( "sd.ic14", 0x00000, 0x40000, CRC(80448f72) SHA1(99cd7160e9bf1f6f99b2ed8fe3900c5ac24f3acc) ) /* NEC D23C2001C mask ROM */
+ROM_END
+
+ROM_START( shisena )
+	ROM_REGION( 0x30000, REGION_CPU1, 0 )	/* 64k+128k for main CPU */
+	ROM_LOAD( "sis_a-27-a.ic27",   0x00000, 0x20000, CRC(de2ecf05) SHA1(7256c5587f92db10a52c43001e3236f3be3df5df) )
+	ROM_RELOAD(               0x10000, 0x20000 )
+
+	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for the audio CPU */
+	ROM_LOAD( "sis_a-22-.ic22", 0x00000, 0x10000, CRC(51b0a26c) SHA1(af2482cfe8d395848c8e1bf07bf1049ffc6ee69b) )
+
+	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "c2l.ic51", 0x000000, 0x40000, CRC(e19276a9) SHA1(6350f61225e9b1bdb60554807553d08eb3b3d626) ) /* NEC D23C2001C mask ROM */
+	ROM_LOAD( "c2h.ic50", 0x040000, 0x40000, CRC(e1dc099e) SHA1(3089b51150e13486eb4f233e598a7cc75d97375a) ) /* NEC D23C2001C mask ROM */
+	ROM_LOAD( "c0l.ic53", 0x080000, 0x80000, CRC(10fde9fb) SHA1(6d69ddbe3e90679a9b6f70c030a7d7e7db8c03ca) ) /* Toshiba TC534000P mask ROM */
+
+	ROM_REGION( 0x40000, REGION_SOUND1, 0 )	/* samples */
+	ROM_LOAD( "sd.ic14", 0x00000, 0x40000, CRC(80448f72) SHA1(99cd7160e9bf1f6f99b2ed8fe3900c5ac24f3acc) ) /* NEC D23C2001C mask ROM */
 ROM_END
 
 ROM_START( matchit )
@@ -430,4 +431,5 @@ GAME( 1989, matchit,  0,        shisen, shisen, 0, ROT0, "Tamtex", "Match It", 0
 GAME( 1989, matchitb, matchit,  shisen, shisen, 0, ROT0, "bootleg", "Match It (bootleg)", 0 )
 GAME( 1989, sichuan2, matchit,  shisen, shisen, 0, ROT0, "bootleg", "Sichuan II (bootleg, set 1)", 0 )
 GAME( 1989, sichuan2a, matchit,  shisen, shisen, 0, ROT0, "bootleg", "Sichuan II (bootleg, set 2)", 0 )
-GAME( 1989, shisen,   matchit,  shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan)", 0 )
+GAME( 1989, shisen,   matchit,  shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan, set 1)", 0 )
+GAME( 1989, shisena,  matchit,  shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan, set 2)", 0 )

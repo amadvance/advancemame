@@ -6,8 +6,6 @@
  * driver by Nicola Salmoria
  *
  * TODO:
- * - I think storming is supposed to be a bootleg without mcu, so I should verify
- *   if it works with the mcu not hooked up.
  * - Wrong sprite/tilemap priority. Sprites can appear above and below the middle
  *   layer, it's not clear how this is selected since there are no free attribute
  *   bits.
@@ -34,7 +32,6 @@ VIDEO_UPDATE( lsasquad );
 VIDEO_UPDATE( daikaiju );
 
 /* in machine/lsasquad.c */
-extern int lsasquad_invertcoin;
 WRITE8_HANDLER( lsasquad_sh_nmi_disable_w );
 WRITE8_HANDLER( lsasquad_sh_nmi_enable_w );
 WRITE8_HANDLER( lsasquad_sound_command_w );
@@ -101,6 +98,38 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xea00, 0xea00) AM_WRITE(lsasquad_bankswitch_w)
 	AM_RANGE(0xec00, 0xec00) AM_WRITE(lsasquad_sound_command_w)
 	AM_RANGE(0xee00, 0xee00) AM_WRITE(lsasquad_mcu_w)
+ADDRESS_MAP_END
+
+/* storming is a bootleg without the 68705, coins are read directly and are active low */
+static READ8_HANDLER( storming_coin_r )
+{
+	return input_port_3_r(0) ^ 0xff;
+}
+
+static ADDRESS_MAP_START( storming_readmem, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
+	AM_RANGE(0x8000, 0x9fff) AM_READ(MRA8_BANK1)
+	AM_RANGE(0xa000, 0xe5ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0xe800, 0xe800) AM_READ(input_port_0_r)	/* DSWA */
+	AM_RANGE(0xe801, 0xe801) AM_READ(input_port_1_r)	/* DSWB */
+	AM_RANGE(0xe802, 0xe802) AM_READ(input_port_2_r)	/* DSWC */
+	AM_RANGE(0xe803, 0xe803) AM_READ(storming_coin_r)	/* COIN */
+	AM_RANGE(0xe804, 0xe804) AM_READ(input_port_4_r)	/* IN0 */
+	AM_RANGE(0xe805, 0xe805) AM_READ(input_port_5_r)	/* IN1 */
+	AM_RANGE(0xe806, 0xe806) AM_READ(input_port_6_r)	/* START */
+	AM_RANGE(0xe807, 0xe807) AM_READ(input_port_7_r)	/* SERVICE/TILT */
+	AM_RANGE(0xec00, 0xec00) AM_READ(lsasquad_sound_result_r)
+	AM_RANGE(0xec01, 0xec01) AM_READ(lsasquad_sound_status_r)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( storming_writemem, ADDRESS_SPACE_PROGRAM, 8 )
+	AM_RANGE(0x0000, 0x9fff) AM_WRITE(MWA8_ROM)
+	AM_RANGE(0xa000, 0xbfff) AM_WRITE(MWA8_RAM)	/* SRAM */
+	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM) AM_BASE(&videoram) AM_SIZE(&videoram_size)	/* SCREEN RAM */
+	AM_RANGE(0xe000, 0xe3ff) AM_WRITE(MWA8_RAM) AM_BASE(&lsasquad_scrollram)	/* SCROLL RAM */
+	AM_RANGE(0xe400, 0xe5ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)	/* OBJECT RAM */
+	AM_RANGE(0xea00, 0xea00) AM_WRITE(lsasquad_bankswitch_w)
+	AM_RANGE(0xec00, 0xec00) AM_WRITE(lsasquad_sound_command_w)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -466,7 +495,7 @@ static struct YM2203interface ym2203_interface =
 static MACHINE_DRIVER_START( lsasquad )
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(Z80, 6000000)	/* 6 MHz? */
+	MDRV_CPU_ADD_TAG("main", Z80, 6000000)	/* 6 MHz? */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
@@ -474,7 +503,7 @@ static MACHINE_DRIVER_START( lsasquad )
 	/* audio CPU */	/* 4 MHz? */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 								/* IRQs are triggered by the YM2203 */
-	MDRV_CPU_ADD(M68705,4000000/2)	/* ? */
+	MDRV_CPU_ADD_TAG("mcu", M68705,4000000/2)	/* ? */
 	MDRV_CPU_PROGRAM_MAP(m68705_readmem,m68705_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -505,6 +534,15 @@ static MACHINE_DRIVER_START( lsasquad )
 	MDRV_SOUND_ROUTE(1, "mono", 0.20)
 	MDRV_SOUND_ROUTE(2, "mono", 0.20)
 	MDRV_SOUND_ROUTE(3, "mono", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( storming )
+	MDRV_IMPORT_FROM(lsasquad)
+
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(storming_readmem,storming_writemem)
+
+	MDRV_CPU_REMOVE("mcu")
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( daikaiju )
@@ -594,9 +632,6 @@ ROM_START( storming )
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* 64k for the second CPU */
 	ROM_LOAD( "a64-04.44",    0x0000, 0x8000, CRC(c238406a) SHA1(bb8f9d952c4568edb375328a1f9f6681a1bb5907) )
 
-	ROM_REGION( 0x0800, REGION_CPU3, 0 )	/* 2k for the microcontroller */
-	ROM_LOAD( "a64-05.35",    0x0000, 0x0800, CRC(572677b9) SHA1(e098d5d842bcc81221ba56652a7019505d8be082) )
-
 	ROM_REGION( 0x20000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT )
 	ROM_LOAD( "a64-10.27",    0x00000, 0x8000, CRC(bb4f1b37) SHA1(ce8dc962a3d04a624e36b57dc678e7ca7726ba1d) )
 	ROM_LOAD( "stpartyj.009", 0x08000, 0x8000, CRC(8ee2443b) SHA1(855d8189efcfc796daa6b36f86d2872cc48adfde) )
@@ -660,14 +695,10 @@ static void init_common(void)
 	memcpy(&ROM[0x08000], &ROM[0x10000], 0x2000);
 }
 
-/**
- * Coin inputs are inverted in storming
- */
-static DRIVER_INIT( lsasquad ) { lsasquad_invertcoin = 0x00; init_common(); }
-static DRIVER_INIT( storming ) { lsasquad_invertcoin = 0x0c; init_common(); }
+static DRIVER_INIT( lsasquad ) { init_common(); }
 static DRIVER_INIT( daikaiju ) { init_common(); }
 
 
 GAME( 1986, lsasquad, 0,        lsasquad, lsasquad, lsasquad, ROT270, "Taito", "Land Sea Air Squad / Riku Kai Kuu Saizensen", GAME_IMPERFECT_GRAPHICS )
-GAME( 1986, storming, lsasquad, lsasquad, lsasquad, storming, ROT270, "Taito", "Storming Party / Riku Kai Kuu Saizensen", GAME_IMPERFECT_GRAPHICS )
+GAME( 1986, storming, lsasquad, storming, lsasquad, lsasquad, ROT270, "bootleg", "Storming Party / Riku Kai Kuu Saizensen (set 1)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1986, daikaiju, 0,	daikaiju, daikaiju, daikaiju, ROT270, "Taito", "Daikaiju no Gyakushu", GAME_IMPERFECT_GRAPHICS )
