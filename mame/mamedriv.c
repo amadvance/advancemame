@@ -4666,7 +4666,7 @@ const game_driver * const drivers[] =
 	DRIVER( actfancr1 )	/* (c) 1989 Data East Corporation (World) */
 	DRIVER( actfancrj )	/* (c) 1989 Data East Corporation (Japan) */
 	DRIVER( triothep )	/* (c) 1989 Data East Corporation (World) */
-	DRIVER( triothej )	/* (c) 1989 Data East Corporation (Japan) */
+	DRIVER( triothepj )	/* (c) 1989 Data East Corporation (Japan) */
 
 	/* Data East 8-bit games */
 	DRIVER( lastmisn )	/* (c) 1986 Data East USA (US) */

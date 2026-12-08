@@ -186057,16 +186057,16 @@
 :trigon:00000020:92C88:000000F0:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot1]Next Code
 
 ; [ Trio The Punch - Never Forget Me... (Japan) ]
-:triothej:00000000:1F0049:0000001E:FFFFFFFF:Infinite Time
-:triothej:00000000:1F003D:0000000C:FFFFFFFF:Infinite Energy
-:triothej:00000000:1F0025:00000058:FFFFFFFF:Invincibility
-:triothej:00000000:1F0092:00000001:FFFFFFFF:Infinite Special
-:triothej:00000000:1F003F:0000000B:FFFFFFFF:Ninja Main Level 1
-:triothej:00000000:1F003F:0000000C:FFFFFFFF:Ninja Main Level 2
-:triothej:00000000:1F003F:0000000D:FFFFFFFF:Ninja Main Level 3
-:triothej:00000000:1F0040:00000003:FFFFFFFF:Fighter Sub Level 1
-:triothej:00000000:1F0040:00000004:FFFFFFFF:Fighter Sub Level 2
-:triothej:00000000:1F0040:00000005:FFFFFFFF:Fighter Sub Level 3
+:triothepj:00000000:1F0049:0000001E:FFFFFFFF:Infinite Time
+:triothepj:00000000:1F003D:0000000C:FFFFFFFF:Infinite Energy
+:triothepj:00000000:1F0025:00000058:FFFFFFFF:Invincibility
+:triothepj:00000000:1F0092:00000001:FFFFFFFF:Infinite Special
+:triothepj:00000000:1F003F:0000000B:FFFFFFFF:Ninja Main Level 1
+:triothepj:00000000:1F003F:0000000C:FFFFFFFF:Ninja Main Level 2
+:triothepj:00000000:1F003F:0000000D:FFFFFFFF:Ninja Main Level 3
+:triothepj:00000000:1F0040:00000003:FFFFFFFF:Fighter Sub Level 1
+:triothepj:00000000:1F0040:00000004:FFFFFFFF:Fighter Sub Level 2
+:triothepj:00000000:1F0040:00000005:FFFFFFFF:Fighter Sub Level 3
 
 ; [ Trio The Punch - Never Forget Me... (World) ]
 :triothep:00000000:1F0049:0000001E:FFFFFFFF:Infinite Time
@@ -204542,7 +204542,7 @@
 ;toutrun=toutrun2=toutrun3
 ;tp84=tp84a~tp84b
 ;trckydoca=trckydoc
-;triothej=triothep
+;triothepj=triothep
 ;triviabb=triviag2=triviasp=triviayp~=triviag1~=triviaes
 ;trog=trog4=trog3=trogpa4=trogpa6
 ;trojan=trojanj=trojanr
