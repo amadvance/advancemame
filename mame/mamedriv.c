@@ -6315,9 +6315,9 @@ const game_driver * const drivers[] =
 	DRIVER( jongbou2 )	/* (c) 1987 SNK */
 	DRIVER( paddlema )	/* Alpha-68K96I  'PM' (c) 1988 SNK */
 	DRIVER( timesold )	/* Alpha-68K96II 'BT' (c) 1987 SNK / Romstar */
-	DRIVER( timesol1 )	/* Alpha-68K96II 'BT' (c) 1987 */
+	DRIVER( timesold1 )	/* Alpha-68K96II 'BT' (c) 1987 */
 	DRIVER( btlfield )	/* Alpha-68K96II 'BT' (c) 1987 */
-	DRIVER( btlfildb )	/* bootleg */
+	DRIVER( btlfieldb )	/* bootleg */
 	DRIVER( skysoldr )	/* Alpha-68K96II 'SS' (c) 1988 SNK (Romstar with dip switch) */
 	DRIVER( goldmedl )	/* Alpha-68K96II 'GM' (c) 1988 SNK */
 	DRIVER( goldmedla )	/* Alpha-68K96II 'GM' (c) 1988 SNK */
