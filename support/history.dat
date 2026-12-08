@@ -37130,40 +37130,6 @@ Buttons : 5
 $end
 
 
-$info=chewing,
-$bio
-
-Chewing Gum (c) 19?? Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : Samples
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 60.61 Hz
-
-Palette colors : 98
-
-
-Players : 1
-
-Control : 2-way Joystick
-
-Buttons : 1
-
-$end
-
-
 $info=cheyenne,
 $bio
 
@@ -117729,40 +117695,6 @@ Players : 2
 Control : stick
 
 Buttons : 2
-
-$end
-
-
-$info=luctoday,
-$bio
-
-Lucky Today (c) 1980 Sigma Enterprises.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : Samples
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 60.61 Hz
-
-Palette colors : 98
-
-
-Players : 1
-
-Control : 2-way Joystick
-
-Buttons : 1
 
 $end
 

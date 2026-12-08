@@ -31165,21 +31165,6 @@
 :chelnovu:00000001:060189:00000006:FFFFFFFF:Go to last level next
 :chelnovu:00000000:0601C0:00000000:00000010:Rapid Fire:Turn it OFF on the name entry screen
 
-; [ Chewing Gum ]
-:chewing:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:chewing:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Cheyenne (version 1.0) ]
 :cheyenne:00000000:381C:00000083:FFFFFFFF:Infinite Lives PL1
 :cheyenne:00000000:3806:00000000:FFFFFFFF:No time between bullets PL1
@@ -96461,21 +96446,6 @@
 :luckywld:00010000:107157:00000030:FFFFFFFF:Infinite Time (2/2)
 :luckywld:00000000:100C0E:0000005F:FFFFFFFF:Infinite Damage
 :luckywld:00010000:100C0F:000000FF:FFFFFFFF:Infinite Damage (2/2)
-
-; [ Lucky Today ]
-:luctoday:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:luctoday:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Lunar Battle (prototype, earlier) ]
 :lunarba1:00000000:0043:00000006:FFFFFFFF:Infinite Lives PL1
@@ -202796,7 +202766,6 @@
 ; { Reason 11 } ; cardline  [ Card Line ]
 ; { Reason 11 } ; cbaj      [ Cool Boarders Arcade Jam ]
 ; { Reason 11 } ; champbwl  [ Championship Bowling ]
-; { Reason 11 } ; chewing   [ Chewing Gum ]
 ; { Reason 11 } ; colmns97  [ Columns '97 (JET 961209 V1.000) ]
 ; { Reason 11 } ; cookbib   [ Cookie & Bibi ]
 ; { Reason 11 } ; cookbib3  [ Cookie & Bibi 3 ]
@@ -202878,7 +202847,6 @@
 ; { Reason 11 } ; klondkp   [ KlonDike+ ]
 ; { Reason 11 } ; landmakrp  [ Land Maker (Ver 2.02O 1998/06/02) (Prototype) ]
 ; { Reason 11 } ; lottof2   [ Lotto Fun 2 ]
-; { Reason 11 } ; luctoday  [ Lucky Today ]
 ; { Reason 11 } ; luplup    [ Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128) ]
 ; { Reason 11 } ; luplup29  [ Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 2.9 / 990108) ]
 ; { Reason 11 } ; macea     [ Mace: The Dark Age (HDD 1.0a ]
