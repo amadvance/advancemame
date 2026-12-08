@@ -2068,7 +2068,7 @@ const game_driver * const drivers[] =
 	DRIVER( mjnquest )	/* C77 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( mjnquesb )	/* C77 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( footchmp )	/* C80 (c) 1990 Taito Corporation Japan (World) */
-	DRIVER( hthero )	/* C80 (c) 1990 Taito Corporation (Japan) */
+	DRIVER( htheroj )	/* C80 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( euroch92 )	/*     (c) 1992 Taito Corporation Japan (World) */
 	DRIVER( koshien )	/* C81 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( yuyugogo )	/* C83 (c) 1990 Taito Corporation (Japan) */
