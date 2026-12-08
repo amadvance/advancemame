@@ -1866,8 +1866,9 @@ const game_driver * const drivers[] =
 	DRIVER( drtopplu )	/* B19 (c) 1987 Taito Corporation (US) */
 	DRIVER( drtopplj )	/* B19 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( kageki )	/* B35 (c) 1988 Taito America Corporation + Romstar license (US) */
+	DRIVER( kagekiu )	/* B35 (c) 1988 Taito America Corporation + Romstar license (US) */
 	DRIVER( kagekij )	/* B35 (c) 1988 Taito Corporation (Japan) */
-	DRIVER( kagekia )	/* B35 (c) 1992 (hack?) */
+	DRIVER( kagekih )	/* B35 (c) 1992 (hack?) */
 	DRIVER( chukatai )	/* B44 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( chukatau )	/* B44 (c) 1988 Taito Corporation (US) */
 	DRIVER( chukataj )	/* B44 (c) 1988 Taito Corporation (Japan) */

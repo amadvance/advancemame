@@ -4993,6 +4993,83 @@
 :jumpcoast:00000000:C005:00000007:FFFFFFFF:Infinite Lives PL1
 :jumpcoast:00000000:C006:00000007:FFFFFFFF:Infinite Lives PL2
 
+; [ Kageki (World) ]
+:kageki:20800000:720B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode)
+:kageki:20810000:721F:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (2/6)
+:kageki:20810000:7233:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (3/6)
+:kageki:20810000:7247:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (4/6)
+:kageki:20810000:725B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (5/6)
+:kageki:20810000:7269:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (6/6)
+:kageki:00000000:E75C:00000000:FFFFFFFF:Infinite Player Energy
+:kageki:00000000:E7FC:00000000:FFFFFFFF:Infinite Enemy Energy
+:kageki:00000000:E03D:00000000:00000010:Rapid Fire - Single
+:kageki:00010000:E03D:00000000:00000020:Rapid Fire - Single (2/2)
+:kageki:00000000:E0C0:00000000:00000010:Rapid Fire - Dual PL1
+:kageki:00010000:E0C0:00000000:00000020:Rapid Fire - Dual PL1 (2/2)
+:kageki:00000000:E0C1:00000000:00000010:Rapid Fire - Dual PL2
+:kageki:00010000:E0C1:00000000:00000020:Rapid Fire - Dual PL2 (2/2)
+:kageki:60000000:0000:00000000:00000000:[These Drain cheats will NOT]
+:kageki:60000000:0000:00000000:00000000:[allow energy recovery!!    ]
+:kageki:00000001:E75C:00000080:FFFFFFFF:Drain all Player Energy Now!
+:kageki:00000001:E7FC:00000080:FFFFFFFF:Drain all Enemy Energy Now!
+:kageki:60000000:0000:00000000:00000000:[You MUST enable the Select ]
+:kageki:60000000:0000:00000000:00000000:[starting round cheat on the]
+:kageki:60000000:0000:00000000:00000000:[screen with the face pics! ]
+:kageki:00000301:E007:00000008:FFFFFFFF:Select starting round PL1
+:kageki:00000303:E007:00000008:FFFFFFFF:Select next round PL1
+:kageki:00000301:E00E:00000008:FFFFFFFF:Select starting round PL2
+:kageki:00000303:E00E:00000008:FFFFFFFF:Select next round PL2
+
+; [ Kageki (hack) ]
+:kagekih:20800000:71C7:000000C3:FFFFFFFF:Invincibility (VS CPU Mode)
+:kagekih:20810000:71DB:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (2/6)
+:kagekih:20810000:71EF:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (3/6)
+:kagekih:20810000:7203:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (4/6)
+:kagekih:20810000:7217:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (5/6)
+:kagekih:20810000:722B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (6/6)
+:kagekih:00000000:E75C:00000000:FFFFFFFF:Infinite Player Energy
+:kagekih:00000000:E7FC:00000000:FFFFFFFF:Infinite Enemy Energy
+:kagekih:00000000:E03D:00000000:00000010:Rapid Fire - Single
+:kagekih:00010000:E03D:00000000:00000020:Rapid Fire - Single (2/2)
+:kagekih:00000000:E0C0:00000000:00000010:Rapid Fire - Dual PL1
+:kagekih:00010000:E0C0:00000000:00000020:Rapid Fire - Dual PL1 (2/2)
+:kagekih:00000000:E0C1:00000000:00000010:Rapid Fire - Dual PL2
+:kagekih:00010000:E0C1:00000000:00000020:Rapid Fire - Dual PL2 (2/2)
+:kagekih:60000000:0000:00000000:00000000:[These Drain cheats will NOT]
+:kagekih:60000000:0000:00000000:00000000:[allow energy recovery!!    ]
+:kagekih:00000001:E75C:00000080:FFFFFFFF:Drain all Player Energy Now!
+:kagekih:00000001:E7FC:00000080:FFFFFFFF:Drain all Enemy Energy Now!
+:kagekih:60000000:0000:00000000:00000000:[You MUST enable the Select ]
+:kagekih:60000000:0000:00000000:00000000:[starting round cheat on the]
+:kagekih:60000000:0000:00000000:00000000:[screen with the face pics! ]
+:kagekih:00000301:E007:00000008:FFFFFFFF:Select starting round PL1
+:kagekih:00000303:E007:00000008:FFFFFFFF:Select next round PL1
+:kagekih:00000301:E00E:00000008:FFFFFFFF:Select starting round PL2
+:kagekih:00000303:E00E:00000008:FFFFFFFF:Select next round PL2
+
+; [ Kageki (Japan) ]
+:kagekij:20800000:719A:000000C3:FFFFFFFF:Invincibility
+:kagekij:20810000:71AE:000000C3:FFFFFFFF:Invincibility (2/6)
+:kagekij:20810000:71C2:000000C3:FFFFFFFF:Invincibility (3/6)
+:kagekij:20810000:71D6:000000C3:FFFFFFFF:Invincibility (4/6)
+:kagekij:20810000:71EA:000000C3:FFFFFFFF:Invincibility (5/6)
+:kagekij:20810000:71FE:000000C3:FFFFFFFF:Invincibility (6/6)
+:kagekij:00000000:E75C:00000000:FFFFFFFF:Infinite Player Energy
+:kagekij:00000000:E7FC:00000000:FFFFFFFF:Infinite Enemy Energy
+:kagekij:00000000:E03D:00000000:00000010:Rapid Fire
+:kagekij:00010000:E03D:00000000:00000020:Rapid Fire (2/2)
+:kagekij:60000000:0000:00000000:00000000:[These Drain cheats will NOT]
+:kagekij:60000000:0000:00000000:00000000:[allow energy recovery!!    ]
+:kagekij:00000001:E75C:00000080:FFFFFFFF:Drain all Player Energy Now!
+:kagekij:00000001:E7FC:00000080:FFFFFFFF:Drain all Enemy Energy Now!
+:kagekij:60000000:0000:00000000:00000000:[You MUST enable the Select ]
+:kagekij:60000000:0000:00000000:00000000:[starting round cheat on the]
+:kagekij:60000000:0000:00000000:00000000:[screen with the face pics! ]
+:kagekij:00000301:E007:00000008:FFFFFFFF:Select starting round PL1
+:kagekij:00000303:E007:00000008:FFFFFFFF:Select next round PL1
+:kagekij:00000301:E00E:00000008:FFFFFFFF:Select starting round PL2
+:kagekij:00000303:E00E:00000008:FFFFFFFF:Select next round PL2
+
 ; [ The Karate Tournament ]
 :karatour:00000000:FFC0AB:00000099:FFFFFFFF:Infinite Time
 :karatour:00000000:FFC0D6:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -66745,83 +66822,6 @@
 :kabukizj:21910000:3CAB:0000FFFF:FFFFFFFF:Invincibility (4/5)
 :kabukizj:21910000:41A8:0000FFFF:FFFFFFFF:Invincibility (5/5)
 :kabukizj:01000000:D040:00000010:00000010:Rapid Fire
-
-; [ Kageki (US) ]
-:kageki:20800000:720B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode)
-:kageki:20810000:721F:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (2/6)
-:kageki:20810000:7233:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (3/6)
-:kageki:20810000:7247:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (4/6)
-:kageki:20810000:725B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (5/6)
-:kageki:20810000:7269:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (6/6)
-:kageki:00000000:E75C:00000000:FFFFFFFF:Infinite Player Energy
-:kageki:00000000:E7FC:00000000:FFFFFFFF:Infinite Enemy Energy
-:kageki:00000000:E03D:00000000:00000010:Rapid Fire - Single
-:kageki:00010000:E03D:00000000:00000020:Rapid Fire - Single (2/2)
-:kageki:00000000:E0C0:00000000:00000010:Rapid Fire - Dual PL1
-:kageki:00010000:E0C0:00000000:00000020:Rapid Fire - Dual PL1 (2/2)
-:kageki:00000000:E0C1:00000000:00000010:Rapid Fire - Dual PL2
-:kageki:00010000:E0C1:00000000:00000020:Rapid Fire - Dual PL2 (2/2)
-:kageki:60000000:0000:00000000:00000000:[These Drain cheats will NOT]
-:kageki:60000000:0000:00000000:00000000:[allow energy recovery!!    ]
-:kageki:00000001:E75C:00000080:FFFFFFFF:Drain all Player Energy Now!
-:kageki:00000001:E7FC:00000080:FFFFFFFF:Drain all Enemy Energy Now!
-:kageki:60000000:0000:00000000:00000000:[You MUST enable the Select ]
-:kageki:60000000:0000:00000000:00000000:[starting round cheat on the]
-:kageki:60000000:0000:00000000:00000000:[screen with the face pics! ]
-:kageki:00000301:E007:00000008:FFFFFFFF:Select starting round PL1
-:kageki:00000303:E007:00000008:FFFFFFFF:Select next round PL1
-:kageki:00000301:E00E:00000008:FFFFFFFF:Select starting round PL2
-:kageki:00000303:E00E:00000008:FFFFFFFF:Select next round PL2
-
-; [ Kageki (World?, hack) ]
-:kagekia:20800000:71C7:000000C3:FFFFFFFF:Invincibility (VS CPU Mode)
-:kagekia:20810000:71DB:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (2/6)
-:kagekia:20810000:71EF:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (3/6)
-:kagekia:20810000:7203:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (4/6)
-:kagekia:20810000:7217:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (5/6)
-:kagekia:20810000:722B:000000C3:FFFFFFFF:Invincibility (VS CPU Mode) (6/6)
-:kagekia:00000000:E75C:00000000:FFFFFFFF:Infinite Player Energy
-:kagekia:00000000:E7FC:00000000:FFFFFFFF:Infinite Enemy Energy
-:kagekia:00000000:E03D:00000000:00000010:Rapid Fire - Single
-:kagekia:00010000:E03D:00000000:00000020:Rapid Fire - Single (2/2)
-:kagekia:00000000:E0C0:00000000:00000010:Rapid Fire - Dual PL1
-:kagekia:00010000:E0C0:00000000:00000020:Rapid Fire - Dual PL1 (2/2)
-:kagekia:00000000:E0C1:00000000:00000010:Rapid Fire - Dual PL2
-:kagekia:00010000:E0C1:00000000:00000020:Rapid Fire - Dual PL2 (2/2)
-:kagekia:60000000:0000:00000000:00000000:[These Drain cheats will NOT]
-:kagekia:60000000:0000:00000000:00000000:[allow energy recovery!!    ]
-:kagekia:00000001:E75C:00000080:FFFFFFFF:Drain all Player Energy Now!
-:kagekia:00000001:E7FC:00000080:FFFFFFFF:Drain all Enemy Energy Now!
-:kagekia:60000000:0000:00000000:00000000:[You MUST enable the Select ]
-:kagekia:60000000:0000:00000000:00000000:[starting round cheat on the]
-:kagekia:60000000:0000:00000000:00000000:[screen with the face pics! ]
-:kagekia:00000301:E007:00000008:FFFFFFFF:Select starting round PL1
-:kagekia:00000303:E007:00000008:FFFFFFFF:Select next round PL1
-:kagekia:00000301:E00E:00000008:FFFFFFFF:Select starting round PL2
-:kagekia:00000303:E00E:00000008:FFFFFFFF:Select next round PL2
-
-; [ Kageki (Japan) ]
-:kagekij:20800000:719A:000000C3:FFFFFFFF:Invincibility
-:kagekij:20810000:71AE:000000C3:FFFFFFFF:Invincibility (2/6)
-:kagekij:20810000:71C2:000000C3:FFFFFFFF:Invincibility (3/6)
-:kagekij:20810000:71D6:000000C3:FFFFFFFF:Invincibility (4/6)
-:kagekij:20810000:71EA:000000C3:FFFFFFFF:Invincibility (5/6)
-:kagekij:20810000:71FE:000000C3:FFFFFFFF:Invincibility (6/6)
-:kagekij:00000000:E75C:00000000:FFFFFFFF:Infinite Player Energy
-:kagekij:00000000:E7FC:00000000:FFFFFFFF:Infinite Enemy Energy
-:kagekij:00000000:E03D:00000000:00000010:Rapid Fire
-:kagekij:00010000:E03D:00000000:00000020:Rapid Fire (2/2)
-:kagekij:60000000:0000:00000000:00000000:[These Drain cheats will NOT]
-:kagekij:60000000:0000:00000000:00000000:[allow energy recovery!!    ]
-:kagekij:00000001:E75C:00000080:FFFFFFFF:Drain all Player Energy Now!
-:kagekij:00000001:E7FC:00000080:FFFFFFFF:Drain all Enemy Energy Now!
-:kagekij:60000000:0000:00000000:00000000:[You MUST enable the Select ]
-:kagekij:60000000:0000:00000000:00000000:[starting round cheat on the]
-:kagekij:60000000:0000:00000000:00000000:[screen with the face pics! ]
-:kagekij:00000301:E007:00000008:FFFFFFFF:Select starting round PL1
-:kagekij:00000303:E007:00000008:FFFFFFFF:Select next round PL1
-:kagekij:00000301:E00E:00000008:FFFFFFFF:Select starting round PL2
-:kagekij:00000303:E00E:00000008:FFFFFFFF:Select next round PL2
 
 ; [ Mahjong Kaguyahime [BET] (Japan 880521) ]
 :kaguya:00100000:F842:0000270F:FFFFFFFF:Infinite Credits
@@ -204038,7 +204038,7 @@
 ;jungler=junglers
 ;junofrst=junofstg
 ;kabukiz=kabukizj
-;kageki=kagekia=kagekij
+;kageki=kagekiu=kagekih=kagekij
 ;kaguya~=(kaguya2=kaguya2f)~(otatidai=psailor2) (kaguya has character cheat)
 ;kamikcab=yellowcb
 ;kangaroa=kangarob=kangaroo
