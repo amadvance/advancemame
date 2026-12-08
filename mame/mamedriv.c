@@ -1476,7 +1476,7 @@ const game_driver * const drivers[] =
 	DRIVER( ldruna )	/* (c) 1984 licensed from Broderbund */
 	DRIVER( ldrun2 )	/* (c) 1984 licensed from Broderbund */
 	DRIVER( ldrun3 )	/* (c) 1985 licensed from Broderbund */
-	DRIVER( ldrun3jp )	/* (c) 1985 licensed from Broderbund */
+	DRIVER( ldrun3j )	/* (c) 1985 licensed from Broderbund */
 	DRIVER( ldrun4 )	/* (c) 1986 licensed from Broderbund */
 	DRIVER( lotlot )	/* (c) 1985 licensed from Tokuma Shoten */
 	DRIVER( kidniki )	/* (c) 1986 + Data East USA license */
