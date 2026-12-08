@@ -7772,6 +7772,54 @@
 :newpuckx:00000000:4DAA:00000001:FFFFFFFF:Orange always blue
 :newpuckx:00000000:4DA5:00000000:FFFFFFFF:Ghosts Always Edible (No Pts)
 
+; [ Nibbler (rev 9, set 1) ]
+:nibbler:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
+:nibbler:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
+:nibbler:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
+:nibbler:60000000:0000:00000000:00000000:[during play and you must   ]
+:nibbler:60000000:0000:00000000:00000000:[disable Invincibility with ]
+:nibbler:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
+:nibbler:00000000:00FC:00000000:FFFFFFFF:Invincibility
+:nibbler:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
+:nibbler:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
+:nibbler:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
+
+; [ Nibbler (set 2) ]
+:nibblera:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
+:nibblera:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
+:nibblera:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
+:nibblera:60000000:0000:00000000:00000000:[during play and you must   ]
+:nibblera:60000000:0000:00000000:00000000:[disable Invincibility with ]
+:nibblera:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
+:nibblera:00000000:00FC:00000000:FFFFFFFF:Invincibility
+:nibblera:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
+:nibblera:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
+:nibblera:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
+
+; [ Nibbler (set 3) ]
+:nibblerb:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
+:nibblerb:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
+:nibblerb:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
+:nibblerb:60000000:0000:00000000:00000000:[during play and you must   ]
+:nibblerb:60000000:0000:00000000:00000000:[disable Invincibility with ]
+:nibblerb:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
+:nibblerb:00000000:00FC:00000000:FFFFFFFF:Invincibility
+:nibblerb:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
+:nibblerb:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
+:nibblerb:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
+
+; [ Nibbler (Olympia) ]
+:nibblero:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
+:nibblero:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
+:nibblero:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
+:nibblero:60000000:0000:00000000:00000000:[during play and you must   ]
+:nibblero:60000000:0000:00000000:00000000:[disable Invincibility with ]
+:nibblero:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
+:nibblero:00000000:00FC:00000000:FFFFFFFF:Invincibility
+:nibblero:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
+:nibblero:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
+:nibblero:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
+
 ; [ Off Road Challenge (v1.63) ]
 :offroadc:00000000:00744AC:00000000:FFFFFFFF:Infinite Time
 :offroadc:00010000:00744A8:00000000:FFFFFFFF:Infinite Time (2/2)
@@ -126409,54 +126457,6 @@
 :nhidctch:00000000:4001B6DF:00000008:FFFFFFFF:Infinite Lives PL1
 :nhidctch:00000000:4001B6E3:00000008:FFFFFFFF:Infinite Lives PL2
 
-; [ Nibbler (set 1) ]
-:nibbler:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
-:nibbler:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
-:nibbler:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
-:nibbler:60000000:0000:00000000:00000000:[during play and you must   ]
-:nibbler:60000000:0000:00000000:00000000:[disable Invincibility with ]
-:nibbler:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
-:nibbler:00000000:00FC:00000000:FFFFFFFF:Invincibility
-:nibbler:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
-:nibbler:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
-:nibbler:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
-
-; [ Nibbler (set 2) ]
-:nibblera:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
-:nibblera:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
-:nibblera:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
-:nibblera:60000000:0000:00000000:00000000:[during play and you must   ]
-:nibblera:60000000:0000:00000000:00000000:[disable Invincibility with ]
-:nibblera:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
-:nibblera:00000000:00FC:00000000:FFFFFFFF:Invincibility
-:nibblera:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
-:nibblera:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
-:nibblera:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
-
-; [ Nibbler (set 3) ]
-:nibblerb:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
-:nibblerb:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
-:nibblerb:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
-:nibblerb:60000000:0000:00000000:00000000:[during play and you must   ]
-:nibblerb:60000000:0000:00000000:00000000:[disable Invincibility with ]
-:nibblerb:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
-:nibblerb:00000000:00FC:00000000:FFFFFFFF:Invincibility
-:nibblerb:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
-:nibblerb:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
-:nibblerb:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
-
-; [ Nibbler (Olympia) ]
-:nibblero:00000000:00A3:00000063:FFFFFFFF:Infinite Time:Turn OFF at the end of the round
-:nibblero:00000001:00BA:00000000:FFFFFFFF:Finish this Round Now!
-:nibblero:60000000:0000:00000000:00000000:[Only enable Invincibility  ]
-:nibblero:60000000:0000:00000000:00000000:[during play and you must   ]
-:nibblero:60000000:0000:00000000:00000000:[disable Invincibility with ]
-:nibblero:60000000:0000:00000000:00000000:[F6 to finish each level.   ]
-:nibblero:00000000:00FC:00000000:FFFFFFFF:Invincibility
-:nibblero:00000000:00BB:00000000:FFFFFFFF:Snake STAYS Short
-:nibblero:00000000:00B0:00000032:FFFFFFFF:Infinite Lives PL1
-:nibblero:00000000:00B1:00000032:FFFFFFFF:Infinite Lives PL2
-
 ; [ Night Love (Japan 860705) ]
 :nightlov:00300000:F252:3F3F3F3F:FFFFFFFF:Infinite Credits
 :nightlov:00300001:F252:00000000:FFFFFFFF:Clear Credits Now!
@@ -204232,7 +204232,7 @@
 ;nemo=nemoj
 ;neocup98=ssideki3
 ;news=newsa
-;nibbler=nibblera=nibblerb=nibblero
+;nibbler=nibblerp=nibblera=nibblerb=nibblero
 ;ninja=nprinces=nprincesb=nprinceso=nprincesu=seganinj=seganinju
 ;ninjak2a=rdaction~(ninjak2b=ninjakd2)~(ninjakun [THIS GAME MISSING CHEATS!])
 ;ninjak=ninjakj=ninjaku
