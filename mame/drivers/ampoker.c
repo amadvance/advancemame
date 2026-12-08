@@ -310,7 +310,7 @@ static MACHINE_DRIVER_START( ampoker2 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-ROM_START( ampoker2 )
+ROM_START( ampkr2b3 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "ampoker.u6", 0x0000, 0x10000, CRC(d7b055bd) SHA1(f5231d2ec80f740eabedaba07547ccbb977accc1) )
 
@@ -321,7 +321,7 @@ ROM_START( ampoker2 )
 	ROM_LOAD( "82s147an.u48", 0x0000, 0x0200, NO_DUMP )
 ROM_END
 
-ROM_START( ampokr2a )
+ROM_START( ampkr2b2 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "rom9.u6", 0x0000, 0x10000, CRC(820a491d) SHA1(36654aacac010e7c086dd18d4e0ca5d959b9044f) )
 
@@ -332,7 +332,7 @@ ROM_START( ampokr2a )
 	ROM_LOAD( "82s147an.u48", 0x0000, 0x0200, NO_DUMP )
 ROM_END
 
-ROM_START( ampokr2b )
+ROM_START( ampoker2 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )
 	ROM_LOAD( "poker9.003", 0x4000, 0x8000, CRC(a31221fc) SHA1(4a8bdd8ce8d5bff7e7cfc4ae91e27c1d366dc54d) )
 	ROM_COPY( REGION_CPU1, 0x8000, 0x0000, 0x4000 ) /* poker9.003 contains the 16K halves swapped around */
@@ -342,7 +342,7 @@ ROM_START( ampokr2b )
 	ROM_LOAD( "poker9.028", 0x0000, 0x4000, CRC(65bccb40) SHA1(75f154a2aaf9f9be62e0e1dd8cbe630b9ea0145c) )
 ROM_END
 
-ROM_START( ampokr2c )
+ROM_START( pkrdewin )
 	ROM_REGION( 0x14000, REGION_CPU1, 0 )
 	ROM_LOAD( "poker7.001", 0x0000, 0x10000, CRC(eca16b9e) SHA1(5063d733721457ab3b08caafbe8d33b2cbe4f88b) )
 	ROM_COPY( REGION_CPU1, 0x4000, 0x0000, 0x4000 ) /* poker7.001 contains the 1st and 2nd 16K quarters swapped */
@@ -361,7 +361,7 @@ static DRIVER_INIT( ampoker2 )
 	ROM[0x139e] = 0x00;
 }
 
-GAME( 198?, ampoker2, 0,        ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (set 1)", GAME_NOT_WORKING )
-GAME( 198?, ampokr2a, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (set 2)", GAME_NOT_WORKING )
-GAME( 198?, ampokr2b, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (set 3)", GAME_NOT_WORKING )
-GAME( 198?, ampokr2c, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (set 4)", GAME_NOT_WORKING )
+GAME( 198?, ampoker2, 0,        ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II", GAME_NOT_WORKING )
+GAME( 198?, ampkr2b3, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (bootleg, set 3)", GAME_NOT_WORKING )
+GAME( 198?, ampkr2b2, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (bootleg, set 2)", GAME_NOT_WORKING )
+GAME( 198?, pkrdewin, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "Poker De Win", GAME_NOT_WORKING )
