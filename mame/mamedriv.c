@@ -6288,8 +6288,8 @@ const game_driver * const drivers[] =
 	DRIVER( shougi )
 	DRIVER( shougi2 )
 	DRIVER( champbas )	/* (c) 1983 Sega */
-	DRIVER( champbbj )	/* (c) 1983 Alpha Denshi Co. */
-	DRIVER( champbja )	/* (c) 1983 Alpha Denshi Co. */
+	DRIVER( champbasj )	/* (c) 1983 Alpha Denshi Co. */
+	DRIVER( champbasja )	/* (c) 1983 Alpha Denshi Co. */
 	DRIVER( champbb2 )	/* (c) 1983 Sega */
 	DRIVER( champb2a )	/* (c) 1983 ? */
 	DRIVER( exctsccr )	/* (c) 1983 Alpha Denshi Co. */
