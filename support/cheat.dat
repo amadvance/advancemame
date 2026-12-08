@@ -31253,30 +31253,30 @@
 :chindrag:00100000:10166E:00001CF2:FFFFFFFF:Infinite Time
 :chindrag:00000001:100B3D:00000000:FFFFFFFF:Finish this Stage Now!
 
-; [ Chinese Hero (older) ]
-:chinher2:00000000:E002:00000063:FFFFFFFF:Infinite Credits
-:chinher2:00000000:E4B7:00000001:FFFFFFFF:Infinite Bonus Time
-:chinher2:20800000:2D47:000000C9:FFFFFFFF:Invincibility (Water):Stops you drowning and fixes the issues with the Invincibility (Land) cheats
-:chinher2:00000303:E1A0:00000062:FFFFFFFF:Select next stage
-:chinher2:60000000:0000:00000000:00000000:[To finish a stage quickly  ]
-:chinher2:60000000:0000:00000000:00000000:[on the one player game you ]
-:chinher2:60000000:0000:00000000:00000000:[merely have to die or for  ]
-:chinher2:60000000:0000:00000000:00000000:[the two player game you    ]
-:chinher2:60000000:0000:00000000:00000000:[have to kill all on-screen ]
-:chinher2:60000000:0000:00000000:00000000:[enemies.                   ]
-:chinher2:00000001:E1B3:00000000:FFFFFFFF:Finish Stage Quickly Now!
-:chinher2:00000000:E1E1:00000005:FFFFFFFF:Infinite Lives PL1
-:chinher2:00000000:F402:00000001:FFFFFFFF:Invincibility (Land) PL1:Ineffective against falling into the water. If you fall into the water, your character may freeze. (may need to turn this cheat OFF)
-:chinher2:00000000:E1FC:00000063:FFFFFFFF:Always have Full Power PL1
-:chinher2:00000000:E014:00000000:00000010:Rapid Fire - Punch PL1
-:chinher2:00000000:E014:00000000:00000020:Rapid Fire - Jump Kick PL1
-:chinher2:00000000:E014:00000000:00000040:Rapid Fire - Rolling PL1
-:chinher2:00000000:E221:00000005:FFFFFFFF:Infinite Lives PL2
-:chinher2:00000000:F482:00000001:FFFFFFFF:Invincibility (Land) PL2:Ineffective against falling into the water. If you fall into the water, your character may freeze. (may need to turn this cheat OFF)
-:chinher2:00000000:E23C:00000063:FFFFFFFF:Always have Full Power PL2
-:chinher2:00000000:E017:00000000:00000010:Rapid Fire - Punch PL2
-:chinher2:00000000:E017:00000000:00000020:Rapid Fire - Jump Kick PL2
-:chinher2:00000000:E017:00000000:00000040:Rapid Fire - Rolling PL2
+; [ Chinese Hero (older, set 1) ]
+:chinhero2:00000000:E002:00000063:FFFFFFFF:Infinite Credits
+:chinhero2:00000000:E4B7:00000001:FFFFFFFF:Infinite Bonus Time
+:chinhero2:20800000:2D47:000000C9:FFFFFFFF:Invincibility (Water):Stops you drowning and fixes the issues with the Invincibility (Land) cheats
+:chinhero2:00000303:E1A0:00000062:FFFFFFFF:Select next stage
+:chinhero2:60000000:0000:00000000:00000000:[To finish a stage quickly  ]
+:chinhero2:60000000:0000:00000000:00000000:[on the one player game you ]
+:chinhero2:60000000:0000:00000000:00000000:[merely have to die or for  ]
+:chinhero2:60000000:0000:00000000:00000000:[the two player game you    ]
+:chinhero2:60000000:0000:00000000:00000000:[have to kill all on-screen ]
+:chinhero2:60000000:0000:00000000:00000000:[enemies.                   ]
+:chinhero2:00000001:E1B3:00000000:FFFFFFFF:Finish Stage Quickly Now!
+:chinhero2:00000000:E1E1:00000005:FFFFFFFF:Infinite Lives PL1
+:chinhero2:00000000:F402:00000001:FFFFFFFF:Invincibility (Land) PL1:Ineffective against falling into the water. If you fall into the water, your character may freeze. (may need to turn this cheat OFF)
+:chinhero2:00000000:E1FC:00000063:FFFFFFFF:Always have Full Power PL1
+:chinhero2:00000000:E014:00000000:00000010:Rapid Fire - Punch PL1
+:chinhero2:00000000:E014:00000000:00000020:Rapid Fire - Jump Kick PL1
+:chinhero2:00000000:E014:00000000:00000040:Rapid Fire - Rolling PL1
+:chinhero2:00000000:E221:00000005:FFFFFFFF:Infinite Lives PL2
+:chinhero2:00000000:F482:00000001:FFFFFFFF:Invincibility (Land) PL2:Ineffective against falling into the water. If you fall into the water, your character may freeze. (may need to turn this cheat OFF)
+:chinhero2:00000000:E23C:00000063:FFFFFFFF:Always have Full Power PL2
+:chinhero2:00000000:E017:00000000:00000010:Rapid Fire - Punch PL2
+:chinhero2:00000000:E017:00000000:00000020:Rapid Fire - Jump Kick PL2
+:chinhero2:00000000:E017:00000000:00000040:Rapid Fire - Rolling PL2
 
 ; [ Chinese Hero ]
 :chinhero:00000000:E002:00000063:FFFFFFFF:Infinite Credits
@@ -203596,7 +203596,7 @@
 ;chikij=mtwins
 ;chinagat=saiyugoub1=saiyugoub2=saiyugou
 ;chindrag=chugokur=drgnwrld=drgwrld3
-;chinher2=chinhero
+;chinhero2=chinhero
 ;chinmoku=iemoto=mjnanpaa=mjnanpas=mjnanpau=mladyhtr=seiha=seiham~=(orangec~=orangeci~=mmsikaku)~=vipclub~(iemotom=ryuuha~=ojousan~=ojousanm)~(club90s=club90sa)~ [lovehous also relationship unknown]
 ;chopper=choppera=chopperb=legofair
 ;chplft=chopliftu=chopliftbl
