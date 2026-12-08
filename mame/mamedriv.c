@@ -6858,6 +6858,7 @@ const game_driver * const drivers[] =
 	DRIVER( heatbrlu )	/* (c) 1992 TAD Corporation (US) */
 	DRIVER( godzilla )	/* (c) 1993 Banpresto */
 	DRIVER( denjinmk )	/* (c) 1994 Winkysoft (Banpresto license) */
+	DRIVER( denjinmka )	/* (c) 1994 Winkysoft (Banpresto license) */
 	DRIVER( grainbow )	/* (c) 1993 Banpresto */
 	DRIVER( cupsoc )	/* (c) 1992 Seibu Kaihatsu */
 	DRIVER( cupsocs2 )	/* (c) 1992 Seibu Kaihatsu */
