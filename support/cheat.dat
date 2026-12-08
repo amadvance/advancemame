@@ -128377,8 +128377,8 @@
 :offroadt:00000000:E46C:00000005:FFFFFFFF:Always have Maximum Accel. Box - Grey Car
 
 ; [ Off the Wall (2-player cocktail) ]
-:offtwalc:00000000:3FDF4A:0000000A:FFFFFFFF:Infinite Lives PL1
-:offtwalc:00000000:3FDFCA:0000000A:FFFFFFFF:Infinite Lives PL2
+:offtwallc:00000000:3FDF4A:0000000A:FFFFFFFF:Infinite Lives PL1
+:offtwallc:00000000:3FDFCA:0000000A:FFFFFFFF:Infinite Lives PL2
 
 ; [ Off the Wall (2/3-player upright) ]
 :offtwall:60000000:000000:00000000:00000000:[When there are only two    ]
@@ -204174,7 +204174,7 @@
 ;nspirit=nspiritj
 ;nwarr=nwarrb=nwarrh=vhuntj=vhuntjr1=vhuntjr2
 ;offroad=offroadt
-;offtwalc~offtwall
+;offtwallc~offtwall
 ;olds=olds100=olds100a  (unchecked relationship)
 ;omegab=theend=theends
 ;omegaf=omegafs
