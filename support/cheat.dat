@@ -97653,11 +97653,11 @@
 :mainsnk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Majestic Twelve - The Space Invaders Part IV (Japan) ]
-:majest12:00000000:203619:0000000A:FFFFFFFF:Infinite Lives PL1
-:majest12:00000000:205291:00000009:FFFFFFFF:Infinite Shields PL1
-:majest12:00000000:20361B:0000000A:FFFFFFFF:Infinite Lives PL2
-:majest12:00000000:2052DF:00000009:FFFFFFFF:Infinite Shields PL2
-:majest12:00000000:20553D:00000030:FFFFFFFF:Long Lasting Weapons
+:majest12j:00000000:203619:0000000A:FFFFFFFF:Infinite Lives PL1
+:majest12j:00000000:205291:00000009:FFFFFFFF:Infinite Shields PL1
+:majest12j:00000000:20361B:0000000A:FFFFFFFF:Infinite Lives PL2
+:majest12j:00000000:2052DF:00000009:FFFFFFFF:Infinite Shields PL2
+:majest12j:00000000:20553D:00000030:FFFFFFFF:Long Lasting Weapons
 
 ; [ Mahjong Studio 101 [BET] (Japan) ]
 :majs101b:00000000:7001:00000001:FFFFFFFF:Always have Winning Hand
@@ -176081,7 +176081,7 @@
 :shufshot139:00000000:004375:00000009:FFFFFFFF:Infinite Time
 :shufshot139:00010000:00437B:0000006C:FFFFFFFF:Infinite Time (2/2)
 
-; [ Super Space Invaders '91 (World) ]
+; [ Super Space Invaders '91 (World, revised code, Rev 1) ]
 :ssi:00000000:203619:0000000A:FFFFFFFF:Infinite Lives PL1
 :ssi:00000000:205293:00000009:FFFFFFFF:Infinite Shields PL1
 :ssi:00000000:205295:00000002:FFFFFFFF:Infinite Powerup PL1
@@ -204065,7 +204065,7 @@
 ;maglord~maglordh
 ;mahoudai=sstriker=sstrikerk
 ;mainevt=mainevto=ringohja~=(mainev2p)
-;majest12~ssi
+;majest12j~ssi
 ;majtitl2=skingame2=skingame
 ;maniacsp~maniacsq=maniacsqa
 ;mappy=mappyj
