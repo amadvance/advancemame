@@ -136465,19 +136465,19 @@
 :pipeline:00000001:8053:00000005:FFFFFFFF:Get a Top & Right Pipe Now!
 :pipeline:00000001:8053:00000006:FFFFFFFF:Get a Top & Left Pipe Now!
 
-; [ Pipi & Bibis / Whoopee!! (bootleg ?) ]
-:pipibibi:00000000:8066B:00000004:FFFFFFFF:Always have 4 Coins
-:pipibibi:00000000:80671:00000077:FFFFFFFF:Stop End-of-Level Bomb Timer:Turn off to leave level
-:pipibibi:000000A2:8073D:00000001:FFFFFFFF:Only 1 Computer Left
-:pipibibi:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
-:pipibibi:60000000:00000:00000000:00000000:[enable an alternate        ]
-:pipibibi:60000000:00000:00000000:00000000:[Invincibility cheat.       ]
-:pipibibi:00000000:8063F:00000005:FFFFFFFF:Infinite Lives PL1
-:pipibibi:00000000:80687:0000001B:FFFFFFFF:Invincibility PL1
-:pipibibi:00000000:8064D:00000005:FFFFFFFF:Infinite Lives PL2
-:pipibibi:00000000:806E7:0000007D:FFFFFFFF:Invincibility PL2
+; [ Pipi & Bibis / Whoopee!! (bootleg, encrypted) ]
+:pipibibsbl:00000000:8066B:00000004:FFFFFFFF:Always have 4 Coins
+:pipibibsbl:00000000:80671:00000077:FFFFFFFF:Stop End-of-Level Bomb Timer:Turn off to leave level
+:pipibibsbl:000000A2:8073D:00000001:FFFFFFFF:Only 1 Computer Left
+:pipibibsbl:60000000:00000:00000000:00000000:[See the Dip Switch Menu to ]
+:pipibibsbl:60000000:00000:00000000:00000000:[enable an alternate        ]
+:pipibibsbl:60000000:00000:00000000:00000000:[Invincibility cheat.       ]
+:pipibibsbl:00000000:8063F:00000005:FFFFFFFF:Infinite Lives PL1
+:pipibibsbl:00000000:80687:0000001B:FFFFFFFF:Invincibility PL1
+:pipibibsbl:00000000:8064D:00000005:FFFFFFFF:Infinite Lives PL2
+:pipibibsbl:00000000:806E7:0000007D:FFFFFFFF:Invincibility PL2
 
-; [ Pipi & Bibis / Whoopee!! ]
+; [ Pipi & Bibis / Whoopee!! (Z80 sound cpu, set 1) ]
 :pipibibs:00000000:8066B:00000004:FFFFFFFF:Always have 4 Coins
 :pipibibs:00000000:80671:00000077:FFFFFFFF:Stop End-of-Level Bomb Timer:Turn off to leave level
 :pipibibs:000000A2:8073D:00000001:FFFFFFFF:Only 1 Computer Left
@@ -196204,7 +196204,7 @@
 :whodunit:00000000:3347:00000003:FFFFFFFF:Infinite Lives PL1
 :whodunit:00000000:3369:00000003:FFFFFFFF:Infinite Lives PL2
 
-; [ Whoopee!! / Pipi & Bibis ]
+; [ Pipi & Bibis / Whoopee!! (Teki Paki hardware) ]
 :whoopee:00000000:8066D:00000004:FFFFFFFF:Always have 4 Coins
 :whoopee:00000000:80673:00000077:FFFFFFFF:Stop End-of-Level Bomb Timer:Turn off to leave level
 :whoopee:000000A2:8073F:00000001:FFFFFFFF:Only 1 Computer Left
@@ -204224,7 +204224,7 @@
 ;pigout=pigouta
 ;pinbo==pinboa=pinbos
 ;pipedrm=pipedrmu~=pipedrmj (minor differences mainly 'Stop water from flowing' doesn't work for us version)
-;pipibibs=pipibibi~whoopee
+;pipibibs=pipibibsbl~whoopee
 ;pitfall2=pitfall2u
 ;pitfight3=pitfight4=pitfightb=pitfight=pitfight6~=pitfightj
 ;pitnrun=pitnruna
