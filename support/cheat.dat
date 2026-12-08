@@ -5548,6 +5548,26 @@
 :splatterj:60000000:0000:00000000:00000000:[                           ]
 :splatterj:03000000:00AF:00000001:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Systems
 
+; [ Silent Scope (ver UAD, Ver 1.33) ]
+:sscope:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:sscope:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
+; [ Silent Scope (ver AAA, Ver 1.00) ]
+:sscopeaa:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:sscopeaa:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Super Shanghai Dragon's Eye (World) ]
 :sshangha:00000000:FEC5E7:00000000:FFFFFFFF:Infinite Time
 :sshangha:00000000:FF313B:00000003:FFFFFFFF:Infinite Helps
@@ -172183,16 +172203,6 @@
 :sscandal:00000000:C04E:00000006:FFFFFFFF:Infinite Lives PL1
 :sscandal:00000000:C04F:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Silent Scope (ver UAB) ]
-:sscope:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:sscope:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ Silent Scope 2 ]
 :sscope2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :sscope2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -172202,16 +172212,6 @@
 :sscope2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :sscope2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :sscope2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Silent Scope (ver UAA) ]
-:sscopea:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:sscopea:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Super Street Fighter II: The New Challengers (World 930911) ]
 :ssf2:00000000:FF8CCE:00000099:FFFFFFFF:Infinite Time
@@ -204700,7 +204700,7 @@
 ;srally2=srally2dx
 ;srdarwin=srdarwnj
 ;srmp4=srmp4o
-;sscope=sscopea      (unchecked relationship)
+;sscope=sscopeab=sscopeaa      (unchecked relationship)
 ;ssf2=ssf2a=ssf2ar1=ssf2j=ssf2jr1=ssf2jr2=ssf2tb=ssf2tbj=ssf2tbr1=ssf2tur1=ssf2u~=(ssf2t=ssf2ta=ssf2tu=ssf2xj(UNTESTED ssf2xj,ssf2tb,ssf2tbj,ssf2tbr1))
 ;sshangha=sshanghaj=sshanghab
 ;sshooter11=sshooter12=sshooter
