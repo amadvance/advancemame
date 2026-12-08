@@ -3800,6 +3800,24 @@
 :galivan3:00010000:E231:00000000:00000010:Rapid Fire (3/4)
 :galivan3:00010000:E231:00000000:00000020:Rapid Fire (4/4)
 
+; [ Gals Panic 4 (Europe) ]
+:galpani4:00000000:06012AA4:00000001:FFFFFFFF:Infinite Time
+:galpani4:00010000:06012AA5:00000080:FFFFFFFF:Infinite Time (2/2)
+:galpani4:60000000:00000000:00000000:00000000:[ These Cheats are for the One Player game       ]
+:galpani4:00000001:06012AF4:00000000:FFFFFFFF:Fill small area to finish this Round Now!:Once cheat is activated, fill the smallest area as possible to get 100.00% (a value > 100.00% won't allow you to get the "show time" !
+:galpani4:00010001:06012AF5:00000006:FFFFFFFF:Fill small area to finish this Round Now! (2/8)
+:galpani4:00010001:06012AF6:00000080:FFFFFFFF:Fill small area to finish this Round Now! (3/8)
+:galpani4:00010001:06012AF7:00000000:FFFFFFFF:Fill small area to finish this Round Now! (4/8)
+:galpani4:00010001:06012AFC:00000000:FFFFFFFF:Fill small area to finish this Round Now! (5/8)
+:galpani4:00010001:06012AFD:00000006:FFFFFFFF:Fill small area to finish this Round Now! (6/8)
+:galpani4:00010001:06012AFE:00000080:FFFFFFFF:Fill small area to finish this Round Now! (7/8)
+:galpani4:00010001:06012AFF:00000000:FFFFFFFF:Fill small area to finish this Round Now! (8/8)
+:galpani4:00000000:0600BAC7:0000000A:FFFFFFFF:Infinite Lives PL1
+:galpani4:00000000:0600BB9B:0000000A:FFFFFFFF:Infinite Lives PL2
+:galpani4:60000000:00000000:00000000:00000000:[ These Cheats are for the PL1 VS PL2 game       ]
+:galpani4:00000000:0600BAC9:0000000A:FFFFFFFF:Infinite Lives PL1
+:galpani4:00000000:0600BB9D:0000000A:FFFFFFFF:Infinite Lives PL2
+
 ; [ Gemini Wing (World) ]
 :gemini:00000000:C303:0000000A:FFFFFFFF:Infinite Lives PL1
 :gemini:00000000:C067:00000010:00000010:Invincibility PL1
@@ -51261,24 +51279,6 @@
 :galpani3:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :galpani3:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :galpani3:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Gals Panic 4 (Japan) ]
-:galpani4:00000000:06012AA4:00000001:FFFFFFFF:Infinite Time
-:galpani4:00010000:06012AA5:00000080:FFFFFFFF:Infinite Time (2/2)
-:galpani4:60000000:00000000:00000000:00000000:[ These Cheats are for the One Player game       ]
-:galpani4:00000001:06012AF4:00000000:FFFFFFFF:Fill small area to finish this Round Now!:Once cheat is activated, fill the smallest area as possible to get 100.00% (a value > 100.00% won't allow you to get the "show time" !
-:galpani4:00010001:06012AF5:00000006:FFFFFFFF:Fill small area to finish this Round Now! (2/8)
-:galpani4:00010001:06012AF6:00000080:FFFFFFFF:Fill small area to finish this Round Now! (3/8)
-:galpani4:00010001:06012AF7:00000000:FFFFFFFF:Fill small area to finish this Round Now! (4/8)
-:galpani4:00010001:06012AFC:00000000:FFFFFFFF:Fill small area to finish this Round Now! (5/8)
-:galpani4:00010001:06012AFD:00000006:FFFFFFFF:Fill small area to finish this Round Now! (6/8)
-:galpani4:00010001:06012AFE:00000080:FFFFFFFF:Fill small area to finish this Round Now! (7/8)
-:galpani4:00010001:06012AFF:00000000:FFFFFFFF:Fill small area to finish this Round Now! (8/8)
-:galpani4:00000000:0600BAC7:0000000A:FFFFFFFF:Infinite Lives PL1
-:galpani4:00000000:0600BB9B:0000000A:FFFFFFFF:Infinite Lives PL2
-:galpani4:60000000:00000000:00000000:00000000:[ These Cheats are for the PL1 VS PL2 game       ]
-:galpani4:00000000:0600BAC9:0000000A:FFFFFFFF:Infinite Lives PL1
-:galpani4:00000000:0600BB9D:0000000A:FFFFFFFF:Infinite Lives PL2
 
 ; [ Gals Panic (set 3) ]
 :galpania:00000000:C80F82:00000009:FFFFFFFF:Infinite Credits

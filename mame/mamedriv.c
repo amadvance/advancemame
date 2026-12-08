@@ -7219,6 +7219,7 @@ const game_driver * const drivers[] =
 	/* Kaneko "Super Nova System" games */
 	DRIVER( skns )
 	DRIVER( galpani4 )	/* (c) 1996 Kaneko (Japan) */
+	DRIVER( galpani4j )	/* (c) 1996 Kaneko (Japan) */
 	DRIVER( galpanis )	/* (c) 1997 Kaneko (Japan) */
 	DRIVER( sengekis )	/* (c) 1997 Kaneko / Warashi (Asia) */
 	DRIVER( sengekij )	/* (c) 1997 Kaneko / Warashi (Japan) */
