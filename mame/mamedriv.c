@@ -5760,10 +5760,10 @@ const game_driver * const drivers[] =
 	DRIVER( xybots0 )	/* 136054           (c) 1987 */
 	/* Blasteroids */
 	DRIVER( blstroid )	/* 136057           (c) 1987 */
-	DRIVER( blstroi3 )	/* 136057           (c) 1987 */
-	DRIVER( blstroi2 )	/* 136057           (c) 1987 */
-	DRIVER( blstroig )	/* 136057           (c) 1987 */
-	DRIVER( blsthead )	/* (proto)          (c) 1987 */
+	DRIVER( blstroid3 )	/* 136057           (c) 1987 */
+	DRIVER( blstroid2 )	/* 136057           (c) 1987 */
+	DRIVER( blstroidg )	/* 136057           (c) 1987 */
+	DRIVER( blstroidh )	/* (proto)          (c) 1987 */
 	/* Vindicators */
 	DRIVER( vindictr )	/* 136059           (c) 1988 */
 	DRIVER( vindictre )	/* 136059           (c) 1988 */
