@@ -95791,10 +95791,10 @@
 :lhb:00210001:100160:00353535:FFFFFFFF:Get Winning Hand Now! (4/5)
 :lhb:00210001:100163:00363636:FFFFFFFF:Get Winning Hand Now! (5/5)
 
-; [ Liberator (set 2) ]
-:liberat2:00000000:001B:00000008:FFFFFFFF:Infinite Lives PL1
-:liberat2:00000000:001C:00000008:FFFFFFFF:Infinite Lives PL2
-:liberat2:00000001:0063:00000001:FFFFFFFF:Get 1 base to end level Now!
+; [ Liberator (prototype) ]
+:liberatrp:00000000:001B:00000008:FFFFFFFF:Infinite Lives PL1
+:liberatrp:00000000:001C:00000008:FFFFFFFF:Infinite Lives PL2
+:liberatrp:00000001:0063:00000001:FFFFFFFF:Get 1 base to end level Now!
 
 ; [ Liberation (bootleg) ]
 :liberateb:00000000:004F:00000003:FFFFFFFF:Infinite Lives
@@ -95804,7 +95804,7 @@
 :liberate:00000000:004F:0000009B:FFFFFFFF:Infinite Lives
 :liberate:00000000:0052:00000000:00000001:Invincibility
 
-; [ Liberator (set 1) ]
+; [ Liberator (version 2) ]
 :liberatr:00000000:0020:00000008:FFFFFFFF:Infinite Lives PL1
 :liberatr:00000000:0021:00000008:FFFFFFFF:Infinite Lives PL2
 :liberatr:00000001:0069:00000001:FFFFFFFF:Get 1 base to end level Now!
@@ -204046,7 +204046,7 @@
 ;lethalth=thndblst
 ;lghost=lghostu
 ;lgtnfght=lgtnfghtu=trigon
-;liberat2~liberatr
+;liberatrp~liberatr
 ;lifefrce=lifefrcj=salamand
 ;liquidk=liquidku=mizubaku
 ;lkage=lkagea=lkagebl1=lkagebl2=lkagebl3

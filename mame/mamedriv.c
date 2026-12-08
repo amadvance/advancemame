@@ -5560,7 +5560,7 @@ const game_driver * const drivers[] =
 	DRIVER( tunhunt )	/* 136000           (c) 1979 */
 	DRIVER( tunhuntc )	/* 136000           (c) 1981 */ /* licensed to / distributed by Centuri */
 	DRIVER( liberatr )	/* 136012           (c) 1982 */
-	DRIVER( liberat2 )	/* 136012           (c) 1982 */
+	DRIVER( liberatrp )	/* 136012           (c) 1982 */
 	DRIVER( foodf )		/* 136020           (c) 1982 */	/* made by Gencomp */
 	DRIVER( foodf2 )	/* 136020           (c) 1982 */	/* made by Gencomp */
 	DRIVER( foodfc )	/* 136020           (c) 1982 */	/* made by Gencomp */
