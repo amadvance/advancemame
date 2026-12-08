@@ -8092,7 +8092,7 @@ const game_driver * const drivers[] =
 	/* Taiyo games */
 	DRIVER( dynamski )	/* (c) 1984 Taiyo */
 	DRIVER( chinhero )	/* (c) 1984 Taiyo */
-	DRIVER( chinher2 )	/* (c) 1984 Taiyo */
+	DRIVER( chinhero2 )	/* (c) 1984 Taiyo */
 	DRIVER( shangkid )	/* (c) 1985 Taiyo + Data East license */
 	DRIVER( hiryuken )	/* (c) 1985 Taito */
 
