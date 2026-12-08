@@ -103036,61 +103036,61 @@
 :mk2r21:00000001:20C358:00000008:FFFFFFFF:Kombat Zone - Kahn's Arena:Enable on the Character Select screen
 :mk2r21:00000001:20C358:00000009:FFFFFFFF:Kombat Zone - No Name:Enable on the Character Select screen
 
-; [ Mortal Kombat II (rev L3.2 (European)) ]
-:mk2r32:39B00000:0033F4:0300C0D5:FFFFFFFF:Infinite Time
-:mk2r32:39900000:003EAD:0000C0F2:FFFFFFFF:Infinite Fatality Time
-:mk2r32:00000000:20BCA0:000000A1:FFFFFFFF:Infinite Energy PL1
-:mk2r32:00010000:20C05E:000000A1:FFFFFFFF:Infinite Energy PL1 (2/2)
-:mk2r32:00000001:20C05E:00000001:FFFFFFFF:Drain all Energy Now! PL1:Use AFTER fight start!
-:mk2r32:00000000:20BC88:000000A1:FFFFFFFF:Infinite Energy PL2
-:mk2r32:00010000:20C1D8:000000A1:FFFFFFFF:Infinite Energy PL2 (2/2)
-:mk2r32:00000001:20C1D8:00000001:FFFFFFFF:Drain all Energy Now! PL2:Use AFTER fight start!
-:mk2r32:60000000:000000:00000000:00000000:[ Start a 2 Player game after activating these cheats ]
-:mk2r32:00000000:20C368:000000FA:FFFFFFFF:Always Play Pong After First Round
-:mk2r32:00000001:20C36A:00000032:FFFFFFFF:Winner Battles Noob Saibot
-:mk2r32:60000000:000000:00000000:00000000:[ These cheats are for a 1 Player game ONLY           ]
-:mk2r32:00000001:20C358:00000009:FFFFFFFF:Start At Smoke:Use on character select screen
-:mk2r32:00010001:20C35A:00000008:FFFFFFFF:Start At Smoke (2/4)
-:mk2r32:00010001:20C35C:0000000B:FFFFFFFF:Start At Smoke (3/4)
-:mk2r32:00010001:20C366:0000000B:FFFFFFFF:Start At Smoke (4/4)
-:mk2r32:00000001:20C358:00000001:FFFFFFFF:Start At Match Before '?':Use on character select screen, Useful to get to Jade (Win a round with only LK + Block)
-:mk2r32:00010001:20C35A:00000009:FFFFFFFF:Start At Match Before '?' (2/4)
-:mk2r32:00010001:20C35C:0000000A:FFFFFFFF:Start At Match Before '?' (3/4)
-:mk2r32:00010001:20C366:0000000A:FFFFFFFF:Start At Match Before '?' (4/4)
-:mk2r32:00000001:20C358:00000002:FFFFFFFF:Start At Shang Tsung:Use on character select screen
-:mk2r32:00010001:20C35A:00000009:FFFFFFFF:Start At Shang Tsung (2/4)
-:mk2r32:00010001:20C35C:0000000B:FFFFFFFF:Start At Shang Tsung (3/4)
-:mk2r32:00010001:20C366:0000000C:FFFFFFFF:Start At Shang Tsung (4/4)
-:mk2r32:00000001:20C358:00000008:FFFFFFFF:Start At Kintaro:Use on character select screen
-:mk2r32:00010001:20C35A:00000006:FFFFFFFF:Start At Kintaro (2/4)
-:mk2r32:00010001:20C35C:0000000C:FFFFFFFF:Start At Kintaro (3/4)
-:mk2r32:00010001:20C366:0000000D:FFFFFFFF:Start At Kintaro (4/4)
-:mk2r32:00000001:20C358:00000008:FFFFFFFF:Start At Shao Kahn:Use on character select screen
-:mk2r32:00010001:20C35A:00000007:FFFFFFFF:Start At Shao Kahn (2/4)
-:mk2r32:00010001:20C35C:0000000D:FFFFFFFF:Start At Shao Kahn (3/4)
-:mk2r32:00010001:20C366:0000000E:FFFFFFFF:Start At Shao Kahn (4/4)
-:mk2r32:00000301:20C050:0000000A:FFFFFFFF:Select Character PL1
-:mk2r32:00000001:20C050:0000000B:FFFFFFFF:Play as Kintaro Now! PL1:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C050:0000000C:FFFFFFFF:Play as Shao Kahn Now! PL1:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C050:0000000D:FFFFFFFF:Play as Smoke Now! PL1:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C050:0000000F:FFFFFFFF:Play as Noob Saibot Now! PL1:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C050:00000010:FFFFFFFF:Play as Jade:Computer Controlled Only, Human will crash
-:mk2r32:00000301:20C1CA:0000000A:FFFFFFFF:Select Character PL2
-:mk2r32:00000001:20C1CA:0000000B:FFFFFFFF:Play as Kintaro Now! PL2:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C1CA:0000000C:FFFFFFFF:Play as Shao Kahn Now! PL2:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C1CA:0000000D:FFFFFFFF:Play as Smoke Now! PL2:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C1CA:0000000F:FFFFFFFF:Play as Noob Saibot Now! PL2:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C1CA:00000010:FFFFFFFF:Play as Jade Now! PL2:Computer Controlled Only, Human will crash
-:mk2r32:00000001:20C358:00000000:FFFFFFFF:Kombat Zone - The Dead Pool:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000001:FFFFFFFF:Kombat Zone - Kombat Tomb:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000002:FFFFFFFF:Kombat Zone - Wasteland:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000003:FFFFFFFF:Kombat Zone - The Tower:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000004:FFFFFFFF:Kombat Zone - Living Forest:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000005:FFFFFFFF:Kombat Zone - The Armory:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000006:FFFFFFFF:Kombat Zone - The Pit II:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000007:FFFFFFFF:Kombat Zone - The Portal:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000008:FFFFFFFF:Kombat Zone - Kahn's Arena:Enable on the Character Select screen
-:mk2r32:00000001:20C358:00000009:FFFFFFFF:Kombat Zone - No Name:Enable on the Character Select screen
+; [ Mortal Kombat II (rev L3.2, European) ]
+:mk2r32e:39B00000:0033F4:0300C0D5:FFFFFFFF:Infinite Time
+:mk2r32e:39900000:003EAD:0000C0F2:FFFFFFFF:Infinite Fatality Time
+:mk2r32e:00000000:20BCA0:000000A1:FFFFFFFF:Infinite Energy PL1
+:mk2r32e:00010000:20C05E:000000A1:FFFFFFFF:Infinite Energy PL1 (2/2)
+:mk2r32e:00000001:20C05E:00000001:FFFFFFFF:Drain all Energy Now! PL1:Use AFTER fight start!
+:mk2r32e:00000000:20BC88:000000A1:FFFFFFFF:Infinite Energy PL2
+:mk2r32e:00010000:20C1D8:000000A1:FFFFFFFF:Infinite Energy PL2 (2/2)
+:mk2r32e:00000001:20C1D8:00000001:FFFFFFFF:Drain all Energy Now! PL2:Use AFTER fight start!
+:mk2r32e:60000000:000000:00000000:00000000:[ Start a 2 Player game after activating these cheats ]
+:mk2r32e:00000000:20C368:000000FA:FFFFFFFF:Always Play Pong After First Round
+:mk2r32e:00000001:20C36A:00000032:FFFFFFFF:Winner Battles Noob Saibot
+:mk2r32e:60000000:000000:00000000:00000000:[ These cheats are for a 1 Player game ONLY           ]
+:mk2r32e:00000001:20C358:00000009:FFFFFFFF:Start At Smoke:Use on character select screen
+:mk2r32e:00010001:20C35A:00000008:FFFFFFFF:Start At Smoke (2/4)
+:mk2r32e:00010001:20C35C:0000000B:FFFFFFFF:Start At Smoke (3/4)
+:mk2r32e:00010001:20C366:0000000B:FFFFFFFF:Start At Smoke (4/4)
+:mk2r32e:00000001:20C358:00000001:FFFFFFFF:Start At Match Before '?':Use on character select screen, Useful to get to Jade (Win a round with only LK + Block)
+:mk2r32e:00010001:20C35A:00000009:FFFFFFFF:Start At Match Before '?' (2/4)
+:mk2r32e:00010001:20C35C:0000000A:FFFFFFFF:Start At Match Before '?' (3/4)
+:mk2r32e:00010001:20C366:0000000A:FFFFFFFF:Start At Match Before '?' (4/4)
+:mk2r32e:00000001:20C358:00000002:FFFFFFFF:Start At Shang Tsung:Use on character select screen
+:mk2r32e:00010001:20C35A:00000009:FFFFFFFF:Start At Shang Tsung (2/4)
+:mk2r32e:00010001:20C35C:0000000B:FFFFFFFF:Start At Shang Tsung (3/4)
+:mk2r32e:00010001:20C366:0000000C:FFFFFFFF:Start At Shang Tsung (4/4)
+:mk2r32e:00000001:20C358:00000008:FFFFFFFF:Start At Kintaro:Use on character select screen
+:mk2r32e:00010001:20C35A:00000006:FFFFFFFF:Start At Kintaro (2/4)
+:mk2r32e:00010001:20C35C:0000000C:FFFFFFFF:Start At Kintaro (3/4)
+:mk2r32e:00010001:20C366:0000000D:FFFFFFFF:Start At Kintaro (4/4)
+:mk2r32e:00000001:20C358:00000008:FFFFFFFF:Start At Shao Kahn:Use on character select screen
+:mk2r32e:00010001:20C35A:00000007:FFFFFFFF:Start At Shao Kahn (2/4)
+:mk2r32e:00010001:20C35C:0000000D:FFFFFFFF:Start At Shao Kahn (3/4)
+:mk2r32e:00010001:20C366:0000000E:FFFFFFFF:Start At Shao Kahn (4/4)
+:mk2r32e:00000301:20C050:0000000A:FFFFFFFF:Select Character PL1
+:mk2r32e:00000001:20C050:0000000B:FFFFFFFF:Play as Kintaro Now! PL1:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C050:0000000C:FFFFFFFF:Play as Shao Kahn Now! PL1:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C050:0000000D:FFFFFFFF:Play as Smoke Now! PL1:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C050:0000000F:FFFFFFFF:Play as Noob Saibot Now! PL1:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C050:00000010:FFFFFFFF:Play as Jade:Computer Controlled Only, Human will crash
+:mk2r32e:00000301:20C1CA:0000000A:FFFFFFFF:Select Character PL2
+:mk2r32e:00000001:20C1CA:0000000B:FFFFFFFF:Play as Kintaro Now! PL2:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C1CA:0000000C:FFFFFFFF:Play as Shao Kahn Now! PL2:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C1CA:0000000D:FFFFFFFF:Play as Smoke Now! PL2:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C1CA:0000000F:FFFFFFFF:Play as Noob Saibot Now! PL2:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C1CA:00000010:FFFFFFFF:Play as Jade Now! PL2:Computer Controlled Only, Human will crash
+:mk2r32e:00000001:20C358:00000000:FFFFFFFF:Kombat Zone - The Dead Pool:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000001:FFFFFFFF:Kombat Zone - Kombat Tomb:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000002:FFFFFFFF:Kombat Zone - Wasteland:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000003:FFFFFFFF:Kombat Zone - The Tower:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000004:FFFFFFFF:Kombat Zone - Living Forest:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000005:FFFFFFFF:Kombat Zone - The Armory:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000006:FFFFFFFF:Kombat Zone - The Pit II:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000007:FFFFFFFF:Kombat Zone - The Portal:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000008:FFFFFFFF:Kombat Zone - Kahn's Arena:Enable on the Character Select screen
+:mk2r32e:00000001:20C358:00000009:FFFFFFFF:Kombat Zone - No Name:Enable on the Character Select screen
 
 ; [ Mortal Kombat II (rev L4.2, hack) ]
 :mk2r42:39B00000:0033F4:0300C0D5:FFFFFFFF:Infinite Time
@@ -204110,7 +204110,7 @@
 ;mjkojink~=vitaminc
 ;mjnquestb=mjnquest
 ;mjyuugi=mjyuugia
-;mk2=mk2r14=mk2r21=mk2r32~=(mk2chal=mk2r42=mk2r91)
+;mk2=mk2r14=mk2r21=mk2r32e~=(mk2chal=mk2r42=mk2r91)
 ;mk3=mk3r20~mk3r10~(umk3=umk3r10=umk3r11)
 ;mk=(mkla3=mkyawdim)=mkla4=mkr4~=(mkla1=mkla2)~mkprot9 (mkyawdim identical to mkla3 for ROM too apparently)
 ;mmatrix=mmatrixj
