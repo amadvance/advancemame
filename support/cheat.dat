@@ -182001,6 +182001,10 @@
 :techromnu:00000001:0005EE95:0000000C:FFFFFFFF:Play as Goldibus (1st) Now! PL2:Set on character selection screen
 :techromnu:00000001:0005EE95:0000000D:FFFFFFFF:Play as Goldibus (2nd) Now! PL2:Set on character selection screen
 
+; [ Tomahawk 777 (rev 5) ]
+:tomahawk:00000000:0057:00000009:FFFFFFFF:Infinite Lives
+:tomahawk:00000000:008E:00000080:FFFFFFFF:Invincibility
+
 ; [ Tron (8/9) ]
 :tron:00000000:C00E:00000008:FFFFFFFF:Infinite Time(disable on MCP)
 :tron:00000000:C41F:00000004:FFFFFFFF:Infinite Lives
@@ -185628,14 +185632,6 @@
 :tokyogal:00010000:FC96:00000034:FFFFFFFF:Always winning hand (12/14)
 :tokyogal:00010000:FC97:00000035:FFFFFFFF:Always winning hand (13/14)
 :tokyogal:00010000:FC98:00000035:FFFFFFFF:Always winning hand (14/14)
-
-; [ Tomahawk 777 (Revision 5) ]
-:tomahaw5:00000000:0057:00000009:FFFFFFFF:Infinite Lives
-:tomahaw5:00000000:009D:00000080:FFFFFFFF:Invincibility
-
-; [ Tomahawk 777 (Revision 1) ]
-:tomahawk:00000000:0057:00000009:FFFFFFFF:Infinite Lives
-:tomahawk:00000000:008E:00000080:FFFFFFFF:Invincibility
 
 ; [ Tondemo Crisis (JAPAN) ]
 :tondemo:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -205304,7 +205300,7 @@
 ;todruaga=todruago
 ;tokio=tokiob=tokiou
 ;toki~=(tokia=tokib=tokij=tokiu)
-;tomahaw5~tomahawk
+;tomahawk~tomahawk1
 ;toobin=toobin2=toobin2e=toobine=toobing~=toobin1
 ;tophuntrh=tophuntr
 ;totcarn=totcarnp

@@ -4524,7 +4524,7 @@ const game_driver * const drivers[] =
 	DRIVER( acombat )	/* bootleg */
 	DRIVER( sstarbtl )	/* bootleg */
 	DRIVER( tomahawk )	/* (c) [1980?] */
-	DRIVER( tomahaw5 )	/* (c) [1980?] */
+	DRIVER( tomahawk1 )	/* (c) [1980?] */
 	DRIVER( prosoccr )	/* (c) 1983 */
 	DRIVER( prosport )	/* (c) 1983 */
 	DRIVER( boomrang )	/* (c) 1983 */
