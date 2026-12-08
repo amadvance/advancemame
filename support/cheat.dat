@@ -7878,6 +7878,11 @@
 :offroadc:00100000:0070630:0000FFFF:FFFFFFFF:Infinite Nitros
 :offroadc:00000000:00703D0:00000000:FFFFFFFF:Always be in 1st Place
 
+; [ Oigas (bootleg) ]
+:oigas:00000000:C112:00000006:FFFFFFFF:Infinite Lives
+:oigas:00000000:C11B:00000099:FFFFFFFF:Infinite Ammo
+:oigas:00000010:C565:00000033:00001CFF:Always Keep Ball in Play
+
 ; [ Ordyne (World) ]
 :ordyne:00000000:40900B:00000008:FFFFFFFF:Infinite Lives PL1
 :ordyne:00000000:409501:00000001:FFFFFFFF:Invincibility PL1:Sprite can disappear though!
@@ -128199,11 +128204,6 @@
 :ohmygod:00000000:707823:00000003:FFFFFFFF:Worm Length Always = 3 (min) PL2
 :ohmygod:00000100:707823:0000000B:FFFFFFFF:Select Worm Length PL2 [VS Mode]:Anything chosen less than 3 will be taken as a 3
 :ohmygod:00010010:707823:00000003:0000030B:Select Worm Length PL2 [VS Mode] (2/2)
-
-; [ Oigas (bootleg) ]
-:oigas:00000000:C112:00000006:FFFFFFFF:Infinite Lives
-:oigas:00000000:C11B:00000099:FFFFFFFF:Infinite Ammo
-:oigas:00000010:C565:00000033:00001CFF:Always Keep Ball in Play
 
 ; [ Oishii Puzzle Ha Irimasenka ]
 :oisipuzl:00000000:20B331:00000009:FFFFFFFF:Infinite Credits
