@@ -3604,6 +3604,32 @@
 :sfp:00000000:FF86DF:00000002:FFFFFFFF:Easy Syouryuuken PL2
 :sfp:00000000:FF86E2:00000002:FFFFFFFF:Easy Hadouken PL2
 
+; [ Space Fever (new version) ]
+:spacefev:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
+:spacefev:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
+:spacefev:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
+:spacefev:62000000:0000:00000000:00000000:Bullet Speed always =
+:spacefev:00010000:602C:00000002:FFFFFFFF:Slow
+:spacefev:00010000:602C:00000004:FFFFFFFF:Normal
+:spacefev:00010000:602C:00000006:FFFFFFFF:Fast
+:spacefev:00010000:602C:00000008:FFFFFFFF:V Fast
+:spacefev:00010000:602C:0000000A:FFFFFFFF:Turbo
+:spacefev:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
+:spacefev:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
+
+; [ Space Fever (older version) ]
+:spacefevo2:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
+:spacefevo2:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
+:spacefevo2:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
+:spacefevo2:62000000:0000:00000000:00000000:Bullet Speed always =
+:spacefevo2:00010000:602C:00000002:FFFFFFFF:Slow
+:spacefevo2:00010000:602C:00000004:FFFFFFFF:Normal
+:spacefevo2:00010000:602C:00000006:FFFFFFFF:Fast
+:spacefevo2:00010000:602C:00000008:FFFFFFFF:V Fast
+:spacefevo2:00010000:602C:0000000A:FFFFFFFF:Turbo
+:spacefevo2:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
+:spacefevo2:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
+
 ; [ Splatter House (World, new version (SH3)) ]
 :splatter:00000000:014F:00000006:FFFFFFFF:Infinite Lives PL1
 :splatter:00000000:018F:00000006:FFFFFFFF:Infinite Lives PL2
@@ -169515,19 +169541,6 @@
 ; [ Space Firebird (Gremlin) ]
 :spacefbg:00000000:C002:00000009:FFFFFFFF:Infinite Lives
 
-; [ Space Fever (set 1) ]
-:spacefev:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
-:spacefev:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
-:spacefev:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
-:spacefev:62000000:0000:00000000:00000000:Bullet Speed always =
-:spacefev:00010000:602C:00000002:FFFFFFFF:Slow
-:spacefev:00010000:602C:00000004:FFFFFFFF:Normal
-:spacefev:00010000:602C:00000006:FFFFFFFF:Fast
-:spacefev:00010000:602C:00000008:FFFFFFFF:V Fast
-:spacefev:00010000:602C:0000000A:FFFFFFFF:Turbo
-:spacefev:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
-:spacefev:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
-
 ; [ Space Fortress ]
 :spacefrt:00000000:1D4F:00000002:FFFFFFFF:Infinite Credits
 :spacefrt:00000000:1CAD:00000004:FFFFFFFF:Infinite Lives PL1
@@ -169550,19 +169563,6 @@
 :spaceftr:60000000:0000:00000000:00000000:[ manage to find any    ]:REASON 7
 :spaceftr:60000000:0000:00000000:00000000:[ please post them on   ]:REASON 7
 :spaceftr:60000000:0000:00000000:00000000:[ the cheat forums.     ]:REASON 7
-
-; [ Space Fever (set 2) ]
-:spacefva:00000000:60DB:00000099:FFFFFFFF:Infinite Credits
-:spacefva:00000000:6069:00000000:FFFFFFFF:Invaders don't fire
-:spacefva:00010000:606A:00000030:FFFFFFFF:Invaders don't fire (2/2)
-:spacefva:62000000:0000:00000000:00000000:Bullet Speed always =
-:spacefva:00010000:602C:00000002:FFFFFFFF:Slow
-:spacefva:00010000:602C:00000004:FFFFFFFF:Normal
-:spacefva:00010000:602C:00000006:FFFFFFFF:Fast
-:spacefva:00010000:602C:00000008:FFFFFFFF:V Fast
-:spacefva:00010000:602C:0000000A:FFFFFFFF:Turbo
-:spacefva:00000000:61FF:00000007:FFFFFFFF:Infinite Lives PL1
-:spacefva:00000000:62FF:00000007:FFFFFFFF:Infinite Lives PL2
 
 ; [ Space Guerilla ]
 :spaceg:00000000:7003:00000099:FFFFFFFF:Infinite Credit
