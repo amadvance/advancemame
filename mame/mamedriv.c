@@ -7024,7 +7024,7 @@ const game_driver * const drivers[] =
 	DRIVER( wrally2 )	/* (c) 1995 - Ref 950510 */
 	DRIVER( maniacsp )	/* (c) 1996 - Ref 922804/2 - (prototype) */
 	DRIVER( maniacsq )
-	DRIVER( maniacsqu )	/* (c) 1996 - Ref ??? - (unprotected) */
+	DRIVER( maniacsqa )
 	DRIVER( snowboara )	/* (c) 1996 - Ref 960419/1 */
 	DRIVER( snowboar )	/* (c) 1996 - Ref 960419/1 */
 	DRIVER( bang )		/* (c) 1998 - Ref ??? */

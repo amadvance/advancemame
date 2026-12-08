@@ -278,7 +278,7 @@ static MACHINE_DRIVER_START( maniacsq )
 MACHINE_DRIVER_END
 
 
-ROM_START( maniacsq )
+ROM_START( maniacsqa )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )
 	ROM_LOAD16_BYTE( "tms27c010a.msu45",   0x000000, 0x020000, CRC(fa44c907) SHA1(4d9b3a6cf044395cc4e04f6dd8d1109e8ee4d52d) )
 	ROM_LOAD16_BYTE( "tms27c010a.msu44",   0x000001, 0x020000, CRC(42e20121) SHA1(6662fa8ec5756bf5c4ebaaa9aa2e0e241cf582a4) )
@@ -297,7 +297,7 @@ ROM_START( maniacsq )
 	ROM_FILL(          0x0200000, 0x0080000, 0x00 )
 ROM_END
 
-ROM_START( maniacsqu )
+ROM_START( maniacsq )
 	ROM_REGION( 0x040000, REGION_CPU1, 0 )	/* 68000 code */
 	ROM_LOAD16_BYTE( "d8-d15.1m",	0x000000, 0x020000, CRC(9121d1b6) SHA1(ad8f0d996b6d42fc0c6645466608e82ca96e0b66) )
 	ROM_LOAD16_BYTE( "d0-d7.1m",	0x000001, 0x020000, CRC(a95cfd2a) SHA1(b5bad76f12d2a1f6bf6b35482f2f933ceb00e552) )
@@ -1696,8 +1696,8 @@ GAME( 1995, touchgoa, touchgo,  touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gael
 GAME( 1995, touchgonnac, touchgo,  touchgo_dallas,  touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (non North America, checksum 056AA304)", 0 )
 GAME( 1995, touchgoun, touchgo,  touchgok, touchgo,  touchgo,  ROT0, "Gaelco", "Touch and Go (unprotected, checksum 059CC336)", 0 )
 GAME( 1995, wrally2,  0,        wrally2_dallas,  wrally2,  0,        ROT0, "Gaelco", "World Rally 2: Twin Racing", 0 )
-GAME( 1996, maniacsq, 0, maniacsq_dallas, maniacsq, 0, ROT0, "Gaelco", "Maniac Square (protected, Version 1.0, Checksum DEEE)", 0 )
-GAME( 1996, maniacsqu, maniacsq,        maniacsq, maniacsq, 0,        ROT0, "Gaelco", "Maniac Square (unprotected)", 0 )
+GAME( 1996, maniacsq,  0,               maniacsq, maniacsq, 0,        ROT0, "Gaelco", "Maniac Square (unprotected, version 1.0, checksum BB73)", 0 )
+GAME( 1996, maniacsqa, maniacsq, maniacsq_dallas, maniacsq, 0, ROT0, "Gaelco", "Maniac Square (protected, version 1.0, checksum DEEE)", 0 )
 GAME( 1997, snowboar, 0, snowboar, snowboar, 0,        ROT0, "Gaelco", "Snow Board Championship (Version 2.1)", 0 )
 GAME( 1996, snowboara, snowboar,        snowboar, snowboar, snowboar, ROT0, "Gaelco", "Snow Board Championship (Version 2.0)", 0 )
 GAME( 1998, bang,     0,        bang,     bang,     bang,     ROT0, "Gaelco", "Bang!", 0 )
