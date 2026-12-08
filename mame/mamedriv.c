@@ -2618,7 +2618,7 @@ const game_driver * const drivers[] =
 	DRIVER( twinfalc )	/* (c) 1989 Philko (Poara Enterprises license) (NOT A CAPCOM GAME but runs on modified Sidearms hardware) */
 	DRIVER( whizz )		/* (c) 1989 Philco (NOT A CAPCOM GAME but runs on modified Sidearms hardware) */
 	DRIVER( avengers )	/*  2/1987 (c) 1987 (US) */
-	DRIVER( avenger2 )	/*  2/1987 (c) 1987 (US) */
+	DRIVER( avengersb )	/*  2/1987 (c) 1987 (US) */
 	DRIVER( buraiken )	/*  2/1987 (c) 1987 (Japan) */
 	DRIVER( bionicc )	/*  3/1987 (c) 1987 (US) */
 	DRIVER( bionicc1 )	/*  3/1987 (c) 1987 (US) */
