@@ -28585,7 +28585,7 @@
 :buriki:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :buriki:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Burning Force (Japan new version) ]
+; [ Burning Force (Japan, new version (Rev C)) ]
 :burnforc:00000000:40AC41:00000070:FFFFFFFF:Infinite Time (F6):Turn off at level end
 :burnforc:00000000:40AC39:00000003:FFFFFFFF:Infinite Lives
 :burnforc:00000000:40ABE9:00000006:FFFFFFFF:Infinite Missiles
@@ -28601,21 +28601,21 @@
 :burnforc:00000000:40AC2B:00000003:FFFFFFFF:Always have Multishot
 :burnforc:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
-; [ Burning Force (Japan old version) ]
-:burnfrco:00000000:40AC41:00000070:FFFFFFFF:Infinite Time (F6):Turn off at level end
-:burnfrco:00000000:40AC39:00000003:FFFFFFFF:Infinite Lives
-:burnfrco:00000000:40ABE9:00000006:FFFFFFFF:Infinite Missiles
-:burnfrco:00000000:409049:0000000A:FFFFFFFF:Invincibility
-:burnfrco:62000000:000000:00000000:00000000:Select Vehicle
-:burnfrco:00010000:40AC29:00000000:FFFFFFFF:JetSki
-:burnfrco:00010000:40AC29:00000004:FFFFFFFF:Plane
-:burnfrco:00000001:40AC2B:00000001:FFFFFFFF:Get Laser Now!
-:burnfrco:00000001:40AC2B:00000002:FFFFFFFF:Get Fireball Now!
-:burnfrco:00000001:40AC2B:00000003:FFFFFFFF:Get Multishot Now!
-:burnfrco:00000000:40AC2B:00000001:FFFFFFFF:Always have Laser
-:burnfrco:00000000:40AC2B:00000002:FFFFFFFF:Always have Fireball
-:burnfrco:00000000:40AC2B:00000003:FFFFFFFF:Always have Multishot
-:burnfrco:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
+; [ Burning Force (Japan, old version) ]
+:burnforco:00000000:40AC41:00000070:FFFFFFFF:Infinite Time (F6):Turn off at level end
+:burnforco:00000000:40AC39:00000003:FFFFFFFF:Infinite Lives
+:burnforco:00000000:40ABE9:00000006:FFFFFFFF:Infinite Missiles
+:burnforco:00000000:409049:0000000A:FFFFFFFF:Invincibility
+:burnforco:62000000:000000:00000000:00000000:Select Vehicle
+:burnforco:00010000:40AC29:00000000:FFFFFFFF:JetSki
+:burnforco:00010000:40AC29:00000004:FFFFFFFF:Plane
+:burnforco:00000001:40AC2B:00000001:FFFFFFFF:Get Laser Now!
+:burnforco:00000001:40AC2B:00000002:FFFFFFFF:Get Fireball Now!
+:burnforco:00000001:40AC2B:00000003:FFFFFFFF:Get Multishot Now!
+:burnforco:00000000:40AC2B:00000001:FFFFFFFF:Always have Laser
+:burnforco:00000000:40AC2B:00000002:FFFFFFFF:Always have Fireball
+:burnforco:00000000:40AC2B:00000003:FFFFFFFF:Always have Multishot
+:burnforco:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
 ; [ Burning Fight (NGM-018 ~ NGH-018) ]
 :burningf:00000000:103E78:000000FF:FFFFFFFF:Infinite Continues
@@ -203559,7 +203559,7 @@
 ;bullfgt=thetogyu
 ;bullfgtr=bullfgtrs
 ;bullsdrt~=porky
-;burnforc=burnfrco
+;burnforc=burnforco
 ;burningf=burningfh
 ;cabal=cabal2=cabalbl
 ;cachat=tubeit
