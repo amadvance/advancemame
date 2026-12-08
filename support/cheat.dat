@@ -144919,7 +144919,7 @@
 :reikaids:00000000:41B5:00000000:FFFFFFFF:Infinite Energy
 :reikaids:00000001:426C:000000FF:FFFFFFFF:Drain All Enemy's Energy Now!
 
-; [ Relief Pitcher (set 1) ]
+; [ Relief Pitcher (Rev D, 07 Jun 1992 / 28 May 1992) ]
 :relief:00000000:FF9D43:00000000:FFFFFFFF:Infinite Strikes
 :relief:00000000:FF9D45:00000000:FFFFFFFF:Infinite Balls
 :relief:00000000:FF9D4B:00000000:FFFFFFFF:Infinite Outs
@@ -144930,16 +144930,16 @@
 :relief:00000001:FF9D4B:00000000:FFFFFFFF:Set Outs to 0 Now!
 :relief:00000001:FF9D4B:00000003:FFFFFFFF:Set Outs to 3 Now!
 
-; [ Relief Pitcher (set 2) ]
-:relief2:00000000:FF9D53:00000000:FFFFFFFF:Infinite Strikes
-:relief2:00000000:FF9D55:00000000:FFFFFFFF:Infinite Balls
-:relief2:00000000:FF9D5B:00000000:FFFFFFFF:Infinite Outs
-:relief2:00000001:FF9D53:00000000:FFFFFFFF:Set Strikes to 0 Now!
-:relief2:00000001:FF9D53:00000003:FFFFFFFF:Set Strikes to 3 Now!
-:relief2:00000001:FF9D55:00000000:FFFFFFFF:Set Balls to 0 Now!
-:relief2:00000001:FF9D55:00000004:FFFFFFFF:Set Balls to 4 Now!
-:relief2:00000001:FF9D5B:00000000:FFFFFFFF:Set Outs to 0 Now!
-:relief2:00000001:FF9D5B:00000003:FFFFFFFF:Set Outs to 3 Now!
+; [ Relief Pitcher (Rev B, 10 Apr 1992 / 08 Apr 1992) ]
+:relief3:00000000:FF9D53:00000000:FFFFFFFF:Infinite Strikes
+:relief3:00000000:FF9D55:00000000:FFFFFFFF:Infinite Balls
+:relief3:00000000:FF9D5B:00000000:FFFFFFFF:Infinite Outs
+:relief3:00000001:FF9D53:00000000:FFFFFFFF:Set Strikes to 0 Now!
+:relief3:00000001:FF9D53:00000003:FFFFFFFF:Set Strikes to 3 Now!
+:relief3:00000001:FF9D55:00000000:FFFFFFFF:Set Balls to 0 Now!
+:relief3:00000001:FF9D55:00000004:FFFFFFFF:Set Balls to 4 Now!
+:relief3:00000001:FF9D5B:00000000:FFFFFFFF:Set Outs to 0 Now!
+:relief3:00000001:FF9D5B:00000003:FFFFFFFF:Set Outs to 3 Now!
 
 ; [ Mahjong Ren-ai Club (Japan) ]
 :renaiclb:00000000:FD0D:00000063:FFFFFFFF:Infinite Item Points
@@ -204304,7 +204304,7 @@
 ;realbrk=realbrkj=realbrkk
 ;redclash=redclashta
 ;regulus=reguluso=regulusu
-;relief~relief2
+;relief~relief3
 ;rescraid=rescrdsa
 ;retofinvb1=retofinvb2=retofinv=retofinvb
 ;rezon=rezono
