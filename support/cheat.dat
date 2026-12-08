@@ -100871,12 +100871,12 @@
 ; [ Inferno (S2650) ]
 :minferno:00000000:1C28:00000019:FFFFFFFF:Infinite Time
 
-; [ Mini Golf (set 2) ]
-:minigol2:00000000:01C0:00000080:FFFFFFFF:Infinite Time
-:minigol2:00000000:012C:00000001:FFFFFFFF:Infinite Shots PL1
-:minigol2:00000000:0134:00000003:FFFFFFFF:Infinite Holes PL1
-:minigol2:00000000:012E:00000001:FFFFFFFF:Infinite Shots PL2
-:minigol2:00000000:0136:00000003:FFFFFFFF:Infinite Holes PL2
+; [ Mini Golf (10/8/85) ]
+:minigolfb:00000000:01C0:00000080:FFFFFFFF:Infinite Time
+:minigolfb:00000000:012C:00000001:FFFFFFFF:Infinite Shots PL1
+:minigolfb:00000000:0134:00000003:FFFFFFFF:Infinite Holes PL1
+:minigolfb:00000000:012E:00000001:FFFFFFFF:Infinite Shots PL2
+:minigolfb:00000000:0136:00000003:FFFFFFFF:Infinite Holes PL2
 
 ; [ Mini Golf (set 1) ]
 :minigolf:00000000:01C0:00000080:FFFFFFFF:Infinite Time
@@ -204102,7 +204102,7 @@
 ;mikie=mikiehs=mikiej
 ;mimonkey=mimonsco~mimonscr
 ;minefld=rescue
-;minigol2=minigolf
+;minigolfb=minigolf
 ;missile=missile2=suprmatkd=suprmatk~missile1
 ;mjanbari~=pachiten
 ;mjchuuka~=mjdchuka (credits & CPU char selection diff)
