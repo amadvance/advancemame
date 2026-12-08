@@ -6369,8 +6369,8 @@ const game_driver * const drivers[] =
 	DRIVER( nkdodgeb )	/* TA-0022 (c) 1987 (Japan) */
 	DRIVER( chinagat )	/* TA-0023 (c) 1988 Taito + Romstar license (US) */
 	DRIVER( saiyugou )	/* TA-0023 (c) 1988 (Japan) */
-	DRIVER( saiyugb1 )	/* bootleg */
-	DRIVER( saiyugb2 )	/* bootleg */
+	DRIVER( saiyugoub1 )	/* bootleg */
+	DRIVER( saiyugoub2 )	/* bootleg */
 	DRIVER( wwfsstar )	/* TA-0024 (c) 1989 (Europe) */
 	DRIVER( wwfsstaru7 )	/* TA-0024 (c) 1989 (US revision 7) */
 	DRIVER( wwfsstaru6 )	/* TA-0024 (c) 1989 (US revision 6) */
