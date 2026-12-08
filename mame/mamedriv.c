@@ -4642,8 +4642,8 @@ const game_driver * const drivers[] =
 	DRIVER( forcebrk )	/* (c) 1986 Data East Corporation (Japan) */
 	DRIVER( darwin )	/* (c) 1986 Data East Corporation (Japan) */
 	DRIVER( shootout )	/* (c) 1985 Data East USA (US) */
-	DRIVER( shootouj )	/* (c) 1985 Data East USA (Japan) */
-	DRIVER( shootoub )	/* bootleg */
+	DRIVER( shootoutj )	/* (c) 1985 Data East USA (Japan) */
+	DRIVER( shootoutb )	/* bootleg */
 	DRIVER( sidepckt )	/* (c) 1986 Data East Corporation */
 	DRIVER( sidepctj )	/* (c) 1986 Data East Corporation */
 	DRIVER( sidepctb )	/* bootleg */
