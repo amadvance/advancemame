@@ -50630,16 +50630,16 @@
 :doapp:00000001:000963C0:00000000:FFFFFFFF:Drain All Energy  Now! PL2
 
 ; [ Mr. Do's Castle (set 2) ]
-:docastl2:00000000:8103:00000007:FFFFFFFF:Infinite Lives
-:docastl2:00000000:8150:00000000:00000004:Invincibility
+:docastle2:00000000:8103:00000007:FFFFFFFF:Infinite Lives
+:docastle2:00000000:8150:00000000:00000004:Invincibility
 
 ; [ Mr. Do's Castle (set 1) ]
 :docastle:00000000:8103:00000007:FFFFFFFF:Infinite Lives
 :docastle:00000000:8150:00000000:00000004:Invincibility
 
 ; [ Mr. Do's Castle (older) ]
-:docastlo:00000000:8103:00000007:FFFFFFFF:Infinite Lives
-:docastlo:00000000:8150:00000000:00000004:Invincibility
+:docastleo:00000000:8103:00000007:FFFFFFFF:Infinite Lives
+:docastleo:00000000:8150:00000000:00000004:Invincibility
 
 ; [ Dock Man ]
 :dockman:00000000:8050:00000005:FFFFFFFF:Infinite Lives
@@ -51213,7 +51213,7 @@
 :doubledr:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :doubledr:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
 
-; [ Mr. Do vs. Unicorns ]
+; [ Mr. Do! vs. Unicorns (Japan) ]
 :douni:00000000:8103:00000007:FFFFFFFF:Infinite Lives
 :douni:00000000:8150:00000000:00000004:Invincibility
 
@@ -203714,7 +203714,7 @@
 ;dkong3=dkong3b=dkong3j
 ;dmnfrnta=dmnfrnt
 ;doa~doaa  (unchecked relationship)
-;docastl2=docastle=docastlo=douni~dowild~=jjack
+;docastle2=docastle=docastleo=douni~dowild~=jjack
 ;dockman=portman
 ;dogfgt=dogfgtj
 ;dogosoke=dogosokb~(ikari=ikarijp=ikarijpb)=victroad
