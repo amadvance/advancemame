@@ -639,7 +639,7 @@ ROM_START( airbustr )
 	ROM_LOAD( "pr-200.bin", 0x00000, 0x40000, CRC(a4dd3390) SHA1(2d72b46b4979857f6b66489bebda9f48799f59cf) )
 ROM_END
 
-ROM_START( airbustj )
+ROM_START( airbustrj )
 	ROM_REGION( 0x24000, REGION_CPU1, 0 )
 	ROM_LOAD( "pr-14j.bin", 0x00000, 0x0c000, CRC(6b9805bd) SHA1(db6df33cf17316a4b81d7731dca9fe8bbf81f014) )
 	ROM_CONTINUE(           0x10000, 0x14000 )
@@ -711,4 +711,4 @@ DRIVER_INIT( airbustj )
 /* Game Drivers */
 
 GAME( 1990, airbustr, 0,        airbustr, airbustr, airbustr, ROT0, "Kaneko (Namco license)", "Air Buster: Trouble Specialty Raid Unit (World)" , 0)	/* 891220 */
-GAME( 1990, airbustj, airbustr, airbustr, airbustj, airbustj, ROT0, "Kaneko (Namco license)", "Air Buster: Trouble Specialty Raid Unit (Japan)" , 0)	/* 891229 */
+GAME( 1990, airbustrj, airbustr, airbustr, airbustj, airbustj, ROT0, "Kaneko (Namco license)", "Air Buster: Trouble Specialty Raid Unit (Japan)" , 0)	/* 891229 */
