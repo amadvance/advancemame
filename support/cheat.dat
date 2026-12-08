@@ -95324,20 +95324,20 @@
 :ldrun3:00000701:E5E2:000000FF:FFFFFFFF:Select current round
 :ldrun3:00000703:E5E2:000000FF:FFFFFFFF:Select next round
 
-; [ Lode Runner III - Majin No Fukkatsu ]
-:ldrun3jp:00000000:E68A:00000099:FFFFFFFF:Infinite Credits
-:ldrun3jp:000000A0:E5DF:00000099:FFFFFFFF:Infinite Time
-:ldrun3jp:00000000:E5E3:00000009:FFFFFFFF:Infinite Lives
-:ldrun3jp:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
-:ldrun3jp:60000000:0000:00000000:00000000:[enable Invincibility.      ]
-:ldrun3jp:00000000:E5E9:00000000:FFFFFFFF:Never any gold needed
-:ldrun3jp:00000001:E5E9:00000001:FFFFFFFF:One more gold needed Now!
-:ldrun3jp:60000000:0000:00000000:00000000:[Rounds greater than 99 dont]
-:ldrun3jp:60000000:0000:00000000:00000000:[show correct round number. ]
-:ldrun3jp:60000000:0000:00000000:00000000:[These only alter round for ]
-:ldrun3jp:60000000:0000:00000000:00000000:[player currently playing.  ]
-:ldrun3jp:00000701:E5E2:000000FF:FFFFFFFF:Select current round
-:ldrun3jp:00000703:E5E2:000000FF:FFFFFFFF:Select next round
+; [ Lode Runner III - Majin no Fukkatsu (Japan, rev. A) ]
+:ldrun3j:00000000:E68A:00000099:FFFFFFFF:Infinite Credits
+:ldrun3j:000000A0:E5DF:00000099:FFFFFFFF:Infinite Time
+:ldrun3j:00000000:E5E3:00000009:FFFFFFFF:Infinite Lives
+:ldrun3j:60000000:0000:00000000:00000000:[See the Dip Switch Menu to ]
+:ldrun3j:60000000:0000:00000000:00000000:[enable Invincibility.      ]
+:ldrun3j:00000000:E5E9:00000000:FFFFFFFF:Never any gold needed
+:ldrun3j:00000001:E5E9:00000001:FFFFFFFF:One more gold needed Now!
+:ldrun3j:60000000:0000:00000000:00000000:[Rounds greater than 99 dont]
+:ldrun3j:60000000:0000:00000000:00000000:[show correct round number. ]
+:ldrun3j:60000000:0000:00000000:00000000:[These only alter round for ]
+:ldrun3j:60000000:0000:00000000:00000000:[player currently playing.  ]
+:ldrun3j:00000701:E5E2:000000FF:FFFFFFFF:Select current round
+:ldrun3j:00000703:E5E2:000000FF:FFFFFFFF:Select next round
 
 ; [ Lode Runner IV - Teikoku Karano Dasshutsu ]
 :ldrun4:00000000:E702:00000099:FFFFFFFF:Infinite Credits
@@ -204035,7 +204035,7 @@
 ;lazarian~=laserbat (most locations different & lazarian doesn't need rapid fire)
 ;lazercmd~minferno
 ;lckywldj=luckywld
-;ldrun2=ldrun3=ldrun3jp~ldrun4
+;ldrun2=ldrun3=ldrun3j~ldrun4
 ;ldrun=ldruna
 ;le2=le2u~le2j  {le2j untested as bad dump}
 ;leaguemn=nbbatman=nbbatmanu
