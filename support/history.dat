@@ -32988,7 +32988,7 @@ Buttons : 2
 $end
 
 
-$info=cameltry,cameltryu,cameltryj,camltrua,
+$info=cameltry,cameltryu,cameltryj,cameltryau,
 $bio
 
 Cameltry (c) 04/1990 Taito.
@@ -35887,7 +35887,7 @@ Gus Pappas holds the official record for this game with 1,130,560 points on Nove
 $end
 
 
-$info=champbb2,champb2a,
+$info=champbb2,tbasebal,
 $bio
 
 Champion Baseball Part-2 (c) 1983 Alpha Denshi.
@@ -39732,7 +39732,7 @@ Support : Pam Banegas
 $end
 
 
-$info=combasc,combatsct,combatscj,combascb,
+$info=combasc,combatsct,combatscj,combatscb,
 $bio
 
 Combat School (c) 05/1987 Konami.
@@ -41483,7 +41483,7 @@ Designed and programmed by  Tom Hogg, Dave Storie
 $end
 
 
-$info=cosmica,cosmica2,
+$info=cosmica,cosmica2a,
 $bio
 
 Cosmic Alien (c) 01/1980 Universal.
@@ -55654,7 +55654,7 @@ LCD tapletop game released by Nintendo (Game&Watch).
 $end
 
 
-$info=donpachi,donpachk,donpachij,
+$info=donpachi,donpachikr,donpachij,
 $bio
 
 DonPachi (c) 11/1995 Atlus / Cave.
@@ -64221,7 +64221,7 @@ Sharp X68000 (1994)
 $end
 
 
-$info=exctsccr,exctsccra,exctsccb,
+$info=exctsccr,exctsccra,exctsccrb,
 $bio
 
 Exciting Soccer (c) 1983 Alpha Denshi.
@@ -69177,7 +69177,7 @@ Sega Saturn (2000) : was the last game produced for that system.
 $end
 
 
-$info=finallap,finallapd,finallapc,finlapjc,finallapjb,
+$info=finallap,finallapd,finallapc,finallapjc,finallapjb,
 $bio
 
 Final Lap (c) 12/1987 Namco.
@@ -114005,7 +114005,7 @@ Nintendo Super Famicom (1992, "Ashita no Joe Boxing")
 $end
 
 
-$info=lwings,lwings2,
+$info=lwings,lwingsa,
 $bio
 
 Legendary Wings (c) 11/1986 Capcom.
@@ -130111,7 +130111,7 @@ Commodore Amiga (1991)
 $end
 
 
-$info=megazone,megazonei,megazoneb,megazonb,megazonc,megazonea,
+$info=megazone,megazonei,megazoneb,megazonej,megazoneh,megazonea,
 $bio
 
 Mega Zone (c) 07/1983 Konami.
@@ -136116,7 +136116,7 @@ Buttons : 1
 $end
 
 
-$info=mshuttle,mshuttlj,mshutlj2,
+$info=mshuttle,mshuttlej,mshuttlej2,
 $bio
 
 Moon Shuttle (c) 09/1981 Nichibutsu.
@@ -138164,7 +138164,7 @@ Also licensed to Fuuki.
 $end
 
 
-$info=motofren,motofrenft,motofrmd,motofrenmf,
+$info=motofren,motofrenft,motofrenmd,motofrenmf,
 $bio
 
 Moto Frenzy (c) 07/1992 Atari Games.
@@ -161534,7 +161534,7 @@ This game is also known as "Dock Man".
 $end
 
 
-$info=portrait,portrata,
+$info=portrait,portraita,
 $bio
 
 Portraits (c) 1983 Olympia.
@@ -179531,7 +179531,7 @@ This game is a bootleg of "Silver Land".
 $end
 
 
-$info=roadblst,roadblst3,roadblst2,roadblst1,roadblstg,roadblstg2,roadblstg1,roadblstc,roadblstc1,roadblcg,
+$info=roadblst,roadblst3,roadblst2,roadblst1,roadblstg,roadblstg2,roadblstg1,roadblstc,roadblstc1,roadblstcg,
 $bio
 
 Road Blasters (c) 03/1987 Atari Games.
@@ -194356,7 +194356,7 @@ Palette Colors : 512
 $end
 
 
-$info=sidepckt,sidepctj,sidepcktb,
+$info=sidepckt,sidepcktj,sidepcktb,
 $bio
 
 Side Pocket (c) 06/1986 Data East.
@@ -214070,7 +214070,7 @@ Sony PlayStation
 $end
 
 
-$info=striderj,stridrja,
+$info=striderjr,striderj,
 $bio
 
 Strider Hiryu (c) 03/1989 Capcom.
@@ -215392,7 +215392,7 @@ Artist : Jerry Huber
 $end
 
 
-$info=sbasketb,sbasketg,sbaskete,sbasketu,
+$info=sbasketb,sbasketg,sbaskete,sbasketh,
 $bio
 
 Super Basketball (c) 09/1984 Konami.
@@ -233896,7 +233896,7 @@ Buttons : 1
 $end
 
 
-$info=tigeroad,tigeroadu,tigerodb,
+$info=tigeroad,tigeroadu,tigeroadb,
 $bio
 
 Tiger Road (c) 11/1987 Capcom.
@@ -234002,7 +234002,7 @@ Commodore Amiga (1989)
 $end
 
 
-$info=tigerh,tigerhb2,tigerhj,tigerhb3,tigerh2,
+$info=tigerh,tigerhb2,tigerhj,tigerhb3,tigerhb1,
 $bio
 
 Tiger-Heli (c) 1985 Taito.
@@ -248478,7 +248478,7 @@ FM Towns PC
 $end
 
 
-$info=vigilant,vigilantbl,vigilntu,vigilntj,
+$info=vigilant,vigilantbl,vigilanto,vigilantd,
 $bio
 
 Vigilante (c) 03/1988 Irem.
