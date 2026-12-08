@@ -4755,6 +4755,16 @@
 :galpans2:00000000:600021B:00000004:FFFFFFFF:Always have Maximum Power PL2
 :galpans2:00010000:600024D:00000004:FFFFFFFF:Always have Maximum Power PL2 (2/2)
 
+; [ Gekitsui Oh (Japan) ]
+:gekitsui:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:gekitsui:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+
 ; [ Gemini Wing (World) ]
 :gemini:00000000:C303:0000000A:FFFFFFFF:Infinite Lives PL1
 :gemini:00000000:C067:00000010:00000010:Invincibility PL1
@@ -59292,16 +59302,6 @@
 :gekisou:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :gekisou:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :gekisou:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Gekitsui Oh (Japan) ]
-:gekitsui:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:gekitsui:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Genix Family ]
 :genix:00000000:10B49D:00000063:FFFFFFFF:Infinite Credits
@@ -201712,7 +201712,7 @@
 :zerotime:20800000:12D9:000000C9:FFFFFFFF:Invincibility
 :zerotime:00100000:4013:00000000:00001010:Rapid Fire:This cheat enables continuous attack during by holding the fire button
 
-; [ Zero Target (World) ]
+; [ Zero Target (World, CW) ]
 :zerotrgt:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :zerotrgt:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :zerotrgt:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
