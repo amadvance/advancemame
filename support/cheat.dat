@@ -2335,6 +2335,21 @@
 :croquis:00000000:FF0329:00000003:FFFFFFFF:Infinite Helps PL1
 :croquis:00000000:FF0339:00000003:FFFFFFFF:Infinite Helps PL2
 
+; [ Dai Ressya Goutou (Japan, version K) ]
+:dairesya:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
+:dairesya:00000000:3442:00000000:FFFFFFFF:Infinite Time
+:dairesya:00000000:3604:00000003:FFFFFFFF:Infinite Ammo
+:dairesya:00000000:3205:00000004:FFFFFFFF:Invincibility
+:dairesya:60000000:0000:00000000:00000000:[Use these cheats with the  ]
+:dairesya:60000000:0000:00000000:00000000:[Infinite Ammo cheat ON for ]
+:dairesya:60000000:0000:00000000:00000000:[the best effect!!          ]
+:dairesya:00000000:3605:00000000:FFFFFFFF:Always have Fire
+:dairesya:00000000:3605:00000001:FFFFFFFF:Always have Rope
+:dairesya:00000000:3605:00000002:FFFFFFFF:Always have Bomb
+:dairesya:00000001:3605:00000000:FFFFFFFF:Get Fire Now!
+:dairesya:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
+:dairesya:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
+
 ; [ Ufo Robo Dangar (4/09/1987) ]
 :dangar:00000000:EC1F:00000003:FFFFFFFF:Infinite polymorphs
 :dangar:00000000:EC19:000000F4:FFFFFFFF:Infinite polymorph time
@@ -3031,6 +3046,21 @@
 :exvania:00000000:00C3D1:00000000:FFFFFFFF:Always have Min Bomb Strength PL4
 :exvania:00000000:00C3CC:00000040:FFFFFFFF:Always have a Fast Speed PL4
 :exvania:00000000:00C3CC:00000001:FFFFFFFF:Always have a Slow Speed PL4
+
+; [ Far West ]
+:farwest:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
+:farwest:00000000:3442:00000000:FFFFFFFF:Infinite Time
+:farwest:00000000:3604:00000003:FFFFFFFF:Infinite Ammo
+:farwest:00000000:3205:00000004:FFFFFFFF:Invincibility
+:farwest:60000000:0000:00000000:00000000:[Use these cheats with the  ]
+:farwest:60000000:0000:00000000:00000000:[Infinite Ammo cheat ON for ]
+:farwest:60000000:0000:00000000:00000000:[the best effect!!          ]
+:farwest:00000000:3605:00000000:FFFFFFFF:Always have Fire
+:farwest:00000000:3605:00000001:FFFFFFFF:Always have Rope
+:farwest:00000000:3605:00000002:FFFFFFFF:Always have Bomb
+:farwest:00000001:3605:00000000:FFFFFFFF:Get Fire Now!
+:farwest:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
+:farwest:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
 
 ; [ Fire Trap (US, rev A) ]
 :firetrap:00000000:C143:00000008:FFFFFFFF:Infinite Lives PL1
@@ -3800,6 +3830,21 @@
 :imago:00000000:C0B1:0000000D:FFFFFFFF:Infinite Lives
 :imago:20800000:0402:000000C3:FFFFFFFF:Invincibility
 :imago:20810000:04EF:000000C9:FFFFFFFF:Invincibility (2/2):Part 1 takes care of vertical and diagonal collisions, Part 2 takes care of horizontal collisions
+
+; [ Iron Horse (version K) ]
+:ironhors:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
+:ironhors:00000000:3442:00000000:FFFFFFFF:Infinite Time
+:ironhors:00000000:3604:00000003:FFFFFFFF:Infinite Ammo
+:ironhors:00000000:3205:00000004:FFFFFFFF:Invincibility
+:ironhors:60000000:0000:00000000:00000000:[Use these cheats with the  ]
+:ironhors:60000000:0000:00000000:00000000:[Infinite Ammo cheat ON for ]
+:ironhors:60000000:0000:00000000:00000000:[the best effect!!          ]
+:ironhors:00000000:3605:00000000:FFFFFFFF:Always have Fire
+:ironhors:00000000:3605:00000001:FFFFFFFF:Always have Rope
+:ironhors:00000000:3605:00000002:FFFFFFFF:Always have Bomb
+:ironhors:00000001:3605:00000000:FFFFFFFF:Get Fire Now!
+:ironhors:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
+:ironhors:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
 
 ; [ Jump Coaster (World) ]
 :jumpcoas:20800000:5CE1:000000C9:FFFFFFFF:Invincibility:You die though when fall down a floor
@@ -28031,21 +28076,6 @@
 :daireika:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :daireika:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Dai Ressya Goutou (Japan) ]
-:dairesya:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
-:dairesya:00000000:3442:00000000:FFFFFFFF:Infinite Time
-:dairesya:00000000:3604:00000003:FFFFFFFF:Infinite Ammo
-:dairesya:00000000:3205:00000004:FFFFFFFF:Invincibility
-:dairesya:60000000:0000:00000000:00000000:[Use these cheats with the  ]
-:dairesya:60000000:0000:00000000:00000000:[Infinite Ammo cheat ON for ]
-:dairesya:60000000:0000:00000000:00000000:[the best effect!!          ]
-:dairesya:00000000:3605:00000000:FFFFFFFF:Always have Fire
-:dairesya:00000000:3605:00000001:FFFFFFFF:Always have Rope
-:dairesya:00000000:3605:00000002:FFFFFFFF:Always have Bomb
-:dairesya:00000001:3605:00000000:FFFFFFFF:Get Fire Now!
-:dairesya:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
-:dairesya:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
-
 ; [ Daisenpu (Japan) ]
 :daisenpu:00000000:F000F3:00000009:FFFFFFFF:Infinite Credits
 :daisenpu:00000000:F0164D:00000008:FFFFFFFF:Infinite Lives
@@ -45632,21 +45662,6 @@
 :farmer:00000000:C0AD:00000099:FFFFFFFF:Infinite Lives PL2
 :farmer:00000000:C16E:00000004:00000004:Invincibility PL2
 
-; [ Far West ]
-:farwest:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
-:farwest:00000000:3442:00000000:FFFFFFFF:Infinite Time
-:farwest:00000000:3604:00000003:FFFFFFFF:Infinite Ammo
-:farwest:00000000:3205:00000004:FFFFFFFF:Invincibility
-:farwest:60000000:0000:00000000:00000000:[Use these cheats with the  ]
-:farwest:60000000:0000:00000000:00000000:[Infinite Ammo cheat ON for ]
-:farwest:60000000:0000:00000000:00000000:[the best effect!!          ]
-:farwest:00000000:3605:00000000:FFFFFFFF:Always have Fire
-:farwest:00000000:3605:00000001:FFFFFFFF:Always have Rope
-:farwest:00000000:3605:00000002:FFFFFFFF:Always have Bomb
-:farwest:00000001:3605:00000000:FFFFFFFF:Get Fire Now!
-:farwest:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
-:farwest:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
-
 ; [ Fast Freddie ]
 :fastfred:00000000:C005:00000009:FFFFFFFF:Infinite Lives PL1
 :fastfred:00000000:C391:00000000:FFFFFFFF:Infinite Kick PL1
@@ -63112,21 +63127,6 @@
 :irobot:00000000:0303:00000004:FFFFFFFF:Infinite Lives
 :irobot:00000000:02FF:00000001:FFFFFFFF:1 Red Square Beats Eye:Touch the square in front of the eye to beat it.
 :irobot:00000000:0435:00000000:FFFFFFFF:Eye never shows:UNTESTED
-
-; [ Iron Horse ]
-:ironhors:00000000:3270:0000000A:FFFFFFFF:Infinite Lives
-:ironhors:00000000:3442:00000000:FFFFFFFF:Infinite Time
-:ironhors:00000000:3604:00000003:FFFFFFFF:Infinite Ammo
-:ironhors:00000000:3205:00000004:FFFFFFFF:Invincibility
-:ironhors:60000000:0000:00000000:00000000:[Use these cheats with the  ]
-:ironhors:60000000:0000:00000000:00000000:[Infinite Ammo cheat ON for ]
-:ironhors:60000000:0000:00000000:00000000:[the best effect!!          ]
-:ironhors:00000000:3605:00000000:FFFFFFFF:Always have Fire
-:ironhors:00000000:3605:00000001:FFFFFFFF:Always have Rope
-:ironhors:00000000:3605:00000002:FFFFFFFF:Always have Bomb
-:ironhors:00000001:3605:00000000:FFFFFFFF:Get Fire Now!
-:ironhors:00000001:3605:00000001:FFFFFFFF:Get Rope Now!
-:ironhors:00000001:3605:00000002:FFFFFFFF:Get Bomb Now!
 
 ; [ The Irritating Maze / Ultra Denryu Iraira Bou ]
 :irrmaze:00000000:10FD89:00000064:FFFFFFFF:Infinite Continues
@@ -203906,7 +203906,7 @@
 ;cybots=cybotsj=cybotsu
 ;dadandrn=mmaulers
 ;daimakai~=(ghouls=ghoulsu)
-;dairesya=farwest=ironhors
+;dairesya=farwest=ironhors=ironhorsh
 ;daisenpu~=(twinhawk=twinhwku)
 ;daiyogen=fromance=mfunclub=mjnatsu=natsuiro=nmsengen=idolmj~=nekkyoku
 ;dambust=dambustr
