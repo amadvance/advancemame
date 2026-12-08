@@ -33384,16 +33384,16 @@
 :cosmogng:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
 ; [ Cosmo Gang the Video (Japan) ]
-:cosmognj:00000000:409B29:00000003:FFFFFFFF:Infinite Lives
-:cosmognj:00000000:100715:00000000:00000020:Always have Single Shot PL1
-:cosmognj:00000000:100715:00000020:00000020:Always have Double Shot PL1
-:cosmognj:00000000:1008CD:0000000F:FFFFFFFF:Bonus Multiplier always=16 PL1
-:cosmognj:00000000:10100B:00000001:FFFFFFFF:Invincibility PL1
-:cosmognj:00000000:100717:00000000:00000020:Always have Single Shot PL2
-:cosmognj:00000000:100717:00000000:00000020:Always have Double Shot PL2
-:cosmognj:00000000:1008CF:0000000F:FFFFFFFF:Bonus Multiplier always=16 PL2
-:cosmognj:00000000:101089:00000001:FFFFFFFF:Invincibility PL2
-:cosmognj:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
+:cosmogngj:00000000:409B29:00000003:FFFFFFFF:Infinite Lives
+:cosmogngj:00000000:100715:00000000:00000020:Always have Single Shot PL1
+:cosmogngj:00000000:100715:00000020:00000020:Always have Double Shot PL1
+:cosmogngj:00000000:1008CD:0000000F:FFFFFFFF:Bonus Multiplier always=16 PL1
+:cosmogngj:00000000:10100B:00000001:FFFFFFFF:Invincibility PL1
+:cosmogngj:00000000:100717:00000000:00000020:Always have Single Shot PL2
+:cosmogngj:00000000:100717:00000000:00000020:Always have Double Shot PL2
+:cosmogngj:00000000:1008CF:0000000F:FFFFFFFF:Bonus Multiplier always=16 PL2
+:cosmogngj:00000000:101089:00000001:FFFFFFFF:Invincibility PL2
+:cosmogngj:00000000:10FE66:00000002:FFFFFFFF:Sound Test Timer Stop:Works for all Namco Sys 2
 
 ; [ Cosmos ]
 :cosmos:00000000:1D67:00000099:FFFFFFFF:Infinite Credits
@@ -203625,7 +203625,7 @@
 ;cop01~cop01a
 ;cosmccop~gallopm72
 ;cosmica=cosmica2
-;cosmogng=cosmognj
+;cosmogng=cosmogngj
 ;cotton=cottonja=cottonu
 ;cottong=gutangtn=locomotn
 ;countrb2=countrnb=countrun
