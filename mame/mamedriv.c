@@ -732,6 +732,7 @@ const game_driver * const drivers[] =
 	DRIVER( ws90 )		/* (c) 1990 (Japan) */
 	DRIVER( pistoldm )	/* (c) 1990 (Japan) */
 	DRIVER( boxyboy )	/* (c) 1990 (US) */
+	DRIVER( boxyboya )	/* (c) 1990 (US) */
 	DRIVER( soukobdx )	/* (c) 1990 (Japan) */
 	DRIVER( puzlclub )	/* (c) 1990 (Japan) */
 	DRIVER( tankfrce )	/* (c) 1991 (US) */

@@ -2415,6 +2415,7 @@ sspacaho:
 ;** do not use in game reset (f3) or save fails !! **
 ;** saves hi-score and hiscore table - not step records **
 boxyboy:
+boxyboya:
 soukobdx:
 0:22d:3:00:00
 0:255:2c:09:00
