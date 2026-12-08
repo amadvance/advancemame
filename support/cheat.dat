@@ -17987,22 +17987,22 @@
 :amazon:20900000:084DE:0000606A:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 :amazon:20910000:08554:00006054:FFFFFFFF:Skip RAM/ROM Check (2/2):1st = RAM Check, 2nd = ROM Check
 
-; [ AmeriDarts (set 2) ]
-:amerdar2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:amerdar2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
+; [ Ameri Darts (set 2) ]
+:amerdart2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
+:amerdart2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ AmeriDarts (set 1) ]
+; [ Ameri Darts (set 1) ]
 :amerdart:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :amerdart:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
 :amerdart:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
@@ -203411,7 +203411,7 @@
 ;altbeast6=altbeast=altbeast2=altbeastj=altbeastj1=altbeastj3=altbeast4
 ;amatelas~=amazon
 ;ambush=ambushj=ambushh
-;amerdar2=amerdart (unchecked relationship)
+;amerdart2=amerdart (unchecked relationship)
 ;amidar=amidar1=amidarb=amidaro=amidaru=amigo~=amidars
 ;ampoker2=ampkr2b3=ampkr2b2=pkrdewin (unchecked relationship)
 ;amspdwy=amspdwya
