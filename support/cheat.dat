@@ -3037,6 +3037,130 @@
 :gradius3a:20900000:000096:000010A6:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 :gradius3a:00000020:040002:00000041:FFFFFFFF:Sound Test Timer Stop:[PL2 Start]Next Code
 
+; [ Growl (World, Rev 1) ]
+:growl:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
+:growl:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
+:growl:00000000:107845:00000006:FFFFFFFF:Infinite Ammo PL1
+:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growl:00000001:1078BB:00000000:FFFFFFFF:Lose Weapon Now! PL1
+:growl:00000001:1078BB:00000001:FFFFFFFF:Change to Knife Now! PL1
+:growl:00000001:1078BB:00000002:FFFFFFFF:Change to Revolver Now! PL1
+:growl:00000001:1078BB:00000003:FFFFFFFF:Change to Whip Now! PL1
+:growl:00000001:1078BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL1
+:growl:00000001:1078BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL1
+:growl:00000001:1078BB:00000007:FFFFFFFF:Change to Grenade Now! PL1
+:growl:00000001:1078BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL1
+:growl:00000001:1078BB:00000009:FFFFFFFF:Change to Sword Now! PL1
+:growl:00000000:107969:00000028:FFFFFFFF:Infinite Energy PL2
+:growl:00000000:1079C5:000000EE:FFFFFFFF:Invincibility PL2
+:growl:00000000:107945:00000006:FFFFFFFF:Infinite Ammo PL2
+:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growl:00000001:1079BB:00000000:FFFFFFFF:Lose Weapon Now! PL2
+:growl:00000001:1079BB:00000001:FFFFFFFF:Change to Knife Now! PL2
+:growl:00000001:1079BB:00000002:FFFFFFFF:Change to Revolver Now! PL2
+:growl:00000001:1079BB:00000003:FFFFFFFF:Change to Whip Now! PL2
+:growl:00000001:1079BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL2
+:growl:00000001:1079BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL2
+:growl:00000001:1079BB:00000007:FFFFFFFF:Change to Grenade Now! PL2
+:growl:00000001:1079BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL2
+:growl:00000001:1079BB:00000009:FFFFFFFF:Change to Sword Now! PL2
+:growl:00000000:107A69:00000028:FFFFFFFF:Infinite Energy PL3
+:growl:00000000:107AC5:000000EE:FFFFFFFF:Invincibility PL3
+:growl:00000000:107A45:00000006:FFFFFFFF:Infinite Ammo PL3
+:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growl:00000001:107ABB:00000000:FFFFFFFF:Lose Weapon Now! PL3
+:growl:00000001:107ABB:00000001:FFFFFFFF:Change to Knife Now! PL3
+:growl:00000001:107ABB:00000002:FFFFFFFF:Change to Revolver Now! PL3
+:growl:00000001:107ABB:00000003:FFFFFFFF:Change to Whip Now! PL3
+:growl:00000001:107ABB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL3
+:growl:00000001:107ABB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL3
+:growl:00000001:107ABB:00000007:FFFFFFFF:Change to Grenade Now! PL3
+:growl:00000001:107ABB:00000008:FFFFFFFF:Change to Crow Bar Now! PL3
+:growl:00000001:107ABB:00000009:FFFFFFFF:Change to Sword Now! PL3
+:growl:00000000:107B69:00000028:FFFFFFFF:Infinite Energy PL4
+:growl:00000000:107BC5:000000EE:FFFFFFFF:Invincibility PL4
+:growl:00000000:107B45:00000006:FFFFFFFF:Infinite Ammo PL4
+:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growl:00000001:107BBB:00000000:FFFFFFFF:Lose Weapon Now! PL4
+:growl:00000001:107BBB:00000001:FFFFFFFF:Change to Knife Now! PL4
+:growl:00000001:107BBB:00000002:FFFFFFFF:Change to Revolver Now! PL4
+:growl:00000001:107BBB:00000003:FFFFFFFF:Change to Whip Now! PL4
+:growl:00000001:107BBB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL4
+:growl:00000001:107BBB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL4
+:growl:00000001:107BBB:00000007:FFFFFFFF:Change to Grenade Now! PL4
+:growl:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
+:growl:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
+
+; [ Growl (US) ]
+:growlu:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
+:growlu:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
+:growlu:00000000:107845:00000006:FFFFFFFF:Infinite Ammo PL1
+:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growlu:00000001:1078BB:00000000:FFFFFFFF:Lose Weapon Now! PL1
+:growlu:00000001:1078BB:00000001:FFFFFFFF:Change to Knife Now! PL1
+:growlu:00000001:1078BB:00000002:FFFFFFFF:Change to Revolver Now! PL1
+:growlu:00000001:1078BB:00000003:FFFFFFFF:Change to Whip Now! PL1
+:growlu:00000001:1078BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL1
+:growlu:00000001:1078BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL1
+:growlu:00000001:1078BB:00000007:FFFFFFFF:Change to Grenade Now! PL1
+:growlu:00000001:1078BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL1
+:growlu:00000001:1078BB:00000009:FFFFFFFF:Change to Sword Now! PL1
+:growlu:00000000:107969:00000028:FFFFFFFF:Infinite Energy PL2
+:growlu:00000000:1079C5:000000EE:FFFFFFFF:Invincibility PL2
+:growlu:00000000:107945:00000006:FFFFFFFF:Infinite Ammo PL2
+:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growlu:00000001:1079BB:00000000:FFFFFFFF:Lose Weapon Now! PL2
+:growlu:00000001:1079BB:00000001:FFFFFFFF:Change to Knife Now! PL2
+:growlu:00000001:1079BB:00000002:FFFFFFFF:Change to Revolver Now! PL2
+:growlu:00000001:1079BB:00000003:FFFFFFFF:Change to Whip Now! PL2
+:growlu:00000001:1079BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL2
+:growlu:00000001:1079BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL2
+:growlu:00000001:1079BB:00000007:FFFFFFFF:Change to Grenade Now! PL2
+:growlu:00000001:1079BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL2
+:growlu:00000001:1079BB:00000009:FFFFFFFF:Change to Sword Now! PL2
+:growlu:00000000:107A69:00000028:FFFFFFFF:Infinite Energy PL3
+:growlu:00000000:107AC5:000000EE:FFFFFFFF:Invincibility PL3
+:growlu:00000000:107A45:00000006:FFFFFFFF:Infinite Ammo PL3
+:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growlu:00000001:107ABB:00000000:FFFFFFFF:Lose Weapon Now! PL3
+:growlu:00000001:107ABB:00000001:FFFFFFFF:Change to Knife Now! PL3
+:growlu:00000001:107ABB:00000002:FFFFFFFF:Change to Revolver Now! PL3
+:growlu:00000001:107ABB:00000003:FFFFFFFF:Change to Whip Now! PL3
+:growlu:00000001:107ABB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL3
+:growlu:00000001:107ABB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL3
+:growlu:00000001:107ABB:00000007:FFFFFFFF:Change to Grenade Now! PL3
+:growlu:00000001:107ABB:00000008:FFFFFFFF:Change to Crow Bar Now! PL3
+:growlu:00000001:107ABB:00000009:FFFFFFFF:Change to Sword Now! PL3
+:growlu:00000000:107B69:00000028:FFFFFFFF:Infinite Energy PL4
+:growlu:00000000:107BC5:000000EE:FFFFFFFF:Invincibility PL4
+:growlu:00000000:107B45:00000006:FFFFFFFF:Infinite Ammo PL4
+:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
+:growlu:00000001:107BBB:00000000:FFFFFFFF:Lose Weapon Now! PL4
+:growlu:00000001:107BBB:00000001:FFFFFFFF:Change to Knife Now! PL4
+:growlu:00000001:107BBB:00000002:FFFFFFFF:Change to Revolver Now! PL4
+:growlu:00000001:107BBB:00000003:FFFFFFFF:Change to Whip Now! PL4
+:growlu:00000001:107BBB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL4
+:growlu:00000001:107BBB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL4
+:growlu:00000001:107BBB:00000007:FFFFFFFF:Change to Grenade Now! PL4
+:growlu:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
+:growlu:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
+
 ; [ Grudge Match (v00.90, prototype) ]
 :grudge:00000000:0321:00000009:FFFFFFFF:Always 9 laps to go PL1:PL1 can never win
 :grudge:00000001:0321:00000001:FFFFFFFF:Last Lap Now! PL1:PL1 will win as soon as they cross the finishing line as long as a proper lap has been completed prior to crossing it
@@ -3775,6 +3899,68 @@
 :redufo:20810000:12A1:000000C9:FFFFFFFF:Invincibility (2/2):1st = Fire, 2nd = Enemy
 :redufo:00100000:4013:00000000:00001010:Rapid Fire
 :redufo:20800100:08C6:00000007:FFFFFFFF:Select Bullet Speed
+
+; [ Runark (Japan) ]
+:runark:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
+:runark:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
+:runark:00000000:107845:00000006:FFFFFFFF:Infinite Ammo PL1
+:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
+:runark:00000001:1078BB:00000000:FFFFFFFF:Lose Weapon Now! PL1
+:runark:00000001:1078BB:00000001:FFFFFFFF:Change to Knife Now! PL1
+:runark:00000001:1078BB:00000002:FFFFFFFF:Change to Revolver Now! PL1
+:runark:00000001:1078BB:00000003:FFFFFFFF:Change to Whip Now! PL1
+:runark:00000001:1078BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL1
+:runark:00000001:1078BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL1
+:runark:00000001:1078BB:00000007:FFFFFFFF:Change to Grenade Now! PL1
+:runark:00000001:1078BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL1
+:runark:00000001:1078BB:00000009:FFFFFFFF:Change to Sword Now! PL1
+:runark:00000000:107969:00000028:FFFFFFFF:Infinite Energy PL2
+:runark:00000000:1079C5:000000EE:FFFFFFFF:Invincibility PL2
+:runark:00000000:107945:00000006:FFFFFFFF:Infinite Ammo PL2
+:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
+:runark:00000001:1079BB:00000000:FFFFFFFF:Lose Weapon Now! PL2
+:runark:00000001:1079BB:00000001:FFFFFFFF:Change to Knife Now! PL2
+:runark:00000001:1079BB:00000002:FFFFFFFF:Change to Revolver Now! PL2
+:runark:00000001:1079BB:00000003:FFFFFFFF:Change to Whip Now! PL2
+:runark:00000001:1079BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL2
+:runark:00000001:1079BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL2
+:runark:00000001:1079BB:00000007:FFFFFFFF:Change to Grenade Now! PL2
+:runark:00000001:1079BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL2
+:runark:00000001:1079BB:00000009:FFFFFFFF:Change to Sword Now! PL2
+:runark:00000000:107A69:00000028:FFFFFFFF:Infinite Energy PL3
+:runark:00000000:107AC5:000000EE:FFFFFFFF:Invincibility PL3
+:runark:00000000:107A45:00000006:FFFFFFFF:Infinite Ammo PL3
+:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
+:runark:00000001:107ABB:00000000:FFFFFFFF:Lose Weapon Now! PL3
+:runark:00000001:107ABB:00000001:FFFFFFFF:Change to Knife Now! PL3
+:runark:00000001:107ABB:00000002:FFFFFFFF:Change to Revolver Now! PL3
+:runark:00000001:107ABB:00000003:FFFFFFFF:Change to Whip Now! PL3
+:runark:00000001:107ABB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL3
+:runark:00000001:107ABB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL3
+:runark:00000001:107ABB:00000007:FFFFFFFF:Change to Grenade Now! PL3
+:runark:00000001:107ABB:00000008:FFFFFFFF:Change to Crow Bar Now! PL3
+:runark:00000001:107ABB:00000009:FFFFFFFF:Change to Sword Now! PL3
+:runark:00000000:107B69:00000028:FFFFFFFF:Infinite Energy PL4
+:runark:00000000:107BC5:000000EE:FFFFFFFF:Invincibility PL4
+:runark:00000000:107B45:00000006:FFFFFFFF:Infinite Ammo PL4
+:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
+:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
+:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
+:runark:00000001:107BBB:00000000:FFFFFFFF:Lose Weapon Now! PL4
+:runark:00000001:107BBB:00000001:FFFFFFFF:Change to Knife Now! PL4
+:runark:00000001:107BBB:00000002:FFFFFFFF:Change to Revolver Now! PL4
+:runark:00000001:107BBB:00000003:FFFFFFFF:Change to Whip Now! PL4
+:runark:00000001:107BBB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL4
+:runark:00000001:107BBB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL4
+:runark:00000001:107BBB:00000007:FFFFFFFF:Change to Grenade Now! PL4
+:runark:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
+:runark:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
 
 ; [ Safari Rally (World) ]
 :safarir:00000000:2390:0000000A:FFFFFFFF:Infinite Lives PL1
@@ -54384,130 +54570,6 @@
 :groundfx:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :groundfx:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :groundfx:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Growl (World) ]
-:growl:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
-:growl:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
-:growl:00000000:107845:00000006:FFFFFFFF:Infinite Ammo PL1
-:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growl:00000001:1078BB:00000000:FFFFFFFF:Lose Weapon Now! PL1
-:growl:00000001:1078BB:00000001:FFFFFFFF:Change to Knife Now! PL1
-:growl:00000001:1078BB:00000002:FFFFFFFF:Change to Revolver Now! PL1
-:growl:00000001:1078BB:00000003:FFFFFFFF:Change to Whip Now! PL1
-:growl:00000001:1078BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL1
-:growl:00000001:1078BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL1
-:growl:00000001:1078BB:00000007:FFFFFFFF:Change to Grenade Now! PL1
-:growl:00000001:1078BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL1
-:growl:00000001:1078BB:00000009:FFFFFFFF:Change to Sword Now! PL1
-:growl:00000000:107969:00000028:FFFFFFFF:Infinite Energy PL2
-:growl:00000000:1079C5:000000EE:FFFFFFFF:Invincibility PL2
-:growl:00000000:107945:00000006:FFFFFFFF:Infinite Ammo PL2
-:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growl:00000001:1079BB:00000000:FFFFFFFF:Lose Weapon Now! PL2
-:growl:00000001:1079BB:00000001:FFFFFFFF:Change to Knife Now! PL2
-:growl:00000001:1079BB:00000002:FFFFFFFF:Change to Revolver Now! PL2
-:growl:00000001:1079BB:00000003:FFFFFFFF:Change to Whip Now! PL2
-:growl:00000001:1079BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL2
-:growl:00000001:1079BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL2
-:growl:00000001:1079BB:00000007:FFFFFFFF:Change to Grenade Now! PL2
-:growl:00000001:1079BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL2
-:growl:00000001:1079BB:00000009:FFFFFFFF:Change to Sword Now! PL2
-:growl:00000000:107A69:00000028:FFFFFFFF:Infinite Energy PL3
-:growl:00000000:107AC5:000000EE:FFFFFFFF:Invincibility PL3
-:growl:00000000:107A45:00000006:FFFFFFFF:Infinite Ammo PL3
-:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growl:00000001:107ABB:00000000:FFFFFFFF:Lose Weapon Now! PL3
-:growl:00000001:107ABB:00000001:FFFFFFFF:Change to Knife Now! PL3
-:growl:00000001:107ABB:00000002:FFFFFFFF:Change to Revolver Now! PL3
-:growl:00000001:107ABB:00000003:FFFFFFFF:Change to Whip Now! PL3
-:growl:00000001:107ABB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL3
-:growl:00000001:107ABB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL3
-:growl:00000001:107ABB:00000007:FFFFFFFF:Change to Grenade Now! PL3
-:growl:00000001:107ABB:00000008:FFFFFFFF:Change to Crow Bar Now! PL3
-:growl:00000001:107ABB:00000009:FFFFFFFF:Change to Sword Now! PL3
-:growl:00000000:107B69:00000028:FFFFFFFF:Infinite Energy PL4
-:growl:00000000:107BC5:000000EE:FFFFFFFF:Invincibility PL4
-:growl:00000000:107B45:00000006:FFFFFFFF:Infinite Ammo PL4
-:growl:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growl:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growl:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growl:00000001:107BBB:00000000:FFFFFFFF:Lose Weapon Now! PL4
-:growl:00000001:107BBB:00000001:FFFFFFFF:Change to Knife Now! PL4
-:growl:00000001:107BBB:00000002:FFFFFFFF:Change to Revolver Now! PL4
-:growl:00000001:107BBB:00000003:FFFFFFFF:Change to Whip Now! PL4
-:growl:00000001:107BBB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL4
-:growl:00000001:107BBB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL4
-:growl:00000001:107BBB:00000007:FFFFFFFF:Change to Grenade Now! PL4
-:growl:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
-:growl:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
-
-; [ Growl (US) ]
-:growlu:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
-:growlu:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
-:growlu:00000000:107845:00000006:FFFFFFFF:Infinite Ammo PL1
-:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growlu:00000001:1078BB:00000000:FFFFFFFF:Lose Weapon Now! PL1
-:growlu:00000001:1078BB:00000001:FFFFFFFF:Change to Knife Now! PL1
-:growlu:00000001:1078BB:00000002:FFFFFFFF:Change to Revolver Now! PL1
-:growlu:00000001:1078BB:00000003:FFFFFFFF:Change to Whip Now! PL1
-:growlu:00000001:1078BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL1
-:growlu:00000001:1078BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL1
-:growlu:00000001:1078BB:00000007:FFFFFFFF:Change to Grenade Now! PL1
-:growlu:00000001:1078BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL1
-:growlu:00000001:1078BB:00000009:FFFFFFFF:Change to Sword Now! PL1
-:growlu:00000000:107969:00000028:FFFFFFFF:Infinite Energy PL2
-:growlu:00000000:1079C5:000000EE:FFFFFFFF:Invincibility PL2
-:growlu:00000000:107945:00000006:FFFFFFFF:Infinite Ammo PL2
-:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growlu:00000001:1079BB:00000000:FFFFFFFF:Lose Weapon Now! PL2
-:growlu:00000001:1079BB:00000001:FFFFFFFF:Change to Knife Now! PL2
-:growlu:00000001:1079BB:00000002:FFFFFFFF:Change to Revolver Now! PL2
-:growlu:00000001:1079BB:00000003:FFFFFFFF:Change to Whip Now! PL2
-:growlu:00000001:1079BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL2
-:growlu:00000001:1079BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL2
-:growlu:00000001:1079BB:00000007:FFFFFFFF:Change to Grenade Now! PL2
-:growlu:00000001:1079BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL2
-:growlu:00000001:1079BB:00000009:FFFFFFFF:Change to Sword Now! PL2
-:growlu:00000000:107A69:00000028:FFFFFFFF:Infinite Energy PL3
-:growlu:00000000:107AC5:000000EE:FFFFFFFF:Invincibility PL3
-:growlu:00000000:107A45:00000006:FFFFFFFF:Infinite Ammo PL3
-:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growlu:00000001:107ABB:00000000:FFFFFFFF:Lose Weapon Now! PL3
-:growlu:00000001:107ABB:00000001:FFFFFFFF:Change to Knife Now! PL3
-:growlu:00000001:107ABB:00000002:FFFFFFFF:Change to Revolver Now! PL3
-:growlu:00000001:107ABB:00000003:FFFFFFFF:Change to Whip Now! PL3
-:growlu:00000001:107ABB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL3
-:growlu:00000001:107ABB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL3
-:growlu:00000001:107ABB:00000007:FFFFFFFF:Change to Grenade Now! PL3
-:growlu:00000001:107ABB:00000008:FFFFFFFF:Change to Crow Bar Now! PL3
-:growlu:00000001:107ABB:00000009:FFFFFFFF:Change to Sword Now! PL3
-:growlu:00000000:107B69:00000028:FFFFFFFF:Infinite Energy PL4
-:growlu:00000000:107BC5:000000EE:FFFFFFFF:Invincibility PL4
-:growlu:00000000:107B45:00000006:FFFFFFFF:Infinite Ammo PL4
-:growlu:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:growlu:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:growlu:60000000:000000:00000000:00000000:[ the time.                                      ]
-:growlu:00000001:107BBB:00000000:FFFFFFFF:Lose Weapon Now! PL4
-:growlu:00000001:107BBB:00000001:FFFFFFFF:Change to Knife Now! PL4
-:growlu:00000001:107BBB:00000002:FFFFFFFF:Change to Revolver Now! PL4
-:growlu:00000001:107BBB:00000003:FFFFFFFF:Change to Whip Now! PL4
-:growlu:00000001:107BBB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL4
-:growlu:00000001:107BBB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL4
-:growlu:00000001:107BBB:00000007:FFFFFFFF:Change to Grenade Now! PL4
-:growlu:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
-:growlu:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
 
 ; [ Wan Li Chang Cheng (V638C) ]
 :grtwall:00100000:1001D8:00003030:FFFFFFFF:Always Winning Hand
@@ -144903,68 +144965,6 @@
 :rugrats:20A00000:3434:00C90000:FFFFFFFF:Invincibility
 :rugrats:20910000:38C7:00007718:FFFFFFFF:Invincibility (2/2):1st = Enemy, 2nd = Carpet Roll
 
-; [ Runark (Japan) ]
-:runark:00000000:107869:00000028:FFFFFFFF:Infinite Energy PL1
-:runark:00000000:1078C5:000000EE:FFFFFFFF:Invincibility PL1
-:runark:00000000:107845:00000006:FFFFFFFF:Infinite Ammo PL1
-:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
-:runark:00000001:1078BB:00000000:FFFFFFFF:Lose Weapon Now! PL1
-:runark:00000001:1078BB:00000001:FFFFFFFF:Change to Knife Now! PL1
-:runark:00000001:1078BB:00000002:FFFFFFFF:Change to Revolver Now! PL1
-:runark:00000001:1078BB:00000003:FFFFFFFF:Change to Whip Now! PL1
-:runark:00000001:1078BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL1
-:runark:00000001:1078BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL1
-:runark:00000001:1078BB:00000007:FFFFFFFF:Change to Grenade Now! PL1
-:runark:00000001:1078BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL1
-:runark:00000001:1078BB:00000009:FFFFFFFF:Change to Sword Now! PL1
-:runark:00000000:107969:00000028:FFFFFFFF:Infinite Energy PL2
-:runark:00000000:1079C5:000000EE:FFFFFFFF:Invincibility PL2
-:runark:00000000:107945:00000006:FFFFFFFF:Infinite Ammo PL2
-:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
-:runark:00000001:1079BB:00000000:FFFFFFFF:Lose Weapon Now! PL2
-:runark:00000001:1079BB:00000001:FFFFFFFF:Change to Knife Now! PL2
-:runark:00000001:1079BB:00000002:FFFFFFFF:Change to Revolver Now! PL2
-:runark:00000001:1079BB:00000003:FFFFFFFF:Change to Whip Now! PL2
-:runark:00000001:1079BB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL2
-:runark:00000001:1079BB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL2
-:runark:00000001:1079BB:00000007:FFFFFFFF:Change to Grenade Now! PL2
-:runark:00000001:1079BB:00000008:FFFFFFFF:Change to Crow Bar Now! PL2
-:runark:00000001:1079BB:00000009:FFFFFFFF:Change to Sword Now! PL2
-:runark:00000000:107A69:00000028:FFFFFFFF:Infinite Energy PL3
-:runark:00000000:107AC5:000000EE:FFFFFFFF:Invincibility PL3
-:runark:00000000:107A45:00000006:FFFFFFFF:Infinite Ammo PL3
-:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
-:runark:00000001:107ABB:00000000:FFFFFFFF:Lose Weapon Now! PL3
-:runark:00000001:107ABB:00000001:FFFFFFFF:Change to Knife Now! PL3
-:runark:00000001:107ABB:00000002:FFFFFFFF:Change to Revolver Now! PL3
-:runark:00000001:107ABB:00000003:FFFFFFFF:Change to Whip Now! PL3
-:runark:00000001:107ABB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL3
-:runark:00000001:107ABB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL3
-:runark:00000001:107ABB:00000007:FFFFFFFF:Change to Grenade Now! PL3
-:runark:00000001:107ABB:00000008:FFFFFFFF:Change to Crow Bar Now! PL3
-:runark:00000001:107ABB:00000009:FFFFFFFF:Change to Sword Now! PL3
-:runark:00000000:107B69:00000028:FFFFFFFF:Infinite Energy PL4
-:runark:00000000:107BC5:000000EE:FFFFFFFF:Invincibility PL4
-:runark:00000000:107B45:00000006:FFFFFFFF:Infinite Ammo PL4
-:runark:60000000:000000:00000000:00000000:[ Note - these weapon cheats must be used with   ]
-:runark:60000000:000000:00000000:00000000:[ invincibility enabled and a weapon in use at   ]
-:runark:60000000:000000:00000000:00000000:[ the time.                                      ]
-:runark:00000001:107BBB:00000000:FFFFFFFF:Lose Weapon Now! PL4
-:runark:00000001:107BBB:00000001:FFFFFFFF:Change to Knife Now! PL4
-:runark:00000001:107BBB:00000002:FFFFFFFF:Change to Revolver Now! PL4
-:runark:00000001:107BBB:00000003:FFFFFFFF:Change to Whip Now! PL4
-:runark:00000001:107BBB:00000005:FFFFFFFF:Change to Assault Rifle Now! PL4
-:runark:00000001:107BBB:00000006:FFFFFFFF:Change to Rocket Launcher Now! PL4
-:runark:00000001:107BBB:00000007:FFFFFFFF:Change to Grenade Now! PL4
-:runark:00000001:107BBB:00000008:FFFFFFFF:Change to Crow Bar Now! PL4
-:runark:00000001:107BBB:00000009:FFFFFFFF:Change to Sword Now! PL4
-
 ; [ Runaway (prototype) ]
 :runaway:00000000:00E8:00000063:FFFFFFFF:Infinite Credits
 :runaway:00001301:0000:0000002A:FFFFFFFF:Select Starting Track:Set on displayed "Push 1 or 2 Player Start" message screen after inserted a credit
@@ -204133,7 +204133,7 @@
 ;grdnstrm~=stagger1~redhawk=redhawkb
 ;grindsta~=grindstm~vfive (a lot of differences!)
 ;grobda=grobda2=grobda3
-;growl=growlu=runark
+;growl=growla=growlu=runark
 ;gs4002=gs4002a (unchecked relationship)
 ;gseeker=gseekerj=gseekeru
 ;gslgr94u~gslugrsj
