@@ -6904,7 +6904,7 @@ const game_driver * const drivers[] =
 	DRIVER( cupsoc )	/* (c) 1992 Seibu Kaihatsu */
 	DRIVER( cupsocs2 )	/* (c) 1992 Seibu Kaihatsu */
 	DRIVER( olysoc92 )	/* (c) 1992 Seibu Kaihatsu */
-	DRIVER( cupsocbl )	/* bootleg */
+	DRIVER( cupsocsb )	/* bootleg */
 	DRIVER( goal92 )	/* bootleg */
 
 	/* Jaleco games */

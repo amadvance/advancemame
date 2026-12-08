@@ -35961,22 +35961,22 @@
 :cupsocs2:00000001:109E5D:00000032:FFFFFFFF:Set score = 50 Now! Right Team
 :cupsocs2:00000101:109E5D:00000063:FFFFFFFF:Select score Now! Right Team
 
-; [ Seibu Cup Soccer (bootleg) ]
-:cupsocbl:00000000:109294:00000063:FFFFFFFF:Infinite Credits
-:cupsocbl:00000000:109E25:00000063:FFFFFFFF:Infinite Time
-:cupsocbl:00000001:109E25:00000001:FFFFFFFF:Finish this Game Now!
-:cupsocbl:60000000:000000:00000000:00000000:[ The displayed score won't be updated until a  ]
-:cupsocbl:60000000:000000:00000000:00000000:[ goal has been scored!                         ]
-:cupsocbl:00000000:109E2F:00000000:FFFFFFFF:Score always 0 Left Team
-:cupsocbl:00000000:109E2F:00000063:FFFFFFFF:Score always 99 Left Team
-:cupsocbl:00000001:109E2F:00000000:FFFFFFFF:Set score = 0 Now! Left Team
-:cupsocbl:00000001:109E2F:00000032:FFFFFFFF:Set score = 50 Now! Left Team
-:cupsocbl:00000101:109E2F:00000063:FFFFFFFF:Select score Now! Left Team
-:cupsocbl:00000000:109E5D:00000000:FFFFFFFF:Score always = 0 Right Team
-:cupsocbl:00000000:109E5D:00000063:FFFFFFFF:Score always = 99 Right Team
-:cupsocbl:00000001:109E5D:00000000:FFFFFFFF:Set score = 0 Now! Right Team
-:cupsocbl:00000001:109E5D:00000032:FFFFFFFF:Set score = 50 Now! Right Team
-:cupsocbl:00000101:109E5D:00000063:FFFFFFFF:Select score Now! Right Team
+; [ Seibu Cup Soccer :Selection: (bootleg, set 1) ]
+:cupsocsb:00000000:109294:00000063:FFFFFFFF:Infinite Credits
+:cupsocsb:00000000:109E25:00000063:FFFFFFFF:Infinite Time
+:cupsocsb:00000001:109E25:00000001:FFFFFFFF:Finish this Game Now!
+:cupsocsb:60000000:000000:00000000:00000000:[ The displayed score won't be updated until a  ]
+:cupsocsb:60000000:000000:00000000:00000000:[ goal has been scored!                         ]
+:cupsocsb:00000000:109E2F:00000000:FFFFFFFF:Score always 0 Left Team
+:cupsocsb:00000000:109E2F:00000063:FFFFFFFF:Score always 99 Left Team
+:cupsocsb:00000001:109E2F:00000000:FFFFFFFF:Set score = 0 Now! Left Team
+:cupsocsb:00000001:109E2F:00000032:FFFFFFFF:Set score = 50 Now! Left Team
+:cupsocsb:00000101:109E2F:00000063:FFFFFFFF:Select score Now! Left Team
+:cupsocsb:00000000:109E5D:00000000:FFFFFFFF:Score always = 0 Right Team
+:cupsocsb:00000000:109E5D:00000063:FFFFFFFF:Score always = 99 Right Team
+:cupsocsb:00000001:109E5D:00000000:FFFFFFFF:Set score = 0 Now! Right Team
+:cupsocsb:00000001:109E5D:00000032:FFFFFFFF:Set score = 50 Now! Right Team
+:cupsocsb:00000101:109E5D:00000063:FFFFFFFF:Select score Now! Right Team
 
 ; [ Curve Ball ]
 :curvebal:00000000:0183:00000000:FFFFFFFF:Infinite Strikes
@@ -128854,7 +128854,7 @@
 ; [ Oli-Boo-Chu ]
 :olibochu:00000000:F112:00000005:FFFFFFFF:Infinite Lives
 
-; [ Olympic Soccer '92 ]
+; [ Olympic Soccer '92 (set 1) ]
 :olysoc92:00000000:109294:00000063:FFFFFFFF:Infinite Credits
 :olysoc92:00000000:109E25:00000063:FFFFFFFF:Infinite Time
 :olysoc92:00000001:109E25:00000001:FFFFFFFF:Finish this Game Now!
@@ -203652,7 +203652,7 @@
 ;ctisland~(ctisland2=ctisland3)
 ;ctribe=ctribeb
 ;cupfinal=hthero93~=(hthero94=intcup94)~=scfinals
-;cupsoc=cupsocs2=cupsocbl=goal92=olysoc92
+;cupsoc=cupsocs2=cupsocsb=goal92=olysoc92
 ;cyberb2p=cyberb21=cyberb22=cyberb23~(cyberba2=cyberbal=cyberbap)~cyberbt=cyberbt1
 ;cybots=cybotsj=cybotsu
 ;dadandrn=mmaulers
