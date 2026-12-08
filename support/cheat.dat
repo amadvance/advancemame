@@ -52867,10 +52867,10 @@
 :elandore:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :elandore:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Electric Yo-Yo, The (set 2) ]
-:elecyoy2:00000000:8740:00000003:FFFFFFFF:Infinite Lives
+; [ The Electric Yo-Yo ]
+:elecyoyoa:00000000:8740:00000003:FFFFFFFF:Infinite Lives
 
-; [ Electric Yo-Yo, The (set 1) ]
+; [ The Electric Yo-Yo (rev 1) ]
 :elecyoyo:00000000:8740:00000003:FFFFFFFF:Infinite Lives
 
 ; [ Elephant Family (Italia) ]
@@ -203754,7 +203754,7 @@
 ;eggs=scregg
 ;eggventr7=eggventr=eggvntdx
 ;ehrgeiz=ehrgeizua
-;elecyoy2=elecyoyo
+;elecyoyoa=elecyoyo
 ;elevatorb=elevator
 ;elim2=elim2a~elim2c~(elim4=elim4p)
 ;elvact2u=elvactr=elvactrj
