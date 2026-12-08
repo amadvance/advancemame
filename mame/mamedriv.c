@@ -691,7 +691,6 @@ const game_driver * const drivers[] =
 	DRIVER( skykidd )	/* (c) 1985 */
 	DRIVER( aliensec )	/* (c) 1985 */
 	DRIVER( baraduke )	/* (c) 1985 */
-	DRIVER( baraduka )	/* (c) 1985 */
 	DRIVER( metrocrs )	/* (c) 1985 */
 	DRIVER( metrocrsa )	/* (c) 1985 */
 
