@@ -3409,6 +3409,16 @@
 :potogold:00000000:028C:000000B4:FFFFFFFF:Freeze Leprechaun
 :potogold:00010000:028D:0000009C:FFFFFFFF:Freeze Leprechaun (2/2)
 
+; [ Radar Scope (TRS02, rev. D) ]
+:radarscp:00000000:621D:00000005:FFFFFFFF:Infinite Lives
+:radarscp:00000000:60AD:00000000:FFFFFFFF:Infinite Damage
+:radarscp:20800000:047A:000000C9:FFFFFFFF:Invincibility
+:radarscp:20910000:0B94:00000B96:FFFFFFFF:Invincibility (2/4):1st = Disabled damage, 2nd = Enemy
+:radarscp:20910000:0BD4:00000BD6:FFFFFFFF:Invincibility (3/4):Bomb
+:radarscp:20810000:0C12:00000014:FFFFFFFF:Invincibility (4/4):Fire
+:radarscp:00000000:6010:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
+:radarscp:00000000:6011:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
+
 ; [ Defend the Terra Attack on the Red UFO ]
 :redufo:00000000:421D:00000005:FFFFFFFF:Infinite Lives
 :redufo:20800000:0B9B:000000C9:FFFFFFFF:Invincibility
@@ -138415,16 +138425,6 @@
 :racknrol:00000000:1E88:00000000:FFFFFFFF:Infinite Time
 :racknrol:00000000:1E0A:00000006:FFFFFFFF:Infinite Lives PL1
 :racknrol:00000000:1E0B:00000006:FFFFFFFF:Infinite Lives PL2
-
-; [ Radar Scope ]
-:radarscp:00000000:621D:00000005:FFFFFFFF:Infinite Lives
-:radarscp:00000000:60AD:00000000:FFFFFFFF:Infinite Damage
-:radarscp:20800000:047A:000000C9:FFFFFFFF:Invincibility
-:radarscp:20910000:0B94:00000B96:FFFFFFFF:Invincibility (2/4):1st = Disabled damage, 2nd = Enemy
-:radarscp:20910000:0BD4:00000BD6:FFFFFFFF:Invincibility (3/4):Bomb
-:radarscp:20810000:0C12:00000014:FFFFFFFF:Invincibility (4/4):Fire
-:radarscp:00000000:6010:00000000:00000010:Rapid Fire PL1:Turn it OFF on the name entry screen
-:radarscp:00000000:6011:00000000:00000010:Rapid Fire PL2:Turn it OFF on the name entry screen
 
 ; [ Radar Zone (Rev.1) ]
 :radarzn1:00000000:1D59:00000099:FFFFFFFF:Infinite Credits
