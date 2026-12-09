@@ -10447,21 +10447,6 @@
 :pwrinst2j:00010000:400BA3:00000040:FFFFFFFF:Enabled
 :pwrinst2j:00010000:400BA3:00000000:FFFFFFFF:Disabled
 
-; [ Quintoon (UK, Game Card 95-750-206) ]
-:quintoon:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:quintoon:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Quiz (Revision 2.11) ]
 :quiz211:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :quiz211:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -32387,16 +32372,6 @@
 :cmissnx:00000000:0026:00000000:00000010:Rapid Fire
 :cmissnx:00000000:001B:0000000B:FFFFFFFF:Infinite Lives PL1
 :cmissnx:00000000:001C:0000000B:FFFFFFFF:Infinite Lives PL2
-
-; [ Cherry Master (v8.01) ]
-:cmv801:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:cmv801:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Night Star (Cassette, set 2) ]
 :cnightst2:00000000:0004:00000009:FFFFFFFF:Infinite Credits
@@ -60914,21 +60889,6 @@
 :glass10a:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 :glass10a:00000000:FED5D6:00000063:FFFFFFFF:Infinite Credits
 
-; [ Golden Crown (Dutch, Game Card 95-752-011) ]
-:gldncrwn:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:gldncrwn:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Golfing Greats (World, version L) ]
 :glfgreat:00000000:10282C:00000001:FFFFFFFF:Always get a Hole in One PL1
 :glfgreat:00000001:10282C:00000000:FFFFFFFF:Reset Strokes to 0 Now! PL1
@@ -61559,54 +61519,6 @@
 :goldnaxeu:00000000:FFE0B0:00000004:FFFFFFFF:Infinite Magic - Green D PL2
 :goldnaxeu:00000000:FFE0B0:00000006:FFFFFFFF:Infinite Magic - Blue W PL2
 :goldnaxeu:00000000:FFE0B0:00000009:FFFFFFFF:Infinite Magic - Red V PL2
-
-; [ Golden Star ]
-:goldstar:60000000:0000:00000000:00000000:[Activate 1 of these cheats ]
-:goldstar:60000000:0000:00000000:00000000:[on the "W-Up" screen.      ]
-:goldstar:00000001:BD8C:00000002:FFFFFFFF:One Win = 3rd
-:goldstar:00000001:BD8C:00000003:FFFFFFFF:One Win = 4th
-:goldstar:00000001:BD8C:00000004:FFFFFFFF:One Win = 5th
-:goldstar:00000000:BD8C:00000004:FFFFFFFF:One card to guess in W-UP
-:goldstar:00000000:BBAD:00000007:FFFFFFFF:Infinite free plays
-:goldstar:00000000:BBA5:00000009:FFFFFFFF:Always bonus - cher.
-:goldstar:00010000:BBA7:00000000:FFFFFFFF:Always bonus - cher. (2/2)
-:goldstar:00000000:BBA8:00000005:FFFFFFFF:Always bonus - bells
-:goldstar:00010000:BBA7:00000000:FFFFFFFF:Always bonus - bells (2/2)
-:goldstar:00000000:BBAB:00000001:FFFFFFFF:Always bonus - BAR 1
-:goldstar:00010000:BBA7:00000001:FFFFFFFF:Always bonus - BAR 1 (2/2)
-:goldstar:00000001:BBA5:00000009:FFFFFFFF:Get bonus - cher. Now!
-:goldstar:00010001:BBA7:00000000:FFFFFFFF:Get bonus - cher. Now! (2/2)
-:goldstar:00000001:BBA8:00000005:FFFFFFFF:Get bonus - bells Now!
-:goldstar:00010001:BBA7:00000000:FFFFFFFF:Get bonus - bells Now! (2/2)
-:goldstar:00000001:BBAB:00000001:FFFFFFFF:Get bonus - BAR 1 Now!
-:goldstar:00010001:BBA7:00000001:FFFFFFFF:Get bonus - BAR 1 Now! (2/2)
-:goldstar:00000001:BBA4:00000011:FFFFFFFF:Bonus is BAR 1
-:goldstar:00000001:BBA4:00000044:FFFFFFFF:Bonus is cherries
-:goldstar:00000001:BBA4:00000088:FFFFFFFF:Bonus is bells
-
-; [ Golden Star (Blue version) ]
-:goldstbl:60000000:0000:00000000:00000000:[Activate 1 of these cheats ]
-:goldstbl:60000000:0000:00000000:00000000:[on the "W-Up" screen.      ]
-:goldstbl:00000001:BD8C:00000002:FFFFFFFF:One Win = 3rd
-:goldstbl:00000001:BD8C:00000003:FFFFFFFF:One Win = 4th
-:goldstbl:00000001:BD8C:00000004:FFFFFFFF:One Win = 5th
-:goldstbl:00000000:BD8C:00000004:FFFFFFFF:One card to guess in W-UP
-:goldstbl:00000000:BBAD:00000007:FFFFFFFF:Infinite free plays
-:goldstbl:00000000:BBA5:00000009:FFFFFFFF:Always bonus - cher.
-:goldstbl:00010000:BBA7:00000000:FFFFFFFF:Always bonus - cher. (2/2)
-:goldstbl:00000000:BBA8:00000005:FFFFFFFF:Always bonus - bells
-:goldstbl:00010000:BBA7:00000000:FFFFFFFF:Always bonus - bells (2/2)
-:goldstbl:00000000:BBAB:00000001:FFFFFFFF:Always bonus - BAR 1
-:goldstbl:00010000:BBA7:00000001:FFFFFFFF:Always bonus - BAR 1 (2/2)
-:goldstbl:00000001:BBA5:00000009:FFFFFFFF:Get bonus - cher. Now!
-:goldstbl:00010001:BBA7:00000000:FFFFFFFF:Get bonus - cher. Now! (2/2)
-:goldstbl:00000001:BBA8:00000005:FFFFFFFF:Get bonus - bells Now!
-:goldstbl:00010001:BBA7:00000000:FFFFFFFF:Get bonus - bells Now! (2/2)
-:goldstbl:00000001:BBAB:00000001:FFFFFFFF:Get bonus - BAR 1 Now!
-:goldstbl:00010001:BBA7:00000001:FFFFFFFF:Get bonus - BAR 1 Now! (2/2)
-:goldstbl:00000001:BBA4:00000011:FFFFFFFF:Bonus is BAR 1
-:goldstbl:00000001:BBA4:00000044:FFFFFFFF:Bonus is cherries
-:goldstbl:00000001:BBA4:00000088:FFFFFFFF:Bonus is bells
 
 ; [ Golgo 13 (GLG1/VER.A) ]
 :golgo13:00000000:3B9344:00000009:FFFFFFFF:Infinite Credits
@@ -99083,17 +98995,6 @@
 :meikyuh:00010000:0162:00000099:FFFFFFFF:Always have maximum ghosts  PL2 (2/2)
 :meikyuh:00000000:014C:00000003:FFFFFFFF:Maximum Shot Power PL2
 
-; [ Meosis Magic (Japan) ]
-:meosism:00000001:000000:00000058:FFFFFFFF:Get 600 credits Now!
-:meosism:00010001:000001:00000002:FFFFFFFF:Get 600 credits Now! (2/2)
-:meosism:00000000:000734:00000001:FFFFFFFF:Get Cherries Very Often
-:meosism:00000000:000734:00000002:FFFFFFFF:Always Get Apples
-:meosism:00000000:000734:00000003:FFFFFFFF:Always Get Lemons
-:meosism:00000000:000734:00000004:FFFFFFFF:Always Get ? ? ?s
-:meosism:00000000:000734:00000005:FFFFFFFF:Always Get Top Hats
-:meosism:00000000:000734:00000006:FFFFFFFF:Get Bar Very Often
-:meosism:00000000:000734:00000007:FFFFFFFF:Get 7 7 7s Very Often
-
 ; [ Mercs (World 900302) ]
 :mercs:00000000:FF0ECD:00000009:FFFFFFFF:Infinite Time
 :mercs:00000000:FF1175:00000030:FFFFFFFF:Infinite Energy PL1
@@ -104367,30 +104268,6 @@
 :mooncrstuu:00010000:814A:00000001:FFFFFFFF:Always Have Full Size Ship (5/6)
 :mooncrstuu:00010000:814D:000000D8:FFFFFFFF:Always Have Full Size Ship (6/6)
 :mooncrstuu:00000001:823C:00000000:FFFFFFFF:Finish Current Round Now!:Use this with an activation key for best effect
-
-; [ Moon Light ]
-:moonlght:60000000:0000:00000000:00000000:[Activate 1 of these cheats ]
-:moonlght:60000000:0000:00000000:00000000:[on the "W-Up" screen.      ]
-:moonlght:00000001:BD8C:00000002:FFFFFFFF:One Win = 3rd
-:moonlght:00000001:BD8C:00000003:FFFFFFFF:One Win = 4th
-:moonlght:00000001:BD8C:00000004:FFFFFFFF:One Win = 5th
-:moonlght:00000000:BD8C:00000004:FFFFFFFF:One card to guess in W-UP
-:moonlght:00000000:BBAD:00000007:FFFFFFFF:Infinite free plays
-:moonlght:00000000:BBA5:00000009:FFFFFFFF:Always bonus - cher.
-:moonlght:00010000:BBA7:00000000:FFFFFFFF:Always bonus - cher. (2/2)
-:moonlght:00000000:BBA8:00000005:FFFFFFFF:Always bonus - bells
-:moonlght:00010000:BBA7:00000000:FFFFFFFF:Always bonus - bells (2/2)
-:moonlght:00000000:BBAB:00000001:FFFFFFFF:Always bonus - BAR 1
-:moonlght:00010000:BBA7:00000001:FFFFFFFF:Always bonus - BAR 1 (2/2)
-:moonlght:00000001:BBA5:00000009:FFFFFFFF:Get bonus - cher. Now!
-:moonlght:00010001:BBA7:00000000:FFFFFFFF:Get bonus - cher. Now! (2/2)
-:moonlght:00000001:BBA8:00000005:FFFFFFFF:Get bonus - bells Now!
-:moonlght:00010001:BBA7:00000000:FFFFFFFF:Get bonus - bells Now! (2/2)
-:moonlght:00000001:BBAB:00000001:FFFFFFFF:Get bonus - BAR 1 Now!
-:moonlght:00010001:BBA7:00000001:FFFFFFFF:Get bonus - BAR 1 Now! (2/2)
-:moonlght:00000001:BBA4:00000011:FFFFFFFF:Bonus is BAR 1
-:moonlght:00000001:BBA4:00000044:FFFFFFFF:Bonus is cherries
-:moonlght:00000001:BBA4:00000088:FFFFFFFF:Bonus is bells
 
 ; [ Moon Quasar ]
 :moonqsr:00000000:8087:000000F8:FFFFFFFF:Infinite Fuel
@@ -130499,21 +130376,6 @@
 :paperboyr2:00000000:0CCA:00000005:FFFFFFFF:Infinite Lives PL1
 :paperboyr2:00000000:0CCB:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ Paradice (Dutch, Game Card 95-750-615) ]
-:paradice:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:paradice:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Paradise ]
 :paradise:00000000:E6E0:00000009:FFFFFFFF:Slideshow Mode:Enable this cheat before you start a game - it is infact a 'Infinite Credits' cheat with a side effect!
 :paradise:00000001:E6BE:00000040:FFFFFFFF:Finish Round with 99.9% Now!
@@ -137521,21 +137383,6 @@
 :poizone:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :poizone:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
-; [ Pokio (Dutch, Game Card 95-750-278) ]
-:pokio:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:pokio:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Poker Dice ]
 :pokrdice:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :pokrdice:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -140882,21 +140729,6 @@
 :pwrgoal:20800000:0FFFFF:00000002:FFFFFFFF:Region Switch = US
 :pwrgoal:20800000:0FFFFF:00000003:FFFFFFFF:Region Switch = World
 
-; [ Pyramid (Dutch, Game Card 95-750-898) ]
-:pyramid:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:pyramid:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Pyros (US) ]
 :pyros:00000020:72BC:00000059:FFFFFFFF:Infinite Time
 :pyros:00000000:71B9:0000000A:FFFFFFFF:Infinite Lives
@@ -141289,36 +141121,6 @@
 :qndream:60000000:000000:00000000:00000000:[   00=1, 04=2, 08=3, 0C=4  ]
 :qndream:00000006:FF8397:00000000:FFFFFFFF:Watch me for good answer
 :qndream:00000000:FF8397:00000000:FFFFFFFF:Answer 1 always correct
-
-; [ Quintoon (Dutch, Game Card 95-750-243) ]
-:qntoond:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:qntoond:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Quintoon (Dutch, Game Card 95-750-136) ]
-:qntoondo:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:qntoondo:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Quiz Rouka Ni Tattenasai ]
 :qrouka:00000000:F0040C:00000009:FFFFFFFF:Infinite Credits
@@ -168073,21 +167875,6 @@
 :slmdunkj:00000001:601282:00000001:FFFFFFFF:Team 2 points = 100 Now!
 :slmdunkj:00010001:601283:00000000:FFFFFFFF:Team 2 points = 100 Now! (2/2)
 
-; [ Slots (Dutch, Game Card 95-750-368) ]
-:slotsnl:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:slotsnl:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Solar Assault DR2 (ver UAA) ]
 :slrasslt:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :slrasslt:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -168097,51 +167884,6 @@
 :slrasslt:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :slrasslt:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :slrasslt:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Slots (Belgian Cash, Game Card 95-752-008) ]
-:sltblgp1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:sltblgp1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Slots (Belgian Cash, Game Card 95-750-938) ]
-:sltblgpo:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:sltblgpo:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Slots (Belgian Token, Game Card 95-750-943) ]
-:sltblgtk:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:sltblgtk:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Sly Spy (US, revision 3) ]
 :slyspy3:00000000:30601B:00000099:FFFFFFFF:Infinite Credits
@@ -177349,16 +177091,6 @@
 ; [ Starship 1 (prototype?) ]
 :starshpp:00000000:0083:00000099:FFFFFFFF:Infinite Fuel
 :starshpp:00000000:00A0:0000000A:FFFFFFFF:Infinite Torpedos
-
-; [ Starspinner (Dutch/Nederlands) ]
-:starspnr:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:starspnr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Star Sweep (World, STP2/VER.A) ]
 :starswep:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -192101,54 +191833,6 @@
 :vitaminc:00010000:4025:0000001F:FFFFFFFF:Always winning hand (14/15)
 :vitaminc:00010000:4029:0000001F:FFFFFFFF:Always winning hand (15/15)
 
-; [ V-Liner (v0.7a) ]
-:vliner:60000000:0000:00000000:00000000:[ This game should be   ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ quite straighforward  ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ enough to find cheats ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ for. But no cheats    ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ had been submitted    ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ at the time this cheat]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ file was compiled     ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ due to the game       ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ generating zero       ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ interest from cheat   ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ finders. If you have  ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ made some cheats for  ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ this game please post ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ them on the cheat     ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ forums. Don't forget  ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ to search the cheat   ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ forums first though as]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ cheats may have been  ]:REASON 10
-:vliner:60000000:0000:00000000:00000000:[ found in the meanwhile]:REASON 10
-:vliner:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
-:vliner:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
-:vliner:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
-; [ V-Liner (v0.54) ]
-:vliner54:60000000:0000:00000000:00000000:[ This game should be   ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ quite straighforward  ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ enough to find cheats ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ for. But no cheats    ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ had been submitted    ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ at the time this cheat]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ file was compiled     ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ due to the game       ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ generating zero       ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ interest from cheat   ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ finders. If you have  ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ made some cheats for  ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ this game please post ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ them on the cheat     ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ forums. Don't forget  ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ to search the cheat   ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ forums first though as]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ cheats may have been  ]:REASON 10
-:vliner54:60000000:0000:00000000:00000000:[ found in the meanwhile]:REASON 10
-:vliner54:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
-:vliner54:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
-:vliner54:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
 ; [ Virtual Mahjong (J 961214 V1.000) ]
 :vmahjong:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :vmahjong:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -196521,16 +196205,6 @@
 :wjammers:62000000:000000:00000000:00000000:Select Cartridge/NeoGeo Type:Enable it DURING the neogeo bios booting sequence. If you miss the boot sequence reset and THEN enable it. The Home (NEOGEO) setting may open up other aspects of the game or it may even make the game unplayable.
 :wjammers:00010000:10FD82:00000080:FFFFFFFF:Arcade (MVS)
 :wjammers:00010000:10FD82:00000000:FFFFFFFF:Home (NEOGEO)
-
-; [ Wild Arrow ]
-:wldarrow:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:wldarrow:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ World Court (Japan) ]
 :wldcourt:00000000:01A0:00000000:FFFFFFFF:Game Score always = 0 PL1
@@ -202141,7 +201815,6 @@
 ; { Reason 01 } ; chainrec  [ Chain Reaction (World, Version 2.2, 1995.09.25) ]
 ; { Reason 01 } ; choko     [ Choko (Japan 010820) ]
 ; { Reason 01 } ; chwy      [ Highway Chase? (Cassette) ]
-; { Reason 01 } ; cmv801    [ Cherry Master (v8.01) ]
 ; { Reason 01 } ; cntsteer  [ Counter Steer ]
 ; { Reason 01 } ; conquer   [ Conquer ]
 ; { Reason 01 } ; coolpool  [ Cool Pool ]
@@ -202462,7 +202135,6 @@
 ; { Reason 01 } ; stadh96a  [ Stadium Hero 96 (Version EAJ) ]
 ; { Reason 01 } ; stadhr96  [ Stadium Hero 96 (Version EAD) ]
 ; { Reason 01 } ; stankatk  [ Super Tank Attack (prototype rev. 4/21/92 ) ]
-; { Reason 01 } ; starspnr  [ Starspinner (Dutch/Nederlands) ]
 ; { Reason 01 } ; startrgn  [ Star Trigon (STT1 Ver.A) ]
 ; { Reason 01 } ; stcc      [ Sega Touring Car Championship ]
 ; { Reason 01 } ; stepstag  [ Stepping Stage ]
@@ -202538,7 +202210,6 @@
 ; { Reason 01 } ; windheat  [ Winding Heat ]
 ; { Reason 01 } ; winrun    [ Winning Run ]
 ; { Reason 01 } ; winrun91  [ Winning Run 91 ]
-; { Reason 01 } ; wldarrow  [ Wild Arrow ]
 ; { Reason 01 } ; wpksoc    [ World PK Soccer ]
 ; { Reason 01 } ; wrally    [ World Rally (set 1) ]
 ; { Reason 01 } ; wrallya   [ World Rally (set 2) ]
@@ -202595,8 +202266,6 @@
 ; { Reason 10 } ; blitz2k   [ NFL Blitz 2000 ]
 ; { Reason 10 } ; blitz99   [ NFL Blitz '99 ]
 ; { Reason 10 } ; hayaosi2  [ Hayaoshi Quiz Grand Champion Taikai ]
-; { Reason 10 } ; vliner    [ V-Liner (set 1) ]
-; { Reason 10 } ; vliner54   [ V-Liner (set 2) ]
 ; { Reason 11 } ; a51site4  [ Area 51: Site 4 ]
 ; { Reason 11 } ; amerdar2  [ AmeriDarts (set 2) ]
 ; { Reason 11 } ; ar_socc   [ World Trophy Soccer (Arcadia, V 3.0) ]
@@ -202651,7 +202320,6 @@
 ; { Reason 11 } ; gepoker3  [ Poker (Version 50.02 ICB set 3) ]
 ; { Reason 11 } ; ghlpanic  [ Ghoul Panic (OB2/VER.A) ]
 ; { Reason 11 } ; ghoshunt  [ Ghost Hunter ]
-; { Reason 11 } ; gldncrwn  [ Golden Crown (Dutch, Game Card 95-752-011) ]
 ; { Reason 11 } ; glpracr3  [ Gallop Racer 3 (JAPAN) ]
 ; { Reason 11 } ; greatgun  [ Great Guns ]
 ; { Reason 11 } ; grndtour  [ Grand Tour ]
@@ -202735,7 +202403,6 @@
 ; { Reason 11 } ; pacappsp  [ Paca Paca Passion Special (PSP1/VER.A) ]
 ; { Reason 11 } ; pairlove  [ Pairs Love ]
 ; { Reason 11 } ; panicr    [ Panic Road ]
-; { Reason 11 } ; paradice  [ Paradice (Dutch, Game Card 95-750-615) ]
 ; { Reason 11 } ; phrcraze  [ Phraze Craze ]
 ; { Reason 11 } ; phrcrazs  [ Phraze Craze (Sex Kit) ]
 ; { Reason 11 } ; pitboss   [ Pit Boss ]
@@ -202745,7 +202412,6 @@
 ; { Reason 11 } ; pkscram   [ PK Scramble ]
 ; { Reason 11 } ; pntnpuzl  [ Paint & Puzzle ]
 ; { Reason 11 } ; pnyaa     [ Pochi and Nyaa ]
-; { Reason 11 } ; pokio     [ Pokio (Dutch, Game Card 95-750-278) ]
 ; { Reason 11 } ; pokrdice  [ Poker Dice ]
 ; { Reason 11 } ; policetr10  [ Police Trainer (Rev 1.0) ]
 ; { Reason 11 } ; popbingo  [ Pop Bingo ]
@@ -202758,12 +202424,8 @@
 ; { Reason 11 } ; puzlbang  [ Puzzle Bang Bang (version 2.8 / 990106) ]
 ; { Reason 11 } ; puzloopk  [ Puzz Loop (Korea) ]
 ; { Reason 11 } ; puzloopu  [ Puzz Loop (USA) ]
-; { Reason 11 } ; pyramid   [ Pyramid (Dutch, Game Card 95-750-898) ]
 ; { Reason 11 } ; qdrmfgp   [ Quiz Do Re Mi Fa Grand Prix (Japan) ]
 ; { Reason 11 } ; qdrmfgp2  [ Quiz Do Re Mi Fa Grand Prix2 - Shin-Kyoku Nyuukadayo (Japan) ]
-; { Reason 11 } ; qntoond   [ Quintoon (Dutch, Game Card 95-750-243) ]
-; { Reason 11 } ; qntoondo  [ Quintoon (Dutch, Game Card 95-750-136) ]
-; { Reason 11 } ; quintoon  [ Quintoon (UK, Game Card 95-750-203) ]
 ; { Reason 11 } ; quiz      [ Quiz (Revision 2) ]
 ; { Reason 11 } ; quiz211   [ Quiz (Revision 2.1) ]
 ; { Reason 11 } ; quizmeku  [ Quiz Mekurumeku Story ]
@@ -202800,10 +202462,6 @@
 ; { Reason 11 } ; senkyu    [ Senkyu (Japan) ]
 ; { Reason 11 } ; senkyua   [ Senkyu (Japan, set 2) ]
 ; { Reason 11 } ; shngmtkb  [ Shanghai Matekibuyuu ]
-; { Reason 11 } ; slotsnl   [ Slots (Dutch, Game Card 95-750-368) ]
-; { Reason 11 } ; sltblgp1  [ Slots (Belgian Cash, Game Card 95-752-008) ]
-; { Reason 11 } ; sltblgpo  [ Slots (Belgian Cash, Game Card 95-750-938) ]
-; { Reason 11 } ; sltblgtk  [ Slots (Belgian Token, Game Card 95-750-943) ]
 ; { Reason 11 } ; snapper   [ Snapper (Korea) ]
 ; { Reason 11 } ; spacecr   [ Space Cruiser ]
 ; { Reason 11 } ; spcfrcii  [ Special Forces II ]
@@ -203686,7 +203344,6 @@
 ;goindol=goindolj=goindolu=homo
 ;goldmedla=goldmedlb=goldmedl
 ;goldnaxeb1=goldnaxe1=goldnaxe2=goldnaxe3=goldnaxe=goldnaxej=goldnaxeu
-;goldstar=goldstbl=moonlght
 ;gondo=gondou=makyosen
 ;goonies~=pc_goons
 ;gorf~=gorfpgm1
@@ -204089,7 +203746,6 @@
 ;pyros=wardner=wardnerj
 ;qbert=qberta=qberttst
 ;qix=qixo=qixb~=qix2
-;qntoond=qntoondo    (unchecked relationship)
 ;quantum=quantum1=quantump
 ;quarterb=quarterba
 ;quartet=quarteta~=(quartet2=quartet2a)(Credit and Rapid Fire cheats are different only no real PL1-4 in 2 player version but comment covers)
@@ -204231,7 +203887,6 @@
 ;skykid=skykidd=skykido~=skykiddxo=skykiddx
 ;slikshot16=slikshot17~slikshot
 ;slither=slithera
-;sltblgp1=sltblgpo    (unchecked relationship)
 ;smashtv=smashtv4=smashtv5=smashtv6
 ;smgp=smgp5=smgp6=smgpj=smgpu=smgpu1=smgpu2=smgpu3
 ;snowbalt~snowboar
@@ -204400,7 +204055,6 @@
 ;viofight=viofightu
 ;viostorm=viostormeb=viostorma=viostormj=viostormub
 ;viprp1=viprp1s~=(viprp1oj=viprp1ot)
-;vliner=vliner54  (unchecked relationship)
 ;vmetal=vmetaln
 ;volfied=volfiedj=volfiedu
 ;von2=von254g       (unchecked relationship)

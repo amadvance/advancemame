@@ -6307,9 +6307,6 @@ const game_driver * const drivers[] =
 
 	/* The BreezaSoft games don't have proper ID codes */
 	DRIVER( jockeygp )
-	DRIVER( vliner )
-	DRIVER( vliner6e )
-	DRIVER( vliner54 )
 
 	/* Alpha Denshi games */
 	DRIVER( shougi )
@@ -7416,7 +7413,6 @@ const game_driver * const drivers[] =
 	DRIVER( eaglshot )	/* (c) 1994 Sammy */
 	DRIVER( eaglshotj )	/* (c) 1994 Sammy */
 	DRIVER( hypreact )	/* (c) 1995 Sammy */
-	DRIVER( meosism )	/* (c) 1996?Sammy */
 	DRIVER( hypreac2 )	/* (c) 1997 Sammy */
 	DRIVER( sxyreact )	/* (c) 1998 Sammy */
 	DRIVER( sxyreac2 )	/* (c) 1999 Sammy */
@@ -7850,7 +7846,6 @@ const game_driver * const drivers[] =
 	DRIVER( spinner )	/* bootleg */
 	DRIVER( dodghero )	/* (c) 1997 Sigma */
 	DRIVER( sushimar )	/* (c) 1997 Sigma */
-	DRIVER( gegege )	/* (c) 1997 Sigma / Banpresto */
 	DRIVER( b3rinsya )	/* (c) 1997 Sigma */
 	DRIVER( pepsiman )	/* (c) 1997 Sigma */
 	DRIVER( tbeastw2 )	/* (c) 1998 Sigma / Transformer Production Company / Takara */
@@ -7865,16 +7860,12 @@ const game_driver * const drivers[] =
 	DRIVER( itazuram )	/* (c) 2000 Sammy */
 	DRIVER( pyenaget )	/* (c) 2000 Sammy */
 	DRIVER( tdoboon )	/* (c) 2000 Sammy */
-	DRIVER( haekaka )	/* (c) 2001 Sammy */
 	DRIVER( kotekita )	/* (c) 2001 Sammy */
 	DRIVER( gunkids )	/* (c) 2002 Sammy */
 	DRIVER( wantouch )	/* (c) 2003 Sammy */
 	DRIVER( gocowboy )	/* (c) 2003 Sammy */
 
 	/* IGS games ( www.igs.com.tw ) */
-	DRIVER( goldstar )	/* (c) 198? IGS */
-	DRIVER( goldstbl )	/* (c) 198? IGS */
-	DRIVER( moonlght )	/* bootleg */
 	DRIVER( csk227it )	/* (c) 198? IGS */
 	DRIVER( csk234it )	/* (c) 198? IGS */
 	DRIVER( iqblock )	/* (c) 1993 */
@@ -8203,20 +8194,6 @@ const game_driver * const drivers[] =
 	DRIVER( evosocc )	/* 2001 Evoga. Evolution Soccer */
 	DRIVER( urachamu )
 	DRIVER( topbladv )
-
-	/* Scorpion 2+Video Board Games */
-	DRIVER( qntoondo )	/* 1993 */
-	DRIVER( quintoon )	/* 1993 */
-	DRIVER( quintono )	/* 1993 */
-	DRIVER( qntoond )	/* 1993 */
-	DRIVER( pokio )		/* 1994 */
-	DRIVER( slotsnl )	/* 1995 */
-	DRIVER( paradice )	/* 1995 */
-	DRIVER( pyramid )	/* 1996 */
-	DRIVER( sltblgtk )	/* 1996 */
-	DRIVER( sltblgpo )	/* 1996 */
-	DRIVER( sltblgp1 )	/* 1996 */
-	DRIVER( gldncrwn )	/* 1997 */
 
 	/* Bell-Fruit RasterSpeed */
 	DRIVER( rotr )
@@ -8598,7 +8575,6 @@ const game_driver * const drivers[] =
 	DRIVER( dambustr )
 	DRIVER( gunpey )	/* (c) 2000 Banpresto */
 	DRIVER( spaceg )	/* (c) 1979 Omori Electric Co., Ltd. */
-	DRIVER( wldarrow )	/* (c) 19?? */
 	DRIVER( mdrawpkr )	/* (c) 19?? */
 	DRIVER( laserbas )	/* (c) 1981 Amstar/HOEI */
 	DRIVER( laserbasa )	/* (c) 1981 Amstar/HOEI */
@@ -8632,8 +8608,6 @@ const game_driver * const drivers[] =
 	DRIVER( magicrd2 )	/* (c) 1996 Impera */
 	DRIVER( vroulet )	/* (c) 1989 World Game */
 	DRIVER( rcasino )	/* (c) 1984 Dyna Electronics */
-	DRIVER( cmv823 )	/* (c) 198? Corsica */
-	DRIVER( cmv801 )	/* (c) 198? Corsica */
 	DRIVER( smotor )
 	DRIVER( pokerout )
 	DRIVER( ampoker2 )	/* (c) 198? Novomatic */
@@ -8641,7 +8615,6 @@ const game_driver * const drivers[] =
 	DRIVER( ampkr2b2 )	/* (c) 198? Novomatic */
 	DRIVER( pkrdewin )	/* (c) 198? Novomatic */
 	DRIVER( lucky8 )	/* (c) 1989 Falcon */
-	DRIVER( starspnr )	/* (c) 1982? ACE */
 	DRIVER( comg239 )	/* (c) 1985 Casino Electronics Inc. */
 	DRIVER( attckufo )	/* (c) 1980 Ryoto Electric Co. */
 	DRIVER( fortecrd )
@@ -8667,10 +8640,6 @@ const game_driver * const drivers[] =
 	DRIVER( go2000 )	/* (c) 2000 SA */
 	DRIVER( mirax )		/* (c) 1985 Current Technologies */
 	DRIVER( lastfght )	/* (c) 2000 Subsino */
-	DRIVER( mtrain )	/* (c) 1997 Subsino */
-	DRIVER( mtraina )	/* (c) 1996 Subsino */
-	DRIVER( strain )	/* (c) 1996 Subsino */
-	DRIVER( tbonusal )	/* (c) 1995 Subsino (American Alpha license) */
 	DRIVER( wtrnymph )	/* (c) 1996 Subsino */
 	DRIVER( blushark )	/* (c) 199? hack? */
 	DRIVER( sliver )	/* (c) 1996 Hollow Corp */
@@ -8791,10 +8760,6 @@ const game_driver * const drivers[] =
 	/* BS Electronics */
 	DRIVER( carrera )
 	DRIVER( bsebman )
-	DRIVER( bsebmanbl )
-	DRIVER( bsebmanbl2 )
-	DRIVER( alantin )
-	DRIVER( drkseal )
 
 	/* ACL Manufacturing */
 	DRIVER( kingpin )

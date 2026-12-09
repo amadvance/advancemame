@@ -208,14 +208,6 @@ static MACHINE_DRIVER_START( wldarrow )
 	MDRV_VIDEO_UPDATE(generic_bitmapped)
 MACHINE_DRIVER_END
 
-ROM_START( wldarrow )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "a1-v48.8k",    0x0000, 0x0800, CRC(05dd8056) SHA1(556ca28d090cbf1855618ba40fc631523bdfadd5) )
-	ROM_LOAD( "a2-v48.7k",    0x0800, 0x0800, CRC(37df3acf) SHA1(a7f7f54af533dd8231bb20c526c053dd99e74863) )
-	ROM_LOAD( "a3-v48.6k",    0x1000, 0x0800, CRC(1295cee2) SHA1(61b260eb907ee4bbf1460277d09e3205c1f6d8a0) )
-	ROM_LOAD( "a4-v48.5k",    0x1800, 0x0800, CRC(5562614e) SHA1(7cb04d76e987944d385d40515396fc27ba00ae83) )
-ROM_END
-
 /*
  * Meyco Games, unknown PCB, 1981
  *
@@ -280,5 +272,4 @@ DRIVER_INIT( wldarrow )
 	}
 }
 
-GAME( 1982, wldarrow,  0,		wldarrow, wldarrow, wldarrow, ROT0, "Meyco Games, Inc.", "Wild Arrow (color, Standard V4.8)", GAME_NO_SOUND | GAME_NOT_WORKING)
 GAME( 1984, mdrawpkr,  0,		wldarrow, wldarrow, wldarrow, ROT0, "Meyco Games, Inc.", "Draw Poker - Joker's Wild (Standard)", GAME_NO_SOUND | GAME_NOT_WORKING)

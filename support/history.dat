@@ -37098,38 +37098,6 @@ King Records released a limited-edition soundtrack album for this game (Konami G
 $end
 
 
-$info=cmv801,
-$bio
-
-Cherry Master (c) 198? Corsica.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : AY8910 (@ 1.536 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 224 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 5
-
-$end
-
-
 $info=cheyenne,
 $bio
 
@@ -80905,38 +80873,6 @@ Sound and music :  Daviel Thiel
 Hardware : Steve Jaskowiak, Scott A. Allie
 
 Sales by Electrocoin Automatics LTD.
-
-$end
-
-
-$info=goldstar,goldstbl,
-$bio
-
-Golden Star (c) 1995 IGS.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.579545 Mhz)
-
-Sound Chips : AY8910 (@ 1.5 Mhz), OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 224 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 6
 
 $end
 
@@ -130500,40 +130436,6 @@ Nintendo Famicom
 $end
 
 
-$info=meosism,
-$bio
-
-Meosis Magic (c) 199? Sammy.
-
-
-- TECHNICAL -
-
-
-Main CPU : V60 (@ 16 Mhz)
-
-Sound Chips : ES5506 (@ 16 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 336 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 32768
-
-
-Players : 1
-
-Control : 2-way joystick
-
-Buttons : 5
-
-$end
-
-
 $info=mercs,mercsur1,mercsu,
 $bio
 
@@ -135922,38 +135824,6 @@ Sharp X68000 (Year unknown)
 
 
 F.A.Q. by Kevin Butler A.K.A. War Doc
-
-$end
-
-
-$info=moonlght,
-$bio
-
-Moon Light (c) ???? Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.579545 Mhz)
-
-Sound Chips : AY8910 (@ 1.5 Mhz), OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 224 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 6
 
 $end
 
@@ -208203,34 +208073,6 @@ Designed and programmed by : Steve Mayer, Dave Shepperd, Dennis Koble (at Grass 
 $end
 
 
-$info=starspnr,
-$bio
-
-Starspinner (c) 1982 ACE.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 256 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-$end
-
-
 $info=stlforce,
 $bio
 
@@ -245688,60 +245530,6 @@ Sound director : Masahiro Yuge
 $end
 
 
-$info=vliner,vliner6e,vliner54,
-$bio
-
-V-Liner (c) 2001 Dyna / BreezaSoft.
-
-
-- TECHNICAL -
-
-
-SNK Neo-Geo MVS hardware
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : YM2610 (@ 8 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 304 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 59.19 Hz
-
-Palette Colors : 4096
-
-
-Players : 2
-
-Control : 8-way Joystick
-
-Buttons : 6
-
-
-- TRIVIA -
-
-
-This game was not released on the Neo-Geo AES home console.
-
-
-- UPDATES -
-
-
-* Version 0.54
-
-
-* Version 0.6e
-
-$end
-
-
 $info=vformula,
 $bio
 
@@ -255075,34 +254863,6 @@ Players : 2
 Control : 8-way joystick
 
 Buttons : 2
-
-$end
-
-
-$info=wldarrow,
-$bio
-
-Wild Arrow (c) 1982 Meyco Games.
-
-
-- TECHNICAL -
-
-
-Main CPU : 8080 (@ 2 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 8
-
-
-Players : 1
 
 $end
 

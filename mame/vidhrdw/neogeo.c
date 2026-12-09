@@ -243,10 +243,7 @@ void neogeo_set_lower_resolution( void )
 		!strcmp(Machine->gamedrv->name,"bangbead") ||
 		!strcmp(Machine->gamedrv->name,"mslug4") ||
 		!strcmp(Machine->gamedrv->name,"ms4plus") ||
-		!strcmp(Machine->gamedrv->name,"jockeygp") ||
-		!strcmp(Machine->gamedrv->name,"vliner") ||
-		!strcmp(Machine->gamedrv->name,"vliner6e") ||
-		!strcmp(Machine->gamedrv->name,"vliner54"))
+		!strcmp(Machine->gamedrv->name,"jockeygp"))
 				set_visible_area(1*8,39*8-1,Machine->visible_area.min_y,Machine->visible_area.max_y);
 }
 

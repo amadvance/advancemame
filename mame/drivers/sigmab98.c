@@ -877,18 +877,6 @@ ROM_END
  *   MAX232CPE (@IC6)
  *   Battery (@BAT)
  */
-ROM_START( gegege )
-	ROM_REGION( 0x20000, REGION_CPU1, 0 )
-	ROM_LOAD( "b9804-1.ic7", 0x00000, 0x20000, CRC(f8b4f855) SHA1(598bd9f91123e9ab539ce3f33779bff2d072e731) )
-
-	ROM_REGION( 0x100000, REGION_GFX1, 0 )
-	ROM_LOAD( "b9804-2.ic12", 0x00000, 0x80000, CRC(4211079d) SHA1(d601c623fb909f1346fd02b8fb37b67956e2cd4e) )
-	ROM_LOAD( "b9804-3.ic13", 0x80000, 0x80000, CRC(54aeb2aa) SHA1(ccf939111f6288a889846d51bab47ff4e992c542) )
-
-	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
-	ROM_LOAD( "b9804-5.ic16", 0x00000, 0x80000, CRC(ddd7984c) SHA1(3558c495776671ffd3cd5c665b87827b3959b360) )
-ROM_END
-
 ROM_START( b3rinsya )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )
 	ROM_LOAD( "b9805-1c.ic7", 0x00000, 0x20000, CRC(a8cde2f4) SHA1(74d1f3f1710084d788a71dec0366f2c3f756fdf8) )
@@ -1006,7 +994,6 @@ static DRIVER_INIT( dashhero )
 
 GAME( 1997, dodghero, 0, dodghero, sigma_1b, dodghero, ROT0, "Sigma",             "Minna Atsumare! Dodge Hero",           0 )
 GAME( 1997, sushimar, 0, dodghero, sigma_3b, dodghero, ROT0, "Sigma",             "Itazura Daisuki! Sushimaru Kun",       0 )
-GAME( 1997, gegege,   0, sigmab98, sigma_1b, gegege,   ROT0, "Sigma / Banpresto", "GeGeGe no Kitarou Youkai Slot",        0 )
 GAME( 1997, b3rinsya, 0, sigmab98, sigma_5b, gegege,   ROT0, "Sigma",             "Burning Sanrinsya - Burning Tricycle", 0 )
 GAME( 1997, pepsiman, 0, sigmab98, sigma_3b, gegege,   ROT0, "Sigma",             "PEPSI Man",                            0 )
 GAME( 1998, tbeastw2, 0, sigmab98, sigma_3b, gegege,   ROT0, "Sigma / Transformer Production Company / Takara", "Transformers Beast Wars II", 0 )

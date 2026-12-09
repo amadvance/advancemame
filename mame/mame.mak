@@ -565,7 +565,6 @@ $(OBJ)/atlus.a: \
 $(OBJ)/bfm.a: \
 	$(OBJ)/drivers/rastersp.o \
 	$(OBJ)/drivers/bfcobra.o \
-	$(OBJ)/drivers/bfm_sc2.o $(OBJ)/vidhrdw/bfm_adr2.o \
 	$(OBJ)/drivers/mpu4.o \
 	$(OBJ)/machine/lamps.o \
 	$(OBJ)/machine/mmtr.o \
@@ -792,7 +791,6 @@ $(OBJ)/greyhnd.a: \
 
 $(OBJ)/igs.a: \
 	$(OBJ)/drivers/csk.o $(OBJ)/vidhrdw/csk.o \
-	$(OBJ)/drivers/goldstar.o $(OBJ)/vidhrdw/goldstar.o \
 	$(OBJ)/drivers/igs_blit.o \
 	$(OBJ)/drivers/iqblock.o $(OBJ)/vidhrdw/iqblock.o \
 	$(OBJ)/drivers/lordgun.o $(OBJ)/vidhrdw/lordgun.o \
@@ -1585,7 +1583,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/carrera.o \
 	$(OBJ)/drivers/cave.o $(OBJ)/vidhrdw/cave.o \
 	$(OBJ)/drivers/cedar_magnet.o \
-	$(OBJ)/drivers/cherrym.o \
 	$(OBJ)/drivers/cocoloco.o \
 	$(OBJ)/drivers/coinmstr.o \
 	$(OBJ)/drivers/coolpool.o \
@@ -1670,7 +1667,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/sprcros2.o $(OBJ)/vidhrdw/sprcros2.o \
 	$(OBJ)/drivers/ssfindo.o \
 	$(OBJ)/drivers/ssingles.o \
-	$(OBJ)/drivers/starspnr.o \
 	$(OBJ)/drivers/statriv2.o \
 	$(OBJ)/drivers/stuntair.o \
 	$(OBJ)/drivers/xavix_2000.o $(OBJ)/machine/xavix.o $(OBJ)/vidhrdw/xavix.o $(OBJ)/sndhrdw/xavix.o \

@@ -1580,10 +1580,6 @@ ROM_START( tdoboon )
 	SAMMYMDL_CART( "em4210l01.u021", CRC(3523e314) SHA1(d07c5d17d3f285be4cde810547f427e84f98968f), "em4209l01.u016", CRC(aca220fa) SHA1(7db441add16af554700e597fd9926b6ccd19d628) )
 ROM_END
 
-ROM_START( haekaka )
-	SAMMYMDL_CART( "em4208l01.u021", CRC(d23bb748) SHA1(38d5b6c4b2cd470b3a68574aeca3f9fa9032245e), "em4207l01.u016", CRC(3876961c) SHA1(3d842c1f63ea5aa7e799967928b86c5fabb4e65e) )
-ROM_END
-
 ROM_START( kotekita )
 	SAMMYMDL_CART( "vx2302l01.u021", CRC(37faa4a9) SHA1(619135d74052fb2272ce78976c2aa59a65244f12), "vx2301l01.u016", CRC(e471c1ef) SHA1(4ddf3261d8736888ebbdbd0d755aad75987b3b3d) )
 ROM_END
@@ -1728,7 +1724,6 @@ GAMEB( 2000, animalc, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "
 GAMEB( 2000, itazuram, 0, sammymdl, sammymdl, sammymdl, itazuram, ROT0, "Sammy", "Itazura Monkey", 0 )
 GAMEB( 2000, pyenaget, 0, sammymdl, sammymdl, sammymdl, pyenaget, ROT0, "Sammy", "Pye-nage Taikai", 0 )
 GAMEB( 2000, tdoboon, 0, sammymdl, tdoboon, haekaka, tdoboon, ROT0, "Sammy", "Taihou de Doboon", 0 )
-GAMEB( 2001, haekaka, 0, sammymdl, sammymdl, haekaka, haekaka, ROT0, "Sammy", "Hae Hae Ka Ka Ka", 0 )
 GAMEB( 2001, kotekita, 0, sammymdl, sammymdl, sammymdl, haekaka, ROT0, "Sammy", "Kotekitai Slot", 0 )
 GAMEB( 2002, gunkids, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Hayauchi Gun Kids", 0 )
 GAMEB( 2003, wantouch, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Wantouchable", 0 )

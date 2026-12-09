@@ -34,7 +34,6 @@
  * ?           ?           95  Ultra X Weapons / Ultra Keibitai        Banpresto + Tsuburaya Prod.
  * STA-0001B   VISCO-JJ1   96  Lovely Pop Mahjong JangJang Shimasho    Visco
  * STA-0001B   VISCO-001B  96  Storm Blade                             Visco
- * STA-0001B   P1-105A     96? Meosis Magic                            Sammy
  * STA-0001B   ?           97  Joryuu Syougi Kyoushitsu (2)            Visco
  * STA-0001B   VISCO-JJ1   97  Koi Koi Shimasho 2                      Visco
  * STA-0001B   P1-112A     97  Mahjong Hyper Reaction 2                Sammy
@@ -199,7 +198,6 @@ WRITE16_HANDLER( ssv_irq_ack_w )
  * hypreac2:   ff at the start
  * janjans1:   0,6c,60
  * keithlcy:   c at the start
- * meosism:    ff at the start
  * mslider:    c at the start
  * ryorioh:    0,c at the start
  * srmp4:      8 at the start
@@ -264,7 +262,6 @@ INTERRUPT_GEN( gdfs_interrupt )
  *
  * hypreac2:   80
  * hypreact:   80
- * meosism:    83
  * srmp4:      83, c0 in test mode (where only tilemap sprites are used)
  * srmp7:      80
  * survarts:   83
@@ -640,21 +637,6 @@ static ADDRESS_MAP_START( keithlcy_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	SSV_WRITEMEM
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( meosism_readmem, ADDRESS_SPACE_PROGRAM, 16 )
-	AM_RANGE(0x210000, 0x210001) AM_READ(watchdog_reset16_r	)	/* Watchdog */
-/* AM_RANGE(0x280000, 0x280001) AM_READ(MRA16_NOP              )   // ? read once, value not used */
-	AM_RANGE(0x580000, 0x58ffff) AM_READ(MRA16_RAM				)	/* NVRAM */
-	SSV_READMEM( 0xf00000 )
-ADDRESS_MAP_END
-static ADDRESS_MAP_START( meosism_writemem, ADDRESS_SPACE_PROGRAM, 16 )
-/*
- * AM_RANGE(0x210002, 0x210003) AM_WRITE(MWA16_NOP             )   // ? 5 at the start
- * AM_RANGE(0x500004, 0x500005) AM_WRITE(MWA16_NOP             )   // ? 0,58,18
- */
-	AM_RANGE(0x580000, 0x58ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_nvram) AM_SIZE(&ssv_nvram_size	)	/* NVRAM */
-	SSV_WRITEMEM
-ADDRESS_MAP_END
 
 /**
  * Monster Slider needs the RAM mirrored for the gameplay logic to work correctly
@@ -2032,85 +2014,6 @@ INPUT_PORTS_START( koikois2 )
 INPUT_PORTS_END
 
 
-INPUT_PORTS_START( meosism )
-	PORT_START	/* IN0 - $210002 */
-	PORT_DIPNAME( 0x0003, 0x0003, DEF_STR( Coinage ) )
-	PORT_DIPSETTING(      0x0003, "1 Medal/1 Credit" )
-	PORT_DIPSETTING(      0x0001, "1 Medal/5 Credits" )
-	PORT_DIPSETTING(      0x0002, "1 Medal/10 Credits" )
-	PORT_DIPSETTING(      0x0000, "1 Medal/20 Credits" )
-	PORT_DIPNAME( 0x0004, 0x0004, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0004, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0008, "Attendant Pay" )
-	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
-	PORT_DIPSETTING(      0x0008, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x0010, 0x0010, "Medals Payout" )
-	PORT_DIPSETTING(      0x0010, "400" )
-	PORT_DIPSETTING(      0x0000, "800" )
-	PORT_DIPNAME( 0x0020, 0x0020, "Max Credits" )
-	PORT_DIPSETTING(      0x0020, "5000" )
-	PORT_DIPSETTING(      0x0000, "9999" )
-	PORT_DIPNAME( 0x0040, 0x0040, "Hopper" )
-	PORT_DIPSETTING(      0x0000, DEF_STR( No ) )
-	PORT_DIPSETTING(      0x0040, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x0080, 0x0080, "Reel Speed" )
-	PORT_DIPSETTING(      0x0080, DEF_STR( Low ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( High ) )
-
-	PORT_START	/* IN1 - $210004 */
-	PORT_DIPNAME( 0x0003, 0x0003, "Game Rate" )
-	PORT_DIPSETTING(      0x0000, "80%" )
-	PORT_DIPSETTING(      0x0002, "85%" )
-	PORT_DIPSETTING(      0x0003, "90%" )
-	PORT_DIPSETTING(      0x0001, "95%" )
-	PORT_DIPNAME( 0x0004, 0x0004, "Unknown 2-2" )
-	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0008, "Unknown 2-3" )
-	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0010, 0x0010, "Unknown 2-4" )
-	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0020, 0x0000, DEF_STR( Controls ) )
-	PORT_DIPSETTING(      0x0000, "Complex" )
-	PORT_DIPNAME( 0x0040, 0x0000, "Coin Sensor" )
-	PORT_DIPSETTING(      0x0040, "Active High" )
-	PORT_DIPSETTING(      0x0000, "Active Low" )
-	PORT_DIPNAME( 0x0080, 0x0080, "Hopper Sensor" )
-	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-
-	PORT_START	/* IN2 - $210008 */
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_BUTTON4        )	/* bet */
-	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_BUTTON3        )	/* stop/r */
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_BUTTON2        )	/* stop/c */
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_BUTTON1        )	/* stop/l */
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )	/* no */
-	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT  )	/* yes */
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_START1         )	/* start */
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN        )	/* - */
-
-	PORT_START	/* IN3 - $21000a */
-	PORT_BIT(  0x0001, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)	/* test */
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_SERVICE3 )	/* payout */
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
-	PORT_BIT(  0x0020, IP_ACTIVE_LOW, IPT_TILT     )	/* reset */
-	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
-	PORT_BIT(  0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN  )	/* - */
-
-	PORT_START	/* IN4 - $21000c */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(10)
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 ) PORT_IMPULSE(10)
-	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )	/* service coin */
-	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* analyzer */
-	PORT_BIT(  0x0010, IP_ACTIVE_LOW, IPT_BUTTON5  )	/* max bet */
-	PORT_BIT(  0x00e0, IP_ACTIVE_LOW, IPT_UNKNOWN  )
-INPUT_PORTS_END
-
 
 INPUT_PORTS_START( mslider )
 	PORT_START	/* IN0 - $210002 */
@@ -3322,9 +3225,6 @@ static DRIVER_INIT( pastelis )
 DRIVER_INIT( keithlcy )		{	init_ssv();
 								ssv_sprites_offsx = -8;	ssv_sprites_offsy = +0xf1;
 								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xf0;	}
-DRIVER_INIT( meosism )		{	init_ssv();
-								ssv_sprites_offsx = +0;	ssv_sprites_offsy = +0xe8;
-								ssv_tilemap_offsx = +0;	ssv_tilemap_offsy = -0xef;	}
 DRIVER_INIT( mslider )		{	init_ssv();
 								ssv_sprites_offsx =-16;	ssv_sprites_offsy = +0xf0;
 								ssv_tilemap_offsx = +8;	ssv_tilemap_offsy = -0xf1;	}
@@ -3482,19 +3382,6 @@ static MACHINE_DRIVER_START( keithlcy )
 	MDRV_VISIBLE_AREA(0, 0x150-1, 4, 0xf0-1)
 MACHINE_DRIVER_END
 
-
-static MACHINE_DRIVER_START( meosism )
-
-	/* basic machine hardware */
-	MDRV_IMPORT_FROM(ssv)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(meosism_readmem, meosism_writemem)
-
-	MDRV_NVRAM_HANDLER(ssv)
-
-	/* video hardware */
-	MDRV_VISIBLE_AREA(0, 0x150-1, 0, 0xf0-1)
-MACHINE_DRIVER_END
 
 
 static MACHINE_DRIVER_START( mslider )
@@ -4262,38 +4149,6 @@ ROM_START( koikois2 )
 
 	ROM_REGION16_BE( 0x400000, REGION_SOUND4, 0 ) /* Samples */
 	ROM_COPY( REGION_SOUND2, 0x000000, 0x000000, 0x400000 )
-ROM_END
-
-
-/*
- *                         Meosis Magic (Japan, BET?)
- *
- * (c)1996 Sammy, SSV System
- *
- * P1-105A
- *
- * Custom:     DX-102 (I/O)
- * Others:     M62X42B (RTC?)
- *             64k SRAM (Back up)
- *             Ni-Cd Battery
- */
-
-ROM_START( meosism )
-	ROM_REGION16_LE( 0x100000, REGION_USER1, 0 )		/* V60 Code */
-	ROM_LOAD16_BYTE( "s15-2-2.u47", 0x000000, 0x080000, CRC(2ab0373f) SHA1(826aec3b9698ec5db5d7a72c3a24b1ef779fb227) )
-	ROM_LOAD16_BYTE( "s15-2-1.u46", 0x000001, 0x080000, CRC(a4bce148) SHA1(17ec4d91e215bd38258329b1a71e7f135c5733ad) )
-
-	ROM_REGION( 0x800000, REGION_GFX1, ROMREGION_DISPOSE )	/* Sprites */
-	ROM_LOAD( "s15-1-7.u7", 0x000000, 0x200000, CRC(ec5023cb) SHA1(3406f5143a40c8dcd2d45b44ea91c737810ab05b) )
-	ROM_LOAD( "s15-1-8.u6", 0x200000, 0x200000, CRC(f04b0836) SHA1(83678427cd0ed0d68ff770baa2693226b391f6c8) )
-	ROM_LOAD( "s15-1-5.u9", 0x400000, 0x200000, CRC(c0414b97) SHA1(3ca8423e04f606981d158065e38431f2509e1daa) )
-	ROM_LOAD( "s15-1-6.u8", 0x600000, 0x200000, CRC(d721aeb6) SHA1(3bef7e027a0e14fbf589aee32a6d9cab779da7d4) )
-
-/* The chip seems to use REGION1 too, but produces no sound from there. */
-
-	ROM_REGION16_BE( 0x400000, REGION_SOUND3, 0 )	/* Samples */
-	ROM_LOAD16_WORD_SWAP( "s15-1-4.u45", 0x000000, 0x200000, CRC(0c6738a7) SHA1(acf9056bb052db7a11cf903d77ab16425d813835) )
-	ROM_LOAD16_WORD_SWAP( "s15-1-3.u43", 0x200000, 0x200000, CRC(d7e83178) SHA1(74e5c09f6d3b2c8e1c1cc2b0eab0490b5bbc9099) )
 ROM_END
 
 
@@ -5332,7 +5187,6 @@ GAME( 1995,  gdfs,     0,        gdfs,     gdfs,     gdfs,     ROT0,   "Banprest
 GAME( 1995,  ultrax,   0,        ultrax,   ultrax,   ultrax,   ROT270, "Banpresto / Tsuburaya Productions / Seta", "Ultra X Weapons / Ultra Keibitai",        GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1995,  ultraxg,  ultrax,   ultrax,   ultrax,   ultrax,   ROT270, "Banpresto / Tsuburaya Productions / Seta", "Ultra X Weapons / Ultra Keibitai (Gamest review build)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS ) /* 95-02-16 15:30:24 on startup (newer, but could have pause functionality due to being a review build so left as clone) */
 GAME( 1996,  janjans1, 0,        janjans1, janjans1, janjans1, ROT0,   "Visco",              "Lovely Pop Mahjong JangJang Shimasho (Japan)",     GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
-GAME( 1996?, meosism,  0,        meosism,  meosism,  meosism,  ROT0,   "Sammy",              "Meosis Magic (Japan)",                             GAME_NO_COCKTAIL )
 GAME( 1996,  stmblade, 0,        stmblade, stmblade, stmblade, ROT270, "Visco",              "Storm Blade (US)",                                 GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1996,  stmbladej,stmblade, stmblade, stmblade, stmblade, ROT270, "Visco",              "Storm Blade (Japan)",                              GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS )
 GAME( 1997,  hypreac2, 0,        hypreac2, hypreac2, hypreac2, ROT0,   "Sammy",              "Mahjong Hyper Reaction 2 (Japan)",                 GAME_NO_COCKTAIL )

@@ -1141,45 +1141,6 @@ INPUT_PORTS_START( popbounc )
 	PORT_BIT( 0xff, 0x7f, IPT_DIAL  ) PORT_SENSITIVITY(10) PORT_KEYDELTA(20) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-INPUT_PORTS_START( vliner )
-	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("P1 Big")
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("P1 Small")
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_NAME("P1 Double Up")
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON4 ) PORT_NAME("P1 Start/Collect")
-
-	NGIN1 /* there is no player 2 in this game */
-
-	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_START1 ) PORT_NAME("Payout") /* to enable selection in Test Switch */
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* This bit is used.. */
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START2 )  /* there is no player 2 in this game */
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* This bit is used.. */
-	PORT_BIT( 0x30, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* memory card inserted */
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* memory card write protection */
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
-
-	NGIN3
-
-	PORT_START_TAG("IN4")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_OTHER ) PORT_NAME("Operator Menu") PORT_CODE(KEYCODE_F1)
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_NAME("Clear Credit")
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON6 ) PORT_NAME("Hopper Out")
-
-	PORT_START_TAG("IN5")
-
-	NGIN6
-INPUT_PORTS_END
-
 INPUT_PORTS_START( jockeygp )
 	NGIN0
 	NGIN1
@@ -6890,57 +6851,6 @@ ROM_START( jockeygp ) /* MVS ONLY RELEASE */
 	ROM_LOAD16_BYTE( "008-c2.c2", 0x0000001, 0x800000, CRC(6289eef9) SHA1(a2ede77bb2468a2e1486d74745a22a5451026039) ) /* Plane 2,3 */ /* mask rom TC5364205 */
 ROM_END
 
-ROM_START( vliner )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 )
-	ROM_LOAD16_WORD_SWAP( "epr_7a.p1", 0x000000, 0x080000, CRC(052f93ed) SHA1(3a5330073d21fd068d44956680cfae7faa4f3951) )
-
-	NEO_SFIX_128K( "s-1.s1", CRC(972d8c31) SHA1(41f09ef28a3791668ea304c74b8b06c117a50e9a) )
-
-	NEO_BIOS_SOUND_64K( "m-1.m1", CRC(9b92b7d1) SHA1(2c9b777feb9a8e43fa1bd942aba5afe3b5427d94) )
-
-	ROM_REGION( 0x200000, REGION_SOUND1, ROMREGION_ERASE00 )
-
-	NO_DELTAT_REGION
-
-	ROM_REGION( 0x400000, REGION_GFX3, 0 )
-	ROM_LOAD16_BYTE( "c-1.c1", 0x000000, 0x80000, CRC(5118f7c0) SHA1(b6fb6e9cbb660580d98e00780ebf248c0995145a) ) /* Plane 0,1 */
-	ROM_LOAD16_BYTE( "c-2.c2", 0x000001, 0x80000, CRC(efe9b33e) SHA1(910c651aadce9bf59e51c338ceef62287756d2e8) ) /* Plane 2,3 */
-ROM_END
-
-ROM_START( vliner6e )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 )
-	ROM_LOAD16_WORD_SWAP( "epr_6e.p1", 0x000000, 0x080000, CRC(72a2c043) SHA1(b34bcc10ff33e4465126a6865fe8bf6b6a3d6cee) )
-
-	NEO_SFIX_128K( "s-1.s1", CRC(972d8c31) SHA1(41f09ef28a3791668ea304c74b8b06c117a50e9a) )
-
-	NEO_BIOS_SOUND_64K( "m-1.m1", CRC(9b92b7d1) SHA1(2c9b777feb9a8e43fa1bd942aba5afe3b5427d94) )
-
-	ROM_REGION( 0x200000, REGION_SOUND1, ROMREGION_ERASE00 )
-
-	NO_DELTAT_REGION
-
-	ROM_REGION( 0x400000, REGION_GFX3, 0 )
-	ROM_LOAD16_BYTE( "c-1.c1", 0x000000, 0x80000, CRC(5118f7c0) SHA1(b6fb6e9cbb660580d98e00780ebf248c0995145a) ) /* Plane 0,1 */
-	ROM_LOAD16_BYTE( "c-2.c2", 0x000001, 0x80000, CRC(efe9b33e) SHA1(910c651aadce9bf59e51c338ceef62287756d2e8) ) /* Plane 2,3 */
-ROM_END
-
-ROM_START( vliner54 )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 )
-	ROM_LOAD16_WORD_SWAP( "epr_54.p1", 0x000000, 0x080000, CRC(172efc18) SHA1(8ca739f8780a9e6fa19ac2c3e931d75871603f58) )
-
-	NEO_SFIX_128K( "s-1.s1", CRC(972d8c31) SHA1(41f09ef28a3791668ea304c74b8b06c117a50e9a) )
-
-	NEO_BIOS_SOUND_64K( "m-1.m1", CRC(9b92b7d1) SHA1(2c9b777feb9a8e43fa1bd942aba5afe3b5427d94) )
-
-	ROM_REGION( 0x200000, REGION_SOUND1, ROMREGION_ERASE00 )
-
-	NO_DELTAT_REGION
-
-	ROM_REGION( 0x400000, REGION_GFX3, 0 )
-	ROM_LOAD16_BYTE( "c-1.c1", 0x000000, 0x80000, CRC(5118f7c0) SHA1(b6fb6e9cbb660580d98e00780ebf248c0995145a) ) /* Plane 0,1 */
-	ROM_LOAD16_BYTE( "c-2.c2", 0x000001, 0x80000, CRC(efe9b33e) SHA1(910c651aadce9bf59e51c338ceef62287756d2e8) ) /* Plane 2,3 */
-ROM_END
-
 /* Various Bootlegs */
 
 ROM_START( kog )
@@ -8585,33 +8495,6 @@ DRIVER_INIT( samsh5sp )
 
 static UINT16 *brza_sram;
 
-READ16_HANDLER( vliner_2c0000_r )
-{
-	return 0x0003;
-}
-
-READ16_HANDLER( vliner_coins_r )
-{
-	UINT16 res;
-	res = readinputport(4);
-
-	return res;
-}
-
-READ16_HANDLER( vliner_timer16_r )
-{
-	UINT16 res;
-	int coinflip = pd4990a_testbit_r(0);
-	int databit = pd4990a_databit_r(0);
-
-	res = 0x3f ^ (coinflip << 6) ^ (databit << 7);
-
-	res |= result_code << 8;
-	if (pending_command) res &= 0x7fff;
-
-	return res;
-}
-
 
 READ16_HANDLER( brza_sram16_2_r )
 {
@@ -8630,19 +8513,6 @@ DRIVER_INIT( jockeygp )
 	kof2000_neogeo_gfx_decrypt(0xac);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_w);
-
-	init_neogeo();
-}
-
-DRIVER_INIT( vliner )
-{
-	brza_sram = auto_malloc(0x2000);
-
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_r);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_w);
-	memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x320000, 0x320001, 0, 0, vliner_timer16_r );
-	memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x280000, 0x280001, 0, 0, vliner_coins_r );
-	memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x2c0000, 0x2c0001, 0, 0, vliner_2c0000_r );
 
 	init_neogeo();
 }
@@ -9072,9 +8942,6 @@ GAMEB( 2003, matrim, neogeo,   neogeo, neogeo_full, neogeo,  matrim,   ROT0, "No
 
 /* Breezasoft */
 GAMEB( 2001, jockeygp, neogeo,   neogeo, neogeo, jockeygp,jockeygp, ROT0, "Sun Amusement / BrezzaSoft", "Jockey Grand Prix (set 1)", 0 )
-GAMEB( 2001, vliner, neogeo,   neogeo, neogeo, vliner,  vliner,   ROT0, "Dyna / BrezzaSoft", "V-Liner (v0.7a)", 0 )
-GAMEB( 2001, vliner6e, vliner,   neogeo, neogeo, vliner,  vliner,   ROT0, "Dyna / BrezzaSoft", "V-Liner (v0.6e)", 0 )
-GAMEB( 2001, vliner54, vliner,   neogeo, neogeo, vliner,  vliner,   ROT0, "Dyna / BrezzaSoft", "V-Liner (v0.54)", 0 )
 
 /* Bootleg NeoCD to MVS conversion */
 /* parent differs from MAME on purpose: grouped with csw2, the full CD music version of the same game */
