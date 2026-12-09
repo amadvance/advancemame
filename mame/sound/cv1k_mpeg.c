@@ -19,6 +19,8 @@ static const int joint_band_counts[4];
 static const band_info band_infos[18];
 static const double scalefactors[64];
 static const double synthesis_filter[512];
+/* the idct32 coefficients, shared by all the decoders */
+static double cos_cache[32][32];
 static void read_header_amm(int layer25);
 static void read_header_mpeg2(int layer25);
 static void read_data_mpeg2();
@@ -740,7 +742,7 @@ void idct32(const double *input, double *output)
 	for(int i=0; i<32; i++) {
 		double s = 0;
 		for(int j=0; j<32; j++)
-			s += input[j] * cos(i*(2*j+1)*M_PI/64);
+			s += input[j] * cos_cache[i][j];
 		output[i] = s;
 	}
 }
@@ -775,6 +777,12 @@ void scale_and_clamp(const double *input, short *output, int step)
 
 void cv1k_mpeg_init(mpeg_audio *ctx, const void *rom)
 {
+	int i, j;
+
+	for (i = 0; i < 32; i++)
+		for (j = 0; j < 32; j++)
+			cos_cache[i][j] = cos(i*(2*j+1)*M_PI/64);
+
  memset(ctx, 0, sizeof(*ctx));
  ctx->base = rom;
  ctx->accepted = AMM;
