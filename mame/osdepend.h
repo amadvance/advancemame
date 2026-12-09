@@ -79,9 +79,11 @@ int osd_skip_this_frame(void);
  * osd_async_wait() waits the completion of the function with the given
  * identifier, and of the ones queued before. The memory written by the
  * functions is visible after the wait.
+ * osd_async_drain() waits the completion of all the queued functions.
  */
 unsigned osd_async_run(void (*func)(void *), void *arg);
 void osd_async_wait(unsigned id);
+void osd_async_drain(void);
 
 
 /*

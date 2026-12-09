@@ -5,6 +5,13 @@
  *
  * Optimized with 16-bit VRAM, row-based uploads, exact fixed-point
  * arithmetic and SSE2/NEON vector blitters.
+ *
+ * The blit list runs in the OSD async thread (osd_async_run), while the
+ * emulation continues, as MAME does with its work queue. The timing pass
+ * copies the words of the list, and the uploaded data, to a shadow of the
+ * work RAM, so the result is the same of a blit done immediately when
+ * started. The CPU doesn't read the VRAM, so only the next blit, the
+ * screen update and the exit wait for it.
  */
 
 #include <string.h>
@@ -40,7 +47,8 @@ typedef struct
 } cv1k_rect;
 
 static UINT16 *cv1k_vram;
-static UINT16 *m_use_ram;
+static UINT16 *m_ram16;			/* the work RAM, written by the CPU */
+static UINT16 *m_use_ram;		/* the shadow of the work RAM, read by the blit */
 static UINT32 m_main_rammask;
 static UINT32 m_gfx_addr, m_gfx_scroll_0_x, m_gfx_scroll_0_y, m_gfx_scroll_1_x, m_gfx_scroll_1_y;
 static UINT32 m_gfx_addr_shadowcopy, m_gfx_clip_x_shadowcopy, m_gfx_clip_y_shadowcopy;
@@ -50,6 +58,7 @@ static UINT8 m_blitter_busy;
 static UINT32 blit_delay_ns;
 static UINT16 blit_idle_op_bytes;
 static mame_timer *blit_timer;
+static unsigned blit_id;		/* the running blit, 0 if none */
 
 /*
  * SIMD: 8 pixels at a time with SSE2 (x86) or NEON (ARM), the same
@@ -462,6 +471,42 @@ INLINE UINT16 read_next_word(offs_t *addr)
 	return data;
 }
 
+/**
+ * Read a word of the work RAM in the timing pass, and copy it to the shadow
+ */
+INLINE UINT16 copy_next_word(offs_t *addr)
+{
+	const UINT32 i = ((*addr & m_main_rammask) >> 1) ^ NATIVE_ENDIAN_VALUE_LE_BE(1, 0);
+	const UINT16 data = m_ram16[i];
+	m_use_ram[i] = data;
+	*addr += 2;
+	return data;
+}
+
+/**
+ * Copy words of the work RAM to the shadow in the timing pass, and skip them.
+ * Whole dwords are copied, as the word swap of the RAM stays inside a dword.
+ */
+static void copy_words(offs_t *addr, UINT32 count)
+{
+	const UINT32 size = m_main_rammask + 1;
+	const UINT32 start = *addr & m_main_rammask & ~3;
+	const UINT32 bytes = ((*addr & 3) + count * 2 + 3) & ~3;
+
+	*addr += count * 2;
+
+	/* an upload larger than the RAM reads it all, wrapping around */
+	if (bytes >= size)
+		memcpy(m_use_ram, m_ram16, size);
+	else if (start + bytes <= size)
+		memcpy(&m_use_ram[start >> 1], &m_ram16[start >> 1], bytes);
+	else
+	{
+		memcpy(&m_use_ram[start >> 1], &m_ram16[start >> 1], size - start);
+		memcpy(m_use_ram, m_ram16, bytes - (size - start));
+	}
+}
+
 static void set_clip(int cliptype)
 {
 	if (cliptype)
@@ -528,10 +573,10 @@ static void gfx_upload_timing(UINT32 *addr)
 	UINT32 dimx, dimy;
 	int num_bytes, num_sram_clk, num_chunk_gaps;
 
-	*addr += 12;
-	dimx = (read_next_word(addr) & 0x1fff) + 1;
-	dimy = (read_next_word(addr) & 0x0fff) + 1;
-	*addr += dimx * dimy * 2;
+	copy_words(addr, 6);
+	dimx = (copy_next_word(addr) & 0x1fff) + 1;
+	dimy = (copy_next_word(addr) & 0x0fff) + 1;
+	copy_words(addr, dimx * dimy);
 
 	num_bytes = 16 + dimx * dimy * 2;
 	num_sram_clk = num_bytes / 4;
@@ -591,14 +636,14 @@ static void gfx_draw_timing(UINT32 *addr)
 	int src_num_vram_rows, dst_num_vram_rows;
 	UINT32 num_vram_clk;
 
-	*addr += 4;
-	src_x_start = read_next_word(addr);
-	src_y_start = read_next_word(addr);
-	dst_x_start = read_next_word(addr);
-	dst_y_start = read_next_word(addr);
-	src_dimx = (read_next_word(addr) & 0x1fff) + 1;
-	src_dimy = (read_next_word(addr) & 0x0fff) + 1;
-	*addr += 4;
+	copy_words(addr, 2);
+	src_x_start = copy_next_word(addr);
+	src_y_start = copy_next_word(addr);
+	dst_x_start = copy_next_word(addr);
+	dst_y_start = copy_next_word(addr);
+	src_dimx = (copy_next_word(addr) & 0x1fff) + 1;
+	src_dimy = (copy_next_word(addr) & 0x0fff) + 1;
+	copy_words(addr, 2);
 
 	dst_x_end = dst_x_start + src_dimx - 1;
 	dst_y_end = dst_y_start + src_dimy - 1;
@@ -744,7 +789,7 @@ static void gfx_create_timing(void)
 	set_clip(1);
 	for (;;)
 	{
-		const UINT16 data = read_next_word(&addr);
+		const UINT16 data = copy_next_word(&addr);
 
 		switch (data & 0xf000)
 		{
@@ -753,7 +798,7 @@ static void gfx_create_timing(void)
 				return;
 
 			case 0xc000:
-				set_clip(read_next_word(&addr));
+				set_clip(copy_next_word(&addr));
 				idle_blitter(CV1K_CLIP_OPERATION_SIZE_BYTES);
 				break;
 
@@ -808,6 +853,21 @@ static void gfx_exec(void)
 	}
 }
 
+static void gfx_exec_async(void *param)
+{
+	gfx_exec();
+}
+
+/**
+ * Wait for the running blit: it writes the VRAM, and it uses the clip
+ * and the shadow RAM of the timing pass
+ */
+static void blit_wait(void)
+{
+	osd_async_wait(blit_id);
+	blit_id = 0;
+}
+
 static void blit_done(int param)
 {
 	m_blitter_busy = 0;
@@ -837,6 +897,8 @@ static WRITE32_HANDLER(blitter_w)
 		case 0x04:
 			if (data & 1)
 			{
+				blit_wait();
+
 				m_gfx_clip_x_shadowcopy = m_gfx_scroll_1_x;
 				m_gfx_clip_y_shadowcopy = m_gfx_scroll_1_y;
 
@@ -851,7 +913,7 @@ static WRITE32_HANDLER(blitter_w)
 				timer_adjust(blit_timer, TIME_IN_NSEC(blit_delay_ns), 0, 0);
 
 				m_gfx_addr_shadowcopy = m_gfx_addr;
-				gfx_exec();
+				blit_id = osd_async_run(gfx_exec_async, 0);
 			}
 			break;
 		case 0x08: COMBINE_DATA(&m_gfx_addr); break;
@@ -875,7 +937,9 @@ WRITE32_HANDLER(cv1k_blitter_w)
 
 void cv1k_video_init(UINT32 *ram, int size)
 {
-	m_use_ram = (UINT16 *)ram;
+	m_ram16 = (UINT16 *)ram;
+	m_use_ram = auto_malloc(size);
+	memset(m_use_ram, 0, size);
 	m_main_rammask = size - 1;
 
 	/* padding after the VRAM: a source can run past the end of its row */
@@ -884,6 +948,9 @@ void cv1k_video_init(UINT32 *ram, int size)
 
 	blit_timer = timer_alloc(blit_done);
 	timer_adjust(blit_timer, TIME_NEVER, 0, 0);
+
+	blit_id = 0;
+	add_exit_callback(blit_wait);
 
 	m_gfx_addr = m_gfx_scroll_0_x = m_gfx_scroll_0_y = m_gfx_scroll_1_x = m_gfx_scroll_1_y = 0;
 	m_gfx_addr_shadowcopy = m_gfx_clip_x_shadowcopy = m_gfx_clip_y_shadowcopy = 0;
@@ -917,6 +984,8 @@ VIDEO_UPDATE(cv1k)
 	int sx = m_gfx_scroll_0_x & (VRAM_W - 1);
 	int sy = m_gfx_scroll_0_y & (VRAM_H - 1);
 	int x, y;
+
+	blit_wait();
 
 	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
 	{

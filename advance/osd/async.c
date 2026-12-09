@@ -192,6 +192,18 @@ void osd_async_wait(unsigned id)
 #endif
 }
 
+void osd_async_drain(void)
+{
+#ifdef USE_SMP
+	if (!ASYNC.init_flag)
+		return;
+
+	pthread_mutex_lock(&ASYNC.mutex);
+	async_drain();
+	pthread_mutex_unlock(&ASYNC.mutex);
+#endif
+}
+
 adv_error advance_async_init(void)
 {
 #ifdef USE_SMP

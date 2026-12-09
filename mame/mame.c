@@ -1217,6 +1217,9 @@ static void handle_save(void)
 		return;
 	}
 
+	/* the queued functions can write the state, like the VRAM of an asynchronous blit */
+	osd_async_drain();
+
 	/* open the file */
 	file = mame_fopen(Machine->gamedrv->name, saveload_pending_file, FILETYPE_STATE, 1);
 	if (file)
@@ -1299,6 +1302,9 @@ static void handle_load(void)
 		}
 		return;
 	}
+
+	/* the queued functions can write the state, like the VRAM of an asynchronous blit */
+	osd_async_drain();
 
 	/* open the file */
 	file = mame_fopen(Machine->gamedrv->name, saveload_pending_file, FILETYPE_STATE, 0);
