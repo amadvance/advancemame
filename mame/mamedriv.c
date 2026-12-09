@@ -8346,7 +8346,6 @@ const game_driver * const drivers[] =
 	DRIVER( gs4002 )	/* (c) 1982 G.E.I. */
 	DRIVER( gs4002a )	/* (c) 1982 G.E.I. */
 	DRIVER( gepoker )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gepoker1 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gepoker2 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gepoker3 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gtsers1 )	/* (c) 1984 Greyhound Electronics */
