@@ -303,7 +303,7 @@ ROM_START(eggs)
 	ROM_LOAD("screggco.b4", 0x0020, 0x0020, CRC(7cc4824b) SHA1(2a283fc17fac32e63385948bfe180d05f1fb8727)) /* unknown */
 ROM_END
 
-GAME(198 ? , dommy, 0, dommy, scregg, 0, ROT270, "Technos", "Dommy", 0)
-GAME(1983, scregg, 0, scregg, scregg, 0, ROT270, "Technos", "Scrambled Egg", 0)
-GAME(1983, eggs, scregg, scregg, scregg, 0, ROT270, "[Technos] Universal USA", "Eggs", 0)
+GAME(1983, dommy, 0, dommy, scregg, 0, ROT270, "Technos Japan", "Dommy", 0)
+GAME(1983, scregg, 0, scregg, scregg, 0, ROT270, "Technos Japan", "Scrambled Egg", 0)
+GAME(1983, eggs, scregg, scregg, scregg, 0, ROT270, "Technos Japan (Universal USA license)", "Eggs (USA)", 0)
 

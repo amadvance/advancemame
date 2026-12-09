@@ -714,9 +714,9 @@ static DRIVER_INIT(kinst2)
 	kinst_speedup = memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x887ff544, 0x887ff547, 0, 0, kinst_speedup_r);
 }
 
-GAME(1994, kinst, 0, kinst, kinst, kinst, ROT0, "Rare", "Killer Instinct (v1.5d)", 0)
+GAME(1994, kinst, 0, kinst, kinst, kinst, ROT0, "Rare / Nintendo (Midway license)", "Killer Instinct", 0)
 GAME(1994, kinstp, kinst, kinst, kinst2, kinst, ROT0, "Rare", "Killer Instinct (proto v4.7)", 0)
 
-GAME(1995, kinst2, 0, kinst, kinst2, kinst2, ROT0, "Rare", "Killer Instinct 2 (v1.4)", 0)
-GAME(1995, kinst2uk, kinst2, kinst, kinst2, kinst2, ROT0, "Rare", "Killer Instinct 2 (upgrade kit)", GAME_NOT_WORKING)
+GAME(1996, kinst2, 0, kinst, kinst2, kinst2, ROT0, "Rare / Nintendo (Midway license)", "Killer Instinct 2", 0)
+GAME(1996, kinst2uk, kinst2, kinst, kinst2, kinst2, ROT0, "Rare / Nintendo (Midway license)", "Killer Instinct 2 (upgrade kit)", GAME_NOT_WORKING)
 

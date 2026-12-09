@@ -1139,7 +1139,7 @@ ROM_START(montecar)
 	ROM_LOAD("9114.prm", 0x0200, 0x100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3)) /* sync */
 ROM_END
 
-GAME(1977, superbug, 0, superbug, superbug, superbug, ROT270, "Atari", "Super Bug", 0)
-GAME(1978, firetrk, 0, firetrk, firetrk, firetrk, ROT270, "Atari", "Fire Truck", 0)
+GAME(1977, superbug, 0, superbug, superbug, superbug, ROT270, "Atari (Kee Games)", "Super Bug", 0)
+GAME(1978, firetrk, 0, firetrk, firetrk, firetrk, ROT270, "Atari", "Fire Truck / Smokey Joe (PROM version)", 0)
 GAME(1979, montecar, 0, montecar, montecar, montecar, ROT270, "Atari", "Monte Carlo", 0)
 

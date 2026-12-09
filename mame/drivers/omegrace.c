@@ -495,6 +495,6 @@ static DRIVER_INIT(omegrace)
 	artwork_set_overlay(omegrace_overlay);
 }
 
-GAME(1981, omegrace, 0, omegrace, omegrace, omegrace, ROT0, "Midway", "Omega Race", GAME_NO_COCKTAIL)
-GAME(1981, deltrace, omegrace, omegrace, omegrace, omegrace, ROT0, "Allied Leisure", "Delta Race", GAME_NO_COCKTAIL)
+GAME(1981, omegrace, 0, omegrace, omegrace, omegrace, ROT0, "Midway", "Omega Race (set 1)", GAME_NO_COCKTAIL)
+GAME(1981, deltrace, omegrace, omegrace, omegrace, omegrace, ROT0, "bootleg (Allied Leisure)", "Delta Race", GAME_NO_COCKTAIL)
 

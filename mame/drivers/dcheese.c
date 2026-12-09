@@ -520,8 +520,8 @@ static DRIVER_INIT(dcheese)
 	ticket_dispenser_init(200, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_LOW);
 }
 
-GAME(1993, dcheese, 0, dcheese, dcheese, dcheese, ROT90, "HAR", "Double Cheese", GAME_SUPPORTS_SAVE)
-GAME(1993, lottof2, 0, dcheese, lottof2, dcheese, ROT0, "HAR", "Lotto Fun 2", GAME_SUPPORTS_SAVE)
+GAME(1993, dcheese, 0, dcheese, dcheese, dcheese, ROT90, "HAR Management", "Double Cheese", GAME_SUPPORTS_SAVE)
+GAME(1993, lottof2, 0, dcheese, lottof2, dcheese, ROT0, "HAR Management", "Lotto Fun 2", GAME_SUPPORTS_SAVE)
 GAME(1993, cecmatch, 0, fredmem, fredmem, dcheese, ROT0, "Coastal Amusements", "ChuckECheese's Match Game", GAME_SUPPORTS_SAVE)
-GAME(1994, fredmem, 0, fredmem, fredmem, dcheese, ROT0, "Coastal Amusements", "Fred Flintstones' Memory Match", GAME_SUPPORTS_SAVE)
+GAME(1994, fredmem, 0, fredmem, fredmem, dcheese, ROT0, "Coastal Amusements", "Fred Flintstone's Memory Match (World?, Ticket version, 3/17/95)", GAME_SUPPORTS_SAVE)
 

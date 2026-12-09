@@ -482,9 +482,9 @@ ROM_START(brickyrd)
 	ROM_LOAD("barricad.7h", 0x0000, 0x0200, CRC(c676fd22) SHA1(c37bf92f5a146a93bd977b2a05485addc00ab066))
 ROM_END
 
-GAME(1976, hitme, 0, hitme, hitme, 0, ROT0, "RamTek", "Hit Me (set 1)", 0)
-GAME(1976, hitme1, hitme, hitme, hitme, 0, ROT0, "RamTek", "Hit Me (set 2)", 0)
-GAME(197 ? , mirco21, hitme, hitme, hitme, 0, ROT0, "Mirco", "21 (Mirco)", 0)
-GAME(1976, barricad, 0, barricad, barricad, 0, ROT0, "RamTek", "Barricade", GAME_IMPERFECT_SOUND)
-GAME(1976, brickyrd, barricad, barricad, barricad, 0, ROT0, "RamTek", "Brickyard", GAME_IMPERFECT_SOUND)
+GAME(1976, hitme, 0, hitme, hitme, 0, ROT0, "Ramtek", "Hit Me (set 1)", 0)
+GAME(1976, hitme1, hitme, hitme, hitme, 0, ROT0, "Ramtek", "Hit Me (set 2)", 0)
+GAME(1976, mirco21, hitme, hitme, hitme, 0, ROT0, "Mirco Games", "21 (Mirco)", 0)
+GAME(1976, barricad, 0, barricad, barricad, 0, ROT0, "Ramtek", "Barricade", GAME_IMPERFECT_SOUND)
+GAME(1976, brickyrd, barricad, barricad, barricad, 0, ROT0, "Ramtek", "Brickyard", GAME_IMPERFECT_SOUND)
 

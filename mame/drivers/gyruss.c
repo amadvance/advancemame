@@ -549,7 +549,7 @@ static DRIVER_INIT(gyruss)
 	konami1_decode_cpu2();
 }
 
-GAME(1983, gyruss, 0, gyruss, gyruss, gyruss, ROT90, "Konami", "Gyruss (Konami)", 0)
+GAME(1983, gyruss, 0, gyruss, gyruss, gyruss, ROT90, "Konami", "Gyruss", 0)
 GAME(1983, gyrussce, gyruss, gyruss, gyrussce, gyruss, ROT90, "Konami (Centuri license)", "Gyruss (Centuri)", 0)
-GAME(1983, venus, gyruss, gyruss, gyrussce, gyruss, ROT90, "bootleg", "Venus", 0)
+GAME(1983, venus, gyruss, gyruss, gyrussce, gyruss, ROT90, "bootleg", "Venus (bootleg of Gyruss)", 0)
 

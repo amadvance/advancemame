@@ -553,7 +553,7 @@ ROM_START(vball2pj)
 	ROM_LOAD("25j7-0.160", 0x0800, 0x00800, CRC(2ffb68b3) SHA1(d560fdcd5e5c79d37e5b5bde22fbaf662fe89252))
 ROM_END
 
-GAME(1988, vball, 0, vball, vball, 0, ROT0, "Technos", "U.S. Championship V'ball (US)", 0)
+GAME(1988, vball, 0, vball, vball, 0, ROT0, "Technos Japan", "U.S. Championship V'ball (US)", 0)
 GAME(1988, vballb, vball, vball, vball, 0, ROT0, "bootleg", "U.S. Championship V'ball (bootleg of US set)", 0)
-GAME(1988, vball2pj, vball, vball2pj, vball2pj, 0, ROT0, "Technos", "U.S. Championship V'ball (Japan)", 0)
+GAME(1988, vball2pj, vball, vball2pj, vball2pj, 0, ROT0, "Technos Japan", "U.S. Championship V'ball (Japan)", 0)
 

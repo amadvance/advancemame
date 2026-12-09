@@ -437,6 +437,6 @@ ROM_START(fgoala)
 	ROM_LOAD_NIB_HIGH("tf10.m6", 0x0000, 0x0100, CRC(7b30b15d) SHA1(e9826a107b209e18d891ead341eda3d4523ce195))
 ROM_END
 
-GAME(1979, fgoal, 0, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal", GAME_NO_SOUND)
-GAME(1979, fgoala, fgoal, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal (different)", GAME_NO_SOUND)
+GAME(1979, fgoal, 0, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal (set 1)", GAME_NO_SOUND)
+GAME(1979, fgoala, fgoal, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal (set 2)", GAME_NO_SOUND)
 

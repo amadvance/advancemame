@@ -583,6 +583,6 @@ static DRIVER_INIT(drgnmst)
 	} while (src_pos < 0x0b7b); /* 0x0b7b is the size of the HEX rom loaded */
 }
 
-GAME(1994, drgnmst, 0, drgnmst, drgnmst, drgnmst, ROT0, "Unico", "Dragon Master", 0)
+GAME(1994, drgnmst, 0, drgnmst, drgnmst, drgnmst, ROT0, "Unico", "Dragon Master (set 1)", 0)
 GAME(1996, mastfury, 0, mastfury, drgnmst, 0, ROT0, "Unico", "Master's Fury", 0)
 

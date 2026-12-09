@@ -277,9 +277,9 @@ static DRIVER_INIT(klax)
 	atarigen_eeprom_default = NULL;
 }
 
-GAME(1989, klax, 0, klax, klax, klax, ROT0, "Atari Games", "Klax (version 6)", 0)
-GAME(1989, klax5, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (version 5)", 0)
-GAME(1989, klax4, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (version 4)", 0)
-GAME(1989, klaxj3, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (Japan, version 3)", 0)
-GAME(1989, klaxd2, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (Germany, version 2)", 0)
+GAME(1990, klax, 0, klax, klax, klax, ROT0, "Atari Games", "Klax (version 6)", 0)
+GAME(1990, klax5, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (version 5)", 0)
+GAME(1990, klax4, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (version 4)", 0)
+GAME(1990, klaxj3, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (Japan, version 3)", 0)
+GAME(1990, klaxd2, klax, klax, klax, klax, ROT0, "Atari Games", "Klax (Germany, version 2)", 0)
 

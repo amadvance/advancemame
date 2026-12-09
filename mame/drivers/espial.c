@@ -413,7 +413,7 @@ ROM_START(netwars)
 	ROM_LOAD("mmi6301.1h", 0x0100, 0x0100, CRC(c44c3771) SHA1(c86125fac28fafc744957258bf3bb5a6dc664b54)) /* palette high 4 bits */
 ROM_END
 
-GAME(1983, espial, 0, espial, espial, 0, ROT0, "[Orca] Thunderbolt", "Espial (Europe)", 0)
-GAME(1983, espialu, espial, espial, espial, 0, ROT0, "[Orca] Thunderbolt", "Espial (US?)", 0)
+GAME(1983, espial, 0, espial, espial, 0, ROT0, "Orca / Thunderbolt", "Espial (Europe)", 0)
+GAME(1983, espialu, espial, espial, espial, 0, ROT0, "Orca / Thunderbolt", "Espial (US?)", 0)
 GAME(1983, netwars, 0, netwars, netwars, 0, ROT90, "Orca (Esco Trading Co license)", "Net Wars", 0)
 

@@ -630,8 +630,8 @@ ROM_START(maniach2)
 	ROM_LOAD("prom.17", 0x0060, 0x0020, CRC(41f51d49) SHA1(7cfaf308752cbfddf5a37a31140119afc3febaa7)) /* tile palette blue component */
 ROM_END
 
-GAME(1985, matmania, 0, matmania, matmania, 0, ROT270, "Technos (Taito America license)", "Mat Mania", 0)
-GAME(1985, excthour, matmania, matmania, matmania, 0, ROT270, "Technos (Taito license)", "Exciting Hour", 0)
-GAME(1986, maniach, 0, maniach, matmania, 0, ROT270, "Technos (Taito America license)", "Mania Challenge (set 1)", 0)
-GAME(1986, maniach2, maniach, maniach, matmania, 0, ROT270, "Technos (Taito America license)", "Mania Challenge (set 2)", 0) /* earlier version? */
+GAME(1985, matmania, 0, matmania, matmania, 0, ROT270, "Technos Japan (Taito America license)", "Mat Mania", 0)
+GAME(1985, excthour, matmania, matmania, matmania, 0, ROT270, "Technos Japan (Taito license)", "Exciting Hour", 0)
+GAME(1986, maniach, 0, maniach, matmania, 0, ROT270, "Technos Japan (Taito America license)", "Mania Challenge (set 1)", 0)
+GAME(1986, maniach2, maniach, maniach, matmania, 0, ROT270, "Technos Japan (Taito America license)", "Mania Challenge (set 2)", 0) /* earlier version? */
 

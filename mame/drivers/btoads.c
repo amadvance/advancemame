@@ -282,5 +282,5 @@ ROM_START(btoads)
 	ROM_LOAD("btu109.bin", 0x00000, 0x200000, CRC(d9612ddb) SHA1(f186dfb013e81abf81ba8ac5dc7eb731c1ad82b6))
 ROM_END
 
-GAME(1994, btoads, 0, btoads, btoads, 0, ROT0, "Rare", "Battle Toads", 0)
+GAME(1994, btoads, 0, btoads, btoads, 0, ROT0, "Rare / Electronic Arts", "Battletoads", 0)
 

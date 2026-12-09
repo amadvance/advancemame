@@ -514,7 +514,7 @@ ROM_START(flagrall)
 	ROM_LOAD("9_u103.bin", 0x80000, 0x80000, CRC(01e6d654) SHA1(821d61a5b16f5cb76e2a805c8504db1ef38c3a48))
 ROM_END
 
-GAME(2000, 1945kiii, 0, k3, k3, 0, ROT270, "Oriental", "1945k III", 0)
+GAME(2000, 1945kiii, 0, k3, k3, 0, ROT270, "Oriental Soft", "1945k III (newer, OPCX2 PCB)", 0)
 GAME(1999, slspirit, 0, k3, solite, 0, ROT270, "Promat", "Solite Spirits", 0)
-GAME(1996, flagrall, 0, flagrall, flagrall, 0, ROT0, "unknown", "'96 Flag Rally", 0)
+GAME(1996, flagrall, 0, flagrall, flagrall, 0, ROT0, "Promat?", "'96 Flag Rally", 0)
 

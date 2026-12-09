@@ -227,5 +227,5 @@ ROM_START(starcrus)
 	ROM_LOAD("starcrus.g5", 0x0200, 0x0200, CRC(73b27f6e) SHA1(4a6cf9244556a2c2647d594c7a19fe1a374a57e6))
 ROM_END
 
-GAME(1977, starcrus, 0, starcrus, starcrus, 0, ROT0, "RamTek", "Star Cruiser", 0)
+GAME(1977, starcrus, 0, starcrus, starcrus, 0, ROT0, "Ramtek", "Star Cruiser", 0)
 

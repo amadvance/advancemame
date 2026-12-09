@@ -328,6 +328,6 @@ ROM_START(dogfgtj)
 	ROM_LOAD("bx21.64", 0x0020, 0x0020, CRC(5de4319f) SHA1(f70e116b80627d3eccc27c1964b08a0c8cdfff44))
 ROM_END
 
-GAME(1984, dogfgt, 0, dogfgt, dogfgt, 0, ROT0, "Technos", "Acrobatic Dog-Fight", 0)
-GAME(1984, dogfgtj, dogfgt, dogfgt, dogfgt, 0, ROT0, "Technos", "Dog-Fight (Japan)", 0)
+GAME(1984, dogfgt, 0, dogfgt, dogfgt, 0, ROT0, "Technos Japan", "Acrobatic Dog-Fight", 0)
+GAME(1984, dogfgtj, dogfgt, dogfgt, dogfgt, 0, ROT0, "Technos Japan", "But-ten Ohara's Suit-Cha Luck-a Dog-Fight (Japan)", 0)
 

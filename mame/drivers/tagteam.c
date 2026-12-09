@@ -356,6 +356,6 @@ ROM_START(tagteam)
 	ROM_LOAD("fjo.25", 0x0020, 0x0020, CRC(24da2b63) SHA1(4db7e1ff1b9fd5ae4098cd7ca66cf1fa2574501a)) /* What is this prom for? */
 ROM_END
 
-GAME(1983, bigprowr, 0, tagteam, bigprowr, 0, ROT270, "Technos", "The Big Pro Wrestling!", 0)
-GAME(1983, tagteam, bigprowr, tagteam, tagteam, 0, ROT270, "Technos (Data East license)", "Tag Team Wrestling", 0)
+GAME(1983, bigprowr, 0, tagteam, bigprowr, 0, ROT270, "Technos Japan", "The Big Pro Wrestling! (set 1)", 0)
+GAME(1983, tagteam, bigprowr, tagteam, tagteam, 0, ROT270, "Technos Japan (Data East license)", "Tag Team Wrestling", 0)
 

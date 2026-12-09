@@ -1282,7 +1282,7 @@ ROM_START(greatgun)
 	ROM_LOAD("great_guns_psb19_ra1.rom19.9c", 0x5c000, 0x2000, CRC(68752e0d) SHA1(58a4921e4f774af5e1ef7af67f06e9b43643ffab))
 ROM_END
 
-GAME(1983, mazerbla, 0, mazerbla, mazerbla, 0, ROT0, "Stern", "Mazer Blazer (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND | GAME_NOT_WORKING)
-GAME(1983, mazerblaa, mazerbla, mazerbla, mazerbla, 0, ROT0, "Stern", "Mazer Blazer (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND | GAME_NOT_WORKING)
-GAME(1983, greatgun, 0, greatgun, greatgun, 0, ROT0, "Stern", "Great Guns", GAME_IMPERFECT_GRAPHICS)
+GAME(1983, mazerbla, 0, mazerbla, mazerbla, 0, ROT0, "Stern Electronics", "Mazer Blazer (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND | GAME_NOT_WORKING)
+GAME(1983, mazerblaa, mazerbla, mazerbla, mazerbla, 0, ROT0, "Stern Electronics", "Mazer Blazer (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND | GAME_NOT_WORKING)
+GAME(1983, greatgun, 0, greatgun, greatgun, 0, ROT0, "Stern Electronics", "Great Guns", GAME_IMPERFECT_GRAPHICS)
 

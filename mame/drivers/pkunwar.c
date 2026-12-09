@@ -229,6 +229,6 @@ ROM_START(pkunwarj)
 	ROM_LOAD("pkwar.col", 0x0000, 0x0020, CRC(af0fc5e2) SHA1(480908bf893211b580ae19cfb40dc35ad1bbc343))
 ROM_END
 
-GAME(1985 ? , pkunwar, 0, pkunwar, pkunwar, 0, ROT0, "UPL", "Penguin-Kun Wars (US)", 0)
-GAME(1985 ? , pkunwarj, pkunwar, pkunwar, pkunwar, 0, ROT0, "UPL", "Penguin-Kun Wars (Japan)", 0)
+GAME(1985, pkunwar, 0, pkunwar, pkunwar, 0, ROT0, "UPL", "Penguin-Kun Wars (US)", 0)
+GAME(1985, pkunwarj, pkunwar, pkunwar, pkunwar, 0, ROT0, "UPL", "Penguin-Kun Wars (Japan, set 1)", 0)
 

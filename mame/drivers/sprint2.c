@@ -640,8 +640,8 @@ ROM_START(dominos)
 	ROM_LOAD("6401-01.e2", 0x0100, 0x0020, CRC(857df8db) SHA1(06313d5bde03220b2bc313d18e50e4bb1d0cfbbb)) /* address */
 ROM_END
 
-GAME(1978, sprint1, 0, sprint1, sprint1, sprint1, ROT0, "Atari", "Sprint 1", 0)
-GAME(1976, sprint2, sprint1, sprint2, sprint2, sprint2, ROT0, "Atari", "Sprint 2 (set 1)", 0)
-GAME(1976, sprint2a, sprint1, sprint2, sprint2, sprint2, ROT0, "Atari", "Sprint 2 (set 2)", 0)
+GAME(1978, sprint1, 0, sprint1, sprint1, sprint1, ROT0, "Atari (Kee Games)", "Sprint 1", 0)
+GAME(1976, sprint2, sprint1, sprint2, sprint2, sprint2, ROT0, "Atari (Kee Games)", "Sprint 2 (set 1)", 0)
+GAME(1976, sprint2a, sprint1, sprint2, sprint2, sprint2, ROT0, "Atari (Kee Games)", "Sprint 2 (set 2)", 0)
 GAME(1977, dominos, 0, dominos, dominos, dominos, ROT0, "Atari", "Dominos", 0)
 

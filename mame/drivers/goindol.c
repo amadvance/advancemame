@@ -415,8 +415,8 @@ DRIVER_INIT(goindol)
 	rom[0x333d] = 0xc9;
 }
 
-GAME(1987, goindol, 0, goindol, goindol, goindol, ROT90, "Sun a Electronics", "Goindol (World)", GAME_UNEMULATED_PROTECTION)
-GAME(1987, goindolu, goindol, goindol, goindol, goindol, ROT90, "Sun a Electronics", "Goindol (US)", GAME_UNEMULATED_PROTECTION)
-GAME(1987, goindolj, goindol, goindol, goindol, goindol, ROT90, "Sun a Electronics", "Goindol (Japan)", GAME_UNEMULATED_PROTECTION)
+GAME(1987, goindol, 0, goindol, goindol, goindol, ROT90, "SunA", "Goindol (SunA, World)", GAME_UNEMULATED_PROTECTION)
+GAME(1987, goindolu, goindol, goindol, goindol, goindol, ROT90, "SunA", "Goindol (SunA, US)", GAME_UNEMULATED_PROTECTION)
+GAME(1987, goindolj, goindol, goindol, goindol, goindol, ROT90, "SunA", "Goindol (SunA, Japan)", GAME_UNEMULATED_PROTECTION)
 GAME(1987, homo, goindol, goindol, homo, 0, ROT90, "bootleg", "Homo", 0)
 

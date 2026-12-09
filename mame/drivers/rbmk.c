@@ -534,5 +534,5 @@ ROM_START(rbmk)
 	ROM_LOAD16_WORD_SWAP("93c46.u51", 0x00, 0x080, CRC(4ca6ff01) SHA1(66c456eac5b0d1176ef9130baf2e746efdf30152))
 ROM_END
 
-GAME(1995, rbmk, 0, rbmk, rbmk, 0, ROT0, "GMS", "Real Battle Mahjong King", GAME_NOT_WORKING)
+GAME(1998, rbmk, 0, rbmk, rbmk, 0, ROT0, "GMS", "Shizhan Majiang Wang (Version 8.8)", GAME_NOT_WORKING)
 

@@ -347,5 +347,5 @@ ROM_START(videopin)
 	ROM_LOAD("9402-01.h4", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3)) /* sync */
 ROM_END
 
-GAME(1979, videopin, 0, videopin, videopin, 0, ROT270, "Atari", "Video Pinball", 0)
+GAME(1979, videopin, 0, videopin, videopin, 0, ROT270, "Atari", "Video Pinball (16 PROMs version)", 0)
 

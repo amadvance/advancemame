@@ -274,6 +274,6 @@ ROM_START(dmndrbya)
 	ROM_LOAD("ddprom3.h5", 0x0500, 0x0020, CRC(aea3cff6) SHA1(1139dd52c127436873a674be8a14527190091a82))
 ROM_END
 
-GAME(1986, dmndrby, 0, dderby, dderby, 0, ROT0, "Electrocoin", "Diamond Derby (set 1)", GAME_NOT_WORKING | GAME_NO_SOUND)
-GAME(1986, dmndrbya, dmndrby, dderby, dderby, 0, ROT0, "Electrocoin", "Diamond Derby (set 2)", GAME_NOT_WORKING | GAME_NO_SOUND)
+GAME(1994, dmndrby, 0, dderby, dderby, 0, ROT0, "Electrocoin", "Diamond Derby (Win bet, newer)", GAME_NOT_WORKING | GAME_NO_SOUND)
+GAME(1986, dmndrbya, dmndrby, dderby, dderby, 0, ROT0, "Electrocoin", "Diamond Derby (Win bet, original)", GAME_NOT_WORKING | GAME_NO_SOUND)
 
