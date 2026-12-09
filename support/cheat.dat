@@ -59680,28 +59680,6 @@
 :gberet:00000301:DBB1:00000003:FFFFFFFF:Select current level
 :gberet:00000303:DBB1:00000003:FFFFFFFF:Select next level
 
-; [ Green Beret (bootleg) ]
-:gberetb:00000000:DBCB:000000FF:FFFFFFFF:Infinite Time
-:gberetb:00010000:DBCA:00000000:FFFFFFFF:Infinite Time (2/2):Don't show 'Hurry Up'
-:gberetb:00000000:DBB0:00000005:FFFFFFFF:Infinite Lives
-:gberetb:00000000:D229:00000005:FFFFFFFF:Infinite Ammo
-:gberetb:20800000:4883:000000C9:FFFFFFFF:Invincibility
-:gberetb:20810000:494C:000000C9:FFFFFFFF:Invincibility (2/2)
-:gberetb:00000000:D201:00000003:FFFFFFFF:Always have bazooka
-:gberetb:00000000:D201:00000006:FFFFFFFF:Always have flamethrower
-:gberetb:00000000:D201:00000004:FFFFFFFF:Always have grenades
-:gberetb:00000001:D201:00000000:FFFFFFFF:Lose all weapons Now!
-:gberetb:00000001:D201:00000003:FFFFFFFF:Get bazooka Now!
-:gberetb:00000001:D201:00000006:FFFFFFFF:Get flamethrower Now!
-:gberetb:00000001:D201:00000004:FFFFFFFF:Get grenades Now!
-:gberetb:00000000:DBFB:000000FF:FFFFFFFF:Bomber Never Appears
-:gberetb:60000000:0000:00000000:00000000:[The Select current level cheat can ]
-:gberetb:60000000:0000:00000000:00000000:[be used (with game paused) on the  ]
-:gberetb:60000000:0000:00000000:00000000:["Rescue the Captives" screen to    ]
-:gberetb:60000000:0000:00000000:00000000:[select the starting level.         ]
-:gberetb:00000301:DBB1:00000003:FFFFFFFF:Select current level
-:gberetb:00000303:DBB1:00000003:FFFFFFFF:Select next level
-
 ; [ Global Champion (Ver 2.1A 1994/07/29) ]
 :gblchmp:00000000:409733:00000009:FFFFFFFF:Infinite Time
 :gblchmp:00010000:409737:00000009:FFFFFFFF:Infinite Time (2/2)
@@ -203700,7 +203678,7 @@
 ;garou=garouh=garoup
 ;gaunt22p1=gaunt22pg=gaunt22p~=(gaunt2=gaunt2g) {difference is that 2 player versions don't need the yellow and green cheats)
 ;gauntlet2pg1=gauntlet2pj2=gauntlet2pr3=gauntlet2p=gauntlet2pg=gauntlet2pj~=(gauntletg=gauntletj=gauntletj12=gauntlet=gauntlets)~(gauntletgr3=gauntletgr6=gauntletgr8=gauntletr1=gauntletr2=gauntletr4=gauntletr5=gauntletr7=gauntletr9)
-;gberet=gberetb=rushatck
+;gberet=rushatck
 ;gblchmp=kaiserknj=kaiserkn
 ;gensitou=prehisle=prehisleu
 ;geostorm=gunforc2
@@ -204815,7 +204793,6 @@
 ; gardiab (made by ShimaPong) [Z80]
 ; gatsbee (made by unknown mamedev) [Z80]
 ; gberet (made by Pugsy) [Z80]
-; gberetb (made by Pugsy) [Z80]
 ; gblchmp (made by ugetab) [68EC020]
 ; genpeitd (made by ShimaPong) [????]
 ; getstar (made by ShimaPong) [????]
