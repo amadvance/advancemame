@@ -7,6 +7,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		to eliminate legacy non-commercial restrictions, adopting standard SPDX
 		license identifiers, and replacing non-free components with clean BSD-3-Clause
 		and GPL-compatible implementations.
+	) Aligned the game list to the MAME 0.287 romset. The set names, ROMs and
+		CHDs are now the same of MAME 0.287, so the MAME 0.287 romset can
+		be used directly, without any conversion. The only exceptions are
+		the homebrew games, hacks and ports not present in MAME.
 	) Added all the missing working arcade video games up to MAME 0.287,
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
