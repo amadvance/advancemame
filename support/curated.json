@@ -2757,6 +2757,54 @@
     },
     {
       "shortnames": [
+        "nbajam04"
+      ],
+      "title": "NBA Jam Rewind",
+      "year": 2023,
+      "developer": "Midway",
+      "category": "hack",
+      "genre": "Sports",
+      "platform": "Midway T-Unit",
+      "players": 4,
+      "version": "rev 1.2",
+      "original_game": "nbajamte",
+      "series": "NBA Jam",
+      "hack_author": "ponlork",
+      "modifications": [
+        {
+          "type": "characters",
+          "description": "Adds Michael Jordan and Shaquille O'Neal to the rosters."
+        },
+        {
+          "type": "gameplay",
+          "description": "The secret Midway team is unlocked from the start."
+        }
+      ],
+      "description": "NBA Jam Rewind is a hack of Midway's two-on-two basketball game NBA Jam Tournament Edition. It is built on revision 2.1 of February 1994, which still has the shattering backboards, the fatalities, the Mortal Kombat characters, the playable cheerleaders and other hidden players removed in later revisions. Michael Jordan and Shaquille O'Neal join the rosters, and the secret Midway team is available without entering any code. This set is revision 1.2 of the hack.",
+      "websites": [
+        {
+          "type": "release",
+          "url": "https://arcade-projects.com/threads/released-nba-rewind-4-jam-was-nba-jam-te-hacking.26349/"
+        }
+      ],
+      "sources": [
+        {
+          "type": "community",
+          "url": "https://gamesdb.launchbox-app.com/games/details/372736-nba-jam-rewind"
+        },
+        {
+          "type": "community",
+          "url": "https://arcade-projects.com/threads/released-nba-rewind-4-jam-was-nba-jam-te-hacking.26349/"
+        }
+      ],
+      "confidence": "uncertain",
+      "research_notes": [
+        "LaunchBox credits the Rewind hack to ponlork and dates it 2022; HBMAME credits nbajam04 to Asure, who states on arcade-projects that he did not make Rewind but only made the unprotected NBA Rewind 4 Jam variant (HBMAME nbajam07).",
+        "The v1.2 download was posted by Asure on arcade-projects on 2023-12-12; the changes from rev 1.1 (HBMAME nbajam02) are not documented."
+      ]
+    },
+    {
+      "shortnames": [
         "neo2048"
       ],
       "title": "Neo 2048",
