@@ -272,7 +272,6 @@ char eaglshot_dirty, * eaglshot_dirty_tile;
  * mslider:    bit A, 0
  *
  * hypreact:
- * meosism:
  * srmp7:
  * sxyreact:
  * ultrax:     bit F, 0
@@ -313,10 +312,6 @@ char eaglshot_dirty, * eaglshot_dirty_tile;
  * keithlcy:   002b 0025 00cd 01c6 - 0001 0013 0101 0106
  *             0300 0711 0500 0000 - 0015 5940 0000 0000
  *             03ea      5558  (flip)
- *
- * meosism:    002b 002c 00d5 01c6 - 0001 0012 00fe 0106
- *             0301 0000 0500 c000 - 0015 5140 0000 0000
- *             (no flip)
  *
  * mslider:    0021 0026 00d6 01c6 - 0001 000e 00fe 0106
  *             03f1 0711 5550 c080 - 0015 5940 0000 0000
@@ -481,10 +476,6 @@ WRITE16_HANDLER(paletteram16_xrgb_swap_word_w)
  *                                 0001 0000 0200 0080
  *                                 0001 0000 0200 00c0
  *                         1c0008: 0800 00f2 05ff 5729
- *
- * [meosism]
- * shadows                 100100: 701f 051b 0041 0020 (16x16 shadow)
- *                         1028d8: 05aa 0030 f000 0470
  *
  * [srmp4]
  * logo                    100000: 6303 1680 0180 0078 (yoffs?)
@@ -1057,7 +1048,7 @@ static void ssv_draw_sprites2(mame_bitmap* bitmap)
 					sx = sprites_offsx + sx - (xnum * 8);
 					sy = sprites_offsy - sy - (ynum * 8) / 2;
 				} else {
-					/* hypreact, hypreac2, janjans1, meosism, ryorioh, survarts, sxyreact, sxyreac2, vasara, vasara2 */
+					/* hypreact, hypreac2, janjans1, ryorioh, survarts, sxyreact, sxyreac2, vasara, vasara2 */
 					sx = sprites_offsx + sx;
 					sy = sprites_offsy - sy - (ynum * 8);
 				}
@@ -1267,7 +1258,7 @@ static void ssv_draw_sprites(mame_bitmap* bitmap)
 					sx = sprites_offsx + sx - (xnum * 8);
 					sy = sprites_offsy - sy - (ynum * 8) / 2;
 				} else {
-					/* hypreact, hypreac2, janjans1, meosism, ryorioh, survarts, sxyreact, sxyreac2, vasara, vasara2 */
+					/* hypreact, hypreac2, janjans1, ryorioh, survarts, sxyreact, sxyreac2, vasara, vasara2 */
 					sx = sprites_offsx + sx;
 					sy = sprites_offsy - sy - (ynum * 8);
 				}
