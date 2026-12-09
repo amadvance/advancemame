@@ -222,7 +222,7 @@ void emulator::scan_game(const game_set& gar, const string& path, const string& 
 	}
 }
 
-void emulator::scan_dir(const game_set& gar, const string& dir, bool quiet)
+void emulator::scan_dir(const game_set& gar, const string& dir, bool quiet, const char* driver_prefix)
 {
 	DIR* d = opendir(cpath_export(dir));
 	if (!d) {
@@ -231,13 +231,14 @@ void emulator::scan_dir(const game_set& gar, const string& dir, bool quiet)
 		return;
 	}
 
+	const string prefix = user_name_get() + "/" + driver_prefix;
+	const string directory = slash_add(dir);
 	struct dirent* dd;
 
 	while ((dd = readdir(d)) != 0) {
 		string file = file_import(dd->d_name);
-		if (file_ext(file) == ".zip") {
-			scan_game(gar, dir + "/" + file, user_name_get() + "/" + file_basename(file));
-		}
+		if (file_ext(file) == ".zip")
+			scan_game(gar, directory + file, prefix + file_basename(file));
 	}
 
 	closedir(d);
@@ -1062,6 +1063,150 @@ bool mame_mame::run(const game& g, const game* bios, unsigned orientation, bool 
 
 	return ret;
 }
+
+//---------------------------------------------------------------------------
+// fbneo
+
+#if USE_NIX
+struct fbneo_dat {
+	const char* file;
+	const char* directory;
+	const char* prefix;
+};
+
+/* Arcade comes first because -dat generates the whole list in one invocation. */
+static const fbneo_dat fbneo_dats[] = {
+	{ "FBNeo_-_Arcade.dat", "arcade", "" },
+	{ "FBNeo_-_MegaDrive.dat", "megadrive", "md_" },
+	{ "FBNeo_-_PC_ENGINE.dat", "pce", "pce_" },
+	{ "FBNeo_-_TurboGrafx-16.dat", "tg16", "tg_" },
+	{ "FBNeo_-_PC_Engine_SuperGrafx.dat", "sgx", "sgx_" },
+	{ "FBNeo_-_Sega_SG-1000.dat", "sg1000", "sg1k_" },
+	{ "FBNeo_-_ColecoVision.dat", "coleco", "cv_" },
+	{ "FBNeo_-_Sega_Master_System.dat", "sms", "sms_" },
+	{ "FBNeo_-_Sega_Game_Gear.dat", "gamegear", "gg_" },
+	{ "FBNeo_-_MSX.dat", "msx", "msx_" },
+	{ "FBNeo_-_Sinclair_ZX_Spectrum.dat", "spectrum", "spec_" },
+	{ "FBNeo_-_Nintendo_Entertainment_System.dat", "nes", "nes_" },
+	{ "FBNeo_-_Nintendo_Famicom_Disk_System.dat", "fds", "fds_" },
+	{ "FBNeo_-_Super_Nintendo_Entertainment_System.dat", "snes", "snes_" },
+	{ "FBNeo_-_Nintendo_Game_Boy_Advance.dat", "gba", "gba_" },
+	{ "FBNeo_-_Neo_Geo_Pocket.dat", "ngp", "ngp_" },
+	{ "FBNeo_-_Fairchild_Channel_F.dat", "channelf", "chf_" },
+	{ "FBNeo_-_Bally_Astrocade.dat", "astrocade", "astro_" },
+	{ "FBNeo_-_Atari_-_2600.dat", "atari2600", "a26_" },
+	{ "FBNeo_-_Sega_32X.dat", "sega32x", "s32x_" },
+};
+
+fbneo::fbneo(const string& Aname, const string& Aexe_path, const string& Acmd_arg)
+	: mame_mame(Aname, Aexe_path, Acmd_arg, false, false)
+{
+	exclude_deco_orig = include;
+	exclude_playchoice_orig = include;
+}
+
+string fbneo::type_get() const
+{
+	return "fbneo";
+}
+
+string fbneo::dat_dir_get() const
+{
+	const char* xdg = getenv("XDG_DATA_HOME");
+	const char* home = getenv("HOME");
+	string data_dir = xdg && *xdg ? path_import(xdg) : slash_add(path_import(home ? home : "")) + ".local/share";
+	string base_dir = slash_add(data_dir) + "fbneo/";
+	string config_file = base_dir + "config/fbneo.ini";
+	ifstream f(cpath_export(config_file));
+	string dat_dir = "support/lists/dat/";
+	const string key = "szAppDatListsPath ";
+
+	/* On first run SDL2 creates the support directories under its data directory. */
+	if (!f)
+		return base_dir + dat_dir;
+
+	string line;
+	while (getline(f, line)) {
+		if (line.compare(0, key.length(), key) != 0)
+			continue;
+		if (line[line.length() - 1] == '\r')
+			line.erase(line.length() - 1);
+		dat_dir = path_import(line.substr(key.length()));
+	}
+
+	/* On Linux the emulator inherits AdvanceMENU's working directory. */
+	return slash_add(path_abs(dat_dir, dir_cwd()));
+}
+
+void fbneo::update_dats(const string& arcade_dat) const
+{
+	struct stat st_exe;
+	struct stat st_dat;
+	string executable = path_export(config_exe_path_get());
+
+	if (stat(executable.c_str(), &st_exe) != 0)
+		return;
+
+	/* The Arcade DAT represents the generation of all platform DATs. */
+	if (stat(cpath_export(arcade_dat), &st_dat) == 0 && st_dat.st_size != 0
+		&& (st_dat.st_mtime >= st_exe.st_mtime || access(cpath_export(arcade_dat), W_OK) != 0))
+		return;
+
+	target_out("Updating the '%s' DAT files in '%s'.\n", user_name_get().c_str(), cpath_export(file_dir(arcade_dat)));
+	const char* argv[] = { executable.c_str(), "-dat", 0 };
+	target_clock_t duration;
+	if (!run_process(duration, exe_dir_get(), 2, argv, false)
+		|| stat(cpath_export(arcade_dat), &st_dat) != 0 || st_dat.st_size == 0 || st_dat.st_mtime < st_exe.st_mtime)
+		target_err("Error generating the '%s' DAT files with '%s -dat'.\n", user_name_get().c_str(), executable.c_str());
+}
+
+bool fbneo::load_game(game_set& gar, bool quiet)
+{
+	if (user_rom_path.empty()) {
+		target_err("Set emulator_roms to the ROM root directory for '%s'.\n", user_name_get().c_str());
+		return false;
+	}
+	config_rom_path = path_abs(path_import(user_rom_path), exe_dir_get());
+	const string dat_dir = dat_dir_get();
+	update_dats(dat_dir + fbneo_dats[0].file);
+
+	bool loaded = false;
+	for (unsigned i = 0; i < sizeof(fbneo_dats) / sizeof(fbneo_dats[0]); ++i) {
+		const fbneo_dat& dat = fbneo_dats[i];
+		string file = dat_dir + dat.file;
+		ifstream f(cpath_export(file), ios::in | ios::binary);
+		if (!f) {
+			if (!quiet)
+				target_err("Error opening the '%s' DAT file '%s'.\n", user_name_get().c_str(), cpath_export(file));
+			continue;
+		}
+
+		/* Keep the set local until parsing and platform-specific ROM matching finish. */
+		game_set games;
+		if (!load_xml(f, games, dat.prefix)) {
+			target_err("Error reading the '%s' DAT file '%s'.\n", user_name_get().c_str(), cpath_export(file));
+			continue;
+		}
+
+		scan_dir(games, slash_add(config_rom_path) + dat.directory, true, dat.prefix);
+		gar.insert(games.begin(), games.end());
+		loaded = loaded || !games.empty();
+	}
+	return loaded;
+}
+
+bool fbneo::load_cfg(const game_set& gar, bool quiet)
+{
+	string ref_dir = exe_dir_get();
+	config_alts_path = list_abs(list_import(user_alts_path), ref_dir);
+	config_icon_path = list_abs(list_import(user_icon_path), ref_dir);
+	config_flyer_path = list_abs(list_import(user_flyer_path), ref_dir);
+	config_cabinet_path = list_abs(list_import(user_cabinet_path), ref_dir);
+	config_marquee_path = list_abs(list_import(user_marquee_path), ref_dir);
+	config_title_path = list_abs(list_import(user_title_path), ref_dir);
+	return true;
+}
+#endif
 
 //---------------------------------------------------------------------------
 // dmame

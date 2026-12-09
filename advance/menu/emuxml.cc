@@ -79,6 +79,7 @@ struct state_t {
 	bool rom_unneeded; /**< The current rom or disk is not dumped or optional. */
 	string disk_name; /**< Name of the current disk. */
 	string user_prefix; /**< Precomputed emulator user prefix. */
+	bool fbneo; /**< Read a per-system FBNeo DAT. */
 	game_set::iterator last_inserted; /**< Hint iterator for faster sorted insertion. */
 };
 
@@ -101,6 +102,11 @@ static void process_game(struct state_t* state, enum token_t t, const char* s, u
 		state->g = new game;
 		state->g->emulator_set(state->e);
 	} else if (t == token_close) {
+		/* FBNeo disk images need separate configuration from the platform ROM archives. */
+		if (state->fbneo && !state->g->disk_bag_get().empty()) {
+			state->g->disk_missing_set(true);
+			state->g->flag_set(true, emulator::flag_derived_resource);
+		}
 		state->last_inserted = state->a->insert(state->last_inserted, *state->g);
 		delete state->g;
 		state->g = 0;
@@ -592,7 +598,7 @@ static inline void process_attributes_direct(struct state_t* state, const XML_Ch
 		for (int i = 0; attributes[i]; i += 2) {
 			const char* k = attributes[i];
 			const char* v = attributes[i + 1];
-			if (streq_const(k, "screen"))
+			if (streq_const(k, "screen") || (state->fbneo && streq_const(k, "type")))
 				process_videoscreen(state, token_data, v, strlen(v), 0);
 			else if (streq_const(k, "orientation"))
 				process_videoorientation(state, token_data, v, strlen(v), 0);
@@ -630,7 +636,7 @@ static inline void process_attributes_direct(struct state_t* state, const XML_Ch
  * Finds the matching rule in conversion tables (CONV1..CONV4) corresponding
  * to the current element hierarchy in the XML tree.
  */
-static struct conversion_t* identify(unsigned depth, const struct level_t* level)
+static struct conversion_t* identify(unsigned depth, const struct level_t* level, bool fbneo)
 {
 	struct conversion_t* conv;
 
@@ -649,8 +655,10 @@ static struct conversion_t* identify(unsigned depth, const struct level_t* level
 		// check all the item, backward
 		for (int j = depth; equal && j >= 0; --j) {
 			if (conv[i].name[j] == match_mamemessraine) {
-				if (!streq_const(level[j].tag, "mame") && !streq_const(level[j].tag, "mess") && !streq_const(level[j].tag, "raine"))
-					equal = false;
+				if (fbneo)
+					equal = streq_const(level[j].tag, "datafile");
+				else
+					equal = streq_const(level[j].tag, "mame") || streq_const(level[j].tag, "mess") || streq_const(level[j].tag, "raine");
 			} else if (conv[i].name[j] == match_gamemachine) {
 				if (!streq_const(level[j].tag, "game") && !streq_const(level[j].tag, "machine"))
 					equal = false;
@@ -807,7 +815,7 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 	state->level[state->depth].process = 0;
 
 	if (state->error == 0) {
-		struct conversion_t* c = identify(state->depth, state->level);
+		struct conversion_t* c = identify(state->depth, state->level, state->fbneo);
 		if (c) {
 			state->level[state->depth].process = c->process;
 			if (state->level[state->depth].process)
@@ -817,7 +825,7 @@ static void start_handler(void* data, const XML_Char* name, const XML_Char** att
 	}
 }
 
-bool mame_info::load_xml(istream& is, game_set& gar)
+bool mame_info::load_xml(istream& is, game_set& gar, const char* fbneo_prefix)
 {
 	struct state_t state;
 	const int BUF_SIZE = 64 * 1024;
@@ -835,6 +843,9 @@ bool mame_info::load_xml(istream& is, game_set& gar)
 	state.a = &gar;
 	state.m = 0;
 	state.user_prefix = user_name_get() + "/";
+	state.fbneo = fbneo_prefix != 0;
+	if (state.fbneo)
+		state.user_prefix += fbneo_prefix;
 	state.last_inserted = gar.end();
 
 	for (int i = 0; i < DEPTH_MAX; ++i) {
