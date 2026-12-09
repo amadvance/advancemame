@@ -69,6 +69,9 @@ static void sound_volume_update(struct advance_sound_context* context)
 	if (context->config.attenuation < -40)
 		context->config.attenuation = -40;
 
+	if (!soundb_is_active())
+		return;
+
 	/* initial volume */
 	if (context->config.attenuation <= -40) {
 		volume = 0;
@@ -613,6 +616,13 @@ void advance_sound_frame(struct advance_sound_context* context, struct advance_r
 	if (!context->state.active_flag)
 		return;
 
+	if (video_context->config.measure_time) {
+		/* A recording can still use the samples without playing them. */
+		if (sample_count && !video_context->state.pause_flag && advance_record_sound_is_active(record_context))
+			advance_record_sound_update(record_context, sample_buffer, sample_count);
+		return;
+	}
+
 	log_debug(("advance: sound play count:%d, diff:%d\n", sample_count, sample_recount));
 
 	/* compute the new mute state */
@@ -991,6 +1001,9 @@ static adv_error sound_mode_update(struct advance_sound_context* context)
 
 static adv_error sound_update(struct advance_sound_context* context)
 {
+	if (CONTEXT.video.config.measure_time)
+		return 0;
+
 	if (sound_mode_update(context) != 0)
 		return -1;
 
@@ -1078,6 +1091,7 @@ struct loudness {
 int osd2_sound_init(unsigned* sample_rate, int stereo_flag)
 {
 	struct advance_sound_context* context = &CONTEXT.sound;
+	unsigned requested_rate = *sample_rate;
 	double low_buffer_time;
 	double d;
 	unsigned i;
@@ -1118,7 +1132,12 @@ int osd2_sound_init(unsigned* sample_rate, int stereo_flag)
 		*sample_rate = 0;
 
 	if (soundb_init(sample_rate, context->state.output_mode != SOUND_MODE_MONO, low_buffer_time) != 0) {
-		return -1;
+		if (!CONTEXT.video.config.measure_time)
+			return -1;
+
+		/* The core can still generate sound at the requested rate. */
+		*sample_rate = requested_rate;
+		error_reset();
 	}
 
 	context->state.menu_sub_flag = 0;
@@ -1232,9 +1251,11 @@ int osd2_sound_init(unsigned* sample_rate, int stereo_flag)
 
 	context->state.overflow = 0;
 
-	soundb_start(context->config.latency_time);
-
-	context->state.fill_flag = 1;
+	/* Starting the device primes its buffer with silence. */
+	if (!CONTEXT.video.config.measure_time) {
+		soundb_start(context->config.latency_time);
+		context->state.fill_flag = 1;
+	}
 
 	sound_normalize_update(context);
 	sound_equalizer_update(context);
@@ -1251,8 +1272,7 @@ void osd2_sound_done(void)
 
 	assert(context->state.active_flag);
 
-	soundb_stop();
-	soundb_done();
+	soundb_abort();
 
 	adv_dft_free(&context->state.dft_plan);
 
