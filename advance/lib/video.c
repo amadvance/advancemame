@@ -671,8 +671,8 @@ int video_mode_compare(const adv_mode* a, const adv_mode* b)
 	/* we need to compare also the fake rgb flags not present in the driver data */
 	unsigned flags_a = mode_flags(a) & MODE_FLAGS_INTERNAL_MASK;
 	unsigned flags_b = mode_flags(b) & MODE_FLAGS_INTERNAL_MASK;
-	ADV_COMPARE_RETURN(mode_driver(a), mode_driver(b));
-	ADV_COMPARE_RETURN(flags_a, flags_b);
+	COMPARE_RETURN(mode_driver(a), mode_driver(b));
+	COMPARE_RETURN(flags_a, flags_b);
 	return mode_driver(a)->mode_compare(a->driver_mode, b->driver_mode);
 }
 

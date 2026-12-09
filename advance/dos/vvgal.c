@@ -607,11 +607,11 @@ adv_error vgaline_mode_generate(vgaline_video_mode* mode, const adv_crtc* crtc, 
 
 int vgaline_mode_compare(const vgaline_video_mode* a, const vgaline_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->is_text, b->is_text);
+	COMPARE_RETURN(a->is_text, b->is_text);
 
 	if (a->is_text) {
-		ADV_COMPARE_RETURN(a->font_x, b->font_x);
-		ADV_COMPARE_RETURN(a->font_y, b->font_y);
+		COMPARE_RETURN(a->font_x, b->font_x);
+		COMPARE_RETURN(a->font_y, b->font_y);
 	}
 
 	return crtc_compare(&a->crtc, &b->crtc);

@@ -1004,9 +1004,9 @@ adv_error sdl_mode_generate(sdl_video_mode* mode, const adv_crtc* crtc, unsigned
 
 int sdl_mode_compare(const sdl_video_mode* a, const sdl_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->index, b->index);
-	ADV_COMPARE_RETURN(a->size_y, b->size_y);
-	ADV_COMPARE_RETURN(a->size_x, b->size_x);
+	COMPARE_RETURN(a->index, b->index);
+	COMPARE_RETURN(a->size_y, b->size_y);
+	COMPARE_RETURN(a->size_x, b->size_x);
 	return 0;
 }
 

@@ -971,7 +971,7 @@ adv_error vbeline_mode_generate(vbeline_video_mode* mode, const adv_crtc* crtc, 
 
 int vbeline_mode_compare(const vbeline_video_mode* a, const vbeline_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->mode, b->mode);
+	COMPARE_RETURN(a->mode, b->mode);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 

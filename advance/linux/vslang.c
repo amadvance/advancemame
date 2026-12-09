@@ -313,8 +313,8 @@ unsigned slang_font_size_y(void)
 
 int slang_mode_compare(const slang_video_mode* a, const slang_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->font_size_y, b->font_size_y);
-	ADV_COMPARE_RETURN(a->font_size_x, b->font_size_x);
+	COMPARE_RETURN(a->font_size_y, b->font_size_y);
+	COMPARE_RETURN(a->font_size_x, b->font_size_x);
 	return 0;
 }
 

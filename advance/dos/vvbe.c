@@ -366,7 +366,7 @@ adv_error vbe_mode_generate(vbe_video_mode* mode, const adv_crtc* crtc, unsigned
 
 int vbe_mode_compare(const vbe_video_mode* a, const vbe_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->mode, b->mode);
+	COMPARE_RETURN(a->mode, b->mode);
 	return 0;
 }
 
