@@ -1898,7 +1898,24 @@ ROM_START( v4cmaze3 ) /* this set runs in MFME, so should be OK */
 	/* Appears to be the result of someone getting confused when dumping the AWP version */
 ROM_END
 
-ROM_START( crmazea )
+ROM_START( v4cmaze )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
+	VID_BIOS
+
+	ROM_REGION( 0x800000, REGION_CPU2, 0 )
+	ROM_LOAD16_BYTE( "crys.p1", 0x000000, 0x80000,  CRC(40fbde50) SHA1(91bd21c0aaffb9c9b89a114affbc485b12ae9bb4) )
+	ROM_LOAD16_BYTE( "cry.p2",  0x000001, 0x80000,  CRC(fa7d006f) SHA1(ecc03b4d7a4089feccc53ad05313c35b33e061d7) )
+	ROM_LOAD16_BYTE( "cry.p3",  0x100000, 0x80000,  CRC(e8cf8203) SHA1(e9f42e5c18b97807f51284ad2416346578ed73c4) )
+	ROM_LOAD16_BYTE( "cry.p4",  0x100001, 0x80000,  CRC(7b036151) SHA1(7b0040c296059b1e1798ddedf0ecb4582d67ee70) )
+	ROM_LOAD16_BYTE( "cry.p5",  0x200000, 0x80000,  CRC(48f17b20) SHA1(711c46fcfd86ded8ff7da883188d70560d20e42f) )
+	ROM_LOAD16_BYTE( "cry.p6",  0x200001, 0x80000,  CRC(2b3d9a97) SHA1(7468fffd90d840d245a70475b42308f1e48c5017) )
+	ROM_LOAD16_BYTE( "cry.p7",  0x300000, 0x80000,  CRC(20f73433) SHA1(593b40ac17591ac312ad41b4d3a5772626137bba) )
+	ROM_LOAD16_BYTE( "cry.p8",  0x300001, 0x80000,  CRC(835da1f2) SHA1(f93e075916d370466832871410591570ad7b9f3b) )
+	ROM_LOAD16_BYTE( "cry.p9",  0x400000, 0x80000,  CRC(c0e442ee) SHA1(a3877b200538642fe2bc96cfe8b33f04d8a82a98) )
+	ROM_LOAD16_BYTE( "cry.p10", 0x400001, 0x80000,  CRC(500172fa) SHA1(d83a37612daa79ba8425fdb28f39b8324b5736b6) )
+ROM_END
+
+ROM_START( v4cmaze_amld )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
 	VID_BIOS
 
@@ -1915,7 +1932,22 @@ ROM_START( crmazea )
 	ROM_LOAD16_BYTE( "am1g.p8",  0x400001, 0x80000,  CRC(6f0f855b) SHA1(ab411d1af0f88049a6c435bafd4b1fa63f5519b1) )
 ROM_END
 
-ROM_START( crmazeb )
+ROM_START( v4cmaze2 )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
+	VID_BIOS
+
+	ROM_REGION( 0x800000, REGION_CPU2, 0 )
+	ROM_LOAD16_BYTE( "cm2s.p1", 0x000000, 0x80000,  CRC(2bcdff56) SHA1(5ae4d4960db032ec9b8d66c53bc151830d009f61) )
+	ROM_LOAD16_BYTE( "cm2s.p2", 0x000001, 0x80000,  CRC(92126def) SHA1(531593dee05954000d9836018aeff9460aecbd26) )
+	ROM_LOAD16_BYTE( "cm2.p3",  0x100000, 0x80000,  CRC(88324715) SHA1(c6c8de4e5aeda14232ec7b026da389774b3c7bb1) )
+	ROM_LOAD16_BYTE( "cm2.p4",  0x100001, 0x80000,  CRC(8d54a81d) SHA1(37753cf8595647aaf8b8267ca177b6744de9c6d4) )
+	ROM_LOAD16_BYTE( "cm2.p5",  0x200000, 0x80000,  CRC(5cf8a2bf) SHA1(2514e78e82842fa5c85d26de35637269cd08b21d) )
+	ROM_LOAD16_BYTE( "cm2.p6",  0x200001, 0x80000,  CRC(cf793d2d) SHA1(579c759f57fb6bb87aa27c9d5fb684058913dedc) )
+	ROM_LOAD16_BYTE( "cm2.p7",  0x300000, 0x80000,  CRC(008aa4b0) SHA1(b4cec6d11abd0e111c295533700595398ff59075) )
+	ROM_LOAD16_BYTE( "cm2.p8",  0x300001, 0x80000,  CRC(bac04f5a) SHA1(130721b7abf28dea1f8162705c8bfc5a4bb78152) )
+ROM_END
+
+ROM_START( v4cmaze2_amld )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for BIOS */
 	VID_BIOS
 
@@ -2029,8 +2061,10 @@ ROM_END
 /* In MAME 0.287. */
 
 GAME( 1994, v4cmaze3,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze Team Challenge (v0.9) (MPU4 Video)",							GAME_NOT_WORKING|GAME_NO_SOUND )
-GAME( 1994, crmazea, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze (AMLD version SWP)",								GAME_NOT_WORKING|GAME_NO_SOUND )
-GAME( 1994, crmazeb, v4cmaze3,mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze - Now Featuring Ocean Zone (AMLD Version SWP)",	GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
+GAME( 1993, v4cmaze, 0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Crystal Maze (v1.3) (MPU4 Video)",								GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1993, v4cmaze_amld, v4cmaze, mpu4_vid, mpu4_vid, 0, ROT0,  "Barcrest", "The Crystal Maze (v0.1, AMLD) (MPU4 Video)",						GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1993, v4cmaze2, 0,      mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The New Crystal Maze Featuring Ocean Zone (v2.2) (MPU4 Video)",			GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1993, v4cmaze2_amld, v4cmaze2, mpu4_vid, mpu4_vid, 0, ROT0, "Barcrest", "The New Crystal Maze Featuring Ocean Zone (v0.1, AMLD) (MPU4 Video)",	GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
 GAME( 199?, v4turnov,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Turnover (v2.3) (MPU4 Video)",														GAME_NOT_WORKING|GAME_NO_SOUND ) /* unprotected? */
 GAME( 1990, v4skltrk,0,       mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "Skill Trek (v1.1) (MPU4 Video, set 1)",														GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 199?, v4mated, v4mate,  mpu4_vid, mpu4_vid, 0,     ROT0,   "Barcrest", "The Mating Game (v0.4, Datapak) (MPU4 Video)",										GAME_NOT_WORKING|GAME_NO_SOUND )
