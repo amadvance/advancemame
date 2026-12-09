@@ -90,7 +90,7 @@ protected:
 	mutable int order; // order of the emulator for duplicate setting
 
 	void scan_game(const game_set& gar, const std::string& path, const std::string& name);
-	void scan_dir(const game_set& gar, const std::string& dir, bool quiet);
+	void scan_dir(const game_set& gar, const std::string& dir, bool quiet, const char* driver_prefix = "");
 	void scan_dirlist(const game_set& gar, const std::string& dirlist, bool quiet);
 	bool scan_disk_find(const game_set& gar, const game& g, const std::string& dirlist, const std::string& disk) const;
 	void scan_disk(const game_set& gar, const std::string& dirlist) const;
@@ -194,7 +194,7 @@ protected:
 	tristate_t exclude_vertical_effective;
 	tristate_t exclude_vertical_orig;
 
-	bool load_xml(std::istream& is, game_set& gar);
+	bool load_xml(std::istream& is, game_set& gar, const char* fbneo_prefix = 0);
 	bool load_game_xml(game_set& gar);
 	bool update_xml();
 	bool is_update_xml();
@@ -257,6 +257,19 @@ public:
 	virtual bool load_data(const game_set& gar);
 	virtual bool load_software(game_set& gar, bool quiet);
 };
+
+#if USE_NIX
+class fbneo : public mame_mame {
+	std::string dat_dir_get() const;
+	void update_dats(const std::string& arcade_dat) const;
+public:
+	fbneo(const std::string& Aname, const std::string& Aexe_path, const std::string& Acmd_arg);
+
+	virtual bool load_game(game_set& gar, bool quiet);
+	virtual bool load_cfg(const game_set& gar, bool quiet);
+	virtual std::string type_get() const;
+};
+#endif
 
 #if !USE_NIX
 class dmame : public mame_mame {
