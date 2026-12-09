@@ -1450,6 +1450,42 @@ ROM_START( ddragon2u )
 	ROM_LOAD( "prom.16",      0x0000, 0x0200, CRC(46339529) SHA1(64f4c42a826d67b7cbaa8a23a45ebc4eb6248891) )	/* unknown (same as ddragon) */
 ROM_END
 
+ROM_START( ddragon2fac )
+	ROM_REGION( 0x28000, REGION_CPU1, 0 )	/* 64k for code */
+	ROM_LOAD( "26a9-04_fac.bin", 0x08000, 0x8000, CRC(f2cfc649) SHA1(dd4b8491cac24d380fe7e141805f1c9449ffd4b8) )	/* hacked, CRC kept equal to the original */
+	ROM_LOAD( "26aa-03.bin",  0x10000, 0x8000, CRC(44dd5d4b) SHA1(427c4e419668b41545928cfc96435c010ecdc88b) )
+	ROM_LOAD( "26ab-0.bin",   0x18000, 0x8000, CRC(49ddddcd) SHA1(91dc53718d04718b313f23d86e241027c89d1a03) )
+	ROM_LOAD( "26ac-0e_fac.63", 0x20000, 0x8000, CRC(57acad2c) SHA1(39529141bb50ae38604ba7221554800b1843fa6b) )	/* hacked, CRC kept equal to the original */
+
+	ROM_REGION( 0x10000, REGION_CPU2, 0 ) /* sprite CPU 64kb (Upper 16kb = 0) */
+	ROM_LOAD( "26ae-0.bin",   0x00000, 0x10000, CRC(ea437867) SHA1(cd910203af0565f981b9bdef51ea6e9c33ee82d3) )
+
+	ROM_REGION( 0x10000, REGION_CPU3, 0 ) /* music CPU, 64kb */
+	ROM_LOAD( "26ad-0.bin",   0x00000, 0x8000, CRC(75e36cd6) SHA1(f24805f4f6925b3ac508e66a6fc25c275b05f3b9) )
+
+	ROM_REGION( 0x10000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "26a8-0e.19",   0x00000, 0x10000, CRC(4e80cd36) SHA1(dcae0709f27f32effb359f6b943f61b102749f2a) )	/* chars */
+
+	ROM_REGION( 0xc0000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "26j0-0.bin",   0x00000, 0x20000, CRC(db309c84) SHA1(ee095e4a3bc86737539784945decb1f63da47b9b) )	/* sprites */
+	ROM_LOAD( "26j1-0.bin",   0x20000, 0x20000, CRC(c3081e0c) SHA1(c4a9ae151aae21073a2c79c5ac088c72d4f3d9db) )
+	ROM_LOAD( "26af-0.bin",   0x40000, 0x20000, CRC(3a615aad) SHA1(ec90a35224a177d00327de6fd1a299df38abd790) )
+	ROM_LOAD( "26j2-0.bin",   0x60000, 0x20000, CRC(589564ae) SHA1(1e6e0ef623545615e8409b6d3ba586a71e2612b6) )
+	ROM_LOAD( "26j3-0.bin",   0x80000, 0x20000, CRC(daf040d6) SHA1(ab0fd5482625dbe64f0f0b0baff5dcde05309b81) )
+	ROM_LOAD( "26a10-0.bin",  0xa0000, 0x20000, CRC(6d16d889) SHA1(3bc62b3e7f4ddc3200a9cf8469239662da80c854) )
+
+	ROM_REGION( 0x40000, REGION_GFX3, ROMREGION_DISPOSE )
+	ROM_LOAD( "26j4-0.bin",   0x00000, 0x20000, CRC(a8c93e76) SHA1(54d64f052971e7fa0d21c5ce12f87b0fa2b648d6) )	/* tiles */
+	ROM_LOAD( "26j5-0.bin",   0x20000, 0x20000, CRC(ee555237) SHA1(f9698f3e57f933a43e508f60667c860dee034d05) )
+
+	ROM_REGION( 0x40000, REGION_SOUND1, 0 ) /* adpcm samples */
+	ROM_LOAD( "26j6-0.bin",   0x00000, 0x20000, CRC(a84b2a29) SHA1(9cb529e4939c16a0a42f45dd5547c76c2f86f07b) )
+	ROM_LOAD( "26j7-0.bin",   0x20000, 0x20000, CRC(bc6a48d5) SHA1(04c434f8cd42a8f82a263548183569396f9b684d) )
+
+	ROM_REGION( 0x0200, REGION_PROMS, 0 )
+	ROM_LOAD( "prom.16",      0x0000, 0x0200, CRC(46339529) SHA1(64f4c42a826d67b7cbaa8a23a45ebc4eb6248891) )	/* unknown (same as ddragon) */
+ROM_END
+
 ROM_START( toffy )
 	ROM_REGION( 0x28000, REGION_CPU1, 0 ) /* Main CPU? */
 	ROM_LOAD( "2-27512.rom", 0x00000, 0x10000, CRC(244709dd) SHA1(b2db51b910f1a031b94fb50e684351f657a465dc) )
@@ -1763,7 +1799,9 @@ static DRIVER_INIT( toffy )
 
 }
 
-GAME( 1987, ddragon,  0,        ddragon,  ddragon,  0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 1)", 0 )
+/* In MAME 0.287. */
+
+GAME( 1987, ddragon,  0,       ddragon,  ddragon,  0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 1)", 0 )
 GAME( 1987, ddragonj, ddragon,  ddragon,  ddragon,  0, ROT0, "Technos Japan", "Double Dragon (Japan set 1)", 0 )
 GAME( 1987, ddragona, ddragon,  ddragon,  ddragon,  0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 2)", 0 )
 GAME( 1987, ddragonu, ddragon,  ddragon,  ddragon,  0, ROT0, "Technos Japan (Taito America license)", "Double Dragon (US set 1)", 0 )
@@ -1782,3 +1820,7 @@ GAME( 1992, darktowr,  0,        darktowr,  darktowr,  0, ROT0, "The Game Room",
 GAME( 1993, toffy,  0, toffy, toffy, toffy, ROT0, "Midas",                 "Toffy (encrypted)", 0 )
 GAME( 1994, stoffy, 0, toffy, toffy, toffy, ROT0, "Midas", "Super Toffy", 0 )
 GAME( 1994, stoffyu, stoffy, toffy, toffy, toffy, ROT0, "Midas (Unico license)", "Super Toffy (Unico license)", 0 )
+
+/* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
+
+GAME( 2026, ddragon2fac, ddragon2, ddragon2, ddragon2, 0, ROT0, "hack (Psicopompo)", "Double Dragon II: The Revenge (World, Fixed Attack Controls v1.2)", 0 )

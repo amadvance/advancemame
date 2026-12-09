@@ -6410,6 +6410,7 @@ const game_driver * const drivers[] =
 	DRIVER( vball2pj )	/* TA-0025 (c) 1988 (Japan) */
 	DRIVER( ddragon2 )	/* TA-0026 (c) 1988 (World) */
 	DRIVER( ddragon2u )	/* TA-0026 (c) 1988 (US) */
+	DRIVER( ddragon2fac )	/* hack */
 	DRIVER( toffy )		/* (c) 1993 Midas */
 	DRIVER( stoffy )	/* (c) 1994 Midas + Unico */
 	DRIVER( stoffyu )	/* (c) 1994 Midas + Unico */
