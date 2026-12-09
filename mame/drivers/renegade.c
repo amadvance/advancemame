@@ -888,8 +888,8 @@ ROM_START(kuniokunb)
 	ROM_LOAD("ta18-09.bin", 0x18000, 0x8000, CRC(07ed4705) SHA1(6fd4b78ca846fa602504f06f3105b2da03bcd00c))
 ROM_END
 
-GAME(1986, renegade, 0, renegade, renegade, 0, ROT0, "Technos (Taito America license)", "Renegade (US)", 0)
+GAME(1986, renegade, 0, renegade, renegade, 0, ROT0, "Technos Japan (Taito America license)", "Renegade (US)", 0)
 GAME(1986, renegadeb, renegade, kuniokub, renegade, 0, ROT0, "bootleg", "Renegade (US bootleg)", 0)
-GAME(1986, kuniokun, renegade, renegade, renegade, 0, ROT0, "Technos", "Nekketsu Kouha Kunio-kun (Japan)", 0)
+GAME(1986, kuniokun, renegade, renegade, renegade, 0, ROT0, "Technos Japan", "Nekketsu Kouha Kunio-kun (Japan)", 0)
 GAME(1986, kuniokunb, renegade, kuniokub, renegade, 0, ROT0, "bootleg", "Nekketsu Kouha Kunio-kun (Japan bootleg)", 0)
 

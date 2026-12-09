@@ -799,6 +799,6 @@ static DRIVER_INIT(dblewing)
 	deco102_decrypt(REGION_CPU1, 0x399d, 0x25, 0x3d);
 }
 
-GAME(1993, dblewing, 0, dblewing, dblewing, dblewing, ROT90, "Mitchell", "Double Wings", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND)
+GAME(1993, dblewing, 0, dblewing, dblewing, dblewing, ROT90, "Mitchell", "Double Wings (set 1)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND)
 GAME(1994, dblewingb, dblewing, dblewing, dblewing, dblewing, ROT90, "Mitchell", "Double Wings (Asia)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND)
 

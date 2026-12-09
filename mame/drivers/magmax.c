@@ -414,5 +414,5 @@ ROM_START(magmax)
 	ROM_LOAD("mag_f.13b", 0x0400, 0x0100, CRC(4a6f9a6d) SHA1(65f1e0bfacd1f354ece1b18598a551044c27c4d1)) /* state machine data used for video signals generation (not used in emulation)*/
 ROM_END
 
-GAME(1985, magmax, 0, magmax, magmax, 0, ROT0, "Nichibutsu", "Mag Max", 0)
+GAME(1985, magmax, 0, magmax, magmax, 0, ROT0, "Nichibutsu", "Mag Max (set 1)", 0)
 

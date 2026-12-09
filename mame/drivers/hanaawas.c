@@ -244,5 +244,5 @@ ROM_START(hanaawas)
 	ROM_LOAD("6g.bpr", 0x0120, 0x0100, CRC(4d94fed5) SHA1(3ea8e6fb95d5677991dc90fe7435f91e5320bb16)) /* I don't know what this is */
 ROM_END
 
-GAME(1982, hanaawas, 0, hanaawas, hanaawas, 0, ROT0, "Seta", "Hana Awase (Flower Matching)", 0)
+GAME(1982, hanaawas, 0, hanaawas, hanaawas, 0, ROT0, "Seta Kikaku", "Hana Awase (set 1)", 0)
 

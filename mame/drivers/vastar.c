@@ -579,7 +579,7 @@ ROM_START(vastar2)
 	ROM_LOAD("tbp24s10.8n", 0x0300, 0x0100, CRC(b5297a3b) SHA1(a5a512f86097b7d892f6d11e8492e8a379c07f60)) /* ???? */
 ROM_END
 
-GAME(1983, vastar, 0, vastar, vastar, 0, ROT90, "Sesame Japan", "Vastar (set 1)", 0)
-GAME(1983, vastar2, vastar, vastar, vastar, 0, ROT90, "Sesame Japan", "Vastar (set 2)", 0)
-GAME(1985, pprobe, 0, pprobe, pprobe, 0, ROT90, "Crux / Kyugo", "Planet Probe (prototype?)", 0)
+GAME(1983, vastar, 0, vastar, vastar, 0, ROT90, "Orca (Sesame Japan license)", "Vastar (set 1)", 0)
+GAME(1983, vastar2, vastar, vastar, vastar, 0, ROT90, "Orca (Sesame Japan license)", "Vastar (set 2)", 0)
+GAME(1985, pprobe, 0, pprobe, pprobe, 0, ROT90, "Crux / Kyugo?", "Planet Probe (prototype?)", 0)
 

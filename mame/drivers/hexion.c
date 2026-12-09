@@ -318,5 +318,5 @@ ROM_START(hexion)
 	ROM_LOAD("122a02.13b", 0x0200, 0x0100, CRC(5734305c) SHA1(c72e59acf79a4db1a5a9d827eef899c0675336f2))
 ROM_END
 
-GAME(1992, hexion, 0, hexion, hexion, 0, ROT0, "Konami", "Hexion (Japan)", 0)
+GAME(1992, hexion, 0, hexion, hexion, 0, ROT0, "Konami", "Hexion (Japan ver JAB)", 0)
 

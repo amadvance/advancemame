@@ -488,7 +488,7 @@ ROM_START(crzrallyg)
 	ROM_LOAD("82s147.1f", 0x0000, 0x0200, CRC(5261bc11) SHA1(1cc7a9a7376e65f4587b75ef9382049458656372))
 ROM_END
 
-GAME(1984, holeland, 0, holeland, holeland, 0, ROT0, "Tecfri", "Hole Land", GAME_IMPERFECT_GRAPHICS)
+GAME(1984, holeland, 0, holeland, holeland, 0, ROT0, "Tecfri", "Hole Land (Japan)", GAME_IMPERFECT_GRAPHICS)
 GAME(1985, crzrally, 0, crzrally, crzrally, 0, ROT270, "Tecfri", "Crazy Rally (set 1)", GAME_IMPERFECT_GRAPHICS)
 GAME(1985, crzrallya, crzrally, crzrally, crzrally, 0, ROT270, "Tecfri", "Crazy Rally (set 2)", GAME_IMPERFECT_GRAPHICS)
 GAME(1985, crzrallyg, crzrally, crzrally, crzrally, 0, ROT270, "Tecfri (Gecas license)", "Crazy Rally (Gecas license)", GAME_IMPERFECT_GRAPHICS)

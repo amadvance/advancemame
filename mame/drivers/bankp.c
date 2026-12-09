@@ -291,6 +291,6 @@ ROM_START(combh)
 	ROM_LOAD("315-5073.pal16l4", 0x0000, 0x0001, NO_DUMP) /* read protected */
 ROM_END
 
-GAME(1984, bankp, 0, bankp, bankp, 0, ROT0, "[Sanritsu] Sega", "Bank Panic", 0)
+GAME(1984, bankp, 0, bankp, bankp, 0, ROT0, "Sanritsu / Sega", "Bank Panic", 0)
 GAME(1987, combh, 0, bankp, combh, 0, ROT270, "Sanritsu / Sega", "Combat Hawk", 0)
 

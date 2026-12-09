@@ -473,9 +473,9 @@ ROM_START(agressb)
 	ROM_LOAD("prom29-mb7114h.ic25", 0x000000, 0x0100, CRC(b25bbda7) SHA1(840f1470886bd0019db3cd29e3d1d80205a65f48))
 ROM_END
 
-GAME(1989, blockout, 0, blockout, blockout, 0, ROT0, "Technos + California Dreams", "Block Out (set 1)", 0)
-GAME(1989, blockout2, blockout, blockout, blockout, 0, ROT0, "Technos + California Dreams", "Block Out (set 2)", 0)
-GAME(1989, blockoutj, blockout, blockout, blckoutj, 0, ROT0, "Technos + California Dreams", "Block Out (Japan)", 0)
-GAME(1991, agress, 0, blockout, agress, 0, ROT0, "Palco", "Agress", GAME_IMPERFECT_GRAPHICS)
-GAME(2003, agressb, agress, blockout, agress, 0, ROT0, "Palco", "Agress (English bootleg)", GAME_IMPERFECT_GRAPHICS)
+GAME(1989, blockout, 0, blockout, blockout, 0, ROT0, "Technos Japan / California Dreams", "Block Out (set 1)", 0)
+GAME(1989, blockout2, blockout, blockout, blockout, 0, ROT0, "Technos Japan / California Dreams", "Block Out (set 2)", 0)
+GAME(1989, blockoutj, blockout, blockout, blckoutj, 0, ROT0, "Technos Japan / California Dreams", "Block Out (Japan)", 0)
+GAME(1991, agress, 0, blockout, agress, 0, ROT0, "Palco", "Agress - Missile Daisenryaku (Japan)", GAME_IMPERFECT_GRAPHICS)
+GAME(2003, agressb, agress, blockout, agress, 0, ROT0, "bootleg", "Agress - Missile Daisenryaku (English bootleg)", GAME_IMPERFECT_GRAPHICS)
 

@@ -256,5 +256,5 @@ static DRIVER_INIT(sbrkout)
 	artwork_set_overlay(sbrkout_overlay);
 }
 
-GAME(1978, sbrkout, 0, sbrkout, sbrkout, sbrkout, ROT270, "Atari", "Super Breakout", 0)
+GAME(1978, sbrkout, 0, sbrkout, sbrkout, sbrkout, ROT270, "Atari", "Super Breakout (rev 04)", 0)
 

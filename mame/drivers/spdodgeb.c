@@ -433,6 +433,6 @@ ROM_START(nkdodgeb)
 	ROM_LOAD("82s137.bin", 0x0400, 0x0400, CRC(6059f401) SHA1(280b1bda3a55f2d8c2fd4552c4dcec7100f0170f))
 ROM_END
 
-GAME(1987, spdodgeb, 0, spdodgeb, spdodgeb, 0, ROT0, "Technos", "Super Dodge Ball (US)", 0)
-GAME(1987, nkdodgeb, spdodgeb, spdodgeb, spdodgeb, 0, ROT0, "Technos", "Nekketsu Koukou Dodgeball Bu (Japan bootleg)", 0)
+GAME(1987, spdodgeb, 0, spdodgeb, spdodgeb, 0, ROT0, "Technos Japan", "Super Dodge Ball (US)", 0)
+GAME(1987, nkdodgeb, spdodgeb, spdodgeb, spdodgeb, 0, ROT0, "bootleg", "Nekketsu Koukou Dodgeball Bu (Japan, bootleg)", 0)
 

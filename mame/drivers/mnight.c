@@ -506,7 +506,7 @@ ROM_START(arkarea)
 	ROM_CONTINUE(0x06000, 0x2000)
 ROM_END
 
-GAME(1987, mnight, 0, mnight, mnight, 0, ROT0, "UPL (Kawakus license)", "Mutant Night", 0)
+GAME(1987, mnight, 0, mnight, mnight, 0, ROT0, "UPL", "Mutant Night", 0)
 GAME(1987, mnightj, mnight, mnight, mnight, 0, ROT0, "UPL (Kawakus license)", "Mutant Night (Japan)", 0)
-GAME(1988 ? , arkarea, 0, mnight, arkarea, 0, ROT0, "UPL", "Ark Area", 0)
+GAME(1988, arkarea, 0, mnight, arkarea, 0, ROT0, "UPL", "Ark Area", 0)
 

@@ -787,12 +787,12 @@ static DRIVER_INIT(asylum)
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x0f, 0x0f, 0, 0, input_port_5_r);
 }
 
-GAME(1990, ataxx, 0, ataxx, ataxx, ataxx, ROT0, "Leland Corp.", "Ataxx (rev 5)", 0)
-GAME(1990, ataxxa, ataxx, ataxx, ataxx, ataxx, ROT0, "Leland Corp.", "Ataxx (rev 4)", 0)
-GAME(1990, ataxxj, ataxx, ataxx, ataxx, ataxxj, ROT0, "Leland Corp.", "Ataxx (Japan)", 0)
-GAME(1990, wsf, 0, wsf, wsf, wsf, ROT0, "Leland Corp.", "World Soccer Finals (rev 4)", 0)
-GAME(1990, wsf3, wsf, wsf, wsf, wsf, ROT0, "Leland Corp.", "World Soccer Finals (rev 3)", 0)
-GAME(1991, indyheat, 0, wsf, indyheat, indyheat, ROT0, "Leland Corp.", "Danny Sullivan's Indy Heat", 0)
-GAME(1991, brutforc, 0, wsf, brutforc, brutforc, ROT0, "Leland Corp.", "Brute Force", 0)
-GAME(1991, asylum, 0, wsf, brutforc, asylum, ROT270, "Leland Corp.", "Asylum (prototype)", 0)
+GAME(1990, ataxx, 0, ataxx, ataxx, ataxx, ROT0, "Leland Corporation", "Ataxx (rev 5)", 0)
+GAME(1990, ataxxa, ataxx, ataxx, ataxx, ataxx, ROT0, "Leland Corporation", "Ataxx (rev 4)", 0)
+GAME(1990, ataxxj, ataxx, ataxx, ataxx, ataxxj, ROT0, "Leland Corporation (Capcom license)", "Ataxx (Japan)", 0)
+GAME(1990, wsf, 0, wsf, wsf, wsf, ROT0, "Leland Corporation", "World Soccer Finals (rev 4)", 0)
+GAME(1990, wsf3, wsf, wsf, wsf, wsf, ROT0, "Leland Corporation", "World Soccer Finals (rev 3)", 0)
+GAME(1991, indyheat, 0, wsf, indyheat, indyheat, ROT0, "Leland Corporation", "Danny Sullivan's Indy Heat (rev 1)", 0)
+GAME(1991, brutforc, 0, wsf, brutforc, brutforc, ROT0, "Leland Corporation", "Brute Force", 0)
+GAME(1991, asylum, 0, wsf, brutforc, asylum, ROT270, "Leland Corporation", "Asylum (prototype)", 0)
 

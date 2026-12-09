@@ -206,5 +206,5 @@ ROM_START(dwarfd)
 	ROM_LOAD("3a_50-1381_63s080n.bin", 0x0000, 0x20, CRC(451d0a72) SHA1(9ff6e2c5bd2b57bd607cb33e60e7ed25bea164b3))
 ROM_END
 
-GAME(198 ? , dwarfd, 0, dwarfd, dwarfd, 0, ROT0, "Electro-Sport", "Dwarfs Den", GAME_NO_SOUND | GAME_NOT_WORKING)
+GAME(1981, dwarfd, 0, dwarfd, dwarfd, 0, ROT0, "Electro-Sport", "Draw Poker III / Dwarfs Den (Dwarf Gfx)", GAME_NO_SOUND | GAME_NOT_WORKING)
 

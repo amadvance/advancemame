@@ -314,5 +314,5 @@ ROM_START(mgolf)
 	ROM_LOAD("33756-01.m7", 0x0000, 0x0200, CRC(4cec9bf3) SHA1(6dd49f045fb53ae9f412639117b107faa93dfd99))
 ROM_END
 
-GAME(1978, mgolf, 0, mgolf, mgolf, 0, ROT270, "Atari", "Atari Mini Golf (prototype)", GAME_NO_SOUND)
+GAME(1978, mgolf, 0, mgolf, mgolf, 0, ROT270, "Atari", "Mini Golf (Atari, prototype)", GAME_NO_SOUND)
 

@@ -356,5 +356,5 @@ ROM_START(dragrace)
 	ROM_LOAD("8518dr.n0", 0x600, 0x200, CRC(b1369028) SHA1(598a8779982d532c9f34345e793a79fcb29cac62))
 ROM_END
 
-GAME(1977, dragrace, 0, dragrace, dragrace, 0, 0, "Atari", "Drag Race", 0)
+GAME(1977, dragrace, 0, dragrace, dragrace, 0, 0, "Atari (Kee Games)", "Drag Race", 0)
 

@@ -232,5 +232,5 @@ ROM_START(mole) /* ALL ROMS ARE 2732 */
 	ROM_LOAD("mba.8a", 0x5000, 0x1000, CRC(50c43fc9) SHA1(af478f3d89cd6c87f32dcdda7fabce25738c340b))
 ROM_END
 
-GAME(1982, mole, 0, mole, mole, 0, ROT0, "Yachiyo Electronics, Ltd.", "Mole Attack", 0)
+GAME(1982, mole, 0, mole, mole, 0, ROT0, "Yachiyo Electronics", "Mole Attack", 0)
 

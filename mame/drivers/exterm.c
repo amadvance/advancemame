@@ -421,5 +421,5 @@ ROM_START(exterm)
 	ROM_LOAD16_BYTE("v101p1", 0x1e0001, 0x10000, CRC(557bfc84) SHA1(8d0f1b40adbf851a85f626663956f3726ca8026d))
 ROM_END
 
-GAME(1989, exterm, 0, exterm, exterm, 0, ROT0, "Gottlieb / Premier Technology", "Exterminator", 0)
+GAME(1989, exterm, 0, exterm, exterm, 0, ROT0, "Premier Technology", "Exterminator", 0)
 

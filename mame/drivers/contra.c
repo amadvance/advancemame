@@ -487,6 +487,6 @@ GAME(1987, contra, 0, contra, contra, 0, ROT90, "Konami", "Contra (US / Asia, se
 GAME(1987, contra1, contra, contra, contra, 0, ROT90, "Konami", "Contra (US / Asia, set 2)", 0)
 GAME(1987, contrab, contra, contra, contra, 0, ROT90, "bootleg", "Contra (bootleg)", 0)
 GAME(1987, contraj, contra, contra, contra, 0, ROT90, "Konami", "Contra (Japan, set 1)", 0)
-GAME(1987, contraj1, contra, contra, contra, 0, ROT90, "bootleg", "Contra (Japan, set 2)", 0)
+GAME(1987, contraj1, contra, contra, contra, 0, ROT90, "Konami", "Contra (Japan, set 2)", 0)
 GAME(1987, gryzor1, contra, contra, contra, 0, ROT90, "Konami", "Gryzor (set 2)", 0)
 

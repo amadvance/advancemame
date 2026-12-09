@@ -177,6 +177,6 @@ ROM_START(fortecrde)
 	ROM_LOAD("forte_card_en.u40", 0x20000, 0x10000, CRC(9693bb83) SHA1(e3e3bc750c89a1edd1072ce3890b2ce498dec633))
 ROM_END
 
-GAME(19 ? ? , fortecrd, 0, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card (Ver 110, Spanish)", GAME_NO_SOUND | GAME_NOT_WORKING)
-GAME(19 ? ? , fortecrde, fortecrd, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card (Ver 103, English)", GAME_NO_SOUND | GAME_NOT_WORKING)
+GAME(1994, fortecrd, 0, fortecar, fortecar, 0, ROT0, "Fortex Ltd.", "Forte Card (Ver 110, Spanish)", GAME_NO_SOUND | GAME_NOT_WORKING)
+GAME(1994, fortecrde, fortecrd, fortecar, fortecar, 0, ROT0, "Fortex Ltd.", "Forte Card (Ver 103, English)", GAME_NO_SOUND | GAME_NOT_WORKING)
 

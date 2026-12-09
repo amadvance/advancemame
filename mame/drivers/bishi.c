@@ -333,6 +333,6 @@ ROM_START(sbishi)
 	ROM_LOAD("675jaa04.9f", 0x180000, 0x080000, CRC(1d1de34e) SHA1(1671216545cc0842cf8c128eaa0c612e6d91875c))
 ROM_END
 
-GAME(1996, bishi, 0, bishi, bishi, 0, ROT0, "Konami", "Bishi Bashi Championship Mini Game Senshuken (ver JAA)", GAME_IMPERFECT_GRAPHICS)
-GAME(1998, sbishi, 0, bishi, bishi, 0, ROT0, "Konami", "Super Bishi Bashi Championship (ver JAA)", GAME_IMPERFECT_GRAPHICS)
+GAME(1996, bishi, 0, bishi, bishi, 0, ROT0, "Konami", "Bishi Bashi Champ Mini Game Senshuken (ver JAA, 3 Players)", GAME_IMPERFECT_GRAPHICS)
+GAME(1998, sbishi, 0, bishi, bishi, 0, ROT0, "Konami", "Super Bishi Bashi Champ (ver JAA, 2 Players)", GAME_IMPERFECT_GRAPHICS)
 
