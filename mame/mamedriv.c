@@ -5503,6 +5503,8 @@ const game_driver * const drivers[] =
 	DRIVER( wolfpack )	/* ?????? prototype         [6502] */
 	DRIVER( mgolf )		/* ?????? prototype 1978    [6502] */
 	DRIVER( videopin )	/* 034253-034267    1979/02 [6502] */
+	DRIVER( videopina )
+	DRIVER( solarwar )
 	DRIVER( atarifb4 )	/* 034754           1979/04 [6502] */
 	DRIVER( subs )		/* 033714           1979/05 [6502] */
 	DRIVER( bsktball )	/* 034756-034766    1979/05 [6502] */

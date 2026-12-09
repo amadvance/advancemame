@@ -33,6 +33,7 @@ void artwork_lay_extents(artwork_lay_range* extents);
 /* Called after OSD display allocation and on visible-area changes. */
 int artwork_lay_prepare(int screen_width, int screen_height,
 	const rectangle* game_rect);
+void artwork_lay_show(const char* tag, int show);
 /* Pre-rasterised items, blended directly onto the MAME 32-bit bitmap. */
 void artwork_lay_draw(mame_bitmap* dest, int pass,
 	unsigned rshift, unsigned gshift, unsigned bshift, unsigned ashift);
