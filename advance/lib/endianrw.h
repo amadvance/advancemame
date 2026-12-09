@@ -287,10 +287,10 @@ static inline void le_uint32_write(void* ptr, unsigned v)
 	cpu_uint32_write(ptr, v);
 #else
 	unsigned char* ptr8 = (unsigned char*)ptr;
-	ptr8[0] = v & 0xFF;
-	ptr8[1] = (v >> 8) & 0xFF;
-	ptr8[2] = (v >> 16) & 0xFF;
-	ptr8[3] = (v >> 24) & 0xFF;
+	ptr8[0] = (unsigned char)(v & 0xFF);
+	ptr8[1] = (unsigned char)((v >> 8) & 0xFF);
+	ptr8[2] = (unsigned char)((v >> 16) & 0xFF);
+	ptr8[3] = (unsigned char)((v >> 24) & 0xFF);
 #endif
 }
 

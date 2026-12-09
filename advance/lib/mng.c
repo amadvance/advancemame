@@ -80,6 +80,29 @@ adv_error adv_mng_write_signature(adv_fz* f, unsigned* count)
 	return 0;
 }
 
+/**
+ * Check if the displayed frame is completely inside the working area.
+ * The displayed frame is at position dat_x, dat_y of the working area,
+ * and it has size frame_width x frame_height. The working area has size
+ * dat_width x dat_height, and it may be larger than the frame, for example
+ * when it contains a scrolling background.
+ * The check is written to avoid any overflow, as all the values come from
+ * the file and they may be arbitrary.
+ * \return 0 if the frame is inside, -1 if not.
+ */
+static adv_error mng_check_position(adv_mng* mng)
+{
+	if (mng->dat_x < 0 || mng->dat_y < 0)
+		return -1;
+	if (mng->frame_width > mng->dat_width || mng->frame_height > mng->dat_height)
+		return -1;
+	if ((unsigned)mng->dat_x > mng->dat_width - mng->frame_width)
+		return -1;
+	if ((unsigned)mng->dat_y > mng->dat_height - mng->frame_height)
+		return -1;
+	return 0;
+}
+
 static adv_error mng_read_ihdr(adv_mng* mng, adv_fz* f, const unsigned char* ihdr, unsigned ihdr_size)
 {
 	unsigned type;
@@ -95,11 +118,10 @@ static adv_error mng_read_ihdr(adv_mng* mng, adv_fz* f, const unsigned char* ihd
 
 	mng->dat_width = be_uint32_read(ihdr + 0);
 	mng->dat_height = be_uint32_read(ihdr + 4);
-	if (mng->dat_x + mng->frame_width > mng->dat_width) {
-		error_set("Frame not complete");
-		goto err;
-	}
-	if (mng->dat_y + mng->frame_height > mng->dat_height) {
+
+	/* here the size of the working area is known, and it's possible */
+	/* to fully check the position set by DEFI, see mng_read_defi() */
+	if (mng_check_position(mng) != 0) {
 		error_set("Frame not complete");
 		goto err;
 	}
@@ -134,8 +156,18 @@ static adv_error mng_read_ihdr(adv_mng* mng, adv_fz* f, const unsigned char* ihd
 	}
 
 	if (!mng->dat_ptr) {
+		if (UINT_MUL_OVERFLOW(mng->dat_width, mng->pixel)) {
+			error_unsupported_set("Invalid size");
+			goto err;
+		}
 		mng->dat_line = mng->dat_width * mng->pixel + 1; /* +1 for the filter byte */
+
+		if (mng->dat_line == 0 || UINT_MUL_OVERFLOW(mng->dat_height, mng->dat_line)) {
+			error_unsupported_set("Invalid size");
+			goto err;
+		}
 		mng->dat_size = mng->dat_height * mng->dat_line;
+
 		mng->dat_ptr = malloc(mng->dat_size);
 	} else {
 		if (mng->dat_line != mng->dat_width * mng->pixel + 1
@@ -340,12 +372,41 @@ static adv_error mng_read_defi(adv_mng* mng, unsigned char* defi, unsigned defi_
 		mng->dat_y = 0;
 	}
 
+	/*
+	 * The position is inside the working area, that may be larger than
+	 * the frame, for example 224x705 for a 224x256 frame with a vertical
+	 * scrolling background. So it can't be checked against the frame size.
+	 *
+	 * If the working area is already known, because a previous IHDR was
+	 * read, check the position against it, as a following DHDR will use
+	 * it without other checks.
+	 *
+	 * Otherwise the size of the working area is not yet known, as the IHDR
+	 * chunk comes after the DEFI one. In this case only reject negative
+	 * positions, and the complete check is done when reading the IHDR in
+	 * mng_read_ihdr(), before any use of the position. A DHDR without
+	 * a previous IHDR is already rejected by mng_read_delta().
+	 */
+	if (mng->dat_ptr) {
+		if (mng_check_position(mng) != 0) {
+			error_set("Invalid move");
+			return -1;
+		}
+	} else {
+		if (mng->dat_x < 0 || mng->dat_y < 0) {
+			error_set("Invalid move");
+			return -1;
+		}
+	}
+
 	return 0;
 }
 
 static adv_error mng_read_move(adv_mng* mng, adv_fz* f, unsigned char* move, unsigned move_size)
 {
 	unsigned id;
+
+	(void)f;
 
 	if (move_size != 13) {
 		error_unsupported_set("Unsupported MOVE size in MOVE chunk");
@@ -375,10 +436,15 @@ static adv_error mng_read_move(adv_mng* mng, adv_fz* f, unsigned char* move, uns
 		return -1;
 	}
 
+	if (mng_check_position(mng) != 0) {
+		error_set("Invalid move");
+		return -1;
+	}
+
 	return 0;
 }
 
-static void mng_delta_replacement(adv_mng* mng, unsigned pos_x, unsigned pos_y, unsigned width, unsigned height)
+static int mng_delta_replacement(adv_mng* mng, unsigned dlt_size, unsigned pos_x, unsigned pos_y, unsigned width, unsigned height)
 {
 	unsigned i;
 	unsigned bytes_per_run = width * mng->pixel;
@@ -386,20 +452,28 @@ static void mng_delta_replacement(adv_mng* mng, unsigned pos_x, unsigned pos_y, 
 	unsigned char* p0 = mng->dat_ptr + pos_y * mng->dat_line + pos_x * mng->pixel + 1;
 	unsigned char* p1 = mng->dlt_ptr + 1;
 
+	if (dlt_size != delta_bytes_per_scanline * height)
+		return -1;
+
 	for (i = 0; i < height; ++i) {
 		memcpy(p0, p1, bytes_per_run);
 		p0 += mng->dat_line;
 		p1 += delta_bytes_per_scanline;
 	}
+
+	return 0;
 }
 
-static void mng_delta_addition(adv_mng* mng, unsigned pos_x, unsigned pos_y, unsigned width, unsigned height)
+static int mng_delta_addition(adv_mng* mng, unsigned dlt_size, unsigned pos_x, unsigned pos_y, unsigned width, unsigned height)
 {
 	unsigned i, j;
 	unsigned bytes_per_run = width * mng->pixel;
 	unsigned delta_bytes_per_scanline = bytes_per_run + 1;
 	unsigned char* p0 = mng->dat_ptr + pos_y * mng->dat_line + pos_x * mng->pixel + 1;
 	unsigned char* p1 = mng->dlt_ptr + 1;
+
+	if (dlt_size != delta_bytes_per_scanline * height)
+		return -1;
 
 	for (i = 0; i < height; ++i) {
 		for (j = 0; j < bytes_per_run; ++j) {
@@ -408,6 +482,8 @@ static void mng_delta_addition(adv_mng* mng, unsigned pos_x, unsigned pos_y, uns
 		p0 += mng->dat_line - bytes_per_run;
 		p1 += delta_bytes_per_scanline - bytes_per_run;
 	}
+
+	return 0;
 }
 
 static adv_error mng_read_delta(adv_mng* mng, adv_fz* f, unsigned char* dhdr, unsigned dhdr_size)
@@ -538,16 +614,22 @@ static adv_error mng_read_delta(adv_mng* mng, adv_fz* f, unsigned char* dhdr, un
 			goto err_data;
 		}
 
-		dlt_size = mng->dat_size;
+		dlt_size = mng->dlt_size;
 		if (uncompress(mng->dlt_ptr, &dlt_size, data, size) != Z_OK) {
 			error_set("Corrupt compressed data in IDAT chunk");
 			goto err_data;
 		}
 
 		if (ope == 0 || ope == 4) {
-			mng_delta_replacement(mng, pos_x, pos_y, width, height);
+			if (mng_delta_replacement(mng, dlt_size, pos_x, pos_y, width, height) != 0) {
+				error_unsupported_set("Invalid delta");
+				goto err_data;
+			}
 		} else if (ope == 1) {
-			mng_delta_addition(mng, pos_x, pos_y, width, height);
+			if (mng_delta_addition(mng, dlt_size, pos_x, pos_y, width, height) != 0) {
+				error_unsupported_set("Invalid delta");
+				goto err_data;
+			}
 		} else {
 			error_unsupported_set("Unsupported delta operation");
 			goto err_data;

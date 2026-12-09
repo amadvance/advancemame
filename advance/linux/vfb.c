@@ -2009,7 +2009,7 @@ adv_error fb_mode_generate(fb_video_mode* mode, const adv_crtc* crtc, unsigned f
 
 int fb_mode_compare(const fb_video_mode* a, const fb_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->index, b->index);
+	COMPARE_RETURN(a->index, b->index);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 
