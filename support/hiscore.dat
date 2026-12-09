@@ -8608,7 +8608,6 @@ gaunt2:
 ;********gberet.c
 gberet:
 rushatck:
-gberetb:
 mrgoemon:
 0:d900:3C:03:13
 0:db06:03:03:00
