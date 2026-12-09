@@ -100,6 +100,36 @@ static INTERRUPT_GEN( freekick_irqgen )
 	if (nmi_en) cpunum_set_input_line(0,INPUT_LINE_NMI,PULSE_LINE);
 }
 
+static WRITE8_HANDLER( omega_output_w )
+{
+	switch (offset)
+	{
+		case 0:
+			flip_screen_set(~data & 1);
+			break;
+		case 2:
+		case 3:
+			coin_counter_w(offset - 2,data & 1);
+			break;
+		case 4:
+			nmi_en = data & 1;
+			/* The NMI stays asserted until the program disables it. */
+			if (!nmi_en) cpunum_set_input_line(0,INPUT_LINE_NMI,CLEAR_LINE);
+			break;
+	}
+}
+
+static INTERRUPT_GEN( omega_irqgen )
+{
+	if (nmi_en) cpunum_set_input_line(0,INPUT_LINE_NMI,ASSERT_LINE);
+}
+
+static MACHINE_RESET( omega )
+{
+	spinner = 0;
+	nmi_en = 0;
+}
+
 static WRITE8_HANDLER(oigas_5_w)
 {
 	if(data>0xc0&&data<0xe0)oigas_cnt=1;
@@ -257,6 +287,12 @@ static ADDRESS_MAP_START( gigas_writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0x00) AM_WRITE(spinner_select_w)
 ADDRESS_MAP_END
 
+static ADDRESS_MAP_START( omega_readport, ADDRESS_SPACE_IO, 8 )
+	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+	AM_RANGE(0x00, 0x00) AM_READ(gigas_spinner_r)
+	AM_RANGE(0x01, 0x01) AM_READ(input_port_6_r)
+ADDRESS_MAP_END
+
 static ADDRESS_MAP_START( oigas_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x00, 0x00) AM_READ(gigas_spinner_r)
@@ -405,6 +441,84 @@ static INPUT_PORTS_START( gigasm2 )
 	PORT_DIPSETTING(    0x02, "20000 & 60000 Points" )
 	PORT_DIPSETTING(    0x04, "30000 & 90000, Every 90000 Points" )
 	PORT_DIPSETTING(    0x00, "Only 20000 Points" )
+INPUT_PORTS_END
+
+static INPUT_PORTS_START( omega )
+	PORT_INCLUDE( gigas )
+
+	PORT_MODIFY("IN0")
+	PORT_BIT( 0x3c, IP_ACTIVE_LOW, IPT_UNUSED )
+
+	PORT_MODIFY("IN1")
+	PORT_BIT( 0x3c, IP_ACTIVE_LOW, IPT_UNUSED )
+
+	PORT_MODIFY("DSW1")
+	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Bonus_Life ) ) PORT_DIPLOCATION("SW1:2,3")
+	PORT_DIPSETTING(    0x06, "20000 & 60000, Every 60000 Points" )
+	PORT_DIPSETTING(    0x02, "30000 & 80000, Every 80000 Points" )
+	PORT_DIPSETTING(    0x04, "20000 & 60000 Points" )
+	PORT_DIPSETTING(    0x00, "Only 20000 Points" )
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) ) PORT_DIPLOCATION("SW2:1,2,3,4")
+	PORT_DIPSETTING(    0x00, DEF_STR( 5C_1C ) )
+	PORT_DIPSETTING(    0x0e, DEF_STR( 3C_1C ) )
+	PORT_DIPSETTING(    0x05, DEF_STR( 2C_1C ) )
+	PORT_DIPSETTING(    0x06, DEF_STR( 3C_2C ) )
+	PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )
+	PORT_DIPSETTING(    0x0a, DEF_STR( 3C_4C ) )
+	PORT_DIPSETTING(    0x09, DEF_STR( 2C_3C ) )
+	PORT_DIPSETTING(    0x02, "3 Coins/5 Credits" )
+	PORT_DIPSETTING(    0x07, DEF_STR( 1C_2C ) )
+	PORT_DIPSETTING(    0x01, DEF_STR( 2C_5C ) )
+	PORT_DIPSETTING(    0x0b, DEF_STR( 1C_3C ) )
+	PORT_DIPSETTING(    0x03, DEF_STR( 1C_4C ) )
+	PORT_DIPSETTING(    0x0d, DEF_STR( 1C_5C ) )
+	PORT_DIPSETTING(    0x0c, "1 Coin/10 Credits" )
+	PORT_DIPSETTING(    0x04, "1 Coin/25 Credits" )
+	PORT_DIPSETTING(    0x08, "1 Coin/50 Credits" )
+	PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) ) PORT_DIPLOCATION("SW2:5,6,7,8")
+	PORT_DIPSETTING(    0x00, DEF_STR( 5C_1C ) )
+	PORT_DIPSETTING(    0xe0, DEF_STR( 3C_1C ) )
+	PORT_DIPSETTING(    0x50, DEF_STR( 2C_1C ) )
+	PORT_DIPSETTING(    0x60, DEF_STR( 3C_2C ) )
+	PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
+	PORT_DIPSETTING(    0xa0, DEF_STR( 3C_4C ) )
+	PORT_DIPSETTING(    0x90, DEF_STR( 2C_3C ) )
+	PORT_DIPSETTING(    0x20, "3 Coins/5 Credits" )
+	PORT_DIPSETTING(    0x70, DEF_STR( 1C_2C ) )
+	PORT_DIPSETTING(    0x10, DEF_STR( 2C_5C ) )
+	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_3C ) )
+	PORT_DIPSETTING(    0x30, DEF_STR( 1C_4C ) )
+	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_5C ) )
+	PORT_DIPSETTING(    0xc0, "1 Coin/10 Credits" )
+	PORT_DIPSETTING(    0x40, "1 Coin/25 Credits" )
+	PORT_DIPSETTING(    0x80, "1 Coin/50 Credits" )
+
+	PORT_START_TAG("DSW3")
+	PORT_DIPNAME( 0x01, 0x01, "Hopper Status?" ) PORT_DIPLOCATION("SW3:1")
+	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x02, 0x02, "Invulnerability" ) PORT_DIPLOCATION("SW3:2")
+	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW3:3")
+	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW3:4")
+	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW3:5")
+	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) ) PORT_DIPLOCATION("SW3:6")
+	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0xc0, 0xc0, "Prize Version" ) PORT_DIPLOCATION("SW3:7,8")
+	PORT_DIPSETTING(    0xc0, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x80, "On Setting 1" )
+	PORT_DIPSETTING(    0x40, "On Setting 2" )
+	PORT_DIPSETTING(    0x00, "On Setting 3" )
 INPUT_PORTS_END
 
 static INPUT_PORTS_START( freekck )
@@ -632,16 +746,16 @@ static MACHINE_DRIVER_START( pbillrd )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(SN76496, 12000000/4)
+	MDRV_SOUND_ADD_TAG("sn1", SN76496, 12000000/4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
-	MDRV_SOUND_ADD(SN76496, 12000000/4)
+	MDRV_SOUND_ADD_TAG("sn2", SN76496, 12000000/4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
-	MDRV_SOUND_ADD(SN76496, 12000000/4)
+	MDRV_SOUND_ADD_TAG("sn3", SN76496, 12000000/4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
-	MDRV_SOUND_ADD(SN76496, 12000000/4)
+	MDRV_SOUND_ADD_TAG("sn4", SN76496, 12000000/4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
@@ -671,6 +785,28 @@ static MACHINE_DRIVER_START( oigas )
 	MDRV_IMPORT_FROM(gigas)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_IO_MAP(oigas_readport,oigas_writeport)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( omega )
+	MDRV_IMPORT_FROM(gigas)
+
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_IO_MAP(omega_readport,gigas_writeport)
+	MDRV_CPU_PERIODIC_INT(irq0_line_hold,TIME_IN_HZ(120))
+	MDRV_CPU_VBLANK_INT(omega_irqgen,1)
+	MDRV_MACHINE_RESET(omega)
+
+	MDRV_FRAMES_PER_SECOND(18432000.0 / 3 / 384 / 263)
+	MDRV_VBLANK_DURATION(1000000.0 * (263 - 224) * 384 / (18432000 / 3))
+
+	MDRV_SOUND_REPLACE("sn1", SN76496, 18432000/6)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+	MDRV_SOUND_REPLACE("sn2", SN76496, 18432000/6)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+	MDRV_SOUND_REPLACE("sn3", SN76496, 18432000/6)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+	MDRV_SOUND_REPLACE("sn4", SN76496, 18432000/6)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
 
@@ -1007,6 +1143,62 @@ ROM_END
 
 
 
+ROM_START( omega )
+	ROM_REGION( 0xc000, REGION_CPU1, 0 )
+	ROM_LOAD( "17.m10", 0x0000, 0x4000, CRC(c7de0993) SHA1(35ecd464935faba1dc7d0dbf48e1b17153626bfd) )
+	ROM_LOAD( "8.n10",  0x4000, 0x8000, CRC(9bb61910) SHA1(f8a1210dbf93e901e246e6adf4cd905acc3ef376) )
+
+	ROM_REGION( 0x2000, REGION_USER2, 0 )
+	ROM_LOAD( "omega.key", 0x0000, 0x2000, CRC(0a63943f) SHA1(9e581ea0c5bf6c0ed5d402d3bab053766b8e44c2) )
+
+	ROM_REGION( 0xc000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "4.f10",  0x00000, 0x04000, CRC(bf780a8e) SHA1(53bfabf74f1a7782c6c1803498a24da0bf8db995) )
+	ROM_LOAD( "5.h10",  0x04000, 0x04000, CRC(b491647f) SHA1(88017033a781ecc49a83241bc49e2077a480ac2b) )
+	ROM_LOAD( "6.j10",  0x08000, 0x04000, CRC(65beba5b) SHA1(e6d61dc52dcbb30570b48d7b1d7807dd0be41400) )
+
+	ROM_REGION( 0xc000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "3.d10",  0x00000, 0x04000, CRC(c678b202) SHA1(ee93385e11158ccaf51a22d813bd7020c04cfdad) )
+	ROM_LOAD( "1.a10",  0x04000, 0x04000, CRC(e0aeada9) SHA1(ed00f6dca4f9701ff89390922d39341b179597c7) )
+	ROM_LOAD( "2.c10",  0x08000, 0x04000, CRC(dbc0a47f) SHA1(b617c5a10c655e7befaeaecd9ce736e972285e6b) )
+
+	ROM_REGION( 0x600, REGION_PROMS, 0 )
+	ROM_LOAD( "tbp24s10n.3f", 0x0000, 0x100, CRC(75ec7472) SHA1(868811e838c570a0f576a0ece249cab2d4274d65) )
+	ROM_LOAD( "tbp24s10n.4f", 0x0100, 0x100, CRC(5113a114) SHA1(3a5ab68c93d1f2c05ceb0311e12a54fd124d8435) )
+	ROM_LOAD( "tbp24s10n.3g", 0x0200, 0x100, CRC(b6b5d4a0) SHA1(2b7ba59a6c185326e11ce8ccd96b3c8cfd652fdf) )
+	ROM_LOAD( "tbp24s10n.4g", 0x0300, 0x100, CRC(931bc299) SHA1(f116f1d6a4324b86b0aae0a5a040236b3a4fd12d) )
+	ROM_LOAD( "tbp24s10n.3e", 0x0400, 0x100, CRC(899e089d) SHA1(5a485d3ef7d2102451ff76452cac106061cc5cd6) )
+	ROM_LOAD( "tbp24s10n.4e", 0x0500, 0x100, CRC(28321dd8) SHA1(4ba0f6c381ef929a476d4d7aa71b1397c48a644e) )
+ROM_END
+
+ROM_START( omegaa )
+	ROM_REGION( 0xc000, REGION_CPU1, 0 )
+	ROM_LOAD( "7.m10",  0x0000, 0x4000, CRC(6e7d77e1) SHA1(7675cea41391595cd7a3e1893478185989f4c319) )
+	ROM_LOAD( "8.n10",  0x4000, 0x8000, CRC(9bb61910) SHA1(f8a1210dbf93e901e246e6adf4cd905acc3ef376) )
+
+	ROM_REGION( 0x2000, REGION_USER2, 0 )
+	ROM_LOAD( "omega.key", 0x0000, 0x2000, CRC(0a63943f) SHA1(9e581ea0c5bf6c0ed5d402d3bab053766b8e44c2) )
+
+	ROM_REGION( 0xc000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "4.f10",  0x00000, 0x04000, CRC(bf780a8e) SHA1(53bfabf74f1a7782c6c1803498a24da0bf8db995) )
+	ROM_LOAD( "5.h10",  0x04000, 0x04000, CRC(b491647f) SHA1(88017033a781ecc49a83241bc49e2077a480ac2b) )
+	ROM_LOAD( "6.j10",  0x08000, 0x04000, CRC(65beba5b) SHA1(e6d61dc52dcbb30570b48d7b1d7807dd0be41400) )
+
+	ROM_REGION( 0xc000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "3.d10",  0x00000, 0x04000, CRC(c678b202) SHA1(ee93385e11158ccaf51a22d813bd7020c04cfdad) )
+	ROM_LOAD( "1.a10",  0x04000, 0x04000, CRC(e0aeada9) SHA1(ed00f6dca4f9701ff89390922d39341b179597c7) )
+	ROM_LOAD( "2.c10",  0x08000, 0x04000, CRC(dbc0a47f) SHA1(b617c5a10c655e7befaeaecd9ce736e972285e6b) )
+
+	ROM_REGION( 0x600, REGION_PROMS, 0 )
+	ROM_LOAD( "tbp24s10n.3f", 0x0000, 0x100, CRC(75ec7472) SHA1(868811e838c570a0f576a0ece249cab2d4274d65) )
+	ROM_LOAD( "tbp24s10n.4f", 0x0100, 0x100, CRC(5113a114) SHA1(3a5ab68c93d1f2c05ceb0311e12a54fd124d8435) )
+	ROM_LOAD( "tbp24s10n.3g", 0x0200, 0x100, CRC(b6b5d4a0) SHA1(2b7ba59a6c185326e11ce8ccd96b3c8cfd652fdf) )
+	ROM_LOAD( "tbp24s10n.4g", 0x0300, 0x100, CRC(931bc299) SHA1(f116f1d6a4324b86b0aae0a5a040236b3a4fd12d) )
+	ROM_LOAD( "tbp24s10n.3e", 0x0400, 0x100, CRC(899e089d) SHA1(5a485d3ef7d2102451ff76452cac106061cc5cd6) )
+	ROM_LOAD( "tbp24s10n.4e", 0x0500, 0x100, CRC(28321dd8) SHA1(4ba0f6c381ef929a476d4d7aa71b1397c48a644e) )
+ROM_END
+
+
+
 static DRIVER_INIT(gigas)
 {
 	mc8123_decrypt_fixed(0xc000);
@@ -1017,6 +1209,12 @@ static DRIVER_INIT(gigasb)
 	memory_set_decrypted_region(0, 0x0000, 0x7fff, memory_region(REGION_CPU1) + 0x10000);
 }
 
+static DRIVER_INIT(omega)
+{
+	mc8123_decrypt_fixed(0xc000);
+	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xe007, 0, 0, omega_output_w);
+}
+
 
 
 GAME( 1986, gigas,   0,        gigas,    gigas,    gigas, ROT270, "Sega", "Gigas (MC-8123, 317-5002)", GAME_NO_COCKTAIL )
@@ -1024,6 +1222,8 @@ GAME( 1986, gigasb,  gigas,    gigas,    gigas,    gigasb, ROT270, "bootleg", "G
 GAME( 1986, oigas,   gigas,    oigas,    gigas,    gigasb, ROT270, "bootleg", "Oigas (bootleg)", GAME_NO_COCKTAIL )
 GAME( 1986, gigasm2, 0,        gigas,    gigasm2,  gigas, ROT270, "Sega", "Gigas Mark II (MC-8123, 317-5002)", GAME_NO_COCKTAIL )
 GAME( 1986, gigasm2b, gigasm2,  gigas,    gigasm2,  gigasb, ROT270, "bootleg", "Gigas Mark II (bootleg)", GAME_NO_COCKTAIL )
+GAME( 1986, omega,  0,        omega,    omega,    omega, ROT270, "Nihon System", "Omega", 0 )
+GAME( 1986, omegaa, omega,    omega,    omega,    omega, ROT270, "Nihon System", "Omega (earlier)", 0 )
 GAME( 1987, pbillrd,  0,        pbillrd,  pbillrd,  0,     ROT0,   "Nihon System (United Artists license)", "Perfect Billiard", 0 )
 GAME( 1987, pbillrds, pbillrd,  pbillrd,  pbillrd,  0,     ROT0,   "Nihon System (Sega license)", "Perfect Billiard (MC-8123, 317-0030)", GAME_UNEMULATED_PROTECTION )	/* encrypted */
 GAME( 1987, freekick, 0,        freekckb, freekck,  0,     ROT270, "Nihon System (Merit license)", "Free Kick (NS6201-A 1987.10)", 0 )
