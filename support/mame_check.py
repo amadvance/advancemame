@@ -1,0 +1,751 @@
+#!/usr/bin/env python3
+"""
+mame_check.py - Check the AdvanceMAME game list against MAME.
+
+Meant to be run when a new MAME version is released: the report is the list of
+things to do to keep AdvanceMAME aligned with MAME.
+
+Data sources:
+  - AdvanceMAME: 'advmame -listxml' (or a saved XML with --adv-xml)
+  - MAME: 'mame -listxml' (or a saved XML with --mame-xml)
+  - support/external/catver.ini: categories of the MAME sets
+  - support/curated.json: games that are not in MAME
+  - support databases: cheat.dat, hiscore.dat, history.dat, category.ini,
+    genre.ini, description.ini, advance/osd/adjust.h, advance/osd/startup.dat
+
+Alignment rules checked:
+  1. A set with the same name in MAME must use only ROMs (CRC and size) of the
+     MAME set with that name. MAME may have more ROMs (PLDs, PROMs, MCU dumps).
+     A ROM that MAME has only in sets outside the family is accepted, because
+     mame/fallback.dat loads it (device and BIOS ROMs). A ROM that MAME has
+     only in other sets of the same family is an error: the set carries the
+     ROM of a sibling.
+  2. A disk (CHD) must be a disk (SHA1) of the MAME set with the same name.
+     The SHA1 is the one of the CHD v4/v5 header, covering data and metadata.
+  3. The parent (cloneof) must be the MAME one, unless the GAME() line is
+     preceded by a '/* parent differs from MAME on purpose: ... */' comment or
+     the game has the GAME_STANDALONE flag.
+  4. A set that is not in MAME must be in curated.json, and a set that is in
+     MAME must not be in curated.json.
+  5. A set that is not in MAME but whose ROMs are all in a MAME set with
+     another name must be renamed to that name.
+  6. Database entries must refer to existing sets.
+  7. curated.json records must be sorted by the first shortname, the other
+     shortnames must be sorted and clones of a shortname of the record, and
+     original_game must be an AdvanceMAME or MAME set.
+
+Also reported: ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in
+MAME, and the emulation flags (palette, graphics, sound, protection) that
+differ from MAME.
+
+Missing MAME games exclude devices, BIOS sets, non runnable and mechanical
+machines, not working machines (as in AdvanceMENU: driver status "preliminary",
+incomplete or without sound hardware) and the categories in
+NON_ARCADE_CATEGORIES. Missing parents are listed first.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+# categories of catver.ini excluded from the missing games
+NON_ARCADE_CATEGORIES = {
+	"Slot Machine",
+	"System",
+	"Electromechanical",
+	"Computer",
+	"Computer Graphic Workstation",
+	"Gambling",
+	"Handheld",
+	"Tabletop",
+	"Game Console",
+	"Board Game",
+	"Quiz",
+	"Musical Instrument",
+	"Musical Instrument Accessory",
+	"Medal Game",
+	"Utilities",
+	"Calculator",
+	"Redemption Game",
+	"Telephone",
+	"Whac-A-Mole",
+	"Music Player",
+	"Printer",
+	"Player",
+	"Touchscreen",
+	"Card Games",
+	"Tablet",
+	"Watch",
+	"Casino",
+	"Medical Equipment",
+	"Non Arcade",
+	"Digital Camera",
+	"Robot",
+	"Road Indicator",
+	"Radio",
+	"Luna Park",
+	"Digital Simulator",
+	"TV Bundle",
+	"TTL * Quiz",
+	"TTL * Ball & Paddle",
+	"Misc.",
+	"MultiGame",
+	"Music Game",
+	"Multiplay",
+}
+
+INTENTIONAL_PARENT_TAG = "parent differs from MAME on purpose"
+
+
+class Machine:
+	__slots__ = ("name", "cloneof", "romof", "sourcefile", "description", "year", "manufacturer",
+		"roms", "goodroms", "dumps", "features", "disks", "working", "isbios", "isdevice", "ismechanical", "runnable")
+
+	def __init__(self):
+		self.roms = {}  # (crc, size) -> rom name
+		self.goodroms = {}  # (crc, size) -> rom name, only the ROMs without the baddump status
+		self.dumps = []  # (name, crc, size, status) of the nodump and baddump ROMs
+		self.features = {}  # palette, graphics, sound, protection -> imperfect or unemulated
+		self.disks = {}  # sha1 -> disk name, None for undumped disks
+		self.cloneof = None
+		self.romof = None
+
+
+def read_listxml(cmd, path):
+	"""Parse a -listxml from a file or from the output of a command."""
+	if path:
+		src = open(path, "rb")
+		proc = None
+	else:
+		proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+		src = proc.stdout
+	machines = {}
+	for event, elem in ET.iterparse(src, events=("end",)):
+		if elem.tag not in ("machine", "game"):
+			continue
+		m = Machine()
+		m.name = elem.get("name")
+		m.cloneof = elem.get("cloneof")
+		m.romof = elem.get("romof")
+		m.sourcefile = elem.get("sourcefile", "")
+		m.isbios = elem.get("isbios") == "yes"
+		m.isdevice = elem.get("isdevice") == "yes"
+		m.ismechanical = elem.get("ismechanical") == "yes"
+		m.runnable = elem.get("runnable") != "no"
+		m.description = (elem.findtext("description") or "").strip()
+		m.year = (elem.findtext("year") or "").strip()
+		m.manufacturer = (elem.findtext("manufacturer") or "").strip()
+		for rom in elem.findall("rom"):
+			crc = rom.get("crc")
+			status = rom.get("status", "good")
+			size = int(rom.get("size", "0"))
+			if crc and status != "nodump":
+				m.roms[(crc.lower(), size)] = rom.get("name")
+				if status != "baddump":
+					m.goodroms[(crc.lower(), size)] = rom.get("name")
+			if status in ("nodump", "baddump"):
+				m.dumps.append((rom.get("name"), crc.lower() if crc else None, size, status))
+		for disk in elem.findall("disk"):
+			sha1 = disk.get("sha1")
+			m.disks[sha1.lower() if sha1 and disk.get("status") != "nodump" else None] = disk.get("name")
+		drv = elem.find("driver")
+		read_features(m, elem, drv)
+		# same logic of AdvanceMENU and advscan: the overall status "preliminary" (not working, mechanical,
+		# unemulated palette, graphics, sound or keyboard, imperfect protection), or the dedicated attributes
+		# of the official MAME for incomplete games and missing sound hardware
+		m.working = drv is None or (drv.get("status") != "preliminary" and drv.get("incomplete") != "yes" and drv.get("nosoundhardware") != "yes")
+		machines[m.name] = m
+		elem.clear()
+	if proc:
+		proc.wait()
+		if proc.returncode != 0:
+			sys.exit("error: '%s' failed with code %d" % (" ".join(cmd), proc.returncode))
+	else:
+		src.close()
+	if not machines:
+		sys.exit("error: no machines read from %s" % (path or " ".join(cmd)))
+	return machines
+
+
+# AdvanceMAME driver attribute -> MAME feature type
+ADV_FEATURES = {"color": "palette", "graphic": "graphics", "sound": "sound", "protection": "protection"}
+FEATURE_LEVEL = {"good": 0, "imperfect": 1, "unemulated": 2}
+
+
+def read_features(m, elem, drv):
+	"""
+	Imperfect and unemulated features, in the MAME terms: the MAME <feature> elements, or the
+	<driver> attributes of AdvanceMAME where "preliminary" is the MAME "unemulated"
+	(GAME_WRONG_COLORS, GAME_NO_SOUND).
+	"""
+	for f in elem.findall("feature"):
+		if f.get("type") in ADV_FEATURES.values() and f.get("status") in ("imperfect", "unemulated"):
+			m.features[f.get("type")] = f.get("status")
+	if drv is not None:
+		for attr, ftype in ADV_FEATURES.items():
+			v = drv.get(attr)
+			if v in ("imperfect", "preliminary"):
+				m.features[ftype] = "imperfect" if v == "imperfect" else "unemulated"
+
+
+def read_catver(path):
+	cat = {}
+	section = None
+	with open(path, encoding="utf-8", errors="replace") as f:
+		for line in f:
+			line = line.strip()
+			if line.startswith("["):
+				section = line
+				continue
+			if section == "[Category]" and "=" in line:
+				name, value = line.split("=", 1)
+				cat[name.strip()] = value.strip()
+	return cat
+
+
+def top_category(category):
+	top = category.split("/")[0].replace("* Mature *", "").strip()
+	return top
+
+
+def read_curated(path):
+	with open(path, encoding="utf-8") as f:
+		data = json.load(f)
+	records = data if isinstance(data, list) else next(v for v in data.values() if isinstance(v, list))
+	names = {}
+	for rec in records:
+		for n in rec.get("shortnames", []):
+			names[n] = rec.get("title", "")
+	return names, records
+
+
+def read_source_flags(root):
+	"""
+	Scan the driver sources for the GAME() lines: returns the names with the
+	intentional parent comment and the names with GAME_STANDALONE.
+	"""
+	tagged = set()
+	standalone = set()
+	game_re = re.compile(r"^\s*(?:GAME|GAMEB|GAMEX|CONS|COMP|SYST)\w*\s*\(\s*[^,]*,\s*(\w+)\s*,")
+	for base, dirs, files in os.walk(os.path.join(root, "mame")):
+		for fn in files:
+			if not fn.endswith((".c", ".cpp", ".h")):
+				continue
+			try:
+				with open(os.path.join(base, fn), encoding="latin-1") as f:
+					lines = f.readlines()
+			except OSError:
+				continue
+			prev = ""
+			for line in lines:
+				m = game_re.match(line)
+				if m:
+					name = m.group(1)
+					if INTENTIONAL_PARENT_TAG in prev:
+						tagged.add(name)
+					if "GAME_STANDALONE" in line:
+						standalone.add(name)
+				if line.strip():
+					prev = line
+	return tagged, standalone
+
+
+def read_rom_dirs():
+	path = os.path.expanduser("~/.advance/advmame.rc")
+	if not os.path.exists(path):
+		return []
+	with open(path, encoding="latin-1") as f:
+		for line in f:
+			if line.startswith("dir_rom "):
+				return [d for d in line.split(None, 1)[1].strip().split(":") if d]
+	return []
+
+
+def chd_present(dirs, machines, name, disk):
+	"""Check if a CHD is present in the directory of the set or of its parents."""
+	seen = set()
+	while name and name not in seen:
+		seen.add(name)
+		for d in dirs:
+			if os.path.exists(os.path.join(d, name, disk + ".chd")):
+				return True
+		m = machines.get(name)
+		name = m.romof if m else None
+	return False
+
+
+def read_database_names(root):
+	"""Names referenced by each support database."""
+	result = {}
+
+	def add(key, name):
+		result.setdefault(key, defaultdict(int))[name] += 1
+
+	path = os.path.join(root, "support", "cheat.dat")
+	cheat_re = re.compile(r"^:([a-z0-9][a-z0-9_]*):")
+	if os.path.exists(path):
+		with open(path, encoding="latin-1") as f:
+			for line in f:
+				# ':name:...' are the cheat lines, '_' names are special entries of the file
+				m = cheat_re.match(line)
+				if m:
+					add("support/cheat.dat", m.group(1))
+
+	path = os.path.join(root, "support", "hiscore.dat")
+	if os.path.exists(path):
+		name_re = re.compile(r"^([a-z0-9_]+):\s*(;.*)?$")
+		with open(path, encoding="latin-1") as f:
+			for line in f:
+				m = name_re.match(line.rstrip("\r\n"))
+				if m:
+					add("support/hiscore.dat", m.group(1))
+
+	path = os.path.join(root, "support", "history.dat")
+	if os.path.exists(path):
+		with open(path, encoding="latin-1") as f:
+			for line in f:
+				if line.startswith("$info="):
+					for n in line[6:].strip().split(","):
+						if n.strip():
+							add("support/history.dat", n.strip())
+
+	for fn in ("category.ini", "genre.ini", "description.ini"):
+		path = os.path.join(root, "support", fn)
+		if not os.path.exists(path):
+			continue
+		with open(path, encoding="latin-1") as f:
+			for line in f:
+				line = line.strip()
+				if line and not line.startswith(("[", ";")) and "=" in line:
+					add("support/" + fn, line.split("=", 1)[0].strip())
+
+	entry_re = re.compile(r'^\{\s*"([^"]+)"\s*,')
+	for fn in ("advance/osd/adjust.h", "advance/osd/startup.dat"):
+		path = os.path.join(root, fn)
+		if not os.path.exists(path):
+			continue
+		with open(path, encoding="latin-1") as f:
+			for line in f:
+				m = entry_re.match(line)
+				if m:
+					add(fn, m.group(1))
+	return result
+
+
+def family_of(machines, name):
+	m = machines[name]
+	return m.cloneof if m.cloneof and m.cloneof in machines else name
+
+
+def main():
+	parser = argparse.ArgumentParser(description="Check the AdvanceMAME game list against MAME.")
+	parser.add_argument("--advmame", default=os.path.join(ROOT, "obj/mame/linux/blend/advmame"), help="AdvanceMAME executable")
+	parser.add_argument("--adv-xml", help="saved 'advmame -listxml' to use instead of running advmame")
+	parser.add_argument("--mame", default="mame", help="MAME executable (default: mame in PATH)")
+	parser.add_argument("--mame-xml", help="saved 'mame -listxml' to use instead of running mame")
+	parser.add_argument("--catver", default=os.path.join(ROOT, "support/external/catver.ini"), help="catver.ini of the MAME version")
+	parser.add_argument("--curated", default=os.path.join(ROOT, "support/curated.json"))
+	parser.add_argument("--no-chd", action="store_true", help="do not look for the CHD files in the ROM directories")
+	parser.add_argument("--section", action="append", help="print only the given section number (repeatable)")
+	args = parser.parse_args()
+
+	print("Reading AdvanceMAME...", file=sys.stderr)
+	adv = read_listxml([args.advmame, "-listxml"], args.adv_xml)
+	print("Reading MAME...", file=sys.stderr)
+	mame = read_listxml([args.mame, "-listxml"], args.mame_xml)
+	catver = read_catver(args.catver)
+	curated, curated_records = read_curated(args.curated)
+	tagged, standalone = read_source_flags(ROOT)
+	rom_dirs = [] if args.no_chd else read_rom_dirs()
+
+	# where each ROM and disk is in MAME
+	rom_where = defaultdict(set)
+	disk_where = defaultdict(set)
+	for m in mame.values():
+		for key in m.roms:
+			rom_where[key].add(m.name)
+		for sha1 in m.disks:
+			if sha1:
+				disk_where[sha1].add(m.name)
+
+	families = defaultdict(set)
+	for name in mame:
+		families[family_of(mame, name)].add(name)
+
+	def eligible(m):
+		"""MAME machine that AdvanceMAME should have."""
+		if m.isdevice or m.isbios or m.ismechanical or not m.runnable or not m.working:
+			return False
+		return top_category(catver.get(m.name, "")) not in NON_ARCADE_CATEGORIES
+
+	sections = []
+
+	def section(title, lines, note=None):
+		sections.append((len(sections) + 1, title, lines, note))
+
+	common = sorted(n for n in adv if n in mame)
+	adv_only = sorted(n for n in adv if n not in mame)
+
+	# --- rule 5: renames, adv sets not in MAME with all the ROMs in a MAME set with another name
+	renames = []
+	renamed_to = set()
+	for n in adv_only:
+		a = adv[n]
+		if not a.roms:
+			continue
+		candidates = None
+		for key in a.roms:
+			where = rom_where.get(key, set())
+			candidates = set(where) if candidates is None else candidates & where
+			if not candidates:
+				break
+		candidates = sorted(c for c in (candidates or ()) if c not in adv)
+		if not candidates:
+			continue
+		# prefer the MAME set with the fewest additional ROMs
+		candidates.sort(key=lambda c: (len(mame[c].roms) - len(a.roms), c))
+		best = candidates[0]
+		renamed_to.add(best)
+		renames.append("%-12s -> %-12s %s%s%s" % (n, best, mame[best].description,
+			" [curated]" if n in curated else "",
+			" (also: %s)" % ", ".join(candidates[1:4]) if len(candidates) > 1 else ""))
+	section("Sets to rename: not in MAME, but all their ROMs are in a MAME set with another name", renames)
+
+	# --- missing MAME games, parents first
+	adv_names = set(adv)
+	missing_parent_of_existing = []
+	missing_families = defaultdict(list)  # sourcefile -> lines
+	missing_family_count = 0
+	missing_clones = defaultdict(list)  # family -> clones
+	chd_missing = []
+
+	def cat_note(name):
+		return " {%s}" % (catver.get(name) or "no category")
+
+	def chd_note(m):
+		if not m.disks:
+			return ""
+		if not rom_dirs:
+			return " [CHD]"
+		absent = [d for s, d in m.disks.items() if s and not chd_present(rom_dirs, mame, m.name, d)]
+		if absent:
+			chd_missing.append(m.name)
+			return " [CHD missing: %s]" % ", ".join(absent)
+		return " [CHD present]"
+
+	for fam in sorted(families):
+		members = families[fam]
+		present = [n for n in members if n in adv_names or n in renamed_to]
+		wanted = sorted(n for n in members if n not in adv_names and n not in renamed_to and eligible(mame[n]))
+		if not wanted:
+			continue
+		if not present:
+			# the whole family is missing
+			missing_family_count += 1
+			p = mame[fam]
+			head = fam if fam in wanted else None
+			clones = [c for c in wanted if c != fam]
+			if head:
+				line = "%-14s %s (%s, %s)%s%s" % (fam, p.description, p.year, p.manufacturer, cat_note(fam), chd_note(p))
+			else:
+				line = "%-14s %s (%s, %s)%s [parent not working, working clones only]" % (fam, p.description, p.year, p.manufacturer, cat_note(fam))
+			if clones:
+				line += "\n" + "\n".join("    clone %-12s %s%s%s" % (c, mame[c].description, cat_note(c), chd_note(mame[c])) for c in clones)
+			missing_families[p.sourcefile].append(line)
+		elif fam in wanted:
+			# the family is present, but not its MAME parent
+			p = mame[fam]
+			missing_parent_of_existing.append("%-14s %s (%s, %s)%s%s  present: %s" % (fam, p.description, p.year, p.manufacturer, cat_note(fam), chd_note(p), ", ".join(sorted(present))))
+			for c in wanted:
+				if c != fam:
+					missing_clones[fam].append(c)
+		else:
+			missing_clones[fam].extend(wanted)
+
+	section("Missing MAME parents of families that AdvanceMAME already has (highest priority)", missing_parent_of_existing)
+
+	lines = []
+	for src in sorted(missing_families, key=lambda s: (-len(missing_families[s]), s)):
+		lines.append("== %s (%d families)" % (src, len(missing_families[src])))
+		lines.extend(missing_families[src])
+	section("Missing MAME families (%d), grouped by MAME source file" % missing_family_count, lines)
+
+	lines = []
+	for fam in sorted(missing_clones):
+		lines.append("%s:" % fam)
+		for c in missing_clones[fam]:
+			lines.append("    %-14s %s%s%s" % (c, mame[c].description, cat_note(c), chd_note(mame[c])))
+	section("Missing MAME clones of families that AdvanceMAME already has (%d)" % sum(len(v) for v in missing_clones.values()), lines)
+
+	# --- rules 1 and 2: ROMs and disks of the sets with the same name
+	rom_errors = []
+	fallback_count = 0
+	fallback_games = defaultdict(list)  # (crc, size) -> [(adv set, rom name)]
+	for n in common:
+		a = adv[n]
+		m = mame[n]
+		fam = families[family_of(mame, n)]
+		problems = []
+		for key, romname in sorted(a.roms.items(), key=lambda kv: kv[1]):
+			if key in m.roms:
+				continue
+			where = rom_where.get(key, set())
+			inside = sorted(where & fam)
+			if inside:
+				problems.append("%s (crc %s, size %d) only in other sets of the family: %s" % (romname, key[0], key[1], ", ".join(inside[:4])))
+			elif where:
+				fallback_count += 1
+				fallback_games[key].append((n, romname))
+			else:
+				problems.append("%s (crc %s, size %d) not in MAME" % (romname, key[0], key[1]))
+		# disks are compared by SHA1, the undumped disks have no SHA1 and are skipped
+		for sha1, diskname in sorted(a.disks.items(), key=lambda kv: kv[1]):
+			if not sha1 or sha1 in m.disks:
+				continue
+			where = disk_where.get(sha1, set())
+			inside = sorted(where & fam)
+			if inside:
+				problems.append("disk %s (sha1 %s) only in other sets of the family: %s" % (diskname, sha1, ", ".join(inside[:4])))
+			elif where:
+				problems.append("disk %s (sha1 %s) only in %s" % (diskname, sha1, ", ".join(sorted(where)[:4])))
+			else:
+				problems.append("disk %s (sha1 %s) not in MAME" % (diskname, sha1))
+		if problems:
+			rom_errors.append("%-14s %s" % (n, a.description))
+			rom_errors.extend("    " + p for p in problems)
+	section("Sets with ROMs or disks not in the MAME set with the same name", rom_errors,
+		"%d ROMs found only in MAME sets outside the family are accepted (loaded by mame/fallback.dat)" % fallback_count)
+
+	# --- ROMs loaded by mame/fallback.dat, grouped by ROM, with the MAME sets that have them
+	lines = []
+	for key, users in sorted(fallback_games.items(), key=lambda kv: (sorted(rom_where[kv[0]])[0], kv[0])):
+		where = sorted(rom_where[key])
+		owners = ", ".join(where[:4]) + (" (+%d)" % (len(where) - 4) if len(where) > 4 else "")
+		names = sorted({romname for _, romname in users})
+		lines.append("%s (crc %s, size %d) in MAME %s, used by %d sets" % (", ".join(names), key[0], key[1], owners, len(users)))
+		for n, romname in sorted(users):
+			lines.append("    %-14s %s" % (n, adv[n].description))
+	section("ROMs loaded by mame/fallback.dat, grouped by ROM", lines)
+
+	# --- ROMs undumped or bad in AdvanceMAME, with a good dump in MAME
+	bios_roms = set()
+	for m in mame.values():
+		if m.isbios:
+			bios_roms.update(m.goodroms)
+	lines = []
+	for n in common:
+		a = adv[n]
+		m = mame[n]
+		adv_names = {r[0] for r in a.dumps} | set(a.roms.values())
+		mame_byname = {}
+		for key, romname in m.goodroms.items():
+			mame_byname[romname] = key
+		problems = []
+		for romname, crc, size, status in a.dumps:
+			key = (crc, size)
+			if status == "baddump" and key in m.goodroms:
+				problems.append("%s (crc %s): BAD_DUMP, good dump in MAME with the same crc, remove the flag" % (romname, crc))
+				continue
+			if romname in mame_byname and mame_byname[romname] != key:
+				candidates = [(romname, mame_byname[romname])]
+			else:
+				# the name may differ, take the good MAME ROMs of the same size that AdvanceMAME does not have,
+				# excluding the ROMs matched by name and the BIOS ROMs
+				candidates = sorted((mn, mk) for mk, mn in m.goodroms.items()
+					if mk[1] == size and mk not in a.roms and mn not in adv_names and mk not in bios_roms)
+			if candidates:
+				problems.append("%s (%s, size %d): %s in MAME" % (romname, "NO_DUMP" if status == "nodump" else "BAD_DUMP crc " + crc, size,
+					" or ".join("%s (crc %s)" % (mn, mk[0]) for mn, mk in candidates[:3])))
+		if problems:
+			lines.append("%-14s %s" % (n, a.description))
+			lines.extend("    " + p for p in problems)
+	section("ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in MAME", lines)
+
+	# --- rule 3: parents
+	lines = []
+	intentional = 0
+	for n in common:
+		a = adv[n]
+		m = mame[n]
+		ap = a.cloneof
+		mp = m.cloneof
+		if ap == mp:
+			continue
+		if n in tagged or (ap is None and n in standalone):
+			intentional += 1
+			continue
+		lines.append("%-14s parent %-12s MAME parent %s" % (n, ap or "(none)", mp or "(none)"))
+	section("Parents different from MAME", lines, "%d intentional differences skipped (comment or GAME_STANDALONE)" % intentional)
+
+	# --- rule 4: curated.json
+	lines = []
+	for n in adv_only:
+		if n not in curated:
+			lines.append("%-14s %s" % (n, adv[n].description))
+	section("Sets not in MAME and not in curated.json", lines)
+
+	lines = []
+	for n in sorted(curated):
+		if n in mame:
+			lines.append("%-14s %s" % (n, curated[n]))
+	section("Sets in curated.json that are MAME sets", lines)
+
+	lines = sorted("%-14s %s" % (n, curated[n]) for n in curated if n not in adv)
+	section("Sets in curated.json that do not exist in AdvanceMAME", lines)
+
+	# --- curated.json records against the drivers
+	lines = []
+	seen = {}
+	prev = None
+	for rec in curated_records:
+		names = rec.get("shortnames", [])
+		if not names:
+			lines.append("record '%s' without shortnames" % rec.get("title", ""))
+			continue
+		primary = names[0]
+		problems = []
+		if prev is not None and primary < prev:
+			problems.append("record not sorted, it follows %s" % prev)
+		prev = primary
+		if names[1:] != sorted(names[1:]):
+			problems.append("shortnames after the first are not sorted")
+		for n in names:
+			if n in seen:
+				problems.append("%s is also in the record %s" % (n, seen[n]))
+			seen[n] = primary
+		if "parent_shortname" in json.dumps(rec):
+			problems.append("parent_shortname must not be specified")
+		og = rec.get("original_game")
+		if og is not None:
+			if og not in adv and og not in mame:
+				problems.append("original_game %s exists neither in AdvanceMAME nor in MAME" % og)
+			if og in names:
+				problems.append("original_game %s is a shortname of the same record" % og)
+		elif rec.get("category") in ("hack", "bootleg", "clone", "regional_variant"):
+			problems.append("category %s without original_game" % rec.get("category"))
+		for v in rec.get("variants", []):
+			if v.get("shortname") not in names:
+				problems.append("variant %s not in shortnames" % v.get("shortname"))
+		# the shortnames after the first must be clones of a shortname of the record (cloneof, or romof for GAME_STANDALONE)
+		for n in names[1:]:
+			if n not in adv:
+				continue
+			parent = adv[n].cloneof or (adv[n].romof if n in standalone else None)
+			if parent not in names:
+				problems.append("%s is a clone of %s, not of a shortname of the record" % (n, parent or "nothing"))
+		if problems:
+			lines.append("%-14s %s" % (primary, rec.get("title", "")))
+			lines.extend("    " + p for p in problems)
+	section("curated.json records not consistent with the drivers", lines)
+
+	# --- working status
+	lines = []
+	for n in common:
+		if not adv[n].working and mame[n].working and top_category(catver.get(n, "")) not in NON_ARCADE_CATEGORIES:
+			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
+	section("Not working in AdvanceMAME, working in MAME (excluding NON_ARCADE_CATEGORIES)", lines)
+
+	lines = []
+	for n in common:
+		if adv[n].working and not mame[n].working and top_category(catver.get(n, "")) not in NON_ARCADE_CATEGORIES:
+			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
+	section("Working in AdvanceMAME, not working in MAME (excluding NON_ARCADE_CATEGORIES)", lines)
+
+	# --- emulation flags
+	better = []
+	worse = []
+	for n in common:
+		if top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
+			continue
+		a = adv[n].features
+		m = mame[n].features
+		diffs_better = []
+		diffs_worse = []
+		for ftype in ("palette", "graphics", "sound", "protection"):
+			al = FEATURE_LEVEL[a.get(ftype, "good")]
+			ml = FEATURE_LEVEL[m.get(ftype, "good")]
+			d = "%s %s -> %s" % (ftype, a.get(ftype, "good"), m.get(ftype, "good"))
+			if ml < al:
+				diffs_better.append(d)
+			elif ml > al:
+				diffs_worse.append(d)
+		if diffs_better:
+			better.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_better)))
+		if diffs_worse:
+			worse.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_worse)))
+	section("Emulation flags better in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", better)
+	section("Emulation flags worse in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", worse)
+
+	# --- metadata
+	lines = []
+	for n in common:
+		a = adv[n]
+		m = mame[n]
+		diffs = []
+		if a.description != m.description:
+			diffs.append("description: '%s' -> '%s'" % (a.description, m.description))
+		# MAME omits the year and manufacturer for devices, so keep any local values.
+		# AdvanceMAME omits uncertain years such as '19??' and '198?'.
+		if (m.year or not m.isdevice) and a.year != m.year and not (a.year == "" and "?" in m.year):
+			diffs.append("year: '%s' -> '%s'" % (a.year, m.year))
+		if (m.manufacturer or not m.isdevice) and a.manufacturer != m.manufacturer:
+			diffs.append("manufacturer: '%s' -> '%s'" % (a.manufacturer, m.manufacturer))
+		if diffs:
+			lines.append(n)
+			lines.extend("    " + d for d in diffs)
+	section("Metadata different from MAME (AdvanceMAME -> MAME)", lines)
+
+	# --- rule 6: databases
+	lines = []
+	mame_only = 0
+	for db, names in sorted(read_database_names(ROOT).items()):
+		# entries of MAME sets not in AdvanceMAME are normal (the databases come from MAME) and become used when the set is added
+		mame_only += sum(1 for n in names if n not in adv and n in mame)
+		orphans = sorted(n for n in names if n not in adv and n not in mame)
+		if orphans:
+			lines.append("%s (%d): %s" % (db, len(orphans), " ".join(orphans)))
+	section("Database entries of sets that exist neither in AdvanceMAME nor in MAME (old names to rename or remove)", lines,
+		"%d entries of MAME sets not in AdvanceMAME are accepted" % mame_only)
+
+	# --- games of the non arcade categories, with the category of catver.ini
+	lines = []
+	for n in sorted(adv):
+		if top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
+			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or (mame[n].year if n in mame else ""), cat_note(n)))
+	section("AdvanceMAME games in NON_ARCADE_CATEGORIES", lines)
+
+	# --- output
+	print("AdvanceMAME sets: %d (%d in MAME, %d not in MAME)" % (len(adv), len(common), len(adv_only)))
+	print("MAME machines: %d" % len(mame))
+	print()
+	for number, title, lines, note in sections:
+		count = sum(1 for l in lines if not l.startswith((" ", "==")))
+		print("#%-3d %-100s %d" % (number, title, count))
+	print()
+	only = {int(s) for s in args.section} if args.section else None
+	for number, title, lines, note in sections:
+		if only and number not in only:
+			continue
+		if not lines and not note:
+			continue
+		print("=" * 100)
+		print("#%d %s" % (number, title))
+		if note:
+			print("   (%s)" % note)
+		print("=" * 100)
+		for l in lines:
+			print(l)
+		if not lines:
+			print("none")
+		print()
+
+
+if __name__ == "__main__":
+	main()
