@@ -434,7 +434,7 @@ static MACHINE_DRIVER_START( wc90b )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
 MACHINE_DRIVER_END
 
-ROM_START( wc90b )
+ROM_START( twcup90b1 )
 	ROM_REGION( 0x20000, REGION_CPU1, 0 )	/* 128k for code */
 	ROM_LOAD( "a02.bin",      0x00000, 0x10000, CRC(192a03dd) SHA1(ab98d370bba5437f956631b0199b173be55f1c27) )	/* c000-ffff is not used */
 	ROM_LOAD( "a03.bin",      0x10000, 0x10000, CRC(f54ff17a) SHA1(a19850fc28a5a0da20795a5cc6b56d9c16554bce) )	/* banked at f000-f7ff */
@@ -471,4 +471,4 @@ ROM_START( wc90b )
 ROM_END
 
 
-GAME( 1989, wc90b, wc90, wc90b, wc90b, 0, ROT0, "bootleg", "Euro League", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
+GAME( 1989, twcup90b1, twcup90, wc90b, wc90b, 0, ROT0, "bootleg", "Euro League (Italian hack of Tecmo World Cup '90, set 1)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
