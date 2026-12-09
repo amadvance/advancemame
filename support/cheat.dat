@@ -33844,24 +33844,24 @@
 :crmaze:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Crystal Maze, The (AMLD version SWP) ]
-:crmazea:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:crmazea:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:v4cmaze_amld:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Crystal Maze - Now Featuring Ocean Zone, The (AMLD Version SWP) ]
-:crmazeb:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:crmazeb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:v4cmaze2_amld:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Cross Pang ]
 :crospang:00000000:328819:00000009:FFFFFFFF:Infinite Credits
@@ -201821,8 +201821,8 @@
 ; { Reason 01 } ; coolridr  [ Cool Riders ]
 ; { Reason 01 } ; critcrsh  [ Critter Crusher (EA 951204 V1.000) ]
 ; { Reason 01 } ; crmaze    [ Crystal Maze: Team Challenge, The (SWP) ]
-; { Reason 01 } ; crmazea   [ Crystal Maze, The (AMLD version SWP) ]
-; { Reason 01 } ; crmazeb   [ Crystal Maze - Now Featuring Ocean Zone, The (AMLD Version SWP) ]
+; { Reason 01 } ; v4cmaze_amld   [ Crystal Maze, The (AMLD version SWP) ]
+; { Reason 01 } ; v4cmaze2_amld   [ Crystal Maze - Now Featuring Ocean Zone, The (AMLD Version SWP) ]
 ; { Reason 01 } ; crusnexo  [ Cruis'n Exotica ]
 ; { Reason 01 } ; crusnw13  [ Cruis'n World (rev L1.3) ]
 ; { Reason 01 } ; cshooter  [ Cross Shooter (Single PCB) ]
@@ -203112,7 +203112,6 @@
 ;crgolf=crgolfa=crgolfb=crgolfc
 ;crimfght~=(crimfgt2=crimfgtj)
 ;crkdown=crkdownj
-;crmaze=crmazea=crmazeb (unchecked relationship)
 ;croquis=croquisg=logicpro
 ;crshrace2=crshrace
 ;crush=crush2=crush4=crush5=korosuke=maketrax=maketrxb=mbrush=paintrlr

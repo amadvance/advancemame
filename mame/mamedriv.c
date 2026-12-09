@@ -8205,8 +8205,10 @@ const game_driver * const drivers[] =
 
 	/* MPU4+Video Board Games */
 	DRIVER( v4cmaze3 )	/* 1994 */
-	DRIVER( crmazea )	/* 1994 */
-	DRIVER( crmazeb )	/* 1994 */
+	DRIVER( v4cmaze )	/* 1993 */
+	DRIVER( v4cmaze_amld )	/* 1993 */
+	DRIVER( v4cmaze2 )	/* 1993 */
+	DRIVER( v4cmaze2_amld )	/* 1993 */
 	DRIVER( v4turnov )	/* 199? */
 	DRIVER( v4skltrk )	/* 1992 */
 	DRIVER( v4mated )	/* 199? */
