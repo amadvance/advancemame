@@ -7422,7 +7422,8 @@ GAME( 2001, otenki, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Oten
 GAME( 2002, xiistag, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Triangle Service", "XII Stag (V2.01J 2002/6/26 22:27)", 0 )
 GAME( 2011, aerofgtsg, coh3002t, coh3002t, aerofgtsg, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Aero Fighters Special (VER 1.00G)", 0 )
 GAME( 2011, brvbladeg, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Brave Blade (VER 1.40G)", 0 )
-GAME( 2011, flamegung, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Flame Gunner (VER 1.40G)", 0 )
+/* parent differs from MAME on purpose: group the G-NET conversion with the original Flame Gunner on Tecmo TPS hardware */
+GAME( 2011, flamegung, flamegun, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Flame Gunner (VER 1.40G)", 0 )
 GAME( 2011, ftimpactg, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "Fighters' Impact (VER 2.10G)", 0 )
 GAME( 2011, gdariusg, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "G-Darius (VER 2.70G)", 0 )
 GAME( 2011, raystormg, coh3002t, coh3002t, raystormg, raystormg, ROT0, "bootleg (Arcade MOD BIOS)", "Ray Storm (VER 2.60G)", 0 )
