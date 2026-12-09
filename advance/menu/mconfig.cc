@@ -588,6 +588,10 @@ static bool config_load_iterator_emu(adv_conf* config_context, const string& tag
 		} else if (a1 == "sdlmame") { // deprecated name but still supported
 			e = new umame(a0, a2, a3);
 #endif
+#if USE_NIX
+		} else if (a1 == "fbneo") {
+			e = new fbneo(a0, a2, a3);
+#endif
 		} else if (a1 == "generic") {
 			e = new generic(a0, a2, a3);
 		} else if (a1 == "advmame") {

@@ -74,7 +74,8 @@ Emulators
 	AdvanceMAME, AdvanceMESS, MAME, SDLMAME, DMAME,
 	DMESS and DRAINE are directly supported and the only thing
 	you should do is to run the AdvanceMENU program in the same
-	directory as the emulator.
+	directory as the emulator. AdvanceMENU also supports standalone
+	FBNeo SDL2 on Linux.
 
 	All the other emulators are supported with the emulator
 	type `generic`.
@@ -119,6 +120,38 @@ Emulators
 	Please note that this file is used only to add information to
 	existing games. Games present in this file are not automatically
 	added to the game list.
+
+  fbneo - FinalBurn Neo SDL2 (Linux)
+	Configure the executable and a single root directory containing the
+	platform ROM subdirectories in `advmenu.rc`.
+
+	:emulator "FBNeo" fbneo "fbneo" "-fullscreen"
+	:emulator_roms "FBNeo" "/games/fbneo/roms"
+
+	List each platform directory that contains ROMs in FBNeo's own
+	`fbneo.ini`, under `szAppRomPaths[]`. Use a trailing slash.
+
+	:szAppRomPaths[0] /games/fbneo/roms/arcade/
+	:szAppRomPaths[1] /games/fbneo/roms/nes/
+
+	The default DAT directory is `fbneo/support/lists/dat/` under
+	`$XDG_DATA_HOME`, or under `$HOME/.local/share/` when unset.
+	AdvanceMENU uses `szAppDatListsPath` from `fbneo.ini` when set.
+	It runs `fbneo -dat` if `FBNeo_-_Arcade.dat` is missing, empty,
+	or older than the executable and writable. This one command
+	regenerates all platform DATs. The separate Neo Geo DAT is redundant
+	because the Arcade DAT already includes those games.
+
+	Each archive uses its set name from the DAT. AdvanceMENU searches
+	for ZIP archives in the corresponding platform directory. For example,
+	`nes/1942.zip` launches the `nes_1942` driver. Required disk images
+	and separately selected CD media are outside this integration.
+
+	The platform directories are:
+		`arcade`, `megadrive`, `pce`, `tg16`, `sgx`, `sg1000`,
+		`coleco`, `sms`, `gamegear`, `msx`, `spectrum`, `nes`,
+		`fds`, `snes`, `gba`, `ngp`, `channelf`, `astrocade`,
+		`atari2600`, `sega32x`.
 
   advmame - AdvanceMAME
 	For the `advmame` emulator type the rom information is
@@ -345,7 +378,7 @@ Configuration
 	the time played) is lost.
 
 	:emulator "EMULATOR" (generic | advmame | advmess | mame | dmame
-	:	| dmess | draine) "[-]EXECUTABLE" "ARGUMENTS"
+	:	| dmess | draine | fbneo) "[-]EXECUTABLE" "ARGUMENTS"
 
 	Options:
 		EMULATOR - The name for the emulator. It must be
@@ -357,6 +390,7 @@ Configuration
 		dmame - It's the DOS MAME emulator.
 		dmess - It's the DOS MESS emulator.
 		draine - It's the DOS Raine emulator.
+		fbneo - It's the standalone FBNeo SDL2 emulator on Linux.
 		[-]EXECUTABLE - The executable path of the emulator.
 			In DOS and Windows you can also use a batch (.bat)
 			file, but this prevents the automatic generation of
@@ -417,11 +451,9 @@ Configuration
 	:emulator_titles "EMULATOR" "LIST"
 
 	Commands:
-		roms - List of directories used for the roms. This
-			option is used only for the `generic` emulator
-			type. All the other emulators use the
-			emulator-specific config file to set the rom
-			path.
+		roms - List of ROM directories for `generic`. For `fbneo`,
+			specify one root containing the platform subdirectories.
+			Other types read ROM paths from their own configuration.
 		roms_filter - List of patterns for the files to list.
 			An empty pattern means all files.
 		altss - Snapshot directory, used for snap images and
