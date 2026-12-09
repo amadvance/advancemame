@@ -737,6 +737,62 @@
     },
     {
       "shortnames": [
+        "ddragon2fac"
+      ],
+      "title": "Double Dragon II: The Revenge - Fixed Attack Controls",
+      "year": 2026,
+      "developer": "Technos Japan",
+      "category": "hack",
+      "genre": "Fighter",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "1.2",
+      "original_game": "ddragon2",
+      "series": "Double Dragon",
+      "hack_author": "Psicopompo",
+      "modifications": [
+        {
+          "type": "gameplay",
+          "description": "Replaces the directional left and right attack buttons with fixed ones: button 1 always punches and button 3 always kicks, whichever way the character is facing, including jump attacks, aerial attacks and weapon attacks."
+        },
+        {
+          "type": "gameplay",
+          "description": "Objects and weapons are picked up only with the punch button, while the kick button kicks boxes and logs and ignores weapons on the ground."
+        },
+        {
+          "type": "gameplay",
+          "description": "Widens the input window for simultaneous button presses from three to four frames, making jump attacks easier to perform."
+        },
+        {
+          "type": "gameplay",
+          "description": "Removes the forced mid-air turn of the character during aerial attacks."
+        },
+        {
+          "type": "technical",
+          "description": "Changes the main program ROM 26a9-04 and the banked ROM 26ac-0e, rewriting unused padding bytes so that both keep the CRC32 of the original files."
+        }
+      ],
+      "description": "Double Dragon II: The Revenge - Fixed Attack Controls is a 2026 hack by Psicopompo of Technos Japan's 1988 cooperative beat 'em up. The original arcade game uses directional attack buttons: one strikes towards the left of the screen and the other towards the right, so the same button is a punch or a back kick depending on which way Billy or Jimmy is facing. The hack rewrites the input handling so that each button always performs the same move: button 1 punches, button 2 jumps and button 3 kicks.\n\nThe change covers every attack. Jump and attack pressed together give the elbow smash or a ground-level kick, in the air the punch button performs the cyclone kick at the top of the jump and the kick button the flying kick, the knife is thrown with the punch button and the whip spins with the kick button. Objects are picked up only with the punch button, while kicking a box or a log knocks it away. The window for simultaneous presses is widened from three to four frames, and the character no longer turns around in mid-air during aerial attacks. Graphics, enemies, damage values and level design are unchanged, and both players get the same controls.",
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://github.com/psichopompo/Double-Dragon-II-The-Revenge-Arcade---Fixed-Attack-Controls"
+        }
+      ],
+      "sources": [
+        {
+          "type": "official",
+          "url": "https://github.com/psichopompo/Double-Dragon-II-The-Revenge-Arcade---Fixed-Attack-Controls"
+        }
+      ],
+      "confidence": "corroborated",
+      "research_notes": [
+        "The GitHub README and repository description state that button 1 kicks and button 3 punches, but the README.txt included with the v1.2 patches states that this was the inverted layout of the first release, corrected to button 1 punch and button 3 kick; the layout described here follows the v1.2 README.txt."
+      ]
+    },
+    {
+      "shortnames": [
         "deathsml01"
       ],
       "title": "Deathsmiles (Hidden Elements Full Open + Character Enhancement)",
