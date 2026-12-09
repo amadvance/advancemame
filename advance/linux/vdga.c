@@ -474,7 +474,7 @@ adv_error dga_mode_generate(dga_video_mode* mode, const adv_crtc* crtc, unsigned
 
 int dga_mode_compare(const dga_video_mode* a, const dga_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->bits_per_pixel, b->bits_per_pixel);
+	COMPARE_RETURN(a->bits_per_pixel, b->bits_per_pixel);
 	return video_crtc_compare(&a->crtc, &b->crtc);
 }
 

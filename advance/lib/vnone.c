@@ -258,7 +258,7 @@ static adv_error none_mode_generate(none_video_mode* mode, const adv_crtc* crtc,
 
 static int none_mode_compare(const none_video_mode* a, const none_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->index, b->index);
+	COMPARE_RETURN(a->index, b->index);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 

@@ -633,21 +633,21 @@ double crtc_vclock_get(const adv_crtc* crtc)
  */
 int crtc_compare(const adv_crtc* a, const adv_crtc* b)
 {
-	ADV_COMPARE_RETURN(a->vde, b->vde);
-	ADV_COMPARE_RETURN(a->hde, b->hde);
-	ADV_COMPARE_RETURN(crtc_is_doublescan(a), crtc_is_doublescan(b));
-	ADV_COMPARE_RETURN(crtc_is_interlace(a), crtc_is_interlace(b));
-	ADV_COMPARE_RETURN(crtc_is_singlescan(a), crtc_is_singlescan(b));
-	ADV_COMPARE_RETURN(crtc_is_nhsync(a), crtc_is_nhsync(b));
-	ADV_COMPARE_RETURN(crtc_is_phsync(a), crtc_is_phsync(b));
-	ADV_COMPARE_RETURN(crtc_is_nvsync(a), crtc_is_nvsync(b));
-	ADV_COMPARE_RETURN(crtc_is_pvsync(a), crtc_is_pvsync(b));
-	ADV_COMPARE_RETURN(a->vt, b->vt);
-	ADV_COMPARE_RETURN(a->ht, b->ht);
-	ADV_COMPARE_RETURN(a->hrs, b->hrs);
-	ADV_COMPARE_RETURN(a->hre, b->hre);
-	ADV_COMPARE_RETURN(a->vrs, b->vrs);
-	ADV_COMPARE_RETURN(a->vre, b->vre);
+	COMPARE_RETURN(a->vde, b->vde);
+	COMPARE_RETURN(a->hde, b->hde);
+	COMPARE_RETURN(crtc_is_doublescan(a), crtc_is_doublescan(b));
+	COMPARE_RETURN(crtc_is_interlace(a), crtc_is_interlace(b));
+	COMPARE_RETURN(crtc_is_singlescan(a), crtc_is_singlescan(b));
+	COMPARE_RETURN(crtc_is_nhsync(a), crtc_is_nhsync(b));
+	COMPARE_RETURN(crtc_is_phsync(a), crtc_is_phsync(b));
+	COMPARE_RETURN(crtc_is_nvsync(a), crtc_is_nvsync(b));
+	COMPARE_RETURN(crtc_is_pvsync(a), crtc_is_pvsync(b));
+	COMPARE_RETURN(a->vt, b->vt);
+	COMPARE_RETURN(a->ht, b->ht);
+	COMPARE_RETURN(a->hrs, b->hrs);
+	COMPARE_RETURN(a->hre, b->hre);
+	COMPARE_RETURN(a->vrs, b->vrs);
+	COMPARE_RETURN(a->vre, b->vre);
 
 	return 0;
 }

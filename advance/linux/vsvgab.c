@@ -580,7 +580,7 @@ adv_error svgalib_mode_generate(svgalib_video_mode* mode, const adv_crtc* crtc, 
 
 int svgalib_mode_compare(const svgalib_video_mode* a, const svgalib_video_mode* b)
 {
-	ADV_COMPARE_RETURN(a->index, b->index);
+	COMPARE_RETURN(a->index, b->index);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 
