@@ -10662,8 +10662,8 @@ warpwarp:
 0:831d:3:00:00
 
 ;********wc90.c
-wc90:
-wc90b:
+twcup90:
+twcup90b1:
 0:800f:1e:00:00
 
 ;********wecleman.c

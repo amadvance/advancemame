@@ -208,20 +208,6 @@
     },
     {
       "shortnames": [
-        "batrider",
-        "batridc",
-        "batridj",
-        "batridja",
-        "batridk",
-        "batridta",
-        "batridu"
-      ],
-      "title": "Armed Police Batrider",
-      "category": "original",
-      "description": "Armed Police Batrider is a vertical-scrolling manic shoot-'em-up developed by Raizing and published by Eighting in 1998. Set in the futuristic crime-ridden island city of Gigantea, players assemble a three-character team from a large roster of Batrider pilots and guest characters from earlier Raizing titles such as Battle Garegga and Kingdom Grandprix, featuring dynamic rank control and dozens of hidden bosses."
-    },
-    {
-      "shortnames": [
         "batsugunsp"
       ],
       "title": "Batsugun (Special Ver.)",
@@ -230,19 +216,6 @@
       "genre": "Shooter",
       "original_game": "batsugun",
       "description": "Batsugun (Special Ver.) is an enhanced version of Toaplan's 1993 vertical-scrolling shoot-'em-up Batsugun. It introduces a smaller player hitbox, a protective shield when leveling up weapons, a reworked scoring system, and multiple loops with bullet-canceling mechanics that helped define the modern manic shooter genre."
-    },
-    {
-      "shortnames": [
-        "bbakraid",
-        "bkraidj",
-        "bkraiduj"
-      ],
-      "title": "Battle Bakraid - Unlimited Version",
-      "category": "original",
-      "description": "Battle Bakraid - Unlimited Version is an updated release of Eighting's 1999 vertical-scrolling shoot-'em-up Battle Bakraid. Built around high-scoring chain multipliers and boss-rush style aerial combat, Unlimited Version expands the game beyond the original training and normal courses with an extended nine-stage Advanced Course.",
-      "research_notes": [
-        "The Unlimited Version is an official revision, not an unofficial modification; the former original_game value was a self-reference to its own primary shortname and was removed."
-      ]
     },
     {
       "shortnames": [
@@ -4052,14 +4025,6 @@
         "Version 6 comes from the project brief; features documented only for later builds may not be present in it and were not checked against v6 specifically.",
         "Developer is recorded as Nico Klem with NK Home Entertainment as publisher label; no authoritative evidence contradicts this split."
       ]
-    },
-    {
-      "shortnames": [
-        "wc90b"
-      ],
-      "title": "Euro League",
-      "category": "bootleg",
-      "original_game": "twcup90"
     },
     {
       "shortnames": [
