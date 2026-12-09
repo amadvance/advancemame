@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrea Mazzoleni
 /*
- * Static MAME layout compiler and software artwork compositing.
+ * Layout compiler and software artwork compositing.
  * The DOM, parameters and group references are discarded after compilation.
  * All coordinates are normalised to the selected screen rectangle.
  */
@@ -72,9 +72,12 @@ typedef struct
 	int width, height;
 } lay_image;
 
-typedef struct
+typedef struct lay_item
 {
 	int type, category, blend, legacy, front, screen, visible;
+	char output[64];
+	int output_state;
+	struct lay_item *next_output;
 	lay_matrix mat;
 	lay_box bounds;
 	float color[4];
@@ -100,6 +103,7 @@ typedef struct
 {
 	artwork_package package;
 	lay_view scene;
+	lay_item *outputs;
 	lay_image **images;
 	size_t image_count, image_cap;
 	int active, external_overlay, backdrop, explicit_screen_only;
@@ -620,6 +624,7 @@ static int lay_blend(xml_data_node *node, int inherited)
 static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *node, lay_env *env, lay_matrix parent, int legacy, int depth)
 {
 	char ref[256];
+	char output[64];
 	xml_data_node *def, *ch;
 	lay_box instance, defbox;
 	lay_matrix map, orient;
@@ -650,6 +655,7 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 	map = lay_mul(parent, lay_mul(lay_rect_mat(instance), orient));
 	lay_color(node, env, color);
 	state = lay_int(def, "defstate", env, 0);
+	lay_attr(node, "name", env, output, sizeof(output));
 	defbox = lay_element_box(def, env);
 	if (defbox.x1 <= defbox.x0 || defbox.y1 <= defbox.y0)
 		return 1;
@@ -666,21 +672,32 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 			primitive = LAY_DISK;
 		else
 			continue;
-		if (!lay_enabled_component(ch, env, state))
+		memset(&item, 0, sizeof(item));
+		item.visible = lay_enabled_component(ch, env, state);
+		/* Keep both lamp states so changing an output only toggles prepared pixels. */
+		if (*output && (state == 0 || state == 1))
+		{
+			int off = lay_enabled_component(ch, env, 0);
+			int on = lay_enabled_component(ch, env, 1);
+			if (off != on)
+			{
+				lay_copy(item.output, sizeof(item.output), output);
+				item.output_state = on;
+			}
+		}
+		if (!item.visible && !*item.output)
 			continue;
 		cb = lay_bounds(ch, env, lay_box_make(0, 0, 1, 1));
 		norm = lay_box_make((cb.x0 - defbox.x0) / (defbox.x1 - defbox.x0),
 				(cb.y0 - defbox.y0) / (defbox.y1 - defbox.y0),
 				(cb.x1 - cb.x0) / (defbox.x1 - defbox.x0),
 				(cb.y1 - cb.y0) / (defbox.y1 - defbox.y0));
-		memset(&item, 0, sizeof(item));
 		item.type = primitive;
 		item.blend = blend;
 		item.legacy = legacy;
 		item.category = legacy;
 		item.mat = lay_mul(map, lay_rect_mat(norm));
 		item.bounds = lay_mat_box(item.mat);
-		item.visible = 1;
 		memcpy(item.color, color, sizeof(color));
 		lay_color(ch, env, item.color);
 		if (primitive == LAY_IMAGE)
@@ -1590,6 +1607,11 @@ static int lay_finalize(int mask)
 		/* Keep legacy layer routing explicit, irrespective of item order. */
 		if (item.legacy)
 			item.front = (item.category != LAY_BACKDROP);
+		if (*item.output)
+		{
+			item.next_output = L.outputs;
+			L.outputs = &v->items[write];
+		}
 		v->items[write++] = item;
 	}
 	v->count = write;
@@ -1999,6 +2021,15 @@ static void lay_blend_item(mame_bitmap *dest, const lay_item *it, unsigned rsh, 
 	}
 }
 
+void artwork_lay_show(const char *tag, int show)
+{
+	lay_item *it;
+
+	for (it = L.outputs; it; it = it->next_output)
+		if (!strcmp(it->output, tag))
+			it->visible = it->output_state == (show != 0);
+}
+
 void artwork_lay_draw(mame_bitmap *dest, int pass, unsigned rsh, unsigned gsh, unsigned bsh, unsigned ash)
 {
 	size_t i;
@@ -2009,7 +2040,7 @@ void artwork_lay_draw(mame_bitmap *dest, int pass, unsigned rsh, unsigned gsh, u
 	for (i = 0; i < L.scene.count; ++i)
 	{
 		lay_item *it = &L.scene.items[i];
-		if (it->front == pass)
+		if (it->front == pass && it->visible)
 			lay_blend_item(dest, it, rsh, gsh, bsh, ash);
 	}
 }

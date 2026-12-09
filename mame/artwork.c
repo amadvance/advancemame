@@ -806,7 +806,7 @@ void artwork_update_video_and_audio(mame_display* display)
 			else
 				render_game_bitmap(display->game_bitmap, palette_lookup, display);
 
-			/* Static .lay foreground items respect their view ordering. */
+			/* Layout foreground items respect their view ordering. */
 			if (artwork_lay_active()) {
 				artwork_lay_draw(final, LAY_FRONT, rshift, gshift, bshift, ashift);
 				artwork_changed = 1;
@@ -941,6 +941,8 @@ void artwork_set_overlay(const artwork_overlay_piece* overlist)
 void artwork_show(const char* tag, int show)
 {
 	artwork_piece* piece;
+
+	artwork_lay_show(tag, show);
 
 	/* find all the pieces that match the tag */
 	for (piece = artwork_list; piece; piece = piece->next)
