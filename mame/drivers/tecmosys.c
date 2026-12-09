@@ -1397,7 +1397,7 @@ static DRIVER_INIT( tkdensha )
 	timer_set(TIME_IN_SEC(2),0,reset_callback);
 }
 
-GAME( 1995, deroon,      0,        deroon, deroon, deroon,     ROT0, "Tecmo", "Deroon DeroDero", 0 )
-GAME( 1995, deroon2,     deroon,   deroon, deroon, deroon,     ROT0, "Tecmo", "Deroon DeroDero / Tecmo Stackers", 0 )
+GAME( 1995, deroon,      0,        deroon, deroon, deroon,     ROT0, "Tecmo", "Deroon DeroDero (earlier, set 1)", 0 )
+GAME( 1996, deroon2,     deroon,   deroon, deroon, deroon,     ROT0, "Tecmo", "Deroon DeroDero / Tecmo Stackers", 0 )
 GAME( 1996, tkdensho,    0,        deroon, deroon, tkdensho,   ROT0, "Tecmo", "Toukidenshou - Angel Eyes (VER. 960614)", 0 )
 GAME( 1996, tkdenshoa,   tkdensho, deroon, deroon, tkdensha,   ROT0, "Tecmo", "Toukidenshou - Angel Eyes (VER. 960427)", 0 )

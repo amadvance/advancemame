@@ -10,5 +10,5 @@ ROM_START(m1comm)
 	ROM_LOAD("epr-15624.17", 0x20000, 0x20000, CRC(9b3ba315) SHA1(0cd0983cc8b2f2d6b41617d0d0a24cc6c188e62a))
 ROM_END
 
-DEVICE(1992, m1comm, "Sega", "Model 1 Communication Board")
+DEVICE(1992, m1comm, "Sega", "Model-1 Communication Board")
 

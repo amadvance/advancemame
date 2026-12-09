@@ -1595,10 +1595,10 @@ ROM_START( thoop )
 	ROM_RELOAD(		   0x040000, 0x100000 )
 ROM_END
 
-GAME( 1991, bigkarnk, 0,        bigkarnk, bigkarnk, 0, ROT0, "Gaelco", "Big Karnak", 0 )
-GAME( 1995, biomtoy,  0,        maniacsq, biomtoy,  0, ROT0, "Gaelco", "Biomechanical Toy (unprotected)", 0 )
-GAME( 1996, maniacsp, 0,        maniacsq, maniacsq, 0, ROT0, "Gaelco", "Maniac Square (prototype)", 0 )
+GAME( 1991, bigkarnk, 0,        bigkarnk, bigkarnk, 0, ROT0, "Gaelco", "Big Karnak (ver. 1.0, checksum 1e38c94)", 0 )
+GAME( 1995, biomtoy,  0,        maniacsq, biomtoy,  0, ROT0, "Gaelco / Zeus", "Biomechanical Toy (ver. 1.0.1885, checksum 69f5e032)", 0 )
+GAME( 1992, maniacsp, 0,        maniacsq, maniacsq, 0, ROT0, "Gaelco", "Maniac Square (ver 1.0, checksum b602, prototype)", 0 )
 GAME( 1995, lastkm, 0, lastkm, lastkm, 0, ROT0, "Gaelco / Zeus", "Last KM (ver 1.0.0275, checksum 13bff751, prototype)", 0 )
-GAME( 1992, squash,   0,        squash,   squash,   0, ROT0, "Gaelco", "Squash (Ver. 1.0)", GAME_IMPERFECT_GRAPHICS )  /* problems with decryption + prioirites */
-GAME( 1992, thoop,    0,	thoop,    thoop,    0, ROT0, "Gaelco", "Thunder Hoop (Ver. 1)", 0 )
+GAME( 1992, squash,   0,        squash,   squash,   0, ROT0, "Gaelco", "Squash (World, ver. 1.0, checksum 015aef61)", GAME_IMPERFECT_GRAPHICS )  /* problems with decryption + prioirites */
+GAME( 1992, thoop,    0,	thoop,    thoop,    0, ROT0, "Gaelco", "Thunder Hoop (ver. 1, checksum 02a09f7d)", 0 )
 GAME( 1990, xorwflat, 0, xorwflat, xorwflat, 0, ROT0, "Gaelco", "Xor World (different hardware, ver 1.1, checksum 3333BA, prototype)", GAME_IMPERFECT_SOUND )

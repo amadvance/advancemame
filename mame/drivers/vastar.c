@@ -594,6 +594,6 @@ ROM_END
 
 
 
-GAME( 1983, vastar,  0,      vastar, vastar, 0, ROT90, "Sesame Japan", "Vastar (set 1)", 0 )
-GAME( 1983, vastar2, vastar, vastar, vastar, 0, ROT90, "Sesame Japan", "Vastar (set 2)", 0 )
-GAME( 1985, pprobe,  0,      pprobe, pprobe, 0, ROT90, "Crux / Kyugo", "Planet Probe (prototype?)", 0 )
+GAME( 1983, vastar,  0,      vastar, vastar, 0, ROT90, "Orca (Sesame Japan license)", "Vastar (set 1)", 0 )
+GAME( 1983, vastar2, vastar, vastar, vastar, 0, ROT90, "Orca (Sesame Japan license)", "Vastar (set 2)", 0 )
+GAME( 1985, pprobe,  0,      pprobe, pprobe, 0, ROT90, "Crux / Kyugo?", "Planet Probe (prototype?)", 0 )

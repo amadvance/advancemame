@@ -414,5 +414,5 @@ static DRIVER_INIT( pbactio3 )
 
 
 GAME( 1985, pbaction, 0,        pbaction, pbaction, 0,        ROT90, "Tehkan", "Pinball Action (set 1)", 0 )
-GAME( 1985, pbactiont, pbaction, pbaction, pbaction, 0,        ROT90, "Tehkan", "Pinball Action (Tecfri, with external display)", 0 )
+GAME( 1985, pbactiont, pbaction, pbaction, pbaction, 0,        ROT90, "Tehkan (Tecfri license)", "Pinball Action (Tecfri, with external display)", 0 )
 GAME( 1985, pbaction2, pbaction, pbaction, pbaction, pbactio3, ROT90, "Tehkan", "Pinball Action (set 2, encrypted)", 0 )

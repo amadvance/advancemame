@@ -183,4 +183,4 @@ static DRIVER_INIT( hexa )
 }
 
 
-GAME( 199?, hexa, 0, hexa, hexa, hexa, ROT0, "D. R. Korea", "Hexa", 0 )
+GAME( 1990, hexa, 0, hexa, hexa, hexa, ROT0, "D.R. Korea", "Hexa", 0 )

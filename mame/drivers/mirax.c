@@ -458,4 +458,4 @@ static DRIVER_INIT( mirax )
 
 }
 
-GAME(1985, mirax,  0,  mirax,  mirax,  mirax,  ROT90, "Current Technologies", "Mirax", 0 )
+GAME(1985, mirax,  0,  mirax,  mirax,  mirax,  ROT90, "Current Technology, Inc.", "Mirax (set 1)", 0 )

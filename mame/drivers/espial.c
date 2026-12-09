@@ -434,6 +434,6 @@ ROM_END
 
 
 
-GAME( 1983, espial,  0,      espial,  espial,  0, ROT0,  "[Orca] Thunderbolt", "Espial (Europe)", 0 )
-GAME( 1983, espialu, espial, espial,  espial,  0, ROT0,  "[Orca] Thunderbolt", "Espial (US?)", 0 )
+GAME( 1983, espial,  0,      espial,  espial,  0, ROT0,  "Orca / Thunderbolt", "Espial (Europe)", 0 )
+GAME( 1983, espialu, espial, espial,  espial,  0, ROT0,  "Orca / Thunderbolt", "Espial (US?)", 0 )
 GAME( 1983, netwars, 0,      netwars, netwars, 0, ROT90, "Orca (Esco Trading Co license)", "Net Wars", 0 )

@@ -2184,7 +2184,7 @@ GAMEB( 1984, marble2,  marble,   atarisy1, atarisy1, marble,   marble,   ROT0, "
 GAMEB( 1984, marble3,  marble,   atarisy1, atarisy1, marble,   marble,   ROT0, "Atari Games", "Marble Madness (set 3)", 0 )
 GAMEB( 1984, marble4,  marble,   atarisy1, atarisy1, marble,   marble,   ROT0, "Atari Games", "Marble Madness (set 4)", 0 )
 
-GAMEB( 1984, peterpak, 0,        atarisy1, atarisy1, peterpak, peterpak, ROT0, "Atari Games", "Peter Pack-Rat", 0 )
+GAMEB( 1984, peterpak, 0,        atarisy1, atarisy1, peterpak, peterpak, ROT0, "Atari Games", "Peter Pack Rat", 0 )
 
 GAMEB( 1985, indytemp, 0,        atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 1)", 0 )
 GAMEB( 1985, indytemp2, indytemp, atarisy1, atarisy1, indytemp, indytemp, ROT0, "Atari Games", "Indiana Jones and the Temple of Doom (set 2)", 0 )

@@ -157,4 +157,4 @@ ROM_END
 
 GAME( 1991, mastboy,  0,          mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Spain, set 1, checksum E49B)", GAME_NO_SOUND|GAME_NOT_WORKING )
 GAME( 1991, mastboya, mastboy,    mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Spain, set 2, checksum E5AD)", GAME_NO_SOUND|GAME_NOT_WORKING )
-GAME( 1991, mastboyi, mastboy,    mastboy, mastboy, 0, ROT0, "Gaelco", "Master Boy (Italy, set 1, checksum E7C5)", GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1991, mastboyi, mastboy,    mastboy, mastboy, 0, ROT0, "Gaelco (Playmark license)", "Master Boy (Italy, set 1, checksum E7C5)", GAME_NO_SOUND|GAME_NOT_WORKING )

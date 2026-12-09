@@ -279,4 +279,4 @@ static DRIVER_INIT( sbrkout )
 
 
 
-GAME( 1978, sbrkout, 0, sbrkout, sbrkout, sbrkout, ROT270, "Atari", "Super Breakout", 0 )
+GAME( 1978, sbrkout, 0, sbrkout, sbrkout, sbrkout, ROT270, "Atari", "Super Breakout (rev 04)", 0 )

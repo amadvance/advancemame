@@ -4616,32 +4616,32 @@ DRIVER_INIT( korokoro )
 
 /* In MAME 0.287. */
 
-GAME( 1994, pwrinst2, 0,        pwrinst2, metmqstr, pwrinst2, ROT0,   "Atlus/Cave",                           "Power Instinct 2 (US, Ver. 94.04.08, set 1)"                  , 0 ) /* 94.04.08 */
-GAME( 1994, pwrinst2a, pwrinst2, pwrinst2, metmqstr, pwrinst2, ROT0,   "Atlus/Cave",                           "Power Instinct 2 (US, Ver. 94.04.08, set 2)"                  , 0 ) /* 94.04.08 */
-GAME( 1994, pwrinst2j, pwrinst2, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus/Cave",                           "Gouketsuji Ichizoku 2 (Japan, Ver. 94.04.08, set 1)"           , 0 ) /* 94.04.08 */
-GAME( 1994, mazinger, 0,        mazinger, mazinger, mazinger, ROT90,  "Banpresto/Dynamic Pl. Toei Animation", "Mazinger Z"                              , 0 ) /* region in eeprom */
-GAME( 1995, donpachi, 0,        donpachi, cave,     donpachi, ROT270, "Atlus/Cave",                           "DonPachi (US)"                           , 0 )
-GAME( 1995, donpachij, donpachi, donpachi, cave,     donpachi, ROT270, "Atlus/Cave",                           "DonPachi (Japan)"                        , 0 )
-GAME( 1995, metmqstr, 0,        metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto/Pandorabox",                 "Metamoqester"                            , 0 )
-GAME( 1995, nmaster,  metmqstr, metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto/Pandorabox",                 "Oni - The Ninja Master (Japan)"          , 0 )
-GAME( 1995, plegends, 0,        pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus/Cave",                           "Gogetsuji Legends (US, Ver. 95.06.20)"            , 0 ) /* 95.06.20 */
-GAME( 1995, plegendsj, plegends, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus/Cave",                           "Gouketsuji Gaiden - Saikyou Densetsu (Japan, Ver. 95.06.20)", 0 ) /* 95.06.20 */
-GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Banpresto",                            "Pretty Soldier Sailor Moon (Version 95/03/22B, Europe)"  , 0 ) /* region in eeprom */
-GAME( 1995, sailormnn, sailormn, sailormn, sailormn, sailormn, ROT0,   "Banpresto",                            "Pretty Soldier Sailor Moon (Version 95/03/22, Europe)"   , 0 ) /* region in eeprom */
-GAME( 1996, agallet,  0,        sailormn, sailormn, agallet,  ROT270, "Banpresto / Gazelle",                  "Air Gallet"                              , 0 ) /* board was taiwan, region in eeprom */
-GAME( 1996, hotdogst, 0,        hotdogst, cave,     hotdogst, ROT90,  "Marble",                               "Hotdog Storm"                            , 0 )
+GAME( 1994, pwrinst2, 0,        pwrinst2, metmqstr, pwrinst2, ROT0,   "Atlus",                           "Power Instinct 2 (US, Ver. 94.04.08, set 1)"                  , 0 ) /* 94.04.08 */
+GAME( 1994, pwrinst2a, pwrinst2, pwrinst2, metmqstr, pwrinst2, ROT0,   "Atlus",                           "Power Instinct 2 (US, Ver. 94.04.08, set 2)"                  , 0 ) /* 94.04.08 */
+GAME( 1994, pwrinst2j, pwrinst2, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gouketsuji Ichizoku 2 (Japan, Ver. 94.04.08, set 1)"           , 0 ) /* 94.04.08 */
+GAME( 1994, mazinger, 0,        mazinger, mazinger, mazinger, ROT90,  "Banpresto / Dynamic Pl. Toei Animation", "Mazinger Z (World)"                              , 0 ) /* region in eeprom */
+GAME( 1995, donpachi, 0,        donpachi, cave,     donpachi, ROT270, "Cave (Atlus license)",                           "DonPachi (US)"                           , 0 )
+GAME( 1995, donpachij, donpachi, donpachi, cave,     donpachi, ROT270, "Cave (Atlus license)",                           "DonPachi (Japan)"                        , 0 )
+GAME( 1995, metmqstr, 0,        metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto / Pandorabox",                 "Metamoqester (World)"                            , 0 )
+GAME( 1995, nmaster,  metmqstr, metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto / Pandorabox",                 "Oni - The Ninja Master (Japan)"          , 0 )
+GAME( 1995, plegends, 0,        pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gogetsuji Legends (US, Ver. 95.06.20)"            , 0 ) /* 95.06.20 */
+GAME( 1995, plegendsj, plegends, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gouketsuji Gaiden - Saikyou Densetsu (Japan, Ver. 95.06.20)", 0 ) /* 95.06.20 */
+GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22B, Europe)"  , 0 ) /* region in eeprom */
+GAME( 1995, sailormnn, sailormn, sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22, Europe)"   , 0 ) /* region in eeprom */
+GAME( 1996, agallet,  0,        sailormn, sailormn, agallet,  ROT270, "Gazelle (Banpresto license)",                  "Air Gallet (Europe)"                              , 0 ) /* board was taiwan, region in eeprom */
+GAME( 1996, hotdogst, 0,        hotdogst, cave,     hotdogst, ROT90,  "Marble (Ace International license)",                               "Hotdog Storm (Korea)"                            , 0 )
 GAME( 1996, ppsatan,  0, ppsatan,  ppsatan,  ppsatan,  ROT0, "Kato Seisakujo Co., Ltd.", "Poka Poka Satan (Japan)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1997, ddonpach, 0,        ddonpach, cave,     ddonpach, ROT270, "Atlus/Cave",                           "DoDonPachi (World, 1997 2/ 5 Master Ver.)"              , 0 )
-GAME( 1997, ddonpachj, ddonpach, ddonpach, cave,     ddonpach, ROT270, "Atlus/Cave",                           "DoDonPachi (Japan, 1997 2/ 5 Master Ver.)"                      , 0 )
+GAME( 1997, ddonpach, 0,        ddonpach, cave,     ddonpach, ROT270, "Cave (Atlus license)",                           "DoDonPachi (World, 1997 2/ 5 Master Ver.)"              , 0 )
+GAME( 1997, ddonpachj, ddonpach, ddonpach, cave,     ddonpach, ROT270, "Cave (Atlus license)",                           "DoDonPachi (Japan, 1997 2/ 5 Master Ver.)"                      , 0 )
 GAME( 1998, feversos, 0,        dfeveron, cave,     feversos, ROT270, "Cave (Nihon System license)",          "Fever SOS (World, 98/09/25 VER)"               , 0 )
-GAME( 1998, dfeveron, feversos, dfeveron, cave,     dfeveron, ROT270, "Cave (Nihon System license)",          "Dangun Feveron (Japan)"                  , 0 )
-GAME( 1998, esprade,  0,        esprade,  cave,     esprade,  ROT270, "Atlus/Cave",                           "ESP Ra.De. (World, 1998 4/22 International Ver.)", 0 )
-GAME( 1998, espradej, esprade,  esprade,  cave,     esprade,  ROT270, "Atlus/Cave",                           "ESP Ra.De. (Japan, 1998 4/21 Master Ver.)"        , 0 )
-GAME( 1998, espradejo, esprade,  esprade,  cave,     esprade,  ROT270, "Atlus/Cave",                           "ESP Ra.De. (Japan, 1998 4/14 Master Ver.)"        , 0 )
-GAME( 1998, uopoko,   0,        uopoko,   cave,     uopoko,   ROT0,   "Cave (Jaleco license)",                "Puzzle Uo Poko (International)"          , 0 )
+GAME( 1998, dfeveron, feversos, dfeveron, cave,     dfeveron, ROT270, "Cave (Nihon System license)",          "Dangun Feveron (Japan, 98/09/17 VER.)"                  , 0 )
+GAME( 1998, esprade,  0,        esprade,  cave,     esprade,  ROT270, "Cave (Atlus license)",                           "ESP Ra.De. (World, 1998 4/22 International Ver.)", 0 )
+GAME( 1998, espradej, esprade,  esprade,  cave,     esprade,  ROT270, "Cave (Atlus license)",                           "ESP Ra.De. (Japan, 1998 4/21 Master Ver.)"        , 0 )
+GAME( 1998, espradejo, esprade,  esprade,  cave,     esprade,  ROT270, "Cave (Atlus license)",                           "ESP Ra.De. (Japan, 1998 4/14 Master Ver.)"        , 0 )
+GAME( 1998, uopoko,   0,        uopoko,   cave,     uopoko,   ROT0,   "Cave (Jaleco license)",                "Puzzle Uo Poko (World)"          , 0 )
 GAME( 1998, uopokoj,  uopoko,   uopoko,   cave,     uopoko,   ROT0,   "Cave (Jaleco license)",                "Puzzle Uo Poko (Japan)"                  , 0 )
-GAME( 1999, guwange,  0,        guwange,  guwange,  guwange,  ROT270, "Atlus/Cave",                           "Guwange (Japan)"                         , 0 )
-GAME( 1999, guwanges, guwange,  guwange,  guwange,  guwange,  ROT270, "Atlus/Cave",                           "Guwange (Japan Special Ver 2000 7-7)"    , 0 )
+GAME( 1999, guwange,  0,        guwange,  guwange,  guwange,  ROT270, "Cave (Atlus license)",                           "Guwange (Japan, 1999 6/24 Master Ver 16:55)"                         , 0 )
+GAME( 1999, guwanges, guwange,  guwange,  guwange,  guwange,  ROT270, "Cave (Atlus license)",                           "Guwange (Japan, 2000 7/ 7 Special Ver 13:22)"    , 0 )
 GAME( 1999, gaia,     0,        gaia,     gaia,     gaia,     ROT0,   "Noise Factory",                        "Gaia Crusaders",        GAME_IMPERFECT_SOUND ) /* cuts out occasionally */
 GAME( 1999, korokoro, 0,        korokoro, korokoro, korokoro, ROT0,   "Takumi",                               "Koro Koro Quest (Japan)"                 , 0 )
 GAME( 1999, crusherm, 0, crusherm, korokoro, korokoro, ROT0, "Takumi", "Crusher Makochan (Japan)", 0 )
@@ -4652,7 +4652,7 @@ GAME( 2001, theroes,  0, gaia,     theroes,  gaia,     ROT0, "Primetek Investmen
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME( 1995, donpachikr, donpachi, donpachi, cave,     donpachi, ROT270, "Atlus/Cave",                           "DonPachi (Korea)"                        , 0 )
+GAME( 1995, donpachikr, donpachi, donpachi, cave,     donpachi, ROT270, "Cave (Atlus license)",                           "DonPachi (Korea)"                        , 0 )
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 

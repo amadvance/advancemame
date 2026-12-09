@@ -123,4 +123,4 @@ ROM_START( ssingles )
 
 ROM_END
 
-GAME ( 19??, ssingles, 0, ssingles, ssingles, 0, ROT90, "Yachiyo", "Swinging Singles",GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME ( 1983, ssingles, 0, ssingles, ssingles, 0, ROT90, "Yachiyo Denki (Entertainment Enterprises, Ltd. license)", "Swinging Singles (US)",GAME_NOT_WORKING|GAME_NO_SOUND )

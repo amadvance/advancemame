@@ -1024,9 +1024,9 @@ GAME( 1986, gigasb,  gigas,    gigas,    gigas,    gigasb, ROT270, "bootleg", "G
 GAME( 1986, oigas,   gigas,    oigas,    gigas,    gigasb, ROT270, "bootleg", "Oigas (bootleg)", GAME_NO_COCKTAIL )
 GAME( 1986, gigasm2, 0,        gigas,    gigasm2,  gigas, ROT270, "Sega", "Gigas Mark II (MC-8123, 317-5002)", GAME_NO_COCKTAIL )
 GAME( 1986, gigasm2b, gigasm2,  gigas,    gigasm2,  gigasb, ROT270, "bootleg", "Gigas Mark II (bootleg)", GAME_NO_COCKTAIL )
-GAME( 1987, pbillrd,  0,        pbillrd,  pbillrd,  0,     ROT0,   "Nihon System", "Perfect Billiard", 0 )
-GAME( 1987, pbillrds, pbillrd,  pbillrd,  pbillrd,  0,     ROT0,   "Nihon System", "Perfect Billiard (Sega)", GAME_UNEMULATED_PROTECTION )	/* encrypted */
-GAME( 1987, freekick, 0,        freekckb, freekck,  0,     ROT270, "Nihon System (Sega license)", "Free Kick (NS6201-A 1987.10)", 0 )
+GAME( 1987, pbillrd,  0,        pbillrd,  pbillrd,  0,     ROT0,   "Nihon System (United Artists license)", "Perfect Billiard", 0 )
+GAME( 1987, pbillrds, pbillrd,  pbillrd,  pbillrd,  0,     ROT0,   "Nihon System (Sega license)", "Perfect Billiard (MC-8123, 317-0030)", GAME_UNEMULATED_PROTECTION )	/* encrypted */
+GAME( 1987, freekick, 0,        freekckb, freekck,  0,     ROT270, "Nihon System (Merit license)", "Free Kick (NS6201-A 1987.10)", 0 )
 GAME( 1987, freekickb1, freekick, freekckb, freekck,  0,     ROT270, "bootleg", "Free Kick (bootleg set 1)", 0 )
 GAME( 1988, countrun, 0,        freekckb, countrun, 0,     ROT0,   "Nihon System (Sega license)", "Counter Run (NS6201-A 1988.3)", GAME_NOT_WORKING )
 GAME( 1988, countrunb, countrun, freekckb, countrun, 0,     ROT0,   "bootleg", "Counter Run (bootleg set 1)", 0 )

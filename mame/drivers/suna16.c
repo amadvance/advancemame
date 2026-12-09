@@ -970,5 +970,5 @@ DRIVER_INIT( uballoon )
 
 
 GAME( 1994, bestbest, 0, bestbest, bestbest, 0, ROT0, "SunA", "Best Of Best", 0 )
-GAME( 1996, bssoccer, 0, bssoccer, bssoccer, 0,        ROT0, "SunA", "Back Street Soccer", 0 )
-GAME( 1996, uballoon, 0, uballoon, uballoon, uballoon, ROT0, "SunA", "Ultra Balloon", 0 )
+GAME( 1996, bssoccer, 0, bssoccer, bssoccer, 0,        ROT0, "SunA (Unico license)", "Back Street Soccer (KRB-0031 PCB)", 0 )
+GAME( 1996, uballoon, 0, uballoon, uballoon, uballoon, ROT0, "SunA (Unico license)", "Ultra Balloon", 0 )

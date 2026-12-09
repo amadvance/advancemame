@@ -1030,5 +1030,5 @@ GAME( 1987, geminij,  gemini,   gemini,   gemini,   gemini,   ROT90, "Tecmo", "G
 GAME( 1988, silkworm, 0,        silkworm, silkworm, silkworm, ROT0,  "Tecmo", "Silk Worm (World)", 0 )
 GAME( 1988, silkwormj, silkworm, silkworm, silkworm, silkworm, ROT0,  "Tecmo", "Silk Worm (Japan)", 0 )
 GAME( 1988, backfirt, 0,        gemini,   backfirt, gemini,   ROT0,  "Tecmo", "Back Fire (Tecmo)", 0 )
-GAME( 1988, backfirtb, backfirt, gemini,   backfirt, gemini,   ROT0,  "Tecmo", "Back Fire (Tecmo, bootleg)", 0 )
+GAME( 1988, backfirtb, backfirt, gemini,   backfirt, gemini,   ROT0,  "bootleg", "Back Fire (Tecmo, bootleg)", 0 )
 

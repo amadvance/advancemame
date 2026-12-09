@@ -269,4 +269,4 @@ static DRIVER_INIT( xorworld )
 }
 
 
-GAME( 1990, xorworld, 0, xorworld, xorworld, xorworld, ROT0, "Gaelco", "Xor World (prototype)", 0 )
+GAME( 1990, xorworld, 0, xorworld, xorworld, xorworld, ROT0, "Gaelco", "Xor World (ver 1.2, checksum DB5D0F, prototype)", 0 )

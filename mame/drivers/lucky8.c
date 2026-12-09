@@ -438,4 +438,4 @@ static DRIVER_INIT( lucky8 )
 	ROM[0x0010] = 0xc9;
 }
 
-GAME( 1989, lucky8, 0, lucky8, lucky8, lucky8, ROT0, "Falcon", "Lucky 8 Lines", GAME_NOT_WORKING )
+GAME( 1989, lucky8, 0, lucky8, lucky8, lucky8, ROT0, "Wing Co., Ltd.", "New Lucky 8 Lines (set 1, W-4)", GAME_NOT_WORKING )

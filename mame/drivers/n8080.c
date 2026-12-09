@@ -692,6 +692,6 @@ GAME( 1979, highsplt, 0,        spacefev, highsplt, 0, ROT270, "Nintendo", "SF-H
 GAME( 1979, highsplta, highsplt, spacefev, highsplt, 0, ROT270, "Nintendo", "SF-HiSplitter (set 2)", 0 )
 GAME( 1979, spacelnc, 0,        spacefev, spacelnc, 0, ROT270, "Nintendo", "Space Launcher", 0 )
 GAME( 1979, sheriff,  0,        sheriff,  sheriff,  0, ROT270, "Nintendo", "Sheriff", 0 )
-GAME( 1980, bandido,  sheriff,  sheriff,  bandido,  0, ROT270, "Exidy",    "Bandido", 0 )
+GAME( 1980, bandido,  sheriff,  sheriff,  bandido,  0, ROT270, "Nintendo (Exidy license)",    "Bandido", 0 )
 GAME( 1980, helifire, 0,        helifire, helifire, 0, ROT270, "Nintendo", "HeliFire (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )
 GAME( 1980, helifirea, helifire, helifire, helifire, 0, ROT270, "Nintendo", "HeliFire (set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )

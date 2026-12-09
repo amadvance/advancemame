@@ -465,4 +465,4 @@ ROM_END
 
 
 
-GAME( 1989, exterm, 0, exterm, exterm, 0, ROT0, "Gottlieb / Premier Technology", "Exterminator", 0 )
+GAME( 1989, exterm, 0, exterm, exterm, 0, ROT0, "Premier Technology", "Exterminator", 0 )

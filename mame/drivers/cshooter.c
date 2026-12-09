@@ -500,4 +500,4 @@ DRIVER_INIT( cshooter )
 	memory_set_bankptr(1,&memory_region(REGION_USER1)[0]);
 }
 
-GAME( 1987, cshootert, airraid,  cshooter, cshooter, cshooter, ROT270, "[Seibu Kaihatsu] (Taito license)",  "Cross Shooter (2 PCB Stack)", GAME_NOT_WORKING | GAME_NO_SOUND )
+GAME( 1987, cshootert, airraid,  cshooter, cshooter, cshooter, ROT270, "Seibu Kaihatsu (Taito license)",  "Cross Shooter (2 PCB Stack)", GAME_NOT_WORKING | GAME_NO_SOUND )

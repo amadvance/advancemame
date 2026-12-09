@@ -524,6 +524,6 @@ ROM_START(thrilld)
         ROM_LOAD( "713a10.14p",   0x400000, 0x400000, CRC(27f9833e) SHA1(1540f00d2571ecb81b914c553682b67fca94bbbd) )
 ROM_END
 
-GAME( 1998, racingj,	0,		nwktr,	nwktr,	racingj,	ROT0,	"Konami",	"Racing Jam", GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1998, racingj,	0,		nwktr,	nwktr,	racingj,	ROT0,	"Konami",	"Racing Jam (GQ676UAC)", GAME_NOT_WORKING|GAME_NO_SOUND )
 GAME( 1998, racingj2,	0,		nwktr,	nwktr,	racingj2,	ROT0,	"Konami",	"Racing Jam: Chapter II (GQ888UAA)", GAME_NOT_WORKING|GAME_NO_SOUND )
-GAME( 1998, thrilld,	0,		nwktr,	nwktr,	thrilld,	ROT0,	"Konami",	"Thrill Drive", GAME_NOT_WORKING|GAME_NO_SOUND )
+GAME( 1998, thrilld,	0,		nwktr,	nwktr,	thrilld,	ROT0,	"Konami",	"Thrill Drive (UDE)", GAME_NOT_WORKING|GAME_NO_SOUND )

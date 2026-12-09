@@ -1285,6 +1285,6 @@ static DRIVER_INIT(ppking)
 
 
 GAME( 1985, ppking,   0,        ppking,   ppking,   ppking,   ROT90, "Taito America Corporation", "Ping-Pong King", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
-GAME( 1986, gladiatr, 0,        gladiatr, gladiatr, gladiatr, ROT0,  "Taito America Corporation", "Gladiator (US)", 0 )
-GAME( 1986, ogonsiro, gladiatr, gladiatr, gladiatr, gladiatr, ROT0,  "Taito Corporation", "Ohgon no Siro (Japan)", 0 )
-GAME( 1986, greatgur, gladiatr, gladiatr, gladiatr, gladiatr, ROT0,  "Taito Corporation", "Great Gurianos (Japan?)", 0 )
+GAME( 1986, gladiatr, 0,        gladiatr, gladiatr, gladiatr, ROT0,  "Allumer / Taito America Corporation", "Gladiator (US)", 0 )
+GAME( 1986, ogonsiro, gladiatr, gladiatr, gladiatr, gladiatr, ROT0,  "Allumer / Taito Corporation", "Ougon no Shiro (Japan)", 0 )
+GAME( 1986, greatgur, gladiatr, gladiatr, gladiatr, gladiatr, ROT0,  "Allumer / Taito Corporation", "Great Gurianos (bootleg?)", 0 )

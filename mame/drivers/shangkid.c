@@ -819,8 +819,8 @@ ROM_START( dynamski )
 ROM_END
 
 
-GAME( 1984, dynamski, 0,        dynamski, dynamski, 0,        ROT90, "Taiyo", "Dynamic Ski", GAME_NO_COCKTAIL )
-GAME( 1984, chinhero, 0,        chinhero, chinhero, chinhero, ROT90, "Taiyo", "Chinese Hero", 0 )
-GAME( 1984, chinhero2, chinhero, chinhero, chinhero, chinhero, ROT90, "Taiyo", "Chinese Hero (older, set 1)", 0 )
-GAME( 1985, shangkid, 0,        shangkid, shangkid, shangkid, ROT0,  "Taiyo (Data East license)", "Shanghai Kid", GAME_NO_COCKTAIL )
-GAME( 1985, hiryuken, shangkid, shangkid, shangkid, shangkid, ROT0,  "[Nihon Game] (Taito license)", "Hokuha Syourin Hiryu no Ken", GAME_NO_COCKTAIL )
+GAME( 1984, dynamski, 0,        dynamski, dynamski, 0,        ROT90, "Taiyo System (Nichibutsu license)", "Dynamic Ski", GAME_NO_COCKTAIL )
+GAME( 1984, chinhero, 0,        chinhero, chinhero, chinhero, ROT90, "Taiyo System", "Chinese Hero", 0 )
+GAME( 1984, chinhero2, chinhero, chinhero, chinhero, chinhero, ROT90, "Taiyo System", "Chinese Hero (older, set 1)", 0 )
+GAME( 1985, shangkid, 0,        shangkid, shangkid, shangkid, ROT0,  "Taiyo System (Data East license)", "Shanghai Kid", GAME_NO_COCKTAIL )
+GAME( 1985, hiryuken, shangkid, shangkid, shangkid, shangkid, ROT0,  "Taiyo System (Taito license)", "Hokuha Syourin Hiryu no Ken", GAME_NO_COCKTAIL )

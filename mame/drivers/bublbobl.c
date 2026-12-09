@@ -1569,7 +1569,7 @@ GAME( 1986, boblbobl, bublbobl, boblbobl, boblbobl, bublbobl, ROT0,  "bootleg", 
 GAME( 1986, sboblboblb, bublbobl, boblbobl, sboblbob, bublbobl, ROT0,  "bootleg", "Super Bobble Bobble (bootleg, set 3)", 0 )
 
 /* hacks */
-GAME( 2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "bootleg", "Bubble Bobble: Lost Cave V1.2", 0 )
+GAME( 2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0,  "hack (Bisboch and Aladar)", "Bubble Bobble: Lost Cave V1.2", 0 )
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 

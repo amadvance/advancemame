@@ -453,4 +453,4 @@ static DRIVER_INIT(pip)
 {
 }
 
-GAME( 199?, pntnpuzl,    0, pntnpuzl,    pntnpuzl,    pip, ROT90,  "Century?", "Paint & Puzzle",GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1993, pntnpuzl,    0, pntnpuzl,    pntnpuzl,    pip, ROT90,  "Century Vending", "Paint 'N Puzzle",GAME_NO_SOUND|GAME_NOT_WORKING )

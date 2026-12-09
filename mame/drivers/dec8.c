@@ -3276,7 +3276,7 @@ GAME( 1987, oscar,    0,        oscar,    oscar,    deco222, ROT0,   "Data East 
 GAME( 1988, oscaru,   oscar,    oscar,    oscar,    deco222, ROT0,   "Data East USA", "Psycho-Nics Oscar (US)", 0 )
 GAME( 1987, oscarj2,  oscar,    oscar,    oscar,    deco222, ROT0,   "Data East Corporation", "Psycho-Nics Oscar (Japan revision 2)", 0 )
 GAME( 1987, oscarj1,  oscar,    oscar,    oscar,    deco222, ROT0,   "Data East Corporation", "Psycho-Nics Oscar (Japan revision 1)", 0 )
-GAME( 1986, lastmisn, 0,        lastmiss, lastmisn, 0,       ROT270, "Data East USA", "Last Mission (World revision 8)", 0 )
+GAME( 1986, lastmisn, 0,        lastmiss, lastmisn, 0,       ROT270, "Data East Corporation", "Last Mission (World revision 8)", 0 )
 GAME( 1986, lastmisnu6, lastmisn, lastmiss, lastmisn, 0,       ROT270, "Data East USA", "Last Mission (US revision 6)", 0 )
 GAME( 1986, lastmisnu5, lastmisn, lastmiss, lastmisn, 0,       ROT270, "Data East USA", "Last Mission (US revision 5)", 0 )
 GAME( 1986, lastmisnj, lastmisn, lastmiss, lastmsnj, 0,       ROT270, "Data East Corporation", "Last Mission (Japan)", 0 )

@@ -2756,13 +2756,13 @@ ROM_START( xymg )
 ROM_END
 
 
-GAME( 1995, lhb,      0,        lhb,      lhb,      lhb,      ROT0, "IGS",        "Long Hu Bang",                    0 )
-GAME( 1995, drgnwrldv21j, drgnwrld, chindrag, chindrag, chindrag, ROT0, "IGS / ALTA", "Chuugokuryuu (Japan, V021J)",   0 )
-GAME( 1995, drgnwrldv20j, drgnwrld, chindrag, chindrag, chugokur, ROT0, "IGS / ALTA", "Chuugokuryuu (Japan, V020J)",   0 )
+GAME( 1995, lhb,      0,        lhb,      lhb,      lhb,      ROT0, "IGS",        "Long Hu Bang (China, V035C)",                    0 )
+GAME( 1995, drgnwrldv21j, drgnwrld, chindrag, chindrag, chindrag, ROT0, "IGS / Alta", "Chuugokuryuu (Japan, V021J)",   0 )
+GAME( 1995, drgnwrldv20j, drgnwrld, chindrag, chindrag, chugokur, ROT0, "IGS / Alta", "Chuugokuryuu (Japan, V020J)",   0 )
 GAME( 1996, lhb2,     0,        chmplst2, chmplst2, chmplst2, ROT0, "IGS",        "Lung Fu Bong II (Hong Kong, V185H)",                 GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, xymg,     0,        xymg,     xymg,     xymg,     ROT0, "IGS",        "Xingyun Manguan (China, V651C, set 1)",       GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
 GAME( 1996, wlcc,     xymg,     grtwall,  grtwall,  grtwall,  ROT0, "IGS",        "Wanli Changcheng (China, V638C)",      GAME_IMPERFECT_GRAPHICS )
-GAME( 1996, vbowl,    0,        vbowl,    vbowl,    vbowlj,   ROT0, "Alta / IGS", "Virtua Bowling (World, V101XCM)", GAME_NOT_WORKING )
-GAME( 1996, vbowlj,   vbowl,    vbowl,    vbowl,    vbowlj,   ROT0, "Alta / IGS", "Virtua Bowling (Japan, V100JCM)", GAME_IMPERFECT_SOUND )
+GAME( 1996, vbowl,    0,        vbowl,    vbowl,    vbowlj,   ROT0, "IGS", "Virtua Bowling (World, V101XCM)", GAME_NOT_WORKING )
+GAME( 1996, vbowlj,   vbowl,    vbowl,    vbowl,    vbowlj,   ROT0, "IGS / Alta", "Virtua Bowling (Japan, V100JCM)", GAME_IMPERFECT_SOUND )
 GAME( 1997, drgnwrld, 0,        chindrag, drgnwrld, drgnwrld, ROT0, "IGS",        "Dragon World (World, V040O)",     0 )
 GAME( 1995, drgnwrldv30, drgnwrld, chindrag, drgnwrld, drgnwrld, ROT0, "IGS",        "Dragon World (World, V030O)",     0 )

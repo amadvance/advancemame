@@ -122,4 +122,4 @@ ROM_START( beaminv )
 ROM_END
 
 
-GAME( 19??, beaminv, 0, beaminv, beaminv, 0, ROT0, "Tekunon Kougyou", "Beam Invader", GAME_NO_SOUND)
+GAME( 1979, beaminv, 0, beaminv, beaminv, 0, ROT0, "Teknon Kogyo", "Beam Invader", GAME_NO_SOUND)

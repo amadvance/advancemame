@@ -1453,4 +1453,4 @@ DRIVER_INIT( hotchase )
 
 GAME( 1986, wecleman, 0, wecleman, wecleman, wecleman, ROT0, "Konami", "WEC Le Mans 24 (v2.01)", 0 )
 GAME( 1986, weclemana, wecleman, wecleman, wecleman, wecleman, ROT0, "Konami", "WEC Le Mans 24 (v2.00)", 0 )
-GAME( 1988, hotchase, 0, hotchase, hotchase, hotchase, ROT0, "Konami", "Hot Chase", 0 )
+GAME( 1988, hotchase, 0, hotchase, hotchase, hotchase, ROT0, "Konami", "Hot Chase (set 1)", 0 )

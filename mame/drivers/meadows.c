@@ -707,6 +707,6 @@ static DRIVER_INIT( minferno )
 
 
 
-GAME( 1978, deadeye,  0, meadows,  meadows,  deadeye,  ROT0, "Meadows", "Dead Eye", 0 )
-GAME( 1978, gypsyjug, 0, meadows,  meadows,  gypsyjug, ROT0, "Meadows", "Gypsy Juggler", 0 )
-GAME( 1978, minferno, 0, minferno, minferno, minferno, ROT0, "Meadows", "Inferno (S2650)", GAME_NO_SOUND )
+GAME( 1978, deadeye,  0, meadows,  meadows,  deadeye,  ROT0, "Meadows Games, Inc.", "Dead Eye", 0 )
+GAME( 1978, gypsyjug, 0, meadows,  meadows,  gypsyjug, ROT0, "Meadows Games, Inc.", "Gypsy Juggler", 0 )
+GAME( 1978, minferno, 0, minferno, minferno, minferno, ROT0, "Meadows Games, Inc.", "Inferno (Meadows)", GAME_NO_SOUND )

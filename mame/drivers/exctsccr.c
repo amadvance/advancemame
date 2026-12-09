@@ -584,4 +584,4 @@ GAME( 1984, exctscc2, 0       , exctsccr, exctsccr, exctscc2, ROT90, "Alpha Dens
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME( 1983, exctsccrb, exctsccr, exctsccb, exctsccr, 0,        ROT90, "bootleg",          "Exciting Soccer (bootleg)", 0 )
+GAME( 1983, exctsccrb, exctsccr, exctsccb, exctsccr, 0,        ROT90, "bootleg (Kazutomi)",          "Exciting Soccer (bootleg)", 0 )

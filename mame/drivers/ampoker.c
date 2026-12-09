@@ -361,7 +361,7 @@ static DRIVER_INIT( ampoker2 )
 	ROM[0x139e] = 0x00;
 }
 
-GAME( 198?, ampoker2, 0,        ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II", GAME_NOT_WORKING )
-GAME( 198?, ampkr2b3, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (bootleg, set 3)", GAME_NOT_WORKING )
-GAME( 198?, ampkr2b2, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (bootleg, set 2)", GAME_NOT_WORKING )
-GAME( 198?, pkrdewin, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "Poker De Win", GAME_NOT_WORKING )
+GAME( 1990, ampoker2, 0,        ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II", GAME_NOT_WORKING )
+GAME( 1994, ampkr2b3, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "bootleg", "American Poker II (bootleg, set 3)", GAME_NOT_WORKING )
+GAME( 1990, ampkr2b2, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "bootleg", "American Poker II (bootleg, set 2)", GAME_NOT_WORKING )
+GAME( 1990, pkrdewin, ampoker2, ampoker2, ampoker2, ampoker2, ROT0, "bootleg", "Poker De Win", GAME_NOT_WORKING )

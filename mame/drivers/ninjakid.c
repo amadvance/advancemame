@@ -308,4 +308,4 @@ INPUT_PORTS_START( ninjakid )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 INPUT_PORTS_END
 
-GAME( 1984, ninjakun, 0, ninjakid, ninjakid, 0, ROT0, "[UPL] (Taito license)", "Ninjakun Majou no Bouken", 0 )
+GAME( 1984, ninjakun, 0, ninjakid, ninjakid, 0, ROT0, "UPL (Taito license)", "Ninjakun Majou no Bouken", 0 )

@@ -323,7 +323,7 @@ ROM_START( piratetr )
 ROM_END
 
 
-GAME( 1982, leprechn, 0,        leprechn, leprechn, leprechn, ROT0, "Tong Electronic", "Leprechaun (set 1)", 0 )
-GAME( 1982, leprechna, leprechn, leprechn, leprechn, leprechn, ROT0, "Tong Electronic", "Leprechaun (set 2)", 0 )
-GAME( 1982, potogold, leprechn, leprechn, leprechn, leprechn, ROT0, "GamePlan", "Pot of Gold", 0 )
-GAME( 1982, piratetr, 0,        leprechn, piratetr, leprechn, ROT0, "Tong Electronic", "Pirate Treasure", 0 )
+GAME( 1982, leprechn, 0,        leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp.", "Leprechaun (set 1)", 0 )
+GAME( 1982, leprechna, leprechn, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp. (Tong Electronic license)", "Leprechaun (set 2)", 0 )
+GAME( 1982, potogold, leprechn, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp. (Game Plan license)", "Pot of Gold", 0 )
+GAME( 1982, piratetr, 0,        leprechn, piratetr, leprechn, ROT0, "Pacific Polytechnical Corp. (Tong Electronic license)", "Pirate Treasure", 0 )

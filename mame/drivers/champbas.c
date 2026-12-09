@@ -437,10 +437,10 @@ ROM_START( tbasebal )
 	ROM_LOAD( "5k.82s129",     0x0020, 0x0100, CRC(2e481ffa) SHA1(bc8979efd43bee8be0ce96ebdacc873a5821e06e) ) /* look-up table */
 ROM_END
 
-GAME( 1983, champbas, 0,        champbas, champbas, 0, ROT0, "Sega",			 "Champion Base Ball", 0 )
+GAME( 1983, champbas, 0,        champbas, champbas, 0, ROT0, "Alpha Denshi Co. (Sega license)",			 "Champion Base Ball", 0 )
 GAME( 1983, champbasj, champbas, champbb2, champbas, champbb2, ROT0, "Alpha Denshi Co.", "Champion Base Ball (Japan set 1)", 0 )
 GAME( 1983, champbasja, champbas, champbb2, champbas, champbb2, ROT0, "Alpha Denshi Co.", "Champion Base Ball (Japan set 2)", 0 )
-GAME( 1983, champbb2, 0,        champbb2, champbas, champbb2, ROT0, "Sega",			 "Champion Baseball II (set 1)", 0 )
+GAME( 1983, champbb2, 0,        champbb2, champbas, champbb2, ROT0, "Alpha Denshi Co. (Sega license)",			 "Champion Base Ball Part-2 (set 1)", 0 )
 
 /* NO DUMP */
 GAME( 1983, tbasebal, champbb2, champbb2, champbas, champbb2, ROT0, "Alpha Denshi Co.", "Taikyoku Base Ball", GAME_NOT_WORKING)

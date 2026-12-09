@@ -2543,6 +2543,6 @@ GAME( 1983, mach3,    0,        gottlieb_laserdisc,mach3,    laserdsc, ROT0,   "
 GAME( 1984, cobram3,  cobra,    cobram3,  cobram3,  laserdsc, ROT0,   "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 1)", 0 )
 GAME( 1984, cobram3a, cobra,    cobram3,  cobram3,  laserdsc, ROT0,   "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 2)", 0 )
 GAME( 1984, usvsthem, 0,        gottlieb_laserdisc,usvsthem, laserdsc, ROT0,   "Mylstar", "Us vs. Them", 0 )
-GAME( 1984, 3stooges, 0,        stooges,  3stooges, stooges,  ROT0,   "Mylstar", "The Three Stooges In Brides Is Brides", 0 )
+GAME( 1984, 3stooges, 0,        stooges,  3stooges, stooges,  ROT0,   "Mylstar", "The Three Stooges In Brides Is Brides (set 1)", 0 )
 GAME( 1984, vidvince, 0,        vidvince, vidvince, gottlieb, ROT0,   "Mylstar", "Video Vince and the Game Factory (prototype)", GAME_IMPERFECT_GRAPHICS ) /* sprite wrapping issues */
 GAME( 1984, wizwarz,  0,        gottlieb2,wizwarz,  gottlieb, ROT0,   "Mylstar", "Wiz Warz (prototype)", 0 )

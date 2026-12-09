@@ -389,7 +389,7 @@ static void timer_callback(int param)
 }
 
 /* game driver */
-GAME( 1985, polyplay, 0, polyplay, polyplay, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play", 0 )
+GAME( 1986, polyplay, 0, polyplay, polyplay, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE)", 0 )
 
 ROM_START( polyplay2 )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )

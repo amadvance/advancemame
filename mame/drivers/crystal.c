@@ -1026,8 +1026,8 @@ DRIVER_INIT(topbladv)
 	Rom[WORD_XOR_LE(0x2ed46/2)]=0xc3c2;
 }
 
-GAME( 2001, crysbios,		   0,  crystal, crystal,        0, ROT0, "Brezzasoft", "Crystal System BIOS", NOT_A_DRIVER )
-GAME( 2001, crysking,	crysbios,  crystal, crystal, crysking, ROT0, "Brezzasoft", "The Crystal of Kings", 0 )
-GAME( 2001, evosocc,   crysbios,  crystal, crystal,  evosocc, ROT0, "Evoga", "Evolution Soccer", 0 )
+GAME( 2001, crysbios,		   0,  crystal, crystal,        0, ROT0, "BrezzaSoft", "Crystal System BIOS", NOT_A_DRIVER )
+GAME( 2001, crysking,	crysbios,  crystal, crystal, crysking, ROT0, "BrezzaSoft", "The Crystal of Kings", 0 )
+GAME( 2001, evosocc,   crysbios,  crystal, crystal,  evosocc, ROT0, "Evoga / BrezzaSoft", "Evolution Soccer", 0 )
 GAME( 2002, urachamu, crysbios, crystal_640, urachamu, 0, ROT0, "GamToU", "Urachacha Mudaeri (Korea)", 0 )
 GAME( 2003, topbladv, crysbios, crystal_360, topbladv, topbladv, ROT0, "SonoKong / Expotato", "Top Blade V", 0 )

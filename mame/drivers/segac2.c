@@ -2485,35 +2485,35 @@ static DRIVER_INIT( pclubjv5 )
 
 /* System C Games */
 GAME( 1989, bloxeedc, bloxeed,  segac,    bloxeedc, bloxeedc, ROT0, "Sega / Elorg",           "Bloxeed (World, C System)", 0 )
-GAME( 1989, bloxeedu, bloxeed,  segac,    bloxeedc, bloxeedc, ROT0, "Sega / Elorg",           "Bloxeed (US, C System)", 0 )
+GAME( 1989, bloxeedu, bloxeed,  segac,    bloxeedc, bloxeedc, ROT0, "Sega / Elorg",           "Bloxeed (US, C System, Rev A)", 0 )
 GAME( 1990, columns,  0,        segac,    columns,  columns,  ROT0, "Sega",                   "Columns (World)", 0 )
-GAME( 1990, columnsu, columns,  segac,    columnsu, columns,  ROT0, "Sega",                   "Columns (US, cocktail)", 0 ) /* has cocktail mode dsw */
+GAME( 1990, columnsu, columns,  segac,    columnsu, columns,  ROT0, "Sega",                   "Columns (US, cocktail, Rev A)", 0 ) /* has cocktail mode dsw */
 GAME( 1990, columnsj, columns,  segac,    columns,  columns,  ROT0, "Sega",                   "Columns (Japan)", 0 )
 GAME( 1990, columns2, 0,        segac,    columns2, columns2, ROT0, "Sega",                   "Columns II: The Voyage Through Time (World)", 0 )
 GAME( 1990, column2j, columns2, segac,    columns2, columns2, ROT0, "Sega",                   "Columns II: The Voyage Through Time (Japan)", 0 )
 
 /* System C-2 Games */
-GAME( 1990, tfrceac,  0,        segac2,   tfrceac,  tfrceac,  ROT0, "Sega / Technosoft",      "ThunderForce AC", 0 )
-GAME( 1990, tfrceacj, tfrceac,  segac2,   tfrceac,  tfrceac,  ROT0, "Sega / Technosoft",      "ThunderForce AC (Japan)", 0 )
-GAME( 1990, tfrceacb, tfrceac,  segac2,   tfrceac,  tfrceacb, ROT0, "bootleg",                "ThunderForce AC (bootleg)", 0 )
-GAME( 1990, tfrceacjpb,tfrceac, tfrceacjpb,tfrceac, tfrceacjpb, ROT0, "Sega / Technosoft",    "ThunderForce AC (Japan, prototype, bootleg)", 0 )
-GAME( 1990, borench,  0,        segac2,   borench,  borench,  ROT0, "Sega",                   "Borench", 0 )
+GAME( 1990, tfrceac,  0,        segac2,   tfrceac,  tfrceac,  ROT0, "Technosoft / Sega",      "Thunder Force AC", 0 )
+GAME( 1990, tfrceacj, tfrceac,  segac2,   tfrceac,  tfrceac,  ROT0, "Technosoft / Sega",      "Thunder Force AC (Japan)", 0 )
+GAME( 1990, tfrceacb, tfrceac,  segac2,   tfrceac,  tfrceacb, ROT0, "bootleg",                "Thunder Force AC (bootleg)", 0 )
+GAME( 1990, tfrceacjpb,tfrceac, tfrceacjpb,tfrceac, tfrceacjpb, ROT0, "Technosoft / Sega",    "Thunder Force AC (Japan, prototype, bootleg)", 0 )
+GAME( 1990, borench,  0,        segac2,   borench,  borench,  ROT0, "Sega",                   "Borench (set 1)", 0 )
 GAME( 1991, ribbit,   0,        segac2,   ribbit,   ribbit,   ROT0, "Sega",                   "Ribbit!", 0 )
 GAME( 1991, twinsqua, 0,        segac2,   twinsqua, twinsqua, ROT0, "Sega",                   "Twin Squash", 0 )
 GAME( 1991, soniccar, 0,        segac2,   soniccar, c2boot,   ROT0, "Sega",                   "Waku Waku Sonic Patrol Car", 0 )
-GAME( 1992, ssonicbr, 0,        segac2,   ssonicbr, bloxeedc, ROT0, "Sega",                   "SegaSonic Bros (Japan, prototype)", 0 )
-GAME( 1992, ooparts,  0,        segac2,   ooparts,  c2boot,   ROT270, "Sega / Success",       "OOPArts (Japan, Prototype)", 0 )
-GAME( 1992, puyo,     0,        segac2,   puyo,     puyo,     ROT0, "Sega / Compile",         "Puyo Puyo (World)", 0 )
+GAME( 1992, ssonicbr, 0,        segac2,   ssonicbr, bloxeedc, ROT0, "hack",                   "SegaSonic Bros. (prototype, hack)", 0 )
+GAME( 1992, ooparts,  0,        segac2,   ooparts,  c2boot,   ROT270, "hack",       "OOPArts (prototype, joystick hack)", 0 )
+GAME( 1992, puyo,     0,        segac2,   puyo,     puyo,     ROT0, "Compile / Sega",         "Puyo Puyo (World)", 0 )
 GAME( 1992, puyobl,   puyo,     segac2,   puyo,     puyo,     ROT0, "bootleg",                "Puyo Puyo (World, bootleg)", 0 )
-GAME( 1992, puyoj,    puyo,     segac2,   puyo,     puyo,     ROT0, "Sega / Compile",         "Puyo Puyo (Japan)", 0 )
-GAME( 1992, puyoja,   puyo,     segac2,   puyo,     puyo,     ROT0, "Sega / Compile",         "Puyo Puyo (Japan, Rev A)", 0 )
+GAME( 1992, puyoj,    puyo,     segac2,   puyo,     puyo,     ROT0, "Compile / Sega",         "Puyo Puyo (Japan, Rev B)", 0 )
+GAME( 1992, puyoja,   puyo,     segac2,   puyo,     puyo,     ROT0, "Compile / Sega",         "Puyo Puyo (Japan, Rev A)", 0 )
 GAME( 1992, tantr,    0,        segac2,   ichir,    tantr,    ROT0, "Sega",                   "Puzzle & Action: Tant-R (Japan)", 0 )
 GAME( 1993, tantrkor, tantr,    segac2,   ichir,    tantrkor, ROT0, "Sega",                   "Puzzle & Action: Tant-R (Korea)", 0 )
 GAME( 1992, tantrbl,  tantr,    segac2,   ichir,    c2boot,   ROT0, "bootleg",                "Puzzle & Action: Tant-R (Japan) (bootleg set 1)", 0 )
 GAME( 1994, tantrbl2, tantr,    segac,    ichir,    tantr,    ROT0, "bootleg",                "Puzzle & Action: Tant-R (Japan) (bootleg set 2)", 0 ) /* Common bootleg in Europe, C board, no samples */
 GAME( 1990, wwpajero, 0,        segac2,   wwpajero, c2boot,   ROT0, "Sega",                   "Waku Waku Pajero", 0 )
 GAME( 1993, sonicfgt, 0,        segac2,   sonicfgt, c2boot,   ROT0, "Sega",                   "SegaSonic Cosmo Fighter (World)", 0 )
-GAME( 1994, potopoto, 0,        segac2,   potopoto, potopoto, ROT0, "Sega",                   "Poto Poto (Japan)", 0 )
+GAME( 1994, potopoto, 0,        segac2,   potopoto, potopoto, ROT0, "Sega",                   "Poto Poto (Japan, Rev A)", 0 )
 GAME( 1994, stkclmns, 0,        segac2,   stkclmns, stkclmns, ROT0, "Sega",                   "Stack Columns (World)", 0 )
 GAME( 1994, stkclmnsj, stkclmns, segac2,   stkclmns, stkclmnj, ROT0, "Sega",                   "Stack Columns (Japan)", 0 )
 GAME( 1994, ichir,    0,        segac2,   ichir,    ichir,    ROT0, "Sega",                   "Puzzle & Action: Ichidant-R (World)", 0 )
@@ -2521,8 +2521,8 @@ GAME( 1994, ichirk,   ichir,    segac2,   ichir,    ichirk,   ROT0, "Sega",     
 GAME( 1994, ichirj,   ichir,    segac2,   ichir,    ichirj,   ROT0, "Sega",                   "Puzzle & Action: Ichidant-R (Japan)", 0 )
 GAME( 1994, ichirjbl, ichir,    segac,    ichir,    ichirjbl, ROT0, "bootleg",                "Puzzle & Action: Ichidant-R (Japan) (bootleg)", 0 ) /* C board, no samples */
 GAME( 1994, puyopuy2, 0,        segac2,   puyopuy2, puyopuy2, ROT0, "Compile (Sega license)", "Puyo Puyo 2 (Japan)", 0 )
-GAME( 1994, zunkyou,  0,        segac2,   zunkyou,  zunkyou,  ROT0, "Sega",                   "Zunzunkyou No Yabou (Japan)", 0 )
-GAME( 1994, headonch, 0,        segac2,   headonch, c2boot,   ROT0, "Sega",                   "Head On Channel (Japan, prototype)", 0 )
+GAME( 1994, zunkyou,  0,        segac2,   zunkyou,  zunkyou,  ROT0, "Sega",                   "Zunzunkyou no Yabou (Japan)", 0 )
+GAME( 1994, headonch, 0,        segac2,   headonch, c2boot,   ROT0, "hack",                   "Monita to Rimoko no Head On Channel (prototype, hack)", 0 )
 
 
 /* Atlus Print Club 'Games' (C-2 Hardware, might not be possible to support them because they use camera + printer, really just put here for reference) */

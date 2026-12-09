@@ -689,4 +689,4 @@ ROM_END
 GAME( 1977, sprint4,  0,       sprint4,  sprint4,  0, ROT180, "Atari", "Sprint 4 (Rev 03)", 0 ) /* small cars */
 GAME( 1977, sprint4b, sprint4, sprint4,  sprint4,  0, ROT180, "Atari", "Sprint 4 (Rev 02, set 2)", 0 ) /* large cars */
 GAME( 1977, sprint4a, sprint4, sprint4,  sprint4,  0, ROT180, "Atari", "Sprint 4 (Rev 02, set 1)", 0 ) /* small cars */
-GAME( 1978, ultratnk, 0,       ultratnk, ultratnk, 0, ROT0,   "Atari", "Ultra Tank",       0 )
+GAME( 1978, ultratnk, 0,       ultratnk, ultratnk, 0, ROT0,   "Atari (Kee Games)", "Ultra Tank",       0 )

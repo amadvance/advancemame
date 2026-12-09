@@ -1171,7 +1171,7 @@ ROM_START( wheelrun )
 
 ROM_END
 
-GAME( 19??, borntofi, 0,        borntofi, borntofi, 0, ROT0,  "International Games",      "Born To Fight"       , 0 )
+GAME( 19??, borntofi, 0,        borntofi, borntofi, 0, ROT0,  "International Games",      "Born To Fight (set 1)"       , 0 )
 GAME( 19??, fantland, 0,        fantland, fantland, 0, ROT0,  "Electronic Devices Italy", "Fantasy Land (set 1)", 0 )
 GAME( 19??, fantlanda, fantland, fantland, fantland, 0, ROT0,  "Electronic Devices Italy", "Fantasy Land (set 2)", 0 )
 GAME( 19??, wheelrun, 0,        wheelrun, wheelrun, 0, ROT0,  "International Games",      "Wheels Runner", 0 )

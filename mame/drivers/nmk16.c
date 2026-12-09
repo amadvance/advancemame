@@ -5469,8 +5469,8 @@ ROM_END
 
 GAME( 1989, tharrier, 0,       tharrier, tharrier, 0,        ROT270, "UPL",	                            "Task Force Harrier", 0 )
 GAME( 1989, tharrieru, tharrier, tharrier, tharrier, 0,	     ROT270, "UPL (American Sammy license)",	    "Task Force Harrier (US)", 0 )
-GAME( 1990, mustang,  0,       mustang,  mustang,  0,        ROT0,   "UPL",				    "US AAF Mustang (Japan)", GAME_IMPERFECT_SOUND)
-GAME( 1990, mustangs, mustang, mustang,  mustang,  0,        ROT0,   "UPL (Seoul Trading license)",	    "US AAF Mustang (Seoul Trading)", GAME_IMPERFECT_SOUND )
+GAME( 1990, mustang,  0,       mustang,  mustang,  0,        ROT0,   "UPL",				    "US AAF Mustang (25th May. 1990)", GAME_IMPERFECT_SOUND)
+GAME( 1990, mustangs, mustang, mustang,  mustang,  0,        ROT0,   "UPL (Seoul Trading license)",	    "US AAF Mustang (25th May. 1990 / Seoul Trading)", GAME_IMPERFECT_SOUND )
 GAME( 1990, bioship,  0,       bioship,  bioship,  0,        ROT0,   "UPL (American Sammy license)",	    "Bio-ship Paladin", GAME_IMPERFECT_SOUND )
 GAME( 1990, vandyke,  0,       vandyke,  vandyke,  0,        ROT270, "UPL",				    "Vandyke (Japan)",  GAME_IMPERFECT_SOUND )
 GAME( 1990, vandykejal, vandyke, vandyke,  vandyke,  0,        ROT270, "UPL (Jaleco license)",                "Vandyke (Jaleco, set 1)",  GAME_IMPERFECT_SOUND )
@@ -5481,25 +5481,25 @@ GAME( 1991, acrobatm, 0,       acrobatm, acrobatm, 0,        ROT270, "UPL (Taito
 GAME( 1992, strahl,   0,       strahl,   strahl,   0,        ROT0,   "UPL",				    "Koutetsu Yousai Strahl (World)", GAME_IMPERFECT_SOUND )
 GAME( 1992, strahlj,  strahl,  strahl,   strahl,   0,        ROT0,   "UPL",				    "Koutetsu Yousai Strahl (Japan set 1)", GAME_IMPERFECT_SOUND )
 GAME( 1992, strahlja, strahl,  strahl,   strahl,   0,        ROT0,   "UPL",			            "Koutetsu Yousai Strahl (Japan set 2)", GAME_IMPERFECT_SOUND )
-GAME( 1991, tdragon,  0,       tdragon,  tdragon,  tdragon,  ROT270, "NMK (Tecmo license)",		    "Thunder Dragon (unprotected)", GAME_IMPERFECT_SOUND )
-GAME( 1991, hachamf,  0,       hachamf,  hachamf,  hachamf,  ROT0,   "NMK",		                    "Hacha Mecha Fighter", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1991, hachamfb, hachamf, hachamfb, hachamfb, hachamfb, ROT0,   "bootleg",                             "Hacha Mecha Fighter (unprotected)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* appears to be a Thunder Dragon conversion, could be bootleg? */
+GAME( 1991, tdragon,  0,       tdragon,  tdragon,  tdragon,  ROT270, "NMK (Tecmo license)",		    "Thunder Dragon (8th Jan. 1992, unprotected)", GAME_IMPERFECT_SOUND )
+GAME( 1991, hachamf,  0,       hachamf,  hachamf,  hachamf,  ROT0,   "NMK",		                    "Hacha Mecha Fighter (19th Sep. 1991, protected, set 1)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1991, hachamfb, hachamf, hachamfb, hachamfb, hachamfb, ROT0,   "bootleg",                             "Hacha Mecha Fighter (19th Sep. 1991, unprotected, bootleg Thunder Dragon conversion)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* appears to be a Thunder Dragon conversion, could be bootleg? */
 GAME( 1992, macross,  0,       macross,  macross,  nmk,      ROT270, "Banpresto",			    "Super Spacefortress Macross / Chou-Jikuu Yousai Macross", GAME_IMPERFECT_SOUND )
-GAME( 1993, gunnail,  0,       gunnail,  gunnail,  nmk,      ROT270, "NMK / Tecmo",			    "GunNail", GAME_IMPERFECT_SOUND )
+GAME( 1993, gunnail,  0,       gunnail,  gunnail,  nmk,      ROT270, "NMK / Tecmo",			    "GunNail (28th May. 1992)", GAME_IMPERFECT_SOUND )
 GAME( 1993, macross2, 0,       macross2, macross2, 0,        ROT0,   "Banpresto",			    "Super Spacefortress Macross II / Chou-Jikuu Yousai Macross II", GAME_NO_COCKTAIL )
 GAME( 1993, tdragon2, 0,       tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Thunder Dragon 2 (9th Nov. 1993)", GAME_NO_COCKTAIL )
 GAME( 1993, tdragon2a, tdragon2, tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Thunder Dragon 2 (1st Oct. 1993)", GAME_NO_COCKTAIL )
 GAME( 1993, bigbang,  tdragon2, tdragon2, tdragon2, 0,        ROT270, "NMK",				    "Big Bang (9th Nov. 1993, set 1)", GAME_NO_COCKTAIL )
 GAME( 1994, arcadian, 0,        raphero,  tdragon2, 0,        ROT270, "NMK",                  "Arcadia (NMK)", 0 )
-GAME( 1994, rapheroa, arcadian, raphero,  tdragon2, 0,        ROT270, "Media Trading Corp",                  "Rapid Hero (Media Trading)", 0 ) /* 23rd July 1993 in test mode, (c)1994 on title screen */
+GAME( 1994, rapheroa, arcadian, raphero,  tdragon2, 0,        ROT270, "NMK (Media Trading license)",                  "Rapid Hero (Media Trading)", 0 ) /* 23rd July 1993 in test mode, (c)1994 on title screen */
 GAME( 1992, sabotenb, 0,       bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 1)", GAME_NO_COCKTAIL )
 GAME( 1992, sabotenba, sabotenb, bjtwin,   sabotenb, nmk,      ROT0,   "NMK / Tecmo",			    "Saboten Bombers (set 2)", GAME_NO_COCKTAIL )
-GAME( 1993, bjtwin,   0,       bjtwin,   bjtwin,   bjtwin,   ROT270, "NMK",				    "Bombjack Twin", GAME_NO_COCKTAIL )
+GAME( 1993, bjtwin,   0,       bjtwin,   bjtwin,   bjtwin,   ROT270, "NMK",				    "Bombjack Twin (set 1)", GAME_NO_COCKTAIL )
 GAME( 1995, nouryoku, 0,       bjtwin,   nouryoku, nmk,      ROT0,   "Tecmo",				    "Nouryoku Koujou Iinkai", GAME_NO_COCKTAIL )
 GAME( 1991, manybloc, 0,       manybloc, manybloc, 0,        ROT270, "Bee-Oh",                              "Many Block", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
 GAME( 1997, tomagic, 0, tomagic, tomagic, tomagic, ROT0, "Hobbitron T.K.Trading Co. Ltd.", "Tom Tom Magic", 0 )
-GAME( 1990, mustangb, mustang, mustang,  mustang,  0,        ROT0,   "bootleg",				    "US AAF Mustang (bootleg)", GAME_UNEMULATED_PROTECTION ) /* Playable but there are Still Protection Problems */
-GAME( 1991, tdragonb, tdragon, tdragonb, tdragonb, tdragonb, ROT270, "NMK / Tecmo",			    "Thunder Dragon (Bootleg)", 0 )
+GAME( 1990, mustangb, mustang, mustang,  mustang,  0,        ROT0,   "bootleg",				    "US AAF Mustang (bootleg, set 1)", GAME_UNEMULATED_PROTECTION ) /* Playable but there are Still Protection Problems */
+GAME( 1991, tdragonb, tdragon, tdragonb, tdragonb, tdragonb, ROT270, "bootleg",			    "Thunder Dragon (bootleg with Raiden sounds, encrypted)", 0 )
 GAME( 1992, ssmissin, 0,       ssmissin, ssmissin, ssmissin, ROT270, "Comad",				    "S.S. Mission", GAME_NO_COCKTAIL )
-GAME( 1996, airattck, 0,       ssmissin, airattck, ssmissin, ROT270, "Comad",				    "Air Attack", GAME_NO_COCKTAIL )
+GAME( 1996, airattck, 0,       ssmissin, airattck, ssmissin, ROT270, "Comad",				    "Air Attack (set 1)", GAME_NO_COCKTAIL )
 GAME( 1995, dolmen, 0, dolmen, dolmen, dolmen, ROT0, "Afega", "Dolmen", 0 )

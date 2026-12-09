@@ -5713,27 +5713,27 @@ ROM_END
 /* In MAME 0.287. */
 
 GAME( 1991, tekipaki, 0,        tekipaki, tekipaki, T2_Z180,  ROT0,   "Toaplan", "Teki Paki", 0 )
-GAME( 1991, ghox,     0,        ghox,     ghox,     T2_Z180,  ROT270, "Toaplan", "Ghox", 0 )
+GAME( 1991, ghox,     0,        ghox,     ghox,     T2_Z180,  ROT270, "Toaplan", "Ghox (spinner)", 0 )
 GAME( 1991, ghoxj,    ghox,     ghox,     ghox,     T2_Z180,  ROT270, "Toaplan", "Ghox (Joystick version)", 0 )
 GAME( 1992, dogyuun,  0,        dogyuun,  dogyuun,  dogyuun,  ROT270, "Toaplan", "Dogyuun", 0 )
 GAME( 1992, dogyuunto,dogyuun,  dogyuunto,dogyuun,  T2_Z80,   ROT270, "Toaplan", "Dogyuun (8/25/1992 location test)", 0 )
-GAME( 1993, kbash,    0,        kbash,    kbash,    kbash,    ROT0,   "Toaplan", "Knuckle Bash", 0 )
-GAME( 1999, kbash2,   0,        kbash2,   kbash2,   T2_noZ80, ROT0,   "bootleg", "Knuckle Bash 2 (bootleg)", 0 )
+GAME( 1993, kbash,    0,        kbash,    kbash,    kbash,    ROT0,   "Toaplan / Atari", "Knuckle Bash", 0 )
+GAME( 1999, kbash2,   0,        kbash2,   kbash2,   T2_noZ80, ROT0,   "bootleg", "Knuckle Bash 2 (bootleg of Knuckle Bash)", 0 )
 GAME( 1992, truxton2, 0,        truxton2, truxton2, T2_noZ80, ROT270, "Toaplan", "Truxton II / Tatsujin Oh", 0 )
 GAME( 1991, pipibibs, 0,        pipibibs, pipibibs, T2_Z80,   ROT0,   "Toaplan", "Pipi & Bibis / Whoopee!! (Z80 sound cpu, set 1)", 0 )
 GAME( 1991, whoopee,  pipibibs, tekipaki, whoopee,  T2_Z180,  ROT0,   "Toaplan", "Pipi & Bibis / Whoopee!! (Teki Paki hardware)", 0 )
-GAME( 1991, pipibibsbl, pipibibs, pipibibi, pipibibi, pipibibi, ROT0,   "[Toaplan] Ryouta Kikaku", "Pipi & Bibis / Whoopee!! (bootleg, encrypted)", 0 )
-GAME( 1992, fixeight, 0,        fixeight, fixeight, fixeight, ROT270, "Toaplan", "FixEight", GAME_IMPERFECT_GRAPHICS )
-GAME( 1992, fixeightbl, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg", "FixEight (Korea, bootleg)", 0 )
+GAME( 1991, pipibibsbl, pipibibs, pipibibi, pipibibi, pipibibi, ROT0,   "bootleg", "Pipi & Bibis / Whoopee!! (bootleg, encrypted)", 0 )
+GAME( 1992, fixeight, 0,        fixeight, fixeight, fixeight, ROT270, "Toaplan", "FixEight (Europe)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1992, fixeightbl, fixeight, fixeighb, fixeighb, fixeighb, ROT270, "bootleg (Shine)", "FixEight (Korea, bootleg)", 0 )
 GAME( 1992, grindstm, 0,        vfive,    grindstm, vfive,    ROT270, "Toaplan", "Grind Stormer", 0 )
 GAME( 1992, grindstma, grindstm, vfive,    grindstm, vfive,    ROT270, "Toaplan", "Grind Stormer (older set)", 0 )
 GAME( 1993, vfive,    grindstm, vfive,    vfive,    vfive,    ROT270, "Toaplan", "V-Five (Japan)", 0 )
 GAME( 1993, batsugun, 0,        batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, batsuguna, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun (older, set 1)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, batsugunsp, batsugun, batsugun, batsugun, batsugun, ROT270, "Toaplan", "Batsugun - Special Version", GAME_IMPERFECT_GRAPHICS )
-GAME( 1994, snowbro2, 0,        snowbro2, snowbro2, T2_noZ80, ROT0,   "[Toaplan] Hanafram", "Snow Bros. 2 - With New Elves / Otenki Paradise", 0 )
+GAME( 1994, snowbro2, 0,        snowbro2, snowbro2, T2_noZ80, ROT0,   "Hanafram", "Snow Bros. 2 - With New Elves / Otenki Paradise (Hanafram)", 0 )
 GAME( 1993, sstriker, 0,        mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker" , 0) /* from korean board */
-GAME( 1993, sstrikerk, sstriker, mahoudai, sstriker, T2_Z80,   ROT270, "Raizing", "Sorcer Striker (Korea)" , 0) /* from korean board */
+GAME( 1993, sstrikerk, sstriker, mahoudai, sstriker, T2_Z80,   ROT270, "Raizing (Unite Trading license)", "Sorcer Striker (Korea)" , 0) /* from korean board */
 GAME( 1993, mahoudai, sstriker, mahoudai, mahoudai, T2_Z80,   ROT270, "Raizing (Able license)", "Mahou Daisakusen (Japan)", 0 )
 GAME( 1994, kingdmgp, 0,        shippumd, kingdmgp, T2_Z80,   ROT270, "Raizing / Eighting", "Kingdom Grandprix" , 0) /* from korean board, missing letters on credits screen but this is correct */
 GAME( 1994, shippumd, kingdmgp, shippumd, shippumd, T2_Z80,   ROT270, "Raizing / Eighting", "Shippu Mahou Daisakusen (Japan)", 0 )

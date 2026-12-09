@@ -638,5 +638,5 @@ ROM_START( spdheatj )
 	ROM_LOAD( "a55-14.ic36",  0x18000, 0x08000, CRC(31c38779) SHA1(42ce3441a540644d17f27e84f8c5693cbee3e9f1) )
 ROM_END
 
-GAME( 1985, spdheat,  0,       spdheat, spdheat,  0, ROT0, "Taito", "Super Dead Heat (World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
-GAME( 1985, spdheatj, spdheat, spdheat, spdheatj, 0, ROT0, "Taito", "Super Dead Heat (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
+GAME( 1985, spdheat,  0,       spdheat, spdheat,  0, ROT0, "Taito Corporation", "Super Dead Heat (World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )
+GAME( 1985, spdheatj, spdheat, spdheat, spdheatj, 0, ROT0, "Taito Corporation", "Super Dead Heat (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE )

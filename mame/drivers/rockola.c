@@ -1568,9 +1568,9 @@ ROM_END
 
 /* Game Drivers */
 
-GAME( 1980, sasuke,   0,        sasuke,   sasuke,   0, ROT90, "SNK", "Sasuke vs. Commander", 0 )
-GAME( 1981, satansat, 0,        satansat, satansat, 0, ROT90, "SNK", "Satan of Saturn", GAME_IMPERFECT_SOUND )
-GAME( 1981, zarzon,   satansat, satansat, satansat, 0, ROT90, "[SNK] (Taito America license)", "Zarzon", GAME_IMPERFECT_SOUND )
+GAME( 1980, sasuke,   0,        sasuke,   sasuke,   0, ROT90, "SNK", "Sasuke vs. Commander (set 1)", 0 )
+GAME( 1981, satansat, 0,        satansat, satansat, 0, ROT90, "SNK", "Satan of Saturn (set 1)", GAME_IMPERFECT_SOUND )
+GAME( 1981, zarzon,   satansat, satansat, satansat, 0, ROT90, "SNK (Taito America license)", "Zarzon", GAME_IMPERFECT_SOUND )
 GAME( 1981, vanguard, 0,        vanguard, vanguard, 0, ROT90, "SNK", "Vanguard (SNK, set 1)", 0 )
 GAME( 1981, vanguardc, vanguard, vanguard, vanguard, 0, ROT90, "SNK (Centuri license)", "Vanguard (Centuri)", 0 )
 GAME( 1981, vanguardj, vanguard, vanguard, vanguard, 0, ROT90, "SNK", "Vanguard (Japan)", 0 )
@@ -1582,4 +1582,4 @@ GAME( 1982, nibbler,  0,        nibbler,  nibbler,  0, ROT90, "Rock-Ola", "Nibbl
 GAME( 1982, nibblerp, nibbler,  nibbler,  nibbler,  0, ROT90, "Rock-Ola", "Nibbler (rev 6, Pioneer Balloon conversion)", 0 )
 GAME( 1982, nibblera, nibbler,  nibbler,  nibbler,  0, ROT90, "Rock-Ola", "Nibbler (rev 9, set 2)", 0 )
 GAME( 1982, nibbler8, nibbler,  nibbler,  nibbler,  0, ROT90, "Rock-Ola", "Nibbler (rev 8)", 0 )
-GAME( 1983, nibblero, nibbler,  nibbler,  nibbler,  0, ROT90, "Olympia",  "Nibbler (Olympia)", 0 )
+GAME( 1983, nibblero, nibbler,  nibbler,  nibbler,  0, ROT90, "Rock-Ola (Olympia license)",  "Nibbler (rev 8, Olympia)", 0 )

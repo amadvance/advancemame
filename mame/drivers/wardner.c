@@ -686,7 +686,7 @@ static DRIVER_INIT( wardner )
 
 
 
-GAME( 1987, wardner,  0,       wardner, wardner,  wardner, ROT0, "[Toaplan] Taito Corporation Japan", "Wardner (World)", 0 )
+GAME( 1987, wardner,  0,       wardner, wardner,  wardner, ROT0, "Toaplan / Taito Corporation Japan", "Wardner (World)", 0 )
 GAME( 1987, wardnerb, wardner, wardner, wardner,  wardner, ROT0, "bootleg", "Wardner (World, bootleg)", 0 )
-GAME( 1987, pyros,    wardner, wardner, pyros,    wardner, ROT0, "[Toaplan] Taito America Corporation", "Pyros (US)", 0 )
-GAME( 1987, wardnerj, wardner, wardner, wardnerj, wardner, ROT0, "[Toaplan] Taito Corporation", "Wardner no Mori (Japan)", 0 )
+GAME( 1987, pyros,    wardner, wardner, pyros,    wardner, ROT0, "Toaplan / Taito America Corporation", "Pyros (US)", 0 )
+GAME( 1987, wardnerj, wardner, wardner, wardnerj, wardner, ROT0, "Toaplan / Taito Corporation", "Wardner no Mori (Japan)", 0 )

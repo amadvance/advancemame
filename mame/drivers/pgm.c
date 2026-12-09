@@ -7113,7 +7113,7 @@ GAME( 2002, ddpdojblkb, ddp3, pgm_cave, ddp3, ddp3blk, ROT270, "Cave (AMI licens
 GAME( 2002, ket, 0, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01. Master Ver.)", GAME_IMPERFECT_SOUND )
 GAME( 2002, keta, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver.)", GAME_IMPERFECT_SOUND )
 GAME( 2002, ketb, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver)", GAME_IMPERFECT_SOUND )
-GAME( 2014, ketarr, ket, pgm_cave, ddp3, ket, ROT270, "trap15", "Ketsui: Kizuna Jigoku Tachi (2014/07/16 ARRANGE 1.7 VER)", GAME_IMPERFECT_SOUND | GAME_STANDALONE )
+GAME( 2014, ketarr, ket, pgm_cave, ddp3, ket, ROT270, "hack (trap15)", "Ketsui: Kizuna Jigoku Tachi (2014/07/16 ARRANGE 1.7 VER) (hack)", GAME_IMPERFECT_SOUND | GAME_STANDALONE )
 GAME( 2003, espgal, 0, pgm_cave, espgal, espgal, ROT270, "Cave (AMI license)", "Espgaluda (2003/10/15 Master Ver)", GAME_IMPERFECT_SOUND )
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */

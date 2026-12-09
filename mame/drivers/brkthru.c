@@ -710,7 +710,7 @@ ROM_END
 
 
 
-GAME( 1986, brkthru,  0,       brkthru, brkthru,  0, ROT0,   "Data East USA", "Break Thru (World)", 0 )
+GAME( 1986, brkthru,  0,       brkthru, brkthru,  0, ROT0,   "Data East Corporation", "Break Thru (World)", 0 )
 GAME( 1986, brkthruu, brkthru, brkthru, brkthru,  0, ROT0,   "Data East USA", "Break Thru (US)", 0 )
 GAME( 1986, brkthruj, brkthru, brkthru, brkthruj, 0, ROT0,   "Data East Corporation", "Kyoukou Toppa (Japan)", 0 )
 GAME( 1986, forcebrk, brkthru, brkthru, brkthruj, 0, ROT0,   "bootleg", "Force Break (bootleg)", 0 )

@@ -453,4 +453,4 @@ ROM_END
 
 
 GAME( 1994, pwrflip,  0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Power Flipper Pinball Shooting (v1.33)", GAME_NO_COCKTAIL)
-GAME( 1994, gcpinbal, 0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Grand Cross", GAME_NO_COCKTAIL)
+GAME( 1994, gcpinbal, 0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Grand Cross (v1.02F)", GAME_NO_COCKTAIL)

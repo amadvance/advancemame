@@ -711,7 +711,7 @@ static DRIVER_INIT( slapshot )
 	}
 }
 
-GAME( 1994, slapshot, 0,       slapshot, slapshot, slapshot, ROT0, "Taito Corporation",         "Slap Shot (Ver 3.0 O)", 0 )
+GAME( 1994, slapshot, 0,       slapshot, slapshot, slapshot, ROT0, "Taito Corporation Japan",         "Slap Shot (Ver 3.0 O)", 0 )
 GAME( 1994, slapshotj, slapshot, slapshot, slapshot, slapshot, ROT0, "Taito Corporation",         "Slap Shot (Ver 2.2 J)", 0 )
 GAME( 1994, opwolf3,  0,       opwolf3,  opwolf3,  slapshot, ROT0, "Taito Corporation Japan",   "Operation Wolf 3 (World)", 0 )
 GAME( 1994, opwolf3u, opwolf3, opwolf3,  opwolf3,  slapshot, ROT0, "Taito America Corporation", "Operation Wolf 3 (US)", 0 )

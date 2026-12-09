@@ -2004,7 +2004,7 @@ GAME( 1982, cookrace, btime,   cookrace, cookrace, cookrace,ROT270, "bootleg", "
 GAME( 1981, lnc,      0,       lnc,      lnc,      lnc,     ROT270, "Data East Corporation", "Lock'n'Chase", 0 )
 GAME( 1982, protenn,  0,       protenn,  protenn,  btime,   ROT270, "Data East Corporation", "Pro Tennis (Japan)", 0 )
 GAME( 1982, wtennis,  0,       wtennis,  wtennis,  wtennis, ROT270, "bootleg", "World Tennis", 0 )
-GAME( 1982, mmonkey,  0,       mmonkey,  mmonkey,  lnc,     ROT270, "Technos + Roller Tron", "Minky Monkey", 0 )
+GAME( 1982, mmonkey,  0,       mmonkey,  mmonkey,  lnc,     ROT270, "Technos Japan / Roller Tron", "Minky Monkey", 0 )
 GAME( 1982, brubber,  0,       bnj,      bnj,      lnc,     ROT270, "Data East", "Burnin' Rubber", 0 )
 GAME( 1982, bnjm,     brubber, bnj,      bnj,      lnc,     ROT270, "Data East USA (Bally Midway license)", "Bump 'n' Jump (Midway)", 0 )
 GAME( 1982, caractn,  brubber, bnj,      bnj,      lnc,     ROT270, "bootleg", "Car Action (set 1)", 0 )

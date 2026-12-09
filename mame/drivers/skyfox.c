@@ -364,4 +364,4 @@ DRIVER_INIT( skyfox )
 
 
 GAME( 1987, skyfox,   0,      skyfox, skyfox, skyfox, ROT90, "Jaleco (Nichibutsu USA license)", "Sky Fox" , 0 )
-GAME( 1987, exerizerb, skyfox, skyfox, skyfox, skyfox, ROT90, "Jaleco", "Exerizer (bootleg)", 0 )
+GAME( 1987, exerizerb, skyfox, skyfox, skyfox, skyfox, ROT90, "bootleg", "Exerizer (bootleg)", 0 )

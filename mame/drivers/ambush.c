@@ -291,7 +291,7 @@ ROM_START( ambushv )
 	ROM_LOAD( "14.bpr",		  0x0300, 0x0100, CRC(622a8ce7) SHA1(6834f67874251f2ef3a33aec893311f5d10e496f) )  /* They don't look like color PROMs */
 ROM_END
 
-GAME( 1983, ambush, 0,      ambush, ambush, 0, ROT0, "Nippon Amuse Co-Ltd", "Ambush", 0 )
-GAME( 1983, ambushj, ambush, ambush, ambush, 0, ROT0, "Nippon Amuse Co-Ltd", "Ambush (Japan)", 0 )
+GAME( 1983, ambush, 0,      ambush, ambush, 0, ROT0, "Tecfri", "Ambush", 0 )
+GAME( 1983, ambushj, ambush, ambush, ambush, 0, ROT0, "Tecfri (Nippon Amuse license)", "Ambush (Japan)", 0 )
 GAME( 1983, ambushh, ambush, ambush, ambush, 0, ROT0, "Tecfri", "Ambush (hack?)", 0 )
-GAME( 1983, ambushv, ambush, ambush, ambush, 0, ROT0, "Volt Elec co-ltd", "Ambush (Volt Electronics)", 0 )
+GAME( 1983, ambushv, ambush, ambush, ambush, 0, ROT0, "Tecfri (Volt Electronics license)", "Ambush (Volt Electronics)", 0 )

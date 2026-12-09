@@ -725,5 +725,5 @@ static DRIVER_INIT( kickgoal )
 
 
 GAME( 1995, kickgoal,0, kickgoal, kickgoal, kickgoal, ROT0, "TCH / Proyesel", "Kick Goal (set 1)", 0 )
-GAME( 1995, actionhw,0, actionhw, kickgoal, actionhw, ROT0, "TCH", "Action Hollywood", GAME_IMPERFECT_SOUND )
+GAME( 1995, actionhw,0, actionhw, kickgoal, actionhw, ROT0, "TCH / Proyesel", "Action Hollywood", GAME_IMPERFECT_SOUND )
 GAME( 1995, topdrive,0, topdrive, topdrive, actionhw, ROT0, "Proyesel", "Top Driving (version 1.1)", GAME_IMPERFECT_SOUND )

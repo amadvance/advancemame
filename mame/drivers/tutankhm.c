@@ -438,4 +438,4 @@ ROM_END
 
 
 GAME( 1982, tutankhm, 0,        tutankhm, tutankhm, 0, ROT90, "Konami", "Tutankham", 0 )
-GAME( 1982, tutankhms, tutankhm, tutankhm, tutankhm, 0, ROT90, "[Konami] (Stern license)", "Tutankham (Stern Electronics)", 0 )
+GAME( 1982, tutankhms, tutankhm, tutankhm, tutankhm, 0, ROT90, "Konami (Stern Electronics license)", "Tutankham (Stern Electronics)", 0 )

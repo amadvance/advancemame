@@ -701,4 +701,4 @@ static DRIVER_INIT( daikaiju ) { init_common(); }
 
 GAME( 1986, lsasquad, 0,        lsasquad, lsasquad, lsasquad, ROT270, "Taito", "Land Sea Air Squad / Riku Kai Kuu Saizensen", GAME_IMPERFECT_GRAPHICS )
 GAME( 1986, storming, lsasquad, storming, lsasquad, lsasquad, ROT270, "bootleg", "Storming Party / Riku Kai Kuu Saizensen (set 1)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1986, daikaiju, 0,	daikaiju, daikaiju, daikaiju, ROT270, "Taito", "Daikaiju no Gyakushu", GAME_IMPERFECT_GRAPHICS )
+GAME( 1986, daikaiju, 0,	daikaiju, daikaiju, daikaiju, ROT270, "Taito", "Daikaiju no Gyakushu (rev 1)", GAME_IMPERFECT_GRAPHICS )

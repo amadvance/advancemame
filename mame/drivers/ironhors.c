@@ -550,5 +550,5 @@ ROM_END
 
 GAME( 1986, ironhors, 0,        ironhors, ironhors, 0, ROT0, "Konami", "Iron Horse (version K)", 0 )
 GAME( 1986, ironhorsh, ironhors, ironhors, ironhors, 0, ROT0, "Konami", "Iron Horse (version H)", 0 )
-GAME( 1986, dairesya, ironhors, ironhors, dairesya, 0, ROT0, "[Konami] (Kawakusu license)", "Dai Ressya Goutou (Japan, version K)", 0 )
+GAME( 1986, dairesya, ironhors, ironhors, dairesya, 0, ROT0, "Konami (Kawakusu license)", "Dai Ressya Goutou (Japan, version K)", 0 )
 GAME( 1986, farwest,  ironhors, farwest,  ironhors, 0, ROT0, "bootleg?", "Far West", GAME_NOT_WORKING )

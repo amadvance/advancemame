@@ -1215,7 +1215,7 @@ static DRIVER_INIT( whizz    ) { sidearms_gameid = 3; }
 GAME( 1986, sidearms, 0,        sidearms, sidearms, sidearms, ROT0,   "Capcom", "Hyper Dyne Side Arms (World, 861129)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1986, sidearmsur1, sidearms, sidearms, sidearms, sidearms, ROT0,   "Capcom (Romstar license)", "Hyper Dyne Side Arms (US, 861128)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1986, sidearmsj, sidearms, sidearms, sidearms, sidearms, ROT0,   "Capcom", "Hyper Dyne Side Arms (Japan, 861128)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1988, turtship, 0,        turtship, turtship, turtship, ROT0,   "Philko (Pacific Games license)", "Turtle Ship (North America)", 0 )
+GAME( 1988, turtship, 0,        turtship, turtship, turtship, ROT0,   "Philko (Sharp Image license)", "Turtle Ship (North America)", 0 )
 GAME( 1988, turtshipj, turtship, turtship, turtship, turtship, ROT0,   "Philko (Pacific Games license)", "Turtle Ship (Japan)", 0 )
 GAME( 1988, turtshipk, turtship, turtship, turtship, turtship, ROT0,   "Philko", "Turtle Ship (Korea)", 0 )
 GAME( 1989, dyger,    0,        turtship, dyger,    dyger,    ROT270, "Philko", "Dyger (Korea set 1)", 0 )

@@ -770,6 +770,6 @@ GAME( 1983, theglob2, suprglob, epos,   suprglob, 0,	     ROT270, "Epos Corporat
 GAME( 1983, theglob3, suprglob, epos,   suprglob, 0,	     ROT270, "Epos Corporation", "The Glob (set 3)", 0 )
 GAME( 1984, igmo,     0,        epos,   igmo,     0,	     ROT270, "Epos Corporation", "IGMO", 0 )
 GAME( 1983, eeekk,    0,        epos,   eeekk,    0,         ROT270, "Epos Corporation", "Eeekk!", 0 )
-GAME( 19??, dealer,   0,        dealer, dealer,   dealer,    ROT270, "Epos Corporation", "The Dealer", GAME_NOT_WORKING)
+GAME( 1984, dealer,   0,        dealer, dealer,   dealer,    ROT270, "Epos Corporation", "The Dealer", GAME_NOT_WORKING)
 GAME( 1984, revngr84, 0, dealer, beastf, dealer, ROT270, "Epos Corporation", "Revenger '84 (newer)", 0 )
 GAME( 1984, revenger, revngr84, dealer, beastf,   dealer,    ROT270, "Epos Corporation", "Revenger '84 (older)", GAME_NOT_WORKING)

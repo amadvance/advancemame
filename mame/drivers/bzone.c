@@ -731,4 +731,4 @@ GAME( 1980, bzone,    0,     bzone,    bzone,    bzone,    ROT0, "Atari", "Battl
 GAME( 1980, bzonea,   bzone, bzone,    bzone,    bzone,    ROT0, "Atari", "Battlezone (rev 1)", 0 )
 GAME( 1980, bzonec,   bzone, bzone,    bzone,    bzone,    ROT0, "Atari", "Battlezone (cocktail)", GAME_NO_COCKTAIL )
 GAME( 1980, bradley,  0,     bradley,  bradley,  bradley,  ROT0, "Atari", "Bradley Trainer", 0 )
-GAME( 1980, redbaron, 0,     redbaron, redbaron, redbaron, ROT0, "Atari", "Red Baron", 0 )
+GAME( 1980, redbaron, 0,     redbaron, redbaron, redbaron, ROT0, "Atari", "Red Baron (revised hardware)", 0 )

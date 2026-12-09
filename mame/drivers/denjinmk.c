@@ -428,5 +428,5 @@ static DRIVER_INIT( denjinmka )
 
 
 
-GAME(1994,  denjinmk,  0,  denjinmk,  denjinmk,  denjinmk,  ROT0,  "Banpresto",  "Denjin Makai (set 1)", 0 )
-GAME(1994,  denjinmka, denjinmk, denjinmk,  denjinmk,  denjinmka, ROT0,  "Banpresto",  "Denjin Makai (set 2)", 0 )
+GAME(1994,  denjinmk,  0,  denjinmk,  denjinmk,  denjinmk,  ROT0,  "Winkysoft (Banpresto license)",  "Denjin Makai (set 1)", 0 )
+GAME(1994,  denjinmka, denjinmk, denjinmk,  denjinmk,  denjinmka, ROT0,  "Winkysoft (Banpresto license)",  "Denjin Makai (set 2)", 0 )

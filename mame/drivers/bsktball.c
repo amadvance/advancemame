@@ -288,4 +288,4 @@ ROM_END
 
 
 
-GAME( 1979, bsktball, 0, bsktball, bsktball, 0, ROT0, "Atari", "Basketball", 0 )
+GAME( 1979, bsktball, 0, bsktball, bsktball, 0, ROT0, "Atari", "Atari Basketball", 0 )

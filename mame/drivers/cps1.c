@@ -8632,26 +8632,26 @@ GAME( 1988, forgottn, 0,        forgottn, forgottn, cps1,     ROT0,   "Capcom", 
 GAME( 1988, forgottnua, forgottn, forgottn, forgottn, cps1,     ROT0,   "Capcom", "Forgotten Worlds (USA, B-Board 88618B-2, Rev. A)", 0 )
 GAME( 1988, lostwrld, forgottn, forgottn, forgottn, cps1,     ROT0,   "Capcom", "Lost Worlds (Japan)", 0 )
 GAME( 1988, ghouls,   0,        cps1,     ghouls,   cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (World)" , 0)						/* Wed.26.10.1988 in the ROMS */
-GAME( 1988, ghoulsu,  ghouls,   cps1,     ghoulsu,  cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (US)" , 0)						/* Wed.26.10.1988 in the ROMS */
+GAME( 1988, ghoulsu,  ghouls,   cps1,     ghoulsu,  cps1,     ROT0,   "Capcom", "Ghouls'n Ghosts (USA)" , 0)						/* Wed.26.10.1988 in the ROMS */
 GAME( 1988, daimakai, ghouls,   cps1,     daimakai, cps1,     ROT0,   "Capcom", "Daimakaimura (Japan)" , 0)						/* Wed.26.10.1988 in the ROMS */
 GAME( 1989, strider,  0,        cps1,     strider,  cps1,     ROT0,   "Capcom", "Strider (USA, B-Board 89624B-2)", 0 )
 GAME( 1989, striderua, strider,  cps1,     stridrua, cps1,     ROT0,   "Capcom", "Strider (USA, B-Board 89624B-3)", 0 )
 GAME( 1989, striderjr, strider,  cps1,     strider,  cps1,     ROT0,   "Capcom", "Strider Hiryu (Japan Resale Ver.)", 0 )
 GAME( 1989, striderj, strider,  cps1,     strider,  cps1,     ROT0,   "Capcom", "Strider Hiryu (Japan)", 0 )
-GAME( 1989, dynwar,   0,        cps1,     dynwar,   cps1,     ROT0,   "Capcom", "Dynasty Wars (World)", 0 )						/* (c) Capcom U.S.A. */
+GAME( 1989, dynwar,   0,        cps1,     dynwar,   cps1,     ROT0,   "Capcom", "Dynasty Wars (USA, B-Board 89624B-?)", 0 )						/* (c) Capcom U.S.A. */
 GAME( 1989, dynwarj,  dynwar,   cps1,     dynwar,   cps1,     ROT0,   "Capcom", "Tenchi wo Kurau (Japan)", 0 )
 GAME( 1989, willow,   0,        cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (World)", 0 )
 GAME( 1989, willowu,  willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (USA)", 0 )
 GAME( 1989, willowj,  willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (Japan)" , 0)					/* Japan "warning" */
 GAME( 1989, willowuo, willow,   cps1,     willow,   cps1,     ROT0,   "Capcom", "Willow (USA Old Ver.)", 0 )						/* (c) Capcom U.S.A. but Japan "warning" */
-GAME( 1989, unsquad,  0,        cps1,     unsquad,  cps1,     ROT0,   "Capcom", "U.N. Squadron (US)", 0 )
+GAME( 1989, unsquad,  0,        cps1,     unsquad,  cps1,     ROT0,   "Capcom", "U.N. Squadron (USA)", 0 )
 GAME( 1989, area88,   unsquad,  cps1,     unsquad,  cps1,     ROT0,   "Capcom", "Area 88 (Japan)", 0 )
 GAME( 1989, ffight,   0,        cps1,     ffight,   cps1,     ROT0,   "Capcom", "Final Fight (World, set 1)", 0 )
 GAME( 1989, ffightua, ffight,   cps1,     ffight,   cps1,     ROT0,   "Capcom", "Final Fight (USA 900112)", 0 )
 GAME( 1989, ffightuc, ffight,   cps1,     ffight,   cps1,     ROT0,   "Capcom", "Final Fight (USA 900613)", 0 )
 GAME( 1989, ffightj,  ffight,   cps1,     ffight,   cps1,     ROT0,   "Capcom", "Final Fight (Japan)", 0 )
 GAME( 1989, ffightj1, ffight,   cps1,     ffight,   cps1,     ROT0,   "Capcom", "Final Fight (Japan 900112)", 0 )
-GAME( 1989, ffightae, ffight,   cps1,     ffightae, cps1,     ROT0,   "bootleg","Final Fight 30th Anniversary Edition (World, hack)", 0 )
+GAME( 2019, ffightae, ffight,   cps1,     ffightae, cps1,     ROT0,   "hack","Final Fight 30th Anniversary Edition (World, hack)", 0 )
 GAME( 1990, 1941,     0,        cps1,     1941,     cps1,     ROT270, "Capcom", "1941: Counter Attack (World 900227)", 0 )
 GAME( 1990, 1941r1,   1941,     cps1,     1941,     cps1,     ROT270, "Capcom", "1941: Counter Attack (World)", 0 )
 GAME( 1990, 1941j,    1941,     cps1,     1941,     cps1,     ROT270, "Capcom", "1941: Counter Attack (Japan)", 0 )
@@ -8661,9 +8661,9 @@ GAME( 1990, mercsu,   mercs,    cps1,     mercs,    cps1,     ROT270, "Capcom", 
 GAME( 1990, mercsj,   mercs,    cps1,     mercs,    cps1,     ROT270, "Capcom", "Senjou no Ookami II (Japan 900302)", 0 )
 GAME( 1990, mtwins,   0,        cps1,     mtwins,   cps1,     ROT0,   "Capcom", "Mega Twins (World 900619)", 0 )					/* "ETC" - (c) Capcom U.S.A. with World "warning" */
 GAME( 1990, chikij,   mtwins,   cps1,     mtwins,   cps1,     ROT0,   "Capcom", "Chiki Chiki Boys (Japan 900619)", 0 )
-GAME( 1990, msword,   0,        cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (World 900725)" , 0)		/* 25.07.1990  "Other Country" */
-GAME( 1990, mswordr1, msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (World 900623)" , 0)		/* 23.06.1990  "Other Country" */
-GAME( 1990, mswordu,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword - Heroic Fantasy (US 900725)" , 0)			/* 25.07.1990  "U.S.A." */
+GAME( 1990, msword,   0,        cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword: Heroic Fantasy (World 900725)" , 0)		/* 25.07.1990  "Other Country" */
+GAME( 1990, mswordr1, msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword: Heroic Fantasy (World 900623)" , 0)		/* 23.06.1990  "Other Country" */
+GAME( 1990, mswordu,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword: Heroic Fantasy (USA 900725)" , 0)			/* 25.07.1990  "U.S.A." */
 GAME( 1990, mswordj,  msword,   cps1,     msword,   cps1,     ROT0,   "Capcom", "Magic Sword: Heroic Fantasy (Japan 900623)" , 0)					/* 23.06.1990  "Japan" */
 GAME( 1990, cawing,   0,        cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (World 901012)" , 0)				/* "ETC" */
 GAME( 1990, cawingr1, cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom", "Carrier Air Wing (World 901009)" , 0)				/* "ETC" */
@@ -8671,18 +8671,18 @@ GAME( 1990, cawingur1, cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom",
 GAME( 1990, cawingj,  cawing,   cps1,     cawing,   cps1,     ROT0,   "Capcom", "U.S. Navy (Japan 901012)", 0 )
 GAME( 1990, nemo,     0,        cps1,     nemo,     cps1,     ROT0,   "Capcom", "Nemo (World 901130)" , 0)						/* "ETC" */
 GAME( 1990, nemoj,    nemo,     cps1,     nemo,     cps1,     ROT0,   "Capcom", "Nemo (Japan 901120, 88622B-3 ROM board)", 0 )
-GAME( 1991, sf2,      0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (World 910522)" , 0)	/* "ETC" */
-GAME( 1991, sf2eb,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (World 910214)" , 0)	/* "ETC" */
-GAME( 1991, sf2ua,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910206)", 0 )
-GAME( 1991, sf2ub,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910214)", 0 )
-GAME( 1991, sf2ud,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910318)", 0 )
-GAME( 1991, sf2ue,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910228)", 0 )
-GAME( 1991, sf2uf,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910411)", 0 )
-GAME( 1991, sf2ui,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 910522)", 0 )
-GAME( 1991, sf2uk,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (US 911101)", 0 )
-GAME( 1991, sf2j,     sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (Japan 911210)", 0 )
-GAME( 1991, sf2ja,    sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (Japan 910214)", 0 )
-GAME( 1991, sf2jc,    sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II - The World Warrior (Japan 910306)", 0 )
+GAME( 1991, sf2,      0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (World 910522)" , 0)	/* "ETC" */
+GAME( 1991, sf2eb,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (World 910214)" , 0)	/* "ETC" */
+GAME( 1991, sf2ua,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 910206)", 0 )
+GAME( 1991, sf2ub,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 910214)", 0 )
+GAME( 1991, sf2ud,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 910318)", 0 )
+GAME( 1991, sf2ue,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 910228)", 0 )
+GAME( 1991, sf2uf,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 910411)", 0 )
+GAME( 1991, sf2ui,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 910522, Rev. I)", 0 )
+GAME( 1991, sf2uk,    sf2,      sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (USA 911101)", 0 )
+GAME( 1991, sf2j,     sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (Japan 911210, CPS-B-13)", 0 )
+GAME( 1991, sf2ja,    sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (Japan 910214)", 0 )
+GAME( 1991, sf2jc,    sf2,      sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II: The World Warrior (Japan 910306)", 0 )
 GAME( 1991, 3wonders, 0,        cps1,     3wonders, cps1,     ROT0,   "Capcom", "Three Wonders (World 910520)" , 0)					/* "ETC" */
 GAME( 1991, 3wondersu, 3wonders, cps1,     3wonders, cps1,     ROT0,   "Capcom", "Three Wonders (USA 910520)", 0 )
 GAME( 1991, wonder3,  3wonders, cps1,     3wonders, cps1,     ROT0,   "Capcom", "Wonder 3 (Japan 910520)", 0 )
@@ -8690,13 +8690,13 @@ GAME( 1991, kod,      0,        cps1,     kod,      cps1,     ROT0,   "Capcom", 
 GAME( 1991, kodr1,    kod,      cps1,     kod,      cps1,     ROT0,   "Capcom", "The King of Dragons (World 910711)" , 0)				/* "ETC" */
 GAME( 1991, kodu,     kod,      cps1,     kodj,     cps1,     ROT0,   "Capcom", "The King of Dragons (USA 910910)", 0 )
 GAME( 1991, kodj,     kod,      cps1,     kodj,     cps1,     ROT0,   "Capcom", "The King of Dragons (Japan 910805, B-Board 90629B-3)", 0 )
-GAME( 1991, kodb,     kod,      cps1,     kod,      cps1,     ROT0,   "Capcom", "The King of Dragons (bootleg)", GAME_NOT_WORKING )		/* 910731  "ETC" */
+GAME( 1991, kodb,     kod,      cps1,     kod,      cps1,     ROT0,   "bootleg (Playmark)", "The King of Dragons (bootleg)", GAME_NOT_WORKING )		/* 910731  "ETC" */
 GAME( 1991, captcomm, 0,        cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (World 911202)" , 0)				/* "OTHER COUNTRY" */
 GAME( 1991, captcommr1, captcomm, cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (World 911014)" , 0)				/* "OTHER COUNTRY" */
 GAME( 1991, captcommu, captcomm, cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (USA 910928)", 0 )
 GAME( 1991, captcommj, captcomm, cps1,     captcomm, cps1,     ROT0,   "Capcom", "Captain Commando (Japan 911202)", 0 )
 GAME( 1991, knights,  0,        cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (World 911127)" , 0)				/* "ETC" */
-GAME( 1991, knightsu, knights,  cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (US 911127)", 0 )
+GAME( 1991, knightsu, knights,  cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (USA 911127)", 0 )
 GAME( 1991, knightsj, knights,  cps1,     knights,  cps1,     ROT0,   "Capcom", "Knights of the Round (Japan 911127, B-Board 91634B-2)", 0 )
 GAME( 1992, sf2ce,    0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II': Champion Edition (World 920513)" , 0)	/* "ETC" */
 GAME( 1992, sf2ceea,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II': Champion Edition (World 920313)" , 0)	/* "ETC" */
@@ -8708,7 +8708,7 @@ GAME( 1992, sf2rb,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg",
 GAME( 1992, sf2rb2,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (Rainbow, bootleg, set 2)" , 0)	/* 920322 - based on World version */
 GAME( 1992, sf2red,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (Red Wave, bootleg, set 1)" , 0)		/* 920313 - based on World version */
 GAME( 1992, sf2v004,  sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (V004, bootleg)", 0 )		/* "102092" !!! - based on (heavily modified) World version */
-GAME( 1992, sf2accp2, sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (Accelerator Pt.II, bootleg)" , 0)  /* 920313 - based on USA version */
+GAME( 1992, sf2accp2, sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg (Testron)","Street Fighter II': Champion Edition (Accelerator Pt.II, bootleg)" , 0)  /* 920313 - based on USA version */
 GAME( 1992, sf2m1,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (M1, bootleg)", GAME_NOT_WORKING )
 GAME( 1992, sf2m2,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (M2, bootleg)", GAME_NOT_WORKING )
 GAME( 1992, sf2m3,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (M3, bootleg)", GAME_NOT_WORKING )
@@ -8718,17 +8718,17 @@ GAME( 1992, sf2m6,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg",
 GAME( 1992, sf2m7,    sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (M7, bootleg)", 0 )
 GAME( 1992, sf2yyc,   sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (YYC, bootleg)", 0 )
 GAME( 1992, sf2koryu, sf2ce,    sf2,      sf2,      cps1,     ROT0,   "bootleg","Street Fighter II': Champion Edition (Xiang Long, Chinese bootleg)", 0 )
-GAME( 1992, varth,    0,        cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (World 920714)" , 0)		/* "ETC" */
-GAME( 1992, varthr1,  varth,    cps1,     varth,    cps1,     ROT270, "Capcom", "Varth - Operation Thunderstorm (World 920612)" , 0)		/* "ETC" */
+GAME( 1992, varth,    0,        cps1,     varth,    cps1,     ROT270, "Capcom", "Varth: Operation Thunderstorm (World 920714)" , 0)		/* "ETC" */
+GAME( 1992, varthr1,  varth,    cps1,     varth,    cps1,     ROT270, "Capcom", "Varth: Operation Thunderstorm (World 920612)" , 0)		/* "ETC" */
 GAME( 1992, varthu,   varth,    cps1,     varth,    cps1,     ROT270, "Capcom (Romstar license)", "Varth: Operation Thunderstorm (USA 920612)", 0 )
 GAME( 1992, varthj,   varth,    cps1,     varth,    cps1,     ROT270, "Capcom", "Varth: Operation Thunderstorm (Japan 920714)", 0 )
-GAME( 1992, cworld2j, 0,        cps1,     cworld2j, cps1,     ROT0,   "Capcom", "Capcom World 2 (Japan 920611)", 0 )
+GAME( 1992, cworld2j, 0,        cps1,     cworld2j, cps1,     ROT0,   "Capcom", "Adventure Quiz Capcom World 2 (Japan 920611)", 0 )
 GAME( 1992, sf2hf,    0,        sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II': Hyper Fighting (World 921209)", 0 )
 GAME( 1992, sf2hfu,   sf2hf,    sf2,      sf2,      cps1,     ROT0,   "Capcom", "Street Fighter II': Hyper Fighting (USA 921209)", 0 )
 GAME( 1992, sf2hfj,   sf2hf,    sf2,      sf2j,     cps1,     ROT0,   "Capcom", "Street Fighter II' Turbo: Hyper Fighting (Japan 921209)", 0 )
 GAME( 1992, qad,      0,        cps1,     qad,      cps1,     ROT0,   "Capcom", "Quiz & Dragons: Capcom Quiz Game (USA 920701)", 0 )
 GAME( 1994, qadjr,    qad,      cps1,     qadj,     cps1,     ROT0,   "Capcom", "Quiz & Dragons: Capcom Quiz Game (Japan Resale Ver. 940921)", 0 )
-GAME( 1995, qtono2j,  0,        cps1,     qtono2j,  cps1,     ROT0,   "Capcom", "Quiz Tonosama no Yabou 2 Zenkoku-ban (Japan 950123)", 0 )
+GAME( 1995, qtono2j,  0,        cps1,     qtono2j,  cps1,     ROT0,   "Capcom", "Quiz Tonosama no Yabou 2: Zenkoku-ban (Japan 950123)", 0 )
 GAME( 1995, megaman,  0,        cps1,     megaman,  cps1,     ROT0,   "Capcom", "Mega Man: The Power Battle (CPS1, USA 951006)", 0 )
 GAME( 1995, megamana, megaman,  cps1,     megaman,  cps1,     ROT0,   "Capcom", "Mega Man: The Power Battle (CPS1, Asia 951006)", 0 )
 GAME( 1995, rockmanj, megaman,  cps1,     megaman,  cps1,     ROT0,   "Capcom", "Rockman: The Power Battle (CPS1, Japan 950922)", 0 )
@@ -8739,28 +8739,28 @@ GAME( 1992, wofa,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", 
 GAME( 1992, wofu,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Warriors of Fate (USA 921031)" , 0)					/* World "warning" */
 GAME( 1992, wofj,     wof,      qsound,   wof,      wof,      ROT0,   "Capcom", "Tenchi wo Kurau II: Sekiheki no Tatakai (Japan 921031)", 0 )
 GAME( 1993, dino,     0,        qsound,   dino,     dino,     ROT0,   "Capcom", "Cadillacs and Dinosaurs (World 930201)" , 0)			/* "ETC" */
-GAME( 1993, dinou,    dino,     qsound,   dino,     dino ,    ROT0,   "Capcom", "Cadillacs and Dinosaurs (US 930201)", 0 )
-GAME( 1993, dinoj,    dino,     qsound,   dino,     dino ,    ROT0,   "Capcom", "Cadillacs Kyouryuu-Shinseiki (Japan 930201)", 0 )
+GAME( 1993, dinou,    dino,     qsound,   dino,     dino ,    ROT0,   "Capcom", "Cadillacs and Dinosaurs (USA 930201)", 0 )
+GAME( 1993, dinoj,    dino,     qsound,   dino,     dino ,    ROT0,   "Capcom", "Cadillacs: Kyouryuu Shin Seiki (Japan 930201)", 0 )
 GAME( 1993, punisher, 0,        qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (World 930422)" , 0)					/* "ETC" */
 GAME( 1993, punisheru, punisher, qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (USA 930422)", 0 )
 GAME( 1993, punisherj, punisher, qsound,   punisher, punisher, ROT0,   "Capcom", "The Punisher (Japan 930422)", 0 )
 GAME( 1993, slammast, 0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Saturday Night Slam Masters (World 930713)" , 0)		/* "ETC" */
 GAME( 1993, slammastu, slammast, qsound,   slammast, slammast, ROT0,   "Capcom", "Saturday Night Slam Masters (USA 930713)", 0 )
 GAME( 1993, mbomberj, slammast, qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber: The Body Explosion (Japan 930713)", 0 )
-GAME( 1993, mbombrd,  0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber Duo - Ultimate Team Battle (World 931206)" , 0)  /* "ETC" */
+GAME( 1993, mbombrd,  0,        qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber Duo: Ultimate Team Battle (World 931206)" , 0)  /* "ETC" */
 GAME( 1993, mbombrdj, mbombrd,  qsound,   slammast, slammast, ROT0,   "Capcom", "Muscle Bomber Duo: Heat Up Warriors (Japan 931206)", 0 )
 
 GAME( 2000, ganbare,  0, ganbare, ganbare,  ganbare,  ROT0, "Capcom", "Ganbare! Marine Kun (Japan 2K0411)", 0 )
 GAME( 1996, mpumpkin, 0, cps1,    mpumpkin, mpumpkin, ROT0, "Capcom", "Magical Pumpkin: Puroland de Daibouken (Japan 960712)", 0 )
 
-GAME( 1994, pnickj,   0,        cps1,     pnickj,   cps1,     ROT0,   "Compile (Capcom license)", "Pnickies (Japan 940608)", 0 )
+GAME( 1994, pnickj,   0,        cps1,     pnickj,   cps1,     ROT0,   "Capcom", "Pnickies (Japan 940608)", 0 )
 /* Japanese version of Pang 3 is encrypted, Euro version is not */
 GAME( 1995, pang3,    0,        pang3,    pang3,    pang3,    ROT0,   "Mitchell", "Pang! 3 (Europe 950601)", 0 )
 GAME( 1995, pang3b,   pang3,    pang3,    pang3,    cps1,     ROT0,   "bootleg", "Pang! 3 (bootleg, set 1)", 0 )
 GAME( 1995, pang3j,   pang3,    pang3,    pang3,    pang3,    ROT0,   "Mitchell", "Pang! 3: Kaitou Tachi no Karei na Gogo (Japan 950511)", 0 )
 
 /* CPS1 Prototype */
-GAME( 1993, gulunpa,  0,        cps1,     gulunpa,  cps1,     ROT0,   "Capcom", "Gulun.Pa! (Japan 931220 L)", 0 )
+GAME( 1993, gulunpa,  0,        cps1,     gulunpa,  cps1,     ROT0,   "Capcom", "Gulun.Pa! (Japan 931220 L) (prototype)", 0 )
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 

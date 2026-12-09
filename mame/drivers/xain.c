@@ -733,7 +733,7 @@ DRIVER_INIT( solrwarr )
 
 
 
-GAME( 1986, xsleena,  0,       xsleena, xsleena, xsleena,  ROT0, "Technos", "Xain'd Sleena (World)", 0 )
-GAME( 1986, xsleenaj, xsleena, xsleena, xsleena, xsleena,  ROT0, "Technos", "Xain'd Sleena (Japan)", 0 )
+GAME( 1986, xsleena,  0,       xsleena, xsleena, xsleena,  ROT0, "Technos Japan (Taito license)", "Xain'd Sleena (World)", 0 )
+GAME( 1986, xsleenaj, xsleena, xsleena, xsleena, xsleena,  ROT0, "Technos Japan", "Xain'd Sleena (Japan)", 0 )
 GAME( 1986, xsleenab, xsleena, xsleena, xsleena, 0,        ROT0, "bootleg", "Xain'd Sleena (bootleg, set 1)", 0 )
-GAME( 1986, solrwarr, xsleena, xsleena, xsleena, solrwarr, ROT0, "[Technos] Taito (Memetron license)", "Solar-Warrior (US)", 0 )
+GAME( 1986, solrwarr, xsleena, xsleena, xsleena, solrwarr, ROT0, "Technos Japan (Taito / Memetron license)", "Solar-Warrior (US)", 0 )

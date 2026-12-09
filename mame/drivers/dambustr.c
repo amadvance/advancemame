@@ -230,4 +230,4 @@ static DRIVER_INIT(dambustr)
 }
 
 GAME( 1981, dambustr,  0,       dambustr,  dambustr,  dambustr, ROT90, "South West Research", "Dambusters (US, set 1)", 0 )
-GAME( 19??, dambustruk ,  dambustr,       dambustr,  dambustr,  dambustr, ROT90, "GAT", "Dambusters (UK)",GAME_NOT_WORKING )
+GAME( 1981, dambustruk ,  dambustr,       dambustr,  dambustr,  dambustr, ROT90, "South West Research", "Dambusters (UK)",GAME_NOT_WORKING )

@@ -729,8 +729,8 @@ DRIVER_INIT( tokib )
 
 
 
-GAME( 1989, toki,  0,    toki,  toki,  toki,  ROT0, "Tad", "Toki (World, set 1)", 0 )
-GAME( 1989, tokia, toki, toki,  toki,  toki,  ROT0, "Tad", "Toki (World, set 2)", 0 )
-GAME( 1989, juju,  toki, toki,  toki,  toki,  ROT0, "Tad", "JuJu Densetsu (Japan)", 0 )
-GAME( 1989, tokiu, toki, toki,  toki,  toki,  ROT0, "Tad (Fabtek license)", "Toki (US, set 1)", 0 )
-GAME( 1989, tokib, toki, tokib, tokib, tokib, ROT0, "bootleg", "Toki (Datsu bootleg)", 0 )
+GAME( 1989, toki,  0,    toki,  toki,  toki,  ROT0, "TAD Corporation", "Toki (World, set 1)", 0 )
+GAME( 1989, tokia, toki, toki,  toki,  toki,  ROT0, "TAD Corporation", "Toki (World, set 2)", 0 )
+GAME( 1989, juju,  toki, toki,  toki,  toki,  ROT0, "TAD Corporation", "JuJu Densetsu (Japan)", 0 )
+GAME( 1989, tokiu, toki, toki,  toki,  toki,  ROT0, "TAD Corporation (Fabtek license)", "Toki (US, set 1)", 0 )
+GAME( 1990, tokib, toki, tokib, tokib, tokib, ROT0, "bootleg (Datsu)", "Toki (Datsu bootleg)", 0 )

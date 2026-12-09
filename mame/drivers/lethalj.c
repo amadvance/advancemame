@@ -692,9 +692,9 @@ static DRIVER_INIT( cclownz )
 
 /* In MAME 0.287. */
 
-GAME( 1996, lethalj,  0,        lethalj, lethalj,  0,        ROT0,  "The Game Room", "Lethal Justice", 0 )
-GAME( 1997, eggventr, 0,        lethalj, eggventr, 0,        ROT0,  "The Game Room", "Egg Venture (Release 10)", 0 )
-GAME( 1997, eggventr7, eggventr, lethalj, eggventr, 0,        ROT0,  "The Game Room", "Egg Venture (Release 7)", 0 )
+GAME( 1996, lethalj,  0,        lethalj, lethalj,  0,        ROT0,  "The Game Room", "Lethal Justice (Version 2.3)", 0 )
+GAME( 1997, eggventr, 0,        lethalj, eggventr, 0,        ROT0,  "ICE / The Game Room", "Egg Venture (Release 10)", 0 )
+GAME( 1997, eggventr7, eggventr, lethalj, eggventr, 0,        ROT0,  "ICE / The Game Room", "Egg Venture (Release 7)", 0 )
 GAME( 1997, ripribit, 0,        lethalj, ripribit, ripribit, ROT0,  "LAI Games",     "Ripper Ribbit (Version 3.5)", 0 )
 GAME( 1999, cfarm,    0,        lethalj, cfarm,    cfarm,    ROT90, "LAI Games",     "Chicken Farm (Version 2.0)", 0 )
 GAME( 1999, cclownz,  0,        lethalj, cclownz,  cclownz,  ROT0,  "LAI Games",     "Crazzy Clownz (Version 1.0)", 0 )

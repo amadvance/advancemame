@@ -968,7 +968,7 @@ GAME( 1985, galivan2, galivan,  galivan,  galivan,  0, ROT270, "Nichibutsu", "Co
 GAME( 1985, galivan3, galivan,  galivan,  galivan,  0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/11/1985)", 0 )
 GAME( 1986, dangar,   0,        galivan,  dangar,   0, ROT270, "Nichibutsu", "Ufo Robo Dangar (4/09/1987)", 0 )
 GAME( 1986, dangara,  dangar,   galivan,  dangar,   0, ROT270, "Nichibutsu", "Ufo Robo Dangar (12/1/1986)", 0 )
-GAME( 1986, dangarb,  dangar,   galivan,  dangar2,  0, ROT270, "Nichibutsu", "Ufo Robo Dangar (9/26/1986, bootleg set 1)", 0 )
+GAME( 1986, dangarb,  dangar,   galivan,  dangar2,  0, ROT270, "bootleg", "Ufo Robo Dangar (9/26/1986, bootleg set 1)", 0 )
 GAME( 1986, dangarbt, dangar,   galivan,  dangarb,  0, ROT270, "bootleg", "Ufo Robo Dangar (9/26/1986, bootleg set 2)", 0 )
 GAME( 1986, ninjemak, 0,        ninjemak, ninjemak, 0, ROT270, "Nichibutsu", "Ninja Emaki (US)", 0 )
 GAME( 1986, youma,    ninjemak, ninjemak, ninjemak, 0, ROT270, "Nichibutsu", "Youma Ninpou Chou (Japan)", 0 )

@@ -2410,6 +2410,6 @@ GAME( 1992, mkla1,    mk,      mk,       mkla2,   mkyunit,  ROT0, "Midway",   "M
 GAME( 1992, mkla2,    mk,      mk,       mkla2,   mkyunit,  ROT0, "Midway",   "Mortal Kombat (rev 2.0 08/18/92)", 0 )
 GAME( 1992, mkla3,    mk,      mk,       mkla4,   mkyunit,  ROT0, "Midway",   "Mortal Kombat (rev 3.0 08/31/92)", 0 )
 GAME( 1992, mkla4,    mk,      mk,       mkla4,   mkyunit,  ROT0, "Midway",   "Mortal Kombat (rev 4.0 09/28/92)", 0 )
-GAME( 1992, mkyawdim, mk,      mkyawdim, mkla4,   mkyawdim, ROT0, "Midway",   "Mortal Kombat (Yawdim bootleg)", 0 )
+GAME( 1992, mkyawdim, mk,      mkyawdim, mkla4,   mkyawdim, ROT0, "bootleg (Yawdim)",   "Mortal Kombat (Yawdim bootleg, set 1)", 0 )
 GAME( 1992, totcarn,  0,       totcarn,  totcarn, totcarn,  ROT0, "Midway",   "Total Carnage (rev LA1 03/10/92)", 0 )
 GAME( 1992, totcarnp1, totcarn, totcarn,  totcarn, totcarn,  ROT0, "Midway",   "Total Carnage (prototype, proto v 1.0 01/25/92)", 0 )

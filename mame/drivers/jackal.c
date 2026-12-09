@@ -387,7 +387,7 @@ ROM_END
 
 /* Game Drivers */
 
-GAME( 1986, jackal,   0,      jackal, jackal,   0, ROT90, "Konami", "Jackal (World)", GAME_IMPERFECT_COLORS )
-GAME( 1986, topgunr,  jackal, jackal, jackal,   0, ROT90, "Konami", "Top Gunner (US)", GAME_IMPERFECT_COLORS )
-GAME( 1986, jackalj,  jackal, jackal, jackal,   0, ROT90, "Konami", "Tokushu Butai Jackal (Japan)", GAME_IMPERFECT_COLORS )
+GAME( 1986, jackal,   0,      jackal, jackal,   0, ROT90, "Konami", "Jackal (World, 8-way Joystick)", GAME_IMPERFECT_COLORS )
+GAME( 1986, topgunr,  jackal, jackal, jackal,   0, ROT90, "Konami", "Top Gunner (US, 8-way Joystick)", GAME_IMPERFECT_COLORS )
+GAME( 1986, jackalj,  jackal, jackal, jackal,   0, ROT90, "Konami", "Tokushu Butai Jackal (Japan, 8-way Joystick)", GAME_IMPERFECT_COLORS )
 GAME( 1986, topgunbl, jackal, jackal, topgunbl, 0, ROT90, "bootleg", "Top Gunner (bootleg, Rotary Joystick)", GAME_IMPERFECT_COLORS )

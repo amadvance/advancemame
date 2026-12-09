@@ -3139,6 +3139,6 @@ GAME( 1982, krame,    kram,     qix,      kram,     kram3,    ROT0,   "Taito Ame
 GAME( 1982, zookeep,  0,        zookeep,  zookeep,  zookeep,  ROT0,   "Taito America Corporation", "Zoo Keeper (set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1982, zookeep2, zookeep,  zookeep,  zookeep,  zookeep,  ROT0,   "Taito America Corporation", "Zoo Keeper (set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1982, zookeep3, zookeep,  zookeep,  zookeep,  zookeep,  ROT0,   "Taito America Corporation", "Zoo Keeper (set 3)", GAME_SUPPORTS_SAVE )
-GAME( 1982, slither,  0,        slither,  slither,  slither,  ROT270, "Century II",                "Slither (set 1)", GAME_SUPPORTS_SAVE )
-GAME( 1982, slithera, slither,  slither,  slither,  slither,  ROT270, "Century II",                "Slither (set 2)", GAME_SUPPORTS_SAVE )
+GAME( 1982, slither,  0,        slither,  slither,  slither,  ROT270, "Century II (GDI license)",                "Slither (set 1)", GAME_SUPPORTS_SAVE )
+GAME( 1982, slithera, slither,  slither,  slither,  slither,  ROT270, "Century II (GDI license)",                "Slither (set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1984, complexx, 0,        qix,      complexx, 0,        ROT270, "Taito America Corporation", "Complex X", GAME_SUPPORTS_SAVE )

@@ -2457,13 +2457,13 @@ INPUT_PORTS_END
 /* YEAR, NAME,     PARENT,   MACHINE,           INPUT,        INIT,     MONITOR, COMPANY, FULLNAME,             FLAGS */
 /* 1992, ShimDrive */
 GAME( 1992, aircomb,  0,       poly_c140_typeB,   aircombt,     aircombt, ROT0,    "Namco", "Air Combat (AC2, US)",	  GAME_NOT_WORKING ) /* mostly working */
-GAME( 1992, aircombj, aircomb, poly_c140_typeB,   aircombt,     aircombt, ROT0,    "Namco", "Air Combat (Japan)", GAME_NOT_WORKING ) /* mostly working */
+GAME( 1992, aircombj, aircomb, poly_c140_typeB,   aircombt,     aircombt, ROT0,    "Namco", "Air Combat (AC1, Japan)", GAME_NOT_WORKING ) /* mostly working */
 GAME( 1993, cybsled,  0,       poly_c140_typeA,   cybsled,      cybsled,  ROT0,    "Namco", "Cyber Sled (CY2, World)",         GAME_NOT_WORKING ) /* mostly working */
 GAME( 1993, cybsleda, cybsled, poly_c140_typeA,   cybsled,      cybsled,  ROT0,    "Namco", "Cyber Sled (CY1, World?)",         GAME_NOT_WORKING ) /* mostly working */
-GAME( 1991, solvalou, 0,       poly_c140_typeA,   s21default,   solvalou, ROT0,    "Namco", "Solvalou (Japan)",   GAME_NOT_WORKING|GAME_IMPERFECT_GRAPHICS ) /* working and playable */
+GAME( 1991, solvalou, 0,       poly_c140_typeA,   s21default,   solvalou, ROT0,    "Namco", "Solvalou (SV1, Japan)",   GAME_NOT_WORKING|GAME_IMPERFECT_GRAPHICS ) /* working and playable */
 GAME( 1991, starblad, 0,       poly_c140_typeA,   s21default,   starblad, ROT0,    "Namco", "Starblade (ST2, World)",		  GAME_IMPERFECT_GRAPHICS ) /* working and playable */
 GAME( 1991, starbladj, starblad, poly_c140_typeA,   s21default,   starblad, ROT0,    "Namco", "Starblade (ST1, Japan)",		  GAME_IMPERFECT_GRAPHICS ) /* working and playable */
 GAME( 1988, winrun,   0,       winrun_c140_typeA, winrun,       winrun,   ROT0,    "Namco", "Winning Run (World) (89/06/06, Ver.09)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1989, winrungp, 0,       winrun_c140_typeB, winrungp,     winrun,   ROT0,    "Namco", "Winning Run Suzuka Grand Prix (Japan) (89/12/03, Ver.02)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1991, winrun91, 0,       winrun_c140_typeB, winrungp,     winrun,   ROT0,    "Namco", "Winning Run '91 (Japan) (1991/03/05, Main Ver 1.0, Sub Ver 1.0)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1999, driveyes, 0,       poly_c140_typeA,   s21default,   driveyes, ROT0,    "Namco", "Driver's Eyes",      GAME_NOT_WORKING )
+GAME( 1992, driveyes, 0,       poly_c140_typeA,   s21default,   driveyes, ROT0,    "Namco", "Driver's Eyes (Japan) (1992/01/10, Main Ver 2.1, Sub Ver 1.1)",      GAME_NOT_WORKING )

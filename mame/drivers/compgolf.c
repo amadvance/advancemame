@@ -301,5 +301,5 @@ static DRIVER_INIT( compgolf )
 	compgolf_expand_bg();
 }
 
-GAME( 1986, compgolf, 0,		compgolf, compgolf, compgolf, ROT0, "Data East", "Competition Golf Final Round (World?, revision 3)", 0 )
-GAME( 1985, compgolfo, compgolf, compgolf, compgolf, compgolf, ROT0, "Data East", "Competition Golf Final Round (Japan, old version)", 0 )
+GAME( 1986, compgolf, 0,		compgolf, compgolf, compgolf, ROT0, "Data East Corporation", "Competition Golf Final Round (World?, revision 3)", 0 )
+GAME( 1985, compgolfo, compgolf, compgolf, compgolf, compgolf, ROT0, "Data East Corporation", "Competition Golf Final Round (Japan, old version)", 0 )

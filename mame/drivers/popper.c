@@ -328,4 +328,4 @@ ROM_START( popper )
 	ROM_LOAD("p.m4", 0x20, 0x20, CRC(384de5c1) SHA1(892c89a01c11671c5708113b4e4c27b84be37ea6))
 ROM_END
 
-GAME( 1983, popper, 0, popper, popper, 0, ROT90, "Omori", "Popper", 0 )
+GAME( 1983, popper, 0, popper, popper, 0, ROT90, "Omori Electric Co., Ltd.", "Popper", 0 )

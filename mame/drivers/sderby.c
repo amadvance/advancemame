@@ -436,7 +436,7 @@ ROM_START( luckboom )
 	ROM_LOAD( "8.u145", 0x080000, 0x20000, CRC(dc12df50) SHA1(0796d6428dc3a032ea55e06e8e07245a256ed036) )
 ROM_END
 
-GAME( 1996, sderby, 0, sderby, sderby, 0, ROT0, "Playmark", "Super Derby", 0 )
+GAME( 1996, sderby, 0, sderby, sderby, 0, ROT0, "Playmark", "Super Derby (Playmark, v.07.03)", 0 )
 GAME( 1997, croupier, 0, pmroulet, pmroulet, 0, ROT0, "Playmark", "Croupier (Playmark Roulette v.20.05)", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION )
 GAME( 1997, croupiera, croupier, pmroulet, pmroulet, 0, ROT0, "Playmark", "Croupier (Playmark Roulette v.09.04)", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION )
 GAME( 1996, luckboom, 0, luckboom, luckboom, 0, ROT0, "Playmark", "Lucky Boom", 0 )

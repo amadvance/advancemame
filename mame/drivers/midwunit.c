@@ -1211,7 +1211,7 @@ GAME( 1994, umk3r11, umk3,      wunit, mk3,     umk3r11, ROT0, "Midway", "Ultima
 GAME( 1994, umk3r10, umk3,      wunit, mk3,     umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.0)", 0 )
 
 GAME( 1995, wwfmania,0,         wunit, wwfmania,wwfmania,ROT0, "Midway", "WWF: Wrestlemania (rev 1.30 08/10/95)", 0 )
-GAME( 1995, openice, 0,         wunit, openice, openice, ROT0, "Midway", "2 On 2 Open Ice Challenge (rev 1.21)", 0 )
+GAME( 1995, openice, 0,         wunit, openice, openice, ROT0, "Midway", "NHL Open Ice: 2 on 2 Challenge (rev 1.21)", 0 )
 GAME( 1996, nbahangt, 0,         wunit, nbahangt,nbahangt,ROT0, "Midway", "NBA Hangtime (ver L1.3 10/10/96)", 0 )
 GAME( 1996, nbahangtl11, nbahangt,  wunit, nbahangt,nbahangt,ROT0, "Midway", "NBA Hangtime (ver L1.1 4/16/96)", 0 )
 GAME( 1996, nbamht,  nbahangt,  wunit, nbahangt,nbahangt,ROT0, "Midway", "NBA Maximum Hangtime (ver L1.03 06/09/97)", 0 )

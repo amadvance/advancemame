@@ -1701,7 +1701,7 @@ DRIVER_INIT( cclimbr2 )
 
 /* YEAR, NAME,   PARENT,   MACHINE,  INPUT,    INIT,     MONITOR, COMPANY,     FULLNAME, FLAGS */
 GAME( 1987, legion,   0,        legion,   legion,   legion,   ROT270, "Nichibutsu",     "Legion - Spinner-87 (World ver 2.03)",  GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION )
-GAME( 1987, legionjb, legion,   legiono,  legion,   legiono,  ROT270, "Nichibutsu",     "Chouji Meikyuu Legion (Japan ver 1.05, bootleg set 1)",  GAME_IMPERFECT_GRAPHICS ) /* blitter protection removed */
+GAME( 1987, legionjb, legion,   legiono,  legion,   legiono,  ROT270, "bootleg",     "Chouji Meikyuu Legion (Japan ver 1.05, bootleg set 1)",  GAME_IMPERFECT_GRAPHICS ) /* blitter protection removed */
 GAME( 1987, terraf,   0,        terraf,   terraf,   terrafu,  ROT0,   "Nichibutsu",     "Terra Force",  GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION )
 GAME( 1987, terrafb,  terraf,   terraf,   terraf,   terraf,   ROT0,   "bootleg",        "Terra Force (Japan, bootleg set 2)",  GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION )
 GAME( 1987, terrafu,  terraf,   terraf,   terraf,   terrafu,  ROT0,   "Nichibutsu USA", "Terra Force (US)",  GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION )
@@ -1709,7 +1709,7 @@ GAME( 1987, kozure,   0,        kodure,   kodure,   kodure,   ROT0,   "Nichibuts
 GAME( 1988, cclimbr2, 0,        cclimbr2, cclimbr2, cclimbr2, ROT0,   "Nichibutsu",     "Crazy Climber 2 (Japan)", 0)
 GAME( 1988, cclimbr2a, cclimbr2, cclimbr2, cclimbr2, cclimbr2, ROT0,   "Nichibutsu",     "Crazy Climber 2 (Japan, Harder)", 0)
 GAME( 1988, armedf,   0,        armedf,   armedf,   armedf,   ROT270, "Nichibutsu",     "Armed F (Japan)", 0)
-GAME( 1988, armedff,  armedf,   armedf,   armedf,   armedf,   ROT270, "Nichibutsu",     "Armed F (Fillmore license)", 0)
+GAME( 1988, armedff,  armedf,   armedf,   armedf,   armedf,   ROT270, "Nichibutsu (Fillmore license)",     "Armed F (Fillmore license)", 0)
 
 GAME( 1989, skyrobo,  0,       bigfghtr, bigfghtr, armedf, ROT0, "Nichibutsu", "Sky Robo", 0 )
 GAME( 1989, bigfghtr, skyrobo, bigfghtr, bigfghtr, armedf, ROT0, "Nichibutsu", "Tatakae! Big Fighter (Japan)", 0 )

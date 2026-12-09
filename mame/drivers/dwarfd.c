@@ -215,4 +215,4 @@ ROM_START( dwarfd )
 ROM_END
 
 
-GAME( 198?, dwarfd, 0, dwarfd, dwarfd, 0, ROT0, "Electro-Sport", "Dwarfs Den", GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1981, dwarfd, 0, dwarfd, dwarfd, 0, ROT0, "Electro-Sport", "Draw Poker III / Dwarfs Den (Dwarf Gfx)", GAME_NO_SOUND|GAME_NOT_WORKING )

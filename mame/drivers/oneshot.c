@@ -500,6 +500,6 @@ ROM_END
 
 
 
-GAME( 199?, oneshot,  0,        oneshot,  oneshot , 0, ROT0, "<unknown>", "One Shot One Kill", GAME_IMPERFECT_GRAPHICS )
-GAME( 1995, maddonna, 0,        maddonna, maddonna, 0, ROT0, "Tuning",  "Mad Donna (Tuning, set 1)", 0 )
-GAME( 1995, maddonnab, maddonna, maddonna, maddonna, 0, ROT0, "Tuning",  "Mad Donna (Tuning, set 2)", GAME_NOT_WORKING )
+GAME( 1996, oneshot,  0,        oneshot,  oneshot , 0, ROT0, "Promat", "One Shot One Kill", GAME_IMPERFECT_GRAPHICS )
+GAME( 1995, maddonna, 0,        maddonna, maddonna, 0, ROT0, "Promat (Tuning license)",  "Mad Donna (Tuning, set 1)", 0 )
+GAME( 1995, maddonnab, maddonna, maddonna, maddonna, 0, ROT0, "Promat (Tuning license)",  "Mad Donna (Tuning, set 2)", GAME_NOT_WORKING )

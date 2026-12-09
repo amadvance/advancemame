@@ -471,5 +471,5 @@ static DRIVER_INIT( genix )
 
 /* GAME */
 
-GAME( 1994, pirates, 0, pirates, pirates, pirates, 0, "NIX", "Pirates", 0 )
+GAME( 1994, pirates, 0, pirates, pirates, pirates, 0, "NIX", "Pirates (set 1)", 0 )
 GAME( 1994, genix,   0, pirates, pirates, genix,   0, "NIX", "Genix Family", 0 )

@@ -1677,12 +1677,12 @@ GAME( 1980, centiped, 0,        centiped, centtime, 0,        ROT270, "Atari",  
 GAME( 1980, centiped3, centiped, centiped, centiped, 0,        ROT270, "Atari",   "Centipede (revision 3)", 0 )
 GAME( 1980, centiped2, centiped, centiped, centiped, 0,        ROT270, "Atari",   "Centipede (revision 2)", 0 )
 GAME( 1980, centipdb, centiped, centipdb, centiped, 0,        ROT270, "bootleg", "Centipede (bootleg, set 1)", 0 )
-GAME( 1980, caterplr, centiped, caterplr, caterplr, caterplr, ROT270, "bootleg", "Caterpillar (bootleg of Centipede)", 0 )
-GAME( 1980, millpac,  centiped, centipdb, centiped, 0,	      ROT270, "Valadon Automation", "Millpac (bootleg of Centipede)", 0 )
-GAME( 1980, magworm,  centiped, magworm,  magworm,  magworm,  ROT270, "bootleg", "Magic Worm (bootleg of Centipede, set 1)", 0 )
+GAME( 1980, caterplr, centiped, caterplr, caterplr, caterplr, ROT270, "bootleg (Olympia)", "Caterpillar (bootleg of Centipede)", 0 )
+GAME( 1980, millpac,  centiped, centipdb, centiped, 0,	      ROT270, "bootleg? (Valadon Automation)", "Millpac (bootleg of Centipede)", 0 )
+GAME( 1980, magworm,  centiped, magworm,  magworm,  magworm,  ROT270, "bootleg (Sidam)", "Magic Worm (bootleg of Centipede, set 1)", 0 )
 GAME( 1981, mazeinv,  0,        mazeinv,  mazeinv,  0,        ROT270, "Atari",   "Maze Invaders (prototype)", 0 )
 GAME( 1982, milliped, 0,        milliped, milliped, 0,        ROT270, "Atari",   "Millipede", 0 )
 
 GAME( 1980, warlords, 0,        warlords, warlords, 0,        ROT0,   "Atari",   "Warlords", 0 )
 
-GAME( 1985, bullsdrt, 0,        bullsdrt, bullsdrt, bullsdrt, ROT270, "Shinkai Inc. (Magic Eletronics Inc. licence)", "Bulls Eye Darts", GAME_IMPERFECT_COLORS )
+GAME( 1985, bullsdrt, 0,        bullsdrt, bullsdrt, bullsdrt, ROT270, "Shinkai Inc. (Magic Electronics Inc. license)", "Bulls Eye Darts", GAME_IMPERFECT_COLORS )

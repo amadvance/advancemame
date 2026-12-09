@@ -667,5 +667,5 @@ GAME( 1982, pengob,   pengo, pengo, pengo, pengo,    ROT90, "Sega", "Pengo (Worl
 GAME( 1982, pengoj,   pengo, pengo, pengo, 0,        ROT90, "Sega", "Pengo (Japan, not encrypted)", GAME_SUPPORTS_SAVE )
 GAME( 1982, pengoc,   pengo, pengo, pengo, pengo,    ROT90, "Sega", "Pengo (World, 315-5010 type, set 3)", GAME_SUPPORTS_SAVE )
 GAME( 1982, pengojbl, pengo, pengo, pengo, penta,    ROT90, "bootleg", "Pengo (Japan, bootleg)", GAME_SUPPORTS_SAVE )
-GAME( 1982, penta,    pengo, pengo, pengo, penta,    ROT90, "bootleg", "Penta (bootleg)", GAME_SUPPORTS_SAVE )
-GAME( 1983, jrpacmbl, jrpacman, jrpacmbl, jrpacmbl, 0, ROT90, "bootleg", "Jr. Pac-Man (Pengo hardware)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE )
+GAME( 1982, penta,    pengo, pengo, pengo, penta,    ROT90, "bootleg (Grinbee Shouji)", "Penta (bootleg)", GAME_SUPPORTS_SAVE )
+GAME( 1983, jrpacmbl, jrpacman, jrpacmbl, jrpacmbl, 0, ROT90, "bootleg", "Jr. Pac-Man (Pengo hardware, bootleg)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE )

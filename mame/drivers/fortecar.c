@@ -187,5 +187,5 @@ ROM_START( fortecrde )
 ROM_END
 
 
-GAME( 19??, fortecrd, 0, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card (Ver 110, Spanish)",GAME_NO_SOUND|GAME_NOT_WORKING )
-GAME( 19??, fortecrde, fortecrd, fortecar, fortecar, 0, ROT0, "unknown", "Forte Card (Ver 103, English)",GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1994, fortecrd, 0, fortecar, fortecar, 0, ROT0, "Fortex Ltd.", "Forte Card (Ver 110, Spanish)",GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME( 1994, fortecrde, fortecrd, fortecar, fortecar, 0, ROT0, "Fortex Ltd.", "Forte Card (Ver 103, English)",GAME_NO_SOUND|GAME_NOT_WORKING )

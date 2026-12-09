@@ -380,4 +380,4 @@ ROM_END
 
 
 
-GAME( 1979, videopin, 0, videopin, videopin, 0, ROT270, "Atari", "Video Pinball", 0 )
+GAME( 1979, videopin, 0, videopin, videopin, 0, ROT270, "Atari", "Video Pinball (16 PROMs version)", 0 )

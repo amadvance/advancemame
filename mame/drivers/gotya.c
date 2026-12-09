@@ -275,4 +275,4 @@ ROM_START( gotya )
 ROM_END
 
 GAME( 1981, thehand, 0,       gotya, gotya, 0, ROT270, "T.I.C."     , "The Hand", 0 )
-GAME( 1981, gotya,   thehand, gotya, gotya, 0, ROT270, "Game-A-Tron", "Got-Ya (12/24/1981, prototype?)", 0 )
+GAME( 1981, gotya,   thehand, gotya, gotya, 0, ROT270, "T.I.C. (Game-A-Tron license)", "Got-Ya (12/24/1981)", 0 )

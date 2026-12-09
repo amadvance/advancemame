@@ -3107,9 +3107,9 @@ ROM_START( armchmp2o )
 	ROM_LOAD( "pr91042_5.ic91", 0x000000, 0x000100, CRC(e71de4aa) SHA1(d06e5a35ad2127df2d6328cce153073380ee7819) )
 ROM_END
 
-GAME( 1989, bigrun,   0, bigrun,   bigrun,   bigrun,   ROT0,   "Jaleco", "Big Run (11th Rallye version)", GAME_IMPERFECT_GRAPHICS )	/* there's a 13th Rallye version (1991) */
+GAME( 1989, bigrun,   0, bigrun,   bigrun,   bigrun,   ROT0,   "Jaleco", "Big Run (11th Rallye version, Europe?)", GAME_IMPERFECT_GRAPHICS )	/* there's a 13th Rallye version (1991) */
 GAME( 1990, cischeat, 0, cischeat, cischeat, cischeat, ROT0,   "Jaleco", "Cisco Heat",                    GAME_IMPERFECT_GRAPHICS )
-GAME( 1991, f1gpstar, 0, f1gpstar, f1gpstar, f1gpstar, ROT0,   "Jaleco", "Grand Prix Star (ver 4.0)",               GAME_IMPERFECT_GRAPHICS )
+GAME( 1992, f1gpstar, 0, f1gpstar, f1gpstar, f1gpstar, ROT0,   "Jaleco", "Grand Prix Star (ver 4.0)",               GAME_IMPERFECT_GRAPHICS )
 GAME( 1991, f1gpstar2, f1gpstar, f1gpstar, f1gpstar, f1gpstar, ROT0,   "Jaleco", "Grand Prix Star (ver 2.0)",               GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, armchmp2, 0, armchmp2, armchmp2, 0,        ROT270, "Jaleco", "Arm Champs II (ver 2.7)",                 GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* motor test failing at boot */
 GAME( 1992, armchmp2o, armchmp2, armchmp2, armchmp2, 0,        ROT270, "Jaleco", "Arm Champs II (ver 1.7)",                 GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* motor test failing at boot */

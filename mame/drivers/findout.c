@@ -517,9 +517,9 @@ GAME( 1984, gt103aa,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics
 GAME( 1984, gt103ab,  gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, alt questions 2)", GAME_IMPERFECT_SOUND )
 GAME( 1984, gt103asx, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, sex questions)",   GAME_IMPERFECT_SOUND )
 
-GAME( 1986, quiz,     0,      findout, quiz,    0, ROT0, "Italian bootleg",       "Quiz (Revision 2)",                      GAME_IMPERFECT_SOUND )
+GAME( 1986, quiz,     0,      findout, quiz,    0, ROT0, "Elettronolo",       "Quiz (Revision 2)",                      GAME_IMPERFECT_SOUND )
 
-GAME( 1987, findout,  0,      findout, findout, 0, ROT0, "Elettronolo",           "Find Out (Version 4.04)",                GAME_IMPERFECT_SOUND )
+GAME( 1987, findout,  0,      findout, findout, 0, ROT0, "Elettronolo",           "Find Out (Version 4.04, set 1)",                GAME_IMPERFECT_SOUND )
 
 GAME( 1991, quiz211,  0,      findout, quiz,    0, ROT0, "Elettronolo",           "Quiz (Revision 2.11)",                    GAME_IMPERFECT_SOUND )
 

@@ -941,6 +941,6 @@ ROM_END
 
 
 GAME( 1986, kikikai,  0,        kikikai,  kikikai,  0, ROT90, "Taito Corporation", "KiKi KaiKai", 0 )
-GAME( 1986, knightb,  kikikai,  knightb,  knightb,  0, ROT90, "bootleg", "Knight Boy", 0 )
-GAME( 1986, kicknrun, 0,        kicknrun, kicknrun, 0, ROT0,  "Taito Corporation", "Kick and Run", 0 )
-GAME( 1986, mexico86, kicknrun, mexico86, mexico86, 0, ROT0,  "bootleg", "Mexico 86", 0 )
+GAME( 1986, knightb,  kikikai,  knightb,  knightb,  0, ROT90, "bootleg", "Knight Boy (bootleg of KiKi KaiKai, set 1)", 0 )
+GAME( 1986, kicknrun, 0,        kicknrun, kicknrun, 0, ROT0,  "Taito Corporation", "Kick and Run (World)", 0 )
+GAME( 1986, mexico86, kicknrun, mexico86, mexico86, 0, ROT0,  "bootleg", "Mexico 86 (bootleg of Kick and Run, set 1)", 0 )

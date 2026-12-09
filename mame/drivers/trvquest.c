@@ -311,4 +311,4 @@ ROM_START( trvquest )
 ROM_END
 
 
-GAME( 1984, trvquest, 0, trvquest, trvquest, 0, ROT90, "Sunn / Techstar", "Trivia Quest", GAME_NOT_WORKING )
+GAME( 1984, trvquest, 0, trvquest, trvquest, 0, ROT90, "Techstar / Sunn", "Trivia Quest", GAME_NOT_WORKING )

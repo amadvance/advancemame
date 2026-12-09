@@ -459,7 +459,7 @@ static DRIVER_INIT( cabaret )
 
 
 
-GAME( 1993, iqblock, 0, iqblock, iqblock, iqblock, ROT0, "IGS", "IQ-Block", 0 )
-GAME( 1993, grndtour, 0, iqblock, iqblock, grndtour, ROT0, "IGS", "Grand Tour", 0 )
+GAME( 1993, iqblock, 0, iqblock, iqblock, iqblock, ROT0, "IGS", "IQ-Block (V100U)", 0 )
+GAME( 1993, grndtour, 0, iqblock, iqblock, grndtour, ROT0, "IGS", "Grand Tour (V100U)", 0 )
 
-GAME( 19??, cabaret, 0, cabaret, iqblock, cabaret, ROT0, "IGS", "Cabaret", GAME_NOT_WORKING | GAME_NO_SOUND )
+GAME( 1992, cabaret, 0, cabaret, iqblock, cabaret, ROT0, "AMT Co. Ltd.", "Cabaret Show", GAME_NOT_WORKING | GAME_NO_SOUND )

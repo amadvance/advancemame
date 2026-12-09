@@ -2089,7 +2089,7 @@ static DRIVER_INIT( digdug2 )
 
 /* 2x6809, static tilemap, 2bpp sprites (Super Pacman type) */
 GAME( 1982, superpac, 0,        superpac, superpac, 56_56,    ROT90, "Namco", "Super Pac-Man", 0 )
-GAME( 1982, superpacm, superpac, superpac, superpac, 56_56,    ROT90, "[Namco] (Bally Midway license)", "Super Pac-Man (Midway)", 0 )
+GAME( 1982, superpacm, superpac, superpac, superpac, 56_56,    ROT90, "Namco (Bally Midway license)", "Super Pac-Man (Midway)", 0 )
 GAME( 1983, pacnpal,  0,        superpac, pacnpal,  56out_PP, ROT90, "Namco", "Pac & Pal", 0 )
 GAME( 1983, pacnpal2, pacnpal,  superpac, pacnpal,  56out_PP, ROT90, "Namco", "Pac & Pal (older)", 0 )
 GAME( 1983, pacnchmp, pacnpal,  superpac, pacnpal,  56out_PP, ROT90, "Namco", "Pac-Man & Chomp Chomp", 0 )

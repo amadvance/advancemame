@@ -472,7 +472,7 @@ static DRIVER_INIT( funkyjet )
 	deco74_decrypt(REGION_GFX1);
 }
 
-GAME( 1992, funkyjet, 0,        funkyjet, funkyjet, funkyjet, ROT0, "[Data East] (Mitchell license)", "Funky Jet (World, rev 1)", 0 )
-GAME( 1992, funkyjeta, funkyjet, funkyjet, funkyjet, funkyjet, ROT0, "[Data East] (Mitchell license)", "Funky Jet (World)", 0 )
-GAME( 1992, funkyjetj, funkyjet, funkyjet, funkyjej, funkyjet, ROT0, "Data East Corporation", "Funky Jet (Japan, rev 2)", 0 )
-GAME( 1995, sotsugyo, 0,        funkyjet, sotsugyo, funkyjet, ROT0, "Mitchell (Atlus license)", "Sotsugyo Shousho", 0 )
+GAME( 1992, funkyjet, 0,        funkyjet, funkyjet, funkyjet, ROT0, "Mitchell", "Funky Jet (World, rev 1)", 0 )
+GAME( 1992, funkyjeta, funkyjet, funkyjet, funkyjet, funkyjet, ROT0, "Mitchell", "Funky Jet (World)", 0 )
+GAME( 1992, funkyjetj, funkyjet, funkyjet, funkyjej, funkyjet, ROT0, "Mitchell (Data East Corporation license)", "Funky Jet (Japan, rev 2)", 0 )
+GAME( 1995, sotsugyo, 0,        funkyjet, sotsugyo, funkyjet, ROT0, "Mitchell (Atlus license)", "Sotsugyo Shousho (Japan)", 0 )

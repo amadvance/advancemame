@@ -590,6 +590,6 @@ static DRIVER_INIT(robowrb){
 }
 
 
-GAME( 1984, appoooh, 0, appoooh, appoooh, 0, ROT0, "[Sanritsu] Sega", "Appoooh", 0 )
-GAME( 1986, robowres, 0, 				robowres, robowres, robowres,	ROT0, "Sega", "Robo Wres 2001", 0 )
+GAME( 1984, appoooh, 0, appoooh, appoooh, 0, ROT0, "Sanritsu / Sega", "Appoooh", 0 )
+GAME( 1986, robowres, 0, 				robowres, robowres, robowres,	ROT0, "Sanritsu / Sega", "Robo Wres 2001", 0 )
 GAME( 1986, robowresb, robowres, robowres, robowres, robowrb,  ROT0, "bootleg", "Robo Wres 2001 (bootleg)", 0 )

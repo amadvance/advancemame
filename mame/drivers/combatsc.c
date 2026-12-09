@@ -934,4 +934,4 @@ GAME( 1988, combatsc, 0,        combasc,  combasc,  combasc,  ROT0, "Konami", "C
 GAME( 1987, combatsct, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (trackball)", 0 )
 GAME( 1987, combatscj, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Combat School (Japan trackball)", 0 )
 GAME( 1987, bootcamp, combatsc, combasc,  combasct, combasct, ROT0, "Konami", "Boot Camp (set 1)", 0 )
-GAME( 1988, combatscb, combatsc, combascb, combascb, combascb, ROT0, "bootleg", "Combat School (bootleg)", GAME_IMPERFECT_COLORS )
+GAME( 1988, combatscb, combatsc, combascb, combascb, combascb, ROT0, "bootleg (Datsu)", "Combat School (bootleg)", GAME_IMPERFECT_COLORS )

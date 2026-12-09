@@ -976,5 +976,5 @@ ROM_END
 
 /* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR  COMPANY  FULLNAME */
 GAME( 1988, topland,  0,        airsys,   topland,  0,        ROT0,    "Taito Corporation Japan", "Top Landing (World)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1990, ainferno, 0,        airsys,   ainferno, 0,        ROT0,    "Taito America Corporation", "Air Inferno (World)", GAME_NOT_WORKING )
+GAME( 1990, ainferno, 0,        airsys,   ainferno, 0,        ROT0,    "Taito Corporation Japan", "Air Inferno (World)", GAME_NOT_WORKING )
 GAME( 1990, ainfernou, ainferno, airsys,   ainferno, 0,        ROT0,    "Taito America Corporation", "Air Inferno (US)", GAME_NOT_WORKING )

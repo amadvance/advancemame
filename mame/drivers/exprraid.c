@@ -592,8 +592,8 @@ static DRIVER_INIT( wexpresc )
 }
 
 
-GAME( 1986, exprraid, 0,        exprraid, exprraid, exprraid, ROT0, "Data East USA", "Express Raider (World, Rev 4)", 0 )
+GAME( 1986, exprraid, 0,        exprraid, exprraid, exprraid, ROT0, "Data East Corporation", "Express Raider (World, Rev 4)", 0 )
 GAME( 1986, exprraidu, exprraid, exprraid, exprraid, exprraid, ROT0, "Data East USA", "Express Raider (US, rev 5)", 0 )
-GAME( 1986, wexpressb1, exprraid, exprraid, exprraid, wexpress, ROT0, "Data East Corporation", "Western Express (bootleg set 1)", 0 )
+GAME( 1986, wexpressb1, exprraid, exprraid, exprraid, wexpress, ROT0, "bootleg", "Western Express (bootleg set 1)", 0 )
 GAME( 1986, wexpressb2, exprraid, exprraid, exprraid, wexpresb, ROT0, "bootleg", "Western Express (bootleg set 2)", 0 )
 GAME( 1986, wexpressb3, exprraid, exprraid, exprraid, wexpresc, ROT0, "bootleg", "Western Express (bootleg set 3)", 0 )

@@ -304,5 +304,5 @@ ROM_START( combh )
 ROM_END
 
 
-GAME( 1984, bankp, 0, bankp, bankp, 0, ROT0, "[Sanritsu] Sega", "Bank Panic", 0 )
+GAME( 1984, bankp, 0, bankp, bankp, 0, ROT0, "Sanritsu / Sega", "Bank Panic", 0 )
 GAME( 1987, combh, 0, bankp, combh, 0, ROT270, "Sanritsu / Sega", "Combat Hawk", 0 )

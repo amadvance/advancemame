@@ -1285,7 +1285,7 @@ ROM_START( fantzn2 )
 	ROM_LOAD( "317-0057.key",  0x0000, 0x2000, CRC(ee43d0f0) SHA1(72cb75a4d8352fe372db12046a59ea044360d5c3) )
 ROM_END
 
-GAME( 1985, hangonjr, 0,        segae_16_16, hangonjr, hangonjr, ROT0,  "Sega", "Hang-On Jr.", 0 )
+GAME( 1985, hangonjr, 0,        segae_16_16, hangonjr, hangonjr, ROT0,  "Sega", "Hang-On Jr. (Rev. B)", 0 )
 GAME( 1986, slapshtr, 0,        segae_8_8,   slapshtr, 0,        ROT0,  "Sega", "Slap Shooter", 0 ) /* 1986 date from flyer */
 GAME( 1986, transfrm, 0,        segae_8_8,   transfrm, 0,        ROT0,  "Sega", "Transformer", 0 )
 GAME( 1986, astrofl,  transfrm, segae_8_8,   transfrm, astrofl,  ROT0,  "Sega", "Astro Flash (Japan)", GAME_IMPERFECT_GRAPHICS )

@@ -11132,8 +11132,8 @@ GAME( 1993, ddtodr1,  ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons 
 GAME( 1993, ddtodu,   ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (USA 940125)", 0 )
 GAME( 1993, ddtodur1, ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (USA 940113)", 0 )
 GAME( 1993, ddtodj,   ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Japan 940412)", 0 )
-GAME( 1993, ddtodjr1, ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Japan 940113)", 0 )
-GAME( 1993, ddtodjr2, ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Japan 940125)", 0 )
+GAME( 1993, ddtodjr1, ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Japan 940125)", 0 )
+GAME( 1993, ddtodjr2, ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Japan 940113)", 0 )
 GAME( 1993, ddtoda,   ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Asia 940412)", 0 )
 GAME( 1993, ddtodar1, ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Asia 940113)", 0 )
 GAME( 1993, ddtodh,   ddtod,   cps2, ddtod,   cps2, ROT0,   "Capcom", "Dungeons & Dragons: Tower of Doom (Hispanic 940412)", 0 )
@@ -11372,7 +11372,7 @@ GAME( 2000, mpangu,   mpang,   cps2, ssf2,    cps2, ROT0,   "Mitchell (Capcom li
 GAME( 2000, mpangj,   mpang,   cps2, ssf2,    cps2, ROT0,   "Mitchell (Capcom license)", "Mighty! Pang (Japan 001011)", 0 )
 GAME( 2000, mpanga,   mpang,   cps2, ssf2,    cps2, ROT0,   "Mitchell (Capcom license)", "Mighty! Pang (Asia 001010)", 0 )
 GAME( 2001, pzloop2,  0,       cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Europe 010302)", 0 )
-GAME( 2001, pzloop2j, pzloop2, cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010205)", 0 )
+GAME( 2001, pzloop2j, pzloop2, cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010226)", 0 )
 GAME( 2001, pzloop2jr1,pzloop2,cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010205)", 0 )
 /* GAME( 2001, pzloop2jp,pzloop2, cps2m,puzloop2,puzloop2,ROT0,"Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010201 Publicity)", 0 ) // Missing support for dead boards */
 GAME( 2001, choko,    0,       cps2, cps2,    cps2, ROT0,   "Mitchell (Capcom license)", "Janpai Puzzle Choukou (Japan 010820)", 0 )
@@ -11383,7 +11383,7 @@ GAME( 2001, choko,    0,       cps2, cps2,    cps2, ROT0,   "Mitchell (Capcom li
 GAME( 2000, dimahoo,  0,       cps2, sgemf,   cps2, ROT270, "Eighting / Raizing (Capcom license)", "Dimahoo (Europe 000121)", 0 )
 GAME( 2000, dimahoou, dimahoo, cps2, sgemf,   cps2, ROT270, "Eighting / Raizing (Capcom license)", "Dimahoo (USA 000121)", 0 )
 GAME( 2000, gmahou,   dimahoo, cps2, sgemf,   cps2, ROT270, "Eighting / Raizing (Capcom license)", "Great Mahou Daisakusen (Japan 000121)", 0 )
-GAME( 2000, 1944,     0,       cps2, 19xx,    cps2, ROT0,   "Eighting / Raizing (Capcom license)", "1944: The Loop Master (USA 000620)", 0 )
+GAME( 2000, 1944,     0,       cps2, 19xx,    cps2, ROT0,   "Eighting / Raizing (Capcom license)", "1944: The Loop Master (Europe 000620)", 0 )
 GAME( 2000, 1944j,    1944,    cps2, 19xx,    cps2, ROT0,   "Eighting / Raizing (Capcom license)", "1944: The Loop Master (Japan 000620)", 0 )
 GAME( 2000, 1944u,    1944,    cps2, 19xx,    cps2, ROT0,   "Eighting / Raizing (Capcom license)", "1944: The Loop Master (USA 000620)", 0 )
 

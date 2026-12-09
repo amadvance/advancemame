@@ -627,8 +627,8 @@ ROM_START( moonwarp )
 	ROM_LOAD( "prom.6e",    0x0000, 0x0020, CRC(56bffba3) SHA1(c8e24f6361c50bcb4c9d3f39cdaf4172c2a2b318) )
 ROM_END
 
-GAME( 1980, berzerk,  0,       berzerk, berzerk, 0, ROT0, "Stern", "Berzerk (revision RC31A)", 0 )
-GAME( 1980, berzerka, berzerk, berzerk, berzerk, 0, ROT0, "Stern", "Berzerk (revision RC31)", 0 )
-GAME( 1980, berzerkb, berzerk, berzerk, berzerk, 0, ROT0, "Stern", "Berzerk (revision RC28)", 0 )
-GAME( 1982, frenzy,   0,       frenzy,  frenzy,  0, ROT0, "Stern", "Frenzy", 0 )
+GAME( 1980, berzerk,  0,       berzerk, berzerk, 0, ROT0, "Stern Electronics", "Berzerk (revision RC31A)", 0 )
+GAME( 1980, berzerka, berzerk, berzerk, berzerk, 0, ROT0, "Stern Electronics", "Berzerk (revision RC31)", 0 )
+GAME( 1980, berzerkb, berzerk, berzerk, berzerk, 0, ROT0, "Stern Electronics", "Berzerk (revision RC28)", 0 )
+GAME( 1982, frenzy,   0,       frenzy,  frenzy,  0, ROT0, "Stern Electronics", "Frenzy (revision RA1)", 0 )
 GAME( 1981, moonwarp, 0, moonwarp, moonwarp, moonwarp, ROT0, "Stern Electronics", "Moon War (prototype on Frenzy hardware)", GAME_IMPERFECT_SOUND )

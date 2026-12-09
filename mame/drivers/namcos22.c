@@ -3729,7 +3729,7 @@ GAME( 1994, cybrcomm,   0,        namcos22,  cybrcomm, cybrcomm,  ROT0, "Namco",
 GAME( 1995, raverace,   0,        namcos22,  raverace, raverace,  ROT0, "Namco", "Rave Racer (World, RV2 Ver.B)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1995, raveracej,  raverace, namcos22,  raverace, raverace,  ROT0, "Namco", "Rave Racer (Japan, RV1 Ver.B)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1995, raveraceja, raverace, namcos22,  raverace, raverace,  ROT0, "Namco", "Rave Racer (Japan, RV1)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1994, acedrive,   0,        namcos22,  acedrive, acedrive,  ROT0, "Namco", "Ace Driver (World, AD2)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1994, acedrive,   0,        namcos22,  acedrive, acedrive,  ROT0, "Namco", "Ace Driver: Racing Evolution (World, AD2)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, victlap,    0,        namcos22,  acedrive, victlap,   ROT0, "Namco", "Ace Driver: Victory Lap (World, ADV2 Ver.B)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, victlapa,   victlap,  namcos22,  acedrive, victlap,   ROT0, "Namco", "Ace Driver: Victory Lap (World, ADV2)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, victlapj,   victlap,  namcos22,  acedrive, victlap,   ROT0, "Namco", "Ace Driver: Victory Lap (Japan, ADV1 Ver.C)", GAME_IMPERFECT_GRAPHICS )

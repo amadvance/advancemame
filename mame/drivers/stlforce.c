@@ -501,5 +501,5 @@ DRIVER_INIT(twinbrat)
 
 GAME( 1994, stlforce, 0, stlforce, stlforce, stlforce, ROT0, "Electronic Devices Italy / Ecogames S.L. Spain", "Steel Force", 0 )
 GAME( 1995, mortalr, 0, mortalr, stlforce, mortalr, ROT0, "New Dream Games", "Mortal Race", 0 )
-GAME( 1995, twinbrat, 0, twinbrat, stlforce, twinbrat, ROT0, "Elettronica Video-Games S.R.L.", "Twin Brats (set 1)", 0 )
-GAME( 1995, twinbratb, twinbrat, twinbrat, stlforce, twinbrat, ROT0, "Elettronica Video-Games S.R.L.", "Twin Brats (set 3)", 0 )
+GAME( 1995, twinbrat, 0, twinbrat, stlforce, twinbrat, ROT0, "Elettronica Video-Games", "Twin Brats (set 1)", 0 )
+GAME( 1995, twinbratb, twinbrat, twinbrat, stlforce, twinbrat, ROT0, "Elettronica Video-Games", "Twin Brats (set 3)", 0 )

@@ -196,4 +196,4 @@ static DRIVER_INIT( avalnche )
 
 
 GAME( 1978, avalnche, 0,        avalnche, avalnche, avalnche, ROT0, "Atari", "Avalanche", 0 )
-GAME( 1978, cascade,  avalnche, avalnche, cascade,  avalnche, ROT0, "Sidam", "Cascade", 0 )
+GAME( 1978, cascade,  avalnche, avalnche, cascade,  avalnche, ROT0, "bootleg? (Sidam)", "Cascade", 0 )
