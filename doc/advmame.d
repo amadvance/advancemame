@@ -2360,14 +2360,30 @@ Configuration
 
 	:misc_quiet yes | no
 
-    misc_timetorun
-	Run for the given number of emulated seconds without throttling.
-	Disables the `sync_startuptime` speedup so audio can play from startup.
+    misc_bench_emu
+	Run for the given number of emulated seconds without throttling,
+	video output, blit effects or audio playback.
+	The game renders its frames and generates the nominal number of samples
+	per frame, rounded to the nearest integer.
 	At exit, print the emulation speed as a percentage and the elapsed
 	wall-clock time.
-	Useful for benchmarking.
+	A value of 0 disables this mode (default).
+	Use `-bench_emu SECONDS` on the command line.
 
-	:misc_timetorun SECONDS
+	:misc_bench_emu SECONDS
+
+    misc_bench_video
+	Run for the given number of emulated seconds without throttling
+	and include video output and configured blit effects in the measurement.
+	The game generates sound samples as in `misc_bench_emu`, with playback
+	disabled. Disable the `sync_startuptime` speedup.
+	At exit, print the emulation speed and elapsed time as with
+	`misc_bench_emu`. A value of 0 disables this mode (default).
+	If both modes have a positive duration, `misc_bench_emu` takes
+	precedence.
+	Use `-bench_video SECONDS` on the command line.
+
+	:misc_bench_video SECONDS
 
   Support Files Configuration Options
 	The AdvanceMAME emulator can use also some support files:

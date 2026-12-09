@@ -938,9 +938,10 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 		options.jit = 0;
 #endif
 	options.gui_host = 1; /* this prevents text mode messages that may stop the execution */
-	options.skip_disclaimer = context->global.config.quiet_flag;
-	options.skip_gameinfo = context->global.config.quiet_flag;
-	options.skip_warnings = context->global.config.quiet_flag;
+	/* Startup prompts need a visible display. */
+	options.skip_disclaimer = context->global.config.quiet_flag || context->video.config.bench_emu_flag;
+	options.skip_gameinfo = options.skip_disclaimer;
+	options.skip_warnings = options.skip_disclaimer;
 	options.samplerate = advance->samplerate;
 	options.use_samples = advance->samples_flag;
 	options.brightness = advance->brightness;
@@ -3155,8 +3156,20 @@ int osd_menu(unsigned menu, int selected)
  */
 static unsigned glue_sound_sample(void)
 {
-	int samples = GLUE.sound_step - GLUE.sound_latency;
+	int samples;
 	int limit;
+
+	if (CONTEXT.video.config.measure_time) {
+		double fps = CONTEXT.video.config.fps_fixed;
+
+		if (!fps)
+			fps = Machine->refresh_rate;
+
+		GLUE.sound_last_count = Machine->sample_rate / (fps * GLUE.sound_speed) + 0.5;
+		return GLUE.sound_last_count;
+	}
+
+	samples = GLUE.sound_step - GLUE.sound_latency;
 
 	/* Correction for a generic sound buffer underflow. */
 	/* Generally happen that the DMA buffer underflow reporting */
@@ -3220,7 +3233,7 @@ void osd_update_video_and_audio(mame_display* display)
 	}
 
 	/* update the palette */
-	if ((display->changed_flags & GAME_PALETTE_CHANGED) != 0) {
+	if (!CONTEXT.video.config.bench_emu_flag && (display->changed_flags & GAME_PALETTE_CHANGED) != 0) {
 		osd2_palette(display->game_palette_dirty, display->game_palette, display->game_palette_entries);
 	}
 
@@ -3246,7 +3259,7 @@ void osd_update_video_and_audio(mame_display* display)
 			GLUE.sound_current_count = 0;
 		} else {
 			/* if no sound generated use the silence buffer */
-			sample_count = glue_sound_sample();
+			sample_count = CONTEXT.video.config.measure_time ? GLUE.sound_last_count : glue_sound_sample();
 			if (sample_count > GLUE.sound_silence_count) {
 				log_std(("ERROR:glue: silence underflow! %d %d\n", sample_count, GLUE.sound_silence_count));
 				sample_count = GLUE.sound_silence_count;
@@ -3343,6 +3356,8 @@ int osd_start_audio_stream(int stereo)
 		memset(GLUE.sound_silence_buffer, 0, 2 * GLUE.sound_silence_count);
 	}
 
+	if (CONTEXT.video.config.measure_time)
+		return glue_sound_sample();
 	return GLUE.sound_step;
 }
 

@@ -2,6 +2,7 @@
 # Profile AdvanceMAME from the repository root.
 # Usage: sh makeperf.sh [AdvanceMAME options] GAME
 # Example: sh makeperf.sh -playback evilngt-perf.inp evilngt
+# Defaults to -bench_emu 60. Pass -bench_video SECONDS to include video effects.
 #
 # Each run goes into profiles/GAME/YYYYMMDDHHMMSS-COMMITID[-dirty].
 # Set PERFADV_DIR to use a different archive directory. The -dirty suffix
@@ -21,6 +22,7 @@ game=
 playback=
 inp_dir=$advance_dir/inp
 option=
+benchmark=
 for arg do
 	if [ -n "$option" ]; then
 		case $option in
@@ -36,7 +38,11 @@ for arg do
 			option=${arg#-}
 			option=${option#-}
 			;;
-		-record|--record|-output|--output|-timetorun|--timetorun|-*_*|--*_*)
+		-bench_emu|--bench_emu|-misc_bench_emu|--misc_bench_emu|-bench_video|--bench_video|-misc_bench_video|--misc_bench_video)
+			benchmark=yes
+			option=skip
+			;;
+		-record|--record|-output|--output|-*_*|--*_*)
 			case $arg in
 				-no*|--no*|-misc_jit|--misc_jit|-misc_smp|--misc_smp) ;;
 				*) option=skip ;;
@@ -99,7 +105,10 @@ if [ -f "$playback_path" ] && [ -r "$playback_path" ]; then
 	# The last -playback option wins. Use the copy so the hash describes the input read by the emulator.
 	set -- "$@" -playback "$archived_playback"
 fi
-set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-graph dwarf -- "$run_dir/advmame" -display_magnify 1 -output window -timetorun 60 "$@"
+if [ -z "$benchmark" ]; then
+	set -- -bench_emu 60 "$@"
+fi
+set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-graph dwarf -- "$run_dir/advmame" -display_magnify 1 -output window "$@"
 {
 	printf 'commit: %s\nworking directory: %s\nconfig: %s\n' "$commit" "$PWD" "$config"
 	printf 'command:'

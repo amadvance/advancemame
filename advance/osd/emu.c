@@ -236,6 +236,8 @@ static void help(void)
 	target_out("%slistbare       output the rom XML file removing info not required by frontends\n", slash);
 	target_out("%srecord FILE    record an .inp file\n", slash);
 	target_out("%splayback FILE  play an .inp file\n", slash);
+	target_out("%sbench_emu SECONDS    benchmark without video or audio output\n", slash);
+	target_out("%sbench_video SECONDS  benchmark with video effects and no audio output\n", slash);
 	target_out("%sversion        print the version\n", slash);
 	target_out("\n");
 #ifdef MESS
@@ -548,6 +550,7 @@ static adv_conf_conv STANDARD[] = {
 #ifdef MESS
 	{ "*", "dir_crc", "*", "", "", "", 0 }, /* ignore */
 #endif
+	{ "*", "misc_timetorun", "*", "%s", "misc_bench_video", "%s", 0 }, /* rename */
 };
 
 static void error_callback(void* context, enum conf_callback_error error, const char* file, const char* tag, const char* valid, const char* desc, ...)

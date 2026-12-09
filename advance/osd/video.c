@@ -325,8 +325,8 @@ static void video_command(struct advance_video_context* context, struct advance_
 	hardware_simulate_input_idle(SIMULATE_EVENT, SCRIPT_TIME_UNIT / context->state.game_fps);
 	hardware_simulate_input_idle(SIMULATE_KEY, SCRIPT_TIME_UNIT / context->state.game_fps);
 
-	if (context->state.measure_flag) {
-		if (context->state.measure_stop == 0) {
+	if (context->state.measure_flag || context->config.bench_emu_flag) {
+		if (context->state.measure_flag && context->state.measure_stop == 0) {
 			double emulated = mame_emulated_time() - context->state.measure_emu_start;
 
 			/* Pause can still update the display while the emulated clock is stopped. */
@@ -577,14 +577,12 @@ static void video_frame_stop(struct advance_video_context* context)
 
 static void video_frame_update_now(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, struct advance_safequit_context* safequit_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
 {
-	/* Do a yield immediatly before the time syncronization. */
-	/* If a schedule will be done, it's better to have it now when */
-	/* we need to wait the syncronization point. Obviously it may happen */
-	/* to lose the precise time, but it will happen anyway if the system is busy. */
-	target_yield();
-
-	/* the frame syncronization is out of the time estimation */
-	advance_video_sync(context, sound_context, estimate_context, skip_flag);
+	if (!context->config.measure_time) {
+		/* Yield before waiting for the frame synchronization point. */
+		target_yield();
+		/* the frame syncronization is out of the time estimation */
+		advance_video_sync(context, sound_context, estimate_context, skip_flag);
+	}
 
 	/* clear stale video pages here because SDL rendering must stay on the video thread */
 	if (!skip_flag && !context->state.debugger_flag && !context->state.blit_pipeline_flag)
@@ -730,6 +728,9 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 	context->state.thread_state_input = input;
 	context->state.thread_state_skip_flag = skip_flag;
 
+	if (context->config.measure_time && !advance_record_sound_is_active(&CONTEXT.record))
+		sample_count = 0;
+
 	if (sample_count > context->state.thread_state_sample_max) {
 		log_std(("advance:thread: realloc sample buffer %d samples -> %d samples, %d bytes\n", context->state.thread_state_sample_max, 2 * sample_count, sound_context->state.input_bytes_per_sample * 2 * sample_count));
 		context->state.thread_state_sample_max = 2 * sample_count;
@@ -737,7 +738,8 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 		assert(context->state.thread_state_sample_buffer);
 	}
 
-	memcpy(context->state.thread_state_sample_buffer, sample_buffer, sample_count * sound_context->state.input_bytes_per_sample);
+	if (sample_count)
+		memcpy(context->state.thread_state_sample_buffer, sample_buffer, sample_count * sound_context->state.input_bytes_per_sample);
 	context->state.thread_state_sample_count = sample_count;
 	context->state.thread_state_sample_recount = sample_recount;
 
@@ -1592,7 +1594,8 @@ void osd2_debugger_focus(int debugger_has_focus)
 
 	context->state.debugger_flag = debugger_has_focus;
 
-	advance_video_invalidate_screen(context);
+	if (!context->config.bench_emu_flag)
+		advance_video_invalidate_screen(context);
 }
 
 int osd_skip_this_frame(void)
@@ -1631,13 +1634,8 @@ static int int_compare(const void* void_a, const void* void_b)
  */
 #define AUDIOVIDEO_MEDIAN_DISTRIBUTE_COUNT 16
 
-int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
+static int video_audio_adjust(struct advance_video_context* context, unsigned sample_count, int* sample_recount_out)
 {
-	struct advance_video_context* context = &CONTEXT.video;
-
-	/* save the values of the previous skip frame */
-	int skip_flag = context->state.skip_flag;
-
 	/* current error of video/sound syncronization */
 	int latency_diff;
 
@@ -1648,7 +1646,7 @@ int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, co
 	int sample_limit;
 	int latency_limit;
 
-	adv_bool normal_speed = video_is_normal_speed(&CONTEXT.video);
+	adv_bool normal_speed = video_is_normal_speed(context);
 
 	/* store the current audio video syncronization error measured in sound samples */
 	context->state.av_sync_map[context->state.av_sync_mac] = __atomic_load_n(&context->state.latency_diff, __ATOMIC_SEQ_CST);
@@ -1748,6 +1746,28 @@ int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, co
 		sample_recount = sample_count;
 		latency_diff = 0;
 	}
+
+	*sample_recount_out = sample_recount;
+	return latency_diff;
+}
+
+int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
+{
+	struct advance_video_context* context = &CONTEXT.video;
+	int skip_flag = context->state.skip_flag;
+	int latency_diff = 0;
+	int sample_recount = sample_count;
+
+	/* Keep emulation and input running while bypassing output and its synchronization. */
+	if (context->config.bench_emu_flag) {
+		video_command(context, &CONTEXT.estimate, &CONTEXT.safequit, &CONTEXT.ui, CONTEXT.cfg, led, input, skip_flag, knocker);
+		advance_input_update(&CONTEXT.input, &CONTEXT.safequit, context->state.pause_flag);
+		advance_video_frame(context, &CONTEXT.record, &CONTEXT.ui, game, debug, debug_palette, debug_palette_size, skip_flag);
+		return 0;
+	}
+
+	if (!context->config.measure_time)
+		latency_diff = video_audio_adjust(context, sample_count, &sample_recount);
 
 	/* update the global info */
 	video_command(&CONTEXT.video, &CONTEXT.estimate, &CONTEXT.safequit, &CONTEXT.ui, CONTEXT.cfg, led, input, skip_flag, knocker);
@@ -1921,7 +1941,8 @@ adv_error advance_video_init(struct advance_video_context* context, adv_conf* cf
 	conf_bool_register_default(cfg_context, "debug_crash", 0);
 	conf_bool_register_default(cfg_context, "debug_rawsound", 0);
 	conf_string_register_default(cfg_context, "sync_startuptime", "auto");
-	conf_int_register_limit_default(cfg_context, "misc_timetorun", 0, 3600, 0);
+	conf_int_register_limit_default(cfg_context, "misc_bench_emu", 0, 3600, 0);
+	conf_int_register_limit_default(cfg_context, "misc_bench_video", 0, 3600, 0);
 	conf_string_register_default(cfg_context, "display_mode", "auto");
 	conf_int_register_enum_default(cfg_context, "display_color", conf_enum(OPTION_INDEX), 0);
 	conf_bool_register_default(cfg_context, "display_restore", 1);
@@ -2032,9 +2053,14 @@ adv_error advance_video_config_load(struct advance_video_context* context, adv_c
 	context->config.magnify_size = conf_int_get_default(cfg_context, "display_magnifysize");
 	context->config.adjust = conf_int_get_default(cfg_context, "display_adjust");
 
+	context->config.measure_time = conf_int_get_default(cfg_context, "misc_bench_emu");
+	context->config.bench_emu_flag = context->config.measure_time != 0;
+	if (!context->config.bench_emu_flag)
+		context->config.measure_time = conf_int_get_default(cfg_context, "misc_bench_video");
+
 #ifndef __MSDOS__
 	s = conf_string_get_default(cfg_context, "vector_aux_renderer");
-	if (strcmp(s, "dvg") == 0) {
+	if (!context->config.bench_emu_flag && strcmp(s, "dvg") == 0) {
 		vector_dual_display = conf_bool_get_default(cfg_context, "vector_aux_renderer_dual_display");
 		s = conf_string_get_default(cfg_context, "vector_aux_renderer_port");
 		dvg_init(s, vector_dual_display);
@@ -2145,8 +2171,7 @@ adv_error advance_video_config_load(struct advance_video_context* context, adv_c
 			return -1;
 		}
 	}
-	context->config.measure_time = conf_int_get_default(cfg_context, "misc_timetorun");
-	/* the measurement already runs unthrottled, and fast startup would mute its audio */
+	/* the benchmark already runs unthrottled */
 	context->config.fastest_time = context->config.measure_time ? 0 : d;
 	context->config.crash_flag = conf_bool_get_default(cfg_context, "debug_crash");
 	context->config.rawsound_flag = conf_bool_get_default(cfg_context, "debug_rawsound");
