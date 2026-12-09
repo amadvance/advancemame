@@ -60088,21 +60088,6 @@
 :gepoker:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :gepoker:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Poker (Version 50.08 IAM) ]
-:gepoker1:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:gepoker1:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Poker (Version 50.02 ICB set 2) ]
 :gepoker2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
 :gepoker2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
@@ -202662,7 +202647,6 @@
 ; { Reason 11 } ; gauntl12  [ Gauntlet Legends (version 1.2) ]
 ; { Reason 11 } ; gauntleg  [ Gauntlet Legends (version 1.6) ]
 ; { Reason 11 } ; gepoker   [ Poker (Version 50.02 ICB) ]
-; { Reason 11 } ; gepoker1  [ Poker (Version 50.08 IAM) ]
 ; { Reason 11 } ; gepoker2  [ Poker (Version 50.02 ICB set 2) ]
 ; { Reason 11 } ; gepoker3  [ Poker (Version 50.02 ICB set 3) ]
 ; { Reason 11 } ; ghlpanic  [ Ghoul Panic (OB2/VER.A) ]
@@ -203682,7 +203666,7 @@
 ;gblchmp=kaiserknj=kaiserkn
 ;gensitou=prehisle=prehisleu
 ;geostorm=gunforc2
-;gepoker=gepoker1=gepoker2=gepoker3 (unchecked relationship)
+;gepoker=gepoker2=gepoker3 (unchecked relationship)
 ;getstar=getstarb2=getstarj=getstarb1
 ;gforce2=gforce2j
 ;ggreats2=opengolf2=opengolf
