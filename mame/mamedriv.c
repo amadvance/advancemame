@@ -8062,6 +8062,8 @@ const game_driver * const drivers[] =
 	DRIVER( gigasm2 )	/* (c) 1986 bootleg */
 	DRIVER( gigasm2b )	/* (c) 1986 bootleg */
 	DRIVER( oigas )		/* (c) 1986 bootleg */
+	DRIVER( omega )		/* (c) 1986 Nihon System */
+	DRIVER( omegaa )	/* (c) 1986 Nihon System */
 	DRIVER( pbillrd )	/* (c) 1987 Nihon System */
 	DRIVER( pbillrds )	/* (c) 1988 Nihon System (+ optional Sega) */
 	DRIVER( freekick )	/* (c) 1988 Nihon System (+ optional Sega) */
