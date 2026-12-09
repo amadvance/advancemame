@@ -2354,15 +2354,15 @@ const game_driver * const drivers[] =
 	DRIVER( bgaregga01 )
 	DRIVER( kgpe )
 	DRIVER( batrider )  /* (c) 1998 Raizing/8ing */
-	DRIVER( batridu )   /* (c) 1998 Raizing/8ing */
-	DRIVER( batridc )   /* (c) 1998 Raizing/8ing */
-	DRIVER( batridj )   /* (c) 1998 Raizing/8ing */
-	DRIVER( batridk )   /* (c) 1998 Raizing/8ing */
-	DRIVER( batridja )  /* (c) 1998 Raizing/8ing */
-	DRIVER( batridta )  /* (c) 1998 Raizing/8ing */
+	DRIVER( batrideru )   /* (c) 1998 Raizing/8ing */
+	DRIVER( batriderc )   /* (c) 1998 Raizing/8ing */
+	DRIVER( batriderj )   /* (c) 1998 Raizing/8ing */
+	DRIVER( batriderk )   /* (c) 1998 Raizing/8ing */
+	DRIVER( batriderja )  /* (c) 1998 Raizing/8ing */
+	DRIVER( batridert )  /* (c) 1998 Raizing/8ing */
 	DRIVER( bbakraid )  /* (c) 1999 8ing */
-	DRIVER( bkraiduj )  /* (c) 1999 8ing */
-	DRIVER( bkraidj )   /* (c) 1999 8ing */
+	DRIVER( bbakraidj )  /* (c) 1999 8ing */
+	DRIVER( bbakraidja )   /* (c) 1999 8ing */
 
 /*
  * Toa Plan's board list
@@ -4968,7 +4968,7 @@ const game_driver * const drivers[] =
 	DRIVER( twcup90 )	/* (c) 1989 Tecmo */
 	DRIVER( twcup90a )	/* (c) 1989 Tecmo */
 	DRIVER( twcup90t )	/* (c) 1989 Tecmo */
-	DRIVER( wc90b )		/* bootleg */
+	DRIVER( twcup90b1 )		/* bootleg */
 	DRIVER( spbactn )	/* 9002 - (c) 1991 Tecmo */
 	DRIVER( spbactnj )	/* 9002 - (c) 1991 Tecmo */
 	DRIVER( fstarfrc )	/* (c) 1992 Tecmo */
