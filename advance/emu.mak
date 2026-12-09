@@ -336,6 +336,7 @@ endif
 
 # Dependencies on VERSION/DATADIR/SYSCONFDIR
 $(OBJ)/advance/osd/emu.o: Makefile
+$(OBJ)/advance/osd/sound.o: $(srcdir)/advance/osd/adjust.h
 $(OBJ)/advance/osd/video.o: $(srcdir)/advance/osd/startup.dat
 $(OBJ)/advance/osd/video.o: $(srcdir)/advance/osd/blitmax.dat
 $(OBJ)/advance/linux/jevent.o: $(srcdir)/advance/linux/joverride.dat
@@ -344,6 +345,7 @@ $(MESSOBJ)/romload.o: $(srcdir)/mame/fallback.dat
 $(OBJ)/advance/linux/file.o: Makefile
 $(OBJ)/advance/osd/ui.o: Makefile
 $(MESSOBJ)/advance/osd/emu.o: Makefile
+$(MESSOBJ)/advance/osd/sound.o: $(srcdir)/advance/osd/adjust.h
 $(MESSOBJ)/advance/linux/file.o: Makefile
 $(MESSOBJ)/advance/osd/ui.o: Makefile
 

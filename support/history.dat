@@ -2122,7 +2122,7 @@ Buttons : 4
 $end
 
 
-$info=gp500,
+$info=500gp,
 $bio
 
 500 GP (c) 1999 Namco.
@@ -2231,7 +2231,7 @@ Bring KidTurtles Home : 150 points.
 $end
 
 
-$info=64street,64streej,
+$info=64street,64streetj,
 $bio
 
 64th. Street - A Detective Story (c) 1991 Jaleco.
@@ -2565,7 +2565,7 @@ Licensed to Bundra for distribution.
 $end
 
 
-$info=vp906iii,
+$info=comg239,
 $bio
 
 906III Video Poker (c) 1985 Casino Electronics.
@@ -2805,7 +2805,7 @@ Buttons : 3
 $end
 
 
-$info=acedrvrw,
+$info=acedrive,
 $bio
 
 Ace Driver (c) 1994 Namco.
@@ -2867,7 +2867,7 @@ Pony Canyon / Wonder Spirits released a limited-edition soundtrack album for thi
 $end
 
 
-$info=victlapw,
+$info=victlapa,
 $bio
 
 Ace Driver - Victory Lap (c) 1996 Namco.
@@ -4449,7 +4449,7 @@ Sega Mega Drive (1991)
 $end
 
 
-$info=aircombu,aircombj,
+$info=aircomb,aircombj,
 $bio
 
 Air Combat (c) 1992 Namco.
@@ -6238,7 +6238,7 @@ Buttons : 2
 $end
 
 
-$info=aligator,aligators,aligatun,
+$info=aligator,aligators,aligatorun,
 $bio
 
 Alligator Hunt (c) 1994 Gaelco.
@@ -9770,7 +9770,7 @@ Staff : Tsutomu Fuzisawa, Hiropi, Mingma, Nihei, Nozawa
 $end
 
 
-$info=arkanoid,arktayt2,arkbl2,arkbl3,arkangc,arknoidj,arknoidu,arkatour,arknoiuo,
+$info=arkanoid,arktayt2,arkanoidjbl,arkgcbl,arkangc,arkanoidja,arkanoidu,arkatour,arkanoiduo,
 $bio
 
 Arkanoid (c) 1986 Taito.
@@ -10353,7 +10353,7 @@ NEC PC-Engine (1990)
 $end
 
 
-$info=batrider,batridra,batridrk,
+$info=batrider,batriderja,batriderk,
 $bio
 
 Armed Police Batrider. (c) 12/1997 Eighting / Raizing.
@@ -15013,7 +15013,7 @@ Azurian Attacks shares some similar sounds with "Galaxian" (probably ripped).
 $end
 
 
-$info=bwing,
+$info=bwingso,
 $bio
 
 B-Wings (c) 1984 Data East.
@@ -16401,7 +16401,7 @@ Instruction card : Wyvern
 $end
 
 
-$info=bangbead,bangbedp,
+$info=bangbead,
 $bio
 
 Bang Bead (c) 05/2001 Visco.
@@ -17602,7 +17602,7 @@ PC [MS Windows, CD-ROM] (1996)
 $end
 
 
-$info=bbakraid,bbakradu,
+$info=bbakraid,bbakraidj,
 $bio
 
 Battle Bakraid (c) 04/1999 Eighting.
@@ -18247,7 +18247,7 @@ The game was in location test two months (10/1998) before its release.
 $end
 
 
-$info=battleg,battlega,battlegb,battlegc,
+$info=bgareggacn,bgaregga,bgaregganv,bgareggahk,
 $bio
 
 Battle Garegga (c) 02/1996 Eighting / Raizing.
@@ -18784,7 +18784,7 @@ PC [MS Windows] (2005, "Taito Legends")
 $end
 
 
-$info=bwings,batwings,
+$info=bwings,
 $bio
 
 Battle Wings (c) 1984 Data East.
@@ -19603,7 +19603,7 @@ This game is also known as "The Glob" and "Super Glob".
 $end
 
 
-$info=beastrzr,beastrzb,beastrzra,bldyroar,
+$info=beastrzr,beastrzrb,beastrzra,bldyroar,
 $bio
 
 Beastorizer (c) 1997 Eighting / Raizing.
@@ -25068,7 +25068,7 @@ In this bootleg, it is possible to choose the start level.
 $end
 
 
-$info=block,blockr2,blockbl,blockj,blocka,
+$info=block,blockr2,blockbl,blockj,
 $bio
 
 Block Block (c) 09/1991 Capcom.
@@ -32264,7 +32264,7 @@ Sharp X68000 (1993, "Psycho Pigs UXB")
 $end
 
 
-$info=cabal,cabal2,cabalbl,
+$info=cabal,cabalus2,cabalbl,
 $bio
 
 Cabal (c) 1988 TAD Corp.
@@ -35131,7 +35131,7 @@ Sinclair ZX Spectrum (1984) : by Ocean Software.
 $end
 
 
-$info=cninja,cninjau,cninja0,
+$info=cninja,cninjau,
 $bio
 
 Caveman Ninja (c) 02/1991 Data East.
@@ -36050,7 +36050,7 @@ This game is a also known as "Crowns Golf".
 $end
 
 
-$info=chmplst2,
+$info=lhb2,
 $bio
 
 Champion List II (c) 1996 IGS.
@@ -37841,7 +37841,7 @@ Graphic : Kim Eun Ae, Hong Young Joo, Whang O-Sik, Hong Dae Hyun
 $end
 
 
-$info=chplft,chopliftu,chopliftbl,
+$info=choplift,chopliftu,chopliftbl,
 $bio
 
 Choplifter (c) 1985 Sega.
@@ -38023,7 +38023,7 @@ Buttons : 3
 $end
 
 
-$info=drgw2j,
+$info=drgw2100j,
 $bio
 
 Chuugokuryuu II (c) 1997 IGS.
@@ -39700,7 +39700,7 @@ Support : Pam Banegas
 $end
 
 
-$info=combasc,combatsct,combatscj,combatscb,
+$info=combatsc,combatsct,combatscj,combatscb,
 $bio
 
 Combat School (c) 05/1987 Konami.
@@ -51345,7 +51345,7 @@ Bandai WonderSwan (1999)
 $end
 
 
-$info=dendeg2,
+$info=dendego2,
 $bio
 
 Densha De Go! 2 (c) 03/1998 Taito.
@@ -58480,7 +58480,7 @@ Hardware Service : Drunkard Nonaka
 $end
 
 
-$info=drgw3,drgw3k,
+$info=drgw3,
 $bio
 
 Dragon World 3 (c) 1998 IGS.
@@ -60561,7 +60561,7 @@ Buttons : 4
 $end
 
 
-$info=dynamcop,dynmcopb,
+$info=dynamcop,dynamcopb,
 $bio
 
 Dynamite Cop (c) 1998 Sega.
@@ -61540,7 +61540,7 @@ Buttons : 2
 $end
 
 
-$info=ecofghtr,ecofghta,
+$info=ecofghtr,ecofghtra,
 $bio
 
 Eco Fighters (c) 12/1993 Capcom.
@@ -62179,7 +62179,7 @@ PC [MS Windows] (2005, "Taito Legends")
 $end
 
 
-$info=Elephfam,
+$info=elephfam,
 $bio
 
 Elephant Family (c) 1997 Unknown.
@@ -63748,7 +63748,7 @@ Special assist : Toshiaki Tomisawa
 $end
 
 
-$info=espial,espiale,
+$info=espial,
 $bio
 
 Espial (c) 09/1983 Orca.
@@ -64953,7 +64953,7 @@ This game runs on the Bally Midway Astrocade hardware.
 $end
 
 
-$info=einnings,
+$info=einning,
 $bio
 
 Extra Inning (c) 03/1978 Midway.
@@ -68178,7 +68178,7 @@ This game is known in Japan as "F/A".
 $end
 
 
-$info=fghthist,fghthista,fghthstw,fghthistub,
+$info=fghthist,fghthista,fghthistub,
 $bio
 
 Fighter's History (c) 1993 Data East.
@@ -68579,7 +68579,7 @@ This game is known outside Japan as "Roller Aces".
 $end
 
 
-$info=ftsoccer,
+$info=fsoccerb,
 $bio
 
 Fighting Soccer (c) 1988 SNK.
@@ -75540,7 +75540,7 @@ Voice actress : Aya Sugawara, Miwa Matsumoto, Rena Yukie, Ryoko Tanaka, Shizuka 
 $end
 
 
-$info=galpanic,galpanica,galpania,galpanicb,
+$info=galpanic,galpanica,galpanicb,
 $bio
 
 Gals Panic! (c) 11/1990 Kaneko.
@@ -75737,7 +75737,7 @@ Sega Saturn (1997)
 $end
 
 
-$info=usg252,usg187c,
+$info=usgames,usg187c,
 $bio
 
 Games (c) 1991 U.S. Games.
@@ -78185,7 +78185,7 @@ The Stage 2 part two music is a remixed version of the Stage 3 music of "Air Due
 $end
 
 
-$info=bass,
+$info=getbassur,
 $bio
 
 Get Bass - Sega Bass Fishing (c) 1998 Sega.
@@ -78862,7 +78862,7 @@ Licensed to Romstar for USA, to Nova Apparate GMBH & Co. for Europe, to JP Leisu
 $end
 
 
-$info=gigawing,gwingj,gwinga,
+$info=gigawing,gigawingj,gigawinga,
 $bio
 
 Giga Wing (c) 02/1999 Capcom.
@@ -85522,7 +85522,7 @@ Buttons : 3
 $end
 
 
-$info=getstar,
+$info=grdian,
 $bio
 
 Guardian (c) 1986 Taito.
@@ -86856,7 +86856,7 @@ This game is known outside Japan as "Bang".
 $end
 
 
-$info=gunsmoke,gunsmrom,gunsmokeuc,gunsmokeu,gunsmokej,
+$info=gunsmoke,gunsmokeuc,gunsmokeu,gunsmokej,
 $bio
 
 Gun.Smoke (c) 11/1985 Capcom.
@@ -88446,7 +88446,7 @@ Buttons : 2
 $end
 
 
-$info=halleys,halleysc,halleycj,
+$info=halleysc,halleyscj,
 $bio
 
 Halley's Comet (c) 1986 Taito.
@@ -95657,7 +95657,7 @@ F.A.Q. by Kevin Butler A.K.A. War Doc
 $end
 
 
-$info=ichidant,ichidnte,ichidntb,
+$info=ichirj,ichir,ichirjbl,
 $bio
 
 Ichidant-R - Puzzle & Action (c) 1994 Sega.
@@ -95802,7 +95802,7 @@ Sony PlayStation (1996, "Idol Janshi Suchie-Pai II Limited")
 $end
 
 
-$info=suchipi,
+$info=suchiesp,
 $bio
 
 Idol Janshi Suchi-Pai Special (c) 1994 Jaleco.
@@ -97129,7 +97129,7 @@ Sony PlayStation 2 (2005, "Taito Memories Vol. 2")
 $end
 
 
-$info=jollycde,
+$info=jolycdab,
 $bio
 
 Inter Game Poker (c) 1990 Inter Games.
@@ -98761,7 +98761,7 @@ The title of this game translates from Japanese as 'Mahjong Mahjong Paradise 2'.
 $end
 
 
-$info=jgokushi,
+$info=jyangoku,
 $bio
 
 Jangokushi - Haoh no Saihai (c) 05/1999 Capcom.
@@ -99436,7 +99436,7 @@ Based on the 3rd story of the manga from Araki Hirohiko.
 $end
 
 
-$info=jollycrd,jollycdc,jollycdb,jollycdd,
+$info=jollycrd,jolycdit,jolyccrb,
 $bio
 
 Jolly Card (c) 1985 TAB-Austria.
@@ -108673,7 +108673,7 @@ Producers : Ko-Chu Lee, Paulchiang, A.C. Chen, Tzung-Hui Cheng
 $end
 
 
-$info=kov2plus,
+$info=kov2,
 $bio
 
 Knights of Valour 2 (c) 2000 IGS.
@@ -109030,7 +109030,7 @@ Buttons : 4
 $end
 
 
-$info=kodure,
+$info=kozure,
 $bio
 
 Kodure Ookami (c) 1987 Nichibutsu.
@@ -112714,7 +112714,7 @@ PC (2000)
 $end
 
 
-$info=lastbrnx,lastbrnj,
+$info=lastbrnx,lastbrnxj,
 $bio
 
 Last Bronx (c) 1996 Sega.
@@ -116821,7 +116821,7 @@ This game is also known as "Changes".
 $end
 
 
-$info=looping,loopinga,
+$info=looping,loopingua,
 $bio
 
 Looping (c) 04/1982 Video Games GMBH.
@@ -119134,7 +119134,7 @@ There is no copyright date found on the title screen.
 $end
 
 
-$info=magiccrd,
+$info=magicrd2,
 $bio
 
 Magic Card II (c) 1996 Impera.
@@ -119456,7 +119456,7 @@ Buttons : 5
 $end
 
 
-$info=magic10_2,
+$info=magic102,
 $bio
 
 Magic's 10 2 (c) 1997 ABM Games.
@@ -120718,7 +120718,7 @@ Buttons : 1
 $end
 
 
-$info=mjcamera,mmcamera,mjcamerb,
+$info=mjcamera,mjcameram,
 $bio
 
 Mahjong Camera Kozou (c) 11/1988 Miki Syouji.
@@ -129650,7 +129650,7 @@ Capcom Play System II (1995)
 $end
 
 
-$info=megaman2,megamn2a,
+$info=megaman2,megaman2a,
 $bio
 
 Mega Man 2 - The Power Fighters (c) 07/1996 Capcom.
@@ -130101,7 +130101,7 @@ Staff : K. Hiroshita, Y. Sakamoto, T. Fujiwara, N. Inoue, S. Fukutake
 $end
 
 
-$info=megab,megablstj,
+$info=megablst,megablstj,
 $bio
 
 Megablast (c) 10/1989 Taito.
@@ -145353,7 +145353,7 @@ Programmed by : Kwang-Ho Cho
 $end
 
 
-$info=tnexspce,
+$info=tnextspc,
 $bio
 
 The Next Space (c) 1989 SNK.
@@ -148648,7 +148648,7 @@ Voices recorded at Orio Sound Production Studio, San Jose, CA
 $end
 
 
-$info=niyanpai,
+$info=nyanpai,
 $bio
 
 Niyanpai - Musume Pai (c) 12/1996 Nichibutsu.
@@ -152776,7 +152776,7 @@ LCD handheld game (1984) released by Namco.
 $end
 
 
-$info=pacman,pacmanm,pacmod,pacmanbl,pacmanf,
+$info=pacman,pacmod,pacmanbl,pacmanf,
 $bio
 
 Pac-Man (c) 10/1980 Namco.
@@ -155836,7 +155836,7 @@ MSX (1986)
 $end
 
 
-$info=penocup,
+$info=ttchamp,
 $bio
 
 Peno Cup (c) 199? Gamart.
@@ -157210,7 +157210,7 @@ Microsoft XBOX (2005, "Tecmo Classic Arcade")
 $end
 
 
-$info=pchmp95,
+$info=pbchmp95,
 $bio
 
 Pinball Champ '95 (c) Veltmeijer Automaten.
@@ -172883,7 +172883,7 @@ PC [MS-DOS, CD-ROM]
 $end
 
 
-$info=raidndx,raidndxa,raidndxb,raidndxj,raidndxm,
+$info=raidendxa1,raidendxg,r2dx_v33,raidendxk,raidendxa2,
 $bio
 
 Raiden DX (c) 1994 Seibu Kaihatsu.
@@ -173414,7 +173414,7 @@ Level 15 : Before the boss appears, do not shoot any small tanks. Two small tank
 $end
 
 
-$info=raiden2,raiden2a,raiden2b,raiden2c,raiden2e,
+$info=raiden2,raiden2hk,raiden2j,raiden2e,
 $bio
 
 Raiden II (c) 1993 Seibu Kaihatsu.
@@ -175159,7 +175159,7 @@ Sony PlayStation 2 (2005, "Taito Memories Vol. 2")
 $end
 
 
-$info=raveracw,raveracj,
+$info=raverace,raveraceja,
 $bio
 
 Rave Racer (c) 1995 Namco.
@@ -178160,7 +178160,7 @@ Control : 8-way joystick
 $end
 
 
-$info=ridgerac,ridgeraj,
+$info=ridgerac,ridgeracj,
 $bio
 
 Ridge Racer (c) 1993 Namco.
@@ -178259,7 +178259,7 @@ Sony PlayStation 2 (2005, "NamCollection") : Japan release only.
 $end
 
 
-$info=ridgera2,ridger2a,ridger2b,
+$info=ridgera2,ridgera2j,ridgera2ja,
 $bio
 
 Ridge Racer 2 (c) 1994 Namco.
@@ -181332,7 +181332,7 @@ Licensed to Nintendo.
 $end
 
 
-$info=rockmanj,rckmanj,
+$info=rockmanj,rmancp2j,
 $bio
 
 Rockman - The Power Battle (c) 09/1995 Capcom.
@@ -181423,7 +181423,7 @@ Capcom Play System II (1995)
 $end
 
 
-$info=rckman2j,
+$info=rockman2j,
 $bio
 
 Rockman 2 - The Power Fighters (c) 07/1996 Capcom.
@@ -181515,7 +181515,7 @@ SNK Neo-Geo Pocket Color ("Rockman - Battle & Fighters")
 $end
 
 
-$info=rodland,rodlandj,rodlndjb,
+$info=rodland,rodlandj,rodlandjb,
 $bio
 
 Rod-Land (c) 04/1990 Jaleco.
@@ -185286,7 +185286,7 @@ Sony PlayStation 2 (2004, "Psikyo Shooting Collection Vol. 2")
 $end
 
 
-$info=tsamurai,tsamura2,
+$info=tsamurai,tsamuraia,
 $bio
 
 Samurai Nihon-ichi (c) 1985 Taito.
@@ -186418,7 +186418,7 @@ Sony PlayStation (1998)
 $end
 
 
-$info=sfru2049,
+$info=sf2049,
 $bio
 
 San Francisco Rush 2049 (c) 1999 Atari.
@@ -188009,7 +188009,7 @@ VFD portable game (1982, "Astro Blaster", Hales UK version) by Tomy.
 $end
 
 
-$info=sspirits,sspirtfc,sspirtf,sspirtj,
+$info=sspirits,sspirtfc,sspiritj,
 $bio
 
 Scramble Spirits (c) 1988 Sega.
@@ -188370,7 +188370,7 @@ SD stands from 'Super Deformed'.
 $end
 
 
-$info=sdgndmrb,
+$info=grainbow,
 $bio
 
 SD Gundam Sangokushi Rainbow Tairiku Senki (c) 1993 Banpresto.
@@ -192196,54 +192196,6 @@ Sega Saturn (1997)
 Sony PlayStation (1999, "Geki-Oh Shooting King - Shienryu")
 
 Sony PlayStation 2 (2003, "Double Shienryu")
-
-$end
-
-
-$info=tshingna,
-$bio
-
-Shingen - Samurai-Fighter (c) 1988 Jaleco.
-
-
-The honorable samurai fight to remove the evil samurai and their hordes of soldiers from Japan.
-
-
-- TECHNICAL -
-
-
-Jaleco Mega System 1-A hardware
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound CPU : 68000 (@ 7 Mhz)
-
-Sound Chips : YM2151 (@ 3.5 Mhz), (2x) OKI6295 (@ 30.303 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 1024
-
-
-Players : 2
-
-Control : 8-way joystick
-
-Buttons : 3
-
-
-- TRIVIA -
-
-
-This game is also known as "Takeda Shingen".
 
 $end
 
@@ -197291,7 +197243,7 @@ Buttons : 3
 $end
 
 
-$info=snowboar,snowbalt,
+$info=snowboar,
 $bio
 
 Snow Board Championship (c) 1996 Gaelco.
@@ -200160,7 +200112,7 @@ This game is a bootleg of "Space Fire Bird".
 $end
 
 
-$info=sbomberb,
+$info=sbomber,
 $bio
 
 Space Bomber (c) 07/1998 Psikyo.
@@ -201402,7 +201354,7 @@ Buttons : 1
 $end
 
 
-$info=invaders,sitv,sicv,sisv,invderl,sisv2,spacealt,invaderl,invadrmr,
+$info=invaders,sitv,sicv,sisv,sisv2,invaderl,invadrmr,
 $bio
 
 Space Invaders (c) 07/1978 Taito.
@@ -210049,7 +210001,7 @@ PC [MS Windows 9x]
 $end
 
 
-$info=sfa3,sfa3b,sfa3r1,
+$info=sfa3,sfa3b,sfa3ur1,
 $bio
 
 Street Fighter Alpha 3 (c) 06/1998 Capcom.
@@ -212789,7 +212741,7 @@ Sega Saturn (1996)
 $end
 
 
-$info=sfz2ah,sfz2aj,sfz2aa,sfz2ab,
+$info=sfz2alh,sfz2alj,sfz2al,sfz2alb,
 $bio
 
 Street Fighter Zero 2 Alpha (c) 08/1996 Capcom.
@@ -222466,7 +222418,7 @@ Players : 1
 $end
 
 
-$info=usg83,usg82,usg83x,
+$info=superten,usg82,usg83x,
 $bio
 
 Super Ten (c) 02/1988 U.S. Games.
@@ -227982,7 +227934,7 @@ Lyla Blue : Rene Hudson
 $end
 
 
-$info=taxidrvr,
+$info=taxidriv,
 $bio
 
 Taxi Driver (c) 1984 Graphic Techno.
@@ -228552,7 +228504,7 @@ A bootleg of this game is known as "Euro League".
 $end
 
 
-$info=twrldc94,twcup94a,
+$info=twcup94,twcup94a,
 $bio
 
 Tecmo World Cup '94 (c) 1994 Tecmo.
@@ -230252,7 +230204,7 @@ Sony PlayStation 2 (2005, "Tekken 5 Ultimate Collectors Edition")
 $end
 
 
-$info=tekkentt,
+$info=tektagtuc1,
 $bio
 
 Tekken Tag Tournament (c) 1999 Namco.
@@ -234018,7 +233970,7 @@ Sony PlayStation 2 (2004, "Midway Arcade Treasures 2")
 $end
 
 
-$info=timecris,timecrsa,
+$info=timecris,timecrisa,
 $bio
 
 Time Crisis (c) 1995 Namco.
@@ -239233,7 +239185,7 @@ Buttons : 4
 $end
 
 
-$info=gtsers3,gtsers1,gtsers4,gtsers2,gtsersa,gtsersb,gt103,gt103a,gt103a1,gtsers11,gtsers10,gt103aa,gt103ab,gt103asx,gt5,gt507uk,
+$info=gtsers3,gtsers1,gtsers4,gtsers2,gtsersa,gtsersb,gt103a1,gtsers11,gtsers10,gt103aa,gt103ab,gt103asx,gt507uk,
 $bio
 
 Trivia (c) 1984 Greyhound Electronics.
@@ -239375,7 +239327,7 @@ Buttons : 4
 $end
 
 
-$info=trvwhiz,trvwhza,trvwhzii,
+$info=trvwz,
 $bio
 
 Trivia Whiz (c) 1985 Merit.
@@ -239415,7 +239367,7 @@ Buttons : 5
 $end
 
 
-$info=trvwhzii,
+$info=trvwz2,
 $bio
 
 Trivia Whiz II (c) 198? Merit.
@@ -247460,7 +247412,7 @@ Management : S. Kido
 $end
 
 
-$info=venture,venture2,venture4,
+$info=venture,venture5a,venture4,
 $bio
 
 Venture (c) 06/1981 Exidy.
@@ -249626,7 +249578,7 @@ Sega Saturn (1995)
 $end
 
 
-$info=vstriker,vstrikra,
+$info=vstriker,
 $bio
 
 Virtua Striker (c) 1994 Sega.
@@ -249974,7 +249926,7 @@ Sega Saturn (1998)
 $end
 
 
-$info=von,vonusa,
+$info=von,vonu,
 $bio
 
 Virtual On - Cyber Troopers (c) 1995 Sega.
@@ -251098,7 +251050,7 @@ In the US version, Topi (a seal) was replaced with the miniature Abominable Snow
 $end
 
 
-$info=iceclmrj,
+$info=iceclmrd,
 $bio
 
 Vs. Ice Climber Dual (c) 1984 Nintendo.
@@ -251132,7 +251084,7 @@ Buttons : 2
 $end
 
 
-$info=machridr,nvs_machridera,
+$info=nvs_machrider,nvs_machridera,
 $bio
 
 Vs. Mach Rider (c) 1985 Nintendo.
@@ -251216,7 +251168,7 @@ Control : mahjong keyboard
 $end
 
 
-$info=mightybj,
+$info=nvs_mightybj,
 $bio
 
 Vs. Mighty Bomb Jack (c) 1986 Tecmo.
@@ -251414,7 +251366,7 @@ Buttons : 2
 $end
 
 
-$info=platoon,
+$info=nvs_platoon,
 $bio
 
 Vs. Platoon (c) 1988 Sunsoft.
@@ -255015,7 +254967,7 @@ Buttons : 3
 $end
 
 
-$info=moo,moomesauab,moomesabl,
+$info=moomesa,moomesauab,moomesabl,
 $bio
 
 Wild West C.O.W. Boys of Moo Mesa (c) 1992 Konami.
@@ -255675,7 +255627,7 @@ SNK Neo-Geo CD (1995)
 $end
 
 
-$info=wingwar,wingwara,
+$info=wingwar,
 $bio
 
 Wing War (c) 1994 Sega.
@@ -257198,7 +257150,7 @@ Music editors : Azusa Hara (AZUSA), Tatsuya Kiuchi, H. Kowastu, H. Yoshida
 $end
 
 
-$info=woodpek,woodpeca,
+$info=woodpeck,woodpeca,
 $bio
 
 Woodpecker (c) 1981 Amenip.
@@ -263382,7 +263334,7 @@ Buttons : 2
 $end
 
 
-$info=drgw2c,
+$info=drgw2100c,
 $bio
 
 Zhong Guo Long 2 (c) 1997 IGS.
@@ -263495,7 +263447,7 @@ This game is a bootleg of "Dig Dug".
 $end
 
 
-$info=zigzag,zigzagb2,
+$info=zigzagb,zigzagb2,
 $bio
 
 Zigzag (c) 1982 LAX.

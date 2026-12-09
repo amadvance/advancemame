@@ -36,7 +36,7 @@ crkdownj:  ;******Crack Down (Japan, FD1094 317-0058-04b)
 
 pwrinst2:
 pwrinst2a:
-pwrins2j:  ;******gouketsuji ichizoku 2 (japan)
+pwrinst2j:  ;******gouketsuji ichizoku 2 (japan)
 0:40e800:32:00:01
 
 gtmr:
@@ -46,7 +46,7 @@ gtmra:  ;******1000 Miglia: Great 1000 Miles Rally (94/06/13)
 frogf:  ;******Frogger (Falcon bootleg)
 0:83f0:c:04:05
 
-wbeachv2:  ;******World Beach Volley (set 2)
+wbeachvl2:  ;******World Beach Volley (set 2)
 0:ffbe9a:87:56:00
 0:ffbf1f:1:05:05
 
@@ -69,8 +69,8 @@ elim4p:  ;******Eliminator (4 Players, prototype)
 bnglngby:  ;******vs. raid on bungeling bay (japan)
 0:6400:5a:00:01
 
-dkngjnrb:  ;******donkey kong jr. (bootleg?)
-dkngjnrj:  ;******donkey kong jr. (japan?)
+dkongjre:  ;******donkey kong jr. (bootleg?)
+dkongjnrj:  ;******donkey kong jr. (japan?)
 dkongjr:  ;******donkey kong jr. (us)
 0:6105:9e:10:10
 0:7661:1:10:10
@@ -109,7 +109,7 @@ vspinbalj:  ;******vs. pinball (japan)
 
 searchar:
 searcharu:
-sercharj:  ;******;sar - search and rescue (japan)
+searcharj:  ;******;sar - search and rescue (japan)
 0:437b6:50:00:1f 
 0:40118:3:00:01
 
@@ -117,7 +117,7 @@ jajamaru:  ;******vs. ninja jajamaru kun (japan)
 0:900:5b:22:00
 0:66:3:d0:00
 
-mightybj:  ;******vs. mighty bomb jack (japan)
+nvs_mightybj:  ;******vs. mighty bomb jack (japan)
 0:3a8:4:00:00
 0:3aa:1:10:10
 
@@ -125,7 +125,7 @@ nvs_machridera:  ;******vs. mach rider(japan,fighting cource version)
 0:700:50:00:4b
 0:701:1:05:05
 
-iceclmrj:  ;******vs. ice climber dual (japan)
+iceclmrd:  ;******vs. ice climber dual (japan)
 0:750:3c:00:23
 0:751:1:77:77
 1:750:3c:00:23
@@ -168,7 +168,7 @@ ssridersuac:
 ssridersubc:
 ssridersjbd:
 ssridersabd:
-ssrdreaa:  ;******Sunset Riders (4 Players ver EAA)
+ssriderseaa:  ;******Sunset Riders (4 Players ver EAA)
 0:104400:50:4b:00
 0:104120:4:00:00
 
@@ -178,7 +178,7 @@ masterwu:  ;******Master of Weapon (US)
 
 plotting:
 plottinga:
-plottinu:  ;******Plotting (US)
+plottingu:  ;******Plotting (US)
 0:82b0:30:00:13
 
 mslugx:  ;******metal slug x
@@ -339,7 +339,7 @@ mechattu:  ;******Mechanized Attack (US)
 0:7f9bb:99:02:14
 
 metrocrs:  ;******metro-cross (set 1)
-metrocra:  ;******metro-cross (set 2)
+metrocrsa:  ;******metro-cross (set 2)
 0:1471:7b:2b:0e
 0:1423:3:00:00
 0:486c:7:2d:00
@@ -355,7 +355,7 @@ animaljrs:
 0:6b63:1:08:08
 
 finalap2:
-finalp2j:  ;******final lap 2 (japan)
+finalap2j:  ;******final lap 2 (japan)
 0:106000:d0:50:01
 
 ;** after you get a hiscore, you must start a new game then exit **
@@ -379,11 +379,10 @@ falcon:
 0:41e1:1:20:20
 
 finalap3:
-finalp3j:  ;******Final Lap 3 (Japan)
+finalap3j:  ;******Final Lap 3 (Japan)
 0:106000:d0:4d:19
 
 eaglshot:  ;******eagle shot golf
-eaglshta:  ;******eagle shot golf (alt)
 0:20:62:48:18
 
 rdft:
@@ -401,13 +400,12 @@ tantrkor:  ;******Tant-R (Puzzle & Action) (Korea)
 0:fffc45:28:48:00
 
 puzznic:
-puzznica:  ;******Puzznic (Japan set 2)
 0:8f23:32:00:49
 0:8d37:3:00:00
 
 turtship:
 turtshipj:
-turtshik:  ;******turtle ship (korea)
+turtshipk:  ;******turtle ship (korea)
 0:c504:96:00:0a
 0:c202:2:00:1e
 
@@ -425,7 +423,7 @@ mrkougar2:  ;******mr.kougar (earlier)
 
 ladybug:
 ladybugb:
-ladybgb2:  ;******Lady Bug (bootleg Set 2)
+ladybugb2:  ;******Lady Bug (bootleg Set 2)
 0:6073:1b:01:00
 0:d380:75:ff:ff
 
@@ -464,11 +462,8 @@ welltrisj:  ;******welltris (japan,2 players)
 
 mshuttle:
 mshuttlej:
-mshutlj2:  ;****** Moon Shuttle (Japan set 2)
+mshuttlej2:  ;****** Moon Shuttle (Japan set 2)
 0:808a:58:00:24
-
-exprrada:  ;******Express Raider (US set 2)
-0:0240:50:20:00
 
 ddtod:
 ddtodu:
@@ -547,7 +542,6 @@ gardia:
 0:d300:50:00:4a
 0:c017:3:00:02
 
-rf2_2k:
 rdft22kc:
 rdft2a:  
 rdft2:  ;******Raiden Fighters 2 
@@ -559,8 +553,8 @@ rdft2us:  ;******raiden fighters 2.1 (us, single board)
 ;** these are untested as the dont work in this version of mame (mame v0.96u1) **
 mtlchampj:
 mtlchamp:  ;******martial champion (europe ver eaa)
-mtlchmpa:  ;******martial champion (asia ver aaa)
-mtlchmpu:  ;******martial champion (us ver uad)
+mtlchampa:  ;******martial champion (asia ver aaa)
+mtlchampu1:  ;******martial champion (us ver uad)
 0:100300:61:00:44
 
 brival:
@@ -568,7 +562,7 @@ brivalj:  ;*******(burning rival (japan)
 0:208300:4a:42:04
 
 kikcubic:
-kikcubib:  ;******Kickle Cubele
+kikcubicb:  ;******Kickle Cubele
 0:fe30:c8:07:04
 0:fef8:3:07:35
 
@@ -624,7 +618,6 @@ tempest:
 0:61e:e8:00:00
 
 invaders:
-earthinv:
 spaceatt:
 sinvemag:
 sitv:
@@ -652,7 +645,7 @@ dietgou:  ;******(usa v1.1 1992.09.26)
 
 ambush:
 ambushj:
-ambusht:  ;******ambush (tecfry)
+ambushh:  ;******ambush (tecfry)
 ambushv:  ;******ambush (Volt Elec co-ltd)
 0:8050:3:00:00
 0:800f:24:00:3a
@@ -706,8 +699,8 @@ triothep:  ;******Trio The Punch - Never Forget Me... (World)
 simpsons:
 simpsons2pj:
 simpsons2p:
-simps4pa:  ;******The Simpsons (4 Players alt)
-simps2pa:  ;******the simpsons (2 player alt)
+simpsons4pe:  ;******The Simpsons (4 Players alt)
+simpsons2p2:  ;******the simpsons (2 player alt)
 0:4980:50:42:00
 
 ;******Dr. Tomy
@@ -716,12 +709,12 @@ drtomy:
 
 pbaction:
 pbactiont:
-pbactio3:  ;******Pinball Action (set 3, encrypted?)
+pbaction2:  ;******Pinball Action (set 3, encrypted?)
 0:c093:51:07:00
 0:c12f:27:48:4b
 
 rbisland:
-rainbowo:  ;******rainbow islands (old version)
+rbislando:  ;******rainbow islands (old version)
 0:10d0cc:32:00:32 
 0:10e1f2:04:00:00 
 
@@ -820,7 +813,7 @@ cookbib:
 
 ;(bull fighter) (by GeoMan)
 bullfgtr:
-bullfgts:  ;******Bull Fighter (Sega)
+bullfgtrs:  ;******Bull Fighter (Sega)
 0:40700:40:41:00
 0:40012:6:00:00
 0:800b0:1c:00:11
@@ -840,7 +833,7 @@ snapper:
 
 ;*******holeland.c (crazy rally)
 crzrally:
-crzrallg:  ;******Crazy Rally (Gecas license)
+crzrallyg:  ;******Crazy Rally (Gecas license)
 0:c000:36:00:41
 
 ;******Buccaneers (set 2)
@@ -855,13 +848,13 @@ buccanrs:  ;******Buccaneers (set 1)
 ;*** saves using nvram ***
 defender:
 startrkd:  ;******Star Trek (Defender bootleg)
-defendg:  ;******defender (green label)
-defendw:  ;******defender (white label)
+defenderg:  ;******defender (green label)
+defenderb:  ;******defender (white label)
 0:b260:60:00:48
 
 ;(sky lancer) (by GeoMan)
 skylancr:
-skylance:  ;******sky lancer (esco trading co licence)
+skylancre:  ;******sky lancer (esco trading co licence)
 0:82e3:2:00:01
 0:82e5:22:00:00
 
@@ -937,7 +930,7 @@ alphamis:
 
 ;********sprcros2.c 
 sprcros2:
-sprcrs2a:  ;******Super Cross 2 (Japan set 2)
+sprcros2a:  ;******Super Cross 2 (Japan set 2)
 0:fa00:78:00:4a
 0:f012:6:00:00
 0:f013:1:03:03
@@ -949,7 +942,6 @@ ufosensib: ;******Ufo Senshi Yohko Chan (not encrypted)
 
 ;(sdi - strategic defence initiative)
 sdi:
-sdioj:  
 defense:  ;******Defense (System 16B, FD1089A 317-0028) 
 0:fff800:320:00:20
 0:fffb88:4:00:00
@@ -984,7 +976,7 @@ racknrol:
 
 gravitar:
 gravitar2:
-gravp:  ;******gravitar (prototype)
+gravitar1:  ;******gravitar (prototype)
 0:41e:30:50:05
 
 ;******black widow
@@ -996,7 +988,7 @@ bwidow:
 missile:
 missile2:
 suprmatk:
-sprmatkd:  ;******super missile attack (not encrypted)
+suprmatkd:  ;******super missile attack (not encrypted)
 0:002c:30:47:00
 
 ;******Little Hero
@@ -1038,57 +1030,9 @@ pushmana:  ;******Pushman (Korea, set 2)
 
 ;*** puckman/pacman (and clones) for pacmame & regular mame builds **
 hangly3:
-zolamaze:
-mspatkx:
-mspacx:
-msmini:
-mspacat2:
-msatk2ad:
-msatkad:
-mspacatk:
-chtmsatk:
-fastplus:
-mspacatb:
-mshearts:
-mssilad:
-fstmsatk:
-mspac6m:
-msminia:
-chtmspa:
-fastmspa:
-msrumble:
-msindy:
-fasthear:
-heartbrn:
-mshangly:
-msf1pac:
-mselton:
-faststrm:
-msdstorm:
-msbaby1:
-msbaby:
-mrpacman:
 pacmanf:
 puckmanf:
-pacmini2:
-pacmini:
-mazeman:
-hangly2x:
-hanglyx:
-hanglyad:
-fasthang:
-chthang:
-eltonpac:
-dizzy:
-pacstrm:
-crazypac:
-caterpil:
-baby2:
-baby3:
 pacman:
-pacmanm:
-pacmanjp:
-npacmod:
 pacmod:
 hangly:
 hangly2:
@@ -1118,7 +1062,7 @@ puckmanh: ;******Puckman (Falcom?)
 
 lgtnfght:
 trigon:
-lgtnfghu:  ;******lightning fighters (us)
+lgtnfghtu:  ;******lightning fighters (us)
 0:90400:50:41:50
 0:90120:4:00:60
 
@@ -1129,7 +1073,7 @@ bronx:
 ;********aerofgt.c (karate blazers (world? & us))
 karatblz:
 karatblzu:
-karatblj:  ;******Karate Blazers (Japan)
+karatblzj:  ;******Karate Blazers (Japan)
 0:c5ba7:31:00:20
 
 ;***********************************************************************
@@ -1148,7 +1092,7 @@ dacholer:
 
 ;*******clshroad.c (clash road)
 clshroad:
-clshrdst:  ;******Clash-Road (Status license)
+clshroads:  ;******Clash-Road (Status license)
 0:8000:3c:4d:00
 0:803a:1:40:40
 
@@ -1166,15 +1110,15 @@ sprglobp:
 
 ;shot rider (by tamphax)
 shtrider:
-shtridra:  ;******shot rider (sigma license)
+shtridera:  ;******shot rider (sigma license)
 0:e013:2d:00:4d
 
 ;********othunder.c (operation thunderbolt)
 othunder:
 othundero:
 othunderu:
-othundrj:  ;******Operation Thunderbolt (Japan)
-othunduo:  ;******Operation Thunderbolt (us,older)
+othunderj:  ;******Operation Thunderbolt (Japan)
+othunderua:  ;******Operation Thunderbolt (us,older)
 0:839ca:438:4e:00
 0:83dd9:1:01:01
 
@@ -1219,8 +1163,6 @@ pbobble:
 0:907010:36:00:00
 
 ;******turbo out run (set 2, upright, 317-unknown)(both fixed) 
-toutruna:
-toutrunk:  ;****** turbo out run (set 3,upgrade kit, 317-0118)
 toutrun2:
 toutrun3:
 toutrun:
@@ -1236,7 +1178,6 @@ twinspri:
 ;*    latest unofficial highscore_v0.90 additions below - by leezer    *
 ;***********************************************************************
 
-alexkida:
 alexkidd:  ;******alex kidd: the lost stars (set 1,fd1089a -unknown)
 alexkidd1:
 0:fffc00:38:00:44
@@ -1290,7 +1231,6 @@ progearj:  ;******Progear no arashi (japan 010117)
 galaxian:
 galaxianm:
 superg:
-galaxb:
 galapx:
 galap1:
 galap4:
@@ -1302,14 +1242,12 @@ spacbat2:
 redufo:
 redufob:
 galaxiana:
-galmidwo:  ;******galaxian (midway,old rev)
+galaxianmo:  ;******galaxian (midway,old rev)
 0:40a8:3:00:00
 
 ;******Shinobi (set 3, System 16A, unprotected)
-shinobaa:
 shinobi3:
 shinobi4:
-shinobic:  ;******Shinobi (set 4, System 16B, unprotected)
 0:fffc00:142:00:54
 0:fff010:4:00:00
 
@@ -1326,30 +1264,29 @@ bloxeed:  ;******bloxeed (japan,fd1094 317-0139)
 0:fff082:1:01:01
 
 ;********sf1.c
-sf1:
 sf:  ;******street fighter (world)
 0:ff94f2:9C:00:12
 0:ff8732:8:00:00
 
 wrestwar:
-wrestwrb:  ;******Wrestle War (FD1094, 317-0102)
+wrestwar2:  ;******Wrestle War (FD1094, 317-0102)
 0:fff800:a0:00:a0
 0:ffe044:4:00:00
 
 ;******Tetris (Japan, System 16A, FD1094 317-0093a)
-tetrisaa:
+tetris3:
 tetris:  ;******tetris (Japan, System 16A, FD1094 317-0093)
 0:ffe800:64:45:08
 
 ;*******jump coaster
 jumpcoas:
 jumpcoasa:
-jumpcoat:  ;******Jump Coaster (Taito)
+jumpcoast:  ;******Jump Coaster (Taito)
 0:c400:3f:00:11
 0:c04b:3:00:00
 
 ;******Desert Breaker (FD1094 317-0196)
-dbrkr:
+desertbr:
 0:ff3418:1:1a:1a
 0:ff3b02:4:00:e8
 0:ffbb02:4:00:e8
@@ -1365,13 +1302,13 @@ rachero:
 bloodbro:
 bloodbroja:
 weststry:
-bloodbra:  ;******Blood Bros. (set 2)
+bloodbroj:  ;******Blood Bros. (set 2)
 0:85b1f:f9:30:00
 0:85c15:1:02:02
 
 ;******scorpion (set 1)
 scorpion:
-scorpnmc:  ;******scorpion (moon cresta hardware)
+scorpionmc:  ;******scorpion (moon cresta hardware)
 scorpiona:  ;******Scoprion (set 2)
 0:4207:f:00:00
 0:42ad:f:10:10
@@ -1391,7 +1328,7 @@ ordyne:  ;******Ordyne (Japan)
 
 ;********(lucky & wild)
 luckywld:
-lckywldj:  ;******Lucky & Wild (Japan)
+luckywldj:  ;******Lucky & Wild (Japan)
 0:100b00:a0:00:02
 
 huncholy:
@@ -1413,17 +1350,16 @@ fpointbj:  ;******flash point (japan,bootleg)
 
 ;******michael jacksons moonwalker (world,fd1094/8751 317-0159)
 mwalk:
-mwalkb:  ;******michael jacksons moonwalker (japan,fd1094/8751 317-0157)
-mwalka:  ;******michael jacksons moonwalker (us,fd1094/8751 317-0158)
+mwalkj:  ;******michael jacksons moonwalker (japan,fd1094/8751 317-0157)
+mwalku:  ;******michael jacksons moonwalker (us,fd1094/8751 317-0158)
 0:ff3c00:50:00:4a
 
 aurail:
-auraila:  ;******aurail (set 2,fd1089? 317-unknown)
+aurail1:  ;******aurail (set 2,fd1089? 317-unknown)
 aurailj:
 0:ffff7e:27:00:52
 
 ;******wonder boy III - monsters lair (japan,system 16b, fd1094 317-0085)	
-wb3bb:
 wb32:
 wb33:
 0:ff08b8:27:4c:30
@@ -1436,7 +1372,6 @@ dumpmtmt:  ;******dump matsumoto (japan 8751 317-unknown)
 
 ;Golden Axe (by GeoMan)
 goldnaxe:
-goldnaxa:  ;****** golden axe (version 2)
 ;goldnaxej:  ;****** golden axe (version 1,japan,fd1094 317-0121)(driver issues not working yet)
 ;goldnxj2:  ;****** golden axe (version 1,world,fd1094 317-0120)(driver issues not working yet)
 0:fffc00:38:02:00
@@ -1468,15 +1403,12 @@ quartet2a:  ;******quartet 2 (japan, 8751 317-unknown)
 0:ffc400:317:00:44
 
 bayroute:
-bayrouta:  ;******bay route (set 2,fd1094 317-0116)
 0:500110:50:00:0f
 
 shinobi:
 shinobls:
 shinobi1:
 shinobi2:
-shinobia:  ;******shinobi (set 2,system16a,fd1094 317-0050)
-shinobib:  ;******shinobi (set 3,system16b,fd1094 317-0049)
 0:fffc00:142:00:54
 0:fff010:4:00:00
 
@@ -1486,7 +1418,7 @@ shinobib:  ;******shinobi (set 3,system16b,fd1094 317-0049)
 
 ;********cps2.c (street fighter alpha 3 (us 980904))
 sfa3:
-sfa3r1:
+sfa3ur1:
 sfz3j:
 sfz3jr1:
 sfz3a:
@@ -1496,7 +1428,7 @@ sfz3jr2:  ;******street fighter zero 3 (japan 980629)
 ;********rockola.c (vanguard)
 vanguard:
 vanguardc:
-vanguarj:  ;******Vanguard (Japan)
+vanguardj:  ;******Vanguard (Japan)
 0:220:70:11:30 
 0:25:3:00:00
 
@@ -1504,16 +1436,15 @@ vanguarj:  ;******Vanguard (Japan)
 tigeroad:
 tigeroadu:
 toramich:
-tigerodb:  ;******Tiger Road (us bootleg)
+tigeroadb:  ;******Tiger Road (us bootleg)
 0:ffec70:64:59:bc
 0:ffc092:4:00:00
 
 ;*******wwfwfest.c (wwf wrestlefest (us))
 wwfwfest:
 wwfwfestu:
-wwfwfstj:  ;******www wrestlefest (japan)
-wwfwfstb:  ;******www wrestlefest (us bootleg)
-wwfwfsta:  ;******www wrestlefest (us tecmo)
+wwfwfestj:  ;******www wrestlefest (japan)
+wwfwfestub:  ;******www wrestlefest (us bootleg)
 0:1c00c2:84:08:01
 
 ;********combatsc.c by (GoKu)
@@ -1555,7 +1486,7 @@ bonkadv:
 ;******************************************************************************************
 
 superman:
-suprmanj: ;******Superman (Japan)
+supermanj: ;******Superman (Japan)
 0:f02953:3a:00:49
 0:f0251f:9:20:30
 0:f01cf3:3:00:88
@@ -1617,7 +1548,6 @@ sraider:
 
 ;(ginga ninkyouden) (by GeoMan)
 ginganin:
-gingania:  ;******Ginga NinkyouDen (set 2)
 0:20291:50:00:59
 0:202e1:83:20:09
 0:2011d:3:00:00
@@ -1656,7 +1586,7 @@ pengoj:
 
 pengoa:
 pengo:
-pengo4: ;******Pengo (set 4)
+pengoc: ;******Pengo (set 4)
 0:8840:1e:00:4d
 0:880c:2:00:00
 
@@ -1787,7 +1717,6 @@ jumppop:
 0:123c01:3:00:00
 
 ;*******Virtua Fighter 1
-vf1:
 vf:
 0:40f800:b3:09:4d
 
@@ -1851,10 +1780,6 @@ gtmr2a:
 gtmr2:
 0:103b1c:1a0:59:01
 0:103cfc:300:4d:2e
-
-;*******Gals Panic (set 3)
-galpania:
-0:c825b6:64:30:31
 
 ;*******caterpillar:
 caterplr:
@@ -2108,9 +2033,8 @@ spinner:
 
 ;********system18.c (shadow dancer)
 shdancer:
-shdancrj:
+shdancerj:
 shdancbl:
-shdancrb:
 shdancer1:
 0:ffec24:13a4:80:50
 
@@ -2242,30 +2166,12 @@ spacefevo2:
 0:60f1:3:00:00
 0:60ec:3:00:00
 
-;*******Space Fever (black and white set 2)
-sfevrbwa:
-sfeverbw:
-0:609d:3:00:00
-0:60a3:3:00:00
-0:60a9:3:00:00
-0:60af:3:00:00
-0:60b5:3:00:00
-0:60bb:3:00:00
-0:60c1:3:00:00
-0:60c7:3:00:00
-0:60cd:3:00:00
-0:60e7:3:00:00
-0:60ec:3:00:00
-0:60f1:3:00:00
-
 ;********galaga.c
 galaga:
 galagamk:
 galagamw:
 galagao:
-galagads:
 gallag:
-galagab2:
 galaga84:
 0:8a20:2d:00:18
 0:83ed:6:00:24
@@ -2277,8 +2183,8 @@ bullsdrt:
 0:5c06:1:00:00
 
 ;********toaplan2.c
-battleg:
-battlegb: 
+bgareggacn:
+bgaregganv:
 0:10ca4c:ed:00:2a
 0:101241:1:45:45
 
@@ -2363,7 +2269,6 @@ strfbomb:
 0:40a8:03:00:01
 
 outrun:
-outruna:
 outrunb:
 0:6046e:118:05:20
 
@@ -2599,10 +2504,6 @@ paclandm:
 
 ;********jrpacman.c
 jrpacman:
-fastjr:
-jrpacad:
-jrhearts:
-jrvectr:
 0:4751:01:48:48
 0:476d:06:40:40
 0:4e88:03:00:00
@@ -2633,50 +2534,6 @@ twineag2:
 ultrax:
 0:1ac8e:28:40:04
 0:e23c:3:40:0f
-
-;**btime by Ziller 
-vecbtime:
-0:0033:27:00:FF
-
-;*******centiped.c by Ziller 
-centidux:
-pacipede:
-vectiped:
-vectrped:
-killiped:
-0:000b:0f:10:01
-0:0023:0f:04:12
-
-;********dkong.c by Ziller 
-kong2600:
-0:6100:AA:94:76
-0:60B8:03:50:00
-0:7641:01:00:00
-0:7621:01:00:00
-0:7601:01:07:07
-0:75e1:01:06:06
-0:75c1:01:05:05
-0:75a1:01:00:00
-
-
-;********galaga.c by Ziller 
-galaga99:
-vgalaga:
-0:8a20:2d:00:18
-0:83ed:6:00:24
-
-;**galaxian: by Ziller 
-buglaxn:
-0:40a8:3:00:00
-
-;********milliped.c by Ziller 
-silliped:
-0:64:30:75:17
-0:24:1:a0:a0
-
-;********mrdo.c by Ziller 
-mrdigdo:
-0:e017:64:01:00
 
 ;******zero point 2
 zeropnt2:
@@ -3041,7 +2898,7 @@ chaknpop:
 0:8466:1:14:14
 
 ;*******battle wings
-bwing:
+bwingso:
 0:d00:f0:34:20
 0:0d:4:00:00
 
@@ -3249,8 +3106,8 @@ raiga:
 0:060082:8c:00:20
 
 ;*******(halley's comet)(By Firebrand)
-halleys:
-halleycj:
+halleysc:
+halleyscj:
 0:fc3c:23:02:54
 0:fc21:3:02:00
 
@@ -3471,8 +3328,8 @@ willowuo:
 0:fff03e:04:00:00
 
 ;spiderman (us) and clones (by GeoMan)
-spidey:
-spideyj:
+spidmanu:
+spidman:
 0:208c00:80:a0:00
 
 ;pirates (by GeoMan) - 10th score not saved, driver
@@ -3543,7 +3400,7 @@ bangb:
 0:fe5a4c:ee:41:01
 
 ;*******(alligator hunt (unprotected))
-aligatun:
+aligatorun:
 0:fe51da:2:42:68
 0:feaf02:98:42:2e
 
@@ -3754,7 +3611,7 @@ armwaru:
 
 ;Gigawing(USA/Japan)  (by tamphax)
 gigawing:
-gwingj:
+gigawingj:
 0:ff70dc:170:00:01
 
 ;(cassette: tornado) (by GeoMan)
@@ -3855,7 +3712,7 @@ ripcord:
 0:36:2:0:0
 
 ;(next space, the) (by GeoMan)
-tnexspce:
+tnextspc:
 0:70016:4:0:0
 0:72b40:50:0:0
 0:a0f56:10:30:4e
@@ -4216,7 +4073,7 @@ soldivid:
 0:600bb68:1e:24:02
 
 ;(space bomber) (by Paul Priest)
-sbomberb:
+sbomber:
 0:600c904:28:00:c0
 0:600c92c:3c:1e:00
 
@@ -4355,8 +4212,8 @@ gcpinbal:
 0:ff000e:70:00:00
 
 ;*******segac2.c (ichidant-r (puzzle_action 2 (english & japan)))
-ichidant:
-ichidnte:
+ichirj:
+ichir:
 0:fffc3d:27:00:00
 
 ;*******iqblock.c (iq-block)
@@ -4540,7 +4397,6 @@ ecofghtr:
 0:ff8106:4:00:00
  
 ;********psikyo.c (battle k-road (japan))
-btlkrodj:
 btlkroad: 
 0:fe1af4:4e:00:04
 
@@ -4576,11 +4432,6 @@ eggs:
 0:400:1e:17:00
 0:015:3:00:03
 
-;(scorpion (bootleg on galaxian hardware)) (by GeoMan)
-scorpng:
-0:4207:f:00:00
-0:42ad:f:10:10
-
 ;(sauro) (by GeoMan) 
 sauro:
 sauroa:
@@ -4596,7 +4447,7 @@ sasuke:
 0:24:2:00:05
 
 ;********galaxian. c ??? (wild west c.o.w.boys of moo mesa (us))
-moo:
+moomesa:
 0:1801e0:97:00:1a
  
 ;(samurai (sega)) (by GeoMan)
@@ -4777,7 +4628,6 @@ newsin7:
 0:413d:3:0:0
 
 ;(navalone) (by GeoMan)
-navalone:
 navarone: 
 0:402d:3:0:0
 
@@ -4828,7 +4678,7 @@ kengo:
 0:e09f2:82:10:20
  
 ;(kodure ookami (japan)) (by GeoMan)
-kodure: 
+kozure:
 0:637c0:4:00:00 
 0:635b4:28:00:00
 
@@ -4871,7 +4721,7 @@ losttombh:
 0:8110:50:03:00
 
 ;(mach rider) (by GeoMan)
-machridr:
+nvs_machrider:
 0:0714:50:00:4b
  
 ;(mad crasher) (by GeoMan)
@@ -4923,7 +4773,6 @@ mystston:
 ;(cyberbots: fullmetal madness (japan 950420)) (by GeoMan)
 cybots: 
 cybotsj:
-cybotsjregion:
 0:ffe6a0:5:00:43
 0:ffe6a5:4b:41:00
  
@@ -5129,8 +4978,6 @@ kaiteids:
 0:e0180:d8:00:02
  
 ;********system16.c (wonder boy iii - monster lair (set 1))
-wb3b:
-wb3a:
 wb31:
 wb34:
 wb3:
@@ -5153,7 +5000,6 @@ gundl94:
 ;(battle circuit (japan 970319)) (by GeoMan)
 batcirj:
 batcira:
-batcirjregion:
 0:ff0482:35:00:03
 0:ff04b7:e3:03:00
 
@@ -5197,7 +5043,7 @@ mia:
 0:6012a:4:00:30
 
 ;********taito_f2.c (mega blast (world))
-megab:
+megablst:
 0:203f38:32:00:52
 0:2043ea:4:00:00
 0:2043eb:1:08:08
@@ -5519,8 +5365,7 @@ warriorb:
 0:202b25:1:01:01
 
 ;********cps2.c (rockman 2 : the power fighters (japan 960708))
-rckman2j:
-rckman2jregion:
+rockman2j:
 0:ffefc0:118:00:02
 0:fff047:1:01:01
 
@@ -5618,7 +5463,7 @@ garuka:
 
 ;Main Event (by GeoMan)
 mainevt:
-mainevt2:
+mainevto:
 ringohja:
 0:415d:45:ae:77
 
@@ -6186,10 +6031,6 @@ arknoid2:
 0:ec81:27:01:4e
 0:e3a8:3:01:00
 
-;*********(block block (world 910910))
-blocka:
-0:e0f0:50:54:85
-
 ;*******megasys1.c (saint dragon)
 stdragon:
 0:f8d00:7c:00:d3
@@ -6260,7 +6101,6 @@ btlecity:
 0:3f:1:02:02
 
 ;********system16.c (wonder boy 3 (bootleg))
-wb3bl:
 wb3bbl:
 0:ffc8b8:28:4c:00
 0:ffc8de:1:30:30
@@ -6401,7 +6241,6 @@ marvins:
 0:c28c:1:01:01
 
 ;*********outrun.c (super hang-on (bootleg))
-shangonb:
 shangonrb:
 0:20d400:1b2:01:00
 0:20d5ad:1:20:20
@@ -6459,7 +6298,7 @@ higemaru:
 ;********cabal.c (us set 1 & 2 )
 cabalbl:
 cabal:
-cabal2:
+cabalus2:
 0:42167:63:44:00
 
 ;********baraduke.c (baraduke)
@@ -7076,7 +6915,6 @@ pbobbl2n:
 polepos2:
 polepos2b:
 polepos2a:
-poleps2c:
 0:3000:7f2:d0:a2
 
 ;********polepos.c (pole position)
@@ -7145,7 +6983,7 @@ megaforcu:
 0:9181:1:18:18
 
 ;********vsnes.c (platoon)
-platoon:
+nvs_platoon:
 0:700:e9:10:60
 
 ;********vsnes.c (super skykid)
@@ -7405,7 +7243,6 @@ invaderl:
 0:20E0:03:00:00
 
 invadpt2:
-invdpt2m:
 moonbase:
 invaddlx: 
 0:20f4:2:00:05
@@ -7424,7 +7261,6 @@ lagunar:
 0:2005:3:00:00
 
 lrescue:
-warl:
 desterth:
 ;updated when start a game
 0:20db:1:0a:0a
@@ -7522,17 +7358,17 @@ valtric:
 
 ;********arkanoid.c
 arkanoid:
-arknoidu:
+arkanoidu:
 ;arkbl2: 	; game doesn't work yet
 ;arkbl3: 	; testdriver not included in binary
 ;arkbloc2: 	; testdriver not included in binary
 arkblock:
 arkangc:
-arknoiuo:
+arkanoiduo:
 0:ef79:23:00:52
 0:c4df:3:00:00
 
-arknoidj:
+arkanoidja:
 0:ef75:23:00:52
 0:c4df:3:00:00
 
@@ -7602,7 +7438,7 @@ mofflott:
 ;********atarisy1.c
 marble:
 marble2:
-marblea:
+marble4:
 0:401e92:32:00:3a
 
 ;********atarisy2.c
@@ -7783,7 +7619,6 @@ cadashj1:
 
 ;********canyon.c
 canyon:
-canbprot:
 canyonp:
 0:0037:4:00:00
 
@@ -7808,7 +7643,6 @@ ccboot2:
 0:8083:55:02:00
 
 ;*******centiped.c
-centipb2:
 centiped2:
 centiped:
 centiped3:
@@ -7878,13 +7712,12 @@ joemac:
 0:1877fb:1:30:30
 0:1877fa:ae:00:00
 
-cninja0:
 stoneage:
 0:1877f7:1:30:30
 0:1877f6:ae:00:00
 
 ;********combatsc.c
-combasc:
+combatsc:
 combatscb:
 combatscj:
 combatsct:
@@ -7931,7 +7764,7 @@ cosmicg:
 0:3C10:4:00:00  
 
 panic:
-panica:
+panic3:
 panicger:
 0:40c1:5:00:00
 0:5c00:c:09:15
@@ -7987,7 +7820,6 @@ lostwrld:
 
 ghouls:
 ghoulsu: 
-ghoulsj:
 daimakai: 
 0:ffbf4c:78:48:a8
 0:ff087a:04:00:00
@@ -8056,11 +7888,8 @@ qtono2j:
 0:ff51fe:04:06:00
 
 sf2:
-sf2a:
 sf2b:
-sf2e:
 sf2j:
-sf2jb:
 sf2ua:
 sf2ub:
 sf2ue:
@@ -8234,8 +8063,6 @@ gondo:
 gondou:
 0:1532:48:21:00
 
-lastmiss:
-lastmss2:
 lastmisn:
 lastmisnu6:
 lastmisnu5:
@@ -8288,9 +8115,6 @@ dzigzag:
 dkong:
 dkongjo:
 dkongj:
-dkongjpo:
-dkjrjp:
-dkjrbl:
 dkongo:
 dkongjo1:
 0:6100:AA:94:76
@@ -8351,7 +8175,6 @@ eprom2:
 
 ;********espial.c
 espial:
-espiale:
 0:5842:78:00:27
 
 ;********exctsccr.c
@@ -8386,7 +8209,7 @@ mtrap4:
 0:0380:23:00:48
 
 venture:
-venture2:
+venture5a:
 venture4:
 0:0380:23:00:53
 
@@ -8594,8 +8417,8 @@ galaga3c:
 ;********gauntlet.c
 ; note saves last level completed and high scores
 gauntlet:
-gauntir1:
-gauntir2:
+gauntletr5:
+gauntletr7:
 gauntlet2p:
 0:904010:2:0:7
 0:904DE8:C8:00:50
@@ -8638,7 +8461,6 @@ grobda:
 
 ;********gunsmoke.c
 gunsmoke:
-gunsmrom:
 gunsmokeu:
 gunsmokeuc:
 0:e680:50:00:14
@@ -9042,7 +8864,6 @@ devstors:
 0:41c4:2e:01:01
 
 digdug2:
-digdug2a:
 digdug2o:
 0:11b0:50:00:01
 0:100b:3:00:00
@@ -9053,7 +8874,6 @@ motos:
 0:1831:4:00:00
 
 todruaga:
-todruagb:
 todruagao:
 0:102a:32:00:45
 0:100b:3:00:00
@@ -9118,7 +8938,7 @@ maniach2:
 0:0028:3:00:00
 
 ;********mcr3.c
-destderb:
+demoderbc:
 0:e4e4:ce:01:00
 0:e7f7:1:76:76
 
@@ -9256,7 +9076,6 @@ dspirit1:
 0:40d0:3:00:00
 
 galaga88:
-galag88b:
 galaga88j:
 0:4a0d:6:00:00
 0:4b75:60:00:01
@@ -9326,7 +9145,7 @@ gradius:
 0:7009a:1:73:73
 
 nemesis: ; top score not right
-nemesuk: ; top score not right
+nemesisuk: ; top score not right
 0:06509a:1:76:76
 0:065010:8c:00:00
 0:060099:1:05:05
@@ -9491,7 +9310,6 @@ spnchout:
 0:d4b0:28:01:00
 
 ;********qwakprot.c
-qwakprot:
 qwak:
 0:0045:3:00:00
 0:0108:3:4d:43
@@ -9551,7 +9369,6 @@ rocnropek:
 
 ;********rollrace.c
 fightrol:
-rollrace:
 rollace:
 0:c060:3e:00:11
 0:c026:3:00:00
@@ -9562,7 +9379,6 @@ route16c:
 0:4032:9:00:00
 
 stratvox:
-stratvxb:
 speakres:
 0:4001:3:00:00
 0:4010:3:00:00
@@ -9660,13 +9476,10 @@ tacscan:
 borench:
 0:fff410:44:4d:05
 
-puyopuyo:
 puyo:
 puyoj:
 puyoja:
 puyobl:
-puyopuya:
-puyopuyb:
 0:fffce2:4c:13:98
 
 puyopuy2:
@@ -9835,7 +9648,6 @@ gwarb:
 0:e3ae:3:00:00
 
 bermudat:
-bermudaj:
 bermudatj:
 0:febe:50:00:4f
 0:e3ce:3:00:00
@@ -9931,14 +9743,6 @@ sqixb2:
 0:f4c0:28:00:03
 0:f8f1:4:75:00
 
-;********surpratk.c
-;* you must exit this game while in-game top score is displaying (not highscore table)*
-;* for in-game top score to save correctly(because of way game uses videoram)
-surpratk:
-0:b00:5a:11:31
-0:5980:4:00:00
-0:609e:6:01:00
-
 ;********system1.c
 4dwarrio:
 0:d300:96:00:4e
@@ -9963,7 +9767,6 @@ myhero:
 0:c017:3:00:00
 
 myherok:
-myheroj:
 sscandal:
 0:d300:a0:00:20
 0:c017:3:00:00
@@ -9988,7 +9791,6 @@ wboy:
 wboy2:
 wboy3:
 wboy4:
-wboy4u:
 wboyu: ;*note* only 1/2 works... 
 wbdeluxe:
 wboyo:
@@ -9999,7 +9801,6 @@ wboy2u:
 0:e85c:1:13:13
 0:e85d:8:08:10
 
-wbmlju:
 wbmljb:
 wbml: 
 0:c101:1:24:24
@@ -10031,7 +9832,7 @@ fantzone:
 0:fffc00:38:00:52
 0:ffc22c:4:00:00
 
-fantzono:
+fantzone1:
 0:fffc00:38:00:95
 0:ffc22c:4:00:00
 
@@ -10042,7 +9843,6 @@ hangon:
 hwchamp:
 0:fff400:318:10:00
 
-moonwlkb:
 mwalkbl:
 0:fffc00:50:00:4a
 0:ffe020:4:00:00
@@ -10055,8 +9855,7 @@ sharrier:
 tetrisbl:
 0:ffe800:64:45:08
 
-timscanr:
-timescn:
+timescan:
 0:ffc036:1:00:00
 0:ffc037:2:01:20
 0:ffc039:1:00:00
@@ -10362,10 +10161,9 @@ plumppop:
 0:e471:3:00:00
 
 tnzs:
-tnzsb:
 0:e68d:23:00:55
 
-tnzs2:
+tnzsop:
 0:ec0a:23:00:55
 
 
@@ -10384,7 +10182,6 @@ hellfire:
 0:42300:c2:00:08
 
 outzone:
-outzonep:
 outzonea:
 0:2401de:18:00:00
 0:240503:4f:3f:3f
@@ -10425,7 +10222,7 @@ zerowing:
 0:81776:4:00:00
 
 batrider:
-batridra:
+batriderja:
 0:20fa20:310:00:30
 
 ;*** top score updates on level 1 start ***
@@ -10467,7 +10264,6 @@ snowbro2:
 0:1000a0:28:00:45
 
 truxton2:
-tatsujn2:
 0:100300:7c:00:01
 
 vfive:
@@ -10531,7 +10327,7 @@ m660b:
 0:E181:1:30:30
 
 tsamurai:
-tsamura2:
+tsamuraia:
 nunchaku:
 yamagchi:
 0:c060:1e:00:00
@@ -10540,8 +10336,8 @@ yamagchi:
 
 ;********tumblep.c
 tumblep:
-tumblepb:
-tumblep2:
+tumbleb:
+tumbleb2:
 tumblepj:
 0:123c10:a0:44:50
 0:123c01:3:00:00
@@ -10617,7 +10413,6 @@ kuhga:
 
 ;********vendetta.c
 vendetta:
-vendett2:
 vendetta2pp:
 vendetta2pd:
 vendettar:
