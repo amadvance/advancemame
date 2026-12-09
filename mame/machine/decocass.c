@@ -761,6 +761,62 @@ READ8_HANDLER( decocass_type1_cexplore_r )
 	return data;
 }
 
+/**
+ * Type 1 dongle of the Treasure Island region D cassette, from the MAME
+ * type1_latch_ctisland3 map with a handcrafted PROM: bit 0 is the inverted
+ * latched bit, bits 1,2,4,5,7 come from the PROM, bit 3 passes, bit 6 is
+ * the latched bit.
+ */
+READ8_HANDLER( decocass_type1_ctisland3_r )
+{
+	static UINT8 latch1;
+	UINT8 data;
+
+	if (1 == (offset & 1))
+	{
+		if (0 == (offset & E5XX_MASK))
+			data = cpunum_get_reg(2, I8X41_STAT);
+		else
+			data = 0xff;
+
+		data = BIT0(data) | (BIT1(data) << 1) | 0x7c;
+	}
+	else
+	{
+		offs_t promaddr;
+		UINT8 save;
+		UINT8 *prom = memory_region(REGION_USER1);
+
+		if (firsttime)
+		{
+			firsttime = 0;
+			latch1 = 0; 	 /* reset latch (??) */
+		}
+
+		if (0 == (offset & E5XX_MASK))
+			data = cpunum_get_reg(2, I8X41_DATA);
+		else
+			data = 0xff;
+
+		save = data;	/* save the unmodifed data for the latch */
+
+		promaddr = (BIT1(data) << 0) | (BIT2(data) << 1) | (BIT4(data) << 2) | (BIT5(data) << 3) | (BIT7(data) << 4);
+
+		data =
+			((1 - ((latch1 >> 0) & 1)) << 0) |
+			(((prom[promaddr] >> 0) & 1) << 1) |
+			(((prom[promaddr] >> 1) & 1) << 2) |
+			(((save >> 3) & 1) << 3) |
+			(((prom[promaddr] >> 2) & 1) << 4) |
+			(((prom[promaddr] >> 3) & 1) << 5) |
+			(((latch1 >> 6) & 1) << 6) |
+			(((prom[promaddr] >> 4) & 1) << 7);
+
+		latch1 = save;		/* latch the data for the next A0 == 0 read */
+	}
+	return data;
+}
+
 READ8_HANDLER( decocass_type1_map3_r )
 {
 	static UINT8 map[] = {
@@ -1565,6 +1621,13 @@ MACHINE_RESET( ctisland )
 	decocass_dongle_r = decocass_type1_r;
 	type1_inmap = MAKE_MAP(2,1,0,3,4,5,6,7);
 	type1_outmap = MAKE_MAP(2,1,0,3,4,5,6,7);
+}
+
+MACHINE_RESET( ctisland3 )
+{
+	decocass_init_common();
+	LOG(0,("dongle type #1 (DE-0061 custom)\n"));
+	decocass_dongle_r = decocass_type1_ctisland3_r;
 }
 
 MACHINE_RESET( csuperas )

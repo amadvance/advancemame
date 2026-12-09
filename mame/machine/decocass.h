@@ -35,6 +35,7 @@ extern WRITE8_HANDLER( decocass_reset_w );
 extern READ8_HANDLER( decocass_type1_r );
 extern READ8_HANDLER( decocass_type1_map1_r );
 extern READ8_HANDLER( decocass_type1_cexplore_r );
+extern READ8_HANDLER( decocass_type1_ctisland3_r );
 extern READ8_HANDLER( decocass_type1_map3_r );
 
 extern READ8_HANDLER( decocass_e5xx_r );
@@ -51,6 +52,7 @@ extern MACHINE_RESET( castfant );
 extern MACHINE_RESET( cluckypo );
 extern MACHINE_RESET( cterrani );
 extern MACHINE_RESET( cexplore );
+extern MACHINE_RESET( ctisland3 );
 extern MACHINE_RESET( cprogolf );
 extern MACHINE_RESET( cmissnx );
 extern MACHINE_RESET( cdiscon1 );

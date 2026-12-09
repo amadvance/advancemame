@@ -1922,9 +1922,9 @@ ROM_START( thndblst )
 	ROM_LOAD16_BYTE( "lt_c-h1-.ic27", 0x040001, 0x020000, CRC(d7dd3d48) SHA1(b848feee55159e334f711e4f661d415ffc1e3513) )
 	ROM_LOAD16_BYTE( "lt_c-l1-.ic26", 0x040000, 0x020000, CRC(b94b3bd8) SHA1(7b89d9177d8b357b09317606cb2070c14c3449a5) )
 
-	ROM_REGION( 0x100000, REGION_CPU2, 0 )	/* 1MB for the audio CPU */
-	ROM_LOAD16_BYTE( "lt_d-sh0.rom", 0x000001, 0x010000, CRC(af5b224f) SHA1(a07f2c6ca0e65af016d74b90342cfaab7535324e) )
-	ROM_LOAD16_BYTE( "lt_d-sl0.rom", 0x000000, 0x010000, CRC(cb3faac3) SHA1(e1ee32fac7ee9e97fbf68904572e90aa9d0c9460) )
+	ROM_REGION( 0x100000, REGION_CPU2, 0 )	/* 1MB for the audio CPU, half size of lethalth ROMs, same program data */
+	ROM_LOAD16_BYTE( "lt_c-sh0-a.ic14", 0x000001, 0x008000, CRC(cb76fd08) SHA1(5329ebb68a10db21c1fffff40cb783a1f9c55db6) ) /* M5L27256K EPROM */
+	ROM_LOAD16_BYTE( "lt_c-sl0-a.ic17", 0x000000, 0x008000, CRC(abea2071) SHA1(4e3540058d696eb39033b5769850279543746e07) ) /* M5L27256K EPROM */
 
 	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE ) /* Tiles */
 	ROM_LOAD( "lt_c0.ic9",  0x000000, 0x040000, CRC(ada0fd50) SHA1(7eeb33360cacddf8887f3acce65350af0251936d) ) /* unlabeled mask ROMs, use silkscreen designation & IC locations */
