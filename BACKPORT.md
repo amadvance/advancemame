@@ -17,6 +17,18 @@ Reference for porting fixes from modern MAME and debugging game drivers. Basic b
 
 For files adapted from MAME, retain the license and copyright headers and the relevant part of the original top comment. When there are implementation or behavior differences, add a separate `/* ... */` comment headed `Differences from MAME:` immediately after the top comment, following examples as existing code. Describe the actual differences (APIs, rendering, synchronization, memory layout, timing or limitations). Omit this block when there are no differences to document.
 
+In driver files, group the `GAME()` lines at the end of the file into these sections, in this order, each comment surrounded by blank lines (see `mame/drivers/cps2.c`):
+
+```c
+/* In MAME 0.XXX. */
+
+/* In HBMAME 0.YYY, not in MAME 0.XXX. */
+
+/* Only in AdvanceMAME, not in MAME 0.XXX and HBMAME 0.YYY. */
+```
+
+`0.XXX` and `0.YYY` are the versions of the installed `mame` and `hbmame` binaries. Omit a section without sets, and omit also the `/* In MAME 0.XXX. */` comment when the file has only MAME sets. When adding a set, put its `GAME()` line in the matching section, creating the section comment if the file does not have it yet.
+
 1. **C vs C++ Device Hierarchy**: Modern MAME (0.155+) uses C++ classes derived from `driver_device` and `device_t`, `MCFG_*` macros and member handlers. AdvanceMAME uses C functions (`READ8_HANDLER`, `WRITE8_HANDLER`, `DRIVER_INIT`, `MACHINE_RESET`, `VIDEO_START`, `VIDEO_UPDATE`).
 
 2. **Word vs. Byte Offsets**: Modern MAME 16-bit spaces (`AS_PROGRAM, 16`) pass word offsets (`offset 1` = byte 2), while AdvanceMAME memory maps use byte addresses (`ADDRESS_SPACE_PROGRAM, 8`, `AM_RANGE` in bytes). When porting address bit swaps or multiplexed registers, shift the masks: a modern `offset & 0x08` corresponds to `offset & 0x10` (e.g. a CRTC register word offset bit 3/4 swap is a byte offset bit 4/5 swap). Wrong masks compile without warnings but silently scramble tilemaps, palettes or sprite attributes.
