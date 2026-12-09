@@ -796,7 +796,11 @@ static MACHINE_DRIVER_START( omega )
 	MDRV_CPU_VBLANK_INT(omega_irqgen,1)
 	MDRV_MACHINE_RESET(omega)
 
-	MDRV_FRAMES_PER_SECOND(18432000.0 / 3 / 384 / 263)
+	/* MAME uses 18.432MHz/3/384/263 = 60.84Hz with an unknown pixel clock divisor. */
+	/* That rate is near enough to a 60Hz display to enable the vsync, but the */
+	/* emulation then runs at the display rate and the sound is continuously */
+	/* stretched to stay in sync, making it dirty. Use 60Hz like Gigas. */
+	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000.0 * (263 - 224) * 384 / (18432000 / 3))
 
 	MDRV_SOUND_REPLACE("sn1", SN76496, 18432000/6)
