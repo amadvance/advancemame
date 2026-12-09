@@ -716,6 +716,7 @@ struct advance_video_config_context {
 	double fps_fixed;                         /**< Fixed fps. If ==0 use the original fps. */
 	int fastest_time;                         /**< Time for turbo at the startup [seconds]. */
 	int measure_time;                         /**< Time for the speed measure [seconds]. */
+	adv_bool bench_emu_flag;                  /**< Benchmark without video or audio output. */
 	adv_bool restore_flag;                    /**< Reset the video mode at the exit [boolean]. */
 	unsigned magnify_factor;                  /**< Magnify factor requested [0=auto,1,2,3,4]. */
 	unsigned magnify_size;                    /**< Magnify target size. */

@@ -2070,6 +2070,15 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 		}
 	}
 
+	if (context->config.bench_emu_flag) {
+		/* A PC breakpoint still exits after capturing the CPU state. */
+		if (record_context->state.debug_break_pending) {
+			record_context->state.debug_break_pending = 0;
+			CONTEXT.input.state.input_forced_exit_flag = 1;
+		}
+		return;
+	}
+
 	/* bitmap */
 	if (!skip_flag || record_context->state.debug_break_pending) {
 		/* direct overlays modify the bitmap saved in recordings; keep their settings for when recording ends */
@@ -2220,7 +2229,7 @@ static void video_frame_debugger(struct advance_video_context* context, const st
  */
 void advance_video_frame(struct advance_video_context* context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, adv_bool skip_flag)
 {
-	if (context->state.debugger_flag) {
+	if (context->state.debugger_flag && !context->config.bench_emu_flag) {
 		video_frame_debugger(context, debug, debug_palette, debug_palette_size);
 	} else {
 		video_frame_game(context, record_context, ui_context, game, skip_flag);
