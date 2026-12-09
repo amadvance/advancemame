@@ -1092,14 +1092,12 @@ static void update_cycle_counting(void)
 	int cpu = cpu_getactivecpu();
 	mips3.compare_timer_clock = cycles_to_sec[cpu];
 
-	/* modify the timer to go off */
 	/*
-	 * Compare keeps counting while its interrupt is masked. Firmware enables
-	 * IM7 after setting up the kernel; postponing the deadline until then
-	 * can turn the first tick into a full 32-bit Count wrap.
+	 * Only a Compare write arms the timer. The interrupt mask controls
+	 * delivery, so changing it must leave the deadline alone. Recomputing a
+	 * deadline that has just elapsed can defer the next tick by a Count wrap.
 	 */
-	if ((mips3.cpr[0][COP0_PRId] == 0x5500 && mips3.compare_active)
-		|| (mips3.cpr[0][COP0_PRId] != 0x5500 && (SR & 0x8000) && mips3.cpr[0][COP0_Compare] != 0xffffffff)) {
+	if (mips3.compare_active) {
 		UINT32 count = (activecpu_gettotalcycles64() - mips3.count_zero_time) / 2;
 		UINT32 compare = mips3.cpr[0][COP0_Compare];
 		UINT64 cyclesleft = (UINT64)(UINT32)(compare - count) * 2;
@@ -1162,17 +1160,10 @@ INLINE void set_cop0_reg(int idx, UINT64 val)
 		break;
 
 	case COP0_Status :
-	{
-		/* update interrupts and cycle counting */
-		UINT32 diff = mips3.cpr[0][idx] ^ val;
-
 		mips3.cpr[0][idx] = val;
-		if ((diff & 0x8000) && mips3.cpr[0][COP0_PRId] != 0x5500)
-			update_cycle_counting();
 		/* the recompiler checks SR_COP1 and SR_FR at run time: no flush here */
 		check_irqs();
 		break;
-	}
 
 	case COP0_Count :
 		mips3.count_zero_time = activecpu_gettotalcycles64() - ((UINT64)(UINT32)val * 2);
@@ -3203,10 +3194,7 @@ static void mips3_set_info(UINT32 state, union cpuinfo* info)
 
 	case CPUINFO_INT_PC :
 	case CPUINFO_INT_REGISTER + MIPS3_PC :                   mips3.pc = info->i; break;
-	case CPUINFO_INT_REGISTER + MIPS3_SR :
-		mips3.cpr[0][COP0_Status] = info->i;
-		mips3.compare_timer_clock = 0;
-		break;
+	case CPUINFO_INT_REGISTER + MIPS3_SR :                   mips3.cpr[0][COP0_Status] = info->i; break;
 	case CPUINFO_INT_REGISTER + MIPS3_EPC :                  mips3.cpr[0][COP0_EPC] = info->i; break;
 	case CPUINFO_INT_REGISTER + MIPS3_CAUSE :                mips3.cpr[0][COP0_Cause] = info->i; break;
 	case CPUINFO_INT_REGISTER + MIPS3_COUNT :
@@ -3215,6 +3203,7 @@ static void mips3_set_info(UINT32 state, union cpuinfo* info)
 		break;
 	case CPUINFO_INT_REGISTER + MIPS3_COMPARE :
 		mips3.cpr[0][COP0_Compare] = info->i;
+		mips3.compare_active = 1;
 		mips3.compare_timer_clock = 0;
 		break;
 	case CPUINFO_INT_REGISTER + MIPS3_INDEX :                mips3.cpr[0][COP0_Index] = info->i; break;
