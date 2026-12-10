@@ -590,11 +590,14 @@ DRIVER_INIT( pceboard )
  */
 DRIVER_INIT( pcfboard )
 {
+	/* the banked program, either 128k or 256k, starts at 0x10000 */
+	int size = memory_region_length( REGION_CPU2 ) - 0x10000;
+
 	/* We do manual banking, in case the code falls through */
 	/* Copy the initial banks */
-	memcpy( &memory_region( REGION_CPU2 )[0x08000], &memory_region( REGION_CPU2 )[0x28000], 0x8000 );
+	memcpy( &memory_region( REGION_CPU2 )[0x08000], &memory_region( REGION_CPU2 )[0x10000 + size - 0x8000], 0x8000 );
 
-	mmc1_rom_mask = 0x07;
+	mmc1_rom_mask = size / 0x4000 - 1;
 
 	/* MMC mapper at writes to $8000-$ffff */
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x8000, 0xffff, 0, 0, mmc1_rom_switch_w );

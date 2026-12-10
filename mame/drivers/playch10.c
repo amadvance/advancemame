@@ -58,6 +58,7 @@
  *     - 1942                              (NF) - Standard board
  *     - Balloon Fight                     (BF) - Standard board
  *     - Baseball                          (BA) - Standard board
+ *     - Bases Loaded                      (??) - F board
  *     - Baseball Stars                    (B9) - F board
  *     - Captain Sky Hawk                  (YW) - i board
  *     - Castlevania                       (CV) - B board
@@ -99,6 +100,7 @@
  *     - Teenage Mutant Ninja Turtles      (U2) - F board
  *     - Teenage Mutant Ninja Turtles 2    (2N) - G board
  *     - Tennis                            (TE) - Standard board
+ *     - Tiny Toon Adventures              (TT) - G board
  *     - Track & Field                     (TR) - A board
  *     - Trojan                            (TJ) - B board
  *     - The Goonies                       (GN) - C board
@@ -1354,6 +1356,22 @@ ROM_START( pc_rrngr )	/* Rescue Rangers */
     ROM_LOAD( "security.prm", 0x00000, 0x10, CRC(1c2e1865) SHA1(ab2aa76d74c9e76c7ee3f9a211b1aefe5708a23f) )
 ROM_END
 
+ROM_START( pc_bload )	/* Bases Loaded */
+	BIOS_CPU
+	ROM_LOAD( "new game 1.u2", 0x0c000, 0x2000, CRC(43879cc5) SHA1(dfde35e255825fffc22b5495c1e3bc1cfad7e9c0) ) /* extra bios code for this game */
+    BIOS_GFX
+
+    ROM_REGION( 0x50000, REGION_CPU2, 0 )  /* 64k for code */
+	ROM_LOAD( "u3",       0x10000, 0x20000, CRC(14a77a61) SHA1(6283f0dc8e9a2bbcd7ed452aa30cf646a6526837) )	/* banked */
+	ROM_LOAD( "bases loaded 9a70 prg-h.u4", 0x30000, 0x20000, CRC(f158f941) SHA1(e58bdcfb62d25348f5c81b2cf8001fc2c9e04eb2) )	/* banked */
+
+    ROM_REGION( 0x020000, REGION_GFX2, 0 )	/* cart gfx */
+    ROM_LOAD( "u1",       0x00000, 0x20000, CRC(02ff6ae9) SHA1(ba15b91f917c9e722d1d8b24b5783bd5eac6a4e7) )
+
+    ROM_REGION( 0x0100,  REGION_USER1, 0 )	/* rp5h01 data */
+    ROM_LOAD( "security.u6", 0x00000, 0x10, CRC(b69309ab) SHA1(a11ae46ed4c6ae5c22bab36593a53535a257fd4f) )
+ROM_END
+
 ROM_START( pc_ynoid )	/* Yo! Noid */
 	BIOS_CPU
 	ROM_LOAD( "yc-u2",   0x0c000, 0x2000, CRC(0449805c) SHA1(3f96687eae047d1f8095fbb55c0659c9b0e10166) ) /* extra bios code for this game */
@@ -1608,6 +1626,22 @@ ROM_START( pc_ngai2 )	/* Ninja Gaiden 2 */
     ROM_LOAD( "security.prm", 0x00000, 0x10, CRC(682dffd1) SHA1(87ea54b3d725a552b397ccb2af0ccf8bd6452a7c) )
 ROM_END
 
+ROM_START( pc_ttoon )	/* Tiny Toon Adventures */
+	BIOS_CPU
+	ROM_LOAD( "tt-gm2.u3", 0x0c000, 0x2000, CRC(d2764d91) SHA1(393b54148e9250f14d83318aed6686cc04b923e6) ) /* extra bios code for this game */
+    BIOS_GFX
+
+    ROM_REGION( 0x50000, REGION_CPU2, 0 )  /* 64k for code */
+	ROM_LOAD( "tt-prg.u5", 0x10000, 0x20000, CRC(9cb55b96) SHA1(437c326a4575895b9d7e567cab4f70b2f44ed8dd) )	/* banked */
+	ROM_RELOAD(			   0x30000, 0x20000 )
+
+    ROM_REGION( 0x020000, REGION_GFX2, 0 )	/* cart gfx */
+    ROM_LOAD( "tt-chr.u1", 0x00000, 0x20000, CRC(a024ae14) SHA1(2e797a173161a61c14ce299e3c5a31c6029f2b50) )
+
+    ROM_REGION( 0x0100,  REGION_USER1, 0 )	/* rp5h01 data */
+    ROM_LOAD( "security.u6", 0x00000, 0x10, CRC(b69309ab) SHA1(a11ae46ed4c6ae5c22bab36593a53535a257fd4f) )
+ROM_END
+
 /* H-Board Games */
 ROM_START( pc_pinbt )	/* PinBot */
     BIOS_CPU
@@ -1737,6 +1771,7 @@ GAMEB( 1989, pc_ftqst, playch10, playch10, playch10, playch10, pcfboard, ROT0, "
 GAMEB( 1989, pc_bstar, playch10, playch10, playch10, playch10, pcfboard_2, ROT0, "SNK (Nintendo of America license)",		"Baseball Stars: Be a Champ! (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS)
 GAMEOB( 1989, pc_tbowl, tbowl, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Tecmo (Nintendo of America license)",		"Tecmo Bowl (PlayChoice-10)", 0 ) /* NES adaptation of Tecmo Bowl with simplified gameplay */
 GAMEOB( 1990, pc_drmro, drmario, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Nintendo",									"Dr. Mario (PlayChoice-10)", 0 ) /* NES edition of the Vs. System capsule puzzle */
+GAMEB( 1990, pc_bload, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Jaleco (Nintendo of America license)",		"Bases Loaded (Prototype, PlayChoice-10)", 0 )
 GAMEB( 1990, pc_ynoid, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Capcom USA (Nintendo of America license)", "Yo! Noid (PlayChoice-10)", 0 )
 
 /* G-Board Games */
@@ -1750,6 +1785,7 @@ GAMEB( 1990, pc_ngai2, playch10, playch10, playch10, playch10, pcgboard, ROT0, "
 GAMEB( 1991, pc_ngai3, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Tecmo (Nintendo of America license)",		"Ninja Gaiden Episode III: The Ancient Ship of Doom (PlayChoice-10)", 0 )
 GAMEB( 1991, pc_pwbld, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Taito (Nintendo of America license)",		"Power Blade (PlayChoice-10)", 0 )
 GAMEB( 1991, pc_rkats, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Atlus (Nintendo of America license)",		"Rockin' Kats (PlayChoice-10)", 0 )
+GAMEB( 1991, pc_ttoon, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Konami (Nintendo of America license)",		"Tiny Toon Adventures (prototype) (PlayChoice-10)", 0 )
 /* variant with 4 screen mirror */
 GAMEB( 1990, pc_radr2, playch10, playch10, playch10, playch10, pcgboard_type2, ROT0, "Square (Nintendo of America license)",		"Rad Racer II (PlayChoice-10)", 0 )
 GAMEOB( 1985, pc_gntlt, gauntlet, playch10, playch10, playch10, playch10, pcgboard_type2, ROT0, "Atari / Tengen (Nintendo of America license)",	"Gauntlet (PlayChoice-10)", 0 ) /* NES adaptation of Atari's arcade dungeon crawler */
