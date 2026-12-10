@@ -7400,7 +7400,7 @@ GAME( 1999, rcdego, gobyrc, coh3002t, gobyrc, coh3002t, ROT0, "Taito", "RC De Go
 GAME( 1999, flipmaze, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "MOSS / Taito", "Flip Maze (V2.04J 1999/09/02 20:00)", 0 )
 GAME( 2000, mawasunda, coh1002t, coh1002t, mawasunda, mawasunda, ROT0, "Taito", "Mawasunda!! (V2.08J 2000/02/01 11:02:54)", 0 )
 GAME( 2001, shikigam, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro (V2.03J 2001/08/07 18:11)", 0 )
-GAME( 2001, shikigama, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro - internal build (V1.02J 2001/09/27 18:45)", 0 )
+GAME( 2001, shikigama, shikigam, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro - internal build (V1.02J 2001/09/27 18:45)", 0 )
 GAME( 2003, sianniv, coh3002t, coh3002t, taitogn, sianniv, ROT270, "Taito", "Space Invaders Anniversary (V2.02J 2003/09/12 20:00)", 0 )
 GAME( 2003, kollon, coh3002t, coh3002t, taitogn, kollon, ROT0, "Taito", "Kollon (V2.04JA 2003/11/01 12:00)", 0 )
 GAME( 2003, kollonc, kollon, coh3002t, taitogn_jp1, coh3002t_cf, ROT0, "Taito", "Kollon (V2.04JC 2003/11/01 12:00)", 0 )
