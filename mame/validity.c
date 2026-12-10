@@ -166,6 +166,21 @@ static int validate_driver(int drivnum, const machine_config* drv)
 		error = TRUE;
 	}
 
+	/* the GAMEO() parent must exist and be a parent */
+	if (driver->cloneof) {
+		const game_driver* listed_parent = driver_get_name(driver->cloneof);
+		if (!listed_parent || listed_parent->cloneof) {
+			printf("%s: %s is a wrong GAMEO() parent of %s\n", driver->source_file, driver->cloneof, driver->name);
+			error = TRUE;
+		} else {
+			clone_of = driver_get_clone(listed_parent);
+			if (clone_of && !(clone_of->flags & GAME_RESOURCE_FLAGS)) {
+				printf("%s: %s is a clone of a clone\n", driver->source_file, driver->name);
+				error = TRUE;
+			}
+		}
+	}
+
 	/* enforce the shared shortname limit */
 	if (strlen(driver->name) > DRIVER_NAME_MAX) {
 		printf("%s: %s driver name must be %d characters or less\n", driver->source_file, driver->name, DRIVER_NAME_MAX);
