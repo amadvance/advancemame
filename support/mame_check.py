@@ -712,10 +712,12 @@ def main():
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
 	section("Working in AdvanceMAME, not working in MAME (excluding NON_ARCADE_CATEGORIES)", lines)
 
-	# --- emulation flags
+	# --- emulation flags, only of the sets working in both, the not working ones are in the working status sections
 	better = []
 	worse = []
 	for n in common:
+		if not adv[n].working or not mame[n].working:
+			continue
 		if top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
 			continue
 		a = adv[n].features
@@ -734,8 +736,8 @@ def main():
 			better.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_better)))
 		if diffs_worse:
 			worse.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_worse)))
-	section("Emulation flags better in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", better)
-	section("Emulation flags worse in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", worse)
+	section("Working with better flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", better)
+	section("Working with worse flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", worse)
 
 	# --- metadata
 	lines = []
