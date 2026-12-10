@@ -180,12 +180,12 @@ The technical parent/clone relationships are defined by the AdvanceMAME drivers 
 Rules:
 
 1. `parent_shortname` must not be specified in `support/curated.json`; it is derived automatically from `-listxml`.
-2. `romof` represents ROM dependencies, while `cloneof` determines the launcher-visible clone relationship. `parent_shortname` follows `cloneof`.
+2. `romof` represents ROM dependencies, while `cloneof` determines the launcher-visible clone relationship. They differ only for `GAMEO()` sets and for the omitted `cloneof` cases. `parent_shortname` follows `cloneof`.
 3. `GAME_STANDALONE` determines whether a technical clone is exposed as an independent game in `-listxml`.
 4. `original_game` remains available in `curated.json` to identify the historically original game from which a hack, port, or derivative originates. It is independent of the technical parent.
 5. Curated metadata must never override the technical parent/clone relationships supplied by the emulator.
 6. A clone with curated metadata does not necessarily become a standalone game. Curated descriptions and parent/clone grouping are separate concerns; the grouping of a record is defined by its `shortnames` list.
-7. Shortnames and ROMs follow official MAME, but the parent may intentionally differ, for example to group the same game released on different hardware under one entry. Mark such a set with a comment on the line immediately preceding its `GAME()` line, starting with the fixed tag `parent differs from MAME on purpose:` followed by the reason (e.g. `/* parent differs from MAME on purpose: clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */`). Never "fix" the parent of a set carrying this comment, and add the comment whenever a new intentional difference is introduced. A set with `GAME_STANDALONE` needs no comment: the flag already documents that it is intentionally exposed without its MAME parent.
+7. Shortnames and ROMs follow official MAME, but the parent may intentionally differ, for example to group the same game released on different hardware under one entry. Declare such a set with `GAMEO()`, or `GAMEOB()` when it selects a system BIOS, in place of `GAME()` and `GAMEB()`. They take `CLONEOF, ROMOF` in place of `PARENT`: `CLONEOF` is the parent listed in `-listxml`, `ROMOF` is the parent providing the ROMs and the other inherited settings (`0` if none), and they set the `GAME_OVERRIDE` flag. Give the reason in a comment at the end of the same line. Never "fix" the parent of these sets. A set with `GAME_STANDALONE` does not need this: that flag already documents that it is intentionally exposed without its MAME parent.
 
 ### 5. Per-shortname differences: `variants` (optional)
 
