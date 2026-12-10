@@ -973,8 +973,8 @@ static PALETTE_INIT( decocass )
 	/* setup straight/flipped colors for background tiles (D7 of color_center_bot ?) */
 	for (i = 0; i < 8; i++)
 	{
-		colortable[32+i] = 3*8+i;
-		colortable[40+i] = 3*8+((i << 1) & 0x04) + ((i >> 1) & 0x02) + (i & 0x01);
+		colortable[32+i] = 1*8+i;
+		colortable[40+i] = 1*8+((i << 1) & 0x04) + ((i >> 1) & 0x02) + (i & 0x01);
 	}
 
 	/* setup 4 colors for 1bpp object */
@@ -1011,7 +1011,7 @@ static MACHINE_DRIVER_START( decocass )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32*8, 32*8)
-	MDRV_VISIBLE_AREA(1*8, 31*8-1, 1*8, 31*8-1)
+	MDRV_VISIBLE_AREA(0*8, 32*8-1, 1*8, 31*8-1)
 	MDRV_GFXDECODE(decocass_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(32)
 	MDRV_COLORTABLE_LENGTH(32+2*8+2*4)
@@ -1292,7 +1292,6 @@ static MACHINE_DRIVER_START( czeroize )
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(decocass)
 	MDRV_MACHINE_RESET(czeroize)
-	MDRV_VISIBLE_AREA(1*8, 32*8-1, 1*8, 31*8-1)
 MACHINE_DRIVER_END
 
 

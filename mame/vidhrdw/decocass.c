@@ -4,6 +4,12 @@
  * DECO Cassette System vidhrdw
  */
 
+/*
+Differences from MAME:
+- The background is rendered from the tilemap pixmaps.
+- No priority bitmap, the big object color is drawn below sprites and missiles.
+*/
+
 #include "driver.h"
 #include "machine/decocass.h"
 
@@ -42,6 +48,8 @@ static char object_dirty;
 
 static rectangle bg_tilemap_l_clip;
 static rectangle bg_tilemap_r_clip;
+
+static UINT8 empty_tile[16*16];
 
 static UINT32 tile_offset[32*32] = {
 	0x078,0x079,0x07a,0x07b,0x07c,0x07d,0x07e,0x07f,0x0ff,0x0fe,0x0fd,0x0fc,0x0fb,0x0fa,0x0f9,0x0f8,0x278,0x279,0x27a,0x27b,0x27c,0x27d,0x27e,0x27f,0x2ff,0x2fe,0x2fd,0x2fc,0x2fb,0x2fa,0x2f9,0x2f8,
@@ -111,9 +119,11 @@ static void get_bg_l_tile_info(int tile_index)
 	int color = (color_center_bot >> 7) & 1;
 	SET_TILE_INFO(
 			2,
-			(0x80 == (tile_index & 0x80)) ? 16 : decocass_bgvideoram[tile_index] >> 4,
+			decocass_bgvideoram[tile_index] >> 4,
 			color,
 			0);
+	if (tile_index & 0x80)
+		tile_info.pen_data = empty_tile;
 }
 
 static void get_bg_r_tile_info(int tile_index)
@@ -121,9 +131,11 @@ static void get_bg_r_tile_info(int tile_index)
 	int color = (color_center_bot >> 7) & 1;
 	SET_TILE_INFO(
 			2,
-			(0x00 == (tile_index & 0x80)) ? 16 : decocass_bgvideoram[tile_index] >> 4,
+			decocass_bgvideoram[tile_index] >> 4,
 			color,
 			TILE_FLIPY);
+	if (!(tile_index & 0x80))
+		tile_info.pen_data = empty_tile;
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -137,26 +149,98 @@ static void get_fg_tile_info(int tile_index)
 			0);
 }
 
+/**
+ * Check if the tunnel and cross effects of the big object are enabled.
+ * They are off in daylight and during the explosions, unless the cross is on.
+ */
+static int special_active(void)
+{
+	if (mode_set & 0x20)
+		return 1;
+	return (mode_set & 0x03) != 0 && (mode_set & 0x40) == 0;
+}
+
+/**
+ * Check if a pixel is covered by the 1bpp big object, composed by two 64x64
+ * halves mirrored vertically.
+ */
+static int object_pixel(int x, int y)
+{
+	const gfx_element *gfx = Machine->gfx[3];
+	int sy = 64 - part_v_shift + 1;
+	int sx = part_h_shift - 128;
+	int dx, dy;
+
+	if (sy < 0)
+		sy += 256;
+
+	dx = x - sx;
+	dy = y - sy;
+
+	if (dx < 0 || dx >= 128 || dy < -64 || dy >= 64)
+		return 0;
+
+	if (dy < 0)
+		dy = -1 - dy;
+
+	return gfx->gfxdata[(dx >= 64 ? 0 : 1) * gfx->char_modulo + dy * gfx->line_modulo + (dx & 63)] != 0;
+}
+
+/**
+ * Draw the color of the big object, visible only with the cross on.
+ */
 static void draw_object(mame_bitmap *bitmap, const rectangle *cliprect)
 {
-	int sx, sy, color;
+	int x, y, color;
 
-	if (0 == (mode_set & 0x80))  /* part_h_enable off? */
+	if ((mode_set & 0xa0) != 0xa0)	/* part_h_enable and cross on? */
 		return;
 
-	color = (color_center_bot >> 4) & 15;
+	/* D7 also swaps the color bits 1 and 2, as for the background */
+	color = 0x08 | ((color_center_bot >> 6) & 1) | (((color_center_bot >> 5) & 1) << 1) | (((color_center_bot >> 4) & 1) << 2);
+	if (color_center_bot & 0x80)
+		color = 0x08 | ((color << 1) & 0x04) | ((color >> 1) & 0x02) | (color & 0x01);
 
-	sy = 192 - (part_v_shift & 0x7f);
+	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
+	{
+		UINT16 *d = (UINT16 *)bitmap->line[y];
 
-	if (part_h_shift & 0x80)
-		sx = (part_h_shift & 0x7f) + 1;
-	else
-		sx = 91 - (part_h_shift & 0x7f);
+		for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
+			if (object_pixel(x, y))
+				d[x] = Machine->pens[color];
+	}
+}
 
-	drawgfx(bitmap, Machine->gfx[3], 0, color, 0, 0, sx + 64, sy, cliprect, TRANSPARENCY_PEN, 0);
-	drawgfx(bitmap, Machine->gfx[3], 1, color, 0, 0, sx, sy, cliprect, TRANSPARENCY_PEN, 0);
-	drawgfx(bitmap, Machine->gfx[3], 0, color, 0, 1, sx + 64, sy - 64, cliprect, TRANSPARENCY_PEN, 0);
-	drawgfx(bitmap, Machine->gfx[3], 1, color, 0, 1, sx, sy - 64, cliprect, TRANSPARENCY_PEN, 0);
+/**
+ * Move to the alternate color bank (pen | 0x10) the pixels outside the big
+ * object that are inside the tunnel, as selected by mode_set bits 0-1.
+ */
+static void draw_tunnel(mame_bitmap *bitmap, const rectangle *cliprect)
+{
+	int x, y;
+
+	if (!special_active() || (mode_set & 0x03) == 0)
+		return;
+
+	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
+	{
+		UINT16 *d = (UINT16 *)bitmap->line[y];
+
+		for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
+		{
+			int outside;
+
+			switch (mode_set & 0x03)
+			{
+			case 1: outside = x >= back_h_shift; break;	/* exiting the tunnel */
+			case 3: outside = x < back_h_shift; break;	/* entering the tunnel */
+			default: outside = 0; break;			/* inside the tunnel */
+			}
+
+			if (!outside && !((mode_set & 0x80) && object_pixel(x, y)))
+				d[x] |= 0x10;
+		}
+	}
 }
 
 static void draw_center(mame_bitmap *bitmap, const rectangle *cliprect)
@@ -184,6 +268,49 @@ static void draw_center(mame_bitmap *bitmap, const rectangle *cliprect)
 					if (0 != (x & 16) || 0 != (center_h_shift_space & 1))
 						plot_pixel(bitmap, (sx + x) & 255, sy + y, Machine->pens[color]);
 		}
+}
+
+/**
+ * Draw the left (which = 0) or right half of the background.
+ * Bits 0-1 of mode_set select if the horizontal scroll wraps inside one of the
+ * two 256 pixel halves of the tilemap or through the whole 512 pixels.
+ */
+static void draw_edge(mame_bitmap *bitmap, const rectangle *cliprect, int which, int opaque, int scrollx, int scrolly)
+{
+	mame_bitmap *src = tilemap_get_pixmap(which ? bg_tilemap_r : bg_tilemap_l);
+	rectangle clip = which ? bg_tilemap_r_clip : bg_tilemap_l_clip;
+	int flip = (color_center_bot >> 7) & 1;
+	/* pixel values 0 and 4 are transparent, they are moved by the color swap */
+	pen_t trans0 = Machine->pens[8];
+	pen_t trans4 = Machine->pens[flip ? 8+2 : 8+4];
+	int x, y;
+
+	sect_rect(&clip, cliprect);
+
+	for (y = clip.min_y; y <= clip.max_y; ++y)
+	{
+		const UINT16 *s = (const UINT16 *)src->line[(y + scrolly) & 0x1ff];
+		UINT16 *d = (UINT16 *)bitmap->line[y];
+
+		for (x = clip.min_x; x <= clip.max_x; ++x)
+		{
+			int col;
+			UINT16 pix;
+
+			switch (mode_set & 0x03)
+			{
+			case 0: col = (x + scrollx) & 0xff; break;
+			case 1: col = (x + scrollx + 0x100) & 0x1ff; break;
+			case 2: col = ((x + scrollx) & 0xff) + 0x100; break;
+			default: col = (x + scrollx) & 0x1ff; break;
+			}
+
+			pix = s[col];
+
+			if (opaque || (pix != trans0 && pix != trans4))
+				d[x] = pix;
+		}
+	}
 }
 
 WRITE8_HANDLER( decocass_paletteram_w )
@@ -438,6 +565,21 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int col
 }
 
 
+/**
+ * Draw a missile of 4x1 pixels, clipped.
+ */
+static void draw_missile(mame_bitmap *bitmap, const rectangle *cliprect, int sx, int sy, int color)
+{
+	int x;
+
+	if (sy < cliprect->min_y || sy > cliprect->max_y)
+		return;
+
+	for (x = sx; x < sx + 4; ++x)
+		if (x >= cliprect->min_x && x <= cliprect->max_x)
+			plot_pixel(bitmap, x, sy, Machine->pens[color]);
+}
+
 static void draw_missiles(mame_bitmap *bitmap, const rectangle *cliprect,
 						int missile_y_adjust, int missile_y_adjust_flip_screen,
 						UINT8 *missile_ram, int interleave)
@@ -460,9 +602,7 @@ static void draw_missiles(mame_bitmap *bitmap, const rectangle *cliprect,
 			sy = 240 - sy + missile_y_adjust_flip_screen;
 		}
 		sy -= missile_y_adjust;
-		drawgfx(bitmap,Machine->gfx[4],
-				0,32 + ((color_missiles >> 4) & 7), 0,0, sx,sy,
-				cliprect, TRANSPARENCY_PEN, 0);
+		draw_missile(bitmap, cliprect, sx, sy, ((color_missiles >> 4) & 7) | 8);
 
 		sy = 255 - missile_ram[offs + 1*interleave];
 		sx = 255 - missile_ram[offs + 3*interleave];
@@ -472,9 +612,7 @@ static void draw_missiles(mame_bitmap *bitmap, const rectangle *cliprect,
 			sy = 240 - sy + missile_y_adjust_flip_screen;
 		}
 		sy -= missile_y_adjust;
-		drawgfx(bitmap,Machine->gfx[4],
-				0,32 + (color_missiles & 7), 0,0, sx,sy,
-				cliprect, TRANSPARENCY_PEN, 0);
+		draw_missile(bitmap, cliprect, sx, sy, (color_missiles & 7) | 8);
 	}
 }
 
@@ -564,12 +702,10 @@ VIDEO_START( decocass )
 	if (!bg_tilemap_l || !bg_tilemap_r || !fg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen( bg_tilemap_l, 0 );
-	tilemap_set_transparent_pen( bg_tilemap_r, 0 );
 	tilemap_set_transparent_pen( fg_tilemap, 0 );
 
 	bg_tilemap_l_clip = Machine->visible_area;
-	bg_tilemap_l_clip.max_y = Machine->drv->screen_height / 2;
+	bg_tilemap_l_clip.max_y = Machine->drv->screen_height / 2 - 1;
 
 	bg_tilemap_r_clip = Machine->visible_area;
 	bg_tilemap_r_clip.min_y = Machine->drv->screen_height / 2;
@@ -584,7 +720,6 @@ VIDEO_START( decocass )
 VIDEO_UPDATE( decocass )
 {
 	int scrollx, scrolly_l, scrolly_r;
-	rectangle clip;
 
 	if (0xc0 != (input_port_2_r(0) & 0xc0))  /* coin slots assert an NMI */
 		cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
@@ -630,7 +765,7 @@ VIDEO_UPDATE( decocass )
 	}
 #endif
 
-	fillbitmap( bitmap, Machine->pens[0], cliprect );
+	fillbitmap( bitmap, Machine->pens[8], cliprect );
 
 	decode_modified( decocass_fgvideoram, 0x20 );
 
@@ -638,53 +773,31 @@ VIDEO_UPDATE( decocass )
 	scrolly_r = 256 - back_vr_shift;
 
 	scrollx = 256 - back_h_shift;
-	if (0 == (mode_set & 0x02))
-		scrollx += 256;
-
 
 	if (0 == (mode_set & 0x04))
 		scrolly_r += 256;
 	else
 		scrolly_l += 256;
 
-	tilemap_set_scrollx( bg_tilemap_l, 0, scrollx );
-	tilemap_set_scrolly( bg_tilemap_l, 0, scrolly_l );
-
-	tilemap_set_scrollx( bg_tilemap_r, 0, scrollx );
-	tilemap_set_scrolly( bg_tilemap_r, 0, scrolly_r );
-
-	if (mode_set & 0x20)
+	if (mode_set & 0x08)	/* bkg_ena on ? */
 	{
-		if (mode_set & 0x08)	/* bkg_ena on ? */
-		{
-			clip = bg_tilemap_l_clip;
-			sect_rect(&clip,cliprect);
-			tilemap_draw(bitmap,&clip, bg_tilemap_l, 0, 0);
-
-			clip = bg_tilemap_r_clip;
-			sect_rect(&clip,cliprect);
-			tilemap_draw(bitmap,&clip, bg_tilemap_r, 0, 0);
-		}
-		draw_object(bitmap,cliprect);
-		draw_center(bitmap,cliprect);
+		draw_edge(bitmap, cliprect, 0, 1, scrollx, scrolly_l);
+		draw_edge(bitmap, cliprect, 1, 1, scrollx, scrolly_r);
 	}
-	else
+
+	draw_center(bitmap,cliprect);
+
+	/* without the cross the background is also over the center line */
+	if ((mode_set & 0x28) == 0x08)
 	{
-		draw_object(bitmap,cliprect);
-		draw_center(bitmap,cliprect);
-		if (mode_set & 0x08)	/* bkg_ena on ? */
-		{
-			clip = bg_tilemap_l_clip;
-			sect_rect(&clip,cliprect);
-			tilemap_draw(bitmap,&clip, bg_tilemap_l, 0, 0);
-
-			clip = bg_tilemap_r_clip;
-			sect_rect(&clip,cliprect);
-			tilemap_draw(bitmap,&clip, bg_tilemap_r, 0, 0);
-		}
+		draw_edge(bitmap, cliprect, 0, 0, scrollx, scrolly_l);
+		draw_edge(bitmap, cliprect, 1, 0, scrollx, scrolly_r);
 	}
+
 	tilemap_draw(bitmap,cliprect, fg_tilemap, 0, 0);
+	draw_object(bitmap,cliprect);
 	draw_sprites(bitmap,cliprect, (color_center_bot >> 1) & 1, 0, 0, decocass_fgvideoram, 0x20);
 	draw_missiles(bitmap,cliprect, 1, 0, decocass_colorram, 0x20);
+	draw_tunnel(bitmap,cliprect);
 }
 
