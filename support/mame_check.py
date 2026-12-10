@@ -41,7 +41,9 @@ differ from MAME.
 Missing MAME games exclude devices, BIOS sets, non runnable and mechanical
 machines, not working machines (as in AdvanceMENU: driver status "preliminary",
 incomplete or without sound hardware) and the categories in
-NON_ARCADE_CATEGORIES. Missing parents are listed first.
+NON_ARCADE_CATEGORIES. Missing parents are listed first. A missing family is
+listed only if at least one of its sets has an accepted category, or if none of
+them has a category.
 """
 
 import argparse
@@ -379,6 +381,14 @@ def main():
 	for name in mame:
 		families[family_of(mame, name)].add(name)
 
+	def non_arcade_family(members):
+		"""
+		Family with categorized sets, all of them in NON_ARCADE_CATEGORIES: its sets
+		without category are very likely of the same kind.
+		"""
+		tops = [top_category(catver[n]) for n in members if catver.get(n)]
+		return bool(tops) and all(t in NON_ARCADE_CATEGORIES for t in tops)
+
 	def eligible(m):
 		"""MAME machine that AdvanceMAME should have."""
 		if m.isdevice or m.isbios or m.ismechanical or not m.runnable or not m.working:
@@ -448,6 +458,8 @@ def main():
 			continue
 		if not present:
 			# the whole family is missing
+			if non_arcade_family(members):
+				continue
 			missing_family_count += 1
 			p = mame[fam]
 			head = fam if fam in wanted else None
