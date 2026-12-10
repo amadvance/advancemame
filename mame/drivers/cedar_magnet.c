@@ -19,7 +19,8 @@
 #define CED_PLANE0 2
 #define CED_PLANE1 3
 #define CED_SPRITE 4
-#define CED_DISK_SIZE 0xf0000
+#define CED_DISK_SIZE 0x100000
+#define CED_SAVE_SIZE 0xf0000
 
 static UINT8 main_ram[0x40000];
 static UINT8 *sound_ram, *plane_ram[2];
@@ -433,8 +434,8 @@ static NVRAM_HANDLER( cedar_magnet )
 	 * The writable disk image holds both game code and persistent settings.
 	 * A first run must retain its ROM contents rather than zero-filling it.
 	 */
-	if (read_or_write) mame_fwrite(file, memory_region(REGION_USER1), CED_DISK_SIZE);
-	else if (file) mame_fread(file, memory_region(REGION_USER1), CED_DISK_SIZE);
+	if (read_or_write) mame_fwrite(file, memory_region(REGION_USER1), CED_SAVE_SIZE);
+	else if (file) mame_fread(file, memory_region(REGION_USER1), CED_SAVE_SIZE);
 }
 
 static UINT8 sound_command, sound_pending, sound_ctc_irq[2], ay1_porta;
@@ -637,12 +638,13 @@ static void protection_update(void)
 		{
 			UINT8 first = pattern ? 0x10 : 0x7f;
 			UINT8 second = pattern ? 0xdd : 0xc8;
+			UINT8 alternate = pattern ? 0xd2 : 0xc8;
 			/*
 			 * Code arrives in RAM from disk.  Cache the two locations once
 			 * found, then reapply the protection bypass after any reload.
 			 */
 			for (i = 0; i < 0x40000 - 4; ++i)
-				if (main_ram[i] == first && main_ram[i + 1] == second &&
+				if (main_ram[i] == first && (main_ram[i + 1] == second || main_ram[i + 1] == alternate) &&
 					main_ram[i + 2] == 0x3e && main_ram[i + 3] == 0xff)
 				{
 					protection_address[pattern] = i + 2;
@@ -654,9 +656,38 @@ static void protection_update(void)
 	}
 }
 
+/**
+ * The credited title loop of Double Dragon (DD TEST) doesn't service its
+ * software watchdog, which expires after 512 frames. Clear the counter only
+ * while exactly that code is waiting, to keep the timeout detection elsewhere.
+ */
+static void ddrg_watchdog_update(void)
+{
+	static const UINT8 wait_code[] = {
+		0x21, 0x20, 0x7a, 0xcb, 0x7e, 0x20, 0x29, 0x23, 0xcb, 0x7e, 0x20,
+		0x4d, 0x21, 0x3c, 0x0b, 0x3a, 0xba, 0x77, 0xbe, 0x28, 0xeb
+	};
+	static const UINT8 watchdog_code[] = {
+		0x2a, 0x91, 0x0a, 0x23, 0x22, 0x91, 0x0a, 0x7c,
+		0xe6, 0xfe, 0xc2, 0x55, 0x04, 0xc3, 0x4b, 0x00
+	};
+	offs_t pc = cpunum_get_reg(0, REG_PC);
+
+	if (pc < 0x925e || pc >= 0x9273 || (ram_palbank & 3) != 0 || memory_config == 3)
+		return;
+
+	if (memcmp(main_ram + 0x925e, wait_code, sizeof(wait_code)) == 0
+		&& memcmp(main_ram + 0x0aae, watchdog_code, sizeof(watchdog_code)) == 0)
+	{
+		main_ram[0x0a91] = 0;
+		main_ram[0x0a92] = 0;
+	}
+}
+
 static INTERRUPT_GEN( cedar_irq )
 {
 	protection_update();
+	ddrg_watchdog_update();
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 	cpunum_set_input_line(CED_PLANE0, 0, HOLD_LINE);
 	cpunum_set_input_line(CED_PLANE1, 0, HOLD_LINE);
@@ -913,64 +944,171 @@ ROM_START( mag_boob )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "boobykid.img", 0x00000, 0xde000, BAD_DUMP CRC(3196ffb4) SHA1(99732f74bb907ed6a93ed097c7b211c709d8bf85) )
+	ROM_LOAD( "mag_boob41.dsk", 0x00000, 0xf0000, CRC(79ca3f0d) SHA1(7daff6445e23f150b908b9c622fb66d7d92bfd04) )
+ROM_END
+
+ROM_START( mag_boobcc )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_boob.dsk", 0x00000, 0xde000, BAD_DUMP CRC(3196ffb4) SHA1(99732f74bb907ed6a93ed097c7b211c709d8bf85) )
 ROM_END
 
 ROM_START( mag_burn )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "theburningcavern 31_3_87.img", 0x00000, 0xf0000, CRC(c95911f8) SHA1(eda3bdbbcc3e00a7da83253209e832855c2968b1) )
+	ROM_LOAD( "mag_burn.dsk", 0x00000, 0xf0000, CRC(c95911f8) SHA1(eda3bdbbcc3e00a7da83253209e832855c2968b1) )
 ROM_END
 
 ROM_START( mag_day )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "adayinspace 31_3_87.img", 0x00000, 0xf0000, CRC(bc65302d) SHA1(6ace68a0b5f7a07a8f5c318c5359011074e7f2ec) )
+	ROM_LOAD( "mag_day.dsk", 0x00000, 0xf0000, CRC(205dbff9) SHA1(c00154cede00e99a7f62034fa4ddf0f5ff27b7a2) )
+ROM_END
+
+ROM_START( mag_coco )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_coco.dsk", 0x00000, 0xfa800, BAD_DUMP CRC(95380ddd) SHA1(49fdb8bc970a7b7b848149ee0eb1f45378e9489b) )
+ROM_END
+
+ROM_START( mag_ddrg )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_ddrg.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(89408920) SHA1(408a2f8d9f5c595f32416ab0c63f4ae9227fc198) )
+ROM_END
+
+ROM_START( mag_ddrgdd )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_ddrgdd.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(58eb41fc) SHA1(6042074f161e35b3a26067cab9255b760b8e6962) )
+ROM_END
+
+ROM_START( mag_dodg )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_dodg.dsk", 0x00000, 0xf0000, CRC(d6231e1f) SHA1(30703e5daf234cc1bdb883820f508c2b48524fff) )
+ROM_END
+
+ROM_START( mag_fsha )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_fsha.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(a44a6f53) SHA1(4fd6312b4f69e541d5716318727416d171f9eb6f) )
+ROM_END
+
+ROM_START( mag_wwar )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_wwar.dsk", 0x00000, 0xf0000, CRC(6e8bebd8) SHA1(109b8e8d995fdff3765fd2fa8aea14ddd224f149) )
+ROM_END
+
+ROM_START( mag_drac )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_drac.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(31f9a112) SHA1(a288ad04f58ffdabe000fa5aa3a7814feec1d58e) )
 ROM_END
 
 ROM_START( mag_exzi )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "exzisus.img", 0x00000, 0xf0000, CRC(3705e9dc) SHA1(78c8010d224f5deb202a29bd273ea7dc85ddcdb4) )
+	ROM_LOAD( "mag_exzi.dsk", 0x00000, 0xf0000, CRC(3705e9dc) SHA1(78c8010d224f5deb202a29bd273ea7dc85ddcdb4) )
+ROM_END
+
+ROM_START( mag_exzi2 )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_exzi2.dsk", 0x00000, 0xf0000, CRC(695ff3db) SHA1(950db8084e0aa79d44dc550d3591f4117b5b2b5a) )
 ROM_END
 
 ROM_START( mag_pdak )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "paris.dsk 31_3_87.img", 0x00000, 0xf0000, BAD_DUMP CRC(2c4ee9e1) SHA1(22c2b75c16aca95ecf2199451c1bd12dd3a3844c) )
+	ROM_LOAD( "mag_pdak.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(2c4ee9e1) SHA1(22c2b75c16aca95ecf2199451c1bd12dd3a3844c) )
+ROM_END
+
+ROM_START( mag_scon )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_scon.dsk", 0x00000, 0xf0000, CRC(5c94539a) SHA1(1b1deaa05c0c57a07327f0705668e4fb56ba32b1) )
+ROM_END
+
+ROM_START( mag_sconcc )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+
+	ROM_LOAD( "mag_sconcc.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(bc61c042) SHA1(bcba915d13633fe50c5ac5b3486fd8cf08c395b4) )
+ROM_END
+
+ROM_START( mag_sconce )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+
+	ROM_LOAD( "mag_sconce.dsk", 0x00000, 0xf0000, BAD_DUMP CRC(65ca1ba7) SHA1(bd9e7c48e64d0b6ecb9094845ca98702a0a45620) )
 ROM_END
 
 ROM_START( mag_time )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, 0 )
-	ROM_LOAD( "timescanner.img", 0x00000, 0xf0000, CRC(214c558c) SHA1(9c71fce35acaf17ac685f77aebb1b0a930060f0b) )
+	ROM_LOAD( "mag_time.dsk", 0x00000, 0xf0000, CRC(214c558c) SHA1(9c71fce35acaf17ac685f77aebb1b0a930060f0b) )
 ROM_END
 
 ROM_START( mag_war )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "war mission wm 4_6_87.img", 0x00000, 0xf0000, CRC(7c813520) SHA1(2ba5999709a52302aa367fb46199b331421a0d56) )
+	ROM_LOAD( "mag_war.dsk", 0x00000, 0xf0000, CRC(7c813520) SHA1(2ba5999709a52302aa367fb46199b331421a0d56) )
+ROM_END
+
+ROM_START( mag_wara )
+	BIOS_ROM
+
+	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
+	ROM_LOAD( "mag_wara.dsk", 0x00000, 0xf0000, CRC(1bdabae0) SHA1(0341c46c6832e8682c9a39058e970e5cb2546544) )
 ROM_END
 
 ROM_START( mag_xain )
 	BIOS_ROM
 
 	ROM_REGION( 0x100000, REGION_USER1, ROMREGION_ERASE00 )
-	ROM_LOAD( "xain.img", 0x00000, 0xf0000, CRC(5647849f) SHA1(edd2f3f6359424583bf526bf4601476dc849e617) )
+	ROM_LOAD( "mag_xain.dsk", 0x00000, 0xf0000, CRC(5647849f) SHA1(edd2f3f6359424583bf526bf4601476dc849e617) )
 ROM_END
 
-GAME( 1987, cedmag,   0,       cedar_magnet, cedar_magnet, cedar_magnet, ROT0,  "EFO SA / Cedar", "Magnet System",                         NOT_A_DRIVER )
-GAME( 1987, mag_boob, cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT90, "EFO SA / Cedar", "Booby Kids (Magnet System)",            GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_burn, cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT0,  "EFO SA / Cedar", "The Burning Cavern (31/03/87)",         GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_day,  cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT90, "EFO SA / Cedar", "A Day In Space (31/03/87)",             GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_exzi, cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT0,  "EFO SA / Cedar", "Exzisus (EX 1.0, Magnet System)",       GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_pdak, cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT0,  "EFO SA / Cedar", "Paris Dakar (31/03/87, Spanish)",       GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_time, cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT90, "EFO SA / Cedar", "Time Scanner (TS 2.0, Magnet System)",  GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_war,  cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT90, "EFO SA / Cedar", "War Mission (WM 04/06/87)",             GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1987, mag_xain, cedmag,  cedar_magnet, cedar_magnet, cedar_magnet, ROT0,  "EFO SA / Cedar", "Xain'd Sleena (SC 3.0, Magnet System)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+
+GAME( 1987, cedmag,     0,        cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Magnet System",                                  NOT_A_DRIVER )
+GAME( 1987, mag_boob,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Booby Kids (4.1, Magnet System)",                GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_boobcc, mag_boob, cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Booby Kids (CC, Magnet System)",                 GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_burn,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "The Burning Cavern (31/03/87)",                  GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_coco,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Cocomania (CC, Magnet System)",                  GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_day,    cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "A Day In Space (31/03/87)",                      GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_ddrg,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Double Dragon (EC, Magnet System)",              GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1988, mag_ddrgdd, mag_ddrg, cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Double Dragon (DD TEST 15/6/88, Magnet System)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_dodg,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Dodge Ball (CE, Magnet System)",                 GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_drac,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Dracula's Castle (Magnet System)",               GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_exzi,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Exzisus (EX 1.0, Magnet System)",                GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_exzi2,  mag_exzi, cedar_magnet, cedar_magnet, cedar_magnet, ROT180, "EFO SA / Cedar", "Exzisus (EX 2.0, Magnet System)",                GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_fsha,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Flying Shark (4.0, Magnet System)",              GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_pdak,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Paris Dakar (31/03/87, Spanish)",                GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_scon,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Super Contra (SB 'slow', Magnet System)",        GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_sconcc, mag_scon, cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Super Contra (CC, Magnet System)",               GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_sconce, mag_scon, cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Super Contra (CE, Magnet System)",               GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_time,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "Time Scanner (TS 2.0, Magnet System)",           GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_war,    cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "War Mission (WM 04/06/87)",                      GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_wara,   mag_war,  cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "War Mission (WM 09/04/87)",                      GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 198?, mag_wwar,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT90,  "EFO SA / Cedar", "World Wars (ED, Magnet System)",                 GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAME( 1987, mag_xain,   cedmag,   cedar_magnet, cedar_magnet, cedar_magnet, ROT0,   "EFO SA / Cedar", "Xain'd Sleena (SC 3.0, Magnet System)",          GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
