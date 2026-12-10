@@ -429,6 +429,22 @@ def main():
 			" (also: %s)" % ", ".join(candidates[1:4]) if len(candidates) > 1 else ""))
 	section("Sets to rename: not in MAME, but all their ROMs are in a MAME set with another name", renames)
 
+	# --- rule 3: parents
+	lines = []
+	intentional = 0
+	for n in common:
+		a = adv[n]
+		m = mame[n]
+		ap = a.cloneof
+		mp = m.cloneof
+		if ap == mp:
+			continue
+		if n in override or (ap is None and n in standalone):
+			intentional += 1
+			continue
+		lines.append("%-14s parent %-12s MAME parent %s" % (n, ap or "(none)", mp or "(none)"))
+	section("Parents different from MAME", lines, "%d intentional differences skipped (GAMEO or GAME_STANDALONE)" % intentional)
+
 	def cat_note(name):
 		return " {%s}" % (catver.get(name) or "no category")
 
@@ -472,7 +488,7 @@ def main():
 	for src in sorted(broken, key=lambda s: (-len(broken[s]), s)):
 		lines.append("== %s (%d sets)" % (src, len(broken[src])))
 		lines.extend(line for _, _, line in sorted(broken[src]))
-	section("Not working in AdvanceMAME, working in MAME, without any working parent or clone (high priority)", lines,
+	section("Not working in AdvanceMAME, working in MAME, without any working parent or clone", lines,
 		"grouped by MAME source file, excluding NON_ARCADE_CATEGORIES")
 
 	# --- missing MAME games, parents first
@@ -525,20 +541,13 @@ def main():
 		else:
 			missing_clones[fam].extend(wanted)
 
-	section("Missing MAME parents of families that AdvanceMAME already has (highest priority)", missing_parent_of_existing)
+	section("Missing MAME parents of families that AdvanceMAME already has", missing_parent_of_existing)
 
 	lines = []
 	for src in sorted(missing_families, key=lambda s: (-len(missing_families[s]), s)):
 		lines.append("== %s (%d families)" % (src, len(missing_families[src])))
 		lines.extend(missing_families[src])
 	section("Missing MAME families (%d), grouped by MAME source file" % missing_family_count, lines)
-
-	lines = []
-	for fam in sorted(missing_clones):
-		lines.append("%s:" % fam)
-		for c in missing_clones[fam]:
-			lines.append("    %-14s %s%s%s" % (c, mame[c].description, cat_note(c), chd_note(mame[c])))
-	section("Missing MAME clones of families that AdvanceMAME already has (%d)" % sum(len(v) for v in missing_clones.values()), lines)
 
 	# --- rules 1 and 2: ROMs and disks of the sets with the same name
 	rom_errors = []
@@ -623,22 +632,6 @@ def main():
 			lines.append("%-14s %s" % (n, a.description))
 			lines.extend("    " + p for p in problems)
 	section("ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in MAME", lines)
-
-	# --- rule 3: parents
-	lines = []
-	intentional = 0
-	for n in common:
-		a = adv[n]
-		m = mame[n]
-		ap = a.cloneof
-		mp = m.cloneof
-		if ap == mp:
-			continue
-		if n in override or (ap is None and n in standalone):
-			intentional += 1
-			continue
-		lines.append("%-14s parent %-12s MAME parent %s" % (n, ap or "(none)", mp or "(none)"))
-	section("Parents different from MAME", lines, "%d intentional differences skipped (GAMEO or GAME_STANDALONE)" % intentional)
 
 	# --- rule 4: curated.json
 	lines = []
@@ -769,6 +762,14 @@ def main():
 			lines.append("%s (%d): %s" % (db, len(orphans), " ".join(orphans)))
 	section("Database entries of sets that exist neither in AdvanceMAME nor in MAME (old names to rename or remove)", lines,
 		"%d entries of MAME sets not in AdvanceMAME are accepted" % mame_only)
+
+	# --- missing clones of the families already present
+	lines = []
+	for fam in sorted(missing_clones):
+		lines.append("%s:" % fam)
+		for c in missing_clones[fam]:
+			lines.append("    %-14s %s%s%s" % (c, mame[c].description, cat_note(c), chd_note(mame[c])))
+	section("Missing MAME clones of families that AdvanceMAME already has (%d)" % sum(len(v) for v in missing_clones.values()), lines)
 
 	# --- games of the non arcade categories, with the category of catver.ini
 	lines = []
