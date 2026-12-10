@@ -59,6 +59,7 @@ static UINT32 blit_delay_ns;
 static UINT16 blit_idle_op_bytes;
 static mame_timer *blit_timer;
 static unsigned blit_id;		/* the running blit, 0 if none */
+static UINT32 blit_poll_pc;		/* the PC of the last read of the busy flag, 1 if none */
 
 /*
  * SIMD: 8 pixels at a time with SSE2 (x86) or NEON (ARM), the same
@@ -873,13 +874,35 @@ static void blit_done(int param)
 	m_blitter_busy = 0;
 }
 
+/**
+ * The games wait for the blitter reading the busy flag in a loop, about
+ * once every 200 cycles, for up to most of a frame. The second read from
+ * the same PC in a blit is taken as such a loop, and the CPU skips to the
+ * end of the blit, without emulating the reads in between. The timeslice
+ * ends at the next timer, so at the end of the blit at most. The CPU leaves
+ * the loop up to one iteration earlier than emulated.
+ */
+static void blit_poll_skip(void)
+{
+	const UINT32 pc = activecpu_get_pc();
+
+	if (pc == blit_poll_pc)
+		activecpu_eat_cycles(TIME_TO_CYCLES(cpu_getactivecpu(), timer_timeleft(blit_timer)));
+	blit_poll_pc = pc;
+}
+
 static READ32_HANDLER(blitter_r)
 {
 	sh3_update_access_cycles(0xb8000000 + offset * 4, 0);
 	switch (offset * 4)
 	{
 		case 0x10:
-			return m_blitter_busy ? 0 : 0x10;
+			if (m_blitter_busy)
+			{
+				blit_poll_skip();
+				return 0;
+			}
+			return 0x10;
 		case 0x24:
 		case 0x28:
 			return 0xffffffff;
@@ -911,6 +934,7 @@ static WRITE32_HANDLER(blitter_w)
 
 				m_blitter_busy = 1;
 				timer_adjust(blit_timer, TIME_IN_NSEC(blit_delay_ns), 0, 0);
+				blit_poll_pc = 1;
 
 				m_gfx_addr_shadowcopy = m_gfx_addr;
 				blit_id = osd_async_run(gfx_exec_async, 0);
