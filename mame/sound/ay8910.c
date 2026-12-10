@@ -7,6 +7,13 @@
  * Tatsuyuki Satoh, Fabrice Frances, Nicola Salmoria.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * When all the channels are muted the synthesis is skipped, advancing only the
+ * state of the generators.
+ */
+
 #include "sndintrf.h"
 #include "streams.h"
 #include "cpuintrf.h"
@@ -290,6 +297,93 @@ WRITE16_HANDLER( AY8910_write_port_4_msb_w ) { if (ACCESSING_MSB) ay8910_write_y
 
 
 
+INLINE void update_envelope(struct AY8910 *PSG)
+{
+	if (PSG->Holding == 0)
+	{
+		PSG->CountE -= STEP;
+		if (PSG->CountE <= 0)
+		{
+			do
+			{
+				PSG->CountEnv--;
+				PSG->CountE += PSG->PeriodE;
+			} while (PSG->CountE <= 0);
+
+			/* check envelope current position */
+			if (PSG->CountEnv < 0)
+			{
+				if (PSG->Hold)
+				{
+					if (PSG->Alternate)
+						PSG->Attack ^= 0x1f;
+					PSG->Holding = 1;
+					PSG->CountEnv = 0;
+				}
+				else
+				{
+					/* if CountEnv has looped an odd number of times (usually 1), */
+					/* invert the output. */
+					if (PSG->Alternate && (PSG->CountEnv & 0x20))
+						PSG->Attack ^= 0x1f;
+
+					PSG->CountEnv &= 0x1f;
+				}
+			}
+
+			PSG->VolE = PSG->VolTable[PSG->CountEnv ^ PSG->Attack];
+			/* reload volume */
+			if (PSG->EnvelopeA) PSG->VolA = PSG->VolE;
+			if (PSG->EnvelopeB) PSG->VolB = PSG->VolE;
+			if (PSG->EnvelopeC) PSG->VolC = PSG->VolE;
+		}
+	}
+}
+
+/* advance a tone generator without computing its output */
+INLINE void skip_tone(INT32 *count, UINT8 *output, INT32 period, INT32 ticks)
+{
+	*count -= ticks;
+	if (*count <= 0)
+	{
+		INT32 toggles = -*count / period + 1;
+
+		*count += toggles * period;
+		*output ^= toggles & 1;
+	}
+}
+
+/**
+ * Advance the chip when the output is known to be zero.
+ * The final state must be the same of the full synthesis, because the generators
+ * keep running while muted, and their phase is audible when the volume returns.
+ */
+static void skip_silence(struct AY8910 *PSG, int length)
+{
+	INT32 ticks = length * STEP;
+	INT32 left = ticks;
+
+	skip_tone(&PSG->CountA, &PSG->OutputA, PSG->PeriodA, ticks);
+	skip_tone(&PSG->CountB, &PSG->OutputB, PSG->PeriodB, ticks);
+	skip_tone(&PSG->CountC, &PSG->OutputC, PSG->PeriodC, ticks);
+
+	/* the noise generator has to step the shift register at every period */
+	while (PSG->CountN <= left)
+	{
+		left -= PSG->CountN;
+		if ((PSG->RNG + 1) & 2)
+			PSG->OutputN = ~PSG->OutputN;
+		if (PSG->RNG & 1)
+			PSG->RNG ^= 0x24000;
+		PSG->RNG >>= 1;
+		PSG->CountN = PSG->PeriodN;
+	}
+	PSG->CountN -= left;
+
+	while (length-- && !PSG->Holding)
+		update_envelope(PSG);
+}
+
 static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t **buffer,int length)
 {
 	struct AY8910 *PSG = param;
@@ -365,6 +459,20 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 	/* since we use outn. */
 	if ((PSG->Regs[AY_ENABLE] & 0x38) == 0x38)	/* all off */
 		if (PSG->CountN <= length*STEP) PSG->CountN += length*STEP;
+
+	/* all the channels muted, and no running envelope able to unmute them */
+	if ((PSG->VolA | PSG->VolB | PSG->VolC) == 0
+		&& (PSG->Holding || !(PSG->EnvelopeA | PSG->EnvelopeB | PSG->EnvelopeC)))
+	{
+		memset(buf1, 0, length * sizeof(*buf1));
+		if (PSG->streams == 3)
+		{
+			memset(buf2, 0, length * sizeof(*buf2));
+			memset(buf3, 0, length * sizeof(*buf3));
+		}
+		skip_silence(PSG, length);
+		return;
+	}
 
 	outn = (PSG->OutputN | PSG->Regs[AY_ENABLE]);
 
@@ -523,46 +631,7 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 			left -= nextevent;
 		} while (left > 0);
 
-		/* update envelope */
-		if (PSG->Holding == 0)
-		{
-			PSG->CountE -= STEP;
-			if (PSG->CountE <= 0)
-			{
-				do
-				{
-					PSG->CountEnv--;
-					PSG->CountE += PSG->PeriodE;
-				} while (PSG->CountE <= 0);
-
-				/* check envelope current position */
-				if (PSG->CountEnv < 0)
-				{
-					if (PSG->Hold)
-					{
-						if (PSG->Alternate)
-							PSG->Attack ^= 0x1f;
-						PSG->Holding = 1;
-						PSG->CountEnv = 0;
-					}
-					else
-					{
-						/* if CountEnv has looped an odd number of times (usually 1), */
-						/* invert the output. */
-						if (PSG->Alternate && (PSG->CountEnv & 0x20))
- 							PSG->Attack ^= 0x1f;
-
-						PSG->CountEnv &= 0x1f;
-					}
-				}
-
-				PSG->VolE = PSG->VolTable[PSG->CountEnv ^ PSG->Attack];
-				/* reload volume */
-				if (PSG->EnvelopeA) PSG->VolA = PSG->VolE;
-				if (PSG->EnvelopeB) PSG->VolB = PSG->VolE;
-				if (PSG->EnvelopeC) PSG->VolC = PSG->VolE;
-			}
-		}
+		update_envelope(PSG);
 
 		if (PSG->streams == 3)
 		{
