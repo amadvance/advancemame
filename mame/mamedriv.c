@@ -3979,6 +3979,8 @@ const game_driver * const drivers[] =
 	DRIVER( passshtb )	/* bootleg */
 	DRIVER( shinobls )	/* (c) 1987 (but bootleg) */
 	DRIVER( tetrisbl )	/* (c) 1988 (but bootleg) */
+	DRIVER( beautyb )	/* (c) 1991 AMT */
+	DRIVER( iqpipe )	/* (c) 1991 AMT */
 	DRIVER( tturfbl )	/* (c) 1989 (Datsu bootleg) */
 	DRIVER( wb3bbl )	/* BOOTLEG */
 
