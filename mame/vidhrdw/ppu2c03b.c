@@ -64,6 +64,7 @@ typedef struct {
 	int						nes_vram[8];			/* keep track of 8 .5k vram pages to speed things up */
 	int						scan_scale;				/* scan scale */
 	int						scanlines_per_frame;	/* number of scanlines per frame */
+	int						vblank_delay;			/* extra scanlines before vblank and NMI */
 } ppu2c03b_chip;
 
 /* our local copy of the interface */
@@ -676,14 +677,14 @@ static void update_scanline( int num )
 	}
 
 	/* Note: this routine is called at the _end_ of each scanline */
-	if ( scanline == BOTTOM_VISIBLE_SCANLINE )
+	if ( scanline == BOTTOM_VISIBLE_SCANLINE + chips[num].vblank_delay )
 	{
 		/* We just entered VBLANK */
 		ppu_regs[PPU_STATUS] |= PPU_STATUS_VBLANK;
 	}
 
 	/* If NMI's are set to be triggered, go for it */
-	if ( ( scanline == NMI_SCANLINE-1 ) && ( ppu_regs[PPU_CONTROL0] & PPU_CONTROL0_NMI ) )
+	if ( ( scanline == NMI_SCANLINE-1 + chips[num].vblank_delay ) && ( ppu_regs[PPU_CONTROL0] & PPU_CONTROL0_NMI ) )
 	{
 		if ( intf->nmi_handler[num] )
 			(*intf->nmi_handler[num])( num, ppu_regs );
@@ -790,6 +791,7 @@ void ppu2c03b_reset( int num, int scan_scale )
 	chips[num].back_color = 0;
 	chips[num].chars_are_dirty = 1;
 	chips[num].scanlines_per_frame = 262;	/* default */
+	chips[num].vblank_delay = 0;
 
 	/* initialize the color tables */
 	{
@@ -1139,6 +1141,28 @@ void ppu2c03b_set_videorom_bank( int num, int start_page, int num_pages, int ban
 	}
 }
 
+/**
+ * Write to banked CHR RAM kept in the videorom region.
+ * The videoram is only a copy of the selected banks, so update the region,
+ * every page showing the same bank and the decoded character.
+ */
+void ppu2c03b_videorom_w( int num, int address, int data )
+{
+	int page = address >> 10;
+	int tile = chips[num].nes_vram[page] + ( ( address >> 4 ) & 0x3f );
+	UINT8 *rom = memory_region( intf->vrom_region[num] );
+	gfx_element *gfx = Machine->gfx[intf->gfx_layout_number[num]];
+	int i;
+
+	rom[tile * 16 + ( address & 0x0f )] = data;
+
+	for( i = 0; i < 8; i++ )
+		if ( chips[num].nes_vram[i] == chips[num].nes_vram[page] )
+			chips[num].videoram[i * 0x400 + ( address & 0x3ff )] = data;
+
+	decodechar( gfx, tile, rom, &gfx->layout );
+}
+
 int ppu2c03b_get_pixel( int num, int x, int y )
 {
 	/* check bounds */
@@ -1253,6 +1277,11 @@ void ppu2c03b_set_vidaccess_callback( int num, ppu2c03b_vidaccess_cb cb )
 	}
 
 	chips[num].vidaccess_callback_proc = cb;
+}
+
+void ppu2c03b_set_vblank_delay( int num, int scanlines )
+{
+	chips[num].vblank_delay = scanlines;
 }
 
 void ppu2c03b_set_scanlines_per_frame( int num, int scanlines )
