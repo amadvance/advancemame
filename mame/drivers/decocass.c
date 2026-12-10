@@ -1722,7 +1722,7 @@ static DRIVER_INIT( decocrom )
 
 BIOSB( 1981, decocass, 0,        decocass, decocass, decocass, decocass, ROT270, "Data East Corporation", "DECO Cassette System", 0 )
 GAMEB( 1981, ctsttape,  decocass, decocass, ctsttape, decocass, decocass, ROT270, "Data East Corporation", "Test Tape (DECO Cassette) (US)", 0 )
-GAMEB( 1981, clocknch,  decocass, decocass, clocknch, clocknch, decocass, ROT270, "Data East Corporation", "Lock'n'Chase (DECO Cassette) (US)", 0 )
+GAMEOB( 1981, clocknch,  lnc, decocass, decocass, clocknch, clocknch, decocass, ROT270, "Data East Corporation", "Lock'n'Chase (DECO Cassette) (US)", 0 ) /* Cassette edition of Lock'n'Chase */
 GAMEB( 1981, ctisland,  decocass, decocass, ctisland, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (US) (set 1)", 0 )
 GAMEB( 1981, ctisland2, ctisland, decocass, ctisland, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (US) (set 2)", 0 )
 GAMEB( 1981, ctisland3, ctisland, decocass, ctisland3, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (Europe?)", 0 )
@@ -1731,16 +1731,16 @@ GAMEB( 1981, castfant,  decocass, decocass, castfant, castfant, decocass, ROT270
 GAMEB( 1981, cluckypo,  decocass, decocass, cluckypo, cluckypo, decocass, ROT270, "Data East Corporation", "Lucky Poker (DECO Cassette) (US)", 0 )
 GAMEB( 1981, cterrani,  decocass, decocass, cterrani, cterrani, decocass, ROT270, "Data East Corporation", "Terranean (DECO Cassette) (US)", 0 )
 GAMEB( 1982, cexplore,  decocass, decocass, cexplore, cexplore, decocrom, ROT270, "Data East Corporation", "Explorer (DECO Cassette) (US)", 0 )
-GAMEB( 1981, cprogolf,  decocass, decocass, cprogolf, cprogolf, decocass, ROT270, "Data East Corporation", "Tournament Pro Golf (DECO Cassette) (US)", 0 )
+GAMEOB( 1981, cprogolf,  progolf, decocass, decocass, cprogolf, cprogolf, decocass, ROT270, "Data East Corporation", "Tournament Pro Golf (DECO Cassette) (US)", 0 ) /* Cassette original of the dedicated 18 Holes Pro Golf PCB */
 GAMEB( 1982, cmissnx,   decocass, decocass, cmissnx,  cmissnx,  decocass, ROT270, "Data East Corporation", "Mission-X (DECO Cassette) (US)", 0 )
-GAMEB( 1982, cdiscon1,  decocass, decocass, cdiscon1, cdiscon1, decocass, ROT270, "Data East Corporation", "Disco No.1 (DECO Cassette) (US)", 0 )
-GAMEB( 1982, csweetht,  cdiscon1, decocass, cdiscon1, csweetht, decocass, ROT270, "Data East Corporation", "Sweet Heart (DECO Cassette) (US)", 0 )
-GAMEB( 1982, cptennis,  decocass, decocass, cptennis, cptennis, decocass, ROT270, "Data East Corporation", "Pro Tennis (DECO Cassette) (US)", 0 )
+GAMEOB( 1982, cdiscon1,  disco, decocass, decocass, cdiscon1, cdiscon1, decocass, ROT270, "Data East Corporation", "Disco No.1 (DECO Cassette) (US)", 0 ) /* Cassette edition of Disco No.1 */
+GAMEOB( 1982, csweetht,  disco, cdiscon1, decocass, cdiscon1, csweetht, decocass, ROT270, "Data East Corporation", "Sweet Heart (DECO Cassette) (US)", 0 ) /* Alternate title of Disco No.1 on cassette; flatten clone chain */
+GAMEOB( 1982, cptennis,  protenn, decocass, decocass, cptennis, cptennis, decocass, ROT270, "Data East Corporation", "Pro Tennis (DECO Cassette) (US)", 0 ) /* Cassette edition of Pro Tennis */
 GAMEB( 1982, ctornado,  decocass, decocass, ctornado, ctornado, decocass, ROT270, "Data East Corporation", "Tornado (DECO Cassette) (US)", 0 )
-GAMEB( 1982, cburnrub,  decocass, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 1)", 0 )
-GAMEB( 1982, cburnrub2, cburnrub, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 2)", 0 )
-GAMEB( 1982, cbnj,      cburnrub, decocass, cbnj,     cburnrub, decocass, ROT270, "Data East Corporation", "Bump 'n' Jump (DECO Cassette) (US)", 0 )
-GAMEB( 1983, cbtime,    decocass, decocass, cbtime,   cbtime,   decocass, ROT270, "Data East Corporation", "Burger Time (DECO Cassette) (US)", 0 )
+GAMEOB( 1982, cburnrub,  brubber, decocass, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 1)", 0 ) /* Cassette edition of Burnin' Rubber */
+GAMEOB( 1982, cburnrub2, brubber, cburnrub, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 2)", 0 ) /* Flatten cassette revision under the dedicated-board parent */
+GAMEOB( 1982, cbnj,      brubber, cburnrub, decocass, cbnj,     cburnrub, decocass, ROT270, "Data East Corporation", "Bump 'n' Jump (DECO Cassette) (US)", 0 ) /* Cassette edition of the US release of Burnin' Rubber */
+GAMEOB( 1983, cbtime,    btime, decocass, decocass, cbtime,   cbtime,   decocass, ROT270, "Data East Corporation", "Burger Time (DECO Cassette) (US)", 0 ) /* Cassette edition of Burger Time */
 GAMEB( 1982, cadanglr,  decocass, decocass, cppicf,   cfishing, decocass, ROT270, "Data East Corporation", "Angler Dangler (DECO Cassette) (US)", 0 )
 GAMEB( 1982, cfishing,  cadanglr, decocass, cppicf,   cfishing, decocass, ROT270, "Data East Corporation", "Fishing (DECO Cassette) (Japan)", 0 )
 GAMEB( 1983, cgraplop,  decocass, decocass, cgraplop, cgraplop, decocass, ROT270, "Data East Corporation", "Cluster Buster (DECO Cassette) (US)", 0 )
@@ -1751,7 +1751,7 @@ GAMEB( 1984, cfghtice,  decocass, decocass, cfghtice, cfghtice, decocass, ROT270
 GAMEB( 1983, cprobowl,  decocass, decocass, cprobowl, cprobowl, decocass, ROT270, "Data East Corporation", "Pro Bowling (DECO Cassette) (US)", 0 )
 GAMEB( 1983, cnightst,  decocass, decocass, cnightst, cnightst, decocass, ROT270, "Data East Corporation", "Night Star (DECO Cassette) (US) (set 1)", 0 )
 GAMEB( 1983, cnightst2, cnightst, decocass, cnightst, cnightst, decocass, ROT270, "Data East Corporation", "Night Star (DECO Cassette) (US) (set 2)", 0 )
-GAMEB( 1983, cpsoccer,  decocass, decocass, cpsoccer, cpsoccer, decocass, ROT270, "Data East Corporation", "Pro Soccer (DECO Cassette) (US)", 0 )
+GAMEOB( 1983, cpsoccer,  prosoccr, decocass, decocass, cpsoccer, cpsoccer, decocass, ROT270, "Data East Corporation", "Pro Soccer (DECO Cassette) (US)", 0 ) /* Cassette and dedicated PCB editions of the same Data East game */
 GAMEB( 1983, czeroize,  decocass, decocass, czeroize, czeroize, decocass, ROT270, "Data East Corporation", "Zeroize (DECO Cassette) (US)", 0 )
 GAMEB( 1984, cppicf,    decocass, decocass, cppicf,   cppicf,   decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 1)", 0 )
 GAMEB( 1984, cppicf2,   cppicf,   decocass, cppicf,   cppicf,   decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 2)", 0 )

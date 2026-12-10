@@ -2927,7 +2927,7 @@ GAME( 1986, rbibba,        rbibb,         vsnes,   rbibb,    rbibb,    ROT0, "Na
 GAME( 1986, suprmrio,      0,             vsnes,   suprmrio, suprmrio, ROT0, "Nintendo", "Vs. Super Mario Bros. (set SM4-4 E)", 0 )
 GAME( 1986, suprmrioa,     suprmrio,      vsnes,   suprmrio, suprmrio, ROT0, "Nintendo", "Vs. Super Mario Bros. (set ?, harder)", 0 )
 GAME( 1988, skatekds,      suprmrio,      vsnes,   suprmrio, suprmrio, ROT0, "hack (Two-Bit Score)", "Vs. Skate Kids. (Graphic hack of Super Mario Bros.)", 0 )
-GAME( 1985, vsskykid,      0,             vsnes,   vsskykid, MMC3,     ROT0, "Namco", "Vs. Super SkyKid", 0 )
+GAMEO( 1985, vsskykid,      skykid, 0,             vsnes,   vsskykid, MMC3,     ROT0, "Namco", "Vs. Super SkyKid", 0 ) /* Nintendo Vs. System adaptation of Namco's original arcade game */
 GAME( 1987, tkoboxng,      0,             vsnes_rgb, tkoboxng, tkoboxng, ROT0, "Namco / Data East USA", "Vs. T.K.O. Boxing", GAME_IMPERFECT_GRAPHICS )
 GAME( 1984, smgolf,        0,             vsnes,   golf,     machridr, ROT0, "Nintendo", "Vs. Stroke & Match Golf (Men Version, set GF4-2 F)", 0 )
 GAME( 1984, smgolfj,       smgolf,        vsnes,   golfj,    vsnormal, ROT0, "Nintendo Co., Ltd.", "Vs. Stroke & Match Golf (Men Version) (Japan, set GF3 B)", 0 )
@@ -2939,9 +2939,9 @@ GAME( 1984, vspinbalj,     vspinbal,      vsnes,   vspinblj, vsnormal, ROT0, "Ni
 GAME( 1986, vsslalom,      0,             vsnes,   vsslalom, vsslalom, ROT0, "Rare Coin-It Inc.", "Vs. Slalom", GAME_IMPERFECT_GRAPHICS )
 GAME( 1985, vssoccer,      0,             vsnes,   vssoccer, excitebk, ROT0, "Nintendo", "Vs. Soccer (set SC4-2 A)", 0 )
 GAME( 1985, vssoccera,     vssoccer,      vsnes,   vssoccera, excitebk, ROT0, "Nintendo", "Vs. Soccer (set SC4-3 ?)", 0 )
-GAME( 1986, vsgradus,      0,             vsnes,   vsgradus, vsgradus, ROT0, "Konami", "Vs. Gradius (US, set GR E)", 0 )
+GAMEO( 1986, vsgradus,      nemesis, 0,             vsnes,   vsgradus, vsgradus, ROT0, "Konami", "Vs. Gradius (US, set GR E)", 0 ) /* Vs. System adaptation of the Famicom port of Gradius */
 GAME( 1987, nvs_platoon,   0,             vsnes_rgb, platoon,  platoon,  ROT0, "Ocean Software Limited", "Vs. Platoon", 0 )
-GAME( 1987, vstetris,      0,             vsnes,   vstetris, vstetris, ROT0, "Academysoft-Elorg", "Vs. Tetris", GAME_IMPERFECT_COLORS )
+GAMEO( 1987, vstetris,      atetris, 0,             vsnes,   vstetris, vstetris, ROT0, "Academysoft-Elorg", "Vs. Tetris", GAME_IMPERFECT_COLORS ) /* Tengen's Nintendo Vs. System adaptation of Atari's Tetris */
 GAME( 1986, nvs_mightybj,  0,             vsnes,   mightybj, mightybj, ROT0, "Tecmo", "Vs. Mighty Bomb Jack (Japan)", 0 )
 GAME( 1985, jajamaru,      0,             vsnes,   jajamaru, jajamaru, ROT0, "Jaleco", "Vs. Ninja Jajamaru Kun (Japan)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1987, topgun,        0,             vsnes,   topgun,   topgun,   ROT0, "Konami", "Vs. Top Gun", 0 )
@@ -2961,4 +2961,4 @@ GAME( 1984, vsbball,       0,             vsdual,  vsbball,  vsbball,  ROT0, "Ni
 GAME( 1984, vsbballjb,     vsbball,       vsdual,  vsbball,  vsbball,  ROT0, "Nintendo Co., Ltd.", "Vs. Baseball (Japan, set BA A-1)", 0 )
 GAME( 1984, vsbballja,     vsbball,       vsdual,  vsbball,  vsbball,  ROT0, "Nintendo Co., Ltd.", "Vs. Baseball (Japan, set BA A-2)", 0 )
 GAME( 1984, vsbballj,      vsbball,       vsdual,  vsbball,  vsbball,  ROT0, "Nintendo Co., Ltd.", "Vs. Baseball (Japan, set BA A-3)", 0 )
-GAME( 1984, iceclmrd,      0,             vsdual,  iceclmrj, iceclmrj, ROT0, "Nintendo", "Vs. Ice Climber Dual (set IC4-4 A-1)", 0 )
+GAMEO( 1984, iceclmrd,      iceclimb, 0,             vsdual,  iceclmrj, iceclmrj, ROT0, "Nintendo", "Vs. Ice Climber Dual (set IC4-4 A-1)", 0 ) /* Dual-screen arcade configuration of Vs. Ice Climber */

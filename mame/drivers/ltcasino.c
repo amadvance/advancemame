@@ -744,7 +744,6 @@ static DRIVER_INIT(mv4in1)
 
 
 GAME( 1982, ltcasino, 0, ltcasino, ltcasino, 0, ROT0, "Digital Controls Inc.", "Little Casino (set 1)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS  )
-/* parent differs from MAME on purpose: grouped with ltcasino, a casino game on the same hardware */
-GAME( 1983, mv4in1,  ltcasino,  ltcasino, mv4in1, mv4in1, ROT0, "Entertainment Enterprises, Ltd.", "Mini Vegas 4in1", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS )
+GAMEO( 1983, mv4in1,  ltcasino, 0,  ltcasino, mv4in1, mv4in1, ROT0, "Entertainment Enterprises, Ltd.", "Mini Vegas 4in1", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS ) /* grouped with ltcasino, a casino game on the same hardware */
 GAME( 1984, ltcasin2, 0, ltcasino, ltcasin2, 0, ROT0, "Digital Controls Inc.", "Little Casino II (v30.0)", GAME_NOT_WORKING )
 GAME( 1984, ltcasin2b, ltcasin2, ltcasino, ltcasin2, 0, ROT0, "Digital Controls Inc.", "Little Casino II (v17.0)", GAME_NOT_WORKING )

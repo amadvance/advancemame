@@ -22,17 +22,17 @@ Alignment rules checked:
      ROM of a sibling.
   2. A disk (CHD) must be a disk (SHA1) of the MAME set with the same name.
      The SHA1 is the one of the CHD v4/v5 header, covering data and metadata.
-  3. The parent (cloneof) must be the MAME one, unless the GAME() line is
-     preceded by a '/* parent differs from MAME on purpose: ... */' comment or
-     the game has the GAME_STANDALONE flag.
+  3. The parent (cloneof) must be the MAME one, unless the game uses the
+     GAMEO() or GAMEOB() macros or has the GAME_STANDALONE flag.
   4. A set that is not in MAME must be in curated.json, and a set that is in
      MAME must not be in curated.json.
   5. A set that is not in MAME but whose ROMs are all in a MAME set with
      another name must be renamed to that name.
   6. Database entries must refer to existing sets.
   7. curated.json records must be sorted by the first shortname, the other
-     shortnames must be sorted and clones of a shortname of the record, and
-     original_game must be an AdvanceMAME or MAME set.
+     shortnames must be sorted and clones of a shortname of the record or of
+     the parent of the first one, and original_game must be an AdvanceMAME or
+     MAME set.
 
 Also reported: ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in
 MAME, and the emulation flags (palette, graphics, sound, protection) that
@@ -102,8 +102,6 @@ NON_ARCADE_CATEGORIES = {
 	"Music Game",
 	"Multiplay",
 }
-
-INTENTIONAL_PARENT_TAG = "parent differs from MAME on purpose"
 
 
 class Machine:
@@ -230,12 +228,13 @@ def read_curated(path):
 
 def read_source_flags(root):
 	"""
-	Scan the driver sources for the GAME() lines: returns the names with the
-	intentional parent comment and the names with GAME_STANDALONE.
+	Scan the driver sources for the GAME() lines: returns the names with
+	GAMEO() and the names with GAME_STANDALONE.
 	"""
-	tagged = set()
+	override = set()
 	standalone = set()
-	game_re = re.compile(r"^\s*(?:GAME|GAMEB|GAMEX|CONS|COMP|SYST)\w*\s*\(\s*[^,]*,\s*(\w+)\s*,")
+	# a comment may precede the macro, like the game number of Mega-Tech and Mega Play
+	game_re = re.compile(r"^\s*(?:/\*.*?\*/\s*)?((?:GAME|CONS|COMP|SYST)\w*)\s*\(\s*[^,]*,\s*(\w+)\s*,")
 	for base, dirs, files in os.walk(os.path.join(root, "mame")):
 		for fn in files:
 			if not fn.endswith((".c", ".cpp", ".h")):
@@ -245,18 +244,15 @@ def read_source_flags(root):
 					lines = f.readlines()
 			except OSError:
 				continue
-			prev = ""
 			for line in lines:
 				m = game_re.match(line)
 				if m:
-					name = m.group(1)
-					if INTENTIONAL_PARENT_TAG in prev:
-						tagged.add(name)
+					macro, name = m.groups()
+					if macro.startswith("GAMEO") or "GAME_OVERRIDE" in line:
+						override.add(name)
 					if "GAME_STANDALONE" in line:
 						standalone.add(name)
-				if line.strip():
-					prev = line
-	return tagged, standalone
+	return override, standalone
 
 
 def read_rom_dirs():
@@ -364,7 +360,7 @@ def main():
 	mame = read_listxml([args.mame, "-listxml"], args.mame_xml)
 	catver = read_catver(args.catver)
 	curated, curated_records = read_curated(args.curated)
-	tagged, standalone = read_source_flags(ROOT)
+	override, standalone = read_source_flags(ROOT)
 	rom_dirs = [] if args.no_chd else read_rom_dirs()
 
 	# where each ROM and disk is in MAME
@@ -590,11 +586,11 @@ def main():
 		mp = m.cloneof
 		if ap == mp:
 			continue
-		if n in tagged or (ap is None and n in standalone):
+		if n in override or (ap is None and n in standalone):
 			intentional += 1
 			continue
 		lines.append("%-14s parent %-12s MAME parent %s" % (n, ap or "(none)", mp or "(none)"))
-	section("Parents different from MAME", lines, "%d intentional differences skipped (comment or GAME_STANDALONE)" % intentional)
+	section("Parents different from MAME", lines, "%d intentional differences skipped (GAMEO or GAME_STANDALONE)" % intentional)
 
 	# --- rule 4: curated.json
 	lines = []
@@ -645,12 +641,14 @@ def main():
 		for v in rec.get("variants", []):
 			if v.get("shortname") not in names:
 				problems.append("variant %s not in shortnames" % v.get("shortname"))
-		# the shortnames after the first must be clones of a shortname of the record (cloneof, or romof for GAME_STANDALONE)
+		# the shortnames after the first must be clones of a shortname of the record (cloneof, or romof
+		# for GAME_STANDALONE), or of the same parent of the first one, when it's outside the record
+		primary_parent = adv[primary].cloneof if primary in adv else None
 		for n in names[1:]:
 			if n not in adv:
 				continue
 			parent = adv[n].cloneof or (adv[n].romof if n in standalone else None)
-			if parent not in names:
+			if parent not in names and (parent is None or parent != primary_parent):
 				problems.append("%s is a clone of %s, not of a shortname of the record" % (n, parent or "nothing"))
 		if problems:
 			lines.append("%-14s %s" % (primary, rec.get("title", "")))

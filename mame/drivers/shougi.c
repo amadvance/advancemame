@@ -380,5 +380,4 @@ ROM_START( shougi2 )
 ROM_END
 
 GAME( 1982, shougi,  0,        shougi,  shougi,  0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi", GAME_UNEMULATED_PROTECTION )
-/* parent differs from MAME on purpose: grouped with shougi, the sequel on the same hardware */
-GAME( 1982, shougi2, shougi,   shougi,  shougi,  0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi Part II", GAME_UNEMULATED_PROTECTION )
+GAMEO( 1982, shougi2, shougi, 0,   shougi,  shougi,  0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi Part II", GAME_UNEMULATED_PROTECTION ) /* grouped with shougi, the sequel on the same hardware */

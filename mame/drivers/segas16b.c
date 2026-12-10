@@ -7222,8 +7222,8 @@ GAME( 1989, eswat,    0,        system16b,      eswat,    generic_5797,         
 GAME( 1989, eswatu,   eswat,    system16b,      eswat,    generic_5797,           ROT0,   "Sega",           "Cyber Police ESWAT (set 3, US) (FD1094 317-0129)", 0 )
 GAME( 1989, eswatj,   eswat,    system16b,      eswat,    generic_5797,           ROT0,   "Sega",           "Cyber Police ESWAT (set 2, Japan) (FD1094 317-0128)", 0 )
 GAME( 1988, exctleag, 0, system16b, exctleag, exctleag, ROT0, "Sega", "Excite League (FD1094 317-0079)", 0 )
-GAME( 2008, fantzn2x, 0,        system16b,      fz2,      generic_5704_extra_ram, ROT0,   "Sega / M2",           "Fantasy Zone II - The Tears of Opa-Opa (System 16C version)", 0 )
-GAME( 2008, fantzn2xp, fantzn2x, system16b,      fz2,      generic_5704_extra_ram, ROT0,   "Sega / M2",           "Fantasy Zone II - The Tears of Opa-Opa (System 16C version, prototype)", 0 )
+GAMEO( 2008, fantzn2x, fantzn2, 0,        system16b,      fz2,      generic_5704_extra_ram, ROT0,   "Sega / M2",           "Fantasy Zone II - The Tears of Opa-Opa (System 16C version)", 0 ) /* Official System 16C remake of Fantasy Zone II developed by M2 */
+GAMEO( 2008, fantzn2xp, fantzn2, fantzn2x, system16b,      fz2,      generic_5704_extra_ram, ROT0,   "Sega / M2",           "Fantasy Zone II - The Tears of Opa-Opa (System 16C version, prototype)", 0 ) /* Prototype of the System 16C remake of Fantasy Zone II */
 GAME( 1989, fpoint,   0,        system16b,      fpoint,   generic_5358,           ROT0,   "Sega",           "Flash Point (set 2, Japan) (FD1094 317-0127A)", 0 )
 GAME( 1989, fpoint1,  fpoint,   system16b,      fpoint,   generic_5704,           ROT0,   "Sega",           "Flash Point (set 1, Japan) (FD1094 317-0127A)", 0 )
 GAME( 1989, goldnaxe, 0,        system16b_8751, goldnaxe, goldnaxe_5797,          ROT0,   "Sega",           "Golden Axe (set 6, US) (8751 317-123A)", 0 )
@@ -7273,7 +7273,5 @@ GAME( 1991, lockonph, 0, lockonph, lockonph, lockonph, ROT0, "Philko", "Lock On 
 GAME( 1991, dfjail, 0, dfjail, dfjail, dfjail, ROT0, "Philko", "The Destroyer From Jail (Korea)", GAME_NO_COCKTAIL )
 
 DEVICE( 2006, isgsm, "bootleg (ISG)", "ISG Selection Master Type 2006 BIOS" )
-/* parent differs from MAME on purpose: grouped with tetris, a Korean bootleg of the same game */
-GAME( 2006, tetrbx, tetris, isgsm, tetrbx, tetrbx, ROT0, "bootleg (ISG)", "Tetris / Bloxeed (Korean System 16 bootleg) (ISG Selection Master Type 2006)", 0 )
-/* parent differs from MAME on purpose: grouped with shinobi, a Korean bootleg of the same game */
-GAME( 2008, shinfz, shinobi, isgsm, shinfz, shinfz, ROT0, "bootleg (ISG)", "Shinobi / FZ-2006 (Korean System 16 bootleg) (ISG Selection Master Type 2006)", 0 )
+GAMEO( 2006, tetrbx, tetris, 0, isgsm, tetrbx, tetrbx, ROT0, "bootleg (ISG)", "Tetris / Bloxeed (Korean System 16 bootleg) (ISG Selection Master Type 2006)", 0 ) /* grouped with tetris, a Korean bootleg of the same game */
+GAMEO( 2008, shinfz, shinobi, 0, isgsm, shinfz, shinfz, ROT0, "bootleg (ISG)", "Shinobi / FZ-2006 (Korean System 16 bootleg) (ISG Selection Master Type 2006)", 0 ) /* grouped with shinobi, a Korean bootleg of the same game */

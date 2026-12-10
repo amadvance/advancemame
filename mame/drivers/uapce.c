@@ -501,4 +501,4 @@ ROM_END
 GAME( 1989, blazlaz,  0, uapce, uapce, 0, ROT0, "Hudson Soft", "Blazing Lazers (United Amusements PC Engine)", GAME_IMPERFECT_SOUND )
 GAME( 1989, keith,    0, uapce, uapce, 0, ROT0, "Hudson Soft", "Keith Courage In Alpha Zones (United Amusements PC Engine)", GAME_IMPERFECT_SOUND )
 GAME( 1989, aliencr,  0, uapce, aliencr, aliencr, ROT0, "Hudson Soft", "Alien Crush (United Amusements PC Engine)", GAME_IMPERFECT_SOUND )
-GAME( 1989, paclandp, 0, uapce, paclandp, paclandp, ROT0, "Namco", "Pac-Land (United Amusements PC Engine)", GAME_IMPERFECT_SOUND )
+GAMEO( 1989, paclandp, pacland, 0, uapce, paclandp, paclandp, ROT0, "Namco", "Pac-Land (United Amusements PC Engine)", GAME_IMPERFECT_SOUND ) /* PC Engine conversion of Namco's arcade platform game */

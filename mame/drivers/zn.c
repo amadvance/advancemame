@@ -7326,8 +7326,8 @@ BIOS( 1997, coh1002m, 0, coh1002m, zn, coh1002m, ROT0, "Tecmo", "Tecmo TPS Syste
 GAME( 1997, glpracr2, coh1002m, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1997, glpracr2j, glpracr2, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1997, glpracr2l, glpracr2, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 Link HW (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1998, doapp, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Dead Or Alive ++ (Japan/USA/Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
-GAME( 1998, doappk, doapp, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Dead Or Alive ++ (Korea)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
+GAMEO( 1998, doapp, doa, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Dead Or Alive ++ (Japan/USA/Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* Enhanced arcade edition of Dead or Alive based on the PlayStation adaptation */
+GAMEO( 1998, doappk, doa, doapp, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Dead Or Alive ++ (Korea)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND ) /* Enhanced arcade edition of Dead or Alive based on the PlayStation adaptation */
 GAME( 1998, cbaj, coh1002m, coh1002msnd, zn1p, cbaj, ROT0, "UEP Systems", "Cool Boarders Arcade Jam (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1998, cbajbl, cbaj, coh1002msnd, zn1p, cbaj, ROT0, "bootleg", "Cool Boarders Arcade Jam (Export bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAME( 1998, shngmtkb, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Sunsoft / Activision", "Shanghai Matekibuyuu (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
@@ -7420,15 +7420,14 @@ GAME( 2002, shangtou, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi / Su
 GAME( 2001, nightrai, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Night Raid (V2.03J 2001/02/26 17:00)", 0 )
 GAME( 2001, otenki, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Otenki Kororin (V2.01J 2001/07/02 10:00)", 0 )
 GAME( 2002, xiistag, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Triangle Service", "XII Stag (V2.01J 2002/6/26 22:27)", 0 )
-GAME( 2011, aerofgtsg, coh3002t, coh3002t, aerofgtsg, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Aero Fighters Special (VER 1.00G)", 0 )
-GAME( 2011, brvbladeg, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Brave Blade (VER 1.40G)", 0 )
-/* parent differs from MAME on purpose: group the G-NET conversion with the original Flame Gunner on Tecmo TPS hardware */
-GAME( 2011, flamegung, flamegun, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Flame Gunner (VER 1.40G)", 0 )
-GAME( 2011, ftimpactg, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "Fighters' Impact (VER 2.10G)", 0 )
-GAME( 2011, gdariusg, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "G-Darius (VER 2.70G)", 0 )
-GAME( 2011, raystormg, coh3002t, coh3002t, raystormg, raystormg, ROT0, "bootleg (Arcade MOD BIOS)", "Ray Storm (VER 2.60G)", 0 )
-GAME( 2011, shngmtkbg, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Shanghai Matekibuyuu (VER 1.20G)", 0 )
-GAME( 2011, tblkkuzug, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "The Block Kuzushi (VER 1.10G)", 0 )
+GAMEO( 2011, aerofgtsg, aerofgts, coh3002t, coh3002t, aerofgtsg, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Aero Fighters Special (VER 1.00G)", 0 ) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
+GAMEO( 2011, brvbladeg, brvblade, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Brave Blade (VER 1.40G)", 0 ) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
+GAMEO( 2011, flamegung, flamegun, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Flame Gunner (VER 1.40G)", 0 ) /* group the G-NET conversion with the original Flame Gunner on Tecmo TPS hardware */
+GAMEO( 2011, ftimpactg, ftimpcta, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "Fighters' Impact (VER 2.10G)", 0 ) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
+GAMEO( 2011, gdariusg, gdarius2, coh3002t, coh3002t, taitogn_jp1, coh3002t_bl, ROT0, "bootleg (Arcade MOD BIOS)", "G-Darius (VER 2.70G)", 0 ) /* Taito G-Net conversion; use the existing G-Darius family root */
+GAMEO( 2011, raystormg, raystorm, coh3002t, coh3002t, raystormg, raystormg, ROT0, "bootleg (Arcade MOD BIOS)", "Ray Storm (VER 2.60G)", 0 ) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
+GAMEO( 2011, shngmtkbg, shngmtkb, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Shanghai Matekibuyuu (VER 1.20G)", 0 ) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
+GAMEO( 2011, tblkkuzug, tblkkuzu, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "The Block Kuzushi (VER 1.10G)", 0 ) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
 
 /* Eighting/Raizing */
 

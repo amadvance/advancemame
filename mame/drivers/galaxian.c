@@ -6855,8 +6855,7 @@ GAME( 1981, mshuttlej, mshuttle, mshuttle, mshuttle, cclimbrj, ROT0,   "Nichibut
 GAME( 1981, mshuttlej2, mshuttle, mshuttle, mshuttle, cclimbrj, ROT0,   "Nichibutsu", "Moon Shuttle (Japan set 2)", GAME_SUPPORTS_SAVE )
 GAME( 1980, moonal2,  0,        mooncrst, moonal2,  0,        ROT90,  "Namco / Nichibutsu", "Moon Alien Part 2", GAME_SUPPORTS_SAVE )
 GAME( 1980, moonal2b, moonal2,  mooncrst, moonal2,  0,        ROT90,  "Namco / Nichibutsu", "Moon Alien Part 2 (older version)", GAME_SUPPORTS_SAVE )
-/* parent differs from MAME on purpose: grouped with moonal2, the other Nichibutsu game on the same hardware sharing its ROMs */
-GAME( 1980, supergx,  moonal2,  galaxian, superg,   0,        ROT90,  "Namco / Nichibutsu", "Super GX", GAME_NOT_WORKING | GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE )
+GAMEO( 1980, supergx,  moonal2, galaxian,  galaxian, superg,   0,        ROT90,  "Namco / Nichibutsu", "Super GX", GAME_NOT_WORKING | GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE ) /* grouped with moonal2, the other Nichibutsu game on the same hardware sharing its ROMs */
 GAME( 1982, skybase,  0,        skybase,  skybase,  0,        ROT90,  "Omori Electric Co., Ltd.", "Sky Base", GAME_SUPPORTS_SAVE )
 GAME( 19??, omegab,   theend,   galaxian, omega,    0,        ROT270, "bootleg?", "Omega (bootleg?)", GAME_SUPPORTS_SAVE )
 GAME( 1980, kingball, 0,        kingball, kingball, kingball, ROT90,  "Namco", "King & Balloon (US)", GAME_SUPPORTS_SAVE )

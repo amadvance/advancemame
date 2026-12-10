@@ -1601,4 +1601,4 @@ GAME( 1992, maniacsp, 0,        maniacsq, maniacsq, 0, ROT0, "Gaelco", "Maniac S
 GAME( 1995, lastkm, 0, lastkm, lastkm, 0, ROT0, "Gaelco / Zeus", "Last KM (ver 1.0.0275, checksum 13bff751, prototype)", 0 )
 GAME( 1992, squash,   0,        squash,   squash,   0, ROT0, "Gaelco", "Squash (World, ver. 1.0, checksum 015aef61)", GAME_IMPERFECT_GRAPHICS )  /* problems with decryption + prioirites */
 GAME( 1992, thoop,    0,	thoop,    thoop,    0, ROT0, "Gaelco", "Thunder Hoop (ver. 1, checksum 02a09f7d)", 0 )
-GAME( 1990, xorwflat, 0, xorwflat, xorwflat, 0, ROT0, "Gaelco", "Xor World (different hardware, ver 1.1, checksum 3333BA, prototype)", GAME_IMPERFECT_SOUND )
+GAMEO( 1990, xorwflat, xorworld, 0, xorwflat, xorwflat, 0, ROT0, "Gaelco", "Xor World (different hardware, ver 1.1, checksum 3333BA, prototype)", GAME_IMPERFECT_SOUND ) /* Alternate prototype of Xor World on different hardware */

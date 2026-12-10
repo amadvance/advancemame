@@ -2915,7 +2915,7 @@ GAME( 1998, gauntleg, 0,        vegas,    gauntleg, gauntleg, ROT0, "Atari Games
 GAME( 1998, tenthdeg, 0,        tenthdeg, tenthdeg, tenthdeg, ROT0, "Atari Games",  "Tenth Degree (prototype)", 0 )
 
 /* Durango + Vegas SIO + Voodoo 2 */
-GAME( 1999, gauntdl,  0,        vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.52)", 0 )
+GAMEO( 1999, gauntdl,  gauntleg, 0,        vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.52)", 0 ) /* Expanded edition of Gauntlet Legends with additional characters and levels */
 GAME( 1999, warfa,    0,        vegas250, warfa,    warfa,    ROT0, "Atari Games",  "War: Final Assault (GUTS 1.3 Apr 20 1999, GAME Apr 20 1999)", 0 )
 
 /* Durango + DSIO + Voodoo 2 */
@@ -2929,9 +2929,8 @@ GAME( 2000, nbagold,  0,        nbagold,  sportstation, nbagold,  ROT0, "Midway 
 
 /* Durango + Denver SIO + Voodoo 3 */
 GAME( 1999, sf2049,   0,        denver,   sf2049,   sf2049,   ROT0, "Atari Games",  "San Francisco Rush 2049", 0 )
-GAME( 2003, sf2049se, 0,        denver,   sf2049se, sf2049se, ROT0, "Atari Games",  "San Francisco Rush 2049: Special Edition", 0 )
-/* parent differs from MAME on purpose: grouped with sf2049, the Tournament Edition of the same game */
-GAME( 2000, sf2049te, sf2049,   denver,   sf2049te, sf2049te, ROT0, "Atari Games",  "San Francisco Rush 2049: Tournament Edition", GAME_NO_SOUND | GAME_NOT_WORKING )
+GAMEO( 2003, sf2049se, sf2049, 0,        denver,   sf2049se, sf2049se, ROT0, "Atari Games",  "San Francisco Rush 2049: Special Edition", 0 ) /* Enhanced Special Edition of San Francisco Rush 2049 */
+GAMEO( 2000, sf2049te, sf2049, 0,   denver,   sf2049te, sf2049te, ROT0, "Atari Games",  "San Francisco Rush 2049: Tournament Edition", GAME_NO_SOUND | GAME_NOT_WORKING ) /* grouped with sf2049, the Tournament Edition of the same game */
 
 /* Durango + Vegas SIO + Voodoo 3 */
 GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", 0 )
@@ -2942,4 +2941,4 @@ GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Game
  */
 
 GAME( 1998, gauntleg12, gauntleg, vegas,    gauntleg, gauntleg, ROT0, "Atari Games",  "Gauntlet Legends (version 1.2)", GAME_NO_SOUND )
-GAME( 1999, gauntdl24, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 )
+GAMEO( 1999, gauntdl24, gauntleg, gauntdl,  vegas,    gauntdl,  gauntdl,  ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0 ) /* Earlier revision of the expanded Gauntlet Legends edition */

@@ -2227,7 +2227,7 @@ ROM_START( piratdwb )
 	ROM_REGION(0x800, REGION_USER6, ROMREGION_ERASEFF)
 ROM_END
 
-GAME( 199?, kinstb,       0,         kinstb,	 kinstb,    kinstb,	ROT0, "bootleg",    "Killer Instinct (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAMEO( 199?, kinstb,       kinst, 0,         kinstb,	 kinstb,    kinstb,	ROT0, "bootleg",    "Killer Instinct (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS ) /* SNES-based bootleg of Rare's original arcade fighting game */
 GAME( 1996, ffight2b,     0,         ffight2b,	 ffight2b,  ffight2b,	ROT0, "bootleg",    "Final Fight 2 (SNES bootleg)", GAME_IMPERFECT_SOUND )
 GAME( 199?, ffight3b,     0,         ffight3b,   iron,      ffight3b,   ROT0, "bootleg",    "Final Fight 3 (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAME( 199?, ffight3b2,    ffight3b,  ffight3b,   iron,      ffight3b,   ROT0, "bootleg",    "Final Fight 3 (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )

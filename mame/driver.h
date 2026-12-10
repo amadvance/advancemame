@@ -164,6 +164,7 @@
 #define DRIVER_NAME_MAX                 32
 #define NOT_A_DRIVER					0x4000	/* set by the fake "root" driver_0 and by "containers" */
 #define GAME_STANDALONE					0x00010000	/* distinct standalone game despite sharing parent romset */
+#define GAME_OVERRIDE					0x00020000	/* parent differs from MAME on purpose */
 
 #ifdef MESS
 #define GAME_COMPUTER               	0x8000  /* Driver is a computer (needs full keyboard) */
@@ -233,6 +234,7 @@ struct _game_driver
 #endif
 
 	UINT32				flags;						/* orientation and other flags; see defines below */
+	const char *		cloneof;					/* parent listed in the XML, if different from the ROM parent */
 };
 
 
@@ -519,6 +521,31 @@ game_driver driver_##NAME =					\
 	(MONITOR)|(FLAGS)						\
 };
 
+/*
+ * Like GAME() and GAMEB(), for a game listed as clone of CLONEOF while ROMOF
+ * stays the parent providing the ROMs and the other inherited settings.
+ */
+#define GAMEOB(YEAR,NAME,CLONEOF,ROMOF,BIOS,MACHINE,INPUT,INIT,MONITOR,COMPANY,FULLNAME,FLAGS)	\
+game_driver driver_##NAME =					\
+{											\
+	__FILE__,								\
+	#ROMOF,									\
+	#NAME,									\
+	system_bios_##BIOS,						\
+	FULLNAME,								\
+	#YEAR,									\
+	COMPANY,								\
+	construct_##MACHINE,					\
+	construct_ipt_##INPUT,					\
+	init_##INIT,							\
+	rom_##NAME,								\
+	(MONITOR)|(FLAGS)|GAME_OVERRIDE,		\
+	#CLONEOF								\
+};
+
+#define GAMEO(YEAR,NAME,CLONEOF,ROMOF,MACHINE,INPUT,INIT,MONITOR,COMPANY,FULLNAME,FLAGS)	\
+	GAMEOB(YEAR,NAME,CLONEOF,ROMOF,0,MACHINE,INPUT,INIT,MONITOR,COMPANY,FULLNAME,FLAGS)
+
 /* this allows to leave the INIT field empty in the GAME() macro call */
 #define init_0 0
 
@@ -546,6 +573,7 @@ sound_config *driver_find_sound(machine_config *machine, const char *tag);
 void driver_remove_sound(machine_config *machine, const char *tag);
 
 const game_driver *driver_get_clone(const game_driver *driver);
+const game_driver* driver_get_name(const char* name);
 
 
 #endif	/* __DRIVER_H__ */

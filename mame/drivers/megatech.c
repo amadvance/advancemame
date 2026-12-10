@@ -855,16 +855,16 @@ ROM_END
 
 /* nn */ /* nn is part of the instruction rom name, should there be a game for each number? */
 /* -- */ GAMEB( 1989, megatech, 0,        megatech, megatech, megatech, 0, ROT0, "Sega",                 "Mega-Tech", NOT_A_DRIVER )
-/* 01 */ GAMEB( 1988, mt_beast, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Altered Beast (Mega-Tech)", GAME_NOT_WORKING )
+/* 01 */ GAMEOB( 1988, mt_beast, altbeast, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Altered Beast (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Sega's original arcade game */
 /* 02 */ GAMEB( 1988, mt_shar2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Space Harrier II (Mega-Tech)", GAME_NOT_WORKING )
 /* 03 */ GAMEB( 1988, mt_stbld, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Thunder Blade (Mega-Tech)", GAME_NOT_WORKING )
 /* 04 */ GAMEB( 1987, mt_ggolf, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Great Golf (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
 /* 05 */ GAMEB( 198?, mt_gsocr, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Great Soccer (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! also bad */
 /* 06 */ /* unknown */
-/* 07 */ GAMEB( 1987, mt_asyn,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Alien Syndrome (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
-/* 08 */ GAMEB( 1987, mt_shnbi, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Shinobi (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms */
+/* 07 */ GAMEOB( 1987, mt_asyn,  aliensyn, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Alien Syndrome (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */ /* Master System adaptation of Alien Syndrome */
+/* 08 */ GAMEOB( 1987, mt_shnbi, shinobi, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Shinobi (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms */ /* Master System adaptation of Shinobi with modified gameplay */
 /* 09 */ /* unknown */
-/* 10 */ GAMEB( 1987, mt_aftrb, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "After Burner (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms */
+/* 10 */ GAMEOB( 1987, mt_aftrb, aburner, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "After Burner (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms */ /* Master System adaptation of the original After Burner */
 /* 11 */ GAMEB( 1989, mt_tfor2, megatech, megatech, megatech, megatech, 0, ROT0, "Techno Soft / Sega",   "Thunder Force II MD (Mega-Tech)", GAME_NOT_WORKING )
 /* 12 */ /* unknown */
 /* 13 */ GAMEB( 1986, mt_astro, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Astro Warrior (Mega-Tech, SMS based)", GAME_NOT_WORKING ) /* sms! */
@@ -876,10 +876,10 @@ ROM_END
 /* 19 */ /* unknown */
 /* 20 */ GAMEB( 1989, mt_lastb, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Last Battle (Mega-Tech)", GAME_NOT_WORKING )
 /* 21 */ GAMEB( 1989, mt_wcsoc, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "World Championship Soccer (Mega-Tech)", GAME_NOT_WORKING )
-/* 22 */ GAMEB( 1989, mt_tetri, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Tetris (Mega-Tech)", GAME_NOT_WORKING )
-/* 23 */ GAMEB( 1989, mt_gng,   megatech, megatech, megatech, megatech, 0, ROT0, "Capcom / Sega",        "Ghouls'n Ghosts (Mega-Tech)", GAME_NOT_WORKING )
-/* 24 */ GAMEB( 1989, mt_shang, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Hang-On (Mega-Tech)", GAME_NOT_WORKING )
-/* 25 */ GAMEB( 1989, mt_gaxe,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Golden Axe (Mega-Tech)", GAME_NOT_WORKING )
+/* 22 */ GAMEOB( 1989, mt_tetri, tetris, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Tetris (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Sega's arcade Tetris */
+/* 23 */ GAMEOB( 1989, mt_gng,   ghouls, megatech, megatech, megatech, megatech, 0, ROT0, "Capcom / Sega",        "Ghouls'n Ghosts (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Capcom's arcade platform game */
+/* 24 */ GAMEOB( 1989, mt_shang, shangon, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Hang-On (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Super Hang-On with additional game modes */
+/* 25 */ GAMEOB( 1989, mt_gaxe,  goldnaxe, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Golden Axe (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of the original Golden Axe */
 /* 26 */ /* unknown */
 /* 27 */ GAMEB( 1989, mt_mystd, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Mystic Defender (Mega-Tech)", GAME_NOT_WORKING )
 /* 28 */ GAMEB( 1989, mt_revsh, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "The Revenge of Shinobi (Mega-Tech)", GAME_NOT_WORKING )
@@ -890,32 +890,32 @@ ROM_END
 /* 33 */ /* unknown */
 /* 34 */ /* unknown */
 /* 35 */ GAMEB( 1989, mt_tlbba, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Tommy Lasorda Baseball (Mega-Tech)", GAME_NOT_WORKING )
-/* 36 */ GAMEB( 1990, mt_cols,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Columns (Mega-Tech)", GAME_NOT_WORKING )
+/* 36 */ GAMEOB( 1990, mt_cols,  columns, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Columns (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive edition of Sega's arcade puzzle game */
 /* 37 */ /* unknown */
-/* 38 */ GAMEB( 1990, mt_eswat, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Cyber Police ESWAT: Enhanced Special Weapons and Tactics (Mega-Tech)", GAME_NOT_WORKING )
-/* 39 */ GAMEB( 1990, mt_smgp,  megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Monaco GP (Mega-Tech)", GAME_NOT_WORKING )
-/* 40 */ GAMEB( 1990, mt_mwalk, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Michael Jackson's Moonwalker (Mega-Tech)", GAME_NOT_WORKING )
+/* 38 */ GAMEOB( 1990, mt_eswat, eswat, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Cyber Police ESWAT: Enhanced Special Weapons and Tactics (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive reinterpretation of Cyber Police ESWAT */
+/* 39 */ GAMEOB( 1990, mt_smgp,  smgp, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Super Monaco GP (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Super Monaco GP */
+/* 40 */ GAMEOB( 1990, mt_mwalk, mwalk, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Michael Jackson's Moonwalker (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive reinterpretation of Michael Jackson's Moonwalker */
 /* 41 */ GAMEB( 1990, mt_crack, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Crack Down (Mega-Tech)", GAME_NOT_WORKING )
 /* 42 */ /* unknown */
 /* 43 */ /* unknown */
 /* 44 */ GAMEB( 1990, mt_arrow, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Arrow Flash (Mega-Tech)", GAME_NOT_WORKING )
 /* 45 */ /* unknown */
 /* 46 */ /* unknown */
-/* 47 */ GAMEB( 1990, mt_astrm, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Alien Storm (Mega-Tech)", GAME_NOT_WORKING )
+/* 47 */ GAMEOB( 1990, mt_astrm, astorm, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Alien Storm (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Sega's original arcade game */
 /* 48 */ /* unknown */
-/* 49 */ GAMEB( 1991, mt_bbros, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Bonanza Bros. (Mega-Tech)", GAME_NOT_WORKING )
+/* 49 */ GAMEOB( 1991, mt_bbros, bnzabros, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Bonanza Bros. (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Bonanza Bros. */
 /* 50 */ /* unknown */
 /* 51 */ /* unknown */
-/* 52 */ GAMEB( 1991, mt_sonic, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog (Mega-Tech, set 1)", GAME_NOT_WORKING )
-/*    */ GAMEB( 1991, mt_sonia, mt_sonic, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog (Mega-Tech, set 2)", GAME_NOT_WORKING )
-/* 53 */ GAMEB( 1990, mt_fshrk, megatech, megatech, megatech, megatech, 0, ROT0, "Toaplan / Sega",       "Fire Shark (Mega-Tech)", GAME_NOT_WORKING )
+/* 52 */ GAMEOB( 1991, mt_sonic, mp_sonic, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog (Mega-Tech, set 1)", GAME_NOT_WORKING ) /* Mega-Tech edition of the same Sonic the Hedgehog game available on Mega Play */
+/*    */ GAMEOB( 1991, mt_sonia, mp_sonic, mt_sonic, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog (Mega-Tech, set 2)", GAME_NOT_WORKING ) /* Alternate Mega-Tech revision of Sonic the Hedgehog */
+/* 53 */ GAMEOB( 1990, mt_fshrk, fireshrk, megatech, megatech, megatech, megatech, 0, ROT0, "Toaplan / Sega",       "Fire Shark (Mega-Tech)", GAME_NOT_WORKING ) /* Mega Drive adaptation of Toaplan's arcade shooter */
 /* 54 */ /* unknown */
 /* 55 */ /* unknown */
 /* 56 */ /* unknown */
-/* 57 */ GAMEB( 1991, mt_gaxe2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Golden Axe II (Mega-Tech)", GAME_NOT_WORKING )
+/* 57 */ GAMEOB( 1991, mt_gaxe2, mp_gaxe2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Golden Axe II (Mega-Tech)", GAME_NOT_WORKING ) /* Mega-Tech edition of Golden Axe II */
 /* 58 */ GAMEB( 1991, mt_stf,   megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Joe Montana II: Sports Talk Football (Mega-Tech)", GAME_NOT_WORKING )
 /* 59 */ /* unknown */
 /* 60 */ GAMEB( 1992, mt_kcham, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Kid Chameleon (Mega-Tech)", GAME_NOT_WORKING )
 /* 61 */ /* unknown */
-/* 62 */ GAMEB( 1992, mt_soni2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog 2 (Mega-Tech)", GAME_NOT_WORKING )
+/* 62 */ GAMEOB( 1992, mt_soni2, mp_soni2, megatech, megatech, megatech, megatech, 0, ROT0, "Sega",                 "Sonic The Hedgehog 2 (Mega-Tech)", GAME_NOT_WORKING ) /* Mega-Tech edition of Sonic the Hedgehog 2 */
 /* more? */

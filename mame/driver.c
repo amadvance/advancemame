@@ -177,6 +177,20 @@ void driver_remove_sound(machine_config* machine, const char* tag)
 }
 
 /**
+ * Return the game driver with the specified name, or NULL.
+ */
+const game_driver* driver_get_name(const char* name)
+{
+	int i;
+
+	for (i = 0; drivers[i] != NULL; i++)
+		if (!strcmp(drivers[i]->name, name))
+			return drivers[i];
+
+	return NULL;
+}
+
+/**
  * Return a pointer to the clone of a game driver.
  */
 const game_driver* driver_get_clone(const game_driver* driver)

@@ -357,4 +357,4 @@ ROM_START( xorwldms )
 	ROM_LOAD( "mod_51-3_503_gal16v8.ic46", 0x0000, 0x117, NO_DUMP )
 ROM_END
 
-GAME( 1990, xorwldms, 0, xorworld_ms, xorworld_ms, xorworld_ms, ROT0, "Gaelco", "Xor World (Modular System, prototype, set 1)", GAME_IMPERFECT_SOUND )
+GAMEO( 1990, xorwldms, xorworld, 0, xorworld_ms, xorworld_ms, xorworld_ms, ROT0, "Gaelco", "Xor World (Modular System, prototype, set 1)", GAME_IMPERFECT_SOUND ) /* Modular System prototype of the same Gaelco puzzle game */

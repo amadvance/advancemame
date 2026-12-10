@@ -830,6 +830,7 @@ static void print_game_info(FILE* out, int bare, const game_driver* game)
 {
 	const char *start;
 	const game_driver *clone_of;
+	const game_driver *listed_parent;
 
 	/* No action if not a game */
 	if (game->flags & GAME_RESOURCE_FLAGS)
@@ -848,9 +849,12 @@ static void print_game_info(FILE* out, int bare, const game_driver* game)
 		fprintf(out, " sourcefile=\"%s\"", normalize_string(start + 1));
 
 	clone_of = driver_get_clone(game);
+	/* GAMEO() games are listed under a parent which may not be the ROM one */
+	listed_parent = game->cloneof ? driver_get_name(game->cloneof) : clone_of;
+
 	/* Standalone games retain only the ROM dependency on their parent. */
-	if (clone_of && !(clone_of->flags & GAME_RESOURCE_FLAGS) && !(game->flags & GAME_STANDALONE))
-		fprintf(out, " cloneof=\"%s\"", normalize_string(clone_of->name));
+	if (listed_parent && !(listed_parent->flags & GAME_RESOURCE_FLAGS) && !(game->flags & GAME_STANDALONE))
+		fprintf(out, " cloneof=\"%s\"", normalize_string(listed_parent->name));
 
 	if (clone_of)
 		fprintf(out, " romof=\"%s\"", normalize_string(clone_of->name));

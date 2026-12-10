@@ -1687,64 +1687,64 @@ GAMEB( 1986, playch10, 0, playch10, playch10, playch10, 0, ROT0, "Nintendo of Am
 /* YEAR  NAME      PARENT    BIOS      MACHINE   INPUT     INIT      MONITOR */
 
 /* Standard Games */
-GAMEB( 1983, pc_tenis, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Tennis (PlayChoice-10)", 0 )
-GAMEB( 1983, pc_mario, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Mario Bros. (PlayChoice-10)", 0 )
-GAMEB( 1984, pc_bball, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo of America",						"Baseball (PlayChoice-10)", 0 )
-GAMEB( 1984, pc_bfght, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Balloon Fight (PlayChoice-10)", 0 )
-GAMEB( 1984, pc_ebike, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Excitebike (PlayChoice-10)", 0 )
-GAMEB( 1984, pc_golf,  playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Golf (PlayChoice-10)", 0 )
-GAMEB( 1985, pc_kngfu, playch10, playch10, playch10, playch10, playch10, ROT0, "Irem (Nintendo license)",					"Kung Fu (PlayChoice-10)", 0 )
-GAMEB( 1985, pc_smb,   playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Super Mario Bros. (PlayChoice-10)", 0 )
+GAMEOB( 1983, pc_tenis, vstennis, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Tennis (PlayChoice-10)", 0 ) /* NES and Vs. System versions of Nintendo's Tennis */
+GAMEOB( 1983, pc_mario, mario, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Mario Bros. (PlayChoice-10)", 0 ) /* NES port of Nintendo's original arcade game */
+GAMEOB( 1984, pc_bball, vsbball, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo of America",						"Baseball (PlayChoice-10)", 0 ) /* NES and Vs. System versions of Nintendo's Baseball */
+GAMEOB( 1984, pc_bfght, balonfgt, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Balloon Fight (PlayChoice-10)", 0 ) /* NES and Vs. System versions of Balloon Fight */
+GAMEOB( 1984, pc_ebike, excitebk, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Excitebike (PlayChoice-10)", 0 ) /* NES edition of Excitebike, related to the Vs. arcade version */
+GAMEOB( 1984, pc_golf,  smgolf, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Golf (PlayChoice-10)", 0 ) /* NES edition of Nintendo's Golf, also adapted to the Vs. System */
+GAMEOB( 1985, pc_kngfu, kungfum, playch10, playch10, playch10, playch10, playch10, ROT0, "Irem (Nintendo license)",					"Kung Fu (PlayChoice-10)", 0 ) /* NES port of Kung-Fu Master */
+GAMEOB( 1985, pc_smb,   suprmrio, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Super Mario Bros. (PlayChoice-10)", 0 ) /* NES original; Vs. version changes difficulty and level layouts */
 GAMEB( 1986, pc_vball, playch10, playch10, playch10, playch10, playch10, ROT0, "Nintendo",									"Volley Ball (PlayChoice-10)", 0 )
-GAMEB( 1987, pc_1942,  playch10, playch10, playch10, playch10, pc_hrz,   ROT0, "Capcom",									"1942 (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS )
+GAMEOB( 1987, pc_1942,  1942, playch10, playch10, playch10, playch10, pc_hrz,   ROT0, "Capcom",									"1942 (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS ) /* NES port of Capcom's arcade shooter */
 
 /* Gun Games */
-GAMEB( 1984, pc_duckh, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "Nintendo",									"Duck Hunt (PlayChoice-10)", 0 )
-GAMEB( 1984, pc_hgaly, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "Nintendo",									"Hogan's Alley (PlayChoice-10)", 0 )
+GAMEOB( 1984, pc_duckh, duckhunt, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "Nintendo",									"Duck Hunt (PlayChoice-10)", 0 ) /* NES edition of Nintendo's Vs. light-gun game */
+GAMEOB( 1984, pc_hgaly, hogalley, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "Nintendo",									"Hogan's Alley (PlayChoice-10)", 0 ) /* NES and Vs. System versions of the same shooting game */
 GAMEB( 1984, pc_wgnmn, playch10, playch10, playch10, playc10g, pc_gun,   ROT0, "Nintendo",									"Wild Gunman (PlayChoice-10)", 0 )
 
 /* A-Board Games */
-GAMEB( 1986, pc_grdus, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10)" , 0) /* date: 860917 */
-GAMEB( 1986, pc_grdue, pc_grdus, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10, older)" , 0) /* date: 860219 */
-GAMEB( 1987, pc_tkfld, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami (Nintendo of America license)",		"Track & Field (PlayChoice-10)", 0 )
+GAMEOB( 1986, pc_grdus, nemesis, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10)" , 0) /* date: 860917 */ /* NES port of Gradius; use the existing Nemesis family root */
+GAMEOB( 1986, pc_grdue, nemesis, pc_grdus, playch10, playch10, playch10, pcaboard, ROT0, "Konami",									"Gradius (PlayChoice-10, older)" , 0) /* date: 860219 */ /* Earlier NES port revision; flatten under Nemesis */
+GAMEOB( 1987, pc_tkfld, trackfld, playch10, playch10, playch10, playch10, pcaboard, ROT0, "Konami (Nintendo of America license)",		"Track & Field (PlayChoice-10)", 0 ) /* NES adaptation of Track & Field with a modified selection of events */
 
 /* B-Board Games */
 GAMEB( 1986, pc_pwrst, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Nintendo",									"Pro Wrestling (PlayChoice-10)", 0 )
-GAMEB( 1986, pc_trjan, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Capcom USA (Nintendo of America license)", "Trojan (PlayChoice-10)", 0 )
-GAMEB( 1987, pc_cvnia, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Castlevania (PlayChoice-10)", 0 )
-GAMEB( 1987, pc_dbldr, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Double Dribble (PlayChoice-10)", 0 )
-GAMEB( 1987, pc_rnatk, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Rush'n Attack (PlayChoice-10)", 0 )
+GAMEOB( 1986, pc_trjan, trojan, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Capcom USA (Nintendo of America license)", "Trojan (PlayChoice-10)", 0 ) /* NES port of Capcom's arcade action game */
+GAMEOB( 1987, pc_cvnia, cstlevna, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Castlevania (PlayChoice-10)", 0 ) /* NES original of the Vs. arcade adaptation */
+GAMEOB( 1987, pc_dbldr, ddribble, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Double Dribble (PlayChoice-10)", 0 ) /* NES adaptation of Konami's arcade basketball game */
+GAMEOB( 1987, pc_rnatk, gberet, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Rush'n Attack (PlayChoice-10)", 0 ) /* NES port of Green Beret, using its North American title */
 GAMEB( 1987, pc_rygar, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Tecmo (Nintendo of America license)",		"Rygar (PlayChoice-10)", 0 )
-GAMEB( 1988, pc_cntra, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Contra (PlayChoice-10)", 0 )
+GAMEOB( 1988, pc_cntra, contra, playch10, playch10, playch10, playch10, pcbboard, ROT0, "Konami (Nintendo of America license)",		"Contra (PlayChoice-10)", 0 ) /* NES adaptation with altered stages and the same core gameplay */
 
 /* C-Board Games */
-GAMEB( 1986, pc_goons, playch10, playch10, playch10, playch10, pccboard, ROT0, "Konami",									"The Goonies (PlayChoice-10)", 0 )
+GAMEOB( 1986, pc_goons, goonies, playch10, playch10, playch10, playch10, pccboard, ROT0, "Konami",									"The Goonies (PlayChoice-10)", 0 ) /* Famicom game also adapted to Nintendo's Vs. System */
 
 /* D-Board Games */
 GAMEB( 1986, pc_mtoid, playch10, playch10, playch10, playch10, pcdboard_2, ROT0, "Nintendo",									"Metroid (PlayChoice-10)", 0 )
 GAMEB( 1987, pc_radrc, playch10, playch10, playch10, playch10, pcdboard, ROT0, "Square",									"Rad Racer (PlayChoice-10)", 0 )
 
 /* E-Board Games */
-GAMEB( 1987, pc_miket, playch10, playch10, playchnv, playch10, pceboard, ROT0, "Nintendo",									"Mike Tyson's Punch-Out!! (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS )
+GAMEOB( 1987, pc_miket, punchout, playch10, playch10, playchnv, playch10, pceboard, ROT0, "Nintendo",									"Mike Tyson's Punch-Out!! (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS ) /* NES reinterpretation of Nintendo's Punch-Out!! arcade boxing game */
 
 /* F-Board Games */
 GAMEB( 1987, pc_rcpam, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Rare",										"R.C. Pro-Am (PlayChoice-10)", 0 )
 GAMEB( 1990, pc_rrngr, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Capcom USA (Nintendo of America license)", "Chip'n Dale: Rescue Rangers (PlayChoice-10)", 0 )
-GAMEB( 1988, pc_ddrgn, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Technos Japan",									"Double Dragon (PlayChoice-10)", 0 )
+GAMEOB( 1988, pc_ddrgn, ddragon, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Technos Japan",									"Double Dragon (PlayChoice-10)", 0 ) /* NES adaptation of the original Double Dragon with modified stages and combat */
 GAMEB( 1989, pc_ngaid, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Tecmo (Nintendo of America license)",		"Ninja Gaiden (PlayChoice-10)", 0 )
 GAMEB( 1989, pc_tmnt,  playch10, playch10, playch10, playch10, pcfboard, ROT0, "Konami (Nintendo of America license)",		"Teenage Mutant Ninja Turtles (PlayChoice-10)", 0 )
 GAMEB( 1989, pc_ftqst, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Sunsoft (Nintendo of America license)",	"Uncle Fester's Quest: The Addams Family (PlayChoice-10)", 0 )
 GAMEB( 1989, pc_bstar, playch10, playch10, playch10, playch10, pcfboard_2, ROT0, "SNK (Nintendo of America license)",		"Baseball Stars: Be a Champ! (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS)
-GAMEB( 1989, pc_tbowl, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Tecmo (Nintendo of America license)",		"Tecmo Bowl (PlayChoice-10)", 0 )
-GAMEB( 1990, pc_drmro, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Nintendo",									"Dr. Mario (PlayChoice-10)", 0 )
+GAMEOB( 1989, pc_tbowl, tbowl, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Tecmo (Nintendo of America license)",		"Tecmo Bowl (PlayChoice-10)", 0 ) /* NES adaptation of Tecmo Bowl with simplified gameplay */
+GAMEOB( 1990, pc_drmro, drmario, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Nintendo",									"Dr. Mario (PlayChoice-10)", 0 ) /* NES edition of the Vs. System capsule puzzle */
 GAMEB( 1990, pc_ynoid, playch10, playch10, playch10, playch10, pcfboard, ROT0, "Capcom USA (Nintendo of America license)", "Yo! Noid (PlayChoice-10)", 0 )
 
 /* G-Board Games */
 GAMEB( 1988, pc_smb2,  playch10, playch10, playch10, playch10, pcgboard, ROT0, "Nintendo",									"Super Mario Bros. 2 (PlayChoice-10)", 0 )
 GAMEB( 1988, pc_smb3,  playch10, playch10, playch10, playch10, pcgboard, ROT0, "Nintendo",									"Super Mario Bros. 3 (PlayChoice-10)", 0 )
 GAMEB( 1990, pc_mman3, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Capcom USA (Nintendo of America license)",	"Mega Man III (PlayChoice-10)", 0 )
-GAMEB( 1990, pc_suprc, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Konami (Nintendo of America license)",		"Super C (PlayChoice-10)", 0 )
-GAMEB( 1990, pc_tmnt2, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Konami (Nintendo of America license)",		"Teenage Mutant Ninja Turtles II: The Arcade Game (PlayChoice-10)", 0 )
+GAMEOB( 1990, pc_suprc, scontra, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Konami (Nintendo of America license)",		"Super C (PlayChoice-10)", 0 ) /* NES adaptation of Super Contra with modified stages */
+GAMEOB( 1990, pc_tmnt2, tmnt, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Konami (Nintendo of America license)",		"Teenage Mutant Ninja Turtles II: The Arcade Game (PlayChoice-10)", 0 ) /* NES port of the first arcade TMNT, not the arcade sequel */
 GAMEB( 1990, pc_wcup,  playch10, playch10, playch10, playch10, pcgboard, ROT0, "Technos Japan (Nintendo license)",				"Nintendo World Cup (PlayChoice-10)", 0 )
 GAMEB( 1990, pc_ngai2, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Tecmo (Nintendo of America license)",		"Ninja Gaiden Episode II: The Dark Sword of Chaos (PlayChoice-10)", 0 )
 GAMEB( 1991, pc_ngai3, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Tecmo (Nintendo of America license)",		"Ninja Gaiden Episode III: The Ancient Ship of Doom (PlayChoice-10)", 0 )
@@ -1752,7 +1752,7 @@ GAMEB( 1991, pc_pwbld, playch10, playch10, playch10, playch10, pcgboard, ROT0, "
 GAMEB( 1991, pc_rkats, playch10, playch10, playch10, playch10, pcgboard, ROT0, "Atlus (Nintendo of America license)",		"Rockin' Kats (PlayChoice-10)", 0 )
 /* variant with 4 screen mirror */
 GAMEB( 1990, pc_radr2, playch10, playch10, playch10, playch10, pcgboard_type2, ROT0, "Square (Nintendo of America license)",		"Rad Racer II (PlayChoice-10)", 0 )
-GAMEB( 1985, pc_gntlt, playch10, playch10, playch10, playch10, pcgboard_type2, ROT0, "Atari / Tengen (Nintendo of America license)",	"Gauntlet (PlayChoice-10)", 0 )
+GAMEOB( 1985, pc_gntlt, gauntlet, playch10, playch10, playch10, playch10, pcgboard_type2, ROT0, "Atari / Tengen (Nintendo of America license)",	"Gauntlet (PlayChoice-10)", 0 ) /* NES adaptation of Atari's arcade dungeon crawler */
 
 /* H-Board Games */
 GAMEB( 1988, pc_pinbt, playch10, playch10, playch10, playch10, pchboard, ROT0, "Rare (Nintendo of America license)",		"PinBot (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING )
@@ -1766,7 +1766,7 @@ GAMEB( 1991, pc_moglf, playch10, playch10, playch10, playch10, pckboard, ROT0, "
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAMEB( 2002, pc_galag, playch10, playch10, playch10, playch10, pc_hrz, ROT0, "NES->PC-10", "Galaga (PlayChoice-10)", 0 )
+GAMEOB( 2002, pc_galag, galaga, playch10, playch10, playch10, playch10, pc_hrz, ROT0, "NES->PC-10", "Galaga (PlayChoice-10)", 0 ) /* NES-to-PC-10 conversion; review curated standalone record */
 GAMEB( 2002, pc_mman5, playch10, playch10, playch10, playch10, pcgboard, ROT0, "NES->PC-10", "Megaman 5 (PlayChoice-10)", 0 )
-GAMEB( 2002, pc_pacm, playch10, playch10, playch10, playch10, pc_hrz, ROT0, "NES->PC-10", "Pacman (PlayChoice-10)", 0 )
+GAMEOB( 2002, pc_pacm, puckman, playch10, playch10, playch10, playch10, pc_hrz, ROT0, "NES->PC-10", "Pacman (PlayChoice-10)", 0 ) /* NES-to-PC-10 conversion; use Puck Man as the family root */
 GAMEB( 2012, pc_smb3_ps01, pc_smb3, playch10, playch10, playch10, pcgboard, ROT0, "hack", "Super Mario Bros. 3 (135 Hack, 2012-01-23)(PlayChoice-10)", 0 )
