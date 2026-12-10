@@ -1266,6 +1266,12 @@ static adv_conf_enum_int OPTION_RENDER[] = {
 	{ "auto", RENDER_AUTO }
 };
 
+static adv_conf_enum_int OPTION_SLOWDOWN[] = {
+	{ "fast", SLOWDOWN_FAST },
+	{ "accurate", SLOWDOWN_ACCURATE },
+	{ "auto", SLOWDOWN_AUTO }
+};
+
 static adv_conf_enum_int OPTION_RESTORE[] = {
 	{ "save_at_exit", 1 },
 	{ "restore_at_exit", 0 },
@@ -1294,7 +1300,7 @@ adv_error advance_global_init(struct advance_global_context* context, adv_conf* 
 	conf_bool_register_default(cfg_context, "misc_cocktail", 0);
 	conf_bool_register_default(cfg_context, "misc_mutedemo", 0);
 	conf_bool_register_default(cfg_context, "misc_jit", 1);
-	conf_bool_register_default(cfg_context, "misc_slowdown", 1);
+	conf_int_register_enum_default(cfg_context, "misc_slowdown", conf_enum(OPTION_SLOWDOWN), SLOWDOWN_AUTO);
 	conf_int_register_enum_default(cfg_context, "misc_render", conf_enum(OPTION_RENDER), RENDER_AUTO);
 	conf_float_register_limit_default(cfg_context, "display_pausebrightness", 0.0, 1.0, 1.0);
 
@@ -1321,7 +1327,7 @@ adv_error advance_global_config_load(struct advance_global_context* context, adv
 	context->config.cocktail_flag = conf_bool_get_default(cfg_context, "misc_cocktail");
 	context->config.mutedemo_flag = conf_bool_get_default(cfg_context, "misc_mutedemo");
 	context->config.jit_flag = conf_bool_get_default(cfg_context, "misc_jit");
-	context->config.slowdown_flag = conf_bool_get_default(cfg_context, "misc_slowdown");
+	context->config.slowdown = conf_int_get_default(cfg_context, "misc_slowdown");
 	context->config.render = conf_int_get_default(cfg_context, "misc_render");
 	context->config.pause_brightness = conf_float_get_default(cfg_context, "display_pausebrightness");
 

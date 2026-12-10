@@ -512,7 +512,13 @@ static void video_command(struct advance_video_context* context, struct advance_
 
 		/* rendering of the emulated graphics hardware, it changes with misc_render auto */
 		if (mame_ui_render_supported()) {
-			snprintf(buffer + l, sizeof(buffer) - l, " %s", context->state.render_fast_flag ? "fast" : "accurate");
+			snprintf(buffer + l, sizeof(buffer) - l, " %s", mame_ui_render_accurate_get() ? "accurate" : "fast");
+			l = strlen(buffer);
+		}
+
+		/* slowdown of the emulated CPU, it changes with misc_slowdown auto */
+		if (mame_ui_slowdown_supported()) {
+			snprintf(buffer + l, sizeof(buffer) - l, " %s", mame_ui_slowdown_get() ? "accurate" : "fast");
 			l = strlen(buffer);
 		}
 

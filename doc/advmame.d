@@ -2192,11 +2192,29 @@ Configuration
 	When disabled, bottlenecks and wait states are bypassed to
 	eliminate slowdowns and maximize execution speed.
 
-	:misc_slowdown yes | no
+	:misc_slowdown fast | accurate | auto
 
 	Options:
-		no - Disable hardware slowdown simulation.
-		yes - Enable authentic arcade slowdown simulation (default).
+		fast - Disable hardware slowdown simulation.
+		accurate - Enable authentic arcade slowdown simulation.
+		auto - Enable the slowdown simulation, and disable it
+			when the emulation doesn't run at full speed. The
+			simulation is restored when there is enough spare
+			time. The slowdown is disabled before skipping
+			frames (default).
+
+	The auto slowdown works like the auto rendering of the
+	`misc_render' option, and it changes together with it.
+	Without throttling, like with the `-debug_exit' and
+	`-debug_snap_step' options, and during the video
+	recording, the auto slowdown is always accurate. During
+	the recording and the playback of the input with `-record'
+	and `-playback' it doesn't change, to keep the same
+	gameplay.
+
+	For the games that support it, like the Cave CV1000
+	ones, the speed information displayed with `f11' reports
+	the current slowdown simulation, `fast' or `accurate'.
 
     misc_render
 	Selects how the emulated graphics hardware renders the images.
