@@ -69,6 +69,7 @@ enum {
 	TYPE3_SWAP_25,
 	TYPE3_SWAP_34_0,
 	TYPE3_SWAP_34_7,
+	TYPE3_SWAP_45,
 	TYPE3_SWAP_23_56,
 	TYPE3_SWAP_56,
 	TYPE3_SWAP_67
@@ -817,6 +818,48 @@ READ8_HANDLER( decocass_type1_ctisland3_r )
 	return data;
 }
 
+/**
+ * Type 1 dongle of Nebula: bits 0,1,4,6,7 come from the PROM,
+ * bits 2,3,5 pass and no bit is latched.
+ */
+READ8_HANDLER( decocass_type1_cnebula_r )
+{
+	UINT8 data;
+
+	if (1 == (offset & 1))
+	{
+		if (0 == (offset & E5XX_MASK))
+			data = cpunum_get_reg(2, I8X41_STAT);
+		else
+			data = 0xff;
+
+		data = BIT0(data) | (BIT1(data) << 1) | 0x7c;
+	}
+	else
+	{
+		offs_t promaddr;
+		UINT8 *prom = memory_region(REGION_USER1);
+
+		if (0 == (offset & E5XX_MASK))
+			data = cpunum_get_reg(2, I8X41_DATA);
+		else
+			data = 0xff;
+
+		promaddr = (BIT0(data) << 0) | (BIT1(data) << 1) | (BIT4(data) << 2) | (BIT6(data) << 3) | (BIT7(data) << 4);
+
+		data =
+			(((prom[promaddr] >> 0) & 1) << 0) |
+			(((prom[promaddr] >> 1) & 1) << 1) |
+			(BIT2(data) << 2) |
+			(BIT3(data) << 3) |
+			(((prom[promaddr] >> 2) & 1) << 4) |
+			(BIT5(data) << 5) |
+			(((prom[promaddr] >> 3) & 1) << 6) |
+			(((prom[promaddr] >> 4) & 1) << 7);
+	}
+	return data;
+}
+
 READ8_HANDLER( decocass_type1_map3_r )
 {
 	static UINT8 map[] = {
@@ -1108,6 +1151,17 @@ READ8_HANDLER( decocass_type3_r )
 						(BIT5(save) << 5) |
 						(BIT6(save) << 6) |
 						(type3_d0_latch << 7);
+					break;
+				case TYPE3_SWAP_45:
+					data =
+						type3_d0_latch |
+						(BIT1(save) << 1) |
+						(BIT2(save) << 2) |
+						(BIT3(save) << 3) |
+						(BIT5(save) << 4) |
+						(BIT4(save) << 5) |
+						(BIT6(save) << 6) |
+						(BIT7(save) << 7);
 					break;
 				case TYPE3_SWAP_23_56:
 					data =
@@ -1671,6 +1725,22 @@ MACHINE_RESET( cexplore )
 	decocass_dongle_r = decocass_type1_cexplore_r;
 }
 
+MACHINE_RESET( cfboy0a1 )
+{
+	decocass_init_common();
+	LOG(0,("dongle type #1 (DP-1120)\n"));
+	decocass_dongle_r = decocass_type1_r;
+	type1_inmap = MAKE_MAP(0,1,2,3,4,6,5,7);
+	type1_outmap = MAKE_MAP(0,1,2,3,4,6,5,7);
+}
+
+MACHINE_RESET( cnebula )
+{
+	decocass_init_common();
+	LOG(0,("dongle type #1 (Nebula)\n"));
+	decocass_dongle_r = decocass_type1_cnebula_r;
+}
+
 MACHINE_RESET( cprogolf )
 {
 	decocass_init_common();
@@ -1773,6 +1843,24 @@ MACHINE_RESET( cfghtice )
 	decocass_dongle_r = decocass_type3_r;
 	decocass_dongle_w = decocass_type3_w;
 	type3_swap = TYPE3_SWAP_25;
+}
+
+MACHINE_RESET( cskater )
+{
+	decocass_init_common();
+	LOG(0,("dongle type #3 (PAL)\n"));
+	decocass_dongle_r = decocass_type3_r;
+	decocass_dongle_w = decocass_type3_w;
+	type3_swap = TYPE3_SWAP_45;
+}
+
+MACHINE_RESET( csdtenis )
+{
+	decocass_init_common();
+	LOG(0,("dongle type #3 (PAL)\n"));
+	decocass_dongle_r = decocass_type3_r;
+	decocass_dongle_w = decocass_type3_w;
+	type3_swap = TYPE3_SWAP_23_56;
 }
 
 MACHINE_RESET( cprobowl )

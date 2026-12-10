@@ -179,7 +179,7 @@ static ADDRESS_MAP_START( decocass_mcu_writeport, ADDRESS_SPACE_IO, 8 )
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( decocass )
-	PORT_START		/* IN0 */
+	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH,IPT_JOYSTICK_RIGHT )
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH,IPT_JOYSTICK_LEFT )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH,IPT_JOYSTICK_UP )
@@ -189,7 +189,7 @@ INPUT_PORTS_START( decocass )
 	PORT_BIT( 0x40, IP_ACTIVE_HIGH,IPT_UNUSED )
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH,IPT_UNUSED )
 
-	PORT_START		/* IN1 */
+	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH,IPT_JOYSTICK_RIGHT ) PORT_COCKTAIL
 	PORT_BIT( 0x02, IP_ACTIVE_HIGH,IPT_JOYSTICK_LEFT ) PORT_COCKTAIL
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH,IPT_JOYSTICK_UP ) PORT_COCKTAIL
@@ -288,6 +288,35 @@ INPUT_PORTS_START( cterrani )
 	/* Switches 6, 7 & 8 are shown as completly blank */
 INPUT_PORTS_END
 
+INPUT_PORTS_START( ctower )
+	PORT_INCLUDE( decocass )
+
+	PORT_MODIFY("IN0")
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_RIGHT )
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_LEFT )
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_UP )
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_DOWN )
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_RIGHT )
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_LEFT )
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_UP )
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_DOWN )
+
+	PORT_MODIFY("IN1")
+	PORT_BIT( 0x01, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_RIGHT ) PORT_COCKTAIL
+	PORT_BIT( 0x02, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_LEFT ) PORT_COCKTAIL
+	PORT_BIT( 0x04, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_UP ) PORT_COCKTAIL
+	PORT_BIT( 0x08, IP_ACTIVE_HIGH,IPT_JOYSTICKRIGHT_DOWN ) PORT_COCKTAIL
+	PORT_BIT( 0x10, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_RIGHT ) PORT_COCKTAIL
+	PORT_BIT( 0x20, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_LEFT ) PORT_COCKTAIL
+	PORT_BIT( 0x40, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_UP ) PORT_COCKTAIL
+	PORT_BIT( 0x80, IP_ACTIVE_HIGH,IPT_JOYSTICKLEFT_DOWN ) PORT_COCKTAIL
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Lives ) )                        PORT_DIPLOCATION("SW2:1")
+	PORT_DIPSETTING(    0x01, "2" )
+	PORT_DIPSETTING(    0x00, "4" )
+INPUT_PORTS_END
+
 INPUT_PORTS_START( csuperas )
 	PORT_INCLUDE( decocass )
 
@@ -304,6 +333,27 @@ INPUT_PORTS_START( csuperas )
 	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x00, "Difficult" )
 	/* Switches 6, 7 & 8 are listed as "Country Code" A through F and "Don't Change" */
+INPUT_PORTS_END
+
+INPUT_PORTS_START( cfboy0a1 )
+	PORT_INCLUDE( decocass )
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x01, 0x01, "Number of The Deco Kids" )                PORT_DIPLOCATION("SW2:1")
+	PORT_DIPSETTING(    0x01, "3" )
+	PORT_DIPSETTING(    0x00, "5" )
+	PORT_DIPNAME( 0x06, 0x06, "Bonus Points" )                           PORT_DIPLOCATION("SW2:2,3")
+	PORT_DIPSETTING(    0x06, "5000" )
+	PORT_DIPSETTING(    0x04, "10000" )
+	PORT_DIPSETTING(    0x02, "15000" )
+	PORT_DIPSETTING(    0x00, DEF_STR( None )  )
+	PORT_DIPNAME( 0x08, 0x08, "Number of Alien Missiles" )               PORT_DIPLOCATION("SW2:4")
+	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )
+	PORT_DIPSETTING(    0x00, "Difficult" )
+	PORT_DIPNAME( 0x10, 0x10, "Alien Craft Movement" )                   PORT_DIPLOCATION("SW2:5")
+	PORT_DIPSETTING(    0x10, DEF_STR( Easy ) )
+	PORT_DIPSETTING(    0x00, "Difficult" )
+
 INPUT_PORTS_END
 
 INPUT_PORTS_START( clocknchj )
@@ -637,6 +687,18 @@ INPUT_PORTS_START( cburnrub )
 	/* other dips not verified */
 INPUT_PORTS_END
 
+INPUT_PORTS_START( cnebula )
+	PORT_INCLUDE( decocass )
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Lives ) )                        PORT_DIPLOCATION("SW2:1,2")
+	PORT_DIPSETTING(    0x03, "3" )
+	PORT_DIPSETTING(    0x02, "4" )
+	PORT_DIPSETTING(    0x01, "5" )
+	PORT_DIPSETTING(    0x00, "6" )
+
+INPUT_PORTS_END
+
 INPUT_PORTS_START( cluckypo )
 	PORT_INCLUDE( decocass )
 
@@ -747,6 +809,48 @@ INPUT_PORTS_START( cptennis )
 	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	/* DIPs verified from DIPSW sheet */
+INPUT_PORTS_END
+
+INPUT_PORTS_START( cskater )
+	PORT_INCLUDE( decocass )
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Lives ) )                        PORT_DIPLOCATION("SW2:1")
+	PORT_DIPSETTING(    0x01, "3" )
+	PORT_DIPSETTING(    0x00, "5" )
+	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Bonus_Life ) )                   PORT_DIPLOCATION("SW2:2,3")
+	PORT_DIPSETTING(    0x00, "60000" )
+	PORT_DIPSETTING(    0x06, "20000" )
+	PORT_DIPSETTING(    0x04, "30000" )
+	PORT_DIPSETTING(    0x02, "40000" )
+	PORT_DIPNAME( 0x08, 0x08, "Enemy's Speed" )                         PORT_DIPLOCATION("SW2:4")
+	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )
+	PORT_DIPSETTING(    0x00, "Difficult" )
+	PORT_DIPNAME( 0x10, 0x10, "Number of Skates" )                      PORT_DIPLOCATION("SW2:5")
+	PORT_DIPSETTING(    0x10, "Small" )
+	PORT_DIPSETTING(    0x00, "Large" )
+
+INPUT_PORTS_END
+
+INPUT_PORTS_START( csdtenis )
+	PORT_INCLUDE( decocass )
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Lives ) )                        PORT_DIPLOCATION("SW2:1")
+	PORT_DIPSETTING(    0x01, "2" )
+	PORT_DIPSETTING(    0x00, "1" )
+	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Bonus_Life ) )                   PORT_DIPLOCATION("SW2:2,3")
+	PORT_DIPSETTING(    0x00, DEF_STR( None )  )
+	PORT_DIPSETTING(    0x06, "Every 1set" )
+	PORT_DIPSETTING(    0x04, "Every 2set" )
+	PORT_DIPSETTING(    0x02, "Every 3set" )
+	PORT_DIPNAME( 0x08, 0x08, "Speed Level" )                           PORT_DIPLOCATION("SW2:4")
+	PORT_DIPSETTING(    0x08, "Low Speed" )
+	PORT_DIPSETTING(    0x00, "High Speed" )
+	PORT_DIPNAME( 0x10, 0x10, "Attack Level" )                          PORT_DIPLOCATION("SW2:5")
+	PORT_DIPSETTING(    0x10, DEF_STR( Easy ) )
+	PORT_DIPSETTING(    0x00, "Difficult" )
+
 INPUT_PORTS_END
 
 INPUT_PORTS_START( cprobowl )
@@ -1095,6 +1199,38 @@ static MACHINE_DRIVER_START( cfghtice )
 MACHINE_DRIVER_END
 
 
+static MACHINE_DRIVER_START( cnebula )
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(decocass)
+	MDRV_MACHINE_RESET(cnebula)
+MACHINE_DRIVER_END
+
+
+static MACHINE_DRIVER_START( cfboy0a1 )
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(decocass)
+	MDRV_MACHINE_RESET(cfboy0a1)
+MACHINE_DRIVER_END
+
+
+static MACHINE_DRIVER_START( cskater )
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(decocass)
+	MDRV_MACHINE_RESET(cskater)
+MACHINE_DRIVER_END
+
+
+static MACHINE_DRIVER_START( csdtenis )
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(decocass)
+	MDRV_MACHINE_RESET(csdtenis)
+MACHINE_DRIVER_END
+
+
 static MACHINE_DRIVER_START( cprobowl )
 
 	/* basic machine hardware */
@@ -1185,10 +1321,10 @@ MACHINE_DRIVER_END
 	ROM_LOAD( "rms8.j3",      0x0040, 0x0020, CRC(51eef657) SHA1(eaedce5caf55624ad6ae706aedf82c5717c60f1f) ) /* DRAM banking and timing */ \
 
 
-/* ctisland3 requires the region D BIOS (handcrafted in MAME, single byte changed), always loaded because 0.106 has no per-game default BIOS */
-#define DECOCASS_COMMON_ROMS_D	\
+/* games with a region locked cassette always load the matching BIOS, because 0.106 has no per-game default BIOS */
+#define DECOCASS_REGION_ROMS(name, hash_crc, hash_sha1)	\
 	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */ \
-	ROM_LOAD( "v0d-.7e",      0xf000, 0x1000, CRC(1e0c22b1) SHA1(5fec8fef500bbebc13d0173406afc55235d3affb) ) \
+	ROM_LOAD( name,           0xf000, 0x1000, CRC(hash_crc) SHA1(hash_sha1) ) \
 \
 	ROM_REGION( 0x10000, REGION_CPU2, 0 )	  /* 64k for the audio CPU */ \
 	ROM_LOAD( "rms8.snd",     0xf800, 0x0800, CRC(b66b2c2a) SHA1(0097f38beb4872e735e560148052e258a26b08fd) ) \
@@ -1199,7 +1335,37 @@ MACHINE_DRIVER_END
 	ROM_REGION( 0x00060, REGION_PROMS, 0 )	  /* PROMS */ \
 	ROM_LOAD( "dsp8.3m",      0x0000, 0x0020, CRC(238fdb40) SHA1(b88e8fabb82092105c3828154608ea067acbf2e5) ) \
 	ROM_LOAD( "dsp8.10d",     0x0020, 0x0020, CRC(3b5836b4) SHA1(b630bb277d9ec09d46ef26b944014dd6165b35d8) ) \
-	ROM_LOAD( "rms8.j3",      0x0040, 0x0020, CRC(51eef657) SHA1(eaedce5caf55624ad6ae706aedf82c5717c60f1f) ) /* DRAM banking and timing */ \
+	ROM_LOAD( "rms8.j3",      0x0040, 0x0020, CRC(51eef657) SHA1(eaedce5caf55624ad6ae706aedf82c5717c60f1f) ) /* DRAM banking and timing */
+
+
+#define DECOCASS_COMMON_ROMS_A	\
+	DECOCASS_REGION_ROMS("v0a-.7e", 3d33ac34, 909d59e7a993affd10224402b4370e82a5f5545c)
+
+/* handcrafted in MAME, single byte changed */
+#define DECOCASS_COMMON_ROMS_C	\
+	DECOCASS_REGION_ROMS("v0c-.7e", 9f505709, a9c661ba5a0d3fa5e935fb9c10fa63e2d9809981)
+
+/* handcrafted in MAME, single byte changed */
+#define DECOCASS_COMMON_ROMS_D	\
+	DECOCASS_REGION_ROMS("v0d-.7e", 1e0c22b1, 5fec8fef500bbebc13d0173406afc55235d3affb)
+
+/* region A, older boardset */
+#define DECOCASS_COMMON_ROMS_AO	\
+	ROM_REGION( 0x10000, REGION_CPU1, 0 ) /* 64k for code */ \
+	ROM_LOAD( "dsp-3_p0-a.m9", 0xf000, 0x0800, CRC(2541e34b) SHA1(4f983513dbae1350c83a433dea77a4465748b9c6) ) \
+	ROM_LOAD( "dsp-3_p1-.l9",  0xf800, 0x0800, CRC(3bfff5f3) SHA1(4e9437cb1b76d64da6b37f01bd6e879fb399e8ce) ) \
+\
+	ROM_REGION( 0x10000, REGION_CPU2, 0 )	  /* 64k for the audio CPU */ \
+	ROM_LOAD( "rms-3_p2-.c9",  0xfc00, 0x0400, CRC(6c4a891f) SHA1(5c00cf8b1accfdbb1d61e9b3f6db1594dfbc608b) ) \
+\
+	ROM_REGION( 0x10000, REGION_CPU3, 0 )	  /* 4k for the MCU (actually 1K ROM + 64 bytes RAM @ 0x800) */ \
+	ROM_LOAD( "cass8041.bin",  0x0000, 0x0400, CRC(a6df18fd) SHA1(1f9ea47e372d31767c936c15852b43df2b0ee8ff) ) \
+\
+	ROM_REGION( 0x00060, REGION_PROMS, 0 )	  /* PROMS */ \
+	ROM_LOAD( "dsp-3_p3-.e5",  0x0000, 0x0020, CRC(539a5a64) SHA1(7b7d3cc58ac6f95242240c97046e770d2fd20c96) ) \
+	ROM_LOAD( "rms-3_p4-.f6",  0x0020, 0x0020, CRC(9014c0fd) SHA1(7405d39a5f4fcad821448ddaf6bd4e27c0c9e145) ) \
+	ROM_LOAD( "dsp-3_p5-.m4",  0x0040, 0x0020, CRC(e52089a0) SHA1(d85c17809b089c6977ee9571f976af6f107fd4d3) )
+
 
 SYSTEM_BIOS_START( decocass )
 	SYSTEM_BIOS_ADD( 0, "bios0",       "rms8.cpu" )
@@ -1284,6 +1450,16 @@ ROM_START( ctisland3 )
 	ROM_LOAD( "deco-ti.x4",   0x3000, 0x1000, CRC(1cbe43de) SHA1(8f26ad224e96c87da810c60d3dd88d415400b9fc) )
 ROM_END
 
+ROM_START( ctower )
+	DECOCASS_COMMON_ROMS_D
+
+	ROM_REGION( 0x00020, REGION_USER1, 0 )	  /* dongle data */
+	ROM_LOAD( "ctower.pro", 0x0000, 0x00020, CRC(32e9dcd7) SHA1(956b593911f6337008c375cda4dac43043d921dd) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
+	ROM_LOAD( "ctower.cas", 0x0000, 0x6900, CRC(94ad1dd6) SHA1(d54691ad8802b63ff4533202d6e6b29d4652c4f6) )
+ROM_END
+
 ROM_START( csuperas )
 	DECOCASS_COMMON_ROMS
 
@@ -1292,6 +1468,16 @@ ROM_START( csuperas )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
 	ROM_LOAD( "csuperas.cas", 0x0000, 0x8000, CRC(fabcd07f) SHA1(4070c668ad6725f0710cf7fe6df0d5f80272a449) )
+ROM_END
+
+ROM_START( cnebula )
+	DECOCASS_COMMON_ROMS_C
+
+	ROM_REGION( 0x00020, REGION_USER1, 0 )	  /* dongle data */
+	ROM_LOAD( "nebula2.pro", 0x0000, 0x00020, CRC(75cae001) SHA1(59b2b47b91945857e6f40dd4baa0e92242fc3519) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
+	ROM_LOAD( "nebula2.cas", 0x0000, 0x5c00, CRC(aaac39e6) SHA1(890a5439825bef9eb26ca22562e3cc30860415b0) )
 ROM_END
 
 ROM_START( castfant )
@@ -1345,6 +1531,16 @@ ROM_START( cexplore )
 	ROM_LOAD( "y3_made_in_japan_18.y3",   0x7000, 0x1000, CRC(7a787ecf) SHA1(5261747823b58be3fabb8d1a8cb4069082f95b30) )
 	ROM_LOAD( "y4_made_in_japan_18.y4",   0x8000, 0x1000, CRC(ac30e8c7) SHA1(f8f53b982df356e5bf2624afe0f8a72635b3b4b3) )
 	ROM_LOAD( "y5_made_in_japan_18.y5",   0x9000, 0x1000, CRC(0a6b8f03) SHA1(09b477579a5fed4c45299b6366141ef4a8c9a410) )
+ROM_END
+
+ROM_START( cfboy0a1 )
+	DECOCASS_COMMON_ROMS_AO
+
+	ROM_REGION( 0x00020, REGION_USER1, 0 )	  /* dongle data */
+	ROM_LOAD( "dp-1120-a.rom", 0x0000, 0x00020, CRC(1bc9fccb) SHA1(ffc59c7660d5c87a8deca294f80260b6bc7c3027) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
+	ROM_LOAD( "dt-1120-a-1.cas", 0x0000, 0x6a00, CRC(c6746dc0) SHA1(816ccb61dfa2745a9ef918d9a50d1cd91493c9ed) )
 ROM_END
 
 ROM_START( cprogolf )
@@ -1529,6 +1725,16 @@ ROM_START( cfghtice )
 	ROM_LOAD( "cfghtice.cas", 0x0000, 0x10000, CRC(906dd7fb) SHA1(894a7970d5476ed035edd15656e5cf10d6ddcf57) )
 ROM_END
 
+ROM_START( cskater )
+	DECOCASS_COMMON_ROMS_A
+
+	ROM_REGION( 0x01000, REGION_USER1, 0 )	  /* dongle data */
+	ROM_LOAD( "dp-130_a.dgl", 0x0000, 0x01000, CRC(469e80a8) SHA1(f581cd534ce6faba010c6616538cdf9d96d787da) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
+	ROM_LOAD( "dt-130_a.cas", 0x0000, 0x8000, CRC(1722e5e1) SHA1(e94066ead608df85d3f7310d4a81ba291da4bee6) )
+ROM_END
+
 ROM_START( cprobowl )
 	DECOCASS_COMMON_ROMS
 
@@ -1567,6 +1773,16 @@ ROM_START( cpsoccer )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
 	ROM_LOAD( "cprosocc.cas", 0x0000, 0x10000, CRC(76b1ad2c) SHA1(6188667e5bc001dfdf83deaf7251eae794de4702) )
+ROM_END
+
+ROM_START( csdtenis )
+	DECOCASS_COMMON_ROMS_A
+
+	ROM_REGION( 0x01000, REGION_USER1, 0 )	  /* dongle data */
+	ROM_LOAD( "dp-134_a.dgl", 0x0000, 0x01000, CRC(e484d2f5) SHA1(ee4e4c221933d391aeed8ff7182fa931a4e01466) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
+	ROM_LOAD( "dt-134_a.cas", 0x0000, 0x10000, CRC(9a69d961) SHA1(f88e267815ca0697708aca0ac9fa6f7664a0519c) )
 ROM_END
 
 ROM_START( cppicf )
@@ -1612,6 +1828,16 @@ ROM_START( cscrtry2 )
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )   /* (max) 64k for cassette image */
 	ROM_LOAD( "cscrtry2.cas",  0x0000, 0x8000, CRC(04597842) SHA1(7f1fc3e06b61df880debe9056bdfbbb8600af739) )
+ROM_END
+
+ROM_START( coozumou )
+	DECOCASS_COMMON_ROMS_A
+
+	ROM_REGION( 0x08000, REGION_USER1, 0 )	  /* dongle data */
+	ROM_LOAD( "dp-141_a.dgl", 0x0000, 0x08000, CRC(bc379d2c) SHA1(bab19dcb6d68fdbd547ebab1598353f436321157) )
+
+	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */
+	ROM_LOAD( "dt-141_1a.cas", 0x0000, 0x10000, CRC(20c2e86a) SHA1(a18248ba00b847a09df0bea7752a21162af8af76) )
 ROM_END
 
 /*
@@ -1722,43 +1948,47 @@ static DRIVER_INIT( decocrom )
 
 BIOSB( 1981, decocass, 0,        decocass, decocass, decocass, decocass, ROT270, "Data East Corporation", "DECO Cassette System", 0 )
 GAMEB( 1981, ctsttape,  decocass, decocass, ctsttape, decocass, decocass, ROT270, "Data East Corporation", "Test Tape (DECO Cassette) (US)", 0 )
+GAMEB( 1980, chwy,      decocass, decocass, decocass, chwy,     decocass, ROT270, "Data East Corporation", "Highway Chase (DECO Cassette) (US)", GAME_NOT_WORKING )
+GAMEB( 1981, cterrani,  decocass, decocass, cterrani, cterrani, decocass, ROT270, "Data East Corporation", "Terranean (DECO Cassette) (US)", 0 )
+GAMEB( 1981, cnebula,   decocass, decocass, cnebula,  cnebula,  decocass, ROT270, "Data East Corporation", "Nebula (DECO Cassette) (UK)", 0 )
+GAMEB( 1981, castfant,  decocass, decocass, castfant, castfant, decocass, ROT270, "Data East Corporation", "Astro Fantasia (DECO Cassette) (US)", 0 )
+GAMEB( 1981, ctower,   decocass, decocass, cfboy0a1, ctower,   decocass, ROT270, "Data East Corporation", "The Tower (DECO Cassette) (Europe)", 0 )
+GAMEB( 1981, csuperas,  decocass, decocass, csuperas, csuperas, decocass, ROT270, "Data East Corporation", "Super Astro Fighter (DECO Cassette) (US)", 0 )
 GAMEOB( 1981, clocknch,  lnc, decocass, decocass, clocknch, clocknch, decocass, ROT270, "Data East Corporation", "Lock'n'Chase (DECO Cassette) (US)", 0 ) /* Cassette edition of Lock'n'Chase */
+GAMEB( 1981, cfboy0a1,  decocass, decocass, cfboy0a1, cfboy0a1, decocass, ROT270, "Data East Corporation", "Flash Boy (vertical) (DECO Cassette MD) (No.12/Ver.0/Set.1,Japan)", 0 )
+GAMEOB( 1981, cprogolf,  progolf, decocass, decocass, cprogolf, cprogolf, decocass, ROT270, "Data East Corporation", "Tournament Pro Golf (DECO Cassette) (US)", 0 ) /* Cassette original of the dedicated 18 Holes Pro Golf PCB */
+GAMEB( 1981, cluckypo,  decocass, decocass, cluckypo, cluckypo, decocass, ROT270, "Data East Corporation", "Lucky Poker (DECO Cassette) (US)", 0 )
 GAMEB( 1981, ctisland,  decocass, decocass, ctisland, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (US) (set 1)", 0 )
 GAMEB( 1981, ctisland2, ctisland, decocass, ctisland, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (US) (set 2)", 0 )
 GAMEB( 1981, ctisland3, ctisland, decocass, ctisland3, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (Europe?)", 0 )
-GAMEB( 1981, csuperas,  decocass, decocass, csuperas, csuperas, decocass, ROT270, "Data East Corporation", "Super Astro Fighter (DECO Cassette) (US)", 0 )
-GAMEB( 1981, castfant,  decocass, decocass, castfant, castfant, decocass, ROT270, "Data East Corporation", "Astro Fantasia (DECO Cassette) (US)", 0 )
-GAMEB( 1981, cluckypo,  decocass, decocass, cluckypo, cluckypo, decocass, ROT270, "Data East Corporation", "Lucky Poker (DECO Cassette) (US)", 0 )
-GAMEB( 1981, cterrani,  decocass, decocass, cterrani, cterrani, decocass, ROT270, "Data East Corporation", "Terranean (DECO Cassette) (US)", 0 )
 GAMEB( 1982, cexplore,  decocass, decocass, cexplore, cexplore, decocrom, ROT270, "Data East Corporation", "Explorer (DECO Cassette) (US)", 0 )
-GAMEOB( 1981, cprogolf,  progolf, decocass, decocass, cprogolf, cprogolf, decocass, ROT270, "Data East Corporation", "Tournament Pro Golf (DECO Cassette) (US)", 0 ) /* Cassette original of the dedicated 18 Holes Pro Golf PCB */
-GAMEB( 1982, cmissnx,   decocass, decocass, cmissnx,  cmissnx,  decocass, ROT270, "Data East Corporation", "Mission-X (DECO Cassette) (US)", 0 )
 GAMEOB( 1982, cdiscon1,  disco, decocass, decocass, cdiscon1, cdiscon1, decocass, ROT270, "Data East Corporation", "Disco No.1 (DECO Cassette) (US)", 0 ) /* Cassette edition of Disco No.1 */
 GAMEOB( 1982, csweetht,  disco, cdiscon1, decocass, cdiscon1, csweetht, decocass, ROT270, "Data East Corporation", "Sweet Heart (DECO Cassette) (US)", 0 ) /* Alternate title of Disco No.1 on cassette; flatten clone chain */
-GAMEOB( 1982, cptennis,  protenn, decocass, decocass, cptennis, cptennis, decocass, ROT270, "Data East Corporation", "Pro Tennis (DECO Cassette) (US)", 0 ) /* Cassette edition of Pro Tennis */
 GAMEB( 1982, ctornado,  decocass, decocass, ctornado, ctornado, decocass, ROT270, "Data East Corporation", "Tornado (DECO Cassette) (US)", 0 )
+GAMEB( 1982, cmissnx,   decocass, decocass, cmissnx,  cmissnx,  decocass, ROT270, "Data East Corporation", "Mission-X (DECO Cassette) (US)", 0 )
+GAMEOB( 1982, cptennis,  protenn, decocass, decocass, cptennis, cptennis, decocass, ROT270, "Data East Corporation", "Pro Tennis (DECO Cassette) (US)", 0 ) /* Cassette edition of Pro Tennis */
+GAMEB( 1982, cadanglr,  decocass, decocass, cppicf,   cfishing, decocass, ROT270, "Data East Corporation", "Angler Dangler (DECO Cassette) (US)", 0 )
+GAMEB( 1982, cfishing,  cadanglr, decocass, cppicf,   cfishing, decocass, ROT270, "Data East Corporation", "Fishing (DECO Cassette) (Japan)", 0 )
+GAMEOB( 1983, cbtime,    btime, decocass, decocass, cbtime,   cbtime,   decocass, ROT270, "Data East Corporation", "Burger Time (DECO Cassette) (US)", 0 ) /* Cassette edition of Burger Time */
 GAMEOB( 1982, cburnrub,  brubber, decocass, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 1)", 0 ) /* Cassette edition of Burnin' Rubber */
 GAMEOB( 1982, cburnrub2, brubber, cburnrub, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 2)", 0 ) /* Flatten cassette revision under the dedicated-board parent */
 GAMEOB( 1982, cbnj,      brubber, cburnrub, decocass, cbnj,     cburnrub, decocass, ROT270, "Data East Corporation", "Bump 'n' Jump (DECO Cassette) (US)", 0 ) /* Cassette edition of the US release of Burnin' Rubber */
-GAMEOB( 1983, cbtime,    btime, decocass, decocass, cbtime,   cbtime,   decocass, ROT270, "Data East Corporation", "Burger Time (DECO Cassette) (US)", 0 ) /* Cassette edition of Burger Time */
-GAMEB( 1982, cadanglr,  decocass, decocass, cppicf,   cfishing, decocass, ROT270, "Data East Corporation", "Angler Dangler (DECO Cassette) (US)", 0 )
-GAMEB( 1982, cfishing,  cadanglr, decocass, cppicf,   cfishing, decocass, ROT270, "Data East Corporation", "Fishing (DECO Cassette) (Japan)", 0 )
 GAMEB( 1983, cgraplop,  decocass, decocass, cgraplop, cgraplop, decocass, ROT270, "Data East Corporation", "Cluster Buster (DECO Cassette) (US)", 0 )
 GAMEB( 1983, cgraplop2, cgraplop, decocass, cgraplop2, cgraplop, decocass, ROT270, "Data East Corporation", "Graplop (DECO Cassette) (US) (Prototype?)", GAME_NOT_WORKING )
 GAMEB( 1983, clapapa,   decocass, decocass, clapapa,  clapapa,  decocass, ROT270, "Data East Corporation", "Rootin' Tootin' / La-Pa-Pa (DECO Cassette) (US)", 0 ) /* Displays 'La-Pa-Pa during attract */
 GAMEB( 1983, clapapa2,  clapapa,  decocass, clapapa,  clapapa,  decocass, ROT270, "Data East Corporation", "Rootin' Tootin' (DECO Cassette) (US)", 0 ) /* Displays 'Rootin' Tootin' during attract */
-GAMEB( 1984, cfghtice,  decocass, decocass, cfghtice, cfghtice, decocass, ROT270, "Data East Corporation", "Fighting Ice Hockey (DECO Cassette) (US)", 0 )
+GAMEB( 1983, cskater,   decocass, decocass, cskater,  cskater,  decocass, ROT270, "Data East Corporation", "Skater (DECO Cassette) (Japan)", 0 )
 GAMEB( 1983, cprobowl,  decocass, decocass, cprobowl, cprobowl, decocass, ROT270, "Data East Corporation", "Pro Bowling (DECO Cassette) (US)", 0 )
 GAMEB( 1983, cnightst,  decocass, decocass, cnightst, cnightst, decocass, ROT270, "Data East Corporation", "Night Star (DECO Cassette) (US) (set 1)", 0 )
 GAMEB( 1983, cnightst2, cnightst, decocass, cnightst, cnightst, decocass, ROT270, "Data East Corporation", "Night Star (DECO Cassette) (US) (set 2)", 0 )
 GAMEOB( 1983, cpsoccer,  prosoccr, decocass, decocass, cpsoccer, cpsoccer, decocass, ROT270, "Data East Corporation", "Pro Soccer (DECO Cassette) (US)", 0 ) /* Cassette and dedicated PCB editions of the same Data East game */
+GAMEB( 1983, csdtenis,  decocass, decocass, csdtenis, csdtenis, decocass, ROT270, "Data East Corporation", "Super Doubles Tennis (DECO Cassette) (Japan)", 0 )
 GAMEB( 1983, czeroize,  decocass, decocass, czeroize, czeroize, decocass, ROT270, "Data East Corporation", "Zeroize (DECO Cassette) (US)", 0 )
-GAMEB( 1984, cppicf,    decocass, decocass, cppicf,   cppicf,   decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 1)", 0 )
-GAMEB( 1984, cppicf2,   cppicf,   decocass, cppicf,   cppicf,   decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 2)", 0 )
 GAMEB( 1984, cscrtry,   decocass, decocass, cscrtry,  cscrtry,  decocass, ROT270, "Data East Corporation", "Scrum Try (DECO Cassette) (US) (set 1)", 0 )
 GAMEB( 1984, cscrtry2,  cscrtry,  decocass, cscrtry,  cscrtry,  decocass, ROT270, "Data East Corporation", "Scrum Try (DECO Cassette) (US) (set 2)", 0 )
+GAMEB( 1984, cppicf,    decocass, decocass, cppicf,   cppicf,   decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 1)", 0 )
+GAMEB( 1984, cppicf2,   cppicf,   decocass, cppicf,   cppicf,   decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 2)", 0 )
+GAMEB( 1984, cfghtice,  decocass, decocass, cfghtice, cfghtice, decocass, ROT270, "Data East Corporation", "Fighting Ice Hockey (DECO Cassette) (US)", 0 )
+GAMEB( 1984, coozumou,  decocass, decocass, cscrtry,  cscrtry,  decocass, ROT270, "Data East Corporation", "Oozumou - The Grand Sumo (DECO Cassette) (Japan)", 0 )
 GAMEB( 1985, cflyball,  decocass, decocass, cflyball, cflyball, decocass, ROT270, "Data East Corporation", "Flying Ball (DECO Cassette) (US)", GAME_NO_SOUND )
-GAMEB( 1985, cbdash,    decocass, decocass, cbdash,   cbdash,   decocass, ROT270, "Data East Corporation", "Boulder Dash (DECO Cassette) (US)", 0 )
-
-/* The following may be missing dongle data if they're not Type 1 */
-GAMEB( 1980, chwy,      decocass, decocass, decocass, chwy,     decocass, ROT270, "Data East Corporation", "Highway Chase (DECO Cassette) (US)", GAME_NOT_WORKING )
+GAMEOB( 1985, cbdash,    bouldash, decocass, decocass, cbdash,   cbdash,   decocass, ROT270, "Data East Corporation", "Boulder Dash (DECO Cassette) (US)", 0 ) /* Earlier DECO Cassette edition of Boulder Dash, later released on dedicated hardware */
