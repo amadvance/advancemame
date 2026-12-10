@@ -226,7 +226,7 @@ const game_driver * const drivers[] =
 	DRIVER( kingballj )	/* (c) 1980 Namco */
 	DRIVER( scorpionmc )	/* bootleg */
 	DRIVER( frogg )		/* bootleg */
-	DRIVER( 4in1 )		/* (c) 1981 Armenia / Food and Fun */
+	DRIVER( 4funin1 )		/* (c) 1981 Armenia / Food and Fun */
 	DRIVER( bagmanmc )	/* bootleg */
 	DRIVER( dkongjrm )	/* bootleg */
 	DRIVER( ozon1 )		/* (c) 1983 Proma */
