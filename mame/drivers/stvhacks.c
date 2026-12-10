@@ -721,7 +721,7 @@ static void sandor_slave_speedup(UINT32 data)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
-DRIVER_INIT(sandor)
+DRIVER_INIT(sandr)
 {
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060314f8, 0x060314fb, 0, 0, sandor_speedup_r );
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06075a2c, 0x06075a2f, 0, 0, sandor_speedup2_r );

@@ -224,7 +224,7 @@ DRIVER_INIT(znpwfv);
 DRIVER_INIT(twcup98);
 DRIVER_INIT(smleague);
 DRIVER_INIT(maruchan);
-DRIVER_INIT(sandor);
+DRIVER_INIT(sandr);
 DRIVER_INIT(colmns97);
 DRIVER_INIT(pblbeach);
 DRIVER_INIT(shanhigw);
@@ -3678,7 +3678,7 @@ ROM_START( rsgun )
 	ROM_FILL(                             0x1400000, 0x0c00000, 0x00 )
 ROM_END
 
-ROM_START( sandor )
+ROM_START( sandr )
 	STV_BIOS
 
 	ROM_REGION32_BE( 0x3000000, REGION_USER1, 0 ) /* SH2 code */
@@ -4211,8 +4211,8 @@ GAMEB( 1997, seabass,   stvbios, stvbios, stv, stv,  seabass,   ROT0,   "A wave 
 GAMEB( 1995, shanhigw,  stvbios, stvbios, stv, stv,  shanhigw,	ROT0,   "Sunsoft / Activision", 	  "Shanghai - The Great Wall / Shanghai Triple Threat (JUE 950623 V1.005)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1997, shienryu,  stvbios, stvbios, stv, stv,  shienryu,  ROT270, "Warashi",  				  "Shienryu (JUET 961226 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND )
 GAMEB( 1998, sss,       stvbios, stvbios, stv, stv,  sss,       ROT0,   "Capcom / Cave / Victor Interactive Software",	  "Steep Slope Sliders (JUET 981110 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAMEB( 1995, sandor,    stvbios, stvbios, stv, stv,  sandor,    ROT0,   "Sega", 	     			  "Puzzle & Action: Sando-R (J 951114 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
-GAMEB( 1997, thunt,     sandor,  stvbios, stv, stv,  thunt,     ROT0,   "Sega",	  "Puzzle & Action: Treasure Hunt (JUET 970901 V2.00E)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAMEB( 1995, sandr,     stvbios, stvbios, stv, stv,  sandr,     ROT0,   "Sega", 	     			  "Puzzle & Action: Sand-R (J 951114 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAMEB( 1997, thunt,     sandr,   stvbios, stv, stv,  thunt,     ROT0,   "Sega",	  "Puzzle & Action: Treasure Hunt (JUET 970901 V2.00E)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
 GAMEB( 1995, smleague,  stvbios, stvbios, stv, stv,  smleague,  ROT0,   "Sega", 	     			  "Super Major League (U 960108 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* not passing the test screen, error on cartridge */
 GAMEB( 1995, finlarch,  smleague,stvbios, stv, stv,  finlarch,  ROT0,   "Sega", 	     			  "Final Arch (J 950714 V1.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* wrong graphics */
 GAMEB( 1996, sokyugrt,  stvbios, stvbios, stv, stv,  sokyugrt,  ROT0,   "Raizing / Eighting",    		  "Soukyugurentai / Terra Diver (JUET 960821 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )

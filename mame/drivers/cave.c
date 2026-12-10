@@ -4131,7 +4131,7 @@ ROM_START( sailormn )
 	ROM_RELOAD(           0x1c0000, 0x080000             )
 ROM_END
 
-ROM_START( sailormnn )
+ROM_START( sailormnne )
 	ROM_REGION( 0x400000, REGION_CPU1, 0 )		/* 68000 code */
 	ROM_LOAD16_WORD_SWAP( "smprg.u45",    0x000000, 0x080000, CRC(234f1152) SHA1(8fc6d4a8995d550862d328011d3357c09334f0fa) )
 	ROM_LOAD16_WORD_SWAP( "bpsm.u46",     0x200000, 0x200000, CRC(32084e80) SHA1(0ac503190d95009620b5ad7e7e0e63324f6fa4eb) )
@@ -4627,7 +4627,7 @@ GAME( 1995, nmaster,  metmqstr, metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto
 GAME( 1995, plegends, 0,        pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gogetsuji Legends (US, Ver. 95.06.20)"            , 0 ) /* 95.06.20 */
 GAME( 1995, plegendsj, plegends, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gouketsuji Gaiden - Saikyou Densetsu (Japan, Ver. 95.06.20)", 0 ) /* 95.06.20 */
 GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22B, Europe)"  , 0 ) /* region in eeprom */
-GAME( 1995, sailormnn, sailormn, sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22, Europe)"   , 0 ) /* region in eeprom */
+GAME( 1995, sailormnne, sailormn, sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22, Europe)"   , 0 ) /* region in eeprom */
 GAME( 1996, agallet,  0,        sailormn, sailormn, agallet,  ROT270, "Gazelle (Banpresto license)",                  "Air Gallet (Europe)"                              , 0 ) /* board was taiwan, region in eeprom */
 GAME( 1996, hotdogst, 0,        hotdogst, cave,     hotdogst, ROT90,  "Marble (Ace International license)",                               "Hotdog Storm (Korea)"                            , 0 )
 GAME( 1996, ppsatan,  0, ppsatan,  ppsatan,  ppsatan,  ROT0, "Kato Seisakujo Co., Ltd.", "Poka Poka Satan (Japan)", GAME_IMPERFECT_GRAPHICS )

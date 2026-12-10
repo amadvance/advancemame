@@ -783,7 +783,7 @@ ROM_START( karnov )
 	ROM_LOAD( "dn-20.l6",     0x0400, 0x0400, CRC(02f78ffb) SHA1(cb4dd8b0ce3c404195321b17e10f51352f506958) )
 ROM_END
 
-ROM_START( karnova )
+ROM_START( karnov5u )
 	ROM_REGION( 0x60000, REGION_CPU1, 0 )	/* 6*64k for 68000 code */
 	ROM_LOAD16_BYTE( "dn08-5.j15",   0x00000, 0x10000, CRC(db92c264) SHA1(bd4bcd984a3455eedd2b78dc2090c9d625025671) )
 	ROM_LOAD16_BYTE( "dn11-5.j20",   0x00001, 0x10000, CRC(05669b4b) SHA1(c78d0da5afc66750dd9841a7d4f8f244d878c081) )
@@ -1036,7 +1036,7 @@ static DRIVER_INIT( chelnovj )
 }
 
 GAME( 1987, karnov,   0,       karnov,   karnov,  karnov,   ROT0,   "Data East USA",         "Karnov (US, rev 6)", 0 )
-GAME( 1987, karnova,  karnov,  karnov,   karnov,  karnov,   ROT0,   "Data East USA",         "Karnov (US, rev 5)", 0 )
+GAME( 1987, karnov5u, karnov,  karnov,   karnov,  karnov,   ROT0,   "Data East USA",         "Karnov (US, rev 5)", 0 )
 GAME( 1987, karnovj,  karnov,  karnov,   karnov,  karnovj,  ROT0,   "Data East Corporation", "Karnov (Japan)", 0 )
 GAME( 1987, wndrplnt, 0,       wndrplnt, wndrplnt,wndrplnt, ROT270, "Data East Corporation", "Wonder Planet (Japan)", 0 )
 GAME( 1988, chelnov,  0,       karnov,   chelnov, chelnovw, ROT0,   "Data East Corporation", "Atomic Runner Chelnov (World)", 0 )
