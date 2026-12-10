@@ -930,7 +930,8 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	options.mame_debug = advance->debug_flag;
 	options.cheat = advance->cheat_flag;
 	options.jit = context->global.config.jit_flag;
-	options.slowdown = context->global.config.slowdown_flag;
+	options.slowdown = context->global.config.slowdown != SLOWDOWN_FAST;    /* the auto slowdown starts accurate */
+	options.slowdown_supported = 0;                                         /* set by the emulated CPU when reset */
 	options.render_accurate = context->global.config.render != RENDER_FAST; /* the auto rendering starts accurate */
 	options.render_supported = 0;                                           /* set by the emulated graphics hardware when started */
 #ifdef MAME_DEBUG
@@ -2866,6 +2867,31 @@ void mame_ui_render_accurate_set(adv_bool accurate_flag)
 adv_bool mame_ui_render_supported(void)
 {
 	return options.render_supported != 0;
+}
+
+adv_bool mame_ui_render_accurate_get(void)
+{
+	return options.render_accurate != 0;
+}
+
+void mame_ui_slowdown_set(adv_bool slowdown_flag)
+{
+	options.slowdown = slowdown_flag;
+}
+
+adv_bool mame_ui_slowdown_get(void)
+{
+	return options.slowdown != 0;
+}
+
+adv_bool mame_ui_slowdown_supported(void)
+{
+	return options.slowdown_supported != 0;
+}
+
+adv_bool mame_ui_inputlog_active(void)
+{
+	return options.record != 0 || options.playback != 0;
 }
 
 /***************************************************************************/

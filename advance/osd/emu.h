@@ -1025,6 +1025,13 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 #define RENDER_AUTO     2 /**< Render as the original hardware if there is enough time, otherwise simplify it. */
 /*@}*/
 
+/** Hardware slowdown simulation (enumeration). */
+/*@{*/
+#define SLOWDOWN_FAST     0 /**< Don't simulate the slowdown, for the speed. */
+#define SLOWDOWN_ACCURATE 1 /**< Simulate the slowdown of the original hardware. */
+#define SLOWDOWN_AUTO     2 /**< Simulate the slowdown if there is enough time, otherwise don't. */
+/*@}*/
+
 /** Language. */
 /*@{*/
 unsigned lang_identify_text(int lang, const char* text);
@@ -1039,7 +1046,7 @@ struct advance_global_config_context {
 	adv_bool quiet_flag;         /**< Be quiet on message printing. */
 	adv_bool mutedemo_flag;      /**< Mute demo mode. */
 	adv_bool jit_flag;           /**< JIT recompiler switch. */
-	adv_bool slowdown_flag;      /**< Authentic hardware slowdown simulation switch. */
+	int slowdown;                /**< Hardware slowdown simulation. SLOWDOWN_* value. */
 	int render;                  /**< Rendering of the emulated graphics hardware. RENDER_* value. */
 	double pause_brightness;     /**< Display brightness when paused. */
 	char lcd_server_buffer[256]; /**< Server (address:port) for the LCD output. */
