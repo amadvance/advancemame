@@ -1,8 +1,7 @@
 // license:BSD-3-Clause
-// copyright-holders:Aaron Giles
+// copyright-holders:Andrea Mazzoleni
 /*
- * Version string source file for MAME.
+ * Version string source file for AdvanceMAME.
  */
 
-char build_version[] = "0.106 ("__DATE__")";
-
+char build_version[] = ADV_VERSION;
