@@ -1158,6 +1158,28 @@ const game_driver * const drivers[] =
 	DRIVER( vsfdf )
 	DRIVER( smgolfb )
 
+	/* NES clones and plug & play */
+	DRIVER( afbm7800 )
+	DRIVER( dnce2000 )
+	DRIVER( glkdance )
+	DRIVER( flshdnce )
+	DRIVER( twindncr )
+	DRIVER( croaky )
+	DRIVER( papsudok )
+	DRIVER( nytsudo )
+	DRIVER( vtvppong )
+	DRIVER( pjoypj001 )
+	DRIVER( dancexpt )
+	DRIVER( vtvsocr )
+	DRIVER( danzkara )
+	DRIVER( digezlg )
+	DRIVER( racechl8 )
+	DRIVER( pv95in1 )
+	DRIVER( rumblstn )
+	DRIVER( nvbaseb )
+	DRIVER( 2pathlet )
+	DRIVER( nes9in1 )
+
 	/* Nintendo Super System Games */
 	DRIVER( nss )
 	DRIVER( nss_ssoc )
