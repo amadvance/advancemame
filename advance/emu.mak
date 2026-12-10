@@ -348,6 +348,8 @@ $(MESSOBJ)/advance/osd/emu.o: Makefile
 $(MESSOBJ)/advance/osd/sound.o: $(srcdir)/advance/osd/adjust.h
 $(MESSOBJ)/advance/linux/file.o: Makefile
 $(MESSOBJ)/advance/osd/ui.o: Makefile
+$(OBJ)/version.o $(MESSOBJ)/version.o: Makefile
+$(OBJ)/version.o $(MESSOBJ)/version.o: CFLAGS += -DADV_VERSION=\"$(VERSION)\"
 
 ADVANCECFLAGS += -DADV_VERSION=\"$(VERSION)\" -DADV_EMU
 MAMECFLAGS += -DMAME
@@ -870,11 +872,11 @@ MESS_SHARED_SOURCES = md5.c sha1.c
 MESS_SHARED_OBJS = $(addprefix $(MESSOBJ)/,$(MESS_SHARED_SOURCES:.c=.o))
 MAME_SHARED_OBJS = $(addprefix $(OBJ)/,$(MESS_SHARED_SOURCES:.c=.o))
 
-$(MAME_SHARED_OBJS): $(OBJ)/%.o: $(srcdir)/mame/%.c $(srcdir)/advance/emu.mak
+$(MAME_SHARED_OBJS): $(OBJ)/%.o: $(srcdir)/mame/%.c
 	$(ECHO) $@ $(MSG)
 	$(CC) $(CFLAGS) $(MAMECFLAGS) $(MAMEDEFS) -c $< -o $@
 
-$(MESS_SHARED_OBJS): $(MESSOBJ)/%.o: $(srcdir)/mame/%.c $(srcdir)/advance/emu.mak
+$(MESS_SHARED_OBJS): $(MESSOBJ)/%.o: $(srcdir)/mame/%.c
 	$(ECHO) $@ $(MSG)
 	$(CC) $(CFLAGS) $(MESSCFLAGS) $(MESSDEFS) -c $< -o $@
 
@@ -939,7 +941,7 @@ else
 endif
 
 # Compile shared sources with target-specific flags and object paths.
-$(MESSOBJ)/%.o: $(srcdir)/mame/%.c $(srcdir)/advance/emu.mak
+$(MESSOBJ)/%.o: $(srcdir)/mame/%.c
 	$(ECHO) $@ $(MSG)
 	$(CC) $(CFLAGS) $(MESSCFLAGS) $(MESSDEFS) -c $< -o $@
 
