@@ -148,6 +148,7 @@ struct mame_port {
 struct mame_port* mame_port_list(void);
 struct mame_port* mame_port_find(unsigned port);
 int mame_port_player(unsigned port);
+int mame_port_is_ui(unsigned port);
 void mame_name_adjust(char* dst, unsigned size, const char* s);
 
 struct mame_analog {
