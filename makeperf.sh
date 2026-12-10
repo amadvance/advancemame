@@ -106,7 +106,7 @@ if [ -f "$playback_path" ] && [ -r "$playback_path" ]; then
 	set -- "$@" -playback "$archived_playback"
 fi
 if [ -z "$benchmark" ]; then
-	set -- -bench_emu 60 "$@"
+	set -- -bench_video 120 "$@"
 fi
 set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-graph dwarf -- "$run_dir/advmame" -display_magnify 1 -output window "$@"
 {
