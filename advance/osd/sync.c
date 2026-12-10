@@ -302,7 +302,28 @@ static void video_skip_recompute(struct advance_video_context* context, struct a
 }
 
 /**
- * Set the rendering of the emulated graphics hardware.
+ * If misc_slowdown auto can change the slowdown. It changes the gameplay,
+ * so the recording and the playback of the input keep the one of the start.
+ */
+static adv_bool video_slowdown_auto(void)
+{
+	return CONTEXT.global.config.slowdown == SLOWDOWN_AUTO && mame_ui_slowdown_supported() && !mame_ui_inputlog_active();
+}
+
+/**
+ * If misc_render auto or misc_slowdown auto can change the emulation of
+ * the game. The games emulate one or the other, not both.
+ */
+static adv_bool video_render_auto(void)
+{
+	return (CONTEXT.global.config.render == RENDER_AUTO && mame_ui_render_supported())
+		|| video_slowdown_auto();
+}
+
+/**
+ * Set the fast or accurate emulation of misc_render auto and misc_slowdown
+ * auto: the fast one simplifies the rendering of the emulated graphics
+ * hardware, and doesn't simulate the slowdown of the emulated CPU.
  */
 static void video_render_set(struct advance_video_context* context, adv_bool fast_flag, double load)
 {
@@ -311,20 +332,23 @@ static void video_render_set(struct advance_video_context* context, adv_bool fas
 
 	context->state.render_fast_flag = fast_flag;
 
-	mame_ui_render_accurate_set(!fast_flag);
+	if (CONTEXT.global.config.render == RENDER_AUTO)
+		mame_ui_render_accurate_set(!fast_flag);
+	if (video_slowdown_auto())
+		mame_ui_slowdown_set(!fast_flag);
 
 	log_std(("advance:render: %s at frame %u, load %g\n", fast_flag ? "fast" : "accurate", context->state.frame_counter, load));
 }
 
 /**
- * Select the rendering for misc_render auto.
- * The rendering quality is reduced before skipping frames: the accurate
- * rendering is dropped when the frame doesn't fit in the frame time, and
- * it's restored when the fast rendering leaves a margin of 10%. The margin
+ * Select the emulation for misc_render auto and misc_slowdown auto.
+ * The emulation is simplified before skipping frames: the accurate
+ * emulation is dropped when the frame doesn't fit in the frame time, and
+ * it's restored when the fast emulation leaves a margin of 10%. The margin
  * and the delay of the time estimation are the hysteresis that avoids
  * frequent switches.
- * \return If the fast rendering was just selected, and the frameskip must not be
- * recomputed with the time estimation that still measures the accurate rendering.
+ * \return If the fast emulation was just selected, and the frameskip must not be
+ * recomputed with the time estimation that still measures the accurate emulation.
  */
 static adv_bool video_render_recompute(struct advance_video_context* context, struct advance_estimate_context* estimate_context)
 {
@@ -332,9 +356,9 @@ static adv_bool video_render_recompute(struct advance_video_context* context, st
 	double full;
 	double skip;
 
-	/* without an emulated hardware that uses the rendering, switching it */
-	/* has no effect, and would only delay the frameskip */
-	if (CONTEXT.global.config.render != RENDER_AUTO || !mame_ui_render_supported())
+	/* without an emulated hardware that uses them, switching has no effect, */
+	/* and would only delay the frameskip */
+	if (!video_render_auto())
 		return 0;
 
 	/* the startup and the turbo don't need quality */
@@ -591,10 +615,9 @@ static void video_frame_skip(struct advance_video_context* context, struct advan
 static void video_frame_skip_none(struct advance_video_context* context, struct advance_estimate_context* estimate_context)
 {
 	/* without throttle the time estimation is meaningless, the snapshots and the */
-	/* speed measures of debug_snap_step and debug_exit need a fixed rendering, */
+	/* speed measures of debug_snap_step and debug_exit need a fixed emulation, */
 	/* and the video recording needs the best quality */
-	if (CONTEXT.global.config.render == RENDER_AUTO)
-		video_render_set(context, 0, 0);
+	video_render_set(context, 0, 0);
 
 	context->state.skip_step = 1.0 / context->state.game_fps;
 	context->state.skip_flag = 0;

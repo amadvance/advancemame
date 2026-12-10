@@ -165,6 +165,9 @@ static SH3 sh3;
 static UINT64 sh3_exec_base;
 static int sh3_exec_cycles;
 
+/* the cache and bus timing of the configuration, used when options.slowdown is set */
+static int sh3_cache_timing_config;
+
 /* fast memory */
 typedef struct {
 	UINT32 start, end;
@@ -2720,6 +2723,13 @@ int sh3_execute(int cycles)
 	sh3_exec_base = ((UINT64)sh3.total_cycles_hi << 32) | sh3.total_cycles_lo;
 	set_last_op_cycles(last_op);
 
+	/*
+	 * misc_slowdown auto changes options.slowdown while running; the
+	 * cache contents and the bus state left from before are only a few
+	 * different hits and misses when the timing comes back
+	 */
+	sh3.cache_timing = sh3_cache_timing_config && options.slowdown;
+
 	/* asleep with nothing to wake up: the cycles go */
 	if (sh3.sleep_mode == 1 && !sh3.test_irq)
 		sh3_ICount = 0;
@@ -3005,8 +3015,10 @@ static void sh3be_init(int index, int clock, const void* config, int (*irqcallba
 static void sh3be_reset(void)
 {
 	sh3_reset((void*)sh3_saved_config);
-	if (!options.slowdown)
-		sh3.cache_timing = 0;
+	sh3_cache_timing_config = sh3.cache_timing;
+	if (sh3_cache_timing_config)
+		options.slowdown_supported = 1;
+	sh3.cache_timing = sh3_cache_timing_config && options.slowdown;
 	sh3_set_jit(options.jit);
 }
 
