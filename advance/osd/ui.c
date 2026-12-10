@@ -1148,7 +1148,7 @@ static adv_pixel ui_help_player_color(struct ui_color_set* color, unsigned playe
 	case 4 : return color->help_p4.b;
 	}
 
-	return color->help_u.b;
+	return color->help_c.b;
 }
 
 static adv_pixel ui_help_player_indicator(struct ui_color_set* color, unsigned player)
@@ -1160,7 +1160,7 @@ static adv_pixel ui_help_player_indicator(struct ui_color_set* color, unsigned p
 	case 4 : return color->help_p4.f;
 	}
 
-	return color->help_u.f;
+	return color->help_c.f;
 }
 
 static void ui_help_update(struct advance_ui_context* context, adv_bitmap* dst, struct ui_color_set* color)
@@ -1242,8 +1242,13 @@ static void ui_help_update(struct advance_ui_context* context, adv_bitmap* dst, 
 				/* add the port name only one time */
 				/* if the port list is broken, a port name may appers more than one time */
 
+				/* different controls may share the same port, like the service */
+				/* buttons of a cabinet, skip only a pressed one with the same name */
 				for (k = 0; k < i; ++k)
-					if (digital_map[k].port == digital_map[i].port)
+					if (digital_map[k].port == digital_map[i].port
+						&& digital_map[k].port_state
+						&& (digital_map[k].name == digital_map[i].name
+							|| (digital_map[k].name && digital_map[i].name && strcmp(digital_map[k].name, digital_map[i].name) == 0)))
 						break;
 
 				if (k == i) {
@@ -1265,7 +1270,10 @@ static void ui_help_update(struct advance_ui_context* context, adv_bitmap* dst, 
 				unsigned ckf;
 				unsigned ckb;
 
-				ckb = ui_help_player_color(color, mame_port_player(digital_map[i].port));
+				if (mame_port_is_ui(digital_map[i].port))
+					ckb = color->help_u.b;
+				else
+					ckb = ui_help_player_color(color, mame_port_player(digital_map[i].port));
 				ckf = color->ui_f.f;
 
 				if (digital_map[i].port_state) {
@@ -1735,6 +1743,7 @@ static void ui_setup_color(struct advance_ui_context* context, struct ui_color_s
 			ui_color_rgb_set(&color->help_p3, &map[UI_COLOR_HELP_P3], color_def, buffer_def, translucency, 0);
 			ui_color_rgb_set(&color->help_p4, &map[UI_COLOR_HELP_P4], color_def, buffer_def, translucency, 0);
 			ui_color_rgb_set(&color->help_u, &map[UI_COLOR_HELP_OTHER], color_def, buffer_def, translucency, 0);
+			ui_color_rgb_set(&color->help_c, &map[UI_COLOR_HELP_CABINET], color_def, buffer_def, translucency, 0);
 		}
 		break;
 	case adv_color_type_palette :
@@ -1749,6 +1758,7 @@ static void ui_setup_color(struct advance_ui_context* context, struct ui_color_s
 		ui_color_palette_set(&color->help_p3, &map[UI_COLOR_HELP_P3], palette_map, palette_max);
 		ui_color_palette_set(&color->help_p4, &map[UI_COLOR_HELP_P4], palette_map, palette_max);
 		ui_color_palette_set(&color->help_u, &map[UI_COLOR_HELP_OTHER], palette_map, palette_max);
+		ui_color_palette_set(&color->help_c, &map[UI_COLOR_HELP_CABINET], palette_map, palette_max);
 		break;
 	default :
 		assert(0);
@@ -1859,6 +1869,7 @@ adv_error advance_ui_init(struct advance_ui_context* context, adv_conf* cfg_cont
 	conf_string_register_default(cfg_context, "ui_color[help_p3]", "000000 ff0000");
 	conf_string_register_default(cfg_context, "ui_color[help_p4]", "000000 00ffff");
 	conf_string_register_default(cfg_context, "ui_color[help_other]", "000000 808080");
+	conf_string_register_default(cfg_context, "ui_color[help_cabinet]", "000000 ff00ff");
 	conf_float_register_limit_default(cfg_context, "ui_translucency", 0, 1, 0.80);
 
 	return 0;
@@ -1963,7 +1974,8 @@ adv_error advance_ui_config_load(struct advance_ui_context* context, adv_conf* c
 		|| ui_color_load(context, cfg_context, -1, UI_COLOR_HELP_P2, "ui_color[help_p2]") != 0
 		|| ui_color_load(context, cfg_context, -1, UI_COLOR_HELP_P3, "ui_color[help_p3]") != 0
 		|| ui_color_load(context, cfg_context, -1, UI_COLOR_HELP_P4, "ui_color[help_p4]") != 0
-		|| ui_color_load(context, cfg_context, -1, UI_COLOR_HELP_OTHER, "ui_color[help_other]") != 0)
+		|| ui_color_load(context, cfg_context, -1, UI_COLOR_HELP_OTHER, "ui_color[help_other]") != 0
+		|| ui_color_load(context, cfg_context, -1, UI_COLOR_HELP_CABINET, "ui_color[help_cabinet]") != 0)
 		return -1;
 
 	return 0;

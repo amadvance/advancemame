@@ -260,7 +260,8 @@ void advance_input_simulate_key(struct advance_input_context* context, int key0,
 #define UI_COLOR_HELP_P3     8
 #define UI_COLOR_HELP_P4     9
 #define UI_COLOR_HELP_OTHER  10
-#define UI_COLOR_MAX         11 /**< Max number of colors. */
+#define UI_COLOR_HELP_CABINET 11
+#define UI_COLOR_MAX         12 /**< Max number of colors. */
 /*@}*/
 
 #define UI_ANALOG_MAX 32 /**< Max number of analog controls displayed in the help. */
@@ -310,7 +311,8 @@ struct ui_color_set {
 	struct ui_color help_p2;     /**< Help player 2 foreground. */
 	struct ui_color help_p3;     /**< Help player 3 foreground. */
 	struct ui_color help_p4;     /**< Help player 4 foreground. */
-	struct ui_color help_u;      /**< Help unassigned foreground. */
+	struct ui_color help_u;      /**< Help user interface foreground. */
+	struct ui_color help_c;      /**< Help cabinet foreground. */
 };
 
 struct advance_ui_config_context {
