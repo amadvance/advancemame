@@ -56,6 +56,7 @@
  *       Aurail                  (Speech quality sounds poor)
  *       Aurail (317-0168)
  *       Bay Route
+ *       Beauty Block
  *       Body Slam
  *       Dump Matsumoto (Japan, Body Slam)
  *       Dynamite Dux (bootleg)
@@ -69,6 +70,7 @@
  *       Golden Axe (Ver 2)
  *       Hang-on
  *       Heavyweight Champ: some minor graphics glitches
+ *       IQ Pipe
  *       Major League: No game over.
  *       Moonwalker (bootleg): Music Speed varies
  *       Outrun (set 1)
@@ -2115,6 +2117,325 @@ MACHINE_DRIVER_END
 
 
 
+/*
+ * Beauty Block / IQ Pipe (AMT)
+ *
+ * Tetris bootleg hardware without sprites. The 68000, its program ROMs and a PAL
+ * are on a daughterboard. The PAL scrambles the data bits 13 and 10 of the ROMs
+ * and runs a protection state machine visible only on data accesses to two
+ * windows inside the program ROM:
+ *   $xx80-$xx8F  a read clocks an up/down counter, the direction given by A2
+ *   $xx90-$xx9F  a read returns the ROM word with bits 13 and 10 replaced by
+ *                two sums of products of the counter
+ * with xx = $68 or $90. If the check fails the game blanks the screen.
+ *
+ * Opcode fetches read the ROM directly, bypassing these handlers, which is
+ * required because the windows overlap executable code.
+ */
+
+static UINT8 amt_prot_counter;
+
+static UINT16 amt_prot_result(UINT16 data, int bit13, int bit10)
+{
+	data &= ~0x2400;
+	if (bit13)
+		data |= 0x2000;
+	if (bit10)
+		data |= 0x0400;
+	return data;
+}
+
+static UINT16 beautyb_prot(offs_t base, offs_t offset)
+{
+	UINT16 data = ((UINT16 *)memory_region(REGION_CPU1))[base + offset];
+	int v, b0, b1, b2, b3, b4;
+
+	if (!(offset & 8))
+	{
+		if (offset & 2)
+			--amt_prot_counter;
+		else
+			++amt_prot_counter;
+		return data;
+	}
+
+	v = amt_prot_counter >> 3;
+	b0 = v & 1;
+	b1 = (v >> 1) & 1;
+	b2 = (v >> 2) & 1;
+	b3 = (v >> 3) & 1;
+	b4 = (v >> 4) & 1;
+
+	return amt_prot_result(data, (b0 && b3) || (b4 && !b2), (b1 && !b3) || (b2 && !b0));
+}
+
+/* same scheme with a different PAL: inverted counting and different equations */
+static UINT16 iqpipe_prot(offs_t base, offs_t offset)
+{
+	UINT16 data = ((UINT16 *)memory_region(REGION_CPU1))[base + offset];
+	int v, b0, b1, b2, b3, b4;
+
+	if (!(offset & 8))
+	{
+		if (offset & 2)
+			++amt_prot_counter;
+		else
+			--amt_prot_counter;
+		return data;
+	}
+
+	v = amt_prot_counter >> 3;
+	b0 = v & 1;
+	b1 = (v >> 1) & 1;
+	b2 = (v >> 2) & 1;
+	b3 = (v >> 3) & 1;
+	b4 = (v >> 4) & 1;
+
+	return amt_prot_result(data, (b0 && !b3) || (b2 && !b4), (b1 && b3) || (b0 && b2));
+}
+
+static READ16_HANDLER( beautyb_prot_6880_r )
+{
+	return beautyb_prot(0x6880/2, offset);
+}
+
+static READ16_HANDLER( beautyb_prot_9080_r )
+{
+	return beautyb_prot(0x9080/2, offset);
+}
+
+static READ16_HANDLER( iqpipe_prot_6880_r )
+{
+	return iqpipe_prot(0x6880/2, offset);
+}
+
+static READ16_HANDLER( iqpipe_prot_9080_r )
+{
+	return iqpipe_prot(0x9080/2, offset);
+}
+
+static WRITE16_HANDLER( beautyb_video_w )
+{
+	int scroll;
+
+	switch(offset)
+	{
+		case 0x00/2:
+			sys16_bg_scrolly = data & 0xff;
+			break;
+		case 0x08/2:
+			scroll = data & 0x1ff;
+			sys16_bg_scrollx = -(scroll + 1);
+			break;
+		case 0x10/2:
+			sys16_fg_scrolly = data & 0xff;
+			break;
+		case 0x18/2:
+			scroll = data & 0x1ff;
+			sys16_fg_scrollx = -(scroll - 1);
+			break;
+		case 0x20/2:
+			set_fg_page(data);
+			break;
+		case 0x28/2:
+			set_bg_page(data);
+			break;
+	}
+}
+
+static ADDRESS_MAP_START( beautyb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
+	AM_RANGE(0x006880, 0x00689f) AM_READ(beautyb_prot_6880_r)
+	AM_RANGE(0x009080, 0x00909f) AM_READ(beautyb_prot_9080_r)
+	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA16_ROM)
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(SYS16_MRA16_TILERAM)
+	AM_RANGE(0x410000, 0x413fff) AM_READ(SYS16_MRA16_TEXTRAM)
+	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( iqpipe_readmem, ADDRESS_SPACE_PROGRAM, 16 )
+	AM_RANGE(0x006880, 0x00689f) AM_READ(iqpipe_prot_6880_r)
+	AM_RANGE(0x009080, 0x00909f) AM_READ(iqpipe_prot_9080_r)
+	AM_RANGE(0x000000, 0x00ffff) AM_READ(MRA16_ROM)
+	AM_RANGE(0x400000, 0x40ffff) AM_READ(SYS16_MRA16_TILERAM)
+	AM_RANGE(0x410000, 0x413fff) AM_READ(SYS16_MRA16_TEXTRAM)
+	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
+	AM_RANGE(0xc41006, 0xc41007) AM_READ(input_port_1_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START( beautyb_writemem, ADDRESS_SPACE_PROGRAM, 16 )
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_NOP)
+	AM_RANGE(0x3f0000, 0x3fffff) AM_WRITE(sys16_tilebank_w)
+	AM_RANGE(0x400000, 0x40ffff) AM_WRITE(SYS16_MWA16_TILERAM) AM_BASE(&sys16_tileram)
+	AM_RANGE(0x410000, 0x413fff) AM_WRITE(SYS16_MWA16_TEXTRAM) AM_BASE(&sys16_textram)
+	AM_RANGE(0x418000, 0x418029) AM_WRITE(beautyb_video_w)
+	AM_RANGE(0x840000, 0x840fff) AM_WRITE(SYS16_MWA16_PALETTERAM) AM_BASE(&paletteram16)
+	AM_RANGE(0xc40000, 0xc40001) AM_WRITE(MWA16_NOP)
+	AM_RANGE(0xc42006, 0xc42007) AM_WRITE(sound_command_w)
+	AM_RANGE(0xc43034, 0xc43035) AM_WRITE(MWA16_NOP)
+	AM_RANGE(0xc80000, 0xc80001) AM_WRITE(MWA16_NOP)
+	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
+ADDRESS_MAP_END
+
+/* the board reset clears the counter, as the game clears its own copy at boot */
+static MACHINE_RESET( beautyb )
+{
+	amt_prot_counter = 0;
+}
+
+static DRIVER_INIT( beautyb )
+{
+	UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
+	int i;
+
+	for (i = 0; i < 0x8000; i++)
+	{
+		rom[i] ^= 0x2400;
+		if (i & 8)
+			rom[i] = BITSWAP16(rom[i], 15,14,10,12, 11,13,9,8, 7,6,5,4, 3,2,1,0);
+	}
+
+	state_save_register_global(amt_prot_counter);
+
+	machine_reset_sys16_onetime();
+}
+
+INPUT_PORTS_START( iqpipe )
+	PORT_START_TAG("IN0")
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 )
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 )
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 )
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
+
+	PORT_START_TAG("IN1")
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
+
+	PORT_START_TAG("IN2")
+	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
+	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
+	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )
+	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+
+	PORT_START_TAG("DSW1")
+	PORT_DIPNAME( 0x0f, 0x0f, DEF_STR( Coin_A ) )
+	PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )
+	PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )
+	PORT_DIPSETTING(    0x0d, DEF_STR( 1C_3C ) )
+	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_4C ) )
+	PORT_DIPSETTING(    0x0b, DEF_STR( 1C_5C ) )
+	PORT_DIPSETTING(    0x0a, DEF_STR( 1C_6C ) )
+	PORT_DIPSETTING(    0x09, DEF_STR( 1C_7C ) )
+	PORT_DIPSETTING(    0x08, DEF_STR( 1C_8C ) )
+	PORT_DIPSETTING(    0x07, DEF_STR( 1C_9C ) )
+	PORT_DIPSETTING(    0x06, "1 Coin/10 Credits" )
+	PORT_DIPSETTING(    0x05, "1 Coin/11 Credits" )
+	PORT_DIPSETTING(    0x04, "1 Coin/12 Credits" )
+	PORT_DIPSETTING(    0x03, "1 Coin/13 Credits" )
+	PORT_DIPSETTING(    0x02, "1 Coin/14 Credits" )
+	PORT_DIPSETTING(    0x01, "1 Coin/15 Credits" )
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
+	/* the game never uses a coinage lower than this one */
+	PORT_DIPNAME( 0xf0, 0xf0, "Minimum Coinage" )
+	PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )
+	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) )
+	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_3C ) )
+	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_4C ) )
+	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
+	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
+	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
+	PORT_DIPSETTING(    0x80, DEF_STR( 1C_8C ) )
+	PORT_DIPSETTING(    0x70, DEF_STR( 1C_9C ) )
+	PORT_DIPSETTING(    0x60, "1 Coin/10 Credits" )
+	PORT_DIPSETTING(    0x50, "1 Coin/11 Credits" )
+	PORT_DIPSETTING(    0x40, "1 Coin/12 Credits" )
+	PORT_DIPSETTING(    0x30, "1 Coin/13 Credits" )
+	PORT_DIPSETTING(    0x20, "1 Coin/14 Credits" )
+	PORT_DIPSETTING(    0x10, "1 Coin/15 Credits" )
+	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
+
+	PORT_START_TAG("DSW2")
+	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Demo_Sounds ) )
+	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unknown ) )
+	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+INPUT_PORTS_END
+
+INPUT_PORTS_START( beautyb )
+	PORT_INCLUDE( iqpipe )
+
+	PORT_MODIFY("DSW2")
+	PORT_DIPNAME( 0x80, 0x00, "Non-Standard Pieces" )
+	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
+	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+INPUT_PORTS_END
+
+static MACHINE_DRIVER_START( beautyb )
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(system16)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(beautyb_readmem,beautyb_writemem)
+
+	MDRV_MACHINE_RESET(beautyb)
+
+	MDRV_VIDEO_START(beautyb)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START( iqpipe )
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(beautyb)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(iqpipe_readmem,beautyb_writemem)
+
+	MDRV_VIDEO_START(iqpipe)
+MACHINE_DRIVER_END
+
 ROM_START( bayrouteb1 )
 	ROM_REGION( 0xc0000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "b4.bin", 0x000000, 0x10000, CRC(eb6646ae) SHA1(073bc0a3868e70785f44e497a949cd9e3b591a33) )
@@ -2560,6 +2881,57 @@ ROM_START( wb3bbl )
 ROM_END
 
 
+ROM_START( beautyb )
+	ROM_REGION( 0x010000, REGION_CPU1, ROMREGION_ERASEFF ) /* 68000 code */
+	ROM_LOAD16_BYTE( "b13.u3", 0x00000, 0x8000, CRC(90c4489b) SHA1(240275ad6dfd02feab636ceb620264d339e79b6a) )
+	ROM_LOAD16_BYTE( "b23.u2", 0x00001, 0x8000, CRC(79b8f9ed) SHA1(5926852ea00b60d91684dbea4687b67894a397a1) )
+
+	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_INVERT ) /* tiles */
+	ROM_LOAD( "b43.bin", 0x20000, 0x10000, CRC(67fe3f0c) SHA1(c9479512dd7a80895740c7fbd2133ab4d4c679d6) )
+	ROM_LOAD( "b53.bin", 0x10000, 0x10000, CRC(aca8e330) SHA1(912e636e3c1e238682ea29620e8e2c6089c77209) )
+	ROM_LOAD( "b63.bin", 0x00000, 0x10000, CRC(f2af2fd5) SHA1(0a95ebb5eae7cdc6535533d73d06419c23d01ac3) )
+
+
+	ROM_REGION( 0x40000, REGION_CPU2, 0 ) /* sound CPU */
+	ROM_LOAD( "1.bin", 0x0000, 0x8000, CRC(bd9ba01b) SHA1(fafa7dc36cc057a50ae4cdf7a35f3594292336f4) )
+
+	ROM_REGION( 0x0020, REGION_PROMS, 0 )
+	ROM_LOAD( "82s123.2",  0x0000, 0x0020, CRC(58bcf8bd) SHA1(e4d3d179b08c0f3424a6bec0f15058fb1b56f8d8) )
+
+	ROM_REGION( 0x0144, REGION_PLDS, 0 )
+	ROM_LOAD( "pal16r4acn.1",  0x0000, 0x0104, CRC(826be9e7) SHA1(893fc49c38aa8e7d6e98f6320157ba627a5d1748) )
+	ROM_LOAD( "pal16r4acn.2",  0x0000, 0x0104, CRC(b3084ffe) SHA1(086ad2f89bdd8524ae358fd49b0803f9bb4aff33) )
+	ROM_LOAD( "pal16r4acn.3",  0x0000, 0x0104, CRC(741cd872) SHA1(d53bdcadcd25d44b6423e0740e88209f85c709bd) )
+	ROM_LOAD( "pal20l8acn",    0x0000, 0x0144, CRC(36e30d71) SHA1(e38f0257f9beedccc9421eec78701a86465d16ad) )
+	ROM_LOAD( "pal16l8ajc.u4", 0x0000, 0x0104, NO_DUMP)
+ROM_END
+
+ROM_START( iqpipe )
+	ROM_REGION( 0x010000, REGION_CPU1, ROMREGION_ERASEFF ) /* 68000 code */
+	ROM_LOAD16_BYTE( "iqpipe.u3", 0x00000, 0x8000, CRC(4ef1a0ba) SHA1(b11412b6b9e1a5d2f44ed5b7ceaa011418e5eab5) )
+	ROM_LOAD16_BYTE( "iqpipe.u2", 0x00001, 0x8000, CRC(1dacee68) SHA1(7a37362a679a2c4cbeadca63c2ef9a112c946c97) )
+
+	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_INVERT ) /* tiles */
+	ROM_LOAD( "iqpipe.4", 0x20000, 0x10000, CRC(938b9a04) SHA1(98c61b0526e76d5de134d9e22be0af0d576a6749) )
+	ROM_LOAD( "iqpipe.5", 0x10000, 0x10000, CRC(dfaedd39) SHA1(498f1c34fecd8de497fdce41bb683d00047a868a) )
+	ROM_LOAD( "iqpipe.6", 0x00000, 0x10000, CRC(8e554f8d) SHA1(4b3b0e47c36f37947422f1c31063f11975108cd0) )
+
+
+	ROM_REGION( 0x40000, REGION_CPU2, 0 ) /* sound CPU */
+	ROM_LOAD( "iqpipe.1", 0x0000, 0x8000, CRC(bd9ba01b) SHA1(fafa7dc36cc057a50ae4cdf7a35f3594292336f4) )
+
+	ROM_REGION( 0x0020, REGION_PROMS, 0 )
+	ROM_LOAD( "82s123.2",  0x0000, 0x0020, NO_DUMP )
+
+	ROM_REGION( 0x0144, REGION_PLDS, 0 )
+	ROM_LOAD( "iqpipe.a",  0x0000, 0x0104, NO_DUMP )
+	ROM_LOAD( "iqpipe.b",  0x0000, 0x0104, NO_DUMP )
+	ROM_LOAD( "iqpipe.c",  0x0000, 0x0104, NO_DUMP )
+	ROM_LOAD( "iqpipe.d",  0x0000, 0x0144, CRC(36e30d71) SHA1(e38f0257f9beedccc9421eec78701a86465d16ad) )
+	ROM_LOAD( "iqpipe.u4", 0x0000, 0x0104, NO_DUMP )
+ROM_END
+
+
 /* pre-System16 */
 /* rom       parent    machine   inp       init */
 /* Alien Syndrome */
@@ -2585,3 +2957,5 @@ GAME( 1988, passht4b, passsht,  passht4b, passht4b, passht4b, ROT270, "bootleg",
 GAME( 1988, tetrisbl, tetris,   tetrisbl, tetris,   tetrisbl, ROT0,   "bootleg", "Tetris (bootleg)", 0 )
 GAME( 1989, tturfbl,  tturf,    tturfbl,  tturf,    tturfbl,  ROT0,   "bootleg (Datsu)", "Tough Turf (Datsu bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME( 1988, wb3bbl,   wb3,     wb3bbl,   wb3b,     wb3bbl, ROT0,   "bootleg", "Wonder Boy III - Monster Lair (bootleg)", 0 )
+GAME( 1991, beautyb,  0,        beautyb,  beautyb,  beautyb,  ROT0,   "AMT", "Beauty Block", GAME_IMPERFECT_GRAPHICS )
+GAME( 1991, iqpipe,   0,        iqpipe,   iqpipe,   beautyb,  ROT0,   "AMT", "IQ Pipe", GAME_IMPERFECT_GRAPHICS )

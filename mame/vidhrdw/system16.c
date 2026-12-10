@@ -109,6 +109,7 @@ UINT16 *sys16_textram;
 UINT16 *sys16_spriteram;
 
 static int num_sprites;
+static int text_9bit; /* 9 bit tile code in the text layer */
 
 #define MAXCOLOURS 0x2000 /* 8192 */
 
@@ -695,7 +696,14 @@ static void get_text_tile_info( int offset ){
 	const UINT16 *source = sys16_textram;
 	int tile_number = source[offset];
 	int pri = tile_number >> 8;
-	{
+	if( text_9bit ){
+		SET_TILE_INFO(
+				0,
+				(tile_number&0x1ff) + sys16_tile_bank0 * 0x1000,
+				(tile_number>>9)%8,
+				0);
+	}
+	else {
 		SET_TILE_INFO(
 				0,
 				(tile_number&0xff)  + sys16_tile_bank0 * 0x1000,
@@ -774,6 +782,8 @@ VIDEO_START( system16 ){
 	if(!strcmp(Machine->gamedrv->name, "hangon"))
 		num_sprites = 128;
 
+	text_9bit = 0;
+
 	if( background && foreground && text_layer ){
 		/* initialize all entries to black - needed for Golden Axe */
 		int i;
@@ -817,6 +827,27 @@ VIDEO_START( system16 ){
 		return 0;
 	}
 	return 1;
+}
+
+VIDEO_START( iqpipe ){
+	if( video_start_system16() )
+		return 1;
+
+	num_sprites = 0; /* no sprite hardware */
+	text_9bit = 1;
+	sys16_tile_color_shift = 6;
+	tilemap_set_scrolldx( text_layer, -3, 0 );
+
+	return 0;
+}
+
+VIDEO_START( beautyb ){
+	if( video_start_iqpipe() )
+		return 1;
+
+	tilemap_set_scrolldy( text_layer, 1, 0 );
+
+	return 0;
 }
 
 VIDEO_START( system18old ){

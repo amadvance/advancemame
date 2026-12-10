@@ -187,6 +187,8 @@ extern WRITE16_HANDLER( sys16_paletteram_w );
 
 /* "normal" video hardware */
 extern VIDEO_START( system16 );
+extern VIDEO_START( iqpipe );
+extern VIDEO_START( beautyb );
 extern VIDEO_UPDATE( system16 );
 
 /* system18 video hardware */
