@@ -38,6 +38,11 @@ Also reported: ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in
 MAME, and the emulation flags (palette, graphics, sound, protection) that
 differ from MAME.
 
+The sets not working in AdvanceMAME but working in MAME are split in two lists.
+The high priority one has the games without any working parent or clone in
+AdvanceMAME, as fixing them adds a game that cannot be played at all. The other
+one tells which parent or clones are already working.
+
 Missing MAME games exclude devices, BIOS sets, non runnable and mechanical
 machines, not working machines (as in AdvanceMENU: driver status "preliminary",
 incomplete or without sound hardware) and the categories in
@@ -424,6 +429,52 @@ def main():
 			" (also: %s)" % ", ".join(candidates[1:4]) if len(candidates) > 1 else ""))
 	section("Sets to rename: not in MAME, but all their ROMs are in a MAME set with another name", renames)
 
+	def cat_note(name):
+		return " {%s}" % (catver.get(name) or "no category")
+
+	# --- working status: not working in AdvanceMAME, working in MAME
+	adv_families = defaultdict(set)
+	for name in adv:
+		adv_families[family_of(adv, name)].add(name)
+
+	def working_relatives(name):
+		"""
+		Parent and clones of a set working in AdvanceMAME. Both the AdvanceMAME and the MAME
+		families are considered, as the parents may differ and sets may not be in MAME.
+		"""
+		related = adv_families[family_of(adv, name)] | families[family_of(mame, name)]
+		return sorted(r for r in related if r != name and r in adv and adv[r].working)
+
+	broken = defaultdict(list)  # sourcefile -> (family, is clone, name)
+	partially_broken = []
+	for n in common:
+		if adv[n].working or not mame[n].working or top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
+			continue
+		line = "%-14s %s (%s, %s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, adv[n].manufacturer, cat_note(n))
+		working = working_relatives(n)
+		if not working:
+			fam = family_of(mame, n)
+			if fam != n:
+				line += " clone of %s" % fam
+			broken[mame[n].sourcefile].append((fam, fam != n, line))
+			continue
+		parent = adv[n].cloneof or mame[n].cloneof
+		notes = []
+		if parent in working:
+			notes.append("working parent: %s" % parent)
+		others = [r for r in working if r != parent]
+		if others:
+			notes.append("working %s: %s%s" % ("clones" if parent is None else "relatives", ", ".join(others[:4]),
+				" (+%d)" % (len(others) - 4) if len(others) > 4 else ""))
+		partially_broken.append("%s\n    %s" % (line, "; ".join(notes)))
+
+	lines = []
+	for src in sorted(broken, key=lambda s: (-len(broken[s]), s)):
+		lines.append("== %s (%d sets)" % (src, len(broken[src])))
+		lines.extend(line for _, _, line in sorted(broken[src]))
+	section("Not working in AdvanceMAME, working in MAME, without any working parent or clone (high priority)", lines,
+		"grouped by MAME source file, excluding NON_ARCADE_CATEGORIES")
+
 	# --- missing MAME games, parents first
 	adv_names = set(adv)
 	missing_parent_of_existing = []
@@ -431,9 +482,6 @@ def main():
 	missing_family_count = 0
 	missing_clones = defaultdict(list)  # family -> clones
 	chd_missing = []
-
-	def cat_note(name):
-		return " {%s}" % (catver.get(name) or "no category")
 
 	def chd_note(m):
 		if not m.disks:
@@ -656,11 +704,7 @@ def main():
 	section("curated.json records not consistent with the drivers", lines)
 
 	# --- working status
-	lines = []
-	for n in common:
-		if not adv[n].working and mame[n].working and top_category(catver.get(n, "")) not in NON_ARCADE_CATEGORIES:
-			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
-	section("Not working in AdvanceMAME, working in MAME (excluding NON_ARCADE_CATEGORIES)", lines)
+	section("Not working in AdvanceMAME, working in MAME, with a working parent or clone (excluding NON_ARCADE_CATEGORIES)", partially_broken)
 
 	lines = []
 	for n in common:
