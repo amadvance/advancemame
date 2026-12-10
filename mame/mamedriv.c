@@ -1079,6 +1079,7 @@ const game_driver * const drivers[] =
 	DRIVER( pc_bstar )	/* (c) 1989 SNK (Nintendo of America license) */
 	DRIVER( pc_tbowl )	/* (c) 1989 Tecmo (Nintendo of America license) */
 	DRIVER( pc_drmro )	/* (c) 1990 Nintendo */
+	DRIVER( pc_bload )	/* (c) 1990 Jaleco (Nintendo of America license) */
 	DRIVER( pc_ynoid )	/* (c) 1990 Capcom USA (Nintendo of America license) */
 	DRIVER( pc_rrngr )	/* (c) Capcom USA (Nintendo of America license) */
 	DRIVER( pc_ddrgn )
@@ -1098,6 +1099,7 @@ const game_driver * const drivers[] =
 	DRIVER( pc_ngai3 )	/* (c) 1991 Tecmo (Nintendo of America license) */
 	DRIVER( pc_pwbld )	/* (c) 1991 Taito (Nintendo of America license) */
 	DRIVER( pc_rkats )	/* (c) 1991 Atlus (Nintendo of America license) */
+	DRIVER( pc_ttoon )	/* (c) 1991 Konami (Nintendo of America license) */
 	DRIVER( pc_pinbt )	/* (c) 1988 Rare (Nintendo of America license) */
 	DRIVER( pc_cshwk )	/* (c) 1989 Rare (Nintendo of America license) */
 	DRIVER( pc_sjetm )	/* (c) 1990 Rare */
