@@ -2299,6 +2299,20 @@ static unsigned PORT_TYPE_REPORT_DEFAULT[] = {
 };
 
 /**
+ * Check if a port is a command of the emulator user interface, and not a control of the game.
+ */
+int mame_port_is_ui(unsigned port)
+{
+	unsigned k;
+
+	for (k = 0; PORT_TYPE_REPORT_DEFAULT[k] != 0; ++k)
+		if (PORT_TYPE_REPORT_DEFAULT[k] == MAME_PORT_TYPE_GET(port))
+			return 1;
+
+	return 0;
+}
+
+/**
  * List of game port types reported at the user interface commmands.
  * These are the game specific ports defined in the game driver.
  */

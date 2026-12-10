@@ -1953,7 +1953,9 @@ Configuration
 		help_p2 - Help color for player 2 controls.
 		help_p3 - Help color for player 3 controls.
 		help_p4 - Help color for player 4 controls.
-		help_other - Help color for other controls
+		help_cabinet - Help color for cabinet controls not assigned
+			to a player, like service and test buttons.
+		help_other - Help color for emulator interface controls.
 
 	Options:
 		FOREGROUND - Foreground color in RRGGBB
