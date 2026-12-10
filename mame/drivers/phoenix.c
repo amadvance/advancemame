@@ -1124,6 +1124,30 @@ ROM_START( capitol )
 	ROM_LOAD( "ic41.prm",     0x0100, 0x0100, CRC(e176b768) SHA1(e2184dd495ed579f10b6da0b78379e02d7a6229f) )
 ROM_END
 
+ROM_START( germwars )
+	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
+	ROM_LOAD( "001b-1.1a", 0x0000, 0x0800, CRC(aba21b11) SHA1(ce17a499e2d226f091075304a7cb8d308edab6dd) )
+	ROM_LOAD( "001b-2.2a", 0x0800, 0x0800, CRC(e377b8d9) SHA1(990b8e7f3dab669b05c0002dadd67932aba069ec) )
+	ROM_LOAD( "001b-3.3a", 0x1000, 0x0800, CRC(22ca6d19) SHA1(cb2422a46feb1d0f2f9e262825ce10dce17ee2a1) )
+	ROM_LOAD( "001b-4.4a", 0x1800, 0x0800, CRC(de50ca63) SHA1(a468a48f1e5a6f80b7ae3de54c9f474342471e49) )
+	ROM_LOAD( "001b-5.5a", 0x2000, 0x0800, CRC(fdf29f03) SHA1(4dd0fe194aa9817783d0c8cdc18589f4757cb77b) )
+	ROM_LOAD( "001b-6.6a", 0x2800, 0x0800, CRC(8192b32a) SHA1(5900c7c173a0c1fe0b37ebf70fa3117406b3a5b5) )
+	ROM_LOAD( "001b-7.7a", 0x3000, 0x0800, CRC(971b0686) SHA1(41ebe48fe698407caea2a32e6ddebdbce9dc50bc) )
+	ROM_LOAD( "001b-8.8a", 0x3800, 0x0800, CRC(416c4ab2) SHA1(6652d68a219a63f63619833ea423f72d72496844) )
+
+	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "001b-11.3d", 0x0000, 0x0800, CRC(3d1ce38d) SHA1(48b94027467ba360c08a7f56bb75474e6859381f) )
+	ROM_LOAD( "001b-12.4d", 0x0800, 0x0800, CRC(cd150da9) SHA1(642264c0eed34ae2b9f1156d261786361f296d1a) )
+
+	ROM_REGION( 0x1000, REGION_GFX2, ROMREGION_DISPOSE )
+	ROM_LOAD( "001b-09.3b", 0x0000, 0x0800, CRC(41dee996) SHA1(55a792504b2ffc1236eb3f427dee38893e1ca5b7) )
+	ROM_LOAD( "001b-10.4b", 0x0800, 0x0800, CRC(a255d6dc) SHA1(1b2f635f4392d0df1cbd527dcf6cf662b2a1014e) )
+
+	ROM_REGION( 0x0200, REGION_PROMS, 0 )
+	ROM_LOAD( "n82s129n.u40", 0x0000, 0x0100, CRC(b3e20669) SHA1(4f01c5d74fc8abe748dd88e4513edf52b977ee32) BAD_DUMP )   /* palette low bits */
+	ROM_LOAD( "n82s129n.u41", 0x0100, 0x0100, CRC(abddf69a) SHA1(e22c380a94fb491bec95c4f4c2d4f072839c09cf) BAD_DUMP )   /* palette high bits */
+ROM_END
+
 ROM_START( survival )
 	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
 	ROM_LOAD( "g959-32a_45.u45", 0x0000, 0x0800, CRC(0bc53541) SHA1(0d1bcf226b89d0cfe0864aab8126b276273a23c2) )
@@ -1188,4 +1212,5 @@ GAME( 1981, pleiads,  0,       pleiads,  pleiads,  0,        ROT90, "Tehkan", "P
 GAME( 1981, pleiadbl, pleiads, pleiads,  pleiads,  0,        ROT90, "bootleg", "Pleiads (bootleg set 1)", GAME_IMPERFECT_COLORS )
 GAME( 1981, pleiadce, pleiads, pleiads,  pleiadce, 0,        ROT90, "Tehkan (Centuri license)", "Pleiads (Centuri)", GAME_IMPERFECT_COLORS )
 GAME( 1981, capitol,  pleiads, phoenix,  capitol,  0,        ROT90, "bootleg? (Universal Video Spiel)", "Capitol", GAME_IMPERFECT_COLORS )
-GAME( 1982, survival, 0,       survival, survival, 0,        ROT90, "Rock-Ola", "Survival", 0 )
+GAME( 1982, germwars, 0,       survival, survival, 0,        ROT90, "Microtrain (Seevend Automaten license)", "Germ Wars (Germany)", 0 )
+GAME( 1982, survival, germwars,survival, survival, 0,        ROT90, "Microtrain (Rock-Ola license)", "Survival", 0 )

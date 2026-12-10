@@ -48940,7 +48940,7 @@ Nintendo Super Famicom (1994)
 $end
 
 
-$info=darwin,
+$info=evolution,darwin,
 $bio
 
 Darwin 4078 (c) 03/1986 Data East.
@@ -224280,7 +224280,7 @@ Visual designers : H. Yoshihashi, K. Kamiya
 $end
 
 
-$info=survival,
+$info=germwars,survival,
 $bio
 
 Survival (c) 1982 Rock-ola.

@@ -180,6 +180,7 @@ brkthruu:
 zerocoin:0:0406:match:ff:00
 demomode:0:0401:match:ff:00
 
+evolution:
 darwin:
 zerocoin:0:1b63:match:ff:00
 demomode:0:107c:match:ff:00

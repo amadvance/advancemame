@@ -570,7 +570,8 @@ const game_driver * const drivers[] =
 	DRIVER( pleiadbl )	/* bootleg */
 	DRIVER( pleiadce )	/* (c) 1981 Centuri + Tehkan */
 	DRIVER( capitol )	/* bootleg? */
-	DRIVER( survival )	/* (c) 1982 Rock-Ola */
+	DRIVER( germwars )	/* (c) 1982 Microtrain (Seevend Automaten) */
+	DRIVER( survival )	/* (c) 1982 Microtrain (Rock-Ola) */
 	DRIVER( naughtyb )	/* (c) 1982 Jaleco */
 	DRIVER( naughtyba )	/* bootleg */
 	DRIVER( naughtybc )	/* (c) 1982 Jaleco + Cinematronics */
@@ -4669,6 +4670,7 @@ const game_driver * const drivers[] =
 	DRIVER( brkthruu )	/* (c) 1986 Data East USA (US) */
 	DRIVER( brkthruj )	/* (c) 1986 Data East Corporation (Japan) */
 	DRIVER( forcebrk )	/* (c) 1986 Data East Corporation (Japan) */
+	DRIVER( evolution )	/* (c) 1986 Data East USA (US) */
 	DRIVER( darwin )	/* (c) 1986 Data East Corporation (Japan) */
 	DRIVER( shootout )	/* (c) 1985 Data East USA (US) */
 	DRIVER( shootoutj )	/* (c) 1985 Data East USA (Japan) */
