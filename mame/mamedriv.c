@@ -2421,7 +2421,7 @@ const game_driver * const drivers[] =
 	DRIVER( metmqstr )	/* (c) 1995 Banpresto / Pandorabox */
 	DRIVER( nmaster )	/* (c) 1995 Banpresto / Pandorabox */
 	DRIVER( sailormn )	/* (c) 1995 Banpresto (country is in EEPROM) */
-	DRIVER( sailormnn )	/* (c) 1995 Banpresto (country is in EEPROM) */
+	DRIVER( sailormnne )	/* (c) 1995 Banpresto (country is in EEPROM) */
 	DRIVER( agallet )	/* (c) 1996 Banpresto / Gazelle (country is in EEPROM) */
 	DRIVER( hotdogst )	/* (c) 1996 Marble */
 	DRIVER( ddonpach )	/* (c) 1997 Atlus/Cave */
@@ -4221,7 +4221,7 @@ const game_driver * const drivers[] =
 	DRIVER( puyosun )	/* (c) 1996 Compile */
 	DRIVER( puyosune )	/* bootleg, English translation */
 	DRIVER( rsgun )		/* (c) 1998 Treasure */
-	DRIVER( sandor )	/* (c) 1995 */
+	DRIVER( sandr )	/* (c) 1995 */
 	DRIVER( thunt )		/* (c) 1995 Sega (Deniam License) */
 	DRIVER( sasissu )	/* (c) 1998 Sega */
 	DRIVER( seabass )	/* (c) 1998 A wave Inc (Able License) */
@@ -4725,7 +4725,7 @@ const game_driver * const drivers[] =
 
 	/* Data East 16-bit games */
 	DRIVER( karnov )	/* (c) 1987 Data East USA (US) */
-	DRIVER( karnova )	/* (c) 1987 Data East USA (US) */
+	DRIVER( karnov5u )	/* (c) 1987 Data East USA (US) */
 	DRIVER( karnovj )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( wndrplnt )	/* (c) 1987 Data East Corporation (Japan) */
 	DRIVER( chelnov )	/* (c) 1988 Data East USA (World) */
@@ -5036,7 +5036,7 @@ const game_driver * const drivers[] =
 	DRIVER( roadf )		/* GX461 (c) 1984 */
 	DRIVER( roadf2 )	/* GX461 (c) 1984 */
 	DRIVER( yiear )		/* GX407 (c) 1985 */
-	DRIVER( yiear2 )	/* GX407 (c) 1985 */
+	DRIVER( yiearg )	/* GX407 (c) 1985 */
 	DRIVER( kicker )	/* GX477 (c) 1985 */
 	DRIVER( shaolins )	/* GX477 (c) 1985 */
 	DRIVER( pingpong )	/* GX555 (c) 1985 */

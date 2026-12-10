@@ -148766,60 +148766,60 @@
 :sailormn:61000000:000011:00000005:FFFFFFFF:Region Switch = Korea
 
 ; [ Pretty Soldier Sailor Moon (Version 95/03/22, Europe) ]
-:sailormnn:00000000:10835F:00000009:FFFFFFFF:Infinite Credits
-:sailormnn:00000000:10A416:00000099:FFFFFFFF:Infinite Time
-:sailormnn:00000000:1020F4:00000009:FFFFFFFF:Infinite Lives PL1
-:sailormnn:00000000:102033:00000044:FFFFFFFF:Infinite Energy PL1
-:sailormnn:00000000:102023:00000000:00000080:Invincibility "ON" PL1
-:sailormnn:00000001:102023:00000080:00000080:Invincibility "OFF" PL1
-:sailormnn:00000000:102039:00000000:FFFFFFFF:Always have Punch Only Combo PL1
-:sailormnn:00000000:102039:00000004:FFFFFFFF:Always have Finish Only Combo PL1
-:sailormnn:00000000:1094C5:00000001:FFFFFFFF:Always have Magic Level 1 PL1
-:sailormnn:00000000:1094C5:00000002:FFFFFFFF:Always have Magic Level 2 PL1
-:sailormnn:00000000:1094C5:00000003:FFFFFFFF:Always have Magic Level 3 PL1
-:sailormnn:00000000:1094C5:00000004:FFFFFFFF:Always have Magic Level 4 PL1
-:sailormnn:00000000:1094C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL1
-:sailormnn:00000001:1094C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL1
-:sailormnn:00000001:1094C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL1
-:sailormnn:00000001:1094C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL1
-:sailormnn:00000001:1094C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL1
-:sailormnn:00000001:1094C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL1
-:sailormnn:00000001:102001:00000001:FFFFFFFF:Play as Sailor Moon Now! PL1
-:sailormnn:00000001:102001:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL1
-:sailormnn:00000001:102001:00000003:FFFFFFFF:Play as Sailor Mars Now! PL1
-:sailormnn:00000001:102001:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL1
-:sailormnn:00000001:102001:00000005:FFFFFFFF:Play as Sailor Venus Now! PL1
-:sailormnn:00000000:1021F4:00000009:FFFFFFFF:Infinite Lives PL2
-:sailormnn:00000000:102133:00000044:FFFFFFFF:Infinite Energy PL2
-:sailormnn:00000000:102123:00000000:00000080:Invincibility "ON" PL2
-:sailormnn:00000001:102123:00000080:00000080:Invincibility "OFF" PL2
-:sailormnn:00000000:102139:00000000:FFFFFFFF:Always have Punch Only Combo PL2
-:sailormnn:00000000:102139:00000004:FFFFFFFF:Always have Finish Only Combo PL2
-:sailormnn:00000000:1095C5:00000001:FFFFFFFF:Always have Magic Level 1 PL2
-:sailormnn:00000000:1095C5:00000002:FFFFFFFF:Always have Magic Level 2 PL2
-:sailormnn:00000000:1095C5:00000003:FFFFFFFF:Always have Magic Level 3 PL2
-:sailormnn:00000000:1095C5:00000004:FFFFFFFF:Always have Magic Level 4 PL2
-:sailormnn:00000000:1095C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL2
-:sailormnn:00000001:1095C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL2
-:sailormnn:00000001:1095C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL2
-:sailormnn:00000001:1095C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL2
-:sailormnn:00000001:1095C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL2
-:sailormnn:00000001:1095C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL2
-:sailormnn:00000001:102101:00000001:FFFFFFFF:Play as Sailor Moon Now! PL2
-:sailormnn:00000001:102101:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL2
-:sailormnn:00000001:102101:00000003:FFFFFFFF:Play as Sailor Mars Now! PL2
-:sailormnn:00000001:102101:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL2
-:sailormnn:00000001:102101:00000005:FFFFFFFF:Play as Sailor Venus Now! PL2
-:sailormnn:60000000:000000:00000000:00000000:[ After you enable these region cheats to see    ]
-:sailormnn:60000000:000000:00000000:00000000:[ any effect you must reset the game (with F3).  ]
-:sailormnn:60000000:000000:00000000:00000000:[ Don't work about the 'BAD' the game will       ]
-:sailormnn:60000000:000000:00000000:00000000:[ still start.                                   ]
-:sailormnn:61000000:000011:00000000:FFFFFFFF:Region Switch = Japan
-:sailormnn:61000000:000011:00000001:FFFFFFFF:Region Switch = US
-:sailormnn:61000000:000011:00000002:FFFFFFFF:Region Switch = Europe
-:sailormnn:61000000:000011:00000003:FFFFFFFF:Region Switch = Hong Kong
-:sailormnn:61000000:000011:00000004:FFFFFFFF:Region Switch = Taiwan
-:sailormnn:61000000:000011:00000005:FFFFFFFF:Region Switch = Korea
+:sailormnne:00000000:10835F:00000009:FFFFFFFF:Infinite Credits
+:sailormnne:00000000:10A416:00000099:FFFFFFFF:Infinite Time
+:sailormnne:00000000:1020F4:00000009:FFFFFFFF:Infinite Lives PL1
+:sailormnne:00000000:102033:00000044:FFFFFFFF:Infinite Energy PL1
+:sailormnne:00000000:102023:00000000:00000080:Invincibility "ON" PL1
+:sailormnne:00000001:102023:00000080:00000080:Invincibility "OFF" PL1
+:sailormnne:00000000:102039:00000000:FFFFFFFF:Always have Punch Only Combo PL1
+:sailormnne:00000000:102039:00000004:FFFFFFFF:Always have Finish Only Combo PL1
+:sailormnne:00000000:1094C5:00000001:FFFFFFFF:Always have Magic Level 1 PL1
+:sailormnne:00000000:1094C5:00000002:FFFFFFFF:Always have Magic Level 2 PL1
+:sailormnne:00000000:1094C5:00000003:FFFFFFFF:Always have Magic Level 3 PL1
+:sailormnne:00000000:1094C5:00000004:FFFFFFFF:Always have Magic Level 4 PL1
+:sailormnne:00000000:1094C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL1
+:sailormnne:00000001:1094C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL1
+:sailormnne:00000001:1094C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL1
+:sailormnne:00000001:1094C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL1
+:sailormnne:00000001:1094C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL1
+:sailormnne:00000001:1094C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL1
+:sailormnne:00000001:102001:00000001:FFFFFFFF:Play as Sailor Moon Now! PL1
+:sailormnne:00000001:102001:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL1
+:sailormnne:00000001:102001:00000003:FFFFFFFF:Play as Sailor Mars Now! PL1
+:sailormnne:00000001:102001:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL1
+:sailormnne:00000001:102001:00000005:FFFFFFFF:Play as Sailor Venus Now! PL1
+:sailormnne:00000000:1021F4:00000009:FFFFFFFF:Infinite Lives PL2
+:sailormnne:00000000:102133:00000044:FFFFFFFF:Infinite Energy PL2
+:sailormnne:00000000:102123:00000000:00000080:Invincibility "ON" PL2
+:sailormnne:00000001:102123:00000080:00000080:Invincibility "OFF" PL2
+:sailormnne:00000000:102139:00000000:FFFFFFFF:Always have Punch Only Combo PL2
+:sailormnne:00000000:102139:00000004:FFFFFFFF:Always have Finish Only Combo PL2
+:sailormnne:00000000:1095C5:00000001:FFFFFFFF:Always have Magic Level 1 PL2
+:sailormnne:00000000:1095C5:00000002:FFFFFFFF:Always have Magic Level 2 PL2
+:sailormnne:00000000:1095C5:00000003:FFFFFFFF:Always have Magic Level 3 PL2
+:sailormnne:00000000:1095C5:00000004:FFFFFFFF:Always have Magic Level 4 PL2
+:sailormnne:00000000:1095C5:00000005:FFFFFFFF:Always have Magic Level 5 (Max) PL2
+:sailormnne:00000001:1095C5:00000001:FFFFFFFF:Get Magic Level 1 Now! PL2
+:sailormnne:00000001:1095C5:00000002:FFFFFFFF:Get Magic Level 2 Now! PL2
+:sailormnne:00000001:1095C5:00000003:FFFFFFFF:Get Magic Level 3 Now! PL2
+:sailormnne:00000001:1095C5:00000004:FFFFFFFF:Get Magic Level 4 Now! PL2
+:sailormnne:00000001:1095C5:00000005:FFFFFFFF:Get Magic Level 5 (Max) Now! PL2
+:sailormnne:00000001:102101:00000001:FFFFFFFF:Play as Sailor Moon Now! PL2
+:sailormnne:00000001:102101:00000002:FFFFFFFF:Play as Sailor Mercury Now! PL2
+:sailormnne:00000001:102101:00000003:FFFFFFFF:Play as Sailor Mars Now! PL2
+:sailormnne:00000001:102101:00000004:FFFFFFFF:Play as Sailor Jupiter Now! PL2
+:sailormnne:00000001:102101:00000005:FFFFFFFF:Play as Sailor Venus Now! PL2
+:sailormnne:60000000:000000:00000000:00000000:[ After you enable these region cheats to see    ]
+:sailormnne:60000000:000000:00000000:00000000:[ any effect you must reset the game (with F3).  ]
+:sailormnne:60000000:000000:00000000:00000000:[ Don't work about the 'BAD' the game will       ]
+:sailormnne:60000000:000000:00000000:00000000:[ still start.                                   ]
+:sailormnne:61000000:000011:00000000:FFFFFFFF:Region Switch = Japan
+:sailormnne:61000000:000011:00000001:FFFFFFFF:Region Switch = US
+:sailormnne:61000000:000011:00000002:FFFFFFFF:Region Switch = Europe
+:sailormnne:61000000:000011:00000003:FFFFFFFF:Region Switch = Hong Kong
+:sailormnne:61000000:000011:00000004:FFFFFFFF:Region Switch = Taiwan
+:sailormnne:61000000:000011:00000005:FFFFFFFF:Region Switch = Korea
 
 ; [ Mahjong Sailor Wars (Japan) (set 2) ]
 :sailorwa:00100000:FA1A:00000002:FFFFFFFF:Infinite Thinking Time
@@ -150018,14 +150018,14 @@
 :samuraia:00000000:FE1C81:000000FF:FFFFFFFF:Auto Penetration Shot PL2
 
 ; [ Sando-R (J 951114 V1.000) ]
-:sandor:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:sandor:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
+:sandr:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Sand Scorpion (set 2) ]
 :sandscrpb:00000000:700001:00000009:FFFFFFFF:Infinite Credits
@@ -200580,25 +200580,25 @@
 :yiear:20A00000:8183:0016FE7A:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Yie Ar Kung-Fu (set 2) ]
-:yiear2:00000000:5430:00000009:FFFFFFFF:Infinite Lives
-:yiear2:000000A2:508C:00000008:FFFFFFFF:Infinite Energy
-:yiear2:00000000:508A:00000008:FFFFFFFF:Infinite Energy (CPU)
-:yiear2:20800000:A049:00000020:FFFFFFFF:Invincibility
-:yiear2:20910000:A184:00001216:FFFFFFFF:Invincibility (2/2)
-:yiear2:00000001:508A:00000000:FFFFFFFF:Finish level Now!
-:yiear2:00000000:5431:00000000:FFFFFFFF:Level 1
-:yiear2:00000000:5431:00000001:FFFFFFFF:Level 2
-:yiear2:00000000:5431:00000002:FFFFFFFF:Level 3
-:yiear2:00000000:5431:00000003:FFFFFFFF:Level 4
-:yiear2:00000000:5431:00000004:FFFFFFFF:Level 5
-:yiear2:00000000:5431:00000005:FFFFFFFF:Level 6
-:yiear2:00000000:5431:00000006:FFFFFFFF:Level 7
-:yiear2:00000000:5431:00000007:FFFFFFFF:Level 8
-:yiear2:00000000:5431:00000008:FFFFFFFF:Level 9
-:yiear2:00000000:5431:00000009:FFFFFFFF:Level 10
-:yiear2:00000000:5431:0000000A:FFFFFFFF:Level 11
-:yiear2:00000000:51CA:00000002:FFFFFFFF:Sound Test Timer Stop
-:yiear2:20A00000:817C:0016FE81:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
+:yiearg:00000000:5430:00000009:FFFFFFFF:Infinite Lives
+:yiearg:000000A2:508C:00000008:FFFFFFFF:Infinite Energy
+:yiearg:00000000:508A:00000008:FFFFFFFF:Infinite Energy (CPU)
+:yiearg:20800000:A049:00000020:FFFFFFFF:Invincibility
+:yiearg:20910000:A184:00001216:FFFFFFFF:Invincibility (2/2)
+:yiearg:00000001:508A:00000000:FFFFFFFF:Finish level Now!
+:yiearg:00000000:5431:00000000:FFFFFFFF:Level 1
+:yiearg:00000000:5431:00000001:FFFFFFFF:Level 2
+:yiearg:00000000:5431:00000002:FFFFFFFF:Level 3
+:yiearg:00000000:5431:00000003:FFFFFFFF:Level 4
+:yiearg:00000000:5431:00000004:FFFFFFFF:Level 5
+:yiearg:00000000:5431:00000005:FFFFFFFF:Level 6
+:yiearg:00000000:5431:00000006:FFFFFFFF:Level 7
+:yiearg:00000000:5431:00000007:FFFFFFFF:Level 8
+:yiearg:00000000:5431:00000008:FFFFFFFF:Level 9
+:yiearg:00000000:5431:00000009:FFFFFFFF:Level 10
+:yiearg:00000000:5431:0000000A:FFFFFFFF:Level 11
+:yiearg:00000000:51CA:00000002:FFFFFFFF:Sound Test Timer Stop
+:yiearg:20A00000:817C:0016FE81:FFFFFFFF:Skip RAM/ROM Check:It's better to use together with Pre-Enable
 
 ; [ Youkai Douchuuki (Japan, old version (YD1)) ]
 :youkaidk1:00000000:50E1:00000010:FFFFFFFF:Infinite Energy
@@ -201879,7 +201879,7 @@
 ; { Reason 01 } ; rungun2   [ Run and Gun 2 (ver UAA) ]
 ; { Reason 01 } ; rushhero  [ Rushing Heroes (ver UAB) ]
 ; { Reason 01 } ; sams64_2  [ Samurai Shodown: Warrior's Rage ]
-; { Reason 01 } ; sandor    [ Sando-R (J 951114 V1.000) ]
+; { Reason 01 } ; sandr     [ Sand-R (J 951114 V1.000) ]
 ; { Reason 01 } ; sasissu   [ Taisen Tanto-R Sashissu!! (J 980216 V1.000) ]
 ; { Reason 01 } ; sbugger   [ Space Bugger ]
 ; { Reason 01 } ; schamp    [ Sonic The Fighters ]
@@ -203124,7 +203124,7 @@
 ;kangarooa=kangaroob=kangaroo
 ;karatblzj=karatblzu=karatblz
 ;karatedo=karatevs=kchamp=kchampvs
-;karnov=karnova=karnovj
+;karnov=karnov5u=karnovj
 ;kf10thep=kf2k5uni=kof10th~=(kf2k2mp=kf2k2mp2=kf2k2pla=kf2k2pls=kof2002~=kof2k4se(backdrop names) (All generally games added as straight clones of kof2002, all cheats haven't been confirmed beyond the basics - only difference spotted is the backdrops cheat)
 ;kf2k3bl=kf2k3bla=kf2k3pl=kf2k3upl=kof2003
 ;kicker=shaolins
@@ -203491,7 +203491,7 @@
 ;rygar=rygar3=rygarj
 ;s1945=s1945a=s1945j=s1945nj
 ;sabotenb=sabotenba
-;sailormn=sailormnn
+;sailormn=sailormnne
 ;sailorwa=sailorws
 ;salamand=salamandj
 ;samsho5=samsho5b=samsho5h~=(samsh5sp=samsh5sph=samsh5spho) {character name differences, still to be corrected though}
@@ -203767,7 +203767,7 @@
 ;xmen~=(xmen2p=xmen2pj)~=(xmen6p=xmen6pu)
 ;xmvsf=xmvsfa=xmvsfar1=xmvsfb=xmvsfh=xmvsfj=xmvsfjr1=xmvsfjr2=xmvsfr1=xmvsfu=xmvsfur1
 ;xybots=xybots1=xybotsf=xybotsg~=xybots0
-;yiear=yiear2
+;yiear=yiearg
 ;yosakdona=yosakdon
 ;zaviga=zavigaj
 ;zeropnt=zeropnta
@@ -204761,7 +204761,7 @@
 ; yamatoa (made by ShimaPong) [????]
 ; yankeedo (made by Pugsy) [Z80]
 ; yiear (made by ShimaPong) [M6809]
-; yiear2 (made by ShimaPong) [M6809]
+; yiearg (made by ShimaPong) [M6809]
 ; zektor (made by Pugsy) [Z80]
 ; zero (made by Pugsy) [M6809]
 ; zerohour (made by ShimaPong) [????]
