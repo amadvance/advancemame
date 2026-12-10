@@ -655,8 +655,11 @@ void advance_video_thread_signal(struct advance_video_context* context, int read
 /**
  * Duplicate a bitmap.
  * The old buffer is reused if possible.
+ * Only the used area is copied, the only one read by the video thread, as
+ * the bitmap of the game can be much larger (CV1000 copies 320x240 of
+ * 512x512). The position and size are in the bitmap orientation.
  */
-static struct osd_bitmap* video_thread_bitmap_duplicate(struct osd_bitmap* old, const struct osd_bitmap* current)
+static struct osd_bitmap* video_thread_bitmap_duplicate(struct osd_bitmap* old, const struct osd_bitmap* current, unsigned bytes_per_pixel, unsigned pos_x, unsigned pos_y, unsigned size_x, unsigned size_y)
 {
 	if (current) {
 		if (old) {
@@ -672,10 +675,22 @@ static struct osd_bitmap* video_thread_bitmap_duplicate(struct osd_bitmap* old, 
 			old->ptr = 0;
 		}
 
-		if (!old->ptr)
+		if (!old->ptr) {
 			old->ptr = malloc(current->size_y * current->bytes_per_scanline);
 
-		memcpy(old->ptr, current->ptr, current->size_y * current->bytes_per_scanline);
+			/* the whole bitmap in a new buffer, so the area outside the used one is not left uninitialized */
+			memcpy(old->ptr, current->ptr, current->size_y * current->bytes_per_scanline);
+		} else {
+			unsigned offset = pos_y * current->bytes_per_scanline + pos_x * bytes_per_pixel;
+			unsigned size = size_x * bytes_per_pixel;
+			unsigned y;
+
+			for (y = 0; y < size_y; ++y) {
+				memcpy((unsigned char*)old->ptr + offset, (const unsigned char*)current->ptr + offset, size);
+				offset += current->bytes_per_scanline;
+			}
+		}
+
 		old->size_x = current->size_x;
 		old->size_y = current->size_y;
 		old->bytes_per_scanline = current->bytes_per_scanline;
@@ -721,7 +736,18 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 	advance_estimate_common_begin(estimate_context);
 
 	if (!skip_flag) {
-		context->state.thread_state_game = video_thread_bitmap_duplicate(context->state.thread_state_game, game);
+		unsigned pos_x = context->state.game_used_pos_x;
+		unsigned pos_y = context->state.game_used_pos_y;
+		unsigned size_x = context->state.game_used_size_x;
+		unsigned size_y = context->state.game_used_size_y;
+
+		/* restore the original orientation */
+		if ((context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY) != 0) {
+			SWAP(unsigned, pos_x, pos_y);
+			SWAP(unsigned, size_x, size_y);
+		}
+
+		context->state.thread_state_game = video_thread_bitmap_duplicate(context->state.thread_state_game, game, context->state.game_bytes_per_pixel, pos_x, pos_y, size_x, size_y);
 	}
 
 	context->state.thread_state_led = led;
