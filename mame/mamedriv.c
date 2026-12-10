@@ -4609,9 +4609,12 @@ const game_driver * const drivers[] =
 	DRIVER( decocass )
 	DRIVER( ctsttape )	/* ? */
 	DRIVER( cterrani )	/* 04 (c) 1981 */
+	DRIVER( cnebula )	/* 06 (c) 1981 */
 	DRIVER( castfant )	/* 07 (c) 1981 */
+	DRIVER( ctower )	/* 08 (c) 1981 */
 	DRIVER( csuperas )	/* 09 (c) 1981 */
 	DRIVER( clocknch )	/* 11 (c) 1981 */
+	DRIVER( cfboy0a1 )	/* 12 (c) 1981 */
 	DRIVER( cprogolf )	/* 13 (c) 1981 */
 	DRIVER( cluckypo )	/* 15 (c) 1981 */
 	DRIVER( ctisland )	/* 16 (c) 1981 */
@@ -4633,15 +4636,18 @@ const game_driver * const drivers[] =
 	DRIVER( cgraplop2 )	/* 28? (c) 1983 */
 	DRIVER( clapapa )	/* 29 (c) 1983 */
 	DRIVER( clapapa2 )	/* 29 (c) 1983 */ /* this one doesn't display lapapa anyehere */
+	DRIVER( cskater )	/* 30 (c) 1983 */
 	DRIVER( cnightst )	/* 32 (c) 1983 */
 	DRIVER( cnightst2 )	/* 32 (c) 1983 */
 	DRIVER( cpsoccer )	/* 33 (c) 1983 */
+	DRIVER( csdtenis )	/* 34 (c) 1983 */
 	DRIVER( cprobowl )	/* ?? (c) 1983 */
 	DRIVER( cscrtry )	/* 38 (c) 1984 */
 	DRIVER( cscrtry2 )	/* 38 (c) 1984 */
 	DRIVER( cppicf )	/* 39 (c) 1984 */
 	DRIVER( cppicf2 )	/* 39 (c) 1984 */
 	DRIVER( cfghtice )	/* 40 (c) 1984 */
+	DRIVER( coozumou )	/* 41 (c) 1984 */
 	DRIVER( cbdash )	/* 44 (c) 1985 */
 		/* the following don't work at all */
 	DRIVER( chwy )		/* ?? (c) 198? */
