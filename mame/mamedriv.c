@@ -1947,6 +1947,7 @@ const game_driver * const drivers[] =
 	DRIVER( cubybop )	/* ??? no copyright message */
 	DRIVER( plgirls )	/* (c) 1992 Hot-B. */
 	DRIVER( plgirls2 )	/* (c) 1993 Hot-B. */
+	DRIVER( plgirls2j )	/* (c) 1993 Hot-B. */
 
 	DRIVER( sokoban )
 	DRIVER( speccies )
