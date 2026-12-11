@@ -430,7 +430,7 @@ ROM_START(blkdrgonb)
 	ROM_LOAD("bd04.11l", 0x0300, 0x0100, CRC(e5490b68) SHA1(40f9f92efe7dd97b49144aec02eb509834056915))
 ROM_END
 
-GAME(1987, blktiger, 0, blktiger, blktiger, 0, ROT0, "Capcom", "Black Tiger", GAME_SUPPORTS_SAVE)
+GAME(1987, blktiger, 0, blktiger, blktiger, 0, ROT0, "Capcom", "Black Tiger (US)", GAME_SUPPORTS_SAVE)
 GAME(1987, blktigerb1, blktiger, blktiger, blktiger, 0, ROT0, "bootleg", "Black Tiger (bootleg set 1)", GAME_SUPPORTS_SAVE)
 GAME(1987, blkdrgon, blktiger, blktiger, blktiger, 0, ROT0, "Capcom", "Black Dragon (Japan)", GAME_SUPPORTS_SAVE)
 GAME(1987, blkdrgonb, blktiger, blktiger, blktiger, 0, ROT0, "bootleg", "Black Dragon (bootleg)", GAME_SUPPORTS_SAVE)

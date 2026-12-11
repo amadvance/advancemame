@@ -419,6 +419,6 @@ ROM_START(exzisusa)
 	ROM_LOAD("b23-05.16l", 0x00800, 0x00400, CRC(87f0f69a) SHA1(37df6fd56245fab9beaabfd86fd8f95d7c42c2a5))
 ROM_END
 
-GAME(1987, exzisus, 0, exzisus, exzisus, 0, ROT0, "Taito Corporation", "Exzisus (Japan, dedicated)", 0)
-GAME(1987, exzisusa, exzisus, exzisus, exzisus, 0, ROT0, "Taito Corporation", "Exzisus (Japan, conversion)", 0)
+GAME(1987, exzisus, 0, exzisus, exzisus, 0, ROT0, "Taito", "Exzisus (Japan, dedicated)", 0)
+GAME(1987, exzisusa, exzisus, exzisus, exzisus, 0, ROT0, "Taito", "Exzisus (Japan, conversion)", 0)
 

@@ -408,7 +408,7 @@ ROM_START(volfiedj)
 	ROM_LOAD("c04-06.71", 0x0000, 0x8000, CRC(b70106b2) SHA1(d71062f9d9b11492e13fc93982b95883f564f902))
 ROM_END
 
-GAME(1989, volfied, 0, volfied, volfied, volfied, ROT270, "Taito Corporation Japan", "Volfied (World, rev 1)", 0)
-GAME(1989, volfiedu, volfied, volfied, volfiedu, volfied, ROT270, "Taito America Corporation", "Volfied (US, rev 1)", 0)
-GAME(1989, volfiedj, volfied, volfied, volfiedj, volfied, ROT270, "Taito Corporation", "Volfied (Japan, rev 1)", 0)
+GAME(1989, volfied, 0, volfied, volfied, volfied, ROT270, "Taito", "Volfied (World, rev 1)", 0)
+GAME(1989, volfiedu, volfied, volfied, volfiedu, volfied, ROT270, "Taito America", "Volfied (US, rev 1)", 0)
+GAME(1989, volfiedj, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (Japan, rev 1)", 0)
 

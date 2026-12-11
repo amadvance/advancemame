@@ -923,8 +923,8 @@ ROM_START(mexico86)
 	ROM_LOAD("a87-11.bin", 0x0200, 0x0100, CRC(14f6c28d) SHA1(8c60974e4607906a3f77260bdd0704af60d596fc))
 ROM_END
 
-GAME(1986, kikikai, 0, kikikai, kikikai, 0, ROT90, "Taito Corporation", "KiKi KaiKai", 0)
+GAME(1986, kikikai, 0, kikikai, kikikai, 0, ROT90, "Taito", "KiKi KaiKai", 0)
 GAME(1986, knightb, kikikai, knightb, knightb, 0, ROT90, "bootleg", "Knight Boy (bootleg of KiKi KaiKai, set 1)", 0)
-GAME(1986, kicknrun, 0, kicknrun, kicknrun, 0, ROT0, "Taito Corporation", "Kick and Run (World)", 0)
+GAME(1986, kicknrun, 0, kicknrun, kicknrun, 0, ROT0, "Taito", "Kick and Run (World)", 0)
 GAME(1986, mexico86, kicknrun, mexico86, mexico86, 0, ROT0, "bootleg", "Mexico 86 (bootleg of Kick and Run, set 1)", 0)
 
