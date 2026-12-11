@@ -4043,6 +4043,7 @@ const game_driver * const drivers[] =
 
 	/* X Board */
 	DRIVER( aburner )	/* (c) 1987 */
+	DRIVER( aburner131 )	/* (c) 1987 */
 	DRIVER( aburner2 )	/* (c) 1987 */
 	DRIVER( aburner2g )	/* (c) 1987 */
 	DRIVER( lastsurv )
