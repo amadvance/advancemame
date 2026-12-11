@@ -69,5 +69,5 @@ ROM_START(minivadr)
 	ROM_LOAD("d26-01.bin", 0x0000, 0x2000, CRC(a96c823d) SHA1(aa9969ff80e94b0fff0f3530863f6b300510162e))
 ROM_END
 
-GAME(1990, minivadr, 0, minivadr, minivadr, 0, ROT0, "Taito Corporation", "Mini Vaders", 0)
+GAME(1990, minivadr, 0, minivadr, minivadr, 0, ROT0, "Taito", "Mini Vaders", 0)
 

@@ -1233,10 +1233,10 @@ ROM_START(commsega)
 	ROM_LOAD("tt3.bpr", 0x0140, 0x0020, CRC(b8861096) SHA1(26fad384ed7a1a1e0ba719b5578e2dbb09334a25)) /* video timing (not used) */
 ROM_END
 
-GAME(1980, rallyx, 0, rallyx, rallyx, rallyx, ROT0, "Namco", "Rally X (32k Ver.?)", 0)
-GAME(1980, rallyxm, rallyx, rallyx, rallyx, rallyx, ROT0, "Namco (Midway license)", "Rally X (Midway)", 0)
-GAME(1981, nrallyx, 0, rallyx, nrallyx, rallyx, ROT0, "Namco", "New Rally X", 0)
-GAME(1981, nrallyxb, nrallyx, rallyx, nrallyx, rallyx, ROT0, "Namco", "New Rally X (bootleg?)", 0)
+GAME(1980, rallyx, 0, rallyx, rallyx, rallyx, ROT0, "Namco", "Rally-X (32k Ver.?)", 0)
+GAME(1980, rallyxm, rallyx, rallyx, rallyx, rallyx, ROT0, "Namco (Midway license)", "Rally-X (Midway)", 0)
+GAME(1981, nrallyx, 0, rallyx, nrallyx, rallyx, ROT0, "Namco", "New Rally-X", 0)
+GAME(1981, nrallyxb, nrallyx, rallyx, nrallyx, rallyx, ROT0, "Namco", "New Rally-X (bootleg?)", 0)
 
 GAME(1981, jungler, 0, tactcian, jungler, jungler, ROT90, "Konami", "Jungler", 0)
 GAME(1981, junglers, jungler, tactcian, jungler, jungler, ROT90, "Konami (Stern Electronics license)", "Jungler (Stern Electronics)", 0)
