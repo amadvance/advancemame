@@ -195773,19 +195773,19 @@
 :wingwar:00000001:40B856:00000000:FFFFFFFF:One Hit To Kill Enemy Now!
 
 
-; [ Wink (set 1) ]
+; [ Wink (older, bugfixed) ]
+:winkob:00100000:8400:0000270F:FFFFFFFF:Infinite Credits
+:winkob:00100000:8049:0000270F:FFFFFFFF:Infinite Time
+:winkob:00000000:8040:0000000F:FFFFFFFF:Infinite Lives
+:winkob:20A00000:3794:007604CB:FFFFFFFF:Auto Bouncing a Ball
+:winkob:20A10000:3797:0027EFC4:FFFFFFFF:Auto Bouncing a Ball (2/2):1st = bit 6,(ix+04), 2nd = call nz,$27EF
+
+; [ Wink (newer) ]
 :wink:00100000:8400:0000270F:FFFFFFFF:Infinite Credits
 :wink:00100000:8049:0000270F:FFFFFFFF:Infinite Time
 :wink:00000000:8040:0000000F:FFFFFFFF:Infinite Lives
-:wink:20A00000:3794:007604CB:FFFFFFFF:Auto Bouncing a Ball
-:wink:20A10000:3797:0027EFC4:FFFFFFFF:Auto Bouncing a Ball (2/2):1st = bit 6,(ix+04), 2nd = call nz,$27EF
-
-; [ Wink (set 2) ]
-:winka:00100000:8400:0000270F:FFFFFFFF:Infinite Credits
-:winka:00100000:8049:0000270F:FFFFFFFF:Infinite Time
-:winka:00000000:8040:0000000F:FFFFFFFF:Infinite Lives
-:winka:20A00000:3870:007604CB:FFFFFFFF:Auto Bouncing a Ball
-:winka:20A10000:3873:0027F2C4:FFFFFFFF:Auto Bouncing a Ball (2/2):1st = bit 6,(ix+04), 2nd = call nz,$27F2
+:wink:20A00000:3870:007604CB:FFFFFFFF:Auto Bouncing a Ball
+:wink:20A10000:3873:0027F2C4:FFFFFFFF:Auto Bouncing a Ball (2/2):1st = bit 6,(ix+04), 2nd = call nz,$27F2
 
 ; [ Winning Run ]
 :winrun:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
@@ -204744,7 +204744,7 @@
 ; wexpress (made by ShimaPong) [????]
 ; wilytowr (made by Pugsy) [Z80]
 ; wink (made by ShimaPong) [????]
-; winka (made by ShimaPong) [????]
+; winkob (made by ShimaPong) [????]
 ; wiping (made by ShimaPong) [????]
 ; woodpek (made by ShimaPong) [????]
 ; woodpeka (made by ShimaPong) [????]

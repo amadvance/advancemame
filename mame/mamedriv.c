@@ -8455,7 +8455,8 @@ const game_driver * const drivers[] =
 	DRIVER( wallc )		/* (c) 1984 Midcoin */
 	DRIVER( wallca )	/* (c) 1984 Midcoin */
 	DRIVER( wink )		/* (c) 1985 Midcoin */
-	DRIVER( winka )		/* (c) 1985 Midcoin */
+	DRIVER( winkob )	/* (c) 1985 Midcoin */
+	DRIVER( winko )		/* (c) 1985 Midcoin */
 	DRIVER( skyarmy )	/* (c) 1982 Shoei */
 	DRIVER( lethalj )	/* (c) 1996 The Game Room */
 	DRIVER( eggventr )	/* (c) 1997 The Game Room */
