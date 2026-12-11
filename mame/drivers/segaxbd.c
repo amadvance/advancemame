@@ -1067,10 +1067,61 @@ MACHINE_DRIVER_END
 
 
 /*
- * Afterburner, Sega X-board
+ * Afterburner (VER 1.32), Sega X-board
  * CPU: 68000 (317-????)
  */
 ROM_START( aburner )
+	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
+	ROM_LOAD16_BYTE( "epr-11092.58", 0x00000, 0x20000, CRC(fa02b5cb) SHA1(3e78158cfd13e5de6006f36c0c0ac5195104ba48) )
+	ROM_LOAD16_BYTE( "epr-11093.63", 0x00001, 0x20000, CRC(89a288c4) SHA1(3b780827e542fd17e1ed023116ce9643cc917df9) )
+	ROM_LOAD16_BYTE( "epr-10950.57", 0x40000, 0x20000, NO_DUMP ) /* manuals show as used, but they weren't in ROM set */
+	ROM_LOAD16_BYTE( "epr-10951.62", 0x40001, 0x20000, NO_DUMP ) /* manuals show as used, but they weren't in ROM set */
+
+	ROM_REGION( 0x80000, REGION_CPU2, 0 ) /* 2nd 68000 code */
+	ROM_LOAD16_BYTE( "epr-11090.20", 0x00000, 0x20000, CRC(8eda767d) SHA1(33c21bbccf079a267171fc2797034845ef12e57c) )
+	ROM_LOAD16_BYTE( "epr-11091.29", 0x00001, 0x20000, CRC(0c3e9a93) SHA1(097f96b79d4db96fd39dad53ab68100d6d007039) )
+
+	ROM_REGION( 0x30000, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
+	ROM_LOAD( "epr-11089.154", 0x00000, 0x10000, CRC(95bc1587) SHA1(c8e230a6ca0444adbf7c434b07e3e6be42cfa7c1) )
+	ROM_LOAD( "epr-11088.153", 0x10000, 0x10000, CRC(39d09c13) SHA1(e467e4b4e0be7848af2a052d5a11d0a0dd467d56) )
+	ROM_LOAD( "epr-11087.152", 0x20000, 0x10000, CRC(2aea8441) SHA1(b6d1b5b67371d71ef4e0c30d61b87a1f816151af) )
+
+	ROM_REGION32_LE( 0x200000, REGION_GFX2, 0 ) /* sprites */
+	ROM_LOAD32_BYTE( "mpr-10932.90",    0x000000, 0x20000, CRC(cc0821d6) SHA1(22e84419a585209bbda1466d2180504c316a9b7f) )
+	ROM_LOAD32_BYTE( "mpr-10934.94",    0x000001, 0x20000, CRC(4a51b1fa) SHA1(2eed018a5a1e935bb72b6f440a794466a1397dc5) )
+	ROM_LOAD32_BYTE( "mpr-10936.98",    0x000002, 0x20000, CRC(ada70d64) SHA1(ba6203b0fdb4c4998b7be5b446eb8354751d553a) )
+	ROM_LOAD32_BYTE( "mpr-10938.102",    0x000003, 0x20000, CRC(e7675baf) SHA1(aa979319a44c0b18c462afb5ca9cdeed2292c76a) )
+	ROM_LOAD32_BYTE( "mpr-10933.91",    0x080000, 0x20000, CRC(c8efb2c3) SHA1(ba31da93f929f2c457e60b2099d5a1ba6b5a9f48) )
+	ROM_LOAD32_BYTE( "mpr-10935.95",    0x080001, 0x20000, CRC(c1e23521) SHA1(5e95f3b6ff9f4caca676eaa6c84f1200315218ea) )
+	ROM_LOAD32_BYTE( "mpr-10937.99",    0x080002, 0x20000, CRC(f0199658) SHA1(cd67504fef53f637a3b1c723c4a04148f88028d2) )
+	ROM_LOAD32_BYTE( "mpr-10939.103",    0x080003, 0x20000, CRC(a0d49480) SHA1(6c4234456bc09ae771beec284d7aa21ebe474f6f) )
+	ROM_LOAD32_BYTE( "epr-11094.92", 0x100000, 0x20000, CRC(bdd60da2) SHA1(01673837c5ad84fa087728a05549ac01542ef4e9) )
+	ROM_LOAD32_BYTE( "epr-11095.96", 0x100001, 0x20000, CRC(06a35fce) SHA1(c39ae02fc8246e883c4f4c320f668ce6ca9c845a) )
+	ROM_LOAD32_BYTE( "epr-11096.100", 0x100002, 0x20000, CRC(027b0689) SHA1(c704c79faadb5e445fd3bd9281683b09831782d2) )
+	ROM_LOAD32_BYTE( "epr-11097.104", 0x100003, 0x20000, CRC(9e1fec09) SHA1(6cc47d86852b988bfcd64cb4ed7d832c683e3114) )
+	ROM_LOAD32_BYTE( "epr-11098.93", 0x180000, 0x20000, CRC(22f432da) SHA1(3a811d5d7d326440fe1bfb569cc64bdec57d06fa) )
+	ROM_LOAD32_BYTE( "epr-11099.97", 0x180001, 0x20000, CRC(debd9460) SHA1(ebdd9a68b1925c568832a652405702f88ad3c682) )
+	ROM_LOAD32_BYTE( "epr-11100.101", 0x180002, 0x20000, CRC(7823c611) SHA1(b7cf798a1d4fba40cb8197502dc0b7243ca2efe2) )
+	ROM_LOAD32_BYTE( "epr-11101.105", 0x180003, 0x20000, CRC(ef294c12) SHA1(762bf031cbe7d43db6f35fad82d5d8903211a8ab) )
+
+	ROM_REGION( 0x10000, REGION_GFX3, ROMREGION_ERASE00 ) /* road gfx */
+	ROM_LOAD( "epr-10922.40", 0x000000, 0x10000, CRC(b49183d4) SHA1(71d87bfbce858049ccde9597ab15575b3cdba892) )
+
+	ROM_REGION( 0x10000, REGION_CPU3, 0 ) /* sound CPU */
+	ROM_LOAD( "epr-10923.17",0x00000, 0x10000, CRC(6888eb8f) SHA1(8f8fffb214842a5d356e33f5a97099bc6407384f) )
+
+	ROM_REGION( 0x60000, REGION_SOUND1, 0 ) /* Sega PCM sound data */
+	ROM_LOAD( "mpr-10931.11",    0x00000, 0x20000, CRC(9209068f) SHA1(01f3dda1c066d00080c55f2c86c506b6b2407f98) )
+	ROM_LOAD( "mpr-10930.12",    0x20000, 0x20000, CRC(6493368b) SHA1(328aff19ff1d1344e9115f519d3962390c4e5ba4) )
+	ROM_LOAD( "epr-10929.13",    0x40000, 0x20000, CRC(6c07c78d) SHA1(3868b1824f43e4f2b4fbcd9274bfb3000c889d12) )
+ROM_END
+
+
+/*
+ * Afterburner (VER 1.31), Sega X-board
+ * CPU: 68000 (317-????)
+ */
+ROM_START( aburner131 )
 	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 code */
 	ROM_LOAD16_BYTE( "epr-10940.58", 0x00000, 0x20000, CRC(4d132c4e) SHA1(007af52167c369177b86fc0f8b007ebceba2a30c) )
 	ROM_LOAD16_BYTE( "epr-10941.63", 0x00001, 0x20000, CRC(136ea264) SHA1(606ac67db53a6002ed1bd71287aed2e3e720cdf4) )
@@ -2682,6 +2733,7 @@ static DRIVER_INIT( gprider )
 GAME( 1987, aburner2, 0,        xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II (VER 2.00, deluxe/upright)", 0 )
 GAME( 1987, aburner2g,aburner2, xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II (German, VER 2.01, deluxe/upright)", 0 )
 GAME( 1987, aburner,  0,        xboard,  aburner,  aburner2,       ROT0, "Sega", "After Burner (VER 1.32, deluxe/upright)", 0 )
+GAME( 1987, aburner131,aburner, xboard,  aburner,  aburner2,       ROT0, "Sega", "After Burner (VER 1.31, deluxe/upright)", 0 )
 GAME( 1987, thndrbld, 0,        xboard,  thndrbld, generic_xboard, ROT0, "Sega", "Thunder Blade (upright) (FD1094 317-0056)", 0 )
 GAME( 1987, thndrbld1,thndrbld, xboard,  thndrbld, generic_xboard, ROT0, "Sega", "Thunder Blade (deluxe/standing) (unprotected)", 0 )
 GAME( 1989, lastsurv, 0,        lastsurv, lastsurv, lastsurv,       ROT0, "Sega", "Last Survivor (Japan) (FD1094 317-0083)", 0 )
