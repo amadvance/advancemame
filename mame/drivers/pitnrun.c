@@ -483,6 +483,6 @@ ROM_START( jumpkun )
 ROM_END
 
 
-GAME( 1984, pitnrun,  0,       pitnrun, pitnrun, 0, ROT90, "Taito Corporation", "Pit & Run - F-1 Race (rev 1)", GAME_IMPERFECT_SOUND )
-GAME( 1984, pitnruna, pitnrun, pitnrun, pitnrun, 0, ROT90, "Taito Corporation", "Pit & Run - F-1 Race", GAME_IMPERFECT_SOUND )
+GAME( 1984, pitnrun,  0,       pitnrun, pitnrun, 0, ROT90, "Taito", "Pit & Run - F-1 Race (rev 1)", GAME_IMPERFECT_SOUND )
+GAME( 1984, pitnruna, pitnrun, pitnrun, pitnrun, 0, ROT90, "Taito", "Pit & Run - F-1 Race", GAME_IMPERFECT_SOUND )
 GAME( 1984, jumpkun,  0,       pitnrun, jumpkun, 0, ROT90, "Kaneko",            "Jump Kun (prototype)", GAME_IMPERFECT_SOUND )

@@ -575,7 +575,7 @@ static DRIVER_INIT( retofinv )
 }
 
 
-GAME( 1985, retofinv, 0,        retofinv, retofinv, retofinv, ROT90, "Taito Corporation", "Return of the Invaders", 0 )
+GAME( 1985, retofinv, 0,        retofinv, retofinv, retofinv, ROT90, "Taito", "Return of the Invaders", 0 )
 GAME( 1985, retofinvb, retofinv, retofinv, retofinv, 0, ROT90, "bootleg", "Return of the Invaders (bootleg, with MCU)", GAME_NOT_WORKING )
 GAME( 1985, retofinvb1, retofinv, retofinb, retofinv, 0, ROT90, "bootleg", "Return of the Invaders (bootleg, without MCU, set 1)", 0 )
 GAME( 1985, retofinvb2, retofinv, retofinb, retofin2, 0, ROT90, "bootleg", "Return of the Invaders (bootleg, without MCU, set 2)", 0 )

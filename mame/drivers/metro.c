@@ -5880,6 +5880,6 @@ GAME( 1997, gakusai,  0,        gakusai,  gakusai,  gakusai,  ROT0,   "MakeSoft"
 GAME( 1998, gakusai2, 0,        gakusai2, gakusai,  gakusai,  ROT0,   "MakeSoft",                   "Mahjong Gakuensai 2 (Japan)"        , 0 )
 GAME( 1995, msgogo,   0,        msgogo,   msgogo,   balcube,  ROT0,   "Metro",                      "Mouse Shooter GoGo", 0 ) 
 
-GAME( 1994, blzntrnd, 0,        blzntrnd, blzntrnd, blzntrnd, ROT0,   "Human Amusement",            "Blazing Tornado",                 GAME_IMPERFECT_GRAPHICS )
+GAME( 1994, blzntrnd, 0,        blzntrnd, blzntrnd, blzntrnd, ROT0,   "Human Amusement",            "Blazing Tornado (Export)",        GAME_IMPERFECT_GRAPHICS )
 GAME( 1996, gstrik2,  0,        gstrik2,  gstrik2,  blzntrnd, ROT0,   "Human Amusement",            "Grand Striker 2 (Europe and Oceania)",			GAME_IMPERFECT_GRAPHICS ) /* priority between rounds */
 GAME( 1996, gstrik2j, gstrik2,  gstrik2,  gstrik2,  blzntrnd, ROT0,   "Human Amusement",            "Grand Striker 2 (Japan)",			GAME_IMPERFECT_GRAPHICS ) /* priority between rounds */

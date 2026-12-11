@@ -5736,7 +5736,7 @@ GAME( 1993, sstriker, 0,        mahoudai, sstriker, T2_Z80,   ROT270, "Raizing",
 GAME( 1993, sstrikerk, sstriker, mahoudai, sstriker, T2_Z80,   ROT270, "Raizing (Unite Trading license)", "Sorcer Striker (Korea)" , 0) /* from korean board */
 GAME( 1993, mahoudai, sstriker, mahoudai, mahoudai, T2_Z80,   ROT270, "Raizing (Able license)", "Mahou Daisakusen (Japan)", 0 )
 GAME( 1994, kingdmgp, 0,        shippumd, kingdmgp, T2_Z80,   ROT270, "Raizing / Eighting", "Kingdom Grandprix" , 0) /* from korean board, missing letters on credits screen but this is correct */
-GAME( 1994, shippumd, kingdmgp, shippumd, shippumd, T2_Z80,   ROT270, "Raizing / Eighting", "Shippu Mahou Daisakusen (Japan)", 0 )
+GAME( 1994, shippumd, kingdmgp, shippumd, shippumd, T2_Z80,   ROT270, "Raizing / Eighting", "Shippuu Mahou Daisakusen (Japan)", 0 )
 GAME( 1996, bgaregga, 0,        battleg,  battlega, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga (Europe / USA / Japan / Asia) (Sat Feb 3 1996)", 0 )
 GAME( 1996, bgareggahk, bgaregga, battleg,  battlegb, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga (Austria / Hong Kong) (Sat Feb 3 1996)", 0 )
 GAME( 1996, bgareggatw, bgaregga, battleg,  battlegb, battleg,  ROT270, "Raizing / Eighting", "Battle Garegga (Taiwan / Germany) (Thu Feb 1 1996)", 0 )

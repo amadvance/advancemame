@@ -473,4 +473,4 @@ ROM_START( scyclone )
 	ROM_LOAD( "de15.3a.82s137", 0x0000, 0x0400, CRC(c2816161) SHA1(2d0e7b4dbdb2af1481a4b7e45b1f9e3640f69aec) )
 ROM_END
 
-GAME( 1980, scyclone, 0, scyclone, scyclone, 0, ROT270, "Taito Corporation", "Space Cyclone (Japan)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )
+GAME( 1980, scyclone, 0, scyclone, scyclone, 0, ROT270, "Taito", "Space Cyclone (Japan)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND )

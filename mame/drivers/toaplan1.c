@@ -2951,8 +2951,8 @@ DRIVER_INIT( demonwld )
 
 
 
-GAME( 1988, rallybik,   0,         rallybik,  rallybik, toaplan1, ROT270, "Toaplan / Taito Corporation", "Rally Bike (Europe, US) / Dash Yarou (Japan)", 0 )
-GAME( 1988, truxton,    0,         truxton,   truxton,  toaplan1, ROT270, "Toaplan / Taito Corporation", "Truxton (Europe, US) / Tatsujin (Japan)", 0 )
+GAME( 1988, rallybik,   0,         rallybik,  rallybik, toaplan1, ROT270, "Toaplan / Taito", "Rally Bike (Europe, US) / Dash Yarou (Japan)", 0 )
+GAME( 1988, truxton,    0,         truxton,   truxton,  toaplan1, ROT270, "Toaplan / Taito", "Truxton (Europe, US) / Tatsujin (Japan)", 0 )
 GAME( 1989, hellfire,   0,         hellfire,  hellfire, toaplan1, ROT0,  "Toaplan (Taito license)", "Hellfire (2P set)", 0 )
 GAME( 1989, hellfire1,  hellfire,  hellfire,  hellfire1, toaplan1, ROT0,  "Toaplan (Taito license)", "Hellfire (1P set)", 0 )
 GAME( 1989, hellfire2a, hellfire,  hellfire,  hellfire2a, toaplan1, ROT0,  "Toaplan (Taito license)", "Hellfire (2P set, older)", 0 )

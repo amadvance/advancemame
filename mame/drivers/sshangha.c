@@ -447,6 +447,6 @@ static DRIVER_INIT( sshangha )
 }
 
 
-GAME( 1992, sshangha, 0,        sshangha, sshangha, sshangha, ROT0, "Hot-B Co., Ltd.",   "Super Shanghai Dragon's Eye (World)", GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND )
-GAME( 1992, sshanghaj, sshangha, sshangha, sshangha, sshangha, ROT0, "Hot-B Co., Ltd.",   "Super Shanghai Dragon's Eye (Japan)", GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND )
+GAME( 1992, sshangha, 0,        sshangha, sshangha, sshangha, ROT0, "Hot-B Co.",         "Super Shanghai Dragon's Eye (World)", GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND )
+GAME( 1992, sshanghaj, sshangha, sshangha, sshangha, sshangha, ROT0, "Hot-B Co.",         "Super Shanghai Dragon's Eye (Japan)", GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND )
 GAME( 1992, sshanghab, sshangha, sshangha, sshangha, sshangha, ROT0, "bootleg", "Super Shanghai Dragon's Eye (World, bootleg)", GAME_NO_SOUND )

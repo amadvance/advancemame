@@ -435,5 +435,5 @@ ROM_START( exzisusa )
 ROM_END
 
 
-GAME( 1987,  exzisus,      0, exzisus, exzisus, 0,    ROT0, "Taito Corporation", "Exzisus (Japan, dedicated)", 0 )
-GAME( 1987,  exzisusa,     exzisus, exzisus, exzisus, 0,    ROT0, "Taito Corporation", "Exzisus (Japan, conversion)", 0 )
+GAME( 1987,  exzisus,      0, exzisus, exzisus, 0,    ROT0, "Taito", "Exzisus (Japan, dedicated)", 0 )
+GAME( 1987,  exzisusa,     exzisus, exzisus, exzisus, 0,    ROT0, "Taito", "Exzisus (Japan, conversion)", 0 )

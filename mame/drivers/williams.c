@@ -2653,8 +2653,8 @@ GAME( 1982, jin,      0,        jin,      jin,      defender, ROT90,  "Falcon", 
 /* Standard Williams hardware */
 GAME( 1981, stargate, 0,        williams, stargate, stargate, ROT0,   "Williams / Vid Kidz", "Stargate", GAME_SUPPORTS_SAVE )
 GAME( 1982, conquest, 0, williams, conquest, robotron, ROT270, "Williams / Vid Kidz", "Conquest (prototype)", GAME_SUPPORTS_SAVE )
-GAME( 1982, robotron, 0,        williams, robotron, robotron, ROT0,   "Williams / Vid Kidz", "Robotron: 2084 (Solid Blue label)", GAME_SUPPORTS_SAVE )
-GAME( 1982, robotronyo, robotron, williams, robotron, robotron, ROT0,   "Williams / Vid Kidz", "Robotron: 2084 (Yellow/Orange label)", GAME_SUPPORTS_SAVE )
+GAME( 1982, robotron, 0,        williams, robotron, robotron, ROT0,   "Williams / Vid Kidz", "Robotron: 2084 (Release 5, solid blue label)", GAME_SUPPORTS_SAVE )
+GAME( 1982, robotronyo, robotron, williams, robotron, robotron, ROT0,   "Williams / Vid Kidz", "Robotron: 2084 (Release 4, yellow/orange label)", GAME_SUPPORTS_SAVE )
 GAME( 1982, joust,    0,        williams, joust,    joust,    ROT0,   "Williams", "Joust (Green label)", GAME_SUPPORTS_SAVE )
 GAME( 1982, joustr,   joust,    williams, joust,    joust,    ROT0,   "Williams", "Joust (Red label)", GAME_SUPPORTS_SAVE )
 GAME( 1982, jousty,   joust,    williams, joust,    joust,    ROT0,   "Williams", "Joust (Yellow label)", GAME_SUPPORTS_SAVE )

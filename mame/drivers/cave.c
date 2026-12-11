@@ -4626,7 +4626,7 @@ GAME( 1995, metmqstr, 0,        metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto
 GAME( 1995, nmaster,  metmqstr, metmqstr, metmqstr, metmqstr, ROT0,   "Banpresto / Pandorabox",                 "Oni - The Ninja Master (Japan)"          , 0 )
 GAME( 1995, plegends, 0,        pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gogetsuji Legends (US, Ver. 95.06.20)"            , 0 ) /* 95.06.20 */
 GAME( 1995, plegendsj, plegends, pwrinst2, metmqstr, pwrins2j, ROT0,   "Atlus",                           "Gouketsuji Gaiden - Saikyou Densetsu (Japan, Ver. 95.06.20)", 0 ) /* 95.06.20 */
-GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22B, Europe)"  , 0 ) /* region in eeprom */
+GAME( 1995, sailormn, 0,        sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Bishoujo Senshi Sailor Moon (Version 95/03/22B, Japan)"   , 0 ) /* region in eeprom */
 GAME( 1995, sailormnne, sailormn, sailormn, sailormn, sailormn, ROT0,   "Gazelle (Banpresto license)",                            "Pretty Soldier Sailor Moon (Version 95/03/22, Europe)"   , 0 ) /* region in eeprom */
 GAME( 1996, agallet,  0,        sailormn, sailormn, agallet,  ROT270, "Gazelle (Banpresto license)",                  "Air Gallet (Europe)"                              , 0 ) /* board was taiwan, region in eeprom */
 GAME( 1996, hotdogst, 0,        hotdogst, cave,     hotdogst, ROT90,  "Marble (Ace International license)",                               "Hotdog Storm (Korea)"                            , 0 )

@@ -1550,7 +1550,7 @@ GAME( 1987, hotsmash,  0,        hotsmash,  hotsmash,  hotsmash, ROT90, "Kaneko 
 GAME( 1987, sqix,      0,        sqix,      superqix,  sqix,     ROT90, "Kaneko / Taito", "Super Qix (World/Japan, V1.2)", 0 )
 GAME( 1987, sqixr1,    sqix,     sqix,      superqix,  sqix,     ROT90, "Kaneko / Taito", "Super Qix (World/Japan, V1.1)", 0 )
 GAME( 1987, sqixr0,    sqix,     sqix,      superqix,  sqixr0,   ROT90, "Kaneko / Taito", "Super Qix (World/Japan, V1.0)", 0 )
-GAME( 1987, sqixu,     sqix,     sqix,      superqix,  sqix,     ROT90, "Kaneko / Taito (Romstar License)", "Super Qix (US)", 0 )
+GAME( 1987, sqixu,     sqix,     sqix,      superqix,  sqix,     ROT90, "Kaneko / Taito (Romstar license)", "Super Qix (US)", 0 )
 GAME( 1987, sqixb1,    sqix,     sqixb1,    superqix,  sqixr0,   ROT90, "bootleg", "Super Qix (bootleg of V1.0, 8031 MCU)", 0 )
 GAME( 1987, sqixb2,    sqix,     sqixbl,    superqix,  sqix,     ROT90, "bootleg", "Super Qix (bootleg, No MCU)", 0 )
 GAME( 1994, perestro,  0,        sqixbl,    superqix,  perestro, ROT90, "Promat", "Perestroika Girls", 0 )

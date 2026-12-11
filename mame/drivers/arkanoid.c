@@ -873,10 +873,10 @@ static DRIVER_INIT( tetrsark )
 
 /* In MAME 0.287. */
 
-GAME( 1986, arkanoid, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito Corporation Japan", "Arkanoid (World, older)", GAME_SUPPORTS_SAVE )
-GAME( 1986, arkanoidu, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America Corporation (Romstar license)", "Arkanoid (US, newer)", GAME_SUPPORTS_SAVE )
-GAME( 1986, arkanoiduo, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America Corporation (Romstar license)", "Arkanoid (US, older)", GAME_SUPPORTS_SAVE )
-GAME( 1986, arkanoidja, arkanoid, arkanoid, arknoidj, 0,       ROT90, "Taito Corporation", "Arkanoid (Japan, newer w/level select)", GAME_SUPPORTS_SAVE )
+GAME( 1986, arkanoid, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito", "Arkanoid (World, older)", GAME_SUPPORTS_SAVE )
+GAME( 1986, arkanoidu, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America (Romstar license)", "Arkanoid (US, newer)", GAME_SUPPORTS_SAVE )
+GAME( 1986, arkanoiduo, arkanoid, arkanoid, arkanoid, 0,       ROT90, "Taito America (Romstar license)", "Arkanoid (US, older)", GAME_SUPPORTS_SAVE )
+GAME( 1986, arkanoidja, arkanoid, arkanoid, arknoidj, 0,       ROT90, "Taito", "Arkanoid (Japan, newer w/level select)", GAME_SUPPORTS_SAVE )
 GAME( 1986, arkanoidjbl,   arkanoid, arkanoid, arknoidj, 0,       ROT90, "bootleg", "Arkanoid (bootleg with MCU, set 1)", GAME_NOT_WORKING )
 GAME( 1986, arkgcbl,   arkanoid, bootleg,  arknoidj, paddle2, ROT90, "bootleg", "Arkanoid (bootleg on Block hardware, set 1)", GAME_NOT_WORKING )
 GAME( 1986, arkangc,  arkanoid, bootleg,  arknoidj, 0,       ROT90, "bootleg (Game Corporation)", "Arkanoid (Game Corporation bootleg, set 1)", GAME_SUPPORTS_SAVE )
@@ -884,7 +884,7 @@ GAME( 1986, arkbloc2, arkanoid, bootleg,  arknoidj, 0,       ROT90, "bootleg (Ga
 GAME( 1986, arkblock, arkanoid, bootleg,  arknoidj, 0,       ROT90, "bootleg (Game Corporation)", "Block (Game Corporation bootleg, set 1)", GAME_SUPPORTS_SAVE )
 GAME( 1988, paddle2,  arkanoid, bootleg,  arknoidj, paddle2, ROT90, "bootleg", "Paddle 2 (bootleg on Block hardware)", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE )
 GAME( 1986, arktayt2, arkanoid, bootleg,  arkatayt, 0,       ROT90, "bootleg (Tayto)", "Arkanoid (Tayto bootleg, harder)", GAME_SUPPORTS_SAVE )
-GAME( 1987, arkatour, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito America Corporation (Romstar license)", "Tournament Arkanoid (US, older)", GAME_SUPPORTS_SAVE )
+GAME( 1987, arkatour, 0,        arkanoid, arkanoid, 0,       ROT90, "Taito America (Romstar license)", "Tournament Arkanoid (US, older)", GAME_SUPPORTS_SAVE )
 GAME( 19??, tetrsark, 0,        bootleg,  tetrsark, tetrsark,ROT0,  "D.R. Korea", "Tetris (D.R. Korea, set 1, encrypted)", GAME_SUPPORTS_SAVE )
 GAME( 2023, cruisin5, 0,        cruisin5,  cruisin5, 0,       ROT90, "Abyss", "Cruisin 5: Cruise Back", GAME_SUPPORTS_SAVE )
 GAME( 1993, brixian,  0,        brixian,  brixian,  brixian, ROT0, "Cheil Computer System", "Brixian", GAME_SUPPORTS_SAVE )

@@ -381,5 +381,5 @@ ROM_START( imolagpo )
 	ROM_LOAD( "xe.bin",   0x3c00, 0x0400, CRC(e0e81120) SHA1(14a77dfd069be342df4dbb1b747443c6d121d3fe) )
 ROM_END
 
-GAME(1983?, imolagp,  0,       imolagp, imolagp,  0, ROT90, "RB Bologna", "Imola Grand Prix (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
-GAME(1983?, imolagpo, imolagp, imolagp, imolagpo, 0, ROT90, "RB Bologna", "Imola Grand Prix (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1983?, imolagp,  0,       imolagp, imolagp,  0, ROT90, "Roberto Bacchilega Bologna", "Imola Grand Prix (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1983?, imolagpo, imolagp, imolagp, imolagpo, 0, ROT90, "Roberto Bacchilega Bologna", "Imola Grand Prix (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)

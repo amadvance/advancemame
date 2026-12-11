@@ -731,5 +731,5 @@ ROM_START( fspiderb )
 ROM_END
 
 
-GAME( 1981, fspiderb, 0, fspider,  fspider,  0, ROT90, "Taito Corporation", "Frog & Spiders (bootleg?)", 0 ) /* comes from a Fawaz Group bootleg board */
-GAME( 1982, jollyjgr, 0, jollyjgr, jollyjgr, 0, ROT90, "Taito Corporation", "Jolly Jogger", 0 )
+GAME( 1981, fspiderb, 0, fspider,  fspider,  0, ROT90, "Taito", "Frog & Spiders (bootleg?)", 0 ) /* comes from a Fawaz Group bootleg board */
+GAME( 1982, jollyjgr, 0, jollyjgr, jollyjgr, 0, ROT90, "Taito", "Jolly Jogger", 0 )

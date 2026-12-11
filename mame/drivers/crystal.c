@@ -1030,4 +1030,4 @@ GAME( 2001, crysbios,		   0,  crystal, crystal,        0, ROT0, "BrezzaSoft", "C
 GAME( 2001, crysking,	crysbios,  crystal, crystal, crysking, ROT0, "BrezzaSoft", "The Crystal of Kings", 0 )
 GAME( 2001, evosocc,   crysbios,  crystal, crystal,  evosocc, ROT0, "Evoga / BrezzaSoft", "Evolution Soccer", 0 )
 GAME( 2002, urachamu, crysbios, crystal_640, urachamu, 0, ROT0, "GamToU", "Urachacha Mudaeri (Korea)", 0 )
-GAME( 2003, topbladv, crysbios, crystal_360, topbladv, topbladv, ROT0, "SonoKong / Expotato", "Top Blade V", 0 )
+GAME( 2003, topbladv, crysbios, crystal_360, topbladv, topbladv, ROT0, "Sonokong / Expotato", "Top Blade V", 0 )

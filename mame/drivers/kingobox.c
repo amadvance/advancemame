@@ -884,8 +884,8 @@ static DRIVER_INIT( ringkinw )
 
 
 
-GAME( 1985, kingofb,  0,       kingofb,  kingofb,  0,        ROT90, "Woodplace Inc.", "King of Boxer (World)", 0 )
-GAME( 1985, ringking, kingofb, ringking, ringking, 0,        ROT90, "Woodplace Inc. (Data East USA license)", "Ring King (US set 1)", 0 )
-GAME( 1985, ringking2, kingofb, ringking, ringking, 0,        ROT90, "Woodplace Inc. (Data East USA license)", "Ring King (US set 2)", 0 )
-GAME( 1985, ringking3, kingofb, kingofb,  kingofb,  ringkin3, ROT90, "Woodplace Inc. (Data East USA license)", "Ring King (US set 3)", 0 )
-GAME( 1985, ringkingw, kingofb, kingofb,  kingofb,  ringkinw, ROT90, "Woodplace Inc.", "Ring King (US, Woodplace Inc.)", 0 )
+GAME( 1985, kingofb,  0,       kingofb,  kingofb,  0,        ROT90, "Wood Place", "King of Boxer (World)", 0 )
+GAME( 1985, ringking, kingofb, ringking, ringking, 0,        ROT90, "Wood Place (Data East USA license)", "Ring King (US set 1)", 0 )
+GAME( 1985, ringking2, kingofb, ringking, ringking, 0,        ROT90, "Wood Place (Data East USA license)", "Ring King (US set 2)", 0 )
+GAME( 1985, ringking3, kingofb, kingofb,  kingofb,  ringkin3, ROT90, "Wood Place (Data East USA license)", "Ring King (US set 3)", 0 )
+GAME( 1985, ringkingw, kingofb, kingofb,  kingofb,  ringkinw, ROT90, "Wood Place", "Ring King (US, Wood Place)", 0 )

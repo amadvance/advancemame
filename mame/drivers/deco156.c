@@ -702,7 +702,7 @@ static DRIVER_INIT( wcvol95 )
 }
 
 
-GAME( 1993, hvysmsh,  0,        hvysmsh,       hvysmsh,  hvysmsh,  ROT0, "Data East Corporation", "Heavy Smash (Europe version -2)", 0)
-GAME( 1993, hvysmshj, hvysmsh,  hvysmsh,       hvysmsh,  hvysmsh,  ROT0, "Data East Corporation", "Heavy Smash (Japan version -2)", 0)
-GAME( 1995, wcvol95,  0,        wcvol95,       wcvol95,  wcvol95,  ROT0, "Data East Corporation", "World Cup Volley '95 (Asia v1.0)",0 )
-GAME( 1995, wcvol95j, wcvol95,  wcvol95,       wcvol95,  wcvol95,  ROT0, "Data East Corporation", "World Cup Volley '95 (Japan v1.0)",0 )
+GAME( 1993, hvysmsh,  0,        hvysmsh,       hvysmsh,  hvysmsh,  ROT0, "Data East Corporation", "Heavy Smash (Europe version -2, 1993/06/30)", 0)
+GAME( 1993, hvysmshj, hvysmsh,  hvysmsh,       hvysmsh,  hvysmsh,  ROT0, "Data East Corporation", "Heavy Smash (Japan version -2, 1993/06/30)", 0)
+GAME( 1995, wcvol95,  0,        wcvol95,       wcvol95,  wcvol95,  ROT0, "Data East Corporation", "World Cup Volleyball '95 (Asia Ver. 1.0)",0 )
+GAME( 1995, wcvol95j, wcvol95,  wcvol95,       wcvol95,  wcvol95,  ROT0, "Data East Corporation", "World Cup Volleyball '95 (Japan Ver. 1.0)",0 )

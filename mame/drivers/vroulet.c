@@ -313,4 +313,4 @@ ROM_END
 
 /* Game Driver */
 
-GAMEO( 1989, vroulet, 0, 0, vroulet, vroulet, 0, ROT90, "World Game", "Vegas Roulette", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS ) /* the MAME parent rusroul is not supported */
+GAMEO( 1989, vroulet, 0, 0, vroulet, vroulet, 0, ROT90, "bootleg (World Game)", "Vegas Roulette (bootleg, new revision)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS ) /* the MAME parent rusroul is not supported */

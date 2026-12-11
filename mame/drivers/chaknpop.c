@@ -349,4 +349,4 @@ ROM_END
 
 
 /* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT  MONITOR  COMPANY              FULLNAME ) */
-GAME( 1983, chaknpop, 0,        chaknpop, chaknpop, 0,    ROT0,  "Taito Corporation", "Chack'n Pop", 0)
+GAME( 1983, chaknpop, 0,        chaknpop, chaknpop, 0,    ROT0,  "Taito", "Chack'n Pop", 0)

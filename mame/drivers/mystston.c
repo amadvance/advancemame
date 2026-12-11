@@ -335,5 +335,5 @@ ROM_START( myststono )
 ROM_END
 
 
-GAME( 1984, mystston, 0,        mystston, mystston, 0, ROT270, "Technos Japan", "Mysterious Stones - Dr. John's Adventure", 0 )
-GAME( 1984, myststono, mystston, mystston, mystston, 0, ROT270, "Technos Japan", "Mysterious Stones - Dr. Kick in Adventure", 0 )
+GAME( 1984, mystston, 0,        mystston, mystston, 0, ROT270, "Technos Japan", "Mysterious Stones: Dr. John's Adventure", 0 )
+GAME( 1984, myststono, mystston, mystston, mystston, 0, ROT270, "Technos Japan", "Mysterious Stones: Dr. Kick in Adventure", 0 )

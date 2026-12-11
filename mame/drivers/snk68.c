@@ -1184,5 +1184,5 @@ GAME( 1989, streetsm1, streetsm, searchar, streetsm, 0,        ROT0,  "SNK", "St
 GAME( 1989, streetsmw, streetsm, searchar, streetsj, 0,        ROT0,  "SNK", "Street Smart (World version 1)", 0 )
 GAME( 1989, streetsmj, streetsm, searchar, streetsj, 0,        ROT0,  "SNK", "Street Smart (Japan version 1)", 0 )
 GAME( 1989, ikari3,   0,        ikari3,   ikari3,   searchar, ROT0,  "SNK", "Ikari III - The Rescue (World version 1, 8-Way Joystick)", 0 )
-GAME( 1989, ikari3u,  ikari3,   ikari3,   ikari3,   searchar, ROT0,  "SNK", "Ikari III - The Rescue (US, Rotary Joystick)", 0 )
+GAME( 1989, ikari3u,  ikari3,   ikari3,   ikari3,   searchar, ROT0,  "SNK", "Ikari III - The Rescue (US, Rotary Joystick, set 1)", 0 )
 

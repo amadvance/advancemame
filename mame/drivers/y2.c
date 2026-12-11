@@ -1366,6 +1366,6 @@ ROM_END
 
 
 BIOS(2009, systemy2, 0, system_board_y2, system_board_y2, 0, ROT0, "SI Electronics", "System Board Y2", 0)
-GAME(2009, kof2002um, systemy2, system_board_y2, system_board_y2, kof2002um, ROT0, "SNK Playmore / New Channel", "The King of Fighters - Fuchou Zhi Lu/Road to Revenge / The King of Fighters 2002 Unlimited Match (China)", GAME_IMPERFECT_SOUND)
-GAME(2009, kof2002umj, kof2002um, system_board_y2, system_board_y2, kof2002umj, ROT0, "SNK Playmore", "The King of Fighters 2002 Unlimited Match (Japan)", GAME_IMPERFECT_SOUND)
+GAME(2009, kof2002um, systemy2, system_board_y2, system_board_y2, kof2002um, ROT0, "SNK Playmore / New Channel", "The King of Fighters - Fuchou Zhi Lu (Chinese/English)", GAME_IMPERFECT_SOUND)
+GAME(2009, kof2002umj, kof2002um, system_board_y2, system_board_y2, kof2002umj, ROT0, "SNK Playmore", "The King of Fighters 2002 - Unlimited Match (Japanese/English)", GAME_IMPERFECT_SOUND)
 GAME(2009, higurashi, systemy2, system_board_y2, system_board_y2, higurashi, ROT0, "AQ Interactive", "Higurashi no Naku Koro ni Jong (Japan)", GAME_IMPERFECT_SOUND)

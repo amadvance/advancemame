@@ -2176,6 +2176,6 @@ static DRIVER_INIT( halleys )
 
 
 GAME( 1984, benberob, 0,       benberob, benberob, benberob, ROT0, "Taito", "Ben Bero Beh (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS )
-GAME( 1986, halleysc,   0,        halleys, halleys, halleys,  ROT90, "Taito America Corporation (Coin-It license)", "Halley's Comet (US)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )
-GAME( 1986, halleyscja, halleysc, halleys, halleys, halleys,  ROT90, "Taito Corporation", "Halley's Comet (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )
-GAME( 1986, halleyscj,  halleysc, halleys, halleys, halleys,  ROT90, "Taito Corporation", "Halley's Comet (Japan, rev 1)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )
+GAME( 1986, halleysc,   0,        halleys, halleys, halleys,  ROT90, "Taito America (Coin-It license)", "Halley's Comet (US)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )
+GAME( 1986, halleyscja, halleysc, halleys, halleys, halleys,  ROT90, "Taito", "Halley's Comet (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )
+GAME( 1986, halleyscj,  halleysc, halleys, halleys, halleys,  ROT90, "Taito", "Halley's Comet (Japan, rev 1)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL )

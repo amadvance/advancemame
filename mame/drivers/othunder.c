@@ -880,8 +880,8 @@ ROM_END
 
 
 
-GAME( 1988, othunder, 0,        othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito Corporation Japan", "Operation Thunderbolt (World, rev 1)", 0 )
-GAME( 1988, othundero, othunder, othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito Corporation Japan", "Operation Thunderbolt (World)", 0 )
-GAME( 1988, othunderu, othunder, othunder, othundu,  0, ORIENTATION_FLIP_X, "Taito America Corporation", "Operation Thunderbolt (US, rev 1)", 0 )
-GAME( 1988, othunderua, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito America Corporation", "Operation Thunderbolt (US)", 0 )
-GAME( 1988, othunderj, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito Corporation", "Operation Thunderbolt (Japan)", 0 )
+GAME( 1988, othunder, 0,        othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (World, rev 1)", 0 )
+GAME( 1988, othundero, othunder, othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (World)", 0 )
+GAME( 1988, othunderu, othunder, othunder, othundu,  0, ORIENTATION_FLIP_X, "Taito America", "Operation Thunderbolt (US, rev 1)", 0 )
+GAME( 1988, othunderua, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito America", "Operation Thunderbolt (US)", 0 )
+GAME( 1988, othunderj, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (Japan)", 0 )

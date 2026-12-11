@@ -2679,9 +2679,9 @@ static DRIVER_INIT( gprider )
 
 
 
-GAME( 1987, aburner2, 0,        xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II", 0 )
-GAME( 1987, aburner2g,aburner2, xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II (German)", 0 )
-GAME( 1987, aburner,  0,        xboard,  aburner,  aburner2,       ROT0, "Sega", "After Burner", 0 )
+GAME( 1987, aburner2, 0,        xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II (VER 2.00, deluxe/upright)", 0 )
+GAME( 1987, aburner2g,aburner2, xboard,  aburner2, aburner2,       ROT0, "Sega", "After Burner II (German, VER 2.01, deluxe/upright)", 0 )
+GAME( 1987, aburner,  0,        xboard,  aburner,  aburner2,       ROT0, "Sega", "After Burner (VER 1.32, deluxe/upright)", 0 )
 GAME( 1987, thndrbld, 0,        xboard,  thndrbld, generic_xboard, ROT0, "Sega", "Thunder Blade (upright) (FD1094 317-0056)", 0 )
 GAME( 1987, thndrbld1,thndrbld, xboard,  thndrbld, generic_xboard, ROT0, "Sega", "Thunder Blade (deluxe/standing) (unprotected)", 0 )
 GAME( 1989, lastsurv, 0,        lastsurv, lastsurv, lastsurv,       ROT0, "Sega", "Last Survivor (Japan) (FD1094 317-0083)", 0 )

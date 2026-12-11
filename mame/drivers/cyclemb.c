@@ -917,5 +917,5 @@ static DRIVER_INIT( skydest )
 	use_dial = 0;
 }
 
-GAME( 1984, cyclemb, 0, cyclemb, cyclemb, cyclemb, ROT0, "Taito Corporation", "Cycle Maabou (Japan)", 0 )
-GAME( 1985, skydest, 0, skydest, skydest, skydest, ROT0, "Taito Corporation", "Sky Destroyer (Japan)", 0 )
+GAME( 1984, cyclemb, 0, cyclemb, cyclemb, cyclemb, ROT0, "Taito", "Cycle Maabou (Japan)", 0 )
+GAME( 1985, skydest, 0, skydest, skydest, skydest, ROT0, "Taito", "Sky Destroyer (Japan)", 0 )

@@ -7248,7 +7248,7 @@ GAME( 1996, stcc,       0,        model2c_dsbz80, indy500,  stcc,      ROT0, "Se
 GAME( 1996, stccb,      stcc,     model2c_dsbz80, indy500,  stcc,      ROT0, "Sega",   "Sega Touring Car Championship (Revision B)", 0 )
 GAME( 1996, stcca,      stcc,     model2c_dsbz80, indy500,  stcc,      ROT0, "Sega",   "Sega Touring Car Championship (Revision A)", 0 )
 GAME( 1996, stcco,      stcc,     model2c_dsbz80, indy500,  stcc,      ROT0, "Sega",   "Sega Touring Car Championship", 0 )
-GAME( 1996, waverunr,   0,        model2c, waverunr, waverunr,  ROT0, "Sega",   "Wave Runner (Japan, Revision A)", 0 )
+GAME( 1996, waverunr,   0,        model2c, waverunr, waverunr,  ROT0, "Sega",   "Wave Runner (Revision A)", 0 )
 GAME( 1996, skisuprg,   0,        model2c, skisuprg, skisuprg,  ROT0, "Sega",   "Sega Ski Super G", 0 )
 GAME( 1997, bel,        0,        model2c, bel,      bel,       ROT0, "Sega / EPL Productions", "Behind Enemy Lines", 0 )
 GAME( 1997, hotd,       0,        model2c, vcop2,    hotd,      ROT0, "Sega",   "The House of the Dead (Revision A)", 0 )

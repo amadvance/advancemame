@@ -2928,9 +2928,9 @@ GAMEB(1999, nbanfl,   0,        nbanfl, vegasban, sportstation, nbanfl,   ROT0, 
 GAME( 2000, nbagold,  0,        nbagold,  sportstation, nbagold,  ROT0, "Midway Games", "SportStation: NBA Showtime NBA on NBC Gold Edition (ver 3.0, Feb 18 2000) / NFL Blitz 2000 Gold Edition", 0 )
 
 /* Durango + Denver SIO + Voodoo 3 */
-GAME( 1999, sf2049,   0,        denver,   sf2049,   sf2049,   ROT0, "Atari Games",  "San Francisco Rush 2049", 0 )
-GAMEO( 2003, sf2049se, sf2049, 0,        denver,   sf2049se, sf2049se, ROT0, "Atari Games",  "San Francisco Rush 2049: Special Edition", 0 ) /* Enhanced Special Edition of San Francisco Rush 2049 */
-GAMEO( 2000, sf2049te, sf2049, 0,   denver,   sf2049te, sf2049te, ROT0, "Atari Games",  "San Francisco Rush 2049: Tournament Edition", GAME_NO_SOUND | GAME_NOT_WORKING ) /* grouped with sf2049, the Tournament Edition of the same game */
+GAME( 1999, sf2049,   0,        denver,   sf2049,   sf2049,   ROT0, "Atari Games",  "San Francisco Rush 2049 (Version 1.04, EPROM 1.02 Jul 9 1999, GUTS 1.03 Sep 3 1999, GAME Sep 8 1999)", 0 )
+GAMEO( 2003, sf2049se, sf2049, 0,        denver,   sf2049se, sf2049se, ROT0, "Atari Games",  "San Francisco Rush 2049: Special Edition (Version 1.00, GUTS 1.61 Sep 16 2003, GAME Sep 16 2003)", 0 ) /* Enhanced Special Edition of San Francisco Rush 2049 */
+GAMEO( 2000, sf2049te, sf2049, 0,   denver,   sf2049te, sf2049te, ROT0, "Atari Games",  "San Francisco Rush 2049: Tournament Edition (VERS 0.34 Sep 26 2000, EPROM 0.56 Apr 17 2000)", GAME_NO_SOUND | GAME_NOT_WORKING ) /* grouped with sf2049, the Tournament Edition of the same game */
 
 /* Durango + Vegas SIO + Voodoo 3 */
 GAME( 2000, cartfury, 0,        vegasv3,  cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", 0 )

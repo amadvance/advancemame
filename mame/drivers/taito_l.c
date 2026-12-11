@@ -2964,33 +2964,33 @@ static DRIVER_INIT( evilston )
 
 /* In MAME 0.287. */
 
-GAME( 1988, raimais,  0,        raimais,  raimais,  0,        ROT0,   "Taito Corporation Japan", "Raimais (World, rev 1)", 0 )
-GAME( 1988, raimaisj, raimais,  raimais,  raimaisj, 0,        ROT0,   "Taito Corporation", "Raimais (Japan, rev 1)", 0 )
-GAME( 1988, fhawk,    0,        fhawk,    fhawk,    0,        ROT270, "Taito Corporation Japan", "Fighting Hawk (World)", 0 )
-GAME( 1988, fhawkj,   fhawk,    fhawk,    fhawkj,   0,        ROT270, "Taito Corporation", "Fighting Hawk (Japan)", 0 )
-GAME( 1989, champwr,  0,        champwr,  champwr,  0,        ROT0,   "Taito Corporation Japan", "Champion Wrestler (World)", GAME_IMPERFECT_SOUND )
-GAME( 1989, champwru, champwr,  champwr,  champwru, 0,        ROT0,   "Taito America Corporation", "Champion Wrestler (US)", GAME_IMPERFECT_SOUND )
-GAME( 1989, champwrj, champwr,  champwr,  champwrj, 0,        ROT0,   "Taito Corporation", "Champion Wrestler (Japan)", GAME_IMPERFECT_SOUND )
-GAME( 1988, kurikint, 0,        kurikint, kurikint, 0,        ROT0,   "Taito Corporation Japan", "Kuri Kinton (World)", 0 )
-GAME( 1988, kurikintu, kurikint, kurikint, kurikinj, 0,        ROT0,   "Taito America Corporation", "Kuri Kinton (US)", 0 )
-GAME( 1988, kurikintj, kurikint, kurikint, kurikinj, 0,        ROT0,   "Taito Corporation", "Kuri Kinton (Japan)", 0 )
-GAME( 1988, kurikinta, kurikint, kurikina, kurikina, 0,        ROT0,   "Taito Corporation Japan", "Kuri Kinton (World, prototype)", 0 )
-GAME( 1989, plotting, 0,        plotting, plotting, 0,        ROT0,   "Taito Corporation Japan", "Plotting (World set 1)", 0 )
-GAME( 1989, plottinga, plotting, plotting, plotting, plotting, ROT0,   "Taito Corporation Japan", "Plotting (World set 2, protected)", 0 )
-GAME( 1989, plottingu, plotting, plotting, plotting, 0,        ROT0,   "Taito America Corporation", "Plotting (US)", 0 )
-GAME( 1989, puzznic,  0,        puzznic,  puzznic,  0,        ROT0,   "Taito Corporation Japan", "Puzznic (World)", 0 )
-GAME( 1989, puzznicj, puzznic,  puzznic,  puzznic,  0,        ROT0,   "Taito Corporation", "Puzznic (Japan)", 0 )
-GAME( 1990, horshoes, 0,        horshoes, horshoes, 0,        ROT270, "Taito America Corporation", "American Horseshoes (US)", 0 )
-GAME( 1990, palamed,  0,        palamed,  palamed,  0,        ROT0,   "Hot-B Co., Ltd.", "Palamedes (US)", 0 )
-GAME( 1990, palamedj, palamed,  palamed,  palamed,  0,        ROT0,   "Taito Corporation", "Palamedes (Japan)", 0 )
-GAME( 1993, cachat,   0,        cachat,   cachat,   0,        ROT0,   "Taito Corporation", "Cachat (Japan)", 0 )
+GAME( 1988, raimais,  0,        raimais,  raimais,  0,        ROT0,   "Taito", "Raimais (World, rev 1)", 0 )
+GAME( 1988, raimaisj, raimais,  raimais,  raimaisj, 0,        ROT0,   "Taito", "Raimais (Japan, rev 1)", 0 )
+GAME( 1988, fhawk,    0,        fhawk,    fhawk,    0,        ROT270, "Taito", "Fighting Hawk (World)", 0 )
+GAME( 1988, fhawkj,   fhawk,    fhawk,    fhawkj,   0,        ROT270, "Taito", "Fighting Hawk (Japan)", 0 )
+GAME( 1989, champwr,  0,        champwr,  champwr,  0,        ROT0,   "Taito", "Champion Wrestler (World)", GAME_IMPERFECT_SOUND )
+GAME( 1989, champwru, champwr,  champwr,  champwru, 0,        ROT0,   "Taito America", "Champion Wrestler (US)", GAME_IMPERFECT_SOUND )
+GAME( 1989, champwrj, champwr,  champwr,  champwrj, 0,        ROT0,   "Taito", "Champion Wrestler (Japan)", GAME_IMPERFECT_SOUND )
+GAME( 1988, kurikint, 0,        kurikint, kurikint, 0,        ROT0,   "Taito", "Kuri Kinton (World)", 0 )
+GAME( 1988, kurikintu, kurikint, kurikint, kurikinj, 0,        ROT0,   "Taito America", "Kuri Kinton (US)", 0 )
+GAME( 1988, kurikintj, kurikint, kurikint, kurikinj, 0,        ROT0,   "Taito", "Kuri Kinton (Japan)", 0 )
+GAME( 1988, kurikinta, kurikint, kurikina, kurikina, 0,        ROT0,   "Taito", "Kuri Kinton (World, prototype)", 0 )
+GAME( 1989, plotting, 0,        plotting, plotting, 0,        ROT0,   "Taito", "Plotting (World set 1)", 0 )
+GAME( 1989, plottinga, plotting, plotting, plotting, plotting, ROT0,   "Taito", "Plotting (World set 2, protected)", 0 )
+GAME( 1989, plottingu, plotting, plotting, plotting, 0,        ROT0,   "Taito America", "Plotting (US)", 0 )
+GAME( 1989, puzznic,  0,        puzznic,  puzznic,  0,        ROT0,   "Taito", "Puzznic (World)", 0 )
+GAME( 1989, puzznicj, puzznic,  puzznic,  puzznic,  0,        ROT0,   "Taito / Animation 20", "Puzznic (Japan)", 0 )
+GAME( 1990, horshoes, 0,        horshoes, horshoes, 0,        ROT270, "Taito America", "American Horseshoes (US)", 0 )
+GAME( 1990, palamed,  0,        palamed,  palamed,  0,        ROT0,   "Hot-B Co.", "Palamedes (US)", 0 )
+GAME( 1990, palamedj, palamed,  palamed,  palamed,  0,        ROT0,   "Taito", "Palamedes (Japan)", 0 )
+GAME( 1993, cachat,   0,        cachat,   cachat,   0,        ROT0,   "Taito", "Cachat (Japan)", 0 )
 GAME( 1993, tubeit,   cachat,   cachat,   tubeit,   0,        ROT0,   "bootleg", "Tube-It", 0 )  /* No (c) message */
-GAME( 199?, cubybop,  0,        cachat,   cubybop,  0,        ROT0,   "Hot-B Co., Ltd.", "Cuby Bop (location test)", 0 ) /* No (c) message */
+GAME( 199?, cubybop,  0,        cachat,   cubybop,  0,        ROT0,   "Hot-B Co.", "Cuby Bop (Japan, location test)", 0 ) /* No (c) message */
 
-GAME( 1992, plgirls,  0,        cachat,   plgirls,  0,        ROT270, "Hot-B Co., Ltd.", "Play Girls", 0 )
-GAME( 1993, plgirls2, 0,        cachat,   plgirls2, 0,        ROT270, "Hot-B Co., Ltd.", "Play Girls 2", 0 )
+GAME( 1992, plgirls,  0,        cachat,   plgirls,  0,        ROT270, "Hot-B Co.", "Play Girls", 0 )
+GAME( 1993, plgirls2, 0,        cachat,   plgirls2, 0,        ROT270, "Hot-B Co.", "Play Girls 2 (Europe)", 0 )
 
-GAME( 1990, evilston, 0,        evilston, evilston, evilston, ROT270, "Spacy Industrial, Ltd.", "Evil Stone", 0 )
+GAME( 1990, evilston, 0,        evilston, evilston, evilston, ROT270, "Spacy Industrial", "Evil Stone", 0 )
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 

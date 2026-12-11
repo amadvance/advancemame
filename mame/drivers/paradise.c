@@ -1058,7 +1058,7 @@ DRIVER_INIT (torus)
 
 
 GAME( 1994, paradise, 0,       paradise, paradise, paradise, ROT90, "Yun Sung", "Paradise (set 1)", 0 )
-GAME( 1994+, paradlx,  0,       paradise, paradise, paradise, ROT90, "Yun Sung", "Paradise Deluxe", GAME_IMPERFECT_GRAPHICS )
+GAME( 1994+, paradlx,  0,       paradise, paradise, paradise, ROT90, "Yun Sung", "Paradise Deluxe (set 1)", GAME_IMPERFECT_GRAPHICS )
 GAME( 199?,  para2dx,  0,       para2dx,  para2dx,  paradise, ROT90, "Yun Sung", "Paradise 2 Deluxe", GAME_IMPERFECT_GRAPHICS )
 GAME( 1996,  tgtbal96, 0,        tgtball,  tgtball,  tgtball,  ROT0,  "Yun Sung", "Target Ball '96", 0 )
 GAME( 1995,  tgtballn, tgtbal96, tgtball,  tgtball,  tgtball,  ROT0,  "Yun Sung", "Target Ball (with nudity)", 0 )

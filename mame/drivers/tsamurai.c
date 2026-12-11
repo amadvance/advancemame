@@ -1464,8 +1464,8 @@ GAME( 1985, ladymstra, ladymstr, tsamurai, ladymstr,  0,        ROT90, "Kaneko /
 GAME( 1985, nunchaku,  ladymstr, tsamurai, nunchaku,  0,        ROT90, "Kaneko / Taito", "Nunchackun", GAME_IMPERFECT_COLORS )
 GAME( 1985, yamagchi,  0,        tsamurai, yamagchi,  0,        ROT90, "Kaneko / Taito", "Go Go Mr. Yamaguchi / Yuke Yuke Yamaguchi-kun", GAME_IMPERFECT_COLORS )
 
-GAME( 1986, m660,      0,        m660,     m660,      0,        ROT90, "Wood Place Co. Ltd. (Taito America Corporation license)", "Mission 660 (US)", 0 )
-GAME( 1986, m660j,     m660,     m660,     m660,      0,        ROT90, "Wood Place Co. Ltd. (Taito Corporation license)", "Mission 660 (Japan)", 0 )
+GAME( 1986, m660,      0,        m660,     m660,      0,        ROT90, "Wood Place (Taito America license)", "Mission 660 (US)", 0 )
+GAME( 1986, m660j,     m660,     m660,     m660,      0,        ROT90, "Wood Place (Taito license)", "Mission 660 (Japan)", 0 )
 GAME( 1986, m660b,     m660,     m660,     m660,      0,        ROT90, "bootleg", "Mission 660 (bootleg)", 0 )
-GAME( 1986, alphaxz,   0,        m660,     m660,      0,        ROT90, "Ed Co., Ltd. (Wood Place Co., Ltd. license)", "The Alphax Z (Japan)", 0 )
-GAME( 1986, the26thz,  alphaxz,  m660,     m660,      the26thz, ROT90, "Ed Co., Ltd. (Taito license)", "The 26th Z (Japan, location test)", 0 )
+GAME( 1986, alphaxz,   0,        m660,     m660,      0,        ROT90, "Ed Co. (Wood Place license)", "The Alphax Z (Japan)", 0 )
+GAME( 1986, the26thz,  alphaxz,  m660,     m660,      the26thz, ROT90, "Ed Co. (Taito license)", "The 26th Z (Japan, location test)", 0 )

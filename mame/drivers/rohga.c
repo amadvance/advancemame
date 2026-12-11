@@ -1912,5 +1912,5 @@ GAME( 1992, nitrobal, 0,       nitrobal, nitrobal, nitrobal, ROT270, "Data East 
 GAME( 1992, nitrobala,nitrobal,nitrobal, nitrobal, nitrobal, ROT270, "Data East Corporation", "Nitro Ball (World, set 2)", 0 )
 GAME( 1992, nitrobalb,nitrobal,nitrobal, nitrobal, nitrobal, ROT270, "Data East Corporation", "Nitro Ball (World, set 3)", 0 )
 GAME( 1992, gunball,  nitrobal,nitrobal, nitrobal, nitrobal, ROT270, "Data East Corporation", "Gun Ball (Japan)", 0 )
-GAME( 1992, hangzo,   0,       hangzo,   hangzo,   hangzo,   ROT0,   "Hot-B",                 "Hangzo (Japan, prototype)", 0 )
-GAME( 1993, schmeisr, 0,       schmeisr, schmeisr, schmeisr, ROT0,   "Hot-B",                 "Schmeiser Robo (Japan)", 0 )
+GAME( 1992, hangzo,   0,       hangzo,   hangzo,   hangzo,   ROT0,   "Hot-B Co.",             "Hangzo (Japan, prototype)", 0 )
+GAME( 1993, schmeisr, 0,       schmeisr, schmeisr, schmeisr, ROT0,   "Hot-B Co.",             "Schmeiser Robo (Japan)", 0 )

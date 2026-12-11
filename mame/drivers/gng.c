@@ -2245,7 +2245,7 @@ GAME( 1985, gng,	  0,   gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (Wor
 GAME( 1985, gngb,	  gng, gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (World? set 3)", 0 )
 GAME( 1985, gngc,	  gng, gng, gng,	  0,	   ROT0, "Capcom", "Ghosts'n Goblins (World? set 4)", 0 )
 GAME( 1985, gngt,	  gng, gng, gng,	  0,	   ROT0, "Capcom (Taito America license)", "Ghosts'n Goblins (US)", 0 )
-GAME( 1985, makaimur, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makaimura (Japan)", 0 )
+GAME( 1985, makaimur, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makaimura (Japan revision A?)", 0 )
 GAME( 1985, makaimurc, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makaimura (Japan revision C)", 0 )
 GAME( 1985, makaimurg, gng, gng, makaimur, 0,	   ROT0, "Capcom", "Makaimura (Japan revision G)", 0 )
 GAME( 1989, diamrun,  0,   gng, diamrun,  diamrun, ROT0, "KH Video", "Diamond Run", 0 )

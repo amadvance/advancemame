@@ -3115,5 +3115,5 @@ GAME( 1992, armchmp2, 0, armchmp2, armchmp2, 0,        ROT270, "Jaleco", "Arm Ch
 GAME( 1992, armchmp2o, armchmp2, armchmp2, armchmp2, 0,        ROT270, "Jaleco", "Arm Champs II (ver 1.7)",                 GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING ) /* motor test failing at boot */
 GAME( 1992, wildplt,  0, f1gpstr2, wildplt,  wildplt,  ROT0,   "Jaleco", "Wild Pilot",                    GAME_IMPERFECT_GRAPHICS )
 GAME( 1993, f1gpstr2, 0, f1gpstr2, f1gpstar, f1gpstar, ROT0,   "Jaleco", "F-1 Grand Prix Star II",        GAME_IMPERFECT_GRAPHICS )
-GAME( 1994, scudhamm, 0, scudhamm, scudhamm, 0,        ROT270, "Jaleco", "Scud Hammer (ver 1.4)",                   GAME_IMPERFECT_GRAPHICS )
-GAME( 1994, scudhamma, scudhamm, scudhamm, scudhamm, 0,        ROT270, "Jaleco", "Scud Hammer (older version?)",                   GAME_IMPERFECT_GRAPHICS )
+GAME( 1994, scudhamm, 0, scudhamm, scudhamm, 0,        ROT270, "Jaleco", "Scud Hammer (Japan, ver 1.4)",            GAME_IMPERFECT_GRAPHICS )
+GAME( 1994, scudhamma, scudhamm, scudhamm, scudhamm, 0,        ROT270, "Jaleco", "Scud Hammer (Japan, older version?)",            GAME_IMPERFECT_GRAPHICS )

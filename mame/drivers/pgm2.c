@@ -797,7 +797,7 @@ static MACHINE_DRIVER_START(pgm2_lores)
 	MDRV_VISIBLE_AREA(0,319,0,239)
 MACHINE_DRIVER_END
 GAME(2007, orleg2,   0, pgm2,        pgm2, orleg2,   ROT0,   "IGS", "Oriental Legend 2 (V104, Oversea)", 0)
-GAME(2008, kov2nl,   0, pgm2,        pgm2, kov2nl,   ROT0,   "IGS", "Knights of Valour 2 New Legend / Sanguo Zhan Ji 2 Guang Sao Yu Jun (V302, Oversea)", 0)
+GAME(2008, kov2nl,   0, pgm2,        pgm2, kov2nl,   ROT0,   "IGS", "Knights of Valour 2 New Legend / Sanguo Zhan Ji 2 Hengsao Qian Jun (V302, Oversea)", 0)
 GAME(2010, ddpdojt,  0, pgm2_ramrom, pgm2, ddpdojt,  ROT270, "IGS / Cave (Tong Li Animation license)", "DoDonPachi Dai-Ou-Jou Tamashii (V201, China)", 0)
 GAME(2011, kov3,     0, pgm2_hires,  pgm2, kov3,     ROT0,   "IGS (Huatong license)", "Knights of Valour 3 / Sanguo Zhan Ji 3 (V104, China, Hong Kong, Taiwan)", 0)
 GAME(2009, kof98umh, 0, pgm2_lores,  pgm2, kof98umh, ROT0,   "IGS / SNK Playmore / New Channel", "The King of Fighters '98: Ultimate Match HERO (China, V100, 09-08-23)", 0)

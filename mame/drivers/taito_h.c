@@ -777,7 +777,7 @@ ROM_END
 
 
 /* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT     MONITOR  COMPANY  FULLNAME */
-GAME( 1988, syvalion, 0,        syvalion, syvalion, 0,       ROT0,    "Taito Corporation", "Syvalion (Japan)", 0 )
-GAME( 1988, recordbr, 0,        recordbr, recordbr, 0,       ROT0,    "Taito Corporation Japan", "Recordbreaker (World)", 0 )
-GAME( 1990, dleague,  0,        dleague,  dleague,  0,       ROT0,    "Taito America Corporation", "Dynamite League (US)", 0 )
-GAME( 1990, dleaguej, dleague,  dleague,  dleague,  0,       ROT0,    "Taito Corporation", "Dynamite League (Japan)", 0 )
+GAME( 1988, syvalion, 0,        syvalion, syvalion, 0,       ROT0,    "Taito", "Syvalion (Japan)", 0 )
+GAME( 1988, recordbr, 0,        recordbr, recordbr, 0,       ROT0,    "Taito", "Recordbreaker (World)", 0 )
+GAME( 1990, dleague,  0,        dleague,  dleague,  0,       ROT0,    "Taito America", "Dynamite League (US)", 0 )
+GAME( 1990, dleaguej, dleague,  dleague,  dleague,  0,       ROT0,    "Taito", "Dynamite League (Japan)", 0 )

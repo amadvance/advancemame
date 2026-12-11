@@ -336,5 +336,5 @@ ROM_END
 
 
 
-GAME( 1985, yiear,  0,     yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version I)", 0 )
+GAME( 1985, yiear,  0,     yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version J)", 0 )
 GAME( 1985, yiearg, yiear, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version G)", 0 )

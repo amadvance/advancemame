@@ -743,10 +743,10 @@ DRIVER_INIT( lkageb )
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xf062, 0xf062, 0, 0, fake_mcu_w );
 }
 
-GAME( 1984, lkage,   0,     lkage,  lkage, 0,       ROT0, "Taito Corporation", "The Legend of Kage (rev 2)", 0 )
-GAME( 1984, lkagea,  lkage, lkage,  lkage, 0,       ROT0, "Taito Corporation", "The Legend of Kage (rev 1)", 0 )
+GAME( 1984, lkage,   0,     lkage,  lkage, 0,       ROT0, "Taito", "The Legend of Kage (rev 2)", 0 )
+GAME( 1984, lkagea,  lkage, lkage,  lkage, 0,       ROT0, "Taito", "The Legend of Kage (rev 1)", 0 )
 GAME( 1984, lkagebl1, lkage, lkageb, lkage, lkageb,  ROT0, "bootleg", "The Legend of Kage (bootleg set 1)", 0 )
 GAME( 1984, lkagebl2, lkage, lkageb, lkage, lkageb,  ROT0, "bootleg", "The Legend of Kage (bootleg set 2)", 0 )
 GAME( 1984, lkagebl3, lkage, lkageb, lkage, lkageb,  ROT0, "bootleg", "The Legend of Kage (bootleg set 3)", 0 )
 
-GAME( 1985, bygone, 0, bygone, bygone, 0, ROT0, "Taito Corporation", "Bygone (prototype)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )
+GAME( 1985, bygone, 0, bygone, bygone, 0, ROT0, "Taito", "Bygone (prototype)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS )

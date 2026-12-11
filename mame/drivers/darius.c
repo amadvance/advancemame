@@ -1163,7 +1163,7 @@ MACHINE_RESET( darius )
 }
 
 
-GAME( 1986, darius,   0,        darius,   darius,   darius,   ROT0, "Taito Corporation Japan", "Darius (World, rev 2)", 0 )
-GAME( 1986, dariusj,  darius,   darius,   dariusj,  darius,   ROT0, "Taito Corporation", "Darius (Japan, rev 1)", 0 )
-GAME( 1986, dariuso,  darius,   darius,   dariusj,  darius,   ROT0, "Taito Corporation", "Darius (Japan)", 0 )
-GAME( 1986, dariuse,  darius,   darius,   dariuse,  darius,   ROT0, "Taito Corporation", "Darius Extra Version (Japan)", 0 )
+GAME( 1986, darius,   0,        darius,   darius,   darius,   ROT0, "Taito", "Darius (World, rev 2)", 0 )
+GAME( 1986, dariusj,  darius,   darius,   dariusj,  darius,   ROT0, "Taito", "Darius (Japan, rev 1)", 0 )
+GAME( 1986, dariuso,  darius,   darius,   dariusj,  darius,   ROT0, "Taito", "Darius (Japan)", 0 )
+GAME( 1986, dariuse,  darius,   darius,   dariuse,  darius,   ROT0, "Taito", "Darius Extra Version (Japan)", 0 )

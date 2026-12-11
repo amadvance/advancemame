@@ -3885,12 +3885,12 @@ static DRIVER_INIT( gtclassp )
 
 GAME( 1992, timekill, 0,        timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.32)", 0 )
 GAME( 1992, timekill131, timekill, timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.31)", 0 )
-GAME( 1993, hardyard, 0,        bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "Hard Yardage (v1.20)", 0 )
-GAME( 1993, hardyard10, hardyard, bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "Hard Yardage (v1.00)", 0 )
-GAME( 1994, bloodstm, 0,        bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "Blood Storm (v2.22)", 0 )
-GAME( 1994, bloodstm220, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "Blood Storm (v2.20)", 0 )
-GAME( 1994, bloodstm210, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "Blood Storm (v2.10)", 0 )
-GAME( 1994, bloodstm110, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "Blood Storm (v1.10)", 0 )
+GAME( 1993, hardyard, 0,        bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "NFL Hard Yardage (v1.20)", 0 )
+GAME( 1993, hardyard10, hardyard, bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "NFL Hard Yardage (v1.00)", 0 )
+GAME( 1994, bloodstm, 0,        bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.22)", 0 )
+GAME( 1994, bloodstm220, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.20)", 0 )
+GAME( 1994, bloodstm210, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.10)", 0 )
+GAME( 1994, bloodstm110, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v1.10)", 0 )
 GAME( 1994, pairs,    0,        bloodstm, pairs,    bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs (V1.2, 09/30/94)", 0 )
 GAME( 1994, pairsa,   pairs,    bloodstm, pairs,    bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs (V1, 09/07/94)", 0 )
 GAME( 1994, hotmemry, pairs,    bloodstm, pairs,    bloodstm, ROT0, "Incredible Technologies (Tuning license)", "Hot Memory (V1.2, Germany, 12/28/94)", 0 )
@@ -3908,7 +3908,7 @@ GAME( 1995, sftmj112,    sftm,     sftm,     sftm,     sftm,     ROT0, "Capcom /
 GAME( 1997, shufshot, 0,        sftm,     shufshot, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.40)" , 0) /* PIC 16C54 labeled as ITSHF-1 */
 GAME( 1997, shufshot139, shufshot, sftm,     shufshot, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.39)" , 0) /* PIC 16C54 labeled as ITSHF-1 */
 GAME( 1997, shufshot137, shufshot, sftm,     shufbowl, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.37)" , 0) /* PIC 16C54 labeled as ITSHF-1 */
-GAME( 1999, wcbowldx, wcbowl,   sftm,     wcbowldx, shufshot, ROT0, "Incredible Technologies",        "World Class Bowling Deluxe (v2.00)" , 0) /* PIC 16C54 labeled as ITBWL-4 */
+GAME( 1999, wcbowldx, wcbowl,   sftm,     wcbowldx, shufshot, ROT0, "Incredible Technologies",        "World Class Bowling Deluxe (v2.01)" , 0) /* PIC 16C54 labeled as ITBWL-4 */
 
 /*
  *   The following naming conventions are used:

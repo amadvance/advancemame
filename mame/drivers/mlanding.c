@@ -799,5 +799,5 @@ ROM_START( mlandingj )
 	ROM_LOAD( "b09_36.ic111", 0x00000, 0x02000, CRC(51fd3a77) SHA1(1fcbadf1877e25848a1d1017322751560a4823c0) )
 ROM_END
 
-GAME( 1987, mlanding,  0,        mlanding, mlanding,  0, ROT0, "Taito America Corporation", "Midnight Landing (Germany)", 0 )
-GAME( 1987, mlandingj, mlanding, mlanding, mlandingj, 0, ROT0, "Taito Corporation", "Midnight Landing (Japan, rev 3)", 0 )
+GAME( 1987, mlanding,  0,        mlanding, mlanding,  0, ROT0, "Taito America", "Midnight Landing (Germany)", 0 )
+GAME( 1987, mlandingj, mlanding, mlanding, mlandingj, 0, ROT0, "Taito", "Midnight Landing (Japan, rev 3)", 0 )

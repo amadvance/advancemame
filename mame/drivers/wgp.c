@@ -1539,11 +1539,11 @@ DRIVER_INIT( wgp2 )
 
 /* Working Games with some graphics problems - e.g. missing rotation */
 
-GAME( 1989, wgp,      0,      wgp,    wgp,    wgp,    ROT0, "Taito Corporation Japan", "WGP: Real Race Feeling (World)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1989, wgpu,     wgp,    wgp,    wgpu,   wgp,    ROT0, "Taito America Corporation", "WGP: Real Race Feeling (US)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1989, wgpj,     wgp,    wgp,    wgpj,   wgp,    ROT0, "Taito Corporation", "WGP: Real Race Feeling (Japan)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1989, wgpjoy,   wgp,    wgp,    wgpjoy, wgp,    ROT0, "Taito Corporation", "WGP: Real Race Feeling (joystick version) (Japan, set 1)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1989, wgpjoya,  wgp,    wgp,    wgpjoy, wgp,    ROT0, "Taito Corporation", "WGP: Real Race Feeling (joystick version) (Japan, set 2)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1990, wgp2,     0,      wgp2,   wgp,    wgp2,   ROT0, "Taito Corporation Japan", "WGP 2: Real Race Feeling (World)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1990, wgp2j,    wgp2,   wgp2,   wgp2,   wgp2,   ROT0, "Taito Corporation", "WGP 2: Real Race Feeling (Japan)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1989, wgp,      0,      wgp,    wgp,    wgp,    ROT0, "Taito", "WGP: Real Race Feeling (World)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1989, wgpu,     wgp,    wgp,    wgpu,   wgp,    ROT0, "Taito America", "WGP: Real Race Feeling (US)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1989, wgpj,     wgp,    wgp,    wgpj,   wgp,    ROT0, "Taito", "WGP: Real Race Feeling (Japan)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1989, wgpjoy,   wgp,    wgp,    wgpjoy, wgp,    ROT0, "Taito", "WGP: Real Race Feeling (joystick version) (Japan, set 1)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1989, wgpjoya,  wgp,    wgp,    wgpjoy, wgp,    ROT0, "Taito", "WGP: Real Race Feeling (joystick version) (Japan, set 2)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1990, wgp2,     0,      wgp2,   wgp,    wgp2,   ROT0, "Taito", "WGP 2: Real Race Feeling (World)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1990, wgp2j,    wgp2,   wgp2,   wgp2,   wgp2,   ROT0, "Taito", "WGP 2: Real Race Feeling (Japan)", GAME_IMPERFECT_GRAPHICS )
 

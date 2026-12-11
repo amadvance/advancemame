@@ -831,6 +831,6 @@ ROM_END
 
 
 
-GAME( 1986, firetrap, 0,        firetrap, firetrap, 0, ROT90, "Woodplace Inc. (Data East USA license)", "Fire Trap (US, rev A)", 0 )
-GAME( 1986, firetrapa, firetrap, firetrap, firetrap, 0, ROT90, "Woodplace Inc. (Data East USA license)", "Fire Trap (US)", 0 )
+GAME( 1986, firetrap, 0,        firetrap, firetrap, 0, ROT90, "Wood Place (Data East USA license)", "Fire Trap (US, rev A)", 0 )
+GAME( 1986, firetrapa, firetrap, firetrap, firetrap, 0, ROT90, "Wood Place (Data East USA license)", "Fire Trap (US)", 0 )
 GAME( 1986, firetrapbl, firetrap, firetpbl, firetpbl, 0, ROT90, "bootleg", "Fire Trap (Japan bootleg)", 0 )

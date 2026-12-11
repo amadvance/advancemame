@@ -2398,7 +2398,7 @@ GAME( 1990, hiimpact, 0,       hiimpact, hiimpact, hiimpact, ROT0, "Williams", "
 GAME( 1990, hiimpact4, hiimpact, hiimpact, hiimpact, hiimpact, ROT0, "Williams", "High Impact Football (rev LA4 02/04/91)", 0 )
 GAME( 1990, hiimpact3, hiimpact, hiimpact, hiimpact, hiimpact, ROT0, "Williams", "High Impact Football (rev LA3 12/27/90)", 0 )
 GAME( 1990, hiimpactp, hiimpact, hiimpact, hiimpact, hiimpact, ROT0, "Williams", "High Impact Football (prototype, revision0 proto 8.6 12/09/90)", 0 )
-GAME( 1991, shimpact, 0,       hiimpact, shimpact, shimpact, ROT0, "Midway",   "Super High Impact (rev LA1 09/30/91)", 0 )
+GAME( 1991, shimpact, 0,       hiimpact, shimpact, shimpact, ROT0, "Midway",   "Super High Impact (rev LA2 10/22/91)", 0 )
 GAME( 1991, shimpactp5, shimpact, hiimpact, shimpact, shimpact, ROT0, "Midway",   "Super High Impact (prototype, proto 5.0 09/15/91)", 0 )
 
 GAME( 1991, term2,    0,       term2,    term2,   term2,    ORIENTATION_FLIP_X, "Midway",   "Terminator 2 - Judgment Day (rev LA4 08/03/92)", 0 )

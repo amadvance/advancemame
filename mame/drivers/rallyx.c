@@ -1262,10 +1262,10 @@ ROM_END
 
 
 
-GAME( 1980, rallyx,   0,        rallyx,   rallyx,   rallyx,   ROT0, "Namco", "Rally X (32k Ver.?)", 0 )
-GAME( 1980, rallyxm,  rallyx,   rallyx,   rallyx,   rallyx,   ROT0, "Namco (Midway license)", "Rally X (Midway)", 0 )
-GAME( 1981, nrallyx,  0,        rallyx,   nrallyx,  rallyx,   ROT0, "Namco", "New Rally X", 0 )
-GAME( 1981, nrallyxb, nrallyx,  rallyx,   nrallyx,  rallyx,   ROT0, "Namco", "New Rally X (bootleg?)", 0 )
+GAME( 1980, rallyx,   0,        rallyx,   rallyx,   rallyx,   ROT0, "Namco", "Rally-X (32k Ver.?)", 0 )
+GAME( 1980, rallyxm,  rallyx,   rallyx,   rallyx,   rallyx,   ROT0, "Namco (Midway license)", "Rally-X (Midway)", 0 )
+GAME( 1981, nrallyx,  0,        rallyx,   nrallyx,  rallyx,   ROT0, "Namco", "New Rally-X", 0 )
+GAME( 1981, nrallyxb, nrallyx,  rallyx,   nrallyx,  rallyx,   ROT0, "Namco", "New Rally-X (bootleg?)", 0 )
 
 GAME( 1981, jungler,  0,        tactcian, jungler,  jungler,  ROT90, "Konami", "Jungler", 0 )
 GAME( 1981, junglers, jungler,  tactcian, jungler,  jungler,  ROT90, "Konami (Stern Electronics license)", "Jungler (Stern Electronics)", 0 )

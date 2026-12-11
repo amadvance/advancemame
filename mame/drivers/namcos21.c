@@ -2464,6 +2464,6 @@ GAME( 1991, solvalou, 0,       poly_c140_typeA,   s21default,   solvalou, ROT0, 
 GAME( 1991, starblad, 0,       poly_c140_typeA,   s21default,   starblad, ROT0,    "Namco", "Starblade (ST2, World)",		  GAME_IMPERFECT_GRAPHICS ) /* working and playable */
 GAME( 1991, starbladj, starblad, poly_c140_typeA,   s21default,   starblad, ROT0,    "Namco", "Starblade (ST1, Japan)",		  GAME_IMPERFECT_GRAPHICS ) /* working and playable */
 GAME( 1988, winrun,   0,       winrun_c140_typeA, winrun,       winrun,   ROT0,    "Namco", "Winning Run (World) (89/06/06, Ver.09)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1989, winrungp, 0,       winrun_c140_typeB, winrungp,     winrun,   ROT0,    "Namco", "Winning Run Suzuka Grand Prix (Japan) (89/12/03, Ver.02)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1991, winrun91, 0,       winrun_c140_typeB, winrungp,     winrun,   ROT0,    "Namco", "Winning Run '91 (Japan) (1991/03/05, Main Ver 1.0, Sub Ver 1.0)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1989, winrungp, 0,       winrun_c140_typeB, winrungp,     winrun,   ROT0,    "Namco", "Winning Run: Suzuka GP (Japan) (89/12/03, Ver.02)", GAME_IMPERFECT_GRAPHICS )
+GAME( 1991, winrun91, 0,       winrun_c140_typeB, winrungp,     winrun,   ROT0,    "Namco", "Winning Run '91 (Japan) (1991/03/05, Ver 1.0)", GAME_IMPERFECT_GRAPHICS )
 GAME( 1992, driveyes, 0,       poly_c140_typeA,   s21default,   driveyes, ROT0,    "Namco", "Driver's Eyes (Japan) (1992/01/10, Main Ver 2.1, Sub Ver 1.1)",      GAME_NOT_WORKING )

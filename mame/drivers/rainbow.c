@@ -761,7 +761,7 @@ static DRIVER_INIT( jumping )
 }
 
 
-GAME( 1987, rbisland, 0,       rainbow, rainbow, rainbow,  ROT0, "Taito Corporation", "Rainbow Islands (rev 1)", 0 )
-GAME( 1987, rbislando, rbisland, rainbow, rainbow, rainbow,  ROT0, "Taito Corporation", "Rainbow Islands", 0 )
-GAME( 1988, rbislande, 0,       rainbow, rainbow, rainbowe, ROT0, "Taito Corporation", "Rainbow Islands - Extra Version", 0 )
+GAME( 1987, rbisland, 0,       rainbow, rainbow, rainbow,  ROT0, "Taito", "Rainbow Islands (rev 1)", 0 )
+GAME( 1987, rbislando, rbisland, rainbow, rainbow, rainbow,  ROT0, "Taito", "Rainbow Islands", 0 )
+GAME( 1988, rbislande, 0,       rainbow, rainbow, rainbowe, ROT0, "Taito", "Rainbow Islands - Extra Version", 0 )
 GAME( 1989, jumping,  rbisland, jumping, jumping, jumping,  ROT0, "bootleg", "Jumping (set 1)", 0 )

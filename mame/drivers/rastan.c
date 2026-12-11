@@ -520,9 +520,9 @@ ROM_END
 
 
 
-GAME( 1987, rastan,   0,      rastan, rastan,   0, ROT0, "Taito Corporation Japan", "Rastan (World Rev 1)", 0)
-GAME( 1987, rastana,  rastan, rastan, rastan,   0, ROT0, "Taito Corporation Japan", "Rastan (World)", 0)
+GAME( 1987, rastan,   0,      rastan, rastan,   0, ROT0, "Taito", "Rastan (World Rev 1)", 0)
+GAME( 1987, rastana,  rastan, rastan, rastan,   0, ROT0, "Taito", "Rastan (World)", 0)
 /* IDENTICAL to rastan, only difference is copyright notice and Coin B coinage */
-GAME( 1987, rastanu,  rastan, rastan, rastsaga, 0, ROT0, "Taito America Corporation", "Rastan (US Rev 1)", 0)
-GAME( 1987, rastanub, rastan, rastan, rastsaga, 0, ROT0, "Taito America Corporation", "Rastan (US, earlier code base)", 0)
-GAME( 1987, rastsagab, rastan, rastan, rastsaga, 0, ROT0, "Taito Corporation", "Rastan Saga (Japan, earlier code base)", 0)
+GAME( 1987, rastanu,  rastan, rastan, rastsaga, 0, ROT0, "Taito America", "Rastan (US Rev 1)", 0)
+GAME( 1987, rastanub, rastan, rastan, rastsaga, 0, ROT0, "Taito America", "Rastan (US, earlier code base)", 0)
+GAME( 1987, rastsagab, rastan, rastan, rastsaga, 0, ROT0, "Taito", "Rastan Saga (Japan, earlier code base)", 0)

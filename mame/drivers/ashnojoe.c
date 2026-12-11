@@ -467,5 +467,5 @@ ROM_START( ashnojoe )
 	ROM_LOAD( "sj401-nw.bin", 0x00000, 0x80000, CRC(25dfab59) SHA1(7d50159204ba05323a2442778f35192e66117dda) )
 ROM_END
 
-GAME(1990, scessjoe, 0,        ashnojoe, ashnojoe, ashnojoe, ROT0, "Taito Corporation / Wave", "Success Joe (World)", 0 )
-GAME(1990, ashnojoe, scessjoe, ashnojoe, ashnojoe, ashnojoe, ROT0, "Taito Corporation / Wave", "Ashita no Joe (Japan)", 0 )
+GAME(1990, scessjoe, 0,        ashnojoe, ashnojoe, ashnojoe, ROT0, "Taito / Wave", "Success Joe (World)", 0 )
+GAME(1990, ashnojoe, scessjoe, ashnojoe, ashnojoe, ashnojoe, ROT0, "Taito / Wave", "Ashita no Joe (Japan)", 0 )

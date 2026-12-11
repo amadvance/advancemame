@@ -769,9 +769,9 @@ ROM_START( kurufev )
 ROM_END
 
 GAME( 1998, aleck64, 0, aleck64, aleck64, aleck64, ROT0, "Nintendo / Seta", "Aleck64 PIF BIOS", NOT_A_DRIVER )
-GAME( 1998, 11beat,   aleck64, aleck64, 11beat,   aleck64, ROT0, "Hudson",                  "Eleven Beat", GAME_IMPERFECT_GRAPHICS )
+GAME( 1998, 11beat,   aleck64, aleck64, 11beat,   aleck64, ROT0, "Hudson Soft",             "Eleven Beat", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, mtetrisc, aleck64, aleck64, aleck64, aleck64, ROT0, "Capcom",                  "Magical Tetris Challenge (981009 Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS )
-GAME( 1998, starsldr, aleck64, aleck64, starsldr, aleck64, ROT0, "Hudson / Seta",           "Star Soldier: Vanishing Earth", GAME_IMPERFECT_GRAPHICS )
+GAME( 1998, starsldr, aleck64, aleck64, starsldr, aleck64, ROT0, "Hudson Soft / Seta",      "Star Soldier: Vanishing Earth", GAME_IMPERFECT_GRAPHICS )
 GAME( 1998, vivdolls, aleck64, aleck64, vivdolls, aleck64, ROT0, "Visco",                   "Vivid Dolls", GAME_IMPERFECT_GRAPHICS )
 GAME( 2003, twrshaft, aleck64, aleck64, twrshaft, aleck64, ROT0, "Aruze",                   "Tower & Shaft", GAME_IMPERFECT_GRAPHICS )
 GAME( 2003, doncdoon, aleck64, aleck64, doncdoon, aleck64, ROT0, "Aruze",                   "Hanabi de Doon! - Don-chan Puzzle", GAME_IMPERFECT_GRAPHICS )

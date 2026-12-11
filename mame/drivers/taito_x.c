@@ -1176,11 +1176,11 @@ DRIVER_INIT( kyustrkr )
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x900000, 0x90000f, 0, 0, kyustrkr_input_w);
 }
 
-GAME( 1988, superman, 0,        superman, superman, 0,        ROT0,   "Taito Corporation", "Superman (World)", 0 )
-GAME( 1988, supermanj, superman, superman, suprmanj, 0,        ROT0,   "Taito Corporation", "Superman (Japan)", 0 )
-GAME( 1989, twinhawk, 0,        daisenpu, twinhawk, 0,        ROT270, "Taito Corporation Japan", "Twin Hawk (World)", 0 )
-GAME( 1989, twinhawku, twinhawk, daisenpu, twinhwku, 0,        ROT270, "Taito America Corporation", "Twin Hawk (US)", 0 )
-GAME( 1989, daisenpu, twinhawk, daisenpu, daisenpu, 0,        ROT270, "Taito Corporation", "Daisenpu (Japan)", 0 )
+GAME( 1988, superman, 0,        superman, superman, 0,        ROT0,   "Taito", "Superman (World)", 0 )
+GAME( 1988, supermanj, superman, superman, suprmanj, 0,        ROT0,   "Taito", "Superman (Japan)", 0 )
+GAME( 1989, twinhawk, 0,        daisenpu, twinhawk, 0,        ROT270, "Toaplan / Taito", "Twin Hawk (World)", 0 )
+GAME( 1989, twinhawku, twinhawk, daisenpu, twinhwku, 0,        ROT270, "Toaplan / Taito America", "Twin Hawk (US)", 0 )
+GAME( 1989, daisenpu, twinhawk, daisenpu, daisenpu, 0,        ROT270, "Toaplan / Taito", "Daisenpu (Japan)", 0 )
 GAME( 1989, gigandes, 0,        gigandes, gigandes, 0,        ROT0,   "East Technology", "Gigandes", 0 )
 GAME( 1989, gigandesa, gigandes, gigandes, gigandes, 0,        ROT0,   "East Technology", "Gigandes (earlier)", 0 )
 GAME( 1989, kyustrkr, 0,        ballbros, kyustrkr, kyustrkr, ROT180, "East Technology", "Last Striker / Kyuukyoku no Striker", 0 )
