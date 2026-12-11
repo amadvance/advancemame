@@ -5074,6 +5074,7 @@ const game_driver * const drivers[] =
 	DRIVER( roadf )		/* GX461 (c) 1984 */
 	DRIVER( roadf2 )	/* GX461 (c) 1984 */
 	DRIVER( yiear )		/* GX407 (c) 1985 */
+	DRIVER( yieari )	/* GX407 (c) 1985 */
 	DRIVER( yiearg )	/* GX407 (c) 1985 */
 	DRIVER( kicker )	/* GX477 (c) 1985 */
 	DRIVER( shaolins )	/* GX477 (c) 1985 */
