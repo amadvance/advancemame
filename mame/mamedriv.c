@@ -2663,6 +2663,7 @@ const game_driver * const drivers[] =
 	DRIVER( toramich )	/* 11/1987 (c) 1987 (Japan) */
 	DRIVER( tigeroadb )	/* bootleg */
 	DRIVER( f1dream )	/*  4/1988 (c) 1988 + Romstar */
+	DRIVER( f1dreama )	/*  4/1988 (c) 1988 + Romstar */
 	DRIVER( f1dreamb )	/* bootleg */
 	DRIVER( 1943kai )	/*  6/1988 (c) 1987 (Japan) */
 	DRIVER( lastduel )	/*  7/1988 (c) 1988 (US) */
