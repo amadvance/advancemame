@@ -550,6 +550,7 @@ def main():
 	section("Missing MAME families (%d), grouped by MAME source file" % missing_family_count, lines)
 
 	# --- rules 1 and 2: ROMs and disks of the sets with the same name
+	rom_missing = []
 	rom_errors = []
 	fallback_count = 0
 	fallback_games = defaultdict(list)  # (crc, size) -> [(adv set, rom name)]
@@ -558,6 +559,7 @@ def main():
 		m = mame[n]
 		fam = families[family_of(mame, n)]
 		problems = []
+		missing = []
 		for key, romname in sorted(a.roms.items(), key=lambda kv: kv[1]):
 			if key in m.roms:
 				continue
@@ -569,7 +571,7 @@ def main():
 				fallback_count += 1
 				fallback_games[key].append((n, romname))
 			else:
-				problems.append("%s (crc %s, size %d) not in MAME" % (romname, key[0], key[1]))
+				missing.append("%s (crc %s, size %d) not in MAME" % (romname, key[0], key[1]))
 		# disks are compared by SHA1, the undumped disks have no SHA1 and are skipped
 		for sha1, diskname in sorted(a.disks.items(), key=lambda kv: kv[1]):
 			if not sha1 or sha1 in m.disks:
@@ -581,11 +583,15 @@ def main():
 			elif where:
 				problems.append("disk %s (sha1 %s) only in %s" % (diskname, sha1, ", ".join(sorted(where)[:4])))
 			else:
-				problems.append("disk %s (sha1 %s) not in MAME" % (diskname, sha1))
+				missing.append("disk %s (sha1 %s) not in MAME" % (diskname, sha1))
+		if missing:
+			rom_missing.append("%-14s %s" % (n, a.description))
+			rom_missing.extend("    " + p for p in missing)
 		if problems:
 			rom_errors.append("%-14s %s" % (n, a.description))
 			rom_errors.extend("    " + p for p in problems)
-	section("Sets with ROMs or disks not in the MAME set with the same name", rom_errors,
+	section("Sets with ROMs or disks not in any MAME set", rom_missing)
+	section("Sets with ROMs or disks not in the MAME set with the same name, but in other MAME sets", rom_errors,
 		"%d ROMs found only in MAME sets outside the family are accepted (loaded by mame/fallback.dat)" % fallback_count)
 
 	# --- ROMs loaded by mame/fallback.dat, grouped by ROM, with the MAME sets that have them
