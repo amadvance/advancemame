@@ -7312,7 +7312,7 @@ ROM_START( cbarrel )
 ROM_END
 
 /* Xeno Crisis */
-ROM_START( xeno )
+ROM_START( xenocris )
 	ROM_REGION( 0x200000, REGION_CPU1, ROMREGION_ERASEFF )
 	ROM_LOAD16_WORD_SWAP( "BB01-p1.p1", 0x000000, 0x100000, CRC(637605a6) SHA1(179ebcdeaac3e561fd7acb72022eda8c3c74cb8a) )
 	ROM_LOAD16_WORD_SWAP( "BB01-p2.p2", 0x100000, 0x100000, CRC(84838145) SHA1(c1f48d333dfc85b9371f811dd449a42d8cdecf3f) )
@@ -8956,7 +8956,7 @@ GAMEB( 2005, lasthope, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "NG:DE
 GAMEB( 2003, ms5sp,   mslug5,   neogeo, neogeo, neogeo,  ms5plus,  ROT0, "hack", "Metal Slug 5 Plus (Super enhanced version)", 0 )
 GAMEB( 2026, csw2,     neogeo, neogeo, neogeo, neogeo,  neogeo,   ROT0, "pierpa86", "Crossed Swords 2 (full CD music)", 0 )
 GAMEB( 2014, knightsc, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Neobitz", "Knight's Chance", 0 )
-GAMEB( 2019, xeno,     neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Bitmap Bureau", "Xeno Crisis (Neo Geo MVS)", 0 )
+GAMEB( 2019, xenocris, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Bitmap Bureau", "Xeno Crisis (Neo Geo MVS)", 0 )
 GAMEB( 2021, hypernoi, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "M.Priewe", "Hypernoid (2021-11-28)", 0 )
 GAMEB( 2023, cyborg,   neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Neo Byte Force", "Cyborg Force", 0 )
 GAMEB( 2024, cbarrel,  neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Neo Byte Force Ltd", "Captain Barrel", 0 )  
