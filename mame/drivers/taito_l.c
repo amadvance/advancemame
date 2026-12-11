@@ -2872,6 +2872,16 @@ ROM_END
 
 ROM_START( plgirls2 )
 	ROM_REGION( 0x50000, REGION_CPU1, 0 )
+	ROM_LOAD( "pg2_1e.ic6",  0x00000, 0x40000, CRC(b279990b) SHA1(b3e67599b114c03a6894200a34eb67bca1810c70) )
+	ROM_RELOAD(              0x10000, 0x40000 )
+
+	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )
+	ROM_LOAD( "cho-l.ic9",   0x00000, 0x80000, CRC(956384ec) SHA1(94a2b95f340e96bdccbeafd373f0dea90b8328dd) )
+	ROM_LOAD( "cho-h.ic7",   0x80000, 0x80000, CRC(992f99b1) SHA1(c79f1014d73654740f7823812f92376d65d6b15d) )
+ROM_END
+
+ROM_START( plgirls2j )
+	ROM_REGION( 0x50000, REGION_CPU1, 0 )
 	ROM_LOAD( "pg2_1j.ic6",  0x00000, 0x40000, CRC(f924197a) SHA1(ecaaefd1b3715ba60608e05d58be67e3c71f653a) )
 	ROM_RELOAD(              0x10000, 0x40000 )
 
@@ -2989,6 +2999,7 @@ GAME( 199?, cubybop,  0,        cachat,   cubybop,  0,        ROT0,   "Hot-B Co.
 
 GAME( 1992, plgirls,  0,        cachat,   plgirls,  0,        ROT270, "Hot-B Co.", "Play Girls", 0 )
 GAME( 1993, plgirls2, 0,        cachat,   plgirls2, 0,        ROT270, "Hot-B Co.", "Play Girls 2 (Europe)", 0 )
+GAME( 1993, plgirls2j,plgirls2, cachat,   plgirls2, 0,        ROT270, "Hot-B Co.", "Play Girls 2 (Japan)", 0 )
 
 GAME( 1990, evilston, 0,        evilston, evilston, evilston, ROT270, "Spacy Industrial", "Evil Stone", 0 )
 
