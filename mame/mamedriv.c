@@ -3556,6 +3556,7 @@ const game_driver * const drivers[] =
 	DRIVER( shufshot139 )	/* (c) Strata/Incredible Technologies */
 	DRIVER( shufshot137 )	/* (c) Strata/Incredible Technologies */
 	DRIVER( wcbowldx )	/* (c) 1999 Incredible Technologies */
+	DRIVER( wcbowldx200 )	/* (c) 1999 Incredible Technologies */
 
 	DRIVER( gt3d )		/* (c) 1995 Incredible Technologies */
 	DRIVER( gt3dl192 )	/* (c) 1995 Incredible Technologies */
