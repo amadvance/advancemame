@@ -212,7 +212,7 @@ AdvanceMAME/MESS Version 5.0 2025/05
 		wingwar - Wing War (US)
 		wldgunsb - Wild Guns (SNES bootleg)
 		wschamp - Wing Shooting Championship V2.00
-		xeno - Xeno Crisis (Neo Geo MVS)
+		xenocris - Xeno Crisis (Neo Geo MVS)
 	New clones with relevant differences:
 		bublbob2p - Bubble Bobble II (Ver 0.0J, prototype)
 			https://mamedev.emulab.it/haze/2013/08/15/the-return-of-super-drunk/

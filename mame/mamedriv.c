@@ -6297,7 +6297,7 @@ const game_driver * const drivers[] =
 	DRIVER( diggerma )
 	DRIVER( lasthope )
 	DRIVER( knightsc )
-	DRIVER( xeno )
+	DRIVER( xenocris )
 	DRIVER( hypernoi )
 	DRIVER( cyborg )
 	DRIVER( cbarrel )
