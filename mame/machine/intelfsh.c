@@ -116,6 +116,12 @@ void intelflash_init(int chip, int type, void* data)
 		c->maker_id = 0xb0;
 		c->device_id = 0xd0;
 		break;
+	case FLASH_MACRONIX_29L001MC :
+		c->bits = 8;
+		c->size = 0x20000;
+		c->maker_id = 0xc2;
+		c->device_id = 0x51;
+		break;
 	}
 	if (data == NULL) {
 		data = auto_malloc(c->size);
@@ -206,6 +212,27 @@ UINT32 intelflash_read(int chip, UINT32 address)
 	}
 
 	return data;
+}
+
+/* Read an eight-byte bus word from a byte-wide flash. */
+UINT64 intelflash_read8_64le(int chip, UINT32 address, UINT64 mem_mask)
+{
+	const struct flash_chip* c = &chips[chip];
+	UINT64 result = 0;
+	unsigned lane;
+
+	/* In array mode the bus can read all lanes at once. Command modes
+	   still go through the flash state machine for each selected byte. */
+	if (c->flash_mode == FM_NORMAL) {
+		const UINT8* memory = c->flash_memory;
+		memcpy(&result, memory + address, sizeof(result));
+		return LITTLE_ENDIANIZE_INT64(result) & ~mem_mask;
+	}
+
+	for (lane = 0; lane < 8; lane++)
+		if (!(mem_mask & (U64(0xff) << (lane * 8))))
+			result |= (UINT64)intelflash_read(chip, address + lane) << (lane * 8);
+	return result;
 }
 
 void intelflash_write(int chip, UINT32 address, UINT32 data)

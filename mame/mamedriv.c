@@ -4368,6 +4368,45 @@ const game_driver * const drivers[] =
 	DRIVER( topskatrj )	/* 1997 */
 	DRIVER( dynamcopc )	/* 1998 */
 
+	/* Sammy Atomiswave */
+	DRIVER( awbios )
+	DRIVER( ggx15 )
+	DRIVER( sprtshot )
+	DRIVER( prem11 )
+	DRIVER( sushibar )
+	DRIVER( demofist )
+	DRIVER( maxspeed )
+	DRIVER( dolphin )
+	DRIVER( kov7sprt )
+	DRIVER( ggisuka )
+	DRIVER( rumblefp )
+	DRIVER( rangrmsn )
+	DRIVER( rumblef )
+	DRIVER( salmankt )
+	DRIVER( kofnw )
+	DRIVER( kofnwj )
+	DRIVER( ftspeed )
+	DRIVER( xtrmhunt )
+	DRIVER( blokpong )
+	DRIVER( rumblf2p )
+	DRIVER( anmlbskta )
+	DRIVER( anmlbskt )
+	DRIVER( waidrive )
+	DRIVER( vfurlong )
+	DRIVER( mirstad )
+	DRIVER( rumblef2 )
+	DRIVER( ngbc )
+	DRIVER( ngbcj )
+	DRIVER( samsptk )
+	DRIVER( kofxi )
+	DRIVER( fotns )
+	DRIVER( mslug6 )
+	DRIVER( xtrmhnt2 )
+	DRIVER( dirtypig )
+	DRIVER( claychal )
+	DRIVER( basschalo )
+	DRIVER( basschal )
+
 	/* Sega Model 3 Games */
 
 	/* Step 1.0 */

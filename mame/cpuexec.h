@@ -124,6 +124,9 @@ int cpu_getscanline(void);
 mame_time cpu_getscanlinetime_mt(int scanline);
 double cpu_getscanlinetime(int scanline);
 
+/* Absolute time of the next timer which can reset the scanline clock. */
+mame_time cpu_getscanline_timing_deadline(void);
+
 /* Returns the duration of a single scanline */
 mame_time cpu_getscanlineperiod_mt(void);
 double cpu_getscanlineperiod(void);

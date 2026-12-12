@@ -789,6 +789,14 @@ double cpu_getscanlinetime(int scanline)
 	return mame_time_to_double(t);
 }
 
+mame_time cpu_getscanline_timing_deadline(void)
+{
+	/* The first VBLANK is set up by cpu_firstvblankcallback. */
+	if (!current_frame)
+		return mame_timer_get_time();
+	return mame_timer_firetime(vblank ? update_timer : vblank_timer);
+}
+
 mame_time cpu_getscanlineperiod_mt(void)
 {
 	return scanline_period;

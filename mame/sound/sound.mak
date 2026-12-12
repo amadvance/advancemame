@@ -430,6 +430,7 @@ endif
 $(1)SOUNDDEFS += -DHAS_SEGAPCM=$$(if $$(filter SEGAPCM,$$($(1)SOUNDS)),1,0)
 $(1)SOUNDDEFS += -DHAS_MULTIPCM=$$(if $$(filter MULTIPCM,$$($(1)SOUNDS)),1,0)
 $(1)SOUNDDEFS += -DHAS_SCSP=$$(if $$(filter SCSP,$$($(1)SOUNDS)),1,0)
+$(1)SOUNDDEFS += -DHAS_AICA=$$(if $$(filter AICA,$$($(1)SOUNDS)),1,0)
 
 ifneq ($$(filter SEGAPCM,$$($(1)SOUNDS)),)
 $(1)SOUNDOBJS += $(2)/sound/segapcm.o
@@ -441,6 +442,10 @@ endif
 
 ifneq ($$(filter SCSP,$$($(1)SOUNDS)),)
 $(1)SOUNDOBJS += $(2)/sound/scsp.o
+endif
+
+ifneq ($$(filter AICA,$$($(1)SOUNDS)),)
+$(1)SOUNDOBJS += $(2)/sound/aica.o $(2)/sound/aicadsp.o
 endif
 
 
