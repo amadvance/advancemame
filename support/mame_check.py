@@ -17,7 +17,7 @@ Alignment rules checked:
   1. A set with the same name in MAME must use only ROMs (CRC and size) of the
      MAME set with that name. MAME may have more ROMs (PLDs, PROMs, MCU dumps).
      A ROM that MAME has only in sets outside the family is accepted, because
-     mame/fallback.dat loads it (device and BIOS ROMs). A ROM that MAME has
+     mame/fallback.dat loads it, by CRC and size. A ROM that MAME has
      only in other sets of the same family is an error: the set carries the
      ROM of a sibling.
   2. A disk (CHD) must be a disk (SHA1) of the MAME set with the same name.
@@ -57,6 +57,7 @@ import os
 import re
 import subprocess
 import sys
+import textwrap
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 
@@ -398,8 +399,8 @@ def main():
 
 	sections = []
 
-	def section(title, lines, note=None):
-		sections.append((len(sections) + 1, title, lines, note))
+	def section(title, description, lines, note=None):
+		sections.append((len(sections) + 1, title, description, lines, note))
 
 	common = sorted(n for n in adv if n in mame)
 	adv_only = sorted(n for n in adv if n not in mame)
@@ -427,7 +428,10 @@ def main():
 		renames.append("%-12s -> %-12s %s%s%s" % (n, best, mame[best].description,
 			" [curated]" if n in curated else "",
 			" (also: %s)" % ", ".join(candidates[1:4]) if len(candidates) > 1 else ""))
-	section("Sets to rename: not in MAME, but all their ROMs are in a MAME set with another name", renames)
+	section("Sets to rename: not in MAME, but all their ROMs are in a MAME set with another name",
+		"AdvanceMAME sets that do not exist in MAME, but whose ROMs (CRC and size) are all in one MAME set with another name. "
+		"They are probably the same game with an old name: rename them to the MAME name. Sets also in curated.json are marked [curated].",
+		renames)
 
 	# --- rule 3: parents
 	lines = []
@@ -443,7 +447,10 @@ def main():
 			intentional += 1
 			continue
 		lines.append("%-14s parent %-12s MAME parent %s" % (n, ap or "(none)", mp or "(none)"))
-	section("Parents different from MAME", lines, "%d intentional differences skipped (GAMEO or GAME_STANDALONE)" % intentional)
+	section("Parents different from MAME",
+		"Sets present in both AdvanceMAME and MAME whose parent (cloneof) is different. "
+		"The intentional differences, with the GAMEO or GAMEOB macros or the GAME_STANDALONE flag, are skipped.",
+		lines, "%d intentional differences skipped (GAMEO or GAME_STANDALONE)" % intentional)
 
 	def cat_note(name):
 		return " {%s}" % (catver.get(name) or "no category")
@@ -488,8 +495,11 @@ def main():
 	for src in sorted(broken, key=lambda s: (-len(broken[s]), s)):
 		lines.append("== %s (%d sets)" % (src, len(broken[src])))
 		lines.extend(line for _, _, line in sorted(broken[src]))
-	section("Not working in AdvanceMAME, working in MAME, without any working parent or clone", lines,
-		"grouped by MAME source file, excluding NON_ARCADE_CATEGORIES")
+	section("Not working in AdvanceMAME, working in MAME, without any working parent or clone",
+		"Sets present in both, not working in AdvanceMAME and working in MAME, whose family (parent and clones, in AdvanceMAME and in MAME) "
+		"has no working set in AdvanceMAME. Fixing one of them adds a game that cannot be played at all today. "
+		"The sets with a working parent or clone are in #14.",
+		lines, "grouped by MAME source file, excluding NON_ARCADE_CATEGORIES")
 
 	# --- missing MAME games, parents first
 	adv_names = set(adv)
@@ -541,13 +551,20 @@ def main():
 		else:
 			missing_clones[fam].extend(wanted)
 
-	section("Missing MAME parents of families that AdvanceMAME already has", missing_parent_of_existing)
+	section("Missing MAME parents of families that AdvanceMAME already has",
+		"MAME parent sets missing in AdvanceMAME, for families of which AdvanceMAME already has some set (listed after 'present'). "
+		"Devices, BIOS, non runnable, mechanical and not working machines, and the NON_ARCADE_CATEGORIES, are not listed.",
+		missing_parent_of_existing)
 
 	lines = []
 	for src in sorted(missing_families, key=lambda s: (-len(missing_families[s]), s)):
 		lines.append("== %s (%d families)" % (src, len(missing_families[src])))
 		lines.extend(missing_families[src])
-	section("Missing MAME families (%d), grouped by MAME source file" % missing_family_count, lines)
+	section("Missing MAME families (%d), grouped by MAME source file" % missing_family_count,
+		"MAME families (parent and clones) with no set at all in AdvanceMAME, with the same exclusions of #4. "
+		"A family is listed only if at least one of its sets has an accepted category, or if none of them has a category. "
+		"The sets with a CHD disk are marked [CHD].",
+		lines)
 
 	# --- rules 1 and 2: ROMs and disks of the sets with the same name
 	rom_missing = []
@@ -590,8 +607,17 @@ def main():
 		if problems:
 			rom_errors.append("%-14s %s" % (n, a.description))
 			rom_errors.extend("    " + p for p in problems)
-	section("Sets with ROMs or disks not in any MAME set", rom_missing)
-	section("Sets with ROMs or disks not in the MAME set with the same name, but in other MAME sets", rom_errors,
+	section("Sets with ROMs or disks not in any MAME set",
+		"Sets present in both whose ROM (CRC and size) or disk (SHA1) does not exist in any MAME set, so it cannot be loaded from a MAME romset. "
+		"Usually MAME redumped it or uses another version: update the ROM to the MAME one. "
+		"MAME may have more ROMs than AdvanceMAME, this is not reported.",
+		rom_missing)
+	section("Sets with ROMs or disks not in the MAME set with the same name, but in other MAME sets",
+		"Sets present in both whose ROM (CRC and size) or disk (SHA1) is not in the MAME set with the same name, but is in another MAME set of the same family "
+		"(parent or clones): the set carries a ROM of a sibling set instead of its own. "
+		"A disk found only in a MAME set outside the family is listed here too. "
+		"A ROM found only in MAME sets outside the family is accepted, as mame/fallback.dat loads it, and it is listed in #8.",
+		rom_errors,
 		"%d ROMs found only in MAME sets outside the family are accepted (loaded by mame/fallback.dat)" % fallback_count)
 
 	# --- ROMs loaded by mame/fallback.dat, grouped by ROM, with the MAME sets that have them
@@ -603,7 +629,11 @@ def main():
 		lines.append("%s (crc %s, size %d) in MAME %s, used by %d sets" % (", ".join(names), key[0], key[1], owners, len(users)))
 		for n, romname in sorted(users):
 			lines.append("    %-14s %s" % (n, adv[n].description))
-	section("ROMs loaded by mame/fallback.dat, grouped by ROM", lines)
+	section("ROMs loaded by mame/fallback.dat, grouped by ROM",
+		"ROMs of sets present in both that exist only in MAME sets outside the family, for example shared BIOS, device and MCU ROMs. "
+		"They are not errors: mame/fallback.dat makes AdvanceMAME load them from that other set by CRC and size. "
+		"For each ROM it lists the MAME sets that have it and the AdvanceMAME sets that use it.",
+		lines)
 
 	# --- ROMs undumped or bad in AdvanceMAME, with a good dump in MAME
 	bios_roms = set()
@@ -637,23 +667,32 @@ def main():
 		if problems:
 			lines.append("%-14s %s" % (n, a.description))
 			lines.extend("    " + p for p in problems)
-	section("ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in MAME", lines)
+	section("ROMs NO_DUMP or BAD_DUMP in AdvanceMAME with a good dump in MAME",
+		"ROMs marked NO_DUMP or BAD_DUMP in AdvanceMAME, in sets present in both, for which MAME has a good dump: "
+		"the same CRC (remove the BAD_DUMP flag), or a good ROM of the same size that AdvanceMAME does not use (add the dump).",
+		lines)
 
 	# --- rule 4: curated.json
 	lines = []
 	for n in adv_only:
 		if n not in curated:
 			lines.append("%-14s %s" % (n, adv[n].description))
-	section("Sets not in MAME and not in curated.json", lines)
+	section("Sets not in MAME and not in curated.json",
+		"AdvanceMAME sets that do not exist in MAME and have no record in support/curated.json: add the record, or rename or remove the set.",
+		lines)
 
 	lines = []
 	for n in sorted(curated):
 		if n in mame:
 			lines.append("%-14s %s" % (n, curated[n]))
-	section("Sets in curated.json that are MAME sets", lines)
+	section("Sets in curated.json that are MAME sets",
+		"Sets with a record in support/curated.json that now exist in MAME. The record is needed only for sets that must differ from the generated MAME metadata.",
+		lines)
 
 	lines = sorted("%-14s %s" % (n, curated[n]) for n in curated if n not in adv)
-	section("Sets in curated.json that do not exist in AdvanceMAME", lines)
+	section("Sets in curated.json that do not exist in AdvanceMAME",
+		"Sets with a record in support/curated.json that are not in AdvanceMAME anymore: obsolete records to remove or update.",
+		lines)
 
 	# --- curated.json records against the drivers
 	lines = []
@@ -700,16 +739,24 @@ def main():
 		if problems:
 			lines.append("%-14s %s" % (primary, rec.get("title", "")))
 			lines.extend("    " + p for p in problems)
-	section("curated.json records not consistent with the drivers", lines)
+	section("curated.json records not consistent with the drivers",
+		"Records of support/curated.json with problems: not sorted by the first shortname, shortnames not sorted or duplicated, "
+		"original_game missing or not existing, variants not in shortnames, or clones not related to the record in the drivers.",
+		lines)
 
 	# --- working status
-	section("Not working in AdvanceMAME, working in MAME, with a working parent or clone (excluding NON_ARCADE_CATEGORIES)", partially_broken)
+	section("Not working in AdvanceMAME, working in MAME, with a working parent or clone (excluding NON_ARCADE_CATEGORIES)",
+		"Sets present in both, not working in AdvanceMAME and working in MAME, whose family has at least one working set in AdvanceMAME, "
+		"listed under the set. Lower priority than #3, as the game can already be played with another set.",
+		partially_broken)
 
 	lines = []
 	for n in common:
 		if adv[n].working and not mame[n].working and top_category(catver.get(n, "")) not in NON_ARCADE_CATEGORIES:
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
-	section("Working in AdvanceMAME, not working in MAME (excluding NON_ARCADE_CATEGORIES)", lines)
+	section("Working in AdvanceMAME, not working in MAME (excluding NON_ARCADE_CATEGORIES)",
+		"Sets present in both, working in AdvanceMAME and not working in MAME: the AdvanceMAME status may be too optimistic.",
+		lines)
 
 	# --- emulation flags, only of the sets working in both, the not working ones are in the working status sections
 	better = []
@@ -735,8 +782,14 @@ def main():
 			better.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_better)))
 		if diffs_worse:
 			worse.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_worse)))
-	section("Working with better flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", better)
-	section("Working with worse flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)", worse)
+	section("Working with better flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)",
+		"Sets working in both where MAME declares a better emulation level (palette, graphics, sound or protection) than AdvanceMAME: "
+		"the AdvanceMAME flag may be updated. Each flag is shown as AdvanceMAME -> MAME.",
+		better)
+	section("Working with worse flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)",
+		"Sets working in both where MAME declares a worse emulation level (palette, graphics, sound or protection) than AdvanceMAME: "
+		"the AdvanceMAME flag may be too optimistic. Each flag is shown as AdvanceMAME -> MAME.",
+		worse)
 
 	# --- metadata
 	lines = []
@@ -755,7 +808,10 @@ def main():
 		if diffs:
 			lines.append(n)
 			lines.extend("    " + d for d in diffs)
-	section("Metadata different from MAME (AdvanceMAME -> MAME)", lines)
+	section("Metadata different from MAME (AdvanceMAME -> MAME)",
+		"Sets present in both whose description, year or manufacturer is different from MAME, shown as AdvanceMAME -> MAME. "
+		"Uncertain years like 19?? omitted in AdvanceMAME, and devices without year or manufacturer, are not reported.",
+		lines)
 
 	# --- rule 6: databases
 	lines = []
@@ -766,7 +822,11 @@ def main():
 		orphans = sorted(n for n in names if n not in adv and n not in mame)
 		if orphans:
 			lines.append("%s (%d): %s" % (db, len(orphans), " ".join(orphans)))
-	section("Database entries of sets that exist neither in AdvanceMAME nor in MAME (old names to rename or remove)", lines,
+	section("Database entries of sets that exist neither in AdvanceMAME nor in MAME (old names to rename or remove)",
+		"Entries of the support databases (cheat.dat, hiscore.dat, history.dat, category.ini, genre.ini, description.ini, adjust.h, startup.dat) "
+		"for set names that exist neither in AdvanceMAME nor in MAME: old names to rename or remove. "
+		"Entries of MAME sets not in AdvanceMAME are normal and accepted.",
+		lines,
 		"%d entries of MAME sets not in AdvanceMAME are accepted" % mame_only)
 
 	# --- missing clones of the families already present
@@ -775,31 +835,37 @@ def main():
 		lines.append("%s:" % fam)
 		for c in missing_clones[fam]:
 			lines.append("    %-14s %s%s%s" % (c, mame[c].description, cat_note(c), chd_note(mame[c])))
-	section("Missing MAME clones of families that AdvanceMAME already has (%d)" % sum(len(v) for v in missing_clones.values()), lines)
+	section("Missing MAME clones of families that AdvanceMAME already has (%d)" % sum(len(v) for v in missing_clones.values()),
+		"MAME clones missing in AdvanceMAME, for families of which AdvanceMAME already has the parent or some clone, "
+		"with the same exclusions of #4. Grouped by family.",
+		lines)
 
 	# --- games of the non arcade categories, with the category of catver.ini
 	lines = []
 	for n in sorted(adv):
 		if top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or (mame[n].year if n in mame else ""), cat_note(n)))
-	section("AdvanceMAME games in NON_ARCADE_CATEGORIES", lines)
+	section("AdvanceMAME games in NON_ARCADE_CATEGORIES",
+		"AdvanceMAME sets whose catver.ini category is one of NON_ARCADE_CATEGORIES (slot machines, systems, computers, gambling, handhelds...). "
+		"Informational: these categories are excluded from the missing and working status sections.",
+		lines)
 
 	# --- output
 	print("AdvanceMAME sets: %d (%d in MAME, %d not in MAME)" % (len(adv), len(common), len(adv_only)))
 	print("MAME machines: %d" % len(mame))
 	print()
-	for number, title, lines, note in sections:
+	for number, title, description, lines, note in sections:
 		count = sum(1 for l in lines if not l.startswith((" ", "==")))
 		print("#%-3d %-100s %d" % (number, title, count))
 	print()
 	only = {int(s) for s in args.section} if args.section else None
-	for number, title, lines, note in sections:
+	for number, title, description, lines, note in sections:
 		if only and number not in only:
 			continue
-		if not lines and not note:
-			continue
+		# always print the header, also of the empty sections, to show that they were checked
 		print("=" * 100)
 		print("#%d %s" % (number, title))
+		print(textwrap.fill(description, 100, initial_indent="   ", subsequent_indent="   "))
 		if note:
 			print("   (%s)" % note)
 		print("=" * 100)
