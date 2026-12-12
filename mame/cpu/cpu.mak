@@ -1120,7 +1120,16 @@ $(1)OBJDIRS += $(2)/cpu/sh3
 $(1)CPUOBJS += $(2)/cpu/sh3/sh3.o
 $(1)DBGOBJS += $(2)/cpu/sh3/sh3dasm.o
 $(2)/cpu/sh3/sh3.o: CFLAGS += -fno-strict-aliasing
-$(2)/cpu/sh3/sh3.o: sh3.c sh3.h sh3jit.c $$(srcdir)/mame/cpu/jitcache.h
+$(2)/cpu/sh3/sh3.o: sh3.c sh3.h sh3jit.c $$(srcdir)/mame/cpu/jitcache.h $$(srcdir)/mame/cpu/sh_jit_alu.h
+endif
+
+$(1)CPUDEFS += -DHAS_SH4LE=$$(if $$(filter SH4LE,$$($(1)CPUS)),1,0)
+ifneq ($$(filter SH4LE,$$($(1)CPUS)),)
+$(1)OBJDIRS += $(2)/cpu/sh4
+$(1)CPUOBJS += $(2)/cpu/sh4/sh4.o
+$(1)DBGOBJS += $(2)/cpu/sh4/sh4dasm.o
+$(2)/cpu/sh4/sh4.o: CFLAGS += -fno-strict-aliasing
+$(2)/cpu/sh4/sh4.o: mame/cpu/sh4/sh4.c mame/cpu/sh4/sh4.h mame/cpu/sh4/sh4comn.c mame/cpu/sh4/sh4tmu.c mame/cpu/sh4/sh4dmac.c mame/cpu/sh4/sh4jit.c mame/cpu/sh3/sh4regs.h mame/cpu/sh3/sh4dmac.h $$(srcdir)/mame/cpu/jitcache.h $$(srcdir)/mame/cpu/sh_jit_alu.h
 endif
 
 $(1)CPUDEFS += -DHAS_CDP1802=$$(if $$(filter CDP1802,$$($(1)CPUS)),1,0)

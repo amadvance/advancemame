@@ -107,6 +107,7 @@ void c6280_get_info(void* token, UINT32 state, sndinfo* info);
 void tia_get_info(void* token, UINT32 state, sndinfo* info);
 void sp0250_get_info(void* token, UINT32 state, sndinfo* info);
 void scsp_get_info(void* token, UINT32 state, sndinfo* info);
+void aica_get_info(void* token, UINT32 state, sndinfo* info);
 void psxspu_get_info(void* token, UINT32 state, sndinfo* info);
 void ymf271_get_info(void* token, UINT32 state, sndinfo* info);
 void cdda_get_info(void* token, UINT32 state, sndinfo* info);
@@ -338,6 +339,9 @@ static const struct {
 #endif
 #if (HAS_SCSP)
 	{ SOUND_SCSP, scsp_get_info },
+#endif
+#if (HAS_AICA)
+	{ SOUND_AICA, aica_get_info },
 #endif
 #if (HAS_PSXSPU)
 	{ SOUND_PSXSPU, psxspu_get_info },

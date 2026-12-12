@@ -1385,9 +1385,10 @@ static adv_bool video_driver_supports_openmp(const char* driver_source)
 		driver = strrchr(driver_source, ':');
 	driver = driver ? driver + 1 : driver_source;
 
-	/* Apple II and Namco System 22 have their own OpenMP loops. The other drivers use poly_wait(). */
+	/* Rendering uses driver-owned OpenMP loops or the shared polygon renderer. */
 	return strcmp(driver, "apple2.c") == 0
 		|| strcmp(driver, "apple2gs.c") == 0
+		|| strcmp(driver, "dc_atomiswave.c") == 0
 		|| strcmp(driver, "gaelco3d.c") == 0
 		|| strcmp(driver, "gticlub.c") == 0
 		|| strcmp(driver, "hng64.c") == 0

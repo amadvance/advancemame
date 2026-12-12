@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders: Andrea Mazzoleni
 /*
- * Shared block cache for PSX, MIPS III, SH-2, SH-3 and PPC602. Included once per core,
+ * Shared block cache for PSX, MIPS III, SH-2, SH-3, SH-4 and PPC602. Included once per core,
  * after struct jit_block and sljit_mame.h; intentionally no include guard.
  * The core owns each cache instance. Compilation, memory access, codemaps
  * and code budgets stay in the CPU.
@@ -24,6 +24,8 @@
  * Required configuration: JIT_TABLE_SIZE (total slots), JIT_CACHE_PC_SHIFT,
  * JIT_CACHE_NAME. Optional: JIT_CACHE_XOR_SHIFT, JIT_CACHE_CHAIN and
  * JIT_CACHE_INVALIDATE (enable individual entry invalidation).
+ * A core can define JIT_CACHE_ON_CODE_FREE(block) to update its budget
+ * before a native block is freed and its slot is cleared.
  *
  * More ways keep the total capacity fixed and reduce the number of sets.
  * Full sets use the selected policy; invalid slots are always used first.
@@ -196,8 +198,12 @@ static inline struct jit_block* jit_cache_find(struct jit_cache* cache, UINT32 p
 
 static void jit_cache_drop(struct jit_block* block)
 {
-	if (block->code)
+	if (block->code) {
+#ifdef JIT_CACHE_ON_CODE_FREE
+		JIT_CACHE_ON_CODE_FREE(block);
+#endif
 		sljit_free_code(block->code, NULL);
+	}
 	memset(block, 0, sizeof(*block));
 }
 

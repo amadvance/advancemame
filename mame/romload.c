@@ -883,7 +883,10 @@ static int process_rom_entries(rom_load_data* romdata, const rom_entry* romp)
 					romdata->file = NULL;
 				}
 			} else {
-				romp++; /* skip over file */
+				/* Continuations and reloads belong to the skipped BIOS file. */
+				do
+					romp++;
+				while (ROMENTRY_ISCONTINUE(romp) || ROMENTRY_ISIGNORE(romp) || ROMENTRY_ISRELOAD(romp));
 			}
 			/* The prefix belongs to this file, including all of its chunks. */
 			romdata->archive_bios = 0;
