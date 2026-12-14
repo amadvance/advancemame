@@ -728,7 +728,19 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 
 	sdl_icon(sdl_state.window);
 
-	/* grab mouse and keyboard, but not in window mode */
+	if (sdl_overlay_set() != 0) {
+		error_set("Unable to set the SDL video mode.");
+		goto err_window;
+	}
+
+	/*
+	 * Grab mouse and keyboard, but not in window mode.
+	 *
+	 * This must be done after creating the renderer, because SDL can recreate
+	 * the window to get the graphics context it needs, and the new window
+	 * loses the relative mouse mode. Without it the pointer stops at the
+	 * screen border and no more movement is reported.
+	 */
 	if (sdl_state.output != adv_output_window) {
 #if SDL_MAJOR_VERSION == 3
 		SDL_SetWindowMouseGrab(sdl_state.window, true);
@@ -740,11 +752,6 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 		/* set the mouse movements as relative */
 		SDL_SetRelativeMouseMode(SDL_TRUE);
 #endif
-	}
-
-	if (sdl_overlay_set() != 0) {
-		error_set("Unable to set the SDL video mode.");
-		goto err_window;
 	}
 
 	/* disable the mouse cursor on fullscreen mode */
