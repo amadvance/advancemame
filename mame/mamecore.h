@@ -12,6 +12,38 @@
 #include <stdlib.h>
 #include "osd_cpu.h"
 
+/* CPU features, keep in sync with advance/lib/portable.h */
+#if defined(__i386__)
+#define CONFIG_X86 1
+#define CONFIG_X86_32 1
+#endif
+
+#if defined(__x86_64__)
+#define CONFIG_X86 1
+#define CONFIG_X86_64 1
+#endif
+
+#if defined(__SSE2__)
+#define CONFIG_SSE2 1
+#endif
+
+#if defined(__aarch64__)
+#if defined(__ARM_NEON) || defined(__ARM_NEON__)
+#define CONFIG_NEON 1
+#define CONFIG_NEON_64 1
+#endif
+#if defined(__ARM_FEATURE_CRC32)
+#define CONFIG_ARM_CRC 1
+#endif
+#endif
+
+#if defined(__arm__)
+#if defined(__ARM_NEON) || defined(__ARM_NEON__)
+#define CONFIG_NEON 1
+#define CONFIG_NEON_32 1
+#endif
+#endif
+
 /* FPTR is a type that can be used to cast a pointer to a scalar */
 /* 64-bit platforms should define __LP64__ */
 #ifdef __LP64__
