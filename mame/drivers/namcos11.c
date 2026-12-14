@@ -1295,15 +1295,26 @@ static MACHINE_DRIVER_START(tekken2_crop)
 	MDRV_VISIBLE_AREA(0, 511, 10, 239)
 MACHINE_DRIVER_END
 
-static DRIVER_INIT(tekken2b_crop)
+static DRIVER_INIT(tekken_crop)
 {
 	init_namcos11();
 	psx_gpu_crop_display(0, 0, 10, 0);
 }
 
-static MACHINE_DRIVER_START(tekken2b_crop)
+static MACHINE_DRIVER_START(tekken_crop)
 	MDRV_IMPORT_FROM(coh100)
 	MDRV_VISIBLE_AREA(0, 511, 10, 239)
+MACHINE_DRIVER_END
+
+static DRIVER_INIT(primglex_crop)
+{
+	init_namcos11();
+	psx_gpu_crop_display(0, 0, 8, 8);
+}
+
+static MACHINE_DRIVER_START(primglex_crop)
+	MDRV_IMPORT_FROM(coh110)
+	MDRV_VISIBLE_AREA(0, 511, 8, 231)
 MACHINE_DRIVER_END
 
 static DRIVER_INIT(starswep_crop)
@@ -1880,14 +1891,14 @@ ROM_START(pocketrc)
 	ROM_RELOAD(0x800000, 0x400000)
 ROM_END
 
-GAME(1994, tekken, 0, coh100, tekken, namcos11, ROT0, "Namco", "Tekken (World, TE2/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1994, tekkenb, tekken, coh100, tekken, namcos11, ROT0, "Namco", "Tekken (World, TE2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1994, tekkenac, tekken, coh100, tekken, namcos11, ROT0, "Namco", "Tekken (Asia, TE4/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1994, tekkenjb, tekken, coh100, tekken, namcos11, ROT0, "Namco", "Tekken (Japan, TE1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1994, tekken, 0, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken (World, TE2/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1994, tekkenb, tekken, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken (World, TE2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1994, tekkenac, tekken, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken (Asia, TE4/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1994, tekkenjb, tekken, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken (Japan, TE1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, tekken2, 0, tekken2_crop, tekken, tekken2_crop, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.D)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, tekken2b, tekken2, tekken2b_crop, tekken, tekken2b_crop, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, tekken2ub, tekken2, tekken2b_crop, tekken, tekken2b_crop, ROT0, "Namco", "Tekken 2 Ver.B (US, TES3/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, tekken2a, tekken2, tekken2b_crop, tekken, tekken2b_crop, ROT0, "Namco", "Tekken 2 (World, TES2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1995, tekken2b, tekken2, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken 2 Ver.B (World, TES2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1995, tekken2ub, tekken2, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken 2 Ver.B (US, TES3/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1995, tekken2a, tekken2, tekken_crop, tekken, tekken_crop, ROT0, "Namco", "Tekken 2 (World, TES2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, souledge, 0, coh110, souledge, namcos11, ROT0, "Namco", "Soul Edge Ver. II (Asia, SO4/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1995, souledgeuc, souledge, coh110, souledge, namcos11, ROT0, "Namco", "Soul Edge Ver. II (US, SO3/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1995, souledgeua, souledge, coh110, souledge, namcos11, ROT0, "Namco", "Soul Edge (US, SO3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -1896,7 +1907,7 @@ GAME(1995, dunkmnia, 0, coh110, namcos11, namcos11, ROT0, "Namco", "Dunk Mania (
 GAME(1995, dunkmniajc, dunkmnia, coh110, namcos11, namcos11, ROT0, "Namco", "Dunk Mania (Japan, DM1/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1995, xevi3dg, 0, coh110, namcos11, namcos11, ROT0, "Namco", "Xevious 3D/G (World, XV32/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1995, xevi3dgj, xevi3dg, coh110, namcos11, namcos11, ROT0, "Namco", "Xevious 3D/G (Japan, XV31/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, primglex, 0, coh110, tekken, namcos11, ROT0, "Namco", "Prime Goal EX (Japan, PG1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1996, primglex, 0, primglex_crop, tekken, primglex_crop, ROT0, "Namco", "Prime Goal EX (Japan, PG1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, danceyes, 0, coh110, namcos11, namcos11, ROT0, "Namco", "Dancing Eyes (World, DC2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, danceyesj, danceyes, coh110, namcos11, namcos11, ROT0, "Namco", "Dancing Eyes (Japan, DC1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, pocketrc, 0, pocketrc, pocketrc, namcos11, ROT0, "Namco", "Pocket Racer (Japan, PKR1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
