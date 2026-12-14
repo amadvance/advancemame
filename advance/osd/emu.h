@@ -620,6 +620,7 @@ struct advance_sound_context {
 adv_error advance_sound_init(struct advance_sound_context* context, adv_conf* cfg_context);
 void advance_sound_done(struct advance_sound_context* context);
 adv_error advance_sound_config_load(struct advance_sound_context* context, adv_conf* cfg_context, struct mame_option* game_options);
+unsigned advance_sound_buffered(struct advance_sound_context* context);
 int advance_sound_latency_diff(struct advance_sound_context* context, double extra_latency);
 int advance_sound_latency(struct advance_sound_context* context, double extra_latency);
 void advance_sound_latency_fill(struct advance_sound_context* context, double extra_latency, adv_bool restart_flag);
@@ -848,6 +849,7 @@ struct advance_video_state_context {
 	adv_bool render_fast_flag; /**< If the emulated graphics hardware is using the fast rendering. */
 
 	int latency_diff; /**< Current sound latency error in samples. */
+	unsigned latency_buffered; /**< Current sound buffered samples. */
 
 #ifdef USE_SMP
 	/* Thread */
@@ -1019,6 +1021,7 @@ void advance_video_reconfigure(struct advance_video_context* context, struct adv
 #define VIDEO_VSYNC_DEADLINE 0.94
 
 void advance_video_vsync_update(struct advance_video_context* context, const struct advance_estimate_context* estimate_context);
+void advance_video_time(const struct advance_estimate_context* estimate_context, double* full, double* skip);
 void advance_video_skip(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context);
 void advance_video_sync(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, adv_bool skip_flag);
 void advance_video_frame(struct advance_video_context* context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, adv_bool skip_flag);

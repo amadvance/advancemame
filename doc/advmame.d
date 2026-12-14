@@ -57,7 +57,7 @@ Keys
 		F8 - Decrease frame skip.
 		F9 - Increase frame skip.
 		F10 - Speed throttle.
-		F11 - Display frames per second.
+		F11 - Display the speed information, see `Speed Information`.
 		F12 - Save a snapshot.
 		P - Pause.
 		PAD * - Turbo mode (hold).
@@ -299,6 +299,85 @@ Features
 	If the underlying operating system allows it, AdvanceMAME releases
 	the CPU when it isn't used after computing each frame, reducing
 	CPU occupation.
+
+  Speed Information
+	Press `f11` to show or hide the speed information in the top
+	left corner of the screen. It's also shown for two seconds
+	when you press `f8`, `f9` or `f10`, and it's hidden while
+	recording sound or video.
+
+	Each line reports a label, a value and a unit. The lines that
+	don't apply to the current game or configuration are omitted.
+
+		mode - The synchronization mode: `auto` for the
+			automatic frame skip, `fix` for a fixed frame skip
+			selected with `f8` and `f9` or with the
+			`display_frameskip` option, `slow` when even the
+			selected frame skip cannot reach the full speed,
+			`turbo` while the turbo key is pressed, `free` when
+			the throttle is disabled with `f10`, and `startup`
+			during the fast startup of the `sync_startuptime`
+			option.
+		draw - The percentage of drawn frames. With 100% no
+			frame is skipped.
+		speed - The measured speed of the emulation, compared
+			with the requested one.
+		render - The rendering of the emulated graphics hardware,
+			`fast` or `acc` (accurate), as selected by the
+			`misc_render` option. Only for the games that
+			support it.
+		slowdown - The slowdown simulation, `fast` or `acc`
+			(accurate), as selected by the `misc_slowdown` option. Only for
+			the games that support it.
+		omp - The number of OpenMP threads used by the emulation
+			and by the video output.
+		async - Shown when the game renders in the asynchronous
+			work thread available with the `misc_smp` option.
+		full - The time to compute and draw a frame, as a
+			percentage of the time available for a frame.
+		skip - The time to compute a frame without drawing it, as
+			a percentage of the time available for a frame.
+		emu - The time spent by the emulation for a drawn frame,
+			as a percentage of the time available for a frame.
+		blit - The time spent to draw the game image, with the
+			video effects, the user interface and the audio
+			processing, as a percentage of the time available
+			for a frame. It doesn't include the time to present
+			the image on the screen and the synchronization waits.
+		audio - The duration in milliseconds of the audio waiting
+			in the buffer to be played. It's measured when a frame
+			is completed, before adding its audio. It's usually
+			near the `sound_latency` option plus the time of a
+			frame, and it goes toward zero when the buffer is
+			running out of audio, with possible audible breaks.
+		vsync - The frames are synchronized with the video refresh,
+			as selected by the `display_vsync` option.
+		timer - The video synchronization is temporarily replaced
+			by the timer, because one of the last 60 frames wasn't
+			ready in time for the video refresh. The value is the
+			number of frames until the video synchronization is
+			restored, if no other frame is late.
+		frame - The number of frames emulated, including the
+			skipped ones.
+
+	The `vsync` and `timer` lines appear only when the video
+	synchronization is enabled and the refresh rate of the video
+	mode is compatible with the game.
+
+	The `full` time combines `emu` and `blit` with the preparation of
+	the frame. With the `misc_smp` option the emulation and the
+	drawing run in parallel, and only the longest of the two counts.
+	Otherwise they are added.
+
+	When `full` is over 100% the game cannot run at full speed without
+	skipping frames. The automatic frame skip uses the difference
+	between `full` and `skip` to select how many frames to skip.
+	If a skipped frame costs almost as much as a drawn one, skipping
+	frames doesn't recover the speed, and the mode becomes `slow`.
+
+	If `emu` is near `full`, the emulation is the limit, and a lighter
+	video effect doesn't help. If `blit` is near `full`, a lighter
+	video effect improves the speed.
 
   Audio Control
 	The audio volume is automatically adjusted to ensure
@@ -954,7 +1033,8 @@ Configuration
 			value 1.
 
 	Use `f11` to display the speed your computer is actually
-	reaching. If it is below 100%, increase the frame skip value.
+	reaching, as described in the `Speed Information` section.
+	If it is below 100%, increase the frame skip value.
 	You can press `F8/F9` to change frame skip while running the game.
 	When set to auto (default), the frame skip setting is
 	dynamically adjusted during runtime to display the maximum
@@ -1983,9 +2063,9 @@ Configuration
 	recording and to save the clip press `enter`. If you press the
 	start key more than one time the recording starts from the
 	last press.
-	The speed mark and on-screen speed information are hidden only
-	while sound or video recording is active, and resume normally
-	when recording stops.
+	The speed mark and the speed information of `f11` (see
+	`Speed Information`) are hidden only while sound or video
+	recording is active, and resume normally when recording stops.
 
     record_sound
 	Enables or disables the sound recording.
@@ -2215,8 +2295,9 @@ Configuration
 	gameplay.
 
 	For the games that support it, like the Cave CV1000
-	ones, the speed information displayed with `f11' reports
-	the current slowdown simulation, `fast' or `accurate'.
+	ones, the `slowdown` line of the speed information displayed
+	with `f11` reports the current slowdown simulation, see
+	`Speed Information`.
 
     misc_render
 	Selects how the emulated graphics hardware renders the images.
@@ -2242,9 +2323,9 @@ Configuration
 	`-debug_snap_step' options, and during the video
 	recording, the auto rendering is always accurate.
 
-	For the games that support it, the speed information
-	displayed with `f11' reports the current rendering, `fast'
-	or `accurate'.
+	For the games that support it, the `render` line of the speed
+	information displayed with `f11` reports the current rendering,
+	see `Speed Information`.
 
     misc_bios
 	Selects the game bios in AdvanceMAME.

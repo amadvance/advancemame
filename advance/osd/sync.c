@@ -247,7 +247,10 @@ void advance_video_vsync_update(struct advance_video_context* context, const str
 	}
 }
 
-static void video_time(struct advance_video_context* context, struct advance_estimate_context* estimate_context, double* full, double* skip)
+/**
+ * Estimate the cost of a full and of a skipped frame.
+ */
+void advance_video_time(const struct advance_estimate_context* estimate_context, double* full, double* skip)
 {
 	*full = video_work(estimate_context, estimate_context->estimate_mame_full, estimate_context->estimate_osd_full, estimate_context->estimate_common_full);
 	*skip = video_work(estimate_context, estimate_context->estimate_mame_skip, estimate_context->estimate_osd_skip, estimate_context->estimate_common_skip);
@@ -317,7 +320,7 @@ static void video_skip_recompute(struct advance_video_context* context, struct a
 	unsigned i;
 	adv_bool slow;
 
-	video_time(context, estimate_context, &full, &skip);
+	advance_video_time(estimate_context, &full, &skip);
 
 	if (!context->state.turbo_flag && estimate_context->estimate_skip_age < ESTIMATE_SKIP_MAX_AGE)
 		ratio = video_skip_ratio(step, full, skip);
@@ -424,7 +427,7 @@ static adv_bool video_render_recompute(struct advance_video_context* context, st
 		return 0;
 	}
 
-	video_time(context, estimate_context, &full, &skip);
+	advance_video_time(estimate_context, &full, &skip);
 
 	if (!context->state.render_fast_flag) {
 		if (full >= step) {
@@ -623,6 +626,7 @@ void advance_video_sync(struct advance_video_context* context, struct advance_so
 		advance_sound_latency_fill(sound_context, delay, restart_flag);
 
 		__atomic_store_n(&context->state.latency_diff, advance_sound_latency_diff(sound_context, delay), __ATOMIC_SEQ_CST);
+		__atomic_store_n(&context->state.latency_buffered, advance_sound_buffered(sound_context), __ATOMIC_SEQ_CST);
 	} else {
 		++context->state.sync_skip_counter;
 	}
