@@ -674,6 +674,17 @@ int advance_sound_latency(struct advance_sound_context* context, double extra_la
 }
 
 /**
+ * Return the number of samples currently buffered.
+ */
+unsigned advance_sound_buffered(struct advance_sound_context* context)
+{
+	if (!context->state.active_flag)
+		return 0;
+
+	return soundb_buffered();
+}
+
+/**
  * Return the current sound latency error.
  * If this value is positive the stream needs less samples.
  * If this values is negative the stream needs more samples.

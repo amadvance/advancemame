@@ -1365,31 +1365,43 @@ static void ui_scroll_update(struct advance_ui_context* context, adv_bitmap* dst
 	context->state.ui_scroll_flag = 0;
 }
 
-static void ui_direct_text_update(struct advance_ui_context* context, adv_bitmap* dst, struct ui_color_set* color)
+/**
+ * Size of the direct text along its direction, also when rotated.
+ */
+static unsigned ui_direct_text_size(struct advance_ui_context* context, const char* begin, const char* end)
 {
-	const char* begin = context->state.ui_direct_buffer;
-	const char* end = context->state.ui_direct_buffer + strlen(context->state.ui_direct_buffer);
-	int pos_x, pos_y;
-	int size_x, size_y;
-	unsigned orientation;
+	if ((context->config.ui_font_orientation & OSD_ORIENTATION_SWAP_XY) != 0)
+		return adv_font_sizey_string(context->state.ui_font_oriented, begin, end);
+	else
+		return adv_font_sizex_string(context->state.ui_font_oriented, begin, end);
+}
 
-	orientation = context->config.ui_font_orientation;
+/**
+ * Draw a piece of the direct text at an offset along the line.
+ * The text is cut at the border of the screen.
+ */
+static void ui_direct_text_put(struct advance_ui_context* context, adv_bitmap* dst, struct ui_color_set* color, unsigned line, unsigned offset, const char* begin, const char* end)
+{
+	adv_font* font = context->state.ui_font_oriented;
+	unsigned orientation = context->config.ui_font_orientation;
+	int pos_x, pos_y;
 
 	if ((orientation & OSD_ORIENTATION_SWAP_XY) != 0) {
-		end = adv_font_sizey_limit(context->state.ui_font_oriented, begin, end, dst->size_y);
-		size_x = adv_font_sizex(context->state.ui_font_oriented);
-		size_y = adv_font_sizey_string(context->state.ui_font_oriented, begin, end);
-
-		pos_x = 0;
-		pos_y = dst->size_y - size_y;
+		if (offset >= dst->size_y)
+			return;
+		end = adv_font_sizey_limit(font, begin, end, dst->size_y - offset);
+		pos_x = line * adv_font_sizex(font);
+		pos_y = offset;
 	} else {
-		end = adv_font_sizex_limit(context->state.ui_font_oriented, begin, end, dst->size_x);
-		size_x = adv_font_sizex_string(context->state.ui_font_oriented, begin, end);
-		size_y = adv_font_sizey(context->state.ui_font_oriented);
-
-		pos_x = dst->size_x - size_x;
-		pos_y = 0;
+		if (offset >= dst->size_x)
+			return;
+		end = adv_font_sizex_limit(font, begin, end, dst->size_x - offset);
+		pos_x = offset;
+		pos_y = line * adv_font_sizey(font);
 	}
+
+	if (begin == end)
+		return;
 
 	if ((orientation & OSD_ORIENTATION_FLIP_X) != 0) {
 		pos_x = dst->size_x - 1 - pos_x;
@@ -1398,7 +1410,78 @@ static void ui_direct_text_update(struct advance_ui_context* context, adv_bitmap
 		pos_y = dst->size_y - 1 - pos_y;
 	}
 
-	adv_font_put_string_oriented(context->state.ui_font_oriented, dst, pos_x, pos_y, begin, end, color->ui_f.p, color->ui_b.p, context->config.ui_font_orientation);
+	adv_font_put_string_oriented(font, dst, pos_x, pos_y, begin, end, color->ui_f.p, color->ui_b.p, orientation);
+}
+
+/**
+ * Draw each line of the direct text in the top left corner.
+ * Tabs split a line in a label, a value and a unit. The values are
+ * right aligned in a column after the longest label, and the units
+ * follow in a column of their own.
+ */
+static void ui_direct_text_update(struct advance_ui_context* context, adv_bitmap* dst, struct ui_color_set* color)
+{
+	static const char spaces[] = "                                                                ";
+	adv_font* font = context->state.ui_font_oriented;
+	const char* begin;
+	unsigned width[3];
+	unsigned line_max;
+	unsigned space;
+	unsigned box;
+	unsigned count;
+	unsigned line;
+	unsigned i;
+
+	if ((context->config.ui_font_orientation & OSD_ORIENTATION_SWAP_XY) != 0)
+		line_max = dst->size_x / adv_font_sizex(font);
+	else
+		line_max = dst->size_y / adv_font_sizey(font);
+
+	/* the widest label, value and unit */
+	for (i = 0; i < 3; ++i)
+		width[i] = 0;
+	for (begin = context->state.ui_direct_buffer; *begin; ) {
+		const char* next = begin + strcspn(begin, "\n");
+		for (i = 0; i < 3 && begin <= next; ++i) {
+			const char* end = begin + strcspn(begin, "\t\n");
+			unsigned size = ui_direct_text_size(context, begin, end);
+			if (width[i] < size)
+				width[i] = size;
+			begin = end + 1;
+		}
+		begin = *next ? next + 1 : next;
+	}
+
+	/* a space after the labels and at the end of the box */
+	space = ui_direct_text_size(context, spaces, spaces + 1);
+	box = width[0] + space + width[1] + width[2] + space;
+	count = (box + space - 1) / space;
+	if (count > sizeof(spaces) - 1)
+		count = sizeof(spaces) - 1;
+
+	/* the lines that don't fit are dropped */
+	begin = context->state.ui_direct_buffer;
+	for (line = 0; *begin && line < line_max; ++line) {
+		const char* next = begin + strcspn(begin, "\n");
+		unsigned offset = 0;
+
+		/* the background of the whole box, the text is drawn over it */
+		ui_direct_text_put(context, dst, color, line, 0, spaces, spaces + count);
+
+		for (i = 0; i < 3 && begin <= next; ++i) {
+			const char* end = begin + strcspn(begin, "\t\n");
+
+			if (i == 1)
+				offset = width[0] + space + width[1] - ui_direct_text_size(context, begin, end);
+			else if (i == 2)
+				offset = width[0] + space + width[1];
+
+			ui_direct_text_put(context, dst, color, line, offset, begin, end);
+			begin = end + 1;
+		}
+
+		begin = *next ? next + 1 : next;
+	}
 
 	context->state.ui_direct_text_flag = 0;
 }

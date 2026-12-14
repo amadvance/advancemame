@@ -312,6 +312,81 @@ static void video_command_combine(struct advance_video_context* context, struct 
 	}
 }
 
+/**
+ * Append a line to the information text.
+ * Tabs separate the label, the value and the unit, to align them in columns.
+ */
+static void video_info_line(char* buffer, unsigned size, const char* label, const char* unit, const char* text, ...)
+{
+	unsigned l = strlen(buffer);
+	va_list arg;
+
+	snprintf(buffer + l, size - l, "%s %s\t", l ? "\n" : "", label);
+	l = strlen(buffer);
+
+	va_start(arg, text);
+	vsnprintf(buffer + l, size - l, text, arg);
+	va_end(arg);
+	l = strlen(buffer);
+
+	snprintf(buffer + l, size - l, "\t%s", unit);
+}
+
+/**
+ * Information text, one item for line.
+ * The frame costs are relative to the frame time and explain the frameskip
+ * decisions: emulation and blit are the two parts of a full frame.
+ * The audio line shows the duration of the buffered sound,
+ * followed by the VSync, or the timer with the frames until a
+ * suspended VSync resumes. The last line is the number of frames.
+ */
+static void video_info(struct advance_video_context* context, struct advance_estimate_context* estimate_context, const char* mode, unsigned skip, unsigned rate, char* buffer, unsigned size)
+{
+	double step = context->state.skip_step;
+	double full;
+	double full_skip;
+
+	buffer[0] = 0;
+
+	video_info_line(buffer, size, "mode", "", "%s", mode);
+	video_info_line(buffer, size, "draw", "%", "%u", skip);
+	video_info_line(buffer, size, "speed", "%", "%u", rate);
+
+	/* rendering of the emulated graphics hardware, it changes with misc_render auto */
+	if (mame_ui_render_supported())
+		video_info_line(buffer, size, "render", "", "%s", mame_ui_render_accurate_get() ? "acc" : "fast");
+
+	/* slowdown of the emulated CPU, it changes with misc_slowdown auto */
+	if (mame_ui_slowdown_supported())
+		video_info_line(buffer, size, "slowdown", "", "%s", mame_ui_slowdown_get() ? "acc" : "fast");
+
+#if defined(USE_SMP) && defined(_OPENMP)
+	video_info_line(buffer, size, "omp", "", "%d/%d", context->state.thread_emu_omp_threads, context->state.thread_video_omp_threads);
+#endif
+	if (advance_async_is_used())
+		video_info_line(buffer, size, "async", "", "on");
+
+	advance_video_time(estimate_context, &full, &full_skip);
+	video_info_line(buffer, size, "full", "%", "%.0f", 100 * full / step);
+	video_info_line(buffer, size, "skip", "%", "%.0f", 100 * full_skip / step);
+	video_info_line(buffer, size, "emu", "%", "%.0f", 100 * estimate_context->estimate_mame_full / step);
+	video_info_line(buffer, size, "blit", "%", "%.0f", 100 * estimate_context->estimate_osd_full / step);
+
+	if (CONTEXT.sound.state.active_flag && CONTEXT.sound.state.rate) {
+		unsigned buffered = __atomic_load_n(&context->state.latency_buffered, __ATOMIC_SEQ_CST);
+		video_info_line(buffer, size, "audio", "ms", "%u", buffered * 1000 / CONTEXT.sound.state.rate);
+	}
+
+	if (context->state.sync_vsync_available) {
+		if (context->state.vsync_flag)
+			video_info_line(buffer, size, "vsync", "", "%s", "");
+		else
+			video_info_line(buffer, size, "timer", "", "%u", context->state.sync_vsync_late_frames);
+	}
+
+	video_info_line(buffer, size, "frame", "", "%u", context->state.frame_counter);
+}
+
 static void video_command(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_safequit_context* safequit_context, struct advance_ui_context* ui_context, adv_conf* cfg_context, int leds_status, unsigned input, adv_bool skip_flag, int knocker_status)
 {
 	/* increment the number of frames */
@@ -468,6 +543,7 @@ static void video_command(struct advance_video_context* context, struct advance_
 
 	if (context->state.info_flag) {
 		char buffer[256];
+		const char* mode;
 		unsigned skip;
 		unsigned rate;
 		unsigned l;
@@ -484,18 +560,22 @@ static void video_command(struct advance_video_context* context, struct advance_
 		skip = 100 * context->state.skip_level_full / (context->state.skip_level_full + context->state.skip_level_skip);
 
 		if (context->state.fastest_flag) {
-			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "startup", skip, rate);
+			mode = "startup";
 		} else if (!context->state.sync_throttle_flag) {
-			snprintf(buffer, sizeof(buffer), " %s 100%% - %3d%%", "free", rate);
+			mode = "free";
+			skip = 100;
 		} else if (context->state.turbo_flag) {
-			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "turbo", skip, rate);
+			mode = "turbo";
 		} else if (context->state.skip_slow_flag) {
-			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "slow", skip, rate);
+			mode = "slow";
 		} else if (context->config.frameskip_auto_flag) {
-			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "auto", skip, rate);
+			mode = "auto";
 		} else {
-			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "fix", skip, rate);
+			mode = "fix";
 		}
+
+		/* the scripts keep the single line format */
+		snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", mode, skip, rate);
 
 		/* use the fixed space char */
 		/* 100% - 100% */
@@ -508,24 +588,7 @@ static void video_command(struct advance_video_context* context, struct advance_
 
 		hardware_script_info(0, 0, 0, buffer);
 
-		/* rendering of the emulated graphics hardware, it changes with misc_render auto */
-		if (mame_ui_render_supported()) {
-			snprintf(buffer + l, sizeof(buffer) - l, " %s", mame_ui_render_accurate_get() ? "accurate" : "fast");
-			l = strlen(buffer);
-		}
-
-		/* slowdown of the emulated CPU, it changes with misc_slowdown auto */
-		if (mame_ui_slowdown_supported()) {
-			snprintf(buffer + l, sizeof(buffer) - l, " %s", mame_ui_slowdown_get() ? "accurate" : "fast");
-			l = strlen(buffer);
-		}
-
-#if defined(USE_SMP) && defined(_OPENMP)
-		snprintf(buffer + l, sizeof(buffer) - l, " omp %d/%d", context->state.thread_emu_omp_threads, context->state.thread_video_omp_threads);
-		l = strlen(buffer);
-#endif
-		if (advance_async_is_used())
-			snprintf(buffer + l, sizeof(buffer) - l, " async");
+		video_info(context, estimate_context, mode, skip, rate, buffer, sizeof(buffer));
 		advance_ui_direct_text(ui_context, buffer);
 	} else {
 		char buffer[256];
@@ -2012,6 +2075,7 @@ adv_error advance_video_init(struct advance_video_context* context, adv_conf* cf
 	for (i = 0; i < AUDIOVIDEO_MEASURE_MAX; ++i)
 		context->state.av_sync_map[i] = 0;
 	context->state.latency_diff = 0;
+	context->state.latency_buffered = 0;
 
 	conf_bool_register_default(cfg_context, "display_scanlines", 0);
 	conf_bool_register_default(cfg_context, "display_vsync", 1);
