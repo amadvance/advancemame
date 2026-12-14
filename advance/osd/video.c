@@ -416,10 +416,8 @@ static void video_command(struct advance_video_context* context, struct advance_
 		}
 	}
 
-	if ((input & OSD_INPUT_TOGGLE_DEBUG) != 0) {
-		context->state.debugger_flag = !context->state.debugger_flag;
-		advance_video_invalidate_screen(context);
-	}
+	if ((input & OSD_INPUT_TOGGLE_DEBUG) != 0)
+		osd2_debugger_focus(!context->state.debugger_flag);
 
 	if ((input & OSD_INPUT_COCKTAIL) != 0) {
 		/* the video thread may still be drawing with the pipeline that is going to be destroyed */
@@ -458,7 +456,7 @@ static void video_command(struct advance_video_context* context, struct advance_
 		advance_ui_direct_slow(ui_context, 0);
 		advance_ui_direct_frameskip(ui_context, 0);
 		advance_ui_direct_fast(ui_context, 1);
-	} else if (context->state.skip_level_disable_flag) {
+	} else if (context->state.skip_slow_flag) {
 		advance_ui_direct_slow(ui_context, 1);
 		advance_ui_direct_frameskip(ui_context, 0);
 		advance_ui_direct_fast(ui_context, 0);
@@ -491,7 +489,7 @@ static void video_command(struct advance_video_context* context, struct advance_
 			snprintf(buffer, sizeof(buffer), " %s 100%% - %3d%%", "free", rate);
 		} else if (context->state.turbo_flag) {
 			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "turbo", skip, rate);
-		} else if (context->state.skip_level_disable_flag) {
+		} else if (context->state.skip_slow_flag) {
 			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "slow", skip, rate);
 		} else if (context->config.frameskip_auto_flag) {
 			snprintf(buffer, sizeof(buffer), " %s %3d%% - %3d%%", "auto", skip, rate);
@@ -550,15 +548,11 @@ static void video_command(struct advance_video_context* context, struct advance_
 /***************************************************************************/
 /* Frame */
 
-static void video_frame_start(struct advance_video_context* context)
+static void video_frame_stop(struct advance_video_context* context, struct advance_estimate_context* estimate_context, adv_bool vsync, target_clock_t last)
 {
-	update_start();
-}
-
-static void video_frame_stop(struct advance_video_context* context)
-{
-	adv_bool vsync = context->state.vsync_flag;
+	double period = 0;
 	target_clock_t start;
+	target_clock_t end;
 	target_clock_t stop;
 
 	start = target_clock();
@@ -567,9 +561,41 @@ static void video_frame_stop(struct advance_video_context* context)
 	if (vsync && (video_flags() & MODE_FLAGS_RETRACE_WAIT_SYNC) != 0)
 		vsync = 0;
 
+	if (vsync && last) {
+		/* Backends that wait inside the present use the previous
+		   completion as their retrace reference. Bypass the wait
+		   on this frame when it is already too close to the retrace. */
+		period = TARGET_CLOCKS_PER_SEC / context->state.mode_vclock;
+		context->state.sync_vsync_late = start - last >= VIDEO_VSYNC_DEADLINE * period;
+		if (context->state.sync_vsync_late)
+			vsync = 0;
+	}
+
 	update_stop(update_x_get(), update_y_get(), video_size_x(), video_size_y(), vsync);
 
-	stop = target_clock() - start;
+	end = target_clock();
+	stop = end - start;
+
+	if (vsync) {
+		/* Uploading inside update_stop can still miss a retrace
+		   after starting the update in time. */
+		if (period && end - last >= (1 + VIDEO_VSYNC_DEADLINE) * period)
+			context->state.sync_vsync_late = 1;
+		context->state.sync_present_last = end;
+	}
+
+	/*
+	 * On a missed retrace the timer needs the intended presentation time,
+	 * not the time before drawing. The previous synchronized present gives
+	 * us that deadline even if we bypassed the wait or missed it during upload.
+	 */
+	if (period && context->state.sync_vsync_late) {
+		context->state.sync_last = end / (double)TARGET_CLOCKS_PER_SEC;
+		context->state.sync_pivot = (period - (end - last)) / TARGET_CLOCKS_PER_SEC;
+	}
+
+	if (!vsync)
+		estimate_context->estimate_osd_sample += (double)stop / TARGET_CLOCKS_PER_SEC;
 
 	context->state.update_timing_map[context->state.update_timing_i] = stop;
 	++context->state.update_timing_i;
@@ -583,6 +609,23 @@ static void video_frame_stop(struct advance_video_context* context)
 
 static void video_frame_update_now(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, struct advance_safequit_context* safequit_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
 {
+	/*
+	 * The timer already paces frameskip cycles and the first frame after
+	 * an isolated skip. Decide before advance_video_sync consumes the skip
+	 * count so SDL doesn't wait for a second refresh on the same frame.
+	 */
+	adv_bool vsync = context->state.vsync_flag && !context->state.skip_level_skip
+		&& !context->state.sync_skip_counter;
+	/*
+	 * Only a synchronized present of the previous frame gives the retrace
+	 * phase. Skips, presents without vsync, vsync changes and the restart
+	 * after a mode change all leave it cleared.
+	 */
+	target_clock_t last = context->state.sync_warming_up_flag ? 0 : context->state.sync_present_last;
+
+	context->state.sync_vsync_late = -1;
+	context->state.sync_present_last = 0;
+
 	if (!context->config.measure_time) {
 		/* Yield before waiting for the frame synchronization point. */
 		target_yield();
@@ -590,12 +633,17 @@ static void video_frame_update_now(struct advance_video_context* context, struct
 		advance_video_sync(context, sound_context, estimate_context, skip_flag);
 	}
 
-	/* clear stale video pages here because SDL rendering must stay on the video thread */
-	if (!skip_flag && !context->state.debugger_flag && !context->state.blit_pipeline_flag)
-		advance_video_invalidate_screen(context);
-
-	/* start updating */
-	video_frame_start(context);
+	/*
+	 * Keep audio and frame accounting running on skips, but leave the
+	 * display untouched. Even an empty update would upload the previous
+	 * image and call SDL_RenderPresent, which can block until retrace.
+	 */
+	if (!skip_flag) {
+		/* clear stale pages on the thread that owns the SDL renderer */
+		if (!context->state.debugger_flag && !context->state.blit_pipeline_flag)
+			advance_video_invalidate_screen(context);
+		update_start();
+	}
 
 	/* estimate the time */
 	advance_estimate_osd_begin(estimate_context);
@@ -610,7 +658,8 @@ static void video_frame_update_now(struct advance_video_context* context, struct
 	advance_estimate_osd_end(estimate_context, skip_flag);
 
 	/* stop updating, this may include a vsync and it's out of the time estimation */
-	video_frame_stop(context);
+	if (!skip_flag)
+		video_frame_stop(context, estimate_context, vsync, last);
 }
 
 /**
@@ -731,17 +780,10 @@ static void video_thread_bitmap_free(struct osd_bitmap* bitmap)
 static void video_frame_prepare(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
 {
 #ifdef USE_SMP
-	/* duplicate the data */
-	pthread_mutex_lock(&context->state.thread_video_mutex);
-
-	/* wait for the stop notification  */
-	while (context->state.thread_state_ready_flag) {
-		pthread_cond_wait(&context->state.thread_video_cond, &context->state.thread_video_mutex);
-	}
-
+	/* the previous update has finished and the worker stays idle until THREAD_FRAME */
 	advance_estimate_common_begin(estimate_context);
 
-	if (!skip_flag) {
+	if (!skip_flag && !context->state.debugger_flag) {
 		unsigned pos_x = context->state.game_used_pos_x;
 		unsigned pos_y = context->state.game_used_pos_y;
 		unsigned size_x = context->state.game_used_size_x;
@@ -776,8 +818,6 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 	context->state.thread_state_sample_recount = sample_recount;
 
 	advance_estimate_common_end(estimate_context, skip_flag);
-
-	pthread_mutex_unlock(&context->state.thread_video_mutex);
 #endif
 }
 
@@ -790,15 +830,22 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 static void video_frame_update(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, struct advance_safequit_context* safequit_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
 {
 #ifdef USE_SMP
-	advance_video_thread_signal(context, THREAD_FRAME);
+	/*
+	 * The debugger bitmap and palette belong to the caller. As with the
+	 * shared UI buffer, finish drawing before the caller can reuse them.
+	 */
+	context->state.thread_state_debug = context->state.debugger_flag ? debug : 0;
+	context->state.thread_state_debug_palette = context->state.debugger_flag ? debug_palette : 0;
+	context->state.thread_state_debug_palette_size = context->state.debugger_flag ? debug_palette_size : 0;
+	estimate_context->estimate_overlap = context->config.smp_flag && !context->state.debugger_flag
+		&& !advance_ui_buffer_active(ui_context);
 
-	if (!context->config.smp_flag || context->state.debugger_flag
-	        /* we don't duplicate the UI data, and then we cannot access it directly from the thread */
-		|| advance_ui_buffer_active(ui_context)
-	) {
+	advance_video_thread_signal(context, THREAD_FRAME);
+	if (!estimate_context->estimate_overlap) {
 		advance_video_thread_wait(context);
 	}
 #else
+	estimate_context->estimate_overlap = 0;
 	video_frame_update_now(context, sound_context, estimate_context, record_context, ui_context, safequit_context, game, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);
 #endif
 }
@@ -1090,9 +1137,9 @@ static void* video_thread(void* void_context)
 				ui_context,
 				safequit_context,
 				context->state.thread_state_game,
-				0,
-				0,
-				0,
+				context->state.thread_state_debug,
+				context->state.thread_state_debug_palette,
+				context->state.thread_state_debug_palette_size,
 				context->state.thread_state_led,
 				context->state.thread_state_input,
 				context->state.thread_state_sample_buffer,
@@ -1624,6 +1671,8 @@ void osd2_debugger_focus(int debugger_has_focus)
 
 	log_std(("osd: osd_debugger_focus(debugger_has_focus:%d)\n", debugger_has_focus));
 
+	/* finish the previous frame before changing which bitmap the worker draws */
+	advance_video_thread_wait(context);
 	context->state.debugger_flag = debugger_has_focus;
 
 	if (!context->config.bench_emu_flag)
@@ -1633,7 +1682,8 @@ void osd2_debugger_focus(int debugger_has_focus)
 int osd_skip_this_frame(void)
 {
 	struct advance_video_context* context = &CONTEXT.video;
-	if (context->state.debugger_flag)
+	/* a breakpoint needs a complete bitmap, including the copy for the video thread */
+	if (context->state.debugger_flag || CONTEXT.record.state.debug_break_pending)
 		return 0;
 	else
 		return context->state.skip_flag;
@@ -1786,7 +1836,8 @@ static int video_audio_adjust(struct advance_video_context* context, unsigned sa
 int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
 {
 	struct advance_video_context* context = &CONTEXT.video;
-	int skip_flag = context->state.skip_flag;
+	adv_bool skip_flag = osd_skip_this_frame();
+	adv_bool diagnostic_flag = context->state.skip_diagnostic_flag;
 	int latency_diff = 0;
 	int sample_recount = sample_count;
 
@@ -1798,17 +1849,31 @@ int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, co
 		return 0;
 	}
 
+	/* the audio error is atomic, read it without waiting as before */
 	if (!context->config.measure_time)
 		latency_diff = video_audio_adjust(context, sample_count, &sample_recount);
 
+	/*
+	 * Timestamp emulation before waiting so a slow renderer isn't charged to MAME.
+	 * Wait before any command because the sync and skip state that
+	 * video_command can reset is still in use by the video thread.
+	 * The wait also lets the VSync window and the frameskip decision see the
+	 * complete previous sample, especially after an isolated diagnostic skip.
+	 * Keep the current frame's flags as the decision schedules the next frame.
+	 */
+	advance_estimate_frame(&CONTEXT.estimate);
+	advance_video_thread_wait(context);
+
 	/* update the global info */
 	video_command(&CONTEXT.video, &CONTEXT.estimate, &CONTEXT.safequit, &CONTEXT.ui, CONTEXT.cfg, led, input, skip_flag, knocker);
-	advance_video_skip(&CONTEXT.video, &CONTEXT.estimate, &CONTEXT.record);
+	/* the debugger can take focus on a frame already scheduled for skipping */
+	if (context->state.debugger_flag)
+		skip_flag = 0;
 	advance_input_update(&CONTEXT.input, &CONTEXT.safequit, CONTEXT.video.state.pause_flag);
 
-	/* estimate the time */
-	advance_estimate_frame(&CONTEXT.estimate);
-	advance_estimate_mame_end(&CONTEXT.estimate, skip_flag);
+	advance_video_vsync_update(context, &CONTEXT.estimate);
+	advance_video_skip(context, &CONTEXT.estimate, &CONTEXT.record);
+	advance_estimate_mame_end(&CONTEXT.estimate, skip_flag, diagnostic_flag);
 
 	/* prepare the frame */
 	video_frame_prepare(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, game, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);

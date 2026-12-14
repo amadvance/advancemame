@@ -484,6 +484,8 @@ adv_error advance_record_png_write(adv_fz* f, const void* video_buffer, unsigned
 /***************************************************************************/
 /* Estimate */
 
+#define ESTIMATE_SKIP_MAX_AGE 180
+
 struct advance_estimate_context {
 	double estimate_mame_full; /**< Estimate time for a MAME full frame */
 	double estimate_mame_skip; /**< Estimate time for a MAME skip frame */
@@ -493,19 +495,23 @@ struct advance_estimate_context {
 	double estimate_common_skip;
 	double estimate_frame; /**< Estimate time for a MAME+OSD frame */
 	adv_bool estimate_mame_flag; /**< If last time at point 1 is set */
-	adv_bool estimate_osd_flag; /**< If last time at point 2 is set */
 	adv_bool estimate_frame_flag; /**< If last time at point 3 is set */
-	adv_bool estimate_common_flag;
+	unsigned estimate_skip_age; /**< Full frames since the last skip, saturated at ESTIMATE_SKIP_MAX_AGE. */
+	double estimate_skip_weight; /**< Weight shared by all measurements of the current skipped frame. */
 	double estimate_mame_last; /**< Last time at point 1 */
 	double estimate_osd_last; /**< Last time at point 2 */
 	double estimate_frame_last; /**< Last time at point 3 */
 	double estimate_common_last;
+	double estimate_mame_sample; /**< Unsmoothed emulation time for the last frame. */
+	double estimate_osd_sample; /**< Unsmoothed output time, excluding sync waits. */
+	double estimate_common_sample;
+	adv_bool estimate_overlap; /**< If the emulation and output can overlap. */
 };
 
 void advance_estimate_init(struct advance_estimate_context* context, double step);
 
 void advance_estimate_mame_begin(struct advance_estimate_context* context);
-void advance_estimate_mame_end(struct advance_estimate_context* context, adv_bool skip_flag);
+void advance_estimate_mame_end(struct advance_estimate_context* context, adv_bool skip_flag, adv_bool diagnostic_flag);
 void advance_estimate_osd_begin(struct advance_estimate_context* context);
 void advance_estimate_osd_end(struct advance_estimate_context* context, adv_bool skip_flag);
 void advance_estimate_frame(struct advance_estimate_context* context);
@@ -819,6 +825,13 @@ struct advance_video_state_context {
 	adv_bool sync_throttle_flag; /**< Throttle mode flag. */
 	unsigned sync_skip_counter; /**< Number of frames skipped. */
 
+	/* Adaptive VSync */
+	adv_bool sync_vsync_available; /**< VSync is permitted by configuration and mode. */
+	adv_bool sync_vsync_realign; /**< The next explicit retrace wait establishes a new phase. */
+	unsigned sync_vsync_late_frames; /**< Frames until the last late sample leaves the window. */
+	int sync_vsync_late; /**< Result for the last deadline, or -1 without a measured deadline. */
+	target_clock_t sync_present_last; /**< End of the last synchronized present. */
+
 	/* Frameskip */
 	adv_bool skip_warming_up_flag; /**< Initializing flag. */
 	adv_bool skip_flag; /**< Skip the next frame flag. */
@@ -826,8 +839,8 @@ struct advance_video_state_context {
 	unsigned skip_level_counter; /**< Current position in the cycle. */
 	unsigned skip_level_full; /**< Number of frames to draw in the cycle. */
 	unsigned skip_level_skip; /**< Number of frames to skip in the cycle. */
-	unsigned skip_level_sum; /**< Total number of frame in the cycle. */
-	adv_bool skip_level_disable_flag; /**< If skipping was disabled for some reasons. */
+	adv_bool skip_diagnostic_flag; /**< The next skip only samples the frame cost. */
+	adv_bool skip_slow_flag; /**< The selected pattern cannot sustain the target speed. */
 	unsigned skip_level_combine_counter; /**< Counter of slow frame before decreasing the combine effect. */
 	unsigned skip_level_combine_total; /**< Total counter of slow frame before decreasing the combine effect. */
 
@@ -854,6 +867,9 @@ struct advance_video_state_context {
 	unsigned thread_state_sample_count;
 	unsigned thread_state_sample_recount;
 	unsigned thread_state_sample_max;
+	const struct osd_bitmap* thread_state_debug;
+	const osd_rgb_t* thread_state_debug_palette;
+	unsigned thread_state_debug_palette_size;
 	unsigned thread_state_led; /**< Thread game led to set. */
 	unsigned thread_state_input; /**< Thread input to process. */
 	adv_bool thread_state_skip_flag; /**< Thread frame skip_flag to use. */
@@ -1000,6 +1016,9 @@ void advance_async_configure(adv_bool active, int omp_threads);
 adv_bool advance_async_is_used(void);
 void advance_video_reconfigure(struct advance_video_context* context, struct advance_video_config_context* config);
 
+#define VIDEO_VSYNC_DEADLINE 0.94
+
+void advance_video_vsync_update(struct advance_video_context* context, const struct advance_estimate_context* estimate_context);
 void advance_video_skip(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context);
 void advance_video_sync(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, adv_bool skip_flag);
 void advance_video_frame(struct advance_video_context* context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, adv_bool skip_flag);

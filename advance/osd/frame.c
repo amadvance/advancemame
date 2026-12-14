@@ -2079,8 +2079,8 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 		return;
 	}
 
-	/* bitmap */
-	if (!skip_flag || record_context->state.debug_break_pending) {
+	/* only the frame selected for drawing owns a locked video page */
+	if (!skip_flag) {
 		/* direct overlays modify the bitmap saved in recordings; keep their settings for when recording ends */
 		if (advance_record_video_is_active(record_context)
 			|| (record_context->state.sound.active_flag && !record_context->state.sound.stopped_flag)) {

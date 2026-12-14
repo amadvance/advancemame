@@ -40,75 +40,90 @@ static inline double estimate_merge(double estimator, double v)
 void advance_estimate_init(struct advance_estimate_context* context, double step)
 {
 	context->estimate_mame_flag = 0;
-	__atomic_store_n(&context->estimate_osd_flag, 0, __ATOMIC_SEQ_CST);
 	context->estimate_frame_flag = 0;
-	context->estimate_common_flag = 0;
+	context->estimate_skip_age = ESTIMATE_SKIP_MAX_AGE;
+	context->estimate_skip_weight = 0;
 
 	context->estimate_frame = step;
-	context->estimate_mame_skip = 0.01 * step;
+	context->estimate_mame_skip = 0;
 	context->estimate_mame_full = 0.7 * step;
-	context->estimate_osd_skip = 0.01 * step;
+	context->estimate_osd_skip = 0;
 	context->estimate_osd_full = 0.1 * step;
-	context->estimate_common_skip = 0.001 * step;
+	context->estimate_common_skip = 0;
 	context->estimate_common_full = 0.001 * step;
+	context->estimate_common_sample = 0;
 }
 
-void advance_estimate_mame_end(struct advance_estimate_context* context, adv_bool skip_flag)
+static inline double estimate_skip_merge(struct advance_estimate_context* context, double estimator, double value)
 {
-	double current = advance_timer();
+	return (1 - context->estimate_skip_weight) * estimator + context->estimate_skip_weight * value;
+}
 
-	if (context->estimate_mame_flag) {
-		double previous;
-		previous = current - context->estimate_mame_last;
-		if (skip_flag)
-			context->estimate_mame_skip = estimate_merge(context->estimate_mame_skip, previous);
+void advance_estimate_mame_end(struct advance_estimate_context* context, adv_bool skip_flag, adv_bool diagnostic_flag)
+{
+	double previous;
+
+	/* discard a frame straddling a timing reset, including its OSD and common skip samples */
+	if (!context->estimate_mame_flag) {
+		context->estimate_mame_sample = 0;
+		return;
+	}
+
+	/* the frame timestamp precedes the wait for the previous video update */
+	previous = context->estimate_frame_last - context->estimate_mame_last;
+	context->estimate_mame_sample = previous;
+	if (skip_flag) {
+		/*
+		 * Seed all components from the first real skip. Sparse diagnostic samples
+		 * need more weight because a regular average would take many seconds.
+		 * The video thread uses the same weight until its update completes.
+		 */
+		if (context->estimate_skip_age == ESTIMATE_SKIP_MAX_AGE)
+			context->estimate_skip_weight = 1;
+		else if (diagnostic_flag)
+			context->estimate_skip_weight = 0.25;
 		else
-			context->estimate_mame_full = estimate_merge(context->estimate_mame_full, previous);
+			context->estimate_skip_weight = 0.05;
+
+		context->estimate_mame_skip = estimate_skip_merge(context, context->estimate_mame_skip, previous);
+		context->estimate_skip_age = 0;
+	} else {
+		context->estimate_mame_full = estimate_merge(context->estimate_mame_full, previous);
+		if (context->estimate_skip_age < ESTIMATE_SKIP_MAX_AGE)
+			++context->estimate_skip_age;
 	}
 }
 
 void advance_estimate_osd_begin(struct advance_estimate_context* context)
 {
-	double current = advance_timer();
-
-	__atomic_store_n(&context->estimate_osd_flag, 1, __ATOMIC_SEQ_CST);
-	context->estimate_osd_last = current;
+	context->estimate_osd_last = advance_timer();
 }
 
 void advance_estimate_osd_end(struct advance_estimate_context* context, adv_bool skip_flag)
 {
-	double current = advance_timer();
+	double previous = advance_timer() - context->estimate_osd_last;
 
-	if (__atomic_load_n(&context->estimate_osd_flag, __ATOMIC_SEQ_CST)) {
-		double previous;
-		previous = current - context->estimate_osd_last;
-		if (skip_flag)
-			context->estimate_osd_skip = estimate_merge(context->estimate_osd_skip, previous);
-		else
-			context->estimate_osd_full = estimate_merge(context->estimate_osd_full, previous);
-	}
+	context->estimate_osd_sample = previous;
+	if (skip_flag)
+		context->estimate_osd_skip = estimate_skip_merge(context, context->estimate_osd_skip, previous);
+	else
+		context->estimate_osd_full = estimate_merge(context->estimate_osd_full, previous);
 }
 
 void advance_estimate_common_begin(struct advance_estimate_context* context)
 {
-	double current = advance_timer();
-
-	context->estimate_common_flag = 1;
-	context->estimate_common_last = current;
+	context->estimate_common_last = advance_timer();
 }
 
 void advance_estimate_common_end(struct advance_estimate_context* context, adv_bool skip_flag)
 {
-	double current = advance_timer();
+	double previous = advance_timer() - context->estimate_common_last;
 
-	if (context->estimate_common_flag) {
-		double previous;
-		previous = current - context->estimate_common_last;
-		if (skip_flag)
-			context->estimate_common_skip = estimate_merge(context->estimate_common_skip, previous);
-		else
-			context->estimate_common_full = estimate_merge(context->estimate_common_full, previous);
-	}
+	context->estimate_common_sample = previous;
+	if (skip_flag)
+		context->estimate_common_skip = estimate_skip_merge(context, context->estimate_common_skip, previous);
+	else
+		context->estimate_common_full = estimate_merge(context->estimate_common_full, previous);
 }
 
 void advance_estimate_mame_begin(struct advance_estimate_context* context)
