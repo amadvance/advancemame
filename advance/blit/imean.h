@@ -37,7 +37,7 @@
 #include <emmintrin.h>
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
@@ -153,7 +153,7 @@ static inline void internal_mean32_vert_self_sse2(uint32* dst, const uint32* src
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_mean64_vert_self_neon(void* dst, const void* src, unsigned count)
 {
 	const uint32x2_t mask = vld1_u32(mean_mask);
@@ -433,7 +433,7 @@ static inline __attribute__((target("sse2"))) void internal_mean32_horz_next_ste
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_mean8_horz_next_step1_neon(uint8* dst, const uint8* src, unsigned count)
 {
 	const uint8x16_t mask = vdupq_n_u8((uint8)mean_mask[MEAN_MASK_H_0]);

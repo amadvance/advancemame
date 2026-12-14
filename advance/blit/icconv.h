@@ -37,7 +37,7 @@
 #include <emmintrin.h>
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
@@ -133,7 +133,7 @@ static inline __attribute__((target("sse2"))) void internal_convbgra8888tobgr332
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_convbgra8888tobgr332_neon(void* dst, const void* src, unsigned count)
 {
@@ -284,7 +284,7 @@ static inline __attribute__((target("sse2"))) void internal_convbgra8888tobgr565
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_convbgra8888tobgr565_neon(void* dst, const void* src, unsigned count)
 {
@@ -424,7 +424,7 @@ static inline __attribute__((target("sse2"))) void internal_convbgra8888tobgra55
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_convbgra8888tobgra5551_neon(void* dst, const void* src, unsigned count)
 {
@@ -564,7 +564,7 @@ static inline __attribute__((target("sse2"))) void internal_convbgra5551tobgr332
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_convbgra5551tobgr332_neon(void* dst, const void* src, unsigned count)
 {
@@ -682,7 +682,7 @@ static inline __attribute__((target("sse2"))) void internal_convbgra5551tobgr565
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_convbgra5551tobgr565_neon(void* dst, const void* src, unsigned count)
 {
@@ -791,7 +791,7 @@ static inline __attribute__((target("sse2"))) void internal_convbgra5551tobgra88
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 /*
  * Eight pixels per iteration. Each channel is extracted directly as a byte
@@ -895,7 +895,7 @@ static inline __attribute__((target("sse2"))) void pixel_convbgra8888toyuy2_sse2
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 /*
         Y =  0.299  R + 0.587  G + 0.114  B
         U = -0.1687 R - 0.3313 G + 0.5    B + 128

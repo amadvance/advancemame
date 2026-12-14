@@ -37,7 +37,7 @@
 #include <emmintrin.h>
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
@@ -101,7 +101,7 @@ static inline __attribute__((target("sse2"))) void internal_double32_sse2(uint32
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_double8_neon(uint8* dst, const uint8* src, unsigned count)
 {
 	while (count >= 8) {

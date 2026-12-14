@@ -32,7 +32,7 @@
 
 #include "xbr4x.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 #include "interp_neon.h"
 
@@ -280,7 +280,7 @@ void xbr4x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1, i
 	for (; x < count && x < 2; ++x)
 		xbr4_32_edge_pixel(dst0, dst1, dst2, dst3, src0, src1, src2, src3, src4, count, x);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 4 pixels per block; access range x-2 to x+5. */
 	for (; count - x >= 6; x += 4) {
 #define LD4(row, off) vld1q_u32((row) + x + (off))
@@ -300,7 +300,7 @@ void xbr4x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1, i
 		interp_32_store4_neon(dst2 + 4 * x, E8, E9, E10, E11);
 		interp_32_store4_neon(dst3 + 4 * x, E12, E13, E14, E15);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 2 pixels per block; access range x-2 to x+3. */
 	for (; count - x >= 4; x += 2) {
 #define LD4(row, off) vld1_u32((row) + x + (off))
@@ -326,5 +326,5 @@ void xbr4x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1, i
 		xbr4_32_edge_pixel(dst0, dst1, dst2, dst3, src0, src1, src2, src3, src4, count, x);
 }
 
-#endif /* CONFIG_NEON || CONFIG_NEON32 */
+#endif /* CONFIG_NEON */
 

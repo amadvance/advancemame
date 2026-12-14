@@ -35,7 +35,7 @@
 #include <emmintrin.h>
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
@@ -103,7 +103,7 @@ static __attribute__((target("sse2"))) void video_line_palette8to16_step1_sse2(c
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette8to16_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint16* palette = stage->palette;
@@ -248,7 +248,7 @@ static __attribute__((target("sse2"))) void video_line_palette16to8_step2_sse2(c
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette16to8_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint8* palette = stage->palette;
@@ -320,7 +320,7 @@ static __attribute__((target("sse2"))) void video_line_palette16to8_sse2(const s
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette16to8_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint8* palette = stage->palette;
@@ -407,7 +407,7 @@ static __attribute__((target("sse2"))) void video_line_palette16to16_step2_sse2(
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette16to16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint16* palette = stage->palette;
@@ -481,7 +481,7 @@ static __attribute__((target("sse2"))) void video_line_palette16to16_sse2(const 
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette16to16_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint16* palette = stage->palette;
@@ -566,7 +566,7 @@ static __attribute__((target("sse2"))) void video_line_palette16to32_step2_sse2(
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette16to32_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint32* palette = stage->palette;
@@ -629,7 +629,7 @@ static __attribute__((target("sse2"))) void video_line_palette16to32_sse2(const 
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_palette16to32_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	const uint32* palette = stage->palette;

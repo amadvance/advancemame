@@ -37,7 +37,7 @@
 #include <emmintrin.h>
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
@@ -61,7 +61,7 @@ static inline __attribute__((target("sse2"))) void internal_copy8_sse2(uint8* ds
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy8_neon(uint8* dst, const uint8* src, unsigned count)
 {
 	while (count >= 32) {
@@ -108,7 +108,7 @@ static inline __attribute__((target("sse2"))) void internal_copy8_step2_sse2(uin
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy8_step2_neon(uint8* dst, const uint8* src, unsigned count)
 {
 	while (count >= 16) {
@@ -149,7 +149,7 @@ static inline void internal_copy16_sse2(uint16* dst, const uint16* src, unsigned
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy16_neon(uint16* dst, const uint16* src, unsigned count)
 {
 	internal_copy8_neon((uint8*)dst, (uint8*)src, 2 * count);
@@ -169,7 +169,7 @@ static inline void internal_copy32_sse2(uint32* dst, const uint32* src, unsigned
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy32_neon(uint32* dst, const uint32* src, unsigned count)
 {
 	internal_copy8_neon((uint8*)dst, (uint8*)src, 4 * count);
@@ -200,7 +200,7 @@ static inline __attribute__((target("sse2"))) void internal_copy8_step_sse2(uint
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy8_step_neon(uint8* dst, const uint8* src, unsigned count, int step)
 {
 	while (count >= 4) {
@@ -250,7 +250,7 @@ static inline __attribute__((target("sse2"))) void internal_copy16_step_sse2(uin
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy16_step_neon(uint16* dst, const uint16* src, unsigned count, int step)
 {
 	while (count >= 4) {
@@ -300,7 +300,7 @@ static inline __attribute__((target("sse2"))) void internal_copy32_step_sse2(uin
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_copy32_step_neon(uint32* dst, const uint32* src, unsigned count, int step)
 {
 	while (count >= 4) {
@@ -386,7 +386,7 @@ static inline __attribute__((target("sse2"))) void internal_zero8_sse2(uint8* ds
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_zero8_neon(uint8* dst, unsigned count)
 {
 	const uint8x16_t zero = vdupq_n_u8(0);
@@ -412,7 +412,7 @@ static inline void internal_zero16_sse2(uint16* dst, unsigned count)
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_zero16_neon(uint16* dst, unsigned count)
 {
 	internal_zero8_neon((uint8*)dst, 2 * count);
@@ -432,7 +432,7 @@ static inline void internal_zero32_sse2(uint32* dst, unsigned count)
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_zero32_neon(uint32* dst, unsigned count)
 {
 	internal_zero8_neon((uint8*)dst, 4 * count);

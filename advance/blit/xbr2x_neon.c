@@ -32,7 +32,7 @@
 
 #include "xbr2x.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 #include "interp_neon.h"
 
@@ -247,7 +247,7 @@ void xbr2x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1,
 	for (; x < count && x < 2; ++x)
 		xbr32_neon_edge_pixel(dst0, dst1, src0, src1, src2, src3, src4, count, x);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 4 source pixels per block using 128-bit vectors. */
 	for (; count - x >= 6; x += 4) {
 #define LD(row, off) vld1q_u32((row) + x + (off))
@@ -266,7 +266,7 @@ void xbr2x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1,
 		interp_32_store2_neon(dst0 + 2 * x, E0, E1);
 		interp_32_store2_neon(dst1 + 2 * x, E2, E3);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 2 source pixels per block using 64-bit vectors. */
 	for (; count - x >= 4; x += 2) {
 #define LD(row, off) vld1_u32((row) + x + (off))

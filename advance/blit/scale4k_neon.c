@@ -34,7 +34,7 @@
 
 #include "scale4k.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 #include "interp_neon.h"
 
@@ -112,7 +112,7 @@ static inline void scale4k_16_565_border_neon(interp_uint16* restrict dst,
 	/* Clamped left border. The right border remains scalar. */
 	scale4k_16_565_border_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 8 input pixels per iteration, output stays on one row. */
 	for (; count - x > 8; x += 8) {
 		uint16x8_t A = vld1q_u16(src0 + x - 1);
@@ -136,7 +136,7 @@ static inline void scale4k_16_565_border_neon(interp_uint16* restrict dst,
 
 		interp_16_store4_neon(dst + 4 * x, E0, E1, E2, E3);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 4 input pixels per iteration, output stays on one row. */
 	for (; count - x > 4; x += 4) {
 		uint16x4_t A = vld1_u16(src0 + x - 1);
@@ -200,7 +200,7 @@ static inline void scale4k_16_565_center_neon(interp_uint16* restrict dst,
 	/* Clamped left border. The right border remains scalar. */
 	scale4k_16_565_center_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 8 input pixels per iteration, output stays on one row. */
 	for (; count - x > 8; x += 8) {
 		uint16x8_t A = vld1q_u16(src0 + x - 1);
@@ -224,7 +224,7 @@ static inline void scale4k_16_565_center_neon(interp_uint16* restrict dst,
 
 		interp_16_store4_neon(dst + 4 * x, E4, E5, E6, E7);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 4 input pixels per iteration, output stays on one row. */
 	for (; count - x > 4; x += 4) {
 		uint16x4_t A = vld1_u16(src0 + x - 1);
@@ -302,7 +302,7 @@ static inline void scale4k_16_555_border_neon(interp_uint16* restrict dst,
 	/* Clamped left border. The right border remains scalar. */
 	scale4k_16_555_border_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 8 input pixels per iteration, output stays on one row. */
 	for (; count - x > 8; x += 8) {
 		uint16x8_t A = vld1q_u16(src0 + x - 1);
@@ -326,7 +326,7 @@ static inline void scale4k_16_555_border_neon(interp_uint16* restrict dst,
 
 		interp_16_store4_neon(dst + 4 * x, E0, E1, E2, E3);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 4 input pixels per iteration, output stays on one row. */
 	for (; count - x > 4; x += 4) {
 		uint16x4_t A = vld1_u16(src0 + x - 1);
@@ -390,7 +390,7 @@ static inline void scale4k_16_555_center_neon(interp_uint16* restrict dst,
 	/* Clamped left border. The right border remains scalar. */
 	scale4k_16_555_center_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 8 input pixels per iteration, output stays on one row. */
 	for (; count - x > 8; x += 8) {
 		uint16x8_t A = vld1q_u16(src0 + x - 1);
@@ -414,7 +414,7 @@ static inline void scale4k_16_555_center_neon(interp_uint16* restrict dst,
 
 		interp_16_store4_neon(dst + 4 * x, E4, E5, E6, E7);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 4 input pixels per iteration, output stays on one row. */
 	for (; count - x > 4; x += 4) {
 		uint16x4_t A = vld1_u16(src0 + x - 1);
@@ -492,7 +492,7 @@ static inline void scale4k_32_border_neon(interp_uint32* restrict dst,
 	/* Clamped left border. The right border remains scalar. */
 	scale4k_32_border_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 4 input pixels per iteration, output stays on one row. */
 	for (; count - x > 4; x += 4) {
 		uint32x4_t A = vld1q_u32(src0 + x - 1);
@@ -516,7 +516,7 @@ static inline void scale4k_32_border_neon(interp_uint32* restrict dst,
 
 		interp_32_store4_neon(dst + 4 * x, E0, E1, E2, E3);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 2 input pixels per iteration, output stays on one row. */
 	for (; count - x > 2; x += 2) {
 		uint32x2_t A = vld1_u32(src0 + x - 1);
@@ -580,7 +580,7 @@ static inline void scale4k_32_center_neon(interp_uint32* restrict dst,
 	/* Clamped left border. The right border remains scalar. */
 	scale4k_32_center_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* 4 input pixels per iteration, output stays on one row. */
 	for (; count - x > 4; x += 4) {
 		uint32x4_t A = vld1q_u32(src0 + x - 1);
@@ -604,7 +604,7 @@ static inline void scale4k_32_center_neon(interp_uint32* restrict dst,
 
 		interp_32_store4_neon(dst + 4 * x, E4, E5, E6, E7);
 	}
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* 2 input pixels per iteration, output stays on one row. */
 	for (; count - x > 2; x += 2) {
 		uint32x2_t A = vld1_u32(src0 + x - 1);

@@ -64,7 +64,7 @@ static inline void internal_swapodd8_step1_sse2(unsigned line, uint8* buffer, ui
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_swapeven8_step1_neon(unsigned line, uint8* buffer, uint8* dst, const uint8* src, unsigned count)
 {
 	if (line == 0) {
@@ -134,7 +134,7 @@ static void video_line_swapodd8_step1_sse2(const struct video_stage_horz_struct*
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_swapeven8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_swapeven8_step1_neon(line, (uint8*)stage->buffer_extra, (uint8*)dst, (const uint8*)src, count);
@@ -186,7 +186,7 @@ static void video_line_swapodd16_step1_sse2(const struct video_stage_horz_struct
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_swapeven16_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_swapeven8_step1_neon(line, (uint8*)stage->buffer_extra, (uint8*)dst, (const uint8*)src, count * 2);
@@ -238,7 +238,7 @@ static void video_line_swapodd32_step1_sse2(const struct video_stage_horz_struct
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_swapeven32_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_swapeven8_step1_neon(line, (uint8*)stage->buffer_extra, (uint8*)dst, (const uint8*)src, count * 4);
