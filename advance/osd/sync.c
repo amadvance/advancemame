@@ -34,10 +34,10 @@
 
 #include "advance.h"
 
-#include <math.h>
-
 /** Max frameskip factor */
 #define SYNC_MAX 4
+#define SYNC_DIAGNOSTIC_INTERVAL 60
+#define SYNC_VSYNC_WINDOW 60
 
 /**
  * Update the skip state.
@@ -46,6 +46,7 @@
 void advance_video_update_skip(struct advance_video_context* context)
 {
 	context->state.skip_warming_up_flag = 1;
+	context->state.skip_slow_flag = 0;
 
 	if (context->config.frameskip_factor >= 1.0) {
 		context->state.skip_level_full = SYNC_MAX;
@@ -172,133 +173,183 @@ void advance_video_update_sync(struct advance_video_context* context)
 			context->state.vsync_flag = 0;
 		}
 	}
+
+	context->state.sync_vsync_available = context->state.vsync_flag;
+	context->state.sync_vsync_realign = 0;
+	context->state.sync_vsync_late_frames = 0;
+}
+
+/**
+ * Emulation and output can overlap on the video thread.
+ * Preparation of the thread data is serialized with both.
+ */
+static double video_work(const struct advance_estimate_context* estimate_context, double mame, double osd, double common)
+{
+	double work;
+
+	if (estimate_context->estimate_overlap)
+		work = mame > osd ? mame : osd;
+	else
+		work = mame + osd;
+
+	return work + common;
+}
+
+/**
+ * Use the timer if any of the last 60 frames reached 94% of the retrace
+ * period. Measure the deadline directly while synchronized. With the
+ * timer, measure the work before waiting so a throttled frame can still
+ * qualify for VSync.
+ *
+ * A countdown from the newest late frame represents the sliding window:
+ * every earlier miss leaves the window before it does.
+ */
+void advance_video_vsync_update(struct advance_video_context* context, const struct advance_estimate_context* estimate_context)
+{
+	adv_bool vsync;
+	int late;
+
+	if (!context->state.sync_vsync_available || context->state.skip_warming_up_flag
+		|| context->state.pause_flag || context->state.debugger_flag
+		|| estimate_context->estimate_mame_sample <= 0)
+		return;
+
+	late = context->state.sync_vsync_late;
+	if (late < 0) {
+		double work = video_work(estimate_context, estimate_context->estimate_mame_sample, estimate_context->estimate_osd_sample, estimate_context->estimate_common_sample);
+		late = work >= VIDEO_VSYNC_DEADLINE / context->state.mode_vclock;
+	}
+
+	if (late)
+		context->state.sync_vsync_late_frames = SYNC_VSYNC_WINDOW;
+	else if (context->state.sync_vsync_late_frames)
+		--context->state.sync_vsync_late_frames;
+
+	vsync = context->state.sync_vsync_late_frames == 0;
+	if (context->state.vsync_flag != vsync) {
+		double step = 1.0 / (vsync ? context->state.mode_vclock : context->state.game_fps);
+
+		/*
+		 * The timer will count all skipped intervals at the new rate.
+		 * Preserve their original duration and the error on the last frame
+		 * without restarting the clock or triggering an audio refill.
+		 */
+		context->state.sync_pivot += context->state.sync_skip_counter * (context->state.skip_step - step);
+		context->state.skip_step = step;
+
+		/*
+		 * On resumption an explicit wait must first find the retrace phase.
+		 * Other backends establish it when the first synchronized present ends.
+		 */
+		context->state.vsync_flag = vsync;
+		context->state.sync_vsync_realign = vsync && (video_flags() & MODE_FLAGS_RETRACE_WAIT_SYNC) != 0;
+		log_std(("advance:sync: vsync %s after frame timing check\n", vsync ? "resumed" : "suspended"));
+	}
 }
 
 static void video_time(struct advance_video_context* context, struct advance_estimate_context* estimate_context, double* full, double* skip)
 {
-	if (context->config.smp_flag) {
-		/* if SMP is active the time estimation take care of it, */
-		/* the times are not added, but the max value is used */
-		*full = estimate_context->estimate_mame_full;
-		if (*full < estimate_context->estimate_osd_full)
-			*full = estimate_context->estimate_osd_full;
-		*skip = estimate_context->estimate_mame_skip;
-		if (*skip < estimate_context->estimate_osd_skip)
-			*skip = estimate_context->estimate_osd_skip;
-	} else {
-		/* standard time estimation */
-		*full = estimate_context->estimate_mame_full + estimate_context->estimate_osd_full;
-		*skip = estimate_context->estimate_mame_skip + estimate_context->estimate_osd_skip;
-	}
-
-	/* common time */
-	*full += estimate_context->estimate_common_full;
-	*skip += estimate_context->estimate_common_skip;
+	*full = video_work(estimate_context, estimate_context->estimate_mame_full, estimate_context->estimate_osd_full, estimate_context->estimate_common_full);
+	*skip = video_work(estimate_context, estimate_context->estimate_mame_skip, estimate_context->estimate_osd_skip, estimate_context->estimate_common_skip);
 
 	/* correct errors, it may happen that skip is not measured and it contains an old value */
 	if (*full < *skip)
 		*skip = *full;
 }
 
-/* Define to optimize for full CPU usage (reduce the wait time) instead of full speed */
-/* #define USE_FULLCPU */
+/**
+ * A fraction r of skipped frames costs full - r * (full - skip) on average.
+ * Solve for the fraction that fits the frame budget. Even if a skipped
+ * frame alone exceeds the budget, drawing less can still recover speed.
+ *
+ * When emulation dominates, giving up most of the picture buys very little.
+ * Fade in the saving between 5% and 15% of a full frame. Cap the ideal
+ * fraction first so even an arbitrarily large overload respects this ramp.
+ */
+static double video_skip_ratio(double step, double full, double skip)
+{
+	double gain;
+	double ideal;
+	double weight;
 
+	if (full <= step)
+		return 0;
+
+	gain = (full - skip) / full;
+	if (gain <= 0.05)
+		return 0;
+
+	ideal = (full - step) / (full - skip);
+	if (ideal > 0.75)
+		ideal = 0.75;
+
+	weight = (gain - 0.05) / 0.10;
+	if (weight > 1)
+		weight = 1;
+
+	return ideal * weight;
+}
+
+/**
+ * Keep each pattern regular and change it only between complete cycles.
+ * The upper limits are the midpoints between consecutive skipped fractions.
+ * Including the midpoint in the lower level favors drawing more frames,
+ * accepting some slowdown instead of always rounding up to full speed.
+ */
 static void video_skip_recompute(struct advance_video_context* context, struct advance_estimate_context* estimate_context)
 {
-	/* frame time */
+	static const struct {
+		unsigned full;
+		unsigned skip;
+		double limit;
+	} pattern[] = {
+		{ SYNC_MAX, 0, 1.0 / 8 }, /* FFFF */
+		{ 3, 1, 7.0 / 24 }, /* FFF- */
+		{ 2, 1, 5.0 / 12 }, /* FF- */
+		{ 1, 1, 7.0 / 12 }, /* F- */
+		{ 1, 2, 17.0 / 24 }, /* F-- */
+		{ 1, 3, 0.75 } /* F--- */
+	};
 	double step = context->state.skip_step;
-
-	/* time required to compute and draw a complete frame */
 	double full;
-
-	/* time required to compute a frame without displaying it */
 	double skip;
+	double ratio = 0;
+	unsigned i;
+	adv_bool slow;
 
 	video_time(context, estimate_context, &full, &skip);
 
-	log_debug(("advance:skip: step %g [sec]\n", step));
-	log_debug(("advance:skip: frame full %g [sec], frame skip %g [sec]\n", estimate_context->estimate_mame_full + estimate_context->estimate_osd_full, estimate_context->estimate_mame_skip + estimate_context->estimate_osd_skip));
-	log_debug(("advance:skip: mame_full %g [sec], mame_skip %g [sec], osd_full %g [sec], osd_skip %g [sec]\n", estimate_context->estimate_mame_full, estimate_context->estimate_mame_skip, estimate_context->estimate_osd_full, estimate_context->estimate_osd_skip));
-	log_debug(("advance:skip: common_full %g [sec], common_skip %g [sec]\n", estimate_context->estimate_common_full, estimate_context->estimate_common_skip));
-	log_debug(("advance:skip: full %g [sec], skip %g [sec]\n", full, skip));
+	if (!context->state.turbo_flag && estimate_context->estimate_skip_age < ESTIMATE_SKIP_MAX_AGE)
+		ratio = video_skip_ratio(step, full, skip);
 
-	context->state.skip_level_disable_flag = 0;
+	for (i = 0; ; ++i) {
+		slow = pattern[i].full * (full - step) + pattern[i].skip * (skip - step) > 0;
 
-	assert(skip <= full);
-
-	if (full < step) {
-		/* full frame rate */
-		context->state.skip_level_full = SYNC_MAX;
-		context->state.skip_level_skip = 0;
-	} else if (skip >= step /* (this check is implicit on the next one) */
-		|| skip * SYNC_MAX + full >= step * (SYNC_MAX + 1)
-	) {
-		/* if the maximum skip plus one isn't enought use a special management */
-		/* (the plus one is to avoid to continously activate and deactivate skipping) */
-		if (context->state.turbo_flag || context->state.fastest_flag) {
-			/* null frame rate */
-			context->state.skip_level_full = 1;
-			context->state.skip_level_skip = SYNC_MAX - 1;
-		} else {
-			/* mid frame rate, there isn't reason to skip, the correct speed is impossible */
-			/* the full frame rate isn't used to continue measuring the skip time */
-			context->state.skip_level_full = 1;
-			context->state.skip_level_skip = 1;
-			context->state.skip_level_disable_flag = 1; /* signal the special condition */
-		}
-	} else {
-		double full_lose_time = full - step; /* time lost drawing a full frame */
-		double skip_gain_time = step - skip; /* time recovered drawing a skip frame */
-
-		assert(full_lose_time > 0);
-		assert(skip_gain_time > 0);
-
-		if (skip_gain_time >= full_lose_time) {
-			/* compute the number of full frame witch can be draw */
-			/* for any skip frame */
-			double v = skip_gain_time / full_lose_time;
-
-			/* limit value before converting to int to prevent overflow */
-			if (v > SYNC_MAX)
-				v = SYNC_MAX;
-
-#ifdef USE_FULLCPU
-			/* The use of ceil() instead of floor() generates a frame rate lower than 100% */
-			/* but it ensures to use all the CPU time */
-			context->state.skip_level_full = ceil(v);
-#else
-			context->state.skip_level_full = floor(v);
-#endif
-			context->state.skip_level_skip = 1;
-
-			/* max skip limit */
-			if (context->state.skip_level_full >= SYNC_MAX)
-				context->state.skip_level_full = SYNC_MAX - 1;
-		} else {
-			/* compute the number of skip frames required to */
-			/* recover the extra time of a full frame */
-			double v = full_lose_time / skip_gain_time;
-
-			/* limit value before converting to int to prevent overflow */
-			if (v > SYNC_MAX)
-				v = SYNC_MAX;
-
-			context->state.skip_level_full = 1;
-#ifdef USE_FULLCPU
-			/* The use of floor() instead of ceil() generates a frame rate lower than 100% */
-			/* but it ensures to use all the CPU time */
-			context->state.skip_level_skip = floor(v);
-#else
-			context->state.skip_level_skip = ceil(v);
-#endif
-
-			/* max skip limit */
-			if (context->state.skip_level_skip >= SYNC_MAX)
-				context->state.skip_level_skip = SYNC_MAX - 1;
-		}
+		/* turbo still takes the first pattern that meets its faster target */
+		if (context->state.turbo_flag ? !slow : ratio <= pattern[i].limit)
+			break;
+		if (i + 1 == sizeof(pattern) / sizeof(pattern[0]))
+			break;
 	}
 
-	log_debug(("advance:skip: cycle %d/%d\n", context->state.skip_level_full, context->state.skip_level_skip));
+	context->state.skip_level_full = pattern[i].full;
+	context->state.skip_level_skip = pattern[i].skip;
+	context->state.skip_slow_flag = !context->state.turbo_flag && slow;
+
+	/*
+	 * Probe immediately without a recent sample, then once per 60 frames
+	 * while overloaded at FFFF. Replace only the last F of the cycle so
+	 * the probe cannot alter the pattern, the indicators or effect selection.
+	 * The latest complete measurement precedes the current frame and we
+	 * are scheduling the following one, hence the two frames of lookahead.
+	 */
+	if (context->state.skip_slow_flag && !pattern[i].skip && !context->state.skip_flag
+		&& estimate_context->estimate_skip_age + 2 >= SYNC_DIAGNOSTIC_INTERVAL) {
+		context->state.skip_flag = 1;
+		context->state.skip_diagnostic_flag = 1;
+	}
+
+	log_debug(("advance:skip: step %g, full %g, skip %g, age %u, ratio %g, cycle %u/%u, diagnostic %d\n", step, full, skip, estimate_context->estimate_skip_age, ratio, pattern[i].full, pattern[i].skip, context->state.skip_diagnostic_flag));
 }
 
 /**
@@ -377,13 +428,16 @@ static adv_bool video_render_recompute(struct advance_video_context* context, st
 
 	if (!context->state.render_fast_flag) {
 		if (full >= step) {
+			/* the cheaper emulation can change the cost of skipped frames too */
+			estimate_context->estimate_skip_age = ESTIMATE_SKIP_MAX_AGE;
 			video_render_set(context, 1, full / step);
 			return 1;
 		}
 	} else {
-		/* with this margin the frameskip is not active, as it requires full >= step */
-		if (full < 0.90 * step)
+		if (full < 0.90 * step) {
+			estimate_context->estimate_skip_age = ESTIMATE_SKIP_MAX_AGE;
 			video_render_set(context, 0, full / step);
+		}
 	}
 
 	return 0;
@@ -409,8 +463,10 @@ static void video_frame_sync(struct advance_video_context* context)
 
 	begin = current = advance_timer();
 
-	if (context->state.sync_warming_up_flag) {
-		/* syncronize the first time */
+	/* let the timer account for skipped frames before locking to retrace */
+	if (context->state.sync_warming_up_flag
+		|| (context->state.sync_vsync_realign && context->state.skip_level_full == SYNC_MAX
+		&& !context->state.sync_skip_counter)) {
 		if (context->state.vsync_flag) {
 			video_wait_vsync();
 			current = advance_timer();
@@ -421,20 +477,24 @@ static void video_frame_sync(struct advance_video_context* context)
 		context->state.sync_skip_counter = 0;
 
 		context->state.sync_warming_up_flag = 0;
+		context->state.sync_vsync_realign = 0;
 
-		log_debug(("advance:sync: throttle warming up\n"));
+		log_debug(("advance:sync: throttle synchronized\n"));
 	} else {
-		/* the vsync is used only if all the frames are displayed */
+		/*
+		 * A diagnostic skip leaves the pattern at FFFF. Account for the
+		 * missing interval with the timer before resuming normal vsync.
+		 */
 		if ((video_flags() & MODE_FLAGS_RETRACE_WAIT_SYNC) != 0
 			&& context->state.vsync_flag
-			&& context->state.skip_level_full == SYNC_MAX /* only if we are not skipping */
+			&& context->state.skip_level_full == SYNC_MAX
+			&& !context->state.sync_skip_counter
 		) {
 			double limit;
 			double error;
 			double expected;
 
 			expected = context->state.sync_last + 1.0 / context->state.mode_vclock;
-			context->state.sync_skip_counter = 0;
 
 			/*
 			 * Do not wait if we are too near at the vsync to not have false negative,
@@ -442,9 +502,10 @@ static void video_frame_sync(struct advance_video_context* context)
 			 *
 			 * We don't wait the vsync if over the 94% of the frame.
 			 */
-			limit = 0.06 / context->state.mode_vclock;
+			limit = (1.0 - VIDEO_VSYNC_DEADLINE) / context->state.mode_vclock;
 
-			if (current < expected - limit) {
+			context->state.sync_vsync_late = current >= expected - limit;
+			if (!context->state.sync_vsync_late) {
 				video_wait_vsync();
 				current = advance_timer();
 			} else {
@@ -452,6 +513,9 @@ static void video_frame_sync(struct advance_video_context* context)
 			}
 
 			error = expected - current;
+
+			if (error <= -VIDEO_VSYNC_DEADLINE / context->state.mode_vclock)
+				context->state.sync_vsync_late = 1;
 
 			if (error < -limit) {
 				log_std(("ERROR:advance:sync: wait %g too long. frame %g, reference %g (error %g)\n", current - begin, current - context->state.sync_last, 1.0 / context->state.mode_vclock, -error));
@@ -462,18 +526,14 @@ static void video_frame_sync(struct advance_video_context* context)
 			/* save the time of the latest sync */
 			context->state.sync_last = current;
 
-			/* after a sync always reset the error to 0 */
-			context->state.sync_pivot = 0;
+			/* carry a missed retrace into the timer so the next fast frame can catch up */
+			context->state.sync_pivot = context->state.sync_vsync_late ? error : 0;
 		} else if ((video_flags() & (MODE_FLAGS_RETRACE_SCROLL_SYNC | MODE_FLAGS_RETRACE_WRITE_SYNC)) != 0
 			&& context->state.vsync_flag
-			&& context->state.skip_level_full == SYNC_MAX /* only if we are not skipping */
+			&& context->state.skip_level_full == SYNC_MAX
+			&& !context->state.sync_skip_counter
 		) {
-			/*
-			 * We do nothing here, as we are going to vsync later when updating.
-			 */
-			context->state.sync_skip_counter = 0;
-
-			/* save the time of the latest sync */
+			/* the update itself waits for vsync */
 			context->state.sync_last = current;
 
 			/* after a sync always reset the error to 0 */
@@ -483,6 +543,15 @@ static void video_frame_sync(struct advance_video_context* context)
 
 			expected = context->state.sync_last + context->state.skip_step * (1 + context->state.sync_skip_counter);
 			context->state.sync_skip_counter = 0;
+
+			/*
+			 * A single long stall can drain the audio buffer. Restart the
+			 * clock and refill it only for a gap in this interval, before
+			 * accounting for any accumulated delay from earlier frames.
+			 */
+			if (context->config.frameskip_auto_flag && !context->state.skip_slow_flag
+				&& current - expected > context->state.skip_step * 16)
+				context->state.sync_warming_up_flag = 1;
 
 			/* adjust with the previous error to try to recover it */
 			expected += context->state.sync_pivot;
@@ -495,15 +564,15 @@ static void video_frame_sync(struct advance_video_context* context)
 			/* update the error state */
 			context->state.sync_pivot = expected - current;
 
+			/*
+			 * A small timing error can be recovered on the next frames.
+			 * Sustained overload, even at FFFF, can accumulate the same debt
+			 * as a long stall. Rebase the clock without losing the samples
+			 * needed to decide whether skipping is worthwhile.
+			 */
 			if (context->config.frameskip_auto_flag
-				&& context->state.skip_level_full == SYNC_MAX /* only if we are not skipping */
-				&& context->state.sync_pivot < -context->state.skip_step * 16) {
-				/* if the error is too big (negative) the delay is unrecoverable */
-				/* generally it happen with a virtual terminal switch */
-				/* the best solution is to restart the sync computation */
-				advance_video_update_skip(context);
-				advance_video_update_sync(context);
-			}
+				&& context->state.sync_pivot < -context->state.skip_step * 16)
+				context->state.sync_pivot = 0;
 		}
 	}
 }
@@ -566,6 +635,12 @@ static void video_frame_skip(struct advance_video_context* context, struct advan
 
 		context->state.skip_flag = 0;
 		context->state.skip_level_counter = 0;
+		context->state.skip_slow_flag = 0;
+
+		if (context->config.frameskip_auto_flag && !context->state.turbo_flag) {
+			context->state.skip_level_full = SYNC_MAX;
+			context->state.skip_level_skip = 0;
+		}
 
 		if (context->state.measure_flag) {
 			skip_step = 1.0 / context->state.game_fps;
@@ -622,6 +697,11 @@ static void video_frame_skip_none(struct advance_video_context* context, struct 
 	context->state.skip_step = 1.0 / context->state.game_fps;
 	context->state.skip_flag = 0;
 	context->state.skip_level_counter = 0;
+	context->state.skip_slow_flag = 0;
+	if (context->config.frameskip_auto_flag) {
+		context->state.skip_level_full = SYNC_MAX;
+		context->state.skip_level_skip = 0;
+	}
 
 	/* force a recomputation when needed */
 	context->state.skip_warming_up_flag = 1;
@@ -629,7 +709,10 @@ static void video_frame_skip_none(struct advance_video_context* context, struct 
 
 void advance_video_skip(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context)
 {
+	context->state.skip_diagnostic_flag = 0;
+
 	if (!context->state.sync_throttle_flag
+		|| context->state.debugger_flag
 		|| advance_record_video_is_active(record_context)
 		|| advance_record_snapshot_is_active(record_context)
 		|| record_context->config.debug_snap_step != 0
