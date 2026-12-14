@@ -73,7 +73,6 @@ support/catver.ini
 support/renameSET.dat
 
 # raspberry
-raspberry/*.sh
 raspberry/*.img
 raspberry/CONFIG
 raspberry/FIRMWARE
