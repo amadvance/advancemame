@@ -3,13 +3,13 @@
 /*
  * SIMD helpers for the Voodoo texture and color pipelines.
  *
- * Three implementations are selected at compile time, with the same
- * detection of advance/lib/portable.h:
- *   VOODOO_SSE2   - x86-64, or x86-32 compiled with SSE2, 128-bit vectors
- *   VOODOO_NEON   - AArch64 NEON, 128-bit vectors
- *   VOODOO_NEON32 - ARM 32-bit NEON, 64-bit vectors to keep more registers
- *                   available, as the 32-bit NEON has half of them; a
- *                   128-bit version measured the same on a Raspberry Pi 4
+ * Three implementations are selected at compile time, with the defines
+ * of mamecore.h:
+ *   CONFIG_SSE2    - x86-64, or x86-32 compiled with SSE2, 128-bit vectors
+ *   CONFIG_NEON_64 - AArch64 NEON, 128-bit vectors
+ *   CONFIG_NEON_32 - ARM 32-bit NEON, 64-bit vectors to keep more registers
+ *                    available, as the 32-bit NEON has half of them; a
+ *                    128-bit version measured the same on a Raspberry Pi 4
  * Otherwise the plain C version is used.
  *
  * All the implementations return exactly the same values of the original
@@ -24,24 +24,17 @@
 #ifndef __VOODSIMD_H__
 #define __VOODSIMD_H__
 
-#if !defined(VOODOO_DISABLE_SIMD)
-#if defined(__x86_64__) || (defined(__i386__) && defined(__SSE2__))
-#define VOODOO_SSE2 1
+#if defined(CONFIG_SSE2)
 #include <emmintrin.h>
-#elif defined(__aarch64__) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
-#define VOODOO_NEON 1
+#elif defined(CONFIG_NEON)
 #include <arm_neon.h>
-#elif defined(__arm__) && (defined(__ARM_NEON) || defined(__ARM_NEON__))
-#define VOODOO_NEON32 1
-#include <arm_neon.h>
-#endif
 #endif
 
 /*
  * Keep the four fixed-point channels in one register across pixels. This
  * leaves integer registers available for texture coordinates and depth.
  */
-#if defined(VOODOO_SSE2)
+#if defined(CONFIG_SSE2)
 
 typedef __m128i voodoo_iter_color;
 
@@ -131,7 +124,7 @@ INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
 		(f3) = 0x100 - (f0) - (f1) - (f2); \
 	} while (0)
 
-#if defined(VOODOO_SSE2)
+#if defined(CONFIG_SSE2)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
 {
@@ -161,7 +154,7 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 	return _mm_cvtsi128_si32(_mm_packus_epi16(sum, sum));
 }
 
-#elif defined(VOODOO_NEON)
+#elif defined(CONFIG_NEON_64)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
 {
@@ -185,7 +178,7 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 	return vget_lane_u32(vreinterpret_u32_u8(vshrn_n_u16(vcombine_u16(half, half), 8)), 0);
 }
 
-#elif defined(VOODOO_NEON32)
+#elif defined(CONFIG_NEON_32)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
 {

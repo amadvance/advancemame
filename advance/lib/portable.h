@@ -52,6 +52,10 @@
 #define CONFIG_X86_64 1
 #endif
 
+#if defined(__SSE2__)
+#define CONFIG_SSE2 1
+#endif
+
 #if defined(__aarch64__)
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #define CONFIG_NEON 1
