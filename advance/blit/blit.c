@@ -48,7 +48,7 @@
 #elif defined(CONFIG_X86_32)
 #define BLITTER(name) (__builtin_cpu_supports("sse2") ? name ## _sse2 : name ## _def)
 #define BLITTER41(name) (__builtin_cpu_supports("sse4.1") ? name ## _sse41 : name ## _def)
-#elif defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON)
 #define BLITTER(name) (name ## _neon)
 #define BLITTER41(name) (name ## _neon)
 #else

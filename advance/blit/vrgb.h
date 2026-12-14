@@ -43,7 +43,7 @@ static void video_line_rgb_triad16pix8_step1_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad16pix8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad16pix8_neon(line, dst, src, stage->data, count);
@@ -73,7 +73,7 @@ static void video_line_rgb_triad16pix16_step2_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad16pix16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad16pix16_neon(line, dst, src, stage->data, count);
@@ -103,7 +103,7 @@ static void video_line_rgb_triad16pix32_step4_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad16pix32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad16pix32_neon(line, dst, src, stage->data, count);
@@ -133,7 +133,7 @@ static void video_line_rgb_triad6pix8_step1_sse2(const struct video_stage_horz_s
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad6pix8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad6pix8_neon(line, dst, src, stage->data, count);
@@ -163,7 +163,7 @@ static void video_line_rgb_triad6pix16_step2_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad6pix16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad6pix16_neon(line, dst, src, stage->data, count);
@@ -193,7 +193,7 @@ static void video_line_rgb_triad6pix32_step4_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad6pix32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad6pix32_neon(line, dst, src, stage->data, count);
@@ -223,7 +223,7 @@ static void video_line_rgb_triad3pix8_step1_sse2(const struct video_stage_horz_s
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad3pix8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad3pix8_neon(line, dst, src, stage->data, count);
@@ -253,7 +253,7 @@ static void video_line_rgb_triad3pix16_step2_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad3pix16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad3pix16_neon(line, dst, src, stage->data, count);
@@ -283,7 +283,7 @@ static void video_line_rgb_triad3pix32_step4_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triad3pix32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triad3pix32_neon(line, dst, src, stage->data, count);
@@ -313,7 +313,7 @@ static void video_line_rgb_triadstrong16pix8_step1_sse2(const struct video_stage
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong16pix8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong16pix8_neon(line, dst, src, stage->data, count);
@@ -343,7 +343,7 @@ static void video_line_rgb_triadstrong16pix16_step2_sse2(const struct video_stag
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong16pix16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong16pix16_neon(line, dst, src, stage->data, count);
@@ -373,7 +373,7 @@ static void video_line_rgb_triadstrong16pix32_step4_sse2(const struct video_stag
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong16pix32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong16pix32_neon(line, dst, src, stage->data, count);
@@ -403,7 +403,7 @@ static void video_line_rgb_triadstrong6pix8_step1_sse2(const struct video_stage_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong6pix8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong6pix8_neon(line, dst, src, stage->data, count);
@@ -433,7 +433,7 @@ static void video_line_rgb_triadstrong6pix16_step2_sse2(const struct video_stage
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong6pix16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong6pix16_neon(line, dst, src, stage->data, count);
@@ -463,7 +463,7 @@ static void video_line_rgb_triadstrong6pix32_step4_sse2(const struct video_stage
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong6pix32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong6pix32_neon(line, dst, src, stage->data, count);
@@ -493,7 +493,7 @@ static void video_line_rgb_triadstrong3pix8_step1_sse2(const struct video_stage_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong3pix8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong3pix8_neon(line, dst, src, stage->data, count);
@@ -523,7 +523,7 @@ static void video_line_rgb_triadstrong3pix16_step2_sse2(const struct video_stage
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong3pix16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong3pix16_neon(line, dst, src, stage->data, count);
@@ -553,7 +553,7 @@ static void video_line_rgb_triadstrong3pix32_step4_sse2(const struct video_stage
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_triadstrong3pix32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_triadstrong3pix32_neon(line, dst, src, stage->data, count);
@@ -583,7 +583,7 @@ static void video_line_rgb_scandouble8_step1_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scandouble8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scandouble8_neon(line, dst, src, stage->data, count);
@@ -613,7 +613,7 @@ static void video_line_rgb_scandouble16_step2_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scandouble16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scandouble16_neon(line, dst, src, stage->data, count);
@@ -643,7 +643,7 @@ static void video_line_rgb_scandouble32_step4_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scandouble32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scandouble32_neon(line, dst, src, stage->data, count);
@@ -673,7 +673,7 @@ static void video_line_rgb_scandoublevert8_step1_sse2(const struct video_stage_h
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scandoublevert8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scandoublevert8_neon(dst, src, stage->data, count);
@@ -703,7 +703,7 @@ static void video_line_rgb_scandoublevert16_step2_sse2(const struct video_stage_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scandoublevert16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scandoublevert16_neon(dst, src, stage->data, count);
@@ -733,7 +733,7 @@ static void video_line_rgb_scandoublevert32_step4_sse2(const struct video_stage_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scandoublevert32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scandoublevert32_neon(dst, src, stage->data, count);
@@ -763,7 +763,7 @@ static void video_line_rgb_scantriple8_step1_sse2(const struct video_stage_horz_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scantriple8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scantriple8_neon(line, dst, src, stage->data, count);
@@ -793,7 +793,7 @@ static void video_line_rgb_scantriple16_step2_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scantriple16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scantriple16_neon(line, dst, src, stage->data, count);
@@ -823,7 +823,7 @@ static void video_line_rgb_scantriple32_step4_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scantriple32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scantriple32_neon(line, dst, src, stage->data, count);
@@ -853,7 +853,7 @@ static void video_line_rgb_scantriplevert8_step1_sse2(const struct video_stage_h
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scantriplevert8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scantriplevert8_neon(dst, src, stage->data, count);
@@ -883,7 +883,7 @@ static void video_line_rgb_scantriplevert16_step2_sse2(const struct video_stage_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scantriplevert16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scantriplevert16_neon(dst, src, stage->data, count);
@@ -913,7 +913,7 @@ static void video_line_rgb_scantriplevert32_step4_sse2(const struct video_stage_
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_rgb_scantriplevert32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_rgb_scantriplevert32_neon(dst, src, stage->data, count);

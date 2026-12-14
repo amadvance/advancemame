@@ -32,7 +32,7 @@
 
 #include "xbrz2x.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 #include "xbrz_neon.h"
 

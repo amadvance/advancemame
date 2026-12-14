@@ -33,12 +33,12 @@
 
 #include "interp.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 
 static inline int interp_16_any_neon(uint16x8_t mask)
 {
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	return vmaxvq_u16(mask) != 0;
 #else
 	uint16x4_t p = vorr_u16(vget_low_u16(mask), vget_high_u16(mask));
@@ -48,7 +48,7 @@ static inline int interp_16_any_neon(uint16x8_t mask)
 
 static inline int interp_32_any_neon(uint32x4_t mask)
 {
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	return vmaxvq_u32(mask) != 0;
 #else
 	uint32x2_t p = vorr_u32(vget_low_u32(mask), vget_high_u32(mask));
@@ -58,7 +58,7 @@ static inline int interp_32_any_neon(uint32x4_t mask)
 
 static inline void interp_16_store2_neon(interp_uint16* dst, uint16x8_t a, uint16x8_t b)
 {
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	vst1q_u16(dst, vzip1q_u16(a, b));
 	vst1q_u16(dst + 8, vzip2q_u16(a, b));
 #else
@@ -71,7 +71,7 @@ static inline void interp_16_store2_neon(interp_uint16* dst, uint16x8_t a, uint1
 
 static inline void interp_32_store2_neon(interp_uint32* dst, uint32x4_t a, uint32x4_t b)
 {
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	vst1q_u32(dst, vzip1q_u32(a, b));
 	vst1q_u32(dst + 4, vzip2q_u32(a, b));
 #else

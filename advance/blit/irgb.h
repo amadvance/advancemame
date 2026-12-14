@@ -37,7 +37,7 @@
 #include <emmintrin.h>
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
@@ -200,7 +200,7 @@ static inline __attribute__((target("sse2"))) void internal_rgb_raw64x3_012_sse2
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_raw128_012carry_neon(void* dst, const void* src, const void* mask, const void* carry, unsigned count)
 {
@@ -246,7 +246,7 @@ static inline void internal_rgb_raw64_012carry_neon(void* dst, const void* src, 
 	const uint32x2_t mask1 = vld1_u32((const uint32*)mask + 2);
 	const uint32x2_t mask2 = vld1_u32((const uint32*)mask + 4);
 	const uint32x2_t correction = vld1_u32(carry);
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64 handles two repeated mask blocks per iteration. */
 	const uint32x4_t pair_mask0 = vcombine_u32(mask0, mask0);
 	const uint32x4_t pair_mask1 = vcombine_u32(mask1, mask1);
@@ -275,7 +275,7 @@ static inline void internal_rgb_raw64_01_neon(void* dst, const void* src, const 
 		return;
 	const uint32x2_t mask0 = vld1_u32((const uint32*)mask + 0);
 	const uint32x2_t mask1 = vld1_u32((const uint32*)mask + 2);
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64 handles two repeated mask blocks per iteration. */
 	const uint32x4_t pair_mask0 = vcombine_u32(mask0, mask0);
 	const uint32x4_t pair_mask1 = vcombine_u32(mask1, mask1);
@@ -302,7 +302,7 @@ static inline void internal_rgb_raw64_02_neon(void* dst, const void* src, const 
 		return;
 	const uint32x2_t mask0 = vld1_u32((const uint32*)mask + 0);
 	const uint32x2_t mask2 = vld1_u32((const uint32*)mask + 4);
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64 handles two repeated mask blocks per iteration. */
 	const uint32x4_t pair_mask0 = vcombine_u32(mask0, mask0);
 	const uint32x4_t pair_mask2 = vcombine_u32(mask2, mask2);
@@ -330,7 +330,7 @@ static inline void internal_rgb_raw64_12carry_neon(void* dst, const void* src, c
 	const uint32x2_t mask1 = vld1_u32((const uint32*)mask + 2);
 	const uint32x2_t mask2 = vld1_u32((const uint32*)mask + 4);
 	const uint32x2_t correction = vld1_u32(carry);
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64 handles two repeated mask blocks per iteration. */
 	const uint32x4_t pair_mask1 = vcombine_u32(mask1, mask1);
 	const uint32x4_t pair_mask2 = vcombine_u32(mask2, mask2);
@@ -357,7 +357,7 @@ static inline void internal_rgb_raw64_1_neon(void* dst, const void* src, const v
 	if (!count)
 		return;
 	const uint32x2_t mask1 = vld1_u32((const uint32*)mask + 2);
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64 handles two repeated mask blocks per iteration. */
 	const uint32x4_t pair_mask1 = vcombine_u32(mask1, mask1);
 	while (count >= 2) {
@@ -382,7 +382,7 @@ static inline void internal_rgb_raw64_2_neon(void* dst, const void* src, const v
 	if (!count)
 		return;
 	const uint32x2_t mask2 = vld1_u32((const uint32*)mask + 4);
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64 handles two repeated mask blocks per iteration. */
 	const uint32x4_t pair_mask2 = vcombine_u32(mask2, mask2);
 	while (count >= 2) {
@@ -1255,7 +1255,7 @@ static inline void internal_rgb_triadstrong16pix32_sse2(unsigned line, uint32* d
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_triad16pix8_neon(unsigned line, uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -1825,7 +1825,7 @@ static inline void internal_rgb_triadstrong6pix32_sse2(unsigned line, uint32* ds
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_triad6pix8_neon(unsigned line, uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -2221,7 +2221,7 @@ static inline void internal_rgb_triadstrong3pix32_sse2(unsigned line, uint32* ds
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_triad3pix8_neon(unsigned line, uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -2537,7 +2537,7 @@ static inline void internal_rgb_scandouble32_sse2(unsigned line, uint32* dst, co
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_scandouble8_neon(unsigned line, uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -2752,7 +2752,7 @@ static inline void internal_rgb_scandoublevert32_sse2(uint32* dst, const uint32*
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_scandoublevert8_neon(uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -2997,7 +2997,7 @@ static inline void internal_rgb_scantriple32_sse2(unsigned line, uint32* dst, co
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_scantriple8_neon(unsigned line, uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -3270,7 +3270,7 @@ static inline void internal_rgb_scantriplevert32_sse2(uint32* dst, const uint32*
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_scantriplevert8_neon(uint8* dst, const uint8* src, const uint32* data, unsigned count)
 {
@@ -3402,7 +3402,7 @@ static inline void internal_rgb_skipdouble32_sse2(unsigned line, uint32* dst, co
 
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 static inline void internal_rgb_skipdouble8_neon(unsigned line, uint8* dst, const uint8* src, unsigned count)
 {

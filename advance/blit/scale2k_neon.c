@@ -34,7 +34,7 @@
 
 #include "scale2k.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 #include "interp_neon.h"
 
@@ -95,7 +95,7 @@ static inline void scale2k_16_565_neon_border(interp_uint16* restrict dst,
 	/* Left border, clamped to the first pixel. */
 	scale2k_16_565_border_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64: 8 source pixels per 128-bit vector. */
 	for (; count - x > 8; x += 8) {
 		uint16x8_t A = vld1q_u16(src0 + x - 1);
@@ -117,7 +117,7 @@ static inline void scale2k_16_565_neon_border(interp_uint16* restrict dst,
 		interp_16_store2_neon(dst + 2 * x, E0, E1);
 	}
 
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* ARMv7: 4 source pixels per 64-bit vector. */
 	for (; count - x > 4; x += 4) {
 		uint16x4_t A = vld1_u16(src0 + x - 1);
@@ -185,7 +185,7 @@ static inline void scale2k_16_555_neon_border(interp_uint16* restrict dst,
 	/* Left border, clamped to the first pixel. */
 	scale2k_16_555_border_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64: 8 source pixels per 128-bit vector. */
 	for (; count - x > 8; x += 8) {
 		uint16x8_t A = vld1q_u16(src0 + x - 1);
@@ -207,7 +207,7 @@ static inline void scale2k_16_555_neon_border(interp_uint16* restrict dst,
 		interp_16_store2_neon(dst + 2 * x, E0, E1);
 	}
 
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* ARMv7: 4 source pixels per 64-bit vector. */
 	for (; count - x > 4; x += 4) {
 		uint16x4_t A = vld1_u16(src0 + x - 1);
@@ -275,7 +275,7 @@ static inline void scale2k_32_neon_border(interp_uint32* restrict dst,
 	/* Left border, clamped to the first pixel. */
 	scale2k_32_border_pixel(dst, src0, src1, src2, count, x++);
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 	/* AArch64: 4 source pixels per 128-bit vector. */
 	for (; count - x > 4; x += 4) {
 		uint32x4_t A = vld1q_u32(src0 + x - 1);
@@ -297,7 +297,7 @@ static inline void scale2k_32_neon_border(interp_uint32* restrict dst,
 		interp_32_store2_neon(dst + 2 * x, E0, E1);
 	}
 
-#elif defined(CONFIG_NEON32)
+#elif defined(CONFIG_NEON_32)
 	/* ARMv7: 2 source pixels per 64-bit vector. */
 	for (; count - x > 2; x += 2) {
 		uint32x2_t A = vld1_u32(src0 + x - 1);

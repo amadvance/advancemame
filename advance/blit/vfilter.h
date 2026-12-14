@@ -43,7 +43,7 @@ static void video_line_filter8_step1_sse2(const struct video_stage_horz_struct* 
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_filter8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_mean8_horz_next_step1_neon(dst, src, count);
@@ -77,7 +77,7 @@ static void video_line_filter16_step2_sse2(const struct video_stage_horz_struct*
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_filter16_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_mean16_horz_next_step2_neon(dst, src, count);
@@ -111,7 +111,7 @@ static void video_line_filter32_step4_sse2(const struct video_stage_horz_struct*
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_filter32_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_mean32_horz_next_step4_neon(dst, src, count);
@@ -176,7 +176,7 @@ static inline void internal_interlacefilter32_step1_sse2(unsigned line, uint32* 
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static inline void internal_interlacefilter8_step1_neon(unsigned line, uint8* buffer, uint8* dst, const uint8* src, unsigned count)
 {
 	if (line == 0) {
@@ -258,7 +258,7 @@ static void video_line_interlacefilter8_step1_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_interlacefilter8_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_interlacefilter8_step1_neon(line, (uint8*)stage->buffer_extra, (uint8*)dst, (const uint8*)src, count);
@@ -291,7 +291,7 @@ static void video_line_interlacefilter16_step1_sse2(const struct video_stage_hor
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_interlacefilter16_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_interlacefilter8_step1_neon(line, (uint8*)stage->buffer_extra, (uint8*)dst, (const uint8*)src, count * 2);
@@ -321,7 +321,7 @@ static void video_line_interlacefilter32_step1_sse2(const struct video_stage_hor
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_interlacefilter32_step1_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_interlacefilter8_step1_neon(line, (uint8*)stage->buffer_extra, (uint8*)dst, (const uint8*)src, count * 4);

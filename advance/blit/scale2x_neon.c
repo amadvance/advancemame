@@ -22,14 +22,14 @@
 
 #include "scale2x.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 #include <arm_neon.h>
 #endif
 
 /***************************************************************************/
 /* Scale2x NEON implementation */
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 /*
  * Apply the Scale2x effect at a single row.
@@ -78,7 +78,7 @@ static inline void scale2x_8_neon_center(scale2x_uint8* dst, const scale2x_uint8
 	dst[0] = src1[0];
 	dst[1] = (src0[0] != src2[0] && src1[0] != src1[1] && ((src1[1] == src0[0] && src1[0] != src2[1]) || (src1[1] == src2[0] && src1[0] != src0[1]))) ? src1[1] : src1[0];
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 	while (count - x > 16) {
 		uint8x16_t b = vld1q_u8(src0 + x);
 		uint8x16_t h = vld1q_u8(src2 + x);
@@ -117,7 +117,7 @@ static inline void scale2x_8_neon_border(scale2x_uint8* dst, const scale2x_uint8
 	dst[0] = src1[0];
 	dst[1] = (src0[0] != src2[0] && src1[0] != src1[1] && src1[1] == src0[0]) ? src1[1] : src1[0];
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 	while (count - x > 16) {
 		uint8x16_t b = vld1q_u8(src0 + x);
 		uint8x16_t h = vld1q_u8(src2 + x);
@@ -156,7 +156,7 @@ static inline void scale2x_16_neon_center(scale2x_uint16* dst, const scale2x_uin
 	dst[0] = src1[0];
 	dst[1] = (src0[0] != src2[0] && src1[0] != src1[1] && ((src1[1] == src0[0] && src1[0] != src2[1]) || (src1[1] == src2[0] && src1[0] != src0[1]))) ? src1[1] : src1[0];
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 	while (count - x > 8) {
 		uint16x8_t b = vld1q_u16(src0 + x);
 		uint16x8_t h = vld1q_u16(src2 + x);
@@ -195,7 +195,7 @@ static inline void scale2x_16_neon_border(scale2x_uint16* dst, const scale2x_uin
 	dst[0] = src1[0];
 	dst[1] = (src0[0] != src2[0] && src1[0] != src1[1] && src1[1] == src0[0]) ? src1[1] : src1[0];
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 	while (count - x > 8) {
 		uint16x8_t b = vld1q_u16(src0 + x);
 		uint16x8_t h = vld1q_u16(src2 + x);
@@ -235,7 +235,7 @@ static inline void scale2x_32_neon_center(scale2x_uint32* dst, const scale2x_uin
 	dst[0] = src1[0];
 	dst[1] = (src0[0] != src2[0] && src1[0] != src1[1] && ((src1[1] == src0[0] && src1[0] != src2[1]) || (src1[1] == src2[0] && src1[0] != src0[1]))) ? src1[1] : src1[0];
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 	while (count - x > 4) {
 		uint32x4_t b = vld1q_u32(src0 + x);
 		uint32x4_t h = vld1q_u32(src2 + x);
@@ -274,7 +274,7 @@ static inline void scale2x_32_neon_border(scale2x_uint32* dst, const scale2x_uin
 	dst[0] = src1[0];
 	dst[1] = (src0[0] != src2[0] && src1[0] != src1[1] && src1[1] == src0[0]) ? src1[1] : src1[0];
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 	while (count - x > 4) {
 		uint32x4_t b = vld1q_u32(src0 + x);
 		uint32x4_t h = vld1q_u32(src2 + x);

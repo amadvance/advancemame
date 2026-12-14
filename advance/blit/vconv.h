@@ -43,7 +43,7 @@ static void video_line_bgra8888tobgr332_step4_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra8888tobgr332_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_convbgra8888tobgr332_neon(dst, src, count);
@@ -72,7 +72,7 @@ static void video_line_bgra8888tobgr565_step4_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra8888tobgr565_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_convbgra8888tobgr565_neon(dst, src, count);
@@ -101,7 +101,7 @@ static void video_line_bgra8888tobgra5551_step4_sse2(const struct video_stage_ho
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra8888tobgra5551_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_convbgra8888tobgra5551_neon(dst, src, count);
@@ -130,7 +130,7 @@ static void video_line_bgra5551tobgr332_step2_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra5551tobgr332_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_convbgra5551tobgr332_neon(dst, src, count);
@@ -159,7 +159,7 @@ static void video_line_bgra5551tobgr565_step2_sse2(const struct video_stage_horz
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra5551tobgr565_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_convbgra5551tobgr565_neon(dst, src, count);
@@ -188,7 +188,7 @@ static void video_line_bgra5551tobgra8888_step2_sse2(const struct video_stage_ho
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra5551tobgra8888_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	internal_convbgra5551tobgra8888_neon(dst, src, count);
@@ -477,7 +477,7 @@ static void video_line_bgra8888toyuy2_step_sse2(const struct video_stage_horz_st
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra8888toyuy2_step_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	uint8* src8 = (uint8*)src;
@@ -569,7 +569,7 @@ static void video_line_bgra5551toyuy2_step_sse2(const struct video_stage_horz_st
 }
 #endif
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 static void video_line_bgra5551toyuy2_step_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
 {
 	uint16* src16 = (uint16*)src;

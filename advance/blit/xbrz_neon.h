@@ -33,13 +33,13 @@
 
 #include "xbrz2x.h"
 
-#if defined(CONFIG_NEON) || defined(CONFIG_NEON32)
+#if defined(CONFIG_NEON)
 
 #include "interp_neon.h"
 
 /**
  * Parts shared by the xBRZ 2x, 3x and 4x NEON implementations, for both
- * AArch64 (CONFIG_NEON) and ARMv7 (CONFIG_NEON32).
+ * AArch64 (CONFIG_NEON_64) and ARMv7 (CONFIG_NEON_32).
  *
  * The lane width w selects the vector type and the helpers: 16 processes
  * eight 16 bit pixels and 32 four 32 bit pixels in 128-bit vectors.
@@ -141,7 +141,7 @@ typedef uint32x4_t xbrz_32_neon_t;
 #define xbrz_16_LANES 8
 #define xbrz_32_LANES 4
 
-#if defined(CONFIG_NEON)
+#if defined(CONFIG_NEON_64)
 static inline int xbrz_16_any_neon(uint16x8_t m)
 {
 	return vmaxvq_u16(m) != 0;
