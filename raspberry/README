@@ -23,7 +23,7 @@ AdvanceBERRY supports Raspberry Pi 3 and 4. A Raspberry Pi 3 can handle all
 classic games, though some newer ones may require frame skipping. A Raspberry
 Pi 4 provides smoother performance for nearly all included games.
 
-To install AdvanceBERRY, you’ll need a 32 GB microSD card and the Raspberry Pi
+To install AdvanceBERRY, you’ll need a 64 GB microSD card and the Raspberry Pi
 Imager.
 
 Download the Imager here:
@@ -97,7 +97,7 @@ FAQ
   preference. Use whatever controller you’re most comfortable with.
 
 * Which microSD card is required?  
-  A 32 GB microSD card is the minimum required. Larger cards work fine, but
+  A 64 GB microSD card is the minimum required. Larger cards work fine, but
   don’t provide any real advantage. A faster card can improve boot and loading
   times, but won’t affect in-game performance.
 
