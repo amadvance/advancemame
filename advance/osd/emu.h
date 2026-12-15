@@ -725,6 +725,7 @@ struct advance_video_config_context {
 	double fps_fixed; /**< Fixed fps. If ==0 use the original fps. */
 	int fastest_time; /**< Time for turbo at the startup [seconds]. */
 	int measure_time; /**< Time for the speed measure [seconds]. */
+	int measure_step; /**< Interval of the speed report [seconds]. 0 to report the average. */
 	adv_bool bench_emu_flag; /**< Benchmark without video or audio output. */
 	adv_bool restore_flag; /**< Reset the video mode at the exit [boolean]. */
 	unsigned magnify_factor; /**< Magnify factor requested [0=auto,1,2,3,4]. */
@@ -892,6 +893,9 @@ struct advance_video_state_context {
 	double measure_emu_elapsed; /**< Emulated seconds at the end of the measure. */
 	target_clock_t measure_start; /**< Start of the measure. */
 	target_clock_t measure_stop; /**< End of the measure. */
+	unsigned measure_step_label; /**< End of the last reported interval [seconds]. */
+	double measure_step_emu; /**< Emulated seconds at the end of the last reported interval. */
+	target_clock_t measure_step_clock; /**< Clock at the end of the last reported interval. */
 
 	/* Turbo */
 	adv_bool turbo_flag; /**< Turbo speed is active flag. */

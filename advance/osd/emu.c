@@ -238,6 +238,7 @@ static void help(void)
 	target_out("%splayback FILE  play an .inp file\n", slash);
 	target_out("%sbench_emu SECONDS    benchmark without video or audio output\n", slash);
 	target_out("%sbench_video SECONDS  benchmark with video effects and no audio output\n", slash);
+	target_out("%sbench_step SECONDS   print the speed of every interval of a benchmark\n", slash);
 	target_out("%sversion        print the version\n", slash);
 	target_out("\n");
 #ifdef MESS

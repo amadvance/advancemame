@@ -2486,6 +2486,19 @@ Configuration
 
 	:misc_bench_video SECONDS
 
+    misc_bench_step
+	Print the speed of every interval of the given number of emulated
+	seconds during a `misc_bench_emu` or `misc_bench_video` run, instead of
+	the average speed at exit. Each line has the end of the interval in
+	emulated seconds and the speed of that interval as a percentage, like
+	"10: 1000.00%". The last line reports a shorter interval if the
+	benchmark duration isn't a multiple of the step. The lines are printed
+	as soon as the interval is completed.
+	A value of 0 disables this mode (default).
+	Use `-bench_step SECONDS` on the command line.
+
+	:misc_bench_step SECONDS
+
   Support Files Configuration Options
 	The AdvanceMAME emulator can use also some support files:
 

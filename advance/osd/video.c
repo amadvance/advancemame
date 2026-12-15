@@ -387,6 +387,23 @@ static void video_info(struct advance_video_context* context, struct advance_est
 	video_info_line(buffer, size, "frame", "", "%u", context->state.frame_counter);
 }
 
+/**
+ * Print the speed of the interval ending at the specified label.
+ */
+static void video_bench_step(struct advance_video_context* context, double emulated, unsigned label)
+{
+	target_clock_t now = target_clock();
+	double elapsed = (double)(now - context->state.measure_step_clock) / TARGET_CLOCKS_PER_SEC;
+
+	target_out("%u: %.2f%%\n", label, (emulated - context->state.measure_step_emu) / elapsed * 100.0);
+	/* flush now, a run stopped by a timeout must keep the intervals already completed */
+	fflush(stdout);
+
+	context->state.measure_step_label = label;
+	context->state.measure_step_emu = emulated;
+	context->state.measure_step_clock = now;
+}
+
 static void video_command(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_safequit_context* safequit_context, struct advance_ui_context* ui_context, adv_conf* cfg_context, int leds_status, unsigned input, adv_bool skip_flag, int knocker_status)
 {
 	/* increment the number of frames */
@@ -404,8 +421,17 @@ static void video_command(struct advance_video_context* context, struct advance_
 		if (context->state.measure_flag && context->state.measure_stop == 0) {
 			double emulated = mame_emulated_time() - context->state.measure_emu_start;
 
+			/* Report the speed of the interval just completed */
+			if (context->config.measure_step != 0
+				&& emulated >= context->state.measure_step_label + context->config.measure_step)
+				video_bench_step(context, emulated, context->state.measure_step_label + context->config.measure_step);
+
 			/* Pause can still update the display while the emulated clock is stopped. */
 			if (emulated >= context->config.measure_time) {
+				/* Report the last interval if shorter than the step */
+				if (context->config.measure_step != 0
+					&& context->state.measure_step_label < context->config.measure_time)
+					video_bench_step(context, emulated, context->config.measure_time);
 				context->state.measure_emu_elapsed = emulated;
 				context->state.measure_stop = target_clock();
 				CONTEXT.input.state.input_forced_exit_flag = 1;
@@ -1566,8 +1592,9 @@ void osd2_video_done(void)
 
 	advance_video_mode_done(context);
 
-	/* print the speed measure */
+	/* print the speed measure, if not already reported by interval */
 	if (context->state.measure_flag
+		&& context->config.measure_step == 0
 		&& context->state.measure_stop > context->state.measure_start) {
 		double elapsed = (double)(context->state.measure_stop - context->state.measure_start) / TARGET_CLOCKS_PER_SEC;
 		target_out("Average speed: %.2f%%\n", context->state.measure_emu_elapsed / elapsed * 100.0);
@@ -1715,6 +1742,9 @@ void osd_reset(void)
 		context->state.measure_emu_start = mame_emulated_time();
 	context->state.measure_stop = 0;
 	context->state.measure_start = target_clock();
+	context->state.measure_step_label = 0;
+	context->state.measure_step_emu = 0;
+	context->state.measure_step_clock = context->state.measure_start;
 	/* Keep frame-limited timing continuous across resets, like its frame counter. */
 	if (CONTEXT.record.config.debug_exit != 0 && CONTEXT.record.state.debug_time_start == 0)
 		CONTEXT.record.state.debug_time_start = context->state.measure_start;
@@ -2105,6 +2135,7 @@ adv_error advance_video_init(struct advance_video_context* context, adv_conf* cf
 	conf_string_register_default(cfg_context, "sync_startuptime", "auto");
 	conf_int_register_limit_default(cfg_context, "misc_bench_emu", 0, 3600, 0);
 	conf_int_register_limit_default(cfg_context, "misc_bench_video", 0, 3600, 0);
+	conf_int_register_limit_default(cfg_context, "misc_bench_step", 0, 3600, 0);
 	conf_string_register_default(cfg_context, "display_mode", "auto");
 	conf_int_register_enum_default(cfg_context, "display_color", conf_enum(OPTION_INDEX), 0);
 	conf_bool_register_default(cfg_context, "display_restore", 1);
@@ -2219,6 +2250,7 @@ adv_error advance_video_config_load(struct advance_video_context* context, adv_c
 	context->config.bench_emu_flag = context->config.measure_time != 0;
 	if (!context->config.bench_emu_flag)
 		context->config.measure_time = conf_int_get_default(cfg_context, "misc_bench_video");
+	context->config.measure_step = conf_int_get_default(cfg_context, "misc_bench_step");
 
 #ifndef __MSDOS__
 	s = conf_string_get_default(cfg_context, "vector_aux_renderer");
