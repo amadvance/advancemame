@@ -14,6 +14,10 @@ void maple_set_lightguns(double (*aim)(unsigned port));
 /* connects two mice, or trackballs, to the maple ports 2 and 3, */
 /* the callback returns the movement from the previous call */
 void maple_set_mice(void (*move)(unsigned port, int* x, int* y));
+/* connects a device that replies to the whole frames of a port, at most */
+/* MAPLE_REPLY_WORDS words, it returns the reply words, 0 for no reply */
+#define MAPLE_REPLY_WORDS 512
+void maple_set_device(unsigned port, unsigned (*device)(const UINT32* request, unsigned words, UINT32* reply));
 READ64_HANDLER(maple_r);
 WRITE64_HANDLER(maple_w);
 

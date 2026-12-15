@@ -1,12 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/* Sega Dreamcast Maple DMA and Atomiswave controllers. */
+/* Sega Dreamcast Maple DMA, Atomiswave controllers and NAOMI devices. */
 
 /*
  * Differences from MAME:
  * The driver reads the controller input ports directly. DMA processes the
  * descriptor list synchronously and schedules its completion interrupt for
- * the total command and reply time. Unsupported devices time out.
+ * the total command and reply time. Unsupported devices time out. The
+ * devices of a port can be replaced by a function that replies to the
+ * whole request frames, as the NAOMI MIE and keyboards.
  */
 
 #include "driver.h"
@@ -24,6 +26,7 @@ static int (*maple_input)(unsigned port, unsigned field);
 static void (*maple_irq)(void);
 static double (*maple_aim)(unsigned port);
 static void (*maple_move)(unsigned port, int* x, int* y);
+static unsigned (*maple_device[4])(const UINT32* request, unsigned words, UINT32* reply);
 
 static void maple_dma_done(int param)
 {
@@ -37,7 +40,13 @@ void maple_start(int (*input)(unsigned port, unsigned field), void (*irq)(void))
 	maple_irq = irq;
 	maple_aim = NULL;
 	maple_move = NULL;
+	memset(maple_device, 0, sizeof(maple_device));
 	maple_timer = timer_alloc(maple_dma_done);
+}
+
+void maple_set_device(unsigned port, unsigned (*device)(const UINT32* request, unsigned words, UINT32* reply))
+{
+	maple_device[port] = device;
 }
 
 void maple_set_lightguns(double (*aim)(unsigned port))
@@ -203,9 +212,16 @@ static void maple_dma_begin(void)
 		unsigned port = (header >> 16) & 3;
 		unsigned request_words = (header & 255) + 1;
 		if (pattern == 0) {
-			UINT32 reply[49];
+			UINT32 reply[MAPLE_REPLY_WORDS];
 			unsigned i;
-			unsigned reply_words = maple_reply(reply, port, program_read_dword_64le(address + 8));
+			unsigned reply_words;
+			if (maple_device[port]) {
+				UINT32 request[256];
+				for (i = 0; i < request_words; i++)
+					request[i] = program_read_dword_64le(address + 8 + i * 4);
+				reply_words = maple_device[port](request, request_words, reply);
+			} else
+				reply_words = maple_reply(reply, port, program_read_dword_64le(address + 8));
 			if (reply_words)
 				for (i = 0; i < reply_words; i++)
 					program_write_dword_64le(destination + i * 4, reply[i]);

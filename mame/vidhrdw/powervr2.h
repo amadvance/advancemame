@@ -25,7 +25,8 @@ enum {
 	PVR_RENDER_DIRECT_SCANOUT = 1 << 0,
 	PVR_RENDER_FAST_2D = 1 << 1,
 	PVR_RENDER_VQ_TEXTURE_CACHE = 1 << 2,
-	PVR_RENDER_CROP_448 = 1 << 3 /* show only the central 448 lines */
+	PVR_RENDER_CROP_448 = 1 << 3, /* show only the central 448 lines */
+	PVR_RENDER_VRAM_16MB = 1 << 4 /* 16 MB of video RAM, 8 MB otherwise */
 };
 
 void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsigned render_flags);

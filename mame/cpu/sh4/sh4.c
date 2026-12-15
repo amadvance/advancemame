@@ -128,6 +128,16 @@ static struct sh4_state {
 	mame_timer* refresh_timer;
 	mame_timer* rtc_timer;
 	mame_timer* timer[3];
+	mame_timer* scif_timer;
+	mame_timer* scif_break_timer;
+	const struct sh4_scif_pipe* scif_pipe;
+	UINT8 scif_tx[16];
+	UINT8 scif_rx[16];
+	UINT8 scif_tx_count;
+	UINT8 scif_rx_count;
+	UINT8 scif_transmitting;
+	UINT8 scif_break;
+	UINT32 scif_status_last_read;
 	UINT32 refresh_timer_base;
 	int dma_timer_active[4];
 	UINT32 dma_source[4];
@@ -358,8 +368,16 @@ static void sh4_rtc_timer(int param)
 	sh4_dispatch_timer(param, sh4_rtc_timer_callback);
 }
 
+static void sh4_scif_timer_callback(int param);
+
+static void sh4_scif_timer(int param)
+{
+	sh4_dispatch_timer(param, sh4_scif_timer_callback);
+}
+
 #include "sh4tmu.c"
 #include "sh4dmac.c"
+#include "sh4scif.c"
 #include "sh4comn.c"
 
 static inline offs_t sh4_bus_address(offs_t address)
@@ -3822,6 +3840,8 @@ static void sh4_init(int index, int clock, const void* config, int (*irqcallback
 		sh4.dma_timer[i] = timer_alloc(sh4_dma_timer);
 	sh4.refresh_timer = timer_alloc(sh4_refresh_timer);
 	sh4.rtc_timer = timer_alloc(sh4_rtc_timer);
+	sh4.scif_timer = timer_alloc(sh4_scif_timer);
+	sh4.scif_break_timer = timer_alloc(sh4_scif_timer);
 }
 
 static void sh4_reset(void)
@@ -3870,6 +3890,7 @@ static void sh4_reset(void)
 		sh4_adjust_timer(sh4.dma_timer[i], TIME_NEVER, i);
 	sh4_adjust_timer(sh4.refresh_timer, TIME_NEVER, 0);
 	sh4_adjust_timer(sh4.rtc_timer, TIME_IN_HZ(128), 0);
+	sh4_scif_reset();
 }
 
 static void sh4_get_context(void* dst)

@@ -1,16 +1,16 @@
 // license:BSD-3-Clause
-// copyright-holders:Olivier Galibert,Andreas Naive
+// copyright-holders:Olivier Galibert,Andreas Naive,Andrea Mazzoleni
 
 /*
  * Differences from MAME:
- * The Atomiswave cartridge and its G1 DMA registers use legacy C handlers.
- * ROM words and 64-bit DMA blocks are assembled explicitly in little-endian
- * order. Timing registers with no implemented behavior are unmapped.
+ * The Atomiswave cartridge uses legacy C handlers and the G1 DMA of
+ * naomig1.c. ROM words and DMA blocks are assembled explicitly in
+ * little-endian order.
  */
 
 #include "driver.h"
-#include "cpu/sh4/sh4.h"
-#include "awboard.h"
+#include "machine/awboard.h"
+#include "machine/naomig1.h"
 
 struct sbox_set {
 	UINT8 S0[32];
@@ -102,8 +102,6 @@ static struct aw_cart {
 	const UINT8* rom;
 	UINT32 size;
 	UINT8 key;
-	void (*irq)(void);
-	mame_timer* timer;
 	UINT32 mpr_offset;
 	UINT32 epr_offset;
 	UINT16 mpr_record_index;
@@ -111,11 +109,7 @@ static struct aw_cart {
 	UINT32 mpr_file_offset;
 	UINT32 dma_offset;
 	unsigned mpr_bank;
-	UINT32 gdstar;
-	UINT32 gdlen;
-	UINT32 gddir;
-	UINT32 gden;
-	UINT32 gdst;
+	UINT8 dma_block[32];
 } cart;
 
 static UINT16 raw_word(UINT32 word)
@@ -132,21 +126,37 @@ static UINT16 cart_word(UINT32 word)
 	return decrypt_word(raw_word(word), word, cart.key);
 }
 
-static void aw_g1_done(int param)
+/* The cartridge feeds decrypted 32-byte blocks to the G1 DMA. */
+static const UINT8* aw_dma_get(UINT32* limit)
 {
-	if (cart.gdst) {
-		cart.gdst = 0;
-		cart.irq();
+	int i;
+	for (i = 0; i < 16; i++) {
+		UINT16 word = cart_word(cart.dma_offset / 2 + i);
+		cart.dma_block[i * 2] = word;
+		cart.dma_block[i * 2 + 1] = word >> 8;
 	}
+	*limit = sizeof(cart.dma_block);
+	return cart.dma_block;
 }
 
-void aw_board_init(const UINT8* rom, UINT32 size, UINT8 key, void (*irq)(void))
+static void aw_dma_advance(UINT32 size)
+{
+	cart.dma_offset += size;
+}
+
+/* 20 MB/s */
+static const struct naomi_g1_board aw_g1_board = {
+	aw_dma_get,
+	aw_dma_advance,
+	50
+};
+
+void aw_board_init(const UINT8* rom, UINT32 size, UINT8 key)
 {
 	cart.rom = rom;
 	cart.size = size;
 	cart.key = key;
-	cart.irq = irq;
-	cart.timer = timer_alloc(aw_g1_done);
+	naomi_g1_init(&aw_g1_board);
 	cart.mpr_offset = cart_word(0x58 / 2) | ((UINT32)cart_word(0x5a / 2) << 16);
 }
 
@@ -158,8 +168,7 @@ void aw_board_reset(void)
 	cart.mpr_file_offset = 0;
 	cart.dma_offset = 0;
 	cart.mpr_bank = 0;
-	cart.gdstar = cart.gdlen = cart.gddir = cart.gden = cart.gdst = 0;
-	timer_adjust(cart.timer, TIME_NEVER, 0, TIME_NEVER);
+	naomi_g1_reset();
 }
 
 static void select_epr(void)
@@ -237,94 +246,5 @@ WRITE64_HANDLER(aw_board_w)
 			cart.mpr_bank = ((cart.mpr_bank & low_mask) | (low & ~low_mask)) & 3;
 		break;
 	}
-}
-
-static void aw_g1_transfer(void)
-{
-	UINT32 remaining = ((cart.gdlen & ~1U) + 31) & ~31U;
-	UINT32 address = cart.gdstar & 0x1fffffff;
-
-	/* The cartridge feeds decrypted 32-byte blocks to the SH-4 DMA path. */
-	while (remaining) {
-		struct sh4_ddt_dma ddt = { 0 };
-		UINT64 block[4];
-		int i;
-		for (i = 0; i < 4; i++) {
-			UINT32 word = cart.dma_offset / 2 + i * 4;
-			block[i] = (UINT64)cart_word(word) | ((UINT64)cart_word(word + 1) << 16)
-				| ((UINT64)cart_word(word + 2) << 32) | ((UINT64)cart_word(word + 3) << 48);
-		}
-		ddt.destination = address;
-		ddt.buffer = block;
-		ddt.length = 1;
-		ddt.size = 32;
-		ddt.direction = 1;
-		ddt.mode = -1;
-		sh4_dma_ddt(0, &ddt);
-		cart.dma_offset += 32;
-		address += 32;
-		remaining -= 32;
-	}
-
-	/* Completion remains asynchronous even though the data is copied at start. */
-	timer_adjust(cart.timer, TIME_IN_NSEC((double)cart.gdlen * 50), 0, TIME_NEVER);
-}
-
-static UINT32 aw_g1_read(unsigned address)
-{
-	switch (address) {
-	case 0x04 : return cart.gdstar;
-	case 0x08 : return cart.gdlen;
-	case 0x0c : return cart.gddir;
-	case 0x14 : return cart.gden;
-	case 0x18 : return cart.gdst;
-	}
-	return 0;
-}
-
-static void aw_g1_write(unsigned address, UINT32 data, UINT32 mem_mask)
-{
-	UINT32 old;
-	switch (address) {
-	case 0x04 :
-		COMBINE_DATA(&cart.gdstar);
-		break;
-	case 0x08 :
-		COMBINE_DATA(&cart.gdlen);
-		break;
-	case 0x0c :
-		COMBINE_DATA(&cart.gddir);
-		cart.gddir &= 1;
-		break;
-	case 0x14 :
-		COMBINE_DATA(&cart.gden);
-		cart.gden &= 1;
-		break;
-	case 0x18 :
-		old = cart.gdst;
-		COMBINE_DATA(&cart.gdst);
-		cart.gdst &= 1;
-		if (!old && cart.gdst && cart.gden)
-			aw_g1_transfer();
-		break;
-	}
-}
-
-READ64_HANDLER(aw_g1_r)
-{
-	UINT64 value = 0;
-	if ((UINT32)mem_mask != 0xffffffff)
-		value = aw_g1_read(offset * 8);
-	if ((UINT32)(mem_mask >> 32) != 0xffffffff)
-		value |= (UINT64)aw_g1_read(offset * 8 + 4) << 32;
-	return value;
-}
-
-WRITE64_HANDLER(aw_g1_w)
-{
-	if ((UINT32)mem_mask != 0xffffffff)
-		aw_g1_write(offset * 8, (UINT32)data, (UINT32)mem_mask);
-	if ((UINT32)(mem_mask >> 32) != 0xffffffff)
-		aw_g1_write(offset * 8 + 4, data >> 32, mem_mask >> 32);
 }
 

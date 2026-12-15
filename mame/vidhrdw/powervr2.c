@@ -36,7 +36,9 @@
 #define PVR_SCANLINES 532
 #define PVR_RGB16_PITCH (PVR_RASTER_WIDTH * 2)
 #define PVR_RGB16_BYTES (PVR_RGB16_PITCH * PVR_RASTER_HEIGHT)
-#define PVR_VRAM_MASK 0x7fffff
+/* 8 MB on Atomiswave, 16 MB on NAOMI */
+#define PVR_VRAM_MASK pvr_vram_mask
+#define PVR_VRAM_MAX_MASK 0xffffff
 #define PVR_SCANOUT_BANK_BYTES ((PVR_VRAM_MASK + 1) / 2)
 #define PVR_VQ_CACHE_BITS 7
 #define PVR_VQ_CACHE_SIZE (1 << PVR_VQ_CACHE_BITS)
@@ -50,6 +52,7 @@
 /* bilinear texture filtering, slow as it reads four texels per pixel */
 #define PVR_BILINEAR 0
 
+static UINT32 pvr_vram_mask;
 static mame_bitmap* fake_accumulationbuffer_bitmap;
 static void pvr_dma_execute(void);
 
@@ -143,7 +146,7 @@ struct pvr_vq_texture {
 static struct pvr_vq_texture vq_textures[PVR_VQ_TEXTURE_SETS * PVR_VQ_TEXTURE_WAYS];
 static UINT32* vq_texture_pixels;
 static UINT32 vq_render_generation;
-static UINT32 vq_texture_dirty[(PVR_VRAM_MASK + 1) >> PVR_TEXTURE_PAGE_SHIFT];
+static UINT32 vq_texture_dirty[(PVR_VRAM_MAX_MASK + 1) >> PVR_TEXTURE_PAGE_SHIFT];
 
 static int tafifo_pos, tafifo_mask, tafifo_vertexwords, tafifo_listtype;
 static int start_render_received;
@@ -409,13 +412,49 @@ static const int pvr_wordspolygon[24] = { 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 
  * polygons with an offset color are left unmodulated, as their base color
  * alone would darken them.
  */
-static void pvr_set_color(texinfo* t, UINT32 color)
+static void pvr_set_color(texinfo* t, int usable, UINT32 color)
 {
-	t->color_usable = t->textured && !offfset && (tsinstruction == 1 || tsinstruction == 3);
+	t->color_usable = usable && t->textured && (tsinstruction == 1 || tsinstruction == 3);
 	t->color_uniform = 1;
 	t->shading = tsinstruction;
-	/* without use_alpha the vertex alpha is one */
-	t->color = use_alpha ? color : color | 0xff000000;
+	t->color = color;
+}
+
+/**
+ * Get the base color of a textured vertex, or return 0 to leave it unmodulated.
+ * The packed color is in the word 6. The intensity modes multiply the color of
+ * the face by the intensity in the word 6, keeping its alpha.
+ */
+static int pvr_vertex_color(UINT32* color)
+{
+	UINT32 alpha;
+	float intensity;
+	int i;
+
+	if (coltype == 1)
+		return 0;
+	if (coltype == 0) {
+		if (offfset)
+			return 0;
+		/* without use_alpha the vertex alpha is one */
+		*color = use_alpha ? tafifo_buff[6] : tafifo_buff[6] | 0xff000000;
+		return 1;
+	}
+
+	/*
+	 * The intensity is applied only to the translucent faces, as a veil over
+	 * the scene drawn as a solid texture. On the opaque faces it only shades
+	 * the lighting, which is left out to keep them on the fast paths.
+	 * An offset color is accepted only if its intensity is zero.
+	 */
+	alpha = (UINT32)(MAX(0.0f, MIN(1.0f, face_color[0])) * 255.0f);
+	if (!use_alpha || alpha == 255 || (offfset && u2f(tafifo_buff[7]) > 0))
+		return 0;
+	intensity = u2f(tafifo_buff[6]);
+	*color = alpha;
+	for (i = 1; i < 4; i++)
+		*color = (*color << 8) | (UINT32)(MAX(0.0f, MIN(1.0f, face_color[i] * intensity)) * 255.0f);
+	return 1;
 }
 
 /* Compute the factors of the strips to modulate, the white ones keep the fast paths. */
@@ -831,7 +870,7 @@ static int pvr_vq_texture_modified(UINT32 address, unsigned bytes, UINT32 last_u
 
 	/* Writes after a render carry that render's generation. */
 	for (unsigned page = first_page; page <= last_page; page++)
-		if (vq_texture_dirty[page & (ARRAY_LENGTH(vq_texture_dirty) - 1)] >= last_use)
+		if (vq_texture_dirty[page & (PVR_VRAM_MASK >> PVR_TEXTURE_PAGE_SHIFT)] >= last_use)
 			return 1;
 	return 0;
 }
@@ -1069,7 +1108,8 @@ static void tex_get_info(texinfo* t)
 	t->cd = dilatechose[t->sizes];
 	t->palette_colors = NULL;
 	t->vqbase = t->address;
-	t->blend = use_alpha ? blend_functions[t->blend_mode] : bl10;
+	/* without use_alpha only the vertex alpha is one, the texture alpha still blends outside the opaque list */
+	t->blend = use_alpha || (!ignoretexalpha && tafifo_listtype != 0) ? blend_functions[t->blend_mode] : bl10;
 	t->color_usable = 0;
 	t->modulate = 0;
 
@@ -2202,11 +2242,12 @@ static void process_ta_fifo()
 				vqcompressed = (tafifo_buff[3] >> 30) & 1;
 				strideselect = (tafifo_buff[3] >> 25) & 1;
 				paletteselector = (tafifo_buff[3] >> 21) & 0x3F;
-			} else if (paratype == 4 && coltype == 2) {
-				/* the two volume parameters are longer, the first color is at word 8 */
-				int i;
+			}
+			if (paratype == 4 && coltype == 2) {
+				/* the two volume and the textured offset parameters are longer, the first color is at word 8 */
+				int i, offset = texture && offfset && !volume;
 				for (i = 0; i < 4; i++)
-					face_color[i] = u2f(tafifo_buff[(volume ? 8 : 4) + i]);
+					face_color[i] = u2f(tafifo_buff[(volume || offset ? 8 : 4) + i]);
 			}
 		}
 
@@ -2242,7 +2283,7 @@ static void process_ta_fifo()
 
 						ts = &rd->strips[rd->strips_size++];
 						tex_get_info(&ts->ti);
-						pvr_set_color(&ts->ti, sprite_color);
+						pvr_set_color(&ts->ti, !offfset, use_alpha ? sprite_color : sprite_color | 0xff000000);
 						pvr_set_clip(ts);
 						ts->svert = rd->verts_size;
 						ts->evert = rd->verts_size + 3;
@@ -2289,10 +2330,11 @@ static void process_ta_fifo()
 						ts->ti.black_modulation = texture && !volume && coltype == 0 && gouraud &&
 							tsinstruction == 3 && use_alpha && !ignoretexalpha && !offfset &&
 							!(tafifo_buff[6] & 0x00ffffff);
-						/* only the packed colors are read */
-						pvr_set_color(&ts->ti, tafifo_buff[6]);
-						if (coltype != 0)
-							ts->ti.color_usable = 0;
+						{
+							UINT32 color = 0;
+							int usable = pvr_vertex_color(&color);
+							pvr_set_color(&ts->ti, usable, color);
+						}
 						pvr_set_clip(ts);
 						ts->svert = rd->verts_size;
 						ts->evert = -1;
@@ -2305,9 +2347,11 @@ static void process_ta_fifo()
 							tv->alpha = tafifo_buff[6] >> 24;
 					}
 					if (ts->ti.color_usable) {
-						UINT32 color = use_alpha ? tafifo_buff[6] : tafifo_buff[6] | 0xff000000;
+						UINT32 color;
+						if (!pvr_vertex_color(&color))
+							ts->ti.color_usable = 0;
 						/* without Gouraud the last vertex gives the color */
-						if (!gouraud)
+						else if (!gouraud)
 							ts->ti.color = color;
 						else if (ts->ti.color != color)
 							ts->ti.color_uniform = 0;
@@ -3041,9 +3085,66 @@ static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int
 	}
 }
 
+/* guard band of the clipped triangles, far outside the raster */
+#define PVR_GUARD_BAND 4096.0
+
+/* keep the side of the polygon where sign * coordinate is inside the guard band */
+static int pvr_clip_polygon(const vert* in, int count, vert* out, int y_axis, double sign)
+{
+	int i, n = 0;
+
+	for (i = 0; i < count; i++) {
+		const vert* a = &in[i];
+		const vert* b = &in[(i + 1) % count];
+		double da = PVR_GUARD_BAND - sign * (y_axis ? a->y : a->x);
+		double db = PVR_GUARD_BAND - sign * (y_axis ? b->y : b->x);
+
+		if (da >= 0)
+			out[n++] = *a;
+		if ((da >= 0) != (db >= 0)) {
+			double t = da / (da - db);
+			vert* c = &out[n++];
+			c->x = a->x + t * ((double)b->x - a->x);
+			c->y = a->y + t * ((double)b->y - a->y);
+			c->w = a->w + t * ((double)b->w - a->w);
+			c->u = a->u + t * ((double)b->u - a->u);
+			c->v = a->v + t * ((double)b->v - a->v);
+			c->alpha = (UINT8)(a->alpha + t * (b->alpha - a->alpha) + 0.5);
+		}
+	}
+	return n;
+}
+
 static void render_tri(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const vert* v)
 {
 	int i0, i1, i2;
+
+	/*
+	 * A vertex next to the eye projects far outside the screen, as in hotd2, and the edge walking
+	 * in float loses all its precision. Such triangles are clipped to the guard band in double:
+	 * the screen position, w and the texture coordinates premultiplied by w are linear on the
+	 * screen, so the clip is exact.
+	 */
+	if (fabs(v[0].x) > PVR_GUARD_BAND || fabs(v[0].y) > PVR_GUARD_BAND
+		|| fabs(v[1].x) > PVR_GUARD_BAND || fabs(v[1].y) > PVR_GUARD_BAND
+		|| fabs(v[2].x) > PVR_GUARD_BAND || fabs(v[2].y) > PVR_GUARD_BAND) {
+		vert poly[8], temp[8];
+		int count, i;
+
+		count = pvr_clip_polygon(v, 3, temp, 0, 1);
+		count = pvr_clip_polygon(temp, count, poly, 0, -1);
+		count = pvr_clip_polygon(poly, count, temp, 1, 1);
+		count = pvr_clip_polygon(temp, count, poly, 1, -1);
+		for (i = 1; i + 1 < count; i++) {
+			vert fan[3];
+			fan[0] = poly[0];
+			fan[1] = poly[i];
+			fan[2] = poly[i + 1];
+			sort_vertices(fan, &i0, &i1, &i2);
+			render_tri_sorted(bitmap, ti, first_y, end_y, fan + i0, fan + i1, fan + i2);
+		}
+		return;
+	}
 
 	sort_vertices(v, &i0, &i1, &i2);
 	render_tri_sorted(bitmap, ti, first_y, end_y, v + i0, v + i1, v + i2);
@@ -4238,6 +4339,7 @@ void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsi
 	dc_framebuffer_ram = framebuffer;
 	pvr_irq = irq;
 	pvr_render_flags = render_flags;
+	pvr_vram_mask = (render_flags & PVR_RENDER_VRAM_16MB) ? 0xffffff : 0x7fffff;
 	pvr_maple_trigger = NULL;
 	pvr_build_parameterconfig();
 	computedilated();

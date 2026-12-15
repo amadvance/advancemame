@@ -45,53 +45,21 @@
  */
 
 #include "driver.h"
-#include "cpu/arm7/arm7core.h"
 #include "cpu/sh4/sh4.h"
 #include "machine/awboard.h"
+#include "machine/dc.h"
 #include "machine/dc_g2if.h"
 #include "machine/intelfsh.h"
 #include "machine/maple-dc.h"
-#include "sound/aica.h"
+#include "machine/naomig1.h"
 #include "vidhrdw/powervr2.h"
 
 #define AW_NVRAM_SIZE 0x20000
 
-#define SB_C2DSTAT (0x000 / 4)
-#define SB_C2DLEN (0x004 / 4)
-#define SB_C2DST (0x008 / 4)
-#define SB_SDST (0x020 / 4)
-#define SB_LMMODE0 (0x084 / 4)
-#define SB_LMMODE1 (0x088 / 4)
-#define SB_SBREV (0x09c / 4)
-#define SB_ISTNRM (0x100 / 4)
-#define SB_ISTEXT (0x104 / 4)
-#define SB_ISTERR (0x108 / 4)
-#define SB_IML2NRM (0x110 / 4)
-#define SB_IML4NRM (0x120 / 4)
-#define SB_IML6NRM (0x130 / 4)
-#define SB_PDTNRM (0x140 / 4)
-#define SB_PDTEXT (0x144 / 4)
-#define SB_G2DTNRM (0x150 / 4)
-#define SB_G2DTEXT (0x154 / 4)
-#define IST_DMA_G1 0x00004000
-#define IST_DMA_MAPLE 0x00001000
-#define IST_DMA_CH2 0x00080000
-#define IST_DMA_SORT 0x00100000
-#define IST_DMA_AICA 0x00008000
-#define IST_EXT_AICA 0x00000002
+#define AW_NVRAM_SIZE 0x20000
 
 static UINT64* aw_sram;
-static UINT64* aw_mainram;
-static UINT64* aw_texture;
-static UINT64* aw_framebuffer;
-static mame_timer* aw_ch2_timer;
-static UINT32* aw_soundram;
-static UINT32 aw_rtc;
-static mame_timer* aw_rtc_timer;
-static int aw_rtc_write_enable;
-static int aw_arm_reset;
 static UINT8 aw_key;
-static UINT32 aw_sysctrl[0x200 / 4];
 static UINT8 aw_ctrl_type;
 
 static READ64_HANDLER(aw_flash_r)
@@ -105,41 +73,6 @@ static WRITE64_HANDLER(aw_flash_w)
 	for (i = 0; i < 8; i++)
 		if (!(mem_mask & (U64(0xff) << (i * 8))))
 			intelflash_write(0, offset * 8 + i, (UINT8)(data >> (i * 8)));
-}
-
-static void aw_update_interrupts(void)
-{
-	int level;
-	aw_sysctrl[SB_ISTNRM] &= 0x3fffffff;
-	if (aw_sysctrl[SB_ISTEXT])
-		aw_sysctrl[SB_ISTNRM] |= 0x40000000;
-	if (aw_sysctrl[SB_ISTERR])
-		aw_sysctrl[SB_ISTNRM] |= 0x80000000;
-
-	for (level = 6; level > 0; level -= 2) {
-		int mask = SB_IML2NRM + (level - 2) * 2;
-		if ((aw_sysctrl[mask] & aw_sysctrl[SB_ISTNRM])
-			|| (aw_sysctrl[mask + 1] & aw_sysctrl[SB_ISTEXT])
-			|| (aw_sysctrl[mask + 2] & aw_sysctrl[SB_ISTERR]))
-			break;
-	}
-	sh4_set_irln_input(0, 15 - level);
-	pvr_dma_trigger((aw_sysctrl[SB_PDTNRM] & aw_sysctrl[SB_ISTNRM])
-		|| (aw_sysctrl[SB_PDTEXT] & aw_sysctrl[SB_ISTEXT]));
-	dc_g2_trigger((aw_sysctrl[SB_G2DTNRM] & aw_sysctrl[SB_ISTNRM])
-		|| (aw_sysctrl[SB_G2DTEXT] & aw_sysctrl[SB_ISTEXT]));
-}
-
-static void aw_g1_irq(void)
-{
-	aw_sysctrl[SB_ISTNRM] |= IST_DMA_G1;
-	aw_update_interrupts();
-}
-
-static void aw_maple_irq(void)
-{
-	aw_sysctrl[SB_ISTNRM] |= IST_DMA_MAPLE;
-	aw_update_interrupts();
 }
 
 static int aw_maple_input(unsigned port, unsigned field)
@@ -177,198 +110,6 @@ static int aw_maple_input(unsigned port, unsigned field)
 	return (int)readinputportbytag_safe(tags[port][field], (UINT32)-1);
 }
 
-static void aw_pvr_irq(unsigned source)
-{
-	static const UINT32 normal[] = {
-		0x40, 0x80, 0x100, 0x200, 0x400, 0x200000,
-		0x08, 0x10, 0x20, 0x01, 0x04, 0x02, 0x0800
-	};
-	if (source == ERR_ISP_LIMIT_IRQ)
-		aw_sysctrl[SB_ISTERR] |= 0x04;
-	else if (source == ERR_PVRIF_ILL_ADDR_IRQ)
-		aw_sysctrl[SB_ISTERR] |= 0x40;
-	else
-		aw_sysctrl[SB_ISTNRM] |= normal[source];
-	aw_update_interrupts();
-}
-
-static void aw_ch2_done(int param)
-{
-	aw_sysctrl[SB_C2DLEN] = 0;
-	aw_sysctrl[SB_C2DST] = 0;
-	aw_sysctrl[SB_ISTNRM] |= IST_DMA_CH2;
-	aw_update_interrupts();
-}
-
-static void aw_ch2_start(void)
-{
-	struct sh4_ddt_dma ddt = { 0 };
-	UINT32 address = (aw_sysctrl[SB_C2DSTAT] & 0x03ffffe0) | 0x10000000;
-
-	ddt.destination = address;
-	ddt.length = aw_sysctrl[SB_C2DLEN] ? aw_sysctrl[SB_C2DLEN] : 0x1000000;
-	ddt.size = 1;
-	ddt.channel = 2;
-	ddt.mode = 25;
-	sh4_dma_ddt(0, &ddt);
-
-	/* Only direct texture transfers advance the visible destination register. */
-	aw_sysctrl[SB_C2DSTAT] = address + ((address & 0x01000000) ? ddt.length : 0);
-	timer_adjust(aw_ch2_timer, TIME_IN_CYCLES(ddt.length / 4, 0), 0, TIME_NEVER);
-}
-
-static void aw_g2_irq(unsigned channel, unsigned event)
-{
-	if (event == G2_DMA_DONE)
-		aw_sysctrl[SB_ISTNRM] |= IST_DMA_AICA << channel;
-	else if (event == G2_DMA_ILLEGAL_ADDRESS)
-		aw_sysctrl[SB_ISTERR] |= 0x8000 << channel;
-	else
-		aw_sysctrl[SB_ISTERR] |= 0x80000 << channel;
-	aw_update_interrupts();
-}
-
-static void aw_aica_arm_irq(int state)
-{
-	cpunum_set_input_line(1, ARM7_FIRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE);
-}
-
-static void aw_aica_sh4_irq(int state)
-{
-	if (state)
-		aw_sysctrl[SB_ISTEXT] |= IST_EXT_AICA;
-	else
-		aw_sysctrl[SB_ISTEXT] &= ~IST_EXT_AICA;
-	aw_update_interrupts();
-}
-
-static const struct aica_interface aw_aica_interface = {
-	aw_aica_arm_irq,
-	aw_aica_sh4_irq
-};
-
-static READ64_HANDLER(aw_soundram_r)
-{
-	return aw_soundram[offset * 2] | ((UINT64)aw_soundram[offset * 2 + 1] << 32);
-}
-
-static WRITE64_HANDLER(aw_soundram_w)
-{
-	UINT64 value = (aw_soundram_r(offset, 0) & mem_mask) | (data & ~mem_mask);
-	aw_soundram[offset * 2] = value;
-	aw_soundram[offset * 2 + 1] = value >> 32;
-}
-
-static READ32_HANDLER(aw_arm_aica_r)
-{
-	return (UINT16)mem_mask != 0xffff ? aica_r(offset * 2, (UINT16)mem_mask) : 0;
-}
-
-static WRITE32_HANDLER(aw_arm_aica_w)
-{
-	if ((UINT16)mem_mask != 0xffff)
-		aica_w(offset * 2, (UINT16)data, (UINT16)mem_mask);
-}
-
-static UINT16 aw_aica_read(unsigned reg, UINT16 mem_mask)
-{
-	return reg == 0x2c00 / 4 ? aw_arm_reset : aica_r(reg * 2, mem_mask);
-}
-
-static READ64_HANDLER(aw_aica_r)
-{
-	UINT64 value = 0;
-	if ((UINT16)mem_mask != 0xffff)
-		value = aw_aica_read(offset * 2, (UINT16)mem_mask);
-	if ((UINT16)(mem_mask >> 32) != 0xffff)
-		value |= (UINT64)aw_aica_read(offset * 2 + 1, mem_mask >> 32) << 32;
-	return value;
-}
-
-static void aw_aica_write(unsigned reg, UINT16 data, UINT16 mem_mask)
-{
-	if (reg == 0x2c00 / 4 && !(mem_mask & 0xff)) {
-		aw_arm_reset = data & 1;
-		cpunum_set_input_line(1, INPUT_LINE_RESET, aw_arm_reset ? ASSERT_LINE : CLEAR_LINE);
-	}
-	aica_w(reg * 2, data, mem_mask);
-}
-
-static WRITE64_HANDLER(aw_aica_w)
-{
-	if ((UINT16)mem_mask != 0xffff)
-		aw_aica_write(offset * 2, (UINT16)data, (UINT16)mem_mask);
-	if ((UINT16)(mem_mask >> 32) != 0xffff)
-		aw_aica_write(offset * 2 + 1, data >> 32, mem_mask >> 32);
-}
-
-static void aw_rtc_tick(int param)
-{
-	aw_rtc++;
-}
-
-static READ64_HANDLER(aw_rtc_r)
-{
-	return offset == 0 ? (aw_rtc >> 16) | ((UINT64)(UINT16)aw_rtc << 32) : 0;
-}
-
-static WRITE64_HANDLER(aw_rtc_w)
-{
-	if (offset == 1 && !(mem_mask & 0xff))
-		aw_rtc_write_enable = data & 1;
-	if (offset == 0 && aw_rtc_write_enable) {
-		UINT32 mask = ((UINT32)(UINT16)mem_mask << 16) | (UINT16)(mem_mask >> 32);
-		UINT32 updated = ((UINT32)(UINT16)data << 16) | (UINT16)(data >> 32);
-		aw_rtc = (aw_rtc & mask) | (updated & ~mask);
-		if ((UINT16)(mem_mask >> 32) != 0xffff)
-			timer_adjust(aw_rtc_timer, TIME_IN_SEC(1), 0, TIME_IN_SEC(1));
-	}
-}
-
-static READ64_HANDLER(aw_sysctrl_r)
-{
-	return aw_sysctrl[offset * 2] | ((UINT64)aw_sysctrl[offset * 2 + 1] << 32);
-}
-
-static void aw_sysctrl_write(unsigned reg, UINT32 data, UINT32 mem_mask)
-{
-	UINT32 old = aw_sysctrl[reg];
-	switch (reg) {
-	case SB_C2DST :
-		COMBINE_DATA(&aw_sysctrl[reg]);
-		if (!(old & 1) && (aw_sysctrl[reg] & 1))
-			aw_ch2_start();
-		break;
-	case SB_SDST :
-		if (data & ~mem_mask & 1) {
-			aw_sysctrl[reg] = 0;
-			aw_sysctrl[SB_ISTNRM] |= IST_DMA_SORT;
-			aw_update_interrupts();
-		}
-		break;
-	case SB_ISTNRM :
-	case SB_ISTERR :
-		aw_sysctrl[reg] &= ~(data & ~mem_mask);
-		break;
-	case SB_ISTEXT :
-		/* External interrupts are cleared by the originating device. */
-		break;
-	default :
-		COMBINE_DATA(&aw_sysctrl[reg]);
-		break;
-	}
-}
-
-static WRITE64_HANDLER(aw_sysctrl_w)
-{
-	if ((UINT32)mem_mask != 0xffffffff)
-		aw_sysctrl_write(offset * 2, (UINT32)data, (UINT32)mem_mask);
-	if ((UINT32)(mem_mask >> 32) != 0xffffffff)
-		aw_sysctrl_write(offset * 2 + 1, data >> 32, mem_mask >> 32);
-	if (offset >= SB_ISTNRM / 2)
-		aw_update_interrupts();
-}
-
 static READ64_HANDLER(aw_modem_r)
 {
 	if (offset == 0x280 / 8)
@@ -392,57 +133,42 @@ static READ64_HANDLER(aw_allnet_r)
 	case 0x0c03cb10 :
 	case 0x0c03cb2e :
 	case 0x0c03cb30 :
-		aw_mainram[0x357fe / 8] |= U64(0x0200) << 48;
-		aw_mainram[0x358e2 / 8] |= U64(0x0200) << 16;
-		aw_mainram[0x38bb2 / 8] |= U64(0x0200) << 16;
-		aw_mainram[0x38bee / 8] |= U64(0x0200) << 48;
+		dc_mainram[0x357fe / 8] |= U64(0x0200) << 48;
+		dc_mainram[0x358e2 / 8] |= U64(0x0200) << 16;
+		dc_mainram[0x38bb2 / 8] |= U64(0x0200) << 16;
+		dc_mainram[0x38bee / 8] |= U64(0x0200) << 48;
 		break;
 
 	case 0x0c108210 :
 	case 0x0c10823e :
 	case 0x0c108240 :
-		aw_mainram[0x9acc8 / 8] = (aw_mainram[0x9acc8 / 8] & ~U64(0xffff)) | 9;
+		dc_mainram[0x9acc8 / 8] = (dc_mainram[0x9acc8 / 8] & ~U64(0xffff)) | 9;
 		break;
 	}
 	return 0;
 }
 
-static WRITE64_HANDLER(aw_texture0_w)
-{
-	pvr_texture_write(offset, data, mem_mask, aw_sysctrl[SB_LMMODE0]);
-}
-
-static WRITE64_HANDLER(aw_texture1_w)
-{
-	pvr_texture_write(offset, data, mem_mask, aw_sysctrl[SB_LMMODE1]);
-}
-
 static ADDRESS_MAP_START(aw_map, ADDRESS_SPACE_PROGRAM, 64)
 	AM_RANGE(0x00000000, 0x0001ffff) AM_READWRITE(aw_flash_r, aw_flash_w)
 	AM_RANGE(0x00200000, 0x0021ffff) AM_RAM AM_BASE(&aw_sram)
-	AM_RANGE(0x005f6800, 0x005f69ff) AM_READWRITE(aw_sysctrl_r, aw_sysctrl_w)
+	AM_RANGE(0x005f6800, 0x005f69ff) AM_READWRITE(dc_sysctrl_r, dc_sysctrl_w)
 	AM_RANGE(0x005f6c00, 0x005f6cff) AM_MIRROR(0x02000000) AM_READWRITE(maple_r, maple_w)
 	AM_RANGE(0x005f7000, 0x005f70ff) AM_MIRROR(0x02000000) AM_READWRITE(aw_board_r, aw_board_w)
-	AM_RANGE(0x005f7400, 0x005f74ff) AM_MIRROR(0x02000000) AM_READWRITE(aw_g1_r, aw_g1_w)
+	AM_RANGE(0x005f7400, 0x005f74ff) AM_MIRROR(0x02000000) AM_READWRITE(naomi_g1_r, naomi_g1_w)
 	AM_RANGE(0x005f7800, 0x005f78ff) AM_MIRROR(0x02000000) AM_READWRITE(dc_g2_r, dc_g2_w)
 	AM_RANGE(0x005f7c00, 0x005f7cff) AM_MIRROR(0x02000000) AM_READWRITE(pvr_dma_r, pvr_dma_w)
 	AM_RANGE(0x005f8000, 0x005f9fff) AM_MIRROR(0x02000000) AM_READWRITE(pvr_ta_r, pvr_ta_w)
 	AM_RANGE(0x00600000, 0x006007ff) AM_READWRITE(aw_modem_r, aw_modem_w)
-	AM_RANGE(0x00700000, 0x00707fff) AM_READWRITE(aw_aica_r, aw_aica_w)
-	AM_RANGE(0x00710000, 0x0071000f) AM_MIRROR(0x02000000) AM_READWRITE(aw_rtc_r, aw_rtc_w)
-	AM_RANGE(0x00800000, 0x00ffffff) AM_READWRITE(aw_soundram_r, aw_soundram_w)
-	AM_RANGE(0x04000000, 0x047fffff) AM_MIRROR(0x02800000) AM_RAM AM_WRITE(pvr_texture_ram_w) AM_BASE(&aw_texture)
-	AM_RANGE(0x05000000, 0x057fffff) AM_MIRROR(0x02800000) AM_READWRITE(pvr_framebuffer_r, pvr_framebuffer_w) AM_BASE(&aw_framebuffer)
-	AM_RANGE(0x0c000000, 0x0cffffff) AM_MIRROR(0x03000000) AM_RAM AM_BASE(&aw_mainram)
+	AM_RANGE(0x00700000, 0x00707fff) AM_READWRITE(dc_aica_r, dc_aica_w)
+	AM_RANGE(0x00710000, 0x0071000f) AM_MIRROR(0x02000000) AM_READWRITE(dc_rtc_r, dc_rtc_w)
+	AM_RANGE(0x00800000, 0x00ffffff) AM_READWRITE(dc_soundram_r, dc_soundram_w)
+	AM_RANGE(0x04000000, 0x047fffff) AM_MIRROR(0x02800000) AM_RAM AM_WRITE(pvr_texture_ram_w) AM_BASE(&dc_texture)
+	AM_RANGE(0x05000000, 0x057fffff) AM_MIRROR(0x02800000) AM_READWRITE(pvr_framebuffer_r, pvr_framebuffer_w) AM_BASE(&dc_framebuffer)
+	AM_RANGE(0x0c000000, 0x0cffffff) AM_MIRROR(0x03000000) AM_RAM AM_BASE(&dc_mainram)
 	AM_RANGE(0x10000000, 0x107fffff) AM_MIRROR(0x02000000) AM_WRITE(ta_fifo_poly_w)
 	AM_RANGE(0x10800000, 0x10ffffff) AM_WRITE(pvr_yuv_w)
-	AM_RANGE(0x11000000, 0x117fffff) AM_MIRROR(0x00800000) AM_WRITE(aw_texture0_w)
-	AM_RANGE(0x13000000, 0x137fffff) AM_MIRROR(0x00800000) AM_WRITE(aw_texture1_w)
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(aw_audio_map, ADDRESS_SPACE_PROGRAM, 32)
-	AM_RANGE(0x00000000, 0x007fffff) AM_RAM AM_BASE(&aw_soundram)
-	AM_RANGE(0x00800000, 0x00807fff) AM_READWRITE(aw_arm_aica_r, aw_arm_aica_w)
+	AM_RANGE(0x11000000, 0x117fffff) AM_MIRROR(0x00800000) AM_WRITE(dc_texture0_w)
+	AM_RANGE(0x13000000, 0x137fffff) AM_MIRROR(0x00800000) AM_WRITE(dc_texture1_w)
 ADDRESS_MAP_END
 
 /* The guns are on the maple ports 2 and 3, the sets using them have the GUN ports. */
@@ -469,7 +195,7 @@ static UINT32* aw_ram_pointer(UINT32 address)
 {
 	if ((address >> 24) != 0x8c)
 		return NULL;
-	return (UINT32*)aw_mainram + (address & 0xffffff) / 4;
+	return (UINT32*)dc_mainram + (address & 0xffffff) / 4;
 }
 
 /*
@@ -546,42 +272,26 @@ static MACHINE_START(atomiswave)
 		bios[0x98f] = 0x00;
 	}
 	intelflash_init(0, FLASH_MACRONIX_29L001MC, bios);
-	sh4_set_fastram(0, 0x0c000000, 0x0cffffff, 0x03000000, aw_mainram);
+	sh4_set_fastram(0, 0x0c000000, 0x0cffffff, 0x03000000, dc_mainram);
 	sh4_set_jit_flags(0, SH4_JIT_SKIP_ATOMISWAVE_POLL_LOOPS | SH4_JIT_NATIVE_DIVISION);
-	aw_board_init(memory_region(REGION_USER2), memory_region_length(REGION_USER2), aw_key, aw_g1_irq);
-	aw_ch2_timer = timer_alloc(aw_ch2_done);
-	aw_rtc_timer = timer_alloc(aw_rtc_tick);
-	aw_rtc = (UINT32)mame_get_time(NULL) + 631152000U;
-	timer_adjust(aw_rtc_timer, TIME_IN_SEC(1), 0, TIME_IN_SEC(1));
-	pvr_start(aw_texture, aw_framebuffer, aw_pvr_irq,
-		PVR_RENDER_VQ_TEXTURE_CACHE | PVR_RENDER_DIRECT_SCANOUT | PVR_RENDER_FAST_2D | crop);
-	maple_start(aw_maple_input, aw_maple_irq);
+	aw_board_init(memory_region(REGION_USER2), memory_region_length(REGION_USER2), aw_key);
+	dc_start(0x00ffffff, PVR_RENDER_VQ_TEXTURE_CACHE | PVR_RENDER_DIRECT_SCANOUT | PVR_RENDER_FAST_2D | crop);
+	maple_start(aw_maple_input, dc_maple_irq);
 	if (readinputportbytag_safe("GUN1X", (UINT32)-1) != (UINT32)-1)
 		maple_set_lightguns(aw_gun_aim);
 	if (readinputportbytag_safe("TRACK1X", (UINT32)-1) != (UINT32)-1)
 		maple_set_mice(aw_mouse_move);
 	memset(aw_mouse_last, 0, sizeof(aw_mouse_last));
 	aw_gun2_used = 0;
-	pvr_set_maple_trigger(maple_hw_trigger);
-	dc_g2_start(aw_g2_irq);
-	aica_set_ram(aw_soundram, 0x800000);
 	return 0;
 }
 
 static MACHINE_RESET(atomiswave)
 {
-	memset(aw_sysctrl, 0, sizeof(aw_sysctrl));
-	aw_sysctrl[SB_SBREV] = 0x0b;
 	aw_ctrl_type = 0xf0;
-	aw_rtc_write_enable = 0;
-	aw_arm_reset = 1;
-	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 	intelflash_reset(0);
 	aw_board_reset();
-	timer_adjust(aw_ch2_timer, TIME_NEVER, 0, TIME_NEVER);
-	pvr_reset();
-	maple_reset();
-	dc_g2_reset();
+	dc_reset();
 }
 
 static NVRAM_HANDLER(atomiswave)
@@ -908,29 +618,13 @@ static VIDEO_UPDATE(atomiswave_gun)
 }
 
 static MACHINE_DRIVER_START(atomiswave)
-	MDRV_CPU_ADD(SH4LE, 200000000)
+	MDRV_IMPORT_FROM(dc)
+	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(aw_map, 0)
-	MDRV_CPU_ADD(ARM7, 2822400)
-	MDRV_CPU_PROGRAM_MAP(aw_audio_map, 0)
 
 	MDRV_MACHINE_START(atomiswave)
 	MDRV_MACHINE_RESET(atomiswave)
 	MDRV_NVRAM_HANDLER(atomiswave)
-
-	MDRV_FRAMES_PER_SECOND(26917136.0 / (820 * 532))
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN)
-	MDRV_SCREEN_SIZE(820, 532)
-	/* the area selected by the games at startup, to avoid a video mode change */
-	MDRV_VISIBLE_AREA(42, 681, 0, 479)
-	MDRV_PALETTE_LENGTH(32768)
-	MDRV_VIDEO_UPDATE(powervr2)
-
-	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-	MDRV_SOUND_ADD(AICA, 22579200)
-	MDRV_SOUND_CONFIG(aw_aica_interface)
-	MDRV_SOUND_ROUTE(0, "left", 1.0)
-	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(atomiswave_gun)

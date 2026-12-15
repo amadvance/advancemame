@@ -132,6 +132,17 @@ void sh4_set_irln_input(int cpunum, int value);
 /* An aligned, directly mapped range on the 64-bit little-endian bus. */
 void sh4_set_fastram(int cpunum, UINT32 start, UINT32 end, UINT32 mirror, UINT64* base);
 void sh4_set_jit_flags(int cpunum, unsigned flags);
+
+/* device connected to the SCIF serial port */
+struct sh4_scif_pipe {
+	void (*write)(UINT8 data); /* transmitted byte */
+	void (*send_break)(void); /* transmitted break, optional */
+	int (*available)(void); /* number of bytes ready to receive */
+	UINT8 (*read)(void); /* received byte */
+};
+
+void sh4_scif_set_pipe(int cpunum, const struct sh4_scif_pipe* pipe);
+void sh4_scif_receive_break(int cpunum);
 int sh4_dma_data(int cpunum, struct sh4_device_dma* dma);
 void sh4_dma_ddt(int cpunum, struct sh4_ddt_dma* dma);
 
