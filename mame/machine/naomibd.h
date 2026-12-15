@@ -1,0 +1,31 @@
+// license:BSD-3-Clause
+// copyright-holders:Olivier Galibert, Andreas Naive, Andrea Mazzoleni
+#ifndef NAOMIBD_H
+#define NAOMIBD_H
+
+/*
+ * Sega NAOMI cartridge boards
+ */
+
+enum {
+	NAOMI_BOARD_ROM, /* plain ROM board */
+	NAOMI_BOARD_M1, /* 171-8132 with Actel compression */
+	NAOMI_BOARD_M2, /* 315-5881 decryption */
+	NAOMI_BOARD_M4 /* Spartan and PIC decryption */
+};
+
+struct naomi_board_config {
+	int type;
+	UINT32 key; /* M1 and M2 key */
+	UINT16 id; /* M1 Actel id and M4 id */
+};
+
+/* pic is the M4 PIC readout */
+void naomi_board_init(const struct naomi_board_config* config, UINT8* rom, UINT32 size, const UINT8* pic);
+void naomi_board_reset(void);
+void naomi_board_header(UINT8* dst, unsigned size);
+READ64_HANDLER(naomi_board_r);
+WRITE64_HANDLER(naomi_board_w);
+
+#endif
+

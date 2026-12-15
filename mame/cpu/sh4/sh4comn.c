@@ -668,10 +668,15 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 			io_write_dword_64le(SH4_IOPORT_4, (sh4.m[PDTRB] & sh4.ioport4_direction) | (sh4.m[PCTRB] << 16));
 		break;
 
+	case SCSMR2 :
 	case SCBRR2 :
-		break;
-
-	case SCSPTR2 : //trips often in aristocrat mk-6
+	case SCSCR2 :
+	case SCFTDR2 :
+	case SCFSR2 :
+	case SCFCR2 :
+	case SCSPTR2 :
+	case SCLSR2 :
+		sh4_scif_w(offset, old, data);
 		break;
 
 	default :
@@ -757,9 +762,12 @@ static UINT32 sh4_internal_r(offs_t offset, UINT32 mem_mask)
 			return (io_read_dword_64le(SH4_IOPORT_4) & ~sh4.ioport4_direction) | (sh4.m[PDTRB] & sh4.ioport4_direction);
 		break;
 
-	// SCIF (UART with FIFO)
+	/* SCIF (UART with FIFO) */
 	case SCFSR2 :
-		return 0x60; //read-only status register
+	case SCFDR2 :
+	case SCFRDR2 :
+	case SCSPTR2 :
+		return sh4_scif_r(offset);
 	}
 	return sh4.m[offset];
 }
