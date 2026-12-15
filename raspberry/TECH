@@ -21,9 +21,6 @@ To access the Linux command line, press ALT+F2, and log in with the username
 For halting the AdvanceMENU frontend, first press SCROLL-LOCK to unlock it. 
 Then, press ESC to select 'Exit'.
 
-If the terminal becomes unresponsive, press 'CTRL+C' to regain control. To 
-display the cursor again, use the cursor.sh script.
-
 
 How to add ROMs and other files
 ===============================

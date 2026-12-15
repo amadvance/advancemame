@@ -1061,6 +1061,17 @@ void keyb_event_disable(void)
 		log_std(("ERROR:keyb:event: tcsetattr(/dev/tty0, TCSAFLUSH, old) failed\n"));
 	}
 
+	/*
+	 * Without K_MEDIUMRAW the console keeps processing the keys, and if
+	 * ScrollLock is used in the program, the console output remains held
+	 * after the exit, blocking the shell. TCOON alone restarts only an output
+	 * stopped by TCOOFF, so both are needed.
+	 */
+	if (tcflow(event_state.f0, TCOOFF) != 0 || tcflow(event_state.f0, TCOON) != 0) {
+		/* ignore error */
+		log_std(("keyb:event: tcflow(/dev/tty0) failed\n"));
+	}
+
 	close(event_state.f0);
 	if (event_state.f1 != -1)
 		close(event_state.f1);
