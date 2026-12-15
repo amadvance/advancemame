@@ -485,6 +485,8 @@ int _crt0_startup_flags = _CRT0_FLAG_NONMOVE_SBRK | _CRT0_FLAG_LOCK_MEMORY | _CR
 
 int main(int argc, char* argv[])
 {
+	int r;
+
 	/* allocate the HEAP in the pageable memory */
 	_crt0_startup_flags &= ~_CRT0_FLAG_LOCK_MEMORY;
 
@@ -499,15 +501,12 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	}
 
-	if (os_main(argc, argv) != 0) {
-		file_done();
-		target_done();
-		return EXIT_FAILURE;
-	}
+	r = os_main(argc, argv);
 
 	file_done();
 	target_done();
 
-	return EXIT_SUCCESS;
+	/* a positive value is a specific exit code */
+	return r < 0 ? OS_EXIT_ERROR : r;
 }
 

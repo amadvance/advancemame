@@ -136,7 +136,7 @@ int mame_validate(void);
 void mame_print_xml(FILE* out, int bare);
 adv_bool mame_is_game_vector(const mame_game* game);
 adv_bool mame_is_game_relative(const char* relative, const mame_game* game);
-const struct mame_game* mame_playback_look(const char* file);
+const struct mame_game* mame_playback_look(const char* file, int* exit_code);
 adv_bool mame_is_playback_finished(void);
 
 struct mame_port {

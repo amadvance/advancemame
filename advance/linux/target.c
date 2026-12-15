@@ -35,6 +35,7 @@
 #include "portable.h"
 
 #include "target.h"
+#include "os.h"
 #include "log.h"
 #include "file.h"
 #include "snstring.h"
@@ -1200,20 +1201,35 @@ void target_flush(void)
 	fflush(stderr);
 }
 
+/**
+ * Terminate the program after a signal.
+ * It uses _exit() because the other threads are still running, and the
+ * atexit() handlers called by exit() may crash.
+ */
+static void target_signal_exit(int signum)
+{
+	fflush(stdout);
+
+	_exit(OS_EXIT_SIGNAL + signum);
+}
+
 void target_signal(int signum, void* void_info, void* void_context)
 {
 	if (signum == SIGINT) {
 		fprintf(stderr, "Break\n\r");
-		exit(EXIT_FAILURE);
+		target_signal_exit(signum);
+	} else if (signum == SIGHUP) {
+		fprintf(stderr, "Hangup\n\r");
+		target_signal_exit(signum);
 	} else if (signum == SIGQUIT) {
 		fprintf(stderr, "Quit\n\r");
-		exit(EXIT_FAILURE);
+		target_signal_exit(signum);
 	} else if (signum == SIGTERM) {
 		fprintf(stderr, "Terminated\n\r");
-		exit(EXIT_FAILURE);
+		target_signal_exit(signum);
 	} else if (signum == SIGALRM) {
 		fprintf(stderr, "Alarm\n\r");
-		exit(EXIT_FAILURE);
+		target_signal_exit(signum);
 	} else {
 #ifdef USE_BACKTRACE
 		void* buffer[32];
@@ -1382,7 +1398,7 @@ void target_signal(int signum, void* void_info, void* void_context)
 			fprintf(stderr, "Are you using the correct binary ?\n");
 		}
 
-		_exit(EXIT_FAILURE);
+		target_signal_exit(signum);
 	}
 }
 

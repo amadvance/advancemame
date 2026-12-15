@@ -211,6 +211,6 @@ $(sort $(CFGOBJDIRS)):
 
 $(CFGOBJ)/advcfg$(EXE) : $(sort $(CFGOBJDIRS)) $(CFGOBJS)
 	$(ECHO) $@ $(MSG)
-	$(LD) $(CFGOBJS) $(CFGLIBS) $(CFGLDFLAGS) $(LDFLAGS) $(LIBS) -o $@
+	$(LD) $(CFGOBJS) $(CFGLIBS) $(CFGLDFLAGS) $(OSLDFLAGS) $(LDFLAGS) $(LIBS) -o $@
 	$(RM) advcfg$(EXE)
 	$(LN_S) $@ advcfg$(EXE)

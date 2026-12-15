@@ -38,6 +38,13 @@ CFLAGS = $(CONF_DEFS) $(CONF_CFLAGS_ARCH) $(CONF_CFLAGS_OPT)
 LDFLAGS = $(CONF_LDFLAGS)
 LIBS = $(CONF_LIBS)
 
+# Redirect the allocations to the wrappers in the os.c interface.
+# OSLDFLAGS must be used only by the programs linking os.o.
+ifeq ($(CONF_WRAP_MALLOC),yes)
+CFLAGS += -DUSE_WRAP_MALLOC
+OSLDFLAGS = -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=strdup
+endif
+
 # Compiling message
 ifeq ($(CONF_PERF),yes)
 MSG = "(perf)"

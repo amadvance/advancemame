@@ -94,6 +94,14 @@ int os_main(int argc, char* argv[]);
 int os_is_quit(void);
 
 /**
+ * Request an orderly program termination after a signal.
+ * It only sets a flag, then it can be called from a signal handler. The
+ * program must poll os_is_quit(), and it terminates with the exit code
+ * OS_EXIT_SIGNAL + signum. Only on Linux and Windows.
+ */
+void os_quit(int signum);
+
+/**
  * Manage a signal.
  * The user must implement this function.
  * Eventually call simply os_default_signal().
@@ -104,6 +112,29 @@ void os_signal(int signum, void* info, void* context);
  * Default behaviour for a signal.
  */
 void os_default_signal(int signum, void* info, void* context);
+
+/**
+ * Terminate the program with the specified exit code if it's still running
+ * after a few seconds. Used to not hang in a deadlock while restoring the
+ * devices. Only the first call has effect. Only on Linux.
+ */
+void os_watchdog(int exit_code);
+
+/**
+ * Exit codes of the program.
+ * They are documented in doc/advmame.d, and frontends may depend on them.
+ */
+#define OS_EXIT_SUCCESS 0
+#define OS_EXIT_ERROR 1 /* generic error */
+#define OS_EXIT_COMMAND_LINE 2 /* invalid command line */
+#define OS_EXIT_CONFIG 3 /* invalid configuration */
+#define OS_EXIT_GAME 4 /* game not available */
+#define OS_EXIT_MISSING_FILES 5 /* missing roms or disk images */
+#define OS_EXIT_DEVICE 6 /* device initialization */
+#define OS_EXIT_FILE 7 /* log, record, playback and debug files */
+#define OS_EXIT_EMULATION 8 /* emulation fatal error */
+#define OS_EXIT_OUT_OF_MEMORY 9 /* only with USE_WRAP_MALLOC */
+#define OS_EXIT_SIGNAL 128 /* base value, the signal number is added */
 
 /* *INDENT-OFF* */
 #ifdef __cplusplus

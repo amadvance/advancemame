@@ -512,7 +512,7 @@ static int display_rom_load_results(rom_load_data* romdata)
 	/* if we had errors, they are fatal */
 	if (romdata->errors) {
 		strcat(romdata->errorbuf, "ERROR: required files are missing, the game cannot be run.");
-		fatalerror("%s", romdata->errorbuf);
+		fatalerror_code(MAMERR_MISSING_FILES, "%s", romdata->errorbuf);
 	}
 
 	/* if we had warnings, output them, but continue */

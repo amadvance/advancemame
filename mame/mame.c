@@ -688,21 +688,35 @@ char* auto_strdup(const char* str)
 /**
  * Print a message and escape back to the OSD layer
  */
-void CLIB_DECL fatalerror(const char* text, ...)
-{
-	va_list arg;
+static DECL_NORETURN void fatalerror_va(int code, const char* text, va_list arg) ATTR_NORETURN;
 
+static void fatalerror_va(int code, const char* text, va_list arg)
+{
 	/* dump to the buffer; assume no one writes >2k lines this way */
-	va_start(arg, text);
 	vsnprintf(giant_string_buffer, sizeof(giant_string_buffer), text, arg);
-	va_end(arg);
 
 	/* output and return */
 	printf("%s\n", giant_string_buffer);
 	if (fatal_error_jmpbuf_valid)
-		longjmp(fatal_error_jmpbuf, 1);
+		longjmp(fatal_error_jmpbuf, code);
 	else
-		exit(-1);
+		exit(code);
+}
+
+void CLIB_DECL fatalerror(const char* text, ...)
+{
+	va_list arg;
+
+	va_start(arg, text);
+	fatalerror_va(MAMERR_FATALERROR, text, arg);
+}
+
+void CLIB_DECL fatalerror_code(int code, const char* text, ...)
+{
+	va_list arg;
+
+	va_start(arg, text);
+	fatalerror_va(code, text, arg);
 }
 
 /**
@@ -951,7 +965,7 @@ static void init_machine(void)
 
 	/* init the osd layer */
 	if (osd_init() != 0)
-		fatalerror("osd_init failed");
+		fatalerror_code(MAMERR_DEVICE, "osd_init failed");
 
 	/* initialize the input system */
 	/* this must be done before the input ports are initialized */
@@ -1005,11 +1019,11 @@ static void init_machine(void)
 
 	/* start the audio system */
 	if (sound_init() != 0)
-		fatalerror("sound_init failed");
+		fatalerror_code(MAMERR_DEVICE, "sound_init failed");
 
 	/* start the video hardware */
 	if (video_init() != 0)
-		fatalerror("Failed to initialize the video");
+		fatalerror_code(MAMERR_DEVICE, "Failed to initialize the video");
 
 	/* start the cheat engine */
 	if (options.cheat)

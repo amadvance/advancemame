@@ -503,7 +503,7 @@ $(sort $(MENUOBJDIRS)):
 
 $(MENUOBJ)/advmenu$(EXE) : $(sort $(MENUOBJDIRS)) $(MENUOBJS)
 	$(ECHO) $@ $(MSG)
-	$(LDXX) $(MENUOBJS) $(MENULDFLAGS) $(LDFLAGS) $(MENULIBS) $(LIBS) -o $@
+	$(LDXX) $(MENUOBJS) $(MENULDFLAGS) $(OSLDFLAGS) $(LDFLAGS) $(MENULIBS) $(LIBS) -o $@
 ifeq ($(CONF_PERF),yes)
 	$(RM) advmenup$(EXE)
 	$(LN_S) $@ advmenup$(EXE)

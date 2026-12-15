@@ -160,7 +160,7 @@ $(sort $(SOBJDIRS)):
 
 $(SOBJ)/advs$(EXE) : $(sort $(SOBJDIRS)) $(SOBJS)
 	$(ECHO) $@ $(MSG)
-	$(LD) $(SOBJS) $(SLIBS) $(SLDFLAGS) $(LDFLAGS) $(LIBS) -o $@
+	$(LD) $(SOBJS) $(SLIBS) $(SLDFLAGS) $(OSLDFLAGS) $(LDFLAGS) $(LIBS) -o $@
 	$(RM) advs$(EXE)
 	$(LN_S) $@ advs$(EXE)
 

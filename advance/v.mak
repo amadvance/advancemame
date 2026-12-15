@@ -208,6 +208,6 @@ $(sort $(VOBJDIRS)):
 
 $(VOBJ)/advv$(EXE) : $(sort $(VOBJDIRS)) $(VOBJS)
 	$(ECHO) $@ $(MSG)
-	$(LD) $(VOBJS) $(VLIBS) $(VLDFLAGS) $(LDFLAGS) $(LIBS) -o $@
+	$(LD) $(VOBJS) $(VLIBS) $(VLDFLAGS) $(OSLDFLAGS) $(LDFLAGS) $(LIBS) -o $@
 	$(RM) advv$(EXE)
 	$(LN_S) $@ advv$(EXE)

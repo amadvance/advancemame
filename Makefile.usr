@@ -104,6 +104,14 @@ CONF_HOST=$(CONF_BUILD)
 endif
 
 # Automatic libraries and other options setting
+ifndef CONF_WRAP_MALLOC
+ifneq ($(filter $(CONF_HOST),linux windows),)
+CONF_WRAP_MALLOC=yes
+else
+CONF_WRAP_MALLOC=no
+endif
+endif
+
 ifndef CONF_LIB_ZLIB
 ifeq ($(CONF_HOST),dos)
 CONF_LIB_ZLIB=no
