@@ -1544,8 +1544,8 @@ Signals
 	The program intercepts the following signals:
 
 		SIGQUIT - Exit normally.
-		SIGTERM, SIGINT, SIGALRM - Exit restoring only the output devices.
-		SIGHUP - Restart the program.
+		SIGTERM, SIGINT, SIGHUP, SIGALRM - Exit restoring only the
+			output devices.
 
 Copyright
 	This file is Copyright (C) 2003, 2004, 2005, 2012 Andrea Mazzoleni, Randy Schnedler.

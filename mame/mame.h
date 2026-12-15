@@ -308,6 +308,14 @@ INLINE int get_resource_tag(void)
 	return resource_tracking_tag;
 }
 
+/* AdvanceMAME: return values of run_game(), used as exit codes, they must match OS_EXIT_* */
+#define MAMERR_MISSING_FILES 5
+#define MAMERR_DEVICE 6
+#define MAMERR_FATALERROR 8
+
+/* AdvanceMAME: like fatalerror(), but with a specific MAMERR_* code */
+DECL_NORETURN void CLIB_DECL fatalerror_code(int code, const char* text, ...) ATTR_PRINTF(2, 3) ATTR_NORETURN;
+
 /* allocate memory and fatalerror if there's a problem */
 #define malloc_or_die(s) _malloc_or_die(s, __FILE__, __LINE__)
 void* _malloc_or_die(size_t size, const char* file, int line) ATTR_MALLOC;

@@ -122,6 +122,27 @@ else
 	AC_SUBST(CXX_FOR_BUILD)
 fi
 
+dnl Checks for the redirection of the allocations to abort on out of memory.
+dnl It requires gcc and a linker with --wrap, and it is implemented only in the Linux and Windows interfaces.
+AC_MSG_CHECKING([for gcc with linker --wrap])
+ac_wrap_malloc=no
+if test $ac_system != dos; then
+	ac_save_LDFLAGS=$LDFLAGS
+	LDFLAGS="$LDFLAGS -Wl,--wrap=malloc"
+	AC_LINK_IFELSE([AC_LANG_SOURCE([[
+		#include <stdlib.h>
+		#if !defined(__GNUC__) || defined(__clang__)
+		#error gcc required
+		#endif
+		void* __real_malloc(size_t size);
+		void* __wrap_malloc(size_t size) { return __real_malloc(size); }
+		int main(void) { return malloc(1) == 0; }
+	]])],[ac_wrap_malloc=yes])
+	LDFLAGS=$ac_save_LDFLAGS
+fi
+AC_MSG_RESULT([$ac_wrap_malloc])
+AC_SUBST([CONF_WRAP_MALLOC],[$ac_wrap_malloc])
+
 dnl Checks for optimizations
 AC_ARG_ENABLE(
 	[perf],
@@ -1207,6 +1228,12 @@ echo "CC :" $CC
 echo "CXX :" $CXX
 echo "CFLAGS :" $CFLAGS $CFLAGS_OPTOPT
 echo "LDFLAGS :" $LDFLAGS
+if test $ac_wrap_malloc = yes; then
+	# keep aligned with the OSLDFLAGS definition in root.mak
+	echo "OSLDFLAGS :" "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=strdup"
+else
+	echo "OSLDFLAGS :"
+fi
 if test $ac_lib_sdl2 = yes -o $ac_lib_sdl3 = yes; then
 	echo "SDLCFLAGS :" $SDLCFLAGS
 	echo "SDLLIBS :" $SDLLIBS

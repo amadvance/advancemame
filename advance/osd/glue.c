@@ -660,13 +660,15 @@ static adv_bool input_log_header_valid(const struct input_log_header* header, co
 /**
  * Look for a game specification in a playback file.
  */
-const struct mame_game* mame_playback_look(const char* file)
+const struct mame_game* mame_playback_look(const char* file, int* exit_code)
 {
 	struct input_log_header header;
 	void* playback;
 	osd_file_error error;
 	const struct mame_game* game;
 	unsigned i;
+
+	*exit_code = OS_EXIT_FILE;
 
 	playback = osd_fopen(FILETYPE_INPUTLOG, 0, file, "rb", &error);
 	if (!playback) {
@@ -692,6 +694,7 @@ const struct mame_game* mame_playback_look(const char* file)
 	}
 
 	target_err("Unknown game '%s' specified in the playback file.\n", header.game);
+	*exit_code = OS_EXIT_GAME;
 	return 0;
 }
 
@@ -884,6 +887,10 @@ error:
 /**
  * Run a game
  */
+#if MAMERR_MISSING_FILES != OS_EXIT_MISSING_FILES || MAMERR_DEVICE != OS_EXIT_DEVICE || MAMERR_FATALERROR != OS_EXIT_EMULATION
+#error The MAMERR_* codes must match the OS_EXIT_* ones
+#endif
+
 int mame_game_run(struct advance_context* context, const struct mame_option* advance)
 {
 	int r;
@@ -892,7 +899,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	/* resources have no runnable hardware configuration */
 	if (!advance->game || !mame_game_runnable(advance->game)) {
 		target_err("The selected entry is a non-runnable ROM resource.\n");
-		return -1;
+		return -OS_EXIT_GAME;
 	}
 
 	/* store the game pointer */
@@ -909,7 +916,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 			|| context->record.config.debug_watch_cpu >= count
 			|| context->record.config.debug_break_cpu >= count) {
 			target_err("Debug CPU index out of range: this game has %d CPUs.\n", count);
-			return -1;
+			return -OS_EXIT_COMMAND_LINE;
 		}
 	}
 	debug_cpu_active = context->record.config.debug_cpu;
@@ -919,7 +926,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	if (context->record.config.debug_cpu >= -1 || context->record.config.debug_watch_cpu >= 0
 		|| context->record.config.debug_break_cpu >= 0) {
 		target_err("-debug_cpu, -debug_watch and -debug_break require debugger support (make CONF_DEBUGGER=yes).\n");
-		return -1;
+		return -OS_EXIT_COMMAND_LINE;
 	}
 #endif
 
@@ -1005,7 +1012,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 		return -1;
 
 	if (input_log_open(advance) != 0)
-		return -1;
+		return -OS_EXIT_FILE;
 
 	if (advance->bios_buffer[0] == 0 || strcmp(advance->bios_buffer, "default") == 0)
 		options.bios = 0;
@@ -1048,7 +1055,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 #ifdef MAME_DEBUG
 	goto trace_done;
 trace_open_error:
-	r = -1;
+	r = -OS_EXIT_FILE;
 trace_done:
 	debug_cpu_active = -2;
 	debug_watch_active = debug_break_active = 0;
@@ -1058,7 +1065,7 @@ trace_done:
 	if (context->record.state.debug_break_failed)
 		target_err("Error writing breakpoint screenshot.\n");
 	if (debug_capture_failed || context->record.state.debug_break_failed)
-		r = -1;
+		r = -OS_EXIT_FILE;
 #endif
 
 	if (options.bios) {

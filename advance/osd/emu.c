@@ -52,6 +52,27 @@ void adv_svgalib_log_va(const char* text, va_list arg)
 
 void os_signal(int signum, void* info, void* context)
 {
+#if !defined(__MSDOS__)
+	/*
+	 * Restoring the devices from the signal handler is not safe, because it
+	 * may interrupt, or run concurrently with, a SDL operation. Ask the
+	 * program to terminate, and force it only at the second request.
+	 */
+	if ((signum == SIGINT || signum == SIGTERM
+#ifdef SIGHUP
+		|| signum == SIGHUP
+#endif
+		) && !os_is_quit()) {
+		os_quit(signum);
+		return;
+	}
+#endif
+
+#if !defined(__MSDOS__) && !defined(__WIN32__)
+	/* the scripts may hang too */
+	os_watchdog(OS_EXIT_SIGNAL + signum);
+#endif
+
 	hardware_script_abort();
 
 	os_default_signal(signum, info, context);
@@ -630,6 +651,7 @@ int os_main(int argc, char* argv[])
 {
 	int r;
 	int i;
+	int exit_code;
 	struct mame_option option;
 	int opt_xml;
 	int opt_validate;
@@ -668,9 +690,10 @@ int os_main(int argc, char* argv[])
 	context->cfg = conf_init();
 	if (!context->cfg) {
 		target_err("Error initializing the configuration support.\n");
-		return -1;
+		return OS_EXIT_ERROR;
 	}
 
+	exit_code = OS_EXIT_DEVICE;
 	if (os_init(context->cfg) != 0) {
 		target_err("Error initializing the OS support.\n");
 		goto err_conf;
@@ -679,6 +702,7 @@ int os_main(int argc, char* argv[])
 	/* include file */
 	conf_string_register_default(context->cfg, "include", "");
 
+	exit_code = OS_EXIT_ERROR;
 	if (mame_init(context) != 0)
 		goto err_os;
 	if (advance_global_init(&context->global, context->cfg) != 0)
@@ -700,6 +724,7 @@ int os_main(int argc, char* argv[])
 	if (hardware_script_init(context->cfg) != 0)
 		goto err_os;
 
+	exit_code = OS_EXIT_COMMAND_LINE;
 	if (conf_input_args_load(context->cfg, 3, "", &argc, argv, error_callback, 0) != 0)
 		goto err_os;
 
@@ -772,6 +797,7 @@ int os_main(int argc, char* argv[])
 		goto done_os;
 	}
 
+	exit_code = OS_EXIT_FILE;
 	if (opt_log || opt_logsync) {
 		if (log_init(ADV_NAME ".log", opt_logsync) != 0) {
 			target_err("Error opening the log file '" ADV_NAME ".log'.\n");
@@ -781,6 +807,7 @@ int os_main(int argc, char* argv[])
 
 	log_std(("emu: %s %s %s %s\n", ADV_TITLE, ADV_VERSION, __DATE__, __TIME__));
 
+	exit_code = OS_EXIT_CONFIG;
 	if (file_config_file_host(ADV_NAME ".rc") != 0) {
 		if (conf_input_file_load_adv(context->cfg, 4, file_config_file_host(ADV_NAME ".rc"), 0, 0, 1, STANDARD, sizeof(STANDARD) / sizeof(STANDARD[0]), error_callback, 0) != 0) {
 			goto err_os;
@@ -831,8 +858,10 @@ int os_main(int argc, char* argv[])
 	}
 
 	if (opt_validate) {
-		if (mame_validate() != 0)
+		if (mame_validate() != 0) {
+			exit_code = OS_EXIT_EMULATION;
 			goto err_os;
+		}
 		goto done_os;
 	}
 
@@ -874,6 +903,7 @@ int os_main(int argc, char* argv[])
 
 	if (!opt_gamename) {
 		if (!option.playback_file_buffer[0]) {
+			exit_code = OS_EXIT_COMMAND_LINE;
 			target_err("No game specified in the command line.\n");
 #if defined(__WIN32__)
 			target_err("You must start this program from a command shell\n");
@@ -883,15 +913,17 @@ int os_main(int argc, char* argv[])
 			goto err_os;
 		}
 
+		exit_code = OS_EXIT_CONFIG;
 		if (advance_fileio_config_load(&context->fileio, context->cfg, &option) != 0)
 			goto err_os;
 
-		option.game = mame_playback_look(option.playback_file_buffer);
+		option.game = mame_playback_look(option.playback_file_buffer, &exit_code);
 		if (option.game == 0)
 			goto err_os;
 	} else {
 		int lang;
 
+		exit_code = OS_EXIT_GAME;
 		option.game = select_game(opt_gamename);
 		if (option.game == 0)
 			goto err_os;
@@ -942,6 +974,8 @@ int os_main(int argc, char* argv[])
 		free((char*)section_map[i]);
 	}
 
+	exit_code = OS_EXIT_CONFIG;
+
 	/* setup the include configuration file */
 	/* it must be after the final conf_section_set() call */
 	if (include_load(context->cfg, 2, conf_string_get_default(context->cfg, "include"), 0, 1, STANDARD, sizeof(STANDARD) / sizeof(STANDARD[0]), error_callback, 0) != 0) {
@@ -981,6 +1015,7 @@ int os_main(int argc, char* argv[])
 	/* use the game description as window title */
 	snprintf(buffer, sizeof(buffer), "%s - %s", mame_game_description(option.game), ADV_TITLE);
 
+	exit_code = OS_EXIT_DEVICE;
 	if (os_inner_init(buffer) != 0) {
 		goto err_os;
 	}
@@ -1003,8 +1038,10 @@ int os_main(int argc, char* argv[])
 	log_std(("emu: mame_game_run()\n"));
 
 	r = mame_game_run(context, &option);
-	if (r < 0)
+	if (r < 0) {
+		exit_code = -r;
 		goto err_inner_script;
+	}
 
 	log_std(("emu: *_inner_done()\n"));
 
@@ -1090,6 +1127,6 @@ err_os:
 	os_done();
 err_conf:
 	conf_done(context->cfg);
-	return -1;
+	return exit_code;
 }
 

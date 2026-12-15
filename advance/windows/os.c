@@ -64,6 +64,9 @@ struct os_context {
 };
 
 static struct os_context OS;
+static int OS_QUIT_SIGNAL; /**< Signal that requested the termination. */
+static int OS_SIGNAL; /**< Signal that is terminating the program. */
+static int OS_OUT_OF_MEMORY; /**< An allocation failed. */
 
 /***************************************************************************/
 /* hook */
@@ -659,10 +662,14 @@ int os_is_quit(void)
 	return OS.is_quit;
 }
 
-void os_default_signal(int signum, void* info, void* context)
+void os_quit(int signum)
 {
-	log_std(("os: signal %d\n", signum));
+	OS_QUIT_SIGNAL = signum;
+	OS.is_quit = 1;
+}
 
+static void os_restore(void)
+{
 #if defined(USE_VIDEO_SDL)
 	log_std(("os: adv_video_abort\n"));
 	{
@@ -685,6 +692,113 @@ void os_default_signal(int signum, void* info, void* context)
 
 	log_std(("os: close log\n"));
 	log_abort();
+}
+
+#ifdef USE_WRAP_MALLOC
+
+/***************************************************************************/
+/* Memory */
+
+void* __real_malloc(size_t size);
+void* __real_calloc(size_t count, size_t size);
+void* __real_realloc(void* ptr, size_t size);
+char* __real_strdup(const char* s);
+
+/**
+ * Terminate the program after an allocation failure.
+ */
+static void os_out_of_memory(void)
+{
+	static const char msg[] = "Out of memory!\n";
+	/* if already terminating for a signal, keep its exit code */
+	if (OS_SIGNAL)
+		_exit(OS_EXIT_SIGNAL + OS_SIGNAL);
+
+	/*
+	 * The restore process may allocate memory and fail again, in such case
+	 * terminate immediately.
+	 */
+	if (!OS_OUT_OF_MEMORY) {
+		OS_OUT_OF_MEMORY = 1;
+
+		/* write() because stdio may need to allocate memory */
+		if (write(2, msg, sizeof(msg) - 1) < 0) {
+			/* ignore error, we are terminating anyway */
+		}
+
+		log_std(("ERROR:os: out of memory\n"));
+
+		os_restore();
+	}
+
+	/* _exit() to not run the atexit() handlers, that may allocate memory */
+	_exit(OS_EXIT_OUT_OF_MEMORY);
+}
+
+/*
+ * The linker redirects all the allocations to these functions with --wrap.
+ * They are also called before the OS initialization, even before main().
+ */
+void* __wrap_malloc(size_t size)
+{
+	void* r = __real_malloc(size);
+
+	/* a zero size may legitimately return 0 */
+	if (!r && size)
+		os_out_of_memory();
+
+	return r;
+}
+
+void* __wrap_calloc(size_t count, size_t size)
+{
+	void* r = __real_calloc(count, size);
+
+	if (!r && count && size)
+		os_out_of_memory();
+
+	return r;
+}
+
+void* __wrap_realloc(void* ptr, size_t size)
+{
+	void* r = __real_realloc(ptr, size);
+
+	/* a zero size frees the memory and may return 0 */
+	if (!r && size)
+		os_out_of_memory();
+
+	return r;
+}
+
+char* __wrap_strdup(const char* s)
+{
+	char* r = __real_strdup(s);
+
+	if (!r)
+		os_out_of_memory();
+
+	return r;
+}
+
+#endif
+
+void os_default_signal(int signum, void* info, void* context)
+{
+	/*
+	 * A failure while restoring the devices must not change the exit code,
+	 * that has to report the first error.
+	 */
+	if (OS_OUT_OF_MEMORY)
+		_exit(OS_EXIT_OUT_OF_MEMORY);
+
+	if (OS_SIGNAL)
+		target_signal(OS_SIGNAL, info, context);
+	OS_SIGNAL = signum;
+
+	log_std(("os: signal %d\n", signum));
+
+	os_restore();
 
 	target_signal(signum, info, context);
 }
@@ -762,6 +876,8 @@ err:
 
 int main(int argc, char* argv[])
 {
+	int r;
+
 	windows_save_hot_key();
 	windows_splash_start();
 
@@ -773,15 +889,15 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	}
 
-	if (os_main(argc, argv) != 0) {
-		file_done();
-		target_done();
-		return EXIT_FAILURE;
-	}
+	r = os_main(argc, argv);
 
 	file_done();
 	target_done();
 
-	return EXIT_SUCCESS;
+	if (r == 0 && OS_QUIT_SIGNAL != 0)
+		return OS_EXIT_SIGNAL + OS_QUIT_SIGNAL;
+
+	/* a positive value is a specific exit code */
+	return r < 0 ? OS_EXIT_ERROR : r;
 }
 

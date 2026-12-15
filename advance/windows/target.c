@@ -689,12 +689,12 @@ void target_signal(int signum, void* info, void* context)
 {
 	if (signum == SIGINT) {
 		fprintf(stderr, "Break\n\r");
-		exit(EXIT_FAILURE);
+		_exit(OS_EXIT_SIGNAL + signum);
 	} else {
 		fprintf(stderr, "Signal %d\n\r", signum);
 		fprintf(stderr, "Compiled %s, %s\n\r", __DATE__, __TIME__);
 
-		_exit(EXIT_FAILURE);
+		_exit(OS_EXIT_SIGNAL + signum);
 	}
 }
 

@@ -45,6 +45,7 @@ struct hardware_script_pair {
 
 struct hardware_script_state {
 	int active_flag; /**< !=0 if init() called */
+	int abort_flag; /**< !=0 if the scripts are running for an abort */
 
 	/* Current script event state (==0 stopped, !=0 running) */
 	int script_condition;
@@ -113,7 +114,12 @@ void script_port_write(int address, unsigned char value)
 				}
 			}
 
-			keyb_led_set(0, led_mask);
+			/*
+			 * In an abort the keyboard may be already closed, and a
+			 * failure here would crash inside a signal handler.
+			 */
+			if (!STATE.abort_flag)
+				keyb_led_set(0, led_mask);
 
 			STATE.kdb_state = value;
 		}
@@ -540,7 +546,9 @@ void hardware_script_inner_done(void)
 
 void hardware_script_abort(void)
 {
-	if (STATE.active_flag) {
+	/* run only once, a failure in the scripts calls this function again */
+	if (STATE.active_flag && !STATE.abort_flag) {
+		STATE.abort_flag = 1;
 		hardware_script_terminate(HARDWARE_SCRIPT_PLAY);
 		hardware_script_terminate(HARDWARE_SCRIPT_EMULATION);
 		hardware_script_terminate(HARDWARE_SCRIPT_VIDEO);

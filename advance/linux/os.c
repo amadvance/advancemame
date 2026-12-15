@@ -78,8 +78,6 @@
 #include <sys/utsname.h>
 #endif
 
-#include <setjmp.h>
-
 #ifdef USE_SMP
 #include <pthread.h>
 #endif
@@ -114,8 +112,46 @@ struct os_context {
 };
 
 static struct os_context OS;
-static sigjmp_buf OS_HUP; /**< Restart point of the program after a SIGHUP. */
 static int OS_SIGNAL; /**< Prevent recursive signal. */
+static int OS_QUIT_SIGNAL; /**< Signal that requested the termination. */
+static int OS_OUT_OF_MEMORY; /**< An allocation failed. */
+
+/** Seconds allowed to restore the devices. */
+#define OS_WATCHDOG_TIMEOUT 5
+
+static volatile sig_atomic_t OS_WATCHDOG_CODE; /**< Exit code of the watchdog, 0 if not armed. */
+
+/***************************************************************************/
+/* Watchdog */
+
+static void os_watchdog_signal(int signum)
+{
+	/* only _exit(), anything else may deadlock again */
+	_exit(OS_WATCHDOG_CODE);
+}
+
+void os_watchdog(int exit_code)
+{
+	struct sigaction action;
+	sigset_t set;
+
+	/* keep the exit code of the first error */
+	if (OS_WATCHDOG_CODE != 0)
+		return;
+	OS_WATCHDOG_CODE = exit_code;
+
+	memset(&action, 0, sizeof(action));
+	action.sa_handler = os_watchdog_signal;
+	sigemptyset(&action.sa_mask);
+	sigaction(SIGALRM, &action, 0);
+
+	/* SIGALRM is blocked while running a signal handler */
+	sigemptyset(&set);
+	sigaddset(&set, SIGALRM);
+	sigprocmask(SIG_UNBLOCK, &set, 0);
+
+	alarm(OS_WATCHDOG_TIMEOUT);
+}
 
 /***************************************************************************/
 /* Init */
@@ -182,26 +218,119 @@ static void os_restore(void)
 	log_abort();
 }
 
+#ifdef USE_WRAP_MALLOC
+
+/***************************************************************************/
+/* Memory */
+
+void* __real_malloc(size_t size);
+void* __real_calloc(size_t count, size_t size);
+void* __real_realloc(void* ptr, size_t size);
+char* __real_strdup(const char* s);
+
+/**
+ * Terminate the program after an allocation failure.
+ */
+static void os_out_of_memory(void)
+{
+	static const char msg[] = "Out of memory!\n";
+	/* if already terminating for a signal, keep its exit code */
+	if (OS_SIGNAL)
+		_exit(OS_EXIT_SIGNAL + OS_SIGNAL);
+
+	/*
+	 * The restore process may allocate memory and fail again, in such case
+	 * terminate immediately.
+	 */
+	if (!OS_OUT_OF_MEMORY) {
+		OS_OUT_OF_MEMORY = 1;
+
+		/* write() because stdio may need to allocate memory */
+		if (write(2, msg, sizeof(msg) - 1) < 0) {
+			/* ignore error, we are terminating anyway */
+		}
+
+		os_watchdog(OS_EXIT_OUT_OF_MEMORY);
+
+		log_std(("ERROR:os: out of memory\n"));
+
+		os_restore();
+	}
+
+	/* _exit() to not run the atexit() handlers, that may allocate memory */
+	_exit(OS_EXIT_OUT_OF_MEMORY);
+}
+
+/*
+ * The linker redirects all the allocations to these functions with --wrap.
+ * They are also called before the OS initialization, even before main().
+ */
+void* __wrap_malloc(size_t size)
+{
+	void* r = __real_malloc(size);
+
+	/* a zero size may legitimately return 0 */
+	if (!r && size)
+		os_out_of_memory();
+
+	return r;
+}
+
+void* __wrap_calloc(size_t count, size_t size)
+{
+	void* r = __real_calloc(count, size);
+
+	if (!r && count && size)
+		os_out_of_memory();
+
+	return r;
+}
+
+void* __wrap_realloc(void* ptr, size_t size)
+{
+	void* r = __real_realloc(ptr, size);
+
+	/* a zero size frees the memory and may return 0 */
+	if (!r && size)
+		os_out_of_memory();
+
+	return r;
+}
+
+char* __wrap_strdup(const char* s)
+{
+	char* r = __real_strdup(s);
+
+	if (!r)
+		os_out_of_memory();
+
+	return r;
+}
+
+#endif
+
 static void os_quit_signal(int signum)
 {
 	OS.is_quit = 1;
 }
 
-static void os_hup_signal(int signum)
-{
-	os_restore();
-
-	/* restart the program */
-	siglongjmp(OS_HUP, 1);
-}
-
 void os_default_signal(int signum, void* info, void* context)
 {
+	/*
+	 * A failure while restoring the devices must not change the exit code,
+	 * that has to report the first error.
+	 */
+	if (OS_OUT_OF_MEMORY)
+		_exit(OS_EXIT_OUT_OF_MEMORY);
+
+	os_watchdog(OS_EXIT_SIGNAL + signum);
+
 	if (OS_SIGNAL) {
 		/* detect recursive signals, for example a SIGSEGV while processig SIGTERM */
 		fprintf(stderr, "Double signals, %d and %d\n", OS_SIGNAL, signum);
 
-		target_signal(signum, info, context);
+		/* info is of the second signal, don't pass it */
+		target_signal(OS_SIGNAL, 0, context);
 	}
 	OS_SIGNAL = signum;
 
@@ -218,6 +347,12 @@ void os_default_signal(int signum, void* info, void* context)
 int os_is_quit(void)
 {
 	return OS.is_quit;
+}
+
+void os_quit(int signum)
+{
+	OS_QUIT_SIGNAL = signum;
+	OS.is_quit = 1;
 }
 
 static void os_wait(void)
@@ -299,7 +434,6 @@ int os_inner_init(const char* title)
 	struct utsname uts;
 	struct sigaction term_action;
 	struct sigaction quit_action;
-	struct sigaction hup_action;
 	struct sigaction pipe_action;
 #ifdef USE_SDL
 #if SDL_MAJOR_VERSION == 3
@@ -564,6 +698,7 @@ int os_inner_init(const char* title)
 	/* external generated */
 	sigaction(SIGALRM, &term_action, 0);
 	sigaction(SIGINT, &term_action, 0);
+	sigaction(SIGHUP, &term_action, 0);
 	sigaction(SIGTERM, &term_action, 0);
 	/* internal generated */
 	sigaction(SIGABRT, &term_action, 0);
@@ -571,12 +706,6 @@ int os_inner_init(const char* title)
 	sigaction(SIGILL, &term_action, 0);
 	sigaction(SIGSEGV, &term_action, 0);
 	sigaction(SIGBUS, &term_action, 0);
-
-	/* HUP signal */
-	hup_action.sa_handler = os_hup_signal;
-	sigemptyset(&hup_action.sa_mask);
-	hup_action.sa_flags = SA_RESTART;
-	sigaction(SIGHUP, &hup_action, 0);
 
 	/* QUIT signal */
 	quit_action.sa_handler = os_quit_signal;
@@ -829,30 +958,11 @@ static void os_openmp_wait_init(char* argv[])
 
 int main(int argc, char* argv[])
 {
-	char** copyv;
-	int i;
+	int r;
 
 #if defined(__linux__) && defined(ADV_EMU) && defined(_OPENMP) && (defined(__GNUC__) || defined(__clang__))
 	os_openmp_wait_init(argv);
 #endif
-
-	/* duplicate the arguments */
-	copyv = alloca((argc + 1) * sizeof(char*));
-	for (i = 0; i < argc; ++i) {
-		copyv[i] = alloca(strlen(argv[i]) + 1);
-		strcpy(copyv[i], argv[i]);
-	}
-	copyv[i] = 0;
-
-	/* set the entry point to restart the program */
-	if (sigsetjmp(OS_HUP, 1) != 0) {
-
-		/* restart the program */
-		execv(copyv[0], copyv);
-
-		/* abort if fail */
-		abort();
-	}
 
 	if (target_init() != 0)
 		return EXIT_FAILURE;
@@ -862,15 +972,15 @@ int main(int argc, char* argv[])
 		return EXIT_FAILURE;
 	}
 
-	if (os_main(argc, argv) != 0) {
-		file_done();
-		target_done();
-		return EXIT_FAILURE;
-	}
+	r = os_main(argc, argv);
 
 	file_done();
 	target_done();
 
-	return EXIT_SUCCESS;
+	if (r == 0 && OS_QUIT_SIGNAL != 0)
+		return OS_EXIT_SIGNAL + OS_QUIT_SIGNAL;
+
+	/* a positive value is a specific exit code */
+	return r < 0 ? OS_EXIT_ERROR : r;
 }
 

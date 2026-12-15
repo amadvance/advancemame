@@ -2623,12 +2623,33 @@ Configuration
 		yes - Display the speed mark when required.
 		no - Don't display the speed mark (default).
 
+Exit Codes
+	The program terminates with one of the following exit codes:
+
+		0 - Success.
+		1 - Generic error.
+		2 - Invalid command line, like an unknown option or a missing
+			game name.
+		3 - Invalid configuration, or a configuration file that cannot
+			be read or written.
+		4 - Game not available, like an unsupported game name.
+		5 - Missing roms or disk images.
+		6 - Failed initialization of the video, sound, input or script
+			devices.
+		7 - Error on the log, record, playback or debug files.
+		8 - Emulation fatal error, or failed validation.
+		9 - Out of memory. Only in Linux and Windows, and only if the
+			program was compiled with gcc.
+		128 + N - Terminated by the signal number N, like a crash or a
+			termination request.
+
 Signals
 	The program intercepts the following signals:
 
 		SIGQUIT - Exit normally.
-		SIGTERM, SIGINT, SIGALRM - Exit restoring only the output devices.
-		SIGHUP - Restart the program.
+		SIGINT, SIGTERM, SIGHUP - Exit normally. A second signal forces
+			the exit restoring only the output devices.
+		SIGALRM - Exit restoring only the output devices.
 
 Copyright
 	This file is Copyright (C) 2003, 2004, 2005 Andrea Mazzoleni, Filipe Estima.
