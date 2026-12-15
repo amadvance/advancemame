@@ -1361,6 +1361,8 @@ static void render_game_bitmap(mame_bitmap* bitmap, const rgb_t* palette, mame_d
 
 		memcpy(dst, src, scaled_dw);
 	}
+
+	free(scaled_ptr);
 }
 
 /**
@@ -1495,6 +1497,8 @@ static void render_game_bitmap_underlay(mame_bitmap* bitmap, const rgb_t* palett
 			}
 		}
 	}
+
+	free(scaled_ptr);
 }
 
 /**
@@ -1636,6 +1640,8 @@ static void render_game_bitmap_overlay(mame_bitmap* bitmap, const rgb_t* palette
 			}
 		}
 	}
+
+	free(scaled_ptr);
 }
 
 /**
