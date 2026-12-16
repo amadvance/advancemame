@@ -62,6 +62,7 @@ static UINT8* jit_sq_ram; /* the 64 bytes of the store queues, mirrored up to 0x
 #define JMACH JMEM(mach)
 #define JMACL JMEM(macl)
 #define JICOUNT SLJIT_S1, 0
+#define JRAM SLJIT_S2 /* sh4.fastram, set once with the fast RAM range */
 #define SR_T T
 #define SR_M M
 #define SR_Q Q
@@ -212,10 +213,8 @@ static int jit_emit_literal(struct sljit_compiler* C, UINT16 op, UINT32 pc)
 	if (!ram)
 		return 0;
 
-	sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_IMM, (sljit_s32)ea);
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R0, 0, JMEM(fastram));
 	sljit_emit_op1(C, size == 2 ? SLJIT_MOV32_S16 : SLJIT_MOV32,
-		SLJIT_R0, 0, SLJIT_MEM1(SLJIT_R0), ram - sh4.fastram);
+		SLJIT_R0, 0, SLJIT_MEM1(JRAM), ram - sh4.fastram);
 	sljit_emit_op1(C, SLJIT_MOV32, JR(rn), SLJIT_R0, 0);
 	return 1;
 }
@@ -235,7 +234,7 @@ static void jit_emit_return(struct sljit_compiler* C)
 /* All blocks and the shared lookup have this frame: a chained jump enters after it. */
 static void jit_emit_enter(struct sljit_compiler* C)
 {
-	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3 | SLJIT_ENTER_FLOAT(1), 2, 0);
+	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3 | SLJIT_ENTER_FLOAT(1), 3, 0);
 }
 
 static void jit_build_chain(void)
@@ -334,11 +333,12 @@ struct jit_ram_move {
 	int indexed;
 	int store;
 	int update;
-	int update_ea;
-	struct sljit_jump* queue; /* taken for an address of the store queues or above */
+	struct sljit_jump* outside; /* taken for an address out of the fast RAM, in R0 */
 	struct sljit_label* access; /* where the store queue path joins the RAM access */
 };
 
+/* A single range check after the mask: the reserved P4 addresses that alias
+   the RAM through it, 0xec000000 and up, access the RAM too. */
 static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move* move,
 	struct sljit_jump** fallback)
 {
@@ -348,25 +348,24 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move*
 
 	if (move->indexed)
 		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), move->base, JR(0));
-	else
+	else if (move->disp)
 		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), move->base, SLJIT_IMM, move->disp);
+	else
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), move->base);
 
-	move->queue = sljit_emit_cmp(C, SLJIT_GREATER_EQUAL | SLJIT_32,
-			SLJIT_R0, 0, SLJIT_IMM, (sljit_s32)0xe0000000U);
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R1, 0, SLJIT_R0, 0,
 		SLJIT_IMM, AM & ~sh4.fastram_mirror & ~(alignment - 1));
 	sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, sh4.fastram_start);
-	fallback[count++] = sljit_emit_cmp(C, SLJIT_GREATER | SLJIT_32, SLJIT_R1, 0,
+	move->outside = sljit_emit_cmp(C, SLJIT_GREATER | SLJIT_32, SLJIT_R1, 0,
 			SLJIT_IMM, sh4.fastram_end - sh4.fastram_start - (size - alignment));
-
-	if (move->update_ea)
-		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_R0, 0);
+	/* a load has no other fast path */
+	if (!move->store)
+		fallback[count++] = move->outside;
 
 	sljit_emit_op1(C, SLJIT_MOV_U32, SLJIT_R1, 0, SLJIT_R1, 0);
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R2, 0, JMEM(fastram));
-	if (size == 8)
-		sljit_emit_op2(C, SLJIT_ADD, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_R1, 0);
 	move->access = sljit_emit_label(C);
+	if (size == 8)
+		sljit_emit_op2(C, SLJIT_ADD, SLJIT_R2, 0, JRAM, 0, SLJIT_R1, 0);
 	if (move->store) {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), move->reg);
 		if (size == 8) {
@@ -375,7 +374,7 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move*
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_R2), 4, SLJIT_R0, 0);
 		} else
 			sljit_emit_op1(C, size == 1 ? SLJIT_MOV_U8 : size == 2 ? SLJIT_MOV_U16 : SLJIT_MOV32,
-				SLJIT_MEM2(SLJIT_R2, SLJIT_R1), 0, SLJIT_R0, 0);
+				SLJIT_MEM2(JRAM, SLJIT_R1), 0, SLJIT_R0, 0);
 	} else if (size == 8) {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_R2), 0);
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), move->reg, SLJIT_R0, 0);
@@ -383,7 +382,7 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move*
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), move->reg + 4, SLJIT_R0, 0);
 	} else {
 		sljit_emit_op1(C, size == 1 ? SLJIT_MOV32_S8 : size == 2 ? SLJIT_MOV32_S16 : SLJIT_MOV32,
-			SLJIT_R0, 0, SLJIT_MEM2(SLJIT_R2, SLJIT_R1), 0);
+			SLJIT_R0, 0, SLJIT_MEM2(JRAM, SLJIT_R1), 0);
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), move->reg, SLJIT_R0, 0);
 	}
 	if (move->update)
@@ -391,29 +390,25 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move*
 	return count;
 }
 
-/* Out of the RAM path, as its address check jumps here with the address in R0.
-   The store queues are RAM in the internal map: a store there writes
-   them directly, as the vertex lists sent to the tile accelerator do. */
+/* Out of the RAM path, as a store out of the fast RAM jumps here with the
+   address in R0. The store queues are RAM in the internal map: a store there
+   writes them directly, as the vertex lists sent to the tile accelerator do.
+   Their offset is from the fast RAM base, for the same access. */
 static unsigned jit_emit_queue_move(struct sljit_compiler* C, const struct jit_ram_move* move,
 	struct sljit_jump** fallback)
 {
 	unsigned count = 0;
 
-	sljit_set_label(move->queue, sljit_emit_label(C));
-	if (!move->store) {
-		fallback[count++] = sljit_emit_jump(C, SLJIT_JUMP);
-		return count;
-	}
+	if (!move->store)
+		return 0;
+	sljit_set_label(move->outside, sljit_emit_label(C));
+	sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R1, 0, SLJIT_R0, 0, SLJIT_IMM, (sljit_s32)0xe0000000U);
 	fallback[count++] = sljit_emit_cmp(C, SLJIT_GREATER_EQUAL | SLJIT_32,
-			SLJIT_R0, 0, SLJIT_IMM, (sljit_s32)0xe4000000U);
-	if (move->update_ea)
-		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_R0, 0);
+			SLJIT_R1, 0, SLJIT_IMM, 0x04000000);
 	/* a full width AND clears the bits above 32 left undefined by the 32 bit ADD */
 	sljit_emit_op2(C, SLJIT_AND, SLJIT_R1, 0, SLJIT_R0, 0,
 		SLJIT_IMM, 0x3f & ~(move->size == 8 ? 7 : MIN(move->size, 4) - 1));
-	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R2, 0, SLJIT_IMM, (sljit_sw)jit_sq_ram);
-	if (move->size == 8)
-		sljit_emit_op2(C, SLJIT_ADD, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_R1, 0);
+	sljit_emit_op2(C, SLJIT_ADD, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, (sljit_sw)jit_sq_ram - (sljit_sw)sh4.fastram);
 	sljit_set_label(sljit_emit_jump(C, SLJIT_JUMP), move->access);
 	return count;
 }
@@ -438,7 +433,6 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 		move.store = low == 7 || low == 10 || low == 11;
 		move.indexed = low == 6 || low == 7;
 		move.base = JREG_OFFSET(move.store ? n : m);
-		move.update_ea = 1;
 		fr = move.store ? m : n;
 
 		/* PR changes bank and word order in the interpreter. Keep that mode in C. */
@@ -470,7 +464,6 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 		move.indexed = 0;
 		move.disp = 0;
 		move.update = 0;
-		move.update_ea = 1;
 		move.reg = JREG_OFFSET(0);
 		switch (group) {
 		case 4 : /* STS.L PR,@-Rn / LDS.L @Rn+,PR */
@@ -498,7 +491,6 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 			move.indexed = group == 0 && !movca;
 			move.disp = group == 1 || group == 5 ? low * 4 : (move.store && update ? -size : 0);
 			move.update = update ? (move.store ? -size : (n != m ? size : 0)) : 0;
-			move.update_ea = !update;
 			move.reg = JREG_OFFSET(movca ? 0 : (move.store ? m : n));
 			break;
 		}
@@ -730,7 +722,6 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	jit_emit_position(C, addr + 2);
 	if (direct) {
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(pc), SLJIT_IMM, (sljit_s32)target);
-		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_IMM, (sljit_s32)target);
 	} else {
 		int rn = (op >> 8) & 15;
 		if (relative)
@@ -740,8 +731,6 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		else
 			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JR(rn));
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(pc), SLJIT_R0, 0);
-		if (!relative)
-			sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_R0, 0);
 	}
 	if (group == 11 || (group == 4 && low == 0x0b) || (group == 0 && low == 0x03))
 		sljit_emit_op1(C, SLJIT_MOV32, JPR, SLJIT_IMM, (sljit_s32)(addr + 4));
@@ -894,6 +883,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	jit_emit_enter(C);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & sh4);
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, JMEM(sh4_icount));
+	sljit_emit_op1(C, SLJIT_MOV_P, JRAM, 0, JMEM(fastram));
 	entry = sljit_emit_label(C);
 	for (i = 0; i < len; i++) {
 		UINT16 op = ops[i];
