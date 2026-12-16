@@ -25,7 +25,8 @@
  * JIT_CACHE_NAME. Optional: JIT_CACHE_XOR_SHIFT, JIT_CACHE_CHAIN and
  * JIT_CACHE_INVALIDATE (enable individual entry invalidation).
  * A core can define JIT_CACHE_ON_CODE_FREE(block) to update its budget
- * before a native block is freed and its slot is cleared.
+ * before a native block is freed and its slot is cleared, and
+ * JIT_CACHE_FREE_CODE(code) to keep or free the code in its own way.
  *
  * More ways keep the total capacity fixed and reduce the number of sets.
  * Full sets use the selected policy; invalid slots are always used first.
@@ -203,13 +204,17 @@ static inline struct jit_block* jit_cache_find(struct jit_cache* cache, UINT32 p
 	return block;
 }
 
+#ifndef JIT_CACHE_FREE_CODE
+#define JIT_CACHE_FREE_CODE(code) sljit_free_code(code, NULL)
+#endif
+
 static void jit_cache_drop(struct jit_block* block)
 {
 	if (block->code) {
 #ifdef JIT_CACHE_ON_CODE_FREE
 		JIT_CACHE_ON_CODE_FREE(block);
 #endif
-		sljit_free_code(block->code, NULL);
+		JIT_CACHE_FREE_CODE(block->code);
 	}
 	memset(block, 0, sizeof(*block));
 }

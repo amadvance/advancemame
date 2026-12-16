@@ -29,6 +29,11 @@ struct jit_block {
 #define JIT_CACHE_NAME "sh4"
 #define JIT_CACHE_PC_SHIFT 1
 #define JIT_CACHE_XOR_SHIFT 17
+/* An evicted block keeps its code: the blocks that jump straight into it
+   stay valid, as the SH-4 discards a block only for a new one. New code
+   comes with the instruction cache invalidation, after which no block
+   reaches the old code. The memory is never released. */
+#define JIT_CACHE_FREE_CODE(code)
 #define JIT_CACHE_CHAIN 1
 #include "../jitcache.h"
 
@@ -36,6 +41,12 @@ typedef void (SLJIT_FUNC* jit_func)(void);
 
 static struct jit_cache jit_blocks;
 static struct jit_block* jit_recent[JIT_RECENT_SIZE];
+/* The targets not compiled yet of the last compiled block, to recompile it
+   once the next compile is one of them. */
+static struct jit_block* jit_pending;
+static UINT32 jit_pending_pc;
+static UINT32 jit_wanted[JIT_MAX_BLOCK + 2], jit_pending_wanted[JIT_MAX_BLOCK + 2];
+static unsigned jit_wanted_count, jit_pending_count;
 static UINT32 jit_ram_start, jit_ram_end, jit_ram_mirror;
 static int jit_retry_attempted;
 static int jit_flush_pending; /* flush once the running block has returned */
@@ -174,7 +185,8 @@ static sljit_u32 SLJIT_FUNC sh4_jit_step(sljit_u32 op, sljit_u32 pc)
 	sh4.pc = pc + 2;
 	sh4_execute_opcode((UINT16)op);
 
-	return sh4.sh4_icount <= 0 || sh4.pc != pc + 2 || sh4.delay;
+	/* stop after the instruction cache invalidation, the next blocks can be stale */
+	return sh4.sh4_icount <= 0 || sh4.pc != pc + 2 || sh4.delay || jit_flush_pending;
 }
 
 /* Run a delay slot as the interpreter does after its branch: PC stays at the
@@ -187,7 +199,7 @@ static sljit_u32 SLJIT_FUNC sh4_jit_slot_step(sljit_u32 op, sljit_u32 pc)
 	sh4.delay = 0;
 	sh4_execute_opcode((UINT16)op);
 
-	return sh4.sh4_icount <= 0 || sh4.pc != target || sh4.delay;
+	return sh4.sh4_icount <= 0 || sh4.pc != target || sh4.delay || jit_flush_pending;
 }
 
 static int jit_emit_literal(struct sljit_compiler* C, UINT16 op, UINT32 pc)
@@ -243,6 +255,21 @@ static void jit_build_chain(void)
 static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
 {
 	jit_cache_emit_chain_jump(&jit_blocks, C, src, srcw);
+}
+
+/* Leave for the fixed target, with the CPU state already stored: straight
+   into its block when it is compiled and the cycles fit, as the lookup
+   checks, otherwise through the lookup. */
+static void jit_emit_exit(struct sljit_compiler* C, UINT32 target)
+{
+	struct jit_block* to = jit_cache_find(&jit_blocks, target);
+
+	if (to && to->entry)
+		sljit_set_target(sljit_emit_cmp(C, SLJIT_SIG_GREATER_EQUAL | SLJIT_32, JICOUNT, SLJIT_IMM, to->len),
+			(sljit_uw)to->entry);
+	else if (!to)
+		jit_wanted[jit_wanted_count++] = target;
+	jit_emit_chain(C, SLJIT_IMM, (sljit_s32)target);
 }
 
 static struct sljit_jump* jit_emit_step(struct sljit_compiler* C, UINT16 op, UINT32 addr, sljit_sw func)
@@ -738,7 +765,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		/* a branch in the block stays there after the timeslice check */
 		*inner = sljit_emit_cmp(C, SLJIT_SIG_GREATER | SLJIT_32, JICOUNT, SLJIT_IMM, 0);
 	} else if (direct && (!delayed || slot >= 0)) {
-		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)target);
+		jit_emit_exit(C, target);
 		chained = 1;
 	} else if (!delayed || slot >= 0) {
 		/* the slot can have used R0, which held the target */
@@ -762,7 +789,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		sljit_set_label(fall_through, sljit_emit_label(C));
 		jit_emit_position(C, addr + 2);
 		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
-		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(addr + 2));
+		jit_emit_exit(C, addr + 2);
 	}
 }
 
@@ -915,7 +942,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		jit_emit_branch(C, ops[len], pc + len * 2, slot, pc, len + 1, &inner[len], NULL);
 	} else {
 		jit_emit_position(C, pc + len * 2);
-		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(pc + len * 2));
+		jit_emit_exit(C, pc + len * 2);
 	}
 	for (i = 0; i < len + branch; i++)
 		if (inner[i])
@@ -1131,6 +1158,41 @@ static int jit_skip_retry(UINT32 entry)
 	return progressed;
 }
 
+/* Compile at a PC in the fast RAM. */
+static void jit_compile_at(struct jit_block* block, UINT32 pc)
+{
+	UINT32 offset = (pc & AM & ~sh4.fastram_mirror) - sh4.fastram_start;
+
+	jit_wanted_count = 0;
+	sh4_jit_compile(block, pc, sh4.fastram + offset, (sh4.fastram_end - sh4.fastram_start - offset + 1) / sizeof(UINT16));
+}
+
+/* Compile a reserved slot. When the last compiled block wanted to leave for
+   this PC, recompile it to link this block. Its old code stays for the
+   blocks that already jump into it. */
+static void jit_compile(struct jit_block* block, UINT32 pc)
+{
+	struct jit_block* pending = 0;
+	UINT32 pending_pc = jit_pending_pc;
+	unsigned i;
+
+	for (i = 0; i < jit_pending_count; ++i)
+		if (jit_pending_wanted[i] == pc)
+			pending = jit_pending;
+	jit_compile_at(block, pc);
+
+	jit_pending = jit_wanted_count ? block : 0;
+	jit_pending_pc = pc;
+	jit_pending_count = jit_wanted_count;
+	memcpy(jit_pending_wanted, jit_wanted, jit_wanted_count * sizeof(jit_wanted[0]));
+
+	/* the reservation or a flush can have taken its slot */
+	if (pending && pending->valid && pending->pc == pending_pc) {
+		jit_cache_drop(pending);
+		jit_compile_at(pending, pending_pc);
+	}
+}
+
 static inline int sh4_jit_run(void)
 {
 	struct jit_block* block;
@@ -1156,7 +1218,7 @@ static inline int sh4_jit_run(void)
 		block = jit_cache_find(&jit_blocks, pc);
 	if (!block) {
 		block = jit_cache_reserve(&jit_blocks, pc);
-		sh4_jit_compile(block, pc, source, (span - offset + 1) / sizeof(UINT16));
+		jit_compile(block, pc);
 	}
 	jit_recent[recent] = block;
 	if (block->idle) {
@@ -1191,16 +1253,11 @@ static inline int sh4_jit_run(void)
 
 /* The software invalidates the instruction cache after it writes new code,
    as the NAOMI and Atomiswave BIOS do before they jump to the loaded game.
-   The write comes from a store of the running block, so the flush waits. */
+   The write comes from a store of the running block, so the flush waits:
+   the step helper that ran it stops the block. */
 static void sh4_jit_invalidate_all(void)
 {
-	int i;
-
 	jit_flush_pending = 1;
-	/* The running block can still chain: stop it at its end. */
-	if (jit_blocks.table)
-		for (i = 0; i < JIT_TABLE_SIZE; ++i)
-			jit_blocks.table[i].entry = 0;
 }
 
 #else
