@@ -84,7 +84,6 @@ int sh2_jit_available(void)
 #define JIT_MAX_BLOCK 64 /* instructions */
 #define JIT_MAX_EXITS (JIT_MAX_BLOCK * 4)
 #define JIT_MAX_FASTRAM 8
-#define JIT_CODE_BUDGET (32 * 1024 * 1024)
 
 /* fast RAM granules of 4 bytes: which hold translated code */
 
@@ -145,7 +144,6 @@ static UINT8** jit_wpage[MAX_CPU];
 static UINT8** jit_wbase[MAX_CPU];
 static UINT8* jit_codepage; /* a page holds translated code */
 int sh2_jit_code_present;
-static size_t jit_code_bytes;
 static int jit_nomem_logged;
 
 /**
@@ -183,7 +181,6 @@ static void jit_flush(void)
 		if (jit_wpage[i])
 			memcpy(jit_wpage[i], jit_wbase[i], JIT_PAGES * sizeof(UINT8*));
 	sh2_jit_code_present = 0;
-	jit_code_bytes = 0;
 }
 
 /**
@@ -1932,9 +1929,6 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	UINT32 count = 0, maxcount, i, cost = 0;
 	int ends = 0;
 
-	if (jit_code_bytes > JIT_CODE_BUDGET)
-		jit_flush();
-
 	block->pc = pc;
 	block->cost = 0;
 	block->len = 0;
@@ -2036,7 +2030,6 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 		/* the idle loop goes through the dispatcher, where it is skipped */
 		block->entry = (block->idle || block->spin) ? NULL : (void*)n_entry;
 		block->entry_ofs = (UINT16)(n_entry - (sljit_uw)block->code);
-		jit_code_bytes += sljit_get_generated_code_size(C);
 	}
 	sljit_free_compiler(C);
 	if (!block->code) {

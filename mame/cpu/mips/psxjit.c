@@ -98,10 +98,7 @@ static void setcp2cr(int n_reg, UINT32 n_value);
 static int jit_enabled;
 static UINT8* jit_codemap;
 static int jit_code_present;
-static size_t jit_code_bytes; /* native code generated since the last flush */
 static int jit_nomem_logged;
-
-#define JIT_CODE_BUDGET (32 * 1024 * 1024)
 
 INLINE void mips_step(void);
 
@@ -117,7 +114,6 @@ static void jit_flush(void)
 	jit_cache_clear(&jit_blocks);
 	memset(jit_codemap, 0, JIT_CODEMAP_SIZE);
 	jit_code_present = 0;
-	jit_code_bytes = 0;
 }
 
 /**
@@ -1250,8 +1246,6 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	UINT32 count = 0, maxcount, i;
 	int ends = 0;
 
-	if (jit_code_bytes > JIT_CODE_BUDGET)
-		jit_flush();
 	block->pc = pc;
 	block->len = 0;
 	block->valid = 1;
@@ -1430,7 +1424,6 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	if (block->code) {
 		sljit_uw n_entry = sljit_get_label_addr(entry);
 		block->entry = (void*)n_entry;
-		jit_code_bytes += sljit_get_generated_code_size(C);
 	}
 	sljit_free_compiler(C);
 	if (!block->code) {
