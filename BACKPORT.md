@@ -71,6 +71,16 @@ Examples:
 ./obj/mame/linux/blend-debugger/advmame loverboy -output window -debug_watch 0:8000:0x100 -debug_break 0:1234 -debug_start 100 -debug_exit 600
 ```
 
+### Disassembling ROMs (unidasm)
+
+`resource/unidasm` is MAME's standalone disassembler, for static analysis of ROM regions and binary dumps without running the emulator. Run it without arguments to print the usage, the options and the list of supported architectures:
+```bash
+./resource/unidasm
+# Disassemble 64 bytes of a 68000 program, starting at offset 0x400 (-skip is decimal, -basepc is hex)
+./resource/unidasm <file> -arch m68000 -skip 1024 -basepc 400 -count 64
+```
+The input is a raw binary: join interleaved ROMs (e.g. even/odd pairs) first. Use `-xchbytes` to swap the bytes of each pair. The source is `resource/mame/src/tools/unidasm.cpp`, built with `TOOLS=1`.
+
 ---
 
 ## 4. Comparing with Official MAME
