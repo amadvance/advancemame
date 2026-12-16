@@ -18,6 +18,7 @@ enum {
 
 struct jit_block {
 	void* code;
+	void* entry; /* where a block leaving for this one jumps in, after the prologue; 0 if none */
 	UINT32 pc;
 	UINT32 code_bytes;
 	UINT16 len;
@@ -34,6 +35,7 @@ static size_t jit_code_bytes;
 #define JIT_CACHE_PC_SHIFT 1
 #define JIT_CACHE_XOR_SHIFT 17
 #define JIT_CACHE_ON_CODE_FREE(block) (jit_code_bytes -= (block)->code_bytes)
+#define JIT_CACHE_CHAIN 1
 #include "../jitcache.h"
 
 typedef void (SLJIT_FUNC* jit_func)(void);
@@ -189,6 +191,16 @@ static void jit_emit_return(struct sljit_compiler* C)
 {
 	sljit_emit_op1(C, SLJIT_MOV32, JMEM(sh4_icount), JICOUNT);
 	sljit_emit_return_void(C);
+}
+
+/* Jump into the block compiled at the new PC, with the cycles still in
+   JICOUNT, when the block fits in them; otherwise fall through to return.
+   Use it only with no delay slot pending. An interrupt cannot be waiting:
+   native code does not change the SR mask, and the helper stops the block
+   when an instruction it runs raises one. */
+static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
+{
+	jit_cache_emit_chain(&jit_blocks, C, src, srcw, JICOUNT);
 }
 
 static struct sljit_jump* jit_emit_helper(struct sljit_compiler* C, UINT16 op, UINT32 addr)
@@ -427,7 +439,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	int cycles = !delayed ? 3 : group == 4 && low == 0x2b ? 1 : 2;
 	int disp = conditional ? (INT8)op : (INT32)((UINT32)(op & 0xfff) << 20) >> 20;
 	UINT32 target = addr + 4 + disp * 2;
-	struct sljit_jump* fall_through = NULL;
+	struct sljit_jump* fall_through = NULL, * leave = NULL;
 
 	if (conditional) {
 		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, JSRREG, SLJIT_IMM, T);
@@ -456,26 +468,34 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(delay), SLJIT_IMM, (sljit_s32)(addr + 2));
 	sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, cycles);
 	if (slot >= 0) {
-		struct sljit_jump* leave = sljit_emit_cmp(C, SLJIT_SIG_LESS_EQUAL | SLJIT_32,
-				JICOUNT, SLJIT_IMM, 0);
+		/* leaving with the slot pending, for the interpreter */
+		leave = sljit_emit_cmp(C, SLJIT_SIG_LESS_EQUAL | SLJIT_32, JICOUNT, SLJIT_IMM, 0);
 		jit_emit_alu(C, slot, addr + 2);
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(delay), SLJIT_IMM, 0);
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ppc), SLJIT_IMM, (sljit_s32)(addr + 2));
 		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
-		sljit_set_label(leave, sljit_emit_label(C));
 	}
 	if (direct && (!delayed || slot >= 0) && target >= start && target < addr) {
 		/* A backward branch can stay in the block after the timeslice check. */
 		struct sljit_jump* loop = sljit_emit_cmp(C, SLJIT_SIG_GREATER | SLJIT_32,
 				JICOUNT, SLJIT_IMM, 0);
 		sljit_set_label(loop, instruction[(target - start) / 2]);
+	} else if (direct && (!delayed || slot >= 0))
+		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)target);
+	else if (!delayed || slot >= 0) {
+		/* the slot can have used R0, which held the target */
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JMEM(pc));
+		jit_emit_chain(C, SLJIT_R0, 0);
 	}
+	if (leave)
+		sljit_set_label(leave, sljit_emit_label(C));
 	jit_emit_return(C);
 
 	if (conditional) {
 		sljit_set_label(fall_through, sljit_emit_label(C));
 		jit_emit_position(C, addr + 2);
 		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(addr + 2));
 		jit_emit_return(C);
 	}
 }
@@ -511,7 +531,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	static const UINT16 retry_minus_one[] = { 0x4a0b, 0xe407, 0xbd53, 0x0009, 0x88ff, 0x8df9, 0x6d03 };
 	struct sljit_compiler* C;
 	struct sljit_jump* exhausted[JIT_MAX_BLOCK], * stopped[JIT_MAX_BLOCK];
-	struct sljit_label* instruction[JIT_MAX_BLOCK];
+	struct sljit_label* instruction[JIT_MAX_BLOCK], * entry;
 	unsigned limit = MIN(available, JIT_MAX_BLOCK);
 	unsigned i, len, native_count = 0;
 	int branch = 0, slot = -1;
@@ -571,9 +591,11 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	C = sljit_create_compiler(NULL);
 	if (!C)
 		return;
+	/* All blocks share this prologue: a chained jump enters after it. */
 	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3, 2, 0);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & sh4);
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, JMEM(sh4_icount));
+	entry = sljit_emit_label(C);
 	for (i = 0; i < len; i++) {
 		UINT16 op = block->op[i];
 		UINT32 addr = pc + i * 2;
@@ -601,6 +623,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		jit_emit_branch(C, block->op[len], pc + len * 2, slot, pc, instruction);
 	else {
 		jit_emit_position(C, pc + len * 2);
+		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(pc + len * 2));
 		jit_emit_return(C);
 	}
 	for (i = 0; i < len; i++) {
@@ -619,6 +642,9 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	}
 	block->code = sljit_generate_code(C, 0, NULL);
 	if (block->code) {
+		/* The idle signatures go through the dispatcher, which skips them. */
+		if (!block->idle)
+			block->entry = (void*)sljit_get_label_addr(entry);
 		block->len = len + branch + (slot >= 0);
 		block->code_bytes = sljit_get_generated_code_size(C);
 		jit_code_bytes += block->code_bytes;
@@ -871,7 +897,13 @@ static inline int sh4_jit_run(void)
    The write comes from a store of the running block, so the flush waits. */
 static void sh4_jit_invalidate_all(void)
 {
+	int i;
+
 	jit_flush_pending = 1;
+	/* The running block can still chain: stop it at its end. */
+	if (jit_blocks.table)
+		for (i = 0; i < JIT_TABLE_SIZE; ++i)
+			jit_blocks.table[i].entry = 0;
 }
 
 #else
