@@ -308,36 +308,41 @@ static void sh4_exception(const char* message, int exception) // handle exceptio
 	}
 }
 
-static UINT32 compute_ticks_refresh_timer(mame_timer* timer, int hertz, int base, int divisor)
+/* The refresh counter only sets flags at its compare matches, it raises no
+   interrupt. Its state is brought up to date when the software reads or
+   changes it: a timer at each match cut the timeslices of all the CPUs
+   about 66000 times a second, and the sound CPU ran in tiny slices. */
+static void sh4_refresh_sync(void)
 {
-	// elapsed:total = x : ticks
-	// x=elapsed*tics/total -> x=elapsed*(double)100000000/rtcnt_div[(sh4.m[RTCSR] >> 3) & 7]
-	// ticks/total=ticks / ((rtcnt_div[(sh4.m[RTCSR] >> 3) & 7] * ticks) / 100000000)=1/((rtcnt_div[(sh4.m[RTCSR] >> 3) & 7] / 100000000)=100000000/rtcnt_div[(sh4.m[RTCSR] >> 3) & 7]
-	return base + (UINT32)((timer_timeelapsed(timer) * (double)hertz) / (double)divisor);
-}
+	double period;
+	UINT32 counts, first, every, matches, limit;
 
-static void sh4_refresh_timer_recompute()
-{
-	UINT32 ticks;
-
-	//if rtcnt < rtcor then rtcor-rtcnt
-	//if rtcnt >= rtcor then 256-rtcnt+rtcor=256+rtcor-rtcnt
-	ticks = sh4.m[RTCOR] - sh4.m[RTCNT];
-	if (ticks <= 0)
-		ticks = 256 + ticks;
-	sh4_adjust_timer(sh4.refresh_timer, TIME_IN_HZ(sh4.bus_clock) * rtcnt_div[(sh4.m[RTCSR] >> 3) & 7] * ticks, 0);
-	sh4.refresh_timer_base = sh4.m[RTCNT];
-}
-
-static void sh4_refresh_timer_callback(int param)
-{
-	sh4.m[RTCNT] = 0;
-	sh4_refresh_timer_recompute();
+	if (!((sh4.m[RTCSR] >> 3) & 7))
+		return;
+	period = TIME_IN_HZ(sh4.bus_clock) * rtcnt_div[(sh4.m[RTCSR] >> 3) & 7];
+	counts = (UINT32)((timer_get_time() - sh4.refresh_anchor) / period);
+	if (!counts)
+		return;
+	sh4.refresh_anchor += counts * period;
+	/* RTCNT counts up to RTCOR, sets CMF and restarts from 0 */
+	first = (sh4.m[RTCOR] - sh4.m[RTCNT]) & 255;
+	if (!first)
+		first = 256;
+	if (counts < first) {
+		sh4.m[RTCNT] += counts;
+		return;
+	}
+	counts -= first;
+	every = sh4.m[RTCOR] ? sh4.m[RTCOR] : 256;
+	matches = 1 + counts / every;
+	sh4.m[RTCNT] = counts % every;
 	sh4.m[RTCSR] |= 128;
 	if ((sh4.m[MCR] & 4) && !(sh4.m[MCR] & 2)) {
-		sh4.m[RFCR] = (sh4.m[RFCR] + 1) & 1023;
-		if (((sh4.m[RTCSR] & 1) && (sh4.m[RFCR] == 512)) || (sh4.m[RFCR] == 0)) {
-			sh4.m[RFCR] = 0;
+		/* RFCR counts the matches up to 512 with LMTS, otherwise 1024, then sets OVF */
+		limit = (sh4.m[RTCSR] & 1) ? 512 : 1024;
+		sh4.m[RFCR] += matches;
+		if (sh4.m[RFCR] >= limit) {
+			sh4.m[RFCR] %= limit;
 			sh4.m[RTCSR] |= 4;
 		}
 	}
@@ -477,6 +482,10 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 	UINT32 addr = (offset << 2) + 0xfe000000;
 	offset = ((addr & 0xfc) >> 2) | ((addr & 0x1fe0000) >> 11);
 
+	/* the refresh state up to now follows the old settings */
+	if (offset == RTCSR || offset == RTCNT || offset == RTCOR || offset == RFCR || offset == MCR)
+		sh4_refresh_sync();
+
 	UINT32 old = sh4.m[offset];
 	COMBINE_DATA(sh4.m + offset);
 	data = sh4.m[offset];
@@ -513,28 +522,17 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 	// Memory refresh
 	case RTCSR :
 		sh4.m[RTCSR] &= 255;
-		if ((old >> 3) & 7)
-			sh4.m[RTCNT] = compute_ticks_refresh_timer(sh4.refresh_timer, sh4.bus_clock, sh4.refresh_timer_base, rtcnt_div[(old >> 3) & 7]) & 0xff;
-		if ((sh4.m[RTCSR] >> 3) & 7) { // activated
-			sh4_refresh_timer_recompute();
-		} else {
-			sh4_adjust_timer(sh4.refresh_timer, TIME_NEVER, 0);
-		}
+		sh4.refresh_anchor = timer_get_time();
 		break;
 
 	case RTCNT :
 		sh4.m[RTCNT] &= 255;
-		if ((sh4.m[RTCSR] >> 3) & 7) { // active
-			sh4_refresh_timer_recompute();
-		}
+		sh4.refresh_anchor = timer_get_time();
 		break;
 
 	case RTCOR :
 		sh4.m[RTCOR] &= 255;
-		if ((sh4.m[RTCSR] >> 3) & 7) { // active
-			sh4.m[RTCNT] = compute_ticks_refresh_timer(sh4.refresh_timer, sh4.bus_clock, sh4.refresh_timer_base, rtcnt_div[(sh4.m[RTCSR] >> 3) & 7]) & 0xff;
-			sh4_refresh_timer_recompute();
-		}
+		sh4.refresh_anchor = timer_get_time();
 		break;
 
 	case RFCR :
@@ -704,13 +702,11 @@ static UINT32 sh4_internal_r(offs_t offset, UINT32 mem_mask)
 		return 0;
 	case IPRD :
 		return 0x00000000; // SH7750 ignores writes here and always returns zero
+	case RTCSR :
 	case RTCNT :
-		if ((sh4.m[RTCSR] >> 3) & 7) { // activated
-			//((double)rtcnt_div[(sh4.m[RTCSR] >> 3) & 7] / (double)100000000)
-			//return (refresh_timer_base + (sh4.refresh_timer->elapsed() * (double)100000000) / (double)rtcnt_div[(sh4.m[RTCSR] >> 3) & 7]) & 0xff;
-			return compute_ticks_refresh_timer(sh4.refresh_timer, sh4.bus_clock, sh4.refresh_timer_base, rtcnt_div[(sh4.m[RTCSR] >> 3) & 7]) & 0xff;
-		} else
-			return sh4.m[RTCNT];
+	case RFCR :
+		sh4_refresh_sync();
+		return sh4.m[offset];
 
 	/*********************************************************************************************************************
 	        INTC (Interrupt Controller)

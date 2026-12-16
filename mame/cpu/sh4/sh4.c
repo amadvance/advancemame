@@ -131,7 +131,6 @@ static struct sh4_state {
 	int internal_irq_vector;
 
 	mame_timer* dma_timer[4];
-	mame_timer* refresh_timer;
 	mame_timer* rtc_timer;
 	mame_timer* timer[3];
 	mame_timer* scif_timer;
@@ -144,7 +143,7 @@ static struct sh4_state {
 	UINT8 scif_transmitting;
 	UINT8 scif_break;
 	UINT32 scif_status_last_read;
-	UINT32 refresh_timer_base;
+	double refresh_anchor; /* when RTCNT had its value, plus the counts already applied */
 	int dma_timer_active[4];
 	UINT32 dma_source[4];
 	UINT32 dma_destination[4];
@@ -243,8 +242,6 @@ static void sh4_exception_request(int exception);
 static void sh4_exception_unrequest(int exception);
 static void sh4_exception_checkunrequest(int exception);
 static void sh4_exception(const char* message, int exception);
-static void sh4_refresh_timer_recompute();
-static void sh4_refresh_timer_callback(int param);
 static void sh4_rtc_timer_callback(int param);
 static void sh4_dmac_nmi();
 static void sh4_handler_ipra_w(UINT32 data, UINT32 mem_mask);
@@ -363,11 +360,6 @@ static void sh4_tmu_timer(int param)
 static void sh4_dma_timer(int param)
 {
 	sh4_dispatch_timer(param, sh4_dmac_callback);
-}
-
-static void sh4_refresh_timer(int param)
-{
-	sh4_dispatch_timer(param, sh4_refresh_timer_callback);
 }
 
 static void sh4_rtc_timer(int param)
@@ -3822,7 +3814,6 @@ static void sh4_init(int index, int clock, const void* config, int (*irqcallback
 		sh4.timer[i] = timer_alloc(sh4_tmu_timer);
 	for (i = 0; i < 4; i++)
 		sh4.dma_timer[i] = timer_alloc(sh4_dma_timer);
-	sh4.refresh_timer = timer_alloc(sh4_refresh_timer);
 	sh4.rtc_timer = timer_alloc(sh4_rtc_timer);
 	sh4.scif_timer = timer_alloc(sh4_scif_timer);
 	sh4.scif_break_timer = timer_alloc(sh4_scif_timer);
@@ -3862,7 +3853,7 @@ static void sh4_reset(void)
 	sh4_default_exception_priorities();
 	sh4.nmi_line_state = sh4.pending_irq = sh4.test_irq = 0;
 	sh4.internal_irq_level = -1;
-	sh4.internal_irq_vector = sh4.refresh_timer_base = 0;
+	sh4.internal_irq_vector = 0;
 	sh4.ioport16_pullup = sh4.ioport16_direction = sh4.ioport4_pullup = sh4.ioport4_direction = 0;
 	sh4.irln = 15;
 	sh4.sh4_mmu_enabled = 0;
@@ -3872,7 +3863,6 @@ static void sh4_reset(void)
 		sh4_adjust_timer(sh4.timer[i], TIME_NEVER, i);
 	for (i = 0; i < 4; i++)
 		sh4_adjust_timer(sh4.dma_timer[i], TIME_NEVER, i);
-	sh4_adjust_timer(sh4.refresh_timer, TIME_NEVER, 0);
 	sh4_adjust_timer(sh4.rtc_timer, TIME_IN_HZ(128), 0);
 	sh4_scif_reset();
 }
