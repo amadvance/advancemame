@@ -324,6 +324,8 @@ static void jit_exit(void)
 	jit_enabled = 0;
 }
 
+static void jit_build_chain(void);
+
 static void jit_init(void)
 {
 	jit_cache_init(&jit_blocks);
@@ -345,6 +347,7 @@ static void jit_init(void)
 		jit_enabled = 0;
 		return;
 	}
+	jit_build_chain();
 	jit_code_present = 0;
 }
 
@@ -1676,16 +1679,16 @@ static int jit_target_index(struct jit_ctx* ctx, UINT32 target)
  * Block chaining. Leaving for an address whose block is translated and
  * fits in what is left of the timeslice, jump straight into it instead of
  * returning to the dispatcher, which would do the same: look the block
- * up, check that its cycles fit, and run it. All blocks share one stack
- * frame (same sljit_emit_enter), so the jump lands after the prologue and
- * the block's own return goes back to the dispatcher. The check reads the
- * block table when it runs, so blocks compiled, replaced or flushed later
- * are seen; a block that is not there (or does not fit) is simply a
- * return to the dispatcher. Target in a register or an immediate.
+ * up, check that its cycles fit, and run it. All blocks and the shared
+ * lookup have one stack frame (jit_emit_enter), so the jump lands after
+ * the prologue. The lookup reads the block table when it runs, so blocks
+ * compiled, replaced or flushed later are seen; a block that is not there
+ * (or does not fit) is a return to the dispatcher from the lookup. Target
+ * in a register or an immediate. The block ends here.
  */
 static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
 {
-	jit_cache_emit_chain(&jit_blocks, C, src, srcw, JICOUNT);
+	jit_cache_emit_chain_jump(&jit_blocks, C, src, srcw);
 }
 
 /**
@@ -1715,9 +1718,6 @@ static void jit_emit_leave(struct jit_ctx* ctx, UINT32 index, sljit_s32 src, slj
 	}
 	jit_cache_writeback(C);
 	jit_emit_chain(C, src, srcw);
-	/* A successful chain carries JICOUNT to the next block. */
-	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM0(), (sljit_sw) & mips3_icount, JICOUNT);
-	sljit_emit_return(C, SLJIT_MOV32, src, srcw);
 }
 
 /**
@@ -2101,6 +2101,37 @@ static int jit_fuse_unaligned(struct jit_ctx* ctx, const UINT8* kind, const UINT
 #endif
 
 /**
+ * All blocks and the shared chain lookup have this frame: a chained jump enters after it
+ */
+static void jit_emit_enter(struct sljit_compiler* C)
+{
+#if JIT_HOST64
+	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), (4 + JIT_CACHE_MAX) | SLJIT_ENTER_FLOAT(1), 6, 0);
+#else
+	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4 + JIT_CACHE_MAX, 6, 0);
+#endif
+}
+
+/**
+ * Leave the shared chain lookup when it misses: a successful chain carries
+ * JICOUNT to the next block, a miss returns the address in R0
+ */
+static void jit_emit_chain_return(struct sljit_compiler* C)
+{
+	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM0(), (sljit_sw) & mips3_icount, JICOUNT);
+	sljit_emit_return(C, SLJIT_MOV32, SLJIT_R0, 0);
+}
+
+static void jit_build_chain(void)
+{
+	struct sljit_compiler* C = sljit_create_compiler(NULL);
+
+	jit_emit_enter(C);
+	jit_cache_build_chain(&jit_blocks, C, JICOUNT, jit_emit_chain_return);
+	sljit_free_compiler(C);
+}
+
+/**
  * The register an instruction writes (link included), or 0
  */
 static int jit_op_writes(UINT32 op)
@@ -2292,11 +2323,7 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	ctx.acct = 0;
 	ctx.nexits = 0;
 	ctx.npending = 0;
-#if JIT_HOST64
-	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), (4 + JIT_CACHE_MAX) | SLJIT_ENTER_FLOAT(1), 6, 0);
-#else
-	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4 + JIT_CACHE_MAX, 6, 0);
-#endif
+	jit_emit_enter(C);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & mips3);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S3, 0, SLJIT_IMM, (sljit_sw)jit_rtable);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S4, 0, SLJIT_IMM, (sljit_sw)jit_wtable);

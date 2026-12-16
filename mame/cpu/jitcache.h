@@ -30,7 +30,10 @@
  * More ways keep the total capacity fixed and reduce the number of sets.
  * Full sets use the selected policy; invalid slots are always used first.
  * Block addresses stay stable until shutdown. Generated chains probe tags
- * at runtime, never retain an evictable code pointer. Eviction leaves CPU
+ * at runtime, never retain an evictable code pointer. A CPU can share one
+ * lookup among all the chained exits: it builds it with jit_cache_build_chain
+ * and its blocks jump there with jit_cache_emit_chain_jump, which keeps a
+ * block exit a few bytes long instead of a lookup unrolled for every way. Eviction leaves CPU
  * codemaps conservatively marked; their clearing belongs to the CPU flush.
  * Free code only while no native block is executing. Perform full flushes
  * before initializing a new block: clearing resets all slot metadata.
@@ -113,6 +116,10 @@ struct jit_cache {
 		UINT64 insertions, evictions, invalidations, flushes;
 		UINT64 chain_lookups, chain_hits, chain_misses, chain_negative_hits, short_slices;
 	} stats;
+#endif
+#if JIT_CACHE_CHAIN
+	void* chain_code; /* shared lookup, kept until jit_cache_exit */
+	void* chain_entry; /* where the block exits jump, after the prologue */
 #endif
 };
 
@@ -281,6 +288,10 @@ static void jit_cache_init(struct jit_cache* cache)
 #if JIT_CACHE_STATS
 	memset(&cache->stats, 0, sizeof(cache->stats));
 #endif
+#if JIT_CACHE_CHAIN
+	cache->chain_code = 0;
+	cache->chain_entry = 0;
+#endif
 }
 
 static void jit_cache_exit(struct jit_cache* cache)
@@ -307,6 +318,12 @@ static void jit_cache_exit(struct jit_cache* cache)
 		fprintf(stderr, "\n");
 #undef JIT_CACHE_PRINT
 	}
+#endif
+#if JIT_CACHE_CHAIN
+	if (cache->chain_code)
+		sljit_free_code(cache->chain_code, NULL);
+	cache->chain_code = 0;
+	cache->chain_entry = 0;
 #endif
 	/* The CPU flushes first, including its codemap and other side tables. */
 	free(cache->table);
@@ -407,6 +424,35 @@ static void jit_cache_emit_chain(struct jit_cache* cache, struct sljit_compiler*
 	out = sljit_emit_label(C);
 	for (i = 0; i < ndone; i++)
 		sljit_set_label(done[i], out);
+}
+
+/**
+ * Generate the lookup shared by the chained exits of all blocks. C holds the
+ * prologue of the blocks: an exit jumps after it with the target address in
+ * R0, and a miss runs the return that emit_return emits, as in a block.
+ * It lives until jit_cache_exit.
+ */
+static void jit_cache_build_chain(struct jit_cache* cache, struct sljit_compiler* C,
+	sljit_s32 cycles, sljit_sw cyclesw, void (*emit_return)(struct sljit_compiler*))
+{
+	struct sljit_label* entry = sljit_emit_label(C);
+
+	jit_cache_emit_chain(cache, C, SLJIT_R0, 0, cycles, cyclesw);
+	emit_return(C);
+	cache->chain_code = sljit_generate_code(C, 0, NULL);
+	cache->chain_entry = (void*)sljit_get_label_addr(entry);
+}
+
+/**
+ * Leave the block for the one at the target address through the shared
+ * lookup, which never comes back. The CPU state must be already stored,
+ * as a miss returns to the dispatcher. Clobbers R0 and the lookup registers.
+ */
+static void jit_cache_emit_chain_jump(struct jit_cache* cache, struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
+{
+	if (src != SLJIT_R0)
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, src, srcw);
+	sljit_set_target(sljit_emit_jump(C, SLJIT_JUMP), (sljit_uw)cache->chain_entry);
 }
 #endif
 
