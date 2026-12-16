@@ -4,7 +4,7 @@
 
 #if SLJIT_MAME_SUPPORTED
 
-#define JIT_MAX_BLOCK 32
+#define JIT_MAX_BLOCK 128
 #define JIT_RECENT_SIZE (1 << 10)
 #define JIT_CODE_BUDGET (32 * 1024 * 1024)
 #define JIT_DIV_WORDS (1 + 32 * 2)
@@ -677,8 +677,18 @@ static int jit_branch_delayed(UINT16 op)
 	return (op >> 12) != 8 || (op & 0x0400);
 }
 
+static UINT32 jit_branch_target(UINT16 op, UINT32 addr)
+{
+	int disp = (op >> 12) == 8 ? (INT8)op : (INT32)((UINT32)(op & 0xfff) << 20) >> 20;
+	return addr + 4 + disp * 2;
+}
+
+/* A direct branch to one of the first 'count' instructions of the block,
+   which start at 'start', stays in it through '*inner', for the caller to
+   link. A conditional branch with 'not_taken' continues in the block there,
+   otherwise it chains to the next instruction. */
 static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, int slot,
-	UINT32 start, struct sljit_label** instruction)
+	UINT32 start, unsigned count, struct sljit_jump** inner, struct sljit_jump** not_taken)
 {
 	unsigned group = op >> 12, low = op & 0xff;
 	int conditional = group == 8;
@@ -686,8 +696,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	int direct = group >= 8;
 	int relative = group == 0 && low != 0x0b;
 	int cycles = !delayed ? 3 : group == 4 && low == 0x2b ? 1 : 2;
-	int disp = conditional ? (INT8)op : (INT32)((UINT32)(op & 0xfff) << 20) >> 20;
-	UINT32 target = addr + 4 + disp * 2;
+	UINT32 target = jit_branch_target(op, addr);
 	struct sljit_jump* fall_through = NULL, * leave = NULL, * slot_stopped = NULL;
 	int chained = 0;
 
@@ -730,11 +739,9 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 			sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, jit_alu_cycles(slot));
 		}
 	}
-	if (direct && (!delayed || slot >= 0) && target >= start && target < addr) {
-		/* A backward branch can stay in the block after the timeslice check. */
-		struct sljit_jump* loop = sljit_emit_cmp(C, SLJIT_SIG_GREATER | SLJIT_32,
-				JICOUNT, SLJIT_IMM, 0);
-		sljit_set_label(loop, instruction[(target - start) / 2]);
+	if (direct && (!delayed || slot >= 0) && target - start < count * 2) {
+		/* a branch in the block stays there after the timeslice check */
+		*inner = sljit_emit_cmp(C, SLJIT_SIG_GREATER | SLJIT_32, JICOUNT, SLJIT_IMM, 0);
 	} else if (direct && (!delayed || slot >= 0)) {
 		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)target);
 		chained = 1;
@@ -754,7 +761,9 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	if (!chained || leave)
 		jit_emit_return(C);
 
-	if (conditional) {
+	if (not_taken)
+		*not_taken = fall_through;
+	else if (conditional) {
 		sljit_set_label(fall_through, sljit_emit_label(C));
 		jit_emit_position(C, addr + 2);
 		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
@@ -792,7 +801,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	static const UINT16 retry_until_one[] = { 0xd21e, 0x420b, 0x0009, 0x8801, 0x8b01, 0xa002, 0x0009, 0xaff7, 0x0009 };
 	static const UINT16 retry_minus_one[] = { 0x4a0b, 0xe407, 0xbd53, 0x0009, 0x88ff, 0x8df9, 0x6d03 };
 	struct sljit_compiler* C;
-	struct sljit_jump* exhausted[JIT_MAX_BLOCK], * stopped[JIT_MAX_BLOCK];
+	struct sljit_jump* exhausted[JIT_MAX_BLOCK], * stopped[JIT_MAX_BLOCK], * inner[JIT_MAX_BLOCK];
 	struct sljit_label* instruction[JIT_MAX_BLOCK], * entry;
 	UINT16 ops[JIT_MAX_BLOCK];
 	unsigned limit = MIN(available, JIT_MAX_BLOCK);
@@ -803,6 +812,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	block->valid = 1;
 	memset(exhausted, 0, sizeof(exhausted));
 	memset(stopped, 0, sizeof(stopped));
+	memset(inner, 0, sizeof(inner));
 
 	for (len = 0; len < limit; len++) {
 		UINT16 op;
@@ -817,6 +827,11 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 				break;
 			block->idle = JIT_DIVISION;
 			return;
+		}
+		/* BT and BF continue in the block when they are not taken */
+		if ((op >> 12) == 8 && jit_ends_block(op) && len + 1 < limit) {
+			++native_count;
+			continue;
 		}
 		if (jit_ends_block(op)) {
 			branch = jit_native_branch(op);
@@ -839,7 +854,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	}
 	/* MOV.L literal,R3; MOV.B @R3,R1; MOV #19,R0; MOV.B @(R0,R15),R2;
 	   CMP/HS R2,R1; BF to the second test. */
-	if (len == 5 && ops[0] == 0xd309
+	if (len >= 5 && ops[0] == 0xd309
 		&& ops[1] == 0x6130 && ops[2] == 0xe013
 		&& ops[3] == 0x02fc && ops[4] == 0x3122 && ops[5] == 0x8b0f)
 		block->idle = JIT_IDLE_POLL;
@@ -866,6 +881,17 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		int fpu = jit_fpu_kind(op);
 
 		instruction[i] = sljit_emit_label(C);
+		if ((op >> 12) == 8 && jit_ends_block(op)) {
+			UINT16 next = ops[i + 1];
+			struct sljit_jump* not_taken;
+			int delay_slot = jit_branch_delayed(op) && (jit_is_slot_alu(next) || jit_move_size(next)) ? next : -1;
+
+			jit_emit_branch(C, op, addr, delay_slot, pc, len + branch, &inner[i], &not_taken);
+			sljit_set_label(not_taken, sljit_emit_label(C));
+			sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+			exhausted[i] = sljit_emit_jump(C, SLJIT_ZERO);
+			continue;
+		}
 		if (move_size) {
 			jit_emit_move(C, op, addr, move_size, 0, &exhausted[i], &stopped[i]);
 			continue;
@@ -889,12 +915,16 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 			stopped[i] = jit_emit_helper(C, op, addr);
 		}
 	}
-	if (branch)
-		jit_emit_branch(C, ops[len], pc + len * 2, slot, pc, instruction);
-	else {
+	if (branch) {
+		instruction[len] = sljit_emit_label(C);
+		jit_emit_branch(C, ops[len], pc + len * 2, slot, pc, len + 1, &inner[len], NULL);
+	} else {
 		jit_emit_position(C, pc + len * 2);
 		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(pc + len * 2));
 	}
+	for (i = 0; i < len + branch; i++)
+		if (inner[i])
+			sljit_set_label(inner[i], instruction[(jit_branch_target(ops[i], pc + i * 2) - pc) / 2]);
 	for (i = 0; i < len; i++) {
 		if (exhausted[i]) {
 			sljit_set_label(exhausted[i], sljit_emit_label(C));
