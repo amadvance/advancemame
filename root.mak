@@ -48,6 +48,7 @@ endif
 # Compiling message
 ifeq ($(CONF_PERF),yes)
 MSG = "(perf)"
+CFLAGS += -DNDEBUG
 else ifeq ($(CONF_DEBUG),yes)
 MSG = "(debug)"
 else

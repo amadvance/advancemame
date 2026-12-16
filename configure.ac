@@ -146,7 +146,7 @@ AC_SUBST([CONF_WRAP_MALLOC],[$ac_wrap_malloc])
 dnl Checks for optimizations
 AC_ARG_ENABLE(
 	[perf],
-	AS_HELP_STRING([--enable-perf],[enable the test compilation with profiler. Only for developers. (default no)]),
+	AS_HELP_STRING([--enable-perf],[enable the compilation with the release optimizations and debug info, for the perf profiler. Only for developers. (default no)]),
 	[ac_enable_perf=$enableval],
 	[ac_enable_perf=no]
 )
@@ -175,9 +175,7 @@ AC_ARG_ENABLE(
 )
 
 if test $ac_auto_cflags = yes; then
-	if test $ac_enable_perf = yes ; then
-		CFLAGS="-O1 -pg -Wall -Wno-sign-compare -Wno-unused -Wno-format-truncation"
-	elif test $ac_enable_debug = yes ; then
+	if test $ac_enable_debug = yes ; then
 		CFLAGS="-O0 -g -Wall -Wno-sign-compare -Wno-unused -Wno-format-truncation"
 	else
 		CFLAGS=""
@@ -240,10 +238,13 @@ if test $ac_auto_cflags = yes; then
 		CFLAGS="$ac_host_cflags $CFLAGS"
 	fi
 fi
+dnl The profile must measure the release code, also with explicit CFLAGS: -g adds
+dnl only the debug info, also needed by perf to unwind the call graph with DWARF
+if test $ac_enable_perf = yes ; then
+	CFLAGS="$CFLAGS -g"
+fi
 if test $ac_auto_ldflags = yes ; then
-	if test $ac_enable_perf = yes ; then
-		LDFLAGS="-pg"
-	elif test $ac_enable_debug = yes ; then
+	if test $ac_enable_debug = yes ; then
 		if test $ac_system = unix ; then
 			LDFLAGS="-rdynamic"
 		else
