@@ -39,6 +39,7 @@ struct _mame_display {
 	UINT32* game_palette_dirty; /* points to game's dirty palette bitfield */
 	rectangle game_visible_area; /* the game's visible area */
 	float game_refresh_rate; /* refresh rate */
+	UINT8 game_bitmap_shared; /* the OSD can read game_bitmap until osd_game_bitmap_wait() */
 	void* vector_dirty_pixels; /* points to X,Y pairs of dirty vector pixels */
 
 	/* debugger bitmap and display information */

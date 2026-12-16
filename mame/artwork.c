@@ -840,6 +840,8 @@ void artwork_update_video_and_audio(mame_display* display)
 	/* force the visible area constant */
 	display->game_visible_area = screenrect;
 	display->game_bitmap = final;
+	/* the artwork bitmap is written outside the wait of the frame loop */
+	display->game_bitmap_shared = 0;
 	osd_update_video_and_audio(display);
 
 	/* reset the UI bounds (but only if we rendered the UI) */

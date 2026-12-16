@@ -128,6 +128,10 @@
 #define VIDEO_PIXEL_ASPECT_RATIO_1_2 0x0100
 #define VIDEO_PIXEL_ASPECT_RATIO_2_1 0x0200
 
+/* set this if only the VIDEO_UPDATE at the end of the frame writes the screen bitmap, */
+/* never a partial update or VIDEO_EOF: the OSD can display it without a copy */
+#define VIDEO_UPDATE_AT_FRAME_END_ONLY 0x0400
+
 #define ORIENTATION_MASK 0x0007
 #define ORIENTATION_FLIP_X 0x0001 /* mirror everything in the X direction */
 #define ORIENTATION_FLIP_Y 0x0002 /* mirror everything in the Y direction */

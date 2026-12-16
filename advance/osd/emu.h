@@ -515,6 +515,7 @@ void advance_estimate_mame_end(struct advance_estimate_context* context, adv_boo
 void advance_estimate_osd_begin(struct advance_estimate_context* context);
 void advance_estimate_osd_end(struct advance_estimate_context* context, adv_bool skip_flag);
 void advance_estimate_frame(struct advance_estimate_context* context);
+void advance_estimate_mame_exclude(struct advance_estimate_context* context, double time);
 void advance_estimate_common_begin(struct advance_estimate_context* context);
 void advance_estimate_common_end(struct advance_estimate_context* context, adv_bool skip_flag);
 
@@ -865,7 +866,9 @@ struct advance_video_state_context {
 	pthread_mutex_t thread_video_mutex; /**< Thread access control. */
 	adv_bool thread_exit_flag; /**< If the thread must exit. */
 	adv_bool thread_state_ready_flag; /**< If the thread data is ready. */
-	struct osd_bitmap* thread_state_game; /**< Thread game bitmap to draw. */
+	struct osd_bitmap* thread_state_game; /**< Thread game bitmap to draw, the copy or the shared one. */
+	struct osd_bitmap* thread_state_game_copy; /**< Copy of the game bitmap, owned by the thread state. */
+	struct osd_bitmap thread_state_game_shared; /**< Game bitmap of the emulation, read without a copy. */
 	short* thread_state_sample_buffer; /**< Thread game sound to play. */
 	unsigned thread_state_sample_count;
 	unsigned thread_state_sample_recount;

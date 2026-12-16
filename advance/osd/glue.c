@@ -3239,6 +3239,11 @@ static unsigned glue_sound_sample(void)
  * Update the video frame.
  * \note Called after osd_update_audio_stream().
  */
+void osd_game_bitmap_wait(void)
+{
+	osd2_game_bitmap_wait();
+}
+
 void osd_update_video_and_audio(mame_display* display)
 {
 	struct osd_bitmap game;
@@ -3324,6 +3329,7 @@ void osd_update_video_and_audio(mame_display* display)
 
 	GLUE.sound_latency = osd2_frame(
 		pgame,
+		display->game_bitmap_shared,
 		pdebug,
 		display->debug_palette,
 		display->debug_palette_entries,

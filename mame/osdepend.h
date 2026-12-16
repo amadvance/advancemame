@@ -95,6 +95,12 @@ void osd_async_drain(void);
 void osd_update_video_and_audio(struct _mame_display* display);
 
 /*
+ * Wait until the OSD stops reading a game bitmap passed with game_bitmap_shared,
+ * before the core writes into it again.
+ */
+void osd_game_bitmap_wait(void);
+
+/*
  * Provides a hook to allow the OSD system to override processing of a
  * snapshot.  This function will either return a new bitmap, for which the
  * caller is responsible for freeing.
