@@ -24,7 +24,6 @@ struct jit_block {
 	UINT16 len;
 	UINT8 valid;
 	UINT8 idle;
-	UINT16 op[JIT_MAX_BLOCK];
 };
 
 static size_t jit_code_bytes;
@@ -795,6 +794,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	struct sljit_compiler* C;
 	struct sljit_jump* exhausted[JIT_MAX_BLOCK], * stopped[JIT_MAX_BLOCK];
 	struct sljit_label* instruction[JIT_MAX_BLOCK], * entry;
+	UINT16 ops[JIT_MAX_BLOCK];
 	unsigned limit = MIN(available, JIT_MAX_BLOCK);
 	unsigned i, len, native_count = 0;
 	int branch = 0, slot = -1;
@@ -807,7 +807,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	for (len = 0; len < limit; len++) {
 		UINT16 op;
 		memcpy(&op, source + len * sizeof(op), sizeof(op));
-		block->op[len] = op;
+		ops[len] = op;
 		if ((op == 0x0019 || (op & 0xf00f) == 0x2007) &&
 			(sh4.jit_flags & SH4_JIT_NATIVE_DIVISION) && available - len >= JIT_DIV_WORDS &&
 			jit_match_division(op, source + len * sizeof(op))) {
@@ -815,7 +815,6 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 			   other instructions in the same straight-line sequence. */
 			if (len)
 				break;
-			memcpy(block->op, source, 3 * sizeof(UINT16));
 			block->idle = JIT_DIVISION;
 			return;
 		}
@@ -827,26 +826,26 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 				/* the moves do not read PC, which the interpreter sets to the target */
 				if (jit_is_slot_alu(word) || jit_move_size(word)) {
 					slot = word;
-					block->op[len + 1] = word;
+					ops[len + 1] = word;
 				}
 			}
 			break;
 		}
 		native_count += jit_is_alu(op) || jit_move_size(op) || jit_fpu_kind(op) || (op >> 12) == 9 || (op >> 12) == 13;
 	}
-	if (!len && block->op[0] == 0xaffe && slot == 0x0009) {
+	if (!len && ops[0] == 0xaffe && slot == 0x0009) {
 		block->idle = JIT_IDLE_BRA;
 		return;
 	}
 	/* MOV.L literal,R3; MOV.B @R3,R1; MOV #19,R0; MOV.B @(R0,R15),R2;
 	   CMP/HS R2,R1; BF to the second test. */
-	if (len == 5 && block->op[0] == 0xd309
-		&& block->op[1] == 0x6130 && block->op[2] == 0xe013
-		&& block->op[3] == 0x02fc && block->op[4] == 0x3122 && block->op[5] == 0x8b0f)
+	if (len == 5 && ops[0] == 0xd309
+		&& ops[1] == 0x6130 && ops[2] == 0xe013
+		&& ops[3] == 0x02fc && ops[4] == 0x3122 && ops[5] == 0x8b0f)
 		block->idle = JIT_IDLE_POLL;
-	if ((block->op[0] == retry_until_one[0] && limit * sizeof(UINT16) >= sizeof(retry_until_one)
+	if ((limit * sizeof(UINT16) >= sizeof(retry_until_one)
 		&& !memcmp(source, retry_until_one, sizeof(retry_until_one)))
-		|| (block->op[0] == retry_minus_one[0] && limit * sizeof(UINT16) >= sizeof(retry_minus_one)
+		|| (limit * sizeof(UINT16) >= sizeof(retry_minus_one)
 		&& !memcmp(source, retry_minus_one, sizeof(retry_minus_one))))
 		block->idle = JIT_IDLE_RETRY;
 	if ((len + branch < 2 && slot < 0) || (!native_count && !branch))
@@ -860,7 +859,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, JMEM(sh4_icount));
 	entry = sljit_emit_label(C);
 	for (i = 0; i < len; i++) {
-		UINT16 op = block->op[i];
+		UINT16 op = ops[i];
 		UINT32 addr = pc + i * 2;
 		int native = jit_is_alu(op);
 		int move_size = jit_move_size(op);
@@ -891,7 +890,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		}
 	}
 	if (branch)
-		jit_emit_branch(C, block->op[len], pc + len * 2, slot, pc, instruction);
+		jit_emit_branch(C, ops[len], pc + len * 2, slot, pc, instruction);
 	else {
 		jit_emit_position(C, pc + len * 2);
 		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(pc + len * 2));
@@ -922,15 +921,22 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	sljit_free_compiler(C);
 }
 
-static int jit_native_division(const struct jit_block* block)
+/* The operands come from the instructions in RAM: had they changed, the
+   instruction cache invalidation would have flushed the block. */
+static int jit_native_division(const UINT8* source)
 {
-	unsigned low = (block->op[1] >> 8) & 15;
-	unsigned high = (block->op[2] >> 8) & 15;
-	UINT32 divisor = sh4.r[(block->op[2] >> 4) & 15];
-	UINT32 upper = sh4.r[high];
-	UINT32 sign = block->op[0] == 0x0019 ? 0 : upper & 0x80000000U;
+	UINT16 op[3];
+	unsigned low, high;
+	UINT32 divisor, upper, sign;
 	UINT64 dividend;
 	UINT32 quotient, remainder;
+
+	memcpy(op, source, sizeof(op));
+	low = (op[1] >> 8) & 15;
+	high = (op[2] >> 8) & 15;
+	divisor = sh4.r[(op[2] >> 4) & 15];
+	upper = sh4.r[high];
+	sign = op[0] == 0x0019 ? 0 : upper & 0x80000000U;
 
 	/* Keep the original division steps at a timeslice boundary, for
 	   exceptional operands, and when DIV0S would set M. */
@@ -1134,7 +1140,7 @@ static inline int sh4_jit_run(void)
 	jit_recent[recent] = block;
 	if (block->idle) {
 		if (block->idle == JIT_DIVISION)
-			return (sh4.jit_flags & SH4_JIT_NATIVE_DIVISION) && jit_native_division(block);
+			return (sh4.jit_flags & SH4_JIT_NATIVE_DIVISION) && jit_native_division(source);
 		if (block->idle == JIT_IDLE_BRA) {
 			/* BRA to itself plus NOP costs three cycles. Preserve the final
 			   slot and cycle overshoot when the scheduler cuts a loop in half. */
