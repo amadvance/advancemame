@@ -18,6 +18,11 @@
 
 #if SLJIT_MAME_SUPPORTED
 #include "sljitLir.c"
+
+sljit_uw sljit_mame_code_size(void)
+{
+	return sljit_allocated_size;
+}
 #else
 /* ISO C forbids an empty translation unit */
 typedef int sljit_mame_unused;
