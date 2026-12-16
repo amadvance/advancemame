@@ -484,6 +484,11 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 //  printf("sh4_internal_w:  Write %08x (%x), %08x @ %08x\n", 0xfe000000+((offset & 0x3fc0) << 11)+((offset & 0x3f) << 2), offset, data, mem_mask);
 
 	switch (offset) {
+	case CCR :
+		if (data & 0x800) /* ICI: instruction cache invalidation */
+			sh4_jit_invalidate_all();
+		break;
+
 	case MMUCR : // MMU Control
 		if (data & MMUCR_AT) {
 			if (!(old & MMUCR_AT))

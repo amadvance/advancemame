@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:R. Belmont
+// copyright-holders:R. Belmont, Andrea Mazzoleni
 /*****************************************************************************
  *
  *   sh4.c
@@ -30,6 +30,12 @@
  * memory, timer and debugger interfaces. Internal register handlers use
  * the legacy active-low mem_mask convention. The SH-3, big-endian SH-4
  * and device configuration code are omitted.
+ * The SLJIT recompiler in sh4jit.c is not in MAME. It does not check the
+ * code it runs against RAM. It flushes its translations when the software
+ * invalidates the instruction cache writing CCR with ICI, as the NAOMI and
+ * Atomiswave BIOS do before they jump to the game they loaded. Code written
+ * without that invalidation, legal when the instruction cache is off, runs
+ * stale.
  */
 
 #include <math.h>
@@ -245,6 +251,7 @@ static void sh4_handler_ipra_w(UINT32 data, UINT32 mem_mask);
 static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask);
 static UINT32 sh4_internal_r(offs_t offset, UINT32 mem_mask);
 static void sh4_set_irln(int value);
+static void sh4_jit_invalidate_all(void);
 static void execute_set_input(int irqline, int state);
 static UINT32 sh4_getsqremap(UINT32 address);
 static UINT64 sh4_tlb_r(offs_t offset, UINT64 mem_mask);
@@ -393,29 +400,12 @@ static inline UINT8* sh4_ram_address(offs_t address)
 	return NULL;
 }
 
-#if SLJIT_MAME_SUPPORTED
-static const UINT8* jit_source;
-static unsigned jit_source_bytes;
-static int jit_check_code;
-
-static inline void sh4_jit_bus_access(const UINT8* ram)
-{
-	/* Mapped devices can perform DMA. Direct accesses can only modify RAM. */
-	if (jit_source_bytes && (!ram
-		|| (FPTR)ram - ((FPTR)jit_source & ~(FPTR)3) < jit_source_bytes + ((FPTR)jit_source & 3)))
-		jit_check_code = 1;
-}
-#else
-static inline void sh4_jit_bus_access(const UINT8* ram) { }
-#endif
-
 static inline UINT8 RB(offs_t address)
 {
 	address = sh4_bus_address(address);
 	UINT8* ram = sh4_ram_address(BYTE8_XOR_LE(address));
 	if (ram)
 		return *ram;
-	sh4_jit_bus_access(NULL);
 	return program_read_byte_64le(address);
 }
 
@@ -425,7 +415,6 @@ static inline UINT16 RW(offs_t address)
 	UINT8* ram = sh4_ram_address(WORD2_XOR_LE(address & ~1));
 	if (ram)
 		return *(UINT16*)ram;
-	sh4_jit_bus_access(NULL);
 	return program_read_word_64le(address);
 }
 
@@ -435,7 +424,6 @@ static inline UINT32 RL(offs_t address)
 	UINT8* ram = sh4_ram_address(DWORD_XOR_LE(address & ~3));
 	if (ram)
 		return *(UINT32*)ram;
-	sh4_jit_bus_access(NULL);
 	return program_read_dword_64le(address);
 }
 
@@ -443,7 +431,6 @@ static inline void WB(offs_t address, UINT8 data)
 {
 	address = sh4_bus_address(address);
 	UINT8* ram = sh4_ram_address(BYTE8_XOR_LE(address));
-	sh4_jit_bus_access(ram);
 	if (ram)
 		*ram = data;
 	else
@@ -454,7 +441,6 @@ static inline void WW(offs_t address, UINT16 data)
 {
 	address = sh4_bus_address(address);
 	UINT8* ram = sh4_ram_address(WORD2_XOR_LE(address & ~1));
-	sh4_jit_bus_access(ram);
 	if (ram)
 		*(UINT16*)ram = data;
 	else
@@ -465,7 +451,6 @@ static inline void WL(offs_t address, UINT32 data)
 {
 	address = sh4_bus_address(address);
 	UINT8* ram = sh4_ram_address(DWORD_XOR_LE(address & ~3));
-	sh4_jit_bus_access(ram);
 	if (ram)
 		*(UINT32*)ram = data;
 	else
@@ -2414,7 +2399,6 @@ static inline void PREFM(const UINT16 opcode)
 			addr = addr & 0xFFFFFFE0;
 		}
 
-		sh4_jit_bus_access(NULL);
 		for (a = 0; a < 4; a++) {
 			// shouldn't be causing a memory read, should store sq writes in registers.
 			program_write_qword_64le(dest, program_read_qword_64le(addr));

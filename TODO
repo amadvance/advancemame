@@ -89,3 +89,38 @@ check that the picture stays identical (md5 of the snapshots). Measure on the
 Raspberry Pi too, the main target.
 See also mame2003-plus commit 4d5e7f3e17, faster single-thread ST-V video
 (VDP1 clear, VDP2 windows, tiles, sprites, rotation copy).
+
+- Flush the JIT on the instruction cache invalidation instead of a codemap
+The SH-4 JIT no longer checks the code it runs: it flushes when the software
+writes CCR with ICI (mame/cpu/sh4/sh4comn.c), as the NAOMI and Atomiswave BIOS
+do before they jump to the game they loaded. The other JITs check a codemap
+on every store to RAM. The same technique fits only a CPU with a separate
+instruction cache, where the software must invalidate it after it writes code:
+  mips3jit.c    MIPS III, separate I and D caches: CACHE instruction with the
+                instruction cache invalidation operations
+  ppc602jit.c   PowerPC 602, separate I and D caches: icbi (then isync)
+  psxjit.c      R3000A, instruction cache only: no instruction, the cache is
+                isolated with SR IsC/SwC, as the BIOS FlushCache does. Many
+                games do not flush correctly and still work on the hardware,
+                so keep the codemap.
+  sh2jit.c, sh3jit.c: unified cache, code written by the CPU needs no flush,
+                so keep the codemap.
+  adsp2100jit.c, sharcjit.c: Harvard DSPs without cache, the program memory
+                writes are already tracked.
+The software needs no flush when the instruction cache is disabled or the code
+was not cached, and on the hardware that works. A game that loads code that
+way runs stale translations. The SH-4 has the same risk: the NAOMI BIOS writes
+CCR=0 (cache off) at some point.
+First measure the cost of the codemap in the mips3 and ppc602 profiles: if the
+check in the stores costs little, it is not worth the risk. Then check every
+game of the drivers, as done for SH-4 (md5 of the snapshots against a binary
+with the codemap).
+
+- Count the SH-4 JIT flushes in Shikigami no Shiro II (shikgam2) when the
+  NAOMI GD-ROM games are added
+The SH-4 JIT flushes all its translations when the software writes CCR with
+ICI. Flycast notes that this game invalidates the instruction cache often
+(core/hw/sh4/modules/ccn.cpp in resource/flycast): count the flushes, and
+measure their cost in a profile. If they are too many, flush only the pages
+written since the last flush, or write protect the pages with compiled code
+as Flycast does.
