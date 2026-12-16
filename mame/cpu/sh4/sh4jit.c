@@ -1,6 +1,54 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrea Mazzoleni
-/* SLJIT recompiler for the SH7091. */
+/*
+ * SLJIT recompiler for the SH7091.
+ *
+ * Optimizations, in the order they were made (speeds from the mslug6 and
+ * fotns playbacks):
+ * - Native integer ALU (shared with the SH-3 in sh_jit_alu.h), memory moves
+ *   with a direct path to the fast RAM, PC-relative loads and branches. The
+ *   other instructions run in the interpreter through a step helper.
+ * - Signatures run in C: BRA to itself, the Atomiswave poll and retry loops,
+ *   and the 32 step DIV1 division.
+ * - A small table of recent blocks ahead of the 4 way block cache.
+ * - No check of the block code against RAM: the whole cache is flushed when
+ *   the software invalidates the instruction cache with CCR.ICI, as the
+ *   NAOMI and Atomiswave BIOS do after loading the game.
+ * - Block chaining without returning to the dispatcher, then one lookup
+ *   shared by all exits: the lookup repeated at each exit made about 170
+ *   bytes of code per SH-4 instruction.
+ * - Single precision FPU operations, the store queue writes, MOVA, MUL.L,
+ *   DIV0S and SUBC, and the memory moves in the delay slots.
+ * - No opcode copy in the block table, read again from RAM by the native
+ *   division: 96 to 32 bytes per block, about +2%.
+ * - Blocks continuing after the conditional branches, up to 128
+ *   instructions, with the branches inside the block staying there:
+ *   mslug6 147% to 156%.
+ * - No limit to the code memory, also in the SH-2, SH-3 and PSX JITs.
+ * - Exits linked straight to the compiled target. The last block compiled
+ *   with targets missing is compiled again when one of them arrives. An
+ *   evicted block keeps its code, so the links into it stay valid: half the
+ *   lookups, +2% to +4.5%.
+ * - Fast RAM base in a register, no EA store and one range check for each
+ *   access: +4% to +6%.
+ * - Cycles charged once for each sequence instead of after each
+ *   instruction, letting the timeslice overshoot: +5% to +6%.
+ *
+ * Tried and dropped:
+ * - Checking the block code against RAM before running it, removed for the
+ *   flush on CCR.ICI.
+ * - PC-relative loads compiled as immediates: the games write their
+ *   constant pools without CCR.ICI (variables of the Atomiswave library,
+ *   NAOMI boot code), and sprtshot crashed.
+ * - Links with back references, lists or fixed arrays of sources, undone
+ *   by evicting the sources in cascade: the recompilations revived stale
+ *   links, with hundreds of thousands of evictions, slower than no links.
+ * - One preallocated code area of 32 or 64 MB: the retired code wastes it,
+ *   forcing a limit and full flushes. The code is allocated for each block,
+ *   with SLJIT_SINGLE_THREADED.
+ * - The code size limit of 32 MB, which flushed the whole cache during the
+ *   fotns gameplay.
+ */
 
 #if SLJIT_MAME_SUPPORTED
 
