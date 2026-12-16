@@ -25,6 +25,13 @@
  * a block stay in host registers while it runs, and the cycle counter
  * does on all hosts.
  *
+ * The register cache uses only the scratch host registers after R0-R3, 3
+ * on x86-64 and up to 10 on ARM64, which the prologue does not save.
+ * Measured on x86-64 over the whole input recordings, it gains little:
+ * +1.2% on carnevil and +0.6% on sf2049, close to the noise. The same
+ * cache in the SH-4 JIT, with more registers that the prologue saves and
+ * the two-operand SH-4 instructions, cost 3% and was dropped.
+ *
  * Only code in fast RAM (mips3_add_fastram) is translated; writes to
  * fast RAM that touch translated code flush the translation cache.
  * KSEG0/KSEG1 code and data are found in the regions registered at
