@@ -52,6 +52,17 @@ void advance_estimate_init(struct advance_estimate_context* context, double step
 	context->estimate_common_skip = 0;
 	context->estimate_common_full = 0.001 * step;
 	context->estimate_common_sample = 0;
+	context->estimate_async_wait = 0;
+	context->estimate_bitmap_wait = 0;
+}
+
+/**
+ * Merge the time the emulation waited in the last frame, for the information screen.
+ */
+void advance_estimate_wait(struct advance_estimate_context* context, double async_wait, double bitmap_wait)
+{
+	context->estimate_async_wait = estimate_merge(context->estimate_async_wait, async_wait);
+	context->estimate_bitmap_wait = estimate_merge(context->estimate_bitmap_wait, bitmap_wait);
 }
 
 static inline double estimate_skip_merge(struct advance_estimate_context* context, double estimator, double value)

@@ -372,6 +372,12 @@ static void video_info(struct advance_video_context* context, struct advance_est
 	video_info_line(buffer, size, "emu", "%", "%.0f", 100 * estimate_context->estimate_mame_full / step);
 	video_info_line(buffer, size, "blit", "%", "%.0f", 100 * estimate_context->estimate_osd_full / step);
 
+	/* only for the games that wait */
+	if (advance_async_wait_is_used())
+		video_info_line(buffer, size, "wait", "%", "%.0f", 100 * estimate_context->estimate_async_wait / step);
+	if (context->state.game_bitmap_wait_flag)
+		video_info_line(buffer, size, "share", "%", "%.0f", 100 * estimate_context->estimate_bitmap_wait / step);
+
 	if (CONTEXT.sound.state.active_flag && CONTEXT.sound.state.rate) {
 		unsigned buffered = __atomic_load_n(&context->state.latency_buffered, __ATOMIC_SEQ_CST);
 		video_info_line(buffer, size, "audio", "ms", "%u", buffered * 1000 / CONTEXT.sound.state.rate);
@@ -1458,6 +1464,8 @@ int osd2_thread_init(const char* driver_source)
 	context->state.thread_state_ready_flag = 0;
 	context->state.thread_state_game = 0;
 	context->state.thread_state_game_copy = 0;
+	context->state.game_bitmap_wait = 0;
+	context->state.game_bitmap_wait_flag = 0;
 	context->state.thread_state_led = 0;
 	context->state.thread_state_input = 0;
 	context->state.thread_state_sample_count = 0;
@@ -1946,9 +1954,13 @@ void osd2_game_bitmap_wait(void)
 {
 #ifdef USE_SMP
 	double start = advance_timer();
+	double wait;
 
 	advance_video_thread_wait(&CONTEXT.video);
-	advance_estimate_mame_exclude(&CONTEXT.estimate, advance_timer() - start);
+	wait = advance_timer() - start;
+	advance_estimate_mame_exclude(&CONTEXT.estimate, wait);
+	CONTEXT.video.state.game_bitmap_wait += wait;
+	CONTEXT.video.state.game_bitmap_wait_flag = 1;
 #endif
 }
 
@@ -1981,6 +1993,8 @@ int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, const struct
 	 * Keep the current frame's flags as the decision schedules the next frame.
 	 */
 	advance_estimate_frame(&CONTEXT.estimate);
+	advance_estimate_wait(&CONTEXT.estimate, advance_async_wait_take(), context->state.game_bitmap_wait);
+	context->state.game_bitmap_wait = 0;
 	advance_video_thread_wait(context);
 
 	/* update the global info */

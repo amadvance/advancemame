@@ -66,6 +66,8 @@ static struct {
 	adv_bool init_flag; /**< The work thread exists. */
 	adv_bool active_flag; /**< The functions run in the work thread. */
 	adv_bool used_flag; /**< At least one function was queued to the work thread. */
+	adv_bool wait_flag; /**< At least one wait for a function queued to the work thread. */
+	double wait_time; /**< Time waited since the last advance_async_wait_take(). */
 	adv_bool exit_flag; /**< The work thread must exit after the queue. */
 	int omp_threads; /**< OpenMP team size of the work thread. */
 	pthread_t thread_id;
@@ -183,12 +185,49 @@ void osd_async_wait(unsigned id)
 		return;
 
 	pthread_mutex_lock(&ASYNC.mutex);
+	ASYNC.wait_flag = 1;
 	/* the identifiers wrap, so compare the distance */
-	while ((int)(ASYNC.completed - id) < 0)
-		pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
+	if ((int)(ASYNC.completed - id) < 0) {
+		/* read the timer only when blocking, the common case of a completed function stays free */
+		double start = advance_timer();
+		while ((int)(ASYNC.completed - id) < 0)
+			pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
+		ASYNC.wait_time += advance_timer() - start;
+	}
 	pthread_mutex_unlock(&ASYNC.mutex);
 #else
 	(void)id;
+#endif
+}
+
+adv_bool advance_async_wait_is_used(void)
+{
+#ifdef USE_SMP
+	return ASYNC.wait_flag;
+#else
+	return 0;
+#endif
+}
+
+/**
+ * Return and reset the time waited for the work thread.
+ */
+double advance_async_wait_take(void)
+{
+#ifdef USE_SMP
+	double time;
+
+	if (!ASYNC.init_flag)
+		return 0;
+
+	pthread_mutex_lock(&ASYNC.mutex);
+	time = ASYNC.wait_time;
+	ASYNC.wait_time = 0;
+	pthread_mutex_unlock(&ASYNC.mutex);
+
+	return time;
+#else
+	return 0;
 #endif
 }
 
@@ -211,6 +250,8 @@ adv_error advance_async_init(void)
 
 	ASYNC.active_flag = 0;
 	ASYNC.used_flag = 0;
+	ASYNC.wait_flag = 0;
+	ASYNC.wait_time = 0;
 	ASYNC.exit_flag = 0;
 	ASYNC.omp_threads = 1;
 	ASYNC.submitted = 0;
