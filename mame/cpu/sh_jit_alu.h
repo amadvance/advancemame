@@ -13,14 +13,65 @@ static void jit_set_t(struct sljit_compiler* C, sljit_s32 cond)
 }
 
 /**
- * T = a compare of two operands
+ * Compare two operands, setting the flags of the condition
  */
-static void jit_cmp_t(struct sljit_compiler* C, sljit_s32 cond, sljit_s32 a, sljit_sw aw, sljit_s32 b, sljit_sw bw)
+static sljit_s32 jit_cmp(struct sljit_compiler* C, sljit_s32 cond, sljit_s32 a, sljit_sw aw, sljit_s32 b, sljit_sw bw)
 {
 	sljit_s32 setf = (cond == SLJIT_EQUAL) ? SLJIT_SET_Z : SLJIT_SET(cond & ~1);
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, a, aw);
 	sljit_emit_op2u(C, SLJIT_SUB32 | setf, SLJIT_R0, 0, b, bw);
-	jit_set_t(C, cond);
+	return cond;
+}
+
+/**
+ * The compares and tests, which set only T: emit the compare and return the
+ * condition of the flags true when T is set, or -1 for other instructions.
+ * A conditional branch can jump on the flags without reading T from SR.
+ */
+static sljit_s32 jit_emit_compare(struct sljit_compiler* C, UINT16 op)
+{
+	int n = (op >> 8) & 15, m = (op >> 4) & 15;
+	UINT32 i = op & 0xff;
+
+	switch (op >> 12) {
+	case 2 :
+		if ((op & 15) != 8)
+			return -1;
+		/* TST */
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JR(n));
+		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R0, 0, JR(m));
+		return SLJIT_ZERO;
+	case 3 :
+		switch (op & 15) {
+		case 0 : return jit_cmp(C, SLJIT_EQUAL, JR(n), JR(m));
+		case 2 : return jit_cmp(C, SLJIT_GREATER_EQUAL, JR(n), JR(m));
+		case 3 : return jit_cmp(C, SLJIT_SIG_GREATER_EQUAL, JR(n), JR(m));
+		case 6 : return jit_cmp(C, SLJIT_GREATER, JR(n), JR(m));
+		case 7 : return jit_cmp(C, SLJIT_SIG_GREATER, JR(n), JR(m));
+		}
+		return -1;
+	case 4 :
+		switch (op & 0x3f) {
+		case 0x10 : /* DT */
+			sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JR(n), JR(n), SLJIT_IMM, 1);
+			return SLJIT_ZERO;
+		case 0x11 : return jit_cmp(C, SLJIT_SIG_GREATER_EQUAL, JR(n), SLJIT_IMM, 0); /* CMP/PZ */
+		case 0x15 : return jit_cmp(C, SLJIT_SIG_GREATER, JR(n), SLJIT_IMM, 0); /* CMP/PL */
+		}
+		return -1;
+	case 8 :
+		if (((op >> 8) & 15) != 8)
+			return -1;
+		return jit_cmp(C, SLJIT_EQUAL, JR(0), SLJIT_IMM, (sljit_s32)(INT8)i); /* CMP/EQ #imm,R0 */
+	case 12 :
+		if (((op >> 8) & 15) != 8)
+			return -1;
+		/* TST #imm,R0 */
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JR(0));
+		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R0, 0, SLJIT_IMM, i);
+		return SLJIT_ZERO;
+	}
+	return -1;
 }
 
 /**
@@ -106,6 +157,12 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 {
 	int n = (op >> 8) & 15, m = (op >> 4) & 15;
 	UINT32 i = op & 0xff;
+	sljit_s32 cond = jit_emit_compare(C, op);
+
+	if (cond >= 0) {
+		jit_set_t(C, cond);
+		return;
+	}
 
 	switch (op >> 12) {
 	case 0 :
@@ -133,11 +190,6 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 
 	case 2 :
 		switch (op & 15) {
-		case 8 : /* TST */
-			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JR(n));
-			sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R0, 0, JR(m));
-			jit_set_t(C, SLJIT_ZERO);
-			return;
 		case 9 : sljit_emit_op2(C, SLJIT_AND32, JR(n), JR(n), JR(m)); return;
 		case 10 : sljit_emit_op2(C, SLJIT_XOR32, JR(n), JR(n), JR(m)); return;
 		case 11 : sljit_emit_op2(C, SLJIT_OR32, JR(n), JR(n), JR(m)); return;
@@ -172,12 +224,7 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 
 	case 3 :
 		switch (op & 15) {
-		case 0 : jit_cmp_t(C, SLJIT_EQUAL, JR(n), JR(m)); return;
-		case 2 : jit_cmp_t(C, SLJIT_GREATER_EQUAL, JR(n), JR(m)); return;
-		case 3 : jit_cmp_t(C, SLJIT_SIG_GREATER_EQUAL, JR(n), JR(m)); return;
 		case 4 : jit_div1(C, m, n); return;
-		case 6 : jit_cmp_t(C, SLJIT_GREATER, JR(n), JR(m)); return;
-		case 7 : jit_cmp_t(C, SLJIT_SIG_GREATER, JR(n), JR(m)); return;
 		case 8 : sljit_emit_op2(C, SLJIT_SUB32, JR(n), JR(n), JR(m)); return;
 		case 10 : /* SUBC: Rn - Rm - T, T = the borrow of either subtraction */
 			sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, JSRREG, SLJIT_IMM, SR_T);
@@ -250,14 +297,6 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 		case 0x2a : sljit_emit_op1(C, SLJIT_MOV32, JPR, JR(n)); return;
 		case 0x1e : sljit_emit_op1(C, SLJIT_MOV32, JGBR, JR(n)); return; /* LDC Rn,GBR */
 		case 0x2e : sljit_emit_op1(C, SLJIT_MOV32, JVBR, JR(n)); return;
-		case 0x10 : /* DT */
-			sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, SLJIT_R0, 0, JR(n), SLJIT_IMM, 1);
-			sljit_emit_op_flags(C, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_ZERO);
-			sljit_emit_op1(C, SLJIT_MOV32, JR(n), SLJIT_R0, 0);
-			jit_t_from_r1(C);
-			return;
-		case 0x11 : jit_cmp_t(C, SLJIT_SIG_GREATER_EQUAL, JR(n), SLJIT_IMM, 0); return; /* CMP/PZ */
-		case 0x15 : jit_cmp_t(C, SLJIT_SIG_GREATER, JR(n), SLJIT_IMM, 0); return; /* CMP/PL */
 		default : return;
 		}
 
@@ -289,20 +328,12 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 
 	case 7 : sljit_emit_op2(C, SLJIT_ADD32, JR(n), JR(n), SLJIT_IMM, (sljit_s32)(INT8)i); return;
 
-	case 8 :
-		if (((op >> 8) & 15) == 8)
-			jit_cmp_t(C, SLJIT_EQUAL, JR(0), SLJIT_IMM, (sljit_s32)(INT8)i); /* CMP/EQ #imm,R0 */
-		return; /* others: nothing */
+	case 8 : return; /* CMP/EQ #imm,R0 is a compare, the others nothing */
 
 	case 12 :
 		switch ((op >> 8) & 15) {
 		case 7 : /* MOVA */
 			sljit_emit_op1(C, SLJIT_MOV32, JR(0), SLJIT_IMM, (sljit_s32)(((addr + 4) & ~3) + i * 4));
-			return;
-		case 8 : /* TST #imm,R0 */
-			sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JR(0));
-			sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R0, 0, SLJIT_IMM, i);
-			jit_set_t(C, SLJIT_ZERO);
 			return;
 		case 9 : sljit_emit_op2(C, SLJIT_AND32, JR(0), JR(0), SLJIT_IMM, i); return;
 		case 10 : sljit_emit_op2(C, SLJIT_XOR32, JR(0), JR(0), SLJIT_IMM, i); return;
