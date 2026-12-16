@@ -51,7 +51,6 @@
 
 #define JIT_MAX_BLOCK 64 /* instructions */
 #define JIT_MAX_STUBS (JIT_MAX_BLOCK * 4)
-#define JIT_CODE_BUDGET (32 * 1024 * 1024)
 
 struct jit_block {
 	void* code;
@@ -76,7 +75,6 @@ static struct jit_cache jit_blocks;
 typedef sljit_u32 (SLJIT_FUNC* jit_func)(void);
 
 static int jit_enabled;
-static size_t jit_code_bytes;
 static int jit_nomem_logged;
 
 /* set by the helpers: leave the block after this instruction */
@@ -91,7 +89,6 @@ static void jit_flush(void)
 		memset(jit_codemap, 0, JIT_CODEMAP_SIZE);
 	jit_code_present = 0;
 	jit_flush_pending = 0;
-	jit_code_bytes = 0;
 }
 
 static void jit_exit(void)
@@ -824,8 +821,6 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	UINT32 count = 0, maxcount, i, a;
 	int ends = 0;
 
-	if (jit_code_bytes > JIT_CODE_BUDGET)
-		jit_flush();
 	block->pc = pc;
 	block->len = 0;
 	block->valid = 1;
@@ -974,8 +969,6 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	}
 
 	block->code = sljit_generate_code(C, 0, NULL);
-	if (block->code)
-		jit_code_bytes += sljit_get_generated_code_size(C);
 	sljit_free_compiler(C);
 	if (!block->code) {
 		if (!jit_nomem_logged) {

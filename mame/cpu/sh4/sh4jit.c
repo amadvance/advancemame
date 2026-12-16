@@ -6,7 +6,6 @@
 
 #define JIT_MAX_BLOCK 128
 #define JIT_RECENT_SIZE (1 << 10)
-#define JIT_CODE_BUDGET (32 * 1024 * 1024)
 #define JIT_DIV_WORDS (1 + 32 * 2)
 
 enum {
@@ -20,20 +19,16 @@ struct jit_block {
 	void* code;
 	void* entry; /* where a block leaving for this one jumps in, after the prologue; 0 if none */
 	UINT32 pc;
-	UINT32 code_bytes;
 	UINT16 len;
 	UINT8 valid;
 	UINT8 idle;
 };
-
-static size_t jit_code_bytes;
 
 #define JIT_TABLE_SIZE (1 << 16)
 #define JIT_CACHE_WAYS 4
 #define JIT_CACHE_NAME "sh4"
 #define JIT_CACHE_PC_SHIFT 1
 #define JIT_CACHE_XOR_SHIFT 17
-#define JIT_CACHE_ON_CODE_FREE(block) (jit_code_bytes -= (block)->code_bytes)
 #define JIT_CACHE_CHAIN 1
 #include "../jitcache.h"
 
@@ -945,8 +940,6 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		if (!block->idle)
 			block->entry = (void*)sljit_get_label_addr(entry);
 		block->len = len + branch + (slot >= 0);
-		block->code_bytes = sljit_get_generated_code_size(C);
-		jit_code_bytes += block->code_bytes;
 	}
 	sljit_free_compiler(C);
 }
@@ -1162,8 +1155,6 @@ static inline int sh4_jit_run(void)
 	if (!block || block->pc != pc || !block->valid)
 		block = jit_cache_find(&jit_blocks, pc);
 	if (!block) {
-		if (jit_code_bytes > JIT_CODE_BUDGET)
-			jit_cache_clear(&jit_blocks);
 		block = jit_cache_reserve(&jit_blocks, pc);
 		sh4_jit_compile(block, pc, source, (span - offset + 1) / sizeof(UINT16));
 	}
