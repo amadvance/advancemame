@@ -1321,12 +1321,15 @@ static void pvr_wait_render(void)
 
 static WRITE32_HANDLER(softreset_w)
 {
-	pvr_wait_render();
 	COMBINE_DATA(&softreset);
+	/* The TA reset touches only the TA state of this thread: the render of the
+	   previous frame goes on, as games reset the TA every frame while it runs. */
 	if (softreset & 1) {
 		listtype_used = 0;
 	}
 	if (softreset & 2) {
+		/* the core reset frees the buffers the render can be reading */
+		pvr_wait_render();
 		if (start_render_received == 1) {
 			for (int a = 0; a < NUM_BUFFERS; a++)
 				if (grab[a].busy == 1)
