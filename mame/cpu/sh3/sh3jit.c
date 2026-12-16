@@ -177,16 +177,16 @@ static int jit_kind(UINT16 op)
 		switch (op & 15) {
 		case 0 : case 1 : case 2 : case 4 : case 5 : case 6 :
 			return JK_STORE;
-		case 7 : case 12 :
-			return JK_HELPER; /* DIV0S, CMP/STR */
+		case 12 :
+			return JK_HELPER; /* CMP/STR */
 		default :
 			return JK_NATIVE;
 		}
 
 	case 3 :
 		switch (op & 15) {
-		case 4 : case 5 : case 10 : case 11 : case 13 : case 14 : case 15 :
-			return JK_HELPER; /* DIV1, DMULU, SUBC, SUBV, DMULS, ADDC, ADDV */
+		case 4 : case 5 : case 11 : case 13 : case 14 : case 15 :
+			return JK_HELPER; /* DIV1, DMULU, SUBV, DMULS, ADDC, ADDV */
 		default :
 			return JK_NATIVE;
 		}
