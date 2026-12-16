@@ -3,27 +3,41 @@
 /*
  * Optional MIPS3 recompiler built on sljit (included by mips3.c).
  *
- * Straight-line runs of supported instructions (integer ALU, loads and
- * stores), ending at a branch (with its delay slot) or at the first
- * unsupported instruction, are translated into native code. Everything
- * else stays with the interpreter, which also runs whenever fewer cycles
- * are left in the timeslice than a block needs, so the instruction
- * timing is exactly the interpreter's, including the extra cycles of the
- * idle loop hotspots (mips3_add_hotspot).
+ * Runs of up to 64 supported instructions (integer ALU, multiply and
+ * divide, loads and stores, COP1) are translated into native code. A
+ * conditional branch (with its delay slot) stays in the block, which
+ * goes on after it; a jump, or the first unsupported instruction, ends
+ * it. Everything else stays with the interpreter, which also runs
+ * whenever fewer cycles are left in the timeslice than a block needs, so
+ * the instruction timing is exactly the interpreter's, including the
+ * extra cycles of the idle loop hotspots (mips3_add_hotspot). A branch
+ * to an instruction of the same block jumps there in native code if the
+ * timeslice has room for the rest of the block from there, as the
+ * dispatcher would enter a block there.
  *
  * Loads and stores go straight to fast RAM, found through a page table
  * (4 KB pages; the store table leaves out pages near translated code).
  * A plain load anywhere else calls the memory handler the interpreter
- * would, in the same CPU state. Any other access, or a store over
- * translated code, leaves the block just before that instruction
+ * would, in the same CPU state, and so do the reads of regions with
+ * wait states, which the handlers count. Any other access, or a store
+ * over translated code, leaves the block just before that instruction
  * ("side exit") and the interpreter runs it, with its memory handlers,
- * PC and timing exactly as without the recompiler.
+ * PC and timing exactly as without the recompiler. The unaligned loads
+ * and stores (little-endian CPUs only) call helpers on the host pointer;
+ * on 64-bit hosts LDL and LDR are native, and an LDL/LDR pair reading
+ * one doubleword is a single 8-byte load.
+ *
+ * COP1 instructions call the interpreter's code, after checking SR_COP1
+ * when they run (see jit_emit_cop1_guard). A BEQ with the opposite BNE
+ * on the same registers and target in its delay slot, a common idiom,
+ * is an unconditional jump.
  *
  * A block that leaves for an address whose block is translated and fits
- * in the timeslice jumps straight into it ("chaining"); otherwise it
- * returns to the dispatcher. On 64-bit hosts the most used registers of
- * a block stay in host registers while it runs, and the cycle counter
- * does on all hosts.
+ * in the timeslice jumps straight into it ("chaining"), through one
+ * lookup shared by all the exits; otherwise it returns to the
+ * dispatcher. The cycle counter stays in a host register across chained
+ * blocks, and on 64-bit hosts the most used registers of a block stay in
+ * host registers while it runs.
  *
  * The register cache uses only the scratch host registers after R0-R3, 3
  * on x86-64 and up to 10 on ARM64, which the prologue does not save.
@@ -37,7 +51,10 @@
  * KSEG0/KSEG1 code and data are found in the regions registered at
  * those virtual addresses; code and data in the TLB mapped segments
  * (kuseg, KSEG2, KSEG3) through the TLB, in the regions registered at
- * the physical addresses the interpreter's memory handlers see.
+ * the physical addresses the interpreter's memory handlers see. On the
+ * VR5500 a block with memory instructions leaves before the first one
+ * while a data cache line allocated by Create Dirty Exclusive exists,
+ * checked where the block is entered (see jit_compile).
  *
  * On 32-bit hosts each 64-bit MIPS register is handled as two 32-bit
  * halves (low word first, as the little-endian host stores it); the few
