@@ -54,17 +54,20 @@ Common `simulate_event` identifiers: `coin1`, `coin2`, `start1`, `start2`, `p1_b
   // license:<license-id>
   // copyright-holders:<Author 1>, <Author 2>, ...
   ```
+- **Differences from MAME**: Whenever a file under `mame/` or `mess/` is changed so that it differs from MAME (backports, fixes, optimizations, removed or added features), add or update its `Differences from MAME:` section, a separate comment immediately after the top comment (e.g. `mame/cpu/sharc/sharc.c`). Describe the actual differences and why they exist, not the history of the changes.
 - **File Search Scope**: Search for files only in `/extra/advmame`, `/extra/mame` and the current directory. Never search the whole filesystem (e.g. `find /`). In the current directory, always prefer `git grep` over `grep`.
 - **Temporary Files**: Create temporary files and directories under `/tmp/advancemame/`.
 
-### 3.1 Development for the advance/ directory
+### 3.1 Development for the advance/, mame/ and mess/ directories
 
 - **Language**: C99 (not C11/C++).
-- **Format**: Enforce via `uncrustify -c uncrustify.cfg --no-backup *.c *.h`.
-- **Naming**: snake_case for functions, UPPER_CASE for macros/constants.
+- **Format**: Enforce via `uncrustify -c uncrustify.cfg --no-backup <files>` on the modified files.
 - **Indentation**: Tabs, no alignment.
 - **Comments**: Use `/** ... */` for multiline top comments preceding declarations and `/* ... */` for multiline comments within code. Use `/* first letter lowercase */` for single-line inline notes.
+- **No `//` Comments**: Use `//` only for the license and copyright-holders header lines.
+- **No Separator Comments**: Do not add separator or banner comments such as `/***********/` or `/*-----------*/`.
 - **Critical Comments**: Always add a comment at non-obvious critical points, especially around data-integrity invariants, crash recovery, fallback behavior, concurrency, and fatal versus best-effort error handling. Explain why the logic is required, not merely what the code does.
-- **Preferences**: Use 0 instead of NULL and '\0'. Use prefix ++variable and --variable instead of postfix where equivalent.
 - **Safety Checks**: Avoid adding safety checks for conditions that never happen.
 - **Type Casts**: Avoid type casts unless strictly necessary for compilation with -Werror and unavoidable by other means.
+- **Naming**: snake_case for functions, UPPER_CASE for macros/constants.
+- **Preferences**: Use 0 instead of NULL and '\0'. Use prefix ++variable and --variable instead of postfix where equivalent.
