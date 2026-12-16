@@ -65,6 +65,9 @@
    another thread, or concurrent allocations corrupt the allocator. */
 #define SLJIT_SINGLE_THREADED	1
 #include "sljitLir.h"
+
+/* bytes of executable memory allocated by all the recompilers */
+sljit_uw sljit_mame_code_size(void);
 #endif
 
 #endif /* SLJIT_MAME_H */

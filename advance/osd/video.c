@@ -35,6 +35,7 @@
 #include "script.h"
 
 #include "advance.h"
+#include "sljit_mame.h"
 
 #ifdef USE_SMP
 #include <pthread.h>
@@ -359,6 +360,12 @@ static void video_info(struct advance_video_context* context, struct advance_est
 	/* slowdown of the emulated CPU, it changes with misc_slowdown auto */
 	if (mame_ui_slowdown_supported())
 		video_info_line(buffer, size, "slowdown", "", "%s", mame_ui_slowdown_get() ? "acc" : "fast");
+
+#if SLJIT_MAME_SUPPORTED
+	/* only once a recompiler has generated code */
+	if (sljit_mame_code_size())
+		video_info_line(buffer, size, "jit", "MB", "%.0f", sljit_mame_code_size() / (1024.0 * 1024.0));
+#endif
 
 #if defined(USE_SMP) && defined(_OPENMP)
 	video_info_line(buffer, size, "omp", "", "%d/%d", context->state.thread_emu_omp_threads, context->state.thread_video_omp_threads);
