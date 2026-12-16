@@ -50,6 +50,11 @@
  *   with SLJIT_SINGLE_THREADED.
  * - The code size limit of 32 MB, which flushed the whole cache during the
  *   fotns gameplay.
+ * - The SH-4 registers most used in each block kept in host registers (7 on
+ *   x86-64, 6 on ARM32, 16 on ARM64): loaded at the entry, written back if
+ *   changed before an exit or a helper. It removed about half the accesses
+ *   to sh4.r, but the loads and writebacks at each block entry and exit cost
+ *   as much: -3% on x86-64, +0.5% to +1% on the Raspberry Pi 4 (ARM32).
  */
 
 #if SLJIT_MAME_SUPPORTED
