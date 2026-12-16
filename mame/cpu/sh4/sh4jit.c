@@ -62,10 +62,14 @@ static UINT8* jit_sq_ram; /* the 64 bytes of the store queues, mirrored up to 0x
 #define SR_Q Q
 #include "../sh_jit_alu.h"
 
+static void jit_build_chain(void);
+
 static void sh4_jit_init(void)
 {
-	if (options.jit && !jit_blocks.table)
+	if (options.jit && !jit_blocks.table) {
 		jit_cache_init(&jit_blocks);
+		jit_build_chain();
+	}
 }
 
 static void sh4_jit_prepare(void)
@@ -222,14 +226,29 @@ static void jit_emit_return(struct sljit_compiler* C)
 	sljit_emit_return_void(C);
 }
 
+/* All blocks and the shared lookup have this frame: a chained jump enters after it. */
+static void jit_emit_enter(struct sljit_compiler* C)
+{
+	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3 | SLJIT_ENTER_FLOAT(1), 2, 0);
+}
+
+static void jit_build_chain(void)
+{
+	struct sljit_compiler* C = sljit_create_compiler(NULL);
+
+	jit_emit_enter(C);
+	jit_cache_build_chain(&jit_blocks, C, JICOUNT, jit_emit_return);
+	sljit_free_compiler(C);
+}
+
 /* Jump into the block compiled at the new PC, with the cycles still in
-   JICOUNT, when the block fits in them; otherwise fall through to return.
+   JICOUNT, when the block fits in them; otherwise return. The block ends here.
    Use it only with no delay slot pending. An interrupt cannot be waiting:
    native code does not change the SR mask, and the helper stops the block
    when an instruction it runs raises one. */
 static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
 {
-	jit_cache_emit_chain(&jit_blocks, C, src, srcw, JICOUNT);
+	jit_cache_emit_chain_jump(&jit_blocks, C, src, srcw);
 }
 
 static struct sljit_jump* jit_emit_step(struct sljit_compiler* C, UINT16 op, UINT32 addr, sljit_sw func)
@@ -671,6 +690,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	int disp = conditional ? (INT8)op : (INT32)((UINT32)(op & 0xfff) << 20) >> 20;
 	UINT32 target = addr + 4 + disp * 2;
 	struct sljit_jump* fall_through = NULL, * leave = NULL, * slot_stopped = NULL;
+	int chained = 0;
 
 	if (conditional) {
 		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, JSRREG, SLJIT_IMM, T);
@@ -716,12 +736,14 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		struct sljit_jump* loop = sljit_emit_cmp(C, SLJIT_SIG_GREATER | SLJIT_32,
 				JICOUNT, SLJIT_IMM, 0);
 		sljit_set_label(loop, instruction[(target - start) / 2]);
-	} else if (direct && (!delayed || slot >= 0))
+	} else if (direct && (!delayed || slot >= 0)) {
 		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)target);
-	else if (!delayed || slot >= 0) {
+		chained = 1;
+	} else if (!delayed || slot >= 0) {
 		/* the slot can have used R0, which held the target */
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JMEM(pc));
 		jit_emit_chain(C, SLJIT_R0, 0);
+		chained = 1;
 	}
 	if (leave) {
 		/* also after the slot helper, which reloaded the cycles it left */
@@ -730,14 +752,14 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		if (slot_stopped)
 			sljit_set_label(slot_stopped, exit);
 	}
-	jit_emit_return(C);
+	if (!chained || leave)
+		jit_emit_return(C);
 
 	if (conditional) {
 		sljit_set_label(fall_through, sljit_emit_label(C));
 		jit_emit_position(C, addr + 2);
 		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
 		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(addr + 2));
-		jit_emit_return(C);
 	}
 }
 
@@ -833,8 +855,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	C = sljit_create_compiler(NULL);
 	if (!C)
 		return;
-	/* All blocks share this prologue: a chained jump enters after it. */
-	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3 | SLJIT_ENTER_FLOAT(1), 2, 0);
+	jit_emit_enter(C);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & sh4);
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, JMEM(sh4_icount));
 	entry = sljit_emit_label(C);
@@ -874,7 +895,6 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	else {
 		jit_emit_position(C, pc + len * 2);
 		jit_emit_chain(C, SLJIT_IMM, (sljit_s32)(pc + len * 2));
-		jit_emit_return(C);
 	}
 	for (i = 0; i < len; i++) {
 		if (exhausted[i]) {

@@ -189,6 +189,8 @@ static void jit_exit(void)
 	jit_enabled = 0;
 }
 
+static void jit_build_chain(void);
+
 static void jit_init(void)
 {
 	jit_cache_init(&jit_blocks);
@@ -201,6 +203,7 @@ static void jit_init(void)
 		jit_enabled = 0;
 		return;
 	}
+	jit_build_chain();
 	jit_code_present = 0;
 }
 
@@ -901,17 +904,44 @@ static int jit_target_index(struct jit_ctx* ctx, UINT32 target)
  * of returning to the dispatcher (jit_run), which would do the same:
  * no load is pending and the mode is unchanged on the way out of a
  * block, so it would look the block up, check that its cycles fit and
- * run it. All blocks share one stack frame (same sljit_emit_enter), so
- * the jump lands after the prologue and the block's own return goes
- * back to the dispatcher. The check reads the block table when it runs:
- * blocks compiled, replaced or flushed later are seen, and a block that
- * is not there or does not fit is simply a return to the dispatcher.
+ * run it. All blocks and the shared lookup have one stack frame
+ * (jit_emit_enter), so the jump lands after the prologue. The lookup
+ * reads the block table when it runs: blocks compiled, replaced or
+ * flushed later are seen, and a block that is not there or does not fit
+ * is a return to the dispatcher from the lookup. The block ends here.
  */
 static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
 {
-#ifndef PSXJIT_VERIFY
-	jit_cache_emit_chain(&jit_blocks, C, src, srcw, SLJIT_MEM0(), (sljit_sw) & mips_ICount);
+	jit_cache_emit_chain_jump(&jit_blocks, C, src, srcw);
+}
+
+/**
+ * All blocks and the shared chain lookup have this frame: a chained jump enters after it
+ */
+static void jit_emit_enter(struct sljit_compiler* C)
+{
+#ifdef PSXJIT_VERIFY
+	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 4, 0);
+#else
+	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 3, 0);
 #endif
+}
+
+/**
+ * Return the address in R0, where the shared chain lookup leaves when it misses
+ */
+static void jit_emit_chain_return(struct sljit_compiler* C)
+{
+	sljit_emit_return(C, SLJIT_MOV32, SLJIT_R0, 0);
+}
+
+static void jit_build_chain(void)
+{
+	struct sljit_compiler* C = sljit_create_compiler(NULL);
+
+	jit_emit_enter(C);
+	jit_cache_build_chain(&jit_blocks, C, SLJIT_MEM0(), (sljit_sw) & mips_ICount, jit_emit_chain_return);
+	sljit_free_compiler(C);
 }
 
 /*
@@ -960,9 +990,12 @@ static void jit_emit_leave(struct jit_ctx* ctx, UINT32 index, sljit_s32 src, slj
 			}
 		}
 	}
+#ifndef PSXJIT_VERIFY
 	if (branch != JIT_LEAVE_OUT) {
 		jit_emit_chain(C, src, srcw);
+		return;
 	}
+#endif
 	sljit_emit_return(C, SLJIT_MOV32, src, srcw);
 }
 
@@ -1329,11 +1362,7 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	ctx.nexits = 0;
 	ctx.overflow = 0;
 	ctx.npending = 0;
-#ifdef PSXJIT_VERIFY
-	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 4, 0);
-#else
-	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 3, 0);
-#endif
+	jit_emit_enter(C);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & mipscpu);
 	entry = sljit_emit_label(C);
 

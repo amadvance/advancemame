@@ -148,14 +148,37 @@ static void ppc602_jit_print_stats(int cpu)
 #define PPC602_JIT_COUNT(field) ((void)0)
 #endif
 
+/* All blocks and the shared chain lookup have this frame: a chained jump enters after it. */
+static void ppc602_jit_emit_enter(struct sljit_compiler* c)
+{
+	sljit_emit_enter(c, 0, SLJIT_ARGS2(32, P, 32), 3, 2, 0);
+}
+
+/* The shared chain lookup returns the budget left when it misses, as a block does. */
+static void ppc602_jit_emit_chain_return(struct sljit_compiler* c)
+{
+	sljit_emit_return(c, SLJIT_MOV32, PPC602_JIT_BUDGET);
+}
+
+static void ppc602_jit_build_chain(struct jit_cache* cache)
+{
+	struct sljit_compiler* c = sljit_create_compiler(NULL);
+
+	ppc602_jit_emit_enter(c);
+	jit_cache_build_chain(cache, c, PPC602_JIT_BUDGET, ppc602_jit_emit_chain_return);
+	sljit_free_compiler(c);
+}
+
 static struct jit_cache* ppc602_jit_cache_for_cpu(int cpu)
 {
 	struct jit_cache* cache = &ppc602_jit_caches[cpu];
 
 	if (!cache->table) {
 		jit_cache_init(cache);
-		if (cache->table)
+		if (cache->table) {
+			ppc602_jit_build_chain(cache);
 			++ppc602_jit_users;
+		}
 #if JIT_CACHE_STATS
 		memset(&ppc602_jit_stats[cpu], 0, sizeof(ppc602_jit_stats[cpu]));
 #endif
@@ -657,8 +680,9 @@ static void ppc602_jit_emit_transfer(struct ppc602_jit_context* ctx, unsigned fr
 	if (!pc_published)
 		ppc602_jit_emit_pc(c, pc, target);
 	if (!within_budget)
-		jit_cache_emit_chain(ctx->cache, c, PPC602_JIT_IMMEDIATE(target), PPC602_JIT_BUDGET);
-	sljit_emit_return(c, SLJIT_MOV32, PPC602_JIT_BUDGET);
+		jit_cache_emit_chain_jump(ctx->cache, c, PPC602_JIT_IMMEDIATE(target));
+	else
+		sljit_emit_return(c, SLJIT_MOV32, PPC602_JIT_BUDGET);
 	if (within_budget) {
 		if (fallthrough)
 			sljit_set_label(within_budget, sljit_emit_label(c));
@@ -753,7 +777,7 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 	ctx.stats = stats;
 	ctx.readonly = region->readonly;
 #endif
-	sljit_emit_enter(c, 0, SLJIT_ARGS2(32, P, 32), 3, 2, 0);
+	ppc602_jit_emit_enter(c);
 	entry = sljit_emit_label(c);
 	/* The shared lookup checks PC and cycles. A target may have been cached in another mode. */
 	sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, PPC602_JIT_STATE(msr), SLJIT_IMM, PPC602_JIT_MODE);

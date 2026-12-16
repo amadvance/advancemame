@@ -282,6 +282,8 @@ static void jit_exit_all(void)
 	jit_enabled = 0;
 }
 
+static void jit_build_chain(void);
+
 void sh2_jit_set(int enable)
 {
 	if (!options.jit)
@@ -300,6 +302,7 @@ void sh2_jit_set(int enable)
 			jit_codepage = NULL;
 			return;
 		}
+		jit_build_chain();
 		jit_enabled = 1;
 		sh2_jit_code_present = 0;
 		/* a loaded state rewrites RAM behind our back */
@@ -1476,13 +1479,37 @@ static int jit_touches_pr(UINT16 op)
 }
 
 /**
+ * All blocks and the shared chain lookup have this frame: a chained jump enters after it
+ */
+static void jit_emit_enter(struct sljit_compiler* C)
+{
+	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 3, 0);
+}
+
+/**
+ * Return the address in R0, where the shared chain lookup leaves when it misses
+ */
+static void jit_emit_chain_return(struct sljit_compiler* C)
+{
+	sljit_emit_return(C, SLJIT_MOV32, SLJIT_R0, 0);
+}
+
+static void jit_build_chain(void)
+{
+	struct sljit_compiler* C = sljit_create_compiler(NULL);
+
+	jit_emit_enter(C);
+	jit_cache_build_chain(&jit_blocks, C, SLJIT_MEM0(), (sljit_sw) & sh2_icount, jit_emit_chain_return);
+	sljit_free_compiler(C);
+}
+
+/**
  * Leave the block for the address in src/srcw after taking 'cycles'
  */
 static void jit_emit_leave(struct sljit_compiler* C, UINT32 cycles, sljit_s32 src, sljit_sw srcw)
 {
 	jit_emit_sub_cycles(C, cycles);
-	jit_cache_emit_chain(&jit_blocks, C, src, srcw, SLJIT_MEM0(), (sljit_sw) & sh2_icount);
-	sljit_emit_return(C, SLJIT_MOV32, src, srcw);
+	jit_cache_emit_chain_jump(&jit_blocks, C, src, srcw);
 }
 
 /**
@@ -1971,11 +1998,7 @@ static void jit_compile(struct jit_block* block, UINT32 pc)
 	ctx.count = count;
 	ctx.nexits = 0;
 	ctx.overflow = 0;
-#ifdef SH2JIT_VERIFY
-	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 3, 0);
-#else
-	sljit_emit_enter(C, 0, SLJIT_ARGS0(32), 4, 3, 0);
-#endif
+	jit_emit_enter(C);
 	/* the active SH-2's state (its context buffer, see sh2p) */
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_MEM0(), (sljit_sw) & sh2p);
 	entry = sljit_emit_label(C);
