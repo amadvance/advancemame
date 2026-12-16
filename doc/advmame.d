@@ -344,6 +344,16 @@ Features
 			processing, as a percentage of the time available
 			for a frame. It doesn't include the time to present
 			the image on the screen and the synchronization waits.
+		wait - The time the emulation waits for the functions
+			it runs in the asynchronous work thread, as a
+			percentage of the time available for a frame. It's
+			included in `emu`. Only for the games that wait.
+		share - The time the emulation waits for the video
+			thread to finish with the previous frame, before
+			drawing the next one in the same image, as a
+			percentage of the time available for a frame. It's
+			not included in `emu`. Only for the games that
+			share the image with the video thread.
 		audio - The duration in milliseconds of the audio waiting
 			in the buffer to be played. It's measured when a frame
 			is completed, before adding its audio. It's usually

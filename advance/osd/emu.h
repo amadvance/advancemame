@@ -494,6 +494,8 @@ struct advance_estimate_context {
 	double estimate_common_full;
 	double estimate_common_skip;
 	double estimate_frame; /**< Estimate time for a MAME+OSD frame */
+	double estimate_async_wait; /**< Estimate time the emulation waits for the work thread in a frame */
+	double estimate_bitmap_wait; /**< Estimate time the emulation waits for the video thread to release the game bitmap */
 	adv_bool estimate_mame_flag; /**< If last time at point 1 is set */
 	adv_bool estimate_frame_flag; /**< If last time at point 3 is set */
 	unsigned estimate_skip_age; /**< Full frames since the last skip, saturated at ESTIMATE_SKIP_MAX_AGE. */
@@ -516,6 +518,7 @@ void advance_estimate_osd_begin(struct advance_estimate_context* context);
 void advance_estimate_osd_end(struct advance_estimate_context* context, adv_bool skip_flag);
 void advance_estimate_frame(struct advance_estimate_context* context);
 void advance_estimate_mame_exclude(struct advance_estimate_context* context, double time);
+void advance_estimate_wait(struct advance_estimate_context* context, double async_wait, double bitmap_wait);
 void advance_estimate_common_begin(struct advance_estimate_context* context);
 void advance_estimate_common_end(struct advance_estimate_context* context, adv_bool skip_flag);
 
@@ -869,6 +872,8 @@ struct advance_video_state_context {
 	struct osd_bitmap* thread_state_game; /**< Thread game bitmap to draw, the copy or the shared one. */
 	struct osd_bitmap* thread_state_game_copy; /**< Copy of the game bitmap, owned by the thread state. */
 	struct osd_bitmap thread_state_game_shared; /**< Game bitmap of the emulation, read without a copy. */
+	double game_bitmap_wait; /**< Time waited for the game bitmap in the current frame. */
+	adv_bool game_bitmap_wait_flag; /**< If the emulation waits for the game bitmap. */
 	short* thread_state_sample_buffer; /**< Thread game sound to play. */
 	unsigned thread_state_sample_count;
 	unsigned thread_state_sample_recount;
@@ -1023,6 +1028,8 @@ adv_error advance_async_init(void);
 void advance_async_done(void);
 void advance_async_configure(adv_bool active, int omp_threads);
 adv_bool advance_async_is_used(void);
+adv_bool advance_async_wait_is_used(void);
+double advance_async_wait_take(void);
 void advance_video_reconfigure(struct advance_video_context* context, struct advance_video_config_context* config);
 
 #define VIDEO_VSYNC_DEADLINE 0.94
