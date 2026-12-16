@@ -45,6 +45,7 @@ static struct jit_block* jit_recent[JIT_RECENT_SIZE];
 static UINT32 jit_ram_start, jit_ram_end, jit_ram_mirror;
 static int jit_retry_attempted;
 static int jit_flush_pending; /* flush once the running block has returned */
+static UINT8* jit_sq_ram; /* the 64 bytes of the store queues, mirrored up to 0xe3ffffff */
 
 #define JMEM(field) SLJIT_MEM1(SLJIT_S0), (sljit_sw)offsetof(struct sh4_state, field)
 #define JREG_OFFSET(n) ((sljit_sw)(offsetof(struct sh4_state, r) + (n) * sizeof(UINT32)))
@@ -70,6 +71,8 @@ static void sh4_jit_init(void)
 static void sh4_jit_prepare(void)
 {
 	jit_retry_attempted = 0;
+	if (!jit_sq_ram)
+		jit_sq_ram = memory_get_write_ptr(cpu_getactivecpu(), ADDRESS_SPACE_PROGRAM, 0xe0000000);
 	/* A cached block refers to offsets in the current fast RAM layout. */
 	if (jit_ram_start != sh4.fastram_start || jit_ram_end != sh4.fastram_end || jit_ram_mirror != sh4.fastram_mirror) {
 		jit_ram_start = sh4.fastram_start;
@@ -84,6 +87,7 @@ static void sh4_jit_exit(void)
 	memset(jit_recent, 0, sizeof(jit_recent));
 	jit_cache_clear(&jit_blocks);
 	jit_cache_exit(&jit_blocks);
+	jit_sq_ram = 0;
 }
 
 /* Control transfers terminate a block, with their delay slot when supported. */
@@ -261,9 +265,11 @@ struct jit_ram_move {
 	int store;
 	int update;
 	int update_ea;
+	struct sljit_jump* queue; /* taken for an address of the store queues or above */
+	struct sljit_label* access; /* where the store queue path joins the RAM access */
 };
 
-static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram_move* move,
+static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move* move,
 	struct sljit_jump** fallback)
 {
 	int size = move->size;
@@ -275,7 +281,7 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram
 	else
 		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), move->base, SLJIT_IMM, move->disp);
 
-	fallback[count++] = sljit_emit_cmp(C, SLJIT_GREATER_EQUAL | SLJIT_32,
+	move->queue = sljit_emit_cmp(C, SLJIT_GREATER_EQUAL | SLJIT_32,
 			SLJIT_R0, 0, SLJIT_IMM, (sljit_s32)0xe0000000U);
 	sljit_emit_op2(C, SLJIT_AND32, SLJIT_R1, 0, SLJIT_R0, 0,
 		SLJIT_IMM, AM & ~sh4.fastram_mirror & ~(alignment - 1));
@@ -290,6 +296,7 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R2, 0, JMEM(fastram));
 	if (size == 8)
 		sljit_emit_op2(C, SLJIT_ADD, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_R1, 0);
+	move->access = sljit_emit_label(C);
 	if (move->store) {
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_S0), move->reg);
 		if (size == 8) {
@@ -314,15 +321,43 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram
 	return count;
 }
 
+/* Out of the RAM path, as its address check jumps here with the address in R0.
+   The store queues are RAM in the internal map: a store there writes
+   them directly, as the vertex lists sent to the tile accelerator do. */
+static unsigned jit_emit_queue_move(struct sljit_compiler* C, const struct jit_ram_move* move,
+	struct sljit_jump** fallback)
+{
+	unsigned count = 0;
+
+	sljit_set_label(move->queue, sljit_emit_label(C));
+	if (!move->store) {
+		fallback[count++] = sljit_emit_jump(C, SLJIT_JUMP);
+		return count;
+	}
+	fallback[count++] = sljit_emit_cmp(C, SLJIT_GREATER_EQUAL | SLJIT_32,
+			SLJIT_R0, 0, SLJIT_IMM, (sljit_s32)0xe4000000U);
+	if (move->update_ea)
+		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_R0, 0);
+	/* a full width AND clears the bits above 32 left undefined by the 32 bit ADD */
+	sljit_emit_op2(C, SLJIT_AND, SLJIT_R1, 0, SLJIT_R0, 0,
+		SLJIT_IMM, 0x3f & ~(move->size == 8 ? 7 : MIN(move->size, 4) - 1));
+	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R2, 0, SLJIT_IMM, (sljit_sw)jit_sq_ram);
+	if (move->size == 8)
+		sljit_emit_op2(C, SLJIT_ADD, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_R1, 0);
+	sljit_set_label(sljit_emit_jump(C, SLJIT_JUMP), move->access);
+	return count;
+}
+
 static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int size,
 	struct sljit_jump** exhausted, struct sljit_jump** stopped)
 {
 	unsigned group = op >> 12, low = op & 15;
 	int n = (op >> 8) & 15, m = (op >> 4) & 15;
-	struct jit_ram_move move;
+	struct jit_ram_move move, pair;
 	struct sljit_jump* fallback[5], * done;
 	struct sljit_label* slow;
 	unsigned count = 0;
+	int pairs_used = 0;
 
 	if (group == 15) {
 		int fr;
@@ -346,12 +381,14 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 		scalar_done = sljit_emit_jump(C, SLJIT_JUMP);
 
 		sljit_set_label(pairs, sljit_emit_label(C));
-		move.size = 8;
-		move.disp *= 2;
-		move.update *= 2;
-		move.reg = ((fr & 1) ? offsetof(struct sh4_state, xf) : offsetof(struct sh4_state, fr))
+		pair = move;
+		pair.size = 8;
+		pair.disp *= 2;
+		pair.update *= 2;
+		pair.reg = ((fr & 1) ? offsetof(struct sh4_state, xf) : offsetof(struct sh4_state, fr))
 			+ (fr & 14) * sizeof(UINT32);
-		count += jit_emit_ram_move(C, &move, fallback + count);
+		count += jit_emit_ram_move(C, &pair, fallback + count);
+		pairs_used = 1;
 		sljit_set_label(scalar_done, sljit_emit_label(C));
 	} else {
 		unsigned sub = (op >> 8) & 15;
@@ -400,6 +437,9 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 	sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
 	*exhausted = sljit_emit_jump(C, SLJIT_ZERO);
 	done = sljit_emit_jump(C, SLJIT_JUMP);
+	count += jit_emit_queue_move(C, &move, fallback + count);
+	if (pairs_used)
+		count += jit_emit_queue_move(C, &pair, fallback + count);
 	slow = sljit_emit_label(C);
 	for (unsigned i = 0; i < count; i++)
 		sljit_set_label(fallback[i], slow);
