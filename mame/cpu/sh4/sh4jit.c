@@ -179,6 +179,19 @@ static sljit_u32 SLJIT_FUNC sh4_jit_step(sljit_u32 op, sljit_u32 pc)
 	return sh4.sh4_icount <= 0 || sh4.pc != pc + 2 || sh4.delay;
 }
 
+/* Run a delay slot as the interpreter does after its branch: PC stays at the
+   branch target. An interrupt taken after the slot moves PC and stops the block. */
+static sljit_u32 SLJIT_FUNC sh4_jit_slot_step(sljit_u32 op, sljit_u32 pc)
+{
+	UINT32 target = sh4.pc;
+
+	sh4.ppc = pc;
+	sh4.delay = 0;
+	sh4_execute_opcode((UINT16)op);
+
+	return sh4.sh4_icount <= 0 || sh4.pc != target || sh4.delay;
+}
+
 static int jit_emit_literal(struct sljit_compiler* C, UINT16 op, UINT32 pc)
 {
 	int size = (op >> 12) == 9 ? 2 : 4;
@@ -219,15 +232,20 @@ static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw src
 	jit_cache_emit_chain(&jit_blocks, C, src, srcw, JICOUNT);
 }
 
-static struct sljit_jump* jit_emit_helper(struct sljit_compiler* C, UINT16 op, UINT32 addr)
+static struct sljit_jump* jit_emit_step(struct sljit_compiler* C, UINT16 op, UINT32 addr, sljit_sw func)
 {
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, op);
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_IMM, (sljit_s32)addr);
 	/* C memory handlers can inspect or shorten the CPU timeslice. */
 	sljit_emit_op1(C, SLJIT_MOV32, JMEM(sh4_icount), JICOUNT);
-	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS2(32, 32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(sh4_jit_step));
+	sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS2(32, 32, 32), SLJIT_IMM, func);
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, JMEM(sh4_icount));
 	return sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
+}
+
+static struct sljit_jump* jit_emit_helper(struct sljit_compiler* C, UINT16 op, UINT32 addr)
+{
+	return jit_emit_step(C, op, addr, SLJIT_FUNC_ADDR(sh4_jit_step));
 }
 
 static int jit_move_size(UINT16 op)
@@ -360,7 +378,9 @@ static unsigned jit_emit_queue_move(struct sljit_compiler* C, const struct jit_r
 	return count;
 }
 
-static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int size,
+/* With slot set, the move is the delay slot at addr of the branch just emitted:
+   it completes the branch instead of checking the cycles left. */
+static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int size, int slot,
 	struct sljit_jump** exhausted, struct sljit_jump** stopped)
 {
 	unsigned group = op >> 12, low = op & 15;
@@ -446,8 +466,14 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 		count = jit_emit_ram_move(C, &move, fallback);
 	}
 
-	sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
-	*exhausted = sljit_emit_jump(C, SLJIT_ZERO);
+	if (slot) {
+		sljit_emit_op1(C, SLJIT_MOV32, JMEM(delay), SLJIT_IMM, 0);
+		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ppc), SLJIT_IMM, (sljit_s32)addr);
+		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+	} else {
+		sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+		*exhausted = sljit_emit_jump(C, SLJIT_ZERO);
+	}
 	done = sljit_emit_jump(C, SLJIT_JUMP);
 	count += jit_emit_queue_move(C, &move, fallback + count);
 	if (pairs_used)
@@ -455,7 +481,7 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 	slow = sljit_emit_label(C);
 	for (unsigned i = 0; i < count; i++)
 		sljit_set_label(fallback[i], slow);
-	*stopped = jit_emit_helper(C, op, addr);
+	*stopped = slot ? jit_emit_step(C, op, addr, SLJIT_FUNC_ADDR(sh4_jit_slot_step)) : jit_emit_helper(C, op, addr);
 	sljit_set_label(done, sljit_emit_label(C));
 }
 
@@ -644,7 +670,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	int cycles = !delayed ? 3 : group == 4 && low == 0x2b ? 1 : 2;
 	int disp = conditional ? (INT8)op : (INT32)((UINT32)(op & 0xfff) << 20) >> 20;
 	UINT32 target = addr + 4 + disp * 2;
-	struct sljit_jump* fall_through = NULL, * leave = NULL;
+	struct sljit_jump* fall_through = NULL, * leave = NULL, * slot_stopped = NULL;
 
 	if (conditional) {
 		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, JSRREG, SLJIT_IMM, T);
@@ -675,10 +701,15 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	if (slot >= 0) {
 		/* leaving with the slot pending, for the interpreter */
 		leave = sljit_emit_cmp(C, SLJIT_SIG_LESS_EQUAL | SLJIT_32, JICOUNT, SLJIT_IMM, 0);
-		jit_emit_alu(C, slot, addr + 2);
-		sljit_emit_op1(C, SLJIT_MOV32, JMEM(delay), SLJIT_IMM, 0);
-		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ppc), SLJIT_IMM, (sljit_s32)(addr + 2));
-		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, jit_alu_cycles(slot));
+		if (jit_move_size(slot)) {
+			struct sljit_jump* unused;
+			jit_emit_move(C, slot, addr + 2, jit_move_size(slot), 1, &unused, &slot_stopped);
+		} else {
+			jit_emit_alu(C, slot, addr + 2);
+			sljit_emit_op1(C, SLJIT_MOV32, JMEM(delay), SLJIT_IMM, 0);
+			sljit_emit_op1(C, SLJIT_MOV32, JMEM(ppc), SLJIT_IMM, (sljit_s32)(addr + 2));
+			sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, jit_alu_cycles(slot));
+		}
 	}
 	if (direct && (!delayed || slot >= 0) && target >= start && target < addr) {
 		/* A backward branch can stay in the block after the timeslice check. */
@@ -692,8 +723,13 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, JMEM(pc));
 		jit_emit_chain(C, SLJIT_R0, 0);
 	}
-	if (leave)
-		sljit_set_label(leave, sljit_emit_label(C));
+	if (leave) {
+		/* also after the slot helper, which reloaded the cycles it left */
+		struct sljit_label* exit = sljit_emit_label(C);
+		sljit_set_label(leave, exit);
+		if (slot_stopped)
+			sljit_set_label(slot_stopped, exit);
+	}
 	jit_emit_return(C);
 
 	if (conditional) {
@@ -766,7 +802,8 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 			if (branch && jit_branch_delayed(op) && len + 1 < limit) {
 				UINT16 word;
 				memcpy(&word, source + (len + 1) * sizeof(word), sizeof(word));
-				if (jit_is_slot_alu(word)) {
+				/* the moves do not read PC, which the interpreter sets to the target */
+				if (jit_is_slot_alu(word) || jit_move_size(word)) {
 					slot = word;
 					block->op[len + 1] = word;
 				}
@@ -810,7 +847,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 
 		instruction[i] = sljit_emit_label(C);
 		if (move_size) {
-			jit_emit_move(C, op, addr, move_size, &exhausted[i], &stopped[i]);
+			jit_emit_move(C, op, addr, move_size, 0, &exhausted[i], &stopped[i]);
 			continue;
 		}
 		if (fpu) {
