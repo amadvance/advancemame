@@ -866,7 +866,7 @@ static void video_thread_bitmap_free(struct osd_bitmap* bitmap)
  * Precomputation of the frame before updating.
  * Mainly used to duplicate the data for the video thread.
  */
-static void video_frame_prepare(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
+static void video_frame_prepare(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, const struct osd_bitmap* game, adv_bool game_shared, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
 {
 #ifdef USE_SMP
 	/* the previous update has finished and the worker stays idle until THREAD_FRAME */
@@ -884,7 +884,17 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 			SWAP(unsigned, size_x, size_y);
 		}
 
-		context->state.thread_state_game = video_thread_bitmap_duplicate(context->state.thread_state_game, game, context->state.game_bytes_per_pixel, pos_x, pos_y, size_x, size_y);
+		if (game_shared && game) {
+			/*
+			 * The emulation writes the bitmap only after osd2_game_bitmap_wait(),
+			 * so the thread can read it in place while the next frame is emulated.
+			 */
+			context->state.thread_state_game_shared = *game;
+			context->state.thread_state_game = &context->state.thread_state_game_shared;
+		} else {
+			context->state.thread_state_game_copy = video_thread_bitmap_duplicate(context->state.thread_state_game_copy, game, context->state.game_bytes_per_pixel, pos_x, pos_y, size_x, size_y);
+			context->state.thread_state_game = context->state.thread_state_game_copy;
+		}
 	}
 
 	context->state.thread_state_led = led;
@@ -1447,6 +1457,7 @@ int osd2_thread_init(const char* driver_source)
 	context->state.thread_exit_flag = 0;
 	context->state.thread_state_ready_flag = 0;
 	context->state.thread_state_game = 0;
+	context->state.thread_state_game_copy = 0;
 	context->state.thread_state_led = 0;
 	context->state.thread_state_input = 0;
 	context->state.thread_state_sample_count = 0;
@@ -1512,7 +1523,7 @@ void osd2_thread_done(void)
 	pthread_join(context->state.thread_id, NULL);
 
 	log_std(("advance:thread: exit\n"));
-	video_thread_bitmap_free(context->state.thread_state_game);
+	video_thread_bitmap_free(context->state.thread_state_game_copy);
 	free(context->state.thread_state_sample_buffer);
 	pthread_cond_destroy(&context->state.thread_video_cond);
 	pthread_mutex_destroy(&context->state.thread_video_mutex);
@@ -1927,7 +1938,21 @@ static int video_audio_adjust(struct advance_video_context* context, unsigned sa
 	return latency_diff;
 }
 
-int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
+/**
+ * Wait until the video thread stops reading a game bitmap shared with the emulation.
+ * The emulation is going to write into it. The wait is not emulation time.
+ */
+void osd2_game_bitmap_wait(void)
+{
+#ifdef USE_SMP
+	double start = advance_timer();
+
+	advance_video_thread_wait(&CONTEXT.video);
+	advance_estimate_mame_exclude(&CONTEXT.estimate, advance_timer() - start);
+#endif
+}
+
+int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
 {
 	struct advance_video_context* context = &CONTEXT.video;
 	adv_bool skip_flag = osd_skip_this_frame();
@@ -1970,7 +1995,7 @@ int osd2_frame(const struct osd_bitmap* game, const struct osd_bitmap* debug, co
 	advance_estimate_mame_end(&CONTEXT.estimate, skip_flag, diagnostic_flag);
 
 	/* prepare the frame */
-	video_frame_prepare(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, game, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);
+	video_frame_prepare(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, game, game_shared, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);
 
 	/* update the local info */
 	video_frame_update(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, &CONTEXT.record, &CONTEXT.ui, &CONTEXT.safequit, game, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);

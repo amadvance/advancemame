@@ -134,6 +134,15 @@ void advance_estimate_mame_begin(struct advance_estimate_context* context)
 	context->estimate_mame_last = current;
 }
 
+/**
+ * Exclude from the emulation time a wait inside it.
+ * The emulation started before the wait, so its start moves after it.
+ */
+void advance_estimate_mame_exclude(struct advance_estimate_context* context, double time)
+{
+	context->estimate_mame_last += time;
+}
+
 void advance_estimate_frame(struct advance_estimate_context* context)
 {
 	double current = advance_timer();

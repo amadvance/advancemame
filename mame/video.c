@@ -748,6 +748,10 @@ void updatescreen(void)
 	/* update sound */
 	sound_frame_update();
 
+	/* The OSD can still be displaying the previous frame from the bitmap. */
+	if (Machine->drv->video_attributes & VIDEO_UPDATE_AT_FRAME_END_ONLY)
+		osd_game_bitmap_wait();
+
 	/* if we're not skipping this frame, draw the screen */
 	if (!osd_skip_this_frame()) {
 		profiler_mark(PROFILER_VIDEO);
@@ -765,7 +769,11 @@ void updatescreen(void)
 		record_movie_frame(scrbitmap[0]);
 
 	/* blit to the screen */
+	/* Only this frame loop waits before writing the bitmap again: the */
+	/* direct updates of the user interface keep the copy in the OSD. */
+	current_display.game_bitmap_shared = (Machine->drv->video_attributes & VIDEO_UPDATE_AT_FRAME_END_ONLY) != 0;
 	update_video_and_audio();
+	current_display.game_bitmap_shared = 0;
 
 	/* call the end-of-frame callback */
 	if (Machine->drv->video_eof && !mame_is_paused()) {
