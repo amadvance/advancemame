@@ -156,6 +156,17 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 			sljit_emit_op1(C, SLJIT_MOV32_S16, SLJIT_R1, 0, JR(m));
 			sljit_emit_op2(C, SLJIT_MUL32, JMACL, SLJIT_R0, 0, SLJIT_R1, 0);
 			return;
+		case 7 : /* DIV0S: Q = sign of Rn, M = sign of Rm, T = Q ^ M */
+			sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R0, 0, JR(n), SLJIT_IMM, 31);
+			sljit_emit_op2(C, SLJIT_LSHR32, SLJIT_R1, 0, JR(m), SLJIT_IMM, 31);
+			sljit_emit_op2(C, SLJIT_XOR32, SLJIT_R2, 0, SLJIT_R0, 0, SLJIT_R1, 0);
+			sljit_emit_op2(C, SLJIT_SHL32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 8);
+			sljit_emit_op2(C, SLJIT_SHL32, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_IMM, 9);
+			sljit_emit_op2(C, SLJIT_OR32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_R0, 0);
+			sljit_emit_op2(C, SLJIT_OR32, SLJIT_R2, 0, SLJIT_R2, 0, SLJIT_R1, 0);
+			sljit_emit_op2(C, SLJIT_AND32, SLJIT_R1, 0, JSRREG, SLJIT_IMM, ~(SR_M | SR_Q | SR_T));
+			sljit_emit_op2(C, SLJIT_OR32, JSRREG, SLJIT_R1, 0, SLJIT_R2, 0);
+			return;
 		default : return; /* 3: nothing */
 		}
 
@@ -168,6 +179,15 @@ static void jit_emit_alu(struct sljit_compiler* C, UINT16 op, UINT32 addr)
 		case 6 : jit_cmp_t(C, SLJIT_GREATER, JR(n), JR(m)); return;
 		case 7 : jit_cmp_t(C, SLJIT_SIG_GREATER, JR(n), JR(m)); return;
 		case 8 : sljit_emit_op2(C, SLJIT_SUB32, JR(n), JR(n), JR(m)); return;
+		case 10 : /* SUBC: Rn - Rm - T, T = the borrow of either subtraction */
+			sljit_emit_op2(C, SLJIT_AND32, SLJIT_R2, 0, JSRREG, SLJIT_IMM, SR_T);
+			sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_CARRY, SLJIT_R0, 0, JR(n), JR(m));
+			sljit_emit_op_flags(C, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_CARRY);
+			sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_CARRY, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_R2, 0);
+			sljit_emit_op_flags(C, SLJIT_OR32, SLJIT_R1, 0, SLJIT_CARRY);
+			sljit_emit_op1(C, SLJIT_MOV32, JR(n), SLJIT_R0, 0);
+			jit_t_from_r1(C);
+			return;
 		case 12 : sljit_emit_op2(C, SLJIT_ADD32, JR(n), JR(n), JR(m)); return;
 		default : return; /* 1, 9: nothing */
 		}

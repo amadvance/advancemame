@@ -122,12 +122,12 @@ static int jit_is_alu(UINT16 op)
 		case 0x19 : case 0x1a : case 0x22 : case 0x28 : case 0x29 : case 0x2a :
 			return 1;
 		}
-		return 0;
+		return (op & 15) == 7; /* MUL.L */
 	case 2 :
-		return (op & 15) >= 8 && (op & 15) != 12;
+		return (op & 15) >= 7 && (op & 15) != 12; /* from DIV0S */
 	case 3 :
 		switch (op & 15) {
-		case 0 : case 2 : case 3 : case 6 : case 7 : case 8 : case 12 :
+		case 0 : case 2 : case 3 : case 6 : case 7 : case 8 : case 10 : case 12 :
 			return 1;
 		case 4 :
 			/* The interpreter reads the shifted dividend as divisor when Rm is Rn. */
@@ -153,9 +153,21 @@ static int jit_is_alu(UINT16 op)
 	case 8 :
 		return (op & 0xf00) == 0x800;
 	case 12 :
-		return (op & 0xc00) == 0x800;
+		return (op & 0xc00) == 0x800 || (op & 0xf00) == 0x700; /* MOVA */
 	}
 	return 0;
+}
+
+/* The interpreter takes one more cycle for MUL.L. */
+static int jit_alu_cycles(UINT16 op)
+{
+	return (op >> 12) == 0 && (op & 15) == 7 ? 2 : 1;
+}
+
+/* A delay slot runs with PC at the branch target in the interpreter, which MOVA reads. */
+static int jit_is_slot_alu(UINT16 op)
+{
+	return jit_is_alu(op) && (op & 0xff00) != 0xc700;
 }
 
 static sljit_u32 SLJIT_FUNC sh4_jit_step(sljit_u32 op, sljit_u32 pc)
@@ -666,7 +678,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		jit_emit_alu(C, slot, addr + 2);
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(delay), SLJIT_IMM, 0);
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ppc), SLJIT_IMM, (sljit_s32)(addr + 2));
-		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+		sljit_emit_op2(C, SLJIT_SUB32, JICOUNT, JICOUNT, SLJIT_IMM, jit_alu_cycles(slot));
 	}
 	if (direct && (!delayed || slot >= 0) && target >= start && target < addr) {
 		/* A backward branch can stay in the block after the timeslice check. */
@@ -754,7 +766,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 			if (branch && jit_branch_delayed(op) && len + 1 < limit) {
 				UINT16 word;
 				memcpy(&word, source + (len + 1) * sizeof(word), sizeof(word));
-				if (jit_is_alu(word)) {
+				if (jit_is_slot_alu(word)) {
 					slot = word;
 					block->op[len + 1] = word;
 				}
@@ -810,9 +822,12 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		else if ((op >> 12) == 9 || (op >> 12) == 13)
 			native = jit_emit_literal(C, op, addr);
 		if (native) {
-			sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+			int cycles = jit_is_alu(op) ? jit_alu_cycles(op) : 1;
+			/* SUB sets the flags comparing its operands: the cycles left before it */
+			sljit_emit_op2(C, SLJIT_SUB32 | (cycles == 1 ? SLJIT_SET_Z : SLJIT_SET_SIG_LESS_EQUAL),
+				JICOUNT, JICOUNT, SLJIT_IMM, cycles);
 			if (i + 1 < len || branch)
-				exhausted[i] = sljit_emit_jump(C, SLJIT_ZERO);
+				exhausted[i] = sljit_emit_jump(C, cycles == 1 ? SLJIT_ZERO : SLJIT_SIG_LESS_EQUAL);
 		} else {
 			stopped[i] = jit_emit_helper(C, op, addr);
 		}
