@@ -22,7 +22,6 @@ struct jit_block {
 	UINT32 code_bytes;
 	UINT16 len;
 	UINT8 valid;
-	UINT8 words;
 	UINT8 idle;
 	UINT16 op[JIT_MAX_BLOCK];
 };
@@ -34,7 +33,6 @@ static size_t jit_code_bytes;
 #define JIT_CACHE_NAME "sh4"
 #define JIT_CACHE_PC_SHIFT 1
 #define JIT_CACHE_XOR_SHIFT 17
-#define JIT_CACHE_INVALIDATE 1
 #define JIT_CACHE_ON_CODE_FREE(block) (jit_code_bytes -= (block)->code_bytes)
 #include "../jitcache.h"
 
@@ -43,8 +41,8 @@ typedef void (SLJIT_FUNC* jit_func)(void);
 static struct jit_cache jit_blocks;
 static struct jit_block* jit_recent[JIT_RECENT_SIZE];
 static UINT32 jit_ram_start, jit_ram_end, jit_ram_mirror;
-static const struct jit_block* jit_active;
 static int jit_retry_attempted;
+static int jit_flush_pending; /* flush once the running block has returned */
 
 #define JMEM(field) SLJIT_MEM1(SLJIT_S0), (sljit_sw)offsetof(struct sh4_state, field)
 #define JREG_OFFSET(n) ((sljit_sw)(offsetof(struct sh4_state, r) + (n) * sizeof(UINT32)))
@@ -156,14 +154,11 @@ static int jit_is_alu(UINT16 op)
 
 static sljit_u32 SLJIT_FUNC sh4_jit_step(sljit_u32 op, sljit_u32 pc)
 {
-	jit_check_code = 0;
 	sh4.ppc = pc;
 	sh4.pc = pc + 2;
 	sh4_execute_opcode((UINT16)op);
 
-	/* MMIO and DMA can change the next instruction while the block runs. */
-	return sh4.sh4_icount <= 0 || sh4.pc != pc + 2 || sh4.delay
-		|| (jit_check_code && memcmp(jit_source, jit_active->op, jit_source_bytes));
+	return sh4.sh4_icount <= 0 || sh4.pc != pc + 2 || sh4.delay;
 }
 
 static int jit_emit_literal(struct sljit_compiler* C, UINT16 op, UINT32 pc)
@@ -257,7 +252,7 @@ struct jit_ram_move {
 };
 
 static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram_move* move,
-	UINT32 code_start, unsigned code_bytes, struct sljit_jump** fallback)
+	struct sljit_jump** fallback)
 {
 	int size = move->size;
 	int alignment = MIN(size, 4);
@@ -276,13 +271,6 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram
 	fallback[count++] = sljit_emit_cmp(C, SLJIT_GREATER | SLJIT_32, SLJIT_R1, 0,
 			SLJIT_IMM, sh4.fastram_end - sh4.fastram_start - (size - alignment));
 
-	if (move->store) {
-		/* Cover both words of an FMOV pair when checking the executing block. */
-		UINT32 start = (code_start & ~3U) - (size - alignment);
-		sljit_emit_op2(C, SLJIT_SUB32, SLJIT_R2, 0, SLJIT_R1, 0, SLJIT_IMM, start);
-		fallback[count++] = sljit_emit_cmp(C, SLJIT_LESS | SLJIT_32, SLJIT_R2, 0,
-				SLJIT_IMM, code_bytes + code_start - start);
-	}
 	if (move->update_ea)
 		sljit_emit_op1(C, SLJIT_MOV32, JMEM(ea), SLJIT_R0, 0);
 
@@ -315,12 +303,12 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, const struct jit_ram
 }
 
 static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int size,
-	UINT32 code_start, unsigned code_bytes, struct sljit_jump** exhausted, struct sljit_jump** stopped)
+	struct sljit_jump** exhausted, struct sljit_jump** stopped)
 {
 	unsigned group = op >> 12, low = op & 15;
 	int n = (op >> 8) & 15, m = (op >> 4) & 15;
 	struct jit_ram_move move;
-	struct sljit_jump* fallback[7], * done;
+	struct sljit_jump* fallback[5], * done;
 	struct sljit_label* slow;
 	unsigned count = 0;
 
@@ -342,7 +330,7 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 		move.disp = low == 11 ? -4 : 0;
 		move.update = low == 9 ? 4 : move.disp;
 		move.reg = offsetof(struct sh4_state, fr) + fr * sizeof(UINT32);
-		count += jit_emit_ram_move(C, &move, code_start, code_bytes, fallback + count);
+		count += jit_emit_ram_move(C, &move, fallback + count);
 		scalar_done = sljit_emit_jump(C, SLJIT_JUMP);
 
 		sljit_set_label(pairs, sljit_emit_label(C));
@@ -351,7 +339,7 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 		move.update *= 2;
 		move.reg = ((fr & 1) ? offsetof(struct sh4_state, xf) : offsetof(struct sh4_state, fr))
 			+ (fr & 14) * sizeof(UINT32);
-		count += jit_emit_ram_move(C, &move, code_start, code_bytes, fallback + count);
+		count += jit_emit_ram_move(C, &move, fallback + count);
 		sljit_set_label(scalar_done, sljit_emit_label(C));
 	} else {
 		unsigned sub = (op >> 8) & 15;
@@ -394,7 +382,7 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 			break;
 		}
 		}
-		count = jit_emit_ram_move(C, &move, code_start, code_bytes, fallback);
+		count = jit_emit_ram_move(C, &move, fallback);
 	}
 
 	sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
@@ -494,8 +482,7 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 
 static int jit_division_pairs(const UINT8* source)
 {
-	/* Comparing each pair with its successor checks all 32 without
-	   storing more than the first pair in the cache slot. */
+	/* Comparing each pair with its successor checks that all 32 are equal. */
 	return memcmp(source + sizeof(UINT16), source + 3 * sizeof(UINT16),
 			(JIT_DIV_WORDS - 3) * sizeof(UINT16)) == 0;
 }
@@ -546,7 +533,6 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 			if (len)
 				break;
 			memcpy(block->op, source, 3 * sizeof(UINT16));
-			block->words = JIT_DIV_WORDS;
 			block->idle = JIT_DIVISION;
 			return;
 		}
@@ -564,8 +550,6 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		}
 		native_count += jit_is_alu(op) || jit_move_size(op) || (op >> 12) == 9 || (op >> 12) == 13;
 	}
-	/* Keep the terminating opcode in the signature even when no code was emitted. */
-	block->words = len + (len < limit) + (slot >= 0);
 	if (!len && block->op[0] == 0xaffe && slot == 0x0009) {
 		block->idle = JIT_IDLE_BRA;
 		return;
@@ -598,8 +582,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 
 		instruction[i] = sljit_emit_label(C);
 		if (move_size) {
-			jit_emit_move(C, op, addr, move_size, source - sh4.fastram,
-				(len + branch + (slot >= 0)) * sizeof(UINT16), &exhausted[i], &stopped[i]);
+			jit_emit_move(C, op, addr, move_size, &exhausted[i], &stopped[i]);
 			continue;
 		}
 		if (native)
@@ -641,34 +624,6 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		jit_code_bytes += block->code_bytes;
 	}
 	sljit_free_compiler(C);
-}
-
-static inline int jit_matches(const struct jit_block* block, const UINT8* source)
-{
-	const UINT8* expected = (const UINT8*)block->op;
-	unsigned bytes = block->words * sizeof(UINT16);
-
-	/* Compare fixed widths so the compiler can inline opcode validation.
-	   The tail may overlap the head, but stays inside the compiled span. */
-	if (bytes <= 8) {
-		switch (bytes) {
-		case 0 : return 1;
-		case 2 : return memcmp(source, expected, 2) == 0;
-		case 4 : return memcmp(source, expected, 4) == 0;
-		case 6 : return memcmp(source, expected, 6) == 0;
-		default : return memcmp(source, expected, 8) == 0;
-		}
-	}
-	if (bytes <= 16)
-		return memcmp(source, expected, 8) == 0
-			&& memcmp(source + bytes - 8, expected + bytes - 8, 8) == 0;
-	if (bytes <= 32)
-		return memcmp(source, expected, 16) == 0
-			&& memcmp(source + bytes - 16, expected + bytes - 16, 16) == 0;
-	if (bytes <= JIT_MAX_BLOCK * sizeof(UINT16))
-		return memcmp(source, expected, 32) == 0
-			&& memcmp(source + bytes - 32, expected + bytes - 32, 32) == 0;
-	return memcmp(source, expected, 3 * sizeof(UINT16)) == 0 && jit_division_pairs(source);
 }
 
 static int jit_native_division(const struct jit_block* block)
@@ -716,7 +671,7 @@ static int jit_skip_poll(const struct jit_block* block, const UINT8* source, uns
 	UINT32 stack = sh4.r[15];
 	const UINT8* value_ram, * limit_ram, * flag_ram;
 
-	/* The cache validates the first block. Check the two other ranges
+	/* The first block was matched when compiled. Check the two other ranges
 	   before skipping the instructions reached by the taken branches. */
 	if (!cycles || available < BACK_OFFSET + sizeof(back)
 		|| memcmp(source + TEST_OFFSET, test, sizeof(test))
@@ -863,6 +818,10 @@ static inline int sh4_jit_run(void)
 	if (!jit_blocks.table || !sh4.fastram || sh4.delay || sh4.test_irq || sh4.sleep_mode
 		|| (pc & 1) || offset > span)
 		return 0;
+	if (jit_flush_pending) {
+		jit_flush_pending = 0;
+		jit_cache_clear(&jit_blocks);
+	}
 
 	source = sh4.fastram + offset;
 	recent = ((pc >> 1) ^ (pc >> 16)) & (JIT_RECENT_SIZE - 1);
@@ -870,10 +829,6 @@ static inline int sh4_jit_run(void)
 	/* A slot can be reused by an eviction, so check the real cache tag. */
 	if (!block || block->pc != pc || !block->valid)
 		block = jit_cache_find(&jit_blocks, pc);
-	if (block && !jit_matches(block, source)) {
-		jit_cache_invalidate(&jit_blocks, pc);
-		block = NULL;
-	}
 	if (!block) {
 		if (jit_code_bytes > JIT_CODE_BUDGET)
 			jit_cache_clear(&jit_blocks);
@@ -907,12 +862,16 @@ static inline int sh4_jit_run(void)
 	if (!block->code)
 		return 0;
 
-	jit_active = block;
-	jit_source = source;
-	jit_source_bytes = block->len * sizeof(UINT16);
 	((jit_func)block->code)();
-	jit_source_bytes = 0;
 	return 1;
+}
+
+/* The software invalidates the instruction cache after it writes new code,
+   as the NAOMI and Atomiswave BIOS do before they jump to the loaded game.
+   The write comes from a store of the running block, so the flush waits. */
+static void sh4_jit_invalidate_all(void)
+{
+	jit_flush_pending = 1;
 }
 
 #else
@@ -921,6 +880,7 @@ static void sh4_jit_init(void) { }
 static void sh4_jit_prepare(void) { }
 static void sh4_jit_exit(void) { }
 static inline int sh4_jit_run(void) { return 0; }
+static void sh4_jit_invalidate_all(void) { }
 
 #endif
 
