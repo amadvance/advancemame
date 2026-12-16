@@ -33,6 +33,8 @@
  *   access: +4% to +6%.
  * - Cycles charged once for each sequence instead of after each
  *   instruction, letting the timeslice overshoot: +5% to +6%.
+ * - Compares and tests fused with the BT or BF that follows: the branch
+ *   jumps on the host flags and each path sets T as a constant: +1% to +2%.
  *
  * Tried and dropped:
  * - Checking the block code against RAM before running it, removed for the
@@ -759,14 +761,26 @@ static int jit_branch_cycles(UINT16 op, int slot)
 	return cycles;
 }
 
+/* T of a compare fused with its branch, known on each path of the branch */
+static void jit_emit_t(struct sljit_compiler* C, int set)
+{
+	if (set)
+		sljit_emit_op2(C, SLJIT_OR32, JSRREG, JSRREG, SLJIT_IMM, T);
+	else
+		sljit_emit_op2(C, SLJIT_AND32, JSRREG, JSRREG, SLJIT_IMM, ~T);
+}
+
 /* A direct branch to one of the first 'count' instructions of the block,
    which start at 'start', stays in it through '*inner', for the caller to
    link to a start of a sequence, which checks the cycles left. A conditional
    branch with 'not_taken' continues in the block there, otherwise it chains
    to the next instruction. The block charged the cycles of a conditional
-   branch not taken, or of the whole branch. */
+   branch not taken, or of the whole branch. With 'fused' set, the
+   conditional branch follows a compare that left T in that condition of the
+   flags: it jumps on them, and the caller sets T where the branch is not
+   taken. */
 static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, int slot,
-	UINT32 start, unsigned count, struct sljit_jump** inner, struct sljit_jump** not_taken)
+	UINT32 start, unsigned count, struct sljit_jump** inner, struct sljit_jump** not_taken, sljit_s32 fused)
 {
 	unsigned group = op >> 12, low = op & 0xff;
 	int conditional = group == 8;
@@ -777,7 +791,11 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 	struct sljit_jump* fall_through = NULL, * slot_stopped = NULL;
 	int jumped = 0;
 
-	if (conditional) {
+	if (conditional && fused >= 0) {
+		/* BT is taken with T set, BF with T clear */
+		fall_through = sljit_emit_jump(C, (op & 0x0200) ? fused : fused ^ 1);
+		jit_emit_t(C, !(op & 0x0200));
+	} else if (conditional) {
 		sljit_emit_op2u(C, SLJIT_AND32 | SLJIT_SET_Z, JSRREG, SLJIT_IMM, T);
 		fall_through = sljit_emit_jump(C, (op & 0x0200) ? SLJIT_NOT_ZERO : SLJIT_ZERO);
 	}
@@ -831,6 +849,8 @@ static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, in
 		*not_taken = fall_through;
 	else if (conditional) {
 		sljit_set_label(fall_through, sljit_emit_label(C));
+		if (fused >= 0)
+			jit_emit_t(C, (op & 0x0200) != 0);
 		jit_emit_position(C, addr + 2);
 		jit_emit_exit(C, addr + 2);
 	}
@@ -893,6 +913,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	unsigned limit = MIN(available, JIT_MAX_BLOCK);
 	unsigned i, j, len, native_count = 0;
 	int branch = 0, slot = -1, rest = 0;
+	sljit_s32 fused = -1;
 
 	block->pc = pc;
 	block->valid = 1;
@@ -983,8 +1004,9 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		int move_size = jit_move_size(op);
 		int fpu = jit_fpu_kind(op);
 
-		instruction[i] = sljit_emit_label(C);
+		/* only a branch target needs a label, which would drop the flags of a fused compare */
 		if (!i || start[i]) {
+			instruction[i] = sljit_emit_label(C);
 			/* the block is entered with cycles left */
 			if (i || start[i])
 				exhausted[i] = sljit_emit_cmp(C, SLJIT_SIG_LESS_EQUAL | SLJIT_32, JICOUNT, SLJIT_IMM, 0);
@@ -998,20 +1020,27 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		}
 		rest -= cycles[i];
 		if (i == len) {
-			jit_emit_branch(C, op, addr, slot, pc, len + 1, &inner[i], NULL);
+			jit_emit_branch(C, op, addr, slot, pc, len + 1, &inner[i], NULL, fused);
 			break;
 		}
 		if ((op >> 12) == 8 && jit_ends_block(op)) {
 			struct sljit_jump* not_taken;
-			jit_emit_branch(C, op, addr, jit_slot(op, ops[i + 1]), pc, len + branch, &inner[i], &not_taken);
+			jit_emit_branch(C, op, addr, jit_slot(op, ops[i + 1]), pc, len + branch, &inner[i], &not_taken, fused);
 			sljit_set_label(not_taken, sljit_emit_label(C));
+			if (fused >= 0)
+				jit_emit_t(C, (op & 0x0200) != 0);
+			fused = -1;
 		} else if (move_size)
 			jit_emit_move(C, op, addr, move_size, 0, rest, &stopped[i]);
 		else if (fpu)
 			jit_emit_fpu(C, op, addr, fpu, rest, &stopped[i]);
-		else if (jit_is_alu(op))
-			jit_emit_alu(C, op, addr);
-		else if (cycles[i])
+		else if (jit_is_alu(op)) {
+			/* a compare followed by a conditional branch leaves T in the flags for it */
+			if (i + 1 < len + branch && !start[i + 1] && (ops[i + 1] >> 12) == 8 && jit_ends_block(ops[i + 1]))
+				fused = jit_emit_compare(C, op);
+			if (fused < 0)
+				jit_emit_alu(C, op, addr);
+		} else if (cycles[i])
 			jit_emit_literal(C, op, addr);
 		else
 			stopped[i] = jit_emit_helper(C, op, addr, rest, rest);
