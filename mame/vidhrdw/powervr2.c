@@ -444,12 +444,20 @@ static int pvr_vertex_color(UINT32* color)
 	/*
 	 * The intensity is applied only to the translucent faces, as a veil over
 	 * the scene drawn as a solid texture. On the opaque faces it only shades
-	 * the lighting, which is left out to keep them on the fast paths.
+	 * the lighting, which is left out to keep them on the fast paths, except
+	 * when the face is black, as the letterbox borders and the shadows of
+	 * hotd2: it is uniform at any intensity and the texture would be white.
 	 * An offset color is accepted only if its intensity is zero.
 	 */
-	alpha = (UINT32)(MAX(0.0f, MIN(1.0f, face_color[0])) * 255.0f);
-	if (!use_alpha || alpha == 255 || (offfset && u2f(tafifo_buff[7]) > 0))
+	if (offfset && u2f(tafifo_buff[7]) > 0)
 		return 0;
+	alpha = (UINT32)(MAX(0.0f, MIN(1.0f, face_color[0])) * 255.0f);
+	if (!use_alpha || alpha == 255) {
+		if (face_color[1] > 0 || face_color[2] > 0 || face_color[3] > 0)
+			return 0;
+		*color = 0xff000000;
+		return 1;
+	}
 	intensity = u2f(tafifo_buff[6]);
 	*color = alpha;
 	for (i = 1; i < 4; i++)
