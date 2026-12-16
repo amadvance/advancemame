@@ -407,6 +407,159 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 	sljit_set_label(done, sljit_emit_label(C));
 }
 
+#define JFR(n) SLJIT_MEM1(SLJIT_S0), (sljit_sw)(offsetof(struct sh4_state, fr) + (n) * sizeof(UINT32))
+
+static const float jit_float_zero = 0;
+
+enum {
+	JIT_FPU_ANY = 1, /* the same in every FPSCR mode */
+	JIT_FPU_SINGLE, /* native only with PR = 0, the interpreter runs the double precision */
+	JIT_FPU_MOVE /* FMOV FRm,FRn: native with PR = 0, a register pair with SZ = 1 */
+};
+
+/* FPU operations without memory access, as the interpreter runs them in single precision. */
+static int jit_fpu_kind(UINT16 op)
+{
+	if ((op & 0xf0ff) == 0x405a || (op & 0xf0ff) == 0x005a)
+		return JIT_FPU_ANY; /* LDS Rm,FPUL; STS FPUL,Rn */
+	if ((op >> 12) != 15)
+		return 0;
+	switch (op & 15) {
+	case 0 : case 1 : case 2 : case 3 : case 4 : case 5 : case 14 :
+		return JIT_FPU_SINGLE;
+	case 12 :
+		return JIT_FPU_MOVE;
+	case 13 :
+		switch (op & 0xff) {
+		case 0x0d : case 0x1d : case 0x8d : case 0x9d :
+			return JIT_FPU_ANY; /* FSTS, FLDS, FLDI0, FLDI1 */
+		case 0x2d : case 0x3d : case 0x4d : case 0x5d :
+			return JIT_FPU_SINGLE; /* FLOAT, FTRC, FNEG, FABS */
+		}
+		break;
+	}
+	return 0;
+}
+
+static void jit_emit_fpu_single(struct sljit_compiler* C, UINT16 op)
+{
+	int n = (op >> 8) & 15, m = (op >> 4) & 15;
+	struct sljit_jump* skip;
+
+	switch (op & 15) {
+	case 0 :
+	case 1 :
+	case 2 :
+		sljit_emit_fop2(C, (op & 15) == 0 ? SLJIT_ADD_F32 : (op & 15) == 1 ? SLJIT_SUB_F32 : SLJIT_MUL_F32,
+			JFR(n), JFR(n), JFR(m));
+		break;
+	case 3 :
+		/* the interpreter leaves FRn unchanged on a zero divisor */
+		sljit_emit_fop1(C, SLJIT_MOV_F32, SLJIT_FR0, 0, JFR(m));
+		skip = sljit_emit_fcmp(C, SLJIT_ORDERED_EQUAL | SLJIT_32, SLJIT_FR0, 0,
+				SLJIT_MEM0(), (sljit_sw) & jit_float_zero);
+		sljit_emit_fop2(C, SLJIT_DIV_F32, JFR(n), JFR(n), SLJIT_FR0, 0);
+		sljit_set_label(skip, sljit_emit_label(C));
+		break;
+	case 4 :
+	case 5 :
+		/* NaN compares false, as in C */
+		sljit_emit_op2(C, SLJIT_AND32, JSRREG, JSRREG, SLJIT_IMM, ~T);
+		sljit_emit_fop1(C, SLJIT_MOV_F32, SLJIT_FR0, 0, JFR(n));
+		skip = sljit_emit_fcmp(C, ((op & 15) == 4 ? SLJIT_UNORDERED_OR_NOT_EQUAL : SLJIT_UNORDERED_OR_LESS_EQUAL) | SLJIT_32,
+				SLJIT_FR0, 0, JFR(m));
+		sljit_emit_op2(C, SLJIT_OR32, JSRREG, JSRREG, SLJIT_IMM, T);
+		sljit_set_label(skip, sljit_emit_label(C));
+		break;
+	case 14 :
+		/* FMAC rounds the product, as the interpreter does without contraction */
+		sljit_emit_fop2(C, SLJIT_MUL_F32, SLJIT_FR0, 0, JFR(0), JFR(m));
+		sljit_emit_fop2(C, SLJIT_ADD_F32, JFR(n), SLJIT_FR0, 0, JFR(n));
+		break;
+	case 13 :
+		switch (op & 0xff) {
+		case 0x2d :
+			sljit_emit_fop1(C, SLJIT_CONV_F32_FROM_S32, JFR(n), JMEM(fpul));
+			break;
+		case 0x3d :
+			sljit_emit_fop1(C, SLJIT_CONV_S32_FROM_F32, JMEM(fpul), JFR(n));
+			break;
+		case 0x4d :
+			sljit_emit_op2(C, SLJIT_XOR32, JFR(n), JFR(n), SLJIT_IMM, (sljit_s32)0x80000000U);
+			break;
+		case 0x5d :
+			sljit_emit_op2(C, SLJIT_AND32, JFR(n), JFR(n), SLJIT_IMM, 0x7fffffff);
+			break;
+		}
+		break;
+	}
+}
+
+static void jit_emit_fpu_any(struct sljit_compiler* C, UINT16 op)
+{
+	int n = (op >> 8) & 15;
+
+	switch (op & 0xff) {
+	case 0x5a : /* LDS Rm,FPUL or STS FPUL,Rn */
+		if (op & 0x4000)
+			sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), JR(n));
+		else
+			sljit_emit_op1(C, SLJIT_MOV32, JR(n), JMEM(fpul));
+		break;
+	case 0x0d :
+		sljit_emit_op1(C, SLJIT_MOV32, JFR(n), JMEM(fpul));
+		break;
+	case 0x1d :
+		sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), JFR(n));
+		break;
+	case 0x8d :
+	case 0x9d :
+		sljit_emit_op1(C, SLJIT_MOV32, JFR(n), SLJIT_IMM, (op & 0x10) ? 0x3f800000 : 0);
+		break;
+	}
+}
+
+static void jit_emit_fpu(struct sljit_compiler* C, UINT16 op, UINT32 addr, int kind,
+	struct sljit_jump** exhausted, struct sljit_jump** stopped)
+{
+	struct sljit_jump* mode, * done;
+
+	if (kind == JIT_FPU_ANY) {
+		jit_emit_fpu_any(C, op);
+		sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+		*exhausted = sljit_emit_jump(C, SLJIT_ZERO);
+		return;
+	}
+
+	if (kind == JIT_FPU_MOVE) {
+		int n = (op >> 8) & 15, m = (op >> 4) & 15;
+		sljit_sw dst = ((n & 1) ? offsetof(struct sh4_state, xf) : offsetof(struct sh4_state, fr)) + (n & 14) * sizeof(UINT32);
+		sljit_sw src = ((m & 1) ? offsetof(struct sh4_state, xf) : offsetof(struct sh4_state, fr)) + (m & 14) * sizeof(UINT32);
+		struct sljit_jump* pairs, * scalar_done;
+
+		/* PR swaps the words of a single register move in the interpreter. Keep that mode in C. */
+		pairs = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, JMEM(fpu_sz), SLJIT_IMM, 0);
+		mode = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, JMEM(fpu_pr), SLJIT_IMM, 0);
+		sljit_emit_op1(C, SLJIT_MOV32, JFR(n), JFR(m));
+		scalar_done = sljit_emit_jump(C, SLJIT_JUMP);
+		/* SZ moves a register pair, the same in both PR modes */
+		sljit_set_label(pairs, sljit_emit_label(C));
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), dst, SLJIT_MEM1(SLJIT_S0), src);
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), dst + 4, SLJIT_MEM1(SLJIT_S0), src + 4);
+		sljit_set_label(scalar_done, sljit_emit_label(C));
+	} else {
+		mode = sljit_emit_cmp(C, SLJIT_NOT_EQUAL | SLJIT_32, JMEM(fpu_pr), SLJIT_IMM, 0);
+		jit_emit_fpu_single(C, op);
+	}
+
+	sljit_emit_op2(C, SLJIT_SUB32 | SLJIT_SET_Z, JICOUNT, JICOUNT, SLJIT_IMM, 1);
+	*exhausted = sljit_emit_jump(C, SLJIT_ZERO);
+	done = sljit_emit_jump(C, SLJIT_JUMP);
+	sljit_set_label(mode, sljit_emit_label(C));
+	*stopped = jit_emit_helper(C, op, addr);
+	sljit_set_label(done, sljit_emit_label(C));
+}
+
 static int jit_native_branch(UINT16 op)
 {
 	switch (op >> 12) {
@@ -568,7 +721,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 			}
 			break;
 		}
-		native_count += jit_is_alu(op) || jit_move_size(op) || (op >> 12) == 9 || (op >> 12) == 13;
+		native_count += jit_is_alu(op) || jit_move_size(op) || jit_fpu_kind(op) || (op >> 12) == 9 || (op >> 12) == 13;
 	}
 	if (!len && block->op[0] == 0xaffe && slot == 0x0009) {
 		block->idle = JIT_IDLE_BRA;
@@ -592,7 +745,7 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	if (!C)
 		return;
 	/* All blocks share this prologue: a chained jump enters after it. */
-	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3, 2, 0);
+	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3 | SLJIT_ENTER_FLOAT(1), 2, 0);
 	sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_S0, 0, SLJIT_IMM, (sljit_sw) & sh4);
 	sljit_emit_op1(C, SLJIT_MOV32, JICOUNT, JMEM(sh4_icount));
 	entry = sljit_emit_label(C);
@@ -601,10 +754,15 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		UINT32 addr = pc + i * 2;
 		int native = jit_is_alu(op);
 		int move_size = jit_move_size(op);
+		int fpu = jit_fpu_kind(op);
 
 		instruction[i] = sljit_emit_label(C);
 		if (move_size) {
 			jit_emit_move(C, op, addr, move_size, &exhausted[i], &stopped[i]);
+			continue;
+		}
+		if (fpu) {
+			jit_emit_fpu(C, op, addr, fpu, &exhausted[i], &stopped[i]);
 			continue;
 		}
 		if (native)
