@@ -1,12 +1,19 @@
 #!/bin/sh
 # Profile AdvanceMAME from the repository root.
-# Usage: sh makeperf.sh [AdvanceMAME options] GAME
+# Usage: sh makeperf.sh [--callgraph] [--dir DIR] [AdvanceMAME options] GAME
 # Example: sh makeperf.sh -playback evilngt-perf.inp evilngt
-# Defaults to -bench_emu 60. Pass -bench_video SECONDS to include video effects.
+# Defaults to -bench_video 60. Pass -bench_video SECONDS to include video effects.
 #
 # Each run goes into profiles/GAME/YYYYMMDDHHMMSS-COMMITID[-dirty].
-# Set PERFADV_DIR to use a different archive directory. The -dirty suffix
-# indicates that tracked files differ from HEAD.
+# The -dirty suffix indicates that tracked files differ from HEAD.
+# The options of this script come before the AdvanceMAME ones:
+# --dir DIR uses DIR instead of profiles as archive directory.
+# --callgraph records the call graph with DWARF unwinding. It needs an
+# executable with debug info (./configure --enable-perf), and makes perf.data
+# much larger and the report slower. JIT code has no unwind info, so its
+# samples have no caller.
+# The executable is ./advmamep, of the build with ./configure --enable-perf,
+# when it is newer than ./advmame, otherwise ./advmame.
 #
 # The run directory contains perf.data, perf.log, the exact executable used,
 # a copy of the playback file when available, and run.txt with the command,
@@ -15,6 +22,29 @@
 # code.diff captures staged and unstaged changes to tracked files against HEAD.
 
 set -eu
+
+archive_dir=profiles
+callgraph=
+while [ $# -gt 0 ]; do
+	case $1 in
+		--callgraph)
+			# 2 KiB of stack per sample are enough for the emulator and keep perf.data smaller
+			callgraph="--call-graph dwarf,2048"
+			;;
+		--dir)
+			if [ $# -lt 2 ]; then
+				echo "makeperf.sh: --dir needs a directory" >&2
+				exit 1
+			fi
+			archive_dir=$2
+			shift
+			;;
+		*)
+			break
+			;;
+	esac
+	shift
+done
 
 advance_dir=${ADVANCE:-$HOME/.advance}
 config=advmame.rc
@@ -90,14 +120,19 @@ if ! git diff --quiet "$commit" --; then
 	label=$label-dirty
 fi
 
-parent=${PERFADV_DIR:-profiles}/$game
+parent=$archive_dir/$game
 mkdir -p -- "$parent"
 run_dir="$(cd -- "$parent" && pwd -P)/$(date +%Y%m%d%H%M%S)-$label"
 (umask 077; mkdir -- "$run_dir")
 git diff --binary --no-color --no-ext-diff "$commit" -- > "$run_dir/code.diff"
 
+executable=./advmame
+if [ ./advmamep -nt ./advmame ]; then
+	executable=./advmamep
+fi
+printf 'Executable: %s\n' "$executable"
 # Profile the archived copy so perf can resolve the recorded path after a rebuild.
-cp --reflink=auto -- ./advmame "$run_dir/advmame"
+cp --reflink=auto -- "$executable" "$run_dir/advmame"
 archived_playback=
 if [ -f "$playback_path" ] && [ -r "$playback_path" ]; then
 	archived_playback=$run_dir/replay.inp
@@ -108,9 +143,14 @@ fi
 if [ -z "$benchmark" ]; then
 	set -- -bench_video 60 "$@"
 fi
-set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-graph dwarf -- "$run_dir/advmame" -display_magnify 1 -output window "$@"
+# without X, as on the Raspberry Pi, use the default output mode
+if [ -n "${DISPLAY:-}" ]; then
+	set -- -output window "$@"
+fi
+# the playback input does not count as activity, so the idle exit would stop it
+set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 $callgraph -- "$run_dir/advmame" -display_magnify 1 -input_idleexit 0 "$@"
 {
-	printf 'commit: %s\nworking directory: %s\nconfig: %s\n' "$commit" "$PWD" "$config"
+	printf 'commit: %s\nworking directory: %s\nexecutable: %s\nconfig: %s\n' "$commit" "$PWD" "$executable" "$config"
 	printf 'command:'
 	for arg do
 		printf " '"
@@ -136,5 +176,6 @@ set -- perf record -o "$run_dir/perf.data" -D 500 -e cycles:u -F 1000 -g --call-
 
 printf 'Profile directory: %s\n' "$run_dir"
 "$@"
-perf report -i "$run_dir/perf.data" --stdio --no-children --sort symbol --percent-limit 0.5 > "$run_dir/perf.log"
+# --no-inline avoids an addr2line call for each address of the call chains
+perf report -i "$run_dir/perf.data" --stdio --no-children --no-inline --sort symbol --percent-limit 0.5 > "$run_dir/perf.log"
 cat -- "$run_dir/perf.log"
