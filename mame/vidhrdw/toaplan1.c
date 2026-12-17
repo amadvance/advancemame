@@ -150,15 +150,6 @@ static int tile_count[32];
 static	mame_bitmap *tmpbitmap2;
 static	mame_bitmap *tmpbitmap3;
 
-
-#undef BGDBG
-
-#ifdef BGDBG
-int	toaplan_dbg_sprite_only = 0;
-int	toaplan_dbg_priority = 0;
-int	toaplan_dbg_layer[4] = {1,1,1,1};
-#endif
-
 static int toaplan1_tile_buffers_alloc(void)
 {
 	int i;
@@ -537,10 +528,6 @@ static void toaplan1_find_tiles( void )
 		int sx,sy,tattr;
 		int i;
 
-#ifdef BGDBG
-		if( toaplan_dbg_layer[layer] == 1 ){
-#endif
-
 		t_info = toaplan1_tileram16 + (layer * (TOAPLAN1_TILEVRAM_SIZE/2));
 		scrollx = layer_scrollx[layer];
 		offsetx = scrollx / 8;
@@ -584,9 +571,6 @@ static void toaplan1_find_tiles( void )
 				}
 			}
 		}
-#ifdef BGDBG
-		}
-#endif
 	}
 }
 
@@ -880,62 +864,10 @@ static void toaplan1_render (mame_bitmap *bitmap)
 
 	fillbitmap (bitmap, Machine->pens[0x120], &Machine->visible_area);
 
-#ifdef BGDBG
-
-if (code_pressed(KEYCODE_Q)) { toaplan_dbg_priority = 0; }
-if (code_pressed(KEYCODE_W)) { toaplan_dbg_priority = 1; }
-if (code_pressed_memory(KEYCODE_E)) { toaplan_dbg_priority = 2; }
-if (code_pressed_memory(KEYCODE_R)) { toaplan_dbg_priority = 3; }
-if (code_pressed_memory(KEYCODE_T)) { toaplan_dbg_priority = 4; }
-if (code_pressed_memory(KEYCODE_Y)) { toaplan_dbg_priority = 5; }
-if (code_pressed_memory(KEYCODE_U)) { toaplan_dbg_priority = 6; }
-if (code_pressed_memory(KEYCODE_I)) { toaplan_dbg_priority = 7; }
-if (code_pressed_memory(KEYCODE_A)) { toaplan_dbg_priority = 8; }
-if (code_pressed_memory(KEYCODE_S)) { toaplan_dbg_priority = 9; }
-if (code_pressed_memory(KEYCODE_D)) { toaplan_dbg_priority = 10; }
-if (code_pressed_memory(KEYCODE_F)) { toaplan_dbg_priority = 11; }
-if (code_pressed_memory(KEYCODE_G)) { toaplan_dbg_priority = 12; }
-if (code_pressed_memory(KEYCODE_H)) { toaplan_dbg_priority = 13; }
-if (code_pressed_memory(KEYCODE_J)) { toaplan_dbg_priority = 14; }
-if (code_pressed_memory(KEYCODE_K)) { toaplan_dbg_priority = 15; }
-
-if (code_pressed_memory(KEYCODE_Z)) { toaplan_dbg_sprite_only ^= 1; }
-if (code_pressed_memory(KEYCODE_X)) { toaplan_dbg_layer[0] ^= 1; }
-if (code_pressed_memory(KEYCODE_C)) { toaplan_dbg_layer[1] ^= 1; }
-if (code_pressed_memory(KEYCODE_V)) { toaplan_dbg_layer[2] ^= 1; }
-if (code_pressed_memory(KEYCODE_B)) { toaplan_dbg_layer[3] ^= 1; }
-
-if( toaplan_dbg_priority != 0 ){
-
-	priority = toaplan_dbg_priority;
-	{
-		tinfo = (tile_struct *)&(tile_list[priority][0]);
-		pen = TRANSPARENCY_NONE;
-		for ( i = 0; i < tile_count[priority]; i++ ) /* draw only tiles in list */
-		{
-			drawgfx(bitmap,Machine->gfx[0],
-				tinfo->tile_num,
-				(tinfo->color&0x3f),
-				0,0,						/* flipx,flipy */
-				tinfo->xpos,tinfo->ypos,
-				&Machine->visible_area,pen,0);
-			tinfo++;
-		}
-	}
-
-}else{
-
-#endif
-
 	if (bcu_flipscreen)
 		flip = 1;
 	else
 		flip = 0;
-
-
-#ifdef BGDBG
-if ( toaplan_dbg_sprite_only == 0 ){
-#endif
 
 	priority = 0;
 	while ( priority < 16 )			/* draw priority layers in order */
@@ -976,14 +908,6 @@ if ( toaplan_dbg_sprite_only == 0 ){
 		}
 		priority++;
 	}
-#ifdef BGDBG
-}
-#endif
-
-#ifdef BGDBG
-}
-#endif
-
 }
 
 
@@ -1046,58 +970,6 @@ static void demonwld_render (mame_bitmap *bitmap)
 
 	fillbitmap (bitmap, Machine->pens[0], &Machine->visible_area);
 
-#ifdef BGDBG
-
-if (code_pressed_memory(KEYCODE_Q)) { toaplan_dbg_priority = 0; }
-if (code_pressed_memory(KEYCODE_W)) { toaplan_dbg_priority = 1; }
-if (code_pressed_memory(KEYCODE_E)) { toaplan_dbg_priority = 2; }
-if (code_pressed_memory(KEYCODE_R)) { toaplan_dbg_priority = 3; }
-if (code_pressed_memory(KEYCODE_T)) { toaplan_dbg_priority = 4; }
-if (code_pressed_memory(KEYCODE_Y)) { toaplan_dbg_priority = 5; }
-if (code_pressed_memory(KEYCODE_U)) { toaplan_dbg_priority = 6; }
-if (code_pressed_memory(KEYCODE_I)) { toaplan_dbg_priority = 7; }
-if (code_pressed_memory(KEYCODE_O)) { toaplan_dbg_priority = 8; }
-if (code_pressed_memory(KEYCODE_A)) { toaplan_dbg_priority = 9; }
-if (code_pressed_memory(KEYCODE_S)) { toaplan_dbg_priority = 10; }
-if (code_pressed_memory(KEYCODE_D)) { toaplan_dbg_priority = 11; }
-if (code_pressed_memory(KEYCODE_F)) { toaplan_dbg_priority = 12; }
-if (code_pressed_memory(KEYCODE_G)) { toaplan_dbg_priority = 13; }
-if (code_pressed_memory(KEYCODE_H)) { toaplan_dbg_priority = 14; }
-if (code_pressed_memory(KEYCODE_J)) { toaplan_dbg_priority = 15; }
-
-if (code_pressed_memory(KEYCODE_Z)) { toaplan_dbg_sprite_only ^= 1; }
-if (code_pressed_memory(KEYCODE_X)) { toaplan_dbg_layer[0] ^= 1; }
-if (code_pressed_memory(KEYCODE_C)) { toaplan_dbg_layer[1] ^= 1; }
-if (code_pressed_memory(KEYCODE_V)) { toaplan_dbg_layer[2] ^= 1; }
-if (code_pressed_memory(KEYCODE_B)) { toaplan_dbg_layer[3] ^= 1; }
-
-if( toaplan_dbg_priority != 0 ){
-
-	palette_set_color(0x120,0xf,0xf,0xf);
-	fillbitmap (bitmap, Machine->pens[0x120], &Machine->visible_area);
-	priority = toaplan_dbg_priority - 1;
-				{
-		tinfo = (tile_struct *)&(tile_list[priority][0]);
-		/* hack to fix black blobs in Demon's World sky */
-		pen = TRANSPARENCY_NONE;
-		for ( i = 0; i < tile_count[priority]; i++ ) /* draw only tiles in list */
-				{
-			drawgfx(bitmap,Machine->gfx[0],
-				tinfo->tile_num,
-				(tinfo->color&0x3f),
-				0,0,						/* flipx,flipy */
-				tinfo->xpos,tinfo->ypos,
-				&Machine->visible_area,pen,0);
-			tinfo++;
-				}
-			}
-
-}else{
-
-	if ( toaplan_dbg_sprite_only == 0 ){
-
-#endif
-
 	if (bcu_flipscreen)
 		flip = 1;
 	else
@@ -1139,12 +1011,6 @@ if( toaplan_dbg_priority != 0 ){
 			}
 		priority++;
 		}
-
-#ifdef BGDBG
-	}
-}
-#endif
-
 }
 
 
