@@ -535,23 +535,23 @@ static void pvr_prepare_color(texinfo* t)
 /**
  * Multiply the four channels of a texel by the factors of the strip.
  */
-static inline UINT32 pvr_modulate(UINT32 c, const texinfo* t)
+static inline UINT32 pvr_modulate(UINT32 c, const UINT16* mod)
 {
 #if defined(CONFIG_SSE2)
 	__m128i v = _mm_unpacklo_epi8(_mm_cvtsi32_si128(c), _mm_setzero_si128());
 
-	v = _mm_srli_epi16(_mm_mullo_epi16(v, _mm_loadl_epi64((const __m128i*)t->mod)), 8);
+	v = _mm_srli_epi16(_mm_mullo_epi16(v, _mm_loadl_epi64((const __m128i*)mod)), 8);
 	return _mm_cvtsi128_si32(_mm_packus_epi16(v, v));
 #elif defined(CONFIG_NEON)
 	uint16x8_t v = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(c)));
 
-	v = vmulq_u16(v, vld1q_u16(t->mod));
+	v = vmulq_u16(v, vld1q_u16(mod));
 	return vget_lane_u32(vreinterpret_u32_u8(vshrn_n_u16(v, 8)), 0);
 #else
-	return ((((c >> 24) * t->mod[3]) & 0xff00) << 16) |
-		((((c >> 16) & 0xff) * t->mod[2] & 0xff00) << 8) |
-		(((c >> 8) & 0xff) * t->mod[1] & 0xff00) |
-		(((c & 0xff) * t->mod[0]) >> 8);
+	return ((((c >> 24) * mod[3]) & 0xff00) << 16) |
+		((((c >> 16) & 0xff) * mod[2] & 0xff00) << 8) |
+		(((c >> 8) & 0xff) * mod[1] & 0xff00) |
+		(((c & 0xff) * mod[0]) >> 8);
 #endif
 }
 
@@ -879,9 +879,67 @@ static inline UINT16 texel_vq16(const texinfo* t, float x, float y)
 	return vq_read_color(t->vqbase + vq_texel_index(t, x, y) * 2);
 }
 
+/**
+ * The fields of a texinfo read by the samplers inlined in the specialized
+ * rows and by the modulation. The rows copy them in a local structure kept
+ * in registers: the stores to the bitmap and to the depth buffer could
+ * change the texinfo for the compiler, which would reload its fields at
+ * each pixel.
+ */
+struct pvr_fetch {
+	const UINT32* colors; /* the decoded VQ texture or codebook, or the palette */
+	UINT32 address;
+	int xmask, ymask, sizex, cd;
+	int modulate;
+	UINT16 mod[8];
+};
+
+static inline void pvr_fetch_init(struct pvr_fetch* f, const texinfo* t, int palette)
+{
+	f->colors = palette ? t->palette_colors : t->vq_colors;
+	f->address = t->address;
+	f->xmask = t->sizex - 1;
+	f->ymask = t->sizey - 1;
+	f->sizex = t->sizex;
+	f->cd = t->cd;
+	f->modulate = t->modulate;
+	memcpy(f->mod, t->mod, sizeof(f->mod));
+}
+
+static inline UINT32 fetch_vq_cached(const struct pvr_fetch* f, float x, float y)
+{
+	const UINT8* texture = (const UINT8*)dc_texture_ram;
+	int xt = ((int)x) & f->xmask;
+	int yt = ((int)y) & f->ymask;
+	UINT32 index_address = f->address + dilated1[f->cd][xt >> 1] + dilated0[f->cd][yt >> 1];
+	unsigned index = texture[BYTE8_XOR_LE(index_address & PVR_VRAM_MASK)];
+
+	/* Each codebook entry stores a twiddled 2 by 2 block of 16-bit texels. */
+	return f->colors[index * 4 + (xt & 1) * 2 + (yt & 1)];
+}
+
+static inline UINT32 fetch_vq_linear(const struct pvr_fetch* f, float x, float y)
+{
+	unsigned col = (int)x & f->xmask;
+	unsigned row = (int)y & f->ymask;
+	return f->colors[row * f->sizex + col];
+}
+
+static inline UINT32 fetch_p4_tw(const struct pvr_fetch* f, float x, float y)
+{
+	int xt = ((int)x) & f->xmask;
+	int yt = ((int)y) & f->ymask;
+	int off = dilated1[f->cd][xt] + dilated0[f->cd][yt];
+	int addrp = f->address + (off >> 1);
+	int c = ((((UINT8*)(dc_texture_ram)))[BYTE8_XOR_LE((addrp) & PVR_VRAM_MASK)] >> ((off & 1) << 2)) & 0xf;
+	return f->colors[c];
+}
+
 static UINT32 tex_r_vq_cached(texinfo* t, float x, float y)
 {
-	return t->vq_colors[vq_texel_index(t, x, y)];
+	struct pvr_fetch f;
+	pvr_fetch_init(&f, t, 0);
+	return fetch_vq_cached(&f, x, y);
 }
 
 static void pvr_decode_codebook(UINT32* colors, UINT32 base, int format)
@@ -951,9 +1009,9 @@ static int pvr_vq_texture_modified(UINT32 address, unsigned bytes, UINT32 last_u
 
 static UINT32 tex_r_vq_linear(texinfo* t, float x, float y)
 {
-	unsigned col = (int)x & (t->sizex - 1);
-	unsigned row = (int)y & (t->sizey - 1);
-	return t->vq_colors[row * t->sizex + col];
+	struct pvr_fetch f;
+	pvr_fetch_init(&f, t, 0);
+	return fetch_vq_linear(&f, x, y);
 }
 
 static void pvr_decode_vq_texture(const texinfo* t, UINT32* pixels)
@@ -1086,12 +1144,9 @@ static UINT32 tex_r_nt_palint(texinfo* t, float x, float y)
 
 static UINT32 tex_r_p4_tw(texinfo* t, float x, float y)
 {
-	int xt = ((int)x) & (t->sizex - 1);
-	int yt = ((int)y) & (t->sizey - 1);
-	int off = dilated1[t->cd][xt] + dilated0[t->cd][yt];
-	int addrp = t->address + (off >> 1);
-	int c = ((((UINT8*)(dc_texture_ram)))[BYTE8_XOR_LE((addrp) & PVR_VRAM_MASK)] >> ((off & 1) << 2)) & 0xf;
-	return t->palette_colors[c];
+	struct pvr_fetch f;
+	pvr_fetch_init(&f, t, 1);
+	return fetch_p4_tw(&f, x, y);
 }
 
 static UINT32 tex_r_p4_vq(texinfo* t, float x, float y)
@@ -2836,7 +2891,7 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 				color = colors[index * 4 + (col & 1) * 2];
 			}
 			if (ti->modulate)
-				color = pvr_modulate(color, ti);
+				color = pvr_modulate(color, ti->mod);
 			alpha = color >> 24;
 			if (alpha) {
 				if (blend == bl10)
@@ -2853,17 +2908,38 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 	return 1;
 }
 
+/* a sampler known at compile time, in the specialized rows */
+#define PVR_INLINE_SAMPLER(sample, fn) (__builtin_constant_p(sample == fn) && sample == fn)
+
 /**
- * Draw the pixels of a row. The texinfo is restrict: the stores to the
- * bitmap and to the depth buffer never change it, and its fields are not
- * reloaded at each pixel. At constant w the row is affine, a constant
- * argument: one reciprocal replaces the two divisions of each pixel.
+ * Sample a texel, with the samplers of the specialized rows inlined on the
+ * local fields, and the others called through the pointer.
  */
-static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* restrict ti,
+static inline __attribute__((always_inline)) UINT32 pvr_sample(texinfo* ti, const struct pvr_fetch* f,
+	UINT32 (*sample)(texinfo*, float, float), float u, float v)
+{
+	if (PVR_INLINE_SAMPLER(sample, tex_r_vq_linear))
+		return fetch_vq_linear(f, u, v);
+	if (PVR_INLINE_SAMPLER(sample, tex_r_vq_cached))
+		return fetch_vq_cached(f, u, v);
+	if (PVR_INLINE_SAMPLER(sample, tex_r_p4_tw))
+		return fetch_p4_tw(f, u, v);
+	return sample(ti, u, v);
+}
+
+/**
+ * Draw the pixels of a row. The specialized samplers read the local fields
+ * of pvr_fetch. At constant w the row is affine, a constant argument: one
+ * reciprocal replaces the two divisions of each pixel.
+ */
+static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* ti,
 	UINT32* tdata, float* wbufline, int count, float ul, float vl, float wl, float dudx, float dvdx, float dwdx,
 	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int affine)
 {
 	float inv_w = affine ? 1.0f / wl : 0.0f;
+	struct pvr_fetch f;
+
+	pvr_fetch_init(&f, ti, PVR_INLINE_SAMPLER(sample, tex_r_p4_tw));
 
 	while (count-- > 0) {
 		if ((wl >= *wbufline)) {
@@ -2887,10 +2963,10 @@ static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* r
 			if (bilinear)
 				c = bilinear_sample(ti, sample, u, v);
 			else
-				c = sample(ti, u, v);
+				c = pvr_sample(ti, &f, sample, u, v);
 
-			if (ti->modulate)
-				c = pvr_modulate(c, ti);
+			if (f.modulate)
+				c = pvr_modulate(c, f.mod);
 
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
@@ -2907,7 +2983,8 @@ static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* r
 	}
 }
 
-static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
+/* always inline in render_span(), which passes the specialized samplers and blends as constants */
+static inline __attribute__((always_inline)) void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
 	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int sampler)
 {
@@ -3114,16 +3191,19 @@ static inline UINT32 shade_pixel(UINT32 c, pvr_shade_acc base_acc, pvr_shade_acc
 #endif
 
 /**
- * Draw the pixels of a row interpolating the vertex colors. The texinfo is
- * restrict and affine is a constant, as in render_hline_pixels().
+ * Draw the pixels of a row interpolating the vertex colors. The texinfo
+ * fields and the affine argument are as in render_hline_pixels().
  */
-static inline __attribute__((always_inline)) void render_hline_shade_pixels(texinfo* restrict ti,
+static inline __attribute__((always_inline)) void render_hline_shade_pixels(texinfo* ti,
 	UINT32* tdata, float* wbufline, int count, float ul, float vl, float wl, float dudx, float dvdx, float dwdx,
 	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear,
 	pvr_shade_acc base, pvr_shade_acc base_step, pvr_shade_acc offset, pvr_shade_acc offset_step,
 	int mode, int use_offset, int affine)
 {
 	float inv_w = affine ? 1.0f / wl : 0.0f;
+	struct pvr_fetch f;
+
+	pvr_fetch_init(&f, ti, PVR_INLINE_SAMPLER(sample, tex_r_p4_tw));
 
 	while (count-- > 0) {
 		if ((wl >= *wbufline)) {
@@ -3136,7 +3216,7 @@ static inline __attribute__((always_inline)) void render_hline_shade_pixels(texi
 				if (bilinear)
 					c = bilinear_sample(ti, sample, u, v);
 				else
-					c = sample(ti, u, v);
+					c = pvr_sample(ti, &f, sample, u, v);
 			}
 			c = shade_pixel(c, base, offset, mode, use_offset);
 			if (c & 0xff000000) {
@@ -3279,8 +3359,9 @@ static inline __attribute__((always_inline)) void render_hline_shade_mode(mame_b
 /**
  * Draw a row interpolating the vertex colors, choosing the specialized copy
  * once per row. The modulations without offset are the common cases.
+ * It is not inline, to keep its many copies out of render_span().
  */
-static void render_hline_shaded(mame_bitmap* bitmap, texinfo* ti, int y,
+static __attribute__((noinline)) void render_hline_shaded(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
 	int bilinear, const struct pvr_shade* shade)
 {
