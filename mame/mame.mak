@@ -21,6 +21,7 @@ COREOBJS += $(OBJ)/devices/sente6vb.o \
 	$(OBJ)/devices/midssio.o \
 	$(OBJ)/devices/t5182.o \
 	$(OBJ)/devices/namcoc65.o \
+	$(OBJ)/devices/namcoc67.o \
 	$(OBJ)/devices/namcoc68.o \
 	$(OBJ)/devices/namcoc69.o \
 	$(OBJ)/devices/namcoc71.o \
@@ -1024,6 +1025,7 @@ $(OBJ)/namco.a: \
 	$(OBJ)/drivers/namcos12.o $(OBJ)/machine/namcos12_cdxa.o \
 	$(OBJ)/drivers/namcos2.o $(OBJ)/machine/namcos2.o $(OBJ)/vidhrdw/namcos2.o \
 	$(OBJ)/drivers/namcos21.o $(OBJ)/vidhrdw/namcos21.o \
+	$(OBJ)/drivers/namcos21_c67.o \
 	$(OBJ)/drivers/namcos22.o $(OBJ)/vidhrdw/namcos22.o \
 	$(OBJ)/drivers/namcos23.o \
 	$(OBJ)/drivers/namcos86.o $(OBJ)/vidhrdw/namcos86.o \

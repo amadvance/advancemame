@@ -8988,6 +8988,7 @@ const game_driver * const drivers[] =
 	DRIVER( midssio )
 	DRIVER( t5182 )
 	DRIVER( namcoc65 )
+	DRIVER( namcoc67 )
 	DRIVER( namcoc68 )
 	DRIVER( namcoc69 )
 	DRIVER( namcoc71 )
