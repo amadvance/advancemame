@@ -1187,18 +1187,18 @@ READ16_HANDLER(amiga_autoconfig_r)
 	/* switch off of the base offset */
 	switch (offset / 2) {
 	/*
-		 * 00/02        1  1  x  x     x  0  0  0 = 8 Megabytes
-		 *                    ^  ^     ^  0  0  1 = 64 Kbytes
-		 *                    |  |     |  0  1  0 = 128 Kbytes
-		 *                    |  |     |  0  1  1 = 256 Kbytes
-		 *                    |  |     |  1  0  0 = 1 Megabyte
-		 *                    |  |     |  1  1  0 = 2 Megabytes
-		 *                    |  |     |  1  1  1 = 4 Megabytes
-		 *                    |  |     |
-		 *                    |  |     `-- 1 = multiple devices on this card
-		 *                    |  `-------- 1 = ROM vector offset is valid
-		 *                    `----------- 1 = link into free memory list
-		 */
+	 * * 00/02        1  1  x  x     x  0  0  0 = 8 Megabytes
+	 * *                    ^  ^     ^  0  0  1 = 64 Kbytes
+	 * *                    |  |     |  0  1  0 = 128 Kbytes
+	 * *                    |  |     |  0  1  1 = 256 Kbytes
+	 * *                    |  |     |  1  0  0 = 1 Megabyte
+	 * *                    |  |     |  1  1  0 = 2 Megabytes
+	 * *                    |  |     |  1  1  1 = 4 Megabytes
+	 * *                    |  |     |
+	 * *                    |  |     `-- 1 = multiple devices on this card
+	 * *                    |  `-------- 1 = ROM vector offset is valid
+	 * *                    `----------- 1 = link into free memory list
+	 */
 	case 0x00 / 4 :
 		byte = 0xc0;
 		if (cur_autoconfig->device.link_memory)
@@ -1219,12 +1219,12 @@ READ16_HANDLER(amiga_autoconfig_r)
 		break;
 
 	/*
-		 * 08/0a        x  x  1  1     1  1  1  1
-		 *              ^  ^
-		 *              |  |
-		 *              |  `-- 1 = this board can be shut up
-		 *              `----- 0 = prefer 8 Meg address space
-		 */
+	 * * 08/0a        x  x  1  1     1  1  1  1
+	 * *              ^  ^
+	 * *              |  |
+	 * *              |  `-- 1 = this board can be shut up
+	 * *              `----- 0 = prefer 8 Meg address space
+	 */
 	case 0x08 / 4 :
 		byte = 0x3f;
 		if (!cur_autoconfig->device.prefer_8meg)
@@ -1234,9 +1234,9 @@ READ16_HANDLER(amiga_autoconfig_r)
 		break;
 
 	/*
-		 * 10/12         manufacturers number (high byte, all inverted)
-		 * 14/16                  ''          (low byte, all inverted)
-		 */
+	 * * 10/12         manufacturers number (high byte, all inverted)
+	 * * 14/16                  ''          (low byte, all inverted)
+	 */
 	case 0x10 / 4 :
 		byte = ~cur_autoconfig->device.mfr_number >> 8;
 		break;
@@ -1246,11 +1246,11 @@ READ16_HANDLER(amiga_autoconfig_r)
 		break;
 
 	/*
-		 * 18/1a         optional serial number (all bits inverted) byte0
-		 * 1c/1e                              ''                    byte1
-		 * 20/22                              ''                    byte2
-		 * 24/26                              ''                    byte3
-		 */
+	 * * 18/1a         optional serial number (all bits inverted) byte0
+	 * * 1c/1e                              ''                    byte1
+	 * * 20/22                              ''                    byte2
+	 * * 24/26                              ''                    byte3
+	 */
 	case 0x18 / 4 :
 		byte = ~cur_autoconfig->device.serial_number >> 24;
 		break;
@@ -1268,9 +1268,9 @@ READ16_HANDLER(amiga_autoconfig_r)
 		break;
 
 	/*
-		 * 28/2a         optional ROM vector offset (all bits inverted) high byte
-		 * 2c/2e                              ''                        low byte
-		 */
+	 * * 28/2a         optional ROM vector offset (all bits inverted) high byte
+	 * * 2c/2e                              ''                        low byte
+	 */
 	case 0x28 / 4 :
 		byte = ~cur_autoconfig->device.rom_vector >> 8;
 		break;

@@ -439,9 +439,9 @@ void dst_integrate_step(struct node_description* node)
 	case DISC_INTEGRATE_OP_AMP_1 :
 		if (DST_INTEGRATE__TRG0 != 0) {
 			/*
-				 * This forces the cap to completely charge,
-				 * and the output to go to it's max value.
-				 */
+			 * * This forces the cap to completely charge,
+			 * * and the output to go to it's max value.
+			 */
 			node->output = context->vMaxOut;
 			return;
 		}

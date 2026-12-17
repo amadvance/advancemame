@@ -126,11 +126,11 @@ WRITE16_HANDLER(actionhw_snd_w)
 WRITE16_HANDLER(topdrive_snd_w)
 {
 	/*
-		 * In theory this would be sample banking (it writes a value of 01 on startup)
-		 * however all samples addresses in header are sequential, and data after
-		 * the last used sample doesn't appear to be sound data anyway.
-		 * Furthermore no other values are ever written here
-		 */
+	 * * In theory this would be sample banking (it writes a value of 01 on startup)
+	 * * however all samples addresses in header are sequential, and data after
+	 * * the last used sample doesn't appear to be sound data anyway.
+	 * * Furthermore no other values are ever written here
+	 */
 }
 
 static UINT8 kickgoal_pic_portb, kickgoal_pic_portc, kickgoal_command_pending;

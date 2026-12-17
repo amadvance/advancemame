@@ -1002,9 +1002,9 @@ void dsd_566_step(struct node_description* node)
 			break;
 		case DISC_566_OUT_TRIANGLE :
 			/*
-				 * we can ignore any unused states when
-				 * outputting the cap voltage
-				 */
+			 * * we can ignore any unused states when
+			 * * outputting the cap voltage
+			 */
 			node->output = vCnext;
 			if (info->options & DISC_566_OUT_AC)
 				node->output -= context->triOffset;

@@ -626,9 +626,9 @@ static void SCSP_UpdateRegR(struct _SCSP* SCSP, int reg)
 	case 5 :
 	{
 		/*
-				 * MOFUL/MOEMP/MIOVF/MIFUL/MIEMP and MIBUF, the oldest byte in the
-				 * input FIFO; only reading MIBUF takes the byte
-				 */
+		 * * MOFUL/MOEMP/MIOVF/MIFUL/MIEMP and MIBUF, the oldest byte in the
+		 * * input FIFO; only reading MIBUF takes the byte
+		 */
 		unsigned short v = SCSP->MidiStack[SCSP->MidiR];
 		if (((SCSP->MidiOutW + 1) & 15) == SCSP->MidiOutR)
 			v |= 0x1000;
@@ -641,11 +641,11 @@ static void SCSP_UpdateRegR(struct _SCSP* SCSP, int reg)
 		SCSP->udata.data[0x4 / 2] = v;
 		if (SCSP->ReadPopsMidi) {
 			/*
-					 * reading MIBUF drops the MIDI interrupt; the next event raises
-					 * it again if the FIFO still has bytes. Left raised, the sound
-					 * CPU took it again on an empty FIFO and read stale bytes as
-					 * MIDI data
-					 */
+			 * * reading MIBUF drops the MIDI interrupt; the next event raises
+			 * * it again if the FIFO still has bytes. Left raised, the sound
+			 * * CPU took it again on an empty FIFO and read stale bytes as
+			 * * MIDI data
+			 */
 			SCSP->Int68kCB(0);
 			if (SCSP->MidiR != SCSP->MidiW) {
 				++SCSP->MidiR;
@@ -664,17 +664,17 @@ static void SCSP_UpdateRegR(struct _SCSP* SCSP, int reg)
 		struct _SLOT* sl = SCSP->Slots + (slot & 0x1f);
 		unsigned int CA = (sl->cur_addr >> (SHIFT + 12)) & 0xf;
 		/*
-				 * SGC (envelope state) and EG (attenuation, 0x1f = silent): sound
-				 * drivers read them to know if a voice is free, and with always 0
-				 * the voice looks busy forever (Find Love used only the slot 0
-				 * and had no music)
-				 */
+		 * * SGC (envelope state) and EG (attenuation, 0x1f = silent): sound
+		 * * drivers read them to know if a voice is free, and with always 0
+		 * * the voice looks busy forever (Find Love used only the slot 0
+		 * * and had no music)
+		 */
 		unsigned int SGC = sl->EG.state << 5;
 		unsigned int EG = 0x1f - (sl->EG.volume >> (EG_SHIFT + 5));
 		/*
-				 * a stopped slot keeps the envelope of the last note: it is silent
-				 * anyway, and the driver must see it as free
-				 */
+		 * * a stopped slot keeps the envelope of the last note: it is silent
+		 * * anyway, and the driver must see it as free
+		 */
 		if (!sl->active) {
 			SGC = RELEASE << 5;
 			EG = 0x1f;

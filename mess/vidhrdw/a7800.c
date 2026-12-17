@@ -512,14 +512,14 @@ WRITE8_HANDLER(a7800_MARIA_w)
 		maria_rm = data & 0x03;
 
 		/*
-			 * logerror( "MARIA CTRL: CK:%d DMA:%d CW:%d BC:%d KM:%d RM:%d\n",
-			 *       maria_color_kill ? 1 : 0,
-			 *       ( data & 0x60 ) >> 5,
-			 *       maria_cwidth ? 1 : 0,
-			 *       maria_bcntl ? 1 : 0,
-			 *       maria_kangaroo ? 1 : 0,
-			 *       maria_rm );
-			 */
+		 * * logerror( "MARIA CTRL: CK:%d DMA:%d CW:%d BC:%d KM:%d RM:%d\n",
+		 * *       maria_color_kill ? 1 : 0,
+		 * *       ( data & 0x60 ) >> 5,
+		 * *       maria_cwidth ? 1 : 0,
+		 * *       maria_bcntl ? 1 : 0,
+		 * *       maria_kangaroo ? 1 : 0,
+		 * *       maria_rm );
+		 */
 
 		break;
 	case 0x1D :

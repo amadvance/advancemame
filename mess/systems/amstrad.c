@@ -791,20 +791,20 @@ static OPBASE_HANDLER(amstrad_multiface_opbaseoverride)
 	pc = activecpu_get_pc();
 
 	/*
-		 * there are two places where CALL &0065 can be found
-		 * in the multiface rom. At this address there is a RET.
-		 *
-		 * To disable the multiface from being detected, the multiface
-		 * stop button must be pressed, then the program that was stopped
-		 * must be returned to. When this is done, the multiface cannot
-		 * be detected and the out operations to page the multiface
-		 * ram/rom into the address space will not work!
-		 */
+	 * * there are two places where CALL &0065 can be found
+	 * * in the multiface rom. At this address there is a RET.
+	 *
+	 * * To disable the multiface from being detected, the multiface
+	 * * stop button must be pressed, then the program that was stopped
+	 * * must be returned to. When this is done, the multiface cannot
+	 * * be detected and the out operations to page the multiface
+	 * * ram/rom into the address space will not work!
+	 */
 
 	/*
-		 * I assume that the hardware in the multiface detects
-		 * the PC set to 0x065 and uses this to enable/disable the multiface
-		 */
+	 * * I assume that the hardware in the multiface detects
+	 * * the PC set to 0x065 and uses this to enable/disable the multiface
+	 */
 
 	/* I also use this to allow the stop button to be pressed again */
 	if (pc == 0x0164) {

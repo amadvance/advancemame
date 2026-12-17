@@ -934,8 +934,11 @@ void c64_rom_load(void)
 					romh = cbm_rom[i].chip + 0x2000;
 				}
 			}
-		} else { /*if ((cartridgetype == CartridgeC64)||
-			         (cartridgetype == CartridgeUltimax) )*/
+		} else {
+			/*
+			 * if ((cartridgetype == CartridgeC64)||
+			 * (cartridgetype == CartridgeUltimax) )
+			 */
 			roml = c64_roml;
 			romh = c64_romh;
 			memset(roml, 0, 0x2000);

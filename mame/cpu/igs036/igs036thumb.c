@@ -280,8 +280,9 @@ static const arm7thumb_ophandler thumb_handler[0x40 * 0x10] =
 	&tg0f_1, &tg0f_1, &tg0f_1, &tg0f_1,
 };
 
-/* Shift operations */
-
+/**
+ * Shift operations
+ */
 static void tg00_0(uint32_t pc, uint32_t op) /* Shift left */
 {
 	uint32_t rs, rd, rrs;
@@ -337,8 +338,9 @@ static void tg00_1(uint32_t pc, uint32_t op) /* Shift right */
 	R15 += 2;
 }
 
-/* Arithmetic */
-
+/**
+ * Arithmetic
+ */
 static void tg01_0(uint32_t pc, uint32_t op)
 {
 	uint32_t rs, rd, rrs;
@@ -416,8 +418,9 @@ static void tg01_13(uint32_t pc, uint32_t op) /* SUB Rd, Rs, #imm */
 
 }
 
-/* CMP / MOV */
-
+/**
+ * CMP / MOV
+ */
 static void tg02_0(uint32_t pc, uint32_t op)
 {
 	uint32_t rd = (op & THUMB_INSN_IMM_RD) >> THUMB_INSN_IMM_RD_SHIFT;
@@ -436,8 +439,9 @@ static void tg02_1(uint32_t pc, uint32_t op)
 	HandleThumbALUSubFlags(rd, rn, op2);
 }
 
-/* ADD/SUB immediate */
-
+/**
+ * ADD/SUB immediate
+ */
 static void tg03_0(uint32_t pc, uint32_t op) /* ADD Rd, #Offset8 */
 {
 	uint32_t rn = GetRegister((op & THUMB_INSN_IMM_RD) >> THUMB_INSN_IMM_RD_SHIFT);
@@ -456,8 +460,9 @@ static void tg03_1(uint32_t pc, uint32_t op) /* SUB Rd, #Offset8 */
 	HandleThumbALUSubFlags(rd, rn, op2);
 }
 
-/* Rd & Rm instructions */
-
+/**
+ * Rd & Rm instructions
+ */
 static void tg04_00_00(uint32_t pc, uint32_t op) /* AND Rd, Rs */
 {
 	uint32_t rs = (op & THUMB_ADDSUB_RS) >> THUMB_ADDSUB_RS_SHIFT;
@@ -974,8 +979,9 @@ static void tg05_7(uint32_t pc, uint32_t op) /* LDRSH Rd, [Rn, Rm] */
 	R15 += 2;
 }
 
-/* Word Store w/ Immediate Offset */
-
+/**
+ * Word Store w/ Immediate Offset
+ */
 static void tg06_0(uint32_t pc, uint32_t op) /* Store */
 {
 	uint32_t rn = (op & THUMB_ADDSUB_RS) >> THUMB_ADDSUB_RS_SHIFT;
@@ -1075,8 +1081,9 @@ static void tg0a_1(uint32_t pc, uint32_t op) /* ADD Rd, SP, #nn */
 	R15 += 2;
 }
 
-/* Stack-Related Opcodes */
-
+/**
+ * Stack-Related Opcodes
+ */
 static void tg0b_0(uint32_t pc, uint32_t op) /* ADD SP, #imm */
 {
 	uint32_t addr = (op & THUMB_INSN_IMM);

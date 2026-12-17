@@ -407,8 +407,9 @@ static void srdarwin_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect,
 	}
 }
 
-/* Draw character tiles, each game has different colour masks */
-
+/**
+ * Draw character tiles, each game has different colour masks
+ */
 VIDEO_UPDATE(cobracom)
 {
 	tilemap_set_scrollx(dec8_pf0_tilemap, 0, (dec8_pf0_control[0x10] << 8) + dec8_pf0_control[0x11]);

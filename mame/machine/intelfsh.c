@@ -214,15 +214,19 @@ UINT32 intelflash_read(int chip, UINT32 address)
 	return data;
 }
 
-/* Read an eight-byte bus word from a byte-wide flash. */
+/**
+ * Read an eight-byte bus word from a byte-wide flash.
+ */
 UINT64 intelflash_read8_64le(int chip, UINT32 address, UINT64 mem_mask)
 {
 	const struct flash_chip* c = &chips[chip];
 	UINT64 result = 0;
 	unsigned lane;
 
-	/* In array mode the bus can read all lanes at once. Command modes
-	   still go through the flash state machine for each selected byte. */
+	/*
+	 * In array mode the bus can read all lanes at once. Command modes
+	 * still go through the flash state machine for each selected byte.
+	 */
 	if (c->flash_mode == FM_NORMAL) {
 		const UINT8* memory = c->flash_memory;
 		memcpy(&result, memory + address, sizeof(result));

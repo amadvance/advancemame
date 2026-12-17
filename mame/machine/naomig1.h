@@ -3,9 +3,7 @@
 #ifndef NAOMIG1_H
 #define NAOMIG1_H
 
-/*
- * G1 bus DMA, used by the cartridge boards
- */
+/* G1 bus DMA, used by the cartridge boards */
 
 struct naomi_g1_board {
 	/* Return the data at the current DMA position and set the bytes available, 0 at the end. */

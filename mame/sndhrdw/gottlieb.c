@@ -130,11 +130,11 @@ WRITE8_HANDLER(gottlieb_speech_clock_DAC_w)
 }
 
 /*
-     * partial decoding takes place to minimize chip count in a 6502+6532
-     * system, so both page 0 (direct page) and 1 (stack) access the same
-     * 128-bytes ram,
-     * either with the first 128 bytes of the page or the last 128 bytes
-     */
+ * * partial decoding takes place to minimize chip count in a 6502+6532
+ * * system, so both page 0 (direct page) and 1 (stack) access the same
+ * * 128-bytes ram,
+ * * either with the first 128 bytes of the page or the last 128 bytes
+ */
 
 unsigned char* riot_ram;
 
@@ -149,8 +149,9 @@ WRITE8_HANDLER(riot_ram_w)
 }
 
 static unsigned char riot_regs[32];
-/* lazy handling of the 6532's I/O, and no handling of timers at all */
-
+/**
+ * Lazy handling of the 6532's I/O, and no handling of timers at all
+ */
 READ8_HANDLER(gottlieb_riot_r)
 {
 	switch (offset & 0x1f) {

@@ -257,9 +257,9 @@ static WRITE16_HANDLER(karnov_control_w)
 
 		if (i8751_needs_ack) {
 			/*
-				 * If a command and coin insert happen at once, then the i8751 will queue the
-				 *  coin command until the previous command is ACK'd
-				 */
+			 * * If a command and coin insert happen at once, then the i8751 will queue the
+			 * *  coin command until the previous command is ACK'd
+			 */
 			if (i8751_coin_pending) {
 				i8751_return = i8751_coin_pending;
 				cpunum_set_input_line(0, 6, HOLD_LINE);

@@ -331,9 +331,9 @@ static READ8_HANDLER(g_iobus_r)
 
 		if (startup_key_pending) {
 			/*
-				 * These revisions sample * once before the emulator has polled input.
-				 * Present that key for the first read when the power-on tests are disabled.
-				 */
+			 * * These revisions sample * once before the emulator has polled input.
+			 * * Present that key for the first read when the power-on tests are disabled.
+			 */
 			if (!readinputportbytag_safe("BOOT", 1))
 				keypad &= ~0x10;
 			startup_key_pending = 0;

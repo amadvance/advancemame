@@ -2655,17 +2655,17 @@ static int EditCheatMenu(CheatEntry* entry, int selection)
 		/* NOTE:   read from base cheat (for idx == 0) */
 		kType_Type, /* select      Type                Normal/Delay - Wait - Ignore Decrement - Watch - */
 		/*
-										 *                                 Comment - Select
-										 * NOTE: also uses location type field for comment and select
-										 */
+		 * *                                 Comment - Select
+		 * * NOTE: also uses location type field for comment and select
+		 */
 		/* if((Type != Comment) && (Type != Select)) */
 		/* if(Type != Watch) */
 		kType_OneShot, /* select      OneShot             Off - On */
 		kType_RestorePreviousValue,
 		/*
-										 * select      RestorePreviousValue
-										 *                                 Off - On
-										 */
+		 * * select      RestorePreviousValue
+		 * *                                 Off - On
+		 */
 		/* if((Type == Normal/Delay) || (Type == Wait)) */
 		kType_Delay, /* value       TypeParameter       0 - 7 */
 		/* if(Type == Ignore Decrement) */
@@ -2712,9 +2712,9 @@ static int EditCheatMenu(CheatEntry* entry, int selection)
 		/* if(UserSelect == On) */
 		kType_UserSelectMinimumDisp,
 		/*
-											 * value       UserSelectMinimumDisplay
-											 *                                 0 - 1
-											 */
+		 * * value       UserSelectMinimumDisplay
+		 * *                                 0 - 1
+		 */
 		kType_UserSelectMinimum,
 		/* value       UserSelectMinimum   0 - 1 */
 		kType_UserSelectBCD, /* select      UserSelectBCD       Off - On */
@@ -2727,20 +2727,20 @@ static int EditCheatMenu(CheatEntry* entry, int selection)
 		kType_Endianness, /* select      Endianness          Normal - Swap */
 		kType_LocationType, /* select      LocationType        Normal - Region - Mapped Memory - EEPROM - */
 		/*
-										 *                                 Relative Address
-										 * NOTE: also uses LocationParameter for EEPROM type
-										 */
+		 * *                                 Relative Address
+		 * * NOTE: also uses LocationParameter for EEPROM type
+		 */
 		/* if((LocationType == Normal) || (LocationType == HandlerMemory)) */
 		kType_CPU, /* value       LocationParameter   0 - 31 */
 		/* if(LocationType == Region) */
 		kType_Region, /* select      LocationParameter   CPU1 - CPU2 - CPU3 - CPU4 - CPU5 - CPU6 - CPU7 - */
 		/*
-										 * CPU8 - GFX1 - GFX2 - GFX3 - GFX4 - GFX5 - GFX6 -
-										 * GFX7 - GFX8 - PROMS - SOUND1 - SOUND2 - SOUND3 -
-										 * SOUND4 - SOUND5 - SOUND6 - SOUND7 - SOUND8 -
-										 * USER1 - USER2 - USER3 - USER4 - USER5 - USER6 -
-										 * USER7
-										 */
+		 * * CPU8 - GFX1 - GFX2 - GFX3 - GFX4 - GFX5 - GFX6 -
+		 * * GFX7 - GFX8 - PROMS - SOUND1 - SOUND2 - SOUND3 -
+		 * * SOUND4 - SOUND5 - SOUND6 - SOUND7 - SOUND8 -
+		 * * USER1 - USER2 - USER3 - USER4 - USER5 - USER6 -
+		 * * USER7
+		 */
 		/* if(LocationType == RelativeAddress) */
 		kType_PackedCPU, /* value       LocationParameter   0 - 7 */
 		/* NOTE: packed in to upper three bits of LocationParameter */

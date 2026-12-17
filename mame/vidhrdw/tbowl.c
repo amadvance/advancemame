@@ -1,7 +1,9 @@
 // license:BSD-3-Clause
 // copyright-holders:David Haywood
 
-/* see drivers/tbowl.c for more info */
+/*
+ * see drivers/tbowl.c for more info
+ */
 
 #include "driver.h"
 

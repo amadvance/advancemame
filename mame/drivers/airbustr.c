@@ -216,17 +216,17 @@ static READ8_HANDLER(devram_r)
 
 	switch (offset) {
 	/*
-		 * Reading efe0 probably resets a watchdog mechanism
-		 * that would reset the main cpu. We avoid this and patch
-		 * the rom instead (main cpu has to be reset once at startup)
-		 */
+	 * * Reading efe0 probably resets a watchdog mechanism
+	 * * that would reset the main cpu. We avoid this and patch
+	 * * the rom instead (main cpu has to be reset once at startup)
+	 */
 	case 0xfe0 :
 		return 0 /*watchdog_reset_r(0)*/;
 
 	/*
-		 * Reading a word at eff2 probably yelds the product
-		 * of the words written to eff0 and eff2
-		 */
+	 * * Reading a word at eff2 probably yelds the product
+	 * * of the words written to eff0 and eff2
+	 */
 	case 0xff2 :
 	case 0xff3 :
 	{
@@ -237,9 +237,9 @@ static READ8_HANDLER(devram_r)
 	}       break;
 
 	/*
-		 * Reading eff4, F0 times must yield at most 80-1 consecutive
-		 * equal values
-		 */
+	 * * Reading eff4, F0 times must yield at most 80-1 consecutive
+	 * * equal values
+	 */
 	case 0xff4 :
 		return mame_rand();
 

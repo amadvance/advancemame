@@ -685,9 +685,7 @@ char* auto_strdup(const char* str)
 	return strcpy(auto_malloc(strlen(str) + 1), str);
 }
 
-/**
- * Print a message and escape back to the OSD layer
- */
+/* Print a message and escape back to the OSD layer */
 static DECL_NORETURN void fatalerror_va(int code, const char* text, va_list arg) ATTR_NORETURN;
 
 static void fatalerror_va(int code, const char* text, va_list arg)

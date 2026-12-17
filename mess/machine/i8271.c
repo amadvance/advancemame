@@ -668,9 +668,9 @@ static void i8271_command_execute(void)
 			i8271_get_drive();
 
 			/*
-					 * assumption: select bits reflect the select bits from the previous
-					 * command. i.e. read drive status
-					 */
+			 * * assumption: select bits reflect the select bits from the previous
+			 * * command. i.e. read drive status
+			 */
 			data = (i8271.drive_control_output & ~0x0c0)
 				| (i8271.CommandRegister & 0x0c0);
 
@@ -834,9 +834,9 @@ static void i8271_command_execute(void)
 			i8271.side = (i8271.CommandParameters[1] >> 5) & 0x01;
 
 			/*
-					 * load head - on mini-sized drives this turns on the disc motor,
-					 * on standard-sized drives this loads the head and turns the motor on
-					 */
+			 * * load head - on mini-sized drives this turns on the disc motor,
+			 * * on standard-sized drives this loads the head and turns the motor on
+			 */
 			floppy_drive_set_motor_state(img, i8271.CommandParameters[1] & 0x08);
 			floppy_drive_set_ready_state(img, 1, 1);
 
@@ -1292,7 +1292,9 @@ READ8_HANDLER(i8271_r)
 	return 0x0ff;
 }
 
-/* to be completed! */
+/**
+ * To be completed!
+ */
 READ8_HANDLER(i8271_dack_r)
 {
 	return i8271_data_r(offset);

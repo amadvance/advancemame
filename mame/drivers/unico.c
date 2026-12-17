@@ -40,12 +40,11 @@ WRITE16_HANDLER(YM3812_data_port_0_msb_w)
 	if (ACCESSING_MSB) YM3812_write_port_0_w(0, data >> 8);
 }
 
-/*
+/**
  * Lines starting with an empty comment in the following MemoryReadAddress
  * arrays are there for debug (e.g. the game does not read from those ranges
  * AFAIK)
  */
-
 static WRITE16_HANDLER(burglarx_sound_bank_w)
 {
 	if (ACCESSING_MSB) {

@@ -337,9 +337,9 @@ unsigned Dasm9900(char* buffer, unsigned pc, int model_id, UINT16 (*readop)(offs
 	if ((model_id == TI990_10_ID) || (model_id >= TMS99000_ID))
 		processor_mask |= ps_mapper;
 	/*
-		 * processors with memory mapper (ti990/10, ti990/12,
-		 * and tms99000 with mapper coprocessor)
-		 */
+	 * * processors with memory mapper (ti990/10, ti990/12,
+	 * * and tms99000 with mapper coprocessor)
+	 */
 	if ((model_id >= TMS9995_ID))
 		processor_mask |= ps_tms9995; /* ti990/12, tms9995, and later */
 

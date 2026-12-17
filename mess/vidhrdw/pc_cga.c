@@ -695,9 +695,9 @@ static void cga_gfx_2bpp(mame_bitmap* bitmap, struct crtc6845* crtc)
 	pc_cga_check_palette();
 	switch (CGA_CHIPSET) {
 	/*
-		 * The IBM Professional Graphics Controller behaves like
-		 * the PC1512, btw.
-		 */
+	 * * The IBM Professional Graphics Controller behaves like
+	 * * the PC1512, btw.
+	 */
 	case CGA_CHIPSET_PC1512 :
 		if ((colorset < 32) && (cga.mode_control & 4)) colorset += 64;
 		break;
@@ -925,9 +925,9 @@ static void cga_pgfx_2bpp(mame_bitmap* bitmap, struct crtc6845* crtc)
 	pc_cga_check_palette();
 	switch (CGA_CHIPSET) {
 	/*
-		 * The IBM Professional Graphics Controller behaves like
-		 * the PC1512, btw.
-		 */
+	 * * The IBM Professional Graphics Controller behaves like
+	 * * the PC1512, btw.
+	 */
 	case CGA_CHIPSET_PC1512 :
 		if ((colorset < 32) && (cga.mode_control & 4)) colorset += 64;
 		break;

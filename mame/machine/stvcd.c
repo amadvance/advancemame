@@ -365,9 +365,9 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 		case 0x0300 : /* get session info (lower byte = session # to get?) */
 			      /* bios is interested in returns in cr3 and cr4 */
 			/*
-						 * cr3 should be data track #
-						 * cr4 must be > 1 and < 100 or bios gets angry.
-						 */
+			 * * cr3 should be data track #
+			 * * cr4 must be > 1 and < 100 or bios gets angry.
+			 */
 			logerror("CD: Get Session Info (PC=%x)\n", activecpu_get_pc());
 			switch (cr1 & 0xff) {
 			case 0 : /* get total session info / disc start */
@@ -413,9 +413,9 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 
 		case 0x0600 : /* end data transfer */
 			/*
-						 * returns # of bytes transfered (24 bits) in
-						 * low byte of cr1 (MSB) and cr2 (middle byte, LSB)
-						 */
+			 * * returns # of bytes transfered (24 bits) in
+			 * * low byte of cr1 (MSB) and cr2 (middle byte, LSB)
+			 */
 			logerror("CD: End data transfer (PC=%x)\n", activecpu_get_pc());
 			hirqreg |= (CMOK | ESEL | EFLS | SCDQ | DRDY);
 			temp = wordsread; /* (should this return the # of words actually read?) */
@@ -497,9 +497,9 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 
 		case 0x4000 : /* Set Filter Range */
 			/*
-						 * cr1 low + cr2 = FAD0, cr3 low + cr4 = FAD1
-						 * cr3 hi = filter num.
-						 */
+			 * * cr1 low + cr2 = FAD0, cr3 low + cr4 = FAD1
+			 * * cr3 hi = filter num.
+			 */
 			logerror("CD: Set Filter Range (PC=%x)\n", activecpu_get_pc());
 			hirqreg |= (CMOK | ESEL | DRDY);
 			cr2 = 0x4101; /* ctrl/adr in hi byte, track # in low byte */
@@ -709,14 +709,14 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			} else {
 				cr2 = 6; /* 6 words for single file */
 				/*
-							 * first 4 bytes = FAD address
-							 * second 4 bytes = length
-							 * last 4 bytes:
-							 * - unit size
-							 * - gap size
-							 * - file #
-							 * attributes flags
-							 */
+				 * * first 4 bytes = FAD address
+				 * * second 4 bytes = length
+				 * * last 4 bytes:
+				 * * - unit size
+				 * * - gap size
+				 * * - file #
+				 * * attributes flags
+				 */
 
 				/* start ptr at last 4k from end */
 				dbufptr = (508 * 1024);

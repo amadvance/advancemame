@@ -283,9 +283,9 @@ static void update_irq(void);
 static UINT8 lamps[224]; /* 224 multiplexed lamps  (2 8X8 matrices) PIAs take care of this in some form */
 /* static UINT8 inputs[32];      // 32  multiplexed inputs - but a further 8 possible per AUX. */
 /*
-								 * Two connectors 'orange' (sampled every 8ms) and 'black' (sampled every 16ms)
-								 * Each connector carries two banks of eight inputs and two enable signals
-								 */
+ * * Two connectors 'orange' (sampled every 8ms) and 'black' (sampled every 16ms)
+ * * Each connector carries two banks of eight inputs and two enable signals
+ */
 
 static int optic_pattern;
 static UINT16 lamp_strobe;
@@ -1108,10 +1108,10 @@ void scn2674_write_init_regs(UINT8 data)
 
 	case 5 :
 		/*
-		    * IR5 - Active Characters Per Row
-		    * cccc cccc
-		    * c = Characters Per Row
-		    */
+		 * * IR5 - Active Characters Per Row
+		 * * cccc cccc
+		 * * c = Characters Per Row
+		 */
 		IR5_scn2674_character_per_row = data;
 		LOGSTUFF("IR5 - Active Characters Per Row %02x\n", IR5_scn2674_character_per_row);
 		break;
@@ -1370,18 +1370,18 @@ READ16_HANDLER(mpu4_vid_scn2674_r)
 	switch (offset) {
 
 	/*
-		 * Status / Irq Register
-		 *
-		 * --RV ZSRs
-		 *
-		 * -- = ALWAYS 0
-		 * R  = RDFLG (Status Register Only)
-		 * V  = Vblank
-		 * Z  = Line Zero
-		 * S  = Split 1
-		 * R  = Ready
-		 * s  = Split 2
-		 */
+	 * * Status / Irq Register
+	 *
+	 * * --RV ZSRs
+	 *
+	 * * -- = ALWAYS 0
+	 * * R  = RDFLG (Status Register Only)
+	 * * V  = Vblank
+	 * * Z  = Line Zero
+	 * * S  = Split 1
+	 * * R  = Ready
+	 * * s  = Split 2
+	 */
 	case 0 :
 		printf("Read Irq Register %06x\n", activecpu_get_pc());
 		return scn2674_irq_register;

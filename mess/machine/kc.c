@@ -305,8 +305,9 @@ static struct kc85_module* modules[256 >> 2];
  * Id's for known modules are listed above.
  */
 
-/* bus drivers 4 */
-
+/**
+ * Bus drivers 4
+ */
 READ8_HANDLER(kc85_module_r)
 {
 	int port_upper;
@@ -1342,9 +1343,9 @@ WRITE8_HANDLER(kc85_4_pio_data_w)
 		speaker_level = (data >> 1) & 0x0f;
 
 		/*
-			 * this might not be correct, the range might
-			 * be logarithmic and not linear!
-			 */
+		 * * this might not be correct, the range might
+		 * * be logarithmic and not linear!
+		 */
 		speaker_level_w(0, (speaker_level << 4));
 	}
 	break;
@@ -1594,9 +1595,9 @@ WRITE8_HANDLER(kc85_3_pio_data_w)
 		speaker_level = (data >> 1) & 0x0f;
 
 		/*
-			 * this might not be correct, the range might
-			 * be logarithmic and not linear!
-			 */
+		 * * this might not be correct, the range might
+		 * * be logarithmic and not linear!
+		 */
 		speaker_level_w(0, (speaker_level << 4));
 	}
 	break;

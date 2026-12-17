@@ -11,7 +11,7 @@
  * todo: fill in protection chip data
  *
  * Year  Game                       Developer         Protection Chip  Board
- * ====================       ================  ===============
+ * ================
  * 1989  Bloxeed                    Sega / Elorg                       C
  * 1990  Columns                    Sega                               C
  * 1990  Columns II                 Sega                               C
@@ -429,15 +429,15 @@ static WRITE16_HANDLER(io_chip_w)
 	/* miscellaneous output */
 	case 0x06 / 2 :
 		/*
-			 * D7 : To pin 3 of JP15. (Watchdog clock control)
-			 * D6 : To MUTE input pin on TDA1518BQ amplifier.
-			 * D5 : To CN2 pin 10. (Unknown purpose)
-			 * D4 : To CN2 pin 11. (Unknown purpose)
-			 * D3 : To CN1 pin K. (Coin lockout 2)
-			 * D2 : To CN1 pin 9. (Coin lockout 1)
-			 * D1 : To CN1 pin J. (Coin meter 2)
-			 * D0 : To CN1 pin 8. (Coin meter 1)
-			 */
+		 * * D7 : To pin 3 of JP15. (Watchdog clock control)
+		 * * D6 : To MUTE input pin on TDA1518BQ amplifier.
+		 * * D5 : To CN2 pin 10. (Unknown purpose)
+		 * * D4 : To CN2 pin 11. (Unknown purpose)
+		 * * D3 : To CN1 pin K. (Coin lockout 2)
+		 * * D2 : To CN1 pin 9. (Coin lockout 1)
+		 * * D1 : To CN1 pin J. (Coin meter 2)
+		 * * D0 : To CN1 pin 8. (Coin meter 1)
+		 */
 		coin_counter_w(1, data & 0x02);
 		coin_counter_w(0, data & 0x01);
 		break;
@@ -445,15 +445,15 @@ static WRITE16_HANDLER(io_chip_w)
 	/* banking */
 	case 0x0e / 2 :
 		/*
-			 * D7 : To pin A19 of CN4
-			 * D6 : To pin B19 of CN4
-			 * D5 : ?
-			 * D4 : ?
-			 * D3 : To pin 31 of uPD7759 sample ROM (A18 on a 27C040)
-			 * D2 : To pin 30 of uPD7759 sample ROM (A17 on a 27C040)
-			 * D1 : To A10 of color RAM
-			 * D0 : To A9 of color RAM
-			 */
+		 * * D7 : To pin A19 of CN4
+		 * * D6 : To pin B19 of CN4
+		 * * D5 : ?
+		 * * D4 : ?
+		 * * D3 : To pin 31 of uPD7759 sample ROM (A18 on a 27C040)
+		 * * D2 : To pin 30 of uPD7759 sample ROM (A17 on a 27C040)
+		 * * D1 : To A10 of color RAM
+		 * * D0 : To A9 of color RAM
+		 */
 		newbank = data & 3;
 		if (newbank != palbank) {
 			force_partial_update(cpu_getscanline() + 1);

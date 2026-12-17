@@ -1846,47 +1846,47 @@ WRITE8_HANDLER(coco3_gime_w)
 	switch (offset) {
 	case 0 :
 		/*
-			 * $FF90 Initialization register 0
-			 *       Bit 7 COCO 1=CoCo compatible mode
-			 *       Bit 6 MMUEN 1=MMU enabled
-			 *       Bit 5 IEN 1 = GIME chip IRQ enabled
-			 *       Bit 4 FEN 1 = GIME chip FIRQ enabled
-			 *       Bit 3 MC3 1 = RAM at FEXX is constant
-			 *       Bit 2 MC2 1 = standard SCS (Spare Chip Select)
-			 *       Bit 1 MC1 ROM map control
-			 *       Bit 0 MC0 ROM map control
-			 */
+		 * * $FF90 Initialization register 0
+		 * *       Bit 7 COCO 1=CoCo compatible mode
+		 * *       Bit 6 MMUEN 1=MMU enabled
+		 * *       Bit 5 IEN 1 = GIME chip IRQ enabled
+		 * *       Bit 4 FEN 1 = GIME chip FIRQ enabled
+		 * *       Bit 3 MC3 1 = RAM at FEXX is constant
+		 * *       Bit 2 MC2 1 = standard SCS (Spare Chip Select)
+		 * *       Bit 1 MC1 ROM map control
+		 * *       Bit 0 MC0 ROM map control
+		 */
 		coco3_mmu_update(0, 8);
 		break;
 
 	case 1 :
 		/*
-			 * $FF91 Initialization register 1
-			 *       Bit 7 Unused
-			 *       Bit 6 Unused
-			 *       Bit 5 TINS Timer input select; 1 = 280 nsec, 0 = 63.5 usec
-			 *       Bit 4 Unused
-			 *       Bit 3 Unused
-			 *       Bit 2 Unused
-			 *       Bit 1 Unused
-			 *       Bit 0 TR Task register select
-			 */
+		 * * $FF91 Initialization register 1
+		 * *       Bit 7 Unused
+		 * *       Bit 6 Unused
+		 * *       Bit 5 TINS Timer input select; 1 = 280 nsec, 0 = 63.5 usec
+		 * *       Bit 4 Unused
+		 * *       Bit 3 Unused
+		 * *       Bit 2 Unused
+		 * *       Bit 1 Unused
+		 * *       Bit 0 TR Task register select
+		 */
 		coco3_mmu_update(0, 8);
 		coco3_timer_reset();
 		break;
 
 	case 2 :
 		/*
-			 * $FF92 Interrupt request enable register
-			 *       Bit 7 Unused
-			 *       Bit 6 Unused
-			 *       Bit 5 TMR Timer interrupt
-			 *       Bit 4 HBORD Horizontal border interrupt
-			 *       Bit 3 VBORD Vertical border interrupt
-			 *     ! Bit 2 EI2 Serial data interrupt
-			 *       Bit 1 EI1 Keyboard interrupt
-			 *       Bit 0 EI0 Cartridge interrupt
-			 */
+		 * * $FF92 Interrupt request enable register
+		 * *       Bit 7 Unused
+		 * *       Bit 6 Unused
+		 * *       Bit 5 TMR Timer interrupt
+		 * *       Bit 4 HBORD Horizontal border interrupt
+		 * *       Bit 3 VBORD Vertical border interrupt
+		 * *     ! Bit 2 EI2 Serial data interrupt
+		 * *       Bit 1 EI1 Keyboard interrupt
+		 * *       Bit 0 EI0 Cartridge interrupt
+		 */
 		if (LOG_INT_MASKING) {
 			logerror("CoCo3 IRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
 				(data & 0x20) ? "TMR " : "",
@@ -1900,16 +1900,16 @@ WRITE8_HANDLER(coco3_gime_w)
 
 	case 3 :
 		/*
-			 * $FF93 Fast interrupt request enable register
-			 *       Bit 7 Unused
-			 *       Bit 6 Unused
-			 *       Bit 5 TMR Timer interrupt
-			 *       Bit 4 HBORD Horizontal border interrupt
-			 *       Bit 3 VBORD Vertical border interrupt
-			 *     ! Bit 2 EI2 Serial border interrupt
-			 *       Bit 1 EI1 Keyboard interrupt
-			 *       Bit 0 EI0 Cartridge interrupt
-			 */
+		 * * $FF93 Fast interrupt request enable register
+		 * *       Bit 7 Unused
+		 * *       Bit 6 Unused
+		 * *       Bit 5 TMR Timer interrupt
+		 * *       Bit 4 HBORD Horizontal border interrupt
+		 * *       Bit 3 VBORD Vertical border interrupt
+		 * *     ! Bit 2 EI2 Serial border interrupt
+		 * *       Bit 1 EI1 Keyboard interrupt
+		 * *       Bit 0 EI0 Cartridge interrupt
+		 */
 		if (LOG_INT_MASKING) {
 			logerror("CoCo3 FIRQ: Interrupts { %s%s%s%s%s%s} enabled\n",
 				(data & 0x20) ? "TMR " : "",
@@ -1923,80 +1923,80 @@ WRITE8_HANDLER(coco3_gime_w)
 
 	case 4 :
 		/*
-			 * $FF94 Timer register MSB
-			 *       Bits 4-7 Unused
-			 *       Bits 0-3 High order four bits of the timer
-			 */
+		 * * $FF94 Timer register MSB
+		 * *       Bits 4-7 Unused
+		 * *       Bits 0-3 High order four bits of the timer
+		 */
 		coco3_timer_reset();
 		break;
 
 	case 5 :
 		/*
-			 * $FF95 Timer register LSB
-			 *       Bits 0-7 Low order eight bits of the timer
-			 */
+		 * * $FF95 Timer register LSB
+		 * *       Bits 0-7 Low order eight bits of the timer
+		 */
 		break;
 
 	case 8 :
 		/*
-			 * $FF98 Video Mode Register
-			 *       Bit 7 BP 0 = Text modes, 1 = Graphics modes
-			 *       Bit 6 Unused
-			 *     ! Bit 5 BPI Burst Phase Invert (Color Set)
-			 *       Bit 4 MOCH 1 = Monochrome on Composite
-			 *     ! Bit 3 H50 1 = 50 Hz power, 0 = 60 Hz power
-			 *       Bits 0-2 LPR Lines per row
-			 */
+		 * * $FF98 Video Mode Register
+		 * *       Bit 7 BP 0 = Text modes, 1 = Graphics modes
+		 * *       Bit 6 Unused
+		 * *     ! Bit 5 BPI Burst Phase Invert (Color Set)
+		 * *       Bit 4 MOCH 1 = Monochrome on Composite
+		 * *     ! Bit 3 H50 1 = 50 Hz power, 0 = 60 Hz power
+		 * *       Bits 0-2 LPR Lines per row
+		 */
 		break;
 
 	case 9 :
 		/*
-			 * $FF99 Video Resolution Register
-			 *       Bit 7 Undefined
-			 *       Bits 5-6 LPF Lines per Field (Number of Rows)
-			 *       Bits 2-4 HRES Horizontal Resolution
-			 *       Bits 0-1 CRES Color Resolution
-			 */
+		 * * $FF99 Video Resolution Register
+		 * *       Bit 7 Undefined
+		 * *       Bits 5-6 LPF Lines per Field (Number of Rows)
+		 * *       Bits 2-4 HRES Horizontal Resolution
+		 * *       Bits 0-1 CRES Color Resolution
+		 */
 		break;
 
 	case 10 :
 		/*
-			 * $FF9A Border Register
-			 *       Bits 6,7 Unused
-			 *       Bits 0-5 BRDR Border color
-			 */
+		 * * $FF9A Border Register
+		 * *       Bits 6,7 Unused
+		 * *       Bits 0-5 BRDR Border color
+		 */
 		break;
 
 	case 12 :
 		/*
-			 * $FF9C Vertical Scroll Register
-			 *       Bits 4-7 Reserved
-			 *     ! Bits 0-3 VSC Vertical Scroll bits
-			 */
+		 * * $FF9C Vertical Scroll Register
+		 * *       Bits 4-7 Reserved
+		 * *     ! Bits 0-3 VSC Vertical Scroll bits
+		 */
 		break;
 
 	case 11 :
 	case 13 :
 	case 14 :
 		/*
-			 * $FF9B,$FF9D,$FF9E Vertical Offset Registers
-			 *
-			 *  According to JK, if an odd value is placed in $FF9E on the 1986
-			 *  GIME, the GIME crashes
-			 *
-			 * The reason that $FF9B is not mentioned in offical documentation
-			 * is because it is only meaninful in CoCo 3's with the 2MB upgrade
-			 */
+		 * * $FF9B,$FF9D,$FF9E Vertical Offset Registers
+		 *
+		 * *  According to JK, if an odd value is placed in $FF9E on the 1986
+		 * *  GIME, the GIME crashes
+		 *
+		 * * The reason that $FF9B is not mentioned in offical documentation
+		 * * is because it is only meaninful in CoCo 3's with the 2MB upgrade
+		 */
 		break;
 
 	case 15 :
 		/*
-			 *  $FF9F Horizontal Offset Register
-			 *        Bit 7 HVEN Horizontal Virtual Enable
-			 *        Bits 0-6 X0-X6 Horizontal Offset Address
-			 *
-			 * Unline $FF9D-E, this value can be modified mid frame
-			 */
+		 * *  $FF9F Horizontal Offset Register
+		 * *        Bit 7 HVEN Horizontal Virtual Enable
+		 * *        Bits 0-6 X0-X6 Horizontal Offset Address
+		 *
+		 * * Unline $FF9D-E, this value can be modified mid frame
+		 */
 		break;
 	}
 }

@@ -1790,8 +1790,9 @@ WRITE16_HANDLER(genesis_68000_vdp_w)
 	genesis_vdp_write(&genesis_vdp, offset, data, mem_mask);
 }
 
-/* Main Genesis Z80 */
-
+/**
+ * Main Genesis Z80
+ */
 READ8_HANDLER(genesis_z80_vdp_r)
 {
 	return 0;

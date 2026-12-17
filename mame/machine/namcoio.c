@@ -848,10 +848,10 @@ static void namco_customio_56XX_run(int chip)
 		io[chip].coins_per_cred[1] = IORAM_READ(11);
 		io[chip].creds_per_coin[1] = IORAM_READ(12);
 		/*
-			 * IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			 * IORAM_READ(14) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			 * IORAM_READ(15) = 0; meaning unknown
-			 */
+		 * * IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+		 * * IORAM_READ(14) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+		 * * IORAM_READ(15) = 0; meaning unknown
+		 */
 		break;
 
 	case 4 : /* druaga, digdug chip #1: read dip switches and inputs */
@@ -862,9 +862,9 @@ static void namco_customio_56XX_run(int chip)
 	case 7 : /* bootup check (liblrabl only) */
 	{
 		/*
-				 * liblrabl chip #1: 9-15 = f 1 2 3 4 0 0, expects 2 = e
-				 * liblrabl chip #2: 9-15 = 0 1 4 5 5 0 0, expects 7 = 6
-				 */
+		 * * liblrabl chip #1: 9-15 = f 1 2 3 4 0 0, expects 2 = e
+		 * * liblrabl chip #2: 9-15 = 0 1 4 5 5 0 0, expects 7 = 6
+		 */
 		IORAM_WRITE(2, 0xe);
 		IORAM_WRITE(7, 0x6);
 	}
@@ -875,10 +875,10 @@ static void namco_customio_56XX_run(int chip)
 		int i, sum;
 
 		/*
-				 * superpac: 9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
-				 * motos:    9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
-				 * phozon:   9-15 = 1 2 3 4 5 6 7, expects 0-1 = 1 c. 0x1c = 1+2+3+4+5+6+7
-				 */
+		 * * superpac: 9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
+		 * * motos:    9-15 = f f f f f f f, expects 0-1 = 6 9. 0x69 = f+f+f+f+f+f+f.
+		 * * phozon:   9-15 = 1 2 3 4 5 6 7, expects 0-1 = 1 c. 0x1c = 1+2+3+4+5+6+7
+		 */
 		sum = 0;
 		for (i = 9; i < 16; i++)
 			sum += IORAM_READ(i);
@@ -953,10 +953,10 @@ static void namco_customio_58XX_run(int chip)
 		io[chip].coins_per_cred[1] = IORAM_READ(11);
 		io[chip].creds_per_coin[1] = IORAM_READ(12);
 		/*
-			 * IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			 * IORAM_READ(14) = 0; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
-			 * IORAM_READ(15) = 0; meaning unknown
-			 */
+		 * * IORAM_READ(13) = 1; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+		 * * IORAM_READ(14) = 0; meaning unknown - possibly a 3rd coin input? (there's a IPT_UNUSED bit in port A)
+		 * * IORAM_READ(15) = 0; meaning unknown
+		 */
 		break;
 
 	case 3 : /* process coin and start inputs, read switch inputs */

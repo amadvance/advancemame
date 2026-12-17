@@ -1049,15 +1049,15 @@ static WRITE16_HANDLER(standard_io_w)
 	switch (offset & (0x3000 / 2)) {
 	case 0x0000 / 2 :
 		/*
-			 * D7 : 1 for most games, 0 for ddux, sdi, wb3
-			 * D6 : 1= Screen flip, 0= Normal screen display
-			 * D5 : 1= Display on, 0= Display off
-			 * D4 : 0 for most games, 1 for eswat
-			 * D3 : Output to lamp 2 (1= On, 0= Off)
-			 * D2 : Output to lamp 1 (1= On, 0= Off)
-			 * D1 : (Output to coin counter 2?)
-			 * D0 : Output to coin counter 1
-			 */
+		 * * D7 : 1 for most games, 0 for ddux, sdi, wb3
+		 * * D6 : 1= Screen flip, 0= Normal screen display
+		 * * D5 : 1= Display on, 0= Display off
+		 * * D4 : 0 for most games, 1 for eswat
+		 * * D3 : Output to lamp 2 (1= On, 0= Off)
+		 * * D2 : Output to lamp 1 (1= On, 0= Off)
+		 * * D1 : (Output to coin counter 2?)
+		 * * D0 : Output to coin counter 1
+		 */
 		segaic16_tilemap_set_flip(0, data & 0x40);
 		segaic16_sprites_set_flip(0, data & 0x40);
 		if (!disable_screen_blanking)
@@ -1159,13 +1159,13 @@ static WRITE8_HANDLER(upd7759_control_w)
 		case ROM_BOARD_171_5358 :
 		case ROM_BOARD_171_5358_SMALL :
 			/*
-				 * D5 : /CS for ROM at A11
-				 * D4 : /CS for ROM at A10
-				 * D3 : /CS for ROM at A9
-				 * D2 : /CS for ROM at A8
-				 * D1 : A15 for all ROMs (Or ignored for 27256's)
-				 * D0 : A14 for all ROMs
-				 */
+			 * * D5 : /CS for ROM at A11
+			 * * D4 : /CS for ROM at A10
+			 * * D3 : /CS for ROM at A9
+			 * * D2 : /CS for ROM at A8
+			 * * D1 : A15 for all ROMs (Or ignored for 27256's)
+			 * * D0 : A14 for all ROMs
+			 */
 			if (!(data & 0x04)) bankoffs = 0x00000;
 			if (!(data & 0x08)) bankoffs = 0x10000;
 			if (!(data & 0x10)) bankoffs = 0x20000;
@@ -1176,26 +1176,26 @@ static WRITE8_HANDLER(upd7759_control_w)
 		case ROM_BOARD_171_5521 :
 		case ROM_BOARD_171_5704_EXTRA_RAM :
 			/*
-				 * D5 : Unused
-				 * D4 : Unused
-				 * D3 : ROM select 0=A11, 1=A12
-				 * D2 : A16 for all ROMs
-				 * D1 : A15 for all ROMs
-				 * D0 : A14 for all ROMs
-				 */
+			 * * D5 : Unused
+			 * * D4 : Unused
+			 * * D3 : ROM select 0=A11, 1=A12
+			 * * D2 : A16 for all ROMs
+			 * * D1 : A15 for all ROMs
+			 * * D0 : A14 for all ROMs
+			 */
 			bankoffs = ((data & 0x08) >> 3) * 0x20000;
 			bankoffs += (data & 0x07) * 0x4000;
 			break;
 
 		case ROM_BOARD_171_5797 :
 			/*
-				 * D5 : Unused
-				 * D4 : A17 for all ROMs
-				 * D3 : ROM select 0=A11, 1=A12
-				 * D2 : A16 for all ROMs
-				 * D1 : A15 for all ROMs
-				 * D0 : A14 for all ROMs
-				 */
+			 * * D5 : Unused
+			 * * D4 : A17 for all ROMs
+			 * * D3 : ROM select 0=A11, 1=A12
+			 * * D2 : A16 for all ROMs
+			 * * D1 : A15 for all ROMs
+			 * * D0 : A14 for all ROMs
+			 */
 			bankoffs = ((data & 0x08) >> 3) * 0x40000;
 			bankoffs += ((data & 0x10) >> 4) * 0x20000;
 			bankoffs += (data & 0x07) * 0x04000;

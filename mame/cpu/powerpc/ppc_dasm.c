@@ -469,9 +469,9 @@ static void SPR(char* dest, int spr_field)
 	case 1013 :      strcat(dest, "dabr"); break; /* unsupported on 603e/EC603e */
 
 	/*
-		 * Some PowerPC implementations may implement MFTB and MFSPR identically,
-		 * therefore TBR registers are also decoded here
-		 */
+	 * * Some PowerPC implementations may implement MFTB and MFSPR identically,
+	 * * therefore TBR registers are also decoded here
+	 */
 
 	case 268 :       strcat(dest, "tbl"); break;
 	case 269 :       strcat(dest, "tbu"); break;

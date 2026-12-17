@@ -451,7 +451,9 @@ WRITE8_HANDLER(msm8251_control_w)
 	}
 }
 
-/* read status */
+/**
+ * Read status
+ */
 READ8_HANDLER(msm8251_status_r)
 {
 #ifdef VERBOSE
@@ -496,7 +498,9 @@ static void msm8251_receive_character(UINT8 ch)
 	msm8251_update_rx_ready();
 }
 
-/* read data */
+/**
+ * Read data
+ */
 READ8_HANDLER(msm8251_data_r)
 {
 	logerror("read data: %02x\n", uart.data);

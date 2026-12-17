@@ -1137,10 +1137,10 @@ static void execute_instruction(void)
 		AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
 
 		/*
-			 * I think we need to check for overflow before checking for -0,
-			 * because the sum -0+-0 = -0 = +0 would generate an overflow
-			 * otherwise.
-			 */
+		 * * I think we need to check for overflow before checking for -0,
+		 * * because the sum -0+-0 = -0 = +0 would generate an overflow
+		 * * otherwise.
+		 */
 		if (ov2 && ((AC & 0400000) != (MB & 0400000)))
 			OV = 1;
 
@@ -1241,11 +1241,11 @@ static void execute_instruction(void)
 			pdp1_ICount -= etime + .5; /* round to closest */
 		} else { /* MUS */
 			/*
-			  * should we check for -0??? (Maintainance manual 7-14 seems to imply we should not:
-			  * as a matter of fact, since the MUS instruction is supposed to have positive operands,
-			  * there is no need to check for -0, therefore such a simplification does not sound
-			  * absurd.)
-			  */
+			 * should we check for -0??? (Maintainance manual 7-14 seems to imply we should not:
+			 * as a matter of fact, since the MUS instruction is supposed to have positive operands,
+			 * there is no need to check for -0, therefore such a simplification does not sound
+			 * absurd.)
+			 */
 			if ((IO & 1) == 1) {
 				AC = AC + (MB = READ_PDP_18BIT(MA));
 				AC = (AC + (AC >> 18)) & 0777777; /* propagate carry around */
@@ -1412,10 +1412,10 @@ static void execute_instruction(void)
 	case SFT : /* Shift Instruction Group */
 	{
 		/*
-			 * Bit 5 specifies direction of shift, Bit 6 specifies the character of the shift
-			 * (arithmetic or logical), Bits 7 and 8 enable the registers (01 = AC, 10 = IO,
-			 * and 11 = both) and Bits 9 through 17 specify the number of steps.
-			 */
+		 * * Bit 5 specifies direction of shift, Bit 6 specifies the character of the shift
+		 * * (arithmetic or logical), Bits 7 and 8 enable the registers (01 = AC, 10 = IO,
+		 * * and 11 = both) and Bits 9 through 17 specify the number of steps.
+		 */
 		int nshift = 0;
 		int mask = MB & 0777;
 

@@ -91,11 +91,11 @@ READ8_HANDLER(bowlrama_blitter_r)
 
 	switch (offset) {
 	/*
-		 * Read Mask: Graphics data are 4bpp (2 pixels per byte).
-		 *  This function returns 0's for new pixel data.
-		 *  This allows data to be read as a mask, AND the mask with
-		 *  the screen data, then OR new data read by read data command.
-		 */
+	 * * Read Mask: Graphics data are 4bpp (2 pixels per byte).
+	 * *  This function returns 0's for new pixel data.
+	 * *  This allows data to be read as a mask, AND the mask with
+	 * *  the screen data, then OR new data read by read data command.
+	 */
 	case 0 :
 		if (!(data & 0xf0))
 			result |= 0xf0; /* High nibble is transparent */

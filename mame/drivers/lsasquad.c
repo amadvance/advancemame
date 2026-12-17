@@ -97,7 +97,9 @@ static ADDRESS_MAP_START(writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xee00, 0xee00) AM_WRITE(lsasquad_mcu_w)
 ADDRESS_MAP_END
 
-/* storming is a bootleg without the 68705, coins are read directly and are active low */
+/**
+ * Storming is a bootleg without the 68705, coins are read directly and are active low
+ */
 static READ8_HANDLER(storming_coin_r)
 {
 	return input_port_3_r(0) ^ 0xff;

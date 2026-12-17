@@ -215,9 +215,9 @@ WRITE8_HANDLER(thief_blit_w)
 	UINT8 old_data;
 	int xor_blit = data;
 	/*
-		 * making the xor behavior selectable fixes score display,
-		 * but causes minor glitches on the playfield
-		 */
+	 * * making the xor behavior selectable fixes score display,
+	 * * but causes minor glitches on the playfield
+	 */
 
 	x -= width * 8;
 	xoffset = x & 7;

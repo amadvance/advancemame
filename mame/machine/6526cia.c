@@ -285,9 +285,9 @@ void cia_clock_tod(int which)
 		switch (cia->type) {
 		case CIA6526 :
 			/*
-				 * The 6526 split the value into hours, minutes, seconds and
-				 * subseconds
-				 */
+			 * * The 6526 split the value into hours, minutes, seconds and
+			 * * subseconds
+			 */
 			cia->tod = cia6526_increment(cia->tod);
 			break;
 

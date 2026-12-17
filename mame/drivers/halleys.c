@@ -1384,18 +1384,18 @@ static INTERRUPT_GEN(halleys_interrupt)
 	switch (cpu_getiloops()) {
 	case 0 :
 		/*
-			 * How the custom chips handle sound latching is largely unknown.
-			 * Halley's Comet dumps sound commands to register ff8a so
-			 * rapidly the AY8910 core sometimes fails to reset itself and
-			 * the music stops. Masking sound NMI is not enough to ensure
-			 * successive writes are processed properly so it is advisable to
-			 * queue sound commands or make the main CPU yield for a minimum
-			 * of 600 Z80 cycles. Furthermore, soundlatch NMI interval should
-			 * not be too much shorter than music IRQ's period(27306667ns),
-			 * and must be longer in case of a reset(00).
-			 *
-			 * Current implementation is quite safe although not 100% foul-proof.
-			 */
+		 * * How the custom chips handle sound latching is largely unknown.
+		 * * Halley's Comet dumps sound commands to register ff8a so
+		 * * rapidly the AY8910 core sometimes fails to reset itself and
+		 * * the music stops. Masking sound NMI is not enough to ensure
+		 * * successive writes are processed properly so it is advisable to
+		 * * queue sound commands or make the main CPU yield for a minimum
+		 * * of 600 Z80 cycles. Furthermore, soundlatch NMI interval should
+		 * * not be too much shorter than music IRQ's period(27306667ns),
+		 * * and must be longer in case of a reset(00).
+		 *
+		 * * Current implementation is quite safe although not 100% foul-proof.
+		 */
 		if (latch_delay) latch_delay--; else if (ffcount) {
 			ffcount--;
 			latch_data = sound_fifo[fftail];

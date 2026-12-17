@@ -46,11 +46,11 @@ WRITE8_HANDLER(ql_videoram_w)
 	y = offs / 64;
 
 	/*
-		 * # Note: QL video is encoded as 2-byte chunks
-		 * # msb->lsb (Green Red)
-		 * # mode 4: GGGGGGGG RRRRRRRR
-		 * # R+G=White
-		 */
+	 * * # Note: QL video is encoded as 2-byte chunks
+	 * * # msb->lsb (Green Red)
+	 * * # mode 4: GGGGGGGG RRRRRRRR
+	 * * # R+G=White
+	 */
 
 	for (i = 0; i < 8; i++) {
 		r = (byte1 & 0x80) >> 6;
@@ -66,10 +66,10 @@ WRITE8_HANDLER(ql_videoram_w)
 	}
 
 	/*
-		 * # Note: QL video is encoded as 2-byte chunks
-		 * # msb->lsb (Green Flash Red Blue)
-		 * # mode 8: GFGFGFGF RBRBRBRB
-		 */
+	 * * # Note: QL video is encoded as 2-byte chunks
+	 * * # msb->lsb (Green Flash Red Blue)
+	 * * # mode 8: GFGFGFGF RBRBRBRB
+	 */
 
 }
 

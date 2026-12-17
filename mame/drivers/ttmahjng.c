@@ -27,7 +27,9 @@ static WRITE8_HANDLER(input_port_matrix_w)
 	psel = data;
 }
 
-/* each bit of psel selects a row of the key matrix, the selected rows are ORed together */
+/**
+ * Each bit of psel selects a row of the key matrix, the selected rows are ORed together
+ */
 static UINT8 input_port_matrix(int base)
 {
 	UINT8 data = 0;

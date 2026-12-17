@@ -148,13 +148,17 @@ static void ppc602_jit_print_stats(int cpu)
 #define PPC602_JIT_COUNT(field) ((void)0)
 #endif
 
-/* All blocks and the shared chain lookup have this frame: a chained jump enters after it. */
+/**
+ * All blocks and the shared chain lookup have this frame: a chained jump enters after it.
+ */
 static void ppc602_jit_emit_enter(struct sljit_compiler* c)
 {
 	sljit_emit_enter(c, 0, SLJIT_ARGS2(32, P, 32), 3, 2, 0);
 }
 
-/* The shared chain lookup returns the budget left when it misses, as a block does. */
+/**
+ * The shared chain lookup returns the budget left when it misses, as a block does.
+ */
 static void ppc602_jit_emit_chain_return(struct sljit_compiler* c)
 {
 	sljit_emit_return(c, SLJIT_MOV32, PPC602_JIT_BUDGET);

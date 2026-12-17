@@ -206,7 +206,9 @@ WRITE8_HANDLER(hd6402_data_w)
 {
 }
 
-/* receive buffer read */
+/**
+ * Receive buffer read
+ */
 READ8_HANDLER(hd6402_data_r)
 {
 

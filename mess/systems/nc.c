@@ -1161,11 +1161,10 @@ INPUT_PORTS_START(nc100)
 	PORT_DIPSETTING(0x002, DEF_STR(On))
 INPUT_PORTS_END
 
-/*
+/**
  * NC150 hardware
  * to be completed!
  */
-
 static WRITE8_HANDLER(nc200_display_memory_start_w)
 {
 	/* bit 7: A15 */

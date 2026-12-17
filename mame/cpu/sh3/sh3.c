@@ -998,9 +998,9 @@ static void dma_transfer(int channel, UINT32 chcr, UINT32 src, UINT32 dst, UINT3
 	switch (size) {
 	case 1 :
 		/*
-			 * to fast RAM, forward (the NAND page reads): the same stores
-			 * without looking for the region of each byte
-			 */
+		 * * to fast RAM, forward (the NAND page reads): the same stores
+		 * * without looking for the region of each byte
+		 */
 		if (incd == 1 && incs != 2) {
 			sh3_fastram* fd = find_fastram(dst);
 			if (fd && !fd->readonly && dst + (count - 1) >= dst && dst + (count - 1) <= fd->end) {
@@ -2787,11 +2787,10 @@ UINT32 sh3_total_cycles_lo(void)
 	return (UINT32)total_cycles();
 }
 
-/*
- * sleep: when asleep the CPU stops at the SLEEP and burns its cycles; the
+/**
+ * Sleep: when asleep the CPU stops at the SLEEP and burns its cycles; the
  * interrupt that wakes it is taken in the next call
  */
-
 void sh3_set_irq_line(int irqline, int state)
 {
 	if (irqline < 0 || irqline > 3)

@@ -308,8 +308,9 @@ static void add_fill(int left, int top, int right, int bottom, rgb_t color);
 static void add_char(int x, int y, UINT16 ch, int color);
 static void add_filled_box(int x1, int y1, int x2, int y2);
 static void render_ui(mame_bitmap* dest);
-/* -- end this stuff will go away with the new rendering system */
-
+/**
+ * -- end this stuff will go away with the new rendering system
+ */
 int ui_init(int show_disclaimer, int show_warnings, int show_gameinfo)
 {
 	/* load the localization file */

@@ -127,7 +127,9 @@ WRITE16_HANDLER(aquarium_mid_videoram_w)
 	}
 }
 
-/* BAK Layer */
+/**
+ * BAK Layer
+ */
 static void get_aquarium_bak_tile_info(int tile_index)
 {
 	int tileno, colour, flag;

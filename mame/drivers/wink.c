@@ -29,7 +29,9 @@ static WRITE8_HANDLER(bgram_w)
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-/* 74LS259 addressable latch */
+/**
+ * 74LS259 addressable latch
+ */
 static WRITE8_HANDLER(mainlatch_w)
 {
 	data &= 1;
@@ -71,7 +73,7 @@ static WRITE8_HANDLER(sound_irq_w)
 	 */
 }
 
-/*
+/**
  * Protection ports 0xc0-0xff use the upper address lines, so they are
  * decoded here on the full 16 bit I/O address.
  */
@@ -157,7 +159,7 @@ INPUT_PORTS_START(wink)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_TILT) PORT_NAME("Slam Tilt")
 
 	PORT_START_TAG("DSW1")
-	/**
+	/*
 	 * TODO: following two needs verifying
 	 * "number of times the ball hits the barrier before knocking off a slice
 	 * (first level only)"

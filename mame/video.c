@@ -801,11 +801,9 @@ const performance_info* mame_get_performance_info(void)
  * given handler for screenshots and movies
  */
 
-/*
-  * save_screen_snapshot_as - save a snapshot to
-  * the given file handle
-  */
-
+/**
+ * Save a snapshot to the given file handle
+ */
 void save_screen_snapshot_as(mame_file* fp, mame_bitmap* bitmap)
 {
 }

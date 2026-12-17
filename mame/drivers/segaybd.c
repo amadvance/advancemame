@@ -238,14 +238,14 @@ static WRITE16_HANDLER(io_chip_w)
 	/* miscellaneous output */
 	case 0x08 / 2 :
 		/*
-			 * D7 = /KILL
-			 * D6 = CONT
-			 * D5 = /WDCL
-			 * D4 = /SRES
-			 * D3 = XRES
-			 * D2 = YRES
-			 * D1-D0 = ADC0-1
-			 */
+		 * * D7 = /KILL
+		 * * D6 = CONT
+		 * * D5 = /WDCL
+		 * * D4 = /SRES
+		 * * D3 = XRES
+		 * * D2 = YRES
+		 * * D1-D0 = ADC0-1
+		 */
 		segaic16_set_display_enable(data & 0x80);
 		if (((old ^ data) & 0x20) && !(data & 0x20)) watchdog_reset_w(0, 0);
 		cpunum_set_input_line(3, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);

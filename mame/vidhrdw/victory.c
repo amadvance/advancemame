@@ -173,12 +173,12 @@ READ8_HANDLER(victory_video_control_r)
 
 	case 4 : /* 5STAT */
 		/*
-			 * D7 = BUSY (9A1) -- microcode
-			 * D6 = 5FCIRQ (3B1)
-			 * D5 = 5VIRQ
-			 * D4 = 5BCIRQ (3B1)
-			 * D3 = SL256
-			 */
+		 * * D7 = BUSY (9A1) -- microcode
+		 * * D6 = 5FCIRQ (3B1)
+		 * * D5 = 5VIRQ
+		 * * D4 = 5BCIRQ (3B1)
+		 * * D3 = SL256
+		 */
 		if (micro.timer_active && timer_timeelapsed(micro.timer) < micro.endtime)
 			result |= 0x80;
 		result |= (~fgcoll & 1) << 6;
@@ -278,14 +278,14 @@ WRITE8_HANDLER(victory_video_control_w)
 
 	case 10 : /* CONTROL */
 		/*
-			 * D7 = HLMBK
-			 * D6 = VLMBK
-			 * D5 = BIRQEA
-			 * D4 = SEL5060
-			 * D3 = SINVERT
-			 * D2 = BIR12
-			 * D1 = SELOVER
-			 */
+		 * * D7 = HLMBK
+		 * * D6 = VLMBK
+		 * * D5 = BIRQEA
+		 * * D4 = SEL5060
+		 * * D3 = SINVERT
+		 * * D2 = BIR12
+		 * * D1 = SELOVER
+		 */
 		if (LOG_MICROCODE) logerror("%04X:CONTROL write = %02X\n", activecpu_get_previouspc(), data);
 		video_control = data;
 		break;
@@ -302,7 +302,7 @@ WRITE8_HANDLER(victory_video_control_w)
 	}
 }
 
-/*
+/**
  *     Victory Microcode
  *
  *     The cool thing about this hardware is the use of microcode, which is like having a little
@@ -482,7 +482,6 @@ WRITE8_HANDLER(victory_video_control_w)
  *         ASEL2 -> 0x2000 | (PC & 0x1ff)
  *         ASEL3 -> ((L & 0xff) << 5) | ((E & 0xff) >> 3)  [video refresh]
  */
-
 INLINE void count_states(int states)
 {
 	if (!micro.timer) {

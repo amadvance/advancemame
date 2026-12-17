@@ -342,13 +342,13 @@ VIDEO_UPDATE(jalmah)
 
 	switch (mcu_prg) {
 	/*
-		 * #define DAIREIKA_MCU (0x11)
-		 * #define URASHIMA_MCU (0x12)
-		 * #define MJZOOMIN_MCU (0x13)
-		 * #define KAKUMEI_MCU  (0x21)
-		 * #define KAKUMEI2_MCU (0x22)
-		 * #define SUCHIPI_MCU  (0x23)
-		 */
+	 * * #define DAIREIKA_MCU (0x11)
+	 * * #define URASHIMA_MCU (0x12)
+	 * * #define MJZOOMIN_MCU (0x13)
+	 * * #define KAKUMEI_MCU  (0x21)
+	 * * #define KAKUMEI2_MCU (0x22)
+	 * * #define SUCHIPI_MCU  (0x23)
+	 */
 	case MJZOOMIN_MCU :
 	case DAIREIKA_MCU : daireika_mcu_run(); break;
 	case URASHIMA_MCU : urashima_mcu_run(); break;
@@ -497,9 +497,9 @@ static WRITE16_HANDLER(jalmah_scroll_w)
 	switch (offset + (0x10)) {
 	/* These 4 are just video regs,see mjzoomin test */
 	/*
-		 * ---x ---- Always on,8x8 tiles switch?
-		 * ---- --xx RANGE registers
-		 */
+	 * * ---x ---- Always on,8x8 tiles switch?
+	 * * ---- --xx RANGE registers
+	 */
 	case (0x24 / 2) : jm_vregs[0] = data; break;
 	case (0x2c / 2) : jm_vregs[1] = data; break;
 	case (0x34 / 2) : jm_vregs[2] = data; break;

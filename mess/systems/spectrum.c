@@ -720,9 +720,9 @@ static WRITE8_HANDLER(spectrum_plus3_port_w)
 		spectrum_port_fe_w(offset, data);
 
 	/*
-		 * the following is not decoded exactly, need to check
-		 * what is correct!
-		 */
+	 * * the following is not decoded exactly, need to check
+	 * * what is correct!
+	 */
 
 	if ((offset & 2) == 0) {
 		switch ((offset >> 14) & 0x03) {
@@ -821,12 +821,12 @@ static WRITE8_HANDLER(ts2068_port_f5_w)
 static READ8_HANDLER(ts2068_port_f6_r)
 {
 	/*
-		 * TODO - Reading from register 14 reads the joystick ports
-		 * set bit 8 of address to read joystick #1
-		 * set bit 9 of address to read joystick #2
-		 * if both bits are set then OR values
-		 * Bit 0 up, 1 down, 2 left, 3 right, 7 fire active low. Other bits 1
-		 */
+	 * * TODO - Reading from register 14 reads the joystick ports
+	 * * set bit 8 of address to read joystick #1
+	 * * set bit 9 of address to read joystick #2
+	 * * if both bits are set then OR values
+	 * * Bit 0 up, 1 down, 2 left, 3 right, 7 fire active low. Other bits 1
+	 */
 	return AY8910_read_port_0_r(0);
 }
 
@@ -843,12 +843,12 @@ static READ8_HANDLER(ts2068_port_ff_r)
 static WRITE8_HANDLER(ts2068_port_ff_w)
 {
 	/*
-		 * Bits 0-2 Video Mode Select
-		 * Bits 3-5 64 column mode ink/paper selection
-		 *          (See ts2068_vh_screenrefresh for more info)
-		 * Bit  6   17ms Interrupt Inhibit
-		 * Bit  7   Cartridge (0) / EXROM (1) select
-		 */
+	 * * Bits 0-2 Video Mode Select
+	 * * Bits 3-5 64 column mode ink/paper selection
+	 * *          (See ts2068_vh_screenrefresh for more info)
+	 * * Bit  6   17ms Interrupt Inhibit
+	 * * Bit  7   Cartridge (0) / EXROM (1) select
+	 */
 	ts2068_port_ff_data = data;
 	ts2068_update_memory();
 	logerror("Port %04x write %02x\n", offset, data);
@@ -858,9 +858,9 @@ static READ8_HANDLER(ts2068_port_r)
 {
 	switch (offset & 0xff) {
 	/*
-				 * Note: keys only decoded on port #fe not all even ports so
-				 * ports #f4 & #f6 correctly read
-				 */
+	 * * Note: keys only decoded on port #fe not all even ports so
+	 * * ports #f4 & #f6 correctly read
+	 */
 	case 0xf4 : return ts2068_port_f4_r(offset);
 	case 0xf6 : return ts2068_port_f6_r(offset);
 	case 0xff : return ts2068_port_ff_r(offset);
@@ -1470,9 +1470,9 @@ static READ8_HANDLER(scorpion_port_r)
 	}
 
 	/*
-	  * KT: the following is not decoded exactly, need to check what
-	  * is correct
-	  */
+	 * KT: the following is not decoded exactly, need to check what
+	 * is correct
+	 */
 	if ((offset & 2) == 0) {
 		switch ((offset >> 8) & 0xff) {
 		case 0xff : return spectrum_128_port_fffd_r(offset);

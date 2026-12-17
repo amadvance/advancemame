@@ -129,19 +129,19 @@ void scsihd_read_data(SCSIHd* our_this, int bytes, UINT8* pData)
 		pData[3] = 0x02; /* response data format = SPC-3 standard */
 		memset(&pData[8], 0, 8 * 3);
 		/*
-			 * Apple HD SC setup utility needs to see this
-			 * we should make it configurable at some point.
-			 */
+		 * * Apple HD SC setup utility needs to see this
+		 * * we should make it configurable at some point.
+		 */
 		strcpy((char*)&pData[8], " SEAGATE          ST225N");
 		strcpy((char*)&pData[32], "1.0");
 		break;
 
 	case 0x1a : /* MODE SENSE (6 byte) */
 		/*
-			 * special Apple ID page.  this is a vendor-specific page,
-			 * so unless collisions occur there should be no need
-			 * to change it.
-			 */
+		 * * special Apple ID page.  this is a vendor-specific page,
+		 * * so unless collisions occur there should be no need
+		 * * to change it.
+		 */
 		if ((our_this->last_packet[2] & 0x3f) == 0x30) {
 			memset(pData, 0, 40);
 			pData[0] = 0x14;

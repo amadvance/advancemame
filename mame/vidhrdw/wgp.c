@@ -212,12 +212,12 @@ WRITE16_HANDLER(wgp_piv_ctrl_word_w)
 
 	case 0x06 :
 		/*
-			 * Overall control reg (?)
-			 * 0x39  %00111001   normal
-			 * 0x2d  %00101101   piv2 layer goes under piv1
-			 *       seen on Wgp stages 4,5,7 in which piv 2 used
-			 *       for cloud or scenery wandering up screen
-			 */
+		 * * Overall control reg (?)
+		 * * 0x39  %00111001   normal
+		 * * 0x2d  %00101101   piv2 layer goes under piv1
+		 * *       seen on Wgp stages 4,5,7 in which piv 2 used
+		 * *       for cloud or scenery wandering up screen
+		 */
 
 		wgp_piv_ctrl_reg = data;
 		break;
@@ -229,17 +229,17 @@ WRITE16_HANDLER(wgp_piv_ctrl_word_w)
 
 	case 0x09 :
 		/*
-			 * piv 1 y zoom (0x7f = normal, values 0 &
-			 *    0xff7f-ffbc in Wgp2)
-			 */
+		 * * piv 1 y zoom (0x7f = normal, values 0 &
+		 * *    0xff7f-ffbc in Wgp2)
+		 */
 		wgp_piv_zoom[1] = data;
 		break;
 
 	case 0x0a :
 		/*
-			 * piv 2 y zoom (0x7f = normal, values 0 &
-			 *    0xff7f-ffbc in Wgp2, 0-0x98 in Wgp round 4/5)
-			 */
+		 * * piv 2 y zoom (0x7f = normal, values 0 &
+		 * *    0xff7f-ffbc in Wgp2, 0-0x98 in Wgp round 4/5)
+		 */
 		wgp_piv_zoom[2] = data;
 		break;
 	}

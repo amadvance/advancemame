@@ -931,53 +931,53 @@ unsigned char chainrec_eeprom[128] = {
  */
 
 /*
-   * the second byte of Eeprom contains the following
-   *
-   *  (Switch 0 in test mode)
-   *
-   *   -bssllfr (byte 0x01 / 0x79 of eeprom)
-   *
-   *  *- = unknown / unused  (no observed effect)
-   *  *b = button config (2 buttons, or 3 buttons)
-   *   s = number of special weapons (bombs)
-   *   l = lives
-   *   f = flip (screen rotation)
-   *  *r = region
-   *
-   *  other settings
-   *
-   *  Switch 1  (byte 0x00 / 0x78 of eeprom)
-   *
-   *  ppdd -ecs
-   *
-   *  p = number of players (health bar?)
-   *  d = difficulty
-   * *- = unknown / unused  (no observed effect)
-   *  e = extend score
-   *  c = continue
-   *  s = demo sound
-   *
-   * Switch 2  (byte 0x7d of eeprom)
-   *
-   *  cccC CCxb
-   *
-   *  ccc = coin1
-   *  CCC = coin 2
-   * *x = breaks attract mode / game..
-   *  b = blood
-   *
-   *  items marked * the user can't configure in test mode
-   *
-   *  I don't know if any of the other bytes in the eeprom are tested / used.
-   *
-   *  1 in eeprom is 0 in test mode
-   *
-   *  Both games are currently configured to 3 buttons, its possible the game was never
-   *  released with a 2 button configuration.
-   *
-   *   NOTE: an actual read of the eeprom appears to be byteswapped vs. this data / the file
-   *         MAME outputs
-   */
+ * * the second byte of Eeprom contains the following
+ *
+ * *  (Switch 0 in test mode)
+ *
+ * *   -bssllfr (byte 0x01 / 0x79 of eeprom)
+ *
+ * *  *- = unknown / unused  (no observed effect)
+ * *  *b = button config (2 buttons, or 3 buttons)
+ * *   s = number of special weapons (bombs)
+ * *   l = lives
+ * *   f = flip (screen rotation)
+ * *  *r = region
+ *
+ * *  other settings
+ *
+ * *  Switch 1  (byte 0x00 / 0x78 of eeprom)
+ *
+ * *  ppdd -ecs
+ *
+ * *  p = number of players (health bar?)
+ * *  d = difficulty
+ * * *- = unknown / unused  (no observed effect)
+ * *  e = extend score
+ * *  c = continue
+ * *  s = demo sound
+ *
+ * * Switch 2  (byte 0x7d of eeprom)
+ *
+ * *  cccC CCxb
+ *
+ * *  ccc = coin1
+ * *  CCC = coin 2
+ * * *x = breaks attract mode / game..
+ * *  b = blood
+ *
+ * *  items marked * the user can't configure in test mode
+ *
+ * *  I don't know if any of the other bytes in the eeprom are tested / used.
+ *
+ * *  1 in eeprom is 0 in test mode
+ *
+ * *  Both games are currently configured to 3 buttons, its possible the game was never
+ * *  released with a 2 button configuration.
+ *
+ * *   NOTE: an actual read of the eeprom appears to be byteswapped vs. this data / the file
+ * *         MAME outputs
+ */
 
 unsigned char osman_eeprom[128] = {
 	0xFF, 0xBE, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,

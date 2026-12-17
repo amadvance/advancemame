@@ -624,16 +624,16 @@ static void execute(void)
 					apexc.a -= word_read(x, 1);
 				else
 					/*
-						 * Even if we do not read anything, the loop still takes 1 cycle of
-						 * the memory word clock.
-						 */
+					 * * Even if we do not read anything, the loop still takes 1 cycle of
+					 * * the memory word clock.
+					 */
 					/* Anyway, maybe we still read the data even if we do not use it. */
 					DELAY(1);
 
 				/*
-					 * exit if c6 reached 32 ("c6 & 0x20" is simpler to implement and
-					 * essentially equivalent, so this is most likely the actual implementation)
-					 */
+				 * * exit if c6 reached 32 ("c6 & 0x20" is simpler to implement and
+				 * * essentially equivalent, so this is most likely the actual implementation)
+				 */
 				if (c6 & 0x20)
 					break;
 

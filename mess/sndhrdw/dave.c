@@ -321,13 +321,13 @@ static WRITE8_HANDLER(Dave_sound_w)
 	case 7 :
 	{
 		/*
-			 * force => the value of this register is forced regardless of the wave
-			 *     state,
-			 * remove => this value is force to zero so that it has no influence over
-			 *     the final volume calculation, regardless of wave state
-			 * use => the volume value is dependant on the wave state and is included
-			 *     in the final volume calculation
-			 */
+		 * * force => the value of this register is forced regardless of the wave
+		 * *     state,
+		 * * remove => this value is force to zero so that it has no influence over
+		 * *     the final volume calculation, regardless of wave state
+		 * * use => the volume value is dependant on the wave state and is included
+		 * *     in the final volume calculation
+		 */
 
 		logerror("selectable int ");
 		switch ((data >> 5) & 0x03) {

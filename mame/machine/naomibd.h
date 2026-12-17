@@ -3,9 +3,7 @@
 #ifndef NAOMIBD_H
 #define NAOMIBD_H
 
-/*
- * Sega NAOMI cartridge boards
- */
+/* Sega NAOMI cartridge boards */
 
 enum {
 	NAOMI_BOARD_ROM, /* plain ROM board */

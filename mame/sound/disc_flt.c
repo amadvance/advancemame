@@ -650,9 +650,9 @@ void dst_rcdisc4_reset(struct node_description* node)
 	switch (context->type) {
 	case 1 :
 		/*
-			 * We will simulate this as a voltage divider with 2 states depending
-			 * on the input.  But we have to take the diodes into account.
-			 */
+		 * * We will simulate this as a voltage divider with 2 states depending
+		 * * on the input.  But we have to take the diodes into account.
+		 */
 		v = DST_RCDISC4__VP - .5; /* diode drop */
 
 		/* When the input is 1, both R1 & R3 are basically in parallel. */
@@ -675,10 +675,10 @@ void dst_rcdisc4_reset(struct node_description* node)
 
 	case 3 :
 		/*
-			 * We will simulate this as a voltage divider with 2 states depending
-			 * on the input.  The 1k pullup is in parallel with the internal TTL
-			 * resistance, so we will just use .5k in series with R1.
-			 */
+		 * * We will simulate this as a voltage divider with 2 states depending
+		 * * on the input.  The 1k pullup is in parallel with the internal TTL
+		 * * resistance, so we will just use .5k in series with R1.
+		 */
 		r = 500.0 + DST_RCDISC4__R1;
 		context->v[1] = DST_RCDISC4__R2 / (r + DST_RCDISC4__R2) * (5.0 - 0.5);
 		rT = 1.0 / (1.0 / r + 1.0 / DST_RCDISC4__R2);

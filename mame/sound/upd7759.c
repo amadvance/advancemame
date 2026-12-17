@@ -223,14 +223,14 @@ static void advance_state(struct upd7759_chip* chip)
 		if (DEBUG_STATES) DEBUG_METHOD("UPD7759: req_sample = %02X\n", chip->req_sample);
 
 		/*
-			 * 35+ cycles after we get here, the /DRQ goes low
-			 *     (first byte (number of samples in ROM) should be sent in response)
-			 *
-			 * (35 is the minimum number of cycles I found during heavy tests.
-			 * Depending on the state the chip was in just before the /MD was set to 0 (reset, standby
-			 * or just-finished-playing-previous-sample) this number can range from 35 up to ~24000).
-			 * It also varies slightly from test to test, but not much - a few cycles at most.)
-			 */
+		 * * 35+ cycles after we get here, the /DRQ goes low
+		 * *     (first byte (number of samples in ROM) should be sent in response)
+		 *
+		 * * (35 is the minimum number of cycles I found during heavy tests.
+		 * * Depending on the state the chip was in just before the /MD was set to 0 (reset, standby
+		 * * or just-finished-playing-previous-sample) this number can range from 35 up to ~24000).
+		 * * It also varies slightly from test to test, but not much - a few cycles at most.)
+		 */
 		chip->clocks_left = 70; /* 35 - breaks cotton */
 		chip->state = STATE_FIRST_REQ;
 		break;

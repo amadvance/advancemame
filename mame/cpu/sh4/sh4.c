@@ -1,28 +1,24 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Andrea Mazzoleni
-/*****************************************************************************
+/*
+ * Portable Hitachi SH-4 (SH7750 family) emulator
  *
- *   sh4.c
- *   Portable Hitachi SH-4 (SH7750 family) emulator
+ * By R. Belmont, based on sh2.c by Juergen Buchmueller, Mariusz Wojcieszek,
+ *    Olivier Galibert, Sylvain Glaize, and James Forshaw.
  *
- *   By R. Belmont, based on sh2.c by Juergen Buchmueller, Mariusz Wojcieszek,
- *      Olivier Galibert, Sylvain Glaize, and James Forshaw.
+ * TODO: FPU
+ *       DMA
+ *       on-board peripherals
  *
- *
- *   TODO: FPU
- *         DMA
- *         on-board peripherals
- *
- *   DONE: boot/reset setup
- *         64-bit data bus
- *         banked registers
- *         additional registers for supervisor mode
- *         FPU status and data registers
- *         state save for the new registers
- *         interrupts
- *         store queues
- *
- *****************************************************************************/
+ * DONE: boot/reset setup
+ *       64-bit data bus
+ *       banked registers
+ *       additional registers for supervisor mode
+ *       FPU status and data registers
+ *       state save for the new registers
+ *       interrupts
+ *       store queues
+ */
 
 /*
  * Differences from MAME:
@@ -77,10 +73,10 @@ static struct sh4_state {
 
 	INT8 irq_line_state[17];
 
-	// sh4 internal
+	/* sh4 internal */
 	UINT32 m[16384];
 
-	// timer regs handled manually for reuse
+	/* timer regs handled manually for reuse */
 	UINT32 SH4_TSTR;
 	UINT32 SH4_TCNT0;
 	UINT32 SH4_TCNT1;
@@ -94,12 +90,12 @@ static struct sh4_state {
 	UINT32 SH4_TOCR;
 	UINT32 SH4_TCPR2;
 
-	// INTC regs
+	/* INTC regs */
 	UINT32 SH4_IPRA;
 
 	UINT32 SH4_IPRC;
 
-	// DMAC regs
+	/* DMAC regs */
 	UINT32 SH4_SAR0;
 	UINT32 SH4_SAR1;
 	UINT32 SH4_SAR2;
@@ -186,12 +182,12 @@ static struct sh4_state {
 #define NMIPRI() EXPPRI(3, 0, 16, SH4_INTC_NMI)
 #define INTPRI(p, n) EXPPRI(4, 2, p, n)
 
-#define FP_RS(r) sh4.fr[(r)] // binary representation of single precision floating point register r
-#define FP_RFS(r) *((float*)(sh4.fr + (r))) // single precision floating point register r
-#define FP_RFD(r) *((double*)(sh4.fr + (r))) // double precision floating point register r
-#define FP_XS(r) sh4.xf[(r)] // binary representation of extended single precision floating point register r
-#define FP_XFS(r) *((float*)(sh4.xf + (r))) // single precision extended floating point register r
-#define FP_XFD(r) *((double*)(sh4.xf + (r))) // double precision extended floating point register r
+#define FP_RS(r) sh4.fr[(r)] /* binary representation of single precision floating point register r */
+#define FP_RFS(r) *((float*)(sh4.fr + (r))) /* single precision floating point register r */
+#define FP_RFD(r) *((double*)(sh4.fr + (r))) /* double precision floating point register r */
+#define FP_XS(r) sh4.xf[(r)] /* binary representation of extended single precision floating point register r */
+#define FP_XFS(r) *((float*)(sh4.xf + (r))) /* single precision extended floating point register r */
+#define FP_XFD(r) *((double*)(sh4.xf + (r))) /* double precision extended floating point register r */
 #ifdef LSB_FIRST
 #define FP_RS2(r) sh4.fr[(r) ^ sh4.fpu_pr]
 #define FP_RFS2(r) *((float*)(sh4.fr + ((r) ^ sh4.fpu_pr)))
@@ -303,7 +299,7 @@ static void sh4_handle_chcr2_addr_w(UINT32 data, UINT32 mem_mask);
 static void sh4_handle_chcr3_addr_w(UINT32 data, UINT32 mem_mask);
 static void sh4_handle_dmaor_addr_w(UINT32 data, UINT32 mem_mask);
 
-static inline void sh4_check_pending_irq(const char* message) // look for highest priority active exception and handle it
+static inline void sh4_check_pending_irq(const char* message) /* look for highest priority active exception and handle it */
 {
 	int a, irq, z;
 
@@ -339,7 +335,9 @@ static UINT32 sh4_handle_chcr2_addr_r(UINT32 mem_mask) { return sh4.SH4_CHCR2; }
 static UINT32 sh4_handle_chcr3_addr_r(UINT32 mem_mask) { return sh4.SH4_CHCR3; }
 static UINT32 sh4_handle_dmaor_addr_r(UINT32 mem_mask) { return sh4.SH4_DMAOR; }
 
-/* Timer callbacks can run while the scheduler has another CPU selected. */
+/**
+ * Timer callbacks can run while the scheduler has another CPU selected.
+ */
 static void sh4_adjust_timer(mame_timer* timer, double duration, unsigned channel)
 {
 	timer_adjust(timer, duration, (sh4.cpunum << 2) | channel, TIME_NEVER);
@@ -481,27 +479,30 @@ static ADDRESS_MAP_START(sh4_internal_map, ADDRESS_SPACE_PROGRAM, 64)
 	AM_RANGE(0xfe000000, 0xffffffff) AM_READWRITE(sh4_p4_r, sh4_p4_w)
 ADDRESS_MAP_END
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 1100  1       -
- *  ADD     Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 1100  1       -
+ * ADD     Rm,Rn
  */
 static inline void ADD(const UINT16 opcode)
 {
 	sh4.r[Rn] += sh4.r[Rm];
 }
 
-/*  code                 cycles  t-bit
- *  0111 nnnn iiii iiii  1       -
- *  ADD     #imm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0111 nnnn iiii iiii  1       -
+ * ADD     #imm,Rn
  */
 static inline void ADDI(const UINT16 opcode)
 {
 	sh4.r[Rn] += (INT32)(INT16)(INT8)(opcode & 0xff);
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 1110  1       carry
- *  ADDC    Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 1110  1       carry
+ * ADDC    Rm,Rn
  */
 static inline void ADDC(const UINT16 opcode)
 {
@@ -519,9 +520,10 @@ static inline void ADDC(const UINT16 opcode)
 		sh4.sr |= T;
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 1111  1       overflow
- *  ADDV    Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 1111  1       overflow
+ * ADDV    Rm,Rn
  */
 static inline void ADDV(const UINT16 opcode)
 {
@@ -552,27 +554,30 @@ static inline void ADDV(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0010 nnnn mmmm 1001  1       -
- *  AND     Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0010 nnnn mmmm 1001  1       -
+ * AND     Rm,Rn
  */
 static inline void AND(const UINT16 opcode)
 {
 	sh4.r[Rn] &= sh4.r[Rm];
 }
 
-/*  code                 cycles  t-bit
- *  1100 1001 iiii iiii  1       -
- *  AND     #imm,R0
+/**
+ * Code                 cycles  t-bit
+ * 1100 1001 iiii iiii  1       -
+ * AND     #imm,R0
  */
 static inline void ANDI(const UINT16 opcode)
 {
 	sh4.r[0] &= (opcode & 0xff);
 }
 
-/*  code                 cycles  t-bit
- *  1100 1101 iiii iiii  1       -
- *  AND.B   #imm,@(R0,GBR)
+/**
+ * Code                 cycles  t-bit
+ * 1100 1101 iiii iiii  1       -
+ * AND.B   #imm,@(R0,GBR)
  */
 static inline void ANDM(const UINT16 opcode)
 {
@@ -584,9 +589,10 @@ static inline void ANDM(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  code                 cycles  t-bit
- *  1000 1011 dddd dddd  3/1     -
- *  BF      disp8
+/**
+ * Code                 cycles  t-bit
+ * 1000 1011 dddd dddd  3/1     -
+ * BF      disp8
  */
 static inline void BF(const UINT16 opcode)
 {
@@ -597,9 +603,10 @@ static inline void BF(const UINT16 opcode)
 	}
 }
 
-/*  code                 cycles  t-bit
- *  1000 1111 dddd dddd  3/1     -
- *  BFS     disp8
+/**
+ * Code                 cycles  t-bit
+ * 1000 1111 dddd dddd  3/1     -
+ * BFS     disp8
  */
 static inline void BFS(const UINT16 opcode)
 {
@@ -611,9 +618,10 @@ static inline void BFS(const UINT16 opcode)
 	}
 }
 
-/*  code                 cycles  t-bit
- *  1010 dddd dddd dddd  2       -
- *  BRA     disp12
+/**
+ * Code                 cycles  t-bit
+ * 1010 dddd dddd dddd  2       -
+ * BRA     disp12
  */
 static inline void BRA(const UINT16 opcode)
 {
@@ -624,9 +632,10 @@ static inline void BRA(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  code                 cycles  t-bit
- *  0000 mmmm 0010 0011  2       -
- *  BRAF    Rm
+/**
+ * Code                 cycles  t-bit
+ * 0000 mmmm 0010 0011  2       -
+ * BRAF    Rm
  */
 static inline void BRAF(const UINT16 opcode)
 {
@@ -635,9 +644,10 @@ static inline void BRAF(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  code                 cycles  t-bit
- *  1011 dddd dddd dddd  2       -
- *  BSR     disp12
+/**
+ * Code                 cycles  t-bit
+ * 1011 dddd dddd dddd  2       -
+ * BSR     disp12
  */
 static inline void BSR(const UINT16 opcode)
 {
@@ -649,9 +659,10 @@ static inline void BSR(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  code                 cycles  t-bit
- *  0000 mmmm 0000 0011  2       -
- *  BSRF    Rm
+/**
+ * Code                 cycles  t-bit
+ * 0000 mmmm 0000 0011  2       -
+ * BSRF    Rm
  */
 static inline void BSRF(const UINT16 opcode)
 {
@@ -661,9 +672,10 @@ static inline void BSRF(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  code                 cycles  t-bit
- *  1000 1001 dddd dddd  3/1     -
- *  BT      disp8
+/**
+ * Code                 cycles  t-bit
+ * 1000 1001 dddd dddd  3/1     -
+ * BT      disp8
  */
 static inline void BT(const UINT16 opcode)
 {
@@ -674,9 +686,10 @@ static inline void BT(const UINT16 opcode)
 	}
 }
 
-/*  code                 cycles  t-bit
- *  1000 1101 dddd dddd  2/1     -
- *  BTS     disp8
+/**
+ * Code                 cycles  t-bit
+ * 1000 1101 dddd dddd  2/1     -
+ * BTS     disp8
  */
 static inline void BTS(const UINT16 opcode)
 {
@@ -688,9 +701,10 @@ static inline void BTS(const UINT16 opcode)
 	}
 }
 
-/*  code                 cycles  t-bit
- *  0000 0000 0010 1000  1       -
- *  CLRMAC
+/**
+ * Code                 cycles  t-bit
+ * 0000 0000 0010 1000  1       -
+ * CLRMAC
  */
 static inline void CLRMAC(const UINT16 opcode)
 {
@@ -698,18 +712,20 @@ static inline void CLRMAC(const UINT16 opcode)
 	sh4.macl = 0;
 }
 
-/*  code                 cycles  t-bit
- *  0000 0000 0000 1000  1       -
- *  CLRT
+/**
+ * Code                 cycles  t-bit
+ * 0000 0000 0000 1000  1       -
+ * CLRT
  */
 static inline void CLRT(const UINT16 opcode)
 {
 	sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 0000  1       comparison result
- *  CMP_EQ  Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 0000  1       comparison result
+ * CMP_EQ  Rm,Rn
  */
 static inline void CMPEQ(const UINT16 opcode)
 {
@@ -719,9 +735,10 @@ static inline void CMPEQ(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 0011  1       comparison result
- *  CMP_GE  Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 0011  1       comparison result
+ * CMP_GE  Rm,Rn
  */
 static inline void CMPGE(const UINT16 opcode)
 {
@@ -731,9 +748,10 @@ static inline void CMPGE(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 0111  1       comparison result
- *  CMP_GT  Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 0111  1       comparison result
+ * CMP_GT  Rm,Rn
  */
 static inline void CMPGT(const UINT16 opcode)
 {
@@ -743,9 +761,10 @@ static inline void CMPGT(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 0110  1       comparison result
- *  CMP_HI  Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 0110  1       comparison result
+ * CMP_HI  Rm,Rn
  */
 static inline void CMPHI(const UINT16 opcode)
 {
@@ -755,9 +774,10 @@ static inline void CMPHI(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 0010  1       comparison result
- *  CMP_HS  Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 0010  1       comparison result
+ * CMP_HS  Rm,Rn
  */
 static inline void CMPHS(const UINT16 opcode)
 {
@@ -767,9 +787,10 @@ static inline void CMPHS(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0100 nnnn 0001 0101  1       comparison result
- *  CMP_PL  Rn
+/**
+ * Code                 cycles  t-bit
+ * 0100 nnnn 0001 0101  1       comparison result
+ * CMP_PL  Rn
  */
 static inline void CMPPL(const UINT16 opcode)
 {
@@ -779,9 +800,10 @@ static inline void CMPPL(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0100 nnnn 0001 0001  1       comparison result
- *  CMP_PZ  Rn
+/**
+ * Code                 cycles  t-bit
+ * 0100 nnnn 0001 0001  1       comparison result
+ * CMP_PZ  Rn
  */
 static inline void CMPPZ(const UINT16 opcode)
 {
@@ -791,7 +813,8 @@ static inline void CMPPZ(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
+/**
+ * Code                 cycles  t-bit
  *  0010 nnnn mmmm 1100  1       comparison result
  * CMP_STR  Rm,Rn
  */
@@ -810,9 +833,10 @@ static inline void CMPSTR(const UINT16 opcode)
 		sh4.sr |= T;
 }
 
-/*  code                 cycles  t-bit
- *  1000 1000 iiii iiii  1       comparison result
- *  CMP/EQ #imm,R0
+/**
+ * Code                 cycles  t-bit
+ * 1000 1000 iiii iiii  1       comparison result
+ * CMP/EQ #imm,R0
  */
 static inline void CMPIM(const UINT16 opcode)
 {
@@ -824,9 +848,10 @@ static inline void CMPIM(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0010 nnnn mmmm 0111  1       calculation result
- *  DIV0S   Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0010 nnnn mmmm 0111  1       calculation result
+ * DIV0S   Rm,Rn
  */
 static inline void DIV0S(const UINT16 opcode)
 {
@@ -846,18 +871,20 @@ static inline void DIV0S(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  code                 cycles  t-bit
- *  0000 0000 0001 1001  1       0
- *  DIV0U
+/**
+ * Code                 cycles  t-bit
+ * 0000 0000 0001 1001  1       0
+ * DIV0U
  */
 static inline void DIV0U(const UINT16 opcode)
 {
 	sh4.sr &= ~(M | Q | T);
 }
 
-/*  code                 cycles  t-bit
- *  0011 nnnn mmmm 0100  1       calculation result
- *  DIV1 Rm,Rn
+/**
+ * Code                 cycles  t-bit
+ * 0011 nnnn mmmm 0100  1       calculation result
+ * DIV1 Rm,Rn
  */
 static inline void DIV1(const UINT16 opcode)
 {
@@ -937,7 +964,9 @@ static inline void DIV1(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  DMULS.L Rm,Rn */
+/**
+ * DMULS.L Rm,Rn
+ */
 static inline void DMULS(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -987,7 +1016,9 @@ static inline void DMULS(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  DMULU.L Rm,Rn */
+/**
+ * DMULU.L Rm,Rn
+ */
 static inline void DMULU(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1017,7 +1048,9 @@ static inline void DMULU(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  DT      Rn */
+/**
+ * DT      Rn
+ */
 static inline void DT(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1029,38 +1062,50 @@ static inline void DT(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  EXTS.B  Rm,Rn */
+/**
+ * EXTS.B  Rm,Rn
+ */
 static inline void EXTSB(const UINT16 opcode)
 {
 	sh4.r[Rn] = ((INT32)sh4.r[Rm] << 24) >> 24;
 }
 
-/*  EXTS.W  Rm,Rn */
+/**
+ * EXTS.W  Rm,Rn
+ */
 static inline void EXTSW(const UINT16 opcode)
 {
 	sh4.r[Rn] = ((INT32)sh4.r[Rm] << 16) >> 16;
 }
 
-/*  EXTU.B  Rm,Rn */
+/**
+ * EXTU.B  Rm,Rn
+ */
 static inline void EXTUB(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.r[Rm] & 0x000000ff;
 }
 
-/*  EXTU.W  Rm,Rn */
+/**
+ * EXTU.W  Rm,Rn
+ */
 static inline void EXTUW(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.r[Rm] & 0x0000ffff;
 }
 
-/*  JMP     @Rm */
+/**
+ * JMP     @Rm
+ */
 static inline void JMP(const UINT16 opcode)
 {
 	sh4.delay = sh4.pc;
 	sh4.pc = sh4.ea = sh4.r[Rn];
 }
 
-/*  JSR     @Rm */
+/**
+ * JSR     @Rm
+ */
 static inline void JSR(const UINT16 opcode)
 {
 	sh4.delay = sh4.pc;
@@ -1069,7 +1114,9 @@ static inline void JSR(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  LDC     Rm,SR */
+/**
+ * LDC     Rm,SR
+ */
 static inline void LDCSR(const UINT16 opcode)
 {
 	UINT32 reg;
@@ -1083,19 +1130,25 @@ static inline void LDCSR(const UINT16 opcode)
 	sh4_exception_recompute();
 }
 
-/*  LDC     Rm,GBR */
+/**
+ * LDC     Rm,GBR
+ */
 static inline void LDCGBR(const UINT16 opcode)
 {
 	sh4.gbr = sh4.r[Rn];
 }
 
-/*  LDC     Rm,VBR */
+/**
+ * LDC     Rm,VBR
+ */
 static inline void LDCVBR(const UINT16 opcode)
 {
 	sh4.vbr = sh4.r[Rn];
 }
 
-/*  LDC.L   @Rm+,SR */
+/**
+ * LDC.L   @Rm+,SR
+ */
 static inline void LDCMSR(const UINT16 opcode)
 {
 	UINT32 old;
@@ -1112,7 +1165,9 @@ static inline void LDCMSR(const UINT16 opcode)
 	sh4_exception_recompute();
 }
 
-/*  LDC.L   @Rm+,GBR */
+/**
+ * LDC.L   @Rm+,GBR
+ */
 static inline void LDCMGBR(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -1121,7 +1176,9 @@ static inline void LDCMGBR(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  LDC.L   @Rm+,VBR */
+/**
+ * LDC.L   @Rm+,VBR
+ */
 static inline void LDCMVBR(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -1130,25 +1187,33 @@ static inline void LDCMVBR(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  LDS     Rm,MACH */
+/**
+ * LDS     Rm,MACH
+ */
 static inline void LDSMACH(const UINT16 opcode)
 {
 	sh4.mach = sh4.r[Rn];
 }
 
-/*  LDS     Rm,MACL */
+/**
+ * LDS     Rm,MACL
+ */
 static inline void LDSMACL(const UINT16 opcode)
 {
 	sh4.macl = sh4.r[Rn];
 }
 
-/*  LDS     Rm,PR */
+/**
+ * LDS     Rm,PR
+ */
 static inline void LDSPR(const UINT16 opcode)
 {
 	sh4.pr = sh4.r[Rn];
 }
 
-/*  LDS.L   @Rm+,MACH */
+/**
+ * LDS.L   @Rm+,MACH
+ */
 static inline void LDSMMACH(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -1156,7 +1221,9 @@ static inline void LDSMMACH(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  LDS.L   @Rm+,MACL */
+/**
+ * LDS.L   @Rm+,MACL
+ */
 static inline void LDSMMACL(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -1164,7 +1231,9 @@ static inline void LDSMMACL(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  LDS.L   @Rm+,PR */
+/**
+ * LDS.L   @Rm+,PR
+ */
 static inline void LDSMPR(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -1172,7 +1241,9 @@ static inline void LDSMPR(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  MAC.L   @Rm+,@Rn+ */
+/**
+ * MAC.L   @Rm+,@Rn+
+ */
 static inline void MAC_L(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1244,7 +1315,9 @@ static inline void MAC_L(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  MAC.W   @Rm+,@Rn+ */
+/**
+ * MAC.W   @Rm+,@Rn+
+ */
 static inline void MAC_W(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1291,55 +1364,71 @@ static inline void MAC_W(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  MOV     Rm,Rn */
+/**
+ * MOV     Rm,Rn
+ */
 static inline void MOV(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.r[Rm];
 }
 
-/*  MOV.B   Rm,@Rn */
+/**
+ * MOV.B   Rm,@Rn
+ */
 static inline void MOVBS(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
 	WB(sh4.ea, sh4.r[Rm] & 0x000000ff);
 }
 
-/*  MOV.W   Rm,@Rn */
+/**
+ * MOV.W   Rm,@Rn
+ */
 static inline void MOVWS(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
 	WW(sh4.ea, sh4.r[Rm] & 0x0000ffff);
 }
 
-/*  MOV.L   Rm,@Rn */
+/**
+ * MOV.L   Rm,@Rn
+ */
 static inline void MOVLS(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
 	WL(sh4.ea, sh4.r[Rm]);
 }
 
-/*  MOV.B   @Rm,Rn */
+/**
+ * MOV.B   @Rm,Rn
+ */
 static inline void MOVBL(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rm];
 	sh4.r[Rn] = (UINT32)(INT32)(INT16)(INT8)RB(sh4.ea);
 }
 
-/*  MOV.W   @Rm,Rn */
+/**
+ * MOV.W   @Rm,Rn
+ */
 static inline void MOVWL(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rm];
 	sh4.r[Rn] = (UINT32)(INT32)(INT16)RW(sh4.ea);
 }
 
-/*  MOV.L   @Rm,Rn */
+/**
+ * MOV.L   @Rm,Rn
+ */
 static inline void MOVLL(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rm];
 	sh4.r[Rn] = RL(sh4.ea);
 }
 
-/*  MOV.B   Rm,@-Rn */
+/**
+ * MOV.B   Rm,@-Rn
+ */
 static inline void MOVBM(const UINT16 opcode)
 {
 	UINT32 data = sh4.r[Rm] & 0x000000ff;
@@ -1348,7 +1437,9 @@ static inline void MOVBM(const UINT16 opcode)
 	WB(sh4.r[Rn], data);
 }
 
-/*  MOV.W   Rm,@-Rn */
+/**
+ * MOV.W   Rm,@-Rn
+ */
 static inline void MOVWM(const UINT16 opcode)
 {
 	UINT32 data = sh4.r[Rm] & 0x0000ffff;
@@ -1357,7 +1448,9 @@ static inline void MOVWM(const UINT16 opcode)
 	WW(sh4.r[Rn], data);
 }
 
-/*  MOV.L   Rm,@-Rn */
+/**
+ * MOV.L   Rm,@-Rn
+ */
 static inline void MOVLM(const UINT16 opcode)
 {
 	UINT32 data = sh4.r[Rm];
@@ -1366,7 +1459,9 @@ static inline void MOVLM(const UINT16 opcode)
 	WL(sh4.r[Rn], data);
 }
 
-/*  MOV.B   @Rm+,Rn */
+/**
+ * MOV.B   @Rm+,Rn
+ */
 static inline void MOVBP(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1376,7 +1471,9 @@ static inline void MOVBP(const UINT16 opcode)
 		sh4.r[m] += 1;
 }
 
-/*  MOV.W   @Rm+,Rn */
+/**
+ * MOV.W   @Rm+,Rn
+ */
 static inline void MOVWP(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1386,7 +1483,9 @@ static inline void MOVWP(const UINT16 opcode)
 		sh4.r[m] += 2;
 }
 
-/*  MOV.L   @Rm+,Rn */
+/**
+ * MOV.L   @Rm+,Rn
+ */
 static inline void MOVLP(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1396,55 +1495,71 @@ static inline void MOVLP(const UINT16 opcode)
 		sh4.r[m] += 4;
 }
 
-/*  MOV.B   Rm,@(R0,Rn) */
+/**
+ * MOV.B   Rm,@(R0,Rn)
+ */
 static inline void MOVBS0(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn] + sh4.r[0];
 	WB(sh4.ea, sh4.r[Rm] & 0x000000ff);
 }
 
-/*  MOV.W   Rm,@(R0,Rn) */
+/**
+ * MOV.W   Rm,@(R0,Rn)
+ */
 static inline void MOVWS0(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn] + sh4.r[0];
 	WW(sh4.ea, sh4.r[Rm] & 0x0000ffff);
 }
 
-/*  MOV.L   Rm,@(R0,Rn) */
+/**
+ * MOV.L   Rm,@(R0,Rn)
+ */
 static inline void MOVLS0(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn] + sh4.r[0];
 	WL(sh4.ea, sh4.r[Rm]);
 }
 
-/*  MOV.B   @(R0,Rm),Rn */
+/**
+ * MOV.B   @(R0,Rm),Rn
+ */
 static inline void MOVBL0(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rm] + sh4.r[0];
 	sh4.r[Rn] = (UINT32)(INT32)(INT16)(INT8)RB(sh4.ea);
 }
 
-/*  MOV.W   @(R0,Rm),Rn */
+/**
+ * MOV.W   @(R0,Rm),Rn
+ */
 static inline void MOVWL0(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rm] + sh4.r[0];
 	sh4.r[Rn] = (UINT32)(INT32)(INT16)RW(sh4.ea);
 }
 
-/*  MOV.L   @(R0,Rm),Rn */
+/**
+ * MOV.L   @(R0,Rm),Rn
+ */
 static inline void MOVLL0(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rm] + sh4.r[0];
 	sh4.r[Rn] = RL(sh4.ea);
 }
 
-/*  MOV     #imm,Rn */
+/**
+ * MOV     #imm,Rn
+ */
 static inline void MOVI(const UINT16 opcode)
 {
 	sh4.r[Rn] = (UINT32)(INT32)(INT16)(INT8)(opcode & 0xff);
 }
 
-/*  MOV.W   @(disp8,PC),Rn */
+/**
+ * MOV.W   @(disp8,PC),Rn
+ */
 static inline void MOVWI(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1452,7 +1567,9 @@ static inline void MOVWI(const UINT16 opcode)
 	sh4.r[Rn] = (UINT32)(INT32)(INT16)RW(sh4.ea);
 }
 
-/*  MOV.L   @(disp8,PC),Rn */
+/**
+ * MOV.L   @(disp8,PC),Rn
+ */
 static inline void MOVLI(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1460,7 +1577,9 @@ static inline void MOVLI(const UINT16 opcode)
 	sh4.r[Rn] = RL(sh4.ea);
 }
 
-/*  MOV.B   @(disp8,GBR),R0 */
+/**
+ * MOV.B   @(disp8,GBR),R0
+ */
 static inline void MOVBLG(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1468,7 +1587,9 @@ static inline void MOVBLG(const UINT16 opcode)
 	sh4.r[0] = (UINT32)(INT32)(INT16)(INT8)RB(sh4.ea);
 }
 
-/*  MOV.W   @(disp8,GBR),R0 */
+/**
+ * MOV.W   @(disp8,GBR),R0
+ */
 static inline void MOVWLG(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1476,7 +1597,9 @@ static inline void MOVWLG(const UINT16 opcode)
 	sh4.r[0] = (INT32)(INT16)RW(sh4.ea);
 }
 
-/*  MOV.L   @(disp8,GBR),R0 */
+/**
+ * MOV.L   @(disp8,GBR),R0
+ */
 static inline void MOVLLG(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1484,7 +1607,9 @@ static inline void MOVLLG(const UINT16 opcode)
 	sh4.r[0] = RL(sh4.ea);
 }
 
-/*  MOV.B   R0,@(disp8,GBR) */
+/**
+ * MOV.B   R0,@(disp8,GBR)
+ */
 static inline void MOVBSG(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1492,7 +1617,9 @@ static inline void MOVBSG(const UINT16 opcode)
 	WB(sh4.ea, sh4.r[0] & 0x000000ff);
 }
 
-/*  MOV.W   R0,@(disp8,GBR) */
+/**
+ * MOV.W   R0,@(disp8,GBR)
+ */
 static inline void MOVWSG(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1500,7 +1627,9 @@ static inline void MOVWSG(const UINT16 opcode)
 	WW(sh4.ea, sh4.r[0] & 0x0000ffff);
 }
 
-/*  MOV.L   R0,@(disp8,GBR) */
+/**
+ * MOV.L   R0,@(disp8,GBR)
+ */
 static inline void MOVLSG(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1508,7 +1637,9 @@ static inline void MOVLSG(const UINT16 opcode)
 	WL(sh4.ea, sh4.r[0]);
 }
 
-/*  MOV.B   R0,@(disp4,Rm) */
+/**
+ * MOV.B   R0,@(disp4,Rm)
+ */
 static inline void MOVBS4(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0x0f;
@@ -1516,7 +1647,9 @@ static inline void MOVBS4(const UINT16 opcode)
 	WB(sh4.ea, sh4.r[0] & 0x000000ff);
 }
 
-/*  MOV.W   R0,@(disp4,Rm) */
+/**
+ * MOV.W   R0,@(disp4,Rm)
+ */
 static inline void MOVWS4(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0x0f;
@@ -1524,7 +1657,9 @@ static inline void MOVWS4(const UINT16 opcode)
 	WW(sh4.ea, sh4.r[0] & 0x0000ffff);
 }
 
-/* MOV.L Rm,@(disp4,Rn) */
+/**
+ * MOV.L Rm,@(disp4,Rn)
+ */
 static inline void MOVLS4(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0x0f;
@@ -1532,7 +1667,9 @@ static inline void MOVLS4(const UINT16 opcode)
 	WL(sh4.ea, sh4.r[Rm]);
 }
 
-/*  MOV.B   @(disp4,Rm),R0 */
+/**
+ * MOV.B   @(disp4,Rm),R0
+ */
 static inline void MOVBL4(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0x0f;
@@ -1540,7 +1677,9 @@ static inline void MOVBL4(const UINT16 opcode)
 	sh4.r[0] = (UINT32)(INT32)(INT16)(INT8)RB(sh4.ea);
 }
 
-/*  MOV.W   @(disp4,Rm),R0 */
+/**
+ * MOV.W   @(disp4,Rm),R0
+ */
 static inline void MOVWL4(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0x0f;
@@ -1548,7 +1687,9 @@ static inline void MOVWL4(const UINT16 opcode)
 	sh4.r[0] = (UINT32)(INT32)(INT16)RW(sh4.ea);
 }
 
-/*  MOV.L   @(disp4,Rm),Rn */
+/**
+ * MOV.L   @(disp4,Rm),Rn
+ */
 static inline void MOVLL4(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0x0f;
@@ -1556,7 +1697,9 @@ static inline void MOVLL4(const UINT16 opcode)
 	sh4.r[Rn] = RL(sh4.ea);
 }
 
-/*  MOVA    @(disp8,PC),R0 */
+/**
+ * MOVA    @(disp8,PC),R0
+ */
 static inline void MOVA(const UINT16 opcode)
 {
 	UINT32 disp = opcode & 0xff;
@@ -1564,38 +1707,50 @@ static inline void MOVA(const UINT16 opcode)
 	sh4.r[0] = sh4.ea;
 }
 
-/*  MOVT    Rn */
+/**
+ * MOVT    Rn
+ */
 static void MOVT(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.sr & T;
 }
 
-/*  MUL.L   Rm,Rn */
+/**
+ * MUL.L   Rm,Rn
+ */
 static inline void MULL(const UINT16 opcode)
 {
 	sh4.macl = sh4.r[Rn] * sh4.r[Rm];
 	sh4.sh4_icount--;
 }
 
-/*  MULS    Rm,Rn */
+/**
+ * MULS    Rm,Rn
+ */
 static inline void MULS(const UINT16 opcode)
 {
 	sh4.macl = (INT16)sh4.r[Rn] * (INT16)sh4.r[Rm];
 }
 
-/*  MULU    Rm,Rn */
+/**
+ * MULU    Rm,Rn
+ */
 static inline void MULU(const UINT16 opcode)
 {
 	sh4.macl = (UINT16)sh4.r[Rn] * (UINT16)sh4.r[Rm];
 }
 
-/*  NEG     Rm,Rn */
+/**
+ * NEG     Rm,Rn
+ */
 static inline void NEG(const UINT16 opcode)
 {
 	sh4.r[Rn] = 0 - sh4.r[Rm];
 }
 
-/*  NEGC    Rm,Rn */
+/**
+ * NEGC    Rm,Rn
+ */
 static inline void NEGC(const UINT16 opcode)
 {
 	UINT32 temp;
@@ -1608,31 +1763,41 @@ static inline void NEGC(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  NOP */
+/**
+ * NOP
+ */
 static inline void NOP(const UINT16 opcode)
 {
 }
 
-/*  NOT     Rm,Rn */
+/**
+ * NOT     Rm,Rn
+ */
 static inline void NOT(const UINT16 opcode)
 {
 	sh4.r[Rn] = ~sh4.r[Rm];
 }
 
-/*  OR      Rm,Rn */
+/**
+ * OR      Rm,Rn
+ */
 static inline void OR(const UINT16 opcode)
 {
 	sh4.r[Rn] |= sh4.r[Rm];
 }
 
-/*  OR      #imm,R0 */
+/**
+ * OR      #imm,R0
+ */
 static inline void ORI(const UINT16 opcode)
 {
 	sh4.r[0] |= (opcode & 0xff);
 	sh4.sh4_icount -= 2;
 }
 
-/*  OR.B    #imm,@(R0,GBR) */
+/**
+ * OR.B    #imm,@(R0,GBR)
+ */
 static inline void ORM(const UINT16 opcode)
 {
 	UINT32 temp;
@@ -1643,7 +1808,9 @@ static inline void ORM(const UINT16 opcode)
 	WB(sh4.ea, temp);
 }
 
-/*  ROTCL   Rn */
+/**
+ * ROTCL   Rn
+ */
 static inline void ROTCL(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1655,7 +1822,9 @@ static inline void ROTCL(const UINT16 opcode)
 	sh4.sr = (sh4.sr & ~T) | temp;
 }
 
-/*  ROTCR   Rn */
+/**
+ * ROTCR   Rn
+ */
 static inline void ROTCR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1669,7 +1838,9 @@ static inline void ROTCR(const UINT16 opcode)
 	sh4.r[n] = (sh4.r[n] >> 1) | temp;
 }
 
-/*  ROTL    Rn */
+/**
+ * ROTL    Rn
+ */
 static inline void ROTL(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1678,7 +1849,9 @@ static inline void ROTL(const UINT16 opcode)
 	sh4.r[n] = (sh4.r[n] << 1) | (sh4.r[n] >> 31);
 }
 
-/*  ROTR    Rn */
+/**
+ * ROTR    Rn
+ */
 static inline void ROTR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1687,7 +1860,9 @@ static inline void ROTR(const UINT16 opcode)
 	sh4.r[n] = (sh4.r[n] >> 1) | (sh4.r[n] << 31);
 }
 
-/*  RTE */
+/**
+ * RTE
+ */
 static inline void RTE(const UINT16 opcode)
 {
 	sh4.delay = sh4.pc;
@@ -1701,7 +1876,9 @@ static inline void RTE(const UINT16 opcode)
 	sh4_exception_recompute();
 }
 
-/*  RTS */
+/**
+ * RTS
+ */
 static inline void RTS(const UINT16 opcode)
 {
 	sh4.delay = sh4.pc;
@@ -1709,13 +1886,17 @@ static inline void RTS(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  SETT */
+/**
+ * SETT
+ */
 static inline void SETT(const UINT16 opcode)
 {
 	sh4.sr |= T;
 }
 
-/*  SHAL    Rn      (same as SHLL) */
+/**
+ * SHAL    Rn      (same as SHLL)
+ */
 static inline void SHAL(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1724,7 +1905,9 @@ static inline void SHAL(const UINT16 opcode)
 	sh4.r[n] <<= 1;
 }
 
-/*  SHAR    Rn */
+/**
+ * SHAR    Rn
+ */
 static inline void SHAR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1733,7 +1916,9 @@ static inline void SHAR(const UINT16 opcode)
 	sh4.r[n] = (UINT32)((INT32)sh4.r[n] >> 1);
 }
 
-/*  SHLL    Rn      (same as SHAL) */
+/**
+ * SHLL    Rn      (same as SHAL)
+ */
 static inline void SHLL(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1742,25 +1927,33 @@ static inline void SHLL(const UINT16 opcode)
 	sh4.r[n] <<= 1;
 }
 
-/*  SHLL2   Rn */
+/**
+ * SHLL2   Rn
+ */
 static inline void SHLL2(const UINT16 opcode)
 {
 	sh4.r[Rn] <<= 2;
 }
 
-/*  SHLL8   Rn */
+/**
+ * SHLL8   Rn
+ */
 static inline void SHLL8(const UINT16 opcode)
 {
 	sh4.r[Rn] <<= 8;
 }
 
-/*  SHLL16  Rn */
+/**
+ * SHLL16  Rn
+ */
 static inline void SHLL16(const UINT16 opcode)
 {
 	sh4.r[Rn] <<= 16;
 }
 
-/*  SHLR    Rn */
+/**
+ * SHLR    Rn
+ */
 static inline void SHLR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1769,25 +1962,33 @@ static inline void SHLR(const UINT16 opcode)
 	sh4.r[n] >>= 1;
 }
 
-/*  SHLR2   Rn */
+/**
+ * SHLR2   Rn
+ */
 static inline void SHLR2(const UINT16 opcode)
 {
 	sh4.r[Rn] >>= 2;
 }
 
-/*  SHLR8   Rn */
+/**
+ * SHLR8   Rn
+ */
 static inline void SHLR8(const UINT16 opcode)
 {
 	sh4.r[Rn] >>= 8;
 }
 
-/*  SHLR16  Rn */
+/**
+ * SHLR16  Rn
+ */
 static inline void SHLR16(const UINT16 opcode)
 {
 	sh4.r[Rn] >>= 16;
 }
 
-/*  SLEEP */
+/**
+ * SLEEP
+ */
 static inline void SLEEP(const UINT16 opcode)
 {
 	/* 0 = normal mode */
@@ -1803,25 +2004,33 @@ static inline void SLEEP(const UINT16 opcode)
 		sh4.sleep_mode = 0;
 }
 
-/*  STC     SR,Rn */
+/**
+ * STC     SR,Rn
+ */
 static inline void STCSR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.sr;
 }
 
-/*  STC     GBR,Rn */
+/**
+ * STC     GBR,Rn
+ */
 static inline void STCGBR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.gbr;
 }
 
-/*  STC     VBR,Rn */
+/**
+ * STC     VBR,Rn
+ */
 static inline void STCVBR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.vbr;
 }
 
-/*  STC.L   SR,@-Rn */
+/**
+ * STC.L   SR,@-Rn
+ */
 static inline void STCMSR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1832,7 +2041,9 @@ static inline void STCMSR(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  STC.L   GBR,@-Rn */
+/**
+ * STC.L   GBR,@-Rn
+ */
 static inline void STCMGBR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1843,7 +2054,9 @@ static inline void STCMGBR(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  STC.L   VBR,@-Rn */
+/**
+ * STC.L   VBR,@-Rn
+ */
 static inline void STCMVBR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1854,25 +2067,33 @@ static inline void STCMVBR(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  STS     MACH,Rn */
+/**
+ * STS     MACH,Rn
+ */
 static inline void STSMACH(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.mach;
 }
 
-/*  STS     MACL,Rn */
+/**
+ * STS     MACL,Rn
+ */
 static inline void STSMACL(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.macl;
 }
 
-/*  STS     PR,Rn */
+/**
+ * STS     PR,Rn
+ */
 static inline void STSPR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.pr;
 }
 
-/*  STS.L   MACH,@-Rn */
+/**
+ * STS.L   MACH,@-Rn
+ */
 static inline void STSMMACH(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1882,7 +2103,9 @@ static inline void STSMMACH(const UINT16 opcode)
 	WL(sh4.ea, sh4.mach);
 }
 
-/*  STS.L   MACL,@-Rn */
+/**
+ * STS.L   MACL,@-Rn
+ */
 static inline void STSMMACL(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1892,7 +2115,9 @@ static inline void STSMMACL(const UINT16 opcode)
 	WL(sh4.ea, sh4.macl);
 }
 
-/*  STS.L   PR,@-Rn */
+/**
+ * STS.L   PR,@-Rn
+ */
 static inline void STSMPR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -1902,13 +2127,17 @@ static inline void STSMPR(const UINT16 opcode)
 	WL(sh4.ea, sh4.pr);
 }
 
-/*  SUB     Rm,Rn */
+/**
+ * SUB     Rm,Rn
+ */
 static inline void SUB(const UINT16 opcode)
 {
 	sh4.r[Rn] -= sh4.r[Rm];
 }
 
-/*  SUBC    Rm,Rn */
+/**
+ * SUBC    Rm,Rn
+ */
 static inline void SUBC(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1926,7 +2155,9 @@ static inline void SUBC(const UINT16 opcode)
 		sh4.sr |= T;
 }
 
-/*  SUBV    Rm,Rn */
+/**
+ * SUBV    Rm,Rn
+ */
 static inline void SUBV(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1957,7 +2188,9 @@ static inline void SUBV(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  SWAP.B  Rm,Rn */
+/**
+ * SWAP.B  Rm,Rn
+ */
 static inline void SWAPB(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1970,7 +2203,9 @@ static inline void SWAPB(const UINT16 opcode)
 	sh4.r[n] = sh4.r[n] | temp1 | temp0;
 }
 
-/*  SWAP.W  Rm,Rn */
+/**
+ * SWAP.W  Rm,Rn
+ */
 static inline void SWAPW(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -1981,7 +2216,9 @@ static inline void SWAPW(const UINT16 opcode)
 	sh4.r[n] = (sh4.r[m] << 16) | temp;
 }
 
-/*  TAS.B   @Rn */
+/**
+ * TAS.B   @Rn
+ */
 static inline void TAS(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2000,7 +2237,9 @@ static inline void TAS(const UINT16 opcode)
 	sh4.sh4_icount -= 3;
 }
 
-/*  TRAPA   #imm */
+/**
+ * TRAPA   #imm
+ */
 static inline void TRAPA(const UINT16 opcode)
 {
 	UINT32 imm = opcode & 0xff;
@@ -2025,7 +2264,9 @@ static inline void TRAPA(const UINT16 opcode)
 	sh4.sh4_icount -= 7;
 }
 
-/*  TST     Rm,Rn */
+/**
+ * TST     Rm,Rn
+ */
 static inline void TST(const UINT16 opcode)
 {
 	if ((sh4.r[Rn] & sh4.r[Rm]) == 0)
@@ -2034,7 +2275,9 @@ static inline void TST(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  TST     #imm,R0 */
+/**
+ * TST     #imm,R0
+ */
 static inline void TSTI(const UINT16 opcode)
 {
 	UINT32 imm = opcode & 0xff;
@@ -2045,7 +2288,9 @@ static inline void TSTI(const UINT16 opcode)
 		sh4.sr &= ~T;
 }
 
-/*  TST.B   #imm,@(R0,GBR) */
+/**
+ * TST.B   #imm,@(R0,GBR)
+ */
 static inline void TSTM(const UINT16 opcode)
 {
 	UINT32 imm = opcode & 0xff;
@@ -2058,20 +2303,26 @@ static inline void TSTM(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  XOR     Rm,Rn */
+/**
+ * XOR     Rm,Rn
+ */
 static inline void XOR(const UINT16 opcode)
 {
 	sh4.r[Rn] ^= sh4.r[Rm];
 }
 
-/*  XOR     #imm,R0 */
+/**
+ * XOR     #imm,R0
+ */
 static inline void XORI(const UINT16 opcode)
 {
 	UINT32 imm = opcode & 0xff;
 	sh4.r[0] ^= imm;
 }
 
-/*  XOR.B   #imm,@(R0,GBR) */
+/**
+ * XOR.B   #imm,@(R0,GBR)
+ */
 static inline void XORM(const UINT16 opcode)
 {
 	UINT32 imm = opcode & 0xff;
@@ -2084,7 +2335,9 @@ static inline void XORM(const UINT16 opcode)
 	sh4.sh4_icount -= 2;
 }
 
-/*  XTRCT   Rm,Rn */
+/**
+ * XTRCT   Rm,Rn
+ */
 static inline void XTRCT(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2096,43 +2349,57 @@ static inline void XTRCT(const UINT16 opcode)
 	sh4.r[n] |= temp;
 }
 
-/*  STC     SSR,Rn */
+/**
+ * STC     SSR,Rn
+ */
 static inline void STCSSR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.ssr;
 }
 
-/*  STC     SPC,Rn */
+/**
+ * STC     SPC,Rn
+ */
 static inline void STCSPC(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.spc;
 }
 
-/*  STC     SGR,Rn */
+/**
+ * STC     SGR,Rn
+ */
 static inline void STCSGR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.sgr;
 }
 
-/*  STS     FPUL,Rn */
+/**
+ * STS     FPUL,Rn
+ */
 static inline void STSFPUL(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.fpul;
 }
 
-/*  STS     FPSCR,Rn */
+/**
+ * STS     FPSCR,Rn
+ */
 static inline void STSFPSCR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.fpscr & 0x003FFFFF;
 }
 
-/*  STC     DBR,Rn */
+/**
+ * STC     DBR,Rn
+ */
 static inline void STCDBR(const UINT16 opcode)
 {
 	sh4.r[Rn] = sh4.dbr;
 }
 
-/*  STCRBANK   Rm_BANK,Rn */
+/**
+ * STCRBANK   Rm_BANK,Rn
+ */
 static inline void STCRBANK(const UINT16 opcode)
 {
 	UINT32 m = Rm;
@@ -2140,7 +2407,9 @@ static inline void STCRBANK(const UINT16 opcode)
 	sh4.r[Rn] = sh4.rbnk[sh4.sr & sRB ? 0 : 1][m & 7];
 }
 
-/*  STCMRBANK   Rm_BANK,@-Rn */
+/**
+ * STCMRBANK   Rm_BANK,@-Rn
+ */
 static inline void STCMRBANK(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2151,7 +2420,9 @@ static inline void STCMRBANK(const UINT16 opcode)
 	sh4.sh4_icount--;
 }
 
-/*  MOVCA.L     R0,@Rn */
+/**
+ * MOVCA.L     R0,@Rn
+ */
 static inline void MOVCAL(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -2168,7 +2439,9 @@ static inline void SETS(const UINT16 opcode)
 	sh4.sr |= S;
 }
 
-/*  STS.L   SGR,@-Rn */
+/**
+ * STS.L   SGR,@-Rn
+ */
 static inline void STCMSGR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2178,7 +2451,9 @@ static inline void STCMSGR(const UINT16 opcode)
 	WL(sh4.ea, sh4.sgr);
 }
 
-/*  STS.L   FPUL,@-Rn */
+/**
+ * STS.L   FPUL,@-Rn
+ */
 static inline void STSMFPUL(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2188,7 +2463,9 @@ static inline void STSMFPUL(const UINT16 opcode)
 	WL(sh4.ea, sh4.fpul);
 }
 
-/*  STS.L   FPSCR,@-Rn */
+/**
+ * STS.L   FPSCR,@-Rn
+ */
 static inline void STSMFPSCR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2198,7 +2475,9 @@ static inline void STSMFPSCR(const UINT16 opcode)
 	WL(sh4.ea, sh4.fpscr & 0x003FFFFF);
 }
 
-/*  STC.L   DBR,@-Rn */
+/**
+ * STC.L   DBR,@-Rn
+ */
 static inline void STCMDBR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2208,7 +2487,9 @@ static inline void STCMDBR(const UINT16 opcode)
 	WL(sh4.ea, sh4.dbr);
 }
 
-/*  STC.L   SSR,@-Rn */
+/**
+ * STC.L   SSR,@-Rn
+ */
 static inline void STCMSSR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2218,7 +2499,9 @@ static inline void STCMSSR(const UINT16 opcode)
 	WL(sh4.ea, sh4.ssr);
 }
 
-/*  STC.L   SPC,@-Rn */
+/**
+ * STC.L   SPC,@-Rn
+ */
 static inline void STCMSPC(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2228,7 +2511,9 @@ static inline void STCMSPC(const UINT16 opcode)
 	WL(sh4.ea, sh4.spc);
 }
 
-/*  LDS.L   @Rm+,FPUL */
+/**
+ * LDS.L   @Rm+,FPUL
+ */
 static inline void LDSMFPUL(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -2236,7 +2521,9 @@ static inline void LDSMFPUL(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  LDS.L   @Rm+,FPSCR */
+/**
+ * LDS.L   @Rm+,FPSCR
+ */
 static inline void LDSMFPSCR(const UINT16 opcode)
 {
 	UINT32 s;
@@ -2256,7 +2543,9 @@ static inline void LDSMFPSCR(const UINT16 opcode)
 	sh4.fpu_pr = (sh4.fpscr & PR) ? 1 : 0;
 }
 
-/*  LDC.L   @Rm+,DBR */
+/**
+ * LDC.L   @Rm+,DBR
+ */
 static inline void LDCMDBR(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -2264,7 +2553,9 @@ static inline void LDCMDBR(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  LDC.L   @Rn+,Rm_BANK */
+/**
+ * LDC.L   @Rn+,Rm_BANK
+ */
 static inline void LDCMRBANK(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2274,7 +2565,9 @@ static inline void LDCMRBANK(const UINT16 opcode)
 	sh4.r[n] += 4;
 }
 
-/*  LDC.L   @Rm+,SSR */
+/**
+ * LDC.L   @Rm+,SSR
+ */
 static inline void LDCMSSR(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -2282,7 +2575,9 @@ static inline void LDCMSSR(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  LDC.L   @Rm+,SPC */
+/**
+ * LDC.L   @Rm+,SPC
+ */
 static inline void LDCMSPC(const UINT16 opcode)
 {
 	sh4.ea = sh4.r[Rn];
@@ -2290,13 +2585,17 @@ static inline void LDCMSPC(const UINT16 opcode)
 	sh4.r[Rn] += 4;
 }
 
-/*  LDS     Rm,FPUL */
+/**
+ * LDS     Rm,FPUL
+ */
 static inline void LDSFPUL(const UINT16 opcode)
 {
 	sh4.fpul = sh4.r[Rn];
 }
 
-/*  LDS     Rm,FPSCR */
+/**
+ * LDS     Rm,FPSCR
+ */
 static inline void LDSFPSCR(const UINT16 opcode)
 {
 	UINT32 s;
@@ -2313,13 +2612,17 @@ static inline void LDSFPSCR(const UINT16 opcode)
 	sh4.fpu_pr = (sh4.fpscr & PR) ? 1 : 0;
 }
 
-/*  LDC     Rm,DBR */
+/**
+ * LDC     Rm,DBR
+ */
 static inline void LDCDBR(const UINT16 opcode)
 {
 	sh4.dbr = sh4.r[Rn];
 }
 
-/*  SHAD    Rm,Rn */
+/**
+ * SHAD    Rm,Rn
+ */
 static inline void SHAD(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2335,7 +2638,9 @@ static inline void SHAD(const UINT16 opcode)
 		sh4.r[n] = (INT32)sh4.r[n] >> ((~sh4.r[m] & 0x1F) + 1);
 }
 
-/*  SHLD    Rm,Rn */
+/**
+ * SHLD    Rm,Rn
+ */
 static inline void SHLD(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2348,7 +2653,9 @@ static inline void SHLD(const UINT16 opcode)
 		sh4.r[n] = sh4.r[n] >> ((~sh4.r[m] & 0x1F) + 1);
 }
 
-/*  LDCRBANK   Rn,Rm_BANK */
+/**
+ * LDCRBANK   Rn,Rm_BANK
+ */
 static inline void LDCRBANK(const UINT16 opcode)
 {
 	UINT32 m = Rm;
@@ -2356,29 +2663,35 @@ static inline void LDCRBANK(const UINT16 opcode)
 	sh4.rbnk[sh4.sr & sRB ? 0 : 1][m & 7] = sh4.r[Rn];
 }
 
-/*  LDC     Rm,SSR */
+/**
+ * LDC     Rm,SSR
+ */
 static inline void LDCSSR(const UINT16 opcode)
 {
 	sh4.ssr = sh4.r[Rn];
 }
 
-/*  LDC     Rm,SPC */
+/**
+ * LDC     Rm,SPC
+ */
 static inline void LDCSPC(const UINT16 opcode)
 {
 	sh4.spc = sh4.r[Rn];
 }
 
-/*  PREF     @Rn */
+/**
+ * PREF     @Rn
+ */
 static inline void PREFM(const UINT16 opcode)
 {
 	int a;
 	UINT32 addr, dest, sq;
 
-	addr = sh4.r[Rn]; // address
+	addr = sh4.r[Rn]; /* address */
 	if ((addr >= 0xE0000000) && (addr <= 0xE3FFFFFF)) {
 		if (sh4.sh4_mmu_enabled) {
 			addr = addr & 0xFFFFFFE0;
-			dest = sh4_getsqremap(addr); // good enough for naomi-gd rom, probably not much else
+			dest = sh4_getsqremap(addr); /* good enough for naomi-gd rom, probably not much else */
 
 		} else {
 			sq = (addr & 0x20) >> 5;
@@ -2392,7 +2705,7 @@ static inline void PREFM(const UINT16 opcode)
 		}
 
 		for (a = 0; a < 4; a++) {
-			// shouldn't be causing a memory read, should store sq writes in registers.
+			/* shouldn't be causing a memory read, should store sq writes in registers. */
 			program_write_qword_64le(dest, program_read_qword_64le(addr));
 			addr += 8;
 			dest += 8;
@@ -2400,19 +2713,17 @@ static inline void PREFM(const UINT16 opcode)
 	}
 }
 
-/*****************************************************************************
- *  OPCODE DISPATCHERS
- *****************************************************************************/
-
 /*
  * The size of the FMOV transfers depends only on SZ. With PR=1 each couple of
  * registers is stored swapped, so a single register is accessed with FP_RS2().
  */
 
-/*  FMOV.S  @Rm+,FRn PR=0 SZ=0 1111nnnnmmmm1001 */
-/*  FMOV    @Rm+,DRn PR=0 SZ=1 1111nnn0mmmm1001 */
-/*  FMOV    @Rm+,XDn PR=0 SZ=1 1111nnn1mmmm1001 */
-/*  FMOV    @Rm+,XDn PR=1      1111nnn1mmmm1001 */
+/* FMOV.S  @Rm+,FRn PR=0 SZ=0 1111nnnnmmmm1001 */
+/* FMOV    @Rm+,DRn PR=0 SZ=1 1111nnn0mmmm1001 */
+/* FMOV    @Rm+,XDn PR=0 SZ=1 1111nnn1mmmm1001 */
+/**
+ * FMOV    @Rm+,XDn PR=1      1111nnn1mmmm1001
+ */
 static inline void FMOVMRIFR(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2447,10 +2758,12 @@ static inline void FMOVMRIFR(const UINT16 opcode)
 	}
 }
 
-/*  FMOV.S  FRm,@Rn PR=0 SZ=0 1111nnnnmmmm1010 */
-/*  FMOV    DRm,@Rn PR=0 SZ=1 1111nnnnmmm01010 */
-/*  FMOV    XDm,@Rn PR=0 SZ=1 1111nnnnmmm11010 */
-/*  FMOV    XDm,@Rn PR=1      1111nnnnmmm11010 */
+/* FMOV.S  FRm,@Rn PR=0 SZ=0 1111nnnnmmmm1010 */
+/* FMOV    DRm,@Rn PR=0 SZ=1 1111nnnnmmm01010 */
+/* FMOV    XDm,@Rn PR=0 SZ=1 1111nnnnmmm11010 */
+/**
+ * FMOV    XDm,@Rn PR=1      1111nnnnmmm11010
+ */
 static inline void FMOVFRMR(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2479,10 +2792,12 @@ static inline void FMOVFRMR(const UINT16 opcode)
 	}
 }
 
-/*  FMOV.S  FRm,@-Rn PR=0 SZ=0 1111nnnnmmmm1011 */
-/*  FMOV    DRm,@-Rn PR=0 SZ=1 1111nnnnmmm01011 */
-/*  FMOV    XDm,@-Rn PR=0 SZ=1 1111nnnnmmm11011 */
-/*  FMOV    XDm,@-Rn PR=1      1111nnnnmmm11011 */
+/* FMOV.S  FRm,@-Rn PR=0 SZ=0 1111nnnnmmmm1011 */
+/* FMOV    DRm,@-Rn PR=0 SZ=1 1111nnnnmmm01011 */
+/* FMOV    XDm,@-Rn PR=0 SZ=1 1111nnnnmmm11011 */
+/**
+ * FMOV    XDm,@-Rn PR=1      1111nnnnmmm11011
+ */
 static inline void FMOVFRMDR(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2515,10 +2830,12 @@ static inline void FMOVFRMDR(const UINT16 opcode)
 	}
 }
 
-/*  FMOV.S  FRm,@(R0,Rn) PR=0 SZ=0 1111nnnnmmmm0111 */
-/*  FMOV    DRm,@(R0,Rn) PR=0 SZ=1 1111nnnnmmm00111 */
-/*  FMOV    XDm,@(R0,Rn) PR=0 SZ=1 1111nnnnmmm10111 */
-/*  FMOV    XDm,@(R0,Rn) PR=1      1111nnnnmmm10111 */
+/* FMOV.S  FRm,@(R0,Rn) PR=0 SZ=0 1111nnnnmmmm0111 */
+/* FMOV    DRm,@(R0,Rn) PR=0 SZ=1 1111nnnnmmm00111 */
+/* FMOV    XDm,@(R0,Rn) PR=0 SZ=1 1111nnnnmmm10111 */
+/**
+ * FMOV    XDm,@(R0,Rn) PR=1      1111nnnnmmm10111
+ */
 static inline void FMOVFRS0(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2547,10 +2864,12 @@ static inline void FMOVFRS0(const UINT16 opcode)
 	}
 }
 
-/*  FMOV.S  @(R0,Rm),FRn PR=0 SZ=0 1111nnnnmmmm0110 */
-/*  FMOV    @(R0,Rm),DRn PR=0 SZ=1 1111nnn0mmmm0110 */
-/*  FMOV    @(R0,Rm),XDn PR=0 SZ=1 1111nnn1mmmm0110 */
-/*  FMOV    @(R0,Rm),XDn PR=1      1111nnn1mmmm0110 */
+/* FMOV.S  @(R0,Rm),FRn PR=0 SZ=0 1111nnnnmmmm0110 */
+/* FMOV    @(R0,Rm),DRn PR=0 SZ=1 1111nnn0mmmm0110 */
+/* FMOV    @(R0,Rm),XDn PR=0 SZ=1 1111nnn1mmmm0110 */
+/**
+ * FMOV    @(R0,Rm),XDn PR=1      1111nnn1mmmm0110
+ */
 static inline void FMOVS0FR(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2579,11 +2898,13 @@ static inline void FMOVS0FR(const UINT16 opcode)
 	}
 }
 
-/*  FMOV.S  @Rm,FRn PR=0 SZ=0 1111nnnnmmmm1000 */
-/*  FMOV    @Rm,DRn PR=0 SZ=1 1111nnn0mmmm1000 */
-/*  FMOV    @Rm,XDn PR=0 SZ=1 1111nnn1mmmm1000 */
-/*  FMOV    @Rm,XDn PR=1      1111nnn1mmmm1000 */
-/*  FMOV    @Rm,DRn PR=1      1111nnn0mmmm1000 */
+/* FMOV.S  @Rm,FRn PR=0 SZ=0 1111nnnnmmmm1000 */
+/* FMOV    @Rm,DRn PR=0 SZ=1 1111nnn0mmmm1000 */
+/* FMOV    @Rm,XDn PR=0 SZ=1 1111nnn1mmmm1000 */
+/* FMOV    @Rm,XDn PR=1      1111nnn1mmmm1000 */
+/**
+ * FMOV    @Rm,DRn PR=1      1111nnn0mmmm1000
+ */
 static inline void FMOVMRFR(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2620,11 +2941,13 @@ static inline void FMOVMRFR(const UINT16 opcode)
 	}
 }
 
-/*  FMOV    FRm,FRn PR=0 SZ=0 FRm -> FRn 1111nnnnmmmm1100 */
-/*  FMOV    DRm,DRn PR=0 SZ=1 DRm -> DRn 1111nnn0mmm01100 */
-/*  FMOV    XDm,DRn PR=1      XDm -> DRn 1111nnn0mmm11100 */
-/*  FMOV    DRm,XDn PR=1      DRm -> XDn 1111nnn1mmm01100 */
-/*  FMOV    XDm,XDn PR=1      XDm -> XDn 1111nnn1mmm11100 */
+/* FMOV    FRm,FRn PR=0 SZ=0 FRm -> FRn 1111nnnnmmmm1100 */
+/* FMOV    DRm,DRn PR=0 SZ=1 DRm -> DRn 1111nnn0mmm01100 */
+/* FMOV    XDm,DRn PR=1      XDm -> DRn 1111nnn0mmm11100 */
+/* FMOV    DRm,XDn PR=1      DRm -> XDn 1111nnn1mmm01100 */
+/**
+ * FMOV    XDm,XDn PR=1      XDm -> XDn 1111nnn1mmm11100
+ */
 static inline void FMOVFR(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2643,7 +2966,7 @@ static inline void FMOVFR(const UINT16 opcode)
 		} else {
 			if (n & 1) {
 				sh4.xf[n & 14] = sh4.fr[m];
-				sh4.xf[n | 1] = sh4.fr[m | 1]; // (a&14)+1 -> a|1
+				sh4.xf[n | 1] = sh4.fr[m | 1]; /* (a&14)+1 -> a|1 */
 			} else {
 				sh4.fr[n] = sh4.fr[m];
 				sh4.fr[n | 1] = sh4.fr[m | 1];
@@ -2652,38 +2975,50 @@ static inline void FMOVFR(const UINT16 opcode)
 	}
 }
 
-/*  FLDI1  FRn 1111nnnn10011101 */
+/**
+ * FLDI1  FRn 1111nnnn10011101
+ */
 static inline void FLDI1(const UINT16 opcode)
 {
 	sh4.fr[Rn] = 0x3F800000;
 }
 
-/*  FLDI0  FRn 1111nnnn10001101 */
+/**
+ * FLDI0  FRn 1111nnnn10001101
+ */
 static inline void FLDI0(const UINT16 opcode)
 {
 	sh4.fr[Rn] = 0;
 }
 
-/*  FLDS FRm,FPUL 1111mmmm00011101 */
+/**
+ * FLDS FRm,FPUL 1111mmmm00011101
+ */
 static inline void FLDS(const UINT16 opcode)
 {
 	sh4.fpul = sh4.fr[Rn];
 }
 
-/*  FSTS FPUL,FRn 1111nnnn00001101 */
+/**
+ * FSTS FPUL,FRn 1111nnnn00001101
+ */
 static inline void FSTS(const UINT16 opcode)
 {
 	sh4.fr[Rn] = sh4.fpul;
 }
 
-/* FRCHG 1111101111111101 */
+/**
+ * FRCHG 1111101111111101
+ */
 static void FRCHG()
 {
 	sh4.fpscr ^= FR;
 	sh4_swap_fp_registers();
 }
 
-/* FSCHG 1111001111111101 */
+/**
+ * FSCHG 1111001111111101
+ */
 static void FSCHG()
 {
 	sh4.fpscr ^= SZ;
@@ -2691,7 +3026,9 @@ static void FSCHG()
 }
 
 /* FTRC FRm,FPUL PR=0 1111mmmm00111101 */
-/* FTRC DRm,FPUL PR=1 1111mmm000111101 */
+/**
+ * FTRC DRm,FPUL PR=1 1111mmm000111101
+ */
 static inline void FTRC(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2709,7 +3046,9 @@ static inline void FTRC(const UINT16 opcode)
 }
 
 /* FLOAT FPUL,FRn PR=0 1111nnnn00101101 */
-/* FLOAT FPUL,DRn PR=1 1111nnn000101101 */
+/**
+ * FLOAT FPUL,DRn PR=1 1111nnn000101101
+ */
 static inline void FLOAT(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2726,7 +3065,9 @@ static inline void FLOAT(const UINT16 opcode)
 }
 
 /* FNEG FRn PR=0 1111nnnn01001101 */
-/* FNEG DRn PR=1 1111nnn001001101 */
+/**
+ * FNEG DRn PR=1 1111nnn001001101
+ */
 static inline void FNEG(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2739,14 +3080,16 @@ static inline void FNEG(const UINT16 opcode)
 }
 
 /* FABS FRn PR=0 1111nnnn01011101 */
-/* FABS DRn PR=1 1111nnn001011101 */
+/**
+ * FABS DRn PR=1 1111nnn001011101
+ */
 static inline void FABS(const UINT16 opcode)
 {
 	UINT32 n = Rn;
 
 	if (sh4.fpu_pr) { /* PR = 1 */
 #ifdef LSB_FIRST
-		n = n | 1; // n & 14 + 1
+		n = n | 1; /* n & 14 + 1 */
 		sh4.fr[n] = sh4.fr[n] & 0x7fffffff;
 #else
 		n = n & 14;
@@ -2758,7 +3101,9 @@ static inline void FABS(const UINT16 opcode)
 }
 
 /* FCMP/EQ FRm,FRn PR=0 1111nnnnmmmm0100 */
-/* FCMP/EQ DRm,DRn PR=1 1111nnn0mmm00100 */
+/**
+ * FCMP/EQ DRm,DRn PR=1 1111nnn0mmm00100
+ */
 static inline void FCMP_EQ(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2779,7 +3124,9 @@ static inline void FCMP_EQ(const UINT16 opcode)
 }
 
 /* FCMP/GT FRm,FRn PR=0 1111nnnnmmmm0101 */
-/* FCMP/GT DRm,DRn PR=1 1111nnn0mmm00101 */
+/**
+ * FCMP/GT DRm,DRn PR=1 1111nnn0mmm00101
+ */
 static inline void FCMP_GT(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2799,7 +3146,9 @@ static inline void FCMP_GT(const UINT16 opcode)
 	}
 }
 
-/* FCNVDS DRm,FPUL PR=1 1111mmm010111101 */
+/**
+ * FCNVDS DRm,FPUL PR=1 1111mmm010111101
+ */
 static inline void FCNVDS(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2812,7 +3161,9 @@ static inline void FCNVDS(const UINT16 opcode)
 	}
 }
 
-/* FCNVSD FPUL, DRn PR=1 1111nnn010101101 */
+/**
+ * FCNVSD FPUL, DRn PR=1 1111nnn010101101
+ */
 static inline void FCNVSD(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2824,7 +3175,9 @@ static inline void FCNVSD(const UINT16 opcode)
 }
 
 /* FADD FRm,FRn PR=0 1111nnnnmmmm0000 */
-/* FADD DRm,DRn PR=1 1111nnn0mmm00000 */
+/**
+ * FADD DRm,DRn PR=1 1111nnn0mmm00000
+ */
 static inline void FADD(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2839,7 +3192,9 @@ static inline void FADD(const UINT16 opcode)
 }
 
 /* FSUB FRm,FRn PR=0 1111nnnnmmmm0001 */
-/* FSUB DRm,DRn PR=1 1111nnn0mmm00001 */
+/**
+ * FSUB DRm,DRn PR=1 1111nnn0mmm00001
+ */
 static inline void FSUB(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2854,7 +3209,9 @@ static inline void FSUB(const UINT16 opcode)
 }
 
 /* FMUL FRm,FRn PR=0 1111nnnnmmmm0010 */
-/* FMUL DRm,DRn PR=1 1111nnn0mmm00010 */
+/**
+ * FMUL DRm,DRn PR=1 1111nnn0mmm00010
+ */
 static inline void FMUL(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2869,7 +3226,9 @@ static inline void FMUL(const UINT16 opcode)
 }
 
 /* FDIV FRm,FRn PR=0 1111nnnnmmmm0011 */
-/* FDIV DRm,DRn PR=1 1111nnn0mmm00011 */
+/**
+ * FDIV DRm,DRn PR=1 1111nnn0mmm00011
+ */
 static inline void FDIV(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2887,7 +3246,9 @@ static inline void FDIV(const UINT16 opcode)
 	}
 }
 
-/* FMAC FR0,FRm,FRn PR=0 1111nnnnmmmm1110 */
+/**
+ * FMAC FR0,FRm,FRn PR=0 1111nnnnmmmm1110
+ */
 static inline void FMAC(const UINT16 opcode)
 {
 	UINT32 m = Rm; UINT32 n = Rn;
@@ -2898,7 +3259,9 @@ static inline void FMAC(const UINT16 opcode)
 }
 
 /* FSQRT FRn PR=0 1111nnnn01101101 */
-/* FSQRT DRn PR=1 1111nnnn01101101 */
+/**
+ * FSQRT DRn PR=1 1111nnnn01101101
+ */
 static inline void FSQRT(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2915,7 +3278,9 @@ static inline void FSQRT(const UINT16 opcode)
 	}
 }
 
-/* FSRRA FRn PR=0 1111nnnn01111101 */
+/**
+ * FSRRA FRn PR=0 1111nnnn01111101
+ */
 static inline void FSRRA(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2925,7 +3290,9 @@ static inline void FSRRA(const UINT16 opcode)
 	FP_RFS(n) = 1.0f / sqrtf(FP_RFS(n));
 }
 
-/*  FSSCA FPUL,FRn PR=0 1111nnn011111101 */
+/**
+ * FSSCA FPUL,FRn PR=0 1111nnn011111101
+ */
 static void FSSCA(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2937,7 +3304,9 @@ static void FSSCA(const UINT16 opcode)
 	FP_RFS(n + 1) = cosf(angle);
 }
 
-/* FIPR FVm,FVn PR=0 1111nnmm11101101 */
+/**
+ * FIPR FVm,FVn PR=0 1111nnmm11101101
+ */
 static inline void FIPR(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -2953,7 +3322,9 @@ static inline void FIPR(const UINT16 opcode)
 	FP_RFS(n + 3) = ml[0] + ml[1] + ml[2] + ml[3];
 }
 
-/* FTRV XMTRX,FVn PR=0 1111nn0111111101 */
+/**
+ * FTRV XMTRX,FVn PR=0 1111nn0111111101
+ */
 static void FTRV(const UINT16 opcode)
 {
 	UINT32 n = Rn;
@@ -3021,14 +3392,10 @@ static inline void op1111_0x13(UINT16 opcode)
 	}
 }
 
-/*****************************************************************************
- *  MAME CPU INTERFACE
- *****************************************************************************/
-
 static inline void execute_one_0000(const UINT16 opcode)
 {
 	switch (opcode & 0xff) {
-	// 0x00
+	/* 0x00 */
 	case 0x00 :  NOP(opcode); break;
 	case 0x10 :  NOP(opcode); break;
 	case 0x20 :  NOP(opcode); break;
@@ -3045,7 +3412,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd0 :  NOP(opcode); break;
 	case 0xe0 :  NOP(opcode); break;
 	case 0xf0 :  NOP(opcode); break;
-	// 0x10
+	/* 0x10 */
 	case 0x01 :  NOP(opcode); break;
 	case 0x11 :  NOP(opcode); break;
 	case 0x21 :  NOP(opcode); break;
@@ -3062,7 +3429,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd1 :  NOP(opcode); break;
 	case 0xe1 :  NOP(opcode); break;
 	case 0xf1 :  NOP(opcode); break;
-	// 0x20
+	/* 0x20 */
 	case 0x02 :  STCSR(opcode); break;
 	case 0x12 :  STCGBR(opcode); break;
 	case 0x22 :  STCVBR(opcode); break;
@@ -3079,7 +3446,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd2 :  STCRBANK(opcode); break;
 	case 0xe2 :  STCRBANK(opcode); break;
 	case 0xf2 :  STCRBANK(opcode); break;
-	// 0x30
+	/* 0x30 */
 	case 0x03 :  BSRF(opcode); break;
 	case 0x13 :  NOP(opcode); break;
 	case 0x23 :  BRAF(opcode); break;
@@ -3096,7 +3463,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd3 :  NOP(opcode); break;
 	case 0xe3 :  NOP(opcode); break;
 	case 0xf3 :  NOP(opcode); break;
-	// 0x40
+	/* 0x40 */
 	case 0x04 :  MOVBS0(opcode); break;
 	case 0x14 :  MOVBS0(opcode); break;
 	case 0x24 :  MOVBS0(opcode); break;
@@ -3113,7 +3480,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd4 :  MOVBS0(opcode); break;
 	case 0xe4 :  MOVBS0(opcode); break;
 	case 0xf4 :  MOVBS0(opcode); break;
-	// 0x50
+	/* 0x50 */
 	case 0x05 :  MOVWS0(opcode); break;
 	case 0x15 :  MOVWS0(opcode); break;
 	case 0x25 :  MOVWS0(opcode); break;
@@ -3130,7 +3497,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd5 :  MOVWS0(opcode); break;
 	case 0xe5 :  MOVWS0(opcode); break;
 	case 0xf5 :  MOVWS0(opcode); break;
-	// 0x60
+	/* 0x60 */
 	case 0x06 :  MOVLS0(opcode); break;
 	case 0x16 :  MOVLS0(opcode); break;
 	case 0x26 :  MOVLS0(opcode); break;
@@ -3147,7 +3514,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd6 :  MOVLS0(opcode); break;
 	case 0xe6 :  MOVLS0(opcode); break;
 	case 0xf6 :  MOVLS0(opcode); break;
-	// 0x70
+	/* 0x70 */
 	case 0x07 :  MULL(opcode); break;
 	case 0x17 :  MULL(opcode); break;
 	case 0x27 :  MULL(opcode); break;
@@ -3164,7 +3531,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd7 :  MULL(opcode); break;
 	case 0xe7 :  MULL(opcode); break;
 	case 0xf7 :  MULL(opcode); break;
-	// 0x80
+	/* 0x80 */
 	case 0x08 :  CLRT(opcode); break;
 	case 0x18 :  SETT(opcode); break;
 	case 0x28 :  CLRMAC(opcode); break;
@@ -3181,7 +3548,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd8 :  SETS(opcode); break;
 	case 0xe8 :  NOP(opcode); break;
 	case 0xf8 :  NOP(opcode); break;
-	// 0x90
+	/* 0x90 */
 	case 0x09 :  NOP(opcode); break;
 	case 0x19 :  DIV0U(opcode); break;
 	case 0x29 :  MOVT(opcode); break;
@@ -3198,7 +3565,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xd9 :  DIV0U(opcode); break;
 	case 0xe9 :  MOVT(opcode); break;
 	case 0xf9 :  NOP(opcode); break;
-	// 0xa0
+	/* 0xa0 */
 	case 0x0a :  STSMACH(opcode); break;
 	case 0x1a :  STSMACL(opcode); break;
 	case 0x2a :  STSPR(opcode); break;
@@ -3215,7 +3582,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xda :  STSFPUL(opcode); break;
 	case 0xea :  STSFPSCR(opcode); break;
 	case 0xfa :  STCDBR(opcode); break;
-	// 0xb0
+	/* 0xb0 */
 	case 0x0b :  RTS(opcode); break;
 	case 0x1b :  SLEEP(opcode); break;
 	case 0x2b :  RTE(opcode); break;
@@ -3232,7 +3599,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xdb :  SLEEP(opcode); break;
 	case 0xeb :  RTE(opcode); break;
 	case 0xfb :  NOP(opcode); break;
-	// 0xc0
+	/* 0xc0 */
 	case 0x0c :  MOVBL0(opcode); break;
 	case 0x1c :  MOVBL0(opcode); break;
 	case 0x2c :  MOVBL0(opcode); break;
@@ -3249,7 +3616,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xdc :  MOVBL0(opcode); break;
 	case 0xec :  MOVBL0(opcode); break;
 	case 0xfc :  MOVBL0(opcode); break;
-	// 0xd0
+	/* 0xd0 */
 	case 0x0d :  MOVWL0(opcode); break;
 	case 0x1d :  MOVWL0(opcode); break;
 	case 0x2d :  MOVWL0(opcode); break;
@@ -3266,7 +3633,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xdd :  MOVWL0(opcode); break;
 	case 0xed :  MOVWL0(opcode); break;
 	case 0xfd :  MOVWL0(opcode); break;
-	// 0xe0
+	/* 0xe0 */
 	case 0x0e :  MOVLL0(opcode); break;
 	case 0x1e :  MOVLL0(opcode); break;
 	case 0x2e :  MOVLL0(opcode); break;
@@ -3283,7 +3650,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0xde :  MOVLL0(opcode); break;
 	case 0xee :  MOVLL0(opcode); break;
 	case 0xfe :  MOVLL0(opcode); break;
-	// 0xf0
+	/* 0xf0 */
 	case 0x0f :  MAC_L(opcode); break;
 	case 0x1f :  MAC_L(opcode); break;
 	case 0x2f :  MAC_L(opcode); break;
@@ -3306,7 +3673,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 static inline void execute_one_4000(const UINT16 opcode)
 {
 	switch (opcode & 0xff) {
-	// 0x00
+	/* 0x00 */
 	case 0x00 :  SHLL(opcode); break;
 	case 0x10 :  DT(opcode); break;
 	case 0x20 :  SHAL(opcode); break;
@@ -3323,7 +3690,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd0 :  DT(opcode); break;
 	case 0xe0 :  SHAL(opcode); break;
 	case 0xf0 :  NOP(opcode); break;
-	// 0x10
+	/* 0x10 */
 	case 0x01 :  SHLR(opcode); break;
 	case 0x11 :  CMPPZ(opcode); break;
 	case 0x21 :  SHAR(opcode); break;
@@ -3340,7 +3707,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd1 :  CMPPZ(opcode); break;
 	case 0xe1 :  SHAR(opcode); break;
 	case 0xf1 :  NOP(opcode); break;
-	// 0x20
+	/* 0x20 */
 	case 0x02 :  STSMMACH(opcode); break;
 	case 0x12 :  STSMMACL(opcode); break;
 	case 0x22 :  STSMPR(opcode); break;
@@ -3357,7 +3724,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd2 :  NOP(opcode); break;
 	case 0xe2 :  NOP(opcode); break;
 	case 0xf2 :  STCMDBR(opcode); break;
-	// 0x30
+	/* 0x30 */
 	case 0x03 :  STCMSR(opcode); break;
 	case 0x13 :  STCMGBR(opcode); break;
 	case 0x23 :  STCMVBR(opcode); break;
@@ -3374,7 +3741,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd3 :  STCMRBANK(opcode); break;
 	case 0xe3 :  STCMRBANK(opcode); break;
 	case 0xf3 :  STCMRBANK(opcode); break;
-	// 0x40
+	/* 0x40 */
 	case 0x04 :  ROTL(opcode); break;
 	case 0x14 :  NOP(opcode); break;
 	case 0x24 :  ROTCL(opcode); break;
@@ -3391,7 +3758,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd4 :  NOP(opcode); break;
 	case 0xe4 :  ROTCL(opcode); break;
 	case 0xf4 :  NOP(opcode); break;
-	// 0x50
+	/* 0x50 */
 	case 0x05 :  ROTR(opcode); break;
 	case 0x15 :  CMPPL(opcode); break;
 	case 0x25 :  ROTCR(opcode); break;
@@ -3408,7 +3775,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd5 :  CMPPL(opcode); break;
 	case 0xe5 :  ROTCR(opcode); break;
 	case 0xf5 :  NOP(opcode); break;
-	// 0x60
+	/* 0x60 */
 	case 0x06 :  LDSMMACH(opcode); break;
 	case 0x16 :  LDSMMACL(opcode); break;
 	case 0x26 :  LDSMPR(opcode); break;
@@ -3425,7 +3792,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd6 :  NOP(opcode); break;
 	case 0xe6 :  NOP(opcode); break;
 	case 0xf6 :  LDCMDBR(opcode); break;
-	// 0x70
+	/* 0x70 */
 	case 0x07 :  LDCMSR(opcode); break;
 	case 0x17 :  LDCMGBR(opcode); break;
 	case 0x27 :  LDCMVBR(opcode); break;
@@ -3442,7 +3809,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd7 :  LDCMRBANK(opcode); break;
 	case 0xe7 :  LDCMRBANK(opcode); break;
 	case 0xf7 :  LDCMRBANK(opcode); break;
-	// 0x80
+	/* 0x80 */
 	case 0x08 :  SHLL2(opcode); break;
 	case 0x18 :  SHLL8(opcode); break;
 	case 0x28 :  SHLL16(opcode); break;
@@ -3459,7 +3826,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd8 :  SHLL8(opcode); break;
 	case 0xe8 :  SHLL16(opcode); break;
 	case 0xf8 :  NOP(opcode); break;
-	// 0x90
+	/* 0x90 */
 	case 0x09 :  SHLR2(opcode); break;
 	case 0x19 :  SHLR8(opcode); break;
 	case 0x29 :  SHLR16(opcode); break;
@@ -3476,7 +3843,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xd9 :  SHLR8(opcode); break;
 	case 0xe9 :  SHLR16(opcode); break;
 	case 0xf9 :  NOP(opcode); break;
-	// 0xa0
+	/* 0xa0 */
 	case 0x0a :  LDSMACH(opcode); break;
 	case 0x1a :  LDSMACL(opcode); break;
 	case 0x2a :  LDSPR(opcode); break;
@@ -3493,7 +3860,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xda :  NOP(opcode); break;
 	case 0xea :  NOP(opcode); break;
 	case 0xfa :  LDCDBR(opcode); break;
-	// 0xb0
+	/* 0xb0 */
 	case 0x0b :  JSR(opcode); break;
 	case 0x1b :  TAS(opcode); break;
 	case 0x2b :  JMP(opcode); break;
@@ -3510,7 +3877,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xdb :  TAS(opcode); break;
 	case 0xeb :  JMP(opcode); break;
 	case 0xfb :  NOP(opcode); break;
-	// 0xc0
+	/* 0xc0 */
 	case 0x0c :  SHAD(opcode); break;
 	case 0x1c :  SHAD(opcode); break;
 	case 0x2c :  SHAD(opcode); break;
@@ -3527,7 +3894,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xdc :  SHAD(opcode); break;
 	case 0xec :  SHAD(opcode); break;
 	case 0xfc :  SHAD(opcode); break;
-	// 0xd0
+	/* 0xd0 */
 	case 0x0d :  SHLD(opcode); break;
 	case 0x1d :  SHLD(opcode); break;
 	case 0x2d :  SHLD(opcode); break;
@@ -3544,7 +3911,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xdd :  SHLD(opcode); break;
 	case 0xed :  SHLD(opcode); break;
 	case 0xfd :  SHLD(opcode); break;
-	// 0xe0
+	/* 0xe0 */
 	case 0x0e :  LDCSR(opcode); break;
 	case 0x1e :  LDCGBR(opcode); break;
 	case 0x2e :  LDCVBR(opcode); break;
@@ -3561,7 +3928,7 @@ static inline void execute_one_4000(const UINT16 opcode)
 	case 0xde :  LDCRBANK(opcode); break;
 	case 0xee :  LDCRBANK(opcode); break;
 	case 0xfe :  LDCRBANK(opcode); break;
-	// 0xf0
+	/* 0xf0 */
 	case 0x0f :  MAC_W(opcode); break;
 	case 0x1f :  MAC_W(opcode); break;
 	case 0x2f :  MAC_W(opcode); break;
@@ -3767,8 +4134,9 @@ static inline int sh4_execute_opcode(UINT16 opcode)
 
 #include "sh4jit.c"
 
-/* Execute cycles - returns number of cycles actually run */
-
+/**
+ * Execute cycles - returns number of cycles actually run
+ */
 static int sh4_execute(int cycles)
 {
 	sh4.sh4_icount = cycles;

@@ -3263,10 +3263,10 @@ static void mips_get_info(UINT32 state, union cpuinfo* info)
 	case CPUINFO_INT_REGISTER + MIPS_PC :                    info->i = mipscpu.pc; break;
 	case CPUINFO_INT_SP :
 		/*
-			 * because there is no hardware stack and the pipeline causes the cpu to execute the
-			 * instruction after a subroutine call before the subroutine is executed there is little
-			 * chance of cmd_step_over() in mamedbg.c working.
-			 */
+		 * * because there is no hardware stack and the pipeline causes the cpu to execute the
+		 * * instruction after a subroutine call before the subroutine is executed there is little
+		 * * chance of cmd_step_over() in mamedbg.c working.
+		 */
 		info->i = 0; break;
 	case CPUINFO_INT_REGISTER + MIPS_DELAYV :                info->i = mipscpu.delayv; break;
 	case CPUINFO_INT_REGISTER + MIPS_DELAYR :                info->i = mipscpu.delayr; break;

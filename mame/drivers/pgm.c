@@ -2716,11 +2716,11 @@ void IGS028_do_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 	switch (mode) {
 	case 0x00 :
 	/*
-		 * This mode copies code later on in the game! Encrypted somehow?
-		 * src:2fc8, dst: 045a, size: 025e, mode: 0000
-		 * jumps from 12beb4 in unprotected set
-		 * jumps from 1313e0 in protected set
-		 */
+	 * * This mode copies code later on in the game! Encrypted somehow?
+	 * * src:2fc8, dst: 045a, size: 025e, mode: 0000
+	 * * jumps from 12beb4 in unprotected set
+	 * * jumps from 1313e0 in protected set
+	 */
 	case 0x01 : /* swap bytes and nibbles */
 	case 0x02 : /* ^= encryption */
 	case 0x05 : /* copy */

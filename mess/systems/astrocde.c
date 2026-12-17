@@ -21,16 +21,16 @@
  */
 
 /*
-  * Bally Astrocade style games
-  *
-  * 02.02.98 - New IO port definitions               MJC
-  *            Dirty Rectangle handling
-  *            Sparkle Circuit for Gorf
-  *            errorlog output conditional on MAME_DEBUG
-  *
-  * 03/04 98 - Extra Bases driver                ATJ
-  *            Wow word driver
-  */
+ * Bally Astrocade style games
+ *
+ * 02.02.98 - New IO port definitions               MJC
+ *            Dirty Rectangle handling
+ *            Sparkle Circuit for Gorf
+ *            errorlog output conditional on MAME_DEBUG
+ *
+ * 03/04 98 - Extra Bases driver                ATJ
+ *            Wow word driver
+ */
 
 #include "driver.h"
 #include "sound/astrocde.h"

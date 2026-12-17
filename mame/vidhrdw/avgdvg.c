@@ -1,10 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Mathis Rosenhauer
+// thanks-to:Eric Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell
 /*
- * thanks-to:Eric Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell
- */
-/*
- * avgdvg.c: Atari DVG and AVG
+ * Atari DVG and AVG
  *
  * Some parts of this code are based on the original version by Eric
  * Smith, Brad Oliver, Bernd Wiebelt, Aaron Giles, Andrew Caldwell

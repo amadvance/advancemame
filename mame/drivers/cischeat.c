@@ -794,8 +794,9 @@ static ADDRESS_MAP_START(f1gpstar_writemem3, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x200000, 0x200001) AM_WRITE(MWA16_NOP) /* watchdog */
 ADDRESS_MAP_END
 
-/* Music tempo driven by the YM2151 timers (status reg polled) */
-
+/**
+ * Music tempo driven by the YM2151 timers (status reg polled)
+ */
 WRITE16_HANDLER(bigrun_soundbank_w)
 {
 	if (ACCESSING_LSB) {

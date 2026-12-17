@@ -590,10 +590,10 @@ static void zeus_register_update(offs_t offset)
 
 	case 0x80 :
 		/*
-			 * this bit enables the "FIFO empty" IRQ; since our virtual FIFO is always empty,
-			 *  we simply assert immediately if this is enabled. invasn needs this for proper
-			 *  operations
-			 */
+		 * * this bit enables the "FIFO empty" IRQ; since our virtual FIFO is always empty,
+		 * *  we simply assert immediately if this is enabled. invasn needs this for proper
+		 * *  operations
+		 */
 		if (zeusbase[0x80] & 0x02000000)
 			cpunum_set_input_line(0, 2, ASSERT_LINE);
 		else
@@ -665,9 +665,9 @@ static void zeus_register_update(offs_t offset)
 			visarea.max_y = zeusbase[0xc8] & 0xffff;
 
 			/*
-				 * The screen total size is fixed in the machine driver, so only
-				 * a visible area that fits in it is accepted.
-				 */
+			 * * The screen total size is fixed in the machine driver, so only
+			 * * a visible area that fits in it is accepted.
+			 */
 			if (htotal > 0 && vtotal > 0 && visarea.min_x < visarea.max_x && visarea.max_y < vtotal
 				&& visarea.max_x < Machine->drv->screen_width && visarea.max_y < Machine->drv->screen_height) {
 				if (visarea.min_x != Machine->visible_area.min_x || visarea.max_x != Machine->visible_area.max_x

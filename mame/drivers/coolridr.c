@@ -688,10 +688,10 @@ static void coolridr_draw_object(struct cool_render_object* object)
 		if ((b2altpenmask != 0x00) && (b2altpenmask != 0x01) && (b2altpenmask != 0x02)) printf("b1mode 0, b2altpenmask!=0x00,0x01 or 0x02 (is %02x)\n", b2altpenmask);
 	}
 	/*
-	  * 00??0uuu
-	  * ?? seems to be 00 or 7f, set depending on b1mode
-	  * uuu, at least 11 bits used, maybe 12 usually the same as blit1_unused? leftover?
-	  */
+	 * 00??0uuu
+	 * ?? seems to be 00 or 7f, set depending on b1mode
+	 * uuu, at least 11 bits used, maybe 12 usually the same as blit1_unused? leftover?
+	 */
 
 	/* object->spriteblit[4] */
 

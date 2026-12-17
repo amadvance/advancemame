@@ -1659,9 +1659,9 @@ INLINE UINT8 check_interrupts(void)
 	switch (ds5002fp.cur_irq) {
 	case V_IE0 :
 		/*
-			 * External Int Flag only cleared when configured as Edge Triggered..
-			 * if(GET_IT0)   - for some reason having this, breaks alving dmd games
-			 */
+		 * * External Int Flag only cleared when configured as Edge Triggered..
+		 * * if(GET_IT0)   - for some reason having this, breaks alving dmd games
+		 */
 		SET_IE0(0);
 		break;
 	case V_TF0 :
@@ -1670,9 +1670,9 @@ INLINE UINT8 check_interrupts(void)
 		break;
 	case V_IE1 :
 		/*
-			 * External Int Flag only cleared when configured as Edge Triggered..
-			 * if(GET_IT1)   - for some reason having this, breaks alving dmd games
-			 */
+		 * * External Int Flag only cleared when configured as Edge Triggered..
+		 * * if(GET_IT1)   - for some reason having this, breaks alving dmd games
+		 */
 		SET_IE1(0);
 		break;
 	case V_TF1 :

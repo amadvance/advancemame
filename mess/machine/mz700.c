@@ -494,7 +494,9 @@ static UINT8 mz800_port_e8 = 0;
 static UINT8 mz800_palette[4];
 static UINT8 mz800_palette_bank;
 
-/* port CE */
+/**
+ * Port CE
+ */
 READ8_HANDLER(mz800_crtc_r)
 {
 	UINT8 data = 0x00;
@@ -502,7 +504,9 @@ READ8_HANDLER(mz800_crtc_r)
 	return data;
 }
 
-/* port D0 - D7 / memory E000 - FFFF */
+/**
+ * Port D0 - D7 / memory E000 - FFFF
+ */
 READ8_HANDLER(mz800_mmio_r)
 {
 	UINT8 data = 0x7e;
@@ -524,7 +528,9 @@ READ8_HANDLER(mz800_mmio_r)
 	return data;
 }
 
-/* port E0 - E9 */
+/**
+ * Port E0 - E9
+ */
 READ8_HANDLER(mz800_bank_r)
 {
 	UINT8* mem = memory_region(REGION_CPU1);
@@ -576,7 +582,9 @@ READ8_HANDLER(mz800_bank_r)
 	return data;
 }
 
-/* port EA */
+/**
+ * Port EA
+ */
 READ8_HANDLER(mz800_ramdisk_r)
 {
 	UINT8* mem = memory_region(REGION_USER1);

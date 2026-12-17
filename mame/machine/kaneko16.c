@@ -138,9 +138,9 @@ WRITE16_HANDLER(bloodwar_calc_w)
 	case 0x32 / 2 : hit.y2s = data; break;
 
 	/*
-		 * this register is set to zero before any computation,
-		 * but it has no effect on inputs or result registers
-		 */
+	 * * this register is set to zero before any computation,
+	 * * but it has no effect on inputs or result registers
+	 */
 	case 0x38 / 2 : break;
 
 	default :
@@ -1678,9 +1678,7 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 		length = rom[offset + 0] | (rom[offset + 1] << 8);
 		offset += 2;
 
-		/*
-		 *  copy + decrypt the table to the specified memory area
-		 */
+		/* copy + decrypt the table to the specified memory area */
 		{
 			int i;
 

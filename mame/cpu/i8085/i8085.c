@@ -1102,9 +1102,9 @@ INLINE void execute_one(int opcode)
 				I.IREQ |= IM_RST75;
 			}
 			/*
-				 * find highest priority IREQ flag with
-				 * IM enabled and schedule for execution
-				 */
+			 * * find highest priority IREQ flag with
+			 * * IM enabled and schedule for execution
+			 */
 			if (!(I.IM & IM_RST75) && (I.IREQ & IM_RST75)) {
 				I.ISRV = IM_RST75;
 				I.IRQ2 = ADDR_RST75;

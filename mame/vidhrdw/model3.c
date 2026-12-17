@@ -1322,9 +1322,9 @@ static void traverse_node(UINT32 address)
 						draw_model(&model3_vrom[link & 0xffffff]);
 					} else { /* model in polygon ram */
 						/*
-							 * TODO: polygon ram actually overrides the lowest 4MB of VROM.
-							 *       by moving the polygon ram there we could get rid of this distinction
-							 */
+						 * * TODO: polygon ram actually overrides the lowest 4MB of VROM.
+						 * *       by moving the polygon ram there we could get rid of this distinction
+						 */
 						draw_model(&polygon_ram[link & 0xffffff]);
 					}
 					break;

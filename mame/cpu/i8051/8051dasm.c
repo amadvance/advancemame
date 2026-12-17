@@ -338,9 +338,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  DEC @R0/@R1 (1: 0001 011i)
-		 */
+	 * * Unable to test
+	 * *  DEC @R0/@R1 (1: 0001 011i)
+	 */
 	case 0x16 :
 	case 0x17 :
 		sprintf(dst, "dec   @r%d", op & 1);
@@ -389,9 +389,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to Test
-		 *  ADD A, @R0/@R1 (1: 0010 011i)
-		 */
+	 * * Unable to Test
+	 * *  ADD A, @R0/@R1 (1: 0010 011i)
+	 */
 	case 0x26 :
 	case 0x27 :
 		sprintf(dst, "add   a,@r%d", op & 1);
@@ -478,9 +478,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to Test
-		 * ORL A, #data
-		 */
+	 * * Unable to Test
+	 * * ORL A, #data
+	 */
 	case 0x44 : /* 1: 0100 0100 */
 		sym = set_ea_info(EA_SRC, cpu_readop_arg(PC++), EA_UINT8, EA_VALUE);
 		sprintf(dst, "orl   a,#%s", sym);
@@ -518,18 +518,18 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 * ANL data addr, A
-		 */
+	 * * Unable to test
+	 * * ANL data addr, A
+	 */
 	case 0x52 : /* 1: 0101 0010 */
 		sym = get_data_address(cpu_readop_arg(PC++));
 		sprintf(dst, "anl   %s,a", sym);
 		break;
 
 	/*
-		 * Unable to test
-		 * ANL data addr, #data
-		 */
+	 * * Unable to test
+	 * * ANL data addr, #data
+	 */
 	case 0x53 : /* 1: 0101 0011 */
 		sym = get_data_address(cpu_readop_arg(PC++));
 		sym2 = set_ea_info(EA_SRC, cpu_readop_arg(PC++), EA_UINT8, EA_VALUE);
@@ -549,9 +549,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  ANL A, @RO/@R1 (1: 0101 011i)
-		 */
+	 * * Unable to test
+	 * *  ANL A, @RO/@R1 (1: 0101 011i)
+	 */
 	case 0x56 :
 	case 0x57 :
 		sprintf(dst, "anl   a,@r%d", op & 1);
@@ -577,9 +577,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 * XRL data addr, A
-		 */
+	 * * Unable to test
+	 * * XRL data addr, A
+	 */
 	case 0x62 : /* 1: 0110 0010 */
 		sym = get_data_address(cpu_readop_arg(PC++));
 		sprintf(dst, "xrl   %s,a", sym);
@@ -605,9 +605,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  XRL A, @R0/@R1 (1: 0110 011i)
-		 */
+	 * * Unable to test
+	 * *  XRL A, @R0/@R1 (1: 0110 011i)
+	 */
 	case 0x66 :
 	case 0x67 :
 		sprintf(dst, "xrl   a,@r%d", op & 1);
@@ -633,18 +633,18 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 * ORL C, bit addr
-		 */
+	 * * Unable to test
+	 * * ORL C, bit addr
+	 */
 	case 0x72 : /* 1: 0111 0010 */
 		sym = get_bit_address(cpu_readop_arg(PC++));
 		sprintf(dst, "orl   c,%s", sym);
 		break;
 
 	/*
-		 * Unable to test
-		 * JMP @A+DPTR
-		 */
+	 * * Unable to test
+	 * * JMP @A+DPTR
+	 */
 	case 0x73 : /* 1: 0111 0011 */
 		sprintf(dst, "jmp   @a+dptr");
 		break;
@@ -663,9 +663,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  MOV @R0/@R1, #data (1: 0111 011i)
-		 */
+	 * * Unable to test
+	 * *  MOV @R0/@R1, #data (1: 0111 011i)
+	 */
 	case 0x76 :
 	case 0x77 :
 		sym = set_ea_info(EA_SRC, cpu_readop_arg(PC++), EA_UINT8, EA_VALUE);
@@ -716,9 +716,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  MOV data addr, @R0/@R1 (1: 1000 011i)
-		 */
+	 * * Unable to test
+	 * *  MOV data addr, @R0/@R1 (1: 1000 011i)
+	 */
 	case 0x86 :
 	case 0x87 :
 		sym = get_data_address(cpu_readop_arg(PC++));
@@ -770,9 +770,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  SUBB A, @R0/@R1 (1: 1001 011i)
-		 */
+	 * * Unable to test
+	 * *  SUBB A, @R0/@R1 (1: 1001 011i)
+	 */
 	case 0x96 :
 	case 0x97 :
 		sprintf(dst, "subb  a,@r%d", op & 1);
@@ -791,9 +791,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 * ORL C, /bit addr
-		 */
+	 * * Unable to test
+	 * * ORL C, /bit addr
+	 */
 	case 0xa0 : /* 1: 1010 0000 */
 		sym = get_bit_address(cpu_readop_arg(PC++));
 		sprintf(dst, "orl   c,/%s", sym);
@@ -821,9 +821,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  MOV @R0/@R1, data addr (1: 1010 011i)
-		 */
+	 * * Unable to test
+	 * *  MOV @R0/@R1, data addr (1: 1010 011i)
+	 */
 	case 0xa6 :
 	case 0xa7 :
 		sym = get_data_address(cpu_readop_arg(PC++));
@@ -856,9 +856,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 * CPL C
-		 */
+	 * * Unable to test
+	 * * CPL C
+	 */
 	case 0xb3 : /* 1: 1011 0011 */
 		sprintf(dst, "cpl   c");
 		break;
@@ -880,9 +880,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  CJNE @R0/@R1, #data, code addr (1: 1011 011i)
-		 */
+	 * * Unable to test
+	 * *  CJNE @R0/@R1, #data, code addr (1: 1011 011i)
+	 */
 	case 0xb6 :
 	case 0xb7 :
 		sym = set_ea_info(EA_SRC, cpu_readop_arg(PC++), EA_UINT8, EA_VALUE);
@@ -970,9 +970,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 * DA A
-		 */
+	 * * Unable to test
+	 * * DA A
+	 */
 	case 0xd4 : /* 1: 1101 0100 */
 		sprintf(dst, "da   a");
 		break;
@@ -1011,9 +1011,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  MOVX A, @R0/@R1 (1: 1110 001i)
-		 */
+	 * * Unable to test
+	 * *  MOVX A, @R0/@R1 (1: 1110 001i)
+	 */
 	case 0xe2 :
 	case 0xe3 :
 		sprintf(dst, "movx  a,@r%d", op & 1);
@@ -1031,9 +1031,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  MOV A,@RO/@R1 (1: 1110 011i)
-		 */
+	 * * Unable to test
+	 * *  MOV A,@RO/@R1 (1: 1110 011i)
+	 */
 	case 0xe6 :
 	case 0xe7 :
 		sprintf(dst, "mov   a,@r%d", op & 1);
@@ -1057,9 +1057,9 @@ unsigned Dasm8051(char* dst, unsigned pc)
 		break;
 
 	/*
-		 * Unable to test
-		 *  MOVX @R0/@R1,A (1: 1111 001i)
-		 */
+	 * * Unable to test
+	 * *  MOVX @R0/@R1,A (1: 1111 001i)
+	 */
 	case 0xf2 :
 	case 0xf3 :
 		sprintf(dst, "movx  @r%d,a", op & 1);

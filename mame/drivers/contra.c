@@ -382,7 +382,7 @@ ROM_START(contrab)
 	ROM_LOAD("3.ic63", 0x08000, 0x08000, CRC(d1549255) SHA1(d700c7de36746ba247e3a5d0410b7aa036aa4073))
 
 	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
-	// bootleg versions use smaller gfx ROMs, but the data is the same
+	/* bootleg versions use smaller gfx ROMs, but the data is the same */
 	ROM_LOAD("7.rom", 0x00000, 0x10000, CRC(57f467d2) SHA1(e30be315980f421143d1357174af678362836285))
 	ROM_LOAD("10.rom", 0x10000, 0x10000, CRC(e6db9685) SHA1(4d5ccfe95b082fe9830e7a316f88fd6f02464900))
 	ROM_LOAD("9.rom", 0x20000, 0x10000, CRC(875c61de) SHA1(e8dc42fef810a9f5471d96cb5297eb29296ba472))
@@ -393,7 +393,7 @@ ROM_START(contrab)
 	ROM_LOAD("18.rom", 0x70000, 0x10000, CRC(1571ce42) SHA1(04082ed78b5e7f20b99d6edfb6c363574abd6158))
 
 	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
-	// bootleg versions use smaller gfx ROMs, but the data is the same
+	/* bootleg versions use smaller gfx ROMs, but the data is the same */
 	ROM_LOAD("4.rom", 0x00000, 0x10000, CRC(2cc7e52c) SHA1(7598a63346bf06dd34fd643fdff53fc3de6768a6))
 	ROM_LOAD("5.rom", 0x10000, 0x10000, CRC(e01a5b9c) SHA1(58c99cf99f209c584da757320a2f107244056d4c))
 	ROM_LOAD("6.rom", 0x20000, 0x10000, CRC(aeea6744) SHA1(220b42f707db99967bdcbd9ac66fcc83675a72aa))
@@ -401,7 +401,7 @@ ROM_START(contrab)
 	ROM_LOAD("11.rom", 0x40000, 0x10000, CRC(bd9ba92c) SHA1(e7f65ed20cd7754cc476e8fab7e56105cedcdb98))
 	ROM_LOAD("12.rom", 0x50000, 0x10000, CRC(d0be7ec2) SHA1(5aa829b8ffbe3f5f92ba672b1c24bfb7836ba1a3))
 	ROM_LOAD("13.rom", 0x60000, 0x10000, CRC(2b513d12) SHA1(152ebd849751cc2e95513134ce773a6b2eeb320e))
-	// This last section, 0x70000-0x7ffff is empty
+	/* This last section, 0x70000-0x7ffff is empty */
 
 	ROM_REGION(0x0500, REGION_PROMS, 0)
 	ROM_LOAD("633e08.10g", 0x0000, 0x0100, CRC(9f0949fa) SHA1(7c8fefdcae4523d008a7d39062194c7a80aa3500)) /* 007121 #0 sprite lookup table */

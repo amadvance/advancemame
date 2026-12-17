@@ -1608,8 +1608,9 @@ struct _voodoo_state {
 	int lookup_pool_next; /* next free lookup pool table */
 	poly_extent extents[4096]; /* scanline extents of the current triangle */
 };
-/* typedef struct _voodoo_state voodoo_state; -- declared above */
-
+/**
+ * Typedef struct _voodoo_state voodoo_state; -- declared above
+ */
 INLINE void fifo_reset(fifo_state* f)
 {
 	f->in = f->out = 0;

@@ -386,7 +386,7 @@ ROM_START(kuhga)
 	ROM_LOAD("fj-27.bin", 0x00000, 0x00200, CRC(65045742) SHA1(5dfb6c85a70b208cd16d3bf8ec1897e77f4a9b7d))
 ROM_END
 
-/*
+/**
  * Pals
  * Fuse Plot - 1
  * ?
@@ -773,7 +773,6 @@ ROM_END
  * C3D54*
  * ?
  */
-
 static DRIVER_INIT(vaportra)
 {
 	unsigned char* RAM = memory_region(REGION_CPU1);

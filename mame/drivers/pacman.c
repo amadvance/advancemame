@@ -845,14 +845,15 @@ static READ8_HANDLER(cannonbp_protection_r)
 	case 0x0012 : /* unknown */
 		return 0x00;
 
-	/* code at 0x2b77 :
-		   - after partial checksum (range 0x0000-0x1e7c), HL = 0x9d39
-		   - then L += A and HL += 0x717c to determine jump address after bonus round
-		     where A is the result of 8 reads from 0x3001
-		   - as jump address shall be 0x0efb, A = 0x46
-		   - as H after partial checksum is wrong in the bootlegs,
-		     they will reset or hang after bonus round
-		*/
+	/*
+	 * code at 0x2b77 :
+	 *     - after partial checksum (range 0x0000-0x1e7c), HL = 0x9d39
+	 *     - then L += A and HL += 0x717c to determine jump address after bonus round
+	 *       where A is the result of 8 reads from 0x3001
+	 *     - as jump address shall be 0x0efb, A = 0x46
+	 *     - as H after partial checksum is wrong in the bootlegs,
+	 *       they will reset or hang after bonus round
+	 */
 	case 0x0004 :
 		cannonbp_bit_to_read = 7;
 		return 0x00;

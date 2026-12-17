@@ -1681,9 +1681,9 @@ int tms34010_host_r(int cpunum, int reg)
 		result = TMS34010_RDMEM_WORD(TOBYTE(addr & 0xfffffff0));
 
 		/*
-			 * optional postincrement (it says preincrement, but data is preloaded, so it
-			 * is effectively a postincrement
-			 */
+		 * * optional postincrement (it says preincrement, but data is preloaded, so it
+		 * * is effectively a postincrement
+		 */
 		if (IOREG(REG_HSTCTLH) & 0x1000) {
 			addr += 0x10;
 			IOREG(REG_HSTADRH) = addr >> 16;

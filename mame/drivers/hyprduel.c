@@ -352,12 +352,12 @@ static WRITE16_HANDLER(hyprduel_blitter_w)
 			case 0 :
 
 				/*
-					 * Stop and Generate an IRQ. We can't generate it now
-					 * both because it's unlikely that the blitter is so
-					 * fast and because some games (e.g. lastfort) need to
-					 * complete the blitter irq service routine before doing
-					 * another blit.
-					 */
+				 * * Stop and Generate an IRQ. We can't generate it now
+				 * * both because it's unlikely that the blitter is so
+				 * * fast and because some games (e.g. lastfort) need to
+				 * * complete the blitter irq service routine before doing
+				 * * another blit.
+				 */
 				if (b1 == 0) {
 					timer_set(TIME_IN_USEC(500), 0, hyprduel_blit_done);
 					return;

@@ -268,47 +268,47 @@ static READ16_HANDLER(ac_devices_r)
 	switch (offset) {
 	case 0x0008 / 2 :
 		/*
-			 * --x- ---- ---- ---- Ticket Dispenser - 2
-			 * ---x ---- ---- ---- Ticket Dispenser - 1
-			 * ---- -x-- ---- ---- Right Gun HIT
-			 * ---- ---x ---- ---- Left Gun HIT
-			 * ---- ---- --x- ---- Service Mode (Toggle)
-			 * ---- ---- ---x ---- Service Coin
-			 * ---- ---- ---- x--- COIN2
-			 * ---- ---- ---- -x-- COIN1
-			 * ---- ---- ---- --x- (Activate Test)
-			 * ---- ---- ---- ---x (Advance Thru Tests)
-			 */
+		 * * --x- ---- ---- ---- Ticket Dispenser - 2
+		 * * ---x ---- ---- ---- Ticket Dispenser - 1
+		 * * ---- -x-- ---- ---- Right Gun HIT
+		 * * ---- ---x ---- ---- Left Gun HIT
+		 * * ---- ---- --x- ---- Service Mode (Toggle)
+		 * * ---- ---- ---x ---- Service Coin
+		 * * ---- ---- ---- x--- COIN2
+		 * * ---- ---- ---- -x-- COIN1
+		 * * ---- ---- ---- --x- (Activate Test)
+		 * * ---- ---- ---- ---x (Advance Thru Tests)
+		 */
 		return input_port_0_word_r(0, 0);
 	case 0x0014 / 2 :
 		/*
-			 * write 0x40,read (~0x08)
-			 * write 0x08,read (~0x01)
-			 *
-			 * ---- ---- ---- ---x Boss Door - limit switch
-			 */
+		 * * write 0x40,read (~0x08)
+		 * * write 0x08,read (~0x01)
+		 *
+		 * * ---- ---- ---- ---x Boss Door - limit switch
+		 */
 		return ac_devram[offset];
 	case 0x0016 / 2 :
 		return OKIM6295_status_0_r(0);
 	case 0x0018 / 2 :
-		/* ---- ---- ---- x--- Astronaut - switch */
+		/* x--- Astronaut - switch */
 		return ac_devram[offset];
 	case 0x001a / 2 :
 		return OKIM6295_status_1_r(0);
 	case 0x0040 / 2 :
 		/*
-			 * x-x- x-x- x-x- xx-- (ACTIVE HIGH?) [eori #$aaac, D0]
-			 * ---- ---- ---- --xx Boss Door - Motor
-			 */
+		 * * x-x- x-x- x-x- xx-- (ACTIVE HIGH?) [eori #$aaac, D0]
+		 * * ---- ---- ---- --xx Boss Door - Motor
+		 */
 		return ac_devram[offset];
 	case 0x0044 / 2 :
 		/* xxxx xxxx x-x- x-x- (ACTIVE HIGH?) [eori #$ffaa, D0] */
 		return ac_devram[offset];
 	case 0x005c / 2 :
 		/*
-			 * xxxx xxxx ---- ---- DIPSW4
-			 * ---- ---- xxxx xxxx DIPSW3
-			 */
+		 * * xxxx xxxx ---- ---- DIPSW4
+		 * * ---- ---- xxxx xxxx DIPSW3
+		 */
 		return input_port_1_word_r(0, 0);
 	}
 	return ac_devram[offset];

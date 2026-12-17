@@ -185,18 +185,18 @@ static void pcw_trigger_fdc_int(void)
 	{
 		/* I'm assuming that the nmi is edge triggered */
 		/*
-			 * a interrupt from the fdc will cause a change in line state, and
-			 * the nmi will be triggered, but when the state changes because the int
-			 * is cleared this will not cause another nmi
-			 */
+		 * * a interrupt from the fdc will cause a change in line state, and
+		 * * the nmi will be triggered, but when the state changes because the int
+		 * * is cleared this will not cause another nmi
+		 */
 		/* I'll emulate it like this to be sure */
 
 		if (state != previous_fdc_int_state) {
 			if (state) {
 				/*
-					 * I'll pulse it because if I used hold-line I'm not sure
-					 * it would clear - to be checked
-					 */
+				 * * I'll pulse it because if I used hold-line I'm not sure
+				 * * it would clear - to be checked
+				 */
 				cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 			}
 		}

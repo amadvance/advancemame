@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, David Haywood, Jesus Ramos, Andrea Mazzoleni
-/* Shared SLJIT emitters for integer SuperH instructions. */
+/*
+ * Shared SLJIT emitters for integer SuperH instructions.
+ */
 
 /**
  * T from a condition of the flags just set
@@ -114,7 +116,9 @@ static void jit_dyn_shift(struct sljit_compiler* C, int m, int n, int arith)
 	sljit_set_label(done2, sljit_emit_label(C));
 }
 
-/* One step of non-restoring division. Q and M choose add or subtract. */
+/**
+ * One step of non-restoring division. Q and M choose add or subtract.
+ */
 static void jit_div1(struct sljit_compiler* C, int m, int n)
 {
 	struct sljit_jump* add, * done;

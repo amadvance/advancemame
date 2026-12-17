@@ -224,11 +224,11 @@ static void draw_background(mame_bitmap* bitmap, const rectangle* cliprect)
 	int dy = 16;
 	int attributes = grchamp_vreg1[0x3];
 	/*
-		 * ----xxxx    Analog Tachometer output
-		 * *  ---x----    palette select
-		 * *  --x-----    enables msb of bg#3 xscroll
-		 * *  xx------    unused
-		 */
+	 * * ----xxxx    Analog Tachometer output
+	 * * *  ---x----    palette select
+	 * * *  --x-----    enables msb of bg#3 xscroll
+	 * * *  xx------    unused
+	 */
 
 	int color = (attributes & 0x10) ? 1 : 0;
 	if (color != bg_palette_bank) {

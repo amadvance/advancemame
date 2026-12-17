@@ -55,23 +55,21 @@ void m6242_init(int time_1224)
 		m6242_register_table[ 0x0f ] = 0x04; /* Set for 24 hour time */
 }
 
-/*
+/**
  * m6242_address_r
  *
  * This reads the currently latched register address.
  */
-
 READ8_HANDLER(m6242_address_r)
 {
 	return m6242_register;
 }
 
-/*
+/**
  * m6242_data_r
  *
  * This reads the data in the currently selected register table.
  */
-
 READ8_HANDLER(m6242_data_r)
 {
 	return m6242_register_table[ m6242_register & 0x0f ];

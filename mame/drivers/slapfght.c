@@ -1784,7 +1784,9 @@ static DRIVER_INIT(tigerh)
 
 static int tigerhb_cmd;
 
-/* protection kludge of the bootleg, it replaces the MCU */
+/**
+ * Protection kludge of the bootleg, it replaces the MCU
+ */
 static READ8_HANDLER(tigerhb1_prot_r)
 {
 	if (tigerhb_cmd == 0x73) /* avoid "BAD HW" message */

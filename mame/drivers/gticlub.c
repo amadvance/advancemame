@@ -307,10 +307,10 @@ static UINT8 sysreg_read(int reg)
 		UINT8 r = readinputportbytag("IN3");
 
 		/*
-			 * A default EEPROM holding only the magic number is rejected by the
-			 * game, which initializes it when booted with the test switch on.
-			 * The switch is held at the first boot until the initialization.
-			 */
+		 * * A default EEPROM holding only the magic number is rejected by the
+		 * * game, which initializes it when booted with the test switch on.
+		 * * The switch is held at the first boot until the initialization.
+		 */
 		if (eeprom_factory_init && cpu_getcurrentframe() < 300)
 			r &= ~0x80;
 		return r;

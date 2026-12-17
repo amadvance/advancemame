@@ -126,18 +126,18 @@ static void ultennis_protection(void)
 
 	case 0x02 : /* 02 aaaa bbbb cccc (xxxxxxxx) */
 		/*
-			 * Ultimate Tennis -- actual values from a board:
-			 *
-			 *     hex                             decimal
-			 *     0041 0084 00c8 -> 00044142       65 132 200 -> 278850 = 65*65*66
-			 *     001e 0084 00fc -> 0000e808       30 132 252 ->  59400 = 30*30*66
-			 *     0030 007c 005f -> 00022e00       48 124  95 -> 142848 = 48*48*62
-			 *     0024 00dd 0061 -> 00022ce0       36 221  97 -> 142560 = 36*36*110
-			 *     0025 0096 005b -> 00019113       37 150  91 -> 102675 = 37*37*75
-			 *     0044 00c9 004c -> 00070e40       68 201  76 -> 462400 = 68*68*100
-			 *
-			 * question is: what is the 3rd value doing there?
-			 */
+		 * * Ultimate Tennis -- actual values from a board:
+		 *
+		 * *     hex                             decimal
+		 * *     0041 0084 00c8 -> 00044142       65 132 200 -> 278850 = 65*65*66
+		 * *     001e 0084 00fc -> 0000e808       30 132 252 ->  59400 = 30*30*66
+		 * *     0030 007c 005f -> 00022e00       48 124  95 -> 142848 = 48*48*62
+		 * *     0024 00dd 0061 -> 00022ce0       36 221  97 -> 142560 = 36*36*110
+		 * *     0025 0096 005b -> 00019113       37 150  91 -> 102675 = 37*37*75
+		 * *     0044 00c9 004c -> 00070e40       68 201  76 -> 462400 = 68*68*100
+		 *
+		 * * question is: what is the 3rd value doing there?
+		 */
 		if (prot_input_index == 7) {
 			UINT16 a = (INT16)(prot_input[1] | (prot_input[2] << 8));
 			UINT16 b = (INT16)(prot_input[3] | (prot_input[4] << 8));

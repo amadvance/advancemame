@@ -533,9 +533,9 @@ WRITE8_HANDLER(sgb_io_w)
 		case 0x10 : /* data true */
 			if (sgb_rest) {
 				/*
-					 * We should test for this case , but the code below won't
-					 * work with the current setup
-					 */
+				 * * We should test for this case , but the code below won't
+				 * * work with the current setup
+				 */
 				sgb_data[sgb_bytecount] >>= 1;
 				sgb_data[sgb_bytecount] |= 0x80;
 				sgb_bitcount++;
@@ -757,9 +757,9 @@ WRITE8_HANDLER(sgb_io_w)
 						break;
 					case 0x09 : /* SOU_TRN */
 						/*
-								 * This command sends data to the SNES sound processor.
-								 * We'll need to emulate that for this to be used
-								 */
+						 * * This command sends data to the SNES sound processor.
+						 * * We'll need to emulate that for this to be used
+						 */
 						/* Not Implemented */
 						break;
 					case 0x0A : /* PAL_SET */
@@ -897,9 +897,9 @@ WRITE8_HANDLER(sgb_io_w)
 						break;
 					case 0x19 : /* ? */
 						/*
-								 * Called by: dkl,dkl2,dkl3,zeldadx
-								 * But I don't know what it is for.
-								 */
+						 * * Called by: dkl,dkl2,dkl3,zeldadx
+						 * * But I don't know what it is for.
+						 */
 						/* Not Implemented */
 						break;
 					default :
@@ -1697,7 +1697,7 @@ MACHINE_RESET(megaduck)
 /* Map megaduck video related area on to regular Gameboy video area */
 /* Swap two bits, if they're set */
 
-/*
+/**
  * Different LCDC register
  *
  * GameBoy    MegaDuck
@@ -1710,7 +1710,6 @@ MACHINE_RESET(megaduck)
  * 6          3   - Window Tile Map Display Select: 0 - 9800, 1 - 9C00
  * 7          7   - LCD Operation
  */
-
 READ8_HANDLER(megaduck_video_r)
 {
 	UINT8 data;
@@ -1760,7 +1759,9 @@ WRITE8_HANDLER(megaduck_sound_w1)
 
 static UINT8 megaduck_sound_offsets[16] = { 0, 2, 1, 3, 4, 6, 5, 7, 8, 9, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
 
-/* this one needs some work */
+/**
+ * This one needs some work
+ */
 READ8_HANDLER(megaduck_sound_r1)
 {
 	return gb_sound_r(megaduck_sound_offsets[offset]);

@@ -2096,7 +2096,9 @@ static UINT16 beautyb_prot(offs_t base, offs_t offset)
 	return amt_prot_result(data, (b0 && b3) || (b4 && !b2), (b1 && !b3) || (b2 && !b0));
 }
 
-/* same scheme with a different PAL: inverted counting and different equations */
+/**
+ * Same scheme with a different PAL: inverted counting and different equations
+ */
 static UINT16 iqpipe_prot(offs_t base, offs_t offset)
 {
 	UINT16 data = ((UINT16*)memory_region(REGION_CPU1))[base + offset];
@@ -2212,7 +2214,9 @@ static ADDRESS_MAP_START(beautyb_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xffc000, 0xffffff) AM_WRITE(SYS16_MWA16_WORKINGRAM) AM_BASE(&sys16_workingram)
 ADDRESS_MAP_END
 
-/* the board reset clears the counter, as the game clears its own copy at boot */
+/**
+ * The board reset clears the counter, as the game clears its own copy at boot
+ */
 static MACHINE_RESET(beautyb)
 {
 	amt_prot_counter = 0;

@@ -60,17 +60,17 @@ void aica_dsp_init(struct AICADSP* DSP)
 
 void aica_dsp_step(struct AICADSP* DSP)
 {
-	INT32 ACC = 0; //26 bit
-	INT32 SHIFTED = 0; //24 bit
-	INT32 X = 0; //24 bit
-	INT32 Y = 0; //13 bit
-	INT32 B = 0; //26 bit
-	INT32 INPUTS = 0; //24 bit
+	INT32 ACC = 0; /* 26 bit */
+	INT32 SHIFTED = 0; /* 24 bit */
+	INT32 X = 0; /* 24 bit */
+	INT32 Y = 0; /* 13 bit */
+	INT32 B = 0; /* 26 bit */
+	INT32 INPUTS = 0; /* 24 bit */
 	INT32 MEMVAL = 0;
-	INT32 FRC_REG = 0; //13 bit
-	INT32 Y_REG = 0; //24 bit
+	INT32 FRC_REG = 0; /* 13 bit */
+	INT32 Y_REG = 0; /* 24 bit */
 	UINT32 ADDR = 0;
-	UINT32 ADRS_REG = 0; //13 bit
+	UINT32 ADRS_REG = 0; /* 13 bit */
 	int step;
 
 	if (DSP->Stopped)
@@ -86,8 +86,10 @@ void aica_dsp_step(struct AICADSP* DSP)
 	for (step = 0; step < /*128*/ DSP->LastStep; ++step) {
 		UINT16* IPtr = DSP->MPRO + step * 8;
 
-//      if(IPtr[0]==0 && IPtr[1]==0 && IPtr[2]==0 && IPtr[3]==0)
-//          break;
+/*
+ * if(IPtr[0]==0 && IPtr[1]==0 && IPtr[2]==0 && IPtr[3]==0)
+ *     break;
+ */
 
 		UINT32 TRA = (IPtr[0] >> 9) & 0x7F;
 		UINT32 TWT = (IPtr[0] >> 8) & 0x01;
@@ -112,23 +114,23 @@ void aica_dsp_step(struct AICADSP* DSP)
 		UINT32 ZERO = (IPtr[4] >> 1) & 0x01;
 		UINT32 BSEL = (IPtr[4] >> 0) & 0x01;
 
-		UINT32 NOFL = (IPtr[6] >> 15) & 1; //????
+		UINT32 NOFL = (IPtr[6] >> 15) & 1; /* ???? */
 		UINT32 COEF = step;
 
-		UINT32 MASA = (IPtr[6] >> 9) & 0x1f; //???
+		UINT32 MASA = (IPtr[6] >> 9) & 0x1f; /* ??? */
 		UINT32 ADREB = (IPtr[6] >> 8) & 0x1;
 		UINT32 NXADR = (IPtr[6] >> 7) & 0x1;
 
 		INT64 v;
 
-		//operations are done at 24 bit precision
+		/* operations are done at 24 bit precision */
 #if 0
 		if (MASA)
 			int a = 1;
 		if (NOFL)
 			int a = 1;
 
-//      int dump=0;
+/* int dump=0; */
 
 		if (f) {
 #define DUMP(v) fprintf(f, " " #v ": %04X", v);
@@ -148,28 +150,32 @@ void aica_dsp_step(struct AICADSP* DSP)
 			fprintf(f, "\n");
 		}
 #endif
-		//INPUTS RW
+		/* INPUTS RW */
 		assert(IRA < 0x32);
 		if (IRA <= 0x1f)
 			INPUTS = DSP->MEMS[IRA];
 		else if (IRA <= 0x2F)
-			INPUTS = DSP->MIXS[IRA - 0x20] << 4; //MIXS is 20 bit
+			INPUTS = DSP->MIXS[IRA - 0x20] << 4; /* MIXS is 20 bit */
 		else if (IRA <= 0x31)
 			INPUTS = 0;
 
 		INPUTS <<= 8;
 		INPUTS >>= 8;
-		//if(INPUTS&0x00800000)
-		//  INPUTS|=0xFF000000;
+		/*
+		 * if(INPUTS&0x00800000)
+		 *   INPUTS|=0xFF000000;
+		 */
 
 		if (IWT) {
-			DSP->MEMS[IWA] = MEMVAL; //MEMVAL was selected in previous MRD
+			DSP->MEMS[IWA] = MEMVAL; /* MEMVAL was selected in previous MRD */
 			if (IRA == IWA)
 				INPUTS = MEMVAL;
 		}
 
-		//Operand sel
-		//B
+		/*
+		 * Operand sel
+		 * B
+		 */
 		if (!ZERO) {
 			if (BSEL)
 				B = ACC;
@@ -177,30 +183,34 @@ void aica_dsp_step(struct AICADSP* DSP)
 				B = DSP->TEMP[(TRA + DSP->DEC) & 0x7F];
 				B <<= 8;
 				B >>= 8;
-				//if(B&0x00800000)
-				//  B|=0xFF000000;  //Sign extend
+				/*
+				 * if(B&0x00800000)
+				 *   B|=0xFF000000;  //Sign extend
+				 */
 			}
 			if (NEGB)
 				B = 0 - B;
 		} else
 			B = 0;
 
-		//X
+		/* X */
 		if (XSEL)
 			X = INPUTS;
 		else {
 			X = DSP->TEMP[(TRA + DSP->DEC) & 0x7F];
 			X <<= 8;
 			X >>= 8;
-			//if(X&0x00800000)
-			//  X|=0xFF000000;
+			/*
+			 * if(X&0x00800000)
+			 *   X|=0xFF000000;
+			 */
 		}
 
-		//Y
+		/* Y */
 		if (YSEL == 0)
 			Y = FRC_REG;
 		else if (YSEL == 1)
-			Y = DSP->COEF[COEF << 1] >> 3; //COEF is 16 bits
+			Y = DSP->COEF[COEF << 1] >> 3; /* COEF is 16 bits */
 		else if (YSEL == 2)
 			Y = (Y_REG >> 11) & 0x1FFF;
 		else if (YSEL == 3)
@@ -209,7 +219,7 @@ void aica_dsp_step(struct AICADSP* DSP)
 		if (YRL)
 			Y_REG = INPUTS;
 
-		//Shifter
+		/* Shifter */
 		if (SHIFT == 0) {
 			SHIFTED = ACC;
 			if (SHIFTED > 0x007FFFFF)
@@ -226,23 +236,29 @@ void aica_dsp_step(struct AICADSP* DSP)
 			SHIFTED = ACC * 2;
 			SHIFTED <<= 8;
 			SHIFTED >>= 8;
-			//SHIFTED&=0x00FFFFFF;
-			//if(SHIFTED&0x00800000)
-			//  SHIFTED|=0xFF000000;
+			/*
+			 * SHIFTED&=0x00FFFFFF;
+			 * if(SHIFTED&0x00800000)
+			 *   SHIFTED|=0xFF000000;
+			 */
 		} else if (SHIFT == 3) {
 			SHIFTED = ACC;
 			SHIFTED <<= 8;
 			SHIFTED >>= 8;
-			//SHIFTED&=0x00FFFFFF;
-			//if(SHIFTED&0x00800000)
-			//  SHIFTED|=0xFF000000;
+			/*
+			 * SHIFTED&=0x00FFFFFF;
+			 * if(SHIFTED&0x00800000)
+			 *   SHIFTED|=0xFF000000;
+			 */
 		}
 
-		//ACCUM
+		/* ACCUM */
 		Y <<= 19;
 		Y >>= 19;
-		//if(Y&0x1000)
-		//  Y|=0xFFFFF000;
+		/*
+		 * if(Y&0x1000)
+		 *   Y|=0xFFFFF000;
+		 */
 
 		v = (((INT64)X * (INT64)Y) >> 12);
 		ACC = (int)v + B;
@@ -258,7 +274,7 @@ void aica_dsp_step(struct AICADSP* DSP)
 		}
 
 		if (MRD || MWT) {
-			//if(0)
+			/* if(0) */
 			ADDR = DSP->MADRS[MASA << 1];
 			if (!TABLE)
 				ADDR += DSP->DEC;
@@ -270,12 +286,14 @@ void aica_dsp_step(struct AICADSP* DSP)
 				ADDR &= DSP->RBL - 1;
 			else
 				ADDR &= 0xFFFF;
-			//ADDR<<=1;
-			//ADDR+=DSP->RBP<<13;
-			//MEMVAL=DSP->AICARAM[ADDR>>1];
+			/*
+			 * ADDR<<=1;
+			 * ADDR+=DSP->RBP<<13;
+			 * MEMVAL=DSP->AICARAM[ADDR>>1];
+			 */
 			ADDR += DSP->RBP << 10;
 			ADDR = WORD_XOR_LE((ADDR & (DSP->AICARAM_LENGTH - 1)) * 2) / 2;
-			if (MRD && (step & 1)) { //memory only allowed on odd? DoA inserts NOPs on even
+			if (MRD && (step & 1)) { /* memory only allowed on odd? DoA inserts NOPs on even */
 				if (NOFL)
 					MEMVAL = DSP->AICARAM[ADDR] << 8;
 				else
@@ -302,16 +320,19 @@ void aica_dsp_step(struct AICADSP* DSP)
 	}
 	--DSP->DEC;
 	memset(DSP->MIXS, 0, 4 * 16);
-//  if(f)
-//      fclose(f);
+/*
+ * if(f)
+ *     fclose(f);
+ */
 }
 
 void aica_dsp_setsample(struct AICADSP* DSP, INT32 sample, int SEL, int MXL)
 {
-	//DSP->MIXS[SEL]+=sample<<(MXL+1)/*7*/;
 	DSP->MIXS[SEL] += sample;
-//  if(MXL)
-//      int a=1;
+/*
+ * if(MXL)
+ *     int a=1;
+ */
 }
 
 void aica_dsp_start(struct AICADSP* DSP)

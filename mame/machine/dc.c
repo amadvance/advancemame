@@ -1,7 +1,7 @@
 // license:LGPL-2.1+
 // copyright-holders:Samuele Zannoli, R. Belmont, ElSemi, David Haywood, Angelo Salese, Olivier Galibert, MetalliC, Andrea Mazzoleni
 /*
- * dc.c - Sega Dreamcast hardware
+ * Sega Dreamcast hardware
  *
  * Misc interfacing to common DC buses over the various clients.
  */

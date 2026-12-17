@@ -381,7 +381,7 @@ static WRITE8_HANDLER(pmd85_ppi_3_portc_w)
 	pmd85_ppi_port_outputs[3][2] = data;
 }
 
-/*
+/**
  * I/O ports (PMD-85.1, PMD-85.2, PMD-85.3, Didaktik Alfa)
  *
  * I/O board
@@ -400,7 +400,6 @@ static WRITE8_HANDLER(pmd85_ppi_3_portc_w)
  * ROM Module
  * 1xxx10aa    8255 (ROM reading)
  */
-
 READ8_HANDLER(pmd85_io_r)
 {
 	if (pmd85_startup_mem_map) {
@@ -522,13 +521,12 @@ WRITE8_HANDLER(pmd85_io_w)
 	}
 }
 
-/*
+/**
  * I/O ports (Mato)
  *
  * Motherboard
  * 1xxx01aa    8255 (keyboard, speaker, LEDs, tape)
  */
-
 READ8_HANDLER(mato_io_r)
 {
 	if (pmd85_startup_mem_map) {

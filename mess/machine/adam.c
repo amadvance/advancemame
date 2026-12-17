@@ -927,16 +927,16 @@ void master6801_behaviour(int offset, int data)
 				break;
 			case 4 : /* Read Data */
 				 /*
-				        * AdamNet Error codes on low nibble for tape1,disk1,disk2 and on high nibble for tape2 (share DCB with tape1):
-				        *
-				        *     0x00  No Error (everything is OK)
-				        *     0x01  CRC Error (block corrupt; data failed cyclic redundancy check)
-				        *     0x02  Missing Block (attempt to access past physical end of medium)
-				        *     0x03  Missing Media (not in drive or drive door open)
-				        *     0x04  Missing Drive (not connected or not turned on)
-				        *     0x05  Write-Protected (write-protect tab covered)
-				        *     0x06  Drive Error (controller or seek failure)
-				        */
+				  * * AdamNet Error codes on low nibble for tape1,disk1,disk2 and on high nibble for tape2 (share DCB with tape1):
+				  *
+				  * *     0x00  No Error (everything is OK)
+				  * *     0x01  CRC Error (block corrupt; data failed cyclic redundancy check)
+				  * *     0x02  Missing Block (attempt to access past physical end of medium)
+				  * *     0x03  Missing Media (not in drive or drive door open)
+				  * *     0x04  Missing Drive (not connected or not turned on)
+				  * *     0x05  Write-Protected (write-protect tab covered)
+				  * *     0x06  Drive Error (controller or seek failure)
+				  */
 				if (deviceNum == 1) {
 					kbcode = getKeyFromBuffer();
 					if (kbcode > 0) {

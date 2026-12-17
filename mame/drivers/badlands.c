@@ -171,15 +171,15 @@ static READ8_HANDLER(audio_io_r)
 
 	case 0x004 : /* /RDIO */
 		/*
-			 * 0x80 = self test
-			 * 0x40 = NMI line state (active low)
-			 * 0x20 = sound output full
-			 * 0x10 = self test
-			 * 0x08 = +5V
-			 * 0x04 = +5V
-			 * 0x02 = coin 2
-			 * 0x01 = coin 1
-			 */
+		 * * 0x80 = self test
+		 * * 0x40 = NMI line state (active low)
+		 * * 0x20 = sound output full
+		 * * 0x10 = self test
+		 * * 0x08 = +5V
+		 * * 0x04 = +5V
+		 * * 0x02 = coin 2
+		 * * 0x01 = coin 1
+		 */
 		result = readinputport(3);
 		if (!(readinputport(0) & 0x0080)) result ^= 0x90;
 		if (atarigen_cpu_to_sound_ready) result ^= 0x40;
@@ -225,14 +225,14 @@ static WRITE8_HANDLER(audio_io_w)
 
 	case 0x204 : /* WRIO */
 		/*
-			 * 0xc0 = bank address
-			 * 0x20 = coin counter 2
-			 * 0x10 = coin counter 1
-			 * 0x08 = n/c
-			 * 0x04 = n/c
-			 * 0x02 = n/c
-			 * 0x01 = YM2151 reset (active low)
-			 */
+		 * * 0xc0 = bank address
+		 * * 0x20 = coin counter 2
+		 * * 0x10 = coin counter 1
+		 * * 0x08 = n/c
+		 * * 0x04 = n/c
+		 * * 0x02 = n/c
+		 * * 0x01 = YM2151 reset (active low)
+		 */
 
 		/* update the bank */
 		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);

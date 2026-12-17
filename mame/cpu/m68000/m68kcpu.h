@@ -230,9 +230,9 @@ INLINE sint MAKE_INT_32(uint value)
 #define LSL_32(A, C) ((A) << (C))
 #else
 /*
-	 * We have to do this because the morons at ANSI decided that shifts
-	 * by >= data size are undefined.
-	 */
+ * * We have to do this because the morons at ANSI decided that shifts
+ * * by >= data size are undefined.
+ */
 #define LSR_32(A, C) ((C) < 32 ? (A) >> (C) : 0)
 #define LSL_32(A, C) ((C) < 32 ? (A) << (C) : 0)
 #endif /* M68K_INT_GT_32_BIT */

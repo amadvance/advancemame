@@ -1,14 +1,14 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, kingshriek, Deunan Knute, R. Belmont
 /*
-    Sega/Yamaha AICA emulation
-    By ElSemi, kingshriek, Deunan Knute, and R. Belmont
-
-    This is effectively a 64-voice SCSP, with the following differences:
-    - No FM mode
-    - A third sample format (ADPCM) has been added
-    - Some minor other tweeks (no EGHOLD, slighly more capable DSP)
-*/
+ * Sega/Yamaha AICA emulation
+ * By ElSemi, kingshriek, Deunan Knute, and R. Belmont
+ *
+ * This is effectively a 64-voice SCSP, with the following differences:
+ * - No FM mode
+ * - A third sample format (ADPCM) has been added
+ * - Some minor other tweeks (no EGHOLD, slighly more capable DSP)
+ */
 
 /*
  * Differences from MAME:
@@ -32,37 +32,37 @@ struct AICA_LFO_t {
 };
 
 struct AICA_EG_t {
-	int volume; //
+	int volume;
 	enum AICA_STATE state;
 	int step;
-	//step vals
-	int AR; //Attack
-	int D1R; //Decay1
-	int D2R; //Decay2
-	int RR; //Release
+	/* step vals */
+	int AR; /* Attack */
+	int D1R; /* Decay1 */
+	int D2R; /* Decay2 */
+	int RR; /* Release */
 
-	int DL; //Decay level
+	int DL; /* Decay level */
 	UINT8 LPLINK;
 };
 
 struct AICA_SLOT {
 	union {
-		UINT16 data[0x40]; //only 0x1a bytes used
+		UINT16 data[0x40]; /* only 0x1a bytes used */
 		UINT8 datab[0x80];
 	} udata;
-	UINT8 active; //this slot is currently playing
-	UINT8* base; //samples base address
-	UINT32 prv_addr; // previous play address (for ADPCM)
-	UINT32 cur_addr; //current play address (24.8)
-	UINT32 nxt_addr; //next play address
-	UINT32 step; //pitch step (24.8)
-	UINT8 Backwards; //the wave is playing backwards
-	struct AICA_EG_t EG; //Envelope
-	struct AICA_LFO_t PLFO; //Phase LFO
-	struct AICA_LFO_t ALFO; //Amplitude LFO
+	UINT8 active; /* this slot is currently playing */
+	UINT8* base; /* samples base address */
+	UINT32 prv_addr; /* previous play address (for ADPCM) */
+	UINT32 cur_addr; /* current play address (24.8) */
+	UINT32 nxt_addr; /* next play address */
+	UINT32 step; /* pitch step (24.8) */
+	UINT8 Backwards; /* the wave is playing backwards */
+	struct AICA_EG_t EG; /* Envelope */
+	struct AICA_LFO_t PLFO; /* Phase LFO */
+	struct AICA_LFO_t ALFO; /* Amplitude LFO */
 	int slot;
-	int cur_sample; //current ADPCM sample
-	int cur_quant; //current ADPCM step
+	int cur_sample; /* current ADPCM sample */
+	int cur_quant; /* current ADPCM step */
 	int curstep;
 	int cur_lpquant, cur_lpsample, cur_lpstep;
 	UINT8* adbase, * adlpbase;
@@ -100,10 +100,10 @@ struct aica_state {
 
 	UINT16 mcieb, mcipd;
 
-	// timers
+	/* timers */
 	mame_timer* timerA, * timerB, * timerC;
 
-	// DMA stuff
+	/* DMA stuff */
 	struct {
 		UINT32 dmea;
 		UINT16 drga;
@@ -119,7 +119,7 @@ struct aica_state {
 	stream_sample_t* bufferl;
 	stream_sample_t* bufferr;
 
-	signed short* RBUFDST; //this points to where the sample will be stored in the RingBuf
+	signed short* RBUFDST; /* this points to where the sample will be stored in the RingBuf */
 	INT32 EG_TABLE[0x400];
 	int PLFO_TRI[256], PLFO_SQR[256], PLFO_SAW[256], PLFO_NOI[256];
 	int ALFO_TRI[256], ALFO_SQR[256], ALFO_SAW[256], ALFO_NOI[256];
@@ -169,18 +169,18 @@ static void AICALFO_ComputeStep(struct aica_state* chip, struct AICA_LFO_t* LFO,
 
 #define LFIX(v) ((unsigned int)((float)(1 << LFO_SHIFT) * (v)))
 
-//Convert DB to multiply amplitude
+/* Convert DB to multiply amplitude */
 #define DB(v) LFIX(powf(10.0f, v / 20.0f))
 
-//Convert cents to step increment
+/* Convert cents to step increment */
 #define CENTS(v) LFIX(powf(2.0f, v / 1200.0f))
 
 /*
-    AICA features 64 programmable slots
-    that can generate PCM and ADPCM (from ROM/RAM) sound
-*/
+ * AICA features 64 programmable slots
+ * that can generate PCM and ADPCM (from ROM/RAM) sound
+ */
 
-//SLOT PARAMETERS
+/* SLOT PARAMETERS */
 #define KEYONEX(slot) ((slot->udata.data[0x0] >> 0x0) & 0x8000)
 #define KEYONB(slot) ((slot->udata.data[0x0] >> 0x0) & 0x4000)
 #define SSCTL(slot) ((slot->udata.data[0x0] >> 0xA) & 0x0001)
@@ -223,7 +223,7 @@ static void AICALFO_ComputeStep(struct aica_state* chip, struct AICA_LFO_t* LFO,
 #define EFSDL(slot) ((chip->EFSPAN[slot * 4] >> 8) & 0x000f)
 #define EFPAN(slot) ((chip->EFSPAN[slot * 4] >> 0) & 0x001f)
 
-//Envelope times in ms
+/* Envelope times in ms */
 static const double ARTimes[64] = { 100000 /*infinity*/, 100000 /*infinity*/, 8100.0, 6900.0, 6000.0, 4800.0, 4000.0, 3400.0, 3000.0, 2400.0, 2000.0, 1700.0, 1500.0,
 				    1200.0, 1000.0, 860.0, 760.0, 600.0, 500.0, 430.0, 380.0, 300.0, 250.0, 220.0, 190.0, 150.0, 130.0, 110.0, 95.0,
 				    76.0, 63.0, 55.0, 47.0, 38.0, 31.0, 27.0, 24.0, 19.0, 15.0, 13.0, 12.0, 9.4, 7.9, 6.8, 6.0, 4.7, 3.8, 3.4, 3.0, 2.4,
@@ -403,7 +403,7 @@ static void Compute_EG(struct aica_state* chip, struct AICA_SLOT* slot)
 	if (KRS(slot) != 0xf)
 		rate = octave + 2 * KRS(slot) + ((FNS(slot) >> 9) & 1);
 	else
-		rate = 0; //rate=((FNS(slot)>>9)&1);
+		rate = 0; /* rate=((FNS(slot)>>9)&1); */
 
 	slot->EG.volume = 0x17f << EG_SHIFT;
 	slot->EG.AR = Get_AR(chip, rate, AR(slot));
@@ -422,7 +422,7 @@ static int EG_Update(struct aica_state* chip, struct AICA_SLOT* slot)
 		if (slot->EG.volume >= (0x3ff << EG_SHIFT)) {
 			if (!LPSLNK(slot) && slot->EG.D1R) {
 				slot->EG.state = AICA_DECAY1;
-				if (slot->EG.D1R >= (1024 << EG_SHIFT) && slot->EG.D2R) //Skip DECAY1, go directly to DECAY2
+				if (slot->EG.D1R >= (1024 << EG_SHIFT) && slot->EG.D2R) /* Skip DECAY1, go directly to DECAY2 */
 					slot->EG.state = AICA_DECAY2;
 			}
 			slot->EG.volume = 0x3ff << EG_SHIFT;
@@ -448,8 +448,10 @@ static int EG_Update(struct aica_state* chip, struct AICA_SLOT* slot)
 		if (slot->EG.volume <= 0) {
 			slot->EG.volume = 0;
 			StopSlot(chip, slot, 0);
-//              slot->EG.volume=0x17f<<EG_SHIFT;
-//              slot->EG.state=AICA_ATTACK;
+/*
+ * slot->EG.volume=0x17f<<EG_SHIFT;
+ * slot->EG.state=AICA_ATTACK;
+ */
 		}
 		break;
 	default :
@@ -506,7 +508,7 @@ static void StartSlot(struct aica_state* chip, struct AICA_SLOT* slot)
 	slot->active = 1;
 	slot->Backwards = 0;
 	slot->cur_addr = 0; slot->nxt_addr = 1 << SHIFT; slot->prv_addr = -1;
-	start_offset = SA(slot); // AICA can play 16-bit samples from any boundry
+	start_offset = SA(slot); /* AICA can play 16-bit samples from any boundry */
 	slot->base = &chip->AICARAM[start_offset];
 	slot->step = Step(chip, slot);
 	Compute_EG(chip, slot);
@@ -520,7 +522,7 @@ static void StartSlot(struct aica_state* chip, struct AICA_SLOT* slot)
 		InitADPCM(chip, &(slot->cur_sample), &(slot->cur_quant));
 		InitADPCM(chip, &(slot->cur_lpsample), &(slot->cur_lpquant));
 
-		// on real hardware this creates undefined behavior.
+		/* on real hardware this creates undefined behavior. */
 		if (LSA(slot) > LEA(slot)) {
 			slot->udata.data[0xc / 2] = 0xffff;
 		}
@@ -605,11 +607,11 @@ static void Init(struct aica_state* chip)
 		chip->RPANTABLE[i] = FIX((4.0f * RPAN * TL * fSDL));
 	}
 
-	chip->ARTABLE[0] = chip->DRTABLE[0] = 0; //Infinite time
-	chip->ARTABLE[1] = chip->DRTABLE[1] = 0; //Infinite time
+	chip->ARTABLE[0] = chip->DRTABLE[0] = 0; /* Infinite time */
+	chip->ARTABLE[1] = chip->DRTABLE[1] = 0; /* Infinite time */
 	for (i = 2; i < 64; ++i) {
 		double t, step, scale;
-		t = ARTimes[i]; //In ms
+		t = ARTimes[i]; /* In ms */
 		if (t != 0.0) {
 			step = (1023 * 1000.0) / (44100.0 * t);
 			scale = (double)(1 << EG_SHIFT);
@@ -617,13 +619,13 @@ static void Init(struct aica_state* chip)
 		} else
 			chip->ARTABLE[i] = 1024 << EG_SHIFT;
 
-		t = DRTimes[i]; //In ms
+		t = DRTimes[i]; /* In ms */
 		step = (1023 * 1000.0) / (44100.0 * t);
 		scale = (double)(1 << EG_SHIFT);
 		chip->DRTABLE[i] = (int)(step * scale);
 	}
 
-	// make sure all the slots are off
+	/* make sure all the slots are off */
 	for (i = 0; i < 64; ++i) {
 		chip->Slots[i].slot = i;
 		chip->Slots[i].active = 0;
@@ -634,9 +636,9 @@ static void Init(struct aica_state* chip)
 
 	AICALFO_Init(chip);
 
-	// no "pend"
+	/* no "pend" */
 	chip->udata.data[0xa0 / 2] = 0;
-	//AICA[1].udata.data[0x20/2] = 0;
+	/* AICA[1].udata.data[0x20/2] = 0; */
 	chip->TimCnt[0] = 0xffff;
 	chip->TimCnt[1] = 0xffff;
 	chip->TimCnt[2] = 0xffff;
@@ -688,7 +690,7 @@ static void UpdateSlotReg(struct aica_state* chip, int s, int r)
 		Compute_LFO(chip, slot);
 		break;
 	case 0x24 :
-//          printf("[%02d]: %x to DISDL/DIPAN (PC=%x)\n", s, slot->udata.data[0x24/2], arm7_get_register(15));
+/* printf("[%02d]: %x to DISDL/DIPAN (PC=%x)\n", s, slot->udata.data[0x24/2], arm7_get_register(15)); */
 		break;
 	}
 }
@@ -717,10 +719,12 @@ static void UpdateReg(struct aica_state* chip, int reg)
 		chip->MidiStack[chip->MidiW++ & 15] = chip->udata.data[0x8 / 2];
 		break;
 
-	//case 0x0c:
-	//case 0x0d:
-	//  printf("%04x\n",chip->udata.data[0xc/2]);
-	//  break;
+	/*
+	 * case 0x0c:
+	 * case 0x0d:
+	 *   printf("%04x\n",chip->udata.data[0xc/2]);
+	 *   break;
+	 */
 
 	case 0x12 :
 	case 0x13 :
@@ -751,7 +755,7 @@ static void UpdateReg(struct aica_state* chip, int reg)
 	case 0x8d :
 		chip->dma.dlg = (chip->udata.data[0x8c / 2] & 0x7ffc);
 		chip->dma.ddir = (chip->udata.data[0x8c / 2] & 0x8000) >> 15;
-		if (chip->udata.data[0x8c / 2] & 1) // dexe
+		if (chip->udata.data[0x8c / 2] & 1) /* dexe */
 			aica_exec_dma(chip);
 		break;
 
@@ -806,19 +810,21 @@ static void UpdateReg(struct aica_state* chip, int reg)
 		break;
 	}
 
-	case 0x9c : //SCIEB
+	case 0x9c : /* SCIEB */
 	case 0x9d :
 		if (chip->udata.data[0x9c / 2] & 0x631)
 			logerror("AICA: SCIEB enabled %04x, contact MAME/MESSdev", chip->udata.data[0x9c / 2]);
 		break;
 
-	case 0xa4 : //SCIRE
+	case 0xa4 : /* SCIRE */
 	case 0xa5 :
 		chip->udata.data[0xa0 / 2] &= ~chip->udata.data[0xa4 / 2];
 		ResetInterrupts(chip);
 
-		// behavior from real hardware (SCSP, assumed to carry over): if you SCIRE a timer that's expired,
-		// it'll immediately pop up again
+		/*
+		 * behavior from real hardware (SCSP, assumed to carry over): if you SCIRE a timer that's expired,
+		 * it'll immediately pop up again
+		 */
 		if (chip->TimCnt[0] >= 0xff00) {
 			chip->udata.data[0xa0 / 2] |= 0x40;
 		}
@@ -840,7 +846,7 @@ static void UpdateReg(struct aica_state* chip, int reg)
 		chip->IrqMidi = DecodeSCI(chip, SCIMID);
 		break;
 
-	case 0xb4 : //MCIEB
+	case 0xb4 : /* MCIEB */
 	case 0xb5 :
 		if (chip->udata.data[0xb4 / 2] & 0x7df)
 			logerror("AICA: MCIEB enabled %04x, contact MAME/MESSdev", chip->udata.data[0xb4 / 2]);
@@ -876,7 +882,7 @@ static void UpdateRegR(struct aica_state* chip, int reg)
 		unsigned short v = chip->udata.data[0x8 / 2];
 		v &= 0xff00;
 		v |= chip->MidiStack[chip->MidiR];
-		chip->intf.irq_callback(0); // cancel the IRQ
+		chip->intf.irq_callback(0); /* cancel the IRQ */
 		if (chip->MidiR != chip->MidiW) {
 			++chip->MidiR;
 			chip->MidiR &= 15;
@@ -885,7 +891,7 @@ static void UpdateRegR(struct aica_state* chip, int reg)
 	}
 	break;
 
-	case 0x10 : // LP check
+	case 0x10 : /* LP check */
 	case 0x11 :
 	{
 		int slotnum = MSLC();
@@ -911,7 +917,7 @@ static void UpdateRegR(struct aica_state* chip, int reg)
 	}
 	break;
 
-	case 0x14 : // CA (slot address)
+	case 0x14 : /* CA (slot address) */
 	case 0x15 :
 	{
 		int slotnum = MSLC();
@@ -934,17 +940,17 @@ static void w16(struct aica_state* chip, unsigned int addr, unsigned short val)
 	if (addr < 0x2000) {
 		int slot = addr / 0x80;
 		addr &= 0x7f;
-//      printf("%x to slot %d offset %x\n", val, slot, addr);
+/* printf("%x to slot %d offset %x\n", val, slot, addr); */
 		*((unsigned short*)(chip->Slots[slot].udata.datab + (addr))) = val;
 		UpdateSlotReg(chip, slot, addr & 0x7f);
 	} else if (addr < 0x2800) {
 		if (addr <= 0x2044) {
-//          printf("%x to EFSxx slot %d (addr %x)\n", val, (addr-0x2000)/4, addr&0x7f);
+/* printf("%x to EFSxx slot %d (addr %x)\n", val, (addr-0x2000)/4, addr&0x7f); */
 			chip->EFSPAN[addr & 0x7f] = val;
 		}
 	} else if (addr < 0x3000) {
 		if (addr < 0x28be) {
-//          printf("%x to AICA global @ %x\n", val, addr & 0xff);
+/* printf("%x to AICA global @ %x\n", val, addr & 0xff); */
 			*((unsigned short*)(chip->udata.datab + ((addr & 0xff)))) = val;
 			UpdateReg(chip, addr & 0xff);
 
@@ -964,8 +970,8 @@ static void w16(struct aica_state* chip, unsigned int addr, unsigned short val)
 				logerror("AICA: IRQR %04x!", val);
 		}
 	} else {
-		//DSP
-		if (addr < 0x3200) //COEF
+		/* DSP */
+		if (addr < 0x3200) /* COEF */
 			*((unsigned short*)(chip->DSP.COEF + (addr - 0x3000) / 2)) = val;
 		else if (addr < 0x3400)
 			*((unsigned short*)(chip->DSP.MADRS + (addr - 0x3200) / 2)) = val;
@@ -1014,15 +1020,15 @@ static unsigned short r16(struct aica_state* chip, unsigned int addr)
 		} else if (addr < 0x28be) {
 			UpdateRegR(chip, addr & 0xff);
 			v = *((unsigned short*)(chip->udata.datab + ((addr & 0xff))));
-			if ((addr & 0xfffe) == 0x2810) chip->udata.data[0x10 / 2] &= 0x7FFF; // reset LP on read
+			if ((addr & 0xfffe) == 0x2810) chip->udata.data[0x10 / 2] &= 0x7FFF; /* reset LP on read */
 		} else if (addr == 0x2d00) {
 			return chip->IRQL;
 		} else if (addr == 0x2d04) {
-			//logerror("AICA: read to IRQR?");
+			/* logerror("AICA: read to IRQR?"); */
 			return chip->IRQR;
 		}
 	} else {
-		if (addr < 0x3200) //COEF
+		if (addr < 0x3200) /* COEF */
 			v = *((unsigned short*)(chip->DSP.COEF + (addr - 0x3000) / 2));
 		else if (addr < 0x3400)
 			v = *((unsigned short*)(chip->DSP.MADRS + (addr - 0x3200) / 2));
@@ -1051,8 +1057,10 @@ static unsigned short r16(struct aica_state* chip, unsigned int addr)
 		else if (addr < 0x45c8)
 			v = *((unsigned short*)(chip->DSP.EXTS + (addr - 0x45c0) / 2));
 	}
-//  else if (addr<0x700)
-//      v=chip->RINGBUF[(addr-0x600)/2];
+/*
+ * else if (addr<0x700)
+ *     v=chip->RINGBUF[(addr-0x600)/2];
+ */
 	return v;
 }
 
@@ -1107,15 +1115,15 @@ static INT32 UpdateSlot(struct aica_state* chip, struct AICA_SLOT* slot)
 {
 	INT32 sample;
 	int step = slot->step;
-	UINT32 addr1, addr2, addr_select; // current and next sample addresses
-	UINT32* addr[2] = { &addr1, &addr2 }; // used for linear interpolation
-	UINT32* slot_addr[2] = { &(slot->cur_addr), &(slot->nxt_addr) }; //
+	UINT32 addr1, addr2, addr_select; /* current and next sample addresses */
+	UINT32* addr[2] = { &addr1, &addr2 }; /* used for linear interpolation */
+	UINT32* slot_addr[2] = { &(slot->cur_addr), &(slot->nxt_addr) };
 	UINT32 chanlea = LEA(slot);
 
-	if (SSCTL(slot) != 0) //no FM or noise yet
+	if (SSCTL(slot) != 0) /* no FM or noise yet */
 		return 0;
 
-	if (PCMS(slot) == 3) // Red Dog music relies on this
+	if (PCMS(slot) == 3) /* Red Dog music relies on this */
 		chanlea = (chanlea + 3) & ~3;
 
 	if (PLFOS(slot) != 0) {
@@ -1134,33 +1142,33 @@ static INT32 UpdateSlot(struct aica_state* chip, struct AICA_SLOT* slot)
 		addr2 = slot->nxt_addr >> SHIFT;
 	}
 
-	if (PCMS(slot) == 1) { // 8-bit signed
+	if (PCMS(slot) == 1) { /* 8-bit signed */
 		INT8 p1 = aica_ram_byte(chip, SA(slot) + addr1);
 		INT8 p2 = aica_ram_byte(chip, SA(slot) + addr2);
 		INT32 s;
 		INT32 fpart = slot->cur_addr & ((1 << SHIFT) - 1);
 		s = (int)(p1 * 256) * ((1 << SHIFT) - fpart) + (int)(p2 * 256) * fpart;
 		sample = (s >> SHIFT);
-	} else if (PCMS(slot) == 0) { //16 bit signed
+	} else if (PCMS(slot) == 0) { /* 16 bit signed */
 		INT16 p1 = aica_ram_word(chip, SA(slot) + addr1);
 		INT16 p2 = aica_ram_word(chip, SA(slot) + addr2);
 		INT32 s;
 		INT32 fpart = slot->cur_addr & ((1 << SHIFT) - 1);
 		s = (int)p1 * ((1 << SHIFT) - fpart) + (int)p2 * fpart;
 		sample = (s >> SHIFT);
-	} else { // 4-bit ADPCM
+	} else { /* 4-bit ADPCM */
 		UINT32 base;
 		INT32 s;
-		int cur_sample; //current ADPCM sample
-		int nxt_sample; //next ADPCM sample
+		int cur_sample; /* current ADPCM sample */
+		int nxt_sample; /* next ADPCM sample */
 		INT32 fpart = slot->cur_addr & ((1 << SHIFT) - 1);
 		UINT32 steps_to_go = addr1 > addr2 ? chanlea : addr2, curstep = slot->curstep;
 
 		if (slot->adbase) {
 			base = slot->adbase - chip->AICARAM;
-			cur_sample = slot->cur_sample; // may already contains current decoded sample
+			cur_sample = slot->cur_sample; /* may already contains current decoded sample */
 
-			// seek to the interpolation sample
+			/* seek to the interpolation sample */
 			while (curstep < steps_to_go) {
 				int shift1 = 4 & (curstep << 2);
 				unsigned char delta1 = (aica_ram_byte(chip, base) >> shift1) & 0xf;
@@ -1202,19 +1210,19 @@ static INT32 UpdateSlot(struct aica_state* chip, struct AICA_SLOT* slot)
 	for (addr_select = 0; addr_select < 2; addr_select++) {
 		INT32 rem_addr;
 		switch (LPCTL(slot)) {
-		case 0 : //no loop
+		case 0 : /* no loop */
 			if (*addr[addr_select] >= LSA(slot) && *addr[addr_select] >= chanlea) {
 				StopSlot(chip, slot, 0);
 			}
 			break;
-		case 1 : //normal loop
+		case 1 : /* normal loop */
 			if (*addr[addr_select] >= chanlea) {
 				slot->lpend = 1;
 				rem_addr = *slot_addr[addr_select] - (chanlea << SHIFT);
 				*slot_addr[addr_select] = (LSA(slot) << SHIFT) + rem_addr;
 
 				if (PCMS(slot) >= 2 && addr_select == 0) {
-					// restore the state @ LSA - the sampler will naturally walk to (LSA + remainder)
+					/* restore the state @ LSA - the sampler will naturally walk to (LSA + remainder) */
 					slot->adbase = chip->AICARAM + ((SA(slot) + LSA(slot) / 2) & chip->RAM_MASK);
 					slot->curstep = LSA(slot);
 					if (PCMS(slot) == 2) {
@@ -1222,7 +1230,7 @@ static INT32 UpdateSlot(struct aica_state* chip, struct AICA_SLOT* slot)
 						slot->cur_quant = slot->cur_lpquant;
 					}
 
-//                  printf("Looping: slot_addr %x LSA %x LEA %x step %x base %x\n", *slot_addr[addr_select]>>SHIFT, LSA(slot), LEA(slot), slot->curstep, slot->adbase);
+/* printf("Looping: slot_addr %x LSA %x LEA %x step %x base %x\n", *slot_addr[addr_select]>>SHIFT, LSA(slot), LEA(slot), slot->curstep, slot->adbase); */
 				}
 			}
 			break;
@@ -1255,7 +1263,7 @@ static void DoMasterSamples(struct aica_state* chip, int nsamples)
 
 		smpl = smpr = 0;
 
-		// mix slots' direct output
+		/* mix slots' direct output */
 		for (sl = 0; sl < 64; ++sl) {
 			struct AICA_SLOT* slot = chip->Slots + sl;
 			chip->RBUFDST = chip->RINGBUF + chip->BUFPTR;
@@ -1277,10 +1285,10 @@ static void DoMasterSamples(struct aica_state* chip, int nsamples)
 			chip->BUFPTR &= 63;
 		}
 
-		// process the DSP
+		/* process the DSP */
 		aica_dsp_step(&chip->DSP);
 
-		// mix DSP output
+		/* mix DSP output */
 		for (i = 0; i < 16; ++i) {
 			if (EFSDL(i)) {
 				unsigned int Enc = ((EFPAN(i)) << 0x8) | ((EFSDL(i)) << 0xd);
@@ -1294,14 +1302,16 @@ static void DoMasterSamples(struct aica_state* chip, int nsamples)
 	}
 }
 
-/* TODO: this needs to be timer-ized */
+/**
+ * TODO: this needs to be timer-ized
+ */
 static void aica_exec_dma(struct aica_state* chip)
 {
 	static UINT16 tmp_dma[4];
 	int i;
 
 	/* Copy the dma values in a temp storage for resuming later */
-	/* (DMA *can't* overwrite its parameters).                  */
+	/* (DMA *can't* overwrite its parameters). */
 	if (!(chip->dma.ddir)) {
 		for (i = 0; i < 4; i++)
 			tmp_dma[i] = chip->udata.data[(0x80 + (i * 4)) / 2];
@@ -1344,7 +1354,7 @@ static void aica_exec_dma(struct aica_state* chip)
 		}
 	}
 
-	/*Resume the values*/
+	/* Resume the values */
 	if (!(chip->dma.ddir)) {
 		for (i = 0; i < 4; i++)
 			chip->udata.data[(0x80 + (i * 4)) / 2] = tmp_dma[i];
@@ -1367,8 +1377,8 @@ static void AICALFO_Init(struct aica_state* chip)
 	int i, s;
 	for (i = 0; i < 256; ++i) {
 		int a, p;
-//      float TL;
-		//Saw
+/* float TL; */
+		/* Saw */
 		a = 255 - i;
 		if (i < 128)
 			p = i;
@@ -1377,7 +1387,7 @@ static void AICALFO_Init(struct aica_state* chip)
 		chip->ALFO_SAW[i] = a;
 		chip->PLFO_SAW[i] = p;
 
-		//Square
+		/* Square */
 		if (i < 128) {
 			a = 255;
 			p = 127;
@@ -1388,7 +1398,7 @@ static void AICALFO_Init(struct aica_state* chip)
 		chip->ALFO_SQR[i] = a;
 		chip->PLFO_SQR[i] = p;
 
-		//Tri
+		/* Tri */
 		if (i < 128)
 			a = 255 - (i * 2);
 		else
@@ -1404,8 +1414,10 @@ static void AICALFO_Init(struct aica_state* chip)
 		chip->ALFO_TRI[i] = a;
 		chip->PLFO_TRI[i] = p;
 
-		//noise
-		//a=lfo_noise[i];
+		/*
+		 * noise
+		 * a=lfo_noise[i];
+		 */
 		a = mame_rand() & 0xff;
 		p = 128 - a;
 		chip->ALFO_NOI[i] = a;

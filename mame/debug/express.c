@@ -798,9 +798,9 @@ static EXPRERR normalize_operator(parsed_expression* expr, int tokindex)
 	case TVL_ADD :
 	case TVL_SUBTRACT :
 		/*
-			 * Assume we're unary if we are the first token, or if the previous token is not
-			 *  a symbol, a number, or a right parenthesis
-			 */
+		 * * Assume we're unary if we are the first token, or if the previous token is not
+		 * *  a symbol, a number, or a right parenthesis
+		 */
 		if (prevtoken == NULL ||
 			(prevtoken->type != TOK_SYMBOL && prevtoken->type != TOK_NUMBER &&
 			(prevtoken->type != TOK_OPERATOR || prevtoken->value.i != TVL_RPAREN))) {

@@ -94,7 +94,9 @@ WRITE8_HANDLER(nes_low_mapper_w)
 	}
 }
 
-/* Handle mapper reads from $4100-$5fff */
+/**
+ * Handle mapper reads from $4100-$5fff
+ */
 READ8_HANDLER(nes_low_mapper_r)
 {
 	if (mmc_read_low)
@@ -1900,9 +1902,9 @@ WRITE8_HANDLER(fds_w)
 		break;
 	case 0x03 : /* $4023 */
 		/*
-			 * d0 = sound io (1 = enable)
-			 * d1 = disk io (1 = enable)
-			 */
+		 * * d0 = sound io (1 = enable)
+		 * * d1 = disk io (1 = enable)
+		 */
 		break;
 	case 0x04 : /* $4024 */
 		/* write data out to disk */

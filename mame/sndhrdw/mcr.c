@@ -416,12 +416,11 @@ MACHINE_DRIVER_START(mcr_ssio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.33)
 MACHINE_DRIVER_END
 
-/*
+/**
  * Chip Squeak Deluxe communications
  *
  * MC68000, 1 PIA, 10-bit DAC
  */
-
 static WRITE8_HANDLER(csdeluxe_porta_w)
 {
 	dacval = (dacval & ~0x3fc) | (data << 2);
@@ -522,12 +521,11 @@ MACHINE_DRIVER_START(chip_squeak_deluxe_stereo)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-/*
+/**
  * MCR Sounds Good communications
  *
  * MC68000, 1 PIA, 10-bit DAC
  */
-
 static WRITE8_HANDLER(soundsgood_porta_w)
 {
 	dacval = (dacval & ~0x3fc) | (data << 2);
@@ -605,12 +603,11 @@ MACHINE_DRIVER_START(sounds_good)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-/*
+/**
  * MCR Turbo Chip Squeak communications
  *
  * MC6809, 1 PIA, 10-bit DAC
  */
-
 static WRITE8_HANDLER(turbocs_porta_w)
 {
 	dacval = (dacval & ~0x3fc) | (data << 2);
@@ -690,12 +687,11 @@ MACHINE_DRIVER_START(turbo_chip_squeak_plus_sounds_good)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
 MACHINE_DRIVER_END
 
-/*
+/**
  * MCR Squawk n Talk communications
  *
  * MC6802, 2 PIAs, TMS5220, AY8912 (not used), 8-bit DAC (not used)
  */
-
 static WRITE8_HANDLER(squawkntalk_porta1_w)
 {
 	logerror("Write to AY-8912 = %02X\n", data);

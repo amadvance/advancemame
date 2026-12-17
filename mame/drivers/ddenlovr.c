@@ -712,10 +712,10 @@ static void blitter_w(int blitter, offs_t offset, UINT8 data, int irq_vector)
 				break;
 
 			/*
-				 * These two are issued one after the other (43 then 8c)
-				 * 8c is issued immediately after 43 has finished, without
-				 * changing any argument
-				 */
+			 * * These two are issued one after the other (43 then 8c)
+			 * * 8c is issued immediately after 43 has finished, without
+			 * * changing any argument
+			 */
 			case 0x43 :      break;
 			case 0x8c :      blit_rect_yh();
 				break;
@@ -872,10 +872,10 @@ static void blitter_w_funkyfig(int blitter, offs_t offset, UINT8 data, int irq_v
 				break;
 
 			/*
-				 * These two are issued one after the other (43 then 8c)
-				 * 8c is issued immediately after 43 has finished, without
-				 * changing any argument
-				 */
+			 * * These two are issued one after the other (43 then 8c)
+			 * * 8c is issued immediately after 43 has finished, without
+			 * * changing any argument
+			 */
 			case 0x43 :      break;
 			case 0x8c :      blit_rect_yh();
 				break;
@@ -943,10 +943,10 @@ static WRITE8_HANDLER(hanakanz_blitter_data_w)
 
 	case 0x18 :
 		/*
-			 * related to pen, can be 0 or 1 for 0x10 blitter command
-			 * 0 = only bits 7-4 of dynax_blit_pen contain data
-			 * 1 = bits 3-0 contain data as well
-			 */
+		 * * related to pen, can be 0 or 1 for 0x10 blitter command
+		 * * 0 = only bits 7-4 of dynax_blit_pen contain data
+		 * * 1 = bits 3-0 contain data as well
+		 */
 		dynax_blit_pen_mode = data;
 		break;
 
@@ -1071,10 +1071,10 @@ static WRITE8_HANDLER(hanakanz_blitter_data_w)
 			break;
 
 		/*
-				 * These two are issued one after the other (43 then 8c)
-				 * 8c is issued immediately after 43 has finished, without
-				 * changing any argument
-				 */
+		 * * These two are issued one after the other (43 then 8c)
+		 * * 8c is issued immediately after 43 has finished, without
+		 * * changing any argument
+		 */
 		case 0x43 :      break;
 		case 0x8c :      blit_rect_yh();
 			break;
@@ -1891,13 +1891,12 @@ static ADDRESS_MAP_START(rongrong_writeport, ADDRESS_SPACE_IO, 8)     ADDRESS_MA
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(dynax_select2_w)
 	AM_RANGE(0xc2, 0xc2) AM_WRITE(MWA8_NOP) /* enables palette RAM at f000, and protection device at f705/f706/f601 */
 ADDRESS_MAP_END
-/*
+/**
  * 1e input select,1c input read
  *     3e=dsw1 3d=dsw2
  * a0 input select,a2 input read (protection?)
  *     0=? 1=? 2=coins(from a3)
  */
-
 static READ8_HANDLER(magic_r)
 {
 	return 0x01;

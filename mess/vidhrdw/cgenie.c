@@ -183,7 +183,9 @@ WRITE8_HANDLER(cgenie_index_w)
 	crt.idx = data & 15;
 }
 
-/* Read from an indexed register of the 6845 CRTC */
+/**
+ * Read from an indexed register of the 6845 CRTC
+ */
 READ8_HANDLER(cgenie_register_r)
 {
 	return cgenie_get_register(crt.idx);
@@ -231,7 +233,9 @@ int cgenie_get_register(int indx)
 	return 0;
 }
 
-/* Read the index register of the 6845 CRTC */
+/**
+ * Read the index register of the 6845 CRTC
+ */
 READ8_HANDLER(cgenie_index_r)
 {
 	return crt.idx;

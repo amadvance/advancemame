@@ -1,12 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/*****************************************************************************
- *
- *   sh4comn.c
- *
- *   SH-4 non-specific components
- *
- *****************************************************************************/
+/*
+ * SH-4 non-specific components
+ */
 
 /* Included by sh4.c. */
 
@@ -133,18 +129,19 @@ static const int exception_codes[] =
 };
 
 /* SH3 INTEVT2 uses a different table - values of -1 aren't filled in yet, some may not exist on the sh3. */
-/* The above table should differ too, some things depend on the interrupt level rather than beign fixed values */
-
+/**
+ * The above table should differ too, some things depend on the interrupt level rather than beign fixed values
+ */
 static void sh4_change_register_bank(int to)
 {
 	int s;
 
-	if (to) { // 0 -> 1
+	if (to) { /* 0 -> 1 */
 		for (s = 0; s < 8; s++) {
 			sh4.rbnk[0][s] = sh4.r[s];
 			sh4.r[s] = sh4.rbnk[1][s];
 		}
-	} else { // 1 -> 0
+	} else { /* 1 -> 0 */
 		for (s = 0; s < 8; s++) {
 			sh4.rbnk[1][s] = sh4.r[s];
 			sh4.r[s] = sh4.rbnk[0][s];
@@ -188,7 +185,7 @@ static void sh4_syncronize_register_bank(int to)
 	}
 }
 
-static void sh4_default_exception_priorities() // setup default priorities for exceptions
+static void sh4_default_exception_priorities() /* setup default priorities for exceptions */
 {
 	int a;
 
@@ -204,7 +201,7 @@ static void sh4_default_exception_priorities() // setup default priorities for e
 		sh4.exception_priority[a] = INTPRI(0, a);
 }
 
-static void sh4_exception_recompute() // checks if there is any interrupt with high enough priority
+static void sh4_exception_recompute() /* checks if there is any interrupt with high enough priority */
 {
 	int a, z;
 
@@ -215,28 +212,28 @@ static void sh4_exception_recompute() // checks if there is any interrupt with h
 	for (a = 0; a <= SH4_INTC_ROVI; a++) {
 		if (sh4.exception_requesting[a]) {
 			int pri = (((int)sh4.exception_priority[a] >> 8) & 255);
-			//logerror("pri is %02x z is %02x\n",pri,z);
+			/* logerror("pri is %02x z is %02x\n",pri,z); */
 			if (pri > z) {
-				//logerror("will test\n");
-				sh4.test_irq = 1; // will check for exception at end of instructions
+				/* logerror("will test\n"); */
+				sh4.test_irq = 1; /* will check for exception at end of instructions */
 				break;
 			}
 		}
 	}
 }
 
-static void sh4_exception_request(int exception) // start requesting an exception
+static void sh4_exception_request(int exception) /* start requesting an exception */
 {
-	//logerror("sh4_exception_request a\n");
+	/* logerror("sh4_exception_request a\n"); */
 	if (!sh4.exception_requesting[exception]) {
-		//logerror("sh4_exception_request b\n");
+		/* logerror("sh4_exception_request b\n"); */
 		sh4.exception_requesting[exception] = 1;
 		sh4.pending_irq++;
 		sh4_exception_recompute();
 	}
 }
 
-static void sh4_exception_unrequest(int exception) // stop requesting an exception
+static void sh4_exception_unrequest(int exception) /* stop requesting an exception */
 {
 	if (sh4.exception_requesting[exception]) {
 		sh4.exception_requesting[exception] = 0;
@@ -254,12 +251,12 @@ static void sh4_exception_checkunrequest(int exception)
 		sh4_exception_unrequest(exception);
 }
 
-static void sh4_exception(const char* message, int exception) // handle exception
+static void sh4_exception(const char* message, int exception) /* handle exception */
 {
 	UINT32 vector;
 
 	if (exception < SH4_INTC_NMI)
-		return; // Not yet supported
+		return; /* Not yet supported */
 	if (exception == SH4_INTC_NMI) {
 		if ((sh4.sr & BL) && (!(sh4.m[ICR] & 0x200)))
 			return;
@@ -271,8 +268,10 @@ static void sh4_exception(const char* message, int exception) // handle exceptio
 		sh4.irq_callback(INPUT_LINE_NMI);
 		LOG(("SH-4 '%s' nmi exception after [%s]\n", "SH4", message));
 	} else {
-		//      if ((sh4.m[ICR] & 0x4000) && (sh4.nmi_line_state == ASSERT_LINE))
-		//          return;
+		/*
+		 * if ((sh4.m[ICR] & 0x4000) && (sh4.nmi_line_state == ASSERT_LINE))
+		 *     return;
+		 */
 		if (sh4.sr & BL)
 			return;
 		if (((sh4.exception_priority[exception] >> 8) & 255) <= ((sh4.sr >> 4) & 15))
@@ -308,10 +307,12 @@ static void sh4_exception(const char* message, int exception) // handle exceptio
 	}
 }
 
-/* The refresh counter only sets flags at its compare matches, it raises no
-   interrupt. Its state is brought up to date when the software reads or
-   changes it: a timer at each match cut the timeslices of all the CPUs
-   about 66000 times a second, and the sound CPU ran in tiny slices. */
+/**
+ * The refresh counter only sets flags at its compare matches, it raises no
+ * interrupt. Its state is brought up to date when the software reads or
+ * changes it: a timer at each match cut the timeslices of all the CPUs
+ * about 66000 times a second, and the sound CPU ran in tiny slices.
+ */
 static void sh4_refresh_sync(void)
 {
 	double period;
@@ -437,11 +438,11 @@ static void sh4_rtc_timer_callback(int param)
 	if (sh4.m[R64CNT] == 64) {
 		sh4.m[RCR1] |= 0x80;
 		increment_rtc_time(0);
-		//sh4_exception_request(SH4_INTC_NMI); // TEST
+		/* sh4_exception_request(SH4_INTC_NMI); // TEST */
 	}
 }
 
-static void sh4_dmac_nmi() // manage dma when nmi gets asserted
+static void sh4_dmac_nmi() /* manage dma when nmi gets asserted */
 {
 	int s;
 
@@ -460,8 +461,8 @@ static void sh4_handler_ipra_w(UINT32 data, UINT32 mem_mask)
 	COMBINE_DATA(&sh4.SH4_IPRA);
 	/* 15 - 12 TMU0 */
 	/* 11 -  8 TMU1 */
-	/*  7 -  4 TMU2 */
-	/*  3 -  0 RTC  */
+	/* 7 -  4 TMU2 */
+	/* 3 -  0 RTC */
 	sh4.exception_priority[SH4_INTC_ATI] = INTPRI(sh4.SH4_IPRA & 0x000f, SH4_INTC_ATI);
 	sh4.exception_priority[SH4_INTC_PRI] = INTPRI(sh4.SH4_IPRA & 0x000f, SH4_INTC_PRI);
 	sh4.exception_priority[SH4_INTC_CUI] = INTPRI(sh4.SH4_IPRA & 0x000f, SH4_INTC_CUI);
@@ -490,7 +491,7 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 	COMBINE_DATA(sh4.m + offset);
 	data = sh4.m[offset];
 
-//  printf("sh4_internal_w:  Write %08x (%x), %08x @ %08x\n", 0xfe000000+((offset & 0x3fc0) << 11)+((offset & 0x3f) << 2), offset, data, mem_mask);
+/* printf("sh4_internal_w:  Write %08x (%x), %08x @ %08x\n", 0xfe000000+((offset & 0x3fc0) << 11)+((offset & 0x3f) << 2), offset, data, mem_mask); */
 
 	switch (offset) {
 	case CCR :
@@ -498,13 +499,13 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 			sh4_jit_invalidate_all();
 		break;
 
-	case MMUCR : // MMU Control
+	case MMUCR : /* MMU Control */
 		if (data & MMUCR_AT) {
 			if (!(old & MMUCR_AT))
 				logerror("SH4: MMU enabled with store queue address translation\n");
 			sh4.sh4_mmu_enabled = 1;
 
-			// should be a different bit!
+			/* should be a different bit! */
 			{
 				int i;
 				for (i = 0; i < 64; i++) {
@@ -519,7 +520,7 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 
 		break;
 
-	// Memory refresh
+	/* Memory refresh */
 	case RTCSR :
 		sh4.m[RTCSR] &= 255;
 		sh4.refresh_anchor = timer_get_time();
@@ -539,9 +540,9 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 		sh4.m[RFCR] &= 1023;
 		break;
 
-	// RTC
+	/* RTC */
 	case RCR1 :
-		if ((sh4.m[RCR1] & 8) && (~old & 8)) // 0 -> 1
+		if ((sh4.m[RCR1] & 8) && (~old & 8)) /* 0 -> 1 */
 			sh4.m[RCR1] ^= 1;
 		break;
 
@@ -556,16 +557,14 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 				increment_rtc_time(1);
 			sh4.m[RSECCNT] = 0;
 		}
-		if ((sh4.m[RCR2] & 8) && (~old & 8)) { // 0 -> 1
+		if ((sh4.m[RCR2] & 8) && (~old & 8)) { /* 0 -> 1 */
 			sh4_adjust_timer(sh4.rtc_timer, TIME_IN_HZ(128), 0);
-		} else if (~(sh4.m[RCR2]) & 8) { // 0
+		} else if (~(sh4.m[RCR2]) & 8) { /* 0 */
 			sh4_adjust_timer(sh4.rtc_timer, TIME_NEVER, 0);
 		}
 		break;
 
-	/*********************************************************************************************************************
-	        TMU (Timer Unit)
-	*********************************************************************************************************************/
+	/* TMU (Timer Unit) */
 	case SH4_TSTR_ADDR : sh4_handle_tstr_addr_w(data, mem_mask); break;
 	case SH4_TCR0_ADDR : sh4_handle_tcr0_addr_w(data, mem_mask); break;
 	case SH4_TCR1_ADDR : sh4_handle_tcr1_addr_w(data, mem_mask); break;
@@ -576,11 +575,9 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 	case SH4_TCNT1_ADDR : sh4_handle_tcnt1_addr_w(data, mem_mask); break;
 	case SH4_TCOR2_ADDR : sh4_handle_tcor2_addr_w(data, mem_mask); break;
 	case SH4_TCNT2_ADDR : sh4_handle_tcnt2_addr_w(data, mem_mask); break;
-	case SH4_TOCR_ADDR : sh4_handle_tocr_addr_w(data, mem_mask); break; // not supported
-	case SH4_TCPR2_ADDR : sh4_handle_tcpr2_addr_w(data, mem_mask); break; // not supported
-	/*********************************************************************************************************************
-	        INTC (Interrupt Controller)
-	*********************************************************************************************************************/
+	case SH4_TOCR_ADDR : sh4_handle_tocr_addr_w(data, mem_mask); break; /* not supported */
+	case SH4_TCPR2_ADDR : sh4_handle_tcpr2_addr_w(data, mem_mask); break; /* not supported */
+	/* INTC (Interrupt Controller) */
 	case ICR :
 		sh4.m[ICR] = (sh4.m[ICR] & 0x7fff) | (old & 0x8000);
 		break;
@@ -609,9 +606,7 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 		sh4.exception_priority[SH4_INTC_GPOI] = INTPRI((sh4.m[IPRC] & 0xf000) >> 12, SH4_INTC_GPOI);
 		sh4_exception_recompute();
 		break;
-	/*********************************************************************************************************************
-	        DMAC (DMA Controller)
-	*********************************************************************************************************************/
+	/* DMAC (DMA Controller) */
 	case SH4_SAR0_ADDR : sh4_handle_sar0_addr_w(data, mem_mask); break;
 	case SH4_SAR1_ADDR : sh4_handle_sar1_addr_w(data, mem_mask); break;
 	case SH4_SAR2_ADDR : sh4_handle_sar2_addr_w(data, mem_mask); break;
@@ -629,15 +624,11 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 	case SH4_CHCR2_ADDR : sh4_handle_chcr2_addr_w(data, mem_mask); break;
 	case SH4_CHCR3_ADDR : sh4_handle_chcr3_addr_w(data, mem_mask); break;
 	case SH4_DMAOR_ADDR : sh4_handle_dmaor_addr_w(data, mem_mask); break;
-	/*********************************************************************************************************************
-	        Store Queues
-	*********************************************************************************************************************/
+	/* Store Queues */
 	case QACR0 :
 	case QACR1 :
 		break;
-	/*********************************************************************************************************************
-	        I/O
-	*********************************************************************************************************************/
+	/* I/O */
 	case PCTRA :
 		sh4.ioport16_pullup = 0;
 		sh4.ioport16_direction = 0;
@@ -693,31 +684,27 @@ static UINT32 sh4_internal_r(offs_t offset, UINT32 mem_mask)
 	UINT32 addr = (offset << 2) + 0xfe000000;
 	offset = ((addr & 0xfc) >> 2) | ((addr & 0x1fe0000) >> 11);
 
-//  printf("sh4_internal_r:  Read %08x (%x) @ %08x\n", 0xfe000000+((offset & 0x3fc0) << 11)+((offset & 0x3f) << 2), offset, mem_mask);
+/* printf("sh4_internal_r:  Read %08x (%x) @ %08x\n", 0xfe000000+((offset & 0x3fc0) << 11)+((offset & 0x3f) << 2), offset, mem_mask); */
 
 	switch (offset) {
 	case VERSION :
-		return PVR_SH7091; // 0x040205c1, this is what a real SH7091 in a Dreamcast returns - the later Naomi BIOSes check and care!
+		return PVR_SH7091; /* 0x040205c1, this is what a real SH7091 in a Dreamcast returns - the later Naomi BIOSes check and care! */
 	case PRR :
 		return 0;
 	case IPRD :
-		return 0x00000000; // SH7750 ignores writes here and always returns zero
+		return 0x00000000; /* SH7750 ignores writes here and always returns zero */
 	case RTCSR :
 	case RTCNT :
 	case RFCR :
 		sh4_refresh_sync();
 		return sh4.m[offset];
 
-	/*********************************************************************************************************************
-	        INTC (Interrupt Controller)
-	*********************************************************************************************************************/
+	/* INTC (Interrupt Controller) */
 
 	case IPRA :
 		return sh4.SH4_IPRA;
 
-	/*********************************************************************************************************************
-	        TMU (Timer Unit)
-	*********************************************************************************************************************/
+	/* TMU (Timer Unit) */
 	case SH4_TSTR_ADDR :  return sh4_handle_tstr_addr_r(mem_mask);
 	case SH4_TCR0_ADDR :  return sh4_handle_tcr0_addr_r(mem_mask);
 	case SH4_TCR1_ADDR :  return sh4_handle_tcr1_addr_r(mem_mask);
@@ -728,11 +715,9 @@ static UINT32 sh4_internal_r(offs_t offset, UINT32 mem_mask)
 	case SH4_TCOR0_ADDR : return sh4_handle_tcor0_addr_r(mem_mask);
 	case SH4_TCOR1_ADDR : return sh4_handle_tcor1_addr_r(mem_mask);
 	case SH4_TCOR2_ADDR : return sh4_handle_tcor2_addr_r(mem_mask);
-	case SH4_TOCR_ADDR :  return sh4_handle_tocr_addr_r(mem_mask); // not supported
-	case SH4_TCPR2_ADDR : return sh4_handle_tcpr2_addr_r(mem_mask); // not supported
-	/*********************************************************************************************************************
-	        DMAC (DMA Controller)
-	*********************************************************************************************************************/
+	case SH4_TOCR_ADDR :  return sh4_handle_tocr_addr_r(mem_mask); /* not supported */
+	case SH4_TCPR2_ADDR : return sh4_handle_tcpr2_addr_r(mem_mask); /* not supported */
+	/* DMAC (DMA Controller) */
 	case SH4_SAR0_ADDR : return sh4_handle_sar0_addr_r(mem_mask);
 	case SH4_SAR1_ADDR : return sh4_handle_sar1_addr_r(mem_mask);
 	case SH4_SAR2_ADDR : return sh4_handle_sar2_addr_r(mem_mask);
@@ -750,9 +735,7 @@ static UINT32 sh4_internal_r(offs_t offset, UINT32 mem_mask)
 	case SH4_CHCR2_ADDR : return sh4_handle_chcr2_addr_r(mem_mask);
 	case SH4_CHCR3_ADDR : return sh4_handle_chcr3_addr_r(mem_mask);
 	case SH4_DMAOR_ADDR : return sh4_handle_dmaor_addr_r(mem_mask);
-	/*********************************************************************************************************************
-	        I/O Ports
-	*********************************************************************************************************************/
+	/* I/O Ports */
 
 	case PDTRA :
 		if (sh4.m[BCR2] & 1)
@@ -782,7 +765,7 @@ static void sh4_set_irln(int value)
 	execute_set_input(SH4_IRLn, CLEAR_LINE);
 }
 
-static void execute_set_input(int irqline, int state) // set state of external interrupt line
+static void execute_set_input(int irqline, int state) /* set state of external interrupt line */
 {
 	int s;
 
@@ -790,13 +773,13 @@ static void execute_set_input(int irqline, int state) // set state of external i
 		if (sh4.nmi_line_state == state)
 			return;
 		if (sh4.m[ICR] & 0x100) {
-			if ((state == CLEAR_LINE) && (sh4.nmi_line_state == ASSERT_LINE)) { // rising
+			if ((state == CLEAR_LINE) && (sh4.nmi_line_state == ASSERT_LINE)) { /* rising */
 				LOG(("SH-4 '%s' assert nmi\n", "SH4"));
 				sh4_exception_request(SH4_INTC_NMI);
 				sh4_dmac_nmi();
 			}
 		} else {
-			if ((state == ASSERT_LINE) && (sh4.nmi_line_state == CLEAR_LINE)) { // falling
+			if ((state == ASSERT_LINE) && (sh4.nmi_line_state == CLEAR_LINE)) { /* falling */
 				LOG(("SH-4 '%s' assert nmi\n", "SH4"));
 				sh4_exception_request(SH4_INTC_NMI);
 				sh4_dmac_nmi();
@@ -808,7 +791,7 @@ static void execute_set_input(int irqline, int state) // set state of external i
 			sh4.m[ICR] |= 0x8000;
 		sh4.nmi_line_state = state;
 	} else {
-		if (sh4.m[ICR] & 0x80) { // four independent external interrupt sources
+		if (sh4.m[ICR] & 0x80) { /* four independent external interrupt sources */
 			if (irqline > SH4_IRL3)
 				return;
 			if (sh4.irq_line_state[irqline] == state)
@@ -822,7 +805,7 @@ static void execute_set_input(int irqline, int state) // set state of external i
 				LOG(("SH-4 '%s' assert external irq IRL%d\n", "SH4", irqline));
 				sh4_exception_request(SH4_INTC_IRL0 + irqline - SH4_IRL0);
 			}
-		} else { // level-encoded interrupt
+		} else { /* level-encoded interrupt */
 			if (irqline != SH4_IRLn)
 				return;
 			if ((sh4.irln > 15) || (sh4.irln < 0))

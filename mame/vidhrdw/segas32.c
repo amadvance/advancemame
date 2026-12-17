@@ -473,68 +473,68 @@ READ16_HANDLER(system32_sprite_control_r)
 	switch (offset) {
 	case 0 :
 		/*
-			 * D1 : Seems to be '1' only during an erase in progress, this
-			 *      occurs very briefly though.
-			 * D0 : Selected frame buffer (0= A, 1= B)
-			 */
+		 * * D1 : Seems to be '1' only during an erase in progress, this
+		 * *      occurs very briefly though.
+		 * * D0 : Selected frame buffer (0= A, 1= B)
+		 */
 		return 0xfffc | (layer_data[MIXER_LAYER_SPRITES].bitmap < layer_data[MIXER_LAYER_SPRITES_2].bitmap);
 
 	case 1 :
 		/*
-			 * D1 : ?
-			 * D0 : ?
-			 *
-			 * Values seem to be:
-			 *
-			 * 0 = Unknown (relates to *approaching* out of time condition)
-			 * 1 = Normal status
-			 * 2 = Overdraw (rendering time is over but end-of-list command not read yet)
-			 * 3 = Never occurs
-			 *
-			 * Condition 2 can occur during rendering or list processing.
-			 */
+		 * * D1 : ?
+		 * * D0 : ?
+		 *
+		 * * Values seem to be:
+		 *
+		 * * 0 = Unknown (relates to *approaching* out of time condition)
+		 * * 1 = Normal status
+		 * * 2 = Overdraw (rendering time is over but end-of-list command not read yet)
+		 * * 3 = Never occurs
+		 *
+		 * * Condition 2 can occur during rendering or list processing.
+		 */
 		return 0xfffc | 1;
 
 	case 2 :
 		/*
-			 * D1 : 1= Vertical flip, 0= Normal orientation
-			 * D0 : 1= Horizontal flip, 0= Normal orientation
-			 */
+		 * * D1 : 1= Vertical flip, 0= Normal orientation
+		 * * D0 : 1= Horizontal flip, 0= Normal orientation
+		 */
 		return 0xfffc | sprite_control_latched[2];
 
 	case 3 :
 		/*
-			 * D1 : 1= Manual mode, 0= Automatic mode
-			 * D0 : 1= 30 Hz update, 0= 60 Hz update (automatic mode only)
-			 */
+		 * * D1 : 1= Manual mode, 0= Automatic mode
+		 * * D0 : 1= 30 Hz update, 0= 60 Hz update (automatic mode only)
+		 */
 		return 0xfffc | sprite_control_latched[3];
 
 	case 4 :
 		/*
-			 * D1 : ?
-			 * D0 : ?
-			 */
+		 * * D1 : ?
+		 * * D0 : ?
+		 */
 		return 0xfffc | sprite_control_latched[4];
 
 	case 5 :
 		/*
-			 * D1 : ?
-			 * D0 : ?
-			 */
+		 * * D1 : ?
+		 * * D0 : ?
+		 */
 		return 0xfffc | sprite_control_latched[5];
 
 	case 6 :
 		/*
-			 * D0 : 1= 416 pixels
-			 *      0= 320 pixels
-			 */
+		 * * D0 : 1= 416 pixels
+		 * *      0= 320 pixels
+		 */
 		return 0xfffc | (sprite_control_latched[6] & 1);
 
 	case 7 :
 		/*
-			 * D1 : ?
-			 * D0 : ?
-			 */
+		 * * D1 : ?
+		 * * D0 : ?
+		 */
 		return 0xfffc;
 	}
 	return 0xffff;

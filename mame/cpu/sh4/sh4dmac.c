@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/* SHA3/4 DMA Controller */
+/*
+ * SHA3/4 DMA Controller
+ */
 
 /* Included by sh4.c. */
 
@@ -61,10 +63,10 @@ static int sh4_dma_transfer(int channel, int timermode, UINT32 chcr, UINT32* sar
 
 	LOG(("SH4: DMA %d start %x, %x, %x, %04x, %d, %d, %d\n", channel, src, dst, count, chcr, incs, incd, size));
 
-	if (timermode == 1) { // timer actvated after a time based on the number of words to transfer
+	if (timermode == 1) { /* timer actvated after a time based on the number of words to transfer */
 		sh4.dma_timer_active[channel] = 1;
 		sh4_adjust_timer(sh4.dma_timer[channel], TIME_IN_CYCLES(2 * count + 1, sh4.cpunum), channel);
-	} else if (timermode == 2) { // timer activated immediately
+	} else if (timermode == 2) { /* timer activated immediately */
 		sh4.dma_timer_active[channel] = 1;
 		sh4_adjust_timer(sh4.dma_timer[channel], TIME_NOW, channel);
 	}
@@ -73,7 +75,7 @@ static int sh4_dma_transfer(int channel, int timermode, UINT32 chcr, UINT32* sar
 	dst &= AM;
 
 	switch (size) {
-	case 1 : // 8 bit
+	case 1 : /* 8 bit */
 		for (; count > 0; count--) {
 			if (incs == 2)
 				src--;
@@ -86,7 +88,7 @@ static int sh4_dma_transfer(int channel, int timermode, UINT32 chcr, UINT32* sar
 				dst++;
 		}
 		break;
-	case 2 : // 16 bit
+	case 2 : /* 16 bit */
 		src &= ~1;
 		dst &= ~1;
 		for (; count > 0; count--) {
@@ -101,7 +103,7 @@ static int sh4_dma_transfer(int channel, int timermode, UINT32 chcr, UINT32* sar
 				dst += 2;
 		}
 		break;
-	case 8 : // 64 bit
+	case 8 : /* 64 bit */
 		src &= ~7;
 		dst &= ~7;
 		for (; count > 0; count--) {
@@ -117,7 +119,7 @@ static int sh4_dma_transfer(int channel, int timermode, UINT32 chcr, UINT32* sar
 
 		}
 		break;
-	case 4 : // 32 bit
+	case 4 : /* 32 bit */
 		src &= ~3;
 		dst &= ~3;
 		for (; count > 0; count--) {
@@ -185,7 +187,7 @@ static int sh4_dma_transfer_device(int channel, UINT32 chcr, UINT32* sar, UINT32
 	src &= AM;
 	dst &= AM;
 
-	// remember parameters
+	/* remember parameters */
 	sh4.dma_source[channel] = src;
 	sh4.dma_destination[channel] = dst;
 	sh4.dma_count[channel] = count;
@@ -194,7 +196,7 @@ static int sh4_dma_transfer_device(int channel, UINT32 chcr, UINT32* sar, UINT32
 	sh4.dma_destination_increment[channel] = incd;
 	sh4.dma_mode[channel] = mod;
 
-	// inform device its ready to transfer
+	/* inform device its ready to transfer */
 	io_write_dword_64le(SH4_IOPORT_DMA, channel | (mod << 16));
 	return 1;
 }
@@ -238,7 +240,7 @@ static void sh4_dmac_check(int channel)
 			if (((chcr & CHCR_RS) >> 8) > 3)
 				sh4_dma_transfer(channel, 1, chcr, &sar, &dar, &dmatcr);
 			else if ((sh4.SH4_DMAOR & DMAOR_DDT) == 0)
-				sh4_dma_transfer_device(channel, chcr, &sar, &dar, &dmatcr); // tell device we are ready to transfer
+				sh4_dma_transfer_device(channel, chcr, &sar, &dar, &dmatcr); /* tell device we are ready to transfer */
 		}
 	} else {
 		if (sh4.dma_timer_active[channel]) {
@@ -249,7 +251,9 @@ static void sh4_dmac_check(int channel)
 	}
 }
 
-// called by drivers to transfer data in a cpu<->device dma. 'device' must be a SH4 cpu
+/**
+ * Called by drivers to transfer data in a cpu<->device dma. 'device' must be a SH4 cpu
+ */
 static int sh4_do_dma_data(struct sh4_device_dma* s)
 {
 	UINT32 pos, len, siz;
@@ -260,7 +264,7 @@ static int sh4_do_dma_data(struct sh4_device_dma* s)
 		return 0;
 
 	if (sh4.dma_mode[channel] == 2) {
-		// device receives data
+		/* device receives data */
 		len = sh4.dma_count[channel];
 		if (s->length < len)
 			len = s->length;
@@ -308,13 +312,13 @@ static int sh4_do_dma_data(struct sh4_device_dma* s)
 			}
 			sh4.dma_count[channel]--;
 		}
-		if (sh4.dma_count[channel] == 0) { // all data transferred ?
+		if (sh4.dma_count[channel] == 0) { /* all data transferred ? */
 			sh4_adjust_timer(sh4.dma_timer[channel], TIME_NOW, channel);
 			return 2;
 		}
 		return 1;
 	} else if (sh4.dma_mode[channel] == 3) {
-		// device sends data
+		/* device sends data */
 		len = sh4.dma_count[channel];
 		if (s->length < len)
 			len = s->length;
@@ -363,7 +367,7 @@ static int sh4_do_dma_data(struct sh4_device_dma* s)
 			sh4.dma_count[channel]--;
 		}
 
-		if (sh4.dma_count[channel] == 0) { // all data transferred ?
+		if (sh4.dma_count[channel] == 0) { /* all data transferred ? */
 			sh4_adjust_timer(sh4.dma_timer[channel], TIME_NOW, channel);
 			return 2;
 		}
@@ -372,7 +376,9 @@ static int sh4_do_dma_data(struct sh4_device_dma* s)
 		return 0;
 }
 
-// called by drivers to transfer data in a DDT dma.
+/**
+ * Called by drivers to transfer data in a DDT dma.
+ */
 static void sh4_do_dma_ddt(struct sh4_ddt_dma* s)
 {
 	UINT32 chcr;
@@ -451,7 +457,7 @@ static void sh4_do_dma_ddt(struct sh4_ddt_dma* s)
 			chcr = (chcr & 0xffffcfff) | ((s->mode & 0x30) << 8);
 		}
 
-		//siz = dmasize[(chcr & CHCR_TS) >> 4];
+		/* siz = dmasize[(chcr & CHCR_TS) >> 4]; */
 		siz = dmasize[(chcr >> 4) & 7];
 		if (siz && (s->size))
 			if ((len * siz) != (s->length * s->size))

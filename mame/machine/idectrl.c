@@ -1376,9 +1376,9 @@ static void ide_controller_write(struct ide_state* ide, offs_t offset, int size,
 		ide->cur_head = data & 0x0f;
 		ide->cur_head_reg = data;
 		/*
-			 * drive index = data & 0x10
-			 * LBA mode = data & 0x40
-			 */
+		 * * drive index = data & 0x10
+		 * * LBA mode = data & 0x40
+		 */
 		break;
 
 	/* command */

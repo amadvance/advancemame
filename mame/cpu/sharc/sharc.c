@@ -1455,9 +1455,9 @@ void adsp21062_get_info(UINT32 state, union cpuinfo* info)
 	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 40; break;
 
 	/*
-		 * the external data memory is the data space of the machine driver
-		 * (or the callbacks of the config)
-		 */
+	 * * the external data memory is the data space of the machine driver
+	 * * (or the callbacks of the config)
+	 */
 	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
 	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 32; break;
 	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = 0; break;

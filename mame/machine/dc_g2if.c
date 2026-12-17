@@ -1,6 +1,8 @@
 // license:LGPL-2.1+
 // copyright-holders:Angelo Salese
-/* Sega Dreamcast G2 system bus and DMA controller. */
+/*
+ * Sega Dreamcast G2 system bus and DMA controller.
+ */
 
 /*
  * Differences from MAME:

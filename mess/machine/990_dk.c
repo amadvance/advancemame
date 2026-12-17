@@ -716,8 +716,8 @@ static void fd800_do_cmd(void)
 	}
 }
 
-/*
- * read one CRU bit
+/**
+ * Read one CRU bit
  *
  * 0-15: receive buffer
  * 16-31: status:

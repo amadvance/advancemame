@@ -2787,8 +2787,8 @@ static void sh2_dmac_callback(int dma)
 	cpuintrf_pop_context();
 }
 
-/*
- * value read by the DMA: CPS-3 replaces it, as the DMA of its custom SH-2
+/**
+ * Value read by the DMA: CPS-3 replaces it, as the DMA of its custom SH-2
  * reads the BIOS and the flash ROMs bypassing the decryption
  */
 static UINT32 sh2_dma_read(UINT32 src, UINT32 dst, UINT32 data, int size)

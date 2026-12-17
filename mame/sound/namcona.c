@@ -662,11 +662,11 @@ UpdateSequence(struct namcona* chip, struct sequence* pSequence)
 					UINT8 reg23_0 = ReadMetaDataByte(chip, pSequence->addr++); /* Channel select */
 					UINT8 reg23_1 = ReadMetaDataByte(chip, pSequence->addr++); /* PCM bank select */
 					/*
-						 * reg23_0: 0 = Ch. 0- 3 PCM Bank select
-						 *          1 = Ch. 4- 7 PCM Bank select
-						 *          2 = Ch. 8-11 PCM Bank select
-						 *          3 = Ch.12-15 PCM Bank select
-						 */
+					 * * reg23_0: 0 = Ch. 0- 3 PCM Bank select
+					 * *          1 = Ch. 4- 7 PCM Bank select
+					 * *          2 = Ch. 8-11 PCM Bank select
+					 * *          3 = Ch.12-15 PCM Bank select
+					 */
 					if (reg23_0 == 5) reg23_0 = 3; /* xday2,bkrtmaq */
 					if (reg23_0 < 4) {
 						if ((pSequence - chip->mSequence) > 1)

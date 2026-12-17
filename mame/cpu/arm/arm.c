@@ -1,18 +1,18 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail
 /*
- *  ARM 2/3/6 Emulation (26 bit address bus)
+ * ARM 2/3/6 Emulation (26 bit address bus)
  *
- *  Todo:
- *    Timing - Currently very approximated, nothing relies on proper timing so far.
- *    IRQ timing not yet correct (again, nothing is affected by this so far).
+ * Todo:
+ *   Timing - Currently very approximated, nothing relies on proper timing so far.
+ *   IRQ timing not yet correct (again, nothing is affected by this so far).
  *
- *  Recent changes (2005):
- *    Fixed software interrupts
- *    Fixed various mode change bugs
- *    Added preliminary co-processor support.
+ * Recent changes (2005):
+ *   Fixed software interrupts
+ *   Fixed various mode change bugs
+ *   Added preliminary co-processor support.
  *
- *  By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino
+ * By Bryan McPhail (bmcphail@tendril.co.uk) and Phil Stroffolino
  */
 
 #include "arm.h"

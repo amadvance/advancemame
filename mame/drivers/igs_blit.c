@@ -627,10 +627,10 @@ static READ16_HANDLER(chmplst2_magic_r)
 	case 0x03 :      return 0xff; /* ? */
 
 	/*
-		 * Protection:
-		 * 0544FE: 20 21 22 24 25 26 27 28 2A 2B 2C 2D 2E 30 31 32 33 34
-		 * 0544EC: 49 47 53 41 41 7F 41 41 3E 41 49 F9 0A 26 49 49 49 32
-		 */
+	 * * Protection:
+	 * * 0544FE: 20 21 22 24 25 26 27 28 2A 2B 2C 2D 2E 30 31 32 33 34
+	 * * 0544EC: 49 47 53 41 41 7F 41 41 3E 41 49 F9 0A 26 49 49 49 32
+	 */
 
 	case 0x20 :      return 0x49;
 	case 0x21 :      return 0x47;

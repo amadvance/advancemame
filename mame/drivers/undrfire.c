@@ -357,11 +357,11 @@ static READ32_HANDLER(undrfire_lightgun_r)
 
 	switch (offset) {
 	/*
-		 * NB we are raising the raw inputs by an arbitrary amount,
-		 * but presumably the guns on the original will not have had
-		 * full 0-0xffff travel. We don't center around 0x8000... but
-		 * who knows if the real machine does.
-		 */
+	 * * NB we are raising the raw inputs by an arbitrary amount,
+	 * * but presumably the guns on the original will not have had
+	 * * full 0-0xffff travel. We don't center around 0x8000... but
+	 * * who knows if the real machine does.
+	 */
 
 	case 0x00 : /* P1 */
 	{

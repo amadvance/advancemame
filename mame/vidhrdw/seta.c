@@ -237,14 +237,14 @@ WRITE16_HANDLER(seta_vregs_w)
 			int new_bank;
 
 			/*
-				 * Partly handled in vh_screenrefresh:
-				 *
-				 *      fedc ba98 76-- ----
-				 *      ---- ---- --54 3---     Samples Bank (in blandia, eightfrc, zombraid)
-				 *      ---- ---- ---- -2--
-				 *      ---- ---- ---- --1-     Sprites Above Frontmost Layer
-				 *      ---- ---- ---- ---0     Layer 0 Above Layer 1
-				 */
+			 * * Partly handled in vh_screenrefresh:
+			 *
+			 * *      fedc ba98 76-- ----
+			 * *      ---- ---- --54 3---     Samples Bank (in blandia, eightfrc, zombraid)
+			 * *      ---- ---- ---- -2--
+			 * *      ---- ---- ---- --1-     Sprites Above Frontmost Layer
+			 * *      ---- ---- ---- ---0     Layer 0 Above Layer 1
+			 */
 
 			new_bank = (data >> 3) & 0x7;
 

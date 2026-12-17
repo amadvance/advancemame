@@ -945,9 +945,9 @@ static void scsi_run(int param)
 				if (m_is_football && buffer[0] == 0x43) scsi_remaining = (buffer[7] << 8) | buffer[8];
 				scsi_phase = scsi_remaining ? ((buffer[0] == 0x0a || buffer[0] == 0x2a || buffer[0] == 0x15) ? 0 : 1) : 3;
 				/*
-					 * Start DMA after command submission, before the video reader times out.
-					 * Delaying the first byte by the whole transfer time starves its ring.
-					 */
+				 * * Start DMA after command submission, before the video reader times out.
+				 * * Delaying the first byte by the whole transfer time starves its ring.
+				 */
 				scsi_regs[9] &= 0xff000000;
 				cpuintrf_pop_context();
 				timer_set(TIME_IN_USEC(100), scsi_generation, scsi_run);

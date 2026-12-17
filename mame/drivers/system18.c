@@ -743,7 +743,7 @@ static DRIVER_INIT(shdancbl)
 
 /* Moonwalker (Bootleg) */
 
-/*
+/**
  * The bootleg replaces the original sound board with a Z80 and an OKI M6295.
  * The OKI sees 0x00000-0x2ffff as fixed and 0x30000-0x3ffff banked over the
  * remaining 64K blocks, so the region is expanded at init into one 256K window

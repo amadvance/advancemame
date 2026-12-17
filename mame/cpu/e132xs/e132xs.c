@@ -3931,9 +3931,9 @@ static void hyperstone_extend(void)
 		break;
 	}
 	/*
-		 * half-word (complex) add/substract
-		 * Ls is not used and should denote the same register as Ld
-		 */
+	 * * half-word (complex) add/substract
+	 * * Ls is not used and should denote the same register as Ld
+	 */
 	case EHCSUMD :
 	{
 		UINT32 result;
@@ -3949,9 +3949,9 @@ static void hyperstone_extend(void)
 		break;
 	}
 	/*
-		 * half-word (complex) add/substract with fixed point adjustment
-		 * Ls is not used and should denote the same register as Ld
-		 */
+	 * * half-word (complex) add/substract with fixed point adjustment
+	 * * Ls is not used and should denote the same register as Ld
+	 */
 	case EHCFFTD :
 	{
 		UINT32 result;
@@ -3967,9 +3967,9 @@ static void hyperstone_extend(void)
 		break;
 	}
 	/*
-		 * half-word (complex) add/substract with fixed point adjustment and shift
-		 * Ls is not used and should denote the same register as Ld
-		 */
+	 * * half-word (complex) add/substract with fixed point adjustment and shift
+	 * * Ls is not used and should denote the same register as Ld
+	 */
 	case EHCFFTSD :
 	{
 		UINT32 result;

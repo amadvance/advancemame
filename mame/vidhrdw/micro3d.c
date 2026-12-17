@@ -645,10 +645,10 @@ WRITE32_HANDLER(micro3d_fifo_w)
 			draw_state = STATE_DRAW_VTX_DATA;
 
 			/*
-					 * Invalidate the draw RAM
-					 * TODO: Not sure this is the right place for it -
-					 * causes monitor mode draw tests to fail
-					 */
+			 * * Invalidate the draw RAM
+			 * * TODO: Not sure this is the right place for it -
+			 * * causes monitor mode draw tests to fail
+			 */
 			for (addr = 0; addr < 512; ++addr)
 				draw_dpram[addr << 1] = 0x3ff000;
 

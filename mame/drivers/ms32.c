@@ -628,11 +628,11 @@ static WRITE32_HANDLER(ms32_sysctrl_w)
 	switch (offset * 2) {
 	case 0x00 :
 		/*
-			 * ---- x--- programmable irq timer enable
-			 * ---- -x-- used by f1superb, stepstag, bnstars
-			 * ---- --x- flip screen
-			 * ---- ---x dotclock select (1) 8 MHz (0) 6 MHz
-			 */
+		 * * ---- x--- programmable irq timer enable
+		 * * ---- -x-- used by f1superb, stepstag, bnstars
+		 * * ---- --x- flip screen
+		 * * ---- ---x dotclock select (1) 8 MHz (0) 6 MHz
+		 */
 		if ((d & 1) != sysctrl.dotclock_setting) {
 			sysctrl.dotclock_setting = d & 1;
 			crtc_refresh_screen_params();

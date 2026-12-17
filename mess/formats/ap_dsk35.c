@@ -783,10 +783,10 @@ struct header_diskcopy {
 	UINT8 disk_format; /* 0 = 400K, 1 = 800K, 2 = 720K, 3 = 1440K  (other values reserved) */
 	UINT8 format_byte; /* should be $00 Apple II, $01 Lisa, $02 Mac MFS ??? */
 	/*
-							 * $12 = 400K, $22 = >400K Macintosh (DiskCopy uses this value for
-							 * all Apple II disks not 800K in size, and even for some of those),
-							 * $24 = 800K Apple II disk
-							 */
+	 * * $12 = 400K, $22 = >400K Macintosh (DiskCopy uses this value for
+	 * * all Apple II disks not 800K in size, and even for some of those),
+	 * * $24 = 800K Apple II disk
+	 */
 	UINT16 magic; /* always $0100 (otherwise, the file may be in a different format. */
 };
 

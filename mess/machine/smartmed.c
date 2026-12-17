@@ -55,9 +55,9 @@ static struct {
 	int page_total_size; /* 264 for a 2MB card, 528 otherwise */
 	int num_pages; /* 8192 for a 4MB card, 16184 for 8MB, 32768 for 16MB, */
 	/*
-						 * 65536 for 32MB, 131072 for 64MB, 262144 for 128MB...
-						 * 0 means no card loaded
-						 */
+	 * * 65536 for 32MB, 131072 for 64MB, 262144 for 128MB...
+	 * * 0 means no card loaded
+	 */
 	int log2_pages_per_block; /* log2 of number of pages per erase block (usually 4 or 5) */
 
 	UINT8* data_ptr; /* FEEPROM data area */

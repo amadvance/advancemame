@@ -5,10 +5,10 @@
  */
 
 /*
-Differences from MAME:
-- The background is rendered from the tilemap pixmaps.
-- No priority bitmap, the big object color is drawn below sprites and missiles.
-*/
+ * Differences from MAME:
+ * - The background is rendered from the tilemap pixmaps.
+ * - No priority bitmap, the big object color is drawn below sprites and missiles.
+ */
 
 #include "driver.h"
 #include "machine/decocass.h"

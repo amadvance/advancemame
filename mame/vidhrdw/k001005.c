@@ -964,9 +964,9 @@ WRITE32_HANDLER(k001005_w)
 
 	case 0x117 : /* linear fog start Z */
 		/*
-			 * 4 bits exponent + 12 bits mantissa, value of 0xffff is used to effectively turn off fog,
-			 * implicit exponent 1001xxxx, sign bit 0 (z-values are all positive)
-			 */
+		 * * 4 bits exponent + 12 bits mantissa, value of 0xffff is used to effectively turn off fog,
+		 * * implicit exponent 1001xxxx, sign bit 0 (z-values are all positive)
+		 */
 		k001005_reg_fog_start = data & 0xffff;
 		k001005_fog_start_z = u2f((0x90000 | (data & 0xffff)) << 11);
 		break;

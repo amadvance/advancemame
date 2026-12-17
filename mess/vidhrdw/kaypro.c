@@ -233,7 +233,7 @@ static void kaypro_out(int offset, int data)
 	kaypro_vgbout(offset, data, attrib);
 }
 
-/*
+/**
  * kaypro_const_r (read console status)
  * 00  no key available
  * ff  key(s) available
@@ -257,7 +257,7 @@ WRITE8_HANDLER(kaypro_const_w)
 		kbd_head = kbd_tail = 0;
 }
 
-/*
+/**
  * kaypro_conin_r (read console input, ie. keyboard)
  * returns next character from the keyboard buffer
  * suspends CPU if no key is available

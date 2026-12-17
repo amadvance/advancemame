@@ -107,11 +107,11 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		int sx = source[1];
 		int attr = source[2];
 		/*
-			 * xx-x---- ?
-			 * --x----- flipy
-			 * ----x--- msb source[0]
-			 * -----x-- msb source[1]
-			 */
+		 * * xx-x---- ?
+		 * * --x----- flipy
+		 * * ----x--- msb source[0]
+		 * * -----x-- msb source[1]
+		 */
 		int tilenum = source[3];
 		int color = 0;
 		int fy = attr & 0x20;

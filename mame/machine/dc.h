@@ -3,9 +3,7 @@
 #ifndef DC_H
 #define DC_H
 
-/*
- * Sega Dreamcast system bus (Holly), common to Atomiswave and NAOMI
- */
+/* Sega Dreamcast system bus (Holly), common to Atomiswave and NAOMI */
 
 #define SB_C2DSTAT (0x000 / 4)
 #define SB_C2DLEN (0x004 / 4)

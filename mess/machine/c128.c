@@ -255,8 +255,8 @@ static int mmu_page0, mmu_page1;
 
 #define MMU_RAM_ADDR (MMU_RAM_RCR_ADDR | MMU_RAM_CR_ADDR)
 
-/*
- * typical z80 configuration
+/**
+ * Typical z80 configuration
  * 0x3f 0x3f 0x7f 0x3e 0x7e 0xb0 0x0b 0x00 0x00 0x01 0x00
  */
 static void c128_bankswitch_z80(void)

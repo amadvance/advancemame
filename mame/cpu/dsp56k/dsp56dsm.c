@@ -138,9 +138,9 @@ static unsigned DecodeDataALUOpcode(char* buffer, UINT16 op, unsigned pc, int pa
 	case 0x1 :
 		if (BITS(op, 0x000f) == 0x1) {
 			/*
-				 * MOVE - 1mRR HHHW 0001 0001
-				 * Funny operation :)
-				 */
+			 * * MOVE - 1mRR HHHW 0001 0001
+			 * * Funny operation :)
+			 */
 			sprintf(buffer, "move      ");
 			retSize = 1;
 		} else {
@@ -192,9 +192,9 @@ static unsigned DecodeDataALUOpcode(char* buffer, UINT16 op, unsigned pc, int pa
 	case 0x4 :
 		if (BITS(op, 0x0007) == 0x1) {
 			/*
-				 * SUBL - 1mRR HHHW 0100 F001
-				 * There's something strange about this opcode - there's only one option for F!
-				 */
+			 * * SUBL - 1mRR HHHW 0100 F001
+			 * * There's something strange about this opcode - there's only one option for F!
+			 */
 		} else {
 			/* SUB - 1mRR HHHW 0100 FJJJ */
 		}
@@ -308,9 +308,9 @@ static unsigned DecodeDXMDROpcode(char* buffer, UINT16 op, unsigned pc)
 		switch (BITS(op, 0x0014)) {
 		case 0x0 :
 			/*
-				 * MPY - 011m mKKK 1xx0 F0QQ
-				 * What the hell are those two x's : i bet they're supposed to be -'s?
-				 */
+			 * * MPY - 011m mKKK 1xx0 F0QQ
+			 * * What the hell are those two x's : i bet they're supposed to be -'s?
+			 */
 			DecodeQQFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, S2, D);
 			sprintf(buffer, "mpy       %s,%s,%s", S1, S2, D);
 			retSize = 1;
@@ -318,9 +318,9 @@ static unsigned DecodeDXMDROpcode(char* buffer, UINT16 op, unsigned pc)
 
 		case 0x1 :
 			/*
-				 * MAC - 011m mKKK 1xx0 F1QQ
-				 * What the hell are those two x's : i bet they're supposed to be -'s?
-				 */
+			 * * MAC - 011m mKKK 1xx0 F1QQ
+			 * * What the hell are those two x's : i bet they're supposed to be -'s?
+			 */
 			DecodeQQFTable(BITS(op, 0x0003), BITS(op, 0x0008), S1, S2, D);
 			sprintf(buffer, "mac       %s,%s,%s", S1, S2, D);
 			retSize = 1;
@@ -410,10 +410,10 @@ static unsigned DecodeNPMOpcode(char* buffer, UINT16 op, unsigned pc)
 		case 0x0 :
 			if (BITS(op, 0x0006) == 0x0) {
 				/*
-					 * TFR(2) - 0001 0101 0000 F00J
-					 * !?! Documentation bug !?!
-					 * !!!  the source and destination are backwards for TFR(2), and no mention of it is made !!!
-					 */
+				 * * TFR(2) - 0001 0101 0000 F00J
+				 * * !?! Documentation bug !?!
+				 * * !!!  the source and destination are backwards for TFR(2), and no mention of it is made !!!
+				 */
 			} else if (BITS(op, 0x0006) == 0x1) {
 				/* ADC - 0001 0101 0000 F01J */
 			}
