@@ -53,8 +53,11 @@ void c71_set_data_handlers(int cpunum, c71_read_fn rd, c71_write_fn wr); /* ever
 void c71_set_io(int cpunum, int port, c71_read_fn rd, c71_write_fn wr);
 void c71_set_bio(int cpunum, int (*bio)(void));
 void c71_set_serial(int cpunum, UINT16 (*dr_in)(void), void (*dx_out)(UINT16));
+#define C71_IDLE_MAX 8
 /* the DSP spins in [pc_start, pc_end] waiting for BIO or an interrupt: burn the timeslice there */
 void c71_set_idle_loop(int cpunum, int slot, UINT16 pc_start, UINT16 pc_end);
+/* if set, the timeslice is burnt only when check() is true: the polls of the loop have side effects otherwise */
+void c71_set_idle_check(int cpunum, int (*check)(void));
 
 extern int c71_icount;
 

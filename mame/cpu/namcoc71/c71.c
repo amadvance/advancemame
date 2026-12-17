@@ -63,8 +63,9 @@ typedef struct {
 	int (*bio)(void);
 	UINT16 (*dr_in)(void);
 	void (*dx_out)(UINT16);
-	UINT16 idle_start[4], idle_end[4];
+	UINT16 idle_start[C71_IDLE_MAX], idle_end[C71_IDLE_MAX];
 	int idle_slots;
+	int (*idle_check)(void);
 
 	/* on-chip memory */
 	UINT16 b0[256];
@@ -195,12 +196,17 @@ void c71_set_serial(int cpunum, UINT16 (*dr_in)(void), void (*dx_out)(UINT16))
 void c71_set_idle_loop(int cpunum, int slot, UINT16 pc_start, UINT16 pc_end)
 {
 	c71_bus* b = bus_for(cpunum);
-	if (slot < 0 || slot >= 4)
+	if (slot < 0 || slot >= C71_IDLE_MAX)
 		return;
 	b->idle_start[slot] = pc_start;
 	b->idle_end[slot] = pc_end;
 	if (slot >= b->idle_slots)
 		b->idle_slots = slot + 1;
+}
+
+void c71_set_idle_check(int cpunum, int (*check)(void))
+{
+	bus_for(cpunum)->idle_check = check;
 }
 
 /**
@@ -1355,7 +1361,8 @@ int c71_execute(int cycles)
 			process_timer(c71_icount);
 
 		/* a polling loop that only other CPUs can end: give up the timeslice */
-		if (R.bus->idle_slots && R.PC <= R.PREVPC && in_idle_loop(R.PC) && c71_icount > 0)
+		if (R.bus->idle_slots && R.PC <= R.PREVPC && in_idle_loop(R.PC) && c71_icount > 0
+			&& (!R.bus->idle_check || R.bus->idle_check()))
 			process_timer(c71_icount);
 	}
 
