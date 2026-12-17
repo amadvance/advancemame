@@ -64,7 +64,8 @@
  * with the key and id given by the driver instead of ROM parameters. The
  * decompressed and decrypted streams are consumed from a read position and
  * compacted only when exhausted, instead of moving the buffer at every
- * read. Reads past the end of the ROM return 0xff, as in Flycast. The
+ * read. Reads past the end of the ROM return 0xff, as in Flycast, except
+ * the M4 DMA, which reads 0 (MAME reads 0 also by the M4 PIO). The
  * cartridge serial EEPROM is the single X76F100 of x76f100.c. The header
  * of the cartridge is read for the driver as in Flycast, in plain text or
  * decrypted for the M4 boards, after the first 8 MB for the Namco M2
@@ -346,7 +347,7 @@ static const UINT8* board_rom_buffer(UINT32 address, UINT32* limit)
 	return bd_rom + address;
 }
 
-static const UINT8* board_get_buffer(UINT32* limit)
+static const UINT8* board_get_buffer(UINT32* limit, int is_dma)
 {
 	if (cfi_mode) {
 		int fpr_num = bd.id & 0x7f;
@@ -383,7 +384,13 @@ static const UINT8* board_get_buffer(UINT32* limit)
 		}
 		return board_rom_buffer(rom_cur_address & 0x1fffffff, limit);
 	case NAOMI_BOARD_M4 :
-		if (rom_cur_address >= bd_size) {
+		/*
+		 * Past the end of the ROM, the DMA reads 0 and the PIO reads 0xff, as
+		 * in Flycast. Rhythm Tengoku scans its SimpleFlashFS by PIO up to the
+		 * last block of the 512 MB space, and loops forever unless it reads
+		 * the erased flash value there.
+		 */
+		if (is_dma && rom_cur_address >= bd_size) {
 			static const UINT8 retzero[2] = { 0, 0 };
 			*limit = 2;
 			return retzero;
@@ -452,7 +459,7 @@ static const UINT8* board_dma_get(UINT32* limit)
 		board_setup_address(dma_offset, 1);
 		dma_ready = 1;
 	}
-	return board_get_buffer(limit);
+	return board_get_buffer(limit, 1);
 }
 
 /* 20 MB/s, as MAME */
@@ -540,7 +547,7 @@ static UINT16 rom_data_r(void)
 		pio_ready = 1;
 	}
 
-	buffer = board_get_buffer(&size);
+	buffer = board_get_buffer(&size, 0);
 	res = buffer[0] | (buffer[1] << 8);
 	if (rom_offset & 0x80000000)
 		board_advance(2);
