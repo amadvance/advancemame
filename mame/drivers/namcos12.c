@@ -3096,11 +3096,11 @@ GAME(1997, tekken3a, tekken3, tekken3_crop, namcos12, tekken3_crop, ROT0, "Namco
 GAME(1997, tekken3b, tekken3, tekken3_crop, namcos12, tekken3_crop, ROT0, "Namco", "Tekken 3 (World, TET2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
 GAME(1997, lbgrande, 0, lbgrande_crop, namcos12, lbgrande_crop, ROT0, "Namco", "Libero Grande (World, LG2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
 GAME(1997, toukon3, 0, toukon3_crop, namcos12, toukon3_crop, ROT0, "Namco / Tomy", "Shin Nihon Pro Wrestling Toukon Retsuden 3 Arcade Edition (Japan, TR1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, soulclbr, 0, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (World, SOC12/VER.A2)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAME(1998, soulclbrac, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Asia, SOC14/VER.C)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAME(1998, soulclbrjc, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.C)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND) /* KC020 */
-GAME(1998, soulclbrjb, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.B)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND) /* KC020 */
-GAME(1998, soulclbrja2, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.A2)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND) /* KC020 */
+GAME(1998, soulclbr, 0, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (World, SOC12/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, soulclbrac, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Asia, SOC14/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, soulclbrjc, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
+GAME(1998, soulclbrjb, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
+GAME(1998, soulclbrja2, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
 GAME(1998, ehrgeiz, 0, ehrgeiz_crop, namcos12, ehrgeiz_crop, ROT0, "Square / Namco", "Ehrgeiz (World, EG2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC021 */
 GAME(1998, ehrgeizua, ehrgeiz, ehrgeiz_crop, namcos12, ehrgeiz_crop, ROT0, "Square / Namco", "Ehrgeiz (US, EG3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC021 */
 GAME(1998, sws98, 0, sws98_crop, namcos12, sws98_crop, ROT0, "Namco", "Super World Stadium '98 (Japan, SS81/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

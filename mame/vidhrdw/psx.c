@@ -210,6 +210,8 @@ static UINT16 m_p_n_greensubtrans[ MAX_LEVEL * MAX_LEVEL ];
 static UINT16 m_p_n_bluesubtrans[ MAX_LEVEL * MAX_LEVEL ];
 static UINT16 m_p_n_nextpointlist4[] = { 1, 3, 0, 2 };
 static UINT16 m_p_n_prevpointlist4[] = { 2, 0, 3, 1 };
+static UINT16 m_p_n_nextpointlist4b[] = { 0, 3, 1, 2 };
+static UINT16 m_p_n_prevpointlist4b[] = { 0, 2, 3, 1 };
 static UINT16 m_p_n_nextpointlist3[] = { 1, 2, 0 };
 static UINT16 m_p_n_prevpointlist3[] = { 2, 0, 1 };
 
@@ -221,13 +223,15 @@ static UINT16 m_p_n_b1g1[ 0x10000 ];
 #define SINT11(x) (((INT32)(x) << 21) >> 21)
 
 #define ADJUST_COORD(a) \
-	a.w.l = COORD_X(a) + m_n_drawoffset_x; \
-	a.w.h = COORD_Y(a) + m_n_drawoffset_y;
+	a.w.l = S11_COORD_X(a) + m_n_drawoffset_x; \
+	a.w.h = S11_COORD_Y(a) + m_n_drawoffset_y;
 
 #define COORD_X(a) ((INT16)a.w.l)
 #define COORD_Y(a) ((INT16)a.w.h)
 /*
  * Drawing primitives sign-extend bit 10 before adding the drawing offset.
+ * The GPU ignores the upper bits, which games leave set in some vertices
+ * (e.g. the near floor polygons of soulclbr).
  * VRAM fills and transfers keep their existing coordinate decoding.
  */
 #define S11_COORD_X(a) ((INT32)((a.w.l & 0x7ff) ^ 0x400) - 0x400)
@@ -238,6 +242,65 @@ static UINT16 m_p_n_b1g1[ 0x10000 ];
 #define BGR_B(a) (a.b.h2)
 #define BGR_G(a) (a.b.h)
 #define BGR_R(a) (a.b.l)
+
+static int cull_edge(PAIR a, PAIR b)
+{
+	int n_dx = S11_COORD_X(a) - S11_COORD_X(b);
+	int n_dy = S11_COORD_Y(a) - S11_COORD_Y(b);
+
+	return n_dx < -1023 || n_dx > 1023 || n_dy < -1023 || n_dy > 1023;
+}
+
+static int cull_triangle(PAIR a, PAIR b, PAIR c)
+{
+	return cull_edge(a, b) || cull_edge(b, c) || cull_edge(c, a);
+}
+
+/**
+ * Select the vertex walk of a polygon and return its first vertex.
+ * The GPU does not draw triangles with an edge longer than 1023 pixels, and draws
+ * a quad as the triangles 0-1-2 and 1-2-3, each culled on its own. Rasterizing such
+ * triangles instead draws huge wrong polygons across the screen.
+ * Set *p_n_points to 0 if nothing is drawn, or to 3 if only the triangle 0-1-2 is.
+ * The vertex 3 is read but not used for triangles.
+ */
+static int polygon_order(int* p_n_points, PAIR c0, PAIR c1, PAIR c2, PAIR c3, UINT16** p_p_n_rightpointlist, UINT16** p_p_n_leftpointlist)
+{
+	if (*p_n_points == 4) {
+		if (cull_triangle(c0, c1, c2)) {
+			if (cull_triangle(c1, c2, c3)) {
+				*p_n_points = 0;
+				return 0;
+			}
+
+			/* walk only 1-3-2, skipping the vertex 0 */
+			*p_p_n_rightpointlist = m_p_n_nextpointlist4b;
+			*p_p_n_leftpointlist = m_p_n_prevpointlist4b;
+			return 1;
+		}
+
+		if (cull_triangle(c1, c2, c3)) {
+			*p_n_points = 3;
+			*p_p_n_rightpointlist = m_p_n_nextpointlist3;
+			*p_p_n_leftpointlist = m_p_n_prevpointlist3;
+			return 0;
+		}
+
+		*p_p_n_rightpointlist = m_p_n_nextpointlist4;
+		*p_p_n_leftpointlist = m_p_n_prevpointlist4;
+		return 0;
+	}
+
+	if (cull_triangle(c0, c1, c2)) {
+		*p_n_points = 0;
+		return 0;
+	}
+
+	*p_p_n_rightpointlist = m_p_n_nextpointlist3;
+	*p_p_n_leftpointlist = m_p_n_prevpointlist3;
+	return 0;
+}
+
 #define TEXTURE_V(a) ((UINT8)a.b.h)
 #define TEXTURE_U(a) ((UINT8)a.b.l)
 
@@ -1394,7 +1457,7 @@ static void FlatPolygon(int n_points)
 		return;
 	}
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
-		DebugMesh(COORD_X(m_packet.FlatPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, COORD_Y(m_packet.FlatPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
+		DebugMesh(S11_COORD_X(m_packet.FlatPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.FlatPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
 	}
 	DebugMeshEnd();
 #endif
@@ -1410,20 +1473,16 @@ static void FlatPolygon(int n_points)
 	n_g.w.h = BGR_G(m_packet.FlatPolygon.n_bgr); n_g.w.l = 0;
 	n_b.w.h = BGR_B(m_packet.FlatPolygon.n_bgr); n_b.w.l = 0;
 
-	if (n_points == 4) {
-		p_n_rightpointlist = m_p_n_nextpointlist4;
-		p_n_leftpointlist = m_p_n_prevpointlist4;
-	} else {
-		p_n_rightpointlist = m_p_n_nextpointlist3;
-		p_n_leftpointlist = m_p_n_prevpointlist3;
+	n_leftpoint = polygon_order(&n_points, m_packet.FlatPolygon.vertex[ 0 ].n_coord, m_packet.FlatPolygon.vertex[ 1 ].n_coord, m_packet.FlatPolygon.vertex[ 2 ].n_coord, m_packet.FlatPolygon.vertex[ 3 ].n_coord, &p_n_rightpointlist, &p_n_leftpointlist);
+	if (n_points == 0) {
+		return;
 	}
 
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
 		ADJUST_COORD(m_packet.FlatPolygon.vertex[ n_point ].n_coord);
 	}
 
-	n_leftpoint = 0;
-	for ( n_point = 1; n_point < n_points; n_point++ ) {
+	for ( n_point = n_leftpoint + 1; n_point < n_points; n_point++ ) {
 		if (COORD_Y(m_packet.FlatPolygon.vertex[ n_point ].n_coord) < COORD_Y(m_packet.FlatPolygon.vertex[ n_leftpoint ].n_coord) ||
 			(COORD_Y(m_packet.FlatPolygon.vertex[ n_point ].n_coord) == COORD_Y(m_packet.FlatPolygon.vertex[ n_leftpoint ].n_coord) &&
 			COORD_X(m_packet.FlatPolygon.vertex[ n_point ].n_coord) < COORD_X(m_packet.FlatPolygon.vertex[ n_leftpoint ].n_coord))) {
@@ -1545,7 +1604,7 @@ static void FlatTexturedPolygon(int n_points)
 		return;
 	}
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
-		DebugMesh(COORD_X(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, COORD_Y(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
+		DebugMesh(S11_COORD_X(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
 	}
 	DebugMeshEnd();
 #endif
@@ -1581,20 +1640,16 @@ static void FlatTexturedPolygon(int n_points)
 		break;
 	}
 
-	if (n_points == 4) {
-		p_n_rightpointlist = m_p_n_nextpointlist4;
-		p_n_leftpointlist = m_p_n_prevpointlist4;
-	} else {
-		p_n_rightpointlist = m_p_n_nextpointlist3;
-		p_n_leftpointlist = m_p_n_prevpointlist3;
+	n_leftpoint = polygon_order(&n_points, m_packet.FlatTexturedPolygon.vertex[ 0 ].n_coord, m_packet.FlatTexturedPolygon.vertex[ 1 ].n_coord, m_packet.FlatTexturedPolygon.vertex[ 2 ].n_coord, m_packet.FlatTexturedPolygon.vertex[ 3 ].n_coord, &p_n_rightpointlist, &p_n_leftpointlist);
+	if (n_points == 0) {
+		return;
 	}
 
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
 		ADJUST_COORD(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord);
 	}
 
-	n_leftpoint = 0;
-	for ( n_point = 1; n_point < n_points; n_point++ ) {
+	for ( n_point = n_leftpoint + 1; n_point < n_points; n_point++ ) {
 		if (COORD_Y(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) < COORD_Y(m_packet.FlatTexturedPolygon.vertex[ n_leftpoint ].n_coord) ||
 			(COORD_Y(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) == COORD_Y(m_packet.FlatTexturedPolygon.vertex[ n_leftpoint ].n_coord) &&
 			COORD_X(m_packet.FlatTexturedPolygon.vertex[ n_point ].n_coord) < COORD_X(m_packet.FlatTexturedPolygon.vertex[ n_leftpoint ].n_coord))) {
@@ -1741,7 +1796,7 @@ static void GouraudPolygon(int n_points)
 		return;
 	}
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
-		DebugMesh(COORD_X(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, COORD_Y(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
+		DebugMesh(S11_COORD_X(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
 	}
 	DebugMeshEnd();
 #endif
@@ -1759,20 +1814,16 @@ static void GouraudPolygon(int n_points)
 
 	SOLIDSETUP
 
-	if (n_points == 4) {
-		p_n_rightpointlist = m_p_n_nextpointlist4;
-		p_n_leftpointlist = m_p_n_prevpointlist4;
-	} else {
-		p_n_rightpointlist = m_p_n_nextpointlist3;
-		p_n_leftpointlist = m_p_n_prevpointlist3;
+		n_leftpoint = polygon_order(&n_points, m_packet.GouraudPolygon.vertex[ 0 ].n_coord, m_packet.GouraudPolygon.vertex[ 1 ].n_coord, m_packet.GouraudPolygon.vertex[ 2 ].n_coord, m_packet.GouraudPolygon.vertex[ 3 ].n_coord, &p_n_rightpointlist, &p_n_leftpointlist);
+	if (n_points == 0) {
+		return;
 	}
 
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
 		ADJUST_COORD(m_packet.GouraudPolygon.vertex[ n_point ].n_coord);
 	}
 
-	n_leftpoint = 0;
-	for ( n_point = 1; n_point < n_points; n_point++ ) {
+	for ( n_point = n_leftpoint + 1; n_point < n_points; n_point++ ) {
 		if (COORD_Y(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) < COORD_Y(m_packet.GouraudPolygon.vertex[ n_leftpoint ].n_coord) ||
 			(COORD_Y(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) == COORD_Y(m_packet.GouraudPolygon.vertex[ n_leftpoint ].n_coord) &&
 			COORD_X(m_packet.GouraudPolygon.vertex[ n_point ].n_coord) < COORD_X(m_packet.GouraudPolygon.vertex[ n_leftpoint ].n_coord))) {
@@ -1950,7 +2001,7 @@ static void GouraudTexturedPolygon(int n_points)
 		return;
 	}
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
-		DebugMesh(COORD_X(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, COORD_Y(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
+		DebugMesh(S11_COORD_X(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) + m_n_drawoffset_y);
 	}
 	DebugMeshEnd();
 #endif
@@ -1976,20 +2027,16 @@ static void GouraudTexturedPolygon(int n_points)
 	decode_tpage(&psxgpu, m_packet.GouraudTexturedPolygon.vertex[ 1 ].n_texture.w.h);
 	TEXTURESETUP
 
-	if (n_points == 4) {
-		p_n_rightpointlist = m_p_n_nextpointlist4;
-		p_n_leftpointlist = m_p_n_prevpointlist4;
-	} else {
-		p_n_rightpointlist = m_p_n_nextpointlist3;
-		p_n_leftpointlist = m_p_n_prevpointlist3;
+		n_leftpoint = polygon_order(&n_points, m_packet.GouraudTexturedPolygon.vertex[ 0 ].n_coord, m_packet.GouraudTexturedPolygon.vertex[ 1 ].n_coord, m_packet.GouraudTexturedPolygon.vertex[ 2 ].n_coord, m_packet.GouraudTexturedPolygon.vertex[ 3 ].n_coord, &p_n_rightpointlist, &p_n_leftpointlist);
+	if (n_points == 0) {
+		return;
 	}
 
 	for ( n_point = 0; n_point < n_points; n_point++ ) {
 		ADJUST_COORD(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord);
 	}
 
-	n_leftpoint = 0;
-	for ( n_point = 1; n_point < n_points; n_point++ ) {
+	for ( n_point = n_leftpoint + 1; n_point < n_points; n_point++ ) {
 		if (COORD_Y(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) < COORD_Y(m_packet.GouraudTexturedPolygon.vertex[ n_leftpoint ].n_coord) ||
 			(COORD_Y(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) == COORD_Y(m_packet.GouraudTexturedPolygon.vertex[ n_leftpoint ].n_coord) &&
 			COORD_X(m_packet.GouraudTexturedPolygon.vertex[ n_point ].n_coord) < COORD_X(m_packet.GouraudTexturedPolygon.vertex[ n_leftpoint ].n_coord))) {
@@ -2453,10 +2500,10 @@ static void FlatRectangle(void)
 	if (m_n_debugskip == 8) {
 		return;
 	}
-	DebugMesh(S11_COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y);
-	DebugMesh(S11_COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x + SIZE_W(m_packet.FlatRectangle.n_size), S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y);
-	DebugMesh(S11_COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y + SIZE_H(m_packet.FlatRectangle.n_size));
-	DebugMesh(S11_COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x + SIZE_W(m_packet.FlatRectangle.n_size), S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y + SIZE_H(m_packet.FlatRectangle.n_size));
+	DebugMesh(COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y);
+	DebugMesh(COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x + SIZE_W(m_packet.FlatRectangle.n_size), S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y);
+	DebugMesh(COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x, S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y + SIZE_H(m_packet.FlatRectangle.n_size));
+	DebugMesh(COORD_X(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_x + SIZE_W(m_packet.FlatRectangle.n_size), S11_COORD_Y(m_packet.FlatRectangle.n_coord) + m_n_drawoffset_y + SIZE_H(m_packet.FlatRectangle.n_size));
 	DebugMeshEnd();
 #endif
 
