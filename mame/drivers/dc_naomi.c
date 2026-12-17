@@ -1,1188 +1,1148 @@
 // license:LGPL-2.1+
 // copyright-holders:Samuele Zannoli, R. Belmont, ElSemi, David Haywood, Angelo Salese, Olivier Galibert, MetalliC, Andrea Mazzoleni
 // thanks-to:CaH4e3, Deunan Knute, Stefanos Kornilios Mitsis Poiiitidis, Guru, Psyman, ZeZu, flyinghead
-/**************************************************************************************************
-
-    NAOMI (c) 1998 Sega
-    NAOMI2 (c) 2000 Sega
-
-Notes:
-    - The later revision games (released after GD-ROM had been discontinued) require the 'h'
-      revision bios, which checks the SH-4 ID register.
-
-    - List of boot error codes can be seen at https://wiki.arcadeotaku.com/w/Sega_NAOMI_Error_Codes
-
-    - NAOMI2 is backwards compatible with regular NAOMI.
-
-===================================================================================================
-
-Guru's Readmes
---------------
-
-Sega NAOMI Mainboard PCB Layout
--------------------------------
-837-13544-01
-171-7772F
-837-13707 (sticker)
-(C) SEGA 1999
-|---------------------------------------------------|
-|    CN1                           CN3              |
-|PC910  62256   EPF8452AQC160-3                     |
-|    BATTERY EPC1064   JP4  3771  93C46             |
-|A179B    315-6188.IC31     3771                3773|
-|ADM485  BIOS.IC27   5264165            5264165     |
-|                    5264165  |-----|   5264165     |
-|    CN2                      | SH4 |               |
-|                             |     | 33.3333MHz    |
-|CN26                         |-----|          27MHz|
-|                                         CY2308SC-3|
-|        KM416S4030      |------|     HY57V161610   |
-|                        | POWER|     HY57V161610   |
-| C844         315-6232  | VR2  |             32MHz |
-|            33.8688MHz  |------|     HY57V161610   |
-|                         32.768MHz   HY57V161610   |
-|      PCM1725    JP1                    62256      |
-|                     HY57V161610                   |
-|                          HY57V161610              |
-|              315-6145                             |
-|CN25                CY2308SC-3          315-6146   |
-|          LED1                              93C46  |
-|          LED2                     14.7456MHz      |
-|---------------------------------------------------|
-Notes:
-            SH4 - Hitachi HD6417091 SH4 CPU (BGAxxx, with heatsink)
-       POWERVR2 - VideoLogic/NEC 'CLX2/HOLLY' chipset and PowerVR2 GPU (large BGAxxx, with heatsink and fan)
-EPF8452AQC160-3 - Altera FLEX EPF8452AQC160-3 FPGA (QFP160)
-          93C46 - 128 bytes serial EEPROM (SOIC8)
-      BIOS.IC27 - 27C160 EPROM (DIP42)
-        5264165 - Hitachi 5264165FTTA60 1M x 16-bit x 4-banks (64Mbit) SDRAM (TSOPII-54)
-    HY57V161610 - Hynix HY57V161610DTC-8 512k x 16-bit x 2-banks (16Mbit) SDRAM (TSOPII-50)
-     KM416S4030 - Samsung KM416S4030 1M x 16-bit x 4 Banks SDRAM (TSOPII-54)
-          62256 - 32k x8-bit SRAM (SOP28)
-       315-6145 - video DAC/encoder, BU1426KS equivalent (QFP56)
-       315-6146 - Sega Custom Z80-based MCU (QFP176)
-       315-6188 - Altera EPC1064PC8 FPGA Configuration Device with sticker '315-6188' at IC31 (DIP8)
-       315-6232 - Yamaha AICA SPU (QFP100)
-     CY2308SC-3 - Cypress CY2308SC-3 2-Bank 4-Output Tri-state PLL Programmable Clock Generator IC with 2X or 4X outputs and Zero Delay Buffer (SOIC16)
-           C844 - NEC uPC844 Quad Operational Amplifier (SOIC14)
-          A179B - TI SN75179B Differential Driver and Receiver Pair (DIP8)
-         ADM485 - Analog Devices ADM485 +5 V Low Power EIA RS-485 Transceiver (SOIC8)
-        PCM1725 - Burr-Brown PCM1725 Stereo Audio Digital to Analog Converter 16 Bits, 96kHz Sampling (SOIC14)
-            JP1 - AICA sound block Master Clock source: 2-3 - onboard OSC1 33.8688MHz (default), 1-2 - cart/DIMM connector CN2 pin A48 (alt setting, not used at practice, there is no known devices which provide external AICA clock).
-            JP2 - (not mounted) Fan check: 1-2 - hold reset if fan not working (default), 2-3 - disabled.
-            JP3 - (not mounted) 315-6146 to Maple port 0 comms: 2-3 - enabled (default), 1-2 - disabled.
-            JP4 - Ext.NMI from CN1 A3 goes to: 2-3 - SH-4 NMI (default), 1-2 - SH-4 TCLK.
-        CN1/2/3 - Connectors for ROM cart or GDROM DIMM Unit
-        CN25/26 - Connectors for Filter Board
-
-
-171-8183C
-837-14351 (sticker)
-(C) SEGA 2001
-Later board revision, components layout more similar to Naomi 2, was added JP9-JP13 jumpers to configure CN8 serial port type, see below Naomi 2 description.
-However, CN8 serial lines uses TTL UART 3V3 voltage levels, not +-12V RS-232C like Naomi 2.
-
-171-8183E
-837-14601 (sticker)
-(C) SEGA 2001
-Latest known revision, most notable difference - uses Actel FPGA instead of Altera FLEX.
-
-Main components are later revisions (same as was seen in Sega-made Atomiswave PCB):
-      HD6417091T - Hitachi SH4 CPU, CPU version register = 0x040206c8, where 06 means it should be 7750S type, but it's not and missing 7750S's expanded features like INTC "Interrupt priority D" register.
-       315-6318A - HOLLY chipset
-       315-6258A - video DAC/encoder, (QFP56)
-       315-6232A - Yamaha AICA SPU (QFP100)
-       315-6146A - custom Z80-based MCU (QFP176), was verified same firmware as 315-6146.
-        315-6415 - Actel A54SX08A FPGA
-
-
-Sega NAOMI 2 Mainboard PCB Layout
----------------------------------
-837-14009-01
-171-8082C
-837-14123 (sticker)
-(C) SEGA 1999
-|---------------------------------------------------|
-|    CN1  32MHz   BATTERY          CN3              |
-|PC910   315-6146 S-CAP        62256   315-6188.IC31|
-|A179B  62256 *93C46      BIOS.IC27 EPF8452         |
-|   ADM485      14.7456MHz                     D4721|
-|     5264165 315-6232    315-6268  93C46           |
-|PCM1725       33.8688MHz      33.3333MHz           |
-|               32.768kHz                           |
-|    CN2          CY2308  |-----|                   |
-|                         | SH4 |                   |
-|CN26                     |     |                   |
-| C844          *CY2308   |-----|                   |
-| 315-6258             5264165  5264165             |
-|     315-6269        *5264165 *5264165 16M  16M    |
-| 315-6258                             *16M *16M    |
-|       16M|--------|    |--------|    |--------|   |
-|       16M|315-6267|    |315-6289|    |315-6267|16M|
-|      *16M|        |    |        |    |        |16M|
-|      *16M|        |    |        |    |        |*16M
-|MC33470   |--------|    |--------|    |--------|*16M
-|CN25       16M  16M      64M  64M                  |
-|*3771     *16M *16M     *64M *64M             3771 |
-|                                        27MHz 3771 |
-|                  LED2 LED1    *CY2308 CY2292  3773|
-|---------------------------------------------------|
-Notes: (* - these parts on other side of PCB)
-            SH4 - Hitachi HD6417091 SH4 CPU (BGAxxx, with heatsink)
-      BIOS.IC27 - 27C160 EPROM (DIP42)
-        EPF8452 - Altera FLEX EPF8452AQC160-3 FPGA (QFP160)
-          93C46 - 128 bytes serial EEPROM (SOIC8)
-        5264165 - Hitachi 5264165FTTA60 1M x 16-bit x 4-banks (64Mbit) SDRAM (TSOP-II 54)
-            16M - Hynix HY57V161610DTC-8 512k x 16-bit x 2-banks (16Mbit) SDRAM (TSOP-II 50)
-            64M - NEC D4564323 512k x 32-bit x 4-banks (64Mbit) SDRAM (TSOP-II 86)
-          62256 - 32k x8-bit SRAM (SOP28)
-       315-6146 - Sega Custom Z80-based MCU (QFP176)
-       315-6188 - Altera EPC1064PC8 FPGA Configuration Device with sticker '315-6188' at IC31 (DIP8)
-       315-6232 - Yamaha AICA SPU (QFP100)
-       315-6258 - video DAC/encoder, BU1426KS equivalent (QFP56, x2)
-       315-6267 - VideoLogic/NEC 'CLX2/HOLLY' chipset and PowerVR2 GPU (large BGAxxx, with heatsink and fan, x2)
-       315-6268 - Altera EPM7032AELC44-10 CPLD with sticker '315-6268' (PLCC44)
-       315-6269 - Altera MAX EPM7064AETC100-10 CPLD with sticker '315-6269' (TQFP100)
-       315-6289 - VideoLogic/NEC 'ELAN' T&L coprocessor (large BGAxxx, with heatsink)
-        MC33470 - ON Semiconductor MC33470 Synchronous Rectification DC/DC Converter Programmable Integrated Controller (SOIC20)
-         CY2308 - Cypress CY2308SC-3 2-Bank 4-Output Tri-state PLL Programmable Clock Generator IC with 2X or 4X outputs and Zero Delay Buffer (SOIC16)
-         CY2292 - Cypress CY2292SL Three-PLL General-Purpose EPROM Programmable Clock Generator IC (SOIC16)
-          A179B - TI SN75179B Differential Driver and Receiver Pair (SOIC8)
-         ADM485 - Analog Devices ADM485 +5 V Low Power EIA RS-485 Transceiver (SOIC8)
-          PC910 - Sharp PC910 Ultra-high Speed Response OPIC Photocoupler (DIP8)
-          D4721 - NEC uPD4721GS RS-232 Line Driver/Receiver at 3.3V / 5V (TSSOP20)
-           3771 - Fujitsu MB3771 Power Supply Monitor (i.e. reset) IC (SOIC8)
-           3773 - Fujitsu MB3773 Power Supply Monitor with Watch-Dog Timer (SOIC8)
-           C844 - NEC uPC844 Quad Operational Amplifier (SOIC14)
-        PCM1725 - Burr-Brown PCM1725 Stereo Audio Digital to Analog Converter 16 Bits, 96kHz Sampling (SOIC14)
-        BATTERY - 3v Coin Battery
-          S-CAP - 5.5v 0.1f Supercap
-    LED1 / LED2 - Red LED / Green LED
-        CN1/2/3 - Connectors for ROM cart or GDROM DIMM Unit
-        CN25/26 - Connectors for Filter Board
-       JP9-JP13 - JUMPERs set CN8 connector function: 1-2 = RS422 (315-6146 "MIE"), 2-3 = RS232C (SH4 SCIF)
-                        CN8  1-2   2-3
-                  JP9    1   RXD+  RXD
-                  JP10   4   TXD+  RTS
-                  JP11   2   RXD-  TXD
-                  JP12   5   TXD-  CTS
-                  JP13  3/6  422   232  (GND)
-
-
-Filter Board
-------------
-839-1069
-|----------------------------------------------------|
-|SW2 SW1   DIPSW   CN5                      CN12 CN10|
-|                                                    |
-|                                                    |
-|           DIN1                     DIN2            |
-|                                                    |
-|               CNTX  CNRX                           |
-| CN9    CN8                                         |
-|    CN7     CN6           CN4       CN3    CN2   CN1|
-|----------------------------------------------------|
-Notes:
-      CN1/CN2 - Power input
-          CN3 - HD15 (i.e. VGA connector) RGB Video Output @ 15kHz or 31.5kHz
-          CN4 - RCA Audio Output connectors
-          CN5 - USB connector (connection to I/O board)
-          CN6 - 10 pin connector labelled 'MAPLE 0-1'
-          CN7 - 11 pin connector labelled 'MAPLE 2-3'
-          CN8 - RS422 connector
-          CN9 - Midi connector
-    CNTX/CNRX - Network connectors
-    DIN1/DIN2 - Connectors joining to mainboard CN25/26
-          SW1 - Test Switch
-          SW2 - Service Switch
-        DIPSW - 4-position DIP switch block
-         CN10 - 12 volt output for internal case exhaust fan
-         CN11 - RGB connector (not populated)
-         CN12 - 5 volt output connector
-
-
-------------------------------------------------------------------------------------------------------------
-BIOS Version Information                                                                                   |
-------------------------------------------------------------------------------------------------------------
-    BIOS Label               |  Support    | mobo s/n    | 171-7978B   | Support | Support   | 171-8346C   |
----------------------------- | Multi-Board | EEPROM type | M1-type     | DIMM    | Net-DIMM  | M4-type     |
-    NAOMI     |  Naomi 2     |             |             | ROM board   |         |           | ROM board   |
-------------------------------------------------------------------------------------------------------------
-  EPR-21576B  (and earlier)  |   No        |  X76F100    |   No        |   No    |    No     |   No        |
-  EPR-21576C  |              |   Yes       |  X76F100    |   No        |   No    |    No     |   No        |
-  EPR-21576D  |              |   Yes       |   Any       |   Yes       |   No    |    No     |   No        |
-  EPR-21576E  |  EPR-23605   |   Yes       |   Any       |   Yes       |   Yes   |    No     |   No        |
-              |  EPR-23605A  |   Yes       |   Any       |   Yes       |   Yes   |    Yes    |   No        |
-  EPR-21576G  |  EPR-23605B  |   Yes       |   Any       |   Yes       |   Yes   |    Yes    |   No        |
-  EPR-21576H  |  EPR-23605C  |   Yes       |   Any       |   Yes       |   Yes   |    Yes    |   Yes       |
-------------------------------------------------------------------------------------------------------------
-
-NAOMI ROM cart usage
--------------------------
-There are 6 known types of carts manufactured by Sega: 171-7885A, 171-7919A, 171-7930B, 171-7978B, 171-8132B, 171-8346C
-There are also 2 types of carts manufactured by Namco: MASK-B, MASK-C
-
-PFSB Flash ROM board
-837-13591  171-7885A (C) Sega 1998
-|------------------------------------------------------------|
-|                                          ----CN2----       -|
-|                                                      JJ     |
-|                                               IC44   PP     |
-|                                                      21     |
-|                OSC1                                         |
-|                     IC41     IC42                    IC22   | male side
-|                                               IC45          |
-|                JJ                                           |
-|                PP                                           |
-|                34 IC37                                      |
-|        ----CN3----                       ----CN1----        |
-|-------------------------------------------------------------|
-
- |------------------------------------------------------------|
-|-       ----CN2----                                          |
-|                                                             |
-|IC11S IC10S IC9S IC8S IC7S IC6S IC5S IC4S IC3S IC2S IC1S     |
-|ROM11 ROM10 ROM9 ROM8 ROM7 ROM6 ROM5 ROM4 ROM3 ROM2 ROM1     |
-|                                                             |
-| IC21S IC20S IC19S IC18S IC17S IC16S IC15S IC14S IC13S IC12S | female side
-| ROM21 ROM20 ROM19 ROM18 ROM17 ROM16 ROM15 ROM14 ROM13 ROM12 |
-|                                                             |
-|                                                             |
-|                                                             |
-|        ----CN1----                       ----CN3----        |
-|-------------------------------------------------------------|
-Notes:
-      OSC1  - oscillator 28.000MHz
-      JP1   - JUMPER ROM0 (IC22) size: 1-2 = 32M, 2-3 = 16M
-      JP2   - JUMPER ROM0 write: 1-2 = Enabled, 2-3 = Disabled
-      JP3,4 - JUMPERS Bank select: 1-2 1-2 = Master, 2-3 2-3 = Slave (slave data accessed at +0x10000000 at cart address space)
- IC1S-IC21S - FlashROM (SOP56), either 32Mb or 64Mb. Not all positions are populated
-      IC22  - EPROM (DIP42), either 27C160 or 27C322
-      IC37  - FlashROM (SOIC8) Xicor X76F100 Secure SerialFlash
-      IC41  - Sega 315-6206 Altera MAX EPM7064S (QFP100)
-      IC42  - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
- IC44-IC45  - SRAM (SOJ28) 32kx8, either IDT71256 or CY7C199
-   CN1/2/3  - connectors joining to main board
-
-Games known to use this PCB include....
-                                              Sticker    EPROM   FLASHROMs   X76F100  EPM7064S  315-5881
-Game                                          on cart    IC22#   # of SOP56  IC37#    IC41#     IC42#         Notes
-----------------------------------------------------------------------------------------------------------------------------------
-Club Kart (2003, prototype, set 1)              no cart  *       21 (64Mb)   present  315-6206  not present   * flash-PCB
-Club Kart (2003, prototype, set 2)              no cart  *       21 (64Mb)   present  315-6206  present       * flash-PCB
-Club Kart Prize Version B (prototype)         840-0129C**031216  21*(64Mb)   present  315-6206  present       ** Cart case probably borrowed from other game version, ROM board have labels "840-0137C-P" "KART VER-B", * - only flash ROMs 2-17 contain game data.
-Crackin' DJ part 2                            840-0068C  23674   20 (64Mb)   present  315-6206  317-0311-COM  PCB have label 840-0068B-01 837-14124, requires regular 837-13551 and 837-13938 rotary JVS boards, and turntable simulation
-Crazy Taxi                                    840-0002C  ?       13 (64Mb)   ?        315-6206  ?             not dumped, likely same as regular 171-7919A cart
-Derby Owners Club World Edition (Rev T)       840-0088C  22336T  14 (64Mb)   present  315-6206  not present
-Ferrari F355 Challenge (private show version)   no cart  **      21*(64Mb)   present  315-6206  317-0254-COM  * only first 19 flash roms contain game data, ** flash-PCB
-Ferrari F355 Challenge (twin/deluxe, preview)   no cart  22848P* 21 (64Mb)   present  315-6206  317-0267-COM  * other ROM board we've seen had 2x flashroms PCB instead of IC22 EEPROM, contents is the same.
-/Ferrari F355 Challenge 2 - International
-\Course Edition (twin/deluxe, prototype)        no cart  23399   21 (64Mb)   present  315-6206  317-0287-COM  content is the same as regular 171-7919A cart
-Inu no Osanpo / Dog Walking (Rev A)           840-0073C  22294A  16 (64Mb)   present  315-6206  317-0316-JPN  requires 837-13844 JVS IO with DIPSW 1 ON
-/Mushiking The King Of Beetle
-\(MUSHIUSA '04 1ST, Prototype)              not present  none    11*(64Mb)   present  315-6206  not present   * only first 7 flash roms contain game data, PCB have label 840-0150B-FLS.
-/Nittere Shiki! Mirai Yosou Studio
-\NTV Future Forecast Studio (Japan, Rev A)    840-0038C  23419A  18*(64Mb)   present  315-6206  317-0282-JPN  * IC12s flash ROM populated but empty/unused. Require 837-13844 JVS IO with DIPSW 5 On, ELO AccuTouch-compatible touch screen controller and special printer.
-Samba de Amigo (prototype)                      no cart  **      21*(64Mb)   present  315-6206  317-0270-COM  * only first 14 flash roms contain game data, ** instead of EPROM have tiny PCB with 2 flashroms on it
-/Shootout Pool Prize (Export) / Shootout
-\Pool The Medal (Japan) Version B (prototype) 840-0136C  **      21*(64Mb)   present  317-6206  not present   * only first 4 flash roms contain game data, ** instead of EPROM have tiny PCB with 2 flashroms on it
-Soul Surfer (Rev A)                           840-0095C  23838C  21 (64Mb)   present  315-6206  not present
-Star Horse (live and backup)                  840-0055B  23626   17 (64Mb)   present  315-6206  not present   requires 837-13785 ARCNET&IO BD
-Star Horse Progress (backup data)             840-0034B  -        2 (64Mb)   present  315-6206  not present   not contain game data, used in stack with 840-0121(sound&backup) ROM board as game backup data storage, have JP3 and JP4 in position 2-3
-The House of the Dead 2 (prototype)             no cart  A1E2    21 (64Mb)   present  315-6206  present       no label on IC42
-The King of Route 66 (prototype)                no cart  23819*  21 (64Mb)   present  315-6206  not present   * flash-PCB with printed label "EPR-23819 IC22 0109 CHK" handwritten "1/11" - it is assumed that only 20 flash roms are used
-The King of Route 66 (Rev A)                  840-0087C  23819A  20 (64Mb)   present  315-6206  not present   content is the same as regular 171-8132B cart
-The Maze of the Kings (prototype)               no cart  *       21 (64Mb)   present  315-6206  FRI           * flash-PCB, not dumped but known to exist
-Tokyo Bus Guide (Rev A)                       840-0045C  23468A  18 (64Mb)   present  315-6206  317-0290-COM  requires 837-13844 JVS IO
-Virtua Athletics / Virtua Athlete (prototype)   no cart  none    21*(64Mb)   present  315-6206  present       * only first 14 flash roms contain game data, have Japan text label "Overseas sales (NA & EU)"
-Virtua Golf / Dynamic Golf (prototype)      not present  *       21*(64Mb)   present  315-6206  present       * instead of EPROM have tiny PCB with 2 flashroms on it, only first 11 flash roms contain game data
-Virtua NBA (prototype)                          no cart  *       21 (64Mb)   present  315-6206  317-0271-COM  * instead of EPROM have tiny PCB with 2 flashroms on it
-Virtua NBA (prototype, 15.11)                   no cart  *       21 (64Mb)   present  315-6206  317-0271-COM  * instead of EPROM have tiny PCB with 2 flashroms on it
-Virtua Tennis / Power Smash (prototype)         no cart  *       21 (64Mb)   present  315-6206  317-0263-COM  * flash-PCB, title screen have label "SOFT R&D Dept.#3", not dumped but known to exist
-Wave Runner GP (USA, Rev A)                   840-0064C  23725A  12 (64Mb)   present  315-6206  317-0306-COM  PCB s/n is 840-0064B-01
-Wave Runner GP                                840-0064C  ?       12 (64Mb)   ?        315-6206  ?             not dumped, IC22 sums 4F04 / BA28
-
-
-PFSB 64M Mask ROM board
-837-13668  171-7919A (C) Sega 1998
-|---------------------------------------------------------|
-|                                       ----CN2----       -|
-|IC1   IC2   IC3   IC4   IC5   IC6                      JP1|
-|ROM1  ROM2  ROM3  ROM4  ROM5  ROM6            IC42        |
-|                                        IC45              |
-|                                        IC44         IC22 |
-|            IC7  IC8  IC9  IC10  IC11                     | male side
-|            ROM7 ROM8 ROM9 ROM10 ROM11        IC41        |
-|                                                          |
-|                                              28MHz       |
-|                                                          |
-|        ----CN3----        IC37        ----CN1----        |
-|----------------------------------------------------------|
-Notes:
-      The other side of the cart PCB just has more locations for
-      SOP44 mask ROMs... IC12S to IC21S (ROM12 to ROM21)
-
-  IC1-IC21S - MaskROM (SOP44), either 32Mb or 64Mb. Not all positions are populated
-      IC22  - EPROM (DIP42), either 27C160 or 27C322
-      JP1   - JUMPER Sets the size of the EPROM. 1-2 = 32M, 2-3 = 16M
-      IC37  - FlashROM (SOIC8) Xicor X76F100 Secure SerialFlash
-      IC41  - Sega 315-6213 Xilinx XC9536 (PLCC44)
-      IC42  - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
- IC44-IC45  - SRAM (SOJ28) 32kx8, either IDT71256 or CY7C199
-   CN1/2/3  - connectors joining to main board
-
-Games known to use this PCB include....
-                                                Sticker      EPROM   mask ROMs   X76F100     XC9536    315-5881
-Game                                            on cart      IC22#   # of SOP44  IC37#       IC41#     IC42#          Notes
-------------------------------------------------------------------------------------------------------------------------------
-18 Wheeler: American Pro Trucker (deluxe)       ?            22185   20 (64Mb)   ?           ?         ?
-/18 Wheeler: American Pro Trucker               840-0023C    22185A  20 (64Mb)   present     315-6213  317-0273-COM
-\(deluxe, Rev A)
-/18 Wheeler: American Pro Trucker               ?            22185T  20 (64Mb)   ?           ?         ?
-\(deluxe, Rev T)
-18 Wheeler: American Pro Trucker (standard)     840-0036C    23298   20 (64Mb)   present     315-6213  317-0273-COM
-18 Wheeler: American Pro Trucker (upright)      840-0037C    23299   20 (64Mb)   present     315-6213  317-0273-COM
-Airline Pilots (World, Rev B)                   840-0005C*   21787B  11 (64Mb)   present     315-6213  317-0251-COM   * no cart case if 3-screen multi-board setup, 834-13763(-01) ROM PCB. 2 known BIOS 21801 (USA), 21802 (EXP)
-Airline Pilots (Japan, Rev A)                   840-0005C*   21739A  11 (64Mb)   present     315-6213  317-0251-COM   * same as above
-Cosmic Smash                                    840-0044C    23428    8 (64Mb)   ?           315-6213  317-0289-COM   joystick + 2 buttons
-Cosmic Smash (Rev A)                            840-0044C    23428A   8 (64Mb)   present     315-6213  317-0289-COM   joystick + 2 buttons
-Crazy Taxi                                      840-0002C    21684   13 (64Mb)*  present     315-6213  317-0248-COM   * ic8 and ic9 are not present
-Dead Or Alive 2 (Rev A)                         841-0003C    22121A  21 (64Mb)   present     315-6213  317-5048-COM   joystick + 3 buttons
-Dead Or Alive 2                                 841-0003C-01 22207   21 (64Mb)   present     315-6213  317-5048-COM   have unlocked Tag and Survival game modes, possible USA or international release
-Dead Or Alive 2 Millennium                      841-0003C DOA2 Ver.M 21 (64Mb)   present     315-6213  317-5048-COM   joystick + 3 buttons
-Death Crimson OX (Japan)                        841-0016B*   23524   10 (64Mb)   present     315-6213  317-5066-COM   *metal cage NAOMI, no cart case
-Death Crimson OX (Japan, Rev A)                 841-0016C*   23524A  10 (64Mb)   present     315-6213  317-5066-COM   *dumped cart had plastic case from some other game with self made / fake sticker
-Death Crimson OX (USA)                          841-0016B* DCOX US** 10 (64Mb)   present     315-6213  317-5066-COM   *metal cage NAOMI, no cart case **flash ROM module
-Dengen Tenshi Taisen Janshi Shangri-La          841-0004C    22060   12 (64Mb)   ?           315-6213  317-5050-JPN
-Derby Owners Club (Japan, Rev B)                840-0016C    22099B  14 (64Mb)   ?           315-6213  317-0262-JPN   touch panel + 2 buttons + card reader
-Derby Owners Club 2000 (Japan)                  *            22222   16 (64Mb)   present     315-6213  not present    * no cart, master unit stickers: 833-13937-01, DOC 4050-01, DOC S. not dumped.
-Derby Owners Club 2000 Ver.2 (Japan, Rev A)     840-0052C    22284A  16 (64Mb)   present     315-6213  not present
-Dynamite Baseball '99 (Japan, Rev B)            840-0019C    22141B  19 (64Mb)   ?           315-6213  317-0269-JPN   requires special panel (joystick + 2 buttons + bat controller for each player)
-Dynamite Baseball NAOMI (Japan)                 840-0001C    21575   21 (64Mb)   ?           315-6213  317-0246-JPN   requires special panel (joystick + 2 buttons + bat controller for each player)
-Ferrari F355 Challenge (deluxe, no link)        834-13842    21902   21 (64Mb)   present     315-6213  317-0254-COM   BIOS 21862 (JPN), 21863 (USA), 21864 (EXP)
-Ferrari F355 Challenge (twin/deluxe)            834-13950    22848   21 (64Mb)   present     315-6213  317-0267-COM   BIOS 22849 (JPN), 22850 (USA), 22851 (EXP)
-/Ferrari F355 Challenge 2 - International
-\Course Edition (twin/deluxe)                   840-0042C    23399   21 (64Mb)   present     315-6213  317-0287-COM   BIOS 22849 (JPN), 22850 (USA), 22851 (EXP)
-Giant Gram: All Japan Pro Wrestling 2           840-0007C    21820    9 (64Mb)   ?           315-6213  317-0253-JPN   joystick + 3 buttons
-Guilty Gear X                                   841-0013C    23356   14 (64Mb)   present     315-6213  317-5063-COM
-Gun Spike                                       841-0012C    23210   12 (64Mb)   present     315-6213  317-5060-COM   \same ROM board
-Cannon Spike                                    841-0012C-01 23210   12 (64Mb)   present     315-6213  317-5060-COM   /
-Heavy Metal: Geomatrix (Rev B)                  HMG016007    23716A  11 (64Mb)   present     315-6213  317-5071-COM   joystick + 2 buttons
-Idol Janshi Suchie-Pai 3                        841-0002C    21979   14 (64Mb)   ?           315-6213  317-5047-JPN   requires mahjong panel
-Jambo! Safari (Rev A)                           840-0013C    22826A   8 (64Mb)   ?           315-6213  317-0264-COM
-Kasei Channel Mars TV                           840-0025C    22993   15 (64Mb)   present     315-6213  317-0274-JPN
-Marvel Vs. Capcom 2 (USA, Rev A)                841-0007C-01 23062A  14 (64Mb)   present     315-6213  317-5053-COM
-OutTrigger                                      840-0017C    22163   19 (64Mb)   ?           315-6213  317-0266-COM   requires regular 837-13551 and 837-13938 rotary JVS boards, and special panel
-Power Stone                                     841-0001C    21597    8 (64Mb)   present     315-6213  317-5046-COM   joystick + 3 buttons
-Power Stone 2                                   841-0008C    23127    9 (64Mb)   present     315-6213  317-5054-COM   joystick + 3 buttons
-Puyo Puyo Da!                                   841-0006C    22206   20 (64Mb)   ?           315-6213  317-5052-COM
-Ring Out 4x4                                    ?            21779   10 (64Mb)   ?           ?         ?
-Ring Out 4x4 (Rev A)                            840-0004C    21779A  10 (64Mb)   present     315-6213  317-0250-COM   requires 2 JVS boards
-Samba de Amigo (Rev A)                          840-0020C    22966A  16 (64Mb)   present     315-6213  317-0270-COM   will boot but requires special controller to play it
-Samba de Amigo (Rev B)                          840-0020C    22966B  16 (64Mb)   present     315-6213  317-0270-COM   will boot but requires special controller to play it
-Sega Marine Fishing                             840-0027C    22221   10 (64Mb)   ?           315-6213  not present    ROM 3&4 not present. Requires 837-13844 JVS IO with all DIPSW Off and fishing controller
-Sega Strike Fighter (Rev A)                     840-0035C    23323A  20 (64Mb)   present     315-6213  317-0281-COM   have "Rev. A" label on case
-Sega Strike Fighter (Rev A, no training mode)   840-0035C    23786A  20 (64Mb)   present     315-6213  317-0281-COM   have no training mode, "Rev. A" label on PCB, cart case have no revision label
-Sega Tetris                                     840-0018C    22909    6 (64Mb)   present     315-6213  317-0268-COM
-Slashout                                        840-0041C    23341   17 (64Mb)   ?           315-6213  317-0286-COM   joystick + 4 buttons
-Spawn: In the Demon's Hand (Rev B)              841-0005C    22977B  10 (64Mb)   ?           315-6213  317-5051-COM   joystick + 4 buttons
-World Series 99                                 840-0012C    22059   21 (64Mb)   ?           315-6213  317-0259-COM   \same ROM board
-Super Major League 99                           840-0012C-01 22059   21 (64Mb)   ?           315-6213  317-0259-COM   /
-The House of the Dead 2                         834-13636    21385   20 (64Mb)   not present           not present    \ ROM board type is 837-13390
-The House of the Dead 2 (Export)                ?            21805   20 (64Mb)   ?                     not present    | uses Lattice ispLSI 2032 80LJ instead of Xilinx
-The House of the Dead 2 (USA)                   834-13636-01 21585   20 (64Mb)   not present           not present    /
-The Typing of the Dead                          840-0026C    23021   20 (64Mb)   present     315-6213  not present
-The Typing of the Dead (Rev A)                  840-0026C    23021A  20 (64Mb)   present     315-6213  not present
-Touch de Uno! / Unou Nouryoku Check Machine     840-0008C    22073    4 (64Mb)   present     315-6213  317-0255-JPN   requires 837-13844 JVS IO with DIPSW 5 On, ELO AccuTouch-compatible touch screen controller and special printer.
-Toy Fighter                                     840-0011C    22035   10 (64Mb)   present     315-6212  317-0257-COM   joystick + 3 buttons
-Virtua NBA                                      840-0021C    22949   21 (64Mb)   present     315-6213  317-0271-COM
-Virtua NBA (USA)                                840-0021C-01 23073   21 (64Mb)   present     315-6213  not present    PCB s/n is 840-0021B-01
-Virtua Striker 2 Ver. 2000                      840-0010C    21929   14 (64Mb)   ?           ?         ?
-Virtua Striker 2 Ver. 2000 (Rev C)              840-0010C    21929C  14 (64Mb)*  present     315-6213  317-0258-COM   joystick + 3 buttons *(+1x 32Mb)
-Virtua Tennis / Power Smash                     840-0015C    22927   11 (64Mb)   present     315-6213  317-0263-COM
-Virtual On Oratorio Tangram M.S.B.S. ver5.66    840-0028C    23198   13 (64Mb)   ?           315-6213  317-0279-COM
-Zombie Revenge                                  840-0003C    21707   19 (64Mb)   ?           315-6213  317-0249-COM   joystick + 3 buttons
-Zombie Revenge (Export)                         ?            21834   19 (64Mb)   ?           ?         ?
-Zombie Revenge (Rev A)                          840-0003C    21707A  19 (64Mb)   present     315-6213  317-0249-COM   joystick + 3 buttons
-
-
-NRS Flash ROM board
-837-14011 171-7930B (C) Sega 1998
-|------------------------------------------------------------------|
-|        JJJJJJ      SW2                        ----CN2----        -|
-| SW1    PPPPPP                                                     |
-|        134567                                                     |
-|  C                                                                |
-|  N                                                                |
-|  D                                                         IC16   | male side
-|  B    OSC1                        IC41              IC44          |
-|  2            SCSI                          IC40                  |
-|  5            CTRL                                                |
-|                                                                   |
-|        ----CN3----                                                |
-|-------------------------------------------------------------------|
-
- |------------------------------------------------------------------|
-|-       ----CN2----                                                |
-|                                                                   |
-| IC37S IC35S IC33S IC31S IC29S IC27S IC25S IC23S IC21S IC19S IC17S |
-|                                                                   |
-|                                                                   |
-|       IC36S IC34S IC32S IC30S IC28S IC26S IC24S IC22S IC20S IC18S | female side
-|                                                                   |
-|                                                                   |
-|       IC38S                                                       |
-|                                                                   |
-|        ----CN1----                            ----CN3----         |
-|-------------------------------------------------------------------|
-Notes:
-      OSC1  - oscillator 20.000MHz
-      JP1   - JUMPER ROM0 (IC16) size: 1-2 = 32M, 2-3 = 16M
-      JP2   - JUMPER ROM0 write: 1-2 = Enabled, 2-3 = Disabled
-      JP3   - JUMPER ROM board Bank: 1-2 = Slave, 2-3 = Master
-    JP4,5,7 - JUMPERS SCSI function: 1-2 2-3 1-2 = Enabled, 2-3 1-2 2-3 = Disabled
-      JP6   - JUMPER Unknown function (1-2)
-       SW1  - PUSHBUTTON
-       SW2  - 8X2 DIPswitch
- SCSI-CTRL  - SCSI-II controller MB86604A (ic45)
-    CNDB25  - DB-25 SCSI-II connector
-IC17S-IC38S - Intel DA28F640J5 FlashROM (SOP56), 64Mb.
-      IC16  - EPROM (DIP42), not populated.
-      IC40  - FPGA ACTEL A54SX32A (QFP208) SEGA part number 315-6257A
-      IC41  - 8bit CMOS Microcontroller (DIP8) Microchip PIC12C508A (internal EPROM memory 512x12)
-      IC44  - SRAM (SOJ28) 32kx8, CY7C199
-   CN1/2/3  - connectors joining to main board
-
-Games known to use this PCB include....
-                                      Sticker  EPROM        FLASHROMs
-Game                                  on cart  IC16#        # of SOP56  Notes
------------------------------------------------------------------------------------------------------
-Puyo Puyo Fever (prototype ver 0.01)  *        not present  22 (64Mb)   no cart, only development PCB
-
-
-NRS Mask ROM board
-837-13801  171-7978B (C) Sega 1999
-|---------------------------------------------------------|
-|                                       ----CN2----       -|
-|                                                     JP1  |
-|IC18  IC20  IC22  IC24  IC26  IC28            OSC1        |
-|ROM2  ROM4  ROM6  ROM8  ROM10 ROM12                       |
-|                                            ----     IC11 |
-|                                           |IC1 |         | male side
-|   IC29  IC31  IC33  IC35  IC37            |    |         |
-|   ROM13 ROM15 ROM17 ROM19 ROM21            ----          |
-|                                    IC14        IC15      |
-|                                                          |
-|        ----CN3----                    ----CN1----        |
-|----------------------------------------------------------|
-
- |---------------------------------------------------------|
-|-       ----CN2----                                       |
-|                                                          |
-|                IC27S  IC25S  IC23S  IC21S  IC19S  IC17S  |
-|                ROM11  ROM9   ROM7   ROM5   ROM3   ROM1   |
-|                                                          |
-|                                                          | female side
-|                   IC38S  IC36S  IC34S  IC32S  IC30S      |
-|       IC13S       ROM22  ROM20  ROM18  ROM16  ROM14      |
-|                                                          |
-|                                                          |
-|        ----CN1----                    ----CN3----        |
-|----------------------------------------------------------|
-Notes:
-
-      OSC1  - oscillator 50.0000MHz
-      IC1   - FPGA ACTEL A54SX32A (QFP208) SEGA part number 317-xxxx-yyy
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
-      IC11  - EPROM (DIP42), either 27C160 or 27C322
-      JP1   - JUMPER Sets the size of the EPROM. 1-2 = 32M, 2-3 = 16M
-      IC13S - EEPROM (SOIC8) 25LC040 serial EEPROM (on PCB etched as AT25010)
-      IC14  - 256 x 9 AsyncFIFO, 5.0V (SOP28)
-      IC15  - SRAM (SOJ28) 32kx8, IDT71256
-IC17S-IC38S - MaskROM (SOP44), either 32Mb or 64Mb. Not all positions are populated
-   CN1/2/3  - connectors joining to main board
-
-Despite the fact this ROM board have SPI-type EEPROM, containing cartridge serial number,
-from NAOMI side it read as X76F100-type, probably simulated by ACTEL FPGA.
-Actual data is shuffled, address bits 3 to 6 have reversed order, i.e. 8 7 3 4 5 6 2 1 0.
-
-Games known to use this PCB include....
-                                                            Sticker      EPROM   mask ROMs   25LC040  A54SX32
-Game                                                        on cart      IC11#   # of SOP44  IC13S#   IC1#          Notes
-----------------------------------------------------------------------------------------------------------------------------------------------
-Club Kart: European Session (2003, Rev A)                   840-0139C    24173A  18 (64Mb)   present  317-0382-COM
-Club Kart Prize (Export, Japan, Rev A)                      840-0129C    24082A  16 (64Mb)   present  317-0368-COM  requires Naomi-based hopper controller (Naomi bd + 840-0130 cart + 837-14381 "G2 EXPANSION BD")
-Club Kart Prize Version B (Export, Japan)                   840-0137C    24149   16 (64Mb)   present  317-0368-COM  requires Naomi-based or 837-14438 hopper controller (selected by P1 BUTTON1 bit)
-Giant Gram 2000                                             840-0039C    23377   20 (64Mb)   present  317-0296-COM
-Kick '4' Cash                                               840-0140C    24212   16 (64Mb)   present  317-0397-COM  requires 837-14438 "SH I/O BD" hopper controller
-Marvel Vs. Capcom 2: New Age of Heroes (Export, Rev A)      841-0007C-02 23085A  14 (64Mb)*  present  317-5058-COM  *(+2x 32Mb) have factory wire-mod connecting IC13S serial EEPROM CLK pin to IC11 ROM /OE pin
-Marvel Vs. Capcom 2: New Age of Heroes (Korea, Rev A)       841-0007C-03 23085A  14 (64Mb)*  present  317-5058-COM  *(+2x 32Mb) have factory wire-mod connecting IC13S serial EEPROM CLK pin to IC11 ROM /OE pin
-MushiKing The King of Beetles (2K3 2ND Ver. 1.003-, World)  840-0150C    24217    6 (64Mb)   present  317-0394-COM  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-MushiKing The King of Beetles (2K3 2ND Ver. 1.002-, World)  840-0150C    24217    6 (64Mb)   present  317-0394-COM  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-MushiKing The King of Beetles (2K3 2ND Ver. 1.000-, Korea)  840-0155C    24265    6 (64Mb)   present  317-0394-COM  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-Quiz Ah Megamisama                                          840-0030C    23227   16 (64Mb)   present  317-0280-JPN
-Shootout Pool                                               840-0098C    23844    4 (64Mb)   present  317-0336-COM  requires regular 837-13551 and 837-13938 rotary JVS boards
-/Shootout Pool Prize (Export) /
-\Shootout Pool The Medal (Japan, Rev A)                     840-0128C    24065A   4 (64Mb)   present  317-0367-COM  requires Naomi-based hopper controller
-/Shootout Pool Prize (Export) /
-\Shootout Pool The Medal (Japan) Version B                  840-0136C    24148    4 (64Mb)   present  317-0367-COM  requires Naomi-based or 837-14438 hopper controller (selected by P1 BUTTON1 bit)
-Soreike! Anpanman Popcorn Koujou 2 (Rev C)                  840-0117C    24049B   4 (64Mb)   present  317-0359-JPN  require 838-14403 popcorn vendor control BD, Type-2 JVS I/O, 838-14245 "MAPLE/232C CONVERT BD" (MIE-based), 610-0760 "RFID CHIP R/W BD" and RFID chip
-Soreike! Anpanman Popcorn Koujou 2 (Rev A)                  840-0117C    24049A   4 (64Mb)   present  317-0359-JPN  require 838-14403 popcorn vendor control BD, Type-2 JVS I/O, 838-14245 "MAPLE/232C CONVERT BD" (MIE-based), 610-0760 "RFID CHIP R/W BD" and RFID chip
-Star Horse 2002 (sound, Export/Taiwan)                      840-0112B*   23964    6 (64Mb)   present  317-0347-COM  *no case
-SWP Hopper Board                                            840-0130C    24083   20 (64Mb)   present  317-0339-COM  reused VF4 Evo ROM board with all maskROMs still in place; there is an additional 837-14381 IO board
-Touch de Uno! 2                                             840-0022C    23071    6 (64Mb)   present  317-0276-JPN  requires 837-13844 JVS IO with DIPSW 5 On, ELO AccuTouch-compatible touch screen controller and special printer.
-Virtua Fighter 4: Evolution (World)                         840-0106C    23934   20 (64Mb)   present  317-0339-COM
-Virtua Tennis 2 / Power Smash 2 (Rev A)                     840-0084C    22327A  18 (64Mb)   present  317-0320-COM
-
-
-PFSB 128M Mask ROM board
-837-14114-01  171-8132B (C) Sega 2000
-|---------------------------------------------------------|
-|      IC11  IC10  IC9                  ----CN2----       -|
-|      21/22 19/20 17/18            IC44 IC45              |
-|                                            IC27          |
-|                                                          |
-|IC8   IC7   IC6   IC5                       JP2      IC22 |
-|15/16 13/14 11/12 9/10                                    | male side
-|                                            IC41 OSC1     |
-|IC4   IC3   IC2   IC1               IC42          JP1     |
-|7/8   5/6   3/4   1/2                                     |
-|                     IC46                                 |
-|        ----CN3----                    ----CN1----        |
-|----------------------------------------------------------|
-Notes:
-      The female side of the cart PCB only has traces
-
-      OSC1  - oscillator 28.000MHz
-  IC1-IC11  - MaskROM (TSOP48), 128Mb. Not all positions are populated
-      IC22  - EPROM (DIP42), either 27C160 or 27C322
-      JP1   - JUMPER Sets the size of the EPROM. 1-2 = 32M, 2-3 = 16M
-      IC27  - PLD Sega 315-6319A ALTERA EPM7032 (PLCC44)
-      IC41  - Sega 315-6213 Xilinx XC9536 (PLCC44)
-      IC42  - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
- IC44-IC45  - SRAM (SOJ28) 32kx8, either IDT71256 or CY7C199
-      IC46  - FlashROM (SOIC8) Xicor X76F100 Secure SerialFlash
-      JP2   - JUMPER unknown function
-   CN1/2/3  - connectors joining to main board
-
-   Games known to use this PCB include....
-                                                Sticker    EPROM   mask ROMs   EPM7032    XC9536    315-5881      X76F100
-Game                                            on cart    IC22#   # of SOP48  IC27#      IC41#     IC42#         IC46#        Notes
------------------------------------------------------------------------------------------------------------------------------------------
-Alien Front (Rev A)                             840-0048C  23586A   5 (128Mb)  315-6319A  315-6213  317-0293-COM  present
-Alien Front (Rev T)                             840-0048C  23586T   5 (128Mb)  315-6319A  315-6213  317-0293-COM  ?
-Capcom Vs. SNK: Millennium Fight 2000           841-0011C  23511    7 (128Mb)  315-6219   315-6213  317-5059-COM  present      Date on screen: 000802
-Capcom Vs. SNK: Millennium Fight 2000 (Rev A)   841-0011C  23511A   7 (128Mb)  315-6219   315-6213  317-5059-COM  ?            Date on screen: 000804
-Capcom Vs. SNK: Millennium Fight 2000 (Rev C)   841-0011C  23511C   7 (128Mb)  315-6319   315-6213  317-5059-COM  ?            Date on screen: 000904
-Club Kart: European Session                     840-0062C  23704   11 (128Mb)  315-6319A  315-6213  317-0313-COM  present
-Club Kart: European Session (Rev A)             840-0062C      *   11 (128Mb)  315-6319A  315-6213  317-0313-COM  present      * EPR have handwritten Japanese label possibly readable as 'teteto 74 lcl'
-Club Kart: European Session (Rev C)             ?          23704C  11 (128Mb)  ?          ?         ?             ?
-Club Kart: European Session (Rev D)             840-0062C  23704D  11 (128Mb)  315-6319A  315-6213  317-0313-COM  present
-Crackin' DJ                                     840-0043C  23450   10 (128Mb)  315-6319   315-6213  317-0288-COM  ?            requires regular 837-13551 and 837-13938 rotary JVS boards, and turntable simulation
-Derby Owners Club II Ver.2.1 (Japan, Rev B)     840-0083C  22306B  11 (128Mb)  315-6319A  315-6213  317-0327-JPN* present      * may be not populated on satellite unit's cartridges
-Derby Owners Club World Edition (Rev A)         840-0088C  22336A   7 (128Mb)  315-6319A  315-6213  not present   present
-Derby Owners Club World Edition (Rev B)         840-0088C  22336B   7 (128Mb)  315-6319A  315-6213  not present   present
-Derby Owners Club World Edition (Rev C)         840-0088C  22336C   7 (128Mb)  315-6319A  315-6213  not present   not present
-Derby Owners Club World Edition EX (Rev D)      840-0088C  22336D   7 (128Mb)  315-6319A  315-6213  not present   not present  2 MaskROM are different from Rev C
-Giga Wing 2                                     841-0014C  22270    5 (128Mb)  315-6319A  315-6213  317-5064-COM  ?
-Mobile Suit Gundam: Federation Vs. Zeon         841-0017C  23638   10 (128Mb)  315-6319A  315-6213  317-5070-COM  not present
-Moero! Justice Gakuen / Project Justice (Rev A) 841-0015C  23548A  11 (128Mb)  315-6319A  315-6213  317-5065-COM  present
-Moero! Justice Gakuen / Project Justice (Rev B) 841-0015C  23548B  11 (128Mb)  315-6319A  315-6213  317-5065-COM  present
-MushiKing The King Of Beetles 2003 Second (Jpn) 840-0132C  24135    3 (128Mb)  315-6319A  315-6213  not present   not present  requires 610-0669 barcode reader
-MushiKing The King Of Beetles 2004 Second (Jpn) 840-0152C  24241    5 (128Mb)  315-6319A  315-6213  not present   not present  requires 610-0669 barcode reader
-MushiKing The King Of Beetles 2005 First (Jpn)  840-0158C  24286    7 (128Mb)  315-6319A  315-6213  not present   not present  requires 610-0669 barcode reader
-Oinori-daimyoujin Matsuri                       840-0126B  24053    5 (128Mb)  315-6319A  315-6213  not present   not present  no cart, requires 837-14274 "G2 EXPANSION BD" (similar to hopper 837-14381 but with ARC NET chip)
-Samba de Amigo Ver. 2000                        840-0047C  23600   11 (128Mb)  315-6319A  315-6213  317-0295-COM  ?
-Star Horse (main screens)                       840-0054C  23625    4 (128Mb)  315-6319   315-6213  not present   present      requires 837-13785 ARCNET&IO BD
-Star Horse (satellite)                          840-0056C  23627    6 (128Mb)* 315-6319   315-6213  not present   present      * +1 (64Mb), requires 837-13785 ARCNET&IO BD
-Star Horse 2001 (satellite, Rev B)              840-0078B  23739B   7 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
-Star Horse 2002 (main screens)                  840-0102B  23851    6 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
-Star Horse 2002 (sound and backup, Rev A)       840-0103B  23866A   5 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
-Star Horse 2002 (live)                          840-0104B  23867    9 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
-Star Horse Progress (main screen, Rev B)        840-0120B  24087B   6 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
-Star Horse Progress (sound & backup, Rev A)     840-0121B  24097A   6 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
-Star Horse Progress (live, Rev A)               840-0122B  24107A  11 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
-Star Horse Progress (satellite, Rev A)          840-0123B  24122A   7 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
-The King of Route 66 (Rev A)                    840-0087C  23819A  10 (128Mb)  315-6319A  315-6213  not present   present
-Virtua Fighter 4 (World)                        840-0080C  23785   11 (128Mb)  ?          ?         317-0324-COM  ?
-Virtua Striker 3 (World)                        840-0061C  23663   11 (128Mb)  315-6319A  315-6213  317-0310-COM  present
-Virtua Striker 3 (World, Rev B)                 840-0061C  23663B  11 (128Mb)  315-6319A  315-6213  317-0310-COM  present
-Wave Runner GP                                  840-0064C  24059    6 (128Mb)  315-6319A  315-6213  not present   present
-Wild Riders                                     840-0046C  23622   10 (128Mb)  315-6319A  315-6213  317-0301-COM  ?
-WWF Royal Rumble                                840-0040C  22261    8 (128Mb)  315-6319   315-6213  317-0285-COM  ?
-Zero Gunner 2                                   841-0020C  23689    5 (128Mb)  315-6319A  315-6213  317-5073-COM  present
-
-
-NFS Flash ROM board
-171-8346C (C) Sega 2005
-|---------------------------------------------------------|
-|  IC12          IC8                    ----CN2----       -|
-|             (IC22,1-7)                    IC7            |
-|                          IC6                             |
-|  IC13          IC9                              IC4      |
-|             (IC8-15)                                     |
-|                            IC5            IC2      IC3   | male side
-|  IC14          IC10             JP1             IC16     |
-|             (IC16-21)           JP2                      |
-|                                           IC1            |
-|  IC15          IC11                                      |
-|        ----CN3----                    ----CN1----        |
-|----------------------------------------------------------|
-Notes:
-      The female side of the cart PCB only has traces
-
-      IC1   - 74LVCH16245A (16bit transceiver with direction pin)
-      IC2   - XC3S50 Xilinx Spartan FPGA (TQFP144)
-      IC3   - PIC16C621A EPROM-Based 8-Bit CMOS Microcontroller (PDIP18) with internal memory
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
-      IC4   - XCF01SVG Xilinx Platform Flash In-System Programmable Configuration PROMS (TSSOP20)
-      IC5   - 74LVC08A (Quad 2-input AND gate)
-      IC6   - 74LVCH16245A (16bit transceiver with direction pin)
-      IC7   - socket for EPROM (DIP42), either 27C160 or 27C322
-  IC8-IC15  - S29GL512N FlashROM (TSOP56), 512Mb. Not all positions are populated
-      IC16  - R3112N431A Low voltage detector with output delay (SOT-23-5)
-      JP1   - JUMPER ROM board Bank: 1-2 = Master, 2-3 = Slave
-      JP2   - JUMPER IC7 EPROM: 1-2 = Disabled, 2-3 = Enabled
-   CN1/2/3  - connectors joining to main board
-      CN4   - 6 legs connector for ISP programming
-
-   Games known to use this PCB include....
-                                                    Sticker      EPROM        FLASHROMs   XC3S50   PIC16C621A    XCF01S
-Game                                                on cart      IC7#         # of SOP56  IC2#     IC3#          IC4#     Notes
--------------------------------------------------------------------------------------------------------------------------------------------
-Akatsuki Blitzkampf Ausf. Achse                     841-0058C    not present  4 (512Mb)   present  317-5130-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "5A" - IC#10 & IC#11 are empty
-Asian Dynamite / Dynamite Deka EX                   840-0175C    not present  4 (512Mb)   present  317-0495-COM  present  IC2# is labeled "VER.2"
-Asian Dynamite / Dynamite Deka EX (older)           840-0175C    not present  4 (512Mb)   present  317-0495-COM  present  2x PCBs dumped, 840-0175B and 840-0168B, contents is the same.
-Illvelo (Illmatic Envelope)                         841-0059C    not present  4 (512Mb)   present  317-5131-JPN  present  IC2# is labeled "VER.2" - IC#11 is empty
-Mamoru-kun wa Norowarete Shimatta                   841-0060C    not present  4 (512Mb)   present  317-5132-JPN  present  IC2# is labeled "VER.2"
-Manic Panic Ghost! (USA)                            840-0170C-01 not present  5 (512Mb)   present  317-0461-COM  present  requires 837-14672 sensor board (SH4 based) - PCB s/n is 840-0170B-01
-Melty Blood Actress Again (Japan)                   841-0061C    not present  6 (512Mb)   present  317-5133-JPN  present  IC2# is labeled "REV.A" - IC4# is marked "5A"
-Melty Blood Actress Again Version A (Rev A)         841-0061C    24455        6 (512Mb)   present  317-5133-JPN  present  IC2# is labeled "REV.A" - IC4# is marked "5A"
-/MushiKing The King of Beetles
-\(2K3 2ND Ver. 1.000-, China)                       840-0157C    not present  1 (512Mb)   present  317-0437-COM  present  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-/Mushiking The King Of Beetles
-\Mushiking II / III / III+ (Ver. 1.001) (World)     840-0164C    not present  2 (512Mb)   present  317-0437-COM  present  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-/Mushiking The King Of Beetles
-\Mushiking II / III / III+ (Ver. 2.001) (World)     840-0164C    24357        2 (512Mb)   present  317-0437-COM  present  IC4# is marked "18"
-/Mushiking The King Of Beetles
-\Mushiking II / III / III+ (Ver. 1.000-) (Korea)    840-0168C    not present  2 (512Mb)   present  317-0437-COM  present  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-/Mushiking The King Of Beetles
-\Mushiking IV / V / VI (World)                      840-0180C    not present  2 (512Mb)   present  317-0437-COM  present  IC2# is labeled "VER.1", IC4# is marked "8A", requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-/Mushiking The King Of Beetles
-\Mushiking IV / V / VI (Taiwan)                     840-0181C    not present  2 (512Mb)   present  317-0437-COM  present  IC2# is labeled "VER.1", IC4# is marked "8A", requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
-Mushiking The King Of Beetles 2006 First (Japan)    840-0167C    not present  2 (512Mb)   present  317-0444-JPN  present  IC4# is marked "18", require 610-0669 barcode reader
-Mushiking The King Of Beetles 2006 Second (Japan)   840-0171C    not present  2 (512Mb)   present  317-0444-JPN  present  IC4# is marked "18", require 610-0669 barcode reader
-Pokasuka Ghost!                                     840-0170C    not present  5 (512Mb)   present  317-0461-COM  present  requires 837-14672 sensor board (SH4 based)
-Radirgy Noa                                         841-0062C    not present  4 (512Mb)   present  317-5138-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "8A"
-Rhythm Tengoku                                      840-0177C    not present  4 (512Mb)   present  317-0503-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "8A"
-Driving Simulator                                   840-0178C    not present  8 (512Mb)   present  317-0502-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "8A", require 3 comm.bd. linked Naomi 2
-Star Horse Progress Returns (main screen left)      840-0183C    24480        4 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
-Star Horse Progress Returns (main screen right)     840-0184C    not present  2 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
-Star Horse Progress Returns (live and voice)        840-0185C    not present  4 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
-Star Horse Progress Returns (satellite)             840-0186C    not present  2 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
-Star Horse Progress Returns (sound)                 840-0187C    24481        4 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
-Shooting Love 2007                                  841-0057C    not present  4 (512Mb)   present  317-5129-JPN  present  IC2# is labeled "VER.2"
-Touch De Zunou (Rev A)                              840-0166C    not present  2 (512Mb)   present  317-0435-JPN  present  IC4# is marked "18", requires 837-14672 sensor board (SH4 based)
-
-
-MASK B (C) Namco 2000
-|-------------------------------------------------------------------------------------|
-|                                                               ----CN2----            -|
-|                                                                                       |
-|7        LED1                                                                          |
-|                                                                                       |
-|6        MA23  MA22  MA21  MA20  MA19  MA18  MA17  MA16  MA15  MA14  MA13  MA12        |
-|                                                                                       |
-|5                                                                          ISSI        |
-|                                                                                       |
-|4        MA11  MA10  MA9   MA8   MA7   MA6   MA5   MA4   MA3   MA2   MA1   ISSI        | male side
-|                                                                                       |
-|3                                            OSC1                                      |
-|                                                                                       |
-|2       FLASH FLASH FLASH       FLASH              NAOD                                |
-|         FL3   FL2   FL1        FL0                EC1B                                |
-|1 J J J                          X76F  NAOD                    SEGA                    |
-|  P P P                          100   EC2A                  315-5881                  |
-|  3 2 1                                                                                |
-|    A     B     C     D     E     F     H     J     K     L     M     N     P     R    |
-|             ----CN3----                                       ----CN1----             |
-|---------------------------------------------------------------------------------------|
-Notes:
-      The female side of the cart PCB only has traces
-
-        JP1 - JUMPER silkscreened   USE - NOT USE
-        JP2 - JUMPER silkscreened   64M - 128M
-        JP3 - JUMPER silkscreened BANK0 - BANK1
-         1F - FLASHROM (SOIC8) Xicor X76F100 Secure SerialFlash. Silkscreened X76F100
-         1H - NAODEC2A (QFP100) Altera MAX EPM7064S. Silkscreened NAODEC2A
-         1M - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
-2B,2C,2D,2F - DA28F640J5 FlashROM (SSOP56), either 32Mb or 64Mb. Not all positions are populated.
-              Silkscreened VOYAGER64. Looks like the equivalent of IC11/22 on Sega carts
-         2K - NAODEC1B (QFP100) Altera MAX EPM7064S. Silkscreened NAODEC1A
-         3J - oscillator 28.000MHz
-4B-4N,6B-6P - mask ROM (TSOP48), 128Mb. Not all positions are populated. Silkscreened MASK128MT
-      4P,5P - SRAM (SOJ28) 32kx8, ISSI IS61C256AH-15J
-   CN1/2/3  - connectors joining to main board
-
-   Games known to use this PCB include....
-                                            Cart  Sticker   FL0-FL3   FLASHROMs   X76F100      EPM7064   EPM7064   315-5881      Known Game
- Game                                       Type  on cart   FLASHROM  # of SOP48  IC @ 1F      IC @ 1H   IC @ 2K   IC @ 1M       code (1)    Notes
---------------------------------------------------------------------------------------------------------------------------------------------------------------
-/Gun Survivor 2 Biohazard
-\Code: Veronica (Japan, BHF1 Ver.E)         F1X   25709801  1 (64Mb)  14 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5075-COM  BHF1        uses Namco FCA JVS I/O (not dumped), will crash if COMM.BOARD not present
-/Gun Survivor 2 Biohazard
-\Code: Veronica (World, BHF2 Ver.E)         F1X   25709801  1 (64Mb)  14 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5075-COM  BHF2
-/Shin Nihon Prowrestling Toukon Retsuden 4                                                                                                   /FL0 & FL1 have pin55 raised from PCB.
-\Arcade Edition (Japan, TRF1 Ver.A)         F2X   25349801  2 (64Mb)  15 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5040-COM  TRF1        \They are connected together and go to pin89 on 2K.
-World Kicks PCB (Japan, WKC1 Ver.A)         F2    25509801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5040-COM  WKC1        uses Namco V226 JVS I/O (not dumped)
-World Kicks PCB (World, WKC2 Ver.A)         F2    25509801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5040-COM  WKC2        uses Namco V226 JVS I/O (not dumped)
-World Kicks (Japan, WK1 Ver.A)              F2    25209801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1A  317-5040-COM  WK1
-World Kicks (World, WK2 Ver.A)              F2    25209801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1A  317-5040-COM  WK2
-World Kicks (US, WK3 Ver.A)                 F2    25209801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1A  317-5040-COM  WK3
-
-(1) note: the number in the game code has the following meaning: 1 = Japan, 2 = World, 3 = US, 4 = Asia.
- real meaning of 2 and 4 is not clear, it can be like "some other part of World", also possible Europe
-
-
-MASK C (C) Namco 2000
-|-------------------------------------------------------------------------------------|
-|                                                               ----CN2----            -|
-|                                                                                       |
-|7        LED1  LED2                                                                    |
-|                                                                                       |
-|6        MA21  MA20  MA19  MA18  MA17  MA16  MA15  MA14  MA13  MA12  MA11              |
-|                                                                                       |
-|5                                                                     I     I          |
-|                                                                      S     S          |
-|4        MA10  MA9   MA8   MA7   MA6   MA5   MA4   MA3   MA2   MA1    S     S          | male side
-|                                                                      I     I          |
-|3                                     JP1                                              |
-|                                                                                       |
-|2       FLASH FLASH FLASH      FLASH  OSC1   NAOD                                      |
-|         FL3   FL2   FL1       FL0           EC3                                       |
-|1                                X76F                          SEGA                    |
-|                                 100                         315-5881                  |
-|                                                                                       |
-|    A     B     C     D     E     F     H     J     K     L     M     N     P   R   S  |
-|             ----CN3----                                       ----CN1----             |
-|---------------------------------------------------------------------------------------|
-Notes:
-      The female side of the cart PCB only has traces
-
-        JP1 - JUMPER silkscreened VPEN
-         1F - FLASHROM (SOIC8) Xicor X76F100 Secure SerialFlash. Silkscreened X76F100
-         2H - oscillator 28.000MHz
-         2J - NAODEC3 (QFP100) Cypres CY37128. Silkscreened NAODEC3
-         1M - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
-              On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
-2B,2C,2D,2F - DA28F640J5 FlashROM (SSOP56), either 32Mb or 64Mb. Not all positions are populated.
-              Silkscreened VOYAGER64. Looks like the equivalent of IC11/22 on Sega carts
-4B-4M,6B-6N - mask ROM (TSOP48), 128Mb. Not all positions are populated. Silkscreened MASK128MT
-      4N,4P - SRAM (SOJ28) 32kx8, ISSI IS61C256AH-15J
-   CN1/2/3  - connectors joining to main board
-
-   Games known to use this PCB include....
-                                              Cart  Sticker   FL0-FL3   FLASHROMs   X76F100  CY37128  315-5881      Known Game
- Game                                         Type  on cart   FLASHROM  # of SOP48  IC @ 1F  IC @ 2J  IC @ 1M       code (1)    Notes
-----------------------------------------------------------------------------------------------------------------------------------------
-Mazan: Flash of the Blade (Japan, MAZ1 Ver.A) F1X   25869812  1 (64Mb)   8 (128Mb)  present  NAODEC3  317-0266-COM  MAZ1        uses 2x Namco FCB JVS I/O (not dumped)
-Mazan: Flash of the Blade (World, MAZ2 Ver.A) F1X   25869812  1 (64Mb)   8 (128Mb)  present  NAODEC3  317-0266-COM  MAZ2        uses 2x Namco FCB JVS I/O (not dumped)
-Mazan: Flash of the Blade (US, MAZ3 Ver.A)    F1X   25869812  1 (64Mb)   8 (128Mb)  present  NAODEC3  317-0266-COM  MAZ3
-Ninja Assault (Japan, NJA1 Ver.A)             F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA1        uses Namco JYU JVS I/O
-Ninja Assault (World, NJA2 Ver.A)             F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA2
-Ninja Assault (US, NJA3 Ver.A)                F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA3
-Ninja Assault (Asia, NJA4 Ver.A)              F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA4
-
-(1) note: the number in the game code has the following meaning: 1 = Japan, 2 = World, 3 = US, 4 = Asia.
- real meaning of 2 and 4 is not clear, it can be like "some other part of World", also possible Europe
-
-      Note! Generally, games that require a special I/O board or controller will not boot at all with a
-            standard NAOMI I/O board. Usually they display a message saying the I/O board is not acceptable
-            or not connected properly.
-
-
-Sega I/O boards
----------------
-
-These are used on NAOMI and all other Sega games from 1999 onwards.
-Not all I/O boards are listed here. If you know of others, please let us know.
-
-838-13683
-838-13683-91 (sticker)
-838-13683-92 (sticker)
-838-13683-93 (sticker)
-|-----------------------------|
-| CN6     CN7   CN2  CN1 RELAY|
-| IC4 IC7          IC5    CN5 |
-| IC3                  IC6    |
-|CN3         IC1    IC2    IC9|
-|    OSC1     JP1             |
-|CN4                          |
-|  IC8               IC10     |
-|--|        JAMMA        |----|
-   |---------------------|
-Notes:
-      JVS to JAMMA I/O board. Has both digital and analog inputs
-
-              JVS test mode strings
-              ---------------------
-              NAME         SEGA ENTERPRISES,LTD.
-                           I/O 838-13683B
-                           Ver1.07
-                           99/06
-              CMD VER      1.1
-              JVS VER      2.0
-              COM VER      1.0
-              SWITCH       2 PLAYER(S) 11 BITS
-              COIN         2 SLOT
-              ANALOG       8 CH
-              ROTARY       0 CH
-              KEYCODE      0
-              SCREEN       X:0 Y:0 CH:0
-              CARD         0 SLOT
-              HOPPER OUT   0 CH
-              DRIVER OUT   8 SLOT
-              ANALOG OUT   0 CH
-              CHARACTER    CHARA:0 LINE:0
-              BACKUP       0
-
-      CN1   - USB connector type A
-      CN2   - USB connector type B
-      CN3   - 14 pin connector used for switch input or lamp output via jumper setting
-              1-2    +5V
-              3      NC
-              4-6    1P SW6-SW8
-              7      NC
-              8-10   2P SW6-SW8
-              11-12  NC
-              13-14  GND
-      CN4   - 2 pin connector
-      CN5   - 15 pin VGA connector
-      CN6   - 6 pin connector used for 5 volt and 12 volt power input/output
-              1-2 +5V
-              3-4 +12V
-              5-6 GND
-      CN7   - 26 pin analog controls connector
-              1-2  +5V              15     Reserved
-              3    1P Analog Y      16     Reserved
-              4    2P Analog Y      21     Reserved
-              9    1P Analog X      22     Reserved
-              10   2P Analog X      23-24  GND
-      IC1   - Toshiba TMP90PH44 microcontroller with sticker 'SP5001-B' (SDIP64)
-      IC2   - location for TMP90PH44 QFP64 (not used)
-      IC3   - 74HC541 (SOIC20)
-      IC4   - BA6212 (DIP20)
-      IC5   - Analog Devices ADM485 (SOIC8)
-      IC6   - 5W393 (SOIC8)
-      IC7   - 74HC4052 (SOIC16)
-      IC8   - Toshiba TD62384 (SOIC16)
-      IC9   - A7666FS (SOIC16)
-      IC10  - 74F86 (SOIC14)
-      JP1   - Set in position A to use CN3 as input for switches. Set in position B to use as output (for lamps etc)
-              When in position A, in the JVS test mode, 'SWITCH' becomes '2 PLAYER(S) 15 BITS' and 'DRIVER OUT' becomes '0 SLOT'
-      RELAY - Omron G6S-2 relay
-      OSC1  - 14.74MHz
-
-
-837-13551
-837-13551-92 (sticker)
-837-13551-93 (sticker)
-|-----------------------------|
-|CN4 CN5         CN6   CN7 CN8|
-|LED   ADM485                 |
-|  RELAY         IC1A    *    |
-|                             |
-|                    14.745MHz|
-|            PS2801-4(x8)     |
-|                          LED|
-|CN1 CN2      CN3             |
-|-----------------------------|
-Notes:
-             JVS I/O board. Has both digital and analogue inputs.
-             This is the most common type. Used on Sega driving games, NAOMI, Hikaru, Triforce, Chihiro etc
-
-             JVS test mode strings
-             ---------------------
-             NAME         SEGA ENTERPRISES,LTD.
-                          I/O BD JVS
-                          837-13551
-                          Ver1.00
-             CMD VER      1.1
-             JVS VER      2.0
-             COM VER      1.0
-             SWITCH       2 PLAYER(S) 13 BITS
-             COIN         2 SLOT(S)
-             ANALOG       8 CH
-             ROTARY       0 CH
-             KEYCODE      0
-             SCREEN       X:0 Y:0 CH:0
-             CARD         0 SLOT(S)
-             HOPPER OUT   0 CH
-             DRIVER OUT   6 CH
-             ANALOG OUT   0 CH
-             CHARACTER    CHARA:0 LINE:0
-             BACKUP       0
-
-      IC1A - Toshiba TMP90PH44 microcontroller marked '315-6215' (SDIP64)
-         * - location under the PCB for TMP90PH44 QFP64 (not used)
-     RELAY - NEC EB2-4.5NU relay
-    ADM485 - Analog Devices ADM485
-       CN1 - 5 pin connector 12 volt power input
-             1-2 +12V
-             3 NC
-             4-5 GND
-       CN2 - 5 pin connector 12 volt power output
-             1-2 +12V
-             3 NC
-             4-5 GND
-       CN3 - 60 pin digital input connector
-             1-8   +5V          33    1P SW4
-             9-15  GND          34    2P SW4
-             16    NC           35    1P SW5
-             17    1P Start     36    2P SW5
-             18    2P Start     37    1P SW6
-             19    1P Right     38    2P SW6
-             20    2P Right     39    1P SW7
-             21    1P Left      40    2P SW7
-             22    2P Left      41    1P Service Credit
-             23    1P Up        42    2P Service Credit
-             24    2P Up        43    Test SW
-             25    1P Down      44    Tilt SW
-             26    2P Down      45    Coin SW1
-             27    1P SW1       46    Coin SW2
-             28    2P SW1       47-48 NC
-             29    1P SW2       49-50 Coin Meter 1 & 2
-             30    2P SW2       51-56 Output 1-6
-             31    1P SW3       57-60 +12V
-             32    2P SW3
-             Note: For coin input to work, the coin meters need to be connected to
-             pins 49 and 50, or tie +5 volts to pin 49 and 50 via a resistor.
-       CN4 - USB connector type B
-       CN5 - USB connector type A
-       CN6 - Analog I/O connector
-             1-2   VCC     15    AD 2
-             3     AD 0    16    AD 6
-             4     AD 4    17-18 NC
-             5     GND     19-20 VCC
-             6     GND     21    AD 3
-             7-8   NC      22    AD 7
-             9     AD 1    23    GND
-             10    AD 5    24    GND
-             11-14 NC      25-26 NC
-       CN7 - 4 pin connector 5V power input
-             1-2 +5v       3-4 GND
-       CN8 - 4 pin connector 5V power out
-             1-2 +5v       3-4 GND
-
-
-837-13741
-837-13844-02 (sticker)
-837-14645
-|-----------------------------|
-|       CN8        CN9        |
-|DB9                       CN1|
-|RESET_SW |----|              |
-|         |IC6 |  OSC1     CN5|
-|         |----|              |
-|CN7      LED  DSW1(5)     CN2|
-|   OSC2   RELAY              |
-|CNx  USB USB  IC7 LED     CN6|
-|-----------------------------|
-Notes: (most info taken from poor quality pics/scans, better info is needed)
-
-             JVS I/O board 2. Supports digital and analogue inputs, rotary input,
-             touch screens (ELO AccuTouch-compatible) and printer output using
-             extended JVS commands. This features can be enabled or disabled
-             by switching DIPSW 1-5.
-             This board is used with F355, Ghost Squad, and many
-             others including network/satellite games.
-
-             JVS test mode strings
-             ---------------------
-
-             NAME         SEGA ENTERPRISES,LTD.;837-13741
-                          I/O CONTROL BD2;Ver0.15;99/06
-             CMD VER      1.1
-             JVS VER      2.0
-             COM VER      1.0
-             SWITCH       2 PLAYERS 12BITS
-             COIN         2 SLOTS
-             ANALOG       8CH
-             DRIVER OUT   22CH
-
-      IC6  - Sega 315-6146 custom IC (QFP176)
-      IC7  - 27C512 EPROM with label 'EPR-22082' (DIP28)
-             On plain 837-13844 (no -02) this is 'EPR-21868' (DIP28)
-             On later 837-14645 it is 'EPR-24354'
-      IC8  - Sharp LH52256 32k x8 SRAM (SOP28)
-      IC10 - NEC D71054GB programmable counter/timer (QFP44)
-      OSC1 - 14.7456MHz
-      OSC2 - 32MHz
-      CNx  - 6 pin connector
-      CN1  - 5 pin connector 12 volt power input
-             1-2 +12V
-             3 NC
-             4-5 GND
-      CN2  - 4 pin connector 5V power input
-             1-2 +5v
-             3-4 GND
-      CN5  - 5 pin connector 12 volt power output
-             1-2 +12V
-             3 NC
-             4-5 GND
-      CN6  - 4 pin connector 5V power output
-             1-2 +5v
-             3-4 GND
-      CN7  - 26 pin connector (many pins unknown)
-             1  +5V              14
-             2                   15  Analog Output
-             3  Analog Output    16
-             4                   17  GND
-             5  GND              18
-             6                   19  +5V
-             7  +5V              20
-             8                   21  Analog Output
-             9  Analog Output    22
-             10                  23  GND
-             11 GND              24
-             12                  25
-             13 +5V              26
-      CN8  - 40 pin connector (many pins unknown)
-             3-5   +5V           21    Switch
-             7-9   GND           22    Switch
-             13-14 Coin SW1/2    23    Switch
-             15    Test SW       24    Switch
-             17    1P Start SW   25    2P Start SW
-             18    Service SW    31    Switch
-             19    Switch        32    Switch
-             20    Switch        33-40 RX1-RX8 (for communications)
-      CN9  - 34 pin connector (some pins unknown)
-             1-4   +5V
-             5-8   GND
-             9-10  Coin Meter 1 & 2
-             11    Lamp
-             12    Lamp
-             13    Lamp
-             14    Lamp
-             15    Lamp
-             16    Lamp
-             17    Lamp
-             18    Lamp
-             19    Lamp
-             20    Lamp
-             21    Coin LED
-             22-24 ?
-             25-32 TX1-TX8 (for communications)
-             33-34 12V
-
-
-837-13938
-171-7807A
-|--------------------|
-|CN2      CN1    IC9S|
-|         OSC1       |
-|      |-----|       |
-|      | IC2 |OSC2   |
-| CN3  |     |       |
-|  IC7S|-----|    IC3|
-|LED    CN4     IC4  |
-|--------------------|
-Notes:
-      This is the I/O board used in Dynamic Golf, Out Trigger, Shootout Pool,
-      Shootout Pool Prize, Kick'4'Cash, Crackin' DJ 1&2
-      for the trackballs and other rotary type game controls.
-      It must be daisy-chained to the normal I/O board with a USB cable.
-
-      CN1 - 24 pin connector (not used on Dynamic Golf, other use unknown)
-      CN2 - 4 pin connector used for 5 volt power input
-      CN3 - USB connector type B
-      CN4 - 16 pin connector used for buttons and trackball
-      IC1 - HC240 logic IC (SOIC20)
-      IC2 - Sega 315-6146 custom IC (QFP176)
-      IC3 - 27C512 EPROM with label 'EPR-22084' (DIP28)
-      IC4 - HC4020 logic IC (SOIC16)
-      These parts on the other side of the PCB....
-      IC7S - Analog Devices ADM485 (SOIC8)
-      IC9S - Sharp LH52256 32k x8 SRAM (SOP28)
-      OSC1 - 14.7456MHz
-      OSC2 - 32MHz
-      Not shown above.... Sharp PC410 (x8, at PC9S to PC16S)
-                          HC74 at IC8S
-                          34164 (?) at IC10S (SOIC8)
-
-Sega's I/O board has:
-- spare output of 5V, 12V, and GND (from JAMMA power input via noise filter)
-- analog input
-- USB input (connect to NAOMI motherboard)
-- USB output (not used)
-- D-sub 15pin VGA-compatible connector (connect JVS video output, the signal is routed to JAMMA connector, signal is amplified to 3Vp-p and H/V sync signal is mixed (composite))
-- external I/O connector (JST 12pin)
-- switch to select function of external I/O connector (extra button input or 7-seg LED(x2) output of total wins for 'Versus City' cabinet)
-- spare audio input (the signal goes to JAMMA speaker output)
-- JAMMA connector
-
-external I/O connector
-
-old version
- 1 +5V
- 2 +5V
- 3 +5V
- 4 1P PUSH 4
- 5 1P PUSH 5
- 6 1P PUSH 6
- 7 1P PUSH 7
- 8 2P PUSH 4
- 9 2P PUSH 5
-10 2P PUSH 6
-11 2P PUSH 7
-12 GND
-13 GND
-14 GND
-(PUSH4 and 5 are common to JAMMA)
-
-new version
- 1 +5V
- 2 +5V
- 3 +5V
- 4 1P PUSH 6
- 5 1P PUSH 7
- 6 1P PUSH 8
- 7 1P PUSH 9
- 8 2P PUSH 6
- 9 2P PUSH 7
-10 2P PUSH 8
-11 2P PUSH 9
-12 GND
-13 GND
-14 GND
-
-mahjong panel uses ext. I/O 4-8 (regardless of I/O board version)
-key matrix is shown in below
-
-  +------------------------------------ ext. I/O 8
-  |     +------------------------------ ext. I/O 7
-  |     |     +------------------------ ext. I/O 6
-  |     |     |     +------------------ ext. I/O 5
-  |     |     |     |     +------------ ext. I/O 4
-(LST)-( D )-( C )-( B )-( A )---------- JAMMA 17 (1p start)
-  |     |     |     |     |
-  |   ( H )-( G )-( F )-( E )---------- JAMMA 18 (1p up)
-  |     |     |     |     |
-  |   ( L )-( K )-( J )-( I )---------- JAMMA 19 (1p down)
-  |     |     |     |     |
-(F/F)-(PON)-(CHI)-( N )-( M )---------- JAMMA 20 (1p left)
-        |     |     |     |
-        +---(RON)-(RCH)-(KAN)---------- JAMMA 21 (1p right)
-              |     |     |
-              +---(BET)-(STR)---------- JAMMA 22 (1p push1)
-
-* LST = Last chance, F/F = Flip flop, STR = Start
-
-**************************************************************************************************/
+/*
+ *     NAOMI (c) 1998 Sega
+ *     NAOMI2 (c) 2000 Sega
+ *
+ * Notes:
+ *     - The later revision games (released after GD-ROM had been discontinued) require the 'h'
+ *       revision bios, which checks the SH-4 ID register.
+ *
+ *     - List of boot error codes can be seen at https://wiki.arcadeotaku.com/w/Sega_NAOMI_Error_Codes
+ *
+ *     - NAOMI2 is backwards compatible with regular NAOMI.
+ *
+ * Guru's Readmes
+ *
+ * Sega NAOMI Mainboard PCB Layout
+ * 837-13544-01
+ * 171-7772F
+ * 837-13707 (sticker)
+ * (C) SEGA 1999
+ * |---------------------------------------------------|
+ * |    CN1                           CN3              |
+ * |PC910  62256   EPF8452AQC160-3                     |
+ * |    BATTERY EPC1064   JP4  3771  93C46             |
+ * |A179B    315-6188.IC31     3771                3773|
+ * |ADM485  BIOS.IC27   5264165            5264165     |
+ * |                    5264165  |-----|   5264165     |
+ * |    CN2                      | SH4 |               |
+ * |                             |     | 33.3333MHz    |
+ * |CN26                         |-----|          27MHz|
+ * |                                         CY2308SC-3|
+ * |        KM416S4030      |------|     HY57V161610   |
+ * |                        | POWER|     HY57V161610   |
+ * | C844         315-6232  | VR2  |             32MHz |
+ * |            33.8688MHz  |------|     HY57V161610   |
+ * |                         32.768MHz   HY57V161610   |
+ * |      PCM1725    JP1                    62256      |
+ * |                     HY57V161610                   |
+ * |                          HY57V161610              |
+ * |              315-6145                             |
+ * |CN25                CY2308SC-3          315-6146   |
+ * |          LED1                              93C46  |
+ * |          LED2                     14.7456MHz      |
+ * |---------------------------------------------------|
+ * Notes:
+ *             SH4 - Hitachi HD6417091 SH4 CPU (BGAxxx, with heatsink)
+ *        POWERVR2 - VideoLogic/NEC 'CLX2/HOLLY' chipset and PowerVR2 GPU (large BGAxxx, with heatsink and fan)
+ * EPF8452AQC160-3 - Altera FLEX EPF8452AQC160-3 FPGA (QFP160)
+ *           93C46 - 128 bytes serial EEPROM (SOIC8)
+ *       BIOS.IC27 - 27C160 EPROM (DIP42)
+ *         5264165 - Hitachi 5264165FTTA60 1M x 16-bit x 4-banks (64Mbit) SDRAM (TSOPII-54)
+ *     HY57V161610 - Hynix HY57V161610DTC-8 512k x 16-bit x 2-banks (16Mbit) SDRAM (TSOPII-50)
+ *      KM416S4030 - Samsung KM416S4030 1M x 16-bit x 4 Banks SDRAM (TSOPII-54)
+ *           62256 - 32k x8-bit SRAM (SOP28)
+ *        315-6145 - video DAC/encoder, BU1426KS equivalent (QFP56)
+ *        315-6146 - Sega Custom Z80-based MCU (QFP176)
+ *        315-6188 - Altera EPC1064PC8 FPGA Configuration Device with sticker '315-6188' at IC31 (DIP8)
+ *        315-6232 - Yamaha AICA SPU (QFP100)
+ *      CY2308SC-3 - Cypress CY2308SC-3 2-Bank 4-Output Tri-state PLL Programmable Clock Generator IC with 2X or 4X outputs and Zero Delay Buffer (SOIC16)
+ *            C844 - NEC uPC844 Quad Operational Amplifier (SOIC14)
+ *           A179B - TI SN75179B Differential Driver and Receiver Pair (DIP8)
+ *          ADM485 - Analog Devices ADM485 +5 V Low Power EIA RS-485 Transceiver (SOIC8)
+ *         PCM1725 - Burr-Brown PCM1725 Stereo Audio Digital to Analog Converter 16 Bits, 96kHz Sampling (SOIC14)
+ *             JP1 - AICA sound block Master Clock source: 2-3 - onboard OSC1 33.8688MHz (default), 1-2 - cart/DIMM connector CN2 pin A48 (alt setting, not used at practice, there is no known devices which provide external AICA clock).
+ *             JP2 - (not mounted) Fan check: 1-2 - hold reset if fan not working (default), 2-3 - disabled.
+ *             JP3 - (not mounted) 315-6146 to Maple port 0 comms: 2-3 - enabled (default), 1-2 - disabled.
+ *             JP4 - Ext.NMI from CN1 A3 goes to: 2-3 - SH-4 NMI (default), 1-2 - SH-4 TCLK.
+ *         CN1/2/3 - Connectors for ROM cart or GDROM DIMM Unit
+ *         CN25/26 - Connectors for Filter Board
+ *
+ * 171-8183C
+ * 837-14351 (sticker)
+ * (C) SEGA 2001
+ * Later board revision, components layout more similar to Naomi 2, was added JP9-JP13 jumpers to configure CN8 serial port type, see below Naomi 2 description.
+ * However, CN8 serial lines uses TTL UART 3V3 voltage levels, not +-12V RS-232C like Naomi 2.
+ *
+ * 171-8183E
+ * 837-14601 (sticker)
+ * (C) SEGA 2001
+ * Latest known revision, most notable difference - uses Actel FPGA instead of Altera FLEX.
+ *
+ * Main components are later revisions (same as was seen in Sega-made Atomiswave PCB):
+ *       HD6417091T - Hitachi SH4 CPU, CPU version register = 0x040206c8, where 06 means it should be 7750S type, but it's not and missing 7750S's expanded features like INTC "Interrupt priority D" register.
+ *        315-6318A - HOLLY chipset
+ *        315-6258A - video DAC/encoder, (QFP56)
+ *        315-6232A - Yamaha AICA SPU (QFP100)
+ *        315-6146A - custom Z80-based MCU (QFP176), was verified same firmware as 315-6146.
+ *         315-6415 - Actel A54SX08A FPGA
+ *
+ * Sega NAOMI 2 Mainboard PCB Layout
+ * 837-14009-01
+ * 171-8082C
+ * 837-14123 (sticker)
+ * (C) SEGA 1999
+ * |---------------------------------------------------|
+ * |    CN1  32MHz   BATTERY          CN3              |
+ * |PC910   315-6146 S-CAP        62256   315-6188.IC31|
+ * |A179B  62256 *93C46      BIOS.IC27 EPF8452         |
+ * |   ADM485      14.7456MHz                     D4721|
+ * |     5264165 315-6232    315-6268  93C46           |
+ * |PCM1725       33.8688MHz      33.3333MHz           |
+ * |               32.768kHz                           |
+ * |    CN2          CY2308  |-----|                   |
+ * |                         | SH4 |                   |
+ * |CN26                     |     |                   |
+ * | C844          *CY2308   |-----|                   |
+ * | 315-6258             5264165  5264165             |
+ * |     315-6269        *5264165 *5264165 16M  16M    |
+ * | 315-6258                             *16M *16M    |
+ * |       16M|--------|    |--------|    |--------|   |
+ * |       16M|315-6267|    |315-6289|    |315-6267|16M|
+ * |      *16M|        |    |        |    |        |16M|
+ * |      *16M|        |    |        |    |        |*16M
+ * |MC33470   |--------|    |--------|    |--------|*16M
+ * |CN25       16M  16M      64M  64M                  |
+ * |*3771     *16M *16M     *64M *64M             3771 |
+ * |                                        27MHz 3771 |
+ * |                  LED2 LED1    *CY2308 CY2292  3773|
+ * |---------------------------------------------------|
+ * Notes: (* - these parts on other side of PCB)
+ *             SH4 - Hitachi HD6417091 SH4 CPU (BGAxxx, with heatsink)
+ *       BIOS.IC27 - 27C160 EPROM (DIP42)
+ *         EPF8452 - Altera FLEX EPF8452AQC160-3 FPGA (QFP160)
+ *           93C46 - 128 bytes serial EEPROM (SOIC8)
+ *         5264165 - Hitachi 5264165FTTA60 1M x 16-bit x 4-banks (64Mbit) SDRAM (TSOP-II 54)
+ *             16M - Hynix HY57V161610DTC-8 512k x 16-bit x 2-banks (16Mbit) SDRAM (TSOP-II 50)
+ *             64M - NEC D4564323 512k x 32-bit x 4-banks (64Mbit) SDRAM (TSOP-II 86)
+ *           62256 - 32k x8-bit SRAM (SOP28)
+ *        315-6146 - Sega Custom Z80-based MCU (QFP176)
+ *        315-6188 - Altera EPC1064PC8 FPGA Configuration Device with sticker '315-6188' at IC31 (DIP8)
+ *        315-6232 - Yamaha AICA SPU (QFP100)
+ *        315-6258 - video DAC/encoder, BU1426KS equivalent (QFP56, x2)
+ *        315-6267 - VideoLogic/NEC 'CLX2/HOLLY' chipset and PowerVR2 GPU (large BGAxxx, with heatsink and fan, x2)
+ *        315-6268 - Altera EPM7032AELC44-10 CPLD with sticker '315-6268' (PLCC44)
+ *        315-6269 - Altera MAX EPM7064AETC100-10 CPLD with sticker '315-6269' (TQFP100)
+ *        315-6289 - VideoLogic/NEC 'ELAN' T&L coprocessor (large BGAxxx, with heatsink)
+ *         MC33470 - ON Semiconductor MC33470 Synchronous Rectification DC/DC Converter Programmable Integrated Controller (SOIC20)
+ *          CY2308 - Cypress CY2308SC-3 2-Bank 4-Output Tri-state PLL Programmable Clock Generator IC with 2X or 4X outputs and Zero Delay Buffer (SOIC16)
+ *          CY2292 - Cypress CY2292SL Three-PLL General-Purpose EPROM Programmable Clock Generator IC (SOIC16)
+ *           A179B - TI SN75179B Differential Driver and Receiver Pair (SOIC8)
+ *          ADM485 - Analog Devices ADM485 +5 V Low Power EIA RS-485 Transceiver (SOIC8)
+ *           PC910 - Sharp PC910 Ultra-high Speed Response OPIC Photocoupler (DIP8)
+ *           D4721 - NEC uPD4721GS RS-232 Line Driver/Receiver at 3.3V / 5V (TSSOP20)
+ *            3771 - Fujitsu MB3771 Power Supply Monitor (i.e. reset) IC (SOIC8)
+ *            3773 - Fujitsu MB3773 Power Supply Monitor with Watch-Dog Timer (SOIC8)
+ *            C844 - NEC uPC844 Quad Operational Amplifier (SOIC14)
+ *         PCM1725 - Burr-Brown PCM1725 Stereo Audio Digital to Analog Converter 16 Bits, 96kHz Sampling (SOIC14)
+ *         BATTERY - 3v Coin Battery
+ *           S-CAP - 5.5v 0.1f Supercap
+ *     LED1 / LED2 - Red LED / Green LED
+ *         CN1/2/3 - Connectors for ROM cart or GDROM DIMM Unit
+ *         CN25/26 - Connectors for Filter Board
+ *        JP9-JP13 - JUMPERs set CN8 connector function: 1-2 = RS422 (315-6146 "MIE"), 2-3 = RS232C (SH4 SCIF)
+ *                         CN8  1-2   2-3
+ *                   JP9    1   RXD+  RXD
+ *                   JP10   4   TXD+  RTS
+ *                   JP11   2   RXD-  TXD
+ *                   JP12   5   TXD-  CTS
+ *                   JP13  3/6  422   232  (GND)
+ *
+ * Filter Board
+ * 839-1069
+ * |----------------------------------------------------|
+ * |SW2 SW1   DIPSW   CN5                      CN12 CN10|
+ * |                                                    |
+ * |                                                    |
+ * |           DIN1                     DIN2            |
+ * |                                                    |
+ * |               CNTX  CNRX                           |
+ * | CN9    CN8                                         |
+ * |    CN7     CN6           CN4       CN3    CN2   CN1|
+ * |----------------------------------------------------|
+ * Notes:
+ *       CN1/CN2 - Power input
+ *           CN3 - HD15 (i.e. VGA connector) RGB Video Output @ 15kHz or 31.5kHz
+ *           CN4 - RCA Audio Output connectors
+ *           CN5 - USB connector (connection to I/O board)
+ *           CN6 - 10 pin connector labelled 'MAPLE 0-1'
+ *           CN7 - 11 pin connector labelled 'MAPLE 2-3'
+ *           CN8 - RS422 connector
+ *           CN9 - Midi connector
+ *     CNTX/CNRX - Network connectors
+ *     DIN1/DIN2 - Connectors joining to mainboard CN25/26
+ *           SW1 - Test Switch
+ *           SW2 - Service Switch
+ *         DIPSW - 4-position DIP switch block
+ *          CN10 - 12 volt output for internal case exhaust fan
+ *          CN11 - RGB connector (not populated)
+ *          CN12 - 5 volt output connector
+ *
+ * BIOS Version Information                                                                                   |
+ *     BIOS Label               |  Support    | mobo s/n    | 171-7978B   | Support | Support   | 171-8346C   |
+ * ---------------------------- | Multi-Board | EEPROM type | M1-type     | DIMM    | Net-DIMM  | M4-type     |
+ *     NAOMI     |  Naomi 2     |             |             | ROM board   |         |           | ROM board   |
+ *   EPR-21576B  (and earlier)  |   No        |  X76F100    |   No        |   No    |    No     |   No        |
+ *   EPR-21576C  |              |   Yes       |  X76F100    |   No        |   No    |    No     |   No        |
+ *   EPR-21576D  |              |   Yes       |   Any       |   Yes       |   No    |    No     |   No        |
+ *   EPR-21576E  |  EPR-23605   |   Yes       |   Any       |   Yes       |   Yes   |    No     |   No        |
+ *               |  EPR-23605A  |   Yes       |   Any       |   Yes       |   Yes   |    Yes    |   No        |
+ *   EPR-21576G  |  EPR-23605B  |   Yes       |   Any       |   Yes       |   Yes   |    Yes    |   No        |
+ *   EPR-21576H  |  EPR-23605C  |   Yes       |   Any       |   Yes       |   Yes   |    Yes    |   Yes       |
+ *
+ * NAOMI ROM cart usage
+ * There are 6 known types of carts manufactured by Sega: 171-7885A, 171-7919A, 171-7930B, 171-7978B, 171-8132B, 171-8346C
+ * There are also 2 types of carts manufactured by Namco: MASK-B, MASK-C
+ *
+ * PFSB Flash ROM board
+ * 837-13591  171-7885A (C) Sega 1998
+ * |------------------------------------------------------------|
+ * |                                          ----CN2----       -|
+ * |                                                      JJ     |
+ * |                                               IC44   PP     |
+ * |                                                      21     |
+ * |                OSC1                                         |
+ * |                     IC41     IC42                    IC22   | male side
+ * |                                               IC45          |
+ * |                JJ                                           |
+ * |                PP                                           |
+ * |                34 IC37                                      |
+ * |        ----CN3----                       ----CN1----        |
+ * |-------------------------------------------------------------|
+ *
+ *  |------------------------------------------------------------|
+ * |-       ----CN2----                                          |
+ * |                                                             |
+ * |IC11S IC10S IC9S IC8S IC7S IC6S IC5S IC4S IC3S IC2S IC1S     |
+ * |ROM11 ROM10 ROM9 ROM8 ROM7 ROM6 ROM5 ROM4 ROM3 ROM2 ROM1     |
+ * |                                                             |
+ * | IC21S IC20S IC19S IC18S IC17S IC16S IC15S IC14S IC13S IC12S | female side
+ * | ROM21 ROM20 ROM19 ROM18 ROM17 ROM16 ROM15 ROM14 ROM13 ROM12 |
+ * |                                                             |
+ * |                                                             |
+ * |                                                             |
+ * |        ----CN1----                       ----CN3----        |
+ * |-------------------------------------------------------------|
+ * Notes:
+ *       OSC1  - oscillator 28.000MHz
+ *       JP1   - JUMPER ROM0 (IC22) size: 1-2 = 32M, 2-3 = 16M
+ *       JP2   - JUMPER ROM0 write: 1-2 = Enabled, 2-3 = Disabled
+ *       JP3,4 - JUMPERS Bank select: 1-2 1-2 = Master, 2-3 2-3 = Slave (slave data accessed at +0x10000000 at cart address space)
+ *  IC1S-IC21S - FlashROM (SOP56), either 32Mb or 64Mb. Not all positions are populated
+ *       IC22  - EPROM (DIP42), either 27C160 or 27C322
+ *       IC37  - FlashROM (SOIC8) Xicor X76F100 Secure SerialFlash
+ *       IC41  - Sega 315-6206 Altera MAX EPM7064S (QFP100)
+ *       IC42  - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ *  IC44-IC45  - SRAM (SOJ28) 32kx8, either IDT71256 or CY7C199
+ *    CN1/2/3  - connectors joining to main board
+ *
+ * Games known to use this PCB include....
+ *                                               Sticker    EPROM   FLASHROMs   X76F100  EPM7064S  315-5881
+ * Game                                          on cart    IC22#   # of SOP56  IC37#    IC41#     IC42#         Notes
+ * Club Kart (2003, prototype, set 1)              no cart  *       21 (64Mb)   present  315-6206  not present   * flash-PCB
+ * Club Kart (2003, prototype, set 2)              no cart  *       21 (64Mb)   present  315-6206  present       * flash-PCB
+ * Club Kart Prize Version B (prototype)         840-0129C**031216  21*(64Mb)   present  315-6206  present       ** Cart case probably borrowed from other game version, ROM board have labels "840-0137C-P" "KART VER-B", * - only flash ROMs 2-17 contain game data.
+ * Crackin' DJ part 2                            840-0068C  23674   20 (64Mb)   present  315-6206  317-0311-COM  PCB have label 840-0068B-01 837-14124, requires regular 837-13551 and 837-13938 rotary JVS boards, and turntable simulation
+ * Crazy Taxi                                    840-0002C  ?       13 (64Mb)   ?        315-6206  ?             not dumped, likely same as regular 171-7919A cart
+ * Derby Owners Club World Edition (Rev T)       840-0088C  22336T  14 (64Mb)   present  315-6206  not present
+ * Ferrari F355 Challenge (private show version)   no cart  **      21*(64Mb)   present  315-6206  317-0254-COM  * only first 19 flash roms contain game data, ** flash-PCB
+ * Ferrari F355 Challenge (twin/deluxe, preview)   no cart  22848P* 21 (64Mb)   present  315-6206  317-0267-COM  * other ROM board we've seen had 2x flashroms PCB instead of IC22 EEPROM, contents is the same.
+ * /Ferrari F355 Challenge 2 - International
+ * \Course Edition (twin/deluxe, prototype)        no cart  23399   21 (64Mb)   present  315-6206  317-0287-COM  content is the same as regular 171-7919A cart
+ * Inu no Osanpo / Dog Walking (Rev A)           840-0073C  22294A  16 (64Mb)   present  315-6206  317-0316-JPN  requires 837-13844 JVS IO with DIPSW 1 ON
+ * /Mushiking The King Of Beetle
+ * \(MUSHIUSA '04 1ST, Prototype)              not present  none    11*(64Mb)   present  315-6206  not present   * only first 7 flash roms contain game data, PCB have label 840-0150B-FLS.
+ * /Nittere Shiki! Mirai Yosou Studio
+ * \NTV Future Forecast Studio (Japan, Rev A)    840-0038C  23419A  18*(64Mb)   present  315-6206  317-0282-JPN  * IC12s flash ROM populated but empty/unused. Require 837-13844 JVS IO with DIPSW 5 On, ELO AccuTouch-compatible touch screen controller and special printer.
+ * Samba de Amigo (prototype)                      no cart  **      21*(64Mb)   present  315-6206  317-0270-COM  * only first 14 flash roms contain game data, ** instead of EPROM have tiny PCB with 2 flashroms on it
+ * /Shootout Pool Prize (Export) / Shootout
+ * \Pool The Medal (Japan) Version B (prototype) 840-0136C  **      21*(64Mb)   present  317-6206  not present   * only first 4 flash roms contain game data, ** instead of EPROM have tiny PCB with 2 flashroms on it
+ * Soul Surfer (Rev A)                           840-0095C  23838C  21 (64Mb)   present  315-6206  not present
+ * Star Horse (live and backup)                  840-0055B  23626   17 (64Mb)   present  315-6206  not present   requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress (backup data)             840-0034B  -        2 (64Mb)   present  315-6206  not present   not contain game data, used in stack with 840-0121(sound&backup) ROM board as game backup data storage, have JP3 and JP4 in position 2-3
+ * The House of the Dead 2 (prototype)             no cart  A1E2    21 (64Mb)   present  315-6206  present       no label on IC42
+ * The King of Route 66 (prototype)                no cart  23819*  21 (64Mb)   present  315-6206  not present   * flash-PCB with printed label "EPR-23819 IC22 0109 CHK" handwritten "1/11" - it is assumed that only 20 flash roms are used
+ * The King of Route 66 (Rev A)                  840-0087C  23819A  20 (64Mb)   present  315-6206  not present   content is the same as regular 171-8132B cart
+ * The Maze of the Kings (prototype)               no cart  *       21 (64Mb)   present  315-6206  FRI           * flash-PCB, not dumped but known to exist
+ * Tokyo Bus Guide (Rev A)                       840-0045C  23468A  18 (64Mb)   present  315-6206  317-0290-COM  requires 837-13844 JVS IO
+ * Virtua Athletics / Virtua Athlete (prototype)   no cart  none    21*(64Mb)   present  315-6206  present       * only first 14 flash roms contain game data, have Japan text label "Overseas sales (NA & EU)"
+ * Virtua Golf / Dynamic Golf (prototype)      not present  *       21*(64Mb)   present  315-6206  present       * instead of EPROM have tiny PCB with 2 flashroms on it, only first 11 flash roms contain game data
+ * Virtua NBA (prototype)                          no cart  *       21 (64Mb)   present  315-6206  317-0271-COM  * instead of EPROM have tiny PCB with 2 flashroms on it
+ * Virtua NBA (prototype, 15.11)                   no cart  *       21 (64Mb)   present  315-6206  317-0271-COM  * instead of EPROM have tiny PCB with 2 flashroms on it
+ * Virtua Tennis / Power Smash (prototype)         no cart  *       21 (64Mb)   present  315-6206  317-0263-COM  * flash-PCB, title screen have label "SOFT R&D Dept.#3", not dumped but known to exist
+ * Wave Runner GP (USA, Rev A)                   840-0064C  23725A  12 (64Mb)   present  315-6206  317-0306-COM  PCB s/n is 840-0064B-01
+ * Wave Runner GP                                840-0064C  ?       12 (64Mb)   ?        315-6206  ?             not dumped, IC22 sums 4F04 / BA28
+ *
+ * PFSB 64M Mask ROM board
+ * 837-13668  171-7919A (C) Sega 1998
+ * |---------------------------------------------------------|
+ * |                                       ----CN2----       -|
+ * |IC1   IC2   IC3   IC4   IC5   IC6                      JP1|
+ * |ROM1  ROM2  ROM3  ROM4  ROM5  ROM6            IC42        |
+ * |                                        IC45              |
+ * |                                        IC44         IC22 |
+ * |            IC7  IC8  IC9  IC10  IC11                     | male side
+ * |            ROM7 ROM8 ROM9 ROM10 ROM11        IC41        |
+ * |                                                          |
+ * |                                              28MHz       |
+ * |                                                          |
+ * |        ----CN3----        IC37        ----CN1----        |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       The other side of the cart PCB just has more locations for
+ *       SOP44 mask ROMs... IC12S to IC21S (ROM12 to ROM21)
+ *
+ *   IC1-IC21S - MaskROM (SOP44), either 32Mb or 64Mb. Not all positions are populated
+ *       IC22  - EPROM (DIP42), either 27C160 or 27C322
+ *       JP1   - JUMPER Sets the size of the EPROM. 1-2 = 32M, 2-3 = 16M
+ *       IC37  - FlashROM (SOIC8) Xicor X76F100 Secure SerialFlash
+ *       IC41  - Sega 315-6213 Xilinx XC9536 (PLCC44)
+ *       IC42  - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ *  IC44-IC45  - SRAM (SOJ28) 32kx8, either IDT71256 or CY7C199
+ *    CN1/2/3  - connectors joining to main board
+ *
+ * Games known to use this PCB include....
+ *                                                 Sticker      EPROM   mask ROMs   X76F100     XC9536    315-5881
+ * Game                                            on cart      IC22#   # of SOP44  IC37#       IC41#     IC42#          Notes
+ * 18 Wheeler: American Pro Trucker (deluxe)       ?            22185   20 (64Mb)   ?           ?         ?
+ * /18 Wheeler: American Pro Trucker               840-0023C    22185A  20 (64Mb)   present     315-6213  317-0273-COM
+ * \(deluxe, Rev A)
+ * /18 Wheeler: American Pro Trucker               ?            22185T  20 (64Mb)   ?           ?         ?
+ * \(deluxe, Rev T)
+ * 18 Wheeler: American Pro Trucker (standard)     840-0036C    23298   20 (64Mb)   present     315-6213  317-0273-COM
+ * 18 Wheeler: American Pro Trucker (upright)      840-0037C    23299   20 (64Mb)   present     315-6213  317-0273-COM
+ * Airline Pilots (World, Rev B)                   840-0005C*   21787B  11 (64Mb)   present     315-6213  317-0251-COM   * no cart case if 3-screen multi-board setup, 834-13763(-01) ROM PCB. 2 known BIOS 21801 (USA), 21802 (EXP)
+ * Airline Pilots (Japan, Rev A)                   840-0005C*   21739A  11 (64Mb)   present     315-6213  317-0251-COM   * same as above
+ * Cosmic Smash                                    840-0044C    23428    8 (64Mb)   ?           315-6213  317-0289-COM   joystick + 2 buttons
+ * Cosmic Smash (Rev A)                            840-0044C    23428A   8 (64Mb)   present     315-6213  317-0289-COM   joystick + 2 buttons
+ * Crazy Taxi                                      840-0002C    21684   13 (64Mb)*  present     315-6213  317-0248-COM   * ic8 and ic9 are not present
+ * Dead Or Alive 2 (Rev A)                         841-0003C    22121A  21 (64Mb)   present     315-6213  317-5048-COM   joystick + 3 buttons
+ * Dead Or Alive 2                                 841-0003C-01 22207   21 (64Mb)   present     315-6213  317-5048-COM   have unlocked Tag and Survival game modes, possible USA or international release
+ * Dead Or Alive 2 Millennium                      841-0003C DOA2 Ver.M 21 (64Mb)   present     315-6213  317-5048-COM   joystick + 3 buttons
+ * Death Crimson OX (Japan)                        841-0016B*   23524   10 (64Mb)   present     315-6213  317-5066-COM   *metal cage NAOMI, no cart case
+ * Death Crimson OX (Japan, Rev A)                 841-0016C*   23524A  10 (64Mb)   present     315-6213  317-5066-COM   *dumped cart had plastic case from some other game with self made / fake sticker
+ * Death Crimson OX (USA)                          841-0016B* DCOX US** 10 (64Mb)   present     315-6213  317-5066-COM   *metal cage NAOMI, no cart case **flash ROM module
+ * Dengen Tenshi Taisen Janshi Shangri-La          841-0004C    22060   12 (64Mb)   ?           315-6213  317-5050-JPN
+ * Derby Owners Club (Japan, Rev B)                840-0016C    22099B  14 (64Mb)   ?           315-6213  317-0262-JPN   touch panel + 2 buttons + card reader
+ * Derby Owners Club 2000 (Japan)                  *            22222   16 (64Mb)   present     315-6213  not present    * no cart, master unit stickers: 833-13937-01, DOC 4050-01, DOC S. not dumped.
+ * Derby Owners Club 2000 Ver.2 (Japan, Rev A)     840-0052C    22284A  16 (64Mb)   present     315-6213  not present
+ * Dynamite Baseball '99 (Japan, Rev B)            840-0019C    22141B  19 (64Mb)   ?           315-6213  317-0269-JPN   requires special panel (joystick + 2 buttons + bat controller for each player)
+ * Dynamite Baseball NAOMI (Japan)                 840-0001C    21575   21 (64Mb)   ?           315-6213  317-0246-JPN   requires special panel (joystick + 2 buttons + bat controller for each player)
+ * Ferrari F355 Challenge (deluxe, no link)        834-13842    21902   21 (64Mb)   present     315-6213  317-0254-COM   BIOS 21862 (JPN), 21863 (USA), 21864 (EXP)
+ * Ferrari F355 Challenge (twin/deluxe)            834-13950    22848   21 (64Mb)   present     315-6213  317-0267-COM   BIOS 22849 (JPN), 22850 (USA), 22851 (EXP)
+ * /Ferrari F355 Challenge 2 - International
+ * \Course Edition (twin/deluxe)                   840-0042C    23399   21 (64Mb)   present     315-6213  317-0287-COM   BIOS 22849 (JPN), 22850 (USA), 22851 (EXP)
+ * Giant Gram: All Japan Pro Wrestling 2           840-0007C    21820    9 (64Mb)   ?           315-6213  317-0253-JPN   joystick + 3 buttons
+ * Guilty Gear X                                   841-0013C    23356   14 (64Mb)   present     315-6213  317-5063-COM
+ * Gun Spike                                       841-0012C    23210   12 (64Mb)   present     315-6213  317-5060-COM   \same ROM board
+ * Cannon Spike                                    841-0012C-01 23210   12 (64Mb)   present     315-6213  317-5060-COM   /
+ * Heavy Metal: Geomatrix (Rev B)                  HMG016007    23716A  11 (64Mb)   present     315-6213  317-5071-COM   joystick + 2 buttons
+ * Idol Janshi Suchie-Pai 3                        841-0002C    21979   14 (64Mb)   ?           315-6213  317-5047-JPN   requires mahjong panel
+ * Jambo! Safari (Rev A)                           840-0013C    22826A   8 (64Mb)   ?           315-6213  317-0264-COM
+ * Kasei Channel Mars TV                           840-0025C    22993   15 (64Mb)   present     315-6213  317-0274-JPN
+ * Marvel Vs. Capcom 2 (USA, Rev A)                841-0007C-01 23062A  14 (64Mb)   present     315-6213  317-5053-COM
+ * OutTrigger                                      840-0017C    22163   19 (64Mb)   ?           315-6213  317-0266-COM   requires regular 837-13551 and 837-13938 rotary JVS boards, and special panel
+ * Power Stone                                     841-0001C    21597    8 (64Mb)   present     315-6213  317-5046-COM   joystick + 3 buttons
+ * Power Stone 2                                   841-0008C    23127    9 (64Mb)   present     315-6213  317-5054-COM   joystick + 3 buttons
+ * Puyo Puyo Da!                                   841-0006C    22206   20 (64Mb)   ?           315-6213  317-5052-COM
+ * Ring Out 4x4                                    ?            21779   10 (64Mb)   ?           ?         ?
+ * Ring Out 4x4 (Rev A)                            840-0004C    21779A  10 (64Mb)   present     315-6213  317-0250-COM   requires 2 JVS boards
+ * Samba de Amigo (Rev A)                          840-0020C    22966A  16 (64Mb)   present     315-6213  317-0270-COM   will boot but requires special controller to play it
+ * Samba de Amigo (Rev B)                          840-0020C    22966B  16 (64Mb)   present     315-6213  317-0270-COM   will boot but requires special controller to play it
+ * Sega Marine Fishing                             840-0027C    22221   10 (64Mb)   ?           315-6213  not present    ROM 3&4 not present. Requires 837-13844 JVS IO with all DIPSW Off and fishing controller
+ * Sega Strike Fighter (Rev A)                     840-0035C    23323A  20 (64Mb)   present     315-6213  317-0281-COM   have "Rev. A" label on case
+ * Sega Strike Fighter (Rev A, no training mode)   840-0035C    23786A  20 (64Mb)   present     315-6213  317-0281-COM   have no training mode, "Rev. A" label on PCB, cart case have no revision label
+ * Sega Tetris                                     840-0018C    22909    6 (64Mb)   present     315-6213  317-0268-COM
+ * Slashout                                        840-0041C    23341   17 (64Mb)   ?           315-6213  317-0286-COM   joystick + 4 buttons
+ * Spawn: In the Demon's Hand (Rev B)              841-0005C    22977B  10 (64Mb)   ?           315-6213  317-5051-COM   joystick + 4 buttons
+ * World Series 99                                 840-0012C    22059   21 (64Mb)   ?           315-6213  317-0259-COM   \same ROM board
+ * Super Major League 99                           840-0012C-01 22059   21 (64Mb)   ?           315-6213  317-0259-COM   /
+ * The House of the Dead 2                         834-13636    21385   20 (64Mb)   not present           not present    \ ROM board type is 837-13390
+ * The House of the Dead 2 (Export)                ?            21805   20 (64Mb)   ?                     not present    | uses Lattice ispLSI 2032 80LJ instead of Xilinx
+ * The House of the Dead 2 (USA)                   834-13636-01 21585   20 (64Mb)   not present           not present    /
+ * The Typing of the Dead                          840-0026C    23021   20 (64Mb)   present     315-6213  not present
+ * The Typing of the Dead (Rev A)                  840-0026C    23021A  20 (64Mb)   present     315-6213  not present
+ * Touch de Uno! / Unou Nouryoku Check Machine     840-0008C    22073    4 (64Mb)   present     315-6213  317-0255-JPN   requires 837-13844 JVS IO with DIPSW 5 On, ELO AccuTouch-compatible touch screen controller and special printer.
+ * Toy Fighter                                     840-0011C    22035   10 (64Mb)   present     315-6212  317-0257-COM   joystick + 3 buttons
+ * Virtua NBA                                      840-0021C    22949   21 (64Mb)   present     315-6213  317-0271-COM
+ * Virtua NBA (USA)                                840-0021C-01 23073   21 (64Mb)   present     315-6213  not present    PCB s/n is 840-0021B-01
+ * Virtua Striker 2 Ver. 2000                      840-0010C    21929   14 (64Mb)   ?           ?         ?
+ * Virtua Striker 2 Ver. 2000 (Rev C)              840-0010C    21929C  14 (64Mb)*  present     315-6213  317-0258-COM   joystick + 3 buttons *(+1x 32Mb)
+ * Virtua Tennis / Power Smash                     840-0015C    22927   11 (64Mb)   present     315-6213  317-0263-COM
+ * Virtual On Oratorio Tangram M.S.B.S. ver5.66    840-0028C    23198   13 (64Mb)   ?           315-6213  317-0279-COM
+ * Zombie Revenge                                  840-0003C    21707   19 (64Mb)   ?           315-6213  317-0249-COM   joystick + 3 buttons
+ * Zombie Revenge (Export)                         ?            21834   19 (64Mb)   ?           ?         ?
+ * Zombie Revenge (Rev A)                          840-0003C    21707A  19 (64Mb)   present     315-6213  317-0249-COM   joystick + 3 buttons
+ *
+ * NRS Flash ROM board
+ * 837-14011 171-7930B (C) Sega 1998
+ * |------------------------------------------------------------------|
+ * |        JJJJJJ      SW2                        ----CN2----        -|
+ * | SW1    PPPPPP                                                     |
+ * |        134567                                                     |
+ * |  C                                                                |
+ * |  N                                                                |
+ * |  D                                                         IC16   | male side
+ * |  B    OSC1                        IC41              IC44          |
+ * |  2            SCSI                          IC40                  |
+ * |  5            CTRL                                                |
+ * |                                                                   |
+ * |        ----CN3----                                                |
+ * |-------------------------------------------------------------------|
+ *
+ *  |------------------------------------------------------------------|
+ * |-       ----CN2----                                                |
+ * |                                                                   |
+ * | IC37S IC35S IC33S IC31S IC29S IC27S IC25S IC23S IC21S IC19S IC17S |
+ * |                                                                   |
+ * |                                                                   |
+ * |       IC36S IC34S IC32S IC30S IC28S IC26S IC24S IC22S IC20S IC18S | female side
+ * |                                                                   |
+ * |                                                                   |
+ * |       IC38S                                                       |
+ * |                                                                   |
+ * |        ----CN1----                            ----CN3----         |
+ * |-------------------------------------------------------------------|
+ * Notes:
+ *       OSC1  - oscillator 20.000MHz
+ *       JP1   - JUMPER ROM0 (IC16) size: 1-2 = 32M, 2-3 = 16M
+ *       JP2   - JUMPER ROM0 write: 1-2 = Enabled, 2-3 = Disabled
+ *       JP3   - JUMPER ROM board Bank: 1-2 = Slave, 2-3 = Master
+ *     JP4,5,7 - JUMPERS SCSI function: 1-2 2-3 1-2 = Enabled, 2-3 1-2 2-3 = Disabled
+ *       JP6   - JUMPER Unknown function (1-2)
+ *        SW1  - PUSHBUTTON
+ *        SW2  - 8X2 DIPswitch
+ *  SCSI-CTRL  - SCSI-II controller MB86604A (ic45)
+ *     CNDB25  - DB-25 SCSI-II connector
+ * IC17S-IC38S - Intel DA28F640J5 FlashROM (SOP56), 64Mb.
+ *       IC16  - EPROM (DIP42), not populated.
+ *       IC40  - FPGA ACTEL A54SX32A (QFP208) SEGA part number 315-6257A
+ *       IC41  - 8bit CMOS Microcontroller (DIP8) Microchip PIC12C508A (internal EPROM memory 512x12)
+ *       IC44  - SRAM (SOJ28) 32kx8, CY7C199
+ *    CN1/2/3  - connectors joining to main board
+ *
+ * Games known to use this PCB include....
+ *                                       Sticker  EPROM        FLASHROMs
+ * Game                                  on cart  IC16#        # of SOP56  Notes
+ * Puyo Puyo Fever (prototype ver 0.01)  *        not present  22 (64Mb)   no cart, only development PCB
+ *
+ * NRS Mask ROM board
+ * 837-13801  171-7978B (C) Sega 1999
+ * |---------------------------------------------------------|
+ * |                                       ----CN2----       -|
+ * |                                                     JP1  |
+ * |IC18  IC20  IC22  IC24  IC26  IC28            OSC1        |
+ * |ROM2  ROM4  ROM6  ROM8  ROM10 ROM12                       |
+ * |                                            ----     IC11 |
+ * |                                           |IC1 |         | male side
+ * |   IC29  IC31  IC33  IC35  IC37            |    |         |
+ * |   ROM13 ROM15 ROM17 ROM19 ROM21            ----          |
+ * |                                    IC14        IC15      |
+ * |                                                          |
+ * |        ----CN3----                    ----CN1----        |
+ * |----------------------------------------------------------|
+ *
+ *  |---------------------------------------------------------|
+ * |-       ----CN2----                                       |
+ * |                                                          |
+ * |                IC27S  IC25S  IC23S  IC21S  IC19S  IC17S  |
+ * |                ROM11  ROM9   ROM7   ROM5   ROM3   ROM1   |
+ * |                                                          |
+ * |                                                          | female side
+ * |                   IC38S  IC36S  IC34S  IC32S  IC30S      |
+ * |       IC13S       ROM22  ROM20  ROM18  ROM16  ROM14      |
+ * |                                                          |
+ * |                                                          |
+ * |        ----CN1----                    ----CN3----        |
+ * |----------------------------------------------------------|
+ * Notes:
+ *
+ *       OSC1  - oscillator 50.0000MHz
+ *       IC1   - FPGA ACTEL A54SX32A (QFP208) SEGA part number 317-xxxx-yyy
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ *       IC11  - EPROM (DIP42), either 27C160 or 27C322
+ *       JP1   - JUMPER Sets the size of the EPROM. 1-2 = 32M, 2-3 = 16M
+ *       IC13S - EEPROM (SOIC8) 25LC040 serial EEPROM (on PCB etched as AT25010)
+ *       IC14  - 256 x 9 AsyncFIFO, 5.0V (SOP28)
+ *       IC15  - SRAM (SOJ28) 32kx8, IDT71256
+ * IC17S-IC38S - MaskROM (SOP44), either 32Mb or 64Mb. Not all positions are populated
+ *    CN1/2/3  - connectors joining to main board
+ *
+ * Despite the fact this ROM board have SPI-type EEPROM, containing cartridge serial number,
+ * from NAOMI side it read as X76F100-type, probably simulated by ACTEL FPGA.
+ * Actual data is shuffled, address bits 3 to 6 have reversed order, i.e. 8 7 3 4 5 6 2 1 0.
+ *
+ * Games known to use this PCB include....
+ *                                                             Sticker      EPROM   mask ROMs   25LC040  A54SX32
+ * Game                                                        on cart      IC11#   # of SOP44  IC13S#   IC1#          Notes
+ * Club Kart: European Session (2003, Rev A)                   840-0139C    24173A  18 (64Mb)   present  317-0382-COM
+ * Club Kart Prize (Export, Japan, Rev A)                      840-0129C    24082A  16 (64Mb)   present  317-0368-COM  requires Naomi-based hopper controller (Naomi bd + 840-0130 cart + 837-14381 "G2 EXPANSION BD")
+ * Club Kart Prize Version B (Export, Japan)                   840-0137C    24149   16 (64Mb)   present  317-0368-COM  requires Naomi-based or 837-14438 hopper controller (selected by P1 BUTTON1 bit)
+ * Giant Gram 2000                                             840-0039C    23377   20 (64Mb)   present  317-0296-COM
+ * Kick '4' Cash                                               840-0140C    24212   16 (64Mb)   present  317-0397-COM  requires 837-14438 "SH I/O BD" hopper controller
+ * Marvel Vs. Capcom 2: New Age of Heroes (Export, Rev A)      841-0007C-02 23085A  14 (64Mb)*  present  317-5058-COM  *(+2x 32Mb) have factory wire-mod connecting IC13S serial EEPROM CLK pin to IC11 ROM /OE pin
+ * Marvel Vs. Capcom 2: New Age of Heroes (Korea, Rev A)       841-0007C-03 23085A  14 (64Mb)*  present  317-5058-COM  *(+2x 32Mb) have factory wire-mod connecting IC13S serial EEPROM CLK pin to IC11 ROM /OE pin
+ * MushiKing The King of Beetles (2K3 2ND Ver. 1.003-, World)  840-0150C    24217    6 (64Mb)   present  317-0394-COM  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * MushiKing The King of Beetles (2K3 2ND Ver. 1.002-, World)  840-0150C    24217    6 (64Mb)   present  317-0394-COM  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * MushiKing The King of Beetles (2K3 2ND Ver. 1.000-, Korea)  840-0155C    24265    6 (64Mb)   present  317-0394-COM  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * Quiz Ah Megamisama                                          840-0030C    23227   16 (64Mb)   present  317-0280-JPN
+ * Shootout Pool                                               840-0098C    23844    4 (64Mb)   present  317-0336-COM  requires regular 837-13551 and 837-13938 rotary JVS boards
+ * /Shootout Pool Prize (Export) /
+ * \Shootout Pool The Medal (Japan, Rev A)                     840-0128C    24065A   4 (64Mb)   present  317-0367-COM  requires Naomi-based hopper controller
+ * /Shootout Pool Prize (Export) /
+ * \Shootout Pool The Medal (Japan) Version B                  840-0136C    24148    4 (64Mb)   present  317-0367-COM  requires Naomi-based or 837-14438 hopper controller (selected by P1 BUTTON1 bit)
+ * Soreike! Anpanman Popcorn Koujou 2 (Rev C)                  840-0117C    24049B   4 (64Mb)   present  317-0359-JPN  require 838-14403 popcorn vendor control BD, Type-2 JVS I/O, 838-14245 "MAPLE/232C CONVERT BD" (MIE-based), 610-0760 "RFID CHIP R/W BD" and RFID chip
+ * Soreike! Anpanman Popcorn Koujou 2 (Rev A)                  840-0117C    24049A   4 (64Mb)   present  317-0359-JPN  require 838-14403 popcorn vendor control BD, Type-2 JVS I/O, 838-14245 "MAPLE/232C CONVERT BD" (MIE-based), 610-0760 "RFID CHIP R/W BD" and RFID chip
+ * Star Horse 2002 (sound, Export/Taiwan)                      840-0112B*   23964    6 (64Mb)   present  317-0347-COM  *no case
+ * SWP Hopper Board                                            840-0130C    24083   20 (64Mb)   present  317-0339-COM  reused VF4 Evo ROM board with all maskROMs still in place; there is an additional 837-14381 IO board
+ * Touch de Uno! 2                                             840-0022C    23071    6 (64Mb)   present  317-0276-JPN  requires 837-13844 JVS IO with DIPSW 5 On, ELO AccuTouch-compatible touch screen controller and special printer.
+ * Virtua Fighter 4: Evolution (World)                         840-0106C    23934   20 (64Mb)   present  317-0339-COM
+ * Virtua Tennis 2 / Power Smash 2 (Rev A)                     840-0084C    22327A  18 (64Mb)   present  317-0320-COM
+ *
+ * PFSB 128M Mask ROM board
+ * 837-14114-01  171-8132B (C) Sega 2000
+ * |---------------------------------------------------------|
+ * |      IC11  IC10  IC9                  ----CN2----       -|
+ * |      21/22 19/20 17/18            IC44 IC45              |
+ * |                                            IC27          |
+ * |                                                          |
+ * |IC8   IC7   IC6   IC5                       JP2      IC22 |
+ * |15/16 13/14 11/12 9/10                                    | male side
+ * |                                            IC41 OSC1     |
+ * |IC4   IC3   IC2   IC1               IC42          JP1     |
+ * |7/8   5/6   3/4   1/2                                     |
+ * |                     IC46                                 |
+ * |        ----CN3----                    ----CN1----        |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       The female side of the cart PCB only has traces
+ *
+ *       OSC1  - oscillator 28.000MHz
+ *   IC1-IC11  - MaskROM (TSOP48), 128Mb. Not all positions are populated
+ *       IC22  - EPROM (DIP42), either 27C160 or 27C322
+ *       JP1   - JUMPER Sets the size of the EPROM. 1-2 = 32M, 2-3 = 16M
+ *       IC27  - PLD Sega 315-6319A ALTERA EPM7032 (PLCC44)
+ *       IC41  - Sega 315-6213 Xilinx XC9536 (PLCC44)
+ *       IC42  - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ *  IC44-IC45  - SRAM (SOJ28) 32kx8, either IDT71256 or CY7C199
+ *       IC46  - FlashROM (SOIC8) Xicor X76F100 Secure SerialFlash
+ *       JP2   - JUMPER unknown function
+ *    CN1/2/3  - connectors joining to main board
+ *
+ *    Games known to use this PCB include....
+ *                                                 Sticker    EPROM   mask ROMs   EPM7032    XC9536    315-5881      X76F100
+ * Game                                            on cart    IC22#   # of SOP48  IC27#      IC41#     IC42#         IC46#        Notes
+ * Alien Front (Rev A)                             840-0048C  23586A   5 (128Mb)  315-6319A  315-6213  317-0293-COM  present
+ * Alien Front (Rev T)                             840-0048C  23586T   5 (128Mb)  315-6319A  315-6213  317-0293-COM  ?
+ * Capcom Vs. SNK: Millennium Fight 2000           841-0011C  23511    7 (128Mb)  315-6219   315-6213  317-5059-COM  present      Date on screen: 000802
+ * Capcom Vs. SNK: Millennium Fight 2000 (Rev A)   841-0011C  23511A   7 (128Mb)  315-6219   315-6213  317-5059-COM  ?            Date on screen: 000804
+ * Capcom Vs. SNK: Millennium Fight 2000 (Rev C)   841-0011C  23511C   7 (128Mb)  315-6319   315-6213  317-5059-COM  ?            Date on screen: 000904
+ * Club Kart: European Session                     840-0062C  23704   11 (128Mb)  315-6319A  315-6213  317-0313-COM  present
+ * Club Kart: European Session (Rev A)             840-0062C      *   11 (128Mb)  315-6319A  315-6213  317-0313-COM  present      * EPR have handwritten Japanese label possibly readable as 'teteto 74 lcl'
+ * Club Kart: European Session (Rev C)             ?          23704C  11 (128Mb)  ?          ?         ?             ?
+ * Club Kart: European Session (Rev D)             840-0062C  23704D  11 (128Mb)  315-6319A  315-6213  317-0313-COM  present
+ * Crackin' DJ                                     840-0043C  23450   10 (128Mb)  315-6319   315-6213  317-0288-COM  ?            requires regular 837-13551 and 837-13938 rotary JVS boards, and turntable simulation
+ * Derby Owners Club II Ver.2.1 (Japan, Rev B)     840-0083C  22306B  11 (128Mb)  315-6319A  315-6213  317-0327-JPN* present      * may be not populated on satellite unit's cartridges
+ * Derby Owners Club World Edition (Rev A)         840-0088C  22336A   7 (128Mb)  315-6319A  315-6213  not present   present
+ * Derby Owners Club World Edition (Rev B)         840-0088C  22336B   7 (128Mb)  315-6319A  315-6213  not present   present
+ * Derby Owners Club World Edition (Rev C)         840-0088C  22336C   7 (128Mb)  315-6319A  315-6213  not present   not present
+ * Derby Owners Club World Edition EX (Rev D)      840-0088C  22336D   7 (128Mb)  315-6319A  315-6213  not present   not present  2 MaskROM are different from Rev C
+ * Giga Wing 2                                     841-0014C  22270    5 (128Mb)  315-6319A  315-6213  317-5064-COM  ?
+ * Mobile Suit Gundam: Federation Vs. Zeon         841-0017C  23638   10 (128Mb)  315-6319A  315-6213  317-5070-COM  not present
+ * Moero! Justice Gakuen / Project Justice (Rev A) 841-0015C  23548A  11 (128Mb)  315-6319A  315-6213  317-5065-COM  present
+ * Moero! Justice Gakuen / Project Justice (Rev B) 841-0015C  23548B  11 (128Mb)  315-6319A  315-6213  317-5065-COM  present
+ * MushiKing The King Of Beetles 2003 Second (Jpn) 840-0132C  24135    3 (128Mb)  315-6319A  315-6213  not present   not present  requires 610-0669 barcode reader
+ * MushiKing The King Of Beetles 2004 Second (Jpn) 840-0152C  24241    5 (128Mb)  315-6319A  315-6213  not present   not present  requires 610-0669 barcode reader
+ * MushiKing The King Of Beetles 2005 First (Jpn)  840-0158C  24286    7 (128Mb)  315-6319A  315-6213  not present   not present  requires 610-0669 barcode reader
+ * Oinori-daimyoujin Matsuri                       840-0126B  24053    5 (128Mb)  315-6319A  315-6213  not present   not present  no cart, requires 837-14274 "G2 EXPANSION BD" (similar to hopper 837-14381 but with ARC NET chip)
+ * Samba de Amigo Ver. 2000                        840-0047C  23600   11 (128Mb)  315-6319A  315-6213  317-0295-COM  ?
+ * Star Horse (main screens)                       840-0054C  23625    4 (128Mb)  315-6319   315-6213  not present   present      requires 837-13785 ARCNET&IO BD
+ * Star Horse (satellite)                          840-0056C  23627    6 (128Mb)* 315-6319   315-6213  not present   present      * +1 (64Mb), requires 837-13785 ARCNET&IO BD
+ * Star Horse 2001 (satellite, Rev B)              840-0078B  23739B   7 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
+ * Star Horse 2002 (main screens)                  840-0102B  23851    6 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
+ * Star Horse 2002 (sound and backup, Rev A)       840-0103B  23866A   5 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
+ * Star Horse 2002 (live)                          840-0104B  23867    9 (128Mb)  315-6319A  315-6213  not present   present      requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress (main screen, Rev B)        840-0120B  24087B   6 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress (sound & backup, Rev A)     840-0121B  24097A   6 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress (live, Rev A)               840-0122B  24107A  11 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress (satellite, Rev A)          840-0123B  24122A   7 (128Mb)  315-6319A  315-6213  not present   not present  requires 837-13785 ARCNET&IO BD
+ * The King of Route 66 (Rev A)                    840-0087C  23819A  10 (128Mb)  315-6319A  315-6213  not present   present
+ * Virtua Fighter 4 (World)                        840-0080C  23785   11 (128Mb)  ?          ?         317-0324-COM  ?
+ * Virtua Striker 3 (World)                        840-0061C  23663   11 (128Mb)  315-6319A  315-6213  317-0310-COM  present
+ * Virtua Striker 3 (World, Rev B)                 840-0061C  23663B  11 (128Mb)  315-6319A  315-6213  317-0310-COM  present
+ * Wave Runner GP                                  840-0064C  24059    6 (128Mb)  315-6319A  315-6213  not present   present
+ * Wild Riders                                     840-0046C  23622   10 (128Mb)  315-6319A  315-6213  317-0301-COM  ?
+ * WWF Royal Rumble                                840-0040C  22261    8 (128Mb)  315-6319   315-6213  317-0285-COM  ?
+ * Zero Gunner 2                                   841-0020C  23689    5 (128Mb)  315-6319A  315-6213  317-5073-COM  present
+ *
+ * NFS Flash ROM board
+ * 171-8346C (C) Sega 2005
+ * |---------------------------------------------------------|
+ * |  IC12          IC8                    ----CN2----       -|
+ * |             (IC22,1-7)                    IC7            |
+ * |                          IC6                             |
+ * |  IC13          IC9                              IC4      |
+ * |             (IC8-15)                                     |
+ * |                            IC5            IC2      IC3   | male side
+ * |  IC14          IC10             JP1             IC16     |
+ * |             (IC16-21)           JP2                      |
+ * |                                           IC1            |
+ * |  IC15          IC11                                      |
+ * |        ----CN3----                    ----CN1----        |
+ * |----------------------------------------------------------|
+ * Notes:
+ *       The female side of the cart PCB only has traces
+ *
+ *       IC1   - 74LVCH16245A (16bit transceiver with direction pin)
+ *       IC2   - XC3S50 Xilinx Spartan FPGA (TQFP144)
+ *       IC3   - PIC16C621A EPROM-Based 8-Bit CMOS Microcontroller (PDIP18) with internal memory
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ *       IC4   - XCF01SVG Xilinx Platform Flash In-System Programmable Configuration PROMS (TSSOP20)
+ *       IC5   - 74LVC08A (Quad 2-input AND gate)
+ *       IC6   - 74LVCH16245A (16bit transceiver with direction pin)
+ *       IC7   - socket for EPROM (DIP42), either 27C160 or 27C322
+ *   IC8-IC15  - S29GL512N FlashROM (TSOP56), 512Mb. Not all positions are populated
+ *       IC16  - R3112N431A Low voltage detector with output delay (SOT-23-5)
+ *       JP1   - JUMPER ROM board Bank: 1-2 = Master, 2-3 = Slave
+ *       JP2   - JUMPER IC7 EPROM: 1-2 = Disabled, 2-3 = Enabled
+ *    CN1/2/3  - connectors joining to main board
+ *       CN4   - 6 legs connector for ISP programming
+ *
+ *    Games known to use this PCB include....
+ *                                                     Sticker      EPROM        FLASHROMs   XC3S50   PIC16C621A    XCF01S
+ * Game                                                on cart      IC7#         # of SOP56  IC2#     IC3#          IC4#     Notes
+ * Akatsuki Blitzkampf Ausf. Achse                     841-0058C    not present  4 (512Mb)   present  317-5130-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "5A" - IC#10 & IC#11 are empty
+ * Asian Dynamite / Dynamite Deka EX                   840-0175C    not present  4 (512Mb)   present  317-0495-COM  present  IC2# is labeled "VER.2"
+ * Asian Dynamite / Dynamite Deka EX (older)           840-0175C    not present  4 (512Mb)   present  317-0495-COM  present  2x PCBs dumped, 840-0175B and 840-0168B, contents is the same.
+ * Illvelo (Illmatic Envelope)                         841-0059C    not present  4 (512Mb)   present  317-5131-JPN  present  IC2# is labeled "VER.2" - IC#11 is empty
+ * Mamoru-kun wa Norowarete Shimatta                   841-0060C    not present  4 (512Mb)   present  317-5132-JPN  present  IC2# is labeled "VER.2"
+ * Manic Panic Ghost! (USA)                            840-0170C-01 not present  5 (512Mb)   present  317-0461-COM  present  requires 837-14672 sensor board (SH4 based) - PCB s/n is 840-0170B-01
+ * Melty Blood Actress Again (Japan)                   841-0061C    not present  6 (512Mb)   present  317-5133-JPN  present  IC2# is labeled "REV.A" - IC4# is marked "5A"
+ * Melty Blood Actress Again Version A (Rev A)         841-0061C    24455        6 (512Mb)   present  317-5133-JPN  present  IC2# is labeled "REV.A" - IC4# is marked "5A"
+ * /MushiKing The King of Beetles
+ * \(2K3 2ND Ver. 1.000-, China)                       840-0157C    not present  1 (512Mb)   present  317-0437-COM  present  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * /Mushiking The King Of Beetles
+ * \Mushiking II / III / III+ (Ver. 1.001) (World)     840-0164C    not present  2 (512Mb)   present  317-0437-COM  present  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * /Mushiking The King Of Beetles
+ * \Mushiking II / III / III+ (Ver. 2.001) (World)     840-0164C    24357        2 (512Mb)   present  317-0437-COM  present  IC4# is marked "18"
+ * /Mushiking The King Of Beetles
+ * \Mushiking II / III / III+ (Ver. 1.000-) (Korea)    840-0168C    not present  2 (512Mb)   present  317-0437-COM  present  requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * /Mushiking The King Of Beetles
+ * \Mushiking IV / V / VI (World)                      840-0180C    not present  2 (512Mb)   present  317-0437-COM  present  IC2# is labeled "VER.1", IC4# is marked "8A", requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * /Mushiking The King Of Beetles
+ * \Mushiking IV / V / VI (Taiwan)                     840-0181C    not present  2 (512Mb)   present  317-0437-COM  present  IC2# is labeled "VER.1", IC4# is marked "8A", requires 610-0669 barcode reader, 838-14245-92 "MAPLE/232C CONVERT BD" (MIE-based), 838-14243 "RFID CHIP R/W BD" and RFID chip
+ * Mushiking The King Of Beetles 2006 First (Japan)    840-0167C    not present  2 (512Mb)   present  317-0444-JPN  present  IC4# is marked "18", require 610-0669 barcode reader
+ * Mushiking The King Of Beetles 2006 Second (Japan)   840-0171C    not present  2 (512Mb)   present  317-0444-JPN  present  IC4# is marked "18", require 610-0669 barcode reader
+ * Pokasuka Ghost!                                     840-0170C    not present  5 (512Mb)   present  317-0461-COM  present  requires 837-14672 sensor board (SH4 based)
+ * Radirgy Noa                                         841-0062C    not present  4 (512Mb)   present  317-5138-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "8A"
+ * Rhythm Tengoku                                      840-0177C    not present  4 (512Mb)   present  317-0503-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "8A"
+ * Driving Simulator                                   840-0178C    not present  8 (512Mb)   present  317-0502-JPN  present  IC2# is labeled "VER.2" - IC4# is marked "8A", require 3 comm.bd. linked Naomi 2
+ * Star Horse Progress Returns (main screen left)      840-0183C    24480        4 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress Returns (main screen right)     840-0184C    not present  2 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress Returns (live and voice)        840-0185C    not present  4 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress Returns (satellite)             840-0186C    not present  2 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
+ * Star Horse Progress Returns (sound)                 840-0187C    24481        4 (512Mb)   present  not present   present  IC2# is labeled "VER.2", requires 837-13785 ARCNET&IO BD
+ * Shooting Love 2007                                  841-0057C    not present  4 (512Mb)   present  317-5129-JPN  present  IC2# is labeled "VER.2"
+ * Touch De Zunou (Rev A)                              840-0166C    not present  2 (512Mb)   present  317-0435-JPN  present  IC4# is marked "18", requires 837-14672 sensor board (SH4 based)
+ *
+ * MASK B (C) Namco 2000
+ * |-------------------------------------------------------------------------------------|
+ * |                                                               ----CN2----            -|
+ * |                                                                                       |
+ * |7        LED1                                                                          |
+ * |                                                                                       |
+ * |6        MA23  MA22  MA21  MA20  MA19  MA18  MA17  MA16  MA15  MA14  MA13  MA12        |
+ * |                                                                                       |
+ * |5                                                                          ISSI        |
+ * |                                                                                       |
+ * |4        MA11  MA10  MA9   MA8   MA7   MA6   MA5   MA4   MA3   MA2   MA1   ISSI        | male side
+ * |                                                                                       |
+ * |3                                            OSC1                                      |
+ * |                                                                                       |
+ * |2       FLASH FLASH FLASH       FLASH              NAOD                                |
+ * |         FL3   FL2   FL1        FL0                EC1B                                |
+ * |1 J J J                          X76F  NAOD                    SEGA                    |
+ * |  P P P                          100   EC2A                  315-5881                  |
+ * |  3 2 1                                                                                |
+ * |    A     B     C     D     E     F     H     J     K     L     M     N     P     R    |
+ * |             ----CN3----                                       ----CN1----             |
+ * |---------------------------------------------------------------------------------------|
+ * Notes:
+ *       The female side of the cart PCB only has traces
+ *
+ *         JP1 - JUMPER silkscreened   USE - NOT USE
+ *         JP2 - JUMPER silkscreened   64M - 128M
+ *         JP3 - JUMPER silkscreened BANK0 - BANK1
+ *          1F - FLASHROM (SOIC8) Xicor X76F100 Secure SerialFlash. Silkscreened X76F100
+ *          1H - NAODEC2A (QFP100) Altera MAX EPM7064S. Silkscreened NAODEC2A
+ *          1M - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ * 2B,2C,2D,2F - DA28F640J5 FlashROM (SSOP56), either 32Mb or 64Mb. Not all positions are populated.
+ *               Silkscreened VOYAGER64. Looks like the equivalent of IC11/22 on Sega carts
+ *          2K - NAODEC1B (QFP100) Altera MAX EPM7064S. Silkscreened NAODEC1A
+ *          3J - oscillator 28.000MHz
+ * 4B-4N,6B-6P - mask ROM (TSOP48), 128Mb. Not all positions are populated. Silkscreened MASK128MT
+ *       4P,5P - SRAM (SOJ28) 32kx8, ISSI IS61C256AH-15J
+ *    CN1/2/3  - connectors joining to main board
+ *
+ *    Games known to use this PCB include....
+ *                                             Cart  Sticker   FL0-FL3   FLASHROMs   X76F100      EPM7064   EPM7064   315-5881      Known Game
+ *  Game                                       Type  on cart   FLASHROM  # of SOP48  IC @ 1F      IC @ 1H   IC @ 2K   IC @ 1M       code (1)    Notes
+ * /Gun Survivor 2 Biohazard
+ * \Code: Veronica (Japan, BHF1 Ver.E)         F1X   25709801  1 (64Mb)  14 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5075-COM  BHF1        uses Namco FCA JVS I/O (not dumped), will crash if COMM.BOARD not present
+ * /Gun Survivor 2 Biohazard
+ * \Code: Veronica (World, BHF2 Ver.E)         F1X   25709801  1 (64Mb)  14 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5075-COM  BHF2
+ * /Shin Nihon Prowrestling Toukon Retsuden 4                                                                                                   /FL0 & FL1 have pin55 raised from PCB.
+ * \Arcade Edition (Japan, TRF1 Ver.A)         F2X   25349801  2 (64Mb)  15 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5040-COM  TRF1        \They are connected together and go to pin89 on 2K.
+ * World Kicks PCB (Japan, WKC1 Ver.A)         F2    25509801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5040-COM  WKC1        uses Namco V226 JVS I/O (not dumped)
+ * World Kicks PCB (World, WKC2 Ver.A)         F2    25509801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1B  317-5040-COM  WKC2        uses Namco V226 JVS I/O (not dumped)
+ * World Kicks (Japan, WK1 Ver.A)              F2    25209801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1A  317-5040-COM  WK1
+ * World Kicks (World, WK2 Ver.A)              F2    25209801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1A  317-5040-COM  WK2
+ * World Kicks (US, WK3 Ver.A)                 F2    25209801  2 (64Mb)   9 (128Mb)  not present  NAODEC2A  NAODEC1A  317-5040-COM  WK3
+ *
+ * (1) note: the number in the game code has the following meaning: 1 = Japan, 2 = World, 3 = US, 4 = Asia.
+ *  real meaning of 2 and 4 is not clear, it can be like "some other part of World", also possible Europe
+ *
+ * MASK C (C) Namco 2000
+ * |-------------------------------------------------------------------------------------|
+ * |                                                               ----CN2----            -|
+ * |                                                                                       |
+ * |7        LED1  LED2                                                                    |
+ * |                                                                                       |
+ * |6        MA21  MA20  MA19  MA18  MA17  MA16  MA15  MA14  MA13  MA12  MA11              |
+ * |                                                                                       |
+ * |5                                                                     I     I          |
+ * |                                                                      S     S          |
+ * |4        MA10  MA9   MA8   MA7   MA6   MA5   MA4   MA3   MA2   MA1    S     S          | male side
+ * |                                                                      I     I          |
+ * |3                                     JP1                                              |
+ * |                                                                                       |
+ * |2       FLASH FLASH FLASH      FLASH  OSC1   NAOD                                      |
+ * |         FL3   FL2   FL1       FL0           EC3                                       |
+ * |1                                X76F                          SEGA                    |
+ * |                                 100                         315-5881                  |
+ * |                                                                                       |
+ * |    A     B     C     D     E     F     H     J     K     L     M     N     P   R   S  |
+ * |             ----CN3----                                       ----CN1----             |
+ * |---------------------------------------------------------------------------------------|
+ * Notes:
+ *       The female side of the cart PCB only has traces
+ *
+ *         JP1 - JUMPER silkscreened VPEN
+ *          1F - FLASHROM (SOIC8) Xicor X76F100 Secure SerialFlash. Silkscreened X76F100
+ *          2H - oscillator 28.000MHz
+ *          2J - NAODEC3 (QFP100) Cypres CY37128. Silkscreened NAODEC3
+ *          1M - SEGA 315-5881 (QFP100). Probably some kind of FPGA or CPLD. Usually different per game
+ *               On the end of the number, -JPN means it requires Japanese BIOS, -COM will run with any BIOS
+ * 2B,2C,2D,2F - DA28F640J5 FlashROM (SSOP56), either 32Mb or 64Mb. Not all positions are populated.
+ *               Silkscreened VOYAGER64. Looks like the equivalent of IC11/22 on Sega carts
+ * 4B-4M,6B-6N - mask ROM (TSOP48), 128Mb. Not all positions are populated. Silkscreened MASK128MT
+ *       4N,4P - SRAM (SOJ28) 32kx8, ISSI IS61C256AH-15J
+ *    CN1/2/3  - connectors joining to main board
+ *
+ *    Games known to use this PCB include....
+ *                                               Cart  Sticker   FL0-FL3   FLASHROMs   X76F100  CY37128  315-5881      Known Game
+ *  Game                                         Type  on cart   FLASHROM  # of SOP48  IC @ 1F  IC @ 2J  IC @ 1M       code (1)    Notes
+ * Mazan: Flash of the Blade (Japan, MAZ1 Ver.A) F1X   25869812  1 (64Mb)   8 (128Mb)  present  NAODEC3  317-0266-COM  MAZ1        uses 2x Namco FCB JVS I/O (not dumped)
+ * Mazan: Flash of the Blade (World, MAZ2 Ver.A) F1X   25869812  1 (64Mb)   8 (128Mb)  present  NAODEC3  317-0266-COM  MAZ2        uses 2x Namco FCB JVS I/O (not dumped)
+ * Mazan: Flash of the Blade (US, MAZ3 Ver.A)    F1X   25869812  1 (64Mb)   8 (128Mb)  present  NAODEC3  317-0266-COM  MAZ3
+ * Ninja Assault (Japan, NJA1 Ver.A)             F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA1        uses Namco JYU JVS I/O
+ * Ninja Assault (World, NJA2 Ver.A)             F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA2
+ * Ninja Assault (US, NJA3 Ver.A)                F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA3
+ * Ninja Assault (Asia, NJA4 Ver.A)              F3    25469801  3 (64Mb)   9 (128Mb)  present  NAODEC3  317-5068-COM  NJA4
+ *
+ * (1) note: the number in the game code has the following meaning: 1 = Japan, 2 = World, 3 = US, 4 = Asia.
+ *  real meaning of 2 and 4 is not clear, it can be like "some other part of World", also possible Europe
+ *
+ *       Note! Generally, games that require a special I/O board or controller will not boot at all with a
+ *             standard NAOMI I/O board. Usually they display a message saying the I/O board is not acceptable
+ *             or not connected properly.
+ *
+ * Sega I/O boards
+ *
+ * These are used on NAOMI and all other Sega games from 1999 onwards.
+ * Not all I/O boards are listed here. If you know of others, please let us know.
+ *
+ * 838-13683
+ * 838-13683-91 (sticker)
+ * 838-13683-92 (sticker)
+ * 838-13683-93 (sticker)
+ * |-----------------------------|
+ * | CN6     CN7   CN2  CN1 RELAY|
+ * | IC4 IC7          IC5    CN5 |
+ * | IC3                  IC6    |
+ * |CN3         IC1    IC2    IC9|
+ * |    OSC1     JP1             |
+ * |CN4                          |
+ * |  IC8               IC10     |
+ * |--|        JAMMA        |----|
+ *    |---------------------|
+ * Notes:
+ *       JVS to JAMMA I/O board. Has both digital and analog inputs
+ *
+ *               JVS test mode strings
+ *               NAME         SEGA ENTERPRISES,LTD.
+ *                            I/O 838-13683B
+ *                            Ver1.07
+ *                            99/06
+ *               CMD VER      1.1
+ *               JVS VER      2.0
+ *               COM VER      1.0
+ *               SWITCH       2 PLAYER(S) 11 BITS
+ *               COIN         2 SLOT
+ *               ANALOG       8 CH
+ *               ROTARY       0 CH
+ *               KEYCODE      0
+ *               SCREEN       X:0 Y:0 CH:0
+ *               CARD         0 SLOT
+ *               HOPPER OUT   0 CH
+ *               DRIVER OUT   8 SLOT
+ *               ANALOG OUT   0 CH
+ *               CHARACTER    CHARA:0 LINE:0
+ *               BACKUP       0
+ *
+ *       CN1   - USB connector type A
+ *       CN2   - USB connector type B
+ *       CN3   - 14 pin connector used for switch input or lamp output via jumper setting
+ *               1-2    +5V
+ *               3      NC
+ *               4-6    1P SW6-SW8
+ *               7      NC
+ *               8-10   2P SW6-SW8
+ *               11-12  NC
+ *               13-14  GND
+ *       CN4   - 2 pin connector
+ *       CN5   - 15 pin VGA connector
+ *       CN6   - 6 pin connector used for 5 volt and 12 volt power input/output
+ *               1-2 +5V
+ *               3-4 +12V
+ *               5-6 GND
+ *       CN7   - 26 pin analog controls connector
+ *               1-2  +5V              15     Reserved
+ *               3    1P Analog Y      16     Reserved
+ *               4    2P Analog Y      21     Reserved
+ *               9    1P Analog X      22     Reserved
+ *               10   2P Analog X      23-24  GND
+ *       IC1   - Toshiba TMP90PH44 microcontroller with sticker 'SP5001-B' (SDIP64)
+ *       IC2   - location for TMP90PH44 QFP64 (not used)
+ *       IC3   - 74HC541 (SOIC20)
+ *       IC4   - BA6212 (DIP20)
+ *       IC5   - Analog Devices ADM485 (SOIC8)
+ *       IC6   - 5W393 (SOIC8)
+ *       IC7   - 74HC4052 (SOIC16)
+ *       IC8   - Toshiba TD62384 (SOIC16)
+ *       IC9   - A7666FS (SOIC16)
+ *       IC10  - 74F86 (SOIC14)
+ *       JP1   - Set in position A to use CN3 as input for switches. Set in position B to use as output (for lamps etc)
+ *               When in position A, in the JVS test mode, 'SWITCH' becomes '2 PLAYER(S) 15 BITS' and 'DRIVER OUT' becomes '0 SLOT'
+ *       RELAY - Omron G6S-2 relay
+ *       OSC1  - 14.74MHz
+ *
+ * 837-13551
+ * 837-13551-92 (sticker)
+ * 837-13551-93 (sticker)
+ * |-----------------------------|
+ * |CN4 CN5         CN6   CN7 CN8|
+ * |LED   ADM485                 |
+ * |  RELAY         IC1A    *    |
+ * |                             |
+ * |                    14.745MHz|
+ * |            PS2801-4(x8)     |
+ * |                          LED|
+ * |CN1 CN2      CN3             |
+ * |-----------------------------|
+ * Notes:
+ *              JVS I/O board. Has both digital and analogue inputs.
+ *              This is the most common type. Used on Sega driving games, NAOMI, Hikaru, Triforce, Chihiro etc
+ *
+ *              JVS test mode strings
+ *              NAME         SEGA ENTERPRISES,LTD.
+ *                           I/O BD JVS
+ *                           837-13551
+ *                           Ver1.00
+ *              CMD VER      1.1
+ *              JVS VER      2.0
+ *              COM VER      1.0
+ *              SWITCH       2 PLAYER(S) 13 BITS
+ *              COIN         2 SLOT(S)
+ *              ANALOG       8 CH
+ *              ROTARY       0 CH
+ *              KEYCODE      0
+ *              SCREEN       X:0 Y:0 CH:0
+ *              CARD         0 SLOT(S)
+ *              HOPPER OUT   0 CH
+ *              DRIVER OUT   6 CH
+ *              ANALOG OUT   0 CH
+ *              CHARACTER    CHARA:0 LINE:0
+ *              BACKUP       0
+ *
+ *       IC1A - Toshiba TMP90PH44 microcontroller marked '315-6215' (SDIP64)
+ *          * - location under the PCB for TMP90PH44 QFP64 (not used)
+ *      RELAY - NEC EB2-4.5NU relay
+ *     ADM485 - Analog Devices ADM485
+ *        CN1 - 5 pin connector 12 volt power input
+ *              1-2 +12V
+ *              3 NC
+ *              4-5 GND
+ *        CN2 - 5 pin connector 12 volt power output
+ *              1-2 +12V
+ *              3 NC
+ *              4-5 GND
+ *        CN3 - 60 pin digital input connector
+ *              1-8   +5V          33    1P SW4
+ *              9-15  GND          34    2P SW4
+ *              16    NC           35    1P SW5
+ *              17    1P Start     36    2P SW5
+ *              18    2P Start     37    1P SW6
+ *              19    1P Right     38    2P SW6
+ *              20    2P Right     39    1P SW7
+ *              21    1P Left      40    2P SW7
+ *              22    2P Left      41    1P Service Credit
+ *              23    1P Up        42    2P Service Credit
+ *              24    2P Up        43    Test SW
+ *              25    1P Down      44    Tilt SW
+ *              26    2P Down      45    Coin SW1
+ *              27    1P SW1       46    Coin SW2
+ *              28    2P SW1       47-48 NC
+ *              29    1P SW2       49-50 Coin Meter 1 & 2
+ *              30    2P SW2       51-56 Output 1-6
+ *              31    1P SW3       57-60 +12V
+ *              32    2P SW3
+ *              Note: For coin input to work, the coin meters need to be connected to
+ *              pins 49 and 50, or tie +5 volts to pin 49 and 50 via a resistor.
+ *        CN4 - USB connector type B
+ *        CN5 - USB connector type A
+ *        CN6 - Analog I/O connector
+ *              1-2   VCC     15    AD 2
+ *              3     AD 0    16    AD 6
+ *              4     AD 4    17-18 NC
+ *              5     GND     19-20 VCC
+ *              6     GND     21    AD 3
+ *              7-8   NC      22    AD 7
+ *              9     AD 1    23    GND
+ *              10    AD 5    24    GND
+ *              11-14 NC      25-26 NC
+ *        CN7 - 4 pin connector 5V power input
+ *              1-2 +5v       3-4 GND
+ *        CN8 - 4 pin connector 5V power out
+ *              1-2 +5v       3-4 GND
+ *
+ * 837-13741
+ * 837-13844-02 (sticker)
+ * 837-14645
+ * |-----------------------------|
+ * |       CN8        CN9        |
+ * |DB9                       CN1|
+ * |RESET_SW |----|              |
+ * |         |IC6 |  OSC1     CN5|
+ * |         |----|              |
+ * |CN7      LED  DSW1(5)     CN2|
+ * |   OSC2   RELAY              |
+ * |CNx  USB USB  IC7 LED     CN6|
+ * |-----------------------------|
+ * Notes: (most info taken from poor quality pics/scans, better info is needed)
+ *
+ *              JVS I/O board 2. Supports digital and analogue inputs, rotary input,
+ *              touch screens (ELO AccuTouch-compatible) and printer output using
+ *              extended JVS commands. This features can be enabled or disabled
+ *              by switching DIPSW 1-5.
+ *              This board is used with F355, Ghost Squad, and many
+ *              others including network/satellite games.
+ *
+ *              JVS test mode strings
+ *
+ *              NAME         SEGA ENTERPRISES,LTD.;837-13741
+ *                           I/O CONTROL BD2;Ver0.15;99/06
+ *              CMD VER      1.1
+ *              JVS VER      2.0
+ *              COM VER      1.0
+ *              SWITCH       2 PLAYERS 12BITS
+ *              COIN         2 SLOTS
+ *              ANALOG       8CH
+ *              DRIVER OUT   22CH
+ *
+ *       IC6  - Sega 315-6146 custom IC (QFP176)
+ *       IC7  - 27C512 EPROM with label 'EPR-22082' (DIP28)
+ *              On plain 837-13844 (no -02) this is 'EPR-21868' (DIP28)
+ *              On later 837-14645 it is 'EPR-24354'
+ *       IC8  - Sharp LH52256 32k x8 SRAM (SOP28)
+ *       IC10 - NEC D71054GB programmable counter/timer (QFP44)
+ *       OSC1 - 14.7456MHz
+ *       OSC2 - 32MHz
+ *       CNx  - 6 pin connector
+ *       CN1  - 5 pin connector 12 volt power input
+ *              1-2 +12V
+ *              3 NC
+ *              4-5 GND
+ *       CN2  - 4 pin connector 5V power input
+ *              1-2 +5v
+ *              3-4 GND
+ *       CN5  - 5 pin connector 12 volt power output
+ *              1-2 +12V
+ *              3 NC
+ *              4-5 GND
+ *       CN6  - 4 pin connector 5V power output
+ *              1-2 +5v
+ *              3-4 GND
+ *       CN7  - 26 pin connector (many pins unknown)
+ *              1  +5V              14
+ *              2                   15  Analog Output
+ *              3  Analog Output    16
+ *              4                   17  GND
+ *              5  GND              18
+ *              6                   19  +5V
+ *              7  +5V              20
+ *              8                   21  Analog Output
+ *              9  Analog Output    22
+ *              10                  23  GND
+ *              11 GND              24
+ *              12                  25
+ *              13 +5V              26
+ *       CN8  - 40 pin connector (many pins unknown)
+ *              3-5   +5V           21    Switch
+ *              7-9   GND           22    Switch
+ *              13-14 Coin SW1/2    23    Switch
+ *              15    Test SW       24    Switch
+ *              17    1P Start SW   25    2P Start SW
+ *              18    Service SW    31    Switch
+ *              19    Switch        32    Switch
+ *              20    Switch        33-40 RX1-RX8 (for communications)
+ *       CN9  - 34 pin connector (some pins unknown)
+ *              1-4   +5V
+ *              5-8   GND
+ *              9-10  Coin Meter 1 & 2
+ *              11    Lamp
+ *              12    Lamp
+ *              13    Lamp
+ *              14    Lamp
+ *              15    Lamp
+ *              16    Lamp
+ *              17    Lamp
+ *              18    Lamp
+ *              19    Lamp
+ *              20    Lamp
+ *              21    Coin LED
+ *              22-24 ?
+ *              25-32 TX1-TX8 (for communications)
+ *              33-34 12V
+ *
+ * 837-13938
+ * 171-7807A
+ * |--------------------|
+ * |CN2      CN1    IC9S|
+ * |         OSC1       |
+ * |      |-----|       |
+ * |      | IC2 |OSC2   |
+ * | CN3  |     |       |
+ * |  IC7S|-----|    IC3|
+ * |LED    CN4     IC4  |
+ * |--------------------|
+ * Notes:
+ *       This is the I/O board used in Dynamic Golf, Out Trigger, Shootout Pool,
+ *       Shootout Pool Prize, Kick'4'Cash, Crackin' DJ 1&2
+ *       for the trackballs and other rotary type game controls.
+ *       It must be daisy-chained to the normal I/O board with a USB cable.
+ *
+ *       CN1 - 24 pin connector (not used on Dynamic Golf, other use unknown)
+ *       CN2 - 4 pin connector used for 5 volt power input
+ *       CN3 - USB connector type B
+ *       CN4 - 16 pin connector used for buttons and trackball
+ *       IC1 - HC240 logic IC (SOIC20)
+ *       IC2 - Sega 315-6146 custom IC (QFP176)
+ *       IC3 - 27C512 EPROM with label 'EPR-22084' (DIP28)
+ *       IC4 - HC4020 logic IC (SOIC16)
+ *       These parts on the other side of the PCB....
+ *       IC7S - Analog Devices ADM485 (SOIC8)
+ *       IC9S - Sharp LH52256 32k x8 SRAM (SOP28)
+ *       OSC1 - 14.7456MHz
+ *       OSC2 - 32MHz
+ *       Not shown above.... Sharp PC410 (x8, at PC9S to PC16S)
+ *                           HC74 at IC8S
+ *                           34164 (?) at IC10S (SOIC8)
+ *
+ * Sega's I/O board has:
+ * - spare output of 5V, 12V, and GND (from JAMMA power input via noise filter)
+ * - analog input
+ * - USB input (connect to NAOMI motherboard)
+ * - USB output (not used)
+ * - D-sub 15pin VGA-compatible connector (connect JVS video output, the signal is routed to JAMMA connector, signal is amplified to 3Vp-p and H/V sync signal is mixed (composite))
+ * - external I/O connector (JST 12pin)
+ * - switch to select function of external I/O connector (extra button input or 7-seg LED(x2) output of total wins for 'Versus City' cabinet)
+ * - spare audio input (the signal goes to JAMMA speaker output)
+ * - JAMMA connector
+ *
+ * external I/O connector
+ *
+ * old version
+ *  1 +5V
+ *  2 +5V
+ *  3 +5V
+ *  4 1P PUSH 4
+ *  5 1P PUSH 5
+ *  6 1P PUSH 6
+ *  7 1P PUSH 7
+ *  8 2P PUSH 4
+ *  9 2P PUSH 5
+ * 10 2P PUSH 6
+ * 11 2P PUSH 7
+ * 12 GND
+ * 13 GND
+ * 14 GND
+ * (PUSH4 and 5 are common to JAMMA)
+ *
+ * new version
+ *  1 +5V
+ *  2 +5V
+ *  3 +5V
+ *  4 1P PUSH 6
+ *  5 1P PUSH 7
+ *  6 1P PUSH 8
+ *  7 1P PUSH 9
+ *  8 2P PUSH 6
+ *  9 2P PUSH 7
+ * 10 2P PUSH 8
+ * 11 2P PUSH 9
+ * 12 GND
+ * 13 GND
+ * 14 GND
+ *
+ * mahjong panel uses ext. I/O 4-8 (regardless of I/O board version)
+ * key matrix is shown in below
+ *
+ *   +------------------------------------ ext. I/O 8
+ *   |     +------------------------------ ext. I/O 7
+ *   |     |     +------------------------ ext. I/O 6
+ *   |     |     |     +------------------ ext. I/O 5
+ *   |     |     |     |     +------------ ext. I/O 4
+ * (LST)-( D )-( C )-( B )-( A )---------- JAMMA 17 (1p start)
+ *   |     |     |     |     |
+ *   |   ( H )-( G )-( F )-( E )---------- JAMMA 18 (1p up)
+ *   |     |     |     |     |
+ *   |   ( L )-( K )-( J )-( I )---------- JAMMA 19 (1p down)
+ *   |     |     |     |     |
+ * (F/F)-(PON)-(CHI)-( N )-( M )---------- JAMMA 20 (1p left)
+ *         |     |     |     |
+ *         +---(RON)-(RCH)-(KAN)---------- JAMMA 21 (1p right)
+ *               |     |     |
+ *               +---(BET)-(STR)---------- JAMMA 22 (1p push1)
+ *
+ * * LST = Last chance, F/F = Flip flop, STR = Start
+ */
 
 /*
  * Differences from MAME:
@@ -1236,7 +1196,9 @@ struct naomi_io {
 
 static const struct naomi_io* naomi_io;
 
-/* no controller on the maple ports without a device */
+/**
+ * No controller on the maple ports without a device
+ */
 static int naomi_maple_input(unsigned port, unsigned field)
 {
 	return -1;
@@ -1303,7 +1265,9 @@ static UINT32 naomi_mp_player_read(unsigned player)
 	return player == 0 ? naomi_mp_read(keys) : 0;
 }
 
-/* KEY1 and KEY5 are swapped */
+/**
+ * KEY1 and KEY5 are swapped
+ */
 static UINT32 suchie3_player_read(unsigned player)
 {
 	static const char* const keys[5] = { "KEY5", "KEY2", "KEY3", "KEY4", "KEY1" };
@@ -1333,7 +1297,7 @@ static const struct jvs_board jvs_837_13551_suchie3 = {
 	suchie3_player_read, naomi_mp_output
 };
 
-/*
+/**
  * The gun of The House of the Dead 2 reports in the bit 8 that it is off screen, and a shot off screen
  * reloads. As in Flycast, the trigger pulled with the gun on the border of the screen is off screen,
  * and the reload button pulls the trigger off screen.
@@ -1378,7 +1342,9 @@ static const struct jvs_board* const jvs_tduno[] = { &jvs_837_13844_touch };
 static const struct jvs_board* const jvs_mp[] = { &jvs_837_13551_mp };
 static const struct jvs_board* const jvs_suchie3[] = { &jvs_837_13551_suchie3 };
 
-/* the guns in screen pixels, the reload button points out of the screen */
+/**
+ * The guns in screen pixels, the reload button points out of the screen
+ */
 static void namco_gun_read(unsigned channel, UINT16* x, UINT16* y)
 {
 	static const char* const xtag[2] = { "GUN.X0", "GUN.X1" };
@@ -1393,13 +1359,17 @@ static void namco_gun_read(unsigned channel, UINT16* x, UINT16* y)
 	}
 }
 
-/* the second board of Mazan reads the second gun */
+/**
+ * The second board of Mazan reads the second gun
+ */
 static void namco_gun2_read(unsigned channel, UINT16* x, UINT16* y)
 {
 	namco_gun_read(1, x, y);
 }
 
-/* Mazan reads if the gun points to the screen on all the analog channels */
+/**
+ * Mazan reads if the gun points to the screen on all the analog channels
+ */
 static UINT16 namco_fcb_analog(unsigned channel)
 {
 	UINT16 x, y;
@@ -1417,14 +1387,18 @@ static UINT16 namco_fcb2_analog(unsigned axis)
 	return namco_fcb_analog(1);
 }
 
-/* Gun Survivor 2: yaw, pitch and roll of the gun */
+/**
+ * Gun Survivor 2: yaw, pitch and roll of the gun
+ */
 static UINT16 namco_fca_analog(unsigned axis)
 {
 	static const char* const tags[3] = { "YAW", "PITCH", "ROLL" };
 	return axis < 3 ? readinputportbytag_safe(tags[axis], 0x80) << 8 : 0x8000;
 }
 
-/* World Kicks: the stick of each player, then the kick of each player */
+/**
+ * World Kicks: the stick of each player, then the kick of each player
+ */
 static UINT16 namco_v226_analog(unsigned axis)
 {
 	static const char* const tags[12] = {
@@ -1434,7 +1408,9 @@ static UINT16 namco_v226_analog(unsigned axis)
 	return axis < 12 ? readinputportbytag_safe(tags[axis], axis < 8 ? 0x80 : 0) << 8 : 0x8000;
 }
 
-/* World Kicks: the button of each player and the service buttons of the first player in a single player */
+/**
+ * World Kicks: the button of each player and the service buttons of the first player in a single player
+ */
 static UINT32 namco_v226_player_read(unsigned player)
 {
 	UINT32 p1 = readinputportbytag_safe("P1", 0);
@@ -1531,7 +1507,9 @@ static void naomi_maple_text(UINT32* dest, unsigned offset, const char* text, un
 	}
 }
 
-/* the code of the first key pressed, with the base value 0x20 for each row */
+/**
+ * The code of the first key pressed, with the base value 0x20 for each row
+ */
 static UINT8 naomi_kb_code(unsigned player)
 {
 	static const char* const rows[2][5] = {
@@ -1604,7 +1582,9 @@ static unsigned naomi_kb2_maple(const UINT32* request, unsigned words, UINT32* r
 
 static UINT8 naomi_printer_status;
 
-/* G2 bus is 16bit wide, "floating bus" value is 16 most significant address bits */
+/**
+ * G2 bus is 16bit wide, "floating bus" value is 16 most significant address bits
+ */
 static READ64_HANDLER(naomi_g2bus_r)
 {
 	UINT64 high = (0x01000000 + offset * 8) >> 16;
@@ -1635,7 +1615,9 @@ static WRITE64_HANDLER(naomi_modem_w)
 {
 }
 
-/* bit 0 is the EEPROM type, 0 for the 93C46, bit 4 is the EEPROM data */
+/**
+ * Bit 0 is the EEPROM type, 0 for the 93C46, bit 4 is the EEPROM data
+ */
 static READ64_HANDLER(naomi_port_r)
 {
 	return EEPROM_read_bit() << 4;
@@ -1946,18 +1928,20 @@ static INPUT_PORTS_START(alpilota)
 	PORT_START_TAG("P2")
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// game offers two modes: training mode and flight mode.
-	// In training mode toggle switches and thrust levers are disabled and controlled automatically
-	// by the game: those stands on the right of control wheel and can be seen in-game by selecting flight mode.
-	// Below the Control Wheel stands the Rudder Pedal: volume setting suggests having a neutral position
-	// and most likely controllable by both feet on real cab.
-	// TODO: volume min/max default settings in service mode are quite diverging, needs user setup for now
-	// 0x41-0x78-0xaf for control wheel aileron
-	// 0x26-0x84-0xe1 for control wheel elevator
-	// 0x36-0x80-0xce for rudder pedal
-	// 0x31-0xca for thrust lever L
-	// 0x2b-0xbe for thrust level R
-	// (are those even valid?)
+	/*
+	 * game offers two modes: training mode and flight mode.
+	 * In training mode toggle switches and thrust levers are disabled and controlled automatically
+	 * by the game: those stands on the right of control wheel and can be seen in-game by selecting flight mode.
+	 * Below the Control Wheel stands the Rudder Pedal: volume setting suggests having a neutral position
+	 * and most likely controllable by both feet on real cab.
+	 * TODO: volume min/max default settings in service mode are quite diverging, needs user setup for now
+	 * 0x41-0x78-0xaf for control wheel aileron
+	 * 0x26-0x84-0xe1 for control wheel elevator
+	 * 0x36-0x80-0xce for rudder pedal
+	 * 0x31-0xca for thrust lever L
+	 * 0x2b-0xbe for thrust level R
+	 * (are those even valid?)
+	 */
 	PORT_START_TAG("A0")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_NAME("Control Wheel (Elevator)")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -2098,16 +2082,18 @@ static INPUT_PORTS_START(ringout)
 	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("TILT.1")
-//  PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_TILT )
+/* PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_TILT ) */
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// need to unmap on-board service buttons: bit 14 at JVS end works in test mode anyway
-	// (i.e. IPT_SERVICE4 is the MAME limit)
+	/*
+	 * need to unmap on-board service buttons: bit 14 at JVS end works in test mode anyway
+	 * (i.e. IPT_SERVICE4 is the MAME limit)
+	 */
 	PORT_MODIFY("MIE.5")
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	// NOTE: maps back & bumper buttons in reverse order than default
+	/* NOTE: maps back & bumper buttons in reverse order than default */
 	PORT_START_TAG("P1")
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_UNUSED)
 	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_SERVICE1)
@@ -2207,7 +2193,7 @@ static INPUT_PORTS_START(tduno)
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("LX")
-	// TODO: somehow mirrored by default in ntvmys
+	/* TODO: somehow mirrored by default in ntvmys */
 	PORT_BIT(0x0fff, 0x800, IPT_LIGHTGUN_X) PORT_MINMAX(0, 0xfff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
 	PORT_START_TAG("LY")
@@ -2216,7 +2202,7 @@ static INPUT_PORTS_START(tduno)
 	PORT_START_TAG("LHIT")
 	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_BUTTON1)
 
-	// 31 kHz is optional in tduno, mandatory in tduno2/ntvmys
+	/* 31 kHz is optional in tduno, mandatory in tduno2/ntvmys */
 	PORT_MODIFY("MIE.5")
 	PORT_DIPNAME(0x01, 0x01, "Monitor") PORT_DIPLOCATION("SW1:1")
 	PORT_DIPSETTING(0x01, "31 kHz")
@@ -2294,7 +2280,7 @@ static INPUT_PORTS_START(18wheelr)
 	PORT_BIT(0x6dff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P2")
-	// TODO: this is a tri-state shift lever, arrangement can be better.
+	/* TODO: this is a tri-state shift lever, arrangement can be better. */
 	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Shift H")
 	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Shift L")
 	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Shift R")
@@ -2330,7 +2316,7 @@ static INPUT_PORTS_START(marstv)
 	PORT_BIT(0x0400, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2) PORT_NAME("P2 Blue Small Button")
 	PORT_BIT(0x53ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// TODO: Player 3
+	/* TODO: Player 3 */
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(naomi_kb)
@@ -2347,14 +2333,16 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_CODE(KEYCODE_RWIN)     PORT_NAME("P1 S2") PORT_PLAYER(1)
 
 	PORT_START_TAG("P1.LD")
-	// TODO: LED information
-	// x--- ---- shift
-	// -x-- ---- power
-	// --x- ---- kana
-	// ---x x--- <reserved>
-	// ---- -x-- scroll lock
-	// ---- --x- caps lock
-	// ---- ---x num lock
+	/*
+	 * TODO: LED information
+	 * x--- ---- shift
+	 * -x-- ---- power
+	 * --x- ---- kana
+	 * ---x x--- <reserved>
+	 * ---- -x-- scroll lock
+	 * ---- --x- caps lock
+	 * ---- ---x num lock
+	 */
 
 	PORT_START_TAG("P1.KC1")
 
@@ -2374,10 +2362,10 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P1.ROW0")
-	PORT_BIT(0x00000001, IP_ACTIVE_HIGH, IPT_UNUSED) // no operation
-	PORT_BIT(0x00000002, IP_ACTIVE_HIGH, IPT_UNKNOWN) // rollover error
-	PORT_BIT(0x00000004, IP_ACTIVE_HIGH, IPT_UNKNOWN) // POST error
-	PORT_BIT(0x00000008, IP_ACTIVE_HIGH, IPT_UNKNOWN) // Undefined error
+	PORT_BIT(0x00000001, IP_ACTIVE_HIGH, IPT_UNUSED) /* no operation */
+	PORT_BIT(0x00000002, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* rollover error */
+	PORT_BIT(0x00000004, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* POST error */
+	PORT_BIT(0x00000008, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* Undefined error */
 	PORT_BIT(0x00000010, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) PORT_CODE(KEYCODE_A) PORT_NAME("P1 a / A")
 	PORT_BIT(0x00000020, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) PORT_CODE(KEYCODE_B) PORT_NAME("P1 b / B")
 	PORT_BIT(0x00000040, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) PORT_CODE(KEYCODE_C) PORT_NAME("P1 c / C")
@@ -2425,7 +2413,7 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0x00004000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P1 ^ / ¯")
 	PORT_BIT(0x00008000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P1 @ / `")
 	PORT_BIT(0x00010000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) PORT_CODE(KEYCODE_OPENBRACE) PORT_NAME("P1 [ / {")
-	PORT_BIT(0x00020000, IP_ACTIVE_HIGH, IPT_UNUSED) // unused for jp keyboard
+	PORT_BIT(0x00020000, IP_ACTIVE_HIGH, IPT_UNUSED) /* unused for jp keyboard */
 	PORT_BIT(0x00040000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) PORT_CODE(KEYCODE_CLOSEBRACE) PORT_NAME("P1 ] / }")
 	PORT_BIT(0x00080000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P1 ; / +")
 	PORT_BIT(0x00100000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P1 : / *")
@@ -2477,12 +2465,14 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0x00000800, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(1) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P1 Kanji Muhenkan")
 	PORT_BIT(0xfffff000, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// p2 input defs
+	/* p2 input defs */
 
-	// At the time of this writing a keyboard PORT_PLAYER(2) with PORT_CODE will default map to
-	// p1 keyboard, no matter if -multikeyboard is enabled or not.
-	// In order to avoid to control both ends with one keyboard as default we just intentionally
-	// default with everything unmapped on p2 side for the time being ...
+	/*
+	 * At the time of this writing a keyboard PORT_PLAYER(2) with PORT_CODE will default map to
+	 * p1 keyboard, no matter if -multikeyboard is enabled or not.
+	 * In order to avoid to control both ends with one keyboard as default we just intentionally
+	 * default with everything unmapped on p2 side for the time being ...
+	 */
 	PORT_START_TAG("P2.M")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_KEYBOARD) /*PORT_CODE(KEYCODE_LCONTROL)*/ PORT_NAME("P2 Left Control") PORT_PLAYER(2)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_KEYBOARD) /*PORT_CODE(KEYCODE_LSHIFT)*/ PORT_NAME("P2 Left Shift") PORT_PLAYER(2)
@@ -2494,7 +2484,7 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_KEYBOARD) /*PORT_CODE(KEYCODE_RWIN)*/ PORT_NAME("P2 S2") PORT_PLAYER(2)
 
 	PORT_START_TAG("P2.LD")
-	// TODO: LED information, same as above
+	/* TODO: LED information, same as above */
 
 	PORT_START_TAG("P2.KC1")
 
@@ -2514,10 +2504,10 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P2.ROW0")
-	PORT_BIT(0x00000001, IP_ACTIVE_HIGH, IPT_UNUSED) // no operation
-	PORT_BIT(0x00000002, IP_ACTIVE_HIGH, IPT_UNKNOWN) // rollover error
-	PORT_BIT(0x00000004, IP_ACTIVE_HIGH, IPT_UNKNOWN) // POST error
-	PORT_BIT(0x00000008, IP_ACTIVE_HIGH, IPT_UNKNOWN) // Undefined error
+	PORT_BIT(0x00000001, IP_ACTIVE_HIGH, IPT_UNUSED) /* no operation */
+	PORT_BIT(0x00000002, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* rollover error */
+	PORT_BIT(0x00000004, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* POST error */
+	PORT_BIT(0x00000008, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* Undefined error */
 	PORT_BIT(0x00000010, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_A)*/ PORT_NAME("P2 a / A")
 	PORT_BIT(0x00000020, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_B)*/ PORT_NAME("P2 b / B")
 	PORT_BIT(0x00000040, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_C)*/ PORT_NAME("P2 c / C")
@@ -2565,7 +2555,7 @@ static INPUT_PORTS_START(naomi_kb)
 	PORT_BIT(0x00004000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P2 ^ / ¯")
 	PORT_BIT(0x00008000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P2 @ / `")
 	PORT_BIT(0x00010000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_OPENBRACE)*/ PORT_NAME("P2 [ / {")
-	PORT_BIT(0x00020000, IP_ACTIVE_HIGH, IPT_UNUSED) // unused for jp keyboard
+	PORT_BIT(0x00020000, IP_ACTIVE_HIGH, IPT_UNUSED) /* unused for jp keyboard */
 	PORT_BIT(0x00040000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_CLOSEBRACE)*/ PORT_NAME("P2 ] / }")
 	PORT_BIT(0x00080000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P2 ; / +")
 	PORT_BIT(0x00100000, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_PLAYER(2) /*PORT_CODE(KEYCODE_?)*/ PORT_NAME("P2 : / *")
@@ -2627,14 +2617,14 @@ static INPUT_PORTS_START(smarinef)
 
 	PORT_START_TAG("P1")
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Cast")
-	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_UNUSED) // on-board IPT_SERVICE
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_UNUSED) /* on-board IPT_SERVICE */
 	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Lure")
 	PORT_BIT(0x0fff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P2")
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// TODO: improve handling
+	/* TODO: improve handling */
 	PORT_START_TAG("A0")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_REVERSE PORT_KEYDELTA(50) PORT_PLAYER(2) PORT_NAME("Rod Y")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -2666,7 +2656,7 @@ static INPUT_PORTS_START(smarinef)
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(sstrkfgt)
-	// minor modifications, definitely derived I/O design
+	/* minor modifications, definitely derived I/O design */
 	PORT_INCLUDE(alpilota)
 
 	PORT_MODIFY("P1")
@@ -2677,13 +2667,15 @@ static INPUT_PORTS_START(sstrkfgt)
 	PORT_BIT(0x0040, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("View Change")
 	PORT_BIT(0x7c3f, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// TODO: again expects different min/maxes as default
-	// 0x40-0x80-0xc0 for control wheel
-	// 0x50-0x80-0xb0 for rudder pedal
-	// 0x40-0x90-0xd0 for thrust lever
-	// Tested lever with a PORT_MINMAX of 0x4000, 0xd000: it can cause a COM. ERROR too ...
-	// Regardless this has a neutral compared to alpilot correlated thrusts,
-	// and tutorial shows it as a regular 2-way ad stick that autocenters.
+	/*
+	 * TODO: again expects different min/maxes as default
+	 * 0x40-0x80-0xc0 for control wheel
+	 * 0x50-0x80-0xb0 for rudder pedal
+	 * 0x40-0x90-0xd0 for thrust lever
+	 * Tested lever with a PORT_MINMAX of 0x4000, 0xd000: it can cause a COM. ERROR too ...
+	 * Regardless this has a neutral compared to alpilot correlated thrusts,
+	 * and tutorial shows it as a regular 2-way ad stick that autocenters.
+	 */
 	PORT_START_TAG("A2")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(20) PORT_NAME("Thrust Lever")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -2738,18 +2730,20 @@ static INPUT_PORTS_START(alienfnt)
 	PORT_START_TAG("P2")
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// NOTE: analog needs to be calibrated in controller settings
-	// wheel
+	/*
+	 * NOTE: analog needs to be calibrated in controller settings
+	 * wheel
+	 */
 	PORT_START_TAG("A0")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200)
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// right pedal
+	/* right pedal */
 	PORT_START_TAG("A1")
 	PORT_BIT(0xff00, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40)
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// left pedal
+	/* left pedal */
 	PORT_START_TAG("A2")
 	PORT_BIT(0xff00, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40)
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -2765,14 +2759,14 @@ static INPUT_PORTS_START(wrungp)
 	PORT_START_TAG("P1")
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("View Change")
-	// on-board service key?
+	/* on-board service key? */
 	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_SERVICE3)
 	PORT_BIT(0x4fff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P2")
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// TODO: akin to waverunr in sega/model2.cpp
+	/* TODO: akin to waverunr in sega/model2.cpp */
 	PORT_START_TAG("A0")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(15) PORT_NAME("Handle Bar") PORT_PLAYER(1)
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -2807,7 +2801,7 @@ static INPUT_PORTS_START(inunoos)
 	PORT_START_TAG("P2")
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
-	// lead
+	/* lead */
 	PORT_START_TAG("A0")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30)
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -2827,7 +2821,7 @@ static INPUT_PORTS_START(dygolf)
 
 	PORT_START_TAG("P1")
 	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1)
-	// Up / Down buttons labeled with "⚪ 📹" / "📹 ⚪" respectively, where circle is a golf ball.
+	/* Up / Down buttons labeled with "⚪ 📹" / "📹 ⚪" respectively, where circle is a golf ball. */
 	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Up Button")
 	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Down Button")
 	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Left Button")
@@ -3360,7 +3354,7 @@ ROM_START(hotd2p)
 	ROM_LOAD("mpr-21405.ic20s", 0xa000000, 0x800000, CRC(495e6265) SHA1(57936367fec0000691641525682fb8aefc4e4f56))
 	ROM_LOAD("rom21.ic21s", 0xa800000, 0x800000, CRC(256603d7) SHA1(382ed2e593400f0eae1acefeaecc2be56d868722))
 
-	// 315-5881 populated, have no 317-xxxx label, key unknown
+	/* 315-5881 populated, have no 317-xxxx label, key unknown */
 ROM_END
 
 ROM_START(alpilot)
@@ -3381,11 +3375,11 @@ ROM_START(alpilot)
 	ROM_LOAD("mpr-21737.ic10", 0x5000000, 0x800000, CRC(260aaa98) SHA1(d1082587afe9d79f286df8b107a553ee51c27643))
 	ROM_LOAD("mpr-21738.ic11", 0x5800000, 0x800000, CRC(95a592e8) SHA1(862dce467e8805381bab001df68262f1baf3c498))
 
-	// on-cart X76F100 eeprom contents
+	/* on-cart X76F100 eeprom contents */
 	ROM_REGION(0x84, REGION_USER4, 0)
 	ROM_LOAD("airlinepdx.sf", 0x000000, 0x000084, CRC(404b2add) SHA1(540c8474806775646ace111a2993397b1419fee3))
 
-	// 834-?????   1999     317-0251-COM   Naomi
+	/* 834-?????   1999     317-0251-COM   Naomi */
 ROM_END
 
 ROM_START(f355)
@@ -3420,7 +3414,7 @@ ROM_START(f355)
 	ROM_REGION(0x10000, REGION_USER7, 0) /* drive board ROM */ /* drivebd */
 	ROM_LOAD("epr-21867.bin", 0x000000, 0x010000, CRC(4f93a2a0) SHA1(875907e7fcfc44850e2c60c12268ac61c742f217))
 
-	// 834-13842   1999     317-0254-COM   Naomi
+	/* 834-13842   1999     317-0254-COM   Naomi */
 ROM_END
 
 ROM_START(f355p)
@@ -3431,31 +3425,31 @@ ROM_START(f355p)
 	ROM_REGION(0xb000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("rom0.ic22", 0x0000000, 0x0400000, CRC(298cbe94) SHA1(68b5e7f4b71ebdeceaaede2a33b6be9931cf862e))
 
-	ROM_LOAD("rom1.ic1s", 0x0800000, 0x0800000, BAD_DUMP CRC(ba0ee343) SHA1(d8d8bbfd330c9b9c7fe5974cb2f5f9d6a4ef1477)) // file: 7ACD 7D37 right sums: 803F 81A7
+	ROM_LOAD("rom1.ic1s", 0x0800000, 0x0800000, BAD_DUMP CRC(ba0ee343) SHA1(d8d8bbfd330c9b9c7fe5974cb2f5f9d6a4ef1477)) /* file: 7ACD 7D37 right sums: 803F 81A7 */
 	ROM_LOAD("rom2.ic2s", 0x1000000, 0x0800000, CRC(adf8fa95) SHA1(d91ca2a8b45d744c5a6b84099b12c553acc2a83c))
-	ROM_LOAD("rom3.ic3s", 0x1800000, 0x0800000, BAD_DUMP CRC(90fc7b08) SHA1(ac9b49239f731a9ebfdf998c6d2253dea2f5741c)) // file: BF7E 589C right sums: BF70 579C
+	ROM_LOAD("rom3.ic3s", 0x1800000, 0x0800000, BAD_DUMP CRC(90fc7b08) SHA1(ac9b49239f731a9ebfdf998c6d2253dea2f5741c)) /* file: BF7E 589C right sums: BF70 579C */
 	ROM_LOAD("rom4.ic4s", 0x2000000, 0x0800000, CRC(9c18fe61) SHA1(acc0447e3aec6233d7211afe9578236e275330c7))
 	ROM_LOAD("rom5.ic5s", 0x2800000, 0x0800000, CRC(ed3a6c95) SHA1(8545231342ebbf436551b73e17c91b59f53f47c1))
 	ROM_LOAD("rom6.ic6s", 0x3000000, 0x0800000, CRC(a52d4b49) SHA1(9317da85a80d7a0bb8f9af19163724193088f3ab))
-	ROM_LOAD("rom7.ic7s", 0x3800000, 0x0800000, BAD_DUMP CRC(e889e336) SHA1(c6cf3b2bf9d04315e78ffad8aad218adc86c7836)) // file: 8DE7 F722 right sums: 8DD7 F712
+	ROM_LOAD("rom7.ic7s", 0x3800000, 0x0800000, BAD_DUMP CRC(e889e336) SHA1(c6cf3b2bf9d04315e78ffad8aad218adc86c7836)) /* file: 8DE7 F722 right sums: 8DD7 F712 */
 	ROM_LOAD("rom8.ic8s", 0x4000000, 0x0800000, CRC(1a16faef) SHA1(e216f96f1ae8e7af5d6b83ffd34a576e8548ddb2))
 	ROM_LOAD("rom9.ic9s", 0x4800000, 0x0800000, CRC(5732d7ed) SHA1(1a536a08709ca5cf39fb28010be28eeb3b783ea3))
-	ROM_LOAD("rom10.ic10s", 0x5000000, 0x0800000, BAD_DUMP CRC(99b5a926) SHA1(f3d7403df7873a3baf6ca73701353665d53e50f6)) // file: 9ED5 D2B9 right sums: 9E95 92B9
-	ROM_LOAD("rom11.ic11s", 0x5800000, 0x0800000, BAD_DUMP CRC(280d23e8) SHA1(6afe1bbef2ece665113bc6de28d7349af433d16b)) // file: 645B 525A right sums: 640B 421A
-	ROM_LOAD("rom12.ic12s", 0x6000000, 0x0800000, BAD_DUMP CRC(cacc562d) SHA1(a2e27f5d2872e24176e581453e1929f4132a7ed1)) // file: 7AD0 2DC7 right sums: 66E6 2DD3
-	ROM_LOAD("rom13.ic13s", 0x6800000, 0x0800000, BAD_DUMP CRC(d706fa2f) SHA1(a7aebd7b220f0e780fe9340a8d10497afc177832)) // file: B130 4E38 right sums: B12F 4D38
+	ROM_LOAD("rom10.ic10s", 0x5000000, 0x0800000, BAD_DUMP CRC(99b5a926) SHA1(f3d7403df7873a3baf6ca73701353665d53e50f6)) /* file: 9ED5 D2B9 right sums: 9E95 92B9 */
+	ROM_LOAD("rom11.ic11s", 0x5800000, 0x0800000, BAD_DUMP CRC(280d23e8) SHA1(6afe1bbef2ece665113bc6de28d7349af433d16b)) /* file: 645B 525A right sums: 640B 421A */
+	ROM_LOAD("rom12.ic12s", 0x6000000, 0x0800000, BAD_DUMP CRC(cacc562d) SHA1(a2e27f5d2872e24176e581453e1929f4132a7ed1)) /* file: 7AD0 2DC7 right sums: 66E6 2DD3 */
+	ROM_LOAD("rom13.ic13s", 0x6800000, 0x0800000, BAD_DUMP CRC(d706fa2f) SHA1(a7aebd7b220f0e780fe9340a8d10497afc177832)) /* file: B130 4E38 right sums: B12F 4D38 */
 	ROM_LOAD("rom14.ic14s", 0x7000000, 0x0800000, CRC(91786e3b) SHA1(7f77f9034de211655aa891c5902a46d5d940c96e))
 	ROM_LOAD("rom15.ic15s", 0x7800000, 0x0800000, CRC(1bff148f) SHA1(31d2a71191b2f4c4eaa325ff3a14def3b4cd778e))
 	ROM_LOAD("rom16.ic16s", 0x8000000, 0x0800000, CRC(181eb548) SHA1(e1548d5f03aa2957e8049ad4c248b9681e46f30b))
 	ROM_LOAD("rom17.ic17s", 0x8800000, 0x0800000, CRC(a326aac0) SHA1(31f17955c28e7e4e5155ef72b26dca43edb49e16))
 	ROM_LOAD("rom18.ic18s", 0x9000000, 0x0800000, CRC(1c426bd4) SHA1(455d891d9d7f65abfbc39cfa14d949d3a43b6d77))
 	ROM_LOAD("rom19.ic19s", 0x9800000, 0x0800000, CRC(e3a34c04) SHA1(4b2877311d7263f3f9c0f277f545fbecd4bf8209))
-	// IC 20 and 21 populated, empty (FF)
+	/* IC 20 and 21 populated, empty (FF) */
 
 	ROM_REGION(0x10000, REGION_USER7, 0) /* drive board ROM */ /* drivebd */
-	ROM_LOAD("epr-21867p.bin", 0x000000, 0x010000, CRC(6143b911) SHA1(360ebc53696da7a29e6404376c82947563274835)) // prototype / preview
+	ROM_LOAD("epr-21867p.bin", 0x000000, 0x010000, CRC(6143b911) SHA1(360ebc53696da7a29e6404376c82947563274835)) /* prototype / preview */
 
-	//             1999     317-0254-COM   Naomi
+	/* 1999     317-0254-COM   Naomi */
 ROM_END
 
 ROM_START(f355twin)
@@ -3486,7 +3480,7 @@ ROM_START(f355twin)
 	ROM_LOAD("mpr-22846.ic20s", 0xa000000, 0x800000, CRC(d4148f39) SHA1(b6598ce52bcaa42805c581de326c953d27c1b2b4))
 	ROM_LOAD("mpr-22847.ic21s", 0xa800000, 0x800000, CRC(955ad42e) SHA1(e396ca02b5786557434632c4fac56af3a4a9f8ce))
 
-	// 834-13950   1999     317-0267-COM   Naomi
+	/* 834-13950   1999     317-0267-COM   Naomi */
 ROM_END
 
 ROM_START(f355twinp)
@@ -3517,7 +3511,7 @@ ROM_START(f355twinp)
 	ROM_LOAD("rom20.ic20s", 0xa000000, 0x800000, CRC(d4148f39) SHA1(b6598ce52bcaa42805c581de326c953d27c1b2b4))
 	ROM_LOAD("rom21.ic21s", 0xa800000, 0x800000, CRC(955ad42e) SHA1(e396ca02b5786557434632c4fac56af3a4a9f8ce))
 
-	// 834-13950   1999     317-0267-COM   Naomi
+	/* 834-13950   1999     317-0267-COM   Naomi */
 ROM_END
 
 ROM_START(f355twn2)
@@ -3549,7 +3543,7 @@ ROM_START(f355twn2)
 	ROM_LOAD("mpr-23397.ic20s", 0xa000000, 0x800000, CRC(28d2caf6) SHA1(67a3bc19abccf7f211c3aae67e751815857bd564))
 	ROM_LOAD("mpr-23398.ic21s", 0xa800000, 0x800000, CRC(ea4d4d2a) SHA1(3dc9c7164516ae7f3b988c088ab819d8fd40d75e))
 
-	// 840-0042    2001     317-0287-COM   Naomi
+	/* 840-0042    2001     317-0287-COM   Naomi */
 ROM_END
 
 ROM_START(dybbnao)
@@ -3581,7 +3575,7 @@ ROM_START(dybbnao)
 	ROM_LOAD("mpr-21573.ic20s", 0xa000000, 0x0800000, CRC(5d822e63) SHA1(8412980b288531c294d5cf9a6394aa0b9503d7df))
 	ROM_LOAD("mpr-21574.ic21s", 0xa800000, 0x0800000, CRC(d794a42c) SHA1(a79c7818c6ec993e718494b1d5407eb270a29abe))
 
-	// 840-0001    1998     317-0246-JPN   Naomi
+	/* 840-0001    1998     317-0246-JPN   Naomi */
 ROM_END
 
 ROM_START(crzytaxi)
@@ -3604,7 +3598,7 @@ ROM_START(crzytaxi)
 	ROM_LOAD("mpr-21682.ic14s", 0x7000000, 0x800000, CRC(54c0290e) SHA1(6e07ab6e95c29a2aabed0ba1a7af0d7d605e0309))
 	ROM_LOAD("mpr-21683.ic15s", 0x7800000, 0x800000, CRC(ac8a27e0) SHA1(8e71d853a102dd6c164d5326e6d157ccfb8c7b36))
 
-	// 840-0002    1999     317-0248-COM   Naomi
+	/* 840-0002    1999     317-0248-COM   Naomi */
 ROM_END
 
 ROM_START(zombrvno)
@@ -3634,7 +3628,7 @@ ROM_START(zombrvno)
 	ROM_LOAD("mpr-21725.ic18s", 0x9000000, 0x0800000, CRC(2202077b) SHA1(0893a85379f994277083c0bc5b178dd34508f816))
 	ROM_LOAD("mpr-21726.ic19s", 0x9800000, 0x0800000, CRC(429bf290) SHA1(6733e1bcf100e73ab43273f6feedc187fcaa55d4))
 
-	// 840-0003    1999     317-0249-COM   Naomi
+	/* 840-0003    1999     317-0249-COM   Naomi */
 ROM_END
 
 ROM_START(zombrvn)
@@ -3664,7 +3658,7 @@ ROM_START(zombrvn)
 	ROM_LOAD("mpr-21725.ic18s", 0x9000000, 0x0800000, CRC(2202077b) SHA1(0893a85379f994277083c0bc5b178dd34508f816))
 	ROM_LOAD("mpr-21726.ic19s", 0x9800000, 0x0800000, CRC(429bf290) SHA1(6733e1bcf100e73ab43273f6feedc187fcaa55d4))
 
-	// 840-0003    1999     317-0249-COM   Naomi
+	/* 840-0003    1999     317-0249-COM   Naomi */
 ROM_END
 
 ROM_START(zombrvne)
@@ -3694,7 +3688,7 @@ ROM_START(zombrvne)
 	ROM_LOAD("mpr-21725.ic18s", 0x9000000, 0x0800000, CRC(2202077b) SHA1(0893a85379f994277083c0bc5b178dd34508f816))
 	ROM_LOAD("mpr-21726.ic19s", 0x9800000, 0x0800000, CRC(429bf290) SHA1(6733e1bcf100e73ab43273f6feedc187fcaa55d4))
 
-	// 840-0003    1999     317-0249-COM   Naomi
+	/* 840-0003    1999     317-0249-COM   Naomi */
 ROM_END
 
 ROM_START(ringouto)
@@ -3714,7 +3708,7 @@ ROM_START(ringouto)
 	ROM_LOAD("mpr-21769.ic9", 0x4800000, 0x800000, CRC(6d22d29d) SHA1(382dcd62065437b34fe101144b1c047eb261f047))
 	ROM_LOAD("mpr-21770.ic10", 0x5000000, 0x800000, CRC(c5308e61) SHA1(e51f8026351d5ffbda2a5bed39aeef543366febf))
 
-	// 840-0004    1999     317-0250-COM   Naomi
+	/* 840-0004    1999     317-0250-COM   Naomi */
 ROM_END
 
 ROM_START(ringout)
@@ -3734,7 +3728,7 @@ ROM_START(ringout)
 	ROM_LOAD("mpr-21769.ic9", 0x4800000, 0x800000, CRC(6d22d29d) SHA1(382dcd62065437b34fe101144b1c047eb261f047))
 	ROM_LOAD("mpr-21770.ic10", 0x5000000, 0x800000, CRC(c5308e61) SHA1(e51f8026351d5ffbda2a5bed39aeef543366febf))
 
-	// 840-0004    1999     317-0250-COM   Naomi
+	/* 840-0004    1999     317-0250-COM   Naomi */
 ROM_END
 
 ROM_START(alpilotj)
@@ -3755,7 +3749,7 @@ ROM_START(alpilotj)
 	ROM_LOAD("mpr-21737.ic10", 0x5000000, 0x800000, CRC(260aaa98) SHA1(d1082587afe9d79f286df8b107a553ee51c27643))
 	ROM_LOAD("mpr-21738.ic11", 0x5800000, 0x800000, CRC(95a592e8) SHA1(862dce467e8805381bab001df68262f1baf3c498))
 
-	// 840-0005    1999     317-0251-COM   Naomi
+	/* 840-0005    1999     317-0251-COM   Naomi */
 ROM_END
 
 ROM_START(ggram2)
@@ -3777,7 +3771,7 @@ ROM_START(ggram2)
 	ROM_LOAD("mpr-21830.ic10", 0x5000000, 0x0800000, CRC(e01ceb86) SHA1(dd5703d7712cfc0053bddfff63e78dda372b6ff2))
 	ROM_LOAD("mpr-21831.ic11", 0x5800000, 0x0800000, CRC(751848d0) SHA1(9c2267fd3c6f9ea5f2679bb2ca20d511a49b2845))
 
-	// 840-0007    1999     317-0253-JPN   Naomi
+	/* 840-0007    1999     317-0253-JPN   Naomi */
 ROM_END
 
 ROM_START(tduno)
@@ -3794,11 +3788,11 @@ ROM_START(tduno)
 	ROM_LOAD("mpr-22076.ic3", 0x1800000, 0x800000, CRC(e4c98898) SHA1(c13c842874a9266a7bd5856f298687e0f8c07fc1))
 	ROM_LOAD("mpr-22077.ic4", 0x2000000, 0x400000, CRC(f33d7620) SHA1(82c3e2bb6feed68670798efa3e17c9f6d6d0070a))
 
-	// on-cart X76F100 eeprom contents
+	/* on-cart X76F100 eeprom contents */
 	ROM_REGION(0x84, REGION_USER4, 0)
 	ROM_LOAD("x76f100.ic37", 0x000000, 0x000084, CRC(c79251d5) SHA1(3e70bbbb6d28bade7eec7e27d716463045656f98))
 
-	// 840-0008    1999     317-0255-JPN   Naomi
+	/* 840-0008    1999     317-0255-JPN   Naomi */
 ROM_END
 
 ROM_START(vs2_2ko)
@@ -3806,7 +3800,7 @@ ROM_START(vs2_2ko)
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x8000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-21929.ic22", 0x0000000, 0x0400000, CRC(9e883138) SHA1(f941bd322b92e5a412a62e849082c8572287cd0d)) // revision is not known, might be A or B instead of no Rev
+	ROM_LOAD("epr-21929.ic22", 0x0000000, 0x0400000, CRC(9e883138) SHA1(f941bd322b92e5a412a62e849082c8572287cd0d)) /* revision is not known, might be A or B instead of no Rev */
 	ROM_LOAD("mpr-21924.ic1", 0x0800000, 0x0800000, CRC(f91ef69b) SHA1(4ed23091efad7ddf1878a0bfcdcbba3cf151af84))
 	ROM_LOAD("mpr-21925.ic2", 0x1000000, 0x0800000, CRC(40128a67) SHA1(9d191c4ec33465f29bbc09491dde62f354a9ab15))
 	ROM_LOAD("mpr-21911.ic3", 0x1800000, 0x0800000, CRC(19708b3c) SHA1(7d1ef995ce870ffcb68f420a571efb084f5bfcf2))
@@ -3823,7 +3817,7 @@ ROM_START(vs2_2ko)
 	ROM_LOAD("mpr-21922.ic14s", 0x7000000, 0x0800000, CRC(a1901e1e) SHA1(2281f91ac696cc14886bcdf4b0685ce2f5bb8117))
 	ROM_LOAD("mpr-21923.ic15s", 0x7800000, 0x0400000, CRC(d127d9a5) SHA1(78c95357344ea15469b84fa8b1332e76521892cd))
 
-	// 840-0010    1999     317-0258-COM   Naomi
+	/* 840-0010    1999     317-0258-COM   Naomi */
 ROM_END
 
 ROM_START(vs2_2k)
@@ -3848,7 +3842,7 @@ ROM_START(vs2_2k)
 	ROM_LOAD("mpr-21922.ic14s", 0x7000000, 0x0800000, CRC(a1901e1e) SHA1(2281f91ac696cc14886bcdf4b0685ce2f5bb8117))
 	ROM_LOAD("mpr-21923.ic15s", 0x7800000, 0x0400000, CRC(d127d9a5) SHA1(78c95357344ea15469b84fa8b1332e76521892cd))
 
-	// 840-0010    1999     317-0258-COM   Naomi
+	/* 840-0010    1999     317-0258-COM   Naomi */
 ROM_END
 
 ROM_START(toyfight)
@@ -3869,7 +3863,7 @@ ROM_START(toyfight)
 	ROM_LOAD("mpr-22033.ic9", 0x4800000, 0x0800000, CRC(5fe5586e) SHA1(3ff41ae1f81469597684faadd88e62b5e0634352))
 	ROM_LOAD("mpr-22034.ic10", 0x5000000, 0x0800000, CRC(3aa5ce5e) SHA1(f00a906235e4522d6fc2ac771324114346875314))
 
-	// 840-0011    1999     317-0257-COM   Naomi
+	/* 840-0011    1999     317-0257-COM   Naomi */
 ROM_END
 
 ROM_START(smlg99)
@@ -3901,7 +3895,7 @@ ROM_START(smlg99)
 	ROM_LOAD("mpr-22057.ic20s", 0xa000000, 0x800000, CRC(a056c109) SHA1(637e80c2d605851265430b0fa771a4ad5233be8a))
 	ROM_LOAD("mpr-22058.ic21s", 0xa800000, 0x800000, CRC(f16edaa0) SHA1(e093f5594df43c592a9acd45002ecc65035c2435))
 
-	// 840-0012    1999     317-0259-COM   Naomi
+	/* 840-0012    1999     317-0259-COM   Naomi */
 ROM_END
 
 ROM_START(jambo)
@@ -3919,7 +3913,7 @@ ROM_START(jambo)
 	ROM_LOAD("mpr-22824.ic7", 0x3800000, 0x800000, CRC(cc55304a) SHA1(e548d8de83469e5816c55dbbb00afbb894282fd6))
 	ROM_LOAD("mpr-22825.ic8", 0x4000000, 0x800000, CRC(85bada10) SHA1(b6e15d8f1d6bca12ffa4816ed0393c04ca500fba))
 
-	// 840-0013    1999     317-0264-COM   Naomi
+	/* 840-0013    1999     317-0264-COM   Naomi */
 ROM_END
 
 ROM_START(vtennis)
@@ -3940,7 +3934,7 @@ ROM_START(vtennis)
 	ROM_LOAD("mpr-22925.ic10", 0x5000000, 0x0800000, CRC(81057e42) SHA1(d41137ae28c64dbdb50150db8cf25851bc0709c4))
 	ROM_LOAD("mpr-22926.ic11", 0x5800000, 0x0800000, CRC(57eec89d) SHA1(dd8f9a9155e51ee5260f559449fb0ea245077952))
 
-	// 840-0015    1999     317-0263-COM   Naomi
+	/* 840-0015    1999     317-0263-COM   Naomi */
 ROM_END
 
 ROM_START(derbyoc)
@@ -3966,18 +3960,18 @@ ROM_START(derbyoc)
 	ROM_LOAD("mpr-22098.ic14s", 0x7000000, 0x0800000, CRC(f9824d2e) SHA1(f20f8cc2b1bef9077ede1cb874da8f2a335d39de))
 
 /*
-    838-13661 RS422/RS232C BD DOC
-    IC1 - Toshiba TMPZ84C015BF-10 Z80-based MCU
-    IC6 - Toshiba TC551001CF-70L 128k x8 SRAM
-    IC8 - Sega 315-5338A
-    OSC1 - 19.680MHz OSC2 - 32.000MHz
-
-    connected between Naomi motherboard and card reader/printer, accessed via MIE MCU ports 0x09-0x0d
-*/
+ * 838-13661 RS422/RS232C BD DOC
+ * IC1 - Toshiba TMPZ84C015BF-10 Z80-based MCU
+ * IC6 - Toshiba TC551001CF-70L 128k x8 SRAM
+ * IC8 - Sega 315-5338A
+ * OSC1 - 19.680MHz OSC2 - 32.000MHz
+ *
+ * connected between Naomi motherboard and card reader/printer, accessed via MIE MCU ports 0x09-0x0d
+ */
 	ROM_REGION(0x10000, REGION_USER7, 0) /* rs422_io */
 	ROM_LOAD("epr-22083.ic7", 0x0000, 0x10000, CRC(c70b0de9) SHA1(329c924b4d29017482b1ecca839fb610ca20b2af))
 
-	// 840-0016    1999     317-0262-JPN   Naomi
+	/* 840-0016    1999     317-0262-JPN   Naomi */
 ROM_END
 
 ROM_START(otrigger)
@@ -3987,7 +3981,7 @@ ROM_START(otrigger)
 	ROM_REGION(0x10000, REGION_USER7, 0) /* io_board */
 	ROM_LOAD("epr-22084.ic3", 0x0000, 0x10000, CRC(18cf58bb) SHA1(1494f8215231929e41bbe2a133658d01882fbb0f))
 
-	// NOTE: reads 0xaafff000 in naomibd, way out of cart space
+	/* NOTE: reads 0xaafff000 in naomibd, way out of cart space */
 	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("epr-22163.ic22", 0x0000000, 0x0400000, CRC(3bdafb6a) SHA1(c4c5a4ba94d85c4353df22d70bb08be67e9c22c3))
 	ROM_LOAD("mpr-22142.ic1", 0x0800000, 0x0800000, CRC(5b45fa35) SHA1(7d3fbecc6f0dce2b13bfb21ed68f44632b91b94b))
@@ -4010,7 +4004,7 @@ ROM_START(otrigger)
 	ROM_LOAD("mpr-22159.ic18s", 0x9000000, 0x0800000, CRC(f8b5e99d) SHA1(bb174a6a80967d0ff05c3a7512e4f0f9c921d130))
 	ROM_LOAD("mpr-22160.ic19s", 0x9800000, 0x0800000, CRC(579eef4e) SHA1(bfcabd57f623647053afcedcabfbc74e5736819f))
 
-	// 840-0017    1999     317-0266-COM   Naomi
+	/* 840-0017    1999     317-0266-COM   Naomi */
 ROM_END
 
 ROM_START(sgtetris)
@@ -4027,7 +4021,7 @@ ROM_START(sgtetris)
 	ROM_LOAD("mpr-22914.ic5", 0x2800000, 0x800000, CRC(77844b60) SHA1(65d71febb8a160d00778ac7b53e082253cad9834))
 	ROM_LOAD("mpr-22915.ic6", 0x3000000, 0x800000, CRC(e48148ac) SHA1(c1273353eeaf9bb6b185f133281d7d04271bc895))
 
-	// 840-0018    1999     317-0268-COM   Naomi
+	/* 840-0018    1999     317-0268-COM   Naomi */
 ROM_END
 
 ROM_START(dybb99)
@@ -4057,7 +4051,7 @@ ROM_START(dybb99)
 	ROM_LOAD("mpr-22139.ic18s", 0x9000000, 0x0800000, CRC(92faa2ca) SHA1(4953f0219c3ae62de0a89473cb7b9dd30b33fcfb))
 	ROM_LOAD("mpr-22140.ic19s", 0x9800000, 0x0800000, CRC(4cb54893) SHA1(a99b39cc3c82c3cf90f794bb8c8ba60638a6f921))
 
-	// 840-0019    1999     317-0269-JPN   Naomi
+	/* 840-0019    1999     317-0269-JPN   Naomi */
 ROM_END
 
 ROM_START(sambaa)
@@ -4083,7 +4077,7 @@ ROM_START(sambaa)
 	ROM_LOAD("mpr-22964.ic15s", 0x7800000, 0x0800000, CRC(f581d5a3) SHA1(8cf769f5b0a48951246bb60e9cf58232bcee7bc8))
 	ROM_LOAD("mpr-22965.ic16s", 0x8000000, 0x0800000, CRC(8f7bfa8a) SHA1(19f137b1552978d232785c4408805b71835585c6))
 
-	// 840-0020    1999     317-0270-COM   Naomi
+	/* 840-0020    1999     317-0270-COM   Naomi */
 ROM_END
 
 ROM_START(samba)
@@ -4091,7 +4085,7 @@ ROM_START(samba)
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x8800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-22966b.ic22", 0x0000000, 0x0400000, CRC(893116b8) SHA1(35cb4f40690ff21af5ab7cc5adbc53228d6fb0b3)) // was also found in cartridge with Rev.A case label
+	ROM_LOAD("epr-22966b.ic22", 0x0000000, 0x0400000, CRC(893116b8) SHA1(35cb4f40690ff21af5ab7cc5adbc53228d6fb0b3)) /* was also found in cartridge with Rev.A case label */
 	ROM_LOAD("mpr-22950.ic1", 0x0800000, 0x0800000, CRC(16dee15c) SHA1(b46849e492756ff406bf8956303472255fcf55a5))
 	ROM_LOAD("mpr-22951.ic2", 0x1000000, 0x0800000, CRC(f509496f) SHA1(41281576f7d58c8ede9c0a89bfd46a98d5b97033))
 	ROM_LOAD("mpr-22952.ic3", 0x1800000, 0x0800000, CRC(fb9b3ef0) SHA1(e9d44b673c273e97445a12186496a0594e291542))
@@ -4109,7 +4103,7 @@ ROM_START(samba)
 	ROM_LOAD("mpr-22964.ic15s", 0x7800000, 0x0800000, CRC(f581d5a3) SHA1(8cf769f5b0a48951246bb60e9cf58232bcee7bc8))
 	ROM_LOAD("mpr-22965.ic16s", 0x8000000, 0x0800000, CRC(8f7bfa8a) SHA1(19f137b1552978d232785c4408805b71835585c6))
 
-	// 840-0020    1999     317-0270-COM   Naomi
+	/* 840-0020    1999     317-0270-COM   Naomi */
 ROM_END
 
 ROM_START(sambap)
@@ -4137,7 +4131,7 @@ ROM_START(sambap)
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(69d54cc4) SHA1(e036b8537390b9941dbfcb8d3b42ded68c8e9d29))
 
-	// 840-0020    1999     317-0270-COM   Naomi
+	/* 840-0020    1999     317-0270-COM   Naomi */
 ROM_END
 
 ROM_START(virnbap)
@@ -4171,7 +4165,7 @@ ROM_START(virnbap)
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(598dac05) SHA1(2f0f3187dbe753ec5046af8e50053a13729c73d8))
 
-	// 840-0021    2000     317-0271-COM   Naomi
+	/* 840-0021    2000     317-0271-COM   Naomi */
 ROM_END
 
 ROM_START(virnbapa)
@@ -4202,7 +4196,7 @@ ROM_START(virnbapa)
 	ROM_LOAD("rom20.ic20s", 0xa000000, 0x0800000, CRC(df62f303) SHA1(c5ad85d86079efa3dd233e10a68442ca03e532f1))
 	ROM_LOAD("rom21.ic21s", 0xa800000, 0x0800000, CRC(194594f2) SHA1(aa19dfa37b90bb00362808d1319a29bf55d7d3eb))
 
-	// 840-0021    2000     317-0271-COM   Naomi
+	/* 840-0021    2000     317-0271-COM   Naomi */
 ROM_END
 
 ROM_START(virnbao)
@@ -4233,7 +4227,7 @@ ROM_START(virnbao)
 	ROM_LOAD("mpr-22947.ic20s", 0xa000000, 0x0800000, CRC(5e5eb595) SHA1(401d4a11d436988d716bb014b36233f171dc576d))
 	ROM_LOAD("mpr-22948.ic21s", 0xa800000, 0x0800000, CRC(1b0de917) SHA1(fd1742ea9bb2f1ce871ee3266171f26634e1c8e7))
 
-	// 840-0021    2000     317-0271-COM   Naomi
+	/* 840-0021    2000     317-0271-COM   Naomi */
 ROM_END
 
 ROM_START(virnba)
@@ -4284,7 +4278,7 @@ ROM_START(tduno2)
 	ROM_REGION(0x200, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0, 0x200, CRC(6291605c) SHA1(44f757da4814b08108d1a4f431c9a39c38acecb2))
 
-	// 840-0022    2000     317-0276-JPN   Naomi
+	/* 840-0022    2000     317-0276-JPN   Naomi */
 ROM_END
 
 ROM_START(18wheelro)
@@ -4314,21 +4308,21 @@ ROM_START(18wheelro)
 	ROM_LOAD("mpr-22182.ic19s", 0x9800000, 0x800000, CRC(c5606c42) SHA1(5871104ff1c7acde0493e13b9a4d0abdf8a40728))
 	ROM_LOAD("mpr-22183.ic20s", 0xa000000, 0x800000, CRC(776af308) SHA1(7d29cb4dce75d34c622549fea7e102868d0da60a))
 
-	// JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU
+	/* JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU */
 	ROM_REGION(0x20000, REGION_USER7, ROMREGION_ERASEFF) /* jvsio */
 	ROM_LOAD("epr-21868.ic7", 0x000000, 0x010000, CRC(c306a51f) SHA1(7833b73dc34c4c62401a30637968f46b949ceac0))
-	// earlier or prototype revision
+	/* earlier or prototype revision */
 	ROM_LOAD("epr-21868p.ic7", 0x000000, 0x010000, CRC(5d7b75f0) SHA1(faf7f06636b70298eb15770da4b0f7c435755dcb))
-	// later version of the same I/O board (temporary, we'll handle this properly later)
+	/* later version of the same I/O board (temporary, we'll handle this properly later) */
 	ROM_LOAD("epr-22082.ic7", 0x010000, 0x010000, CRC(de26fc6c) SHA1(cf8ef7969770fff8697299c3e3152413b898a967))
-	// 837-14645 JVS I/O, uses same PCB as 837-13844
+	/* 837-14645 JVS I/O, uses same PCB as 837-13844 */
 	ROM_LOAD("epr-24354.ic7", 0x000000, 0x010000, CRC(0ce43505) SHA1(7700e3acfb756dfbf95f3ff14786d1bcb57e2f7d))
 
-	// 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible
+	/* 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible */
 	ROM_REGION(0x10000, REGION_USER8, ROMREGION_ERASEFF) /* motorio */
 	ROM_LOAD("epr-23000.ic8", 0x000000, 0x010000, CRC(e3b162f7) SHA1(52c7ad759c3c4a3148764e14d77ba5006bc8af48))
 
-	// 840-0023    2000     317-0273-COM   Naomi
+	/* 840-0023    2000     317-0273-COM   Naomi */
 ROM_END
 
 ROM_START(18wheelr)
@@ -4358,21 +4352,21 @@ ROM_START(18wheelr)
 	ROM_LOAD("mpr-22182.ic19s", 0x9800000, 0x800000, CRC(c5606c42) SHA1(5871104ff1c7acde0493e13b9a4d0abdf8a40728))
 	ROM_LOAD("mpr-22183.ic20s", 0xa000000, 0x800000, CRC(776af308) SHA1(7d29cb4dce75d34c622549fea7e102868d0da60a))
 
-	// JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU
+	/* JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU */
 	ROM_REGION(0x20000, REGION_USER7, ROMREGION_ERASEFF) /* jvsio */
 	ROM_LOAD("epr-21868.ic7", 0x000000, 0x010000, CRC(c306a51f) SHA1(7833b73dc34c4c62401a30637968f46b949ceac0))
-	// earlier or prototype revision
+	/* earlier or prototype revision */
 	ROM_LOAD("epr-21868p.ic7", 0x000000, 0x010000, CRC(5d7b75f0) SHA1(faf7f06636b70298eb15770da4b0f7c435755dcb))
-	// later version of the same I/O board (temporary, we'll handle this properly later)
+	/* later version of the same I/O board (temporary, we'll handle this properly later) */
 	ROM_LOAD("epr-22082.ic7", 0x010000, 0x010000, CRC(de26fc6c) SHA1(cf8ef7969770fff8697299c3e3152413b898a967))
-	// 837-14645 JVS I/O, uses same PCB as 837-13844
+	/* 837-14645 JVS I/O, uses same PCB as 837-13844 */
 	ROM_LOAD("epr-24354.ic7", 0x000000, 0x010000, CRC(0ce43505) SHA1(7700e3acfb756dfbf95f3ff14786d1bcb57e2f7d))
 
-	// 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible
+	/* 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible */
 	ROM_REGION(0x10000, REGION_USER8, ROMREGION_ERASEFF) /* motorio */
 	ROM_LOAD("epr-23000.ic8", 0x000000, 0x010000, CRC(e3b162f7) SHA1(52c7ad759c3c4a3148764e14d77ba5006bc8af48))
 
-	// 840-0023    2000     317-0273-COM   Naomi
+	/* 840-0023    2000     317-0273-COM   Naomi */
 ROM_END
 
 ROM_START(18wheelrt)
@@ -4402,21 +4396,21 @@ ROM_START(18wheelrt)
 	ROM_LOAD("mpr-22182.ic19s", 0x9800000, 0x800000, CRC(c5606c42) SHA1(5871104ff1c7acde0493e13b9a4d0abdf8a40728))
 	ROM_LOAD("mpr-22183.ic20s", 0xa000000, 0x800000, CRC(776af308) SHA1(7d29cb4dce75d34c622549fea7e102868d0da60a))
 
-	// JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU
+	/* JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU */
 	ROM_REGION(0x20000, REGION_USER7, ROMREGION_ERASEFF) /* jvsio */
 	ROM_LOAD("epr-21868.ic7", 0x000000, 0x010000, CRC(c306a51f) SHA1(7833b73dc34c4c62401a30637968f46b949ceac0))
-	// earlier or prototype revision
+	/* earlier or prototype revision */
 	ROM_LOAD("epr-21868p.ic7", 0x000000, 0x010000, CRC(5d7b75f0) SHA1(faf7f06636b70298eb15770da4b0f7c435755dcb))
-	// later version of the same I/O board (temporary, we'll handle this properly later)
+	/* later version of the same I/O board (temporary, we'll handle this properly later) */
 	ROM_LOAD("epr-22082.ic7", 0x010000, 0x010000, CRC(de26fc6c) SHA1(cf8ef7969770fff8697299c3e3152413b898a967))
-	// 837-14645 JVS I/O, uses same PCB as 837-13844
+	/* 837-14645 JVS I/O, uses same PCB as 837-13844 */
 	ROM_LOAD("epr-24354.ic7", 0x000000, 0x010000, CRC(0ce43505) SHA1(7700e3acfb756dfbf95f3ff14786d1bcb57e2f7d))
 
-	// 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible
+	/* 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible */
 	ROM_REGION(0x10000, REGION_USER8, ROMREGION_ERASEFF) /* motorio */
 	ROM_LOAD("epr-23000.ic8", 0x000000, 0x010000, CRC(e3b162f7) SHA1(52c7ad759c3c4a3148764e14d77ba5006bc8af48))
 
-	// 840-0023    2000     317-0273-COM   Naomi
+	/* 840-0023    2000     317-0273-COM   Naomi */
 ROM_END
 
 ROM_START(marstv)
@@ -4442,7 +4436,7 @@ ROM_START(marstv)
 	ROM_LOAD("mpr-22991.ic14s", 0x7000000, 0x800000, CRC(0c20f313) SHA1(ac335d3015ef348c91319ae0e98b79a60e92f452))
 	ROM_LOAD("mpr-22992.ic15s", 0x7800000, 0x800000, CRC(5eb6c4c6) SHA1(5dc1bced7ebd7d7e01f74d03706ec4a96585628d))
 
-	// 840-0025    1999     317-0274-JPN   Naomi
+	/* 840-0025    1999     317-0274-JPN   Naomi */
 ROM_END
 
 ROM_START(totdo)
@@ -4457,14 +4451,14 @@ ROM_START(totdo)
 	ROM_LOAD("mpr-23003.ic3", 0x1800000, 0x0800000, CRC(37d6d9f8) SHA1(3ad3fa65f33d250eb8a620e7dc7c6b1209794a80))
 	ROM_LOAD("mpr-23004.ic4", 0x2000000, 0x0800000, CRC(e41186f2) SHA1(2f4b26d8dba1629db539736cf88ec85c21820aeb))
 	ROM_LOAD("mpr-23005.ic5", 0x2800000, 0x0800000, CRC(2b8e1fc6) SHA1(a5cd8c5840dd316dd1ad9500804b459476ca8ba0))
-	// IC6 not populated
+	/* IC6 not populated */
 	ROM_LOAD("mpr-23007.ic7", 0x3800000, 0x0800000, CRC(ca16cfdf) SHA1(6279bc9bd661bde2d3e36ca52625f9b91867c4b4))
 	ROM_LOAD("mpr-23008.ic8", 0x4000000, 0x0800000, CRC(8c33191c) SHA1(6227fbb3d51c4301dd1fc60ec43df7c18eef06fa))
 	ROM_LOAD("mpr-23009.ic9", 0x4800000, 0x0800000, CRC(c982d24d) SHA1(d5a15d04f19f5569709b0b1cde64814230f4f0bb))
 	ROM_LOAD("mpr-23010.ic10", 0x5000000, 0x0800000, CRC(c6e129b4) SHA1(642a9e1052efcb43d2b809f13d10617b43bd38f3))
 	ROM_LOAD("mpr-23011.ic11", 0x5800000, 0x0800000, CRC(9e6942ff) SHA1(8c657d7d74c4c9106756a9934bc3c850f5069e29))
 	ROM_LOAD("mpr-23012.ic12s", 0x6000000, 0x0800000, CRC(20e1ebe8) SHA1(e24cb5f48101e665c90af9be333e54ec274004fb))
-	// IC13S not populated
+	/* IC13S not populated */
 	ROM_LOAD("mpr-23014.ic14s", 0x7000000, 0x0800000, CRC(c4f95fdb) SHA1(8c0e806e27d7bed274dcb20b932897ea8b8bbf86))
 	ROM_LOAD("mpr-23015.ic15s", 0x7800000, 0x0800000, CRC(5360c49d) SHA1(dbdf955d9bb9a387ded8ada18d26d222d73514d7))
 	ROM_LOAD("mpr-23016.ic16s", 0x8000000, 0x0800000, CRC(fae2958b) SHA1(2bfe164723b7b2f57ae0c6e2fe348459f00dc460))
@@ -4472,7 +4466,7 @@ ROM_START(totdo)
 	ROM_LOAD("mpr-23018.ic18s", 0x9000000, 0x0800000, CRC(5a608e74) SHA1(4f2ec47dad71d77ad1b8c640db236332c06d7ab7))
 	ROM_LOAD("mpr-23019.ic19s", 0x9800000, 0x0800000, CRC(5cc91cc4) SHA1(66a68991f716ec23555784163aa5140b4e44c7ab))
 	ROM_LOAD("mpr-23020.ic20s", 0xa000000, 0x0800000, CRC(b5943007) SHA1(d0e95084aec5e05027c21a6b4a3331408853781b))
-	// IC21S not populated
+	/* IC21S not populated */
 ROM_END
 
 ROM_START(totd)
@@ -4487,14 +4481,14 @@ ROM_START(totd)
 	ROM_LOAD("mpr-23003.ic3", 0x1800000, 0x0800000, CRC(37d6d9f8) SHA1(3ad3fa65f33d250eb8a620e7dc7c6b1209794a80))
 	ROM_LOAD("mpr-23004.ic4", 0x2000000, 0x0800000, CRC(e41186f2) SHA1(2f4b26d8dba1629db539736cf88ec85c21820aeb))
 	ROM_LOAD("mpr-23005.ic5", 0x2800000, 0x0800000, CRC(2b8e1fc6) SHA1(a5cd8c5840dd316dd1ad9500804b459476ca8ba0))
-	// IC6 not populated
+	/* IC6 not populated */
 	ROM_LOAD("mpr-23007.ic7", 0x3800000, 0x0800000, CRC(ca16cfdf) SHA1(6279bc9bd661bde2d3e36ca52625f9b91867c4b4))
 	ROM_LOAD("mpr-23008.ic8", 0x4000000, 0x0800000, CRC(8c33191c) SHA1(6227fbb3d51c4301dd1fc60ec43df7c18eef06fa))
 	ROM_LOAD("mpr-23009.ic9", 0x4800000, 0x0800000, CRC(c982d24d) SHA1(d5a15d04f19f5569709b0b1cde64814230f4f0bb))
 	ROM_LOAD("mpr-23010.ic10", 0x5000000, 0x0800000, CRC(c6e129b4) SHA1(642a9e1052efcb43d2b809f13d10617b43bd38f3))
 	ROM_LOAD("mpr-23011.ic11", 0x5800000, 0x0800000, CRC(9e6942ff) SHA1(8c657d7d74c4c9106756a9934bc3c850f5069e29))
 	ROM_LOAD("mpr-23012.ic12s", 0x6000000, 0x0800000, CRC(20e1ebe8) SHA1(e24cb5f48101e665c90af9be333e54ec274004fb))
-	// IC13S not populated
+	/* IC13S not populated */
 	ROM_LOAD("mpr-23014.ic14s", 0x7000000, 0x0800000, CRC(c4f95fdb) SHA1(8c0e806e27d7bed274dcb20b932897ea8b8bbf86))
 	ROM_LOAD("mpr-23015.ic15s", 0x7800000, 0x0800000, CRC(5360c49d) SHA1(dbdf955d9bb9a387ded8ada18d26d222d73514d7))
 	ROM_LOAD("mpr-23016.ic16s", 0x8000000, 0x0800000, CRC(fae2958b) SHA1(2bfe164723b7b2f57ae0c6e2fe348459f00dc460))
@@ -4502,7 +4496,7 @@ ROM_START(totd)
 	ROM_LOAD("mpr-23018.ic18s", 0x9000000, 0x0800000, CRC(5a608e74) SHA1(4f2ec47dad71d77ad1b8c640db236332c06d7ab7))
 	ROM_LOAD("mpr-23019.ic19s", 0x9800000, 0x0800000, CRC(5cc91cc4) SHA1(66a68991f716ec23555784163aa5140b4e44c7ab))
 	ROM_LOAD("mpr-23020.ic20s", 0xa000000, 0x0800000, CRC(b5943007) SHA1(d0e95084aec5e05027c21a6b4a3331408853781b))
-	// IC21s not populated
+	/* IC21s not populated */
 ROM_END
 
 ROM_START(smarinef)
@@ -4545,7 +4539,7 @@ ROM_START(vonot)
 	ROM_LOAD("mpr-23193.ic12s", 0x6000000, 0x800000, CRC(c86a5b9b) SHA1(4b8dda85003289e1464e12c3abf449bb8df20e3a))
 	ROM_LOAD("mpr-23194.ic13s", 0x6800000, 0x800000, CRC(5adea0bd) SHA1(f8614ba83d5f61556c3db1a1796a02ed2c51ce2a))
 
-	// 840-0028    2000     317-0279-COM   Naomi
+	/* 840-0028    2000     317-0279-COM   Naomi */
 ROM_END
 
 ROM_START(qmegamis)
@@ -4573,10 +4567,12 @@ ROM_START(qmegamis)
 
 	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
 
-	/*  ROM_REGION(0x200, "some_eeprom", 0)
-	ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP ) */
+	/*
+	 * ROM_REGION(0x200, "some_eeprom", 0)
+	 * ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP )
+	 */
 
-	// 840-0030    2000     317-0280-JPN   Naomi
+	/* 840-0030    2000     317-0280-JPN   Naomi */
 ROM_END
 
 ROM_START(shorsepb)
@@ -4618,7 +4614,7 @@ ROM_START(sstrkfgt)
 	ROM_LOAD("mpr-23320.ic19s", 0x9800000, 0x800000, CRC(5ec75a45) SHA1(696e5d14678c794dec67246507bd580f7e5b5043))
 	ROM_LOAD("mpr-23321.ic20s", 0xa000000, 0x800000, CRC(018627d4) SHA1(2519f39ad046d14f602648fed39bc3719185b55e))
 
-	// 840-0035    2000     317-0281-COM   Naomi
+	/* 840-0035    2000     317-0281-COM   Naomi */
 ROM_END
 
 ROM_START(sstrkfgta)
@@ -4648,7 +4644,7 @@ ROM_START(sstrkfgta)
 	ROM_LOAD("mpr-23320.ic19s", 0x9800000, 0x800000, CRC(5ec75a45) SHA1(696e5d14678c794dec67246507bd580f7e5b5043))
 	ROM_LOAD("mpr-23321.ic20s", 0xa000000, 0x800000, CRC(018627d4) SHA1(2519f39ad046d14f602648fed39bc3719185b55e))
 
-	// 840-0035    2000     317-0281-COM   Naomi
+	/* 840-0035    2000     317-0281-COM   Naomi */
 ROM_END
 
 ROM_START(18wheels)
@@ -4678,21 +4674,21 @@ ROM_START(18wheels)
 	ROM_LOAD("mpr-22182.ic19s", 0x9800000, 0x800000, CRC(c5606c42) SHA1(5871104ff1c7acde0493e13b9a4d0abdf8a40728))
 	ROM_LOAD("mpr-22183.ic20s", 0xa000000, 0x800000, CRC(776af308) SHA1(7d29cb4dce75d34c622549fea7e102868d0da60a))
 
-	// JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU
+	/* JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU */
 	ROM_REGION(0x20000, REGION_USER7, ROMREGION_ERASEFF) /* jvsio */
 	ROM_LOAD("epr-21868.ic7", 0x000000, 0x010000, CRC(c306a51f) SHA1(7833b73dc34c4c62401a30637968f46b949ceac0))
-	// earlier or prototype revision
+	/* earlier or prototype revision */
 	ROM_LOAD("epr-21868p.ic7", 0x000000, 0x010000, CRC(5d7b75f0) SHA1(faf7f06636b70298eb15770da4b0f7c435755dcb))
-	// later version of the same I/O board (temporary, we'll handle this properly later)
+	/* later version of the same I/O board (temporary, we'll handle this properly later) */
 	ROM_LOAD("epr-22082.ic7", 0x010000, 0x010000, CRC(de26fc6c) SHA1(cf8ef7969770fff8697299c3e3152413b898a967))
-	// 837-14645 JVS I/O, uses same PCB as 837-13844
+	/* 837-14645 JVS I/O, uses same PCB as 837-13844 */
 	ROM_LOAD("epr-24354.ic7", 0x000000, 0x010000, CRC(0ce43505) SHA1(7700e3acfb756dfbf95f3ff14786d1bcb57e2f7d))
 
-	// 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible
+	/* 18 Wheeler motor controller 838-13992, code is for a TMPZ84C015 which is Z80 compatible */
 	ROM_REGION(0x10000, REGION_USER8, ROMREGION_ERASEFF) /* motorio */
 	ROM_LOAD("epr-23000.ic8", 0x000000, 0x010000, CRC(e3b162f7) SHA1(52c7ad759c3c4a3148764e14d77ba5006bc8af48))
 
-	// 840-0023    2000     317-0273-COM   Naomi
+	/* 840-0023    2000     317-0273-COM   Naomi */
 ROM_END
 
 ROM_START(18wheelu)
@@ -4722,24 +4718,24 @@ ROM_START(18wheelu)
 	ROM_LOAD("mpr-22182.ic19s", 0x9800000, 0x800000, CRC(c5606c42) SHA1(5871104ff1c7acde0493e13b9a4d0abdf8a40728))
 	ROM_LOAD("mpr-22183.ic20s", 0xa000000, 0x800000, CRC(776af308) SHA1(7d29cb4dce75d34c622549fea7e102868d0da60a))
 
-	// JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU
+	/* JVS I/O board 837-13844, external Z80 code for Sega 315-6146 "MIE" MCU */
 	ROM_REGION(0x20000, REGION_USER7, ROMREGION_ERASEFF) /* jvsio */
 	ROM_LOAD("epr-21868.ic7", 0x000000, 0x010000, CRC(c306a51f) SHA1(7833b73dc34c4c62401a30637968f46b949ceac0))
-	// earlier or prototype revision
+	/* earlier or prototype revision */
 	ROM_LOAD("epr-21868p.ic7", 0x000000, 0x010000, CRC(5d7b75f0) SHA1(faf7f06636b70298eb15770da4b0f7c435755dcb))
-	// later version of the same I/O board (temporary, we'll handle this properly later)
+	/* later version of the same I/O board (temporary, we'll handle this properly later) */
 	ROM_LOAD("epr-22082.ic7", 0x010000, 0x010000, CRC(de26fc6c) SHA1(cf8ef7969770fff8697299c3e3152413b898a967))
-	// 837-14645 JVS I/O, uses same PCB as 837-13844
+	/* 837-14645 JVS I/O, uses same PCB as 837-13844 */
 	ROM_LOAD("epr-24354.ic7", 0x000000, 0x010000, CRC(0ce43505) SHA1(7700e3acfb756dfbf95f3ff14786d1bcb57e2f7d))
 
-	// 840-0023    2000     317-0273-COM   Naomi
+	/* 840-0023    2000     317-0273-COM   Naomi */
 ROM_END
 
 ROM_START(ntvmys)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
 
-	// NOTE: would crash in service mode (sh34_base_device::sh4_dma_ddt) if we don't extend the range
+	/* NOTE: would crash in service mode (sh34_base_device::sh4_dma_ddt) if we don't extend the range */
 	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("epr-23419a.ic22", 0x000000, 0x200000, CRC(8639d1e5) SHA1(bdc062c3ccf4282f9d7dc2ba07e3b52befb955a4))
 	ROM_RELOAD(0x200000, 0x200000)
@@ -4754,7 +4750,7 @@ ROM_START(ntvmys)
 	ROM_LOAD("rom9.ic9s", 0x4800000, 0x800000, CRC(2c50b20c) SHA1(a9b2d17e30d24f97731431caa46f20b4dba519cf))
 	ROM_LOAD("rom10.ic10s", 0x5000000, 0x800000, CRC(a4b8fbc8) SHA1(3bb066d74d930193af4521a371bacdf30ccbb223))
 	ROM_LOAD("rom11.ic11s", 0x5800000, 0x800000, CRC(8a7dbf32) SHA1(6c6e7dff1a4287f27ac6368de1e1865217616f07))
-	// IC12s populated, empty (FF-filled)
+	/* IC12s populated, empty (FF-filled) */
 	ROM_LOAD("rom13.ic13s", 0x6800000, 0x800000, CRC(523a20f9) SHA1(9d3c36c839a6517e7a7c19d28aa1a36e1651072d))
 	ROM_LOAD("rom14.ic14s", 0x7000000, 0x800000, CRC(5ddf6931) SHA1(8db666197a99174a3ae39e2866cb2e7c35ad93a0))
 	ROM_LOAD("rom15.ic15s", 0x7800000, 0x800000, CRC(1ef1cbed) SHA1(d544c6fdfc03c9917d577d29061890f72e96a9d5))
@@ -4765,7 +4761,7 @@ ROM_START(ntvmys)
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(44c05f0c) SHA1(daf3687282d2665837025261aadc4ac477bb43a1))
 
-	// 840-0038    2000     317-0282-JPN   Naomi
+	/* 840-0038    2000     317-0282-JPN   Naomi */
 ROM_END
 
 ROM_START(gram2000)
@@ -4800,7 +4796,7 @@ ROM_START(gram2000)
 	ROM_REGION(0x200, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0, 0x200, CRC(28d2a967) SHA1(8cdb146f42562811b5ce8a3ea3c9f91818ef4536))
 
-	// 840-0039    2000     317-0296-COM   Naomi
+	/* 840-0039    2000     317-0296-COM   Naomi */
 ROM_END
 
 ROM_START(wwfroyal)
@@ -4818,7 +4814,7 @@ ROM_START(wwfroyal)
 	ROM_LOAD("mpr-22268.ic7", 0x6800000, 0x1000000, CRC(536f5eea) SHA1(f1de8624f82595adf75693b604fb026bf3f778ee))
 	ROM_LOAD("mpr-22269.ic8", 0x7800000, 0x1000000, CRC(6c0cf740) SHA1(da10b33a6e54afbe1d7e52801216e7119b0b33b1))
 
-	// 840-0040    2000     317-0285-COM   Naomi
+	/* 840-0040    2000     317-0285-COM   Naomi */
 ROM_END
 
 ROM_START(slasho)
@@ -4845,7 +4841,7 @@ ROM_START(slasho)
 	ROM_LOAD("mpr-23339.ic16s", 0x8000000, 0x0800000, CRC(fd8c2736) SHA1(34ae1a4e35b4aac6666719fb4fc0959bd64ff3d6))
 	ROM_LOAD("mpr-23340.ic17s", 0x8800000, 0x0800000, CRC(001604f8) SHA1(615ec027d383d44d4aadb1175be6320e4139d7d1))
 
-	// 840-0041    2000     317-0286-COM   Naomi
+	/* 840-0041    2000     317-0286-COM   Naomi */
 ROM_END
 
 ROM_START(crackndj)
@@ -4865,7 +4861,7 @@ ROM_START(crackndj)
 	ROM_LOAD("mpr-23533.ic9", 0x8800000, 0x1000000, CRC(fc909c00) SHA1(9cf22a97ea272c4586f3942aefdb803bd0e6ede7))
 	ROM_LOAD("mpr-23534.ic10", 0x9800000, 0x1000000, CRC(62ed85b6) SHA1(b88336bc6115c92a839981cb0c0d0a67b1f7eda5))
 
-	// 840-0043    2000     317-0288-COM   Naomi
+	/* 840-0043    2000     317-0288-COM   Naomi */
 ROM_END
 
 ROM_START(csmasho)
@@ -4883,7 +4879,7 @@ ROM_START(csmasho)
 	ROM_LOAD("mpr-23426.ic7", 0x3800000, 0x0800000, CRC(7f91b13f) SHA1(2d534f77291ebfedc011bf0e803a1b9243fb477f))
 	ROM_LOAD("mpr-23427.ic8", 0x4000000, 0x0800000, CRC(5851d525) SHA1(1cb1073542d75a3bcc0d363ed31d49bcaf1fd494))
 
-	// 840-0044    2000     317-0289-COM   Naomi
+	/* 840-0044    2000     317-0289-COM   Naomi */
 ROM_END
 
 ROM_START(csmash)
@@ -4901,7 +4897,7 @@ ROM_START(csmash)
 	ROM_LOAD("mpr-23426.ic7", 0x3800000, 0x0800000, CRC(7f91b13f) SHA1(2d534f77291ebfedc011bf0e803a1b9243fb477f))
 	ROM_LOAD("mpr-23427.ic8", 0x4000000, 0x0800000, CRC(5851d525) SHA1(1cb1073542d75a3bcc0d363ed31d49bcaf1fd494))
 
-	// 840-0044    2000     317-0289-COM   Naomi
+	/* 840-0044    2000     317-0289-COM   Naomi */
 ROM_END
 
 ROM_START(tokyobus)
@@ -4933,7 +4929,7 @@ ROM_START(tokyobus)
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(4013005e) SHA1(c38eb9d4118d7fd74dc01b6f251a277c5a837e37))
 
-	// 840-0045    1999     317-0290-COM   Naomi
+	/* 840-0045    1999     317-0290-COM   Naomi */
 ROM_END
 
 ROM_START(samba2k)
@@ -4954,7 +4950,7 @@ ROM_START(samba2k)
 	ROM_LOAD("mpr-23598.ic10", 0x09800000, 0x1000000, CRC(e06ee3dd) SHA1(21985e45e1ab5e3a79dd52492a582324a1a36d56))
 	ROM_LOAD("mpr-23599.ic11", 0x0a800000, 0x1000000, CRC(1fd2e792) SHA1(6f299e527be529f85d0e8b4ce0e7a06ac0d25fe9))
 
-	// 840-0047    2000     317-0295-COM   Naomi
+	/* 840-0047    2000     317-0295-COM   Naomi */
 ROM_END
 
 ROM_START(alienfnt)
@@ -4969,7 +4965,7 @@ ROM_START(alienfnt)
 	ROM_LOAD("mpr-23584.ic4", 0x3800000, 0x1000000, CRC(8d444756) SHA1(89c480f9ed1239c8ae565c85fa0fd50324264b20))
 	ROM_LOAD("mpr-23585.ic5", 0x4800000, 0x1000000, CRC(883a6482) SHA1(e3145710df793b7fd67f02707904416210a71978))
 
-	// 840-0048    2001     317-0293-COM   Naomi
+	/* 840-0048    2001     317-0293-COM   Naomi */
 ROM_END
 
 ROM_START(alienfnta)
@@ -4984,7 +4980,7 @@ ROM_START(alienfnta)
 	ROM_LOAD("mpr-23584.ic4", 0x3800000, 0x1000000, CRC(8d444756) SHA1(89c480f9ed1239c8ae565c85fa0fd50324264b20))
 	ROM_LOAD("mpr-23585.ic5", 0x4800000, 0x1000000, CRC(883a6482) SHA1(e3145710df793b7fd67f02707904416210a71978))
 
-	// 840-0048    2001     317-0293-COM   Naomi
+	/* 840-0048    2001     317-0293-COM   Naomi */
 ROM_END
 
 ROM_START(derbyo2k)
@@ -5051,7 +5047,7 @@ ROM_START(shorsel)
 	ROM_LOAD("rom15.ic15s", 0x7800000, 0x800000, CRC(0c701416) SHA1(6c9e882e2a00768f5e0a28d38a5695c65594d8dd))
 	ROM_LOAD("rom16.ic16s", 0x8000000, 0x800000, CRC(5d8e6e8d) SHA1(03045f3a9257632c325eba9752855b42355dff6c))
 	ROM_LOAD("rom17.ic17s", 0x8800000, 0x800000, CRC(b4c40606) SHA1(4f187dfe44bd89c90b6fa4b90f16222bc0a74d22))
-	// .18s chip is not present but is tested for an FF fill (pull-up resistors on the PCB's data bus presumably accomplish this)
+	/* .18s chip is not present but is tested for an FF fill (pull-up resistors on the PCB's data bus presumably accomplish this) */
 
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(1557297e) SHA1(41e8a7a8eaf5076b124d378afdf97e328d100e72))
@@ -5087,13 +5083,13 @@ ROM_START(wrungpo)
 	ROM_LOAD("mpr-23722.ic4", 0x3800000, 0x1000000, CRC(e08a6a36) SHA1(ef37d8c7bc9d5055008d522825ef3e80e27745c2))
 	ROM_LOAD("mpr-23723.ic5", 0x4800000, 0x1000000, CRC(651610eb) SHA1(4dfe4f876a5440bd1034f41a4d76e1d6bd3e0e32))
 	ROM_LOAD("mpr-23724.ic6", 0x5800000, 0x1000000, CRC(c633c45a) SHA1(23b45140f965428d33e2424b0574715c0b952d05))
-	// note: origin ROM board have 12x8MB FlashROMs with same contents as above
+	/* note: origin ROM board have 12x8MB FlashROMs with same contents as above */
 
-	// 838-12801 DRIVE BD WAVERUNNER
+	/* 838-12801 DRIVE BD WAVERUNNER */
 	ROM_REGION(0x10000, REGION_USER7, ROMREGION_ERASEFF) /* motorio */
 	ROM_LOAD("epr-19250.ic8", 0x000000, 0x010000, CRC(542d3836) SHA1(128cb0bfaf05791d219437653002f6bb948a4ad5))
 
-	// 840-0064-01  2001    317-0306-COM    Naomi
+	/* 840-0064-01  2001    317-0306-COM    Naomi */
 ROM_END
 
 ROM_START(wrungp)
@@ -5109,7 +5105,7 @@ ROM_START(wrungp)
 	ROM_LOAD("mpr-23723.ic5", 0x4800000, 0x1000000, CRC(651610eb) SHA1(4dfe4f876a5440bd1034f41a4d76e1d6bd3e0e32))
 	ROM_LOAD("mpr-23724.ic6", 0x5800000, 0x1000000, CRC(c633c45a) SHA1(23b45140f965428d33e2424b0574715c0b952d05))
 
-	// 838-12801 DRIVE BD WAVERUNNER
+	/* 838-12801 DRIVE BD WAVERUNNER */
 	ROM_REGION(0x10000, REGION_USER7, ROMREGION_ERASEFF) /* motorio */
 	ROM_LOAD("epr-19250.ic8", 0x000000, 0x010000, CRC(542d3836) SHA1(128cb0bfaf05791d219437653002f6bb948a4ad5))
 ROM_END
@@ -5144,7 +5140,7 @@ ROM_START(crakndj2)
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(08f27149) SHA1(3b8d53dcf2c09035b318022906c444cf8504d7fa))
 
-	// 840-0068    2001     317-0311-COM   Naomi
+	/* 840-0068    2001     317-0311-COM   Naomi */
 ROM_END
 
 ROM_START(inunoos)
@@ -5171,7 +5167,7 @@ ROM_START(inunoos)
 	ROM_LOAD("rom15.ic15s", 0x7800000, 0x800000, CRC(b85e13ef) SHA1(974f6b8f24efe79d72ea9d7a2cfccf479704243d))
 	ROM_LOAD("rom16.ic16s", 0x8000000, 0x800000, CRC(b8493dbe) SHA1(b641417e1bda49341e7ff86340072d74e3330665))
 
-	// 840-0073    2001     317-0316-JPN   Naomi
+	/* 840-0073    2001     317-0316-JPN   Naomi */
 ROM_END
 
 ROM_START(shors2k1)
@@ -5211,7 +5207,7 @@ ROM_START(derbyoc2)
 	ROM_LOAD("mpr-22304.ic10", 0x9800000, 0x1000000, CRC(46c1fb1f) SHA1(6daca76a75df3501f77e473eb065d48804fcc64a))
 	ROM_LOAD("mpr-22305.ic11", 0xa800000, 0x1000000, CRC(027d0e7b) SHA1(e3c874e60cabb6f9ce686696d9055a0c0d5289ae))
 
-	// 840-0083-01    2001     317-0327-JPN   Naomi
+	/* 840-0083-01    2001     317-0327-JPN   Naomi */
 ROM_END
 
 ROM_START(vtenis2c)
@@ -5241,10 +5237,12 @@ ROM_START(vtenis2c)
 
 	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
 
-	/*  ROM_REGION(0x200, "some_eeprom", 0)
-	ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP ) */
+	/*
+	 * ROM_REGION(0x200, "some_eeprom", 0)
+	 * ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP )
+	 */
 
-	// 840-0084    2001     317-0320-COM   Naomi
+	/* 840-0084    2001     317-0320-COM   Naomi */
 ROM_END
 
 ROM_START(drbyocwa)
@@ -5302,7 +5300,7 @@ ROM_START(drbyocwt)
 
 	ROM_REGION(0x7800000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("epr-22336t.ic22", 0x000000, 0x400000, CRC(18dc46b7) SHA1(8d0110ff657ac99a360e4dc3e9ed748c23fae735))
-	// actual ROM board uses x14 8MB flash ROMs, same contents as below
+	/* actual ROM board uses x14 8MB flash ROMs, same contents as below */
 	ROM_LOAD("mpr-22328.ic1", 0x0800000, 0x1000000, CRC(179cec02) SHA1(cbaba86082370a082d2e9f18427691d5cfa0e4f0))
 	ROM_LOAD("mpr-22329.ic2", 0x1800000, 0x1000000, CRC(e0d5b98c) SHA1(5bf1ac0d895fd7725d170a54f01cd717a5e54110))
 	ROM_LOAD("mpr-22330.ic3", 0x2800000, 0x1000000, CRC(6737cd62) SHA1(08429ca39fef3b36cb491813ddcd0feef3b24372))
@@ -5341,10 +5339,12 @@ ROM_START(shootopl)
 
 	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
 
-	/*  ROM_REGION(0x200, "some_eeprom", 0)
-	ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP ) */
+	/*
+	 * ROM_REGION(0x200, "some_eeprom", 0)
+	 * ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP )
+	 */
 
-	// 840-0098    2002     317-0336-COM   Naomi
+	/* 840-0098    2002     317-0336-COM   Naomi */
 ROM_END
 
 ROM_START(shors2k2m)
@@ -5415,7 +5415,7 @@ ROM_START(shors2k2)
 
 	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
 
-	// 840-0112    2002     317-0347-COM   Naomi
+	/* 840-0112    2002     317-0347-COM   Naomi */
 ROM_END
 
 ROM_START(anpanman2)
@@ -5424,7 +5424,7 @@ ROM_START(anpanman2)
 
 	ROM_REGION(0x3000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("epr-24049b.ic11", 0x0000000, 0x0400000, CRC(7c810603) SHA1(edd2271731838babab50242c232ff223583f7866))
-	// ic 17&18 contain older program ver, it may/will be boot if ic11 not populated
+	/* ic 17&18 contain older program ver, it may/will be boot if ic11 not populated */
 	ROM_LOAD32_WORD("opr-24038.ic17s", 0x1000000, 0x0800000, CRC(7addc59b) SHA1(85f30fd61837739948e9a5c9c81b4dd18c247210))
 	ROM_LOAD32_WORD("opr-24039.ic18", 0x1000002, 0x0800000, CRC(97e16543) SHA1(68e7355f2145c2aecd723413eb0e9f1c04591e60))
 	ROM_LOAD32_WORD("opr-24040.ic19s", 0x2000000, 0x0800000, CRC(59a8d850) SHA1(c95423082d70baa52542e66a81c578a355fc11c8))
@@ -5435,16 +5435,18 @@ ROM_START(anpanman2)
 	ROM_REGION(0x200, REGION_USER7, ROMREGION_ERASEFF) /* some_eeprom */
 	ROM_LOAD("at25010.ic13s", 0, 0x84, CRC(bd5d61f3) SHA1(67d8155287d78abe0ff65e1a558a8134b5e3013b))
 
-	// 838-14367 LED CONTROL BD
-	// Toshiba TMP95C061BFG MCU
-	// Cypress CY62128BLL-70SXC 128K x8 SRAM
-	// EXO-3 24.576MHz CMOS Crystal Oscillator
-	// M27C4002 256K x16 EEPROM
-	// connected to JVS I/O board
+	/*
+	 * 838-14367 LED CONTROL BD
+	 * Toshiba TMP95C061BFG MCU
+	 * Cypress CY62128BLL-70SXC 128K x8 SRAM
+	 * EXO-3 24.576MHz CMOS Crystal Oscillator
+	 * M27C4002 256K x16 EEPROM
+	 * connected to JVS I/O board
+	 */
 	ROM_REGION(0x80000, REGION_USER8, 0) /* led_ctrl_pcb */
 	ROM_LOAD("epr-24019a.ic2", 0, 0x80000, CRC(47d6f064) SHA1(8277de68522d9d60f261575dff3bb74df5889b3c))
 
-	// 840-0117    2003     317-0359-JPN   Naomi
+	/* 840-0117    2003     317-0359-JPN   Naomi */
 ROM_END
 
 ROM_START(anpanman2a)
@@ -5453,7 +5455,7 @@ ROM_START(anpanman2a)
 
 	ROM_REGION(0x3000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("epr-24049a.ic11", 0x0000000, 0x0400000, CRC(ef7fe4ba) SHA1(cef005d5e3f4a7a3e0b93730378d462997c2a4e5))
-	// ic 17&18 contain older program ver, it may/will be boot if ic11 not populated
+	/* ic 17&18 contain older program ver, it may/will be boot if ic11 not populated */
 	ROM_LOAD32_WORD("opr-24038.ic17s", 0x1000000, 0x0800000, CRC(7addc59b) SHA1(85f30fd61837739948e9a5c9c81b4dd18c247210))
 	ROM_LOAD32_WORD("opr-24039.ic18", 0x1000002, 0x0800000, CRC(97e16543) SHA1(68e7355f2145c2aecd723413eb0e9f1c04591e60))
 	ROM_LOAD32_WORD("opr-24040.ic19s", 0x2000000, 0x0800000, CRC(59a8d850) SHA1(c95423082d70baa52542e66a81c578a355fc11c8))
@@ -5464,16 +5466,18 @@ ROM_START(anpanman2a)
 	ROM_REGION(0x200, REGION_USER7, ROMREGION_ERASEFF) /* some_eeprom */
 	ROM_LOAD("at25010.ic13s", 0, 0x84, CRC(bd5d61f3) SHA1(67d8155287d78abe0ff65e1a558a8134b5e3013b))
 
-	// 838-14367 LED CONTROL BD
-	// Toshiba TMP95C061BFG MCU
-	// Cypress CY62128BLL-70SXC 128K x8 SRAM
-	// EXO-3 24.576MHz CMOS Crystal Oscillator
-	// M27C4002 256K x16 EEPROM
-	// connected to JVS I/O board
+	/*
+	 * 838-14367 LED CONTROL BD
+	 * Toshiba TMP95C061BFG MCU
+	 * Cypress CY62128BLL-70SXC 128K x8 SRAM
+	 * EXO-3 24.576MHz CMOS Crystal Oscillator
+	 * M27C4002 256K x16 EEPROM
+	 * connected to JVS I/O board
+	 */
 	ROM_REGION(0x80000, REGION_USER8, 0) /* led_ctrl_pcb */
 	ROM_LOAD("epr-24019a.ic2", 0, 0x80000, CRC(47d6f064) SHA1(8277de68522d9d60f261575dff3bb74df5889b3c))
 
-	// 840-0117    2003     317-0359-JPN   Naomi
+	/* 840-0117    2003     317-0359-JPN   Naomi */
 ROM_END
 
 ROM_START(shorsepm)
@@ -5567,7 +5571,7 @@ ROM_START(shootpl)
 	ROM_REGION(0x200, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0, 0x200, CRC(d11312d3) SHA1(c444012954f58a9af283ab8439f31cb89de9c14d))
 
-	// 840-0128    2002     317-0367-COM   Naomi
+	/* 840-0128    2002     317-0367-COM   Naomi */
 ROM_END
 
 ROM_START(hopper)
@@ -5577,15 +5581,15 @@ ROM_START(hopper)
 	ROM_REGION(0xb000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("epr-24083.ic11", 0x000000, 0x400000, CRC(2733e65a) SHA1(4a5d109d0531bebd8e8f585789adce98cac2ab93))
 
-	// Xilinx Spartan XC2S50 configuration EEPROM dump
+	/* Xilinx Spartan XC2S50 configuration EEPROM dump */
 	ROM_REGION(0x40000, REGION_USER7, ROMREGION_ERASEFF) /* fpga */
 	ROM_LOAD("315-6358a.ic2", 0x000000, 0x020008, CRC(ef442e67) SHA1(70ac91e2ca1ff2dfba48d566e4de68bd8b82f282))
 
-	// actual ROM board doesnt have X76F100 EEPROM, it seems simulated by Actel FPGA
+	/* actual ROM board doesnt have X76F100 EEPROM, it seems simulated by Actel FPGA */
 	ROM_REGION(0x200, REGION_USER8, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0x000000, 0x200, CRC(908d4a14) SHA1(d43868fdb4a315a19fefcf822f324f2c5594b01b))
 
-	// 840-0130    2002     317-0339-COM   Naomi
+	/* 840-0130    2002     317-0339-COM   Naomi */
 ROM_END
 
 ROM_START(mushi2k3)
@@ -5604,7 +5608,7 @@ ROM_START(shootplm)
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x3000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24148.ic11", 0x000000, 0x400000, CRC(d575f311) SHA1(7f45d897412fd75eda740a82320fce08331fa310)) // Build: 23 Jan 2004
+	ROM_LOAD("epr-24148.ic11", 0x000000, 0x400000, CRC(d575f311) SHA1(7f45d897412fd75eda740a82320fce08331fa310)) /* Build: 23 Jan 2004 */
 	ROM_LOAD32_WORD("opr-24174.ic17s", 0x1000000, 0x800000, CRC(ccd6aec5) SHA1(a8105ce6986601d8673ffea41353fe399cf8557d))
 	ROM_LOAD32_WORD("opr-24175.ic18", 0x1000002, 0x800000, CRC(e66e6345) SHA1(28a372168419c9352cb7fc5285bbd37bd37f3b71))
 	ROM_LOAD32_WORD("opr-24176.ic19s", 0x2000000, 0x800000, CRC(1277bca8) SHA1(e1bd9d1a6f4170a9c29658f95e9e96caf4b0cb84))
@@ -5612,10 +5616,12 @@ ROM_START(shootplm)
 
 	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
 
-	/*  ROM_REGION(0x200, "some_eeprom", 0)
-	ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP ) */
+	/*
+	 * ROM_REGION(0x200, "some_eeprom", 0)
+	 * ROM_LOAD( "25lc040.ic13s", 0x000, 0x200, NO_DUMP )
+	 */
 
-	// 840-0136    2002     317-0367-COM   Naomi
+	/* 840-0136    2002     317-0367-COM   Naomi */
 ROM_END
 
 ROM_START(shootplmp)
@@ -5623,23 +5629,25 @@ ROM_START(shootplmp)
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x3000000, REGION_USER2, ROMREGION_ERASEFF)
-	// "ROM0/IC22" is small PCB with 2 Flash ROMs and printed label:
-	// SHOOTOUT POOL
-	// VER-B
-	// SUM 8ECB
-	// 2003/12/15
+	/*
+	 * "ROM0/IC22" is small PCB with 2 Flash ROMs and printed label:
+	 * SHOOTOUT POOL
+	 * VER-B
+	 * SUM 8ECB
+	 * 2003/12/15
+	 */
 	ROM_LOAD("rom0.ic22", 0x0000000, 0x400000, CRC(0ee293cf) SHA1(5850a6f1730ab6df96368ae44a44e36c0d466a3d))
 	ROM_LOAD("rom1.ic1s", 0x0800000, 0x800000, CRC(4d967bb9) SHA1(160ec430610e2958daa035245c79177dce429206))
 	ROM_LOAD("rom2.ic2s", 0x1000000, 0x800000, CRC(041c3365) SHA1(ca812692df2ba360a9434862387eafd9af9bfb35))
 	ROM_LOAD("rom3.ic3s", 0x1800000, 0x800000, CRC(e14ea5ab) SHA1(797bdc5fdf8d28e66710a8c938730d090b8154f4))
 	ROM_LOAD("rom4.ic4s", 0x2000000, 0x800000, CRC(8d88564a) SHA1(b04a2564b4dd11898896c457996e5aa3e06ac5a9))
-	// IC5 - IC21 populated, empty.
+	/* IC5 - IC21 populated, empty. */
 ROM_END
 
 ROM_START(kick4csh)
 	NAOMI_BIOS
 	ROM_BIOS_DEFAULT("bios8")
-	// TODO: needs 1p set
+	/* TODO: needs 1p set */
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x9000000, REGION_USER2, ROMREGION_ERASEFF)
@@ -5665,7 +5673,7 @@ ROM_START(kick4csh)
 	ROM_REGION(0x200, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0, 0x200, CRC(1576366a) SHA1(3e8bf3dbc8a248a6863242b78d5c6e53a869e951))
 
-	// 840-0140    2004     317-0397-COM   Naomi
+	/* 840-0140    2004     317-0397-COM   Naomi */
 ROM_END
 
 ROM_START(mushike)
@@ -5687,15 +5695,17 @@ ROM_START(mushike)
 	ROM_REGION(0x200, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0, 0x200, CRC(9adb86c2) SHA1(682d06b2004809c3c7ff2f4f9bc0bde0e51885c0))
 
-	// MUSHIKING
-	// The King of Beetle
-	// TYPE-1
-	// 800
-	// note: this dump from "empty/dead" Management Chip with no game run count left
+	/*
+	 * MUSHIKING
+	 * The King of Beetle
+	 * TYPE-1
+	 * 800
+	 * note: this dump from "empty/dead" Management Chip with no game run count left
+	 */
 	ROM_REGION(0x80, REGION_USER8, 0) /* rf_tag */
 	ROM_LOAD("mushi_type1.bin", 0, 0x80, CRC(8f36572b) SHA1(87e00e56d07a961e9180c7da02e35f7fd216dbae))
 
-	// 840-0150    2004     317-0394-COM   Naomi
+	/* 840-0150    2004     317-0394-COM   Naomi */
 ROM_END
 
 ROM_START(mushikeo)
@@ -5704,7 +5714,7 @@ ROM_START(mushikeo)
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
-	// ROM label is "EPR-24217, same as Ver. 1.003-, it seems Sega was not cared to print revision character
+	/* ROM label is "EPR-24217, same as Ver. 1.003-, it seems Sega was not cared to print revision character */
 	ROM_LOAD("epr-24217-1002.ic11", 0x0000000, 0x0400000, CRC(90e411bf) SHA1(85711804639af54a79bf35c5a2e5c8b4e49cdcff))
 	ROM_LOAD32_WORD("mpr-24218.ic17s", 0x1000000, 0x0800000, CRC(e8c51e1d) SHA1(e81f0580e144aa7a7e8c9399ffa09227b6e93675))
 	ROM_LOAD32_WORD("mpr-24219.ic18", 0x1000002, 0x0800000, CRC(b0a5709f) SHA1(993f7a99d59a924641c37a549208723342007e5a))
@@ -5715,15 +5725,17 @@ ROM_START(mushikeo)
 
 	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
 
-	// MUSHIKING
-	// The King of Beetle
-	// TYPE-1
-	// 800
-	// note: this dump from "empty/dead" Management Chip with no game run count left
+	/*
+	 * MUSHIKING
+	 * The King of Beetle
+	 * TYPE-1
+	 * 800
+	 * note: this dump from "empty/dead" Management Chip with no game run count left
+	 */
 	ROM_REGION(0x80, REGION_USER7, 0) /* rf_tag */
 	ROM_LOAD("mushi_type1.bin", 0, 0x80, CRC(8f36572b) SHA1(87e00e56d07a961e9180c7da02e35f7fd216dbae))
 
-	// 840-0150    2004     317-0394-COM   Naomi
+	/* 840-0150    2004     317-0394-COM   Naomi */
 ROM_END
 
 ROM_START(mushikep)
@@ -5738,11 +5750,13 @@ ROM_START(mushikep)
 	ROM_LOAD("rom5.ic5s", 0x2800000, 0x800000, CRC(7076a50e) SHA1(555239e162acfd61f3ddfc5fd56d11ab6ae129e2))
 	ROM_LOAD("rom6.ic6s", 0x3000000, 0x800000, CRC(d7143066) SHA1(427d28630461664cd927a4fa5f3b847acf492d7b))
 	ROM_LOAD("rom7.ic7s", 0x3800000, 0x800000, CRC(98839bab) SHA1(314bd59c4c735a38f0ab6b23beb039121a05463c))
-	// not used, contain random garbage
-	// ROM_LOAD( "rom8.ic8s",    0x4000000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
-	// ROM_LOAD( "rom9.ic9s",    0x4800000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
-	// ROM_LOAD( "rom10.ic10s",  0x5000000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
-	// ROM_LOAD( "rom11.ic11s",  0x5800000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
+	/*
+	 * not used, contain random garbage
+	 * ROM_LOAD( "rom8.ic8s",    0x4000000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
+	 * ROM_LOAD( "rom9.ic9s",    0x4800000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
+	 * ROM_LOAD( "rom10.ic10s",  0x5000000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
+	 * ROM_LOAD( "rom11.ic11s",  0x5800000, 0x800000, CRC(a1d1339e) SHA1(2f5dd8472c3b983bce7d14e076c8cb7b6bd535ff) )
+	 */
 
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(88f1db52) SHA1(5ebfa6c45abf2fa6f560832f366ed03ca91709a5))
@@ -5780,15 +5794,17 @@ ROM_START(mushikk)
 	ROM_REGION(0x200, REGION_USER7, ROMREGION_ERASEFF) /* some_eeprom */
 	ROM_LOAD("25lc010.ic13s", 0, 0x84, CRC(2299ab22) SHA1(8cf2cf3a6a7ca8cc13998f1cdeed5d6b4a832781))
 
-	// MUSHIKING
-	// The King of Beetle
-	// TYPE-1
-	// 800
-	// note: this dump from "empty/dead" Management Chip with no game run count left
+	/*
+	 * MUSHIKING
+	 * The King of Beetle
+	 * TYPE-1
+	 * 800
+	 * note: this dump from "empty/dead" Management Chip with no game run count left
+	 */
 	ROM_REGION(0x80, REGION_USER8, 0) /* rf_tag */
 	ROM_LOAD("mushi_type1.bin", 0, 0x80, CRC(8f36572b) SHA1(87e00e56d07a961e9180c7da02e35f7fd216dbae))
 
-	// 840-0155    2004     317-0394-COM   Naomi
+	/* 840-0155    2004     317-0394-COM   Naomi */
 ROM_END
 
 ROM_START(mushikc)
@@ -5799,11 +5815,13 @@ ROM_START(mushikc)
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("ic8.bin", 0x0000000, 0x4000000, CRC(5edc61fb) SHA1(039a6cc27512c93eaea3f5fc88e1c710f550446b))
 
-	// MUSHIKING
-	// The King of Beetle
-	// TYPE-1
-	// 800
-	// note: this dump from "empty/dead" Management Chip with no game run count left
+	/*
+	 * MUSHIKING
+	 * The King of Beetle
+	 * TYPE-1
+	 * 800
+	 * note: this dump from "empty/dead" Management Chip with no game run count left
+	 */
 	ROM_REGION(0x80, REGION_USER7, 0) /* rf_tag */
 	ROM_LOAD("mushi_type1.bin", 0, 0x80, CRC(8f36572b) SHA1(87e00e56d07a961e9180c7da02e35f7fd216dbae))
 
@@ -5846,7 +5864,7 @@ ROM_START(mushik2e)
 
 	ROM_REGION(0x8000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("fpr-24333.ic8", 0x0000000, 0x4000000, CRC(a467b69c) SHA1(66a841b72ef1bb8cbabbfb1d14081b4dff14b1d3))
-	ROM_LOAD("epr-24357.ic7", 0x0000000, 0x0400000, CRC(a2236d58) SHA1(3746b9d3c0f7ecf6340619bb8bf01f170ac4efb7)) // EPR mode, overwrite FPR data
+	ROM_LOAD("epr-24357.ic7", 0x0000000, 0x0400000, CRC(a2236d58) SHA1(3746b9d3c0f7ecf6340619bb8bf01f170ac4efb7)) /* EPR mode, overwrite FPR data */
 	ROM_LOAD("fpr-24334.ic9", 0x4000000, 0x4000000, CRC(13d2d1dc) SHA1(6a47cfaddf006e6ff46837fac956fbcc20619d79))
 
 	ROM_REGION(0x800, REGION_USER5, 0)
@@ -5902,7 +5920,7 @@ ROM_START(manicpnc)
 	ROM_LOAD("fpr-24374.ic11", 0x0c000000, 0x4000000, CRC(57023e31) SHA1(5191728a9c717150d694e6709fe84ec800b0eac9))
 	ROM_LOAD("fpr-24375.ic12", 0x10000000, 0x4000000, CRC(959c5396) SHA1(d0f5b96c0e20a7d91fcf6961a5eb9f36f143a590))
 
-	ROM_REGION(0x200000, REGION_USER7, 0) // touch screen I/O board, program disassembles as little-endian SH-4 /* ioboard */
+	ROM_REGION(0x200000, REGION_USER7, 0) /* touch screen I/O board, program disassembles as little-endian SH-4 ioboard */
 	ROM_LOAD("fpr24351.ic14", 0x000000, 0x200000, CRC(4d1b7b89) SHA1(965b8c6b5a2e7b3f1b1e2eac19c86000c3b66754))
 
 	ROM_REGION(0x800, REGION_USER5, 0)
@@ -5920,7 +5938,7 @@ ROM_START(pokasuka)
 	ROM_LOAD("fpr-24368.ic11", 0x0c000000, 0x4000000, CRC(124f55e2) SHA1(bc2cb9514acd98f116917ea771b06c4e03ffae73))
 	ROM_LOAD("fpr-24369.ic12", 0x10000000, 0x4000000, CRC(35b544ab) SHA1(270a75883a867318fd417ec819c40c36f2d296b8))
 
-	ROM_REGION(0x200000, REGION_USER7, 0) // touch screen I/O board, program disassembles as little-endian SH-4 /* ioboard */
+	ROM_REGION(0x200000, REGION_USER7, 0) /* touch screen I/O board, program disassembles as little-endian SH-4 ioboard */
 	ROM_LOAD("fpr24351.ic14", 0x000000, 0x200000, CRC(4d1b7b89) SHA1(965b8c6b5a2e7b3f1b1e2eac19c86000c3b66754))
 
 	ROM_REGION(0x800, REGION_USER5, 0)
@@ -6018,7 +6036,7 @@ ROM_START(shorseprvl)
 	ROM_LOAD("fpr-24481.ic10", 0x08000000, 0x4000000, CRC(df6e5461) SHA1(232758c7a5e28b76782b428eec2b20837d864908))
 	ROM_LOAD("fpr-24482.ic11", 0x0c000000, 0x4000000, CRC(9613d44b) SHA1(1b811d67dadda3de0584717ea41af269a79669ad))
 
-	// PIC not populated
+	/* PIC not populated */
 	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
 ROM_END
 
@@ -6030,16 +6048,18 @@ ROM_START(shorseprvr)
 	ROM_LOAD("fpr-24493.ic8", 0x00000000, 0x4000000, CRC(038fe419) SHA1(1b92879e1fd42589df35fe37ee5277449cdb8a11))
 	ROM_LOAD("fpr-24494.ic9", 0x04000000, 0x4000000, CRC(8a6c1cee) SHA1(2730dfbd86a94676d6550112eaa125b27740b255))
 
-	// PIC not populated
+	/* PIC not populated */
 	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
 
-	// TODO: following should be separate sets or devices
-	// Main unit
+	/*
+	 * TODO: following should be separate sets or devices
+	 * Main unit
+	 */
 	ROM_REGION(0x100000, REGION_USER7, ROMREGION_ERASEFF) /* main_unit */
-	ROM_LOAD("epr-24482.ic2", 0x00000, 0x80000, CRC(0d1aa9f3) SHA1(93d03f75eb3837713da7f5deba608090470bb7b3)) // 837-13126-91 PCB
-	ROM_LOAD("epr-24483.ic1", 0x80000, 0x80000, CRC(034adee6) SHA1(b49a90378988132621c8e188e0bb10e90fc7b9a1)) // 837-13768-91 PCB
+	ROM_LOAD("epr-24482.ic2", 0x00000, 0x80000, CRC(0d1aa9f3) SHA1(93d03f75eb3837713da7f5deba608090470bb7b3)) /* 837-13126-91 PCB */
+	ROM_LOAD("epr-24483.ic1", 0x80000, 0x80000, CRC(034adee6) SHA1(b49a90378988132621c8e188e0bb10e90fc7b9a1)) /* 837-13768-91 PCB */
 
-	// Matrix unit
+	/* Matrix unit */
 	ROM_REGION(0x100000, REGION_USER8, ROMREGION_ERASEFF) /* matrix_unit */
 	ROM_LOAD("epr-24484.ic2", 0x00000, 0x80000, CRC(99ba7d7b) SHA1(1bf76acc126f48aa3072c466b88c7d450ced936f))
 	ROM_LOAD("epr-24485.ic3", 0x80000, 0x80000, CRC(5dbea04c) SHA1(657bf0c4b383f5d5c5e4611baaebce497bf328ef))
@@ -6055,7 +6075,7 @@ ROM_START(shorseprl)
 	ROM_LOAD("fpr-24488.ic10", 0x08000000, 0x4000000, CRC(665b6cab) SHA1(fa6e83a5234f2551d3c715418425b55ab6a43aa5))
 	ROM_LOAD("fpr-24497.ic11", 0x0c000000, 0x4000000, CRC(78e0e303) SHA1(e6e596bd29c0701366e37c177752ac618895b6ec))
 
-	// PIC not populated
+	/* PIC not populated */
 	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
 ROM_END
 
@@ -6067,7 +6087,7 @@ ROM_START(shorsepr)
 	ROM_LOAD("fpr-24489.ic8", 0x00000000, 0x4000000, CRC(156797a4) SHA1(b20da57726974c5d772885fe809c4bbf89012db6))
 	ROM_LOAD("fpr-24490.ic9", 0x04000000, 0x4000000, CRC(b6c40348) SHA1(37b5b334c24536e5b2062c233423f0e3d338e1f2))
 
-	// PIC not populated
+	/* PIC not populated */
 	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
 ROM_END
 
@@ -6082,7 +6102,7 @@ ROM_START(shorseprs)
 	ROM_LOAD("fpr-24481.ic10", 0x08000000, 0x4000000, CRC(df6e5461) SHA1(232758c7a5e28b76782b428eec2b20837d864908))
 	ROM_LOAD("fpr-24482.ic11", 0x0c000000, 0x4000000, CRC(9613d44b) SHA1(1b811d67dadda3de0584717ea41af269a79669ad))
 
-	// PIC not populated
+	/* PIC not populated */
 	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
 ROM_END
 
@@ -6103,7 +6123,7 @@ ROM_START(dygolfp)
 	ROM_LOAD("rom9.ic9s", 0x04800000, 0x00800000, CRC(032cca1a) SHA1(5e9887915e75fe3548bc73f60c9bdc1981f7b5c9))
 	ROM_LOAD("rom10.ic10s", 0x05000000, 0x00800000, CRC(6d094477) SHA1(29f1144646053060fa0dcedf6206037915b6fbfe))
 	ROM_LOAD("rom11.ic11s", 0x05800000, 0x00800000, CRC(6c803ca0) SHA1(2965d8e0b0a96b0a79525012a030c34678cc285e))
-	// ic 12-21 populated, empty
+	/* ic 12-21 populated, empty */
 
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(40711000) SHA1(ac44d55b5e0a43f90b542285339ce07c69c8929d))
@@ -6114,8 +6134,8 @@ ROM_START(puyofevp)
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0xc000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD32_WORD("ic17s.bin", 0x01000000, 0x800000, CRC(f51ce63b) SHA1(7642d5a78d103986ebe7bf9ecea7602490fcdfa2)) // really used only 0-0x80000 and 0x400000-0x420000 areas, the rest is garbage
-	ROM_LOAD32_WORD("ic18s.bin", 0x01000002, 0x800000, CRC(7109decc) SHA1(91481f427d4d28c3ff1805eb00b63deb9d691b27)) // --//--
+	ROM_LOAD32_WORD("ic17s.bin", 0x01000000, 0x800000, CRC(f51ce63b) SHA1(7642d5a78d103986ebe7bf9ecea7602490fcdfa2)) /* really used only 0-0x80000 and 0x400000-0x420000 areas, the rest is garbage */
+	ROM_LOAD32_WORD("ic18s.bin", 0x01000002, 0x800000, CRC(7109decc) SHA1(91481f427d4d28c3ff1805eb00b63deb9d691b27)) /* // */
 	ROM_LOAD32_WORD("ic19s.bin", 0x02000000, 0x800000, CRC(a58efa9c) SHA1(ff83c25ef4094c1033b906bd048569927b0828c2))
 	ROM_LOAD32_WORD("ic20s.bin", 0x02000002, 0x800000, CRC(6dee24b2) SHA1(ef6eb8aa239af6b02169618dd2594fc9c62086dc))
 	ROM_LOAD32_WORD("ic21s.bin", 0x03000000, 0x800000, CRC(9a0564c2) SHA1(71fa98fd4815a119ff2cbe07298fefc25a2cde79))
@@ -6132,17 +6152,17 @@ ROM_START(puyofevp)
 	ROM_LOAD32_WORD("ic32s.bin", 0x08000002, 0x800000, CRC(b184e263) SHA1(5089b13c160708c4ddee36e4fb89110ab6281690))
 	ROM_LOAD32_WORD("ic33s.bin", 0x09000000, 0x800000, CRC(be2a164b) SHA1(a1d93e84e7e35ec55e738dc27069295cd0610f27))
 	ROM_LOAD32_WORD("ic34s.bin", 0x09000002, 0x800000, CRC(01e0a163) SHA1(7730ce21e9041c70d39700d4ea2ff3adf54a315e))
-	ROM_LOAD32_WORD("ic35s.bin", 0x0a000000, 0x800000, CRC(ae0c1caa) SHA1(548c5e6cb0c99ba8f0a758bb66fb8d949b2da1a0)) // actual game data is up to offset 0x3e0000, the rest is garbage
-	ROM_LOAD32_WORD("ic36s.bin", 0x0a000002, 0x800000, CRC(6de8d5c7) SHA1(896520ab7cf458fddeacdad7a535976445048d8f)) // --//--
-	ROM_LOAD32_WORD("ic37s.bin", 0x0b000000, 0x800000, CRC(fc89454c) SHA1(f0550e17930c71d81050f18eceb312fe82c084c2)) // not used garbage
-	ROM_LOAD32_WORD("ic38s.bin", 0x0b000002, 0x800000, CRC(86954476) SHA1(ba2b31032321abf5ddfe7cff7803ae4fa944812c)) // not used garbage
+	ROM_LOAD32_WORD("ic35s.bin", 0x0a000000, 0x800000, CRC(ae0c1caa) SHA1(548c5e6cb0c99ba8f0a758bb66fb8d949b2da1a0)) /* actual game data is up to offset 0x3e0000, the rest is garbage */
+	ROM_LOAD32_WORD("ic36s.bin", 0x0a000002, 0x800000, CRC(6de8d5c7) SHA1(896520ab7cf458fddeacdad7a535976445048d8f)) /* // */
+	ROM_LOAD32_WORD("ic37s.bin", 0x0b000000, 0x800000, CRC(fc89454c) SHA1(f0550e17930c71d81050f18eceb312fe82c084c2)) /* not used garbage */
+	ROM_LOAD32_WORD("ic38s.bin", 0x0b000002, 0x800000, CRC(86954476) SHA1(ba2b31032321abf5ddfe7cff7803ae4fa944812c)) /* not used garbage */
 
 	ROM_COPY(REGION_USER2, 0x01000000, 0x400000, 0xc00000)
 
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.bin", 0x000000, 0x000084, CRC(17150bc9) SHA1(c3af7d91e12141938d2b9e67eb9f5ff961cd09ff))
 
-	// Actel FPGA stamped 315-6257A
+	/* Actel FPGA stamped 315-6257A */
 ROM_END
 
 ROM_START(vathletep)
@@ -6164,7 +6184,7 @@ ROM_START(vathletep)
 	ROM_LOAD("rom12.ic12s", 0x06000000, 0x00800000, CRC(f4c0a57c) SHA1(21f6f6744a78e9d0d0aa6284923815d2c498ac41))
 	ROM_LOAD("rom13.ic13s", 0x06800000, 0x00800000, CRC(d85c5bb1) SHA1(74e6b81f52f3ed5f0f57ff6f8900149fa9011795))
 	ROM_LOAD("rom14.ic14s", 0x07000000, 0x00800000, CRC(1ba7f58d) SHA1(f66d23975d1a36137e0c6c87b3675bf8c82c9fdc))
-	// ROMs below is unused garbage data
+	/* ROMs below is unused garbage data */
 	ROM_LOAD("rom15.ic15s", 0x07800000, 0x00800000, CRC(feb0d72a) SHA1(af03cf22d0d5e6bd3dded391ad0499e118b975f2))
 	ROM_LOAD("rom16.ic16s", 0x08000000, 0x00800000, CRC(c9548b34) SHA1(1cfdec1f82e0ac912570d05645533a0399a39105))
 	ROM_LOAD("rom17.ic17s", 0x08800000, 0x00800000, CRC(b1509241) SHA1(9c7e98359a6974007c15ca9dc59230c53976c860))
@@ -6193,7 +6213,7 @@ ROM_START(pstone)
 	ROM_LOAD("mpr-21595.ic7", 0x3800000, 0x0800000, CRC(7ab218f7) SHA1(c5c022e63f926cce09d49331647cde20e8e42ab3))
 	ROM_LOAD("mpr-21596.ic8", 0x4000000, 0x0800000, CRC(f27dbdc5) SHA1(d54717d62897546968de2f049239f68bee49bdd8))
 
-	// 841-0001    1999     317-5046-COM   Naomi
+	/* 841-0001    1999     317-5046-COM   Naomi */
 ROM_END
 
 ROM_START(suchie3)
@@ -6218,7 +6238,7 @@ ROM_START(suchie3)
 	ROM_LOAD("mpr-21992.ic13s", 0x6800000, 0x0800000, CRC(599a2fb8) SHA1(2a0007064ad2ee1e1a0fda1d5676df4ff19a9f2f))
 	ROM_LOAD("mpr-21993.ic14s", 0x7000000, 0x0400000, CRC(fb28cf0a) SHA1(d51b1d4514a93074d1f77bd1bc5995739604cf56))
 
-	// 841-0002    1999     317-5047-JPN   Naomi
+	/* 841-0002    1999     317-5047-JPN   Naomi */
 ROM_END
 
 ROM_START(doa2a)
@@ -6226,7 +6246,7 @@ ROM_START(doa2a)
 	NAOMI_DEFAULT_EEPROM_NO_BD
 
 	ROM_REGION(0xb000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-22121a.ic22", 0x0000000, 0x0400000, CRC(30f93b5e) SHA1(0e33383e7ab9a721dab4708b063598f2e9c9f2e7)) // partially encrypted
+	ROM_LOAD("epr-22121a.ic22", 0x0000000, 0x0400000, CRC(30f93b5e) SHA1(0e33383e7ab9a721dab4708b063598f2e9c9f2e7)) /* partially encrypted */
 
 	ROM_LOAD("mpr-22100.ic1", 0x0800000, 0x0800000, CRC(92a53e5e) SHA1(87fcdeee9c4e65a3eb6eb345eed85d4f2df26c3c))
 	ROM_LOAD("mpr-22101.ic2", 0x1000000, 0x0800000, CRC(14cd7dce) SHA1(5df14a5dad14bc922b4f88881dc2e9c8e74d6170))
@@ -6250,11 +6270,11 @@ ROM_START(doa2a)
 	ROM_LOAD("mpr-22119.ic20s", 0xa000000, 0x0800000, CRC(d608fa86) SHA1(54c8107cccec8cbb536f13cda5b220b7972190b7))
 	ROM_LOAD("mpr-22120.ic21s", 0xa800000, 0x0800000, CRC(a30facb4) SHA1(70415ca34095c795297486bce1f956f6a8d4817f))
 
-	// on-cart X76F100 eeprom contents
+	/* on-cart X76F100 eeprom contents */
 	ROM_REGION(0x84, REGION_USER4, 0)
 	ROM_LOAD("841-0003.sf", 0x000000, 0x000084, CRC(3a119a17) SHA1(d37a092cca7c9cfc5f2637b355af90a65d04013e))
 
-	// 841-0003    1999     317-5048-COM   Naomi
+	/* 841-0003    1999     317-5048-COM   Naomi */
 ROM_END
 
 ROM_START(doa2)
@@ -6286,11 +6306,11 @@ ROM_START(doa2)
 	ROM_LOAD("mpr-22119.ic20s", 0xa000000, 0x0800000, CRC(d608fa86) SHA1(54c8107cccec8cbb536f13cda5b220b7972190b7))
 	ROM_LOAD("mpr-22120.ic21s", 0xa800000, 0x0800000, CRC(a30facb4) SHA1(70415ca34095c795297486bce1f956f6a8d4817f))
 
-	// on-cart X76F100 eeprom contents
+	/* on-cart X76F100 eeprom contents */
 	ROM_REGION(0x84, REGION_USER4, 0)
 	ROM_LOAD("841-0003.sf", 0x000000, 0x000084, CRC(3a119a17) SHA1(d37a092cca7c9cfc5f2637b355af90a65d04013e))
 
-	// 841-0003    1999     317-5048-COM   Naomi
+	/* 841-0003    1999     317-5048-COM   Naomi */
 ROM_END
 
 ROM_START(doa2m)
@@ -6322,11 +6342,11 @@ ROM_START(doa2m)
 	ROM_LOAD("mpr-22119.ic20s", 0xa000000, 0x0800000, CRC(d608fa86) SHA1(54c8107cccec8cbb536f13cda5b220b7972190b7))
 	ROM_LOAD("mpr-22120.ic21s", 0xa800000, 0x0800000, CRC(a30facb4) SHA1(70415ca34095c795297486bce1f956f6a8d4817f))
 
-	// on-cart X76F100 eeprom contents
+	/* on-cart X76F100 eeprom contents */
 	ROM_REGION(0x84, REGION_USER4, 0)
 	ROM_LOAD("841-0003.sf", 0x000000, 0x000084, CRC(3a119a17) SHA1(d37a092cca7c9cfc5f2637b355af90a65d04013e))
 
-	// 841-0003    1999     317-5048-COM   Naomi
+	/* 841-0003    1999     317-5048-COM   Naomi */
 ROM_END
 
 ROM_START(shangril)
@@ -6348,7 +6368,7 @@ ROM_START(shangril)
 	ROM_LOAD("mpr-22071.ic11", 0x5800000, 0x0800000, CRC(1ab1f1ab) SHA1(bb8fa8d5a681115a82e9598ebe599b106f7aae9d))
 	ROM_LOAD("mpr-22072.ic12s", 0x6000000, 0x0800000, CRC(cb8d2634) SHA1(03ac8fb3a1acb1f8e32d9325c4da42417752f934))
 
-	// 841-0004    1999     317-5050-JPN   Naomi     seems not used by game
+	/* 841-0004    1999     317-5050-JPN   Naomi     seems not used by game */
 ROM_END
 
 ROM_START(spawn)
@@ -6368,7 +6388,7 @@ ROM_START(spawn)
 	ROM_LOAD("mpr-22975.ic9", 0x4800000, 0x0800000, CRC(0d3c70d1) SHA1(22920bc5fd1dda760b5cb17482e9181be899bc08))
 	ROM_LOAD("mpr-22976.ic10", 0x5000000, 0x0800000, CRC(092d8063) SHA1(14fafd3f4c4f2b37172453d1c815fb9b8f4814f4))
 
-	// 841-0005    1999     317-5051-COM   Naomi
+	/* 841-0005    1999     317-5051-COM   Naomi */
 ROM_END
 
 ROM_START(puyoda)
@@ -6398,7 +6418,7 @@ ROM_START(puyoda)
 	ROM_LOAD("mpr-22204.ic19s", 0x9800000, 0x800000, CRC(2c5e5140) SHA1(7887fc19459dc85ca78256e0c50c762eea001e51))
 	ROM_LOAD("mpr-22205.ic20s", 0xa000000, 0x800000, CRC(7d523ae5) SHA1(7495082b7e83b6ee8f47660baba4c604d8ba2ff1))
 
-	// 841-0006    1999     317-5052-COM   Naomi
+	/* 841-0006    1999     317-5052-COM   Naomi */
 ROM_END
 
 ROM_START(mvsc2u)
@@ -6425,7 +6445,7 @@ ROM_START(mvsc2u)
 	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(37a66f3c) SHA1(df6cd2cdc2813caa5da4dc9f171998485bcbdc44))
 
-	// 841-0007-01 2000     317-5053-COM   Naomi
+	/* 841-0007-01 2000     317-5053-COM   Naomi */
 ROM_END
 
 ROM_START(mvsc2)
@@ -6449,7 +6469,7 @@ ROM_START(mvsc2)
 	ROM_LOAD("mpr-23060.ic29", 0x6800000, 0x0800000, CRC(67519942) SHA1(fc758d9075625f8140d5d828c8f6b7a91bcc9119))
 	ROM_LOAD("mpr-23061.ic30s", 0x7000000, 0x0800000, CRC(fb1844c4) SHA1(1d1571516a6dbed0c4ded3b80efde9cc9281f66f))
 	ROM_LOAD("mpr-23083.ic31", 0x7800000, 0x0400000, CRC(c61d2dfe) SHA1(a05fb979ed7c8040de91716fc8814e6bd995efa2))
-	// 32 bit area starts here
+	/* 32 bit area starts here */
 	ROM_LOAD32_WORD("mpr-23083.ic31", 0x8000000, 0x0400000, CRC(c61d2dfe) SHA1(a05fb979ed7c8040de91716fc8814e6bd995efa2))
 	ROM_LOAD32_WORD("mpr-23084.ic32s", 0x8000002, 0x0400000, CRC(4ebbbdd9) SHA1(9ad8c1a644850de6e35705318cd1991e1d6e60a8))
 
@@ -6458,7 +6478,7 @@ ROM_START(mvsc2)
 	ROM_REGION(0x200, REGION_USER7, 0) /* some_eeprom */
 	ROM_LOAD("25lc040.ic13s", 0x000000, 0x200, CRC(dc449637) SHA1(6cab09f61be1498271a36bff6a114a4eeeb00e1a))
 
-	// 841-0007-02 2000     317-5058-COM   Naomi
+	/* 841-0007-02 2000     317-5058-COM   Naomi */
 ROM_END
 
 ROM_START(pstone2)
@@ -6477,7 +6497,7 @@ ROM_START(pstone2)
 	ROM_LOAD("mpr-23125.ic8", 0x4000000, 0x0800000, CRC(b9938bbc) SHA1(d55d7adecb5a5a4a276a5a17c12808085d980fd9))
 	ROM_LOAD("mpr-23126.ic9", 0x4800000, 0x0800000, CRC(fbb0325b) SHA1(21b965519d7508d84344641d43e8af2c3ca29ba4))
 
-	// 841-0008    2000     317-5054-COM   Naomi
+	/* 841-0008    2000     317-5054-COM   Naomi */
 ROM_END
 
 ROM_START(pstone2b)
@@ -6511,7 +6531,7 @@ ROM_START(capsnk)
 	ROM_LOAD("mpr-23509.ic6", 0x5800000, 0x1000000, CRC(281d633d) SHA1(d773be8e95f7bf9212ee1061f3076220d4fce9e0))
 	ROM_LOAD("mpr-23510.ic7", 0x6800000, 0x1000000, CRC(b856fef5) SHA1(0634f86740c438b40286256a0269570d24cb845a))
 
-	// 841-0011    2000     317-5059-COM   Naomi
+	/* 841-0011    2000     317-5059-COM   Naomi */
 ROM_END
 
 ROM_START(capsnka)
@@ -6528,7 +6548,7 @@ ROM_START(capsnka)
 	ROM_LOAD("mpr-23509.ic6", 0x5800000, 0x1000000, CRC(281d633d) SHA1(d773be8e95f7bf9212ee1061f3076220d4fce9e0))
 	ROM_LOAD("mpr-23510.ic7", 0x6800000, 0x1000000, CRC(b856fef5) SHA1(0634f86740c438b40286256a0269570d24cb845a))
 
-	// 841-0011    2000     317-5059-COM   Naomi
+	/* 841-0011    2000     317-5059-COM   Naomi */
 ROM_END
 
 ROM_START(capsnkb)
@@ -6545,7 +6565,7 @@ ROM_START(capsnkb)
 	ROM_LOAD("mpr-23509.ic6", 0x5800000, 0x1000000, CRC(281d633d) SHA1(d773be8e95f7bf9212ee1061f3076220d4fce9e0))
 	ROM_LOAD("mpr-23510.ic7", 0x6800000, 0x1000000, CRC(b856fef5) SHA1(0634f86740c438b40286256a0269570d24cb845a))
 
-	// 841-0011    2000     317-5059-COM   Naomi
+	/* 841-0011    2000     317-5059-COM   Naomi */
 ROM_END
 
 ROM_START(cspike)
@@ -6567,7 +6587,7 @@ ROM_START(cspike)
 	ROM_LOAD("mpr-23208.ic11", 0x5800000, 0x0800000, CRC(b9494f4b) SHA1(2f35b25edf5210a82d4b67e639eeae11440d065a))
 	ROM_LOAD("mpr-23209.ic12s", 0x6000000, 0x0800000, CRC(560188c0) SHA1(77f14c9a031c6e5414ffa854d20c40115361d715))
 
-	// 841-0012    2000     317-5060-COM   Naomi
+	/* 841-0012    2000     317-5060-COM   Naomi */
 ROM_END
 
 ROM_START(ggx)
@@ -6591,7 +6611,7 @@ ROM_START(ggx)
 	ROM_LOAD("mpr-23354.ic13s", 0x6800000, 0x0800000, CRC(cea127f7) SHA1(11f12472ebfc93eb72b764c780e30afd4812dbe9))
 	ROM_LOAD("mpr-23355.ic14s", 0x7000000, 0x0800000, CRC(e809685f) SHA1(dc052b4eb4fdcfdc22c4807316ce34ee7a0d58a6))
 
-	// 841-0013    2000     317-5063-COM   Naomi
+	/* 841-0013    2000     317-5063-COM   Naomi */
 ROM_END
 
 ROM_START(gwing2)
@@ -6607,7 +6627,7 @@ ROM_START(gwing2)
 	ROM_LOAD("mpr-22274.ic4", 0x3800000, 0x1000000, CRC(f8daaaf3) SHA1(8854d3f8e3d55715ede33ee918b641e251f752b4))
 	ROM_LOAD("mpr-22275.ic5", 0x4800000, 0x1000000, CRC(61aa1521) SHA1(7d9f5790e72a9151d128ac7887e236526fdf72a0))
 
-	// 841-0014    2000     317-5064-COM   Naomi
+	/* 841-0014    2000     317-5064-COM   Naomi */
 ROM_END
 
 ROM_START(pjustic)
@@ -6628,7 +6648,7 @@ ROM_START(pjustic)
 	ROM_LOAD("mpr-23546.ic10", 0x9800000, 0x1000000, CRC(85db2248) SHA1(37845c269a2e65ee6181a8e7500c2e7dd9b2e343))
 	ROM_LOAD("mpr-23547.ic11", 0xa800000, 0x1000000, CRC(18b369c7) SHA1(b61cb3fda8cc685865684f7afc7dad0b29d93ca5))
 
-	// 841-0015    2000     317-5065-COM   Naomi
+	/* 841-0015    2000     317-5065-COM   Naomi */
 ROM_END
 
 ROM_START(pjustica)
@@ -6649,7 +6669,7 @@ ROM_START(pjustica)
 	ROM_LOAD("mpr-23546.ic10", 0x9800000, 0x1000000, CRC(85db2248) SHA1(37845c269a2e65ee6181a8e7500c2e7dd9b2e343))
 	ROM_LOAD("mpr-23547.ic11", 0xa800000, 0x1000000, CRC(18b369c7) SHA1(b61cb3fda8cc685865684f7afc7dad0b29d93ca5))
 
-	// 841-0015    2000     317-5065-COM   Naomi
+	/* 841-0015    2000     317-5065-COM   Naomi */
 ROM_END
 
 ROM_START(deathcoxo)
@@ -6669,7 +6689,7 @@ ROM_START(deathcoxo)
 	ROM_LOAD("mpr-23522.ic9", 0x4800000, 0x0800000, CRC(7ae6716e) SHA1(658b794ae6e3898885524582a207faa1076a65ca))
 	ROM_LOAD("mpr-23523.ic10", 0x5000000, 0x0800000, CRC(c91efb67) SHA1(3d79870551310da7a641858ffec3840714e9cc22))
 
-	// 841-0016    2000     317-5066-COM   Naomi
+	/* 841-0016    2000     317-5066-COM   Naomi */
 ROM_END
 
 ROM_START(deathcoxj)
@@ -6689,17 +6709,19 @@ ROM_START(deathcoxj)
 	ROM_LOAD("mpr-23522.ic9", 0x4800000, 0x0800000, CRC(7ae6716e) SHA1(658b794ae6e3898885524582a207faa1076a65ca))
 	ROM_LOAD("mpr-23523.ic10", 0x5000000, 0x0800000, CRC(c91efb67) SHA1(3d79870551310da7a641858ffec3840714e9cc22))
 
-	// 841-0016    2000     317-5066-COM   Naomi
+	/* 841-0016    2000     317-5066-COM   Naomi */
 ROM_END
 
 ROM_START(deathcox)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
 
-	// IC22 is flash ROM module with hand writen label:
-	// エコール
-	// DCOX US
-	// Ver.1.000
+	/*
+	 * IC22 is flash ROM module with hand writen label:
+	 * エコール
+	 * DCOX US
+	 * Ver.1.000
+	 */
 	ROM_REGION(0x5800000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("dcox_us.ic22", 0x0000000, 0x0400000, CRC(0580a27e) SHA1(5b22f6464033097d68a9d199ec1a082f526c0403))
 	ROM_LOAD("mpr-23514.ic1", 0x0800000, 0x0800000, CRC(1f2b090e) SHA1(f2863d306512112cd3025c9ce3300ac0a396ee2d))
@@ -6713,7 +6735,7 @@ ROM_START(deathcox)
 	ROM_LOAD("mpr-23522.ic9", 0x4800000, 0x0800000, CRC(7ae6716e) SHA1(658b794ae6e3898885524582a207faa1076a65ca))
 	ROM_LOAD("mpr-23523.ic10", 0x5000000, 0x0800000, CRC(c91efb67) SHA1(3d79870551310da7a641858ffec3840714e9cc22))
 
-	// 841-0016    2000     317-5066-COM   Naomi
+	/* 841-0016    2000     317-5066-COM   Naomi */
 ROM_END
 
 ROM_START(gundmct)
@@ -6733,7 +6755,7 @@ ROM_START(gundmct)
 	ROM_LOAD("mpr-23636.ic9", 0x8800000, 0x1000000, CRC(57199e9f) SHA1(73a6f20ee7b3133ed4c6286e477e2ff9757106bd))
 	ROM_LOAD("mpr-23637.ic10", 0x9800000, 0x1000000, CRC(737b5dff) SHA1(0a405b711ffb096a3e6d52ececed73a5f93ebf02))
 
-	// 841-0017    2001     317-5070-COM   Naomi
+	/* 841-0017    2001     317-5070-COM   Naomi */
 ROM_END
 
 ROM_START(zerogu2)
@@ -6748,7 +6770,7 @@ ROM_START(zerogu2)
 	ROM_LOAD("mpr-23687.ic4", 0x3800000, 0x1000000, CRC(e125439a) SHA1(07e7339f3f53aeb0ebddf7a8ac3eb6d8f3fe9de6))
 	ROM_LOAD("mpr-23688.ic5", 0x4800000, 0x1000000, CRC(38412edf) SHA1(9cae06cf46e134531f47e64deedace449664f69a))
 
-	// 841-0020    2001     317-5073-COM   Naomi
+	/* 841-0020    2001     317-5073-COM   Naomi */
 ROM_END
 
 ROM_START(sl2007)
@@ -6772,7 +6794,7 @@ ROM_START(ausfache)
 	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("ic8.bin", 0x0000000, 0x4000000, CRC(f6a16173) SHA1(7167885ce27a99bce286ba71128b4a2c8363015a))
 	ROM_LOAD("ic9.bin", 0x4000000, 0x4000000, CRC(18c994d7) SHA1(159e1425b2fc645133814b0d26d93a90e9849b1a))
-	// IC10 and IC11 Populated, Empty
+	/* IC10 and IC11 Populated, Empty */
 
 	ROM_REGION(0x800, REGION_USER5, 0)
 	ROM_LOAD("317-05130-jpn.ic3", 0, 0x800, CRC(eccdcd59) SHA1(9f374e0b37f18591c92c38c83c9310f2db0abf9c))
@@ -6786,7 +6808,7 @@ ROM_START(illvelo)
 	ROM_LOAD("fpr-24437.ic8", 0x0000000, 0x4000000, CRC(34ddd732) SHA1(fc714e9593225e9fa3a3caa7a988ab1aa994e50f))
 	ROM_LOAD("fpr-24438.ic9", 0x4000000, 0x4000000, CRC(2a880b08) SHA1(87c8e742b8f0658fee91ea97c61b1b9d5dbb25f5))
 	ROM_LOAD("fpr-24439.ic10", 0x8000000, 0x4000000, CRC(c02040f9) SHA1(27ad2cb45e8a516433917f060ca9798412bb95f7))
-	// IC11 Populated, Empty
+	/* IC11 Populated, Empty */
 
 	ROM_REGION(0x800, REGION_USER5, 0)
 	ROM_LOAD("317-5131-jpn.ic3", 0, 0x800, CRC(af4b38f2) SHA1(9b82f16a258854d7d618d60f9a610f7d47d67a78))
@@ -6800,7 +6822,7 @@ ROM_START(mamonoro)
 	ROM_LOAD("ic8.bin", 0x0000000, 0x4000000, CRC(b7289d5b) SHA1(4e4467441b13bb18bf7846f3d6656fc74abcfba3))
 	ROM_LOAD("ic9.bin", 0x4000000, 0x4000000, CRC(54ae78ae) SHA1(e0b57c7e3c3b7f0d3fc0225c7c3d96f83eec6313))
 	ROM_LOAD("ic10.bin", 0x8000000, 0x4000000, CRC(76fb945f) SHA1(448be0c3d9a7c3956dd51aca3c4d8d28f8cec227))
-	// IC11 Populated, Empty
+	/* IC11 Populated, Empty */
 
 	ROM_REGION(0x800, REGION_USER5, 0)
 	ROM_LOAD("317-5132-jpn.ic3", 0, 0x800, CRC(d56e70a1) SHA1(fda1a2989f0fa3b0edeb292cdd4537d9b86af6f2))
@@ -6828,7 +6850,7 @@ ROM_START(mbaa)
 
 	ROM_REGION(0x18000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("ic8.bin", 0x00000000, 0x4000000, CRC(0fbc0512) SHA1(a84969ae0abc571afc297afd0c628c6551b52819))
-	ROM_LOAD("epr-24455.ic7", 0x00000000, 0x0400000, CRC(8660c63b) SHA1(24d8d467b5298311fe00d431aba762a8899c5fa5)) // EPR mode, overwrite FPR data
+	ROM_LOAD("epr-24455.ic7", 0x00000000, 0x0400000, CRC(8660c63b) SHA1(24d8d467b5298311fe00d431aba762a8899c5fa5)) /* EPR mode, overwrite FPR data */
 	ROM_LOAD("ic9.bin", 0x04000000, 0x4000000, CRC(06d8f022) SHA1(e20a5f66a5aa36c9fa61fd39cbdc2946bb905568))
 	ROM_LOAD("ic10.bin", 0x08000000, 0x4000000, CRC(b6bb7ce4) SHA1(51185c8fa95a67d3a4dfa422ed0eee4bf62c759d))
 	ROM_LOAD("ic11.bin", 0x0c000000, 0x4000000, CRC(211ac347) SHA1(9d8348db90971204e5d60f2d561fcca33ee7c264))
@@ -6846,7 +6868,7 @@ ROM_START(radirgyn)
 	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("ic8.bin", 0x0000000, 0x4000000, CRC(cde57ea4) SHA1(5379ed5a82331b8536749f2f05ce52bd49e47d57))
 	ROM_LOAD("ic9.bin", 0x4000000, 0x4000000, CRC(16cf2e7a) SHA1(ff7c6540e4507f84e3128ba03be4826ba504678c))
-	// IC10 and IC11 Populated, Empty
+	/* IC10 and IC11 Populated, Empty */
 
 	ROM_REGION(0x800, REGION_USER5, 0)
 	ROM_LOAD("317-5138-jpn.ic3", 0, 0x800, CRC(93b7a03d) SHA1(7af7c8d436f61e57b9d5957431c6fc745442f74f))
@@ -6870,7 +6892,7 @@ ROM_START(hmgeo)
 	ROM_LOAD("mpr-23714.ic10", 0x5000000, 0x0800000, CRC(da462c44) SHA1(ca450b6c07f939f96eba7b44c45b4e38abd598aa))
 	ROM_LOAD("mpr-23715.ic11", 0x5800000, 0x0800000, CRC(c750abbd) SHA1(2a5bedc2b21cd3f991c7145ccfd8c7a9e7f647ae))
 
-	// HMG016007   2001     317-5071-COM   Naomi
+	/* HMG016007   2001     317-5071-COM   Naomi */
 ROM_END
 
 ROM_START(wldkicksj)
@@ -6891,7 +6913,7 @@ ROM_START(wldkicksj)
 	ROM_LOAD("wk1ma9.4d", 0x9000000, 0x1000000, CRC(29635a54) SHA1(a3109d0f8f271e2183316846df2a6a819f6a9b20))
 	ROM_LOAD("wk1ma10.4c", 0xa000000, 0x1000000, CRC(e96f312c) SHA1(0a92640277111aef5c6e9dab4218a8ae2196ce61))
 
-	// 25209801    2000     317-5040-COM   Naomi
+	/* 25209801    2000     317-5040-COM   Naomi */
 ROM_END
 
 ROM_START(wldkicks)
@@ -6912,7 +6934,7 @@ ROM_START(wldkicks)
 	ROM_LOAD("wk1ma9.4d", 0x9000000, 0x1000000, CRC(29635a54) SHA1(a3109d0f8f271e2183316846df2a6a819f6a9b20))
 	ROM_LOAD("wk1ma10.4c", 0xa000000, 0x1000000, CRC(e96f312c) SHA1(0a92640277111aef5c6e9dab4218a8ae2196ce61))
 
-	// 25209801    2000     317-5040-COM   Naomi
+	/* 25209801    2000     317-5040-COM   Naomi */
 ROM_END
 
 ROM_START(wldkicksu)
@@ -6933,7 +6955,7 @@ ROM_START(wldkicksu)
 	ROM_LOAD("wk1ma9.4d", 0x9000000, 0x1000000, CRC(29635a54) SHA1(a3109d0f8f271e2183316846df2a6a819f6a9b20))
 	ROM_LOAD("wk1ma10.4c", 0xa000000, 0x1000000, CRC(e96f312c) SHA1(0a92640277111aef5c6e9dab4218a8ae2196ce61))
 
-	// 25209801    2000     317-5040-COM   Naomi
+	/* 25209801    2000     317-5040-COM   Naomi */
 ROM_END
 
 ROM_START(toukon4)
@@ -6959,7 +6981,7 @@ ROM_START(toukon4)
 	ROM_LOAD("trf1ma14.6m", 0xe000000, 0x1000000, CRC(87cb31a0) SHA1(27aef9ac571a0b5e3a76e4ee22f5bc5d0ae962f2))
 	ROM_LOAD("trf1ma15.6l", 0xf000000, 0x1000000, CRC(42d318c5) SHA1(f9fe82ffbfc51fcb52333f94c55a7092e7124fb4))
 
-	// 25349801    2000     317-5040-COM   Naomi
+	/* 25349801    2000     317-5040-COM   Naomi */
 ROM_END
 
 ROM_START(ninjasltj)
@@ -6980,10 +7002,10 @@ ROM_START(ninjasltj)
 	ROM_LOAD("nja1ma9.4c", 0x9000000, 0x1000000, CRC(8abed815) SHA1(5e1b208d23a17ba743d0507d963be42e7828755f))
 	ROM_LOAD("nja1ma10.4b", 0xa000000, 0x1000000, CRC(f14d2073) SHA1(b4a8cd585794be149b616119df3f75c0fb30e2f0))
 
-	ROM_REGION(0x20000, REGION_USER7, 0) // H8/3334-based I/O board ROM, eventually should be separated out /* jyu_io */
+	ROM_REGION(0x20000, REGION_USER7, 0) /* H8/3334-based I/O board ROM, eventually should be separated out jyu_io */
 	ROM_LOAD("jyu1_prg0a.ic3", 0x000000, 0x020000, CRC(aec4dbc1) SHA1(bddd4f345baf7f594998a39c09da18b3834f0ac2))
 
-	// 25469801    2000     317-5068-COM   Naomi
+	/* 25469801    2000     317-5068-COM   Naomi */
 ROM_END
 
 ROM_START(ninjaslt)
@@ -7004,11 +7026,11 @@ ROM_START(ninjaslt)
 	ROM_LOAD("nja1ma9.4c", 0x9000000, 0x1000000, CRC(8abed815) SHA1(5e1b208d23a17ba743d0507d963be42e7828755f))
 	ROM_LOAD("nja1ma10.4b", 0xa000000, 0x1000000, CRC(f14d2073) SHA1(b4a8cd585794be149b616119df3f75c0fb30e2f0))
 
-	ROM_REGION(0x20000, REGION_USER7, 0) // H8/3334-based I/O board ROM, eventually should be separated out /* jyu_io */
-	ROM_LOAD("jyu2_dr0b.ic3", 0x000000, 0x020000, CRC(f3258f69) SHA1(5c8f8b61b36624c75093a501863943e01d8dd08f)) // JYU(SWP) PCB, same PCB as below, no coin input features, belong to (undumped) Namco System10 "AFC2" game.
+	ROM_REGION(0x20000, REGION_USER7, 0) /* H8/3334-based I/O board ROM, eventually should be separated out jyu_io */
+	ROM_LOAD("jyu2_dr0b.ic3", 0x000000, 0x020000, CRC(f3258f69) SHA1(5c8f8b61b36624c75093a501863943e01d8dd08f)) /* JYU(SWP) PCB, same PCB as below, no coin input features, belong to (undumped) Namco System10 "AFC2" game. */
 	ROM_LOAD("jyu1_prg0a.ic3", 0x000000, 0x020000, CRC(aec4dbc1) SHA1(bddd4f345baf7f594998a39c09da18b3834f0ac2))
 
-	// 25469801    2000     317-5068-COM   Naomi
+	/* 25469801    2000     317-5068-COM   Naomi */
 ROM_END
 
 ROM_START(ninjasltu)
@@ -7029,10 +7051,10 @@ ROM_START(ninjasltu)
 	ROM_LOAD("nja1ma9.4c", 0x9000000, 0x1000000, CRC(8abed815) SHA1(5e1b208d23a17ba743d0507d963be42e7828755f))
 	ROM_LOAD("nja1ma10.4b", 0xa000000, 0x1000000, CRC(f14d2073) SHA1(b4a8cd585794be149b616119df3f75c0fb30e2f0))
 
-	ROM_REGION(0x20000, REGION_USER7, 0) // H8/3334-based I/O board ROM, eventually should be separated out /* jyu_io */
+	ROM_REGION(0x20000, REGION_USER7, 0) /* H8/3334-based I/O board ROM, eventually should be separated out jyu_io */
 	ROM_LOAD("jyu1_prg0a.ic3", 0x000000, 0x020000, CRC(aec4dbc1) SHA1(bddd4f345baf7f594998a39c09da18b3834f0ac2))
 
-	// 25469801    2000     317-5068-COM   Naomi
+	/* 25469801    2000     317-5068-COM   Naomi */
 ROM_END
 
 ROM_START(ninjaslta)
@@ -7053,10 +7075,10 @@ ROM_START(ninjaslta)
 	ROM_LOAD("nja1ma9.4c", 0x9000000, 0x1000000, CRC(8abed815) SHA1(5e1b208d23a17ba743d0507d963be42e7828755f))
 	ROM_LOAD("nja1ma10.4b", 0xa000000, 0x1000000, CRC(f14d2073) SHA1(b4a8cd585794be149b616119df3f75c0fb30e2f0))
 
-	ROM_REGION(0x20000, REGION_USER7, 0) // H8/3334-based I/O board ROM, eventually should be separated out /* jyu_io */
+	ROM_REGION(0x20000, REGION_USER7, 0) /* H8/3334-based I/O board ROM, eventually should be separated out jyu_io */
 	ROM_LOAD("jyu1_prg0a.ic3", 0x000000, 0x020000, CRC(aec4dbc1) SHA1(bddd4f345baf7f594998a39c09da18b3834f0ac2))
 
-	// 25469801    2000     317-5068-COM   Naomi
+	/* 25469801    2000     317-5068-COM   Naomi */
 ROM_END
 
 ROM_START(wldkickspj)
@@ -7077,7 +7099,7 @@ ROM_START(wldkickspj)
 	ROM_LOAD("wk1ma9.4d", 0x9000000, 0x1000000, CRC(29635a54) SHA1(a3109d0f8f271e2183316846df2a6a819f6a9b20))
 	ROM_LOAD("wk1ma10.4c", 0xa000000, 0x1000000, CRC(e96f312c) SHA1(0a92640277111aef5c6e9dab4218a8ae2196ce61))
 
-	// 25209801    2000     317-5040-COM   Naomi
+	/* 25209801    2000     317-5040-COM   Naomi */
 ROM_END
 
 ROM_START(wldkickspw)
@@ -7098,7 +7120,7 @@ ROM_START(wldkickspw)
 	ROM_LOAD("wk1ma9.4d", 0x9000000, 0x1000000, CRC(29635a54) SHA1(a3109d0f8f271e2183316846df2a6a819f6a9b20))
 	ROM_LOAD("wk1ma10.4c", 0xa000000, 0x1000000, CRC(e96f312c) SHA1(0a92640277111aef5c6e9dab4218a8ae2196ce61))
 
-	// 25209801    2000     317-5040-COM   Naomi
+	/* 25209801    2000     317-5040-COM   Naomi */
 ROM_END
 
 ROM_START(gunsur2j)
@@ -7122,7 +7144,7 @@ ROM_START(gunsur2j)
 	ROM_LOAD("bhf1ma14.6m", 0xe000000, 0x1000000, CRC(d06c9bd7) SHA1(54668a2fd31059976890da92709c18f308634887))
 	ROM_LOAD("bhf1ma15.6l", 0xf000000, 0x1000000, CRC(db3c396b) SHA1(da0e125d627ce890906ca100081ab0685e11c0ef))
 
-	// 25709801    2001     317-5075-COM   Naomi
+	/* 25709801    2001     317-5075-COM   Naomi */
 ROM_END
 
 ROM_START(gunsur2)
@@ -7146,7 +7168,7 @@ ROM_START(gunsur2)
 	ROM_LOAD("bhf1ma14.6m", 0xe000000, 0x1000000, CRC(d06c9bd7) SHA1(54668a2fd31059976890da92709c18f308634887))
 	ROM_LOAD("bhf1ma15.6l", 0xf000000, 0x1000000, CRC(db3c396b) SHA1(da0e125d627ce890906ca100081ab0685e11c0ef))
 
-	// 25709801    2001     317-5075-COM   Naomi
+	/* 25709801    2001     317-5075-COM   Naomi */
 ROM_END
 
 ROM_START(mazanj)
@@ -7164,7 +7186,7 @@ ROM_START(mazanj)
 	ROM_LOAD("maz1ma7.4e", 0x7000000, 0x1000000, CRC(6103ad9c) SHA1(e4abbb5867cae6a9bf9067ab3a091ef7b18fa0cd))
 	ROM_LOAD("maz1ma8.4d", 0x8000000, 0x1000000, CRC(d46c9f40) SHA1(45eec7fa3d4261f12438e841254fa75d572331b3))
 
-	// 25869812    2002     317-0266-COM   Naomi
+	/* 25869812    2002     317-0266-COM   Naomi */
 ROM_END
 
 ROM_START(mazan)
@@ -7182,7 +7204,7 @@ ROM_START(mazan)
 	ROM_LOAD("maz1ma7.4e", 0x7000000, 0x1000000, CRC(6103ad9c) SHA1(e4abbb5867cae6a9bf9067ab3a091ef7b18fa0cd))
 	ROM_LOAD("maz1ma8.4d", 0x8000000, 0x1000000, CRC(d46c9f40) SHA1(45eec7fa3d4261f12438e841254fa75d572331b3))
 
-	// 25869812    2002     317-0266-COM   Naomi
+	/* 25869812    2002     317-0266-COM   Naomi */
 ROM_END
 
 ROM_START(mazanu)
@@ -7200,7 +7222,7 @@ ROM_START(mazanu)
 	ROM_LOAD("maz1ma7.4e", 0x7000000, 0x1000000, CRC(6103ad9c) SHA1(e4abbb5867cae6a9bf9067ab3a091ef7b18fa0cd))
 	ROM_LOAD("maz1ma8.4d", 0x8000000, 0x1000000, CRC(d46c9f40) SHA1(45eec7fa3d4261f12438e841254fa75d572331b3))
 
-	// 25869812    2002     317-0266-COM   Naomi
+	/* 25869812    2002     317-0266-COM   Naomi */
 ROM_END
 
 #define NAOMI_CART(name, board, cart_key, cart_id, io) static DRIVER_INIT(name) { naomi_cart.type = board; naomi_cart.key = cart_key; naomi_cart.id = cart_id; naomi_io = &io; }
@@ -7397,7 +7419,7 @@ GAMEB(1998, hotd2, hod2bios, hod2bios, naomi_gun, hotd2, hotd2, ROT0, "Sega", "T
 GAMEB(1998, hotd2o, hotd2, hod2bios, naomi_gun, hotd2, hotd2o, ROT0, "Sega", "The House of the Dead 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "hod2bios" needed */
 GAMEB(1998, hotd2e, hotd2, hod2bios, naomi_gun, hotd2, hotd2e, ROT0, "Sega", "The House of the Dead 2 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "hod2bios" needed */
 GAMEB(1998, hotd2p, hotd2, hod2bios, naomi_gun, hotd2, hotd2p, ROT0, "Sega", "The House of the Dead 2 (prototype)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "hod2bios" needed */
-GAMEB(1999, alpilot, airlbios, airlbios, naomi, alpilota, alpilot, ROT0, "Sega", "Airline Pilots (World, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // have "Sega Airlines" texts on airplanes, deluxe/multiboard setup uses specific BIOS "airlbios"
+GAMEB(1999, alpilot, airlbios, airlbios, naomi, alpilota, alpilot, ROT0, "Sega", "Airline Pilots (World, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* have "Sega Airlines" texts on airplanes, deluxe/multiboard setup uses specific BIOS "airlbios" */
 GAMEB(1999, f355, f355dlx, f355dlx, naomi, naomi, f355, ROT0, "Sega", "Ferrari F355 Challenge (deluxe, no link)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "f355dlx" needed */
 GAMEB(1999, f355p, f355, f355dlx, naomi, naomi, f355p, ROT0, "Sega", "Ferrari F355 Challenge (private show version)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS epr-21862p or epr-21864p needed */
 GAMEB(1999, f355twin, f355bios, f355bios, naomi, naomi, f355twin, ROT0, "Sega", "Ferrari F355 Challenge (twin/deluxe)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "f355bios" needed */
@@ -7407,13 +7429,13 @@ GAMEB(1998, dybbnao, naomi, naomi, naomi, dybbnao, dybbnao, ROT0, "Sega", "Dynam
 GAMEB(1999, crzytaxi, naomi, naomi, naomi, crzytaxi, crzytaxi, ROT0, "Sega", "Crazy Taxi", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, zombrvno, zombrvn, naomi, naomi, zombrvn, zombrvno, ROT0, "Sega", "Zombie Revenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, zombrvn, naomi, naomi, naomi, zombrvn, zombrvn, ROT0, "Sega", "Zombie Revenge (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1999, zombrvne, zombrvn, naomi, naomi, zombrvn, zombrvne, ROT0, "Sega", "Zombie Revenge (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not 100% sure if its really version for Export, also might have different 840-xxx ID
+GAMEB(1999, zombrvne, zombrvn, naomi, naomi, zombrvn, zombrvne, ROT0, "Sega", "Zombie Revenge (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not 100% sure if its really version for Export, also might have different 840-xxx ID */
 GAMEB(1999, ringouto, ringout, naomi, naomi, ringout, ringouto, ROT0, "Sega", "Ring Out 4x4", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, ringout, naomi, naomi, naomi, ringout, ringout, ROT0, "Sega", "Ring Out 4x4 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1999, alpilotj, naomi, naomi, naomi, alpilota, alpilotj, ROT0, "Sega", "Airline Pilots (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // have "Japan Airlines" (JAL) logos and texts on airplanes, deluxe/multiboard setup uses specific BIOS "airlbios"
+GAMEB(1999, alpilotj, naomi, naomi, naomi, alpilota, alpilotj, ROT0, "Sega", "Airline Pilots (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* have "Japan Airlines" (JAL) logos and texts on airplanes, deluxe/multiboard setup uses specific BIOS "airlbios" */
 GAMEB(1999, ggram2, naomi, naomi, naomi, naomi, ggram2, ROT0, "Sega", "Giant Gram: All Japan Pro Wrestling 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, tduno, naomi, naomi, naomi_gun, tduno, tduno, ROT0, "Sega", "Touch de Uno! / Unou Nouryoku Check Machine (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1999, vs2_2ko, vs2_2k, naomi, naomi, naomi, vs2_2ko, ROT0, "Sega", "Virtua Striker 2 Ver. 2000", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // revision is not known, might be Rev A or B instead of no Rev
+GAMEB(1999, vs2_2ko, vs2_2k, naomi, naomi, naomi, vs2_2ko, ROT0, "Sega", "Virtua Striker 2 Ver. 2000", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* revision is not known, might be Rev A or B instead of no Rev */
 GAMEB(1999, vs2_2k, naomi, naomi, naomi, naomi, vs2_2k, ROT0, "Sega", "Virtua Striker 2 Ver. 2000 (Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, toyfight, naomi, naomi, naomi, naomi, toyfight, ROT0, "Sega / Anchor Inc.", "Toy Fighter", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, smlg99, naomi, naomi, naomi, dybbnao, smlg99, ROT0, "Sega", "World Series 99 / Super Major League 99", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7439,13 +7461,13 @@ GAMEB(2000, totdo, totd, naomi, naomi, naomi_kb, totdo, ROT0, "Sega", "The Typin
 GAMEB(2000, totd, naomi, naomi, naomi, naomi_kb, totd, ROT0, "Sega", "The Typing of the Dead (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, smarinef, naomi, naomi, naomi, smarinef, smarinef, ROT0, "Sega", "Sega Marine Fishing", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, vonot, naomi, naomi, naomi, naomi, vonot, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.66 2000 Edition", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, qmegamis, naomi, naomi, naomi, naomi, qmegamis, ROT0, "Sega", "Quiz Aa! Megami-sama ~Tatakau Tsubasa to Tomoni~ (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // クイズ ああっ女神さまっ ～闘う翼とともに～
+GAMEB(2000, qmegamis, naomi, naomi, naomi, naomi, qmegamis, ROT0, "Sega", "Quiz Aa! Megami-sama ~Tatakau Tsubasa to Tomoni~ (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* クイズ ああっ女神さまっ ～闘う翼とともに～ */
 GAMEB(2000, shorsepb, shorsep, naomi, naomi, naomi, shorsepb, ROT0, "Sega", "Star Horse Progress (backup data)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, sstrkfgt, naomi, naomi, naomi, sstrkfgt, sstrkfgt, ROT0, "Sega", "Sega Strike Fighter (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, sstrkfgta, sstrkfgt, naomi, naomi, sstrkfgt, sstrkfgta, ROT0, "Sega", "Sega Strike Fighter (Rev A, no training mode)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, 18wheels, 18wheelr, naomi, naomi, 18wheelr, 18wheels, ROT0, "Sega", "18 Wheeler: American Pro Trucker (standard)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, 18wheelu, 18wheelr, naomi, naomi, 18wheelr, 18wheelu, ROT0, "Sega", "18 Wheeler: American Pro Trucker (upright)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, ntvmys, naomi, naomi, naomi_gun, tduno, ntvmys, ROT0, "Sega / NTV", "Nittere Shiki! Mirai Yosou Studio / NTV Future Forecast Studio (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // 日テレ式未来予想スタジオ
+GAMEB(2000, ntvmys, naomi, naomi, naomi_gun, tduno, ntvmys, ROT0, "Sega / NTV", "Nittere Shiki! Mirai Yosou Studio / NTV Future Forecast Studio (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* 日テレ式未来予想スタジオ */
 GAMEB(2000, gram2000, naomi, naomi, naomi, naomi, gram2000, ROT0, "Sega", "Giant Gram 2000", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, wwfroyal, naomi, naomi, naomi, naomi_4p, wwfroyal, ROT0, "Sega", "WWF Royal Rumble", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, slasho, naomi, naomi, naomi, naomi, slasho, ROT0, "Sega", "Slashout", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7477,8 +7499,8 @@ GAMEB(2002, shors2k2m, naomi, naomi, naomi, naomi, shors2k2m, ROT0, "Sega", "Sta
 GAMEB(2002, shors2k2s, naomi, naomi, naomi, naomi, shors2k2s, ROT0, "Sega", "Star Horse 2002 (sound and backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, shors2k2l, naomi, naomi, naomi, naomi, shors2k2l, ROT0, "Sega", "Star Horse 2002 (live)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, shors2k2, naomi, naomi, naomi, naomi, shors2k2, ROT0, "Sega", "Star Horse 2002 (sound, Export/Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, anpanman2, naomi, naomi, naomi, naomi, anpanman2, ROT0, "Sega", "Soreike! Anpanman Popcorn Koujou 2 (Rev C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // それいけ！アンパンマン ポップコーンこうじょう2
-GAMEB(2003, anpanman2a, anpanman2, naomi, naomi, naomi, anpanman2a, ROT0, "Sega", "Soreike! Anpanman Popcorn Koujou 2 (Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // それいけ！アンパンマン ポップコーンこうじょう2
+GAMEB(2003, anpanman2, naomi, naomi, naomi, naomi, anpanman2, ROT0, "Sega", "Soreike! Anpanman Popcorn Koujou 2 (Rev C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* それいけ！アンパンマン ポップコーンこうじょう2 */
+GAMEB(2003, anpanman2a, anpanman2, naomi, naomi, naomi, anpanman2a, ROT0, "Sega", "Soreike! Anpanman Popcorn Koujou 2 (Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* それいけ！アンパンマン ポップコーンこうじょう2 */
 GAMEB(2003, shorsepm, shorsep, naomi, naomi, naomi, shorsepm, ROT0, "Sega", "Star Horse Progress (main screens, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorseps, shorsep, naomi, naomi, naomi, shorseps, ROT0, "Sega", "Star Horse Progress (sound & backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorsepl, shorsep, naomi, naomi, naomi, shorsepl, ROT0, "Sega", "Star Horse Progress (live, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7487,18 +7509,18 @@ GAMEB(2003, oinori, naomi, naomi, naomi, naomi, oinori, ROT0, "Sega", "Oinori-da
 GAMEB(2003, shootpl, naomi, naomi, naomi, naomi_hopper, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, hopper, naomi, naomi, naomi, naomi, hopper, ROT0, "Sega", "SWP Hopper Board", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2004, shootplm, naomi, naomi, naomi, naomi_hopper, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Build: 23 Jan 2004
-GAMEB(2004, shootplmp, shootplm, naomi, naomi, naomi_hopper, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Build: 15 Dec 2003
+GAMEB(2004, shootplm, naomi, naomi, naomi, naomi_hopper, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Build: 23 Jan 2004 */
+GAMEB(2004, shootplmp, shootplm, naomi, naomi, naomi_hopper, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Build: 15 Dec 2003 */
 GAMEB(2004, kick4csh, naomi, naomi, naomi, naomi_hopper, kick4csh, ROT0, "Sega", "Kick '4' Cash (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2004, mushike, naomi, naomi, naomi, naomi, mushike, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.003-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not for Japan
-GAMEB(2004, mushikeo, mushike, naomi, naomi, naomi, mushikeo, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.002-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not for Japan
+GAMEB(2004, mushike, naomi, naomi, naomi, naomi, mushike, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.003-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan */
+GAMEB(2004, mushikeo, mushike, naomi, naomi, naomi, mushikeo, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.002-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan */
 GAMEB(2004, mushikep, mushike, naomi, naomi, naomi, mushikep, ROT0, "Sega", "Mushiking The King Of Beetle (MUSHIUSA '04 1ST, Prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, mushi2k4, naomi, naomi, naomi, naomi, mushi2k4, ROT0, "Sega", "Mushiking The King Of Beetles 2004 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, mushikk, mushike, naomi, naomi, naomi, mushikk, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.000-, Korea)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, mushikc, mushike, naomi, naomi, naomi, mushikc, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.000-, China)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2005, mushi2k5, naomi, naomi, naomi, naomi, mushi2k5, ROT0, "Sega", "Mushiking The King Of Beetles 2005 First (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2005, mushi2eo, mushik2e, naomi, naomi, naomi, mushi2eo, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions.
-GAMEB(2005, mushik2e, naomi, naomi, naomi, naomi, mushik2e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 2.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions.
+GAMEB(2005, mushi2eo, mushik2e, naomi, naomi, naomi, mushi2eo, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions. */
+GAMEB(2005, mushik2e, naomi, naomi, naomi, naomi, mushik2e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 2.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions. */
 GAMEB(2006, zunou, naomi, naomi, naomi_gun, naomi_touch, zunou, ROT0, "Sega", "Touch De Zunou (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2006, mushi2k61, naomi, naomi, naomi, naomi, mushi2k61, ROT0, "Sega", "Mushiking The King Of Beetles 2006 First (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2005, mushik2k, mushik2e, naomi, naomi, naomi, mushik2k, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.000-) (Korea)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7506,10 +7528,10 @@ GAMEB(2007, manicpnc, naomi, naomi, naomi_gun, naomi_touch, manicpnc, ROT0, "Seg
 GAMEB(2007, pokasuka, manicpnc, naomi, naomi_gun, naomi_touch, pokasuka, ROT0, "Sega", "Pokasuka Ghost! (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2006, mushi2k62, naomi, naomi, naomi, naomi, mushi2k62, ROT0, "Sega", "Mushiking The King Of Beetles 2006 Second (Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2007, asndynmt, naomi, naomi, naomi, naomi, asndynmt, ROT0, "Sega", "Asian Dynamite / Dynamite Deka EX", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2007, asndynmto, asndynmt, naomi, naomi, naomi, asndynmto, ROT0, "Sega", "Asian Dynamite / Dynamite Deka EX (older)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // no revision stickers, presumably older revision but might be release for Asian market
+GAMEB(2007, asndynmto, asndynmt, naomi, naomi, naomi, asndynmto, ROT0, "Sega", "Asian Dynamite / Dynamite Deka EX (older)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* no revision stickers, presumably older revision but might be release for Asian market */
 GAMEB(2007, rhytngk, naomi, naomi, naomi, naomi, rhytngk, ROT0, "Sega / Nintendo - J.P ROOM", "Rhythm Tengoku (Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2007, mushik4e, naomi, naomi, naomi, naomi, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions.
-GAMEB(2007, mushik4t, mushik4e, naomi, naomi, naomi, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions.
+GAMEB(2007, mushik4e, naomi, naomi, naomi, naomi, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
+GAMEB(2007, mushik4t, mushik4e, naomi, naomi, naomi, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2009, shorseprvl, shorsepr, naomi, naomi, naomi, shorseprvl, ROT0, "Sega", "Star Horse Progress Returns (main screen left)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2009, shorseprvr, shorsepr, naomi, naomi, naomi, shorseprvr, ROT0, "Sega", "Star Horse Progress Returns (main screen right)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2009, shorseprl, shorsepr, naomi, naomi, naomi, shorseprl, ROT0, "Sega", "Star Horse Progress Returns (live and voice)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7523,7 +7545,7 @@ GAMEB(1999, suchie3, naomi, naomi, naomi, suchie3, suchie3, ROT0, "Jaleco", "Ido
 GAMEB(1999, doa2a, doa2m, naomi, naomi, naomi, doa2a, ROT0, "Tecmo", "Dead or Alive 2 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, doa2, doa2m, naomi, naomi, naomi, doa2, ROT0, "Tecmo", "Dead or Alive 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, doa2m, naomi, naomi, naomi, naomi, doa2m, ROT0, "Tecmo", "Dead or Alive 2 Millennium", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1999, shangril, naomi, naomi, naomi, naomi_mp, shangril, ROT0, "Marvelous Ent.", "Dengen Tenshi Taisen Janshi Shangri-la", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // (Build 0728) version shown in service mode
+GAMEB(1999, shangril, naomi, naomi, naomi, naomi_mp, shangril, ROT0, "Marvelous Ent.", "Dengen Tenshi Taisen Janshi Shangri-la", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* (Build 0728) version shown in service mode */
 GAMEB(1999, spawn, naomi, naomi, naomi, naomi, spawn, ROT0, "Capcom", "Spawn: In the Demon's Hand (Rev B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, puyoda, naomi, naomi, naomi, naomi, puyoda, ROT0, "Compile", "Puyo Puyo Da! (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, mvsc2u, mvsc2, naomi, naomi, naomi, mvsc2u, ROT0, "Capcom / Marvel", "Marvel Vs. Capcom 2: New Age of Heroes (USA, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7540,7 +7562,7 @@ GAMEB(2000, pjustic, naomi, naomi, naomi, naomi, pjustic, ROT0, "Capcom", "Proje
 GAMEB(2000, pjustica, pjustic, naomi, naomi, naomi, pjustica, ROT0, "Capcom", "Project Justice / Moero! Justice Gakuen (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, deathcoxo, deathcox, naomi, naomi_gun, hotd2, deathcoxo, ROT0, "Ecole Software", "Death Crimson OX (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, deathcoxj, deathcox, naomi, naomi_gun, hotd2, deathcoxj, ROT0, "Ecole Software", "Death Crimson OX (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, deathcox, naomi, naomi, naomi_gun, hotd2, deathcox, ROT0, "Ecole Software", "Death Crimson OX (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // possible location test or limited release
+GAMEB(2000, deathcox, naomi, naomi, naomi_gun, hotd2, deathcox, ROT0, "Ecole Software", "Death Crimson OX (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* possible location test or limited release */
 GAMEB(2001, gundmct, naomi, naomi, naomi, naomi, gundmct, ROT0, "Banpresto / Capcom", "Mobile Suit Gundam: Federation Vs. Zeon", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, zerogu2, naomi, naomi, naomi, naomi, zerogu2, ROT0, "Psikyo", "Zero Gunner 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2007, sl2007, naomi, naomi, naomi, naomi, sl2007, ROT270, "Triangle Service", "Shooting Love 2007 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7559,8 +7581,8 @@ GAMEB(2000, ninjasltj, ninjaslt, naomi, naomi_gun, naomi_namco_gun, ninjasltj, R
 GAMEB(2000, ninjaslt, naomi, naomi, naomi_gun, naomi_namco_gun, ninjaslt, ROT0, "Namco", "Ninja Assault (World, NJA2 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, ninjasltu, ninjaslt, naomi, naomi_gun, naomi_namco_gun, ninjasltu, ROT0, "Namco", "Ninja Assault (US, NJA3 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, ninjaslta, ninjaslt, naomi, naomi_gun, naomi_namco_gun, ninjaslta, ROT0, "Namco", "Ninja Assault (Asia, NJA4 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, wldkickspj, wldkicks, naomi, naomi, naomi, wldkickspj, ROT0, "Namco", "World Kicks PCB (Japan, WKC1 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // "PCB" means upright version, uses analog button on control panel to kick the ball
-GAMEB(2000, wldkickspw, wldkicks, naomi, naomi, naomi, wldkickspw, ROT0, "Namco", "World Kicks PCB (World, WKC2 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // "PCB" means upright version, uses analog button on control panel to kick the ball
+GAMEB(2000, wldkickspj, wldkicks, naomi, naomi, naomi, wldkickspj, ROT0, "Namco", "World Kicks PCB (Japan, WKC1 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* "PCB" means upright version, uses analog button on control panel to kick the ball */
+GAMEB(2000, wldkickspw, wldkicks, naomi, naomi, naomi, wldkickspw, ROT0, "Namco", "World Kicks PCB (World, WKC2 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* "PCB" means upright version, uses analog button on control panel to kick the ball */
 GAMEB(2001, gunsur2j, gunsur2, naomi, naomi, naomi_gunsur2, gunsur2j, ROT0, "Capcom / Namco", "Gun Survivor 2 Biohazard Code: Veronica (Japan, BHF1 Ver.E)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, gunsur2, naomi, naomi, naomi, naomi_gunsur2, gunsur2, ROT0, "Capcom / Namco", "Gun Survivor 2 Biohazard Code: Veronica (World, BHF2 Ver.E)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, mazanj, mazan, naomi, naomi_gun, naomi_namco_gun, mazanj, ROT0, "Namco", "Mazan: Flash of the Blade (Japan, MAZ1 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

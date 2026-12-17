@@ -253,12 +253,11 @@ DRIVER_INIT(narc)
 	init_generic(8, SOUND_NARC, 0xcdff, 0xce29);
 }
 
-/*
+/**
  * Y-unit init (CVSD)
  *
  * music: 6809 driving YM2151, DAC, and CVSD
  */
-
 DRIVER_INIT(trog)
 {
 	/* protection */
@@ -325,12 +324,11 @@ DRIVER_INIT(strkforc)
 	init_generic(4, SOUND_CVSD_SMALL, 0x9f7d, 0x9fa7);
 }
 
-/*
+/**
  * Y-unit init (ADPCM)
  *
  * music: 6809 driving YM2151, DAC, and OKIM6295
  */
-
 DRIVER_INIT(mkyunit)
 {
 	/* protection */

@@ -1137,9 +1137,9 @@ WRITE8_HANDLER(snes_w_io)
 		break;
 	case CGADD : /* Initial address for colour RAM writing */
 		/*
-			 * CGRAM is 16-bit, but when reading/writing we treat it as
-			 *   * 8-bit, so we need to double the address
-			 */
+		 * * CGRAM is 16-bit, but when reading/writing we treat it as
+		 * *   * 8-bit, so we need to double the address
+		 */
 		cgram_address = data << 1;
 		break;
 	case CGDATA : /* Data for colour RAM */
@@ -1184,9 +1184,9 @@ WRITE8_HANDLER(snes_w_io)
 	case COLDATA : /* Fixed colour data for fixed colour addition/subtraction */
 	{
 		/*
-				 * Store it in the extra space we made in the CGRAM
-				 * It doesn't really go there, but it's as good a place as any.
-				 */
+		 * * Store it in the extra space we made in the CGRAM
+		 * * It doesn't really go there, but it's as good a place as any.
+		 */
 		UINT8 r, g, b, fade;
 
 		/* Get existing value. */
@@ -1291,9 +1291,9 @@ WRITE8_HANDLER(snes_w_io)
 		return;
 	case MEMSEL : /* Access cycle designation in memory (2) area */
 		/*
-			 * FIXME: Need to adjust the speed only during access of banks 0x80+
-			 * Currently we are just increasing it no matter what
-			 */
+		 * * FIXME: Need to adjust the speed only during access of banks 0x80+
+		 * * Currently we are just increasing it no matter what
+		 */
 #ifdef SNES_DBG_REG_W
 		if ((data & 0x1) != (snes_ram[MEMSEL] & 0x1))
 			printf("CPU speed: %f Mhz\n", (data & 0x1) ? 3.58 : 2.68);

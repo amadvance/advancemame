@@ -358,9 +358,9 @@ static void z80pio_update_strobe(int which, int ch, int state)
 
 	switch (pio->mode[ch]) {
 	/*
-		 * output mode: a positive edge is used by peripheral to acknowledge
-		 *  the receipt of data
-		 */
+	 * * output mode: a positive edge is used by peripheral to acknowledge
+	 * *  the receipt of data
+	 */
 	case PIO_MODE0 :
 	{
 		/* ensure valid */
@@ -393,9 +393,9 @@ static void z80pio_update_strobe(int which, int ch, int state)
 	break;
 
 	/*
-		 * input mode: strobe is used by peripheral to load data from the peripheral
-		 *  into port a input register, data loaded into pio when signal is active
-		 */
+	 * * input mode: strobe is used by peripheral to load data from the peripheral
+	 * *  into port a input register, data loaded into pio when signal is active
+	 */
 
 	default :
 		break;

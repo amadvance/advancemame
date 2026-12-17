@@ -157,10 +157,10 @@ static UINT8 applefdc_read_reg(int lines)
 			result = 0xFF;
 		} else {
 			/*
-				 * Right now, this function assumes latch mode; which is always used for
-				 * 3.5 inch drives.  Eventually we should check to see if latch mode is
-				 * off
-				 */
+			 * * Right now, this function assumes latch mode; which is always used for
+			 * * 3.5 inch drives.  Eventually we should check to see if latch mode is
+			 * * off
+			 */
 			if (LOG_IWM) {
 				if ((iwm_mode & IWM_MODE_LATCHMODE) == 0)
 					logerror("applefdc_read_reg(): latch mode off not implemented\n");
@@ -177,9 +177,9 @@ static UINT8 applefdc_read_reg(int lines)
 
 	case IWM_Q7 :
 		/*
-			 * Classic Apple II: Read status register
-			 * IWM: Read handshake register
-			 */
+		 * * Classic Apple II: Read status register
+		 * * IWM: Read handshake register
+		 */
 		if (iwm_intf.type == APPLEFDC_APPLE2)
 			result = applefdc_statusreg_r();
 		else
@@ -197,10 +197,10 @@ static void applefdc_write_reg(UINT8 data)
 			iwm_modereg_w(data);
 		} else if (!iwm_enable2()) {
 			/*
-				 * Right now, this function assumes latch mode; which is always used for
-				 * 3.5 inch drives.  Eventually we should check to see if latch mode is
-				 * off
-				 */
+			 * * Right now, this function assumes latch mode; which is always used for
+			 * * 3.5 inch drives.  Eventually we should check to see if latch mode is
+			 * * off
+			 */
 			if (LOG_IWM) {
 				if ((iwm_mode & IWM_MODE_LATCHMODE) == 0)
 					logerror("applefdc_write_reg(): latch mode off not implemented\n");

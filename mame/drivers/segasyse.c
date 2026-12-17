@@ -229,7 +229,7 @@ static ADDRESS_MAP_START(segae_writeport, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xf7, 0xf7) AM_WRITE(segae_port_f7_w) /* Banking Control */
 ADDRESS_MAP_END
 
-/*
+/**
  * Read / Write Handlers
  * the ports 0xf8, 0xf9, 0xfa appear to be in some way control related, their
  * behavior is not fully understood, however for HangOnJr it appears that we
@@ -240,7 +240,6 @@ ADDRESS_MAP_END
  * seems to general do the job but it could probably do with looking at a bit
  * more
  */
-
 static WRITE8_HANDLER(segae_mem_8000_w)
 {
 	/* write the data the non-selected VRAM bank of the opposite number VDP chip stored in segae_8000bank */
@@ -419,11 +418,11 @@ static WRITE8_HANDLER(segae_ridleofp_port_fa_w)
  */
 
 /*
-	 * The Coinage is similar to Sega System 1 and C2, but
-	 * it seems that Free Play is not used in all games
-	 * (in fact, the only playable game that use it is
-	 * Riddle of Pythagoras)
-	 */
+ * * The Coinage is similar to Sega System 1 and C2, but
+ * * it seems that Free Play is not used in all games
+ * * (in fact, the only playable game that use it is
+ * * Riddle of Pythagoras)
+ */
 
 #define SEGA_COIN_A \
 	PORT_DIPNAME(0x0f, 0x0f, DEF_STR(Coin_A)) \
@@ -931,7 +930,7 @@ INPUT_PORTS_START(megrescu) /* Used By Megumi Rescue */
 	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
-/*
+/**
  * Interrupt Function
  * Lines 0 - 191 | Dislay
  * Lines 0 - 261 | Non-Display / VBlank Period
@@ -940,7 +939,6 @@ INPUT_PORTS_END
  *
  * Interrupt enable bits etc are a bit uncertain
  */
-
 INTERRUPT_GEN(segae_interrupt)
 {
 	int sline;

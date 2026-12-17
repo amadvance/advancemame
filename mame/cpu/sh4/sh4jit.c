@@ -84,10 +84,12 @@ struct jit_block {
 #define JIT_CACHE_NAME "sh4"
 #define JIT_CACHE_PC_SHIFT 1
 #define JIT_CACHE_XOR_SHIFT 17
-/* An evicted block keeps its code: the blocks that jump straight into it
-   stay valid, as the SH-4 discards a block only for a new one. New code
-   comes with the instruction cache invalidation, after which no block
-   reaches the old code. The memory is never released. */
+/*
+ * An evicted block keeps its code: the blocks that jump straight into it
+ * stay valid, as the SH-4 discards a block only for a new one. New code
+ * comes with the instruction cache invalidation, after which no block
+ * reaches the old code. The memory is never released.
+ */
 #define JIT_CACHE_FREE_CODE(code)
 #define JIT_CACHE_CHAIN 1
 #include "../jitcache.h"
@@ -96,8 +98,10 @@ typedef void (SLJIT_FUNC* jit_func)(void);
 
 static struct jit_cache jit_blocks;
 static struct jit_block* jit_recent[JIT_RECENT_SIZE];
-/* The targets not compiled yet of the last compiled block, to recompile it
-   once the next compile is one of them. */
+/*
+ * The targets not compiled yet of the last compiled block, to recompile it
+ * once the next compile is one of them.
+ */
 static struct jit_block* jit_pending;
 static UINT32 jit_pending_pc;
 static UINT32 jit_wanted[JIT_MAX_BLOCK + 2], jit_pending_wanted[JIT_MAX_BLOCK + 2];
@@ -155,7 +159,9 @@ static void sh4_jit_exit(void)
 	jit_sq_ram = 0;
 }
 
-/* Control transfers terminate a block, with their delay slot when supported. */
+/**
+ * Control transfers terminate a block, with their delay slot when supported.
+ */
 static int jit_ends_block(UINT16 op)
 {
 	switch (op >> 12) {
@@ -223,13 +229,17 @@ static int jit_is_alu(UINT16 op)
 	return 0;
 }
 
-/* The interpreter takes one more cycle for MUL.L. */
+/**
+ * The interpreter takes one more cycle for MUL.L.
+ */
 static int jit_alu_cycles(UINT16 op)
 {
 	return (op >> 12) == 0 && (op & 15) == 7 ? 2 : 1;
 }
 
-/* A delay slot runs with PC at the branch target in the interpreter, which MOVA reads. */
+/**
+ * A delay slot runs with PC at the branch target in the interpreter, which MOVA reads.
+ */
 static int jit_is_slot_alu(UINT16 op)
 {
 	return jit_is_alu(op) && (op & 0xff00) != 0xc700;
@@ -245,8 +255,10 @@ static sljit_u32 SLJIT_FUNC sh4_jit_step(sljit_u32 op, sljit_u32 pc)
 	return sh4.sh4_icount <= 0 || sh4.pc != pc + 2 || sh4.delay || jit_flush_pending;
 }
 
-/* Run a delay slot as the interpreter does after its branch: PC stays at the
-   branch target. An interrupt taken after the slot moves PC and stops the block. */
+/**
+ * Run a delay slot as the interpreter does after its branch: PC stays at the
+ * branch target. An interrupt taken after the slot moves PC and stops the block.
+ */
 static sljit_u32 SLJIT_FUNC sh4_jit_slot_step(sljit_u32 op, sljit_u32 pc)
 {
 	UINT32 target = sh4.pc;
@@ -284,7 +296,9 @@ static void jit_emit_return(struct sljit_compiler* C)
 	sljit_emit_return_void(C);
 }
 
-/* All blocks and the shared lookup have this frame: a chained jump enters after it. */
+/**
+ * All blocks and the shared lookup have this frame: a chained jump enters after it.
+ */
 static void jit_emit_enter(struct sljit_compiler* C)
 {
 	sljit_emit_enter(C, 0, SLJIT_ARGS0V(), 3 | SLJIT_ENTER_FLOAT(1), 3, 0);
@@ -299,19 +313,23 @@ static void jit_build_chain(void)
 	sljit_free_compiler(C);
 }
 
-/* Jump into the block compiled at the new PC, with the cycles still in
-   JICOUNT, when some are left; otherwise return. The block ends here.
-   Use it only with no delay slot pending. An interrupt cannot be waiting:
-   native code does not change the SR mask, and the helper stops the block
-   when an instruction it runs raises one. */
+/**
+ * Jump into the block compiled at the new PC, with the cycles still in
+ * JICOUNT, when some are left; otherwise return. The block ends here.
+ * Use it only with no delay slot pending. An interrupt cannot be waiting:
+ * native code does not change the SR mask, and the helper stops the block
+ * when an instruction it runs raises one.
+ */
 static void jit_emit_chain(struct sljit_compiler* C, sljit_s32 src, sljit_sw srcw)
 {
 	jit_cache_emit_chain_jump(&jit_blocks, C, src, srcw);
 }
 
-/* Leave for the fixed target, with the CPU state already stored: straight
-   into its block when it is compiled and cycles are left, as the lookup
-   checks, otherwise through the lookup. */
+/**
+ * Leave for the fixed target, with the CPU state already stored: straight
+ * into its block when it is compiled and cycles are left, as the lookup
+ * checks, otherwise through the lookup.
+ */
 static void jit_emit_exit(struct sljit_compiler* C, UINT32 target)
 {
 	struct jit_block* to = jit_cache_find(&jit_blocks, target);
@@ -324,10 +342,12 @@ static void jit_emit_exit(struct sljit_compiler* C, UINT32 target)
 	jit_emit_chain(C, SLJIT_IMM, (sljit_s32)target);
 }
 
-/* A block charges the cycles of a sequence before running it. The step gives
-   back 'charged', the cycles of this instruction and of the ones after it in
-   the sequence, and takes 'rest' again, for those after it, when it goes on.
-   C memory handlers can inspect or shorten the CPU timeslice. */
+/**
+ * A block charges the cycles of a sequence before running it. The step gives
+ * back 'charged', the cycles of this instruction and of the ones after it in
+ * the sequence, and takes 'rest' again, for those after it, when it goes on.
+ * C memory handlers can inspect or shorten the CPU timeslice.
+ */
 static struct sljit_jump* jit_emit_step(struct sljit_compiler* C, UINT16 op, UINT32 addr, sljit_sw func,
 	int charged, int rest)
 {
@@ -402,8 +422,10 @@ struct jit_ram_move {
 	struct sljit_label* access; /* where the store queue path joins the RAM access */
 };
 
-/* A single range check after the mask: the reserved P4 addresses that alias
-   the RAM through it, 0xec000000 and up, access the RAM too. */
+/**
+ * A single range check after the mask: the reserved P4 addresses that alias
+ * the RAM through it, 0xec000000 and up, access the RAM too.
+ */
 static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move* move,
 	struct sljit_jump** fallback)
 {
@@ -455,10 +477,12 @@ static unsigned jit_emit_ram_move(struct sljit_compiler* C, struct jit_ram_move*
 	return count;
 }
 
-/* Out of the RAM path, as a store out of the fast RAM jumps here with the
-   address in R0. The store queues are RAM in the internal map: a store there
-   writes them directly, as the vertex lists sent to the tile accelerator do.
-   Their offset is from the fast RAM base, for the same access. */
+/**
+ * Out of the RAM path, as a store out of the fast RAM jumps here with the
+ * address in R0. The store queues are RAM in the internal map: a store there
+ * writes them directly, as the vertex lists sent to the tile accelerator do.
+ * Their offset is from the fast RAM base, for the same access.
+ */
 static unsigned jit_emit_queue_move(struct sljit_compiler* C, const struct jit_ram_move* move,
 	struct sljit_jump** fallback)
 {
@@ -478,9 +502,11 @@ static unsigned jit_emit_queue_move(struct sljit_compiler* C, const struct jit_r
 	return count;
 }
 
-/* With slot set, the move is the delay slot at addr of the branch just emitted,
-   and it completes the branch. 'rest' is the cycles charged for the
-   instructions after it. */
+/**
+ * With slot set, the move is the delay slot at addr of the branch just emitted,
+ * and it completes the branch. 'rest' is the cycles charged for the
+ * instructions after it.
+ */
 static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int size, int slot,
 	int rest, struct sljit_jump** stopped)
 {
@@ -590,7 +616,9 @@ enum {
 	JIT_FPU_MOVE /* FMOV FRm,FRn: native with PR = 0, a register pair with SZ = 1 */
 };
 
-/* FPU operations without memory access, as the interpreter runs them in single precision. */
+/**
+ * FPU operations without memory access, as the interpreter runs them in single precision.
+ */
 static int jit_fpu_kind(UINT16 op)
 {
 	if ((op & 0xf0ff) == 0x405a || (op & 0xf0ff) == 0x005a)
@@ -756,7 +784,9 @@ static UINT32 jit_branch_target(UINT16 op, UINT32 addr)
 	return addr + 4 + disp * 2;
 }
 
-/* The cycles of the branch taken, with the delay slot when it runs in the block */
+/**
+ * The cycles of the branch taken, with the delay slot when it runs in the block
+ */
 static int jit_branch_cycles(UINT16 op, int slot)
 {
 	int cycles = !jit_branch_delayed(op) ? 3 : (op & 0xf0ff) == 0x402b ? 1 : 2;
@@ -766,7 +796,9 @@ static int jit_branch_cycles(UINT16 op, int slot)
 	return cycles;
 }
 
-/* T of a compare fused with its branch, known on each path of the branch */
+/**
+ * T of a compare fused with its branch, known on each path of the branch
+ */
 static void jit_emit_t(struct sljit_compiler* C, int set)
 {
 	if (set)
@@ -775,15 +807,17 @@ static void jit_emit_t(struct sljit_compiler* C, int set)
 		sljit_emit_op2(C, SLJIT_AND32, JSRREG, JSRREG, SLJIT_IMM, ~T);
 }
 
-/* A direct branch to one of the first 'count' instructions of the block,
-   which start at 'start', stays in it through '*inner', for the caller to
-   link to a start of a sequence, which checks the cycles left. A conditional
-   branch with 'not_taken' continues in the block there, otherwise it chains
-   to the next instruction. The block charged the cycles of a conditional
-   branch not taken, or of the whole branch. With 'fused' set, the
-   conditional branch follows a compare that left T in that condition of the
-   flags: it jumps on them, and the caller sets T where the branch is not
-   taken. */
+/**
+ * A direct branch to one of the first 'count' instructions of the block,
+ * which start at 'start', stays in it through '*inner', for the caller to
+ * link to a start of a sequence, which checks the cycles left. A conditional
+ * branch with 'not_taken' continues in the block there, otherwise it chains
+ * to the next instruction. The block charged the cycles of a conditional
+ * branch not taken, or of the whole branch. With 'fused' set, the
+ * conditional branch follows a compare that left T in that condition of the
+ * flags: it jumps on them, and the caller sets T where the branch is not
+ * taken.
+ */
 static void jit_emit_branch(struct sljit_compiler* C, UINT16 op, UINT32 addr, int slot,
 	UINT32 start, unsigned count, struct sljit_jump** inner, struct sljit_jump** not_taken, sljit_s32 fused)
 {
@@ -885,7 +919,9 @@ static int jit_match_division(UINT16 setup, const UINT8* source)
 	return low != high && low != divisor && high != divisor && jit_division_pairs(source);
 }
 
-/* The cycles that the block charges for an instruction before the last, 0 when the interpreter runs it */
+/**
+ * The cycles that the block charges for an instruction before the last, 0 when the interpreter runs it
+ */
 static int jit_cycles(UINT16 op, UINT32 addr)
 {
 	if ((op >> 12) == 8 && jit_ends_block(op))
@@ -934,8 +970,10 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		if ((op == 0x0019 || (op & 0xf00f) == 0x2007) &&
 			(sh4.jit_flags & SH4_JIT_NATIVE_DIVISION) && available - len >= JIT_DIV_WORDS &&
 			jit_match_division(op, source + len * sizeof(op))) {
-			/* Dispatch the division at its own PC, even when it follows
-			   other instructions in the same straight-line sequence. */
+			/*
+			 * Dispatch the division at its own PC, even when it follows
+			 * other instructions in the same straight-line sequence.
+			 */
 			if (len)
 				break;
 			block->idle = JIT_DIVISION;
@@ -965,8 +1003,10 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		block->idle = JIT_IDLE_BRA;
 		return;
 	}
-	/* MOV.L literal,R3; MOV.B @R3,R1; MOV #19,R0; MOV.B @(R0,R15),R2;
-	   CMP/HS R2,R1; BF to the second test. */
+	/*
+	 * MOV.L literal,R3; MOV.B @R3,R1; MOV #19,R0; MOV.B @(R0,R15),R2;
+	 * CMP/HS R2,R1; BF to the second test.
+	 */
 	if (len >= 5 && ops[0] == 0xd309
 		&& ops[1] == 0x6130 && ops[2] == 0xe013
 		&& ops[3] == 0x02fc && ops[4] == 0x3122 && ops[5] == 0x8b0f)
@@ -979,10 +1019,12 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	if ((len + branch < 2 && slot < 0) || (!native_count && !branch))
 		return;
 
-	/* The cycles are charged once for each sequence without other entry:
-	   at the block entry, after a conditional branch not taken, and at a
-	   branch target in the block. A sequence runs whole once it starts,
-	   leaving the overshoot to the next timeslice. */
+	/*
+	 * The cycles are charged once for each sequence without other entry:
+	 * at the block entry, after a conditional branch not taken, and at a
+	 * branch target in the block. A sequence runs whole once it starts,
+	 * leaving the overshoot to the next timeslice.
+	 */
 	for (i = 0; i < len + branch; i++) {
 		UINT16 op = ops[i];
 		UINT32 addr = pc + i * 2;
@@ -1081,8 +1123,10 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 	sljit_free_compiler(C);
 }
 
-/* The operands come from the instructions in RAM: had they changed, the
-   instruction cache invalidation would have flushed the block. */
+/**
+ * The operands come from the instructions in RAM: had they changed, the
+ * instruction cache invalidation would have flushed the block.
+ */
 static int jit_native_division(const UINT8* source)
 {
 	UINT16 op[3];
@@ -1098,8 +1142,10 @@ static int jit_native_division(const UINT8* source)
 	upper = sh4.r[high];
 	sign = op[0] == 0x0019 ? 0 : upper & 0x80000000U;
 
-	/* Keep the original division steps at a timeslice boundary, for
-	   exceptional operands, and when DIV0S would set M. */
+	/*
+	 * Keep the original division steps at a timeslice boundary, for
+	 * exceptional operands, and when DIV0S would set M.
+	 */
 	if (sh4.sh4_icount < JIT_DIV_WORDS || !divisor || divisor > 0x7fffffffU)
 		return 0;
 	if (sign)
@@ -1107,9 +1153,11 @@ static int jit_native_division(const UINT8* source)
 	if (upper >= divisor)
 		return 0;
 
-	/* Normalize the non-restoring remainder into [0, divisor). DIV1
-	   keeps it biased by -divisor when the last quotient bit is zero.
-	   The first ROTCL inserts the initial T, left in bit 31 after 32 steps. */
+	/*
+	 * Normalize the non-restoring remainder into [0, divisor). DIV1
+	 * keeps it biased by -divisor when the last quotient bit is zero.
+	 * The first ROTCL inserts the initial T, left in bit 31 after 32 steps.
+	 */
 	dividend = ((UINT64)upper << 32) | sh4.r[low];
 	quotient = dividend / divisor;
 	remainder = (UINT32)dividend - quotient * divisor;
@@ -1133,8 +1181,10 @@ static int jit_skip_poll(const struct jit_block* block, const UINT8* source, uns
 	UINT32 stack = sh4.r[15];
 	const UINT8* value_ram, * limit_ram, * flag_ram;
 
-	/* The first block was matched when compiled. Check the two other ranges
-	   before skipping the instructions reached by the taken branches. */
+	/*
+	 * The first block was matched when compiled. Check the two other ranges
+	 * before skipping the instructions reached by the taken branches.
+	 */
 	if (!cycles || available < BACK_OFFSET + sizeof(back)
 		|| memcmp(source + TEST_OFFSET, test, sizeof(test))
 		|| memcmp(source + BACK_OFFSET, back, sizeof(back)))
@@ -1153,9 +1203,11 @@ static int jit_skip_poll(const struct jit_block* block, const UINT8* source, uns
 	if (value >= limit || !flag)
 		return 0;
 
-	/* The RAM operands are stable while this CPU runs within the current
-	   timeslice. Run the final cycles normally to preserve the instruction
-	   state at the scheduler boundary. */
+	/*
+	 * The RAM operands are stable while this CPU runs within the current
+	 * timeslice. Run the final cycles normally to preserve the instruction
+	 * state at the scheduler boundary.
+	 */
 	sh4.r[0] = 19;
 	sh4.r[1] = value;
 	sh4.r[2] = limit;
@@ -1177,8 +1229,10 @@ static const UINT8* jit_retry_ram(UINT32 address, unsigned size)
 	return NULL;
 }
 
-/* Restrict the probe to register operations and RAM. Only stack writes
-   are allowed, so a small snapshot covers every possible memory change. */
+/**
+ * Restrict the probe to register operations and RAM. Only stack writes
+ * are allowed, so a small snapshot covers every possible memory change.
+ */
 static int jit_retry_safe(UINT16 op, UINT32 pc, const UINT8* stack)
 {
 	unsigned group = op >> 12, n = (op >> 8) & 15, m = (op >> 4) & 15;
@@ -1256,8 +1310,10 @@ static int jit_skip_retry(UINT32 entry)
 				return progressed;
 		} while (sh4.delay || sh4.pc != entry);
 
-		/* A full turn reached the same CPU and RAM state. No outside
-		   event can change a RAM operand before this timeslice ends. */
+		/*
+		 * A full turn reached the same CPU and RAM state. No outside
+		 * event can change a RAM operand before this timeslice ends.
+		 */
 		if (sh4.sh4_icount > 0 && !memcmp(regs, &sh4, sizeof(regs))
 			&& !memcmp(saved_stack, stack, sizeof(saved_stack))) {
 			int cycles = before - sh4.sh4_icount;
@@ -1268,7 +1324,9 @@ static int jit_skip_retry(UINT32 entry)
 	return progressed;
 }
 
-/* Compile at a PC in the fast RAM. */
+/**
+ * Compile at a PC in the fast RAM.
+ */
 static void jit_compile_at(struct jit_block* block, UINT32 pc)
 {
 	UINT32 offset = (pc & AM & ~sh4.fastram_mirror) - sh4.fastram_start;
@@ -1277,9 +1335,11 @@ static void jit_compile_at(struct jit_block* block, UINT32 pc)
 	sh4_jit_compile(block, pc, sh4.fastram + offset, (sh4.fastram_end - sh4.fastram_start - offset + 1) / sizeof(UINT16));
 }
 
-/* Compile a reserved slot. When the last compiled block wanted to leave for
-   this PC, recompile it to link this block. Its old code stays for the
-   blocks that already jump into it. */
+/**
+ * Compile a reserved slot. When the last compiled block wanted to leave for
+ * this PC, recompile it to link this block. Its old code stays for the
+ * blocks that already jump into it.
+ */
 static void jit_compile(struct jit_block* block, UINT32 pc)
 {
 	struct jit_block* pending = 0;
@@ -1335,8 +1395,10 @@ static inline int sh4_jit_run(void)
 		if (block->idle == JIT_DIVISION)
 			return (sh4.jit_flags & SH4_JIT_NATIVE_DIVISION) && jit_native_division(source);
 		if (block->idle == JIT_IDLE_BRA) {
-			/* BRA to itself plus NOP costs three cycles. Preserve the final
-			   slot and cycle overshoot when the scheduler cuts a loop in half. */
+			/*
+			 * BRA to itself plus NOP costs three cycles. Preserve the final
+			 * slot and cycle overshoot when the scheduler cuts a loop in half.
+			 */
 			int phase = sh4.sh4_icount % 3;
 			sh4.ea = pc;
 			sh4.ppc = phase ? pc : pc + 2;
@@ -1344,8 +1406,10 @@ static inline int sh4_jit_run(void)
 			sh4.sh4_icount = phase == 1 ? -1 : 0;
 			return 1;
 		}
-		/* Poll and retry signatures are enabled by the driver. Compile them
-		   normally so the same cached block can run with skipping disabled. */
+		/*
+		 * Poll and retry signatures are enabled by the driver. Compile them
+		 * normally so the same cached block can run with skipping disabled.
+		 */
 		if (sh4.jit_flags & SH4_JIT_SKIP_ATOMISWAVE_POLL_LOOPS) {
 			if (block->idle == JIT_IDLE_POLL) {
 				if (jit_skip_poll(block, source, span - offset + 1))
@@ -1361,10 +1425,12 @@ static inline int sh4_jit_run(void)
 	return 1;
 }
 
-/* The software invalidates the instruction cache after it writes new code,
-   as the NAOMI and Atomiswave BIOS do before they jump to the loaded game.
-   The write comes from a store of the running block, so the flush waits:
-   the step helper that ran it stops the block. */
+/**
+ * The software invalidates the instruction cache after it writes new code,
+ * as the NAOMI and Atomiswave BIOS do before they jump to the loaded game.
+ * The write comes from a store of the running block, so the flush waits:
+ * the step helper that ran it stops the block.
+ */
 static void sh4_jit_invalidate_all(void)
 {
 	jit_flush_pending = 1;

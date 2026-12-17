@@ -7,8 +7,10 @@
 void maple_start(int (*input)(unsigned port, unsigned field), void (*irq)(void));
 void maple_reset(void);
 void maple_hw_trigger(void);
-/* With aim set, the ports 2 and 3 have light guns. It latches the position of
-   the gun on the video hardware and returns the seconds needed to do it. */
+/*
+ * With aim set, the ports 2 and 3 have light guns. It latches the position of
+ * the gun on the video hardware and returns the seconds needed to do it.
+ */
 void maple_set_lightguns(double (*aim)(unsigned port));
 
 /* connects two mice, or trackballs, to the maple ports 2 and 3, */

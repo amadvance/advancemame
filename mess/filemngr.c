@@ -445,10 +445,10 @@ static int fileselect(int selected, const char* default_selection)
 			case FILESELECT_DIRECTORY :
 			case FILESELECT_DEVICE :
 				/*
-					 * arrow pointing to right -
-					 * indicating more available if
-					 * selected, or editable
-					 */
+				 * * arrow pointing to right -
+				 * * indicating more available if
+				 * * selected, or editable
+				 */
 				arrowize = 2;
 				break;
 			}

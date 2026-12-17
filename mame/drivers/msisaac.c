@@ -118,10 +118,10 @@ static READ8_HANDLER(msisaac_mcu_r)
 	/* Start-up check */
 	case 0x5f :  return mcu_val + 0x6b;
 	/*
-		 * These interferes with RAM operations(setting them to non-zero you  *
-		 *  will have unexpected results,such as infinite lives or score not  *
-		 *  incremented properly).
-		 */
+	 * * These interferes with RAM operations(setting them to non-zero you  *
+	 * *  will have unexpected results,such as infinite lives or score not  *
+	 * *  incremented properly).
+	 */
 	case 0x40 :
 	case 0x41 :
 	case 0x42 :
@@ -132,32 +132,32 @@ static READ8_HANDLER(msisaac_mcu_r)
 	case 0x02 :
 	{
 		/*
-			 * direction:
-			 * 0-left
-			 * 1-leftup
-			 * 2-up
-			 * 3-rigtup
-			 * 4-right
-			 * 5-rightdwn
-			 * 6-down
-			 * 7-leftdwn
-			 */
+		 * * direction:
+		 * * 0-left
+		 * * 1-leftup
+		 * * 2-up
+		 * * 3-rigtup
+		 * * 4-right
+		 * * 5-rightdwn
+		 * * 6-down
+		 * * 7-leftdwn
+		 */
 
 		UINT8 val = (readinputport(4) >> 2) & 0x0f;
 		/*
-			 * bit0 = left
-			 * bit1 = right
-			 * bit2 = down
-			 * bit3 = up
-			 */
+		 * * bit0 = left
+		 * * bit1 = right
+		 * * bit2 = down
+		 * * bit3 = up
+		 */
 		/*
-			 * direction is encoded as:
-			 *                 4
-			 *               3   5
-			 *              2     6
-			 *               1   7
-			 *                 0
-			 */
+		 * * direction is encoded as:
+		 * *                 4
+		 * *               3   5
+		 * *              2     6
+		 * *               1   7
+		 * *                 0
+		 */
 		/* 0000   0001   0010   0011      0100   0101   0110   0111     1000   1001   1010   1011   1100   1101   1110   1111 */
 		/* nochange left  right nochange   down downlft dwnrght down     up     upleft uprgt  up    nochnge left   right  nochange */
 

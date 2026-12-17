@@ -680,11 +680,11 @@ WRITE8_HANDLER(hotchase_sound_control_w)
 	case 0x4 :
 	case 0x5 :
 		/*
-			 * change volume
-			 *  offset 00000xxx----- channel select (0:channel 0, 1:channel 1)
-			 *  ++------ chip select ( 0:chip 1, 1:chip2, 2:chip3)
-			 *  data&0x0f left volume  (data>>4)&0x0f right volume
-			 */
+		 * * change volume
+		 * *  offset 00000xxx----- channel select (0:channel 0, 1:channel 1)
+		 * *  ++------ chip select ( 0:chip 1, 1:chip2, 2:chip3)
+		 * *  data&0x0f left volume  (data>>4)&0x0f right volume
+		 */
 		K007232_set_volume(offset >> 1, offset & 1, (data & 0x0f) * 0x08, (data >> 4) * 0x08);
 		break;
 
@@ -695,9 +695,9 @@ WRITE8_HANDLER(hotchase_sound_control_w)
 		int bank0_b = (data >> 3) & 1;
 		int bank1_b = (data >> 4) & 1;
 		/*
-			 * bit 6: chip 2 - ch0 ?
-			 * bit 7: chip 2 - ch1 ?
-			 */
+		 * * bit 6: chip 2 - ch0 ?
+		 * * bit 7: chip 2 - ch1 ?
+		 */
 
 		K007232_set_bank(0, bank0_a, bank0_b);
 		K007232_set_bank(1, bank1_a, bank1_b);

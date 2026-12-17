@@ -33,8 +33,10 @@ void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsi
 void pvr_reset(void);
 void pvr_set_maple_trigger(void (*trigger)(void));
 
-/* Latch the light gun position, in framebuffer pixels, when the beam reaches
-   it. Return the seconds needed. */
+/*
+ * Latch the light gun position, in framebuffer pixels, when the beam reaches
+ * it. Return the seconds needed.
+ */
 double pvr_aim_lightgun(int x, int y);
 void pvr_dma_trigger(int pending);
 void pvr_texture_write(offs_t offset, UINT64 data, UINT64 mem_mask, int mode);

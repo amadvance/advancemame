@@ -318,10 +318,10 @@ static WRITE16_HANDLER(outrun_custom_io_w)
 	case 0x20 / 2 :
 		if (ACCESSING_LSB) {
 			/*
-				 * Output port:
-				 *  D7: /MUTE
-				 *  D6-D0: unknown
-				 */
+			 * * Output port:
+			 * *  D7: /MUTE
+			 * *  D6-D0: unknown
+			 */
 			sound_global_enable(data & 0x80);
 		}
 		return;
@@ -367,19 +367,19 @@ static WRITE16_HANDLER(shangon_custom_io_w)
 	switch (offset) {
 	case 0x0000 / 2 :
 		/*
-			 * Output port:
-			 *  D7-D6: (ADC1-0)
-			 *  D5: Screen display
-			 */
+		 * * Output port:
+		 * *  D7-D6: (ADC1-0)
+		 * *  D5: Screen display
+		 */
 		adc_select = (data >> 6) & 3;
 		segaic16_set_display_enable((data >> 5) & 1);
 		return;
 
 	case 0x0020 / 2 :
 		/*
-			 * Output port:
-			 *  D0: Sound section reset (1= normal operation, 0= reset)
-			 */
+		 * * Output port:
+		 * *  D0: Sound section reset (1= normal operation, 0= reset)
+		 */
 		cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 1) ? CLEAR_LINE : ASSERT_LINE);
 		return;
 

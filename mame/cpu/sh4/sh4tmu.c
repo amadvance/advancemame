@@ -1,16 +1,17 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/* SH3/4 Timer Unit */
+/*
+ * SH3/4 Timer Unit
+ */
 
 /* Included by sh4.c. */
 
 static const int tcnt_div[8] = { 4, 16, 64, 256, 1024, 1, 1, 1 };
 
-/*-------------------------------------------------
-    sh4_scale_up_mame_time - multiply a attotime by
-    a (constant+1) where 0 <= constant < 2^32
--------------------------------------------------*/
-
+/**
+ * sh4_scale_up_mame_time - multiply a attotime by
+ * a (constant+1) where 0 <= constant < 2^32
+ */
 static UINT32 compute_ticks_timer(mame_timer* timer, int hertz, int divisor)
 {
 	double ret;
@@ -86,21 +87,21 @@ static void sh4_timer_callback(int param)
 	case 0 :
 		if (sh4.SH4_TCR0 & 0x20) {
 			sh4_exception_request(SH4_INTC_TUNI0);
-			//  logerror("SH4_INTC_TUNI0 requested\n");
+			/* logerror("SH4_INTC_TUNI0 requested\n"); */
 		}
 		break;
 
 	case 1 :
 		if (sh4.SH4_TCR1 & 0x20) {
 			sh4_exception_request(SH4_INTC_TUNI1);
-			//  logerror("SH4_INTC_TUNI1 requested\n");
+			/* logerror("SH4_INTC_TUNI1 requested\n"); */
 		}
 		break;
 
 	case 2 :
 		if (sh4.SH4_TCR2 & 0x20) {
 			sh4_exception_request(SH4_INTC_TUNI2);
-			//  logerror("SH4_INTC_TUNI2 requested\n");
+			/* logerror("SH4_INTC_TUNI2 requested\n"); */
 		}
 		break;
 

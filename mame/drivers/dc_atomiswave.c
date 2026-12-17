@@ -198,7 +198,7 @@ static UINT32* aw_ram_pointer(UINT32 address)
 	return (UINT32*)dc_mainram + (address & 0xffffff) / 4;
 }
 
-/*
+/**
  * Set the exact calibration, computed from the targets of the game. We cannot
  * set it in the backup RAM, as it is protected by a CRC.
  */
@@ -240,7 +240,9 @@ static int aw_gun2_used;
 
 static int aw_mouse_last[2][2];
 
-/* movement of the trackballs from the previous request */
+/**
+ * Movement of the trackballs from the previous request
+ */
 static void aw_mouse_move(unsigned port, int* x, int* y)
 {
 	static const char* const tags[2][2] = {
@@ -511,7 +513,7 @@ INPUT_PORTS_START(atomiswave4)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("EXID_IN")
-	// return 0x0x for p3/p4 connectors to work properly
+	/* return 0x0x for p3/p4 connectors to work properly */
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("P3.0")
@@ -527,7 +529,7 @@ INPUT_PORTS_START(atomiswave4)
 	PORT_START_TAG("P3.1")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN) // IPT_SERVICE3 )
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN) /* IPT_SERVICE3 ) */
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(3)
@@ -547,7 +549,7 @@ INPUT_PORTS_START(atomiswave4)
 	PORT_START_TAG("P4.1")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN) //IPT_SERVICE4 )
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN) /* IPT_SERVICE4 ) */
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(4)
@@ -774,54 +776,64 @@ ROM_START(xtrmhnt2)
 	ROM_LOAD("610-0752.u14", 0x6000000, 0x1000000, CRC(ce83bcc7) SHA1(e2d324a5a7eacbec7b0df9a4b9e276521bb9ab80))
 	ROM_LOAD("610-0752.u16", 0x7000000, 0x1000000, CRC(8ac71c76) SHA1(080e41e633bf082fc536781541c6031d1ac81939))
 
-	ROM_REGION(0x1400000, REGION_USER3, 0) // network board
+	ROM_REGION(0x1400000, REGION_USER3, 0) /* network board */
 	ROM_LOAD("fpr-24330a.ic2", 0x000000, 0x400000, CRC(8d89877e) SHA1(6caafc49114eb0358e217bc2d1a3ab58a93c8d19))
 	ROM_LOAD("flash128.ic4s", 0x400000, 0x1000000, CRC(866ed675) SHA1(2c4c06935b7ab1876e640cede51713b841833567))
 ROM_END
 
-// Sammy AM3AHC-01 type board
-// Build:Jan 24 2005 14:12:29
+/*
+ * Sammy AM3AHC-01 type board
+ * Build:Jan 24 2005 14:12:29
+ */
 ROM_START(anmlbskt)
 	AW_BIOS
 
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("vm2001f01.u3", 0x0000000, 0x800000, CRC(4fb33380) SHA1(9070990515544e6e9a1d24b1e0597cdea926a4c9))
-	// U1 Populated, Empty
+	/* U1 Populated, Empty */
 	ROM_LOAD("vm2001f01.u4", 0x1000000, 0x800000, CRC(7cb2e7c3) SHA1(8b4e46cf19fbc1d613af75c52faebefb2776280b))
 	ROM_LOAD("vm2001f01.u2", 0x1800000, 0x800000, CRC(386070a1) SHA1(bf46980ea822b4cfe67c622f0104bf793031f4ad))
-	ROM_LOAD("vm2001f01.u15", 0x2000000, 0x800000, CRC(2bb1be28) SHA1(fda7967d6c0341a608c52087ae3d461554760435)) // data doesn't belong to this game, possibly a left-over from another game
-	// U17 Populated, Empty
-	// U14 Populated, Empty
-	// U16 Populated, Empty
+	ROM_LOAD("vm2001f01.u15", 0x2000000, 0x800000, CRC(2bb1be28) SHA1(fda7967d6c0341a608c52087ae3d461554760435)) /* data doesn't belong to this game, possibly a left-over from another game */
+	/*
+	 * U17 Populated, Empty
+	 * U14 Populated, Empty
+	 * U16 Populated, Empty
+	 */
 
 ROM_END
 
-// no case, Sega 171-8355A type board, stickers: VM20-6101-1 V20T0069
-// Build:Jan 19 2005 13:09:07
+/*
+ * no case, Sega 171-8355A type board, stickers: VM20-6101-1 V20T0069
+ * Build:Jan 19 2005 13:09:07
+ */
 ROM_START(anmlbskta)
 	AW_BIOS
 
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("u3", 0x0000000, 0x1000000, CRC(cd082af3) SHA1(d0bcce79fc9bdce04ebfe57fe8b5f7c59ef5fdf3))
-	ROM_LOAD("u1", 0x1000000, 0x1000000, CRC(4a2a01d3) SHA1(20d98b137efec539451c0573b2928c3a92be5743)) // identical to parent set U4+U2
-	ROM_LOAD("u4", 0x2000000, 0x1000000, CRC(646e9773) SHA1(dd081a9a42edca956f96124545772d4687ca2113)) // data not belongs to this game, more looks like random trash
-	ROM_LOAD("u2", 0x3000000, 0x1000000, CRC(b9162d97) SHA1(7f561617fa0538da554ad6f6c4d6a20e739491dc)) // data not belongs to this game, more looks like random trash
-	// U14-U17 not populated
+	ROM_LOAD("u1", 0x1000000, 0x1000000, CRC(4a2a01d3) SHA1(20d98b137efec539451c0573b2928c3a92be5743)) /* identical to parent set U4+U2 */
+	ROM_LOAD("u4", 0x2000000, 0x1000000, CRC(646e9773) SHA1(dd081a9a42edca956f96124545772d4687ca2113)) /* data not belongs to this game, more looks like random trash */
+	ROM_LOAD("u2", 0x3000000, 0x1000000, CRC(b9162d97) SHA1(7f561617fa0538da554ad6f6c4d6a20e739491dc)) /* data not belongs to this game, more looks like random trash */
+	/* U14-U17 not populated */
 
 ROM_END
 
-// game have 2 sets of graphics switched via "LOCATION" setting: SC (Shopping Center) kids oriented, and NORMAL
-// since this version SC by default, possible it is special SC ver and there also was earlier regular game version
-// no case, Sega 171-8355A type board, stickers: VM20-6101-1 V20T0004
+/*
+ * game have 2 sets of graphics switched via "LOCATION" setting: SC (Shopping Center) kids oriented, and NORMAL
+ * since this version SC by default, possible it is special SC ver and there also was earlier regular game version
+ * no case, Sega 171-8355A type board, stickers: VM20-6101-1 V20T0004
+ */
 ROM_START(blokpong)
 	AW_BIOS
 
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("u3", 0x0000000, 0x1000000, CRC(debaf8bd) SHA1(8f007e48828697ff7371998f04b2fdd84329fa22))
 	ROM_LOAD("u1", 0x1000000, 0x1000000, CRC(ca097a3f) SHA1(280fc0c9c36fc988b2ab57c229bbec760d09d5eb))
-	ROM_LOAD("u4", 0x2000000, 0x1000000, CRC(d235dd29) SHA1(bdd2318a7975fd985b4731700e290a4d0d9cde74)) // 1st half is game data, 2nd half is garbage
-	//ROM_LOAD( "u2",  0x3000000, 0x1000000, CRC(b9162d97) SHA1(7f561617fa0538da554ad6f6c4d6a20e739491dc) ) // garbage data not used by this game, match anmlbskta U2
-	// U14-U17 not populated
+	ROM_LOAD("u4", 0x2000000, 0x1000000, CRC(d235dd29) SHA1(bdd2318a7975fd985b4731700e290a4d0d9cde74)) /* 1st half is game data, 2nd half is garbage */
+	/*
+	 * ROM_LOAD( "u2",  0x3000000, 0x1000000, CRC(b9162d97) SHA1(7f561617fa0538da554ad6f6c4d6a20e739491dc) ) // garbage data not used by this game, match anmlbskta U2
+	 *  U14-U17 not populated
+	 */
 
 ROM_END
 
@@ -853,7 +865,7 @@ ROM_START(demofist)
 
 ROM_END
 
-// (C)Dimps Wed Mar 10 19:08:51 2004 TANAKA (build 0028)
+/* (C)Dimps Wed Mar 10 19:08:51 2004 TANAKA (build 0028) */
 ROM_START(rumblef)
 	AW_BIOS
 
@@ -869,7 +881,7 @@ ROM_START(rumblef)
 
 ROM_END
 
-// Prototype, (C)Dimps Fri Feb 20 11:00:43 2004 TANAKA (build 0028)
+/* Prototype, (C)Dimps Fri Feb 20 11:00:43 2004 TANAKA (build 0028) */
 ROM_START(rumblefp)
 	AW_BIOS
 
@@ -889,11 +901,11 @@ ROM_START(rumblefp)
 	ROM_LOAD("ic24", 0x06000000, 0x00800000, CRC(262d97b9) SHA1(1ae41ebea41035d21e174a03532dbaff9fe1ece2))
 	ROM_LOAD("ic25", 0x06800000, 0x00800000, CRC(e45cf169) SHA1(3b080d6306262db36c6857e11b8ec506fa20f0f5))
 	ROM_LOAD("ic26", 0x07000000, 0x00800000, CRC(6421720d) SHA1(6eaeb93d462542c3cf3e815d5fb309c337a8673b))
-	// IC27 populated, empty
+	/* IC27 populated, empty */
 
 ROM_END
 
-// Build:Jun 25 2005 17:00:38
+/* Build:Jun 25 2005 17:00:38 */
 ROM_START(ngbc)
 	AW_BIOS
 
@@ -909,8 +921,10 @@ ROM_START(ngbc)
 
 ROM_END
 
-// same as above EN-dump, but CustomerID not FF-filled
-// Build:Jun 25 2005 17:00:38
+/*
+ * same as above EN-dump, but CustomerID not FF-filled
+ * Build:Jun 25 2005 17:00:38
+ */
 ROM_START(ngbcj)
 	AW_BIOS
 
@@ -926,7 +940,7 @@ ROM_START(ngbcj)
 
 ROM_END
 
-// Build:Jul 09 2004 15:05:53
+/* Build:Jul 09 2004 15:05:53 */
 ROM_START(kofnw)
 	AW_BIOS
 
@@ -941,7 +955,7 @@ ROM_START(kofnw)
 
 ROM_END
 
-// Build:Sep 10 2004 12:05:34
+/* Build:Sep 10 2004 12:05:34 */
 ROM_START(kofnwj)
 	AW_BIOS
 
@@ -978,7 +992,7 @@ ROM_START(ggisuka)
 
 	ROM_REGION(0x9000000, REGION_USER2, ROMREGION_ERASE)
 	ROM_LOAD("ax1201p01.ic18", 0x0000000, 0x0800000, CRC(0a78d52c) SHA1(e9006dc43cd11d5ba49a092a1dff31dc10700c28))
-	ROM_LOAD("ax1201m01.ic10", 0x0800000, 0x1000000, CRC(df96ce30) SHA1(25a9f743b1c2b11896d0c7a2dc1c198fc977aaca)) // 2x mirrored 8MB data, TODO: check if IC10 mask ROM not 16MB but 8MB
+	ROM_LOAD("ax1201m01.ic10", 0x0800000, 0x1000000, CRC(df96ce30) SHA1(25a9f743b1c2b11896d0c7a2dc1c198fc977aaca)) /* 2x mirrored 8MB data, TODO: check if IC10 mask ROM not 16MB but 8MB */
 	ROM_LOAD("ax1202m01.ic11", 0x1000000, 0x1000000, CRC(dfc6fd67) SHA1(f9d35b18a03d22f70feda42d314b0f9dd54eea55))
 	ROM_LOAD("ax1203m01.ic12", 0x2000000, 0x1000000, CRC(bf623df9) SHA1(8b9a8e8100ff6d2ce9a982ab8eb1d542f1c7af03))
 	ROM_LOAD("ax1204m01.ic13", 0x3000000, 0x1000000, CRC(c80c3930) SHA1(5c39fde36e2ebbfe72967d7d0202eb454a8d3bbe))
@@ -988,27 +1002,29 @@ ROM_START(ggisuka)
 	ROM_LOAD("ax1208m01.ic17", 0x7000000, 0x1000000, CRC(38bda476) SHA1(0234a6f5fbaf5e958b3ba0db311dff157f80addc))
 
 /*
-  Sammy AM3AHT/AWMPSYSTEM
-    4-cabinet splitter device, likely was used in GG Isuka, and maybe in 2-player AW-NET games too.
-
-  Case contains 3x PCB stack:
-    AM3AHT-01:
-      Renesas 12363VTE33 H8S/2363 MCU
-      ROM
-      HM62V8512CLFP-5 512K x8bit SRAM
-      33MHz OSC
-      LEDs 4x
-      DIPSW 4x
-    AM3AHW-01: 1-to-4 Video-splitter
-      DSUB connectors 4x
-    AM3AHU-01:
-      Card reader connectors 4x
-*/
+ * Sammy AM3AHT/AWMPSYSTEM
+ *   4-cabinet splitter device, likely was used in GG Isuka, and maybe in 2-player AW-NET games too.
+ *
+ * Case contains 3x PCB stack:
+ *   AM3AHT-01:
+ *     Renesas 12363VTE33 H8S/2363 MCU
+ *     ROM
+ *     HM62V8512CLFP-5 512K x8bit SRAM
+ *     33MHz OSC
+ *     LEDs 4x
+ *     DIPSW 4x
+ *   AM3AHW-01: 1-to-4 Video-splitter
+ *     DSUB connectors 4x
+ *   AM3AHU-01:
+ *     Card reader connectors 4x
+ */
 	ROM_REGION(0x80000, REGION_USER3, 0)
-	// AM3AHT AWMPSYSTEM
-	// WA0101E03
-	// U1 SUM:A17C Sammy
-	ROM_LOAD("am3aht.u1", 0, 0x80000, CRC(c4a21dbf) SHA1(3200fdf209f8a6c8c9acdb60a2bc1d70af28fc5b)) // H8S/2363 code
+	/*
+	 * AM3AHT AWMPSYSTEM
+	 * WA0101E03
+	 * U1 SUM:A17C Sammy
+	 */
+	ROM_LOAD("am3aht.u1", 0, 0x80000, CRC(c4a21dbf) SHA1(3200fdf209f8a6c8c9acdb60a2bc1d70af28fc5b)) /* H8S/2363 code */
 ROM_END
 
 ROM_START(maxspeed)
@@ -1029,7 +1045,7 @@ ROM_START(vfurlong)
 
 	ROM_REGION(0x9000000, REGION_USER2, ROMREGION_ERASE)
 	ROM_LOAD("ax2001p01.ic18", 0x0000000, 0x0800000, CRC(17ea9aa9) SHA1(c68500e9b3407a9d4b20f2678718ce475f179f7d))
-	ROM_LOAD("ax2001p01_alt.ic18", 0x0000000, 0x0800000, CRC(845399dd) SHA1(21565b13292cead2b532861d2998e381df2672d5)) // same as above except for Customer ID, included for reference
+	ROM_LOAD("ax2001p01_alt.ic18", 0x0000000, 0x0800000, CRC(845399dd) SHA1(21565b13292cead2b532861d2998e381df2672d5)) /* same as above except for Customer ID, included for reference */
 	ROM_LOAD("ax2001m01.ic11", 0x1000000, 0x1000000, CRC(64460b24) SHA1(044857d6593897d303622e005a63ca7b3acd7453))
 	ROM_LOAD("ax2002m01.ic12", 0x2000000, 0x1000000, CRC(d4da357f) SHA1(c462cddec9a369a1a5595676de76499d56683ea9))
 	ROM_LOAD("ax2003m01.ic13", 0x3000000, 0x1000000, CRC(aa1e1246) SHA1(788cc9c070f82aeff1704361e3c72116fd5c4c9d))
@@ -1069,8 +1085,10 @@ ROM_START(ftspeed)
 
 ROM_END
 
-// contents of cartridges labeled as JP and EN is the same
-// Build:Aug 07 2005 18:11:25
+/*
+ * contents of cartridges labeled as JP and EN is the same
+ * Build:Aug 07 2005 18:11:25
+ */
 ROM_START(kofxi)
 	AW_BIOS
 
@@ -1101,8 +1119,10 @@ ROM_START(dirtypig)
 
 ROM_END
 
-// Ver 2005/12/16
-// Build:Jan 13 2006 00:49:12
+/*
+ * Ver 2005/12/16
+ * Build:Jan 13 2006 00:49:12
+ */
 ROM_START(mslug6)
 	AW_BIOS
 
@@ -1115,7 +1135,7 @@ ROM_START(mslug6)
 
 ROM_END
 
-// Build:Aug 05 2005 16:43:48
+/* Build:Aug 05 2005 16:43:48 */
 ROM_START(samsptk)
 	AW_BIOS
 
@@ -1146,7 +1166,7 @@ ROM_START(ggx15)
 
 ROM_END
 
-// (C)Dimps Fri Mar 4 19:27:57 2005 NONAME (build 2319)
+/* (C)Dimps Fri Mar 4 19:27:57 2005 NONAME (build 2319) */
 ROM_START(rumblef2)
 	AW_BIOS
 
@@ -1160,8 +1180,10 @@ ROM_START(rumblef2)
 
 ROM_END
 
-// Prototype ROM board
-// (C)Dimps Tue Jan 11 14:32:45 2005 NONAME (build 0001)
+/*
+ * Prototype ROM board
+ * (C)Dimps Tue Jan 11 14:32:45 2005 NONAME (build 0001)
+ */
 ROM_START(rumblf2p)
 	AW_BIOS
 
@@ -1181,7 +1203,7 @@ ROM_START(rumblf2p)
 	ROM_LOAD("ic24", 0x06000000, 0x00800000, CRC(858d2775) SHA1(34ca97f348a810c6f950840ef2390334011c6034))
 	ROM_LOAD("ic25", 0x06800000, 0x00800000, CRC(975d35fb) SHA1(a4cf97a05cbeb830090426915067b3dd15224939))
 	ROM_LOAD("ic26", 0x07000000, 0x00800000, CRC(ff9a2c4c) SHA1(81ac8fb41d7af605da0dcd92104cef0f045777bf))
-	// IC27 populated, empty
+	/* IC27 populated, empty */
 
 ROM_END
 
@@ -1200,7 +1222,7 @@ ROM_START(claychal)
 
 ROM_END
 
-// Build:Feb 08 2009 22:35:34
+/* Build:Feb 08 2009 22:35:34 */
 ROM_START(basschalo)
 	AW_BIOS
 
@@ -1216,8 +1238,10 @@ ROM_START(basschalo)
 
 ROM_END
 
-// Version A
-// Build:Jul 15 2009 16:27:40
+/*
+ * Version A
+ * Build:Jul 15 2009 16:27:40
+ */
 ROM_START(basschal)
 	AW_BIOS
 
@@ -1233,60 +1257,68 @@ ROM_START(basschal)
 
 ROM_END
 
-// no case, Sega 171-8355A type board, stickers: VM20-6101-1 V20T0031
+/* no case, Sega 171-8355A type board, stickers: VM20-6101-1 V20T0031 */
 ROM_START(waidrive)
 	AW_BIOS
 
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("u3", 0x0000000, 0x1000000, CRC(7acfb499) SHA1(002a0a84dd7f55e1630e1ec2530d0760b0c12b4e))
 	ROM_LOAD("u1", 0x1000000, 0x1000000, CRC(b3c1c3bb) SHA1(bda9b1e214a733cb1716ab130ecd986709ac136e))
-	//ROM_LOAD( "u4",  0x2000000, 0x1000000, CRC(646e9773) SHA1(dd081a9a42edca956f96124545772d4687ca2113) ) // garbage data not used by this game, match anmlbskta U4
-	//ROM_LOAD( "u2",  0x3000000, 0x1000000, CRC(b9162d97) SHA1(7f561617fa0538da554ad6f6c4d6a20e739491dc) ) // garbage data not used by this game, match anmlbskta U2
-	// U14-U17 not populated
+	/*
+	 * ROM_LOAD( "u4",  0x2000000, 0x1000000, CRC(646e9773) SHA1(dd081a9a42edca956f96124545772d4687ca2113) ) // garbage data not used by this game, match anmlbskta U4
+	 * ROM_LOAD( "u2",  0x3000000, 0x1000000, CRC(b9162d97) SHA1(7f561617fa0538da554ad6f6c4d6a20e739491dc) ) // garbage data not used by this game, match anmlbskta U2
+	 *  U14-U17 not populated
+	 */
 
 ROM_END
 
-// Sammy AM3AHC-01 type board
-// Miracle Stadium dump: AM3AHC-01 / WA01-7009-0, eight 29DL64DF-70PFTN flash devices
+/*
+ * Sammy AM3AHC-01 type board
+ * Miracle Stadium dump: AM3AHC-01 / WA01-7009-0, eight 29DL64DF-70PFTN flash devices
+ */
 ROM_START(mirstad)
 	AW_BIOS
 
 	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("u3", 0x0000000, 0x0800000, CRC(c42d3ad7) SHA1(11b6801400cc9b64db4f5098c70f98051dadea08))
-	// U1 populated, empty
+	/* U1 populated, empty */
 	ROM_LOAD("u4", 0x1000000, 0x0800000, CRC(a158e741) SHA1(3f052f5ae5e3454fddd44e380caa747837806173))
 	ROM_LOAD("u2", 0x1800000, 0x0800000, CRC(861dd84e) SHA1(c8cdef4f8edb48b4ad5792d3fb838a6ccbef6833))
 	ROM_LOAD("u15", 0x2000000, 0x0800000, CRC(c8305ab3) SHA1(96a9651bf71b65c7c2d8ba9af3ba239ad8466dfb))
-	// U17 populated, empty
-	// U14 populated, empty
-	// U16 populated, empty
+	/*
+	 * U17 populated, empty
+	 * U14 populated, empty
+	 * U16 populated, empty
+	 */
 
 ROM_END
 
-// Prototype ROM board
-// Build:May 23 2003 14:40:15
+/*
+ * Prototype ROM board
+ * Build:May 23 2003 14:40:15
+ */
 ROM_START(sushibar)
 	AW_BIOS
 
 	ROM_REGION(0x8000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("ic12", 0x00000000, 0x00800000, CRC(06a2ed58) SHA1(a807fa8c1c83cb8b18595c210479d5f1dd6be4ca))
-	// IC 13 populated, empty
+	/* IC 13 populated, empty */
 	ROM_LOAD("ic14", 0x01000000, 0x00800000, CRC(4860f944) SHA1(55c75630c33cba35512a1349650f28fd56757f9f))
 	ROM_LOAD("ic15", 0x01800000, 0x00800000, CRC(7113506c) SHA1(0548d67b3a1c0b8f17fcafd4fe5c1e6b0e91b6e7))
 	ROM_LOAD("ic16", 0x02000000, 0x00800000, CRC(77e8e39e) SHA1(1286010cdba5c3c0ad5cbe19718fd0f8e5f579db))
 	ROM_LOAD("ic17", 0x02800000, 0x00800000, CRC(0eba54ea) SHA1(51842ec326a5ba65bd280e652e7d9b395a2586c6))
 	ROM_LOAD("ic18", 0x03000000, 0x00800000, CRC(b9957c76) SHA1(6d72c7ac8e1e0cbed7eb01b66f71bedf46a833e1))
-	// IC19 - IC27 populated, empty
+	/* IC19 - IC27 populated, empty */
 
 ROM_END
 
-// Prototype ROM board
+/* Prototype ROM board */
 ROM_START(prem11)
 	AW_BIOS
 
 	ROM_REGION(0x8000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_LOAD("ic12", 0x00000000, 0x00800000, CRC(537f7c61) SHA1(2af2717eb13cddace0aaf0e47f50d31348a33b8f))
-	// IC13 populated, empty
+	/* IC13 populated, empty */
 	ROM_LOAD("ic14", 0x01000000, 0x00800000, CRC(40c3df38) SHA1(f1ae7673f146b6a3f3d1480863a4ef276ea4465f))
 	ROM_LOAD("ic15", 0x01800000, 0x00800000, CRC(789cfc1d) SHA1(d15570efe6fe57cb6d0adc5982e47cfe8f69203e))
 	ROM_LOAD("ic16", 0x02000000, 0x00800000, CRC(c72f0497) SHA1(34a8f83a8d5f369ac1b03e090bb740497ee95ba4))
@@ -1295,50 +1327,52 @@ ROM_START(prem11)
 	ROM_LOAD("ic19", 0x03800000, 0x00800000, CRC(24a59e7d) SHA1(41bc8df3dd67d87dde0d1989c931e0dc338b0b5e))
 	ROM_LOAD("ic20", 0x04000000, 0x00800000, CRC(3baae0e0) SHA1(32c9559b16d45d497fbb06e89cf2ce67741323b3))
 	ROM_LOAD("ic21", 0x04800000, 0x00800000, CRC(824b16fe) SHA1(e0353e20d12d91d669a211d8a29f22a63bff9dd8))
-	//ROM_LOAD( "ic22", 0x05000000, 0x00800000, CRC(b04384ff) SHA1(ab9b830260489a33949144e80fe4fcf679b891c9) ) // garbage unused data
-	// IC23 populated, empty
-	// IC24 populated, empty
-	// IC25 populated, empty
-	// IC26 populated, empty
-	// IC27 populated, empty
+	/*
+	 * ROM_LOAD( "ic22", 0x05000000, 0x00800000, CRC(b04384ff) SHA1(ab9b830260489a33949144e80fe4fcf679b891c9) ) // garbage unused data
+	 *  IC23 populated, empty
+	 *  IC24 populated, empty
+	 *  IC25 populated, empty
+	 *  IC26 populated, empty
+	 *  IC27 populated, empty
+	 */
 
 ROM_END
 
 BIOSB(2001, awbios, 0, awbios, atomiswave, atomiswave, awbios, ROT0, "Sammy", "Atomiswave BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAMEB(2003, ggx15, awbios, awbios, atomiswave, atomiswave_b4, ggx15, ROT0, "Arc System Works / Sammy", "Guilty Gear X ver. 1.5", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // none
-GAMEB(2003, sprtshot, awbios, awbios, atomiswave_gun, atomiswave_gun, sprtshot, ROT0, "Sammy USA", "Sports Shooting USA", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // May 02 2003 09:40:31
-GAMEB(2003, prem11, awbios, awbios, atomiswave, atomiswave, prem11, ROT0, "Sammy / Dimps", "Premier Eleven (prototype)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // May 15 2003
-GAMEB(2003, sushibar, awbios, awbios, atomiswave, atomiswave, sushibar, ROT0, "Sammy", "Sushi Bar / Toretore! Sushi", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // May 23 2003 14:40:15
-GAMEB(2003, demofist, awbios, awbios, atomiswave, atomiswave_b3, demofist, ROT0, "Polygon Magic / Dimps", "Demolish Fist", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jun 02 2003 16:45:35
-GAMEB(2003, maxspeed, awbios, awbios, atomiswave, atomiswave_wheel, maxspeed, ROT0, "SIMS / Sammy", "Maximum Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jun 09 2003 10:20:37
-GAMEB(2003, dolphin, awbios, awbios, atomiswave, atomiswave_b3, dolphin, ROT0, "Sammy", "Dolphin Blue", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jun 27 2003 09:00:03
-GAMEB(2003, kov7sprt, awbios, awbios, atomiswave, atomiswave_b3, kov7sprt, ROT0, "IGS / Sammy", "Knights of Valour - The Seven Spirits", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Nov 24 2003 16:56:01
-GAMEB(2004, ggisuka, awbios, awbios, atomiswave, atomiswave4, ggisuka, ROT0, "Arc System Works / Sammy", "Guilty Gear Isuka", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jan 14 2004 10:04:24
-GAMEB(2004, rumblefp, rumblef, awbios, atomiswave, atomiswave_b5, rumblefp, ROT0, "Sammy / Dimps", "The Rumble Fish (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Feb 20 2004 09:15:34
-GAMEB(2004, rangrmsn, awbios, awbios, atomiswave_gun, atomiswave_gun, rangrmsn, ROT0, "RIZ Inc./ Sammy", "Ranger Mission", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Mar 01 2004 19:08:15
-GAMEB(2004, rumblef, awbios, awbios, atomiswave, atomiswave_b5, rumblef, ROT0, "Sammy / Dimps", "The Rumble Fish", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Mar 10 2004 19:07:43
-GAMEB(2004, salmankt, awbios, awbios, atomiswave, atomiswave, salmankt, ROT0, "Yuki Enterprise / Sammy", "Net@Select: Salaryman Kintaro", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jun 14 2004 22:50:03
-GAMEB(2004, kofnw, awbios, awbios, atomiswave, atomiswave_b5, kofnw, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jul 09 2004 15:05:53
-GAMEB(2004, kofnwj, kofnw, awbios, atomiswave, atomiswave_b5, kofnwj, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jul 09 2004 15:05:53
-GAMEB(2004, ftspeed, awbios, awbios, atomiswave, atomiswave_ftspeed, ftspeed, ROT0, "Sammy", "Faster Than Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Aug 24 2004 18:40:24
-GAMEB(2004, xtrmhunt, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhunt, ROT0, "Sammy", "Extreme Hunting", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Nov 23 2004 10:14:14
-GAMEB(2004, blokpong, awbios, awbios, atomiswave, atomiswave_pong, blokpong, ROT270, "MOSS / Sammy", "Block Pong-Pong", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Dec 22 2004 12:32:52
-GAMEB(2005, rumblf2p, rumblef2, awbios, atomiswave, atomiswave_b5, rumblf2p, ROT0, "Sammy / Dimps", "The Rumble Fish 2 (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jan 11 2005 14:31:05
-GAMEB(2005, anmlbskta, anmlbskt, awbios, atomiswave, atomiswave, anmlbskta, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (19 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jan 19 2005 13:09:07
-GAMEB(2005, anmlbskt, awbios, awbios, atomiswave, atomiswave, anmlbskt, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (24 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jan 24 2005 14:12:29
-GAMEB(2005, waidrive, awbios, awbios, atomiswave, atomiswave_drive, waidrive, ROT270, "MOSS / Sammy", "WaiWai Drive", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jan 27 2005 16:21:21
-GAMEB(2005, vfurlong, awbios, awbios, atomiswave, atomiswave, vfurlong, ROT0, "Progress / Sammy", "Net@Select: Horse Racing - Victory Furlong", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Mar 02 2005 22:10:33
-GAMEB(2004, mirstad, awbios, awbios, atomiswave, atomiswave, mirstad, ROT0, "MOSS / Sammy", "Miracle Stadium", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // dumped from AM3AHC-01 / WA01-7009-0 board
-GAMEB(2005, rumblef2, awbios, awbios, atomiswave, atomiswave_b5, rumblef2, ROT0, "Sammy / Dimps", "The Rumble Fish 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Mar 04 2005 19:26:32
-GAMEB(2005, ngbc, awbios, awbios, atomiswave, atomiswave_b5, ngbc, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jun 25 2005 17:00:38
-GAMEB(2005, ngbcj, ngbc, awbios, atomiswave, atomiswave_b5, ngbcj, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jun 25 2005 17:00:38
-GAMEB(2005, samsptk, awbios, awbios, atomiswave, atomiswave_b5, samsptk, ROT0, "Sammy / SNK Playmore", "Samurai Spirits Tenkaichi Kenkakuden", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Aug 05 2005 16:43:48
-GAMEB(2005, kofxi, awbios, awbios, atomiswave, atomiswave_b5, kofxi, ROT0, "Sammy / SNK Playmore", "The King of Fighters XI", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Aug 07 2005 18:11:25
-GAMEB(2005, fotns, awbios, awbios, atomiswave, atomiswave_b5, fotns, ROT0, "Arc System Works / Sega", "Fist Of The North Star / Hokuto no Ken", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Nov 28 2005 21:04:40
-GAMEB(2006, mslug6, awbios, awbios, mslug6, atomiswave_b5, mslug6, ROT0, "Sega / SNK Playmore", "Metal Slug 6", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jan 13 2006 00:49:12
-GAMEB(2006, xtrmhnt2, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhnt2, ROT0, "Sega", "Extreme Hunting 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION) // May 26 2006 14:03:22
-GAMEB(2006, dirtypig, awbios, awbios, atomiswave, atomiswave_b3, dirtypig, ROT0, "Sammy", "Dirty Pigskin Football", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Sep 10 2006 20:24:14
-GAMEB(2008, claychal, awbios, awbios, atomiswave_gun, atomiswave_gun, claychal, ROT0, "Sega", "Sega Clay Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Oct 15 2008 16:08:20
-GAMEB(2009, basschalo, basschal, awbios, atomiswave, atomiswave_fishing, basschalo, ROT0, "Sega", "Sega Bass Fishing Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Feb 08 2009 22:35:34
-GAMEB(2009, basschal, awbios, awbios, atomiswave, atomiswave_fishing, basschal, ROT0, "Sega", "Sega Bass Fishing Challenge Version A", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) // Jul 25 2009 16:27:40
+GAMEB(2003, ggx15, awbios, awbios, atomiswave, atomiswave_b4, ggx15, ROT0, "Arc System Works / Sammy", "Guilty Gear X ver. 1.5", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* none */
+GAMEB(2003, sprtshot, awbios, awbios, atomiswave_gun, atomiswave_gun, sprtshot, ROT0, "Sammy USA", "Sports Shooting USA", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* May 02 2003 09:40:31 */
+GAMEB(2003, prem11, awbios, awbios, atomiswave, atomiswave, prem11, ROT0, "Sammy / Dimps", "Premier Eleven (prototype)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* May 15 2003 */
+GAMEB(2003, sushibar, awbios, awbios, atomiswave, atomiswave, sushibar, ROT0, "Sammy", "Sushi Bar / Toretore! Sushi", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* May 23 2003 14:40:15 */
+GAMEB(2003, demofist, awbios, awbios, atomiswave, atomiswave_b3, demofist, ROT0, "Polygon Magic / Dimps", "Demolish Fist", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 02 2003 16:45:35 */
+GAMEB(2003, maxspeed, awbios, awbios, atomiswave, atomiswave_wheel, maxspeed, ROT0, "SIMS / Sammy", "Maximum Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 09 2003 10:20:37 */
+GAMEB(2003, dolphin, awbios, awbios, atomiswave, atomiswave_b3, dolphin, ROT0, "Sammy", "Dolphin Blue", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 27 2003 09:00:03 */
+GAMEB(2003, kov7sprt, awbios, awbios, atomiswave, atomiswave_b3, kov7sprt, ROT0, "IGS / Sammy", "Knights of Valour - The Seven Spirits", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Nov 24 2003 16:56:01 */
+GAMEB(2004, ggisuka, awbios, awbios, atomiswave, atomiswave4, ggisuka, ROT0, "Arc System Works / Sammy", "Guilty Gear Isuka", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 14 2004 10:04:24 */
+GAMEB(2004, rumblefp, rumblef, awbios, atomiswave, atomiswave_b5, rumblefp, ROT0, "Sammy / Dimps", "The Rumble Fish (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Feb 20 2004 09:15:34 */
+GAMEB(2004, rangrmsn, awbios, awbios, atomiswave_gun, atomiswave_gun, rangrmsn, ROT0, "RIZ Inc./ Sammy", "Ranger Mission", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 01 2004 19:08:15 */
+GAMEB(2004, rumblef, awbios, awbios, atomiswave, atomiswave_b5, rumblef, ROT0, "Sammy / Dimps", "The Rumble Fish", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 10 2004 19:07:43 */
+GAMEB(2004, salmankt, awbios, awbios, atomiswave, atomiswave, salmankt, ROT0, "Yuki Enterprise / Sammy", "Net@Select: Salaryman Kintaro", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 14 2004 22:50:03 */
+GAMEB(2004, kofnw, awbios, awbios, atomiswave, atomiswave_b5, kofnw, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jul 09 2004 15:05:53 */
+GAMEB(2004, kofnwj, kofnw, awbios, atomiswave, atomiswave_b5, kofnwj, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jul 09 2004 15:05:53 */
+GAMEB(2004, ftspeed, awbios, awbios, atomiswave, atomiswave_ftspeed, ftspeed, ROT0, "Sammy", "Faster Than Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Aug 24 2004 18:40:24 */
+GAMEB(2004, xtrmhunt, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhunt, ROT0, "Sammy", "Extreme Hunting", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Nov 23 2004 10:14:14 */
+GAMEB(2004, blokpong, awbios, awbios, atomiswave, atomiswave_pong, blokpong, ROT270, "MOSS / Sammy", "Block Pong-Pong", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Dec 22 2004 12:32:52 */
+GAMEB(2005, rumblf2p, rumblef2, awbios, atomiswave, atomiswave_b5, rumblf2p, ROT0, "Sammy / Dimps", "The Rumble Fish 2 (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 11 2005 14:31:05 */
+GAMEB(2005, anmlbskta, anmlbskt, awbios, atomiswave, atomiswave, anmlbskta, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (19 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 19 2005 13:09:07 */
+GAMEB(2005, anmlbskt, awbios, awbios, atomiswave, atomiswave, anmlbskt, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (24 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 24 2005 14:12:29 */
+GAMEB(2005, waidrive, awbios, awbios, atomiswave, atomiswave_drive, waidrive, ROT270, "MOSS / Sammy", "WaiWai Drive", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 27 2005 16:21:21 */
+GAMEB(2005, vfurlong, awbios, awbios, atomiswave, atomiswave, vfurlong, ROT0, "Progress / Sammy", "Net@Select: Horse Racing - Victory Furlong", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 02 2005 22:10:33 */
+GAMEB(2004, mirstad, awbios, awbios, atomiswave, atomiswave, mirstad, ROT0, "MOSS / Sammy", "Miracle Stadium", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* dumped from AM3AHC-01 / WA01-7009-0 board */
+GAMEB(2005, rumblef2, awbios, awbios, atomiswave, atomiswave_b5, rumblef2, ROT0, "Sammy / Dimps", "The Rumble Fish 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 04 2005 19:26:32 */
+GAMEB(2005, ngbc, awbios, awbios, atomiswave, atomiswave_b5, ngbc, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 25 2005 17:00:38 */
+GAMEB(2005, ngbcj, ngbc, awbios, atomiswave, atomiswave_b5, ngbcj, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 25 2005 17:00:38 */
+GAMEB(2005, samsptk, awbios, awbios, atomiswave, atomiswave_b5, samsptk, ROT0, "Sammy / SNK Playmore", "Samurai Spirits Tenkaichi Kenkakuden", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Aug 05 2005 16:43:48 */
+GAMEB(2005, kofxi, awbios, awbios, atomiswave, atomiswave_b5, kofxi, ROT0, "Sammy / SNK Playmore", "The King of Fighters XI", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Aug 07 2005 18:11:25 */
+GAMEB(2005, fotns, awbios, awbios, atomiswave, atomiswave_b5, fotns, ROT0, "Arc System Works / Sega", "Fist Of The North Star / Hokuto no Ken", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Nov 28 2005 21:04:40 */
+GAMEB(2006, mslug6, awbios, awbios, mslug6, atomiswave_b5, mslug6, ROT0, "Sega / SNK Playmore", "Metal Slug 6", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 13 2006 00:49:12 */
+GAMEB(2006, xtrmhnt2, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhnt2, ROT0, "Sega", "Extreme Hunting 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION) /* May 26 2006 14:03:22 */
+GAMEB(2006, dirtypig, awbios, awbios, atomiswave, atomiswave_b3, dirtypig, ROT0, "Sammy", "Dirty Pigskin Football", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Sep 10 2006 20:24:14 */
+GAMEB(2008, claychal, awbios, awbios, atomiswave_gun, atomiswave_gun, claychal, ROT0, "Sega", "Sega Clay Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Oct 15 2008 16:08:20 */
+GAMEB(2009, basschalo, basschal, awbios, atomiswave, atomiswave_fishing, basschalo, ROT0, "Sega", "Sega Bass Fishing Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Feb 08 2009 22:35:34 */
+GAMEB(2009, basschal, awbios, awbios, atomiswave, atomiswave_fishing, basschal, ROT0, "Sega", "Sega Bass Fishing Challenge Version A", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jul 25 2009 16:27:40 */
 

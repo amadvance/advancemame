@@ -3,9 +3,7 @@
 #ifndef MIE_H
 #define MIE_H
 
-/*
- * Sega NAOMI MIE maple to JVS bridge with its I/O boards
- */
+/* Sega NAOMI MIE maple to JVS bridge with its I/O boards */
 
 /* JVS I/O board, its input ports are read by tag, a missing tag reads as in MAME */
 struct jvs_board {

@@ -1325,11 +1325,10 @@ static void draw_objects(mame_bitmap* bitmap, const rectangle* cliprect)
 	m_pointpt = m_pointdb;
 }
 
-/*
+/**
  * draw_direct() / unsort_quads() are unused in current MAME (direct polys go
  * through push_direct in the below-HUD pass); not ported.
  */
-
 static void set_current_render_list(void)
 {
 	if (!(m_listctl[0] & 4))

@@ -103,9 +103,9 @@ static WRITE8_HANDLER(tubep_LS259_w)
 	case 0 :
 	case 1 :
 		/*
-				 * port b0: bit0 - coin 1 counter
-				 * port b1  bit0 - coin 2 counter
-				 */
+		 * * port b0: bit0 - coin 1 counter
+		 * * port b1  bit0 - coin 2 counter
+		 */
 		coin_counter_w(offset, data & 1);
 		break;
 	case 2 :

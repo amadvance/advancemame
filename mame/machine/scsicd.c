@@ -79,9 +79,9 @@ int scsicd_exec_command(SCSICd* our_this, UINT8* pCmdBuf)
 		break;
 	case 0x43 : /* READ TOC */
 		/*
-			 * note: this is necessary for Firebeat, but it breaks GV and 573.  need to
-			 * investigate further...
-			 */
+		 * * note: this is necessary for Firebeat, but it breaks GV and 573.  need to
+		 * * investigate further...
+		 */
 		break;
 	case 0x45 : /* PLAY AUDIO  (10 byte) */
 		our_this->lba = pCmdBuf[2] << 24 | pCmdBuf[3] << 16 | pCmdBuf[4] << 8 | pCmdBuf[5];
@@ -100,9 +100,9 @@ int scsicd_exec_command(SCSICd* our_this, UINT8* pCmdBuf)
 		break;
 	case 0x48 : /* PLAY AUDIO TRACK/INDEX */
 		/*
-			 * be careful: tracks here are zero-based, but the SCSI command
-			 * uses the real CD track number which is 1-based!
-			 */
+		 * * be careful: tracks here are zero-based, but the SCSI command
+		 * * uses the real CD track number which is 1-based!
+		 */
 		our_this->lba = cdrom_get_chd_start_of_track(cdrom, pCmdBuf[4] - 1);
 		our_this->blocks = cdrom_get_chd_start_of_track(cdrom, pCmdBuf[7] - 1) - our_this->lba;
 		if (pCmdBuf[4] > pCmdBuf[7]) {

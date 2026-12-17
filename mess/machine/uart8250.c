@@ -271,9 +271,9 @@ UINT8 uart8250_r(int n, offs_t idx)
 		data = uart[n].iir;
 		COM_LOG(2, "COM_iir_r", ("COM%d $%02x\n", n + 1, data));
 		/*
-			 * this may not be correct. It says that reading this register will
-			 * clear the int if this is the source of the int??
-			 */
+		 * * this may not be correct. It says that reading this register will
+		 * * clear the int if this is the source of the int??
+		 */
 		uart8250_clear_int(n, COM_INT_PENDING_TRANSMITTER_HOLDING_REGISTER_EMPTY);
 		break;
 	case 3 :

@@ -181,8 +181,9 @@ INLINE void PUSH_PC_TO_STACK(void)
 	PSW = (PSW & ~SP) | ((PSW + 1) & SP);
 }
 
-/* Emulate the Instructions */
-
+/**
+ * Emulate the Instructions
+ */
 INLINE void illegal(void)
 {
 	logerror("i8x41 #%d: illegal opcode at 0x%03x: %02x\n", cpu_getactivecpu(), PC, ROP(PC));

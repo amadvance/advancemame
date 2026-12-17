@@ -123,7 +123,9 @@ static WRITE8_HANDLER(lviv_ppi_1_portc_w) /* kayboard scaning */
 	lviv_ppi_port_outputs[1][2] = data;
 }
 
-/* I/O */
+/**
+ * I/O
+ */
 READ8_HANDLER(lviv_io_r)
 {
 	if (startup_mem_map) {

@@ -256,21 +256,21 @@ static void pc_fdc_dor_w(UINT8 data)
 		/* yes */
 
 		/*
-			 * pc-xt expects a interrupt to be generated
-			 *     when the fdc is reset.
-			 *     In the FDC docs, it states that a INT will
-			 *     be generated if READY input is true when the
-			 *     fdc is reset.
-			 *
-			 *         It also states, that outputs to drive are set to 0.
-			 *         Maybe this causes the drive motor to go on, and therefore
-			 *         the ready line is set.
-			 *
-			 *     This in return causes a int?? ---
-			 *
-			 * what is not yet clear is if this is a result of the drives ready state
-			 * changing...
-			 */
+		 * * pc-xt expects a interrupt to be generated
+		 * *     when the fdc is reset.
+		 * *     In the FDC docs, it states that a INT will
+		 * *     be generated if READY input is true when the
+		 * *     fdc is reset.
+		 *
+		 * *         It also states, that outputs to drive are set to 0.
+		 * *         Maybe this causes the drive motor to go on, and therefore
+		 * *         the ready line is set.
+		 *
+		 * *     This in return causes a int?? ---
+		 *
+		 * * what is not yet clear is if this is a result of the drives ready state
+		 * * changing...
+		 */
 		nec765_set_ready_state(1);
 
 		/* set FDC at reset */
@@ -340,15 +340,15 @@ WRITE8_HANDLER(pc_fdc_w)
 		break;
 	case 7 :
 		/*
-			 * Configuration Control Register
-			 *
-			 * Currently unimplemented; bits 1-0 are supposed to control data
-			 * flow rates:
-			 *      0 0      500 kbps
-			 *      0 1      300 kbps
-			 *      1 0      250 kbps
-			 *      1 1     1000 kbps
-			 */
+		 * * Configuration Control Register
+		 *
+		 * * Currently unimplemented; bits 1-0 are supposed to control data
+		 * * flow rates:
+		 * *      0 0      500 kbps
+		 * *      0 1      300 kbps
+		 * *      1 0      250 kbps
+		 * *      1 1     1000 kbps
+		 */
 		break;
 	}
 }

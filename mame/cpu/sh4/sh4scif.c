@@ -76,7 +76,9 @@ static double sh4_scif_frame_time(void)
 	return frame / bauds;
 }
 
-/* moves the next byte of the transmit FIFO to the device, returns 0 when the transmission is complete */
+/**
+ * Moves the next byte of the transmit FIFO to the device, returns 0 when the transmission is complete
+ */
 static int sh4_scif_tx_done(void)
 {
 	UINT8 data;
@@ -101,7 +103,9 @@ static int sh4_scif_tx_done(void)
 	return 1;
 }
 
-/* moves the next byte of the device to the receive FIFO */
+/**
+ * Moves the next byte of the device to the receive FIFO
+ */
 static void sh4_scif_rx(void)
 {
 	if (!sh4.scif_pipe)
@@ -285,7 +289,9 @@ static void sh4_scif_reset(void)
 	sh4_scif_schedule();
 }
 
-/* the received data is polled by the transfer timer, no notification is needed */
+/**
+ * The received data is polled by the transfer timer, no notification is needed
+ */
 void sh4_scif_set_pipe(int cpunum, const struct sh4_scif_pipe* pipe)
 {
 	cpuintrf_push_context(cpunum);
@@ -294,7 +300,9 @@ void sh4_scif_set_pipe(int cpunum, const struct sh4_scif_pipe* pipe)
 	cpuintrf_pop_context();
 }
 
-/* a break from the device */
+/**
+ * A break from the device
+ */
 void sh4_scif_receive_break(int cpunum)
 {
 	cpuintrf_push_context(cpunum);

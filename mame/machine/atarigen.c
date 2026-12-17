@@ -788,11 +788,11 @@ static void atarivc_common_w(offs_t offset, UINT16 newword)
 	/* switch off the offset */
 	switch (offset) {
 	/*
-		 * additional registers:
-		 *
-		 *     01 = vertical start (for centering)
-		 *     04 = horizontal start (for centering)
-		 */
+	 * * additional registers:
+	 *
+	 * *     01 = vertical start (for centering)
+	 * *     04 = horizontal start (for centering)
+	 */
 
 	/* set the scanline interrupt here */
 	case 0x03 :

@@ -305,7 +305,9 @@ void ti99_peb_set_ilb_bit(int bit, int state)
 	}
 }
 
-/* Read CRU in range >1000->1ffe (>800->fff) (ti-99/4(a)) */
+/**
+ * Read CRU in range >1000->1ffe (>800->fff) (ti-99/4(a))
+ */
 READ8_HANDLER(ti99_4x_peb_cru_r)
 {
 	int port;
@@ -389,7 +391,9 @@ WRITE16_HANDLER(ti99_4x_peb_w)
 	}
 }
 
-/* Read CRU in range >1000->1ffe (>800->fff) (Geneve) */
+/**
+ * Read CRU in range >1000->1ffe (>800->fff) (Geneve)
+ */
 READ8_HANDLER(geneve_peb_cru_r)
 {
 	int port;
@@ -431,7 +435,9 @@ WRITE8_HANDLER(geneve_peb_cru_w)
 	}
 }
 
-/* Read mem in range >4000->5fff (Geneve) */
+/**
+ * Read mem in range >4000->5fff (Geneve)
+ */
 READ8_HANDLER(geneve_peb_r)
 {
 	int reply = 0;
@@ -464,7 +470,9 @@ WRITE8_HANDLER(geneve_peb_w)
 	}
 }
 
-/* Read CRU in range >1000->2ffe (>0800->17ff) (ti-99/8) */
+/**
+ * Read CRU in range >1000->2ffe (>0800->17ff) (ti-99/8)
+ */
 READ8_HANDLER(ti99_8_peb_cru_r)
 {
 	int port;
@@ -506,7 +514,9 @@ WRITE8_HANDLER(ti99_8_peb_cru_w)
 	}
 }
 
-/* Read mem in range >4000->5fff (ti-99/8) */
+/**
+ * Read mem in range >4000->5fff (ti-99/8)
+ */
 READ8_HANDLER(ti99_8_peb_r)
 {
 	int reply = 0;
@@ -539,7 +549,9 @@ WRITE8_HANDLER(ti99_8_peb_w)
 	}
 }
 
-/* Read CRU in range >0400->1ffe (>200->fff) (snug sgcpu 99/4p) */
+/**
+ * Read CRU in range >0400->1ffe (>200->fff) (snug sgcpu 99/4p)
+ */
 READ8_HANDLER(ti99_4p_peb_cru_r)
 {
 	int port;

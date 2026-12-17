@@ -3441,9 +3441,9 @@ void teletext_F1(void)
 		break;
 
 	/*
-		 * 0x0a       End Box    NOT USED
-		 * 0x0b     Start Box  NOT USED
-		 */
+	 * * 0x0a       End Box    NOT USED
+	 * * 0x0b     Start Box  NOT USED
+	 */
 
 	case 0x0c : /* Normal Height */
 		tt_double_height = 0;
@@ -3456,10 +3456,10 @@ void teletext_F1(void)
 		break;
 
 	/*
-		 * 0x0e       S0         NOT USED
-		 * 0x0f       S1         NOT USED
-		 * 0x10       DLE        NOT USED
-		 */
+	 * * 0x0e       S0         NOT USED
+	 * * 0x0f       S1         NOT USED
+	 * * 0x10       DLE        NOT USED
+	 */
 
 	case 0x11 : case 0x12 : case 0x13 : case 0x14 :
 	case 0x15 : case 0x16 : case 0x17 :

@@ -2,61 +2,61 @@
 // copyright-holders:Olivier Galibert, Andreas Naive, Andrea Mazzoleni
 
 /*
-    Naomi ROM board info from ElSemi:
-
-    NAOMI_ROM_OFFSETH = 0x5f7000,
-    NAOMI_ROM_OFFSETL = 0x5f7004,
-    NAOMI_ROM_DATA = 0x5f7008,
-    NAOMI_DMA_OFFSETH = 0x5f700C,
-    NAOMI_DMA_OFFSETL = 0x5f7010,
-    NAOMI_DMA_COUNT = 0x5f7014,
-    NAOMI_COMM_OFFSET = 0x5F7050,
-    NAOMI_COMM_DATA = 0x5F7054,
-    NAOMI_BOARDID_WRITE = 0x5F7078,
-    NAOMI_BOARDID_READ = 0x5F707C,
-    each port is 16 bit wide, to access the rom in PIO mode, just set an offset in ROM_OFFSETH/L and read from ROM_DATA, each access reads 2 bytes and increases the offset by 2.
-
-    the BOARDID regs access the password protected eeprom in the game board. the main board eeprom is read through port 0x1F800030
-
-    To access the board using DMA, use the DMA_OFFSETL/H. DMA_COUNT is in units of 0x20 bytes. Then trigger a GDROM DMA request.
-
-    Cartridge protection info from Deunan Knute:
-
-    NAOMI cart can hold up to 512MB of data, so the highest bits are used for other, dark and scary purposes.
-    I call those bits "mode selector".
-
-    First it's important to note that DMA and PIO seem to have separate address counters, as well as separate mode selector registers.
-
-    * bit 31 (mode bit 3) is auto-advance bit
-    When set to one the address will be automatically incremented when data is read, so you need only set it once and can just keep polling
-    the PIO port. When zero it will stay on current address.
-
-    * bit 30 (mode bit 2)
-    DMA_OFFSET: 0 = enable DMA (all cart types)
-    ROM_OFFSET:
-      "M2" type carts: 1 = select decryption/decompression device registers or its RAM space
-      "M4" type carts: 1 = enable data decryption, for both PIO and DMA.
-
-    * bit 29 (mode bit 1)
-    "M2" type carts: ROM_OFFSET - ROM size/mapping select, 0 - 4MB ROM-mode, 1 - 8MB ROM mode. for both PIO and DMA
-    "M1" type carts: DMA_OFFSET 0 = enable decryptyon/decompression during DMA transfer, ROM_OFFSET - ROM size/mapping select similar to M2 cart type
-    "M4" type carts: ROM_OFFSET bit 29 when read return 1 if security PIC present
-
-    * bit 28 (mode bit 0)
-    "M2" type carts: ROM_OFFSET - master/slave ROM board select
-
-    Decoder for M4-type NAOMI cart encryption
-    In hardware, the decryption is managed by the XC3S50 Xilinx Spartan FPGA (IC2)
-    and the annexed PIC16C621A PIC MCU (IC3).
-    The decryption algorithm itself implements a stream cipher built on top of a 16-bits block cipher.
-    The underlying block-cipher is a SP-network of 2 rounds (both identical in structure). In every
-    round, the substitution phase is done using 4 fixed 4-to-4 sboxes acting on every nibble. The permutation
-    phase is indeed a nibble-based linear combination.
-    With that block cipher, a stream cipher is constructed by feeding the output result of the 1st round
-    of a certain 16-bits block as a whitening value for the next block. The cart dependent data used by
-    the algorithm is a 32-bits key stored in the PIC16C621A. The hardware auto-reset the feed value
-    to the cart-based IV every 16 blocks (32 bytes); that reset is not address-based, but index-based.
-*/
+ * Naomi ROM board info from ElSemi:
+ *
+ * NAOMI_ROM_OFFSETH = 0x5f7000,
+ * NAOMI_ROM_OFFSETL = 0x5f7004,
+ * NAOMI_ROM_DATA = 0x5f7008,
+ * NAOMI_DMA_OFFSETH = 0x5f700C,
+ * NAOMI_DMA_OFFSETL = 0x5f7010,
+ * NAOMI_DMA_COUNT = 0x5f7014,
+ * NAOMI_COMM_OFFSET = 0x5F7050,
+ * NAOMI_COMM_DATA = 0x5F7054,
+ * NAOMI_BOARDID_WRITE = 0x5F7078,
+ * NAOMI_BOARDID_READ = 0x5F707C,
+ * each port is 16 bit wide, to access the rom in PIO mode, just set an offset in ROM_OFFSETH/L and read from ROM_DATA, each access reads 2 bytes and increases the offset by 2.
+ *
+ * the BOARDID regs access the password protected eeprom in the game board. the main board eeprom is read through port 0x1F800030
+ *
+ * To access the board using DMA, use the DMA_OFFSETL/H. DMA_COUNT is in units of 0x20 bytes. Then trigger a GDROM DMA request.
+ *
+ * Cartridge protection info from Deunan Knute:
+ *
+ * NAOMI cart can hold up to 512MB of data, so the highest bits are used for other, dark and scary purposes.
+ * I call those bits "mode selector".
+ *
+ * First it's important to note that DMA and PIO seem to have separate address counters, as well as separate mode selector registers.
+ *
+ * * bit 31 (mode bit 3) is auto-advance bit
+ * When set to one the address will be automatically incremented when data is read, so you need only set it once and can just keep polling
+ * the PIO port. When zero it will stay on current address.
+ *
+ * * bit 30 (mode bit 2)
+ * DMA_OFFSET: 0 = enable DMA (all cart types)
+ * ROM_OFFSET:
+ *   "M2" type carts: 1 = select decryption/decompression device registers or its RAM space
+ *   "M4" type carts: 1 = enable data decryption, for both PIO and DMA.
+ *
+ * * bit 29 (mode bit 1)
+ * "M2" type carts: ROM_OFFSET - ROM size/mapping select, 0 - 4MB ROM-mode, 1 - 8MB ROM mode. for both PIO and DMA
+ * "M1" type carts: DMA_OFFSET 0 = enable decryptyon/decompression during DMA transfer, ROM_OFFSET - ROM size/mapping select similar to M2 cart type
+ * "M4" type carts: ROM_OFFSET bit 29 when read return 1 if security PIC present
+ *
+ * * bit 28 (mode bit 0)
+ * "M2" type carts: ROM_OFFSET - master/slave ROM board select
+ *
+ * Decoder for M4-type NAOMI cart encryption
+ * In hardware, the decryption is managed by the XC3S50 Xilinx Spartan FPGA (IC2)
+ * and the annexed PIC16C621A PIC MCU (IC3).
+ * The decryption algorithm itself implements a stream cipher built on top of a 16-bits block cipher.
+ * The underlying block-cipher is a SP-network of 2 rounds (both identical in structure). In every
+ * round, the substitution phase is done using 4 fixed 4-to-4 sboxes acting on every nibble. The permutation
+ * phase is indeed a nibble-based linear combination.
+ * With that block cipher, a stream cipher is constructed by feeding the output result of the 1st round
+ * of a certain 16-bits block as a whitening value for the next block. The cart dependent data used by
+ * the algorithm is a 32-bits key stored in the PIC16C621A. The hardware auto-reset the feed value
+ * to the cart-based IV every 16 blocks (32 bytes); that reset is not address-based, but index-based.
+ */
 
 /*
  * Differences from MAME:
@@ -128,7 +128,7 @@ static const UINT8 k_sboxes[4][16] = {
 	{ 1, 13, 8, 2, 0, 5, 6, 14, 4, 11, 15, 10, 12, 3, 7, 9 }
 };
 
-// from S29GL512N datasheet
+/* from S29GL512N datasheet */
 static const UINT8 cfidata[] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x51, 0x00, 0x52, 0x00, 0x59, 0x00, 0x02, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x27, 0x00, 0x36, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00,
@@ -177,7 +177,9 @@ INLINE UINT32 m1_getb(int bits)
 	return res;
 }
 
-/* The delta mode subtracts from the byte written two positions before. */
+/**
+ * The delta mode subtracts from the byte written two positions before.
+ */
 static void m1_wb(UINT8 byte)
 {
 	if ((dict[0] & 64) && hist_count >= 2)
@@ -193,7 +195,7 @@ static void m1_fill(void)
 	while (stream_size < STREAM_SIZE && !stream_ended) {
 		int addr;
 		switch (m1_lookb(3)) {
-		// 00+2 - 0000+esc
+		/* 00+2 - 0000+esc */
 		case 0 : case 1 :
 			m1_skipb(2);
 			addr = m1_getb(2);
@@ -203,25 +205,25 @@ static void m1_fill(void)
 				m1_wb(m1_getb(8));
 			break;
 
-		// 010+2
+		/* 010+2 */
 		case 2 :
 			m1_skipb(3);
 			m1_wb(dict[m1_getb(2) + 4]);
 			break;
 
-		// 011+3
+		/* 011+3 */
 		case 3 :
 			m1_skipb(3);
 			m1_wb(dict[m1_getb(3) + 8]);
 			break;
 
-		// 10+5
+		/* 10+5 */
 		case 4 : case 5 :
 			m1_skipb(2);
 			m1_wb(dict[m1_getb(5) + 16]);
 			break;
 
-		// 11+6
+		/* 11+6 */
 		case 6 : case 7 :
 			m1_skipb(2);
 			addr = m1_getb(6) + 48;
@@ -267,9 +269,9 @@ static void m4_init(void)
 		}
 
 		aux_nibble = input_nibble[3];
-		for (nibble_idx = 0; nibble_idx < 4; ++nibble_idx) { // 4 s-boxes per round
+		for (nibble_idx = 0; nibble_idx < 4; ++nibble_idx) { /* 4 s-boxes per round */
 			aux_nibble ^= k_sboxes[nibble_idx][input_nibble[nibble_idx]];
-			for (i = 0; i < 4; ++i) // diffusion of the bits
+			for (i = 0; i < 4; ++i) /* diffusion of the bits */
 				output_nibble[(nibble_idx - i) & 3] |= aux_nibble & (1 << i);
 		}
 
@@ -545,7 +547,9 @@ static UINT16 rom_data_r(void)
 	return res;
 }
 
-/* reads the start of the cartridge as the BIOS, the board must be reset after */
+/**
+ * Reads the start of the cartridge as the BIOS, the board must be reset after
+ */
 void naomi_board_header(UINT8* dst, unsigned size)
 {
 	unsigned i;
@@ -625,7 +629,9 @@ static void board_reg_write(unsigned reg, UINT16 data)
 	}
 }
 
-/* the 16 bit registers are in the low half of each 32 bit word */
+/**
+ * The 16 bit registers are in the low half of each 32 bit word
+ */
 READ64_HANDLER(naomi_board_r)
 {
 	UINT64 value = 0;

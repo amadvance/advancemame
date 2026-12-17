@@ -297,12 +297,11 @@ static void init_wunit_generic(void)
 	dcs_init();
 }
 
-/*
+/**
  * Wolf-unit init (DCS)
  *
  * music: ADSP2101
  */
-
 static void init_mk3_common(void)
 {
 	/* common init */

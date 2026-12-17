@@ -1387,24 +1387,24 @@ static READ16_HANDLER(sonic3mb_prot_r)
 	UINT16 res = 0;
 	switch (prot_cmd) {
 	/*
-		 * POST, upper 8-bits part is fixed and needed for booting game,
-		 *     lower is DSW, cfr. PC=0x16c0/0x16c6 subroutines, lower 4 bits not actually handled by 68k side
-		 */
+	 * * POST, upper 8-bits part is fixed and needed for booting game,
+	 * *     lower is DSW, cfr. PC=0x16c0/0x16c6 subroutines, lower 4 bits not actually handled by 68k side
+	 */
 	case 0x33 : res = 0x0300 | (readinputport(3) & 0xff); break;
 	case 0x00 :
 		/*
-			 * TODO: coinage
-			 *       lower 8-bits is adder for coins (i.e. with 0x202 will add 2 credits to the counter),
-			 *       bit 9 is coin state, active high
-			 */
+		 * * TODO: coinage
+		 * *       lower 8-bits is adder for coins (i.e. with 0x202 will add 2 credits to the counter),
+		 * *       bit 9 is coin state, active high
+		 */
 		res = readinputport(4) & 0x88 ? 0x201 : 0;
 		break;
 	case 0x66 :
 		/*
-			 * handshake or coin status after reading from commands 0x33 or 0x00,
-			 *       if bit 0 is high will tight loop until it's low
-			 *       we currently go the coin status route to not bother handling coin off manually.
-			 */
+		 * * handshake or coin status after reading from commands 0x33 or 0x00,
+		 * *       if bit 0 is high will tight loop until it's low
+		 * *       we currently go the coin status route to not bother handling coin off manually.
+		 */
 		res = readinputport(4) ? 1 : 0;
 		break;
 	default :

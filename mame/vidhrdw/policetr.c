@@ -256,9 +256,9 @@ READ32_HANDLER(policetr_video_r)
 		return srcbitmap[(src_yoffs & srcbitmap_height_mask) * SRCBITMAP_WIDTH + src_xoffs % SRCBITMAP_WIDTH] << 24;
 
 	/*
-		 * latch 0x50 is read at IRQ 4; the top 2 bits are checked. If they're not 0,
-		 *  they skip the rest of the interrupt processing
-		 */
+	 * * latch 0x50 is read at IRQ 4; the top 2 bits are checked. If they're not 0,
+	 * *  they skip the rest of the interrupt processing
+	 */
 	case 0x50 :
 		return 0;
 	}

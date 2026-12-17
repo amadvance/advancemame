@@ -1542,70 +1542,70 @@ static int cmdfifo_compute_expected_depth(voodoo_state* v, cmdfifo_info* f)
 	/* low 3 bits specify the packet type */
 	switch (command & 7) {
 	/*
-		 * Packet type 0: 1 or 2 words
-		 *
-		 *   Word  Bits
-		 *     0  31:29 = reserved
-		 *     0  28:6  = Address [24:2]
-		 *     0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
-		 *     0   2:0  = Packet type (0)
-		 *     1  31:11 = reserved (JMP AGP only)
-		 *     1  10:0  = Address [35:25]
-		 */
+	 * * Packet type 0: 1 or 2 words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:29 = reserved
+	 * *     0  28:6  = Address [24:2]
+	 * *     0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
+	 * *     0   2:0  = Packet type (0)
+	 * *     1  31:11 = reserved (JMP AGP only)
+	 * *     1  10:0  = Address [35:25]
+	 */
 	case 0 :
 		if (((command >> 3) & 7) == 4)
 			return 2;
 		return 1;
 
 	/*
-		 * Packet type 1: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:16 = Number of words
-		 *     0    15  = Increment?
-		 *     0  14:3  = Register base
-		 *     0   2:0  = Packet type (1)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 1: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:16 = Number of words
+	 * *     0    15  = Increment?
+	 * *     0  14:3  = Register base
+	 * *     0   2:0  = Packet type (1)
+	 * *     1  31:0  = Data word
+	 */
 	case 1 :
 		return 1 + (command >> 16);
 
 	/*
-		 * Packet type 2: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:3  = 2D Register mask
-		 *     0   2:0  = Packet type (2)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 2: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:3  = 2D Register mask
+	 * *     0   2:0  = Packet type (2)
+	 * *     1  31:0  = Data word
+	 */
 	case 2 :
 		for (i = 3; i <= 31; i++)
 			if (command & (1 << i)) count++;
 		return 1 + count;
 
 	/*
-		 * Packet type 3: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:29 = Number of dummy entries following the data
-		 *     0   28   = Packed color data?
-		 *     0   25   = Disable ping pong sign correction (0=normal, 1=disable)
-		 *     0   24   = Culling sign (0=positive, 1=negative)
-		 *     0   23   = Enable culling (0=disable, 1=enable)
-		 *     0   22   = Strip mode (0=strip, 1=fan)
-		 *     0   17   = Setup S1 and T1
-		 *     0   16   = Setup W1
-		 *     0   15   = Setup S0 and T0
-		 *     0   14   = Setup W0
-		 *     0   13   = Setup Wb
-		 *     0   12   = Setup Z
-		 *     0   11   = Setup Alpha
-		 *     0   10   = Setup RGB
-		 *     0   9:6  = Number of vertices
-		 *     0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
-		 *     0   2:0  = Packet type (3)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 3: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:29 = Number of dummy entries following the data
+	 * *     0   28   = Packed color data?
+	 * *     0   25   = Disable ping pong sign correction (0=normal, 1=disable)
+	 * *     0   24   = Culling sign (0=positive, 1=negative)
+	 * *     0   23   = Enable culling (0=disable, 1=enable)
+	 * *     0   22   = Strip mode (0=strip, 1=fan)
+	 * *     0   17   = Setup S1 and T1
+	 * *     0   16   = Setup W1
+	 * *     0   15   = Setup S0 and T0
+	 * *     0   14   = Setup W0
+	 * *     0   13   = Setup Wb
+	 * *     0   12   = Setup Z
+	 * *     0   11   = Setup Alpha
+	 * *     0   10   = Setup RGB
+	 * *     0   9:6  = Number of vertices
+	 * *     0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
+	 * *     0   2:0  = Packet type (3)
+	 * *     1  31:0  = Data word
+	 */
 	case 3 :
 		count = 2; /* X/Y */
 		if (command & (1 << 28)) {
@@ -1624,33 +1624,33 @@ static int cmdfifo_compute_expected_depth(voodoo_state* v, cmdfifo_info* f)
 		return 1 + count + (command >> 29);
 
 	/*
-		 * Packet type 4: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:29 = Number of dummy entries following the data
-		 *     0  28:15 = General register mask
-		 *     0  14:3  = Register base
-		 *     0   2:0  = Packet type (4)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 4: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:29 = Number of dummy entries following the data
+	 * *     0  28:15 = General register mask
+	 * *     0  14:3  = Register base
+	 * *     0   2:0  = Packet type (4)
+	 * *     1  31:0  = Data word
+	 */
 	case 4 :
 		for (i = 15; i <= 28; i++)
 			if (command & (1 << i)) count++;
 		return 1 + count + (command >> 29);
 
 	/*
-		 * Packet type 5: 2 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
-		 *     0  29:26 = Byte disable W2
-		 *     0  25:22 = Byte disable WN
-		 *     0  21:3  = Num words
-		 *     0   2:0  = Packet type (5)
-		 *     1  31:30 = Reserved
-		 *     1  29:0  = Base address [24:0]
-		 *     2  31:0  = Data word
-		 */
+	 * * Packet type 5: 2 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
+	 * *     0  29:26 = Byte disable W2
+	 * *     0  25:22 = Byte disable WN
+	 * *     0  21:3  = Num words
+	 * *     0   2:0  = Packet type (5)
+	 * *     1  31:30 = Reserved
+	 * *     1  29:0  = Base address [24:0]
+	 * *     2  31:0  = Data word
+	 */
 	case 5 :
 		return 2 + ((command >> 3) & 0x7ffff);
 
@@ -1674,16 +1674,16 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 
 	switch (command & 7) {
 	/*
-		 * Packet type 0: 1 or 2 words
-		 *
-		 *   Word  Bits
-		 *     0  31:29 = reserved
-		 *     0  28:6  = Address [24:2]
-		 *     0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
-		 *     0   2:0  = Packet type (0)
-		 *     1  31:11 = reserved (JMP AGP only)
-		 *     1  10:0  = Address [35:25]
-		 */
+	 * * Packet type 0: 1 or 2 words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:29 = reserved
+	 * *     0  28:6  = Address [24:2]
+	 * *     0   5:3  = Function (0 = NOP, 1 = JSR, 2 = RET, 3 = JMP LOCAL, 4 = JMP AGP)
+	 * *     0   2:0  = Packet type (0)
+	 * *     1  31:11 = reserved (JMP AGP only)
+	 * *     1  10:0  = Address [35:25]
+	 */
 	case 0 :
 
 		/* extract parameters */
@@ -1725,15 +1725,15 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 		break;
 
 	/*
-		 * Packet type 1: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:16 = Number of words
-		 *     0    15  = Increment?
-		 *     0  14:3  = Register base
-		 *     0   2:0  = Packet type (1)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 1: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:16 = Number of words
+	 * *     0    15  = Increment?
+	 * *     0  14:3  = Register base
+	 * *     0   2:0  = Packet type (1)
+	 * *     1  31:0  = Data word
+	 */
 	case 1 :
 
 		/* extract parameters */
@@ -1749,13 +1749,13 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 		break;
 
 	/*
-		 * Packet type 2: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:3  = 2D Register mask
-		 *     0   2:0  = Packet type (2)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 2: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:3  = 2D Register mask
+	 * *     0   2:0  = Packet type (2)
+	 * *     1  31:0  = Data word
+	 */
 	case 2 :
 		if (LOG_CMDFIFO) logerror("  PACKET TYPE 2: mask=%X\n", (command >> 3) & 0x1ffffff);
 
@@ -1766,28 +1766,28 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 		break;
 
 	/*
-		 * Packet type 3: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:29 = Number of dummy entries following the data
-		 *     0   28   = Packed color data?
-		 *     0   25   = Disable ping pong sign correction (0=normal, 1=disable)
-		 *     0   24   = Culling sign (0=positive, 1=negative)
-		 *     0   23   = Enable culling (0=disable, 1=enable)
-		 *     0   22   = Strip mode (0=strip, 1=fan)
-		 *     0   17   = Setup S1 and T1
-		 *     0   16   = Setup W1
-		 *     0   15   = Setup S0 and T0
-		 *     0   14   = Setup W0
-		 *     0   13   = Setup Wb
-		 *     0   12   = Setup Z
-		 *     0   11   = Setup Alpha
-		 *     0   10   = Setup RGB
-		 *     0   9:6  = Number of vertices
-		 *     0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
-		 *     0   2:0  = Packet type (3)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 3: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:29 = Number of dummy entries following the data
+	 * *     0   28   = Packed color data?
+	 * *     0   25   = Disable ping pong sign correction (0=normal, 1=disable)
+	 * *     0   24   = Culling sign (0=positive, 1=negative)
+	 * *     0   23   = Enable culling (0=disable, 1=enable)
+	 * *     0   22   = Strip mode (0=strip, 1=fan)
+	 * *     0   17   = Setup S1 and T1
+	 * *     0   16   = Setup W1
+	 * *     0   15   = Setup S0 and T0
+	 * *     0   14   = Setup W0
+	 * *     0   13   = Setup Wb
+	 * *     0   12   = Setup Z
+	 * *     0   11   = Setup Alpha
+	 * *     0   10   = Setup RGB
+	 * *     0   9:6  = Number of vertices
+	 * *     0   5:3  = Command (0=Independent tris, 1=Start new strip, 2=Continue strip)
+	 * *     0   2:0  = Packet type (3)
+	 * *     1  31:0  = Data word
+	 */
 	case 3 :
 
 		/* extract parameters */
@@ -1878,15 +1878,15 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 		break;
 
 	/*
-		 * Packet type 4: 1 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:29 = Number of dummy entries following the data
-		 *     0  28:15 = General register mask
-		 *     0  14:3  = Register base
-		 *     0   2:0  = Packet type (4)
-		 *     1  31:0  = Data word
-		 */
+	 * * Packet type 4: 1 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:29 = Number of dummy entries following the data
+	 * *     0  28:15 = General register mask
+	 * *     0  14:3  = Register base
+	 * *     0   2:0  = Packet type (4)
+	 * *     1  31:0  = Data word
+	 */
 	case 4 :
 
 		/* extract parameters */
@@ -1904,18 +1904,18 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 		break;
 
 	/*
-		 * Packet type 5: 2 + N words
-		 *
-		 *   Word  Bits
-		 *     0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
-		 *     0  29:26 = Byte disable W2
-		 *     0  25:22 = Byte disable WN
-		 *     0  21:3  = Num words
-		 *     0   2:0  = Packet type (5)
-		 *     1  31:30 = Reserved
-		 *     1  29:0  = Base address [24:0]
-		 *     2  31:0  = Data word
-		 */
+	 * * Packet type 5: 2 + N words
+	 *
+	 * *   Word  Bits
+	 * *     0  31:30 = Space (0,1=reserved, 2=LFB, 3=texture)
+	 * *     0  29:26 = Byte disable W2
+	 * *     0  25:22 = Byte disable WN
+	 * *     0  21:3  = Num words
+	 * *     0   2:0  = Packet type (5)
+	 * *     1  31:30 = Reserved
+	 * *     1  29:0  = Base address [24:0]
+	 * *     2  31:0  = Data word
+	 */
 	case 5 :
 
 		/* extract parameters */
@@ -3842,11 +3842,11 @@ static UINT8 banshee_vga_r(voodoo_state* v, offs_t offset)
 	/* Input status 0 */
 	case 0x3c2 :
 		/*
-			 * bit 7 = Interrupt Status. When its value is ?1?, denotes that an interrupt is pending.
-			 * bit 6:5 = Feature Connector. These 2 bits are readable bits from the feature connector.
-			 * bit 4 = Sense. This bit reflects the state of the DAC monitor sense logic.
-			 * bit 3:0 = Reserved. Read back as 0.
-			 */
+		 * * bit 7 = Interrupt Status. When its value is ?1?, denotes that an interrupt is pending.
+		 * * bit 6:5 = Feature Connector. These 2 bits are readable bits from the feature connector.
+		 * * bit 4 = Sense. This bit reflects the state of the DAC monitor sense logic.
+		 * * bit 3:0 = Reserved. Read back as 0.
+		 */
 		result = 0x00;
 		if (LOG_REGISTERS)
 			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);
@@ -3894,14 +3894,14 @@ static UINT8 banshee_vga_r(voodoo_state* v, offs_t offset)
 	/* Input status 1 */
 	case 0x3da :
 		/*
-			 * bit 7:6 = Reserved. These bits read back 0.
-			 * bit 5:4 = Display Status. These 2 bits reflect 2 of the 8 pixel data outputs from the Attribute
-			 *             controller, as determined by the Attribute controller index 0x12 bits 4 and 5.
-			 * bit 3 = Vertical sync Status. A ?1? indicates vertical retrace is in progress.
-			 * bit 2:1 = Reserved. These bits read back 0x2.
-			 * bit 0 = Display Disable. When this bit is 1, either horizontal or vertical display end has occurred,
-			 *             otherwise video data is being displayed.
-			 */
+		 * * bit 7:6 = Reserved. These bits read back 0.
+		 * * bit 5:4 = Display Status. These 2 bits reflect 2 of the 8 pixel data outputs from the Attribute
+		 * *             controller, as determined by the Attribute controller index 0x12 bits 4 and 5.
+		 * * bit 3 = Vertical sync Status. A ?1? indicates vertical retrace is in progress.
+		 * * bit 2:1 = Reserved. These bits read back 0x2.
+		 * * bit 0 = Display Disable. When this bit is 1, either horizontal or vertical display end has occurred,
+		 * *             otherwise video data is being displayed.
+		 */
 		result = 0x04;
 		if (LOG_REGISTERS)
 			logerror("%08X:banshee_vga_r(%X)\n", activecpu_get_pc(), 0x300 + offset);

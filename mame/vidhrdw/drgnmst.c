@@ -208,9 +208,9 @@ VIDEO_UPDATE(drgnmst)
 		break;
 	case 0x38c0 : /* mastfury Sakamoto stage, Sya Ki stage same as above? but see note */
 		/*
-			 * should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
-			 * but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
-			 */
+		 * * should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
+		 * * but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
+		 */
 		tilemap_draw(bitmap, cliprect, drgnmst_bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, drgnmst_md_tilemap, 0, 0);
 		tilemap_draw(bitmap, cliprect, drgnmst_fg_tilemap, 0, 0);
@@ -290,9 +290,9 @@ VIDEO_UPDATE(mastfury)
 		break;
 	case 0x38c0 : /* mastfury Sakamoto stage, Sya Ki stage same as above? but see note */
 		/*
-			 * should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
-			 * but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
-			 */
+		 * * should fg also go above sprites? (it partially obscures 'time over' and bonus stage items on Sakamoto stage
+		 * * but explicitly changes from 2cc0 to display scores, which indicates there is maybe a difference)
+		 */
 		tilemap_draw(bitmap, cliprect, drgnmst_bg_tilemap, TILEMAP_IGNORE_TRANSPARENCY, 0);
 		tilemap_draw(bitmap, cliprect, drgnmst_md_tilemap, 0, 0);
 		tilemap_draw(bitmap, cliprect, drgnmst_fg_tilemap, 0, 0);

@@ -456,23 +456,23 @@ static void cbm_command(CBM_Drive* drive)
 	drive->cmdpos = 0;
 }
 
-/*
-  * 0x55 begin of command
-  *
-  * frame
-  * selector
-  * 0x81 device id
-  * 0x82 command
-  * 0x83 data
-  * 0x84 read byte
-  * handshake low
-  *
-  * byte (like in serial bus!)
-  *
-  * floppy drive delivers
-  * status 3 for file not found
-  * or filedata ended with status 3
-  */
+/**
+ * 0x55 begin of command
+ *
+ * frame
+ * selector
+ * 0x81 device id
+ * 0x82 command
+ * 0x83 data
+ * 0x84 read byte
+ * handshake low
+ *
+ * byte (like in serial bus!)
+ *
+ * floppy drive delivers
+ * status 3 for file not found
+ * or filedata ended with status 3
+ */
 void c1551_state(CBM_Drive* c1551)
 {
 #if VERBOSE_DBG
@@ -787,9 +787,9 @@ void vc1541_state(CBM_Drive* vc1541)
 		}
 		break;
 	/*
-		 * if computer lowers clk not in 200micros (last byte following)
-		 * negativ pulse on data by listener
-		 */
+	 * * if computer lowers clk not in 200micros (last byte following)
+	 * * negativ pulse on data by listener
+	 */
 	case 118 :
 		if (!cbm_serial.clock[0]) {
 			vc1541->i.serial.value = 0;

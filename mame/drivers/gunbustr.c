@@ -136,10 +136,10 @@ static WRITE32_HANDLER(gunbustr_input_w)
 	{
 		if (ACCESSING_MSB32) {
 			/*
-				 * game does not write a separate counter for coin 2!
-				 * It should disable both coins when 9 credits reached
-				 * see code $1d8a-f6... but for some reason it's not
-				 */
+			 * * game does not write a separate counter for coin 2!
+			 * * It should disable both coins when 9 credits reached
+			 * * see code $1d8a-f6... but for some reason it's not
+			 */
 			coin_lockout_w(0, data & 0x01000000);
 			coin_lockout_w(1, data & 0x02000000);
 			coin_counter_w(0, data & 0x04000000);

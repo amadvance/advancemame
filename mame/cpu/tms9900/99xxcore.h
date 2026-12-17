@@ -771,10 +771,10 @@ static void writebyteX(int addr, int data, int map_file)
 #elif (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9940_ID)
 /* 16-bit data bus, 16-bit address bus (internal bus in the case of TMS9940) */
 /*
-	 * Note that tms9900 actually never accesses a single byte : when performing byte operations,
-	 * it reads a 16-bit word, changes the revelant byte, then write a complete word.  You should
-	 * remember this when writing memory handlers.
-	 */
+ * * Note that tms9900 actually never accesses a single byte : when performing byte operations,
+ * * it reads a 16-bit word, changes the revelant byte, then write a complete word.  You should
+ * * remember this when writing memory handlers.
+ */
 /* This does not apply to tms9995 and tms99xxx, but does apply to tms9980 (see below). */
 
 #define readword(addr) program_read_word_16be(addr)
@@ -789,12 +789,11 @@ static void writebyteX(int addr, int data, int map_file)
 
 #elif (TMS99XX_MODEL == TMS9980_ID)
 /* 8-bit data bus, 14-bit address */
-/*
-	 * Note that tms9980 never accesses a single byte (however crazy it may seem).  Although this
-	 * makes memory access slower, I have emulated this feature, because if I did otherwise,
-	 * there would be some implementation problems in some driver sooner or later.
-	 */
-
+/**
+ * * Note that tms9980 never accesses a single byte (however crazy it may seem).  Although this
+ * * makes memory access slower, I have emulated this feature, because if I did otherwise,
+ * * there would be some implementation problems in some driver sooner or later.
+ */
 INLINE int readword(int addr)
 {
 	int val;
@@ -1410,9 +1409,9 @@ static int tms99xx_execute(int cycles)
 #if (HAS_OVERFLOW_INTERRUPT)
 #if (TMS99XX_MODEL == TMS9995_ID)
 			/*
-					 * Note that TI had some problem implementing this...  I don't know if this feature works on
-					 * a real-world TMS9995.
-					 */
+			 * * Note that TI had some problem implementing this...  I don't know if this feature works on
+			 * * a real-world TMS9995.
+			 */
 			if ((I.STATUS & ST_OVIE) && (I.STATUS & ST_OV) && (I.irq_level > 2))
 				I.irq_level = 2; /* interrupt request */
 #else
@@ -2656,11 +2655,11 @@ static void h0200(UINT16 opcode)
 	if ((opcode >= 0x0320) && (opcode < 0x0340)) { /* LMF */
 		                                       /* LMF --- Load memory Map File */
 		/*
-			 * Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
-			 * mapper chip to be associated with tms99000.
-			 * Syntax: "LMF Rn,m" loads map file m (0 or 1) with six words of memory, starting at address
-			 * specified in workspace register Rn (0 thru 15).
-			 */
+		 * * Used by the memory mapper on ti990/10 with mapping option, ti990/12, and the TIM99610
+		 * * mapper chip to be associated with tms99000.
+		 * * Syntax: "LMF Rn,m" loads map file m (0 or 1) with six words of memory, starting at address
+		 * * specified in workspace register Rn (0 thru 15).
+		 */
 #if HAS_PRIVILEGE
 		if (I.STATUS & ST_PR) {
 			HANDLE_PRIVILEGE_VIOLATION
@@ -3896,11 +3895,11 @@ static void h4000b(UINT16 opcode)
 		setst_byte_laep(value);
 #if (TMS99XX_MODEL <= TMS9985_ID)
 		/*
-			 * On ti990/10 and tms9900, MOVB needs to read destination, because it cannot actually
-			 * read one single byte.  It reads a word, replaces the revelant byte, then write
-			 * the result.  A tms9980 should not need to do so, but still does, because it is just
-			 * a tms9900 with a 16 to 8 bit multiplexer (instead of a new chip design, like tms9995).
-			 */
+		 * * On ti990/10 and tms9900, MOVB needs to read destination, because it cannot actually
+		 * * read one single byte.  It reads a word, replaces the revelant byte, then write
+		 * * the result.  A tms9980 should not need to do so, but still does, because it is just
+		 * * a tms9900 with a 16 to 8 bit multiplexer (instead of a new chip design, like tms9995).
+		 */
 		(void)readbyteX(dest, dst_map);
 #endif
 		writebyteX(dest, value, dst_map);

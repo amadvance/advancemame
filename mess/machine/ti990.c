@@ -102,7 +102,7 @@ void ti990_ckon_ckof_callback(int state)
 		ti990_set_int_line(5, 0);
 }
 
-/*
+/**
  * Control panel emulation
  *
  * three panel types
@@ -146,7 +146,6 @@ void ti990_ckon_ckof_callback(int state)
  * E: if 0, MDU unit present
  * F: flag (according to 990 handbook)
  */
-
 READ8_HANDLER(ti990_panel_read)
 {
 	if (offset == 1)

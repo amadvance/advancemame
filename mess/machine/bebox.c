@@ -788,15 +788,15 @@ static void scsi53c810_pci_write(int function, int offset, UINT32 data, UINT32 m
 		switch (offset) {
 		case 0x04 :
 			/*
-				 * command
-				 *
-				 * bit 8:   SERR/ Enable
-				 * bit 6:   Enable Parity Response
-				 * bit 4:   Write and Invalidate Mode
-				 * bit 2:   Enable Bus Mastering
-				 * bit 1:   Enable Memory Space
-				 * bit 0:   Enable IO Space
-				 */
+			 * * command
+			 *
+			 * * bit 8:   SERR/ Enable
+			 * * bit 6:   Enable Parity Response
+			 * * bit 4:   Write and Invalidate Mode
+			 * * bit 2:   Enable Bus Mastering
+			 * * bit 1:   Enable Memory Space
+			 * * bit 0:   Enable IO Space
+			 */
 			if (data & 0x02) {
 				/* brutal ugly hack; at some point the PCI code should be handling this stuff */
 				if (scsi53c810_data[5] != 0xFFFFFFF0) {

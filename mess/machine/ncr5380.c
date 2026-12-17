@@ -175,9 +175,9 @@ WRITE8_HANDLER(ncr5380_w)
 
 		if (data == 5) { /* want the bus? */
 			/*
-				 * if the device exists, make the bus busy.
-				 * otherwise don't.
-				 */
+			 * * if the device exists, make the bus busy.
+			 * * otherwise don't.
+			 */
 
 			if (devices[last_id].handler) {
 				n5380_Registers[R5380_BUSSTATUS] |= 0x40;

@@ -788,10 +788,10 @@ static READ8_HANDLER(avigo_unmapped_r)
  * bit 7: ??? if set, does a write 0x00 to 0x02e
  */
 
-/*
-   * port 0x029:
-   * port 0x02e
-   */
+/**
+ * * port 0x029:
+ * * port 0x02e
+ */
 static READ8_HANDLER(avigo_04_r)
 {
 	/* must be both 0 for it to boot! */

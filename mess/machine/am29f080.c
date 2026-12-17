@@ -136,9 +136,9 @@ int amd_flash_bank_handler_r(int index1, int offset)
 
 		/* get sector protection. 01 = write protected, 00 = write enabled */
 		/*
-				 * write protection applies to a group of sectors. Each sector is 64k, and
-				 * each group identifies two consecutive sectors. group 0 contains sector 0 and sector 1
-				 */
+		 * * write protection applies to a group of sectors. Each sector is 64k, and
+		 * * each group identifies two consecutive sectors. group 0 contains sector 0 and sector 1
+		 */
 		case 2 :
 		{
 			/* A19, A18, A17 define sector group */

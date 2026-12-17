@@ -1,8 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:ElSemi, R. Belmont
 /*
- * wd33c93.c
- *
  * WD/AMD 33c93 SCSI controller, as seen in
  * early PCs, some MSX add-ons, NEC PC-88, and SGI
  * Indigo, Indigo2, and Indy systems.
@@ -10,7 +8,6 @@
  * References:
  * WD 33c93 manual
  * NetBSD 33c93 driver
- *
  */
 
 /*
@@ -206,7 +203,9 @@ typedef struct {
 /* local instance of controller data */
 static _wd33c93_data scsi_data;
 
-/* convernience functions */
+/**
+ * Convernience functions
+ */
 static UINT8 wd33c93_getunit(void)
 {
 	/* return the destination unit id */
@@ -234,8 +233,8 @@ static int wd33c93_get_xfer_count(void)
 	return count;
 }
 
-/*
- * bus phase following a command: the SCSI devices of AdvanceMAME don't
+/**
+ * Bus phase following a command: the SCSI devices of AdvanceMAME don't
  * report it, so it's derived from the opcode as the MAME CD-ROM device does
  */
 static int wd33c93_get_phase(UINT8 opcode)
@@ -320,7 +319,9 @@ static void wd33c93_complete_cmd(UINT8 status)
 	timer_adjust(scsi_data.cmd_timer, TIME_IN_USEC(1), status, 0);
 }
 
-/* command handlers */
+/**
+ * Command handlers
+ */
 static void wd33c93_invalid_cmd(void)
 {
 	logerror("Unknown/Unimplemented SCSI controller command: %02x (PC=%x)\n", scsi_data.regs[WD_COMMAND], activecpu_get_pc());
@@ -510,7 +511,9 @@ static cmd_handler wd33c93_cmds[0x22] =
 	&wd33c93_invalid_cmd /* 0x21 - WD_CMD_TRANSFER_PAD (uninmplemented) */
 };
 
-/* Handle pending commands */
+/**
+ * Handle pending commands
+ */
 static void wd33c93_command(void)
 {
 	/* get the command */

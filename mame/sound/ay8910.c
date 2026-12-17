@@ -448,7 +448,9 @@ INLINE void update_envelope(struct AY8910* PSG)
 	}
 }
 
-/* advance a tone generator without computing its output */
+/**
+ * Advance a tone generator without computing its output
+ */
 INLINE void skip_tone(INT32* count, UINT8* output, INT32 period, INT32 ticks)
 {
 	*count -= ticks;

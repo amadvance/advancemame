@@ -408,15 +408,15 @@ INLINE void reikaids_info(int tile_index, int page, int layer, int gfxbank)
 	SET_TILE_INFO(layer, code, color, flags);
 }
 
-/*
-	 * reikaids_gfx_bank[0]:
-	 *      -xxx.x---   layer#1
-	 *      ----.-xxx   layer#3
-	 *
-	 * reikaids_gfx_bank[1]:
-	 *      xxxx.x---   layer#0
-	 *      ----.-xxx   layer#2
-	 */
+/**
+ * * reikaids_gfx_bank[0]:
+ * *      -xxx.x---   layer#1
+ * *      ----.-xxx   layer#3
+ *
+ * * reikaids_gfx_bank[1]:
+ * *      xxxx.x---   layer#0
+ * *      ----.-xxx   layer#2
+ */
 static void reikaids_get_info0_0(int tile_index) { reikaids_info(tile_index, 0, 0, (reikaids_gfx_bank[1] >> 3)); }
 static void reikaids_get_info1_0(int tile_index) { reikaids_info(tile_index, 1, 0, (reikaids_gfx_bank[1] >> 3)); }
 static void reikaids_get_info0_1(int tile_index) { reikaids_info(tile_index, 0, 1, ((reikaids_gfx_bank[0] & 0x78) >> 3)); }

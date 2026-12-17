@@ -436,9 +436,9 @@ int hash_data_extract_binary_checksum(const char* data, unsigned int function, u
 	/* Convert hex string into binary */
 	if (hex_string_to_binary(checksum, data, info->size)) {
 		/*
-			 * Invalid character: the checksum is treated as zero,
-			 *  and a warning is returned
-			 */
+		 * * Invalid character: the checksum is treated as zero,
+		 * *  and a warning is returned
+		 */
 		memset(checksum, '\0', info->size);
 		return 2;
 	}

@@ -111,7 +111,7 @@ static ADDRESS_MAP_START(twins_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x000f, 0x000f) AM_WRITE(portf_paloff1_w)
 ADDRESS_MAP_END
 
-/**
+/*
  * RAMDAC of the Ecogames set, the components are written in R, G, B order
  * after setting the index, then the index advances.
  */

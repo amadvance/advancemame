@@ -204,11 +204,11 @@ static READ16_HANDLER(iochip_0_r)
 	switch (offset & 7) {
 	case 0 :
 		/*
-			 * Input port:
-			 *  D7: (Not connected)
-			 *  D6: /INTR of ADC0804
-			 *  D5-D0: CN C pin 24-19 (switch state 0= open, 1= closed)
-			 */
+		 * * Input port:
+		 * *  D7: (Not connected)
+		 * *  D6: /INTR of ADC0804
+		 * *  D5-D0: CN C pin 24-19 (switch state 0= open, 1= closed)
+		 */
 		return iochip_r(0, 0, readinputport(0));
 
 	case 1 :
@@ -250,14 +250,14 @@ static WRITE16_HANDLER(iochip_0_w)
 	switch (offset) {
 	case 2 :
 		/*
-			 * Output port:
-			 *  D7: (Not connected)
-			 *  D6: (/WDC) - watchdog reset
-			 *  D5: Screen display (1= blanked, 0= displayed)
-			 *  D4-D2: (ADC2-0)
-			 *  D1: (CONT) - affects sprite hardware
-			 *  D0: Sound section reset (1= normal operation, 0= reset)
-			 */
+		 * * Output port:
+		 * *  D7: (Not connected)
+		 * *  D6: (/WDC) - watchdog reset
+		 * *  D5: Screen display (1= blanked, 0= displayed)
+		 * *  D4-D2: (ADC2-0)
+		 * *  D1: (CONT) - affects sprite hardware
+		 * *  D0: Sound section reset (1= normal operation, 0= reset)
+		 */
 		if (((oldval ^ data) & 0x40) && !(data & 0x40)) watchdog_reset_w(0, 0);
 		segaic16_set_display_enable(data & 0x20);
 		cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x01) ? CLEAR_LINE : ASSERT_LINE);
@@ -265,10 +265,10 @@ static WRITE16_HANDLER(iochip_0_w)
 
 	case 3 :
 		/*
-			 * Output port:
-			 *  D7: Amplifier mute control (1= sounding, 0= muted)
-			 *  D6-D0: CN D pin A17-A23 (output level 1= high, 0= low)
-			 */
+		 * * Output port:
+		 * *  D7: Amplifier mute control (1= sounding, 0= muted)
+		 * *  D6-D0: CN D pin A17-A23 (output level 1= high, 0= low)
+		 */
 		sound_global_enable(data & 0x80);
 		return;
 	}

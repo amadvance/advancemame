@@ -230,24 +230,24 @@ struct YM2151interface t5182_ym2151_interface =
 };
 
 /*
-	 * 4000-407F    RAM shared with main CPU
-	 * 4000 output queue length
-	 * 4001-4020 output queue
-	 * answers:
-	 *  80XX finished playing sound XX
-	 *  A0XX short contact on coin slot XX (coin error)
-	 *  A1XX inserted coin in slot XX
-	 * 4021 input queue length
-	 * 4022-4041 input queue
-	 * commands:
-	 *  80XX play sound XX
-	 *  81XX stop sound XX
-	 *  82XX stop all voices associated with timer A/B/both where XX = 01/02/03
-	 *  84XX play sound XX if it isn't already playing
-	 *  90XX reset
-	 *  A0XX
-	 * rest unused
-	 */
+ * * 4000-407F    RAM shared with main CPU
+ * * 4000 output queue length
+ * * 4001-4020 output queue
+ * * answers:
+ * *  80XX finished playing sound XX
+ * *  A0XX short contact on coin slot XX (coin error)
+ * *  A1XX inserted coin in slot XX
+ * * 4021 input queue length
+ * * 4022-4041 input queue
+ * * commands:
+ * *  80XX play sound XX
+ * *  81XX stop sound XX
+ * *  82XX stop all voices associated with timer A/B/both where XX = 01/02/03
+ * *  84XX play sound XX if it isn't already playing
+ * *  90XX reset
+ * *  A0XX
+ * * rest unused
+ */
 ADDRESS_MAP_START(t5182_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x1fff) AM_ROM /* internal ROM */
 	AM_RANGE(0x2000, 0x27ff) AM_RAM /* internal RAM */
@@ -255,18 +255,18 @@ ADDRESS_MAP_START(t5182_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x8000, 0xffff) AM_ROM /* external ROM */
 ADDRESS_MAP_END
 
-/*
-	 * 00  W YM2151 address
-	 * 01 RW YM2151 data
-	 * 10  W semaphore for shared RAM: set as in use
-	 * 11  W semaphore for shared RAM: set as not in use
-	 * 12  W clear IRQ from YM2151
-	 * 13  W clear IRQ from main CPU
-	 * 20 R  flags bit 0 = main CPU is accessing shared RAM????  bit 1 = main CPU generated IRQ
-	 * 30 R  coin inputs (bits 0 and 1, active high)
-	 * 40  W external ROM banking? (the only 0 bit enables a ROM)
-	 * 50  W test mode status flags (bit 0 = ROM test fail, bit 1 = RAM test fail, bit 2 = YM2151 IRQ not received)
-	 */
+/**
+ * * 00  W YM2151 address
+ * * 01 RW YM2151 data
+ * * 10  W semaphore for shared RAM: set as in use
+ * * 11  W semaphore for shared RAM: set as not in use
+ * * 12  W clear IRQ from YM2151
+ * * 13  W clear IRQ from main CPU
+ * * 20 R  flags bit 0 = main CPU is accessing shared RAM????  bit 1 = main CPU generated IRQ
+ * * 30 R  coin inputs (bits 0 and 1, active high)
+ * * 40  W external ROM banking? (the only 0 bit enables a ROM)
+ * * 50  W test mode status flags (bit 0 = ROM test fail, bit 1 = RAM test fail, bit 2 = YM2151 IRQ not received)
+ */
 static READ8_HANDLER(t5182_coin_r)
 {
 	/* drivers without the T5182_COIN port use their own coin hack */

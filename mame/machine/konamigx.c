@@ -1328,15 +1328,15 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 		code = layerid[i];
 		switch (code) {
 		/*
-			 * Background layers are represented by negative offset values as follow:
-			 *
-			 * 0+ : normal sprites
-			 * -1 : tile layer A - D
-			 * -2 : K053936 ROZ+ layer 1
-			 * -3 : K053936 ROZ+ layer 2
-			 * -4 : K053250 LVC layer 1
-			 * -5 : K053250 LVC layer 2
-			 */
+		 * * Background layers are represented by negative offset values as follow:
+		 *
+		 * * 0+ : normal sprites
+		 * * -1 : tile layer A - D
+		 * * -2 : K053936 ROZ+ layer 1
+		 * * -3 : K053936 ROZ+ layer 2
+		 * * -4 : K053250 LVC layer 1
+		 * * -5 : K053250 LVC layer 2
+		 */
 		case 4 :
 			offs = -128;
 			if (sub1flags & 0xf) {
@@ -1786,12 +1786,12 @@ WRITE16_HANDLER(K055550_word_w)
 
 		case 0x87 : /* unknown memory write (Violent Storm at 0x00b6ea) */
 			/*
-				 * Violent Storm writes the following data to the 55550 in mode 0x87.
-				 * All values are hardcoded and the write happens each frame during
-				 * gameplay. It refers to a 32x8-word list at 0x210e00 and seems to
-				 * be tied with another 13x128-byte table at 0x205080.
-				 * Both tables appear "check-only" and have little effect on gameplay.
-				 */
+			 * * Violent Storm writes the following data to the 55550 in mode 0x87.
+			 * * All values are hardcoded and the write happens each frame during
+			 * * gameplay. It refers to a 32x8-word list at 0x210e00 and seems to
+			 * * be tied with another 13x128-byte table at 0x205080.
+			 * * Both tables appear "check-only" and have little effect on gameplay.
+			 */
 			count = (prot_data[0] & 0xff) + 1; /* unknown ( byte 0x00) */
 			i = prot_data[1]; /* unknown ( byte 0x1f) */
 			adr = prot_data[7] << 16 | prot_data[8]; /* address (dword 0x210e00) */
@@ -1854,9 +1854,9 @@ WRITE16_HANDLER(K055550_word_w)
 			dy = (short)prot_data[0xd];
 
 			/*
-				 * it's not necessary to use lookup tables because Violent Storm
-				 * only calls the service once per enemy per frame.
-				 */
+			 * * it's not necessary to use lookup tables because Violent Storm
+			 * * only calls the service once per enemy per frame.
+			 */
 			if (dx) {
 				if (dy) {
 					angle = (atan((double)dy / dx) * 128.0) / M_PI;

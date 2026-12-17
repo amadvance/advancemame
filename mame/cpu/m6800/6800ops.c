@@ -510,8 +510,9 @@ INLINE void lsra(void)
 	A >>= 1; SET_Z8(A);
 }
 
-/* $45 ILLEGAL */
-
+/**
+ * $45 ILLEGAL
+ */
 INLINE void rora(void)
 {
 	UINT8 r;
@@ -556,8 +557,9 @@ INLINE void deca(void)
 	CLR_NZV; SET_FLAGS8D(A);
 }
 
-/* $4b ILLEGAL */
-
+/**
+ * $4b ILLEGAL
+ */
 INLINE void inca(void)
 {
 	++A;
@@ -620,8 +622,9 @@ INLINE void lsrb(void)
 	B >>= 1; SET_Z8(B);
 }
 
-/* $55 ILLEGAL */
-
+/**
+ * $55 ILLEGAL
+ */
 INLINE void rorb(void)
 {
 	UINT8 r;
@@ -666,8 +669,9 @@ INLINE void decb(void)
 	CLR_NZV; SET_FLAGS8D(B);
 }
 
-/* $5b ILLEGAL */
-
+/**
+ * $5b ILLEGAL
+ */
 INLINE void incb(void)
 {
 	++B;

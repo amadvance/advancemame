@@ -155,9 +155,9 @@ static void oric_vh_update_attribute(int c)
 
 		/* a different charset base is used depending on the video mode */
 		/*
-			 * hires takes all the data from 0x0a000 through to about 0x0bf68,
-			 * so the charset is moved to 0x09800
-			 */
+		 * * hires takes all the data from 0x0a000 through to about 0x0bf68,
+		 * * so the charset is moved to 0x09800
+		 */
 		/* text mode starts at 0x0bb80 and so the charset is in a different location */
 		if (vh_state.mode & (1 << 2)) {
 			/* set screen memory base and standard charset location for this mode */
@@ -168,9 +168,9 @@ static void oric_vh_update_attribute(int c)
 				vh_state.char_base = memory_get_read_ptr(0, ADDRESS_SPACE_PROGRAM, 0x09800);
 
 			/*
-				 * changing the mode also changes the position of the standard charset
-				 * and alternative charset
-				 */
+			 * * changing the mode also changes the position of the standard charset
+			 * * and alternative charset
+			 */
 			oric_refresh_charset();
 		} else {
 			/* set screen memory base and standard charset location for this mode */
@@ -181,9 +181,9 @@ static void oric_vh_update_attribute(int c)
 				vh_state.char_base = memory_get_read_ptr(0, ADDRESS_SPACE_PROGRAM, 0x0b400);
 
 			/*
-				 * changing the mode also changes the position of the standard charset
-				 * and alternative charset
-				 */
+			 * * changing the mode also changes the position of the standard charset
+			 * * and alternative charset
+			 */
 			oric_refresh_charset();
 		}
 	}

@@ -406,9 +406,9 @@ static void at_keyboard_standard_scancode_insert(int our_code, int pressed)
 	case 1 :
 	{
 		/*
-			 * the original code was designed for this set, and there is
-			 * a 1:1 correspondance for the scancodes
-			 */
+		 * * the original code was designed for this set, and there is
+		 * * a 1:1 correspondance for the scancodes
+		 */
 		scancode = our_code;
 
 		if (!pressed) {
@@ -738,11 +738,11 @@ void at_keyboard_write(UINT8 data)
 			at_keyboard_write(data);
 		} else {
 			/*
-				 * 00  return byte indicating scan code set in use
-				 * 01  select scan code set 1  (used on PC & XT)
-				 * 02  select scan code set 2
-				 * 03  select scan code set 3
-				 */
+			 * * 00  return byte indicating scan code set in use
+			 * * 01  select scan code set 1  (used on PC & XT)
+			 * * 02  select scan code set 2
+			 * * 03  select scan code set 3
+			 */
 
 			if (data == 0x00) {
 				at_keyboard_queue_insert(keyboard.scan_code_set);

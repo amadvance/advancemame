@@ -371,10 +371,10 @@ WRITE8_HANDLER(superpet_w)
 	case 2 :
 	case 3 :
 		/*
-			 * 3: 1 pull down diagnostic pin on the userport
-			 * 1: 1 if jumpered programable ram r/w
-			 * 0: 0 if jumpered programable m6809, 1 m6502 selected
-			 */
+		 * * 3: 1 pull down diagnostic pin on the userport
+		 * * 1: 1 if jumpered programable ram r/w
+		 * * 0: 0 if jumpered programable m6809, 1 m6502 selected
+		 */
 		break;
 
 	case 4 :

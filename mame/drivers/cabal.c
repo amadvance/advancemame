@@ -791,8 +791,10 @@ ROM_START(cabalbl)
 	ROM_REGION(0x8000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("cabal_20.bin", 0x00000, 0x08000, CRC(189033fd) SHA1(814f0cbc5f72345c04922d6d7c986f99d57335fa))
 
-	/* The bootleg versions use a sub-board instead of the mask ROMs
-	   the content is the same as the mask ROMs */
+	/*
+	 * The bootleg versions use a sub-board instead of the mask ROMs
+	 * the content is the same as the mask ROMs
+	 */
 
 	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
 	ROM_LOAD16_BYTE("cabal_15.bin", 0x00000, 0x10000, CRC(1023319b) SHA1(38fcc8159776b82779b3163329b07c61be939fae))

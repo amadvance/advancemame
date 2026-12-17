@@ -2,22 +2,22 @@
 // copyright-holders:David Haywood, Ernesto Corvi, Brad Oliver, Fabio Priuli
 
 /*
-    NES clones that don't fit anywhere else / Plug & Play (non-VT)
-*/
+ * NES clones that don't fit anywhere else / Plug & Play (non-VT)
+ */
 
 /*
-Differences from MAME:
-- The video uses the 2C03B PPU emulation with the palette of the 2C02. On
-  PAL boards the vblank and the NMI are delayed to the Dendy position. The
-  color emphasis is not emulated.
-- The PRG ROM is stored in a separate region and the selected banks are copied
-  in the CPU region, where the APU also reads the DPCM samples.
-- The sound uses the NTSC APU clock also on PAL boards, and the writes at
-  0x4011 go to a DAC.
-- The select button is mapped to button 3, and the Sudoku keys 8 and 4 to the
-  service buttons.
-- Popstar Karaoke is not included, as it has no ROM and needs a cartridge.
-*/
+ * Differences from MAME:
+ * - The video uses the 2C03B PPU emulation with the palette of the 2C02. On
+ *   PAL boards the vblank and the NMI are delayed to the Dendy position. The
+ *   color emphasis is not emulated.
+ * - The PRG ROM is stored in a separate region and the selected banks are copied
+ *   in the CPU region, where the APU also reads the DPCM samples.
+ * - The sound uses the NTSC APU clock also on PAL boards, and the writes at
+ *   0x4011 go to a DAC.
+ * - The select button is mapped to button 3, and the Sudoku keys 8 and 4 to the
+ *   service buttons.
+ * - Popstar Karaoke is not included, as it has no ROM and needs a cartridge.
+ */
 
 #include <math.h>
 #include "driver.h"
@@ -42,12 +42,6 @@ static int prg_page[4];
 static UINT8 latch[2];
 static UINT8 previous_strobe;
 static UINT8 regs[4];
-
-/*************************************
- *
- *  Common
- *
- *************************************/
 
 /**
  * Map a PRG bank starting at the 8k slot.
@@ -162,12 +156,6 @@ static ADDRESS_MAP_START(nes_clone_map, ADDRESS_SPACE_PROGRAM, 8)
 	NES_CLONE_RANGES
 ADDRESS_MAP_END
 
-/*************************************
- *
- *  Dance 2000 and Sudoku
- *
- *************************************/
-
 static WRITE8_HANDLER(bank32_w)
 {
 	prg_bank(0, 4, data);
@@ -190,12 +178,6 @@ static MACHINE_RESET(dnce2000)
 	pal_reset();
 	prg_bank(0, 4, 0);
 }
-
-/*************************************
- *
- *  Virtual TV Soccer and DanZ Kara
- *
- *************************************/
 
 static WRITE8_HANDLER(vtvsocr_bank_w)
 {
@@ -221,12 +203,6 @@ static MACHINE_RESET(danzkara)
 	pal_reset();
 }
 
-/*************************************
- *
- *  Twin Dancers
- *
- *************************************/
-
 static void twindncr_update(void)
 {
 	prg_bank(0, 4, ((regs[0] >> 1) & 0x03) | ((regs[1] & 0x03) << 2));
@@ -250,12 +226,6 @@ static MACHINE_RESET(twindncr)
 	memset(regs, 0, sizeof(regs));
 	twindncr_update();
 }
-
-/*************************************
- *
- *  Dancing Expert
- *
- *************************************/
 
 static void dancexpt_chr_update(void)
 {
@@ -310,12 +280,6 @@ static MACHINE_RESET(dancexpt)
 	ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
 }
 
-/*************************************
- *
- *  Rumble Station
- *
- *************************************/
-
 static void rumblstn_update(void)
 {
 	chr_bank(((regs[0] >> 4) << 3) | ((regs[1] >> 4) & 0x07));
@@ -347,12 +311,6 @@ static MACHINE_RESET(rumblstn)
 	rumblstn_update();
 	ppu2c03b_set_mirroring(0, PPU_MIRROR_HORZ);
 }
-
-/*************************************
- *
- *  9-in-1
- *
- *************************************/
 
 static void nes9in1_update(void)
 {
@@ -401,12 +359,6 @@ static DRIVER_INIT(nes9in1)
 {
 	memset(regs, 0, sizeof(regs));
 }
-
-/*************************************
- *
- *  2 Player Athletics
- *
- *************************************/
 
 static void pathlet_update(void)
 {
@@ -460,12 +412,6 @@ static MACHINE_RESET(pathlet)
 	pathlet_update();
 }
 
-/*************************************
- *
- *  N-Vision Baseball
- *
- *************************************/
-
 static WRITE8_HANDLER(nvbaseb_bank_w)
 {
 	/* only the address selects the banks, the data is ignored */
@@ -477,12 +423,6 @@ static ADDRESS_MAP_START(nvbaseb_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(nvbaseb_bank_w)
 	NES_CLONE_RANGES
 ADDRESS_MAP_END
-
-/*************************************
- *
- *  MMC3 like boards
- *
- *************************************/
 
 enum {
 	MMC3_FLASHBACK, /* CHR RAM */
@@ -698,7 +638,9 @@ static DRIVER_INIT(taikee)
 	mmc3_type = MMC3_TAIKEE;
 }
 
-/* direct reads of the ports, without the shift register */
+/**
+ * Direct reads of the ports, without the shift register
+ */
 static READ8_HANDLER(vtvppong_in0_r)
 {
 	return readinputport(0);
@@ -754,12 +696,6 @@ static DRIVER_INIT(sudoku)
 	memcpy(src, buffer, len);
 	free(buffer);
 }
-
-/*************************************
- *
- *  Input ports
- *
- *************************************/
 
 #define NES_PAD(player, start) \
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(player) PORT_NAME("A") \
@@ -907,12 +843,6 @@ INPUT_PORTS_START(vtvppong)
 	PORT_BIT(0xe0, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
-/*************************************
- *
- *  Machine drivers
- *
- *************************************/
-
 static void ppu_nmi(int num, int* ppu_regs)
 {
 	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
@@ -928,7 +858,9 @@ static const ppu2c03b_interface ppu_interface =
 	{ ppu_nmi } /* nmi */
 };
 
-/* palette of the composite 2C02, converted from the YUV color space */
+/**
+ * Palette of the composite 2C02, converted from the YUV color space
+ */
 static PALETTE_INIT(nes_clone)
 {
 	static const double brightness[3][4] =
@@ -1107,12 +1039,6 @@ static MACHINE_DRIVER_START(mmc3)
 	MDRV_MACHINE_RESET(mmc3)
 MACHINE_DRIVER_END
 
-/*************************************
- *
- *  ROM definitions
- *
- *************************************/
-
 ROM_START(afbm7800)
 	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
 	ROM_REGION(0x100000, REGION_USER1, 0)
@@ -1251,12 +1177,6 @@ ROM_START(nes9in1)
 	ROM_REGION(0x10000, REGION_GFX1, 0)
 	ROM_LOAD("chr_64kb.bin", 0x00000, 0x10000, CRC(705af081) SHA1(7dd1d84b3b92a57defb05b59e7564f80c4817e45))
 ROM_END
-
-/*************************************
- *
- *  Game drivers
- *
- *************************************/
 
 GAME(2004, afbm7800, 0, mmc3, nes_clone, afbm7800, ROT0, "Atari / Nice Code", "Atari Flashback Mini 7800", 0)
 GAME(200 ? , dnce2000, 0, dnce2000, dnce2000, 0, ROT0, "Shenzhen Soyin Electric Appliance Ind. Co., Ltd.", "Dance 2000 / Hot 2000 (Jin Bao TV Dancing Carpet, SY-2000-04)", 0)

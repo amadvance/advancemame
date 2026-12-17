@@ -364,11 +364,11 @@ WRITE8_HANDLER(swmathbx_w)
 		divisor = (divisor & 0xff00) | data;
 
 		/*
-			 * Simple restoring division as shown in the
-			 * schematics. The algorithm produces the same "wrong"
-			 * results as the hardware if divisor < 2*dividend or
-			 * divisor > 0x8000.
-			 */
+		 * * Simple restoring division as shown in the
+		 * * schematics. The algorithm produces the same "wrong"
+		 * * results as the hardware if divisor < 2*dividend or
+		 * * divisor > 0x8000.
+		 */
 		for (i = 1; i < 16; i++) {
 			quotient_shift <<= 1;
 			if (((INT32)dvd_shift + (divisor ^ 0xffff) + 1) & 0x10000) {

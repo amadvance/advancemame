@@ -292,9 +292,9 @@ static INTERRUPT_GEN(xexex_interrupt)
 		}
 
 		/*
-			 * IRQ 4 is the V-blank interrupt. It controls color, sound and
-			 * vital game logics that shouldn't be interfered by frame-drop.
-			 */
+		 * * IRQ 4 is the V-blank interrupt. It controls color, sound and
+		 * * vital game logics that shouldn't be interfered by frame-drop.
+		 */
 		if (cur_control2 & 0x0800)
 			cpunum_set_input_line(0, 4, HOLD_LINE);
 		break;

@@ -677,9 +677,9 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 					INT64 output1 = 0, output2 = 0, output3 = 0, output4 = 0, phase_mod1 = 0, phase_mod2 = 0;
 					switch (chip->slots[slot1].algorithm) {
 					/*
-							 * <--------|
-							 * +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
-							 */
+					 * * <--------|
+					 * * +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
+					 */
 					case 0 :
 						phase_mod1 = calculate_2op_fm_0(chip, slot1, slot3);
 						phase_mod2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
@@ -687,9 +687,9 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * <-----------------|
-							 * +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
-							 */
+					 * * <-----------------|
+					 * * +--[S1]--+--[S3]--+--[S2]--+--[S4]-->
+					 */
 					case 1 :
 						phase_mod1 = calculate_2op_fm_1(chip, slot1, slot3);
 						phase_mod2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
@@ -697,10 +697,10 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * <--------|
-							 * +--[S1]--|
-							 * ---[S3]--+--[S2]--+--[S4]-->
-							 */
+					 * * <--------|
+					 * * +--[S1]--|
+					 * * ---[S3]--+--[S2]--+--[S4]-->
+					 */
 					case 2 :
 						phase_mod1 = (calculate_1op_fm_1(chip, slot1) + calculate_1op_fm_0(chip, slot3, 0)) / 2;
 						phase_mod2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
@@ -708,10 +708,10 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 *          <--------|
-							 *          +--[S1]--|
-							 * ---[S3]--+--[S2]--+--[S4]-->
-							 */
+					 * *          <--------|
+					 * *          +--[S1]--|
+					 * * ---[S3]--+--[S2]--+--[S4]-->
+					 */
 					case 3 :
 						phase_mod1 = calculate_1op_fm_0(chip, slot3, 0);
 						phase_mod2 = (calculate_1op_fm_0(chip, slot2, phase_mod1) + calculate_1op_fm_1(chip, slot1)) / 2;
@@ -719,30 +719,30 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * <--------|  --[S2]--|
-							 * ---[S1]--|-+--[S3]--+--[S4]-->
-							 */
+					 * * <--------|  --[S2]--|
+					 * * ---[S1]--|-+--[S3]--+--[S4]-->
+					 */
 					case 4 :
 						phase_mod1 = (calculate_2op_fm_0(chip, slot1, slot3) + calculate_1op_fm_0(chip, slot2, 0)) / 2;
 						output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 						break;
 
 					/*
-							 *           --[S2]-----|
-							 * <-----------------|  |
-							 * ---[S1]--+--[S3]--|--+--[S4]-->
-							 */
+					 * *           --[S2]-----|
+					 * * <-----------------|  |
+					 * * ---[S1]--+--[S3]--|--+--[S4]-->
+					 */
 					case 5 :
 						phase_mod1 = (calculate_2op_fm_1(chip, slot1, slot3) + calculate_1op_fm_0(chip, slot2, 0)) / 2;
 						output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
 						break;
 
 					/*
-							 * ---[S2]-----+--[S4]--|
-							 *                      |
-							 * <--------|           |
-							 * +--[S1]--|--+--[S3]--+-->
-							 */
+					 * * ---[S2]-----+--[S4]--|
+					 * *                      |
+					 * * <--------|           |
+					 * * +--[S1]--|--+--[S3]--+-->
+					 */
 					case 6 :
 						output3 = calculate_2op_fm_0(chip, slot1, slot3);
 						phase_mod1 = calculate_1op_fm_0(chip, slot2, 0);
@@ -750,11 +750,11 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * ---[S2]--+--[S4]-----|
-							 *                      |
-							 * <-----------------|  |
-							 * +--[S1]--+--[S3]--|--+-->
-							 */
+					 * * ---[S2]--+--[S4]-----|
+					 * *                      |
+					 * * <-----------------|  |
+					 * * +--[S1]--+--[S3]--|--+-->
+					 */
 					case 7 :
 						output3 = calculate_2op_fm_1(chip, slot1, slot3);
 						phase_mod1 = calculate_1op_fm_0(chip, slot2, 0);
@@ -762,11 +762,11 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * ---[S3]--+--[S2]--+--[S4]--|
-							 *                            |
-							 * <--------|                 |
-							 * +--[S1]--|-----------------+-->
-							 */
+					 * * ---[S3]--+--[S2]--+--[S4]--|
+					 * *                            |
+					 * * <--------|                 |
+					 * * +--[S1]--|-----------------+-->
+					 */
 					case 8 :
 						output1 = calculate_1op_fm_1(chip, slot1);
 						phase_mod1 = calculate_1op_fm_0(chip, slot3, 0);
@@ -775,12 +775,12 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 *         <--------|
-							 * -----------[S1]--|
-							 *                  |
-							 * --[S3]--|        |
-							 * --[S2]--+--[S4]--+-->
-							 */
+					 * *         <--------|
+					 * * -----------[S1]--|
+					 * *                  |
+					 * * --[S3]--|        |
+					 * * --[S2]--+--[S4]--+-->
+					 */
 					case 9 :
 						phase_mod1 = (calculate_1op_fm_0(chip, slot2, 0) + calculate_1op_fm_0(chip, slot3, 0)) / 2;
 						output4 = calculate_1op_fm_0(chip, slot4, phase_mod1);
@@ -788,11 +788,11 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 *           --[S4]--|
-							 *           --[S2]--+
-							 * <--------|        |
-							 * +--[S1]--+--[S3]--+-->
-							 */
+					 * *           --[S4]--|
+					 * *           --[S2]--+
+					 * * <--------|        |
+					 * * +--[S1]--+--[S3]--+-->
+					 */
 					case 10 :
 						output3 = calculate_2op_fm_0(chip, slot1, slot3);
 						output2 = calculate_1op_fm_0(chip, slot2, 0);
@@ -800,11 +800,11 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 *           --[S4]-----|
-							 *           --[S2]-----+
-							 * <-----------------|  |
-							 * +--[S1]--+--[S3]--|--+-->
-							 */
+					 * *           --[S4]-----|
+					 * *           --[S2]-----+
+					 * * <-----------------|  |
+					 * * +--[S1]--+--[S3]--|--+-->
+					 */
 					case 11 :
 						output3 = calculate_2op_fm_1(chip, slot1, slot3);
 						output2 = calculate_1op_fm_0(chip, slot2, 0);
@@ -812,10 +812,10 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 *            |--+--[S4]--+
-							 * <--------| |--+--[S3]--+
-							 * +--[S1]--+-|--+--[S2]--+-->
-							 */
+					 * *            |--+--[S4]--+
+					 * * <--------| |--+--[S3]--+
+					 * * +--[S1]--+-|--+--[S2]--+-->
+					 */
 					case 12 :
 						phase_mod1 = calculate_1op_fm_1(chip, slot1);
 						output2 = calculate_1op_fm_0(chip, slot2, phase_mod1);
@@ -824,12 +824,12 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * ---[S3]--+--[S2]--+
-							 *                   |
-							 * ---[S4]-----------+
-							 * <--------|        |
-							 * +--[S1]--|--------+-->
-							 */
+					 * * ---[S3]--+--[S2]--+
+					 * *                   |
+					 * * ---[S4]-----------+
+					 * * <--------|        |
+					 * * +--[S1]--|--------+-->
+					 */
 					case 13 :
 						output1 = calculate_1op_fm_1(chip, slot1);
 						phase_mod1 = calculate_1op_fm_0(chip, slot3, 0);
@@ -838,11 +838,11 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * ---[S2]----+--[S4]--+
-							 *                     |
-							 * <--------| +--[S3]--|
-							 * +--[S1]--+-|--------+-->
-							 */
+					 * * ---[S2]----+--[S4]--+
+					 * *                     |
+					 * * <--------| +--[S3]--|
+					 * * +--[S1]--+-|--------+-->
+					 */
 					case 14 :
 						output1 = calculate_1op_fm_1(chip, slot1);
 						phase_mod1 = output1;
@@ -852,12 +852,12 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 *  --[S4]-----+
-							 *  --[S2]-----+
-							 *  --[S3]-----+
-							 * <--------|  |
-							 * +--[S1]--|--+-->
-							 */
+					 * *  --[S4]-----+
+					 * *  --[S2]-----+
+					 * *  --[S3]-----+
+					 * * <--------|  |
+					 * * +--[S1]--|--+-->
+					 */
 					case 15 :
 						output1 = calculate_1op_fm_1(chip, slot1);
 						output2 = calculate_1op_fm_0(chip, slot2, 0);
@@ -891,34 +891,34 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						INT64 output1 = 0, output2 = 0, phase_mod = 0;
 						switch (chip->slots[slot1].algorithm & 3) {
 						/*
-								 * <--------|
-								 * +--[S1]--+--[S3]-->
-								 */
+						 * * <--------|
+						 * * +--[S1]--+--[S3]-->
+						 */
 						case 0 :
 							output2 = calculate_2op_fm_0(chip, slot1, slot2);
 							break;
 
 						/*
-								 * <-----------------|
-								 * +--[S1]--+--[S3]--|-->
-								 */
+						 * * <-----------------|
+						 * * +--[S1]--+--[S3]--|-->
+						 */
 						case 1 :
 							output2 = calculate_2op_fm_1(chip, slot1, slot2);
 							break;
 
 						/*
-								 * ---[S3]-----|
-								 * <--------|  |
-								 * +--[S1]--|--+-->
-								 */
+						 * * ---[S3]-----|
+						 * * <--------|  |
+						 * * +--[S1]--|--+-->
+						 */
 						case 2 :
 							output1 = calculate_1op_fm_1(chip, slot1);
 							output2 = calculate_1op_fm_0(chip, slot2, 0);
 							break;
 						/*
-								 * <--------| +--[S3]--|
-								 * +--[S1]--|-|--------+-->
-								 */
+						 * * <--------| +--[S3]--|
+						 * * +--[S1]--|-|--------+-->
+						 */
 						case 3 :
 							output1 = calculate_1op_fm_1(chip, slot1);
 							phase_mod = output1;
@@ -948,38 +948,38 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 					INT64 output1 = 0, output2 = 0, output3 = 0, phase_mod = 0;
 					switch (chip->slots[slot1].algorithm & 7) {
 					/*
-							 * <--------|
-							 * +--[S1]--+--[S3]--+--[S2]-->
-							 */
+					 * * <--------|
+					 * * +--[S1]--+--[S3]--+--[S2]-->
+					 */
 					case 0 :
 						phase_mod = calculate_2op_fm_0(chip, slot1, slot3);
 						output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 						break;
 
 					/*
-							 * <-----------------|
-							 * +--[S1]--+--[S3]--+--[S2]-->
-							 */
+					 * * <-----------------|
+					 * * +--[S1]--+--[S3]--+--[S2]-->
+					 */
 					case 1 :
 						phase_mod = calculate_2op_fm_1(chip, slot1, slot3);
 						output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 						break;
 
 					/*
-							 * ---[S3]-----|
-							 * <--------|  |
-							 * +--[S1]--+--+--[S2]-->
-							 */
+					 * * ---[S3]-----|
+					 * * <--------|  |
+					 * * +--[S1]--+--+--[S2]-->
+					 */
 					case 2 :
 						phase_mod = (calculate_1op_fm_1(chip, slot1) + calculate_1op_fm_0(chip, slot3, 0)) / 2;
 						output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
 						break;
 
 					/*
-							 * ---[S3]--+--[S2]--|
-							 * <--------|        |
-							 * +--[S1]--|--------+-->
-							 */
+					 * * ---[S3]--+--[S2]--|
+					 * * <--------|        |
+					 * * +--[S1]--|--------+-->
+					 */
 					case 3 :
 						phase_mod = calculate_1op_fm_0(chip, slot3, 0);
 						output2 = calculate_1op_fm_0(chip, slot2, phase_mod);
@@ -987,31 +987,31 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * ------------[S2]--|
-							 * <--------|        |
-							 * +--[S1]--+--[S3]--+-->
-							 */
+					 * * ------------[S2]--|
+					 * * <--------|        |
+					 * * +--[S1]--+--[S3]--+-->
+					 */
 					case 4 :
 						output3 = calculate_2op_fm_0(chip, slot1, slot3);
 						output2 = calculate_1op_fm_0(chip, slot2, 0);
 						break;
 
 					/*
-							 * ------------[S2]--|
-							 * <-----------------|
-							 * +--[S1]--+--[S3]--+-->
-							 */
+					 * * ------------[S2]--|
+					 * * <-----------------|
+					 * * +--[S1]--+--[S3]--+-->
+					 */
 					case 5 :
 						output3 = calculate_2op_fm_1(chip, slot1, slot3);
 						output2 = calculate_1op_fm_0(chip, slot2, 0);
 						break;
 
 					/*
-							 * ---[S2]-----|
-							 * ---[S3]-----+
-							 * <--------|  |
-							 * +--[S1]--+--+-->
-							 */
+					 * * ---[S2]-----|
+					 * * ---[S3]-----+
+					 * * <--------|  |
+					 * * +--[S1]--+--+-->
+					 */
 					case 6 :
 						output1 = calculate_1op_fm_1(chip, slot1);
 						output3 = calculate_1op_fm_0(chip, slot3, 0);
@@ -1019,10 +1019,10 @@ static void ymf271_update(void* param, stream_sample_t** inputs, stream_sample_t
 						break;
 
 					/*
-							 * --------------[S2]--+
-							 * <--------| +--[S3]--|
-							 * +--[S1]--+-|--------+-->
-							 */
+					 * * --------------[S2]--+
+					 * * <--------| +--[S3]--|
+					 * * +--[S1]--+-|--------+-->
+					 */
 					case 7 :
 						output1 = calculate_1op_fm_1(chip, slot1);
 						phase_mod = output1;

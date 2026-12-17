@@ -20,17 +20,17 @@ struct sbox_set {
 };
 
 /*
-We are using 8 bits keys with the following subfields' structure:
-bits 0-3 is a index of 16-bits XOR (only 11 was used in known games)
-bits 4-5 is a index to the sboxes table
-bits 6-7 is a index to the permutation table
-
-These subfields could be differing from the "real" ones in the following ways:
-- Current keys equal to decrypted game code binary 8-bit sum (of each byte's swapped 4-bit nibbles)
-- Every one of the index subfields could be suffering an arbitrary bitswap and XOR
-- The 16-bits-XOR subfield could suffer an arbitrary XOR which could depend on the 4 index bits (that is: a different XOR per every index combination)
-- Of course, the way in which we are mixing 3 subfields in one only key is arbitrary too.
-*/
+ * We are using 8 bits keys with the following subfields' structure:
+ * bits 0-3 is a index of 16-bits XOR (only 11 was used in known games)
+ * bits 4-5 is a index to the sboxes table
+ * bits 6-7 is a index to the permutation table
+ *
+ * These subfields could be differing from the "real" ones in the following ways:
+ * - Current keys equal to decrypted game code binary 8-bit sum (of each byte's swapped 4-bit nibbles)
+ * - Every one of the index subfields could be suffering an arbitrary bitswap and XOR
+ * - The 16-bits-XOR subfield could suffer an arbitrary XOR which could depend on the 4 index bits (that is: a different XOR per every index combination)
+ * - Of course, the way in which we are mixing 3 subfields in one only key is arbitrary too.
+ */
 
 static const int permutation_table[4][16] =
 {
@@ -68,7 +68,7 @@ static const struct sbox_set sboxes_table[4] =
 	}
 };
 
-static const int xor_table[16] = // -1 = unknown/unused
+static const int xor_table[16] = /* -1 = unknown/unused */
 {
 	0x0000, -1, 0x97CF, 0x4BE3, 0x2255, 0x8DD6, -1, 0xC6A2, 0xA1E8, 0xB3BF, 0x3B1A, 0x547A, -1, 0x935F, -1, -1
 };
@@ -126,7 +126,9 @@ static UINT16 cart_word(UINT32 word)
 	return decrypt_word(raw_word(word), word, cart.key);
 }
 
-/* The cartridge feeds decrypted 32-byte blocks to the G1 DMA. */
+/**
+ * The cartridge feeds decrypted 32-byte blocks to the G1 DMA.
+ */
 static const UINT8* aw_dma_get(UINT32* limit)
 {
 	int i;

@@ -37,7 +37,9 @@ static UINT8 ser_read(void)
 	return data;
 }
 
-/* sends a message followed by its checksum, drops it if the receiver is too slow */
+/**
+ * Sends a message followed by its checksum, drops it if the receiver is too slow
+ */
 static void ser_send(const UINT8* msg, unsigned size)
 {
 	UINT8 sum = 0;
@@ -162,7 +164,9 @@ static UINT8 card_status1(void)
 	return ((card_door_open ? 2 : 1) << 6) | 0x20 | (card_inserted ? 0x18 : 0);
 }
 
-/* the track number selects the offset and size of the data */
+/**
+ * The track number selects the offset and size of the data
+ */
 static unsigned card_track(UINT8 track, unsigned* size)
 {
 	switch (track) {
@@ -398,13 +402,17 @@ INLINE UINT32 hop_get(unsigned offset)
 	return hop_in[offset] | (hop_in[offset + 1] << 8) | (hop_in[offset + 2] << 16) | ((UINT32)hop_in[offset + 3] << 24);
 }
 
-/* clears the payload of the given number of values */
+/**
+ * Clears the payload of the given number of values
+ */
 static void hop_begin(unsigned count)
 {
 	memset(hop_payload, 0, count * 4);
 }
 
-/* sends the payload of the given number of values, without the last byte as Flycast */
+/**
+ * Sends the payload of the given number of values, without the last byte as Flycast
+ */
 static void hop_send(UINT8 command, unsigned count)
 {
 	unsigned len = count * 4 - 1;
@@ -495,7 +503,9 @@ static void hop_set_defaults(void)
 	hop_total_credit = hop_min_bet;
 }
 
-/* coin in, or pay win with the won and paid amounts, the 837-14438 has an error code before the status */
+/**
+ * Coin in, or pay win with the won and paid amounts, the 837-14438 has an error code before the status
+ */
 static void hop_send_credits(UINT8 command, int pay)
 {
 	unsigned base = hop_14438 ? 1 : 0;
@@ -685,7 +695,9 @@ static void hop14_set_defaults(void)
 	hop_total_credit = hop_min_bet;
 }
 
-/* the settings with an unknown value before the max pay and the currency after them */
+/**
+ * The settings with an unknown value before the max pay and the currency after them
+ */
 static void hop14_settings(unsigned index)
 {
 	hop_settings(index);
@@ -823,7 +835,9 @@ static UINT8 hop_read(void)
 	return hop_out_pos < hop_out_count ? hop_out[hop_out_pos++] : 0;
 }
 
-/* the medal input is sent on the press after the power on */
+/**
+ * The medal input is sent on the press after the power on
+ */
 static void hop_poll(int param)
 {
 	UINT8 key = readinputportbytag_safe("HOPPER", 0) & 1;

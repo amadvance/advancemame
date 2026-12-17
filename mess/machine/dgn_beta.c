@@ -206,8 +206,9 @@ static int TaskReg; /* Task register, for current task */
 static int PIATaskReg; /* Set to what PIA is set to, may not be same as TaskReg */
 static int EnableMapRegs; /* Should we use map registers, or just map normal */
 static struct PageReg   PageRegs[MaxTasks + 1][MaxPage + 1]; /* 16 sets of 16 page regs, allowing for 16 seperate contexts */
-/* Task 17 is power on default, when banking not enabled */
-
+/**
+ * Task 17 is power on default, when banking not enabled
+ */
 int IsIOPage(int Page)
 {
 	if ((Page == IOPage) || (Page == IOPage + 1))

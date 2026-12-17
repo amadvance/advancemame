@@ -807,9 +807,9 @@ static int jit_classify(UINT32 op)
 		if (OPC_RS(op) == 0x08) /* BC1F, BC1T, BC1FL, BC1TL */
 			return JIT_BRANCH;
 		/*
-			 * An enabled division exception must leave the destination
-			 * intact and enter the guest exception handler at the fault.
-			 */
+		 * * An enabled division exception must leave the destination
+		 * * intact and enter the guest exception handler at the fault.
+		 */
 		if (cop1_division(op))
 			return JIT_NONE;
 		/* the rest through the interpreter's code, with a run time */

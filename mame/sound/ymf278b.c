@@ -442,10 +442,10 @@ static void ymf278b_C_w(YMF278BChip* chip, UINT8 reg, UINT8 data)
 				int oct;
 
 				/*
-					 * a key on with the key already on doesn't retrigger the
-					 * sample (as in current MAME): Asura Buster writes the key
-					 * on again about once a second while a sound plays
-					 */
+				 * * a key on with the key already on doesn't retrigger the
+				 * * sample (as in current MAME): Asura Buster writes the key
+				 * * on again about once a second while a sound plays
+				 */
 				if (slot->KEY_ON)
 					break;
 				slot->KEY_ON = 1;

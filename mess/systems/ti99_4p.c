@@ -132,17 +132,17 @@ INPUT_PORTS_START(ti99_4p)
 	PORT_START /* col 0 */
 	PORT_BIT(0x0088, IP_ACTIVE_LOW, IPT_UNUSED)
 	/*
-		 * The original control key is located on the left, but we accept the
-		 * right control key as well
-		 */
+	 * * The original control key is located on the left, but we accept the
+	 * * right control key as well
+	 */
 	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("CTRL") PORT_CODE(KEYCODE_LCONTROL) PORT_CODE(KEYCODE_RCONTROL)
 	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_LSHIFT) PORT_CHAR(UCHAR_SHIFT_1)
 	/* TI99/4a has a second shift key which maps the same */
 	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("SHIFT") PORT_CODE(KEYCODE_RSHIFT) PORT_CHAR(UCHAR_SHIFT_1)
 	/*
-		 * The original control key is located on the right, but we accept the
-		 * left function key as well
-		 */
+	 * * The original control key is located on the right, but we accept the
+	 * * left function key as well
+	 */
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("FCTN") PORT_CODE(KEYCODE_RALT) PORT_CODE(KEYCODE_LALT) PORT_CHAR(UCHAR_SHIFT_2)
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("ENTER") PORT_CODE(KEYCODE_ENTER) PORT_CHAR(13)
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_KEYBOARD) PORT_NAME("(SPACE)") PORT_CODE(KEYCODE_SPACE) PORT_CHAR(' ')

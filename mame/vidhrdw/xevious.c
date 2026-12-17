@@ -274,8 +274,8 @@ READ8_HANDLER(xevious_bb_r)
 	return dat2;
 }
 
-/*
- * background pattern data
+/**
+ * Background pattern data
  *
  * colorram mapping
  * b000-bfff background attribute
@@ -316,7 +316,6 @@ READ8_HANDLER(xevious_bb_r)
  *
  * ROM 3M,3L color replace table for sprite
  */
-
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs, sx, sy;

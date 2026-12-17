@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont
-/*****************************************************************************
+/*
+ * Portable Hitachi SH-4 (SH7750 family) emulator interface
  *
- *   sh4.h
- *   Portable Hitachi SH-4 (SH7750 family) emulator interface
- *
- *   By R. Belmont, based on sh2.c by Juergen Buchmueller, Mariusz Wojcieszek,
- *      Olivier Galibert, Sylvain Glaize, and James Forshaw.
- *
- *****************************************************************************/
+ * By R. Belmont, based on sh2.c by Juergen Buchmueller, Mariusz Wojcieszek,
+ *    Olivier Galibert, Sylvain Glaize, and James Forshaw.
+ */
 
 #ifndef __SH4_H__
 #define __SH4_H__
@@ -94,7 +91,7 @@ enum {
 	SH4_IOPORT_16=8 * 0,
 	SH4_IOPORT_4=8 * 1,
 	SH4_IOPORT_DMA=8 * 2,
-	// future use
+	/* future use */
 	SH4_IOPORT_SCI=8 * 3,
 	SH4_IOPORT_SCIF=8 * 4
 };

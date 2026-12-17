@@ -2971,16 +2971,16 @@ int TC0480SCP_vh_start(int gfxnum, int pixels, int x_offset, int y_offset, int t
 	yd = TC0480SCP_y_offs;
 
 	/*
-		 * Metalb and Deadconx have minor screenflip issues: blue planet
-		 * is off on x axis by 1 and in Deadconx the dark blue screen
-		 * between stages also seems off by 1 pixel.
-		 */
+	 * * Metalb and Deadconx have minor screenflip issues: blue planet
+	 * * is off on x axis by 1 and in Deadconx the dark blue screen
+	 * * between stages also seems off by 1 pixel.
+	 */
 
 	/*
-		 * It's not possible to get the text scrolldx calculations
-		 * harmonised with the other layers: xd-2, 315-xd is the
-		 * next valid pair:- the numbers diverge from xd, 319-xd
-		 */
+	 * * It's not possible to get the text scrolldx calculations
+	 * * harmonised with the other layers: xd-2, 315-xd is the
+	 * * next valid pair:- the numbers diverge from xd, 319-xd
+	 */
 
 	/* Single width offsets */
 	tilemap_set_scrolldx(TC0480SCP_tilemap[0][0], xd, 320 - xd + TC0480SCP_flip_xoffs);

@@ -210,7 +210,7 @@ NVRAM_HANDLER(neogeo)
 	}
 }
 
-/*
+/**
  * INFORMATION:
  *
  * Memory card is a 2kb battery backed RAM.
@@ -229,7 +229,6 @@ NVRAM_HANDLER(neogeo)
  * 6 MEMORY CARD WRITE PROTECTION
  * 7 UNUSED (?)
  */
-
 READ16_HANDLER(neogeo_memcard16_r)
 {
 	if (memcard_present() != -1)

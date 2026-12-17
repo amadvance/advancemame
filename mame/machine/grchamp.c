@@ -18,12 +18,11 @@ DRIVER_INIT(grchamp)
 		coin_lockout_w(1, 1);
 }
 
-/*
+/**
  * A note about port signals (note the preceding asterisk):
  * *OUTxx = OUT port signals from CPU1
  * OUTxx = OUT port signals from CPU2
  */
-
 READ8_HANDLER(grchamp_port_0_r)
 {
 	return comm_latch;

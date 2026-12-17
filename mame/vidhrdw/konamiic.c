@@ -5542,11 +5542,11 @@ WRITE16_HANDLER(K056832_word_w)
 	if (new_data != old_data) {
 		switch (offset) {
 		/*
-			 * -x-- ---- dotclock select: 0=8Mhz, 1=6Mhz (not used by GX)
-			 * --x- ---- screen flip y
-			 * ---x ---- screen flip x
-			 * ---- --x- external linescroll RAM page enable
-			 */
+		 * * -x-- ---- dotclock select: 0=8Mhz, 1=6Mhz (not used by GX)
+		 * * --x- ---- screen flip y
+		 * * ---x ---- screen flip x
+		 * * ---- --x- external linescroll RAM page enable
+		 */
 		case 0x00 / 2 :
 			if ((new_data & 0x30) != (old_data & 0x30)) {
 				flip = 0;
@@ -5563,14 +5563,14 @@ WRITE16_HANDLER(K056832_word_w)
 			break;
 
 		/*
-			 * -------- -----xxx external irqlines enable (not used by GX)
-			 * -------- xx------ tilemap attribute config (FBIT0 and FBIT1)
-			 */
+		 * * -------- -----xxx external irqlines enable (not used by GX)
+		 * * -------- xx------ tilemap attribute config (FBIT0 and FBIT1)
+		 */
 
 		/*
-			 * -------- ----DCBA tile mode: 0=512x1, 1=8x8
-			 * -------- DCBA---- synchronous scroll: 0=off, 1=on
-			 */
+		 * * -------- ----DCBA tile mode: 0=512x1, 1=8x8
+		 * * -------- DCBA---- synchronous scroll: 0=off, 1=on
+		 */
 		case 0x08 / 2 :
 			for (layer = 0; layer < 4; layer++) {
 				mask = 1 << layer;
@@ -5583,15 +5583,15 @@ WRITE16_HANDLER(K056832_word_w)
 			break;
 
 		/*
-			 * -------- ------xx layer A linescroll config
-			 * -------- ----xx-- layer B linescroll config
-			 * -------- --xx---- layer C linescroll config
-			 * -------- xx------ layer D linescroll config
-			 *
-			 * 0: linescroll
-			 * 2: rowscroll
-			 * 3: xy scroll
-			 */
+		 * * -------- ------xx layer A linescroll config
+		 * * -------- ----xx-- layer B linescroll config
+		 * * -------- --xx---- layer C linescroll config
+		 * * -------- xx------ layer D linescroll config
+		 *
+		 * * 0: linescroll
+		 * * 2: rowscroll
+		 * * 3: xy scroll
+		 */
 
 		case 0x32 / 2 :
 			K056832_change_rambank();
@@ -5603,19 +5603,19 @@ WRITE16_HANDLER(K056832_word_w)
 			break;
 
 		/*
-			 *  extended tile address
-			 * case 0x38/2: break;
-			 */
+		 * *  extended tile address
+		 * * case 0x38/2: break;
+		 */
 
 		/*
-			 *  12 bit (signed) horizontal offset if global HFLIP enabled
-			 * case 0x3a/2: break;
-			 */
+		 * *  12 bit (signed) horizontal offset if global HFLIP enabled
+		 * * case 0x3a/2: break;
+		 */
 
 		/*
-			 *  11 bit (signed) vertical offset if global VFLIP enabled
-			 * case 0x3c/2: break;
-			 */
+		 * *  11 bit (signed) vertical offset if global VFLIP enabled
+		 * * case 0x3c/2: break;
+		 */
 
 		default :
 			layer = offset & 3;
@@ -6994,14 +6994,14 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 		switch (ctrl >> 5) { /* the upper four bits of the control register select source and target dimensions */
 		case 0 :
 			/*
-				 * Xexex: L6 galaxies
-				 * Metam: L4 forest, L5 arena, L6 tower interior, final boss
-				 */
+			 * * Xexex: L6 galaxies
+			 * * Metam: L4 forest, L5 arena, L6 tower interior, final boss
+			 */
 
 			/*
-				 * crop source offset between zero and two hundred and fifty-five inclusive,
-				 * and set virtual bitmap height to two hundred and fifty-six pixels
-				 */
+			 * * crop source offset between zero and two hundred and fifty-five inclusive,
+			 * * and set virtual bitmap height to two hundred and fifty-six pixels
+			 */
 			src_wrapmask = src_clipmask = 0xff;
 			dst_height = 0x100;
 			break;
@@ -7013,14 +7013,14 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 			break;
 		case 4 :
 			/*
-				 * Xexex: L1 sky and boss, L3 planet, L5 poly-face, L7 battle ship patches
-				 * Metam: L1 summoning circle, L3 caves, L6 gargoyle towers
-				 */
+			 * * Xexex: L1 sky and boss, L3 planet, L5 poly-face, L7 battle ship patches
+			 * * Metam: L1 summoning circle, L3 caves, L6 gargoyle towers
+			 */
 
 			/*
-				 * crop source offset between zero and two hundred and fifty-five inclusive,
-				 * and allow source offset to wrap back at 500 hexadecimal to minus 300 hexadecimal
-				 */
+			 * * crop source offset between zero and two hundred and fifty-five inclusive,
+			 * * and allow source offset to wrap back at 500 hexadecimal to minus 300 hexadecimal
+			 */
 			src_wrapmask = src_clipmask = 0xff;
 			flags |= K053250_WRAP500;
 			break;
@@ -7031,9 +7031,9 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 		default :
 
 			/*
-				 * crop source offset between zero and one thousand and eleven inclusive,
-				 * keep other dimensions to their defaults
-				 */
+			 * * crop source offset between zero and one thousand and eleven inclusive,
+			 * * keep other dimensions to their defaults
+			 */
 			src_wrapmask = src_clipmask = 0x3ff;
 			break;
 		}

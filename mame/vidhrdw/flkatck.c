@@ -37,9 +37,9 @@ static void get_tile_info_A(int tile_index)
 	if ((attr == 0x0d) && (!(K007121_ctrlram[0][0])) && (!(K007121_ctrlram[0][2])))
 		bank = 0;
 	/*
-		 * this allows the game to print text
-		 * in all banks selected by the k007121
-		 */
+	 * * this allows the game to print text
+	 * * in all banks selected by the k007121
+	 */
 
 	SET_TILE_INFO(
 		0,

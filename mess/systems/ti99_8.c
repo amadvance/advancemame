@@ -365,10 +365,10 @@ static struct tms9995reset_param ti99_8_processor_config =
 {
 	1, /* enable automatic wait state generation */
 	   /*
-	                              * (in January 83 99/8 schematics sheet 9: the delay logic
-	                              * seems to keep READY low for one cycle when RESET* is
-	                              * asserted, but the timings are completely wrong this way)
-	                              */
+	    * * (in January 83 99/8 schematics sheet 9: the delay logic
+	    * * seems to keep READY low for one cycle when RESET* is
+	    * * asserted, but the timings are completely wrong this way)
+	    */
 	0, /* no IDLE callback */
 	1 /* MP9537 mask */
 };

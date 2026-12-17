@@ -243,9 +243,9 @@ WRITE16_HANDLER(jleague_protection_w)
 
 	switch (offset) {
 	/*
-		 * Map team browser selection to opponent browser selection
-		 * using same lookup table that V60 uses for sound sample mapping.
-		 */
+	 * * Map team browser selection to opponent browser selection
+	 * * using same lookup table that V60 uses for sound sample mapping.
+	 */
 	case 0 :
 		program_write_byte(0x20f708, program_read_word(0x7bbc0 + data * 2));
 		break;

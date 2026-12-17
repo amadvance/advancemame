@@ -307,10 +307,10 @@ SYSTEM_CONFIG_START(apple1)
 CONFIG_DEVICE(apple1_snapshot_getinfo)
 CONFIG_DEVICE(apple1_cassette_getinfo)
 /*
-	 * Note that because we always include 4K of RAM at $E000-$EFFF,
-	 * the RAM amounts listed here will be 4K below the actual RAM
-	 * total.
-	 */
+ * * Note that because we always include 4K of RAM at $E000-$EFFF,
+ * * the RAM amounts listed here will be 4K below the actual RAM
+ * * total.
+ */
 CONFIG_RAM(0x1000)
 CONFIG_RAM(0x2000)
 CONFIG_RAM(0x3000)

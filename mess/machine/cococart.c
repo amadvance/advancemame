@@ -176,12 +176,12 @@ static void set_coco_dskreg(int data)
 		data));
 
 	/*
-		 * An email from John Kowalski informed me that if the DS3 is
-		 * high, and one of the other drive bits is selected (DS0-DS2), then the
-		 * second side of DS0, DS1, or DS2 is selected.  If multiple bits are
-		 * selected in other situations, then both drives are selected, and any
-		 * read signals get yucky.
-		 */
+	 * * An email from John Kowalski informed me that if the DS3 is
+	 * * high, and one of the other drive bits is selected (DS0-DS2), then the
+	 * * second side of DS0, DS1, or DS2 is selected.  If multiple bits are
+	 * * selected in other situations, then both drives are selected, and any
+	 * * read signals get yucky.
+	 */
 
 	motor_mask = 0x08;
 

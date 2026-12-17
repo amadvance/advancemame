@@ -138,7 +138,7 @@ MACHINE_START(dai)
 	return 0;
 }
 
-/*
+/**
  * Discrete Devices IO
  *
  * FD00    POR1:   IN  bit 0   -
@@ -165,7 +165,6 @@ MACHINE_START(dai)
  *             bit 5   POCM2:  Cassette 2 motor control (0 = run)
  *             bit 6-7         ROM bank switching
  */
-
 READ8_HANDLER(dai_io_discrete_devices_r)
 {
 	UINT8 data = 0x00;

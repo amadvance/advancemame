@@ -404,9 +404,9 @@ static WRITE8_HANDLER(z88_port_w)
 			}
 		} else {
 			/*
-			    * speaker under control of continuous tone,
-			    * or txd
-			    */
+			 * * speaker under control of continuous tone,
+			 * * or txd
+			 */
 
 		}
 

@@ -309,10 +309,10 @@ INLINE void blitter_plot_pixel(int layer, int mask, int x, int y, int pen, int w
 
 	x &= 0xff; /* confirmed by some mjdialq2 gfx and especially by mjfriday, which */
 	/*
-				 * uses the front layer to mask out the right side of the screen as
-				 * it draws stuff on the left, when it shows the girls scrolling
-				 * horizontally after you win.
-				 */
+	 * * uses the front layer to mask out the right side of the screen as
+	 * * it draws stuff on the left, when it shows the girls scrolling
+	 * * horizontally after you win.
+	 */
 	y &= 0xff; /* seems confirmed by mjdialq2 last picture of gal 6, but it breaks */
 	/* mjdialq2 title screen so there's something we are missing. <fixed, see above> */
 

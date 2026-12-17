@@ -283,9 +283,9 @@ WRITE8_HANDLER(wswan_port_w)
 	case 0x02 : /* Current scanline - most likely read-only */
 		logerror("Write to current scanline! Current value: %d  Data to write: %d\n", vdp.current_line, data);
 		/*
-			 * Returning so we don't overwrite the value here, not that it
-			 * really matters
-			 */
+		 * * Returning so we don't overwrite the value here, not that it
+		 * * really matters
+		 */
 		return;
 	case 0x03 : /* Line compare */
 		vdp.line_compare = data;
@@ -458,15 +458,15 @@ WRITE8_HANDLER(wswan_port_w)
 		break;
 	case 0x60 : /* Video mode */
 		/*
-			 * 111  - packed, 16 color, use 4000/8000, color
-			 * 110  - not packed, 16 color, use 4000/8000, color
-			 * 101  - packed, 4 color, use 2000, color
-			 * 100  - not packed, 4 color, use 2000, color
-			 * 011  - packed, 16 color, use 4000/8000, monochrome
-			 * 010  - not packed, 16 color , use 4000/8000, monochrome
-			 * 001  - packed, 4 color, use 2000, monochrome
-			 * 000  - not packed, 4 color, use 2000, monochrome - Regular WS monochrome
-			 */
+		 * * 111  - packed, 16 color, use 4000/8000, color
+		 * * 110  - not packed, 16 color, use 4000/8000, color
+		 * * 101  - packed, 4 color, use 2000, color
+		 * * 100  - not packed, 4 color, use 2000, color
+		 * * 011  - packed, 16 color, use 4000/8000, monochrome
+		 * * 010  - not packed, 16 color , use 4000/8000, monochrome
+		 * * 001  - packed, 4 color, use 2000, monochrome
+		 * * 000  - not packed, 4 color, use 2000, monochrome - Regular WS monochrome
+		 */
 		if (system_type == WSC) {
 			vdp.color_mode = data & 0x80;
 			vdp.colors_16 = data & 0x40;

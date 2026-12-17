@@ -1,14 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:smf, Andrea Mazzoleni
 /*
- * x76f100.c
- *
  * Secure SerialFlash
  *
  * The X76F100 is a Password Access Security Supervisor, containing one 896-bit Secure SerialFlash array.
  * Access to the memory array can be controlled by two 64-bit passwords. These passwords protect read and
  * write operations of the memory array.
- *
  */
 
 /*
@@ -132,8 +129,10 @@ static int data_offset(void)
 	int block_offset = (m_command >> 1) & 0x0f;
 	int offset = (block_offset * sizeof(m_write_buffer)) + m_byte;
 
-	// Technically there are 4 bits assigned to sector values but since the data array is only 112 bytes,
-	// it will try reading out of bounds when the sector is 14 (= starts at 112) or 15 (= starts at 120).
+	/*
+	 * Technically there are 4 bits assigned to sector values but since the data array is only 112 bytes,
+	 * it will try reading out of bounds when the sector is 14 (= starts at 112) or 15 (= starts at 120).
+	 */
 	if (offset >= sizeof(m_data))
 		return -1;
 
@@ -195,9 +194,11 @@ void x76f100_scl_write(int state)
 						if (m_byte == sizeof(m_write_buffer)) {
 							m_state = STATE_VERIFY_PASSWORD;
 
-							// Perform the password acceptance check before verify password because
-							// password verify ack is spammed and will quickly overflow the
-							// retry counter.
+							/*
+							 * Perform the password acceptance check before verify password because
+							 * password verify ack is spammed and will quickly overflow the
+							 * retry counter.
+							 */
 							m_is_password_accepted = memcmp(password(), m_write_buffer, sizeof(m_write_buffer)) == 0;
 							if (!m_is_password_accepted) {
 								m_password_retry_counter++;

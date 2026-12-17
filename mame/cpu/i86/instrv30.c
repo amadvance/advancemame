@@ -643,7 +643,7 @@ static void PREFIXV30(_0fpre)(void) /* Opcode 0x0f */
 		 * COP (Code of Operation)   : 0FH 31H  PostByte
 		 */
 
-		/* 31 -117 clocks ....*/
+		/* 31 -117 clocks .... */
 		break;
 
 	case 0x33 : /* 0F 33 [mod:reg:r/m] - EXT reg8,reg8 or EXT reg8,imm4 */
@@ -693,7 +693,7 @@ static void PREFIXV30(_0fpre)(void) /* Opcode 0x0f */
 		 * NEC V20: 26-55
 		 */
 
-		/* 26 -55 clocks ....*/
+		/* 26 -55 clocks .... */
 		break;
 
 	case 0x91 :
@@ -965,34 +965,34 @@ static void PREFIXV30(_0fpre)(void) /* Opcode 0x0f */
 
 static void PREFIXV30(_brkn)(void) /* Opcode 0x63 BRKN -  Break to Native Mode */
 /*
-	 * CPU:  NEC (V25/V35) Software Guard only
-	 * Instruction:  BRKN int_vector
-	 *
-	 * Description:
-	 * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
-	 * [sp-3,sp-4] <- PS        ; PS  EQU CS
-	 * [sp-5,sp-6] <- PC        ; PC  EQU IP
-	 * SP    <-  SP -6
-	 * IE    <-  0
-	 * BRK <-  0
-	 * MD    <-  1
-	 * PC    <- [int_vector*4 +0,+1]
-	 * PS    <- [int_vector*4 +2,+3]
-	 *
-	 * Note:    The BRKN instruction switches operations in Native Mode
-	 * from Security Mode via Interrupt call. In Normal Mode
-	 * Instruction executed as   mPD70320/70322 (V25) operation mode.
-	 *
-	 * Flags Affected:   None
-	 *
-	 * CPU mode: RM
-	 *
-	 * +++++++++++++++++++++++
-	 * Physical Form:   BRKN  imm8
-	 * COP (Code of Operation)   : 63h imm8
-	 *
-	 * Clocks:   56+10T [44+10T]
-	 */
+ * * CPU:  NEC (V25/V35) Software Guard only
+ * * Instruction:  BRKN int_vector
+ *
+ * * Description:
+ * * [sp-1,sp-2] <- PSW       ; PSW EQU FLAGS
+ * * [sp-3,sp-4] <- PS        ; PS  EQU CS
+ * * [sp-5,sp-6] <- PC        ; PC  EQU IP
+ * * SP    <-  SP -6
+ * * IE    <-  0
+ * * BRK <-  0
+ * * MD    <-  1
+ * * PC    <- [int_vector*4 +0,+1]
+ * * PS    <- [int_vector*4 +2,+3]
+ *
+ * * Note:    The BRKN instruction switches operations in Native Mode
+ * * from Security Mode via Interrupt call. In Normal Mode
+ * * Instruction executed as   mPD70320/70322 (V25) operation mode.
+ *
+ * * Flags Affected:   None
+ *
+ * * CPU mode: RM
+ *
+ * * +++++++++++++++++++++++
+ * * Physical Form:   BRKN  imm8
+ * * COP (Code of Operation)   : 63h imm8
+ *
+ * * Clocks:   56+10T [44+10T]
+ */
 {
 	unsigned int_vector;
 
@@ -1136,33 +1136,33 @@ static void PREFIXV30(_repc)(void) /* Opcode 0x65 */
 
 static void PREFIXV30(_setalc)(void) /* Opcode 0xd6 */
 /*
-	 * ----------O-SETALC---------------------------------
-	 * OPCODE SETALC  - Set AL to Carry Flag
-	 *
-	 * CPU:  Intel 8086 and all its clones and upward
-	 * compatibility chips.
-	 * Type of Instruction: User
-	 *
-	 * Instruction: SETALC
-	 *
-	 * Description:
-	 *
-	 * IF (CF=0) THEN AL:=0 ELSE AL:=FFH;
-	 *
-	 * Flags Affected: None
-	 *
-	 * CPU mode: RM,PM,VM,SMM
-	 *
-	 * Physical Form:        SETALC
-	 * COP (Code of Operation): D6H
-	 * Clocks:        80286    : n/a   [3]
-	 * 80386    : n/a   [3]
-	 * Cx486SLC  : n/a   [2]
-	 * i486     : n/a   [3]
-	 * Pentium  : n/a   [3]
-	 * Note: n/a is Time that Intel etc not say.
-	 * [3] is real time it executed.
-	 */
+ * * ----------O-SETALC---------------------------------
+ * * OPCODE SETALC  - Set AL to Carry Flag
+ *
+ * * CPU:  Intel 8086 and all its clones and upward
+ * * compatibility chips.
+ * * Type of Instruction: User
+ *
+ * * Instruction: SETALC
+ *
+ * * Description:
+ *
+ * * IF (CF=0) THEN AL:=0 ELSE AL:=FFH;
+ *
+ * * Flags Affected: None
+ *
+ * * CPU mode: RM,PM,VM,SMM
+ *
+ * * Physical Form:        SETALC
+ * * COP (Code of Operation): D6H
+ * * Clocks:        80286    : n/a   [3]
+ * * 80386    : n/a   [3]
+ * * Cx486SLC  : n/a   [2]
+ * * i486     : n/a   [3]
+ * * Pentium  : n/a   [3]
+ * * Note: n/a is Time that Intel etc not say.
+ * * [3] is real time it executed.
+ */
 {
 	I.regs.b[AL] = (CF) ? 0xff : 0x00;
 	nec_ICount -= 3; /* V30 */

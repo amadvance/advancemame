@@ -742,12 +742,12 @@ static mame_bitmap* stv_vdp2_roz_bitmap[2];
 #define STV_VDP2_PLSZ ((stv_vdp2_regs[0x038 / 4] >> 0) & 0x0000ffff)
 
 /*
-	 * NBG0 Plane Size
-	 * 00 1H Page x 1V Page
-	 * 01 2H Pages x 1V Page
-	 * 10 invalid
-	 * 11 2H Pages x 2V Pages
-	 */
+ * * NBG0 Plane Size
+ * * 00 1H Page x 1V Page
+ * * 01 2H Pages x 1V Page
+ * * 10 invalid
+ * * 11 2H Pages x 2V Pages
+ */
 #define STV_VDP2_RBOVR ((STV_VDP2_PLSZ & 0xc000) >> 14)
 #define STV_VDP2_RAOVR ((STV_VDP2_PLSZ & 0x0c00) >> 10)
 #define STV_VDP2_N0PLSZ ((STV_VDP2_PLSZ & 0x0003) >> 0)
@@ -3175,11 +3175,11 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap* bitmap, const rectangle* cli
 		break;
 	/* RGB format */
 	/*
-		 * M                     L
-		 * S                     S
-		 * B                     B
-		 * --------BBBBBGGGGGRRRRR
-		 */
+	 * * M                     L
+	 * * S                     S
+	 * * B                     B
+	 * * --------BBBBBGGGGGRRRRR
+	 */
 	case 3 :
 		if (stv2_current_tilemap.incx == 0x10000 && stv2_current_tilemap.incy == 0x10000) {
 			/* adjust for cliprect */
@@ -3248,11 +3248,11 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap* bitmap, const rectangle* cli
 		}
 		break;
 	/*
-		 * M                              L
-		 * S                              S
-		 * B                              B
-		 * --------BBBBBBBBGGGGGGGGRRRRRRRR
-		 */
+	 * * M                              L
+	 * * S                              S
+	 * * B                              B
+	 * * --------BBBBBBBBGGGGGGGGRRRRRRRR
+	 */
 	case 4 :
 		for (ycnt = 0; ycnt < ysize; ycnt++) {
 			destline = (UINT16*)(bitmap->line[ycnt]);
@@ -3282,31 +3282,31 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap* bitmap, const rectangle* cli
 }
 
 /*
-   * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
-   * ----------------------------------------------------------------------------|
-   * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
-   * |            | 1 word                 |-------------------------------------|
-   * |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
-   * | 1 H x 1 V  ---------------------------------------------------------------|
-   * |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
-   * |            | 2 words                |-------------------------------------|
-   * |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
-   * |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
-   * |            | 1 word                 |-------------------------------------|
-   * |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
-   * | 2 H x 1 V  ---------------------------------------------------------------|
-   * |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
-   * |            | 2 words                |-------------------------------------|
-   * |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
-   * |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
-   * |            | 1 word                 |-------------------------------------|
-   * |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
-   * | 2 H x 2 V  ---------------------------------------------------------------|
-   * |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
-   * |            | 2 words                |-------------------------------------|
-   * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
-   * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
-   */
+ * * | Plane Size | Pattern Name Data Size | Character Size | Map Bits / Address |
+ * * ----------------------------------------------------------------------------|
+ * * |            |                        | 1 H x 1 V      | bits 6-0 * 0x02000 |
+ * * |            | 1 word                 |-------------------------------------|
+ * * |            |                        | 2 H x 2 V      | bits 8-0 * 0x00800 |
+ * * | 1 H x 1 V  ---------------------------------------------------------------|
+ * * |            |                        | 1 H x 1 V      | bits 5-0 * 0x04000 |
+ * * |            | 2 words                |-------------------------------------|
+ * * |            |                        | 2 H x 2 V      | bits 7-0 * 0x01000 |
+ * * |            |                        | 1 H x 1 V      | bits 6-1 * 0x04000 |
+ * * |            | 1 word                 |-------------------------------------|
+ * * |            |                        | 2 H x 2 V      | bits 8-1 * 0x01000 |
+ * * | 2 H x 1 V  ---------------------------------------------------------------|
+ * * |            |                        | 1 H x 1 V      | bits 5-1 * 0x08000 |
+ * * |            | 2 words                |-------------------------------------|
+ * * |            |                        | 2 H x 2 V      | bits 7-1 * 0x02000 |
+ * * |            |                        | 1 H x 1 V      | bits 6-2 * 0x08000 |
+ * * |            | 1 word                 |-------------------------------------|
+ * * |            |                        | 2 H x 2 V      | bits 8-2 * 0x02000 |
+ * * | 2 H x 2 V  ---------------------------------------------------------------|
+ * * |            |                        | 1 H x 1 V      | bits 5-2 * 0x10000 |
+ * * |            | 2 words                |-------------------------------------|
+ * * |            |                        | 2 H x 2 V      | bits 7-2 * 0x04000 |
+ * * --the-highest-bit-is-ignored-if-vram-is-only-4mbits------------------------
+ */
 
 /**
  * 4.2 Sega's Cell / Character Pattern / Page / Plane / Map system, aka a rather annoying thing that makes optimizations hard
@@ -5206,9 +5206,9 @@ static void stv_vdp2_dynamic_res_change()
 	case 2 : horz = 640; break;
 	case 3 : horz = 704; break;
 	/*
-		 * Exclusive modes,they sets the Vertical Resolution without considering the
-		 *   VRES register.
-		 */
+	 * * Exclusive modes,they sets the Vertical Resolution without considering the
+	 * *   VRES register.
+	 */
 	case 4 : horz = 320; vert = 480; break;
 	case 5 : horz = 352; vert = 480; break;
 	case 6 : horz = 640; vert = 480; break;

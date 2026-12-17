@@ -409,7 +409,9 @@ WRITE8_HANDLER(atom_8255_portc_w)
 	speaker_level_w(0, (data & 0x04) >> 2);
 }
 
-/* KT- I've assumed that the atom 8271 is linked in exactly the same way as on the bbc */
+/**
+ * KT- I've assumed that the atom 8271 is linked in exactly the same way as on the bbc
+ */
 READ8_HANDLER(atom_8271_r)
 {
 	switch (offset) {

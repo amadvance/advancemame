@@ -679,12 +679,12 @@ WRITE16_HANDLER(metro_blitter_w)
 			case 0 :
 
 				/*
-					 * Stop and Generate an IRQ. We can't generate it now
-					 * both because it's unlikely that the blitter is so
-					 * fast and because some games (e.g. lastfort) need to
-					 * complete the blitter irq service routine before doing
-					 * another blit.
-					 */
+				 * * Stop and Generate an IRQ. We can't generate it now
+				 * * both because it's unlikely that the blitter is so
+				 * * fast and because some games (e.g. lastfort) need to
+				 * * complete the blitter irq service routine before doing
+				 * * another blit.
+				 */
 				if (b1 == 0) {
 					timer_set(TIME_IN_USEC(500), 0, metro_blit_done);
 					return;
@@ -4396,7 +4396,9 @@ static DRIVER_INIT(metro)
 	metro_sound_rombank_w(0, 0x00);
 }
 
-/* the graphics of the non Japanese Dharma Doujou sets are bit swapped */
+/**
+ * The graphics of the non Japanese Dharma Doujou sets are bit swapped
+ */
 static DRIVER_INIT(dharmak)
 {
 	UINT8* src = memory_region(REGION_GFX1);

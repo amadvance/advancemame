@@ -703,7 +703,9 @@ static void wd179x_timed_write_sector_request(void)
 	timer_reset(w->timer_ws, TIME_IN_USEC(usecs));
 }
 
-/* read the FDC status register. This clears IRQ line too */
+/**
+ * Read the FDC status register. This clears IRQ line too
+ */
 READ8_HANDLER(wd179x_status_r)
 {
 	WD179X* w = &wd;
@@ -774,7 +776,9 @@ READ8_HANDLER(wd179x_sector_r)
 	return w->sector;
 }
 
-/* read the FDC data register */
+/**
+ * Read the FDC data register
+ */
 READ8_HANDLER(wd179x_data_r)
 {
 	WD179X* w = &wd;

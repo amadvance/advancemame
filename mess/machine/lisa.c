@@ -169,19 +169,19 @@ enum {
 struct {
 	unsigned int has_fast_timers : 1; /* I/O board VIAs are clocked at 1.25 MHz (?) instead of .5 MHz (?) (Lisa 2/10, Mac XL) */
 	/*
-										 * Note that the beep routine in boot ROMs implies that
-										 * VIA clock is 1.25 times faster with fast timers than with
-										 * slow timers.  I read the schematics again and again, and
-										 * I simply don't understand : in one case the VIA is
-										 * connected to the 68k E clock, which is CPUCK/10, and in
-										 * another case, to a generated PH2 clock which is CPUCK/4,
-										 * with additionnal logic to keep it in phase with the 68k
-										 * memory cycle.  After hearing the beep when MacWorks XL
-										 * boots, I bet the correct values are .625 MHz and .5 MHz.
-										 * Maybe the schematics are wrong, and PH2 is CPUCK/8.
-										 * Maybe the board uses a 6522 variant with different
-										 * timings.
-										 */
+	 * * Note that the beep routine in boot ROMs implies that
+	 * * VIA clock is 1.25 times faster with fast timers than with
+	 * * slow timers.  I read the schematics again and again, and
+	 * * I simply don't understand : in one case the VIA is
+	 * * connected to the 68k E clock, which is CPUCK/10, and in
+	 * * another case, to a generated PH2 clock which is CPUCK/4,
+	 * * with additionnal logic to keep it in phase with the 68k
+	 * * memory cycle.  After hearing the beep when MacWorks XL
+	 * * boots, I bet the correct values are .625 MHz and .5 MHz.
+	 * * Maybe the schematics are wrong, and PH2 is CPUCK/8.
+	 * * Maybe the board uses a 6522 variant with different
+	 * * timings.
+	 */
 	enum {
 		twiggy, /* twiggy drives (Lisa 1) */
 		sony_lisa2, /* 3.5'' drive with LisaLite adapter (Lisa 2) */

@@ -93,10 +93,10 @@ typedef struct tms9901_t {
 	 * i.e. the driver sends a notification whenever the pin state changes
 	 */
 	/*
-							 * setting these bits is not required, but it saves you the trouble of
-							 * saving the state of interrupt pins and feeding it to the port read
-							 * handlers again
-							 */
+	 * * setting these bits is not required, but it saves you the trouble of
+	 * * saving the state of interrupt pins and feeding it to the port read
+	 * * handlers again
+	 */
 	int int_state; /* state of the int1-int15 lines */
 	int timer_int_pending; /* timer int pending (overrides int3 pin if timer enabled) */
 	int enabled_ints; /* interrupt enable mask */

@@ -703,7 +703,9 @@ void cps3_decrypt_bios(void)
 	}
 }
 
-/* filled with the flash roms by copy_from_flash() */
+/**
+ * Filled with the flash roms by copy_from_flash()
+ */
 void cps3_decrypt_gamerom(void)
 {
 	decrypted_gamerom = auto_malloc(0x1000000);
@@ -1451,8 +1453,8 @@ UINT32 cps3_flashmain_r(int base, UINT32 offset, UINT32 mem_mask)
 	return result;
 }
 
-/*
- * the flash roms hold the encrypted program, decrypted by the CPU on reads
+/**
+ * The flash roms hold the encrypted program, decrypted by the CPU on reads
  * (sfiii2 has no encrypted data, only the opcodes are encrypted)
  */
 READ32_HANDLER(cps3_flash1_r)
@@ -2184,7 +2186,9 @@ MACHINE_RESET(cps3_reset)
 
 #define MASTER_CLOCK 42954500
 
-/* copy the program and graphics roms into the flash roms, for the sets without CD */
+/**
+ * Copy the program and graphics roms into the flash roms, for the sets without CD
+ */
 static void precopy_to_flash(void)
 {
 	UINT32* romdata = (UINT32*)memory_region(REGION_USER4);
@@ -2242,7 +2246,9 @@ static void precopy_to_flash(void)
 	}
 }
 
-/* make a copy of the flash roms in the regions the code is executed and the gfx drawn from */
+/**
+ * Make a copy of the flash roms in the regions the code is executed and the gfx drawn from
+ */
 static void copy_from_flash(void)
 {
 	UINT32* romdata = (UINT32*)memory_region(REGION_USER4);
@@ -2304,7 +2310,7 @@ static void copy_from_flash(void)
 	}
 }
 
-/*
+/**
  * The sets with CD keep in the NVRAM the flash roms, written by the BIOS
  * installing the game from the CD, a long operation done only the first
  * time. The sets without CD have the content of the flash roms in their
@@ -2334,8 +2340,8 @@ static NVRAM_HANDLER(cps3)
 	}
 }
 
-/*
- * on the actual CPS3 hardware the SH2 DMA bypasses the encryption, as the
+/**
+ * On the actual CPS3 hardware the SH2 DMA bypasses the encryption, as the
  * reads of the BIOS sending the commands to the flash roms, and of the flash
  * roms checking their content. Reverse the encryption applied to the reads.
  */

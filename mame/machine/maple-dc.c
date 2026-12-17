@@ -1,6 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert
-/* Sega Dreamcast Maple DMA, Atomiswave controllers and NAOMI devices. */
+/*
+ * Sega Dreamcast Maple DMA, Atomiswave controllers and NAOMI devices.
+ */
 
 /*
  * Differences from MAME:
@@ -85,7 +87,9 @@ static UINT8 maple_get_input(unsigned port, unsigned field, UINT8 fallback)
 	return value < 0 ? fallback : value;
 }
 
-/* mouse axis, centered and limited to 10 bits */
+/**
+ * Mouse axis, centered and limited to 10 bits
+ */
 static UINT32 maple_mouse_axis(int delta)
 {
 	return MAX(0, MIN(0x3ff, delta + 0x200));

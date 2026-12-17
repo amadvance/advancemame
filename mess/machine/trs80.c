@@ -405,8 +405,9 @@ static void tape_get_open(void)
 	}
 }
 
-/* Port handlers. */
-
+/**
+ * Port handlers.
+ */
 READ8_HANDLER(trs80_port_xx_r)
 {
 	return 0;

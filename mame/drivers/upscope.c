@@ -118,16 +118,16 @@ static void upscope_cia_1_porta_w(UINT8 data)
 			switch (nvram_address_latch) {
 			case 0x01 :
 				/*
-					 * lamps:
-					 *  01 = Enemy Right
-					 *  02 = Enemy Left
-					 *  04 = Torpedo 1
-					 *  08 = Torpedo 2
-					 *  10 = Torpedo 3
-					 *  20 = Torpedo 4
-					 *  40 = Sight
-					 *  80 = Bubble Light
-					 */
+				 * * lamps:
+				 * *  01 = Enemy Right
+				 * *  02 = Enemy Left
+				 * *  04 = Torpedo 1
+				 * *  08 = Torpedo 2
+				 * *  10 = Torpedo 3
+				 * *  20 = Torpedo 4
+				 * *  40 = Sight
+				 * *  80 = Bubble Light
+				 */
 				break;
 
 			case 0x02 :

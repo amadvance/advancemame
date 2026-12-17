@@ -1,8 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Aaron Giles, Zsolt Vasvari
-/*
- * thanks-to:John Butler, Ed Mueller
- */
+// thanks-to:John Butler, Ed Mueller
 
 #include "driver.h"
 #include "machine/6821pia.h"

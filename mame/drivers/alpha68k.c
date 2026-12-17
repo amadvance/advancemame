@@ -503,10 +503,10 @@ static READ16_HANDLER(alpha_V_trigger_r)
 		}
 
 		/*
-			 * Gang Wars expects the first dip to appear in RAM at 0x02c6,
-			 * the microcontroller supplies it (it does for all the other games,
-			 * but usually to 0x0 in RAM) when 0x21 is read (code at 0x009332)
-			 */
+		 * * Gang Wars expects the first dip to appear in RAM at 0x02c6,
+		 * * the microcontroller supplies it (it does for all the other games,
+		 * * but usually to 0x0 in RAM) when 0x21 is read (code at 0x009332)
+		 */
 		source = shared_ram[0x0163];
 		shared_ram[0x0163] = (source & 0x00ff) | (readinputportbytag("IN4") << 8);
 

@@ -1,8 +1,8 @@
 // license:BSD-3-Clause
 // copyright-holders:Olivier Galibert, Andrea Mazzoleni
 /*
-  Dreamcast video emulation
-*/
+ * Dreamcast video emulation
+ */
 
 /*
  * Differences from MAME:
@@ -194,7 +194,7 @@ static int hbin_first_line;
 static mame_time hbin_first_time;
 static subseconds_t hbin_line_step;
 
-// Core registers
+/* Core registers */
 static UINT32 softreset;
 static UINT32 param_base, region_base;
 static UINT32 vo_border_col;
@@ -206,7 +206,7 @@ static UINT32 vo_control, vo_startx, vo_starty;
 static UINT32 text_control;
 static UINT32 pal_ram_ctrl;
 
-// TA registers
+/* TA registers */
 static UINT32 ta_ol_base, ta_ol_limit, ta_isp_base, ta_isp_limit;
 static UINT32 ta_next_opb, ta_itp_current, ta_alloc_ctrl, ta_next_opb_init;
 static UINT32 ta_yuv_tex_base, ta_yuv_tex_ctrl, ta_yuv_tex_cnt;
@@ -215,12 +215,12 @@ static int ta_yuv_x, ta_yuv_y;
 static int ta_yuv_x_size, ta_yuv_y_size;
 static UINT8 yuv_fifo[384];
 
-// Other registers
+/* Other registers */
 static UINT32 fog_table[0x80];
 static UINT32 palette[0x400];
 static UINT32 palette_argb[3][ARRAY_LENGTH(palette)];
 
-// PD DMA registers
+/* PD DMA registers */
 static UINT32 sb_pdstap, sb_pdstar, sb_pdlen, sb_pddir, sb_pdtsel, sb_pden, sb_pdst, sb_pdapro;
 
 static struct {
@@ -333,7 +333,7 @@ static inline UINT32 cv_4444z(UINT16 c);
 static inline UINT32 cv_yuv(UINT16 c1, UINT16 c2, int x);
 static UINT32 tex_r_yuv_n(texinfo* t, float x, float y);
 static UINT32 tex_r_yuv_tw(texinfo* t, float x, float y);
-//  UINT32 tex_r_yuv_vq(texinfo *t, float x, float y);
+/* UINT32 tex_r_yuv_vq(texinfo *t, float x, float y); */
 static UINT32 tex_r_1555_n(texinfo* t, float x, float y);
 static UINT32 tex_r_1555_tw(texinfo* t, float x, float y);
 static UINT32 tex_r_1555_vq(texinfo* t, float x, float y);
@@ -465,7 +465,9 @@ static int pvr_vertex_color(UINT32* color)
 	return 1;
 }
 
-/* Compute the factors of the strips to modulate, the white ones keep the fast paths. */
+/**
+ * Compute the factors of the strips to modulate, the white ones keep the fast paths.
+ */
 static void pvr_prepare_color(texinfo* t)
 {
 	UINT32 color = t->color;
@@ -484,7 +486,9 @@ static void pvr_prepare_color(texinfo* t)
 	t->mod[3] = t->mod[7] = (color >> 24) + (color >> 31);
 }
 
-/* Multiply the four channels of a texel by the factors of the strip. */
+/**
+ * Multiply the four channels of a texel by the factors of the strip.
+ */
 static inline UINT32 pvr_modulate(UINT32 c, const texinfo* t)
 {
 #if defined(CONFIG_SSE2)
@@ -512,7 +516,9 @@ static inline INT32 clamp(INT32 in, INT32 min, INT32 max)
 	return in;
 }
 
-/* Apply the clamp and flip modes to a texel coordinate. The samplers only repeat. */
+/**
+ * Apply the clamp and flip modes to a texel coordinate. The samplers only repeat.
+ */
 static inline int texel_coord(int x, int size, int clamp_mode, int flip_mode)
 {
 	if (clamp_mode)
@@ -523,7 +529,9 @@ static inline int texel_coord(int x, int size, int clamp_mode, int flip_mode)
 	return x & (size - 1);
 }
 
-// Perform a standard bilinear filter across four texels
+/**
+ * Perform a standard bilinear filter across four texels
+ */
 static inline UINT32 bilinear_sample(texinfo* t, UINT32 (*sample)(texinfo*, float, float), float u, float v)
 {
 	/* texel centers are at half coordinates */
@@ -542,21 +550,27 @@ static inline UINT32 bilinear_sample(texinfo* t, UINT32 (*sample)(texinfo*, floa
 			(unsigned)((u - 0.5f - fu) * 256.0f), (unsigned)((v - 0.5f - fv) * 256.0f));
 }
 
-// Multiply with alpha value in bits 31-24
+/**
+ * Multiply with alpha value in bits 31-24
+ */
 static inline UINT32 bla(UINT32 c, UINT32 a)
 {
 	a = a >> 24;
 	return ((((c & 0xff00ff) * a) & 0xff00ff00) >> 8) | ((((c >> 8) & 0xff00ff) * a) & 0xff00ff00);
 }
 
-// Multiply with 1-alpha value in bits 31-24
+/**
+ * Multiply with 1-alpha value in bits 31-24
+ */
 static inline UINT32 blia(UINT32 c, UINT32 a)
 {
 	a = 0x100 - (a >> 24);
 	return ((((c & 0xff00ff) * a) & 0xff00ff00) >> 8) | ((((c >> 8) & 0xff00ff) * a) & 0xff00ff00);
 }
 
-// Per-component multiply with color value
+/**
+ * Per-component multiply with color value
+ */
 static inline UINT32 blc(UINT32 c1, UINT32 c2)
 {
 	UINT32 cr =
@@ -570,7 +584,9 @@ static inline UINT32 blc(UINT32 c1, UINT32 c2)
 	return cr;
 }
 
-// Per-component multiply with 1-color value
+/**
+ * Per-component multiply with 1-color value
+ */
 static inline UINT32 blic(UINT32 c1, UINT32 c2)
 {
 	UINT32 cr =
@@ -584,7 +600,9 @@ static inline UINT32 blic(UINT32 c1, UINT32 c2)
 	return cr;
 }
 
-// Add two colors with saturation
+/**
+ * Add two colors with saturation
+ */
 static inline UINT32 bls(UINT32 c1, UINT32 c2)
 {
 	UINT32 cr1, cr2;
@@ -602,7 +620,9 @@ static inline UINT32 bls(UINT32 c1, UINT32 c2)
 	return cr1 | (cr2 << 8);
 }
 
-// All 64 blending modes, 3 top bits are source mode, 3 bottom bits are destination mode
+/**
+ * All 64 blending modes, 3 top bits are source mode, 3 bottom bits are destination mode
+ */
 UINT32 bl00(UINT32 s, UINT32 d) { return 0; }
 UINT32 bl01(UINT32 s, UINT32 d) { return d; }
 UINT32 bl02(UINT32 s, UINT32 d) { return blc(d, s); }
@@ -952,8 +972,10 @@ static int pvr_cache_vq_texture(texinfo* t)
 			victim = entry;
 	}
 
-	/* Surfaces referenced by the current job stay valid through all bands.
-	   Wait for reuse before decoding a newly seen or rewritten texture. */
+	/*
+	 * Surfaces referenced by the current job stay valid through all bands.
+	 * Wait for reuse before decoding a newly seen or rewritten texture.
+	 */
 	if (victim->used != vq_render_generation) {
 		victim->base = base;
 		victim->address = address;
@@ -1072,8 +1094,8 @@ static void tex_get_info(texinfo* t)
 	t->textured = texture;
 	t->black_modulation = 0;
 
-	// not textured, abort.
-//  if (!t->textured) return;
+	/* not textured, abort. */
+/* if (!t->textured) return; */
 
 	t->address = textureaddress;
 	t->pf = pixelformat;
@@ -1081,8 +1103,10 @@ static void tex_get_info(texinfo* t)
 
 	t->mode = (vqcompressed << 1);
 
-	// scanorder is ignored for palettized textures (palettized textures are ALWAYS twiddled)
-	// (the same bits are used for palette select instead)
+	/*
+	 * scanorder is ignored for palettized textures (palettized textures are ALWAYS twiddled)
+	 * (the same bits are used for palette select instead)
+	 */
 	if ((t->pf == 5) || (t->pf == 6)) {
 		t->palette = paletteselector;
 	} else {
@@ -1092,7 +1116,7 @@ static void tex_get_info(texinfo* t)
 	/* When scan order is 1 (non-twiddled) mipmap is ignored */
 	t->mipmapped = t->mode & 1 ? 0 : mipmapped;
 
-	// Mipmapped textures are always square, ignore v size
+	/* Mipmapped textures are always square, ignore v size */
 	if (t->mipmapped) {
 		t->sizes = (texturesizes & 0x38) | ((texturesizes & 0x38) >> 3);
 	} else {
@@ -1124,13 +1148,13 @@ static void tex_get_info(texinfo* t)
 	if (!t->textured) {
 		t->coltype = coltype;
 		switch (t->coltype) {
-		case 0 : // packed color
-		case 2 : // intensity, converted to packed color
+		case 0 : /* packed color */
+		case 2 : /* intensity, converted to packed color */
 		case 3 :
 			t->nontextured_pal_int = nontextured_pal_int;
 			t->r = &tex_r_nt_palint;
 			break;
-		case 1 : // floating color
+		case 1 : /* floating color */
 			 /* TODO: might be converted even earlier I believe */
 			t->nontextured_fpal_a = (UINT8)(nontextured_fpal_a * 255.0f);
 			t->nontextured_fpal_r = (UINT8)(nontextured_fpal_r * 255.0f);
@@ -1141,7 +1165,7 @@ static void tex_get_info(texinfo* t)
 		}
 	} else {
 		switch (t->pf) {
-		case 0 : // 1555
+		case 0 : /* 1555 */
 			switch (t->mode) {
 			case 0 :  t->r = &tex_r_1555_tw; miptype = 2; break;
 			case 1 :  t->r = &tex_r_1555_n; miptype = 2; break;
@@ -1149,12 +1173,11 @@ static void tex_get_info(texinfo* t)
 			case 3 :  t->r = &tex_r_1555_vq; miptype = 3; t->address += 0x800; break;
 
 			default :
-				//
 				break;
 			}
 			break;
 
-		case 1 : // 565
+		case 1 : /* 565 */
 			switch (t->mode) {
 			case 0 :  t->r = &tex_r_565_tw; miptype = 2; break;
 			case 1 :  t->r = &tex_r_565_n; miptype = 2; break;
@@ -1162,12 +1185,11 @@ static void tex_get_info(texinfo* t)
 			case 3 :  t->r = &tex_r_565_vq; miptype = 3; t->address += 0x800; break;
 
 			default :
-				//
 				break;
 			}
 			break;
 
-		case 2 : // 4444
+		case 2 : /* 4444 */
 			switch (t->mode) {
 			case 0 :  t->r = &tex_r_4444_tw; miptype = 2; break;
 			case 1 :  t->r = &tex_r_4444_n; miptype = 2; break;
@@ -1175,24 +1197,23 @@ static void tex_get_info(texinfo* t)
 			case 3 :  t->r = &tex_r_4444_vq; miptype = 3; t->address += 0x800; break;
 
 			default :
-				//
 				break;
 			}
 			break;
 
-		case 3 : // yuv422
+		case 3 : /* yuv422 */
 			switch (t->mode) {
 			case 0 :  t->r = &tex_r_yuv_tw; miptype = -1; break;
 			case 1 :  t->r = &tex_r_yuv_n; miptype = -1; break;
-				//default: t->r = &tex_r_yuv_vq; miptype = -1; break;
+				/* default: t->r = &tex_r_yuv_vq; miptype = -1; break; */
 			}
 			break;
 
-		case 4 : // bumpmap
+		case 4 : /* bumpmap */
 			break;
 
-		case 5 : // 4bpp palette
-		case 6 : // 8bpp palette
+		case 5 : /* 4bpp palette */
+		case 6 : /* 8bpp palette */
 		{
 			static UINT32(*const samplers[2][2])(texinfo*, float, float) = {
 				{ tex_r_p4_tw, tex_r_p4_vq },
@@ -1212,90 +1233,100 @@ static void tex_get_info(texinfo* t)
 			break;
 		}
 
-		case 9 : // reserved
+		case 9 : /* reserved */
 			break;
 		}
 	}
 
 	if (t->mipmapped) {
-		// full offset tables for reference,
-		// we don't do mipmapping, so don't use anything < 8x8
-		// first table is half-bytes
+		/*
+		 * full offset tables for reference,
+		 * we don't do mipmapping, so don't use anything < 8x8
+		 * first table is half-bytes
+		 */
 
-		// 4BPP palette textures
-		// Texture size _4-bit_ offset value for starting address
-		// 1x1          0x00003
-		// 2x2          0x00004
-		// 4x4          0x00008
-		// 8x8          0x00018
-		// 16x16        0x00058
-		// 32x32        0x00158
-		// 64x64        0x00558
-		// 128x128      0x01558
-		// 256x256      0x05558
-		// 512x512      0x15558
-		// 1024x1024    0x55558
+		/*
+		 * 4BPP palette textures
+		 * Texture size _4-bit_ offset value for starting address
+		 * 1x1          0x00003
+		 * 2x2          0x00004
+		 * 4x4          0x00008
+		 * 8x8          0x00018
+		 * 16x16        0x00058
+		 * 32x32        0x00158
+		 * 64x64        0x00558
+		 * 128x128      0x01558
+		 * 256x256      0x05558
+		 * 512x512      0x15558
+		 * 1024x1024    0x55558
+		 */
 
-		// 8BPP palette textures
-		// Texture size Byte offset value for starting address
-		// 1x1          0x00003
-		// 2x2          0x00004
-		// 4x4          0x00008
-		// 8x8          0x00018
-		// 16x16        0x00058
-		// 32x32        0x00158
-		// 64x64        0x00558
-		// 128x128      0x01558
-		// 256x256      0x05558
-		// 512x512      0x15558
-		// 1024x1024    0x55558
+		/*
+		 * 8BPP palette textures
+		 * Texture size Byte offset value for starting address
+		 * 1x1          0x00003
+		 * 2x2          0x00004
+		 * 4x4          0x00008
+		 * 8x8          0x00018
+		 * 16x16        0x00058
+		 * 32x32        0x00158
+		 * 64x64        0x00558
+		 * 128x128      0x01558
+		 * 256x256      0x05558
+		 * 512x512      0x15558
+		 * 1024x1024    0x55558
+		 */
 
-		// Non-palette textures
-		// Texture size Byte offset value for starting address
-		// 1x1          0x00006
-		// 2x2          0x00008
-		// 4x4          0x00010
-		// 8x8          0x00030
-		// 16x16        0x000B0
-		// 32x32        0x002B0
-		// 64x64        0x00AB0
-		// 128x128      0x02AB0
-		// 256x256      0x0AAB0
-		// 512x512      0x2AAB0
-		// 1024x1024    0xAAAB0
+		/*
+		 * Non-palette textures
+		 * Texture size Byte offset value for starting address
+		 * 1x1          0x00006
+		 * 2x2          0x00008
+		 * 4x4          0x00010
+		 * 8x8          0x00030
+		 * 16x16        0x000B0
+		 * 32x32        0x002B0
+		 * 64x64        0x00AB0
+		 * 128x128      0x02AB0
+		 * 256x256      0x0AAB0
+		 * 512x512      0x2AAB0
+		 * 1024x1024    0xAAAB0
+		 */
 
-		// VQ textures
-		// Texture size Byte offset value for starting address
-		// 1x1          0x00000
-		// 2x2          0x00001
-		// 4x4          0x00002
-		// 8x8          0x00006
-		// 16x16        0x00016
-		// 32x32        0x00056
-		// 64x64        0x00156
-		// 128x128      0x00556
-		// 256x256      0x01556
-		// 512x512      0x05556
-		// 1024x1024    0x15556
+		/*
+		 * VQ textures
+		 * Texture size Byte offset value for starting address
+		 * 1x1          0x00000
+		 * 2x2          0x00001
+		 * 4x4          0x00002
+		 * 8x8          0x00006
+		 * 16x16        0x00016
+		 * 32x32        0x00056
+		 * 64x64        0x00156
+		 * 128x128      0x00556
+		 * 256x256      0x01556
+		 * 512x512      0x05556
+		 * 1024x1024    0x15556
+		 */
 
-		static const int mipmap_4_8_offset[8] = { 0x00018, 0x00058, 0x00158, 0x00558, 0x01558, 0x05558, 0x15558, 0x55558 }; // 4bpp (4bit offset) / 8bpp (8bit offset)
-		static const int mipmap_np_offset[8] = { 0x00030, 0x000B0, 0x002B0, 0x00AB0, 0x02AB0, 0x0AAB0, 0x2AAB0, 0xAAAB0 }; // nonpalette textures
-		static const int mipmap_vq_offset[8] = { 0x00006, 0x00016, 0x00056, 0x00156, 0x00556, 0x01556, 0x05556, 0x15556 }; // vq textures
+		static const int mipmap_4_8_offset[8] = { 0x00018, 0x00058, 0x00158, 0x00558, 0x01558, 0x05558, 0x15558, 0x55558 }; /* 4bpp (4bit offset) / 8bpp (8bit offset) */
+		static const int mipmap_np_offset[8] = { 0x00030, 0x000B0, 0x002B0, 0x00AB0, 0x02AB0, 0x0AAB0, 0x2AAB0, 0xAAAB0 }; /* nonpalette textures */
+		static const int mipmap_vq_offset[8] = { 0x00006, 0x00016, 0x00056, 0x00156, 0x00556, 0x01556, 0x05556, 0x15556 }; /* vq textures */
 
 		switch (miptype) {
-		case 0 : // 4bpp
+		case 0 : /* 4bpp */
 			t->address += mipmap_4_8_offset[(t->sizes) & 7] >> 1;
 			break;
 
-		case 1 : // 8bpp
+		case 1 : /* 8bpp */
 			t->address += mipmap_4_8_offset[(t->sizes) & 7];
 			break;
 
-		case 2 : // nonpalette
+		case 2 : /* nonpalette */
 			t->address += mipmap_np_offset[(t->sizes) & 7];
 			break;
 
-		case 3 : // vq
+		case 3 : /* vq */
 			t->address += mipmap_vq_offset[(t->sizes) & 7];
 			break;
 		}
@@ -1330,8 +1361,10 @@ static void pvr_wait_render(void)
 static WRITE32_HANDLER(softreset_w)
 {
 	COMBINE_DATA(&softreset);
-	/* The TA reset touches only the TA state of this thread: the render of the
-	   previous frame goes on, as games reset the TA every frame while it runs. */
+	/*
+	 * The TA reset touches only the TA state of this thread: the render of the
+	 * previous frame goes on, as games reset the TA every frame while it runs.
+	 */
 	if (softreset & 1) {
 		listtype_used = 0;
 	}
@@ -1809,7 +1842,7 @@ static WRITE32_HANDLER(ta_alloc_ctrl_w)
 
 static READ32_HANDLER(ta_list_init_r)
 {
-	return 0; //bit 31 always return 0, a probable left-over in Crazy Taxi reads this and discards the read (?)
+	return 0; /* bit 31 always return 0, a probable left-over in Crazy Taxi reads this and discards the read (?) */
 }
 
 static WRITE32_HANDLER(ta_list_init_w)
@@ -1824,23 +1857,23 @@ static WRITE32_HANDLER(ta_list_init_w)
 		tafifo_listtype = -1;
 		ta_next_opb = ta_next_opb_init;
 		ta_itp_current = ta_isp_base;
-		alloc_ctrl_OPB_Mode = ta_alloc_ctrl & 0x100000; // 0 up 1 down
-		alloc_ctrl_PT_OPB = (4 << ((ta_alloc_ctrl >> 16) & 3)) & 0x38; // number of 32 bit words (0,8,16,32)
+		alloc_ctrl_OPB_Mode = ta_alloc_ctrl & 0x100000; /* 0 up 1 down */
+		alloc_ctrl_PT_OPB = (4 << ((ta_alloc_ctrl >> 16) & 3)) & 0x38; /* number of 32 bit words (0,8,16,32) */
 		alloc_ctrl_TM_OPB = (4 << ((ta_alloc_ctrl >> 12) & 3)) & 0x38;
 		alloc_ctrl_T_OPB = (4 << ((ta_alloc_ctrl >> 8) & 3)) & 0x38;
 		alloc_ctrl_OM_OPB = (4 << ((ta_alloc_ctrl >> 4) & 3)) & 0x38;
 		alloc_ctrl_O_OPB = (4 << ((ta_alloc_ctrl >> 0) & 3)) & 0x38;
 		listtype_used |= (1 + 4);
-		// use ta_isp_base and select buffer for grab data
+		/* use ta_isp_base and select buffer for grab data */
 		grabsel = -1;
-		// try to find already used buffer but not busy
+		/* try to find already used buffer but not busy */
 		for (int a = 0; a < NUM_BUFFERS; a++)
 			if ((grab[a].ispbase == ta_isp_base) && (grab[a].busy == 0) && (grab[a].valid == 1)) {
 				grabsel = a;
 				break;
 			}
 
-		// try a buffer not used yet
+		/* try a buffer not used yet */
 		if (grabsel < 0)
 			for (int a = 0; a < NUM_BUFFERS; a++)
 				if (grab[a].valid == 0) {
@@ -1848,7 +1881,7 @@ static WRITE32_HANDLER(ta_list_init_w)
 					break;
 				}
 
-		// find a non busy buffer starting from the last one used
+		/* find a non busy buffer starting from the last one used */
 		if (grabsel < 0)
 			for (int a = 1; a <= NUM_BUFFERS; a++) {
 				int candidate = (grabsellast + a) % NUM_BUFFERS;
@@ -1899,7 +1932,9 @@ static WRITE32_HANDLER(ta_yuv_tex_ctrl_w)
 		fatalerror("YUV with setting %08x", ta_yuv_tex_ctrl);
 }
 
-/* TODO */
+/**
+ * TODO
+ */
 static READ32_HANDLER(ta_yuv_tex_cnt_r)
 {
 	return ta_yuv_tex_cnt;
@@ -1913,7 +1948,7 @@ static WRITE32_HANDLER(ta_yuv_tex_cnt_w)
 static WRITE32_HANDLER(ta_list_cont_w)
 {
 	if (data & 0x80000000) {
-		tafifo_listtype = -1; // no list being received
+		tafifo_listtype = -1; /* no list being received */
 		listtype_used |= (1 + 4);
 	}
 }
@@ -2067,7 +2102,7 @@ static WRITE32_HANDLER(sb_pdst_w)
 	UINT32 old = m_pvr_dma.start & 1;
 	m_pvr_dma.start = sb_pdst & 1;
 
-	if (((old & 1) == 0) && m_pvr_dma.flag && m_pvr_dma.start && ((m_pvr_dma.sel & 1) == 0)) // 0 -> 1
+	if (((old & 1) == 0) && m_pvr_dma.flag && m_pvr_dma.start && ((m_pvr_dma.sel & 1) == 0)) /* 0 -> 1 */
 		pvr_dma_execute();
 }
 
@@ -2116,15 +2151,15 @@ static void pvr_set_clip(strip* ts)
 
 static void process_ta_fifo()
 {
-	/* first byte in the buffer is the Parameter Control Word
-
-	 pppp pppp gggg gggg oooo oooo oooo oooo
-
-	 p = para control
-	 g = group control
-	 o = object control
-
-	*/
+	/*
+	 * first byte in the buffer is the Parameter Control Word
+	 *
+	 * pppp pppp gggg gggg oooo oooo oooo oooo
+	 *
+	 * p = para control
+	 * g = group control
+	 * o = object control
+	 */
 
 	receiveddata* rd = &grab[grabsel];
 
@@ -2132,27 +2167,29 @@ static void process_ta_fifo()
 	if (renderselect == grabsel)
 		pvr_wait_render();
 
-	// Para Control
+	/* Para Control */
 	paracontrol = (tafifo_buff[0] >> 24) & 0xff;
-	// 0 end of list
-	// 1 user tile clip
-	// 2 object list set
-	// 3 reserved
-	// 4 polygon/modifier volume
-	// 5 sprite
-	// 6 reserved
-	// 7 vertex
+	/*
+	 * 0 end of list
+	 * 1 user tile clip
+	 * 2 object list set
+	 * 3 reserved
+	 * 4 polygon/modifier volume
+	 * 5 sprite
+	 * 6 reserved
+	 * 7 vertex
+	 */
 	paratype = (paracontrol >> 5) & 7;
 	endofstrip = (paracontrol >> 4) & 1;
 	listtype = (paracontrol >> 0) & 7;
 	if ((paratype >= 4) && (paratype <= 6)) {
 		global_paratype = paratype;
-		// Group Control
+		/* Group Control */
 		groupcontrol = (tafifo_buff[0] >> 16) & 0xff;
 		groupen = (groupcontrol >> 7) & 1;
 		striplen = (groupcontrol >> 2) & 3;
 		userclip = (groupcontrol >> 0) & 3;
-		// Obj Control
+		/* Obj Control */
 		objcontrol = (tafifo_buff[0] >> 0) & 0xffff;
 		shadow = (objcontrol >> 7) & 1;
 		volume = (objcontrol >> 6) & 1;
@@ -2163,10 +2200,10 @@ static void process_ta_fifo()
 		uv16bit = (objcontrol >> 0) & 1;
 	}
 
-	// check if we need 8 words more
+	/* check if we need 8 words more */
 	if (tafifo_mask == 7) {
 		parameterconfig = pvr_parameterconfig[objcontrol & 0x3d];
-		// decide number of words per vertex
+		/* decide number of words per vertex */
 		if (paratype == 7) {
 			if ((global_paratype == 5) || (tafifo_listtype == 1) || (tafifo_listtype == 3))
 				tafifo_vertexwords = 16;
@@ -2176,7 +2213,7 @@ static void process_ta_fifo()
 				return;
 			}
 		}
-		// decide number of words when not a vertex
+		/* decide number of words when not a vertex */
 		tafifo_vertexwords = pvr_wordsvertex[parameterconfig];
 		if ((paratype == 4) && ((listtype != 1) && (listtype != 3)))
 			if (pvr_wordspolygon[parameterconfig] == 16) {
@@ -2187,10 +2224,12 @@ static void process_ta_fifo()
 	}
 	tafifo_mask = 7;
 
-	// now we heve all the needed words
-	// here we should generate the data for the various tiles
-	// for now, just interpret their meaning
-	if (paratype == 0) { // end of list
+	/*
+	 * now we heve all the needed words
+	 * here we should generate the data for the various tiles
+	 * for now, just interpret their meaning
+	 */
+	if (paratype == 0) { /* end of list */
 		/* Process transfer FIFO done irqs here */
 		/* FIXME: timing of these */
 		switch (tafifo_listtype) {
@@ -2200,16 +2239,18 @@ static void process_ta_fifo()
 		case 3 : timer_set(TIME_IN_USEC(100), 0, transfer_translucent_modifier_volume_list_irq); break;
 		case 4 : timer_set(TIME_IN_USEC(100), 0, transfer_punch_through_list_irq); break;
 		}
-		tafifo_listtype = -1; // no list being received
+		tafifo_listtype = -1; /* no list being received */
 		listtype_used |= (2 + 8);
-	} else if (paratype == 1) { // user tile clip, in units of 32x32 tiles with inclusive maximums
+	} else if (paratype == 1) { /* user tile clip, in units of 32x32 tiles with inclusive maximums */
 		userclip_rect.min_x = (tafifo_buff[4] & 0x3f) * 32;
 		userclip_rect.min_y = (tafifo_buff[5] & 0x3f) * 32;
 		userclip_rect.max_x = ((tafifo_buff[6] & 0x3f) + 1) * 32;
 		userclip_rect.max_y = ((tafifo_buff[7] & 0x3f) + 1) * 32;
-	} else if (paratype > 3) { // object list set and unknown types are ignored
-		// global parameter or vertex parameter
-		// set type of list currently being received
+	} else if (paratype > 3) { /* object list set and unknown types are ignored */
+		/*
+		 * global parameter or vertex parameter
+		 * set type of list currently being received
+		 */
 		if ((paratype == 4) || (paratype == 5) || (paratype == 6)) {
 			if (tafifo_listtype < 0) {
 				tafifo_listtype = listtype;
@@ -2217,7 +2258,7 @@ static void process_ta_fifo()
 		}
 		listtype_used = listtype_used ^ (listtype_used & 3);
 
-		if ((paratype == 4) || (paratype == 5)) { // quad or polygon
+		if ((paratype == 4) || (paratype == 5)) { /* quad or polygon */
 			depthcomparemode = (tafifo_buff[1] >> 29) & 7;
 			cullingmode = (tafifo_buff[1] >> 27) & 3;
 			zwritedisable = (tafifo_buff[1] >> 26) & 1;
@@ -2229,8 +2270,10 @@ static void process_ta_fifo()
 			if (paratype == 5)
 				sprite_color = tafifo_buff[4];
 
-			//textureusize=1 << (3+((tafifo_buff[2] >> 3) & 7));
-			//texturevsize=1 << (3+(tafifo_buff[2] & 7));
+			/*
+			 * textureusize=1 << (3+((tafifo_buff[2] >> 3) & 7));
+			 * texturevsize=1 << (3+(tafifo_buff[2] & 7));
+			 */
 			texturesizes = tafifo_buff[2] & 0x3f;
 			blend_mode = tafifo_buff[2] >> 26;
 			srcselect = (tafifo_buff[2] >> 25) & 1;
@@ -2262,7 +2305,7 @@ static void process_ta_fifo()
 			}
 		}
 
-		if (paratype == 7) { // vertex
+		if (paratype == 7) { /* vertex */
 			/* modifier volume vertices are ignored */
 			if ((tafifo_listtype == 1) || (tafifo_listtype == 3))
 				;
@@ -2469,8 +2512,10 @@ WRITE64_HANDLER(pvr_framebuffer_w)
 	pvr_texture_write(offset, data, mem_mask, 1);
 }
 
-/* test video start */
-static UINT32 dilate0(UINT32 value, int bits) // dilate first "bits" bits in "value"
+/**
+ * Test video start
+ */
+static UINT32 dilate0(UINT32 value, int bits) /* dilate first "bits" bits in "value" */
 {
 	UINT32 x, m1, m2, m3;
 	int a;
@@ -2485,7 +2530,7 @@ static UINT32 dilate0(UINT32 value, int bits) // dilate first "bits" bits in "va
 	return x;
 }
 
-static UINT32 dilate1(UINT32 value, int bits) // dilate first "bits" bits in "value"
+static UINT32 dilate1(UINT32 value, int bits) /* dilate first "bits" bits in "value" */
 {
 	UINT32 x, m1, m2, m3;
 	int a;
@@ -2527,7 +2572,9 @@ static inline pvr_v4 v_set(UINT32 a, UINT32 b, UINT32 c, UINT32 d) { return _mm_
 static inline pvr_v4 v_dup(UINT32 a) { return _mm_set1_epi32(a); }
 static inline pvr_v4 v_and(pvr_v4 a, pvr_v4 b) { return _mm_and_si128(a, b); }
 static inline pvr_v4 v_or(pvr_v4 a, pvr_v4 b) { return _mm_or_si128(a, b); }
-/* a and not b */
+/**
+ * A and not b
+ */
 static inline pvr_v4 v_bic(pvr_v4 a, pvr_v4 b) { return _mm_andnot_si128(b, a); }
 static inline pvr_v4 v_eq(pvr_v4 a, pvr_v4 b) { return _mm_cmpeq_epi32(a, b); }
 static inline int v_any(pvr_v4 m) { return _mm_movemask_epi8(m) != 0; }
@@ -2539,7 +2586,9 @@ static inline pvr_v4 v_depth_pass(float w, const float* depth)
 }
 static inline pvr_v4 v_adds8(pvr_v4 a, pvr_v4 b) { return _mm_adds_epu8(a, b); }
 
-/* (a * f) >> 8 on each channel, with f up to 256 */
+/**
+ * (a * f) >> 8 on each channel, with f up to 256
+ */
 static inline pvr_v4 v_modulate(pvr_v4 a, const UINT16* f)
 {
 	__m128i zero = _mm_setzero_si128();
@@ -2550,7 +2599,9 @@ static inline pvr_v4 v_modulate(pvr_v4 a, const UINT16* f)
 	return _mm_packus_epi16(lo, hi);
 }
 
-/* (a * alpha) >> 8, or (a * (256 - alpha)) >> 8 if inverse, alpha one per pixel */
+/**
+ * (a * alpha) >> 8, or (a * (256 - alpha)) >> 8 if inverse, alpha one per pixel
+ */
 static inline pvr_v4 v_mul_alpha(pvr_v4 a, pvr_v4 alpha, int inverse)
 {
 	__m128i zero = _mm_setzero_si128();
@@ -2581,7 +2632,9 @@ static inline pvr_v4 v_set(UINT32 a, UINT32 b, UINT32 c, UINT32 d)
 static inline pvr_v4 v_dup(UINT32 a) { return vdupq_n_u32(a); }
 static inline pvr_v4 v_and(pvr_v4 a, pvr_v4 b) { return vandq_u32(a, b); }
 static inline pvr_v4 v_or(pvr_v4 a, pvr_v4 b) { return vorrq_u32(a, b); }
-/* a and not b */
+/**
+ * A and not b
+ */
 static inline pvr_v4 v_bic(pvr_v4 a, pvr_v4 b) { return vbicq_u32(a, b); }
 static inline pvr_v4 v_eq(pvr_v4 a, pvr_v4 b) { return vceqq_u32(a, b); }
 static inline int v_any(pvr_v4 m)
@@ -2604,7 +2657,9 @@ static inline pvr_v4 v_adds8(pvr_v4 a, pvr_v4 b)
 	return vreinterpretq_u32_u8(vqaddq_u8(vreinterpretq_u8_u32(a), vreinterpretq_u8_u32(b)));
 }
 
-/* (a * f) >> 8 on each channel, with f up to 256 */
+/**
+ * (a * f) >> 8 on each channel, with f up to 256
+ */
 static inline pvr_v4 v_modulate(pvr_v4 a, const UINT16* f)
 {
 	uint8x16_t b = vreinterpretq_u8_u32(a);
@@ -2615,7 +2670,9 @@ static inline pvr_v4 v_modulate(pvr_v4 a, const UINT16* f)
 	return vreinterpretq_u32_u8(vcombine_u8(lo, hi));
 }
 
-/* (a * alpha) >> 8, or (a * (256 - alpha)) >> 8 if inverse, alpha one per pixel */
+/**
+ * (a * alpha) >> 8, or (a * (256 - alpha)) >> 8 if inverse, alpha one per pixel
+ */
 static inline pvr_v4 v_mul_alpha(pvr_v4 a, pvr_v4 alpha, int inverse)
 {
 	uint8x16_t b = vreinterpretq_u8_u32(a);
@@ -2667,8 +2724,10 @@ static inline __attribute__((always_inline)) int render_vq_hline_2d_simd(const t
 		if (linear) {
 			int first = coord >> 16;
 			int last = (coord + 3 * step) >> 16;
-			/* A distance of 3 implies four consecutive texels, as the step is
-			   either not smaller or not bigger than one for all of them. */
+			/*
+			 * A distance of 3 implies four consecutive texels, as the step is
+			 * either not smaller or not bigger than one for all of them.
+			 */
 			if (last - first == 3 && ((first ^ last) & ~umask) == 0)
 				color = v_load(colors + (first & umask));
 			else
@@ -2731,8 +2790,10 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 	const UINT32* colors;
 
 	v *= inv_w;
-	/* Keep 16.16 coordinates in range and preserve truncation at negative U
-	   by sending spans that cross zero to the perspective sampler. */
+	/*
+	 * Keep 16.16 coordinates in range and preserve truncation at negative U
+	 * by sending spans that cross zero to the perspective sampler.
+	 */
 	if (!(u >= 0.0f && u < 16384.0f && last_u >= 0.0f && last_u < 16384.0f &&
 		v >= -16384.0f && v < 16384.0f))
 		return 0;
@@ -2800,8 +2861,8 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	UINT32* tdata;
 	float* wbufline;
 
-	// untextured cases aren't handled
-//  if (!ti->textured) return;
+	/* untextured cases aren't handled */
+/* if (!ti->textured) return; */
 
 	if (xr < 0 || xl >= PVR_RASTER_WIDTH)
 		return;
@@ -2824,7 +2885,7 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	if (xxl >= xxr)
 		return;
 
-	// Target the pixel center
+	/* Target the pixel center */
 	ddx = xxl + 0.5f - xl;
 	ul += ddx * dudx;
 	vl += ddx * dvdx;
@@ -2849,17 +2910,18 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 			float v = vl / wl;
 
 			/*
-			if(ti->flip_u)
-			{
-			    u = ti->sizex - u;
-			}
+			 * if(ti->flip_u)
+			 * {
+			 *     u = ti->sizex - u;
+			 * }
+			 *
+			 * if(ti->flip_v)
+			 * {
+			 *     v = ti->sizey - v;
+			 * }
+			 */
 
-			if(ti->flip_v)
-			{
-			    v = ti->sizey - v;
-			}*/
-
-			// bilinear filtering, it's slooooow
+			/* bilinear filtering, it's slooooow */
 			if (bilinear)
 				c = bilinear_sample(ti, sample, u, v);
 			else
@@ -2868,8 +2930,10 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 			if (ti->modulate)
 				c = pvr_modulate(c, ti);
 
-			/* Modulate Alpha multiplies both the texture's RGB and alpha.
-			   Black vertex RGB leaves only the coverage for the blend. */
+			/*
+			 * Modulate Alpha multiplies both the texture's RGB and alpha.
+			 * Black vertex RGB leaves only the coverage for the blend.
+			 */
 			if (shadow_alpha) {
 				unsigned opacity = (unsigned)MAX(0.0f, MIN(255.0f, alpha + 0.5f));
 				c = (((c >> 24) * opacity + 127) / 255) << 24;
@@ -2930,7 +2994,7 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 	yy0 = round(y0);
 	yy1 = round(y1);
 
-	if ((yy0 < 0 && y0 > 0) || (yy1 < 0 && y1 > 0)) //temp handling of int32 overflow, needed by hotd2/totd
+	if ((yy0 < 0 && y0 > 0) || (yy1 < 0 && y1 > 0)) /* temp handling of int32 overflow, needed by hotd2/totd */
 		return;
 
 	dy = yy0 + 0.5f - y0;
@@ -3099,7 +3163,9 @@ static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int
 /* guard band of the clipped triangles, far outside the raster */
 #define PVR_GUARD_BAND 4096.0
 
-/* keep the side of the polygon where sign * coordinate is inside the guard band */
+/**
+ * Keep the side of the polygon where sign * coordinate is inside the guard band
+ */
 static int pvr_clip_polygon(const vert* in, int count, vert* out, int y_axis, double sign)
 {
 	int i, n = 0;
@@ -3263,13 +3329,17 @@ static void render_to_accumulation_buffer(mame_bitmap* bitmap, UINT32 background
 	pvr_render_band(bitmap, data, 0, PVR_RASTER_HEIGHT);
 }
 
-// copies the accumulation buffer into the framebuffer, converting to the specified format
-// not accurate, ignores field stuff and just uses SOF1 for now
-// also ignores scale effects (can scale accumulation buffer to half size with filtering etc.)
-// also can specify dither etc.
-// basically, just a crude implementation!
+/*
+ * copies the accumulation buffer into the framebuffer, converting to the specified format
+ * not accurate, ignores field stuff and just uses SOF1 for now
+ * also ignores scale effects (can scale accumulation buffer to half size with filtering etc.)
+ * also can specify dither etc.
+ * basically, just a crude implementation!
+ */
 
-/* The worker owns framebuffer RAM while it packs the rendered tiles. */
+/**
+ * The worker owns framebuffer RAM while it packs the rendered tiles.
+ */
 static inline void fb_write_byte(UINT32 address, UINT8 data)
 {
 	((UINT8*)dc_framebuffer_ram)[BYTE8_XOR_LE(address & PVR_VRAM_MASK)] = data;
@@ -3390,7 +3460,9 @@ static mame_bitmap* pvr_prepare_scanout(void)
 	return target->bitmap;
 }
 
-/* 0555KRGB = 0 */
+/**
+ * 0555KRGB = 0
+ */
 static void fb_convert_0555krgb_to_555rgb(int x, int y)
 {
 	int xcnt, ycnt;
@@ -3421,7 +3493,7 @@ static void fb_convert_0555krgb_to_565rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000f800) >> 11)) << 5) |
@@ -3440,7 +3512,7 @@ static void fb_convert_0555krgb_to_888rgb24(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xf8f8f8);
 
@@ -3459,7 +3531,7 @@ static void fb_convert_0555krgb_to_888rgb32(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xf8f8f8);
 
@@ -3468,7 +3540,9 @@ static void fb_convert_0555krgb_to_888rgb32(int x, int y)
 	}
 }
 
-/* 0565RGB = 1 */
+/**
+ * 0565RGB = 1
+ */
 static void fb_convert_0565rgb_to_555rgb(int x, int y)
 {
 	int xcnt, ycnt;
@@ -3477,7 +3551,7 @@ static void fb_convert_0565rgb_to_555rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000fc00) >> 10)) << 5) |
@@ -3496,7 +3570,7 @@ static void fb_convert_0565rgb_to_565rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000fc00) >> 10)) << 5) |
@@ -3515,7 +3589,7 @@ static void fb_convert_0565rgb_to_888rgb24(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xf8fcf8);
 
@@ -3534,7 +3608,7 @@ static void fb_convert_0565rgb_to_888rgb32(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xf8fcf8);
 
@@ -3543,7 +3617,9 @@ static void fb_convert_0565rgb_to_888rgb32(int x, int y)
 	}
 }
 
-/* 1555ARGB = 3 */
+/**
+ * 1555ARGB = 3
+ */
 static void fb_convert_1555argb_to_555rgb(int x, int y)
 {
 	int xcnt, ycnt;
@@ -3552,7 +3628,7 @@ static void fb_convert_1555argb_to_555rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000f800) >> 11)) << 5) |
@@ -3571,7 +3647,7 @@ static void fb_convert_1555argb_to_565rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000f800) >> 11)) << 5) |
@@ -3590,7 +3666,7 @@ static void fb_convert_1555argb_to_888rgb24(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xf8f8f8);
 
@@ -3609,7 +3685,7 @@ static void fb_convert_1555argb_to_888rgb32(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xf8f8f8);
 
@@ -3618,7 +3694,9 @@ static void fb_convert_1555argb_to_888rgb32(int x, int y)
 	}
 }
 
-/* 888RGB = 4 */
+/**
+ * 888RGB = 4
+ */
 static void fb_convert_888rgb_to_555rgb(int x, int y)
 {
 	int xcnt, ycnt;
@@ -3627,7 +3705,7 @@ static void fb_convert_888rgb_to_555rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000f800) >> 11)) << 5) |
@@ -3646,7 +3724,7 @@ static void fb_convert_888rgb_to_565rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000fc00) >> 11)) << 5) |
@@ -3665,7 +3743,7 @@ static void fb_convert_888rgb_to_888rgb24(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xffffff);
 
@@ -3684,7 +3762,7 @@ static void fb_convert_888rgb_to_888rgb32(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xffffff);
 
@@ -3693,7 +3771,9 @@ static void fb_convert_888rgb_to_888rgb32(int x, int y)
 	}
 }
 
-/* 8888ARGB = 6 */
+/**
+ * 8888ARGB = 6
+ */
 static void fb_convert_8888argb_to_555rgb(int x, int y)
 {
 	int xcnt, ycnt;
@@ -3702,7 +3782,7 @@ static void fb_convert_8888argb_to_555rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000f800) >> 11)) << 5) |
@@ -3721,7 +3801,7 @@ static void fb_convert_8888argb_to_565rgb(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT16 newdat = ((((data & 0x000000f8) >> 3)) << 0) |
 				((((data & 0x0000fc00) >> 11)) << 5) |
@@ -3740,7 +3820,7 @@ static void fb_convert_8888argb_to_888rgb24(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xffffff);
 
@@ -3759,7 +3839,7 @@ static void fb_convert_8888argb_to_888rgb32(int x, int y)
 		UINT32* src = ((UINT32*)fake_accumulationbuffer_bitmap->line[y + ycnt] + (x));
 
 		for (xcnt = 0; xcnt < 32; xcnt++) {
-			// data starts in 8888 format, downsample it
+			/* data starts in 8888 format, downsample it */
 			UINT32 data = src[xcnt];
 			UINT32 newdat = (data & 0xffffff);
 
@@ -3768,32 +3848,31 @@ static void fb_convert_8888argb_to_888rgb32(int x, int y)
 	}
 }
 
-/*
-
-0x0 0555 KRGB 16 bit (default) Bit 15 is the value of fb_kval 7.
-0x1 565 RGB 16 bit
-0x2 4444 ARGB 16 bit
-0x3 1555 ARGB 16 bit The alpha value is determined by comparison with the value of fb_alpha_threshold.
-0x4 888 RGB 24 bit packed
-0x5 0888 KRGB 32 bit K is the value of fk_kval.
-0x6 8888 ARGB 32 bit
-0x7 Setting prohibited.
-
-*/
-
+/**
+ * 0x0 0555 KRGB 16 bit (default) Bit 15 is the value of fb_kval 7.
+ * 0x1 565 RGB 16 bit
+ * 0x2 4444 ARGB 16 bit
+ * 0x3 1555 ARGB 16 bit The alpha value is determined by comparison with the value of fb_alpha_threshold.
+ * 0x4 888 RGB 24 bit packed
+ * 0x5 0888 KRGB 32 bit K is the value of fk_kval.
+ * 0x6 8888 ARGB 32 bit
+ * 0x7 Setting prohibited.
+ */
 static void pvr_accumulationbuffer_to_framebuffer(int x, int y)
 {
-	// the accumulation buffer is always 8888
-	//
-	// the standard format for the framebuffer appears to be 565
-	// yes, this means colour data is lost in the conversion
+	/*
+	 * the accumulation buffer is always 8888
+	 *
+	 * the standard format for the framebuffer appears to be 565
+	 * yes, this means colour data is lost in the conversion
+	 */
 
 	UINT8 packmode = fb_w_ctrl & 0x7;
-	UINT8 unpackmode = (fb_r_ctrl & 0x0000000c) >> 2; // aka fb_depth
+	UINT8 unpackmode = (fb_r_ctrl & 0x0000000c) >> 2; /* aka fb_depth */
 
 	switch (packmode) {
-	// used by ringout
-	case 0x00 : //0555 KRGB
+	/* used by ringout */
+	case 0x00 : /* 0555 KRGB */
 	{
 		switch (unpackmode) {
 		case 0x00 : fb_convert_0555krgb_to_555rgb(x, y); break;
@@ -3804,8 +3883,8 @@ static void pvr_accumulationbuffer_to_framebuffer(int x, int y)
 	}
 	break;
 
-	// used by cleoftp
-	case 0x01 : //565 RGB 16 bit
+	/* used by cleoftp */
+	case 0x01 : /* 565 RGB 16 bit */
 	{
 		switch (unpackmode) {
 		case 0x00 : fb_convert_0565rgb_to_555rgb(x, y); break;
@@ -3820,7 +3899,7 @@ static void pvr_accumulationbuffer_to_framebuffer(int x, int y)
 		printf("pvr_accumulationbuffer_to_framebuffer buffer to tile at %d,%d - unsupported pack mode %02x (4444 ARGB)\n", x, y, packmode);
 		break;
 
-	case 0x03 : // 1555 ARGB 16 bit
+	case 0x03 : /* 1555 ARGB 16 bit */
 	{
 		switch (unpackmode) {
 		case 0x00 : fb_convert_1555argb_to_555rgb(x, y); break;
@@ -3831,8 +3910,8 @@ static void pvr_accumulationbuffer_to_framebuffer(int x, int y)
 	}
 	break;
 
-	// used by Suchie3
-	case 0x04 : // 888 RGB 24-bit
+	/* used by Suchie3 */
+	case 0x04 : /* 888 RGB 24-bit */
 	{
 		switch (unpackmode) {
 		case 0x00 : fb_convert_888rgb_to_555rgb(x, y); break;
@@ -3847,7 +3926,7 @@ static void pvr_accumulationbuffer_to_framebuffer(int x, int y)
 		printf("pvr_accumulationbuffer_to_framebuffer buffer to tile at %d,%d - unsupported pack mode %02x (0888 KGB 32-bit)\n", x, y, packmode);
 		break;
 
-	case 0x06 : // 8888 ARGB 32 bit
+	case 0x06 : /* 8888 ARGB 32 bit */
 	{
 		switch (unpackmode) {
 		case 0x00 : fb_convert_8888argb_to_555rgb(x, y); break;
@@ -3872,7 +3951,7 @@ static UINT8 fb_byte(UINT32 address)
 
 static void pvr_drawframebuffer(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	UINT32 border_color = 0xff000000 | (vo_border_col & 0xffffff); //FIXME: Chroma bit?
+	UINT32 border_color = 0xff000000 | (vo_border_col & 0xffffff); /* FIXME: Chroma bit? */
 	int format = (fb_r_ctrl >> 2) & 3;
 	int bytes_per_pixel = format < 2 ? 2 : format + 1;
 	int interlace = (spg_control >> 4) & 1;
@@ -3917,8 +3996,10 @@ static void pvr_drawframebuffer(mame_bitmap* bitmap, const rectangle* cliprect)
 			/* The copied rectangle already covers the visible pixels inside the borders. */
 			for (unsigned i = 0; i < ARRAY_LENGTH(borders); i++)
 				fillbitmap(bitmap, border_color, &borders[i]);
-			/* The worker only writes its own scanout bitmap. Keep rendering
-			   in parallel when the display is reading the other bitmap. */
+			/*
+			 * The worker only writes its own scanout bitmap. Keep rendering
+			 * in parallel when the display is reading the other bitmap.
+			 */
 			if (render_job.pending && scanout == render_job.scanout)
 				pvr_wait_render();
 			for (y = first_y; y < past_y; y++) {
@@ -3981,8 +4062,9 @@ static void pvr_drawframebuffer(mame_bitmap* bitmap, const rectangle* cliprect)
 	}
 }
 
-/* test video end */
-
+/**
+ * Test video end
+ */
 static void pvr_build_parameterconfig()
 {
 	int a, b, c, d, e, p;
@@ -3990,7 +4072,7 @@ static void pvr_build_parameterconfig()
 	for (a = 0; a <= 63; a++)
 		pvr_parameterconfig[a] = -1;
 	p = 0;
-	// volume,col_type,texture,offset,16bit_uv
+	/* volume,col_type,texture,offset,16bit_uv */
 	for (a = 0; a <= 1; a++)
 		for (b = 0; b <= 3; b++)
 			for (c = 0; c <= 1; c++)
@@ -4044,8 +4126,10 @@ static void pvr_schedule_scanline(int first)
 		mame_time event_delay = cpu_getscanlinetime_mt(line);
 		mame_time now = mame_timer_get_time();
 		hbin_line_step = cpu_getscanlineperiod_mt().subseconds + 1;
-		/* A refresh can re-anchor the scanline clock. This matters when an
-		   SPG change temporarily puts the PVR and screen in different frames. */
+		/*
+		 * A refresh can re-anchor the scanline clock. This matters when an
+		 * SPG change temporarily puts the PVR and screen in different frames.
+		 */
 		if (compare_mame_times(event_delay,
 			add_subseconds_to_mame_time(delay, (line - first) * hbin_line_step)) == 0 &&
 			compare_mame_times(add_mame_times(now, event_delay), cpu_getscanline_timing_deadline()) < 0) {
@@ -4065,8 +4149,10 @@ static void pvr_resume_scanline_timer(void)
 	if (hbin_first_line == scanline)
 		return;
 
-	/* A register write can make a skipped line observable. Restore the
-	   first line that has yet to fire using the clock captured at the jump. */
+	/*
+	 * A register write can make a skipped line observable. Restore the
+	 * first line that has yet to fire using the clock captured at the jump.
+	 */
 	now = mame_timer_get_time();
 	deadline = hbin_first_time;
 	line = hbin_first_line;
@@ -4120,36 +4206,38 @@ static void hbin(int param)
 static void endofrender_isp(int param)
 {
 	pvr_wait_render();
-	pvr_irq(EOR_ISP_IRQ); // ISP end of render
-	pvr_irq(EOR_TSP_IRQ); // TSP end of render
-	pvr_irq(EOR_VIDEO_IRQ); // VIDEO end of render
+	pvr_irq(EOR_ISP_IRQ); /* ISP end of render */
+	pvr_irq(EOR_TSP_IRQ); /* TSP end of render */
+	pvr_irq(EOR_VIDEO_IRQ); /* VIDEO end of render */
 
 	timer_adjust(endofrender_timer_isp, TIME_NEVER, 0, TIME_NEVER);
-//  timer_adjust(endofrender_timer_tsp, attotime::from_usec(500) , 0, TIME_NEVER);
+/* timer_adjust(endofrender_timer_tsp, attotime::from_usec(500) , 0, TIME_NEVER); */
 }
 
 VIDEO_UPDATE(powervr2)
 {
-	/* The native framebuffer can overlap the worker's tile writes.
-	   Direct scanout checks the source bitmap before reading it. */
+	/*
+	 * The native framebuffer can overlap the worker's tile writes.
+	 * Direct scanout checks the source bitmap before reading it.
+	 */
 	if (!scanouts[0].bitmap)
 		pvr_wait_render();
-	/******************
-	  MAME note
-	*******************
+	/*
+	 *   MAME note
+	 *
+	 * The video update function should NOT be generating interrupts, setting timers or doing _anything_ the game might be able to detect
+	 * as it will be called at different times depending on frameskip etc.
+	 *
+	 * Rendering should happen when the hardware requests it, to the framebuffer(s)
+	 *
+	 * Everything else should depend on timers.
+	 */
 
-	The video update function should NOT be generating interrupts, setting timers or doing _anything_ the game might be able to detect
-	as it will be called at different times depending on frameskip etc.
-
-	Rendering should happen when the hardware requests it, to the framebuffer(s)
-
-	Everything else should depend on timers.
-
-	******************/
-
-//  static int useframebuffer=1;
-//  const rectangle &visarea = screen.visible_area();
-//  int y,x;
+/*
+ * static int useframebuffer=1;
+ * const rectangle &visarea = screen.visible_area();
+ * int y,x;
+ */
 
 	pvr_drawframebuffer(bitmap, cliprect);
 

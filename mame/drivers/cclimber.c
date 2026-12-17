@@ -1176,7 +1176,9 @@ ROM_START(cannonb2)
 	ROM_LOAD("cb5.bin", 0x1000, 0x1000, CRC(9003ffbd) SHA1(fd016056aabc23957643f37230f03842294f795e))
 ROM_END
 
-/* the program ROMs of the Japan set have the bits inverted */
+/**
+ * The program ROMs of the Japan set have the bits inverted
+ */
 static DRIVER_INIT(rpatrol)
 {
 	UINT8* rom = memory_region(REGION_CPU1);

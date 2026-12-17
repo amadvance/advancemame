@@ -221,8 +221,9 @@ INLINE void lsr_di(void)
 	WM(EAD, t);
 }
 
-/* $35 ILLEGAL */
-
+/**
+ * $35 ILLEGAL
+ */
 INLINE void ror_di(void)
 {
 	UINT8 t, r;
@@ -282,8 +283,9 @@ INLINE void dec_di(void)
 	WM(EAD, t);
 }
 
-/* $3b ILLEGAL */
-
+/**
+ * $3b ILLEGAL
+ */
 INLINE void inc_di(void)
 {
 	UINT8 t;
@@ -353,8 +355,9 @@ INLINE void lsra(void)
 	SET_Z8(A);
 }
 
-/* $45 ILLEGAL */
-
+/**
+ * $45 ILLEGAL
+ */
 INLINE void rora(void)
 {
 	UINT8 r;
@@ -407,8 +410,9 @@ INLINE void deca(void)
 	SET_FLAGS8D(A);
 }
 
-/* $4b ILLEGAL */
-
+/**
+ * $4b ILLEGAL
+ */
 INLINE void inca(void)
 {
 	++A;
@@ -476,8 +480,9 @@ INLINE void lsrx(void)
 	SET_Z8(X);
 }
 
-/* $55 ILLEGAL */
-
+/**
+ * $55 ILLEGAL
+ */
 INLINE void rorx(void)
 {
 	UINT8 r;
@@ -530,8 +535,9 @@ INLINE void decx(void)
 	SET_FLAGS8D(X);
 }
 
-/* $5b ILLEGAL */
-
+/**
+ * $5b ILLEGAL
+ */
 INLINE void incx(void)
 {
 	++X;
@@ -599,8 +605,9 @@ INLINE void lsr_ix1(void)
 	WM(EAD, t);
 }
 
-/* $65 ILLEGAL */
-
+/**
+ * $65 ILLEGAL
+ */
 INLINE void ror_ix1(void)
 {
 	UINT8 t, r;
@@ -660,8 +667,9 @@ INLINE void dec_ix1(void)
 	WM(EAD, t);
 }
 
-/* $6b ILLEGAL */
-
+/**
+ * $6b ILLEGAL
+ */
 INLINE void inc_ix1(void)
 {
 	UINT8 t;
@@ -732,8 +740,9 @@ INLINE void lsr_ix(void)
 	WM(EAD, t);
 }
 
-/* $75 ILLEGAL */
-
+/**
+ * $75 ILLEGAL
+ */
 INLINE void ror_ix(void)
 {
 	UINT8 t, r;
@@ -792,8 +801,9 @@ INLINE void dec_ix(void)
 	WM(EAD, t);
 }
 
-/* $7b ILLEGAL */
-
+/**
+ * $7b ILLEGAL
+ */
 INLINE void inc_ix(void)
 {
 	UINT8 t;
@@ -845,8 +855,9 @@ INLINE void rts(void)
 	change_pc(PC);
 }
 
-/* $82 ILLEGAL */
-
+/**
+ * $82 ILLEGAL
+ */
 INLINE void swi(void)
 {
 	PUSHWORD(m6805.pc);
@@ -898,8 +909,9 @@ INLINE void swi(void)
 
 /* $95 ILLEGAL */
 
-/* $96 ILLEGAL */
-
+/**
+ * $96 ILLEGAL
+ */
 INLINE void tax(void)
 {
 	X = A;
@@ -911,8 +923,9 @@ INLINE void tax(void)
 
 /* $9A CLI */
 
-/* $9B SEI */
-
+/**
+ * $9B SEI
+ */
 INLINE void rsp(void)
 {
 	S = SP_MASK;
@@ -922,8 +935,9 @@ INLINE void nop(void)
 {
 }
 
-/* $9E ILLEGAL */
-
+/**
+ * $9E ILLEGAL
+ */
 INLINE void txa(void)
 {
 	A = X;
@@ -1005,8 +1019,9 @@ INLINE void lda_im(void)
 	SET_NZ8(A);
 }
 
-/* $a7 ILLEGAL */
-
+/**
+ * $a7 ILLEGAL
+ */
 INLINE void eora_im(void)
 {
 	UINT8 t;
@@ -1047,8 +1062,9 @@ INLINE void adda_im(void)
 	A = r;
 }
 
-/* $ac ILLEGAL */
-
+/**
+ * $ac ILLEGAL
+ */
 INLINE void bsr(void)
 {
 	UINT8 t;
