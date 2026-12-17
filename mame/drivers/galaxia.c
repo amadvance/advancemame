@@ -21,6 +21,15 @@
  * do contain Galaxian-like graphics...
  */
 
+/*
+ * Differences from MAME:
+ * - The S2636 chips are emulated inside the driver instead of as devices,
+ *   with only the registers, the objects, the collisions and the sound
+ *   used by Galaxia and Astro Wars.
+ * - The S2636 square wave restarts from the beginning when its period
+ *   changes, instead of completing the current half period.
+ */
+
 #include "driver.h"
 #include "cpu/s2650/s2650.h"
 #include "streams.h"
@@ -31,7 +40,6 @@ static UINT8 astrowar_pvi[0x100];
 static UINT8* astrowar_bullet;
 static UINT8 astrowar_collision, astrowar_stars_on, astrowar_scroll;
 static mame_bitmap* astrowar_background, * astrowar_sprites;
-static sound_stream* astrowar_stream;
 static mame_bitmap* astrowar_skipped_bitmap;
 static int astrowar_last_scanline;
 static VIDEO_UPDATE(astrowar);
@@ -57,41 +65,77 @@ static VIDEO_EOF(astrowar)
 	astrowar_last_scanline = 0;
 }
 
-static int astrowar_sound_pos, astrowar_sound_period;
 static int astrowar_stars_scroll, astrowar_star_count;
 /* Keep the complete generator field, including stars below the visible area. */
 #define ASTROWAR_MAX_STARS 0x800
 static struct { int x, y, color; } astrowar_stars[ASTROWAR_MAX_STARS];
 
-static void astrowar_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
+/*
+ * Square wave generators of the S2636 chips, one stream output for each chip.
+ * The output toggles every period + 1 scanlines (register 0xc7), and is
+ * silent with a zero period. The screen has 312 lines at 50 Hz.
+ */
+#define S2636_MAX 3
+#define S2636_HALF_LINE_RATE (50 * 312 / 2)
+static sound_stream* s2636_stream;
+static int s2636_count;
+static UINT8 s2636_period[S2636_MAX];
+static int s2636_pos[S2636_MAX], s2636_length[S2636_MAX];
+
+static void s2636_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
-	int i;
-	for (i = 0; i < samples; ++i) {
-		outputs[0][i] = astrowar_pvi[0xc7] && astrowar_sound_pos <= astrowar_sound_period / 2 ? 0x7fff : 0;
-		if (++astrowar_sound_pos > astrowar_sound_period)
-			astrowar_sound_pos = 0;
+	int c, i;
+	for (c = 0; c < s2636_count; ++c) {
+		int pos = s2636_pos[c];
+		int length = s2636_length[c];
+		if (!s2636_period[c]) {
+			memset(outputs[c], 0, samples * sizeof(stream_sample_t));
+			continue;
+		}
+		for (i = 0; i < samples; ++i) {
+			outputs[c][i] = pos <= length / 2 ? 0x7fff : 0;
+			if (++pos > length)
+				pos = 0;
+		}
+		s2636_pos[c] = pos;
 	}
 }
 
-static void* astrowar_sound_start(int clock, const struct CustomSound_interface* config)
+static void s2636_sound_w(int chip, UINT8 data)
 {
-	astrowar_stream = stream_create(0, 1, Machine->sample_rate, 0, astrowar_sound_update);
-	return astrowar_stream;
+	/* the games rewrite the same period every frame, restart the wave only on a change */
+	if (data == s2636_period[chip])
+		return;
+	stream_update(s2636_stream, 0);
+	s2636_period[chip] = data;
+	s2636_pos[chip] = 0;
+	s2636_length[chip] = Machine->sample_rate * (data + 1) / S2636_HALF_LINE_RATE;
 }
 
-static struct CustomSound_interface astrowar_sound_interface =
+static void s2636_sound_reset(void)
 {
-	astrowar_sound_start
+	memset(s2636_period, 0, sizeof(s2636_period));
+	memset(s2636_pos, 0, sizeof(s2636_pos));
+	memset(s2636_length, 0, sizeof(s2636_length));
+}
+
+static void* s2636_sound_start(int clock, const struct CustomSound_interface* config)
+{
+	s2636_count = clock;
+	s2636_stream = stream_create(0, s2636_count, Machine->sample_rate, 0, s2636_sound_update);
+	return s2636_stream;
+}
+
+static struct CustomSound_interface s2636_sound_interface =
+{
+	s2636_sound_start
 };
 
 static WRITE8_HANDLER(astrowar_pvi_w)
 {
 	offset &= (offset & 0xc0) == 0xc0 ? 0xcf : 0xff;
-	if (offset == 0xc7) {
-		stream_update(astrowar_stream, 0);
-		astrowar_sound_pos = 0;
-		astrowar_sound_period = Machine->sample_rate * (data + 1) / 7874;
-	}
+	if (offset == 0xc7)
+		s2636_sound_w(0, data);
 	astrowar_pvi[offset] = data;
 }
 
@@ -160,7 +204,8 @@ static MACHINE_RESET(astrowar)
 	memset(astrowar_color, 0, sizeof(astrowar_color));
 	memset(astrowar_pvi, 0, sizeof(astrowar_pvi));
 	astrowar_collision = astrowar_stars_on = astrowar_scroll = 0;
-	astrowar_sound_pos = astrowar_sound_period = astrowar_stars_scroll = 0;
+	astrowar_stars_scroll = 0;
+	s2636_sound_reset();
 	astrowar_last_scanline = 0;
 }
 
@@ -346,8 +391,9 @@ static MACHINE_DRIVER_START(astrowar)
 	MDRV_VIDEO_UPDATE(astrowar)
 	MDRV_VIDEO_EOF(astrowar)
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(CUSTOM, 0)
-	MDRV_SOUND_CONFIG(astrowar_sound_interface)
+	/* the clock is the number of S2636 chips */
+	MDRV_SOUND_ADD(CUSTOM, 1)
+	MDRV_SOUND_CONFIG(s2636_sound_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
@@ -419,18 +465,24 @@ static UINT8 galaxia_collision, galaxia_stars_on;
 static WRITE8_HANDLER(galaxia_pvi0_w)
 {
 	offset &= (offset & 0xc0) == 0xc0 ? 0xcf : 0xff;
+	if (offset == 0xc7)
+		s2636_sound_w(0, data);
 	galaxia_pvi[0][offset] = data;
 }
 
 static WRITE8_HANDLER(galaxia_pvi1_w)
 {
 	offset &= (offset & 0xc0) == 0xc0 ? 0xcf : 0xff;
+	if (offset == 0xc7)
+		s2636_sound_w(1, data);
 	galaxia_pvi[1][offset] = data;
 }
 
 static WRITE8_HANDLER(galaxia_pvi2_w)
 {
 	offset &= (offset & 0xc0) == 0xc0 ? 0xcf : 0xff;
+	if (offset == 0xc7)
+		s2636_sound_w(2, data);
 	galaxia_pvi[2][offset] = data;
 }
 
@@ -492,6 +544,7 @@ static MACHINE_RESET(galaxia)
 	memset(galaxia_pvi, 0, sizeof(galaxia_pvi));
 	galaxia_collision = galaxia_stars_on = astrowar_scroll = 0;
 	astrowar_stars_scroll = 0;
+	s2636_sound_reset();
 }
 
 static PALETTE_INIT(galaxia)
@@ -681,6 +734,11 @@ static MACHINE_DRIVER_START(galaxia)
 	MDRV_VIDEO_START(astrowar)
 	MDRV_VIDEO_UPDATE(galaxia)
 	MDRV_VIDEO_EOF(galaxia)
+	MDRV_SPEAKER_STANDARD_MONO("mono")
+	/* the clock is the number of S2636 chips */
+	MDRV_SOUND_ADD(CUSTOM, 3)
+	MDRV_SOUND_CONFIG(s2636_sound_interface)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
 INPUT_PORTS_START(galaxia)
@@ -782,6 +840,6 @@ ROM_START(astrowar)
 	ROM_LOAD("astro.3d", 0x00400, 0x0400, CRC(822505aa) SHA1(f9d3465e14bb850a286f8b4f42aa0a4044413b67))
 ROM_END
 
-GAME(1979, galaxia, 0, galaxia, galaxia, 0, ROT90, "Zaccaria / Zelco", "Galaxia (set 1)", GAME_NO_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAME(1979, galaxia, 0, galaxia, galaxia, 0, ROT90, "Zaccaria / Zelco", "Galaxia (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAME(1980, astrowar, 0, astrowar, astrowar, 0, ROT90, "Zaccaria / Zelco", "Astro Wars (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL)
 
