@@ -2853,6 +2853,60 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 	return 1;
 }
 
+/**
+ * Draw the pixels of a row. The texinfo is restrict: the stores to the
+ * bitmap and to the depth buffer never change it, and its fields are not
+ * reloaded at each pixel. At constant w the row is affine, a constant
+ * argument: one reciprocal replaces the two divisions of each pixel.
+ */
+static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* restrict ti,
+	UINT32* tdata, float* wbufline, int count, float ul, float vl, float wl, float dudx, float dvdx, float dwdx,
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int affine)
+{
+	float inv_w = affine ? 1.0f / wl : 0.0f;
+
+	while (count-- > 0) {
+		if ((wl >= *wbufline)) {
+			UINT32 c;
+			float u = affine ? ul * inv_w : ul / wl;
+			float v = affine ? vl * inv_w : vl / wl;
+
+			/*
+			 * if(ti->flip_u)
+			 * {
+			 *     u = ti->sizex - u;
+			 * }
+			 *
+			 * if(ti->flip_v)
+			 * {
+			 *     v = ti->sizey - v;
+			 * }
+			 */
+
+			/* bilinear filtering, it's slooooow */
+			if (bilinear)
+				c = bilinear_sample(ti, sample, u, v);
+			else
+				c = sample(ti, u, v);
+
+			if (ti->modulate)
+				c = pvr_modulate(c, ti);
+
+			if (c & 0xff000000) {
+				*tdata = blend(c, *tdata);
+				*wbufline = wl;
+			}
+		}
+		wbufline++;
+		tdata++;
+
+		ul += dudx;
+		vl += dvdx;
+		if (!affine)
+			wl += dwdx;
+	}
+}
+
 static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
 	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int sampler)
@@ -2900,46 +2954,10 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 		render_vq_hline_2d(ti, tdata, wbufline, xxr - xxl, ul, dudx, vl, wl, blend, sampler == PVR_SAMPLE_LINEAR_VQ))
 		return;
 
-	while (xxl < xxr) {
-		if ((wl >= *wbufline)) {
-			UINT32 c;
-			float u = ul / wl;
-			float v = vl / wl;
-
-			/*
-			 * if(ti->flip_u)
-			 * {
-			 *     u = ti->sizex - u;
-			 * }
-			 *
-			 * if(ti->flip_v)
-			 * {
-			 *     v = ti->sizey - v;
-			 * }
-			 */
-
-			/* bilinear filtering, it's slooooow */
-			if (bilinear)
-				c = bilinear_sample(ti, sample, u, v);
-			else
-				c = sample(ti, u, v);
-
-			if (ti->modulate)
-				c = pvr_modulate(c, ti);
-
-			if (c & 0xff000000) {
-				*tdata = blend(c, *tdata);
-				*wbufline = wl;
-			}
-		}
-		wbufline++;
-		tdata++;
-
-		ul += dudx;
-		vl += dvdx;
-		wl += dwdx;
-		xxl++;
-	}
+	if (dwdx == 0.0f)
+		render_hline_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear, 1);
+	else
+		render_hline_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear, 0);
 }
 
 /* shading modes of the interpolated rows, the shading instructions and the untextured strips */
@@ -3096,6 +3114,50 @@ static inline UINT32 shade_pixel(UINT32 c, pvr_shade_acc base_acc, pvr_shade_acc
 #endif
 
 /**
+ * Draw the pixels of a row interpolating the vertex colors. The texinfo is
+ * restrict and affine is a constant, as in render_hline_pixels().
+ */
+static inline __attribute__((always_inline)) void render_hline_shade_pixels(texinfo* restrict ti,
+	UINT32* tdata, float* wbufline, int count, float ul, float vl, float wl, float dudx, float dvdx, float dwdx,
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear,
+	pvr_shade_acc base, pvr_shade_acc base_step, pvr_shade_acc offset, pvr_shade_acc offset_step,
+	int mode, int use_offset, int affine)
+{
+	float inv_w = affine ? 1.0f / wl : 0.0f;
+
+	while (count-- > 0) {
+		if ((wl >= *wbufline)) {
+			UINT32 c = 0;
+
+			if (mode != PVR_SHADE_UNTEXTURED) {
+				float u = affine ? ul * inv_w : ul / wl;
+				float v = affine ? vl * inv_w : vl / wl;
+
+				if (bilinear)
+					c = bilinear_sample(ti, sample, u, v);
+				else
+					c = sample(ti, u, v);
+			}
+			c = shade_pixel(c, base, offset, mode, use_offset);
+			if (c & 0xff000000) {
+				*tdata = blend(c, *tdata);
+				*wbufline = wl;
+			}
+		}
+		wbufline++;
+		tdata++;
+		base = shade_add(base, base_step);
+		if (use_offset)
+			offset = shade_add(offset, offset_step);
+
+		ul += dudx;
+		vl += dvdx;
+		if (!affine)
+			wl += dwdx;
+	}
+}
+
+/**
  * Draw a row interpolating the vertex colors. The mode, the offset use,
  * the sampler and the blend are constants in the specialized copies.
  */
@@ -3168,36 +3230,13 @@ static inline __attribute__((always_inline)) void render_hline_shade(mame_bitmap
 	tdata = ((UINT32*)bitmap->line[y] + (xxl));
 	wbufline = &wbuffer[y][xxl];
 
-	while (xxl < xxr) {
-		if ((wl >= *wbufline)) {
-			UINT32 c = 0;
-
-			if (mode != PVR_SHADE_UNTEXTURED) {
-				float u = ul / wl;
-				float v = vl / wl;
-
-				if (bilinear)
-					c = bilinear_sample(ti, sample, u, v);
-				else
-					c = sample(ti, u, v);
-			}
-			c = shade_pixel(c, base, offset, mode, use_offset);
-			if (c & 0xff000000) {
-				*tdata = blend(c, *tdata);
-				*wbufline = wl;
-			}
-		}
-		wbufline++;
-		tdata++;
-		base = shade_add(base, base_step);
-		if (use_offset)
-			offset = shade_add(offset, offset_step);
-
-		ul += dudx;
-		vl += dvdx;
-		wl += dwdx;
-		xxl++;
-	}
+	/* the untextured rows have no texture coordinates to divide */
+	if (mode != PVR_SHADE_UNTEXTURED && dwdx == 0.0f)
+		render_hline_shade_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear,
+			base, base_step, offset, offset_step, mode, use_offset, 1);
+	else
+		render_hline_shade_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear,
+			base, base_step, offset, offset_step, mode, use_offset, 0);
 }
 
 /**
