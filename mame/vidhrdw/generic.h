@@ -96,6 +96,9 @@ WRITE32_HANDLER(buffer_spriteram32_2_w);
 void buffer_spriteram(UINT8* ptr, int length);
 void buffer_spriteram_2(UINT8* ptr, int length);
 
+/* gear of the driving games with a two position shifter */
+void draw_gear_indicator(mame_bitmap* bitmap, const rectangle* cliprect, int high, pen_t pen_low, pen_t pen_high);
+
 /* set global attributes */
 void flip_screen_set(int on);
 void flip_screen_x_set(int on);

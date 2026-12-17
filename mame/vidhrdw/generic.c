@@ -4,6 +4,13 @@
  * Generic simple video functions.
  */
 
+/*
+ * Differences from MAME:
+ * - draw_gear_indicator() draws the gear of the driving games with a two
+ *   position shifter, because MAME shows it with layout artwork that is not
+ *   available here.
+ */
+
 #include "driver.h"
 #include "generic.h"
 
@@ -472,6 +479,33 @@ int get_vh_global_attribute_changed(void)
 	int result = global_attribute_changed;
 	global_attribute_changed = 0;
 	return result;
+}
+
+/**
+ * Draw the gear of a driving game with a two position shifter in the bottom
+ * right corner of the visible area: a green "H" for the high gear and a red
+ * "L" for the low one. The cabinets show the gear with the shifter lever,
+ * that has no equivalent on a keyboard or a joystick.
+ * @param high Nonzero for the high gear.
+ * @param pen_low Pen of the "L", already mapped for the bitmap.
+ * @param pen_high Pen of the "H", already mapped for the bitmap.
+ */
+void draw_gear_indicator(mame_bitmap* bitmap, const rectangle* cliprect, int high, pen_t pen_low, pen_t pen_high)
+{
+	int x = Machine->visible_area.max_x - 11;
+	int y = Machine->visible_area.max_y - 17;
+	int bar_y = y + (high ? 6 : 12);
+	rectangle strokes[] = {
+		{ x, x + 2, y, y + 14 },
+		{ x, x + 8, bar_y, bar_y + 2 },
+		{ x + 6, x + 8, y, y + 14 }
+	};
+	int i;
+
+	for (i = 0; i < (high ? 3 : 2); ++i) {
+		sect_rect(&strokes[i], cliprect);
+		fillbitmap(bitmap, high ? pen_high : pen_low, &strokes[i]);
+	}
 }
 
 /**

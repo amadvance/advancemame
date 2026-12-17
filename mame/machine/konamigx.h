@@ -1,5 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, Acho A. Tang, Phil Stroffolino, Olivier Galibert
+
+/*
+ * Differences from MAME:
+ * - Exports the state shared by the mixer and the Racin' Force and Soccer
+ *   Superstars video code, kept in separate C files here.
+ */
+
 #ifndef __MACH_KONAMIGX_H
 #define __MACH_KONAMIGX_H
 
@@ -81,6 +88,17 @@ void konamigx_le2_sprite_callback(int* code, int* color, int* priority);
 #define GXSUB_8BPP 0x08 /* 256 colors */
 
 extern int gx_rushingheroes_hack;
+extern int gx_roz_pixeldouble;
+extern void (*gx_roz_extra_draw)(mame_bitmap* bitmap, const rectangle* cliprect);
+extern UINT16* gx_spriteram_alt;
+extern int gx_spriteram_bank;
+extern void (*gx_terrain_mix)(mame_bitmap* bitmap, const rectangle* cliprect, int priority, const int* alpha);
+extern UINT8 gx_terrain_priority_used[256];
+extern UINT32* gx_type1_psac4_ctrl;
+extern UINT32* gx_type1_psac4_lram;
+extern UINT16 gx_type1_bank;
+extern UINT8 gx_type1_lookup[16 * 128];
+extern int gx_type1_golf;
 
 void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 	tilemap* sub1, int sub1flags,

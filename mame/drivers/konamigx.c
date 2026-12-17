@@ -94,6 +94,23 @@
  * 4: from protection device, indicates command completion for "ESC" chip
  */
 
+/*
+ * Differences from MAME:
+ * - The handshake of the main CPU with the sound CPU is skipped with PC hacks
+ *   in sound020_r(), also for Soccer Superstars and Versus Net Soccer, instead
+ *   of emulating it.
+ * - The type 3 and type 4 dual monitor games show only the main monitor, with
+ *   the one monitor setting as default. The sub monitor frames are discarded.
+ * - Soccer Superstars and Racin' Force have a VBLANK of 40 lines, so the screen
+ *   is drawn after the game has rebuilt the ROZ line parameters. The golf
+ *   games keep the shorter VBLANK of the other GX games, as their recorded
+ *   inputs depend on its timing.
+ * - Racin' Force keeps the steering wheel and gas pedal ranges that pass the
+ *   calibration here, has the gear shift as a toggle button and its screen is
+ *   576 pixels wide, as the mixer z-buffer requires. The golf games keep their
+ *   own generic inputs.
+ */
+
 #define GX_DEBUG 0
 #define GX_SKIPIDLE 1
 
@@ -112,6 +129,8 @@ VIDEO_START(konamigx_6bpp);
 VIDEO_START(konamigx_6bpp_2);
 VIDEO_START(konamigx_type3);
 VIDEO_START(konamigx_type4);
+VIDEO_START(konamigx_type4_vsn);
+extern int gx_dualscreen;
 VIDEO_START(le2);
 VIDEO_START(dragoonj);
 VIDEO_START(winspike);
@@ -127,6 +146,7 @@ WRITE32_HANDLER(konamigx_palette2_w);
 WRITE32_HANDLER(konamigx_555_palette_w);
 WRITE32_HANDLER(konamigx_555_palette2_w);
 WRITE32_HANDLER(konamigx_tilebank_w);
+WRITE32_HANDLER(konamigx_type3_bank_w);
 
 UINT32* gx_psacram, * gx_subpaletteram32;
 WRITE32_HANDLER(konamigx_t1_psacmap_w);
@@ -747,11 +767,26 @@ static READ32_HANDLER(sound020_r)
 	case 4 : /* Rushing Heroes */
 		if (activecpu_get_pc() == 0x20eda6) rv = 0xc0c0c0c0;
 		break;
-	case 5 : /* Vs. Net Soccer */
+	case 5 : /* Vs. Net Soccer ver. UAB */
+		if (activecpu_get_pc() == 0x24c5d2) rv = 0xffffffff;
 		if (activecpu_get_pc() == 0x24c63e) rv = 0xc0c0c0c0;
 		break;
 	case 6 : /* Slam Dunk 2 */
 		if (activecpu_get_pc() == 0x24f21c) rv = 0xc0c0c0c0;
+		break;
+	case 8 : /* Vs. Net Soccer ver. EAD */
+		if (activecpu_get_pc() == 0x24c416) rv = 0xffffffff;
+		if (activecpu_get_pc() == 0x24c482) rv = 0xc0c0c0c0;
+		break;
+	case 10 : /* Vs. Net Soccer ver. JAB */
+		if (activecpu_get_pc() == 0x24c584) rv = 0xffffffff;
+		if (activecpu_get_pc() == 0x24c5f0) rv = 0xc0c0c0c0;
+		break;
+	case 13 : /* Soccer Superstars ver. EAC and AAA */
+		if (activecpu_get_pc() == 0x236e04 || activecpu_get_pc() == 0x236e12) rv = 0xffffffff;
+		break;
+	case 15 : /* Soccer Superstars ver. JAA */
+		if (activecpu_get_pc() == 0x236740 || activecpu_get_pc() == 0x23674e) rv = 0xffffffff;
 		break;
 	}
 
@@ -892,20 +927,76 @@ static READ32_HANDLER(gx6bppspr_r)
 	return K055673_GX6bpp_rom_word_r(offset * 2 + 1, 0xffff) | K055673_GX6bpp_rom_word_r(offset * 2, 0xffff) << 16;
 }
 
-static READ32_HANDLER(type1_roz_r1)
+/**
+ * Read back a byte of the PSAC4 ROMs, interleaved in groups of 'lanes' bytes.
+ */
+static UINT8 type1_roz_byte(int region, int lanes, int bank, offs_t address)
 {
-	UINT32* ROM = (UINT32*)memory_region(REGION_GFX3);
+	int lane = bank >> 3;
 
-	return ROM[offset];
+	/* the unpopulated ROMs read as open bus */
+	if (lane >= lanes)
+		return 0xff;
+
+	address = ((bank & 7) * 0x40000 + address) % (memory_region_length(region) / lanes);
+	return memory_region(region)[address * lanes + lane];
 }
 
+static UINT32 type1_roz_dword(int region, int lanes, int bank, offs_t offset)
+{
+	offset *= 4;
+	return type1_roz_byte(region, lanes, bank, offset) << 24 | type1_roz_byte(region, lanes, bank, offset + 1) << 16
+		| type1_roz_byte(region, lanes, bank, offset + 2) << 8 | type1_roz_byte(region, lanes, bank, offset + 3);
+}
+
+/**
+ * HROM readback: HBK0-2 supply the ROM address bits 18-20, HBK3-4 select the
+ * ROM, that holds two height bitplanes. The fourth height ROM is unpopulated.
+ */
+static READ32_HANDLER(type1_roz_r1)
+{
+	return type1_roz_dword(REGION_GFX4, 3, gx_type1_bank & 0x1f, offset);
+}
+
+/**
+ * CROM readback: CBK is the equivalent five bit bank of the colour ROMs.
+ * The golf games populate all the four ROMs, Racin' Force only three.
+ */
 static READ32_HANDLER(type1_roz_r2)
 {
-	UINT32* ROM = (UINT32*)memory_region(REGION_GFX3);
+	return type1_roz_dword(REGION_GFX3, gx_type1_golf ? 4 : 3, (gx_type1_bank >> 6) & 0x1f, offset);
+}
 
-	ROM += (0x600000 / 2);
+/**
+ * ROM and palette lookup banks.
+ */
+static WRITE32_HANDLER(type1_bank_w)
+{
+	if (!(mem_mask & 0xffff0000))
+		gx_type1_bank = data >> 16;
+	if (!(mem_mask & 0x0000ffff))
+		gx_type1_bank = data;
+}
 
-	return ROM[offset];
+/**
+ * SRAM 22N: the PSAC4 priority to COL8-10 and MIX lookup, one byte in each
+ * 16 bit half, banked by BRK0-3.
+ */
+static READ32_HANDLER(type1_lookup_r)
+{
+	const UINT8* lookup = gx_type1_lookup + ((gx_type1_bank >> 12) << 7) + offset * 2;
+
+	return lookup[0] << 24 | lookup[1] << 8;
+}
+
+static WRITE32_HANDLER(type1_lookup_w)
+{
+	UINT8* lookup = gx_type1_lookup + ((gx_type1_bank >> 12) << 7) + offset * 2;
+
+	if (!(mem_mask & 0xff000000))
+		lookup[0] = data >> 24;
+	if (!(mem_mask & 0x0000ff00))
+		lookup[1] = data >> 8;
 }
 
 static int sync_frame = 0;
@@ -914,6 +1005,10 @@ static READ32_HANDLER(type3_sync_r)
 {
 	if (!strcmp(Machine->gamedrv->name, "rushhero") || !strcmp(Machine->gamedrv->name, "rungun2") || !strcmp(Machine->gamedrv->name, "slamdnk2"))
 		return 0xfffffffe | (cpu_getcurrentframe() & 1);
+
+	/* monitor of the frame, all bits set for the main one: VIDEO_UPDATE(konamigx) shows only these frames */
+	if (gx_dualscreen)
+		return (cpu_getcurrentframe() & 1) ? 0xffffffff : 0;
 
 	sync_frame ^= 0xffffffff;
 
@@ -1116,8 +1211,8 @@ static ADDRESS_MAP_START(gx_base_memmap, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x400000, 0x7fffff) AM_ROM /* data ROM */
 	AM_RANGE(0xc00000, 0xc1ffff) AM_RAM AM_BASE(&gx_workram) /* work RAM */
 	AM_RANGE(0xd00000, 0xd01fff) AM_READ(K056832_5bpp_rom_long_r)
-	AM_RANGE(0xd20000, 0xd20fff) AM_READWRITE(K053247_long_r, K053247_long_w)
-	AM_RANGE(0xd21000, 0xd23fff) AM_RAM
+	AM_RANGE(0xd20000, 0xd21fff) AM_READWRITE(K053247_long_r, K053247_long_w)
+	AM_RANGE(0xd22000, 0xd23fff) AM_RAM
 	AM_RANGE(0xd40000, 0xd4003f) AM_WRITE(K056832_long_w)
 	AM_RANGE(0xd44000, 0xd4400f) AM_WRITE(konamigx_tilebank_w)
 	AM_RANGE(0xd48000, 0xd48007) AM_WRITE(K053246_long_w)
@@ -1151,14 +1246,14 @@ static ADDRESS_MAP_START(gx_type1_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0xddc000, 0xddcfff) AM_READ(adc0834_r)
 	AM_RANGE(0xdde000, 0xdde003) AM_WRITE(type1_cablamps_w)
 	AM_RANGE(0xe00000, 0xe0001f) AM_RAM AM_BASE((UINT32**)&K053936_1_ctrl)
-	AM_RANGE(0xe20000, 0xe2000f) AM_WRITE(MWA32_NOP)
-	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(MWA32_NOP)
+	AM_RANGE(0xe20000, 0xe2000f) AM_WRITE(MWA32_RAM) AM_BASE(&gx_type1_psac4_ctrl) /* 056540 registers */
+	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(type1_bank_w)
 	AM_RANGE(0xe80000, 0xe81fff) AM_RAM AM_BASE((UINT32**)&K053936_1_linectrl) /* chips 21L+19L / S */
 	AM_RANGE(0xec0000, 0xedffff) AM_RAM AM_WRITE(konamigx_t1_psacmap_w) AM_BASE(&gx_psacram) /* chips 20J+23J+18J / S */
 	AM_RANGE(0xf00000, 0xf3ffff) AM_READ(type1_roz_r1) /* ROM readback */
 	AM_RANGE(0xf40000, 0xf7ffff) AM_READ(type1_roz_r2) /* ROM readback */
-	AM_RANGE(0xf80000, 0xf80fff) AM_RAM /* chip 21Q / S */
-	AM_RANGE(0xfc0000, 0xfc00ff) AM_RAM /* chip 22N / S */
+	AM_RANGE(0xf80000, 0xf80fff) AM_RAM AM_BASE(&gx_type1_psac4_lram) /* chip 21Q / S, 056540 line parameters */
+	AM_RANGE(0xfc0000, 0xfc00ff) AM_READWRITE(type1_lookup_r, type1_lookup_w) /* chip 22N / S */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(gx_type2_map, ADDRESS_SPACE_PROGRAM, 32)
@@ -1168,12 +1263,11 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(gx_type3_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0xd90000, 0xd97fff) AM_RAM
-	AM_RANGE(0xcc0000, 0xcc0007) AM_WRITE(type4_prot_w)
-	AM_RANGE(0xe00000, 0xe0001f) AM_RAM AM_BASE((UINT32**)&K053936_1_ctrl)
+	AM_RANGE(0xe00000, 0xe0001f) AM_RAM AM_BASE((UINT32**)&K053936_0_ctrl)
 	AM_RANGE(0xe20000, 0xe20003) AM_WRITE(MWA32_NOP)
-	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(MWA32_NOP)
-	AM_RANGE(0xe60000, 0xe60fff) AM_RAM AM_BASE((UINT32**)&K053936_1_linectrl)
-	AM_RANGE(0xe80000, 0xe87fff) AM_RAM AM_WRITE(konamigx_555_palette_w) AM_BASE(&paletteram32) /* main monitor palette (twice as large as reality) */
+	AM_RANGE(0xe40000, 0xe40003) AM_WRITE(konamigx_type3_bank_w)
+	AM_RANGE(0xe60000, 0xe60fff) AM_RAM AM_BASE((UINT32**)&K053936_0_linectrl)
+	AM_RANGE(0xe80000, 0xe83fff) AM_RAM AM_WRITE(konamigx_555_palette_w) AM_BASE(&paletteram32) /* main monitor palette */
 	AM_RANGE(0xea0000, 0xea3fff) AM_RAM AM_WRITE(konamigx_555_palette2_w) AM_BASE(&gx_subpaletteram32) /* sub monitor palette */
 	AM_RANGE(0xec0000, 0xec0003) AM_READ(type3_sync_r)
 	AM_RANGE(0xf00000, 0xf07fff) AM_RAM
@@ -1265,17 +1359,18 @@ static const gfx_layout bglayout_8bpp =
 	RGN_FRAC(1, 1),
 	8,
 	{ 0, 1, 2, 3, 4, 5, 6, 7 },
-	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8, 8 * 8, 9 * 8, 10 * 8, 11 * 8, 12 * 8, 13 * 8, 14 * 8, 15 * 8 },
 	{ 0 * 128, 1 * 128, 2 * 128, 3 * 128, 4 * 128, 5 * 128, 6 * 128, 7 * 128, 8 * 128, 9 * 128, 10 * 128, 11 * 128, 12 * 128, 13 * 128, 14 * 128, 15 * 128 },
+	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8, 8 * 8, 9 * 8, 10 * 8, 11 * 8, 12 * 8, 13 * 8, 14 * 8, 15 * 8 },
 	16 * 128
 };
 
+/* each ROM byte supplies two bitplanes for four adjacent horizontal pixels */
 gfx_layout t1_charlayout6 =
 {
 	16, 16,
 	RGN_FRAC(1, 1),
 	6,
-	{ 20, 16, 12, 8, 4, 0 },
+	{ 16, 20, 8, 12, 0, 4 },
 	{ 3, 2, 1, 0, 27, 26, 25, 24, 51, 50, 49, 48, 75, 74, 73, 72 },
 	{ 0, 12 * 8, 12 * 8 * 2, 12 * 8 * 3, 12 * 8 * 4, 12 * 8 * 5, 12 * 8 * 6, 12 * 8 * 7,
 	  12 * 8 * 8, 12 * 8 * 9, 12 * 8 * 10, 12 * 8 * 11, 12 * 8 * 12, 12 * 8 * 13, 12 * 8 * 14, 12 * 8 * 15 },
@@ -1287,7 +1382,7 @@ gfx_layout t1_charlayout8 =
 	16, 16,
 	RGN_FRAC(1, 1),
 	8,
-	{ 28, 24, 20, 16, 12, 8, 4, 0 },
+	{ 24, 28, 16, 20, 8, 12, 0, 4 },
 	{ 3, 2, 1, 0, 35, 34, 33, 32, 67, 66, 65, 64, 99, 98, 97, 96 },
 	{ 0, 16 * 8, 16 * 8 * 2, 16 * 8 * 3, 16 * 8 * 4, 16 * 8 * 5, 16 * 8 * 6, 16 * 8 * 7,
 	  16 * 8 * 8, 16 * 8 * 9, 16 * 8 * 10, 16 * 8 * 11, 16 * 8 * 12, 16 * 8 * 13, 16 * 8 * 14, 16 * 8 * 15 },
@@ -1316,20 +1411,15 @@ static const gfx_decode gfxdecodeinfo_type34[] =
 	{ -1 } /* end of array */
 };
 
-static const gfx_layout bglayout_8bpp_sd2 =
+static const gfx_decode gfxdecodeinfo_type3[] =
 {
-	16, 16,
-	RGN_FRAC(1, 1),
-	8,
-	{ 0, 1, 2, 3, 4, 5, 6, 7 },
-	{ 0 * 128, 1 * 128, 2 * 128, 3 * 128, 4 * 128, 5 * 128, 6 * 128, 7 * 128, 8 * 128, 9 * 128, 10 * 128, 11 * 128, 12 * 128, 13 * 128, 14 * 128, 15 * 128 },
-	{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8, 8 * 8, 9 * 8, 10 * 8, 11 * 8, 12 * 8, 13 * 8, 14 * 8, 15 * 8 },
-	16 * 128
+	{ REGION_GFX3, 0, &bglayout_8bpp, 0x1000, 8 },
+	{ -1 } /* end of array */
 };
 
 static const gfx_decode gfxdecodeinfo_type4[] =
 {
-	{ REGION_GFX3, 0, &bglayout_8bpp_sd2, 0x1800, 8 },
+	{ REGION_GFX3, 0, &bglayout_8bpp, 0x1800, 8 },
 	{ -1 } /* end of array */
 };
 
@@ -1414,7 +1504,11 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(racinfrc)
 	MDRV_IMPORT_FROM(konamigx)
-	MDRV_VISIBLE_AREA(32, 32 + 384 - 1, 16, 16 + 224 - 1)
+	/* the 056540 reads its line parameters during VBLANK: draw at its end, after 40 of 264 lines */
+	MDRV_VBLANK_DURATION(2525)
+	/* the K053252 shows 255 lines, the last ones hold the lap times; the mixer z-buffer needs the 576 width */
+	MDRV_SCREEN_SIZE(576, 32 * 8)
+	MDRV_VISIBLE_AREA(32, 32 + 384 - 1, 0, 255 - 1)
 	MDRV_GFXDECODE(gfxdecodeinfo_racinfrc)
 	MDRV_VIDEO_START(racinfrc)
 
@@ -1429,11 +1523,13 @@ static MACHINE_DRIVER_START(gxtype3)
 	MDRV_CPU_PROGRAM_MAP(gx_base_memmap, gx_type3_map)
 	MDRV_CPU_VBLANK_INT(konamigx_hbinterrupt, 262)
 
+	/* the line control of the ROZ is rebuilt during VBLANK: draw at its end, after 40 of 264 lines */
+	MDRV_VBLANK_DURATION(2525)
 	MDRV_VIDEO_START(konamigx_type3)
 	MDRV_PALETTE_LENGTH(16384)
-	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
-	MDRV_VISIBLE_AREA(0, 64 * 8 - 1, 0, 32 * 8 - 1)
-	MDRV_GFXDECODE(gfxdecodeinfo_type34)
+	MDRV_SCREEN_SIZE(576, 32 * 8)
+	MDRV_VISIBLE_AREA(0, 576 - 1, 16, 32 * 8 - 1 - 16)
+	MDRV_GFXDECODE(gfxdecodeinfo_type3)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(gxtype4)
@@ -1448,6 +1544,14 @@ static MACHINE_DRIVER_START(gxtype4)
 	MDRV_PALETTE_LENGTH(16384)
 	MDRV_GFXDECODE(gfxdecodeinfo_type34)
 	MDRV_VIDEO_START(konamigx_type4)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(gxtype4_vsn)
+	MDRV_IMPORT_FROM(gxtype4)
+	MDRV_GFXDECODE(gfxdecodeinfo_type4)
+	MDRV_SCREEN_SIZE(576, 32 * 8)
+	MDRV_VISIBLE_AREA(0, 576 - 1, 16, 32 * 8 - 1 - 16)
+	MDRV_VIDEO_START(konamigx_type4_vsn)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(gxtype4sd2)
@@ -1586,6 +1690,127 @@ INPUT_PORTS_START(konamigx)
 INPUT_PORTS_END
 
 INPUT_PORTS_START(racinfrc)
+	PORT_START
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) /* for gun games */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Gear Shift") PORT_TOGGLE
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Brake")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Calibration skip?")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unused))
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Unused))
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Flip_Screen))
+	PORT_DIPSETTING(0x04, DEF_STR(No))
+	PORT_DIPSETTING(0x00, DEF_STR(Yes))
+	PORT_DIPNAME(0x18, 0x00, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x18, "2in1")
+	PORT_DIPSETTING(0x10, "Upright (Mono)")
+	PORT_DIPSETTING(0x08, DEF_STR(Unused))
+	PORT_DIPSETTING(0x00, "Upright (Stereo)")
+	PORT_DIPNAME(0xe0, 0xe0, "Car Number & Color")
+	PORT_DIPSETTING(0xe0, "No. 1 (Red/White)")
+	PORT_DIPSETTING(0xc0, "No. 2 (Blue/White)")
+	PORT_DIPSETTING(0xa0, "No. 3 (White/Yellow)")
+	PORT_DIPSETTING(0x80, "No. 4 (Green/White)")
+	PORT_DIPSETTING(0x60, "No. 5 (White/Red)")
+	PORT_DIPSETTING(0x40, "No. 6 (White/Blue)")
+	PORT_DIPSETTING(0x20, "No. 7 (Yellow/White)")
+	PORT_DIPSETTING(0x00, "No. 8 (White/Green)")
+
+	PORT_START
+	PORT_DIPNAME(0x01, 0x01, "Foo")
+	PORT_DIPSETTING(0x00, "Foo")
+	PORT_DIPSETTING(0x01, "Bar")
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Flip_Screen))
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x04, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+
+	PORT_START /* no gun */
+
+	PORT_START /* mask default type                     sens delta min max */
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_NAME("Steering Wheel") PORT_MINMAX(0x38, 0xc8) PORT_SENSITIVITY(35) PORT_KEYDELTA(5)
+
+	PORT_START
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_NAME("Gas Pedal") PORT_MINMAX(0, 0x68) PORT_SENSITIVITY(35) PORT_KEYDELTA(5) PORT_CODE_DEC(KEYCODE_LCONTROL)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(opengolf)
 	PORT_START
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
@@ -2862,12 +3087,12 @@ ROM_START(soccerss)
 
 	/* sprites */
 	ROM_REGION(0xc00000, REGION_GFX2, ROMREGION_ERASE00)
-	ROM_LOAD32_WORD("427a08.140", 0x000000, 2 * 1024 * 1024, CRC(221250af) SHA1(fd24e7f0e3024df5aa08506523953c5e35d2267b))
-	ROM_LOAD32_WORD("427a09.137", 0x000002, 2 * 1024 * 1024, CRC(56bdd480) SHA1(01d164aedc77f71f6310cfd739c00b33289a2e7e))
-	ROM_LOAD32_WORD("427a10.25r", 0x400000, 2 * 1024 * 1024, CRC(6b3ccb41) SHA1(b246ef350a430e60f0afd1b80ff48139c325e926))
-	ROM_LOAD32_WORD("427a11.23r", 0x400002, 2 * 1024 * 1024, CRC(c1ca74c1) SHA1(b7286df8e59f8f1939ebf17aaf9345a857b0b100))
-	ROM_LOAD32_WORD("427a12.21r", 0x800000, 2 * 1024 * 1024, CRC(97d6fd38) SHA1(8d2895850cafdea95db08c84e7eeea90a1921515))
-	ROM_LOAD32_WORD("427a13.18r", 0x800002, 2 * 1024 * 1024, CRC(815a9b87) SHA1(7d9d5932fff7dd7aa4cbccf0c8d3784dc8042e70))
+	_48_WORD_ROM_LOAD("427a13.18r", 0x000000, 0x200000, CRC(815a9b87) SHA1(7d9d5932fff7dd7aa4cbccf0c8d3784dc8042e70))
+	_48_WORD_ROM_LOAD("427a11.23r", 0x000002, 0x200000, CRC(c1ca74c1) SHA1(b7286df8e59f8f1939ebf17aaf9345a857b0b100))
+	_48_WORD_ROM_LOAD("427a09.137", 0x000004, 0x200000, CRC(56bdd480) SHA1(01d164aedc77f71f6310cfd739c00b33289a2e7e))
+	_48_WORD_ROM_LOAD("427a12.21r", 0x600000, 0x200000, CRC(97d6fd38) SHA1(8d2895850cafdea95db08c84e7eeea90a1921515))
+	_48_WORD_ROM_LOAD("427a10.25r", 0x600002, 0x200000, CRC(6b3ccb41) SHA1(b246ef350a430e60f0afd1b80ff48139c325e926))
+	_48_WORD_ROM_LOAD("427a08.140", 0x600004, 0x200000, CRC(221250af) SHA1(fd24e7f0e3024df5aa08506523953c5e35d2267b))
 
 	/* PSAC2 tiles */
 	ROM_REGION(0x100000, REGION_GFX3, ROMREGION_ERASE00)
@@ -2909,12 +3134,12 @@ ROM_START(soccerssja)
 
 	/* sprites */
 	ROM_REGION(0xc00000, REGION_GFX2, ROMREGION_ERASE00)
-	ROM_LOAD32_WORD("427a08.140", 0x000000, 2 * 1024 * 1024, CRC(221250af) SHA1(fd24e7f0e3024df5aa08506523953c5e35d2267b))
-	ROM_LOAD32_WORD("427a09.137", 0x000002, 2 * 1024 * 1024, CRC(56bdd480) SHA1(01d164aedc77f71f6310cfd739c00b33289a2e7e))
-	ROM_LOAD32_WORD("427a10.25r", 0x400000, 2 * 1024 * 1024, CRC(6b3ccb41) SHA1(b246ef350a430e60f0afd1b80ff48139c325e926))
-	ROM_LOAD32_WORD("427a11.23r", 0x400002, 2 * 1024 * 1024, CRC(c1ca74c1) SHA1(b7286df8e59f8f1939ebf17aaf9345a857b0b100))
-	ROM_LOAD32_WORD("427a12.21r", 0x800000, 2 * 1024 * 1024, CRC(97d6fd38) SHA1(8d2895850cafdea95db08c84e7eeea90a1921515))
-	ROM_LOAD32_WORD("427a13.18r", 0x800002, 2 * 1024 * 1024, CRC(815a9b87) SHA1(7d9d5932fff7dd7aa4cbccf0c8d3784dc8042e70))
+	_48_WORD_ROM_LOAD("427a13.18r", 0x000000, 0x200000, CRC(815a9b87) SHA1(7d9d5932fff7dd7aa4cbccf0c8d3784dc8042e70))
+	_48_WORD_ROM_LOAD("427a11.23r", 0x000002, 0x200000, CRC(c1ca74c1) SHA1(b7286df8e59f8f1939ebf17aaf9345a857b0b100))
+	_48_WORD_ROM_LOAD("427a09.137", 0x000004, 0x200000, CRC(56bdd480) SHA1(01d164aedc77f71f6310cfd739c00b33289a2e7e))
+	_48_WORD_ROM_LOAD("427a12.21r", 0x600000, 0x200000, CRC(97d6fd38) SHA1(8d2895850cafdea95db08c84e7eeea90a1921515))
+	_48_WORD_ROM_LOAD("427a10.25r", 0x600002, 0x200000, CRC(6b3ccb41) SHA1(b246ef350a430e60f0afd1b80ff48139c325e926))
+	_48_WORD_ROM_LOAD("427a08.140", 0x600004, 0x200000, CRC(221250af) SHA1(fd24e7f0e3024df5aa08506523953c5e35d2267b))
 
 	/* PSAC2 tiles */
 	ROM_REGION(0x100000, REGION_GFX3, ROMREGION_ERASE00)
@@ -2956,12 +3181,12 @@ ROM_START(soccerssa)
 
 	/* sprites */
 	ROM_REGION(0xc00000, REGION_GFX2, ROMREGION_ERASE00)
-	ROM_LOAD32_WORD("427a08.140", 0x000000, 2 * 1024 * 1024, CRC(221250af) SHA1(fd24e7f0e3024df5aa08506523953c5e35d2267b))
-	ROM_LOAD32_WORD("427a09.137", 0x000002, 2 * 1024 * 1024, CRC(56bdd480) SHA1(01d164aedc77f71f6310cfd739c00b33289a2e7e))
-	ROM_LOAD32_WORD("427a10.25r", 0x400000, 2 * 1024 * 1024, CRC(6b3ccb41) SHA1(b246ef350a430e60f0afd1b80ff48139c325e926))
-	ROM_LOAD32_WORD("427a11.23r", 0x400002, 2 * 1024 * 1024, CRC(c1ca74c1) SHA1(b7286df8e59f8f1939ebf17aaf9345a857b0b100))
-	ROM_LOAD32_WORD("427a12.21r", 0x800000, 2 * 1024 * 1024, CRC(97d6fd38) SHA1(8d2895850cafdea95db08c84e7eeea90a1921515))
-	ROM_LOAD32_WORD("427a13.18r", 0x800002, 2 * 1024 * 1024, CRC(815a9b87) SHA1(7d9d5932fff7dd7aa4cbccf0c8d3784dc8042e70))
+	_48_WORD_ROM_LOAD("427a13.18r", 0x000000, 0x200000, CRC(815a9b87) SHA1(7d9d5932fff7dd7aa4cbccf0c8d3784dc8042e70))
+	_48_WORD_ROM_LOAD("427a11.23r", 0x000002, 0x200000, CRC(c1ca74c1) SHA1(b7286df8e59f8f1939ebf17aaf9345a857b0b100))
+	_48_WORD_ROM_LOAD("427a09.137", 0x000004, 0x200000, CRC(56bdd480) SHA1(01d164aedc77f71f6310cfd739c00b33289a2e7e))
+	_48_WORD_ROM_LOAD("427a12.21r", 0x600000, 0x200000, CRC(97d6fd38) SHA1(8d2895850cafdea95db08c84e7eeea90a1921515))
+	_48_WORD_ROM_LOAD("427a10.25r", 0x600002, 0x200000, CRC(6b3ccb41) SHA1(b246ef350a430e60f0afd1b80ff48139c325e926))
+	_48_WORD_ROM_LOAD("427a08.140", 0x600004, 0x200000, CRC(221250af) SHA1(fd24e7f0e3024df5aa08506523953c5e35d2267b))
 
 	/* PSAC2 tiles */
 	ROM_REGION(0x100000, REGION_GFX3, ROMREGION_ERASE00)
@@ -3634,10 +3859,20 @@ static DRIVER_INIT(konamigx)
 		konamigx_cfgport = 8;
 		/* Winning Spike uses the type 4 Xilinx protection */
 		memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0xcc0000, 0xcc0007, 0, 0, type4_prot_w);
-	} else if (!strcmp(Machine->gamedrv->name, "soccerss")) {
+	} else if (!strcmp(Machine->gamedrv->name, "soccerss") || !strcmp(Machine->gamedrv->name, "soccerssa")) {
+		snd020_hack = 13;
 		konamigx_cfgport = 7;
-	} else if ((!strcmp(Machine->gamedrv->name, "vsnetscr")) || (!strcmp(Machine->gamedrv->name, "vsnetscru")) || (!strcmp(Machine->gamedrv->name, "vsnetscrj"))) {
+	} else if (!strcmp(Machine->gamedrv->name, "soccerssja")) {
+		snd020_hack = 15;
+		konamigx_cfgport = 7;
+	} else if (!strcmp(Machine->gamedrv->name, "vsnetscr")) {
+		snd020_hack = 8;
+		konamigx_cfgport = 7;
+	} else if (!strcmp(Machine->gamedrv->name, "vsnetscru")) {
 		snd020_hack = 5;
+		konamigx_cfgport = 7;
+	} else if (!strcmp(Machine->gamedrv->name, "vsnetscrj")) {
+		snd020_hack = 10;
 		konamigx_cfgport = 7;
 	} else if (!strcmp(Machine->gamedrv->name, "rungun2")) {
 		snd020_hack = 3;
@@ -3674,11 +3909,11 @@ GAME(1994, konamigx, 0, konamigx, konamigx, konamigx, ROT0, "Konami", "System GX
 /* Type 1: standard with an add-on 53936 on the ROM board, analog inputs, */
 /* and optional LAN capability (only on Racin' Force - chips aren't present on the golf games) */
 /* needs the ROZ layer to be playable */
-GAME(1994, racinfrc, konamigx, racinfrc, racinfrc, konamigx, ROT0, "Konami", "Racin' Force (ver EAC)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
-GAME(1994, racinfrcu, racinfrc, racinfrc, racinfrc, konamigx, ROT0, "Konami", "Racin' Force (ver UAB)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
-GAME(1994, opengolf, konamigx, opengolf, racinfrc, konamigx, ROT0, "Konami", "Konami's Open Golf Championship (ver EAE)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
-GAME(1994, opengolf2, opengolf, opengolf, racinfrc, konamigx, ROT0, "Konami", "Konami's Open Golf Championship (ver EAD)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
-GAME(1994, ggreats2, opengolf, opengolf, racinfrc, konamigx, ROT0, "Konami", "Golfing Greats 2 (ver JAC)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
+GAME(1994, racinfrc, konamigx, racinfrc, racinfrc, konamigx, ROT0, "Konami", "Racin' Force (ver EAC)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, racinfrcu, racinfrc, racinfrc, racinfrc, konamigx, ROT0, "Konami", "Racin' Force (ver UAB)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, opengolf, konamigx, opengolf, opengolf, konamigx, ROT0, "Konami", "Konami's Open Golf Championship (ver EAE)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
+GAME(1994, opengolf2, opengolf, opengolf, opengolf, konamigx, ROT0, "Konami", "Konami's Open Golf Championship (ver EAD)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
+GAME(1994, ggreats2, opengolf, opengolf, opengolf, konamigx, ROT0, "Konami", "Golfing Greats 2 (ver JAC)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
 
 /* Type 2: totally stock, sometimes with funny protection chips on the ROM board */
 /* these games work and are playable with minor graphics glitches */
@@ -3702,14 +3937,14 @@ GAME(1997, winspike, konamigx, winspike, konamigx, konamigx, ROT0, "Konami", "Wi
 GAME(1997, winspikej, winspike, winspike, konamigx, konamigx, ROT0, "Konami", "Winning Spike (ver JAA)", GAME_IMPERFECT_GRAPHICS)
 
 /* Type 3: dual monitor output and 53936 on the ROM board, external palette RAM */
-GAME(1994, soccerss, konamigx, gxtype3, type3, konamigx, ROT0, "Konami", "Soccer Superstars (ver EAC)", GAME_NOT_WORKING)
-GAME(1994, soccerssja, soccerss, gxtype3, type3, konamigx, ROT0, "Konami", "Soccer Superstars (ver JAA)", GAME_NOT_WORKING)
-GAME(1994, soccerssa, soccerss, gxtype3, type3, konamigx, ROT0, "Konami", "Soccer Superstars (ver AAA)", GAME_NOT_WORKING)
+GAME(1994, soccerss, konamigx, gxtype3, type3, konamigx, ROT0, "Konami", "Soccer Superstars (ver EAC)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, soccerssja, soccerss, gxtype3, type3, konamigx, ROT0, "Konami", "Soccer Superstars (ver JAA)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, soccerssa, soccerss, gxtype3, type3, konamigx, ROT0, "Konami", "Soccer Superstars (ver AAA)", GAME_IMPERFECT_GRAPHICS)
 
 /* Type 4: dual monitor output and 53936 on the ROM board, external palette RAM, DMA protection */
-GAME(1996, vsnetscr, konamigx, gxtype4, type3, konamigx, ROT0, "Konami", "Versus Net Soccer (ver EAD)", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
-GAME(1996, vsnetscru, vsnetscr, gxtype4, type3, konamigx, ROT0, "Konami", "Versus Net Soccer (ver UAB)", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
-GAME(1996, vsnetscrj, vsnetscr, gxtype4, type3, konamigx, ROT0, "Konami", "Versus Net Soccer (ver JAB)", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
+GAME(1996, vsnetscr, konamigx, gxtype4_vsn, type3, konamigx, ROT0, "Konami", "Versus Net Soccer (ver EAD)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1996, vsnetscru, vsnetscr, gxtype4_vsn, type3, konamigx, ROT0, "Konami", "Versus Net Soccer (ver UAB)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1996, vsnetscrj, vsnetscr, gxtype4_vsn, type3, konamigx, ROT0, "Konami", "Versus Net Soccer (ver JAB)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, rungun2, konamigx, gxtype4sd2, type3, konamigx, ROT0, "Konami", "Run and Gun 2 (ver UAA)", GAME_IMPERFECT_GRAPHICS)
 GAME(1996, slamdnk2, rungun2, gxtype4sd2, type3, konamigx, ROT0, "Konami", "Slam Dunk 2 (ver JAA)", GAME_IMPERFECT_GRAPHICS)
 GAME(1996, rushhero, konamigx, rushhero, type3, konamigx, ROT0, "Konami", "Rushing Heroes (ver UAB)", GAME_IMPERFECT_GRAPHICS)
