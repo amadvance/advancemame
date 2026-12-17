@@ -43,10 +43,20 @@
  * 30 Jul 2001 - added sstrngr2
  */
 
+/*
+ * Differences from MAME:
+ * - Invader's Revenge drives the edge triggered NMI of the sound 6802 with
+ *   a periodic pulse at E / 512, instead of a timer toggling the line at
+ *   E / 256, with the same NMI rate and one timer event less per period.
+ * - Invader's Revenge has no watchdog on port 6, and reads the player 2
+ *   controls from DSW0 also in upright mode, as the other color sets here.
+ */
+
 #include "driver.h"
 #include "8080bw.h"
 #include "mw8080bw_audio.h"
 #include "sound/sn76477.h"
+#include "sound/ay8910.h"
 #include "includes/circus.h"
 #include "cpu/i8039/i8039.h"
 
@@ -537,7 +547,7 @@ INPUT_PORTS_START(spaceatt)
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(invrvnge)
+INPUT_PORTS_START(desterth)
 	PORT_START_TAG("IN0")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN)
@@ -581,14 +591,135 @@ INPUT_PORTS_START(invrvnge)
 	PORT_DIPSETTING(0x01, DEF_STR(Cocktail))
 INPUT_PORTS_END
 
+/* Zenitone-Microsec "Invader's Revenge": Space Invaders hardware with a sound daughterboard */
+
+static UINT8 invrvnge_sound_data;
+
+static WRITE8_HANDLER(invrvnge_port03_w)
+{
+	invrvnge_sound_data = data;
+}
+
+static WRITE8_HANDLER(invrvnge_port05_w)
+{
+	/*
+	 * 01 - briefly at boot time
+	 * 10 - screen red when you die
+	 * 20 - flip screen
+	 */
+	c8080bw_screen_red_w(data & 0x10);
+	flip_screen_set((data & 0x20) && (readinputport(3) & 0x01));
+}
+
+static READ8_HANDLER(invrvnge_sound_data_r)
+{
+	return invrvnge_sound_data >> 1;
+}
+
+static MACHINE_RESET(invrvnge)
+{
+	invrvnge_sound_data = 0;
+}
+
+static ADDRESS_MAP_START(invrvnge_writeport, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(0x02, 0x02) AM_WRITE(c8080bw_shift_amount_w)
+	AM_RANGE(0x03, 0x03) AM_WRITE(invrvnge_port03_w)
+	AM_RANGE(0x04, 0x04) AM_WRITE(c8080bw_shift_data_w)
+	AM_RANGE(0x05, 0x05) AM_WRITE(invrvnge_port05_w)
+	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(invrvnge_sound_map, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x007f) AM_RAM
+	AM_RANGE(0xa001, 0xa001) AM_READ(AY8910_read_port_0_r)
+	AM_RANGE(0xa002, 0xa002) AM_WRITE(AY8910_write_port_0_w)
+	AM_RANGE(0xa003, 0xa003) AM_WRITE(AY8910_control_port_0_w)
+	AM_RANGE(0xc000, 0xc7ff) AM_MIRROR(0x1800) AM_ROM
+	AM_RANGE(0xe000, 0xe7ff) AM_MIRROR(0x1800) AM_ROM
+ADDRESS_MAP_END
+
+static struct AY8910interface invrvnge_ay8910_interface =
+{
+	invrvnge_sound_data_r
+};
+
+INPUT_PORTS_START(invrvnge)
+	PORT_START_TAG("IN0")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_DIPNAME(0x06, 0x00, DEF_STR(Difficulty))
+	PORT_DIPSETTING(0x00, DEF_STR(Easy))
+	PORT_DIPSETTING(0x02, DEF_STR(Hard))
+	PORT_DIPSETTING(0x04, DEF_STR(Harder))
+	PORT_DIPSETTING(0x06, DEF_STR(Hardest))
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* must be low or game won't boot */
+	PORT_BIT(0x70, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_DIPNAME(0x80, 0x80, "Fuel Destroyed by Comet")
+	PORT_DIPSETTING(0x00, "3")
+	PORT_DIPSETTING(0x80, "6")
+
+	PORT_START_TAG("IN1")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_START2)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_2WAY
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_2WAY
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START_TAG("DSW0")
+	PORT_DIPNAME(0x03, 0x00, DEF_STR(Lives))
+	PORT_DIPSETTING(0x00, "3")
+	PORT_DIPSETTING(0x01, "4")
+	PORT_DIPSETTING(0x02, "5")
+	PORT_DIPSETTING(0x03, "6")
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_TILT)
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Bonus_Life))
+	PORT_DIPSETTING(0x00, "1500")
+	PORT_DIPSETTING(0x08, "2000")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_2WAY PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_2WAY PORT_PLAYER(2)
+	PORT_DIPNAME(0x80, 0x00, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x80, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C))
+
+	PORT_START_TAG("FAKE")
+	PORT_DIPNAME(0x01, 0x00, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x00, DEF_STR(Upright))
+	PORT_DIPSETTING(0x01, DEF_STR(Cocktail))
+INPUT_PORTS_END
+
 static MACHINE_DRIVER_START(invrvnge)
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(8080bw)
 	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_IO_MAP(c8080bw_readport, invrvnge_writeport)
+
+	/* 4 MHz crystal connected directly to the CPU, the 6802 core takes the E clock */
+	MDRV_CPU_ADD(M6802, 4000000 / 4)
+	MDRV_CPU_PROGRAM_MAP(invrvnge_sound_map, 0)
+	/*
+	 * the E clock also drives a 4040 divider and its Q8 output, a square wave
+	 * of E / 256, goes to the edge triggered NMI, so an NMI every 512 E cycles
+	 */
+	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(4000000.0 / 4 / 512))
+
+	MDRV_MACHINE_RESET(invrvnge)
 
 	/* video hardware */
 	MDRV_VISIBLE_AREA(1 * 8, 31 * 8 - 1, 4 * 8, 32 * 8 - 1)
+	MDRV_PALETTE_LENGTH(8)
+	MDRV_PALETTE_INIT(invadpt2)
+
+	/* sound hardware */
+	MDRV_SPEAKER_STANDARD_MONO("mono")
+
+	/* the CPU E clock connects to the AY clock pin */
+	MDRV_SOUND_ADD(AY8910, 4000000 / 4)
+	MDRV_SOUND_CONFIG(invrvnge_ay8910_interface)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 MACHINE_DRIVER_END
 
 INPUT_PORTS_START(invad2ct)
@@ -4358,7 +4489,7 @@ ROM_START(invrvnge)
 	ROM_LOAD("f.ic34", 0x1000, 0x0800, CRC(b3b2749e) SHA1(4f854f981396e2d6a959dd48cff12234074fb69b))
 	ROM_LOAD("e.ic33", 0x1800, 0x0800, CRC(d8e75102) SHA1(86d5618944265947e3ce60fdf048d8fff4a55744))
 
-	ROM_REGION(0x10000, REGION_USER2, 0) /* encrypted */
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* encrypted */
 	ROM_LOAD("snd.2c", 0xc000, 0x0800, CRC(135f3b16) SHA1(d472a6ca32c4a16cc1faf09f4a4876d75cd4ba24))
 	ROM_LOAD("snd.1c", 0xe000, 0x0800, CRC(152fc85e) SHA1(df207d6e690287a56e4e330deaa5ee40a179f1fc))
 
@@ -4373,7 +4504,7 @@ ROM_START(invrvngeb)
 	ROM_LOAD("invrvnge.f", 0x1000, 0x0800, CRC(e350de2c) SHA1(e845565e2f96f9dec3242ec5ab75910a515428c9))
 	ROM_LOAD("invrvnge.e", 0x1800, 0x0800, CRC(1ec8dfc8) SHA1(fc8fbe1161958f57c9f4ccbcab8a769184b1c562))
 
-	ROM_REGION(0x10000, REGION_USER2, 0) /* encrypted */
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* encrypted */
 	ROM_LOAD("snd.2c", 0xc000, 0x0800, BAD_DUMP CRC(135f3b16) SHA1(d472a6ca32c4a16cc1faf09f4a4876d75cd4ba24)) /* not dumped, taken from parent */
 	ROM_LOAD("snd.1c", 0xe000, 0x0800, BAD_DUMP CRC(152fc85e) SHA1(df207d6e690287a56e4e330deaa5ee40a179f1fc)) /* not dumped, taken from parent */
 
@@ -4388,7 +4519,7 @@ ROM_START(invrvngedu)
 	ROM_LOAD("ir.5p", 0x1000, 0x0800, CRC(6ec5a9ad) SHA1(d1e84d2d60c6128c092f2cd20a2b87216df3034b))
 	ROM_LOAD("ir.5r", 0x1800, 0x0800, CRC(74516811) SHA1(0f595c7b0fae5f3f83fdd1ffed5a408ee77c9438))
 
-	ROM_REGION(0x10000, REGION_USER2, 0) /* encrypted */
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* encrypted */
 	ROM_LOAD("ir.1t", 0xc000, 0x0800, BAD_DUMP CRC(135f3b16) SHA1(d472a6ca32c4a16cc1faf09f4a4876d75cd4ba24)) /* not dumped, taken from parent */
 	ROM_LOAD("ir.1u", 0xe000, 0x0800, BAD_DUMP CRC(152fc85e) SHA1(df207d6e690287a56e4e330deaa5ee40a179f1fc)) /* not dumped, taken from parent */
 
@@ -5182,7 +5313,7 @@ GAME(1979, galxwarst, galxwars, invaders, galxwars, invaders, ROT270, "Universal
 GAME(1979, starw, galxwars, invaders, galxwars, invaders, ROT270, "bootleg", "Star Wars (bootleg of Galaxy Wars, set 1)", 0)
 GAME(1979, lrescue, 0, invadpt2, lrescue, invadpt2, ROT270, "Taito", "Lunar Rescue", 0)
 GAME(1979, grescue, lrescue, invadpt2, lrescue, invadpt2, ROT270, "Taito (Universal license?)", "Galaxy Rescue", 0)
-GAME(1979, desterth, lrescue, invadpt2, invrvnge, invadpt2, ROT270, "bootleg", "Destination Earth (bootleg of Lunar Rescue)", 0)
+GAME(1979, desterth, lrescue, invadpt2, desterth, invadpt2, ROT270, "bootleg", "Destination Earth (bootleg of Lunar Rescue)", 0)
 GAME(1979, invadpt2, 0, invadpt2, invadpt2, invadpt2, ROT270, "Taito", "Space Invaders Part II (Taito, bigger ROMs)", 0)
 GAME(1979, schaser, 0, schaser, schaser, schaser, ROT270, "Taito", "Space Chaser (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS)
 GAME(1979, schasercv, schaser, lupin3a, schasrcv, schaser, ROT270, "Taito", "Space Chaser (CV version - set 1)", GAME_NO_SOUND | GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL)
@@ -5221,9 +5352,9 @@ GAME(1978, sstrangr, 0, sstrangr, sstrangr, 8080bw, ROT270, "Yachiyo Electric", 
 GAME(1979, sstrangr2, sstrangr, sstrngr2, sstrngr2, sstrngr2, ROT270, "Yachiyo Electric", "Space Stranger 2", 0)
 GAME(1979, moonbase, invadpt2, invadpt2, invadpt2, invadpt2, ROT270, "Taito / Nichibutsu", "Moon Base Zeta (set 1)", 0)
 GAME(1979, cosmo, 0, cosmo, cosmo, cosmo, ROT90, "TDS & MINTS", "Cosmo", GAME_IMPERFECT_SOUND)
-GAME(1980 ? , invrvnge, 0, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 1)", GAME_NO_SOUND)
-GAME(1980 ? , invrvngeb, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 3)", GAME_NO_SOUND)
-GAME(1980 ? , invrvngedu, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd. (Dutchford license)", "Invader's Revenge (Dutchford, single PCB)", GAME_NO_SOUND)
+GAME(1980 ? , invrvnge, 0, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 1)", 0)
+GAME(1980 ? , invrvngeb, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 3)", 0)
+GAME(1980 ? , invrvngedu, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd. (Dutchford license)", "Invader's Revenge (Dutchford, single PCB)", 0)
 GAME(1980, vortex, 0, vortex, vortex, vortex, ROT270, "Zilec Electronics", "Vortex", GAME_IMPERFECT_SOUND)
 GAME(1979, spcewarl, 0, invaders, spcewarl, invaddlx, ROT270, "Konami (Leijac Corporation license)", "Space War (Leijac Corporation)", 0)
 GAME(1980, spclaser, spcewarl, invaders, spclaser, invaddlx, ROT270, "Konami (Taito license)", "Space Laser", 0)

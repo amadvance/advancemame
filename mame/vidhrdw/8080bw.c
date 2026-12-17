@@ -61,11 +61,6 @@ OVERLAY_END
  * OVERLAY_END
  */
 
-OVERLAY_START(invrvnge_overlay)
-	OVERLAY_RECT(0, 0, 64, 224, OVERLAY_GREEN)
-	OVERLAY_RECT(184, 0, 224, 224, OVERLAY_RED)
-OVERLAY_END
-
 OVERLAY_START(invad2ct_overlay)
 	OVERLAY_RECT(0, 0, 48, 224, OVERLAY_YELLOW)
 	OVERLAY_RECT(25, 0, 71, 224, OVERLAY_GREEN)
@@ -106,8 +101,17 @@ DRIVER_INIT(invaddlx)
 
 DRIVER_INIT(invrvnge)
 {
-	init_8080bw();
-	artwork_set_overlay(invrvnge_overlay);
+	UINT8* rom = memory_region(REGION_CPU2);
+	int i;
+
+	/* the sound ROMs have data bits 3 and 4 swapped */
+	for (i = 0; i < 0x800; ++i) {
+		rom[0xc000 + i] = BITSWAP8(rom[0xc000 + i], 7, 6, 5, 3, 4, 2, 1, 0);
+		rom[0xe000 + i] = BITSWAP8(rom[0xe000 + i], 7, 6, 5, 3, 4, 2, 1, 0);
+	}
+
+	/* color PROM and red screen as Space Invaders Part II */
+	init_invadpt2();
 }
 
 DRIVER_INIT(vortex)
