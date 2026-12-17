@@ -7440,7 +7440,7 @@ GAMEB(1999, vs2_2k, naomi, naomi, naomi, naomi, vs2_2k, ROT0, "Sega", "Virtua St
 GAMEB(1999, toyfight, naomi, naomi, naomi, naomi, toyfight, ROT0, "Sega / Anchor Inc.", "Toy Fighter", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, smlg99, naomi, naomi, naomi, dybbnao, smlg99, ROT0, "Sega", "World Series 99 / Super Major League 99", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, jambo, naomi, naomi, naomi, jambo, jambo, ROT0, "Sega", "Jambo! Safari (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1999, vtennis, naomi, naomi, naomi, naomi, vtennis, ROT0, "Sega", "Virtua Tennis / Power Smash", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1999, vtennis, naomi, naomi, naomi, naomi, vtennis, ROT0, "Sega", "Virtua Tennis / Power Smash", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, derbyoc, naomi, naomi, naomi, naomi, derbyoc, ROT0, "Sega", "Derby Owners Club (Japan, Rev B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, otrigger, naomi, naomi, naomi, otrigger, otrigger, ROT0, "Sega", "OutTrigger", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, sgtetris, naomi, naomi, naomi, naomi, sgtetris, ROT0, "Sega", "Sega Tetris", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

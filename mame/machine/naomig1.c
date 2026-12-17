@@ -6,7 +6,8 @@
  * The G1 DMA registers use legacy C handlers shared by the Atomiswave and
  * NAOMI cartridge boards. The whole transfer is copied when it starts, and
  * its interrupt is raised after the time of the bus transfer. The timing
- * registers with no implemented behavior are unmapped.
+ * registers with no implemented behavior are unmapped. The start address
+ * is aligned to 32 bytes, as in Flycast.
  */
 
 #include "driver.h"
@@ -90,6 +91,12 @@ static void naomi_g1_write(unsigned address, UINT32 data, UINT32 mem_mask)
 	switch (address) {
 	case 0x04 :
 		COMBINE_DATA(&g1_gdstar);
+		/*
+		 * The destination is 32 byte aligned, as in Flycast: Virtua Tennis
+		 * splits a transfer with unaligned destinations and aligned ROM
+		 * offsets, and the unaligned copies shift its data.
+		 */
+		g1_gdstar &= 0x1fffffe0;
 		break;
 	case 0x08 :
 		COMBINE_DATA(&g1_gdlen);
