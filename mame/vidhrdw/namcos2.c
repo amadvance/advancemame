@@ -4,6 +4,12 @@
  * video hardware for Namco System II
  */
 
+/*
+ * Differences from MAME:
+ * - Final Lap draws its gear on the screen with draw_gear_indicator(),
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "namcos2.h"
 #include "namcoic.h"
@@ -409,27 +415,6 @@ VIDEO_START(finallap)
 	return -1;
 }
 
-static void DrawFinalLapGear(mame_bitmap* bitmap, const rectangle* cliprect)
-{
-	/* The gear switch is active low, so a cleared bit selects high gear. */
-	int high = (readinputportbytag("MCUH") & 0x20) == 0;
-	pen_t pen = Machine->pens[high ? FINAL_LAP_GEAR_GREEN : FINAL_LAP_GEAR_RED];
-	int x = Machine->visible_area.max_x - 11;
-	int y = Machine->visible_area.max_y - 17;
-	int bar_y = y + (high ? 6 : 12);
-	rectangle strokes[] = {
-		{ x, x + 2, y, y + 14 },
-		{ x, x + 8, bar_y, bar_y + 2 },
-		{ x + 6, x + 8, y, y + 14 }
-	};
-	int i;
-
-	for (i = 0; i < (high ? 3 : 2); i++) {
-		sect_rect(&strokes[i], cliprect);
-		fillbitmap(bitmap, pen, &strokes[i]);
-	}
-}
-
 VIDEO_UPDATE(finallap)
 {
 	rectangle clip;
@@ -446,8 +431,10 @@ VIDEO_UPDATE(finallap)
 		namco_road_draw(bitmap, &clip, pri);
 		namcos2_draw_sprites(bitmap, &clip, pri, namcos2_gfx_ctrl);
 	}
-	if (namcos2_gametype == NAMCOS2_FINAL_LAP)
-		DrawFinalLapGear(bitmap, cliprect);
+	if (namcos2_gametype == NAMCOS2_FINAL_LAP) {
+		/* the gear switch is active low, so a cleared bit selects high gear */
+		draw_gear_indicator(bitmap, cliprect, (readinputportbytag("MCUH") & 0x20) == 0, Machine->pens[FINAL_LAP_GEAR_RED], Machine->pens[FINAL_LAP_GEAR_GREEN]);
+	}
 } /* finallap */
 
 VIDEO_START(luckywld)

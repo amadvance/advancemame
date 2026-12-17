@@ -9,6 +9,15 @@
  * Currently includes: TMS57002 skipper/simulator to make the sound 68k happy.
  */
 
+/*
+ * Differences from MAME:
+ * - The object z-buffer is the priority bitmap with a fixed 576 pixel stride,
+ *   so the screens using the mixer must be at least 576 pixels wide when they
+ *   show more than 224 lines.
+ * - The type 1 terrain enters the mixer as one object for each used
+ *   priority, drawn by the gx_terrain_mix callback.
+ */
+
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 #include "machine/konamigx.h"
@@ -162,10 +171,11 @@ WRITE16_HANDLER(tms57002_data_word_w)
 #define GX_ZPAGESIZE 0x300000
 #define GX_ZBUFSIZE 0x600000
 #else
-#define GX_ZBUFW 384
-#define GX_ZBUFH 224
-#define GX_ZPAGESIZE 0x150000
-#define GX_ZBUFSIZE 0x2a0000
+/* the object z-buffer is the priority bitmap: every screen using the mixer must hold 576 pixels for each visible line, up to 256 lines */
+#define GX_ZBUFW 576
+#define GX_ZBUFH 256
+#define GX_ZPAGESIZE (GX_ZBUFW * GX_ZBUFH)
+#define GX_ZBUFSIZE (GX_ZPAGESIZE * 2)
 #endif
 
 static UINT8* gx_objzbuf, * gx_shdzbuf;
@@ -176,6 +186,18 @@ static UINT8* gx_objzbuf, * gx_shdzbuf;
 static rectangle K053936_cliprect[K053936_MAX_CHIPS] = { { 0, 0, 0, 0 }, { 0, 0, 0, 0 } };
 static int K053936_offset[K053936_MAX_CHIPS][2] = { { 0, 0 }, { 0, 0 } };
 static int K053936_clip_enabled[K053936_MAX_CHIPS] = { 0, 0 };
+
+/* the 576 pixel wide screen of Versus Net Soccer shows each ROZ sample as two pixels */
+int gx_roz_pixeldouble;
+/* draws the Soccer Superstars ROZ layer in place of the second K053936 */
+void (*gx_roz_extra_draw)(mame_bitmap* bitmap, const rectangle* cliprect);
+/* the alternate half of the sprite RAM holds the list of the sub monitor */
+UINT16* gx_spriteram_alt;
+int gx_spriteram_bank;
+/* mixes the type 1 PSAC4 terrain of one priority in place of the second K053936 */
+void (*gx_terrain_mix)(mame_bitmap* bitmap, const rectangle* cliprect, int priority, const int* alpha);
+/* priorities used by the terrain of the current frame */
+UINT8 gx_terrain_priority_used[256];
 
 void K053936GP_set_offset(int chip, int xoffs, int yoffs) { K053936_offset[chip][0] = xoffs; K053936_offset[chip][1] = yoffs; }
 
@@ -224,7 +246,7 @@ void K053936GP_set_cliprect(int chip, int minx, int maxx, int miny, int maxy)
 INLINE void K053936GP_copyroz32clip(mame_bitmap* dst_bitmap, mame_bitmap* src_bitmap,
 	const rectangle* dst_cliprect, const rectangle* src_cliprect,
 	UINT32 _startx, UINT32 _starty, int _incxx, int _incxy, int _incyx, int _incyy,
-	int tilebpp, int blend, int clip)
+	int tilebpp, int blend, int clip, int pixeldouble)
 {
 	static int colormask[8] = { 1, 3, 7, 0xf, 0x1f, 0x3f, 0x7f, 0xff };
 
@@ -284,18 +306,23 @@ INLINE void K053936GP_copyroz32clip(mame_bitmap* dst_bitmap, mame_bitmap* src_bi
 	cy = starty;
 	cx = startx;
 
+	/* the interlaced blending is not needed by the pixel doubled games */
+	if (pixeldouble && blend < 0)
+		blend = 1;
+
 	if (blend >= 0) {
 		dst_base += dst_pitch;
 		starty += incyy;
 		startx += incyx;
 
-		if (!blend)
+		esi = drawgfx_alpha_cache.alphas;
+		edi = drawgfx_alpha_cache.alphad;
+		if (pixeldouble)
+			goto DRAW_DOUBLE;
+		else if (!blend)
 			goto DRAW_SOLID;
-		else {
-			esi = drawgfx_alpha_cache.alphas;
-			edi = drawgfx_alpha_cache.alphad;
+		else
 			goto DRAW_ALPHA;
-		}
 	} else {
 		if ((sy & 1) ^ (blend & 1)) {
 			if (ty <= 1) return;
@@ -361,6 +388,49 @@ DRAW_ALPHA:
 		cy = starty; starty += incyy;
 		cx = startx; startx += incyx;
 	} while (--ty);
+	return;
+
+DRAW_DOUBLE:
+	/*
+	 * Each source sample covers two destination pixels, also when transparent,
+	 * so the ROZ stays aligned with the double width tilemaps and sprites.
+	 */
+	do {
+		for (; ecx < 0; ecx += 2) {
+			int pen;
+
+			eax = cy; ebx = cx;
+			eax >>= 16; ebx >>= 16;
+			eax &= src_bitmap->height - 1; ebx &= src_bitmap->width - 1;
+			eax *= src_pitch;
+			cy += incxy; cx += incxx;
+			if (ebx < src_minx || ebx > src_maxx || eax < src_miny || eax > src_maxy) continue;
+
+			pen = src_base[eax + ebx];
+			if (!(pen & cmask)) continue;
+
+			if (!blend) {
+				dst_ptr[ecx] = pal_base[pen];
+				if (ecx + 1 < 0)
+					dst_ptr[ecx + 1] = pal_base[pen];
+			} else {
+				eax = pen;
+				BLEND32_MACRO
+				if (ecx + 1 < 0) {
+					++ecx;
+					eax = pen;
+					BLEND32_MACRO;
+					/* back to the first pixel of the pair, the loop advances by two */
+					--ecx;
+				}
+			}
+		}
+
+		ecx = tx;
+		dst_ptr = dst_base; dst_base += dst_pitch;
+		cy = starty; starty += incyy;
+		cx = startx; startx += incyx;
+	} while (--ty);
 }
 
 /**
@@ -405,7 +475,7 @@ static void K053936GP_zoom_draw(int chip, UINT16* ctrl, UINT16* linectrl,
 
 			K053936GP_copyroz32clip(bitmap, src_bitmap, &my_clip, src_cliprect,
 				startx << 5, starty << 5, incxx << 5, incxy << 5, 0, 0,
-				tilebpp, blend, clip);
+				tilebpp, blend, clip, gx_roz_pixeldouble);
 			y++;
 		}
 	} else { /* "simple" mode */
@@ -431,7 +501,7 @@ static void K053936GP_zoom_draw(int chip, UINT16* ctrl, UINT16* linectrl,
 
 		K053936GP_copyroz32clip(bitmap, src_bitmap, cliprect, src_cliprect,
 			startx << 5, starty << 5, incxx << 5, incxy << 5, incyx << 5, incyy << 5,
-			tilebpp, blend, clip);
+			tilebpp, blend, clip, gx_roz_pixeldouble);
 	}
 }
 
@@ -1136,7 +1206,8 @@ static void gx_wipezbuf(int noshadow)
  */
 #define GX_MAX_SPRITES 512
 #define GX_MAX_LAYERS 6
-#define GX_MAX_OBJECTS (GX_MAX_SPRITES + GX_MAX_LAYERS)
+#define GX_MAX_TERRAIN 256
+#define GX_MAX_OBJECTS (GX_MAX_SPRITES + GX_MAX_LAYERS + GX_MAX_TERRAIN)
 
 static struct GX_OBJ { int order, offs, code, color; }* gx_objpool;
 static UINT16* gx_spriteram;
@@ -1160,6 +1231,11 @@ int konamigx_mixer_init(int objdma)
 {
 	gx_objdma = 0;
 	gx_primode = 0;
+	gx_roz_pixeldouble = 0;
+	gx_roz_extra_draw = 0;
+	gx_spriteram_alt = 0;
+	gx_spriteram_bank = 0;
+	gx_terrain_mix = 0;
 
 	gx_objzbuf = (UINT8*)priority_bitmap->base;
 	gx_shdzbuf = auto_malloc(GX_ZBUFSIZE);
@@ -1208,6 +1284,7 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 	int screenwidth, flipscreenx, flipscreeny, offx, offy;
 	int nobj, i, j, k, l, temp, temp1, temp2, temp3, temp4, count;
 	int order, offs, code, color, zcode, pri = 0, spri, spri_min, shdprisel, shadow, alpha, drawmode;
+	UINT16* spriteram = gx_spriteram_bank && gx_spriteram_alt ? gx_spriteram_alt : gx_spriteram;
 
 	/* abort if object database failed to initialize */
 	if (!(objpool = gx_objpool)) return;
@@ -1336,6 +1413,7 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 		 * * -3 : K053936 ROZ+ layer 2
 		 * * -4 : K053250 LVC layer 1
 		 * * -5 : K053250 LVC layer 2
+		 * * -6 : PSAC4 terrain pixels of one priority
 		 */
 		case 4 :
 			offs = -128;
@@ -1347,6 +1425,29 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 			offs = -128;
 			if (sub2flags & 0xf) {
 				if (sub2flags & GXSUB_K053250) offs = -5; else if (sub2) offs = -3;
+			}
+			if (gx_roz_extra_draw) offs = -3;
+			if (gx_terrain_mix) {
+				/*
+				 * PSAC4 supplies a different priority for each terrain sample.
+				 * Insert the used priorities into the same list as objects and
+				 * shadows, allowing both to pass behind nearer terrain. OBJ wins
+				 * a priority tie against SUB2, so the terrain is drawn before all
+				 * the objects of the same priority.
+				 */
+				temp = K055555_read_register(21); /* S2 INPRI ON */
+				for (j = 0; j < 256; ++j) {
+					if (gx_terrain_priority_used[j]) {
+						objptr->order = (((j & ~temp) | (layerpri[i] & temp)) << 24) | 0x00ffffff;
+						objptr->code = j;
+						objptr->offs = -6;
+						objptr++;
+
+						objbuf[nobj] = nobj;
+						nobj++;
+					}
+				}
+				offs = -128;
 			}
 			break;
 		default : offs = -1;
@@ -1366,16 +1467,16 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 	i = j = 0xff;
 
 	for (offs = 0; offs < 0x800; offs += 8) {
-		if (!(gx_spriteram[offs] & 0x8000)) continue;
+		if (!(spriteram[offs] & 0x8000)) continue;
 
-		zcode = gx_spriteram[offs] & 0xff;
+		zcode = spriteram[offs] & 0xff;
 
 		/* invert z-order when opset_pri is set (see p.51 OPSET PRI) */
 		if (K053247_opset & 0x10) zcode = 0xff - zcode;
 
-		code = gx_spriteram[offs + 1];
-		color = k = gx_spriteram[offs + 6];
-		l = gx_spriteram[offs + 7];
+		code = spriteram[offs + 1];
+		color = k = spriteram[offs + 6];
+		l = spriteram[offs + 7];
 
 		(*K053247_callback)(&code, &color, &pri);
 
@@ -1505,7 +1606,20 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 		code = objptr->code;
 		color = objptr->color;
 
-		if (offs >= 0) {
+		if (offs == -6) {
+			if (disp & K55_INP_SUB2) {
+				int alpha[2];
+
+				/* the type 1 board provides one external mix bit */
+				temp1 = osmixon >> 4 & 3;
+				temp2 = (osinmix >> 4) & temp1;
+				for (i = 0; i < 2; ++i)
+					alpha[i] = K054338_set_alpha_level((i & ~temp1) | temp2) & 0xff;
+
+				gx_terrain_mix(bitmap, cliprect, code, alpha);
+			}
+			continue;
+		} else if (offs >= 0) {
 			if (!(disp & K55_INP_OBJ)) continue;
 		} else {
 			i = code << 1;
@@ -1594,7 +1708,9 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 
 					l = sub2flags & 0xf;
 
-					if (offs == -3)
+					if (offs == -3 && gx_roz_extra_draw) {
+						gx_roz_extra_draw(bitmap, cliprect);
+					} else if (offs == -3)
 						K053936GP_1_zoom_draw(bitmap, cliprect, sub2, l, k);
 					else
 						K053250_draw(bitmap, cliprect, 1, vcblk[5] << l, 0, 0);
@@ -1630,17 +1746,17 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 		if (code & 0x20) ya += 4;
 		code &= ~0x3f;
 
-		temp4 = gx_spriteram[offs];
+		temp4 = spriteram[offs];
 
 		/* mask off the upper 6 bits of coordinate and zoom registers */
-		oy = gx_spriteram[offs + 2] & 0x3ff;
-		ox = gx_spriteram[offs + 3] & 0x3ff;
+		oy = spriteram[offs + 2] & 0x3ff;
+		ox = spriteram[offs + 3] & 0x3ff;
 
-		scaley = zoomy = gx_spriteram[offs + 4] & 0x3ff;
+		scaley = zoomy = spriteram[offs + 4] & 0x3ff;
 		if (zoomy) zoomy = (0x400000 + (zoomy >> 1)) / zoomy;
 		else zoomy = 0x800000;
 		if (!(temp4 & 0x4000)) {
-			scalex = zoomx = gx_spriteram[offs + 5] & 0x3ff;
+			scalex = zoomx = spriteram[offs + 5] & 0x3ff;
 			if (zoomx) zoomx = (0x400000 + (zoomx >> 1)) / zoomx;
 			else zoomx = 0x800000;
 		} else {
@@ -1652,7 +1768,7 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 		flipx = temp4 & 0x1000;
 		flipy = temp4 & 0x2000;
 
-		temp = gx_spriteram[offs + 6];
+		temp = spriteram[offs + 6];
 		mirrorx = temp & 0x4000;
 		if (mirrorx) flipx = 0; /* only applies to x mirror, proven */
 		mirrory = temp & 0x8000;

@@ -3418,13 +3418,14 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 	K053247_gfx = Machine->gfx[gfx_index];
 	K053247_callback = callback;
 	K053246_OBJCHA_line = CLEAR_LINE;
-	K053247_ram = auto_malloc(0x1000);
+	/* the Konami GX type 3 boards keep the sprite list of the sub monitor in the second half */
+	K053247_ram = auto_malloc(0x2000);
 
-	memset(K053247_ram, 0, 0x1000);
+	memset(K053247_ram, 0, 0x2000);
 	memset(K053246_regs, 0, 8);
 	memset(K053247_regs, 0, 32);
 
-	state_save_register_global_pointer(K053247_ram, 0x800);
+	state_save_register_global_pointer(K053247_ram, 0x1000);
 	state_save_register_global_array(K053246_regs);
 	state_save_register_global_array(K053247_regs);
 	state_save_register_global(K053246_OBJCHA_line);
@@ -4733,6 +4734,10 @@ static void K056832_UpdatePageLayout(void)
 		}
 	}
 
+	/* Versus Net Soccer and Soccer Superstars lose half of their tilemaps with layer association */
+	if (K056832_djmain_hack == 2)
+		K056832_LayerAssociation = 0;
+
 	/* disable all tilemaps */
 	for (pageIndex = 0; pageIndex < K056832_PAGE_COUNT; pageIndex++) {
 		K056832_LayerAssociatedWithPage[pageIndex] = -1;
@@ -4750,7 +4755,7 @@ static void K056832_UpdatePageLayout(void)
 		for (r = 0; r < rowspan; r++) {
 			for (c = 0; c < colspan; c++) {
 				pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
-				if (!K056832_djmain_hack || K056832_LayerAssociatedWithPage[pageIndex] == -1)
+				if (K056832_djmain_hack != 1 || K056832_LayerAssociatedWithPage[pageIndex] == -1)
 					K056832_LayerAssociatedWithPage[pageIndex] = setlayer;
 			}
 		}
@@ -6040,6 +6045,14 @@ void K056832_tilemap_draw(mame_bitmap* bitmap, const rectangle* cliprect, int la
 
 				drawrect.min_x = (dminx < cminx) ? cminx : dminx;
 				drawrect.max_x = (dmaxx > cmaxx) ? cmaxx : dmaxx;
+
+				/*
+				 * The 576 pixel wide screen of Soccer Superstars and Versus Net Soccer is
+				 * larger than a 512 pixel page: a page clipped at its right edge continues
+				 * to the right side of the screen, as in MAME.
+				 */
+				if ((drawrect.min_x > 0) && (drawrect.max_x == 511))
+					drawrect.max_x = cliprect->max_x;
 
 				tilemap_set_scrollx(tmap, 0, dx);
 
