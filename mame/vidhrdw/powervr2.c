@@ -667,30 +667,6 @@ static inline UINT32 bls(UINT32 c1, UINT32 c2)
 }
 
 /**
- * Apply the interpolated base and offset colors to a texel with the shading
- * instruction of the strip. The untextured strips have only the base color.
- */
-static inline UINT32 pvr_shade_texel(const texinfo* t, UINT32 c, UINT32 base, UINT32 offset)
-{
-	if (!t->textured)
-		return base;
-	switch (t->shading) {
-	case 1 : /* modulate */
-		c = (c & 0xff000000) | (blc(c, base) & 0x00ffffff);
-		break;
-	case 2 : /* decal alpha */
-		c = (base & 0xff000000) | (bls(bla(c, c), blia(base, c)) & 0x00ffffff);
-		break;
-	case 3 : /* modulate alpha */
-		c = blc(c, base);
-		break;
-	}
-	if (offset)
-		c = (c & 0xff000000) | (bls(c, offset) & 0x00ffffff);
-	return c;
-}
-
-/**
  * All 64 blending modes, 3 top bits are source mode, 3 bottom bits are destination mode
  */
 UINT32 bl00(UINT32 s, UINT32 d) { return 0; }
@@ -2879,13 +2855,10 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 
 static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
-	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int sampler,
-	const struct pvr_shade* shade)
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int sampler)
 {
 	int xxl, xxr;
 	float dx, ddx, dudx, dvdx, dwdx;
-	INT32 color[PVR_SHADE_CHANNELS], step[PVR_SHADE_CHANNELS];
-	int channels = 0;
 	UINT32* tdata;
 	float* wbufline;
 
@@ -2927,24 +2900,6 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 		render_vq_hline_2d(ti, tdata, wbufline, xxr - xxl, ul, dudx, vl, wl, blend, sampler == PVR_SAMPLE_LINEAR_VQ))
 		return;
 
-	if (shade) {
-		/*
-		 * The colors are linear along the row: clamping them at the first and
-		 * last pixel keeps all the pixels between in the 0-255 range, without
-		 * a clamp on each pixel. They are stepped in 16.16 fixed point.
-		 */
-		int i, last = xxr - xxl - 1;
-		channels = ti->offset_used ? PVR_SHADE_CHANNELS : 4;
-		for (i = 0; i < channels; i++) {
-			float first = shade->origin[i] + shade->dy[i] * (y + 0.5f) + shade->dx[i] * (xxl + 0.5f);
-			float end = first + shade->dx[i] * last;
-			first = MAX(0.0f, MIN(255.0f, first));
-			end = MAX(0.0f, MIN(255.0f, end));
-			color[i] = (INT32)(first * 65536.0f) + 32768;
-			step[i] = last ? (INT32)((end - first) * 65536.0f / last) : 0;
-		}
-	}
-
 	while (xxl < xxr) {
 		if ((wl >= *wbufline)) {
 			UINT32 c;
@@ -2972,11 +2927,6 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 			if (ti->modulate)
 				c = pvr_modulate(c, ti);
 
-			if (shade) {
-				UINT32 base = ((color[3] >> 16) << 24) | ((color[2] >> 16) << 16) | ((color[1] >> 16) << 8) | (color[0] >> 16);
-				UINT32 offset = channels > 4 ? ((color[6] >> 16) << 16) | ((color[5] >> 16) << 8) | (color[4] >> 16) : 0;
-				c = pvr_shade_texel(ti, c, base, offset);
-			}
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
 				*wbufline = wl;
@@ -2984,16 +2934,346 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 		}
 		wbufline++;
 		tdata++;
-		if (shade) {
-			int i;
-			for (i = 0; i < channels; i++)
-				color[i] += step[i];
-		}
 
 		ul += dudx;
 		vl += dvdx;
 		wl += dwdx;
 		xxl++;
+	}
+}
+
+/* shading modes of the interpolated rows, the shading instructions and the untextured strips */
+enum {
+	PVR_SHADE_DECAL,
+	PVR_SHADE_MODULATE,
+	PVR_SHADE_DECAL_ALPHA,
+	PVR_SHADE_MODULATE_ALPHA,
+	PVR_SHADE_UNTEXTURED
+};
+
+/*
+ * The four channels b, g, r, a of the base color, or b, g, r, 0 of the offset
+ * color, in 16.16 fixed point, and the function applying them to a texel.
+ */
+#if defined(CONFIG_SSE2)
+typedef __m128i pvr_shade_acc;
+
+static inline pvr_shade_acc shade_load(const INT32* v) { return _mm_loadu_si128((const __m128i*)v); }
+static inline pvr_shade_acc shade_add(pvr_shade_acc a, pvr_shade_acc b) { return _mm_add_epi32(a, b); }
+
+/**
+ * Apply the base and offset colors to a texel on 16 bit lanes: the
+ * products of two channels up to 255 fit them, and the final pack saturates
+ * the sum with the offset.
+ */
+static inline __attribute__((always_inline)) UINT32 shade_pixel(UINT32 c, pvr_shade_acc base, pvr_shade_acc offset, int mode, int use_offset)
+{
+	const __m128i amask = _mm_setr_epi16(0, 0, 0, -1, 0, 0, 0, 0);
+	__m128i zero = _mm_setzero_si128();
+	/* base channels in the lanes 0-3, offset channels in the lanes 4-7 */
+	__m128i col = _mm_packs_epi32(_mm_srli_epi32(base, 16), use_offset ? _mm_srli_epi32(offset, 16) : zero);
+	__m128i t = _mm_unpacklo_epi8(_mm_cvtsi32_si128(c), zero);
+	__m128i r, a;
+
+	switch (mode) {
+	case PVR_SHADE_DECAL :
+		r = t;
+		break;
+	case PVR_SHADE_MODULATE :
+		r = _mm_srli_epi16(_mm_mullo_epi16(t, col), 8);
+		r = _mm_or_si128(_mm_andnot_si128(amask, r), _mm_and_si128(amask, t));
+		break;
+	case PVR_SHADE_DECAL_ALPHA :
+		a = _mm_shufflelo_epi16(t, 0xff);
+		r = _mm_add_epi16(_mm_srli_epi16(_mm_mullo_epi16(t, a), 8),
+				_mm_srli_epi16(_mm_mullo_epi16(col, _mm_sub_epi16(_mm_set1_epi16(256), a)), 8));
+		r = _mm_or_si128(_mm_andnot_si128(amask, r), _mm_and_si128(amask, col));
+		break;
+	case PVR_SHADE_MODULATE_ALPHA :
+		r = _mm_srli_epi16(_mm_mullo_epi16(t, col), 8);
+		break;
+	default :
+		/* untextured, without offset */
+		return _mm_cvtsi128_si32(_mm_packus_epi16(col, col));
+	}
+	if (use_offset)
+		r = _mm_add_epi16(r, _mm_srli_si128(col, 8));
+	return _mm_cvtsi128_si32(_mm_packus_epi16(r, r));
+}
+#elif defined(CONFIG_NEON)
+typedef uint32x4_t pvr_shade_acc;
+
+static inline pvr_shade_acc shade_load(const INT32* v) { return vld1q_u32((const uint32_t*)v); }
+static inline pvr_shade_acc shade_add(pvr_shade_acc a, pvr_shade_acc b) { return vaddq_u32(a, b); }
+
+/**
+ * Apply the base and offset colors to a texel on 16 bit lanes: the
+ * products of two channels up to 255 fit them, and the final narrowing
+ * saturates the sum with the offset.
+ */
+static inline __attribute__((always_inline)) UINT32 shade_pixel(UINT32 c, pvr_shade_acc base, pvr_shade_acc offset, int mode, int use_offset)
+{
+	static const uint16_t alpha_lane[8] = { 0, 0, 0, 0xffff, 0, 0, 0, 0 };
+	uint16x8_t amask = vld1q_u16(alpha_lane);
+	/* base channels in the lanes 0-3, offset channels in the lanes 4-7 */
+	uint16x8_t col = vcombine_u16(vshrn_n_u32(base, 16), use_offset ? vshrn_n_u32(offset, 16) : vdup_n_u16(0));
+	uint16x8_t t = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(c)));
+	uint16x8_t r, a;
+	uint16x4_t low;
+
+	switch (mode) {
+	case PVR_SHADE_DECAL :
+		r = t;
+		break;
+	case PVR_SHADE_MODULATE :
+		r = vbslq_u16(amask, t, vshrq_n_u16(vmulq_u16(t, col), 8));
+		break;
+	case PVR_SHADE_DECAL_ALPHA :
+		a = vdupq_lane_u16(vget_low_u16(t), 3);
+		r = vaddq_u16(vshrq_n_u16(vmulq_u16(t, a), 8),
+				vshrq_n_u16(vmulq_u16(col, vsubq_u16(vdupq_n_u16(256), a)), 8));
+		r = vbslq_u16(amask, col, r);
+		break;
+	case PVR_SHADE_MODULATE_ALPHA :
+		r = vshrq_n_u16(vmulq_u16(t, col), 8);
+		break;
+	default :
+		/* untextured, without offset */
+		r = col;
+		break;
+	}
+	low = vget_low_u16(r);
+	if (use_offset && mode != PVR_SHADE_UNTEXTURED)
+		low = vadd_u16(low, vget_high_u16(col));
+	return vget_lane_u32(vreinterpret_u32_u8(vqmovn_u16(vcombine_u16(low, low))), 0);
+}
+#else
+typedef struct {
+	INT32 v[4];
+} pvr_shade_acc;
+
+static inline pvr_shade_acc shade_load(const INT32* v)
+{
+	pvr_shade_acc a;
+	memcpy(a.v, v, sizeof(a.v));
+	return a;
+}
+
+static inline pvr_shade_acc shade_add(pvr_shade_acc a, pvr_shade_acc b)
+{
+	int i;
+	for (i = 0; i < 4; i++)
+		a.v[i] += b.v[i];
+	return a;
+}
+
+static inline UINT32 shade_pixel(UINT32 c, pvr_shade_acc base_acc, pvr_shade_acc offset_acc, int mode, int use_offset)
+{
+	UINT32 base = 0, offset = 0;
+	int i;
+
+	for (i = 3; i >= 0; i--) {
+		base = (base << 8) | (base_acc.v[i] >> 16);
+		offset = (offset << 8) | (offset_acc.v[i] >> 16);
+	}
+	switch (mode) {
+	case PVR_SHADE_MODULATE :
+		c = (c & 0xff000000) | (blc(c, base) & 0x00ffffff);
+		break;
+	case PVR_SHADE_DECAL_ALPHA :
+		c = (base & 0xff000000) | (bls(bla(c, c), blia(base, c)) & 0x00ffffff);
+		break;
+	case PVR_SHADE_MODULATE_ALPHA :
+		c = blc(c, base);
+		break;
+	case PVR_SHADE_UNTEXTURED :
+		return base;
+	}
+	if (use_offset)
+		c = (c & 0xff000000) | (bls(c, offset) & 0x00ffffff);
+	return c;
+}
+#endif
+
+/**
+ * Draw a row interpolating the vertex colors. The mode, the offset use,
+ * the sampler and the blend are constants in the specialized copies.
+ */
+static inline __attribute__((always_inline)) void render_hline_shade(mame_bitmap* bitmap, texinfo* ti, int y,
+	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear,
+	const struct pvr_shade* shade, int mode, int use_offset)
+{
+	int xxl, xxr, i, last;
+	float dx, ddx, dudx, dvdx, dwdx;
+	INT32 color[8], step[8];
+	pvr_shade_acc base, base_step, offset, offset_step;
+	UINT32* tdata;
+	float* wbufline;
+
+	if (xr < 0 || xl >= PVR_RASTER_WIDTH)
+		return;
+
+	xxl = round(xl);
+	xxr = round(xr);
+
+	if (xxl == xxr)
+		return;
+
+	dx = xr - xl;
+	dudx = (ur - ul) / dx;
+	dvdx = (vr - vl) / dx;
+	dwdx = (wr - wl) / dx;
+
+	if (xxl < ti->min_x)
+		xxl = ti->min_x;
+	if (xxr > ti->max_x)
+		xxr = ti->max_x;
+	if (xxl >= xxr)
+		return;
+
+	/* Target the pixel center */
+	ddx = xxl + 0.5f - xl;
+	ul += ddx * dudx;
+	vl += ddx * dvdx;
+	wl += ddx * dwdx;
+
+	/*
+	 * The colors are linear along the row: clamping them at the first and
+	 * last pixel keeps all the pixels between in the 0-255 range, without
+	 * a clamp on each pixel. They are stepped in 16.16 fixed point.
+	 * The alpha lane of the offset stays zero, as the pack adds it to the alpha.
+	 */
+	last = xxr - xxl - 1;
+	for (i = 0; i < 8; i++) {
+		float first, end;
+
+		if (i == 7 || (i >= 4 && !use_offset)) {
+			color[i] = 0;
+			step[i] = 0;
+			continue;
+		}
+		first = shade->origin[i] + shade->dy[i] * (y + 0.5f) + shade->dx[i] * (xxl + 0.5f);
+		end = first + shade->dx[i] * last;
+		first = MAX(0.0f, MIN(255.0f, first));
+		end = MAX(0.0f, MIN(255.0f, end));
+		color[i] = (INT32)(first * 65536.0f) + 32768;
+		step[i] = last ? (INT32)((end - first) * 65536.0f / last) : 0;
+	}
+	base = shade_load(color);
+	base_step = shade_load(step);
+	offset = shade_load(color + 4);
+	offset_step = shade_load(step + 4);
+
+	tdata = ((UINT32*)bitmap->line[y] + (xxl));
+	wbufline = &wbuffer[y][xxl];
+
+	while (xxl < xxr) {
+		if ((wl >= *wbufline)) {
+			UINT32 c = 0;
+
+			if (mode != PVR_SHADE_UNTEXTURED) {
+				float u = ul / wl;
+				float v = vl / wl;
+
+				if (bilinear)
+					c = bilinear_sample(ti, sample, u, v);
+				else
+					c = sample(ti, u, v);
+			}
+			c = shade_pixel(c, base, offset, mode, use_offset);
+			if (c & 0xff000000) {
+				*tdata = blend(c, *tdata);
+				*wbufline = wl;
+			}
+		}
+		wbufline++;
+		tdata++;
+		base = shade_add(base, base_step);
+		if (use_offset)
+			offset = shade_add(offset, offset_step);
+
+		ul += dudx;
+		vl += dvdx;
+		wl += dwdx;
+		xxl++;
+	}
+}
+
+/**
+ * Specialize the common samplers and blends of a textured shading mode.
+ */
+static inline __attribute__((always_inline)) void render_hline_shade_mode(mame_bitmap* bitmap, texinfo* ti, int y,
+	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
+	int bilinear, const struct pvr_shade* shade, int mode, int use_offset)
+{
+	if (!bilinear && ti->blend == bl10) {
+		if (ti->r == tex_r_vq_linear) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_linear, bl10, 0, shade, mode, use_offset);
+			return;
+		}
+		if (ti->r == tex_r_vq_cached) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_cached, bl10, 0, shade, mode, use_offset);
+			return;
+		}
+		if (ti->r == tex_r_p4_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_p4_tw, bl10, 0, shade, mode, use_offset);
+			return;
+		}
+	} else if (!bilinear && ti->blend == bl45) {
+		if (ti->r == tex_r_vq_linear) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_linear, bl45, 0, shade, mode, use_offset);
+			return;
+		}
+		if (ti->r == tex_r_vq_cached) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_cached, bl45, 0, shade, mode, use_offset);
+			return;
+		}
+		if (ti->r == tex_r_p4_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_p4_tw, bl45, 0, shade, mode, use_offset);
+			return;
+		}
+	}
+	render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, mode, use_offset);
+}
+
+/**
+ * Draw a row interpolating the vertex colors, choosing the specialized copy
+ * once per row. The modulations without offset are the common cases.
+ */
+static void render_hline_shaded(mame_bitmap* bitmap, texinfo* ti, int y,
+	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
+	int bilinear, const struct pvr_shade* shade)
+{
+	if (!ti->textured) {
+		if (ti->blend == bl10)
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, bl10, 0, shade, PVR_SHADE_UNTEXTURED, 0);
+		else if (ti->blend == bl45)
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, bl45, 0, shade, PVR_SHADE_UNTEXTURED, 0);
+		else
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, ti->blend, 0, shade, PVR_SHADE_UNTEXTURED, 0);
+		return;
+	}
+
+	switch (ti->shading) {
+	case PVR_SHADE_MODULATE :
+		if (ti->offset_used)
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_MODULATE, 1);
+		else
+			render_hline_shade_mode(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, bilinear, shade, PVR_SHADE_MODULATE, 0);
+		break;
+	case PVR_SHADE_MODULATE_ALPHA :
+		if (ti->offset_used)
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_MODULATE_ALPHA, 1);
+		else
+			render_hline_shade_mode(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, bilinear, shade, PVR_SHADE_MODULATE_ALPHA, 0);
+		break;
+	case PVR_SHADE_DECAL :
+		render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_DECAL, 1);
+		break;
+	default :
+		render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_DECAL_ALPHA, ti->offset_used);
+		break;
 	}
 }
 
@@ -3055,29 +3335,28 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 		if (yy0 >= first_y) {
 			/* Let the common texture paths sample and blend directly inside the pixel loop. */
 			if (shade)
-				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					ti->r, ti->blend, bilinear, PVR_SAMPLE_GENERIC, shade);
+				render_hline_shaded(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr, bilinear, shade);
 			else if (linear_vq && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_linear, bl10, 0, PVR_SAMPLE_LINEAR_VQ, NULL);
+					tex_r_vq_linear, bl10, 0, PVR_SAMPLE_LINEAR_VQ);
 			else if (linear_vq && ti->blend == bl45)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_linear, bl45, 0, PVR_SAMPLE_LINEAR_VQ, NULL);
+					tex_r_vq_linear, bl45, 0, PVR_SAMPLE_LINEAR_VQ);
 			else if (cached_vq && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_cached, bl10, 0, PVR_SAMPLE_TWIDDLED_VQ, NULL);
+					tex_r_vq_cached, bl10, 0, PVR_SAMPLE_TWIDDLED_VQ);
 			else if (cached_vq && ti->blend == bl45)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_cached, bl45, 0, PVR_SAMPLE_TWIDDLED_VQ, NULL);
+					tex_r_vq_cached, bl45, 0, PVR_SAMPLE_TWIDDLED_VQ);
 			else if (palette4 && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_p4_tw, bl10, 0, PVR_SAMPLE_GENERIC, NULL);
+					tex_r_p4_tw, bl10, 0, PVR_SAMPLE_GENERIC);
 			else if (palette4 && ti->blend == bl45)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_p4_tw, bl45, 0, PVR_SAMPLE_GENERIC, NULL);
+					tex_r_p4_tw, bl45, 0, PVR_SAMPLE_GENERIC);
 			else
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					ti->r, ti->blend, bilinear, PVR_SAMPLE_GENERIC, NULL);
+					ti->r, ti->blend, bilinear, PVR_SAMPLE_GENERIC);
 		}
 
 		xl += dxldy;
