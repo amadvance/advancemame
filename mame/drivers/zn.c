@@ -7,6 +7,14 @@
  * Thanks to Zinc Team, Amuse & Miguel Angel Horna
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area of Super Football Champ, Psychic Force, Magical Date
+ *   and Ray Storm is limited to the display range of the GPU, without the
+ *   black lines that the games leave above and below the picture.
+ * - the Taito G-NET differences are listed in its own section.
+ */
+
 #include <stdarg.h>
 #include "driver.h"
 #include "sndhrdw/taitozoom.h"
@@ -4236,6 +4244,17 @@ static MACHINE_DRIVER_START(sfchamp_crop)
 	MDRV_VISIBLE_AREA(0, 319, 8, 231)
 MACHINE_DRIVER_END
 
+static DRIVER_INIT(psyforce_crop)
+{
+	init_coh1000ta();
+	psx_gpu_crop_display(0, 0, 8, 8);
+}
+
+static MACHINE_DRIVER_START(psyforce_crop)
+	MDRV_IMPORT_FROM(coh1000ta)
+	MDRV_VISIBLE_AREA(0, 319, 8, 231)
+MACHINE_DRIVER_END
+
 static DRIVER_INIT(mgcldtex_crop)
 {
 	init_coh1000ta();
@@ -7273,9 +7292,9 @@ GAME(1995, sfchamp, coh1000t, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", 
 GAME(1995, sfchampo, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1995, sfchampu, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito America", "Super Football Champ (Ver 2.4A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1995, sfchampj, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, psyforce, coh1000t, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* emulator hang */
-GAME(1995, psyforcej, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* emulator hang */
-GAME(1995, psyforcex, psyforce, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* emulator hang */
+GAME(1995, psyforce, coh1000t, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1995, psyforcej, psyforce, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1995, psyforcex, psyforce, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, mgcldate, mgcldtex, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date / Magical Date - Dokidoki Kokuhaku Daisakusen (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1997, mgcldtex, coh1000t, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date EX / Magical Date - Sotsugyou Kokuhaku Daisakusen (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1996, raystorm, coh1000t, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.06A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
