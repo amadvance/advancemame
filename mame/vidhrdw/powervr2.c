@@ -11,8 +11,11 @@
  * schedules PowerVR2 interrupts on the emulation thread.
  * Direct scanout displays the 32-bit render targets and packs them into
  * RGB555 or RGB565 only when the emulated framebuffer contents are needed.
- * Flat-depth textured Gouraud polygons with black packed vertex colors can
- * modulate texture alpha by interpolated vertex alpha to draw shadows.
+ * The vertex colors are interpolated on each pixel only for the strips
+ * with different base colors or with an offset color: the others are
+ * modulated by a constant color, or not at all when it is white.
+ * The triangles are culled by their winding as selected by the polygons,
+ * as the games draw the rooms around the camera as closed boxes.
  * The scanline timer skips rows without HBL, VBL or Maple events while
  * retaining the per-line scheduler when every line needs an interrupt.
  */
@@ -71,14 +74,12 @@ static unsigned pvr_render_flags;
 typedef struct texinfo {
 	UINT32 address, vqbase;
 	UINT32 nontextured_pal_int;
-	UINT8 nontextured_fpal_a, nontextured_fpal_r, nontextured_fpal_g, nontextured_fpal_b;
 	int textured, sizex, sizey, stride, sizes, pf, palette, mode, mipmapped, blend_mode, filter_mode, flip_u, flip_v, clamp_u, clamp_v;
-	/* uniform base color of the strip, modulating the texture */
-	int color_usable, color_uniform, shading, modulate;
+	/* base color of the first vertex, modulating the texture when it is the same on all the vertices */
+	int color_uniform, offset_used, flat, shading, modulate, shade;
+	int cull; /* 2 to cull the negative triangles, 3 the positive ones, 0 for none */
 	UINT32 color;
 	UINT16 mod[8]; /* b, g, r, a factors of two pixels, 256 is one */
-	int coltype;
-	int black_modulation;
 	int min_x, max_x; /* columns allowed by the user tile clip */
 
 	UINT32 (*r)(struct texinfo* t, float x, float y);
@@ -90,11 +91,16 @@ typedef struct texinfo {
 
 typedef struct {
 	float x, y, w, u, v;
-	UINT8 alpha;
+	UINT32 base, offset; /* ARGB base color and RGB offset color */
 } vert;
 
-struct pvr_shadow_alpha {
-	float origin, dx, dy;
+/**
+ * Screen plane equations of the b, g, r, a channels of the base color and of
+ * the b, g, r channels of the offset color, in the 0-255 range.
+ */
+#define PVR_SHADE_CHANNELS 7
+struct pvr_shade {
+	float origin[PVR_SHADE_CHANNELS], dx[PVR_SHADE_CHANNELS], dy[PVR_SHADE_CHANNELS];
 };
 
 typedef struct strip {
@@ -167,16 +173,14 @@ static int grabsellast;
 static UINT32 paracontrol, paratype, endofstrip, listtype, global_paratype, parameterconfig;
 static UINT32 groupcontrol, groupen, striplen, userclip;
 static rectangle userclip_rect;
-static UINT32 sprite_color;
+static UINT32 sprite_color, sprite_offset;
 static UINT32 objcontrol, shadow, volume, coltype, texture, offfset, gouraud, uv16bit;
 static UINT32 texturesizes, textureaddress, scanorder, pixelformat;
 static UINT32 blend_mode, srcselect, dstselect, fogcontrol, colorclamp, use_alpha;
 static UINT32 ignoretexalpha, flipuv, clampuv, filtermode, sstexture, mmdadjust, tsinstruction;
 static UINT32 depthcomparemode, cullingmode, zwritedisable, cachebypass, dcalcctrl, volumeinstruction, mipmapped, vqcompressed, strideselect, paletteselector;
-static UINT32 nontextured_pal_int;
-static float nontextured_fpal_a, nontextured_fpal_r, nontextured_fpal_g, nontextured_fpal_b;
 /* a, r, g, b of the intensity color types, the type 3 reuses the previous one */
-static float face_color[4];
+static float face_color[4], face_offset[4];
 
 static UINT64* dc_texture_ram;
 static UINT64* dc_framebuffer_ram;
@@ -345,13 +349,12 @@ static UINT32 tex_r_4444_tw(texinfo* t, float x, float y);
 static UINT32 tex_r_4444_vq(texinfo* t, float x, float y);
 
 static UINT32 tex_r_nt_palint(texinfo* t, float x, float y);
-static UINT32 tex_r_nt_palfloat(texinfo* t, float x, float y);
 
 static UINT32 tex_r_default(texinfo* t, float x, float y);
 static void tex_get_info(texinfo* t);
 
 static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y,
-	const struct pvr_shadow_alpha* shadow_alpha,
+	const struct pvr_shade* shade,
 	float y0, float y1,
 	float xl, float xr,
 	float ul, float ur,
@@ -362,7 +365,7 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 	float dvldy, float dvrdy,
 	float dwldy, float dwrdy);
 static void sort_vertices(const vert* v, int* i0, int* i1, int* i2);
-static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const vert* v0, const vert* v1, const vert* v2);
+static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const struct pvr_shade* shade, const vert* v0, const vert* v1, const vert* v2);
 static void render_tri(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const vert* v);
 static void render_to_accumulation_buffer(mame_bitmap* bitmap, UINT32 background);
 static void pvr_accumulationbuffer_to_framebuffer(int x, int y);
@@ -406,77 +409,120 @@ static const int pvr_parconfseq[] = { 1, 2, 3, 2, 3, 4, 5, 6, 5, 6, 7, 8, 9, 10,
 static const int pvr_wordsvertex[24] = { 8, 8, 8, 8, 8, 16, 16, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 8, 16, 16, 8, 16, 16 };
 static const int pvr_wordspolygon[24] = { 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 8, 8, 8, 8, 8, 8, 16, 16, 16, 8, 8, 8 };
 
-/**
- * Set the base color of a new strip.
- * Only the modulate (1) and modulate alpha (3) shadings are handled, and the
- * polygons with an offset color are left unmodulated, as their base color
- * alone would darken them.
- */
-static void pvr_set_color(texinfo* t, int usable, UINT32 color)
+static UINT32 pvr_float_color(const UINT32* argb)
 {
-	t->color_usable = usable && t->textured && (tsinstruction == 1 || tsinstruction == 3);
-	t->color_uniform = 1;
-	t->shading = tsinstruction;
-	t->color = color;
-}
-
-/**
- * Get the base color of a textured vertex, or return 0 to leave it unmodulated.
- * The packed color is in the word 6. The intensity modes multiply the color of
- * the face by the intensity in the word 6, keeping its alpha.
- */
-static int pvr_vertex_color(UINT32* color)
-{
-	UINT32 alpha;
-	float intensity;
+	UINT32 color = 0;
 	int i;
 
-	if (coltype == 1)
-		return 0;
-	if (coltype == 0) {
-		if (offfset)
-			return 0;
-		/* without use_alpha the vertex alpha is one */
-		*color = use_alpha ? tafifo_buff[6] : tafifo_buff[6] | 0xff000000;
-		return 1;
-	}
+	for (i = 0; i < 4; i++)
+		color = (color << 8) | (UINT32)(MAX(0.0f, MIN(1.0f, u2f(argb[i]))) * 255.0f);
+	return color;
+}
 
-	/*
-	 * The intensity is applied only to the translucent faces, as a veil over
-	 * the scene drawn as a solid texture. On the opaque faces it only shades
-	 * the lighting, which is left out to keep them on the fast paths, except
-	 * when the face is black, as the letterbox borders and the shadows of
-	 * hotd2: it is uniform at any intensity and the texture would be white.
-	 * An offset color is accepted only if its intensity is zero.
-	 */
-	if (offfset && u2f(tafifo_buff[7]) > 0)
-		return 0;
-	alpha = (UINT32)(MAX(0.0f, MIN(1.0f, face_color[0])) * 255.0f);
-	if (!use_alpha || alpha == 255) {
-		if (face_color[1] > 0 || face_color[2] > 0 || face_color[3] > 0)
-			return 0;
-		*color = 0xff000000;
-		return 1;
-	}
-	intensity = u2f(tafifo_buff[6]);
-	*color = alpha;
+static UINT32 pvr_intensity_color(const float* face, float intensity)
+{
+	UINT32 color = (UINT32)(MAX(0.0f, MIN(1.0f, face[0])) * 255.0f);
+	int i;
+
 	for (i = 1; i < 4; i++)
-		*color = (*color << 8) | (UINT32)(MAX(0.0f, MIN(1.0f, face_color[i] * intensity)) * 255.0f);
-	return 1;
+		color = (color << 8) | (UINT32)(MAX(0.0f, MIN(1.0f, face[i] * intensity)) * 255.0f);
+	return color;
 }
 
 /**
- * Compute the factors of the strips to modulate, the white ones keep the fast paths.
+ * Get the ARGB base color and the RGB offset color of a polygon vertex.
+ * The intensity modes multiply the colors of the face by the intensities of
+ * the vertex, keeping the alpha of the face. The untextured two volume
+ * vertices have the color in the word 4.
+ */
+static void pvr_vertex_colors(UINT32* base, UINT32* offset)
+{
+	int word = !texture && volume ? 4 : 6;
+	int use_offset = texture && offfset;
+
+	*offset = 0;
+	switch (coltype) {
+	case 0 :
+		*base = tafifo_buff[word];
+		if (use_offset)
+			*offset = tafifo_buff[7];
+		break;
+	case 1 :
+		if (texture) {
+			*base = pvr_float_color(tafifo_buff + 8);
+			if (use_offset)
+				*offset = pvr_float_color(tafifo_buff + 12);
+		} else
+			*base = pvr_float_color(tafifo_buff + 4);
+		break;
+	default :
+		*base = pvr_intensity_color(face_color, u2f(tafifo_buff[word]));
+		if (use_offset)
+			*offset = pvr_intensity_color(face_offset, u2f(tafifo_buff[7]));
+		break;
+	}
+
+	/* without use_alpha the vertex alpha is one, the offset alpha is the fog, not emulated */
+	if (!use_alpha)
+		*base |= 0xff000000;
+	*offset &= 0x00ffffff;
+}
+
+/**
+ * Set the colors of a new strip from its first vertex.
+ */
+static void pvr_set_color(texinfo* t, UINT32 base, UINT32 offset)
+{
+	t->color_uniform = 1;
+	t->offset_used = offset != 0;
+	t->flat = !gouraud;
+	t->shading = tsinstruction;
+	t->color = base;
+}
+
+/**
+ * Add the colors of a following vertex of the strip.
+ */
+static void pvr_add_color(texinfo* t, UINT32 base, UINT32 offset)
+{
+	if (base != t->color)
+		t->color_uniform = 0;
+	if (offset)
+		t->offset_used = 1;
+}
+
+/**
+ * Choose how the colors of a strip are applied. The strips with the same base
+ * color on all the vertices and without offset color keep the fast paths,
+ * modulated by a constant factor, the white ones also without it. The others
+ * interpolate the colors of the vertices on each pixel.
  */
 static void pvr_prepare_color(texinfo* t)
 {
 	UINT32 color = t->color;
 
+	t->modulate = 0;
+	t->shade = 0;
+
+	if (!t->textured) {
+		t->shade = !t->color_uniform;
+		t->nontextured_pal_int = color;
+		return;
+	}
+
+	/* the decal ignores the base color, the decal alpha mixes it with the texture */
+	if (t->offset_used || t->shading == 2 || (t->shading != 0 && !t->color_uniform)) {
+		t->shade = 1;
+		return;
+	}
+	if (t->shading == 0)
+		return;
+
 	/* the decal alpha is applied only by modulate alpha */
 	if (t->shading != 3)
 		color |= 0xff000000;
 
-	t->modulate = t->color_usable && t->color_uniform && !t->black_modulation && color != 0xffffffff;
+	t->modulate = color != 0xffffffff;
 	if (!t->modulate)
 		return;
 
@@ -618,6 +664,30 @@ static inline UINT32 bls(UINT32 c1, UINT32 c2)
 	if (cr2 & 0xff000000)
 		cr2 = (cr2 & 0x00ffffff) | 0x00ff0000;
 	return cr1 | (cr2 << 8);
+}
+
+/**
+ * Apply the interpolated base and offset colors to a texel with the shading
+ * instruction of the strip. The untextured strips have only the base color.
+ */
+static inline UINT32 pvr_shade_texel(const texinfo* t, UINT32 c, UINT32 base, UINT32 offset)
+{
+	if (!t->textured)
+		return base;
+	switch (t->shading) {
+	case 1 : /* modulate */
+		c = (c & 0xff000000) | (blc(c, base) & 0x00ffffff);
+		break;
+	case 2 : /* decal alpha */
+		c = (base & 0xff000000) | (bls(bla(c, c), blia(base, c)) & 0x00ffffff);
+		break;
+	case 3 : /* modulate alpha */
+		c = blc(c, base);
+		break;
+	}
+	if (offset)
+		c = (c & 0xff000000) | (bls(c, offset) & 0x00ffffff);
+	return c;
 }
 
 /**
@@ -1038,11 +1108,6 @@ static UINT32 tex_r_nt_palint(texinfo* t, float x, float y)
 	return t->nontextured_pal_int;
 }
 
-static UINT32 tex_r_nt_palfloat(texinfo* t, float x, float y)
-{
-	return (t->nontextured_fpal_a << 24) | (t->nontextured_fpal_r << 16) | (t->nontextured_fpal_g << 8) | (t->nontextured_fpal_b);
-}
-
 static UINT32 tex_r_p4_tw(texinfo* t, float x, float y)
 {
 	int xt = ((int)x) & (t->sizex - 1);
@@ -1092,7 +1157,7 @@ static void tex_get_info(texinfo* t)
 	int miptype = 0;
 
 	t->textured = texture;
-	t->black_modulation = 0;
+	t->cull = cullingmode >= 2 ? cullingmode : 0;
 
 	/* not textured, abort. */
 /* if (!t->textured) return; */
@@ -1142,27 +1207,12 @@ static void tex_get_info(texinfo* t)
 	t->vqbase = t->address;
 	/* without use_alpha only the vertex alpha is one, the texture alpha still blends outside the opaque list */
 	t->blend = use_alpha || (!ignoretexalpha && tafifo_listtype != 0) ? blend_functions[t->blend_mode] : bl10;
-	t->color_usable = 0;
 	t->modulate = 0;
+	t->shade = 0;
 
 	if (!t->textured) {
-		t->coltype = coltype;
-		switch (t->coltype) {
-		case 0 : /* packed color */
-		case 2 : /* intensity, converted to packed color */
-		case 3 :
-			t->nontextured_pal_int = nontextured_pal_int;
-			t->r = &tex_r_nt_palint;
-			break;
-		case 1 : /* floating color */
-			 /* TODO: might be converted even earlier I believe */
-			t->nontextured_fpal_a = (UINT8)(nontextured_fpal_a * 255.0f);
-			t->nontextured_fpal_r = (UINT8)(nontextured_fpal_r * 255.0f);
-			t->nontextured_fpal_g = (UINT8)(nontextured_fpal_g * 255.0f);
-			t->nontextured_fpal_b = (UINT8)(nontextured_fpal_b * 255.0f);
-			t->r = &tex_r_nt_palfloat;
-			break;
-		}
+		/* all the color types are converted to packed colors */
+		t->r = &tex_r_nt_palint;
 	} else {
 		switch (t->pf) {
 		case 0 : /* 1555 */
@@ -2266,9 +2316,11 @@ static void process_ta_fifo()
 			dcalcctrl = (tafifo_buff[1] >> 20) & 1;
 			volumeinstruction = (tafifo_buff[1] >> 29) & 7;
 
-			/* sprites have their base color in the global parameter */
-			if (paratype == 5)
-				sprite_color = tafifo_buff[4];
+			/* sprites have their base and offset colors in the global parameter */
+			if (paratype == 5) {
+				sprite_color = use_alpha ? tafifo_buff[4] : tafifo_buff[4] | 0xff000000;
+				sprite_offset = texture && offfset ? tafifo_buff[5] & 0x00ffffff : 0;
+			}
 
 			/*
 			 * textureusize=1 << (3+((tafifo_buff[2] >> 3) & 7));
@@ -2298,10 +2350,15 @@ static void process_ta_fifo()
 				paletteselector = (tafifo_buff[3] >> 21) & 0x3F;
 			}
 			if (paratype == 4 && coltype == 2) {
-				/* the two volume and the textured offset parameters are longer, the first color is at word 8 */
+				/*
+				 * The two volume and the textured offset parameters are longer, the first color is at word 8.
+				 * The offset parameters have the offset color of the face in the words 12-15.
+				 */
 				int i, offset = texture && offfset && !volume;
-				for (i = 0; i < 4; i++)
+				for (i = 0; i < 4; i++) {
 					face_color[i] = u2f(tafifo_buff[(volume || offset ? 8 : 4) + i]);
+					face_offset[i] = offset ? u2f(tafifo_buff[12 + i]) : 0;
+				}
 			}
 		}
 
@@ -2334,10 +2391,12 @@ static void process_ta_fifo()
 						tv[3].v = u2f(tafifo_buff[0xf] << 16);
 						tv[2].u = tv[0].u + tv[3].u - tv[1].u;
 						tv[2].v = tv[0].v + tv[3].v - tv[1].v;
+						tv[0].base = tv[1].base = tv[2].base = tv[3].base = sprite_color;
+						tv[0].offset = tv[1].offset = tv[2].offset = tv[3].offset = sprite_offset;
 
 						ts = &rd->strips[rd->strips_size++];
 						tex_get_info(&ts->ti);
-						pvr_set_color(&ts->ti, !offfset, use_alpha ? sprite_color : sprite_color | 0xff000000);
+						pvr_set_color(&ts->ti, sprite_color, sprite_offset);
 						pvr_set_clip(ts);
 						ts->svert = rd->verts_size;
 						ts->evert = rd->verts_size + 3;
@@ -2356,59 +2415,27 @@ static void process_ta_fifo()
 					tv->x = u2f(tafifo_buff[1]);
 					tv->y = u2f(tafifo_buff[2]);
 					tv->w = u2f(tafifo_buff[3]);
-					tv->u = u2f(tafifo_buff[4]);
-					tv->v = u2f(tafifo_buff[5]);
-					if (texture == 0) {
-						if (coltype >= 2) {
-							/* the intensity modulates the face color, keeping its alpha */
-							float intensity = u2f(tafifo_buff[volume ? 4 : 6]);
-							UINT32 color = use_alpha ? (UINT32)(MAX(0.0f, MIN(1.0f, face_color[0])) * 255.0f) : 255;
-							int i;
-							for (i = 1; i < 4; i++)
-								color = (color << 8) | (UINT32)(MAX(0.0f, MIN(1.0f, face_color[i] * intensity)) * 255.0f);
-							nontextured_pal_int = color;
-						} else if (coltype == 0)
-							nontextured_pal_int = tafifo_buff[6];
-						else if (coltype == 1) {
-							nontextured_fpal_a = u2f(tafifo_buff[4]);
-							nontextured_fpal_r = u2f(tafifo_buff[5]);
-							nontextured_fpal_g = u2f(tafifo_buff[6]);
-							nontextured_fpal_b = u2f(tafifo_buff[7]);
-						}
+					if (texture && uv16bit) {
+						/* u in the upper and v in the lower half of the word 4, as the upper halves of floats */
+						tv->u = u2f(tafifo_buff[4] & 0xffff0000);
+						tv->v = u2f(tafifo_buff[4] << 16);
+					} else {
+						tv->u = u2f(tafifo_buff[4]);
+						tv->v = u2f(tafifo_buff[5]);
 					}
+					pvr_vertex_colors(&tv->base, &tv->offset);
 
 					if ((!rd->strips_size) ||
 						rd->strips[rd->strips_size - 1].evert != -1) {
 						ts = &rd->strips[rd->strips_size++];
 						tex_get_info(&ts->ti);
-						ts->ti.black_modulation = texture && !volume && coltype == 0 && gouraud &&
-							tsinstruction == 3 && use_alpha && !ignoretexalpha && !offfset &&
-							!(tafifo_buff[6] & 0x00ffffff);
-						{
-							UINT32 color = 0;
-							int usable = pvr_vertex_color(&color);
-							pvr_set_color(&ts->ti, usable, color);
-						}
+						pvr_set_color(&ts->ti, tv->base, tv->offset);
 						pvr_set_clip(ts);
 						ts->svert = rd->verts_size;
 						ts->evert = -1;
-					} else
+					} else {
 						ts = &rd->strips[rd->strips_size - 1];
-					if (ts->ti.black_modulation) {
-						if (tafifo_buff[6] & 0x00ffffff)
-							ts->ti.black_modulation = 0;
-						else
-							tv->alpha = tafifo_buff[6] >> 24;
-					}
-					if (ts->ti.color_usable) {
-						UINT32 color;
-						if (!pvr_vertex_color(&color))
-							ts->ti.color_usable = 0;
-						/* without Gouraud the last vertex gives the color */
-						else if (!gouraud)
-							ts->ti.color = color;
-						else if (ts->ti.color != color)
-							ts->ti.color_uniform = 0;
+						pvr_add_color(&ts->ti, tv->base, tv->offset);
 					}
 					if (endofstrip)
 						ts->evert = rd->verts_size;
@@ -2853,11 +2880,12 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
 	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int sampler,
-	const struct pvr_shadow_alpha* shadow_alpha)
+	const struct pvr_shade* shade)
 {
 	int xxl, xxr;
 	float dx, ddx, dudx, dvdx, dwdx;
-	float alpha = 0.0f;
+	INT32 color[PVR_SHADE_CHANNELS], step[PVR_SHADE_CHANNELS];
+	int channels = 0;
 	UINT32* tdata;
 	float* wbufline;
 
@@ -2899,9 +2927,23 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 		render_vq_hline_2d(ti, tdata, wbufline, xxr - xxl, ul, dudx, vl, wl, blend, sampler == PVR_SAMPLE_LINEAR_VQ))
 		return;
 
-	if (shadow_alpha)
-		alpha = shadow_alpha->origin + shadow_alpha->dy * (y + 0.5f) +
-			shadow_alpha->dx * (xxl + 0.5f);
+	if (shade) {
+		/*
+		 * The colors are linear along the row: clamping them at the first and
+		 * last pixel keeps all the pixels between in the 0-255 range, without
+		 * a clamp on each pixel. They are stepped in 16.16 fixed point.
+		 */
+		int i, last = xxr - xxl - 1;
+		channels = ti->offset_used ? PVR_SHADE_CHANNELS : 4;
+		for (i = 0; i < channels; i++) {
+			float first = shade->origin[i] + shade->dy[i] * (y + 0.5f) + shade->dx[i] * (xxl + 0.5f);
+			float end = first + shade->dx[i] * last;
+			first = MAX(0.0f, MIN(255.0f, first));
+			end = MAX(0.0f, MIN(255.0f, end));
+			color[i] = (INT32)(first * 65536.0f) + 32768;
+			step[i] = last ? (INT32)((end - first) * 65536.0f / last) : 0;
+		}
+	}
 
 	while (xxl < xxr) {
 		if ((wl >= *wbufline)) {
@@ -2930,13 +2972,10 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 			if (ti->modulate)
 				c = pvr_modulate(c, ti);
 
-			/*
-			 * Modulate Alpha multiplies both the texture's RGB and alpha.
-			 * Black vertex RGB leaves only the coverage for the blend.
-			 */
-			if (shadow_alpha) {
-				unsigned opacity = (unsigned)MAX(0.0f, MIN(255.0f, alpha + 0.5f));
-				c = (((c >> 24) * opacity + 127) / 255) << 24;
+			if (shade) {
+				UINT32 base = ((color[3] >> 16) << 24) | ((color[2] >> 16) << 16) | ((color[1] >> 16) << 8) | (color[0] >> 16);
+				UINT32 offset = channels > 4 ? ((color[6] >> 16) << 16) | ((color[5] >> 16) << 8) | (color[4] >> 16) : 0;
+				c = pvr_shade_texel(ti, c, base, offset);
 			}
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
@@ -2945,8 +2984,11 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 		}
 		wbufline++;
 		tdata++;
-		if (shadow_alpha)
-			alpha += shadow_alpha->dx;
+		if (shade) {
+			int i;
+			for (i = 0; i < channels; i++)
+				color[i] += step[i];
+		}
 
 		ul += dudx;
 		vl += dvdx;
@@ -2956,7 +2998,7 @@ static inline void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 }
 
 static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y,
-	const struct pvr_shadow_alpha* shadow_alpha,
+	const struct pvr_shade* shade,
 	float y0, float y1,
 	float xl, float xr,
 	float ul, float ur,
@@ -3012,9 +3054,9 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 		/* Keep the subpixel stepping identical at a band boundary. */
 		if (yy0 >= first_y) {
 			/* Let the common texture paths sample and blend directly inside the pixel loop. */
-			if (shadow_alpha)
+			if (shade)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					ti->r, ti->blend, bilinear, PVR_SAMPLE_GENERIC, shadow_alpha);
+					ti->r, ti->blend, bilinear, PVR_SAMPLE_GENERIC, shade);
 			else if (linear_vq && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
 					tex_r_vq_linear, bl10, 0, PVR_SAMPLE_LINEAR_VQ, NULL);
@@ -3080,11 +3122,9 @@ static void sort_vertices(const vert* v, int* i0, int* i1, int* i2)
 	*i2 = imax;
 }
 
-static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const vert* v0, const vert* v1, const vert* v2)
+static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const struct pvr_shade* shade, const vert* v0, const vert* v1, const vert* v2)
 {
 	float dy01, dy02, dy12;
-	struct pvr_shadow_alpha alpha;
-	const struct pvr_shadow_alpha* shade = NULL;
 
 	float dx01dy, dx02dy, dx12dy, du01dy, du02dy, du12dy, dv01dy, dv02dy, dv12dy, dw01dy, dw02dy, dw12dy;
 
@@ -3094,21 +3134,6 @@ static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int
 	dy01 = v1->y - v0->y;
 	dy02 = v2->y - v0->y;
 	dy12 = v2->y - v1->y;
-
-	/* At constant W, screen-space interpolation is also perspective-correct. */
-	if (ti->black_modulation && v0->w == v1->w && v0->w == v2->w) {
-		float dx01 = v1->x - v0->x;
-		float dx02 = v2->x - v0->x;
-		float area = dx01 * dy02 - dx02 * dy01;
-		if (area != 0.0f) {
-			int da01 = v1->alpha - v0->alpha;
-			int da02 = v2->alpha - v0->alpha;
-			alpha.dx = (da01 * dy02 - da02 * dy01) / area;
-			alpha.dy = (dx01 * da02 - dx02 * da01) / area;
-			alpha.origin = v0->alpha - alpha.dx * v0->x - alpha.dy * v0->y;
-			shade = &alpha;
-		}
-	}
 
 	dx01dy = dy01 ? (v1->x - v0->x) / dy01 : 0;
 	dx02dy = dy02 ? (v2->x - v0->x) / dy02 : 0;
@@ -3186,15 +3211,57 @@ static int pvr_clip_polygon(const vert* in, int count, vert* out, int y_axis, do
 			c->w = a->w + t * ((double)b->w - a->w);
 			c->u = a->u + t * ((double)b->u - a->u);
 			c->v = a->v + t * ((double)b->v - a->v);
-			c->alpha = (UINT8)(a->alpha + t * (b->alpha - a->alpha) + 0.5);
 		}
 	}
 	return n;
 }
 
+/**
+ * Compute the screen plane equations of the colors of a triangle.
+ * The colors are interpolated linearly on the screen, as in MAME, and not
+ * with the perspective. Without Gouraud the last vertex gives the color.
+ */
+static void pvr_shade_plane(const vert* v, int flat, struct pvr_shade* shade)
+{
+	double dx01 = v[1].x - v[0].x;
+	double dy01 = v[1].y - v[0].y;
+	double dx02 = v[2].x - v[0].x;
+	double dy02 = v[2].y - v[0].y;
+	double area = dx01 * dy02 - dx02 * dy01;
+	int i;
+
+	for (i = 0; i < PVR_SHADE_CHANNELS; i++) {
+		int shift = (i & 3) * 8;
+		int c0 = ((i < 4 ? v[0].base : v[0].offset) >> shift) & 0xff;
+		int c1 = ((i < 4 ? v[1].base : v[1].offset) >> shift) & 0xff;
+		int c2 = ((i < 4 ? v[2].base : v[2].offset) >> shift) & 0xff;
+		double dx, dy;
+
+		if (flat || area == 0 || (c0 == c1 && c0 == c2)) {
+			shade->origin[i] = c2;
+			shade->dx[i] = 0;
+			shade->dy[i] = 0;
+			continue;
+		}
+		dx = ((c1 - c0) * dy02 - (c2 - c0) * dy01) / area;
+		dy = (dx01 * (c2 - c0) - dx02 * (c1 - c0)) / area;
+		shade->origin[i] = c0 - dx * v[0].x - dy * v[0].y;
+		shade->dx[i] = dx;
+		shade->dy[i] = dy;
+	}
+}
+
 static void render_tri(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const vert* v)
 {
 	int i0, i1, i2;
+	struct pvr_shade plane;
+	const struct pvr_shade* shade = NULL;
+
+	/* the plane is computed on the unclipped triangle, valid also for its clipped parts */
+	if (ti->shade) {
+		pvr_shade_plane(v, ti->flat, &plane);
+		shade = &plane;
+	}
 
 	/*
 	 * A vertex next to the eye projects far outside the screen, as in hotd2, and the edge walking
@@ -3218,13 +3285,13 @@ static void render_tri(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y,
 			fan[1] = poly[i];
 			fan[2] = poly[i + 1];
 			sort_vertices(fan, &i0, &i1, &i2);
-			render_tri_sorted(bitmap, ti, first_y, end_y, fan + i0, fan + i1, fan + i2);
+			render_tri_sorted(bitmap, ti, first_y, end_y, shade, fan + i0, fan + i1, fan + i2);
 		}
 		return;
 	}
 
 	sort_vertices(v, &i0, &i1, &i2);
-	render_tri_sorted(bitmap, ti, first_y, end_y, v + i0, v + i1, v + i2);
+	render_tri_sorted(bitmap, ti, first_y, end_y, shade, v + i0, v + i1, v + i2);
 }
 
 static void pvr_render_strip(mame_bitmap* bitmap, receiveddata* data, const strip* strip,
@@ -3234,8 +3301,24 @@ static void pvr_render_strip(mame_bitmap* bitmap, receiveddata* data, const stri
 
 	if (first_y >= end_y || ti->min_x >= ti->max_x)
 		return;
-	for (vertex = strip->svert; vertex + 2 <= strip->evert; vertex++)
-		render_tri(bitmap, ti, first_y, end_y, data->verts + vertex);
+	for (vertex = strip->svert; vertex + 2 <= strip->evert; vertex++) {
+		const vert* v = data->verts + vertex;
+
+		/*
+		 * The games draw the rooms around the camera as closed boxes and cull
+		 * the faces turned away, drawing them hides the scene behind them.
+		 * The odd triangles of a strip have the opposite winding.
+		 * The culling of the small triangles is not emulated.
+		 */
+		if (ti->cull) {
+			float area = (v[1].x - v[0].x) * (v[2].y - v[0].y) - (v[2].x - v[0].x) * (v[1].y - v[0].y);
+			if ((vertex - strip->svert) & 1)
+				area = -area;
+			if (ti->cull == 2 ? area < 0 : area > 0)
+				continue;
+		}
+		render_tri(bitmap, ti, first_y, end_y, v);
+	}
 }
 
 static void pvr_render_band(mame_bitmap* bitmap, receiveddata* data, int first_y, int end_y)
