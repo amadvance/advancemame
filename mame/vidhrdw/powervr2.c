@@ -18,6 +18,8 @@
  * as the games draw the rooms around the camera as closed boxes.
  * The scanline timer skips rows without HBL, VBL or Maple events while
  * retaining the per-line scheduler when every line needs an interrupt.
+ * The texture RAM and the framebuffer RAM are separate as in MAME, and a
+ * render with the bit 24 of FB_W_SOF1 writes the texture RAM, as in Flycast.
  */
 
 #include <math.h>
@@ -163,6 +165,7 @@ static struct {
 	UINT32 background;
 	UINT16 tile[4096];
 	mame_bitmap* scanout;
+	UINT64* ram; /* framebuffer RAM, or texture RAM for a render to texture */
 	int pending;
 } render_job;
 static int listtype_used;
@@ -995,6 +998,12 @@ static void pvr_vq_texture_write(UINT32 first, UINT32 last)
 	vq_texture_dirty[(last & PVR_VRAM_MASK) >> PVR_TEXTURE_PAGE_SHIFT] = vq_render_generation;
 }
 
+static void pvr_vq_texture_write_range(UINT32 first, UINT32 last)
+{
+	for (UINT32 page = first >> PVR_TEXTURE_PAGE_SHIFT; page <= last >> PVR_TEXTURE_PAGE_SHIFT; ++page)
+		vq_texture_dirty[page & (PVR_VRAM_MASK >> PVR_TEXTURE_PAGE_SHIFT)] = vq_render_generation;
+}
+
 static int pvr_vq_texture_modified(UINT32 address, unsigned bytes, UINT32 last_use)
 {
 	unsigned first_page = address >> PVR_TEXTURE_PAGE_SHIFT;
@@ -1478,6 +1487,11 @@ static void pvr_render_async(void* arg)
 		int x = (tile & 0x3f) * 32;
 		int y = (tile >> 6) * 32;
 		pvr_accumulationbuffer_to_framebuffer(x, y);
+		/* The decoded VQ textures over the rendered rows are stale. */
+		if (render_job.ram == dc_texture_ram && vq_texture_pixels) {
+			UINT32 first = fb_w_sof1 + y * (fb_w_linestride << 3);
+			pvr_vq_texture_write_range(first, first + 32 * (fb_w_linestride << 3) - 1);
+		}
 	}
 }
 
@@ -1510,7 +1524,19 @@ static WRITE32_HANDLER(startrender_w)
 			}
 
 			render_job.count = tile < count ? tile + 1 : count;
-			render_job.scanout = scanouts[0].bitmap ? pvr_prepare_scanout() : NULL;
+			/*
+			 * With the bit 24 of the address, the render goes to the 64-bit
+			 * texture area, as in Flycast, and the games draw it as a texture
+			 * (Virtua Tennis in the attract mode). It leaves the cached
+			 * screens unchanged.
+			 */
+			if (fb_w_sof1 & 0x01000000) {
+				render_job.ram = dc_texture_ram;
+				render_job.scanout = NULL;
+			} else {
+				render_job.ram = dc_framebuffer_ram;
+				render_job.scanout = scanouts[0].bitmap ? pvr_prepare_scanout() : NULL;
+			}
 			render_job.pending = 1;
 			render_job.id = osd_async_run(pvr_render_async, NULL);
 			timer_adjust(endofrender_timer_isp, pvr_cpu_time(tile * 25 + 2000000), 0, TIME_NEVER);
@@ -3819,22 +3845,28 @@ static void render_to_accumulation_buffer(mame_bitmap* bitmap, UINT32 background
  * basically, just a crude implementation!
  */
 
+static inline void vram_write_word(UINT64* ram, UINT32 address, UINT16 data)
+{
+	*(UINT16*)((UINT8*)ram + WORD2_XOR_LE(address & (PVR_VRAM_MASK & ~1))) = data;
+}
+
 /**
- * The worker owns framebuffer RAM while it packs the rendered tiles.
+ * The worker owns the target RAM of the render job while it packs the
+ * rendered tiles.
  */
 static inline void fb_write_byte(UINT32 address, UINT8 data)
 {
-	((UINT8*)dc_framebuffer_ram)[BYTE8_XOR_LE(address & PVR_VRAM_MASK)] = data;
+	((UINT8*)render_job.ram)[BYTE8_XOR_LE(address & PVR_VRAM_MASK)] = data;
 }
 
 static inline void fb_write_word(UINT32 address, UINT16 data)
 {
-	*(UINT16*)((UINT8*)dc_framebuffer_ram + WORD2_XOR_LE(address & (PVR_VRAM_MASK & ~1))) = data;
+	vram_write_word(render_job.ram, address, data);
 }
 
 static inline void fb_write_dword(UINT32 address, UINT32 data)
 {
-	*(UINT32*)((UINT8*)dc_framebuffer_ram + DWORD_XOR_LE(address & (PVR_VRAM_MASK & ~3))) = data;
+	*(UINT32*)((UINT8*)render_job.ram + DWORD_XOR_LE(address & (PVR_VRAM_MASK & ~3))) = data;
 }
 
 static inline UINT16 fb_pack_555(UINT32 color)
@@ -3856,10 +3888,10 @@ static void pvr_pack_scanout(struct pvr_scanout* scanout)
 		UINT32 address = scanout->base + y * PVR_RGB16_PITCH;
 		if (scanout->rgb565) {
 			for (int x = 0; x < PVR_RASTER_WIDTH; x++)
-				fb_write_word(address + x * 2, fb_pack_565(src[x]));
+				vram_write_word(dc_framebuffer_ram, address + x * 2, fb_pack_565(src[x]));
 		} else {
 			for (int x = 0; x < PVR_RASTER_WIDTH; x++)
-				fb_write_word(address + x * 2, fb_pack_555(src[x]));
+				vram_write_word(dc_framebuffer_ram, address + x * 2, fb_pack_555(src[x]));
 		}
 	}
 	scanout->dirty = 0;
@@ -3954,7 +3986,7 @@ static void fb_convert_0555krgb_to_555rgb(int x, int y)
 #ifdef LSB_FIRST
 		UINT32 offset = address & (PVR_VRAM_MASK & ~1);
 		if (offset <= PVR_VRAM_MASK + 1 - 32 * 2) {
-			UINT8* dest = (UINT8*)dc_framebuffer_ram + offset;
+			UINT8* dest = (UINT8*)render_job.ram + offset;
 			for (xcnt = 0; xcnt < 32; xcnt++) {
 				UINT16 pixel = fb_pack_555(src[xcnt]);
 				memcpy(dest + xcnt * 2, &pixel, sizeof(pixel));
