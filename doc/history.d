@@ -7,15 +7,17 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		to eliminate legacy non-commercial restrictions, adopting standard SPDX
 		license identifiers, and replacing non-free components with clean BSD-3-Clause
 		and GPL-compatible implementations.
-	) Aligned the game list to the MAME 0.287 romset. The set names, ROMs and
-		CHDs are now the same of MAME 0.287, so the MAME 0.287 romset can
+	) Aligned the game list to the MAME 0.290 romset. The set names, ROMs and
+		CHDs are now the same of MAME 0.290, so the MAME 0.290 romset can
 		be used directly, without any conversion. The only exceptions are
 		the homebrew games, hacks and ports not present in MAME.
-	) Added all the missing working arcade video games up to MAME 0.287,
+	) Added all the missing working arcade video games up to MAME 0.290,
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
 		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included.
+		are not included. AdvanceMAME also runs 517 games that are not
+		working or not present in MAME 0.290, listed at the end of this
+		section.
 	) Added a selection of homebrew games, hacks, translations and ports not
 		present in MAME, like Double Dragon One, Fix-It Felix Jr., Pollen Angel,
 		the Donkey Kong and Galaga hacks, and the English translations of
@@ -92,6 +94,572 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 	) Windows binaries were built with gcc 15.3.0 using the MXE cross compiler at
 		commit 3a357c7aa61d446f8b7f094a4856025414d40b97 with targets
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
+
+	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
+	in addition, 517 working games that MAME doesn't have or reports as not
+	working. 181 of them are not present in MAME at all, like homebrew
+	games, hacks, translations and ports. The other 336 are present in MAME,
+	but MAME reports them as not working, while AdvanceMAME runs them, with
+	an emulation optimized to run also on low-end hardware. They are listed
+	below, grouped by platform, with description, year, manufacturer and
+	genre.
+
+	Alpha Denshi 68000, not working in MAME:
+		skysoldr - Sky Soldiers (US) (1988, Alpha Denshi Co. (SNK of America/Romstar license)) - Shooter
+		sbasebal - Super Champion Baseball (US) (1989, Alpha Denshi Co. (SNK of America license)) - Sports
+	Arcade, not in MAME:
+		akgcdx - Arkanoid Deluxe (Game Corporation) (2000, hack) - Ball & Paddle
+		bublboblu - Bubble Bobble (Ultra Version)(USA) (2012, bootleg) - Platform
+		bublboblu2 - Bubble Bobble (Ultra) (2011, Penta Penguin) - Platform
+		ddragon2fac - Double Dragon II: The Revenge (World, Fixed Attack Controls v1.2) (2026, hack (Psicopompo)) - Fighter
+		eggvntdx - Egg Venture Deluxe (1997, The Game Room) - Shooter
+		kinstp - Killer Instinct (proto v4.7) (1994, Rare) - Fighter
+		mhavocpe - Major Havoc - The Promised End (v1.01) (2023, JMA) - Shooter
+		mhavocpex7 - Major Havoc-The Promised End (BETA 0.78) (2021, JMA) - Shooter
+		tempcax - Tempest CAX 2026 (v1.2) (2026, hack) - Shooter
+	Arcade, not working in MAME:
+		aafbb - All American Football (Leland, rev B) (1989, Leland Corporation) - Sports
+		laser - Astro Laser (bootleg of Space Laser) (1980, bootleg (Leisure Time Electronics)) - Shooter
+		robokidj - Atomic Robo-kid (Japan, Type-2, set 1) (1988, UPL) - Shooter
+		robokidj2 - Atomic Robo-kid (Japan, Type-2, set 2) (1988, UPL) - Shooter
+		robokid - Atomic Robo-kid (World, Type-2) (1988, UPL) - Shooter
+		bazookabr - Bazooka (Brazil) (1977, Taito do Brasil) - TTL * Shooter
+		blackt96 - Black Touch '96 (1996, D.G.R.M.) - Fighter
+		bombsa - Bombs Away (prototype) (1988, Jaleco) - Shooter
+		bootcamp - Boot Camp (set 1) (1987, Konami) - Sports
+		bullsdrt - Bulls Eye Darts (1985, Shinkai Inc. (Magic Electronics Inc. license)) - Sports
+		combatscj - Combat School (Japan trackball) (1987, Konami) - Sports
+		combatsct - Combat School (trackball) (1987, Konami) - Sports
+		dotrikun - Dottori Kun (new version) (1990, Sega) - Maze
+		ffight3b - Final Fight 3 (SNES bootleg, set 1) (199?, bootleg) - Fighter
+		ffight3b2 - Final Fight 3 (SNES bootleg, set 2) (199?, bootleg) - Fighter
+		firebatl - Fire Battle (1984, Wood Place (Taito license)) - Shooter
+		galgame - Galaxy Game (1971, Computer Recreations, Inc) - Shooter
+		galxwarst - Galaxy Wars (Taito?) (1979, Universal (Taito license?)) - Shooter
+		galxwars - Galaxy Wars (Universal set 1) (1979, Universal) - Shooter
+		galxwars2 - Galaxy Wars (Universal set 2) (1979, Universal) - Shooter
+		goindolj - Goindol (SunA, Japan) (1987, SunA) - Ball & Paddle
+		goindolu - Goindol (SunA, US) (1987, SunA) - Ball & Paddle
+		goindol - Goindol (SunA, World) (1987, SunA) - Ball & Paddle
+		glfgreatj - Golfing Greats (Japan, version J) (1991, Konami) - Sports
+		glfgreat - Golfing Greats (World, version L) (1991, Konami) - Sports
+		josvolly - Joshi Volleyball (1983, Allumer / Taito) - Sports
+		krame - Kram (encrypted) (1982, Taito America) - Maze
+		divebomb - Kyuukoukabakugekitai - Dive Bomber Squad (Japan, prototype) (1989, Konami) - Shooter
+		msisaac - Metal Soldier Isaac II (1985, Taito) - Shooter
+		minivadr - Mini Vaders (1990, Taito) - Shooter
+		ninjemak - Ninja Emaki (US) (1986, Nichibutsu) - Shooter
+		orbite - Orbite (prototype) (1979?, Model Racing) - Shooter
+		overdriv - Over Drive (set 1) (1990, Konami) - Driving
+		overdriva - Over Drive (set 2) (1990, Konami) - Driving
+		sonic3mb - Sonic The Hedgehog 3 (bootleg of Mega Drive version) (1993, bootleg / Sega) - Platform
+		spclaser - Space Laser (1980, Konami (Taito license)) - Shooter
+		spcewarl - Space War (Leijac Corporation) (1979, Konami (Leijac Corporation license)) - Shooter
+		tgtpanic - Target Panic (1996, Konami) - Shooter
+		twinktmb - Twinkle Tale (bootleg of Mega Drive version) (1993, bootleg / Sega) - Shooter
+		vsgongf - VS Gong Fight (1984, Kaneko) - Sports
+		wgp2j - WGP 2: Real Race Feeling (Japan) (1990, Taito) - Driving
+		wgp2 - WGP 2: Real Race Feeling (World) (1990, Taito) - Driving
+		wgpj - WGP: Real Race Feeling (Japan) (1989, Taito) - Driving
+		wgpjoy - WGP: Real Race Feeling (joystick version) (Japan, set 1) (1989, Taito) - Driving
+		wgpjoya - WGP: Real Race Feeling (joystick version) (Japan, set 2) (1989, Taito) - Driving
+		wgpu - WGP: Real Race Feeling (US) (1989, Taito America) - Driving
+		wgp - WGP: Real Race Feeling (World) (1989, Taito) - Driving
+		wildplt - Wild Pilot (1992, Jaleco) - Shooter
+		youma - Youma Ninpou Chou (Japan) (1986, Nichibutsu) - Shooter
+	Atari G42, not working in MAME:
+		roadriot - Road Riot 4WD (04 Dec 1991, conversion kit) (1991, Atari Games) - Driving
+		roadriotb - Road Riot 4WD (04 Jun 1991, dedicated twin) (1991, Atari Games) - Driving
+	Brezzasoft Crystal System, not working in MAME:
+		crysking - The Crystal of Kings (2001, BrezzaSoft) - Fighter
+	Capcom Ghosts'n Goblins hardware, not in MAME:
+		gngknighttenh - Ghosts'n Goblins - Knight Artoria Edition (Enhanced) (US) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightenh - Ghosts'n Goblins - Knight Artoria Edition (Enhanced) (World? 1) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightaenh - Ghosts'n Goblins - Knight Artoria Edition (Enhanced) (World? 2) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightbenh - Ghosts'n Goblins - Knight Artoria Edition (Enhanced) (World? 3) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightcenh - Ghosts'n Goblins - Knight Artoria Edition (Enhanced) (World? 4) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightt - Ghosts'n Goblins - Knight Artoria Edition (US) (2026, GoodLuckTrying / Poody) - Platform
+		gngknight - Ghosts'n Goblins - Knight Artoria Edition (World? 1) (2026, GoodLuckTrying / Poody) - Platform
+		gngknighta - Ghosts'n Goblins - Knight Artoria Edition (World? 2) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightb - Ghosts'n Goblins - Knight Artoria Edition (World? 3) (2026, GoodLuckTrying / Poody) - Platform
+		gngknightc - Ghosts'n Goblins - Knight Artoria Edition (World? 4) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidentenh - Ghosts'n Goblins - Maiden Artoria Edition (Enhanced) (US) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidenenh - Ghosts'n Goblins - Maiden Artoria Edition (Enhanced) (World? 1) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidenaenh - Ghosts'n Goblins - Maiden Artoria Edition (Enhanced) (World? 2) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidenbenh - Ghosts'n Goblins - Maiden Artoria Edition (Enhanced) (World? 3) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidencenh - Ghosts'n Goblins - Maiden Artoria Edition (Enhanced) (World? 4) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaident - Ghosts'n Goblins - Maiden Artoria Edition (US) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaiden - Ghosts'n Goblins - Maiden Artoria Edition (World? 1) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidena - Ghosts'n Goblins - Maiden Artoria Edition (World? 2) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidenb - Ghosts'n Goblins - Maiden Artoria Edition (World? 3) (2026, GoodLuckTrying / Poody) - Platform
+		gngmaidenc - Ghosts'n Goblins - Maiden Artoria Edition (World? 4) (2026, GoodLuckTrying / Poody) - Platform
+		gngprincesstenh - Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (US) (2026, GoodLuckTrying) - Platform
+		gngprincessenh - Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 1) (2026, GoodLuckTrying) - Platform
+		gngprincessaenh - Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 2) (2026, GoodLuckTrying) - Platform
+		gngprincessbenh - Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 3) (2026, GoodLuckTrying) - Platform
+		gngprincesscenh - Ghosts'n Goblins - Princess Prin Prin Edition (Enhanced) (World? 4) (2026, GoodLuckTrying) - Platform
+		gngprincesst - Ghosts'n Goblins - Princess Prin Prin Edition (US) (2026, GoodLuckTrying) - Platform
+		gngprincess - Ghosts'n Goblins - Princess Prin Prin Edition (World? 1) (2026, GoodLuckTrying) - Platform
+		gngprincessa - Ghosts'n Goblins - Princess Prin Prin Edition (World? 2) (2026, GoodLuckTrying) - Platform
+		gngprincessb - Ghosts'n Goblins - Princess Prin Prin Edition (World? 3) (2026, GoodLuckTrying) - Platform
+		gngprincessc - Ghosts'n Goblins - Princess Prin Prin Edition (World? 4) (2026, GoodLuckTrying) - Platform
+		makknight - Makaimura - Knight Artoria Edition (2026, GoodLuckTrying / Poody) - Platform
+		makknightenh - Makaimura - Knight Artoria Edition (Enhanced) (2026, GoodLuckTrying / Poody) - Platform
+		makknightbenh - Makaimura - Knight Artoria Edition (Enhanced) (Japan revision B) (2026, GoodLuckTrying / Poody) - Platform
+		makknightcenh - Makaimura - Knight Artoria Edition (Enhanced) (Japan revision C) (2026, GoodLuckTrying / Poody) - Platform
+		makknightgenh - Makaimura - Knight Artoria Edition (Enhanced) (Japan revision G) (2026, GoodLuckTrying / Poody) - Platform
+		makknightb - Makaimura - Knight Artoria Edition (Japan revision B) (2026, GoodLuckTrying / Poody) - Platform
+		makknightc - Makaimura - Knight Artoria Edition (Japan revision C) (2026, GoodLuckTrying / Poody) - Platform
+		makknightg - Makaimura - Knight Artoria Edition (Japan revision G) (2026, GoodLuckTrying / Poody) - Platform
+		makmaiden - Makaimura - Maiden Artoria Edition (2026, GoodLuckTrying / Poody) - Platform
+		makmaidenenh - Makaimura - Maiden Artoria Edition (Enhanced) (2026, GoodLuckTrying / Poody) - Platform
+		makmaidenbenh - Makaimura - Maiden Artoria Edition (Enhanced) (Japan revision B) (2026, GoodLuckTrying / Poody) - Platform
+		makmaidencenh - Makaimura - Maiden Artoria Edition (Enhanced) (Japan revision C) (2026, GoodLuckTrying / Poody) - Platform
+		makmaidengenh - Makaimura - Maiden Artoria Edition (Enhanced) (Japan revision G) (2026, GoodLuckTrying / Poody) - Platform
+		makmaidenb - Makaimura - Maiden Artoria Edition (Japan revision B) (2026, GoodLuckTrying / Poody) - Platform
+		makmaidenc - Makaimura - Maiden Artoria Edition (Japan revision C) (2026, GoodLuckTrying / Poody) - Platform
+		makmaideng - Makaimura - Maiden Artoria Edition (Japan revision G) (2026, GoodLuckTrying / Poody) - Platform
+		makprincess - Makaimura - Princess Prin Prin Edition (2026, GoodLuckTrying) - Platform
+		makprincessenh - Makaimura - Princess Prin Prin Edition (Enhanced) (2026, GoodLuckTrying) - Platform
+		makprincessbenh - Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision B) (2026, GoodLuckTrying) - Platform
+		makprincesscenh - Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision C) (2026, GoodLuckTrying) - Platform
+		makprincessgenh - Makaimura - Princess Prin Prin Edition (Enhanced) (Japan revision G) (2026, GoodLuckTrying) - Platform
+		makprincessb - Makaimura - Princess Prin Prin Edition (Japan revision B) (2026, GoodLuckTrying) - Platform
+		makprincessc - Makaimura - Princess Prin Prin Edition (Japan revision C) (2026, GoodLuckTrying) - Platform
+		makprincessg - Makaimura - Princess Prin Prin Edition (Japan revision G) (2026, GoodLuckTrying) - Platform
+	Cave 68000, not in MAME:
+		ddonpachjh - DoDonPachi (Japan, hack) (2021, Olifante) - Shooter
+	Cave CV1000, not in MAME:
+		akatana - Akai Katana (2010/ 8/13 MASTER VER.) (2010, Cave) - Shooter
+		akatanaultd - Akai Katana Unlimited (2010, Cave) - Shooter
+		deathsml01 - Death Smiles (Hidden elements full open + character enhancement) (2007, Cave (AMI license)) - Shooter
+		sdojak - DoDonPachi SaiDaiOuJou & Knuckles (2021-12-01) (2021, CaveDwellers) - Shooter
+		ddpsdoj - DoDonPachi SaiDaiOuJou (2012/ 4/20) (2012, Cave) - Shooter
+		ddpsdojo - DoDonPachi SaiDaiOuJou (dirty dump) (2012, Cave) - Shooter
+		sdoja - DoDonPachi SaiDaiOuJou hack (2021, hack) - Shooter
+		sdojb - DoDonPachi SaiDaiOuJou Saya Type B (2022-01-06) (2022, hack) - Shooter
+		ibaracs - Ibara (2005-03-22 MASTER VER.. COLOR SAT) (2005, ArcCabView) - Shooter
+		ibarablkcs - Ibara Kuro Black Label (2006-02-06. MASTER VER. COLOR SAT) (2006, ArcCabView) - Shooter
+		futaribljc - Mushihime-Sama Futari Black Label (2007-12-11 BLACK LABEL VER - ORIG COLOR) (2022, ArcCabView) - Shooter
+		futariblc - Mushihime-Sama Futari Black Label - Another Ver (2009-11-27 INTERNATIONAL BL - ORIG COLOR) (2022, ArcCabView) - Shooter
+		futari15bc - Mushihime-Sama Futari Ver 1.5 (2006-12-08.MASTER VER. 1.54. BLK COLOR) (2022, ArcCabView) - Shooter
+		msmatsuri - Mushihime-Sama Matsuri (Japan, 2011-05-23 CAVEMATSURI VER1.5) (2011, Cave (AMI license)) - Shooter
+	CPS-1, not in MAME:
+		sf2mix - Street Fighter II: Dream Battle (Mix 1.6) (2025, Zero800) - Fighter
+	CPS-2, not in MAME:
+		vsav2e - Darkstalkers 3 (Vampire Savior 2 full roster English bootleg) (2026, bootleg) - Fighter
+		fixfelc2 - Fix-It Felix Jr. (CPS-2) (2026, Zanac) - Platform
+		sfz3mix - Street Fighter Zero 3 Mix v0.32 (CPS2Turbo) (2026, hack) - Fighter
+		spf2xpri - Super Puzzle Fighter 2 X' (2021, hack) - Puzzle
+	CPS-3, not in MAME:
+		sfiii4n - Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013) (2013, hack) - Fighter
+	Data East MLC, not working in MAME:
+		skullfng - Skull Fang (Europe 1.13) (1996, Data East Corporation) - Shooter
+		skullfngj - Skull Fang - Kuhga Gaiden (Japan 1.09) (1996, Data East Corporation) - Shooter
+	Eolith 32-bit, not working in MAME:
+		raccoon - Raccoon World (1998, Eolith) - Platform
+	Irem M62, not working in MAME:
+		bkungfu - Beyond Kung-Fu (location test) (1987, Irem) - Fighter
+	Midway T-Unit, not in MAME:
+		mk2s03 - Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24) (2017, mortalkombatplus.com) - Fighter
+		mk07 - Mortal Kombat Plus (v5.0.0741) (2020, Zpaul2fresh8) - Fighter
+		nbajam04 - NBA Jam Rewind (rev 1.2) (2023, Asure) - Sports
+		nbajam03 - NBA Jam Tournament Edition SE (rev 5.0) (2023, Asure) - Sports
+		umk2s01 - Ultimate Mortal Kombat II (Tournament Edition 5.0.050) (2014, SK) - Fighter
+	Midway Wolf Unit, not in MAME:
+		umk3plus20220307 - Ultimate Mortal Kombat 3 (Plus Beta 2, 2022-03-07) (2022, Mortalkombatplus) - Fighter
+	Namco Galaga hardware, not in MAME:
+		galaga84 - Galaga '84 (1984, hack) - Shooter
+		galagap - Galaga (patched) (2007, Don Hodges) - Shooter
+		galaga02 - Galaga Challenging Only (2024, Paul Goes) - Shooter
+		galagost - Galaga Ghost (2002, Twisty) - Shooter
+		galaga01 - Galaga Wave Mixer (2024-04-02) (2024, Paul Goes) - Shooter
+	Namco Galaxian hardware, not in MAME:
+		pandajump - Panda Jump (set 1) (2022, Ben Larson) - Platform
+		pandajump2 - Panda Jump (set 2) (2022, Ben Larson) - Platform
+	Namco Pac-Man hardware, not in MAME:
+		chuckie - Chuckie Egg (2023, Arlasoft) - Platform
+		dilith - Dilithium Lift (2023, Arlasoft) - Maze
+		ghohunt - Ghost Hunt (2016, Hurray Banana) - Shooter
+		pacupacu - Pacu Pacu (v1.0) (2025, Sokurah) - Maze
+		pakupaku - Paku Paku (v0.01) (2025, Sokurah) - Maze
+		pollen - Pollen Angel (2023, Arlasoft) - Maze
+		pactetris - Tetris on Pacman hardware (incomplete) (2012, Ben Leperchey) - Puzzle
+	Namco System 10, not working in MAME:
+		gunbalina - Gunbalina (Japan, GNN1 Ver.A) (2000, Namco) - Shooter
+		ptblank3 - Point Blank 3 (World, GNN2 Ver.A) (2000, Namco) - Shooter
+	Neo Geo MVS, not in MAME:
+		19yy - 19YY (2022, Ichikyu Wai Wai/EKORZ/Elrayzeur) - Shooter
+		abyssal - Abyssal Infants (2021, Kako Eimon) - Shooter
+		arena2 - Arena 2 (2026, Delarfab) - Shooter
+		bpanicdx - Block Panic DX (2025-01-01) (2025, Blastar) - Puzzle
+		blueandr - Blue and Red Fight the Robots v1.7 (2026, Kaiju Wasp) - Platform
+		cbarrel - Captain Barrel (2024, Neo Byte Force Ltd) - Platform
+		centuryxi - Century XI: The Road to 2030 v4.0.0 (2026, Eagle Software) - Sports
+		cnbe2018 - Codename: Blut Engel (2018-09-05) (2018, Blastar) - Shooter
+		columnsncd - Columns (CD conversion) (1990, Jeff Kurtz) - Puzzle
+		columnsn - Columns (NeoGeo)(Homebrew) (1990, Jeff Kurtz) - Puzzle
+		csw2 - Crossed Swords 2 (full CD music) (2026, pierpa86) - Fighter
+		cyborg - Cyborg Force (2023, Neo Byte Force) - Fighter
+		doubled1 - Double Dragon One (Beta) (2025, La Casa De Ruivo / Neo Byte Force) - Fighter
+		fixfelng - Fix-It Felix Jr. (Neo Geo) (2026, Zanac) - Platform
+		flapchck - Flappy Chicken (2023-04-30) (2023, Blastar) - Platform
+		ffeast - Frog Feast (NeoGeo) (2006, Rastersoft) - Platform
+		gladmort - Gladmort (2024, Pixelheart / ChipsOnSteroids) - Platform
+		hypernoi - Hypernoid (2021-11-28) (2021, M.Priewe) - Ball & Paddle
+		karnovn - Karnov (Neo-Geo port) (2025, iq132) - Platform
+		looptris - Looptris (2021-12-26) (2021, Blastar) - Puzzle
+		looptrsp - Looptris Plus (2022-12-24) (2022, Blastar) - Puzzle
+		maiya - Maiya: Super Nature Girl v4.1.0 (2026, Eagle Software) - Platform
+		ms5sp - Metal Slug 5 Plus (Super enhanced version) (2003, hack) - Platform
+		mslug5ast - Metal Slug Asteroids (2022, CB, Willnie) - Platform
+		neo2048 - Neo 2048 (2021, Nicole Branagan) - Puzzle
+		neopang - Neo Pang (2010, CeL) - Shooter
+		neopong - Neo Pong (v1.1) (2002, Neodev) - Ball & Paddle
+		ngtetris - NeoGeo 2-Player Tetris (2008, Crim/Stephen) - Puzzle
+		nsmb - New! Super Mario Bros. (2020, OzzyOuzo) - Platform
+		nosignal - No Signal Z Alpha v3.0.1 (2026, Eagle Software) - Fighter
+		caravan - Project Neon Caravan Edition (Prealpha 0.4.19) (2019, Fullset) - Shooter
+		seraph - Seraph Zero (2026, Nasprich) - Shooter
+		7wonders - Seven Wonders Puzzles v1.0.2 (2026, Eagle Software) - Puzzle
+		shadowlf - Shadow League Fighting v3.3.2 (2026, Eagle Software) - Fighter
+		teot - The Eye of Typhoon (Tsunami Edition, beta 7, 2022-07-31) (2022, OzzyOuzo) - Fighter
+		timesup - Time's Up! (2012, NGF Dev. Inc) - Shooter
+		totc - Treasure of the Caribbean (2011, FACE Corporation / N.C.I - Le Cortex) - Puzzle
+		veilriot - Veil Riot (2026, The SEGA Shop) - Shooter
+		violentv - Violent Vengeance: the universe hero (beta 3.28, 2026-02-01) (2026, Balek Corp) - Fighter
+		wrldracr - World Racer (2025-11-14) (2025, Blastar) - Driving
+		xenocris - Xeno Crisis (Neo Geo MVS) (2019, Bitmap Bureau) - Shooter
+		yoyoshkn - Yo-Yo Shuriken (2023, Dr Ludos) - Shooter
+	Nintendo Donkey Kong hardware, not in MAME:
+		dkong25 - Donkey Kong (Bowser's Takeover v1.00) (2026, Paul Goes) - Platform
+		dkongp - Donkey Kong (patched) (2007, Don Hodges) - Platform
+		dkongan - Donkey Kong 40th Anniversary Edition (2021-03-02) (2021, Paul Goes) - Platform
+		dkbarpal - Donkey Kong Barrelpalooza v1.07 (2021-06-15) (2021, Paul Goes) - Platform
+		dkongce - Donkey Kong Championship Edition v1.01 (2020-03-06) (2020, Paul Goes) - Platform
+		dkchrmx - Donkey Kong Christmas Remix (2017, John Kowalski) - Platform
+		dkongex - Donkey Kong Foundry (2005, Jeff Kulczycki) - Platform
+		dkfreerun - Donkey Kong Freerun Edition (2019-06-20) (2019, Paul Goes) - Platform
+		dkonghh - Donkey Kong HeartHunt v1.01 (2022-10-15) (2022, Paul Goes) - Platform
+		dkongitd - Donkey Kong Into the Dark v1.02 (2020-04-29) (2020, Paul Goes) - Platform
+		dkongotr - Donkey Kong On the Run v1.02 (2020-05-26) (2020, Paul Goes) - Platform
+		dkpace - Donkey Kong Pace (2016, John Kowalski) - Platform
+		dkong21 - Donkey Kong Pacman Crossover v1.00 (2024-01-17) (2024, Paul Goes) - Platform
+		dkongrnd - Donkey Kong Randomized Edition v1.01 (2020-05-01) (2020, Paul Goes) - Platform
+		dkremix - Donkey Kong Remix (2023, John Kowalski) - Platform
+		dkongrev - Donkey Kong Reverse (2019-08-29) (2019, Paul Goes) - Platform
+		dkrndmzr - Donkey Kong RNDMZR v1.00 (2022-05-22) (2022, Paul Goes) - Platform
+		dkspkyrmx - Donkey Kong Spooky Remix (2018, John Kowalski) - Platform
+		dkongte - Donkey Kong Tournament Edition (2022, John Kowalski) - Platform
+		dkongtj - Donkey Kong Twisted Jungle v1.05 (2020-12-12) (2020, Paul Goes) - Platform
+		dkwizard - Donkey Kong Wizardry v1.03 (2022-05-22) (2022, Paul Goes) - Platform
+	Nintendo PlayChoice-10, not in MAME:
+		pc_galag - Galaga (PlayChoice-10) (2002, NES->PC-10) - Shooter
+		pc_mman5 - Megaman 5 (PlayChoice-10) (2002, NES->PC-10) - Platform
+		pc_pacm - Pacman (PlayChoice-10) (2002, NES->PC-10) - Maze
+		pc_smb3_ps01 - Super Mario Bros. 3 (135 Hack, 2012-01-23)(PlayChoice-10) (2012, hack) - Platform
+	PGM, not working in MAME:
+		kov111 - Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 111, Japanese Board) (1999, IGS) - Fighter
+		kov115 - Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 115) (1999, IGS) - Fighter
+		kov - Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 117, Hong Kong) (1999, IGS) - Fighter
+		kovplus - Knights of Valour Plus / Sanguo Zhan Ji Zhengzong Plus / Sangoku Senki Masamune Plus (ver. 119, set 1) (1999, IGS) - Fighter
+		kovplusa - Knights of Valour Plus / Sanguo Zhan Ji Zhengzong Plus / Sangoku Senki Masamune Plus (ver. 119, set 2) (1999, IGS) - Fighter
+		kovytzy - Knights of Valour Super Heroes / Sanguo Zhan Ji Fengyun Zaiqi / Sangoku Senki Super Heroes (SANGO EX+) (ver. 201 'Yitong Zhongyuan', China) (1999, IGS) - Fighter
+		kovshp - Knights of Valour Super Heroes Plus / Sanguo Zhan Ji Luanshi Xiaoxiong (ver. 101) (2004, IGS) - Fighter
+		oldsplus - Oriental Legend 2 (Korea) / Xiyou Shi E Zhuan Qunmoluanwu (World, China, Japan, Hong Kong, Taiwan) (ver. 205) [Oriental Ex] (2004, IGS) - Fighter
+		olds100 - Oriental Legend Special / Xiyou Shi E Zhuan Super (ver. 100, set 1) (1998, IGS) - Fighter
+		olds - Oriental Legend Super / Xiyou Shi E Zhuan Super (ver. 101, Korean Board) (1998, IGS) - Fighter
+		puzlstara - Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/20/99 build) (1999, IGS (Metro license)) - Puzzle
+		puzlstar - Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/30/99 build) (1999, IGS (Metro license)) - Puzzle
+	Sammy Atomiswave, not working in MAME:
+		anmlbskta - Animal Basket / Hustle Tamaire Kyousou (19 Jan 2005) (2005, MOSS / Sammy) - Sports
+		anmlbskt - Animal Basket / Hustle Tamaire Kyousou (24 Jan 2005) (2005, MOSS / Sammy) - Sports
+		blokpong - Block Pong-Pong (2004, MOSS / Sammy) - Ball & Paddle
+		demofist - Demolish Fist (2003, Polygon Magic / Dimps) - Fighter
+		dirtypig - Dirty Pigskin Football (2006, Sammy) - Sports
+		dolphin - Dolphin Blue (2003, Sammy) - Platform
+		xtrmhunt - Extreme Hunting (2004, Sammy) - Shooter
+		xtrmhnt2 - Extreme Hunting 2 (2006, Sega) - Shooter
+		ftspeed - Faster Than Speed (2004, Sammy) - Driving
+		fotns - Fist Of The North Star / Hokuto no Ken (2005, Arc System Works / Sega) - Fighter
+		ggisuka - Guilty Gear Isuka (2004, Arc System Works / Sammy) - Fighter
+		ggx15 - Guilty Gear X ver. 1.5 (2003, Arc System Works / Sammy) - Fighter
+		kov7sprt - Knights of Valour - The Seven Spirits (2003, IGS / Sammy) - Fighter
+		maxspeed - Maximum Speed (2003, SIMS / Sammy) - Driving
+		mslug6 - Metal Slug 6 (2006, Sega / SNK Playmore) - Platform
+		mirstad - Miracle Stadium (2004, MOSS / Sammy) - Sports
+		ngbc - NeoGeo Battle Coliseum (2005, Sammy / SNK Playmore) - Fighter
+		ngbcj - NeoGeo Battle Coliseum (Japan) (2005, Sammy / SNK Playmore) - Fighter
+		rangrmsn - Ranger Mission (2004, RIZ Inc./ Sammy) - Shooter
+		samsptk - Samurai Spirits Tenkaichi Kenkakuden (2005, Sammy / SNK Playmore) - Fighter
+		basschalo - Sega Bass Fishing Challenge (2009, Sega) - Sports
+		basschal - Sega Bass Fishing Challenge Version A (2009, Sega) - Sports
+		claychal - Sega Clay Challenge (2008, Sega) - Shooter
+		sprtshot - Sports Shooting USA (2003, Sammy USA) - Shooter
+		sushibar - Sushi Bar / Toretore! Sushi (2003, Sammy) - Puzzle
+		kofnw - The King of Fighters Neowave (2004, Sammy / SNK Playmore) - Fighter
+		kofnwj - The King of Fighters Neowave (Japan) (2004, Sammy / SNK Playmore) - Fighter
+		kofxi - The King of Fighters XI (2005, Sammy / SNK Playmore) - Fighter
+		rumblef - The Rumble Fish (2004, Sammy / Dimps) - Fighter
+		rumblefp - The Rumble Fish (prototype) (2004, Sammy / Dimps) - Fighter
+		rumblef2 - The Rumble Fish 2 (2005, Sammy / Dimps) - Fighter
+		rumblf2p - The Rumble Fish 2 (prototype) (2005, Sammy / Dimps) - Fighter
+		waidrive - WaiWai Drive (2005, MOSS / Sammy) - Driving
+	Sega Mega Play, not working in MAME:
+		mp_bio - Bio-hazard Battle (Mega Play) (1993, Sega) - Shooter
+		mp_shnb3 - Shinobi III (Mega Play) (1993, Sega) - Platform
+	Sega Model 1, not working in MAME:
+		netmerc - Sega NetMerc (1993, Sega) - Shooter
+		vf - Virtua Fighter (1993, Sega) - Fighter
+	Sega Model 2, not working in MAME:
+		airwlkrs - Air Walkers (1997, Data East Corporation) - Sports
+		bel - Behind Enemy Lines (1997, Sega / EPL Productions) - Shooter
+		von - Cyber Troopers Virtual-On - Twin (Export) (1995, Sega) - Shooter
+		vonj - Cyber Troopers Virtual-On - Twin (Japan, Revision B) (1995, Sega) - Shooter
+		vonu - Cyber Troopers Virtual-On - Twin (USA, Revision B) (1995, Sega) - Shooter
+		daytonagtx - Daytona USA (GTX 2004 Edition) (2003, hack (Kyle Hodgetts)) - Driving
+		daytonam - Daytona USA (To The MAXX) (2001, hack (Kyle Hodgetts)) - Driving
+		daytonat - Daytona USA (Turbo hack, set 1) (1994?, hack (Kyle Hodgetts)) - Driving
+		daytonata - Daytona USA (Turbo hack, set 2) (1994?, hack (Kyle Hodgetts)) - Driving
+		desert - Desert Tank (1994, Sega / Martin Marietta) - Shooter
+		dynabb - Dynamite Baseball (1996, Sega) - Sports
+		dynabb97 - Dynamite Baseball 97 (Revision A) (1997, Sega) - Sports
+		dynamcop - Dynamite Cop (Export, Model 2A) (1998, Sega) - Fighter
+		dynamcopb - Dynamite Cop (Export, Model 2B) (1998, Sega) - Fighter
+		dynamcopc - Dynamite Cop (USA, Model 2C) (1998, Sega) - Fighter
+		dyndeka2 - Dynamite Deka 2 (Japan, Model 2A) (1998, Sega) - Fighter
+		dyndeka2b - Dynamite Deka 2 (Japan, Model 2B) (1998, Sega) - Fighter
+		fvipersa - Fighting Vipers (Revision A) (1995, Sega) - Fighter
+		fvipersb - Fighting Vipers (Revision B) (1995, Sega) - Fighter
+		fvipers - Fighting Vipers (Revision D) (1995, Sega) - Fighter
+		hpyagu98 - Hanguk Pro Yagu 98 (1998, Deniam) - Sports
+		indy500d - INDY 500 Deluxe (Revision A) (1995, Sega) - Driving
+		indy500to - INDY 500 Twin (Revision A) (1995, Sega) - Driving
+		indy500 - INDY 500 Twin (Revision A, Newer) (1995, Sega) - Driving
+		manxttdx - Manx TT Superbike - DX (1995, Sega) - Driving
+		manxttc - Manx TT Superbike - DX/Twin (Revision C) (1995, Sega) - Driving
+		manxtt - Manx TT Superbike - DX/Twin (Revision D) (1995, Sega) - Driving
+		motoraiddx - Motor Raid - Twin/DX (1997, Sega) - Driving
+		overrevba - Over Rev (Model 2B, Revision A) (1997, Jaleco) - Driving
+		overrevb - Over Rev (Model 2B, Revision B) (1997, Jaleco) - Driving
+		overrev - Over Rev (Model 2C, Revision A) (1997, Jaleco) - Driving
+		srallycdxa - Sega Rally Championship - DX (1995, Sega) - Driving
+		srallycdx - Sega Rally Championship - DX (Revision A) (1995, Sega) - Driving
+		srallycc - Sega Rally Championship - Twin/DX (Revision A) (1995, Sega) - Driving
+		srallycb - Sega Rally Championship - Twin/DX (Revision B) (1995, Sega) - Driving
+		srallyc - Sega Rally Championship - Twin/DX (Revision C) (1995, Sega) - Driving
+		skisuprg - Sega Ski Super G (1996, Sega) - Sports
+		stcco - Sega Touring Car Championship (1996, Sega) - Driving
+		stcc - Sega Touring Car Championship (newer) (1996, Sega) - Driving
+		stcca - Sega Touring Car Championship (Revision A) (1996, Sega) - Driving
+		stccb - Sega Touring Car Championship (Revision B) (1996, Sega) - Driving
+		segawski - Sega Water Ski (Japan, Revision A) (1997, Sega) - Sports
+		skytargt - Sky Target (1995, Sega) - Shooter
+		schamp - Sonic Championship (USA) (1996, Sega) - Fighter
+		sfight - Sonic the Fighters (Japan) (1996, Sega) - Fighter
+		sgt24h - Super GT 24h (1996, Jaleco) - Driving
+		hotdo - The House of the Dead (1997, Sega) - Shooter
+		hotd - The House of the Dead (Revision A) (1997, Sega) - Shooter
+		topskatr - Top Skater (Export, Revision A) (1997, Sega) - Sports
+		topskatrj - Top Skater (Japan) (1997, Sega) - Sports
+		topskatruo - Top Skater (USA) (1997, Sega) - Sports
+		topskatru - Top Skater (USA, Revision A) (1997, Sega) - Sports
+		waverunr - Wave Runner (Revision A) (1996, Sega) - Driving
+	Sega NAOMI, not working in MAME:
+		18wheelro - 18 Wheeler: American Pro Trucker (deluxe) (2000, Sega) - Driving
+		18wheelr - 18 Wheeler: American Pro Trucker (deluxe, Rev A) (2000, Sega) - Driving
+		18wheelrt - 18 Wheeler: American Pro Trucker (deluxe, Rev T) (2000, Sega) - Driving
+		18wheels - 18 Wheeler: American Pro Trucker (standard) (2000, Sega) - Driving
+		18wheelu - 18 Wheeler: American Pro Trucker (upright) (2000, Sega) - Driving
+		alpilotj - Airline Pilots (Japan, Rev A) (1999, Sega) - Driving
+		ausfache - Akatsuki Blitzkampf Ausf. Achse (Japan) (2008, Subtle Style) - Fighter
+		alienfnta - Alien Front (Rev A) (2001, Sega) - Shooter
+		alienfnt - Alien Front (Rev T) (2001, Sega) - Shooter
+		asndynmt - Asian Dynamite / Dynamite Deka EX (2007, Sega) - Fighter
+		asndynmto - Asian Dynamite / Dynamite Deka EX (older) (2007, Sega) - Fighter
+		azumanga - Azumanga Daioh Puzzle Bobble (GDL-0018) (2002, MOSS (Taito license)) - Puzzle
+		bdrdown - Border Down (Rev A) (GDL-0023A) (2003, G.Rev) - Shooter
+		cspike - Cannon Spike / Gun Spike (2000, Psikyo / Capcom) - Shooter
+		cvs2 - Capcom Vs. SNK 2: Mark Of The Millennium 2001 (USA) (GDL-0008) (2001, Capcom / SNK) - Fighter
+		cvs2mf - Capcom Vs. SNK 2: Millionaire Fighting 2001 (Japan, Rev A) (GDL-0007A) (2001, Capcom / SNK) - Fighter
+		capsnkb - Capcom Vs. SNK: Millennium Fight 2000 (2000, Capcom / SNK) - Fighter
+		capsnka - Capcom Vs. SNK: Millennium Fight 2000 (Rev A) (2000, Capcom / SNK) - Fighter
+		capsnk - Capcom Vs. SNK: Millennium Fight 2000 (Rev C) (2000, Capcom / SNK) - Fighter
+		cvsgd - Capcom Vs. SNK: Millennium Fight 2000 Pro (Japan) (GDL-0004) (2001, Capcom / SNK) - Fighter
+		cfield - Chaos Field (Japan) (GDL-0025) (2004, Able) - Shooter
+		cleoftp - Cleopatra Fortune Plus (GDL-0012) (2002, Altron / Taito) - Puzzle
+		confmiss - Confidential Mission (GDS-0001) (2000, Sega) - Shooter
+		csmasho - Cosmic Smash (2000, Sega) - Sports
+		csmash - Cosmic Smash (Rev A) (2000, Sega) - Sports
+		crzytaxi - Crazy Taxi (1999, Sega) - Driving
+		vonot - Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.66 2000 Edition (2000, Sega) - Shooter
+		doa2 - Dead or Alive 2 (1999, Tecmo) - Fighter
+		doa2a - Dead or Alive 2 (Rev A) (1999, Tecmo) - Fighter
+		doa2m - Dead or Alive 2 Millennium (2000, Tecmo) - Fighter
+		deathcoxo - Death Crimson OX (Japan) (2000, Ecole Software) - Shooter
+		deathcoxj - Death Crimson OX (Japan, Rev A) (2000, Ecole Software) - Shooter
+		deathcox - Death Crimson OX (USA) (2000, Ecole Software) - Shooter
+		derbyoc - Derby Owners Club (Japan, Rev B) (1999, Sega) - Sports
+		derbyo2k - Derby Owners Club 2000 Ver.2 (Japan, Rev A) (2000, Sega) - Sports
+		derbyoc2 - Derby Owners Club II Ver.2.1 (Japan, Rev B) (2001, Sega) - Sports
+		drbyocwa - Derby Owners Club World Edition (Rev A) (2001, Sega) - Sports
+		drbyocwb - Derby Owners Club World Edition (Rev B) (2001, Sega) - Sports
+		drbyocwc - Derby Owners Club World Edition (Rev C) (2001, Sega) - Sports
+		drbyocwt - Derby Owners Club World Edition (Rev T) (2001, Sega) - Sports
+		derbyocw - Derby Owners Club World Edition EX (Rev D) (2005, Sega) - Sports
+		starseek - Doki Doki Idol Star Seeker (GDL-0005) (2001, G.Rev) - Puzzle
+		dybb99 - Dynamite Baseball '99 (Japan, Rev B) (1999, Sega) - Sports
+		dybbnao - Dynamite Baseball NAOMI (Japan) (1998, Sega) - Sports
+		gram2000 - Giant Gram 2000 (2000, Sega) - Sports
+		ggram2 - Giant Gram: All Japan Pro Wrestling 2 (Japan) (1999, Sega) - Sports
+		gwing2 - Giga Wing 2 (2000, Takumi / Capcom) - Shooter
+		ggx - Guilty Gear X (2000, Arc System Works) - Fighter
+		ggxxrlo - Guilty Gear XX #Reload (Japan) (GDL-0019) (2003, Arc System Works) - Fighter
+		ggxxrl - Guilty Gear XX #Reload (Japan, Rev A) (GDL-0019A) (2003, Arc System Works) - Fighter
+		ggxx - Guilty Gear XX (GDL-0011) (2002, Arc System Works) - Fighter
+		ggxxac - Guilty Gear XX Accent Core (Japan) (GDL-0041) (2006, Arc System Works) - Fighter
+		ggxxsla - Guilty Gear XX Slash (Japan, Rev A) (GDL-0033A) (2005, Arc System Works) - Fighter
+		hmgeo - Heavy Metal: Geomatrix (Rev B) (2001, Capcom) - Fighter
+		ikaruga - Ikaruga (GDL-0010) (2001, Treasure) - Shooter
+		illvelo - Illvelo (Illmatic Envelope) (Japan) (2008, Milestone) - Shooter
+		jambo - Jambo! Safari (Rev A) (1999, Sega) - Driving
+		jingystm - Jingi Storm - The Arcade (Japan) (GDL-0037) (2006, Atrativa Japan) - Fighter
+		karous - Karous (Japan) (GDL-0040) (2006, Milestone) - Shooter
+		kick4csh - Kick '4' Cash (Export) (2004, Sega) - Sports
+		kurucham - Kurukuru Chameleon (Japan) (GDL-0034) (2006, Able) - Puzzle
+		lupinshoo - Lupin The Third - The Shooting (GDS-0018) (2001, Sega / Eighting) - Shooter
+		lupinsho - Lupin The Third - The Shooting (Rev A) (GDS-0018A) (2001, Sega / Eighting) - Shooter
+		luptype - Lupin The Third - The Typing (Rev A) (GDS-0021A) (2002, Sega) - Shooter
+		mamonoro - Mamoru-kun wa Norowarete Shimatta! (Japan) (2008, G.Rev) - Shooter
+		manicpnc - Manic Panic Ghosts! (USA, Export) (2007, Sega) - Shooter
+		mvsc2 - Marvel Vs. Capcom 2: New Age of Heroes (Export, Korea, Rev A) (2000, Capcom / Marvel) - Fighter
+		mvsc2u - Marvel Vs. Capcom 2: New Age of Heroes (USA, Rev A) (2000, Capcom / Marvel) - Fighter
+		meltyblo - Melty Blood Act Cadenza (Japan) (GDL-0028) (2005, Ecole Software) - Fighter
+		meltybld - Melty Blood Act Cadenza Ver. A (Japan) (GDL-0028C) (2005, Ecole Software) - Fighter
+		meltybo - Melty Blood Act Cadenza Version B (Japan) (GDL-0039) (2006, Ecole Software) - Fighter
+		meltyb - Melty Blood Act Cadenza Version B2 (Japan) (GDL-0039A) (2006, Ecole Software) - Fighter
+		mbaao - Melty Blood Actress Again (Japan) (2008, Type-Moon / Ecole) - Fighter
+		mbaa - Melty Blood Actress Again Version A (Japan, Rev A) (2008, Type-Moon / Ecole) - Fighter
+		gundmct - Mobile Suit Gundam: Federation Vs. Zeon (2001, Banpresto / Capcom) - Shooter
+		gundmgd - Mobile Suit Gundam: Federation Vs. Zeon (GDL-0001) (2001, Capcom / Banpresto) - Shooter
+		gundmxgd - Mobile Suit Gundam: Federation Vs. Zeon DX (USA, Japan) (GDL-0006) (2001, Capcom) - Shooter
+		monkeyba - Monkey Ball (GDS-0008) (2001, Sega) - Puzzle
+		chocomk - Musapey's Choco Marker (Rev A) (GDL-0014A) (2002, Ecole Software) - Puzzle
+		mushikep - Mushiking The King Of Beetle (MUSHIUSA '04 1ST, Prototype) (2004, Sega) - Fighter
+		mushi2k3 - Mushiking The King Of Beetles 2003 Second (Japan) (2003, Sega) - Fighter
+		mushi2k4 - Mushiking The King Of Beetles 2004 Second (Japan) (2004, Sega) - Fighter
+		mushi2k5 - Mushiking The King Of Beetles 2005 First (Japan) (2005, Sega) - Fighter
+		mushi2k61 - Mushiking The King Of Beetles 2006 First (Japan) (2006, Sega) - Fighter
+		ninjaslta - Ninja Assault (Asia, NJA4 Ver.A) (2000, Namco) - Shooter
+		ninjasltj - Ninja Assault (Japan, NJA1 Ver.A) (2000, Namco) - Shooter
+		ninjasltu - Ninja Assault (US, NJA3 Ver.A) (2000, Namco) - Shooter
+		ninjaslt - Ninja Assault (World, NJA2 Ver.A) (2000, Namco) - Shooter
+		takoron - Noukone Puzzle Takoron (Japan) (GDL-0042) (2006, Compile Heart) - Puzzle
+		otrigger - OutTrigger (1999, Sega) - Shooter
+		pokasuka - Pokasuka Ghost! (Japan) (2007, Sega) - Shooter
+		pstone - Power Stone (1999, Capcom) - Fighter
+		pstone2 - Power Stone 2 (2000, Capcom) - Fighter
+		pjustica - Project Justice / Moero! Justice Gakuen (Rev A) (2000, Capcom) - Fighter
+		pjustic - Project Justice / Moero! Justice Gakuen (Rev B) (2000, Capcom) - Fighter
+		psyvar2 - Psyvariar 2 - The Will To Fabricate (Japan) (GDL-0024) (2003, Success) - Shooter
+		puyofev - Puyo Pop Fever (World) (GDS-0034) (2003, Sega) - Puzzle
+		puyofevj - Puyo Puyo Fever (Japan) (GDS-0031) (2003, Sega) - Puzzle
+		puyofevp - Puyo Puyo Fever (prototype ver 0.01) (2003, Sega) - Puzzle
+		radirgyo - Radirgy (Japan) (GDL-0032) (2005, Milestone) - Shooter
+		radirgy - Radirgy (Japan, Rev A) (GDL-0032A) (2005, Milestone) - Shooter
+		radirgyn - Radirgy Noa (Japan) (2009, Milestone / Lucky) - Shooter
+		ringouto - Ring Out 4x4 (1999, Sega) - Driving
+		ringout - Ring Out 4x4 (Rev A) (1999, Sega) - Driving
+		sstrkfgt - Sega Strike Fighter (Rev A) (2000, Sega) - Shooter
+		sstrkfgta - Sega Strike Fighter (Rev A, no training mode) (2000, Sega) - Shooter
+		sgtetris - Sega Tetris (1999, Sega) - Puzzle
+		senkoo - Senko no Ronde (Japan) (GDL-0030) (2005, G.Rev) - Shooter
+		senko - Senko no Ronde (Japan, Rev A) (GDL-0030A) (2005, G.Rev) - Shooter
+		senkosp - Senko no Ronde Special (Export, Japan) (GDL-0038) (2006, G.Rev) - Shooter
+		shikgam2 - Shikigami no Shiro II / The Castle of Shikigami II (GDL-0021) (2003, Alfa System) - Shooter
+		toukon4 - Shin Nihon Pro Wrestling Toukon Retsuden 4 Arcade Edition (Japan, TRF1 Ver.A) (2000, Namco) - Sports
+		sl2007 - Shooting Love 2007 (Japan) (2007, Triangle Service) - Shooter
+		shootopl - Shootout Pool (2002, Sega) - Sports
+		shootplm - Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (2004, Sega) - Sports
+		shootplmp - Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype) (2004, Sega) - Sports
+		shootpl - Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A) (2003, Sega) - Sports
+		slasho - Slashout (2000, Sega) - Fighter
+		slashout - Slashout (GDS-0004) (2000, Sega) - Fighter
+		spawn - Spawn: In the Demon's Hand (Rev B) (1999, Capcom) - Shooter
+		spkrbtl - Spikers Battle (GDS-0005) (2001, Sega) - Fighter
+		sprtjam - Sports Jam (GDS-0003) (2000, Sega) - Sports
+		sfz3ugd - Street Fighter Zero 3 Upper (Japan) (GDL-0002) (2001, Capcom) - Fighter
+		tetkiwam - Tetris Kiwamemichi (Japan) (GDL-0020) (2004, Success) - Puzzle
+		hotd2o - The House of the Dead 2 (1998, Sega) - Shooter
+		hotd2e - The House of the Dead 2 (Export) (1998, Sega) - Shooter
+		hotd2 - The House of the Dead 2 (USA) (1998, Sega) - Shooter
+		mok - The Maze of the Kings (GDS-0022) (2002, Sega) - Shooter
+		totdo - The Typing of the Dead (2000, Sega) - Shooter
+		totd - The Typing of the Dead (Rev A) (2000, Sega) - Shooter
+		tokyobus - Tokyo Bus Guide (Japan, Rev A) (1999, Fortyfive) - Driving
+		zunou - Touch De Zunou (Japan, Rev A) (2006, Sega) - Puzzle
+		toyfight - Toy Fighter (1999, Sega / Anchor Inc.) - Fighter
+		trghearto - Trigger Heart Exelica (Japan) (GDL-0036) (2006, Warashi) - Shooter
+		trgheart - Trigger Heart Exelica Ver.A (Japan) (GDL-0036A) (2006, Warashi) - Shooter
+		trizeal - Trizeal (Japan) (GDL-0026) (2004, Triangle Service) - Shooter
+		undefeat - Under Defeat (Japan) (GDL-0035) (2005, G.Rev) - Shooter
+		vathlete - Virtua Athletics / Virtua Athlete (GDS-0019) (2001, Sega) - Sports
+		vathletep - Virtua Athletics / Virtua Athlete (prototype) (2001, Sega) - Sports
+		dygolfp - Virtua Golf / Dynamic Golf (prototype) (2001, Sega) - Sports
+		dygolf - Virtua Golf / Dynamic Golf (Rev A) (GDS-0009A) (2001, Sega) - Sports
+		virnbapa - Virtua NBA (prototype, 15.11) (1999, Sega) - Sports
+		virnba - Virtua NBA (USA) (2000, Sega) - Sports
+		vs2_2ko - Virtua Striker 2 Ver. 2000 (1999, Sega) - Sports
+		vs2_2k - Virtua Striker 2 Ver. 2000 (Rev C) (1999, Sega) - Sports
+		vtennis - Virtua Tennis / Power Smash (1999, Sega) - Sports
+		vtennisg - Virtua Tennis / Power Smash (GDS-0011) (2001, Sega) - Sports
+		vtenis2c - Virtua Tennis 2 / Power Smash 2 (Rev A) (2001, Sega) - Sports
+		vtennis2 - Virtua Tennis 2 / Power Smash 2 (Rev A) (GDS-0015A) (2001, Sega) - Sports
+		wrungp - Wave Runner GP (2001, CRI / Sega) - Driving
+		wrungpo - Wave Runner GP (USA, Rev A) (2001, CRI / Sega) - Driving
+		wldkicksj - World Kicks (Japan, WK1 Ver.A) (2000, Namco) - Sports
+		wldkicksu - World Kicks (US, WK3 Ver.A) (2000, Namco) - Sports
+		wldkicks - World Kicks (World, WK2 Ver.A) (2000, Namco) - Sports
+		smlg99 - World Series 99 / Super Major League 99 (1999, Sega) - Sports
+		wsbbgd - World Series Baseball / Super Major League (GDS-0010) (2001, Sega) - Sports
+		wwfroyal - WWF Royal Rumble (2000, Sega) - Sports
+		zerogu2 - Zero Gunner 2 (2001, Psikyo) - Shooter
+		zombrvno - Zombie Revenge (1999, Sega) - Fighter
+		zombrvne - Zombie Revenge (Export) (1999, Sega) - Fighter
+		zombrvn - Zombie Revenge (Rev A) (1999, Sega) - Fighter
+	Sega ST-V, not in MAME:
+		cotton2e - Cotton 2 (English translation) (1997, bootleg) - Shooter
+		cottonbme - Cotton Boomerang (English translation) (1998, bootleg) - Shooter
+		puyosune - Puyo Puyo Sun (English translation) (1996, bootleg) - Puzzle
+	Sega ST-V, not working in MAME:
+		wasafari - Wanpaku Safari (J 981109 V1.000) (1998, Sega) - Driving
+	Sega System 16, not working in MAME:
+		eswatbl - Cyber Police ESWAT (bootleg, set 1) (1989, bootleg) - Platform
+		dduxbl - Dynamite Dux (Datsu bootleg) (1989, bootleg (Datsu)) - Fighter
+		passshtb - Passing Shot (2 Players) (bootleg) (1988, bootleg) - Sports
+		tturfbl - Tough Turf (Datsu bootleg) (1989, bootleg (Datsu)) - Fighter
+		wb3bbl - Wonder Boy III - Monster Lair (bootleg) (1988, bootleg) - Platform
+	Sega System 16A, not working in MAME:
+		dumpmtmt - Dump Matsumoto (Japan, 8751 317-0011a) (1986, Sega) - Sports
+	Sega System 18, not in MAME:
+		aquario - Clockwork Aquario (prototype) (2021, Sega / Westone) - Platform
+	Sega System C / C-2, not in MAME:
+		puyopuy2e - Puyo Puyo 2 (English translation) (1994, bootleg) - Puzzle
+	Sony ZN-1 / ZN-2, not working in MAME:
+		beastrzrb - Beastorizer (USA bootleg) (1997, bootleg) - Fighter
+	Taito L System, not in MAME:
+		sokoban - Sokoban LE (2015, cmonkey) - Maze
+		speccies - Speccies 2 (2015, Sokurah) - Puzzle
+		sqij - SQIJ! (2018, Sokurah) - Maze
+	Toaplan 2, not in MAME:
+		bgaregga01 - Battle Garegga (Zakk version, set 1) (2008, Zack) - Shooter
+		kgpe - Kingdom Grand Prix (1994, Neil Corlett) - Shooter
+	Williams 6809 hardware, not working in MAME:
+		conquest - Conquest (prototype) (1982, Williams / Vid Kidz) - Shooter
+		mayday - Mayday (set 1) (1980, Hoei) - Shooter
+		maydaya - Mayday (set 2) (1980, Hoei) - Shooter
+		maydayb - Mayday (set 3) (1980, Hoei) - Shooter
+		mysticm - Mystic Marathon (1983, Williams) - Sports
 
 AdvanceMENU Version 6.0 (WIP)
 	) Added advbare standalone XML filter utility and optimized XML parsing in emuxml.cc
