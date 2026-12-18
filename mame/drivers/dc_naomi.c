@@ -1146,25 +1146,31 @@
 
 /*
  * Differences from MAME:
- * Only the NAOMI 1 cartridge games, without the GD-ROM, NAOMI 2 and System
- * SP systems. The Dreamcast system bus, AICA and PowerVR2 are shared with
- * the Atomiswave driver. The MIE and its JVS I/O boards are a high level
- * emulation derived from Flycast, without the MIE Z80 and its firmware,
- * reading the input ports of the MAME I/O boards. As in Flycast, the
- * system settings of the MIE EEPROM are configured from the cartridge
- * header, some games have a calibrated MIE EEPROM, a printer is on the G2
- * bus, the Touch de Uno games have a single I/O board, WWF Royal Rumble
- * has two I/O boards, the Shootout Pool games and Kick '4' Cash have the
- * encoder I/O board, and the Namco games have the Namco I/O boards of
- * Flycast. The SH-4 serial port connects the touchscreen of Manic Panic
- * Ghosts and Touch de Zunou and the hopper boards of the medal games, the
- * MIE RS422 port the card reader of Derby Owners Club. The default BIOS is
- * of the first region of the cartridge, in the order Japan, USA, Export,
- * Korea. The gun sense, drive, motor and multiboard link are not emulated.
- * The cartridge type, its key and the I/O boards are set by the init of
- * each game instead of the ROM parameters and the machine configurations.
- * The games that boot and play in the AdvanceMAME tests are marked as
- * working.
+ * Only the NAOMI 1 cartridge and GD-ROM games, without the NAOMI 2 and
+ * System SP systems. The Dreamcast system bus, AICA and PowerVR2 are
+ * shared with the Atomiswave driver. The DIMM board of the GD-ROM games is
+ * a high level emulation without its firmware and the ROMs of its devices,
+ * and the games default to the h revision of the BIOS of their first
+ * region, because epr-21576e does not start the DIMM board. The MIE
+ * and its JVS I/O boards are a high level emulation derived from Flycast,
+ * without the MIE Z80 and its firmware, reading the input ports of the
+ * MAME I/O boards. As in Flycast, the system settings of the MIE EEPROM
+ * are configured from the cartridge header, some games have a calibrated
+ * MIE EEPROM, a printer is on the G2 bus, the Touch de Uno games have a
+ * single I/O board, WWF Royal Rumble has two I/O boards, the Shootout Pool
+ * games and Kick '4' Cash have the encoder I/O board, and the Namco games
+ * have the Namco I/O boards of Flycast. The SH-4 serial port connects the
+ * touchscreen of Manic Panic Ghosts and Touch de Zunou and the hopper
+ * boards of the medal games, the MIE RS422 port the card reader of Derby
+ * Owners Club. The default BIOS is of the first region of the cartridge,
+ * in the order Japan, USA, Export, Korea. The GD-ROM games without a MIE
+ * EEPROM dump of Flycast use the default MIE EEPROM of MAME. The gun
+ * sense, drive, motor and multiboard link are not emulated. The cartridge
+ * type, its key and the I/O boards are set by the init of each game
+ * instead of the ROM parameters and the machine configurations. The SH-4
+ * JIT ignores the instruction cache invalidations of Shikigami no Shiro II,
+ * which invalidates at each thread switch without new code. The games
+ * that boot and play in the AdvanceMAME tests are marked as working.
  */
 
 #include "driver.h"
@@ -1177,6 +1183,7 @@
 #include "machine/naomibd.h"
 #include "machine/naomieep.h"
 #include "machine/naomig1.h"
+#include "machine/naomigd.h"
 #include "machine/naomiser.h"
 #include "machine/x76f100.h"
 #include "vidhrdw/powervr2.h"
@@ -1195,6 +1202,7 @@ struct naomi_io {
 };
 
 static const struct naomi_io* naomi_io;
+static unsigned naomi_jit_flags; /* SH-4 JIT flags of the game, besides the native division */
 
 /**
  * No controller on the maple ports without a device
@@ -1679,6 +1687,15 @@ static int naomi_gun2_used;
 
 static MACHINE_START(naomi)
 {
+	const UINT8* mie_eeprom = naomi_mie_eeprom(Machine->gamedrv->name);
+
+	if (naomi_cart.type == NAOMI_BOARD_GDROM) {
+		/* the DIMM serial ID is in the data of the X76F100, after the response to reset and the passwords */
+		naomi_gdrom_init(memory_region(REGION_USER5), memory_region(REGION_USER4) + 4 + 8 + 8 + 0x20);
+		/* the default MIE EEPROM of MAME */
+		if (!mie_eeprom)
+			mie_eeprom = memory_region(REGION_USER8);
+	}
 	naomi_board_init(&naomi_cart, memory_region(REGION_USER2), memory_region_length(REGION_USER2), memory_region(REGION_USER5));
 	x76f100_init(memory_region(REGION_USER4));
 	EEPROM_init(&eeprom_interface_93C46);
@@ -1689,9 +1706,9 @@ static MACHINE_START(naomi)
 	naomi_gun = 0;
 	naomi_gun2_used = 0;
 	mie_init(naomi_io->boards, naomi_io->count);
-	mie_set_eeprom(naomi_mie_eeprom(Machine->gamedrv->name));
+	mie_set_eeprom(mie_eeprom);
 	sh4_set_fastram(0, 0x0c000000, 0x0dffffff, 0x02000000, dc_mainram);
-	sh4_set_jit_flags(0, SH4_JIT_NATIVE_DIVISION);
+	sh4_set_jit_flags(0, SH4_JIT_NATIVE_DIVISION | naomi_jit_flags);
 	dc_start(0x01ffffff, PVR_RENDER_VQ_TEXTURE_CACHE | PVR_RENDER_DIRECT_SCANOUT | PVR_RENDER_FAST_2D | PVR_RENDER_VRAM_16MB);
 	naomi_serial_init(naomi_io->serial);
 	maple_start(naomi_maple_input, dc_maple_irq);
@@ -2838,6 +2855,73 @@ static INPUT_PORTS_START(dygolf)
 	PORT_BIT(0xffff, 0x00, IPT_TRACKBALL_Y) PORT_REVERSE PORT_SENSITIVITY(25) PORT_KEYDELTA(50)
 INPUT_PORTS_END
 
+static INPUT_PORTS_START(monkeyba)
+	PORT_INCLUDE(naomi_mie)
+
+	PORT_START_TAG("TILT")
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_TILT)
+	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P1")
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x7fff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P2")
+	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A0")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_REVERSE
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A1")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_REVERSE
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+INPUT_PORTS_END
+
+static INPUT_PORTS_START(shaktamb)
+	PORT_INCLUDE(naomi_mie)
+
+	PORT_START_TAG("TILT")
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_TILT)
+	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P1")
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P1 Knock Switch")
+	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("P1 Down")
+	PORT_BIT(0x0400, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("P1 Up")
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P1 Shake L Switch")
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("P1 Shake R Switch")
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("P1 Screen-In")
+	PORT_BIT(0x607f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P2")
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START2)
+	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P2 Knock Switch") PORT_PLAYER(2)
+	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("P2 Down") PORT_PLAYER(2)
+	PORT_BIT(0x0400, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("P2 Up") PORT_PLAYER(2)
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P2 Shake L Switch") PORT_PLAYER(2)
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("P2 Shake R Switch") PORT_PLAYER(2)
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("P2 Screen-In") PORT_PLAYER(2)
+	PORT_BIT(0x607f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A0")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_REVERSE
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A1")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_REVERSE
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A3")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_REVERSE PORT_PLAYER(2)
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A4")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_REVERSE PORT_PLAYER(2)
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+INPUT_PORTS_END
+
 static INPUT_PORTS_START(naomi_mp)
 	PORT_INCLUDE(naomi_mie)
 
@@ -3233,6 +3317,13 @@ ROM_END
 
 ROM_START(airlbios)
 	AIRLINE_BIOS
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x800000, REGION_USER2, ROMREGION_ERASE)
+ROM_END
+
+ROM_START(naomigd)
+	NAOMIGD_BIOS
 	NAOMI_DEFAULT_EEPROM
 
 	ROM_REGION(0x800000, REGION_USER2, ROMREGION_ERASE)
@@ -7225,6 +7316,1321 @@ ROM_START(mazanu)
 	/* 25869812    2002     317-0266-COM   Naomi */
 ROM_END
 
+ROM_START(confmiss)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0001", 0, SHA1(ccad52a642dc31ad37df90a1434e468d5386e82f))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0298-com.pic", 0x00, 0x4000, CRC(15971bf6) SHA1(815152ab05edb1789a26898cfd66b5a7c4a1f765))
+ROM_END
+
+ROM_START(shaktam)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0002b", 0, SHA1(c656497b44d5ca4743aa1a8d836af2bfa3484dd5))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC number is guess */
+	ROM_LOAD("317-0299-com.pic", 0x00, 0x4000, CRC(9e1a8971) SHA1(022a1781b5d7346b61defe921dbabf11331834d7))
+ROM_END
+
+ROM_START(sprtjam)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0003", 0, SHA1(79a0d8e1aa3e6f660ef4f302d9d54c1a6d2057e3))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0300-COM) */
+	/* (sticker 253-5508-0300) */
+	ROM_LOAD("317-0300-com.pic", 0x00, 0x4000, CRC(19a97214) SHA1(bcee1af2c16daabc7a0f723e1f9281a7c95600c6))
+ROM_END
+
+ROM_START(slashout)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0004", 0, SHA1(afcaa4f5efaf9ffad3a687d1d5bd9270bbf94281))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0302-COM) */
+	/* (sticker 253-5508-0302) */
+	ROM_LOAD("317-0302-com.pic", 0x00, 0x4000, CRC(fa290329) SHA1(76c7266a124b23eaa5747f870cd2cfe881dd23af))
+ROM_END
+
+ROM_START(spkrbtl)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0005", 0, SHA1(a3abd6df5cbe3ec4eadf54c8471caee31dd8c452))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0303-COM) */
+	/* (sticker 253-5508-0303) */
+	ROM_LOAD("317-0303-com.pic", 0x00, 0x4000, CRC(b42999dd) SHA1(f285bdf34904517e119bd170b4ed0624eefac7bd))
+ROM_END
+
+ROM_START(monkeyba)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0008", 0, SHA1(91d28f2e304d390f27f3b8a651d53ddd48d6169d))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0307-com.pic", 0x00, 0x4000, CRC(4046de19) SHA1(8adda9f223e926148b36744bbbaa89557544a229))
+ROM_END
+
+ROM_START(dygolf)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	/* 837-13938 JVS I/O */
+	ROM_REGION(0x10000, REGION_USER7, 0) /* io_board */
+	ROM_LOAD("epr-22084.ic3", 0x0000, 0x10000, CRC(18cf58bb) SHA1(1494f8215231929e41bbe2a133658d01882fbb0f))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0009a", 0, SHA1(ee94d7b7f0b84517a8e1662b477be0be7e04dd1c))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0308-COM) */
+	/* (sticker 253-5508-0308) */
+	ROM_LOAD("317-0308-com.pic", 0x00, 0x4000, CRC(5e1ef2c4) SHA1(57fa3efbb24f8b54e62fe0a2133d863cc7638f53))
+ROM_END
+
+ROM_START(wsbbgd)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0010", 0, SHA1(581a44fb2afab1f8a384ed58559fd6308e787864))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0309-COM) */
+	/* (sticker 253-5508-0309) */
+	ROM_LOAD("317-0309-com.pic", 0x00, 0x4000, CRC(62d760bf) SHA1(9cf247a63250ce1770ec18e76e1637b2e4e442d9))
+ROM_END
+
+ROM_START(vtennisg)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0011", 0, SHA1(5ae669832805139f973dc86ab7cab66aa8166ac0))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0312-COM) */
+	/* (sticker 253-5508-0312) */
+	ROM_LOAD("317-0312-com.pic", 0x00, 0x4000, CRC(7213684e) SHA1(0b1adb2f6b7576534096832752cf7606a52c166e))
+ROM_END
+
+ROM_START(shaktmsp)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0013", 0, SHA1(5a40ba644ffb7650e8f9774a9d583b30874e9dee))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* 317-0315-COM */
+	ROM_LOAD("317-0315-com.pic", 0x000000, 0x004000, CRC(c225b08b) SHA1(37ac664524a9e4e37cc9af1e509759295f659e0d))
+ROM_END
+
+ROM_START(vtennis2)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0015a", 0, SHA1(5db1ef70b6db63f8a15e1d64cdf0170e80209eb4))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0318-com.pic", 0x00, 0x4000, CRC(83de4047) SHA1(1808ac0d8353b92296de37f98b490a42a0e141cf))
+ROM_END
+
+ROM_START(shaktamb)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0016", 0, SHA1(c44f50ded8054d7d89b00c720120ccc6dd9686e0))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0321-com.pic", 0x000000, 0x004000, CRC(81519e71) SHA1(a30d25f81c77384ed26faa67c942802f2f3d7817))
+ROM_END
+
+ROM_START(keyboard)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("keyboard-default-eeprom.bin", 0, 0x80, CRC(9262fc90) SHA1(6080c029967932cace361d673bf04c805276a7de))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0017", 0, SHA1(89457044e9dbed792d4081b85f24d75d0f4d75a7))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0323-com.pic", 0x00, 0x4000, CRC(c8854ef2) SHA1(b43b956df142fe4167dcc2ec805921e25bba180f))
+ROM_END
+
+ROM_START(lupinshoo)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0018", 0, SHA1(3b7d5dd917b9a2cc9b7b51aad22f8e75383c3301))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0325-jpn.pic", 0x00, 0x4000, CRC(f71cb2fc) SHA1(281b3b3b03edf9a39e380976de528b7c9674de53))
+ROM_END
+
+ROM_START(lupinsho)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0018a", 0, SHA1(c4ed336d4be039bd6673fccd097579f3500d6eca))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0325-jpn.pic", 0x00, 0x4000, CRC(f71cb2fc) SHA1(281b3b3b03edf9a39e380976de528b7c9674de53))
+ROM_END
+
+ROM_START(vathlete)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0019", 0, SHA1(ab062cfc0e731ddb1c6bb3acf83650b20b3f7b4a))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0330-COM) */
+	/* (sticker 253-5508-0330) */
+	ROM_LOAD("317-0330-com.pic", 0x00, 0x4000, CRC(33ccf2d1) SHA1(669d459fcbb327d2fcf34777d7a731979477fb02))
+ROM_END
+
+ROM_START(luptype)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0021a", 0, SHA1(48eee537035359745c697cc511a2639da467af91))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-0332-JPN) */
+	/* (sticker 253-5508-0332J) */
+	ROM_LOAD("317-0332-jpn.pic", 0x00, 0x4000, CRC(43e78ecf) SHA1(bbe4b036e965fbba6ab79c88cba4ea8f0ea3f9fc))
+ROM_END
+
+ROM_START(mok)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0022", 0, SHA1(ddd6bf6a93f44f04199b278149ded19b26cdcab4))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	ROM_LOAD("317-0333-com.pic", 0x00, 0x4000, CRC(15fb7792) SHA1(03932ba9b1738d5ab75b2a465cc3254e75f59f63))
+ROM_END
+
+ROM_START(ngdup23a)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0023a", 0, SHA1(3a306c90ff2ecb9858578a96429097295cc3e284))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* uses the vf4 pic */
+	/* PIC16C622A (317-0314-COM) */
+	/* (sticker 253-5508-0314) */
+	ROM_LOAD("317-0314-com.pic", 0x00, 0x4000, CRC(fa0b6c70) SHA1(c29936cb18e1dd592563b1104281f031e3b12fc2))
+ROM_END
+
+ROM_START(ngdup23c)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0023c", 0, SHA1(a2885169cb5bedbf2352e9f34947e40a8ec93552))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* uses the vf4 evolution pic */
+	/* PIC16C622A (317-0338-JPN) */
+	/* (sticker 253-5508-0338J) */
+	ROM_LOAD("317-0338-jpn.pic", 0x00, 0x4000, CRC(b177ba7d) SHA1(f751ec43a8e944a01eeda58c01b7bc73e5df749d))
+ROM_END
+
+ROM_START(ngdup23e)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0023e", 0, SHA1(ec5d6dea6ca7b0e461f4d4571ece40cb755b9249))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* uses the vf4 final tuned pic */
+	/* PIC16C622A (317-0387-COM) */
+	/* (sticker 253-5508-0387) */
+	ROM_LOAD("317-0387-com.pic", 0x00, 0x4000, CRC(8728aeaa) SHA1(07983ab41d143f845c3150dfc9b7301968708e18))
+ROM_END
+
+ROM_START(dragntra)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0030a", 0, SHA1(fa7fb0ff09f1c7b0cfacca45495ac8c6a22cc061))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0363-COM) */
+	/* (sticker 253-5508-0363) */
+	ROM_LOAD("317-0363-com.pic", 0x00, 0x4000, CRC(ffecccf8) SHA1(b2087b742390cebdaab41ee36dd2b52be970757a))
+
+	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
+	/* PIC16C621A (317-0364-COM) */
+	/* (sticker 253-5508-0364) */
+	ROM_LOAD("317-0364-com.pic", 0x00, 0x4000, CRC(82975008) SHA1(6732842d4af630d6c6d96bb11ba98caed1cb6b24))
+ROM_END
+
+ROM_START(dragntr)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0030b", 0, SHA1(a49e1ae2090e5d1fd4e3e10fa3b7626c23fec677))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0363-COM) */
+	/* (sticker 253-5508-0363) */
+	ROM_LOAD("317-0363-com.pic", 0x00, 0x4000, CRC(ffecccf8) SHA1(b2087b742390cebdaab41ee36dd2b52be970757a))
+
+	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
+	/* PIC16C621A (317-0364-COM) */
+	/* (sticker 253-5508-0364) */
+	ROM_LOAD("317-0364-com.pic", 0x00, 0x4000, CRC(82975008) SHA1(6732842d4af630d6c6d96bb11ba98caed1cb6b24))
+ROM_END
+
+ROM_START(puyofevj)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("puyofev-default-eeprom.bin", 0, 0x80, CRC(42e5fd40) SHA1(e805bca22ae192e26965ba00534e6b87a3df238f))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0031", 0, SHA1(500146b9023522fd2798e3e72de4ebfa54e9bf32))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0375-COM) */
+	/* (sticker 253-5508-0375) */
+	ROM_LOAD("317-0375-com.pic", 0x00, 0x4000, CRC(52b56b52) SHA1(221590efbb09824621714cb163bda51a921d7d54))
+ROM_END
+
+ROM_START(puyofev)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("puyofev-default-eeprom.bin", 0, 0x80, CRC(42e5fd40) SHA1(e805bca22ae192e26965ba00534e6b87a3df238f))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0034", 0, SHA1(a051dc280c2d8f67a2d5ca1ecded4354edf0ef36))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0375-COM) */
+	/* (sticker 253-5508-0375) */
+	ROM_LOAD("317-0375-com.pic", 0x00, 0x4000, CRC(52b56b52) SHA1(221590efbb09824621714cb163bda51a921d7d54))
+ROM_END
+
+ROM_START(dragntr2)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0037a", 0, SHA1(ce65fe84cabaa1ac3f40bff9535a42c2055b5f1c))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0389-COM) */
+	ROM_LOAD("317-0389-com.pic", 0x00, 0x4000, CRC(35c511f9) SHA1(13073d6076d8b771f52a9cf461ed335471762574))
+
+	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
+	/* PIC16C621A (317-0390-COM) */
+	ROM_LOAD("317-0390-com.pic", 0x00, 0x4000, CRC(92183b60) SHA1(1345a35ee4a3a02acc060f69d4faec5b72b7894b))
+ROM_END
+
+ROM_START(dragntr3)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0041a", 0, SHA1(955f6b0509aefba43048adf5f5fd6fec5024da53))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16F628A */
+	ROM_LOAD("317-0426-jpn.pic", 0x00, 0x4000, CRC(8df4d33a) SHA1(0d27ec46a64af60b1e46ad4b3d34b6df5448f81a))
+
+	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
+	/* PIC16C621A (317-0390-COM) */
+	ROM_LOAD("317-0390-com.pic", 0x00, 0x4000, CRC(92183b60) SHA1(1345a35ee4a3a02acc060f69d4faec5b72b7894b))
+ROM_END
+
+ROM_START(ndcfboxa)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gds-0042a", 0, SHA1(a6f9d402c9f57fc8a5378090e6ff7d2d58810454))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0567-EXP) */
+	/* (sticker 253-5508-0567) */
+	ROM_LOAD("317-0567-exp.pic", 0x00, 0x4000, CRC(cd1d2b2d) SHA1(78203ee0339f76eb76da08d7de43e7e44e4b7d32))
+ROM_END
+
+ROM_START(gundmgd)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("gundmgd-default-eeprom.bin", 0, 0x80, CRC(dc80fa1e) SHA1(5a412576b9fd4899ab0c11f93257600a5eb8b994))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0001", 0, SHA1(0430b7c8e6cc82998ded511bc52a9fb2a10002cd))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5069-COM) */
+	/* (sticker 253-5509-5069) */
+	ROM_LOAD("317-5069-com.pic", 0x00, 0x4000, CRC(44d0b242) SHA1(cac31c2ed317e2b44ee93d762188aacea2398949))
+ROM_END
+
+ROM_START(sfz3ugd)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("sfz3ugd-default-eeprom.bin", 0, 0x80, CRC(699dd01b) SHA1(1a1e6fd1e47ed58a2afbf7f632fccf72a4708531))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0002", 0, SHA1(fceb1014a1c673c91a4529fff75aebfd734d5f4e))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5072-COM) */
+	/* (sticker 253-5509-5072) */
+	ROM_LOAD("317-5072-com.pic", 0x00, 0x4000, CRC(3238ba01) SHA1(07c28f17c19eaa652295bbf2d3a96aa27c3748ae))
+ROM_END
+
+ROM_START(cvsgd)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0004", 0, SHA1(3a9c7c4a97461a354addc645a1c275ae6a17daa7))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5076-JPN) */
+	/* (sticker 253-5509-5076J) */
+	ROM_LOAD("317-5076-jpn.pic", 0x00, 0x4000, CRC(7c125b10) SHA1(557675e33bb45e4969560bbfd61f48d1784a728d))
+ROM_END
+
+ROM_START(starseek)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0005", 0, SHA1(04bb039110950a5ec99f79a3a2e114fe3cbb86a6))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A-20 (317-5077-JPN) */
+	/* (sticker: 253-5509-5077J) */
+	ROM_LOAD("317-5077-jpn.pic", 0x00, 0x4000, CRC(19f8d4d0) SHA1(d256f26f757d7019cab7950d81992902cdb65e07))
+ROM_END
+
+ROM_START(gundmxgd)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("gundmxgd-default-eeprom.bin", 0, 0x80, CRC(dc0e8d45) SHA1(4088d25fdf7399552882b9656b66dff2345c376e))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0006", 0, SHA1(4f3e37363a8533995a4579137c7ea01252f8faca))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5079-COM) */
+	/* (sticker 253-5509-5079) */
+	ROM_LOAD("317-5079-com.pic", 0x00, 0x4000, CRC(8f9fb55d) SHA1(ca93814ae7a4e99762dd1c2a743e21402b143811))
+ROM_END
+
+ROM_START(cvs2mf)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0007a", 0, SHA1(2c7969edc7ce9af1101d4803b47b321dc05503e8))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5078-COM) */
+	/* (sticker 253-5509-5078) */
+	ROM_LOAD("317-5078-com.pic", 0x00, 0x4000, CRC(e7bb621d) SHA1(0882d0e12ca4fb81dda2268cd12724a10278c220))
+ROM_END
+
+ROM_START(cvs2)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0008", 0, SHA1(a45c7df4ca6692ff0d1a34f8269e17760fbd3a04))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5078-COM) */
+	/* (sticker 253-5509-5078) */
+	ROM_LOAD("317-5078-com.pic", 0x00, 0x4000, CRC(e7bb621d) SHA1(0882d0e12ca4fb81dda2268cd12724a10278c220))
+ROM_END
+
+ROM_START(ikaruga)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0010", 0, SHA1(58a592ba217847808940608548a1bfdf0ae9e713))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5081-JPN) */
+	/* (sticker 253-5509-5081J) */
+	ROM_LOAD("317-5081-jpn.pic", 0x00, 0x4000, CRC(72ca4579) SHA1(8a46e92fc4a32016438ea877807928b51b3f3861))
+ROM_END
+
+ROM_START(ggxx)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0011", 0, SHA1(642177a24a14a1b9afd0aab59a3e0074dfa6e5b8))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5082-COM) */
+	/* (sticker 253-5509-5082) */
+	ROM_LOAD("317-5082-com.pic", 0x00, 0x4000, CRC(1b41189b) SHA1(efa0bf233ea4f64a8ed1c7a72b37de40ed069f33))
+ROM_END
+
+ROM_START(cleoftp)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0012", 0, SHA1(406dfbab95070f4d4e1c4d5a933519dfee78702a))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5083-COM) */
+	/* (sticker 253-5509-5083) */
+	ROM_LOAD("317-5083-com.pic", 0x00, 0x4000, CRC(096a0fc2) SHA1(8498a0d489a8e075268c07e2c076673904b04be9))
+ROM_END
+
+ROM_START(moeru)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("moeru-default-eeprom.bin", 0, 0x80, CRC(50ca079f) SHA1(788a399017b94d9d1a981ea703af0d4a178dadb6))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0013", 0, SHA1(12108adc8292e145aeb6b68c8450f6a626bda5ee))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5084-JPN) */
+	/* (sticker 253-5509-5084J) */
+	ROM_LOAD("317-5084-jpn.pic", 0x00, 0x4000, CRC(db7dac1e) SHA1(b6f7afe9d9d2681005c1abcd4fde24867e65d1e4))
+ROM_END
+
+ROM_START(chocomk)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0014a", 0, SHA1(5b7d9c091e033cbd1bb27eea7c91d54086449496))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5085-JPN) */
+	/* (sticker 253-5509-5085J) */
+	ROM_LOAD("317-5085-jpn.pic", 0x00, 0x4000, CRC(677fd544) SHA1(cccd4931bfe3fbcfcde6722088961ddf29a45e89))
+ROM_END
+
+ROM_START(quizqgd)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("quizqgd-default-eeprom.bin", 0, 0x80, CRC(46c10aa3) SHA1(0a082243399a45c1c9d757f59ed660b3b7a9730d))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0017", 0, SHA1(2cdf36ca3a1bd25aa1f68240da3e318df375c652))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5090-JPN) */
+	/* (sticker 253-5509-5090J) */
+	ROM_LOAD("317-5090-jpn.pic", 0x00, 0x4000, CRC(141cced2) SHA1(c7fe2fc61be3585e95a2ce4c6d4373ea71e920de))
+ROM_END
+
+ROM_START(azumanga)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0018", 0, SHA1(749a56dd64ab697f17470d8ae797f7e20e9eb646))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASE)
+	/* PIC16C622A (317-5091-JPN) */
+	/* (sticker 253-5509-5091J) */
+	ROM_LOAD("317-5091-jpn.pic", 0x00, 0x4000, CRC(b71ede16) SHA1(0c27f335d4b81b0413301477813651c4cbba9981))
+ROM_END
+
+ROM_START(ggxxrlo)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0019", 0, SHA1(1915534f366934110e7cd6641bb817f47000150f))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5092-JPN) */
+	/* (sticker 253-5509-5092J) */
+	ROM_LOAD("317-5092-jpn.pic", 0x00, 0x4000, CRC(7ad7b541) SHA1(45c1e3da030add3bb07797ee7f22003224ae3f7f))
+ROM_END
+
+ROM_START(ggxxrl)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0019a", 0, SHA1(95b017c2faedf19cabfd1e6cd99a67ac27d76422))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5092-JPN) */
+	/* (sticker 253-5509-5092J) */
+	ROM_LOAD("317-5092-jpn.pic", 0x00, 0x4000, CRC(7ad7b541) SHA1(45c1e3da030add3bb07797ee7f22003224ae3f7f))
+ROM_END
+
+ROM_START(tetkiwam)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("tetkiwam-default-eeprom.bin", 0, 0x80, CRC(843f2a99) SHA1(6615f5f27e76a71f7415f972bbcdf6570b0e953a))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0020", 0, SHA1(55813b6487b303da544611f16b9d74b23184590c))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5093-JPN) */
+	/* (sticker 253-5509-5093J) */
+	ROM_LOAD("317-5093-jpn.pic", 0x00, 0x4000, CRC(a61e1e2a) SHA1(ccbec76da6454d4d2384a2adb3f8b62aa1fece24))
+ROM_END
+
+ROM_START(shikgam2)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("shikgam2-default-eeprom.bin", 0, 0x80, CRC(5fb60e27) SHA1(a64242083a718f0a4b1d2e4707f5eb7480265719))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0021", 0, SHA1(c88bfabcd6ec74fa99c7a6e5cec50f526f074ed2))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5095-JPN) */
+	/* (sticker 253-5509-5095J) */
+	ROM_LOAD("317-5095-jpn.pic", 0x00, 0x4000, CRC(7c25cb5c) SHA1(02797e890030ddf2df470e85ebd6c539f6621e53))
+ROM_END
+
+ROM_START(usagiym)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("usagiym-default-eeprom.bin", 0, 0x80, CRC(1fbdf0ca) SHA1(5854c693b7d6451cefeb737109aeaf64751fc4f7))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0022", 0, SHA1(8e65d1821e0907ead1e81d97e4685a01e24b2053))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5096-JPN) */
+	/* (sticker 253-5509-5096J) */
+	ROM_LOAD("317-5096-jpn.pic", 0x00, 0x4000, CRC(2d16887b) SHA1(32d11691c3d1242b16bc3fbcc0f1157bb16436e0))
+ROM_END
+
+ROM_START(bdrdown)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("bdrdown-default-eeprom.bin", 0, 0x80, CRC(5b19727c) SHA1(1dd9c721d58e4542d04afe17baa77980d0ed8b6a))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0023a", 0, SHA1(1bd2594ca5be9423aad1a848f14d8891c0b2806a))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5097-JPN) */
+	/* (sticker 253-5509-5097J) */
+	ROM_LOAD("317-5097-jpn.pic", 0x00, 0x4000, CRC(16d2a748) SHA1(5358f89c26427428840fd9af7d584a55db5a76de))
+ROM_END
+
+ROM_START(psyvar2)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("psyvar2-default-eeprom.bin", 0, 0x80, CRC(9d8661f3) SHA1(c696277a7b488bee6ddb33a1d5345a85c1567cbe))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0024", 0, SHA1(4898b21fb1f44f34fcf1730f64cb0491e9195327))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5100-JPN) */
+	/* (sticker 253-5509-5100J) */
+	ROM_LOAD("317-5100-jpn.pic", 0x00, 0x4000, CRC(f37a1dbe) SHA1(a0b43069c9ecd5633418404344b7750db5371ac4))
+ROM_END
+
+ROM_START(cfield)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("cfield-default-eeprom.bin", 0, 0x80, CRC(a7acb6bf) SHA1(5aae6366bfb3ee3120da405abb93e2007cd94683))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0025", 0, SHA1(a43ea67bcba2a32fc99dd2739653564f85f700a3))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5102-COM) */
+	/* (sticker 253-5509-5102) */
+	ROM_LOAD("317-5102-com.pic", 0x00, 0x4000, CRC(8f1d8387) SHA1(1f9427aca21b2de44959cd510b5f9105b845a532))
+ROM_END
+
+ROM_START(trizeal)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("trizeal-default-eeprom.bin", 0, 0x80, CRC(ac0847ce) SHA1(ec12a6bbf074bf3bfe2e9bfe2855b7bd7e699f3c))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0026", 0, SHA1(9288904f376a07177975b7c453e2ad2bf491c3e2))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5103-JPN) */
+	/* (sticker 253-5509-5103J) */
+	ROM_LOAD("317-5103-jpn.pic", 0x00, 0x4000, CRC(93feaff4) SHA1(0b362e9794c83b43e23a3d7299ff0b69f4740481))
+ROM_END
+
+ROM_START(meltyblo)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0028", 0, SHA1(203eb63166cc71d734288ea58799425c7feb07cc))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5104-JPN) */
+	/* (sticker 253-5509-5104J) */
+	ROM_LOAD("317-5104-jpn.pic", 0x00, 0x4000, CRC(afa5e709) SHA1(c107f6c5b7574f2c7e7ac6ed1fcc37edabdc95e8))
+ROM_END
+
+ROM_START(meltybld)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0028c", 0, SHA1(9759abdb822b5bff8ad064ebf3a79417c128d377))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5104-JPN) */
+	/* (sticker 253-5509-5104J) */
+	ROM_LOAD("317-5104-jpn.pic", 0x00, 0x4000, CRC(afa5e709) SHA1(c107f6c5b7574f2c7e7ac6ed1fcc37edabdc95e8))
+ROM_END
+
+ROM_START(senkoo)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("senkoo-default-eeprom.bin", 0, 0x80, CRC(a2203a7f) SHA1(2a3a52667b9c8e0c9b4e4003b7c6965cd4de11f3))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0030", 0, SHA1(2ea7d93343b2826a25363642bc4d378dca531638))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5107-JPN) */
+	/* (sticker 253-5509-5107J) */
+	ROM_LOAD("317-5107-jpn.pic", 0x00, 0x4000, CRC(6bc3fad0) SHA1(6d5196265232f4c0715a97acc84d6f7376056894))
+ROM_END
+
+ROM_START(senko)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("senko-default-eeprom.bin", 0, 0x80, CRC(b3d3be09) SHA1(55af4f6e35f82f683682bf731d3070bc275d6e57))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0030a", 0, SHA1(50813f6bde947c5b045a67827ba86b6ab0c29f5c))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5107-JPN) */
+	/* (sticker 253-5509-5107J) */
+	ROM_LOAD("317-5107-jpn.pic", 0x00, 0x4000, CRC(6bc3fad0) SHA1(6d5196265232f4c0715a97acc84d6f7376056894))
+ROM_END
+
+ROM_START(ss2005o)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("ss2005-default-eeprom.bin", 0, 0x80, CRC(26bd9003) SHA1(f35551c96c49eef5473ff50a94b82ef5110b0f10))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0031", 0, SHA1(1fdc3084b95bfdb64a77461f34b471e464573160))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5108-JPN) */
+	/* (sticker 253-5509-5108J) */
+	ROM_LOAD("317-5108-jpn.pic", 0x00, 0x4000, CRC(4fa7dede) SHA1(f9011e951378364a12512d398f76be174dccce69))
+ROM_END
+
+ROM_START(ss2005)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("ss2005-default-eeprom.bin", 0, 0x80, CRC(26bd9003) SHA1(f35551c96c49eef5473ff50a94b82ef5110b0f10))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0031a", 0, SHA1(6702a3a67c3e40217e382578e4eb8d0ddc5dbbe4))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5108-JPN) */
+	/* (sticker 253-5509-5108J) */
+	ROM_LOAD("317-5108-jpn.pic", 0x00, 0x4000, CRC(4fa7dede) SHA1(f9011e951378364a12512d398f76be174dccce69))
+ROM_END
+
+ROM_START(radirgyo)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("radirgy-default-eeprom.bin", 0, 0x80, CRC(8d60a282) SHA1(6d81dec88a1ade45e1edf2bdb3683c6cd0651eeb))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0032", 0, SHA1(d6078b8ab91afad5d7da13b39fbb09ab1865cce2))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5110-JPN) */
+	/* (sticker 253-5509-5110J) */
+	ROM_LOAD("317-5110-jpn.pic", 0x00, 0x4000, CRC(829d06e2) SHA1(c53d791e82cc75f2bcd49575185c89d448fed672))
+ROM_END
+
+ROM_START(radirgy)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("radirgy-default-eeprom.bin", 0, 0x80, CRC(8d60a282) SHA1(6d81dec88a1ade45e1edf2bdb3683c6cd0651eeb))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0032a", 0, SHA1(9316e0ff90fab69f57b23afbb60de7e6344c2a45))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5110-JPN) */
+	/* (sticker 253-5509-5110J) */
+	ROM_LOAD("317-5110-jpn.pic", 0x00, 0x4000, CRC(829d06e2) SHA1(c53d791e82cc75f2bcd49575185c89d448fed672))
+ROM_END
+
+ROM_START(ggxxsla)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0033a", 0, SHA1(b156456d645512a70d89d120cc3ce427b47e9fe9))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5111-JPN) */
+	/* (sticker 253-5509-5111J) */
+	ROM_LOAD("317-5111-jpn.pic", 0x00, 0x4000, CRC(96bcbd42) SHA1(af4efdf2a02920af9885d104091da0584fca988c))
+ROM_END
+
+ROM_START(kurucham)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0034", 0, SHA1(48a7d20811a6658d749c495db8aa802d1172a8db))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5115-JPN) */
+	/* (sticker 253-5509-5115J) */
+	ROM_LOAD("317-5115-jpn.pic", 0x00, 0x4000, CRC(e5435e85) SHA1(9d5b25de82284e5fcab2cbf7fb73669d1130648a))
+ROM_END
+
+ROM_START(undefeat)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("undefeat-default-eeprom.bin", 0, 0x80, CRC(9d2b071c) SHA1(88d90c23b9c2a6aa61bdf318d074a9cfa5c145e5))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0035", 0, SHA1(cee38c3953fad9f05dbbc669eebb465fc4c9db8b))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5117-JPN) */
+	/* (sticker 253-5509-5117J) */
+	ROM_LOAD("317-5117-jpn.pic", 0x00, 0x4000, CRC(61e65ca8) SHA1(f1a242d3dd1af0df084dd1568320f6b4c51d9e20))
+ROM_END
+
+ROM_START(trghearto)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("trgheart-default-eeprom.bin", 0, 0x80, CRC(7faff313) SHA1(1bc25e4595ef050e82eb820842ba6ccd63b6703e))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0036", 0, SHA1(ad13054ced0932faddd919c638b88ff135b97ef7))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5121-JPN) */
+	/* (sticker 253-5509-5121J) */
+	ROM_LOAD("317-5121-jpn.pic", 0x00, 0x4000, CRC(cdb9b179) SHA1(8f7d1e9a99ad90344449c6ebb623e2968f611ec0))
+ROM_END
+
+ROM_START(trgheart)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("trgheart-default-eeprom.bin", 0, 0x80, CRC(7faff313) SHA1(1bc25e4595ef050e82eb820842ba6ccd63b6703e))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0036a", 0, SHA1(05b0d6fde7282db97fb58ad941090e356e02934c))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5121-JPN) */
+	/* (sticker 253-5509-5121J) */
+	ROM_LOAD("317-5121-jpn.pic", 0x00, 0x4000, CRC(cdb9b179) SHA1(8f7d1e9a99ad90344449c6ebb623e2968f611ec0))
+ROM_END
+
+ROM_START(jingystm)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0037", 0, SHA1(864f3b16409730f80b132bee0ef497257bc15128))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5122-JPN) */
+	/* (sticker 253-5509-5122J) */
+	ROM_LOAD("317-5122-jpn.pic", 0x00, 0x4000, CRC(88983220) SHA1(410ee292794c44d2249778c8b6adda023286eb04))
+ROM_END
+
+ROM_START(senkosp)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0038", 0, SHA1(15955788d403a1991aa1be26ed9ace60fd909622))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5123-COM) */
+	/* (sticker 253-5509-5123) */
+	ROM_LOAD("317-5123-com.pic", 0x00, 0x4000, CRC(7340df6e) SHA1(003a94e986335e959f9b1e8905fea8cbfdb5b2a1))
+ROM_END
+
+ROM_START(meltybo)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0039", 0, SHA1(f78ba3b0c6c75fc5a1447a1e6cb13168974c5416))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5124-JPN) */
+	/* (sticker 253-5509-5124J) */
+	ROM_LOAD("317-5124-jpn.pic", 0x00, 0x4000, CRC(ad162bfa) SHA1(0e9740ba65a724eb7cd70fb897e5cd9ac17aa55c))
+ROM_END
+
+ROM_START(meltyb)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0039a", 0, SHA1(5a405492fbb77f7b7ba1ba14f0e19e19fcce571e))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C622A (317-5124-JPN) */
+	/* (sticker 253-5509-5124J) */
+	ROM_LOAD("317-5124-jpn.pic", 0x00, 0x4000, CRC(ad162bfa) SHA1(0e9740ba65a724eb7cd70fb897e5cd9ac17aa55c))
+ROM_END
+
+ROM_START(karous)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
+	ROM_LOAD("karous-default-eeprom.bin", 0, 0x80, CRC(b017451c) SHA1(a16d8e2cde8ebe0e2dd6d0b5c027bcdff56a809b))
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0040", 0, SHA1(16db8962307a7259e4a5321be7e3b76ac391b539))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5125-COM) */
+	/* (sticker 253-5509-5125) */
+	ROM_LOAD("317-5125-com.pic", 0x00, 0x4000, CRC(918efc4f) SHA1(e32502b8df0b432eebaf0286176dd3bcd3f65dbb))
+ROM_END
+
+ROM_START(ggxxac)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0041", 0, SHA1(a18b75415ef316023665fa9f5d4c95ef2ff27d7b))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5126-JPN) */
+	/* (sticker 253-5509-5126J) */
+	ROM_LOAD("317-5126-jpn.pic", 0x00, 0x4000, CRC(87c44284) SHA1(a53bcead58844fb877bc657dd5b09c1a380872ee))
+ROM_END
+
+ROM_START(takoron)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("gdl-0042", 0, SHA1(ca5235d12a677c1ad02f57529c33d221d43e6b07))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-5127-JPN) */
+	/* (sticker 253-5509-5127J) */
+	ROM_LOAD("317-5127-jpn.pic", 0x00, 0x4000, CRC(870c55eb) SHA1(cd8861726047250882c73a5f0c2480f45c30f21b))
+ROM_END
+
+ROM_START(wccf116)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10001c", 0, SHA1(efa6ef20f278c99efbf7c3630b1c8e2cad0a05c0)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0329-JPN) */
+	ROM_LOAD("317-0329-jpn.pic", 0x00, 0x4000, CRC(097f5f92) SHA1(ffe7df06007bd99908db15c300dd53bbd321bdb8))
+ROM_END
+
+ROM_START(mj1a)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10002a", 0, SHA1(a338001b6b35b8ea1a63b4cb6e2b7d7456dc09d9)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* chip label is a guess, probably incorrect */
+	ROM_LOAD("317-0352-jpn.pic", 0x00, 0x4000, CRC(c2c45f9c) SHA1(d1ff2099db3d918846bb096d335cd7ef05df3901))
+ROM_END
+
+ROM_START(mj1b)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10002b", 0, SHA1(bbbaf84c55a39c1ad4b82e01be731f65e07e7d18)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* chip label is a guess, probably incorrect */
+	ROM_LOAD("317-0352-jpn.pic", 0x00, 0x4000, CRC(c2c45f9c) SHA1(d1ff2099db3d918846bb096d335cd7ef05df3901))
+ROM_END
+
+ROM_START(mj1c)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10002c", 0, SHA1(e899f3e2f32d5880752b7fc70ce89bb6d18fc2b6)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* chip label is a guess, probably incorrect */
+	ROM_LOAD("317-0352-jpn.pic", 0x00, 0x4000, CRC(c2c45f9c) SHA1(d1ff2099db3d918846bb096d335cd7ef05df3901))
+ROM_END
+
+ROM_START(mj1d)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10002d", 0, SHA1(2173e7ef865a6c7d90cfc88bbb7e30c0c7152c31)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* chip label is a guess, probably incorrect */
+	ROM_LOAD("317-0352-jpn.pic", 0x00, 0x4000, CRC(c2c45f9c) SHA1(d1ff2099db3d918846bb096d335cd7ef05df3901))
+ROM_END
+
+ROM_START(mj1e)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10002e", 0, SHA1(fc14b4424e4eb269ded130c84d4d483273c1ea26)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* chip label is a guess, probably incorrect */
+	ROM_LOAD("317-0352-jpn.pic", 0x00, 0x4000, CRC(c2c45f9c) SHA1(d1ff2099db3d918846bb096d335cd7ef05df3901))
+ROM_END
+
+ROM_START(mj1)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10002f", 0, SHA1(7f70ac5ef0fac749eee74375858d456a20d90cba)) /* CD-R */
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* chip label is a guess, probably incorrect */
+	ROM_LOAD("317-0352-jpn.pic", 0x00, 0x4000, CRC(c2c45f9c) SHA1(d1ff2099db3d918846bb096d335cd7ef05df3901))
+ROM_END
+
+ROM_START(wccf1dup)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdp-10003", 0, SHA1(13064b6e03527f1222b6bd01c0ba9a063d7be949))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0329-JPN) */
+	ROM_LOAD("317-0329-jpn.pic", 0x00, 0x4000, CRC(097f5f92) SHA1(ffe7df06007bd99908db15c300dd53bbd321bdb8))
+ROM_END
+
+ROM_START(wccf212e)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios3") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10002", 0, SHA1(66b383d764eff39687de123e3e0833171c35e3b0))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0369-EXP) */
+	/* (sticker 253-5508-0369E) */
+	ROM_LOAD("317-0369-exp.pic", 0x00, 0x4000, CRC(adf2d113) SHA1(a5703f0926d6fd4ed95daa730184067865f4b5d8))
+
+	/* 837-14229 "IC BD FLAT READER" */
+	/* SH4-based camera sensor board connected to MAPLE CN7 */
+	ROM_REGION(0x200000, REGION_USER7, ROMREGION_ERASE) /* camera */
+	ROM_LOAD("fpr23911.ic18", 0x000000, 0x200000, CRC(1a1da741) SHA1(532ea7fc4dab11e012a521abcf5fdadd9b40d631))
+ROM_END
+
+ROM_START(wccf2chk)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10007", 0, SHA1(6c5994c9b5ba5719569c541fabdd71a7ff1275aa))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* not used */
+ROM_END
+
+ROM_START(wccf234j)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10008", 0, SHA1(80f73b07fca1979e0161f670147d5f8a37dbeda8))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0369-JPN) */
+	/* (sticker 253-5508-0369J) */
+	ROM_LOAD("317-0369-jpn.pic", 0x00, 0x4000, CRC(fb3672ba) SHA1(4b3c096e1e83da13fc967ca8c95d558c1cdf5817))
+ROM_END
+
+ROM_START(wccf310j)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10013", 0, SHA1(4d58b44e39659d816d25d295ad2a1d4ec0ee0ab1))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0419-JPN) */
+	/* (sticker 253-5508-0419J) */
+	ROM_LOAD("317-0419-jpn.pic", 0x00, 0x4000, CRC(04fae86b) SHA1(95663183c24a8a492afab8ebba084bb31fa5a312))
+ROM_END
+
+ROM_START(wccf331e)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios6") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10015", 0, SHA1(46228791b59441d02d1170bc319b4643fad862c3))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0419-EXP) */
+	/* (sticker 253-5508-0419E) */
+	ROM_LOAD("317-0419-exp.pic", 0x00, 0x4000, CRC(3f5e1445) SHA1(184731633c0264e2104baa006ac80d3927c3e6e5))
+ROM_END
+
+ROM_START(wccf322e)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios6") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10015p", 0, SHA1(5187b442b42fc10cd6565176563e4b709d28b749))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0419-EXP) */
+	/* (sticker 253-5508-0419E) */
+	ROM_LOAD("317-0419-exp.pic", 0x00, 0x4000, CRC(3f5e1445) SHA1(184731633c0264e2104baa006ac80d3927c3e6e5))
+ROM_END
+
+ROM_START(wccf331j)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10020", 0, SHA1(7ef0e3ec987f28a7bf06ef12f488c30cde397ced))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A label unknown */
+	ROM_LOAD("317-unk-jpn.pic", 0x00, 0x4000, CRC(a4abd76b) SHA1(1fa95d99d78a52d779106438e73716e7e86160c0))
+ROM_END
+
+ROM_START(wccf341j)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10021", 0, SHA1(22a23a2afa13920ed6044beec34e7616371477cc))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A label unknown */
+	ROM_LOAD("317-unk-jpn.pic", 0x00, 0x4000, CRC(a4abd76b) SHA1(1fa95d99d78a52d779106438e73716e7e86160c0))
+ROM_END
+
+ROM_START(wccf400j)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10025", 0, SHA1(897fb72a0a581cf9ff462ae1b370ec7e06c8f408))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0456-JPN) */
+	/* (sticker 253-5508-0456J) */
+	ROM_LOAD("317-0456-jpn.pic", 0x00, 0x4000, CRC(cf3bd834) SHA1(6236cdb780260d34c02806478a39c9f3432a45e8))
+ROM_END
+
+ROM_START(wccf420e)
+	NAOMIGD_BIOS
+	ROM_BIOS_DEFAULT("bios3") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
+	NAOMI_DEFAULT_EEPROM
+
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("cdv-10027", 0, SHA1(c7d94f2134798efea5feb2a1b494f308fc0b81be))
+
+	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
+	/* PIC16C621A (317-0456-EXP) */
+	/* (sticker 253-5508-0456E) */
+	ROM_LOAD("317-0456-exp.pic", 0x00, 0x4000, CRC(fb7dd592) SHA1(25e4927c83afc7ae26092ec192c40588a74a39b0))
+ROM_END
+
 #define NAOMI_CART(name, board, cart_key, cart_id, io) static DRIVER_INIT(name) { naomi_cart.type = board; naomi_cart.key = cart_key; naomi_cart.id = cart_id; naomi_io = &io; }
 
 NAOMI_CART(naomi, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
@@ -7232,6 +8638,7 @@ NAOMI_CART(hod2bios, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(f355dlx, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(f355bios, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(airlbios, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
+NAOMI_CART(naomigd, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(hotd2, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_gun)
 NAOMI_CART(hotd2o, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_gun)
 NAOMI_CART(hotd2e, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_gun)
@@ -7405,6 +8812,105 @@ NAOMI_CART(gunsur2, NAOMI_BOARD_M2, 0x000680d0, 0x0, io_gunsur2)
 NAOMI_CART(mazanj, NAOMI_BOARD_M2, 0x280fea94, 0x0, io_mazan)
 NAOMI_CART(mazan, NAOMI_BOARD_M2, 0x280fea94, 0x0, io_mazan)
 NAOMI_CART(mazanu, NAOMI_BOARD_M2, 0x280fea94, 0x0, io_mazan)
+NAOMI_CART(confmiss, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(shaktam, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(sprtjam, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(slashout, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(spkrbtl, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(monkeyba, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(dygolf, NAOMI_BOARD_GDROM, 0x0, 0x0, io_encoder)
+NAOMI_CART(wsbbgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(vtennisg, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(shaktmsp, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(vtennis2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(shaktamb, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(keyboard, NAOMI_BOARD_GDROM, 0x0, 0x0, io_kb)
+NAOMI_CART(lupinshoo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(lupinsho, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(vathlete, NAOMI_BOARD_GDROM, 0x0, 0x0, io_4p_reverse)
+NAOMI_CART(luptype, NAOMI_BOARD_GDROM, 0x0, 0x0, io_kb)
+NAOMI_CART(mok, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(ngdup23a, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ngdup23c, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ngdup23e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(dragntra, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(dragntr, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(puyofevj, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(puyofev, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(dragntr2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(dragntr3, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ndcfboxa, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(gundmgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(sfz3ugd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(cvsgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(starseek, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(gundmxgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(cvs2mf, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(cvs2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ikaruga, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxx, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(cleoftp, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(moeru, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(chocomk, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(quizqgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(azumanga, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxrlo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxrl, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(tetkiwam, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(shikgam2_cart, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+
+/**
+ * The game invalidates the instruction cache at each thread switch, several times for each
+ * frame, without new code after the boot.
+ */
+static DRIVER_INIT(shikgam2)
+{
+	init_shikgam2_cart();
+	naomi_jit_flags = SH4_JIT_IGNORE_GAME_ICI;
+}
+NAOMI_CART(usagiym, NAOMI_BOARD_GDROM, 0x0, 0x0, io_mp)
+NAOMI_CART(bdrdown, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(psyvar2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(cfield, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(trizeal, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(meltyblo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(meltybld, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(senkoo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(senko, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ss2005o, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ss2005, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(radirgyo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(radirgy, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxsla, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(kurucham, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(undefeat, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(trghearto, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(trgheart, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(jingystm, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(senkosp, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(meltybo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(meltyb, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(karous, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxac, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(takoron, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf116, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(mj1a, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(mj1b, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(mj1c, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(mj1d, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(mj1e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(mj1, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf1dup, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf212e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf2chk, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf234j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf310j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf331e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf322e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf331j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf341j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf400j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(wccf420e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 
 #undef NAOMI_CART
 
@@ -7415,6 +8921,7 @@ BIOSB(1998, hod2bios, 0, hod2bios, naomi, naomi, hod2bios, ROT0, "Sega", "NAOMI 
 BIOSB(1999, f355dlx, 0, f355dlx, naomi, naomi, f355dlx, ROT0, "Sega", "NAOMI Ferrari F355 Challenge (deluxe) BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 BIOSB(1999, f355bios, 0, f355bios, naomi, naomi, f355bios, ROT0, "Sega", "NAOMI Ferrari F355 Challenge (twin/deluxe) BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 BIOSB(1999, airlbios, 0, airlbios, naomi, naomi, airlbios, ROT0, "Sega", "NAOMI Airline Pilots (deluxe) BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
+BIOSB(2001, naomigd, 0, naomigd, naomi, naomi, naomigd, ROT0, "Sega", "NAOMI GD-ROM BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 GAMEB(1998, hotd2, hod2bios, hod2bios, naomi_gun, hotd2, hotd2, ROT0, "Sega", "The House of the Dead 2 (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "hod2bios" needed */
 GAMEB(1998, hotd2o, hotd2, hod2bios, naomi_gun, hotd2, hotd2o, ROT0, "Sega", "The House of the Dead 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "hod2bios" needed */
 GAMEB(1998, hotd2e, hotd2, hod2bios, naomi_gun, hotd2, hotd2e, ROT0, "Sega", "The House of the Dead 2 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* specific BIOS "hod2bios" needed */
@@ -7537,9 +9044,9 @@ GAMEB(2009, shorseprvr, shorsepr, naomi, naomi, naomi, shorseprvr, ROT0, "Sega",
 GAMEB(2009, shorseprl, shorsepr, naomi, naomi, naomi, shorseprl, ROT0, "Sega", "Star Horse Progress Returns (live and voice)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2009, shorsepr, naomi, naomi, naomi, naomi, shorsepr, ROT270, "Sega", "Star Horse Progress Returns (satellite)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2009, shorseprs, shorsepr, naomi, naomi, naomi, shorseprs, ROT0, "Sega", "Star Horse Progress Returns (sound)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2001, dygolfp, naomi, naomigd, naomi, dygolf, dygolfp, ROT0, "Sega", "Virtua Golf / Dynamic Golf (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, puyofevp, naomi, naomigd, naomi, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2001, vathletep, naomi, naomigd, naomi, naomi_4p, vathletep, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, dygolfp, dygolf, naomigd, naomi, dygolf, dygolfp, ROT0, "Sega", "Virtua Golf / Dynamic Golf (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, puyofevp, puyofev, naomigd, naomi, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, vathletep, vathlete, naomigd, naomi, naomi_4p, vathletep, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, pstone, naomi, naomi, naomi, naomi, pstone, ROT0, "Capcom", "Power Stone", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, suchie3, naomi, naomi, naomi, suchie3, suchie3, ROT0, "Jaleco", "Idol Janshi Suchie-Pai 3 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1999, doa2a, doa2m, naomi, naomi, naomi, doa2a, ROT0, "Tecmo", "Dead or Alive 2 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7588,4 +9095,93 @@ GAMEB(2001, gunsur2, naomi, naomi, naomi, naomi_gunsur2, gunsur2, ROT0, "Capcom 
 GAMEB(2002, mazanj, mazan, naomi, naomi_gun, naomi_namco_gun, mazanj, ROT0, "Namco", "Mazan: Flash of the Blade (Japan, MAZ1 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, mazan, naomi, naomi, naomi_gun, naomi_namco_gun, mazan, ROT0, "Namco", "Mazan: Flash of the Blade (World, MAZ2 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, mazanu, mazan, naomi, naomi_gun, naomi_namco_gun, mazanu, ROT0, "Namco", "Mazan: Flash of the Blade (US, MAZ3 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2000, confmiss, naomigd, naomigd, naomi_gun, hotd2, confmiss, ROT0, "Sega", "Confidential Mission (GDS-0001)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2000, shaktam, naomigd, naomigd, naomi, shaktamb, shaktam, ROT0, "Sega", "Shakatto Tambourine (Rev B) (GDS-0002B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2000, sprtjam, naomigd, naomigd, naomi, naomi, sprtjam, ROT0, "Sega", "Sports Jam (GDS-0003)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2000, slashout, naomigd, naomigd, naomi, naomi, slashout, ROT0, "Sega", "Slashout (GDS-0004)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, spkrbtl, naomigd, naomigd, naomi, naomi, spkrbtl, ROT0, "Sega", "Spikers Battle (GDS-0005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, monkeyba, naomigd, naomigd, naomi, monkeyba, monkeyba, ROT0, "Sega", "Monkey Ball (GDS-0008)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, dygolf, naomigd, naomigd, naomi, dygolf, dygolf, ROT0, "Sega", "Virtua Golf / Dynamic Golf (Rev A) (GDS-0009A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, wsbbgd, naomigd, naomigd, naomi, dybbnao, wsbbgd, ROT0, "Sega", "World Series Baseball / Super Major League (GDS-0010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, vtennisg, naomigd, naomigd, naomi, naomi, vtennisg, ROT0, "Sega", "Virtua Tennis / Power Smash (GDS-0011)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, shaktmsp, naomigd, naomigd, naomi, shaktamb, shaktmsp, ROT0, "Sega", "Shakatto Tambourine Motto Norinori Shinkyoku Tsuika (2K1 SPR) (GDS-0013)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, vtennis2, naomigd, naomigd, naomi, naomi, vtennis2, ROT0, "Sega", "Virtua Tennis 2 / Power Smash 2 (Rev A) (GDS-0015A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, shaktamb, naomigd, naomigd, naomi, shaktamb, shaktamb, ROT0, "Sega", "Shakatto Tambourine Cho Powerup Chu (2K1 AUT) (GDS-0016)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, keyboard, naomigd, naomigd, naomi, naomi_kb, keyboard, ROT0, "Sega / G.Rev", "La Keyboard (GDS-0017)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, lupinshoo, lupinsho, naomigd, naomi_gun, hotd2, lupinshoo, ROT0, "Sega / Eighting", "Lupin The Third - The Shooting (GDS-0018)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, lupinsho, naomigd, naomigd, naomi_gun, hotd2, lupinsho, ROT0, "Sega / Eighting", "Lupin The Third - The Shooting (Rev A) (GDS-0018A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, vathlete, naomigd, naomigd, naomi, naomi_4p, vathlete, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (GDS-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, luptype, naomigd, naomigd, naomi, naomi_kb, luptype, ROT0, "Sega", "Lupin The Third - The Typing (Rev A) (GDS-0021A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, mok, naomigd, naomigd, naomi_gun, hotd2, mok, ROT0, "Sega", "The Maze of the Kings (GDS-0022)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, ngdup23a, naomigd, naomigd, naomi, naomi, ngdup23a, ROT0, "Sega", "Naomi DIMM Firmware Updater (2.13) (GDS-0023A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, ngdup23c, naomigd, naomigd, naomi, naomi, ngdup23c, ROT0, "Sega", "Naomi DIMM Firmware Updater (2.17) (GDS-0023C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, ngdup23e, naomigd, naomigd, naomi, naomi, ngdup23e, ROT0, "Sega", "Naomi DIMM Firmware Updater (3.17) (GDS-0023E)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, dragntra, dragntr, naomigd, naomi, naomi, dragntra, ROT0, "Sega", "Dragon Treasure (Rev A) (GDS-0030A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, dragntr, naomigd, naomigd, naomi, naomi, dragntr, ROT0, "Sega", "Dragon Treasure (Rev B) (GDS-0030B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, puyofevj, puyofev, naomigd, naomi, naomi, puyofevj, ROT0, "Sega", "Puyo Puyo Fever (Japan) (GDS-0031)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, puyofev, naomigd, naomigd, naomi, naomi, puyofev, ROT0, "Sega", "Puyo Pop Fever (World) (GDS-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, dragntr2, naomigd, naomigd, naomi, naomi, dragntr2, ROT0, "Sega", "Dragon Treasure 2 (Rev A) (GDS-0037A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, dragntr3, naomigd, naomigd, naomi, naomi, dragntr3, ROT0, "Sega", "Dragon Treasure 3 (Rev A) (GDS-0041A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2009, ndcfboxa, naomigd, naomigd, naomi, naomi, ndcfboxa, ROT0, "Sega", "Naomi DIMM Firmware Update for CF-BOX (4.01) (GDS-0042A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, gundmgd, naomigd, naomigd, naomi, naomi, gundmgd, ROT0, "Capcom / Banpresto", "Mobile Suit Gundam: Federation Vs. Zeon (GDL-0001)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, sfz3ugd, naomigd, naomigd, naomi, naomi, sfz3ugd, ROT0, "Capcom", "Street Fighter Zero 3 Upper (Japan) (GDL-0002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, cvsgd, naomigd, naomigd, naomi, naomi, cvsgd, ROT0, "Capcom / SNK", "Capcom Vs. SNK: Millennium Fight 2000 Pro (Japan) (GDL-0004)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, starseek, naomigd, naomigd, naomi, naomi, starseek, ROT0, "G.Rev", "Doki Doki Idol Star Seeker (GDL-0005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, gundmxgd, naomigd, naomigd, naomi, naomi, gundmxgd, ROT0, "Capcom", "Mobile Suit Gundam: Federation Vs. Zeon DX (USA, Japan) (GDL-0006)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, cvs2mf, cvs2, naomigd, naomi, naomi, cvs2mf, ROT0, "Capcom / SNK", "Capcom Vs. SNK 2: Millionaire Fighting 2001 (Japan, Rev A) (GDL-0007A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, cvs2, naomigd, naomigd, naomi, naomi, cvs2, ROT0, "Capcom / SNK", "Capcom Vs. SNK 2: Mark Of The Millennium 2001 (USA) (GDL-0008)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2001, ikaruga, naomigd, naomigd, naomi, naomi, ikaruga, ROT270, "Treasure", "Ikaruga (GDL-0010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, ggxx, naomigd, naomigd, naomi, naomi, ggxx, ROT0, "Arc System Works", "Guilty Gear XX (GDL-0011)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, cleoftp, naomigd, naomigd, naomi, naomi, cleoftp, ROT0, "Altron / Taito", "Cleopatra Fortune Plus (GDL-0012)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, moeru, naomigd, naomigd, naomi, naomi, moeru, ROT0, "Altron", "Moeru Casinyo (Japan) (GDL-0013)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, chocomk, naomigd, naomigd, naomi, naomi, chocomk, ROT0, "Ecole Software", "Musapey's Choco Marker (Rev A) (GDL-0014A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, quizqgd, naomigd, naomigd, naomi, naomi, quizqgd, ROT270, "Amedio (Taito license)", "Quiz Keitai Q mode (GDL-0017)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, azumanga, naomigd, naomigd, naomi, naomi, azumanga, ROT0, "MOSS (Taito license)", "Azumanga Daioh Puzzle Bobble (GDL-0018)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, ggxxrlo, ggxxrl, naomigd, naomi, naomi, ggxxrlo, ROT0, "Arc System Works", "Guilty Gear XX #Reload (Japan) (GDL-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, ggxxrl, naomigd, naomigd, naomi, naomi, ggxxrl, ROT0, "Arc System Works", "Guilty Gear XX #Reload (Japan, Rev A) (GDL-0019A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, tetkiwam, naomigd, naomigd, naomi, naomi, tetkiwam, ROT0, "Success", "Tetris Kiwamemichi (Japan) (GDL-0020)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, shikgam2, naomigd, naomigd, naomi, naomi, shikgam2, ROT270, "Alfa System", "Shikigami no Shiro II / The Castle of Shikigami II (GDL-0021)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, usagiym, naomigd, naomigd, naomi, naomi_mp, usagiym, ROT0, "Warashi / Mahjong Kobo / Taito", "Usagi - Yamashiro Mahjong Hen (Japan) (GDL-0022)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, bdrdown, naomigd, naomigd, naomi, naomi, bdrdown, ROT0, "G.Rev", "Border Down (Rev A) (GDL-0023A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, psyvar2, naomigd, naomigd, naomi, naomi, psyvar2, ROT270, "Success", "Psyvariar 2 - The Will To Fabricate (Japan) (GDL-0024)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, cfield, naomigd, naomigd, naomi, naomi, cfield, ROT0, "Able", "Chaos Field (Japan) (GDL-0025)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, trizeal, naomigd, naomigd, naomi, naomi, trizeal, ROT270, "Triangle Service", "Trizeal (Japan) (GDL-0026)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, meltyblo, meltybld, naomigd, naomi, naomi, meltyblo, ROT0, "Ecole Software", "Melty Blood Act Cadenza (Japan) (GDL-0028)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, meltybld, naomigd, naomigd, naomi, naomi, meltybld, ROT0, "Ecole Software", "Melty Blood Act Cadenza Ver. A (Japan) (GDL-0028C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, senkoo, senko, naomigd, naomi, naomi, senkoo, ROT0, "G.Rev", "Senko no Ronde (Japan) (GDL-0030)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, senko, naomigd, naomigd, naomi, naomi, senko, ROT0, "G.Rev", "Senko no Ronde (Japan, Rev A) (GDL-0030A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, ss2005o, ss2005, naomigd, naomi, naomi, ss2005o, ROT0, "Starfish", "Super Shanghai 2005 (Japan) (GDL-0031)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, ss2005, naomigd, naomigd, naomi, naomi, ss2005, ROT0, "Starfish", "Super Shanghai 2005 (Japan, Rev A) (GDL-0031A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, radirgyo, radirgy, naomigd, naomi, naomi, radirgyo, ROT270, "Milestone", "Radirgy (Japan) (GDL-0032)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, radirgy, naomigd, naomigd, naomi, naomi, radirgy, ROT270, "Milestone", "Radirgy (Japan, Rev A) (GDL-0032A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, ggxxsla, naomigd, naomigd, naomi, naomi, ggxxsla, ROT0, "Arc System Works", "Guilty Gear XX Slash (Japan, Rev A) (GDL-0033A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, kurucham, naomigd, naomigd, naomi, naomi, kurucham, ROT0, "Able", "Kurukuru Chameleon (Japan) (GDL-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, undefeat, naomigd, naomigd, naomi, naomi, undefeat, ROT270, "G.Rev", "Under Defeat (Japan) (GDL-0035)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, trghearto, trgheart, naomigd, naomi, naomi, trghearto, ROT270, "Warashi", "Trigger Heart Exelica (Japan) (GDL-0036)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, trgheart, naomigd, naomigd, naomi, naomi, trgheart, ROT270, "Warashi", "Trigger Heart Exelica Ver.A (Japan) (GDL-0036A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, jingystm, naomigd, naomigd, naomi, naomi, jingystm, ROT0, "Atrativa Japan", "Jingi Storm - The Arcade (Japan) (GDL-0037)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, senkosp, naomigd, naomigd, naomi, naomi, senkosp, ROT0, "G.Rev", "Senko no Ronde Special (Export, Japan) (GDL-0038)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, meltybo, meltyb, naomigd, naomi, naomi, meltybo, ROT0, "Ecole Software", "Melty Blood Act Cadenza Version B (Japan) (GDL-0039)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, meltyb, naomigd, naomigd, naomi, naomi, meltyb, ROT0, "Ecole Software", "Melty Blood Act Cadenza Version B2 (Japan) (GDL-0039A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, karous, naomigd, naomigd, naomi, naomi, karous, ROT270, "Milestone", "Karous (Japan) (GDL-0040)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, ggxxac, naomigd, naomigd, naomi, naomi, ggxxac, ROT0, "Arc System Works", "Guilty Gear XX Accent Core (Japan) (GDL-0041)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, takoron, naomigd, naomigd, naomi, naomi, takoron, ROT0, "Compile Heart", "Noukone Puzzle Takoron (Japan) (GDL-0042)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, wccf116, naomigd, naomigd, naomi, naomi, wccf116, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2001-2002 Ver.2 (Japan) (CDP-10001C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, mj1a, mj1, naomigd, naomi, naomi, mj1a, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ (Update Disc Ver.1.007, Japan) (CDP-10002A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, mj1b, mj1, naomigd, naomi, naomi, mj1b, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ (Update Disc Ver.1.008, Japan) (CDP-10002B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, mj1c, mj1, naomigd, naomi, naomi, mj1c, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ (Update Disc Ver.1.011, Japan) (CDP-10002C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, mj1d, mj1, naomigd, naomi, naomi, mj1d, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ Network Taisen Ver. (Update Disc Ver.2.000, Japan) (CDP-10002D)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, mj1e, mj1, naomigd, naomi, naomi, mj1e, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ Network Taisen Ver. (Update Disc Ver.2.002, Japan) (CDP-10002E)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2003, mj1, naomigd, naomigd, naomi, naomi, mj1, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ Network Taisen Ver. (Update Disc Ver.3.000, Japan) (CDP-10002F)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2002, wccf1dup, naomigd, naomigd, naomi, naomi, wccf1dup, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2001-2002 DIMM FIRM Ver.3.03 (CDP-10003)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, wccf212e, naomigd, naomigd, naomi, naomi, wccf212e, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2002-2003 Ver.2.12 (Italy) (CDV-10002)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, wccf2chk, naomigd, naomigd, naomi, naomi, wccf2chk, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2002-2003 Drive Checker (CDV-10007)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2004, wccf234j, naomigd, naomigd, naomi, naomi, wccf234j, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2002-2003 Ver.2.34 (Japan) (CDV-10008)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, wccf310j, naomigd, naomigd, naomi, naomi, wccf310j, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 (Asia) (CDV-10013)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, wccf331e, wccf322e, naomigd, naomi, naomi, wccf331e, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 Ver.1.1 (Export) (CDV-10015)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, wccf322e, naomigd, naomigd, naomi, naomi, wccf322e, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 Ver.3.22 (Export) (CDV-10015P)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2005, wccf331j, wccf341j, naomigd, naomi, naomi, wccf331j, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 Ver.1.1 (Japan) (CDV-10020)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, wccf341j, naomigd, naomigd, naomi, naomi, wccf341j, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 Ver.1.2 (Japan) (CDV-10021)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, wccf400j, naomigd, naomigd, naomi, naomi, wccf400j, ROT0, "Sega", "World Club Champion Football European Clubs 2005-2006 (Japan) (CDV-10025)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, wccf420e, naomigd, naomigd, naomi, naomi, wccf420e, ROT0, "Sega", "World Club Champion Football European Clubs 2005-2006 (Export) (CDV-10027)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 

@@ -121,8 +121,12 @@ struct sh4_config {
 
 enum {
 	SH4_JIT_SKIP_ATOMISWAVE_POLL_LOOPS = 1 << 0,
-	SH4_JIT_NATIVE_DIVISION = 1 << 1
+	SH4_JIT_NATIVE_DIVISION = 1 << 1,
+	SH4_JIT_IGNORE_GAME_ICI = 1 << 2
 };
+
+/** The start of the RAM of the NAOMI games: the BIOS runs from ROM and from the RAM below. */
+#define SH4_GAME_RAM 0x0c020000
 
 void sh4le_get_info(UINT32 state, union cpuinfo* info);
 void sh4_set_irln_input(int cpunum, int value);

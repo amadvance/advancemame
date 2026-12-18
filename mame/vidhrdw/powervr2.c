@@ -3442,7 +3442,11 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 	int linear_vq = ti->r == tex_r_vq_linear && !bilinear;
 	int palette4 = ti->r == tex_r_p4_tw && !bilinear;
 
-	if (y1 <= first_y || y0 >= end_y)
+	/*
+	 * The negated comparisons reject also a NaN y, as the isnan() check of MAME. A vertex with NaN
+	 * coordinates, as in jingystm, cannot be sorted and round(NaN) would start the rows at INT_MIN.
+	 */
+	if (!(y1 > first_y && y0 < end_y))
 		return;
 	if (y1 > end_y)
 		y1 = end_y;

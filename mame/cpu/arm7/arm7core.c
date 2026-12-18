@@ -1197,7 +1197,8 @@ static void HandleALU(UINT32 insn)
 	if ((opcode & 0xc) != 0x8) {
 		/* If Rd = R15, but S Flag not set, Result is placed in R15, but CPSR is not affected (page 44) */
 		if (rdn == eR15 && !(insn & INSN_S)) {
-			R15 = rd;
+			/* in ARM state the bits 1:0 of a result written to PC are ignored, the sound driver of spkrbtl jumps with a halfword offset table */
+			R15 = rd & ~3;
 		} else {
 			/* Rd = 15 and S Flag IS set, Result is placed in R15, and current mode SPSR moved to CPSR */
 			if (rdn == eR15) {
