@@ -10,6 +10,7 @@ Data sources:
   - MAME: 'mame -listxml' (or a saved XML with --mame-xml)
   - support/external/catver.ini: categories of the MAME sets
   - support/curated.json: games that are not in MAME
+  - support/platform.json: platform names by driver source file
   - support databases: cheat.dat, hiscore.dat, history.dat, category.ini,
     genre.ini, description.ini, advance/osd/adjust.h, advance/osd/startup.dat
 
@@ -49,6 +50,10 @@ incomplete or without sound hardware) and the categories in
 NON_ARCADE_CATEGORIES. Missing parents are listed first. A missing family is
 listed only if at least one of its sets has an accepted category, or if none of
 them has a category.
+
+The last section is a changelog of the AdvanceMAME advantages over MAME: the
+sets working in AdvanceMAME that are not working or not present in MAME,
+grouped by platform.
 """
 
 import argparse
@@ -356,6 +361,7 @@ def main():
 	parser.add_argument("--mame-xml", help="saved 'mame -listxml' to use instead of running mame")
 	parser.add_argument("--catver", default=os.path.join(ROOT, "support/external/catver.ini"), help="catver.ini of the MAME version")
 	parser.add_argument("--curated", default=os.path.join(ROOT, "support/curated.json"))
+	parser.add_argument("--platform", default=os.path.join(ROOT, "support/platform.json"), help="platform names by driver source file")
 	parser.add_argument("--no-chd", action="store_true", help="do not look for the CHD files in the ROM directories")
 	parser.add_argument("--section", action="append", help="print only the given section number (repeatable)")
 	args = parser.parse_args()
@@ -366,6 +372,8 @@ def main():
 	mame = read_listxml([args.mame, "-listxml"], args.mame_xml)
 	catver = read_catver(args.catver)
 	curated, curated_records = read_curated(args.curated)
+	with open(args.platform, encoding="utf-8") as f:
+		platforms = json.load(f)
 	override, standalone = read_source_flags(ROOT)
 	rom_dirs = [] if args.no_chd else read_rom_dirs()
 
@@ -399,8 +407,10 @@ def main():
 
 	sections = []
 
-	def section(title, description, lines, note=None):
-		sections.append((len(sections) + 1, title, description, lines, note))
+	def section(title, description, lines, note=None, count=None):
+		if count is None:
+			count = sum(1 for l in lines if not l.startswith((" ", "==")))
+		sections.append((len(sections) + 1, title, description, lines, note, count))
 
 	common = sorted(n for n in adv if n in mame)
 	adv_only = sorted(n for n in adv if n not in mame)
@@ -850,16 +860,53 @@ def main():
 		"Informational: these categories are excluded from the missing and working status sections.",
 		lines)
 
+	# --- changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform and status
+	def category(n):
+		# the sets not in MAME have no catver.ini entry, then the AdvanceMAME category.ini, the parent and curated.json are tried
+		for c in (n, adv[n].cloneof):
+			if c and (catver.get(c) or adv_category.get(c)):
+				return top_category(catver.get(c) or adv_category.get(c))
+		return top_category(curated_genre.get(n) or "") or "no category"
+
+	adv_category = read_catver(os.path.join(ROOT, "support/category.ini"))
+	curated_genre = {n: rec.get("genre") for rec in curated_records for n in rec.get("shortnames", [])}
+	groups = defaultdict(list)
+	for n in sorted(adv):
+		a = adv[n]
+		if not a.working:
+			continue
+		if n not in mame:
+			status = 0
+		elif not mame[n].working:
+			status = 1
+		else:
+			continue
+		genre = category(n)
+		if genre in NON_ARCADE_CATEGORIES:
+			continue
+		info = ", ".join(v for v in (a.year or (mame[n].year if n in mame else ""), a.manufacturer) if v)
+		# same platform of games.json, the sets of the unlisted source files are generic "Arcade"
+		groups[(platforms.get(a.sourcefile, "Arcade"), status)].append((a.description.lower(), "\t\t%s - %s (%s) - %s" % (n, a.description, info, genre)))
+	lines = []
+	for platform, status in sorted(groups, key=lambda k: (k[0].lower(), k[1])):
+		games = groups[(platform, status)]
+		lines.append("\t%s - %s (%d sets)" % (platform, ("not in MAME", "not working in MAME")[status], len(games)))
+		lines.extend(line for _, line in sorted(games))
+	section("Changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform (excluding NON_ARCADE_CATEGORIES)",
+		"AdvanceMAME sets working, that MAME marks as not working or that do not exist in MAME, grouped by the platform of support/platform.json "
+		"(\"Arcade\" for the source files not listed there) and by status, sorted by description. "
+		"The category is the genre without the subgenre of catver.ini, or of support/category.ini, of the parent, or of curated.json, and the games in NON_ARCADE_CATEGORIES are excluded.",
+		lines, count=sum(len(v) for v in groups.values()))
+
 	# --- output
 	print("AdvanceMAME sets: %d (%d in MAME, %d not in MAME)" % (len(adv), len(common), len(adv_only)))
 	print("MAME machines: %d" % len(mame))
 	print()
-	for number, title, description, lines, note in sections:
-		count = sum(1 for l in lines if not l.startswith((" ", "==")))
+	for number, title, description, lines, note, count in sections:
 		print("#%-3d %-100s %d" % (number, title, count))
 	print()
 	only = {int(s) for s in args.section} if args.section else None
-	for number, title, description, lines, note in sections:
+	for number, title, description, lines, note, count in sections:
 		if only and number not in only:
 			continue
 		# always print the header, also of the empty sections, to show that they were checked

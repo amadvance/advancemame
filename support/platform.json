@@ -108,6 +108,7 @@
   "mcr.c": "Bally Midway MCR",
   "mcr3.c": "Bally Midway MCR-3",
   "mcr68.c": "Bally Midway MCR-68",
+  "williams.c": "Williams 6809 hardware",
   "balsente.c": "Bally/Sente SAC-1",
   "seibuspi.c": "Seibu SPI",
   "psikyo.c": "Psikyo 68EC020",
@@ -136,5 +137,7 @@
   "cvs.c": "Century CVS",
   "pacman.c": "Namco Pac-Man hardware",
   "galaxian.c": "Namco Galaxian hardware",
-  "gng.c": "Capcom Ghosts'n Goblins hardware"
+  "galaga.c": "Namco Galaga hardware",
+  "gng.c": "Capcom Ghosts'n Goblins hardware",
+  "dkong.c": "Nintendo Donkey Kong hardware"
 }
