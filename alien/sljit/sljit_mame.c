@@ -17,6 +17,11 @@
 #include "sljit_mame.h"
 
 #if SLJIT_MAME_SUPPORTED
+/* chunks of 1 MB instead of 64 KB: the SH-4 recompiler never frees its
+   blocks, so its code only grows by many MB, and larger chunks need fewer
+   mmap calls and leave fewer unused chunk tails in the free list scanned by
+   the allocations. The pages not yet written take no physical memory */
+#define CHUNK_SIZE (sljit_uw)0x100000
 #include "sljitLir.c"
 
 sljit_uw sljit_mame_code_size(void)
