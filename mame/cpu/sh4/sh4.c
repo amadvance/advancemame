@@ -31,7 +31,8 @@
  * invalidates the instruction cache writing CCR with ICI, as the NAOMI and
  * Atomiswave BIOS do before they jump to the game they loaded. Code written
  * without that invalidation, legal when the instruction cache is off, runs
- * stale.
+ * stale. With SH4_JIT_IGNORE_GAME_ICI the invalidations of the code in the
+ * game RAM are ignored, for the games that invalidate without new code.
  */
 
 #include <math.h>

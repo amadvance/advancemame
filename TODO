@@ -115,12 +115,3 @@ First measure the cost of the codemap in the mips3 and ppc602 profiles: if the
 check in the stores costs little, it is not worth the risk. Then check every
 game of the drivers, as done for SH-4 (md5 of the snapshots against a binary
 with the codemap).
-
-- Count the SH-4 JIT flushes in Shikigami no Shiro II (shikgam2) when the
-  NAOMI GD-ROM games are added
-The SH-4 JIT flushes all its translations when the software writes CCR with
-ICI. Flycast notes that this game invalidates the instruction cache often
-(core/hw/sh4/modules/ccn.cpp in resource/flycast): count the flushes, and
-measure their cost in a profile. If they are too many, flush only the pages
-written since the last flush, or write protect the pages with compiled code
-as Flycast does.

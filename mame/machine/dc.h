@@ -29,6 +29,7 @@
 #define IST_DMA_SORT 0x00100000
 #define IST_DMA_AICA 0x00008000
 #define IST_EXT_AICA 0x00000002
+#define IST_EXT_DIMM 0x00000008
 
 /* the memories, set by AM_BASE in the memory map of the driver */
 extern UINT64* dc_mainram;

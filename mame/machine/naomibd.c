@@ -69,12 +69,14 @@
  * cartridge serial EEPROM is the single X76F100 of x76f100.c. The header
  * of the cartridge is read for the driver as in Flycast, in plain text or
  * decrypted for the M4 boards, after the first 8 MB for the Namco M2
- * cartridges.
+ * cartridges. The DIMM board of the GD-ROM games is a board type with the
+ * decrypted program of naomigd.c, mirrored in its memory as in MAME.
  */
 
 #include "driver.h"
 #include "machine/naomibd.h"
 #include "machine/naomig1.h"
+#include "machine/naomigd.h"
 #include "machine/sega315_5881.h"
 #include "machine/x76f100.h"
 
@@ -324,6 +326,9 @@ static void board_setup_address(UINT32 address, int is_dma)
 	case NAOMI_BOARD_M2 :
 		rom_cur_address = address;
 		break;
+	case NAOMI_BOARD_GDROM :
+		rom_cur_address = address & (bd_size - 1);
+		break;
 	case NAOMI_BOARD_M4 :
 		rom_cur_address = address & 0x1ffffffe;
 		encryption = (rom_offset & 0x40000000) != 0;
@@ -363,6 +368,8 @@ static const UINT8* board_get_buffer(UINT32* limit, int is_dma)
 	}
 
 	switch (bd.type) {
+	case NAOMI_BOARD_GDROM :
+		return naomi_gdrom_data(rom_cur_address, limit);
 	case NAOMI_BOARD_M2 :
 		if (rom_cur_address & 0x40000000) {
 			if (rom_cur_address == 0x4001fffe) {
@@ -411,8 +418,12 @@ static void board_advance(UINT32 size)
 			else
 				m4_fill();
 		}
-	} else
+	} else {
 		rom_cur_address += size;
+		/* the DIMM memory is mirrored */
+		if (bd.type == NAOMI_BOARD_GDROM)
+			rom_cur_address &= bd_size - 1;
+	}
 }
 
 static void board_write(UINT32 offset, UINT16 data)
@@ -483,6 +494,9 @@ void naomi_board_init(const struct naomi_board_config* config, UINT8* rom, UINT3
 	case NAOMI_BOARD_M2 :
 		sega315_5881_init(bd.key, m2_read_callback);
 		break;
+	case NAOMI_BOARD_GDROM :
+		bd_size = naomi_gdrom_size();
+		break;
 	case NAOMI_BOARD_M4 :
 		subkey1 = (pic[0x5e2] << 8) | pic[0x5e0];
 		subkey2 = (pic[0x5e6] << 8) | pic[0x5e4];
@@ -532,6 +546,8 @@ void naomi_board_reset(void)
 	cfi_mode = 0;
 	if (bd.type == NAOMI_BOARD_M2)
 		sega315_5881_reset();
+	if (bd.type == NAOMI_BOARD_GDROM)
+		naomi_gdrom_reset();
 	naomi_g1_reset();
 	x76f100_reset();
 }
@@ -594,6 +610,14 @@ static UINT16 board_read(unsigned reg)
 		if (bd.type == NAOMI_BOARD_M4)
 			return bd.id & 0xff80;
 		break;
+	case 0x1e / 2 :
+	case 0x20 / 2 :
+	case 0x22 / 2 :
+	case 0x24 / 2 :
+	case 0x26 / 2 :
+		if (bd.type == NAOMI_BOARD_GDROM)
+			return naomi_dimm_r(reg - 0x1e / 2);
+		break;
 	case 0x3e / 2 :
 		return x76f100_sda_read() << 15;
 	}
@@ -626,6 +650,14 @@ static void board_reg_write(unsigned reg, UINT16 data)
 		break;
 	case 0x0a / 2 :
 		dma_count = data;
+		break;
+	case 0x1e / 2 :
+	case 0x20 / 2 :
+	case 0x22 / 2 :
+	case 0x24 / 2 :
+	case 0x26 / 2 :
+		if (bd.type == NAOMI_BOARD_GDROM)
+			naomi_dimm_w(reg - 0x1e / 2, data);
 		break;
 	case 0x3c / 2 :
 		x76f100_cs_write((data >> 2) & 1);

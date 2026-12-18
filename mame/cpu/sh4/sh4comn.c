@@ -495,7 +495,12 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 
 	switch (offset) {
 	case CCR :
-		if (data & 0x800) /* ICI: instruction cache invalidation */
+		/*
+		 * ICI: instruction cache invalidation. With SH4_JIT_IGNORE_GAME_ICI only the invalidations
+		 * of the BIOS flush the JIT: shikgam2 invalidates at each thread switch without new code,
+		 * and recompiling all the code at each one stalls it.
+		 */
+		if ((data & 0x800) && !((sh4.jit_flags & SH4_JIT_IGNORE_GAME_ICI) && (sh4.pc & AM) >= SH4_GAME_RAM))
 			sh4_jit_invalidate_all();
 		break;
 
