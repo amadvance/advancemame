@@ -4821,6 +4821,11 @@ const game_driver * const drivers[] =
 	DRIVER( srmdb )		/* (c) 1993 bootleg / Konami */
 	DRIVER( barek3mb )	/* (c) 1994 bootleg / Sega */
 	DRIVER( barek2ch )	/* (c) 1994 bootleg */
+	DRIVER( contrambc )	/* (c) 1995 bootleg (Conny / Chuangyi) */
+	DRIVER( sidepmbc )	/* (c) 1995 bootleg (Conny) */
+	DRIVER( 3in1mbc )	/* (c) 1995 bootleg (Conny) */
+	DRIVER( barek3mbc )	/* (c) 1995 bootleg (Conny) */
+	DRIVER( mickeycmb )	/* (c) 1996 bootleg (Conny) */
 
 	/* Sega MegaTech, the number shown is on the label of the instruction rom */
  	DRIVER( megatech )

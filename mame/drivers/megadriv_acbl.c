@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:David Haywood, Mariusz Wojcieszek, Angelo Salese, Tomasz Slanina, Roberto Fresca, Grull Osgo
+// copyright-holders:David Haywood, Mariusz Wojcieszek, Angelo Salese, Tomasz Slanina, Roberto Fresca, Grull Osgo, Stephane Humbert
 /*
  * Sega Mega Drive / Genesis based bootlegs
  *
@@ -15,6 +15,9 @@
  *     Bare Knuckle, Bare Knuckle II (barek2ch), Bare Knuckle III,
  *     Mortal Kombat 3, Sunset Riders, Super Street Fighter II,
  *     Bare Knuckle III / Sunset Riders (2 in 1)
+ * Conny bootlegs with one DIP switch bank and coin interrupts:
+ *     Contra, Side Pocket, Bare Knuckle III, The Great Hongyun Shu 1996,
+ *     Gunstar Heroes / Snake Rattle n' Roll / Joe & Mac (3 in 1)
  *
  * The PIC of barek2mb is emulated, as in MAME. The PIC dumps of aladmdb
  * and jparkmb are not part of these sets: their PIC is simulated (coins
@@ -23,6 +26,17 @@
  *
  * Mortal Kombat 3, Super Street Fighter II, Bare Knuckle and the 2 in 1
  * have 6 button pads (MAME's TH counter, reset after 1.5ms with TH high).
+ */
+
+/*
+ * Differences from MAME:
+ * - Uses the shared legacy Genesis VDP, sound, I/O and interrupt emulation.
+ * - The six-button pad timeout is measured in scanlines.
+ * - Aladdin and Jurassic Park use simulated PIC protection.
+ * - Conny coin input transitions pulse IRQ7 using the legacy 68000 core's
+ *   edge-triggered NMI handling.
+ * - The Conny 3-in-1 copies the selected ROM into the first megabyte so
+ *   direct cartridge reads by the legacy Z80 sound path see the same bank.
  */
 
 #include "driver.h"
@@ -36,6 +50,59 @@ static int acbl_6button; /* 6 button pads */
 static int acbl_xyz_port; /* input port of player 1 X, Y, Z */
 static int acbl_exp_port; /* input port of the 3rd I/O port, -1 = none */
 static int acbl_iack; /* interrupts acknowledged by the 68000, gated by the VDP enables */
+static int conny_multigame;
+static UINT8 conny_gamebank;
+
+/**
+ * Keep the 68000, VDP DMA and Z80's direct ROM reads on the same game.
+ */
+static void conny_set_gamebank(void)
+{
+	UINT8* rom = memory_region(REGION_CPU1);
+
+	if (conny_gamebank)
+		memcpy(rom, rom + conny_gamebank * 0x100000, 0x100000);
+	else
+		memset(rom, 0xff, 0x100000);
+}
+
+static WRITE16_HANDLER(conny_gamebank_w)
+{
+	if (ACCESSING_MSB) {
+		int bank = (data >> 8) & 3;
+
+		if (conny_gamebank != bank) {
+			conny_gamebank = bank;
+			conny_set_gamebank();
+		}
+	}
+}
+
+static void conny_coin_changed(void* param, UINT32 oldval, UINT32 newval)
+{
+	/* The coin handler needs IRQ7 at both the leading and trailing edges. */
+	cpunum_set_input_line(0, 7, PULSE_LINE);
+}
+
+static WRITE16_HANDLER(conny_ctrl_w)
+{
+	/* Mickey writes $ffff to BUSREQ; only bit 8 controls the bus grant. */
+	if (offset == 0x80 || offset == 0x100) {
+		data = ACCESSING_MSB ? data & 0x0100 : (data & 1) << 8;
+		genesis_ctrl_w(offset, data, 0);
+	} else {
+		genesis_ctrl_w(offset, data, mem_mask);
+	}
+}
+
+static WRITE16_HANDLER(conny_z80_w)
+{
+	/* The second 8K window mirrors sound RAM on these cartridge boards. */
+	offset &= 0x3fff;
+	if (offset < 0x2000)
+		offset &= 0x0fff;
+	megaplay_68k_to_z80_w(offset, data, mem_mask);
+}
 
 static UINT8 pad_th[2]; /* TH as seen by the pads */
 static UINT8 pad_phase[2]; /* 6 button pad: TH rising edges */
@@ -252,6 +319,11 @@ static MACHINE_START(acbl)
 
 static MACHINE_RESET(acbl)
 {
+	if (conny_multigame) {
+		conny_gamebank = 1;
+		conny_set_gamebank();
+	}
+
 	memory_set_bankptr(1, genesis_z80_ram);
 	memory_set_bankptr(2, genesis_z80_ram);
 
@@ -279,6 +351,7 @@ static MACHINE_RESET(acbl)
 static void acbl_config(UINT8 version, int six_button, int exp_port, int xyz_port)
 {
 	acbl_iack = 0;
+	conny_multigame = 0;
 	acbl_version = version;
 	acbl_6button = six_button;
 	acbl_exp_port = exp_port;
@@ -323,6 +396,18 @@ static ADDRESS_MAP_START(md_bootleg_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc00000, 0xc0001f) AM_WRITE(genesis_vdp_w) /* VDP Access */
 	AM_RANGE(0xfe0000, 0xfeffff) AM_WRITE(MWA16_BANK4)
 	AM_RANGE(0xff0000, 0xffffff) AM_WRITE(MWA16_RAM) AM_BASE(&genesis_68k_ram) /* Main Ram */
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(conny_map, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x3fffff) AM_ROM
+	AM_RANGE(0x800000, 0x800001) AM_READ(input_port_3_word_r) /* DSW */
+	AM_RANGE(0x840000, 0x840001) AM_READ(input_port_2_word_r) /* coins */
+	AM_RANGE(0xa00000, 0xa0ffff) AM_READWRITE(genesis_68k_to_z80_r, conny_z80_w)
+	AM_RANGE(0xa10000, 0xa1001f) AM_READWRITE(acbl_io_r, acbl_io_w) AM_BASE(&genesis_io_ram)
+	AM_RANGE(0xa11000, 0xa11203) AM_READWRITE(genesis_ctrl_r, conny_ctrl_w)
+	AM_RANGE(0xc00000, 0xc0001f) AM_READWRITE(genesis_vdp_r, genesis_vdp_w)
+	AM_RANGE(0xd00000, 0xd0001f) AM_READWRITE(genesis_vdp_r, genesis_vdp_w)
+	AM_RANGE(0xe00000, 0xe0ffff) AM_MIRROR(0x1f0000) AM_RAM AM_BASE(&genesis_68k_ram)
 ADDRESS_MAP_END
 
 /* the plain cartridge map */
@@ -446,6 +531,13 @@ static MACHINE_DRIVER_START(megadrvb)
 	MDRV_IMPORT_FROM(genesis)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(megadrvb_readmem, megadrvb_writemem)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(conny)
+	MDRV_IMPORT_FROM(megadrvb)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(conny_map, 0)
+	MDRV_CPU_VBLANK_INT(megaplay_vblank_interrupt, 1)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(megadrvb_6b)
@@ -1112,6 +1204,37 @@ INPUT_PORTS_START(barek3a)
 	PORT_DIPSETTING(0x00, "Very Hard")
 INPUT_PORTS_END
 
+INPUT_PORTS_START(conny)
+	ACBL_PAD(1, IPT_START1, IPT_BUTTON1, IPT_BUTTON2, IPT_BUTTON3)
+	ACBL_PAD(2, IPT_START2, IPT_BUTTON1, IPT_BUTTON2, IPT_BUTTON3)
+
+	PORT_START_TAG("COINS")
+	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_COIN1) PORT_IMPULSE(1)
+	PORT_BIT(0xfffe, IP_ACTIVE_HIGH, IPT_UNKNOWN)
+
+	PORT_START_TAG("DSW")
+	ACBL_DIP_UNKNOWN(0x01, "DSW:1")
+	ACBL_DIP_UNKNOWN(0x02, "DSW:2")
+	ACBL_DIP_UNKNOWN(0x04, "DSW:3")
+	ACBL_DIP_UNKNOWN(0x08, "DSW:4")
+	ACBL_DIP_UNKNOWN(0x10, "DSW:5")
+	ACBL_DIP_UNKNOWN(0x20, "DSW:6")
+	ACBL_DIP_UNKNOWN(0x40, "DSW:7")
+	ACBL_DIP_UNKNOWN(0x80, "DSW:8")
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(sidepmbc)
+	PORT_INCLUDE(conny)
+
+	PORT_MODIFY("DSW")
+	PORT_DIPNAME(0x03, 0x03, DEF_STR(Lives))
+	PORT_DIPSETTING(0x00, "2")
+	PORT_DIPSETTING(0x03, "3")
+	PORT_DIPSETTING(0x02, "3 (duplicate)")
+	PORT_DIPSETTING(0x01, "4")
+INPUT_PORTS_END
+
 ROM_START(aladmdb)
 	ROM_REGION(0x400000, REGION_CPU1, 0) /* 68000 Code */
 	ROM_LOAD16_BYTE("m1.bin", 0x000001, 0x080000, CRC(5e2671e4) SHA1(54705c7614fc7b5a1065478fa41f51dd1d8045b7))
@@ -1270,6 +1393,55 @@ ROM_START(barekch) /* all 27c010 */
 	ROM_LOAD16_BYTE("2.u2", 0x000000, 0x020000, CRC(7d4ad276) SHA1(9ab2a28356cc5c36eee8dba40c04a64cf5d2cfde))
 	ROM_LOAD16_BYTE("3.u3", 0x040001, 0x020000, CRC(af6a9122) SHA1(0f2bac1ad20f5918b04dd5a503121445029e4c84))
 	ROM_LOAD16_BYTE("4.u4", 0x040000, 0x020000, CRC(98245384) SHA1(f4f96f369764a7d204ec414f053b25da662ff401))
+ROM_END
+
+ROM_START(sidepmbc)
+	ROM_REGION(0x400000, REGION_CPU1, 0)
+	ROM_LOAD16_BYTE("rom1.bin", 0x000000, 0x080000, CRC(dcf02dc9) SHA1(310832183aa4fcafd434d15ee80cfb07e38fa1d2))
+	ROM_LOAD16_BYTE("rom2.bin", 0x000001, 0x080000, CRC(b0b14bf5) SHA1(92a4f4346381ac21a0a31822df7e339d6f3207f8))
+ROM_END
+
+ROM_START(contrambc)
+	ROM_REGION(0x400000, REGION_CPU1, 0)
+	ROM_LOAD16_BYTE("rom.m3", 0x000000, 0x080000, CRC(990f824d) SHA1(95f769a9f9263479ca74fdaee12a3eae16cae432))
+	ROM_LOAD16_BYTE("rom.m6", 0x000001, 0x080000, CRC(ab83e795) SHA1(cd2da23ffd5e0ca954bcdfd2a9f48e16cdd587a0))
+	ROM_LOAD16_BYTE("rom.m2", 0x100000, 0x080000, CRC(28b9d1a9) SHA1(0a7536088e61239c5c777847e57b282289b006f2))
+	ROM_LOAD16_BYTE("rom.m5", 0x100001, 0x080000, CRC(1c92ebf1) SHA1(33e7aff01fa9db7900a4e1a834772e128c06b148))
+ROM_END
+
+ROM_START(3in1mbc)
+	ROM_REGION(0x400000, REGION_CPU1, ROMREGION_ERASEFF)
+	/* Gunstar Heroes */
+	ROM_LOAD16_BYTE("rom6.bin", 0x100000, 0x080000, CRC(7e333c36) SHA1(db2dc129d96a31bc1021cc7ce9538f3b2a9306bb))
+	ROM_LOAD16_BYTE("rom3.bin", 0x100001, 0x080000, CRC(7e3bded6) SHA1(1073c73535e89211b3d329f1119cc95a9d522686))
+	/* Snake Rattle n Roll */
+	ROM_LOAD16_BYTE("rom4.bin", 0x200000, 0x080000, CRC(6faf99cd) SHA1(fa8960afd5200c230cdc19801114169fbb87cdea)) /* 1xxxxxxxxxxxxxxxxxx = 0x00 */
+	ROM_LOAD16_BYTE("rom1.bin", 0x200001, 0x080000, CRC(a7d2adb9) SHA1(3b6a1c6fb26303594da166f3d5b8542da1e949cb)) /* 1xxxxxxxxxxxxxxxxxx = 0x00 */
+	/* Joe & Mac */
+	ROM_LOAD16_BYTE("rom5.bin", 0x300000, 0x080000, CRC(f869f746) SHA1(0a7ac33fd844732a5384f173f422213134211d75))
+	ROM_LOAD16_BYTE("rom2.bin", 0x300001, 0x080000, CRC(de60da62) SHA1(62d811dda61390e8d89b52c4a77d94f209cfcc72))
+ROM_END
+
+ROM_START(barek3mbc)
+	ROM_REGION(0x400000, REGION_CPU1, 0)
+	ROM_LOAD16_BYTE("rom6.bin", 0x000000, 0x080000, CRC(a0f9cf5d) SHA1(94042fa0c49380dc5387fd6a24cfc4cbc13ff726))
+	ROM_LOAD16_BYTE("rom3.bin", 0x000001, 0x080000, CRC(b6becf5f) SHA1(dd9e1ba398dc37c76d4a240904360d9342a10738))
+	ROM_LOAD16_BYTE("rom5.bin", 0x100000, 0x080000, CRC(d4f52553) SHA1(3f6554cafef79c15362840e06269d3584f738426))
+	ROM_LOAD16_BYTE("rom2.bin", 0x100001, 0x080000, CRC(0c6daeae) SHA1(7479be3e1ecaa4cf0ecf55b118a5f44f9159b8a9))
+	ROM_LOAD16_BYTE("rom4.bin", 0x200000, 0x080000, CRC(4e91f0df) SHA1(119694402da11c882013d6ecd9c542eb1d1ec8ad))
+	ROM_LOAD16_BYTE("rom1.bin", 0x200001, 0x080000, CRC(ade4166b) SHA1(c0c6603fea1c09af597084bcf61035339cd6a012))
+ROM_END
+
+ROM_START(mickeycmb) /* THE GREAT 鴻運鼠 1996 */
+	ROM_REGION(0x400000, REGION_CPU1, 0)
+	ROM_LOAD16_BYTE("rom6.bin", 0x000000, 0x080000, CRC(7baaf248) SHA1(3669c0961d82e6eb266f6e91211d4c9acf67493f))
+	ROM_LOAD16_BYTE("rom3.bin", 0x000001, 0x080000, CRC(929b37ab) SHA1(9a54224f984efa67ac58aaac013229385027085f))
+	ROM_LOAD16_BYTE("rom5.bin", 0x100000, 0x080000, CRC(12cea2a1) SHA1(75a7534bdeec036bcbdd221d946ba6048bf90a01))
+	ROM_LOAD16_BYTE("rom2.bin", 0x100001, 0x080000, CRC(98d40da0) SHA1(b95036fd25d782b9f742ef4b7b3a4b99bc656b43))
+	/* the following 2 ROMs were on the PCB but were probably randomly fitted to make the PCB seem complete on pics */
+	/* they could almost surely be safely removed from the set */
+	ROM_LOAD16_BYTE("rom4.bin", 0x200000, 0x080000, CRC(4e674e04) SHA1(7c46b849f76ffd8fff9d781515f1a88bf12abe2f)) /* program ROM for TOYOMARU SANGYOU (pachinko) */
+	ROM_LOAD16_BYTE("rom1.bin", 0x200001, 0x080000, CRC(444c1236) SHA1(3693f321382a1d4349f1bdfc479a78c4e540f747)) /* some kind of ADPCM ROM */
 ROM_END
 
 static WRITE16_HANDLER(aladbl_w)
@@ -1710,6 +1882,55 @@ static DRIVER_INIT(barek3a)
 
 }
 
+static READ16_HANDLER(conny_bit6_r)
+{
+	return 0x40;
+}
+
+static READ16_HANDLER(conny_bit7_r)
+{
+	return 0x80;
+}
+
+static void conny_init(offs_t prot_addr, read16_handler prot_r)
+{
+	acbl_config(0x20, 0, -1, 0);
+	acbl_iack = 1;
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, prot_addr, prot_addr + 1, 0, 0, prot_r);
+	input_port_set_changed_callback(port_tag_to_index("COINS"), 1, conny_coin_changed, 0);
+}
+
+static DRIVER_INIT(contrambc)
+{
+	conny_init(0x860000, conny_bit6_r);
+}
+
+static DRIVER_INIT(sidepmbc)
+{
+	conny_init(0x8a0000, conny_bit7_r);
+}
+
+static DRIVER_INIT(3in1mbc)
+{
+	conny_init(0x880000, conny_bit7_r);
+	conny_multigame = 1;
+	conny_gamebank = 1;
+	conny_set_gamebank();
+	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x820000, 0x820001, 0, 0, conny_gamebank_w);
+	state_save_register_global(conny_gamebank);
+	state_save_register_func_postload(conny_set_gamebank);
+}
+
+static DRIVER_INIT(barek3mbc)
+{
+	conny_init(0x820000, conny_bit6_r);
+}
+
+static DRIVER_INIT(mickeycmb)
+{
+	conny_init(0x8c0000, conny_bit7_r);
+}
+
 /* with PIC protection */
 GAME(1993, aladmdb, 0, megadrvb, aladbl, aladbl, ROT0, "bootleg / Sega", "Aladdin (bootleg of Mega Drive version)", 0)
 GAMEO(1993, sonic2mb, mp_soni2, 0, md_bootleg, sonic2mb, sonic2mb, ROT0, "bootleg / Sega", "Sonic The Hedgehog 2 (bootleg of Mega Drive version)", 0) /* Unofficial Mega Drive arcade conversion of the Mega Play game */
@@ -1729,4 +1950,11 @@ GAMEO(1994, ssf2mdb, ssf2, 0, ssf2mdb, ssf2mdb, ssf2mdb, ROT0, "bootleg / Capcom
 GAMEO(1993, srmdb, ssriders, 0, megadrvb, srmdb, srmdb, ROT0, "bootleg / Konami", "Sunset Riders (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg with shortened and altered arcade stages */
 GAME(1994, barek3mb, 0, megadrvb, barek3, barek3, ROT0, "bootleg / Sega", "Bare Knuckle III (scrambled bootleg of Mega Drive version)", 0)
 GAMEO(1994, barek2ch, mp_sor2, 0, md_bootleg, barek2ch, barek2ch, ROT0, "bootleg", "Bare Knuckle II (scrambled bootleg of Mega Drive version)", 0) /* Scrambled Mega Drive bootleg of Streets of Rage II */
+
+/* Conny bootlegs */
+GAME(1995, contrambc, 0, conny, conny, contrambc, ROT0, "bootleg (Conny / Chuangyi)", "Contra (Conny bootleg of Mega Drive version)", 0) /* shuffled levels; can softlock on continue */
+GAME(1995, sidepmbc, 0, conny, sidepmbc, sidepmbc, ROT0, "bootleg (Conny)", "Side Pocket (Conny bootleg of Mega Drive version)", 0) /* pressing start without credits is buggy */
+GAME(1995, 3in1mbc, 0, conny, conny, 3in1mbc, ROT0, "bootleg (Conny)", "Gunstar Heroes / Snake Rattle n' Roll / Joe & Mac (Conny bootleg of Mega Drive versions)", 0) /* buttons during attract switch games; switching during Gunstar Heroes' title animation can crash */
+GAME(1995, barek3mbc, 0, conny, conny, barek3mbc, ROT0, "bootleg (Conny)", "Bare Knuckle III (Conny bootleg of Mega Drive version)", 0)
+GAME(1996, mickeycmb, 0, conny, conny, mickeycmb, ROT0, "bootleg (Conny)", "The Great Hongyun Shu 1996 (Conny bootleg of Mega Drive version)", 0)
 
