@@ -471,7 +471,7 @@ $(OBJ)/amiga.a: \
 	$(OBJ)/drivers/upscope.o \
 
 $(OBJ)/atari.a: \
- 	$(OBJ)/drivers/atarigx2.o $(OBJ)/vidhrdw/atarigx2.o \
+	$(OBJ)/drivers/atarigx2.o $(OBJ)/machine/atarixga.o $(OBJ)/vidhrdw/atarigx2.o \
 	$(OBJ)/drivers/arcadecl.o $(OBJ)/vidhrdw/arcadecl.o \
 	$(OBJ)/drivers/asteroid.o $(OBJ)/machine/asteroid.o $(OBJ)/sndhrdw/asteroid.o $(OBJ)/sndhrdw/llander.o \
 	$(OBJ)/drivers/atarifb.o $(OBJ)/machine/atarifb.o $(OBJ)/sndhrdw/atarifb.o $(OBJ)/vidhrdw/atarifb.o \
