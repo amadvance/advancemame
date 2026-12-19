@@ -43,6 +43,8 @@
 
 #include "driver.h"
 #include "sound/samples.h"
+#include "sound/sn76477.h"
+#include "sound/custom.h"
 
 extern unsigned char* astrof_color;
 extern unsigned char* tomahawk_protection;
@@ -58,9 +60,12 @@ WRITE8_HANDLER(tomahawk_video_control2_w);
 READ8_HANDLER(tomahawk_protection_r);
 WRITE8_HANDLER(astrof_sample1_w);
 WRITE8_HANDLER(astrof_sample2_w);
+WRITE8_HANDLER(tomahawk_audio_w);
+MACHINE_RESET(tomahawk);
 
 extern struct Samplesinterface astrof_samples_interface;
-extern struct Samplesinterface tomahawk_samples_interface;
+extern struct SN76477interface tomahawk_sn76477_interface;
+extern struct CustomSound_interface tomahawk_custom_interface;
 
 static int abattle_count;
 
@@ -104,15 +109,24 @@ static ADDRESS_MAP_START(astrof_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xd000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
+static READ8_HANDLER(tomahawk_in0_r)
+{
+	/* the flip screen is set only in cocktail mode, and then player 2 is playing */
+	if (flip_screen)
+		return (input_port_0_r(0) & 0xe0) | (input_port_3_r(0) & 0x1f);
+
+	return input_port_0_r(0);
+}
+
 static ADDRESS_MAP_START(tomahawk_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x03ff) AM_RAM
 	AM_RANGE(0x4000, 0x5fff) AM_RAM AM_WRITE(tomahawk_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
 	AM_RANGE(0x8003, 0x8003) AM_WRITE(MWA8_RAM) AM_BASE(&astrof_color)
 	AM_RANGE(0x8004, 0x8004) AM_WRITE(astrof_video_control1_w)
 	AM_RANGE(0x8005, 0x8005) AM_WRITE(tomahawk_video_control2_w)
-	AM_RANGE(0x8006, 0x8006) AM_WRITE(MWA8_NOP) /* Sound triggers */
+	AM_RANGE(0x8006, 0x8006) AM_WRITE(tomahawk_audio_w)
 	AM_RANGE(0x8007, 0x8007) AM_WRITE(MWA8_RAM) AM_BASE(&tomahawk_protection)
-	AM_RANGE(0xa000, 0xa000) AM_READ(input_port_0_r)
+	AM_RANGE(0xa000, 0xa000) AM_READ(tomahawk_in0_r)
 	AM_RANGE(0xa001, 0xa001) AM_READ(input_port_1_r) /* IN1 */
 	AM_RANGE(0xa003, 0xa003) AM_READ(tomahawk_protection_r)
 	AM_RANGE(0xd000, 0xffff) AM_ROM
@@ -262,13 +276,13 @@ INPUT_PORTS_START(tomahawk)
 	PORT_DIPSETTING(0x04, DEF_STR(1C_2C))
 /* 0x0c gives 2 Coins/1 Credit */
 
-	PORT_DIPNAME(0x30, 0x00, DEF_STR(Bonus_Life))
+	PORT_DIPNAME(0x30, 0x00, DEF_STR(Bonus_Life)) /* table at 0xf428 */
 	PORT_DIPSETTING(0x00, "5000")
 	PORT_DIPSETTING(0x10, "7000")
 	PORT_DIPSETTING(0x20, "10000")
 	PORT_DIPSETTING(0x30, DEF_STR(None))
 
-	PORT_DIPNAME(0x40, 0x00, DEF_STR(Difficulty)) /* Only on Tomahawk 777 */
+	PORT_DIPNAME(0x40, 0x00, DEF_STR(Difficulty))
 	PORT_DIPSETTING(0x00, DEF_STR(Easy))
 	PORT_DIPSETTING(0x40, DEF_STR(Hard))
 
@@ -286,6 +300,29 @@ INPUT_PORTS_START(tomahawk)
 	PORT_DIPNAME(0x02, 0x00, DEF_STR(Cabinet))
 	PORT_DIPSETTING(0x00, DEF_STR(Upright))
 	PORT_DIPSETTING(0x02, DEF_STR(Cocktail))
+
+	/* the cocktail controls are multiplexed on IN0 by the flip screen */
+	PORT_START_TAG("P2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_4WAY PORT_COCKTAIL
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_COCKTAIL
+	PORT_BIT(0xe0, IP_ACTIVE_HIGH, IPT_UNUSED)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(tomahawk1)
+	PORT_INCLUDE(tomahawk)
+
+	PORT_MODIFY("DSW")
+	PORT_DIPNAME(0x30, 0x00, DEF_STR(Bonus_Life)) /* table at 0xf3c8 */
+	PORT_DIPSETTING(0x00, "3000")
+	PORT_DIPSETTING(0x10, "5000")
+	PORT_DIPSETTING(0x20, "7000")
+	PORT_DIPSETTING(0x30, DEF_STR(None))
+	PORT_DIPNAME(0x40, 0x00, DEF_STR(Unused))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x40, DEF_STR(On))
 INPUT_PORTS_END
 
 static MACHINE_DRIVER_START(astrof)
@@ -327,14 +364,22 @@ static MACHINE_DRIVER_START(tomahawk)
 	MDRV_IMPORT_FROM(astrof)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(tomahawk_map, 0)
+	MDRV_MACHINE_RESET(tomahawk)
 
 	/* video hardware */
 	MDRV_PALETTE_LENGTH(32)
 
 	/* sound hardware */
-	MDRV_SOUND_REPLACE("samples", SAMPLES, 0)
-	MDRV_SOUND_CONFIG(tomahawk_samples_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
+	MDRV_SOUND_REMOVE("samples")
+	MDRV_SOUND_ADD(SN76477, 0)
+	MDRV_SOUND_CONFIG(tomahawk_sn76477_interface)
+	/* the SN76477 square wave is full scale, this is close to the MAME level */
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.28)
+
+	/* lowered to leave headroom when several effects overlap */
+	MDRV_SOUND_ADD(CUSTOM, 0)
+	MDRV_SOUND_CONFIG(tomahawk_custom_interface)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.75)
 MACHINE_DRIVER_END
 
 ROM_START(astrof)
@@ -571,6 +616,6 @@ GAME(1979, abattle2, astrof, abattle, abattle, abattle, ROT90, "bootleg? (Sidam)
 GAME(1979, afire, astrof, abattle, abattle, afire, ROT90, "bootleg (Rene Pierre)", "Astro Fire", 0)
 GAME(1979, acombat, astrof, abattle, abattle, afire, ROT90, "bootleg", "Astro Combat (newer, CB)", 0)
 GAME(1979, sstarbtl, astrof, abattle, abattle, sstarbtl, ROT90, "bootleg (SG-Florence)", "Super Star Battle", 0)
-GAME(1980, tomahawk, 0, tomahawk, tomahawk, 0, ROT90, "Data East", "Tomahawk 777 (rev 5)", GAME_NO_SOUND)
-GAME(1980, tomahawk1, tomahawk, tomahawk, tomahawk, 0, ROT90, "Data East", "Tomahawk 777 (rev 1)", GAME_NO_SOUND)
+GAME(1980, tomahawk, 0, tomahawk, tomahawk, 0, ROT90, "Data East", "Tomahawk 777 (rev 5)", GAME_IMPERFECT_SOUND)
+GAME(1980, tomahawk1, tomahawk, tomahawk, tomahawk1, 0, ROT90, "Data East", "Tomahawk 777 (rev 1)", GAME_IMPERFECT_SOUND)
 
