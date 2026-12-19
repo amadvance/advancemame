@@ -7,145 +7,16 @@
 
 /*static*/ UINT16 tatsumi_control_word = 0;
 static UINT16 tatsumi_last_control = 0;
-static UINT16 tatsumi_last_irq = 0;
-static UINT8 apache3_adc;
 
 UINT16* tatsumi_68k_ram;
-UINT8* apache3_z80_ram;
 
 void tatsumi_reset(void)
 {
-	tatsumi_last_irq = 0;
 	tatsumi_last_control = 0;
 	tatsumi_control_word = 0;
-	apache3_adc = 0;
 
-	state_save_register_global(tatsumi_last_irq);
 	state_save_register_global(tatsumi_last_control);
 	state_save_register_global(tatsumi_control_word);
-	state_save_register_global(apache3_adc);
-}
-
-READ8_HANDLER(apache3_bank_r)
-{
-	if (offset)
-		return tatsumi_control_word >> 8;
-	return tatsumi_control_word & 0xff;
-}
-
-WRITE8_HANDLER(apache3_bank_w)
-{
-	/*
-	 * 0x8000  - Set when accessing palette ram (not implemented, perhaps blank screen?)
-	 * 0x0080  - Set when accessing IO cpu RAM/ROM (implemented as halt cpu)
-	 * 0x0060  - IOP bank to access from main cpu (0x0 = RAM, 0x20 = lower ROM, 0x60 = upper ROM)
-	 * 0x0010  - Set when accessing OBJ cpu RAM/ROM (implemented as halt cpu)
-	 * 0x000f  - OBJ bank to access from main cpu (0x8 = RAM, 0x0 to 0x7 = ROM)
-	 */
-
-	if (offset == 1) tatsumi_control_word = (tatsumi_control_word & 0xff) | (data << 8);
-	else tatsumi_control_word = (tatsumi_control_word & 0xff00) | (data & 0xff);
-
-	if (tatsumi_control_word & 0x7f00) {
-		logerror("Unknown control Word: %04x\n", tatsumi_control_word);
-		cpunum_set_input_line(3, INPUT_LINE_HALT, CLEAR_LINE); /* ? */
-	}
-	if ((tatsumi_control_word & 0x8) == 0 && !(tatsumi_last_control & 0x8))
-		cpunum_set_input_line(1, INPUT_LINE_IRQ4, ASSERT_LINE);
-
-	if (tatsumi_control_word & 0x10)
-		cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
-	else
-		cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
-
-	if (tatsumi_control_word & 0x80)
-		cpunum_set_input_line(2, INPUT_LINE_HALT, ASSERT_LINE);
-	else
-		cpunum_set_input_line(2, INPUT_LINE_HALT, CLEAR_LINE);
-
-	tatsumi_last_control = tatsumi_control_word;
-}
-
-WRITE16_HANDLER(apache3_irq_ack_w)
-{
-	cpunum_set_input_line(1, INPUT_LINE_IRQ4, CLEAR_LINE);
-
-	if ((data & 2) && (tatsumi_last_irq & 2) == 0) {
-		cpunum_set_input_line(3, INPUT_LINE_HALT, ASSERT_LINE);
-	}
-
-	if ((tatsumi_last_irq & 2) && (data & 2) == 0) {
-		cpunum_set_input_line(3, INPUT_LINE_HALT, CLEAR_LINE);
-		cpunum_set_input_line_and_vector(3, 0, PULSE_LINE, 0xc7 | 0x10);
-	}
-
-	tatsumi_last_irq = data;
-}
-
-READ8_HANDLER(apache3_v30_v20_r)
-{
-	UINT8 value;
-
-	/* Each V20 byte maps to a V30 word */
-	if ((tatsumi_control_word & 0xe0) == 0xe0)
-		offset += 0xf8000 * 2; /* Upper half */
-	else if ((tatsumi_control_word & 0xe0) == 0xc0)
-		offset += 0xf0000 * 2;
-	else if ((tatsumi_control_word & 0xe0) == 0x80)
-		offset += 0x00000 * 2; /* main ram */
-	else
-		logerror("%08x: unmapped read z80 rom %08x\n", activecpu_get_pc(), offset);
-
-	cpuintrf_push_context(2);
-	value = program_read_byte(offset / 2);
-	cpuintrf_pop_context();
-	return value;
-}
-
-WRITE8_HANDLER(apache3_v30_v20_w)
-{
-	if ((tatsumi_control_word & 0xe0) != 0x80)
-		logerror("%08x: write unmapped v30 rom %08x\n", activecpu_get_pc(), offset);
-
-	/* Only 8 bits of the V30 data bus are connected - ignore writes to the other half */
-	if (offset & 1)
-		return;
-
-	cpuintrf_push_context(2);
-	program_write_byte(offset / 2, data & 0xff);
-	cpuintrf_pop_context();
-}
-
-READ16_HANDLER(apache3_z80_r)
-{
-	return apache3_z80_ram[offset];
-}
-
-WRITE16_HANDLER(apache3_z80_w)
-{
-	apache3_z80_ram[offset] = data & 0xff;
-}
-
-READ8_HANDLER(apache3_adc_r)
-{
-	if (apache3_adc == 0)
-		return readinputport(1);
-	return readinputport(2);
-}
-
-WRITE8_HANDLER(apache3_adc_w)
-{
-	apache3_adc = offset;
-}
-
-UINT16 apache3_a0000[16]; /* TODO */
-int a3counter = 0; /* TODO */
-
-WRITE16_HANDLER(apache3_a0000_w)
-{
-	if (a3counter > 15) /* TODO */
-		return;
-	apache3_a0000[a3counter++] = data;
 }
 
 READ8_HANDLER(roundup_v30_z80_r)
@@ -319,7 +190,6 @@ READ8_HANDLER(tatsumi_hack_ym2151_r)
 	int r = YM2151_status_port_0_r(0);
 
 	if (activecpu_get_pc() == 0x2aca || activecpu_get_pc() == 0x29fe
-		|| activecpu_get_pc() == 0xf9721
 		|| activecpu_get_pc() == 0x1b96 || activecpu_get_pc() == 0x1c65) /* BigFight */
 		return 0x80;
 	return r;

@@ -8466,6 +8466,8 @@ const game_driver * const drivers[] =
 	/* Tatsumi Games */
 	DRIVER( lockon )	/* (c) 1986 */
 	DRIVER( apache3 )	/* (c) 1988 */
+	DRIVER( apache3a )	/* (c) 1988 */
+	DRIVER( apache3b )	/* (c) 1988 */
 	DRIVER( roundup5 )	/* (c) 1989 */
 	DRIVER( cyclwarr )	/* (c) 1991 */
 	DRIVER( cyclwarra )	/* (c) 1991 */

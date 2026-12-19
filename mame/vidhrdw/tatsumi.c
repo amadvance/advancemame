@@ -71,31 +71,6 @@ WRITE8_HANDLER(roundup5_palette_w)
 
 	palette_set_color(offset / 4, r, g, b);
 }
-WRITE8_HANDLER(apache3_palette_w)
-{
-	int r, g, b, word;
-
-	paletteram[offset] = data;
-
-/*
- * apache 3 schematics state
- *
- * bit 4:  250
- * bit 3:  500
- * bit 2:  1k
- * bit 1:  2k
- * bit 0:  3.9kOhm resistor
- */
-
-	offset &= ~1;
-	word = (paletteram[offset + 1] << 8) | (paletteram[offset]);
-	r = ((word >> 10) & 0x1f) * 8;
-	g = ((word >> 5) & 0x1f) * 8;
-	b = ((word >> 0) & 0x1f) * 8;
-
-	palette_set_color(offset / 2, r, g, b);
-}
-
 WRITE8_HANDLER(roundup5_text_w)
 {
 	videoram[offset] = data;
@@ -163,20 +138,6 @@ static void get_tile_info_bigfight_1(int tile_index)
 	int tile = cyclwarr_videoram1[(tile_index + 0x400) % 0x8000];
 	int bank = (bigfight_a40000[0] >> (((tile & 0xc00) >> 10) * 4)) & 0xf;
 	SET_TILE_INFO(1, (tile & 0x3ff) + (bank << 10), (tile >> 12) & 0xf, 0);
-}
-
-VIDEO_START(apache3)
-{
-	tx_layer = tilemap_create(get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 64);
-	shadow_pen_array = auto_malloc(8192);
-	temp_bitmap = auto_bitmap_alloc_depth(512, 512, 32);
-
-	if (!tx_layer || !shadow_pen_array || !temp_bitmap)
-		return 1;
-
-	memset(shadow_pen_array, 0, 8192);
-	tilemap_set_transparent_pen(tx_layer, 0);
-	return 0;
 }
 
 VIDEO_START(roundup5)
@@ -572,28 +533,6 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int wri
 	}
 }
 
-static void draw_sky(mame_bitmap* bitmap, const rectangle* cliprect, int palette_base, int start_offset)
-{
-	/* all todo */
-	int x, y;
-
-	if (start_offset & 0x8000)
-		start_offset = -(0x10000 - start_offset);
-
-	start_offset = -start_offset;
-
-	start_offset -= 48;
-	for (y = 0; y < 256; y++) {
-		for (x = 0; x < 320; x++) {
-			int col = palette_base + y + start_offset;
-			if (col < palette_base) col = palette_base;
-			if (col > palette_base + 127) col = palette_base + 127;
-
-			plot_pixel(bitmap, x, y, Machine->pens[col]);
-		}
-	}
-}
-
 static void draw_road(mame_bitmap* bitmap, const rectangle* cliprect, mame_bitmap* shadow_bitmap)
 {
 /*
@@ -872,16 +811,6 @@ static void update_cluts(int fake_palette_offset, int object_base, int length)
 		bank1 += 4;
 		bank2 += 4;
 	}
-}
-
-VIDEO_UPDATE(apache3)
-{
-	update_cluts(1024, 0, 2048);
-
-	fillbitmap(bitmap, Machine->pens[0], cliprect);
-	draw_sky(bitmap, cliprect, 256, apache3_a0000[1]);
-	draw_sprites(bitmap, cliprect, 0, (tatsumi_sprite_control_ram[0x20] & 0x1000) ? 0x1000 : 0);
-	tilemap_draw(bitmap, cliprect, tx_layer, 0, 0);
 }
 
 VIDEO_UPDATE(roundup5)
