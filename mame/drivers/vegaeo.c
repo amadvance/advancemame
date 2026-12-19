@@ -5,6 +5,12 @@
  * Crazy War, Eolith, 2002.
  */
 
+/*
+ * Differences from MAME:
+ * - Fast paths in the video RAM writes for the dwords without transparent
+ *   bytes and for the single bytes.
+ */
+
 #include "driver.h"
 #include "cpu/e132xs/e132xs.h"
 #include "cpu/i8051/i8051.h"
@@ -26,6 +32,27 @@ static WRITE32_HANDLER(vega_vram_w)
 {
 	UINT8* dest = vram + vbuffer * 0x14000 + offset * 4;
 	int i;
+
+	/* full dword with no transparent (0xff) byte */
+	if (mem_mask == 0) {
+		UINT32 inv = ~data;
+		if (((inv - 0x01010101) & ~inv & 0x80808080) == 0) {
+			dest[0] = data >> 24;
+			dest[1] = data >> 16;
+			dest[2] = data >> 8;
+			dest[3] = data;
+			return;
+		}
+	}
+
+	/* single byte */
+	switch (mem_mask) {
+	case 0x00ffffff : if ((data >> 24) != 0xff) dest[0] = data >> 24; return;
+	case 0xff00ffff : if (((data >> 16) & 0xff) != 0xff) dest[1] = data >> 16; return;
+	case 0xffff00ff : if (((data >> 8) & 0xff) != 0xff) dest[2] = data >> 8; return;
+	case 0xffffff00 : if ((data & 0xff) != 0xff) dest[3] = data; return;
+	}
+
 	for (i = 0; i < 4; ++i) {
 		int shift = 24 - i * 8;
 		UINT8 value = data >> shift;

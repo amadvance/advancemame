@@ -9,6 +9,12 @@
  * and QDSP QS1000 sound hardware.
  */
 
+/*
+ * Differences from MAME:
+ * - In the idle loops the CPU sleeps until the vblank interrupt, which sets
+ *   the variable they wait for, instead of only eating cycles.
+ */
+
 #include "driver.h"
 #include "machine/eeprom.h"
 #include "cpu/i8051/i8051.h"
@@ -467,23 +473,35 @@ ROM_START(sb2003)
 	ROM_LOAD("qs1003.u4", 0x200000, 0x200000, CRC(19e4b469) SHA1(9460e5b6a0fbf3fdd6a9fa0dcbf5062a2e07fe02))
 ROM_END
 
+/**
+ * The idle loops wait for the vblank interrupt (INT1) to set the variable:
+ * while it is zero the CPU sleeps until the interrupt, if it is enabled.
+ */
+static UINT32 speedup(UINT32 pc, UINT32 address)
+{
+	UINT32 data = mainram[address / 4];
+
+	if (activecpu_get_pc() == pc) {
+		if (data == 0 && !(activecpu_get_reg(27) & (1 << 28)))
+			cpu_spinuntil_int();
+		else
+			activecpu_adjust_icount(-50);
+	}
+
+	return data;
+}
+
 static READ32_HANDLER(dynabomb_speedup_r)
 {
-	if (activecpu_get_pc() == 0xc25b8)
-		activecpu_adjust_icount(-50);
-	return mainram[0xe2784 / 4];
+	return speedup(0xc25b8, 0xe2784);
 }
 static READ32_HANDLER(legendoh_speedup_r)
 {
-	if (activecpu_get_pc() == 0x23e32)
-		activecpu_adjust_icount(-50);
-	return mainram[0x32ab0 / 4];
+	return speedup(0x23e32, 0x32ab0);
 }
 static READ32_HANDLER(sb2003_speedup_r)
 {
-	if (activecpu_get_pc() == 0x26da4)
-		activecpu_adjust_icount(-50);
-	return mainram[0x135800 / 4];
+	return speedup(0x26da4, 0x135800);
 }
 static DRIVER_INIT(dynabomb)
 {

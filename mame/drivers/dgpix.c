@@ -40,8 +40,16 @@
  *   scrambled copy every 10ms and ends on a mismatch.
  */
 
+/*
+ * Differences from MAME:
+ * - The CPU sleeps in the loops that wait for the vblank bits or for the
+ *   timer register (Elfin and The X-Files), where these games spend most
+ *   of their time.
+ */
+
 #include "driver.h"
 #include "sound/custom.h"
+#include "cpu/e132xs/e132xs.h"
 #include "machine/ks0164.h"
 
 static UINT32* vram;
@@ -228,6 +236,34 @@ static MACHINE_RESET(dgpix_secmod)
 	secmod_tx_pos = sizeof(secmod_atr);
 }
 
+static UINT32 vblank_pc;
+static UINT32 vblank_data;
+static UINT64 vblank_cycles;
+
+/**
+ * The games poll the vblank bits in tight loops. When the same instruction
+ * reads them unchanged again after a few cycles it is such a loop, and the
+ * bits only change at the start and at the end of the vblank: the CPU
+ * sleeps for a scanline instead of polling them. Sleeping only a scanline
+ * keeps small the delay of the vblank change and of the timer interrupt,
+ * which the CPU core only checks in the executed instructions.
+ */
+static READ32_HANDLER(vblank_r)
+{
+	UINT32 data = readinputport(0);
+	UINT32 pc = activecpu_get_pc();
+	UINT64 cycles = activecpu_gettotalcycles64();
+
+	if (pc == vblank_pc && data == vblank_data && cycles - vblank_cycles < 1000)
+		cpu_spinuntil_time(cpu_getscanlineperiod());
+
+	vblank_pc = pc;
+	vblank_data = data;
+	vblank_cycles = cycles;
+
+	return data;
+}
+
 static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x007fffff) AM_RAM
 	AM_RANGE(0x40000000, 0x4003ffff) AM_READWRITE(vram_r, vram_w)
@@ -238,7 +274,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(io_map, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x0200, 0x0203) AM_READNOP /* used to sync with the protecion PIC? tested bits 0 and 1 */
-	AM_RANGE(0x0400, 0x0403) AM_READWRITE(input_port_0_dword_r, vbuffer_w)
+	AM_RANGE(0x0400, 0x0403) AM_READWRITE(vblank_r, vbuffer_w)
 	AM_RANGE(0x0a10, 0x0a13) AM_READ(input_port_1_dword_r)
 	AM_RANGE(0x0200, 0x0203) AM_WRITE(coin_w)
 	AM_RANGE(0x0c00, 0x0c03) AM_WRITENOP /* writes only: 1, 0, 1 at startup */
@@ -248,7 +284,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(io_secmod_map, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x0200, 0x0203) AM_READWRITE(secmod_status_r, coin_w)
-	AM_RANGE(0x0400, 0x0403) AM_READWRITE(input_port_0_dword_r, vbuffer_w)
+	AM_RANGE(0x0400, 0x0403) AM_READWRITE(vblank_r, vbuffer_w)
 	AM_RANGE(0x0600, 0x0603) AM_READ(secmod_data_lo_r)
 	AM_RANGE(0x0800, 0x0803) AM_READ(secmod_data_hi_r)
 	AM_RANGE(0x0a00, 0x0a03) AM_WRITENOP /* transfer direction, the host never sends */
@@ -613,8 +649,21 @@ ROM_START(fmaniac3)
 	ROM_LOAD16_WORD_SWAP("flash.u10", 0x000000, 0x400000, CRC(dfeb91a0) SHA1(a4a79073c3f6135957ea8a4a66a9c71a3a39893c))
 ROM_END
 
+static DRIVER_INIT(elfin)
+{
+	flash_roms = 2;
+	hyperstone_set_tr_wait(0x11742, 0x10570);
+}
+
 static DRIVER_INIT(xfiles)
 {
+	flash_roms = 2;
+	hyperstone_set_tr_wait(0x8782, 0x145ac);
+}
+
+static DRIVER_INIT(xfilesk)
+{
+	/* its wait loop keeps the target in memory, not in a register */
 	flash_roms = 2;
 }
 
@@ -654,10 +703,10 @@ static DRIVER_INIT(fmaniac3)
 	flash_roms = 2;
 }
 
-GAME(1999, elfin, 0, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "Elfin", GAME_IMPERFECT_SOUND)
+GAME(1999, elfin, 0, dgpix_secmod, dgpix, elfin, ROT0, "dgPIX Entertainment Inc.", "Elfin", GAME_IMPERFECT_SOUND)
 GAME(1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND)
 GAME(1999, xfiles, 0, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "The X-Files", GAME_IMPERFECT_SOUND)
-GAME(1999, xfilesk, xfiles, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "The X-Files (censored, Korea)", GAME_IMPERFECT_SOUND)
+GAME(1999, xfilesk, xfiles, dgpix_secmod, dgpix, xfilesk, ROT0, "dgPIX Entertainment Inc.", "The X-Files (censored, Korea)", GAME_IMPERFECT_SOUND)
 GAMEO(1999, kdynastg, dynagear, 0, dgpix, dgpix, kdynastg, ROT0, "EZ Graphics", "King of Dynast Gear (version 1.8)", GAME_IMPERFECT_SOUND) /* Unauthorized hardware conversion of Sammy's Dyna Gear */
 GAME(2000, fmaniac2p, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 2+", GAME_IMPERFECT_SOUND)
 GAME(2002, fmaniac3, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 3", GAME_IMPERFECT_SOUND)

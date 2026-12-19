@@ -8,6 +8,12 @@
  * Sound: 2x AD-65 (OKIM6295 clone)
  */
 
+/*
+ * Differences from MAME:
+ * - In the idle loops the CPU sleeps until the vblank interrupt, which sets
+ *   the variable they wait for, instead of only eating cycles.
+ */
+
 #include "driver.h"
 #include "sound/okim6295.h"
 
@@ -105,25 +111,40 @@ static READ32_HANDLER(x2222_in4_r)
 	return readinputport(4) | x2222_toggle;
 }
 
+/**
+ * The idle loops wait for the vblank interrupt (INT1) to set the variable
+ * (G-Stream: to 2, X2222: to non zero): while it is waiting the CPU sleeps
+ * until the interrupt, if it is enabled.
+ */
+static void speedup(UINT32 pc, int waiting)
+{
+	if (activecpu_get_pc() == pc) {
+		if (waiting && !(activecpu_get_reg(27) & (1 << 28)))
+			cpu_spinuntil_int();
+		else
+			activecpu_adjust_icount(-50);
+	}
+}
+
 static READ32_HANDLER(gstream_speedup_r)
 {
-	if (activecpu_get_pc() == 0xc0001592)
-		activecpu_adjust_icount(-50);
-	return workram[0xd1ee0 / 4];
+	UINT32 data = workram[0xd1ee0 / 4];
+	speedup(0xc0001592, data != 2);
+	return data;
 }
 
 static READ32_HANDLER(x2222_speedup_r)
 {
-	if (activecpu_get_pc() == 0x23f44)
-		activecpu_adjust_icount(-50);
-	return workram[0x84e3c / 4];
+	UINT32 data = workram[0x84e3c / 4];
+	speedup(0x23f44, data == 0);
+	return data;
 }
 
 static READ32_HANDLER(x2222o_speedup_r)
 {
-	if (activecpu_get_pc() == 0x22064)
-		activecpu_adjust_icount(-50);
-	return workram[0x7ffac / 4];
+	UINT32 data = workram[0x7ffac / 4];
+	speedup(0x22064, data == 0);
+	return data;
 }
 
 static ADDRESS_MAP_START(gstream_map, ADDRESS_SPACE_PROGRAM, 32)
