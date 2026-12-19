@@ -1,5 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi,Brad Oliver
+/*
+ * Differences from MAME:
+ * The H board uses the legacy PPU's decoded graphics and banked video ROM
+ * interface for both CHR-ROM and CHR-RAM, with writes enabled per page.
+ * The H board uses the MMC3 reload and interrupt semantics from MAME,
+ * while the G boards use the original scanline counter.
+ */
 #include "driver.h"
 #include "vidhrdw/ppu2c03b.h"
 #include "machine/rp5h01.h"
@@ -19,8 +26,54 @@ static int cart_sel;
 static int cntrl_mask;
 static int input_latch[2];
 static int mirroring;
+static int hboard;
+static int hboard_ram_pages;
+static int hboard_irq_enable;
+static int gboard_scanline_counter;
+static int gboard_scanline_latch;
 
 static int MMC2_bank[4], MMC2_bank_latch[2];
+
+static int hboard_vidaccess(int num, int address, int data)
+{
+	if (address < 0x2000 && (hboard_ram_pages & (1 << (address >> 10))))
+		ppu2c03b_videorom_w(num, address, data);
+
+	return data;
+}
+
+static void hboard_scanline_cb(int num, int scanline, int vblank, int blanked)
+{
+	if (scanline < 239) {
+		int prior_count = gboard_scanline_counter;
+
+		if (gboard_scanline_counter)
+			--gboard_scanline_counter;
+		else
+			gboard_scanline_counter = gboard_scanline_latch;
+
+		/* The counter reloads even while IRQs are disabled. The IRQ
+		 * remains asserted until the game acknowledges it at $e000.
+		 */
+		if (hboard_irq_enable && !blanked && !gboard_scanline_counter && prior_count)
+			cpunum_set_input_line(1, 0, ASSERT_LINE);
+	}
+}
+
+static void pc10_reset_ppu(void)
+{
+	ppu2c03b_reset(0, 2);
+
+	if (hboard) {
+		/* The PPU reset clears the callback and resets the bank mapping. */
+		hboard_ram_pages = 0xff;
+		ppu2c03b_set_videorom_bank(0, 0, 8, 0x40, 64);
+		ppu2c03b_set_vidaccess_callback(0, hboard_vidaccess);
+		ppu2c03b_set_scanline_callback(0, hboard_scanline_cb);
+		/* The game needs the full vblank to update the playfield and scroll. */
+		ppu2c03b_set_nmi_delay(0, 0);
+	}
+}
 
 /**
  * Init machine
@@ -48,7 +101,11 @@ MACHINE_RESET(pc10)
 	RP5H01_enable_w(0, 1);
 
 	/* reset the ppu */
-	ppu2c03b_reset(0, /* cpu_getscanlineperiod() * */ 2);
+	if (hboard) {
+		hboard_irq_enable = 0;
+		gboard_scanline_counter = gboard_scanline_latch = 0;
+	}
+	pc10_reset_ppu();
 
 	ppu2c03b_set_mirroring(0, mirroring);
 }
@@ -107,7 +164,7 @@ WRITE8_HANDLER(pc10_GAMESTOP_w)
 WRITE8_HANDLER(pc10_PPURES_w)
 {
 	if (data & 1)
-		ppu2c03b_reset(0, /* cpu_getscanlineperiod() * */ 2);
+		pc10_reset_ppu();
 }
 
 READ8_HANDLER(pc10_detectclr_r)
@@ -250,6 +307,7 @@ DRIVER_INIT(playch10)
 
 	/* default mirroring */
 	mirroring = PPU_MIRROR_NONE;
+	hboard = 0;
 }
 
 /**
@@ -592,10 +650,26 @@ DRIVER_INIT(pcfboard_2)
 
 /* G Board games (Super Mario Bros. 3) */
 
-static int gboard_scanline_counter;
-static int gboard_scanline_latch;
 static int gboard_banks[2];
 static int gboard_4screen;
+
+static void gboard_chr_bank(int page, int count, int data)
+{
+	if (hboard) {
+		int mask = ((1 << count) - 1) << page;
+
+		/* Bit 6 selects RAM, whose 8K are mirrored within the bank range. */
+		if (data & 0x40) {
+			hboard_ram_pages |= mask;
+			data = 0x40 | (data & 7);
+		} else {
+			hboard_ram_pages &= ~mask;
+			data &= 0x3f;
+		}
+	}
+
+	ppu2c03b_set_videorom_bank(0, page, count, data, 64);
+}
 
 static void gboard_scanline_cb(int num, int scanline, int vblank, int blanked)
 {
@@ -654,7 +728,7 @@ static WRITE8_HANDLER(gboard_rom_switch_w)
 		case 1 : /* char banking */
 			data &= 0xfe;
 			page ^= (cmd << 1);
-			ppu2c03b_set_videorom_bank(0, page, 2, data, 64);
+			gboard_chr_bank(page, 2, data);
 			break;
 
 		case 2 : /* char banking */
@@ -662,7 +736,7 @@ static WRITE8_HANDLER(gboard_rom_switch_w)
 		case 4 : /* char banking */
 		case 5 : /* char banking */
 			page ^= cmd + 2;
-			ppu2c03b_set_videorom_bank(0, page, 1, data, 64);
+			gboard_chr_bank(page, 1, data);
 			break;
 
 		case 6 : /* program banking */
@@ -710,19 +784,33 @@ static WRITE8_HANDLER(gboard_rom_switch_w)
 		break;
 
 	case 0x4000 : /* scanline counter */
-		gboard_scanline_counter = data;
+		if (hboard)
+			gboard_scanline_latch = data;
+		else
+			gboard_scanline_counter = data;
 		break;
 
 	case 0x4001 : /* scanline latch */
-		gboard_scanline_latch = data;
+		if (hboard)
+			gboard_scanline_counter = 0;
+		else
+			gboard_scanline_latch = data;
 		break;
 
 	case 0x6000 : /* disable irqs */
-		ppu2c03b_set_scanline_callback(0, 0);
+		if (hboard) {
+			hboard_irq_enable = 0;
+			cpunum_set_input_line(1, 0, CLEAR_LINE);
+		} else {
+			ppu2c03b_set_scanline_callback(0, 0);
+		}
 		break;
 
 	case 0x6001 : /* enable irqs */
-		ppu2c03b_set_scanline_callback(0, gboard_scanline_cb);
+		if (hboard)
+			hboard_irq_enable = 1;
+		else
+			ppu2c03b_set_scanline_callback(0, gboard_scanline_cb);
 		break;
 	}
 }
@@ -793,23 +881,9 @@ DRIVER_INIT(pciboard)
  */
 DRIVER_INIT(pchboard)
 {
-	memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x4c000], 0x4000);
-	memcpy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x4c000], 0x4000);
-
-	/* Roms are banked at $8000 to $bfff */
-	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x8000, 0xffff, 0, 0, gboard_rom_switch_w);
-
-	/* extra ram at $6000-$7fff */
-	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0x6000, 0x7fff, 0, 0, MRA8_RAM);
-	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x6000, 0x7fff, 0, 0, MWA8_RAM);
-
-	gboard_banks[0] = 0x1e;
-	gboard_banks[1] = 0x1f;
-	gboard_scanline_counter = 0;
-	gboard_scanline_latch = 0;
-
-	/* common init */
-	init_playch10();
+	init_pcgboard();
+	hboard = 1;
+	mirroring = PPU_MIRROR_VERT;
 }
 
 /**

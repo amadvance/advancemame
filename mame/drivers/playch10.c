@@ -82,6 +82,7 @@
  *     - Ninja Gaiden 2                    (NW) - G board
  *     - Ninja Gaiden 3                    (3N) - G board
  *     - Nintendo World Cup                (XZ) - G board
+ *     - Pinbot                            (IO) - H board
  *     - Power Blade                       (7T) - G board
  *     - Pro Wrestling                     (PW) - B board
  *     - Rad Racer                         (RC) - D board
@@ -110,7 +111,6 @@
  *
  * Non working games due to mapper/nes emulation issues:
  *     - Mike Tyson's Punchout             (PT) - E board
- *     - Pinbot                            (IO) - H board
  *
  * Non working games due to missing roms:
  *     - ShatterHand                       (??) - ? board
@@ -275,7 +275,12 @@
  * - Better control layout?. This thing has odd buttons.
  * - Find dumps of the rest of the RP5H01's and add the remaining games.
  * - Any PPU optimizations that retain accuracy are certainly welcome.
- * - Add correct Pinbot mapper.
+ */
+
+/*
+ * Differences from MAME:
+ * PinBot reserves space in the graphics region for CHR-RAM so the legacy PPU
+ * can use its existing decoded graphics and bank switching for both memories.
  */
 
 #include "driver.h"
@@ -1647,7 +1652,7 @@ ROM_START(pc_pinbt) /* PinBot */
 	ROM_LOAD("io-u5", 0x10000, 0x20000, CRC(9f75b83b) SHA1(703e41d4c1a4716b324dece6df2ce12a847f082c)) /* banked */
 	ROM_RELOAD(0x30000, 0x20000) /* banked */
 
-	ROM_REGION(0x010000, REGION_GFX2, 0) /* cart gfx */
+	ROM_REGION(0x020000, REGION_GFX2, ROMREGION_ERASE00) /* 64K CHR-ROM and 8K CHR-RAM at 0x10000 */
 	ROM_LOAD("io-u1", 0x00000, 0x10000, CRC(9089fc24) SHA1(0bc92a0853c5ebc47c3adbc4e919ea41a55297d0))
 
 	ROM_REGION(0x0100, REGION_USER1, 0) /* rp5h01 data */
@@ -1784,7 +1789,7 @@ GAMEB(1990, pc_radr2, playch10, playch10, playch10, playch10, pcgboard_type2, RO
 GAMEOB(1985, pc_gntlt, gauntlet, playch10, playch10, playch10, playch10, pcgboard_type2, ROT0, "Atari / Tengen (Nintendo of America license)", "Gauntlet (PlayChoice-10)", 0) /* NES adaptation of Atari's arcade dungeon crawler */
 
 /* H-Board Games */
-GAMEB(1988, pc_pinbt, playch10, playch10, playch10, playch10, pchboard, ROT0, "Rare (Nintendo of America license)", "PinBot (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
+GAMEB(1988, pc_pinbt, playch10, playch10, playch10, playch10, pchboard, ROT0, "Rare (Nintendo of America license)", "PinBot (PlayChoice-10)", GAME_IMPERFECT_GRAPHICS)
 
 /* i-Board Games */
 GAMEB(1989, pc_cshwk, playch10, playch10, playch10, playch10, pciboard, ROT0, "Rare (Nintendo of America license)", "Captain Sky Hawk (PlayChoice-10)", 0)
