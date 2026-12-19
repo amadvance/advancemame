@@ -389,6 +389,22 @@ static void ES8712_data_w(int which, int offset, UINT32 data)
 	chip->start &= 0xfffff; chip->end &= 0xfffff;
 }
 
+/**
+ * Busy status in bit 0 of offset 0, the other bits are unknown
+ */
+READ8_HANDLER(ES8712_status_0_r)
+{
+	struct es8712* chip = sndti_token(SOUND_ES8712, 0);
+
+	if (offset != 0)
+		return 0;
+
+	/* bring the stream up to date, so a sample that just ended reports not busy */
+	stream_update(chip->stream, 0);
+
+	return chip->playing ? 1 : 0;
+}
+
 WRITE8_HANDLER(ES8712_data_0_w)
 {
 	ES8712_data_w(0, offset, data);
