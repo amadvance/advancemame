@@ -8805,6 +8805,11 @@ const game_driver * const drivers[] =
 	DRIVER( newxpanga )
 	DRIVER( poosho )
 	DRIVER( toyland )
+	DRIVER( solitair )	/* (c) 1999 F2 System */
+	DRIVER( solitaira )	/* (c) 1999 F2 System */
+	DRIVER( wivernwg )	/* (c) 2001 SemiCom */
+	DRIVER( wyvernwg )	/* (c) 2001 SemiCom (Game Vision license) */
+	DRIVER( wyvernwga )	/* (c) 2001 SemiCom (Game Vision license) */
 	DRIVER( luplup )	/* (c) 1999 Omega System */
 	DRIVER( luplup29 )	/* (c) 1999 Omega System */
 	DRIVER( luplup10 )	/* (c) 1999 Omega System (Adko license) */
@@ -8841,6 +8846,7 @@ const game_driver * const drivers[] =
 	DRIVER( fort2b )	/* (c) 2001 Eolith */
 	DRIVER( fort2ba )	/* (c) 2001 Eolith */
 	DRIVER( klondkp )	/* (c) 1999 Eolith */
+	DRIVER( elfin )	/* (c) 1999 dgPIX Entertainment Inc */
 	DRIVER( xfiles )	/* (c) 1999 dgPIX Entertainment Inc */
 	DRIVER( xfilesk )	/* (c) 1999 dgPIX Entertainment Inc */
 	DRIVER( jumpjump )

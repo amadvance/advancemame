@@ -15,12 +15,25 @@
  *    Super Lup Lup Puzzle     (c) 1999 Omega System       (version 4.0)
  *    Lup Lup Puzzle           (c) 1999 Omega System       (version 3.0, 2.9 and 1.05)
  *    Puzzle Bang Bang         (c) 1999 Omega System       (version 2.9 and 2.8)
+ *    Solitaire                (c) 1999 F2 System          (version 2.5)
+ *    Wivern Wings / Wyvern Wings (c) 2001 SemiCom
+ */
+
+/*
+ * Differences from MAME:
+ * - The QS1000 of Wivern Wings uses the synthesis shared with the Eolith
+ *   drivers (sndhrdw/eolith.c) in place of MAME's qs1000 device.
+ * - The Solitaire "Gift" button is the player 2 button 1, because this
+ *   input system has only ten buttons per player.
  */
 
 #include "driver.h"
 #include "machine/eeprom.h"
 #include "sound/2151intf.h"
 #include "sound/okim6295.h"
+#include "sound/custom.h"
+#include "cpu/i8051/i8051.h"
+#include "includes/eolith.h"
 
 static UINT16* tiles, * wram;
 static int flip_bit, flipscreen = 0;
@@ -224,6 +237,35 @@ static INPUT_PORTS_START(common)
 	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
 	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
 	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(2)
+
+	PORT_START
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_SERVICE)
+	PORT_SERVICE_NO_TOGGLE(0x0010, IP_ACTIVE_LOW)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN)
+INPUT_PORTS_END
+
+static INPUT_PORTS_START(solitair)
+	PORT_START /* when you have no more moves, hold down "Turn Up Card" & "Register" and you get a count down to end that round / game */
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_CODE(KEYCODE_Z) PORT_NAME("Column 1 / 2 Credit Start") /* L1 Button in test mode */
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_CODE(KEYCODE_X) PORT_NAME("Column 2 / 3 Credit Start") /* L2 Button in test mode */
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_CODE(KEYCODE_C) PORT_NAME("Column 3 / 4 Credit Start") /* L3 Button in test mode */
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_CODE(KEYCODE_V) PORT_NAME("Column 4") /* L4 Button in test mode */
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_CODE(KEYCODE_B) PORT_NAME("Column 5") /* L5 Button in test mode */
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_CODE(KEYCODE_N) PORT_NAME("Column 6") /* L6 Button in test mode */
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON7) PORT_CODE(KEYCODE_M) PORT_NAME("Column 7") /* L7 Button in test mode */
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN) /* no effect in test mode */
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_BUTTON8) PORT_CODE(KEYCODE_A) PORT_NAME("Turn Up Card") /* D1 Button in test mode */
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON9) PORT_CODE(KEYCODE_S) PORT_NAME("Select Turned Up Card") /* D2 Button in test mode */
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_BUTTON10) PORT_CODE(KEYCODE_D) PORT_NAME("Register") /* R1 Button in test mode */
+	/* MAME uses IPT_BUTTON11, which does not exist here */
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2) PORT_CODE(KEYCODE_F) PORT_NAME("Gift") /* Gift Button in test mode */
+	PORT_BIT(0xf000, IP_ACTIVE_LOW, IPT_UNKNOWN) /* no effect in test mode */
 
 	PORT_START
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
@@ -1002,6 +1044,16 @@ static ADDRESS_MAP_START(mrkicker_io, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(0x7c0, 0x7c3) AM_READ(eeprom_r)
 ADDRESS_MAP_END
 
+static ADDRESS_MAP_START(solitair_io, ADDRESS_SPACE_IO, 16)
+	AM_RANGE(0x000, 0x003) AM_READ(eeprom_r)
+	AM_RANGE(0x0c0, 0x0c3) AM_READ(input_port_0_word_r)
+	AM_RANGE(0x140, 0x143) AM_READWRITE(oki_r, oki_w)
+	AM_RANGE(0x440, 0x443) AM_READ(input_port_1_word_r)
+	AM_RANGE(0x580, 0x583) AM_WRITE(ym2151_register_w)
+	AM_RANGE(0x584, 0x587) AM_READWRITE(ym2151_status_r, ym2151_data_w)
+	AM_RANGE(0x680, 0x683) AM_WRITE(eeprom_w)
+ADDRESS_MAP_END
+
 static READ32_HANDLER(aoh_system_r)
 {
 	return (readinputport(1) & ~0x10) | (EEPROM_read_bit() << 4);
@@ -1103,6 +1155,13 @@ static MACHINE_DRIVER_START(jmpbreak)
 	MDRV_IMPORT_FROM(sound_ym_oki)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(solitair)
+	MDRV_IMPORT_FROM(common)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_IO_MAP(solitair_io, 0)
+	MDRV_IMPORT_FROM(sound_ym_oki)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(newxpang)
 	MDRV_IMPORT_FROM(common)
 	MDRV_CPU_MODIFY("main")
@@ -1197,6 +1256,14 @@ static DRIVER_INIT(toyland)
 {
 	puzzle_init(0x780d8, 0x130c2, 0);
 }
+static DRIVER_INIT(solitair)
+{
+	puzzle_init(0x5d1c0, 0x8810, 0);
+}
+static DRIVER_INIT(solitaira)
+{
+	puzzle_init(0x5cee4, 0x8810, 0);
+}
 static DRIVER_INIT(dtfamily)
 {
 	puzzle_init(0xcc2a8, 0x12fa6, 0);
@@ -1230,6 +1297,237 @@ static DRIVER_INIT(aoh)
 	palshift = 0;
 	flipscreen = 0;
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x28a09c, 0x28a09f, 0, 0, aoh_idle_r);
+}
+
+/*
+ * Wivern Wings: E1-32T with a 32 bit bus, QS1000 sound, the serial SemiCom
+ * protection and the FPGA protection of MAME's vamphalf_prot.cpp.
+ */
+static UINT32* wyvernwg_wram;
+static int semicom_prot_which, semicom_prot_idx, qs_bank;
+static UINT16 fpga_seed[16];
+static UINT8 fpga_retval;
+static int fpga_idx, fpga_is_armed;
+
+static READ32_HANDLER(wyvernwg_vram_r)
+{
+	return (tiles[offset * 2] << 16) | tiles[offset * 2 + 1];
+}
+
+static WRITE32_HANDLER(wyvernwg_vram_w)
+{
+	UINT16* p = &tiles[offset * 2];
+	p[0] = (p[0] & (mem_mask >> 16)) | ((data >> 16) & ~(mem_mask >> 16));
+	p[1] = (p[1] & mem_mask) | (data & ~mem_mask & 0xffff);
+}
+
+static READ32_HANDLER(wyvernwg_prot_r)
+{
+	static const UINT8 prot_data[2] = { 2, 1 };
+	--semicom_prot_idx;
+	return (prot_data[semicom_prot_which] >> (semicom_prot_idx & 7)) & 1;
+}
+
+static WRITE32_HANDLER(wyvernwg_prot_w)
+{
+	semicom_prot_which = data & 1;
+	semicom_prot_idx = 8;
+}
+
+static WRITE32_HANDLER(wyvernwg_flipscreen_w)
+{
+	if (ACCESSING_LSW32)
+		flipscreen = data & flip_bit;
+}
+
+static READ32_HANDLER(wyvernwg_eeprom_r)
+{
+	return EEPROM_read_bit();
+}
+
+static WRITE32_HANDLER(wyvernwg_sound_w)
+{
+	if (ACCESSING_LSB32) {
+		soundlatch_w(0, data & 0xff);
+		cpunum_set_input_line(1, I8051_INT1_LINE, ASSERT_LINE);
+		cpu_boost_interleave(0, TIME_IN_USEC(250));
+	}
+}
+
+static READ32_HANDLER(wyvernwg_fpga_r)
+{
+	return fpga_retval;
+}
+
+/*
+ * The game writes 16 seed words, then 0xffff, and checks the result after
+ * about one hour of play. The seed depends on the number of credits inserted:
+ * MAME answers only the known seeds, and an unknown one reads 0.
+ */
+static WRITE32_HANDLER(wyvernwg_fpga_w)
+{
+	static const UINT16 prot_table[11][17] = {
+		{ 0x53dc, 0x2704, 0x5664, 0x0daa, 0x421e, 0x3eac, 0x4d1c, 0x2f5a, 0x20da, 0x2fe4, 0x69ac, 0x161a, 0x261e, 0x525e, 0x6512, 0x7e70, 0x00 },
+		{ 0x167e, 0x2781, 0x446a, 0x794a, 0x15fa, 0x59e2, 0x1cfa, 0x3f55, 0x0ff7, 0x0abd, 0x31de, 0x237c, 0x2f1c, 0x7de1, 0x4487, 0x6200, 0x08 },
+		{ 0x5920, 0x27fe, 0x3272, 0x64ec, 0x69d6, 0x7518, 0x6cd9, 0x4f4f, 0x7f13, 0x6594, 0x7a12, 0x30dc, 0x381b, 0x2963, 0x23fc, 0x4592, 0x0f },
+		{ 0x1bc2, 0x287d, 0x2078, 0x508e, 0x3db4, 0x104d, 0x3cb6, 0x5f49, 0x6e2e, 0x406d, 0x4246, 0x3e3d, 0x4118, 0x54e4, 0x0371, 0x2925, 0x0d },
+		{ 0x5e66, 0x28fa, 0x0e7e, 0x3c2e, 0x1190, 0x2b83, 0x0c95, 0x6f43, 0x5d4a, 0x1b44, 0x0a78, 0x4b9d, 0x4a17, 0x0066, 0x62e4, 0x0cb5, 0x0e },
+		{ 0x2108, 0x2979, 0x7c84, 0x27d0, 0x656d, 0x46b8, 0x5c72, 0x7f3c, 0x4c69, 0x761d, 0x52ac, 0x58fd, 0x5315, 0x2be9, 0x4259, 0x7047, 0x0e },
+		{ 0x63aa, 0x29f6, 0x6a8c, 0x1372, 0x3949, 0x61ec, 0x2c51, 0x0f36, 0x3b85, 0x50f4, 0x1adf, 0x665e, 0x5c14, 0x576b, 0x21cf, 0x53d8, 0x0c },
+		{ 0x264e, 0x2a75, 0x5892, 0x7f12, 0x0d25, 0x7d23, 0x7c2e, 0x1f30, 0x2aa0, 0x2bcd, 0x6313, 0x73be, 0x6513, 0x02ed, 0x0142, 0x3768, 0x0a },
+		{ 0x68f0, 0x2af2, 0x4698, 0x6ab4, 0x6101, 0x1857, 0x4c0d, 0x2f2a, 0x19bc, 0x06a4, 0x2b47, 0x011f, 0x6e10, 0x2e6e, 0x60b7, 0x1afa, 0x0c },
+		{ 0x2b92, 0x2b6f, 0x349e, 0x5656, 0x34df, 0x338d, 0x1beb, 0x3f25, 0x08d9, 0x617d, 0x7379, 0x0e7f, 0x770f, 0x59f0, 0x402a, 0x7e8a, 0x07 },
+		{ 0x6e36, 0x2bec, 0x22a6, 0x41f7, 0x08ba, 0x4ec2, 0x6bc8, 0x4f1f, 0x77f7, 0x3c54, 0x3bad, 0x1be1, 0x000d, 0x0573, 0x1fa1, 0x621d, 0x03 }
+	};
+
+	data &= 0xffff;
+	if (data == 0xffff) {
+		fpga_idx = 0;
+		if (fpga_is_armed) {
+			int i;
+			fpga_retval = 0;
+			for (i = 0; i < 11; ++i) {
+				if (memcmp(prot_table[i], fpga_seed, sizeof(fpga_seed)) == 0) {
+					fpga_retval = prot_table[i][16];
+					break;
+				}
+			}
+		}
+		memset(fpga_seed, 0, sizeof(fpga_seed));
+		fpga_is_armed = 0;
+	} else {
+		/* more than 16 words are never sent before the 0xffff terminator */
+		fpga_seed[fpga_idx & 15] = data;
+		fpga_is_armed = 1;
+		++fpga_idx;
+	}
+}
+
+static READ8_HANDLER(qs_rom_r)
+{
+	return memory_region(REGION_CPU2)[qs_bank * 0x7f00 + 0x100 + offset];
+}
+
+static READ8_HANDLER(qs_command_r)
+{
+	return soundlatch_r(0);
+}
+
+static WRITE8_HANDLER(qs_p3_w)
+{
+	/* P3.5 low acknowledges the command, releasing INT1 */
+	if (!(data & 0x20))
+		cpunum_set_input_line(1, I8051_INT1_LINE, CLEAR_LINE);
+	qs_bank = data & 7;
+}
+
+static ADDRESS_MAP_START(wyvernwg_map, ADDRESS_SPACE_PROGRAM, 32)
+	AM_RANGE(0x00000000, 0x001fffff) AM_RAM AM_BASE(&wyvernwg_wram)
+	AM_RANGE(0x40000000, 0x4003ffff) AM_READWRITE(wyvernwg_vram_r, wyvernwg_vram_w)
+	AM_RANGE(0x80000000, 0x8000ffff) AM_RAM AM_WRITE(aoh_palette_w) AM_BASE(&aoh_palette)
+	AM_RANGE(0xfff00000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(wyvernwg_io, ADDRESS_SPACE_IO, 32)
+	AM_RANGE(0x1800, 0x1803) AM_READWRITE(wyvernwg_prot_r, wyvernwg_prot_w)
+	AM_RANGE(0x2000, 0x2003) AM_WRITE(wyvernwg_flipscreen_w)
+	AM_RANGE(0x2800, 0x2803) AM_READ(input_port_0_dword_r)
+	AM_RANGE(0x3000, 0x3003) AM_READ(input_port_1_dword_r)
+	AM_RANGE(0x5400, 0x5403) AM_WRITE(wyvernwg_sound_w)
+	AM_RANGE(0x6000, 0x6003) AM_READWRITE(wyvernwg_fpga_r, wyvernwg_fpga_w)
+	AM_RANGE(0x7000, 0x7003) AM_WRITE(aoh_eeprom_w)
+	AM_RANGE(0x7c00, 0x7c03) AM_READ(wyvernwg_eeprom_r)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(wyvernwg_qs_map, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x7fff) AM_ROM
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(wyvernwg_qs_data, ADDRESS_SPACE_DATA, 8)
+	AM_RANGE(0x0000, 0x00ff) AM_RAM
+	AM_RANGE(0x0100, 0xffff) AM_READ(qs_rom_r)
+	AM_RANGE(0x0200, 0x0211) AM_WRITE(eolith_qs_wave_w)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(wyvernwg_qs_ports, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(1, 1) AM_READ(qs_command_r)
+	AM_RANGE(2, 2) AM_WRITE(eolith_qs_p2_w)
+	AM_RANGE(3, 3) AM_WRITE(qs_p3_w)
+ADDRESS_MAP_END
+
+static MACHINE_RESET(wyvernwg)
+{
+	flipscreen = 0;
+	qs_bank = 0;
+	fpga_retval = 0xff;
+	fpga_idx = 0;
+	fpga_is_armed = 0;
+	eolith_qs_reset();
+	/* configure the external address pins after the sound CPU finishes resetting */
+	timer_set(TIME_NOW, 1, eolith_qs_configure);
+}
+
+static MACHINE_DRIVER_START(wyvernwg)
+	MDRV_IMPORT_FROM(common)
+	MDRV_CPU_REPLACE("main", E132T, 50000000)
+	MDRV_CPU_PROGRAM_MAP(wyvernwg_map, 0)
+	MDRV_CPU_IO_MAP(wyvernwg_io, 0)
+
+	MDRV_CPU_ADD(I8052, 24000000)
+	MDRV_CPU_PROGRAM_MAP(wyvernwg_qs_map, 0)
+	MDRV_CPU_DATA_MAP(wyvernwg_qs_data, 0)
+	MDRV_CPU_IO_MAP(wyvernwg_qs_ports, 0)
+
+	MDRV_FRAMES_PER_SECOND(7000000.0 / (448 * 264))
+	MDRV_INTERLEAVE(10)
+	MDRV_MACHINE_RESET(wyvernwg)
+	MDRV_VISIBLE_AREA(31, 350, 16, 251)
+
+	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
+	MDRV_SOUND_ADD(CUSTOM, 24000000)
+	MDRV_SOUND_CONFIG(eolith_sound_interface)
+	MDRV_SOUND_ROUTE(0, "left", 1.0)
+	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static UINT32 wyvernwg_idle_r(UINT32 address)
+{
+	if (activecpu_get_pc() == 0x10766) {
+		if (irq_active())
+			cpu_spinuntil_int();
+		else
+			activecpu_eat_cycles(50);
+	}
+	return wyvernwg_wram[address / 4];
+}
+
+static READ32_HANDLER(wyvernwg_idle0_r)
+{
+	return wyvernwg_idle_r(0xb4cc4);
+}
+static READ32_HANDLER(wyvernwg_idle1_r)
+{
+	return wyvernwg_idle_r(0xb56f4);
+}
+static READ32_HANDLER(wyvernwg_idle2_r)
+{
+	return wyvernwg_idle_r(0xb74f0);
+}
+
+static DRIVER_INIT(wyvernwg)
+{
+	/* each set waits for the vblank on a different variable */
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xb4cc4, 0xb4cc7, 0, 0, wyvernwg_idle0_r);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xb56f4, 0xb56f7, 0, 0, wyvernwg_idle1_r);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0xb74f0, 0xb74f3, 0, 0, wyvernwg_idle2_r);
+	/* the sprites are drawn from 16 bit words, the 32 bit bus accesses them in pairs */
+	tiles = auto_malloc(0x40000);
+	memset(tiles, 0, 0x40000);
+	palshift = 0;
+	flip_bit = 1;
+	flipscreen = 0;
+	semicom_prot_which = 0;
+	semicom_prot_idx = 8;
 }
 
 INPUT_PORTS_START(aoh)
@@ -1444,6 +1742,148 @@ ROM_START(toyland)
 
 ROM_END
 
+/*
+ * Solitaire
+ * F2 System, 1999
+ *
+ * F-E1-16-004
+ *
+ *    CPU: Hyperstone E1-16T
+ *  Video: 2 x QuickLogic QL2003-XPL84C FPGA
+ *  Sound: AD-65 (OKI 6295), KA51 (YM2151) & KA12 (YM3012)
+ *    OSC: 50MHz & 28MHz
+ * EEPROM: 93C46
+ *
+ * ROMU00/L00 & ROMU01/L01 - Macronix MX29F1610MC-12 SOP44 16MBit FlashROM
+ * ROM2  - AMD AM27C040 4MBit DIP32 EPROM
+ * VROM1 - AMD AM27C020 2MBit DIP32 EPROM
+ */
+
+ROM_START(solitair) /* Version 2.5 */
+	ROM_REGION16_BE(0x100000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code */
+	/* 0 - 0x80000 empty */
+	ROM_LOAD("rom2.bin", 0x080000, 0x080000, CRC(304e4338) SHA1(6b2817d7505c943ca7cdfa9176c9504e30936235)) /* 27c040 */
+
+	ROM_REGION(0x800000, REGION_GFX1, ROMREGION_DISPOSE) /* gfx data, all mx29f1610mc */
+	ROM_LOAD32_WORD("roml00.bin", 0x000000, 0x200000, CRC(0d973625) SHA1(b482a97732a6117d9c1c7507118e111ac4f7f3f1))
+	ROM_LOAD32_WORD("romu00.bin", 0x000002, 0x200000, CRC(7fee63ac) SHA1(ef22145da9ce3100c8736e9a77e59da4f984aaba))
+	ROM_LOAD32_WORD("roml01.bin", 0x400000, 0x200000, CRC(5bba95b8) SHA1(6d884a694cbbad6768e606afd5b234a07a3b5b50))
+	ROM_LOAD32_WORD("romu01.bin", 0x400002, 0x200000, CRC(f3f3f3e5) SHA1(9a0d91351903b70049fbbc76a9ccff1a382ecbfd))
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* Oki Samples */
+	ROM_LOAD("vrom1.bin", 0x000000, 0x040000, CRC(bbbf4ac8) SHA1(b37f945143a9ed7a372a953ef93dbea01c4fcce4)) /* 27c020 */
+ROM_END
+
+ROM_START(solitaira) /* Version 2.? */
+	ROM_REGION16_BE(0x100000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code */
+	/* 0 - 0x80000 empty */
+	ROM_LOAD("rom2.bin", 0x080000, 0x080000, CRC(88c9207d) SHA1(40a069d1d5a08bf182931642930f4b7ee8e11757)) /* 27c040 */
+
+	ROM_REGION(0x800000, REGION_GFX1, ROMREGION_DISPOSE) /* gfx data, all mx29f1610mc */
+	ROM_LOAD32_WORD("roml00.bin", 0x000000, 0x200000, CRC(0d973625) SHA1(b482a97732a6117d9c1c7507118e111ac4f7f3f1))
+	ROM_LOAD32_WORD("romu00.bin", 0x000002, 0x200000, CRC(7fee63ac) SHA1(ef22145da9ce3100c8736e9a77e59da4f984aaba))
+	ROM_LOAD32_WORD("roml01.bin", 0x400000, 0x200000, CRC(5bba95b8) SHA1(6d884a694cbbad6768e606afd5b234a07a3b5b50))
+	ROM_LOAD32_WORD("romu01.bin", 0x400002, 0x200000, CRC(f3f3f3e5) SHA1(9a0d91351903b70049fbbc76a9ccff1a382ecbfd))
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* Oki Samples */
+	ROM_LOAD("vrom1.bin", 0x000000, 0x040000, CRC(bbbf4ac8) SHA1(b37f945143a9ed7a372a953ef93dbea01c4fcce4)) /* 27c020 */
+ROM_END
+
+/*
+ * Wivern Wings (c) 2001 SemiCom / Wyvern Wings (c) 2001 SemiCom, Game Vision License
+ *
+ *    CPU: Hyperstone E1-32T
+ *  Video: 2 QuickLogic QL12x16B-XPL84 FPGA
+ *  Sound: AdMOS QDSP1000 with QDSP QS1001A sample ROM
+ *    OSC: 50MHz, 28MHz & 24MHz
+ * EEPROM: 93C46
+ *
+ * F-E1-32-010-D
+ *
+ * ROMH & ROML are all MX 29F1610MC-16 flash ROMs
+ * u15A is a MX 29F1610MC-16 flash ROM
+ * u7 is a ST 27c1001
+ * ROM1 & ROM2 are both ST 27C4000D
+ */
+
+ROM_START(wivernwg)
+	ROM_REGION32_BE(0x100000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code */
+	ROM_LOAD("rom1", 0x000000, 0x080000, CRC(83eb9a36) SHA1(d9c3b2facf42c137abc2923bbaeae300964ca4a0)) /* ST 27C4000D with no labels */
+	ROM_LOAD("rom2", 0x080000, 0x080000, CRC(5d657055) SHA1(21baa81b80f28aec4a6be9eaf69709958bf2a129))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* QDSP (8052) Code */
+	ROM_LOAD("u7", 0x00000, 0x20000, CRC(00a3f705) SHA1(f0a6bafd16bea53d4c05c8cc108983cbd41e5757)) /* ST 27C1001 with no labels */
+	ROM_RELOAD(0x20000, 0x20000)
+	ROM_RELOAD(0x40000, 0x20000)
+	ROM_RELOAD(0x60000, 0x20000)
+
+	ROM_REGION(0x1000000, REGION_GFX1, ROMREGION_DISPOSE) /* gfx data */
+	ROM_LOAD32_WORD("roml00", 0x000000, 0x200000, CRC(fb3541b6) SHA1(4f569ac7bde92c5febf005ab73f76552421ec223)) /* MX 29F1610MC-16 flash ROMs with no labels */
+	ROM_LOAD32_WORD("romh00", 0x000002, 0x200000, CRC(516aca48) SHA1(42cf5678eb4c0ee7da2ab0bd66e4e34b2735c75a))
+	ROM_LOAD32_WORD("roml01", 0x400000, 0x200000, CRC(1c764f95) SHA1(ba6ac1376e837b491bc0269f2a1d10577a3d40cb))
+	ROM_LOAD32_WORD("romh01", 0x400002, 0x200000, CRC(fee42c63) SHA1(a27b5cbca0defa9be85fee91dde1273f445d3372))
+	ROM_LOAD32_WORD("roml02", 0x800000, 0x200000, CRC(fc846707) SHA1(deaee15ab71927f644dcf576959e2ceaa55bfd44))
+	ROM_LOAD32_WORD("romh02", 0x800002, 0x200000, CRC(86141c7d) SHA1(22a82cc7d44d655b03867503a83e81f7c82d6c91))
+	ROM_LOAD32_WORD("l03", 0xc00000, 0x200000, CRC(85aa8db8) SHA1(8ad067f92ff161683ac962ffc5391504145a3d4a))
+	ROM_LOAD32_WORD("h03", 0xc00002, 0x200000, CRC(ade8af9f) SHA1(05cdc1b38dec9d8a86302f2de794391fd3e376a5))
+
+	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* Music data / QDSP samples (SFX) */
+	ROM_LOAD("romsnd.u15a", 0x000000, 0x200000, CRC(fc89eedc) SHA1(2ce28bdb773cfa5b5660e4c0a9ef454cb658f2da)) /* MX 29F1610MC-16 flash ROM with no label */
+	ROM_LOAD("qs1001a", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
+ROM_END
+
+ROM_START(wyvernwg)
+	ROM_REGION32_BE(0x100000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code */
+	ROM_LOAD("rom1.bin", 0x000000, 0x080000, CRC(66bf3a5c) SHA1(037d5e7a6ef6f5b4ac08a9c811498c668a9d2522)) /* ST 27c4000D with no labels */
+	ROM_LOAD("rom2.bin", 0x080000, 0x080000, CRC(fd9b5911) SHA1(a01e8c6e5a9009024af385268ba3ba90e1ebec50))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* QDSP (8052) Code */
+	ROM_LOAD("u7", 0x00000, 0x20000, CRC(00a3f705) SHA1(f0a6bafd16bea53d4c05c8cc108983cbd41e5757)) /* ST 27C1001 with no labels */
+	ROM_RELOAD(0x20000, 0x20000)
+	ROM_RELOAD(0x40000, 0x20000)
+	ROM_RELOAD(0x60000, 0x20000)
+
+	ROM_REGION(0x1000000, REGION_GFX1, ROMREGION_DISPOSE) /* gfx data */
+	ROM_LOAD32_WORD("roml00", 0x000000, 0x200000, CRC(fb3541b6) SHA1(4f569ac7bde92c5febf005ab73f76552421ec223)) /* MX 29F1610MC-16 flash ROMs with no labels */
+	ROM_LOAD32_WORD("romh00", 0x000002, 0x200000, CRC(516aca48) SHA1(42cf5678eb4c0ee7da2ab0bd66e4e34b2735c75a))
+	ROM_LOAD32_WORD("roml01", 0x400000, 0x200000, CRC(1c764f95) SHA1(ba6ac1376e837b491bc0269f2a1d10577a3d40cb))
+	ROM_LOAD32_WORD("romh01", 0x400002, 0x200000, CRC(fee42c63) SHA1(a27b5cbca0defa9be85fee91dde1273f445d3372))
+	ROM_LOAD32_WORD("roml02", 0x800000, 0x200000, CRC(fc846707) SHA1(deaee15ab71927f644dcf576959e2ceaa55bfd44))
+	ROM_LOAD32_WORD("romh02", 0x800002, 0x200000, CRC(86141c7d) SHA1(22a82cc7d44d655b03867503a83e81f7c82d6c91))
+	ROM_LOAD32_WORD("roml03", 0xc00000, 0x200000, CRC(b10bf37c) SHA1(6af835b1e2573f0bb2c17057e016a7aecc8fcde8))
+	ROM_LOAD32_WORD("romh03", 0xc00002, 0x200000, CRC(e01c2a92) SHA1(f53c2db92d62f595d473b1835c46d426f0dbe6b3))
+
+	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* Music data / QDSP samples (SFX) */
+	ROM_LOAD("romsnd.u15a", 0x000000, 0x200000, CRC(fc89eedc) SHA1(2ce28bdb773cfa5b5660e4c0a9ef454cb658f2da)) /* MX 29F1610MC-16 flash ROM with no label */
+	ROM_LOAD("qs1001a", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
+ROM_END
+
+ROM_START(wyvernwga)
+	ROM_REGION32_BE(0x100000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code */
+	ROM_LOAD("rom1.rom", 0x000000, 0x080000, CRC(586881fd) SHA1(d335bbd91def8fa4935eb2375c9b00471a1f40eb)) /* ST 27c4000D with no labels */
+	ROM_LOAD("rom2.rom", 0x080000, 0x080000, CRC(938049ec) SHA1(cc10944c99ceb388dd4aafc93377c40540861d14))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* QDSP (8052) Code */
+	ROM_LOAD("u7", 0x00000, 0x20000, CRC(00a3f705) SHA1(f0a6bafd16bea53d4c05c8cc108983cbd41e5757)) /* ST 27C1001 with no labels */
+	ROM_RELOAD(0x20000, 0x20000)
+	ROM_RELOAD(0x40000, 0x20000)
+	ROM_RELOAD(0x60000, 0x20000)
+
+	ROM_REGION(0x1000000, REGION_GFX1, ROMREGION_DISPOSE) /* gfx data */
+	ROM_LOAD32_WORD("roml00", 0x000000, 0x200000, CRC(fb3541b6) SHA1(4f569ac7bde92c5febf005ab73f76552421ec223)) /* MX 29F1610MC-16 flash ROMs with no labels */
+	ROM_LOAD32_WORD("romh00", 0x000002, 0x200000, CRC(516aca48) SHA1(42cf5678eb4c0ee7da2ab0bd66e4e34b2735c75a))
+	ROM_LOAD32_WORD("roml01", 0x400000, 0x200000, CRC(1c764f95) SHA1(ba6ac1376e837b491bc0269f2a1d10577a3d40cb))
+	ROM_LOAD32_WORD("romh01", 0x400002, 0x200000, CRC(fee42c63) SHA1(a27b5cbca0defa9be85fee91dde1273f445d3372))
+	ROM_LOAD32_WORD("roml02", 0x800000, 0x200000, CRC(fc846707) SHA1(deaee15ab71927f644dcf576959e2ceaa55bfd44))
+	ROM_LOAD32_WORD("romh02", 0x800002, 0x200000, CRC(86141c7d) SHA1(22a82cc7d44d655b03867503a83e81f7c82d6c91))
+	ROM_LOAD32_WORD("roml03", 0xc00000, 0x200000, CRC(b10bf37c) SHA1(6af835b1e2573f0bb2c17057e016a7aecc8fcde8))
+	ROM_LOAD32_WORD("romh03", 0xc00002, 0x200000, CRC(e01c2a92) SHA1(f53c2db92d62f595d473b1835c46d426f0dbe6b3))
+
+	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* Music data / QDSP samples (SFX) */
+	ROM_LOAD("romsnd.u15a", 0x000000, 0x200000, CRC(fc89eedc) SHA1(2ce28bdb773cfa5b5660e4c0a9ef454cb658f2da)) /* MX 29F1610MC-16 flash ROM with no label */
+	ROM_LOAD("qs1001a", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
+ROM_END
+
 GAME(1999, coolmini, 0, coolmini, common, coolmini, ROT0, "SemiCom", "Cool Minigame Collection", 0)
 GAME(1999, coolminii, coolmini, coolmini, common, coolminii, ROT0, "SemiCom", "Cool Minigame Collection (Italy)", 0)
 GAME(1999, jmpbreak, 0, jmpbreak, common, jmpbreak, ROT0, "F2 System", "Jumping Break (set 1)", 0)
@@ -1451,6 +1891,8 @@ GAME(1999, jmpbreaka, jmpbreak, jmpbreak, common, jmpbreaka, ROT0, "F2 System", 
 GAME(1999, poosho, 0, jmpbreak, common, poosho, ROT0, "F2 System", "Poosho Poosho", 0)
 GAME(1999, newxpang, 0, newxpang, common, newxpang, ROT0, "F2 System", "New Cross Pang (set 1)", 0)
 GAME(1999, newxpanga, newxpang, jmpbreak, common, newxpanga, ROT0, "F2 System", "New Cross Pang (set 2)", 0)
+GAME(1999, solitair, 0, solitair, solitair, solitair, ROT0, "F2 System", "Solitaire (version 2.5, set 1)", 0)
+GAME(1999, solitaira, solitair, solitair, solitair, solitaira, ROT0, "F2 System", "Solitaire (version 2.5, set 2)", 0)
 GAME(1999, suplup, 0, suplup, common, suplup, ROT0, "Omega System", "Super Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 4.0 / 990518)", 0) /* also has 'Puzzle Bang Bang' title but it can't be selected */
 GAME(1999, luplup, suplup, suplup, common, luplup, ROT0, "Omega System", "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 3.0 / 990128)", 0)
 GAME(1999, luplup29, suplup, suplup, common, luplup29, ROT0, "Omega System", "Lup Lup Puzzle / Zhuan Zhuan Puzzle (version 2.9 / 990108)", 0)
@@ -1465,6 +1907,9 @@ GAME(2000, misncrfta, misncrft, misncrft, common, misncrfta, ROT90, "Sun", "Miss
 GAME(2000, mrdig, 0, mrdig, common, mrdig, ROT0, "Sun", "Mr. Dig", 0)
 GAME(2001, dtfamily, 0, dtfamily, common, dtfamily, ROT0, "SemiCom", "Diet Family", 0)
 GAME(2001, mrkicker, 0, mrkicker, common, mrkicker, ROT0, "SemiCom", "Mr. Kicker (F-E1-16-010 PCB)", 0)
+GAME(2001, wivernwg, 0, wyvernwg, common, wyvernwg, ROT270, "SemiCom", "Wivern Wings", GAME_UNEMULATED_PROTECTION) /* fails a protection check after about one hour of play with an unknown credits count */
+GAME(2001, wyvernwg, wivernwg, wyvernwg, common, wyvernwg, ROT270, "SemiCom (Game Vision license)", "Wyvern Wings (set 1)", GAME_UNEMULATED_PROTECTION)
+GAME(2001, wyvernwga, wivernwg, wyvernwg, common, wyvernwg, ROT270, "SemiCom (Game Vision license)", "Wyvern Wings (set 2)", GAME_UNEMULATED_PROTECTION)
 GAME(2001, toyland, 0, coolmini, common, toyland, ROT0, "SemiCom", "Toy Land Adventure", 0)
 GAME(2001, aoh, 0, aoh, aoh, aoh, ROT0, "Unico", "Age Of Heroes - Silkroad 2 (v0.63 - 2001/02/07)", 0)
 

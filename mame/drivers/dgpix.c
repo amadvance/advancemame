@@ -4,6 +4,7 @@
  * "dgPIX" games driver
  *
  * Games Supported:
+ * - Elfin                               (c) 1999 dgPIX Entertainment Inc.
  * - Jump Jump                           (c) 1999 dgPIX Entertainment Inc.
  * - X-Files                             (c) 1999 dgPIX Entertainment Inc.
  * - King of Dynast Gear (version 1.8)   (c) 1999 EZ Graphics [*]
@@ -11,9 +12,6 @@
  * - Fishing Maniac 3                    (c) 2002 Saero Entertainment
  *
  * [*] the version number is written at the beginning of the game settings
- *
- * Games Needed:
- * - Elfin                               (c) 1999 dgPIX Entertainment Inc.
  *
  * Original bugs:
  * - In King of Dynast Gear, Roger's fast attack shows some blank lines
@@ -418,6 +416,25 @@ MACHINE_DRIVER_END
  * SEC KM6161002    : Graphics RAM (SOJ44)
  */
 
+/*
+ * Elfin
+ * dgPIX Entertainment Inc. 1999
+ *
+ * PCB combo:
+ * VRender0 Minus Rev4 dgPIX Entertainment Inc. 1999
+ * Flash Module Type-A REV2 dgPIX Entertainment Inc. 1999
+ */
+
+ROM_START(elfin)
+	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00) /* Hyperstone CPU Code & Data */
+	/* 0 - 0x17fffff empty space */
+	ROM_LOAD16_WORD_SWAP("flash.u8", 0x1800000, 0x400000, CRC(eb56d7ca) SHA1(7c1cfcc68579cf3bdd9707da7d745a410223b8d9))
+	ROM_LOAD16_WORD_SWAP("flash.u9", 0x1c00000, 0x400000, CRC(cbf64ef4) SHA1(1a231872ee14e6d718c3f8888185ede7483e79dd)) /* game settings & highscores are saved in here */
+
+	ROM_REGION(0x400000, REGION_CPU2, 0) /* sound rom */
+	ROM_LOAD16_WORD_SWAP("flash.u10", 0x0000000, 0x400000, CRC(d378fe55) SHA1(5cc7bc5ae258cd48816857793a262e7c6c330795))
+ROM_END
+
 ROM_START(jumpjump)
 	ROM_REGION32_BE(0x2000000, REGION_USER1, ROMREGION_ERASE00)
 	ROM_LOAD16_WORD_SWAP("jumpjump.u8", 0x1800000, 0x400000, CRC(210dfd8b) SHA1(a1aee4ec8c01832e77d2e4e334a62c246d7e3635))
@@ -637,6 +654,7 @@ static DRIVER_INIT(fmaniac3)
 	flash_roms = 2;
 }
 
+GAME(1999, elfin, 0, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "Elfin", GAME_IMPERFECT_SOUND)
 GAME(1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND)
 GAME(1999, xfiles, 0, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "The X-Files", GAME_IMPERFECT_SOUND)
 GAME(1999, xfilesk, xfiles, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "The X-Files (censored, Korea)", GAME_IMPERFECT_SOUND)
