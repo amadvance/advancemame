@@ -213,6 +213,14 @@
  *    - Replaced usage of logerror() with smf's verboselog()
  */
 
+/*
+ * Differences from MAME:
+ * - hyperstone_set_tr_wait() lets a driver mark a function that returns
+ *   TR to a wait loop, and the CPU sleeps until TR reaches the target of
+ *   the loop, or the timer interrupt, instead of polling it. The dgPIX
+ *   games spend most of their time in such loops.
+ */
+
 #include "usrintrf.h"
 #include "debugger.h"
 #include "e132xs.h"
@@ -810,6 +818,48 @@ static void hyperstone_timer(int num)
 	}
 }
 
+static UINT32 tr_wait_pc, tr_wait_ret;
+
+void hyperstone_set_tr_wait(UINT32 pc, UINT32 return_pc)
+{
+	tr_wait_pc = pc;
+	tr_wait_ret = return_pc;
+}
+
+/**
+ * TR wait loop set by hyperstone_set_tr_wait(), called when the function
+ * at tr_wait_pc reads TR. The loop goes on while its target, in the local
+ * register 62 of the function frame, is greater than TR. TR only changes
+ * in the timer callback, so the CPU sleeps until the tick that brings TR
+ * to the target instead of polling it.
+ */
+static void hyperstone_tr_wait(void)
+{
+	UINT32 fp = GET_FP;
+	INT32 ticks;
+
+	/* called from the wait loop? (L1 is the return address after FRAME) */
+	if ((hyperstone.local_regs[(fp + 1) % 64] & ~1) != tr_wait_ret)
+		return;
+
+	ticks = hyperstone.local_regs[(fp + 62) % 64] - TR;
+
+	/*
+	 * The timer interrupt is only checked by the executed instructions, when
+	 * TR reaches TCR: wake up for it, or it would be lost. The dgPIX games
+	 * play the music in it.
+	 */
+	if (!(FCR & (1 << 23))) {
+		INT32 compare = TCR - TR;
+		if (compare < ticks)
+			ticks = compare;
+	}
+
+	/* with one tick left the timer callback ends the time slice anyway */
+	if (ticks > 1)
+		cpu_spinuntil_time(timer_timeleft(hyperstone.timer) + (ticks - 1) / hyperstone.time);
+}
+
 static UINT32 get_global_register(UINT8 code)
 {
 	return hyperstone.global_regs[code];
@@ -913,6 +963,8 @@ static void decode_source(int local, int hflag)
 			SRC_IS_PC = 1;
 		else if (current_regs.src == SR_REGISTER)
 			SRC_IS_SR = 1;
+		else if (current_regs.src == TR_REGISTER && PC == tr_wait_pc)
+			hyperstone_tr_wait();
 		else if (current_regs.src == BCR_REGISTER || current_regs.src == TPR_REGISTER ||
 			current_regs.src == FCR_REGISTER || current_regs.src == MCR_REGISTER) {
 			SREG = 0; /* write-only registers */
@@ -1631,6 +1683,9 @@ static void hyperstone_init(int index, int clock, const void* config, int (*irqc
 	state_save_register_item("E132XS", index, hyperstone.delay_timer);
 	state_save_register_item("E132XS", index, hyperstone.delay.delay_cmd);
 	state_save_register_item("E132XS", index, hyperstone.time);
+
+	/* set by the driver init, which runs later */
+	tr_wait_pc = 0;
 
 	hyperstone.timer = timer_alloc(hyperstone_timer);
 	timer_adjust(hyperstone.timer, TIME_NEVER, 0, 0);

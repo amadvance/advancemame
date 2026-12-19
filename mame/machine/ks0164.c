@@ -31,10 +31,11 @@ static int timer_interrupt;
 static sound_stream* m_stream;
 static mame_timer* cpu_timer;
 static unsigned tick_count, clock_remainder;
+static u8* rom;
+static u32 rom_mask;
 static u8 rom_rb(u32 a)
 {
-
-	return memory_region(REGION_CPU2)[a & (memory_region_length(REGION_CPU2) - 1)];
+	return rom[a & rom_mask];
 }
 static u16 rom_rw(u32 a) { return (rom_rb(a) << 8) | rom_rb(a + 1); }
 static void set_irq(int n, int state) { if (state) m_irq |= 1 << n; else m_irq &= ~(1 << n); }
@@ -831,6 +832,9 @@ static void ks_reset(void* token)
 }
 static void* ks_start(int clock, const struct CustomSound_interface* config)
 {
+	/* the CPU fetches and the voices read the ROM byte by byte */
+	rom = memory_region(REGION_CPU2);
+	rom_mask = memory_region_length(REGION_CPU2) - 1;
 	m_stream = stream_create(0, 2, 16934400 / 384, 0, audio_update);
 	cpu_timer = timer_alloc(cpu_tick);
 	ks_reset(0);

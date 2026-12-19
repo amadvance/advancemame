@@ -1,5 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Pierpaolo Prazzoli
+
+/*
+ * Differences from MAME:
+ * - hyperstone_set_tr_wait() to sleep in the loops that wait for TR, see
+ *   e132xs.c.
+ */
+
 #ifndef E132XS_H
 #define E132XS_H
 
@@ -97,6 +104,7 @@ extern int hyp_type_16bit;
 #define SR_REGISTER 1
 #define BCR_REGISTER 20
 #define TPR_REGISTER 21
+#define TR_REGISTER 23
 #define ISR_REGISTER 25
 #define FCR_REGISTER 26
 #define MCR_REGISTER 27
@@ -167,6 +175,14 @@ extern int hyp_type_16bit;
 #define E132XS_ENTRY_MEM2 2
 #define E132XS_ENTRY_IRAM 3
 #define E132XS_ENTRY_MEM3 7
+
+/**
+ * Sleeps in a loop that waits for TR to reach a target. pc is the address
+ * after the MOV from TR of the function that returns it, return_pc the
+ * return address of its calls from the loop, which goes on while the local
+ * register two below the returned value is greater than it.
+ */
+void hyperstone_set_tr_wait(UINT32 pc, UINT32 return_pc);
 
 #endif /* E132XS_H */
 
