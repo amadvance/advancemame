@@ -30,7 +30,6 @@
  *     - sprite size bit is bogus during splash screen
  *
  *     Final Lap 3:
- *     - bad steering
  *     - uses unaligned 32x32 sprites, which aren't handled correctly in vidhrdw/namcos2.c yet
  *
  *     Four Trax
@@ -395,6 +394,14 @@
  * Again this board has a different graphics layout, also the protection checks
  * are done at $a00000 as opposed to $d00000 on a standard board. Similar
  * $a00000 checks have been seen on the Final Lap boards.
+ */
+
+/*
+ * Differences from MAME:
+ * - Final Lap, Final Lap 2 and Final Lap 3 map the toggle gear shift to
+ *   button 3 as Four Trax, because the default keys of the accelerator pedal
+ *   are the same as button 1, so with the MAME mapping pressing the
+ *   accelerator also changes the gear.
  */
 
 #include "driver.h"
@@ -1018,7 +1025,7 @@ INPUT_PORTS_START(finalap3)
 	PORT_DIPNAME(0x10, 0x10, "PortH 0x10")
 	PORT_DIPSETTING(0x10, "H")
 	PORT_DIPSETTING(0x00, "L")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_TOGGLE PORT_NAME("Shift Gear") /* Gear Shift */
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_TOGGLE PORT_NAME("Shift Gear")
 	PORT_DIPNAME(0x40, 0x40, "PortH 0x40")
 	PORT_DIPSETTING(0x40, "H")
 	PORT_DIPSETTING(0x00, "L")
@@ -1105,7 +1112,7 @@ INPUT_PORTS_START(fourtrax)
 	PORT_DIPNAME(0x10, 0x10, "PortH 0x10")
 	PORT_DIPSETTING(0x10, "H")
 	PORT_DIPSETTING(0x00, "L")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_TOGGLE
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_TOGGLE PORT_NAME("Shift Gear")
 	PORT_DIPNAME(0x40, 0x40, "PortH 0x40")
 	PORT_DIPSETTING(0x40, "H")
 	PORT_DIPSETTING(0x00, "L")
@@ -4853,7 +4860,7 @@ GAME(1990, dsaber, 0, default3, default, dsaber, ROT90, "Namco", "Dragon Saber (
 GAME(1990, dsabera, dsaber, default3, default, dsaber, ROT90, "Namco", "Dragon Saber (World, older?)", 0)
 GAME(1990, dsaberj, dsaber, default3, default, dsaberj, ROT90, "Namco", "Dragon Saber (Japan, Rev B)", 0)
 GAME(1990, finalap2, 0, finallap, finallap, finalap2, ROT0, "Namco", "Final Lap 2 (World, Rev B)", GAME_IMPERFECT_GRAPHICS)
-GAME(1990, finalap2j, finalap2, finallap, finallap, finalap2, ROT0, "Namco", "Final Lap 2 (Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
+GAME(1990, finalap2j, finalap2, finallap, finallap, finalap2, ROT0, "Namco", "Final Lap 2 (Japan)", GAME_IMPERFECT_GRAPHICS)
 GAME(1990, gollygho, 0, gollygho, gollygho, gollygho, ROT180, "Namco", "Golly! Ghost!", 0)
 GAME(1990, rthun2, 0, default3, default, rthun2, ROT0, "Namco", "Rolling Thunder 2", 0)
 GAME(1990, rthun2j, rthun2, default3, default, rthun2j, ROT0, "Namco", "Rolling Thunder 2 (Japan)", 0)
@@ -4864,8 +4871,8 @@ GAME(1991, sgunner2j, sgunner2, sgunner, sgunner, sgunner2, ROT0, "Namco", "Stee
 GAME(1991, cosmogng, 0, default, default, cosmogng, ROT90, "Namco", "Cosmo Gang the Video (US)", 0)
 GAME(1991, cosmogngj, cosmogng, default, default, cosmogng, ROT90, "Namco", "Cosmo Gang the Video (Japan)", 0)
 GAME(1992, bubbletr, 0, gollygho, gollygho, bubbletr, ROT180, "Namco", "Bubble Trouble - Golly! Ghost! 2 (World, Rev B)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, finalap3, 0, finallap, finalap3, finalap3, ROT0, "Namco", "Final Lap 3 (World, Rev C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
-GAME(1992, finalap3j, finalap3, finallap, finalap3, finalap3, ROT0, "Namco", "Final Lap 3 (Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
+GAME(1992, finalap3, 0, finallap, finalap3, finalap3, ROT0, "Namco", "Final Lap 3 (World, Rev C)", GAME_IMPERFECT_GRAPHICS)
+GAME(1992, finalap3j, finalap3, finallap, finalap3, finalap3, ROT0, "Namco", "Final Lap 3 (Japan)", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, luckywld, 0, luckywld, luckywld, luckywld, ROT0, "Namco", "Lucky & Wild", 0)
 GAME(1992, luckywldj, luckywld, luckywld, luckywld, luckywld, ROT0, "Namco", "Lucky & Wild (Japan)", 0)
 GAME(1992, suzuka8h, 0, luckywld, suzuka, suzuka8h, ROT0, "Namco", "Suzuka 8 Hours (World, Rev C)", GAME_IMPERFECT_GRAPHICS)

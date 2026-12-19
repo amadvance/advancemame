@@ -6,8 +6,9 @@
 
 /*
  * Differences from MAME:
- * - Final Lap draws its gear on the screen with draw_gear_indicator(),
- *   because MAME shows it with layout artwork that is not available here.
+ * - Final Lap, Final Lap 2, Final Lap 3 and Four Trax draw their gear on
+ *   the screen with draw_gear_indicator(), because MAME shows it with layout
+ *   artwork that is not available here.
  */
 
 #include "driver.h"
@@ -431,10 +432,8 @@ VIDEO_UPDATE(finallap)
 		namco_road_draw(bitmap, &clip, pri);
 		namcos2_draw_sprites(bitmap, &clip, pri, namcos2_gfx_ctrl);
 	}
-	if (namcos2_gametype == NAMCOS2_FINAL_LAP) {
-		/* the gear switch is active low, so a cleared bit selects high gear */
-		draw_gear_indicator(bitmap, cliprect, (readinputportbytag("MCUH") & 0x20) == 0, Machine->pens[FINAL_LAP_GEAR_RED], Machine->pens[FINAL_LAP_GEAR_GREEN]);
-	}
+	/* the gear switch is active low, so a cleared bit selects high gear */
+	draw_gear_indicator(bitmap, cliprect, (readinputportbytag("MCUH") & 0x20) == 0, Machine->pens[FINAL_LAP_GEAR_RED], Machine->pens[FINAL_LAP_GEAR_GREEN]);
 } /* finallap */
 
 VIDEO_START(luckywld)
