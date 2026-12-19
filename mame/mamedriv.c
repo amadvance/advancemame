@@ -8992,6 +8992,7 @@ const game_driver * const drivers[] =
 	DRIVER( dwarfd )	/* (c) 198? Electro-Sports */
 	DRIVER( trvquest )	/* (c) 1984 Sunn / Techstar */
 	DRIVER( wheelfir )	/* (c) 199? TCH */
+	DRIVER( pwball )	/* (c) 199? TCH */
 	DRIVER( littlerb )	/* (c) 1994 TCH */
 	DRIVER( rltennis )	/* (c) 1993 TCH */
 	DRIVER( rltennisa )	/* (c) 1993 TCH */
