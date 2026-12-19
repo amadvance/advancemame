@@ -118,10 +118,9 @@
  *  Kludged for now to work.
  * -various: find idle skip if possible.
  * -suikoenb/shanhigw + others: why do we get 2 credits on startup with sound enabled?
- * -colmns97/puyosun/mausuke/cotton2/cottonbm: interrupt issues? we can't check the SCU mask
+ * -puyosun/mausuke/cotton2/cottonbm: interrupt issues? we can't check the SCU mask
  *  on SMPC or controls fail
  * -mausuke/bakubaku/grdforce: need to sort out transparency on the colour mapped sprites
- * -colmns97: no sound? Caused by missing irq?
  * -myfairld: Doesn't work with -sound enabled because of a sound ram check at relative
  *  addresses of $700/$710/$720/$730,so I'm not removing the NOT_WORKING flag due of that.Also
  *  Micronet programmers had the "great" idea to *not* use the ST-V input standards,infact
@@ -154,6 +153,13 @@
  * *bakubaku:
  * cpu #0 (PC=0601022E): unmapped program memory dword write to 02000000 = 00000000 & FFFFFFFF
  * cpu #0 (PC=0601023A): unmapped program memory dword write to 02000000 = 00000000 & FFFFFFFF
+ */
+
+/*
+ * Differences from MAME:
+ * - The legacy IOGA handler uses the Critter Crusher lightgun mapping only
+ *   on cabinets configured with lightgun inputs, since the port direction
+ *   value 0x47 is also used with standard joysticks (Columns '97).
  */
 
 #include "driver.h"
@@ -899,6 +905,7 @@ static UINT8 port_ad[] =
 };
 
 static UINT8 port_sel, mux_data;
+static int stv_hammer_inputs;
 
 #define HI_WORD_ACCESS (mem_mask & 0x00ff0000) == 0
 #define LO_WORD_ACCESS (mem_mask & 0x000000ff) == 0
@@ -938,6 +945,10 @@ READ32_HANDLER(stv_io_r32)
 		case 0x47 :
 		{
 			int data1 = 0, data2 = 0;
+
+			/* 0x47 selects input directions, not the type of control panel. */
+			if (!stv_hammer_inputs)
+				return 0xff000000 | (readinputport(2) << 16) | 0x0000ff00 | readinputport(3);
 
 			/* Critter Crusher */
 			data1 = readinputport(7);
@@ -2749,6 +2760,7 @@ MACHINE_RESET(stv)
 	timer_adjust(scu_dma_lv2_timer, TIME_NEVER, 0, 0);
 	scu_dma_lv0_irq_pending = 0;
 	DMA_STATUS = 0;
+	stv_hammer_inputs = port_tag_to_index("LIGHTX") >= 0;
 	stv_counter_select = stv_ioga_mode = 0;
 	memset(stv_counter_base, 0, sizeof(stv_counter_base));
 	if (port_tag_to_index("PORTG.0") >= 0) ticket_dispenser_init(100, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
@@ -4043,7 +4055,7 @@ GAMEB(1996, stvbios, 0, stvbios, stv, stv, stv, ROT0, "Sega", "ST-V BIOS", NOT_A
 GAMEB(1998, astrass, stvbios, stvbios, stv, stv6b, astrass, ROT0, "Sunsoft", "Astra SuperStars (J 980514 V1.002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1995, bakubaku, stvbios, stvbios, stv, stv, stv, ROT0, "Sega", "Baku Baku Animal (J 950407 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1996, batmanfr, stvbios, stvbios, batmanfr, batmanfr, batmanfr, ROT0, "Acclaim", "Batman Forever (JUE 960507 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, colmns97, stvbios, stvbios, stv, stv, colmns97, ROT0, "Sega", "Columns '97 (JET 961209 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* graphics issues */
+GAMEB(1996, colmns97, stvbios, stvbios, stv, stv, colmns97, ROT0, "Sega", "Columns '97 (JET 961209 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, cotton2, stvbios, stvbios, stv, stv, cotton2, ROT0, "Success", "Cotton 2 (JUET 970902 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEOB(1998, cottonbm, cotton2, stvbios, stvbios, stv, stv, cottonbm, ROT0, "Success", "Cotton Boomerang (JUET 980709 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* Enhanced revision of Cotton 2 with modified gameplay and additional features */
 GAMEB(1995, critcrsh, stvbios, stvbios, critcrsh, critcrsh, ic13, ROT0, "Sega", "Critter Crusher (EA 951204 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)

@@ -5,6 +5,12 @@
  */
 
 /*
+ * Differences from MAME:
+ * - The back screen is rendered in RGB555, with one color lookup per line
+ *   or a single bitmap fill for a constant color.
+ */
+
+/*
  * the dirty marking stuff and tile decoding will probably be removed in the end anyway as we'll need custom
  * rendering code since mame's drawgfx / tilesytem don't offer everything st-v needs
  *
@@ -4904,37 +4910,36 @@ static void stv_vdp2_draw_RBG0(mame_bitmap* bitmap, const rectangle* cliprect)
 static void stv_vdp2_draw_back(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int xcnt, ycnt;
-	UINT8* gfxdata = stv_vdp2_gfx_decode;
-	static UINT16* destline;
-	int r, b, g;
-	UINT16 data;
+	const UINT8* gfxdata = stv_vdp2_gfx_decode + (STV_VDP2_BKTA << 1);
+	int line_mode = STV_VDP2_BKCLMD;
+	int color_offset = STV_VDP2_BKCOEN;
 
-	if (!(STV_VDP2_BDCLMD & 1))
+	/* BDCLMD controls the border color when the display is disabled. */
+	if (!STV_VDP2_BDCLMD && !STV_VDP2_DISP) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
-	else {
-#ifdef MAME_DEBUG
-#endif
-		gfxdata += ((STV_VDP2_BKTA) << 1);
+		return;
+	}
 
-		b = ((gfxdata[0] & 0x7c) >> 2);
-		g = ((gfxdata[0] & 0x03) << 3) | ((gfxdata[1] & 0xe0) >> 5);
-		r = ((gfxdata[1] & 0x1f));
+	for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ++ycnt) {
+		UINT16* destline;
+		int b = (gfxdata[0] & 0x7c) >> 2;
+		int g = ((gfxdata[0] & 0x03) << 3) | (gfxdata[1] >> 5);
+		int r = gfxdata[1] & 0x1f;
+		UINT16 data;
+
+		if (color_offset)
+			stv_vdp2_compute_color_offset_RGB555(&r, &g, &b, STV_VDP2_BKCOSL);
 		data = b | g << 5 | r << 10;
 
-		for (ycnt = cliprect->min_y; ycnt <= cliprect->max_y; ycnt++) {
-			destline = (UINT16*)(bitmap->line[ycnt]);
-
-			for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; xcnt++) {
-				destline[xcnt] = data;
-			}
-			if (STV_VDP2_BKCLMD) {
-				gfxdata += 2;
-				b = ((gfxdata[0] & 0x7c) >> 2);
-				g = ((gfxdata[0] & 0x03) << 3) | ((gfxdata[1] & 0xe0) >> 5);
-				r = ((gfxdata[1] & 0x1f));
-				data = b | g << 5 | r << 10;
-			}
+		if (!line_mode) {
+			fillbitmap(bitmap, data, cliprect);
+			return;
 		}
+
+		destline = (UINT16*)bitmap->line[ycnt];
+		for (xcnt = cliprect->min_x; xcnt <= cliprect->max_x; ++xcnt)
+			destline[xcnt] = data;
+		gfxdata += 2;
 	}
 }
 
