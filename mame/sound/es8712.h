@@ -18,6 +18,7 @@ void ES8712_play(int which);
 void ES8712_set_bank_base(int which, int base);
 void ES8712_set_frequency(int which, int frequency);
 
+READ8_HANDLER(ES8712_status_0_r);
 WRITE8_HANDLER(ES8712_data_0_w);
 WRITE8_HANDLER(ES8712_data_1_w);
 WRITE8_HANDLER(ES8712_data_2_w);
