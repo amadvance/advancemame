@@ -1571,6 +1571,7 @@ $(OBJ)/zaccaria.a: \
 #-------------------------------------------------
 
 $(OBJ)/misc.a: \
+	$(OBJ)/drivers/goldnpkr.o \
 	$(OBJ)/drivers/1945kiii.o \
 	$(OBJ)/drivers/3x3puzzl.o \
 	$(OBJ)/drivers/4enraya.o $(OBJ)/vidhrdw/4enraya.o \

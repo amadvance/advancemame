@@ -9156,4 +9156,10 @@ const game_driver * const drivers[] =
 	DRIVER( maxideal )
 	DRIVER( dealracl )
 
+	/* Golden Poker hardware */
+	DRIVER( smb_be4k )
+	DRIVER( phnxjokr )
+	DRIVER( touksysp )
+	DRIVER( jokerush )
+
 #endif	/* DRIVER_RECURSIVE */
