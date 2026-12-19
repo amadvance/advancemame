@@ -7,6 +7,13 @@
  * This code is heavily based on Brad Oliver's MESS implementation.
  */
 
+/*
+ * Differences from MAME:
+ * The legacy scanline renderer uses a configurable delay between vblank
+ * and NMI to support the H board's shorter NMI delay.
+ * Banked CHR-RAM writes update the decoded graphics and all mapped copies.
+ */
+
 #include <math.h>
 #include "vidhrdw/ppu2c03b.h"
 #include "profiler.h"
@@ -65,6 +72,7 @@ typedef struct {
 	int scan_scale; /* scan scale */
 	int scanlines_per_frame; /* number of scanlines per frame */
 	int vblank_delay; /* extra scanlines before vblank and NMI */
+	int nmi_delay; /* scanlines between vblank and NMI */
 } ppu2c03b_chip;
 
 /* our local copy of the interface */
@@ -629,7 +637,7 @@ static void update_scanline(int num)
 	}
 
 	/* If NMI's are set to be triggered, go for it */
-	if ((scanline == NMI_SCANLINE - 1 + chips[num].vblank_delay) && (ppu_regs[PPU_CONTROL0] & PPU_CONTROL0_NMI)) {
+	if ((scanline == BOTTOM_VISIBLE_SCANLINE + chips[num].vblank_delay + chips[num].nmi_delay) && (ppu_regs[PPU_CONTROL0] & PPU_CONTROL0_NMI)) {
 		if (intf->nmi_handler[num])
 			(*intf->nmi_handler[num])(num, ppu_regs);
 	}
@@ -730,6 +738,7 @@ void ppu2c03b_reset(int num, int scan_scale)
 	chips[num].chars_are_dirty = 1;
 	chips[num].scanlines_per_frame = 262; /* default */
 	chips[num].vblank_delay = 0;
+	chips[num].nmi_delay = NMI_SCANLINE - 1 - BOTTOM_VISIBLE_SCANLINE;
 
 	/* initialize the color tables */
 	{
@@ -1182,6 +1191,11 @@ void ppu2c03b_set_vidaccess_callback(int num, ppu2c03b_vidaccess_cb cb)
 void ppu2c03b_set_vblank_delay(int num, int scanlines)
 {
 	chips[num].vblank_delay = scanlines;
+}
+
+void ppu2c03b_set_nmi_delay(int num, int scanlines)
+{
+	chips[num].nmi_delay = scanlines;
 }
 
 void ppu2c03b_set_scanlines_per_frame(int num, int scanlines)

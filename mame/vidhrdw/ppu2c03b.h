@@ -6,6 +6,12 @@
  * Written by Ernesto Corvi.
  * This code is heavily based on Brad Oliver's MESS implementation.
  */
+
+/*
+ * Differences from MAME:
+ * The legacy PPU interface exposes banked CHR-RAM writes and a scanline
+ * delay for NMIs.
+ */
 #ifndef __PPU_2C03B_H__
 #define __PPU_2C03B_H__
 
@@ -76,6 +82,7 @@ void ppu2c03b_reset(int num, int scan_scale);
 void ppu2c03b_set_videorom_bank(int num, int start_page, int num_pages, int bank, int bank_size);
 void ppu2c03b_videorom_w(int num, int address, int data);
 void ppu2c03b_set_vblank_delay(int num, int scanlines);
+void ppu2c03b_set_nmi_delay(int num, int scanlines);
 void ppu2c03b_spriteram_dma(const UINT8 page);
 void ppu2c03b_render(int num, mame_bitmap* bitmap, int flipx, int flipy, int sx, int sy);
 int ppu2c03b_get_pixel(int num, int x, int y);
