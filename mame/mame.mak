@@ -1427,6 +1427,7 @@ $(OBJ)/taito.a: \
 	$(OBJ)/vidhrdw/taitoic.o \
 
 $(OBJ)/tatsumi.a: \
+	$(OBJ)/drivers/apache3.o \
 	$(OBJ)/drivers/lockon.o \
 	$(OBJ)/drivers/tatsumi.o $(OBJ)/machine/tatsumi.o $(OBJ)/vidhrdw/tatsumi.o \
 	$(OBJ)/drivers/tx1.o $(OBJ)/machine/tx1.o $(OBJ)/vidhrdw/tx1.o $(OBJ)/sndhrdw/tx1.o \
