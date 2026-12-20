@@ -1215,6 +1215,10 @@ const game_driver * const drivers[] =
 	DRIVER( piratdwb )
 	DRIVER( wldgunsb )      /* bootleg */
 
+	/* SNES bootlegs controlled by an MCS-51 */
+	DRIVER( mk3snes )       /* bootleg */
+	DRIVER( kinstsnes )     /* bootleg */
+
 	/* Midway 8080 b/w games */
 	DRIVER( seawolfo )
 	DRIVER( seawolfa )
