@@ -204,10 +204,8 @@
 #include "seta.h"
 #include "sound/2610intf.h"
 #include "sound/2151intf.h"
-
-MACHINE_RESET(cchip1);
-READ16_HANDLER(cchip1_word_r);
-WRITE16_HANDLER(cchip1_word_w);
+#include "cpu/upd7810/upd7810.h"
+#include "machine/taitocchip.h"
 
 static READ16_HANDLER(superman_dsw_input_r)
 {
@@ -290,7 +288,8 @@ static ADDRESS_MAP_START(superman_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x500000, 0x500007) AM_READ(superman_dsw_input_r)
 	AM_RANGE(0x800000, 0x800001) AM_READ(MRA16_NOP)
 	AM_RANGE(0x800002, 0x800003) AM_READ(taitosound_comm16_lsb_r)
-	AM_RANGE(0x900000, 0x900fff) AM_READ(cchip1_word_r)
+	AM_RANGE(0x900000, 0x9007ff) AM_READ(taitocchip_mem68_r)
+	AM_RANGE(0x900800, 0x900fff) AM_READ(taitocchip_asic68_r)
 	AM_RANGE(0xb00000, 0xb00fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0xd00000, 0xd007ff) AM_READ(MRA16_RAM) /* video attribute ram */
 	AM_RANGE(0xe00000, 0xe03fff) AM_READ(MRA16_RAM) /* object ram */
@@ -304,7 +303,8 @@ static ADDRESS_MAP_START(superman_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x600000, 0x600001) AM_WRITE(MWA16_NOP) /* written each frame at $3ab0, mostly 0x10 */
 	AM_RANGE(0x800000, 0x800001) AM_WRITE(taitosound_port16_lsb_w)
 	AM_RANGE(0x800002, 0x800003) AM_WRITE(taitosound_comm16_lsb_w)
-	AM_RANGE(0x900000, 0x900fff) AM_WRITE(cchip1_word_w)
+	AM_RANGE(0x900000, 0x9007ff) AM_WRITE(taitocchip_mem68_w)
+	AM_RANGE(0x900800, 0x900fff) AM_WRITE(taitocchip_asic68_w)
 	AM_RANGE(0xb00000, 0xb00fff) AM_WRITE(paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0xd00000, 0xd007ff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) /* Sprites Y */
 	AM_RANGE(0xe00000, 0xe03fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16_2) /* Sprites Code + X + Attr */
@@ -574,7 +574,7 @@ INPUT_PORTS_START(taitox)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2)
 
-	PORT_START /* IN2 */
+	PORT_START_TAG("IN2")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
@@ -604,6 +604,23 @@ INPUT_PORTS_START(superman)
 
 	PORT_MODIFY("IN1")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED) /* only two buttons */
+
+	PORT_MODIFY("DSWA")
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x08, DEF_STR(On))
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x70, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_TILT)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(supermanu)
+	PORT_INCLUDE(superman)
+
+	PORT_MODIFY("DSWA")
+	TAITO_COINAGE_US_8
 INPUT_PORTS_END
 
 INPUT_PORTS_START(suprmanj)
@@ -830,21 +847,55 @@ MACHINE_START(taitox)
 	return 0;
 }
 
+static WRITE8_HANDLER(superman_counters_w)
+{
+	coin_lockout_w(1, data & 0x08);
+	coin_lockout_w(0, data & 0x04);
+	coin_counter_w(1, data & 0x02);
+	coin_counter_w(0, data & 0x01);
+}
+
+static ADDRESS_MAP_START(superman_cchip_io_map, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(UPD7810_PORTA, UPD7810_PORTA) AM_READWRITE(input_port_2_r, MWA8_NOP) /* IN0 */
+	AM_RANGE(UPD7810_PORTB, UPD7810_PORTB) AM_READWRITE(input_port_3_r, MWA8_NOP) /* IN1 */
+	AM_RANGE(UPD7810_PORTC, UPD7810_PORTC) AM_READWRITE(MRA8_NOP, superman_counters_w)
+	AM_RANGE(UPD7810_PORTD, UPD7810_PORTF) AM_NOP
+ADDRESS_MAP_END
+
+static UPD7810_CONFIG superman_cchip_config =
+{
+	TYPE_7810,
+	0,
+	taitocchip_an_r
+};
+
+static INTERRUPT_GEN(superman_interrupt)
+{
+	cpunum_set_input_line(0, 6, HOLD_LINE);
+	taitocchip_ext_interrupt();
+}
+
 static MACHINE_DRIVER_START(superman)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 8000000) /* 8 MHz? */
+	MDRV_CPU_ADD(M68000, 16000000 / 2) /* verified on PCB */
 	MDRV_CPU_PROGRAM_MAP(superman_readmem, superman_writemem)
-	MDRV_CPU_VBLANK_INT(irq6_line_hold, 1)
+	MDRV_CPU_VBLANK_INT(superman_interrupt, 1)
 
-	MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz ??? */
+	MDRV_CPU_ADD(Z80, 16000000 / 4) /* verified on PCB */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
+
+	/* 8MHz measured on pin 20, the uPD7810 core counts one state every 3 clocks */
+	MDRV_CPU_ADD(UPD7810, 16000000 / 2 / 3)
+	MDRV_CPU_CONFIG(superman_cchip_config)
+	MDRV_CPU_PROGRAM_MAP(taitocchip_map, 0)
+	MDRV_CPU_IO_MAP(superman_cchip_io_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(57.43)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
 
 	MDRV_MACHINE_START(taitox)
-	MDRV_MACHINE_RESET(cchip1)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -993,6 +1044,36 @@ ROM_START(superman)
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b61-01.e18", 0x00000, 0x80000, CRC(3cf99786) SHA1(f6febf9bda87ca04f0a5890d0e8001c26dfa6c81))
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b61_11.m11", 0x2000, 0x2000, CRC(3bc5d44b) SHA1(6ba3ba35fe313af77d732412572d91a202b50542))
+ROM_END
+
+/* No US copyright notice or FBI logo - Just a coinage difference */
+ROM_START(supermanu)
+	ROM_REGION(0x80000, REGION_CPU1, 0) /* 512k for 68000 code */
+	ROM_LOAD16_BYTE("b61_09.a10", 0x00000, 0x20000, CRC(640f1d58) SHA1(e768d32eae1dba39c23189996fbd5454c8627809))
+	ROM_LOAD16_BYTE("b61_07.a5", 0x00001, 0x20000, CRC(fddb9953) SHA1(8b562712810a5a72f4647f1ba1314a1be2e249e7))
+	ROM_LOAD16_BYTE("b61_08.a8", 0x40000, 0x20000, CRC(79fc028e) SHA1(bf42b3f84dcad8fd9085c702a78dc895cc12d670))
+	ROM_LOAD16_BYTE("b61_12.a3", 0x40001, 0x20000, CRC(064d3bfe) SHA1(75abf924a6e44203169d2fa15852caa0bf57db30))
+
+	ROM_REGION(0x1c000, REGION_CPU2, 0) /* 64k for Z80 code */
+	ROM_LOAD("b61_10.d18", 0x00000, 0x4000, CRC(6efe79e8) SHA1(7a76efaaeab71473f4b0b23a89141f203488ce1d))
+	ROM_CONTINUE(0x10000, 0xc000) /* banked stuff */
+
+	ROM_REGION(0x200000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("b61-14.f1", 0x000000, 0x80000, CRC(89368c3e) SHA1(8d227439ab321fd5d432d860544daea0e78ce588)) /* Plane 0, 1 */
+	ROM_LOAD("b61-15.h1", 0x080000, 0x80000, CRC(910cc4f9) SHA1(9ecfa84123a8f9d048f0a689647e92f25af73899))
+	ROM_LOAD("b61-16.j1", 0x100000, 0x80000, CRC(3622ed2f) SHA1(03f4383f6ff8b5f1e26bc6bbef2fb1855d3bb93f)) /* Plane 2, 3 */
+	ROM_LOAD("b61-17.k1", 0x180000, 0x80000, CRC(c34f27e0) SHA1(07ee02c18ce29f35e8ae87d0c1ed80b726c246a6))
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b61-01.e18", 0x00000, 0x80000, CRC(3cf99786) SHA1(f6febf9bda87ca04f0a5890d0e8001c26dfa6c81))
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b61_11.m11", 0x2000, 0x2000, CRC(3bc5d44b) SHA1(6ba3ba35fe313af77d732412572d91a202b50542))
 ROM_END
 
 ROM_START(supermanj)
@@ -1014,6 +1095,10 @@ ROM_START(supermanj)
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b61-01.e18", 0x00000, 0x80000, CRC(3cf99786) SHA1(f6febf9bda87ca04f0a5890d0e8001c26dfa6c81))
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b61_11.m11", 0x2000, 0x2000, CRC(3bc5d44b) SHA1(6ba3ba35fe313af77d732412572d91a202b50542))
 ROM_END
 
 ROM_START(twinhawk)
@@ -1156,13 +1241,19 @@ ROM_START(kyustrkr)
 	ROM_LOAD("m-8-4.u1", 0x00000, 0x20000, CRC(d3f6047a) SHA1(0db6d762bbe2d68cddf30e06125b904e1021b96d))
 ROM_END
 
+static DRIVER_INIT(superman)
+{
+	taitocchip_init(2, 4);
+}
+
 DRIVER_INIT(kyustrkr)
 {
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x900000, 0x90000f, 0, 0, kyustrkr_input_w);
 }
 
-GAME(1988, superman, 0, superman, superman, 0, ROT0, "Taito", "Superman (World)", 0)
-GAME(1988, supermanj, superman, superman, suprmanj, 0, ROT0, "Taito", "Superman (Japan)", 0)
+GAME(1988, superman, 0, superman, superman, superman, ROT0, "Taito", "Superman (World)", 0)
+GAME(1988, supermanu, superman, superman, supermanu, superman, ROT0, "Taito", "Superman (US)", 0)
+GAME(1988, supermanj, superman, superman, suprmanj, superman, ROT0, "Taito", "Superman (Japan)", 0)
 GAME(1989, twinhawk, 0, daisenpu, twinhawk, 0, ROT270, "Toaplan / Taito", "Twin Hawk (World)", 0)
 GAME(1989, twinhawku, twinhawk, daisenpu, twinhwku, 0, ROT270, "Toaplan / Taito America", "Twin Hawk (US)", 0)
 GAME(1989, daisenpu, twinhawk, daisenpu, daisenpu, 0, ROT270, "Toaplan / Taito", "Daisenpu (Japan)", 0)

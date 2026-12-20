@@ -27,6 +27,17 @@
  *       5B xx (CLR)
  *       5D xx (SK bit)
  */
+
+/*
+ * Differences from MAME:
+ *
+ * The A/D converter of MAME is emulated only when the driver sets
+ * an_callback in UPD7810_CONFIG, that returns the AN0-AN7 inputs. Without
+ * it the CR0-CR3 registers keep their reset value and INTFAD is never
+ * raised, as the CPUs that do not read their analog inputs (Metro and Fit
+ * of Fighting sound CPUs) would only spend time on the conversions.
+ */
+
 /*
  * Hau around 23 May 2004
  *   gta, gti, dgt fixed
@@ -1036,6 +1047,52 @@ static void upd7810_sio_input(void)
 	}
 }
 
+/**
+ * A/D converter, as in MAME. In select mode it converts the channel chosen by
+ * ANM four times, in scan mode the four channels AN0-AN3 or AN4-AN7, storing
+ * the results in CR0-CR3 and raising INTFAD after every group of four.
+ */
+static void upd7810_adc(int cycles)
+{
+	upd7810.adcnt += cycles;
+	if (upd7810.panm != ANM) {
+		/* reset the A/D converter */
+		upd7810.adcnt = 0;
+		upd7810.adtot = (ANM & 0x10) ? 144 : 192;
+		upd7810.adout = 0;
+		upd7810.shdone = 0;
+		if (ANM & 0x01) {
+			/* select mode */
+			upd7810.adin = (ANM >> 1) & 0x07;
+		} else {
+			/* scan mode */
+			upd7810.adin = 0;
+			upd7810.adrange = (ANM >> 1) & 0x04;
+		}
+	}
+	upd7810.panm = ANM;
+	if (upd7810.shdone == 0) {
+		int channel = (ANM & 0x01) ? upd7810.adin : (upd7810.adin | upd7810.adrange);
+		upd7810.tmpcr = (*upd7810.config.an_callback)(channel);
+		upd7810.shdone = 1;
+	}
+	if (upd7810.adcnt > upd7810.adtot) {
+		upd7810.adcnt -= upd7810.adtot;
+		switch (upd7810.adout) {
+		case 0 : CR0 = upd7810.tmpcr; break;
+		case 1 : CR1 = upd7810.tmpcr; break;
+		case 2 : CR2 = upd7810.tmpcr; break;
+		case 3 : CR3 = upd7810.tmpcr; break;
+		}
+		if (!(ANM & 0x01))
+			upd7810.adin = (upd7810.adin + 1) & 0x03;
+		upd7810.adout = (upd7810.adout + 1) & 0x03;
+		if (upd7810.adout == 0)
+			IRR |= INTFAD;
+		upd7810.shdone = 0;
+	}
+}
+
 static void upd7810_timers(int cycles)
 {
 	/* TIMER 0 */
@@ -1320,6 +1377,9 @@ static void upd7810_timers(int cycles)
 		}
 		break;
 	}
+
+	if (upd7810.config.an_callback)
+		upd7810_adc(cycles);
 }
 
 void upd7810_init(int index, int clock, const void* config, int (*irqcallback)(int))
@@ -1372,6 +1432,14 @@ void upd7810_init(int index, int clock, const void* config, int (*irqcallback)(i
 	state_save_register_item("upd7810", index, upd7810.cr1);
 	state_save_register_item("upd7810", index, upd7810.cr2);
 	state_save_register_item("upd7810", index, upd7810.cr3);
+	state_save_register_item("upd7810", index, upd7810.adcnt);
+	state_save_register_item("upd7810", index, upd7810.adtot);
+	state_save_register_item("upd7810", index, upd7810.panm);
+	state_save_register_item("upd7810", index, upd7810.tmpcr);
+	state_save_register_item("upd7810", index, upd7810.shdone);
+	state_save_register_item("upd7810", index, upd7810.adout);
+	state_save_register_item("upd7810", index, upd7810.adin);
+	state_save_register_item("upd7810", index, upd7810.adrange);
 	state_save_register_item("upd7810", index, upd7810.txb);
 	state_save_register_item("upd7810", index, upd7810.rxb);
 	state_save_register_item("upd7810", index, upd7810.txd);
@@ -1406,6 +1474,8 @@ static void upd7810_reset(void)
 	upd7810.irq_callback = save_irqcallback;
 
 	upd7810.opXX = opXX_7810;
+	/* differs from the reset value of ANM, so the first step restarts the A/D converter, as in MAME */
+	upd7810.panm = 0xff;
 	ETMM = 0xff;
 	TMM = 0xff;
 	MA = 0xff;

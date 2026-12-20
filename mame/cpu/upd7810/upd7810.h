@@ -32,10 +32,17 @@ typedef enum {
  */
 typedef int (*upd7810_io_callback)(int ioline, int state);
 
+/**
+ * Analog input of the A/D converter: returns the value (0x00-0xff) of the
+ * channel AN0-AN7. When it is 0 the A/D converter is not emulated.
+ */
+typedef UINT8 (*upd7810_an_callback)(int channel);
+
 /* use it as reset parameter in the Machine struct */
 typedef struct {
 	UPD7810_TYPE type;
 	upd7810_io_callback io_callback;
+	upd7810_an_callback an_callback;
 } UPD7810_CONFIG;
 
 enum {
@@ -145,6 +152,14 @@ typedef struct {
 	INT32 ovce; /* overflow counter for ecnt */
 	INT32 ovcf; /* overflow counter for fixed clock div 3 mode */
 	INT32 ovcs; /* overflow counter for serial I/O */
+	INT32 adcnt; /* A/D converter: cycles since the last conversion */
+	INT32 adtot; /* A/D converter: cycles of a conversion */
+	UINT8 panm; /* A/D converter: previous ANM */
+	UINT8 tmpcr; /* A/D converter: sampled value */
+	UINT8 shdone; /* A/D converter: sample and hold done */
+	UINT8 adout; /* A/D converter: next CR register */
+	UINT8 adin; /* A/D converter: input channel */
+	UINT8 adrange; /* A/D converter: AN0-AN3 or AN4-AN7 in scan mode */
 	UINT8 edges; /* rising/falling edge flag for serial I/O */
 	const struct opcode_s* opXX; /* opcode table */
 	const struct opcode_s* op48;

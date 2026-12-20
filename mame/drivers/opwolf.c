@@ -41,24 +41,32 @@
  * register. So what is controlling priority.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * The two TC0060DCA volume controls are the gains of the speaker inputs
+ * (sound_set_user_gain) instead of sound devices, so a write to them
+ * overrides the volume set in the mixer menu for these inputs.
+ *
+ * The lightgun inputs are computed in a read handler instead of custom
+ * input ports.
+ */
+
+#include <math.h>
+
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
 #include "sndhrdw/taitosnd.h"
 #include "sound/2151intf.h"
 #include "sound/msm5205.h"
+#include "cpu/upd7810/upd7810.h"
+#include "machine/taitocchip.h"
 
 static UINT8* cchip_ram;
 static UINT8 adpcm_b[0x08];
 static UINT8 adpcm_c[0x08];
 static int opwolf_gun_xoffs, opwolf_gun_yoffs;
 
-void opwolf_cchip_init(void);
-
-READ16_HANDLER(opwolf_cchip_status_r);
-READ16_HANDLER(opwolf_cchip_data_r);
-WRITE16_HANDLER(opwolf_cchip_status_w);
-WRITE16_HANDLER(opwolf_cchip_data_w);
-WRITE16_HANDLER(opwolf_cchip_bank_w);
 WRITE16_HANDLER(rainbow_spritectrl_w);
 WRITE16_HANDLER(rastan_spriteflip_w);
 VIDEO_START(opwolf);
@@ -74,29 +82,38 @@ static WRITE16_HANDLER(cchip_w)
 	cchip_ram[offset] = data & 0xff;
 }
 
+/* the gun position is in the low 9 bits, the prototype has its buttons and coins in the high bits */
 static READ16_HANDLER(opwolf_lightgun_r)
 {
 	int scaled;
 
 	switch (offset) {
 	case 0x00 : /* P1X - Have to remap 8 bit input value, into 0-319 visible range */
-		scaled = (input_port_4_word_r(0, mem_mask) * 320) / 256;
-		return scaled + 0x15 + opwolf_gun_xoffs;
+		scaled = (readinputport(4) * 320) / 256;
+		return ((scaled + 0x15 + opwolf_gun_xoffs) & 0x1ff) | (readinputport(6) & 0xfe00);
 	case 0x01 : /* P1Y */
-		return input_port_5_word_r(0, mem_mask) - 0x24 + opwolf_gun_yoffs;
+		return ((readinputport(5) - 0x24 + opwolf_gun_yoffs) & 0x1ff) | (readinputport(7) & 0xfe00);
 	}
 
 	return 0xff;
 }
 
+static WRITE8_HANDLER(opwolf_counters_w)
+{
+	coin_lockout_w(1, data & 0x80);
+	coin_lockout_w(0, data & 0x40);
+	coin_counter_w(1, ~data & 0x20);
+	coin_counter_w(0, ~data & 0x10);
+}
+
 static READ8_HANDLER(z80_input1_r)
 {
-	return input_port_0_word_r(0, 0); /* irrelevant mirror ? */
+	return readinputport(1);
 }
 
 static READ8_HANDLER(z80_input2_r)
 {
-	return input_port_0_word_r(0, 0); /* needed for coins */
+	return readinputport(0); /* needed for coins */
 }
 
 static WRITE8_HANDLER(sound_bankswitch_w)
@@ -106,8 +123,8 @@ static WRITE8_HANDLER(sound_bankswitch_w)
 
 static ADDRESS_MAP_START(opwolf_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x0f0000, 0x0f07ff) AM_MIRROR(0xf000) AM_READ(opwolf_cchip_data_r)
-	AM_RANGE(0x0f0802, 0x0f0803) AM_MIRROR(0xf000) AM_READ(opwolf_cchip_status_r)
+	AM_RANGE(0x0f0000, 0x0f07ff) AM_MIRROR(0xf000) AM_READ(taitocchip_mem68_r)
+	AM_RANGE(0x0f0800, 0x0f0fff) AM_MIRROR(0xf000) AM_READ(taitocchip_asic68_r)
 	AM_RANGE(0x100000, 0x107fff) AM_READ(MRA16_RAM) /* RAM */
 	AM_RANGE(0x200000, 0x200fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0x380000, 0x380001) AM_READ(input_port_2_word_r) /* DSW A */
@@ -121,9 +138,37 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(opwolf_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x0ff000, 0x0ff7ff) AM_WRITE(opwolf_cchip_data_w)
-	AM_RANGE(0x0ff802, 0x0ff803) AM_WRITE(opwolf_cchip_status_w)
-	AM_RANGE(0x0ffc00, 0x0ffc01) AM_WRITE(opwolf_cchip_bank_w)
+	AM_RANGE(0x0f0000, 0x0f07ff) AM_MIRROR(0xf000) AM_WRITE(taitocchip_mem68_w)
+	AM_RANGE(0x0f0800, 0x0f0fff) AM_MIRROR(0xf000) AM_WRITE(taitocchip_asic68_w)
+	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x200000, 0x200fff) AM_WRITE(paletteram16_xxxxRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
+	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w) /* usually 0x4, changes when you fire */
+	AM_RANGE(0x3c0000, 0x3c0001) AM_WRITE(MWA16_NOP) /* watchdog ?? */
+	AM_RANGE(0x3e0000, 0x3e0001) AM_WRITE(taitosound_port16_msb_w)
+	AM_RANGE(0x3e0002, 0x3e0003) AM_WRITE(taitosound_comm16_msb_w)
+	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(PC080SN_word_0_w)
+	AM_RANGE(0xc10000, 0xc1ffff) AM_WRITE(MWA16_RAM) /* error in init code (?) */
+	AM_RANGE(0xc20000, 0xc20003) AM_WRITE(PC080SN_yscroll_word_0_w)
+	AM_RANGE(0xc40000, 0xc40003) AM_WRITE(PC080SN_xscroll_word_0_w)
+	AM_RANGE(0xc50000, 0xc50003) AM_WRITE(PC080SN_ctrl_word_0_w)
+	AM_RANGE(0xd00000, 0xd03fff) AM_WRITE(PC090OJ_word_0_w) /* sprite ram */
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(opwolfp_readmem, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
+	AM_RANGE(0x100000, 0x107fff) AM_READ(MRA16_RAM) /* RAM */
+	AM_RANGE(0x200000, 0x200fff) AM_READ(paletteram16_word_r)
+	AM_RANGE(0x380000, 0x380001) AM_READ(input_port_2_word_r) /* DSW A */
+	AM_RANGE(0x380002, 0x380003) AM_READ(input_port_3_word_r) /* DSW B */
+	AM_RANGE(0x3a0000, 0x3a0003) AM_READ(opwolf_lightgun_r) /* lightgun, read at $11e0/6 */
+	AM_RANGE(0x3e0000, 0x3e0001) AM_READ(MRA16_NOP)
+	AM_RANGE(0x3e0002, 0x3e0003) AM_READ(taitosound_comm16_msb_r)
+	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(PC080SN_word_0_r)
+	AM_RANGE(0xd00000, 0xd03fff) AM_READ(PC090OJ_word_0_r) /* sprite ram */
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(opwolfp_writemem, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x200000, 0x200fff) AM_WRITE(paletteram16_xxxxRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w) /* usually 0x4, changes when you fire */
@@ -140,9 +185,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(opwolfb_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x0f0008, 0x0f0009) AM_READ(input_port_0_word_r) /* IN0 */
-	AM_RANGE(0x0f000a, 0x0f000b) AM_READ(input_port_1_word_r) /* IN1 */
-	AM_RANGE(0x0ff000, 0x0fffff) AM_READ(cchip_r)
+	AM_RANGE(0x0f0000, 0x0f0fff) AM_MIRROR(0xf000) AM_READ(cchip_r)
 	AM_RANGE(0x100000, 0x107fff) AM_READ(MRA16_RAM) /* RAM */
 	AM_RANGE(0x200000, 0x200fff) AM_READ(paletteram16_word_r)
 	AM_RANGE(0x380000, 0x380001) AM_READ(input_port_2_word_r) /* DSW A */
@@ -156,7 +199,7 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(opwolfb_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-	AM_RANGE(0x0ff000, 0x0fffff) AM_WRITE(cchip_w)
+	AM_RANGE(0x0f0000, 0x0f0fff) AM_MIRROR(0xf000) AM_WRITE(cchip_w)
 	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA16_RAM)
 	AM_RANGE(0x200000, 0x200fff) AM_WRITE(paletteram16_xxxxRRRRGGGGBBBB_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x380000, 0x380003) AM_WRITE(rainbow_spritectrl_w) /* usually 0x4, changes when you fire */
@@ -197,6 +240,44 @@ static ADDRESS_MAP_START(z80_readmem, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 static UINT32 adpcm_pos[2], adpcm_end[2];
+static int adpcm_data[2];
+
+/* TC0060DCA volume controls: the current gain is set by the previous write, as in MAME */
+static UINT8 dca_volume[2][2];
+static float dca_gain[2][2];
+static float dca_atten_table[256];
+
+/**
+ * Apply the two TC0060DCA to the speaker inputs. The first one controls the
+ * two MSM5205, the second one the mix of YM2151 (both outputs at 0.35) and
+ * of the first TC0060DCA on the left and right speakers. The speaker inputs
+ * are, in order: left YM2151 0 and 1, MSM5205 0 and 1, then the same on
+ * the right.
+ */
+static void opwolf_dca_update(void)
+{
+	int side;
+
+	for (side = 0; side < 2; ++side) {
+		float gain = dca_gain[1][side];
+		sound_set_user_gain(side * 4 + 0, 0.35 * gain);
+		sound_set_user_gain(side * 4 + 1, 0.35 * gain);
+		sound_set_user_gain(side * 4 + 2, dca_gain[0][0] * gain);
+		sound_set_user_gain(side * 4 + 3, dca_gain[0][1] * gain);
+	}
+}
+
+static void opwolf_dca_w(int chip, int side, UINT8 data)
+{
+	dca_gain[chip][side] = dca_atten_table[dca_volume[chip][side]];
+	dca_volume[chip][side] = data;
+	opwolf_dca_update();
+}
+
+static void opwolf_dca_postload(void)
+{
+	opwolf_dca_update();
+}
 
 /**
  * Static unsigned char adpcm_d[0x08];
@@ -211,24 +292,41 @@ static UINT32 adpcm_pos[2], adpcm_end[2];
  */
 static MACHINE_START(opwolf)
 {
+	int x;
+
+	for (x = 0; x < 256; ++x)
+		dca_atten_table[x] = 1.0 / (1.0 + exp(-10 * ((x / 256.0) - 0.6)));
+	dca_gain[0][0] = dca_gain[0][1] = dca_gain[1][0] = dca_gain[1][1] = dca_atten_table[0xff];
+	dca_volume[0][0] = dca_volume[0][1] = dca_volume[1][0] = dca_volume[1][1] = 0xff;
+
 	state_save_register_global_array(adpcm_b);
 	state_save_register_global_array(adpcm_c);
 	state_save_register_global_array(adpcm_pos);
 	state_save_register_global_array(adpcm_end);
+	state_save_register_global_array(adpcm_data);
+	state_save_register_global_array(dca_volume[0]);
+	state_save_register_global_array(dca_volume[1]);
+	state_save_register_global_array(dca_gain[0]);
+	state_save_register_global_array(dca_gain[1]);
+	state_save_register_func_postload(opwolf_dca_postload);
 
 	return 0;
 }
 
 static MACHINE_RESET(opwolf)
 {
+	adpcm_pos[0] = adpcm_pos[1] = 0;
+	adpcm_end[0] = adpcm_end[1] = 0;
+	adpcm_data[0] = adpcm_data[1] = -1;
+
 	MSM5205_reset_w(0, 1);
 	MSM5205_reset_w(1, 1);
+
+	opwolf_dca_update();
 }
 
 static void opwolf_msm5205_vck(int chip)
 {
-	static int adpcm_data[2] = { -1, -1 };
-
 	if (adpcm_data[chip] != -1) {
 		MSM5205_data_w(chip, adpcm_data[chip] & 0x0f);
 		adpcm_data[chip] = -1;
@@ -247,6 +345,9 @@ static WRITE8_HANDLER(opwolf_adpcm_b_w)
 	int end;
 
 	adpcm_b[offset] = data;
+
+	if (offset == 0x05)
+		opwolf_dca_w(0, 0, data);
 
 	if (offset == 0x04) { /* trigger ? */
 		start = adpcm_b[0] + adpcm_b[1] * 256;
@@ -267,6 +368,9 @@ static WRITE8_HANDLER(opwolf_adpcm_c_w)
 
 	adpcm_c[offset] = data;
 
+	if (offset == 0x05)
+		opwolf_dca_w(0, 1, data);
+
 	if (offset == 0x04) { /* trigger ? */
 		start = adpcm_c[0] + adpcm_c[1] * 256;
 		end = adpcm_c[2] + adpcm_c[3] * 256;
@@ -281,10 +385,12 @@ static WRITE8_HANDLER(opwolf_adpcm_c_w)
 
 static WRITE8_HANDLER(opwolf_adpcm_d_w)
 {
+	opwolf_dca_w(1, 0, data);
 }
 
 static WRITE8_HANDLER(opwolf_adpcm_e_w)
 {
+	opwolf_dca_w(1, 1, data);
 }
 
 static ADDRESS_MAP_START(z80_writemem, ADDRESS_SPACE_PROGRAM, 8)
@@ -319,8 +425,20 @@ ADDRESS_MAP_END
 	PORT_DIPSETTING(0x01, DEF_STR(Hard)) \
 	PORT_DIPSETTING(0x00, DEF_STR(Hardest))
 
+#define TAITO_COINAGE_JAPAN_OLD_8 \
+	PORT_DIPNAME(0x30, 0x30, DEF_STR(Coin_A)) \
+	PORT_DIPSETTING(0x10, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0x30, DEF_STR(1C_1C)) \
+	PORT_DIPSETTING(0x00, DEF_STR(2C_3C)) \
+	PORT_DIPSETTING(0x20, DEF_STR(1C_2C)) \
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR(Coin_B)) \
+	PORT_DIPSETTING(0x40, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0xc0, DEF_STR(1C_1C)) \
+	PORT_DIPSETTING(0x00, DEF_STR(2C_3C)) \
+	PORT_DIPSETTING(0x80, DEF_STR(1C_2C))
+
 INPUT_PORTS_START(opwolf)
-	PORT_START /* IN0 */
+	PORT_START_TAG("IN0")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
@@ -330,7 +448,7 @@ INPUT_PORTS_START(opwolf)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	PORT_START /* IN1 */
+	PORT_START_TAG("IN1")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
@@ -340,8 +458,8 @@ INPUT_PORTS_START(opwolf)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	PORT_START /* DSW A */
-	PORT_DIPNAME(0x01, 0x01, "NY Conversion of Upright")
+	PORT_START_TAG("DSWA")
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unused))
 	PORT_DIPSETTING(0x01, DEF_STR(Off))
 	PORT_DIPSETTING(0x00, DEF_STR(On))
 	PORT_DIPNAME(0x02, 0x00, DEF_STR(Allow_Continue))
@@ -353,7 +471,7 @@ INPUT_PORTS_START(opwolf)
 	PORT_DIPSETTING(0x08, DEF_STR(On))
 	TAITO_COINAGE_WORLD_8
 
-	PORT_START /* DSW B */
+	PORT_START_TAG("DSWB")
 	TAITO_DIFFICULTY_8
 	PORT_DIPNAME(0x0c, 0x0c, "Ammo Magazines at Start")
 	PORT_DIPSETTING(0x00, "4")
@@ -366,9 +484,9 @@ INPUT_PORTS_START(opwolf)
 	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unused))
 	PORT_DIPSETTING(0x20, DEF_STR(Off))
 	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unused))
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x00, "Discount When Continuing")
+	PORT_DIPSETTING(0x40, DEF_STR(No))
+	PORT_DIPSETTING(0x00, DEF_STR(Yes))
 	PORT_DIPNAME(0x80, 0x00, DEF_STR(Language))
 	PORT_DIPSETTING(0x80, DEF_STR(Japanese))
 	PORT_DIPSETTING(0x00, DEF_STR(English))
@@ -378,6 +496,65 @@ INPUT_PORTS_START(opwolf)
 
 	PORT_START /* P1Y (span allows you to be slightly offscreen) */
 	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
+
+	PORT_START_TAG("IN2") /* high bits of the lightgun X */
+	PORT_BIT(0xfe00, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("IN3") /* high bits of the lightgun Y */
+	PORT_BIT(0xfe00, IP_ACTIVE_LOW, IPT_UNUSED)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(opwolfp)
+	PORT_INCLUDE(opwolf)
+
+	PORT_MODIFY("IN0")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN1")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_TILT)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0xc000, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("IN3")
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x0400, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0xf800, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("DSWB")
+	PORT_DIPNAME(0x10, 0x10, "Display Hit Percentage (Cheat)") /* probably a cheat / debug feature as it's not in the final game */
+	PORT_DIPSETTING(0x10, DEF_STR(No))
+	PORT_DIPSETTING(0x00, DEF_STR(Yes))
+	PORT_DIPNAME(0x20, 0x20, "Infinite Health (Cheat)")
+	PORT_DIPSETTING(0x20, DEF_STR(No))
+	PORT_DIPSETTING(0x00, DEF_STR(Yes))
+	PORT_DIPNAME(0x40, 0x40, "Infinite Ammo (Cheat)") /* is 'Discount when Continuing' in final release */
+	PORT_DIPSETTING(0x40, DEF_STR(No))
+	PORT_DIPSETTING(0x00, DEF_STR(Yes))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Language))
+	PORT_DIPSETTING(0x80, DEF_STR(Japanese))
+	PORT_DIPSETTING(0x00, "English (invalid)") /* game hangs on course screen (confirmed on hardware where it watchdog resets) */
+INPUT_PORTS_END
+
+INPUT_PORTS_START(opwolfu)
+	PORT_INCLUDE(opwolf)
+
+	PORT_MODIFY("DSWA")
+	TAITO_COINAGE_JAPAN_OLD_8
+INPUT_PORTS_END
+
+INPUT_PORTS_START(opwolfb)
+	PORT_INCLUDE(opwolf)
+
+	PORT_MODIFY("DSWB")
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused)) /* see notes */
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
 static const gfx_layout charlayout =
@@ -458,15 +635,41 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8 kHz */
 };
 
+static ADDRESS_MAP_START(opwolf_cchip_io_map, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(UPD7810_PORTA, UPD7810_PORTA) AM_NOP
+	AM_RANGE(UPD7810_PORTB, UPD7810_PORTB) AM_READWRITE(input_port_0_r, opwolf_counters_w)
+	AM_RANGE(UPD7810_PORTC, UPD7810_PORTC) AM_READWRITE(input_port_1_r, MWA8_NOP)
+	AM_RANGE(UPD7810_PORTD, UPD7810_PORTF) AM_NOP
+ADDRESS_MAP_END
+
+static UPD7810_CONFIG opwolf_cchip_config =
+{
+	TYPE_7810,
+	0,
+	taitocchip_an_r
+};
+
+static INTERRUPT_GEN(opwolf_interrupt)
+{
+	cpunum_set_input_line(0, 5, HOLD_LINE);
+	taitocchip_ext_interrupt();
+}
+
 static MACHINE_DRIVER_START(opwolf)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 12000000) /* 12 MHz */
+	MDRV_CPU_ADD_TAG("main", M68000, 16000000 / 2) /* 8 MHz */
 	MDRV_CPU_PROGRAM_MAP(opwolf_readmem, opwolf_writemem)
-	MDRV_CPU_VBLANK_INT(irq5_line_hold, 1)
+	MDRV_CPU_VBLANK_INT(opwolf_interrupt, 1)
 
-	MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz */
+	MDRV_CPU_ADD(Z80, 8000000 / 2) /* 4 MHz */
 	MDRV_CPU_PROGRAM_MAP(z80_readmem, z80_writemem)
+
+	/* 12MHz measured on pin 20, the uPD7810 core counts one state every 3 clocks */
+	MDRV_CPU_ADD_TAG("cchip", UPD7810, 12000000 / 3)
+	MDRV_CPU_CONFIG(opwolf_cchip_config)
+	MDRV_CPU_PROGRAM_MAP(taitocchip_map, 0)
+	MDRV_CPU_IO_MAP(opwolf_cchip_io_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -488,69 +691,47 @@ static MACHINE_DRIVER_START(opwolf)
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
+	/* the order of the routes gives the speaker inputs controlled by opwolf_dca_update */
 	MDRV_SOUND_ADD(YM2151, 4000000)
 	MDRV_SOUND_CONFIG(ym2151_interface)
-	MDRV_SOUND_ROUTE(0, "left", 0.75)
-	MDRV_SOUND_ROUTE(1, "right", 0.75)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.35)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.35)
 
 	MDRV_SOUND_ADD(MSM5205, 384000)
 	MDRV_SOUND_CONFIG(msm5205_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.60)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.60)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 
 	MDRV_SOUND_ADD(MSM5205, 384000)
 	MDRV_SOUND_CONFIG(msm5205_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.60)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.60)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(opwolfb)
+static MACHINE_DRIVER_START(opwolfp)
+	MDRV_IMPORT_FROM(opwolf)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 12000000) /* 12 MHz ??? */
-	MDRV_CPU_PROGRAM_MAP(opwolfb_readmem, opwolfb_writemem)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(opwolfp_readmem, opwolfp_writemem)
 	MDRV_CPU_VBLANK_INT(irq5_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz ??? */
-	MDRV_CPU_PROGRAM_MAP(z80_readmem, z80_writemem)
+	MDRV_CPU_REMOVE("cchip")
+MACHINE_DRIVER_END
 
-	MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz ??? */
+/* OSC clocks unknown for the bootleg, but changed to match original sets */
+static MACHINE_DRIVER_START(opwolfb)
+	MDRV_IMPORT_FROM(opwolfp)
+
+	/* basic machine hardware */
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(opwolfb_readmem, opwolfb_writemem)
+
+	MDRV_CPU_ADD(Z80, 8000000 / 2) /* 4 MHz ??? */
 	MDRV_CPU_PROGRAM_MAP(sub_z80_readmem, sub_z80_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
-
-	MDRV_MACHINE_START(opwolf)
-
-	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
-	MDRV_VISIBLE_AREA(0 * 8, 40 * 8 - 1, 1 * 8, 31 * 8 - 1)
 	MDRV_GFXDECODE(opwolfb_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(8192)
-
-	MDRV_VIDEO_START(opwolf)
-	MDRV_VIDEO_UPDATE(opwolf)
-
-	/* sound hardware */
-	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-
-	MDRV_SOUND_ADD(YM2151, 4000000)
-	MDRV_SOUND_CONFIG(ym2151_interface)
-	MDRV_SOUND_ROUTE(0, "left", 0.75)
-	MDRV_SOUND_ROUTE(1, "right", 0.75)
-
-	MDRV_SOUND_ADD(MSM5205, 384000)
-	MDRV_SOUND_CONFIG(msm5205_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.60)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.60)
-
-	MDRV_SOUND_ADD(MSM5205, 384000)
-	MDRV_SOUND_CONFIG(msm5205_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.60)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.60)
 MACHINE_DRIVER_END
 
 ROM_START(opwolf)
@@ -563,6 +744,88 @@ ROM_START(opwolf)
 	ROM_REGION(0x20000, REGION_CPU2, 0) /* sound cpu */
 	ROM_LOAD("b20-07.10", 0x00000, 0x04000, CRC(45c7ace3) SHA1(06f7393f6b973b7735c27e8380cb4148650cfc16))
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b20-18.73", 0x2000, 0x2000, CRC(5987b4e9) SHA1(d4b3d1c35a6eac86c86bd4ea49f1f157a2c05b2a))
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-13.13", 0x00000, 0x80000, CRC(f6acdab1) SHA1(716b94ab3fa330ecf22df576f6a9f47a49c7554a)) /* SCR tiles (8 x 8) */
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-14.72", 0x00000, 0x80000, CRC(89f889e5) SHA1(1592f6ce4fbb75e33d6ab957e5b90242a7a7a8c4)) /* Sprites (16 x 16) */
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b20-08.21", 0x00000, 0x80000, CRC(f3e19c64) SHA1(39d48645f776c9c2ade537d959ecc6f9dc6dfa1b))
+ROM_END
+
+/**
+ * I don't know what this set changes.  There is a single byte changed near the end of the roms, just after the
+ * copyright strings, however, it is not the region byte.  This set came from a 100% legitimate Taito PCB with
+ * original labels.  It would be easy just to write this off as a bad read / hacked rom but the bootleg version
+ * has exactly the same change and the label is different (b20-17 instead of b20-20) so this seems unlikely
+ */
+ROM_START(opwolfa)
+	ROM_REGION(0x40000, REGION_CPU1, 0) /* 256k for 68000 code */
+	ROM_LOAD16_BYTE("b20-05-02.40", 0x00000, 0x10000, CRC(3ffbfe3a) SHA1(e41257e6af18bab4e36267a0c25a6aaa742972d2))
+	ROM_LOAD16_BYTE("b20-03-02.30", 0x00001, 0x10000, CRC(fdabd8a5) SHA1(866ec6168489024b8d157f2d5b1553d7f6e3d9b7))
+	ROM_LOAD16_BYTE("b20-04.39", 0x20000, 0x10000, CRC(216b4838) SHA1(2851cae00bb3e32e20f35fdab8ed6f149e658363))
+	ROM_LOAD16_BYTE("b20-17.29", 0x20001, 0x10000, CRC(6043188e) SHA1(3a6f4836b1c19d37713f5714a947276baf1df50c))
+	ROM_REGION(0x20000, REGION_CPU2, 0) /* sound cpu */
+	ROM_LOAD("b20-07.10", 0x00000, 0x04000, CRC(45c7ace3) SHA1(06f7393f6b973b7735c27e8380cb4148650cfc16))
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b20-18.73", 0x2000, 0x2000, CRC(5987b4e9) SHA1(d4b3d1c35a6eac86c86bd4ea49f1f157a2c05b2a))
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-13.13", 0x00000, 0x80000, CRC(f6acdab1) SHA1(716b94ab3fa330ecf22df576f6a9f47a49c7554a)) /* SCR tiles (8 x 8) */
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-14.72", 0x00000, 0x80000, CRC(89f889e5) SHA1(1592f6ce4fbb75e33d6ab957e5b90242a7a7a8c4)) /* Sprites (16 x 16) */
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b20-08.21", 0x00000, 0x80000, CRC(f3e19c64) SHA1(39d48645f776c9c2ade537d959ecc6f9dc6dfa1b))
+ROM_END
+
+ROM_START(opwolfj)
+	ROM_REGION(0x40000, REGION_CPU1, 0) /* 256k for 68000 code */
+	ROM_LOAD16_BYTE("b20-05-02.40", 0x00000, 0x10000, CRC(3ffbfe3a) SHA1(e41257e6af18bab4e36267a0c25a6aaa742972d2))
+	ROM_LOAD16_BYTE("b20-03-02.30", 0x00001, 0x10000, CRC(fdabd8a5) SHA1(866ec6168489024b8d157f2d5b1553d7f6e3d9b7))
+	ROM_LOAD16_BYTE("b20-04.39", 0x20000, 0x10000, CRC(216b4838) SHA1(2851cae00bb3e32e20f35fdab8ed6f149e658363))
+	ROM_LOAD16_BYTE("b20-18.29", 0x20001, 0x10000, CRC(fd202470) SHA1(3108c14953d2f50d861946e9f646813b7050b58a)) /* is this correct? clashes with c-chip part number */
+	ROM_REGION(0x20000, REGION_CPU2, 0) /* sound cpu */
+	ROM_LOAD("b20-07.10", 0x00000, 0x04000, CRC(45c7ace3) SHA1(06f7393f6b973b7735c27e8380cb4148650cfc16))
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b20-18.73", 0x2000, 0x2000, CRC(5987b4e9) SHA1(d4b3d1c35a6eac86c86bd4ea49f1f157a2c05b2a))
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-13.13", 0x00000, 0x80000, CRC(f6acdab1) SHA1(716b94ab3fa330ecf22df576f6a9f47a49c7554a)) /* SCR tiles (8 x 8) */
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-14.72", 0x00000, 0x80000, CRC(89f889e5) SHA1(1592f6ce4fbb75e33d6ab957e5b90242a7a7a8c4)) /* Sprites (16 x 16) */
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b20-08.21", 0x00000, 0x80000, CRC(f3e19c64) SHA1(39d48645f776c9c2ade537d959ecc6f9dc6dfa1b))
+ROM_END
+
+ROM_START(opwolfjsc)
+	ROM_REGION(0x40000, REGION_CPU1, 0) /* 256k for 68000 code */
+	ROM_LOAD16_BYTE("b20_27.ic40.27512", 0x00000, 0x10000, CRC(6bd02046) SHA1(3d3047b7665635e890337f1f46351427e307bfe7))
+	ROM_LOAD16_BYTE("b20_26.ic30.27512", 0x00001, 0x10000, CRC(644dd415) SHA1(0cdc1152cb16fb872387f8cab3d9ee4b6286b965))
+	ROM_LOAD16_BYTE("b20-04.39", 0x20000, 0x10000, CRC(216b4838) SHA1(2851cae00bb3e32e20f35fdab8ed6f149e658363))
+	ROM_LOAD16_BYTE("b20-18.29", 0x20001, 0x10000, CRC(fd202470) SHA1(3108c14953d2f50d861946e9f646813b7050b58a)) /* is this correct? clashes with c-chip part number */
+	ROM_REGION(0x20000, REGION_CPU2, 0) /* sound cpu */
+	ROM_LOAD("b20-07.10", 0x00000, 0x04000, CRC(45c7ace3) SHA1(06f7393f6b973b7735c27e8380cb4148650cfc16))
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b20-18.73", 0x2000, 0x2000, CRC(5987b4e9) SHA1(d4b3d1c35a6eac86c86bd4ea49f1f157a2c05b2a))
 
 	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("b20-13.13", 0x00000, 0x80000, CRC(f6acdab1) SHA1(716b94ab3fa330ecf22df576f6a9f47a49c7554a)) /* SCR tiles (8 x 8) */
@@ -579,17 +842,47 @@ ROM_START(opwolfu)
 	ROM_LOAD16_BYTE("b20-05-02.40", 0x00000, 0x10000, CRC(3ffbfe3a) SHA1(e41257e6af18bab4e36267a0c25a6aaa742972d2))
 	ROM_LOAD16_BYTE("b20-03-02.30", 0x00001, 0x10000, CRC(fdabd8a5) SHA1(866ec6168489024b8d157f2d5b1553d7f6e3d9b7))
 	ROM_LOAD16_BYTE("b20-04.39", 0x20000, 0x10000, CRC(216b4838) SHA1(2851cae00bb3e32e20f35fdab8ed6f149e658363))
-	ROM_LOAD16_BYTE("opwlf.29", 0x20001, 0x10000, CRC(b71bc44c) SHA1(5b404bd7630f01517ab98bda40ca43c11268035a))
+	ROM_LOAD16_BYTE("b20-19.29", 0x20001, 0x10000, CRC(b71bc44c) SHA1(5b404bd7630f01517ab98bda40ca43c11268035a))
 
 	ROM_REGION(0x20000, REGION_CPU2, 0) /* sound cpu */
 	ROM_LOAD("b20-07.10", 0x00000, 0x04000, CRC(45c7ace3) SHA1(06f7393f6b973b7735c27e8380cb4148650cfc16))
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("b20-18.73", 0x2000, 0x2000, CRC(5987b4e9) SHA1(d4b3d1c35a6eac86c86bd4ea49f1f157a2c05b2a))
 
 	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("b20-13.13", 0x00000, 0x80000, CRC(f6acdab1) SHA1(716b94ab3fa330ecf22df576f6a9f47a49c7554a)) /* SCR tiles (8 x 8) */
 
 	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
 	ROM_LOAD("b20-14.72", 0x00000, 0x80000, CRC(89f889e5) SHA1(1592f6ce4fbb75e33d6ab957e5b90242a7a7a8c4)) /* Sprites (16 x 16) */
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b20-08.21", 0x00000, 0x80000, CRC(f3e19c64) SHA1(39d48645f776c9c2ade537d959ecc6f9dc6dfa1b))
+ROM_END
+
+/**
+ * Prototype board
+ * There is no C-CHIP and TC0070RGB module is replaced by three PC040DA DAC, 68000 CPU is socketed as well as RAMs, the PGA customs and YM2151, YM3012 and PC060HA on sound board.
+ * Labels on the 68k and Z80 roms are handwritten with checksums, GFX roms are the final MASK roms.
+ */
+ROM_START(opwolfp)
+	ROM_REGION(0x40000, REGION_CPU1, 0) /* 256k for 68000 code */
+	ROM_LOAD16_BYTE("ic40", 0x00000, 0x10000, CRC(81f56008) SHA1(8ff02c088ef325a1920b29651672bad2d2d2a7a2))
+	ROM_LOAD16_BYTE("ic30", 0x00001, 0x10000, CRC(d90cebb2) SHA1(c36070c20dfad0e1c56c4ac016a115e9e9601ecb))
+	ROM_LOAD16_BYTE("ic39", 0x20000, 0x10000, CRC(aeef5cfc) SHA1(3c75d1df80db6ae2d690fdf23b3c44b21056d24a))
+	ROM_LOAD16_BYTE("ic29", 0x20001, 0x10000, CRC(5ce89249) SHA1(be22fd57e29114cde66cf4339c26740b3e0f830f))
+
+	ROM_REGION(0x20000, REGION_CPU2, 0) /* sound cpu */
+	ROM_LOAD("ic10", 0x00000, 0x04000, CRC(684b40dd) SHA1(0546e01cf2c76b9c60730a14835cdeaaec21d26f))
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-13.13", 0x00000, 0x80000, CRC(f6acdab1) SHA1(716b94ab3fa330ecf22df576f6a9f47a49c7554a)) /* SCR tiles (8 x 8) */
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("b20-06.ic72", 0x00000, 0x80000, CRC(89f889e5) SHA1(1592f6ce4fbb75e33d6ab957e5b90242a7a7a8c4)) /* Sprites (16 x 16), same content as b20-14.72 despite different label (confirmed) */
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b20-08.21", 0x00000, 0x80000, CRC(f3e19c64) SHA1(39d48645f776c9c2ade537d959ecc6f9dc6dfa1b))
@@ -644,11 +937,19 @@ static DRIVER_INIT(opwolf)
 {
 	UINT16* rom = (UINT16*)memory_region(REGION_CPU1);
 
-	opwolf_cchip_init();
+	taitocchip_init(2, -1);
 
 	/* World & US version have different gun offsets, presumably slightly different gun hardware */
-	opwolf_gun_xoffs = 0xec - (rom[0x1ffd8] & 0xff);
-	opwolf_gun_yoffs = 0x1c - (rom[0x1ffd7] & 0xff);
+	opwolf_gun_xoffs = 0xec - (rom[0x03ffb0 / 2] & 0xff);
+	opwolf_gun_yoffs = 0x1c - (rom[0x03ffae / 2] & 0xff);
+
+	memory_configure_bank(10, 0, 4, memory_region(REGION_CPU2) + 0x10000, 0x4000);
+}
+
+static DRIVER_INIT(opwolfp)
+{
+	opwolf_gun_xoffs = 5;
+	opwolf_gun_yoffs = 30;
 
 	memory_configure_bank(10, 0, 4, memory_region(REGION_CPU2) + 0x10000, 0x4000);
 }
@@ -662,8 +963,11 @@ static DRIVER_INIT(opwolfb)
 	memory_configure_bank(10, 0, 4, memory_region(REGION_CPU2) + 0x10000, 0x4000);
 }
 
-/* year  rom       parent    machine   inp       init */
 GAME(1987, opwolf, 0, opwolf, opwolf, opwolf, ROT0, "Taito", "Operation Wolf (World, rev 2, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAME(1987, opwolfu, opwolf, opwolf, opwolf, opwolf, ROT0, "Taito America", "Operation Wolf (US, rev 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAME(1987, opwolfb, opwolf, opwolfb, opwolf, opwolfb, ROT0, "bootleg (Bear Corporation)", "Operation Bear (bootleg of Operation Wolf)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, opwolfa, opwolf, opwolf, opwolf, opwolf, ROT0, "Taito", "Operation Wolf (World, rev 2, set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, opwolfj, opwolf, opwolf, opwolfu, opwolf, ROT0, "Taito", "Operation Wolf (Japan, rev 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, opwolfjsc, opwolf, opwolf, opwolfu, opwolf, ROT0, "Taito", "Operation Wolf (Japan, SC)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, opwolfu, opwolf, opwolf, opwolfu, opwolf, ROT0, "Taito America", "Operation Wolf (US, rev 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, opwolfb, opwolf, opwolfb, opwolfb, opwolfb, ROT0, "bootleg (Bear Corporation)", "Operation Bear (bootleg of Operation Wolf)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, opwolfp, opwolf, opwolfp, opwolfp, opwolfp, ROT0, "Taito", "Operation Wolf (Japan, prototype)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* unprotected */
 
