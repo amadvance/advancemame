@@ -1,1 +1,23 @@
-CFLAGS="-O3 -march=armv8-a -mtune=cortex-a53 -mfpu=neon-fp-armv8 -mfloat-abi=hard -funsafe-math-optimizations -fsigned-char" ./configure --prefix=/opt/advance --disable-sdl2 --disable-sdl3 $@
+#!/bin/sh
+# Configure AdvanceBERRY for Raspberry Pi 3/4/5 with a 32 or 64 bit system.
+# The target is read from the compiler, not from uname: Raspberry Pi OS 32 bit
+# also boots a 64 bit kernel, but its compiler only generates armhf code.
+CFLAGS="-O3 -funsafe-math-optimizations -fsigned-char"
+
+case $(${CC:-gcc} -dumpmachine) in
+aarch64*)
+	# NEON and FPU are always present in AArch64
+	CFLAGS="$CFLAGS -march=armv8-a -mtune=cortex-a53"
+	;;
+arm*)
+	# armv8-a alone has no FPU, which the armhf hard-float ABI rejects: name the
+	# NEON FPU explicitly. -funsafe-math-optimizations lets GCC vectorize float
+	# code with NEON, which is not fully IEEE compliant in AArch32.
+	CFLAGS="$CFLAGS -march=armv8-a -mtune=cortex-a53 -mfpu=neon-fp-armv8"
+	;;
+*)
+	# unknown target: keep the compiler defaults for architecture and FPU
+	;;
+esac
+
+CFLAGS="$CFLAGS" ./configure --prefix=/opt/advance --disable-sdl2 --disable-sdl3 "$@"
