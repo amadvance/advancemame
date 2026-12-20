@@ -20,6 +20,7 @@ OBJDIRS += $(OBJ)/devices $(OBJ)/cpu/tms57002
 COREOBJS += $(OBJ)/devices/sente6vb.o \
 	$(OBJ)/devices/midssio.o \
 	$(OBJ)/devices/t5182.o \
+	$(OBJ)/devices/cchip.o \
 	$(OBJ)/devices/namcoc65.o \
 	$(OBJ)/devices/namcoc67.o \
 	$(OBJ)/devices/namcoc68.o \
@@ -1356,7 +1357,7 @@ $(OBJ)/taito.a: \
 	$(OBJ)/drivers/40love.o $(OBJ)/vidhrdw/40love.o \
 	$(OBJ)/drivers/arkanoid.o $(OBJ)/machine/arkanoid.o $(OBJ)/vidhrdw/arkanoid.o \
 	$(OBJ)/drivers/ashnojoe.o $(OBJ)/vidhrdw/ashnojoe.o \
-	$(OBJ)/drivers/asuka.o $(OBJ)/machine/bonzeadv.o $(OBJ)/vidhrdw/asuka.o \
+	$(OBJ)/drivers/asuka.o $(OBJ)/vidhrdw/asuka.o \
 	$(OBJ)/drivers/bigevglf.o $(OBJ)/machine/bigevglf.o $(OBJ)/vidhrdw/bigevglf.o \
 	$(OBJ)/drivers/bking2.o $(OBJ)/vidhrdw/bking2.o \
 	$(OBJ)/drivers/bublbobl.o $(OBJ)/machine/bublbobl.o $(OBJ)/vidhrdw/bublbobl.o \
@@ -1391,11 +1392,11 @@ $(OBJ)/taito.a: \
 	$(OBJ)/drivers/ninjaw.o $(OBJ)/vidhrdw/ninjaw.o \
 	$(OBJ)/drivers/nycaptor.o $(OBJ)/machine/nycaptor.o $(OBJ)/vidhrdw/nycaptor.o \
 	$(OBJ)/drivers/wyvernf0.o \
-	$(OBJ)/drivers/opwolf.o $(OBJ)/machine/opwolf.o \
+	$(OBJ)/drivers/opwolf.o \
 	$(OBJ)/drivers/othunder.o $(OBJ)/vidhrdw/othunder.o \
 	$(OBJ)/drivers/pitnrun.o $(OBJ)/machine/pitnrun.o $(OBJ)/vidhrdw/pitnrun.o \
 	$(OBJ)/drivers/qix.o $(OBJ)/machine/qix.o $(OBJ)/sndhrdw/qix.o $(OBJ)/vidhrdw/qix.o \
-	$(OBJ)/drivers/rainbow.o $(OBJ)/machine/rainbow.o \
+	$(OBJ)/drivers/rainbow.o \
 	$(OBJ)/drivers/rastan.o $(OBJ)/vidhrdw/rastan.o \
 	$(OBJ)/drivers/retofinv.o $(OBJ)/machine/retofinv.o $(OBJ)/vidhrdw/retofinv.o \
 	$(OBJ)/drivers/rollrace.o $(OBJ)/vidhrdw/rollrace.o \
@@ -1406,11 +1407,11 @@ $(OBJ)/taito.a: \
 	$(OBJ)/drivers/superchs.o $(OBJ)/vidhrdw/superchs.o \
 	$(OBJ)/drivers/superqix.o $(OBJ)/vidhrdw/superqix.o \
 	$(OBJ)/drivers/taito_b.o $(OBJ)/vidhrdw/taito_b.o \
-	$(OBJ)/drivers/taito_f2.o $(OBJ)/vidhrdw/taito_f2.o \
+	$(OBJ)/drivers/taito_f2.o $(OBJ)/machine/cchip.o $(OBJ)/vidhrdw/taito_f2.o \
 	$(OBJ)/drivers/taito_f3.o $(OBJ)/vidhrdw/taito_f3.o $(OBJ)/sndhrdw/taito_f3.o \
 	$(OBJ)/drivers/taito_h.o $(OBJ)/vidhrdw/taito_h.o \
 	$(OBJ)/drivers/taito_l.o $(OBJ)/vidhrdw/taito_l.o \
-	$(OBJ)/drivers/taito_x.o $(OBJ)/machine/cchip.o \
+	$(OBJ)/drivers/taito_x.o \
 	$(OBJ)/drivers/taito_z.o $(OBJ)/vidhrdw/taito_z.o \
 	$(OBJ)/drivers/taitoair.o $(OBJ)/vidhrdw/taitoair.o \
 	$(OBJ)/drivers/taitojc.o $(OBJ)/vidhrdw/taitojc.o \
@@ -1420,10 +1421,11 @@ $(OBJ)/taito.a: \
 	$(OBJ)/drivers/topspeed.o $(OBJ)/vidhrdw/topspeed.o \
 	$(OBJ)/drivers/tsamurai.o $(OBJ)/vidhrdw/tsamurai.o \
 	$(OBJ)/drivers/undrfire.o $(OBJ)/vidhrdw/undrfire.o \
-	$(OBJ)/drivers/volfied.o $(OBJ)/machine/volfied.o $(OBJ)/vidhrdw/volfied.o \
+	$(OBJ)/drivers/volfied.o $(OBJ)/vidhrdw/volfied.o \
 	$(OBJ)/drivers/warriorb.o $(OBJ)/vidhrdw/warriorb.o \
 	$(OBJ)/drivers/wgp.o $(OBJ)/vidhrdw/wgp.o \
 	$(OBJ)/machine/mb87078.o \
+	$(OBJ)/machine/taitocchip.o \
 	$(OBJ)/sndhrdw/taitosnd.o \
 	$(OBJ)/sndhrdw/t5182.o \
 	$(OBJ)/vidhrdw/taitoic.o \

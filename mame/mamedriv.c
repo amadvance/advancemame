@@ -1803,8 +1803,12 @@ const game_driver * const drivers[] =
 	DRIVER( topspeedu )	/* B14 (c) 1987 Taito America Corporation (US) */
 	DRIVER( fullthrl )	/* B14 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( opwolf )	/* B20 (c) 1987 Taito Corporation Japan (World) */
+	DRIVER( opwolfa )	/* B20 (c) 1987 Taito Corporation Japan (World) */
+	DRIVER( opwolfj )	/* B20 (c) 1987 Taito Corporation (Japan) */
+	DRIVER( opwolfjsc )	/* B20 (c) 1987 Taito Corporation (Japan) */
 	DRIVER( opwolfu )	/* B20 (c) 1987 Taito America Corporation (US) */
 	DRIVER( opwolfb )	/* bootleg */
+	DRIVER( opwolfp )	/* prototype */
 	DRIVER( othunder )	/* B67 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( othundero )	/* B67 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( othunderu )	/* B67 (c) 1988 Taito America Corporation (US) */
@@ -1847,10 +1851,16 @@ const game_driver * const drivers[] =
 	DRIVER( volfied )	/* C04 (c) 1989 Taito Corporation Japan (World) */
 	DRIVER( volfiedu )	/* C04 (c) 1989 Taito America Corporation (US) */
 	DRIVER( volfiedj )	/* C04 (c) 1989 Taito Corporation (Japan) */
+	DRIVER( volfiedo )	/* C04 (c) 1989 Taito Corporation Japan (World) */
+	DRIVER( volfieduo )	/* C04 (c) 1989 Taito America Corporation (US) */
+	DRIVER( volfiedjo )	/* C04 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( bonzeadv )	/* B41 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( bonzeadvo )	/* B41 (c) 1988 Taito Corporation Japan (World) */
 	DRIVER( bonzeadvu )	/* B41 (c) 1988 Taito America Corporation (US) */
 	DRIVER( jigkmgri )	/* B41 (c) 1988 Taito Corporation (Japan)*/
+	DRIVER( jigkmgria )	/* B41 (c) 1988 Taito Corporation (Japan)*/
+	DRIVER( bonzeadvp )	/* prototype */
+	DRIVER( bonzeadvp2 )	/* prototype */
 	DRIVER( asuka )		/* B68 (c) 1988 Taito Corporation (Japan) */
 	DRIVER( mofflott )	/* C17 (c) 1989 Taito Corporation (Japan) */
 	DRIVER( cadash )	/* C21 (c) 1989 Taito Corporation Japan */
@@ -1886,6 +1896,7 @@ const game_driver * const drivers[] =
 
 	/* Taito "X"-system games */
 	DRIVER( superman )	/* B61 (c) 1988 Taito Corporation */
+	DRIVER( supermanu )	/* B61 (c) 1988 Taito Corporation */
 	DRIVER( supermanj )	/* B61 (c) 1988 Taito Corporation */
 	DRIVER( twinhawk )	/* B87 (c) 1989 Taito Corporation Japan (World) */
 	DRIVER( twinhawku )	/* B87 (c) 1989 Taito America Corporation (US) */
@@ -9094,6 +9105,7 @@ const game_driver * const drivers[] =
 	DRIVER( sente6vb )
 	DRIVER( midssio )
 	DRIVER( t5182 )
+	DRIVER( cchip )
 	DRIVER( namcoc65 )
 	DRIVER( namcoc67 )
 	DRIVER( namcoc68 )

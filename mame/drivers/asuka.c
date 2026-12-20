@@ -97,6 +97,8 @@
 #include "sound/2610intf.h"
 #include "sound/2151intf.h"
 #include "sound/msm5205.h"
+#include "cpu/upd7810/upd7810.h"
+#include "machine/taitocchip.h"
 
 WRITE16_HANDLER(asuka_spritectrl_w);
 
@@ -107,9 +109,6 @@ VIDEO_START(galmedes);
 VIDEO_START(cadash);
 VIDEO_UPDATE(asuka);
 VIDEO_UPDATE(bonzeadv);
-
-WRITE16_HANDLER(bonzeadv_c_chip_w);
-READ16_HANDLER(bonzeadv_c_chip_r);
 
 void cadash_irq_handler(int irq);
 
@@ -170,7 +169,8 @@ static ADDRESS_MAP_START(bonzeadv_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x3b0000, 0x3b0001) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x3d0000, 0x3d0001) AM_READ(MRA16_NOP)
 	AM_RANGE(0x3e0002, 0x3e0003) AM_READ(taitosound_comm16_lsb_r)
-	AM_RANGE(0x800000, 0x800803) AM_READ(bonzeadv_c_chip_r)
+	AM_RANGE(0x800000, 0x8007ff) AM_READ(taitocchip_mem68_r)
+	AM_RANGE(0x800800, 0x800fff) AM_READ(taitocchip_asic68_r)
 	AM_RANGE(0xc00000, 0xc0ffff) AM_READ(TC0100SCN_word_0_r) /* tilemaps */
 	AM_RANGE(0xc20000, 0xc2000f) AM_READ(TC0100SCN_ctrl_word_0_r)
 	AM_RANGE(0xd00000, 0xd03fff) AM_READ(PC090OJ_word_0_r) /* sprite ram */
@@ -184,7 +184,8 @@ static ADDRESS_MAP_START(bonzeadv_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x3c0000, 0x3c0001) AM_WRITE(watchdog_reset16_w)
 	AM_RANGE(0x3e0000, 0x3e0001) AM_WRITE(taitosound_port16_lsb_w)
 	AM_RANGE(0x3e0002, 0x3e0003) AM_WRITE(taitosound_comm16_lsb_w)
-	AM_RANGE(0x800000, 0x800c01) AM_WRITE(bonzeadv_c_chip_w)
+	AM_RANGE(0x800000, 0x8007ff) AM_WRITE(taitocchip_mem68_w)
+	AM_RANGE(0x800800, 0x800fff) AM_WRITE(taitocchip_asic68_w)
 	AM_RANGE(0xc00000, 0xc0ffff) AM_WRITE(TC0100SCN_word_0_w) /* tilemaps */
 	AM_RANGE(0xc20000, 0xc2000f) AM_WRITE(TC0100SCN_ctrl_word_0_w)
 	AM_RANGE(0xd00000, 0xd03fff) AM_WRITE(PC090OJ_word_0_w) /* sprite ram */
@@ -959,15 +960,54 @@ VIDEO_EOF(asuka)
 	PC090OJ_eof_callback();
 }
 
+static WRITE8_HANDLER(bonzeadv_counters_w)
+{
+	coin_lockout_w(1, data & 0x80);
+	coin_lockout_w(0, data & 0x40);
+	coin_counter_w(1, data & 0x20);
+	coin_counter_w(0, data & 0x10);
+}
+
+static ADDRESS_MAP_START(bonzeadv_cchip_io_map, ADDRESS_SPACE_IO, 8)
+	AM_RANGE(UPD7810_PORTA, UPD7810_PORTA) AM_READWRITE(input_port_2_r, MWA8_NOP) /* 800007 */
+	AM_RANGE(UPD7810_PORTB, UPD7810_PORTB) AM_READWRITE(input_port_3_r, bonzeadv_counters_w) /* 800009 */
+	AM_RANGE(UPD7810_PORTC, UPD7810_PORTC) AM_READWRITE(input_port_4_r, MWA8_NOP) /* 80000B */
+	AM_RANGE(UPD7810_PORTD, UPD7810_PORTF) AM_NOP
+ADDRESS_MAP_END
+
+static UPD7810_CONFIG bonzeadv_cchip_config =
+{
+	TYPE_7810,
+	0,
+	taitocchip_an_r
+};
+
+static INTERRUPT_GEN(bonzeadv_interrupt)
+{
+	cpunum_set_input_line(0, 4, HOLD_LINE);
+	taitocchip_ext_interrupt();
+}
+
+static DRIVER_INIT(bonzeadv)
+{
+	taitocchip_init(2, 5);
+}
+
 static MACHINE_DRIVER_START(bonzeadv)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 8000000) /* checked on PCB */
+	MDRV_CPU_ADD(M68000, 16000000 / 2) /* checked on PCB */
 	MDRV_CPU_PROGRAM_MAP(bonzeadv_readmem, bonzeadv_writemem)
-	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
+	MDRV_CPU_VBLANK_INT(bonzeadv_interrupt, 1)
 
-	MDRV_CPU_ADD(Z80, 4000000) /* sound CPU, also required for test mode */
+	MDRV_CPU_ADD(Z80, 16000000 / 4) /* sound CPU, also required for test mode */
 	MDRV_CPU_PROGRAM_MAP(bonzeadv_z80_readmem, bonzeadv_z80_writemem)
+
+	/* 12MHz OSC near C-Chip, the uPD7810 core counts one state every 3 clocks */
+	MDRV_CPU_ADD(UPD7810, 12000000 / 3)
+	MDRV_CPU_CONFIG(bonzeadv_cchip_config)
+	MDRV_CPU_PROGRAM_MAP(taitocchip_map, 0)
+	MDRV_CPU_IO_MAP(bonzeadv_cchip_io_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1191,7 +1231,9 @@ ROM_START(bonzeadv)
 	ROM_LOAD("b41-13.20", 0x00000, 0x04000, CRC(9e464254) SHA1(b6f6126b54c15320ecaa652d0eeabaa4cd94bd26))
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
 
-	/* CPU3 - CCHIP aka TC0030CMD marked b41-05.43 */
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("cchip_b41-05.43", 0x2000, 0x2000, CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b))
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b41-04.48", 0x00000, 0x80000, CRC(c668638f) SHA1(07238a6cb4d93ffaf6351657163b5d80f0dbf688))
@@ -1216,7 +1258,9 @@ ROM_START(bonzeadvo)
 	ROM_LOAD("b41-13.20", 0x00000, 0x04000, CRC(9e464254) SHA1(b6f6126b54c15320ecaa652d0eeabaa4cd94bd26))
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
 
-	/* CPU3 - CCHIP aka TC0030CMD marked b41-05.43 */
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("cchip_b41-05.43", 0x2000, 0x2000, CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b))
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b41-04.48", 0x00000, 0x80000, CRC(c668638f) SHA1(07238a6cb4d93ffaf6351657163b5d80f0dbf688))
@@ -1241,7 +1285,9 @@ ROM_START(bonzeadvu)
 	ROM_LOAD("b41-13.20", 0x00000, 0x04000, CRC(9e464254) SHA1(b6f6126b54c15320ecaa652d0eeabaa4cd94bd26))
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
 
-	/* CPU3 - CCHIP aka TC0030CMD marked b41-05.43 */
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("cchip_b41-05.43", 0x2000, 0x2000, CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b))
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b41-04.48", 0x00000, 0x80000, CRC(c668638f) SHA1(07238a6cb4d93ffaf6351657163b5d80f0dbf688))
@@ -1266,10 +1312,137 @@ ROM_START(jigkmgri)
 	ROM_LOAD("b41-13.20", 0x00000, 0x04000, CRC(9e464254) SHA1(b6f6126b54c15320ecaa652d0eeabaa4cd94bd26))
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
 
-	/* CPU3 - CCHIP aka TC0030CMD marked b41-05.43 */
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("cchip_b41-05.43", 0x2000, 0x2000, CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b))
 
 	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
 	ROM_LOAD("b41-04.48", 0x00000, 0x80000, CRC(c668638f) SHA1(07238a6cb4d93ffaf6351657163b5d80f0dbf688))
+ROM_END
+
+ROM_START(jigkmgria)
+	ROM_REGION(0x100000, REGION_CPU1, 0) /* 68000 code */
+	ROM_LOAD16_BYTE("b41-09.17", 0x00000, 0x10000, CRC(06818710) SHA1(b8045f4e15246231a5645d22bb965953f7fb47a3))
+	ROM_LOAD16_BYTE("b41-11.26", 0x00001, 0x10000, CRC(33c4c2f4) SHA1(3f1e76932d8f7e06e976b968a711177d25254bef))
+	ROM_LOAD16_BYTE("b41-10.16", 0x20000, 0x10000, CRC(4ca94d77) SHA1(69a9f6bcb6d5e4132eed50860bdfe8d6b6d914cd))
+	ROM_LOAD16_BYTE("b41-12.25", 0x20001, 0x10000, CRC(40d9c1fc) SHA1(6f03d263e10559988aaa2be00d9bbf55f2fb864e))
+	/* 0x040000 - 0x7ffff is intentionally empty */
+	ROM_LOAD16_WORD_SWAP("b41-01.15", 0x80000, 0x80000, CRC(5d072fa4) SHA1(6ffe1b8531381eb6dd3f1fec18c91294a6aca9f6))
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("b41-03.1", 0x00000, 0x80000, CRC(736d35d0) SHA1(7d41a7d71e117714bbd2cdda2953589cda6e763a)) /* Tiles (8 x 8) */
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("b41-02.7", 0x00000, 0x80000, CRC(29f205d9) SHA1(9e9f0c2755a9aa5acfe2601911bfa07d8d61164c)) /* Sprites (16 x 16) */
+
+	ROM_REGION(0x1c000, REGION_CPU2, 0) /* sound cpu */
+	ROM_LOAD("b41-13.20", 0x00000, 0x04000, CRC(9e464254) SHA1(b6f6126b54c15320ecaa652d0eeabaa4cd94bd26))
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("cchip_b41-05.43", 0x2000, 0x2000, CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b))
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b41-04.48", 0x00000, 0x80000, CRC(c668638f) SHA1(07238a6cb4d93ffaf6351657163b5d80f0dbf688))
+ROM_END
+
+/* Labels consists of hand written checksum values of the ROMs */
+ROM_START(bonzeadvp)
+	ROM_REGION(0x100000, REGION_CPU1, 0) /* 68000 code */
+	ROM_LOAD16_BYTE("0l.ic17", 0x00000, 0x10000, CRC(9e046e6f) SHA1(a05ed46930bcfa8f59fda6f1d370b841ad261258))
+	ROM_LOAD16_BYTE("0h.ic26", 0x00001, 0x10000, CRC(3e2b2628) SHA1(66ee0e5d2c38c467edc3f22b83b73643764ae8f0))
+	ROM_LOAD16_BYTE("1h.ic16", 0x20000, 0x10000, CRC(52f31b98) SHA1(8a20a79350073438522361d3f598afa42f0f62ed))
+	ROM_LOAD16_BYTE("1l.ic25", 0x20001, 0x10000, CRC(c7e79b98) SHA1(1d92861c6337362cdd9d31a2da944d8eb3171170))
+	/* 0x040000 - 0x7ffff is intentionally empty */
+	ROM_LOAD16_BYTE("fd65.ic20", 0x80001, 0x20000, CRC(c32f3bd5) SHA1(d9db14ec26cac5504a61058e87da4e404647ca94)) /* these 4 == b41-01.15 but split */
+	ROM_LOAD16_BYTE("49eb.ic26", 0x80000, 0x20000, CRC(c747650b) SHA1(ef03931d233ec1f9e61d45d02abb23e69edd8c15))
+	ROM_LOAD16_BYTE("a418.ic23", 0xc0001, 0x20000, CRC(51b02be6) SHA1(20e3423aea359f3ca92dd24f4f87351d93c279b6))
+	ROM_LOAD16_BYTE("0e7e.ic28", 0xc0000, 0x20000, CRC(dc1f9fd0) SHA1(88addfa2c3bb854efd88a3556d23a7607b6ec848))
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD16_BYTE("abbe.ic9", 0x00000, 0x20000, CRC(50e6581c) SHA1(230724d65c9b1ea5d72117dca077464dd599ad68)) /* first 2 == first half b41-03.1 but split */
+	ROM_LOAD16_BYTE("0ac8.ic15", 0x00001, 0x20000, CRC(29002fc4) SHA1(5ddbefc0d173865802362990e99a3b542c096412))
+	ROM_LOAD16_BYTE("5ebf.ic5", 0x40000, 0x20000, CRC(dac6f11f) SHA1(8c79d05ca539ebfbec35c7426c207937745c1949)) /* these 2 have differences */
+	ROM_LOAD16_BYTE("77c8.ic12", 0x40001, 0x20000, CRC(d8aaae12) SHA1(240dda7d7e74ffc6a084c39ca19903fd35ad0157))
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD16_BYTE("9369.ic19", 0x00000, 0x20000, CRC(a9dd7f90) SHA1(c3acf2dcd9325b9a74967d4b9cfff59bdb4045c6)) /* these 4 == b41-02.7 but split */
+	ROM_LOAD16_BYTE("e3ed.ic25", 0x00001, 0x20000, CRC(7cc66ee2) SHA1(145d3bd0e3ef765874fc679e709391d516e74ef0))
+	ROM_LOAD16_BYTE("03eb.ic16", 0x40000, 0x20000, CRC(39f32715) SHA1(5c555fde1ae0bb1e796e0122157bc694392122f3))
+	ROM_LOAD16_BYTE("b8e1.ic22", 0x40001, 0x20000, CRC(15b836cf) SHA1(0f7e5cb6a57c336125909e28af664fe7387947d4))
+
+	ROM_REGION(0x1c000, REGION_CPU2, 0) /* sound cpu */
+	ROM_LOAD("b41-13.20", 0x00000, 0x04000, CRC(9e464254) SHA1(b6f6126b54c15320ecaa652d0eeabaa4cd94bd26)) /* missing from dump */
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("cchip_b41-05.43", 0x2000, 0x2000, CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b)) /* is the C-Chip the same as the final? */
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("6089.ic17", 0x00000, 0x20000, CRC(b092783c) SHA1(e13f765e2884b6194926bf982595de18376ffef9)) /* these 4 == b41-04.48 but split */
+	ROM_LOAD("2e1f.ic14", 0x20000, 0x20000, CRC(df1f87c0) SHA1(ad3df38c22f1bb7bdc449922bd3c2a5c78aa87f8))
+	ROM_LOAD("f66e.ic11", 0x40000, 0x20000, CRC(c6df1b3e) SHA1(84d6ad3e3af565060aa4324c6e3e91e4dc5089b6))
+	ROM_LOAD("49d7.ic7", 0x60000, 0x20000, CRC(5584c02c) SHA1(00402df66debb257c97a609a37de0f8eeeb6e9f0))
+ROM_END
+
+/**
+ * Only main CPU first 4 ROMs and audio CPU ROM differ from bonzeadvp. Rest is the same but split in smaller chips.
+ * All labels handwritten.
+ */
+ROM_START(bonzeadvp2)
+	ROM_REGION(0x100000, REGION_CPU1, ROMREGION_ERASEFF) /* on BV903001B MAIN PCB, 68000 code */
+	ROM_LOAD16_BYTE("prg 0h.ic17", 0x00000, 0x10000, CRC(ce530615) SHA1(23263f5cb5aa28bb8dfae90351c93056f6560fe6))
+	ROM_LOAD16_BYTE("prg 0l.ic26", 0x00001, 0x10000, CRC(048a0dcb) SHA1(2b74e8fd1aa9119b528660dc82d5ea3d779f3e7d))
+	ROM_LOAD16_BYTE("prg 1h.ic16", 0x20000, 0x10000, CRC(e5d63e9b) SHA1(e9cb0052811098c0f1f97575fd297cf5fde5d480))
+	ROM_LOAD16_BYTE("prg 1l europe.ic25", 0x20001, 0x10000, CRC(d04b8e2b) SHA1(0f9f44a76e90c08745481117d2610eb02ea25d99))
+	/* 0x040000 - 0x7ffff is intentionally empty */
+	/* these ROMs below are on a ROM P.C.BOARD BT203007B */
+	ROM_LOAD16_BYTE("map 0h ad2e.ic7", 0x80000, 0x10000, CRC(ca894028) SHA1(8d650763d7451f3c4e0c84fecee73a6e2b7ce653))
+	ROM_LOAD16_BYTE("map 0l 676f.ic2", 0x80001, 0x10000, CRC(956bc558) SHA1(65ef807ce203e542c38da689fd519f97192e1062))
+	ROM_LOAD16_BYTE("map 1h 9cbd.ic8", 0xa0000, 0x10000, CRC(08a5320f) SHA1(8ac6b55fb55c5117bb8f980ea7cfa664025d7aa4))
+	ROM_LOAD16_BYTE("map 1l 95f6.ic3", 0xa0001, 0x10000, CRC(f65988c0) SHA1(e05764217aa7a8b92a3d03227538d67bb4a994c6))
+	ROM_LOAD16_BYTE("map 2h 0e7e.ic9", 0xc0000, 0x10000, CRC(4513dcf7) SHA1(637dc4bc28b054f27e323febc8ac47d9863e5c13))
+	ROM_LOAD16_BYTE("map 2l a418.ic4", 0xc0001, 0x10000, CRC(106475e3) SHA1(5a737e933f39a7820300adc8db7f531fd4449b96))
+	/* ic10 and ic5 not populated */
+
+	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_ERASEFF) /* on a second ROM P.C.BOARD BT203007B */
+	ROM_LOAD16_BYTE("scn 0h 8711.ic7", 0x00001, 0x10000, CRC(17466da0) SHA1(1de9cc4bcbfa50d6c40d1acd4ac0a47c705e2f09))
+	ROM_LOAD16_BYTE("scn 0l 7fe0.ic2", 0x00000, 0x10000, CRC(c6413f92) SHA1(ac8b1cfc3ba140a68192df1de6750998f5e357a0))
+	ROM_LOAD16_BYTE("scn 1h 83b7.ic8", 0x20001, 0x10000, CRC(35fde3c7) SHA1(b6caddff84e607b5ca2dd021151def80ff051f41))
+	ROM_LOAD16_BYTE("scn 1l 2bde.ic3", 0x20000, 0x10000, CRC(ca459623) SHA1(b071e672df6872fa777d1baae663ec85f92ec728))
+	ROM_LOAD16_BYTE("scn 2h f411.ic9", 0x40001, 0x10000, CRC(229debcf) SHA1(ea99d0ea0169b72109b830cd335a43eb122c0e34))
+	ROM_LOAD16_BYTE("scn 2l db08.ic4", 0x40000, 0x10000, CRC(2431e8db) SHA1(1773f0dfe59c4cb9b114a784f345b7fc05bb8934))
+	/* ic10 and ic5 not populated */
+
+	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE) /* on a third ROM P.C.BOARD BT203007B */
+	ROM_LOAD16_BYTE("obj 0h 6ce2.ic7", 0x00001, 0x10000, CRC(d5bff0fd) SHA1(c4998a788c48371d0f83ebec8987b584c5e94d1a))
+	ROM_LOAD16_BYTE("obj 0l c67e.ic2", 0x00000, 0x10000, CRC(2f9615a8) SHA1(d89f122ce4af193f56560f5183993e242b22551c)) /* actual SUM of the dump is c672, but given data matches the other existing dumps the one on the label is probably a typo */
+	ROM_LOAD16_BYTE("obj 1h 7708.ic8", 0x20001, 0x10000, CRC(81357279) SHA1(241954743238815a18598d76d96a8a312e087351)) /* actual SUM of the dump is 770b, but given data matches the other existing dumps the one on the label is probably a typo */
+	ROM_LOAD16_BYTE("obj 1l ccf7.ic3", 0x20000, 0x10000, CRC(c7a654d9) SHA1(58b7e5e2e05f7980ad199083b31b5c406b99298e))
+	ROM_LOAD16_BYTE("obj 2h 818b.ic9", 0x40001, 0x10000, CRC(d614732b) SHA1(0bfa5dd2876a3480d4f5f3e2baeb94e9601a691a))
+	ROM_LOAD16_BYTE("obj 2l 6096.ic4", 0x40000, 0x10000, CRC(6dd67af8) SHA1(7d9d836d0aee2d3d636f28af84bf5f04fc54db74))
+	ROM_LOAD16_BYTE("obj 3h 3756.ic10", 0x60001, 0x10000, CRC(981e66a9) SHA1(98db800e99a2508fbe05a8bf12617abd18721f4b))
+	ROM_LOAD16_BYTE("obj 3l a355.ic5", 0x60000, 0x10000, CRC(173ddd11) SHA1(c28fd4f728066f7926752f9af1115bc90ce838fc))
+
+	ROM_REGION(0x1c000, REGION_CPU2, 0) /* on BV903001B MAIN PCB */
+	ROM_LOAD("sound main 3-9.ic20", 0x00000, 0x04000, CRC(2b4fc69a) SHA1(030ba4eb81c59174527edcda65f2ed94bd768140)) /* actual label is 3/9 instead of 3-9, possibly a date? */
+	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
+
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* C-Chip, on BV903001B MAIN PCB, not dumped */
+	TAITOCCHIP_BIOS_LOAD()
+	ROM_LOAD("generic 10-9 f3eb.ic43", 0x2000, 0x2000, BAD_DUMP CRC(75c52553) SHA1(87bbaefab90e7d43f63556fbae3e937baf9d397b)) /* actually the Japanese for "generic" on label. Is the C-Chip the same as the final? Probably not as SUM doesn't match */
+
+	ROM_REGION(0x80000, REGION_SOUND1, 0) /* on KE7X0003B 4M 8BIT ROM BOARD, actual label is 3/8 instead of 3-8, possibly a date? */
+	ROM_LOAD("sound 0h 3-8.ic2", 0x00000, 0x10000, CRC(2996e756) SHA1(b6fa6f20bdecb1e6ed7166083c9581f8f97f9836))
+	ROM_LOAD("sound 1h 3-8.ic3", 0x10000, 0x10000, CRC(780368ac) SHA1(bc5592fbefa310b1c496b4a9f60e29cb1efa9070))
+	ROM_LOAD("sound 2h 3-8.ic4", 0x20000, 0x10000, CRC(8f3b9fa5) SHA1(c4d536af730336b70813653e3b216f7ca9518909))
+	ROM_LOAD("sound 3h 3-8.ic5", 0x30000, 0x10000, CRC(1a8be621) SHA1(410a4f93e95f1824643ee918a06fb8c3ac93765d))
+	ROM_LOAD("sound 0l 3-8.ic7", 0x40000, 0x10000, CRC(3711abfa) SHA1(35237b13b201f2883bc969ebbb51f7e112f0eb35))
+	ROM_LOAD("sound 1l 3-8.ic8", 0x50000, 0x10000, CRC(f24a3d1a) SHA1(c2d8a8e4835429b7830dad5a8d3cdf1afe21b7d6))
+	ROM_LOAD("sound 2l 3-8.ic9", 0x60000, 0x10000, CRC(5987900c) SHA1(1109e48d196b3ed5788326df235f1ad950492d17))
+	ROM_LOAD("sound 3l 3-8.ic10", 0x70000, 0x10000, CRC(e8a6a9e6) SHA1(435a599d188f6c4650bd3dd72d8080541824148d))
 ROM_END
 
 ROM_START(asuka)
@@ -1482,10 +1655,13 @@ ROM_START(eto)
 	ROM_CONTINUE(0x10000, 0x0c000) /* banked stuff */
 ROM_END
 
-GAME(1988, bonzeadv, 0, bonzeadv, bonzeadv, 0, ROT0, "Taito", "Bonze Adventure (World, rev 1)", 0)
-GAME(1988, bonzeadvo, bonzeadv, bonzeadv, bonzeadv, 0, ROT0, "Taito", "Bonze Adventure (World)", 0)
-GAME(1988, bonzeadvu, bonzeadv, bonzeadv, jigkmgri, 0, ROT0, "Taito America", "Bonze Adventure (US, rev 1)", 0)
-GAME(1988, jigkmgri, bonzeadv, bonzeadv, jigkmgri, 0, ROT0, "Taito", "Jigoku Meguri (Japan, rev 1)", 0)
+GAME(1988, bonzeadv, 0, bonzeadv, bonzeadv, bonzeadv, ROT0, "Taito", "Bonze Adventure (World, rev 1)", 0)
+GAME(1988, bonzeadvo, bonzeadv, bonzeadv, bonzeadv, bonzeadv, ROT0, "Taito", "Bonze Adventure (World)", 0)
+GAME(1988, bonzeadvu, bonzeadv, bonzeadv, jigkmgri, bonzeadv, ROT0, "Taito America", "Bonze Adventure (US, rev 1)", 0)
+GAME(1988, jigkmgri, bonzeadv, bonzeadv, jigkmgri, bonzeadv, ROT0, "Taito", "Jigoku Meguri (Japan, rev 1)", 0)
+GAME(1988, jigkmgria, bonzeadv, bonzeadv, jigkmgri, bonzeadv, ROT0, "Taito", "Jigoku Meguri (Japan)", 0)
+GAME(1988, bonzeadvp, bonzeadv, bonzeadv, jigkmgri, bonzeadv, ROT0, "Taito", "Bonze Adventure (World, prototype, newer)", 0)
+GAME(1988, bonzeadvp2, bonzeadv, bonzeadv, jigkmgri, bonzeadv, ROT0, "Taito", "Bonze Adventure (World, prototype, older)", 0)
 GAME(1988, asuka, 0, asuka, asuka, 0, ROT270, "Taito", "Asuka & Asuka (World)", 0)
 GAME(1989, mofflott, 0, mofflott, mofflott, 0, ROT270, "Taito", "Maze of Flott (Japan)", 0)
 GAME(1989, cadash, 0, cadash, cadash, 0, ROT0, "Taito", "Cadash (World)", 0)
