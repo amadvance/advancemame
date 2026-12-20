@@ -19,6 +19,15 @@
  *   in cocktail mode.
  */
 
+/**
+ * Differences from MAME:
+ *
+ * - The Scramble hardware games are kept in this driver of the older MAME
+ *   architecture, while MAME merged them into galaxian.cpp.
+ * - Star Attack is mapped like Scramble without the watchdog and uses the
+ *   generic Scramble PPI handling, it never accesses the protection port.
+ */
+
 #include "driver.h"
 #include "streams.h"
 #include "sound/custom.h"
@@ -586,6 +595,36 @@ static ADDRESS_MAP_START(scramble_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x5080, 0x50ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x6801, 0x6801) AM_WRITE(galaxian_nmi_enable_w)
 	AM_RANGE(0x6802, 0x6802) AM_WRITE(galaxian_coin_counter_w)
+	AM_RANGE(0x6804, 0x6804) AM_WRITE(galaxian_stars_enable_w)
+	AM_RANGE(0x6806, 0x6806) AM_WRITE(galaxian_flip_screen_x_w)
+	AM_RANGE(0x6807, 0x6807) AM_WRITE(galaxian_flip_screen_y_w)
+	AM_RANGE(0x8100, 0x8103) AM_WRITE(ppi8255_0_w)
+	AM_RANGE(0x8200, 0x8203) AM_WRITE(ppi8255_1_w)
+ADDRESS_MAP_END
+
+/* like scramble, but without watchdog and with the graphics bank at 6000 */
+static ADDRESS_MAP_START(staratk_readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
+	AM_RANGE(0x4000, 0x4bff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x4c00, 0x4fff) AM_READ(galaxian_videoram_r) /* mirror */
+	AM_RANGE(0x5000, 0x50ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x8100, 0x8103) AM_READ(ppi8255_0_r)
+	AM_RANGE(0x8200, 0x8203) AM_READ(ppi8255_1_r)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(staratk_writemem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x3fff) AM_WRITE(MWA8_ROM)
+	AM_RANGE(0x4000, 0x47ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x4800, 0x4bff) AM_WRITE(galaxian_videoram_w) AM_BASE(&galaxian_videoram)
+	AM_RANGE(0x4c00, 0x4fff) AM_WRITE(galaxian_videoram_w) /* mirror address */
+	AM_RANGE(0x5000, 0x503f) AM_WRITE(galaxian_attributesram_w) AM_BASE(&galaxian_attributesram)
+	AM_RANGE(0x5040, 0x505f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram) AM_SIZE(&galaxian_spriteram_size)
+	AM_RANGE(0x5060, 0x507f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_bulletsram) AM_SIZE(&galaxian_bulletsram_size)
+	AM_RANGE(0x5080, 0x50ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x6000, 0x6000) AM_WRITE(galaxian_gfxbank_w)
+	AM_RANGE(0x6801, 0x6801) AM_WRITE(galaxian_nmi_enable_w)
+	AM_RANGE(0x6802, 0x6802) AM_WRITE(galaxian_coin_counter_w)
+	AM_RANGE(0x6803, 0x6803) AM_WRITE(scramble_background_enable_w)
 	AM_RANGE(0x6804, 0x6804) AM_WRITE(galaxian_stars_enable_w)
 	AM_RANGE(0x6806, 0x6806) AM_WRITE(galaxian_flip_screen_x_w)
 	AM_RANGE(0x6807, 0x6807) AM_WRITE(galaxian_flip_screen_y_w)
@@ -2324,6 +2363,17 @@ static MACHINE_DRIVER_START(fscramble)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.15) /* scramblec057gre */
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(staratk)
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(scramble)
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(staratk_readmem, staratk_writemem)
+
+	/* video hardware */
+	MDRV_VIDEO_START(staratk)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(explorer)
 
 	/* basic machine hardware */
@@ -2773,6 +2823,30 @@ ROM_START(strfbomb)
 
 	ROM_REGION(0x0020, REGION_PROMS, 0)
 	ROM_LOAD("c01s.6e", 0x0000, 0x0020, CRC(4e3caeab) SHA1(a25083c3e36d28afdefe4af6e6d4f3155e303625))
+ROM_END
+
+ROM_START(staratk)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
+	ROM_LOAD("sa1.2c", 0x0000, 0x1000, CRC(14c44344) SHA1(0fe3c15527cece456067b27bdf37f1f7e7db4626))
+	ROM_LOAD("sa2.2e", 0x1000, 0x1000, CRC(4ce8f186) SHA1(39bab0c274da8a19c58786759ba8602757a736bd))
+	ROM_LOAD("sa3.2f", 0x2000, 0x1000, CRC(bd956295) SHA1(8fadebab34b2e082ef7eb38afb9b8c5604016d9c))
+	ROM_LOAD("sa4.2h", 0x3000, 0x1000, CRC(d8f11ac1) SHA1(d403bb05b7f5b9f8dcc0d68279c4061e10503fba))
+
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for the audio CPU */
+	ROM_LOAD("sa_s1.5c", 0x0000, 0x0800, CRC(be037cf6) SHA1(f28e5ead496e70beaada24775aa58bd5d75f2d25))
+	ROM_LOAD("sa_s2.5d", 0x0800, 0x0800, CRC(40b994dd) SHA1(79336450f7b4337d7cdb9b97e5ca33e7697324e3))
+	ROM_LOAD("sa_s3.5e", 0x1000, 0x0800, CRC(0a5e2327) SHA1(ee244e001ada4060ab29b16c5982fed40e850ba9))
+
+	ROM_REGION(0x6000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("sa5.5f", 0x0000, 0x1000, CRC(b690153b) SHA1(c2a383fc8a6ade7a113ca80c9587fd69160d1962))
+	ROM_LOAD("sa6.5g", 0x3000, 0x1000, CRC(4ea68501) SHA1(e3697cce227df6ba82d9437bcd73c4679784ade5))
+	ROM_LOAD("sa8.6f", 0x1000, 0x1000, CRC(563825bd) SHA1(ca4020dd0e4974df6f67d4ee070159641c977093))
+	ROM_LOAD("sa7.6d", 0x2000, 0x1000, CRC(3fb29add) SHA1(03906f2eb9e9c51f614fac1890d14227d889d93a))
+	ROM_LOAD("sa9.6g", 0x4000, 0x1000, CRC(fdef1479) SHA1(b204f2d1763f8e7fa037c58207fc2dc9a9450742))
+	ROM_LOAD("sa10.6j", 0x5000, 0x1000, BAD_DUMP CRC(efcc97d4) SHA1(e3173a7695cd3714cb7404fbae27f521ab09d160))
+
+	ROM_REGION(0x0020, REGION_PROMS, 0)
+	ROM_LOAD("prom", 0x0000, 0x0020, BAD_DUMP CRC(4e3caeab) SHA1(a25083c3e36d28afdefe4af6e6d4f3155e303625))
 ROM_END
 
 ROM_START(atlantis)
@@ -3495,6 +3569,7 @@ GAME(1981, scramble, 0, fscramble, scramble, scramble, ROT90, "Konami", "Scrambl
 GAME(1981, scrambles, scramble, fscramble, scramble, scrambls, ROT90, "Konami (Stern Electronics license)", "Scramble (Stern Electronics, set 1)", GAME_SUPPORTS_SAVE)
 GAME(1981, explorer, scramble, explorer, explorer, 0, ROT90, "bootleg (Sidam)", "Explorer (bootleg of Scramble)", GAME_SUPPORTS_SAVE)
 GAME(1981, strfbomb, scramble, scramble, strfbomb, scramble, ROT90, "bootleg (Omni)", "Strafe Bomb (bootleg of Scramble)", GAME_SUPPORTS_SAVE)
+GAME(1981, staratk, 0, staratk, scramble, scramble_ppi, ROT90, "Hiraoka New York", "Star Attack", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1981, atlantis, 0, scramble, atlantis, atlantis, ROT90, "Comsoft", "Battle of Atlantis (set 1)", GAME_SUPPORTS_SAVE)
 GAME(1981, atlantis2, atlantis, scramble, atlantis, atlantis, ROT90, "Comsoft", "Battle of Atlantis (set 2)", GAME_SUPPORTS_SAVE)
 GAME(1980, theend, 0, theend, theend, theend, ROT90, "Konami", "The End", GAME_SUPPORTS_SAVE)

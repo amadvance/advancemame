@@ -265,6 +265,7 @@ PALETTE_INIT(sbhoei);
 VIDEO_START(bmxstunts);
 VIDEO_START(fantastc);
 VIDEO_START(namenayo);
+VIDEO_START(staratk);
 VIDEO_START(monsterz);
 VIDEO_START(sbhoei);
 
