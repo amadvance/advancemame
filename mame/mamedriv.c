@@ -8566,8 +8566,10 @@ const game_driver * const drivers[] =
 	DRIVER( crysbios )
 	DRIVER( crysking )	/* 2001 Brezzasoft. Crystal of the kings */
 	DRIVER( evosocc )	/* 2001 Evoga. Evolution Soccer */
+	DRIVER( donghaer )	/* 2001 Danbi */
 	DRIVER( urachamu )
 	DRIVER( topbladv )
+	DRIVER( maldaiza )	/* 2002 GamToU */
 
 	/* Bell-Fruit RasterSpeed */
 	DRIVER( rotr )

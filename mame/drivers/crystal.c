@@ -1,5 +1,5 @@
 // license:BSD-3-Clause
-// copyright-holders:ElSemi
+// copyright-holders:ElSemi, Angelo Salese
 /*
  *     CRYSTAL SYSTEM by Brezzasoft (2001)
  *     using VRender0 System on a Chip
@@ -13,14 +13,14 @@
  *         - 32 channels wavetable synth (8bit linear, 16bit linear and 8bit ulaw sample format)
  *         - Custom 2D video rendering device (texture mapping, alphablend, roz)
  *
- *     The protection is a PIC deviced labeled SMART-IC in the rom board, I'm not sure how
- *     it exactly works, but it supplies some opcodes that have been replaced with garbage
- *     in the main program. I don't know if it traps reads and returns the correct ones when
- *     reading from flash, or if it's interfaced by the main program after copying the program
- *     from flash to ram and it provides the addresses and values to patch. I patch the flash
- *     program with the correct data
+ *     The SMART-IC protection PIC authenticates over a bit-banged serial link and returns
+ *     encrypted address/data records. The main CPU decrypts these records and repairs
+ *     deliberately damaged instructions after copying the program from flash to RAM.
+ *     Patching flash alone leaves failed authentication results behind: Donghaer
+ *     contains timer handlers that then corrupt arbitrary work RAM.
  *
  *     MAME driver by ElSemi
+ *     Additional work and refactoring by Angelo Salese
  *
  * The Crystal of Kings
  * Brezza Soft Corporation (Japan), 2001
@@ -114,11 +114,26 @@
  *          Note: there are 8 spaces total for FlashROMs. Only U1, U2 & U3 are populated in this cart.
  */
 
+/*
+ * Differences from MAME:
+ * - The Crystal of Kings, Evolution Soccer and Top Blade V patch the
+ *   instructions repaired by the protection directly in flash, instead of
+ *   simulating or executing the PIC.
+ * - The protection HLE implements only the newer serial protocol used by
+ *   Donggul Donggul Haerong and Maldaliza!. Its EEPROM, which holds only the
+ *   authentication counters, is not saved and starts cleared at every boot.
+ * - The VRender0 is emulated by the old driver code with a fixed screen
+ *   resolution per game, not programmed by the CRT controller registers.
+ * - The SE3208 executes one instruction per cycle, and the CPU is suspended
+ *   while it waits for the frame flip.
+ */
+
 #include "driver.h"
 #include "cpu/se3208/se3208.h"
 #include "vidhrdw/vrender0.h"
 #include "machine/ds1302.h"
 #include "sound/vrender0.h"
+#include "machine/ticket.h"
 
 #define IDLE_LOOP_SPEEDUP
 
@@ -136,6 +151,428 @@ static UINT32 FlashCmd, PIO;
 static UINT32 DMA0ctrl, DMA1ctrl;
 static UINT8 OldPort4;
 static UINT32* ResetPatch;
+static UINT32 cpu_clock;
+static int crystal_prize;
+
+/**
+ * Protection HLE for the undumped PICs of the games using the newer serial
+ * protocol, with the DES round function and rolling serial XOR masks. The
+ * SE3208 performs the authentication, decrypts the returned records and
+ * writes its own RAM. The key and the DES tables are decoded from the
+ * protection module stored in the cartridge flash.
+ */
+struct crystal_prot_config {
+	UINT32 key_offset;
+	UINT32 mask_offset;
+	char identifier[20];
+	UINT32 records[8];
+};
+
+#define PROT_PC1 0x000
+#define PROT_PC2 0x038
+#define PROT_KEY_BYTES 0x068
+#define PROT_KEY_BITS 0x098
+#define PROT_IP 0x0c8
+#define PROT_FP 0x108
+#define PROT_EXPAND 0x148
+#define PROT_SBOX 0x178
+#define PROT_PERMUTE 0x278
+#define PROT_TABLES_SIZE 0x298
+
+#define PROT_OUTPUT_SIZE 512
+
+enum {
+	PROT_BOOT_TX, PROT_BOOT_RX, PROT_COMMAND, PROT_AUTH, PROT_AUTH_REPLY, PROT_ECHO, PROT_EE_ADDRESS, PROT_EE_COUNT, PROT_EE_WRITE
+};
+
+static const struct crystal_prot_config* prot_config;
+static UINT8 prot_keys[128];
+static UINT8 prot_tables[PROT_TABLES_SIZE];
+static UINT8 prot_patch[32];
+static UINT8 prot_auth[8];
+static UINT8 prot_session[8];
+static UINT8 prot_eeprom[128];
+static UINT8 prot_input[256];
+static UINT8 prot_output[PROT_OUTPUT_SIZE];
+static int prot_in_count, prot_expected, prot_out_head, prot_out_count;
+static UINT8 prot_state, prot_mask, prot_status, prot_rx_key, prot_tx_key, prot_address, prot_command;
+static int prot_reset, prot_receiving;
+static int prot_host_data, prot_line; /* released levels of the two shared-line drivers */
+static int prot_rx_bit, prot_tx_bit;
+static UINT8 prot_rx_byte, prot_rx_parity, prot_tx_byte, prot_tx_parity;
+static void* prot_rx_timer, * prot_tx_timer;
+static int pic_data;
+
+static void IntReq(int num);
+
+static UINT64 get_u64le(const UINT8* data)
+{
+	UINT64 value = 0;
+	int i;
+
+	for (i = 7; i >= 0; --i)
+		value = (value << 8) | data[i];
+	return value;
+}
+
+static void put_u64le(UINT8* data, UINT64 value)
+{
+	int i;
+
+	for (i = 0; i < 8; ++i)
+		data[i] = value >> (8 * i);
+}
+
+static void prot_make_schedule(const UINT8* key)
+{
+	UINT64 raw = get_u64le(key) & U64(0x00ffffffffffffff);
+	UINT64 cd = 0;
+	UINT32 c, d;
+	int r, i;
+
+	for (i = 0; i < 56; ++i)
+		cd |= ((raw >> prot_tables[PROT_PC1 + i]) & 1) << i;
+	c = cd & 0x0fffffff;
+	d = cd >> 28;
+	memset(prot_keys, 0, sizeof(prot_keys));
+	for (r = 0; r < 16; ++r) {
+		int shift = (r == 0 || r == 1 || r == 8 || r == 15) ? 1 : 2;
+		UINT64 packed = 0;
+
+		c = ((c >> shift) | (c << (28 - shift))) & 0x0fffffff;
+		d = ((d >> shift) | (d << (28 - shift))) & 0x0fffffff;
+		cd = c | ((UINT64)d << 28);
+		for (i = 0; i < 48; ++i)
+			packed |= ((cd >> prot_tables[PROT_PC2 + i]) & 1) << i;
+		for (i = 0; i < 48; ++i)
+			prot_keys[8 * r + i / 6] |= ((packed >> (8 * prot_tables[PROT_KEY_BYTES + i] + prot_tables[PROT_KEY_BITS + i])) & 1) << (i % 6);
+	}
+}
+
+static void prot_transform(UINT8* data)
+{
+	int r, g, i;
+
+	for (r = 0; r < 16; ++r) {
+		int src = (r & 1) ? 4 : 0;
+		int dst = src ^ 4;
+		UINT8 groups[8];
+		UINT8 sub[4];
+
+		for (g = 0; g < 8; ++g) {
+			groups[g] = 0;
+			for (i = 0; i < 6; ++i) {
+				UINT8 bit = prot_tables[PROT_EXPAND + 6 * g + i];
+				groups[g] |= ((data[src + bit / 8] >> (bit & 7)) & 1) << i;
+			}
+			groups[g] ^= prot_keys[8 * r + g];
+		}
+		for (i = 0; i < 4; ++i)
+			sub[i] = (prot_tables[PROT_SBOX + 64 * i + groups[2 * i]] & 0x0f) | (prot_tables[PROT_SBOX + 64 * i + groups[2 * i + 1]] & 0xf0);
+		for (g = 0; g < 4; ++g) {
+			for (i = 0; i < 8; ++i) {
+				UINT8 bit = prot_tables[PROT_PERMUTE + 8 * g + i];
+				data[dst + g] ^= ((sub[bit / 8] >> (bit & 7)) & 1) << i;
+			}
+		}
+	}
+}
+
+static void prot_permutation(UINT8* data, const UINT8* table)
+{
+	UINT64 raw = get_u64le(data);
+	UINT64 result = 0;
+	int i;
+
+	for (i = 0; i < 64; ++i)
+		result |= ((raw >> table[i]) & 1) << i;
+	put_u64le(data, result);
+}
+
+static void prot_encrypt(UINT8* data)
+{
+	int i;
+
+	prot_permutation(data, &prot_tables[PROT_IP]);
+	for (i = 0; i < 4; ++i) {
+		UINT8 v = data[i];
+		data[i] = data[i + 4];
+		data[i + 4] = v;
+	}
+	prot_transform(data);
+	prot_permutation(data, &prot_tables[PROT_FP]);
+}
+
+static int prot_data_r(void)
+{
+	return prot_host_data && prot_line;
+}
+
+static void pic_line_w(int state)
+{
+	/* the Crystal of Kings detects the serial start bit with IRQ 20, the later games poll PIOEDAT */
+	if (pic_data && !state)
+		IntReq(20);
+	pic_data = state;
+}
+
+static void prot_output_w(int state)
+{
+	int old_line = prot_data_r();
+
+	prot_line = state;
+	if (old_line != prot_data_r())
+		pic_line_w(prot_data_r());
+}
+
+static void prot_device_reset(void)
+{
+	timer_adjust(prot_rx_timer, TIME_NEVER, 0, 0);
+	timer_adjust(prot_tx_timer, TIME_NEVER, 0, 0);
+	prot_state = PROT_BOOT_TX;
+	prot_mask = 0x11;
+	prot_status = 0;
+	prot_rx_key = 0;
+	prot_tx_key = 0;
+	prot_in_count = 0;
+	prot_expected = 0;
+	prot_out_head = 0;
+	prot_out_count = 0;
+	prot_receiving = 0;
+	prot_output_w(1);
+	prot_address = 0;
+	prot_command = 0;
+	prot_rx_bit = 0;
+	prot_rx_byte = 0;
+	prot_rx_parity = 0;
+	prot_tx_byte = 0;
+	prot_tx_parity = 0;
+	prot_tx_bit = -1;
+	memset(prot_auth, 0, sizeof(prot_auth));
+	memset(prot_session, 0, sizeof(prot_session));
+}
+
+static void prot_expect(UINT8 state, int count)
+{
+	prot_state = state;
+	prot_in_count = 0;
+	prot_expected = count;
+}
+
+static void prot_send(UINT8 data)
+{
+	prot_output[(prot_out_head + prot_out_count++) % PROT_OUTPUT_SIZE] = data;
+	if (prot_out_count == 1)
+		timer_adjust(prot_tx_timer, TIME_IN_USEC(200), 0, 0);
+}
+
+static void prot_tx_tick(int param)
+{
+	if (prot_tx_bit == -1) {
+		int i;
+
+		prot_tx_byte = prot_output[prot_out_head] ^ prot_tx_key++;
+		prot_tx_parity = 0;
+		for (i = 0; i < 8; ++i)
+			prot_tx_parity ^= (prot_tx_byte >> i) & 1;
+		prot_tx_bit = 0;
+	}
+	if (prot_tx_bit == 0)
+		prot_output_w(0);
+	else if (prot_tx_bit <= 8)
+		prot_output_w((prot_tx_byte >> (prot_tx_bit - 1)) & 1);
+	else if (prot_tx_bit == 9)
+		prot_output_w(prot_tx_parity);
+	else
+		prot_output_w(1);
+	if (++prot_tx_bit == 12) {
+		prot_tx_bit = -1;
+		prot_out_head = (prot_out_head + 1) % PROT_OUTPUT_SIZE;
+		if (--prot_out_count)
+			timer_adjust(prot_tx_timer, TIME_IN_USEC(300), 0, 0);
+	} else {
+		timer_adjust(prot_tx_timer, TIME_IN_HZ(9600), 0, 0);
+	}
+}
+
+static void prot_receive(UINT8 data)
+{
+	int i;
+
+	data ^= prot_rx_key--;
+	if (prot_state == PROT_BOOT_TX) {
+		prot_tx_key = data;
+		prot_state = PROT_BOOT_RX;
+		return;
+	}
+	if (prot_state == PROT_BOOT_RX) {
+		prot_rx_key = data;
+		prot_state = PROT_COMMAND;
+		return;
+	}
+	if (prot_state == PROT_COMMAND) {
+		prot_command = data & prot_mask;
+		switch (prot_command) {
+		case 0x10 :
+			for (i = 0; i < 20; ++i)
+				prot_send(prot_config->identifier[i]);
+			prot_mask = 0x31;
+			break;
+		case 0x20 :
+			prot_send(prot_status | 0x80);
+			prot_expect(PROT_AUTH, 8);
+			break;
+		case 0x40 :
+			for (i = 0; i < 32; ++i)
+				prot_send(prot_patch[i] ^ prot_session[i & 7]);
+			prot_mask = 0xff;
+			break;
+		case 1 :
+			prot_send(prot_status | 0x80);
+			prot_expect(PROT_ECHO, 16);
+			break;
+		case 4 :
+		case 8 :
+			prot_send(prot_status | 0x80);
+			prot_expect(PROT_EE_ADDRESS, 1);
+			break;
+		default :
+			prot_status |= 4;
+			prot_send(prot_status);
+			break;
+		}
+		return;
+	}
+	prot_input[prot_in_count++] = data;
+	if (prot_in_count != prot_expected)
+		return;
+	switch (prot_state) {
+	case PROT_AUTH :
+		memcpy(prot_session, prot_input, 8);
+		prot_transform(prot_session);
+		memcpy(prot_auth, prot_session, 8);
+		for (i = 0; i < 4; ++i)
+			prot_send(prot_auth[i]);
+		prot_expect(PROT_AUTH_REPLY, 4);
+		break;
+	case PROT_AUTH_REPLY :
+		if (memcmp(prot_input, prot_auth + 4, 4) == 0) {
+			++prot_eeprom[127 - 2];
+			prot_mask = 0x7f;
+			prot_send(prot_status | 0x80);
+		} else {
+			++prot_eeprom[127 - 3];
+			prot_status |= 8;
+			prot_send(prot_status);
+		}
+		prot_state = PROT_COMMAND;
+		break;
+	case PROT_ECHO :
+		for (i = 0; i < 16; ++i)
+			prot_send(prot_input[i]);
+		prot_state = PROT_COMMAND;
+		break;
+	case PROT_EE_ADDRESS :
+		prot_address = data;
+		prot_expect(PROT_EE_COUNT, 1);
+		break;
+	case PROT_EE_COUNT :
+		if (prot_command == 8) {
+			prot_expect(PROT_EE_WRITE, data ? data : 256);
+		} else {
+			int count = data ? data : 256;
+			prot_send(prot_status);
+			for (i = 0; i < count; ++i)
+				prot_send(prot_eeprom[(prot_address + i) & 127]);
+			prot_state = PROT_COMMAND;
+		}
+		break;
+	case PROT_EE_WRITE :
+		for (i = 0; i < prot_expected; ++i)
+			prot_eeprom[(prot_address + i) & 127] = prot_input[i];
+		prot_send(prot_status);
+		prot_state = PROT_COMMAND;
+		break;
+	}
+}
+
+static void prot_rx_tick(int param)
+{
+	int line = prot_data_r();
+
+	if (!prot_rx_bit) {
+		/* reject pulses shorter than half a bit */
+		if (line) {
+			prot_receiving = 0;
+			return;
+		}
+	} else if (prot_rx_bit <= 8) {
+		prot_rx_byte |= line << (prot_rx_bit - 1);
+		prot_rx_parity ^= line;
+	} else if (prot_rx_bit == 9) {
+		prot_status = (prot_status & ~1) | (prot_rx_parity ^ line);
+	} else {
+		prot_receiving = 0;
+		if (line)
+			prot_receive(prot_rx_byte);
+		return;
+	}
+	++prot_rx_bit;
+	timer_adjust(prot_rx_timer, TIME_IN_HZ(9600), 0, 0);
+}
+
+static void prot_lines_w(int reset, int data)
+{
+	int old_line = prot_data_r();
+	int reset_asserted = reset && !prot_reset;
+	int listening;
+
+	prot_reset = reset;
+	prot_host_data = data;
+	if (reset_asserted)
+		prot_device_reset();
+	/* the host may start its reply during the final stop bit, when the PIC has already released the line */
+	listening = !prot_out_count || (prot_out_count == 1 && prot_tx_bit >= 11);
+	if (!reset && !prot_receiving && listening && old_line && !prot_data_r()) {
+		prot_receiving = 1;
+		prot_rx_bit = 0;
+		prot_rx_byte = 0;
+		prot_rx_parity = 0;
+		/* validate the start bit halfway through */
+		timer_adjust(prot_rx_timer, TIME_IN_HZ(19200), 0, 0);
+	}
+}
+
+static void prot_start(const struct crystal_prot_config* config)
+{
+	const UINT8* flash = memory_region(REGION_USER1);
+	UINT8 mask[4];
+	UINT8 key[8];
+	int i;
+
+	prot_config = config;
+
+	/* the key and the tables are XORed with the dword at the start of the table area */
+	for (i = 0; i < 4; ++i)
+		mask[i] = flash[BYTE4_XOR_LE(config->mask_offset + i)];
+	for (i = 0; i < 8; ++i)
+		key[i] = flash[BYTE4_XOR_LE(config->key_offset + i)] ^ mask[(config->key_offset + i) & 3];
+	for (i = 0; i < PROT_TABLES_SIZE; ++i)
+		prot_tables[i] = flash[BYTE4_XOR_LE(config->mask_offset + 0x100 + i)] ^ mask[i & 3];
+	prot_make_schedule(key);
+	for (i = 0; i < 4; ++i) {
+		UINT8* record = &prot_patch[8 * i];
+		put_u64le(record, config->records[2 * i] | ((UINT64)config->records[2 * i + 1] << 32));
+		prot_encrypt(record);
+	}
+
+	prot_reset = 0;
+	prot_host_data = 1;
+	prot_line = 1;
+	memset(prot_eeprom, 0, sizeof(prot_eeprom));
+	prot_rx_timer = timer_alloc(prot_rx_tick);
+	prot_tx_timer = timer_alloc(prot_tx_tick);
+}
 
 static void IntReq(int num)
 {
@@ -176,10 +613,18 @@ static WRITE32_HANDLER(FlipCount_w)
 
 static READ32_HANDLER(Input_r)
 {
-	if (offset == 0)
-		return readinputport(0) | (readinputport(1) << 16);
-	else if (offset == 1)
-		return readinputport(2) | (readinputport(3) << 16);
+	if (offset == 0) {
+		/* the unused bits read as 1, like released buttons */
+		UINT32 data = readinputport(0) | (readinputport(1) << 16) | 0xff00ff00;
+		if (crystal_prize) {
+			/* prize dispenser feedback of the motors driven by lamps_w() */
+			data &= ~0x00400040;
+			data |= (ticket_dispenser_1_r(0) & 0x80) >> 1;
+			data |= (ticket_dispenser_0_r(0) & 0x80) << 15;
+		}
+		return data;
+	} else if (offset == 1)
+		return readinputport(2) | (readinputport(3) << 16) | 0xff00ff00;
 	else if (offset == 2) {
 		UINT8 Port4 = readinputport(4);
 		if (!(Port4 & 0x10) && ((OldPort4 ^ Port4) & 0x10)) /* coin buttons trigger IRQs */
@@ -187,7 +632,7 @@ static READ32_HANDLER(Input_r)
 		if (!(Port4 & 0x20) && ((OldPort4 ^ Port4) & 0x20))
 			IntReq(19);
 		OldPort4 = Port4;
-		return /*dips*/ readinputport(5) | (Port4 << 16);
+		return /*dips*/ readinputport(5) | (Port4 << 16) | 0xff00ff00;
 	}
 	return 0;
 }
@@ -240,7 +685,7 @@ static WRITE32_HANDLER(Timer0_w)
 	if (((data ^ Timer0ctrl) & 1) && (data & 1)) { /* Timer activate */
 		double PD = (data >> 8) & 0xff;
 		double TCV = program_read_dword_32le(0x01801404);
-		double freq = 43000000.0 / ((PD + 1.0) * (TCV + 1.0));
+		double freq = cpu_clock / ((PD + 1.0) * (TCV + 1.0));
 
 		if (Timer0ctrl & 2)
 			timer_adjust(Timer0, TIME_IN_HZ(freq), 0, TIME_IN_HZ(freq));
@@ -267,7 +712,7 @@ static WRITE32_HANDLER(Timer1_w)
 	if (((data ^ Timer1ctrl) & 1) && (data & 1)) { /* Timer activate */
 		double PD = (data >> 8) & 0xff;
 		double TCV = program_read_dword_32le(0x0180140C);
-		double freq = 43000000.0 / ((PD + 1.0) * (TCV + 1.0));
+		double freq = cpu_clock / ((PD + 1.0) * (TCV + 1.0));
 
 		if (Timer1ctrl & 2)
 			timer_adjust(Timer1, TIME_IN_HZ(freq), 0, TIME_IN_HZ(freq));
@@ -294,7 +739,7 @@ static WRITE32_HANDLER(Timer2_w)
 	if (((data ^ Timer2ctrl) & 1) && (data & 1)) { /* Timer activate */
 		double PD = (data >> 8) & 0xff;
 		double TCV = program_read_dword_32le(0x01801414);
-		double freq = 43000000.0 / ((PD + 1.0) * (TCV + 1.0));
+		double freq = cpu_clock / ((PD + 1.0) * (TCV + 1.0));
 
 		if (Timer2ctrl & 2)
 			timer_adjust(Timer2, TIME_IN_HZ(freq), 0, TIME_IN_HZ(freq));
@@ -321,7 +766,7 @@ static WRITE32_HANDLER(Timer3_w)
 	if (((data ^ Timer3ctrl) & 1) && (data & 1)) { /* Timer activate */
 		double PD = (data >> 8) & 0xff;
 		double TCV = program_read_dword_32le(0x0180141C);
-		double freq = 43000000.0 / ((PD + 1.0) * (TCV + 1.0));
+		double freq = cpu_clock / ((PD + 1.0) * (TCV + 1.0));
 
 		if (Timer3ctrl & 2)
 			timer_adjust(Timer3, TIME_IN_HZ(freq), 0, TIME_IN_HZ(freq));
@@ -374,12 +819,33 @@ static WRITE32_HANDLER(PIO_w)
 	DS1302_DAT(DAT ? 1 : 0);
 	DS1302_CLK(CLK ? 1 : 0);
 
-	if (DS1302_RD())
-		program_write_dword_32le(0x01802008, program_read_dword_32le(0x01802008) | 0x10000000);
-	else
-		program_write_dword_32le(0x01802008, program_read_dword_32le(0x01802008) & (~0x10000000));
-
 	COMBINE_DATA(&PIO);
+
+	if (prot_config) {
+		prot_lines_w((PIO >> 30) & 1, !((PIO >> 29) & 1));
+		/* host writes update the readback without raising the PIC output interrupt */
+		pic_data = prot_data_r();
+	}
+}
+
+static READ32_HANDLER(PIOEDAT_r)
+{
+	UINT32 data = DS1302_RD() << 28;
+
+	if (prot_config)
+		data |= prot_data_r() << 29;
+	return data;
+}
+
+static WRITE32_HANDLER(lamps_w)
+{
+	if (!crystal_prize)
+		return;
+	/* the two prize motors use bit 3 of the first lamp byte and bit 1 of the second */
+	if ((~mem_mask) & 0x000000ff)
+		ticket_dispenser_0_w(0, (data & 0x00000008) ? 0x80 : 0);
+	if ((~mem_mask) & 0x00ff0000)
+		ticket_dispenser_1_w(0, (data & 0x00020000) ? 0x80 : 0);
 }
 
 static READ32_HANDLER(DMA0_r)
@@ -461,6 +927,7 @@ static ADDRESS_MAP_START(crystal_mem, ADDRESS_SPACE_PROGRAM, 32)
 
 	AM_RANGE(0x01200000, 0x0120000f) AM_READ(Input_r)
 	AM_RANGE(0x01280000, 0x01280003) AM_WRITE(Banksw_w)
+	AM_RANGE(0x01320000, 0x01320003) AM_WRITE(lamps_w)
 	AM_RANGE(0x01400000, 0x0140ffff) AM_RAM AM_BASE(&generic_nvram32) AM_SIZE(&generic_nvram_size)
 
 	AM_RANGE(0x01801400, 0x01801403) AM_READ(Timer0_r) AM_WRITE(Timer0_w)
@@ -468,13 +935,15 @@ static ADDRESS_MAP_START(crystal_mem, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x01801410, 0x01801413) AM_READ(Timer2_r) AM_WRITE(Timer2_w)
 	AM_RANGE(0x01801418, 0x0180141b) AM_READ(Timer3_r) AM_WRITE(Timer3_w)
 	AM_RANGE(0x01802004, 0x01802007) AM_WRITE(PIO_w) AM_READ(PIO_r)
+	AM_RANGE(0x01802008, 0x0180200b) AM_READ(PIOEDAT_r)
 
 	AM_RANGE(0x01800800, 0x01800803) AM_READ(DMA0_r) AM_WRITE(DMA0_w)
 	AM_RANGE(0x01800810, 0x01800813) AM_READ(DMA1_r) AM_WRITE(DMA1_w)
 
 	AM_RANGE(0x01800c04, 0x01800c07) AM_WRITE(IntAck_w)
 	AM_RANGE(0x01800000, 0x0180ffff) AM_RAM AM_BASE(&sysregs)
-	AM_RANGE(0x02000000, 0x027fffff) AM_RAM AM_BASE(&workram)
+	/* mirror accessed by donghaer on later levels */
+	AM_RANGE(0x02000000, 0x027fffff) AM_MIRROR(0x00800000) AM_RAM AM_BASE(&workram)
 
 	AM_RANGE(0x030000a4, 0x030000a7) AM_READ(FlipCount_r) AM_WRITE(FlipCount_w)
 
@@ -542,6 +1011,7 @@ static void PatchReset(void)
 
 static MACHINE_RESET(crystal)
 {
+	cpu_clock = Machine->drv->cpu[0].cpu_clock;
 	memset(sysregs, 0, 0x10000);
 	memset(vidregs, 0, 0x10000);
 	FlipCount = 0;
@@ -576,6 +1046,10 @@ static MACHINE_RESET(crystal)
 #ifdef IDLE_LOOP_SPEEDUP
 	FlipCntRead = 0;
 #endif
+
+	pic_data = 1;
+	if (prot_config)
+		prot_device_reset();
 
 	PatchReset();
 }
@@ -812,6 +1286,63 @@ INPUT_PORTS_START(urachamu)
 	PORT_BIT(0x0f, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
+INPUT_PORTS_START(maldaiza)
+	/* the three buttons also join/select, there are no separate start buttons */
+	PORT_START_TAG("P12_BUTTONS")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
+	PORT_BIT(0xaa, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SPECIAL) /* prize 1 */
+
+	PORT_START_TAG("P12_DIR")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
+	PORT_BIT(0xaa, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SPECIAL) /* prize 0 */
+
+	PORT_START_TAG("P34_BUTTONS")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START_TAG("P34_DIR")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN)
+
+	PORT_START_TAG("SYSTEM")
+	PORT_BIT(0x0f, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_LOW)
+
+	/* coinage, demo sound, race length and prize probability are set in the service menu */
+	PORT_START_TAG("DSW")
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:1")
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:2")
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:3")
+	PORT_DIPSETTING(0x04, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:4")
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:5")
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:6")
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:7")
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unknown)) PORT_DIPLOCATION("DSW:8")
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+INPUT_PORTS_END
+
 static NVRAM_HANDLER(crystal)
 {
 	if (read_or_write)
@@ -821,7 +1352,7 @@ static NVRAM_HANDLER(crystal)
 	else if (memory_region(REGION_USER3) && memory_region_length(REGION_USER3) == generic_nvram_size)
 		memcpy(generic_nvram32, memory_region(REGION_USER3), generic_nvram_size);
 	else
-		memset(generic_nvram32, 0, generic_nvram_size);
+		memset(generic_nvram32, 0xff, generic_nvram_size); /* donghaer and maldaiza need it to create valid defaults */
 }
 
 static struct VR0Interface vr0_interface =
@@ -830,7 +1361,7 @@ static struct VR0Interface vr0_interface =
 };
 
 static MACHINE_DRIVER_START(crystal)
-	MDRV_CPU_ADD(SE3208, 43000000)
+	MDRV_CPU_ADD_TAG("main", SE3208, 43000000)
 	MDRV_CPU_PROGRAM_MAP(crystal_mem, 0)
 	MDRV_CPU_VBLANK_INT(crystal_interrupt, 1)
 
@@ -862,6 +1393,12 @@ static MACHINE_DRIVER_START(crystal_360)
 	MDRV_IMPORT_FROM(crystal)
 	MDRV_SCREEN_SIZE(360, 240)
 	MDRV_VISIBLE_AREA(0, 359, 0, 239)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(maldaiza)
+	MDRV_IMPORT_FROM(crystal)
+	/* the game programs the PLL with 0x573c */
+	MDRV_CPU_REPLACE("main", SE3208, 14318180 * (87 + 8) / (15 + 2) / 2)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(crystal_640)
@@ -916,6 +1453,15 @@ ROM_START(urachamu)
 	ROM_LOAD("nvram", 0, 0x10000, CRC(66df826d) SHA1(09260b76cb17082c841e7e37b89cb076e54ffb8d))
 ROM_END
 
+ROM_START(donghaer)
+	ROM_REGION(0x20000, REGION_CPU1, 0)
+	ROM_LOAD("mx27l1000.u14", 0x000000, 0x020000, CRC(beff39a9) SHA1(b6f6dda58d9c82273f9422c1bd623411e58982cb))
+	ROM_REGION32_LE(0x2000000, REGION_USER1, 0)
+	ROM_LOAD("u1", 0x0000000, 0x1000000, CRC(61217ad7) SHA1(2593f1356aa850f4f9aa5d00bec822aa59c59224))
+	ROM_LOAD("u2", 0x1000000, 0x1000000, CRC(6d82f1a5) SHA1(036bd45f0daac1ffeaa5ad9774fc1b56e3c75ff9))
+	ROM_REGION(0x1000000, REGION_USER2, ROMREGION_ERASEFF)
+ROM_END
+
 ROM_START(topbladv)
 	ROM_REGION(0x20000, REGION_CPU1, 0)
 	ROM_LOAD("mx27l1000.u14", 0x000000, 0x020000, CRC(beff39a9) SHA1(b6f6dda58d9c82273f9422c1bd623411e58982cb))
@@ -924,6 +1470,15 @@ ROM_START(topbladv)
 	ROM_REGION(0x1000000, REGION_USER2, ROMREGION_ERASEFF)
 	ROM_REGION(0x4300, REGION_USER3, 0)
 	ROM_LOAD("top_blade_v_pic16c727.bin", 0x0000, 0x4300, CRC(9cdea57b) SHA1(884156085f9e780cdf719aedc2e8a0fd5983613b))
+ROM_END
+
+ROM_START(maldaiza)
+	ROM_REGION(0x20000, REGION_CPU1, 0)
+	ROM_LOAD("mx27l1000.u14", 0x000000, 0x020000, CRC(beff39a9) SHA1(b6f6dda58d9c82273f9422c1bd623411e58982cb))
+	ROM_REGION32_LE(0x2000000, REGION_USER1, 0)
+	ROM_LOAD("u1", 0x0000000, 0x1000000, CRC(f484d12b) SHA1(29641cda9138b5bf02c2ece34f8289385fd2ba29))
+	ROM_LOAD("u2", 0x1000000, 0x1000000, CRC(86175ebf) SHA1(c1800f7339dafd3ec6c0302eebc8406582a46b04))
+	ROM_REGION(0x1000000, REGION_USER2, ROMREGION_ERASEFF)
 ROM_END
 
 DRIVER_INIT(crysking)
@@ -976,9 +1531,35 @@ DRIVER_INIT(topbladv)
 	Rom[WORD_XOR_LE(0x2ed46 / 2)] = 0xc3c2;
 }
 
+/* reconstructed PIC response records, the host applies them to its own RAM */
+static const struct crystal_prot_config donghaer_prot = {
+	0x00003590, 0x000031c0, "Danbi System HERONG",
+	{ 0x02012c42, 0x82029004, 0x02012cd4, 0x92009001, 0x0201a13e, 0x40819004, 0x02029110, 0x9001900c }
+};
+
+static const struct crystal_prot_config maldaiza_prot = {
+	0x00002e4c, 0x00002a7c, "Danbi System RUN H.",
+	{ 0x020196f6, 0x82029004, 0x0201976c, 0x401a4000, 0x0201bf54, 0x4080900c, 0x020194a2, 0x90019004 }
+};
+
+DRIVER_INIT(donghaer)
+{
+	prot_start(&donghaer_prot);
+}
+
+DRIVER_INIT(maldaiza)
+{
+	prot_start(&maldaiza_prot);
+	/* the half-second mechanical delay of the prize dispensers is estimated */
+	ticket_dispenser_init(500, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
+	crystal_prize = 1;
+}
+
 GAME(2001, crysbios, 0, crystal, crystal, 0, ROT0, "BrezzaSoft", "Crystal System BIOS", NOT_A_DRIVER)
 GAME(2001, crysking, crysbios, crystal, crystal, crysking, ROT0, "BrezzaSoft", "The Crystal of Kings", 0)
 GAME(2001, evosocc, crysbios, crystal, crystal, evosocc, ROT0, "Evoga / BrezzaSoft", "Evolution Soccer", 0)
+GAME(2001, donghaer, crysbios, crystal, crystal, donghaer, ROT0, "Danbi", "Donggul Donggul Haerong", 0)
 GAME(2002, urachamu, crysbios, crystal_640, urachamu, 0, ROT0, "GamToU", "Urachacha Mudaeri (Korea)", 0)
 GAME(2003, topbladv, crysbios, crystal_360, topbladv, topbladv, ROT0, "Sonokong / Expotato", "Top Blade V", 0)
+GAME(2002, maldaiza, crysbios, maldaiza, maldaiza, maldaiza, ROT0, "GamToU", "Maldaliza!", 0)
 
