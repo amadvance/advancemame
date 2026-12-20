@@ -2550,6 +2550,7 @@ const game_driver * const drivers[] =
 	DRIVER( inferno )	/* (c) 1984 */
 	DRIVER( joust2 )	/* (c) 1986 */
 	DRIVER( lottofun )	/* (c) 1987 H.A.R. Management */
+	DRIVER( predtors )	/* (c) 1986 prototype */
 
 	/* Capcom games */
 	/* The following is a COMPLETE list of the Capcom games up to 1997, as shown on */

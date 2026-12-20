@@ -4,6 +4,13 @@
  * Include this with all MAME files. Includes all the core system pieces.
  */
 
+/**
+ * Differences from MAME:
+ *
+ * - MAX_CPU is 10, for the Williams Predators with ten CPUs. Only the first
+ *   eight CPUs have a REGION_CPUx memory region.
+ */
+
 #ifndef __DRIVER_H__
 #define __DRIVER_H__
 
@@ -69,7 +76,13 @@
 #endif
 
 /* maxima */
-#define MAX_CPU 8
+/**
+ * Only REGION_CPU1-8 exist: for the CPUs after the eighth, REGION_CPU1 + cpunum
+ * is REGION_GFX1 or REGION_GFX2, which the core takes as their CPU region.
+ * Their drivers must not have these regions, and map the CPU memory with banks
+ * or handlers.
+ */
+#define MAX_CPU 10
 #define MAX_SOUND 32
 #define MAX_SPEAKER 4
 
