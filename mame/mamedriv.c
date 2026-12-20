@@ -1215,6 +1215,7 @@ const game_driver * const drivers[] =
 	DRIVER( legendsb )      /* bootleg */
 	DRIVER( rushbets )      /* bootleg */
 	DRIVER( tmntmwb )       /* bootleg */
+	DRIVER( issdxb )        /* bootleg */
 	DRIVER( venom )         /* bootleg */
 	DRIVER( piratdwb )
 	DRIVER( wldgunsb )      /* bootleg */

@@ -11,6 +11,7 @@
  *     - Final Fight 3
  *     - Sonic Blast Man 2
  *     - Iron (bootleg of Iron Commando)
+ *     - International Superstar Soccer Deluxe
  *     - Ghost Chaser Densei
  *     - Gundam Wing Endless Duel
  *     - Legend
@@ -774,6 +775,162 @@ INPUT_PORTS_START(iron)
 	PORT_DIPUNKNOWN_DIPLOC(0x20, 0x20, "SW2:6")
 	PORT_DIPUNKNOWN_DIPLOC(0x40, 0x40, "SW2:7")
 	PORT_DIPUNKNOWN_DIPLOC(0x80, 0x80, "SW2:8")
+
+	PORT_START /* IN 14 : coins */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
+
+INPUT_PORTS_END
+
+static INPUT_PORTS_START(issdxb)
+	PORT_START /* IN 0 : Joypad 1 - L */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("P1 Button A") PORT_PLAYER(1)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("P1 Button X") PORT_PLAYER(1)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("P1 Button L") PORT_PLAYER(1)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("P1 Button R") PORT_PLAYER(1)
+	PORT_START /* IN 1 : Joypad 1 - H */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P1 Button B") PORT_PLAYER(1)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P1 Button Y") PORT_PLAYER(1)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_SERVICE1) PORT_NAME("P1 Select")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_START1) PORT_NAME("P1 Start")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(1)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
+
+	PORT_START /* IN 2 : Joypad 2 - L */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("P2 Button A") PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("P2 Button X") PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("P2 Button L") PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("P2 Button R") PORT_PLAYER(2)
+	PORT_START /* IN 3 : Joypad 2 - H */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P2 Button B") PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P2 Button Y") PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_SERVICE2) PORT_NAME("P2 Select")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_START2) PORT_NAME("P2 Start")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(2)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(2)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(2)
+
+	PORT_START /* IN 4 : Joypad 3 - L */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("P3 Button A") PORT_PLAYER(3)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("P3 Button X") PORT_PLAYER(3)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("P3 Button L") PORT_PLAYER(3)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("P3 Button R") PORT_PLAYER(3)
+	PORT_START /* IN 5 : Joypad 3 - H */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P3 Button B") PORT_PLAYER(3)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P3 Button Y") PORT_PLAYER(3)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_SERVICE3) PORT_NAME("P3 Select")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_START3) PORT_NAME("P3 Start")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(3)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(3)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(3)
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(3)
+
+	PORT_START /* IN 6 : Joypad 4 - L */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("P4 Button A") PORT_PLAYER(4)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("P4 Button X") PORT_PLAYER(4)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("P4 Button L") PORT_PLAYER(4)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("P4 Button R") PORT_PLAYER(4)
+	PORT_START /* IN 7 : Joypad 4 - H */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P4 Button B") PORT_PLAYER(4)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P4 Button Y") PORT_PLAYER(4)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_SERVICE4) PORT_NAME("P4 Select")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_START4) PORT_NAME("P4 Start")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(4)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(4)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(4)
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(4)
+
+	PORT_START /* IN 8 : Internal switches */
+	PORT_DIPNAME(0x1, 0x1, "Enforce 32 sprites/line")
+	PORT_DIPSETTING(0x0, DEF_STR(No))
+	PORT_DIPSETTING(0x1, DEF_STR(Yes))
+
+#ifdef MAME_DEBUG
+	PORT_START /* IN 9 : debug switches */
+	PORT_DIPNAME(0x3, 0x0, "Browse tiles")
+	PORT_DIPSETTING(0x0, DEF_STR(Off))
+	PORT_DIPSETTING(0x1, "2bpl")
+	PORT_DIPSETTING(0x2, "4bpl")
+	PORT_DIPSETTING(0x3, "8bpl")
+	PORT_DIPNAME(0xc, 0x0, "Browse maps")
+	PORT_DIPSETTING(0x0, DEF_STR(Off))
+	PORT_DIPSETTING(0x4, "2bpl")
+	PORT_DIPSETTING(0x8, "4bpl")
+	PORT_DIPSETTING(0xc, "8bpl")
+
+	PORT_START /* IN 10 : debug switches */
+	PORT_BIT(0x1, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("Toggle BG 1") PORT_PLAYER(2)
+	PORT_BIT(0x2, IP_ACTIVE_HIGH, IPT_BUTTON8) PORT_NAME("Toggle BG 2") PORT_PLAYER(2)
+	PORT_BIT(0x4, IP_ACTIVE_HIGH, IPT_BUTTON9) PORT_NAME("Toggle BG 3") PORT_PLAYER(2)
+	PORT_BIT(0x8, IP_ACTIVE_HIGH, IPT_BUTTON10) PORT_NAME("Toggle BG 4") PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("Toggle Objects") PORT_PLAYER(3)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON8) PORT_NAME("Toggle Main/Sub") PORT_PLAYER(3)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON9) PORT_NAME("Toggle Back col") PORT_PLAYER(3)
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON10) PORT_NAME("Toggle Windows") PORT_PLAYER(3)
+
+	PORT_START /* IN 11 : debug input */
+	PORT_BIT(0x1, IP_ACTIVE_HIGH, IPT_BUTTON9) PORT_NAME("Pal prev")
+	PORT_BIT(0x2, IP_ACTIVE_HIGH, IPT_BUTTON10) PORT_NAME("Pal next")
+	PORT_BIT(0x4, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("Toggle Transparency") PORT_PLAYER(4)
+#else
+	PORT_START /* IN 9 : debug switches */
+	PORT_START /* IN 10 : debug switches */
+	PORT_START /* IN 11 : debug input */
+#endif
+
+	PORT_START /* IN 12 : dip-switches */
+	PORT_DIPNAME(0x07, 0x07, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x01, DEF_STR(4C_1C))
+	PORT_DIPSETTING(0x02, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x03, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x07, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C)) /* duplicate setting */
+	PORT_DIPSETTING(0x06, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x05, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x04, DEF_STR(1C_4C))
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unused))
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unused))
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unused))
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unused))
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+
+	PORT_START /* IN 13 : dip-switches */
+	PORT_DIPNAME(0x07, 0x05, DEF_STR(Difficulty))
+	PORT_DIPSETTING(0x07, DEF_STR(Very_Easy))
+	PORT_DIPSETTING(0x06, DEF_STR(Easy))
+	PORT_DIPSETTING(0x05, DEF_STR(Normal))
+	PORT_DIPSETTING(0x04, DEF_STR(Hard))
+	PORT_DIPSETTING(0x03, DEF_STR(Hardest))
+	PORT_DIPSETTING(0x02, DEF_STR(Hardest)) /* duplicate settings */
+	PORT_DIPSETTING(0x01, DEF_STR(Hardest))
+	PORT_DIPSETTING(0x00, DEF_STR(Hardest))
+	PORT_DIPNAME(0x18, 0x10, "Time")
+	PORT_DIPSETTING(0x18, "3 Minutes")
+	PORT_DIPSETTING(0x10, "5 Minutes")
+	PORT_DIPSETTING(0x08, "7 Minutes")
+	PORT_DIPSETTING(0x00, "7 Minutes") /* duplicate setting */
+	PORT_DIPNAME(0x20, 0x20, "Sound")
+	PORT_DIPSETTING(0x20, "Stereo")
+	PORT_DIPSETTING(0x00, "Mono")
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unused))
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 
 	PORT_START /* IN 14 : coins */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
@@ -1895,6 +2052,113 @@ static DRIVER_INIT(tmntmwb)
 	init_snes();
 }
 
+/**
+ * International Superstar Soccer Deluxe
+ */
+static UINT8 issdxb_shared_ram[0x14];
+static UINT8 issdxb_cnt;
+
+static READ8_HANDLER(issdxb_sharedram_r)
+{
+	return issdxb_shared_ram[offset];
+}
+
+static WRITE8_HANDLER(issdxb_sharedram_w)
+{
+	issdxb_shared_ram[offset] = data;
+}
+
+/* protection checks */
+static READ8_HANDLER(issdxb_5b0956_r)
+{
+	return 0xd3;
+}
+
+static READ8_HANDLER(issdxb_5b134a_r)
+{
+	return 0x69;
+}
+
+static READ8_HANDLER(issdxb_5b2c8f_r)
+{
+	return 0xb6;
+}
+
+static READ8_HANDLER(issdxb_cnt_r)
+{
+	/* protection check */
+	return ++issdxb_cnt;
+}
+
+static DRIVER_INIT(issdxb)
+{
+	static const UINT8 address_tab_high[32] = {
+		0x0b, 0x1d, 0x05, 0x15, 0x09, 0x19, 0x04, 0x13, 0x02, 0x1f, 0x07, 0x17, 0x0d, 0x11, 0x0a, 0x1a,
+		0x14, 0x0e, 0x18, 0x06, 0x1e, 0x01, 0x10, 0x0c, 0x1b, 0x0f, 0x16, 0x00, 0x12, 0x08, 0x1c, 0x03
+	};
+
+	static const UINT8 address_tab_low[64] = {
+		0x14, 0x1d, 0x11, 0x3c, 0x0a, 0x29, 0x2d, 0x2e, 0x30, 0x32, 0x16, 0x36, 0x05, 0x25, 0x26, 0x37,
+		0x20, 0x21, 0x27, 0x28, 0x33, 0x34, 0x23, 0x12, 0x1e, 0x1f, 0x3b, 0x24, 0x2c, 0x35, 0x38, 0x39,
+		0x3d, 0x0c, 0x2a, 0x0d, 0x22, 0x18, 0x19, 0x1a, 0x03, 0x08, 0x04, 0x3a, 0x0b, 0x0f, 0x15, 0x17,
+		0x1b, 0x13, 0x00, 0x1c, 0x2b, 0x01, 0x06, 0x2f, 0x07, 0x09, 0x02, 0x31, 0x10, 0x0e, 0x3f, 0x3e
+	};
+
+	static const UINT8 data_high[16] = {
+		0x21, 0x40, 0x49, 0x01, 0x09, 0x69, 0x61, 0x41, 0x68, 0x00, 0x20, 0x28, 0x48, 0x29, 0x60, 0x08
+	};
+
+	static const UINT8 data_low[16] = {
+		0x84, 0x10, 0x92, 0x80, 0x82, 0x96, 0x94, 0x90, 0x16, 0x00, 0x04, 0x06, 0x12, 0x86, 0x14, 0x02
+	};
+
+	UINT8* src = memory_region(REGION_USER7);
+	UINT8* dst = memory_region(REGION_USER3);
+	int i;
+
+	for (i = 0; i < 0x200000; ++i) {
+		int j = (address_tab_high[(i >> 15) & 0x1f] << 15) + (i & 0x107fc0) + address_tab_low[i & 0x3f];
+		UINT8 x = data_high[src[j] >> 4] | data_low[src[j] & 0xf];
+
+		if (i >= 0x00000 && i < 0x10000)
+			x = BITSWAP8(x, 4, 5, 1, 6, 0, 3, 7, 2) ^ 0xff;
+
+		if (i >= 0x10000 && i < 0x20000)
+			x = BITSWAP8(x, 0, 2, 3, 7, 4, 5, 6, 1) ^ 0xff;
+
+		if (i >= 0x20000 && i < 0x30000)
+			x = BITSWAP8(x, 5, 7, 6, 4, 1, 0, 2, 3);
+
+		if (i >= 0x30000 && i < 0x40000)
+			x = BITSWAP8(x, 6, 3, 0, 1, 2, 4, 5, 7) ^ 0xff;
+
+		dst[i] = x;
+	}
+
+	/* boot vector */
+	dst[0x7ffc] = 0x00;
+	dst[0x7ffd] = 0x80;
+
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x781000, 0x781013, 0, 0, issdxb_sharedram_r);
+	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x781000, 0x781013, 0, 0, issdxb_sharedram_w);
+
+	/* extra inputs */
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770071, 0x770071, 0, 0, iron_770071_r);
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770073, 0x770073, 0, 0, iron_770073_r);
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, iron_770079_r);
+
+	/* protection */
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5b0956, 0x5b0956, 0, 0, issdxb_5b0956_r);
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5b134a, 0x5b134a, 0, 0, issdxb_5b134a_r);
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5b2c8f, 0x5b2c8f, 0, 0, issdxb_5b2c8f_r);
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x6a6d1d, 0x6a6d1d, 0, 0, issdxb_cnt_r);
+
+	state_save_register_global_array(issdxb_shared_ram);
+	state_save_register_global(issdxb_cnt);
+
+	init_snes();
+}
+
 ROM_START(kinstb)
 	ROM_REGION(0x400000, REGION_USER3, ROMREGION_DISPOSE)
 	ROM_LOAD("1.u14", 0x000000, 0x100000, CRC(70889919) SHA1(1451714cbdacb7f6ced2bc7afa478ad7264cf3b7))
@@ -2177,6 +2441,21 @@ ROM_START(piratdwb)
 	ROM_REGION(0x800, REGION_USER6, ROMREGION_ERASEFF)
 ROM_END
 
+ROM_START(issdxb)
+	ROM_REGION(0x300000, REGION_USER3, ROMREGION_ERASEFF)
+
+	ROM_REGION(0x100, REGION_USER5, 0)
+	BIOS_LOAD("s_smp", "spc700.rom", 0, 0x40, CRC(44bb3a40) SHA1(97e352553e94242ae823547cd853eecda55c20f0))
+
+	ROM_REGION(0x800, REGION_USER6, ROMREGION_ERASEFF)
+
+	ROM_REGION(0x300000, REGION_USER7, ROMREGION_DISPOSE)
+	ROM_LOAD("gjz004rom.u31", 0x000000, 0x080000, CRC(a529f021) SHA1(4b52f7c7aa62e3a2ddc52401682677eb4fcb4b74))
+	ROM_LOAD("gjz003rom.u32", 0x080000, 0x080000, CRC(4e7eb15e) SHA1(b197dd9702afe564ab7f42d421d4a22acb0a2708))
+	ROM_LOAD("gjz002rom.u33", 0x100000, 0x080000, CRC(60b874b9) SHA1(fb0ffc23d61e6a135988fcb96ecc596d47d3c3e3))
+	ROM_LOAD("gjz001rom.u34", 0x180000, 0x080000, CRC(b5aa3e3a) SHA1(3193e68611709f7fd24c4b52f4f198c6701d819d))
+ROM_END
+
 GAMEO(199 ? , kinstb, kinst, 0, kinstb, kinstb, kinstb, ROT0, "bootleg", "Killer Instinct (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* SNES-based bootleg of Rare's original arcade fighting game */
 GAME(1996, ffight2b, 0, ffight2b, ffight2b, ffight2b, ROT0, "bootleg", "Final Fight 2 (SNES bootleg)", GAME_IMPERFECT_SOUND)
 GAME(199 ? , ffight3b, 0, ffight3b, iron, ffight3b, ROT0, "bootleg", "Final Fight 3 (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
@@ -2193,4 +2472,5 @@ GAME(1997, rushbets, 0, ffight2b, sblast2b, rushbets, ROT0, "bootleg", "Rushing 
 GAME(1997, venom, 0, kinstb, iron, venom, ROT0, "bootleg", "Venom & Spider-Man - Separation Anxiety (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAME(1996, wldgunsb, 0, kinstb, iron, wldgunsb, ROT0, "bootleg", "Wild Guns (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* based off Japanese version */
 GAME(1996, piratdwb, 0, piratdwb, piratdwb, piratdwb, ROT0, "bootleg (Conny)", "The Pirates of Dark Water (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAME(1997, issdxb, 0, kinstb, issdxb, issdxb, ROT0, "bootleg", "International Superstar Soccer Deluxe (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 
