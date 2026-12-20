@@ -4,6 +4,22 @@
  * IBM/Motorola PowerPC 4xx/6xx Emulator
  */
 
+/**
+ * Differences from MAME:
+ *
+ * - Without the MMU (MAME builds) the 603 fetches the instructions through
+ *   the opcode base also with the instruction translation enabled, since
+ *   the translation is the identity.
+ * - The 602 and the 603 run the code of the CPUs with a direct memory map
+ *   with the recompiler of ppc602jit.c, for speed. The driver can leave the
+ *   instructions at chosen PCs to the interpreter, for the handlers that
+ *   check the PC of the access.
+ * - The timebase of the 603 follows the total cycles of the CPU, which
+ *   exclude the rest of a timeslice aborted by an idle skip and include the
+ *   cycles eaten while the CPU sleeps, so that the idle skips of the drivers
+ *   do not change its rate.
+ */
+
 #include <setjmp.h>
 #include <stddef.h>
 #include "driver.h"
@@ -232,6 +248,7 @@ typedef struct {
 	int external_int;
 
 	UINT64 tb; /* 56-bit timebase register */
+	UINT64 tb_cycles; /* total cycles of the 603 at the last timebase write */
 
 	int (*irq_callback)(int irqline);
 
@@ -399,11 +416,18 @@ INLINE UINT64 ppc_read_timebase(void)
 {
 	int cycles = ppc_tb_base_icount - ppc_icount;
 
-	if (IS_PPC602())
-		return ppc.tb + (cycles + ppc.tb_frac602) / (bus_freq_multiplier * 2);
 	if (IS_PPC603()) {
-		/* timebase is incremented once every four core clock cycles, so adjust the cycles accordingly */
-		return ppc.tb + (cycles / 4);
+		/*
+		 * The total cycles exclude the rest of a timeslice aborted by an idle
+		 * skip and include the cycles eaten while the CPU sleeps. Counting
+		 * the executed cycles instead runs the timebase too fast at every
+		 * idle skip, and the sound mixer of dkmb computes the number of
+		 * samples to generate from the timebase.
+		 */
+		return ppc.tb + (activecpu_gettotalcycles64() - ppc.tb_cycles) / (bus_freq_multiplier * 2);
+	} else if (IS_PPC602()) {
+		/* timebase is incremented once every four bus clock cycles */
+		return ppc.tb + (cycles + ppc.tb_frac602) / (bus_freq_multiplier * 2);
 	} else {
 		/* timebase is incremented once every core cycle on PPC403 */
 		return ppc.tb + cycles;
@@ -412,7 +436,10 @@ INLINE UINT64 ppc_read_timebase(void)
 
 INLINE void ppc_write_timebase_l(UINT32 tbl)
 {
-	if (IS_PPC602()) {
+	if (IS_PPC603()) {
+		ppc.tb = ppc_read_timebase();
+		ppc.tb_cycles = activecpu_gettotalcycles64();
+	} else if (IS_PPC602()) {
 		ppc.tb = ppc_read_timebase();
 		ppc.tb_frac602 = 0;
 	}
@@ -425,7 +452,10 @@ INLINE void ppc_write_timebase_l(UINT32 tbl)
 
 INLINE void ppc_write_timebase_h(UINT32 tbh)
 {
-	if (IS_PPC602()) {
+	if (IS_PPC603()) {
+		ppc.tb = ppc_read_timebase();
+		ppc.tb_cycles = activecpu_gettotalcycles64();
+	} else if (IS_PPC602()) {
 		ppc.tb = ppc_read_timebase();
 		ppc.tb_frac602 = 0;
 	}
@@ -952,6 +982,11 @@ static void ppc603_init(int index, int clock, const void* _config, int (*irqcall
 	float multiplier;
 	int i;
 
+#if PPC603_JIT_SUPPORTED
+	ppc602_direct_maps[index].count = 0;
+	ppc602_direct_maps[index].interpreted_count = 0;
+	state_save_register_func_postload_int(ppc602_jit_clear, index);
+#endif
 	ppc_init();
 
 	optable[48] = ppc_lfs;
@@ -1078,7 +1113,9 @@ static void ppc603_init(int index, int clock, const void* _config, int (*irqcall
 
 static void ppc603_exit(void)
 {
-
+#if PPC603_JIT_SUPPORTED
+	ppc602_jit_exit(cpu_getactivecpu());
+#endif
 }
 #endif
 
@@ -1091,6 +1128,7 @@ static void ppc602_init(int index, int clock, const void* _config, int (*irqcall
 	int i;
 
 	ppc602_direct_maps[index].count = 0;
+	ppc602_direct_maps[index].interpreted_count = 0;
 #if PPC602_JIT_SUPPORTED
 	state_save_register_func_postload_int(ppc602_jit_clear, index);
 #endif

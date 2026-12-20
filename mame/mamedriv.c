@@ -843,6 +843,9 @@ const game_driver * const drivers[] =
 	DRIVER( machbrkr )	/* (c) 1995 (Japan) */
 	DRIVER( machbrkrj )	/* (c) 1995 (Japan) */
 
+	/* Namco / Cosmodog */
+	DRIVER( dkmb )		/* (c) 2003 Namco / Nintendo / Cosmodog */
+
 	/* Namco ND-1 games */
 	DRIVER( ncv1 )		/* (c) 1995 */
 	DRIVER( ncv1j )		/* (c) 1995 (Japan) */

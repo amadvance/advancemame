@@ -15,7 +15,11 @@
 
 /*
  * Differences from MAME:
- * The legacy flash interface supports AMD 29F032 in Smashing Drive.
+ * The legacy flash interface supports AMD 29F032 in Smashing Drive, and AMD
+ * 29LV160DT in byte mode, with its commands at 0xaaa and 0x555, in dkmb.
+ * A byte-wide flash can be stored as the 64-bit words of a big-endian bus,
+ * so the CPU can also run code from its array; its NVRAM file keeps the
+ * byte order of the chip.
  */
 
 #include "driver.h"
@@ -52,9 +56,31 @@ struct flash_chip {
 	UINT32 buffer_start;
 	UINT8 buffer_count, buffer_used;
 	UINT8 status;
+	UINT32 byte_xor; /* address XOR of the array bytes, for the 64-bit big-endian layout */
 };
 
 static struct flash_chip chips[FLASH_CHIPS_MAX];
+
+/**
+ * The address of the first cycle of a command: 0x555, or 0xaaa in the byte
+ * mode of the 16-bit AMD chips.
+ */
+INLINE int intelflash_amd_command(const struct flash_chip* c, UINT32 address)
+{
+	if (c->type == FLASH_AMD_29LV160DT)
+		return (address & 0xfff) == 0xaaa;
+	return (address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555;
+}
+
+/**
+ * The address of the second unlock cycle: 0x2aa, or 0x555 in byte mode.
+ */
+INLINE int intelflash_amd_unlock(const struct flash_chip* c, UINT32 address)
+{
+	if (c->type == FLASH_AMD_29LV160DT)
+		return (address & 0xfff) == 0x555;
+	return (address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xffff)) == 0x2aa;
+}
 
 void* intelflash_getmemptr(int chip)
 {
@@ -133,6 +159,12 @@ void intelflash_init(int chip, int type, void* data)
 		c->maker_id = 0xc2;
 		c->device_id = 0x51;
 		break;
+	case FLASH_AMD_29LV160DT :
+		c->bits = 8;
+		c->size = 0x200000;
+		c->maker_id = 0x01;
+		c->device_id = 0xc4;
+		break;
 	}
 	if (data == NULL) {
 		data = auto_malloc(c->size);
@@ -142,6 +174,7 @@ void intelflash_init(int chip, int type, void* data)
 	intelflash_reset(chip);
 	c->flash_master_lock = 0;
 	c->flash_memory = data;
+	c->byte_xor = 0;
 
 	state_save_register_item("intelfsh", chip, c->flash_mode);
 	state_save_register_item("intelfsh", chip, c->flash_master_lock);
@@ -174,7 +207,7 @@ UINT32 intelflash_read(int chip, UINT32 address)
 		case 8 :
 		{
 			UINT8* flash_memory = c->flash_memory;
-			data = flash_memory[ address ];
+			data = flash_memory[ address ^ c->byte_xor ];
 		}
 		break;
 		case 16 :
@@ -193,6 +226,14 @@ UINT32 intelflash_read(int chip, UINT32 address)
 		data = c->status;
 		break;
 	case FM_READAMDID3 :
+		/* in byte mode A-1 is the low address bit, the device code is at 2 */
+		if (c->type == FLASH_AMD_29LV160DT) {
+			switch (address & 0xff) {
+			case 0 : data = c->maker_id; break;
+			case 2 : data = c->device_id; break;
+			}
+			break;
+		}
 		/* DDR and baseball require Intel 29F016, fishing requires 280F16 */
 		switch (address) {
 		case 0 : data = c->maker_id; break;
@@ -250,6 +291,52 @@ UINT64 intelflash_read8_64le(int chip, UINT32 address, UINT64 mem_mask)
 	return result;
 }
 
+/**
+ * Initialize a byte-wide flash whose array is stored as the 64-bit words of
+ * a big-endian bus, as in a ROMREGION_64BIT | ROMREGION_BE region.
+ */
+void intelflash_init_64be(int chip, int type, void* data)
+{
+	intelflash_init(chip, type, data);
+	chips[chip].byte_xor = BYTE8_XOR_BE(0);
+}
+
+/**
+ * Read an eight-byte word of a big-endian bus from a flash initialized by
+ * intelflash_init_64be.
+ */
+UINT64 intelflash_read8_64be(int chip, UINT32 address, UINT64 mem_mask)
+{
+	const struct flash_chip* c = &chips[chip];
+	UINT64 result = 0;
+	unsigned lane;
+
+	/* in array mode the bus word is a host word of the array */
+	if (c->flash_mode == FM_NORMAL)
+		return *(const UINT64*)((const UINT8*)c->flash_memory + address);
+
+	for (lane = 0; lane < 8; ++lane) {
+		unsigned shift = 56 - lane * 8;
+		if (!(mem_mask & (U64(0xff) << shift)))
+			result |= (UINT64)intelflash_read(chip, address + lane) << shift;
+	}
+	return result;
+}
+
+/**
+ * Write the selected bytes of an eight-byte word of a big-endian bus.
+ */
+void intelflash_write8_64be(int chip, UINT32 address, UINT64 data, UINT64 mem_mask)
+{
+	unsigned lane;
+
+	for (lane = 0; lane < 8; ++lane) {
+		unsigned shift = 56 - lane * 8;
+		if (!(mem_mask & (U64(0xff) << shift)))
+			intelflash_write(chip, address + lane, (data >> shift) & 0xff);
+	}
+}
+
 void intelflash_write(int chip, UINT32 address, UINT32 data)
 {
 	struct flash_chip* c;
@@ -296,7 +383,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 			c->flash_mode = FM_READSTATUS;
 			break;
 		case 0xaa : /* AMD ID select part 1 */
-			if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555) {
+			if (intelflash_amd_command(c, address)) {
 				c->flash_mode = FM_READAMDID1;
 			}
 			break;
@@ -306,37 +393,37 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		}
 		break;
 	case FM_READAMDID1 :
-		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xffff)) == 0x2aa && (data & 0xff) == 0x55) {
+		if (intelflash_amd_unlock(c, address) && (data & 0xff) == 0x55) {
 			c->flash_mode = FM_READAMDID2;
 		} else {
 			c->flash_mode = FM_NORMAL;
 		}
 		break;
 	case FM_READAMDID2 :
-		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0x90) {
+		if (intelflash_amd_command(c, address) && (data & 0xff) == 0x90) {
 			c->flash_mode = FM_READAMDID3;
-		} else if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0x80) {
+		} else if (intelflash_amd_command(c, address) && (data & 0xff) == 0x80) {
 			c->flash_mode = FM_ERASEAMD1;
-		} else if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0xa0) {
+		} else if (intelflash_amd_command(c, address) && (data & 0xff) == 0xa0) {
 			c->flash_mode = FM_BYTEPROGRAM;
-		} else if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0xf0) {
+		} else if (intelflash_amd_command(c, address) && (data & 0xff) == 0xf0) {
 			c->flash_mode = FM_NORMAL;
 		} else {
 			c->flash_mode = FM_NORMAL;
 		}
 		break;
 	case FM_ERASEAMD1 :
-		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0xaa) {
+		if (intelflash_amd_command(c, address) && (data & 0xff) == 0xaa) {
 			c->flash_mode = FM_ERASEAMD2;
 		}
 		break;
 	case FM_ERASEAMD2 :
-		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xffff)) == 0x2aa && (data & 0xff) == 0x55) {
+		if (intelflash_amd_unlock(c, address) && (data & 0xff) == 0x55) {
 			c->flash_mode = FM_ERASEAMD3;
 		}
 		break;
 	case FM_ERASEAMD3 :
-		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0x10) {
+		if (intelflash_amd_command(c, address) && (data & 0xff) == 0x10) {
 			/* chip erase */
 			memset(c->flash_memory, 0xff, c->size);
 			c->flash_mode = FM_NORMAL;
@@ -367,8 +454,8 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		case 8 :
 		{
 			UINT8* flash_memory = c->flash_memory;
-			if (c->type == FLASH_AMD_29F032)
-				flash_memory[address] &= data;
+			if (c->type == FLASH_AMD_29F032 || c->type == FLASH_AMD_29LV160DT)
+				flash_memory[address ^ c->byte_xor] &= data;
 			else
 				flash_memory[address] = data;
 		}
@@ -408,7 +495,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		case 8 :
 		{
 			UINT8* flash_memory = c->flash_memory;
-			flash_memory[ address ] = data;
+			flash_memory[ address ^ c->byte_xor ] = data;
 		}
 		break;
 		case 16 :
@@ -470,7 +557,25 @@ void nvram_handler_intelflash(int chip, mame_file* file, int read_or_write)
 
 	switch (c->bits) {
 	case 8 :
-		if (read_or_write) {
+		if (c->byte_xor) {
+			/* the file keeps the byte order of the chip, independent of the host */
+			UINT8* memory = c->flash_memory;
+			UINT8* buffer;
+			int i;
+
+			if (!read_or_write && !file)
+				break;
+			buffer = malloc_or_die(c->size);
+			if (read_or_write) {
+				for (i = 0; i < c->size; ++i)
+					buffer[i] = memory[i ^ c->byte_xor];
+				mame_fwrite(file, buffer, c->size);
+			} else if (mame_fread(file, buffer, c->size) == c->size) {
+				for (i = 0; i < c->size; ++i)
+					memory[i ^ c->byte_xor] = buffer[i];
+			}
+			free(buffer);
+		} else if (read_or_write) {
 			mame_fwrite(file, c->flash_memory, c->size);
 		} else if (file) {
 			mame_fread(file, c->flash_memory, c->size);

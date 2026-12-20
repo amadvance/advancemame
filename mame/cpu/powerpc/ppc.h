@@ -326,6 +326,8 @@ void ppc403_set_tb_read_hook(PPC403_TB_READ_HOOK hook);
 void ppc602_get_info(UINT32 state, union cpuinfo* info);
 /* Bus and device writers to a writable direct region must call ppc602_ram_written. */
 void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly);
+/* The instruction at the PC always runs in the interpreter, for a handler that checks the PC. */
+void ppc602_add_interpreted_pc(int cpu, UINT32 pc);
 
 #if SLJIT_MAME_SUPPORTED && !defined(MESS) && !defined(MAME_DEBUG)
 #define PPC602_JIT_SUPPORTED 1
@@ -358,6 +360,13 @@ INLINE void ppc602_ram_written(const void* word)
 
 #if (HAS_PPC603)
 void ppc603_get_info(UINT32 state, union cpuinfo* info);
+
+/* The 603 uses the 602 recompiler and its direct memory map. */
+#if (HAS_PPC602) && PPC602_JIT_SUPPORTED
+#define PPC603_JIT_SUPPORTED 1
+#else
+#define PPC603_JIT_SUPPORTED 0
+#endif
 #endif
 
 #ifdef MAME_DEBUG

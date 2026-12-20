@@ -6,7 +6,8 @@
 
 /*
  * Differences from MAME:
- * Expose AMD 29F032 through the legacy flash interface.
+ * Expose AMD 29F032 and AMD 29LV160DT through the legacy flash interface,
+ * with the accessors of a byte-wide flash on a 64-bit big-endian bus.
  */
 
 #ifndef _INTELFLASH_H_
@@ -23,11 +24,15 @@
 #define FLASH_INTEL_28F640J5 (5)
 #define FLASH_MACRONIX_29L001MC (6)
 #define FLASH_AMD_29F032 (7)
+#define FLASH_AMD_29LV160DT (8)
 
 extern void intelflash_reset(int chip);
 extern void intelflash_init(int chip, int type, void* data);
 extern UINT32 intelflash_read(int chip, UINT32 address);
 extern UINT64 intelflash_read8_64le(int chip, UINT32 address, UINT64 mem_mask);
+extern void intelflash_init_64be(int chip, int type, void* data);
+extern UINT64 intelflash_read8_64be(int chip, UINT32 address, UINT64 mem_mask);
+extern void intelflash_write8_64be(int chip, UINT32 address, UINT64 data, UINT64 mem_mask);
 extern void intelflash_write(int chip, UINT32 address, UINT32 value);
 extern void nvram_handler_intelflash(int chip, mame_file* file, int read_or_write);
 extern void* intelflash_getmemptr(int chip);
