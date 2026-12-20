@@ -359,6 +359,7 @@ extern UINT8* snes_vram; /* Video RAM (Should be 16-bit, but it's easier this wa
 extern UINT16* snes_cgram; /* Colour RAM */
 extern UINT16* snes_oam; /* Object Attribute Memory */
 extern UINT8* snes_ram; /* Main memory */
+extern void (*snes_hblank_callback)(int state);
 struct SNES_PPU_STRUCT {
 	struct {
 		UINT8 blend;

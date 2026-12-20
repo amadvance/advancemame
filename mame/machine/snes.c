@@ -26,6 +26,7 @@ UINT8* spc_ram = NULL; /* spc700 ram */
 UINT8* snes_vram = NULL; /* Video RAM (Should be 16-bit, but it's easier this way) */
 UINT16* snes_cgram = NULL; /* Colour RAM */
 UINT16* snes_oam = NULL; /* Object Attribute Memory */
+void (*snes_hblank_callback)(int state) = 0; /* hblank line of the drivers with external hardware */
 static UINT16 cgram_address; /* CGRAM address */
 static UINT8 vram_read_offset; /* VRAM read offset */
 UINT8 spc_port_in[4]; /* Port for sending data to the SPC700 */
@@ -100,6 +101,8 @@ static void snes_scanline_tick(int ref)
 
 	/* not in hblank */
 	snes_ram[HVBJOY] &= ~0x40;
+	if (snes_hblank_callback)
+		snes_hblank_callback(0);
 
 	/* Vertical IRQ timer - only if horizontal isn't also enabled! */
 	if ((snes_ram[NMITIMEN] & 0x20) && !(snes_ram[NMITIMEN] & 0x10)) {
@@ -240,6 +243,8 @@ static void snes_hblank_tick(int ref)
 
 	/* signal hblank */
 	snes_ram[HVBJOY] |= 0x40;
+	if (snes_hblank_callback)
+		snes_hblank_callback(1);
 
 	/* kick off the start of scanline timer */
 	timer_adjust(snes_scanline_timer, cpu_getscanlinetime(snes_ppu.beam.current_vert), 0, TIME_NEVER);
