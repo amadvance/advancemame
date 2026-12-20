@@ -8749,6 +8749,7 @@ const game_driver * const drivers[] =
 	DRIVER( nostj )		/* (c) 1993 Face */
 	DRIVER( nostk )		/* (c) 1993 Face */
 	DRIVER( 4enraya )	/* (c) 1990 IDSA */
+	DRIVER( unkpacgc )	/* (c) 1988 <unknown> */
 	DRIVER( oneshot )	/* no copyright notice */
 	DRIVER( maddonna )	/* (c) 1995 Tuning */
 	DRIVER( maddonnab )	/* (c) 1995 Tuning */
