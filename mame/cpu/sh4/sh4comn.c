@@ -4,6 +4,12 @@
  * SH-4 non-specific components
  */
 
+/*
+ * Differences from MAME:
+ * The legacy core implements store queue address translation only. The
+ * transmit status of an unconnected SCI becomes ready immediately.
+ */
+
 /* Included by sh4.c. */
 
 static const int rtcnt_div[8] = { 0, 4, 16, 64, 256, 1024, 2048, 4096 };
@@ -504,25 +510,15 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 			sh4_jit_invalidate_all();
 		break;
 
-	case MMUCR : /* MMU Control */
-		if (data & MMUCR_AT) {
-			if (!(old & MMUCR_AT))
-				logerror("SH4: MMU enabled with store queue address translation\n");
-			sh4.sh4_mmu_enabled = 1;
+	case MMUCR :
+		sh4.sh4_mmu_enabled = (data & MMUCR_AT) != 0;
 
-			/* should be a different bit! */
-			{
-				int i;
-				for (i = 0; i < 64; i++) {
-					sh4.sh4_tlb_address[i] = 0;
-					sh4.sh4_tlb_data[i] = 0;
-				}
-
-			}
-		} else {
-			sh4.sh4_mmu_enabled = 0;
+		/* Updating the replacement index does not invalidate translations. */
+		if (data & MMUCR_TI) {
+			memset(sh4.sh4_tlb_address, 0, sizeof(sh4.sh4_tlb_address));
+			memset(sh4.sh4_tlb_data, 0, sizeof(sh4.sh4_tlb_data));
+			sh4.m[MMUCR] &= ~MMUCR_TI;
 		}
-
 		break;
 
 	/* Memory refresh */
@@ -667,6 +663,11 @@ static void sh4_internal_w(offs_t offset, UINT32 data, UINT32 mem_mask)
 			io_write_dword_64le(SH4_IOPORT_4, (sh4.m[PDTRB] & sh4.ioport4_direction) | (sh4.m[PCTRB] << 16));
 		break;
 
+	case SCSSR1 :
+		/* Gaelco firmware sends diagnostics to an unconnected SCI. The
+		 * transmit register is immediately available after acknowledging it. */
+		sh4.m[offset] = (old & (data | 6) & 0xfe) | (data & 1) | 0x84;
+		break;
 	case SCSMR2 :
 	case SCBRR2 :
 	case SCSCR2 :

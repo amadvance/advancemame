@@ -57,6 +57,12 @@
  *   as much: -3% on x86-64, +0.5% to +1% on the Raspberry Pi 4 (ARM32).
  */
 
+/*
+ * Differences from MAME:
+ * AdvanceMAME supplies the SLJIT recompiler, with a separate cache for
+ * each SH-4 CPU to keep different RAM and store-queue mappings independent.
+ */
+
 #if SLJIT_MAME_SUPPORTED
 
 #define JIT_MAX_BLOCK 128
@@ -96,20 +102,41 @@ struct jit_block {
 
 typedef void (SLJIT_FUNC* jit_func)(void);
 
-static struct jit_cache jit_blocks;
-static struct jit_block* jit_recent[JIT_RECENT_SIZE];
-/*
- * The targets not compiled yet of the last compiled block, to recompile it
- * once the next compile is one of them.
+/**
+ * A translated block embeds the RAM and store-queue offsets of one CPU.
+ * Keep the caches separate because both processors on Gaelco boards execute
+ * at the same addresses in different RAM.
  */
-static struct jit_block* jit_pending;
-static UINT32 jit_pending_pc;
-static UINT32 jit_wanted[JIT_MAX_BLOCK + 2], jit_pending_wanted[JIT_MAX_BLOCK + 2];
-static unsigned jit_wanted_count, jit_pending_count;
-static UINT32 jit_ram_start, jit_ram_end, jit_ram_mirror;
-static int jit_retry_attempted;
-static int jit_flush_pending; /* flush once the running block has returned */
-static UINT8* jit_sq_ram; /* the 64 bytes of the store queues, mirrored up to 0xe3ffffff */
+struct sh4_jit_context {
+	struct jit_cache blocks;
+	struct jit_block* recent[JIT_RECENT_SIZE];
+	struct jit_block* pending;
+	UINT32 pending_pc;
+	UINT32 wanted[JIT_MAX_BLOCK + 2], pending_wanted[JIT_MAX_BLOCK + 2];
+	unsigned wanted_count, pending_count;
+	UINT32 ram_start, ram_end, ram_mirror;
+	int retry_attempted;
+	int flush_pending;
+	UINT8* sq_ram;
+};
+
+static struct sh4_jit_context jit_contexts[MAX_CPU];
+static struct sh4_jit_context* jit_context;
+
+#define jit_blocks (jit_context->blocks)
+#define jit_recent (jit_context->recent)
+#define jit_pending (jit_context->pending)
+#define jit_pending_pc (jit_context->pending_pc)
+#define jit_wanted (jit_context->wanted)
+#define jit_pending_wanted (jit_context->pending_wanted)
+#define jit_wanted_count (jit_context->wanted_count)
+#define jit_pending_count (jit_context->pending_count)
+#define jit_ram_start (jit_context->ram_start)
+#define jit_ram_end (jit_context->ram_end)
+#define jit_ram_mirror (jit_context->ram_mirror)
+#define jit_retry_attempted (jit_context->retry_attempted)
+#define jit_flush_pending (jit_context->flush_pending)
+#define jit_sq_ram (jit_context->sq_ram)
 
 #define JMEM(field) SLJIT_MEM1(SLJIT_S0), (sljit_sw)offsetof(struct sh4_state, field)
 #define JREG_OFFSET(n) ((sljit_sw)(offsetof(struct sh4_state, r) + (n) * sizeof(UINT32)))
@@ -129,8 +156,9 @@ static UINT8* jit_sq_ram; /* the 64 bytes of the store queues, mirrored up to 0x
 
 static void jit_build_chain(void);
 
-static void sh4_jit_init(void)
+static void sh4_jit_init(int cpunum)
 {
+	jit_context = &jit_contexts[cpunum];
 	if (options.jit && !jit_blocks.table) {
 		jit_cache_init(&jit_blocks);
 		jit_build_chain();
@@ -139,6 +167,7 @@ static void sh4_jit_init(void)
 
 static void sh4_jit_prepare(void)
 {
+	jit_context = &jit_contexts[sh4.cpunum];
 	jit_retry_attempted = 0;
 	if (!jit_sq_ram)
 		jit_sq_ram = memory_get_write_ptr(cpu_getactivecpu(), ADDRESS_SPACE_PROGRAM, 0xe0000000);
@@ -153,10 +182,11 @@ static void sh4_jit_prepare(void)
 
 static void sh4_jit_exit(void)
 {
+	jit_context = &jit_contexts[sh4.cpunum];
 	memset(jit_recent, 0, sizeof(jit_recent));
 	jit_cache_clear(&jit_blocks);
 	jit_cache_exit(&jit_blocks);
-	jit_sq_ram = 0;
+	memset(jit_context, 0, sizeof(*jit_context));
 }
 
 /**
@@ -1433,12 +1463,12 @@ static inline int sh4_jit_run(void)
  */
 static void sh4_jit_invalidate_all(void)
 {
-	jit_flush_pending = 1;
+	jit_contexts[sh4.cpunum].flush_pending = 1;
 }
 
 #else
 
-static void sh4_jit_init(void) { }
+static void sh4_jit_init(int cpunum) { }
 static void sh4_jit_prepare(void) { }
 static void sh4_jit_exit(void) { }
 static inline int sh4_jit_run(void) { return 0; }
