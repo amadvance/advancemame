@@ -130,7 +130,7 @@ CPUS += ASAP
 CPUS += UPD7810
 CPUS += UPD7807
 CPUS += ARM
-CPUS += ARM7 ARM920T
+CPUS += ARM7 ARM920T ARM60BE
 CPUS += IGS036 XA XAVIX2000
 CPUS += JAGUAR
 CPUS += R3000
@@ -1573,6 +1573,7 @@ $(OBJ)/zaccaria.a: \
 #-------------------------------------------------
 
 $(OBJ)/misc.a: \
+	$(OBJ)/drivers/3do.o $(OBJ)/machine/3do_madam.o $(OBJ)/machine/3do_clio.o $(OBJ)/machine/3do_cdrom.o $(OBJ)/machine/3do_dspp.o $(OBJ)/vidhrdw/3do_amy.o \
 	$(OBJ)/drivers/goldnpkr.o \
 	$(OBJ)/drivers/1945kiii.o \
 	$(OBJ)/drivers/3x3puzzl.o \
