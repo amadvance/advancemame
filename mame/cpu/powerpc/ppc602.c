@@ -10,6 +10,8 @@ struct ppc602_direct_region {
 static struct ppc602_direct_map {
 	struct ppc602_direct_region regions[3];
 	unsigned count;
+	UINT32 interpreted_pc[4];
+	unsigned interpreted_count;
 } ppc602_direct_maps[MAX_CPU];
 
 void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly)
@@ -24,6 +26,24 @@ void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* ba
 	region->size = size;
 	region->base = base;
 	region->readonly = readonly;
+}
+
+void ppc602_add_interpreted_pc(int cpu, UINT32 pc)
+{
+	struct ppc602_direct_map* map = &ppc602_direct_maps[cpu];
+
+	assert_always(map->interpreted_count < ARRAY_LENGTH(map->interpreted_pc), "PPC602 interpreted PC list is full");
+	map->interpreted_pc[map->interpreted_count++] = pc;
+}
+
+INLINE int ppc602_interpreted_pc(const struct ppc602_direct_map* map, UINT32 pc)
+{
+	unsigned i;
+
+	for (i = 0; i < map->interpreted_count; ++i)
+		if (map->interpreted_pc[i] == pc)
+			return 1;
+	return 0;
 }
 
 INLINE const struct ppc602_direct_map* ppc602_direct_map_for_cpu(int cpu)

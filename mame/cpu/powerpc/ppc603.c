@@ -207,6 +207,9 @@ INLINE void ppc603_check_interrupts(void)
 
 static void ppc603_reset(void)
 {
+#if PPC603_JIT_SUPPORTED
+	ppc602_jit_clear(cpu_getactivecpu());
+#endif
 	ppc.pc = ppc.npc = 0xfff00100;
 
 	ppc_set_msr(0x40);
@@ -219,6 +222,12 @@ static void ppc603_reset(void)
 
 static int ppc603_execute(int cycles)
 {
+#if PPC603_JIT_SUPPORTED
+	int cpu = cpu_getactivecpu();
+	const struct ppc602_direct_map* map = ppc602_direct_map_for_cpu(cpu);
+	struct jit_cache* cache = map && options.jit ? ppc602_jit_cache_for_cpu(cpu) : NULL;
+	int try_jit;
+#endif
 	int exception_type;
 	UINT32 opcode;
 	ppc_icount = cycles;
@@ -240,38 +249,60 @@ static int ppc603_execute(int cycles)
 		ppc603_exception(exception_type);
 	}
 
+#if PPC603_JIT_SUPPORTED
+	try_jit = cache != NULL;
+#endif
 	while (ppc_icount > 0) {
-		ppc.pc = ppc.npc;
-		CALL_MAME_DEBUG;
+		/* native blocks leave at the same instruction boundary as the interpreter */
+#if PPC603_JIT_SUPPORTED
+		enum ppc602_jit_result native = try_jit ? ppc602_jit_run(cache, map) : PPC602_JIT_FALLBACK;
+		if (native == PPC602_JIT_FALLBACK)
+#endif
+		{
+			ppc.pc = ppc.npc;
+			CALL_MAME_DEBUG;
 
-		if (MSR & MSR_IR)
-			opcode = ppc_readop_translated(ppc.pc);
-		else
+#ifdef MESS
+			if (MSR & MSR_IR)
+				opcode = ppc_readop_translated(ppc.pc);
+			else
+				opcode = ROPCODE64(ppc.pc);
+#else
+			/* without the MMU the translation is the identity, and ROPCODE64 follows the opcode region */
 			opcode = ROPCODE64(ppc.pc);
+#endif
+#if PPC603_JIT_SUPPORTED && JIT_CACHE_STATS
+			if (cache)
+				ppc602_jit_record_interpreted(cpu, opcode);
+#endif
 
-		ppc.npc = ppc.pc + 4;
-		switch (opcode >> 26) {
-		case 19 :        optable19[(opcode >> 1) & 0x3ff](opcode); break;
-		case 31 :        optable31[(opcode >> 1) & 0x3ff](opcode); break;
-		case 59 :        optable59[(opcode >> 1) & 0x3ff](opcode); break;
-		case 63 :        optable63[(opcode >> 1) & 0x3ff](opcode); break;
-		default :        optable[opcode >> 26](opcode); break;
+			ppc.npc = ppc.pc + 4;
+			switch (opcode >> 26) {
+			case 19 :        optable19[(opcode >> 1) & 0x3ff](opcode); break;
+			case 31 :        optable31[(opcode >> 1) & 0x3ff](opcode); break;
+			case 59 :        optable59[(opcode >> 1) & 0x3ff](opcode); break;
+			case 63 :        optable63[(opcode >> 1) & 0x3ff](opcode); break;
+			default :        optable[opcode >> 26](opcode); break;
+			}
+
+			ppc_icount--;
 		}
-
-		ppc_icount--;
 
 		if (ppc_icount == ppc_dec_trigger_cycle) {
 			ppc.interrupt_pending |= 0x2;
 		}
 
 		ppc603_check_interrupts();
+#if PPC603_JIT_SUPPORTED
+		/*
+		 * A native side exit already rejected the next instruction, let the
+		 * interpreter run it. After an interpreted instruction the next one can
+		 * start a block: the unsupported instructions are frequent in the 603
+		 * code, and the blocks that cannot start there are cached as empty.
+		 */
+		try_jit = cache && native != PPC602_JIT_PARTIAL;
+#endif
 	}
-
-	/*
-	 * update timebase
-	 * timebase is incremented once every four core clock cycles, so adjust the cycles accordingly
-	 */
-	ppc.tb += ((ppc_tb_base_icount - ppc_icount) / 4);
 
 	/* update decrementer */
 	ppc.dec_frac = ((ppc_dec_base_icount - ppc_icount) % (bus_freq_multiplier * 2));
