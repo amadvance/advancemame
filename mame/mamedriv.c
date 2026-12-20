@@ -8931,6 +8931,8 @@ const game_driver * const drivers[] =
 	DRIVER( witchstar )	/* (c) 1994 Fovis Korea */
 	DRIVER( pbchmp95 )	/* (c) 1995 Veltmeijer Automaten */
 	DRIVER( cardline )	/* (c) 199? Veltmeijer */
+	DRIVER( katori )	/* (c) 2005 Amuzy Corporation */
+	DRIVER( shpchamp )	/* (c) 2008 Amuzy Corporation */
 	DRIVER( blackt96 )
 	DRIVER( popobear )
 	DRIVER( bmcbowl )	/* (c) 1994 BMC */
