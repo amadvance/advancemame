@@ -4,6 +4,14 @@
  * Galaxian hardware family
  */
 
+/**
+ * Differences from MAME:
+ *
+ * - Video emulation of the older MAME architecture, with the per game
+ *   extensions selected by function pointers and by the extra_video mode
+ *   instead of the extend delegates of galaxian_v.cpp.
+ */
+
 #include "driver.h"
 #include "includes/galaxian.h"
 
@@ -1810,6 +1818,13 @@ static void get_tile_info(int tile_index)
 			code = (code & 0x3f) | ((gfxbank[0] & 1) << 6) |
 				((gfxbank[1] & 1) << 7) | (0x100 << (gfxbank[4] & 1));
 	}
+	if (extra_video == 7) {
+		/* staratk: the third scene uses extended tiles with hardcoded numbers outside the score columns */
+		if (x >= 2 && x <= 30 && (gfxbank[0] & 0x04))
+			code = 0x200 + tile_index;
+		else if (gfxbank[0] & 0x08)
+			code += 0x100;
+	}
 	if (extra_video == 4) {
 		UINT8 attr = galaxian_attributesram[(x << 1) | 1];
 		if (!(attr & 1)) {
@@ -1869,6 +1884,7 @@ static void draw_sprites(mame_bitmap* bitmap, UINT8* spriteram, size_t spriteram
 			code = (code & 0x0f) | ((gfxbank[0] & 1) << 4) |
 				((gfxbank[1] & 1) << 5) | (0x40 << (gfxbank[4] & 1));
 		if (extra_video == 4 && (spriteram[offs + 2] & 8)) code += 0x40;
+		if (extra_video == 7 && (gfxbank[0] & 0x08)) code += 0x40;
 		if (extra_video == 6) {
 			code |= (gfxbank[0] & 4) ? 0xc0 : 0x40;
 			if (flipscreen_x) sx -= 2;
@@ -1978,6 +1994,13 @@ VIDEO_START(sbhoei)
 	draw_background = extra_draw_background;
 	return ret;
 }
+VIDEO_START(staratk)
+{
+	int ret = video_start_scramble();
+	extra_video = 7;
+	return ret;
+}
+
 VIDEO_START(namenayo)
 {
 	int ret = video_start_galaxian_plain();

@@ -251,6 +251,7 @@ const game_driver * const drivers[] =
 	DRIVER( scramblb )	/* bootleg */
 	DRIVER( explorer )	/* bootleg */
 	DRIVER( strfbomb )	/* bootleg */
+	DRIVER( staratk )	/* (c) 1981 Hiraoka New York */
 	DRIVER( atlantis )	/* (c) 1981 Comsoft */
 	DRIVER( atlantis2 )	/* (c) 1981 Comsoft */
 	DRIVER( theend )	/* (c) 1980 Konami */
