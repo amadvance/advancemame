@@ -7,9 +7,6 @@
  *       double buffering they are using seems to be out of sync with the sprite
  *       rendering.
  *
- *     - In radr, NBG1 should be opaque on select screen, and NBG3 should be
- *       opaque while driving. How is this controlled?
- *
  *     - In radr, they use $1A0 as the X center for zooming; however, this
  *       contradicts the theory that bit 9 is a sign bit. For now, the code
  *       assumes that the X center has 10 bits of resolution.
@@ -134,12 +131,32 @@
  *      $31FF8A : ---- ---y yyyy yyyy : Bitmap Y scroll (bit 8 ONLY available when format is 4bpp)
  *      $31FF8C : ---- ---b bbbb b--- : Bitmap palette base? (bit 3 ONLY available when format is 4bpp)
  *
- *      $31FF8E : ---- ---- --b- ---- : 1= Bitmap layer disable
+ *      $31FF8E : ---- 3210 ---- ---- : 1= NBG3-0 pen 0 opaque, in tiles with name bit 13 set
+ *                ---- ---- --b- ---- : 1= Bitmap layer disable
  *                ---- ---- ---3 ---- : 1= NBG3 layer disable
  *                ---- ---- ---- 2--- : 1= NBG2 layer disable
  *                ---- ---- ---- -1-- : 1= NBG1 layer disable
  *                ---- ---- ---- --0- : 1= NBG0 layer disable
  *                ---- ---- ---- ---t : 1= Text layer disable
+ */
+
+/*
+ * Differences from MAME:
+ *     - Pen 0 of NBG0-3 is opaque in the tiles with bit 13 of the name set,
+ *       when the layer bit in bits 8-11 of $31FF8E is set. MAME never draws it,
+ *       so the text panels of titlef, the rear view mirror of radr, the sky and
+ *       stage backgrounds of dbzvrvs and the attract fight of darkedge miss
+ *       their solid areas. Without the name bit 13 check, sonic and harddunk,
+ *       which also set the register, cover the screen with pen 0.
+ *     - A sprite with the palette bits above its sprite group clear (bit 15,
+ *       and bit 14 in group modes C-F) blends with the layer below it, if that
+ *       layer blends with the sprites by a priority comparison. The title logos
+ *       of radm and darkedge, the distant airship and towers of darkedge and the
+ *       fading dragon of the dbzvrvs title are translucent as on the PCB.
+ *     - With bit 12 of mixer register $4E set, pens 8-F of a tilemap layer win
+ *       over the sprites of the same priority, so the frame of the radm rear
+ *       view mirror covers the cars.
+ *     These behaviors come from comparisons with the PCB.
  */
 
 #include "driver.h"
@@ -174,6 +191,11 @@
 
 struct layer_info {
 	mame_bitmap* bitmap;
+	/*
+	 * sprite layers only: 1 where the pixel was drawn by a sprite that blends
+	 * with the layer below; meaningful only where the sprite pixel is opaque
+	 */
+	mame_bitmap* blend;
 	UINT8* transparent;
 };
 
@@ -194,12 +216,6 @@ UINT16* system32_spriteram;
 UINT16* system32_paletteram[2];
 UINT16 system32_displayenable[2];
 UINT16 system32_tilebank_external;
-/*
- * draw pen 0 of NBG0-3 when bits 8-11 of 0x1ff8e are set, as in mame2003-plus (current MAME
- * never does): it restores the text panels of titlef, the rear view of radr and the
- * backgrounds of dbzvrvs; disabled for sonic, sonicp and harddunk, as in mame2003-plus
- */
-int system32_opaque_blend;
 
 static UINT8 is_multi32;
 
@@ -250,6 +266,7 @@ static int common_start(int multi32)
 	/* allocate the bitmaps (a few extra for multi32) */
 	for (tmap = 0; tmap < 9 + 2 * multi32; tmap++) {
 		layer_data[tmap].bitmap = auto_bitmap_alloc_depth(416, 224, 16);
+		layer_data[tmap].blend = auto_bitmap_alloc_depth(416, 224, 8);
 		layer_data[tmap].transparent = auto_malloc(sizeof(layer_data[tmap].transparent[0]) * 256);
 		memset(layer_data[tmap].transparent, 0, sizeof(layer_data[tmap].transparent[0]) * 256);
 	}
@@ -667,7 +684,8 @@ static void get_tile_info(int tile_index)
 {
 	struct cache_entry* entry = tile_info.user_data;
 	UINT16 data = system32_videoram[(entry->page & 0x7f) * 0x200 + tile_index];
-	SET_TILE_INFO(0, (entry->bank << 13) + (data & 0x1fff), (data >> 4) & 0x1ff, (data >> 14) & 3);
+	/* name bit 13 goes to color bit 9, pixel bit 13: it allows an opaque pen 0, see update_tilemap_zoom() */
+	SET_TILE_INFO(0, (entry->bank << 13) + (data & 0x1fff), ((data >> 4) & 0x1ff) | ((data >> 4) & 0x200), (data >> 14) & 3);
 }
 
 static int compute_clipping_extents(int enable, int clipout, int clipmask, const rectangle* cliprect, struct extents_list* list)
@@ -797,7 +815,7 @@ static void update_tilemap_zoom(struct layer_info* layer, const rectangle* clipr
 	get_tilemaps(bgnum, tilemaps);
 
 	/* configure the layer */
-	opaque = system32_opaque_blend ? (system32_videoram[0x1ff8e / 2] >> (8 + bgnum)) & 1 : 0;
+	opaque = (system32_videoram[0x1ff8e / 2] >> (8 + bgnum)) & 1;
 
 	/* determine if we're flipped */
 	flip = ((system32_videoram[0x1ff00 / 2] >> 9) ^ (system32_videoram[0x1ff00 / 2] >> bgnum)) & 1;
@@ -870,7 +888,11 @@ static void update_tilemap_zoom(struct layer_info* layer, const rectangle* clipr
 					for (x = extents[0]; x < extents[1]; x++) {
 						UINT16 pix = src[(srcx >> 29) & 1][(srcx >> 20) & 0x1ff];
 						srcx += srcxstep;
-						if ((pix & 0x0f) == 0 && !opaque)
+						/*
+						 * only the tiles with name bit 13 have an opaque pen 0; its pixels keep
+						 * bit 13, so they are not 0 even with color 0 and the mixer draws them
+						 */
+						if ((pix & 0x0f) == 0 && !(opaque && (pix & 0x2000)))
 							pix = 0, transparent++;
 						dst[x] = pix;
 					}
@@ -920,7 +942,7 @@ static void update_tilemap_rowscroll(struct layer_info* layer, const rectangle* 
 	get_tilemaps(bgnum, tilemaps);
 
 	/* configure the layer */
-	opaque = system32_opaque_blend ? (system32_videoram[0x1ff8e / 2] >> (8 + bgnum)) & 1 : 0;
+	opaque = (system32_videoram[0x1ff8e / 2] >> (8 + bgnum)) & 1;
 
 	/* determine if we're flipped */
 	flip = ((system32_videoram[0x1ff00 / 2] >> 9) ^ (system32_videoram[0x1ff00 / 2] >> bgnum)) & 1;
@@ -993,7 +1015,11 @@ static void update_tilemap_rowscroll(struct layer_info* layer, const rectangle* 
 				if (clipdraw) {
 					for (x = extents[0]; x < extents[1]; x++, srcx += srcxstep) {
 						UINT16 pix = src[(srcx >> 9) & 1][srcx & 0x1ff];
-						if ((pix & 0x0f) == 0 && !opaque)
+						/*
+						 * only the tiles with name bit 13 have an opaque pen 0; its pixels keep
+						 * bit 13, so they are not 0 even with color 0 and the mixer draws them
+						 */
+						if ((pix & 0x0f) == 0 && !(opaque && (pix & 0x2000)))
 							pix = 0, transparent++;
 						dst[x] = pix;
 					}
@@ -1353,6 +1379,7 @@ static void sprite_swap_buffers(void)
  *      +8   ----yyyy yyyyyyyy  Y position
  *      +A   ----xxxx xxxxxxxx  X position
  *      +C   oooooooo oooooooo  Offset within selected sprite bank
+ *      +E   b------- --------  0= blends with a layer below that blends with it (see mix_all_layers)
  *      +E   -----ppp pppp----  Palette
  *      +E   -------- ----rrrr  Priority?
  */
@@ -1367,9 +1394,10 @@ static void sprite_swap_buffers(void)
 		{ \
 			if (pix != 0) \
 			{ \
-				if (!shadow) \
-				dest[x] = color | pix; \
-				else \
+				if (!shadow) { \
+					dest[x] = color | pix; \
+					blenddest[x] = blendabove; \
+				} else \
 				dest[x] &= 0x7fff; \
 			} \
 		} \
@@ -1378,9 +1406,10 @@ static void sprite_swap_buffers(void)
 			int indpix = indtable[pix]; \
 			if ((indpix & transmask) != transmask) \
 			{ \
-				if (!shadow) \
-				dest[x] = indpix; \
-				else \
+				if (!shadow) { \
+					dest[x] = indpix; \
+					blenddest[x] = blendabove; \
+				} else \
 				dest[x] &= 0x7fff; \
 			} \
 		} \
@@ -1396,9 +1425,10 @@ static void sprite_swap_buffers(void)
 		{ \
 			if (pix != 0) \
 			{ \
-				if (!shadow) \
-				dest[x] = color | pix; \
-				else \
+				if (!shadow) { \
+					dest[x] = color | pix; \
+					blenddest[x] = blendabove; \
+				} else \
 				dest[x] &= 0x7fff; \
 			} \
 		} \
@@ -1407,9 +1437,10 @@ static void sprite_swap_buffers(void)
 			int indpix = (indtable[pix >> 4]) | (pix & 0x0f); \
 			if ((indpix & transmask) != transmask) \
 			{ \
-				if (!shadow) \
-				dest[x] = indpix; \
-				else \
+				if (!shadow) { \
+					dest[x] = indpix; \
+					blenddest[x] = blendabove; \
+				} else \
 				dest[x] &= 0x7fff; \
 			} \
 		} \
@@ -1425,7 +1456,9 @@ static int draw_one_sprite(UINT16* data, int xoffs, int yoffs, const rectangle* 
 		{ 0x1fff, 0x0fff, 0x07ff, 0x03ff }
 	};
 
-	mame_bitmap* bitmap = layer_data[(!is_multi32 || !(data[3] & 0x0800)) ? MIXER_LAYER_SPRITES_2 : MIXER_LAYER_MULTISPR_2].bitmap;
+	struct layer_info* layer = &layer_data[(!is_multi32 || !(data[3] & 0x0800)) ? MIXER_LAYER_SPRITES_2 : MIXER_LAYER_MULTISPR_2];
+	mame_bitmap* bitmap = layer->bitmap;
+	UINT16 groupmode = mixer_control[(is_multi32 && (data[3] & 0x0800)) ? 1 : 0][0x4c / 2];
 	UINT8 numbanks = memory_region_length(REGION_GFX2) / 0x400000;
 	const UINT32* spritebase = (const UINT32*)memory_region(REGION_GFX2);
 
@@ -1452,6 +1485,8 @@ static int draw_one_sprite(UINT16* data, int xoffs, int yoffs, const rectangle* 
 	int xpos = (INT16)(data[5] << 4) >> 4;
 	UINT32 addr = data[6] | ((data[2] & 0xf000) << 4);
 	int color = data[7] & (bpp8 ? 0x7f00 : 0x7ff0);
+	/* the palette bits above the sprite group (bit 15, and bit 14 in group modes C-F) clear: blends with a layer below */
+	UINT8 blendabove = (data[7] & (((groupmode & 0x0c) == 0x0c) ? 0xc000 : 0x8000)) ? 0 : 1;
 	int hzoom, vzoom;
 	int xdelta = 1, ydelta = 1;
 	int x, y, xtarget, ytarget, yacc = 0, pix, transmask;
@@ -1467,7 +1502,7 @@ static int draw_one_sprite(UINT16* data, int xoffs, int yoffs, const rectangle* 
 	 * Modes 0-3 use palette bit 15 as the top priority-group bit.
 	 * Other modes reserve pixel bit 15 for shadow control.
 	 */
-	if ((mixer_control[(is_multi32 && (data[3] & 0x0800)) ? 1 : 0][0x4c / 2] & 0x0c) == 0)
+	if ((groupmode & 0x0c) == 0)
 		color |= data[7] & 0x8000;
 	else
 		color |= 0x8000;
@@ -1551,6 +1586,7 @@ static int draw_one_sprite(UINT16* data, int xoffs, int yoffs, const rectangle* 
 		if (y >= clipin->min_y && y <= clipin->max_y) {
 			int do_clipout = (y >= clipout->min_y && y <= clipout->max_y);
 			UINT16* dest = (UINT16*)bitmap->line[y];
+			UINT8* blenddest = (UINT8*)layer->blend->line[y];
 			int xacc = 0;
 
 			/* 4bpp case */
@@ -1769,14 +1805,18 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 {
 	int blendenable = mixer_control[which][0x4e / 2] & 0x0800;
 	int blendfactor = (mixer_control[which][0x4e / 2] >> 8) & 7;
+	int penpriority = mixer_control[which][0x4e / 2] & 0x1000;
 	struct mixer_layer_info {
 		UINT16 palbase; /* palette base from control reg */
 		UINT16 sprblendmask; /* mask of sprite priorities this layer blends with */
+		UINT16 pixmask; /* mask of the pixel bits used for the color */
 		UINT8 blendmask; /* mask of layers this layer blends with */
 		UINT8 index; /* index of this layer (MIXER_LAYER_XXX) */
 		UINT8 effpri; /* effective priority = (priority << 3) | layer_priority */
 		UINT8 mixshift; /* shift from control reg */
 		UINT8 coloroffs; /* color offset index */
+		UINT8 sprabove; /* layers: 1 = blends with the sprites above it */
+		UINT8 penpri; /* sprites: 1 = a tilemap layer of the same priority may win (pen priority) */
 	} layerorder[16][8], layersort[8];
 	struct layer_info temp_sprite_save = { 0 };
 	UINT8 sprgroup_shift, sprgroup_mask;
@@ -1836,14 +1876,28 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 	numlayers = 0;
 	for (laynum = MIXER_LAYER_TEXT; laynum <= MIXER_LAYER_BITMAP; laynum++) {
 		int priority = mixer_control[which][0x20 / 2 + laynum] & 0x0f;
+		int blendreg = mixer_control[which][0x30 / 2 + laynum];
 		if ((enablemask & (1 << laynum)) && priority != 0) {
 			layersort[numlayers].index = laynum;
 			layersort[numlayers].effpri = (priority << 3) | (6 - laynum);
 			layersort[numlayers].palbase = (mixer_control[which][0x20 / 2 + laynum] & 0x00f0) << 6;
 			layersort[numlayers].mixshift = (mixer_control[which][0x20 / 2 + laynum] >> 8) & 3;
-			layersort[numlayers].blendmask = blendenable ? ((mixer_control[which][0x30 / 2 + laynum] >> 6) & 0xff) : 0;
-			layersort[numlayers].sprblendmask = compute_sprite_blend(mixer_control[which][0x30 / 2 + laynum] & 0x3f);
-			layersort[numlayers].coloroffs = compute_color_offsets(which, (mixer_control[which][0x3e / 2] >> laynum) & 1, (mixer_control[which][0x30 / 2 + laynum] >> 14) & 1);
+			layersort[numlayers].blendmask = blendenable ? ((blendreg >> 6) & 0xff) : 0;
+			layersort[numlayers].sprblendmask = compute_sprite_blend(blendreg & 0x3f);
+			layersort[numlayers].coloroffs = compute_color_offsets(which, (mixer_control[which][0x3e / 2] >> laynum) & 1, (blendreg >> 14) & 1);
+			/*
+			 * a layer that blends with the sprites (bit 12) by a comparison (bits 4-5 = 0-2:
+			 * priority ==, <= or >= the value) also blends with the sprites above it whose
+			 * priority passes the comparison, if their palette bits above the sprite group are
+			 * clear; "always" (3) never does. On the PCB the title logos of radm and darkedge
+			 * (100E) are translucent, as the distant airship and towers of darkedge (521A, bit 14
+			 * clear) but not the Statue of Liberty and the city on the same stage (bit 14 set);
+			 * the dbzvrvs title dragon (102B) is solid until the game clears its bit 15, then
+			 * fades out; the alien3 title blocks (103C) and the f1lap title logo (1030) are solid
+			 */
+			layersort[numlayers].sprabove = blendenable && (blendreg & 0x1000) && ((blendreg >> 4) & 3) != 3;
+			layersort[numlayers].penpri = 0;
+			layersort[numlayers].pixmask = 0x1fff;
 			numlayers++;
 		}
 	}
@@ -1856,6 +1910,9 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 	layersort[numlayers].blendmask = 0;
 	layersort[numlayers].sprblendmask = 0;
 	layersort[numlayers].coloroffs = compute_color_offsets(which, (mixer_control[which][0x3e / 2] >> 8) & 1, (mixer_control[which][0x3e / 2] >> 14) & 1);
+	layersort[numlayers].sprabove = 0;
+	layersort[numlayers].penpri = 0;
+	layersort[numlayers].pixmask = 0x1fff;
 	numlayers++;
 
 	/* now bubble sort the list by effective priority */
@@ -1892,6 +1949,23 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 		layerorder[groupnum][sprindex].blendmask = 0;
 		layerorder[groupnum][sprindex].sprblendmask = 0;
 		layerorder[groupnum][sprindex].coloroffs = compute_color_offsets(which, (mixer_control[which][0x3e / 2] >> 6) & 1, (mixer_control[which][0x4c / 2] >> 15) & 1);
+		layerorder[groupnum][sprindex].sprabove = 0;
+		layerorder[groupnum][sprindex].penpri = 0;
+		layerorder[groupnum][sprindex].pixmask = 0xffff;
+
+		/*
+		 * the per pixel checks of the sprite blend and of the pen priority run only for the
+		 * sprite groups where a layer below can use them. A sprite entry otherwise never
+		 * blends, so its blendmask bit for the sprite layer marks a possible blend with the
+		 * layer below: the second layer of a sprite is never the sprite layer
+		 */
+		for (laynum = sprindex + 1; laynum <= numlayers; laynum++) {
+			struct mixer_layer_info* below = &layerorder[groupnum][laynum];
+			if (below->sprabove && (below->sprblendmask & (1 << priority)))
+				layerorder[groupnum][sprindex].blendmask = 1 << MIXER_LAYER_SPRITES;
+			if (penpriority && below->index != MIXER_LAYER_BACKGROUND && (below->effpri >> 3) == priority)
+				layerorder[groupnum][sprindex].penpri = 1;
+		}
 	}
 
 	/* based on the sprite controller flip bits, the data is scanned to us in different */
@@ -1916,6 +1990,7 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++, spry += sprdy) {
 		UINT32* dest = (UINT32*)bitmap->line[y] + xoffs;
 		UINT16* layerbase[8];
+		UINT8* sprblend;
 
 		/* get the starting address for each layer */
 		layerbase[MIXER_LAYER_TEXT] = get_layer_scanline(MIXER_LAYER_TEXT, y);
@@ -1926,6 +2001,7 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 		layerbase[MIXER_LAYER_BITMAP] = get_layer_scanline(MIXER_LAYER_BITMAP, y);
 		layerbase[MIXER_LAYER_SPRITES] = get_layer_scanline(MIXER_LAYER_SPRITES, spry);
 		layerbase[MIXER_LAYER_BACKGROUND] = get_layer_scanline(MIXER_LAYER_BACKGROUND, y);
+		sprblend = (UINT8*)layer_data[MIXER_LAYER_SPRITES].blend->line[spry];
 
 		/* loop over columns */
 		for (x = cliprect->min_x, sprx = sprx_start; x <= cliprect->max_x; x++, sprx += sprdx) {
@@ -1946,7 +2022,12 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 
 				/* non-sprite layers are treated similarly */
 				if (laynum != MIXER_LAYER_SPRITES) {
-					firstpix = layerbase[laynum][x] & 0x1fff;
+					/*
+					 * the transparent pixels are 0; the pixels of the tiles with name bit 13
+					 * are masked with pixmask only after the scan, as their bit 13 makes an
+					 * opaque pen 0 with color 0 not 0
+					 */
+					firstpix = layerbase[laynum][x];
 					if (firstpix != 0 || laynum == MIXER_LAYER_BACKGROUND)
 						break;
 				}
@@ -1963,7 +2044,30 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 				}
 			}
 
+			/*
+			 * pen priority (mixer $4E bit 12): pens 8-F of a tilemap layer win over the
+			 * sprites of its own priority, which otherwise win the tie (the frame of the radm
+			 * rear view mirror covers the cars)
+			 */
+			if (first->penpri) {
+				struct mixer_layer_info* l;
+				for (l = first + 1; l->index != MIXER_LAYER_BACKGROUND; ++l) {
+					int pix = layerbase[l->index][x];
+					if (pix == 0)
+						continue;
+					if ((l->effpri >> 3) == (first->effpri >> 3) && (pix & 8)) {
+						first = l;
+						laynum = l->index;
+						firstpix = pix;
+						/* the shadow of the sprite is now behind the tilemap pixel */
+						shadow = 0;
+					}
+					break;
+				}
+			}
+
 			/* adjust the first pixel */
+			firstpix &= first->pixmask;
 			firstpix = system32_paletteram[which][(first->palbase + ((firstpix >> first->mixshift) & 0xfff0) + (firstpix & 0x0f)) & 0x3fff];
 
 			/* compute R, G, B */
@@ -1972,8 +2076,8 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 			g = ((firstpix >> 5) & 0x1f) + rgbdelta[1];
 			b = ((firstpix >> 10) & 0x1f) + rgbdelta[2];
 
-			/* if there are potential blends, keep looking */
-			if (first->blendmask != 0) {
+			/* if there are potential blends, keep looking; a sprite blends only if drawn with sprblend */
+			if (first->blendmask != 0 && (laynum != MIXER_LAYER_SPRITES || sprblend[sprx])) {
 				struct mixer_layer_info* second;
 				int secondpix;
 
@@ -1983,7 +2087,7 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 
 					/* non-sprite layers are treated similarly */
 					if (laynum != MIXER_LAYER_SPRITES) {
-						secondpix = layerbase[laynum][x] & 0x1fff;
+						secondpix = layerbase[laynum][x];
 						if (secondpix != 0 || laynum == MIXER_LAYER_BACKGROUND)
 							break;
 					}
@@ -2001,9 +2105,11 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap* bitmap, const rect
 				}
 
 				/* are we blending with that layer? */
-				if ((first->blendmask & (1 << laynum)) &&
-					(laynum != MIXER_LAYER_SPRITES || (first->sprblendmask & (1 << sprgroup)))) {
+				if (((first->blendmask & (1 << laynum)) &&
+					(laynum != MIXER_LAYER_SPRITES || (first->sprblendmask & (1 << sprgroup)))) ||
+					(first->index == MIXER_LAYER_SPRITES && second->sprabove && (second->sprblendmask & (1 << (first->effpri >> 3))))) {
 					/* adjust the second pixel */
+					secondpix &= second->pixmask;
 					secondpix = system32_paletteram[which][(second->palbase + ((secondpix >> second->mixshift) & 0xfff0) + (secondpix & 0x0f)) & 0x3fff];
 
 					/* compute first RGB */
