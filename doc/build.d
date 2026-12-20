@@ -14,18 +14,17 @@ Build
 	Use --enable-sdl2 or --enable-sdl3 to select one explicitly;
 	the two libraries cannot be enabled together.
 
-	For Ubuntu run:
+	For Ubuntu and Raspberry Pi OS (Raspbian) run:
 		:$ sudo apt-get update
-		:$ sudo apt-get install build-essential git autoconf automake libsdl2-dev libasound2-dev libfreetype6-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses5-dev
+		:$ sudo apt-get install build-essential git autoconf automake pkg-config libsdl3-dev libasound2-dev libfreetype-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses-dev
 
-	For Raspbian run:
-		:$ sudo apt-get update
-		:$ sudo apt-get install git autoconf automake libsdl2-dev libasound2-dev libfreetype6-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses5-dev
+	On older releases without SDL3, like Ubuntu 24.04 and Raspberry Pi OS
+	bookworm, replace libsdl3-dev with libsdl2-dev.
 
-	Note that on Raspbian it is highly recommended to run the Advance
+	Note that on Raspberry Pi OS it is highly recommended to run the Advance
 	programs outside the X Window graphics environment to get the best
-	performance. For this reason the SDL library "libsdl2-dev" is not
-	required, and you can omit it if you like.
+	performance. For this reason the SDL library is not required, and you
+	can omit it if you like.
 
 	At this point you can get the source code from the http://www.advancemame.it
 	site and untar it with:
