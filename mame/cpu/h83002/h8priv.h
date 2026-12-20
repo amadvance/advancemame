@@ -32,6 +32,14 @@ typedef struct {
 
 	int cpu_number;
 
+	/* H8/3007 onboard peripherals stuff */
+
+	int is_3007;
+	UINT8 per_regs_ee[256]; /* registers at 0xfee000 */
+	UINT16 t16_tcnt[3]; /* 16-bit timer counters at the last event */
+	UINT16 t16_gr[3][2]; /* 16-bit timer general registers A and B */
+	double t16_start[3]; /* time of the last event of the running timers */
+
 } h83002_state;
 
 extern h83002_state h8;
@@ -40,6 +48,11 @@ void h8_itu_init(void);
 void h8_itu_reset(void);
 UINT8 h8_itu_read8(UINT8 reg);
 void h8_itu_write8(UINT8 reg, UINT8 val);
+
+void h8_3007_itu_init(void);
+void h8_3007_itu_reset(void);
+UINT8 h8_3007_register_read8(UINT32 address);
+void h8_3007_register_write8(UINT32 address, UINT8 val);
 
 #endif
 
