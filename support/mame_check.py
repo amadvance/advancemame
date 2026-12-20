@@ -11,6 +11,8 @@ Data sources:
   - support/external/catver.ini: categories of the MAME sets
   - support/curated.json: games that are not in MAME
   - support/platform.json: platform names by driver source file
+  - support/exclude.json: catver.ini categories of the non arcade games, not
+    to be added to AdvanceMAME
   - support databases: cheat.dat, hiscore.dat, history.dat, category.ini,
     genre.ini, description.ini, advance/osd/adjust.h, advance/osd/startup.dat
 
@@ -46,8 +48,8 @@ one tells which parent or clones are already working.
 
 Missing MAME games exclude devices, BIOS sets, non runnable and mechanical
 machines, not working machines (as in AdvanceMENU: driver status "preliminary",
-incomplete or without sound hardware) and the categories in
-NON_ARCADE_CATEGORIES. Missing parents are listed first. A missing family is
+incomplete or without sound hardware) and the categories of
+support/exclude.json. Missing parents are listed first. A missing family is
 listed only if at least one of its sets has an accepted category, or if none of
 them has a category.
 
@@ -67,53 +69,6 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-
-# categories of catver.ini excluded from the missing games
-NON_ARCADE_CATEGORIES = {
-	"Slot Machine",
-	"System",
-	"Electromechanical",
-	"Computer",
-	"Computer Graphic Workstation",
-	"Gambling",
-	"Handheld",
-	"Tabletop",
-	"Game Console",
-	"Board Game",
-	"Quiz",
-	"Musical Instrument",
-	"Musical Instrument Accessory",
-	"Medal Game",
-	"Utilities",
-	"Calculator",
-	"Redemption Game",
-	"Telephone",
-	"Whac-A-Mole",
-	"Music Player",
-	"Printer",
-	"Player",
-	"Touchscreen",
-	"Card Games",
-	"Tablet",
-	"Watch",
-	"Casino",
-	"Medical Equipment",
-	"Non Arcade",
-	"Digital Camera",
-	"Robot",
-	"Road Indicator",
-	"Radio",
-	"Luna Park",
-	"Digital Simulator",
-	"TV Bundle",
-	"TTL * Quiz",
-	"TTL * Ball & Paddle",
-	"Misc.",
-	"MultiGame",
-	"Music Game",
-	"Multiplay",
-}
-
 
 class Machine:
 	__slots__ = ("name", "cloneof", "romof", "sourcefile", "description", "year", "manufacturer",
@@ -362,6 +317,7 @@ def main():
 	parser.add_argument("--catver", default=os.path.join(ROOT, "support/external/catver.ini"), help="catver.ini of the MAME version")
 	parser.add_argument("--curated", default=os.path.join(ROOT, "support/curated.json"))
 	parser.add_argument("--platform", default=os.path.join(ROOT, "support/platform.json"), help="platform names by driver source file")
+	parser.add_argument("--exclude", default=os.path.join(ROOT, "support/exclude.json"), help="catver.ini categories of the non arcade games")
 	parser.add_argument("--no-chd", action="store_true", help="do not look for the CHD files in the ROM directories")
 	parser.add_argument("--section", action="append", help="print only the given section number (repeatable)")
 	args = parser.parse_args()
@@ -374,6 +330,9 @@ def main():
 	curated, curated_records = read_curated(args.curated)
 	with open(args.platform, encoding="utf-8") as f:
 		platforms = json.load(f)
+	# top categories of catver.ini, without subgenre and "* Mature *", as returned by top_category()
+	with open(args.exclude, encoding="utf-8") as f:
+		excluded = set(json.load(f)["categories"])
 	override, standalone = read_source_flags(ROOT)
 	rom_dirs = [] if args.no_chd else read_rom_dirs()
 
@@ -393,17 +352,17 @@ def main():
 
 	def non_arcade_family(members):
 		"""
-		Family with categorized sets, all of them in NON_ARCADE_CATEGORIES: its sets
+		Family with categorized sets, all of them in the categories of support/exclude.json: its sets
 		without category are very likely of the same kind.
 		"""
 		tops = [top_category(catver[n]) for n in members if catver.get(n)]
-		return bool(tops) and all(t in NON_ARCADE_CATEGORIES for t in tops)
+		return bool(tops) and all(t in excluded for t in tops)
 
 	def eligible(m):
 		"""MAME machine that AdvanceMAME should have."""
 		if m.isdevice or m.isbios or m.ismechanical or not m.runnable or not m.working:
 			return False
-		return top_category(catver.get(m.name, "")) not in NON_ARCADE_CATEGORIES
+		return top_category(catver.get(m.name, "")) not in excluded
 
 	sections = []
 
@@ -481,7 +440,7 @@ def main():
 	broken = defaultdict(list)  # sourcefile -> (family, is clone, name)
 	partially_broken = []
 	for n in common:
-		if adv[n].working or not mame[n].working or top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
+		if adv[n].working or not mame[n].working or top_category(catver.get(n, "")) in excluded:
 			continue
 		line = "%-14s %s (%s, %s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, adv[n].manufacturer, cat_note(n))
 		working = working_relatives(n)
@@ -509,7 +468,7 @@ def main():
 		"Sets present in both, not working in AdvanceMAME and working in MAME, whose family (parent and clones, in AdvanceMAME and in MAME) "
 		"has no working set in AdvanceMAME. Fixing one of them adds a game that cannot be played at all today. "
 		"The sets with a working parent or clone are in #14.",
-		lines, "grouped by MAME source file, excluding NON_ARCADE_CATEGORIES")
+		lines, "grouped by MAME source file, excluding support/exclude.json")
 
 	# --- missing MAME games, parents first
 	adv_names = set(adv)
@@ -563,7 +522,7 @@ def main():
 
 	section("Missing MAME parents of families that AdvanceMAME already has",
 		"MAME parent sets missing in AdvanceMAME, for families of which AdvanceMAME already has some set (listed after 'present'). "
-		"Devices, BIOS, non runnable, mechanical and not working machines, and the NON_ARCADE_CATEGORIES, are not listed.",
+		"Devices, BIOS, non runnable, mechanical and not working machines, and the categories of support/exclude.json, are not listed.",
 		missing_parent_of_existing)
 
 	lines = []
@@ -755,16 +714,16 @@ def main():
 		lines)
 
 	# --- working status
-	section("Not working in AdvanceMAME, working in MAME, with a working parent or clone (excluding NON_ARCADE_CATEGORIES)",
+	section("Not working in AdvanceMAME, working in MAME, with a working parent or clone (excluding support/exclude.json)",
 		"Sets present in both, not working in AdvanceMAME and working in MAME, whose family has at least one working set in AdvanceMAME, "
 		"listed under the set. Lower priority than #3, as the game can already be played with another set.",
 		partially_broken)
 
 	lines = []
 	for n in common:
-		if adv[n].working and not mame[n].working and top_category(catver.get(n, "")) not in NON_ARCADE_CATEGORIES:
+		if adv[n].working and not mame[n].working and top_category(catver.get(n, "")) not in excluded:
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
-	section("Working in AdvanceMAME, not working in MAME (excluding NON_ARCADE_CATEGORIES)",
+	section("Working in AdvanceMAME, not working in MAME (excluding support/exclude.json)",
 		"Sets present in both, working in AdvanceMAME and not working in MAME: the AdvanceMAME status may be too optimistic.",
 		lines)
 
@@ -774,7 +733,7 @@ def main():
 	for n in common:
 		if not adv[n].working or not mame[n].working:
 			continue
-		if top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
+		if top_category(catver.get(n, "")) in excluded:
 			continue
 		a = adv[n].features
 		m = mame[n].features
@@ -792,11 +751,11 @@ def main():
 			better.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_better)))
 		if diffs_worse:
 			worse.append("%-14s %-60s %s" % (n, adv[n].description[:60], ", ".join(diffs_worse)))
-	section("Working with better flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)",
+	section("Working with better flags in MAME (AdvanceMAME -> MAME, excluding support/exclude.json)",
 		"Sets working in both where MAME declares a better emulation level (palette, graphics, sound or protection) than AdvanceMAME: "
 		"the AdvanceMAME flag may be updated. Each flag is shown as AdvanceMAME -> MAME.",
 		better)
-	section("Working with worse flags in MAME (AdvanceMAME -> MAME, excluding NON_ARCADE_CATEGORIES)",
+	section("Working with worse flags in MAME (AdvanceMAME -> MAME, excluding support/exclude.json)",
 		"Sets working in both where MAME declares a worse emulation level (palette, graphics, sound or protection) than AdvanceMAME: "
 		"the AdvanceMAME flag may be too optimistic. Each flag is shown as AdvanceMAME -> MAME.",
 		worse)
@@ -853,10 +812,10 @@ def main():
 	# --- games of the non arcade categories, with the category of catver.ini
 	lines = []
 	for n in sorted(adv):
-		if top_category(catver.get(n, "")) in NON_ARCADE_CATEGORIES:
+		if top_category(catver.get(n, "")) in excluded:
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or (mame[n].year if n in mame else ""), cat_note(n)))
-	section("AdvanceMAME games in NON_ARCADE_CATEGORIES",
-		"AdvanceMAME sets whose catver.ini category is one of NON_ARCADE_CATEGORIES (slot machines, systems, computers, gambling, handhelds...). "
+	section("AdvanceMAME games in support/exclude.json categories",
+		"AdvanceMAME sets whose catver.ini category is one of the categories of support/exclude.json (slot machines, systems, computers, gambling, handhelds...). "
 		"Informational: these categories are excluded from the missing and working status sections.",
 		lines)
 
@@ -882,7 +841,7 @@ def main():
 		else:
 			continue
 		genre = category(n)
-		if genre in NON_ARCADE_CATEGORIES:
+		if genre in excluded:
 			continue
 		info = ", ".join(v for v in (a.year or (mame[n].year if n in mame else ""), a.manufacturer) if v)
 		# same platform of games.json, the sets of the unlisted source files are generic "Arcade"
@@ -892,10 +851,10 @@ def main():
 		games = groups[(platform, status)]
 		lines.append("\t%s - %s (%d sets)" % (platform, ("not in MAME", "not working in MAME")[status], len(games)))
 		lines.extend(line for _, line in sorted(games))
-	section("Changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform (excluding NON_ARCADE_CATEGORIES)",
+	section("Changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform (excluding support/exclude.json)",
 		"AdvanceMAME sets working, that MAME marks as not working or that do not exist in MAME, grouped by the platform of support/platform.json "
 		"(\"Arcade\" for the source files not listed there) and by status, sorted by description. "
-		"The category is the genre without the subgenre of catver.ini, or of support/category.ini, of the parent, or of curated.json, and the games in NON_ARCADE_CATEGORIES are excluded.",
+		"The category is the genre without the subgenre of catver.ini, or of support/category.ini, of the parent, or of curated.json, and the games in the categories of support/exclude.json are excluded.",
 		lines, count=sum(len(v) for v in groups.values()))
 
 	# --- output
