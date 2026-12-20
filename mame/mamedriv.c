@@ -9170,4 +9170,11 @@ const game_driver * const drivers[] =
 	DRIVER( smashdrvb )
 	DRIVER( smashdrvs )
 
+	/* American Laser Games 3DO */
+	DRIVER( alg3do )
+	DRIVER( orbatak )
+	DRIVER( sht3do )
+	DRIVER( md23do )
+	DRIVER( crime3do )
+
 #endif	/* DRIVER_RECURSIVE */

@@ -33,6 +33,12 @@ $(1)DBGOBJS += $(2)/cpu/arm7/arm7dasm.o
 $(2)/cpu/arm7/arm7.o: arm7.c arm7.h arm7core.c arm7core.h arm7exec.c
 endif
 
+# ARM60 (ARMv3) big endian, used by the 3DO
+$(1)CPUDEFS += -DHAS_ARM60BE=$$(if $$(filter ARM60BE,$$($(1)CPUS)),1,0)
+ifneq ($$(filter ARM60BE,$$($(1)CPUS)),)
+$(1)OBJDIRS += $(2)/cpu/arm60
+$(1)CPUOBJS += $(2)/cpu/arm60/arm60.o
+endif
 
 # IGS036 (ARM946E-S), C port of MAME 0.287
 $(1)CPUDEFS += -DHAS_IGS036=$$(if $$(filter IGS036,$$($(1)CPUS)),1,0)
