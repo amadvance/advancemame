@@ -186,24 +186,35 @@ if test $ac_auto_cflags = yes; then
 			dnl Force build for 32 bit x86
 			AC_CHECK_CC_OPT([-m32 -march=i686], [CFLAGS="$CFLAGS -m32 -march=i686"], [])
 			AC_CHECK_CC_OPT([-fomit-frame-pointer], [CFLAGS="$CFLAGS -fomit-frame-pointer"], [])
-		elif $GREP a03111\\\|b03111\\\|c03111 /proc/cpuinfo >/dev/null 2>&1; then
-			dnl Raspberry Pi 4
-			AC_CHECK_CC_OPT([-march=armv8-a+crc], [CFLAGS="$CFLAGS -march=armv8-a+crc"], [])
+		dnl The Raspberry Pi models are detected from the CPU part of /proc/cpuinfo, the same
+		dnl for every board revision and memory size, and with both 32 and 64 bit kernels.
+		dnl Check the most recent core first, as big.LITTLE boards list more than one.
+		dnl A 32 bit armhf compiler rejects an ARMv8 architecture without an FPU, and a single
+		dnl option check would silently drop it, building for the ARMv6 default without NEON.
+		dnl So test the ARMv8 options with the NEON FPU first, then alone for a 64 bit compiler,
+		dnl which has no -mfpu option.
+		elif $GREP "^CPU part.*0xd0b" /proc/cpuinfo >/dev/null 2>&1; then
+			dnl Raspberry Pi 5, 500 and CM5 (Cortex-A76, ARMv8.2-A)
+			AC_CHECK_CC_OPT([-mcpu=cortex-a76 -mfpu=neon-fp-armv8], [CFLAGS="$CFLAGS -mcpu=cortex-a76 -mfpu=neon-fp-armv8"], [
+				AC_CHECK_CC_OPT([-mcpu=cortex-a76], [CFLAGS="$CFLAGS -mcpu=cortex-a76"], [])
+			])
+			AC_CHECK_CC_OPT([-fomit-frame-pointer], [CFLAGS="$CFLAGS -fomit-frame-pointer"], [])
+		elif $GREP "^CPU part.*0xd08" /proc/cpuinfo >/dev/null 2>&1; then
+			dnl Raspberry Pi 4, 400 and CM4 (Cortex-A72)
+			AC_CHECK_CC_OPT([-march=armv8-a+crc -mfpu=neon-fp-armv8], [CFLAGS="$CFLAGS -march=armv8-a+crc -mfpu=neon-fp-armv8"], [
+				AC_CHECK_CC_OPT([-march=armv8-a+crc], [CFLAGS="$CFLAGS -march=armv8-a+crc"], [])
+			])
 			AC_CHECK_CC_OPT([-mtune=cortex-a72], [CFLAGS="$CFLAGS -mtune=cortex-a72"], [])
 			AC_CHECK_CC_OPT([-fomit-frame-pointer], [CFLAGS="$CFLAGS -fomit-frame-pointer"], [])
-		elif $GREP a02082\\\|a22082 /proc/cpuinfo >/dev/null 2>&1; then
-			dnl Raspberry Pi 3
+		elif $GREP "^CPU part.*0xd03" /proc/cpuinfo >/dev/null 2>&1; then
+			dnl Raspberry Pi 3 (Cortex-A53, without the crypto extension)
 			dnl GCC 4 has problems with -march=native in Raspbian,
 			dnl resulting in a "double free or corruption" error
 			dnl See: https://www.raspberrypi.org/forums/viewtopic.php?f=28&t=139091
-			AC_CHECK_CC_OPT([-march=armv8-a+crc], [CFLAGS="$CFLAGS -march=armv8-a+crc"], [])
+			AC_CHECK_CC_OPT([-march=armv8-a+crc -mfpu=neon-fp-armv8], [CFLAGS="$CFLAGS -march=armv8-a+crc -mfpu=neon-fp-armv8"], [
+				AC_CHECK_CC_OPT([-march=armv8-a+crc], [CFLAGS="$CFLAGS -march=armv8-a+crc"], [])
+			])
 			AC_CHECK_CC_OPT([-mtune=cortex-a53], [CFLAGS="$CFLAGS -mtune=cortex-a53"], [])
-			AC_CHECK_CC_OPT([-mfloat-abi=hard], [CFLAGS="$CFLAGS -mfloat-abi=hard"], [])
-			AC_CHECK_CC_OPT([-mfpu=crypto-neon-fp-armv8], [CFLAGS="$CFLAGS -mfpu=crypto-neon-fp-armv8"], [])
-		elif $GREP a01040\\\|a01041\\\|a21041\\\|a22042 /proc/cpuinfo >/dev/null 2>&1; then
-			dnl Raspberry Pi 2
-			AC_CHECK_CC_OPT([-march=armv7-a], [CFLAGS="$CFLAGS -march=armv7-a"], [])
-			AC_CHECK_CC_OPT([-mfpu=neon-vfpv4], [CFLAGS="$CFLAGS -mfpu=neon-vfpv4"], [])
 		else
 			dnl Generic
 			AC_CHECK_CC_OPT([-march=native], [CFLAGS="$CFLAGS -march=native"], [])
