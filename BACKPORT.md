@@ -29,6 +29,8 @@ In driver files, group the `GAME()` lines at the end of the file into these sect
 
 `0.XXX` and `0.YYY` are the versions of the installed `mame` and `hbmame` binaries. Omit a section without sets, and omit also the `/* In MAME 0.XXX. */` comment when the file has only MAME sets. When adding a set, put its `GAME()` line in the matching section, creating the section comment if the file does not have it yet.
 
+Do not add games whose `support/external/catver.ini` category is listed in `support/exclude.json` (e.g. *Gambling*, *Tabletop*, *Quiz*, *Multiplay*, *Music Game*, *Slot Machine*). The category is the part before ` / `, without ` * Mature *` (`Tabletop / Mahjong` is *Tabletop*). When a backported driver also contains such sets, leave them out and port only the others. `support/mame_check.py` reads the same file to exclude these games from its missing-game lists.
+
 1. **C vs C++ Device Hierarchy**: Modern MAME (0.155+) uses C++ classes derived from `driver_device` and `device_t`, `MCFG_*` macros and member handlers. AdvanceMAME uses C functions (`READ8_HANDLER`, `WRITE8_HANDLER`, `DRIVER_INIT`, `MACHINE_RESET`, `VIDEO_START`, `VIDEO_UPDATE`).
 
 2. **Word vs. Byte Offsets**: Modern MAME 16-bit spaces (`AS_PROGRAM, 16`) pass word offsets (`offset 1` = byte 2), while AdvanceMAME memory maps use byte addresses (`ADDRESS_SPACE_PROGRAM, 8`, `AM_RANGE` in bytes). When porting address bit swaps or multiplexed registers, shift the masks: a modern `offset & 0x08` corresponds to `offset & 0x10` (e.g. a CRTC register word offset bit 3/4 swap is a byte offset bit 4/5 swap). Wrong masks compile without warnings but silently scramble tilemaps, palettes or sprite attributes.
