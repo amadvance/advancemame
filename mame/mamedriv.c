@@ -9162,4 +9162,12 @@ const game_driver * const drivers[] =
 	DRIVER( touksysp )
 	DRIVER( jokerush )
 
+	/* Gaelco PowerVR 250 */
+	DRIVER( atvtrack )
+	DRIVER( atvtracka )
+	DRIVER( gfootbal )
+	DRIVER( smashdrv )
+	DRIVER( smashdrvb )
+	DRIVER( smashdrvs )
+
 #endif	/* DRIVER_RECURSIVE */

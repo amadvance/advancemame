@@ -143,6 +143,7 @@ CPUS += RM7000
 CPUS += SH2
 CPUS += SH3BE
 CPUS += SH4LE
+CPUS += PMX1
 CPUS += DSP32C
 CPUS += PIC16C54
 CPUS += PIC16C55
@@ -761,6 +762,7 @@ $(OBJ)/fuuki.a: \
 	$(OBJ)/drivers/fuukifg3.o $(OBJ)/vidhrdw/fuukifg3.o \
 
 $(OBJ)/gaelco.a: \
+	$(OBJ)/drivers/atvtrack.o $(OBJ)/vidhrdw/powervr250.o \
 	$(OBJ)/drivers/gaelco.o $(OBJ)/vidhrdw/gaelco.o \
 	$(OBJ)/drivers/gaelco2.o $(OBJ)/machine/gaelco2.o $(OBJ)/vidhrdw/gaelco2.o \
 	$(OBJ)/drivers/gaelco3d.o $(OBJ)/vidhrdw/gaelco3d.o \

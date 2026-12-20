@@ -4,6 +4,11 @@
  * Intel Flash ROM emulation
  */
 
+/*
+ * Differences from MAME:
+ * Expose AMD 29F032 through the legacy flash interface.
+ */
+
 #ifndef _INTELFLASH_H_
 #define _INTELFLASH_H_
 
@@ -17,6 +22,7 @@
 
 #define FLASH_INTEL_28F640J5 (5)
 #define FLASH_MACRONIX_29L001MC (6)
+#define FLASH_AMD_29F032 (7)
 
 extern void intelflash_reset(int chip);
 extern void intelflash_init(int chip, int type, void* data);

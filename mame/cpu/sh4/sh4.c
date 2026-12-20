@@ -33,6 +33,13 @@
  * without that invalidation, legal when the instruction cache is off, runs
  * stale. With SH4_JIT_IGNORE_GAME_ICI the invalidations of the code in the
  * game RAM are ignored, for the games that invalidate without new code.
+ * The SCI transmit-ready status is modeled without a serial line connection.
+ * LDTLB and store queue remapping support the audio transfers of Smashing
+ * Drive. The operand cache RAM mapping follows CCR.OIX.
+ * Each SH-4 CPU has its own recompiler cache so the two processors on the
+ * Gaelco boards can run different code at the same virtual address.
+ * The internal registers and the operand cache RAM are kept outside the
+ * CPU context, so switching between two SH-4 CPUs copies only a few KB.
  */
 
 #include <math.h>
@@ -43,6 +50,9 @@
 #include "sh4.h"
 #include "../sh3/sh4regs.h"
 #include "../sh3/sh4dmac.h"
+
+#define SH4_INTERNAL_SIZE 16384
+#define SH4_OCRAM_SIZE 0x2000
 
 static struct sh4_state {
 	UINT32 ppc;
@@ -74,8 +84,12 @@ static struct sh4_state {
 
 	INT8 irq_line_state[17];
 
-	/* sh4 internal */
-	UINT32 m[16384];
+	/*
+	 * The internal registers and the operand cache RAM are allocated per CPU
+	 * outside the state: the legacy interface copies the whole state on each
+	 * switch between two SH-4 CPUs, and these 72 KB dominated that copy.
+	 */
+	UINT32* m;
 
 	/* timer regs handled manually for reuse */
 	UINT32 SH4_TSTR;
@@ -167,7 +181,9 @@ static struct sh4_state {
 	int ioport4_pullup;
 	int ioport4_direction;
 
-	/* This MMU simulation is good for the simple remap used on Naomi GD-ROM SQ access *ONLY* */
+	UINT64* ocram;
+
+	/* Only the store queue address translation is emulated. */
 	UINT32 sh4_tlb_address[64];
 	UINT32 sh4_tlb_data[64];
 	UINT8 sh4_mmu_enabled;
@@ -472,9 +488,25 @@ static WRITE64_HANDLER(sh4_p4_w)
 		sh4_internal_w(offset * 2 + 1, data >> 32, mem_mask >> 32);
 }
 
+static unsigned sh4_ocram_index(offs_t offset)
+{
+	/* CCR.OIX selects the address bit used to distinguish the two 4 KB banks. */
+	unsigned bank = BIT(sh4.m[CCR], 7) ? BIT(offset, 22) : BIT(offset, 10);
+	return (bank << 9) | (offset & 0x1ff);
+}
+
+static READ64_HANDLER(sh4_ocram_r)
+{
+	return sh4.ocram[sh4_ocram_index(offset)];
+}
+
+static WRITE64_HANDLER(sh4_ocram_w)
+{
+	COMBINE_DATA(&sh4.ocram[sh4_ocram_index(offset)]);
+}
+
 static ADDRESS_MAP_START(sh4_internal_map, ADDRESS_SPACE_PROGRAM, 64)
-	AM_RANGE(0x1c000000, 0x1c000fff) AM_RAM AM_MIRROR(0x01fff000)
-	AM_RANGE(0x1e000000, 0x1e000fff) AM_RAM AM_MIRROR(0x01fff000)
+	AM_RANGE(0x1c000000, 0x1fffffff) AM_READWRITE(sh4_ocram_r, sh4_ocram_w)
 	AM_RANGE(0xe0000000, 0xe000003f) AM_RAM AM_MIRROR(0x03ffffc0)
 	AM_RANGE(0xf6000000, 0xf7ffffff) AM_READWRITE(sh4_tlb_r, sh4_tlb_w)
 	AM_RANGE(0xfe000000, 0xffffffff) AM_READWRITE(sh4_p4_r, sh4_p4_w)
@@ -2681,6 +2713,19 @@ static inline void LDCSPC(const UINT16 opcode)
 }
 
 /**
+ * LDTLB
+ */
+static inline void LDTLB(const UINT16 opcode)
+{
+	unsigned index = (sh4.m[MMUCR] & MMUCR_URC) >> 10;
+
+	/* The program loads the UTLB before using PREF to send data through
+	 * the store queues. Preserve the virtual and physical page addresses. */
+	sh4.sh4_tlb_address[index] = (sh4.m[PTEH] & 0xfffffcff) | (sh4.m[PTEL] & 0x100);
+	sh4.sh4_tlb_data[index] = sh4.m[PTEL];
+}
+
+/**
  * PREF     @Rn
  */
 static inline void PREFM(const UINT16 opcode)
@@ -3536,7 +3581,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0x08 :  CLRT(opcode); break;
 	case 0x18 :  SETT(opcode); break;
 	case 0x28 :  CLRMAC(opcode); break;
-	case 0x38 :  TODO(opcode); break;
+	case 0x38 :  LDTLB(opcode); break;
 	case 0x48 :  CLRS(opcode); break;
 	case 0x58 :  SETS(opcode); break;
 	case 0x68 :  NOP(opcode); break;
@@ -3544,7 +3589,7 @@ static inline void execute_one_0000(const UINT16 opcode)
 	case 0x88 :  CLRT(opcode); break;
 	case 0x98 :  SETT(opcode); break;
 	case 0xa8 :  CLRMAC(opcode); break;
-	case 0xb8 :  TODO(opcode); break;
+	case 0xb8 :  LDTLB(opcode); break;
 	case 0xc8 :  CLRS(opcode); break;
 	case 0xd8 :  SETS(opcode); break;
 	case 0xe8 :  NOP(opcode); break;
@@ -4179,6 +4224,9 @@ static void sh4_init(int index, int clock, const void* config, int (*irqcallback
 	sh4.is_slave = !(mode & 0x80);
 	sh4.cpunum = index;
 	sh4.irq_callback = irqcallback;
+	sh4.m = auto_malloc(SH4_INTERNAL_SIZE * sizeof(UINT32));
+	sh4.ocram = auto_malloc(SH4_OCRAM_SIZE);
+	memset(sh4.ocram, 0, SH4_OCRAM_SIZE);
 	for (i = 0; i < 3; i++)
 		sh4.timer[i] = timer_alloc(sh4_tmu_timer);
 	for (i = 0; i < 4; i++)
@@ -4205,8 +4253,9 @@ static void sh4_reset(void)
 	memset(sh4.fr, 0, sizeof(sh4.fr));
 	memset(sh4.xf, 0, sizeof(sh4.xf));
 	sh4.r[15] = RL(4);
-	memset(sh4.m, 0, sizeof(sh4.m));
+	memset(sh4.m, 0, SH4_INTERNAL_SIZE * sizeof(UINT32));
 	sh4.m[RCR2] = 9;
+	sh4.m[SCSSR1] = 0x84;
 	sh4.SH4_IPRA = sh4.SH4_IPRC = 0;
 	sh4.SH4_TSTR = sh4.SH4_TOCR = sh4.SH4_TCPR2 = 0;
 	sh4.SH4_TCR0 = sh4.SH4_TCR1 = sh4.SH4_TCR2 = 0;
@@ -4271,7 +4320,7 @@ void sh4_set_fastram(int cpunum, UINT32 start, UINT32 end, UINT32 mirror, UINT64
 	sh4.fastram_end = end;
 	sh4.fastram_mirror = mirror;
 	cpuintrf_pop_context();
-	sh4_jit_init();
+	sh4_jit_init(cpunum);
 }
 
 void sh4_set_jit_flags(int cpunum, unsigned flags)

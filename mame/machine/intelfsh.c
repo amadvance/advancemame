@@ -13,6 +13,11 @@
  * as long as the game doesn't query the maker ID.
  */
 
+/*
+ * Differences from MAME:
+ * The legacy flash interface supports AMD 29F032 in Smashing Drive.
+ */
+
 #include "driver.h"
 #include "intelfsh.h"
 
@@ -115,6 +120,12 @@ void intelflash_init(int chip, int type, void* data)
 		c->size = 0x200000;
 		c->maker_id = 0xb0;
 		c->device_id = 0xd0;
+		break;
+	case FLASH_AMD_29F032 :
+		c->bits = 8;
+		c->size = 0x400000;
+		c->maker_id = 0x01;
+		c->device_id = 0x41;
 		break;
 	case FLASH_MACRONIX_29L001MC :
 		c->bits = 8;
@@ -285,7 +296,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 			c->flash_mode = FM_READSTATUS;
 			break;
 		case 0xaa : /* AMD ID select part 1 */
-			if ((address & 0xfff) == 0x555) {
+			if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555) {
 				c->flash_mode = FM_READAMDID1;
 			}
 			break;
@@ -295,37 +306,37 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		}
 		break;
 	case FM_READAMDID1 :
-		if ((address & 0xffff) == 0x2aa && (data & 0xff) == 0x55) {
+		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xffff)) == 0x2aa && (data & 0xff) == 0x55) {
 			c->flash_mode = FM_READAMDID2;
 		} else {
 			c->flash_mode = FM_NORMAL;
 		}
 		break;
 	case FM_READAMDID2 :
-		if ((address & 0xfff) == 0x555 && (data & 0xff) == 0x90) {
+		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0x90) {
 			c->flash_mode = FM_READAMDID3;
-		} else if ((address & 0xfff) == 0x555 && (data & 0xff) == 0x80) {
+		} else if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0x80) {
 			c->flash_mode = FM_ERASEAMD1;
-		} else if ((address & 0xfff) == 0x555 && (data & 0xff) == 0xa0) {
+		} else if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0xa0) {
 			c->flash_mode = FM_BYTEPROGRAM;
-		} else if ((address & 0xfff) == 0x555 && (data & 0xff) == 0xf0) {
+		} else if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0xf0) {
 			c->flash_mode = FM_NORMAL;
 		} else {
 			c->flash_mode = FM_NORMAL;
 		}
 		break;
 	case FM_ERASEAMD1 :
-		if ((address & 0xfff) == 0x555 && (data & 0xff) == 0xaa) {
+		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0xaa) {
 			c->flash_mode = FM_ERASEAMD2;
 		}
 		break;
 	case FM_ERASEAMD2 :
-		if ((address & 0xffff) == 0x2aa && (data & 0xff) == 0x55) {
+		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xffff)) == 0x2aa && (data & 0xff) == 0x55) {
 			c->flash_mode = FM_ERASEAMD3;
 		}
 		break;
 	case FM_ERASEAMD3 :
-		if ((address & 0xfff) == 0x555 && (data & 0xff) == 0x10) {
+		if ((address & (c->type == FLASH_AMD_29F032 ? 0x7ff : 0xfff)) == 0x555 && (data & 0xff) == 0x10) {
 			/* chip erase */
 			memset(c->flash_memory, 0xff, c->size);
 			c->flash_mode = FM_NORMAL;
@@ -356,7 +367,10 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 		case 8 :
 		{
 			UINT8* flash_memory = c->flash_memory;
-			flash_memory[ address ] = data;
+			if (c->type == FLASH_AMD_29F032)
+				flash_memory[address] &= data;
+			else
+				flash_memory[address] = data;
 		}
 		break;
 		}
