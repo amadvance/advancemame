@@ -12,7 +12,8 @@ Data sources:
   - support/curated.json: games that are not in MAME
   - support/platform.json: platform names by driver source file
   - support/exclude.json: catver.ini categories of the non arcade games, not
-    to be added to AdvanceMAME
+    to be added to AdvanceMAME. A genre ("Quiz") excludes all its subgenres, a
+    "genre / subgenre" ("Arcade / Skill Drop") excludes only that subgenre
   - support databases: cheat.dat, hiscore.dat, history.dat, category.ini,
     genre.ini, description.ini, advance/osd/adjust.h, advance/osd/startup.dat
 
@@ -181,6 +182,16 @@ def top_category(category):
 	return top
 
 
+def full_category(category):
+	"""Category as "genre / subgenre", without "* Mature *" and with the same spacing of the entries of support/exclude.json."""
+	return " / ".join(p.strip() for p in category.replace("* Mature *", "").split("/"))
+
+
+def is_excluded(category, excluded):
+	"""Category whose genre, or whose genre and subgenre, is in support/exclude.json."""
+	return top_category(category) in excluded or full_category(category) in excluded
+
+
 def read_curated(path):
 	with open(path, encoding="utf-8") as f:
 		data = json.load(f)
@@ -330,9 +341,9 @@ def main():
 	curated, curated_records = read_curated(args.curated)
 	with open(args.platform, encoding="utf-8") as f:
 		platforms = json.load(f)
-	# top categories of catver.ini, without subgenre and "* Mature *", as returned by top_category()
+	# genres of catver.ini, or "genre / subgenre" to exclude only one subgenre, matched by is_excluded()
 	with open(args.exclude, encoding="utf-8") as f:
-		excluded = set(json.load(f)["categories"])
+		excluded = set(full_category(c) for c in json.load(f)["categories"])
 	override, standalone = read_source_flags(ROOT)
 	rom_dirs = [] if args.no_chd else read_rom_dirs()
 
@@ -355,14 +366,14 @@ def main():
 		Family with categorized sets, all of them in the categories of support/exclude.json: its sets
 		without category are very likely of the same kind.
 		"""
-		tops = [top_category(catver[n]) for n in members if catver.get(n)]
-		return bool(tops) and all(t in excluded for t in tops)
+		cats = [catver[n] for n in members if catver.get(n)]
+		return bool(cats) and all(is_excluded(c, excluded) for c in cats)
 
 	def eligible(m):
 		"""MAME machine that AdvanceMAME should have."""
 		if m.isdevice or m.isbios or m.ismechanical or not m.runnable or not m.working:
 			return False
-		return top_category(catver.get(m.name, "")) not in excluded
+		return not is_excluded(catver.get(m.name, ""), excluded)
 
 	sections = []
 
@@ -440,7 +451,7 @@ def main():
 	broken = defaultdict(list)  # sourcefile -> (family, is clone, name)
 	partially_broken = []
 	for n in common:
-		if adv[n].working or not mame[n].working or top_category(catver.get(n, "")) in excluded:
+		if adv[n].working or not mame[n].working or is_excluded(catver.get(n, ""), excluded):
 			continue
 		line = "%-14s %s (%s, %s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, adv[n].manufacturer, cat_note(n))
 		working = working_relatives(n)
@@ -721,7 +732,7 @@ def main():
 
 	lines = []
 	for n in common:
-		if adv[n].working and not mame[n].working and top_category(catver.get(n, "")) not in excluded:
+		if adv[n].working and not mame[n].working and not is_excluded(catver.get(n, ""), excluded):
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or mame[n].year, cat_note(n)))
 	section("Working in AdvanceMAME, not working in MAME (excluding support/exclude.json)",
 		"Sets present in both, working in AdvanceMAME and not working in MAME: the AdvanceMAME status may be too optimistic.",
@@ -733,7 +744,7 @@ def main():
 	for n in common:
 		if not adv[n].working or not mame[n].working:
 			continue
-		if top_category(catver.get(n, "")) in excluded:
+		if is_excluded(catver.get(n, ""), excluded):
 			continue
 		a = adv[n].features
 		m = mame[n].features
@@ -812,7 +823,7 @@ def main():
 	# --- games of the non arcade categories, with the category of catver.ini
 	lines = []
 	for n in sorted(adv):
-		if top_category(catver.get(n, "")) in excluded:
+		if is_excluded(catver.get(n, ""), excluded):
 			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or (mame[n].year if n in mame else ""), cat_note(n)))
 	section("AdvanceMAME games in support/exclude.json categories",
 		"AdvanceMAME sets whose catver.ini category is one of the categories of support/exclude.json (slot machines, systems, computers, gambling, handhelds...). "
@@ -824,8 +835,8 @@ def main():
 		# the sets not in MAME have no catver.ini entry, then the AdvanceMAME category.ini, the parent and curated.json are tried
 		for c in (n, adv[n].cloneof):
 			if c and (catver.get(c) or adv_category.get(c)):
-				return top_category(catver.get(c) or adv_category.get(c))
-		return top_category(curated_genre.get(n) or "") or "no category"
+				return catver.get(c) or adv_category.get(c)
+		return curated_genre.get(n) or ""
 
 	adv_category = read_catver(os.path.join(ROOT, "support/category.ini"))
 	curated_genre = {n: rec.get("genre") for rec in curated_records for n in rec.get("shortnames", [])}
@@ -840,9 +851,10 @@ def main():
 			status = 1
 		else:
 			continue
-		genre = category(n)
-		if genre in excluded:
+		cat = category(n)
+		if is_excluded(cat, excluded):
 			continue
+		genre = top_category(cat) or "no category"
 		info = ", ".join(v for v in (a.year or (mame[n].year if n in mame else ""), a.manufacturer) if v)
 		# same platform of games.json, the sets of the unlisted source files are generic "Arcade"
 		groups[(platforms.get(a.sourcefile, "Arcade"), status)].append((a.description.lower(), "\t\t%s - %s (%s) - %s" % (n, a.description, info, genre)))
