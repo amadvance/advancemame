@@ -4,6 +4,13 @@
  * Core multi-CPU execution engine.
  */
 
+/**
+ * Differences from MAME:
+ *
+ * - The interleave computation stops at MAX_CPU, as a machine with MAX_CPU
+ *   CPUs has no dummy CPU at the end of the list.
+ */
+
 #include <math.h>
 #include "driver.h"
 #include "cheat.h"
@@ -1136,7 +1143,7 @@ static void compute_perfect_interleave(void)
 	/* start with a huge time factor and find the 2nd smallest cycle time */
 	perfect_interleave = time_zero;
 	perfect_interleave.subseconds = MAX_SUBSECONDS - 1;
-	for (cpunum = 1; Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++) {
+	for (cpunum = 1; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++) {
 		/* find the 2nd smallest cycle interval */
 		if (subseconds_per_cycle[cpunum] < smallest) {
 			perfect_interleave.subseconds = smallest;

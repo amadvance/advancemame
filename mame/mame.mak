@@ -1002,6 +1002,7 @@ $(OBJ)/midway.a: \
 	$(OBJ)/drivers/midyunit.o $(OBJ)/machine/midyunit.o $(OBJ)/vidhrdw/midyunit.o \
 	$(OBJ)/drivers/midzeus.o $(OBJ)/vidhrdw/midzeus.o \
 	$(OBJ)/drivers/omegrace.o \
+	$(OBJ)/drivers/predators.o \
 	$(OBJ)/drivers/seattle.o \
 	$(OBJ)/drivers/vegas.o \
 	$(OBJ)/drivers/williams.o $(OBJ)/machine/williams.o $(OBJ)/sndhrdw/williams.o $(OBJ)/vidhrdw/williams.o \

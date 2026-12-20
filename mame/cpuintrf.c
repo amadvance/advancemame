@@ -4,6 +4,13 @@
  * Core CPU interface functions and definitions.
  */
 
+/**
+ * Differences from MAME:
+ *
+ * - The CPU scan of the machine stops at MAX_CPU, as a machine with MAX_CPU
+ *   CPUs has no dummy CPU at the end of the list.
+ */
+
 #include "driver.h"
 
 void cquestrot_get_info(UINT32 state, union cpuinfo* info);
@@ -960,7 +967,7 @@ void cpuintrf_init(void)
 	/* compute information about the CPUs now if we have a machine */
 	if (Machine != NULL) {
 		/* loop over all defined CPUs */
-		for (totalcpu = 0; totalcpu < CPU_COUNT; totalcpu++) {
+		for (totalcpu = 0; totalcpu < MAX_CPU; totalcpu++) {
 			int cputype = Machine->drv->cpu[totalcpu].cpu_type;
 			char familyname[256];
 			int j;
