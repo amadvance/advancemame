@@ -242,17 +242,6 @@ static MACHINE_DRIVER_START(amuzy)
 	MDRV_SOUND_ROUTE(1, "right", 0.30)
 MACHINE_DRIVER_END
 
-ROM_START(shpchamp)
-	ROM_REGION(0x80000, REGION_CPU1, 0)
-	ROM_LOAD16_WORD_SWAP("s29al004.u1", 0x000000, 0x080000, CRC(194dc931) SHA1(eae05e6627d09daa4b71154f665237348bf0947c))
-
-	ROM_REGION(0x1000000, REGION_SOUND1, ROMREGION_ERASEFF)
-	ROM_LOAD("s29al016.u2", 0x000000, 0x200000, CRC(1c3d4fe9) SHA1(5907c60ea526258937affb0285cd34ac23176c6d))
-
-	ROM_REGION(0x200000, REGION_GFX1, 0)
-	ROM_LOAD16_WORD_SWAP("s29al016.u3", 0x000000, 0x200000, CRC(24939e4b) SHA1(1ca8252dc60de4288b5f7ee794e9bf85821d1160))
-ROM_END
-
 ROM_START(katori)
 	ROM_REGION(0x80000, REGION_CPU1, 0)
 	ROM_LOAD16_WORD_SWAP("29f400.u1", 0x000000, 0x080000, CRC(34b03727) SHA1(16d18ff7d322f1c1b297de89de3737d407c5a27e))
@@ -269,27 +258,5 @@ static DRIVER_INIT(amuzy_common)
 	ticket_dispenser_init(100, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
 }
 
-/*
- * The cartridge wires the OKI's A20 to the byte select pin of the sample
- * flash, so a word-mode dump of the chip holds the two 1 MB halves of the
- * OKI's address space interleaved byte by byte.
- */
-static DRIVER_INIT(amuzy)
-{
-	UINT8* rom = memory_region(REGION_SOUND1);
-	UINT8* copy = malloc_or_die(0x200000);
-	UINT32 i;
-
-	memcpy(copy, rom, 0x200000);
-	for (i = 0; i < 0x100000; ++i) {
-		rom[i] = copy[2 * i];
-		rom[0x100000 + i] = copy[2 * i + 1];
-	}
-	free(copy);
-
-	init_amuzy_common();
-}
-
 GAME(2005, katori, 0, amuzy, amuzy, amuzy_common, ROT0, "Amuzy Corporation", "Katori Attack (Japan, ver 1.03)", 0)
-GAME(2008, shpchamp, 0, amuzy, amuzy, amuzy, ROT0, "Amuzy Corporation", "Shippe Champion (Japan, ver 1.02)", 0)
 

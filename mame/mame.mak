@@ -853,7 +853,6 @@ $(OBJ)/jaleco.a: \
 	$(OBJ)/drivers/psychic5.o $(OBJ)/vidhrdw/psychic5.o \
 	$(OBJ)/drivers/pturn.o \
 	$(OBJ)/drivers/skyfox.o $(OBJ)/vidhrdw/skyfox.o \
-	$(OBJ)/drivers/stepstag.o \
 	$(OBJ)/drivers/tetrisp2.o $(OBJ)/vidhrdw/tetrisp2.o \
 
 $(OBJ)/kaneko.a: \
@@ -889,7 +888,6 @@ $(OBJ)/konami.a: \
 	$(OBJ)/drivers/crimfght.o $(OBJ)/vidhrdw/crimfght.o \
 	$(OBJ)/drivers/dbz.o $(OBJ)/vidhrdw/dbz.o \
 	$(OBJ)/drivers/ddrible.o $(OBJ)/vidhrdw/ddrible.o \
-	$(OBJ)/drivers/djmain.o $(OBJ)/vidhrdw/djmain.o \
 	$(OBJ)/drivers/fastfred.o $(OBJ)/vidhrdw/fastfred.o \
 	$(OBJ)/drivers/fastlane.o $(OBJ)/vidhrdw/fastlane.o \
 	$(OBJ)/drivers/finalizr.o $(OBJ)/vidhrdw/finalizr.o \
