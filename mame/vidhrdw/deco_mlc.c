@@ -10,11 +10,17 @@
  * combined into 8bpp with a flag.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * The sprites are drawn in back to front order in the whole frame, instead of
+ * front to back for each line. The ones that use the raster registers are drawn
+ * in bands of lines with the same register values.
+ */
+
 #include "driver.h"
 
 extern int mlc_raster_table[9][256];
-extern UINT32 mlc_clipper[32];
-static mame_bitmap* temp_bitmap;
 static UINT32 colour_mask, * mlc_buffered_spriteram;
 UINT32* mlc_vram, * mlc_clip_ram;
 
@@ -29,17 +35,9 @@ VIDEO_START(mlc)
 	else
 		colour_mask = 0x1f;
 
-	temp_bitmap = auto_bitmap_alloc_depth(512, 512, -32);
 	mlc_buffered_spriteram = auto_malloc(0x3000);
 
-	if (!temp_bitmap)
-		return 1;
-
 	return 0;
-}
-
-static void blitRaster(mame_bitmap* bitmap, int rasterMode)
-{
 }
 
 static void mlc_drawgfxzoom(mame_bitmap* dest_bmp, const gfx_element* gfx,
@@ -199,9 +197,7 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	int useIndicesInRom = 0;
 	int hibits = 0;
 	int tileFormat = 0;
-	int rasterMode = 0;
-	int lastRasterMode = 0;
-	int rasterDirty = 0;
+	int raster_set, band_y, last_y, hidden;
 	int clipper = 0;
 	rectangle user_clip;
 	UINT32* mlc_spriteram = mlc_buffered_spriteram; /* spriteram32 */
@@ -222,9 +218,10 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		 *         0x4000 - Y flip
 		 *         0x2000 - Auto-flicker (display sprite only every other frame)
 		 *         0x1000 - If set combine this 4bpp sprite & next one, into 8bpp sprite
-		 *         0x0800 - ?  (Not seen used anywhere)
+		 *         0x0800 - High bit of the clipping window (Stadium Hero '96)
 		 *         0x0400 - Use raster IRQ lookup table when drawing object
 		 *         0x0300 - Selects clipping window to use
+		 *         0x0180 - Selects the set of raster registers, if used
 		 *         0x00ff - Colour/alpha shadow enable
 		 * Word 2: 0x07ff - Y position
 		 * Word 3: 0x07ff - X position
@@ -241,7 +238,8 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		 *         0x1000 - Y flip
 		 *         0x0f00 - Height in tiles (0==16)
 		 *         0x00ff - Y position offset
-		 * Word 2: 0xff00 - ? (Always 0?)
+		 * Word 2: 0xfe00 - ? (Always 0?)
+		 *         0x0100 - Auto-flicker
 		 *         0x00c0 - If set use tile index as pointer into tile index array, else use as tile index directly
 		 *         0x0080 - If set tile index array format is 12 bit tile, 4 bit colour
 		 *         0x0040 - If set tile index array is 16 bit tile, 0 bit colour
@@ -259,18 +257,16 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		fx = mlc_spriteram[offs + 1] & 0x8000;
 		fy = mlc_spriteram[offs + 1] & 0x4000;
 		color = mlc_spriteram[offs + 1] & 0xff;
-		rasterMode = (mlc_spriteram[offs + 1] >> 10) & 0x1;
+		raster_set = (mlc_spriteram[offs + 1] & 0x400) ? (mlc_spriteram[offs + 1] >> 7) & 0x3 : 0;
 		clipper = (mlc_spriteram[offs + 1] >> 8) & 0x3;
 		indx = mlc_spriteram[offs + 0] & 0x3fff;
 		yscale = mlc_spriteram[offs + 4] & 0x3ff;
 		xscale = mlc_spriteram[offs + 5] & 0x3ff;
 		colorOffset = 0;
 
-		/*
-		 * Clip windows - this mapping seems odd, but is correct for Skull Fang and StadHr96,
-		 * however there are space for 8 clipping windows, where is the high bit? (Or is it ~0x400?)
-		 */
+		/* Clip windows - this mapping seems odd, but is correct for Skull Fang and StadHr96 */
 		clipper = ((clipper & 2) >> 1) | ((clipper & 1) << 1); /* Swap low two bits */
+		clipper |= (mlc_spriteram[offs + 1] & 0x800) >> 9;
 
 		user_clip.min_y = mlc_clip_ram[(clipper * 4) + 0];
 		user_clip.max_y = mlc_clip_ram[(clipper * 4) + 1];
@@ -303,6 +299,7 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		/* Lookup tiles/size in sprite index ram OR in the lookup rom */
 		if (mlc_spriteram[offs + 0] & 0x4000) {
 			index_ptr8 = rom + indx * 8; /* Byte ptr */
+			hidden = index_ptr8[5] & 0x01;
 			h = (index_ptr8[1] >> 0) & 0xf;
 			w = (index_ptr8[3] >> 0) & 0xf;
 
@@ -316,7 +313,6 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 				UINT8* index_ptr28 = rom + indx2 * 8;
 				sprite2 = (index_ptr28[7] << 8) | index_ptr28[6];
 			}
-			/* unused byte 5 */
 			yoffs = index_ptr8[0] & 0xff;
 			xoffs = index_ptr8[2] & 0xff;
 
@@ -335,6 +331,7 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		} else {
 			indx &= 0x1fff;
 			index_ptr = mlc_vram + indx * 4;
+			hidden = index_ptr[2] & 0x100;
 			h = (index_ptr[0] >> 8) & 0xf;
 			w = (index_ptr[1] >> 8) & 0xf;
 
@@ -370,89 +367,115 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 		if (fx) xmult = -1; else xmult = 1;
 		if (fy) ymult = -1; else ymult = 1;
 
-		ybase = y << 16;
-		if (fy)
-			ybase += (yoffs - 15) * (yscale << 8);
-		else
-			ybase -= yoffs * (yscale << 8);
+		/* split in bands of lines with the same values of the raster registers */
+		band_y = user_clip.min_y;
+		last_y = (hidden && (cpu_getcurrentframe() & 1)) ? -1 : user_clip.max_y; /* auto-flicker */
+		while (band_y <= last_y) {
+			int extra_x = 0;
+			int extra_y = 0;
+			int scalex = xscale << 8;
+			int tile_index = 0;
 
-		yinc = (yscale << 8) * 16;
+			if (raster_set) {
+				const int* reg_y = mlc_raster_table[raster_set * 3 - 3];
+				const int* reg_x = mlc_raster_table[raster_set * 3 - 2];
+				const int* reg_scale = mlc_raster_table[raster_set * 3 - 1];
 
-		if (fy) yinc = -yinc;
+				user_clip.min_y = band_y;
+				while (band_y < last_y && reg_y[band_y] == reg_y[band_y + 1] && reg_x[band_y] == reg_x[band_y + 1] && reg_scale[band_y] == reg_scale[band_y + 1])
+					++band_y;
+				user_clip.max_y = band_y;
 
-		for (by = 0; by < h; by++) {
-			int xbase = x << 16;
-			int xinc = (xscale << 8) * 16;
+				/* signed 11 bits */
+				extra_y = ((reg_y[band_y] & 0x7ff) ^ 0x400) - 0x400;
+				extra_x = ((reg_x[band_y] & 0x7ff) ^ 0x400) - 0x400;
+				scalex = xscale * (reg_scale[band_y] & 0x3ff);
+				++band_y;
+			} else
+				band_y = last_y + 1;
 
-			if (fx)
-				xbase += (xoffs - 15) * (xscale << 8);
+			ybase = (y + extra_y) << 16;
+			if (fy)
+				ybase += (yoffs - 15) * (yscale << 8);
 			else
-				xbase -= xoffs * (xscale << 8);
+				ybase -= yoffs * (yscale << 8);
 
-			if (fx) xinc = -xinc;
+			yinc = (yscale << 8) * 16;
 
-			for (bx = 0; bx < w; bx++) {
-				int tile = sprite;
-				int tile2 = sprite2;
+			if (fy) yinc = -yinc;
 
-				if (blockIsTilemapIndex) {
-					if (useIndicesInRom) {
-						const UINT8* ptr = rawrom + (sprite * 2);
-						tile = (*ptr) + ((*(ptr + 1)) << 8);
+			for (by = 0; by < h; by++) {
+				int xbase = (x + extra_x) << 16;
+				int xinc = scalex * 16;
 
-						if (use8bppMode) {
-							const UINT8* ptr2 = rawrom + (sprite2 * 2);
-							tile2 = (*ptr2) + ((*(ptr2 + 1)) << 8);
-						} else {
-							tile2 = 0;
-						}
+				if (fx)
+					xbase += (xoffs - 15) * scalex;
+				else
+					xbase -= xoffs * scalex;
 
-						if (tileFormat) {
-							colorOffset = (tile & 0xf000) >> 12;
-							tile = (tile & 0x0fff) | hibits;
-							tile2 = (tile2 & 0x0fff) | hibits;
-						} else {
-							colorOffset = 0;
-							tile = (tile & 0xffff) | (hibits << 2);
-							tile2 = (tile2 & 0xffff) | (hibits << 2);
-						}
-					} else {
-						const UINT32* ptr = mlc_vram + ((sprite) & 0x7fff);
-						tile = (*ptr) & 0xffff;
+				if (fx) xinc = -xinc;
 
-						if (tileFormat) {
-							colorOffset = (tile & 0xf000) >> 12;
-							tile = (tile & 0x0fff) | hibits;
-						} else {
-							colorOffset = 0;
-							tile = (tile & 0xffff) | (hibits << 2);
-						}
-
-						tile2 = 0;
-					}
+				/* skip the rows outside of the band */
+				if ((ybase >> 16) > user_clip.max_y || ((ybase + (yscale << 12)) >> 16) < user_clip.min_y) {
+					tile_index += w;
+					ybase += yinc;
+					continue;
 				}
 
-				if (rasterMode)
-					rasterDirty = 1;
+				for (bx = 0; bx < w; bx++) {
+					int tile = sprite + tile_index;
+					int tile2 = sprite2 + tile_index;
 
-				mlc_drawgfxzoom(/*rasterMode ? temp_bitmap : */ bitmap, Machine->gfx[0],
-					tile, tile2,
-					color + colorOffset, fx, fy, xbase, ybase,
-					&user_clip, trans, 0,
-					use8bppMode, (xscale << 8), (yscale << 8));
+					if (blockIsTilemapIndex) {
+						if (useIndicesInRom) {
+							const UINT8* ptr = rawrom + (tile * 2);
+							tile = (*ptr) + ((*(ptr + 1)) << 8);
 
-				sprite++;
-				sprite2++;
+							if (use8bppMode) {
+								const UINT8* ptr2 = rawrom + (tile2 * 2);
+								tile2 = (*ptr2) + ((*(ptr2 + 1)) << 8);
+							} else {
+								tile2 = 0;
+							}
 
-				xbase += xinc;
+							if (tileFormat) {
+								colorOffset = (tile & 0xf000) >> 12;
+								tile = (tile & 0x0fff) | hibits;
+								tile2 = (tile2 & 0x0fff) | hibits;
+							} else {
+								colorOffset = 0;
+								tile = (tile & 0xffff) | (hibits << 2);
+								tile2 = (tile2 & 0xffff) | (hibits << 2);
+							}
+						} else {
+							const UINT32* ptr = mlc_vram + (tile & 0x7fff);
+							tile = (*ptr) & 0xffff;
+
+							if (tileFormat) {
+								colorOffset = (tile & 0xf000) >> 12;
+								tile = (tile & 0x0fff) | hibits;
+							} else {
+								colorOffset = 0;
+								tile = (tile & 0xffff) | (hibits << 2);
+							}
+
+							tile2 = 0;
+						}
+					}
+
+					mlc_drawgfxzoom(bitmap, Machine->gfx[0],
+						tile, tile2,
+						color + colorOffset, fx, fy, xbase, ybase,
+						&user_clip, trans, 0,
+						use8bppMode, scalex, (yscale << 8));
+
+					++tile_index;
+
+					xbase += xinc;
+				}
+				ybase += yinc;
 			}
-			ybase += yinc;
 		}
-
-		if (lastRasterMode != 0 && rasterDirty) {
-			rasterDirty = 0;
-		}
-		lastRasterMode = rasterMode;
 
 		if (use8bppMode)
 			offs -= 8;
@@ -461,6 +484,8 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 
 VIDEO_EOF(mlc)
 {
+	int i, j;
+
 	/*
 	 * Spriteram is definitely double buffered, as the vram lookup tables
 	 * are often updated a frame after spriteram is setup to point to a new
@@ -468,6 +493,11 @@ VIDEO_EOF(mlc)
 	 * in several places, especially in Hoops.
 	 */
 	memcpy(mlc_buffered_spriteram, spriteram32, 0x3000);
+
+	/* start the new frame with the present raster registers, they are always in the last entry */
+	for (i = 0; i < 9; ++i)
+		for (j = 0; j < 255; ++j)
+			mlc_raster_table[i][j] = mlc_raster_table[i][255];
 }
 
 VIDEO_UPDATE(mlc)
