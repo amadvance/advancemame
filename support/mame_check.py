@@ -821,14 +821,35 @@ def main():
 		lines)
 
 	# --- games of the non arcade categories, with the category of catver.ini
-	lines = []
+	games = []
+	# counters of each support/exclude.json entry, and of the subgenres of the excluded genres
+	entry_count = defaultdict(int)
+	sub_count = defaultdict(lambda: defaultdict(int))
 	for n in sorted(adv):
-		if is_excluded(catver.get(n, ""), excluded):
-			lines.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or (mame[n].year if n in mame else ""), cat_note(n)))
+		cat = catver.get(n, "")
+		if not is_excluded(cat, excluded):
+			continue
+		games.append("%-14s %s (%s)%s" % (n, adv[n].description, adv[n].year or (mame[n].year if n in mame else ""), cat_note(n)))
+		top, full = top_category(cat), full_category(cat)
+		if top in excluded:
+			entry_count[top] += 1
+			sub_count[top][full] += 1
+		if full != top and full in excluded:
+			entry_count[full] += 1
+	lines = []
+	for entry in sorted(entry_count, key=lambda e: (-entry_count[e], e.lower())):
+		lines.append("    %-56s %d" % (entry, entry_count[entry]))
+		subs = sub_count.get(entry, {})
+		for sub in sorted(subs, key=lambda s: (-subs[s], s.lower())):
+			lines.append("        %-52s %d" % (sub, subs[sub]))
+	if lines:
+		lines.append("")
+	lines.extend(games)
 	section("AdvanceMAME games in support/exclude.json categories",
-		"AdvanceMAME sets whose catver.ini category is one of the categories of support/exclude.json (slot machines, systems, computers, gambling, handhelds...). "
+		"AdvanceMAME sets whose catver.ini category is one of the categories of support/exclude.json (slot machines, systems, computers, gambling, handhelds...), "
+		"preceded by the number of sets of each category and of each subgenre of the excluded genres. "
 		"Informational: these categories are excluded from the missing and working status sections.",
-		lines)
+		lines, count=len(games))
 
 	# --- changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform and status
 	def category(n):
