@@ -2035,30 +2035,6 @@ ROM_START(qberttst)
 	ROM_LOAD("qb-fg0.bin", 0x6000, 0x2000, CRC(2f695b85) SHA1(807d16459838f129e10b913890bbc95065d5dd40))
 ROM_END
 
-/* test rom, not a game */
-ROM_START(qbtrktst)
-	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
-	ROM_LOAD("qb-rom2.bin", 0xa000, 0x2000, CRC(fe434526) SHA1(4cfc5d52dd6c82163e035af82d6112c0c93a3797))
-	ROM_LOAD("qb-rom1.bin", 0xc000, 0x2000, CRC(55635447) SHA1(ca6acdef1c9e06b33efe1f0a2df2dfb03723cfbe))
-	ROM_LOAD("gv103_t-ball-test_rom0_2764.c11c12", 0xe000, 0x2000, CRC(5d390cd2) SHA1(9031926a6f6179e340b67c3a7949062b4a75e3cf))
-
-	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for sound cpu */
-	ROM_LOAD("qb-snd1.bin", 0xf000, 0x800, CRC(15787c07) SHA1(8b7d03fbf2ebaa71b3a7e2f636a0d1bb9b796e43))
-	ROM_RELOAD(0x7000, 0x800) /* A15 is not decoded */
-	ROM_LOAD("qb-snd2.bin", 0xf800, 0x800, CRC(58437508) SHA1(09d8053e7e99679b602dcda230d64db7fe6cb7f5))
-	ROM_RELOAD(0x7800, 0x800) /* A15 is not decoded */
-
-	ROM_REGION(0x2000, REGION_GFX1, ROMREGION_DISPOSE)
-	ROM_LOAD("qb-bg0.bin", 0x0000, 0x1000, CRC(7a9ba824) SHA1(12aa6df499eb6996ee35f56acac403ff6290f844)) /* chars */
-	ROM_LOAD("qb-bg1.bin", 0x1000, 0x1000, CRC(22e5b891) SHA1(5bb67e333255c0ea679ab4312256a8a71a950db8))
-
-	ROM_REGION(0x8000, REGION_GFX2, ROMREGION_DISPOSE)
-	ROM_LOAD("qb-fg3.bin", 0x0000, 0x2000, CRC(dd436d3a) SHA1(ae16087a6ceec84551b5d7aae4036e0ed432cbb7)) /* sprites */
-	ROM_LOAD("qb-fg2.bin", 0x2000, 0x2000, CRC(f69b9483) SHA1(06894a1474c79c1274efbd32d7371179e7e0a661))
-	ROM_LOAD("qb-fg1.bin", 0x4000, 0x2000, CRC(224e8356) SHA1(f7f26b879aa8b964ff6311136ed8157e44de736c))
-	ROM_LOAD("qb-fg0.bin", 0x6000, 0x2000, CRC(2f695b85) SHA1(807d16459838f129e10b913890bbc95065d5dd40))
-ROM_END
-
 ROM_START(insector)
 	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
 	ROM_LOAD("rom3", 0x8000, 0x2000, CRC(640881fd) SHA1(2832183e41ae7e631b61e4845fa68ce1c49edf29))
@@ -2483,7 +2459,6 @@ GAME(1982, qberta, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (US s
 GAME(1982, qbertj, qbert, qbert, qbert, qbert, ROT270, "Gottlieb (Konami license)", "Q*bert (Japan)", 0)
 GAME(1982, myqbert, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Mello Yello Q*bert", 0)
 GAME(1982, qberttst, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (early test version)", 0)
-GAME(1982, qbtrktst, qbert, qbert, qbert, 0, ROT270, "Gottlieb", "Q*bert Board Input Test Rom", 0)
 GAME(1982, insector, 0, gottlieb, insector, 0, ROT0, "Gottlieb", "Insector (prototype)", 0)
 GAME(1982, tylz, 0, gottlieb, tylz, 0, ROT0, "Mylstar", "Tylz (prototype)", GAME_IMPERFECT_SOUND) /* modified sound hw? */
 GAME(1984, argusg, 0, krull, argusg, 0, ROT0, "Gottlieb", "Argus (Gottlieb, prototype)", 0) /* aka Guardian / Protector? */

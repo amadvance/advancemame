@@ -1050,13 +1050,6 @@ static MACHINE_DRIVER_START(decocass)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(ctsttape)
-
-	/* basic machine hardware */
-	MDRV_IMPORT_FROM(decocass)
-	MDRV_MACHINE_RESET(ctsttape)
-MACHINE_DRIVER_END
-
 static MACHINE_DRIVER_START(clocknch)
 
 	/* basic machine hardware */
@@ -1356,16 +1349,6 @@ ROM_END
  * The Following use Dongle Type 1 (DE-0061)
  *  (dongle data same for each game)
  */
-
-ROM_START(ctsttape)
-	DECOCASS_COMMON_ROMS
-
-	ROM_REGION(0x00020, REGION_USER1, 0) /* dongle data */
-	ROM_LOAD("de-0061.pro", 0x0000, 0x0020, CRC(e09ae5de) SHA1(7dec067d0739a6dad2607132641b66880a5b7751))
-
-	ROM_REGION(0x10000, REGION_USER2, 0) /* (max) 64k for cassette image */
-	ROM_LOAD("testtape.cas", 0x0000, 0x2000, CRC(4f9d8efb) SHA1(5b77747dad1033e5703f06c0870441b54b4256c5))
-ROM_END
 
 ROM_START(clocknch)
 	DECOCASS_COMMON_ROMS
@@ -1908,7 +1891,6 @@ static DRIVER_INIT(decocrom)
 }
 
 BIOSB(1981, decocass, 0, decocass, decocass, decocass, decocass, ROT270, "Data East Corporation", "DECO Cassette System", 0)
-GAMEB(1981, ctsttape, decocass, decocass, ctsttape, decocass, decocass, ROT270, "Data East Corporation", "Test Tape (DECO Cassette) (US)", 0)
 GAMEB(1980, chwy, decocass, decocass, decocass, chwy, decocass, ROT270, "Data East Corporation", "Highway Chase (DECO Cassette) (US)", GAME_NOT_WORKING)
 GAMEB(1981, cterrani, decocass, decocass, cterrani, cterrani, decocass, ROT270, "Data East Corporation", "Terranean (DECO Cassette) (US)", 0)
 GAMEB(1981, cnebula, decocass, decocass, cnebula, cnebula, decocass, ROT270, "Data East Corporation", "Nebula (DECO Cassette) (UK)", 0)

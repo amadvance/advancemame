@@ -164,7 +164,6 @@ const game_driver * const drivers[] =
 	DRIVER( swarm )		/* hack */
 	DRIVER( zerotime )	/* hack */
 	DRIVER( starfght )	/* hack */
-	DRIVER( tst_galx )
 	DRIVER( pandajump )
 	DRIVER( pandajump2 )
 	DRIVER( gmgalax )	/* bootleg */
@@ -1307,7 +1306,6 @@ const game_driver * const drivers[] =
 	DRIVER( steelwkr )	/* (c) 1980 Taito */
 	DRIVER( m79amb )
 	DRIVER( alieninvp2 )
-	DRIVER( tst_invd )
 	DRIVER( sitv )
 	DRIVER( sicv )
 	DRIVER( sisv )
@@ -1429,7 +1427,6 @@ const game_driver * const drivers[] =
 	DRIVER( pigskin )	/* (c) 1990 */
 
 	/* Bally / Sente games */
-	DRIVER( sentetst )
 	DRIVER( cshift )	/* (c) 1984 */
 	DRIVER( gghost )	/* (c) 1984 */
 	DRIVER( teamht )
@@ -1626,7 +1623,6 @@ const game_driver * const drivers[] =
 	DRIVER( qbertj )	/* GV-103 (c) 1982 Gottlieb + Konami license */
 	DRIVER( myqbert )	/* GV-103?(c) 1982 Gottlieb */
 	DRIVER( qberttst )	/* GV-103 (c) 1982 Gottlieb */
-	DRIVER( qbtrktst )	/* GV-103 (c) 1982 Gottlieb */
 	DRIVER( insector )	/* GV-??? (c) 1982 Gottlieb - never released */
 	DRIVER( tylz )		/* GV-??? (c) 1982 Gottlieb - never released */
 	DRIVER( argusg )	/* GV-??? (c) 1982 Gottlieb - never released */
@@ -3474,8 +3470,6 @@ const game_driver * const drivers[] =
 	DRIVER( fbaitmcu )
 	DRIVER( fbaitmcj )
 	DRIVER( fbaitmca )
-	DRIVER( cr589fw )
-	DRIVER( cr589fwa )
 	DRIVER( kicknkick )
 
 	/* Mitchell games */
@@ -4476,7 +4470,6 @@ const game_driver * const drivers[] =
 	DRIVER( shorsepl )
 	DRIVER( shorsep )
 	DRIVER( shootpl )
-	DRIVER( hopper )
 	DRIVER( mushi2k3 )
 	DRIVER( shootplm )
 	DRIVER( shootplmp )
@@ -4575,16 +4568,12 @@ const game_driver * const drivers[] =
 	DRIVER( vathlete )
 	DRIVER( luptype )
 	DRIVER( mok )
-	DRIVER( ngdup23a )
-	DRIVER( ngdup23c )
-	DRIVER( ngdup23e )
 	DRIVER( dragntra )
 	DRIVER( dragntr )
 	DRIVER( puyofevj )
 	DRIVER( puyofev )
 	DRIVER( dragntr2 )
 	DRIVER( dragntr3 )
-	DRIVER( ndcfboxa )
 	DRIVER( gundmgd )
 	DRIVER( sfz3ugd )
 	DRIVER( cvsgd )
@@ -4937,7 +4926,6 @@ const game_driver * const drivers[] =
 
 		/* cassette system, parent is decocass */
 	DRIVER( decocass )
-	DRIVER( ctsttape )	/* ? */
 	DRIVER( cterrani )	/* 04 (c) 1981 */
 	DRIVER( cnebula )	/* 06 (c) 1981 */
 	DRIVER( castfant )	/* 07 (c) 1981 */

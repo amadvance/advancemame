@@ -34841,11 +34841,6 @@
 :ctornado:00000000:001D:00000006:FFFFFFFF:Infinite Lives PL1
 :ctornado:00000000:001E:00000006:FFFFFFFF:Infinite Lives PL2
 
-; [ Test Tape (Cassette) ]
-:ctsttape:60000000:000000:00000000:00000000:[ Now you really don't expect ]
-:ctsttape:60000000:000000:00000000:00000000:[ a cheat for this diagnostic ]
-:ctsttape:60000000:000000:00000000:00000000:[ tape...........DO YOU??!!   ]
-
 ; [ Cuby Bop (Location Test) ]
 :cubybop:00000000:8240:00000009:FFFFFFFF:Infinite Credits
 :cubybop:00000000:8403:00000009:FFFFFFFF:Infinite Time
@@ -139310,11 +139305,6 @@
 :qberttst:00000000:008A:000000E1:FFFFFFFF:Green ball freeze endless
 :qberttst:00000000:0085:00000080:FFFFFFFF:No Enemies
 
-; [ Q*bert Board Input Test Rom ]
-:qbtrktst:60000000:0000:00000000:00000000:[ Now you really don't expect ]
-:qbtrktst:60000000:0000:00000000:00000000:[ a cheat for this diagnostic ]
-:qbtrktst:60000000:0000:00000000:00000000:[ ROM...........DO YOU??!!    ]
-
 ; [ Quiz Crayon Shinchan (Japan) ]
 :qcrayon:00000000:100A0A:0000000A:FFFFFFFF:Infinite Time
 :qcrayon:00000001:100A0E:00000001:FFFFFFFF:Complete this Quiz Fast Now!:Just answer one question correctly
@@ -150380,11 +150370,6 @@
 :senkyua:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :senkyua:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :senkyua:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Sente Diagnostic Cartridge ]
-:sentetst:60000000:000000:00000000:00000000:[Now you really don't expect]
-:sentetst:60000000:000000:00000000:00000000:[a cheat for this diagnostic]
-:sentetst:60000000:000000:00000000:00000000:[cartridge......DO YOU??!!  ]
 
 ; [ SAR - Search And Rescue (Japan version 3) ]
 :searcharj:00000000:40121:00000099:FFFFFFFF:Infinite Lives PL1
@@ -184465,16 +184450,6 @@
 :tstrikea:00110000:0B0A:0000D601:FFFFFFFF:Always Have Maximum Shot Power (3/3)
 :tstrikea:00000000:0D91:00000000:FFFFFFFF:Rapid Fire - Shot
 :tstrikea:00000000:0B16:00000000:FFFFFFFF:Rapid Fire - Missile
-
-; [ Galaxian Test ROM ]
-:tst_galx:60000000:0000:00000000:00000000:[ Now you really don't expect ]
-:tst_galx:60000000:0000:00000000:00000000:[ a cheat for this diagnostic ]
-:tst_galx:60000000:0000:00000000:00000000:[ ROM...........DO YOU??!!    ]
-
-; [ Space Invaders Test ROM ]
-:tst_invd:60000000:0000:00000000:00000000:[ Now you really don't expect ]
-:tst_invd:60000000:0000:00000000:00000000:[ a cheat for this diagnostic ]
-:tst_invd:60000000:0000:00000000:00000000:[ ROM...........DO YOU??!!    ]
 
 ; [ Table Tennis Champions (set 1) ]
 :ttchamp:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1

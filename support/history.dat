@@ -189188,17 +189188,6 @@ This game is known outside Japan as "Battle Balls".
 $end
 
 
-$info=sentetst,
-$bio
-
-Sente Diagnostic Cartridge (c) 1984 Bally Sente.
-
-
-A cartridge used to test the components of Bally Sente game machines.
-
-$end
-
-
 $info=minigolf,minigolfb,
 $bio
 
@@ -229926,20 +229915,6 @@ Players : 2
 Control : stick
 
 Buttons : 2
-
-$end
-
-
-$info=ctsttape,
-$bio
-
-Test Tape (c) 1981 Data East.
-
-
-- TRIVIA -
-
-
-This Test Tape runs on the DECO Cassette System hardware.
 
 $end
 

@@ -4325,14 +4325,6 @@ ROM_START(sinvemag)
 	ROM_LOAD("emag_si.f", 0x1c00, 0x0400, CRC(077f5ef2) SHA1(625de6839073ac4c904f949efc1b2e0afea5d676))
 ROM_END
 
-ROM_START(tst_invd)
-	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
-	ROM_LOAD("test.h", 0x0000, 0x0800, CRC(f86a2eea) SHA1(4a72ff01f3e6d16bbe9bf7f123cd98895bfbed9a)) /*  The Test ROM */
-	ROM_LOAD("invaders.g", 0x0800, 0x0800, CRC(6bfaca4a) SHA1(16f48649b531bdef8c2d1446c429b5f414524350))
-	ROM_LOAD("invaders.f", 0x1000, 0x0800, CRC(0ccead96) SHA1(537aef03468f63c5b9e11dd61e253f7ae17d9743))
-	ROM_LOAD("invaders.e", 0x1800, 0x0800, CRC(14e538b0) SHA1(1d6ca0c99f9df71e2990b610deb9d7da0125e2d8))
-ROM_END
-
 ROM_START(alieninvp2)
 	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
 	ROM_LOAD("1h.bin", 0x0000, 0x0800, CRC(c46df7f4) SHA1(eec34b3d5585bae03c7b80585daaa05ddfcc2164))
@@ -5335,7 +5327,6 @@ GAME(1978, spaceatt, invaders, invaders, invaders, invaders, ROT270, "bootleg (V
 GAME(1980, spaceat2, invaders, invaders, spaceatt, invaders, ROT270, "bootleg (Video Games UK)", "Space Attack II (bootleg of Super Invaders)", 0)
 GAME(1980 ? , sinvzen, invaders, invaders, spaceatt, invaders, ROT270, "Taito / Zenitone-Microsec", "Super Invaders (Zenitone-Microsec)", 0)
 GAME(1978, sinvemag, invaders, invaders, sinvemag, invaders, ROT270, "bootleg (Emag)", "Super Invaders (Emag bootleg set 1)", 0)
-GAME(19 ? ? , tst_invd, invaders, invaders, invaders, invaders, ROT0, "<unknown>", "Space Invaders Test ROM", 0)
 GAME(19 ? ? , alieninvp2, invaders, invaders, earthinv, invaders, ROT270, "bootleg", "Alien Invasion Part II", 0)
 GAME(1978, spceking, invaders, invaders, spceking, invaders, ROT270, "Taito / Leijac", "Space King", 0)
 GAME(1978, spcewars, invaders, invaders, invadpt2, invaders, ROT270, "Taito / Sanritsu", "Space War (Sanritsu)", 0)
