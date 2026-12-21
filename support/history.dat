@@ -116668,38 +116668,6 @@ Manual designer : Y. Tanabe
 $end
 
 
-$info=lucky8,
-$bio
-
-Lucky 8 Lines (c) 1989 Falcon.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 1 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 224 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 32
-
-
-Players : 1
-
-Buttons : 4
-
-$end
-
-
 $info=lunarbat,lunarba1,
 $bio
 

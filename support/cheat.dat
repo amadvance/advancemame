@@ -94972,16 +94972,6 @@
 :lastduelb:00000001:FF89F6:00000006:FFFFFFFF:Get Shotgun Now! PL2
 :lastduelb:00000001:FF89F6:00000008:FFFFFFFF:Get Flame Now! PL2
 
-; [ Lucky 8 Lines ]
-:lucky8:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:lucky8:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ Lucky & Wild ]
 :luckywld:00000000:107156:00000075:FFFFFFFF:Infinite Time
 :luckywld:00010000:107157:00000030:FFFFFFFF:Infinite Time (2/2)
@@ -200124,7 +200114,6 @@
 ; { Reason 01 } ; littlerb  [ Little Robin ]
 ; { Reason 01 } ; lockon    [ Lock-On ]
 ; { Reason 01 } ; lostwsga  [ Lost World, The ]
-; { Reason 01 } ; lucky8    [ Lucky 8 Lines ]
 ; { Reason 01 } ; magdrop   [ Magical Drop (Japan, Version 1.1, 1995.06.21) ]
 ; { Reason 01 } ; magdropp  [ Magical Drop Plus 1 (Japan, Version 2.1, 1995.09.12) ]
 ; { Reason 01 } ; manxtt    [ Manx TT Superbike ]
