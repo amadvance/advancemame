@@ -735,7 +735,7 @@ ROM_START(llander)
 	ROM_LOAD("034598.01", 0x5000, 0x0800, CRC(9c4ffa68) SHA1(eb4ffc289d254f699f821df3146aa2c6cd78597f))
 	/* This _should_ be the rom for international versions. */
 	/* Unfortunately, is it not currently available. */
-	ROM_LOAD("034597.01", 0x5800, 0x0800, NO_DUMP)
+	ROM_LOAD("034597-01.m3", 0x5800, 0x0800, CRC(ebb744f2) SHA1(e685b094c1261a351e4e82dfb487462163f136a4)) /* built from original Atari source code */
 
 	/* Vector generator state PROM. */
 	ROM_REGION(0x100, REGION_PROMS, 0)
@@ -753,7 +753,7 @@ ROM_START(llander1)
 	ROM_LOAD("034598.01", 0x5000, 0x0800, CRC(9c4ffa68) SHA1(eb4ffc289d254f699f821df3146aa2c6cd78597f))
 	/* This _should_ be the rom for international versions. */
 	/* Unfortunately, is it not currently available. */
-	ROM_LOAD("034597.01", 0x5800, 0x0800, NO_DUMP)
+	ROM_LOAD("034597-01.m3", 0x5800, 0x0800, CRC(ebb744f2) SHA1(e685b094c1261a351e4e82dfb487462163f136a4)) /* built from original Atari source code */
 
 	/* Vector generator state PROM. */
 	ROM_REGION(0x100, REGION_PROMS, 0)

@@ -511,7 +511,7 @@ ROM_START(pettanp)
 	ROM_LOAD("tvg1-16.2", 0x0000, 0x2000, CRC(e36009f6) SHA1(72c485e8c19fbfc9c850094cfd87f1055154c0c5))
 
 	ROM_REGION(0x0800, REGION_USER3, 0) /* Fujitsu MB8841 4-bit MCU internal ROM, not emulated */
-	ROM_LOAD("sun-8212.ic3", 0x0000, 0x0800, NO_DUMP) /* very likely the same as banbam */
+	ROM_LOAD("sun-8212.ic3", 0x0000, 0x0800, CRC(8869611e) SHA1(c6443f3bcb0cdb4d7b1b19afcbfe339c300f36aa))
 
 	ROM_REGION(0x6000, REGION_GFX1, ROMREGION_DISPOSE) /* sprite */
 	ROM_LOAD("tvg6-16.90", 0x0000, 0x2000, CRC(6905d9d5) SHA1(586bf72bab5ab6e3e319c925decc16d7f3711af1))

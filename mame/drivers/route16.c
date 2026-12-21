@@ -622,8 +622,8 @@ ROM_START(spacecho)
 
 	ROM_REGION(0x0200, REGION_PROMS, 0)
 	/* The upper 128 bytes are 0's, used by the hardware to blank the display */
-	ROM_LOAD("pr09", 0x0000, 0x0100, BAD_DUMP CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca)) /* top bitmap */
-	ROM_LOAD("pr10", 0x0100, 0x0100, BAD_DUMP CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca)) /* bottom bitmap */
+	ROM_LOAD("pr09", 0x0000, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca)) /* top bitmap */
+	ROM_LOAD("pr10", 0x0100, 0x0100, CRC(08793ef7) SHA1(bfc27aaf25d642cd57c0fbe73ab575853bd5f3ca)) /* bottom bitmap */
 ROM_END
 
 /**

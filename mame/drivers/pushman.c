@@ -508,8 +508,8 @@ ROM_START(pushman)
 	ROM_REGION(0x10000, REGION_CPU2, 0)
 	ROM_LOAD("pushman.013", 0x00000, 0x08000, CRC(adfe66c1) SHA1(fa4ed13d655c664b06e9b91292d2c0a88cb5a569))
 
-	ROM_REGION(0x01000, REGION_CPU3, 0) /* not from this set, check behavior is the same */
-	ROM_LOAD("pushman.uc", 0x00000, 0x01000, BAD_DUMP CRC(d7916657) SHA1(89c14c6044f082fffe2a8f86d0a82336f4a110a2))
+	ROM_REGION(0x01000, REGION_CPU3, 0) /* verified to be the same for all the dumped versions */
+	ROM_LOAD("pushman.uc", 0x00000, 0x01000, CRC(d7916657) SHA1(89c14c6044f082fffe2a8f86d0a82336f4a110a2))
 
 	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("pushman.001", 0x00000, 0x08000, CRC(626e5865) SHA1(4ab96c8512f439d18390094d71a898f5c576399c))
@@ -538,8 +538,8 @@ ROM_START(pushmana)
 	ROM_REGION(0x10000, REGION_CPU2, 0)
 	ROM_LOAD("pushman.013", 0x00000, 0x08000, CRC(adfe66c1) SHA1(fa4ed13d655c664b06e9b91292d2c0a88cb5a569)) /* missing from this set? */
 
-	ROM_REGION(0x01000, REGION_CPU3, 0) /* not from this set, check behavior is the same */
-	ROM_LOAD("pushman.uc", 0x00000, 0x01000, BAD_DUMP CRC(d7916657) SHA1(89c14c6044f082fffe2a8f86d0a82336f4a110a2))
+	ROM_REGION(0x01000, REGION_CPU3, 0) /* verified to be the same for all the dumped versions */
+	ROM_LOAD("pushman.uc", 0x00000, 0x01000, CRC(d7916657) SHA1(89c14c6044f082fffe2a8f86d0a82336f4a110a2))
 
 	ROM_REGION(0x10000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("pushmana.130", 0x00000, 0x10000, CRC(f83f92e7) SHA1(37f337d7b496f8d81eed247c80390a6aabcf4b95))

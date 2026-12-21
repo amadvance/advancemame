@@ -5906,7 +5906,7 @@ ROM_START(martmast)
 	/* CPU2 = Z80, romless, code uploaded by 68k */
 
 	ROM_REGION(0x4000, REGION_CPU3, 0) /* ARM protection ASIC - internal rom */
-	ROM_LOAD("martial_masters_v102_usa.asic", 0x000000, 0x04000, BAD_DUMP CRC(a6c0828c) SHA1(0a5bda56dca264c3c7ff7698b8f699563f203c4d)) /* not verified, could be bad */
+	ROM_LOAD("martial_masters_v102_usa.asic", 0x000000, 0x04000, CRC(a6c0828c) SHA1(0a5bda56dca264c3c7ff7698b8f699563f203c4d)) /* not verified, could be bad */
 
 	ROM_REGION(0x400000, REGION_USER1, 0) /* Protection Data (encrypted external ARM data) */
 	ROM_LOAD("v102_16m.u10", 0x000000, 0x200000, CRC(18b745e6) SHA1(7bcb58dd3a2d6072f492cf0dd7181cb061c1f49d))

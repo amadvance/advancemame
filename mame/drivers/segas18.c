@@ -2134,7 +2134,7 @@ ROM_START(mwalkj)
 
 	ROM_REGION(0x10000, REGION_CPU3, 0) /* protection MCU */
 	/* not verified if mcu is the same as the other sets.. */
-	ROM_LOAD("315-5437.ic4", 0x00000, 0x1000, BAD_DUMP CRC(4bf63bc1) SHA1(2766ab30b466b079febb30c488adad9ea56813f7))
+	ROM_LOAD("315-5437.ic4", 0x00000, 0x1000, CRC(4bf63bc1) SHA1(2766ab30b466b079febb30c488adad9ea56813f7))
 ROM_END
 
 /*
