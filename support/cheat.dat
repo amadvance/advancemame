@@ -2661,13 +2661,6 @@
 :bloodbroj:00000001:80F34:00000001:FFFFFFFF:Get Semi-Auto Gun Now! PL2
 :bloodbroj:00000001:80F34:00000002:FFFFFFFF:Get Full-Auto Gun Now! PL2
 
-; [ beatmania complete MIX (ver JA-C) ]
-:bmcompmx:00000000:4053A1:0000000B:FFFFFFFF:Infinite Credits
-:bmcompmx:00000000:404691:00000001:FFFFFFFF:Free All Songs
-:bmcompmx:00000000:404CFD:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:bmcompmx:00000000:404CFF:00000038:FFFFFFFF:Groove Meter always 100% PL2
-;The above cheats have not yet been tested
-
 ; [ Boggy '84 ]
 :boggy84:20900000:19B8:00003C18:FFFFFFFF:Invincibility
 :boggy84:20910000:1CEF:00003518:FFFFFFFF:Invincibility (2/9):1st = RD.1 Monkey, 2nd = RD.1 Enemy
@@ -6174,11 +6167,6 @@
 :hiimpactp:00000000:0020A550:0000003C:FFFFFFFF:Infinite Quarter Time
 :hiimpactp:00000001:0020A54E:00000000:FFFFFFFF:Finish Quarter Now!
 :hiimpactp:00010001:0020A550:00000000:FFFFFFFF:Finish Quarter Now! (2/2)
-
-; [ hiphopmania complete MIX (ver UA-B) ]
-:hmcompmx:00000000:4053A7:0000000B:FFFFFFFF:Infinite Credits
-:hmcompmx:00000000:404D03:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:hmcompmx:00000000:404D05:00000038:FFFFFFFF:Groove Meter always 100% PL2
 
 ; [ Heavy Smash (Europe version -2) ]
 :hvysmsh:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
@@ -25054,99 +25042,6 @@
 :blzntrnd:00000000:FF80E8:000000FF:FFFFFFFF:Infinite Energy PL4
 :blzntrnd:00000001:FF80E8:00000000:FFFFFFFF:Drain all Energy Now! PL4
 
-; [ beatmania (ver JA-B) ]
-:bm1stmix:00000000:405141:0000000B:FFFFFFFF:Infinite Credits
-:bm1stmix:00000000:4071DA:00000032:FFFFFFFF:Music always at 50 BPM:Must be enabled before you select a song. Doesn't work for songs that vary the BPM while playing.
-:bm1stmix:00010000:40D80A:00000032:FFFFFFFF:Music always at 50 BPM (2/2)
-:bm1stmix:00000000:4071DA:00000096:FFFFFFFF:Music always at 150 BPM:Must be enabled before you select a song. Doesn't work for songs that vary the BPM while playing.
-:bm1stmix:00010000:40D80A:00000096:FFFFFFFF:Music always at 150 BPM (2/2)
-:bm1stmix:00000000:404AA7:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:bm1stmix:00000000:404AA9:00000038:FFFFFFFF:Groove Meter always 100% PL2
-;The above cheats have not yet been tested
-
-; [ beatmania 2nd MIX (ver JA-B) ]
-:bm2ndmix:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bm2ndmix:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ beatmania 2nd MIX (ver JA-A) ]
-:bm2ndmixa:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bm2ndmixa:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ beatmania 4th MIX (ver JA-A) ]
-:bm4thmix:00000000:405835:0000000B:FFFFFFFF:Infinite Credits
-:bm4thmix:00000000:40A3C1:00000001:FFFFFFFF:Free All Songs
-:bm4thmix:00010000:40A3C3:00000001:FFFFFFFF:Free All Songs (2/2)
-:bm4thmix:00000000:407C15:00000032:FFFFFFFF:Music always at 50 BPM:Must be enabled before you select a song. Doesn't work for songs that vary the BPM while playing.
-:bm4thmix:00010000:40D606:00000032:FFFFFFFF:Music always at 50 BPM (2/2)
-:bm4thmix:00000000:407C15:00000096:FFFFFFFF:Music always at 150 BPM:Must be enabled before you select a song. Doesn't work for songs that vary the BPM while playing.
-:bm4thmix:00010000:40D606:00000096:FFFFFFFF:Music always at 150 BPM (2/2)
-:bm4thmix:00000000:409F29:00000000:FFFFFFFF:Poor Notes always 0 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F29:000000FF:FFFFFFFF:Poor Notes always 255 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F27:00000000:FFFFFFFF:Bad Notes always 0 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F27:000000FF:FFFFFFFF:Bad Notes always 255 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F25:00000000:FFFFFFFF:Good Notes always 0 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F25:000000FF:FFFFFFFF:Good Notes always 255 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F23:00000000:FFFFFFFF:Great Notes always 0 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F23:000000FF:FFFFFFFF:Great Notes always 255 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F2B:00000000:FFFFFFFF:Flashing Great Notes always 0 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F2B:000000FF:FFFFFFFF:Flashing Great Notes always 255 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409E0B:000000FF:FFFFFFFF:Note count always 255 PL1:This cheat maybe Buggy
-:bm4thmix:00000000:409F4B:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:bm4thmix:00000000:409F4D:00000038:FFFFFFFF:Groove Meter always 100% PL2
-;The above cheats have not yet been tested
-
-; [ beatmania 5th MIX (ver JA-A) ]
-:bm5thmix:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bm5thmix:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ beatmania 6th MIX (ver JA-A) ]
-:bm6thmix:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bm6thmix:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Blade Master (World) ]
 :bmaster:00000000:E7070:0000009A:FFFFFFFF:Infinite Time
 :bmaster:60000000:00000:00000000:00000000:[These Start on Stage cheats]
@@ -25184,48 +25079,6 @@
 :bmcbowl:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
 :bmcbowl:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :bmcbowl:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ beatmania complete MIX 2 (ver JA-A) ]
-:bmcompm2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bmcompm2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ beatmania CORE REMIX (ver JA-A) ]
-:bmcorerm:00000000:405837:0000000B:FFFFFFFF:Infinite Credits
-:bmcorerm:00000000:40A66F:00000001:FFFFFFFF:Free All Songs
-:bmcorerm:00010000:40A671:00000001:FFFFFFFF:Free All Songs (2/2)
-:bmcorerm:00000000:407BBD:00000032:FFFFFFFF:Music always at 50 BPM:Must be enabled before you select a song. Doesn't work for songs that vary the BPM while playing.
-:bmcorerm:00010000:40CE06:00000032:FFFFFFFF:Music always at 50 BPM (2/2)
-:bmcorerm:00000000:407BBD:00000096:FFFFFFFF:Music always at 150 BPM:Must be enabled before you select a song. Doesn't work for songs that vary the BPM while playing.
-:bmcorerm:00010000:40CE06:00000096:FFFFFFFF:Music always at 150 BPM (2/2)
-:bmcorerm:00000000:40A1E1:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:bmcorerm:00000000:40A1E3:00000038:FFFFFFFF:Groove Meter always 100% PL2
-;The above cheats have not yet been tested
-
-; [ beatmania f. Dreams Come True (ver JA-A) ]
-:bmdct:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:bmdct:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Vs. Raid on Bungeling Bay (Japan) ]
 :bnglngby:00000000:00D4:00000009:FFFFFFFF:Infinite Lives
@@ -64900,11 +64753,6 @@
 :hkagerou:00100001:701D:00000000:FFFFFFFF:Clear Credits Now!
 :hkagerou:00300000:6028:1D290901:FFFFFFFF:Always Have Good Card:You need to understand the rules of the Hanafuda to win the game if you use Always Have Good Card
 :hkagerou:00000000:627B:00000007:FFFFFFFF:Infinite Thinking Time
-
-; [ hiphopmania complete MIX 2 (ver UA-A) ]
-:hmcompm2:00000000:405835:0000000B:FFFFFFFF:Infinite Credits
-:hmcompm2:00000000:40A1B9:00000038:FFFFFFFF:Groove Meter always 100% PL1
-:hmcompm2:00000000:40A1BB:00000038:FFFFFFFF:Groove Meter always 100% PL2
 
 ; [ Hana Yayoi (Japan) ]
 :hnayayoi:00000001:790E:00000099:FFFFFFFF:Get Maximum Points Now!
@@ -127838,46 +127686,6 @@
 :p47j:00000001:0F0C3F:00000003:FFFFFFFF:Get Extra weapon - T Now! PL2
 :p47j:00000001:0F0C3F:00000004:FFFFFFFF:Get Extra weapon - B Now! PL2
 
-; [ Paca Paca Passion (PPP1/VER.A2) ]
-:pacapp:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:pacapp:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Paca Paca Passion 2 (PKS1/VER.A) ]
-:pacapp2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:pacapp2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Paca Paca Passion Special (PSP1/VER.A) ]
-:pacappsp:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:pacappsp:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Pac-Gal (set 1) ]
 :pacgal:00000000:4E14:00000006:FFFFFFFF:Infinite Lives
 :pacgal:00010000:4E15:00000005:FFFFFFFF:Infinite Lives (2/2)
@@ -144747,58 +144555,6 @@
 
 ; [ Rock Climber ]
 :rockclim:00000000:8097:00000008:FFFFFFFF:Infinite Lives
-
-; [ Rock'n Tread (Japan) ]
-:rockn:00000000:104019:00000009:FFFFFFFF:Infinite Credits
-:rockn:00000000:1042E5:0000001F:FFFFFFFF:Performance Bars Never Drop
-
-; [ Rock'n Tread 2 (Japan) ]
-:rockn2:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:rockn2:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Rock'n 3 (Japan) ]
-:rockn3:00000000:1042ED:00000027:FFFFFFFF:Performance Bars Never Drop (Live Mode)
-:rockn3:00000000:104305:0000001F:FFFFFFFF:Performance Bars Never Drop (Easy Mode)
-:rockn3:00010000:1042ED:0000001F:FFFFFFFF:Performance Bars Never Drop (Easy Mode) (2/2)
-:rockn3:00000000:1042ED:0000001F:FFFFFFFF:Performance Bars Never Drop (Normal Mode)
-:rockn3:00000001:10434F:00000001:FFFFFFFF:Hard Mode:Activate on "Mode Select" screen
-:rockn3:00000001:10434F:00000002:FFFFFFFF:Very Hard Mode:Activate on "Mode Select" screen
-
-; [ Rock'n 4 (Japan, prototype) ]
-:rockn4:00000000:1042FB:00000027:FFFFFFFF:Performance Bars Never Drop (Live Mode)
-:rockn4:00000000:1042F9:0000001F:FFFFFFFF:Performance Bars Never Drop (Easy Mode)
-:rockn4:00010000:104311:0000001F:FFFFFFFF:Performance Bars Never Drop (Easy Mode) (2/2)
-:rockn4:00000000:1042F9:0000001F:FFFFFFFF:Performance Bars Never Drop (Normal Mode)
-
-; [ Rock'n Tread (Japan, alternate) ]
-:rockna:00000000:104019:00000009:FFFFFFFF:Infinite Credits
-:rockna:00000000:1042E5:0000001F:FFFFFFFF:Performance Bars Never Drop
-
-; [ Rock'n MegaSession (Japan) ]
-:rocknms:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:rocknms:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ MTV Rock-N-Roll Trivia (Part 2) ]
 :rocktrv2:00000000:4D84:00000063:FFFFFFFF:Infinite Time
@@ -175163,16 +174919,6 @@
 ;stellcas:0:01B1:E7:000:Infinite Lives PL2
 ;stellcas:0:01B0:03:500:Infinite Lives PL2 (2/2)
 
-; [ Stepping Stage ]
-:stepstag:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:stepstag:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ Street Fight (Germany) ]
 :stfight:00000000:E000:00000099:FFFFFFFF:Infinite Credits
 :stfight:00000000:F004:0000000B:FFFFFFFF:Infinite Lives
@@ -199813,7 +199559,6 @@
 ; { Reason 01 } ; olds100a  [ Oriental Legend Super / Special (100 alt) ]
 ; { Reason 01 } ; opaopa    [ Opa Opa ]
 ; { Reason 01 } ; overrev   [ Over Rev ]
-; { Reason 01 } ; pacapp    [ Paca Paca Passion (PPP1/VER.A2) ]
 ; { Reason 01 } ; pblbeach  [ Pebble Beach - The Great Shot (JUE 950913 V0.990) ]
 ; { Reason 01 } ; pc_pinbt  [ PinBot (PlayChoice-10) ]
 ; { Reason 01 } ; pf2012    [ Psychic Force 2012 ]
@@ -199923,7 +199668,6 @@
 ; { Reason 01 } ; stankatk  [ Super Tank Attack (prototype rev. 4/21/92 ) ]
 ; { Reason 01 } ; startrgn  [ Star Trigon (STT1 Ver.A) ]
 ; { Reason 01 } ; stcc      [ Sega Touring Car Championship ]
-; { Reason 01 } ; stepstag  [ Stepping Stage ]
 ; { Reason 01 } ; suikoenb  [ Suikoenbu (J 950314 V2.001) ]
 ; { Reason 01 } ; sundance  [ Sundance ]
 ; { Reason 01 } ; supnudg2  [ Super Nudger II (Version 5.21) ]
@@ -200055,13 +199799,8 @@
 ; { Reason 11 } ; ar_socc   [ World Trophy Soccer (Arcadia, V 3.0) ]
 ; { Reason 11 } ; armchmp2  [ Arm Champs II ]
 ; { Reason 11 } ; bigevglf  [ Big Event Golf ]
-; { Reason 11 } ; bm2ndmix  [ beatmania 2nd MIX (ver JA-B) ]
 ; { Reason 11 } ; bm2ndmxa  [ beatmania 2nd MIX (ver JA-A) ]
-; { Reason 11 } ; bm5thmix  [ beatmania 5th MIX (ver JA-A) ]
-; { Reason 11 } ; bm6thmix  [ beatmania 6th MIX (ver JA-A) ]
 ; { Reason 11 } ; bmcbowl   [ BMC Bowling ]
-; { Reason 11 } ; bmcompm2  [ beatmania complete MIX 2 (ver JA-A) ]
-; { Reason 11 } ; bmdct     [ beatmania f. Dreams Come True (ver JA-A) ]
 ; { Reason 11 } ; calspeda  [ California Speed (Version 1.0r7a 3/4/98) ]
 ; { Reason 11 } ; calspeed  [ California Speed (Version 2.1a, 4/17/98) ]
 ; { Reason 11 } ; cbaj      [ Cool Boarders Arcade Jam ]
@@ -200164,8 +199903,6 @@
 ; { Reason 11 } ; orlegend105k  [ Oriental Legend / Xi Yo Gi Shi Re Zuang (ver. 105, Korean Booard) ]
 ; { Reason 11 } ; orlegend111c  [ Oriental Legend / Xi Yo Gi Shi Re Zuang (ver. 111, Chinese Board) ]
 ; { Reason 11 } ; outzoneb  [ Out Zone (set 4) ]
-; { Reason 11 } ; pacapp2   [ Paca Paca Passion 2 (PKS1/VER.A) ]
-; { Reason 11 } ; pacappsp  [ Paca Paca Passion Special (PSP1/VER.A) ]
 ; { Reason 11 } ; pairlove  [ Pairs Love ]
 ; { Reason 11 } ; panicr    [ Panic Road ]
 ; { Reason 11 } ; phrcraze  [ Phraze Craze ]
@@ -200211,8 +199948,6 @@
 ; { Reason 11 } ; racedrvc  [ Race Drivin' (compact, rev 5) ]
 ; { Reason 11 } ; racedrvg  [ Race Drivin' (cockpit, German, rev 5) ]
 ; { Reason 11 } ; racingb   [ Racing Beat (World) ]
-; { Reason 11 } ; rockn2    [ Rock'n Tread 2 (Japan) ]
-; { Reason 11 } ; rocknms   [ Rock'n MegaSession (Japan) ]
 ; { Reason 11 } ; rougien   [ Rougien ]
 ; { Reason 11 } ; sbishi    [ Super Bishi Bashi Championship (ver JAA) ]
 ; { Reason 11 } ; scud      [ Scud Race (Australia) ]
@@ -201412,7 +201147,6 @@
 ;robokidj2=robokidj~=robokid
 ;robotron=robotronyo
 ;robowres=robowresb
-;rockn=rockna
 ;rockragea=rockrage=rockragej
 ;rocnrope=rocnropek
 ;rodland~(rodlandj=rodlandjb)

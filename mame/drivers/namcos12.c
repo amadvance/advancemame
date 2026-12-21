@@ -1436,9 +1436,6 @@ MACHINE_RESET(namcos12)
 		strcmp(Machine->gamedrv->name, "g13knd") == 0 ||
 		strcmp(Machine->gamedrv->name, "mrdrillr") == 0 ||
 		strcmp(Machine->gamedrv->name, "mrdrillrja2") == 0 ||
-		strcmp(Machine->gamedrv->name, "pacapp") == 0 ||
-		strcmp(Machine->gamedrv->name, "pacappsp") == 0 ||
-		strcmp(Machine->gamedrv->name, "pacapp2") == 0 ||
 		strcmp(Machine->gamedrv->name, "tenkomorja1") == 0 ||
 		strcmp(Machine->gamedrv->name, "tenkomor") == 0 ||
 		strcmp(Machine->gamedrv->name, "ptblank2") == 0 ||
@@ -1837,11 +1834,6 @@ static MACHINE_DRIVER_START(truckk)
 	MDRV_INTERLEAVE(32)
 	MDRV_IMPORT_FROM(namcos12_cdxa)
 	MDRV_MACHINE_START(truckk)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(pacapp)
-	MDRV_IMPORT_FROM(coh700)
-	MDRV_VISIBLE_AREA(0, 640 - 1, 0, 240 - 1)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(coh700g)
@@ -2528,63 +2520,6 @@ ROM_START(mrdrillrja2)
 	ROM_LOAD("dri1wave0.5", 0x0000000, 0x800000, CRC(32928df1) SHA1(79af92a2d24a0e3d5bfe1785776b0f86a93882ce))
 ROM_END
 
-ROM_START(pacapp)
-	ROM_REGION32_LE(0x00400000, REGION_USER1, 0) /* main prg */
-	ROM_LOAD16_BYTE("ppp1vera.2l", 0x0000000, 0x200000, CRC(6e74bd05) SHA1(41a2e06538cea3bced2992f5858a3f0cd1c0b4aa))
-	ROM_LOAD16_BYTE("ppp1vera.2p", 0x0000001, 0x200000, CRC(b7a2f724) SHA1(820ae04ec416b8394a1d919279748bde3460cb96))
-
-	ROM_REGION32_LE(0x1800000, REGION_USER2, 0) /* main data */
-	ROM_LOAD16_BYTE("ppp1rom0l.6", 0x0000000, 0x400000, CRC(b152fdd8) SHA1(23c5c07680a62e941a7b1a28897f986dd9399801))
-	ROM_LOAD16_BYTE("ppp1rom0u.9", 0x0000001, 0x400000, CRC(c615c26e) SHA1(db1aae37ebee2a74636415e4b1b0b17790a6a67e))
-	ROM_LOAD16_BYTE("ppp1rom1l.7", 0x0800000, 0x400000, CRC(46eaedbd) SHA1(afe3c966fcf083d89b45d44d871bed1b8caa3014))
-	ROM_LOAD16_BYTE("ppp1rom1u.10", 0x0800001, 0x400000, CRC(32f27dce) SHA1(06de870b83c972403d96b8b9a8ee5a192a99451d))
-	ROM_LOAD16_BYTE("ppp1rom2l.8", 0x1000000, 0x400000, CRC(dca7e5ed) SHA1(b43b6e086912009295ceae11d2d540733353d7b6))
-	ROM_LOAD16_BYTE("ppp1rom2u.11", 0x1000001, 0x400000, CRC(cada7a0d) SHA1(e8d927a4680911b77de1d906b5e0140697e9c67b))
-
-	ROM_REGION(0x0080000, REGION_CPU2, 0) /* sound prg */
-	ROM_LOAD16_WORD_SWAP("ppp1vera.11s", 0x0000000, 0x080000, CRC(22242317) SHA1(e46bf3c594136168faedebbd59f53ff9a6ecf3c1))
-
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* samples */
-	ROM_LOAD("ppp1wave0.5", 0x0000000, 0x800000, CRC(184ccc7d) SHA1(b74638cebef209638c625aac7e8c5b924f56a8bb))
-	ROM_LOAD("ppp1wave1.4", 0x0800000, 0x800000, CRC(cbcf74c5) SHA1(a089277c9befc87b5bbe0d4e5b8187a4ad5ef143))
-ROM_END
-
-ROM_START(pacappsp)
-	ROM_REGION32_LE(0x00400000, REGION_USER1, 0) /* main prg */
-	ROM_LOAD16_BYTE("psp1vera.2l", 0x0000000, 0x200000, CRC(4b6943af) SHA1(63b21794719bc1fc075e9cc4f1c1783442860036))
-	ROM_LOAD16_BYTE("psp1vera.2p", 0x0000001, 0x200000, CRC(91397f04) SHA1(db3dd59edcdec10eb2fee74450c024a7ecffe1c9))
-
-	ROM_REGION32_LE(0x1800000, REGION_USER2, 0) /* main data */
-	ROM_LOAD("psp1rom0.ic7", 0x0000000, 0x800000, CRC(7c26ff47) SHA1(f9d366ae9eb11e14875b611112bc82f7c7d391e0))
-	ROM_LOAD("psp1rom1.ic8", 0x0800000, 0x800000, CRC(4b764fc3) SHA1(92a7f0f1537f2f4d5a8b0218720978b576f78dad))
-	ROM_LOAD("psp1rom2.ic9", 0x1000000, 0x800000, CRC(a3fa6730) SHA1(0126a77661c3add0bfec9f6ef15021e602b7a614))
-
-	ROM_REGION(0x0080000, REGION_CPU2, 0) /* sound prg */
-	ROM_LOAD16_WORD_SWAP("psp1vera.11s", 0x0000000, 0x080000, CRC(47b9ccab) SHA1(15d4c5ac9ae7202df2d0ef84092679d190f2c45a))
-
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* samples */
-	ROM_LOAD("psp1wave0.ic2", 0x0000000, 0x800000, CRC(44b9a327) SHA1(ab20d5371f7a8c3a7fbc21fcf54a93c1cd007cd2))
-	ROM_LOAD("psp1wave1.ic1", 0x0800000, 0x800000, CRC(c045b09c) SHA1(1cfd7003771576f6574d91d862af1f76ceaed64f))
-ROM_END
-
-ROM_START(pacapp2)
-	ROM_REGION32_LE(0x00400000, REGION_USER1, 0) /* main prg */
-	ROM_LOAD16_BYTE("pks1vera.2l", 0x0000000, 0x200000, CRC(aec428d3) SHA1(c13aecc6a367d6da501dce66fecbab5458ecac53))
-	ROM_LOAD16_BYTE("pks1vera.2p", 0x0000001, 0x200000, CRC(289e6e8a) SHA1(b8197355bee5660e8ff78a1c427c6d2b94a12b9d))
-
-	ROM_REGION32_LE(0x1800000, REGION_USER2, 0) /* main data */
-	ROM_LOAD("pks1rom0.ic7", 0x0000000, 0x800000, CRC(91f151fc) SHA1(84b4c9b2a9ae5687e1cba5f0a0db96495956cbfe))
-	ROM_LOAD("pks1rom1.ic8", 0x0800000, 0x800000, CRC(8195f981) SHA1(1b9c2289e0975606ff52b9974778f82c9c29e955))
-	ROM_LOAD("pks1rom2.ic9", 0x1000000, 0x800000, CRC(fea93ddc) SHA1(5f9c3f899a11797746d9c1077960f918aaca95f4))
-
-	ROM_REGION(0x0080000, REGION_CPU2, 0) /* sound prg */
-	ROM_LOAD16_WORD_SWAP("pks1vera.11s", 0x0000000, 0x080000, CRC(4942b588) SHA1(b28eb64a7347259619e32fdd396770983e25a707))
-
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* samples */
-	ROM_LOAD("pks1wave0.ic2", 0x0000000, 0x800000, CRC(3ebd27c3) SHA1(af874c3fb4cf1651075f307daefe7e3434769ecb))
-	ROM_LOAD("pks1wave1.ic1", 0x0800000, 0x800000, CRC(07e426b7) SHA1(6dd038d4f2c95470f1ca09cfead83802e9480d02))
-ROM_END
-
 ROM_START(ptblank2)
 	ROM_REGION32_LE(0x00400000, REGION_USER1, 0) /* main prg */
 	ROM_LOAD16_BYTE("gnb5vera.2l", 0x0000000, 0x200000, CRC(4d0ef3b7) SHA1(6c4077316fa90b734c4a4e0aa3eadd26e97bd6ce))
@@ -3111,7 +3046,6 @@ GAME(1998, tenkomor, 0, tenkomor_crop, namcos12, tenkomor_crop, ROT90, "Namco", 
 GAME(1998, tenkomorja1, tenkomor, tenkomor_crop, namcos12, tenkomor_crop, ROT90, "Namco", "Tenkomori Shooting (Japan, TKM1/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC036 */
 GAME(1998, fgtlayer, 0, coh700, namcos12, namcos12, ROT0, "Arika / Namco", "Fighting Layer (Asia, FTL3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC037 */
 GAME(1998, fgtlayerja, fgtlayer, coh700, namcos12, namcos12, ROT0, "Arika / Namco", "Fighting Layer (Japan, FTL0/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC037 */
-GAME(1998, pacapp, 0, pacapp, namcos12, namcos12, ROT0, "Produce / Namco", "Paca Paca Passion (Japan, PPP1/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC038 */
 GAME(1999, ptblank2, 0, ptblank2_crop, ptblank2, ptblank2_crop, ROT0, "Namco", "Point Blank 2 (World, GNB5/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC042 */
 GAME(1999, sws99, 0, sws99_crop, namcos12, sws99_crop, ROT0, "Namco", "Super World Stadium '99 (Japan, SS91/VER.A3)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC043 */
 GAME(1999, tektagt, 0, tektagt_crop, namcos12, tektagt_crop, ROT0, "Namco", "Tekken Tag Tournament (World, TEG2/VER.C1, set 1)", GAME_IMPERFECT_SOUND) /* KC044 */
@@ -3120,10 +3054,8 @@ GAME(1999, tektagtub, tektagt, tektagt_crop, namcos12, tektagt_crop, ROT0, "Namc
 GAME(1999, tektagtjb, tektagt, tektagt_crop, namcos12, tektagt_crop, ROT0, "Namco", "Tekken Tag Tournament (Japan, TEG1/VER.B)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND) /* KC044 */
 GAME(1999, tektagtja3, tektagt, tektagt_crop, namcos12, tektagt_crop, ROT0, "Namco", "Tekken Tag Tournament (Japan, TEG1/VER.A3)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND) /* KC044 */
 GAME(1999, ghlpanic, 0, ghlpanic_crop, ghlpanic, ghlpanic_crop, ROT0, "Eighting / Raizing / Namco", "Ghoul Panic (World, OB2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC045 */
-GAME(1999, pacapp2, 0, coh700, namcos12, namcos12, ROT0, "Produce / Namco", "Paca Paca Passion 2 (Japan, PKS1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* KC046 */ /* flashing screen */
 GAME(1999, mrdrillr, 0, coh700, namcos12, namcos12, ROT0, "Namco", "Mr. Driller (US, DRI3/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC048 */
 GAME(1999, mrdrillrja2, mrdrillr, coh700, namcos12, namcos12, ROT0, "Namco", "Mr. Driller (Japan, DRI1/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC048 */
-GAME(1999, pacappsp, 0, coh700, namcos12, namcos12, ROT0, "Produce / Namco", "Paca Paca Passion Special (Japan, PSP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* KC052 */ /* not able to start game */
 GAME(1999, aquarush, 0, aquarush_crop, aquarush, aquarush_crop, ROT0, "Namco", "Aqua Rush (Japan, AQ1/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC053 */
 GAME(1999, golgo13, 0, golgo13_crop, golgo13, golgo13_crop, ROT0, "Eighting / Raizing / Namco", "Golgo 13 (Japan, GLG1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC054 */
 GAME(2000, truckk, 0, truckk, truckk, namcos12, ROT0, "Metro / Namco", "Truck Kyosokyoku (US?, TKK2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

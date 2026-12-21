@@ -3376,7 +3376,6 @@ const game_driver * const drivers[] =
 	DRIVER( tenkomorja1 )	/* Tenkomori Shooting (TKM1/VER.A1) */
 	DRIVER( fgtlayer )	/* Fighting Layer (FTL0/VER.A) */
 	DRIVER( fgtlayerja )	/* Fighting Layer (FTL0/VER.A) */
-	DRIVER( pacapp )	/* Paca Paca Passion (PPP1/VER.A2) */
 	DRIVER( ptblank2 )	/* Point Blank 2 (GNB5/VER.A) */
 	DRIVER( sws99 )		/* Super World Stadium '99 (SS91/VER.A3) */
 	DRIVER( tektagt )	/* Tekken Tag Tournament (TEG3/VER.C1) */
@@ -3385,11 +3384,9 @@ const game_driver * const drivers[] =
 	DRIVER( tektagtjb )	/* Tekken Tag Tournament (TEG1/VER.B) */
 	DRIVER( tektagtja3 )	/* Tekken Tag Tournament (TEG1/VER.A) */
 	DRIVER( ghlpanic )	/* Ghoul Panic (OB2/VER.A) */
-	DRIVER( pacapp2 )	/* Paca Paca Passion 2 (PKS1/VER.A) */
 	DRIVER( mrdrillr )	/* Mr. Driller (US, DRI3/VER.A2) */
 	DRIVER( mrdrillrja2 )	/* Mr. Driller (Japan, DRI1/VER.A2) */
 	DRIVER( aquarush )	/* Aqua Rush (AQ1/VER.A1) */
-	DRIVER( pacappsp )	/* Paca Paca Passion Special (PSP1/VER.A) */
 	DRIVER( golgo13 )	/* Golgo 13 (GLG1/VER.A) */
 	DRIVER( truckk )
 	DRIVER( g13knd )	/* Golgo 13 Kiseki no Dandou (GLS1/VER.A) */
@@ -3415,7 +3412,6 @@ const game_driver * const drivers[] =
 	DRIVER( cryptklr )	/* Crypt Killer (GQ420 UAA) */
 
 	/* Konami GSAN1 */
-	DRIVER( ddrkids )
 	DRIVER( musclhit )
 
 	/* Konami GV */
@@ -4383,9 +4379,6 @@ const game_driver * const drivers[] =
 	DRIVER( otrigger )
 	DRIVER( sgtetris )
 	DRIVER( dybb99 )
-	DRIVER( sambaa )
-	DRIVER( samba )
-	DRIVER( sambap )
 	DRIVER( virnbap )
 	DRIVER( virnbapa )
 	DRIVER( virnbao )
@@ -4408,17 +4401,14 @@ const game_driver * const drivers[] =
 	DRIVER( gram2000 )
 	DRIVER( wwfroyal )
 	DRIVER( slasho )
-	DRIVER( crackndj )
 	DRIVER( csmasho )
 	DRIVER( csmash )
 	DRIVER( tokyobus )
-	DRIVER( samba2k )
 	DRIVER( alienfnt )
 	DRIVER( alienfnta )
 	DRIVER( derbyo2k )
 	DRIVER( wrungpo )
 	DRIVER( wrungp )
-	DRIVER( crakndj2 )
 	DRIVER( derbyoc2 )
 	DRIVER( vtenis2c )
 	DRIVER( drbyocwa )
@@ -4449,7 +4439,6 @@ const game_driver * const drivers[] =
 	DRIVER( mushi2k62 )
 	DRIVER( asndynmt )
 	DRIVER( asndynmto )
-	DRIVER( rhytngk )
 	DRIVER( mushik4e )
 	DRIVER( mushik4t )
 	DRIVER( dygolfp )
@@ -4462,7 +4451,6 @@ const game_driver * const drivers[] =
 	DRIVER( doa2m )
 	DRIVER( shangril )
 	DRIVER( spawn )
-	DRIVER( puyoda )
 	DRIVER( mvsc2u )
 	DRIVER( mvsc2 )
 	DRIVER( pstone2 )
@@ -4504,7 +4492,6 @@ const game_driver * const drivers[] =
 	DRIVER( mazan )
 	DRIVER( mazanu )
 	DRIVER( confmiss )
-	DRIVER( shaktam )
 	DRIVER( sprtjam )
 	DRIVER( slashout )
 	DRIVER( spkrbtl )
@@ -4512,9 +4499,7 @@ const game_driver * const drivers[] =
 	DRIVER( dygolf )
 	DRIVER( wsbbgd )
 	DRIVER( vtennisg )
-	DRIVER( shaktmsp )
 	DRIVER( vtennis2 )
-	DRIVER( shaktamb )
 	DRIVER( keyboard )
 	DRIVER( lupinshoo )
 	DRIVER( lupinsho )
@@ -5639,21 +5624,6 @@ const game_driver * const drivers[] =
 	/* 68k + HD */
 	DRIVER( qdrmfgp )	/* GQ460 (c) 1994 (Japan) */
 	DRIVER( qdrmfgp2 )	/* GE557 (c) 1995 (Japan) */
-
-	/* DJ Main */
-	DRIVER( bm1stmix )	/* GQ753 (c) 1997 (Japan) */
-	DRIVER( bm2ndmix )	/* GX853 (c) 1998 (Japan) */
-	DRIVER( bm2ndmixa )	/* GX853 (c) 1998 (Japan) */
-	DRIVER( bmcompmx )	/* GX858 (c) 1999 (Japan) */
-	DRIVER( bmcompmxb )	/* GX858 (c) 1999 (Japan) */
-	DRIVER( hmcompmx )	/* GX858 (c) 1999 */
-	DRIVER( bm4thmix )	/* GX847 (c) 1999 (Japan) */
-	DRIVER( bm5thmix )	/* GX981 (c) 1999 (Japan */
-	DRIVER( bmcorerm )	/* GXA05 (c) 1999 (Japan) */
-	DRIVER( bmdct )		/* GX995 (c) 2000 (Japan) */
-	DRIVER( bmcompm2 )	/* GX988 (c) 2000 (Japan) */
-	DRIVER( hmcompm2 )	/* GX988 (c) 2000 */
-	DRIVER( bm6thmix )	/* GXA21 (c) 2001 (Japan) */
 
 	/* PowerPC based Konami games */
 	DRIVER( thunderh )	/* GX680 (c)1996 */
@@ -7248,13 +7218,6 @@ const game_driver * const drivers[] =
 	DRIVER( f1gpstr2 )	/* (c) 1993 Jaleco */
 	DRIVER( tetrisp2 )	/* (c) 1997 Jaleco */
 	DRIVER( tetrisp2j )	/* (c) 1997 Jaleco */
-	DRIVER( stepstag )	/* (c) 1999 Jaleco */
-	DRIVER( rockn )		/* (c) 1999 Jaleco */
-	DRIVER( rockna )	/* (c) 1999 Jaleco */
-	DRIVER( rockn2 )	/* (c) 1999 Jaleco */
-	DRIVER( rocknms )	/* (c) 1999 Jaleco */
-	DRIVER( rockn3 )	/* (c) 1999 Jaleco */
-	DRIVER( rockn4 )	/* (c) 2000 Jaleco */
 
 	/* Jaleco Mega System 1 games */
 	DRIVER( lomakai )	/* (c) 1988 (World) */
@@ -8777,7 +8740,6 @@ const game_driver * const drivers[] =
 	DRIVER( witchstar )	/* (c) 1994 Fovis Korea */
 	DRIVER( pbchmp95 )	/* (c) 1995 Veltmeijer Automaten */
 	DRIVER( katori )	/* (c) 2005 Amuzy Corporation */
-	DRIVER( shpchamp )	/* (c) 2008 Amuzy Corporation */
 	DRIVER( blackt96 )
 	DRIVER( popobear )
 	DRIVER( bmcbowl )	/* (c) 1994 BMC */
