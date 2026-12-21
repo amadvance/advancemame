@@ -1167,7 +1167,6 @@ const game_driver * const drivers[] =
 	DRIVER( glkdance )
 	DRIVER( flshdnce )
 	DRIVER( twindncr )
-	DRIVER( croaky )
 	DRIVER( papsudok )
 	DRIVER( nytsudo )
 	DRIVER( vtvppong )

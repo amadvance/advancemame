@@ -1055,12 +1055,6 @@ ROM_START(twindncr)
 	ROM_LOAD("twindancers_full_raw.bin", 0x00000, 0x80000, CRC(1d8d7c5b) SHA1(f3399c56d19fa080ba98576972d82d9df277211d))
 ROM_END
 
-ROM_START(croaky)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x80000, REGION_USER1, 0)
-	ROM_LOAD("croakykaraoke_16in1.bin", 0x00000, 0x80000, CRC(5f939fd6) SHA1(9dd56b1ee5f27a7d9b42c2638c6a06fac5554c9b))
-ROM_END
-
 ROM_START(papsudok)
 	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
 	ROM_REGION(0x80000, REGION_USER1, 0)
@@ -1162,7 +1156,6 @@ GAME(200 ? , dnce2000, 0, dnce2000, dnce2000, 0, ROT0, "Shenzhen Soyin Electric 
 GAME(200 ? , glkdance, 0, dnce2000, dnce2000, 0, ROT0, "Gold Leopard King", "GLK Dance (36-in-1)", 0)
 GAME(200 ? , flshdnce, 0, dnce2000, dnce2000, 0, ROT0, "<unknown>", "Dance 2000 / Flash Dance", 0)
 GAME(200 ? , twindncr, 0, twindncr, twindncr, 0, ROT0, "ABL", "Twin Dancers", 0)
-GAME(2002, croaky, 0, dnce2000, nes_clone, 0, ROT0, "<unknown>", "Croaky Karaoke 16-in-1", GAME_NOT_WORKING)
 GAME(200 ? , papsudok, 0, sudoku, papsudok, sudoku, ROT0, "Nice Code", "Plug and Play Sudoku Game (NES based)", 0)
 GAME(200 ? , nytsudo, 0, sudoku, papsudok, sudoku, ROT0, "Excalibur Electronics / Nice Code", "The New York Times Sudoku", 0)
 GAME(200 ? , vtvppong, 0, mmc3, vtvppong, vtvppong, ROT0, "<unknown>", "Virtual TV Ping Pong", GAME_NOT_WORKING)
