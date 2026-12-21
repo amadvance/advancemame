@@ -88,10 +88,20 @@
  *     it is barely used by the game (only checked at startup).  See decoprot.c
  *
  * Driver todo:
- *     stadhr96 seems to require raster IRQ video update support.
  *     ddream95 seems to have a dual screen mode(??)
  *
  * Driver by Bryan McPhail, bmcphail@tendril.co.uk, thank you to Avedis and The Guru.
+ */
+
+/*
+ * Differences from MAME:
+ *
+ * Stadium Hero '96: the '146' protection chip is not emulated. The game always
+ * programs it in the same way at boot, and it reads only four addresses, so the
+ * values returned are constants.
+ *
+ * The frame is drawn once at the VBLANK and not one line at time. The values of
+ * the raster registers are collected for each line in mlc_raster_table[].
  */
 
 #include "driver.h"
@@ -199,19 +209,20 @@ static void interrupt_gen(int scanline)
 
 static WRITE32_HANDLER(mlc_irq_w)
 {
-	static int lastScanline[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	int scanline = cpu_getscanline();
+	int line;
+
 	irq_ram[offset] = data & 0xffff;
 
 	switch (offset * 4) {
 	case 0x10 : /* IRQ ack.  Value written doesn't matter */
 		cpunum_set_input_line(0, mainCpuIsArm ? ARM_IRQ_LINE : 1, CLEAR_LINE);
 		return;
-		break;
 	case 0x14 : /* Prepare scanline interrupt */
-		timer_adjust(raster_irq_timer, cpu_getscanlinetime(irq_ram[0x14 / 4]), irq_ram[0x14 / 4], TIME_NEVER);
+		if (irq_ram[0x14 / 4] == 0xffff) /* disabled */
+			timer_adjust(raster_irq_timer, TIME_NEVER, 0, 0);
+		else
+			timer_adjust(raster_irq_timer, cpu_getscanlinetime(irq_ram[0x14 / 4]), irq_ram[0x14 / 4], TIME_NEVER);
 		return;
-		break;
 	case 0x18 :
 	case 0x1c :
 	case 0x20 :
@@ -221,26 +232,17 @@ static WRITE32_HANDLER(mlc_irq_w)
 	case 0x30 :
 	case 0x34 :
 	case 0x38 :
-		if (scanline > 255)
-			scanline = 255;
-		/* Update scanlines up to present line */
-		while (lastScanline[offset - 6] < scanline) {
-			mlc_raster_table[offset - 6][lastScanline[offset - 6] + 1] = mlc_raster_table[offset - 6][lastScanline[offset - 6]];
-			lastScanline[offset - 6]++;
-		}
-
-		if (lastScanline[offset - 6] > scanline)
-			lastScanline[offset - 6] = 0;
-
-		/* Set current scanline value */
-		mlc_raster_table[offset - 6][scanline] = data & 0xffff;
-		break;
-
-	default :
+		/*
+		 * The write affects the lines after the present one. In the VBLANK the
+		 * frame is already drawn, and it affects the whole next one.
+		 */
+		line = cpu_getscanline() + 1;
+		if (line > Machine->visible_area.max_y - Machine->visible_area.min_y)
+			line = 0;
+		for (; line < 256; ++line)
+			mlc_raster_table[offset - 6][line] = irq_ram[offset];
 		break;
 	}
-	;
-
 }
 
 static READ32_HANDLER(mlc_spriteram_r)
@@ -255,25 +257,16 @@ static READ32_HANDLER(mlc_vram_r)
 
 static READ32_HANDLER(stadhr96_prot_146_r)
 {
-	/*
-	 * cpu #0 (PC=00041BD0): unmapped program memory dword write to 00708004 = 000F0000 & FFFFFFFF
-	 * cpu #0 (PC=00041BFC): unmapped program memory dword write to 0070F0C8 = 00028800 & FFFFFFFF
-	 * cpu #0 (PC=00041C08): unmapped program memory dword write to 0070F010 = 00081920 & FFFFFFFF
-	 * cpu #0 (PC=00041C14): unmapped program memory dword write to 0070F020 = 00040960 & FFFFFFFF
-	 * cpu #0 (PC=00041C20): unmapped program memory dword write to 0070F03C = 5A5A5A5A & FFFFFFFF
-	 */
-	offset <<= 1;
+	switch (offset * 4) {
+	case 0xb88 :
+		return 0xaa550000;
+	case 0x608 :
+	case 0xa78 :
+	case 0xf48 :
+		return 0x00010000;
+	}
 
-	logerror("%08x:  Read prot %04x\n", activecpu_get_pc(), offset);
-
-	if (offset == 0x5c4)
-		return 0xaa55 << 16;
-	if (offset == 0x7a4)
-		return 0x0002 << 16;
-	if (offset == 0x53c)
-		return 0x0008 << 16;
-	if (offset == 0x304)
-		return 0x0001 << 16; /* Unknown, is either 0,1,2,3 */
+	logerror("%08x:  Read prot %04x\n", activecpu_get_pc(), offset * 4);
 
 	return 0;
 }
@@ -408,6 +401,20 @@ static MACHINE_RESET(mlc)
 	raster_irq_timer = timer_alloc(interrupt_gen);
 }
 
+static NVRAM_HANDLER(stadhr96)
+{
+	if (read_or_write)
+		EEPROM_save(file);
+	else {
+		EEPROM_init(&eeprom_interface_93C46);
+		if (file)
+			EEPROM_load(file);
+		else
+			/* factory settings, otherwise it asks to push the test switch */
+			EEPROM_set_data(memory_region(REGION_USER1), memory_region_length(REGION_USER1));
+	}
+}
+
 static struct YMZ280Binterface ymz280b_intf =
 {
 	REGION_SOUND1,
@@ -479,6 +486,11 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START(mlc_6bpp)
 	MDRV_IMPORT_FROM(mlc)
 	MDRV_GFXDECODE(gfxdecodeinfo_6bpp)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stadhr96)
+	MDRV_IMPORT_FROM(mlc_6bpp)
+	MDRV_NVRAM_HANDLER(stadhr96)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(mlc_5bpp)
@@ -560,6 +572,9 @@ ROM_START(stadhr96j)
 
 	ROM_REGION(0x800000, REGION_SOUND1, 0)
 	ROM_LOAD("mcm-06.6a", 0x000000, 0x400000, CRC(fbc178f3) SHA1(f44cb913177b6552b30c139505c3284bc445ba13))
+
+	ROM_REGION(0x80, REGION_USER1, 0) /* default EEPROM */
+	ROM_LOAD("eeprom-stadhr96j.bin", 0x00, 0x80, CRC(cf98098f) SHA1(54fc9bdd1ce9b836dad7b4a9909608e8f9842f71))
 ROM_END
 
 ROM_START(stadhr96)
@@ -580,6 +595,9 @@ ROM_START(stadhr96)
 
 	ROM_REGION(0x400000, REGION_SOUND1, 0)
 	ROM_LOAD("mcm-06.6a", 0x000000, 0x400000, CRC(fbc178f3) SHA1(f44cb913177b6552b30c139505c3284bc445ba13))
+
+	ROM_REGION(0x80, REGION_USER1, 0) /* default EEPROM */
+	ROM_LOAD("eeprom-stadhr96.bin", 0x00, 0x80, CRC(77861793) SHA1(df43b3ee55b7eb840cd6d3e5c5e04c68ce64bb57))
 ROM_END
 
 ROM_START(hoops96)
@@ -740,8 +758,8 @@ static DRIVER_INIT(mlc)
 
 GAME(1995, avengrgs, 0, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (US/Europe 1.0)", 0)
 GAME(1995, avengrgsj, avengrgs, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (Japan 1.2)", 0)
-GAME(1996, stadhr96, 0, mlc_6bpp, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Europe, EAJ, Tuning license)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
-GAME(1996, stadhr96j, stadhr96, mlc_6bpp, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Japan, EAD)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
+GAME(1996, stadhr96, 0, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Europe, EAJ, Tuning license)", 0)
+GAME(1996, stadhr96j, stadhr96, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Japan, EAD)", 0)
 GAME(1996, skullfng, 0, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang (Europe 1.13)", 0)
 GAME(1996, skullfngj, skullfng, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang - Kuhga Gaiden (Japan 1.09)", 0)
 GAME(1996, hoops96, 0, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops '96 (Europe/Asia 2.0)", 0)
