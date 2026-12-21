@@ -1099,27 +1099,6 @@ INPUT_PORTS_START(popbounc)
 	PORT_BIT(0xff, 0x7f, IPT_DIAL) PORT_SENSITIVITY(10) PORT_KEYDELTA(20) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(jockeygp)
-	NGIN0
-	NGIN1
-
-	PORT_START_TAG("IN2") \
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN) /* game freezes with this bit enabled */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Next Game") PORT_CODE(KEYCODE_7)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN) /* game freezes with this bit enabled */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Previous Game") PORT_CODE(KEYCODE_8)
-	PORT_BIT(0x30, IP_ACTIVE_LOW, IPT_UNKNOWN) /* memory card inserted */
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN) /* memory card write protection */
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	NGIN3
-	NGIN4
-	/* Fake */
-	PORT_START_TAG("IN5")
-
-	NGIN6
-INPUT_PORTS_END
-
 /* character layout (same for all games) */
 static const gfx_layout charlayout = /* All games */
 {
@@ -6763,31 +6742,6 @@ ROM_START(samsh5sph) /* Encrypted Set */
 	ROM_LOAD16_BYTE("272-c8.c8", 0x3000001, 0x800000, CRC(d49773cd) SHA1(cd8cf3b762d381c1f8f12919579c84a7ef7efb3f)) /* Plane 2,3 */
 ROM_END
 
-ROM_START(jockeygp) /* MVS ONLY RELEASE */
-	/* Officially licensed? Cart has a holographic 'SNK' sticker applied */
-	ROM_REGION(0x200000, REGION_CPU1, 0)
-	ROM_LOAD16_WORD_SWAP("008-epr.p1", 0x000000, 0x100000, CRC(2fb7f388) SHA1(e3c9b03944b4c10cf5081caaf9c8be1f08c06493)) /* M27C160 */
-	/* P on eprom, correct chip label unknown */
-	ROM_FILL(0x100000, 0x100000, 0xff)
-
-	/* The Encrypted Boards do not have an s1 rom, data for it comes from the Cx ROMs */
-	ROM_REGION(0x20000, REGION_GFX1, 0)
-	ROM_FILL(0x000000, 0x20000, 0x000000)
-	ROM_REGION(0x20000, REGION_GFX2, 0)
-	ROM_LOAD("sfix.sfix", 0x000000, 0x20000, CRC(c2ea0cfd) SHA1(fd4a618cdcdbf849374f0a50dd8efe9dbab706c3))
-
-	/* Encrypted */
-	NEO_BIOS_SOUND_ENCRYPTED_512K("008-mg1.m1", CRC(d163c690) SHA1(1dfd04d20c5985037f07cd01000d0b04f3a8f4f4)) /* M27C4001 */
-
-	ROM_REGION(0x0200000, REGION_SOUND1, 0)
-	ROM_LOAD("008-v1.v1", 0x000000, 0x200000, CRC(443eadba) SHA1(3def3c22f0e276bc4c2fc7ff70ce473c08b0d2df)) /* mask rom TC5316200 */
-
-	ROM_REGION(0x1000000, REGION_GFX3, 0)
-	/* Encrypted */
-	ROM_LOAD16_BYTE("008-c1.c1", 0x0000000, 0x800000, CRC(a9acbf18) SHA1(d55122c70cbe78c2679598dc07863e1d1d1a31df)) /* Plane 0,1 */ /* mask rom TC5364205 */
-	ROM_LOAD16_BYTE("008-c2.c2", 0x0000001, 0x800000, CRC(6289eef9) SHA1(a2ede77bb2468a2e1486d74745a22a5451026039)) /* Plane 2,3 */ /* mask rom TC5364205 */
-ROM_END
-
 /* Various Bootlegs */
 
 ROM_START(kog)
@@ -8423,29 +8377,6 @@ DRIVER_INIT(samsh5sp)
 	init_neogeo();
 }
 
-static UINT16* brza_sram;
-
-READ16_HANDLER(brza_sram16_2_r)
-{
-	return brza_sram[offset];
-}
-
-WRITE16_HANDLER(brza_sram16_2_w)
-{
-	COMBINE_DATA(&brza_sram[offset]);
-}
-
-DRIVER_INIT(jockeygp)
-{
-	brza_sram = auto_malloc(0x2000);
-	neogeo_fix_bank_type = 1;
-	kof2000_neogeo_gfx_decrypt(0xac);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_r);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_w);
-
-	init_neogeo();
-}
-
 /**
  * Bootleg related INITs
  */
@@ -8864,7 +8795,6 @@ GAMEB(2002, rotd, neogeo, neogeo, neogeo_full, neogeo, rotd, ROT0, "Evoga / Play
 GAMEB(2003, matrim, neogeo, neogeo, neogeo_full, neogeo, matrim, ROT0, "Noise Factory / Atlus", "Matrimelee / Shin Gouketsuji Ichizoku Toukon (NGM-2660 ~ NGH-2660)", 0)
 
 /* Breezasoft */
-GAMEB(2001, jockeygp, neogeo, neogeo, neogeo, jockeygp, jockeygp, ROT0, "Sun Amusement / BrezzaSoft", "Jockey Grand Prix (set 1)", 0)
 
 /* Bootleg NeoCD to MVS conversion */
 GAMEOB(1996, crswd2bl, csw2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg (Razoola)", "Crossed Swords 2 (bootleg of CD version)", 0) /* grouped with csw2, the full CD music version of the same game */

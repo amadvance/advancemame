@@ -53,6 +53,3 @@ READ8_HANDLER(theglobp_decrypt_rom);
 MACHINE_RESET(mspacman);
 WRITE8_HANDLER(mspacman_activate_rom);
 
-MACHINE_RESET(acitya);
-READ8_HANDLER(acitya_decrypt_rom);
-

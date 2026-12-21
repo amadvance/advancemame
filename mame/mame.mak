@@ -698,7 +698,6 @@ $(OBJ)/dynax.a: \
 	$(OBJ)/drivers/ddenlovr.o \
 	$(OBJ)/drivers/dynax.o $(OBJ)/vidhrdw/dynax.o \
 	$(OBJ)/drivers/hnayayoi.o $(OBJ)/vidhrdw/hnayayoi.o \
-	$(OBJ)/drivers/rcasino.o \
 	$(OBJ)/drivers/realbrk.o $(OBJ)/vidhrdw/realbrk.o \
 	$(OBJ)/drivers/royalmah.o \
 
@@ -796,7 +795,6 @@ $(OBJ)/greyhnd.a: \
 	$(OBJ)/drivers/getrivia.o \
 
 $(OBJ)/igs.a: \
-	$(OBJ)/drivers/csk.o $(OBJ)/vidhrdw/csk.o \
 	$(OBJ)/drivers/igs_blit.o \
 	$(OBJ)/drivers/iqblock.o $(OBJ)/vidhrdw/iqblock.o \
 	$(OBJ)/drivers/lordgun.o $(OBJ)/vidhrdw/lordgun.o \
@@ -805,7 +803,6 @@ $(OBJ)/igs.a: \
 	$(OBJ)/sound/ymz774.o $(OBJ)/sound/pgm2_mpeg.o \
 	$(OBJ)/drivers/igs_fear.o \
 	$(OBJ)/drivers/pgm.o $(OBJ)/vidhrdw/pgm.o \
-	$(OBJ)/drivers/tarzan.o \
 	$(OBJ)/machine/pgmcrypt.o \
 	$(OBJ)/machine/pgmprot.o \
 	$(OBJ)/machine/pgm025.o \
@@ -970,7 +967,6 @@ $(OBJ)/meadows.a: \
 	$(OBJ)/drivers/meadows.o $(OBJ)/sndhrdw/meadows.o $(OBJ)/vidhrdw/meadows.o \
 
 $(OBJ)/merit.a: \
-	$(OBJ)/drivers/couple.o \
 	$(OBJ)/drivers/merit.o \
 
 $(OBJ)/metro.a: \
@@ -1143,7 +1139,6 @@ $(OBJ)/pacman.a: \
 	$(OBJ)/drivers/jrpacman.o \
 	$(OBJ)/drivers/pacman.o $(OBJ)/vidhrdw/pacman.o \
 	$(OBJ)/drivers/pengo.o \
-	$(OBJ)/machine/acitya.o \
 	$(OBJ)/machine/jumpshot.o \
 	$(OBJ)/machine/mspacman.o \
 	$(OBJ)/machine/pacplus.o \
@@ -1288,12 +1283,10 @@ $(OBJ)/seibu.a: \
 
 $(OBJ)/seta.a: \
 	$(OBJ)/drivers/aleck64.o $(OBJ)/machine/n64.o $(OBJ)/vidhrdw/n64.o \
-	$(OBJ)/drivers/darkhors.o \
 	$(OBJ)/drivers/hanaawas.o $(OBJ)/vidhrdw/hanaawas.o \
 	$(OBJ)/drivers/macs.o \
 	$(OBJ)/drivers/seta.o $(OBJ)/vidhrdw/seta.o \
 	$(OBJ)/drivers/seta2.o $(OBJ)/vidhrdw/seta2.o \
-	$(OBJ)/drivers/speedatk.o $(OBJ)/vidhrdw/speedatk.o \
 	$(OBJ)/drivers/srmp2.o $(OBJ)/vidhrdw/srmp2.o \
 	$(OBJ)/drivers/srmp6.o \
 	$(OBJ)/drivers/ssv.o $(OBJ)/vidhrdw/ssv.o \
@@ -1308,7 +1301,6 @@ $(OBJ)/sigma.a: \
 
 $(OBJ)/snk.a: \
 	$(OBJ)/drivers/bbusters.o $(OBJ)/vidhrdw/bbusters.o \
-	$(OBJ)/drivers/dmndrby.o \
 	$(OBJ)/drivers/hal21.o \
 	$(OBJ)/drivers/jcross.o $(OBJ)/vidhrdw/jcross.o \
 	$(OBJ)/drivers/lasso.o $(OBJ)/vidhrdw/lasso.o \
@@ -1327,7 +1319,6 @@ $(OBJ)/stern.a: \
 	$(OBJ)/drivers/astinvad.o $(OBJ)/sndhrdw/astinvad.o $(OBJ)/vidhrdw/astinvad.o \
 	$(OBJ)/drivers/berzerk.o $(OBJ)/machine/berzerk.o $(OBJ)/sndhrdw/berzerk.o $(OBJ)/vidhrdw/berzerk.o \
 	$(OBJ)/drivers/mazerbla.o \
-	$(OBJ)/drivers/supdrapo.o \
 
 $(OBJ)/sun.a: \
 	$(OBJ)/drivers/arabian.o $(OBJ)/vidhrdw/arabian.o \
@@ -1474,7 +1465,6 @@ $(OBJ)/technos.a: \
 $(OBJ)/tehkan.a: \
 	$(OBJ)/drivers/bombjack.o $(OBJ)/vidhrdw/bombjack.o \
 	$(OBJ)/drivers/gaiden.o $(OBJ)/vidhrdw/gaiden.o \
-	$(OBJ)/drivers/lvcards.o $(OBJ)/vidhrdw/lvcards.o \
 	$(OBJ)/drivers/pbaction.o $(OBJ)/vidhrdw/pbaction.o \
 	$(OBJ)/drivers/senjyo.o $(OBJ)/sndhrdw/senjyo.o $(OBJ)/vidhrdw/senjyo.o \
 	$(OBJ)/drivers/solomon.o $(OBJ)/vidhrdw/solomon.o \
@@ -1534,7 +1524,6 @@ $(OBJ)/valadon.a: \
 	$(OBJ)/drivers/tankbust.o $(OBJ)/vidhrdw/tankbust.o \
 
 $(OBJ)/veltmjr.a: \
-	$(OBJ)/drivers/cardline.o \
 	$(OBJ)/drivers/witch.o \
 
 $(OBJ)/venture.a: \
@@ -1578,13 +1567,11 @@ $(OBJ)/zaccaria.a: \
 
 $(OBJ)/misc.a: \
 	$(OBJ)/drivers/3do.o $(OBJ)/machine/3do_madam.o $(OBJ)/machine/3do_clio.o $(OBJ)/machine/3do_cdrom.o $(OBJ)/machine/3do_dspp.o $(OBJ)/vidhrdw/3do_amy.o \
-	$(OBJ)/drivers/goldnpkr.o \
 	$(OBJ)/drivers/1945kiii.o \
 	$(OBJ)/drivers/3x3puzzl.o \
 	$(OBJ)/drivers/4enraya.o $(OBJ)/vidhrdw/4enraya.o \
 	$(OBJ)/drivers/afega.o $(OBJ)/vidhrdw/afega.o \
 	$(OBJ)/drivers/ambush.o $(OBJ)/vidhrdw/ambush.o \
-	$(OBJ)/drivers/ampoker.o \
 	$(OBJ)/drivers/pokerout.o \
 	$(OBJ)/drivers/smotor.o \
 	$(OBJ)/drivers/amspdwy.o $(OBJ)/vidhrdw/amspdwy.o \
@@ -1615,8 +1602,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/dorachan.o $(OBJ)/vidhrdw/dorachan.o \
 	$(OBJ)/drivers/dreamwld.o \
 	$(OBJ)/drivers/dribling.o $(OBJ)/vidhrdw/dribling.o $(OBJ)/sndhrdw/dribling.o \
-	$(OBJ)/drivers/dwarfd.o \
-	$(OBJ)/drivers/dynadice.o \
 	$(OBJ)/drivers/efdt.o \
 	$(OBJ)/drivers/epos.o $(OBJ)/vidhrdw/epos.o \
 	$(OBJ)/drivers/ertictac.o \
@@ -1625,9 +1610,7 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/ettrivia.o \
 	$(OBJ)/drivers/flipjack.o \
 	$(OBJ)/drivers/flower.o $(OBJ)/sndhrdw/flower.o $(OBJ)/vidhrdw/flower.o \
-	$(OBJ)/drivers/fortecar.o \
 	$(OBJ)/drivers/freekick.o $(OBJ)/vidhrdw/freekick.o \
-	$(OBJ)/drivers/funworld.o \
 	$(OBJ)/drivers/gameace.o \
 	$(OBJ)/drivers/galgame.o \
 	$(OBJ)/drivers/go2000.o \
@@ -1641,7 +1624,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/imolagp.o \
 	$(OBJ)/drivers/intrscti.o \
 	$(OBJ)/drivers/istrebiteli.o \
-	$(OBJ)/drivers/jackpool.o \
 	$(OBJ)/drivers/kingpin.o $(OBJ)/vidhrdw/tms9928a.o \
 	$(OBJ)/drivers/kyugo.o $(OBJ)/vidhrdw/kyugo.o \
 	$(OBJ)/drivers/ladyfrog.o $(OBJ)/vidhrdw/ladyfrog.o \
@@ -1656,9 +1638,7 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/megaphx.o \
 	$(OBJ)/drivers/limenko.o $(OBJ)/sndhrdw/limenko.o \
 	$(OBJ)/drivers/lethalj.o $(OBJ)/vidhrdw/lethalj.o \
-	$(OBJ)/drivers/ltcasino.o \
 	$(OBJ)/drivers/lucky8.o \
-	$(OBJ)/drivers/magic10.o \
 	$(OBJ)/drivers/malzak.o $(OBJ)/vidhrdw/malzak.o \
 	$(OBJ)/drivers/mcatadv.o $(OBJ)/vidhrdw/mcatadv.o \
 	$(OBJ)/drivers/micro3d.o $(OBJ)/vidhrdw/micro3d.o $(OBJ)/sndhrdw/micro3d.o \
@@ -1666,7 +1646,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/mole.o $(OBJ)/vidhrdw/mole.o \
 	$(OBJ)/drivers/mosaic.o $(OBJ)/vidhrdw/mosaic.o \
 	$(OBJ)/drivers/mrjong.o $(OBJ)/vidhrdw/mrjong.o \
-	$(OBJ)/drivers/murogem.o \
 	$(OBJ)/drivers/news.o $(OBJ)/vidhrdw/news.o \
 	$(OBJ)/drivers/oneshot.o $(OBJ)/vidhrdw/oneshot.o \
 	$(OBJ)/drivers/onetwo.o \
@@ -1704,9 +1683,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/usgames.o $(OBJ)/vidhrdw/usgames.o \
 	$(OBJ)/drivers/vamphalf.o \
 	$(OBJ)/drivers/vampire.o \
-	$(OBJ)/drivers/vp906iii.o \
-	$(OBJ)/drivers/vroulet.o \
-	$(OBJ)/drivers/wldarrow.o \
 	$(OBJ)/drivers/xyonix.o $(OBJ)/vidhrdw/xyonix.o \
 
  

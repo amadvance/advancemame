@@ -731,16 +731,6 @@ INPUT_PORTS_START(cnebula)
 
 INPUT_PORTS_END
 
-INPUT_PORTS_START(cluckypo)
-	PORT_INCLUDE(decocass)
-
-	PORT_MODIFY("DSW2")
-	PORT_DIPNAME(0x01, 0x01, "Show Dealer Hand")                      PORT_DIPLOCATION("SW2:1")
-	PORT_DIPSETTING(0x01, DEF_STR(No))
-	PORT_DIPSETTING(0x00, DEF_STR(Yes))
-	/* other dips not verified */
-INPUT_PORTS_END
-
 INPUT_PORTS_START(czeroize)
 	PORT_INCLUDE(decocass)
 
@@ -1100,13 +1090,6 @@ static MACHINE_DRIVER_START(castfant)
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(decocass)
 	MDRV_MACHINE_RESET(castfant)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(cluckypo)
-
-	/* basic machine hardware */
-	MDRV_IMPORT_FROM(decocass)
-	MDRV_MACHINE_RESET(cluckypo)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(cterrani)
@@ -1480,16 +1463,6 @@ ROM_START(castfant)
 
 	ROM_REGION(0x10000, REGION_USER2, 0) /* (max) 64k for cassette image */
 	ROM_LOAD("castfant.cas", 0x0000, 0x8000, CRC(6d77d1b5) SHA1(821bd65fbe887cbeac9281a2ad3f88595918f886))
-ROM_END
-
-ROM_START(cluckypo)
-	DECOCASS_COMMON_ROMS
-
-	ROM_REGION(0x00020, REGION_USER1, 0) /* dongle data */
-	ROM_LOAD("dp-1150_b.dgl", 0x0000, 0x0020, CRC(e09ae5de) SHA1(7dec067d0739a6dad2607132641b66880a5b7751))
-
-	ROM_REGION(0x10000, REGION_USER2, 0) /* (max) 64k for cassette image */
-	ROM_LOAD("cluckypo.cas", 0x0000, 0x8000, CRC(2070c243) SHA1(cd3af309af8eb27937756c1fe6fd0504be5aaaf5))
 ROM_END
 
 ROM_START(cterrani)
@@ -1945,7 +1918,6 @@ GAMEB(1981, csuperas, decocass, decocass, csuperas, csuperas, decocass, ROT270, 
 GAMEOB(1981, clocknch, lnc, decocass, decocass, clocknch, clocknch, decocass, ROT270, "Data East Corporation", "Lock'n'Chase (DECO Cassette) (US)", 0) /* Cassette edition of Lock'n'Chase */
 GAMEB(1981, cfboy0a1, decocass, decocass, cfboy0a1, cfboy0a1, decocass, ROT270, "Data East Corporation", "Flash Boy (vertical) (DECO Cassette MD) (No.12/Ver.0/Set.1,Japan)", 0)
 GAMEOB(1981, cprogolf, progolf, decocass, decocass, cprogolf, cprogolf, decocass, ROT270, "Data East Corporation", "Tournament Pro Golf (DECO Cassette) (US)", 0) /* Cassette original of the dedicated 18 Holes Pro Golf PCB */
-GAMEB(1981, cluckypo, decocass, decocass, cluckypo, cluckypo, decocass, ROT270, "Data East Corporation", "Lucky Poker (DECO Cassette) (US)", 0)
 GAMEB(1981, ctisland, decocass, decocass, ctisland, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (US) (set 1)", 0)
 GAMEB(1981, ctisland2, ctisland, decocass, ctisland, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (US) (set 2)", 0)
 GAMEB(1981, ctisland3, ctisland, decocass, ctisland3, ctisland, decocass, ROT270, "Data East Corporation", "Treasure Island (DECO Cassette) (Europe?)", 0)

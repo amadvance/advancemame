@@ -2485,10 +2485,6 @@ superx:
 superxm:
 0:d07c0:68:32:20
 
-;******speed arttack!
-speedatk:
-0:8a3c:4c:00:0f
-
 pacheart:
 0:43d1:2:4e:55
 0:4e88:3:00:00
@@ -2832,12 +2828,6 @@ metlclsh:
 machbrkr:
 machbrkrj:
 0:23f532:f6:03:30
-
-;*******boardwalk casino
-;** only saves the top score of each card game **
-bwcasino:
-0:4c3c:d2:00:00
-0:4cce:1:43:43
 
 ;*******twin bee yahhoo! (ver jaa)
 tbyahhoo:

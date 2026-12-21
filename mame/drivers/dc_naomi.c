@@ -5633,19 +5633,6 @@ ROM_START(shorsep)
 	ROM_LOAD("mpr-24129.ic7", 0x6800000, 0x1000000, CRC(c3f0f06a) SHA1(152324f2dbbde5560ae3adb1f9394a273fedbe9c))
 ROM_END
 
-ROM_START(oinori)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x5800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24053.ic22", 0x0000000, 0x0400000, CRC(f127bdab) SHA1(9095e618069fa977f6225ad323f38852131f59cd))
-	ROM_LOAD("mpr-24054.ic1", 0x0800000, 0x1000000, CRC(db595e72) SHA1(030f33ba2c6cc0a3e1b36b5f3be17b3b83f83a42))
-	ROM_LOAD("mpr-24055.ic2", 0x1800000, 0x1000000, CRC(12a7f86f) SHA1(bfc890df4fb5f96848ed225a676e6f934bdea33a))
-	ROM_LOAD("mpr-24056.ic3", 0x2800000, 0x1000000, CRC(0da67885) SHA1(c7205060a9518c2d4015718edea191eb0e30a093))
-	ROM_LOAD("mpr-24057.ic4", 0x3800000, 0x1000000, CRC(6dec3518) SHA1(3e65065df22680e2bbf2d3db22da413f347a1abe))
-	ROM_LOAD("mpr-24058.ic5", 0x4800000, 0x1000000, CRC(0eba9049) SHA1(a71ca72aeaf17180cde59d7c7b42c97a1b4259ab))
-ROM_END
-
 ROM_START(shootpl)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
@@ -7867,23 +7854,6 @@ ROM_START(cleoftp)
 	ROM_LOAD("317-5083-com.pic", 0x00, 0x4000, CRC(096a0fc2) SHA1(8498a0d489a8e075268c07e2c076673904b04be9))
 ROM_END
 
-ROM_START(moeru)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x80, REGION_USER8, 0) /* mie_eeprom */
-	ROM_LOAD("moeru-default-eeprom.bin", 0, 0x80, CRC(50ca079f) SHA1(788a399017b94d9d1a981ea703af0d4a178dadb6))
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gdl-0013", 0, SHA1(12108adc8292e145aeb6b68c8450f6a626bda5ee))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* PIC16C622A (317-5084-JPN) */
-	/* (sticker 253-5509-5084J) */
-	ROM_LOAD("317-5084-jpn.pic", 0x00, 0x4000, CRC(db7dac1e) SHA1(b6f7afe9d9d2681005c1abcd4fde24867e65d1e4))
-ROM_END
-
 ROM_START(chocomk)
 	NAOMIGD_BIOS
 	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
@@ -8729,7 +8699,6 @@ NAOMI_CART(shorsepm, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorseps, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorsepl, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorsep, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(oinori, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shootpl, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
 NAOMI_CART(hopper, NAOMI_BOARD_ROM, 0x1e5bb0cd, 0x0, io_default)
 NAOMI_CART(mushi2k3, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
@@ -8850,7 +8819,6 @@ NAOMI_CART(cvs2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(ikaruga, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(ggxx, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(cleoftp, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(moeru, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(chocomk, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(quizqgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(azumanga, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -9012,7 +8980,6 @@ GAMEB(2003, shorsepm, shorsep, naomi, naomi, naomi, shorsepm, ROT0, "Sega", "Sta
 GAMEB(2003, shorseps, shorsep, naomi, naomi, naomi, shorseps, ROT0, "Sega", "Star Horse Progress (sound & backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorsepl, shorsep, naomi, naomi, naomi, shorsepl, ROT0, "Sega", "Star Horse Progress (live, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorsep, naomi, naomi, naomi, naomi, shorsep, ROT270, "Sega", "Star Horse Progress (satellite, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, oinori, naomi, naomi, naomi, naomi, oinori, ROT0, "Sega", "Oinori-daimyoujin Matsuri", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shootpl, naomi, naomi, naomi, naomi_hopper, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, hopper, naomi, naomi, naomi, naomi, hopper, ROT0, "Sega", "SWP Hopper Board", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -9133,7 +9100,6 @@ GAMEB(2001, cvs2, naomigd, naomigd, naomi, naomi, cvs2, ROT0, "Capcom / SNK", "C
 GAMEB(2001, ikaruga, naomigd, naomigd, naomi, naomi, ikaruga, ROT270, "Treasure", "Ikaruga (GDL-0010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, ggxx, naomigd, naomigd, naomi, naomi, ggxx, ROT0, "Arc System Works", "Guilty Gear XX (GDL-0011)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, cleoftp, naomigd, naomigd, naomi, naomi, cleoftp, ROT0, "Altron / Taito", "Cleopatra Fortune Plus (GDL-0012)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, moeru, naomigd, naomigd, naomi, naomi, moeru, ROT0, "Altron", "Moeru Casinyo (Japan) (GDL-0013)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, chocomk, naomigd, naomigd, naomi, naomi, chocomk, ROT0, "Ecole Software", "Musapey's Choco Marker (Rev A) (GDL-0014A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, quizqgd, naomigd, naomigd, naomi, naomi, quizqgd, ROT270, "Amedio (Taito license)", "Quiz Keitai Q mode (GDL-0017)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, azumanga, naomigd, naomigd, naomi, naomi, azumanga, ROT0, "MOSS (Taito license)", "Azumanga Daioh Puzzle Bobble (GDL-0018)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

@@ -2565,36 +2565,6 @@ Licensed to Bundra for distribution.
 $end
 
 
-$info=comg239,
-$bio
-
-906III Video Poker (c) 1985 Casino Electronics.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6502 (@ 833.333 Khz)
-
-Sound Chips : AY8910 (@ 833.333 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 16
-
-
-Players : 1
-
-$end
-
-
 $info=ad2083,
 $bio
 
@@ -7391,36 +7361,6 @@ Ringer (A horseshoe which wraps around the stake) : 3 points.
 Leaner (A horsehoe which rests against the stake) : 2 points.
 
 Landing within the stake area : 1 points.
-
-$end
-
-
-$info=ampoker2,ampkr2b3,ampkr2b2,pkrdewin,
-$bio
-
-American Poker II (c) 198? Novomatic.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 1 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 32
-
-
-Players : 1
 
 $end
 
@@ -13889,44 +13829,6 @@ This bootleg was only released in Italy. The only notable differences between th
 
 
 There is also a greater variety in the athletes' skin tones on the game's title screen, giving the game a more 'international' flavour.
-
-$end
-
-
-$info=acitya,
-$bio
-
-Atlantic City Action (c) 1984 Epos.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : Namco 3-channel WSG (@ 96 Khz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 288 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.61 Hz
-
-Palette Colors : 16
-
-
-Players : 1
-
-Buttons : 6
-
-
-- TRIVIA -
-
-
-This game is also known as "Boardwalk Casino".
 
 $end
 
@@ -22025,38 +21927,6 @@ Control : 4-way joystick
 $end
 
 
-$info=bonuscrd,bigdeal,bigdealb,
-$bio
-
-Big Deal (c) 1986 Fun World.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65SC02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Player : 1
-
-Buttons : 7
-
-$end
-
-
 $info=bigevglf,
 $bio
 
@@ -23535,38 +23405,6 @@ Flying saucers : 6000 points.
 Neutron mines : 2001 points.
 
 Neutron mine layers : 9999 points.
-
-$end
-
-
-$info=mirco21,
-$bio
-
-Black Jack (c) 19?? Mirco.
-
-
-- TECHNICAL -
-
-
-Main CPU : 8080 (@ 559.062 Khz)
-
-Sound Chips : Discrete (@ 559.062 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 190 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 2
-
-
-Players : 4
-
-Buttons : 3
 
 $end
 
@@ -26709,44 +26547,6 @@ Palette Colors : 256
 Players : 1
 
 Buttons : 1
-
-$end
-
-
-$info=bwcasino,
-$bio
-
-Boardwalk Casino (c) 1984 Epos.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : Namco 3-channel WSG (@ 96 Khz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 288 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.61 Hz
-
-Palette Colors : 16
-
-
-Players : 2
-
-Buttons : 6
-
-
-- TRIVIA -
-
-
-This game is also known as "Atlantic City Action".
 
 $end
 
@@ -32397,40 +32197,6 @@ PC [MS-Dos, 5.25''] (19??)
 $end
 
 
-$info=cabaret,
-$bio
-
-Cabaret (c) 199? IGS.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z180 (@ 6 Mhz)
-
-Sound Chips : YM2413 (@ 3.579545 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 1024
-
-
-Players : 2
-
-Control : 8-way joystick
-
-Buttons : 4
-
-$end
-
-
 $info=cachat,
 $bio
 
@@ -36126,36 +35892,6 @@ Sega SG-1000 (1985)
 * Computers :
 
 MSX (1985)
-
-$end
-
-
-$info=csk234it,csk227it,
-$bio
-
-Champion Skill (c) 198? IGS.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.579545 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 57.00 Hz
-
-Palette colors : 2048
-
-
-Players : 1
-
-Buttons : 5
 
 $end
 
@@ -42564,40 +42300,6 @@ This game is also known as "Lee Trevino's Fighting Golf".
 $end
 
 
-$info=couple,couplep,
-$bio
-
-The Couples (c) 19?? Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 6.144 Mhz)
-
-Sound Chips : AY8910 (@ 4 hz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Control : 8-way joystick
-
-Buttons : 4
-
-$end
-
-
 $info=crkdown,crkdownu,crkdownj,
 $bio
 
@@ -45352,38 +45054,6 @@ Sound programmer : K. Satoru
 Graphic designers : M. Saruchan, Maruyakikun, Y. Oyajin, K. Caro
 
 Sounf designers : N. Kazuo, O. Masanori
-
-$end
-
-
-$info=cuoreuno,
-$bio
-
-Cuore Uno (c) 1997 Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65SC02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-Buttons : 7
 
 $end
 
@@ -50154,38 +49824,6 @@ Executive producer : Max Naka
 * Consoles :
 
 Sony PlayStation (1998, "Dead or Alive")
-
-$end
-
-
-$info=dealer,
-$bio
-
-The Dealer (c) 19?? Epos.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 2.75 Mhz)
-
-Sound Chips : AY8910 (@ 2.75 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 236 x 272 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 32
-
-
-Players : 1
-
-Buttons : 8
 
 $end
 
@@ -55907,40 +55545,6 @@ This game is known in Japan as "Power Wheels".
 $end
 
 
-$info=dcheese,
-$bio
-
-Double Cheese (c) 1993 HAR.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 14.31818 Mhz), M6809 (@ 1.25 Mhz)
-
-Sound Chips : BSMT2000 (@ 24 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 320 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 65534
-
-
-Players : 2
-
-Control : trackball
-
-Buttons : 4
-
-$end
-
-
 $info=ddragon,ddragonj,ddragonbl,ddragonu,
 $bio
 
@@ -60440,40 +60044,6 @@ Buttons : 4
 $end
 
 
-$info=dynadice,
-$bio
-
-Dynamic Dice (c) 19??.
-
-
-- TECHNICAL -
-
-
-Main CPU : 8080 (@ 2.304 Mhz)
-
-Sound CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : AY8910 (@ 2 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 200 x 272 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 8
-
-
-Players : 1
-
-Buttons : 2
-
-$end
-
-
 $info=dynamski,
 $bio
 
@@ -62175,38 +61745,6 @@ Microsoft XBOX  (2005, "Taito Legends")
 * Computers :
 
 PC [MS Windows] (2005, "Taito Legends")
-
-$end
-
-
-$info=elephfam,
-$bio
-
-Elephant Family (c) 1997 Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65SC02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-Buttons : 7
 
 $end
 
@@ -71648,34 +71186,6 @@ Nintendo Famicom (1985)
 *Computers
 
 MSX (1985)
-
-$end
-
-
-$info=fortecrd,fortecrde,
-$bio
-
-Forte Card (c) 19?? Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 8 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
 
 $end
 
@@ -92932,38 +92442,6 @@ Designed and programmed by : Larry Hutcherson, Vic Tolomei, Ken Nicholson
 $end
 
 
-$info=hitme,hitme1,
-$bio
-
-Hit Me (c) 04/1976 RamTek.
-
-
-- TECHNICAL -
-
-
-Main CPU : 8080 (@ 559.062 Khz)
-
-Sound Chips : Discrete (@ 559.062 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 190 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 2
-
-
-Players : 4
-
-Buttons : 3
-
-$end
-
-
 $info=hitice,hiticerb,hiticej,
 $bio
 
@@ -97129,38 +96607,6 @@ Sony PlayStation 2 (2005, "Taito Memories Vol. 2")
 $end
 
 
-$info=jolycdab,
-$bio
-
-Inter Game Poker (c) 1990 Inter Games.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65SC02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-Buttons : 7
-
-$end
-
-
 $info=intcup94,
 $bio
 
@@ -98498,33 +97944,6 @@ This game is also known as "Jackie Chan - The Kung-Fu Master".
 $end
 
 
-$info=jackpool,
-$bio
-
-Jackpot Pool (c) 1997 Electronic Projects.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound Chips : OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 512
-
-$end
-
-
 $info=zaxxonb,
 $bio
 
@@ -99105,51 +98524,6 @@ Produced by : S. Mori
 $end
 
 
-$info=jockeygp,
-$bio
-
-Jockey Grand Prix (c) 2001 Sun Amusement / BrezzaSoft.
-
-
-- TECHNICAL -
-
-
-SNK Neo-Geo MVS hardware
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : YM2610 (@ 8 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 304 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 59.19 Hz
-
-Palette Colors : 4096
-
-
-Players : 2
-
-Control : 8-way Joystick
-
-Buttons : 4
-
-
-- TRIVIA -
-
-
-This game was not released on the Neo-Geo AES home console.
-
-$end
-
-
 $info=joemacr,joemacra,
 $bio
 
@@ -99432,38 +98806,6 @@ Based on the 3rd story of the manga from Araki Hirohiko.
 1. JoJo's Venture (1998)
 
 2. JoJo's Bizarre Adventure - Heritage for the Future (1999)
-
-$end
-
-
-$info=jollycrd,jolycdit,jolyccrb,
-$bio
-
-Jolly Card (c) 1985 TAB-Austria.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65SC02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-Buttons : 7
 
 $end
 
@@ -115449,86 +114791,6 @@ Sega Saturn (1998)
 $end
 
 
-$info=ltcasino,
-$bio
-
-Little Casino (c) 1982 Digital Control.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6502 (@ 2 Mhz)
-
-Sound Chips : AY8910 (@ 1 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Buttons : 8
-
-
-- SERIES -
-
-
-1. Little Casino (1982)
-
-2. Little Casino 2 (1984)
-
-$end
-
-
-$info=ltcasin2,ltcasin2b,
-$bio
-
-Little Casino 2 (c) 1984 Digital Control.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6502 (@ 2 Mhz)
-
-Sound Chips : AY8910 (@ 1 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Buttons : 8
-
-
-- SERIES -
-
-
-1. Little Casino (1982)
-
-2. Little Casino 2 (1984)
-
-$end
-
-
 $info=lithero,
 $bio
 
@@ -117285,164 +116547,6 @@ Nintendp NES (1985)
 $end
 
 
-$info=lottofun,
-$bio
-
-Lotto Fun (c) 1987 H.A.R. Management.
-
-
-Lotto Fun is a 'ping pong balls in a blower' type lottery game.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6809 (@ 1 Mhz)
-
-Sound CPU : M6808 (@ 894.75 Khz)
-
-Sound Chips : DAC (@ 894.75 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 292 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 16
-
-
-Players : 1
-
-Control : 8-way joystick
-
-
-- SERIES -
-
-
-1. Lotto Fun (1987)
-
-2. Lotto Fun 2 (1993)
-
-
-- STAFF -
-
-
-Graphics by : Jeff Lee
-
-$end
-
-
-$info=lottof2,
-$bio
-
-Lotto Fun 2 (c) 1993 HAR Management.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 14.31818 Mhz), M6809 (@ 1.5 Mhz)
-
-Sound Chips : BSMT2000 (@ 24 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 65534
-
-
-Players : 1
-
-Control : 8-way Joystick
-
-Buttons : 2
-
-
-- SERIES -
-
-
-1. Lotto Fun (1987)
-
-2. Lotto Fun 2 (1993)
-
-$end
-
-
-$info=lvcards,
-$bio
-
-Lovely Cards (c) 1985 Tehkan.
-
-
-Amusement only gambling game, based heavily on the actual gambling game "Lovely Poker" by the same developers.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : AY8910 (@ 1.536 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-$end
-
-
-$info=lvpoker,
-$bio
-
-Lovely Poker (c) 1985 Tehkan.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : AY8910 (@ 1.536 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 224 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 7
-
-$end
-
-
 $info=janjans1,
 $bio
 
@@ -117592,45 +116696,6 @@ Palette colors : 32
 Players : 1
 
 Buttons : 4
-
-$end
-
-
-$info=cluckypo,
-$bio
-
-Lucky Poker (c) 02/1981 Data East.
-
-
-- TECHNICAL -
-
-
-DECO Cassette System hardware
-
-Game ID : 15
-
-
-Main CPU : M6502 (@ 750 Khz), M6502 (@ 500 Khz), I8X41 (@ 500 Khz)
-
-Sound Chips : (2x) AY8910 (@ 1.5 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 240 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 57.00 Hz
-
-Palette Colors : 32
-
-
-Players : 2
-
-Control : stick
-
-Buttons : 2
 
 $end
 
@@ -119134,38 +118199,6 @@ There is no copyright date found on the title screen.
 $end
 
 
-$info=magicrd2,
-$bio
-
-Magic Card II (c) 1996 Impera.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65C02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 448 x 272 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-Buttons : 7
-
-$end
-
-
 $info=ar_fast,
 $bio
 
@@ -119412,86 +118445,6 @@ The official italian distributor of Atari Arcades, f.lli Bertolino s.r.l., moved
 
 
 This hack has different sounds and graphics than the original.
-
-$end
-
-
-$info=magic10,magic10b,
-$bio
-
-Magic's 10 (c) 1995 A.W.P. Games.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 10 Mhz)
-
-Sound Chips : OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 352 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 5
-
-
-- SERIES -
-
-
-1. Magic's 10 (1995)
-
-2. Magic's 10 2 (1997)
-
-$end
-
-
-$info=magic102,
-$bio
-
-Magic's 10 2 (c) 1997 ABM Games.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 10 Mhz)
-
-Sound Chips : OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 5
-
-
-- SERIES -
-
-
-1. Magic's 10 (1995)
-
-2. Magic's 10 2 (1997)
 
 $end
 
@@ -140178,36 +139131,6 @@ James Turner holds the official record for this game with 1,161,480 points.
 $end
 
 
-$info=murogem,
-$bio
-
-Muroge Monaco (c) 19?? Unknown.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6802 (@ 2 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 8
-
-$end
-
-
 $info=ganryu,
 $bio
 
@@ -157933,48 +156856,6 @@ Buttons : 2
 $end
 
 
-$info=pitboss,pitbossps,
-$bio
-
-Pit Boss (c) 198? Merit.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 2.5 Mhz)
-
-Sound Chips : AY8910 (@ 2.5 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 32
-
-
-Players : 1
-
-Buttons : 5
-
-
-- SERIES -
-
-
-1. Pit Boss (1984)
-
-2. Super Pit Boss
-
-3. Pit Boss Superstar (1989)
-
-$end
-
-
 $info=thepit,thepitj,
 $bio
 
@@ -159621,91 +158502,6 @@ Poitto! (c) 1993 Metro / Able.
 $end
 
 
-$info=pokrdice,
-$bio
-
-Poker Dice (c) 1991 Strata / Incredible Technologies.
-
-
-A poker game.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) M6809 (@ 2 Mhz)
-
-Sound Chips : OKI6295 (@ 7.812 Khz), YM2203 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Buttons : 6
-
-$end
-
-
-$info=pkladies,pkladiesl,pkladiesla,
-$bio
-
-Poker Ladies (c) 1989 Mitchell.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 8 Mhz)
-
-Sound Chips : OKI6295 (@ 7.5 Khz), YM2413 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 2048
-
-
-Players : 1
-
-
-- TRIVIA -
-
-
-Also licensed to Leprechaun.
-
-
-The graphics were developed by Akira Yasuda (aka Akiman, who soon became one of the most beloved Capcom artists) for the game "Mahjong Gakuen". He also helped develop the 'interaction' that happened in the bridge scenes, where by pressing a certain button you did kinky 'things' to the naked gals on the screen. Indeed, the effort put into "Mahjong Gakuen" could not be wasted for a Japanese release only, so Capcom developed "Poker Ladies" for worldwide release, changing the theme from Mahjong to Poker and marketing it under the 'Mitchell' name.
-
-
-The 'interaction' feature would be used to better and more explicit effect in "Lady Killer", as well as in the bonus rounds in "Gals Panic S" and "Gals Panic S2".
-
-
-- UPDATES -
-
-
-Leprechaun's Poker Ladies version has some differences :
-
-* 3 hands instead of 4.
-
-$end
-
-
 $info=polaris,polarisa,polarisb,
 $bio
 
@@ -160479,77 +159275,6 @@ PonPoko is Japanese onomatopoiea - the sound that a tanuki makes. In Ponpoko, it
 
 
 Larry Young holds the official record for this game with 133,940 points.
-
-$end
-
-
-$info=pontoon,
-$bio
-
-Pontoon (c) 1989 Sega.
-
-
-- TECHNICAL -
-
-
-Sega System 18 hardware
-
-
-Main CPU : 68000 (@ 10 Mhz)
-
-Sound CPU : Z80 (@ 8 Mhz)
-
-Sound Chips : (2x) YM3438 (@ 8 Mhz), RF5C68 (@ 10 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 8192
-
-
-Players : 2
-
-Control : 8-way joystick
-
-Buttons : 3
-
-$end
-
-
-$info=ponttehk
-$bio
-
-Pontoon (c) 1985 Tehkan.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3.072 Mhz)
-
-Sound Chips : AY8910 (@ 1.536 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 224 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-Buttons : 5
 
 $end
 
@@ -182464,40 +181189,6 @@ Buttons : 1
 $end
 
 
-$info=croupier,croupiera,
-$bio
-
-Roulette (c) 1997 Playmark.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound Chips : OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 4096
-
-
-Players : 1
-
-Control : 4-way Joystick
-
-Buttons : 2
-
-$end
-
-
 $info=roundup5,
 $bio
 
@@ -182697,70 +181388,6 @@ Buttons : 1
 
 
 This game is a bootleg of "Route 16".
-
-$end
-
-
-$info=royalcrd,royalcrdd,royalcrde,
-$bio
-
-Royal Card (c) 1997 TAB-Austria.
-
-
-- TECHNICAL -
-
-
-Main CPU : M65SC02 (@ 3 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 384 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 16
-
-
-Players : 1
-
-Buttons : 7
-
-$end
-
-
-$info=rcasino,
-$bio
-
-Royal Casino (c) 1984 Dyna Electronics.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : AY8910 (@ 1.536 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 64
-
-
-Players : 1
-
-Buttons : 5
 
 $end
 
@@ -189720,38 +188347,6 @@ Supervisor : Takioka
 $end
 
 
-$info=gs4002,
-$bio
-
-Selection (c) 1982 G.E.I.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : DAC (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 416 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Buttons : 8
-
-$end
-
-
 $info=grdnstrm,
 $bio
 
@@ -193553,51 +192148,6 @@ The title of this game translates from Japanese as 'Master of Shougi'.
 * Consoles :
 
 SNK Neo-Geo CD (1995)
-
-$end
-
-
-$info=showdown,
-$bio
-
-Showdown (c) 10/1988 Exidy.
-
-
-- TECHNICAL -
-
-
-Exidy 440 hardware
-
-
-Main CPU : M6809 (@ 1.6224 Mhz)
-
-Sound CPU : M6809 (@ 811.2 Khz)
-
-Sound Chips : Custom (@ 50.7 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Control : lightgun
-
-Buttons : 8
-
-
-- STAFF -
-
-
-Designed and programmed by : Larry Hutcherson, Vic Tolomei, Ken Nicholson
 
 $end
 
@@ -203911,43 +202461,6 @@ A bootleg is known as "Rallys".
 
 
 Designed and programmed by : Manuel Campos
-
-$end
-
-
-$info=speedatk,
-$bio
-
-Speed Attack! (c) 1984 Seta Kikaku.
-
-
-- TECHNICAL -
-
-
-Game ID : CB-0
-
-
-Main CPU : Z80 (@ 6 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 272 x 232 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 16
-
-
-Players : 2
-
-Control : 2-way joystick
-
-Buttons : 5
 
 $end
 
@@ -215909,42 +214422,6 @@ Sound designer : H. Maezawa
 $end
 
 
-$info=sucasino,
-$bio
-
-Super Casino (c) 1984 Data Amusement.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 3 Mhz)
-
-Sound CPU : Z80 (@ 1.5 Mhz)
-
-Sound Chips : AY8910 (@ 1.5 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 32
-
-
-Players : 2
-
-Control : 2-way joystick
-
-Buttons : 1
-
-$end
-
-
 $info=sbasebal,
 $bio
 
@@ -216730,40 +215207,6 @@ Directors : Takeshi Kobori, Marutake
 $end
 
 
-$info=sderby,
-$bio
-
-Super Derby (c) 1996 Playmark.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound Chips : OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 4096
-
-
-Players : 1
-
-Control : 4-way Joystick
-
-Buttons : 2
-
-$end
-
-
 $info=spdodgeb,
 $bio
 
@@ -217000,38 +215443,6 @@ Players : 2
 Control : 8-way joystick
 
 Buttons : 1
-
-$end
-
-
-$info=supdrapo,
-$bio
-
-Super Draw Poker (c) 1983 Valadon Automation.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : AY8910 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 256 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 16
-
-
-Players : 2
-
-Buttons : 10
 
 $end
 
@@ -244877,39 +243288,6 @@ Two bootleg of this game are known as "Space Battle" and "Sky Raiders".
 $end
 
 
-$info=untoucha,
-$bio
-
-Untouchable (c) 08/1987 Dynax.
-
-
-- TECHNICAL -
-
-
-Game ID : 08
-
-
-Main CPU : Z80 (@ 5 Mhz)
-
-Sound Chips : YM2203 (@ 2.5 Mhz), MSM5205 (@ 384 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 512 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-$end
-
-
 $info=uopoko,
 $bio
 
@@ -247278,38 +245656,6 @@ The title of this game translates from French as "Vulture".
 
 
 This game is a French hack of "Phoenix".
-
-$end
-
-
-$info=vroulet,
-$bio
-
-Vegas Roulette (c) 1989 World Game.
-
-
-- TECHNICAL -
-
-
-Main CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : AY8910 (@ 2 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 512
-
-
-Players : 1
-
-Buttons : 9
 
 $end
 

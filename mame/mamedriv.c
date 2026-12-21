@@ -95,8 +95,6 @@ const game_driver * const drivers[] =
 	DRIVER( vanvan )	/* (c) 1983 Sanritsu */
 	DRIVER( vanvank )	/* (c) 1983 Karateco (bootleg?) */
 	DRIVER( vanvanb )	/* (c) 1983 Karateco (bootleg?) */
-	DRIVER( bwcasino )	/* (c) 1983 Epos Coropration */
-	DRIVER( acitya )	/* (c) 1983 Epos Corporation */
 	DRIVER( theglobp )	/* (c) 1983 Epos Corporation */
 	DRIVER( sprglobp )	/* (c) 1983 Epos Corporation */
 	DRIVER( sprglbpg )	/* German bootleg */
@@ -142,7 +140,6 @@ const game_driver * const drivers[] =
 	DRIVER( theglob2 )	/* (c) 1983 */
 	DRIVER( theglob3 )	/* (c) 1983 */
 	DRIVER( igmo )		/* (c) 1984 */
-	DRIVER( dealer )	/* (c) 198? */
 	DRIVER( revngr84 )
 	DRIVER( revenger )	/* (c) 1984 */
 
@@ -2549,7 +2546,6 @@ const game_driver * const drivers[] =
 	DRIVER( tshoot )	/* (c) 1984 */
 	DRIVER( inferno )	/* (c) 1984 */
 	DRIVER( joust2 )	/* (c) 1986 */
-	DRIVER( lottofun )	/* (c) 1987 H.A.R. Management */
 	DRIVER( predtors )	/* (c) 1986 prototype */
 
 	/* Capcom games */
@@ -3488,9 +3484,6 @@ const game_driver * const drivers[] =
 	DRIVER( mgakuen )	/* (c) 1988 Yuga */
 	DRIVER( 7toitsu )	/* (c) 1988 Yuga */
 	DRIVER( mgakuen2 )	/* (c) 1989 Face */
-	DRIVER( pkladies )	/* (c) 1989 Mitchell */
-	DRIVER( pkladiesl )	/* (c) 1989 Leprechaun */
-	DRIVER( pkladiesla )	/* (c) 1989 Leprechaun */
 	DRIVER( dokaben )	/*  3/1989 (c) 1989 Capcom (Japan) */
 	DRIVER( dokaben2 )
 				/* 8/1989 Dokaben 2 (baseball) */
@@ -3542,7 +3535,6 @@ const game_driver * const drivers[] =
 	DRIVER( arlingtna )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( peggle )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( pegglet )	/* (c) 1991 Strata/Incredible Technologies */
-	DRIVER( pokrdice )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( rimrockn )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( rimrockn20 )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( rimrockn16 )	/* (c) 1991 Strata/Incredible Technologies */
@@ -4033,7 +4025,6 @@ const game_driver * const drivers[] =
 	DRIVER( mwalk )		/* (c) 1990 (FD1094+8751, decrypted) */
 	DRIVER( mwalku )	/* (c) 1990 (FD1094+8751, decrypted) */
 	DRIVER( mwalkj )	/* (c) 1990 (FD1094+8751, decrypted) */
-	DRIVER( pontoon )
 	DRIVER( lghost )	/* (c) 1990 (FD1094, decrypted) */
 	DRIVER( lghostu )	/* (c) 1990 (FD1094, decrypted) */
 	DRIVER( lghostj )	/* (c) 1990 (FD1094, decrypted) */
@@ -4486,7 +4477,6 @@ const game_driver * const drivers[] =
 	DRIVER( shorseps )
 	DRIVER( shorsepl )
 	DRIVER( shorsep )
-	DRIVER( oinori )
 	DRIVER( shootpl )
 	DRIVER( hopper )
 	DRIVER( mushi2k3 )
@@ -4607,7 +4597,6 @@ const game_driver * const drivers[] =
 	DRIVER( ikaruga )
 	DRIVER( ggxx )
 	DRIVER( cleoftp )
-	DRIVER( moeru )
 	DRIVER( chocomk )
 	DRIVER( quizqgd )
 	DRIVER( azumanga )
@@ -4959,7 +4948,6 @@ const game_driver * const drivers[] =
 	DRIVER( clocknch )	/* 11 (c) 1981 */
 	DRIVER( cfboy0a1 )	/* 12 (c) 1981 */
 	DRIVER( cprogolf )	/* 13 (c) 1981 */
-	DRIVER( cluckypo )	/* 15 (c) 1981 */
 	DRIVER( ctisland )	/* 16 (c) 1981 */
 	DRIVER( ctisland2 )	/* 16 (c) 1981 */
 	DRIVER( ctisland3 )	/* 16? (c) 1981 */
@@ -5309,9 +5297,6 @@ const game_driver * const drivers[] =
 	DRIVER( pbactiont )	/* (c) 1985 Tehkan */
 	DRIVER( pbaction2 )	/* (c) 1985 Tehkan */
 				/* 6009 Tank Busters */
-	DRIVER( ponttehk )	/* 6011 - (c) 1985 Tehkan */
-	DRIVER( lvpoker )	/* ???? - (c) 1985 Tehkan */
-	DRIVER( lvcards )	/* (c) 1985 Tehkan */
 	DRIVER( tehkanwc )	/* (c) 1985 Tehkan */
 	DRIVER( gridiron )	/* (c) 1985 Tehkan */
 	DRIVER( teedoff )	/* 6102 - (c) 1986 Tecmo */
@@ -5822,7 +5807,6 @@ const game_driver * const drivers[] =
 	DRIVER( hitnmiss2 )	/* (c) 1987 */
 	DRIVER( whodunit )	/* (c) 1988 */
 	DRIVER( whodunit8 )	/* (c) 1988 */
-	DRIVER( showdown )	/* (c) 1988 */
 
 	/* Exidy Max-A-Flex */
 	DRIVER( maxaflex )
@@ -6371,10 +6355,6 @@ const game_driver * const drivers[] =
 	DRIVER( mechattu )	/* A8002 'MA' (c) 1989 */
 	DRIVER( bbusters )	/* A9003 'BB' (c) 1989 */
 
-	/* Electrocoin on early SNK hardware - gambling game remove once it works */
-	DRIVER( dmndrby )	/* G4001 'DD' (c) 1986 */
-	DRIVER( dmndrbya )	/* G4001 'DD' (c) 1986 */
-
 	/* Hyper Neo Geo 64 */
 	DRIVER( hng64 )
 	DRIVER( roadedge )
@@ -6682,9 +6662,6 @@ const game_driver * const drivers[] =
 	DRIVER( veilriot )
 	DRIVER( mslug5ast )
 
-	/* The BreezaSoft games don't have proper ID codes */
-	DRIVER( jockeygp )
-
 	/* Alpha Denshi games */
 	DRIVER( shougi )
 	DRIVER( shougi2 )
@@ -6822,9 +6799,6 @@ const game_driver * const drivers[] =
 	DRIVER( mazerbla )
 	DRIVER( mazerblaa )
 	DRIVER( greatgun )
-
-	/* Other Stern */
-	DRIVER( supdrapo )
 
 	/* GamePlan games */
 	DRIVER( toratora )	/* (c) 1980 Game Plan */
@@ -7073,7 +7047,6 @@ const game_driver * const drivers[] =
 	DRIVER( zzyzzyxx2 )	/* (c) 1982 Cinematronics + Advanced Microcomputer Systems */
 	DRIVER( brix )		/* (c) 1982 Cinematronics + Advanced Microcomputer Systems */
 	DRIVER( freeze )	/* Cinematronics */
-	DRIVER( sucasino )	/* (c) 1982 Data Amusement */
 
 	/* Cinematronics vector games */
 	DRIVER( spacewar )
@@ -7707,7 +7680,6 @@ const game_driver * const drivers[] =
 
 	/* Seta games */
 	DRIVER( hanaawas )	/* (c) SetaKikaku */
-	DRIVER( speedatk )	/* CB-0 (c) SetaKikaku */
 	DRIVER( srmp2 )		/* UB or UC?? (c) 1987 */
 	DRIVER( srmp3 )		/* ZA-0? (c) 1988 */
 	DRIVER( mjyuugi )	/* (c) 1990 Visco */
@@ -7814,9 +7786,6 @@ const game_driver * const drivers[] =
 	DRIVER( ultrax )	/* (c) 1995 Banpresto */
 	DRIVER( ultraxg )	/* (c) 1995 Banpresto */
 	DRIVER( gdfs )		/* (c) 1995 Banpresto */
-
-	DRIVER( jclub2v112 )	/* (c) 1996 Seta */
-	DRIVER( darkhors )	/* bootleg of Jockey Club II */
 
 	/* ST-0016 based games (ST-0016 is a z80 / gfx / sound all in one) */
 	/* plain ST-0016 */
@@ -7987,7 +7956,6 @@ const game_driver * const drivers[] =
 	DRIVER( sslama )	/* (c) 1993 - hack of Namco's Super World Court */
 	DRIVER( powerbal )	/* (c) 1994 */
 	DRIVER( powerbals )	/* (c) 1994 */
-	DRIVER( magicstk )	/* (c) 1995 */
 	DRIVER( bigtwin )	/* (c) 1995 */
 	DRIVER( hrdtimes )
 	DRIVER( wbeachvl )	/* (c) 1995 */
@@ -7995,9 +7963,6 @@ const game_driver * const drivers[] =
 	DRIVER( excelsr )	/* (c) 1995 */
 	DRIVER( hotmind )	/* (c) 1995 */
 	DRIVER( drtomy )	/* (c) 1993 no copyright message (1993 on pcb), some code taken from 'Big Karnak' */
-	DRIVER( sderby )	/* (c) 1996 */
-	DRIVER( croupier )
-	DRIVER( croupiera )
 	DRIVER( luckboom )	/* (c) 1996 */
 
 	/* Pacific Novelty games */
@@ -8160,7 +8125,6 @@ const game_driver * const drivers[] =
 	DRIVER( dondenmj )	/* "03" (c) 1986 Dyna Electronics */
 	DRIVER( hnfubuki )	/* "06" (c) 1987 Dynax */
 	DRIVER( mjdiplob )	/* "07" (c) 1987 Dynax */
-	DRIVER( untoucha )	/* "08" (c) 1987 Dynax */
 	DRIVER( tontonb )	/* "09" (c) 1987 Dynax */
 	DRIVER( hanamai )	/* "16" (c) 1988 Dynax */
 	DRIVER( majs101b )	/* "17" (c) [1988] Dynax */
@@ -8225,12 +8189,8 @@ const game_driver * const drivers[] =
 	DRIVER( spiders2 )	/* (c) 1981 Sigma Ent. Inc. */
 	DRIVER( spinner )	/* bootleg */
 	DRIVER( dodghero )	/* (c) 1997 Sigma */
-	DRIVER( sushimar )	/* (c) 1997 Sigma */
-	DRIVER( b3rinsya )	/* (c) 1997 Sigma */
-	DRIVER( pepsiman )	/* (c) 1997 Sigma */
 	DRIVER( tbeastw2 )	/* (c) 1998 Sigma / Transformer Production Company / Takara */
 	DRIVER( ucytokyu )	/* (c) 1997 Sigma */
-	DRIVER( dashhero )	/* (c) 2000 Sigma */
 
 	/* Sammy Medal Games */
 	DRIVER( sammymdl )	/* BIOS */
@@ -8246,11 +8206,8 @@ const game_driver * const drivers[] =
 	DRIVER( gocowboy )	/* (c) 2003 Sammy */
 
 	/* IGS games ( www.igs.com.tw ) */
-	DRIVER( csk227it )	/* (c) 198? IGS */
-	DRIVER( csk234it )	/* (c) 198? IGS */
 	DRIVER( iqblock )	/* (c) 1993 */
 	DRIVER( grndtour )	/* (c) 1993 */
-	DRIVER( cabaret )
 	DRIVER( lhb )		/* (c) 1995 */
 	DRIVER( drgnwrldv21j )	/* (c) 1995 */
 	DRIVER( drgnwrldv20j )	/* (c) 1995 */
@@ -8266,7 +8223,6 @@ const game_driver * const drivers[] =
 	DRIVER( lordgunu )	/* (c) 1994 */
 	DRIVER( aliencha )	/* (c) 1994 */
 	DRIVER( alienchac )	/* (c) 1994 */
-	DRIVER( tarzanc )
 
 	/* IGS PGM2 parent sets */
 	DRIVER( orleg2 )
@@ -8382,9 +8338,6 @@ const game_driver * const drivers[] =
 	DRIVER( msmatsuri )
 
 	/* RamTek games */
-	DRIVER( hitme )		/* (c) 1976 Ramtek */
-	DRIVER( hitme1 )	/* (c) 1976 Ramtek */
-	DRIVER( mirco21 )	/* (c) 197? Mirco */
 	DRIVER( barricad )	/* (c) 1976 Ramtek */
 	DRIVER( brickyrd )	/* (c) 1976 Ramtek */
 	DRIVER( starcrus )	/* (c) 1977 Ramtek */
@@ -8595,10 +8548,7 @@ const game_driver * const drivers[] =
 	DRIVER( v4cmaze_amld )	/* 1993 */
 	DRIVER( v4cmaze2 )	/* 1993 */
 	DRIVER( v4cmaze2_amld )	/* 1993 */
-	DRIVER( v4turnov )	/* 199? */
 	DRIVER( v4skltrk )	/* 1992 */
-	DRIVER( v4mated )	/* 199? */
-	DRIVER( v4mate )	/* 199? */
 
 	/* SemiCom 68020 based hardware */
 	DRIVER( baryon )    /* (c) 1997 SemiCom / Tirano */
@@ -8664,7 +8614,6 @@ const game_driver * const drivers[] =
 	DRIVER( amspdwya )	/* no copyright notice, but (c) 1987 Enerdyne Technologies, Inc. */
 	DRIVER( pwrkick )	/* (c) 1994 Sunwise */
 	DRIVER( burgkids )	/* (c) 1995 Sunwise */
-	DRIVER( pyutakun )	/* (c) 1995 Sunwise */
 	DRIVER( othldrby )	/* (c) 1995 Sunwise */
 	DRIVER( monkichi )	/* (c) 1995 Sunwise */
 	DRIVER( mosaic )	/* (c) 1990 Space */
@@ -8708,11 +8657,6 @@ const game_driver * const drivers[] =
 	DRIVER( findout )	/* (c) 1987 [Elettronolo] */
 	DRIVER( quiz )		/* (c) 1986 Italian bootleg */
 	DRIVER( quiz211 )	/* (c) 1986 Italian bootleg */
-	DRIVER( gs4002 )	/* (c) 1982 G.E.I. */
-	DRIVER( gs4002a )	/* (c) 1982 G.E.I. */
-	DRIVER( gepoker )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gepoker2 )	/* (c) 1984 Greyhound Electronics */
-	DRIVER( gepoker3 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gtsers1 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gtsers4 )	/* (c) 1984 Greyhound Electronics */
 	DRIVER( gtsers3 )	/* (c) 1984 Greyhound Electronics */
@@ -8819,10 +8763,6 @@ const game_driver * const drivers[] =
 	DRIVER( portraita )	/* (c) 1983 Olympia */
 	DRIVER( enigma2 )	/* (c) 1981 Game Plan (Zilec Electronics license) */
 	DRIVER( enigma2a )	/* (c) 1984 Zilec Electronics (bootleg?) */
-	DRIVER( ltcasino )	/* (c) 1982 Digital Controls Inc */
-	DRIVER( mv4in1 )	/* (c) 1983 Entertainment Enterprises */
-	DRIVER( ltcasin2 )	/* (c) 1984 Digital Controls Inc */
-	DRIVER( ltcasin2b )	/* (c) 1984 Digital Controls Inc */
 	DRIVER( coolmini )	/* (c) 1999 SemiCom */
 	DRIVER( coolminii )	/* (c) 1999 SemiCom */
 	DRIVER( aoh )
@@ -8901,8 +8841,6 @@ const game_driver * const drivers[] =
 	DRIVER( crospang )	/* (c) 1998 F2 System */
 	DRIVER( funybubl )	/* (c) 1999 Comad Industries */
 	DRIVER( funybublc )	/* (c) 1999 Comad */
-	DRIVER( dcheese )	/* (c) 1993 HAR */
-	DRIVER( lottof2 )	/* (c) 1993 HAR */
 	DRIVER( cecmatch )
 	DRIVER( fredmem )	/* (c) 1993 HAR */
 	DRIVER( f15se )		/* (c) 1991 Microprose */
@@ -8911,7 +8849,6 @@ const game_driver * const drivers[] =
 	DRIVER( botss11 )	/* (c) 1992 Microprose */
 	DRIVER( tankbatl )	/* (c) 1992 Microprose */
 	DRIVER( stankatk )	/* (c) 1992 Microprose */
-	DRIVER( dynadice )	/* ? */
 	DRIVER( ssingles )	/* Yachiyo? */
 	DRIVER( tcl )		/* (c) 1995 Uniwang */
 
@@ -8935,14 +8872,11 @@ const game_driver * const drivers[] =
 	DRIVER( witchs )	/* (c) 1992 Sega / Vic Tokai / Excellent Systems */
 	DRIVER( witchstar )	/* (c) 1994 Fovis Korea */
 	DRIVER( pbchmp95 )	/* (c) 1995 Veltmeijer Automaten */
-	DRIVER( cardline )	/* (c) 199? Veltmeijer */
 	DRIVER( katori )	/* (c) 2005 Amuzy Corporation */
 	DRIVER( shpchamp )	/* (c) 2008 Amuzy Corporation */
 	DRIVER( blackt96 )
 	DRIVER( popobear )
 	DRIVER( bmcbowl )	/* (c) 1994 BMC */
-	DRIVER( pitboss )	/* (c) 1983 Merit */
-	DRIVER( pitbossps )	/* (c) 1983 Merit */
 	DRIVER( trvwz )		/* (c) 1985 Merit */
 	DRIVER( trvwza )	/* (c) 1985 Merit */
 	DRIVER( trvwzb )	/* (c) 1985 Merit */
@@ -8956,10 +8890,6 @@ const game_driver * const drivers[] =
 	DRIVER( phrcraze )	/* (c) 1986 Merit */
 	DRIVER( phrcrazeb )	/* (c) 1986 Merit */
 	DRIVER( phrcrazev )	/* (c) 1986 Merit */
-	DRIVER( matchem )	/* (c) 1986 Merit */
-	DRIVER( couple )	/* (c) 1988 bootleg */
-	DRIVER( couplep )	/* (c) 1988 bootleg */
-	DRIVER( couplei )	/* (c) 1988 bootleg */
 	DRIVER( suprgolf )	/* (c) 1989 Nasco */
 	DRIVER( suprgolfj )	/* (c) 1989 Nasco */
 	DRIVER( himesiki )	/* (c) 1989 Hi-Soft */
@@ -8976,7 +8906,6 @@ const game_driver * const drivers[] =
 	DRIVER( dambustr )
 	DRIVER( gunpey )	/* (c) 2000 Banpresto */
 	DRIVER( spaceg )	/* (c) 1979 Omori Electric Co., Ltd. */
-	DRIVER( mdrawpkr )	/* (c) 19?? */
 	DRIVER( laserbas )	/* (c) 1981 Amstar/HOEI */
 	DRIVER( laserbasa )	/* (c) 1981 Amstar/HOEI */
 	DRIVER( futflash )	/* (c) 1980 Hoei */
@@ -8992,44 +8921,16 @@ const game_driver * const drivers[] =
 	DRIVER( ttchampa )
 	DRIVER( cybertnk )	/* (c) 1988 Coreland */
 	DRIVER( pkscram )	/* (c) 1993 Cosmo Electronics Corporation */
-	DRIVER( jollycrd )	/* (c) 1985 TAB-Austria */
-	DRIVER( jolyccrb )	/* (c) 1993 Soft Design */
-	DRIVER( jolycdit )	/* 199? bootleg? */
-	DRIVER( jolycdab )	/* (c) 1990 Inter Games */
 	DRIVER( filetto )	/* (c) 1990 Novarmatic */
 	DRIVER( tetriskr )	/* (c) 1988? bootleg */
-	DRIVER( bonuscrd )	/* (c) 1986 Fun World */
-	DRIVER( bigdeal )	/* (c) 1986 Fun World */
-	DRIVER( bigdealb )	/* (c) 1986 Fun World */
-	DRIVER( cuoreuno )	/* (c) 1997 bootleg? */
-	DRIVER( elephfam )	/* (c) 1997 bootleg? */
-	DRIVER( royalcrd )	/* (c) 1991 TAB-Austria */
-	DRIVER( royalcrdd )	/* (c) 1991 TAB-Austria */
-	DRIVER( royalcrde )	/* (c) 1991 TAB-Austria */
-	DRIVER( magicrd2 )	/* (c) 1996 Impera */
-	DRIVER( vroulet )	/* (c) 1989 World Game */
-	DRIVER( rcasino )	/* (c) 1984 Dyna Electronics */
 	DRIVER( smotor )
 	DRIVER( pokerout )
-	DRIVER( ampoker2 )	/* (c) 198? Novomatic */
-	DRIVER( ampkr2b3 )	/* (c) 198? Novomatic */
-	DRIVER( ampkr2b2 )	/* (c) 198? Novomatic */
-	DRIVER( pkrdewin )	/* (c) 198? Novomatic */
 	DRIVER( lucky8 )	/* (c) 1989 Falcon */
-	DRIVER( comg239 )	/* (c) 1985 Casino Electronics Inc. */
 	DRIVER( attckufo )	/* (c) 1980 Ryoto Electric Co. */
-	DRIVER( fortecrd )
-	DRIVER( fortecrde )
-	DRIVER( jackpool )	/* (c) 1997 Electronic Projects */
-	DRIVER( murogem )	/* ??? */
 	DRIVER( quizmstr )	/* (c) 1985 Coinmaster */
 	DRIVER( trailblz )	/* (c) 1987 Coinmaster */
 	DRIVER( supnudg2 )	/* (c) 1989 Coinmaster */
 	DRIVER( egghunt )	/* (c) 1995 Invi Image */
-	DRIVER( magic10 )	/* (c) 1995 A.W.P. Games */
-	DRIVER( magic10b )	/* (c) 1995 A.W.P. Games */
-	DRIVER( magic102 )	/* (c) 1997 ABM Games */
-	DRIVER( dwarfd )	/* (c) 198? Electro-Sports */
 	DRIVER( trvquest )	/* (c) 1984 Sunn / Techstar */
 	DRIVER( wheelfir )	/* (c) 199? TCH */
 	DRIVER( pwball )	/* (c) 199? TCH */
@@ -9168,9 +9069,6 @@ const game_driver * const drivers[] =
 	DRIVER( lsrquizg )
 	DRIVER( lsrquiz2i )
 	DRIVER( lasstixx )
-	DRIVER( mgnumber )
-	DRIVER( mgprem11 )
-	DRIVER( eldoralg )
 	DRIVER( odeontw )
 	DRIVER( odeontw2 )
 
@@ -9180,14 +9078,6 @@ const game_driver * const drivers[] =
 
 	/* ACL Manufacturing */
 	DRIVER( kingpin )
-	DRIVER( maxideal )
-	DRIVER( dealracl )
-
-	/* Golden Poker hardware */
-	DRIVER( smb_be4k )
-	DRIVER( phnxjokr )
-	DRIVER( touksysp )
-	DRIVER( jokerush )
 
 	/* Gaelco PowerVR 250 */
 	DRIVER( atvtrack )
