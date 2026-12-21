@@ -14,8 +14,7 @@
  *   in the CPU region, where the APU also reads the DPCM samples.
  * - The sound uses the NTSC APU clock also on PAL boards, and the writes at
  *   0x4011 go to a DAC.
- * - The select button is mapped to button 3, and the Sudoku keys 8 and 4 to the
- *   service buttons.
+ * - The select button is mapped to button 3.
  * - Popstar Karaoke is not included, as it has no ROM and needs a cartridge.
  */
 
@@ -179,24 +178,6 @@ static MACHINE_RESET(dnce2000)
 	prg_bank(0, 4, 0);
 }
 
-static WRITE8_HANDLER(vtvsocr_bank_w)
-{
-	regs[offset] = data;
-	prg_bank(0, 4, regs[1] >> 1);
-}
-
-static ADDRESS_MAP_START(vtvsocr_map, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x4800, 0x4803) AM_WRITE(vtvsocr_bank_w)
-	NES_CLONE_RANGES
-ADDRESS_MAP_END
-
-static MACHINE_RESET(vtvsocr)
-{
-	common_reset();
-	memset(regs, 0, sizeof(regs));
-	prg_bank(0, 4, 0);
-}
-
 static void twindncr_update(void)
 {
 	prg_bank(0, 4, ((regs[0] >> 1) & 0x03) | ((regs[1] & 0x03) << 2));
@@ -219,59 +200,6 @@ static MACHINE_RESET(twindncr)
 	pal_reset();
 	memset(regs, 0, sizeof(regs));
 	twindncr_update();
-}
-
-static void dancexpt_chr_update(void)
-{
-	chr_bank((previous_strobe & 0x07) * 4 + (regs[1] & 0x03));
-}
-
-static WRITE8_HANDLER(dancexpt_5000_w)
-{
-	regs[0] = data;
-	prg_bank(0, 2, regs[0] & 0x07);
-}
-
-static WRITE8_HANDLER(dancexpt_5100_w)
-{
-	regs[1] = data;
-	dancexpt_chr_update();
-}
-
-static READ8_HANDLER(dancexpt_in0_r)
-{
-	return 0xfe;
-}
-
-static READ8_HANDLER(dancexpt_in1_r)
-{
-	return readinputport(0);
-}
-
-static WRITE8_HANDLER(dancexpt_in0_w)
-{
-	/* this board uses the input strobe port to select the character bank */
-	previous_strobe = data;
-	dancexpt_chr_update();
-}
-
-static ADDRESS_MAP_START(dancexpt_map, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x4016, 0x4016) AM_READWRITE(dancexpt_in0_r, dancexpt_in0_w)
-	AM_RANGE(0x4017, 0x4017) AM_READWRITE(dancexpt_in1_r, psg_4017_w)
-	AM_RANGE(0x5000, 0x5000) AM_WRITE(dancexpt_5000_w)
-	AM_RANGE(0x5100, 0x5100) AM_WRITE(dancexpt_5100_w)
-	AM_RANGE(0x5200, 0x5200) AM_WRITE(MWA8_NOP)
-	NES_CLONE_RANGES
-ADDRESS_MAP_END
-
-static MACHINE_RESET(dancexpt)
-{
-	common_reset();
-	memset(regs, 0, sizeof(regs));
-	regs[0] = 0x06;
-	prg_bank(0, 2, 0);
-	prg_bank(2, 2, 7);
-	ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
 }
 
 static void rumblstn_update(void)
@@ -418,262 +346,6 @@ static ADDRESS_MAP_START(nvbaseb_map, ADDRESS_SPACE_PROGRAM, 8)
 	NES_CLONE_RANGES
 ADDRESS_MAP_END
 
-enum {
-	MMC3_TAIKEE, /* CHR ROM with outer bank */
-	MMC3_PPONG /* CHR ROM */
-};
-
-static int mmc3_type;
-static UINT8 mmc3_banksel;
-static UINT8 mmc3_bank[8];
-static UINT8 mmc3_extra[4];
-static UINT8 mmc3_ramprot;
-static int mmc3_irq_counter;
-static int mmc3_irq_latch;
-static int mmc3_irq_enable;
-
-static void mmc3_update_prg(void)
-{
-	int mask, outer;
-	int bank[4];
-	int i;
-
-	/* solder pad area selected, nothing is connected there */
-	if (mmc3_extra[1] & 1) {
-		memset(memory_region(REGION_CPU1) + 0x8000, 0, 0x8000);
-
-		for (i = 0; i < 4; ++i)
-			prg_page[i] = -1;
-
-		return;
-	}
-
-	if (mmc3_extra[0] & 0x40) {
-		mask = 0x0f;
-		outer = (mmc3_extra[0] & 0x07) << 4;
-	} else {
-		mask = 0x1f;
-		outer = (mmc3_extra[0] & 0x06) << 4;
-	}
-
-	if ((mmc3_extra[3] & 0x03) == 0x00) {
-		int swap = (mmc3_banksel & 0x40) ? 2 : 0;
-
-		bank[swap] = outer | (mmc3_bank[6] & mask);
-		bank[swap ^ 2] = outer | (0x1e & mask);
-		bank[1] = outer | (mmc3_bank[7] & mask);
-		bank[3] = outer | (0x1f & mask);
-	} else {
-		int base = mmc3_bank[6] & mask;
-
-		for (i = 0; i < 4; ++i) {
-			if ((mmc3_extra[3] & 0x03) == 0x03)
-				bank[i] = outer | (base + i);
-			else
-				bank[i] = outer | (base + (i & 1));
-		}
-	}
-
-	for (i = 0; i < 4; ++i)
-		prg_bank(i, 1, bank[i]);
-}
-
-static void mmc3_update_chr(void)
-{
-	int bank[6] = { 0x00, 0x02, 0x04, 0x05, 0x06, 0x07 };
-	int max = memory_region_length(REGION_GFX1) / 0x400 - 1;
-	int invert = 0;
-	int i;
-
-	if (mmc3_extra[3] & 0x10) {
-		int outer = (mmc3_extra[2] & 0x0f) << 3;
-
-		for (i = 0; i < 6; ++i)
-			bank[i] |= outer;
-	} else {
-		int mask = 0x1f;
-		int outer = 0;
-
-		if (mmc3_type == MMC3_TAIKEE) {
-			mask = 0x3f;
-			switch (mmc3_extra[0]) {
-			case 0xe0 : outer = 0x20; break;
-			case 0xe8 : outer = 0x80; break;
-			case 0xf2 : outer = 0x100; break;
-			case 0xfb : outer = 0x180; break;
-			}
-		} else {
-			mask = 0x7f;
-		}
-
-		for (i = 0; i < 6; ++i)
-			bank[i] = outer | (mmc3_bank[i] & mask);
-
-		if (mmc3_banksel & 0x80)
-			invert = 4;
-	}
-
-	/* two 2k banks followed by four 1k banks, optionally with A12 inverted */
-	for (i = 0; i < 2; ++i)
-		ppu2c03b_set_videorom_bank(0, (i * 2) ^ invert, 2, (bank[i] & max) >> 1, 128);
-
-	for (i = 2; i < 6; ++i)
-		ppu2c03b_set_videorom_bank(0, (i + 2) ^ invert, 1, bank[i] & max, 64);
-}
-
-static void mmc3_update(void)
-{
-	mmc3_update_prg();
-	mmc3_update_chr();
-}
-
-static WRITE8_HANDLER(mmc3_6000_w)
-{
-	int reg = offset & 0x03;
-
-	if (!(mmc3_ramprot & 0x80))
-		return;
-
-	/* registers 0 and 3 are locked by the bit 7 of the register 3 */
-	if ((reg == 0 || reg == 3) && (mmc3_extra[3] & 0x80))
-		return;
-
-	mmc3_extra[reg] = data;
-	mmc3_update();
-}
-
-static WRITE8_HANDLER(mmc3_8000_w)
-{
-	switch (offset & 0x6001) {
-	case 0x0000 :
-		mmc3_banksel = data;
-		mmc3_update();
-		break;
-	case 0x0001 :
-		mmc3_bank[mmc3_banksel & 0x07] = data;
-		mmc3_update();
-		break;
-	case 0x2000 :
-		ppu2c03b_set_mirroring(0, (data & 1) ? PPU_MIRROR_HORZ : PPU_MIRROR_VERT);
-		break;
-	case 0x2001 :
-		mmc3_ramprot = data;
-		break;
-	case 0x4000 :
-		mmc3_irq_counter = data ^ 0xff;
-		break;
-	case 0x4001 :
-		mmc3_irq_latch = data;
-		break;
-	case 0x6000 :
-		cpunum_set_input_line(0, M6502_IRQ_LINE, CLEAR_LINE);
-		mmc3_irq_enable = 0;
-		break;
-	case 0x6001 :
-		mmc3_irq_enable = 1;
-		break;
-	}
-}
-
-static void mmc3_scanline(int num, int scanline, int vblank, int blanked)
-{
-	if (mmc3_irq_enable && !blanked && scanline < 240) {
-		if (--mmc3_irq_counter == -1) {
-			mmc3_irq_counter = mmc3_irq_latch;
-			cpunum_set_input_line(0, M6502_IRQ_LINE, ASSERT_LINE);
-		}
-	}
-}
-
-static ADDRESS_MAP_START(mmc3_map, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x6000, 0x7fff) AM_WRITE(mmc3_6000_w)
-	AM_RANGE(0x8000, 0xffff) AM_WRITE(mmc3_8000_w)
-	NES_CLONE_RANGES
-ADDRESS_MAP_END
-
-static MACHINE_RESET(mmc3)
-{
-	common_reset();
-	pal_reset();
-
-	mmc3_banksel = 0;
-	mmc3_ramprot = 0;
-	mmc3_irq_counter = 0;
-	mmc3_irq_latch = 0;
-	mmc3_irq_enable = 0;
-	memset(mmc3_bank, 0, sizeof(mmc3_bank));
-	memset(mmc3_extra, 0, sizeof(mmc3_extra));
-
-	ppu2c03b_set_scanline_callback(0, mmc3_scanline);
-	ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
-
-	mmc3_update();
-}
-
-static DRIVER_INIT(taikee)
-{
-	mmc3_type = MMC3_TAIKEE;
-}
-
-/**
- * Direct reads of the ports, without the shift register
- */
-static READ8_HANDLER(vtvppong_in0_r)
-{
-	return readinputport(0);
-}
-
-static READ8_HANDLER(vtvppong_in1_r)
-{
-	return readinputport(1);
-}
-
-static DRIVER_INIT(vtvppong)
-{
-	UINT8* src, * buffer;
-	int len, i;
-
-	mmc3_type = MMC3_PPONG;
-
-	/* the address lines of both ROMs are scrambled */
-	src = memory_region(REGION_USER1);
-	len = memory_region_length(REGION_USER1);
-	buffer = malloc_or_die(len);
-	for (i = 0; i < len; ++i)
-		buffer[i] = src[BITSWAP24(i, 23, 22, 21, 20, 19, 18, 17, 15, 16, 13, 14, 10, 8, 4, 12, 11, 9, 7, 6, 5, 3, 2, 1, 0)];
-	memcpy(src, buffer, len);
-	free(buffer);
-
-	src = memory_region(REGION_GFX1);
-	len = memory_region_length(REGION_GFX1);
-	buffer = malloc_or_die(len);
-	for (i = 0; i < len; ++i) {
-		UINT8 data = src[BITSWAP24(i, 23, 22, 21, 20, 19, 18, 17, 16, 12, 14, 13, 15, 4, 10, 8, 11, 6, 7, 5, 9, 3, 2, 1, 0)];
-
-		buffer[i] = (data << 1) | (data >> 7);
-	}
-	memcpy(src, buffer, len);
-	free(buffer);
-
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4016, 0x4016, 0, 0, vtvppong_in0_r);
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4017, 0x4017, 0, 0, vtvppong_in1_r);
-}
-
-static DRIVER_INIT(sudoku)
-{
-	static const int swap[8] = { 5, 4, 7, 6, 1, 0, 3, 2 };
-	UINT8* src = memory_region(REGION_USER1);
-	int len = memory_region_length(REGION_USER1);
-	UINT8* buffer = malloc_or_die(len);
-	int i;
-
-	for (i = 0; i < len; ++i)
-		buffer[i] = src[(i & ~7) | swap[i & 7]];
-
-	memcpy(src, buffer, len);
-	free(buffer);
-}
-
 #define NES_PAD(player, start) \
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(player) PORT_NAME("A") \
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(player) PORT_NAME("B") \
@@ -690,28 +362,6 @@ INPUT_PORTS_START(nes_clone)
 
 	PORT_START_TAG("IO1")
 	NES_PAD(2, IPT_START2)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(papsudok)
-	PORT_START_TAG("IO0")
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(1)
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("Auto Play")
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("7") PORT_CODE(KEYCODE_7_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Exit / Menu")
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Start / Enter")
-
-	PORT_START_TAG("IO1")
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_PLAYER(1) PORT_NAME("1") PORT_CODE(KEYCODE_1_PAD)
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_PLAYER(1) PORT_NAME("2") PORT_CODE(KEYCODE_2_PAD)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_PLAYER(1) PORT_NAME("6") PORT_CODE(KEYCODE_6_PAD)
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON8) PORT_PLAYER(1) PORT_NAME("3") PORT_CODE(KEYCODE_3_PAD)
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON9) PORT_PLAYER(1) PORT_NAME("9") PORT_CODE(KEYCODE_9_PAD)
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON10) PORT_PLAYER(1) PORT_NAME("5") PORT_CODE(KEYCODE_5_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_SERVICE1) PORT_NAME("8") PORT_CODE(KEYCODE_8_PAD)
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_SERVICE2) PORT_NAME("4") PORT_CODE(KEYCODE_4_PAD)
 INPUT_PORTS_END
 
 INPUT_PORTS_START(dnce2000)
@@ -747,18 +397,6 @@ INPUT_PORTS_START(twindncr)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(dancexpt)
-	PORT_START_TAG("IO1")
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(1)
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1)
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1)
-	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_PLAYER(1)
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_PLAYER(1)
-INPUT_PORTS_END
-
 INPUT_PORTS_START(2pathlet)
 	PORT_START_TAG("IO0")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1)
@@ -781,20 +419,6 @@ INPUT_PORTS_START(nvbaseb)
 
 	PORT_START_TAG("IO1")
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(vtvppong)
-	PORT_START_TAG("IO0")
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
-	PORT_BIT(0xfd, IP_ACTIVE_HIGH, IPT_UNUSED)
-
-	PORT_START_TAG("IO1")
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(1)
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_START1)
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("Select")
-	PORT_BIT(0xe0, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 static void ppu_nmi(int num, int* ppu_regs)
@@ -925,31 +549,11 @@ static MACHINE_DRIVER_START(dnce2000)
 	MDRV_MACHINE_RESET(dnce2000)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(sudoku)
-	MDRV_IMPORT_FROM(nes_clone)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(dnce2000_map, 0)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(vtvsocr)
-	MDRV_IMPORT_FROM(nes_clone)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(vtvsocr_map, 0)
-	MDRV_MACHINE_RESET(vtvsocr)
-MACHINE_DRIVER_END
-
 static MACHINE_DRIVER_START(twindncr)
 	MDRV_IMPORT_FROM(nes_clone_pal)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(twindncr_map, 0)
 	MDRV_MACHINE_RESET(twindncr)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(dancexpt)
-	MDRV_IMPORT_FROM(nes_clone)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(dancexpt_map, 0)
-	MDRV_MACHINE_RESET(dancexpt)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(rumblstn)
@@ -979,19 +583,6 @@ static MACHINE_DRIVER_START(nvbaseb)
 	MDRV_CPU_PROGRAM_MAP(nvbaseb_map, 0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(mmc3)
-	MDRV_IMPORT_FROM(nes_clone_pal)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(mmc3_map, 0)
-	MDRV_MACHINE_RESET(mmc3)
-MACHINE_DRIVER_END
-
-ROM_START(dnce2000)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x40000, REGION_USER1, 0)
-	ROM_LOAD("dance.bin", 0x00000, 0x40000, CRC(0982bb50) SHA1(bd608159d7e624ea345f2a188de51cb1aa116421))
-ROM_END
-
 ROM_START(glkdance)
 	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
 	ROM_REGION(0x80000, REGION_USER1, 0)
@@ -1008,64 +599,6 @@ ROM_START(twindncr)
 	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
 	ROM_REGION(0x80000, REGION_USER1, 0)
 	ROM_LOAD("twindancers_full_raw.bin", 0x00000, 0x80000, CRC(1d8d7c5b) SHA1(f3399c56d19fa080ba98576972d82d9df277211d))
-ROM_END
-
-ROM_START(papsudok)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x80000, REGION_USER1, 0)
-	ROM_LOAD("sudoku2.bin", 0x00000, 0x80000, CRC(d1ffcc1e) SHA1(2010e60933a08d0b9271ef37f338758aacba6d2d))
-ROM_END
-
-ROM_START(nytsudo)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x80000, REGION_USER1, 0)
-	ROM_LOAD("nytsudoku.bin", 0x00000, 0x80000, CRC(9aab1977) SHA1(6948f34d67204287418cdf79f1ca0fa0c26670e3))
-ROM_END
-
-ROM_START(vtvppong)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x40000, REGION_USER1, 0)
-	ROM_LOAD("vtvpongcpu.bin", 0x00000, 0x40000, CRC(52df95fa) SHA1(3015bcc90eee862b3568f122b402c9defa566aab))
-	ROM_REGION(0x20000, REGION_GFX1, 0)
-	ROM_LOAD("vtvpongppu.bin", 0x00000, 0x20000, CRC(474dfc0c) SHA1(4d0afab111e40172ae0b31e94f1b74b73a18385f))
-ROM_END
-
-ROM_START(pjoypj001)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x100000, REGION_USER1, 0)
-	ROM_LOAD("powerjoy_pj001_lh28f008sc_89a6.bin", 0x00000, 0x100000, CRC(e655e0aa) SHA1(c96d3422e26451c366fee2151fedccb95014cbc7))
-	ROM_REGION(0x80000, REGION_GFX1, 0)
-	ROM_LOAD("powerjoy_pj001_te28f400ceb_00894471.bin", 0x00000, 0x80000, CRC(edca9b66) SHA1(f2f6d9043f524748282065b2fa0ca323ddd7d008))
-ROM_END
-
-ROM_START(dancexpt)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x20000, REGION_USER1, 0)
-	ROM_LOAD("dancingexpert27c010.bin", 0x00000, 0x20000, CRC(658ba2ea) SHA1(c08f6a2735b3c7383cba3a5fa3af905d5af6926f))
-	ROM_REGION(0x40000, REGION_GFX1, 0)
-	ROM_LOAD("dancingexpert27c020.bin", 0x00000, 0x40000, CRC(b653c40c) SHA1(9b74e56768ea5b5309df9761fb442b9be0be46e9))
-ROM_END
-
-ROM_START(vtvsocr)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x40000, REGION_USER1, 0)
-	ROM_LOAD16_WORD_SWAP("virtualtvsoccer.bin", 0x00000, 0x40000, CRC(2cfe42aa) SHA1(c2cafdbd5cc6491c94efd3f1be4b70c9de737b46))
-ROM_END
-
-ROM_START(racechl8)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x100000, REGION_USER1, 0)
-	ROM_LOAD("pro 400 0517.u4", 0x00000, 0x100000, CRC(13f24783) SHA1(a3b8ceb8954495a7471dfe4d6cdaa15c9945fcc5))
-	ROM_REGION(0x80000, REGION_GFX1, 0)
-	ROM_LOAD("ppu 401 0517.u5", 0x00000, 0x80000, CRC(51c6d44b) SHA1(6a48ea1185cf0d2d0bcf9a1b2a8cc881e318d978))
-ROM_END
-
-ROM_START(pv95in1)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x200000, REGION_USER1, 0)
-	ROM_LOAD("mx29f1610atc.ic1a", 0x00000, 0x200000, CRC(920f123c) SHA1(52f495916662d42a8f1ee2150ae970ddf18b7e5d))
-	ROM_REGION(0x200000, REGION_GFX1, 0)
-	ROM_LOAD("mx29f1610atc.ic2a", 0x00000, 0x200000, CRC(ca88e21c) SHA1(559d13806c9539f983ae929a0132af8ef381bd12))
 ROM_END
 
 ROM_START(rumblstn)
@@ -1100,18 +633,9 @@ ROM_START(nes9in1)
 	ROM_LOAD("chr_64kb.bin", 0x00000, 0x10000, CRC(705af081) SHA1(7dd1d84b3b92a57defb05b59e7564f80c4817e45))
 ROM_END
 
-GAME(200 ? , dnce2000, 0, dnce2000, dnce2000, 0, ROT0, "Shenzhen Soyin Electric Appliance Ind. Co., Ltd.", "Dance 2000 / Hot 2000 (Jin Bao TV Dancing Carpet, SY-2000-04)", 0)
 GAME(200 ? , glkdance, 0, dnce2000, dnce2000, 0, ROT0, "Gold Leopard King", "GLK Dance (36-in-1)", 0)
 GAME(200 ? , flshdnce, 0, dnce2000, dnce2000, 0, ROT0, "<unknown>", "Dance 2000 / Flash Dance", 0)
 GAME(200 ? , twindncr, 0, twindncr, twindncr, 0, ROT0, "ABL", "Twin Dancers", 0)
-GAME(200 ? , papsudok, 0, sudoku, papsudok, sudoku, ROT0, "Nice Code", "Plug and Play Sudoku Game (NES based)", 0)
-GAME(200 ? , nytsudo, 0, sudoku, papsudok, sudoku, ROT0, "Excalibur Electronics / Nice Code", "The New York Times Sudoku", 0)
-GAME(200 ? , vtvppong, 0, mmc3, vtvppong, vtvppong, ROT0, "<unknown>", "Virtual TV Ping Pong", GAME_NOT_WORKING)
-GAME(200 ? , pjoypj001, 0, mmc3, nes_clone, taikee, ROT0, "Trump Grand", "PowerJoy (PJ001, NES based plug & play)", GAME_NOT_WORKING)
-GAME(200 ? , dancexpt, 0, dancexpt, dancexpt, 0, ROT0, "Daidaixing", "Dancing Expert", GAME_NOT_WORKING)
-GAME(200 ? , vtvsocr, 0, vtvsocr, nes_clone, 0, ROT0, "<unknown>", "Virtual TV Soccer", GAME_NOT_WORKING)
-GAME(2005, racechl8, 0, mmc3, nes_clone, taikee, ROT0, "Play Vision / Taikee", "Racing Challenge - 8 Games In 1", 0)
-GAME(200 ? , pv95in1, 0, mmc3, nes_clone, taikee, ROT0, "Play Vision", "Play Vision 95 Games in 1", GAME_NOT_WORKING)
 GAME(2005, rumblstn, 0, rumblstn, nes_clone, 0, ROT0, "Systema / Pelican / Color Dreams", "Rumble Station 15-in-1", 0)
 GAME(2005, nvbaseb, 0, nvbaseb, nvbaseb, 0, ROT0, "N-Vision", "Grand Slam Baseball (Home Run Baseball)", 0)
 GAME(2005, 2pathlet, 0, 2pathlet, 2pathlet, 0, ROT0, "<unknown>", "2 Player Athletics", 0)
