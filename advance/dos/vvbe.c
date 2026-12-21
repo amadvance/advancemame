@@ -454,6 +454,16 @@ static adv_error vbe_mode_grab_void(void* mode)
 	return vbe_mode_grab((vbe_video_mode*)mode);
 }
 
+/**
+ * Restore the text mode after a signal.
+ * DOS has no threads, so the ordinary restore is used.
+ */
+static void vbe_abort(void)
+{
+	vbe_mode_done(1);
+	vbe_done();
+}
+
 adv_video_driver video_vbe_driver = {
 	"vbe",
 	DEVICE,
@@ -484,6 +494,7 @@ adv_video_driver video_vbe_driver = {
 	vbe_mode_generate_void,
 	vbe_mode_import_void,
 	vbe_mode_compare_void,
-	vbe_crtc_container_insert_default
+	vbe_crtc_container_insert_default,
+	vbe_abort
 };
 

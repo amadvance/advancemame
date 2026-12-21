@@ -436,6 +436,19 @@ void soundb_seal_reg(adv_conf* context)
 /***************************************************************************/
 /* Driver */
 
+/**
+ * Stop the sound after a signal.
+ * DOS has no threads, so the ordinary stop and done are used.
+ * The stop also removes the sound interrupt, that must not survive the program.
+ */
+static void soundb_seal_abort(void)
+{
+	/* the waves exist only while playing */
+	if (seal_state.wave[0])
+		soundb_seal_stop();
+	soundb_seal_done();
+}
+
 soundb_driver soundb_seal_driver = {
 	"seal",
 	DEVICE,
@@ -449,6 +462,7 @@ soundb_driver soundb_seal_driver = {
 	soundb_seal_granularity,
 	soundb_seal_start,
 	soundb_seal_stop,
-	soundb_seal_volume
+	soundb_seal_volume,
+	soundb_seal_abort
 };
 

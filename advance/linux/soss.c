@@ -284,6 +284,7 @@ soundb_driver soundb_oss_driver = {
 	soundb_oss_granularity,
 	soundb_oss_start,
 	soundb_oss_stop,
-	soundb_oss_volume
+	soundb_oss_volume,
+	0 /* no abort, the kernel stops and closes the audio device at exit */
 };
 

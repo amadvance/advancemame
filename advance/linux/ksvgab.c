@@ -334,6 +334,8 @@ keyb_driver keyb_svgalib_driver = {
 	keyb_svgalib_get,
 	keyb_svgalib_all_get,
 	keyb_svgalib_led_set,
-	keyb_svgalib_poll
+	keyb_svgalib_poll,
+	0,
+	0 /* no abort, keyboard_close() of svgalib is not async-signal-safe */
 };
 

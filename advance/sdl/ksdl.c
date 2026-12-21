@@ -348,6 +348,8 @@ keyb_driver keyb_sdl_driver = {
 	keyb_sdl_get,
 	keyb_sdl_all_get,
 	0,
-	keyb_sdl_poll
+	keyb_sdl_poll,
+	0,
+	0 /* no abort, SDL delivers the keys as events and the driver does not change the console */
 };
 

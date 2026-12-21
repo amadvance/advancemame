@@ -189,6 +189,16 @@ void soundb_vsync_reg(adv_conf* context)
 /***************************************************************************/
 /* Driver */
 
+/**
+ * Stop the sound after a signal.
+ * DOS has no threads, so the ordinary stop and done are used.
+ */
+static void soundb_vsync_abort(void)
+{
+	soundb_vsync_stop();
+	soundb_vsync_done();
+}
+
 soundb_driver soundb_vsync_driver = {
 	"vsync",
 	DEVICE,
@@ -202,6 +212,7 @@ soundb_driver soundb_vsync_driver = {
 	soundb_vsync_granularity,
 	soundb_vsync_start,
 	soundb_vsync_stop,
-	soundb_vsync_volume
+	soundb_vsync_volume,
+	soundb_vsync_abort
 };
 

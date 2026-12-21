@@ -1077,6 +1077,28 @@ void keyb_event_disable(void)
 		close(event_state.f1);
 }
 
+/**
+ * Restore the console from a signal handler.
+ * Only the ioctl() and termios calls of keyb_event_disable(), that are
+ * async-signal-safe. Errors are ignored, the process is terminating.
+ */
+static void keyb_event_abort(void)
+{
+	if (event_state.graphics_flag)
+		ioctl(event_state.f0, KDSETMODE, event_state.old0_terminalmode);
+
+	ioctl(event_state.f0, KDSKBMODE, event_state.old0_kdbmode);
+
+	if (event_state.f1 != -1)
+		tcsetattr(event_state.f1, TCSAFLUSH, &event_state.old1_kdbtermios);
+
+	tcsetattr(event_state.f0, TCSAFLUSH, &event_state.old0_kdbtermios);
+
+	/* restart an output held by ScrollLock, see keyb_event_disable() */
+	if (tcflow(event_state.f0, TCOOFF) == 0)
+		tcflow(event_state.f0, TCOON);
+}
+
 unsigned keyb_event_count_get(void)
 {
 	log_debug(("keyb:event: keyb_event_count_get(void)\n"));
@@ -1271,6 +1293,7 @@ keyb_driver keyb_event_driver = {
 	keyb_event_all_get,
 	keyb_event_led_set,
 	keyb_event_poll,
-	keyb_event_device_name_get
+	keyb_event_device_name_get,
+	keyb_event_abort
 };
 

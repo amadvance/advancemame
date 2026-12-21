@@ -94,14 +94,6 @@ int os_main(int argc, char* argv[]);
 int os_is_quit(void);
 
 /**
- * Request an orderly program termination after a signal.
- * It only sets a flag, then it can be called from a signal handler. The
- * program must poll os_is_quit(), and it terminates with the exit code
- * OS_EXIT_SIGNAL + signum. Only on Linux and Windows.
- */
-void os_quit(int signum);
-
-/**
  * Manage a signal.
  * The user must implement this function.
  * Eventually call simply os_default_signal().

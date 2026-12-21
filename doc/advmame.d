@@ -2656,10 +2656,11 @@ Exit Codes
 Signals
 	The program intercepts the following signals:
 
-		SIGQUIT - Exit normally.
-		SIGINT, SIGTERM, SIGHUP - Exit normally. A second signal forces
-			the exit restoring only the output devices.
-		SIGALRM - Exit restoring only the output devices.
+		SIGQUIT - Exit normally, saving the NVRAM, the high scores
+			and the configuration.
+		SIGINT, SIGTERM, SIGHUP, SIGALRM - Exit immediately,
+			restoring only the console keyboard and, with the
+			fb video driver, the display.
 
 Copyright
 	This file is Copyright (C) 2003, 2004, 2005 Andrea Mazzoleni, Filipe Estima.

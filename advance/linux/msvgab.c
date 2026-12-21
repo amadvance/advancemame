@@ -221,6 +221,10 @@ mouseb_driver mouseb_svgalib_driver = {
 	0,
 	mouseb_svgalib_axe_get,
 	mouseb_svgalib_button_get,
-	mouseb_svgalib_poll
+	mouseb_svgalib_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, the kernel closes the mouse device at exit */
 };
 

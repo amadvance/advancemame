@@ -339,6 +339,7 @@ adv_video_driver video_none_driver = {
 	none_mode_generate_void,
 	none_mode_import_void,
 	none_mode_compare_void,
-	none_crtc_container_insert_default
+	none_crtc_container_insert_default,
+	0 /* no abort, the driver has no display */
 };
 

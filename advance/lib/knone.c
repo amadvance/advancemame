@@ -121,6 +121,8 @@ keyb_driver keyb_none_driver = {
 	keyb_none_get,
 	keyb_none_all_get,
 	0,
-	keyb_none_poll
+	keyb_none_poll,
+	0,
+	0 /* no abort, the driver does not change the console */
 };
 

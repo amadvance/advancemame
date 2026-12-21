@@ -197,9 +197,8 @@ void mouseb_init_null(void)
 
 void mouseb_abort(void)
 {
-	if (mouseb_state.is_active_flag) {
-		mouseb_done();
-	}
+	if (mouseb_state.is_active_flag && mouseb_state.driver_current->abort)
+		mouseb_state.driver_current->abort();
 }
 
 unsigned mouseb_count_get(void)

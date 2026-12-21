@@ -1070,6 +1070,16 @@ static int vbeline_mode_compare_void(const void* a, const void* b)
 	return vbeline_mode_compare((const vbeline_video_mode*)a, (const vbeline_video_mode*)b);
 }
 
+/**
+ * Restore the text mode after a signal.
+ * DOS has no threads, so the ordinary restore is used.
+ */
+static void vbeline_abort(void)
+{
+	vbeline_mode_done(1);
+	vbeline_done();
+}
+
 adv_video_driver video_vbeline_driver = {
 	"vbeline",
 	DEVICE,
@@ -1100,6 +1110,7 @@ adv_video_driver video_vbeline_driver = {
 	vbeline_mode_generate_void,
 	vbeline_mode_import_void,
 	vbeline_mode_compare_void,
-	vbeline_crtc_container_insert_default
+	vbeline_crtc_container_insert_default,
+	vbeline_abort
 };
 

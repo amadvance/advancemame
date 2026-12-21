@@ -474,6 +474,10 @@ mouseb_driver mouseb_cpn_driver = {
 	mouseb_cpn_button_name_get,
 	mouseb_cpn_axe_get,
 	mouseb_cpn_button_get,
-	mouseb_cpn_poll
+	mouseb_cpn_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, mouseb_abort() is not called in Windows */
 };
 

@@ -624,6 +624,7 @@ soundb_driver soundb_alsa_driver = {
 	soundb_alsa_granularity,
 	soundb_alsa_start,
 	soundb_alsa_stop,
-	soundb_alsa_volume
+	soundb_alsa_volume,
+	0 /* no abort, the kernel stops and closes the PCM device at exit */
 };
 

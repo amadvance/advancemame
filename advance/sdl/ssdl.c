@@ -658,6 +658,7 @@ soundb_driver soundb_sdl_driver = {
 	soundb_sdl_granularity,
 	soundb_sdl_start,
 	soundb_sdl_stop,
-	soundb_sdl_volume
+	soundb_sdl_volume,
+	0 /* no abort, SDL is not async-signal-safe and the system closes the audio device at exit */
 };
 

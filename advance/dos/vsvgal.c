@@ -500,6 +500,16 @@ static unsigned svgaline_mode_size(void)
 	return sizeof(svgaline_video_mode);
 }
 
+/**
+ * Restore the text mode after a signal.
+ * DOS has no threads, so the ordinary restore is used.
+ */
+static void svgaline_abort(void)
+{
+	svgaline_mode_done(1);
+	svgaline_done();
+}
+
 adv_video_driver video_svgaline_driver = {
 	"svgaline",
 	DEVICE,
@@ -530,7 +540,8 @@ adv_video_driver video_svgaline_driver = {
 	svgaline_mode_generate_void,
 	svgaline_mode_import_void,
 	svgaline_mode_compare_void,
-	svgaline_crtc_container_insert_default
+	svgaline_crtc_container_insert_default,
+	svgaline_abort
 };
 
 /***************************************************************************/

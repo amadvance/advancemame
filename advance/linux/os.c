@@ -113,7 +113,6 @@ struct os_context {
 
 static struct os_context OS;
 static int OS_SIGNAL; /**< Prevent recursive signal. */
-static int OS_QUIT_SIGNAL; /**< Signal that requested the termination. */
 static int OS_OUT_OF_MEMORY; /**< An allocation failed. */
 
 /** Seconds allowed to restore the devices. */
@@ -170,6 +169,12 @@ void os_done(void)
 /***************************************************************************/
 /* Signal */
 
+/**
+ * Restore the console and the display before terminating for a signal.
+ * The signal may interrupt any code, also in other threads, so the drivers
+ * use only async-signal-safe functions. The log functions are not safe, but
+ * the log is enabled only for debugging, and the watchdog ends a hung log.
+ */
 static void os_restore(void)
 {
 #if defined(USE_KEYBOARD_SVGALIB) || defined(USE_KEYBOARD_SDL) || defined(USE_KEYBOARD_RAW) || defined(USE_KEYBOARD_EVENT)
@@ -347,12 +352,6 @@ void os_default_signal(int signum, void* info, void* context)
 int os_is_quit(void)
 {
 	return OS.is_quit;
-}
-
-void os_quit(int signum)
-{
-	OS_QUIT_SIGNAL = signum;
-	OS.is_quit = 1;
 }
 
 static void os_wait(void)
@@ -976,9 +975,6 @@ int main(int argc, char* argv[])
 
 	file_done();
 	target_done();
-
-	if (r == 0 && OS_QUIT_SIGNAL != 0)
-		return OS_EXIT_SIGNAL + OS_QUIT_SIGNAL;
 
 	/* a positive value is a specific exit code */
 	return r < 0 ? OS_EXIT_ERROR : r;

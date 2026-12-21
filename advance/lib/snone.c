@@ -125,6 +125,7 @@ soundb_driver soundb_none_driver = {
 	soundb_none_granularity,
 	soundb_none_start,
 	soundb_none_stop,
-	soundb_none_volume
+	soundb_none_volume,
+	0 /* no abort, the driver has no device */
 };
 
