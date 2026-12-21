@@ -762,37 +762,6 @@ READ16_HANDLER(korokoro_input1_r)
 	return readinputport(1) | ((EEPROM_read_bit() & 0x01) << 12);
 }
 
-static ADDRESS_MAP_START(korokoro_readmem, ADDRESS_SPACE_PROGRAM, 16)
-	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM) /* ROM */
-/*
- * AM_RANGE(0x100000, 0x107fff) AM_READ( MRA16_RAM             )   // Layer 0
- * AM_RANGE(0x140000, 0x140005) AM_READ( MRA16_RAM             )   // Layer 0 Control
- * AM_RANGE(0x180000, 0x187fff) AM_READ( MRA16_RAM             )   // Sprites
- */
-	AM_RANGE(0x1c0000, 0x1c0007) AM_READ(cave_irq_cause_r) /* IRQ Cause */
-/*
- * AM_RANGE(0x200000, 0x207fff) AM_READ( MRA16_RAM             )   // Palette
- * AM_RANGE(0x240000, 0x240003) AM_READ( cave_sound_r          )   // YMZ280
- */
-	AM_RANGE(0x280000, 0x280001) AM_READ(korokoro_input0_r) /* Inputs + ??? */
-	AM_RANGE(0x280002, 0x280003) AM_READ(korokoro_input1_r) /* Inputs + EEPROM */
-	AM_RANGE(0x300000, 0x30ffff) AM_READ(MRA16_RAM) /* RAM */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(korokoro_writemem, ADDRESS_SPACE_PROGRAM, 16)
-	AM_RANGE(0x000000, 0x07ffff) AM_WRITE(MWA16_ROM) /* ROM */
-	AM_RANGE(0x100000, 0x107fff) AM_WRITE(cave_vram_0_w) AM_BASE(&cave_vram_0) /* Layer 0 */
-	AM_RANGE(0x140000, 0x140005) AM_WRITE(MWA16_RAM) AM_BASE(&cave_vctrl_0) /* Layer 0 Control */
-	AM_RANGE(0x180000, 0x187fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) AM_SIZE(&spriteram_size) /* Sprites */
-	AM_RANGE(0x1c0000, 0x1c007f) AM_WRITE(MWA16_RAM) AM_BASE(&cave_videoregs) /* Video Regs */
-	AM_RANGE(0x200000, 0x207fff) AM_WRITE(paletteram16_xGGGGGRRRRRBBBBB_word_w) AM_BASE(&paletteram16) /* Palette */
-	AM_RANGE(0x240000, 0x240003) AM_WRITE(cave_sound_w) /* YMZ280 */
-	AM_RANGE(0x280008, 0x280009) AM_WRITE(korokoro_leds_w)
-	AM_RANGE(0x28000a, 0x28000b) AM_WRITE(korokoro_eeprom_msb_w) /* EEPROM */
-	AM_RANGE(0x28000c, 0x28000d) AM_WRITE(MWA16_NOP) /* 0 (watchdog?) */
-	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM) /* RAM */
-ADDRESS_MAP_END
-
 static ADDRESS_MAP_START(crusherm_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x300000, 0x300007) AM_READ(cave_irq_cause_r)
@@ -2232,40 +2201,6 @@ static MACHINE_DRIVER_START(hotdogst)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(korokoro)
-
-	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, 16000000)
-	MDRV_CPU_PROGRAM_MAP(korokoro_readmem, korokoro_writemem)
-	MDRV_CPU_VBLANK_INT(cave_interrupt, 1)
-
-	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	MDRV_MACHINE_RESET(cave)
-	MDRV_NVRAM_HANDLER(korokoro)
-
-	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(320, 240)
-	MDRV_VISIBLE_AREA(0, 320 - 1 - 2, 0, 240 - 1 - 1)
-	MDRV_GFXDECODE(korokoro_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(0x4000)
-	MDRV_COLORTABLE_LENGTH(0x8000) /* $8000 palette entries for consistency with the other games */
-
-	MDRV_PALETTE_INIT(korokoro)
-	MDRV_VIDEO_START(cave_1_layer)
-	MDRV_VIDEO_UPDATE(cave)
-
-	/* sound hardware */
-	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-
-	MDRV_SOUND_ADD(YMZ280B, 16934400)
-	MDRV_SOUND_CONFIG(ymz280b_intf)
-	MDRV_SOUND_ROUTE(0, "left", 1.0)
-	MDRV_SOUND_ROUTE(1, "right", 1.0)
-MACHINE_DRIVER_END
-
 static MACHINE_DRIVER_START(crusherm)
 
 	MDRV_CPU_ADD(M68000, 16000000)
@@ -3269,36 +3204,6 @@ ROM_START(hotdogst)
 ROM_END
 
 /*
- * Koro Koro Quest
- *
- * Hardware is kind of Banpresto-ish
- *
- *  PCB Number - TUG-01B MP001-00175
- *  68000-16 + 16MHZ OSC
- *  YMZ280B + YAC516-M + Xtal 16.9344MHz
- *  93C46 EEPROM
- *  Custom - 9838EX004 (QFP240), 9838WX004 (QFP144) + OSC 28MHz
- *  RAM - 62256 (x8), M5M44260 (x2)
- *  3volt battery
- *  GAL16V8H (x5)
- */
-
-ROM_START(korokoro)
-	ROM_REGION(0x80000, REGION_CPU1, 0) /* 68000 Code */
-	ROM_LOAD16_WORD_SWAP("mp-001_ver07.u0130", 0x000000, 0x080000, CRC(86c7241f) SHA1(c9f0ab63c4fe36df1300445e9bb0d5c6a1bb733f)) /* 1xxxxxxxxxxxxxxxxxx = 0xFF */
-
-	ROM_REGION(0x180000 * 2, REGION_GFX1, 0) /* Sprites: * 2 , do not dispose */
-	ROM_LOAD("mp-001_ver01.u1066", 0x000000, 0x100000, CRC(c5c6af7e) SHA1(13ac26fd703672a01d629be4e5efe9fb8720a4fb))
-	ROM_LOAD("mp-001_ver01.u1051", 0x100000, 0x080000, CRC(fe5e28e8) SHA1(44da1a7d813b149f9bae351bbcbd0bc2d4c70e10)) /* 1xxxxxxxxxxxxxxxxxx = 0xFF */
-
-	ROM_REGION(0x100000, REGION_GFX2, ROMREGION_DISPOSE) /* Layer 0 */
-	ROM_LOAD("mp-001_ver01.u1060", 0x000000, 0x100000, CRC(ec9cf9d8) SHA1(32fa7120e30c14e484de3b3a9c93efe3654d43c8))
-
-	ROM_REGION(0x100000, REGION_SOUND1, 0) /* Samples */
-	ROM_LOAD("mp-001_ver01.u1186", 0x000000, 0x100000, CRC(d16e7c5d) SHA1(1f825ace3ed2e23c8d3212320c4645d3d52214c7))
-ROM_END
-
-/*
  *                                 Mazinger Z
  *
  * Banpresto 1994
@@ -4295,7 +4200,6 @@ GAME(1998, uopokoj, uopoko, uopoko, cave, uopoko, ROT0, "Cave (Jaleco license)",
 GAME(1999, guwange, 0, guwange, guwange, guwange, ROT270, "Cave (Atlus license)", "Guwange (Japan, 1999 6/24 Master Ver 16:55)", 0)
 GAME(1999, guwanges, guwange, guwange, guwange, guwange, ROT270, "Cave (Atlus license)", "Guwange (Japan, 2000 7/ 7 Special Ver 13:22)", 0)
 GAME(1999, gaia, 0, gaia, gaia, gaia, ROT0, "Noise Factory", "Gaia Crusaders", GAME_IMPERFECT_SOUND) /* cuts out occasionally */
-GAME(1999, korokoro, 0, korokoro, korokoro, korokoro, ROT0, "Takumi", "Koro Koro Quest (Japan)", 0)
 GAME(1999, crusherm, 0, crusherm, korokoro, korokoro, ROT0, "Takumi", "Crusher Makochan (Japan)", 0)
 GAME(2001, theroes, 0, gaia, theroes, gaia, ROT0, "Primetek Investments", "Thunder Heroes (set 1)", GAME_IMPERFECT_SOUND)
 
