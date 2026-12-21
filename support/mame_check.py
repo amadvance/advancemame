@@ -9,6 +9,8 @@ Data sources:
   - AdvanceMAME: 'advmame -listxml' (or a saved XML with --adv-xml)
   - MAME: 'mame -listxml' (or a saved XML with --mame-xml)
   - support/external/catver.ini: categories of the MAME sets
+  - support/category.ini: categories of the AdvanceMAME sets, which replace
+    the ones of catver.ini
   - support/curated.json: games that are not in MAME
   - support/platform.json: platform names by driver source file
   - support/exclude.json: catver.ini categories of the non arcade games, not
@@ -338,6 +340,8 @@ def main():
 	print("Reading MAME...", file=sys.stderr)
 	mame = read_listxml([args.mame, "-listxml"], args.mame_xml)
 	catver = read_catver(args.catver)
+	# the AdvanceMAME categories take precedence, they fix the catver.ini ones that would wrongly exclude or include a set
+	catver.update(read_catver(os.path.join(ROOT, "support/category.ini")))
 	curated, curated_records = read_curated(args.curated)
 	with open(args.platform, encoding="utf-8") as f:
 		platforms = json.load(f)
@@ -820,7 +824,7 @@ def main():
 		"with the same exclusions of #4. Grouped by family.",
 		lines)
 
-	# --- games of the non arcade categories, with the category of catver.ini
+	# --- games of the non arcade categories, with the category of category.ini or catver.ini
 	games = []
 	# counters of each support/exclude.json entry, and of the subgenres of the excluded genres
 	entry_count = defaultdict(int)
@@ -846,20 +850,19 @@ def main():
 		lines.append("")
 	lines.extend(games)
 	section("AdvanceMAME games in support/exclude.json categories",
-		"AdvanceMAME sets whose catver.ini category is one of the categories of support/exclude.json (slot machines, systems, computers, gambling, handhelds...), "
+		"AdvanceMAME sets whose category (support/category.ini, else catver.ini) is one of the categories of support/exclude.json (slot machines, systems, computers, gambling, handhelds...), "
 		"preceded by the number of sets of each category and of each subgenre of the excluded genres. "
 		"Informational: these categories are excluded from the missing and working status sections.",
 		lines, count=len(games))
 
 	# --- changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform and status
 	def category(n):
-		# the sets not in MAME have no catver.ini entry, then the AdvanceMAME category.ini, the parent and curated.json are tried
+		# the sets without category use the one of the parent, or of curated.json
 		for c in (n, adv[n].cloneof):
-			if c and (catver.get(c) or adv_category.get(c)):
-				return catver.get(c) or adv_category.get(c)
+			if c and catver.get(c):
+				return catver.get(c)
 		return curated_genre.get(n) or ""
 
-	adv_category = read_catver(os.path.join(ROOT, "support/category.ini"))
 	curated_genre = {n: rec.get("genre") for rec in curated_records for n in rec.get("shortnames", [])}
 	groups = defaultdict(list)
 	for n in sorted(adv):
@@ -887,7 +890,7 @@ def main():
 	section("Changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform (excluding support/exclude.json)",
 		"AdvanceMAME sets working, that MAME marks as not working or that do not exist in MAME, grouped by the platform of support/platform.json "
 		"(\"Arcade\" for the source files not listed there) and by status, sorted by description. "
-		"The category is the genre without the subgenre of catver.ini, or of support/category.ini, of the parent, or of curated.json, and the games in the categories of support/exclude.json are excluded.",
+		"The category is the genre without the subgenre of support/category.ini, or of catver.ini, of the parent, or of curated.json, and the games in the categories of support/exclude.json are excluded.",
 		lines, count=sum(len(v) for v in groups.values()))
 
 	# --- output
