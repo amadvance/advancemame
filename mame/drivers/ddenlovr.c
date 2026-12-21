@@ -87,9 +87,8 @@
 #include "profiler.h"
 #include <time.h>
 
-static UINT8* pixmap[8];
+static UINT8* pixmap[4];
 static mame_bitmap* framebuffer;
-static int extra_layers;
 
 /*
  *                         Blitter Data Format
@@ -127,9 +126,9 @@ static int dynax_clip_width, dynax_clip_height;
 static int dynax_line_length;
 static int dynax_clip_ctrl = 0xf, dynax_clip_x, dynax_clip_y;
 static int dynax_scroll[8 * 2];
-static int dynax_priority, dynax_priority2;
-static int dynax_bgcolor, dynax_bgcolor2;
-static int dynax_layer_enable = 0x0f, dynax_layer_enable2 = 0x0f;
+static int dynax_priority;
+static int dynax_bgcolor;
+static int dynax_layer_enable = 0x0f;
 static int dynax_palette_base[8], dynax_palette_mask[8];
 static int dynax_transparency_pen[8], dynax_transparency_mask[8];
 static int dynax_blit_reg;
@@ -138,26 +137,15 @@ static int dynax_blit_pen_mask = 0xff; /* not implemented */
 VIDEO_START(ddenlovr)
 {
 	int i;
-	for (i = 0; i < 8; i++)
+	for (i = 0; i < 4; i++)
 		pixmap[i] = auto_malloc(512 * 512);
 
 	if (!(framebuffer = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height))) return 1;
-
-	extra_layers = 0;
 
 	/* older games do not set these !? */
 	dynax_clip_width = 0x400;
 	dynax_clip_height = 0x400;
 
-	return 0;
-}
-
-VIDEO_START(mmpanic)
-{
-	if (video_start_ddenlovr())
-		return 1;
-
-	extra_layers = 1;
 	return 0;
 }
 
@@ -183,11 +171,6 @@ static WRITE8_HANDLER(dynax_bgcolor_w)
 	dynax_bgcolor = data;
 }
 
-static WRITE8_HANDLER(dynax_bgcolor2_w)
-{
-	dynax_bgcolor2 = data;
-}
-
 static WRITE16_HANDLER(ddenlovr_bgcolor_w)
 {
 	if (ACCESSING_LSB)
@@ -199,11 +182,6 @@ static WRITE8_HANDLER(dynax_priority_w)
 	dynax_priority = data;
 }
 
-static WRITE8_HANDLER(dynax_priority2_w)
-{
-	dynax_priority2 = data;
-}
-
 static WRITE16_HANDLER(ddenlovr_priority_w)
 {
 	if (ACCESSING_LSB)
@@ -213,11 +191,6 @@ static WRITE16_HANDLER(ddenlovr_priority_w)
 static WRITE8_HANDLER(dynax_layer_enable_w)
 {
 	dynax_layer_enable = data;
-}
-
-static WRITE8_HANDLER(dynax_layer_enable2_w)
-{
-	dynax_layer_enable2 = data;
 }
 
 static WRITE16_HANDLER(ddenlovr_layer_enable_w)
@@ -254,13 +227,6 @@ static void do_plot(int x, int y, int pen)
 	if (dynax_dest_layer & 0x0002) pixmap[1][addr] = pen;
 	if (dynax_dest_layer & 0x0004) pixmap[2][addr] = pen;
 	if (dynax_dest_layer & 0x0008) pixmap[3][addr] = pen;
-
-	if (!extra_layers) return;
-
-	if (dynax_dest_layer & 0x0100) pixmap[4][addr] = pen;
-	if (dynax_dest_layer & 0x0200) pixmap[5][addr] = pen;
-	if (dynax_dest_layer & 0x0400) pixmap[6][addr] = pen;
-	if (dynax_dest_layer & 0x0800) pixmap[7][addr] = pen;
 }
 
 INLINE int fetch_bit(UINT8* src_data, int src_len, int* bit_addr)
@@ -491,13 +457,6 @@ static void blit_rect_yh(void)
 		if (dynax_dest_layer & 0x0002) memset(pixmap[1] + start, dynax_blit_pen, length);
 		if (dynax_dest_layer & 0x0004) memset(pixmap[2] + start, dynax_blit_pen, length);
 		if (dynax_dest_layer & 0x0008) memset(pixmap[3] + start, dynax_blit_pen, length);
-
-		if (!extra_layers) return;
-
-		if (dynax_dest_layer & 0x0100) memset(pixmap[4] + start, dynax_blit_pen, length);
-		if (dynax_dest_layer & 0x0200) memset(pixmap[5] + start, dynax_blit_pen, length);
-		if (dynax_dest_layer & 0x0400) memset(pixmap[6] + start, dynax_blit_pen, length);
-		if (dynax_dest_layer & 0x0800) memset(pixmap[7] + start, dynax_blit_pen, length);
 	}
 }
 
@@ -518,13 +477,6 @@ static void blit_fill_xy(int x, int y)
 	if (dynax_dest_layer & 0x0002) memset(pixmap[1] + start, dynax_blit_pen, 512 * 512 - start);
 	if (dynax_dest_layer & 0x0004) memset(pixmap[2] + start, dynax_blit_pen, 512 * 512 - start);
 	if (dynax_dest_layer & 0x0008) memset(pixmap[3] + start, dynax_blit_pen, 512 * 512 - start);
-
-	if (!extra_layers) return;
-
-	if (dynax_dest_layer & 0x0100) memset(pixmap[4] + start, dynax_blit_pen, 512 * 512 - start);
-	if (dynax_dest_layer & 0x0200) memset(pixmap[5] + start, dynax_blit_pen, 512 * 512 - start);
-	if (dynax_dest_layer & 0x0400) memset(pixmap[6] + start, dynax_blit_pen, 512 * 512 - start);
-	if (dynax_dest_layer & 0x0800) memset(pixmap[7] + start, dynax_blit_pen, 512 * 512 - start);
 }
 
 /**
@@ -738,157 +690,6 @@ static void blitter_w(int blitter, offs_t offset, UINT8 data, int irq_vector)
 					cpunum_set_input_line(0, 1, HOLD_LINE);
 				}
 			}
-			break;
-
-		default :
-			logerror("%06x: Blitter %d reg %02x = %02x\n", activecpu_get_pc(), blitter, dynax_blit_reg[blitter], data);
-			break;
-		}
-	}
-
-	profiler_mark(PROFILER_END);
-}
-
-/**
- * Differences wrt blitter_data_w: slightly different blitter commands
- */
-static void blitter_w_funkyfig(int blitter, offs_t offset, UINT8 data, int irq_vector)
-{
-	static int dynax_blit_reg[2];
-	int hi_bits;
-
-	profiler_mark(PROFILER_VIDEO);
-
-	switch (offset) {
-	case 0 :
-		dynax_blit_reg[blitter] = data;
-		break;
-
-	case 1 :
-		hi_bits = (dynax_blit_reg[blitter] & 0xc0) << 2;
-
-		switch (dynax_blit_reg[blitter] & 0x3f) {
-		case 0x00 :
-			if (blitter) dynax_dest_layer = (dynax_dest_layer & 0x00ff) | (data << 8);
-			else dynax_dest_layer = (dynax_dest_layer & 0xff00) | (data << 0);
-			break;
-
-		case 0x01 :
-			dynax_flipscreen_w(data);
-			break;
-
-		case 0x02 :
-			dynax_blit_y = data | hi_bits;
-			break;
-
-		case 0x03 :
-			dynax_blit_flip_w(data);
-			break;
-
-		case 0x04 :
-			dynax_blit_pen = data;
-			break;
-
-		case 0x05 :
-			dynax_blit_pen_mask = data;
-			break;
-
-		case 0x06 :
-			/*
-			 * related to pen, can be 0 or 1 for 0x10 blitter command
-			 * 0 = only bits 7-4 of dynax_blit_pen contain data
-			 * 1 = bits 3-0 contain data as well
-			 */
-			dynax_blit_pen_mode = data;
-			break;
-
-		case 0x0a :
-			dynax_rect_width = data | hi_bits;
-			break;
-
-		case 0x0b :
-			dynax_rect_height = data | hi_bits;
-			break;
-
-		case 0x0c :
-			dynax_line_length = data | hi_bits;
-			break;
-
-		case 0x0d :
-			dynax_blit_address = (dynax_blit_address & ~0x0000ff) | (data << 0);
-			break;
-		case 0x0e :
-			dynax_blit_address = (dynax_blit_address & ~0x00ff00) | (data << 8);
-			break;
-		case 0x0f :
-			dynax_blit_address = (dynax_blit_address & ~0xff0000) | (data << 16);
-			break;
-
-		case 0x14 :
-			dynax_blit_x = data | hi_bits;
-			break;
-
-		case 0x16 :
-			dynax_clip_x = data | hi_bits;
-			break;
-
-		case 0x17 :
-			dynax_clip_y = data | hi_bits;
-			break;
-
-		case 0x18 :
-		case 0x19 :
-		case 0x1a :
-		case 0x1b :
-		case 0x1c :
-		case 0x1d :
-		case 0x1e :
-		case 0x1f :
-			dynax_scroll[blitter * 8 + (dynax_blit_reg[blitter] & 7)] = data | hi_bits;
-			break;
-
-		case 0x20 :
-			dynax_clip_ctrl = data;
-			break;
-
-		case 0x24 :
-
-			log_blit(data);
-
-			switch (data) {
-
-			case 0x84 : /* same as 04? */
-			case 0x04 :      blit_fill_xy(0, 0);
-				break;
-
-			case 0x00 /*0x10*/ :      dynax_blit_address = blit_draw(dynax_blit_address, dynax_blit_x);
-				break;
-
-			case 0x0b : /* same as 03? see the drawing of the R in "cRoss hatch" (key test) */
-			case 0x03 /*0x13*/ :      blit_horiz_line();
-				break;
-
-			case 0x0c /*0x1c*/ :      blit_rect_xywh();
-				break;
-
-			/*
-			 * * These two are issued one after the other (43 then 8c)
-			 * * 8c is issued immediately after 43 has finished, without
-			 * * changing any argument
-			 */
-			case 0x43 :      break;
-			case 0x8c :      blit_rect_yh();
-				break;
-
-			default :
-				;
-#ifdef MAME_DEBUG
-				ui_popup("unknown blitter command %02x", data);
-				logerror("%06x: unknown blitter command %02x\n", activecpu_get_pc(), data);
-#endif
-			}
-
-			cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, irq_vector);
 			break;
 
 		default :
@@ -1158,7 +959,7 @@ static void copylayer(mame_bitmap* bitmap, const rectangle* cliprect, int layer)
 	palbase &= ~penmask;
 	transpen &= transmask;
 
-	if (((dynax_layer_enable2 << 4) | dynax_layer_enable) & (1 << layer)) {
+	if (dynax_layer_enable & (1 << layer)) {
 		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 				int pen = pixmap[layer][512 * ((y + scrolly) & 0x1ff) + ((x + scrollx) & 0x1ff)];
@@ -1194,13 +995,12 @@ VIDEO_EOF(ddenlovr)
 	int pri;
 
 	int enab = dynax_layer_enable;
-	int enab2 = dynax_layer_enable2;
 
 	fillbitmap(framebuffer, dynax_bgcolor, &Machine->visible_area);
 
 #ifdef MAME_DEBUG
 	if (code_pressed(KEYCODE_Z)) {
-		int mask, mask2;
+		int mask;
 
 		mask = 0;
 
@@ -1209,19 +1009,8 @@ VIDEO_EOF(ddenlovr)
 		if (code_pressed(KEYCODE_E)) mask |= 4;
 		if (code_pressed(KEYCODE_R)) mask |= 8;
 
-		mask2 = 0;
-
-		if (extra_layers) {
-			if (code_pressed(KEYCODE_A)) mask2 |= 1;
-			if (code_pressed(KEYCODE_S)) mask2 |= 2;
-			if (code_pressed(KEYCODE_D)) mask2 |= 4;
-			if (code_pressed(KEYCODE_F)) mask2 |= 8;
-		}
-
-		if (mask || mask2) {
+		if (mask)
 			dynax_layer_enable &= mask;
-			dynax_layer_enable2 &= mask2;
-		}
 	}
 #endif
 
@@ -1237,22 +1026,7 @@ VIDEO_EOF(ddenlovr)
 	copylayer(framebuffer, &Machine->visible_area, order[pri][2]);
 	copylayer(framebuffer, &Machine->visible_area, order[pri][3]);
 
-	if (extra_layers) {
-		pri = dynax_priority2;
-
-		if (pri >= 24) {
-			ui_popup("priority2 = %02x", pri);
-			pri = 0;
-		}
-
-		copylayer(framebuffer, &Machine->visible_area, order[pri][0] + 4);
-		copylayer(framebuffer, &Machine->visible_area, order[pri][1] + 4);
-		copylayer(framebuffer, &Machine->visible_area, order[pri][2] + 4);
-		copylayer(framebuffer, &Machine->visible_area, order[pri][3] + 4);
-	}
-
 	dynax_layer_enable = enab;
-	dynax_layer_enable2 = enab2;
 }
 
 static WRITE8_HANDLER(rtc_w)
@@ -1359,36 +1133,20 @@ static WRITE8_HANDLER(dynax_palette_base_w)
 {
 	dynax_palette_base[offset] = data;
 }
-static WRITE8_HANDLER(dynax_palette_base2_w)
-{
-	dynax_palette_base[offset + 4] = data;
-}
 
 static WRITE8_HANDLER(dynax_palette_mask_w)
 {
 	dynax_palette_mask[offset] = data;
-}
-static WRITE8_HANDLER(dynax_palette_mask2_w)
-{
-	dynax_palette_mask[offset + 4] = data;
 }
 
 static WRITE8_HANDLER(dynax_transparency_pen_w)
 {
 	dynax_transparency_pen[offset] = data;
 }
-static WRITE8_HANDLER(dynax_transparency_pen2_w)
-{
-	dynax_transparency_pen[offset + 4] = data;
-}
 
 static WRITE8_HANDLER(dynax_transparency_mask_w)
 {
 	dynax_transparency_mask[offset] = data;
-}
-static WRITE8_HANDLER(dynax_transparency_mask2_w)
-{
-	dynax_transparency_mask[offset + 4] = data;
 }
 
 static WRITE16_HANDLER(ddenlovr_palette_base_w)
@@ -1891,16 +1649,6 @@ static ADDRESS_MAP_START(rongrong_writeport, ADDRESS_SPACE_IO, 8)     ADDRESS_MA
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(dynax_select2_w)
 	AM_RANGE(0xc2, 0xc2) AM_WRITE(MWA8_NOP) /* enables palette RAM at f000, and protection device at f705/f706/f601 */
 ADDRESS_MAP_END
-/**
- * 1e input select,1c input read
- *     3e=dsw1 3d=dsw2
- * a0 input select,a2 input read (protection?)
- *     0=? 1=? 2=coins(from a3)
- */
-static READ8_HANDLER(magic_r)
-{
-	return 0x01;
-}
 
 static WRITE8_HANDLER(mmpanic_rombank_w)
 {
@@ -1909,278 +1657,7 @@ static WRITE8_HANDLER(mmpanic_rombank_w)
 	/* Bit 4? */
 }
 
-static WRITE8_HANDLER(mmpanic_soundlatch_w)
-{
-	soundlatch_w(0, data);
-	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
-}
-
-static WRITE8_HANDLER(mmpanic_blitter_w)
-{
-	blitter_w(0, offset, data, 0xdf); /* RST 18 */
-}
-static WRITE8_HANDLER(mmpanic_blitter2_w)
-{
-	blitter_w(1, offset, data, 0xdf); /* RST 18 */
-}
-
 /* A led for each of the 9 buttons */
-static UINT16 mmpanic_leds;
-
-static void mmpanic_update_leds(void)
-{
-	set_led_status(0, mmpanic_leds);
-}
-
-/**
- * Leds 1-8
- */
-static WRITE8_HANDLER(mmpanic_leds_w)
-{
-	mmpanic_leds = (mmpanic_leds & 0xff00) | data;
-	mmpanic_update_leds();
-}
-/**
- * Led 9
- */
-static WRITE8_HANDLER(mmpanic_leds2_w)
-{
-	mmpanic_leds = (mmpanic_leds & 0xfeff) | (data ? 0x0100 : 0);
-	mmpanic_update_leds();
-}
-
-static WRITE8_HANDLER(mmpanic_lockout_w)
-{
-	if (dynax_select == 0x0c) {
-		coin_counter_w(0, (~data) & 0x01);
-		coin_lockout_w(0, (~data) & 0x02);
-		set_led_status(1, (~data) & 0x04);
-	}
-}
-
-static READ8_HANDLER(mmpanic_link_r)
-{
-	return 0xff;
-}
-
-/* Main CPU */
-
-static ADDRESS_MAP_START(mmpanic_readmem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0051, 0x0051) AM_READ(magic_r) /* ? */
-	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM) /* ROM */
-	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM) /* RAM */
-	AM_RANGE(0x7000, 0x7fff) AM_READ(MRA8_BANK2) /* RAM (Banked) */
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1) /* ROM (Banked) */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(mmpanic_writemem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM) /* RAM */
-	AM_RANGE(0x7000, 0x7fff) AM_WRITE(MWA8_BANK2) /* RAM (Banked) */
-	AM_RANGE(0x8000, 0x81ff) AM_WRITE(rongrong_palette_w)
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(mmpanic_readport, ADDRESS_SPACE_IO, 8)       ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x0f) AM_READ(rtc_r) /* 6242RTC */
-	AM_RANGE(0x38, 0x38) AM_READ(unk_r) /* ? must be 78 on startup */
-	AM_RANGE(0x58, 0x58) AM_READ(unk_r) /* ? must be 78 on startup */
-	AM_RANGE(0x63, 0x63) AM_READ(rongrong_gfxrom_r) /* Video Chip */
-	AM_RANGE(0x6a, 0x6a) AM_READ(input_port_0_r)
-	AM_RANGE(0x6b, 0x6b) AM_READ(input_port_1_r)
-	AM_RANGE(0x6c, 0x6d) AM_READ(mmpanic_link_r) /* Other cabinets? */
-	AM_RANGE(0x7c, 0x7c) AM_READ(OKIM6295_status_0_r) /* Sound */
-	AM_RANGE(0x94, 0x94) AM_READ(input_port_2_r) /* DSW 1 */
-	AM_RANGE(0x98, 0x98) AM_READ(input_port_3_r) /* DSW 2 */
-	AM_RANGE(0x9c, 0x9c) AM_READ(input_port_4_r) /* DSW 1&2 high bits */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(mmpanic_writeport, ADDRESS_SPACE_IO, 8)      ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x0f) AM_WRITE(rtc_w) /* 6242RTC */
-	/* Layers 0-3: */
-	AM_RANGE(0x20, 0x23) AM_WRITE(dynax_palette_base_w)
-	AM_RANGE(0x24, 0x27) AM_WRITE(dynax_palette_mask_w)
-	AM_RANGE(0x28, 0x2b) AM_WRITE(dynax_transparency_pen_w)
-	AM_RANGE(0x2c, 0x2f) AM_WRITE(dynax_transparency_mask_w)
-	AM_RANGE(0x34, 0x34) AM_WRITE(dynax_bgcolor_w)
-	AM_RANGE(0x35, 0x35) AM_WRITE(dynax_priority_w)
-	AM_RANGE(0x36, 0x36) AM_WRITE(dynax_layer_enable_w)
-	/* Layers 4-7: */
-	AM_RANGE(0x40, 0x43) AM_WRITE(dynax_palette_base2_w)
-	AM_RANGE(0x44, 0x47) AM_WRITE(dynax_palette_mask2_w)
-	AM_RANGE(0x48, 0x4b) AM_WRITE(dynax_transparency_pen2_w)
-	AM_RANGE(0x4c, 0x4f) AM_WRITE(dynax_transparency_mask2_w)
-	AM_RANGE(0x54, 0x54) AM_WRITE(dynax_bgcolor2_w)
-	AM_RANGE(0x55, 0x55) AM_WRITE(dynax_priority2_w)
-	AM_RANGE(0x56, 0x56) AM_WRITE(dynax_layer_enable2_w)
-
-	AM_RANGE(0x60, 0x61) AM_WRITE(mmpanic_blitter_w)
-	AM_RANGE(0x64, 0x65) AM_WRITE(mmpanic_blitter2_w)
-	AM_RANGE(0x68, 0x68) AM_WRITE(dynax_select_w)
-	AM_RANGE(0x69, 0x69) AM_WRITE(mmpanic_lockout_w)
-	AM_RANGE(0x74, 0x74) AM_WRITE(mmpanic_rombank_w)
-
-	AM_RANGE(0x78, 0x78) AM_WRITE(MWA8_NOP) /* 0, during RST 08 (irq acknowledge?) */
-
-	AM_RANGE(0x7c, 0x7c) AM_WRITE(OKIM6295_data_0_w) /* Sound */
-	AM_RANGE(0x8c, 0x8c) AM_WRITE(mmpanic_soundlatch_w)
-	AM_RANGE(0x88, 0x88) AM_WRITE(mmpanic_leds_w) /* Leds */
-	AM_RANGE(0x90, 0x90) AM_WRITE(MWA8_NOP) /* written just before port 8c */
-	AM_RANGE(0xa6, 0xa6) AM_WRITE(mmpanic_leds2_w)
-ADDRESS_MAP_END
-
-/* Sound CPU */
-
-static ADDRESS_MAP_START(mmpanic_sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM) /* ROM */
-	AM_RANGE(0x6000, 0x66ff) AM_READ(MRA8_RAM) /* RAM */
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_ROM) /* ROM */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(mmpanic_sound_writemem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x6000, 0x66ff) AM_WRITE(MWA8_RAM) /* RAM */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(mmpanic_sound_readport, ADDRESS_SPACE_IO, 8) ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x00) AM_READ(soundlatch_r)
-	AM_RANGE(0x02, 0x02) AM_READ(MRA8_NOP) /* read just before port 00 */
-	AM_RANGE(0x04, 0x04) AM_READ(MRA8_NOP) /* read only once at the start */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(mmpanic_sound_writeport, ADDRESS_SPACE_IO, 8)        ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x04, 0x04) AM_WRITE(MWA8_NOP) /* 0, during IRQ */
-	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP) /* almost always 1, sometimes 0 */
-	AM_RANGE(0x08, 0x08) AM_WRITE(YM2413_register_port_0_w)
-	AM_RANGE(0x09, 0x09) AM_WRITE(YM2413_data_port_0_w)
-	AM_RANGE(0x0c, 0x0c) AM_WRITE(AY8910_write_port_0_w)
-	AM_RANGE(0x0e, 0x0e) AM_WRITE(AY8910_control_port_0_w)
-ADDRESS_MAP_END
-
-/* Main CPU */
-
-static ADDRESS_MAP_START(funkyfig_readmem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)
-	AM_RANGE(0x6000, 0x6fff) AM_READ(MRA8_RAM)
-	AM_RANGE(0x7000, 0x7fff) AM_READ(MRA8_BANK2) /* RAM (Banked) */
-	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK1) /* ROM (Banked) */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(funkyfig_writemem, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x6000, 0x6fff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x7000, 0x7fff) AM_WRITE(MWA8_BANK2) /* RAM (Banked) */
-	AM_RANGE(0x8000, 0x81ff) AM_WRITE(rongrong_palette_w)
-	AM_RANGE(0x8400, 0x87ff) AM_WRITE(MWA8_NOP)
-ADDRESS_MAP_END
-
-static READ8_HANDLER(funkyfig_busy_r)
-{
-	/* bit 0 ? */
-	return 0x00; /* bit 7 = blitter busy */
-}
-
-static WRITE8_HANDLER(funkyfig_blitter_w)
-{
-	blitter_w_funkyfig(0, offset, data, 0xe0);
-}
-
-WRITE8_HANDLER(funkyfig_rombank_w)
-{
-	UINT8* rom = memory_region(REGION_CPU1);
-
-	dynax_select = data;
-
-	memory_set_bankptr(1, &rom[0x10000 + 0x8000 * (data & 0x0f)]);
-	/* bit 4 selects palette ram at 8000? */
-	memory_set_bankptr(2, &rom[0x90000 + 0x1000 * ((data & 0xe0) >> 5)]);
-}
-
-READ8_HANDLER(funkyfig_dsw_r)
-{
-	if (!(dynax_select & 0x01)) return readinputport(3);
-	if (!(dynax_select & 0x02)) return readinputport(4);
-	if (!(dynax_select & 0x04)) return readinputport(5);
-	logerror("%06x: warning, unknown bits read, dynax_select = %02x\n", activecpu_get_pc(), dynax_select);
-	return 0xff;
-}
-
-static UINT8 funkyfig_lockout;
-
-READ8_HANDLER(funkyfig_coin_r)
-{
-	switch (dynax_select2) {
-	case 0x22 :      return readinputport(2);
-	case 0x23 :      return funkyfig_lockout;
-	}
-	logerror("%06x: warning, unknown bits read, dynax_select2 = %02x\n", activecpu_get_pc(), dynax_select2);
-	return 0xff;
-}
-
-READ8_HANDLER(funkyfig_key_r)
-{
-	switch (dynax_select2) {
-	case 0x20 :      return readinputport(0);
-	case 0x21 :      return readinputport(1);
-	}
-	logerror("%06x: warning, unknown bits read, dynax_select2 = %02x\n", activecpu_get_pc(), dynax_select2);
-	return 0xff;
-}
-
-static WRITE8_HANDLER(funkyfig_lockout_w)
-{
-	switch (dynax_select2) {
-	case 0x2c :
-		funkyfig_lockout = data;
-		coin_counter_w(0, data & 0x01);
-		coin_lockout_w(0, (~data) & 0x02);
-		if (data & ~0x03)
-			logerror("%06x: warning, unknown bits written, lockout = %02x\n", activecpu_get_pc(), data);
-		break;
-
-/* case 0xef:  16 bytes on startup */
-
-	default :
-		logerror("%06x: warning, unknown bits written, dynax_select2 = %02x, data = %02x\n", activecpu_get_pc(), dynax_select2, data);
-	}
-}
-
-static ADDRESS_MAP_START(funkyfig_readport, ADDRESS_SPACE_IO, 8)      ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x00) AM_READ(OKIM6295_status_0_r) /* Sound */
-	AM_RANGE(0x04, 0x04) AM_READ(funkyfig_busy_r)
-	AM_RANGE(0x1c, 0x1c) AM_READ(funkyfig_dsw_r)
-	AM_RANGE(0x23, 0x23) AM_READ(rongrong_gfxrom_r) /* Video Chip */
-	AM_RANGE(0x40, 0x4f) AM_READ(rtc_r) /* 6242RTC */
-	AM_RANGE(0x78, 0x78) AM_READ(unk_r) /* ? must be 78 on startup */
-	AM_RANGE(0x82, 0x82) AM_READ(funkyfig_coin_r)
-	AM_RANGE(0x83, 0x83) AM_READ(funkyfig_key_r)
-/* Other cabinets? */
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(funkyfig_writeport, ADDRESS_SPACE_IO, 8)     ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x00) AM_WRITE(OKIM6295_data_0_w) /* Sound */
-	AM_RANGE(0x01, 0x01) AM_WRITE(mmpanic_leds_w) /* Leds */
-	AM_RANGE(0x02, 0x02) AM_WRITE(mmpanic_soundlatch_w)
-	AM_RANGE(0x1e, 0x1e) AM_WRITE(funkyfig_rombank_w)
-	AM_RANGE(0x20, 0x21) AM_WRITE(funkyfig_blitter_w)
-	AM_RANGE(0x40, 0x4f) AM_WRITE(rtc_w) /* 6242RTC */
-
-	/* Layers 0-3: */
-	AM_RANGE(0x60, 0x63) AM_WRITE(dynax_palette_base_w)
-	AM_RANGE(0x64, 0x67) AM_WRITE(dynax_palette_mask_w)
-	AM_RANGE(0x68, 0x6b) AM_WRITE(dynax_transparency_pen_w)
-	AM_RANGE(0x6c, 0x6f) AM_WRITE(dynax_transparency_mask_w)
-	AM_RANGE(0x74, 0x74) AM_WRITE(dynax_bgcolor_w)
-	AM_RANGE(0x75, 0x75) AM_WRITE(dynax_priority_w)
-	AM_RANGE(0x76, 0x76) AM_WRITE(dynax_layer_enable_w)
-
-	AM_RANGE(0x80, 0x80) AM_WRITE(dynax_select2_w)
-	AM_RANGE(0x81, 0x81) AM_WRITE(funkyfig_lockout_w)
-	AM_RANGE(0xa2, 0xa2) AM_WRITE(mmpanic_leds2_w)
-ADDRESS_MAP_END
-
-/* Sound CPU */
-
-static ADDRESS_MAP_START(funkyfig_sound_readport, ADDRESS_SPACE_IO, 8)        ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x02, 0x02) AM_READ(soundlatch_r)
-	AM_RANGE(0x04, 0x04) AM_READ(MRA8_NOP) /* read only once at the start */
-ADDRESS_MAP_END
 
 WRITE8_HANDLER(hanakanz_rombank_w)
 {
@@ -3203,195 +2680,6 @@ INPUT_PORTS_START(quizchq)
 	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(mmpanic)
-	PORT_START /* IN0 6a (68 = 1:used? 2:normal 3:goes to 69) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1) PORT_IMPULSE(2)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN) /* tested? */
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Test)) PORT_CODE(KEYCODE_F1) /* Test */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN) /* tested? */
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("8") PORT_CODE(KEYCODE_8_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("9") PORT_CODE(KEYCODE_9_PAD)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_SPECIAL) /* busy? */
-
-	PORT_START /* IN1 6b (68 = 0 & 1) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("1") PORT_CODE(KEYCODE_1_PAD)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("2") PORT_CODE(KEYCODE_2_PAD)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("3") PORT_CODE(KEYCODE_3_PAD)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("4") PORT_CODE(KEYCODE_4_PAD)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("5") PORT_CODE(KEYCODE_5_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("6") PORT_CODE(KEYCODE_6_PAD)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("7") PORT_CODE(KEYCODE_7_PAD)
-
-	PORT_START /* IN2 - DSW */
-	PORT_DIPNAME(0x03, 0x03, DEF_STR( Coinage ))
-	PORT_DIPSETTING(0x00, DEF_STR(3C_1C))
-	PORT_DIPSETTING(0x01, DEF_STR(2C_1C))
-	PORT_DIPSETTING(0x03, DEF_STR(1C_1C))
-	PORT_DIPSETTING(0x02, DEF_STR(1C_2C))
-	PORT_DIPNAME(0x1c, 0x10, DEF_STR(Difficulty))
-	PORT_DIPSETTING(0x1c, "0")
-	PORT_DIPSETTING(0x18, "1")
-	PORT_DIPSETTING(0x14, "2")
-	PORT_DIPSETTING(0x10, "3")
-	PORT_DIPSETTING(0x0c, "4")
-	PORT_DIPSETTING(0x08, "5")
-	PORT_DIPNAME(0x20, 0x20, "Linked Cabinets")
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, DEF_STR(Demo_Sounds))
-	PORT_DIPSETTING(0x00, DEF_STR(Off))
-	PORT_DIPSETTING(0x40, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Unknown 1-7*") /* 2-0 is related to the same thing (flip?) */
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-
-	PORT_START /* IN3 - DSW */
-	PORT_DIPNAME(0x01, 0x01, "Unknown 2-0*")
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x02, 0x02, DEF_STR(Flip_Screen))
-	PORT_DIPSETTING(0x02, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x0c, 0x0c, "Unknown 2-2&3*")
-	PORT_DIPSETTING(0x0c, "10")
-	PORT_DIPSETTING(0x08, "20")
-	PORT_DIPSETTING(0x04, "40")
-	PORT_DIPSETTING(0x00, "80")
-	PORT_DIPNAME(0x10, 0x10, "Unknown 2-4*") /* used? */
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, "Unknown 2-5*") /* used? */
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, "Unknown 2-6*") /* 6 & 7? */
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Unknown 2-7*")
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-
-	PORT_START /* IN4 - DSW */
-	PORT_DIPNAME(0x01, 0x01, "Set Date")
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_SERVICE(0x02, IP_ACTIVE_LOW)
-	PORT_DIPNAME(0x04, 0x04, "Unknown 3-2*") /* used? */
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x08, 0x08, "Unknown 3-3*")
-	PORT_DIPSETTING(0x08, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x10, 0x10, "Unknown 3-4")
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, "Unknown 3-5")
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, "Unknown 3-6*") /* used? */
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Unknown 3-7*")
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-INPUT_PORTS_END
-
-INPUT_PORTS_START(animaljr)
-	PORT_START /* IN0 6a (68 = 1:used? 2:normal 3:goes to 69) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1) PORT_IMPULSE(2)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Test)) PORT_CODE(KEYCODE_F1) /* Test */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_SPECIAL) /* busy? */
-
-	PORT_START /* IN1 6b (68 = 0 & 1) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN) /* tested ? */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("1") PORT_CODE(KEYCODE_1_PAD)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("2") PORT_CODE(KEYCODE_2_PAD)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("3") PORT_CODE(KEYCODE_3_PAD)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("4") PORT_CODE(KEYCODE_4_PAD)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("5") PORT_CODE(KEYCODE_5_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("6") PORT_CODE(KEYCODE_6_PAD)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START /* IN2 - DSW */
-	PORT_DIPNAME(0x03, 0x03, DEF_STR( Coinage ))
-	PORT_DIPSETTING(0x00, DEF_STR(3C_1C))
-	PORT_DIPSETTING(0x02, DEF_STR(2C_1C))
-	PORT_DIPSETTING(0x03, DEF_STR(1C_1C))
-	PORT_DIPSETTING(0x01, DEF_STR(1C_2C))
-	PORT_DIPNAME(0x04, 0x04, "Unknown 1-2")
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x08, 0x08, "Unknown 1-3")
-	PORT_DIPSETTING(0x08, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x10, 0x10, "Unknown 1-4")
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0xe0, 0x80, "Difficulty?")
-	PORT_DIPSETTING(0xe0, "0")
-	PORT_DIPSETTING(0xc0, "1")
-	PORT_DIPSETTING(0xa0, "2")
-	PORT_DIPSETTING(0x80, "3")
-	PORT_DIPSETTING(0x60, "4")
-	PORT_DIPSETTING(0x40, "5")
-	PORT_DIPSETTING(0x20, "6")
-	PORT_DIPSETTING(0x00, "7")
-
-	PORT_START /* IN3 - DSW */
-	PORT_DIPNAME(0x01, 0x01, DEF_STR( Flip_Screen ))
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x02, 0x02, DEF_STR(Demo_Sounds))
-	PORT_DIPSETTING(0x00, DEF_STR(Off))
-	PORT_DIPSETTING(0x02, DEF_STR(On))
-	PORT_DIPNAME(0x04, 0x04, "Unknown 2-2*")
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x18, 0x18, "Unknown 2-3&4") /* used ? */
-	PORT_DIPSETTING(0x00, "0")
-	PORT_DIPSETTING(0x18, "1")
-	PORT_DIPSETTING(0x08, "2")
-	PORT_DIPNAME(0x20, 0x20, "Unknown 2-5")
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x00, "Pirate Fight")
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Taito Copyright")
-	PORT_DIPSETTING(0x00, DEF_STR(Off))
-	PORT_DIPSETTING(0x80, DEF_STR(On))
-
-	PORT_START /* IN4 - DSW */
-	PORT_DIPNAME(0x01, 0x01, "Unknown 3-0*")
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x02, 0x02, "Tickets")
-	PORT_DIPSETTING(0x02, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x04, 0x04, "Unknown 3-2*")
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_SERVICE(0x08, IP_ACTIVE_LOW)
-	PORT_DIPNAME(0x10, 0x10, "Unknown 3-4")
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, "Unknown 3-5")
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, "Unknown 3-6")
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Unknown 3-7")
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-INPUT_PORTS_END
-
 INPUT_PORTS_START(hanakanz)
 
 	PORT_START /* IN0 - Coins + Service Keys */
@@ -4311,103 +3599,6 @@ INPUT_PORTS_START(mjchuuka)
 
 INPUT_PORTS_END
 
-INPUT_PORTS_START(funkyfig)
-	PORT_START /* IN0 - Keys (port 83 with port 80 = 20) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("1") PORT_CODE(KEYCODE_1_PAD)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("2") PORT_CODE(KEYCODE_2_PAD)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("3") PORT_CODE(KEYCODE_3_PAD)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("4") PORT_CODE(KEYCODE_4_PAD)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("5") PORT_CODE(KEYCODE_5_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("6") PORT_CODE(KEYCODE_6_PAD)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("7") PORT_CODE(KEYCODE_7_PAD)
-
-	PORT_START /* IN1 - ? (port 83 with port 80 = 21) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START2) /* ? */
-	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START /* IN2 - Coins (port 82 with port 80 = 22) */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1) PORT_IMPULSE(2)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Test)) PORT_CODE(KEYCODE_F1)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("8") PORT_CODE(KEYCODE_8_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("9") PORT_CODE(KEYCODE_9_PAD)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START /* IN3 - DSW1 (low bits, port 1c with rombank = 1e) */
-	PORT_DIPNAME(0x03, 0x03, DEF_STR( Coinage ))
-	PORT_DIPSETTING(0x00, DEF_STR(3C_1C))
-	PORT_DIPSETTING(0x01, DEF_STR(2C_1C))
-	PORT_DIPSETTING(0x03, DEF_STR(1C_1C))
-	PORT_DIPSETTING(0x02, DEF_STR(1C_2C))
-	PORT_DIPNAME(0x1c, 0x10, DEF_STR(Difficulty))
-	PORT_DIPSETTING(0x18, "0")
-	PORT_DIPSETTING(0x14, "1")
-	PORT_DIPSETTING(0x1c, "2")
-	PORT_DIPSETTING(0x10, "3")
-	PORT_DIPSETTING(0x0c, "4")
-	PORT_DIPSETTING(0x08, "5")
-	PORT_DIPNAME(0x20, 0x20, "Linked Cabinets")
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, DEF_STR(Demo_Sounds))
-	PORT_DIPSETTING(0x00, DEF_STR(Off))
-	PORT_DIPSETTING(0x40, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Play Rock Smash")
-	PORT_DIPSETTING(0x00, DEF_STR(No))
-	PORT_DIPSETTING(0x80, DEF_STR(Yes))
-
-	PORT_START /* IN4 - DSW2 (low bits, port 1c with rombank = 1d) */
-	PORT_DIPNAME(0x01, 0x01, "2 Player Game")
-	PORT_DIPSETTING(0x00, DEF_STR(No))
-	PORT_DIPSETTING(0x01, DEF_STR(Yes))
-	PORT_DIPNAME(0x02, 0x02, DEF_STR(Flip_Screen))
-	PORT_DIPSETTING(0x02, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x0c, 0x0c, "Unknown 2-2&3*")
-	PORT_DIPSETTING(0x0c, "10")
-	PORT_DIPSETTING(0x08, "20")
-	PORT_DIPSETTING(0x04, "40")
-	PORT_DIPSETTING(0x00, "80")
-	PORT_DIPNAME(0x10, 0x10, "Unknown 2-4*") /* used */
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, "Unknown 2-5*") /* used */
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0xc0, 0xc0, "Unknown 2-6&7*") /* used */
-	PORT_DIPSETTING(0xc0, "0")
-	PORT_DIPSETTING(0x80, "1")
-	PORT_DIPSETTING(0x40, "2")
-	PORT_DIPSETTING(0x00, "3")
-
-	PORT_START /* IN5 - DSW1 & 2 (high bits, port 1c with rombank = 1b) */
-	PORT_DIPNAME(0x01, 0x01, "Continue?") /* related to continue */
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_SERVICE(0x02, IP_ACTIVE_LOW)
-	PORT_DIPNAME(0x04, 0x04, "Debug Text")
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x08, 0x00, "Country")
-	PORT_DIPSETTING(0x08, DEF_STR(Japan))
-	PORT_DIPSETTING(0x00, DEF_STR(USA))
-	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unused))
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unused))
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unused))
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused))
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-INPUT_PORTS_END
-
 INPUT_PORTS_START(mjmyster)
 	PORT_START /* IN0 - Coins + Service Keys */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_SERVICE3) /* medal out */
@@ -4726,72 +3917,6 @@ static MACHINE_DRIVER_START(rongrong)
 MACHINE_DRIVER_END
 
 /**
- * The CPU is in Interrupt Mode 0:
- *
- * RST 08 is vblank
- * RST 18 is from the blitter
- * RST 20 is from the 6242RTC
- */
-static INTERRUPT_GEN(mmpanic_irq)
-{
-	static int count;
-
-	/*
-	 * I haven't found a irq ack register, so I need this kludge to
-	 * make sure I don't lose any interrupt generated by the blitter,
-	 * otherwise the game would lock up.
-	 */
-	if (cpunum_get_info_int(0, CPUINFO_INT_INPUT_STATE + 0))
-		return;
-
-	if ((++count % 60) == 0)
-		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xe7); /* RST 20, clock */
-	else
-		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xcf); /* RST 08, vblank */
-}
-
-static MACHINE_DRIVER_START(mmpanic)
-
-	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", Z80, 8000000) /* ? */
-	MDRV_CPU_PROGRAM_MAP(mmpanic_readmem, mmpanic_writemem)
-	MDRV_CPU_IO_MAP(mmpanic_readport, mmpanic_writeport)
-	MDRV_CPU_VBLANK_INT(mmpanic_irq, 1)
-
-	MDRV_CPU_ADD_TAG("sound", Z80, 8000000) /* ? */
-	MDRV_CPU_PROGRAM_MAP(mmpanic_sound_readmem, mmpanic_sound_writemem)
-	MDRV_CPU_IO_MAP(mmpanic_sound_readport, mmpanic_sound_writeport)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1) /* NMI by main cpu */
-
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(336, 256)
-	MDRV_VISIBLE_AREA(0, 336 - 1, 5, 256 - 16 + 5 - 1)
-	MDRV_PALETTE_LENGTH(0x100)
-	MDRV_COLORTABLE_LENGTH(0x100)
-
-	MDRV_VIDEO_START(mmpanic) /* extra layers */
-	MDRV_VIDEO_EOF(ddenlovr)
-	MDRV_VIDEO_UPDATE(ddenlovr)
-
-	/* sound hardware */
-	MDRV_SPEAKER_STANDARD_MONO("mono")
-
-	MDRV_SOUND_ADD(YM2413, 3579545)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
-
-	MDRV_SOUND_ADD(AY8910, 2000000)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
-
-	MDRV_SOUND_ADD(OKIM6295, 8000)
-	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
-MACHINE_DRIVER_END
-
-/**
  * The CPU is in Interrupt Mode 2
  * vector can be 0xe0, 0xe2
  * 0xe0 is vblank
@@ -4896,20 +4021,6 @@ static MACHINE_DRIVER_START(mjchuuka)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(funkyfig)
-
-	MDRV_IMPORT_FROM(mmpanic)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(funkyfig_readmem, funkyfig_writemem)
-	MDRV_CPU_IO_MAP(funkyfig_readport, funkyfig_writeport)
-	MDRV_CPU_VBLANK_INT(mjchuuka_irq, 1)
-
-	MDRV_CPU_MODIFY("sound")
-	MDRV_CPU_IO_MAP(funkyfig_sound_readport, mmpanic_sound_writeport)
-
-	MDRV_VIDEO_START(ddenlovr) /* no extra layers? */
-MACHINE_DRIVER_END
-
 /**
  * The CPU is in Interrupt Mode 2
  * vector can be 0xf8, 0xfa, 0xfc
@@ -4965,105 +4076,6 @@ static MACHINE_DRIVER_START(mjmyster)
 	MDRV_SOUND_CONFIG(mjmyster_ay8910_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
-
-/*
- * Monkey Mole Panic
- * Nakanihon/Taito 1992
- *                       7001A  5563    6242
- *                       6295   7002
- *                              Z80
- *      8910                   5563   16MHz
- *      DynaX NL-001           7003              14.318MHz
- *                             Z80               24 MHz
- *           2018
- *                   DynaX   524256  524256       DynaX
- *                   1108    524256  524256       1427
- *                   DynaX   524256  524256       DynaX
- *                   1108    524256  524256       1427
- *
- *      8251                      7006    7005   7004
- *
- * The game asks players to slap buttons on a control panel and see mole-like creatures
- * get crunched on the eye-level video screen.
- *
- * An on-screen test mode means the ticket dispenser can be adjusted from 1-99 tickets
- * and 15 score possibilities.
- *
- * It also checks PCB EPROMs, switches and lamps, and the built-in income analyzer.
- *
- * There are six levels of difficulty for one or two players.
- *
- * The games are linkable (up to four) for competitive play.
- */
-
-ROM_START(mmpanic)
-	ROM_REGION(0x50000, REGION_CPU1, 0) /* Z80 Code */
-	ROM_LOAD("nwc7002a", 0x00000, 0x40000, CRC(725b337f) SHA1(4d1f1ebc4de524d959dde60498d3f7038c7f3ed2))
-	ROM_RELOAD(0x10000, 0x40000)
-
-	ROM_REGION(0x20000, REGION_CPU2, 0) /* Z80 Code */
-	ROM_LOAD("nwc7003", 0x00000, 0x20000, CRC(4f02ce44) SHA1(9a3abd9c555d5863a2110d84d1a3f582ba9d56b9)) /* 1xxxxxxxxxxxxxxxx = 0xFF */
-
-	ROM_REGION(0x280000, REGION_GFX1, 0) /* blitter data */
-	ROM_LOAD("nwc7004", 0x000000, 0x100000, CRC(5b4ad8c5) SHA1(a92a0bef01c71e745597ec96e7b8aa0ec26dc59d))
-	ROM_LOAD("nwc7005", 0x100000, 0x100000, CRC(9ec41956) SHA1(5a92d725cee7052e1c3cd671b58795125c6a4ea9))
-	ROM_LOAD("nwc7006a", 0x200000, 0x080000, CRC(9099c571) SHA1(9762612f41384602d545d2ec6dabd5f077d5fe21))
-
-	ROM_REGION(0x40000, REGION_SOUND1, 0) /* Samples */
-	ROM_LOAD("nwc7001a", 0x00000, 0x40000, CRC(1ae3660d) SHA1(c4711f00a30f7d2c80fe241d7e0a464f0bb2555f))
-ROM_END
-
-/*
- * Z80 x2
- * OSC 24MHz, 14.31818MHz, 16MHz
- * Oki M6295 + YM2413 + AY-3-8910
- * Oki 6242 + 3.6v battery + 32.768kHz (rtc)
- * Toshiba TMP82C51 (USART)
- * Custom ICs NL-004 (x2), NL-003 (x2), NL-001
- * RAM 8kx8 near 7502S
- * RAM 8kx8 near 7503S
- * RAM 2kx8 near NL-001
- * RAM 32kx8 (x8) near NL-003 & NL-003
- * DIPs 10-position (x2)
- * PAL near 7504
- * PAL near 7501S
- *
- * probably 7501S is damaged, I can not get a consistent read. 10 reads supplied for comparison.
- */
-
-ROM_START(animaljr)
-	ROM_REGION(0x50000, REGION_CPU1, 0) /* Z80 Code */
-	ROM_LOAD("7502a.2e", 0x00000, 0x40000, CRC(78aa0f24) SHA1(5ae8cd27ddbd4d0d40112010d7c1ce3d55e02173))
-	ROM_RELOAD(0x10000, 0x40000)
-
-	ROM_REGION(0x20000, REGION_CPU2, 0) /* Z80 Code */
-	ROM_LOAD("7503a.8e", 0x00000, 0x20000, CRC(a7032aae) SHA1(13f61b7e631b75f7af36f670c181614631801048)) /* 1xxxxxxxxxxxxxxxx = 0xFF */
-
-	ROM_REGION(0x200000, REGION_GFX1, 0) /* blitter data */
-	ROM_LOAD("7504.17b", 0x000000, 0x100000, CRC(b62de6a3) SHA1(62abf09b52844d3b3325e8931cb572c15581964f))
-	ROM_LOAD("7505.17d", 0x100000, 0x080000, CRC(729b073f) SHA1(8e41fafc47adbe76452e92ab1459536a5a46784d))
-	ROM_LOAD("7506a.17f", 0x180000, 0x080000, CRC(21fb7d86) SHA1(1323225d64903a07f180673556463df5e60039eb))
-
-	ROM_REGION(0x40000, REGION_SOUND1, 0) /* Samples */
-	ROM_LOAD("7501a.1h", 0x00000, 0x40000, CRC(52174727) SHA1(974029774eb8951d54f1eb4efa4f336e460456aa))
-ROM_END
-
-ROM_START(animaljrs)
-	ROM_REGION(0x50000, REGION_CPU1, 0) /* Z80 Code */
-	ROM_LOAD("7502s.2e", 0x00000, 0x40000, CRC(4b14a4be) SHA1(79f7207f7311c627ece1a0d8571b4bddcdefb336))
-	ROM_RELOAD(0x10000, 0x40000)
-
-	ROM_REGION(0x20000, REGION_CPU2, 0) /* Z80 Code */
-	ROM_LOAD("7503s.8e", 0x00000, 0x20000, CRC(d1fac899) SHA1(dde2824d73b13c18b83e4c4b63fe7835bce87ea4)) /* 1xxxxxxxxxxxxxxxx = 0xFF */
-
-	ROM_REGION(0x200000, REGION_GFX1, 0) /* blitter data */
-	ROM_LOAD("7504.17b", 0x000000, 0x100000, CRC(b62de6a3) SHA1(62abf09b52844d3b3325e8931cb572c15581964f))
-	ROM_LOAD("7505.17d", 0x100000, 0x080000, CRC(729b073f) SHA1(8e41fafc47adbe76452e92ab1459536a5a46784d))
-	ROM_LOAD("7506s.17f", 0x180000, 0x080000, CRC(1be1ae17) SHA1(57bf9bcd9df49cdbb1311ec9e850cb1a141e5069))
-
-	ROM_REGION(0x40000, REGION_SOUND1, 0) /* Samples */
-	ROM_LOAD("7501s.1h", 0x00000, 0x40000, BAD_DUMP CRC(59debb66) SHA1(9021722d3f8956946f102eddc7c676e1ef41574e))
-ROM_END
 
 /*
  * Quiz Channel Question (JPN ver.)
@@ -5559,67 +4571,6 @@ ROM_START(mjdchuka)
 ROM_END
 
 /*
- * The First Funky Fighter
- * Nakanihon, 1994
- *
- * PCB Layout
- *
- * N7403208L-2
- * |------------------------------------------------------------------|
- * |    VR1                7401          7402  32.768kHz M6242 3V_BATT|
- * |    VR2          358         PAL        M6295  TC55257  PAL       |
- * |       YM2413          TC5563                             16MHz   |
- * |                 358                          7403                |
- * |       YM2149          Z80                         TMPZ84C015BF-8 |
- * |                                                                  |
- * |J                                                                 |
- * |A                                                                 |
- * |M          NL-002      PAL                                        |
- * |M                                                                 |
- * |A                                                     DSW(10)     |
- * |                                                                  |
- * |                                                      DSW(10)     |
- * |                                                                  |
- * |       TC5588                           28.6363MHz                |
- * |                                          |-ROM-sub-board-N73RSUB-|
- * |                                          |                       |
- * | DSW(4)                                   |NL-005         PAL     |
- * |       SN75179                            |                       |         Sub-board contains 12 sockets.
- * |                                          |        7404   7411 |----------- Only these 3 are populated.
- * |                                          |        7405   7410 /  |
- * |DB9   OMRON              NL-006     TC524258BZ-10  7406   7409/   |
- * |      G6A-474P        TC524258BZ-10 TC524258BZ-10  7407           |
- * |                      TC524258BZ-10 TC524258BZ-10  7408           |
- * |DB9                                 TC524258BZ-10         PAL     |
- * |                                          |             (on sub)  |
- * |------------------------------------------|-----------------------|
- *
- * the second halves of 7408.13b, 7409.4b, 7410.3b and 7411.2b are identical
- */
-
-ROM_START(funkyfig)
-	ROM_REGION(0x90000 + 0x1000 * 8, REGION_CPU1, 0) /* Z80 Code + space for banked RAM */
-	ROM_LOAD("7403.3c", 0x00000, 0x80000, CRC(ad0f5e14) SHA1(82de58d7ba35266f2d96503d72487796a9693996))
-	ROM_RELOAD(0x10000, 0x80000)
-
-	ROM_REGION(0x20000, REGION_CPU2, 0) /* Z80 Code */
-	ROM_LOAD("7401.1h", 0x00000, 0x20000, CRC(0f47d785) SHA1(d57733db6dcfb4c2cdaad04b5d3f0f569a0e7461)) /* 1xxxxxxxxxxxxxxxx = 0xFF */
-
-	ROM_REGION(0x500000, REGION_GFX1, ROMREGION_ERASE00) /* blitter data */
-	ROM_LOAD("7404.8b", 0x000000, 0x080000, CRC(aa4ddf32) SHA1(864890795a238ab34a85ca55a387d7e5efafccee)) /* \ 7e6f + */
-	ROM_LOAD("7405.9b", 0x080000, 0x080000, CRC(fc125bd8) SHA1(150578f67d89be59eeeb811c159a789e5e9c993e)) /* / 35bb = b42a OK */
-	ROM_LOAD("7406.10b", 0x100000, 0x080000, CRC(04a214b1) SHA1(af3e652377f5652377c7dedfad7c2677695eaf46)) /* \ af08 + */
-	ROM_LOAD("7407.11b", 0x180000, 0x080000, CRC(7c794189) SHA1(641bc5b51e53315d730a56feccaf75b75a8020dd)) /* / 6d64 = 1c6c ERR (should be 1c68!) */
-	ROM_LOAD("7409.4b", 0x200000, 0x100000, CRC(064082c3) SHA1(26b0eec56b06365740b213b34e33a4b94ebc1d25)) /* \ 15bd + */
-	ROM_LOAD("7410.3b", 0x280000, 0x100000, CRC(0ba67874) SHA1(3d984c77a843501e1075cadcc27820a35410ea3b)) /* / 2e4c = 4409 OK */
-	ROM_LOAD("7408.13b", 0x300000, 0x100000, CRC(9efe4c60) SHA1(6462dca2af38517639bd2f182e68b7b1fc98a312)) /* 0f46 + 1825 = 276b OK */
-	ROM_LOAD("7411.2b", 0x400000, 0x100000, CRC(1e9c73dc) SHA1(ba64de6168dc626dc89d38b3f9d8991163f5e63e)) /* f248 + 1825 OK (first half) */
-
-	ROM_REGION(0x40000, REGION_SOUND1, 0) /* Samples */
-	ROM_LOAD("7402.1e", 0x000000, 0x040000, CRC(5038cc34) SHA1(65618b232a6592ad36f4abbaa40625c208a015fd))
-ROM_END
-
-/*
  * The Mysterious World
  * (c) 1994 DynaX
  *
@@ -5660,12 +4611,8 @@ ROM_START(mjmyster)
 	ROM_LOAD("77t1.d1", 0x000000, 0x020000, CRC(09b7a9b2) SHA1(64d9ccbb726bb6c5b362afc92bca2e3db87fd454))
 ROM_END
 
-GAME(1992, mmpanic, 0, mmpanic, mmpanic, 0, ROT0, "Nakanihon / East Technology (Taito license)", "Monkey Mole Panic (USA)", GAME_NO_COCKTAIL)
-GAME(1993, funkyfig, 0, funkyfig, funkyfig, 0, ROT0, "Nakanihon / East Technology (Taito license)", "The First Funky Fighter (USA, Canada, Mexico / Japan, set 1)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS) /* scrolling, priority? */
 GAME(1993, quizchq, 0, quizchq, quizchq, 0, ROT0, "Nakanihon", "Quiz Channel Question (Japan, Ver 1.00)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
 GAME(1993, quizchql, quizchq, quizchq, quizchq, 0, ROT0, "Nakanihon (Laxan license)", "Quiz Channel Question (Taiwan?, Ver 1.23)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
-GAME(1993, animaljr, 0, mmpanic, animaljr, 0, ROT0, "Nakanihon / East Technology (Taito license)", "Exciting Animal Land Jr. (USA, Canada, Mexico)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND)
-GAME(1993, animaljrs, animaljr, mmpanic, animaljr, 0, ROT0, "Nakanihon / East Technology (Taito license)", "Animalandia Jr. (Spanish)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND)
 GAME(1994, mjmyster, 0, mjmyster, mjmyster, 0, ROT0, "Dynax", "Mahjong The Mysterious World (Japan, set 1)", GAME_NO_COCKTAIL)
 GAME(1994, quiz365, 0, quiz365, quiz365, 0, ROT0, "Nakanihon", "Quiz 365 (Japan)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION)
 GAME(1994, quiz365t, quiz365, quiz365, quiz365, 0, ROT0, "Nakanihon / Taito", "Quiz 365 (Hong Kong & Taiwan)", GAME_NO_COCKTAIL | GAME_IMPERFECT_GRAPHICS | GAME_UNEMULATED_PROTECTION)

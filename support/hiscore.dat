@@ -348,12 +348,6 @@ metrocrsa:  ;******metro-cross (set 2)
 actionhw:
 0:ff5a2a:28:4a:01
 
-;******Animalandia Jr.
-animaljr:
-animaljrs:
-0:67a3:a:00:22
-0:6b63:1:08:08
-
 finalap2:
 finalap2j:  ;******final lap 2 (japan)
 0:106000:d0:50:01
@@ -3913,11 +3907,6 @@ sfposeid:
 spy:
 0:9a0:50:11:00
 0:836:4:00:00
-
-;(scud hammer) (by GeoMan)
-scudhamm:
-scudhamma:
-0:fd1ea:3c:00:01
 
 ;(super cup finals (world)) and clones (by GeoMan)
 scfinals:
@@ -9021,11 +9010,6 @@ mnightj:
 arkarea:
 0:d45c:42:46:30
 0:c040:3:00:00
-
-;********mole.c
-mole:
-00:02E1:0A:00:05
-00:0375:50:19:00
 
 ;********mpatrol.c
 mpatrol: 

@@ -920,7 +920,6 @@ $(OBJ)/konami.a: \
 	$(OBJ)/drivers/mainevt.o $(OBJ)/vidhrdw/mainevt.o \
 	$(OBJ)/drivers/megazone.o $(OBJ)/vidhrdw/megazone.o \
 	$(OBJ)/drivers/mikie.o $(OBJ)/vidhrdw/mikie.o \
-	$(OBJ)/drivers/mogura.o \
 	$(OBJ)/drivers/moo.o $(OBJ)/vidhrdw/moo.o \
 	$(OBJ)/drivers/mystwarr.o $(OBJ)/vidhrdw/mystwarr.o \
 	$(OBJ)/drivers/nemesis.o $(OBJ)/vidhrdw/nemesis.o \
@@ -1640,7 +1639,6 @@ $(OBJ)/misc.a: \
 	$(OBJ)/drivers/mcatadv.o $(OBJ)/vidhrdw/mcatadv.o \
 	$(OBJ)/drivers/micro3d.o $(OBJ)/vidhrdw/micro3d.o $(OBJ)/sndhrdw/micro3d.o \
 	$(OBJ)/drivers/mirax.o \
-	$(OBJ)/drivers/mole.o $(OBJ)/vidhrdw/mole.o \
 	$(OBJ)/drivers/mosaic.o $(OBJ)/vidhrdw/mosaic.o \
 	$(OBJ)/drivers/mrjong.o $(OBJ)/vidhrdw/mrjong.o \
 	$(OBJ)/drivers/news.o $(OBJ)/vidhrdw/news.o \

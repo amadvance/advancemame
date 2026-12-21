@@ -24,7 +24,7 @@ static UINT16* mainram, * vram;
 static UINT8 command_pending, ppi_clock, ppi_data, pic_clock, pic_data;
 static UINT16 dsw_shift;
 static UINT8 dsw_control;
-static int shift_full, video_bpp;
+static int shift_full;
 static UINT32 display_base;
 static int display_rowbytes, display_scanline;
 static UINT8 sound_data, sound_sent, sound_back, sound_bank[4], sound_volume[4], sound_sample[4];
@@ -140,10 +140,10 @@ static VIDEO_UPDATE(megaphx)
 		UINT16* row = &vram[(address >> 4) & 0x3ff00];
 		int column = (address >> 4) & 0xff;
 		for (x = cliprect->min_x; x <= cliprect->max_x; ++x) {
-			int pixels = 16 / video_bpp;
+			/* two 8 bit pixels for each word */
 			int screen_x = x - Machine->visible_area.min_x;
-			int value = row[(column + screen_x / pixels) & 0xff];
-			int pen = (value >> ((screen_x % pixels) * video_bpp)) & ((1 << video_bpp) - 1);
+			int value = row[(column + screen_x / 2) & 0xff];
+			int pen = (value >> ((screen_x % 2) * 8)) & 0xff;
 			plot_pixel(bitmap, x, y, Machine->pens[pen]);
 		}
 	}
@@ -351,59 +351,6 @@ static INPUT_PORTS_START(megaphx)
 	PORT_DIPSETTING(0, DEF_STR(On))
 INPUT_PORTS_END
 
-static INPUT_PORTS_START(hamboy)
-	PORT_INCLUDE(megaphx)
-
-	PORT_MODIFY("DSW1")
-	PORT_DIPNAME(0x07, 0x06, DEF_STR(Coin_A))
-	PORT_DIPSETTING(0x00, DEF_STR(5C_1C))
-	PORT_DIPSETTING(0x03, DEF_STR(4C_1C))
-	PORT_DIPSETTING(0x05, DEF_STR(3C_1C))
-	PORT_DIPSETTING(0x01, DEF_STR(2C_1C))
-	PORT_DIPSETTING(0x06, DEF_STR(1C_1C))
-	PORT_DIPSETTING(0x02, DEF_STR(1C_2C))
-	PORT_DIPSETTING(0x04, DEF_STR(1C_3C))
-	PORT_DIPSETTING(0x07, DEF_STR(1C_4C))
-	PORT_DIPNAME(0x38, 0x30, DEF_STR(Coin_B))
-	PORT_DIPSETTING(0x00, DEF_STR(5C_1C))
-	PORT_DIPSETTING(0x18, DEF_STR(4C_1C))
-	PORT_DIPSETTING(0x28, DEF_STR(3C_1C))
-	PORT_DIPSETTING(0x08, DEF_STR(2C_1C))
-	PORT_DIPSETTING(0x30, DEF_STR(1C_1C))
-	PORT_DIPSETTING(0x10, DEF_STR(1C_2C))
-	PORT_DIPSETTING(0x20, DEF_STR(1C_3C))
-	PORT_DIPSETTING(0x38, DEF_STR(1C_4C))
-	PORT_DIPNAME(0xc0, 0x80, DEF_STR(Lives))
-	PORT_DIPSETTING(0x00, "1")
-	PORT_DIPSETTING(0x40, "2")
-	PORT_DIPSETTING(0x80, "3")
-	PORT_DIPSETTING(0xc0, "4")
-
-	PORT_MODIFY("DSW2")
-	PORT_DIPNAME(0x01, 0x00, DEF_STR(Demo_Sounds))
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_SERVICE(0x02, IP_ACTIVE_HIGH)
-	PORT_DIPNAME(0x04, 0x00, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0, DEF_STR(On))
-	PORT_DIPNAME(0x08, 0x00, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x08, DEF_STR(Off))
-	PORT_DIPSETTING(0, DEF_STR(On))
-	PORT_DIPNAME(0x10, 0x00, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x00, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x00, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0, DEF_STR(On))
-INPUT_PORTS_END
-
 static MACHINE_DRIVER_START(megaphx)
 	MDRV_CPU_ADD(M68000, 16000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -437,13 +384,6 @@ static MACHINE_DRIVER_START(megaphx)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.5)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(hamboy)
-	MDRV_IMPORT_FROM(megaphx)
-	MDRV_FRAMES_PER_SECOND(40000000.0 / (12 * 201 * 313))
-	MDRV_SCREEN_SIZE(402, 313)
-	MDRV_VISIBLE_AREA(28, 351, 66, 265)
-MACHINE_DRIVER_END
-
 ROM_START(megaphx)
 	ROM_REGION16_BE(0x40000, REGION_USER1, 0)
 	ROM_LOAD16_BYTE("mph6.u32", 0x000001, 0x20000, CRC(b99703d4) SHA1(393b6869e71d4c61060e66e0e9e36a1e6ca345d1))
@@ -473,44 +413,9 @@ ROM_START(megaphx)
 	ROM_LOAD("p40_u29_palce16v8h-25.jed", 0x000, 0xbd4, BAD_DUMP CRC(44b7e51c) SHA1(b8b34f3b319d664ec3ad72ed87d9f65701f183a5))
 ROM_END
 
-ROM_START(hamboy)
-	ROM_REGION16_BE(0x40000, REGION_USER1, 0)
-	ROM_LOAD16_BYTE("hb8.u32", 0x000001, 0x20000, CRC(4f7b142a) SHA1(e6e6cb05672e4f99def69be2f4cbc56f5d37f226))
-	ROM_LOAD16_BYTE("hb9.u21", 0x000000, 0x20000, CRC(138e294f) SHA1(671b34395f0773889ddf6aa1f4291df981d1b059))
-
-	ROM_REGION16_BE(0x100000, REGION_USER2, 0)
-	ROM_LOAD16_BYTE("hb0.u38", 0x000001, 0x20000, CRC(b946a47f) SHA1(7f78a198fa3c5a00c124ab62473da4cddc0ac31f))
-	ROM_LOAD16_BYTE("hb1.u27", 0x000000, 0x20000, CRC(890e1571) SHA1(e4a50a1849e9bc9853070da160e042f13737d8d2))
-	ROM_LOAD16_BYTE("hb2.u37", 0x040001, 0x20000, CRC(b71b0aad) SHA1(fb2525a1581e6aa9a60ce76a09947b8d1941951c))
-	ROM_LOAD16_BYTE("hb3.u26", 0x040000, 0x20000, CRC(1d0d61b9) SHA1(d747c8c31a81364d85ac00c50cefd695868d916d))
-	ROM_LOAD16_BYTE("hb4.u36", 0x080001, 0x20000, CRC(9b81948e) SHA1(9e8bbee7f19e97d81205add7dbe89b353c6ab25a))
-	ROM_LOAD16_BYTE("hb5.u25", 0x080000, 0x20000, CRC(23885e08) SHA1(f0233e3e007715d1b0b94fd52ffb597d667dc818))
-	ROM_LOAD16_BYTE("hb6.u35", 0x0c0001, 0x20000, CRC(0c479648) SHA1(a07947b0b4e526b853782545bfdf73effa6c6579))
-	ROM_LOAD16_BYTE("hb7.u24", 0x0c0000, 0x20000, CRC(297a6944) SHA1(7c5c66412db7905b0302a4e451fc20c20233990e))
-
-	ROM_REGION(0x200000, REGION_SOUND1, 0)
-	ROM_LOAD("sonido_hammerboy_0.u39", 0x00000, 0x20000, CRC(8d94ac97) SHA1(3447e4b5670880a9b222cba84f5630e8ed42c2d3))
-	ROM_LOAD("sonido_hammerboy_1.u38", 0x20000, 0x20000, CRC(f92e5098) SHA1(10c869c7b1250a119bf201bfc8c586e9340c2a66))
-
-	ROM_REGION(0x100000, REGION_CPU3, 0)
-	ROM_LOAD("hammerboy.u35", 0x000000, 0x2000, CRC(cd22f2a4) SHA1(c5cf5b1ce528412493e2b5f565ed38e3e9123d37))
-
-	ROM_REGION(0x100000, REGION_CPU4, 0)
-	ROM_LOAD("pic16c54-xt.bin", 0x000000, 0x430, CRC(21f396fb) SHA1(c8badb9b3681e684bced0ced1de4c3a15641de8b))
-	ROM_FILL(0x2c, 1, 0x01)
-ROM_END
-
 static DRIVER_INIT(megaphx)
 {
-	video_bpp = 8;
 	pic16c5x_config(0x0ff9);
 }
-static DRIVER_INIT(hamboy)
-{
-	video_bpp = 4;
-	pic16c5x_config(0x0ff9);
-}
-
 GAME(1991, megaphx, 0, megaphx, megaphx, megaphx, ROT0, "Dinamic / Inder", "Mega Phoenix", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1990, hamboy, 0, hamboy, hamboy, hamboy, ROT0, "Dinamic / Inder", "Hammer Boy", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 

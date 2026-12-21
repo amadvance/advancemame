@@ -905,7 +905,6 @@ static UINT8 port_ad[] =
 };
 
 static UINT8 port_sel, mux_data;
-static int stv_hammer_inputs;
 
 #define HI_WORD_ACCESS (mem_mask & 0x00ff0000) == 0
 #define LO_WORD_ACCESS (mem_mask & 0x000000ff) == 0
@@ -943,23 +942,8 @@ READ32_HANDLER(stv_io_r32)
 			}
 		}
 		case 0x47 :
-		{
-			int data1 = 0, data2 = 0;
-
 			/* 0x47 selects input directions, not the type of control panel. */
-			if (!stv_hammer_inputs)
-				return 0xff000000 | (readinputport(2) << 16) | 0x0000ff00 | readinputport(3);
-
-			/* Critter Crusher */
-			data1 = readinputport(7);
-			data1 = BITSWAP8(data1, 2, 3, 0, 1, 6, 7, 5, 4) & 0xf3;
-			data1 |= (readinputport(4) & 0x10) ? 0x0 : 0x4;
-			data2 = readinputport(8);
-			data2 = BITSWAP8(data2, 2, 3, 0, 1, 6, 7, 5, 4) & 0xf3;
-			data2 |= (readinputport(4) & 0x10) ? 0x0 : 0x4;
-
-			return 0xff000000 | data1 << 16 | 0x0000ff00 | data2;
-		}
+			return 0xff000000 | (readinputport(2) << 16) | 0x0000ff00 | readinputport(3);
 		/* default: */
 		default :
 			return (readinputport(2) << 16) | (readinputport(3));
@@ -2331,32 +2315,6 @@ INPUT_PORTS_START(stv)
 	/* We don't need these,AFAIK the country code doesn't work either... */
 INPUT_PORTS_END
 
-INPUT_PORTS_START(critcrsh)
-	PORT_INCLUDE(stv)
-
-	PORT_MODIFY("PORTA")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_MODIFY("PORTB")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_MODIFY("PORTC")
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Hammer Hit")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_MODIFY("PORTE")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_MODIFY("PORTF")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_START_TAG("LIGHTX")
-	PORT_BIT(0x3f, 0x00, IPT_LIGHTGUN_X) PORT_MINMAX(0, 0x3f) PORT_SENSITIVITY(50) PORT_KEYDELTA(1) PORT_PLAYER(1)
-
-	PORT_START_TAG("LIGHTY")
-	PORT_BIT(0x3f, 0x02, IPT_LIGHTGUN_Y) PORT_MINMAX(0x2, 0x2e) PORT_SENSITIVITY(50) PORT_KEYDELTA(1) PORT_PLAYER(1)
-INPUT_PORTS_END
-
 /* Same as the regular one,but with an additional & optional mahjong panel */
 INPUT_PORTS_START(batmanfr)
 	PORT_INCLUDE(stv)
@@ -2760,7 +2718,6 @@ MACHINE_RESET(stv)
 	timer_adjust(scu_dma_lv2_timer, TIME_NEVER, 0, 0);
 	scu_dma_lv0_irq_pending = 0;
 	DMA_STATUS = 0;
-	stv_hammer_inputs = port_tag_to_index("LIGHTX") >= 0;
 	stv_counter_select = stv_ioga_mode = 0;
 	memset(stv_counter_base, 0, sizeof(stv_counter_base));
 	if (port_tag_to_index("PORTG.0") >= 0) ticket_dispenser_init(100, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
@@ -2893,20 +2850,6 @@ static struct SCSPinterface scsp_interface =
 	scsp_irq
 };
 
-static VIDEO_UPDATE(critcrsh)
-{
-	int gun_x, gun_y;
-	video_update_stv_vdp2(screen, bitmap, cliprect);
-	gun_x = readinputport(7);
-	gun_y = readinputport(8);
-	if (gun_y <= 46)
-		draw_crosshair(bitmap,
-			readinputport(7) * Machine->visible_area.max_x / 64,
-			readinputport(8) * Machine->visible_area.max_y / 46,
-			cliprect,
-			0);
-}
-
 static MACHINE_DRIVER_START(stv)
 
 	/* basic machine hardware */
@@ -2969,11 +2912,6 @@ static MACHINE_DRIVER_START(batmanfr)
 	MDRV_IMPORT_FROM(rax)
 	MDRV_MACHINE_START(batmanfr)
 	MDRV_MACHINE_RESET(batmanfr)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(critcrsh)
-	MDRV_IMPORT_FROM(stv)
-	MDRV_VIDEO_UPDATE(critcrsh)
 MACHINE_DRIVER_END
 
 #define ROM_LOAD16_WORD_SWAP_BIOS(bios, name, offset, length, hash) \
@@ -3883,49 +3821,6 @@ ROM_START(batmanfr)
 	ROM_LOAD("snd3.u51", 0xa00000, 0x200000, CRC(31af26ae) SHA1(2c9f4c078afec55964b5c2a4d00f5c43f2661a04))
 ROM_END
 
-/*
- * Critter Crusher EXP
- * Sega, 1995.
- *
- * This is a cart for Sega STV system. The game involves hitting 'critters' on
- * screen with a rubber/plastic hammer. The cab has a large LED display to show how many
- * 'critters' were hit. The hammer positioning might work like a lightgun and the 'hitting'
- * may be like pulling the lightgun trigger?
- *
- * The ROM cart appears to be a re-used Virtua Fighter Remix cart??
- * On top there is one 27C040 EPROM, EPR-18821 @ IC13
- * 6 maskROMs, MPR-17945 to MPR-17950 (already dumped, known Virtua Fighter Remix ROMs)
- * On the other side of the PCB are 2 more maskROMs, MPR-18788 @ IC9 and MPR-18789 @ IC8
- */
-
-ROM_START(critcrsh)
-	STV_BIOS
-	ROM_BIOS_DEFAULT("europe")
-
-	ROM_REGION32_BE(0x3000000, REGION_USER1, 0) /* SH2 code */
-
-	ROM_LOAD("epr-18821.ic13", 0x0000000, 0x0080000, CRC(9a6658e2) SHA1(16dbae3d9ab584713afcb403f89fe71049609245))
-	ROM_RELOAD(0x0080000, 0x0080000)
-	ROM_RELOAD(0x0100000, 0x0080000)
-	ROM_RELOAD(0x0180000, 0x0080000)
-	ROM_RELOAD(0x0200000, 0x0080000)
-	ROM_RELOAD(0x0280000, 0x0080000)
-	ROM_RELOAD(0x0300000, 0x0080000)
-	ROM_RELOAD(0x0380000, 0x0080000)
-/*
- * ROM_LOAD16_WORD_SWAP( "mpr17946.2",    0x0400000, 0x0400000, CRC(4cb245f7) SHA1(363d9936b27043b5858c956a45736ac05aefc54e) ) // good
- * ROM_LOAD16_WORD_SWAP( "mpr17947.3",    0x0800000, 0x0400000, CRC(fef4a9fb) SHA1(1b4bd095962db769da17d3644df10f62d041e914) ) // good
- * ROM_LOAD16_WORD_SWAP( "mpr17948.4",    0x0c00000, 0x0400000, CRC(3e2b251a) SHA1(be6191c18727d7cbc6399fd4c1aaae59304af30c) ) // good
- * ROM_LOAD16_WORD_SWAP( "mpr17949.5",    0x1000000, 0x0400000, CRC(b2ecea25) SHA1(320c0e7ce34e81e2fe6400cbeb2cb3ca74426cc8) ) // good
- * ROM_LOAD16_WORD_SWAP( "mpr17950.6",    0x1400000, 0x0400000, CRC(5b1f981d) SHA1(693b5744d210a2ac8b77e7c8c87f07ca859f8aed) ) // good
- * ROM_LOAD16_WORD_SWAP( "mpr17945.1",    0x1800000, 0x0200000, CRC(03ede188) SHA1(849c7fab5b97e043fea3deb8df6cc195ccced0e0) ) // good
- */
-	ROM_LOAD16_WORD_SWAP("mpr-18789.ic8", 0x1c00000, 0x0400000, CRC(b388616f) SHA1(0b2c5a547c3a6a8fb9f4ca54336cf6dc9adb8c6a)) /* good */
-	ROM_LOAD16_WORD_SWAP("mpr-18788.ic9", 0x2000000, 0x0400000, CRC(feae5867) SHA1(7d2e47d5ab18700a246d53fdb7872a905cdac55a)) /* good */
-	ROM_REGION(0x80, REGION_USER4, 0)
-	ROM_LOAD("critcrsh.nv", 0x0000, 0x0080, CRC(3da9860e) SHA1(05b315aa71fcfc4e617266e1c5e4954eccbf7854))
-ROM_END
-
 ROM_START(sfish2)
 /* STV_BIOS // - sports fishing 2 uses its own bios */
 
@@ -4058,7 +3953,6 @@ GAMEB(1996, batmanfr, stvbios, stvbios, batmanfr, batmanfr, batmanfr, ROT0, "Acc
 GAMEB(1996, colmns97, stvbios, stvbios, stv, stv, colmns97, ROT0, "Sega", "Columns '97 (JET 961209 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, cotton2, stvbios, stvbios, stv, stv, cotton2, ROT0, "Success", "Cotton 2 (JUET 970902 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEOB(1998, cottonbm, cotton2, stvbios, stvbios, stv, stv, cottonbm, ROT0, "Success", "Cotton Boomerang (JUET 980709 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* Enhanced revision of Cotton 2 with modified gameplay and additional features */
-GAMEB(1995, critcrsh, stvbios, stvbios, critcrsh, critcrsh, ic13, ROT0, "Sega", "Critter Crusher (EA 951204 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1999, danchih, stvbios, stvbios, stv, stvmp, danchih, ROT0, "Altron (Tecmo license)", "Danchi de Hanafuda (J 990607 V1.400)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1996, diehard, stvbios, stvbios, stv, stv, diehard, ROT0, "Sega", "Die Hard Arcade (UET 960515 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1996, dnmtdeka, diehard, stvbios, stv, stv, dnmtdeka, ROT0, "Sega", "Dynamite Deka (J 960515 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)

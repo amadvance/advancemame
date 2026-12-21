@@ -2071,9 +2071,6 @@
 :amigo:00000000:8352:000000FF:FFFFFFFF:Always Paint
 :amigo:00000000:81F1:00000001:FFFFFFFF:No Monsters/Music
 
-; [ Exciting Animal Land Jr. (USA, Canada, Mexico) ]
-:animaljr:00000000:00007848:000000FF:FFFFFFFF:Infinite Hits
-
 ; [ Aquarium (US) ]
 :aquarium:00000000:FF8BF7:00000009:FFFFFFFF:Infinite Credits
 :aquarium:62000000:000000:00000000:00000000:Attack Invincibility PL1
@@ -11234,10 +11231,6 @@
 :scionc:00000000:C030:00000000:00000040:Rapid Fire - Antiair
 :scionc:00000000:C04C:00000003:FFFFFFFF:Infinite Lives PL1
 :scionc:00000000:C04D:00000003:FFFFFFFF:Infinite Lives PL2
-
-; [ Scud Hammer (ver 1.4) ]
-:scudhamm:00000000:FC85B:00000009:FFFFFFFF:Infinite Credits
-:scudhamm:00000000:FD369:000000B5:FFFFFFFF:Infinite Time:This ensures that you have hit the character when you win a round
 
 ; [ Search Eye (English / Korean / Japanese / Italian) ]
 :searchey:00000000:123F41:00000000:FFFFFFFF:Infinite Time PL1
@@ -32953,16 +32946,6 @@
 :crimecu:00000001:A02707:00000001:FFFFFFFF:Get Machine gun Now! PL2
 :crimecu:00000001:A02707:00000002:FFFFFFFF:Get Armour-Piercing gun Now! PL2
 :crimecu:00000001:A02707:00000003:FFFFFFFF:Get 3-way gun Now! PL2
-
-; [ Critter Crusher (EA 951204 V1.000) ]
-:critcrsh:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:critcrsh:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Crack Down (US, FD1094 317-0058-04d) ]
 :crkdown:00000000:0FB0CA:00000009:FFFFFFFF:Infinite Credits
@@ -55600,21 +55583,6 @@
 :funkybee:00001501:801F:00000062:FFFFFFFF:Select Starting Round PL1
 :funkybee:00000000:8022:00000008:FFFFFFFF:Infinite Lives PL2
 :funkybee:00001501:8020:00000062:FFFFFFFF:Select Starting Round PL2
-
-; [ First Funky Fighter, The ]
-:funkyfig:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:funkyfig:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Funny Mouse ]
 :funnymou:00000000:841F:00000001:FFFFFFFF:Invincibility
@@ -102300,21 +102268,6 @@
 :mmonkey:00000001:005B:00000004:FFFFFFFF:One success ends level Now!
 :mmonkey:00000000:005C:00000000:FFFFFFFF:No failures
 
-; [ Monkey Mole Panic (USA) ]
-:mmpanic:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:mmpanic:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
 ; [ Mahjong Shikaku [BET] (Japan 880929) ]
 :mmsikaku:00100000:F0F9:00000002:FFFFFFFF:Infinite Thinking Time
 :mmsikaku:00000000:F0FE:00000001:FFFFFFFF:Always Have Kihaku Power
@@ -102384,35 +102337,6 @@
 :moguchan:20800000:0C2D:000000C9:FFFFFFFF:Invincibility
 :moguchan:00000000:5824:00000009:FFFFFFFF:Infinite Lives PL1
 :moguchan:00000000:5825:00000009:FFFFFFFF:Infinite Lives PL2
-
-; [ Mogura Desse ]
-:mogura:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:mogura:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
-
-; [ Mole Attack ]
-:mole:00000000:02F2:00000025:FFFFFFFF:Infinite Time
-:mole:00000001:02F2:00000000:FFFFFFFF:Time Up Now!
-:mole:00000001:02F7:00000099:FFFFFFFF:Round Points = 990 Now!!
-:mole:20900000:54C0:00007D03:FFFFFFFF:Auto Attack Mode
-:mole:20910000:7D03:000008A2:FFFFFFFF:Auto Attack Mode (2/9):1st = jsr $6108 -> jsr $7D03, 2nd = ldx #$08
-:mole:20A10000:7D05:000301BD:FFFFFFFF:Auto Attack Mode (3/9):lda $0301,x
-:mole:20910000:7D08:000002C9:FFFFFFFF:Auto Attack Mode (4/9):cmp #$02
-:mole:20910000:7D0A:000003F0:FFFFFFFF:Auto Attack Mode (5/9):beq $7D0F
-:mole:20810000:7D0C:000000CA:FFFFFFFF:Auto Attack Mode (6/9):dex
-:mole:20910000:7D0D:0000F610:FFFFFFFF:Auto Attack Mode (7/9):bpl $7D05
-:mole:20A10000:7D0F:0003498E:FFFFFFFF:Auto Attack Mode (8/9):stx $0349
-:mole:20810000:7D12:00000060:FFFFFFFF:Auto Attack Mode (9/9):rts
 
 ; [ Momoko 120% ]
 :momoko:00000000:C00B:00000009:FFFFFFFF:Infinite Credits
@@ -175645,10 +175569,6 @@
 :stocker:00000000:017C:00000028:FFFFFFFF:Infinite Fuel
 :stocker:00000000:016F:00000000:FFFFFFFF:Infinite Tickets
 
-; [ Stompin' ]
-:stompin:00000000:0102:00000009:FFFFFFFF:Infinite Credits
-:stompin:00000000:016C:00000005:FFFFFFFF:Infinite Zappers
-
 ; [ Stoneage ]
 :stoneage:00000000:1BC005:00000099:FFFFFFFF:Infinite Credits
 :stoneage:00000001:18534D:00000001:FFFFFFFF:One hit for boss 1   Now!
@@ -199770,7 +199690,6 @@
 ; { Reason 01 } ; conquer   [ Conquer ]
 ; { Reason 01 } ; coolpool  [ Cool Pool ]
 ; { Reason 01 } ; coolridr  [ Cool Riders ]
-; { Reason 01 } ; critcrsh  [ Critter Crusher (EA 951204 V1.000) ]
 ; { Reason 01 } ; crmaze    [ Crystal Maze: Team Challenge, The (SWP) ]
 ; { Reason 01 } ; v4cmaze_amld   [ Crystal Maze, The (AMLD version SWP) ]
 ; { Reason 01 } ; v4cmaze2_amld   [ Crystal Maze - Now Featuring Ocean Zone, The (AMLD Version SWP) ]
@@ -200233,7 +200152,6 @@
 ; { Reason 11 } ; fort2ba   [ Fortress 2 Blue Arcade (ver 1.00 / pcb ver 3.05) ]
 ; { Reason 11 } ; fourtrax  [ Four Trax ]
 ; { Reason 11 } ; fredmem   [ Fred Flintstones' Memory Match ]
-; { Reason 11 } ; funkyfig  [ First Funky Fighter, The ]
 ; { Reason 11 } ; garogun   [ Garogun Seroyang (Korea) ]
 ; { Reason 11 } ; gauntd24  [ Gauntlet Dark Legacy (version DL 2.4) ]
 ; { Reason 11 } ; gauntdl   [ Gauntlet Dark Legacy (version DL 2.52) ]
@@ -200295,8 +200213,6 @@
 ; { Reason 11 } ; mf_brist  [ Bristles (Max-A-Flex) ]
 ; { Reason 11 } ; mf_flip   [ Flip & Flop (Max-A-Flex) ]
 ; { Reason 11 } ; mineswpr4  [ Minesweeper (4-Player) ]
-; { Reason 11 } ; mmpanic   [ Monkey Mole Panic (USA) ]
-; { Reason 11 } ; mogura    [ Mogura Desse ]
 ; { Reason 11 } ; moremore  [ More More ]
 ; { Reason 11 } ; mosaicf2  [ Mosaic (F2 System) ]
 ; { Reason 11 } ; mp_col3   [ Columns III (Mega Play) ]

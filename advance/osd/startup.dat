@@ -84,7 +84,6 @@
 { "alienar", 2 }, /* 4.1 */
 { "aligatorun", 11 }, /* 4.1 */
 { "ambush", 2 }, /* 4.1 */
-{ "animaljr", 2 }, /* 4.1 */
 { "ar_airh", 28 }, /* 4.1 */
 { "ar_bowl", 30 }, /* 4.1 */
 { "ar_dart", 32 }, /* 4.1 */
@@ -207,7 +206,6 @@
 { "fromanc4", 6 }, /* 4.1 */
 { "fromance", 4 }, /* 4.1 */
 { "fromancr", 6 }, /* 4.1 */
-{ "funkyfig", 4 }, /* 4.1 */
 { "funnymou", 3 }, /* 4.1 */
 { "gaialast", 2 }, /* 4.1 */
 { "gakusai", 2 }, /* 4.1 */
@@ -354,10 +352,8 @@
 { "mladyhtr", 3 }, /* 4.1 */
 { "mmaiko", 4 }, /* 4.1 */
 { "mmehyou", 2 }, /* 4.1 */
-{ "mmpanic", 3 }, /* 4.1 */
 { "mnight", 36 }, /* 4.1 */
 { "mofflott", 11 }, /* 4.1 */
-{ "mogura", 8 }, /* 4.1 */
 { "monymony", 4 }, /* 4.1 */
 { "moonal2", 3 }, /* 4.1 */
 { "moremore", 2 }, /* 4.1 */
@@ -493,7 +489,6 @@
 { "scion", 5 }, /* 4.1 */
 { "scorpionmc", 2 }, /* 4.1 */
 { "scotrsht", 2 }, /* 4.1 */
-{ "scudhamm", 3 }, /* 4.1 */
 { "sdgndmps", 4 }, /* 4.1 */
 { "secolove", 6 }, /* 4.1 */
 { "seiha", 4 }, /* 4.1 */
@@ -529,7 +524,6 @@
 { "stargrds", 11 }, /* 4.1 */
 { "steeltal", 5 }, /* 4.1 */
 { "stoffy", 3 }, /* 4.1 */
-{ "stompin", 4 }, /* 4.1 */
 { "strahl", 13 }, /* 4.1 */
 { "stratgyx", 3 }, /* 4.1 */
 { "stratof", 14 }, /* 4.1 */

@@ -7757,36 +7757,6 @@ From highscore table : (INOUE), (HAMADA), Hiroshi Ohta (OHTA), (II3UKA), (SATOH)
 $end
 
 
-$info=animaljr,animaljrs,
-$bio
-
-Animalandia Jr. (c) 1993 East Technology.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) Z80 (@ 8 Mhz)
-
-Sound Chips : YM2413 (@ 3.579545 Mhz), AY8910 (@ 2 Mhz), OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 336 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
-
-$end
-
-
 $info=anteater,
 $bio
 
@@ -69894,36 +69864,6 @@ Designed and programmed by : Howard Delman (Howie)
 
 
 F.A.Q. by Kevin Butler A.K.A. War Doc
-
-$end
-
-
-$info=funkyfig,
-$bio
-
-The First Funky Fighter (c) 1993 Taito.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) Z80 (@ 8 Mhz)
-
-Sound Chips : YM2413 (@ 3.579545 Mhz), AY8910 (@ 2 Mhz), OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 336 x 240 pixels
-
-Aspect ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette colors : 256
-
-
-Players : 1
 
 $end
 
@@ -133685,81 +133625,6 @@ Buttons : 1
 $end
 
 
-$info=mogura,
-$bio
-
-Mogura Desse (c) 1991 Konami.
-
-
-- TECHNICAL -
-
-
-Game ID : GX141
-
-
-Main CPU : Z80 (@ 3 Mhz)
-
-Sound Chips : (2x) DAC (@ 3 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 256 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 32
-
-
-Players : 4
-
-Control : 8-way joystick
-
-Buttons : 3
-
-
-- TRIVIA -
-
-
-A simple test board used to test cabinets at the factory. It's probably very rare though. The game is very simple, mostly just to test the buttons and joysticks.
-
-$end
-
-
-$info=mole,
-$bio
-
-Mole Attack (c) 1982 Yachiyo Electronics.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6502 (@ 4 Mhz)
-
-Sound Chips : AY8910 (@ 2 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 200 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 8
-
-
-Players : 2
-
-Buttons : 9
-
-$end
-
-
 $info=momoko,
 $bio
 
@@ -133965,45 +133830,6 @@ This game is a bootleg of "Crazy Kong".
 
 
 This bootleg uses a different color scheme than the original.
-
-$end
-
-
-$info=mmpanic,
-$bio
-
-Monkey Mole Panic (c) 1992 Nakanihon.
-
-
-- TECHNICAL -
-
-
-Game ID : '70'
-
-
-Main CPU : (2x) Z80 (@ 8 Mhz)
-
-Sound Chips : YM2413 (@ 3.579545 Mhz), AY8910 (@ 2 Mhz), OKI6295 (@ 8 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 336 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-
-- TRIVIA -
-
-
-Licensed to Taito.
 
 $end
 
@@ -186656,49 +186482,6 @@ Buttons : 2
 $end
 
 
-$info=scudhamm,scudhamma,
-$bio
-
-Scud Hammer (c) 1994 Jaleco.
-
-
-An absolutely insane paper-rock-scissors game where the winner gets to beat the living crap out of the opponent.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound Chips : (2x) OKI6295 (@ 16 Khz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 30.00 Hz
-
-Palette Colors : 2560
-
-
-Players : 1
-
-Control : paddle
-
-Buttons : 4
-
-
-- TRIVIA -
-
-
-Japanese children play a version of paper-rock-scissors called 'jan ken pon'. 'jan, ken, pon' is chanted and the hands are thrown as tradition dictates. If there is a tie, a second round begins to the chant of 'aiko denshou' and the hands are thrown again. Traditionally, the loser of jan ken pon gets hit on the head with a fan, but in the case of Scud Hammer the fan has been replaced by a hammer and the object is to knock your opponent out with it.
-
-$end
-
-
 $info=scud,scudau,
 $bio
 
@@ -206651,59 +206434,6 @@ Additional codes : Lee Actor, Rich Adam
 * Computers :
 
 Commodore C64 (1988)
-
-$end
-
-
-$info=stompin,
-$bio
-
-Stompin' (c) 1986 Bally Sente.
-
-
-- TECHNICAL -
-
-
-Bally / Sente SAC-I hardware
-
-
-Main CPU : M6809 (@ 1.25 Mhz)
-
-Sound CPU : Z80 (@ 4 Mhz)
-
-Sound Chips : (6x) CEM3394 (@ 4 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 1024
-
-
-Players : 1
-
-Control : Double 8-way joysticks
-
-Buttons : 8
-
-
-- STAFF -
-
-
-Original concept and programming : Jon Kinsting
-
-Screen graphics : Bil Maher, Gary Johnson, Roger Hector
-
-Cabinet graphics : Bob Flemate
-
-Music and sounds : Jesse Osbone
-
-Technical Advisor : Owen Rubin
 
 $end
 

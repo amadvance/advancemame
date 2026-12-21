@@ -793,130 +793,6 @@ static ADDRESS_MAP_START(korokoro_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x300000, 0x30ffff) AM_WRITE(MWA16_RAM) /* RAM */
 ADDRESS_MAP_END
 
-static UINT16 ppsatan_io_mux;
-
-static WRITE16_HANDLER(ppsatan_io_mux_w)
-{
-	COMBINE_DATA(&ppsatan_io_mux);
-}
-
-static READ16_HANDLER(ppsatan_input_r)
-{
-	return readinputport(0) | (EEPROM_read_bit() << 7);
-}
-
-static UINT16 ppsatan_touch(int player)
-{
-	int x = readinputport(1 + player * 2);
-	int y = readinputport(2 + player * 2);
-	int slot_x, slot_y;
-	UINT16 result = 0;
-
-	if (!(x & 0x8000))
-		return 0;
-
-	slot_x = (307 - (x & 0x7fff)) / 20;
-	slot_y = (209 - y) / 18;
-	if (slot_x < 0) slot_x = 0;
-	if (slot_x > 14) slot_x = 14;
-	if (slot_y < 0) slot_y = 0;
-	if (slot_y > 10) slot_y = 10;
-
-	if ((ppsatan_io_mux & (1 << slot_x)) || ((ppsatan_io_mux << 13) & (1 << slot_x)))
-		result |= 1 << (slot_x % 8);
-	if (((ppsatan_io_mux >> 2) & (1 << slot_y)) || ((ppsatan_io_mux << 6) & (1 << slot_y)))
-		result |= 1 << (8 + slot_y % 6);
-	return result;
-}
-
-static READ16_HANDLER(ppsatan_touch1_r)
-{
-	return ppsatan_touch(0);
-}
-static READ16_HANDLER(ppsatan_touch2_r)
-{
-	return ppsatan_touch(1);
-}
-
-static WRITE16_HANDLER(ppsatan_eeprom_w)
-{
-	if (ACCESSING_MSB) {
-		EEPROM_write_bit(data & 0x0400);
-		EEPROM_set_cs_line((data & 0x0100) ? CLEAR_LINE : ASSERT_LINE);
-		EEPROM_set_clock_line((data & 0x0200) ? ASSERT_LINE : CLEAR_LINE);
-	}
-}
-
-static WRITE16_HANDLER(ppsatan_out_w)
-{
-	int i;
-	if (ACCESSING_LSB) {
-		coin_counter_w(0, data & 1);
-		for (i = 0; i < 4; i++)
-			set_led_status(i, data & (0x10 << i));
-	}
-	if (ACCESSING_MSB) {
-		for (i = 4; i < 8; i++)
-			set_led_status(i, data & (0x10 << i));
-		OKIM6295_set_bank_base(0, (data & 0x8000) ? 0x40000 : 0);
-	}
-}
-
-static WRITE16_HANDLER(ppsatan_palette_w)
-{
-	int chip = offset / (0x9000 / 2);
-	int entry = offset % (0x9000 / 2);
-	UINT16 value;
-	COMBINE_DATA(&ppsatan_paletteram[chip][entry]);
-	value = ppsatan_paletteram[chip][entry];
-	palette_set_color(chip * 0x4800 + entry, pal5bit(value >> 5), pal5bit(value >> 10), pal5bit(value));
-}
-
-static WRITE16_HANDLER(ppsatan_palette0_w)
-{
-	ppsatan_palette_w(offset, data, mem_mask);
-}
-static WRITE16_HANDLER(ppsatan_palette1_w)
-{
-	ppsatan_palette_w(offset + 0x4800, data, mem_mask);
-}
-static WRITE16_HANDLER(ppsatan_palette2_w)
-{
-	ppsatan_palette_w(offset + 0x9000, data, mem_mask);
-}
-
-static INTERRUPT_GEN(ppsatan_touch_interrupt)
-{
-	cpunum_set_input_line(0, 2, HOLD_LINE);
-}
-
-static ADDRESS_MAP_START(ppsatan_map, ADDRESS_SPACE_PROGRAM, 16)
-	AM_RANGE(0x000000, 0x03ffff) AM_ROM
-	AM_RANGE(0x040000, 0x04ffff) AM_RAM
-	AM_RANGE(0x080000, 0x080005) AM_RAM AM_BASE(&ppsatan_vctrl[1])
-	AM_RANGE(0x100000, 0x107fff) AM_RAM AM_WRITE(ppsatan_vram1_w) AM_BASE(&ppsatan_vram[1])
-	AM_RANGE(0x180000, 0x188fff) AM_RAM AM_WRITE(ppsatan_palette1_w) AM_BASE(&ppsatan_paletteram[1])
-	AM_RANGE(0x1c0000, 0x1c7fff) AM_RAM AM_BASE(&ppsatan_spriteram[1])
-	AM_RANGE(0x200000, 0x200001) AM_READWRITE(ppsatan_input_r, ppsatan_out_w)
-	AM_RANGE(0x200002, 0x200003) AM_READWRITE(ppsatan_touch2_r, ppsatan_eeprom_w)
-	AM_RANGE(0x200004, 0x200005) AM_READWRITE(ppsatan_touch1_r, ppsatan_io_mux_w)
-	AM_RANGE(0x200006, 0x200007) AM_WRITENOP
-	AM_RANGE(0x2c0000, 0x2c0007) AM_READ(cave_irq_cause_r)
-	AM_RANGE(0x2c0068, 0x2c0069) AM_WRITE(watchdog_reset16_w)
-	AM_RANGE(0x2c0000, 0x2c007f) AM_WRITE(MWA16_RAM) AM_BASE(&ppsatan_videoregs[1])
-	AM_RANGE(0x300000, 0x300001) AM_READWRITE(OKIM6295_status_0_lsb_r, OKIM6295_data_0_lsb_w)
-	AM_RANGE(0x480000, 0x480005) AM_RAM AM_BASE(&ppsatan_vctrl[2])
-	AM_RANGE(0x500000, 0x507fff) AM_RAM AM_WRITE(ppsatan_vram2_w) AM_BASE(&ppsatan_vram[2])
-	AM_RANGE(0x580000, 0x588fff) AM_RAM AM_WRITE(ppsatan_palette2_w) AM_BASE(&ppsatan_paletteram[2])
-	AM_RANGE(0x5c0000, 0x5c7fff) AM_RAM AM_BASE(&ppsatan_spriteram[2])
-	AM_RANGE(0x6c0000, 0x6c007f) AM_WRITE(MWA16_RAM) AM_BASE(&ppsatan_videoregs[2])
-	AM_RANGE(0x880000, 0x880005) AM_RAM AM_BASE(&ppsatan_vctrl[0])
-	AM_RANGE(0x900000, 0x907fff) AM_RAM AM_WRITE(ppsatan_vram0_w) AM_BASE(&ppsatan_vram[0])
-	AM_RANGE(0x980000, 0x988fff) AM_RAM AM_WRITE(ppsatan_palette0_w) AM_BASE(&ppsatan_paletteram[0])
-	AM_RANGE(0x9c0000, 0x9c7fff) AM_RAM AM_BASE(&ppsatan_spriteram[0])
-	AM_RANGE(0xac0000, 0xac007f) AM_WRITE(MWA16_RAM) AM_BASE(&ppsatan_videoregs[0])
-ADDRESS_MAP_END
-
 static ADDRESS_MAP_START(crusherm_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x300000, 0x300007) AM_READ(cave_irq_cause_r)
@@ -1895,48 +1771,6 @@ INPUT_PORTS_START(korokoro)
 	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(ppsatan)
-	PORT_START_TAG("SYSTEM")
-	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
-	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_SERVICE1)
-	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_SERVICE2)
-	PORT_BIT(0x0072, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_SPECIAL)
-
-	PORT_DIPNAME(0x0300, 0x0300, DEF_STR(Coinage))
-	PORT_DIPSETTING(0x0300, "1 Coin/1 1P-Game (2 Coins/1 2P-Game)")
-	PORT_DIPSETTING(0x0100, "2 Coins/1 1P-Game (3 Coins/1 2P-Game)")
-	PORT_DIPSETTING(0x0200, "2 Coins/1 1P-Game (4 Coins/1 2P-Game)")
-	PORT_DIPSETTING(0x0000, "2 Coins/1 1P-Game (4 Coins/1 2P-Game) (duplicate)")
-	PORT_DIPNAME(0x0400, 0x0400, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x0400, DEF_STR(Off))
-	PORT_DIPSETTING(0x0000, DEF_STR(On))
-	PORT_DIPNAME(0x0800, 0x0800, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x0800, DEF_STR(Off))
-	PORT_DIPSETTING(0x0000, DEF_STR(On))
-	PORT_DIPNAME(0x3000, 0x3000, DEF_STR(Difficulty))
-	PORT_DIPSETTING(0x1000, DEF_STR(Easy))
-	PORT_DIPSETTING(0x3000, DEF_STR(Normal))
-	PORT_DIPSETTING(0x0000, DEF_STR(Hard))
-	PORT_DIPSETTING(0x2000, "Hard (duplicate)")
-	PORT_DIPNAME(0x4000, 0x4000, DEF_STR(Demo_Sounds))
-	PORT_DIPSETTING(0x0000, DEF_STR(Off))
-	PORT_DIPSETTING(0x4000, DEF_STR(On))
-	PORT_SERVICE(0x8000, IP_ACTIVE_LOW)
-
-	PORT_START_TAG("TOUCH1_X")
-	PORT_BIT(0x7fff, 0x20, IPT_LIGHTGUN_X) PORT_PLAYER(1) PORT_MINMAX(0x000, 0x140 - 1) PORT_SENSITIVITY(35) PORT_KEYDELTA(8)
-	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1)
-	PORT_START_TAG("TOUCH1_Y")
-	PORT_BIT(0xffff, 0x18, IPT_LIGHTGUN_Y) PORT_PLAYER(1) PORT_MINMAX(0x000, 0xe0 - 1) PORT_SENSITIVITY(35) PORT_KEYDELTA(8)
-
-	PORT_START_TAG("TOUCH2_X")
-	PORT_BIT(0x7fff, 0x20, IPT_LIGHTGUN_X) PORT_PLAYER(2) PORT_MINMAX(0x000, 0x140 - 1) PORT_SENSITIVITY(35) PORT_KEYDELTA(8)
-	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2)
-	PORT_START_TAG("TOUCH2_Y")
-	PORT_BIT(0xffff, 0x18, IPT_LIGHTGUN_Y) PORT_PLAYER(2) PORT_MINMAX(0x000, 0xe0 - 1) PORT_SENSITIVITY(35) PORT_KEYDELTA(8)
-INPUT_PORTS_END
-
 /* 8x8x4 tiles */
 static const gfx_layout layout_8x8x4 =
 {
@@ -2058,14 +1892,6 @@ static const gfx_decode hotdogst_gfxdecodeinfo[] =
 	{ REGION_GFX2, 0, &layout_8x8x4, 0x4000, 0x40 }, /* [0] Layer 0 */
 	{ REGION_GFX3, 0, &layout_8x8x4, 0x4000, 0x40 }, /* [1] Layer 1 */
 	{ REGION_GFX4, 0, &layout_8x8x4, 0x4000, 0x40 }, /* [2] Layer 2 */
-	{ -1 }
-};
-
-static const gfx_decode ppsatan_gfxdecodeinfo[] =
-{
-	{ REGION_GFX2, 0, &layout_8x8x4, 0x4000, 0x40 },
-	{ REGION_GFX3, 0, &layout_8x8x4, 0x8800, 0x40 },
-	{ REGION_GFX4, 0, &layout_8x8x4, 0xd000, 0x40 },
 	{ -1 }
 };
 
@@ -2438,36 +2264,6 @@ static MACHINE_DRIVER_START(korokoro)
 	MDRV_SOUND_CONFIG(ymz280b_intf)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
-MACHINE_DRIVER_END
-
-static struct OKIM6295interface ppsatan_oki_interface =
-{
-	REGION_SOUND1
-};
-
-static MACHINE_DRIVER_START(ppsatan)
-	MDRV_CPU_ADD(M68000, 16000000)
-	MDRV_CPU_PROGRAM_MAP(ppsatan_map, 0)
-	MDRV_CPU_VBLANK_INT(cave_interrupt, 1)
-	MDRV_CPU_PERIODIC_INT(ppsatan_touch_interrupt, TIME_IN_HZ(60))
-	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_MACHINE_RESET(cave)
-	MDRV_WATCHDOG_TIME_INIT(TIME_IN_SEC(1))
-	MDRV_NVRAM_HANDLER(cave)
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(640, 448)
-	MDRV_VISIBLE_AREA(0, 639, 0, 447)
-	MDRV_GFXDECODE(ppsatan_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(0xd800)
-	MDRV_COLORTABLE_LENGTH(0xd800)
-	MDRV_PALETTE_INIT(ppsatan)
-	MDRV_VIDEO_START(ppsatan)
-	MDRV_VIDEO_UPDATE(ppsatan)
-	MDRV_SPEAKER_STANDARD_MONO("mono")
-	MDRV_SOUND_ADD(OKIM6295, 1056000 / 132)
-	MDRV_SOUND_CONFIG(ppsatan_oki_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 2.0)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(crusherm)
@@ -4204,44 +4000,6 @@ ROM_START(theroes)
 	ROM_LOAD("t-hero-snd3.u0455", 0x800000, 0x400000, CRC(52b0b2c0) SHA1(6e96698905391c21a4fedd60e2768734b58add4e))
 ROM_END
 
-ROM_START(ppsatan)
-	ROM_REGION(0x40000, REGION_CPU1, ROMREGION_ERASEFF)
-	ROM_LOAD16_BYTE("66a5.u79", 0x00000, 0x20000, CRC(60efeed3) SHA1(72095cef77065a8f1089273050f60a2e99582cf1))
-	ROM_LOAD16_BYTE("43b1.u61", 0x00001, 0x20000, CRC(f14e6287) SHA1(75c0465780a10ec8f533349b008f0d489bf362a5))
-
-	ROM_REGION(0x200000 * 2, REGION_GFX1, 0)
-	ROM_LOAD16_BYTE("ver1.0.u27", 0x00000, 0x80000, CRC(d1b02639) SHA1(19bbcf951a6ace91da72af9232f3d808afa8416c))
-	ROM_LOAD16_BYTE("ver1.0.u17", 0x00001, 0x80000, CRC(c66730ca) SHA1(75c18c80c1d2ced69edd4f013685c4eaf015049c))
-
-	ROM_REGION(0x200000 * 2, REGION_GFX5, 0)
-	ROM_LOAD16_BYTE("ver1.0.u13", 0x00000, 0x80000, CRC(24c31e01) SHA1(c2c96bdd0a2a764ac0e1c8d64334d0ab76c46aa5))
-	ROM_LOAD16_BYTE("ver1.0.u19", 0x00001, 0x80000, CRC(ffbc6284) SHA1(05a735f3193218d32ad253c5abe21e1d00d1a5ca))
-
-	ROM_REGION(0x200000 * 2, REGION_GFX6, 0)
-	ROM_LOAD16_BYTE("ver1.0.u15", 0x00000, 0x80000, CRC(24c31e01) SHA1(c2c96bdd0a2a764ac0e1c8d64334d0ab76c46aa5))
-	ROM_LOAD16_BYTE("ver1.0.u23", 0x00001, 0x80000, CRC(ffbc6284) SHA1(05a735f3193218d32ad253c5abe21e1d00d1a5ca))
-
-	ROM_REGION(0x80000, REGION_GFX2, ROMREGION_DISPOSE)
-	ROM_LOAD("ver1.0.u57", 0x00000, 0x80000, CRC(5faa697a) SHA1(308ea0a4dee7510b3bdd1b3b3c0a86c6508df40b))
-
-	ROM_REGION(0x80000, REGION_GFX3, ROMREGION_DISPOSE)
-	ROM_LOAD("ver1.0.u49", 0x00000, 0x80000, CRC(f21787b0) SHA1(e29ffcf948ef55f8ee11949903e5a363e6c4fa44))
-
-	ROM_REGION(0x80000, REGION_GFX4, ROMREGION_DISPOSE)
-	ROM_LOAD("ver1.0.u53", 0x00000, 0x80000, CRC(f21787b0) SHA1(e29ffcf948ef55f8ee11949903e5a363e6c4fa44))
-
-	ROM_REGION(0x80000, REGION_SOUND1, 0)
-	ROM_LOAD("7a1f.u83", 0x000000, 0x80000, CRC(2ae77933) SHA1(a5eb0915813efd538b0812a6bbd5239b4b203f4a))
-
-	ROM_REGION(0x117, REGION_USER1, 0)
-	ROM_LOAD("u90.u90", 0x000, 0x117, CRC(dae5e82a) SHA1(718ad537a917a0fdc3ef3c2307f04499a0029451))
-	ROM_LOAD("u91.u91", 0x000, 0x117, CRC(28382623) SHA1(9fd4b4964f71807ae35a92bd5e81d6d1a5fdf469))
-	ROM_LOAD("u92.u92", 0x000, 0x117, CRC(40b16ace) SHA1(1cdf39743713109e9510aeb6323df2bedfddbeb1))
-	ROM_LOAD("u94.u94", 0x000, 0x117, CRC(eefe343a) SHA1(c7627d20711c3bf00f5d498d67ff43c8a0962a23))
-	ROM_LOAD("u95.u95", 0x000, 0x117, CRC(b1a78112) SHA1(65a4da294c74ce4d36ceead8284b79be6cbb6379))
-	ROM_LOAD("u111.u111", 0x000, 0x117, CRC(7f93cbdd) SHA1(7432b21c83249ab53d8f37e0c6fffd28f8de4ef3))
-ROM_END
-
 DRIVER_INIT(cave)
 {
 	cave_default_eeprom = 0;
@@ -4253,26 +4011,6 @@ DRIVER_INIT(cave)
 	time_vblank_irq = 100;
 
 	irq_level = 1;
-}
-
-static DRIVER_INIT(ppsatan)
-{
-	int chip;
-	const int regions[3] = { REGION_GFX1, REGION_GFX5, REGION_GFX6 };
-	init_cave();
-	for (chip = 0; chip < 3; chip++) {
-		int len = memory_region_length(regions[chip]);
-		UINT8* src = memory_region(regions[chip]) + len / 2 - 1;
-		UINT8* dst = memory_region(regions[chip]) + len - 1;
-		while (dst > src) {
-			UINT8 value = *src--;
-			*dst-- = value >> 4;
-			*dst-- = value & 15;
-		}
-	}
-	cave_spritetype = 2;
-	time_vblank_irq = 2000;
-	ppsatan_io_mux = 0;
 }
 
 DRIVER_INIT(agallet)
@@ -4545,7 +4283,6 @@ GAME(1995, sailormn, 0, sailormn, sailormn, sailormn, ROT0, "Gazelle (Banpresto 
 GAME(1995, sailormnne, sailormn, sailormn, sailormn, sailormn, ROT0, "Gazelle (Banpresto license)", "Pretty Soldier Sailor Moon (Version 95/03/22, Europe)", 0) /* region in eeprom */
 GAME(1996, agallet, 0, sailormn, sailormn, agallet, ROT270, "Gazelle (Banpresto license)", "Air Gallet (Europe)", 0) /* board was taiwan, region in eeprom */
 GAME(1996, hotdogst, 0, hotdogst, cave, hotdogst, ROT90, "Marble (Ace International license)", "Hotdog Storm (Korea)", 0)
-GAME(1996, ppsatan, 0, ppsatan, ppsatan, ppsatan, ROT0, "Kato Seisakujo Co., Ltd.", "Poka Poka Satan (Japan)", GAME_IMPERFECT_GRAPHICS)
 GAME(1997, ddonpach, 0, ddonpach, cave, ddonpach, ROT270, "Cave (Atlus license)", "DoDonPachi (World, 1997 2/ 5 Master Ver.)", 0)
 GAME(1997, ddonpachj, ddonpach, ddonpach, cave, ddonpach, ROT270, "Cave (Atlus license)", "DoDonPachi (Japan, 1997 2/ 5 Master Ver.)", 0)
 GAME(1998, feversos, 0, dfeveron, cave, feversos, ROT270, "Cave (Nihon System license)", "Fever SOS (World, 98/09/25 VER)", 0)
