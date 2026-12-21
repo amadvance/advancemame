@@ -682,6 +682,7 @@ adv_error fb_init(int device_id, adv_output output, unsigned overlay_size, adv_c
 {
 	const char* fb;
 	char id_buffer[64];
+	size_t id_len;
 	char* term;
 
 	(void)cursor;
@@ -752,8 +753,14 @@ adv_error fb_init(int device_id, adv_output output, unsigned overlay_size, adv_c
 		goto err_close;
 	}
 
-	if (strcmp(id_buffer, "DRM emulated") == 0) {
-		error_set("The FrameBuffer driver is emulated and doesn't allow the creation of new video modes. Please comment the option dtoverlay=vc4-fkms-v3d on /boot/config to enable a real framebuffer.\n");
+	/*
+	 * Reject the fbdev emulation of the DRM/KMS drivers, it cannot set custom modes
+	 * and with "auto" a failure here lets the next video driver be selected.
+	 * Old kernels name it "DRM emulated", recent ones "<driver>drmfb", like "vc4drmfb".
+	 */
+	id_len = strlen(id_buffer);
+	if (strcmp(id_buffer, "DRM emulated") == 0 || (id_len >= 5 && strcmp(id_buffer + id_len - 5, "drmfb") == 0)) {
+		error_set("The FrameBuffer is emulated by the DRM/KMS driver and doesn't allow the creation of new video modes. On Raspberry Pi comment the option dtoverlay=vc4-kms-v3d or dtoverlay=vc4-fkms-v3d in /boot/firmware/config.txt to enable a real framebuffer.\n");
 		goto err_close;
 	}
 
