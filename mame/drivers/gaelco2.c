@@ -1722,7 +1722,7 @@ ROM_START(sltpcycl)
 	ROM_LOAD("2-st62t15c6", 0x0000, 0x0800, NO_DUMP)
 
 	ROM_REGION(0x0104, REGION_USER3, 0)
-	ROM_LOAD("6.pal16l8.u12", 0x0000, 0x0104, NO_DUMP)
+	ROM_LOAD("mu.6_pal16l8.u12", 0x0000, 0x0104, CRC(00aedab5) SHA1(497555962e1d85ffb4fd37cff778772abd1bbe32))
 ROM_END
 
 ROM_START(sltpstep)
@@ -1741,7 +1741,7 @@ ROM_START(sltpstep)
 	ROM_LOAD("cpu_6022-1-st62t15b6.ic4", 0x0000, 0x0800, NO_DUMP)
 
 	ROM_REGION(0x0104, REGION_USER3, 0)
-	ROM_LOAD("6.pal16l8.u12", 0x0000, 0x0104, NO_DUMP)
+	ROM_LOAD("mu.6_pal16l8.u12", 0x0000, 0x0104, CRC(00aedab5) SHA1(497555962e1d85ffb4fd37cff778772abd1bbe32))
 ROM_END
 
 ROM_START(sltpstepa)
@@ -1760,7 +1760,7 @@ ROM_START(sltpstepa)
 	ROM_LOAD("cpu_6022-1-st62t15b6.ic4", 0x0000, 0x0800, NO_DUMP)
 
 	ROM_REGION(0x0104, REGION_USER3, 0)
-	ROM_LOAD("6.pal16l8.u12", 0x0000, 0x0104, NO_DUMP)
+	ROM_LOAD("mu.6_pal16l8.u12", 0x0000, 0x0104, CRC(00aedab5) SHA1(497555962e1d85ffb4fd37cff778772abd1bbe32))
 ROM_END
 
 GAME(1994, aligator, 0, alighunt_dallas, alighunt, alighunt, ROT0, "Gaelco", "Alligator Hunt (World, protected, checksum 2B34128B)", 0)
