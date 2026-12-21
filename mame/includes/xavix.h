@@ -12,18 +12,7 @@
 /* NTSC clock for regular XaviX */
 #define XAVIX_MAIN_CLOCK 21477272
 
-/* variants of the input and output ports of the games */
-#define XAVIX_IO_PLAIN 0
-#define XAVIX_IO_I2C 1 /* serial EEPROM on the bits 3 and 4 of the port 1 */
-#define XAVIX_IO_I2C_DUELMAST 2 /* serial EEPROM and boot hacks of Duel Masters */
-
-/* variants of the analog ports */
-#define XAVIX_ANPORT_NONE 0
-#define XAVIX_ANPORT_MOUSE 1 /* the mouse ports are returned by the analog ports */
-
-extern int xavix_io_type;
 extern int xavix_i2c_size;
-extern int xavix_anport_type;
 
 /* state shared with the video and the sound */
 extern UINT8* xavix_mainram;
@@ -51,13 +40,8 @@ extern struct xavix_config xavix_cpu_config;
 MACHINE_START(xavix);
 MACHINE_RESET(xavix);
 INTERRUPT_GEN(xavix_interrupt);
-NVRAM_HANDLER(xavix_nv);
 NVRAM_HANDLER(xavix_i2c);
-DRIVER_INIT(xavix);
-DRIVER_INIT(xavix_sdb);
 DRIVER_INIT(xavix_i2c_24c04);
-DRIVER_INIT(xavix_i2c_24c08);
-DRIVER_INIT(xavix_duelmast);
 
 UINT8 xavix_read_full_data_sp_bypass(UINT32 adr);
 UINT8 xavix_sound_regram_read(offs_t offset);

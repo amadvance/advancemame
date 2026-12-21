@@ -8,9 +8,7 @@
 #include "includes/xavix.h"
 #include "machine/i2cmem.h"
 
-int xavix_io_type = XAVIX_IO_PLAIN;
 int xavix_i2c_size = 0x200;
-int xavix_anport_type = XAVIX_ANPORT_NONE;
 
 UINT8* xavix_mainram;
 UINT8* xavix_fragment_sprite;
@@ -32,7 +30,6 @@ UINT8 xavix_arena_control;
 #define PORT_IN0 0
 #define PORT_IN1 1
 #define PORT_AN0 2
-#define PORT_MOUSE0X 10
 #define PORT_REGION 14
 
 static UINT8* rgn;
@@ -403,32 +400,17 @@ static UINT8 read_io1(UINT8 direction)
 {
 	UINT8 ret = readinputport(PORT_IN1);
 
-	if (xavix_io_type == XAVIX_IO_I2C_DUELMAST) {
-		/* values returned at the specific addresses of the startup code */
-		switch (activecpu_get_pc()) {
-		case 0x3c01 : return 0x00;
-		case 0x3c06 : return 0x02;
-		case 0x3c14 : return 0x04;
-		case 0x3c19 : return 0x00;
-		case 0x3c25 : return 0x04;
-		case 0x3c2a : return 0x00;
-		}
-	}
-
-	if (xavix_io_type != XAVIX_IO_PLAIN) {
-		ret &= ~0x08;
-		ret |= i2cmem_read_sda() << 3;
-	}
+	/* the serial EEPROM is on the bits 3 and 4 of the port 1 */
+	ret &= ~0x08;
+	ret |= i2cmem_read_sda() << 3;
 
 	return ret;
 }
 
 static void write_io1(UINT8 data, UINT8 direction)
 {
-	if (xavix_io_type != XAVIX_IO_PLAIN) {
-		i2cmem_write_sda((direction & 0x08) ? ((data >> 3) & 1) : 1);
-		i2cmem_write_scl((direction & 0x10) ? ((data >> 4) & 1) : 0);
-	}
+	i2cmem_write_sda((direction & 0x08) ? ((data >> 3) & 1) : 1);
+	i2cmem_write_scl((direction & 0x10) ? ((data >> 4) & 1) : 0);
 }
 
 READ8_HANDLER(xavix_io0_data_r)
@@ -482,8 +464,6 @@ WRITE8_HANDLER(xavix_io1_direction_w)
 
 static UINT8 anport_read(int index)
 {
-	if (xavix_anport_type == XAVIX_ANPORT_MOUSE)
-		return (readinputport(PORT_MOUSE0X + index) ^ 0x7f) + 1;
 	return 0xff;
 }
 
@@ -995,21 +975,6 @@ MACHINE_RESET(xavix)
 	xavix_video_reset();
 }
 
-/**
- * The last 0x1000 bytes of the RAM are backed up
- */
-NVRAM_HANDLER(xavix_nv)
-{
-	if (read_or_write) {
-		mame_fwrite(file, xavix_mainram + 0x3000, 0x1000);
-	} else {
-		if (file)
-			mame_fread(file, xavix_mainram + 0x3000, 0x1000);
-		else
-			memset(xavix_mainram + 0x3000, 0xff, 0x1000);
-	}
-}
-
 NVRAM_HANDLER(xavix_i2c)
 {
 	if (read_or_write) {
@@ -1022,38 +987,16 @@ NVRAM_HANDLER(xavix_i2c)
 	}
 }
 
-static void init_common(int io_type, int i2c_size, int anport_type)
+static void init_common(int i2c_size)
 {
-	xavix_io_type = io_type;
 	xavix_i2c_size = i2c_size;
-	xavix_anport_type = anport_type;
 
 	/* the default tempo of the sound hardware, used to initialize its tempo registers */
 	xavix_sound_set_default_tempo(0x80);
 }
 
-DRIVER_INIT(xavix)
-{
-	init_common(XAVIX_IO_PLAIN, 0x200, XAVIX_ANPORT_NONE);
-}
-
-DRIVER_INIT(xavix_sdb)
-{
-	init_common(XAVIX_IO_PLAIN, 0x200, XAVIX_ANPORT_MOUSE);
-}
-
 DRIVER_INIT(xavix_i2c_24c04)
 {
-	init_common(XAVIX_IO_I2C, 0x200, XAVIX_ANPORT_NONE);
-}
-
-DRIVER_INIT(xavix_i2c_24c08)
-{
-	init_common(XAVIX_IO_I2C, 0x400, XAVIX_ANPORT_NONE);
-}
-
-DRIVER_INIT(xavix_duelmast)
-{
-	init_common(XAVIX_IO_I2C_DUELMAST, 0x200, XAVIX_ANPORT_NONE);
+	init_common(0x200);
 }
 
