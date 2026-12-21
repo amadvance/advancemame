@@ -1439,7 +1439,6 @@ const game_driver * const drivers[] =
 	DRIVER( sfootbal )	/* (c) 1986 */
 	DRIVER( spiker )	/* (c) 1986 */
 	DRIVER( spikera )	/* (c) 1986 */
-	DRIVER( stompin )	/* (c) 1986 */
 	DRIVER( rescraid )	/* (c) 1987 */
 	DRIVER( rescraida )	/* (c) 1987 */
 	DRIVER( grudge )
@@ -2460,7 +2459,6 @@ const game_driver * const drivers[] =
 	DRIVER( guwange )	/* (c) 1999 Atlus/Cave */
 	DRIVER( guwanges )	/* (c) 2000 Atlus/Cave */
 	DRIVER( gaia )		/* (c) 1999 Noise Factory */
-	DRIVER( ppsatan )
 	DRIVER( crusherm )
 	DRIVER( theroes )
 	DRIVER( korokoro )	/* (c) 1999 Takumi */
@@ -4259,7 +4257,6 @@ const game_driver * const drivers[] =
 
 	DRIVER( techbowl )
 	DRIVER( wasafari )
-	DRIVER( critcrsh )	/* (c) 1995 Sega */
 
 	DRIVER( sfish2 )	/* (c) 1995 */
 	DRIVER( sfish2j )	/* (c) 1995 */
@@ -5473,7 +5470,6 @@ const game_driver * const drivers[] =
 	DRIVER( vendetta2pu )	/* GX081 (c) 1991 (Asia) */
 	DRIVER( vendetta2pd )	/* GX081 (c) 1991 (Asia) */
 	DRIVER( vendetta2pp )	/* GX081 (c) 1991 (Japan) */
-	DRIVER( mogura )	/* GX141 (c) 1991 */
 	DRIVER( wecleman )	/* GX602 (c) 1986 */
 	DRIVER( weclemana )	/* GX602 (c) 1986 */
 	DRIVER( hotchase )	/* GX763 (c) 1988 */
@@ -7282,8 +7278,6 @@ const game_driver * const drivers[] =
 	DRIVER( armchmp2o )	/* (c) 1992 Jaleco */
 	DRIVER( wildplt )	/* (c) 1992 Jaleco */
 	DRIVER( f1gpstr2 )	/* (c) 1993 Jaleco */
-	DRIVER( scudhamm )	/* (c) 1994 Jaleco */
-	DRIVER( scudhamma )	/* (c) 1994 Jaleco */
 	DRIVER( tetrisp2 )	/* (c) 1997 Jaleco */
 	DRIVER( tetrisp2j )	/* (c) 1997 Jaleco */
 	DRIVER( stepstag )	/* (c) 1999 Jaleco */
@@ -8112,12 +8106,8 @@ const game_driver * const drivers[] =
 	DRIVER( yarunara )	/* "55" Mahjong Yarunara 1991 Dynax */
 	DRIVER( mjangels )	/* "61" Mahjong Angels 1991 Dynax */
 	DRIVER( quiztvqq )	/* "64" Quiz TV Gassyuukoku Q&Q 1992 Dynax */
-	DRIVER( mmpanic )	/* "70" 1992 Nakanihon/Taito */
 	DRIVER( quizchq )	/* "73" (c) 1993 Nakanihon */
 	DRIVER( quizchql )	/* "73" (c) 1993 Laxan */
-	DRIVER( funkyfig )	/* "74" (c) 1993 Nakanihon + East Technology */
-	DRIVER( animaljr )	/* "75" 1993 Nakanihon/Taito */
-	DRIVER( animaljrs )	/* "75" 1993 Nakanihon/Taito */
 	DRIVER( mjmyster )	/* "?7" 1994 Dynax */
 	DRIVER( quiz365 )	/* "78" (c) 1994 Nakanihon */
 	DRIVER( quiz365t )	/* "78" (c) 1994 Nakanihon (Taiwan) */
@@ -8431,7 +8421,6 @@ const game_driver * const drivers[] =
 
 	/* Andamiro */
 	DRIVER( livequiz )
-	DRIVER( hammer )
 
 	/* Sang Ho Soft */
 	DRIVER( pzlestar )
@@ -8488,7 +8477,6 @@ const game_driver * const drivers[] =
 	DRIVER( crysking )	/* 2001 Brezzasoft. Crystal of the kings */
 	DRIVER( evosocc )	/* 2001 Evoga. Evolution Soccer */
 	DRIVER( donghaer )	/* 2001 Danbi */
-	DRIVER( urachamu )
 	DRIVER( topbladv )
 	DRIVER( maldaiza )	/* 2002 GamToU */
 
@@ -8559,7 +8547,6 @@ const game_driver * const drivers[] =
 	DRIVER( thayers )
 	DRIVER( thayersa )
 	DRIVER( aztarac )	/* (c) 1983 Centuri (vector game) */
-	DRIVER( mole )		/* (c) 1982 Yachiyo Electronics, Ltd. */
 	DRIVER( thehand )	/* (c) 1981 T.I.C. */
 	DRIVER( gotya )		/* (c) 1981 Game-A-Tron */
 	DRIVER( mrjong )	/* (c) 1983 Kiwako */
@@ -8638,7 +8625,6 @@ const game_driver * const drivers[] =
 	DRIVER( paraca )
 	DRIVER( musclem )
 	DRIVER( megaphx )
-	DRIVER( hamboy )
 	DRIVER( dynabomb )
 	DRIVER( legendoh )
 	DRIVER( sb2003 )
