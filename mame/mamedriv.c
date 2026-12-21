@@ -1175,7 +1175,6 @@ const game_driver * const drivers[] =
 	DRIVER( dancexpt )
 	DRIVER( vtvsocr )
 	DRIVER( danzkara )
-	DRIVER( digezlg )
 	DRIVER( racechl8 )
 	DRIVER( pv95in1 )
 	DRIVER( rumblstn )
