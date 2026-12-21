@@ -4990,23 +4990,6 @@ ROM_START(starfght)
 	ROM_LOAD("mmi6331.7f", 0x0000, 0x0020, CRC(24652bc4) SHA1(d89575f3749c75dc963317fe451ffeffd9856e4d)) /* Compatible with 82s123 prom */
 ROM_END
 
-ROM_START(tst_galx)
-	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
-	ROM_LOAD("test.u", 0x0000, 0x0800, CRC(0614cd7f) SHA1(12440678be8a27a6c3032b6e43c45e27905ffa83)) /*  The Test ROM */
-	ROM_LOAD("galmidw.v", 0x0800, 0x0800, CRC(9c999a40) SHA1(02fdcd95d8511e64c0d2b007b874112d53e41045))
-	ROM_LOAD("galmidw.w", 0x1000, 0x0800, CRC(b5894925) SHA1(0046b9ed697a34d088de1aead8bd7cbe526a2396))
-	ROM_LOAD("galmidw.y", 0x1800, 0x0800, CRC(6b3ca10b) SHA1(18d8714e5ef52f63ba8888ecc5a25b17b3bf17d1))
-
-	ROM_LOAD("7l", 0x2000, 0x0800, CRC(1b933207) SHA1(8b44b0f74420871454e27894d0f004859f9e59a9))
-
-	ROM_REGION(0x1000, REGION_GFX1, ROMREGION_DISPOSE)
-	ROM_LOAD("1h.bin", 0x0000, 0x0800, CRC(39fb43a4) SHA1(4755609bd974976f04855d51e08ec0d62ab4bc07))
-	ROM_LOAD("1k.bin", 0x0800, 0x0800, CRC(7e3f56a2) SHA1(a9795d8b7388f404f3b0e2c6ce15d713a4c5bafa))
-
-	ROM_REGION(0x0020, REGION_PROMS, 0)
-	ROM_LOAD("6l.bpr", 0x0000, 0x0020, CRC(c3ac9467) SHA1(f382ad5a34d282056c78a5ec00c30ec43772bae2))
-ROM_END
-
 ROM_START(pandajump)
 	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
 	ROM_LOAD("pj.u", 0x0000, 0x0800, CRC(b2658d7d) SHA1(d9e87bd4483f925861cfc4f571201d0d088e8565))
@@ -6756,7 +6739,6 @@ GAME(1979, galturbo, galaxian, galaxian, superg, 0, ROT90, "hack", "Galaxian Tur
 GAME(1979, swarm, galaxian, galaxian, swarm, 0, ROT90, "bootleg? (Subelectro)", "Swarm (bootleg?)", GAME_SUPPORTS_SAVE)
 GAME(1979, zerotime, galaxian, galaxian, zerotime, 0, ROT90, "bootleg? (Petaco S.A.)", "Zero Time (Petaco S.A.)", GAME_SUPPORTS_SAVE)
 GAME(1979, starfght, galaxian, galaxian, swarm, 0, ROT90, "bootleg (Jeutel)", "Star Fighter", GAME_SUPPORTS_SAVE)
-GAME(19 ? ? , tst_galx, galaxian, galaxian, galaxian, 0, ROT90, "<unknown>", "Galaxian Test ROM", GAME_SUPPORTS_SAVE)
 GAME(1981, gmgalax, 0, gmgalax, gmgalax, gmgalax, ROT90, "bootleg", "Ghostmuncher Galaxian (bootleg)", GAME_SUPPORTS_SAVE)
 GAME(19 ? ? , pisces, 0, pisces, pisces, pisces, ROT90, "Subelectro", "Pisces", GAME_SUPPORTS_SAVE)
 GAME(19 ? ? , piscesb, pisces, pisces, piscesb, pisces, ROT90, "bootleg", "Pisces (bootleg)", GAME_SUPPORTS_SAVE)

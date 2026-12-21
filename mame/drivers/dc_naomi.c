@@ -5652,24 +5652,6 @@ ROM_START(shootpl)
 	/* 840-0128    2002     317-0367-COM   Naomi */
 ROM_END
 
-ROM_START(hopper)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0xb000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24083.ic11", 0x000000, 0x400000, CRC(2733e65a) SHA1(4a5d109d0531bebd8e8f585789adce98cac2ab93))
-
-	/* Xilinx Spartan XC2S50 configuration EEPROM dump */
-	ROM_REGION(0x40000, REGION_USER7, ROMREGION_ERASEFF) /* fpga */
-	ROM_LOAD("315-6358a.ic2", 0x000000, 0x020008, CRC(ef442e67) SHA1(70ac91e2ca1ff2dfba48d566e4de68bd8b82f282))
-
-	/* actual ROM board doesnt have X76F100 EEPROM, it seems simulated by Actel FPGA */
-	ROM_REGION(0x200, REGION_USER8, 0) /* some_eeprom */
-	ROM_LOAD("25lc040.ic13s", 0x000000, 0x200, CRC(908d4a14) SHA1(d43868fdb4a315a19fefcf822f324f2c5594b01b))
-
-	/* 840-0130    2002     317-0339-COM   Naomi */
-ROM_END
-
 ROM_START(mushi2k3)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
@@ -7543,48 +7525,6 @@ ROM_START(mok)
 	ROM_LOAD("317-0333-com.pic", 0x00, 0x4000, CRC(15fb7792) SHA1(03932ba9b1738d5ab75b2a465cc3254e75f59f63))
 ROM_END
 
-ROM_START(ngdup23a)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0023a", 0, SHA1(3a306c90ff2ecb9858578a96429097295cc3e284))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* uses the vf4 pic */
-	/* PIC16C622A (317-0314-COM) */
-	/* (sticker 253-5508-0314) */
-	ROM_LOAD("317-0314-com.pic", 0x00, 0x4000, CRC(fa0b6c70) SHA1(c29936cb18e1dd592563b1104281f031e3b12fc2))
-ROM_END
-
-ROM_START(ngdup23c)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0023c", 0, SHA1(a2885169cb5bedbf2352e9f34947e40a8ec93552))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* uses the vf4 evolution pic */
-	/* PIC16C622A (317-0338-JPN) */
-	/* (sticker 253-5508-0338J) */
-	ROM_LOAD("317-0338-jpn.pic", 0x00, 0x4000, CRC(b177ba7d) SHA1(f751ec43a8e944a01eeda58c01b7bc73e5df749d))
-ROM_END
-
-ROM_START(ngdup23e)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0023e", 0, SHA1(ec5d6dea6ca7b0e461f4d4571ece40cb755b9249))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF) /* uses the vf4 final tuned pic */
-	/* PIC16C622A (317-0387-COM) */
-	/* (sticker 253-5508-0387) */
-	ROM_LOAD("317-0387-com.pic", 0x00, 0x4000, CRC(8728aeaa) SHA1(07983ab41d143f845c3150dfc9b7301968708e18))
-ROM_END
-
 ROM_START(dragntra)
 	NAOMIGD_BIOS
 	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
@@ -7689,20 +7629,6 @@ ROM_START(dragntr3)
 	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
 	/* PIC16C621A (317-0390-COM) */
 	ROM_LOAD("317-0390-com.pic", 0x00, 0x4000, CRC(92183b60) SHA1(1345a35ee4a3a02acc060f69d4faec5b72b7894b))
-ROM_END
-
-ROM_START(ndcfboxa)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0042a", 0, SHA1(a6f9d402c9f57fc8a5378090e6ff7d2d58810454))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* PIC16C621A (317-0567-EXP) */
-	/* (sticker 253-5508-0567) */
-	ROM_LOAD("317-0567-exp.pic", 0x00, 0x4000, CRC(cd1d2b2d) SHA1(78203ee0339f76eb76da08d7de43e7e44e4b7d32))
 ROM_END
 
 ROM_START(gundmgd)
@@ -8700,7 +8626,6 @@ NAOMI_CART(shorseps, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorsepl, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorsep, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shootpl, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
-NAOMI_CART(hopper, NAOMI_BOARD_ROM, 0x1e5bb0cd, 0x0, io_default)
 NAOMI_CART(mushi2k3, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shootplm, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
 NAOMI_CART(shootplmp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_hopper)
@@ -8799,16 +8724,12 @@ NAOMI_CART(lupinsho, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
 NAOMI_CART(vathlete, NAOMI_BOARD_GDROM, 0x0, 0x0, io_4p_reverse)
 NAOMI_CART(luptype, NAOMI_BOARD_GDROM, 0x0, 0x0, io_kb)
 NAOMI_CART(mok, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
-NAOMI_CART(ngdup23a, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(ngdup23c, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(ngdup23e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(dragntra, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(dragntr, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(puyofevj, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(puyofev, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(dragntr2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(dragntr3, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(ndcfboxa, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(gundmgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(sfz3ugd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(cvsgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -8981,7 +8902,6 @@ GAMEB(2003, shorseps, shorsep, naomi, naomi, naomi, shorseps, ROT0, "Sega", "Sta
 GAMEB(2003, shorsepl, shorsep, naomi, naomi, naomi, shorsepl, ROT0, "Sega", "Star Horse Progress (live, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorsep, naomi, naomi, naomi, naomi, shorsep, ROT270, "Sega", "Star Horse Progress (satellite, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shootpl, naomi, naomi, naomi, naomi_hopper, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, hopper, naomi, naomi, naomi, naomi, hopper, ROT0, "Sega", "SWP Hopper Board", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, shootplm, naomi, naomi, naomi, naomi_hopper, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Build: 23 Jan 2004 */
 GAMEB(2004, shootplmp, shootplm, naomi, naomi, naomi_hopper, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Build: 15 Dec 2003 */
@@ -9080,16 +9000,12 @@ GAMEB(2001, lupinsho, naomigd, naomigd, naomi_gun, hotd2, lupinsho, ROT0, "Sega 
 GAMEB(2001, vathlete, naomigd, naomigd, naomi, naomi_4p, vathlete, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (GDS-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, luptype, naomigd, naomigd, naomi, naomi_kb, luptype, ROT0, "Sega", "Lupin The Third - The Typing (Rev A) (GDS-0021A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, mok, naomigd, naomigd, naomi_gun, hotd2, mok, ROT0, "Sega", "The Maze of the Kings (GDS-0022)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2001, ngdup23a, naomigd, naomigd, naomi, naomi, ngdup23a, ROT0, "Sega", "Naomi DIMM Firmware Updater (2.13) (GDS-0023A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2001, ngdup23c, naomigd, naomigd, naomi, naomi, ngdup23c, ROT0, "Sega", "Naomi DIMM Firmware Updater (2.17) (GDS-0023C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2001, ngdup23e, naomigd, naomigd, naomi, naomi, ngdup23e, ROT0, "Sega", "Naomi DIMM Firmware Updater (3.17) (GDS-0023E)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, dragntra, dragntr, naomigd, naomi, naomi, dragntra, ROT0, "Sega", "Dragon Treasure (Rev A) (GDS-0030A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, dragntr, naomigd, naomigd, naomi, naomi, dragntr, ROT0, "Sega", "Dragon Treasure (Rev B) (GDS-0030B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, puyofevj, puyofev, naomigd, naomi, naomi, puyofevj, ROT0, "Sega", "Puyo Puyo Fever (Japan) (GDS-0031)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, puyofev, naomigd, naomigd, naomi, naomi, puyofev, ROT0, "Sega", "Puyo Pop Fever (World) (GDS-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, dragntr2, naomigd, naomigd, naomi, naomi, dragntr2, ROT0, "Sega", "Dragon Treasure 2 (Rev A) (GDS-0037A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2005, dragntr3, naomigd, naomigd, naomi, naomi, dragntr3, ROT0, "Sega", "Dragon Treasure 3 (Rev A) (GDS-0041A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, ndcfboxa, naomigd, naomigd, naomi, naomi, ndcfboxa, ROT0, "Sega", "Naomi DIMM Firmware Update for CF-BOX (4.01) (GDS-0042A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, gundmgd, naomigd, naomigd, naomi, naomi, gundmgd, ROT0, "Capcom / Banpresto", "Mobile Suit Gundam: Federation Vs. Zeon (GDL-0001)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, sfz3ugd, naomigd, naomigd, naomi, naomi, sfz3ugd, ROT0, "Capcom", "Street Fighter Zero 3 Upper (Japan) (GDL-0002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, cvsgd, naomigd, naomigd, naomi, naomi, cvsgd, ROT0, "Capcom / SNK", "Capcom Vs. SNK: Millennium Fight 2000 Pro (Japan) (GDL-0004)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

@@ -1431,20 +1431,6 @@ ROM_START(bassang2)
 	DISK_IMAGE_READONLY("865jaa02", 0, BAD_DUMP SHA1(b98d9aa54f13aa73bea580d6494cb6a7f3217be3))
 ROM_END
 
-ROM_START(cr589fw)
-	SYS573_BIOS_A
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("700b04", 0, BAD_DUMP SHA1(2f65f62eb7ae202153a8544989675989ed33316f))
-ROM_END
-
-ROM_START(cr589fwa)
-	SYS573_BIOS_A
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("700a04", 0, BAD_DUMP SHA1(554481f48eeb5daf8b4e7be2d66840d6c8454a52))
-ROM_END
-
 ROM_START(darkhleg)
 	SYS573_BIOS_A
 
@@ -1674,7 +1660,5 @@ GAMEB(1999, fbaitmc, sys573, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami
 GAMEB(1999, fbaitmcu, fbaitmc, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. UA)", GAME_IMPERFECT_SOUND)
 GAMEB(1999, fbaitmcj, fbaitmc, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. JA)", GAME_IMPERFECT_SOUND)
 GAMEB(1999, fbaitmca, fbaitmc, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. AA)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, cr589fw, sys573, sys573, konami573, konami573, konami573, ROT0, "Konami", "CD-ROM Drive Updater 2.0 (700B04)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, cr589fwa, sys573, sys573, konami573, konami573, konami573, ROT0, "Konami", "CD-ROM Drive Updater (700A04)", GAME_IMPERFECT_SOUND)
 GAMEB(2001, kicknkick, sys573, sys573, kicknkick, kicknkick, kicknkick, ROT0, "Konami", "Kick & Kick (GNA36 VER. EAA)", GAME_IMPERFECT_SOUND)
 
