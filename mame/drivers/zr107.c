@@ -870,7 +870,7 @@ ROM_START(jetwave)
 ROM_END
 
 GAME(1995, midnrun, 0, zr107, midnrun, zr107, ROT0, "Konami", "Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS)
-GAME(1996, windheat, 0, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (EAA, Euro v2.11)", GAME_NOT_WORKING)
-GAME(1996, windheatu, windheat, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (UBC, USA v2.22)", GAME_NOT_WORKING)
+GAME(1996, windheat, 0, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (EAA, Euro v2.11)", GAME_IMPERFECT_GRAPHICS)
+GAME(1996, windheatu, windheat, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (UBC, USA v2.22)", GAME_IMPERFECT_GRAPHICS)
 GAME(1996, jetwave, 0, jetwave, jetwave, jetwave, ROT0, "Konami", "Jet Wave (EAB, Euro v1.04)", GAME_IMPERFECT_GRAPHICS)
 
