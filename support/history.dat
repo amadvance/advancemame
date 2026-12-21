@@ -185802,57 +185802,6 @@ Sega Mega Drive (1994)
 $end
 
 
-$info=saturnzi,
-$bio
-
-Saturn (c) 1983 Zilec.
-
-
-- TECHNICAL -
-
-
-Top Board Number : BP-8205
-
-Lower Board Number : BP-8206
-
-
-Main CPU : Z80 (@ 3.5 Mhz), Z80 (@ 1.25 Mhz)
-
-Sound Chips : AY8910 (@ 1.25 Mhz), AY8910 (@ 625 Khz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 224 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 16
-
-
-Players : 2
-
-Control : 8-way joystick
-
-Buttons : 2
-
-
-- TRIVIA -
-
-
-Licensed to Jaleco for manufacture and distribution.
-
-
-- STAFF -
-
-
-Staff : Christopher Stamper, John Lathbury, Timothy Stamper
-
-$end
-
-
 $info=sauro,sauroa,
 $bio
 
@@ -250311,74 +250260,6 @@ Microsoft XBOX (2004, "Midway Arcade Treasures 2")
 Nintendo GameCube (2004, "Midway Arcade Treasures 2")
 
 Sony PlayStation 2 (2004, "Midway Arcade Treasures 2")
-
-$end
-
-
-$info=warcadia,
-$bio
-
-Waga Seishun no Arcadia (c) 1982 Sigma Enterprises.
-
-
-- TECHNICAL -
-
-
-Main CPU : M6809 (@ 1.4 Mhz), (2x) M6802 (@ 1 Mhz)
-
-Sound Chips : (3x) AY8910 (@ 1 Mhz), (2x) DAC (@ 1 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 248 x 256 pixels
-
-Aspect ratio : 3/4
-
-Screen refresh : 50.00 Hz
-
-Palette colors : 8
-
-
-Players : 2
-
-Control : 2-way joystick
-
-Buttons : 1
-
-
-- TRIVIA -
-
-
-The title of this game translates from Japanese as 'Arcadia of My Youth'.
-
-
-This game is known outside Japan as "New York New York".
-
-
-Waga Seishun no Arcadia is based on the animated movie of the same name. The guy standing in the background of this game is Space Pirate Captain Harlock, the protagonist of the movie. Arcadia is the name of his ship. Starting before this movie and into the present day, Harlock is featured in a number of comic books, TV series and movies.
-
-
-- UPDATES -
-
-
-Differences between "Arcadia' and 'NY, NY' :
-
-* In the background of 'NY, NY' is the Statue of Liberty, surrounded by blue buildings.
-
-* In 'Arcadia', the Statue has been replaced by Captain Harlock (who is still the same color as the Statue of Liberty for some reason) and there is a blue nebula instead of blue buildings.
-
-* Also, the words 'New York' have been replaced by 'Arcadia' in the demo.
-
-* Besides the picture of Harlock in the background, nothing else in the 'Arcadia' game really has any relationship with the movie at all.
-
-* 'NY, NY' came first and was then slightly modified to cash in on the 'Arcadia' movie.
-
-* There are also no additional copyright notices, as there would normally be in a game based on a movie (So perhaps it wasn't even officially licensed).
-
-* Another odd thing is that in Arcadia it really doesn't make a lot of sense to have a giant cyan Capt. Harlock floating around in space in the background.
-
-* Whereas in NY, NY it actually makes sense for the Statue of Liberty to be in the background.
 
 $end
 

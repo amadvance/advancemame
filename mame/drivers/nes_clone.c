@@ -197,12 +197,6 @@ static MACHINE_RESET(vtvsocr)
 	prg_bank(0, 4, 0);
 }
 
-static MACHINE_RESET(danzkara)
-{
-	machine_reset_vtvsocr();
-	pal_reset();
-}
-
 static void twindncr_update(void)
 {
 	prg_bank(0, 4, ((regs[0] >> 1) & 0x03) | ((regs[1] & 0x03) << 2));
@@ -425,7 +419,6 @@ static ADDRESS_MAP_START(nvbaseb_map, ADDRESS_SPACE_PROGRAM, 8)
 ADDRESS_MAP_END
 
 enum {
-	MMC3_FLASHBACK, /* CHR RAM */
 	MMC3_TAIKEE, /* CHR ROM with outer bank */
 	MMC3_PPONG /* CHR ROM */
 };
@@ -501,9 +494,7 @@ static void mmc3_update_chr(void)
 		int mask = 0x1f;
 		int outer = 0;
 
-		if (mmc3_type == MMC3_FLASHBACK) {
-			outer = (mmc3_extra[0] & 0x30) << 1;
-		} else if (mmc3_type == MMC3_TAIKEE) {
+		if (mmc3_type == MMC3_TAIKEE) {
 			mask = 0x3f;
 			switch (mmc3_extra[0]) {
 			case 0xe0 : outer = 0x20; break;
@@ -594,14 +585,6 @@ static void mmc3_scanline(int num, int scanline, int vblank, int blanked)
 	}
 }
 
-static int mmc3_vidaccess(int num, int address, int data)
-{
-	if (address < 0x2000 && mmc3_type == MMC3_FLASHBACK)
-		ppu2c03b_videorom_w(num, address, data);
-
-	return data;
-}
-
 static ADDRESS_MAP_START(mmc3_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x6000, 0x7fff) AM_WRITE(mmc3_6000_w)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(mmc3_8000_w)
@@ -622,15 +605,9 @@ static MACHINE_RESET(mmc3)
 	memset(mmc3_extra, 0, sizeof(mmc3_extra));
 
 	ppu2c03b_set_scanline_callback(0, mmc3_scanline);
-	ppu2c03b_set_vidaccess_callback(0, mmc3_vidaccess);
 	ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
 
 	mmc3_update();
-}
-
-static DRIVER_INIT(afbm7800)
-{
-	mmc3_type = MMC3_FLASHBACK;
 }
 
 static DRIVER_INIT(taikee)
@@ -780,14 +757,6 @@ INPUT_PORTS_START(dancexpt)
 	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1)
 	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_PLAYER(1)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_PLAYER(1)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(danzkara)
-	PORT_START_TAG("IO0")
-	NES_PAD(1, IPT_START1)
-
-	PORT_START_TAG("IO1")
-	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 INPUT_PORTS_START(2pathlet)
@@ -969,13 +938,6 @@ static MACHINE_DRIVER_START(vtvsocr)
 	MDRV_MACHINE_RESET(vtvsocr)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(danzkara)
-	MDRV_IMPORT_FROM(nes_clone_pal)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_PROGRAM_MAP(vtvsocr_map, 0)
-	MDRV_MACHINE_RESET(danzkara)
-MACHINE_DRIVER_END
-
 static MACHINE_DRIVER_START(twindncr)
 	MDRV_IMPORT_FROM(nes_clone_pal)
 	MDRV_CPU_MODIFY("main")
@@ -1023,13 +985,6 @@ static MACHINE_DRIVER_START(mmc3)
 	MDRV_CPU_PROGRAM_MAP(mmc3_map, 0)
 	MDRV_MACHINE_RESET(mmc3)
 MACHINE_DRIVER_END
-
-ROM_START(afbm7800)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x100000, REGION_USER1, 0)
-	ROM_LOAD("atariflashbackmini7800.bin", 0x00000, 0x100000, CRC(da4d9483) SHA1(c04465ff5bd5ca7abf088fe771b8e71c157afb89))
-	ROM_REGION(0x8000, REGION_GFX1, ROMREGION_ERASE00)
-ROM_END
 
 ROM_START(dnce2000)
 	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
@@ -1097,12 +1052,6 @@ ROM_START(vtvsocr)
 	ROM_LOAD16_WORD_SWAP("virtualtvsoccer.bin", 0x00000, 0x40000, CRC(2cfe42aa) SHA1(c2cafdbd5cc6491c94efd3f1be4b70c9de737b46))
 ROM_END
 
-ROM_START(danzkara)
-	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_REGION(0x100000, REGION_USER1, 0)
-	ROM_LOAD16_WORD_SWAP("bs-danz-r2.bin", 0x00000, 0x100000, CRC(806be92b) SHA1(07bad2f383dc578fa8fc83b0c1886001bf1d72b9))
-ROM_END
-
 ROM_START(racechl8)
 	ROM_REGION(0x10000, REGION_CPU1, ROMREGION_ERASE00)
 	ROM_REGION(0x100000, REGION_USER1, 0)
@@ -1151,7 +1100,6 @@ ROM_START(nes9in1)
 	ROM_LOAD("chr_64kb.bin", 0x00000, 0x10000, CRC(705af081) SHA1(7dd1d84b3b92a57defb05b59e7564f80c4817e45))
 ROM_END
 
-GAME(2004, afbm7800, 0, mmc3, nes_clone, afbm7800, ROT0, "Atari / Nice Code", "Atari Flashback Mini 7800", 0)
 GAME(200 ? , dnce2000, 0, dnce2000, dnce2000, 0, ROT0, "Shenzhen Soyin Electric Appliance Ind. Co., Ltd.", "Dance 2000 / Hot 2000 (Jin Bao TV Dancing Carpet, SY-2000-04)", 0)
 GAME(200 ? , glkdance, 0, dnce2000, dnce2000, 0, ROT0, "Gold Leopard King", "GLK Dance (36-in-1)", 0)
 GAME(200 ? , flshdnce, 0, dnce2000, dnce2000, 0, ROT0, "<unknown>", "Dance 2000 / Flash Dance", 0)
@@ -1162,7 +1110,6 @@ GAME(200 ? , vtvppong, 0, mmc3, vtvppong, vtvppong, ROT0, "<unknown>", "Virtual 
 GAME(200 ? , pjoypj001, 0, mmc3, nes_clone, taikee, ROT0, "Trump Grand", "PowerJoy (PJ001, NES based plug & play)", GAME_NOT_WORKING)
 GAME(200 ? , dancexpt, 0, dancexpt, dancexpt, 0, ROT0, "Daidaixing", "Dancing Expert", GAME_NOT_WORKING)
 GAME(200 ? , vtvsocr, 0, vtvsocr, nes_clone, 0, ROT0, "<unknown>", "Virtual TV Soccer", GAME_NOT_WORKING)
-GAME(200 ? , danzkara, 0, danzkara, danzkara, 0, ROT0, "Game Star", "DanZ Kara (BS-888)", GAME_NOT_WORKING)
 GAME(2005, racechl8, 0, mmc3, nes_clone, taikee, ROT0, "Play Vision / Taikee", "Racing Challenge - 8 Games In 1", 0)
 GAME(200 ? , pv95in1, 0, mmc3, nes_clone, taikee, ROT0, "Play Vision", "Play Vision 95 Games in 1", GAME_NOT_WORKING)
 GAME(2005, rumblstn, 0, rumblstn, nes_clone, 0, ROT0, "Systema / Pelican / Color Dreams", "Rumble Station 15-in-1", 0)

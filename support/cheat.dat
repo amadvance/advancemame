@@ -18626,12 +18626,6 @@
 :arcadecl:60000000:000000:00000000:00000000:[   Missile Command & Centipede   ]
 :arcadecl:60000000:000000:00000000:00000000:[   like powerups & new enemies   ]
 
-; [ Waga Seishun no Arcadia ]
-:warcadia:00000000:0036:00000003:FFFFFFFF:Fast Fire Mode
-:warcadia:20800000:E192:00000020:FFFFFFFF:Invincibility
-:warcadia:00000000:034D:0000000B:FFFFFFFF:Infinite Lives PL1
-:warcadia:00000000:0356:0000000B:FFFFFFFF:Infinite Lives PL2
-
 ; [ Arch Rivals (rev 2.0 5/03/89) ]
 :archrivla:00000000:61E1C:00000009:FFFFFFFF:Infinite Credits
 :archrivla:00000000:61F2A:00000018:FFFFFFFF:Infinite Shoot Time
@@ -148550,10 +148544,6 @@
 :satansat:00000000:0018:00000005:FFFFFFFF:Infinite Lives
 :satansat:00000000:00A2:000000C0:FFFFFFFF:Invincibility
 
-; [ Saturn ]
-:saturnzi:00000000:80EB:00000009:FFFFFFFF:Infinite Lives PL1
-:saturnzi:00000000:80EC:00000009:FFFFFFFF:Infinite Lives PL2
-
 ; [ Savage Reign / Fu'un Mokushiroku - Kakutou Sousei ]
 :savagere:00000000:1084A8:00000059:FFFFFFFF:Infinite Time
 :savagere:00000001:1084A8:00000000:FFFFFFFF:Finish this Round Now!
@@ -200683,7 +200673,7 @@
 ;arabfgt=arabfgtj=arabfgtu
 ;arabianmj=arabianmu=arabianm
 ;arabian=arabiana
-;warcadia=nyny=nynyg
+;nyny=nynyg
 ;archrivla=archrivl
 ;area51=area51a~(a51mxr3k~a51r3k)
 ;area88=unsquad

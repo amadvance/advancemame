@@ -1042,11 +1042,6 @@ DRIVER_INIT(xavix_sdb)
 	init_common(XAVIX_IO_PLAIN, 0x200, XAVIX_ANPORT_MOUSE);
 }
 
-DRIVER_INIT(xavix_i2c_24c02)
-{
-	init_common(XAVIX_IO_I2C, 0x100, XAVIX_ANPORT_NONE);
-}
-
 DRIVER_INIT(xavix_i2c_24c04)
 {
 	init_common(XAVIX_IO_I2C, 0x200, XAVIX_ANPORT_NONE);
