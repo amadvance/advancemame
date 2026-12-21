@@ -238,9 +238,14 @@ VIDEO_EOF(harddriv);
 VIDEO_UPDATE(harddriv);
 
 extern UINT32* hdds3_sound_program;
+extern UINT32* hdds3_xsound_program;
+extern UINT16* hdds3_xsound_data;
 WRITE16_HANDLER(hd68k_ds3_sirq_clear_w);
 READ16_HANDLER(hdds3_sdsp_special_r);
 WRITE16_HANDLER(hdds3_sdsp_special_w);
 READ16_HANDLER(hdds3_sdsp_control_r);
 WRITE16_HANDLER(hdds3_sdsp_control_w);
+READ16_HANDLER(hdds3_xdsp_speedup_r);
+READ16_HANDLER(hdds3_xdsp_control_r);
+WRITE16_HANDLER(hdds3_xdsp_control_w);
 

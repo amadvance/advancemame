@@ -4,6 +4,21 @@
  * Hard Drivin' machine hardware
  */
 
+/*
+ * Differences from MAME:
+ *
+ * DS IV sound section (Hard Drivin's Airborne): the serial link from the
+ * sound ADSP-2105 to the auxiliary one is a FIFO that keeps the receive
+ * interrupt asserted until it is empty. MAME uses a single word and a timed
+ * interrupt, some words are lost or read twice, and the program of the
+ * auxiliary DSP, that filters the samples, stops in an error loop.
+ *
+ * The auxiliary DSP is suspended when its main loop is idle.
+ *
+ * The interrupt of the DS III/IV sound section is kept separated from the one
+ * of the other boards, as both can be active.
+ */
+
 #include "machine/atarigen.h"
 #include "cpu/tms34010/tms34010.h"
 #include "cpu/tms34010/34010ops.h"
@@ -17,6 +32,11 @@
 
 #define DUART_CLOCK TIME_IN_HZ(36864000)
 #define DS3_TRIGGER 7777
+#define DS3_SOUND_CLOCK 10000000
+
+/* boot storage of the sound DSPs, it follows the program RAM in the CPU region */
+#define DS3_SOUND_BOOT (memory_region(REGION_CPU5) + 0x10000)
+#define DS3_XSOUND_BOOT (memory_region(REGION_CPU6) + 0x10000)
 
 /* debugging tools */
 #define LOG_COMMANDS 0
@@ -110,6 +130,19 @@ static mame_timer* ds3_sound_timer;
 static int ds3_sound_timer_en;
 static UINT8 ds3_sound_irq;
 UINT32* hdds3_sound_program;
+
+static int ds3_xsound_cpu = -1;
+static UINT16 ds3xdsp_regs[32];
+static mame_timer* ds3_xsound_timer;
+static UINT16 ds3xdsp_serial;
+
+/* words sent by the sound DSP and not read yet by the auxiliary one */
+#define DS3_FIFO_SIZE 256
+static UINT16 ds3sdsp_fifo[DS3_FIFO_SIZE];
+static unsigned ds3sdsp_fifo_in, ds3sdsp_fifo_out;
+UINT32* hdds3_xsound_program;
+UINT16* hdds3_xsound_data;
+
 static void update_ds3_sirq(void);
 static void hdds3sdsp_reset_timer(void);
 static void ds3_sound_reset(void);
@@ -152,6 +185,7 @@ MACHINE_START(harddriv)
 MACHINE_RESET(harddriv)
 {
 	ds3_sound_cpu = mame_find_cpu_index("ds3sound");
+	ds3_xsound_cpu = mame_find_cpu_index("ds3xsound");
 	if (ds3_sound_cpu != -1) ds3_sound_reset();
 	/* generic reset */
 	atarigen_eeprom_reset();
@@ -925,7 +959,7 @@ WRITE16_HANDLER(hd68k_ds3_control_w)
 	case 0 :
 		if (ds3_sound_cpu != -1) {
 			cpunum_set_input_line(ds3_sound_cpu, INPUT_LINE_RESET, val ? CLEAR_LINE : ASSERT_LINE);
-			adsp2105_load_boot_data(memory_region(REGION_CPU5) + 0x10000, hdds3_sound_program);
+			adsp2105_load_boot_data(DS3_SOUND_BOOT, hdds3_sound_program);
 			if (val && !ds3_sreset) {
 				ds3_sflag = ds3_scmd = ds3_sfirqs = 0;
 				ds3_s68irqs = 1;
@@ -938,6 +972,16 @@ WRITE16_HANDLER(hd68k_ds3_control_w)
 
 	case 1 :
 		/* XRES - reset sound helper CPU */
+		if (ds3_xsound_cpu != -1) {
+			cpunum_set_input_line(ds3_xsound_cpu, INPUT_LINE_RESET, val ? CLEAR_LINE : ASSERT_LINE);
+			adsp2105_load_boot_data(DS3_XSOUND_BOOT, hdds3_xsound_program);
+			/* disable the serial port until the program enables it again */
+			memset(ds3xdsp_regs, 0, sizeof(ds3xdsp_regs));
+			ds3sdsp_fifo_in = ds3sdsp_fifo_out = 0;
+			cpunum_set_input_line(ds3_xsound_cpu, ADSP2105_SPORT1_RX, CLEAR_LINE);
+			/* a reset does not end the wait of hdds3_xdsp_speedup_r() */
+			cpu_triggerint(ds3_xsound_cpu);
+		}
 		break;
 
 	case 2 :
@@ -1057,14 +1101,14 @@ static void hdds3_sound_tick(int param)
 	UINT32 cycles = (UINT32)ds3sdsp_regs[0x1d] * (ds3sdsp_regs[0x1b] + 1);
 	cpunum_set_input_line(ds3_sound_cpu, ADSP2105_TIMER, ASSERT_LINE);
 	cpunum_set_input_line(ds3_sound_cpu, ADSP2105_TIMER, CLEAR_LINE);
-	timer_adjust(ds3_sound_timer, TIME_IN_HZ(10000000) * (cycles ? cycles : 1), 0, 0);
+	timer_adjust(ds3_sound_timer, TIME_IN_HZ(DS3_SOUND_CLOCK) * (cycles ? cycles : 1), 0, 0);
 }
 
 static void hdds3sdsp_reset_timer(void)
 {
 	UINT32 cycles = (UINT32)ds3sdsp_regs[0x1c] * (ds3sdsp_regs[0x1b] + 1);
 	if (ds3_sound_timer_en)
-		timer_adjust(ds3_sound_timer, TIME_IN_HZ(10000000) * (cycles ? cycles : 1), 0, 0);
+		timer_adjust(ds3_sound_timer, TIME_IN_HZ(DS3_SOUND_CLOCK) * (cycles ? cycles : 1), 0, 0);
 }
 
 static void hdds3_sound_timer_enable(int enable)
@@ -1072,6 +1116,88 @@ static void hdds3_sound_timer_enable(int enable)
 	ds3_sound_timer_en = enable;
 	if (enable) hdds3sdsp_reset_timer();
 	else timer_adjust(ds3_sound_timer, TIME_NEVER, 0, 0);
+}
+
+static void hdds3_xsound_tick(int param)
+{
+	UINT32 cycles = (UINT32)ds3xdsp_regs[0x1d] * (ds3xdsp_regs[0x1b] + 1);
+	cpunum_set_input_line(ds3_xsound_cpu, ADSP2105_TIMER, ASSERT_LINE);
+	cpunum_set_input_line(ds3_xsound_cpu, ADSP2105_TIMER, CLEAR_LINE);
+	timer_adjust(ds3_xsound_timer, TIME_IN_HZ(DS3_SOUND_CLOCK) * (cycles ? cycles : 1), 0, 0);
+}
+
+static void hdds3_xsound_timer_enable(int enable)
+{
+	UINT32 cycles = (UINT32)ds3xdsp_regs[0x1c] * (ds3xdsp_regs[0x1b] + 1);
+	timer_adjust(ds3_xsound_timer, enable ? TIME_IN_HZ(DS3_SOUND_CLOCK) * (cycles ? cycles : 1) : TIME_NEVER, 0, 0);
+}
+
+/**
+ * Check if the serial port 1 is enabled in the system control register
+ */
+static int ds3_serial_enabled(const UINT16* regs)
+{
+	return (regs[0x1f] & 0xc00) == 0xc00;
+}
+
+static void hdds3_sound_serial_tx(int port, INT32 data)
+{
+	/* the words sent while the other side has the port disabled are lost */
+	if (!ds3_serial_enabled(ds3sdsp_regs) || !ds3_serial_enabled(ds3xdsp_regs))
+		return;
+
+	if (ds3sdsp_fifo_in - ds3sdsp_fifo_out == DS3_FIFO_SIZE)
+		return;
+
+	ds3sdsp_fifo[ds3sdsp_fifo_in++ % DS3_FIFO_SIZE] = data;
+	if (ds3sdsp_fifo_in - ds3sdsp_fifo_out == 1)
+		cpunum_set_input_line(ds3_xsound_cpu, ADSP2105_SPORT1_RX, ASSERT_LINE);
+}
+
+static INT32 hdds3_sound_serial_rx(int port)
+{
+	return ds3_serial_enabled(ds3sdsp_regs) ? ds3xdsp_serial : 0xff;
+}
+
+static void hdds3_xsound_serial_tx(int port, INT32 data)
+{
+	if (ds3_serial_enabled(ds3xdsp_regs))
+		ds3xdsp_serial = data;
+}
+
+static INT32 hdds3_xsound_serial_rx(int port)
+{
+	UINT16 data;
+
+	if (ds3sdsp_fifo_in == ds3sdsp_fifo_out)
+		return 0;
+
+	data = ds3sdsp_fifo[ds3sdsp_fifo_out++ % DS3_FIFO_SIZE];
+
+	/*
+	 * The line must drop before the interrupt handler returns. With the
+	 * deferred cpunum_set_input_line() the handler can run once more and read
+	 * a spurious zero, taken as the header of a 65536 words packet.
+	 */
+	if (ds3sdsp_fifo_in == ds3sdsp_fifo_out)
+		activecpu_set_info_int(CPUINFO_INT_INPUT_STATE + ADSP2105_SPORT1_RX, CLEAR_LINE);
+
+	return data;
+}
+
+static void ds3_xsound_reset(void)
+{
+	if (!ds3_xsound_timer) ds3_xsound_timer = timer_alloc(hdds3_xsound_tick);
+	timer_adjust(ds3_xsound_timer, TIME_NEVER, 0, 0);
+	memset(ds3xdsp_regs, 0, sizeof(ds3xdsp_regs));
+	ds3xdsp_serial = 0;
+	ds3sdsp_fifo_in = ds3sdsp_fifo_out = 0;
+	cpunum_set_info_fct(ds3_sound_cpu, CPUINFO_PTR_ADSP2100_TX_HANDLER, (genf*)hdds3_sound_serial_tx);
+	cpunum_set_info_fct(ds3_sound_cpu, CPUINFO_PTR_ADSP2100_RX_HANDLER, (genf*)hdds3_sound_serial_rx);
+	cpunum_set_info_fct(ds3_xsound_cpu, CPUINFO_PTR_ADSP2100_TX_HANDLER, (genf*)hdds3_xsound_serial_tx);
+	cpunum_set_info_fct(ds3_xsound_cpu, CPUINFO_PTR_ADSP2100_RX_HANDLER, (genf*)hdds3_xsound_serial_rx);
+	cpunum_set_info_fct(ds3_xsound_cpu, CPUINFO_PTR_ADSP2100_TIMER_HANDLER, (genf*)hdds3_xsound_timer_enable);
+	adsp2105_load_boot_data(DS3_XSOUND_BOOT, hdds3_xsound_program);
 }
 
 static void ds3_sound_reset(void)
@@ -1085,7 +1211,8 @@ static void ds3_sound_reset(void)
 	ds3_sdata_address = 0;
 	ds3_sound_irq = 0;
 	cpunum_set_info_fct(ds3_sound_cpu, CPUINFO_PTR_ADSP2100_TIMER_HANDLER, (genf*)hdds3_sound_timer_enable);
-	adsp2105_load_boot_data(memory_region(REGION_CPU5) + 0x10000, hdds3_sound_program);
+	adsp2105_load_boot_data(DS3_SOUND_BOOT, hdds3_sound_program);
+	if (ds3_xsound_cpu != -1) ds3_xsound_reset();
 }
 
 WRITE16_HANDLER(hd68k_ds3_sirq_clear_w)
@@ -1253,7 +1380,7 @@ WRITE16_HANDLER(hdds3_sdsp_control_w)
 
 		if (data & 0x200) {
 			UINT32 page = (data >> 6) & 7;
-			adsp2105_load_boot_data(memory_region(REGION_CPU5) + 0x10000 + 0x2000 * page, hdds3_sound_program);
+			adsp2105_load_boot_data(DS3_SOUND_BOOT + 0x2000 * page, hdds3_sound_program);
 			cpunum_set_input_line(ds3_sound_cpu, INPUT_LINE_RESET, PULSE_LINE);
 			data &= ~0x200;
 		}
@@ -1265,6 +1392,30 @@ WRITE16_HANDLER(hdds3_sdsp_control_w)
 		ds3sdsp_regs[offset] = data;
 		break;
 	}
+}
+
+/**
+ * Suspend the auxiliary sound DSP when its main loop has nothing to do:
+ * no sample received (0x39f9) and an empty command queue (0x39f7, 0x39f8)
+ */
+READ16_HANDLER(hdds3_xdsp_speedup_r)
+{
+	int data = hdds3_xsound_data[0x1f9];
+
+	if (data == 0 && hdds3_xsound_data[0x1f7] == hdds3_xsound_data[0x1f8] && activecpu_get_pc() == 0x5d)
+		cpu_spinuntil_int();
+
+	return data;
+}
+
+READ16_HANDLER(hdds3_xdsp_control_r)
+{
+	return ds3xdsp_regs[offset];
+}
+
+WRITE16_HANDLER(hdds3_xdsp_control_w)
+{
+	ds3xdsp_regs[offset] = data;
 }
 
 READ16_HANDLER(hdds3_special_r)

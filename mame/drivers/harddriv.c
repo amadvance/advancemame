@@ -158,6 +158,14 @@
  *     - reworked hardware that is similar but not of the same layout
  */
 
+/*
+ * Differences from MAME:
+ *
+ * Hard Drivin's Airborne: the DSP32C and GSP synchronization addresses of the
+ * original MAME driver are kept, as the ones used now by MAME are of Street
+ * Drivin' and are not mapped in the DSK II board.
+ */
+
 #include "driver.h"
 #include "cpu/tms34010/tms34010.h"
 #include "cpu/tms32010/tms32010.h"
@@ -763,15 +771,15 @@ INPUT_PORTS_START(hdrivair)
 	PORT_BIT(0xff, 0X80, IPT_UNUSED)
 
 	PORT_START_TAG("400000") /* 400000 - steering wheel */
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x10, 0xf0) PORT_SENSITIVITY(25) PORT_KEYDELTA(5) PORT_REVERSE
+	PORT_BIT(0xfff, 0x200, IPT_PADDLE) PORT_MINMAX(0x000, 0x3ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(5) PORT_REVERSE PORT_NAME("Steering Wheel")
 
 	/* dummy ADC ports to end up with the same number as the full version */
 	PORT_START_TAG("12BADCX")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0xfff, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_START_TAG("12BADCY")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0xfff, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_START_TAG("12BADCZ")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0xfff, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
 
 /*
@@ -881,7 +889,7 @@ static MACHINE_DRIVER_START(adsp)
 	MDRV_CPU_DATA_MAP(adsp_data_map, 0)
 MACHINE_DRIVER_END
 
-/* DS III board (used by Steel Talons) */
+/* DS III/IV board (used by Steel Talons, Street Drivin' and Hard Drivin's Airborne) */
 static MACHINE_DRIVER_START(ds3)
 
 	/* basic machine hardware */
@@ -890,35 +898,6 @@ static MACHINE_DRIVER_START(ds3)
 	MDRV_CPU_DATA_MAP(ds3_data_map, 0)
 
 	MDRV_INTERLEAVE(1000)
-MACHINE_DRIVER_END
-
-/* DS IV board (used by Hard Drivin's Airborne) */
-static MACHINE_DRIVER_START(ds4)
-
-	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("adsp", ADSP2101, 12000000)
-	MDRV_CPU_PROGRAM_MAP(ds3_program_map, 0)
-	MDRV_CPU_DATA_MAP(ds3_data_map, 0)
-
-/*
- *  MDRV_CPU_ADD_TAG("sound", ADSP2105, 10000000)
- * audio CPU
- *  MDRV_CPU_PROGRAM_MAP(ds3snd_program_map,0)
- */
-
-/*
- *  MDRV_CPU_ADD_TAG("sounddsp", ADSP2105, 10000000)
- * audio CPU
- *  MDRV_CPU_PROGRAM_MAP(ds3snd_program_map,0)
- */
-
-	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-
-	MDRV_SOUND_ADD(DAC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
-
-	MDRV_SOUND_ADD(DAC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
 /* DSK board (used by Race Drivin') */
@@ -1007,15 +986,57 @@ static MACHINE_DRIVER_START(stunrun)
 	MDRV_VISIBLE_AREA(103, 614, 0, 239)
 MACHINE_DRIVER_END
 
-static ADDRESS_MAP_START(street_sound_program_map, ADDRESS_SPACE_PROGRAM, 32)
+static ADDRESS_MAP_START(ds3_sound_program_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x0000, 0x3fff) AM_RAM AM_BASE(&hdds3_sound_program)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START(street_sound_data_map, ADDRESS_SPACE_DATA, 16)
+static ADDRESS_MAP_START(ds3_sound_data_map, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x3800, 0x39ff) AM_RAM
 	AM_RANGE(0x3fe0, 0x3fff) AM_READWRITE(hdds3_sdsp_control_r, hdds3_sdsp_control_w)
 	AM_RANGE(0x2000, 0x3fff) AM_READWRITE(hdds3_sdsp_special_r, hdds3_sdsp_special_w)
 ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(ds4_xsound_program_map, ADDRESS_SPACE_PROGRAM, 32)
+	AM_RANGE(0x0000, 0x3fff) AM_RAM AM_BASE(&hdds3_xsound_program)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(ds4_xsound_data_map, ADDRESS_SPACE_DATA, 16)
+	AM_RANGE(0x0000, 0x1fff) AM_RAM
+	AM_RANGE(0x39f9, 0x39f9) AM_READ(hdds3_xdsp_speedup_r)
+	AM_RANGE(0x3800, 0x39ff) AM_RAM AM_BASE(&hdds3_xsound_data)
+	AM_RANGE(0x3fe0, 0x3fff) AM_READWRITE(hdds3_xdsp_control_r, hdds3_xdsp_control_w)
+ADDRESS_MAP_END
+
+/* DS III sound section (used by Street Drivin' and Hard Drivin's Airborne) */
+static MACHINE_DRIVER_START(ds3_sound)
+
+	/* basic machine hardware */
+	MDRV_CPU_ADD_TAG("ds3sound", ADSP2105, 10000000)
+	/* audio CPU */
+	MDRV_CPU_PROGRAM_MAP(ds3_sound_program_map, 0)
+	MDRV_CPU_DATA_MAP(ds3_sound_data_map, 0)
+
+	/* sound hardware */
+	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
+
+	MDRV_SOUND_ADD(DAC, 0)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
+
+	MDRV_SOUND_ADD(DAC, 0)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
+MACHINE_DRIVER_END
+
+/* DS IV sound section, with the auxiliary DSP (used by Hard Drivin's Airborne) */
+static MACHINE_DRIVER_START(ds4_sound)
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(ds3_sound)
+
+	MDRV_CPU_ADD_TAG("ds3xsound", ADSP2105, 10000000)
+	/* audio CPU */
+	MDRV_CPU_PROGRAM_MAP(ds4_xsound_program_map, 0)
+	MDRV_CPU_DATA_MAP(ds4_xsound_data_map, 0)
+MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(strtdriv)
 
@@ -1023,14 +1044,7 @@ static MACHINE_DRIVER_START(strtdriv)
 	MDRV_IMPORT_FROM(multisync_nomsp) /* multisync board */
 	MDRV_IMPORT_FROM(ds3) /* DS III board */
 	MDRV_IMPORT_FROM(dsk) /* DSK board */
-	MDRV_CPU_ADD_TAG("ds3sound", ADSP2105, 10000000)
-	MDRV_CPU_PROGRAM_MAP(street_sound_program_map, 0)
-	MDRV_CPU_DATA_MAP(street_sound_data_map, 0)
-	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-	MDRV_SOUND_ADD(DAC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
-	MDRV_SOUND_ADD(DAC, 0)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
+	MDRV_IMPORT_FROM(ds3_sound) /* DS III sound section */
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(steeltal)
@@ -1045,8 +1059,9 @@ static MACHINE_DRIVER_START(hdrivair)
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(multisync2) /* multisync II board */
-	MDRV_IMPORT_FROM(ds4) /* DS IV board */
+	MDRV_IMPORT_FROM(ds3) /* DS IV board, the graphics section is the same as DS III */
 	MDRV_IMPORT_FROM(dsk2) /* DSK II board */
+	MDRV_IMPORT_FROM(ds4_sound) /* DS IV sound section */
 MACHINE_DRIVER_END
 
 /*
@@ -2850,10 +2865,10 @@ ROM_START(hdrivair0)
 	ROM_LOAD16_BYTE("coprochi.bin", 0x1c0000, 0x20000, CRC(5d2ca109) SHA1(e1a94d3fbfd5d542732555bf60268e73d66b3a06))
 	ROM_LOAD16_BYTE("coproclo.bin", 0x1c0001, 0x20000, CRC(5f98b04d) SHA1(9c4fa4092fd85f1d67be44f2ff91a907a87db51a))
 
-	ROM_REGION(0x10000 + 0x10000, REGION_CPU4, 0) /* dummy region for ADSP 2105 */
+	ROM_REGION(0x10000 + 0x10000, REGION_CPU5, 0) /* DS IV sound DSP boot storage */
 	ROM_LOAD("sboot.bin", 0x10000 + 0x00000, 0x10000, CRC(cde4d010) SHA1(853f4b813ff70fe74cd87e92131c46fca045610d))
 
-	ROM_REGION(0x10000 + 0x10000, REGION_CPU5, 0) /* dummy region for ADSP 2105 */
+	ROM_REGION(0x10000 + 0x10000, REGION_CPU6, 0) /* DS IV auxiliary DSP boot storage */
 	ROM_LOAD("xboot.bin", 0x10000 + 0x00000, 0x10000, CRC(054b46a0) SHA1(038eec17e678f2755239d6795acfda621796802e))
 
 	ROM_REGION(0xc0000, REGION_USER1, 0) /* 768k for object ROM */
@@ -2874,16 +2889,15 @@ ROM_START(hdrivair0)
 	ROM_LOAD32_BYTE("roads2.bin", 0x000002, 0x80000, CRC(527923fe) SHA1(839de8486bb7489f059b5a629ab229ad96de7eac))
 	ROM_LOAD32_BYTE("roads3.bin", 0x000003, 0x80000, CRC(2f2023b2) SHA1(d474892443db2f0710c2be0d6b90735a2fbee12a))
 
-	ROM_REGION16_BE(0x100000, REGION_USER5, 0)
-	/* DS IV sound section (2 x ADSP2105) */
-	ROM_LOAD16_BYTE("ds3rom0.bin", 0x00001, 0x80000, CRC(90b8dbb6) SHA1(fff693cb81e88bc00e048bb71406295fe7be5122))
-	ROM_LOAD16_BYTE("ds3rom1.bin", 0x00000, 0x80000, CRC(58173812) SHA1(b7e9f724011a362e1fc17aa7a7a95841e01d5430))
-	ROM_LOAD16_BYTE("ds3rom2.bin", 0x00001, 0x80000, CRC(5a4b18fa) SHA1(1e9193c1daf14fc0aeca6fab762f5753ec73435f))
-	ROM_LOAD16_BYTE("ds3rom3.bin", 0x00000, 0x80000, CRC(63965868) SHA1(d61d9d6709a3a3c37c2652602e97fdee52e0e7cb))
-	ROM_LOAD16_BYTE("ds3rom4.bin", 0x00001, 0x80000, CRC(15ffb19a) SHA1(030dc90b7cabcd7fc5f231b09d2aa2eaf6e60b98))
-	ROM_LOAD16_BYTE("ds3rom5.bin", 0x00000, 0x80000, CRC(8d0e9b27) SHA1(76556f48bdf14475260c268ebdb16ecb494b2f36))
-	ROM_LOAD16_BYTE("ds3rom6.bin", 0x00001, 0x80000, CRC(ce7edbae) SHA1(58e9d8379157bb69e323eb79332d644a32c70a6f))
-	ROM_LOAD16_BYTE("ds3rom7.bin", 0x00000, 0x80000, CRC(323eff0b) SHA1(5d4945d77191ee44b4fbf125bc0816217321829e))
+	ROM_REGION16_BE(0x400000, REGION_USER5, 0) /* DS IV sound data */
+	ROM_LOAD16_BYTE("ds3rom4.bin", 0x000000, 0x80000, CRC(15ffb19a) SHA1(030dc90b7cabcd7fc5f231b09d2aa2eaf6e60b98))
+	ROM_LOAD16_BYTE("ds3rom0.bin", 0x000001, 0x80000, CRC(90b8dbb6) SHA1(fff693cb81e88bc00e048bb71406295fe7be5122))
+	ROM_LOAD16_BYTE("ds3rom5.bin", 0x100000, 0x80000, CRC(8d0e9b27) SHA1(76556f48bdf14475260c268ebdb16ecb494b2f36))
+	ROM_LOAD16_BYTE("ds3rom1.bin", 0x100001, 0x80000, CRC(58173812) SHA1(b7e9f724011a362e1fc17aa7a7a95841e01d5430))
+	ROM_LOAD16_BYTE("ds3rom6.bin", 0x200000, 0x80000, CRC(ce7edbae) SHA1(58e9d8379157bb69e323eb79332d644a32c70a6f))
+	ROM_LOAD16_BYTE("ds3rom2.bin", 0x200001, 0x80000, CRC(5a4b18fa) SHA1(1e9193c1daf14fc0aeca6fab762f5753ec73435f))
+	ROM_LOAD16_BYTE("ds3rom7.bin", 0x300000, 0x80000, CRC(323eff0b) SHA1(5d4945d77191ee44b4fbf125bc0816217321829e))
+	ROM_LOAD16_BYTE("ds3rom3.bin", 0x300001, 0x80000, CRC(63965868) SHA1(d61d9d6709a3a3c37c2652602e97fdee52e0e7cb))
 ROM_END
 
 ROM_START(hdrivair)
@@ -2901,10 +2915,10 @@ ROM_START(hdrivair)
 	ROM_LOAD16_BYTE("ms2cproc.0h", 0x1c0000, 0x20000, CRC(19024f2d) SHA1(a94e8836cdc147cea5816b99b8a1ad5ff669d984))
 	ROM_LOAD16_BYTE("ms2cproc.0l", 0x1c0001, 0x20000, CRC(1e48bd46) SHA1(1a903d889f48604bd8d2d9a0bda4ee20e7ad968b))
 
-	ROM_REGION(0x10000 + 0x10000, REGION_CPU4, 0) /* dummy region for ADSP 2105 */
+	ROM_REGION(0x10000 + 0x10000, REGION_CPU5, 0) /* DS IV sound DSP boot storage */
 	ROM_LOAD("sboota.bin", 0x10000 + 0x00000, 0x10000, CRC(3ef819cd) SHA1(c547b869a3a37a82fb46584fe0ef0cfe21a4f882))
 
-	ROM_REGION(0x10000 + 0x10000, REGION_CPU5, 0) /* dummy region for ADSP 2105 */
+	ROM_REGION(0x10000 + 0x10000, REGION_CPU6, 0) /* DS IV auxiliary DSP boot storage */
 	ROM_LOAD("xboota.bin", 0x10000 + 0x00000, 0x10000, CRC(d9c49901) SHA1(9f90ae3a47eb1ef00c3ec3661f60402c2eae2108))
 
 	ROM_REGION(0xc0000, REGION_USER1, 0) /* 768k for object ROM */
@@ -2920,21 +2934,20 @@ ROM_START(hdrivair)
 	ROM_LOAD16_BYTE("dskpics.lo", 0x00001, 0x80000, CRC(8c6f0750) SHA1(4cb23cedc500c1509dc875c3291a5771c8473f73))
 
 	ROM_REGION32_LE(0x200000, REGION_USER4, 0) /* 2MB for ASIC61 ROMs */
-	ROM_LOAD16_BYTE("roads.0", 0x000000, 0x80000, CRC(cab2e335) SHA1(914996c5b7905f1c20fcda6972af88debbee59cd))
-	ROM_LOAD16_BYTE("roads.1", 0x000001, 0x80000, CRC(62c244ba) SHA1(f041a269f35a9d187c90241c5b64173663ad5268))
-	ROM_LOAD16_BYTE("roads.2", 0x000002, 0x80000, CRC(ba57f415) SHA1(1daf5a014e9bef15466b282bcca2395fec2b0628))
-	ROM_LOAD16_BYTE("roads.3", 0x000003, 0x80000, CRC(1e6a4ca0) SHA1(2cf06d6c73be11cf10515246fca2baa05ce5091b))
+	ROM_LOAD32_BYTE("roads.0", 0x000000, 0x80000, CRC(cab2e335) SHA1(914996c5b7905f1c20fcda6972af88debbee59cd))
+	ROM_LOAD32_BYTE("roads.1", 0x000001, 0x80000, CRC(62c244ba) SHA1(f041a269f35a9d187c90241c5b64173663ad5268))
+	ROM_LOAD32_BYTE("roads.2", 0x000002, 0x80000, CRC(ba57f415) SHA1(1daf5a014e9bef15466b282bcca2395fec2b0628))
+	ROM_LOAD32_BYTE("roads.3", 0x000003, 0x80000, CRC(1e6a4ca0) SHA1(2cf06d6c73be11cf10515246fca2baa05ce5091b))
 
-	ROM_REGION16_BE(0x100000, REGION_USER5, 0)
-	/* DS IV sound section (2 x ADSP2105) */
-	ROM_LOAD16_BYTE("ds3rom.0", 0x00001, 0x80000, CRC(90b8dbb6) SHA1(fff693cb81e88bc00e048bb71406295fe7be5122))
-	ROM_LOAD16_BYTE("ds3rom.1", 0x00000, 0x80000, CRC(03673d8d) SHA1(13596f7acb58fba78d6e4f2ac7bb21d9d2589668))
-	ROM_LOAD16_BYTE("ds3rom.2", 0x00001, 0x80000, CRC(f67754e9) SHA1(3548412ccdfa9b482942c78778f05d67eb7835ea))
-	ROM_LOAD16_BYTE("ds3rom.3", 0x00000, 0x80000, CRC(008d3578) SHA1(c9ff50b931c25fe86bde3eb0aae2350c29766438))
-	ROM_LOAD16_BYTE("ds3rom.4", 0x00001, 0x80000, CRC(6281efee) SHA1(47d0f3ff973166d818877996c45dccf1d3a85fe1))
-	ROM_LOAD16_BYTE("ds3rom.5", 0x00000, 0x80000, CRC(6ef9ed90) SHA1(8bd927a56fe99f7db96d203c1daeb8c8c83f2c17))
-	ROM_LOAD16_BYTE("ds3rom.6", 0x00001, 0x80000, CRC(cd4cd6bc) SHA1(95689ab7cb18af54ff09aebf223f6346f13dfd7b))
-	ROM_LOAD16_BYTE("ds3rom.7", 0x00000, 0x80000, CRC(3d695e1f) SHA1(4e5dd009ed11d299c546451141920dc1dc74a529))
+	ROM_REGION16_BE(0x400000, REGION_USER5, 0) /* DS IV sound data */
+	ROM_LOAD16_BYTE("ds3rom.5", 0x000000, 0x80000, CRC(6ef9ed90) SHA1(8bd927a56fe99f7db96d203c1daeb8c8c83f2c17))
+	ROM_LOAD16_BYTE("ds3rom.1", 0x000001, 0x80000, CRC(03673d8d) SHA1(13596f7acb58fba78d6e4f2ac7bb21d9d2589668))
+	ROM_LOAD16_BYTE("ds3rom.6", 0x100000, 0x80000, CRC(cd4cd6bc) SHA1(95689ab7cb18af54ff09aebf223f6346f13dfd7b))
+	ROM_LOAD16_BYTE("ds3rom.2", 0x100001, 0x80000, CRC(f67754e9) SHA1(3548412ccdfa9b482942c78778f05d67eb7835ea))
+	ROM_LOAD16_BYTE("ds3rom.7", 0x200000, 0x80000, CRC(3d695e1f) SHA1(4e5dd009ed11d299c546451141920dc1dc74a529))
+	ROM_LOAD16_BYTE("ds3rom.3", 0x200001, 0x80000, CRC(008d3578) SHA1(c9ff50b931c25fe86bde3eb0aae2350c29766438))
+	ROM_LOAD16_BYTE("ds3rom.0", 0x300000, 0x80000, CRC(90b8dbb6) SHA1(fff693cb81e88bc00e048bb71406295fe7be5122))
+	ROM_LOAD16_BYTE("ds3rom.4", 0x300001, 0x80000, CRC(6281efee) SHA1(47d0f3ff973166d818877996c45dccf1d3a85fe1))
 ROM_END
 
 /**
@@ -3040,13 +3053,7 @@ static void init_ds3(void)
 	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x822000, 0x8227ff, 0, 0, hd68k_ds3_sdata_w);
 	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x823800, 0x823fff, 0, 0, hd68k_ds3_control_w);
 
-	/* if we have a sound DSP, boot it */
-	if (hdcpu_sound != -1 && Machine->drv->cpu[hdcpu_sound].cpu_type == CPU_ADSP2105)
-		adsp2105_load_boot_data((UINT8*)(memory_region(REGION_CPU1 + hdcpu_sound) + 0x10000),
-			(UINT32*)(memory_region(REGION_CPU1 + hdcpu_sound)));
-	if (hdcpu_sounddsp != -1 && Machine->drv->cpu[hdcpu_sounddsp].cpu_type == CPU_ADSP2105)
-		adsp2105_load_boot_data((UINT8*)(memory_region(REGION_CPU1 + hdcpu_sounddsp) + 0x10000),
-			(UINT32*)(memory_region(REGION_CPU1 + hdcpu_sounddsp)));
+	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x823000, 0x8237ff, 0, 0, hd68k_ds3_sirq_clear_w);
 
 /*
  * /PMEM   = RVASB & EXTB &         /AB20 & /AB19 & /AB18 & /AB17 & /AB16 & /AB15
@@ -3424,8 +3431,6 @@ static DRIVER_INIT(strtdriv)
 	init_ds3();
 	init_dsk();
 
-	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x823000, 0x8237ff, 0, 0, hd68k_ds3_sirq_clear_w);
-
 	/* set up the slapstic */
 	slapstic_init(117);
 	hd68k_slapstic_base = memory_install_read16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0xe0000, 0xfffff, 0, 0, rd68k_slapstic_r);
@@ -3452,6 +3457,7 @@ static DRIVER_INIT(hdrivair)
 {
 	/* initialize the boards */
 	init_multisync(1);
+	hd68k_adc12_raw = 1;
 	init_ds3();
 	init_dsk2();
 
@@ -3476,6 +3482,7 @@ static DRIVER_INIT(hdrivaip)
 {
 	/* initialize the boards */
 	init_multisync(1);
+	hd68k_adc12_raw = 1;
 	init_ds3();
 	init_dsk2();
 
@@ -3493,7 +3500,10 @@ static DRIVER_INIT(hdrivaip)
 	memory_install_read16_handler(hdcpu_adsp, ADDRESS_SPACE_DATA, 0x1f9a, 0x1f9a, 0, 0, hdds3_speedup_r);
 	hdds3_speedup_addr = &hdadsp_data_memory[0x1f9a];
 	hdds3_speedup_pc = 0x2d9;
-	hdds3_transfer_pc = 0X407da;
+	hdds3_transfer_pc = 0x407da;
+
+	/* it expects a not zero ADSP data RAM at boot, otherwise it stops with BAD POLY BUFF ERROR */
+	memset(hdadsp_data_memory, 0xff, 0x2000 * sizeof(UINT16));
 }
 
 GAME(1988, harddriv, 0, harddriv, harddriv, harddriv, ROT0, "Atari Games", "Hard Drivin' (cockpit, rev 7)", 0)
@@ -3553,6 +3563,6 @@ GAME(1991, steeltalp, steeltal, steeltal, steeltal, steeltap, ROT0, "Atari Games
 
 GAME(1993, strtdriv, 0, strtdriv, strtdriv, strtdriv, ROT0, "Atari Games", "Street Drivin' (prototype)", 0)
 
-GAME(1993, hdrivair, 0, hdrivair, hdrivair, hdrivaip, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, rev 2.7)", GAME_NOT_WORKING | GAME_NO_SOUND)
-GAME(1993, hdrivair0, hdrivair, hdrivair, hdrivair, hdrivair, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, rev 2.0)", GAME_NO_SOUND)
+GAME(1993, hdrivair, 0, hdrivair, hdrivair, hdrivaip, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, rev 2.7)", GAME_IMPERFECT_SOUND)
+GAME(1993, hdrivair0, hdrivair, hdrivair, hdrivair, hdrivair, ROT0, "Atari Games", "Hard Drivin's Airborne (prototype, rev 2.0)", GAME_IMPERFECT_SOUND)
 
