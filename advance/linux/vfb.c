@@ -69,10 +69,17 @@ enum fb_wait_enum {
 	fb_wait_vga
 };
 
+/**
+ * Minimum DPI pixel clock of the legacy firmware.
+ * Below it the firmware generates only 19.2 MHz divided by an integer.
+ * It's fixed, because device_dpi_pclock_low is for the drm driver.
+ */
+#define FB_DPI_PCLOCK_LOW 31250000
+
 struct fb_option_struct {
 	adv_bool initialized;
 	unsigned hdmi_pclock_low;
-	unsigned dpi_pclock_low;
+	unsigned dpi_pclock_low; /**< Only to warn that it's ignored. */
 	int fast_set;
 };
 
@@ -704,7 +711,7 @@ adv_error fb_init(int device_id, adv_output output, unsigned overlay_size, adv_c
 		fb_default();
 
 	log_std(("video:fb: device_hdmi_pclock_low %u\n", fb_option.hdmi_pclock_low));
-	log_std(("video:fb: devide_dpi_pclock_low %u\n", fb_option.dpi_pclock_low));
+	log_std(("video:fb: device_dpi_pclock_low %u (forced)\n", FB_DPI_PCLOCK_LOW));
 
 	fb = getenv("FRAMEBUFFER");
 	if (fb && fb[0]) {
@@ -742,9 +749,6 @@ adv_error fb_init(int device_id, adv_output output, unsigned overlay_size, adv_c
 	sncpyn(id_buffer, sizeof(id_buffer), fb_state.fixinfo.id, sizeof(fb_state.fixinfo.id));
 
 	log_std(("video:fb: id %s\n", id_buffer));
-
-	/* set the size like the original video mode */
-	target_size_set(fb_state.varinfo.xres, fb_state.varinfo.yres);
 
 	fb_log(&fb_state.fixinfo, &fb_state.varinfo);
 
@@ -886,6 +890,10 @@ adv_error fb_init(int device_id, adv_output output, unsigned overlay_size, adv_c
 			fb_state.flags |= VIDEO_DRIVER_FLAGS_DEFAULT_BGR32;
 		break;
 	}
+
+	/* keep the size reported by a higher priority driver */
+	if (!target_size_x())
+		target_size_set(fb_state.varinfo.xres, fb_state.varinfo.yres);
 
 	log_std(("video:fb: size %ux%u\n", target_size_x(), target_size_y()));
 	log_std(("video:fb: aspect %ux%u\n", target_aspect_x(), target_aspect_y()));
@@ -1053,6 +1061,8 @@ static int fb_raspberry_settiming(const adv_crtc* crtc, unsigned* size_x, unsign
 	 * The dispmanx layer will take care of the scaling.
 	 */
 	if (fb_state.oldstate.state & VC_LCD_ATTACHED_DEFAULT) {
+		if (fb_option.dpi_pclock_low != 0)
+			log_std(("WARNING:video:fb: device_dpi_pclock_low ignored, the legacy firmware requires %u\n", FB_DPI_PCLOCK_LOW));
 		if (copy.pixelclock == 4800000
 			|| copy.pixelclock == 6400000
 			|| copy.pixelclock == 9600000
@@ -1067,7 +1077,7 @@ static int fb_raspberry_settiming(const adv_crtc* crtc, unsigned* size_x, unsign
 			 * Note that the Horizontal and Vertical clocks remain the same.
 			 */
 			unsigned factor = 0;
-			while (copy.pixelclock <= fb_option.dpi_pclock_low + 50000) {
+			while (copy.pixelclock <= FB_DPI_PCLOCK_LOW + 50000) {
 				++factor;
 				log_std(("video:fb: adjust DPI modeline to increase by factor %u / 4\n", factor));
 				copy.hde += crtc->hde / 4;
@@ -2023,7 +2033,7 @@ int fb_mode_compare(const fb_video_mode* a, const fb_video_mode* b)
 void fb_default(void)
 {
 	fb_option.hdmi_pclock_low = 0;
-	fb_option.dpi_pclock_low = 31250000;
+	fb_option.dpi_pclock_low = 0;
 
 	fb_option.initialized = 1;
 }
@@ -2032,8 +2042,6 @@ void fb_reg(adv_conf* context)
 {
 	assert(!fb_is_active());
 
-	conf_int_register_default(context, "device_hdmi_pclock_low", 0);
-	conf_int_register_default(context, "device_dpi_pclock_low", 31250000);
 	conf_bool_register_default(context, "device_fb_fastset", 0);
 }
 

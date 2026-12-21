@@ -46,7 +46,7 @@
 #include "ksdl.h"
 #endif
 
-#if defined(USE_VIDEO_SVGALIB) || defined(USE_VIDEO_FB)
+#if defined(USE_VIDEO_SVGALIB) || defined(USE_VIDEO_FB) || defined(USE_VIDEO_DRM)
 #include "oslinux.h"
 #endif
 
@@ -321,6 +321,13 @@ static adv_error sdl_init(int device_id, adv_output output, unsigned overlay_siz
 #if defined(USE_VIDEO_FB)
 	if (os_internal_fb_is_video_active()) {
 		error_set("Not compatible with FrameBuffer video.\n");
+		goto err;
+	}
+#endif
+
+#ifdef USE_VIDEO_DRM
+	if (os_internal_drm_is_video_active()) {
+		error_set("Not compatible with DRM/KMS video.\n");
 		goto err;
 	}
 #endif

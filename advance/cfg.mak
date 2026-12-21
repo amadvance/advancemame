@@ -89,6 +89,15 @@ CFGCFLAGS += \
 CFGOBJS += \
 	$(CFGOBJ)/linux/vfb.o
 endif
+$(CFGOBJ)/lib/videoall.o $(CFGOBJ)/linux/os.o: Makefile
+ifeq ($(CONF_LIB_DRM),yes)
+CFGCFLAGS += \
+	$(DRMCFLAGS) \
+	-DUSE_VIDEO_DRM
+CFGOBJS += \
+	$(CFGOBJ)/linux/vdrm.o
+CFGLIBS += $(DRMLIBS)
+endif
 ifeq ($(CONF_LIB_VC),yes)
 CFGCFLAGS += \
 	$(VCCFLAGS) \

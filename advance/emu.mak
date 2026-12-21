@@ -79,6 +79,16 @@ ADVANCECFLAGS += \
 ADVANCEOBJS += \
 	$(OBJ)/advance/linux/vfb.o
 endif
+$(OBJ)/advance/lib/videoall.o $(OBJ)/advance/linux/os.o $(OBJ)/advance/sdl/vsdl.o: Makefile
+$(MESSOBJ)/advance/lib/videoall.o $(MESSOBJ)/advance/linux/os.o $(MESSOBJ)/advance/sdl/vsdl.o: Makefile
+ifeq ($(CONF_LIB_DRM),yes)
+ADVANCECFLAGS += \
+	$(DRMCFLAGS) \
+	-DUSE_VIDEO_DRM
+ADVANCEOBJS += \
+	$(OBJ)/advance/linux/vdrm.o
+ADVANCELIBS += $(DRMLIBS)
+endif
 ifeq ($(CONF_LIB_VC),yes)
 ADVANCECFLAGS += \
 	$(VCCFLAGS) \

@@ -16,15 +16,15 @@ Build
 
 	For Ubuntu and Raspberry Pi OS (Raspbian) run:
 		:$ sudo apt-get update
-		:$ sudo apt-get install build-essential git autoconf automake pkg-config libsdl3-dev libasound2-dev libfreetype-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses-dev
+		:$ sudo apt-get install build-essential git autoconf automake pkg-config libsdl3-dev libdrm-dev libasound2-dev libfreetype-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses-dev
 
 	On older releases without SDL3, like Ubuntu 24.04 and Raspberry Pi OS
 	bookworm, replace libsdl3-dev with libsdl2-dev.
 
-	Note that on Raspberry Pi OS it is highly recommended to run the Advance
-	programs outside the X Window graphics environment to get the best
-	performance. For this reason the SDL library is not required, and you
-	can omit it if you like.
+	On Linux, configure automatically enables the native DRM/KMS driver
+	when pkg-config finds libdrm 2.4.98 or later. Use --enable-drm to
+	require it or --disable-drm to omit it. The legacy --enable-fb and
+	--disable-fb options work independently.
 
 	At this point you can get the source code from the http://www.advancemame.it
 	site and untar it with:
@@ -81,4 +81,4 @@ Build
 		:$ advmess ti99_4a
 
 Copyright
-	This file is Copyright (C) 2003 - 2017 Andrea Mazzoleni.
+	This file is Copyright (C) 2026 Andrea Mazzoleni.

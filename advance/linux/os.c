@@ -193,7 +193,7 @@ static void os_restore(void)
 	}
 #endif
 
-#if defined(USE_VIDEO_SVGALIB) || defined(USE_VIDEO_FB) || defined(USE_VIDEO_X) || defined(USE_VIDEO_SDL)
+#if defined(USE_VIDEO_SVGALIB) || defined(USE_VIDEO_FB) || defined(USE_VIDEO_DRM) || defined(USE_VIDEO_X) || defined(USE_VIDEO_SDL)
 	log_std(("os: adv_video_abort\n"));
 	{
 		extern void adv_video_abort(void);

@@ -334,6 +334,8 @@ void video_reg(adv_conf* context, adv_bool auto_detect)
 	conf_int_register_enum_default(context, "device_video_output", conf_enum(OPTION_OUTPUT), adv_output_auto);
 	conf_int_register_enum_default(context, "device_video_cursor", conf_enum(OPTION_CURSOR), adv_cursor_auto);
 	conf_string_register_default(context, "device_video_overlaysize", "auto");
+	conf_int_register_default(context, "device_hdmi_pclock_low", 0);
+	conf_int_register_default(context, "device_dpi_pclock_low", 0);
 }
 
 /**

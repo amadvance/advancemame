@@ -517,6 +517,33 @@ elif test $ac_lib_fb = yes; then
 		]])],[],[AC_MSG_ERROR([the Frame Buffer library is missing])])
 	AC_MSG_RESULT([yes])
 fi
+
+dnl Checks for Linux atomic DRM/KMS
+AC_ARG_ENABLE(
+	[drm],
+	AS_HELP_STRING([--enable-drm],[enable Linux DRM/KMS video with libdrm (default auto)]),
+	[ac_lib_drm=$enableval],
+	[ac_lib_drm=auto]
+)
+if test "$ac_host" = linux && test "$ac_lib_drm" != no; then
+	PKG_CHECK_MODULES([DRM], [libdrm >= 2.4.98], [ac_lib_drm=yes], [
+		if test "$ac_lib_drm" = yes; then
+			AC_MSG_ERROR([libdrm 2.4.98 or later is required for DRM/KMS])
+		fi
+		ac_lib_drm=no
+	])
+elif test "$ac_lib_drm" = yes; then
+	AC_MSG_ERROR([DRM/KMS video requires Linux])
+else
+	ac_lib_drm=no
+fi
+if test "$ac_lib_drm" = yes; then
+	ac_lib_video="$ac_lib_video drm"
+	ac_lib_direct_flag=yes
+	ac_lib_video_flag=yes
+fi
+AC_SUBST([CONF_LIB_DRM],[$ac_lib_drm])
+
 if test $ac_lib_fb = yes; then
 	ac_lib_video="$ac_lib_video fb"
 	ac_lib_direct_flag=yes
