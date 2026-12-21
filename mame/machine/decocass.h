@@ -48,6 +48,7 @@ extern MACHINE_RESET(clocknch);
 extern MACHINE_RESET(ctisland);
 extern MACHINE_RESET(csuperas);
 extern MACHINE_RESET(castfant);
+extern MACHINE_RESET(chwy);
 extern MACHINE_RESET(cterrani);
 extern MACHINE_RESET(cexplore);
 extern MACHINE_RESET(ctisland3);

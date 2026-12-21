@@ -1085,6 +1085,13 @@ static MACHINE_DRIVER_START(castfant)
 	MDRV_MACHINE_RESET(castfant)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(chwy)
+
+	/* basic machine hardware */
+	MDRV_IMPORT_FROM(decocass)
+	MDRV_MACHINE_RESET(chwy)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(cterrani)
 
 	/* basic machine hardware */
@@ -1343,6 +1350,17 @@ SYSTEM_BIOS_END
 ROM_START(decocass)
 	DECOCASS_COMMON_ROMS
 
+ROM_END
+
+ROM_START(chwy)
+	DECOCASS_COMMON_ROMS
+
+	ROM_REGION(0x00020, REGION_USER1, 0) /* dongle data */
+	/* the dongle data is reverse engineered from the manual decryption */
+	ROM_LOAD("chwy.pro", 0x0000, 0x0020, BAD_DUMP CRC(2fae678e) SHA1(4a7de851442d4c1d690de03262f0e136a52fca35))
+
+	ROM_REGION(0x10000, REGION_USER2, 0) /* (max) 64k for cassette image */
+	ROM_LOAD("chwy.cas", 0x0000, 0x8000, CRC(68a48064) SHA1(7e389737972fd0c54f398d296159c561f5ec3a93))
 ROM_END
 
 /*
@@ -1818,15 +1836,6 @@ ROM_END
  *  (dongle data not read)
  */
 
-ROM_START(chwy)
-	DECOCASS_COMMON_ROMS
-
-	/* no dumped dongle data, type1? its an early game if its highway chase */
-
-	ROM_REGION(0x10000, REGION_USER2, 0) /* (max) 64k for cassette image */
-	ROM_LOAD("chwy.cas", 0x0000, 0x8000, CRC(68a48064) SHA1(7e389737972fd0c54f398d296159c561f5ec3a93))
-ROM_END
-
 ROM_START(czeroize)
 	DECOCASS_COMMON_ROMS
 
@@ -1891,7 +1900,7 @@ static DRIVER_INIT(decocrom)
 }
 
 BIOSB(1981, decocass, 0, decocass, decocass, decocass, decocass, ROT270, "Data East Corporation", "DECO Cassette System", 0)
-GAMEB(1980, chwy, decocass, decocass, decocass, chwy, decocass, ROT270, "Data East Corporation", "Highway Chase (DECO Cassette) (US)", GAME_NOT_WORKING)
+GAMEB(1980, chwy, decocass, decocass, chwy, chwy, decocass, ROT270, "Data East Corporation", "Highway Chase (DECO Cassette) (US)", 0)
 GAMEB(1981, cterrani, decocass, decocass, cterrani, cterrani, decocass, ROT270, "Data East Corporation", "Terranean (DECO Cassette) (US)", 0)
 GAMEB(1981, cnebula, decocass, decocass, cnebula, cnebula, decocass, ROT270, "Data East Corporation", "Nebula (DECO Cassette) (UK)", 0)
 GAMEB(1981, castfant, decocass, decocass, castfant, castfant, decocass, ROT270, "Data East Corporation", "Astro Fantasia (DECO Cassette) (US)", 0)
@@ -1932,6 +1941,6 @@ GAMEB(1984, cppicf, decocass, decocass, cppicf, cppicf, decocass, ROT270, "Data 
 GAMEB(1984, cppicf2, cppicf, decocass, cppicf, cppicf, decocass, ROT270, "Data East Corporation", "Peter Pepper's Ice Cream Factory (DECO Cassette) (US) (set 2)", 0)
 GAMEB(1984, cfghtice, decocass, decocass, cfghtice, cfghtice, decocass, ROT270, "Data East Corporation", "Fighting Ice Hockey (DECO Cassette) (US)", 0)
 GAMEB(1984, coozumou, decocass, decocass, cscrtry, cscrtry, decocass, ROT270, "Data East Corporation", "Oozumou - The Grand Sumo (DECO Cassette) (Japan)", 0)
-GAMEB(1985, cflyball, decocass, decocass, cflyball, cflyball, decocass, ROT270, "Data East Corporation", "Flying Ball (DECO Cassette) (US)", GAME_NO_SOUND)
+GAMEB(1985, cflyball, decocass, decocass, cflyball, cflyball, decocass, ROT270, "Data East Corporation", "Flying Ball (DECO Cassette) (US)", 0)
 GAMEOB(1985, cbdash, bouldash, decocass, decocass, cbdash, cbdash, decocass, ROT270, "Data East Corporation", "Boulder Dash (DECO Cassette) (US)", 0) /* Earlier DECO Cassette edition of Boulder Dash, later released on dedicated hardware */
 
