@@ -504,15 +504,14 @@ void adv_video_done(void)
 
 /**
  * Emergency abort.
- * Callable in any context.
+ * Callable from a signal handler, it only restores the display, see
+ * adv_video_driver::abort.
  */
 void adv_video_abort(void)
 {
-	if (video_is_active()) {
-		if (video_mode_is_active())
-			video_mode_done(1);
-		adv_video_done();
-	}
+	/* without a video mode the display shows the original content */
+	if (video_is_active() && video_mode_is_active() && video_current_driver()->abort)
+		video_current_driver()->abort();
 }
 
 /***************************************************************************/

@@ -151,11 +151,8 @@ void soundb_done(void)
 
 void soundb_abort(void)
 {
-	if (soundb_state.is_active_flag) {
-		if (soundb_state.is_playing_flag)
-			soundb_stop();
-		soundb_done();
-	}
+	if (soundb_state.is_active_flag && soundb_state.driver_current->abort)
+		soundb_state.driver_current->abort();
 }
 
 void soundb_play(const adv_sample* sample_map, unsigned sample_count)

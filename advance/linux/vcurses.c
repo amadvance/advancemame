@@ -395,6 +395,7 @@ adv_video_driver video_curses_driver = {
 	curses_mode_generate_void,
 	curses_mode_import_void,
 	curses_mode_compare_void,
-	0
+	0,
+	0 /* no abort, curses is not async-signal-safe */
 };
 

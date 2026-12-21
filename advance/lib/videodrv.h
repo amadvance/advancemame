@@ -247,6 +247,15 @@ typedef struct adv_video_driver_struct {
 	 * If the video driver is programmable, none video mode is added.
 	 */
 	void (*crtc_container_insert_default)(adv_crtc_container* cc);
+
+	/**
+	 * Restore the display from a signal handler while a video mode is set.
+	 * The signal may interrupt any code, also in other threads, so only
+	 * async-signal-safe functions are allowed. The process terminates right
+	 * after, and the system releases memory, mappings and devices.
+	 * 0 if there is nothing to restore.
+	 */
+	void (*abort)(void);
 } adv_video_driver;
 
 #endif

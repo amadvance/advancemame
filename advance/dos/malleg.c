@@ -235,6 +235,10 @@ mouseb_driver mouseb_allegro_driver = {
 	0,
 	mouseb_allegro_axe_get,
 	mouseb_allegro_button_get,
-	mouseb_allegro_poll
+	mouseb_allegro_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, mouseb_abort() is not called in DOS */
 };
 

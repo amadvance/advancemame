@@ -126,6 +126,10 @@ mouseb_driver mouseb_none_driver = {
 	0,
 	mouseb_none_axe_get,
 	mouseb_none_button_get,
-	mouseb_none_poll
+	mouseb_none_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, the driver has no device */
 };
 

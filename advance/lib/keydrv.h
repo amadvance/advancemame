@@ -70,6 +70,15 @@ typedef struct keyb_driver_struct {
 	void (*led_set)(unsigned keyboard, unsigned mask);
 	int (*poll)(void);
 	int (*device_name_get)(unsigned keyboard, char* name);
+
+	/**
+	 * Restore the console from a signal handler while the driver is enabled.
+	 * The signal may interrupt any code, also in other threads, so only
+	 * async-signal-safe functions are allowed. The process terminates right
+	 * after, and the system releases memory and devices.
+	 * 0 if there is nothing to restore.
+	 */
+	void (*abort)(void);
 } keyb_driver;
 
 /**
@@ -161,7 +170,7 @@ void keyb_disable(void);
 /**
  * Abort the keyboard driver.
  * This function can be called from a signal handler, also if the keyboard
- * driver isn't initialized.
+ * driver isn't initialized. It only restores the console, see keyb_driver::abort.
  */
 void keyb_abort(void);
 

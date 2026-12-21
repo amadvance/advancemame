@@ -283,6 +283,18 @@ void soundb_allegro_reg(adv_conf* context)
 /***************************************************************************/
 /* Driver */
 
+/**
+ * Stop the sound after a signal.
+ * DOS has no threads, so the ordinary stop and done are used.
+ */
+static void soundb_allegro_abort(void)
+{
+	/* the sample exists only while playing */
+	if (allegro_state.wave)
+		soundb_allegro_stop();
+	soundb_allegro_done();
+}
+
 soundb_driver soundb_allegro_driver = {
 	"allegro",
 	DEVICE,
@@ -296,6 +308,7 @@ soundb_driver soundb_allegro_driver = {
 	soundb_allegro_granularity,
 	soundb_allegro_start,
 	soundb_allegro_stop,
-	soundb_allegro_volume
+	soundb_allegro_volume,
+	soundb_allegro_abort
 };
 

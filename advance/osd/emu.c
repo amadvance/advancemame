@@ -52,22 +52,6 @@ void adv_svgalib_log_va(const char* text, va_list arg)
 
 void os_signal(int signum, void* info, void* context)
 {
-#if !defined(__MSDOS__)
-	/*
-	 * Restoring the devices from the signal handler is not safe, because it
-	 * may interrupt, or run concurrently with, a SDL operation. Ask the
-	 * program to terminate, and force it only at the second request.
-	 */
-	if ((signum == SIGINT || signum == SIGTERM
-#ifdef SIGHUP
-		|| signum == SIGHUP
-#endif
-		) && !os_is_quit()) {
-		os_quit(signum);
-		return;
-	}
-#endif
-
 #if !defined(__MSDOS__) && !defined(__WIN32__)
 	/* the scripts may hang too */
 	os_watchdog(OS_EXIT_SIGNAL + signum);

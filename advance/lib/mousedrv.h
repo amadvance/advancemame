@@ -80,6 +80,15 @@ typedef struct mouseb_driver_struct {
 	int (*device_name_get)(unsigned mouse, char* name);
 	int (*bind)(unsigned mouse, unsigned code);
 	int (*revbind)(unsigned mouse, unsigned button);
+
+	/**
+	 * Restore the device from a signal handler while the driver is active.
+	 * The signal may interrupt any code, also in other threads, so only
+	 * async-signal-safe functions are allowed. The process terminates right
+	 * after, and the system releases memory and devices.
+	 * 0 if there is nothing to restore.
+	 */
+	void (*abort)(void);
 } mouseb_driver;
 
 /**
@@ -121,6 +130,11 @@ void mouseb_init_null(void);
 void mouseb_done(void);
 adv_error mouseb_enable(void);
 void mouseb_disable(void);
+/**
+ * Abort the mouse driver.
+ * This function can be called from a signal handler, also if the mouse
+ * driver isn't initialized. See mouseb_driver::abort.
+ */
 void mouseb_abort(void);
 unsigned mouseb_count_get(void);
 int mouseb_device_name_get(unsigned mouse, char* name);

@@ -567,6 +567,10 @@ mouseb_driver mouseb_rawinput_driver = {
 	mouseb_rawinput_button_name_get,
 	mouseb_rawinput_axe_get,
 	mouseb_rawinput_button_get,
-	mouseb_rawinput_poll
+	mouseb_rawinput_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, mouseb_abort() is not called in Windows */
 };
 

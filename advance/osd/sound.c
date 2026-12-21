@@ -1283,7 +1283,12 @@ void osd2_sound_done(void)
 
 	assert(context->state.active_flag);
 
-	soundb_abort();
+	/* a failed change of the channels leaves the sound driver inactive */
+	if (soundb_is_active()) {
+		if (soundb_is_playing())
+			soundb_stop();
+		soundb_done();
+	}
 
 	adv_dft_free(&context->state.dft_plan);
 

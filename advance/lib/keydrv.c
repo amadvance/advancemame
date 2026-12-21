@@ -197,13 +197,9 @@ void keyb_disable(void)
 
 void keyb_abort(void)
 {
-	if (keyb_state.is_enabled_flag) {
-		keyb_disable();
-	}
-
-	if (keyb_state.is_active_flag) {
-		keyb_done();
-	}
+	/* the console is changed only while enabled, done() releases only memory and devices */
+	if (keyb_state.is_enabled_flag && keyb_state.driver_current->abort)
+		keyb_state.driver_current->abort();
 }
 
 unsigned keyb_flags(void)

@@ -557,6 +557,7 @@ adv_video_driver video_dga_driver = {
 	dga_mode_generate_void,
 	dga_mode_import_void,
 	dga_mode_compare_void,
-	0
+	0,
+	0 /* no abort, the X server restores the video mode when the connection closes at exit */
 };
 

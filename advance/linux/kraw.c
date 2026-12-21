@@ -409,6 +409,25 @@ void keyb_raw_disable(void)
 	close(raw_state.f);
 }
 
+/**
+ * Restore the console from a signal handler.
+ * Only the ioctl() and termios calls of keyb_raw_disable(), that are
+ * async-signal-safe. Errors are ignored, the process is terminating.
+ */
+static void keyb_raw_abort(void)
+{
+#ifdef USE_LED
+	ioctl(raw_state.f, KDSETLED, (char)0xff);
+#endif
+
+	if (raw_state.graphics_flag)
+		ioctl(raw_state.f, KDSETMODE, raw_state.old_terminalmode);
+
+	ioctl(raw_state.f, KDSKBMODE, raw_state.old_kdbmode);
+
+	tcsetattr(raw_state.f, TCSAFLUSH, &raw_state.old_kdbtermios);
+}
+
 unsigned keyb_raw_count_get(void)
 {
 	log_debug(("keyb:raw: keyb_raw_count_get(void)\n"));
@@ -699,6 +718,8 @@ keyb_driver keyb_raw_driver = {
 	keyb_raw_get,
 	keyb_raw_all_get,
 	keyb_raw_led_set,
-	keyb_raw_poll
+	keyb_raw_poll,
+	0,
+	keyb_raw_abort
 };
 

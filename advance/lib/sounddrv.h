@@ -90,6 +90,15 @@ typedef struct soundb_driver_struct {
 	adv_error (*start)(double silence_time);
 	void (*stop)(void);
 	void (*volume)(double v);
+
+	/**
+	 * Stop the sound from a signal handler while the driver is active.
+	 * The signal may interrupt any code, also in other threads, so only
+	 * async-signal-safe functions are allowed. The process terminates right
+	 * after, and the system releases memory and devices.
+	 * 0 if there is nothing to restore.
+	 */
+	void (*abort)(void);
 } soundb_driver;
 
 #define SOUND_DRIVER_MAX 8
@@ -119,6 +128,12 @@ adv_error soundb_load(adv_conf* config_context);
  */
 adv_error soundb_init(unsigned* rate, adv_bool stereo_flag, double buffer_time);
 void soundb_done(void);
+
+/**
+ * Abort the sound driver.
+ * This function can be called from a signal handler, also if the sound
+ * driver isn't initialized. See soundb_driver::abort.
+ */
 void soundb_abort(void);
 
 /**

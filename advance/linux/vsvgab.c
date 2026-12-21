@@ -663,7 +663,8 @@ adv_video_driver video_svgalib_driver = {
 	svgalib_mode_generate_void,
 	svgalib_mode_import_void,
 	svgalib_mode_compare_void,
-	svgalib_crtc_container_insert_default
+	svgalib_crtc_container_insert_default,
+	0 /* no abort, svgalib is not async-signal-safe */
 };
 
 /***************************************************************************/

@@ -1094,7 +1094,8 @@ adv_video_driver video_sdl_driver = {
 	sdl_mode_generate_void,
 	sdl_mode_import_void,
 	sdl_mode_compare_void,
-	sdl_crtc_container_insert_default
+	sdl_crtc_container_insert_default,
+	0 /* no abort, SDL is not async-signal-safe and the window system or the kernel releases the display at exit */
 };
 
 /***************************************************************************/

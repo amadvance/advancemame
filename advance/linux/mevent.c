@@ -443,6 +443,7 @@ mouseb_driver mouseb_event_driver = {
 	mouseb_event_poll,
 	mouseb_event_device_name_get,
 	mouseb_event_bind,
-	mouseb_event_revbind
+	mouseb_event_revbind,
+	0 /* no abort, the kernel releases the event devices at exit */
 };
 

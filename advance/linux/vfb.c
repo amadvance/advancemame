@@ -2085,6 +2085,18 @@ static unsigned fb_mode_size(void)
 	return sizeof(fb_video_mode);
 }
 
+/**
+ * Restore the original video mode from a signal handler.
+ * On Raspberry the original timings are restored with vcgencmd and the
+ * VideoCore library, that are not async-signal-safe, so only the
+ * framebuffer geometry is restored and the display keeps the game timings.
+ */
+static void fb_abort(void)
+{
+	/* errors are ignored, the process is terminating */
+	ioctl(fb_state.fd, FBIOPUT_VSCREENINFO, &fb_state.oldinfo);
+}
+
 adv_video_driver video_fb_driver = {
 	"fb",
 	DEVICE,
@@ -2115,7 +2127,8 @@ adv_video_driver video_fb_driver = {
 	fb_mode_generate_void,
 	fb_mode_import_void,
 	fb_mode_compare_void,
-	fb_crtc_container_insert_default
+	fb_crtc_container_insert_default,
+	fb_abort
 };
 
 /***************************************************************************/

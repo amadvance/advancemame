@@ -369,6 +369,10 @@ mouseb_driver mouseb_raw_driver = {
 	mouseb_raw_button_name_get,
 	mouseb_raw_axe_get,
 	mouseb_raw_button_get,
-	mouseb_raw_poll
+	mouseb_raw_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, the kernel closes the mouse device at exit */
 };
 

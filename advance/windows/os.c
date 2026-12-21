@@ -64,7 +64,6 @@ struct os_context {
 };
 
 static struct os_context OS;
-static int OS_QUIT_SIGNAL; /**< Signal that requested the termination. */
 static int OS_SIGNAL; /**< Signal that is terminating the program. */
 static int OS_OUT_OF_MEMORY; /**< An allocation failed. */
 
@@ -662,12 +661,6 @@ int os_is_quit(void)
 	return OS.is_quit;
 }
 
-void os_quit(int signum)
-{
-	OS_QUIT_SIGNAL = signum;
-	OS.is_quit = 1;
-}
-
 static void os_restore(void)
 {
 #if defined(USE_VIDEO_SDL)
@@ -686,7 +679,7 @@ static void os_restore(void)
 	}
 #endif
 
-	SDL_Quit();
+	/* SDL_Quit() is not async-signal-safe, Windows releases the display and the audio at exit */
 
 	target_mode_reset();
 
@@ -893,9 +886,6 @@ int main(int argc, char* argv[])
 
 	file_done();
 	target_done();
-
-	if (r == 0 && OS_QUIT_SIGNAL != 0)
-		return OS_EXIT_SIGNAL + OS_QUIT_SIGNAL;
 
 	/* a positive value is a specific exit code */
 	return r < 0 ? OS_EXIT_ERROR : r;

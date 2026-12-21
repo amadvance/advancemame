@@ -324,6 +324,8 @@ keyb_driver keyb_allegro_driver = {
 	keyb_allegro_get,
 	keyb_allegro_all_get,
 	keyb_allegro_led_set,
-	keyb_allegro_poll
+	keyb_allegro_poll,
+	0,
+	0 /* no abort, keyb_abort() is not called in DOS */
 };
 

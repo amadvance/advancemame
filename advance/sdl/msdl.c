@@ -189,6 +189,10 @@ mouseb_driver mouseb_sdl_driver = {
 	0,
 	mouseb_sdl_axe_get,
 	mouseb_sdl_button_get,
-	mouseb_sdl_poll
+	mouseb_sdl_poll,
+	0,
+	0,
+	0,
+	0 /* no abort, SDL delivers the mouse as events */
 };
 

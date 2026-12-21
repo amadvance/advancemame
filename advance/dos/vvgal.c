@@ -681,6 +681,16 @@ static adv_error vgaline_scanline_set(unsigned byte_length)
 	return 0;
 }
 
+/**
+ * Restore the text mode after a signal.
+ * DOS has no threads, so the ordinary restore is used.
+ */
+static void vgaline_abort(void)
+{
+	vgaline_mode_done(1);
+	vgaline_done();
+}
+
 adv_video_driver video_vgaline_driver = {
 	"vgaline",
 	DEVICE,
@@ -711,6 +721,7 @@ adv_video_driver video_vgaline_driver = {
 	vgaline_mode_generate_void,
 	vgaline_mode_import_void,
 	vgaline_mode_compare_void,
-	vgaline_crtc_container_insert_default
+	vgaline_crtc_container_insert_default,
+	vgaline_abort
 };
 

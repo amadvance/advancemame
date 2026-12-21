@@ -544,6 +544,7 @@ soundb_driver soundb_pipewire_driver = {
 	soundb_pipewire_granularity,
 	soundb_pipewire_start,
 	soundb_pipewire_stop,
-	soundb_pipewire_volume
+	soundb_pipewire_volume,
+	0 /* no abort, PipeWire releases the stream when the connection closes at exit */
 };
 
