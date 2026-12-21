@@ -634,17 +634,6 @@ ROM_START(igmo)
 	ROM_LOAD("82s123.u66", 0x0000, 0x0020, CRC(1ba03ffe) SHA1(f5692c06ae6d20c010430c8d08f5c60e78d36dc9))
 ROM_END
 
-ROM_START(dealer)
-	ROM_REGION(0x40000, REGION_CPU1, 0)
-	ROM_LOAD("u1.bin", 0x0000, 0x2000, CRC(e06f3563) SHA1(0d58cd1f2e1ca89adb9c64d7dd520bb1f2d50f1a))
-	ROM_LOAD("u2.bin", 0x2000, 0x2000, CRC(726bbbd6) SHA1(3538f3d655899c2a0f984c43fb7545ea4be1b231))
-	ROM_LOAD("u3.bin", 0x4000, 0x2000, CRC(ab721455) SHA1(a477da0590e0431172baae972e765473e19dcbff))
-	ROM_LOAD("u4.bin", 0x6000, 0x2000, BAD_DUMP CRC(ddb903e4) SHA1(4c06a2048b1c6989c363b110a17c33180025b9c8))
-
-	ROM_REGION(0x0020, REGION_PROMS, 0)
-	ROM_LOAD("82s123.u66", 0x0000, 0x0020, NO_DUMP) /* missing */
-ROM_END
-
 /*
  * Revenger EPOS 1984
  *
@@ -746,7 +735,6 @@ GAME(1983, theglob2, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "T
 GAME(1983, theglob3, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob (set 3)", 0)
 GAME(1984, igmo, 0, epos, igmo, 0, ROT270, "Epos Corporation", "IGMO", 0)
 GAME(1983, eeekk, 0, epos, eeekk, 0, ROT270, "Epos Corporation", "Eeekk!", 0)
-GAME(1984, dealer, 0, dealer, dealer, dealer, ROT270, "Epos Corporation", "The Dealer", GAME_NOT_WORKING)
 GAME(1984, revngr84, 0, dealer, beastf, dealer, ROT270, "Epos Corporation", "Revenger '84 (newer)", 0)
 GAME(1984, revenger, revngr84, dealer, beastf, dealer, ROT270, "Epos Corporation", "Revenger '84 (older)", GAME_NOT_WORKING)
 

@@ -9,7 +9,6 @@
 #include "cpu/m6800/m6800.h"
 #include "cpu/m6809/m6809.h"
 #include "6821pia.h"
-#include "machine/ticket.h"
 #include "williams.h"
 #include "sound/dac.h"
 #include "sound/hc55516.h"
@@ -46,9 +45,6 @@ static READ8_HANDLER(williams_49way_port_0_r);
 
 /* newer-Williams routines */
 static WRITE8_HANDLER(williams2_snd_cmd_w);
-
-/* Lotto Fun-specific code */
-static READ8_HANDLER(lottofun_input_port_0_r);
 
 /* Turkey Shoot-specific code */
 static READ8_HANDLER(tshoot_input_port_0_3_r);
@@ -113,14 +109,6 @@ const pia6821_interface williams_snd_pia_intf =
 	/*inputs : A/B,CA/B1,CA/B2 */ 0, 0, 0, 0, 0, 0,
 	/*outputs: A/B,CA/B2       */ DAC_0_data_w, 0, 0, 0,
 	/*irqs   : A/B             */ williams_snd_irq, williams_snd_irq
-};
-
-/* Special PIA 0 for Lotto Fun, to handle the controls and ticket dispenser */
-const pia6821_interface lottofun_pia_0_intf =
-{
-	/*inputs : A/B,CA/B1,CA/B2 */ lottofun_input_port_0_r, input_port_1_r, 0, 0, 0, 0,
-	/*outputs: A/B,CA/B2       */ 0, ticket_dispenser_w, 0, 0,
-	/*irqs   : A/B             */ 0, 0
 };
 
 /* Special PIA 2 for Sinistar, to handle the CVSD */
@@ -257,9 +245,6 @@ static void williams_common_init(void)
 {
 	/* reset the PIAs */
 	pia_reset();
-
-	/* reset the ticket dispenser (Lotto Fun) */
-	ticket_dispenser_init(70, TICKET_MOTOR_ACTIVE_LOW, TICKET_STATUS_ACTIVE_HIGH);
 
 	/* set a timer to go off every 16 scanlines, to toggle the VA11 line and update the screen */
 	scanline_timer = timer_alloc(williams_va11_callback);
@@ -634,12 +619,6 @@ WRITE8_HANDLER(blaster_bank_select_w)
 {
 	blaster_bank = data & 15;
 	update_blaster_banking();
-}
-
-static READ8_HANDLER(lottofun_input_port_0_r)
-{
-	/* merge in the ticket dispenser status */
-	return input_port_0_r(offset) | ticket_dispenser_r(offset);
 }
 
 static READ8_HANDLER(tshoot_input_port_0_3_r)

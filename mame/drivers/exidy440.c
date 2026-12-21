@@ -214,7 +214,6 @@ static UINT8 mirror_trigger_bit;
 static UINT8 copy_protection_read;
 static UINT8 coin_state;
 static UINT8 last_coins;
-static UINT8 showdown_bank_triggered;
 
 static NVRAM_HANDLER(exidy440)
 {
@@ -396,56 +395,6 @@ static WRITE8_HANDLER(io1_w)
 			topsecex_yscroll = data;
 		break;
 	}
-}
-
-READ8_HANDLER(showdown_pld_trigger_r)
-{
-	/* bank 0 is where the PLD lives - a read here will set the trigger */
-	if (exidy440_bank == 0)
-		showdown_bank_triggered = 1;
-
-	/* just return the value from the current bank */
-	return memory_region(REGION_CPU1)[0x10000 + exidy440_bank * 0x4000 + 0x0055 + offset];
-}
-
-READ8_HANDLER(showdown_pld_select1_r)
-{
-	/* bank 0 is where the PLD lives - a read here after a trigger will set bank "1" */
-	if (exidy440_bank == 0 && showdown_bank_triggered) {
-		static const UINT8 bankdata[0x18] =
-		{
-			0x15, 0x40, 0xc1, 0x8d, 0x4c, 0x84, 0x0e, 0xce,
-			0x52, 0xd0, 0x99, 0x48, 0x80, 0x09, 0xc9, 0x45,
-			0xc4, 0x8e, 0x5a, 0x92, 0x18, 0xd8, 0x51, 0xc0
-		};
-
-		/* clear the trigger and copy the expected 24 bytes to the RAM area */
-		showdown_bank_triggered = 0;
-		memcpy(&memory_region(REGION_CPU1)[0x10000], bankdata, 0x18);
-	}
-
-	/* just return the value from the current bank */
-	return memory_region(REGION_CPU1)[0x10000 + exidy440_bank * 0x4000 + 0x00ed + offset];
-}
-
-READ8_HANDLER(showdown_pld_select2_r)
-{
-	/* bank 0 is where the PLD lives - a read here after a trigger will set bank "2" */
-	if (exidy440_bank == 0 && showdown_bank_triggered) {
-		static const UINT8 bankdata[0x18] =
-		{
-			0x11, 0x51, 0xc0, 0x89, 0x4d, 0x85, 0x0c, 0xcc,
-			0x46, 0xd2, 0x98, 0x59, 0x91, 0x08, 0xc8, 0x41,
-			0xc5, 0x8c, 0x4e, 0x86, 0x1a, 0xda, 0x50, 0xd1
-		};
-
-		/* clear the trigger and copy the expected 24 bytes to the RAM area */
-		showdown_bank_triggered = 0;
-		memcpy(&memory_region(REGION_CPU1)[0x10000], bankdata, 0x18);
-	}
-
-	/* just return the value from the current bank */
-	return memory_region(REGION_CPU1)[0x10000 + exidy440_bank * 0x4000 + 0x1243 + offset];
 }
 
 static ADDRESS_MAP_START(readmem_cpu1, ADDRESS_SPACE_PROGRAM, 8)
@@ -890,59 +839,6 @@ INPUT_PORTS_START(whodunit)
 	PORT_START /* start button */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START /* coin counters */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START /* fake analog X */
-	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_X) PORT_MINMAX(0, 255) PORT_SENSITIVITY(50) PORT_KEYDELTA(10)
-
-	PORT_START /* fake analog Y */
-	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_Y) PORT_MINMAX(0, 255) PORT_SENSITIVITY(70) PORT_KEYDELTA(10)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(showdown)
-	PORT_START /* player inputs and logic board dips */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1)
-	PORT_DIPNAME(0x0c, 0x0c, "Hands")
-	PORT_DIPSETTING(0x08, "1")
-	PORT_DIPSETTING(0x0c, "2")
-	PORT_DIPSETTING(0x04, "3")
-	PORT_DIPSETTING(0x00, "4")
-	PORT_DIPNAME(0x30, 0x30, DEF_STR(Difficulty))
-	PORT_DIPSETTING(0x00, DEF_STR(Easy))
-	PORT_DIPSETTING(0x30, DEF_STR(Normal))
-	PORT_DIPSETTING(0x20, DEF_STR(Hard))
-	PORT_DIPSETTING(0x10, DEF_STR(Hardest))
-	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START /* audio board dips */
-	COINAGE
-	PORT_DIPNAME(0x70, 0x70, DEF_STR( Unknown ))
-	PORT_DIPSETTING(0x07, "1")
-	PORT_DIPSETTING(0x06, "2")
-	PORT_DIPSETTING(0x05, "3")
-	PORT_DIPSETTING(0x04, "4")
-	PORT_DIPSETTING(0x03, "5")
-	PORT_DIPSETTING(0x02, "6")
-	PORT_DIPSETTING(0x01, "7")
-	PORT_DIPSETTING(0x00, "1/Freeplay")
-	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-
-	PORT_START /* start button */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1) PORT_NAME("Action")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Bet-All")
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_NAME("Gold")
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_NAME("Blue")
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON7) PORT_NAME("Red")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON8) PORT_NAME("White")
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START /* coin counters */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
@@ -1597,59 +1493,6 @@ ROM_START(whodunit8)
 	ROM_LOAD("wda6.t1", 0x1e000, 0x2000, CRC(38363b52) SHA1(4b1c3225a32882e35e5af742f1c6b1e665722fd4))
 ROM_END
 
-ROM_START(showdown)
-	ROM_REGION(0x50000, REGION_CPU1, 0) /* 64k for code for the first CPU, plus lots of banked ROMs */
-	ROM_LOAD("showda1.bin", 0x08000, 0x2000, CRC(e4031507) SHA1(3d5183cd049be843fd38e3d1bd2d0a305df723bd))
-	ROM_LOAD("showd3a.bin", 0x0a000, 0x2000, CRC(e7de171e) SHA1(881a2b596949de3b4bb1263e2aa08faeb3051a6e))
-	ROM_LOAD("showd4a.bin", 0x0c000, 0x2000, CRC(5c8683c9) SHA1(81d0880fcbd3c1662ea4dd1662d6987adbdb4f71))
-	ROM_LOAD("showd6a.bin", 0x0e000, 0x2000, CRC(4a408379) SHA1(1ec83b7416f948bc31bafa8ddaa87c23490bce16))
-	ROM_LOAD("showd11e.bin", 0x1e000, 0x2000, CRC(1c6b34e5) SHA1(ae5ddd80d5fdc89274f44a30c4ec1aa325b26cc7))
-	ROM_LOAD("showd1d.bin", 0x20000, 0x2000, CRC(db4c8cf6) SHA1(11fb37afb87b926f94f23abf90fb537a3a867aec))
-	ROM_LOAD("showd3d.bin", 0x22000, 0x2000, CRC(24242867) SHA1(aa109231cad5fcb9e24578b567ff0fe50a72be44))
-	ROM_LOAD("showd4d.bin", 0x24000, 0x2000, CRC(36f247e9) SHA1(749f5ea3307bfc02bced9535ebd733bb1297a0ae))
-	ROM_LOAD("showd6d.bin", 0x26000, 0x2000, CRC(c9b14d8d) SHA1(48e66f5a4dc63c3948e32aeb0a151c8f9d2082b2))
-	ROM_LOAD("showd7d.bin", 0x28000, 0x2000, CRC(fd054cd2) SHA1(a7fcedd30c088d2cb9fe013eaa1214b48f3569ab))
-	ROM_LOAD("showd8d.bin", 0x2a000, 0x2000, CRC(8bf32822) SHA1(91a1ab0bc6aac3dfe7b7e60e3d35e7d4909aa09d))
-	ROM_LOAD("showd10d.bin", 0x2c000, 0x2000, CRC(a2051da2) SHA1(f879459a90a00c9dc4ba0b1e8895bc1352286a8a))
-	ROM_LOAD("showd11d.bin", 0x2e000, 0x2000, CRC(0748f345) SHA1(c435cd0769aa44162b3f7aa1bc230cadf572ca73))
-	ROM_LOAD("showd1c.bin", 0x30000, 0x2000, CRC(c016cf73) SHA1(30221e5f878354933b8caf8c644f2c6f1e5dcd30))
-	ROM_LOAD("showd3c.bin", 0x32000, 0x2000, CRC(652503ee) SHA1(90c76bb5d59ce0626d1d7f3feaea05ef984f9551))
-	ROM_LOAD("showd4c.bin", 0x34000, 0x2000, CRC(b4dab193) SHA1(e028d2c865e7607f43bb7b4f2afe75082618a47b))
-	ROM_LOAD("showd6c.bin", 0x36000, 0x2000, CRC(a1e6a2b3) SHA1(b75a0355e1245a8ca0dc438c66a96c064b7ab40a))
-	ROM_LOAD("showd7c.bin", 0x38000, 0x2000, CRC(bc1bea93) SHA1(77fcfef6c509186af394f0ad67717c11ca447fb7))
-	ROM_LOAD("showd8c.bin", 0x3a000, 0x2000, CRC(337dd7fa) SHA1(4df916968f5a2e12cdc8bab585f58b6f6a9d2f4c))
-	ROM_LOAD("showd10c.bin", 0x3c000, 0x2000, CRC(3ad32d71) SHA1(1a032eb136c56b97305e64572730a40c40d9c52b))
-	ROM_LOAD("showd11c.bin", 0x3e000, 0x2000, CRC(5fe91932) SHA1(f4f880c55e72159a6754f7c939b4dbb16522e3ad))
-	ROM_LOAD("showd1b.bin", 0x40000, 0x2000, CRC(54ff987e) SHA1(ea50a6e2b6c409403cec035f96f4672814e153e2))
-	ROM_LOAD("showd3b.bin", 0x42000, 0x2000, CRC(e302e915) SHA1(cb2413c24503fd2363f6e717e8de558f771427a4))
-	ROM_LOAD("showd4b.bin", 0x44000, 0x2000, CRC(1b981516) SHA1(16c417c9c1918a00dee976f3513925f8f28e6f41))
-	ROM_LOAD("showd6b.bin", 0x46000, 0x2000, CRC(4ee00996) SHA1(7201aef40f6ea3b73d0c009117c174f19d97b98e))
-	ROM_LOAD("showd7b.bin", 0x48000, 0x2000, CRC(018b7c00) SHA1(04879f476687e087d21bd8d5f439f3e45d39d142))
-	ROM_LOAD("showd8b.bin", 0x4a000, 0x2000, CRC(024fe6ee) SHA1(4287091e65c58aec75c54e320c534d41def951f9))
-	ROM_LOAD("showd10b.bin", 0x4c000, 0x2000, CRC(0b318dfe) SHA1(feb65530ea3aea6b0786875dc48d96e07d579636))
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("showd1h.bin", 0x0e000, 0x2000, CRC(6a10ff47) SHA1(ee57de74ab9a5cfe5726212a9b905e91e6461225))
-
-	ROM_REGION(0x20000, REGION_SOUND1, 0)
-	ROM_LOAD("showd2k.bin", 0x00000, 0x2000, CRC(67a86f7f) SHA1(a4f70aab90acd2502e8f3f39efdafcd71b1a22b4))
-	ROM_LOAD("showd2l.bin", 0x02000, 0x2000, CRC(0bb8874b) SHA1(8b643dbd5412a713b3e2831dd1ba2b7d1f613ac2))
-	ROM_LOAD("showd2m.bin", 0x04000, 0x2000, CRC(8b77eac8) SHA1(d70038cd6655e71c6488c555ecb1d1a424d00d49))
-	ROM_LOAD("showd2n.bin", 0x06000, 0x2000, CRC(78e6eed6) SHA1(d9218745fc497a67373b0f6fd82caeef33bb4b3e))
-	ROM_LOAD("showd2p.bin", 0x08000, 0x2000, CRC(03a13435) SHA1(1965d26a2f294e883cc6a13bc89bf0c28e30d28e))
-	ROM_LOAD("showd2r.bin", 0x0a000, 0x2000, CRC(1b6b7eac) SHA1(b30965203807d8b863e8b2863a222d2e614eee2d))
-	ROM_LOAD("showd2s.bin", 0x0c000, 0x2000, CRC(b88aeb82) SHA1(62d87430c7aec1aec892a15e45fb257206d8cf94))
-	ROM_LOAD("showd2t.bin", 0x0e000, 0x2000, CRC(5c801f4d) SHA1(e6dbb2d2815b9d848c0580cff47d1f0d10c1906d))
-	ROM_LOAD("showd1k.bin", 0x10000, 0x2000, CRC(4e1f4f15) SHA1(cf075e09eaeab1e630b5b2e28c806d4c34eece48))
-	ROM_LOAD("showd1l.bin", 0x12000, 0x2000, CRC(6779a745) SHA1(de7d8e39f053eaa45238844e477732295d9af494))
-	ROM_LOAD("showd1m.bin", 0x14000, 0x2000, CRC(9cebd8ea) SHA1(ff8121c16e8fe93a59c49c20459287f6b002bbbc))
-	ROM_LOAD("showd1n.bin", 0x16000, 0x2000, CRC(689d8a3f) SHA1(aa592b9edcac8d264c9c89871283dfeebce2300e))
-	ROM_LOAD("showd1p.bin", 0x18000, 0x2000, CRC(862b350d) SHA1(12e6c92ba424df578eac5a820a68aaaffd73c577))
-	ROM_LOAD("showd1r.bin", 0x1a000, 0x2000, CRC(95b099ed) SHA1(1327852712ade3fc96bd8192045c081c4d32f4ba))
-	ROM_LOAD("showd1s.bin", 0x1c000, 0x2000, CRC(8f230881) SHA1(daa8efc355fb042b2fce89a0d2950a90e56a806f))
-	ROM_LOAD("showd1t.bin", 0x1e000, 0x2000, CRC(70e724c7) SHA1(df2905f91038693c87452813216aa86bbb81521b))
-ROM_END
-
 #define SET_PARAMS(top, p0, p2, p3, mv, mt, cpr) \
 	exidy440_topsecret = top; \
 	port_0_xor = p0; \
@@ -1695,22 +1538,6 @@ static DRIVER_INIT(whodunit)
 {
 	SET_PARAMS(0, 0xff, 0xff, 0x04, 1, 0, 0x00);
 }
-static DRIVER_INIT(showdown)
-{
-	SET_PARAMS(0, 0xff, 0xff, 0x04, 0, 0, 0x00);
-
-	/* set up the fake PLD */
-	showdown_bank_triggered = 0;
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4055, 0x4055, 0, 0, showdown_pld_trigger_r);
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x40ed, 0x40ed, 0, 0, showdown_pld_select1_r);
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5243, 0x5243, 0, 0, showdown_pld_select2_r);
-
-	/* ensure that we're triggered to bank "1" to start */
-	exidy440_bank = 0;
-	showdown_pld_trigger_r(0);
-	showdown_pld_select1_r(0);
-}
-
 GAME(1983, crossbow, 0, exidy440, crossbow, crossbow, ROT0, "Exidy", "Crossbow (version 2.0)", 0)
 GAME(1984, cheyenne, 0, exidy440, cheyenne, cheyenne, ROT0, "Exidy", "Cheyenne (version 1.0)", 0)
 GAME(1985, combat, 0, exidy440, combat, combat, ROT0, "Exidy", "Combat (version 3.0)", 0)
@@ -1723,5 +1550,4 @@ GAME(1987, hitnmiss, 0, exidy440, hitnmiss, hitnmiss, ROT0, "Exidy", "Hit 'n Mis
 GAME(1987, hitnmiss2, hitnmiss, exidy440, hitnmiss, hitnmiss, ROT0, "Exidy", "Hit 'n Miss (version 2.0)", 0)
 GAME(1988, whodunit, 0, exidy440, whodunit, whodunit, ROT0, "Exidy", "Who Dunit (version 9.0)", 0)
 GAME(1988, whodunit8, whodunit, exidy440, whodunit, whodunit, ROT0, "Exidy", "Who Dunit (version 8.0)", 0)
-GAME(1988, showdown, 0, exidy440, showdown, showdown, ROT0, "Exidy", "Showdown (version 5.0)", 0)
 

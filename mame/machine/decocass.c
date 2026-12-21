@@ -1529,15 +1529,6 @@ MACHINE_RESET(castfant)
 	decocass_dongle_r = decocass_type1_map3_r;
 }
 
-MACHINE_RESET(cluckypo)
-{
-	decocass_init_common();
-	LOG(0, ("dongle type #1 (DE-0061 flip 1-3)\n"));
-	decocass_dongle_r = decocass_type1_r;
-	type1_inmap = MAKE_MAP(0, 3, 2, 1, 4, 5, 6, 7);
-	type1_outmap = MAKE_MAP(0, 3, 2, 1, 4, 5, 6, 7);
-}
-
 MACHINE_RESET(cterrani)
 {
 	decocass_init_common();

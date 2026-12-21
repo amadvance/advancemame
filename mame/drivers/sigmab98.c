@@ -444,51 +444,6 @@ static READ8_HANDLER(gegege_regs2_r)
 }
 
 /**
- * Minna Ganbare! Dash Hero
- */
-static WRITE8_HANDLER(dashhero_regs2_w)
-{
-	if (offset == 0) {
-		reg2 = data;
-		return;
-	}
-
-	switch (reg2) {
-	case 0x75 :
-	case 0xb5 :
-	case 0xf5 :
-		rambank = data;
-		switch (data) {
-		case 0x32 : set_rambank(0); break;
-		case 0x34 : set_rambank(1); break;
-		case 0x36 : set_rambank(2); break;
-		case 0x39 : set_rambank(3); break;
-		default :
-			logerror("%04x: unknown ram bank = %02x\n", activecpu_get_pc(), data);
-		}
-		break;
-	default :
-		logerror("%04x: unknown reg2 written: %02x = %02x\n", activecpu_get_pc(), reg2, data);
-	}
-}
-
-static READ8_HANDLER(dashhero_regs2_r)
-{
-	if (offset == 0)
-		return reg2;
-
-	switch (reg2) {
-	case 0x75 :
-	case 0xb5 :
-	case 0xf5 :
-		return rambank;
-	default :
-		logerror("%04x: unknown reg2 read: %02x\n", activecpu_get_pc(), reg2);
-		return 0x00;
-	}
-}
-
-/**
  * Serial EEPROM access, the clock is the rising edge of bit 4
  */
 static WRITE8_HANDLER(eeprom_w)
@@ -592,20 +547,6 @@ static ADDRESS_MAP_START(gegege_io_map, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xe5, 0xe5) AM_READ(MRA8_NOP)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START(dashhero_io_map, ADDRESS_SPACE_IO, 8)
-	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x00) AM_READWRITE(YMZ280B_data_0_r, YMZ280B_register_0_w)
-	AM_RANGE(0x01, 0x01) AM_READWRITE(YMZ280B_status_0_r, YMZ280B_data_0_w)
-	AM_RANGE(0xa0, 0xa1) AM_READWRITE(gegege_regs_r, gegege_regs_w)
-	AM_RANGE(0xa4, 0xa5) AM_READWRITE(dashhero_regs2_r, dashhero_regs2_w)
-	AM_RANGE(0xc0, 0xc0) AM_READWRITE(eeprom_r, eeprom_w)
-	AM_RANGE(0xc2, 0xc2) AM_READ(button_r)
-	AM_RANGE(0xc4, 0xc4) AM_READWRITE(input_port_2_r, c4_w)
-	AM_RANGE(0xc6, 0xc6) AM_WRITE(c6_w)
-	AM_RANGE(0xc8, 0xc8) AM_WRITE(c8_w)
-	AM_RANGE(0xe5, 0xe5) AM_READ(MRA8_NOP)
-ADDRESS_MAP_END
-
 static const gfx_layout layout_16x16x4 =
 {
 	16, 16,
@@ -677,19 +618,6 @@ INPUT_PORTS_START(sigma_3b)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON3)
 INPUT_PORTS_END
 
-/* 5 buttons (plus bet and payout) */
-INPUT_PORTS_START(sigma_5b)
-	PORT_INCLUDE(sigma_1b)
-
-	PORT_MODIFY("BUTTON")
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON2)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON3)
-
-	PORT_MODIFY("PAYOUT")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON5)
-INPUT_PORTS_END
-
 /* joystick (plus bet and payout) */
 INPUT_PORTS_START(sigma_js)
 	PORT_INCLUDE(sigma_1b)
@@ -731,14 +659,6 @@ static NVRAM_HANDLER(sigmab98)
 		} else
 			memset(nvram, 0, NVRAM_SIZE);
 	}
-}
-
-/**
- * Dashhero doesn't keep the battery backed RAM between sessions
- */
-static NVRAM_HANDLER(dashhero)
-{
-	nvram_handler_93C46(file, read_or_write);
 }
 
 static struct YMZ280Binterface ymz280b_intf =
@@ -786,13 +706,6 @@ static MACHINE_DRIVER_START(dodghero)
 	MDRV_CPU_IO_MAP(dodghero_io_map, 0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(dashhero)
-	MDRV_IMPORT_FROM(sigmab98)
-	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_IO_MAP(dashhero_io_map, 0)
-	MDRV_NVRAM_HANDLER(dashhero)
-MACHINE_DRIVER_END
-
 ROM_START(dodghero)
 	ROM_REGION(0x22000, REGION_CPU1, 0)
 	ROM_LOAD("b9802-1d.ic7", 0x00000, 0x20000, CRC(093492e3) SHA1(d4dd104dc2410d97add532eea031cbc1ede3b0b1))
@@ -804,64 +717,6 @@ ROM_START(dodghero)
 	ROM_REGION(0x100000, REGION_SOUND1, 0)
 	ROM_LOAD("b9802-5.ic16", 0x00000, 0x80000, CRC(4840bdbd) SHA1(82f286ef848df9b6dcb5ff3b3aaa11d8e93e995b))
 	ROM_LOAD("b9802-6.ic26", 0x80000, 0x80000, CRC(d83d8537) SHA1(9a5afdc68417db828a09188d653552452930b136))
-ROM_END
-
-ROM_START(sushimar)
-	ROM_REGION(0x22000, REGION_CPU1, 0)
-	ROM_LOAD("b9803-1c.ic7", 0x00000, 0x20000, CRC(8ad3b7be) SHA1(14d8cec6723f230d4167de91b5b1103fe40755bc))
-
-	ROM_REGION(0x100000, REGION_GFX1, 0)
-	ROM_LOAD("b9803-2.ic12", 0x00000, 0x80000, CRC(cae710a4) SHA1(c0511412d8feaa032b8bcd72074522d1b90f22b2))
-	ROM_LOAD("b9803-03.ic13", 0x80000, 0x80000, CRC(f69f37f6) SHA1(546045b50dbc3ef45fc4dd1c7f2f6a23dfdc53d8))
-
-	ROM_REGION(0x80000, REGION_SOUND1, 0)
-	ROM_LOAD("b9803-5a.ic16", 0x00000, 0x80000, CRC(da3f36aa) SHA1(0caffbe6726afd41763f25378f8820724aa7bbce))
-ROM_END
-
-/*
- * GeGeGe no Kitarou Youkai Slot
- * (C) 1997 Banpresto, Sigma
- * PCB:
- *   (c) 1997 Sigma B-98-1 MAIN PCB
- *   970703 (Sticker)
- * CPU:
- *   TAXAN KY-80 YAMAHA 9650 AZGC (@IC1)
- *   XTAL ?? (@X1)
- * Video:
- *   TAXAN KY-3211 9722 AZGC (@IC11)
- *   XTAL 27.000 MHz (@XOSC1)
- *   M548262-60 (@IC24) - 262144-Word x 8-Bit Multiport DRAM
- * Sound:
- *   YAMAHA YMZ280B-F (@IC14)
- *   XTAL ?? (@X2)
- *   Trimmer
- * Other:
- *   93C46AN EEPROM (@IC5)
- *   MAX232CPE (@IC6)
- *   Battery (@BAT)
- */
-ROM_START(b3rinsya)
-	ROM_REGION(0x20000, REGION_CPU1, 0)
-	ROM_LOAD("b9805-1c.ic7", 0x00000, 0x20000, CRC(a8cde2f4) SHA1(74d1f3f1710084d788a71dec0366f2c3f756fdf8))
-
-	ROM_REGION(0x100000, REGION_GFX1, 0)
-	ROM_LOAD("b9805-2.ic12", 0x00000, 0x80000, CRC(7ec2e957) SHA1(1eb9095663d4f8f8f0c77f151918af1978332b3d))
-	ROM_LOAD("b9805-3.ic13", 0x80000, 0x80000, CRC(449d0848) SHA1(63e91e4be8b58a6ebf1777ed5a9c23416bacba48))
-
-	ROM_REGION(0x80000, REGION_SOUND1, 0)
-	ROM_LOAD("b9805-5.ic16", 0x00000, 0x80000, CRC(f686f886) SHA1(ab68d12c5cb3a9fbc8a178739f39a2ff3104a0a1))
-ROM_END
-
-ROM_START(pepsiman)
-	ROM_REGION(0x20000, REGION_CPU1, 0)
-	ROM_LOAD("b9806-1a.ic7", 0x00000, 0x20000, CRC(3152fe90) SHA1(98a8ae1bd3a4381cec11ba8b3e9cdad71c7bd05a))
-
-	ROM_REGION(0x100000, REGION_GFX1, 0)
-	ROM_LOAD("b9806-2.ic12", 0x00000, 0x80000, CRC(82f650ea) SHA1(c0b214fdc39329e2136707bc195d470d4b613509))
-	ROM_LOAD("b9806-3.ic13", 0x80000, 0x80000, CRC(07dc548e) SHA1(9419c0cac289a9894cce1a10924f40e146e2ff8a))
-
-	ROM_REGION(0x80000, REGION_SOUND1, 0)
-	ROM_LOAD("b9806-5.ic16", 0x00000, 0x80000, CRC(6d405dfb) SHA1(e65ffe1279680097894754e379d7ad638657eb49))
 ROM_END
 
 ROM_START(tbeastw2)
@@ -890,19 +745,6 @@ ROM_START(ucytokyu)
 	ROM_REGION(0x100000, REGION_SOUND1, 0)
 	ROM_LOAD("b9809-5.ic16", 0x00000, 0x80000, CRC(470006e6) SHA1(34c82fae7364eb5288de5c8128d72d7e5772c526))
 	ROM_LOAD("b9809-6.ic26", 0x80000, 0x80000, CRC(4e2d5fdf) SHA1(af1357b0f6a407890ecad26a18d2b4e223802693))
-ROM_END
-
-ROM_START(dashhero)
-	ROM_REGION(0x20000, REGION_CPU1, 0)
-	ROM_LOAD("b098111-0101.ic7", 0x00000, 0x20000, CRC(46488393) SHA1(898bafbf5273b368cf963d863fb93e9fa0da816f))
-
-	ROM_REGION(0x180000, REGION_GFX1, 0)
-	ROM_LOAD("b98114-0100.ic12", 0x000000, 0x80000, CRC(067625ea) SHA1(f9dccfc85adbb840da7512db0c88f554b453d2d2))
-	ROM_LOAD("b98115-0100.ic13", 0x080000, 0x80000, CRC(d6f0b89d) SHA1(33b5f2f6529fd9a145ccb1b4deffabf5fa0d46cb))
-	ROM_LOAD("b98116-0100.ic17", 0x100000, 0x80000, CRC(c0dbe953) SHA1(a75e202a0c1be988b8fd7d4ee23ebc82f6110e5f))
-
-	ROM_REGION(0x80000, REGION_SOUND1, 0)
-	ROM_LOAD("b098112-0100.ic16", 0x00000, 0x80000, CRC(26e5d6f5) SHA1(6fe6a26e51097886db58a6619b12a73cd21e7130))
 ROM_END
 
 /**
@@ -942,22 +784,7 @@ static DRIVER_INIT(gegege)
 	init_banks(0x18, 0x1000, 2);
 }
 
-static DRIVER_INIT(dashhero)
-{
-	UINT8* rom = memory_region(REGION_CPU1);
-
-	rom[0x8138] = 0x00;
-	rom[0x8139] = 0x00;
-	rom[0x8162] = 0x00;
-	rom[0x8163] = 0x00;
-	init_banks(0x18, 0x1000, 4);
-}
-
 GAME(1997, dodghero, 0, dodghero, sigma_1b, dodghero, ROT0, "Sigma", "Minna Atsumare! Dodge Hero", 0)
-GAME(1997, sushimar, 0, dodghero, sigma_3b, dodghero, ROT0, "Sigma", "Itazura Daisuki! Sushimaru Kun", 0)
-GAME(1997, b3rinsya, 0, sigmab98, sigma_5b, gegege, ROT0, "Sigma", "Burning Sanrinsya - Burning Tricycle", 0)
-GAME(1997, pepsiman, 0, sigmab98, sigma_3b, gegege, ROT0, "Sigma", "PEPSI Man", 0)
 GAME(1998, tbeastw2, 0, sigmab98, sigma_3b, gegege, ROT0, "Sigma / Transformer Production Company / Takara", "Transformers Beast Wars II", 0)
 GAME(1997, ucytokyu, 0, sigmab98, sigma_js, gegege, ROT0, "Sigma", "Uchuu Tokkyuu Medalian", 0)
-GAME(2000, dashhero, 0, sigmab98, sigma_1b, dashhero, ROT0, "Sigma", "Minna Ganbare! Dash Hero", GAME_NOT_WORKING)
 

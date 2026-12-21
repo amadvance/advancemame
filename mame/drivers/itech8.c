@@ -1178,39 +1178,6 @@ INPUT_PORTS_START(sstrike)
 	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(50) PORT_KEYDELTA(100) PORT_RESET PORT_REVERSE PORT_PLAYER(1)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(pokrdice)
-	PORT_START /* 40 */
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SPECIAL) /* input from sound board */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Lower Right") PORT_CODE(KEYCODE_3_PAD)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_DIPNAME(0x08, 0x08, DEF_STR(Cabinet))
-	PORT_DIPSETTING(0x08, DEF_STR(Upright))
-	PORT_DIPSETTING(0x00, DEF_STR(Cocktail))
-	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x00, DEF_STR(Off))
-	PORT_DIPSETTING(0x10, DEF_STR(On))
-	PORT_BIT(0x60, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_LOW)
-
-	PORT_START /* 60 */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Upper Right") PORT_CODE(KEYCODE_9_PAD)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_NAME("Middle") PORT_CODE(KEYCODE_5_PAD)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_NAME("Lower Left") PORT_CODE(KEYCODE_1_PAD)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Raise")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Upper Left") PORT_CODE(KEYCODE_7_PAD)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Play")
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
-
-	PORT_START /* 80 */
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	UNUSED_ANALOG /* analog C */
-	UNUSED_ANALOG /* analog D */
-	UNUSED_ANALOG /* analog E */
-	UNUSED_ANALOG /* analog F */
-INPUT_PORTS_END
-
 INPUT_PORTS_START(hstennis)
 	PORT_START /* 40 */
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SPECIAL) /* input from sound board */
@@ -1735,17 +1702,6 @@ static MACHINE_DRIVER_START(slikshot_lo)
 	MDRV_VIDEO_UPDATE(slikshot)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(slikshot_lo_noz80)
-
-	/* basic machine hardware */
-	MDRV_IMPORT_FROM(itech8_core_lo)
-	MDRV_IMPORT_FROM(itech8_sound_ym2203)
-
-	/* video hardware */
-	MDRV_VISIBLE_AREA(0, 255, 0, 239)
-	MDRV_VIDEO_UPDATE(itech8_2page)
-MACHINE_DRIVER_END
-
 static MACHINE_DRIVER_START(hstennis_hi)
 
 	/* basic machine hardware */
@@ -2130,23 +2086,6 @@ ROM_START(sstrike)
 	ROM_LOAD("super_strike_srom0.srom0", 0x00000, 0x20000, CRC(6ff390b9) SHA1(f31dae9e31f3fc83b9253e49fd4204820db3587e))
 ROM_END
 
-ROM_START(pokrdice)
-	ROM_REGION(0x1c000, REGION_CPU1, 0)
-	ROM_LOAD("pd-v1.7_u5.u5", 0x04000, 0x4000, CRC(5e24be82) SHA1(97e50cc023ff651fb09cc5e85a1bef1bc234ccb9))
-	ROM_CONTINUE(0x10000, 0xc000)
-	ROM_COPY(REGION_CPU1, 0x14000, 0x8000, 0x8000)
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("pd-snd.u27", 0x08000, 0x8000, CRC(4925401c) SHA1(e35983bec4a0dd4cb1d942fd909790b1adeb415d))
-
-	ROM_REGION(0xc0000, REGION_GFX1, 0)
-	ROM_LOAD("pd-grom0.grom0", 0x00000, 0x20000, CRC(7c2573e7) SHA1(d6a2a16277ad854c66927d88c5617d05eefe1057))
-	ROM_LOAD("pd-grom1.grom1", 0x20000, 0x20000, CRC(e7c06aeb) SHA1(4be54b078d886359bf6ed376019cc1f6f04f52d6))
-
-	ROM_REGION(0x20000, REGION_SOUND1, 0)
-	ROM_LOAD("pd-srom0.srom0", 0x00000, 0x10000, CRC(f85dbd6f) SHA1(fce53019432e4a84e52f0ae1996b2e0d94b32bc0))
-ROM_END
-
 ROM_START(hstennis)
 	ROM_REGION(0x1c000, REGION_CPU1, 0)
 	ROM_LOAD("ten.bim_v1.1_u5.u5", 0x04000, 0x4000, CRC(faffab5c) SHA1(4de525f6adb16205c47788b78aecdebd57008295))
@@ -2521,7 +2460,6 @@ GAME(1990, slikshot17, slikshot, slikshot_hi, slikshot, slikshot, ROT90, "Grand 
 GAME(1990, slikshot16, slikshot, slikshot_hi, slikshot, slikshot, ROT90, "Grand Products / Incredible Technologies", "Slick Shot (v1.6)", 0)
 GAME(1990, dynobop, 0, slikshot_hi, dynobop, slikshot, ROT90, "Grand Products / Incredible Technologies", "Dyno Bop (v1.1)", 0)
 GAME(1990, sstrike, 0, slikshot_lo, sstrike, sstrike, ROT270, "Strata / Incredible Technologies", "Super Strike Bowling (v1)", 0)
-GAME(1991, pokrdice, 0, slikshot_lo_noz80, pokrdice, 0, ROT90, "Strata / Incredible Technologies", "Poker Dice (v1.7)", 0)
 
 /* Hot Shots Tennis-style PCB */
 GAME(1990, hstennis, 0, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.1)", 0)

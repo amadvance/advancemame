@@ -2138,32 +2138,6 @@ ROM_START(mwalkj)
 ROM_END
 
 /*
- * Pontoon, Sega System 18
- * CPU: FD1094 317-0153
- * ROM Board: 171-5873B
- */
-ROM_START(pontoon)
-	ROM_REGION(0x080000, REGION_CPU1, 0) /* 68000 code */
-	ROM_LOAD16_BYTE("epr-13175.a6", 0x000000, 0x40000, CRC(a2a5d0f5) SHA1(e22b13f152e0edadeb0f84b4a93ad366201cbae9))
-	ROM_LOAD16_BYTE("epr-13174.a5", 0x000001, 0x40000, CRC(db976b13) SHA1(3970968b21491beb8aac109eeb753b69ca752205))
-
-	ROM_REGION(0x2000, REGION_USER1, 0) /* decryption key */
-	ROM_LOAD("317-0153.key", 0x0000, 0x2000, CRC(bcac8c7a) SHA1(1ee9db8f21a55cbfc391af9731d6a1dcf7f2d4c2))
-
-	ROM_REGION(0xc0000, REGION_GFX1, ROMREGION_DISPOSE) /* tiles */
-	ROM_LOAD("epr-13097.b1", 0x00000, 0x40000, CRC(6474b245) SHA1(af7db8ac8e74628a8ba61d0860960deeca4a3e3f))
-	ROM_LOAD("epr-13098.b2", 0x40000, 0x40000, CRC(89fc9a9b) SHA1(d98691eb5fef8aca4ad5e416d0a3797d6ca9b012))
-	ROM_LOAD("epr-13099.b3", 0x80000, 0x40000, CRC(790e0ac6) SHA1(a4999b7015ef27d6cbe4f53bc0d7fe05ee40d178))
-
-	ROM_REGION16_BE(0x80000, REGION_GFX2, 0) /* sprites */
-	ROM_LOAD16_BYTE("epr-13173.b11", 0x000001, 0x40000, CRC(40a0ddfa) SHA1(f3917361f627865d2f1a22791904da056ce8a93a))
-	ROM_LOAD16_BYTE("epr-13176.a11", 0x000000, 0x40000, CRC(1184fbd2) SHA1(685ee2d7c4a0134af13ccf5d15f2e56a6b905195))
-
-	ROM_REGION(0x210000, REGION_CPU2, ROMREGION_ERASEFF) /* sound CPU */
-	ROM_LOAD("epr-12826a.a4", 0x10000, 0x20000, CRC(d41e2a3f) SHA1(087a6515ebefc3252a1feab5bf7b8a22bff9e379))
-ROM_END
-
-/*
  * Shadow Dancer, Sega System 18
  * CPU: 68000
  * ROM Board: 171-5873B
@@ -2455,7 +2429,6 @@ GAME(1990, lghostj, lghost, lghost, lghost, lghost, ROT0, "Sega", "Laser Ghost (
 GAME(1990, mwalk, 0, system18_8751, mwalk, generic_5874, ROT0, "Sega", "Michael Jackson's Moonwalker (World) (FD1094/8751 317-0159)", 0)
 GAME(1990, mwalku, mwalk, system18_8751, mwalka, generic_5874, ROT0, "Sega", "Michael Jackson's Moonwalker (US) (FD1094/8751 317-0158)", 0)
 GAME(1990, mwalkj, mwalk, system18_8751, mwalk, generic_5874, ROT0, "Sega", "Michael Jackson's Moonwalker (Japan) (FD1094/8751 317-0157)", 0)
-GAME(1989, pontoon, 0, system18, shdancer, generic_5874, ROT0, "Sega", "Pontoon (FD1094 317-0153)", GAME_NOT_WORKING)
 GAME(1989, shdancer, 0, system18, shdancer, generic_shad, ROT0, "Sega", "Shadow Dancer (World)", 0)
 GAME(1989, shdancerj, shdancer, system18, shdancer, generic_shad, ROT0, "Sega", "Shadow Dancer (Japan)", 0)
 GAME(1989, shdancer1, shdancer, system18, shdancer, generic_shad, ROT0, "Sega", "Shadow Dancer (US)", 0)
