@@ -238,11 +238,13 @@ def read_rom_dirs():
 	path = os.path.expanduser("~/.advance/advmame.rc")
 	if not os.path.exists(path):
 		return []
+	dirs = []
 	with open(path, encoding="latin-1") as f:
 		for line in f:
-			if line.startswith("dir_rom "):
-				return [d for d in line.split(None, 1)[1].strip().split(":") if d]
-	return []
+			# the CHD files are searched also in the image directories
+			if line.startswith(("dir_rom ", "dir_image ")):
+				dirs.extend(d for d in line.split(None, 1)[1].strip().split(":") if d)
+	return dirs
 
 
 def chd_present(dirs, machines, name, disk):
@@ -816,12 +818,13 @@ def main():
 	# --- missing clones of the families already present
 	lines = []
 	for fam in sorted(missing_clones):
-		lines.append("%s:" % fam)
+		# the wider field aligns the parent description with the ones of the indented clones
+		lines.append("%-18s %s%s%s" % (fam, mame[fam].description, cat_note(fam), chd_note(mame[fam])))
 		for c in missing_clones[fam]:
 			lines.append("    %-14s %s%s%s" % (c, mame[c].description, cat_note(c), chd_note(mame[c])))
 	section("Missing MAME clones of families that AdvanceMAME already has (%d)" % sum(len(v) for v in missing_clones.values()),
 		"MAME clones missing in AdvanceMAME, for families of which AdvanceMAME already has the parent or some clone, "
-		"with the same exclusions of #4. Grouped by family.",
+		"with the same exclusions of #4. Grouped by family, each headed by its MAME parent.",
 		lines)
 
 	# --- games of the non arcade categories, with the category of category.ini or catver.ini
