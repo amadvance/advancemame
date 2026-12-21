@@ -8925,7 +8925,6 @@ const game_driver * const drivers[] =
 	DRIVER( tetriskr )	/* (c) 1988? bootleg */
 	DRIVER( smotor )
 	DRIVER( pokerout )
-	DRIVER( lucky8 )	/* (c) 1989 Falcon */
 	DRIVER( attckufo )	/* (c) 1980 Ryoto Electric Co. */
 	DRIVER( quizmstr )	/* (c) 1985 Coinmaster */
 	DRIVER( trailblz )	/* (c) 1987 Coinmaster */
