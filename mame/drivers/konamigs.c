@@ -929,17 +929,6 @@ static INPUT_PORTS_START(muscl)
 
 INPUT_PORTS_END
 
-static INPUT_PORTS_START(runpuppy)
-	PORT_INCLUDE(muscl)
-
-	PORT_MODIFY("DSW")
-	PORT_DIPNAME(0x3000, 0x0000, "Play Timer")
-	PORT_DIPSETTING(0x3000, "8")
-	PORT_DIPSETTING(0x2000, "12")
-	PORT_DIPSETTING(0x1000, "16")
-	PORT_DIPSETTING(0x0000, "20")
-INPUT_PORTS_END
-
 static struct sh3_config gsan_sh3 = { 0, 64000000 / 4, gsan_port_read, gsan_port_write };
 static struct ide_interface gsan_ide = { NULL };
 static struct YMZ280Binterface gsan_ymz = { REGION_SOUND1, NULL, ymz_sample_read, ymz_sample_write };
@@ -1077,19 +1066,6 @@ ROM_START(musclhit)
 	DISK_IMAGE("gsan6_a-213", 0, SHA1(d9e7a350428d1621fc70e81561390c01837a94c0))
 ROM_END
 
-ROM_START(runpuppy)
-	ROM_REGION(0x400000, REGION_SOUND1, ROMREGION_ERASE00)
-	ROM_REGION32_BE(0x10000, REGION_CPU1, ROMREGION_ERASEFF)
-	ROM_LOAD("gsan1-a.u17", 0x00000, 0x08000, CRC(515da4bf) SHA1(72062296077db26d6bd1bc47556c2af00d5952e6))
-
-	ROM_REGION(0x0f, REGION_USER1, 0)
-	ROM_LOAD("nvram.u9", 0x00, 0x0f, CRC(907eb7d3) SHA1(bdbe3618a2c6dd3fb66f8e4c0226c5d827e38d67))
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE("an10311003", 0, SHA1(5f972e29c201cdd6697f25140b37a11f02b605f5))
-ROM_END
-
 GAME(2000, ddrkids, 0, gsan, ddrkids, gsan, ROT0, "Konami", "Dance Dance Revolution Kids (GQAN4 JAA)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(2000, musclhit, 0, gs_medal, muscl, gsan, ROT0, "Konami / TBS", "Muscle Ranking Kinniku Banzuke Spray Hitter", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(2000, runpuppy, 0, gs_medal, runpuppy, gsan, ROT0, "Konami", "Run Run Puppy", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

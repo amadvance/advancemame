@@ -103,17 +103,9 @@ enum {
 	PAGE_VREGS /* video registers */
 };
 
-enum {
-	VARIANT_ANIMALC,
-	VARIANT_ITAZURAM,
-	VARIANT_PYENAGET,
-	VARIANT_TDOBOON
-};
-
 static UINT8* physmem;
 static UINT8 page_type[PHYS_SIZE >> 10];
 
-static int variant;
 static UINT32 nvram_base, nvram_size;
 
 static UINT16 mmu_a[4];
@@ -655,14 +647,8 @@ static UINT8 vregs_r(int offset)
 	if (offset > 0x21)
 		return 0;
 
-	if (offset == 0x13) {
-		switch (variant) {
-		case VARIANT_ANIMALC :
-			return (vblank_reg & 0x02) | 0x14;
-		default :
-			return cpu_getvblank() ? 0 : 0x1c;
-		}
-	}
+	if (offset == 0x13)
+		return (vblank_reg & 0x02) | 0x14;
 
 	return physmem[0x73000 + offset];
 }
@@ -672,19 +658,11 @@ static void vregs_w(int offset, UINT8 data)
 	if (offset > 0x21)
 		return;
 
-	switch (variant) {
-	case VARIANT_ANIMALC :
-		if (offset == 0x11)
-			return;
-		if (offset == 0x13) {
-			vblank_reg = data & 0x03;
-			return;
-		}
-		break;
-	case VARIANT_ITAZURAM :
-		if (offset == 0x11 || offset == 0x13)
-			return;
-		break;
+	if (offset == 0x11)
+		return;
+	if (offset == 0x13) {
+		vblank_reg = data & 0x03;
+		return;
 	}
 
 	physmem[0x73000 + offset] = data;
@@ -1215,28 +1193,6 @@ INPUT_PORTS_START(sammymdl)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(haekaka)
-	PORT_START_TAG("BUTTON")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1) PORT_IMPULSE(5) PORT_NAME("Medal")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START_TAG("COIN")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN) /* hopper */
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE1)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
-INPUT_PORTS_END
-
 static void vblank_end(int level)
 {
 	kp69_set_input(level, 0);
@@ -1250,20 +1206,8 @@ static void scanline_pulse(int level)
 
 static INTERRUPT_GEN(sammymdl_interrupt)
 {
-	switch (variant) {
-	case VARIANT_ANIMALC :
-		kp69_set_input(0, 1);
-		timer_set(TIME_IN_USEC(2500), 0, vblank_end);
-		break;
-	case VARIANT_ITAZURAM :
-		scanline_pulse(0);
-		timer_set(cpu_getscanlinetime(128), 1, scanline_pulse);
-		break;
-	default :
-		kp69_set_input(2, 1);
-		timer_set(TIME_IN_USEC(2500), 2, vblank_end);
-		break;
-	}
+	kp69_set_input(0, 1);
+	timer_set(TIME_IN_USEC(2500), 0, vblank_end);
 }
 
 static MACHINE_RESET(sammymdl)
@@ -1364,11 +1308,6 @@ static MACHINE_DRIVER_START(sammymdl)
 	MDRV_SOUND_ROUTE(1, "right", 0.80)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(tdoboon)
-	MDRV_IMPORT_FROM(sammymdl)
-	MDRV_VISIBLE_AREA(0, 0x140 - 1, 0 + 4, 0xf0 + 4 - 1)
-MACHINE_DRIVER_END
-
 SYSTEM_BIOS_START(sammymdl)
 	SYSTEM_BIOS_ADD(0, "v5", "IPL Ver. 5.0")
 	SYSTEM_BIOS_ADD(1, "v4", "IPL Ver. 4.0")
@@ -1401,31 +1340,11 @@ ROM_END
 	ROM_REGION(0x200000, REGION_GFX1, 0) \
 	ROM_LOAD(spr_name, 0x00000, 0x200000, spr_crc)
 
-ROM_START(shatekds)
-	SAMMYMDL_CART("29f016a.u015", CRC(7c779286) SHA1(db688ac2cad14c642e6da770212217a466e1bb64), "mx29f1610tc.u016", CRC(6e7d2c7d) SHA1(747d54eee26631966a91fd26b8b4beb32b67ddb7))
-ROM_END
-
-ROM_START(itazuram)
-	SAMMYMDL_CART("vx2002l01.u021", CRC(ddbdd2f3) SHA1(91f67a938929be0261442e066e3d2c03b5e9f06a), "vx2001l01.u016", CRC(9ee95222) SHA1(7154d43ef312a48a882207ca37e1c61e8b215a9b))
-ROM_END
-
-ROM_START(pyenaget)
-	SAMMYMDL_CART("vx1802l01.u021", CRC(7a22a657) SHA1(2a98085862fd958209253c5401e41eae4f7c06ea), "vx1801l01.u016", CRC(c4607403) SHA1(f4f4699442afccc5ed4354447f91b1bee36ae3e5))
-ROM_END
-
-ROM_START(tdoboon)
-	SAMMYMDL_CART("em4210l01.u021", CRC(3523e314) SHA1(d07c5d17d3f285be4cde810547f427e84f98968f), "em4209l01.u016", CRC(aca220fa) SHA1(7db441add16af554700e597fd9926b6ccd19d628))
-ROM_END
-
-ROM_START(gunkids)
-	SAMMYMDL_CART("vx2302l01.u021", CRC(3d989a45) SHA1(f4e1dc13bfe9ef8bf733735b6647946dda6962f2), "vx2301l01.u016", CRC(5e356b68) SHA1(0e4e28b02dcb5ff7d2a7139c5cdf31cbd08167f4))
-ROM_END
-
 ROM_START(wantouch)
 	SAMMYMDL_CART("vx2302l01.u021", CRC(fe00ac87) SHA1(97c3defafd04f48984e5f2fe34528ada024355c5), "vx2301l01.u016", CRC(cd8d4478) SHA1(224e8e0e9a49f10515e0ebf9a5e97d8adc7eed13))
 ROM_END
 
-static void init_memory(int type, UINT32 nvram_start, UINT32 nvram_len)
+static void init_memory(UINT32 nvram_start, UINT32 nvram_len)
 {
 	UINT8* bios = memory_region(REGION_CPU1);
 	int i;
@@ -1434,7 +1353,6 @@ static void init_memory(int type, UINT32 nvram_start, UINT32 nvram_len)
 	memset(physmem, 0, PHYS_SIZE);
 	memset(page_type, PAGE_ROM, sizeof(page_type));
 
-	variant = type;
 	nvram_base = nvram_start;
 	nvram_size = nvram_len;
 
@@ -1477,34 +1395,11 @@ static DRIVER_INIT(animalc)
 	rom[0x01751] = 0x00;
 
 	patch_bios_loop();
-	init_memory(VARIANT_ANIMALC, 0x60000, 0x4000);
+	init_memory(0x60000, 0x4000);
 	map_pages(0x6a000, 0x6ffff, PAGE_RAM);
-}
-
-static DRIVER_INIT(itazuram)
-{
-	patch_bios_loop();
-	init_memory(VARIANT_ITAZURAM, 0x60000, 0x4000);
-}
-
-static DRIVER_INIT(pyenaget)
-{
-	patch_bios_loop();
-	init_memory(VARIANT_PYENAGET, 0x60000, 0x2000);
-}
-
-static DRIVER_INIT(tdoboon)
-{
-	patch_bios_loop();
-	init_memory(VARIANT_TDOBOON, 0x60000, 0x2000);
 }
 
 DEVICEB(1999, sammymdl, sammymdl, "Sammy", "Sammy Medal Game System BIOS")
 
-GAMEB(1999, shatekds, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Shatekids", 0)
-GAMEB(2000, itazuram, 0, sammymdl, sammymdl, sammymdl, itazuram, ROT0, "Sammy", "Itazura Monkey", 0)
-GAMEB(2000, pyenaget, 0, sammymdl, sammymdl, sammymdl, pyenaget, ROT0, "Sammy", "Pye-nage Taikai", 0)
-GAMEB(2000, tdoboon, 0, sammymdl, tdoboon, haekaka, tdoboon, ROT0, "Sammy", "Taihou de Doboon", 0)
-GAMEB(2002, gunkids, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Hayauchi Gun Kids", 0)
 GAMEB(2003, wantouch, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Wantouchable", 0)
 
