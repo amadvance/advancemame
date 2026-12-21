@@ -597,24 +597,6 @@ static WRITE16_HANDLER(counter_timer_w)
 }
 
 /*
- * Print Club camera handling
- *
- * Just some fake stuff to get us to boot.
- */
-
-static int cam_data;
-
-static READ16_HANDLER(printer_r)
-{
-	return cam_data;
-}
-
-static WRITE16_HANDLER(print_club_camera_w)
-{
-	cam_data = data;
-}
-
-/*
  * Memory Maps
  *
  * The System C/C2 68k Memory map is fairly similar to the Genesis in terms
@@ -1344,75 +1326,6 @@ INPUT_PORTS_START(ooparts) /* testmode expects controls similar to twinsqua */
 	/* "SW2:8" unused */
 INPUT_PORTS_END
 
-INPUT_PORTS_START(pclub)
-	PORT_INCLUDE(systemc_generic)
-
-	PORT_MODIFY("P1")
-	PORT_BIT(0x0f, IP_ACTIVE_LOW, IPT_UNKNOWN) /* Probably Unused */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Ok")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Cancel")
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_2WAY
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_2WAY
-
-	PORT_MODIFY("P2")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN) /* Probably Unused */
-
-	PORT_MODIFY("SERVICE")
-	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNKNOWN) /* Probably Unused */
-
-	PORT_MODIFY("COINAGE")
-	PORT_DIPNAME(0x07, 0x07, DEF_STR(Coinage))
-	PORT_DIPSETTING(0x00, DEF_STR(7C_1C))
-	PORT_DIPSETTING(0x01, DEF_STR(6C_1C))
-	PORT_DIPSETTING(0x02, DEF_STR(5C_1C))
-	PORT_DIPSETTING(0x03, DEF_STR(4C_1C))
-	PORT_DIPSETTING(0x07, DEF_STR(3C_1C))
-	PORT_DIPSETTING(0x04, DEF_STR(2C_1C))
-	PORT_DIPSETTING(0x05, DEF_STR(1C_1C))
-	PORT_DIPSETTING(0x06, DEF_STR(Free_Play))
-	PORT_DIPNAME(0x08, 0x08, "Unknown 4-4")
-	PORT_DIPSETTING(0x08, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x10, 0x10, "Unknown 4-5")
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, "Unknown 4-6")
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, "Unknown 4-7")
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Unknown 4-8")
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-
-	PORT_MODIFY("DSW")
-	PORT_DIPNAME(0x01, 0x01, "Unknown 5-1")
-	PORT_DIPSETTING(0x01, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x02, 0x02, "Unknown 5-2")
-	PORT_DIPSETTING(0x02, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x04, 0x04, "Unknown 5-3")
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x08, 0x08, "Unknown 5-4")
-	PORT_DIPSETTING(0x08, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x10, 0x10, "Unknown 5-5")
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, DEF_STR(Demo_Sounds))
-	PORT_DIPSETTING(0x00, DEF_STR(Off))
-	PORT_DIPSETTING(0x20, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, "Unknown 5-7")
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x80, 0x80, "Unknown 5-8")
-	PORT_DIPSETTING(0x80, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-INPUT_PORTS_END
-
 static struct upd7759_interface upd7759_intf =
 {
 	REGION_SOUND1 /* Memory pointer (gen.h) */
@@ -1895,50 +1808,6 @@ ROM_START(headonch) /* Head On Channel (Prototype) (c)1994 Sega */
 	ROM_LOAD("headonch.ic4", 0x000000, 0x040000, CRC(90af7301) SHA1(227227cb5d0df6612bac7b4c94b99e2287686ccd))
 ROM_END
 
-ROM_START(pclubj) /* Print Club (c)1995 Atlus */
-	ROM_REGION(0x200000, REGION_CPU1, 0)
-	ROM_LOAD16_BYTE("epr18171.32", 0x000000, 0x080000, CRC(6c8eb8e2) SHA1(bbd885a83269524215c1d8470544086e3e82c05c))
-	ROM_LOAD16_BYTE("epr18170.31", 0x000001, 0x080000, CRC(72c631e6) SHA1(77c4ed793db6cb75346998f38a637db64fd258bd))
-	ROM_LOAD16_BYTE("epr18173.34", 0x100000, 0x080000, CRC(9809dc72) SHA1(6dbe6b7d4e525aa9b6174f8dc5aee12a5e00a009))
-	ROM_LOAD16_BYTE("epr18172.33", 0x100001, 0x080000, CRC(c61d819b) SHA1(4813ed3161e16099f482e0cf8df3cbe6c01c619c))
-
-	ROM_REGION(0x080000, REGION_SOUND1, 0)
-	ROM_LOAD("epr18169.4", 0x000000, 0x080000, CRC(5c00ccfb) SHA1(d043ffa6528bb9b76774c96df4edf8222a1878a4))
-ROM_END
-
-ROM_START(pclubjv2) /* Print Club vol.2 (c)1995 Atlus */
-	ROM_REGION(0x200000, REGION_CPU1, 0)
-	ROM_LOAD16_BYTE("p2jwn.u32", 0x000000, 0x080000, CRC(dfc0f7f1) SHA1(d2399f3ff05006590903f943cd77a9c709b9b5b1))
-	ROM_LOAD16_BYTE("p2jwn.u31", 0x000001, 0x080000, CRC(6ab4c694) SHA1(d8cfaa1a49e86842079c6e3800a95c5afaf76ab6))
-	ROM_LOAD16_BYTE("p2jwn.u34", 0x100000, 0x080000, CRC(854fd456) SHA1(eff7413a7acd8ee37cb73bc8dfd4f4ae53c04836))
-	ROM_LOAD16_BYTE("p2jwn.u33", 0x100001, 0x080000, CRC(64428a69) SHA1(e2c5ead4b35db76fda1db03adcd020bde5ca1dd2))
-
-	ROM_REGION(0x080000, REGION_SOUND1, 0)
-	ROM_LOAD("epr18169.4", 0x000000, 0x080000, CRC(5c00ccfb) SHA1(d043ffa6528bb9b76774c96df4edf8222a1878a4))
-ROM_END
-
-ROM_START(pclubjv4) /* Print Club vol.4 (c)1996 Atlus */
-	ROM_REGION(0x200000, REGION_CPU1, 0)
-	ROM_LOAD16_BYTE("p4jsm.u32", 0x000000, 0x080000, CRC(36ff5f80) SHA1(33872aa00c8ca3f54dd7503a44562fbdad92df7d))
-	ROM_LOAD16_BYTE("p4jsm.u31", 0x000001, 0x080000, CRC(f3c021ad) SHA1(34792d861265b609d5022955eb7d2f471c63dfb8))
-	ROM_LOAD16_BYTE("p4jsm.u34", 0x100000, 0x080000, CRC(d0fd4b33) SHA1(c272404f09bdb6596740ab150eb158cc22cc9aa6))
-	ROM_LOAD16_BYTE("p4jsm.u33", 0x100001, 0x080000, CRC(ec667875) SHA1(d235a1d8dfa90e1c638e1f079ce528f61450e1f0))
-
-	ROM_REGION(0x080000, REGION_SOUND1, 0)
-	ROM_LOAD("epr18169.4", 0x000000, 0x080000, CRC(5c00ccfb) SHA1(d043ffa6528bb9b76774c96df4edf8222a1878a4))
-ROM_END
-
-ROM_START(pclubjv5) /* Print Club vol.5 (c)1996 Atlus */
-	ROM_REGION(0x200000, REGION_CPU1, 0)
-	ROM_LOAD16_BYTE("p5jat.u32", 0x000000, 0x080000, CRC(72220e69) SHA1(615de759d73469841987fb028eaf5d5598c32553))
-	ROM_LOAD16_BYTE("p5jat.u31", 0x000001, 0x080000, CRC(06d83fde) SHA1(dc68375ccb16cde7900eb05f702bc15e7e702ea5))
-	ROM_LOAD16_BYTE("p5jat.u34", 0x100000, 0x080000, CRC(b172ab58) SHA1(47a70bd678f6c4dafe70b83bd3db678cf44de48b))
-	ROM_LOAD16_BYTE("p5jat.u33", 0x100001, 0x080000, CRC(ba38ec50) SHA1(666fdba56d8a4dab041015c5e8102305b491d293))
-
-	ROM_REGION(0x080000, REGION_SOUND1, 0)
-	ROM_LOAD("epr18169.4", 0x000000, 0x080000, CRC(5c00ccfb) SHA1(d043ffa6528bb9b76774c96df4edf8222a1878a4))
-ROM_END
-
 /**
  * Machine Init Functions
  *
@@ -2276,86 +2145,6 @@ static DRIVER_INIT(zunkyou)
 	segac2_common_init(table);
 }
 
-static DRIVER_INIT(pclub)
-{
-	static const UINT32 table[256 / 8] =
-	{
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
-		0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff
-	};
-	segac2_common_init(table);
-
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880120, 0x880121, 0, 0, printer_r); /*Print Club Vol.1*/
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, printer_r); /*Print Club Vol.2*/
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, print_club_camera_w);
-}
-
-static DRIVER_INIT(pclubjv2)
-{
-	static const UINT32 table[256 / 8] =
-	{
-		0x5544ffee, 0x4455eeff, 0x5d4cf7e6, 0x5d4cf7e6,
-		0x5702fda8, 0x4657ecfd, 0x5f0af5a0, 0x5f4ef5e4,
-		0x115599dd, 0x004488cc, 0x195d91d5, 0x195d91d5,
-		0x13139b9b, 0x02468ace, 0x1b1b9393, 0x1b5f93d7,
-		0xcccceeee, 0xddddffff, 0xc4c4e6e6, 0xc4c4e6e6,
-		0xce8aeca8, 0xdfdffdfd, 0xc682e4a0, 0xc6c6e4e4,
-		0x99dd99dd, 0x88cc88cc, 0x91d591d5, 0x91d591d5,
-		0x9b9b9b9b, 0x8ace8ace, 0x93939393, 0x93d793d7
-	};
-	segac2_common_init(table);
-
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880120, 0x880121, 0, 0, printer_r); /*Print Club Vol.1*/
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, printer_r); /*Print Club Vol.2*/
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, print_club_camera_w);
-}
-
-static DRIVER_INIT(pclubjv4)
-{
-	static const UINT32 table[256 / 8] =
-	{
-		0x62736273, 0x40404040, 0x51404051, 0x15150404,
-		0xe8f9e8f9, 0xcacacaca, 0xdbcacadb, 0x9f9f8e8e,
-		0x62626262, 0x40404040, 0x51514040, 0x15150404,
-		0xeaeaeaea, 0xc8c8c8c8, 0xd9d9c8c8, 0x9d9d8c8c,
-		0xea73ea73, 0xc840c840, 0xd940c851, 0x9d158c04,
-		0xe871e871, 0xca42ca42, 0xdb42ca53, 0x9f178e06,
-		0xea62ea62, 0xc840c840, 0xd951c840, 0x9d158c04,
-		0xea62ea62, 0xc840c840, 0xd951c840, 0x9d158c04
-	};
-	segac2_common_init(table);
-
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880120, 0x880121, 0, 0, printer_r); /*Print Club Vol.1*/
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, printer_r); /*Print Club Vol.2*/
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, print_club_camera_w);
-}
-
-static DRIVER_INIT(pclubjv5)
-{
-	static const UINT32 table[256 / 8] =
-	{
-		0xff77ee66, 0xdd55cc44, 0xdb53ca42, 0xf971e860,
-		0x66777766, 0x44555544, 0x42535342, 0x60717160,
-		0x66eeee66, 0x44cccc44, 0x42caca42, 0x60e8e860,
-		0xffee7766, 0xddcc5544, 0xdbca5342, 0xf9e87160,
-		0x99118800, 0xdd55cc44, 0xbd35ac24, 0xf971e860,
-		0x00111100, 0x44555544, 0x24353524, 0x60717160,
-		0x00888800, 0x44cccc44, 0x24acac24, 0x60e8e860,
-		0x99881100, 0xddcc5544, 0xbdac3524, 0xf9e87160
-	};
-	segac2_common_init(table);
-
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880120, 0x880121, 0, 0, printer_r); /*Print Club Vol.1*/
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, printer_r); /*Print Club Vol.2*/
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x880124, 0x880125, 0, 0, print_club_camera_w);
-}
-
 /*
  * Game Drivers
  *
@@ -2413,12 +2202,6 @@ GAME(1994, ichirjbl, ichir, segac, ichir, ichirjbl, ROT0, "bootleg", "Puzzle & A
 GAME(1994, puyopuy2, 0, segac2, puyopuy2, puyopuy2, ROT0, "Compile (Sega license)", "Puyo Puyo 2 (Japan)", 0)
 GAME(1994, zunkyou, 0, segac2, zunkyou, zunkyou, ROT0, "Sega", "Zunzunkyou no Yabou (Japan)", 0)
 GAME(1994, headonch, 0, segac2, headonch, c2boot, ROT0, "hack", "Monita to Rimoko no Head On Channel (prototype, hack)", 0)
-
-/* Atlus Print Club 'Games' (C-2 Hardware, might not be possible to support them because they use camera + printer, really just put here for reference) */
-GAME(1995, pclubj, 0, segac2, pclub, pclub, ROT0, "Atlus", "Print Club (Japan Vol.1)", GAME_NOT_WORKING)
-GAMEO(1995, pclubjv2, pclubj, 0, segac2, pclub, pclubjv2, ROT0, "Atlus", "Print Club (Japan Vol.2)", GAME_NOT_WORKING) /* grouped with pclubj, a later volume of the same game */
-GAMEO(1996, pclubjv4, pclubj, 0, segac2, pclub, pclubjv4, ROT0, "Atlus", "Print Club (Japan Vol.4)", GAME_NOT_WORKING) /* grouped with pclubj, a later volume of the same game */
-GAMEO(1996, pclubjv5, pclubj, 0, segac2, pclub, pclubjv5, ROT0, "Atlus", "Print Club (Japan Vol.5)", GAME_NOT_WORKING) /* grouped with pclubj, a later volume of the same game */
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 

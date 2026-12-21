@@ -1405,10 +1405,6 @@ ROM_START(shatekds)
 	SAMMYMDL_CART("29f016a.u015", CRC(7c779286) SHA1(db688ac2cad14c642e6da770212217a466e1bb64), "mx29f1610tc.u016", CRC(6e7d2c7d) SHA1(747d54eee26631966a91fd26b8b4beb32b67ddb7))
 ROM_END
 
-ROM_START(animalc)
-	SAMMYMDL_CART("vx2302l01.u021", CRC(84cf123b) SHA1(d8b425c93ff1a560e3f92c70d7eb93a05c3581af), "vx2301l01.u016", CRC(4ae14ff9) SHA1(1273d15ea642452fecacff572655cd3ab47a5884))
-ROM_END
-
 ROM_START(itazuram)
 	SAMMYMDL_CART("vx2002l01.u021", CRC(ddbdd2f3) SHA1(91f67a938929be0261442e066e3d2c03b5e9f06a), "vx2001l01.u016", CRC(9ee95222) SHA1(7154d43ef312a48a882207ca37e1c61e8b215a9b))
 ROM_END
@@ -1506,7 +1502,6 @@ static DRIVER_INIT(tdoboon)
 DEVICEB(1999, sammymdl, sammymdl, "Sammy", "Sammy Medal Game System BIOS")
 
 GAMEB(1999, shatekds, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Shatekids", 0)
-GAMEB(2000, animalc, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Animal Catch", 0)
 GAMEB(2000, itazuram, 0, sammymdl, sammymdl, sammymdl, itazuram, ROT0, "Sammy", "Itazura Monkey", 0)
 GAMEB(2000, pyenaget, 0, sammymdl, sammymdl, sammymdl, pyenaget, ROT0, "Sammy", "Pye-nage Taikai", 0)
 GAMEB(2000, tdoboon, 0, sammymdl, tdoboon, haekaka, tdoboon, ROT0, "Sammy", "Taihou de Doboon", 0)

@@ -1236,14 +1236,6 @@ static const struct jvs_board jvs_837_13551_p34 = {
 	{ 0 }, { 0 }
 };
 
-static const struct jvs_board jvs_837_13844_inunoos = {
-	"SEGA ENTERPRISES,LTD.;837-13844-01 I/O CNTL BD2 ;Ver1.00;99/07",
-	2, 8, 2, 8, 4, 0, 22,
-	"TILT", { "P1", "P2" }, "COINS",
-	{ "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7" },
-	{ "R0", "R1", "R2", "R3" }, { 0 }
-};
-
 /* touch screen read as a lightgun, the only board as in Flycast, the printer test fails with a second board */
 static const struct jvs_board jvs_837_13844_touch = {
 	"SEGA ENTERPRISES,LTD.;837-13844-01 I/O CNTL BD2 ;Ver1.00;99/07",
@@ -1342,7 +1334,6 @@ static const struct jvs_board jvs_837_13551_gun = {
 static const struct jvs_board* const jvs_default[] = { &jvs_837_13551 };
 static const struct jvs_board* const jvs_gun[] = { &jvs_837_13551_gun };
 static const struct jvs_board* const jvs_13844[] = { &jvs_837_13844 };
-static const struct jvs_board* const jvs_inunoos[] = { &jvs_837_13844_inunoos };
 static const struct jvs_board* const jvs_encoder[] = { &jvs_837_13938, &jvs_837_13551 };
 static const struct jvs_board* const jvs_otrigger[] = { &jvs_837_13938, &jvs_837_13551_noanalog };
 static const struct jvs_board* const jvs_ringout[] = { &jvs_837_13551_p12, &jvs_837_13551_p34 };
@@ -1487,7 +1478,6 @@ static const struct naomi_io io_wldkicks = { jvs_wldkicks, 1, 0 };
 
 static const struct naomi_io io_default = { jvs_default, 1, 0 };
 static const struct naomi_io io_13844 = { jvs_13844, 1, 0 };
-static const struct naomi_io io_inunoos = { jvs_inunoos, 1, 0 };
 static const struct naomi_io io_encoder = { jvs_encoder, 2, 0 };
 static const struct naomi_io io_hopper = { jvs_encoder, 2, 0, NAOMI_SERIAL_HOPPER };
 static const struct naomi_io io_hopper_14438 = { jvs_encoder, 2, 0, NAOMI_SERIAL_HOPPER_14438 };
@@ -2799,34 +2789,6 @@ static INPUT_PORTS_START(wrungp)
 	PORT_START_TAG("A3")
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(15) PORT_NAME("Pitch") PORT_REVERSE PORT_PLAYER(2)
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
-INPUT_PORTS_END
-
-static INPUT_PORTS_START(inunoos)
-	PORT_INCLUDE(naomi_mie)
-
-	PORT_START_TAG("TILT")
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_TILT)
-	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
-
-	PORT_START_TAG("P1")
-	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1)
-	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Safety Sensor Far")
-	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Safety Sensor Near")
-	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Pull Lead")
-	PORT_BIT(0x47ff, IP_ACTIVE_HIGH, IPT_UNUSED)
-
-	PORT_START_TAG("P2")
-	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
-
-	/* lead */
-	PORT_START_TAG("A0")
-	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30)
-	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
-
-	PORT_MODIFY("MIE.5")
-	PORT_DIPNAME(0x01, 0x01, "Monitor") PORT_DIPLOCATION("SW1:1")
-	PORT_DIPSETTING(0x01, "31 kHz")
-	PORT_DIPSETTING(0x00, "15 kHz")
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(dygolf)
@@ -5232,33 +5194,6 @@ ROM_START(crakndj2)
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(08f27149) SHA1(3b8d53dcf2c09035b318022906c444cf8504d7fa))
 
 	/* 840-0068    2001     317-0311-COM   Naomi */
-ROM_END
-
-ROM_START(inunoos)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x8800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-22294a.ic22", 0x000000, 0x400000, CRC(bc3a1397) SHA1(73747f10ea034bd0fc952939c6c7576dab9640a6))
-
-	ROM_LOAD("rom1.ic1s", 0x0800000, 0x800000, CRC(0afec6d7) SHA1(fad13f7c205d048006b48c1f262f272a9d653630))
-	ROM_LOAD("rom2.ic2s", 0x1000000, 0x800000, CRC(80b4a397) SHA1(c7d41a48c327b8ae9fefb15149ad5341b86ff933))
-	ROM_LOAD("rom3.ic3s", 0x1800000, 0x800000, CRC(a58fde28) SHA1(db271690131f093a329a457aa234659cbdba4ad1))
-	ROM_LOAD("rom4.ic4s", 0x2000000, 0x800000, CRC(6fcc34f6) SHA1(28f4d69fdd4e151cf1d98303d5f7ac8ff6d4c141))
-	ROM_LOAD("rom5.ic5s", 0x2800000, 0x800000, CRC(d5582d3e) SHA1(b21eda63314983fff7b88d2ad6ddcd8a2ef20e32))
-	ROM_LOAD("rom6.ic6s", 0x3000000, 0x800000, CRC(24b9fa3b) SHA1(b85be6085c476c8683c6d9e9b72e6021385a376a))
-	ROM_LOAD("rom7.ic7s", 0x3800000, 0x800000, CRC(bb80e02a) SHA1(73e7fda34295eb3b67ac04e46206a3a399b7b88a))
-	ROM_LOAD("rom8.ic8s", 0x4000000, 0x800000, CRC(59e2e25b) SHA1(e32d59dca85f246781a411bd8d0bec8fabc3b26d))
-	ROM_LOAD("rom9.ic9s", 0x4800000, 0x800000, CRC(41eac8af) SHA1(594efd94ea053229f0c807591b4f38643f0995c2))
-	ROM_LOAD("rom10.ic10s", 0x5000000, 0x800000, CRC(811f6e65) SHA1(71448b91d2c68df119a767fc29692bbf115edb37))
-	ROM_LOAD("rom11.ic11s", 0x5800000, 0x800000, CRC(ad1375e8) SHA1(17eeaad1becbf0ad0d68e10457c0d3dac9f168da))
-	ROM_LOAD("rom12.ic12s", 0x6000000, 0x800000, CRC(7e7826c0) SHA1(6a13fb7471555732292ee8e4709ee191aee2528c))
-	ROM_LOAD("rom13.ic13s", 0x6800000, 0x800000, CRC(38a192da) SHA1(501c25190af153d1364a90762c7994ac797a498d))
-	ROM_LOAD("rom14.ic14s", 0x7000000, 0x800000, CRC(79ca1d44) SHA1(449509110a7e181e0e495fe3e1d21762b6e4ce08))
-	ROM_LOAD("rom15.ic15s", 0x7800000, 0x800000, CRC(b85e13ef) SHA1(974f6b8f24efe79d72ea9d7a2cfccf479704243d))
-	ROM_LOAD("rom16.ic16s", 0x8000000, 0x800000, CRC(b8493dbe) SHA1(b641417e1bda49341e7ff86340072d74e3330665))
-
-	/* 840-0073    2001     317-0316-JPN   Naomi */
 ROM_END
 
 ROM_START(shors2k1)
@@ -8543,7 +8478,6 @@ NAOMI_CART(shorse, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(wrungpo, NAOMI_BOARD_M2, 0x284ae7c3, 0x0, io_default)
 NAOMI_CART(wrungp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(crakndj2, NAOMI_BOARD_M2, 0x28428247, 0x0, io_encoder)
-NAOMI_CART(inunoos, NAOMI_BOARD_M2, 0x294bc3e3, 0x0, io_inunoos)
 NAOMI_CART(shors2k1, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(derbyoc2, NAOMI_BOARD_M2, 0x2a436bb7, 0x0, io_card_br)
 NAOMI_CART(vtenis2c, NAOMI_BOARD_M1, 0x2d2d4743, 0x0, io_default)
@@ -8817,7 +8751,6 @@ GAMEB(2000, shorse, naomi, naomi, naomi, naomi, shorse, ROT270, "Sega", "Star Ho
 GAMEB(2001, wrungpo, wrungp, naomi, naomi, wrungp, wrungpo, ROT0, "CRI / Sega", "Wave Runner GP (USA, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, wrungp, naomi, naomi, naomi, wrungp, wrungp, ROT0, "CRI / Sega", "Wave Runner GP", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, crakndj2, naomi, naomi, naomi, crackndj, crakndj2, ROT0, "Sega", "Crackin' DJ Part 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2001, inunoos, naomi, naomi, naomi, inunoos, inunoos, ROT0, "Wow Entertainment / Sega", "Inu no Osanpo / Dog Walking (Japan, Export, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, shors2k1, naomi, naomi, naomi, naomi, shors2k1, ROT270, "Sega", "Star Horse 2001 (satellite, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, derbyoc2, naomi, naomi, naomi, naomi, derbyoc2, ROT0, "Sega", "Derby Owners Club II Ver.2.1 (Japan, Rev B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, vtenis2c, naomi, naomi, naomi, naomi, vtenis2c, ROT0, "Sega", "Virtua Tennis 2 / Power Smash 2 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

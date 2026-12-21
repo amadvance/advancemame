@@ -92019,26 +92019,6 @@
 :korinaim:00210001:7495:00363636:FFFFFFFF:Get Winning Hand Now! (4/5)
 :korinaim:00210001:7498:00373737:FFFFFFFF:Get Winning Hand Now! (5/5)
 
-; [ Koro Koro Quest (Japan) ]
-:korokoro:00000000:30029D:00000003:FFFFFFFF:Infinite Credits
-:korokoro:00000000:30029F:00000063:FFFFFFFF:Infinite Medals
-:korokoro:00200000:3002A3:00060006:FFFFFFFF:Always Winning Hand
-:korokoro:00210000:3002A9:00010001:FFFFFFFF:Always Winning Hand (2/2):1st = Player's dice, 2nd = Enemy's dice
-:korokoro:00001301:30029B:00000002:FFFFFFFF:Select Starting Round:Enable on the "PUSH BUTTON" screen
-:korokoro:62000000:000000:00000000:00000000:Select Enemy:Enable on the monster card screen
-:korokoro:00010001:3002A1:00000000:FFFFFFFF:PuruPuru
-:korokoro:00010001:3002A1:00000001:FFFFFFFF:HoniHo
-:korokoro:00010001:3002A1:00000002:FFFFFFFF:Staman
-:korokoro:00010001:3002A1:00000003:FFFFFFFF:Hinezu
-:korokoro:00010001:3002A1:00000004:FFFFFFFF:Crystaran
-:korokoro:00010001:3002A1:00000005:FFFFFFFF:Onigame
-:korokoro:00010001:3002A1:00000006:FFFFFFFF:Hebichen
-:korokoro:00010001:3002A1:00000007:FFFFFFFF:Magician
-:korokoro:00010001:3002A1:00000008:FFFFFFFF:WarLion
-:korokoro:00010001:3002A1:00000009:FFFFFFFF:Dead Night
-:korokoro:00010001:3002A1:0000000A:FFFFFFFF:God Dragon
-:korokoro:00010001:3002A1:0000000B:FFFFFFFF:Maou
-
 ; [ Korosuke Roller (Japan) ]
 :korosuke:00000000:4C1E:00000099:FFFFFFFF:Infinite Credits
 :korosuke:20800000:12B0D:000000C9:FFFFFFFF:Invincibility
@@ -132534,46 +132514,6 @@
 :pcktgalb:00000000:04F1:0000006E:FFFFFFFF:Infinite Time
 :pcktgalb:00000000:04FA:0000006E:FFFFFFFF:Infinite Bonus Time
 :pcktgalb:00000000:0098:00000064:FFFFFFFF:Infinite Champ Level
-
-; [ Print Club (Japan Vol.1) ]
-:pclubj:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:pclubj:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Print Club (Japan Vol.2) ]
-:pclubjv2:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:pclubjv2:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Print Club (Japan Vol.4) ]
-:pclubjv4:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:pclubjv4:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Print Club (Japan Vol.5) ]
-:pclubjv5:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:pclubjv5:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Puzzle Club (Yun Sung - set 1) ]
 :pclubys:00000000:20CE75:00000009:FFFFFFFF:Infinite Credits
@@ -199876,10 +199816,6 @@
 ; { Reason 01 } ; pacapp    [ Paca Paca Passion (PPP1/VER.A2) ]
 ; { Reason 01 } ; pblbeach  [ Pebble Beach - The Great Shot (JUE 950913 V0.990) ]
 ; { Reason 01 } ; pc_pinbt  [ PinBot (PlayChoice-10) ]
-; { Reason 01 } ; pclubj    [ Print Club (Japan Vol.1) ]
-; { Reason 01 } ; pclubjv2  [ Print Club (Japan Vol.2) ]
-; { Reason 01 } ; pclubjv4  [ Print Club (Japan Vol.4) ]
-; { Reason 01 } ; pclubjv5  [ Print Club (Japan Vol.5) ]
 ; { Reason 01 } ; pf2012    [ Psychic Force 2012 ]
 ; { Reason 01 } ; photoy2k  [ Photo Y2K ]
 ; { Reason 01 } ; pltkids   [ Pilot Kids (Model 2B) ]

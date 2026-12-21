@@ -1818,7 +1818,6 @@ const game_driver * const drivers[] =
 	DRIVER( arkbloc2 )	/* bootleg */
 	DRIVER( arkangc )	/* bootleg */
 	DRIVER( arkatour )	/* ??? (c) 1987 Taito America Corporation + Romstar license (US) */
-	DRIVER( cruisin5 )	/* (c) 2023 Abyss */
 	DRIVER( brixian )
 	DRIVER( tetrsark )	/* ??? (c) D.R.Korea */
 	DRIVER( sqix )		/* B03 1987 */
@@ -2461,7 +2460,6 @@ const game_driver * const drivers[] =
 	DRIVER( gaia )		/* (c) 1999 Noise Factory */
 	DRIVER( crusherm )
 	DRIVER( theroes )
-	DRIVER( korokoro )	/* (c) 1999 Takumi */
 
 	/* Kyugo games */
 	/* Kyugo only made four games: Repulse, Flash Gal, SRD Mission and Air Wolf. */
@@ -4426,7 +4424,6 @@ const game_driver * const drivers[] =
 	DRIVER( wrungpo )
 	DRIVER( wrungp )
 	DRIVER( crakndj2 )
-	DRIVER( inunoos )
 	DRIVER( shors2k1 )
 	DRIVER( derbyoc2 )
 	DRIVER( vtenis2c )
@@ -4759,12 +4756,6 @@ const game_driver * const drivers[] =
 	DRIVER( potopoto )	/* (c) 1994 Sega */
 	DRIVER( zunkyou )	/* (c) 1994 Sega */
 	DRIVER( headonch )      /* (c) 1994 Sega (Unreleased) */
-
-	/* Atlus Print Club 'Games' C-2 board */
-	DRIVER( pclubj )
-	DRIVER( pclubjv2 )
-	DRIVER( pclubjv4 )
-	DRIVER( pclubjv5 )
 
 	/* Mega Drive Y-BOX hardware */
 	DRIVER( puckpkmn )
@@ -8146,7 +8137,6 @@ const game_driver * const drivers[] =
 	/* Sammy Medal Games */
 	DRIVER( sammymdl )	/* BIOS */
 	DRIVER( shatekds )	/* (c) 1999 Sammy */
-	DRIVER( animalc )	/* (c) 2000 Sammy */
 	DRIVER( itazuram )	/* (c) 2000 Sammy */
 	DRIVER( pyenaget )	/* (c) 2000 Sammy */
 	DRIVER( tdoboon )	/* (c) 2000 Sammy */
