@@ -5519,36 +5519,6 @@ This game is based on the 1992 movie 'Alien 3'.
 $end
 
 
-$info=acommand,
-$bio
-
-Alien Command (c) 1990 Jaleco.
-
-
-- TECHNICAL -
-
-
-Main CPU : 68000 (@ 12 Mhz)
-
-Sound Chips : (2x) OKI6295 (@ 14.545 Khz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 256 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 16384
-
-
-Players : 1
-
-$end
-
-
 $info=alieninvp2,
 $bio
 
@@ -60677,49 +60647,6 @@ Atari ST (1990)
 $end
 
 
-$info=dynobop,
-$bio
-
-Dyno Bop (c) 1990 Grand Products / Incredible Technologies.
-
-
-A fun little redemption game involving rolling balls at virtual targets.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) M6809 (@ 2 Mhz), Z80 (@ 4 Mhz)
-
-Sound Chips : OKI6295 (@ 7.812 Khz), YM2203 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Control : Trackball
-
-Buttons : 3
-
-
-- TRIVIA -
-
-
-The system actually uses an IR tracking device to map the paths of the balls up to the collection trough, and then depicts that path on screen. The same hardware is used in "Slick Shot", and "Super Strike Bowling", with different playfield and balls.
-
-$end
-
-
 $info=ejanhs,
 $bio
 
@@ -108333,41 +108260,6 @@ Licensed to Taito for manufacture and distribtion.
 
 
 A bootleg of this game is known as "Bone Crusher".
-
-$end
-
-
-$info=kopunch,
-$bio
-
-KO Punch (c) 1981 Sega.
-
-
-- TECHNICAL -
-
-
-Game ID : 834-0103
-
-
-Main CPU : 8080 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 8
-
-
-Players : 2
-
-Control : 4-way joystick
-
-Buttons : 4
 
 $end
 
@@ -195173,90 +195065,6 @@ Planner : A. Ue-Pi
 $end
 
 
-$info=slikshot,slikshot16,slikshot17,
-$bio
-
-Slick Shot (c) 04/1990 Grand Products / Incredible Technologies.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) M6809 (@ 2 Mhz), Z80 (@ 4 Mhz)
-
-Sound Chips : OKI6295 (@ 7.812 Khz), YM2203 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Control : Trackball
-
-Buttons : 3
-
-
-- TRIVIA -
-
-
-The cabinet featured a cut down pool table slate, with cloth. The player had to use a real miniature pool cue to hit a ball along the table, in line with the shot to be played. IR (infra-red) technology tracked the movement of the ball, and translated this to the screen. Other games using this system include "Super Strike Bowling", and "Dyno Bop".
-
-
-- UPDATES -
-
-
-Revision 1 :
-
-* Software version : 1.6.
-
-
-Revision 2 :
-
-* Software version : 1.7.
-
-
-Revision 3 :
-
-* Software version : 2.2.
-
-* Removed 'Call Pocket Level', 'Call Both Level', 'Three Player Games' and 'Four Player Games' of the Game Stats in the operator menu.
-
-* Added 'One Player 8 Ball' and 'Two Player 8 Ball' on the Game Stats in the operator menu.
-
-* Removed 'Shot Time', 'Star Game Time', 'Call Pocket Score' and 'Call Both Score' of the Game Setting in the operator menu.
-
-* Added '8-Ball Game Time', '8-Ball Call Pocket' and 'Slick Shot Time' on the Game Setting in the operator menu.
-
-* 'Call Pocket Score' of the Game Setting is set to 500 instead of 100.
-
-
-- STAFF -
-
-
-Concept : David Marofske
-
-Sensor designers : Dan Dooley, Randy Tiller, George Gomez
-
-Mechanical designers : John Kubik, Helmuts Eichenfelds
-
-Programmer : Pierre Maloka
-
-Graphics designers : Tim Skelly, Rosendo Toro
-
-Sound and music : David Thiel
-
-$end
-
-
 $info=slipstrm,slipstrmh,
 $bio
 
@@ -197034,70 +196842,6 @@ Sega Saturn (1998, "Capcom Generation 3")
 Sony PlayStation 2 (2005, "Capcom Classics Collection")
 
 Microsoft XBOX (2005, "Capcom Classics Collection")
-
-$end
-
-
-$info=sbm,sbmj,
-$bio
-
-Sonic Blast Man (c) 1990 Taito.
-
-
-- TECHNICAL -
-
-
-Taito B System hardware
-
-Prom Stickers : C69
-
-
-Main CPU : 68000 (@ 12 Mhz), Z80 (@ 4 Mhz)
-
-Sound Chips : YM2610B (@ 8 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 224 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 4096
-
-
-Players : 2
-
-Control : 8-way joystick
-
-Buttons : 4
-
-
-- TRIVIA -
-
-
-Taito lost a class action suit for $50,000 to the U.S. Consumer Product Safety Commission (CPSC) because of injuries sustained by players of Sonic Blast Man. The CPSC alleges that between 1991 and 1994, Taito failed to report about 70 cases in which young players fractured or injured wrists and arms as a result of hitting the Blast Man's punching pad.
-
-
-- SERIES -
-
-
-1. Sonic Blast Man (1990)
-
-2. Sonic Blast Man returns - Real Puncher
-
-
-- PORTS -
-
-
-* Consoles :
-
-Nintendo Super Famicom (1992) : The SFC version is the arcade game with a side scrolling beat-em-up game added to it, which (understandably) became the primary part of the game. The arcade game in its entirety appears as a bonus game between levels. You pick a target and attempt to KO it as if you were playing with one credit in the arcade version. Win or lose, you go onto the next side-scrolling level.
-
-
-How the SFC version plays : Instead of an actual target to punch with your own actual fist as in the arcade version, you have a "Hit Point" circle that moves quickly left and right on the screen and an on-screen power gauge in the SFC version. Like the arcade version, you are given given three rounds to do enough cumulative damage to KO the target. The power gauge is empty at the start of each round. To build up the power gauge, you have to press all four directions on the D-pad as quickly possible. The gauge will deplete RAPIDLY the moment you stop building power. You are given a time limit for building up the power gauge each round. When you have built up sufficient power, press any button to punch. The power of the punch on the object is determined by the level of the power gauge and how close the "Hit Point" circle was over the center of the object when you punched. If you exceed the time limit, the game will automatically punch for you but your punch will have no power behind it.
 
 $end
 
@@ -220664,51 +220408,6 @@ Sega Dreamcast (2000)
 Sega Dreamcast (2000, "Super Street Fighter II X for Matching Service - Grand Master Challenge") : Japan only release (December 21, 2000)
 
 Nintendo Game Boy Advance (2001)
-
-$end
-
-
-$info=sstrike,
-$bio
-
-Super Strike Bowling (c) 1990 Strata / Incredible Technologies.
-
-
-A conversion of "Strata Bowling" which uses a ball and mini alley.
-
-
-- TECHNICAL -
-
-
-Main CPU : (2x) M6809 (@ 2 Mhz), Z80 (@ 4 Mhz)
-
-Sound Chips : OKI6295 (@ 7.812 Khz), YM2203 (@ 4 Mhz)
-
-
-Screen orientation : Vertical
-
-Video resolution : 240 x 256 pixels
-
-Aspect Ratio : 3/4
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 256
-
-
-Players : 1
-
-Control : Trackball
-
-Buttons : 2
-
-
-- TRIVIA -
-
-
-IR (infra-red) technology tracks the path of the ball, which is then sent to the software for decoding.
-
-Like "Strata Bowling", Regulation, Flash and Strike or Die are all available. "Slick Shot" and "Dyno Bop" also use this hardware.
 
 $end
 
@@ -256393,53 +256092,6 @@ Executive Producer : Kazuo Arai
 SNK Neo-Geo CD (1995)
 
 Sega Saturn (1996)
-
-$end
-
-
-$info=wpksoc,
-$bio
-
-World PK Soccer (c) 1995 Jaleco.
-
-
-- TECHNICAL -
-
-
-Irem M-107 system hardware
-
-
-Main CPU : V33 (@ 14 Mhz)
-
-Sound CPU : V30 (@ 7.159 Mhz)
-
-Sound Chips : YM2151 (@ 3.579545 Mhz), GA20 (@ 3.579545 Mhz)
-
-
-Screen orientation : Horizontal
-
-Video resolution : 320 x 240 pixels
-
-Aspect Ratio : 4/3
-
-Screen refresh : 60.00 Hz
-
-Palette Colors : 2048
-
-
-Players : 2
-
-Control : 8-way joystick
-
-Buttons : 2
-
-
-- SERIES -
-
-
-1. World PK Soccer (1995)
-
-2. World PK Soccer V2 (1996)
 
 $end
 

@@ -551,22 +551,6 @@ static MACHINE_RESET(grmatch)
 	memory_set_bankptr(1, memory_region(REGION_CPU1));
 }
 
-static void behind_the_beam_update(int scanline_plus_interval)
-{
-	int scanline = scanline_plus_interval >> 8;
-	int interval = scanline_plus_interval & 0xff;
-
-	/* force a partial update to the current scanline */
-	force_partial_update(scanline);
-
-	/* advance by the interval, and wrap to 0 */
-	scanline += interval;
-	if (scanline >= 256) scanline = 0;
-
-	/* set a new timer */
-	timer_set(cpu_getscanlinetime(scanline), (scanline << 8) + interval, behind_the_beam_update);
-}
-
 static WRITE8_HANDLER(blitter_w)
 {
 	/* bit 0x20 on address 7 controls CPU banking */
@@ -866,15 +850,6 @@ static ADDRESS_MAP_START(sound3812_external_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START(slikz80_mem_map, ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE(0x0000, 0x7ff) AM_ROM
-ADDRESS_MAP_END
-
-static ADDRESS_MAP_START(slikz80_io_map, ADDRESS_SPACE_IO, 8)
-	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
-	AM_RANGE(0x00, 0x00) AM_READWRITE(slikz80_port_r, slikz80_port_w)
-ADDRESS_MAP_END
-
 #define UNUSED_ANALOG \
 	PORT_START \
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
@@ -1083,99 +1058,6 @@ INPUT_PORTS_START(gtg2t)
 
 	PORT_START /* analog F */
 	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(25) PORT_KEYDELTA(32) PORT_RESET PORT_REVERSE PORT_COCKTAIL PORT_PLAYER(2)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(slikshot)
-	PORT_START /* 40 */
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SPECIAL) /* input from sound board */
-	PORT_BIT(0x7e, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_LOW)
-
-	PORT_START /* 60 */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN4)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_SPECIAL)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Yellow")
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Red")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN3)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Green")
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
-
-	PORT_START /* 80 */
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	UNUSED_ANALOG /* analog C */
-	UNUSED_ANALOG /* analog D */
-	UNUSED_ANALOG /* analog E */
-	UNUSED_ANALOG /* analog F */
-
-	PORT_START_TAG("FAKEX") /* fake */
-	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_RESET PORT_PLAYER(1)
-
-	PORT_START_TAG("FAKEY") /* fake */
-	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(50) PORT_KEYDELTA(100) PORT_RESET PORT_REVERSE PORT_PLAYER(1)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(dynobop)
-	PORT_START /* 40 */
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SPECIAL) /* input from sound board */
-	PORT_BIT(0x7e, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_LOW)
-
-	PORT_START /* 60 */
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SPECIAL) /* ball gate */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_SPECIAL) /* ball detect */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN3)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON3)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
-
-	PORT_START /* 80 */
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	UNUSED_ANALOG /* analog C */
-	UNUSED_ANALOG /* analog D */
-	UNUSED_ANALOG /* analog E */
-	UNUSED_ANALOG /* analog F */
-
-	PORT_START_TAG("FAKEX") /* fake */
-	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_RESET PORT_PLAYER(1)
-
-	PORT_START_TAG("FAKEY") /* fake */
-	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(50) PORT_KEYDELTA(100) PORT_RESET PORT_REVERSE PORT_PLAYER(1)
-INPUT_PORTS_END
-
-INPUT_PORTS_START(sstrike)
-	PORT_START /* 40 */
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_SPECIAL) /* input from sound board */
-	PORT_BIT(0x7e, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_LOW)
-
-	PORT_START /* 60 */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN4)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_SPECIAL)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Left Hook")
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Right Hook")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN3)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
-
-	PORT_START /* 80 */
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	UNUSED_ANALOG /* analog C */
-	UNUSED_ANALOG /* analog D */
-	UNUSED_ANALOG /* analog E */
-	UNUSED_ANALOG /* analog F */
-
-	PORT_START_TAG("FAKEX") /* fake */
-	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_RESET PORT_PLAYER(1)
-
-	PORT_START_TAG("FAKEY") /* fake */
-	PORT_BIT(0xff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(50) PORT_KEYDELTA(100) PORT_RESET PORT_REVERSE PORT_PLAYER(1)
 INPUT_PORTS_END
 
 INPUT_PORTS_START(hstennis)
@@ -1672,36 +1554,6 @@ static MACHINE_DRIVER_START(stratab_lo)
 	MDRV_VIDEO_UPDATE(itech8_2layer)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START(slikshot_hi)
-
-	/* basic machine hardware */
-	MDRV_IMPORT_FROM(itech8_core_hi)
-	MDRV_IMPORT_FROM(itech8_sound_ym2203)
-
-	MDRV_CPU_ADD(Z80, CLOCK_8MHz / 2)
-	MDRV_CPU_PROGRAM_MAP(slikz80_mem_map, 0)
-	MDRV_CPU_IO_MAP(slikz80_io_map, 0)
-
-	/* video hardware */
-	MDRV_VISIBLE_AREA(0, 255, 0, 239)
-	MDRV_VIDEO_UPDATE(slikshot)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(slikshot_lo)
-
-	/* basic machine hardware */
-	MDRV_IMPORT_FROM(itech8_core_lo)
-	MDRV_IMPORT_FROM(itech8_sound_ym2203)
-
-	MDRV_CPU_ADD(Z80, CLOCK_8MHz / 2)
-	MDRV_CPU_PROGRAM_MAP(slikz80_mem_map, 0)
-	MDRV_CPU_IO_MAP(slikz80_io_map, 0)
-
-	/* video hardware */
-	MDRV_VISIBLE_AREA(0, 255, 0, 239)
-	MDRV_VIDEO_UPDATE(slikshot)
-MACHINE_DRIVER_END
-
 static MACHINE_DRIVER_START(hstennis_hi)
 
 	/* basic machine hardware */
@@ -1967,123 +1819,6 @@ ROM_START(gtg2j)
 
 	ROM_REGION(0x200, REGION_PLDS, ROMREGION_DISPOSE)
 	ROM_LOAD("tibpal16l8.u11", 0x000, 0x104, CRC(9bf5a75f) SHA1(79786f7ce656f30a33a92887a290b767a7cbbf31))
-ROM_END
-
-ROM_START(slikshot)
-	ROM_REGION(0x1c000, REGION_CPU1, 0)
-	ROM_LOAD("poolpgm-20.u5", 0x04000, 0x4000, CRC(370a00eb) SHA1(b2878f161f4931d9fc3979a84b29660941e2608f))
-	ROM_CONTINUE(0x10000, 0xc000)
-	ROM_COPY(REGION_CPU1, 0x14000, 0x8000, 0x8000)
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("pool_snd-u27.u27", 0x08000, 0x8000, CRC(a96ce0f7) SHA1(c1fec3aeef97c846fd1a20b91af54f6bf9723a71))
-
-	ROM_REGION(0x10000, REGION_CPU3, 0)
-	ROM_LOAD("z80_pgm_u53.u53", 0x00000, 0x0800, CRC(04b85918) SHA1(409aef2e71937c7654334999df9313909d757966))
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-
-	ROM_REGION(0xc0000, REGION_GFX1, 0)
-	ROM_LOAD("pool-grom0.grom0", 0x00000, 0x20000, CRC(e60c2804) SHA1(e62d11b6c4439a70a2f32df72c8c64e2f110351e))
-	ROM_LOAD("pool-grom1.grom1", 0x20000, 0x20000, CRC(d764d542) SHA1(43fc0c9b627484a670d87da91e212741b137e995))
-
-	ROM_REGION(0x10000, REGION_SOUND1, 0)
-	ROM_LOAD("pool_vr-srom0.srom0", 0x00000, 0x10000, CRC(4b075f5e) SHA1(d1ac2c06352a5b96486a7e8cf8baae0c0e5b1883))
-ROM_END
-
-ROM_START(slikshot17)
-	ROM_REGION(0x1c000, REGION_CPU1, 0)
-	ROM_LOAD("poolpgm-17.u5", 0x04000, 0x4000, CRC(09d70554) SHA1(a009cd3b22261c60f1028694baef51f61713154f))
-	ROM_CONTINUE(0x10000, 0xc000)
-	ROM_COPY(REGION_CPU1, 0x14000, 0x8000, 0x8000)
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("pool_snd-u27.u27", 0x08000, 0x8000, CRC(a96ce0f7) SHA1(c1fec3aeef97c846fd1a20b91af54f6bf9723a71))
-
-	ROM_REGION(0x10000, REGION_CPU3, 0)
-	ROM_LOAD("z80_pgm_u53.u53", 0x00000, 0x0800, CRC(04b85918) SHA1(409aef2e71937c7654334999df9313909d757966))
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-
-	ROM_REGION(0xc0000, REGION_GFX1, 0)
-	ROM_LOAD("pool-grom0.grom0", 0x00000, 0x20000, CRC(e60c2804) SHA1(e62d11b6c4439a70a2f32df72c8c64e2f110351e))
-	ROM_LOAD("pool-grom1.grom1", 0x20000, 0x20000, CRC(d764d542) SHA1(43fc0c9b627484a670d87da91e212741b137e995))
-
-	ROM_REGION(0x10000, REGION_SOUND1, 0)
-	ROM_LOAD("pool_vr-srom0.srom0", 0x00000, 0x10000, CRC(4b075f5e) SHA1(d1ac2c06352a5b96486a7e8cf8baae0c0e5b1883))
-ROM_END
-
-ROM_START(slikshot16)
-	ROM_REGION(0x1c000, REGION_CPU1, 0)
-	ROM_LOAD("poolpgm-16.u5", 0x04000, 0x4000, CRC(c0f17012) SHA1(5d466e058daf91b4f52e634498df9d2a03627aaa))
-	ROM_CONTINUE(0x10000, 0xc000)
-	ROM_COPY(REGION_CPU1, 0x14000, 0x8000, 0x8000)
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("pool_snd-u27.u27", 0x08000, 0x8000, CRC(a96ce0f7) SHA1(c1fec3aeef97c846fd1a20b91af54f6bf9723a71))
-
-	ROM_REGION(0x10000, REGION_CPU3, 0)
-	ROM_LOAD("z80_pgm_u53.u53", 0x00000, 0x0800, CRC(04b85918) SHA1(409aef2e71937c7654334999df9313909d757966))
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-
-	ROM_REGION(0xc0000, REGION_GFX1, 0)
-	ROM_LOAD("grom0-pool.grom0", 0x00000, 0x10000, CRC(e6d0edc6) SHA1(5287a31bbdde1e4291d8e9e6b99d3aa12bfb6e18))
-	ROM_LOAD("grom1-pool.grom1", 0x10000, 0x10000, CRC(5a071aa2) SHA1(9c5506e37625d213429b1231d457d7ce8a7a81ff))
-	ROM_LOAD("grom2-pool.grom2", 0x20000, 0x10000, CRC(c0bdf4e0) SHA1(3b7c635375c5e5fddcbc1bd1b186c960081ec37e))
-	ROM_LOAD("grom3-pool.grom3", 0x30000, 0x10000, CRC(cb0bd9a3) SHA1(107ff127f9adad84a5f92077851423249fce8e30))
-
-	ROM_REGION(0x10000, REGION_SOUND1, 0)
-	ROM_LOAD("pool_vr-srom0.srom0", 0x00000, 0x10000, CRC(4b075f5e) SHA1(d1ac2c06352a5b96486a7e8cf8baae0c0e5b1883))
-ROM_END
-
-ROM_START(dynobop)
-	ROM_REGION(0x1c000, REGION_CPU1, 0)
-	ROM_LOAD("dyno_pgm_1.1_u5.u5", 0x04000, 0x4000, CRC(98452c40) SHA1(9b9316fc258792e0d825f16e0fadf8e0c35a864e))
-	ROM_CONTINUE(0x10000, 0xc000)
-	ROM_COPY(REGION_CPU1, 0x14000, 0x8000, 0x8000)
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("dyno_snd-u27.u27", 0x08000, 0x8000, CRC(a37d862b) SHA1(922eeae184df2c5c28040da27699dd55744f8dca))
-
-	ROM_REGION(0x10000, REGION_CPU3, 0)
-	ROM_LOAD("z80_pgm_u53.u53", 0x00000, 0x0800, CRC(04b85918) SHA1(409aef2e71937c7654334999df9313909d757966))
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-
-	ROM_REGION(0xc0000, REGION_GFX1, 0)
-	ROM_LOAD("grom00-dyno.grom0", 0x00000, 0x20000, CRC(3525a7a3) SHA1(fe0b08203c135d55507506936dc34e1503e4906b))
-	ROM_LOAD("grom01-dyno.grom1", 0x20000, 0x20000, CRC(1544a232) SHA1(60bba76537c82887db8e38c6a87c528afdd385d0))
-
-	ROM_REGION(0x10000, REGION_SOUND1, 0)
-	ROM_LOAD("dyno_vr-srom0.srom0", 0x00000, 0x10000, CRC(b355bf1d) SHA1(c9745638feb33ec181b8d9a894421f9854286cd9))
-ROM_END
-
-ROM_START(sstrike)
-	ROM_REGION(0x1c000, REGION_CPU1, 0)
-	ROM_LOAD("sstrik_prg-v1_u5.u5", 0x08000, 0x8000, CRC(af00cddf) SHA1(b866e8dfce1449f7462a79efa385ea6b55cdc6e7))
-	ROM_COPY(REGION_CPU1, 0x8000, 0x14000, 0x8000)
-
-	ROM_REGION(0x10000, REGION_CPU2, 0)
-	ROM_LOAD("sstrik_snd1.4_u27.u27", 0x08000, 0x8000, CRC(efab7252) SHA1(eb3b2002531e551e3d67958ea3cc56a69fa660e2))
-
-	ROM_REGION(0x10000, REGION_CPU3, 0)
-	ROM_LOAD("spstku53.u53", 0x00000, 0x0800, CRC(04b85918) SHA1(409aef2e71937c7654334999df9313909d757966))
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-	ROM_CONTINUE(0x00000, 0x0800)
-
-	ROM_REGION(0xc0000, REGION_GFX1, 0)
-	ROM_LOAD("super_strike_grom0.grom0", 0x00000, 0x20000, CRC(9cfb9849) SHA1(5aa860c0c6e3916ebdb8898ee44f633bf3347ca8))
-	ROM_LOAD("super_strike_grom1.grom1", 0x20000, 0x20000, CRC(d9ea14e1) SHA1(4cddf3237c203b0a3f7ae770f85f1be35e9e1b78))
-	ROM_LOAD("super_strike_grom2.grom2", 0x40000, 0x20000, CRC(dcd97bf7) SHA1(95361222ac58bf74539f2a7e80574bcd848c615e))
-
-	ROM_REGION(0x20000, REGION_SOUND1, 0)
-	ROM_LOAD("super_strike_srom0.srom0", 0x00000, 0x20000, CRC(6ff390b9) SHA1(f31dae9e31f3fc83b9253e49fd4204820db3587e))
 ROM_END
 
 ROM_START(hstennis)
@@ -2380,27 +2115,6 @@ ROM_START(gtg2)
 	ROM_LOAD("srom00.bin", 0x00000, 0x20000, CRC(4dd4db42) SHA1(0dffb51e8de36d8747f443fd65fe9927815eaff0))
 ROM_END
 
-static DRIVER_INIT(slikshot)
-{
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0180, 0x0180, 0, 0, slikshot_z80_r);
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x01cf, 0x01cf, 0, 0, slikshot_z80_control_r);
-	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x01cf, 0x01cf, 0, 0, slikshot_z80_control_w);
-
-	slikshot_set_crosshair_range(116 - 80, 116 + 80);
-}
-
-static DRIVER_INIT(sstrike)
-{
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x1180, 0x1180, 0, 0, slikshot_z80_r);
-	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x11cf, 0x11cf, 0, 0, slikshot_z80_control_r);
-	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x11cf, 0x11cf, 0, 0, slikshot_z80_control_w);
-
-	slikshot_set_crosshair_range(186 - 40, 186 + 40);
-
-	/* we need to update behind the beam as well */
-	timer_set(cpu_getscanlinetime(0), 32, behind_the_beam_update);
-}
-
 static DRIVER_INIT(hstennis)
 {
 	static const rectangle visible = { 0, 375, 0, 239 };
@@ -2455,11 +2169,6 @@ GAME(1989, gtg2t, gtg2, stratab_hi, gtg2t, 0, ROT0, "Strata / Incredible Technol
 GAME(1991, gtg2j, gtg2, stratab_lo, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Joystick, v1.0)", 0)
 
 /* Slick Shot-style PCB */
-GAME(1990, slikshot, 0, slikshot_hi, slikshot, slikshot, ROT90, "Grand Products / Incredible Technologies", "Slick Shot (v2.2)", 0)
-GAME(1990, slikshot17, slikshot, slikshot_hi, slikshot, slikshot, ROT90, "Grand Products / Incredible Technologies", "Slick Shot (v1.7)", 0)
-GAME(1990, slikshot16, slikshot, slikshot_hi, slikshot, slikshot, ROT90, "Grand Products / Incredible Technologies", "Slick Shot (v1.6)", 0)
-GAME(1990, dynobop, 0, slikshot_hi, dynobop, slikshot, ROT90, "Grand Products / Incredible Technologies", "Dyno Bop (v1.1)", 0)
-GAME(1990, sstrike, 0, slikshot_lo, sstrike, sstrike, ROT270, "Strata / Incredible Technologies", "Super Strike Bowling (v1)", 0)
 
 /* Hot Shots Tennis-style PCB */
 GAME(1990, hstennis, 0, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.1)", 0)

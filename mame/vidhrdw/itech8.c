@@ -491,32 +491,6 @@ VIDEO_UPDATE(itech8_2layer)
 	}
 }
 
-VIDEO_UPDATE(itech8_2page)
-{
-	UINT32 page_offset;
-	int x, y;
-
-	/* first get the current display state */
-	tms34061_get_display_state(&tms_state);
-
-	/* if we're blanked, just fill with black */
-	if (tms_state.blanked) {
-		fillbitmap(bitmap, get_black_pen(), cliprect);
-		return;
-	}
-
-	/* there are two pages, each of which is a full 8bpp */
-	/* page index is selected by the top bit of the page_select register */
-	page_offset = ((page_select & 0x80) << 10) | (tms_state.dispstart & 0x0ffff);
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
-		UINT8* base = &tms_state.vram[(page_offset + y * 256) & 0x3ffff];
-		UINT16* dest = (UINT16*)bitmap->line[y];
-
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-			dest[x] = base[x];
-	}
-}
-
 VIDEO_UPDATE(itech8_2page_large)
 {
 	UINT32 page_offset;

@@ -15996,16 +15996,6 @@
 :acombat:00000000:0095:00000009:FFFFFFFF:Infinite Lives PL1
 :acombat:00000000:0096:00000009:FFFFFFFF:Infinite Lives PL2
 
-; [ Alien Command ]
-:acommand:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:acommand:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ Acrobat Mission ]
 :acrobatm:00000000:080075:00000009:FFFFFFFF:Infinite Credits
 :acrobatm:20800000:007FC6:00000060:FFFFFFFF:Invincibility
@@ -51314,21 +51304,6 @@
 :dynamcopb:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
 :dynamcopb:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
 :dynamcopb:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
-; [ Dyno Bop ]
-:dynobop:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:dynobop:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Dynasty Wars (World) ]
 :dynwar:00000000:FF82E6:0000000E:FFFFFFFF:Invincibility PL1
@@ -92048,16 +92023,6 @@
 :konamigt:00000000:060204:00000047:FFFFFFFF:Infinite Fuel
 :konamigt:00000000:060210:00000000:FFFFFFFF:Always have max speed
 :konamigt:00000020:06002C:00000096:FFFFFFFF:Sound Test Timer Stop:[PL1 Shot2]Next Code
-
-; [ KO Punch ]
-:kopunch:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:kopunch:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
 
 ; [ Mahjong-zukino Korinai Menmen (Japan 880425) ]
 :korinai:00100000:70F8:00000002:FFFFFFFF:Infinite Thinking Time
@@ -148688,12 +148653,6 @@
 :sbishi:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
 :sbishi:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
-; [ Sonic Blast Man (US) ]
-:sbm:00000000:104F2F:00000009:FFFFFFFF:Infinite Credits
-:sbm:00000000:105031:0000000B:FFFFFFFF:Infinite Time
-:sbm:00000000:105037:000000E7:FFFFFFFF:Hit Power always = 999
-:sbm:00010000:105036:00000003:FFFFFFFF:Hit Power always = 999 (2/2)
-
 ; [ Super Bobble Bobble (bootleg, set 3) ]
 :sboblboblb:60000000:0000:00000000:00000000:[ This game has got a LOT of cheats.  ]
 :sboblboblb:60000000:0000:00000000:00000000:[ Don't go too mad as it may spoil    ]
@@ -165976,110 +165935,6 @@
 :slapfigh:00000000:C1D9:00000028:FFFFFFFF:Rapid Fire - Shot
 :slapfigh:00000000:C1DA:00000028:FFFFFFFF:Rapid Fire - Side Shot
 
-; [ Slick Shot (V1.6) ]
-:slikshot16:00000000:2439:00000000:FFFFFFFF:Infinite Shot Time
-:slikshot16:00000000:2751:00000009:FFFFFFFF:Infinite Time PL1
-:slikshot16:00010000:2752:00000009:FFFFFFFF:Infinite Time PL1 (2/4)
-:slikshot16:00010000:2753:00000005:FFFFFFFF:Infinite Time PL1 (3/4)
-:slikshot16:00010000:2754:00000009:FFFFFFFF:Infinite Time PL1 (4/4)
-:slikshot16:00000001:2751:00000000:FFFFFFFF:Drain all Time Now! PL1
-:slikshot16:00010001:2752:00000000:FFFFFFFF:Drain all Time Now! PL1 (2/4)
-:slikshot16:00010001:2753:00000000:FFFFFFFF:Drain all Time Now! PL1 (3/4)
-:slikshot16:00010001:2754:00000000:FFFFFFFF:Drain all Time Now! PL1 (4/4)
-:slikshot16:00000000:2760:00000009:FFFFFFFF:Infinite Time PL2
-:slikshot16:00010000:2761:00000009:FFFFFFFF:Infinite Time PL2 (2/4)
-:slikshot16:00010000:2762:00000005:FFFFFFFF:Infinite Time PL2 (3/4)
-:slikshot16:00010000:2763:00000009:FFFFFFFF:Infinite Time PL2 (4/4)
-:slikshot16:00000001:2760:00000000:FFFFFFFF:Drain all Time Now! PL2
-:slikshot16:00010001:2761:00000000:FFFFFFFF:Drain all Time Now! PL2 (2/4)
-:slikshot16:00010001:2762:00000000:FFFFFFFF:Drain all Time Now! PL2 (3/4)
-:slikshot16:00010001:2763:00000000:FFFFFFFF:Drain all Time Now! PL2 (4/4)
-:slikshot16:00000000:276F:00000009:FFFFFFFF:Infinite Time PL3
-:slikshot16:00010000:2770:00000009:FFFFFFFF:Infinite Time PL3 (2/4)
-:slikshot16:00010000:2771:00000005:FFFFFFFF:Infinite Time PL3 (3/4)
-:slikshot16:00010000:2772:00000009:FFFFFFFF:Infinite Time PL3 (4/4)
-:slikshot16:00000001:276F:00000000:FFFFFFFF:Drain all Time Now! PL3
-:slikshot16:00010001:2770:00000000:FFFFFFFF:Drain all Time Now! PL3 (2/4)
-:slikshot16:00010001:2771:00000000:FFFFFFFF:Drain all Time Now! PL3 (3/4)
-:slikshot16:00010001:2772:00000000:FFFFFFFF:Drain all Time Now! PL3 (4/4)
-:slikshot16:00000000:277E:00000009:FFFFFFFF:Infinite Time PL4
-:slikshot16:00010000:277F:00000009:FFFFFFFF:Infinite Time PL4 (2/4)
-:slikshot16:00010000:2780:00000005:FFFFFFFF:Infinite Time PL4 (3/4)
-:slikshot16:00010000:2781:00000009:FFFFFFFF:Infinite Time PL4 (4/4)
-:slikshot16:00000001:277E:00000000:FFFFFFFF:Drain all Time Now! PL4
-:slikshot16:00010001:277F:00000000:FFFFFFFF:Drain all Time Now! PL4 (2/4)
-:slikshot16:00010001:2780:00000000:FFFFFFFF:Drain all Time Now! PL4 (3/4)
-:slikshot16:00010001:2781:00000000:FFFFFFFF:Drain all Time Now! PL4 (4/4)
-
-; [ Slick Shot (V1.7) ]
-:slikshot17:00000000:2439:00000000:FFFFFFFF:Infinite Shot Time
-:slikshot17:00000000:2751:00000009:FFFFFFFF:Infinite Time PL1
-:slikshot17:00010000:2752:00000009:FFFFFFFF:Infinite Time PL1 (2/4)
-:slikshot17:00010000:2753:00000005:FFFFFFFF:Infinite Time PL1 (3/4)
-:slikshot17:00010000:2754:00000009:FFFFFFFF:Infinite Time PL1 (4/4)
-:slikshot17:00000001:2751:00000000:FFFFFFFF:Drain all Time Now! PL1
-:slikshot17:00010001:2752:00000000:FFFFFFFF:Drain all Time Now! PL1 (2/4)
-:slikshot17:00010001:2753:00000000:FFFFFFFF:Drain all Time Now! PL1 (3/4)
-:slikshot17:00010001:2754:00000000:FFFFFFFF:Drain all Time Now! PL1 (4/4)
-:slikshot17:00000000:2760:00000009:FFFFFFFF:Infinite Time PL2
-:slikshot17:00010000:2761:00000009:FFFFFFFF:Infinite Time PL2 (2/4)
-:slikshot17:00010000:2762:00000005:FFFFFFFF:Infinite Time PL2 (3/4)
-:slikshot17:00010000:2763:00000009:FFFFFFFF:Infinite Time PL2 (4/4)
-:slikshot17:00000001:2760:00000000:FFFFFFFF:Drain all Time Now! PL2
-:slikshot17:00010001:2761:00000000:FFFFFFFF:Drain all Time Now! PL2 (2/4)
-:slikshot17:00010001:2762:00000000:FFFFFFFF:Drain all Time Now! PL2 (3/4)
-:slikshot17:00010001:2763:00000000:FFFFFFFF:Drain all Time Now! PL2 (4/4)
-:slikshot17:00000000:276F:00000009:FFFFFFFF:Infinite Time PL3
-:slikshot17:00010000:2770:00000009:FFFFFFFF:Infinite Time PL3 (2/4)
-:slikshot17:00010000:2771:00000005:FFFFFFFF:Infinite Time PL3 (3/4)
-:slikshot17:00010000:2772:00000009:FFFFFFFF:Infinite Time PL3 (4/4)
-:slikshot17:00000001:276F:00000000:FFFFFFFF:Drain all Time Now! PL3
-:slikshot17:00010001:2770:00000000:FFFFFFFF:Drain all Time Now! PL3 (2/4)
-:slikshot17:00010001:2771:00000000:FFFFFFFF:Drain all Time Now! PL3 (3/4)
-:slikshot17:00010001:2772:00000000:FFFFFFFF:Drain all Time Now! PL3 (4/4)
-:slikshot17:00000000:277E:00000009:FFFFFFFF:Infinite Time PL4
-:slikshot17:00010000:277F:00000009:FFFFFFFF:Infinite Time PL4 (2/4)
-:slikshot17:00010000:2780:00000005:FFFFFFFF:Infinite Time PL4 (3/4)
-:slikshot17:00010000:2781:00000009:FFFFFFFF:Infinite Time PL4 (4/4)
-:slikshot17:00000001:277E:00000000:FFFFFFFF:Drain all Time Now! PL4
-:slikshot17:00010001:277F:00000000:FFFFFFFF:Drain all Time Now! PL4 (2/4)
-:slikshot17:00010001:2780:00000000:FFFFFFFF:Drain all Time Now! PL4 (3/4)
-:slikshot17:00010001:2781:00000000:FFFFFFFF:Drain all Time Now! PL4 (4/4)
-
-; [ Slick Shot (V2.2) ]
-:slikshot:00000000:277D:00000009:FFFFFFFF:Infinite Time PL1
-:slikshot:00010000:277E:00000009:FFFFFFFF:Infinite Time PL1 (2/4)
-:slikshot:00010000:277F:00000005:FFFFFFFF:Infinite Time PL1 (3/4)
-:slikshot:00010000:2780:00000009:FFFFFFFF:Infinite Time PL1 (4/4)
-:slikshot:00000001:277D:00000000:FFFFFFFF:Drain all Time Now! PL1
-:slikshot:00010001:277E:00000000:FFFFFFFF:Drain all Time Now! PL1 (2/4)
-:slikshot:00010001:277F:00000000:FFFFFFFF:Drain all Time Now! PL1 (3/4)
-:slikshot:00010001:2780:00000000:FFFFFFFF:Drain all Time Now! PL1 (4/4)
-:slikshot:00000000:278D:00000009:FFFFFFFF:Infinite Time PL2
-:slikshot:00010000:278E:00000009:FFFFFFFF:Infinite Time PL2 (2/4)
-:slikshot:00010000:278F:00000005:FFFFFFFF:Infinite Time PL2 (3/4)
-:slikshot:00010000:2790:00000009:FFFFFFFF:Infinite Time PL2 (4/4)
-:slikshot:00000001:278D:00000000:FFFFFFFF:Drain all Time Now! PL2
-:slikshot:00010001:278E:00000000:FFFFFFFF:Drain all Time Now! PL2 (2/4)
-:slikshot:00010001:278F:00000000:FFFFFFFF:Drain all Time Now! PL2 (3/4)
-:slikshot:00010001:2790:00000000:FFFFFFFF:Drain all Time Now! PL2 (4/4)
-:slikshot:00000000:279D:00000009:FFFFFFFF:Infinite Time PL3
-:slikshot:00010000:279E:00000009:FFFFFFFF:Infinite Time PL3 (2/4)
-:slikshot:00010000:279F:00000005:FFFFFFFF:Infinite Time PL3 (3/4)
-:slikshot:00010000:27A0:00000009:FFFFFFFF:Infinite Time PL3 (4/4)
-:slikshot:00000001:279D:00000000:FFFFFFFF:Drain all Time Now! PL3
-:slikshot:00010001:279E:00000000:FFFFFFFF:Drain all Time Now! PL3 (2/4)
-:slikshot:00010001:279F:00000000:FFFFFFFF:Drain all Time Now! PL3 (3/4)
-:slikshot:00010001:27A0:00000000:FFFFFFFF:Drain all Time Now! PL3 (4/4)
-:slikshot:00000000:27AD:00000009:FFFFFFFF:Infinite Time PL4
-:slikshot:00010000:27AE:00000009:FFFFFFFF:Infinite Time PL4 (2/4)
-:slikshot:00010000:27AF:00000005:FFFFFFFF:Infinite Time PL4 (3/4)
-:slikshot:00010000:27B0:00000009:FFFFFFFF:Infinite Time PL4 (4/4)
-:slikshot:00000001:27AD:00000000:FFFFFFFF:Drain all Time Now! PL4
-:slikshot:00010001:27AE:00000000:FFFFFFFF:Drain all Time Now! PL4 (2/4)
-:slikshot:00010001:27AF:00000000:FFFFFFFF:Drain all Time Now! PL4 (3/4)
-:slikshot:00010001:27B0:00000000:FFFFFFFF:Drain all Time Now! PL4 (4/4)
-
 ; [ Slipstream ]
 :slipstrm:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :slipstrm:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -174679,21 +174534,6 @@
 :sstrangr:00010001:2234:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (53/55)
 :sstrangr:00010001:2235:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (54/55)
 :sstrangr:00010001:2236:00000000:FFFFFFFF:Kill All Invaders Now! PL2 (55/55)
-
-; [ Super Strike Bowling ]
-:sstrike:60000000:0000:00000000:00000000:[ This game hasn't even ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ been looked at due to ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ time constraints - Too]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ many games and so     ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ little time. It is    ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ even possible that    ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ this game may be a    ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ clone of an existing  ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ game which may have   ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ cheats. Please search ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ the cheat forums      ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ before posting cheat  ]:REASON 11
-:sstrike:60000000:0000:00000000:00000000:[ requests/cheat finding]:REASON 11
 
 ; [ Space Stranger 2 ]
 :sstrangr2:00000000:2009:00000078:FFFFFFFF:Invaders never drop
@@ -194835,17 +194675,6 @@
 :wow:00000000:D301:00000005:FFFFFFFF:Infinite Lives PL1
 :wow:00000000:D300:00000005:FFFFFFFF:Infinite Lives PL2
 
-; [ World PK Soccer ]
-:wpksoc:00000000:EFF34:00000063:FFFFFFFF:Infinite Credits
-:wpksoc:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ didn't work the last  ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ time it was tested.   ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ If the game now works ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ please request cheats ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ for it on the cheat   ]:REASON 1
-:wpksoc:60000000:0000:00000000:00000000:[ forums.               ]:REASON 1
-
 ; [ World Rally Championship (version 1.0, checksum DE0D, 08 Nov 1993) ]
 :wrally:60000000:0000:00000000:00000000:[ There are no cheats   ]:REASON 1
 :wrally:60000000:0000:00000000:00000000:[ for this game as it   ]:REASON 1
@@ -199912,7 +199741,6 @@
 ; { Reason 01 } ; 11beat    [ Eleven Beat ]
 ; { Reason 01 } ; aceattac  [ Ace Attacker (FD1094 317-0060) ]
 ; { Reason 01 } ; acedrvrw  [ Ace Driver (Rev. AD2, World) ]
-; { Reason 01 } ; acommand  [ Alien Command ]
 ; { Reason 01 } ; ainferno  [ Air Inferno (US) ]
 ; { Reason 01 } ; airco22b  [ Air Combat 22 (Rev. ACS1 Ver.B) ]
 ; { Reason 01 } ; airraid   [ Air Raid (encrypted) ]
@@ -200074,7 +199902,6 @@
 ; { Reason 01 } ; kisekaem  [ Kisekae Mahjong ]
 ; { Reason 01 } ; kiwames   [ Pro Mahjong Kiwame S (J 951020 V1.208) ]
 ; { Reason 01 } ; knpuzzle  [ Kotoba no Puzzle Mojipittan (KPM1 Ver.A) ]
-; { Reason 01 } ; kopunch   [ KO Punch ]
 ; { Reason 01 } ; kothello  [ Kyuukyoku no Othello ]
 ; { Reason 01 } ; kov2      [ Knights of Valour 2 ]
 ; { Reason 01 } ; kov2p     [ Knights of Valour 2 Plus - Nine Dragons ]
@@ -200324,7 +200151,6 @@
 ; { Reason 01 } ; windheat  [ Winding Heat ]
 ; { Reason 01 } ; winrun    [ Winning Run ]
 ; { Reason 01 } ; winrun91  [ Winning Run 91 ]
-; { Reason 01 } ; wpksoc    [ World PK Soccer ]
 ; { Reason 01 } ; wrally    [ World Rally (set 1) ]
 ; { Reason 01 } ; wrallya   [ World Rally (set 2) ]
 ; { Reason 01 } ; xday2     [ X-Day 2 (Japan) ]
@@ -200407,7 +200233,6 @@
 ; { Reason 11 } ; drivedge  [ Driver's Edge ]
 ; { Reason 11 } ; drtomy    [ Dr. Tomy ]
 ; { Reason 11 } ; dynabb    [ Dynamite Baseball '97 ]
-; { Reason 11 } ; dynobop   [ Dyno Bop ]
 ; { Reason 11 } ; ertictac  [ Erotictac/Tactic ]
 ; { Reason 11 } ; evosocc   [ Evolution Soccer ]
 ; { Reason 11 } ; fatfurwa  [ Fatal Fury: Wild Ambition (rev.A) ]
@@ -200568,7 +200393,6 @@
 ; { Reason 11 } ; sspacaho  [ Space Attack / Head On ]
 ; { Reason 11 } ; sspeedr   [ Super Speed Race ]
 ; { Reason 11 } ; ssrj      [ Super Speed Race Junior (Japan) ]
-; { Reason 11 } ; sstrike   [ Super Strike Bowling ]
 ; { Reason 11 } ; starfir2  [ Star Fire 2 ]
 ; { Reason 11 } ; starswep  [ Star Sweep (World, STP2/VER.A) ]
 ; { Reason 11 } ; statriv4  [ Triv Four ]
@@ -201831,7 +201655,6 @@
 ;sjryuko=sjryuko1
 ;skullxbo1=skullxbo2=skullxbo3=skullxbo4=skullxbo
 ;skykid=skykidd=skykido~=skykiddxo=skykiddx
-;slikshot16=slikshot17~slikshot
 ;slither=slithera
 ;smashtv=smashtv4=smashtv5=smashtv6
 ;smgp=smgp5=smgp6=smgpj=smgpu=smgpu1=smgpu2=smgpu3

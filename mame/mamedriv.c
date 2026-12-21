@@ -1612,7 +1612,6 @@ const game_driver * const drivers[] =
 	DRIVER( airass )	/* (c) 1993 Irem (World) */
 	DRIVER( firebarr )	/* (c) 1993 Irem (Japan) */
 	DRIVER( dsoccr94 )	/* (c) 1994 Irem (Data East Corporation license) */
-	DRIVER( wpksoc )	/* (c) 1995 Jaleco */
 
 	/* Gottlieb/Mylstar games (Gottlieb became Mylstar in 1983) */
 	DRIVER( reactor )	/* GV-100 (c) 1982 Gottlieb */
@@ -1995,8 +1994,6 @@ const game_driver * const drivers[] =
 	DRIVER( hitice )	/* C59 (c) 1990 Williams (US) */
 	DRIVER( hiticerb )	/* C59 (c) 1990 Williams (US, with riser board) */
 	DRIVER( hiticej )	/* C59 (c) 1990 Taito Corporation (Japan) */
-	DRIVER( sbm )		/* C69 (c) 1990 Taito Corporation (US) */
-	DRIVER( sbmj )		/* C69 (c) 1990 Taito Corporation (Japan) */
 	DRIVER( selfeena )	/* ??? (c) 1991 East Technology */
 	DRIVER( silentd )	/* ??? (c) 1992 Taito Corporation Japan (World) */
 	DRIVER( silentdj )	/* ??? (c) 1992 Taito Corporation (Japan) */
@@ -3513,16 +3510,11 @@ const game_driver * const drivers[] =
 	DRIVER( grmatch )
 	DRIVER( stratab )	/* (c) 1990 Strata/Incredible Technologies */
 	DRIVER( stratab1 )	/* (c) 1990 Strata/Incredible Technologies */
-	DRIVER( sstrike )	/* (c) 1990 Strata/Incredible Technologies */
 	DRIVER( gtg )		/* (c) 1990 Strata/Incredible Technologies */
 	DRIVER( gtgj31 )	/* (c) 1990 Strata/Incredible Technologies */
 	DRIVER( gtgt10 )		/* (c) 1990 Strata/Incredible Technologies */
 	DRIVER( hstennis )	/* (c) 1990 Strata/Incredible Technologies */
 	DRIVER( hstennis10 )	/* (c) 1990 Strata/Incredible Technologies */
-	DRIVER( slikshot )	/* (c) 1990 Grand Products/Incredible Technologies */
-	DRIVER( slikshot17 )	/* (c) 1990 Grand Products/Incredible Technologies */
-	DRIVER( slikshot16 )	/* (c) 1990 Grand Products/Incredible Technologies */
-	DRIVER( dynobop )	/* (c) 1990 Grand Products/Incredible Technologies */
 	DRIVER( arlingtn )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( arlingtna )	/* (c) 1991 Strata/Incredible Technologies */
 	DRIVER( peggle )	/* (c) 1991 Strata/Incredible Technologies */
@@ -3847,7 +3839,6 @@ const game_driver * const drivers[] =
 	DRIVER( buckrogn )	/* (c) 1982 Sega */
 	DRIVER( buckrogn2 )	/* (c) 1982 Sega */
 	DRIVER( zoom909 )	/* (c) 1982 Sega */
-	DRIVER( kopunch )	/* 834-0103 (c) 1981 Sega */
 	DRIVER( suprloco )	/* (c) 1982 Sega */
 	DRIVER( suprlocoo )	/* (c) 1982 Sega */
 	DRIVER( dotrikun )	/* cabinet test board */
@@ -6882,7 +6873,6 @@ const game_driver * const drivers[] =
 
 	/* Based on nmk16? */
 	DRIVER( quizpani )
-	DRIVER( acommand )
 
 	/* don't know what hardare Banpresto used for these games */
 	DRIVER( macrossp )	/* (c) 1996 Banpresto */

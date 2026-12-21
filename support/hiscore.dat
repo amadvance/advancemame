@@ -3947,11 +3947,6 @@ sindbadm:
 0:e3a0:3c:00:4b
 0:c90b:3:00:00
 
-;(sonic blast man (japan)) (by GeoMan)
-sbm:
-0:10c000:2:00:73
-0:10c002:3e:01:00
-
 ;(sos) (by GeoMan)
 sos:
 0:406c:2:0:0

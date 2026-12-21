@@ -830,7 +830,7 @@ $(OBJ)/irem.a: \
 
 $(OBJ)/itech.a: \
 	$(OBJ)/drivers/capbowl.o $(OBJ)/vidhrdw/capbowl.o \
-	$(OBJ)/drivers/itech8.o $(OBJ)/machine/slikshot.o $(OBJ)/vidhrdw/itech8.o \
+	$(OBJ)/drivers/itech8.o $(OBJ)/vidhrdw/itech8.o \
 	$(OBJ)/drivers/itech32.o $(OBJ)/vidhrdw/itech32.o \
 	$(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o \
 
@@ -1104,7 +1104,6 @@ $(OBJ)/nix.a: \
 	$(OBJ)/drivers/pirates.o $(OBJ)/vidhrdw/pirates.o \
 
 $(OBJ)/nmk.a: \
-	$(OBJ)/drivers/acommand.o \
 	$(OBJ)/drivers/ddealer.o \
 	$(OBJ)/drivers/jalmah.o \
 	$(OBJ)/drivers/macrossp.o $(OBJ)/vidhrdw/macrossp.o \
@@ -1214,7 +1213,6 @@ $(OBJ)/sega.a: \
 	$(OBJ)/drivers/dc_naomi.o $(OBJ)/machine/mie.o $(OBJ)/machine/naomibd.o $(OBJ)/machine/naomieep.o $(OBJ)/machine/naomigd.o $(OBJ)/machine/naomiser.o $(OBJ)/machine/x76f100.o \
 	$(OBJ)/drivers/dotrikun.o $(OBJ)/vidhrdw/dotrikun.o \
 	$(OBJ)/drivers/genesis.o $(OBJ)/vidhrdw/genesis.o \
-	$(OBJ)/drivers/kopunch.o $(OBJ)/vidhrdw/kopunch.o \
 	$(OBJ)/drivers/megaplay.o \
 	$(OBJ)/drivers/megatech.o \
 	$(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o $(OBJ)/sndhrdw/segadsb.o $(OBJ)/sound/mpeg_audio.o \
