@@ -47,6 +47,7 @@ prefix=/usr/local
 #CONF_LIB_SDL=yes
 #CONF_LIB_FREETYPE=yes
 #CONF_LIB_FB=yes
+#CONF_LIB_DRM=yes
 #CONF_LIB_ALSA=yes
 #CONF_LIB_OSS=yes
 #CONF_LIB_PTHREAD=yes
@@ -143,6 +144,11 @@ endif
      
 ifndef CONF_LIB_FB
 CONF_LIB_FB=yes
+endif
+
+ifeq ($(CONF_LIB_DRM),yes)
+DRMCFLAGS=$(shell pkg-config --cflags libdrm)
+DRMLIBS=$(shell pkg-config --libs libdrm)
 endif
 
 ifndef CONF_LIB_ALSA

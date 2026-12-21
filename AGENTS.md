@@ -64,7 +64,7 @@ Common `simulate_event` identifiers: `coin1`, `coin2`, `start1`, `start2`, `p1_b
 - **Language**: C99 (not C11/C++).
 - **Format**: Enforce via `uncrustify -c uncrustify.cfg --no-backup <files>` on the modified files.
 - **Indentation**: Tabs, no alignment.
-- **Comments**: Use `/** ... */` for multiline top comments preceding declarations and `/* ... */` for multiline comments within code. Use `/* first letter lowercase */` for single-line inline notes.
+- **Comments**: Use `/**\n * ...\n */` for multiline top comments preceding declarations and `/*\n * ...\n */` for multiline comments within code; multiline comments are written as sentences, starting with an uppercase letter and ending with a period. Use `/* first letter lowercase */` for single-line inline notes, without a final period.
 - **No `//` Comments**: Use `//` only for the license and copyright-holders header lines.
 - **No Separator Comments**: Do not add separator or banner comments such as `/***********/` or `/*-----------*/`.
 - **Critical Comments**: Always add a comment at non-obvious critical points, especially around data-integrity invariants, crash recovery, fallback behavior, concurrency, and fatal versus best-effort error handling. Explain why the logic is required, not merely what the code does.

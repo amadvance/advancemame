@@ -26,6 +26,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		and games that are not really playable. In total there are now 46
 		homebrew games, 66 hacks and translations, and 11 ports not present in
 		MAME, for 179 sets.
+	) Added the native `drm` video driver for the Linux console, including
+		Raspberry Pi 3, 4 and 5. It uses DRM/KMS for hardware scaling in
+		overlay mode and supports custom modelines in fullscreen mode,
+		including 15 kHz CRT modes on compatible hardware.
 	) Added a fallback for ROM loading using a table derived from the old MAME
 		versions, to work with all the old romsets, both SPLIT and MERGED. If a ROM
 		isn't found in the usual archives, the other archives listed for its CRC

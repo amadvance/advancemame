@@ -2660,7 +2660,7 @@ Signals
 			and the configuration.
 		SIGINT, SIGTERM, SIGHUP, SIGALRM - Exit immediately,
 			restoring only the console keyboard and, with the
-			fb video driver, the display.
+			drm and fb video drivers, the display.
 
 Copyright
 	This file is Copyright (C) 2003, 2004, 2005 Andrea Mazzoleni, Filipe Estima.

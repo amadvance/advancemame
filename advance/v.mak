@@ -85,6 +85,15 @@ VCFLAGS += \
 VOBJS += \
 	$(VOBJ)/linux/vfb.o
 endif
+$(VOBJ)/lib/videoall.o $(VOBJ)/linux/os.o: Makefile
+ifeq ($(CONF_LIB_DRM),yes)
+VCFLAGS += \
+	$(DRMCFLAGS) \
+	-DUSE_VIDEO_DRM
+VOBJS += \
+	$(VOBJ)/linux/vdrm.o
+VLIBS += $(DRMLIBS)
+endif
 ifeq ($(CONF_LIB_VC),yes)
 VCFLAGS += \
 	$(VCCFLAGS) \

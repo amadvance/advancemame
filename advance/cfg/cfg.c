@@ -1500,12 +1500,15 @@ void troubleshotting(void)
 {
 	target_err("\n\r");
 	target_err("Ensure to use the 'device_video_output auto' option.\n\r");
-#if defined(USE_VIDEO_FB) || defined(USE_VIDEO_SVGALIB)
+#if defined(USE_VIDEO_FB) || defined(USE_VIDEO_DRM) || defined(USE_VIDEO_SVGALIB)
 	{
 		char* term;
 		if (getenv("DISPLAY") != 0) {
 			target_err("Try to run this program in console mode and not in X.\n\r");
 		} else {
+#if defined(USE_VIDEO_DRM)
+			target_err("Check access to /dev/dri/card* and close any other DRM master.\n\r");
+#endif
 #if defined(USE_VIDEO_FB)
 			target_err("Ensure to have a Frame Buffer driver (other than VESA) in your Linux kernel.\n\r");
 #endif

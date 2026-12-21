@@ -45,6 +45,77 @@ Video Drivers
   Available Generate Drivers
 	The following is the list of all the video drivers supported.
 
+    drm - Atomic DRM/KMS video (Linux)
+	This console driver uses libdrm directly. By default it selects the
+	first card reported by libdrm that supports atomic modesetting,
+	dumb buffers and display outputs. It skips render-only devices.
+	The selected card must have a connected display with an active
+	primary plane. The driver keeps the existing connector routing.
+	Only one program can own DRM master on a card at a time.
+
+	To select a specific card, set the DRMDEVICE environment variable
+	to its device path. For example:
+
+		:export DRMDEVICE=/dev/dri/card1
+
+	When DRMDEVICE is set to a nonempty path, the driver tries only
+	that device. Unset it to restore automatic selection.
+
+	By default the driver uses the first active display of the card.
+	To use another one, set the DRMCONNECTOR environment variable to
+	the name of its connector, as reported by the kernel and listed in
+	the log, like HDMI-A-1, DPI-1 or VGA-1.
+
+	The connector must already be active, showing the console. The
+	driver doesn't turn on a disabled output. To enable one at boot,
+	use the kernel video= option.
+
+	For a complete example with an HDMI monitor and a VGA666 adapter
+	connected to a CRT, see the Raspberry Pi section in `install.txt`.
+
+	In overlay mode the display retains its current timings. The driver
+	maps the requested RGB framebuffer directly into the emulator and
+	uses a hardware plane to scale it to fill the screen. AdvanceMAME
+	and AdvanceMENU handle aspect correction before scaling. Use
+	display_expand 1.0 in AdvanceMAME to preserve the original game
+	proportions. A smaller device_video_overlaysize limits the output
+	width and centers the result while preserving the display aspect.
+
+	The aspect of the display is read from the physical size reported
+	by its EDID. A display without EDID, like a CRT connected to a
+	VGA adapter on the DPI interface, is assumed to have square pixels
+	in the current mode. In this case, and especially if the current mode
+	is a super resolution like 1920x240, set the real aspect with the
+	display_aspect option of AdvanceMAME, like display_aspect 4/3.
+
+	In fullscreen mode the driver uses device_video_modeline or the
+	Advance modeline generator. It submits the pixel clock, horizontal
+	and vertical timings, sync polarities and scan flags to KMS.
+	The driver tries the primary plane first, then available overlay
+	planes. Each candidate must pass an atomic test with a real RGB
+	framebuffer. On exit it restores the original plane and timings.
+
+	With display_buffer yes the driver uses two mapped pages. A page
+	flip waits until the previous page can be reused. With VSync off,
+	immediate flips require kernel support for atomic asynchronous
+	flips. Otherwise double buffering still limits presentation to
+	the refresh rate. Use display_buffer no for single-buffer output.
+
+	A 15 kHz CRT needs a suitable output, adapter and monitor clock
+	ranges. An atomic test checks driver constraints, not whether the
+	monitor can display a signal. Only use timings your monitor accepts.
+	The KMS clock unit is 1 kHz. The actual clock may differ due to
+	hardware dividers. For low clocks the driver can multiply all
+	horizontal timings and the clock together by an integer up to eight,
+	using plane scaling to keep the original framebuffer dimensions.
+
+	On Raspberry Pi, a DPI panel or bridge can expose only fixed timings.
+	KMS may reject custom modes or adjust them to the panel mode. The
+	legacy firmware mode 87 and hdmi_timings settings do not override
+	these constraints. Interlaced modes require support throughout the
+	display pipeline, including the scaler. If native doublescan fails,
+	the driver tries doubled vertical timings with hardware line scaling.
+
     fb - Generate Frame Buffer video (Linux)
 	This driver works in Linux and is able to create video modes
 	using the Linux Kernel Frame Buffer interface.
@@ -77,6 +148,55 @@ Video Drivers
 	The generic Frame Buffer `vesafb` driver cannot be used because
 	it doesn't allow the creation of new video modes. If it's your
 	only option you can use it through the SDL library.
+
+	On the Raspberry Pi with the legacy firmware, without KMS, this
+	driver programs the HDMI and DPI ports through the VideoCore
+	interface, and uses the hardware scaling. It's available only if
+	the vc4-kms-v3d and vc4-fkms-v3d overlays are disabled in
+	/boot/config.txt. With KMS use the `drm` driver.
+
+	To use programmable modelines with the HDMI port, you need an
+	HDMI->VGA or HDMI->SCART converter to connect a CRT. There's no
+	need for any special option in /boot/config.txt. Regardless of
+	the hdmi_mode you select, the Advance programs use the mode 87,
+	group 2, and restore your initial mode when finished.
+
+	To use programmable modelines with the DPI port, you need a GPIO
+	add-on board such as Gert's VGA 666. With the DPI port the legacy
+	firmware allows low pixel clocks only at 4.8, 6.4, 9.6 and 19.2 MHz,
+	or above 31.25 MHz. The driver transparently increases the horizontal
+	size of the modeline until it reaches 31.25 MHz, so a modeline that
+	works in AdvanceMAME might not work set in other ways. The limit is
+	fixed, and the device_dpi_pclock_low option is ignored.
+
+	Start the Raspberry with the custom mode 87 group 2 on the DPI port
+	in /boot/config.txt. For example, with an Arcade Monitor:
+
+		:dpi_group=2
+		:dpi_mode=87
+		:hdmi_timings=320 1 20 29 35 224 1 10 14 16 0 0 0 60 0 6400000 1
+
+	Or with a standard SVGA Monitor:
+
+		:dpi_group=2
+		:dpi_mode=87
+		:hdmi_cvt=1024 768 60
+
+	You may also need additional options, such as with a Raspberry Pi 3
+	and Gert's VGA 666:
+
+		:device_tree=bcm2710-rpi-3-b.dtb
+		:dtparam=i2c_arm=off
+		:dtparam=spi=off
+		:dtparam=uart0=off
+		:dtparam=uart1=off
+		:dtoverlay=pi3-disable-bt-overlay
+		:dtoverlay=vga666
+		:enable_dpi_lcd=1
+		:display_default_lcd=1
+		:force_pwm_open=0
+		:dtparam=audio=on
+		:gpu_mem=128
 
     svgalib - Generate SVGA video (Linux) [OBSOLETE]
 	This driver works in Linux and is able to use video modes obtained
@@ -517,15 +637,16 @@ Video Drivers Configuration
 
 	The order of detection:
 		DOS - svgaline, vbeline, vgaline, vbe.
-		Linux - svgalib, fb, sdl, slang, curses.
+		Linux - svgalib, drm, fb, sdl, slang, curses.
 		Mac OS X - sdl.
 		Windows - sdl.
 
 	Options for Linux:
 		svgalib - SVGA generated graphics modes with the
 			SVGALIB 1.9.x library.
-		fb - SVGA generated graphics modes with the Linux Console
-			Frame Buffer.
+		drm - Atomic DRM/KMS graphics on an active Linux console display.
+		fb - Linux console graphics via the legacy framebuffer interface
+			(fbdev), with custom video modes on supported hardware.
 		slang - Text video modes with the sLang library.
 		curses - Text video modes with the ncurses library.
 		sdl - SDL graphics and fake text modes.
@@ -586,11 +707,9 @@ Video Drivers Configuration
 		auto - Automatically chosen (default).
 		window - Use a window display.
 		fullscreen - Use a fullscreen display.
-		overlay - Use a YUV fullscreen overlay using the video board
-			hardware acceleration to display and stretch it.
-			This mode is available only in some environments, like
-			Xv in X Window and DirectX in Windows. The specific
-			color format used is YUY2.
+		overlay - Scale a framebuffer to the screen. The drm driver
+			uses an RGB plane at the current display timings.
+			Other drivers may use a YUY2 overlay.
 
     device_video_overlaysize
 	Select the favorite horizontal size to use with the `overlay`
@@ -757,24 +876,49 @@ Video Drivers Configuration
 		yes - Enable the fast video mode change.
 		no - Disable the fast video mode change (default).
 
-  fb Configuration Options
+  drm Configuration Options
+    device_drm_filter
+	Select the hardware plane scaling filter.
+
+	:device_drm_filter default | nearest
+
+	Options:
+		default - Use the hardware default (default).
+		nearest - Request nearest-neighbor scaling. If the plane
+			lacks this property, keep its existing filter.
+
+  fb and drm Configuration Options
     device_hdmi/dpi_pclock_low
 	Set the minimum pclock frequency used to drive the display. If a lower
 	value is selected, transparently increases the video mode horizontal size
 	until it reaches the allowed pixel clock.
 
-	This option works only with Raspberry Pi, when using the FrameBuffer and
-	the HDMI/DPI video interface.
+	With drm the limits apply to programmable HDMI and DPI modes,
+	including the VGA adapters on the DPI interface, like VGA666.
+	The horizontal size is multiplied by an integer factor, and the
+	hardware plane repeats the pixels, so the program still sees the
+	original mode. Use device_drm_filter nearest to repeat them exactly.
 
-	The use of this option is discouraged, it's present only for testing.
+	With zero the original clock is used. The Raspberry Pi generates
+	the DPI clock dividing a faster one. If the division isn't exact,
+	the pixels have slightly different widths, and on a CRT the
+	vertical edges and the fine details may look irregular. In this
+	case a minimum like 31250000 reduces the problem. The division
+	may still be inexact, but each original pixel is made of several
+	repeated ones, and the differences in width become proportionally
+	smaller.
+
+	With fb the HDMI limit applies only to the legacy Raspberry Pi
+	firmware. The DPI limit is fixed to 31.25 MHz, as required by the
+	legacy firmware, and the option is ignored.
 
 	:device_hdmi_pclock_low PCLOCK
 	:device_dpi_pclock_low PCLOCK
 
 	Options:
-		PCLOCK - Pixel clock in Hz (default 0 for HDMI,
-			and 31.25 MHz for DPI).
+		PCLOCK - Pixel clock in Hz (default 0).
 
+  fb Configuration Options
     device_fb_fastset
 	Don't set the video mode if it's expected to be identical to the
 	current one. This can be used to avoid a screen refresh

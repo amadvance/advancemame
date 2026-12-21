@@ -172,6 +172,15 @@ MENUCFLAGS += \
 MENUOBJS += \
 	$(MENUOBJ)/linux/vfb.o
 endif
+$(MENUOBJ)/lib/videoall.o $(MENUOBJ)/linux/os.o $(MENUOBJ)/sdl/vsdl.o: Makefile
+ifeq ($(CONF_LIB_DRM),yes)
+MENUCFLAGS += \
+	$(DRMCFLAGS) \
+	-DUSE_VIDEO_DRM
+MENUOBJS += \
+	$(MENUOBJ)/linux/vdrm.o
+MENULIBS += $(DRMLIBS)
+endif
 ifeq ($(CONF_LIB_VC),yes)
 MENUCFLAGS += \
 	$(VCCFLAGS) \

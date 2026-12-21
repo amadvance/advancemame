@@ -9,6 +9,7 @@
 #
 # The Pi is reached through ssh at HOST with password PASS, and it's intended
 # to use the 64 GB SD of the BERRY image. Requires sshpass and rsync.
+# The SSH user needs write access to artwork, sample, snap and rom.
 
 PASS=advance
 HOST=pi@192.168.1.40
@@ -18,13 +19,18 @@ export SSHPASS="$PASS"
 
 set -e
 
-# the share directory is owned by root, so rsync runs with sudo on the Pi
+if [[ $# != 0 ]]; then
+	echo "Usage: $0" >&2
+	exit 1
+fi
+
+# The SSH user may have write access without owning the directories.
+# Leave their permissions, ownership and timestamps under local control.
 share() {
 	DST="$1"
 	shift
 	echo "Updating $DST..."
-	sshpass -e rsync -a --delete-before --stats --info=progress2 \
-		--rsync-path="sudo rsync" \
+	sshpass -e rsync -rltO --delete-before --stats --info=progress2 \
 		--include='*.zip' --exclude='*' \
 		"$@" "$HOST:$SHARE/$DST/"
 }
@@ -41,7 +47,7 @@ share rom /extra/advmame/rom/ /extra/advmame/rom_cln/
 
 # nvram becomes an exact copy of the PC one, owned by the pi user
 echo "Updating nvram..."
-sshpass -e rsync -a --delete-before --stats \
+sshpass -e rsync -rltO --delete-before --stats \
 	--include='*.nv' --exclude='*' \
 	/home/am/.advance/nvram/ "$HOST:.advance/nvram/"
 

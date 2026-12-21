@@ -20,123 +20,77 @@ System Requirements
 	In X Window the SDL library is used for everything: video,
 	audio and input controllers.
 
-	In the Linux Console, the Linux Framebuffer is used for the
-	video, the ALSA or OSS library for audio, and the Linux Event
-	or Raw interface for input controllers.
+	From a Linux console, use the DRM/KMS driver (`drm`) for video,
+	PipeWire or ALSA for audio, and the Linux Event interface for
+	input controllers. The legacy Frame Buffer driver (`fb`) is
+	still available for old systems, like the Raspberry Pi legacy
+	firmware. See `advdev.txt` for the details of every driver.
 
-	The video board programming functionality for Arcade Monitors
-	and CRT TVs, is available only from the Linux console, using
-	the Linux Framebuffer.
+  Raspberry Pi
+	On the Raspberry Pi 3, 4 and 5 use Raspberry Pi OS with the KMS
+	driver, enabled by default with the vc4-kms-v3d overlay in
+	/boot/firmware/config.txt. Build with libdrm-dev as described in
+	`build.txt`, and run the Advance programs directly from the Linux
+	console, not from the desktop.
 
-  Raspberry Pi 3
-	With a Raspberry Pi 3, you have the same support as in Linux, along
-	with specific Raspberry functionality, such as the accelerated
-	Framebuffer.
+	For the legacy firmware without KMS, see the `fb` driver
+	in `advdev.txt`.
 
-	For optimal performance with a Raspberry Pi 3, it's recommended to run
-	the Advance programs directly from the Linux Console. Utilizing the
-	Linux Framebuffer provides hardware acceleration, which is not
-	available when running it from the X Window system using the SDL
-	library.
+    LCD monitors and TVs
+	No configuration is needed. With the default options the drm
+	driver keeps the current display timings, and the hardware
+	scales the image to the screen.
 
-	This operating mode is ideal for use with modern monitors or
-	flat-screen TVs and requires no additional configuration steps; it
-	simply works.
+    CRT with an HDMI converter
+	With an HDMI->VGA or HDMI->SCART converter, the Advance programs
+	can program custom modelines on the HDMI port. Configure the
+	clocks of your monitor as described in the `Video Setup` chapter.
 
-	On a Raspberry Pi 3, you can expect most games to run at full speed
-	with vsync enabled, even when applying the Scale2x effect.
+    CRT with a VGA666 adapter
+	A VGA666 adapter on the DPI port drives a CRT directly from the
+	GPIO pins. Enable it in /boot/firmware/config.txt:
 
-	If, however, you prefer to use an old Arcade CRT or TV screen, you can
-	configure the Advance programs to generate custom modelines for your
-	video hardware, following the instructions in the `Video Setup`
-	chapter.
+		:dtoverlay=vc4-kms-v3d
+		:dtoverlay=vc4-kms-vga666
 
-	Users have reported achieving optimal results with Arcade CRT by using
-	the legacy Raspbian stretch, as opposed to the more recent Raspbian
-	buster and other versions. You can obtain the legacy Raspbian stretch
-	from the following link:
+	The adapter has no EDID, so force its output at boot adding to
+	/boot/firmware/cmdline.txt a mode supported by the CRT.
+	For a VGA CRT at 31 kHz:
 
-		:http://downloads.raspberrypi.org/raspbian/images/raspbian-2019-04-09/
+		:video=VGA-1:640x480@60e
 
-	Additionally, you can download packages by editing the /etc/apt/sources.list
-	file and adding the following line:
+	For an Arcade CRT at 15 kHz, use a low resolution generated
+	with the CVT formula, selected by the M flag, that gives
+	15.00 kHz at 59.5 Hz:
 
-		:deb http://legacy.raspbian.org/raspbian/ stretch main contrib non-free rpi
+		:video=VGA-1:320x240M@60e
 
-    HDMI Port
-	To utilize programmable modelines with the Raspberry HDMI port, you'll
-	need an HDMI->VGA or HDMI->SCART converter to connect it to a CRT
-	monitor.
+	This mode is used only by the console and by the overlay mode.
+	In fullscreen mode the Advance programs set their own modelines,
+	configured as described in the `Video Setup` chapter.
 
-	There's no need for any special options in your `/boot/config.txt`;
-	include only the options required to start the Raspberry with your
-	video hardware and enable command entry.
+	The VGA666 adapter appears as the VGA-1 connector. If an HDMI
+	monitor is also connected, the console is shown on both, and you
+	must select the CRT before starting the Advance programs:
 
-	Regardless of the hdmi_mode you select, the Advance programs will use
-	mode 87, group 2, and restore your initially selected mode when
-	finished.
+		:export DRMCONNECTOR=VGA-1
 
-    DPI Port
-	To use programmable modelines with the Raspberry DPI port, you'll need
-	a GPIO add-on board such as Gert's VGA 666.
+	The programs use the CRT, and the HDMI monitor keeps the console.
 
-	The Raspberry Pi imposes limitations on the lower range of pixel
-	clocks when using the DPI/GPIO interface, impacting your ability to
-	control low-frequency monitors like Arcade screens.
+	The DPI pixel clock is obtained dividing a faster clock. If the
+	division isn't exact, the pixels have slightly different widths,
+	and the vertical edges may look irregular. The log reports it,
+	and advv shows it when testing a mode. To reduce it, use a higher
+	clock with:
 
-	Allowed pixel clocks suitable for low resolutions are 4.8 MHz, 6.4
-	MHz, 9.6 MHz, and 19.2 MHz. Alternatively, you can choose any pixel
-	clock greater than 31.25 MHz.
+		:device_dpi_pclock_low 31250000
+		:device_drm_filter nearest
 
-	To address this limitation, AdvanceMAME transparently increases the
-	modeline horizontal size until it reaches the 31.25 MHz pixel clock.
-	If a modeline works in AdvanceMAME, it might not work when manually
-	setting timings in other ways.
-
-	To enable programmable modes, start the Raspberry with custom mode 87
-	group 2 in `/boot/config.txt`. For example, with an Arcade Monitor:
-
-		:dpi_group=2
-		:dpi_mode=87
-		:hdmi_timings=320 1 20 29 35 224 1 10 14 16 0 0 0 60 0 6400000 1
-
-	Or with a standard SVGA Monitor:
-
-		:dpi_group=2
-		:dpi_mode=87
-		:hdmi_cvt=1024 768 60
-
-	You may also need additional options, such as with a Raspberry Pi 3
-	and Gert's VGA 666:
-
-		:device_tree=bcm2710-rpi-3-b.dtb
-		:dtparam=i2c_arm=off
-		:dtparam=spi=off
-		:dtparam=uart0=off
-		:dtparam=uart1=off
-		:dtoverlay=pi3-disable-bt-overlay
-		:dtoverlay=vga666
-		:enable_dpi_lcd=1
-		:display_default_lcd=1
-		:force_pwm_open=0
-		:dtparam=audio=on
-		:gpu_mem=128
-
-  Raspberry Pi 4
-	The Raspberry Pi 4 features a new video driver that, unfortunately, no
-	longer supports direct programming of the Linux FrameBuffer.
-
-	To address this issue, you will need to edit the /boot/config.txt file
-	and comment out the `dtoverlay=vc4-kms-v3d` line. This action
-	activates the legacy video driver that still maintains support for the
-	Linux FrameBuffer (tested with Raspbian bullseye).
-
-	However, it's important to note that this support is sufficient for an
-	LCD screen but potentially inadequate for a real Arcade monitor.
-
-	Nevertheless, with the new video driver, it is always possible to run
-	within the X Window system using the SDL library, albeit not at the
-	optimal speed.
+	The programs still see the original mode, the hardware repeats
+	each pixel horizontally to reach the clock. The division may
+	still be inexact, but each original pixel is made of several
+	repeated ones, and the differences in width become proportionally
+	smaller.
 
   Windows/Mac OS X
 	In Windows and Mac OS X, the Advance programs use the SDL library
@@ -389,7 +343,8 @@ Video Setup
 	board to get the best possible fullscreen video modes with always the
 	correct size and aspect ratio.
 
-	This feature is available in Linux with the Frame Buffer drivers.
+	This feature is available in Linux with DRM/KMS and supported
+	framebuffer drivers.
 	The legacy SVGALIB support for Linux/Windows/DOS is still present,
 	but likely too old to support your video board.
 
@@ -491,4 +446,4 @@ Video Setup
 	the `advv` program.
 
 Copyright
-	This file is Copyright (C) 2003 - 2017 Andrea Mazzoleni.
+	This file is Copyright (C) 2026 Andrea Mazzoleni.

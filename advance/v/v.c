@@ -37,7 +37,7 @@ enum advance_t {
 /* The configuration */
 adv_conf* the_config;
 
-int the_mode_index = MODE_FLAGS_INDEX_PALETTE8;
+int the_mode_index = MODE_FLAGS_INDEX_BGR32;
 
 /* Video mode container */
 adv_crtc_container the_modes;
@@ -518,7 +518,9 @@ static int test_crtc(int x, int y, adv_crtc* crtc, int print_clock, int print_me
 		++y;
 		draw_string(x, y, "I,K    Inc horz/vert size (SHIFT dec)", DRAW_COLOR_WHITE);
 		++y;
-		draw_string(x, y, "XCV    Flip flag", DRAW_COLOR_WHITE);
+		draw_string(x, y, "X,C    Flip doublescan/interlace", DRAW_COLOR_WHITE);
+		++y;
+		draw_string(x, y, "V      Inc pixel clock (SHIFT dec)", DRAW_COLOR_WHITE);
 		++y;
 		draw_string(x, y, "ARROWS Center", DRAW_COLOR_WHITE);
 		++y;
@@ -616,20 +618,42 @@ static int test_svgalib(int x, int y, svgalib_video_mode* mode)
 }
 #endif
 
-#ifdef USE_VIDEO_FB
-static int test_fb(int x, int y, fb_video_mode* mode)
+#if defined(USE_VIDEO_FB) || defined(USE_VIDEO_DRM)
+static int test_linux(int x, int y, adv_crtc* crtc)
 {
 	char buffer[256];
 
 	draw_test_default();
 
-	snprintf(buffer, sizeof(buffer), "fb %s %dx%dx%d [%dx%d]", index_name(video_index()), video_size_x(), video_size_y(), video_bits_per_pixel(), video_virtual_x(), video_virtual_y());
+	snprintf(buffer, sizeof(buffer), "%s %s %dx%dx%d [%dx%d]", video_current_driver()->name, index_name(video_index()), video_size_x(), video_size_y(), video_bits_per_pixel(), video_virtual_x(), video_virtual_y());
 	draw_string(x, y, buffer, DRAW_COLOR_WHITE);
 	++y;
 
+#ifdef USE_VIDEO_DRM
+	if (video_current_driver() == &video_drm_driver) {
+		unsigned requested, rate;
+		double divider;
+		adv_bool fractional;
+
+		if (drm_dpi_clock_get(&requested, &rate, &divider, &fractional) == 0) {
+			snprintf(buffer, sizeof(buffer), "DPI pixel clock %.4f MHz, requested %.4f MHz", rate / 1E6, requested / 1E6);
+			draw_string(x, y, buffer, DRAW_COLOR_WHITE);
+			++y;
+			if (fractional) {
+				snprintf(buffer, sizeof(buffer), "DPI divider %.4f, fractional with uneven pixels", divider);
+				draw_string(x, y, buffer, DRAW_COLOR_RED);
+			} else {
+				snprintf(buffer, sizeof(buffer), "DPI divider %.0f, integer", divider);
+				draw_string(x, y, buffer, DRAW_COLOR_WHITE);
+			}
+			++y;
+		}
+	}
+#endif
+
 	++y;
 
-	y = test_crtc(x, y, &mode->crtc, 1, 1, 1);
+	y = test_crtc(x, y, crtc, 1, 1, 1);
 	y = test_default_command(x, y);
 	return y;
 }
@@ -740,7 +764,14 @@ static int test_draw(int x, int y, adv_mode* mode)
 #endif
 #ifdef USE_VIDEO_FB
 	else if (video_current_driver() == &video_fb_driver)
-		y = test_fb(x, y, (fb_video_mode*)mode->driver_mode);
+		y = test_linux(x, y, &((fb_video_mode*)mode->driver_mode)->crtc);
+#endif
+#ifdef USE_VIDEO_DRM
+	else if (video_current_driver() == &video_drm_driver) {
+		drm_video_mode m;
+		memcpy(&m, mode->driver_mode, sizeof(m));
+		y = test_linux(x, y, &m.crtc);
+	}
 #endif
 #ifdef USE_VIDEO_SDL
 	else if (video_current_driver() == &video_sdl_driver)
@@ -1708,12 +1739,15 @@ void troubleshotting(void)
 {
 	target_err("\n\r");
 	target_err("Ensure to use the 'device_video_output auto' option.\n\r");
-#if defined(USE_VIDEO_FB) || defined(USE_VIDEO_SVGALIB)
+#if defined(USE_VIDEO_FB) || defined(USE_VIDEO_DRM) || defined(USE_VIDEO_SVGALIB)
 	{
 		char* term;
 		if (getenv("DISPLAY") != 0) {
 			target_err("Try to run this program in console mode and not in X.\n\r");
 		} else {
+#if defined(USE_VIDEO_DRM)
+			target_err("Check access to /dev/dri/card* and close any other DRM master.\n\r");
+#endif
 #if defined(USE_VIDEO_FB)
 			target_err("Ensure to have a Frame Buffer driver (other than VESA) in your Linux kernel.\n\r");
 #endif
