@@ -107,9 +107,7 @@ enum {
 	VARIANT_ANIMALC,
 	VARIANT_ITAZURAM,
 	VARIANT_PYENAGET,
-	VARIANT_TDOBOON,
-	VARIANT_HAEKAKA,
-	VARIANT_GOCOWBOY
+	VARIANT_TDOBOON
 };
 
 static UINT8* physmem;
@@ -661,8 +659,6 @@ static UINT8 vregs_r(int offset)
 		switch (variant) {
 		case VARIANT_ANIMALC :
 			return (vblank_reg & 0x02) | 0x14;
-		case VARIANT_GOCOWBOY :
-			break;
 		default :
 			return cpu_getvblank() ? 0 : 0x1c;
 		}
@@ -714,12 +710,6 @@ static void coin_counters(UINT8 data)
 	coin_counter_w(2, data & 0x04);
 }
 
-static void hopper_motors(UINT8 data)
-{
-	ticket_dispenser_0_w(0, ((data & 0x10) && !(data & 0x20)) ? 0x80 : 0x00);
-	ticket_dispenser_1_w(0, ((data & 0x40) && !(data & 0x80)) ? 0x80 : 0x00);
-}
-
 static void port_out(int port, UINT8 data)
 {
 	switch (port) {
@@ -730,14 +720,7 @@ static void port_out(int port, UINT8 data)
 		EEPROM_set_clock_line((data & 0x10) ? ASSERT_LINE : CLEAR_LINE);
 		break;
 	case 3 :
-		if (variant == VARIANT_HAEKAKA)
-			coin_counter_w(0, data & 0x01);
-		else
-			coin_counters(data);
-		break;
-	case 4 :
-		if (variant == VARIANT_GOCOWBOY)
-			hopper_motors(data);
+		coin_counters(data);
 		break;
 	}
 }
@@ -752,18 +735,11 @@ static UINT8 port_in(int port)
 	case 1 :
 		/* the hopper sensor is active low */
 		ret = readinputport(1);
-		if (variant != VARIANT_GOCOWBOY && (ticket_dispenser_0_r(0) & 0x80))
+		if (ticket_dispenser_0_r(0) & 0x80)
 			ret &= ~0x20;
 		return ret;
 	case 2 :
-		ret = readinputport(0);
-		if (variant == VARIANT_GOCOWBOY) {
-			if (ticket_dispenser_0_r(0) & 0x80)
-				ret &= ~0x04;
-			if (ticket_dispenser_1_r(0) & 0x80)
-				ret &= ~0x08;
-		}
-		return ret;
+		return readinputport(0);
 	}
 
 	return 0;
@@ -867,8 +843,7 @@ static WRITE8_HANDLER(portb_control_w)
 
 static WRITE8_HANDLER(hopper_w)
 {
-	if (variant != VARIANT_GOCOWBOY)
-		ticket_dispenser_0_w(0, (!(data & 0x01) && (data & 0x02)) ? 0x80 : 0x00);
+	ticket_dispenser_0_w(0, (!(data & 0x01) && (data & 0x02)) ? 0x80 : 0x00);
 }
 
 #define TIMER_CLOCK 10000000.0
@@ -1262,21 +1237,6 @@ INPUT_PORTS_START(haekaka)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(gocowboy)
-	PORT_START_TAG("BUTTON")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN1) PORT_IMPULSE(20)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN) /* small hopper sensor */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN) /* large hopper sensor */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE1) PORT_NAME("Meter Switch")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE2) PORT_NAME("Reset Switch")
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
-
-	PORT_START_TAG("COIN")
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN)
-INPUT_PORTS_END
-
 static void vblank_end(int level)
 {
 	kp69_set_input(level, 0);
@@ -1296,7 +1256,6 @@ static INTERRUPT_GEN(sammymdl_interrupt)
 		timer_set(TIME_IN_USEC(2500), 0, vblank_end);
 		break;
 	case VARIANT_ITAZURAM :
-	case VARIANT_GOCOWBOY :
 		scanline_pulse(0);
 		timer_set(cpu_getscanlinetime(128), 1, scanline_pulse);
 		break;
@@ -1361,14 +1320,8 @@ static NVRAM_HANDLER(sammymdl)
 			 * the backup ram test of the BIOS fails, and keeps failing on the next boots,
 			 * without this signature: start with a state that passes it
 			 */
-			if (variant != VARIANT_GOCOWBOY) {
-				physmem[nvram_base] = 0xaa;
-				memcpy(physmem + nvram_base + 1, "SAMMY CORPORATION", 17);
-			}
-
-			/* the eeprom of Go Go Cowboy has factory defaults */
-			if (variant == VARIANT_GOCOWBOY)
-				EEPROM_set_data(memory_region(REGION_USER2), 0x80);
+			physmem[nvram_base] = 0xaa;
+			memcpy(physmem + nvram_base + 1, "SAMMY CORPORATION", 17);
 		}
 	}
 }
@@ -1448,10 +1401,6 @@ ROM_END
 	ROM_REGION(0x200000, REGION_GFX1, 0) \
 	ROM_LOAD(spr_name, 0x00000, 0x200000, spr_crc)
 
-ROM_START(kingyosu)
-	SAMMYMDL_CART("vx1302l02.u021", CRC(45e43e3c) SHA1(71ada38c1f65738ca75ca75d2272f310ba43c72c), "vx1301l01.u016", CRC(25dfbf4c) SHA1(8f9552cf54bdf7490055ebdb23fa758f5cddafb5))
-ROM_END
-
 ROM_START(shatekds)
 	SAMMYMDL_CART("29f016a.u015", CRC(7c779286) SHA1(db688ac2cad14c642e6da770212217a466e1bb64), "mx29f1610tc.u016", CRC(6e7d2c7d) SHA1(747d54eee26631966a91fd26b8b4beb32b67ddb7))
 ROM_END
@@ -1472,30 +1421,12 @@ ROM_START(tdoboon)
 	SAMMYMDL_CART("em4210l01.u021", CRC(3523e314) SHA1(d07c5d17d3f285be4cde810547f427e84f98968f), "em4209l01.u016", CRC(aca220fa) SHA1(7db441add16af554700e597fd9926b6ccd19d628))
 ROM_END
 
-ROM_START(kotekita)
-	SAMMYMDL_CART("vx2302l01.u021", CRC(37faa4a9) SHA1(619135d74052fb2272ce78976c2aa59a65244f12), "vx2301l01.u016", CRC(e471c1ef) SHA1(4ddf3261d8736888ebbdbd0d755aad75987b3b3d))
-ROM_END
-
 ROM_START(gunkids)
 	SAMMYMDL_CART("vx2302l01.u021", CRC(3d989a45) SHA1(f4e1dc13bfe9ef8bf733735b6647946dda6962f2), "vx2301l01.u016", CRC(5e356b68) SHA1(0e4e28b02dcb5ff7d2a7139c5cdf31cbd08167f4))
 ROM_END
 
 ROM_START(wantouch)
 	SAMMYMDL_CART("vx2302l01.u021", CRC(fe00ac87) SHA1(97c3defafd04f48984e5f2fe34528ada024355c5), "vx2301l01.u016", CRC(cd8d4478) SHA1(224e8e0e9a49f10515e0ebf9a5e97d8adc7eed13))
-ROM_END
-
-ROM_START(gocowboy)
-	ROM_REGION(0x80000, REGION_CPU1, 0)
-	ROM_LOAD("go_go_cowboy_gpt_2c9c.u3", 0x00000, 0x80000, CRC(ad9b1de6) SHA1(24809ec3a579d28189a98190db70a33217e4f8bc))
-
-	ROM_REGION(0x1000000, REGION_SOUND1, ROMREGION_ERASEFF)
-	ROM_LOAD("em702l01.u021", 0x000000, 0x200000, CRC(4c4289fe) SHA1(517b5a1e9d91e7ed322b4792d863e7abda835d4a))
-
-	ROM_REGION(0x200000, REGION_GFX1, 0)
-	ROM_LOAD("em701l01.u016", 0x000000, 0x200000, CRC(c1f07320) SHA1(734717140e66ddcf0bded1489156c51cdaf1b50c))
-
-	ROM_REGION(0x80, REGION_USER2, 0)
-	ROM_LOAD("st93c46.u6", 0x00, 0x80, CRC(1af2d376) SHA1(afbe953f1a9ff0152fe1092a83482695dbe5e75d))
 ROM_END
 
 static void init_memory(int type, UINT32 nvram_start, UINT32 nvram_len)
@@ -1511,12 +1442,8 @@ static void init_memory(int type, UINT32 nvram_start, UINT32 nvram_len)
 	nvram_base = nvram_start;
 	nvram_size = nvram_len;
 
-	if (type == VARIANT_GOCOWBOY) {
-		memcpy(physmem, bios, 0x60000);
-	} else {
-		memcpy(physmem, bios, 0x10000);
-		memcpy(physmem + 0x10000, memory_region(REGION_USER1) + 0x400, 0x20000);
-	}
+	memcpy(physmem, bios, 0x10000);
+	memcpy(physmem + 0x10000, memory_region(REGION_USER1) + 0x400, 0x20000);
 
 	map_pages(nvram_start, nvram_start + nvram_len - 1, PAGE_RAM);
 	map_pages(0x70000, 0x70fff, PAGE_RAM);
@@ -1558,21 +1485,6 @@ static DRIVER_INIT(animalc)
 	map_pages(0x6a000, 0x6ffff, PAGE_RAM);
 }
 
-static DRIVER_INIT(kingyosu)
-{
-	UINT8* rom = memory_region(REGION_CPU1);
-
-	rom[0x015d9] = 0x00;
-	rom[0x015da] = 0x00;
-	rom[0x01605] = 0x00;
-	rom[0x01606] = 0x00;
-	rom[0x01750] = 0x00;
-	rom[0x01751] = 0x00;
-
-	patch_bios_loop();
-	init_memory(VARIANT_ITAZURAM, 0x60000, 0x4000);
-}
-
 static DRIVER_INIT(itazuram)
 {
 	patch_bios_loop();
@@ -1591,27 +1503,13 @@ static DRIVER_INIT(tdoboon)
 	init_memory(VARIANT_TDOBOON, 0x60000, 0x2000);
 }
 
-static DRIVER_INIT(haekaka)
-{
-	patch_bios_loop();
-	init_memory(VARIANT_HAEKAKA, 0x60000, 0x2000);
-}
-
-static DRIVER_INIT(gocowboy)
-{
-	init_memory(VARIANT_GOCOWBOY, 0x60000, 0x8000);
-}
-
 DEVICEB(1999, sammymdl, sammymdl, "Sammy", "Sammy Medal Game System BIOS")
 
-GAMEB(1999, kingyosu, 0, sammymdl, sammymdl, sammymdl, kingyosu, ROT0, "Sammy", "Dokidoki Kingyo Sukui", 0)
 GAMEB(1999, shatekds, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Shatekids", 0)
 GAMEB(2000, animalc, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Animal Catch", 0)
 GAMEB(2000, itazuram, 0, sammymdl, sammymdl, sammymdl, itazuram, ROT0, "Sammy", "Itazura Monkey", 0)
 GAMEB(2000, pyenaget, 0, sammymdl, sammymdl, sammymdl, pyenaget, ROT0, "Sammy", "Pye-nage Taikai", 0)
 GAMEB(2000, tdoboon, 0, sammymdl, tdoboon, haekaka, tdoboon, ROT0, "Sammy", "Taihou de Doboon", 0)
-GAMEB(2001, kotekita, 0, sammymdl, sammymdl, sammymdl, haekaka, ROT0, "Sammy", "Kotekitai Slot", 0)
 GAMEB(2002, gunkids, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Hayauchi Gun Kids", 0)
 GAMEB(2003, wantouch, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Wantouchable", 0)
-GAME(2003, gocowboy, 0, sammymdl, gocowboy, gocowboy, ROT0, "Sammy", "Go Go Cowboy (English, prize)", 0)
 
