@@ -413,29 +413,6 @@ ROM_START(nynyg)
 	ROM_LOAD("nyny11.snd", 0xf800, 0x800, CRC(650450fc) SHA1(214693df394ca05eff5dbe1e800107d326ba80f6))
 ROM_END
 
-ROM_START(warcadia)
-	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code for the first CPU (Video) */
-	ROM_LOAD("ar-01", 0xa800, 0x800, CRC(7b7e8f27) SHA1(2bb1d07d87ad5b952de9460c840d7e8b59ed1b4a))
-	ROM_LOAD("ar-02", 0xb000, 0x800, CRC(81d9e172) SHA1(4279582f1edf54f0974fa277565d8ade6d9faa50))
-	ROM_LOAD("ar-03", 0xb800, 0x800, CRC(2c5feb05) SHA1(6f8952e7744ba7d7b8b345d67f546b504f7a3b30))
-	ROM_LOAD("ar-04", 0xe000, 0x800, CRC(66fcbd7f) SHA1(7b8c09593b7d0d25cbe0b28097d58772c32f13bb))
-	ROM_LOAD("ar-05", 0xe800, 0x800, CRC(b2320e20) SHA1(977afc2d26ef500eff4499e6bc61f14314b19130))
-	ROM_LOAD("ar-06", 0xf000, 0x800, CRC(27b79cc0) SHA1(2c5c3a9a09069751c5e9c23d0840ee4996006c0b))
-	ROM_LOAD("ar-07", 0xf800, 0x800, CRC(be77a477) SHA1(817c069855634dd844f0068d64bfbf1862980d6b))
-
-	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for code for the second CPU (sound) */
-	ROM_LOAD("ar-08", 0xd000, 0x800, CRC(38569b25) SHA1(887a9afaa65d0961097f7fb5f1ae390d40e9c164))
-	ROM_RELOAD(0xd800, 0x800) /*  needed high bit not wired */
-	ROM_LOAD("nyny09.092", 0xe000, 0x800, CRC(a359c6f1) SHA1(1bc7b487581399908c3cec823733810fb6d944ce))
-	ROM_RELOAD(0xe800, 0x800)
-	ROM_LOAD("nyny10.091", 0xf000, 0x800, CRC(a72a70fa) SHA1(deed7dec9cc43fa1d6c4854ba18169c894c9a2f0))
-	ROM_RELOAD(0xf800, 0x800)
-
-	ROM_REGION(0x10000, REGION_CPU3, 0) /* 64k for code for the third CPU (sound) */
-	ROM_LOAD("ar-11", 0xf800, 0x800, CRC(208f4488) SHA1(533f8942e1c964cc88253e9dc4ec711f77607e4c))
-ROM_END
-
 GAME(1980, nyny, 0, nyny, nyny, 0, ROT270, "Sigma Enterprises Inc.", "New York! New York!", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1980, nynyg, nyny, nyny, nyny, 0, ROT270, "Sigma Enterprises Inc. (Gottlieb license)", "New York! New York! (Gottlieb)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1982, warcadia, nyny, nyny, nyny, 0, ROT270, "Sigma Enterprises Inc.", "Waga Seishun no Arcadia", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 

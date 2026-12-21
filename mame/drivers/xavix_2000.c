@@ -466,26 +466,6 @@ ROM_START(ban_omt)
 	ROM_LOAD("otmj.bin", 0x000000, 0x400000, CRC(1c1dc6fb) SHA1(d0cf1345b765d66ca9a0870ee6d0e3ccd84a8c0b))
 ROM_END
 
-ROM_START(ttv_sw)
-	ROM_REGION(0x800000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_LOAD("jedi.bin", 0x000000, 0x800000, CRC(51cae5fd) SHA1(1ed8d556f31b4182259ca8c766d60c824d8d9744))
-ROM_END
-
-ROM_START(ttv_swj)
-	ROM_REGION(0x800000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_LOAD("lightsaber.bin", 0x000000, 0x800000, CRC(a5c22ed0) SHA1(406f0bccb01cd4a26fe4a5675d7ebecc78c58147))
-ROM_END
-
-ROM_START(ttv_lotr)
-	ROM_REGION(0x800000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_LOAD("lotr.bin", 0x000000, 0x800000, CRC(a034ecd5) SHA1(264a9d4327af0a075841ad6129db67d82cf741f1))
-ROM_END
-
-ROM_START(ttv_mx)
-	ROM_REGION(0x800000, REGION_CPU1, ROMREGION_ERASE00)
-	ROM_LOAD("mxdirtrebel.bin", 0x000000, 0x800000, CRC(e64bf1a1) SHA1(137f97d7d857697a13e0c8984509994dc7bc5fc5))
-ROM_END
-
 ROM_START(tom_jump)
 	ROM_REGION(0x800000, REGION_CPU1, ROMREGION_ERASE00)
 	ROM_LOAD("tom_jump.bin", 0x000000, 0x800000, CRC(20bf5c17) SHA1(bca7535baa6a54ad3ee0929bd3b74a22cb5139da))
@@ -539,10 +519,6 @@ GAME(2003, epo_mini, 0, xavix2000_i2c_4mb, ttv_lotr, xavix_i2c_24c08, ROT0, "Epo
 GAME(2006, epo_es2j, 0, xavix2000_4mb, xavix, xavix, ROT0, "Epoch / SSD Company Ltd.", "Card Scan! Excite Stage Soccer Nippon Daihyou Team (Japan)", NOT_WORKING_SOUND)
 GAME(2003, duelmast, 0, xavix2000_duelmast, duelmast, xavix_duelmast, ROT0, "Takara / SSD Company Ltd.", "Duel Masters: Duel Station (Japan)", NOT_WORKING_SOUND)
 GAME(2004, epo_sdb, 0, xavix2000_4mb_nv, epo_sdb, xavix_sdb, ROT0, "Epoch / SSD Company Ltd.", "Super Dash Ball (Japan)", GAME_IMPERFECT_SOUND)
-GAME(2005, ttv_sw, 0, xavix2000_i2c, ttv_lotr, xavix_i2c_24c02, ROT0, "Hasbro / Tiger Games / SSD Company Ltd.", "Star Wars Saga Edition: Lightsaber Battle Game!", NOT_WORKING_SOUND)
-GAME(2005, ttv_swj, ttv_sw, xavix2000_i2c, ttv_lotr, xavix_i2c_24c02, ROT0, "Tomy / SSD Company Ltd.", "TV de Asobitai Star Wars: Lightsaber Battle - Jedi no Tatakai (Japan)", NOT_WORKING_SOUND)
-GAME(2005, ttv_lotr, 0, xavix2000_i2c, ttv_lotr, xavix_i2c_24c02, ROT0, "Hasbro / Tiger Games / SSD Company Ltd.", "The Lord of the Rings: Warrior of Middle-Earth", NOT_WORKING_SOUND)
-GAME(2005, ttv_mx, 0, xavix2000_i2c, ttv_mx, xavix_i2c_24c04, ROT0, "Hasbro / Tiger Games / SSD Company Ltd.", "MX Dirt Rebel", GAME_IMPERFECT_SOUND)
 GAME(2005, tom_jump, 0, xavix2000_i2c, ttv_mx, xavix_i2c_24c04, ROT0, "Tomy / SSD Company Ltd.", "TV de Asobitai IDATEN Jump: Gekisou IDATEN Battle (Japan)", GAME_IMPERFECT_SOUND)
 GAME(2003, drgqst, 0, xavix2000_i2c, ttv_lotr, xavix_i2c_24c08, ROT0, "Square Enix / SSD Company Ltd.", "Kenshin Dragon Quest: Yomigaerishi Densetsu no Ken (Japan)", NOT_WORKING_SOUND)
 GAME(2003, tak_chq, 0, xavix2000_i2c_4mb, xavix_i2c, xavix_i2c_24c04, ROT0, "Takara / SSD Company Ltd.", "Choro-Q Byun Byun Racer (Japan)", NOT_WORKING_SOUND)

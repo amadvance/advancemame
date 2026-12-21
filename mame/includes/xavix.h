@@ -55,7 +55,6 @@ NVRAM_HANDLER(xavix_nv);
 NVRAM_HANDLER(xavix_i2c);
 DRIVER_INIT(xavix);
 DRIVER_INIT(xavix_sdb);
-DRIVER_INIT(xavix_i2c_24c02);
 DRIVER_INIT(xavix_i2c_24c04);
 DRIVER_INIT(xavix_i2c_24c08);
 DRIVER_INIT(xavix_duelmast);

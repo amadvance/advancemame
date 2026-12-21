@@ -1161,7 +1161,6 @@ const game_driver * const drivers[] =
 	DRIVER( smgolfb )
 
 	/* NES clones and plug & play */
-	DRIVER( afbm7800 )
 	DRIVER( dnce2000 )
 	DRIVER( glkdance )
 	DRIVER( flshdnce )
@@ -1172,7 +1171,6 @@ const game_driver * const drivers[] =
 	DRIVER( pjoypj001 )
 	DRIVER( dancexpt )
 	DRIVER( vtvsocr )
-	DRIVER( danzkara )
 	DRIVER( racechl8 )
 	DRIVER( pv95in1 )
 	DRIVER( rumblstn )
@@ -8039,7 +8037,6 @@ const game_driver * const drivers[] =
 	/* Zilec games */
 	DRIVER( blueprnt )	/* (c) 1982 Bally Midway (Zilec in ROM 3U, and the programmer names) */
 	DRIVER( blueprntj )	/* (c) 1982 Jaleco (Zilec in ROM 3U, and the programmer names) */
-	DRIVER( saturnzi )	/* (c) 1983 Jaleco (Zilec in ROM R6, and the programmer names) */
 	DRIVER( grasspin )
 
 	/* Fuuki FG-2 games */
@@ -8157,7 +8154,6 @@ const game_driver * const drivers[] =
 	/* Sigma games */
 	DRIVER( nyny )		/* (c) 1980 Sigma Ent. Inc. */
 	DRIVER( nynyg )		/* (c) 1980 Sigma Ent. Inc. + Gottlieb */
-	DRIVER( warcadia )	/* (c) 1982 Sigma Ent. Inc. */
 	DRIVER( r2dtank )	/* (c) 1980 Sigma Ent. Inc. */
 	DRIVER( spiders )	/* (c) 1981 Sigma Ent. Inc. */
 	DRIVER( spiders2 )	/* (c) 1981 Sigma Ent. Inc. */
@@ -8974,10 +8970,6 @@ const game_driver * const drivers[] =
 	DRIVER( epo_es2j )	/* (c) 2006 Epoch / SSD Company LTD */
 	DRIVER( duelmast )	/* (c) 2003 Takara / SSD Company LTD */
 	DRIVER( epo_sdb )	/* (c) 2004 Epoch / SSD Company LTD */
-	DRIVER( ttv_sw )	/* (c) 2005 Tiger / SSD Company LTD */
-	DRIVER( ttv_swj )	/* (c) 2005 Tomy / SSD Company LTD */
-	DRIVER( ttv_lotr )	/* (c) 2005 Tiger / SSD Company LTD */
-	DRIVER( ttv_mx )	/* (c) 2005 Tiger / SSD Company LTD */
 	DRIVER( tom_jump )	/* (c) 2005 Tomy / SSD Company LTD */
 	DRIVER( drgqst )	/* (c) 2003 Square Enix / SSD Company LTD */
 	DRIVER( tak_chq )	/* (c) 2003 Takara / SSD Company LTD */
