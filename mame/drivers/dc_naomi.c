@@ -5509,68 +5509,6 @@ ROM_START(shors2k2)
 	/* 840-0112    2002     317-0347-COM   Naomi */
 ROM_END
 
-ROM_START(anpanman2)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x3000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24049b.ic11", 0x0000000, 0x0400000, CRC(7c810603) SHA1(edd2271731838babab50242c232ff223583f7866))
-	/* ic 17&18 contain older program ver, it may/will be boot if ic11 not populated */
-	ROM_LOAD32_WORD("opr-24038.ic17s", 0x1000000, 0x0800000, CRC(7addc59b) SHA1(85f30fd61837739948e9a5c9c81b4dd18c247210))
-	ROM_LOAD32_WORD("opr-24039.ic18", 0x1000002, 0x0800000, CRC(97e16543) SHA1(68e7355f2145c2aecd723413eb0e9f1c04591e60))
-	ROM_LOAD32_WORD("opr-24040.ic19s", 0x2000000, 0x0800000, CRC(59a8d850) SHA1(c95423082d70baa52542e66a81c578a355fc11c8))
-	ROM_LOAD32_WORD("opr-24041.ic20", 0x2000002, 0x0800000, CRC(d0e6dfd0) SHA1(80a25825ebd42cac79976064fe9f93bc5bdf8487))
-
-	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
-
-	ROM_REGION(0x200, REGION_USER7, ROMREGION_ERASEFF) /* some_eeprom */
-	ROM_LOAD("at25010.ic13s", 0, 0x84, CRC(bd5d61f3) SHA1(67d8155287d78abe0ff65e1a558a8134b5e3013b))
-
-	/*
-	 * 838-14367 LED CONTROL BD
-	 * Toshiba TMP95C061BFG MCU
-	 * Cypress CY62128BLL-70SXC 128K x8 SRAM
-	 * EXO-3 24.576MHz CMOS Crystal Oscillator
-	 * M27C4002 256K x16 EEPROM
-	 * connected to JVS I/O board
-	 */
-	ROM_REGION(0x80000, REGION_USER8, 0) /* led_ctrl_pcb */
-	ROM_LOAD("epr-24019a.ic2", 0, 0x80000, CRC(47d6f064) SHA1(8277de68522d9d60f261575dff3bb74df5889b3c))
-
-	/* 840-0117    2003     317-0359-JPN   Naomi */
-ROM_END
-
-ROM_START(anpanman2a)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x3000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24049a.ic11", 0x0000000, 0x0400000, CRC(ef7fe4ba) SHA1(cef005d5e3f4a7a3e0b93730378d462997c2a4e5))
-	/* ic 17&18 contain older program ver, it may/will be boot if ic11 not populated */
-	ROM_LOAD32_WORD("opr-24038.ic17s", 0x1000000, 0x0800000, CRC(7addc59b) SHA1(85f30fd61837739948e9a5c9c81b4dd18c247210))
-	ROM_LOAD32_WORD("opr-24039.ic18", 0x1000002, 0x0800000, CRC(97e16543) SHA1(68e7355f2145c2aecd723413eb0e9f1c04591e60))
-	ROM_LOAD32_WORD("opr-24040.ic19s", 0x2000000, 0x0800000, CRC(59a8d850) SHA1(c95423082d70baa52542e66a81c578a355fc11c8))
-	ROM_LOAD32_WORD("opr-24041.ic20", 0x2000002, 0x0800000, CRC(d0e6dfd0) SHA1(80a25825ebd42cac79976064fe9f93bc5bdf8487))
-
-	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
-
-	ROM_REGION(0x200, REGION_USER7, ROMREGION_ERASEFF) /* some_eeprom */
-	ROM_LOAD("at25010.ic13s", 0, 0x84, CRC(bd5d61f3) SHA1(67d8155287d78abe0ff65e1a558a8134b5e3013b))
-
-	/*
-	 * 838-14367 LED CONTROL BD
-	 * Toshiba TMP95C061BFG MCU
-	 * Cypress CY62128BLL-70SXC 128K x8 SRAM
-	 * EXO-3 24.576MHz CMOS Crystal Oscillator
-	 * M27C4002 256K x16 EEPROM
-	 * connected to JVS I/O board
-	 */
-	ROM_REGION(0x80000, REGION_USER8, 0) /* led_ctrl_pcb */
-	ROM_LOAD("epr-24019a.ic2", 0, 0x80000, CRC(47d6f064) SHA1(8277de68522d9d60f261575dff3bb74df5889b3c))
-
-	/* 840-0117    2003     317-0359-JPN   Naomi */
-ROM_END
-
 ROM_START(shorsepm)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
@@ -8619,8 +8557,6 @@ NAOMI_CART(shors2k2m, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shors2k2s, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shors2k2l, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shors2k2, NAOMI_BOARD_M1, 0x403431d2, 0x0, io_default)
-NAOMI_CART(anpanman2, NAOMI_BOARD_M1, 0x2f68b225, 0x0, io_13844)
-NAOMI_CART(anpanman2a, NAOMI_BOARD_M1, 0x2f68b225, 0x0, io_13844)
 NAOMI_CART(shorsepm, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorseps, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shorsepl, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
@@ -8895,8 +8831,6 @@ GAMEB(2002, shors2k2m, naomi, naomi, naomi, naomi, shors2k2m, ROT0, "Sega", "Sta
 GAMEB(2002, shors2k2s, naomi, naomi, naomi, naomi, shors2k2s, ROT0, "Sega", "Star Horse 2002 (sound and backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, shors2k2l, naomi, naomi, naomi, naomi, shors2k2l, ROT0, "Sega", "Star Horse 2002 (live)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, shors2k2, naomi, naomi, naomi, naomi, shors2k2, ROT0, "Sega", "Star Horse 2002 (sound, Export/Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, anpanman2, naomi, naomi, naomi, naomi, anpanman2, ROT0, "Sega", "Soreike! Anpanman Popcorn Koujou 2 (Rev C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* それいけ！アンパンマン ポップコーンこうじょう2 */
-GAMEB(2003, anpanman2a, anpanman2, naomi, naomi, naomi, anpanman2a, ROT0, "Sega", "Soreike! Anpanman Popcorn Koujou 2 (Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* それいけ！アンパンマン ポップコーンこうじょう2 */
 GAMEB(2003, shorsepm, shorsep, naomi, naomi, naomi, shorsepm, ROT0, "Sega", "Star Horse Progress (main screens, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorseps, shorsep, naomi, naomi, naomi, shorseps, ROT0, "Sega", "Star Horse Progress (sound & backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shorsepl, shorsep, naomi, naomi, naomi, shorsepl, ROT0, "Sega", "Star Horse Progress (live, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

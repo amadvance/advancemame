@@ -4454,8 +4454,6 @@ const game_driver * const drivers[] =
 	DRIVER( shors2k2s )
 	DRIVER( shors2k2l )
 	DRIVER( shors2k2 )
-	DRIVER( anpanman2 )
-	DRIVER( anpanman2a )
 	DRIVER( shorsepm )
 	DRIVER( shorseps )
 	DRIVER( shorsepl )
@@ -8170,16 +8168,13 @@ const game_driver * const drivers[] =
 
 	/* Sammy Medal Games */
 	DRIVER( sammymdl )	/* BIOS */
-	DRIVER( kingyosu )	/* (c) 1999 Sammy */
 	DRIVER( shatekds )	/* (c) 1999 Sammy */
 	DRIVER( animalc )	/* (c) 2000 Sammy */
 	DRIVER( itazuram )	/* (c) 2000 Sammy */
 	DRIVER( pyenaget )	/* (c) 2000 Sammy */
 	DRIVER( tdoboon )	/* (c) 2000 Sammy */
-	DRIVER( kotekita )	/* (c) 2001 Sammy */
 	DRIVER( gunkids )	/* (c) 2002 Sammy */
 	DRIVER( wantouch )	/* (c) 2003 Sammy */
-	DRIVER( gocowboy )	/* (c) 2003 Sammy */
 
 	/* IGS games ( www.igs.com.tw ) */
 	DRIVER( iqblock )	/* (c) 1993 */
