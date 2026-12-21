@@ -4628,18 +4628,6 @@ ROM_START(qmegamis)
 	/* 840-0030    2000     317-0280-JPN   Naomi */
 ROM_END
 
-ROM_START(shorsepb)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x1800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("rom1.ic1s", 0x00800000, 0x00800000, CRC(d1305180) SHA1(07078484ba938af9c1124521e90b1b4540c63fbd))
-	ROM_LOAD("rom2.ic2s", 0x01000000, 0x00800000, CRC(cfb9881d) SHA1(97632db5a99e15fd9256db195bf6ae60f848df74))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(fe8f8f5c) SHA1(839461ab736e0228dec7e2512e1692d6ecc4e664))
-ROM_END
-
 ROM_START(sstrkfgt)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
@@ -5061,69 +5049,6 @@ ROM_START(derbyo2k)
 	ROM_LOAD("mpr-22238.ic16s", 0x8000000, 0x800000, CRC(fb3e55da) SHA1(d547ee5b47e6e6fec9e447460300c828fbff8f2e))
 ROM_END
 
-ROM_START(shorsem)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x4800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23625.ic22", 0x0000000, 0x0400000, CRC(7300bc6c) SHA1(f0bfff190c9f02895cc1f98eb695f327c948fca3))
-	ROM_LOAD("mpr-23231.ic1", 0x0800000, 0x1000000, CRC(e41ddc53) SHA1(f565d68d8ce4010a2181b0343fa49bfdc81ba4cf))
-	ROM_LOAD("mpr-23232.ic2", 0x1800000, 0x1000000, CRC(30f963a0) SHA1(dc56203ceae20f7a7354e505dd7f27cbce5c70e0))
-	ROM_LOAD("mpr-23233.ic3", 0x2800000, 0x1000000, CRC(d6451cab) SHA1(6508e27d0370b19df01150da7baf4875479c166a))
-	ROM_LOAD("mpr-23234.ic4", 0x3800000, 0x1000000, CRC(44044c14) SHA1(4934cb8d5f9b4085ffb5ddc711343f488aae4c4d))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic46", 0x000000, 0x000084, CRC(951684e4) SHA1(0beaf5827064252293223b946c04b8698e7207bb))
-ROM_END
-
-ROM_START(shorsel)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x9800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23626.ic22", 0x0000000, 0x200000, CRC(d5893a19) SHA1(861624ef3e5061b6ed9d6c4714e35fa508643b05))
-	ROM_RELOAD(0x0200000, 0x200000)
-	ROM_LOAD("rom1.ic1s", 0x0800000, 0x800000, CRC(e45ab26f) SHA1(1e40ae9778a026b0f4c3c9681cf5d08397b72c48))
-	ROM_LOAD("rom2.ic2s", 0x1000000, 0x800000, CRC(4d0e4e64) SHA1(4fe1c35f4cf34391eb1e4486bde92bd6104f05f2))
-	ROM_LOAD("rom3.ic3s", 0x1800000, 0x800000, CRC(a18c7ce7) SHA1(1e4fb63c0d8f901b077590ccc0af4bba3135f56c))
-	ROM_LOAD("rom4.ic4s", 0x2000000, 0x800000, CRC(82001b50) SHA1(d06e70d2ae4cf0635872663c5b6f1dbbd12897e0))
-	ROM_LOAD("rom5.ic5s", 0x2800000, 0x800000, CRC(5e4af8b2) SHA1(98598a0f5932cf79f54ff79cfa03632550dee373))
-	ROM_LOAD("rom6.ic6s", 0x3000000, 0x800000, CRC(2950c543) SHA1(041548e79afcadc1b0e3524432ed52320f395f3e))
-	ROM_LOAD("rom7.ic7s", 0x3800000, 0x800000, CRC(a2bb8ebb) SHA1(c5329cedf5f746c0d684d8dea301a0786909ea1d))
-	ROM_LOAD("rom8.ic8s", 0x4000000, 0x800000, CRC(fde9b537) SHA1(b186da26bef43b483fd32c486bb018dc631bf485))
-	ROM_LOAD("rom9.ic9s", 0x4800000, 0x800000, CRC(4db3e79a) SHA1(de2480792e7dfc01195000607be90fd4b29fdcc0))
-	ROM_LOAD("rom10.ic10s", 0x5000000, 0x800000, CRC(37167167) SHA1(e379d20bcda84e6aaa0b930dce95d97812cd45d6))
-	ROM_LOAD("rom11.ic11s", 0x5800000, 0x800000, CRC(927f1edb) SHA1(64f2f2f4546cc6b45ee78aeae68ce829cb57a124))
-	ROM_LOAD("rom12.ic12s", 0x6000000, 0x800000, CRC(05de610d) SHA1(715124a3e7a23589c4ca9f0dccd55a21f7d48123))
-	ROM_LOAD("rom13.ic13s", 0x6800000, 0x800000, CRC(17ed44c3) SHA1(ec34276006c3be7bd6d23c11314b0369a082e1ef))
-	ROM_LOAD("rom14.ic14s", 0x7000000, 0x800000, CRC(66d7e2a1) SHA1(69178d4995ac3c2d73d953544101d23da1812f65))
-	ROM_LOAD("rom15.ic15s", 0x7800000, 0x800000, CRC(0c701416) SHA1(6c9e882e2a00768f5e0a28d38a5695c65594d8dd))
-	ROM_LOAD("rom16.ic16s", 0x8000000, 0x800000, CRC(5d8e6e8d) SHA1(03045f3a9257632c325eba9752855b42355dff6c))
-	ROM_LOAD("rom17.ic17s", 0x8800000, 0x800000, CRC(b4c40606) SHA1(4f187dfe44bd89c90b6fa4b90f16222bc0a74d22))
-	/* .18s chip is not present but is tested for an FF fill (pull-up resistors on the PCB's data bus presumably accomplish this) */
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(1557297e) SHA1(41e8a7a8eaf5076b124d378afdf97e328d100e72))
-ROM_END
-
-ROM_START(shorse)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x7000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23627.ic22", 0x0000000, 0x0400000, CRC(7caccc5e) SHA1(86bff30b76b4b02467b37341582062de5c507a39))
-	ROM_LOAD("mpr-23275.ic1", 0x0800000, 0x1000000, CRC(ffc62eab) SHA1(bb9dd3cc6540de1c194df99d5629583216f4c557))
-	ROM_LOAD("mpr-23276.ic2", 0x1800000, 0x1000000, CRC(8b7ce666) SHA1(2848786659349598e019fbb05c92ed3ce6e2ec11))
-	ROM_LOAD("mpr-23277.ic3", 0x2800000, 0x1000000, CRC(47a6f9c5) SHA1(9af5c3129a44fcffb87b1b021d8812e0b695967f))
-	ROM_LOAD("mpr-23278.ic4", 0x3800000, 0x1000000, CRC(c12b189c) SHA1(7743500400a4e23a5e97a53ee16775c32d9abd5d))
-	ROM_LOAD("mpr-23279.ic5", 0x4800000, 0x1000000, CRC(b8b39559) SHA1(082c9b6926557654c3f3bf00d741f32c560b50ce))
-	ROM_LOAD("mpr-23280.ic6", 0x5800000, 0x1000000, CRC(b1c8daa2) SHA1(a05fb374156ea013e35502abccc92f5117c39daa))
-	ROM_LOAD("mpr-23281.ic7", 0x6800000, 0x0800000, CRC(c0378369) SHA1(c728a181eddb01b9f8574669d4550baed559a5a4))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic46", 0x000000, 0x000084, CRC(4929e940) SHA1(f8c4277ca0ae5e36b2eed033cc731b8fc4fccafc))
-ROM_END
-
 ROM_START(wrungpo)
 	NAOMI_BIOS
 	NAOMI_DEFAULT_EEPROM
@@ -5194,24 +5119,6 @@ ROM_START(crakndj2)
 	ROM_LOAD("sflash.ic37", 0x000000, 0x000084, CRC(08f27149) SHA1(3b8d53dcf2c09035b318022906c444cf8504d7fa))
 
 	/* 840-0068    2001     317-0311-COM   Naomi */
-ROM_END
-
-ROM_START(shors2k1)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x7800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23739b.ic22", 0x00000000, 0x00400000, CRC(2d19b6a2) SHA1(1cf0294a32a870b34164786db9df29dd23cf790a))
-	ROM_LOAD("mpr-23740.ic1", 0x00800000, 0x01000000, CRC(e84f8611) SHA1(4b6f174cac37b6c50d2151e25bba52c87ac738fe))
-	ROM_LOAD("mpr-23741.ic2", 0x01800000, 0x01000000, CRC(5fd84c54) SHA1(2913a1d67674de2cc0165ec0e7556288ca2ea6c6))
-	ROM_LOAD("mpr-23742.ic3", 0x02800000, 0x01000000, CRC(240e1779) SHA1(ac25c217e9772d16465f26d1ad7f514d745e9ec2))
-	ROM_LOAD("mpr-23743.ic4", 0x03800000, 0x01000000, CRC(d9dc0a12) SHA1(d374a09d6e7a94075720b137879e64daca197ef8))
-	ROM_LOAD("mpr-23744.ic5", 0x04800000, 0x01000000, CRC(95759982) SHA1(e09c20d1acad55f8cfb38dfec7c55ec97165190c))
-	ROM_LOAD("mpr-23745.ic6", 0x05800000, 0x01000000, CRC(0eda5807) SHA1(589aac6262dc4168793fd41bb88760123408328f))
-	ROM_LOAD("mpr-23746.ic7", 0x06800000, 0x01000000, CRC(955bb184) SHA1(05436d4eed330bc0b71897650d9df601453cde6f))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic46", 0x000000, 0x000084, CRC(bfce576f) SHA1(c3aa638c280a12df71a09c55adc2b87c37cf4f90))
 ROM_END
 
 ROM_START(derbyoc2)
@@ -5371,139 +5278,6 @@ ROM_START(shootopl)
 	 */
 
 	/* 840-0098    2002     317-0336-COM   Naomi */
-ROM_END
-
-ROM_START(shors2k2m)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x6800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23851.ic22", 0x00000000, 0x00400000, CRC(23dbad62) SHA1(4d7763ba3bd362bb2d52358ea10a851a74d337d5))
-	ROM_LOAD("mpr-23852.ic1", 0x00800000, 0x01000000, CRC(b289b968) SHA1(bddd7fadeeae02998d425a77fba52837d782f207))
-	ROM_LOAD("mpr-23853.ic2", 0x01800000, 0x01000000, CRC(ef43b551) SHA1(0f34d89eae3162321c4e74742ca53ef1a046135c))
-	ROM_LOAD("mpr-23854.ic3", 0x02800000, 0x01000000, CRC(1bb65979) SHA1(0247e1d9e00967801dcbbb5ddc343cebbe731e02))
-	ROM_LOAD("mpr-23855.ic4", 0x03800000, 0x01000000, CRC(04b725d8) SHA1(e0db7a1e165b57198edd7af3eaeb07cfe808ed16))
-	ROM_LOAD("mpr-23856.ic5", 0x04800000, 0x01000000, CRC(8ef1691e) SHA1(99c1778799bf52d00b7864794c19b90f348e46d3))
-	ROM_LOAD("mpr-23857.ic6", 0x05800000, 0x01000000, CRC(b2900844) SHA1(47ba8f9823fa3872963358c06dd7ff84cfba437e))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic46", 0x000000, 0x000084, CRC(405120b8) SHA1(dd85c5a849b6537c0b8b5f1d546070aa072001fe))
-ROM_END
-
-ROM_START(shors2k2s)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x5800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23866a.ic22", 0x00000000, 0x00400000, CRC(abf21b86) SHA1(bc7cc48dcd8bd964d8ad90cc4a88e9ca518a128d))
-	ROM_LOAD("mpr-23888.ic1", 0x00800000, 0x01000000, CRC(c55b45be) SHA1(3dd42a8e21323026742ae764f0a22d96475b55e0))
-	ROM_LOAD("mpr-23889.ic2", 0x01800000, 0x01000000, CRC(e3f0f02e) SHA1(66bcbc251b43688bdc0000a1a9fd463d01ee4e04))
-	ROM_LOAD("mpr-23890.ic3", 0x02800000, 0x01000000, CRC(187eca4e) SHA1(0e0f9fe7a8a3b0ec4c36e3c42fe3c2c7b6c98dc0))
-	ROM_LOAD("mpr-23891.ic4", 0x03800000, 0x01000000, CRC(24783524) SHA1(9338acd2194ee546d25cb553458eefe7f9d8f806))
-	ROM_LOAD("mpr-23892.ic5", 0x04800000, 0x01000000, CRC(c8785077) SHA1(874abec35bfcb4f2b7cded85aea717d1ff21dabf))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic46", 0x000000, 0x000084, CRC(7acf38e5) SHA1(6abed02500be2e2405ffe7ae39db29c9c030a344))
-ROM_END
-
-ROM_START(shors2k2l)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x9800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23867.ic22", 0x00000000, 0x00400000, CRC(25fbbf6e) SHA1(bac0681206ac5b2b192e6015905768d30d97692f))
-	ROM_LOAD("mpr-23894.ic1", 0x00800000, 0x01000000, CRC(fb87d357) SHA1(8e0f08d5836033d5242e0b2fbc69b893c1ede1d3))
-	ROM_LOAD("mpr-23895.ic2", 0x01800000, 0x01000000, CRC(519743f5) SHA1(949456136345c73a6ec11dd870c79d3fd3c93c24))
-	ROM_LOAD("mpr-23896.ic3", 0x02800000, 0x01000000, CRC(b0c597f5) SHA1(91a0c3cd2ebb7e63a734f2dfefa055278f6159dc))
-	ROM_LOAD("mpr-23897.ic4", 0x03800000, 0x01000000, CRC(8e7a4d58) SHA1(ebf2e578243fbe5782a86f2ec921ab68796547d8))
-	ROM_LOAD("mpr-23898.ic5", 0x04800000, 0x01000000, CRC(c9bb098b) SHA1(40819ac411debd10c36422bd873b693e0e9fe460))
-	ROM_LOAD("mpr-23899.ic6", 0x05800000, 0x01000000, CRC(99a3f8c4) SHA1(d31bdc446384765370d4d5196f4aa2d6a4b9e913))
-	ROM_LOAD("mpr-23900.ic7", 0x06800000, 0x01000000, CRC(e4b3a767) SHA1(cea912e33a6bb6235498cbe0b2a78e537cf6145e))
-	ROM_LOAD("mpr-23901.ic8", 0x07800000, 0x01000000, CRC(d05001ce) SHA1(b1fbfeb9039ffe5adb74e73385919bac5be64fc3))
-	ROM_LOAD("mpr-23902.ic9", 0x08800000, 0x01000000, CRC(48eb5457) SHA1(ab28d63c53dbf8f0c091fb7af97308b2c5bd30ae))
-
-	ROM_REGION(0x84, REGION_USER7, 0) /* some_eeprom */
-	ROM_LOAD("sflash.ic46", 0x000000, 0x000084, CRC(77ef2b0b) SHA1(f41248af2e27b63074619879fc460dd0143e6215))
-ROM_END
-
-ROM_START(shors2k2)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x4000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-23964.ic11", 0x0000000, 0x0400000, CRC(26c53dac) SHA1(75225ebda115338f903b1ddba3ca3c62b5c9611d))
-	ROM_LOAD32_WORD("opr-23965.ic17s", 0x1000000, 0x0800000, CRC(28fceb93) SHA1(b733ffddd1a59275ead8f4b95c9d6a1a7845c370))
-	ROM_LOAD32_WORD("opr-23966.ic18", 0x1000002, 0x0800000, CRC(d3bb88b4) SHA1(ecbd2f2c0cd446f1b6cf2755aaa97dfcae15e10e))
-	ROM_LOAD32_WORD("opr-23967.ic19s", 0x2000000, 0x0800000, CRC(7dae177e) SHA1(0f6b3bf8c28f0b45f523f1d38b4c1a18e3fe6a5b))
-	ROM_LOAD32_WORD("opr-23968.ic20", 0x2000002, 0x0800000, CRC(20b3b237) SHA1(43c772b27927db1980ba5c916d1b5ec965a3fbfb))
-	ROM_LOAD32_WORD("opr-23969.ic21s", 0x3000000, 0x0800000, CRC(1d8644b6) SHA1(2703ab9b7b02a2f1803562f49a05712dc4b513a2))
-	ROM_LOAD32_WORD("opr-23970.ic22", 0x3000002, 0x0800000, CRC(dd0201a8) SHA1(4f9deeffeaf91c108b772ce557ae9a1b9ad08692))
-
-	ROM_COPY(REGION_USER2, 0x1000000, 0x400000, 0xc00000)
-
-	/* 840-0112    2002     317-0347-COM   Naomi */
-ROM_END
-
-ROM_START(shorsepm)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x6800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24087b.ic22", 0x00000000, 0x00400000, CRC(9388f109) SHA1(b441bacd1af14ba0488c0f25fd6e6657b1de0cf6))
-	ROM_LOAD("mpr-24088.ic1", 0x00800000, 0x01000000, CRC(386d9a06) SHA1(c923be8a60a15bc7a747aa4a3c0ed66cc00aae79))
-	ROM_LOAD("mpr-24089.ic2", 0x01800000, 0x01000000, CRC(404e231b) SHA1(fa6f4c9a8463c3216468330a819efe8ecf31e278))
-	ROM_LOAD("mpr-24090.ic3", 0x02800000, 0x01000000, CRC(48fb173d) SHA1(e5de093c96b6aebafe6ec8f36bad5a033590ad34))
-	ROM_LOAD("mpr-24091.ic4", 0x03800000, 0x01000000, CRC(7c92174c) SHA1(8e53f31a2a9e088caf46344e6850dfbb2b9cc638))
-	ROM_LOAD("mpr-24092.ic5", 0x04800000, 0x01000000, CRC(d32299a6) SHA1(e9bf05f9e8691d0ee4fb15346958b5bea738da30))
-	ROM_LOAD("mpr-24093.ic6", 0x05800000, 0x01000000, CRC(6491dd68) SHA1(8777ceae12d8267bd9867385d0dc1facc6dac66c))
-ROM_END
-
-ROM_START(shorseps)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x6800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24097a.ic22", 0x00000000, 0x00400000, CRC(ec61a9e8) SHA1(a418be12eeaa4a9c43d1c5dc87ecb5c48857a436))
-	ROM_LOAD("mpr-24098.ic1", 0x00800000, 0x01000000, CRC(c55b45be) SHA1(3dd42a8e21323026742ae764f0a22d96475b55e0))
-	ROM_LOAD("mpr-24099.ic2", 0x01800000, 0x01000000, CRC(e3f0f02e) SHA1(66bcbc251b43688bdc0000a1a9fd463d01ee4e04))
-	ROM_LOAD("mpr-24100.ic3", 0x02800000, 0x01000000, CRC(a5f3cbe9) SHA1(a290d0b1c2c249cbc0473357bde73e4187c96c0d))
-	ROM_LOAD("mpr-24101.ic4", 0x03800000, 0x01000000, CRC(daaf9531) SHA1(5a9651c69d3dd6367cf7f92546ffbb4be65635de))
-	ROM_LOAD("mpr-24102.ic5", 0x04800000, 0x01000000, CRC(55121ff3) SHA1(c5bc7839b8f9c93a2e600589ce5e158742afda0e))
-	ROM_LOAD("mpr-24103.ic6", 0x05800000, 0x01000000, CRC(bfbc3569) SHA1(c8ba7df05d675a15b3eb7c941e9ba231a30e746a))
-ROM_END
-
-ROM_START(shorsepl)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0xb800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24107a.ic22", 0x00000000, 0x00400000, CRC(8df0f545) SHA1(b89c0d4bf1d5e95176251b6ea42b1d9f885d14bf))
-	ROM_LOAD("mpr-24108.ic1", 0x00800000, 0x01000000, CRC(e8e9c09c) SHA1(5e3d938fa5958c40c59511eef1f2607af7768cc9))
-	ROM_LOAD("mpr-24109.ic2", 0x01800000, 0x01000000, CRC(a5c103d0) SHA1(8f138146a95553c725298c179776ee312beda6d0))
-	ROM_LOAD("mpr-24110.ic3", 0x02800000, 0x01000000, CRC(58a5a8c2) SHA1(913d9e5f00a657e407855f00bf6db0af621ae2ca))
-	ROM_LOAD("mpr-24111.ic4", 0x03800000, 0x01000000, CRC(dcb17013) SHA1(f5523089f0844d43c1bab2044b5de241455e7526))
-	ROM_LOAD("mpr-24112.ic5", 0x04800000, 0x01000000, CRC(711e656b) SHA1(ef3dc54c92a3347da3c5ca697f2ad550906bd44b))
-	ROM_LOAD("mpr-24113.ic6", 0x05800000, 0x01000000, CRC(d6c7d611) SHA1(48955388e86a9f5aa44319501fd339cc662d5647))
-	ROM_LOAD("mpr-24114.ic7", 0x06800000, 0x01000000, CRC(cb1846b7) SHA1(49d0e51921c2c48b07290cd344b5df73df6d333e))
-	ROM_LOAD("mpr-24115.ic8", 0x07800000, 0x01000000, CRC(73c5168d) SHA1(d999b8d2c3b554ca4c256c1da2a5ad3741a6b3fd))
-	ROM_LOAD("mpr-24116.ic9", 0x08800000, 0x01000000, CRC(e074c41a) SHA1(77d8c5a98bd42d199e8e5a5e53b40fe3a1d5a349))
-	ROM_LOAD("mpr-24117.ic10", 0x09800000, 0x01000000, CRC(d6d33ab2) SHA1(1f4c182ac9eebe7b3d0a14f8984f59ffd6979ac0))
-	ROM_LOAD("mpr-24118.ic11", 0x0a800000, 0x01000000, CRC(99b64022) SHA1(e324f8f042dac1849692a05d8d7aa71d80c36ff3))
-ROM_END
-
-ROM_START(shorsep)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x7800000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("epr-24122a.ic22", 0x0000000, 0x0400000, CRC(34ef47d2) SHA1(aa8e60cd0f1944654cb864a88291393304001541))
-	ROM_LOAD("mpr-24123.ic1", 0x0800000, 0x1000000, CRC(657f0c6d) SHA1(f543cd8e5795e3c881d3c66205c243b35ff7b320))
-	ROM_LOAD("mpr-24124.ic2", 0x1800000, 0x1000000, CRC(034f2d83) SHA1(0adbc1a398a58775ba2dbd0478845ec7c2420c94))
-	ROM_LOAD("mpr-24125.ic3", 0x2800000, 0x1000000, CRC(103aec1d) SHA1(04e7579a97cd0be3a6e2edae58625ca944db75da))
-	ROM_LOAD("mpr-24126.ic4", 0x3800000, 0x1000000, CRC(9a6f2f59) SHA1(5632c0ab641d340fde2d448d00d65de008621dd9))
-	ROM_LOAD("mpr-24127.ic5", 0x4800000, 0x1000000, CRC(bb4af13e) SHA1(6ed7f34932207972e9c4ffdbf563d8333df518ec))
-	ROM_LOAD("mpr-24128.ic6", 0x5800000, 0x1000000, CRC(bfdbb853) SHA1(bfbeb6ab634201af68d1427dea4f50163673fc2c))
-	ROM_LOAD("mpr-24129.ic7", 0x6800000, 0x1000000, CRC(c3f0f06a) SHA1(152324f2dbbde5560ae3adb1f9394a273fedbe9c))
 ROM_END
 
 ROM_START(shootpl)
@@ -5956,87 +5730,6 @@ ROM_START(mushik4t)
 
 	ROM_REGION(0x800, REGION_USER5, 0)
 	ROM_LOAD("317-0437-com.ic3", 0, 0x800, CRC(3b6fcee8) SHA1(65fbdd3b8c61a4b5ccb6389b25483a7ecdc0794d))
-ROM_END
-
-ROM_START(shorseprvl)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("fpr-24479.ic8", 0x00000000, 0x4000000, CRC(9b60b0f3) SHA1(7ac7c514171690bc3de254313e5d8d90ef85e1b6))
-	ROM_LOAD("epr-24480.ic7", 0x00000000, 0x0400000, CRC(c865c71e) SHA1(d0b4b93b6cde13c368afe6338d23f439d7d9bef8))
-	ROM_LOAD("fpr-24480.ic9", 0x04000000, 0x4000000, CRC(91e15bc4) SHA1(d29d52bd6641964fee37c90f453215caf617f468))
-	ROM_LOAD("fpr-24481.ic10", 0x08000000, 0x4000000, CRC(df6e5461) SHA1(232758c7a5e28b76782b428eec2b20837d864908))
-	ROM_LOAD("fpr-24482.ic11", 0x0c000000, 0x4000000, CRC(9613d44b) SHA1(1b811d67dadda3de0584717ea41af269a79669ad))
-
-	/* PIC not populated */
-	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
-ROM_END
-
-ROM_START(shorseprvr)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x8000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("fpr-24493.ic8", 0x00000000, 0x4000000, CRC(038fe419) SHA1(1b92879e1fd42589df35fe37ee5277449cdb8a11))
-	ROM_LOAD("fpr-24494.ic9", 0x04000000, 0x4000000, CRC(8a6c1cee) SHA1(2730dfbd86a94676d6550112eaa125b27740b255))
-
-	/* PIC not populated */
-	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
-
-	/*
-	 * TODO: following should be separate sets or devices
-	 * Main unit
-	 */
-	ROM_REGION(0x100000, REGION_USER7, ROMREGION_ERASEFF) /* main_unit */
-	ROM_LOAD("epr-24482.ic2", 0x00000, 0x80000, CRC(0d1aa9f3) SHA1(93d03f75eb3837713da7f5deba608090470bb7b3)) /* 837-13126-91 PCB */
-	ROM_LOAD("epr-24483.ic1", 0x80000, 0x80000, CRC(034adee6) SHA1(b49a90378988132621c8e188e0bb10e90fc7b9a1)) /* 837-13768-91 PCB */
-
-	/* Matrix unit */
-	ROM_REGION(0x100000, REGION_USER8, ROMREGION_ERASEFF) /* matrix_unit */
-	ROM_LOAD("epr-24484.ic2", 0x00000, 0x80000, CRC(99ba7d7b) SHA1(1bf76acc126f48aa3072c466b88c7d450ced936f))
-	ROM_LOAD("epr-24485.ic3", 0x80000, 0x80000, CRC(5dbea04c) SHA1(657bf0c4b383f5d5c5e4611baaebce497bf328ef))
-ROM_END
-
-ROM_START(shorseprl)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("fpr-24486.ic8", 0x00000000, 0x4000000, CRC(05231d7c) SHA1(41ac151044d4b2cbc633948ffef7d9f8a9c18cad))
-	ROM_LOAD("fpr-24487.ic9", 0x04000000, 0x4000000, CRC(f45cccb6) SHA1(ad8e74f4f833e11026ddb6bfc11bc090d7388f45))
-	ROM_LOAD("fpr-24488.ic10", 0x08000000, 0x4000000, CRC(665b6cab) SHA1(fa6e83a5234f2551d3c715418425b55ab6a43aa5))
-	ROM_LOAD("fpr-24497.ic11", 0x0c000000, 0x4000000, CRC(78e0e303) SHA1(e6e596bd29c0701366e37c177752ac618895b6ec))
-
-	/* PIC not populated */
-	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
-ROM_END
-
-ROM_START(shorsepr)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x8000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("fpr-24489.ic8", 0x00000000, 0x4000000, CRC(156797a4) SHA1(b20da57726974c5d772885fe809c4bbf89012db6))
-	ROM_LOAD("fpr-24490.ic9", 0x04000000, 0x4000000, CRC(b6c40348) SHA1(37b5b334c24536e5b2062c233423f0e3d338e1f2))
-
-	/* PIC not populated */
-	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
-ROM_END
-
-ROM_START(shorseprs)
-	NAOMI_BIOS
-	NAOMI_DEFAULT_EEPROM
-
-	ROM_REGION(0x10000000, REGION_USER2, ROMREGION_ERASEFF)
-	ROM_LOAD("fpr-24479.ic8", 0x00000000, 0x4000000, CRC(9b60b0f3) SHA1(7ac7c514171690bc3de254313e5d8d90ef85e1b6))
-	ROM_LOAD("epr-24481.ic7", 0x00000000, 0x0400000, CRC(5903b123) SHA1(fe15d4eedb49d4ce9b88ae160bbac837744e2c9b))
-	ROM_LOAD("fpr-24480.ic9", 0x04000000, 0x4000000, CRC(91e15bc4) SHA1(d29d52bd6641964fee37c90f453215caf617f468))
-	ROM_LOAD("fpr-24481.ic10", 0x08000000, 0x4000000, CRC(df6e5461) SHA1(232758c7a5e28b76782b428eec2b20837d864908))
-	ROM_LOAD("fpr-24482.ic11", 0x0c000000, 0x4000000, CRC(9613d44b) SHA1(1b811d67dadda3de0584717ea41af269a79669ad))
-
-	/* PIC not populated */
-	ROM_REGION(0x800, REGION_USER5, ROMREGION_ERASE00)
 ROM_END
 
 ROM_START(dygolfp)
@@ -7398,44 +7091,6 @@ ROM_START(mok)
 	ROM_LOAD("317-0333-com.pic", 0x00, 0x4000, CRC(15fb7792) SHA1(03932ba9b1738d5ab75b2a465cc3254e75f59f63))
 ROM_END
 
-ROM_START(dragntra)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0030a", 0, SHA1(fa7fb0ff09f1c7b0cfacca45495ac8c6a22cc061))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* PIC16C621A (317-0363-COM) */
-	/* (sticker 253-5508-0363) */
-	ROM_LOAD("317-0363-com.pic", 0x00, 0x4000, CRC(ffecccf8) SHA1(b2087b742390cebdaab41ee36dd2b52be970757a))
-
-	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
-	/* PIC16C621A (317-0364-COM) */
-	/* (sticker 253-5508-0364) */
-	ROM_LOAD("317-0364-com.pic", 0x00, 0x4000, CRC(82975008) SHA1(6732842d4af630d6c6d96bb11ba98caed1cb6b24))
-ROM_END
-
-ROM_START(dragntr)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0030b", 0, SHA1(a49e1ae2090e5d1fd4e3e10fa3b7626c23fec677))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* PIC16C621A (317-0363-COM) */
-	/* (sticker 253-5508-0363) */
-	ROM_LOAD("317-0363-com.pic", 0x00, 0x4000, CRC(ffecccf8) SHA1(b2087b742390cebdaab41ee36dd2b52be970757a))
-
-	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
-	/* PIC16C621A (317-0364-COM) */
-	/* (sticker 253-5508-0364) */
-	ROM_LOAD("317-0364-com.pic", 0x00, 0x4000, CRC(82975008) SHA1(6732842d4af630d6c6d96bb11ba98caed1cb6b24))
-ROM_END
-
 ROM_START(puyofevj)
 	NAOMIGD_BIOS
 	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
@@ -7468,40 +7123,6 @@ ROM_START(puyofev)
 	/* PIC16C621A (317-0375-COM) */
 	/* (sticker 253-5508-0375) */
 	ROM_LOAD("317-0375-com.pic", 0x00, 0x4000, CRC(52b56b52) SHA1(221590efbb09824621714cb163bda51a921d7d54))
-ROM_END
-
-ROM_START(dragntr2)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0037a", 0, SHA1(ce65fe84cabaa1ac3f40bff9535a42c2055b5f1c))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* PIC16C621A (317-0389-COM) */
-	ROM_LOAD("317-0389-com.pic", 0x00, 0x4000, CRC(35c511f9) SHA1(13073d6076d8b771f52a9cf461ed335471762574))
-
-	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
-	/* PIC16C621A (317-0390-COM) */
-	ROM_LOAD("317-0390-com.pic", 0x00, 0x4000, CRC(92183b60) SHA1(1345a35ee4a3a02acc060f69d4faec5b72b7894b))
-ROM_END
-
-ROM_START(dragntr3)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("gds-0041a", 0, SHA1(955f6b0509aefba43048adf5f5fd6fec5024da53))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* PIC16F628A */
-	ROM_LOAD("317-0426-jpn.pic", 0x00, 0x4000, CRC(8df4d33a) SHA1(0d27ec46a64af60b1e46ad4b3d34b6df5448f81a))
-
-	ROM_REGION(0x4000, REGION_USER6, ROMREGION_ERASEFF) /* satl_pic */
-	/* PIC16C621A (317-0390-COM) */
-	ROM_LOAD("317-0390-com.pic", 0x00, 0x4000, CRC(92183b60) SHA1(1345a35ee4a3a02acc060f69d4faec5b72b7894b))
 ROM_END
 
 ROM_START(gundmgd)
@@ -8455,7 +8076,6 @@ NAOMI_CART(totd, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_kb)
 NAOMI_CART(smarinef, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_13844)
 NAOMI_CART(vonot, NAOMI_BOARD_M2, 0x28010715, 0x0, io_default)
 NAOMI_CART(qmegamis, NAOMI_BOARD_M1, 0xcd9b4896, 0x0, io_default)
-NAOMI_CART(shorsepb, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(sstrkfgt, NAOMI_BOARD_M2, 0x28132303, 0x0, io_default)
 NAOMI_CART(sstrkfgta, NAOMI_BOARD_M2, 0x28132303, 0x0, io_default)
 NAOMI_CART(18wheels, NAOMI_BOARD_M2, 0x2807cf54, 0x0, io_default)
@@ -8472,13 +8092,9 @@ NAOMI_CART(samba2k, NAOMI_BOARD_M2, 0x281702cf, 0x0, io_default)
 NAOMI_CART(alienfnt, NAOMI_BOARD_M2, 0x28174343, 0x0, io_default)
 NAOMI_CART(alienfnta, NAOMI_BOARD_M2, 0x28174343, 0x0, io_default)
 NAOMI_CART(derbyo2k, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_lr)
-NAOMI_CART(shorsem, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shorsel, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shorse, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(wrungpo, NAOMI_BOARD_M2, 0x284ae7c3, 0x0, io_default)
 NAOMI_CART(wrungp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(crakndj2, NAOMI_BOARD_M2, 0x28428247, 0x0, io_encoder)
-NAOMI_CART(shors2k1, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(derbyoc2, NAOMI_BOARD_M2, 0x2a436bb7, 0x0, io_card_br)
 NAOMI_CART(vtenis2c, NAOMI_BOARD_M1, 0x2d2d4743, 0x0, io_default)
 NAOMI_CART(drbyocwa, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
@@ -8487,14 +8103,6 @@ NAOMI_CART(drbyocwc, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
 NAOMI_CART(drbyocwt, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
 NAOMI_CART(derbyocw, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
 NAOMI_CART(shootopl, NAOMI_BOARD_M1, 0xa0f37ca7, 0x0, io_encoder)
-NAOMI_CART(shors2k2m, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shors2k2s, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shors2k2l, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shors2k2, NAOMI_BOARD_M1, 0x403431d2, 0x0, io_default)
-NAOMI_CART(shorsepm, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shorseps, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shorsepl, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shorsep, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shootpl, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
 NAOMI_CART(mushi2k3, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(shootplm, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
@@ -8520,11 +8128,6 @@ NAOMI_CART(asndynmto, NAOMI_BOARD_M4, 0x0, 0x5504, io_default)
 NAOMI_CART(rhytngk, NAOMI_BOARD_M4, 0x0, 0x5504, io_default)
 NAOMI_CART(mushik4e, NAOMI_BOARD_M4, 0x0, 0x5502, io_default)
 NAOMI_CART(mushik4t, NAOMI_BOARD_M4, 0x0, 0x5502, io_default)
-NAOMI_CART(shorseprvl, NAOMI_BOARD_M4, 0x0, 0x5584, io_default)
-NAOMI_CART(shorseprvr, NAOMI_BOARD_M4, 0x0, 0x5502, io_default)
-NAOMI_CART(shorseprl, NAOMI_BOARD_M4, 0x0, 0x5504, io_default)
-NAOMI_CART(shorsepr, NAOMI_BOARD_M4, 0x0, 0x5502, io_default)
-NAOMI_CART(shorseprs, NAOMI_BOARD_M4, 0x0, 0x5584, io_default)
 NAOMI_CART(dygolfp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_encoder)
 NAOMI_CART(puyofevp, NAOMI_BOARD_M1, 0xff9d4d3c, 0x0, io_default)
 NAOMI_CART(vathletep, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_4p_reverse)
@@ -8594,12 +8197,8 @@ NAOMI_CART(lupinsho, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
 NAOMI_CART(vathlete, NAOMI_BOARD_GDROM, 0x0, 0x0, io_4p_reverse)
 NAOMI_CART(luptype, NAOMI_BOARD_GDROM, 0x0, 0x0, io_kb)
 NAOMI_CART(mok, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
-NAOMI_CART(dragntra, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(dragntr, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(puyofevj, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(puyofev, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(dragntr2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(dragntr3, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(gundmgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(sfz3ugd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(cvsgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -8728,7 +8327,6 @@ GAMEB(2000, totd, naomi, naomi, naomi, naomi_kb, totd, ROT0, "Sega", "The Typing
 GAMEB(2000, smarinef, naomi, naomi, naomi, smarinef, smarinef, ROT0, "Sega", "Sega Marine Fishing", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, vonot, naomi, naomi, naomi, naomi, vonot, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.66 2000 Edition", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, qmegamis, naomi, naomi, naomi, naomi, qmegamis, ROT0, "Sega", "Quiz Aa! Megami-sama ~Tatakau Tsubasa to Tomoni~ (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* クイズ ああっ女神さまっ ～闘う翼とともに～ */
-GAMEB(2000, shorsepb, shorsep, naomi, naomi, naomi, shorsepb, ROT0, "Sega", "Star Horse Progress (backup data)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, sstrkfgt, naomi, naomi, naomi, sstrkfgt, sstrkfgt, ROT0, "Sega", "Sega Strike Fighter (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, sstrkfgta, sstrkfgt, naomi, naomi, sstrkfgt, sstrkfgta, ROT0, "Sega", "Sega Strike Fighter (Rev A, no training mode)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, 18wheels, 18wheelr, naomi, naomi, 18wheelr, 18wheels, ROT0, "Sega", "18 Wheeler: American Pro Trucker (standard)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -8745,13 +8343,9 @@ GAMEB(2000, samba2k, naomi, naomi, naomi, naomi, samba2k, ROT0, "Sega", "Samba d
 GAMEB(2001, alienfnt, naomi, naomi, naomi, alienfnt, alienfnt, ROT0, "Sega", "Alien Front (Rev T)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, alienfnta, alienfnt, naomi, naomi, alienfnt, alienfnta, ROT0, "Sega", "Alien Front (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2000, derbyo2k, naomi, naomi, naomi, naomi, derbyo2k, ROT0, "Sega", "Derby Owners Club 2000 Ver.2 (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, shorsem, shorse, naomi, naomi, naomi, shorsem, ROT0, "Sega", "Star Horse (main screens)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, shorsel, shorse, naomi, naomi, naomi, shorsel, ROT0, "Sega", "Star Horse (live and backup)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2000, shorse, naomi, naomi, naomi, naomi, shorse, ROT270, "Sega", "Star Horse (satellite)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, wrungpo, wrungp, naomi, naomi, wrungp, wrungpo, ROT0, "CRI / Sega", "Wave Runner GP (USA, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, wrungp, naomi, naomi, naomi, wrungp, wrungp, ROT0, "CRI / Sega", "Wave Runner GP", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, crakndj2, naomi, naomi, naomi, crackndj, crakndj2, ROT0, "Sega", "Crackin' DJ Part 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, shors2k1, naomi, naomi, naomi, naomi, shors2k1, ROT270, "Sega", "Star Horse 2001 (satellite, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, derbyoc2, naomi, naomi, naomi, naomi, derbyoc2, ROT0, "Sega", "Derby Owners Club II Ver.2.1 (Japan, Rev B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, vtenis2c, naomi, naomi, naomi, naomi, vtenis2c, ROT0, "Sega", "Virtua Tennis 2 / Power Smash 2 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, drbyocwa, derbyocw, naomi, naomi, naomi, drbyocwa, ROT0, "Sega", "Derby Owners Club World Edition (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -8760,14 +8354,6 @@ GAMEB(2001, drbyocwc, derbyocw, naomi, naomi, naomi, drbyocwc, ROT0, "Sega", "De
 GAMEB(2001, drbyocwt, derbyocw, naomi, naomi, naomi, drbyocwt, ROT0, "Sega", "Derby Owners Club World Edition (Rev T)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2005, derbyocw, naomi, naomi, naomi, naomi, derbyocw, ROT0, "Sega", "Derby Owners Club World Edition EX (Rev D)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, shootopl, naomi, naomi, naomi, naomi, shootopl, ROT0, "Sega", "Shootout Pool", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, shors2k2m, naomi, naomi, naomi, naomi, shors2k2m, ROT0, "Sega", "Star Horse 2002 (main screens)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, shors2k2s, naomi, naomi, naomi, naomi, shors2k2s, ROT0, "Sega", "Star Horse 2002 (sound and backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, shors2k2l, naomi, naomi, naomi, naomi, shors2k2l, ROT0, "Sega", "Star Horse 2002 (live)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2002, shors2k2, naomi, naomi, naomi, naomi, shors2k2, ROT0, "Sega", "Star Horse 2002 (sound, Export/Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, shorsepm, shorsep, naomi, naomi, naomi, shorsepm, ROT0, "Sega", "Star Horse Progress (main screens, Rev B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, shorseps, shorsep, naomi, naomi, naomi, shorseps, ROT0, "Sega", "Star Horse Progress (sound & backup, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, shorsepl, shorsep, naomi, naomi, naomi, shorsepl, ROT0, "Sega", "Star Horse Progress (live, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, shorsep, naomi, naomi, naomi, naomi, shorsep, ROT270, "Sega", "Star Horse Progress (satellite, Rev A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, shootpl, naomi, naomi, naomi, naomi_hopper, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, shootplm, naomi, naomi, naomi, naomi_hopper, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Build: 23 Jan 2004 */
@@ -8793,11 +8379,6 @@ GAMEB(2007, asndynmto, asndynmt, naomi, naomi, naomi, asndynmto, ROT0, "Sega", "
 GAMEB(2007, rhytngk, naomi, naomi, naomi, naomi, rhytngk, ROT0, "Sega / Nintendo - J.P ROOM", "Rhythm Tengoku (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2007, mushik4e, naomi, naomi, naomi, naomi, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2007, mushik4t, mushik4e, naomi, naomi, naomi, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
-GAMEB(2009, shorseprvl, shorsepr, naomi, naomi, naomi, shorseprvl, ROT0, "Sega", "Star Horse Progress Returns (main screen left)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, shorseprvr, shorsepr, naomi, naomi, naomi, shorseprvr, ROT0, "Sega", "Star Horse Progress Returns (main screen right)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, shorseprl, shorsepr, naomi, naomi, naomi, shorseprl, ROT0, "Sega", "Star Horse Progress Returns (live and voice)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, shorsepr, naomi, naomi, naomi, naomi, shorsepr, ROT270, "Sega", "Star Horse Progress Returns (satellite)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, shorseprs, shorsepr, naomi, naomi, naomi, shorseprs, ROT0, "Sega", "Star Horse Progress Returns (sound)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, dygolfp, dygolf, naomigd, naomi, dygolf, dygolfp, ROT0, "Sega", "Virtua Golf / Dynamic Golf (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, puyofevp, puyofev, naomigd, naomi, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, vathletep, vathlete, naomigd, naomi, naomi_4p, vathletep, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -8867,12 +8448,8 @@ GAMEB(2001, lupinsho, naomigd, naomigd, naomi_gun, hotd2, lupinsho, ROT0, "Sega 
 GAMEB(2001, vathlete, naomigd, naomigd, naomi, naomi_4p, vathlete, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (GDS-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, luptype, naomigd, naomigd, naomi, naomi_kb, luptype, ROT0, "Sega", "Lupin The Third - The Typing (Rev A) (GDS-0021A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2002, mok, naomigd, naomigd, naomi_gun, hotd2, mok, ROT0, "Sega", "The Maze of the Kings (GDS-0022)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, dragntra, dragntr, naomigd, naomi, naomi, dragntra, ROT0, "Sega", "Dragon Treasure (Rev A) (GDS-0030A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2003, dragntr, naomigd, naomigd, naomi, naomi, dragntr, ROT0, "Sega", "Dragon Treasure (Rev B) (GDS-0030B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, puyofevj, puyofev, naomigd, naomi, naomi, puyofevj, ROT0, "Sega", "Puyo Puyo Fever (Japan) (GDS-0031)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2003, puyofev, naomigd, naomigd, naomi, naomi, puyofev, ROT0, "Sega", "Puyo Pop Fever (World) (GDS-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2004, dragntr2, naomigd, naomigd, naomi, naomi, dragntr2, ROT0, "Sega", "Dragon Treasure 2 (Rev A) (GDS-0037A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2005, dragntr3, naomigd, naomigd, naomi, naomi, dragntr3, ROT0, "Sega", "Dragon Treasure 3 (Rev A) (GDS-0041A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, gundmgd, naomigd, naomigd, naomi, naomi, gundmgd, ROT0, "Capcom / Banpresto", "Mobile Suit Gundam: Federation Vs. Zeon (GDL-0001)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, sfz3ugd, naomigd, naomigd, naomi, naomi, sfz3ugd, ROT0, "Capcom", "Street Fighter Zero 3 Upper (Japan) (GDL-0002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2001, cvsgd, naomigd, naomigd, naomi, naomi, cvsgd, ROT0, "Capcom / SNK", "Capcom Vs. SNK: Millennium Fight 2000 Pro (Japan) (GDL-0004)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

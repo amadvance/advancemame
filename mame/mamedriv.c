@@ -3417,7 +3417,6 @@ const game_driver * const drivers[] =
 	/* Konami GSAN1 */
 	DRIVER( ddrkids )
 	DRIVER( musclhit )
-	DRIVER( runpuppy )
 
 	/* Konami GV */
 	DRIVER( konamigv )
@@ -4401,7 +4400,6 @@ const game_driver * const drivers[] =
 	DRIVER( smarinef )
 	DRIVER( vonot )
 	DRIVER( qmegamis )
-	DRIVER( shorsepb )
 	DRIVER( sstrkfgt )
 	DRIVER( sstrkfgta )
 	DRIVER( 18wheels )
@@ -4418,13 +4416,9 @@ const game_driver * const drivers[] =
 	DRIVER( alienfnt )
 	DRIVER( alienfnta )
 	DRIVER( derbyo2k )
-	DRIVER( shorsem )
-	DRIVER( shorsel )
-	DRIVER( shorse )
 	DRIVER( wrungpo )
 	DRIVER( wrungp )
 	DRIVER( crakndj2 )
-	DRIVER( shors2k1 )
 	DRIVER( derbyoc2 )
 	DRIVER( vtenis2c )
 	DRIVER( drbyocwa )
@@ -4433,14 +4427,6 @@ const game_driver * const drivers[] =
 	DRIVER( drbyocwt )
 	DRIVER( derbyocw )
 	DRIVER( shootopl )
-	DRIVER( shors2k2m )
-	DRIVER( shors2k2s )
-	DRIVER( shors2k2l )
-	DRIVER( shors2k2 )
-	DRIVER( shorsepm )
-	DRIVER( shorseps )
-	DRIVER( shorsepl )
-	DRIVER( shorsep )
 	DRIVER( shootpl )
 	DRIVER( mushi2k3 )
 	DRIVER( shootplm )
@@ -4466,11 +4452,6 @@ const game_driver * const drivers[] =
 	DRIVER( rhytngk )
 	DRIVER( mushik4e )
 	DRIVER( mushik4t )
-	DRIVER( shorseprvl )
-	DRIVER( shorseprvr )
-	DRIVER( shorseprl )
-	DRIVER( shorsepr )
-	DRIVER( shorseprs )
 	DRIVER( dygolfp )
 	DRIVER( puyofevp )
 	DRIVER( vathletep )
@@ -4540,12 +4521,8 @@ const game_driver * const drivers[] =
 	DRIVER( vathlete )
 	DRIVER( luptype )
 	DRIVER( mok )
-	DRIVER( dragntra )
-	DRIVER( dragntr )
 	DRIVER( puyofevj )
 	DRIVER( puyofev )
-	DRIVER( dragntr2 )
-	DRIVER( dragntr3 )
 	DRIVER( gundmgd )
 	DRIVER( sfz3ugd )
 	DRIVER( cvsgd )
@@ -8136,11 +8113,6 @@ const game_driver * const drivers[] =
 
 	/* Sammy Medal Games */
 	DRIVER( sammymdl )	/* BIOS */
-	DRIVER( shatekds )	/* (c) 1999 Sammy */
-	DRIVER( itazuram )	/* (c) 2000 Sammy */
-	DRIVER( pyenaget )	/* (c) 2000 Sammy */
-	DRIVER( tdoboon )	/* (c) 2000 Sammy */
-	DRIVER( gunkids )	/* (c) 2002 Sammy */
 	DRIVER( wantouch )	/* (c) 2003 Sammy */
 
 	/* IGS games ( www.igs.com.tw ) */
@@ -8548,7 +8520,6 @@ const game_driver * const drivers[] =
 	DRIVER( amspdwy )	/* no copyright notice, but (c) 1987 Enerdyne Technologies, Inc. */
 	DRIVER( amspdwya )	/* no copyright notice, but (c) 1987 Enerdyne Technologies, Inc. */
 	DRIVER( pwrkick )	/* (c) 1994 Sunwise */
-	DRIVER( burgkids )	/* (c) 1995 Sunwise */
 	DRIVER( othldrby )	/* (c) 1995 Sunwise */
 	DRIVER( monkichi )	/* (c) 1995 Sunwise */
 	DRIVER( mosaic )	/* (c) 1990 Space */
