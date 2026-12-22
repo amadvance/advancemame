@@ -1642,6 +1642,24 @@ Configuration
 	It's used only if the joystick driver reports the axe as a trigger,
 	at present only the Linux `event` driver.
 
+	The `auto` mapping doesn't move two different controls of the same
+	player with the same stick. If a game has both a stick and a paddle
+	in the same direction, or a `stickz` control that returns to
+	the center, the second stick of the gamepad, with the `rx` and `ry`
+	axes, is used only by the paddles and by `stickz`, and the
+	`stickx` and `sticky` controls use only the first one.
+	The `stickz` control uses the `ry` axe, if the joystick has not a real
+	`z` axe, because a trigger is not centered when released.
+	In these cases the default keys of the first player are J, L for the
+	horizontal direction and I, K for the vertical one, instead of
+	the arrows.
+	As the thumbs are on the sticks, the first four buttons are also
+	assigned to the right trigger, the left trigger, the right shoulder
+	and the left shoulder of the gamepad. If the game has pedals, that use
+	the triggers, the first two buttons are assigned to the shoulders.
+	A trigger or shoulder already used by another button of the game
+	is not changed.
+
 	The `joystick_ball` and `mouse` options are used to reference
 	all the analog controls which reports a relative position. For
 	example trackball, dial and mouse controls.

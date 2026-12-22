@@ -188,6 +188,7 @@ struct help_entry {
 
 struct analog_map_entry {
 	unsigned seq[INPUT_MAP_MAX]; /**< Input sequence assigned. */
+	adv_bool auto_flag; /**< If the sequence was assigned automatically. */
 	unsigned last; /**< The type of the last input, INPUT_ANALOG_RELATIVE or INPUT_ANALOG_ABSOLUTE.*/
 };
 
@@ -231,6 +232,7 @@ struct advance_input_context {
 adv_error advance_input_init(struct advance_input_context* context, adv_conf* cfg_context);
 void advance_input_done(struct advance_input_context* context);
 adv_error advance_input_inner_init(struct advance_input_context* context, adv_conf* cfg_context);
+void advance_input_second_stick_set(struct advance_input_context* context, unsigned player);
 void advance_input_inner_done(struct advance_input_context* context);
 void advance_input_update(struct advance_input_context* context, struct advance_safequit_context* safequit_context, adv_bool is_pause);
 adv_error advance_input_config_load(struct advance_input_context* context, adv_conf* cfg_context);

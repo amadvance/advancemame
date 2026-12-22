@@ -84,6 +84,12 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		as pedals the axes resting at their minimum, like the gamepad triggers.
 		The gas and brake pedals are assigned automatically to the joystick
 		axes reported as triggers.
+	) In games with both a stick and a paddle, or with a centered stick Z,
+		the additional controls are assigned automatically to the second
+		stick of the gamepad and to the I, J, K, L keys, instead of moving
+		together with the first stick or being always pressed by a trigger.
+		The first four buttons are also assigned to the triggers and
+		shoulders of the gamepad, to press them with the thumbs on the sticks.
 	) Extended the `sdl` joystick driver to the same level of the Linux `event`
 		driver, recognizing gamepads, hats, trackballs and analog triggers,
 		and reporting the controls with the same names to share the

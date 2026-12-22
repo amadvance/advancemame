@@ -1814,7 +1814,7 @@ static void input_keyboard_update(struct advance_input_context* context)
 	}
 }
 
-static unsigned search_analog_control(unsigned player, const char* stick_name, const char* axe_name, adv_bool pedal, unsigned* map, unsigned mac, unsigned max)
+static unsigned search_analog_control(unsigned player, const char* stick_name, const char* axe_name, adv_bool pedal, adv_bool centered, unsigned* map, unsigned mac, unsigned max)
 {
 	if (strcmp(stick_name, "relative") == 0) {
 		unsigned axe;
@@ -1854,6 +1854,9 @@ static unsigned search_analog_control(unsigned player, const char* stick_name, c
 							/* a centered axe, like a stick twist, would be a half pressed pedal at rest */
 							if (pedal && !joystickb_stick_axe_trigger_get(player, stick, axe))
 								continue;
+							/* a trigger at rest would be a centered control moved at one extreme */
+							if (centered && joystickb_stick_axe_trigger_get(player, stick, axe))
+								continue;
 							if (mac < max) {
 								map[mac] = ANALOG_JOY(player, stick, axe, 0);
 								if (pedal)
@@ -1870,22 +1873,106 @@ static unsigned search_analog_control(unsigned player, const char* stick_name, c
 	return mac;
 }
 
+/**
+ * Check if an axe is reserved to another control when the second stick is in use.
+ * The analog stick keeps only the first stick, and the paddle only the second one.
+ */
+static adv_bool analog_axe_is_reserved(unsigned control, const char* axe_name)
+{
+	adv_bool is_second = strcmp(axe_name, "rx") == 0 || strcmp(axe_name, "ry") == 0;
+
+	switch (control) {
+	case INPUT_ANALOG_STICK_X :
+	case INPUT_ANALOG_STICK_Y :
+		return is_second;
+	case INPUT_ANALOG_PADDLE_X :
+	case INPUT_ANALOG_PADDLE_Y :
+		return !is_second;
+	}
+
+	return 0;
+}
+
+/**
+ * Assign automatically the axes of an analog control.
+ * \param second If the second stick is reserved to the paddles and the analog stick Z.
+ */
+static void input_setup_analog_auto(struct advance_input_context* context, unsigned player, unsigned control, adv_bool second)
+{
+	const struct analog_info* info = &ANALOG_INFO[control];
+	unsigned* seq = context->config.analog_map[player][control].seq;
+	adv_bool centered = second && control == INPUT_ANALOG_STICK_Z;
+	unsigned mac = 0;
+	unsigned k;
+
+	for (k = 0; info->map[k].control; ++k) {
+		if (!second || !analog_axe_is_reserved(control, info->map[k].axe))
+			mac = search_analog_control(player, info->map[k].control, info->map[k].axe, info->map[k].pedal, centered, seq, mac, INPUT_MAP_MAX - 1);
+	}
+
+	/* without a real Z axe use the second stick in vertical, as it's usually a throttle */
+	if (centered && mac == 0)
+		mac = search_analog_control(player, "stick", "ry", 0, centered, seq, mac, INPUT_MAP_MAX - 1);
+
+	seq[mac] = ANALOG_SPECIAL_NONE;
+}
+
 static void input_setup_config(struct advance_input_context* context)
 {
-	unsigned i, j, k;
+	unsigned i, j;
 
 	for (i = 0; i < INPUT_PLAYER_MAX; ++i) {
 		for (j = 0; j < INPUT_ANALOG_MAX; ++j) {
-			if (context->config.analog_map[i][j].seq[0] == ANALOG_SPECIAL_AUTO) {
-				unsigned mac;
+			struct analog_map_entry* entry = &context->config.analog_map[i][j];
 
-				mac = 0;
-				for (k = 0; ANALOG_INFO[j].map[k].control; ++k) {
-					mac = search_analog_control(i, ANALOG_INFO[j].map[k].control, ANALOG_INFO[j].map[k].axe, ANALOG_INFO[j].map[k].pedal, context->config.analog_map[i][j].seq, mac, INPUT_MAP_MAX - 1);
-				}
-				context->config.analog_map[i][j].seq[mac] = ANALOG_SPECIAL_NONE;
+			entry->auto_flag = entry->seq[0] == ANALOG_SPECIAL_AUTO;
+			if (entry->auto_flag)
+				input_setup_analog_auto(context, i, j, 0);
+		}
+	}
+}
+
+static void input_setup_log_analog(struct advance_input_context* context, unsigned i)
+{
+	unsigned j, k;
+
+	for (j = 0; j < INPUT_ANALOG_MAX; ++j) {
+		log_std(("emu:input: input analog mapping player:%d control:%s :", i, ANALOG_INFO[j].name));
+		for (k = 0; k < INPUT_MAP_MAX; ++k) {
+			unsigned v = context->config.analog_map[i][j].seq[k];
+			if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_JOY) {
+				unsigned d = ANALOG_JOY_DEV_GET(v);
+				unsigned s = ANALOG_JOY_STICK_GET(v);
+				unsigned a = ANALOG_JOY_AXE_GET(v);
+				adv_bool negate = ANALOG_JOY_NEGATE_GET(v);
+				const char* name = ANALOG_JOY_PEDAL_GET(v) ? "joystick_pedal" : "joystick";
+				if (negate)
+					log_std((" -%s[%d,%d,%d]", name, d, s, a));
+				else
+					log_std((" %s[%d,%d,%d]", name, d, s, a));
+			} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
+				unsigned d = ANALOG_MOUSE_DEV_GET(v);
+				unsigned a = ANALOG_MOUSE_AXE_GET(v);
+				adv_bool negate = ANALOG_MOUSE_NEGATE_GET(v);
+				if (negate)
+					log_std((" -mouse[%d,%d]", d, a));
+				else
+					log_std((" mouse[%d,%d]", d, a));
+			} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_BALL) {
+				unsigned d = ANALOG_BALL_DEV_GET(v);
+				unsigned a = ANALOG_BALL_AXE_GET(v);
+				adv_bool negate = ANALOG_BALL_NEGATE_GET(v);
+				if (negate)
+					log_std((" -joystick_ball[%d,%d]", d, a));
+				else
+					log_std((" joystick_ball[%d,%d]", d, a));
+			} else {
+				if (k == 0)
+					log_std((" <none>"));
+				break;
 			}
 		}
+		log_std(("\n"));
 	}
 }
 
@@ -1944,46 +2031,8 @@ static void input_setup_log(struct advance_input_context* context)
 		}
 	}
 
-	for (i = 0; i < INPUT_PLAYER_MAX; ++i) {
-		for (j = 0; j < INPUT_ANALOG_MAX; ++j) {
-			log_std(("emu:input: input analog mapping player:%d control:%s :", i, ANALOG_INFO[j].name));
-			for (k = 0; k < INPUT_MAP_MAX; ++k) {
-				unsigned v = context->config.analog_map[i][j].seq[k];
-				if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_JOY) {
-					unsigned d = ANALOG_JOY_DEV_GET(v);
-					unsigned s = ANALOG_JOY_STICK_GET(v);
-					unsigned a = ANALOG_JOY_AXE_GET(v);
-					adv_bool negate = ANALOG_JOY_NEGATE_GET(v);
-					const char* name = ANALOG_JOY_PEDAL_GET(v) ? "joystick_pedal" : "joystick";
-					if (negate)
-						log_std((" -%s[%d,%d,%d]", name, d, s, a));
-					else
-						log_std((" %s[%d,%d,%d]", name, d, s, a));
-				} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
-					unsigned d = ANALOG_MOUSE_DEV_GET(v);
-					unsigned a = ANALOG_MOUSE_AXE_GET(v);
-					adv_bool negate = ANALOG_MOUSE_NEGATE_GET(v);
-					if (negate)
-						log_std((" -mouse[%d,%d]", d, a));
-					else
-						log_std((" mouse[%d,%d]", d, a));
-				} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_BALL) {
-					unsigned d = ANALOG_BALL_DEV_GET(v);
-					unsigned a = ANALOG_BALL_AXE_GET(v);
-					adv_bool negate = ANALOG_BALL_NEGATE_GET(v);
-					if (negate)
-						log_std((" -joystick_ball[%d,%d]", d, a));
-					else
-						log_std((" joystick_ball[%d,%d]", d, a));
-				} else {
-					if (k == 0)
-						log_std((" <none>"));
-					break;
-				}
-			}
-			log_std(("\n"));
-		}
-	}
+	for (i = 0; i < INPUT_PLAYER_MAX; ++i)
+		input_setup_log_analog(context, i);
 }
 
 static void input_setup_list(struct advance_input_context* context)
@@ -2382,6 +2431,23 @@ err_joystick:
 	joystickb_done();
 err:
 	return -1;
+}
+
+/**
+ * Reserve the second stick of a player to the paddles and the analog stick Z.
+ * It's called when the ports of the game are known, and it changes only the automatic assignments.
+ */
+void advance_input_second_stick_set(struct advance_input_context* context, unsigned player)
+{
+	unsigned i;
+
+	for (i = 0; i < INPUT_ANALOG_MAX; ++i) {
+		if (context->config.analog_map[player][i].auto_flag)
+			input_setup_analog_auto(context, player, i, 1);
+	}
+
+	log_std(("emu:input: second stick player:%d\n", player));
+	input_setup_log_analog(context, player);
 }
 
 void advance_input_inner_done(struct advance_input_context* context)

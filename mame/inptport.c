@@ -80,6 +80,16 @@
  * except that the accumulated deltas are not bounded, but rather wrap.
  */
 
+/*
+ * Differences from MAME:
+ * The settings are loaded and saved by the OSD code. If a player has both an
+ * analog stick and a paddle in the same direction, the paddle uses the second
+ * stick and its keys, because with the common default mapping of MAME a single
+ * movement changes both of them. The same for an analog stick Z that centers.
+ * In these games the first four buttons are also on the triggers and shoulders,
+ * because the thumbs are on the sticks.
+ */
+
 #include "osdepend.h"
 #include "driver.h"
 #include "config.h"
@@ -875,12 +885,170 @@ static const int input_port_count = ARRAY_LENGTH(default_ports_builtin);
 static int default_ports_lookup[__ipt_max][MAX_PLAYERS];
 
 /**
+ * AdvanceMAME: Check if a player needs the second stick for the paddles and the analog stick Z.
+ * It happens when the first stick is already used by another control in the same direction.
+ * \return != 0 if the second stick is reserved to them.
+ */
+int input_port_second_stick_get(const input_port_entry* list, int player)
+{
+	const input_port_entry* port;
+	int stick_x = 0;
+	int stick_y = 0;
+	int paddle_x = 0;
+	int paddle_y = 0;
+	int stick_z = 0;
+
+	for (port = list; port->type != IPT_END; ++port) {
+		/* the conditional ports are alternatives, and not used at the same time */
+		if (port->player != player || port->condition.tag)
+			continue;
+
+		switch (port->type) {
+		case IPT_AD_STICK_X :
+			stick_x = 1;
+			break;
+		case IPT_AD_STICK_Y :
+			stick_y = 1;
+			break;
+		case IPT_PADDLE :
+			paddle_x = 1;
+			break;
+		case IPT_PADDLE_V :
+			paddle_y = 1;
+			break;
+		case IPT_AD_STICK_Z :
+			/*
+			 * Only if it moves in both directions and returns to the center.
+			 * The others can use a trigger, that rests at one extreme.
+			 */
+			if (port->analog.centerdelta != 0
+				&& port->default_value != port->analog.min
+				&& port->default_value != port->analog.max)
+				stick_z = 1;
+			break;
+		}
+	}
+
+	return (stick_x && paddle_x) || (stick_y && paddle_y) || stick_z;
+}
+
+/**
+ * AdvanceMAME: Set the keys of a control assigned to the second stick.
+ * The keys set by the driver or by the user are kept.
+ */
+static void input_port_second_stick_seq(input_port_entry* port, input_code dec, input_code inc)
+{
+	const input_port_default_entry* builtin = &default_ports_backup[default_ports_lookup[port->type][port->player]];
+
+	/* only the first player has keys for the second stick */
+	if (port->player != 0)
+		dec = inc = CODE_NONE;
+
+	if (seq_get_1(&port->analog.decseq) == CODE_DEFAULT
+		&& seq_cmp(input_port_default_seq(port->type, port->player, SEQ_TYPE_DECREMENT), &builtin->defaultdecseq) == 0)
+		seq_set_1(&port->analog.decseq, dec);
+	if (seq_get_1(&port->analog.incseq) == CODE_DEFAULT
+		&& seq_cmp(input_port_default_seq(port->type, port->player, SEQ_TYPE_INCREMENT), &builtin->defaultincseq) == 0)
+		seq_set_1(&port->analog.incseq, inc);
+}
+
+static void input_port_second_stick_keys(input_port_entry* list)
+{
+	input_port_entry* port;
+
+	for (port = list; port->type != IPT_END; ++port) {
+		if (port->type != IPT_PADDLE && port->type != IPT_PADDLE_V && port->type != IPT_AD_STICK_Z)
+			continue;
+
+		if (!input_port_second_stick_get(list, port->player))
+			continue;
+
+		if (port->type == IPT_PADDLE)
+			input_port_second_stick_seq(port, KEYCODE_J, KEYCODE_L);
+		else
+			input_port_second_stick_seq(port, KEYCODE_I, KEYCODE_K);
+	}
+}
+
+/**
+ * AdvanceMAME: Check if a player has a control of the specified range of types.
+ */
+static int input_port_is_used(const input_port_entry* list, int player, int type_begin, int type_end)
+{
+	const input_port_entry* port;
+
+	for (port = list; port->type != IPT_END; ++port) {
+		if (port->player == player && port->type >= type_begin && port->type <= type_end)
+			return 1;
+	}
+
+	return 0;
+}
+
+/**
+ * AdvanceMAME: Add the triggers and the shoulders of the gamepad to the first four buttons.
+ * With the thumbs on the two sticks the buttons at the front cannot be reached.
+ */
+static void input_port_second_stick_buttons(input_port_entry* list)
+{
+	/* right trigger, left trigger, right shoulder, left shoulder */
+	static const int BUTTON_MAP[4] = { 12, 11, 5, 4 };
+	input_port_entry* port;
+
+	for (port = list; port->type != IPT_END; ++port) {
+		const input_port_default_entry* builtin;
+		const input_seq* seq;
+		int button = port->type - IPT_BUTTON1;
+		int joy_button;
+		int i;
+
+		if (button < 0 || button >= 4)
+			continue;
+
+		if (!input_port_second_stick_get(list, port->player))
+			continue;
+
+		/* the triggers are already used by the pedals, start from the shoulders */
+		if (input_port_is_used(list, port->player, IPT_PEDAL, IPT_PEDAL3))
+			button += 2;
+		if (button >= 4)
+			continue;
+
+		/* already used by another button of the game */
+		joy_button = BUTTON_MAP[button];
+		if (input_port_is_used(list, port->player, IPT_BUTTON1 + joy_button, IPT_BUTTON1 + joy_button))
+			continue;
+
+		/* keep the codes set by the driver or by the user */
+		builtin = &default_ports_backup[default_ports_lookup[port->type][port->player]];
+		seq = input_port_default_seq(port->type, port->player, SEQ_TYPE_STANDARD);
+		if (seq_get_1(&port->seq) != CODE_DEFAULT || seq_cmp(seq, &builtin->defaultseq) != 0)
+			continue;
+
+		seq_copy(&port->seq, seq);
+		for (i = 0; port->seq.code[i] != CODE_NONE; ++i)
+			;
+		port->seq.code[i] = CODE_OR;
+		port->seq.code[i + 1] = JOYCODE_1_BUTTON1 + port->player * (JOYCODE_2_BUTTON1 - JOYCODE_1_BUTTON1) + joy_button;
+	}
+}
+
+/**
  * AdvanceMAME: Custom settings load
  */
 int input_config_load_settings()
 {
 	/* AdvanceMAME: Load user defined customization */
 	osd_config_load_default(default_ports_backup, default_ports);
+
+	/*
+	 * AdvanceMAME: After the global customization, to not override it, and in both
+	 * the lists, to not save these keys as a user customization of the game.
+	 */
+	input_port_second_stick_keys(Machine->input_ports);
+	input_port_second_stick_keys(input_ports_default);
+	input_port_second_stick_buttons(Machine->input_ports);
+	input_port_second_stick_buttons(input_ports_default);
 
 	/* AdvanceMAME: Load user defined customization */
 	osd_config_load(input_ports_default, Machine->input_ports);
