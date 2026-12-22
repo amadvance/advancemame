@@ -24,6 +24,7 @@
  * - store the depth of the pipelined LFB writes as written, without the
  *   W/Z conversion and the depth bias, else the Golden Tee Fore! golfer
  *   fails the depth test and disappears.
+ * The state has the fields of the OpenGL renderer (voodoogl.c).
  */
 
 /* enumeration describing reasons we might be stalled */
@@ -1607,6 +1608,13 @@ struct _voodoo_state {
 	rgb_t(*lookup_pool)[256]; /* lookup tables still referenced by the queued triangles */
 	int lookup_pool_next; /* next free lookup pool table */
 	poly_extent extents[4096]; /* scanline extents of the current triangle */
+
+	UINT8 gl_present; /* the OpenGL renderer can be used, see voodoogl.c */
+	UINT8 gl_active; /* the triangles are drawn by OpenGL */
+	UINT8 gl_texture_dirty; /* a texture was written */
+	UINT8 gl_lookup_dirty[MAX_TMU]; /* a NCC table or a palette was written */
+	UINT8 gl_fog_dirty; /* the fog table was written */
+	UINT8 gl_pixel_state; /* target and format of the last pixel written, 0 if the registers changed */
 };
 /**
  * Typedef struct _voodoo_state voodoo_state; -- declared above

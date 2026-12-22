@@ -176,6 +176,11 @@
  *                    |__________|
  */
 
+/*
+ * Differences from MAME:
+ * The machine driver declares the OpenGL rendering of voodoogl.c.
+ */
+
 #include "driver.h"
 #include "cpu/adsp2100/adsp2100.h"
 #include "cpu/mips/mips3.h"
@@ -2226,7 +2231,7 @@ MACHINE_DRIVER_START(seattle_common)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_SUPPORTS_OPENGL)
 	MDRV_SCREEN_SIZE(640, 480)
 	/* Match the game resolution before the Voodoo programs its video timing. */
 	MDRV_VISIBLE_AREA(0, 510, 0, 383)

@@ -350,11 +350,14 @@ static void video_info(struct advance_video_context* context, struct advance_est
 	buffer[0] = 0;
 
 	video_info_line(buffer, size, "mode", "", "%s", mode);
+
 	video_info_line(buffer, size, "draw", "%", "%u", skip);
 	video_info_line(buffer, size, "speed", "%", "%u", rate);
 
-	/* rendering of the emulated graphics hardware, it changes with misc_render auto */
-	if (mame_ui_render_supported())
+	/* rendering of the emulated graphics hardware, it changes with misc_render software */
+	if (advance_gl_is_active())
+		video_info_line(buffer, size, "render", "", "opengl");
+	else if (mame_ui_render_supported() || mame_ui_render_opengl_supported())
 		video_info_line(buffer, size, "render", "", "%s", mame_ui_render_accurate_get() ? "acc" : "fast");
 
 	/* slowdown of the emulated CPU, it changes with misc_slowdown auto */
@@ -886,7 +889,12 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 	/* the previous update has finished and the worker stays idle until THREAD_FRAME */
 	advance_estimate_common_begin(estimate_context);
 
-	if (!skip_flag && !context->state.debugger_flag) {
+	if (advance_gl_is_active() && game) {
+		/* the thread clears the bitmap after the use, so it needs the original also for the skipped frames */
+		context->state.thread_state_game_shared = *game;
+		context->state.thread_state_game = &context->state.thread_state_game_shared;
+		context->state.thread_state_game_wait = !game_shared;
+	} else if (!skip_flag && !context->state.debugger_flag) {
 		unsigned pos_x = context->state.game_used_pos_x;
 		unsigned pos_y = context->state.game_used_pos_y;
 		unsigned size_x = context->state.game_used_size_x;
@@ -951,7 +959,8 @@ static void video_frame_update(struct advance_video_context* context, struct adv
 	context->state.thread_state_debug_palette = context->state.debugger_flag ? debug_palette : 0;
 	context->state.thread_state_debug_palette_size = context->state.debugger_flag ? debug_palette_size : 0;
 	estimate_context->estimate_overlap = context->config.smp_flag && !context->state.debugger_flag
-		&& !advance_ui_buffer_active(ui_context);
+		&& !advance_ui_buffer_active(ui_context)
+		&& !(advance_gl_is_active() && context->state.thread_state_game_wait);
 
 	advance_video_thread_signal(context, THREAD_FRAME);
 	if (!estimate_context->estimate_overlap) {
@@ -988,6 +997,8 @@ static adv_error vidmode_init(struct advance_video_context* context, adv_mode* m
 	union adv_color_def_union def;
 
 	assert(!context->state.mode_flag);
+
+	advance_gl_mode_prepare(mode);
 
 	if (video_mode_set(mode) != 0) {
 		log_std(("ERROR:emu:video: calling video_mode_set() '%s'\n", error_get()));

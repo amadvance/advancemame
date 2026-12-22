@@ -286,6 +286,11 @@
  *                (height of game in artwork pixels)
  */
 
+/*
+ * Differences from MAME:
+ * The OpenGL rendering is disabled when the artwork is in use.
+ */
+
 #include "osdepend.h"
 #include "driver.h"
 #include "png.h"
@@ -601,6 +606,8 @@ int artwork_create_display(osd_create_params* params, UINT32* rgb_components, co
 	/* adjust the parameters */
 	original_attributes = params->video_attributes;
 	params->video_attributes |= VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN;
+	/* the artwork needs the image in the bitmap */
+	params->video_attributes &= ~VIDEO_SUPPORTS_OPENGL;
 	params->depth = 32;
 
 	/* allocate memory for the bitmaps */

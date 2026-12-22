@@ -6,10 +6,15 @@
 
 /*
  * Differences from MAME:
+ * The OSD can display the game bitmap without a copy, while the next frame is
+ * emulated, if the game writes it only at the end of the frame, or if the
+ * OpenGL rendering is in use (osdgl.h). With OpenGL, the full refresh makes
+ * the bitmap transparent.
  * The snapshots are saved by the OSD.
  */
 
 #include "osdepend.h"
+#include "osdgl.h"
 #include "driver.h"
 #include "artwork.h"
 #include "artwork_lay.h"
@@ -560,7 +565,8 @@ void force_partial_update(int scanline)
 
 	/* if there's a dirty bitmap and we didn't do any partial updates yet, handle it now */
 	if (full_refresh_pending && last_partial_scanline == 0) {
-		fillbitmap(scrbitmap[0], get_black_pen(), NULL);
+		/* with OpenGL the bitmap covers the image, and black isn't transparent */
+		fillbitmap(scrbitmap[0], osd_gl_is_active() ? OSD_GL_TRANSPARENT : get_black_pen(), NULL);
 #ifdef MESS
 		/* Dirty-buffer video drivers must redraw after the screen is cleared. */
 		for (cb = full_refresh_callback_list; cb; cb = cb->next)
@@ -750,11 +756,14 @@ static void recompute_fps(int skipped_it)
  */
 void updatescreen(void)
 {
+	/* with OpenGL the bitmap is only the layer over the image, never written by the partial updates */
+	int bitmap_shared = (Machine->drv->video_attributes & VIDEO_UPDATE_AT_FRAME_END_ONLY) != 0 || osd_gl_is_active();
+
 	/* update sound */
 	sound_frame_update();
 
 	/* The OSD can still be displaying the previous frame from the bitmap. */
-	if (Machine->drv->video_attributes & VIDEO_UPDATE_AT_FRAME_END_ONLY)
+	if (bitmap_shared)
 		osd_game_bitmap_wait();
 
 	/* if we're not skipping this frame, draw the screen */
@@ -776,7 +785,7 @@ void updatescreen(void)
 	/* blit to the screen */
 	/* Only this frame loop waits before writing the bitmap again: the */
 	/* direct updates of the user interface keep the copy in the OSD. */
-	current_display.game_bitmap_shared = (Machine->drv->video_attributes & VIDEO_UPDATE_AT_FRAME_END_ONLY) != 0;
+	current_display.game_bitmap_shared = bitmap_shared;
 	update_video_and_audio();
 	current_display.game_bitmap_shared = 0;
 

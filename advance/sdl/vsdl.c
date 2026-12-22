@@ -87,9 +87,20 @@ typedef struct sdl_internal_struct {
 	unsigned overlay_size_x;
 	unsigned overlay_size_y;
 	unsigned index; /**< Screen index. */
+	adv_bool gl_enable; /**< OpenGL output requested for the next modes. */
+	adv_bool (*gl_accept)(const char* renderer); /**< Check if a renderer can be used. */
+	adv_bool gl_window; /**< The window was created requesting OpenGL. */
+	adv_bool gl_es; /**< The context is OpenGL ES. */
+	adv_bool gl_fresh; /**< No frame drawn yet with the context. */
+	adv_bool gl_frame; /**< Frame started by the thread that keeps the context current. */
+	SDL_GLContext gl_context; /**< Context, 0 without the OpenGL output. */
 } sdl_internal;
 
 static sdl_internal sdl_state;
+
+static struct {
+	adv_video_filter filter; /**< Filter of the stretched image. */
+} sdl_option = { adv_video_filter_auto };
 
 unsigned char* (*sdl_write_line)(unsigned y);
 
@@ -542,8 +553,173 @@ static adv_error sdl_renderer_set(void)
 }
 #endif
 
+/**
+ * Make the context current in the calling thread, or release it.
+ */
+static adv_error sdl_gl_current(adv_bool current)
+{
+#if SDL_MAJOR_VERSION == 3
+	if (!SDL_GL_MakeCurrent(sdl_state.window, current ? sdl_state.gl_context : 0)) {
+#else
+	if (SDL_GL_MakeCurrent(sdl_state.window, current ? sdl_state.gl_context : 0) != 0) {
+#endif
+		log_std(("ERROR:video:sdl: Failed SDL_GL_MakeCurrent(), %s\n", SDL_GetError()));
+		return -1;
+	}
+	return 0;
+}
+
+/**
+ * Set the attributes of the context, before creating the window.
+ */
+static void sdl_gl_attributes(adv_bool es)
+{
+	SDL_GL_ResetAttributes();
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, es ? SDL_GL_CONTEXT_PROFILE_ES : SDL_GL_CONTEXT_PROFILE_CORE);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, es ? 0 : 3);
+	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+	/* the frame is composed with flat layers, depth and stencil are only in the framebuffer of the game */
+	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
+	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 0);
+}
+
+static void sdl_gl_done(void)
+{
+	if (sdl_state.gl_context) {
+#if SDL_MAJOR_VERSION == 3
+		SDL_GL_DestroyContext(sdl_state.gl_context);
+#else
+		SDL_GL_DeleteContext(sdl_state.gl_context);
+#endif
+		sdl_state.gl_context = 0;
+	}
+}
+
+/**
+ * Create the context, desktop first and then ES.
+ * It is released before returning, as the frames can be drawn by another
+ * thread.
+ */
+static adv_error sdl_gl_set(void)
+{
+	const unsigned char* (*get_string)(unsigned name);
+	const unsigned char* renderer;
+	int es;
+
+	for (es = 0; es < 2; ++es) {
+		sdl_gl_attributes(es);
+		sdl_state.gl_context = SDL_GL_CreateContext(sdl_state.window);
+		if (sdl_state.gl_context)
+			break;
+		log_std(("video:sdl: no OpenGL%s context, %s\n", es ? " ES 3.0" : " 3.3", SDL_GetError()));
+	}
+	if (!sdl_state.gl_context)
+		return -1;
+
+	get_string = (void*)SDL_GL_GetProcAddress("glGetString");
+	renderer = get_string ? get_string(0x1F01 /* GL_RENDERER */) : 0;
+	if (!renderer || !sdl_state.gl_accept((const char*)renderer)) {
+		sdl_gl_done();
+		return -1;
+	}
+
+	sdl_state.gl_es = es;
+	sdl_state.gl_fresh = 1;
+	sdl_state.gl_frame = 0;
+	SDL_GL_SetSwapInterval(sdl_state.overlay_vsync);
+	log_std(("video:sdl: OpenGL%s output\n", es ? " ES" : ""));
+
+	return sdl_gl_current(0);
+}
+
+static adv_error sdl_gl_scroll(adv_bool waitvsync)
+{
+	adv_bool frame = sdl_state.gl_frame;
+
+	/* the vsync measure presents without drawing, possibly from another thread */
+	if (!frame && sdl_gl_current(1) != 0)
+		return -1;
+
+	if (waitvsync != sdl_state.overlay_vsync) {
+		SDL_GL_SetSwapInterval(waitvsync);
+		sdl_state.overlay_vsync = waitvsync;
+	}
+
+	SDL_GL_SwapWindow(sdl_state.window);
+
+	/*
+	 * Outside Linux the main thread changes the video mode, and it cannot
+	 * destroy a context that is current in the thread that draws.
+	 */
+#ifdef __linux__
+	if (!frame)
+#endif
+	{
+		sdl_state.gl_frame = 0;
+		return sdl_gl_current(0);
+	}
+
+	return 0;
+}
+
+static void sdl_gl_enable(adv_bool enable, adv_bool (*accept)(const char* renderer))
+{
+	sdl_state.gl_enable = enable;
+	sdl_state.gl_accept = accept;
+}
+
+static adv_bool sdl_gl_is_active(void)
+{
+	return sdl_state.gl_context != 0;
+}
+
+static adv_bool sdl_gl_is_es(void)
+{
+	return sdl_state.gl_es;
+}
+
+static void* sdl_gl_proc_get(const char* name)
+{
+	return (void*)SDL_GL_GetProcAddress(name);
+}
+
+static int sdl_gl_begin(unsigned* framebuffer, unsigned* size_x, unsigned* size_y)
+{
+	int fresh = sdl_state.gl_fresh;
+	int width = 0;
+	int height = 0;
+
+	if (!sdl_state.gl_frame) {
+		if (sdl_gl_current(1) != 0)
+			return -1;
+		sdl_state.gl_frame = 1;
+	}
+	sdl_state.gl_fresh = 0;
+	*framebuffer = 0;
+
+	/* the full screen window is bigger than the mode, and it can get its size some time after the creation */
+#if SDL_MAJOR_VERSION == 3
+	SDL_GetWindowSizeInPixels(sdl_state.window, &width, &height);
+#else
+	SDL_GL_GetDrawableSize(sdl_state.window, &width, &height);
+#endif
+	*size_x = width > 0 ? width : sdl_state.overlay_size_x;
+	*size_y = height > 0 ? height : sdl_state.overlay_size_y;
+	return fresh;
+}
+
+static const adv_video_gl sdl_gl = {
+	.enable = sdl_gl_enable,
+	.is_active = sdl_gl_is_active,
+	.is_es = sdl_gl_is_es,
+	.proc_get = sdl_gl_proc_get,
+	.begin = sdl_gl_begin
+};
+
 static void sdl_overlay_done(void)
 {
+	sdl_gl_done();
 	if (sdl_state.texture) {
 		SDL_DestroyTexture(sdl_state.texture);
 		sdl_state.texture = 0;
@@ -600,9 +776,13 @@ static adv_error sdl_overlay_set(void)
 		goto err;
 	}
 
+	/* for default nearest, to preserve the software scaler output */
 #if SDL_MAJOR_VERSION == 3
-	/* nearest filtering preserves the software scaler output */
-	SDL_SetTextureScaleMode(sdl_state.texture, SDL_SCALEMODE_NEAREST);
+	SDL_SetTextureScaleMode(sdl_state.texture, sdl_option.filter == adv_video_filter_linear ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+#elif SDL_VERSION_ATLEAST(2, 0, 12)
+	SDL_SetTextureScaleMode(sdl_state.texture, sdl_option.filter == adv_video_filter_linear ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
+#endif
+#if SDL_MAJOR_VERSION == 3
 	SDL_PropertiesID properties = SDL_GetTextureProperties(sdl_state.texture);
 	query_format = SDL_GetNumberProperty(properties, SDL_PROP_TEXTURE_FORMAT_NUMBER, 0);
 	query_width = SDL_GetNumberProperty(properties, SDL_PROP_TEXTURE_WIDTH_NUMBER, 0);
@@ -643,6 +823,22 @@ void sdl_write_unlock(unsigned x, unsigned y, unsigned size_x, unsigned size_y, 
 	assert(sdl_state.lock_active);
 
 	sdl_state.lock_active = 0;
+}
+
+static SDL_Window* sdl_window_create(Uint32 flags)
+{
+#if SDL_MAJOR_VERSION == 3
+	if (sdl_state.output == adv_output_overlay)
+		flags |= SDL_WINDOW_FULLSCREEN;
+	return SDL_CreateWindow(os_internal_sdl_title_get(),
+			sdl_state.overlay_size_x, sdl_state.overlay_size_y, flags);
+#else
+	if (sdl_state.output == adv_output_overlay)
+		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+	return SDL_CreateWindow(os_internal_sdl_title_get(),
+			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+			sdl_state.overlay_size_x, sdl_state.overlay_size_y, flags);
+#endif
 }
 
 adv_error sdl_mode_set(const sdl_video_mode* mode)
@@ -711,20 +907,26 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 		SDL_DestroyWindow(sdl_state.window);
 		sdl_state.window = 0;
 	}
+	/* the OpenGL support is a property of the window */
+	if (sdl_state.window != 0 && sdl_state.gl_window != sdl_state.gl_enable) {
+		SDL_DestroyWindow(sdl_state.window);
+		sdl_state.window = 0;
+	}
 	if (sdl_state.window == 0) {
+		Uint32 gl_flags = 0;
+		if (sdl_state.gl_enable) {
+			sdl_gl_attributes(0);
+			gl_flags = SDL_WINDOW_OPENGL;
+		}
+		sdl_state.gl_window = sdl_state.gl_enable;
 		sdl_state.window_size_x = sdl_state.overlay_size_x;
 		sdl_state.window_size_y = sdl_state.overlay_size_y;
-		sdl_state.window = SDL_CreateWindow(
-			os_internal_sdl_title_get(),
-#if SDL_MAJOR_VERSION == 3
-			sdl_state.overlay_size_x, sdl_state.overlay_size_y,
-			sdl_state.output == adv_output_overlay ? SDL_WINDOW_FULLSCREEN : 0
-#else
-			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-			sdl_state.overlay_size_x, sdl_state.overlay_size_y,
-			sdl_state.output == adv_output_overlay ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0
-#endif
-		);
+		sdl_state.window = sdl_window_create(gl_flags);
+		/* without any OpenGL driver the window is not created, continue with the normal output */
+		if (sdl_state.window == 0 && gl_flags != 0) {
+			log_std(("video:sdl: no OpenGL window, %s\n", SDL_GetError()));
+			sdl_state.window = sdl_window_create(0);
+		}
 		window_created = sdl_state.window != 0;
 	}
 	if (sdl_state.window == 0) {
@@ -735,7 +937,8 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 
 	sdl_icon(sdl_state.window);
 
-	if (sdl_overlay_set() != 0) {
+	/* without a context continue with the normal output, the caller checks is_active() */
+	if ((!sdl_state.gl_enable || sdl_gl_set() != 0) && sdl_overlay_set() != 0) {
 		error_set("Unable to set the SDL video mode.");
 		goto err_window;
 	}
@@ -880,6 +1083,9 @@ adv_error sdl_scroll(unsigned offset, adv_bool waitvsync)
 
 	/* normalize to 0 1 */
 	waitvsync = waitvsync != 0;
+
+	if (sdl_state.gl_context)
+		return sdl_gl_scroll(waitvsync);
 
 /* SDL_RenderSetVSync is available only from 2.0.18 */
 #if SDL_VERSION_ATLEAST(2, 0, 18)
@@ -1035,6 +1241,7 @@ void sdl_reg(adv_conf* context)
 
 adv_error sdl_load(adv_conf* context)
 {
+	sdl_option.filter = conf_int_get_default(context, "device_video_filter");
 	return 0;
 }
 
@@ -1102,7 +1309,8 @@ adv_video_driver video_sdl_driver = {
 	sdl_mode_import_void,
 	sdl_mode_compare_void,
 	sdl_crtc_container_insert_default,
-	0 /* no abort, SDL is not async-signal-safe and the window system or the kernel releases the display at exit */
+	0, /* no abort, SDL is not async-signal-safe and the window system or the kernel releases the display at exit */
+	&sdl_gl
 };
 
 /***************************************************************************/

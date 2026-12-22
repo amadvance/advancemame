@@ -874,6 +874,7 @@ struct advance_video_state_context {
 	struct osd_bitmap* thread_state_game; /**< Thread game bitmap to draw, the copy or the shared one. */
 	struct osd_bitmap* thread_state_game_copy; /**< Copy of the game bitmap, owned by the thread state. */
 	struct osd_bitmap thread_state_game_shared; /**< Game bitmap of the emulation, read without a copy. */
+	adv_bool thread_state_game_wait; /**< With OpenGL, the emulation can change the bitmap without waiting for it. */
 	double game_bitmap_wait; /**< Time waited for the game bitmap in the current frame. */
 	adv_bool game_bitmap_wait_flag; /**< If the emulation waits for the game bitmap. */
 	short* thread_state_sample_buffer; /**< Thread game sound to play. */
@@ -1026,6 +1027,17 @@ adv_error advance_thread_vidmode_update(struct advance_video_context* context, a
 void advance_video_thread_signal(struct advance_video_context* context, int ready);
 void advance_video_thread_wait(struct advance_video_context* context);
 
+struct osd_bitmap;
+void advance_gl_support(adv_bool supported);
+void advance_gl_mode_prepare(const adv_mode* mode);
+void advance_gl_mode_check(const adv_mode* mode);
+void advance_gl_done(void);
+adv_bool advance_gl_is_active(void);
+adv_bool advance_gl_mode_is_active(void);
+adv_error advance_gl_frame(struct advance_video_context* context, struct advance_ui_context* ui_context, const struct osd_bitmap* bitmap);
+const struct osd_bitmap* advance_gl_capture(const struct osd_bitmap* bitmap);
+void advance_gl_layer_take(struct osd_bitmap* bitmap);
+void advance_gl_layer_clear(const struct osd_bitmap* bitmap, adv_bool skip_flag);
 adv_error advance_async_init(void);
 void advance_async_done(void);
 void advance_async_configure(adv_bool active, int omp_threads);
@@ -1062,7 +1074,9 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 /*@{*/
 #define RENDER_FAST 0 /**< Simplify the rendering for the speed. */
 #define RENDER_ACCURATE 1 /**< Render as the original hardware. */
-#define RENDER_AUTO 2 /**< Render as the original hardware if there is enough time, otherwise simplify it. */
+#define RENDER_AUTO 2 /**< RENDER_OPENGL if possible, otherwise RENDER_SOFTWARE. Resolved after setting the first video mode. */
+#define RENDER_OPENGL 3 /**< Render with the GPU of the PC. */
+#define RENDER_SOFTWARE 4 /**< Render as the original hardware if there is enough time, otherwise simplify it. */
 /*@}*/
 
 /** Hardware slowdown simulation (enumeration). */

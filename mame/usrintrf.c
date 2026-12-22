@@ -9,8 +9,15 @@
  *
  * Functions used to handle MAME's user interface.
  */
+/*
+ * Differences from MAME:
+ * The text and the menus are drawn by the OSD. With the OpenGL rendering
+ * (osdgl.h) the graphics viewer declares the rows it writes, and redraws
+ * them at every frame, because the OSD clears the bitmap after each one.
+ */
 
 #include "osdepend.h"
+#include "osdgl.h"
 #include "driver.h"
 #include "info.h"
 #include "vidhrdw/vector.h"
@@ -1776,6 +1783,7 @@ static int sprintf_game_info(char* buf)
 static void erase_screen(mame_bitmap* bitmap)
 {
 	fillbitmap(bitmap, get_black_pen(), NULL);
+	osd_gl_layer_write(0, bitmap->height - 1);
 	schedule_full_refresh();
 }
 
@@ -1809,6 +1817,9 @@ static void showcharset(mame_bitmap* bitmap)
 		/* mark the whole thing dirty */
 		artwork_mark_ui_dirty(fullrect.min_x, fullrect.min_y, fullrect.max_x, fullrect.max_y);
 		ui_dirty = 5;
+
+		if (osd_gl_is_active())
+			changed = 1;
 
 		switch (mode) {
 		case 0 : /* palette or clut */

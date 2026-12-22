@@ -285,6 +285,7 @@ void mame_ui_gamma_factor_set(double gamma);
 void mame_ui_render_accurate_set(adv_bool accurate_flag);
 adv_bool mame_ui_render_supported(void);
 adv_bool mame_ui_render_accurate_get(void);
+adv_bool mame_ui_render_opengl_supported(void);
 void mame_ui_slowdown_set(adv_bool slowdown_flag);
 adv_bool mame_ui_slowdown_get(void);
 adv_bool mame_ui_slowdown_supported(void);
@@ -341,6 +342,8 @@ struct osd_bitmap {
 	unsigned size_x;
 	unsigned size_y;
 	unsigned bytes_per_scanline;
+	unsigned layer_first; /* with OpenGL, first row written by the emulation */
+	unsigned layer_last; /* one after the last row written, equal at the first if none */
 };
 
 struct osd_video_option {

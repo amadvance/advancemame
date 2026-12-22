@@ -3,10 +3,16 @@
 /*
  * Generic graphic functions.
  */
+/*
+ * Differences from MAME:
+ * draw_crosshair() declares the rows it writes for the OpenGL rendering
+ * (osdgl.h).
+ */
 
 #ifndef DECLARE
 
 #include "driver.h"
+#include "osdgl.h"
 #include "profiler.h"
 
 #ifdef LSB_FIRST
@@ -2979,6 +2985,9 @@ void draw_crosshair(mame_bitmap* bitmap, int x, int y, const rectangle* clip, in
 
 	if (!crosshair_enable)
 		return;
+
+	/* all the shapes are inside 8 pixels from the center */
+	osd_gl_layer_write(MAX(y - 8, clip->min_y), MIN(y + 8, clip->max_y));
 
 	white = get_white_pen();
 	black = get_black_pen();

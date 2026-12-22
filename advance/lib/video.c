@@ -62,6 +62,7 @@ struct video_option_struct {
 	adv_bool mode_yuy2; /**< Allow yuy2 modes. */
 	adv_output output; /**< Output mode. */
 	adv_cursor cursor; /**< Cursor mode. */
+	adv_video_filter filter; /**< Filter of the stretched image. */
 	unsigned overlay_size; /**< Overlay size. 0 for auto selection. */
 	char name[DEVICE_NAME_MAX]; /**< Name of the device. */
 };
@@ -297,6 +298,7 @@ void video_default(void)
 	video_option.fast_change = 0;
 	video_option.output = adv_output_auto;
 	video_option.cursor = adv_cursor_auto;
+	video_option.filter = adv_video_filter_auto;
 	video_option.overlay_size = 0;
 	sncpy(video_option.name, DEVICE_NAME_MAX, "auto");
 }
@@ -312,6 +314,12 @@ static adv_conf_enum_int OPTION_CURSOR[] = {
 	{ "auto", adv_cursor_auto },
 	{ "off", adv_cursor_off },
 	{ "on", adv_cursor_on },
+};
+
+static adv_conf_enum_int OPTION_FILTER[] = {
+	{ "auto", adv_video_filter_auto },
+	{ "nearest", adv_video_filter_nearest },
+	{ "linear", adv_video_filter_linear },
 };
 
 /**
@@ -333,6 +341,7 @@ void video_reg(adv_conf* context, adv_bool auto_detect)
 	conf_bool_register_default(context, "device_color_yuy2", 1);
 	conf_int_register_enum_default(context, "device_video_output", conf_enum(OPTION_OUTPUT), adv_output_auto);
 	conf_int_register_enum_default(context, "device_video_cursor", conf_enum(OPTION_CURSOR), adv_cursor_auto);
+	conf_int_register_enum_default(context, "device_video_filter", conf_enum(OPTION_FILTER), adv_video_filter_auto);
 	conf_string_register_default(context, "device_video_overlaysize", "auto");
 	conf_int_register_default(context, "device_hdmi_pclock_low", 0);
 	conf_int_register_default(context, "device_dpi_pclock_low", 0);
@@ -386,6 +395,14 @@ const adv_video_driver* video_driver_vector_pos(unsigned i)
 		}
 	}
 	return 0;
+}
+
+/**
+ * Filter requested to stretch the image to the screen.
+ */
+adv_video_filter video_filter(void)
+{
+	return video_option.filter;
 }
 
 /**
@@ -552,6 +569,7 @@ adv_error video_load(adv_conf* context, const char* driver_ignore)
 	video_option.mode_yuy2 = conf_bool_get_default(context, "device_color_yuy2");
 	video_option.output = conf_int_get_default(context, "device_video_output");
 	video_option.cursor = conf_int_get_default(context, "device_video_cursor");
+	video_option.filter = conf_int_get_default(context, "device_video_filter");
 	s = conf_string_get_default(context, "device_video_overlaysize");
 	if (strcmp(s, "auto") == 0) {
 		video_option.overlay_size = 0;

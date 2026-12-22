@@ -166,6 +166,45 @@ typedef enum adv_cursor_enum {
 } adv_cursor;
 
 /**
+ * Filter used when the image is stretched to the screen.
+ */
+typedef enum adv_video_filter_enum {
+	adv_video_filter_auto = -1, /**< Automatic choice, now always nearest. */
+	adv_video_filter_nearest = 0, /**< Repeat the pixels. */
+	adv_video_filter_linear = 1, /**< Interpolate the pixels. */
+} adv_video_filter;
+
+/**
+ * OpenGL output of a video driver.
+ * The video mode is set and used as usual, but scroll() presents the image
+ * drawn with OpenGL and not the one written with write_line().
+ */
+typedef struct adv_video_gl_struct {
+	/**
+	 * Request the OpenGL output for the next video modes.
+	 * If it is not available the modes are set anyway with the normal
+	 * output, check it with is_active().
+	 * \param accept Check if the renderer, with the name reported by OpenGL, can be used.
+	 */
+	void (*enable)(adv_bool enable, adv_bool (*accept)(const char* renderer));
+
+	adv_bool (*is_active)(void); /**< If the current video mode has the OpenGL output. */
+	adv_bool (*is_es)(void); /**< If the context is OpenGL ES 3.0, otherwise it is OpenGL 3.3 core. */
+	void* (*proc_get)(const char* name); /**< Get the address of an OpenGL function. */
+
+	/**
+	 * Start drawing a frame, presented by the next scroll().
+	 * The context is made current in the calling thread, and all the frames
+	 * must be drawn by the same thread.
+	 * \param framebuffer Framebuffer object to draw.
+	 * \param size_x, size_y Size of the framebuffer. It can be different than the
+	 * one of the video mode, and in such case the image must be stretched to fill it.
+	 * \return 1 at the first frame of a new context, without any object, 0 at the others, -1 on error.
+	 */
+	int (*begin)(unsigned* framebuffer, unsigned* size_x, unsigned* size_y);
+} adv_video_gl;
+
+/**
  * Video driver.
  * This struct abstract all the driver funtionalities.
  */
@@ -256,6 +295,8 @@ typedef struct adv_video_driver_struct {
 	 * 0 if there is nothing to restore.
 	 */
 	void (*abort)(void);
+
+	const adv_video_gl* gl; /**< OpenGL output, 0 if not supported. */
 } adv_video_driver;
 
 #endif

@@ -88,6 +88,12 @@ ADVANCECFLAGS += \
 ADVANCEOBJS += \
 	$(OBJ)/advance/linux/vdrm.o
 ADVANCELIBS += $(DRMLIBS)
+ifeq ($(CONF_LIB_DRMGL),yes)
+ADVANCECFLAGS += \
+	$(DRMGLCFLAGS) \
+	-DUSE_VIDEO_DRM_GL
+ADVANCELIBS += $(DRMGLLIBS)
+endif
 endif
 ifeq ($(CONF_LIB_VC),yes)
 ADVANCECFLAGS += \
@@ -403,6 +409,7 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/osd/ui.o \
 	$(OBJ)/advance/osd/video.o \
 	$(OBJ)/advance/osd/frame.o \
+	$(OBJ)/advance/osd/gl.o \
 	$(OBJ)/advance/osd/sync.o \
 	$(OBJ)/advance/osd/async.o \
 	$(OBJ)/advance/osd/mode.o \
