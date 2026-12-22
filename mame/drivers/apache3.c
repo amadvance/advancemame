@@ -32,6 +32,8 @@
  *
  * The HD6445 CRTC is not emulated; the screen uses the 320x240 visible area at the refresh
  * rate of the CRTC programming of the game (6.25 MHz, 400x280 total).
+ *
+ * The throttle is reversed, to accelerate when the stick is moved up.
  */
 
 #include "driver.h"
@@ -698,7 +700,7 @@ INPUT_PORTS_START(apache3)
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
 	PORT_START /* THROTTLE */
-	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Z) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(79)
+	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Z) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(79) PORT_REVERSE
 
 	PORT_START /* VR1 */
 	PORT_ADJUSTER(100, "VR1")

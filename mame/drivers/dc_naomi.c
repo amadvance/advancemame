@@ -1171,6 +1171,10 @@
  * JIT ignores the instruction cache invalidations of Shikigami no Shiro II,
  * which invalidates at each thread switch without new code. The games
  * that boot and play in the AdvanceMAME tests are marked as working.
+ * The rudder pedal of Airline Pilots and Sega Strike Fighter rests at the
+ * center and is reversed, because in MAME it rests fully pressed and the
+ * plane always turns right. It's a paddle, and the thrust lever of Sega
+ * Strike Fighter a vertical paddle, to be played with the second stick.
  */
 
 #include "driver.h"
@@ -1957,8 +1961,14 @@ static INPUT_PORTS_START(alpilota)
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_NAME("Control Wheel (Aileron)")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
+	/*
+	 * The rudder rests at the center. With the 0x00 default of MAME it is always
+	 * fully pressed, and the plane turns right leaving the runway.
+	 * It's reversed because the minimum value turns right.
+	 * It's a paddle to use the second stick, as the first one is the control wheel.
+	 */
 	PORT_START_TAG("A3")
-	PORT_BIT(0xff00, 0x00, IPT_AD_STICK_Z) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40) PORT_NAME("Rudder Pedal")
+	PORT_BIT(0xff00, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40) PORT_REVERSE PORT_NAME("Rudder Pedal")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("A4")
@@ -2682,9 +2692,10 @@ static INPUT_PORTS_START(sstrkfgt)
 	 * Tested lever with a PORT_MINMAX of 0x4000, 0xd000: it can cause a COM. ERROR too ...
 	 * Regardless this has a neutral compared to alpilot correlated thrusts,
 	 * and tutorial shows it as a regular 2-way ad stick that autocenters.
+	 * It's a paddle to use the second stick, as the first one is the control wheel.
 	 */
 	PORT_START_TAG("A2")
-	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(20) PORT_NAME("Thrust Lever")
+	PORT_BIT(0xff00, 0x80, IPT_PADDLE_V) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(20) PORT_NAME("Thrust Lever")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_MODIFY("A4")
