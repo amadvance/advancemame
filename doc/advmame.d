@@ -2311,8 +2311,8 @@ Configuration
 	Selects how the emulated graphics hardware renders the images.
 	It doesn't change the gameplay, and it's not related to the
 	scaling and the effects of the video output.
-	It affects the 3D games with 3dfx Voodoo, 3DO M2 and Gaelco 3D
-	graphics: with the fast rendering the textures are point
+	It affects the 3D games with PowerVR2, 3dfx Voodoo, 3DO M2 and
+	Gaelco 3D graphics: with the fast rendering the textures are point
 	sampled, ignoring the bilinear filter requested by the game, so
 	the close textures look blocky.
 

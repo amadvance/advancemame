@@ -20,6 +20,12 @@
  * retaining the per-line scheduler when every line needs an interrupt.
  * The texture RAM and the framebuffer RAM are separate as in MAME, and a
  * render with the bit 24 of FB_W_SOF1 writes the texture RAM, as in Flycast.
+ * The bilinear filter requested by the game is applied only with
+ * options.render_accurate, as it reads four texels per pixel. It also tests the
+ * alpha of the punch through list.
+ * The mirror and clamp modes of the textures are applied, but without the
+ * filter only to the triangles with coordinates outside the texture, to keep
+ * them out of the pixel loop of the others.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
  */
@@ -32,6 +38,7 @@
 #include "powervr2.h"
 #include "powervr2gl.h"
 #include "osdgl.h"
+#include "voodsimd.h"
 #ifdef CONFIG_SSE2
 #include <emmintrin.h>
 #endif
@@ -57,8 +64,6 @@
 #define PVR_VQ_TEXTURE_SETS (1 << PVR_VQ_TEXTURE_SET_BITS)
 #define PVR_VQ_TEXTURE_WAYS 4
 #define PVR_VQ_TEXTURE_PIXELS (256 * 256)
-/* bilinear texture filtering, slow as it reads four texels per pixel */
-#define PVR_BILINEAR 0
 
 static UINT32 pvr_vram_mask;
 static mame_bitmap* fake_accumulationbuffer_bitmap;
@@ -98,6 +103,13 @@ enum {
 	PVR_SAMPLE_LINEAR_VQ
 };
 
+/* how the texture is read, a constant in the specialized rows */
+enum {
+	PVR_FILTER_POINT, /* nearest texel, repeating the texture */
+	PVR_FILTER_POINT_WRAP, /* nearest texel, with the clamp and flip modes */
+	PVR_FILTER_BILINEAR /* four texels, with the clamp and flip modes */
+};
+
 static int pvr_parameterconfig[128];
 UINT32 dilated0[15][1024];
 UINT32 dilated1[15][1024];
@@ -127,6 +139,8 @@ static struct {
 	UINT16 tile[4096];
 	mame_bitmap* scanout;
 	UINT64* ram; /* framebuffer RAM, or texture RAM for a render to texture */
+	int bilinear; /* filter the textures as requested by the game, otherwise point sample them */
+	UINT32 alpha_ref; /* minimum alpha of the punch through list */
 	int pending;
 } render_job;
 static int listtype_used;
@@ -212,20 +226,7 @@ static double pvr_cpu_time(unsigned cycles)
 	return TIME_IN_CYCLES(cycles, 0);
 }
 
-static UINT32 pvr_rgba_bilinear_filter(UINT32 c00, UINT32 c01, UINT32 c10, UINT32 c11, unsigned u, unsigned v)
-{
-	UINT32 color = 0;
-	unsigned shift;
-	for (shift = 0; shift < 32; shift += 8) {
-		unsigned first = (((c00 >> shift) & 255) * (256 - u) + ((c01 >> shift) & 255) * u) >> 8;
-		unsigned second = (((c10 >> shift) & 255) * (256 - u) + ((c11 >> shift) & 255) * u) >> 8;
-		color |= ((first * (256 - v) + second * v) >> 8) << shift;
-	}
-	return color;
-}
-
 static inline INT32 clamp(INT32 in, INT32 min, INT32 max);
-static inline UINT32 bilinear_sample(texinfo* t, UINT32 (*sample)(texinfo*, float, float), float u, float v);
 static inline UINT32 bla(UINT32 c, UINT32 a);
 static inline UINT32 blia(UINT32 c, UINT32 a);
 static inline UINT32 blc(UINT32 c1, UINT32 c2);
@@ -321,7 +322,7 @@ static UINT32 tex_r_default(texinfo* t, float x, float y);
 static void tex_get_info(texinfo* t);
 
 static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y,
-	const struct pvr_shade* shade,
+	const struct pvr_shade* shade, int filter,
 	float y0, float y1,
 	float xl, float xr,
 	float ul, float ur,
@@ -540,27 +541,6 @@ static inline int texel_coord(int x, int size, int clamp_mode, int flip_mode)
 	if (flip_mode && (x & size))
 		x = ~x;
 	return x & (size - 1);
-}
-
-/**
- * Perform a standard bilinear filter across four texels
- */
-static inline UINT32 bilinear_sample(texinfo* t, UINT32 (*sample)(texinfo*, float, float), float u, float v)
-{
-	/* texel centers are at half coordinates */
-	float fu = floorf(u - 0.5f);
-	float fv = floorf(v - 0.5f);
-	int x = (int)fu;
-	int y = (int)fv;
-	int x0 = texel_coord(x, t->sizex, t->clamp_u, t->flip_u);
-	int x1 = texel_coord(x + 1, t->sizex, t->clamp_u, t->flip_u);
-	int y0 = texel_coord(y, t->sizey, t->clamp_v, t->flip_v);
-	int y1 = texel_coord(y + 1, t->sizey, t->clamp_v, t->flip_v);
-
-	/* the weights are the fractional position between the texel centers, in 1/256 */
-	return pvr_rgba_bilinear_filter(sample(t, x0, y0), sample(t, x1, y0),
-			sample(t, x0, y1), sample(t, x1, y1),
-			(unsigned)((u - 0.5f - fu) * 256.0f), (unsigned)((v - 0.5f - fv) * 256.0f));
 }
 
 /**
@@ -873,11 +853,11 @@ static inline void pvr_fetch_init(struct pvr_fetch* f, const texinfo* t, int pal
 	memcpy(f->mod, t->mod, sizeof(f->mod));
 }
 
-static inline UINT32 fetch_vq_cached(const struct pvr_fetch* f, float x, float y)
+static inline UINT32 fetch_vq_cached(const struct pvr_fetch* f, int x, int y)
 {
 	const UINT8* texture = (const UINT8*)dc_texture_ram;
-	int xt = ((int)x) & f->xmask;
-	int yt = ((int)y) & f->ymask;
+	int xt = x & f->xmask;
+	int yt = y & f->ymask;
 	UINT32 index_address = f->address + dilated1[f->cd][xt >> 1] + dilated0[f->cd][yt >> 1];
 	unsigned index = texture[BYTE8_XOR_LE(index_address & PVR_VRAM_MASK)];
 
@@ -885,17 +865,17 @@ static inline UINT32 fetch_vq_cached(const struct pvr_fetch* f, float x, float y
 	return f->colors[index * 4 + (xt & 1) * 2 + (yt & 1)];
 }
 
-static inline UINT32 fetch_vq_linear(const struct pvr_fetch* f, float x, float y)
+static inline UINT32 fetch_vq_linear(const struct pvr_fetch* f, int x, int y)
 {
-	unsigned col = (int)x & f->xmask;
-	unsigned row = (int)y & f->ymask;
+	unsigned col = x & f->xmask;
+	unsigned row = y & f->ymask;
 	return f->colors[row * f->sizex + col];
 }
 
-static inline UINT32 fetch_p4_tw(const struct pvr_fetch* f, float x, float y)
+static inline UINT32 fetch_p4_tw(const struct pvr_fetch* f, int x, int y)
 {
-	int xt = ((int)x) & f->xmask;
-	int yt = ((int)y) & f->ymask;
+	int xt = x & f->xmask;
+	int yt = y & f->ymask;
 	int off = dilated1[f->cd][xt] + dilated0[f->cd][yt];
 	int addrp = f->address + (off >> 1);
 	int c = ((((UINT8*)(dc_texture_ram)))[BYTE8_XOR_LE((addrp) & PVR_VRAM_MASK)] >> ((off & 1) << 2)) & 0xf;
@@ -906,7 +886,7 @@ static UINT32 tex_r_vq_cached(texinfo* t, float x, float y)
 {
 	struct pvr_fetch f;
 	pvr_fetch_init(&f, t, 0);
-	return fetch_vq_cached(&f, x, y);
+	return fetch_vq_cached(&f, (int)x, (int)y);
 }
 
 static void pvr_decode_codebook(UINT32* colors, UINT32 base, int format)
@@ -984,7 +964,7 @@ static UINT32 tex_r_vq_linear(texinfo* t, float x, float y)
 {
 	struct pvr_fetch f;
 	pvr_fetch_init(&f, t, 0);
-	return fetch_vq_linear(&f, x, y);
+	return fetch_vq_linear(&f, (int)x, (int)y);
 }
 
 static void pvr_decode_vq_texture(const texinfo* t, UINT32* pixels)
@@ -1119,7 +1099,7 @@ static UINT32 tex_r_p4_tw(texinfo* t, float x, float y)
 {
 	struct pvr_fetch f;
 	pvr_fetch_init(&f, t, 1);
-	return fetch_p4_tw(&f, x, y);
+	return fetch_p4_tw(&f, (int)x, (int)y);
 }
 
 static UINT32 tex_r_p4_vq(texinfo* t, float x, float y)
@@ -1543,6 +1523,8 @@ static WRITE32_HANDLER(startrender_w)
 				render_job.ram = dc_framebuffer_ram;
 				render_job.scanout = scanouts[0].bitmap ? pvr_prepare_scanout() : NULL;
 			}
+			render_job.bilinear = options.render_accurate;
+			render_job.alpha_ref = MAX(pt_alpha_ref & 0xff, 1);
 			render_job.pending = 1;
 			render_job.id = osd_async_run(pvr_render_async, NULL);
 			timer_adjust(endofrender_timer_isp, pvr_cpu_time(tile * 25 + 2000000), 0, TIME_NEVER);
@@ -3000,12 +2982,101 @@ static inline __attribute__((always_inline)) UINT32 pvr_sample(texinfo* ti, cons
 	UINT32 (*sample)(texinfo*, float, float), float u, float v)
 {
 	if (PVR_INLINE_SAMPLER(sample, tex_r_vq_linear))
-		return fetch_vq_linear(f, u, v);
+		return fetch_vq_linear(f, (int)u, (int)v);
 	if (PVR_INLINE_SAMPLER(sample, tex_r_vq_cached))
-		return fetch_vq_cached(f, u, v);
+		return fetch_vq_cached(f, (int)u, (int)v);
 	if (PVR_INLINE_SAMPLER(sample, tex_r_p4_tw))
-		return fetch_p4_tw(f, u, v);
+		return fetch_p4_tw(f, (int)u, (int)v);
 	return sample(ti, u, v);
+}
+
+static inline UINT16 fetch_tw16(const struct pvr_fetch* f, UINT32 offset)
+{
+	return *(const UINT16*)((const UINT8*)dc_texture_ram + WORD2_XOR_LE((f->address + offset * 2) & PVR_VRAM_MASK));
+}
+
+/**
+ * Filter the four texels nearest to a point.
+ */
+static inline __attribute__((always_inline)) UINT32 pvr_sample_bilinear(texinfo* ti, const struct pvr_fetch* f,
+	UINT32 (*sample)(texinfo*, float, float), float u, float v)
+{
+	/* the texel centers are at half coordinates, in 1/256 of texel */
+	int fu = (int)(u * 256.0f) - 128;
+	int fv = (int)(v * 256.0f) - 128;
+	int x0 = fu >> 8;
+	int y0 = fv >> 8;
+	int x1 = x0 + 1;
+	int y1 = y0 + 1;
+	UINT32 c00, c01, c10, c11;
+
+	/* the samplers only repeat */
+	if (ti->clamp_u | ti->flip_u) {
+		x0 = texel_coord(x0, ti->sizex, ti->clamp_u, ti->flip_u);
+		x1 = texel_coord(x1, ti->sizex, ti->clamp_u, ti->flip_u);
+	}
+	if (ti->clamp_v | ti->flip_v) {
+		y0 = texel_coord(y0, ti->sizey, ti->clamp_v, ti->flip_v);
+		y1 = texel_coord(y1, ti->sizey, ti->clamp_v, ti->flip_v);
+	}
+
+#define PVR_FETCH4(fetch, arg) c00 = fetch(arg, x0, y0), c01 = fetch(arg, x1, y0), c10 = fetch(arg, x0, y1), c11 = fetch(arg, x1, y1)
+	if (PVR_INLINE_SAMPLER(sample, tex_r_vq_linear))
+		PVR_FETCH4(fetch_vq_linear, f);
+	else if (PVR_INLINE_SAMPLER(sample, tex_r_vq_cached))
+		PVR_FETCH4(fetch_vq_cached, f);
+	else if (PVR_INLINE_SAMPLER(sample, tex_r_p4_tw))
+		PVR_FETCH4(fetch_p4_tw, f);
+	else if (PVR_INLINE_SAMPLER(sample, tex_r_565_tw) || PVR_INLINE_SAMPLER(sample, tex_r_4444_tw) || PVR_INLINE_SAMPLER(sample, tex_r_1555_tw)) {
+		/* the four texels share the twiddled columns and rows */
+		UINT32 col0 = dilated1[f->cd][x0 & f->xmask];
+		UINT32 col1 = dilated1[f->cd][x1 & f->xmask];
+		UINT32 row0 = dilated0[f->cd][y0 & f->ymask];
+		UINT32 row1 = dilated0[f->cd][y1 & f->ymask];
+
+		c00 = fetch_tw16(f, col0 + row0);
+		c01 = fetch_tw16(f, col1 + row0);
+		c10 = fetch_tw16(f, col0 + row1);
+		c11 = fetch_tw16(f, col1 + row1);
+		if (PVR_INLINE_SAMPLER(sample, tex_r_565_tw))
+			c00 = cv_565(c00), c01 = cv_565(c01), c10 = cv_565(c10), c11 = cv_565(c11);
+		else if (PVR_INLINE_SAMPLER(sample, tex_r_1555_tw))
+			c00 = cv_1555(c00), c01 = cv_1555(c01), c10 = cv_1555(c10), c11 = cv_1555(c11);
+		else
+			c00 = cv_4444(c00), c01 = cv_4444(c01), c10 = cv_4444(c10), c11 = cv_4444(c11);
+	} else
+		PVR_FETCH4(sample, ti);
+#undef PVR_FETCH4
+
+	/* the pixels without alpha are not drawn, common in the big sprites and layers */
+	if (((c00 | c01 | c10 | c11) & 0xff000000) == 0)
+		return 0;
+
+	return voodoo_bilinear(c00, c01, c10, c11, fu & 0xff, fv & 0xff);
+}
+
+/**
+ * Read the nearest texel with the clamp and flip modes.
+ */
+static inline __attribute__((always_inline)) UINT32 pvr_sample_wrap(texinfo* ti, const struct pvr_fetch* f,
+	UINT32 (*sample)(texinfo*, float, float), float u, float v)
+{
+	/* the shift rounds down also the negative coordinates */
+	int x = texel_coord((int)(u * 256.0f) >> 8, ti->sizex, ti->clamp_u, ti->flip_u);
+	int y = texel_coord((int)(v * 256.0f) >> 8, ti->sizey, ti->clamp_v, ti->flip_v);
+
+	return pvr_sample(ti, f, sample, x, y);
+}
+
+/**
+ * Test the alpha of the punch through list. Without the filter the alpha of
+ * these textures is only zero or one, but the filter blends it on the borders.
+ */
+static inline UINT32 pvr_punch_through(const texinfo* ti, UINT32 c)
+{
+	if (ti->list != 4)
+		return c;
+	return (c >> 24) >= render_job.alpha_ref ? c | 0xff000000 : 0;
 }
 
 /**
@@ -3015,7 +3086,7 @@ static inline __attribute__((always_inline)) UINT32 pvr_sample(texinfo* ti, cons
  */
 static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* ti,
 	UINT32* tdata, float* wbufline, int count, float ul, float vl, float wl, float dudx, float dvdx, float dwdx,
-	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int affine)
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int filter, int affine)
 {
 	float inv_w = affine ? 1.0f / wl : 0.0f;
 	struct pvr_fetch f;
@@ -3028,26 +3099,17 @@ static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* t
 			float u = affine ? ul * inv_w : ul / wl;
 			float v = affine ? vl * inv_w : vl / wl;
 
-			/*
-			 * if(ti->flip_u)
-			 * {
-			 *     u = ti->sizex - u;
-			 * }
-			 *
-			 * if(ti->flip_v)
-			 * {
-			 *     v = ti->sizey - v;
-			 * }
-			 */
-
-			/* bilinear filtering, it's slooooow */
-			if (bilinear)
-				c = bilinear_sample(ti, sample, u, v);
+			if (filter == PVR_FILTER_BILINEAR)
+				c = pvr_sample_bilinear(ti, &f, sample, u, v);
+			else if (filter == PVR_FILTER_POINT_WRAP)
+				c = pvr_sample_wrap(ti, &f, sample, u, v);
 			else
 				c = pvr_sample(ti, &f, sample, u, v);
 
 			if (f.modulate)
 				c = pvr_modulate(c, f.mod);
+			if (filter == PVR_FILTER_BILINEAR)
+				c = pvr_punch_through(ti, c);
 
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
@@ -3067,7 +3129,7 @@ static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* t
 /* always inline in render_span(), which passes the specialized samplers and blends as constants */
 static inline __attribute__((always_inline)) void render_hline(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
-	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear, int sampler)
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int filter, int sampler)
 {
 	int xxl, xxr;
 	float dx, ddx, dudx, dvdx, dwdx;
@@ -3113,9 +3175,9 @@ static inline __attribute__((always_inline)) void render_hline(mame_bitmap* bitm
 		return;
 
 	if (dwdx == 0.0f)
-		render_hline_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear, 1);
+		render_hline_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, filter, 1);
 	else
-		render_hline_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear, 0);
+		render_hline_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, filter, 0);
 }
 
 /* shading modes of the interpolated rows, the shading instructions and the untextured strips */
@@ -3277,7 +3339,7 @@ static inline UINT32 shade_pixel(UINT32 c, pvr_shade_acc base_acc, pvr_shade_acc
  */
 static inline __attribute__((always_inline)) void render_hline_shade_pixels(texinfo* ti,
 	UINT32* tdata, float* wbufline, int count, float ul, float vl, float wl, float dudx, float dvdx, float dwdx,
-	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear,
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int filter,
 	pvr_shade_acc base, pvr_shade_acc base_step, pvr_shade_acc offset, pvr_shade_acc offset_step,
 	int mode, int use_offset, int affine)
 {
@@ -3294,12 +3356,16 @@ static inline __attribute__((always_inline)) void render_hline_shade_pixels(texi
 				float u = affine ? ul * inv_w : ul / wl;
 				float v = affine ? vl * inv_w : vl / wl;
 
-				if (bilinear)
-					c = bilinear_sample(ti, sample, u, v);
+				if (filter == PVR_FILTER_BILINEAR)
+					c = pvr_sample_bilinear(ti, &f, sample, u, v);
+				else if (filter == PVR_FILTER_POINT_WRAP)
+					c = pvr_sample_wrap(ti, &f, sample, u, v);
 				else
 					c = pvr_sample(ti, &f, sample, u, v);
 			}
 			c = shade_pixel(c, base, offset, mode, use_offset);
+			if (filter == PVR_FILTER_BILINEAR)
+				c = pvr_punch_through(ti, c);
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
 				*wbufline = wl;
@@ -3324,7 +3390,7 @@ static inline __attribute__((always_inline)) void render_hline_shade_pixels(texi
  */
 static inline __attribute__((always_inline)) void render_hline_shade(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
-	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int bilinear,
+	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int filter,
 	const struct pvr_shade* shade, int mode, int use_offset)
 {
 	int xxl, xxr, i, last;
@@ -3393,10 +3459,10 @@ static inline __attribute__((always_inline)) void render_hline_shade(mame_bitmap
 
 	/* the untextured rows have no texture coordinates to divide */
 	if (mode != PVR_SHADE_UNTEXTURED && dwdx == 0.0f)
-		render_hline_shade_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear,
+		render_hline_shade_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, filter,
 			base, base_step, offset, offset_step, mode, use_offset, 1);
 	else
-		render_hline_shade_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, bilinear,
+		render_hline_shade_pixels(ti, tdata, wbufline, xxr - xxl, ul, vl, wl, dudx, dvdx, dwdx, sample, blend, filter,
 			base, base_step, offset, offset_step, mode, use_offset, 0);
 }
 
@@ -3405,81 +3471,168 @@ static inline __attribute__((always_inline)) void render_hline_shade(mame_bitmap
  */
 static inline __attribute__((always_inline)) void render_hline_shade_mode(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
-	int bilinear, const struct pvr_shade* shade, int mode, int use_offset)
+	int filter, const struct pvr_shade* shade, int mode, int use_offset)
 {
-	if (!bilinear && ti->blend == bl10) {
+	if (ti->blend == bl10) {
 		if (ti->r == tex_r_vq_linear) {
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_linear, bl10, 0, shade, mode, use_offset);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_linear, bl10, filter, shade, mode, use_offset);
 			return;
 		}
 		if (ti->r == tex_r_vq_cached) {
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_cached, bl10, 0, shade, mode, use_offset);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_cached, bl10, filter, shade, mode, use_offset);
 			return;
 		}
 		if (ti->r == tex_r_p4_tw) {
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_p4_tw, bl10, 0, shade, mode, use_offset);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_p4_tw, bl10, filter, shade, mode, use_offset);
 			return;
 		}
-	} else if (!bilinear && ti->blend == bl45) {
+		if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_565_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_565_tw, bl10, filter, shade, mode, use_offset);
+			return;
+		}
+		if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_4444_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_4444_tw, bl10, filter, shade, mode, use_offset);
+			return;
+		}
+		if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_1555_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_1555_tw, bl10, filter, shade, mode, use_offset);
+			return;
+		}
+	} else if (ti->blend == bl45) {
 		if (ti->r == tex_r_vq_linear) {
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_linear, bl45, 0, shade, mode, use_offset);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_linear, bl45, filter, shade, mode, use_offset);
 			return;
 		}
 		if (ti->r == tex_r_vq_cached) {
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_cached, bl45, 0, shade, mode, use_offset);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_vq_cached, bl45, filter, shade, mode, use_offset);
 			return;
 		}
 		if (ti->r == tex_r_p4_tw) {
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_p4_tw, bl45, 0, shade, mode, use_offset);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_p4_tw, bl45, filter, shade, mode, use_offset);
+			return;
+		}
+		if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_565_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_565_tw, bl45, filter, shade, mode, use_offset);
+			return;
+		}
+		if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_4444_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_4444_tw, bl45, filter, shade, mode, use_offset);
+			return;
+		}
+		if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_1555_tw) {
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, tex_r_1555_tw, bl45, filter, shade, mode, use_offset);
 			return;
 		}
 	}
-	render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, mode, use_offset);
+	render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, filter, shade, mode, use_offset);
 }
 
 /**
  * Draw a row interpolating the vertex colors, choosing the specialized copy
  * once per row. The modulations without offset are the common cases.
- * It is not inline, to keep its many copies out of render_span().
  */
-static __attribute__((noinline)) void render_hline_shaded(mame_bitmap* bitmap, texinfo* ti, int y,
+static inline __attribute__((always_inline)) void render_hline_shaded(mame_bitmap* bitmap, texinfo* ti, int y,
 	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr,
-	int bilinear, const struct pvr_shade* shade)
+	int filter, const struct pvr_shade* shade)
 {
 	if (!ti->textured) {
 		if (ti->blend == bl10)
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, bl10, 0, shade, PVR_SHADE_UNTEXTURED, 0);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, bl10, PVR_FILTER_POINT, shade, PVR_SHADE_UNTEXTURED, 0);
 		else if (ti->blend == bl45)
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, bl45, 0, shade, PVR_SHADE_UNTEXTURED, 0);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, bl45, PVR_FILTER_POINT, shade, PVR_SHADE_UNTEXTURED, 0);
 		else
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, ti->blend, 0, shade, PVR_SHADE_UNTEXTURED, 0);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, 0, ti->blend, PVR_FILTER_POINT, shade, PVR_SHADE_UNTEXTURED, 0);
 		return;
 	}
 
 	switch (ti->shading) {
 	case PVR_SHADE_MODULATE :
 		if (ti->offset_used)
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_MODULATE, 1);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, filter, shade, PVR_SHADE_MODULATE, 1);
 		else
-			render_hline_shade_mode(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, bilinear, shade, PVR_SHADE_MODULATE, 0);
+			render_hline_shade_mode(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, filter, shade, PVR_SHADE_MODULATE, 0);
 		break;
 	case PVR_SHADE_MODULATE_ALPHA :
 		if (ti->offset_used)
-			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_MODULATE_ALPHA, 1);
+			render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, filter, shade, PVR_SHADE_MODULATE_ALPHA, 1);
 		else
-			render_hline_shade_mode(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, bilinear, shade, PVR_SHADE_MODULATE_ALPHA, 0);
+			render_hline_shade_mode(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, filter, shade, PVR_SHADE_MODULATE_ALPHA, 0);
 		break;
 	case PVR_SHADE_DECAL :
-		render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_DECAL, 1);
+		render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, filter, shade, PVR_SHADE_DECAL, 1);
 		break;
 	default :
-		render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, bilinear, shade, PVR_SHADE_DECAL_ALPHA, ti->offset_used);
+		render_hline_shade(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, ti->r, ti->blend, filter, shade, PVR_SHADE_DECAL_ALPHA, ti->offset_used);
 		break;
 	}
 }
 
+/* not inline, to keep the many copies out of render_span() */
+#define PVR_ROW_ARGS mame_bitmap* bitmap, texinfo* ti, int y, \
+	float xl, float xr, float ul, float ur, float vl, float vr, float wl, float wr
+static __attribute__((noinline)) void render_hline_shaded_point(PVR_ROW_ARGS, const struct pvr_shade* shade)
+{
+	render_hline_shaded(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, PVR_FILTER_POINT, shade);
+}
+
+static __attribute__((noinline)) void render_hline_shaded_wrap(PVR_ROW_ARGS, const struct pvr_shade* shade)
+{
+	render_hline_shaded(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, PVR_FILTER_POINT_WRAP, shade);
+}
+
+static __attribute__((noinline)) void render_hline_shaded_bilinear(PVR_ROW_ARGS, const struct pvr_shade* shade)
+{
+	render_hline_shaded(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, PVR_FILTER_BILINEAR, shade);
+}
+
+/**
+ * Draw a row with the bilinear filter, or with the clamp and flip modes,
+ * without interpolating the colors.
+ */
+static inline __attribute__((always_inline)) void render_hline_filter(PVR_ROW_ARGS, int filter)
+{
+#define PVR_ROW(sample, blend) render_hline(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, sample, blend, filter, PVR_SAMPLE_GENERIC)
+	if (ti->r == tex_r_vq_linear && ti->blend == bl10)
+		PVR_ROW(tex_r_vq_linear, bl10);
+	else if (ti->r == tex_r_vq_linear && ti->blend == bl45)
+		PVR_ROW(tex_r_vq_linear, bl45);
+	else if (ti->r == tex_r_vq_cached && ti->blend == bl10)
+		PVR_ROW(tex_r_vq_cached, bl10);
+	else if (ti->r == tex_r_vq_cached && ti->blend == bl45)
+		PVR_ROW(tex_r_vq_cached, bl45);
+	else if (ti->r == tex_r_p4_tw && ti->blend == bl10)
+		PVR_ROW(tex_r_p4_tw, bl10);
+	else if (ti->r == tex_r_p4_tw && ti->blend == bl45)
+		PVR_ROW(tex_r_p4_tw, bl45);
+	else if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_565_tw && ti->blend == bl10)
+		PVR_ROW(tex_r_565_tw, bl10);
+	else if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_565_tw && ti->blend == bl45)
+		PVR_ROW(tex_r_565_tw, bl45);
+	else if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_4444_tw && ti->blend == bl10)
+		PVR_ROW(tex_r_4444_tw, bl10);
+	else if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_4444_tw && ti->blend == bl45)
+		PVR_ROW(tex_r_4444_tw, bl45);
+	else if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_1555_tw && ti->blend == bl10)
+		PVR_ROW(tex_r_1555_tw, bl10);
+	else if (filter == PVR_FILTER_BILINEAR && ti->r == tex_r_1555_tw && ti->blend == bl45)
+		PVR_ROW(tex_r_1555_tw, bl45);
+	else
+		PVR_ROW(ti->r, ti->blend);
+#undef PVR_ROW
+}
+
+static __attribute__((noinline)) void render_hline_wrap(PVR_ROW_ARGS)
+{
+	render_hline_filter(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, PVR_FILTER_POINT_WRAP);
+}
+
+static __attribute__((noinline)) void render_hline_bilinear(PVR_ROW_ARGS)
+{
+	render_hline_filter(bitmap, ti, y, xl, xr, ul, ur, vl, vr, wl, wr, PVR_FILTER_BILINEAR);
+}
+
 static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y,
-	const struct pvr_shade* shade,
+	const struct pvr_shade* shade, int filter,
 	float y0, float y1,
 	float xl, float xr,
 	float ul, float ur,
@@ -3492,10 +3645,9 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 {
 	float dy;
 	int yy0, yy1;
-	int bilinear = PVR_BILINEAR && ti->filter_mode >= TEX_FILTER_BILINEAR;
-	int cached_vq = ti->r == tex_r_vq_cached && !bilinear;
-	int linear_vq = ti->r == tex_r_vq_linear && !bilinear;
-	int palette4 = ti->r == tex_r_p4_tw && !bilinear;
+	int cached_vq = ti->r == tex_r_vq_cached;
+	int linear_vq = ti->r == tex_r_vq_linear;
+	int palette4 = ti->r == tex_r_p4_tw;
 
 	/*
 	 * The negated comparisons reject also a NaN y, as the isnan() check of MAME. A vertex with NaN
@@ -3539,29 +3691,37 @@ static void render_span(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y
 		/* Keep the subpixel stepping identical at a band boundary. */
 		if (yy0 >= first_y) {
 			/* Let the common texture paths sample and blend directly inside the pixel loop. */
-			if (shade)
-				render_hline_shaded(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr, bilinear, shade);
+			if (shade && filter == PVR_FILTER_BILINEAR)
+				render_hline_shaded_bilinear(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr, shade);
+			else if (shade && filter == PVR_FILTER_POINT_WRAP)
+				render_hline_shaded_wrap(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr, shade);
+			else if (shade)
+				render_hline_shaded_point(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr, shade);
+			else if (filter == PVR_FILTER_BILINEAR)
+				render_hline_bilinear(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr);
+			else if (filter == PVR_FILTER_POINT_WRAP)
+				render_hline_wrap(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr);
 			else if (linear_vq && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_linear, bl10, 0, PVR_SAMPLE_LINEAR_VQ);
+					tex_r_vq_linear, bl10, PVR_FILTER_POINT, PVR_SAMPLE_LINEAR_VQ);
 			else if (linear_vq && ti->blend == bl45)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_linear, bl45, 0, PVR_SAMPLE_LINEAR_VQ);
+					tex_r_vq_linear, bl45, PVR_FILTER_POINT, PVR_SAMPLE_LINEAR_VQ);
 			else if (cached_vq && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_cached, bl10, 0, PVR_SAMPLE_TWIDDLED_VQ);
+					tex_r_vq_cached, bl10, PVR_FILTER_POINT, PVR_SAMPLE_TWIDDLED_VQ);
 			else if (cached_vq && ti->blend == bl45)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_vq_cached, bl45, 0, PVR_SAMPLE_TWIDDLED_VQ);
+					tex_r_vq_cached, bl45, PVR_FILTER_POINT, PVR_SAMPLE_TWIDDLED_VQ);
 			else if (palette4 && ti->blend == bl10)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_p4_tw, bl10, 0, PVR_SAMPLE_GENERIC);
+					tex_r_p4_tw, bl10, PVR_FILTER_POINT, PVR_SAMPLE_GENERIC);
 			else if (palette4 && ti->blend == bl45)
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					tex_r_p4_tw, bl45, 0, PVR_SAMPLE_GENERIC);
+					tex_r_p4_tw, bl45, PVR_FILTER_POINT, PVR_SAMPLE_GENERIC);
 			else
 				render_hline(bitmap, ti, yy0, xl, xr, ul, ur, vl, vr, wl, wr,
-					ti->r, ti->blend, bilinear, PVR_SAMPLE_GENERIC);
+					ti->r, ti->blend, PVR_FILTER_POINT, PVR_SAMPLE_GENERIC);
 		}
 
 		xl += dxldy;
@@ -3606,14 +3766,43 @@ static void sort_vertices(const vert* v, int* i0, int* i1, int* i2)
 	*i2 = imax;
 }
 
+/**
+ * Check if a triangle reads outside the texture along an axis.
+ * The coordinates are premultiplied by w, and inside the triangle they never
+ * exceed the ones of the vertices.
+ */
+static inline int pvr_outside(float t0, float t1, float t2, float w0, float w1, float w2, int size)
+{
+	return t0 < 0 || t1 < 0 || t2 < 0 || t0 > size * w0 || t1 > size * w1 || t2 > size * w2;
+}
+
+/**
+ * Select how to read the texture of a triangle.
+ */
+static inline int pvr_filter_select(const texinfo* ti, const vert* v0, const vert* v1, const vert* v2)
+{
+	if (!ti->textured)
+		return PVR_FILTER_POINT;
+	if (render_job.bilinear && ti->filter_mode >= TEX_FILTER_BILINEAR)
+		return PVR_FILTER_BILINEAR;
+	if ((ti->clamp_u | ti->flip_u) && pvr_outside(v0->u, v1->u, v2->u, v0->w, v1->w, v2->w, ti->sizex))
+		return PVR_FILTER_POINT_WRAP;
+	if ((ti->clamp_v | ti->flip_v) && pvr_outside(v0->v, v1->v, v2->v, v0->w, v1->w, v2->w, ti->sizey))
+		return PVR_FILTER_POINT_WRAP;
+	return PVR_FILTER_POINT;
+}
+
 static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int end_y, const struct pvr_shade* shade, const vert* v0, const vert* v1, const vert* v2)
 {
+	int filter;
 	float dy01, dy02, dy12;
 
 	float dx01dy, dx02dy, dx12dy, du01dy, du02dy, du12dy, dv01dy, dv02dy, dv12dy, dw01dy, dw02dy, dw12dy;
 
 	if (v0->y >= end_y || v2->y < first_y)
 		return;
+
+	filter = pvr_filter_select(ti, v0, v1, v2);
 
 	dy01 = v1->y - v0->y;
 	dy02 = v2->y - v0->y;
@@ -3640,29 +3829,29 @@ static void render_tri_sorted(mame_bitmap* bitmap, texinfo* ti, int first_y, int
 			return;
 
 		if (v1->x > v0->x)
-			render_span(bitmap, ti, first_y, end_y, shade, v1->y, v2->y, v0->x, v1->x, v0->u, v1->u, v0->v, v1->v, v0->w, v1->w, dx02dy, dx12dy, du02dy, du12dy, dv02dy, dv12dy, dw02dy, dw12dy);
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v1->y, v2->y, v0->x, v1->x, v0->u, v1->u, v0->v, v1->v, v0->w, v1->w, dx02dy, dx12dy, du02dy, du12dy, dv02dy, dv12dy, dw02dy, dw12dy);
 		else
-			render_span(bitmap, ti, first_y, end_y, shade, v1->y, v2->y, v1->x, v0->x, v1->u, v0->u, v1->v, v0->v, v1->w, v0->w, dx12dy, dx02dy, du12dy, du02dy, dv12dy, dv02dy, dw12dy, dw02dy);
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v1->y, v2->y, v1->x, v0->x, v1->u, v0->u, v1->v, v0->v, v1->w, v0->w, dx12dy, dx02dy, du12dy, du02dy, dv12dy, dv02dy, dw12dy, dw02dy);
 
 	} else if (!dy12) {
 		if (v2->x > v1->x)
-			render_span(bitmap, ti, first_y, end_y, shade, v0->y, v1->y, v0->x, v0->x, v0->u, v0->u, v0->v, v0->v, v0->w, v0->w, dx01dy, dx02dy, du01dy, du02dy, dv01dy, dv02dy, dw01dy, dw02dy);
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v0->y, v1->y, v0->x, v0->x, v0->u, v0->u, v0->v, v0->v, v0->w, v0->w, dx01dy, dx02dy, du01dy, du02dy, dv01dy, dv02dy, dw01dy, dw02dy);
 		else
-			render_span(bitmap, ti, first_y, end_y, shade, v0->y, v1->y, v0->x, v0->x, v0->u, v0->u, v0->v, v0->v, v0->w, v0->w, dx02dy, dx01dy, du02dy, du01dy, dv02dy, dv01dy, dw02dy, dw01dy);
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v0->y, v1->y, v0->x, v0->x, v0->u, v0->u, v0->v, v0->v, v0->w, v0->w, dx02dy, dx01dy, du02dy, du01dy, dv02dy, dv01dy, dw02dy, dw01dy);
 
 	} else {
 		if (dx01dy < dx02dy) {
-			render_span(bitmap, ti, first_y, end_y, shade, v0->y, v1->y,
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v0->y, v1->y,
 				v0->x, v0->x, v0->u, v0->u, v0->v, v0->v, v0->w, v0->w,
 				dx01dy, dx02dy, du01dy, du02dy, dv01dy, dv02dy, dw01dy, dw02dy);
-			render_span(bitmap, ti, first_y, end_y, shade, v1->y, v2->y,
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v1->y, v2->y,
 				v1->x, v0->x + dx02dy * dy01, v1->u, v0->u + du02dy * dy01, v1->v, v0->v + dv02dy * dy01, v1->w, v0->w + dw02dy * dy01,
 				dx12dy, dx02dy, du12dy, du02dy, dv12dy, dv02dy, dw12dy, dw02dy);
 		} else {
-			render_span(bitmap, ti, first_y, end_y, shade, v0->y, v1->y,
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v0->y, v1->y,
 				v0->x, v0->x, v0->u, v0->u, v0->v, v0->v, v0->w, v0->w,
 				dx02dy, dx01dy, du02dy, du01dy, dv02dy, dv01dy, dw02dy, dw01dy);
-			render_span(bitmap, ti, first_y, end_y, shade, v1->y, v2->y,
+			render_span(bitmap, ti, first_y, end_y, shade, filter, v1->y, v2->y,
 				v0->x + dx02dy * dy01, v1->x, v0->u + du02dy * dy01, v1->u, v0->v + dv02dy * dy01, v1->v, v0->w + dw02dy * dy01, v1->w,
 				dx02dy, dx12dy, du02dy, du12dy, dv02dy, dv12dy, dw02dy, dw12dy);
 		}
@@ -5070,6 +5259,10 @@ void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsi
 		add_exit_callback(pvr_gl_stop);
 		return;
 	}
+
+	/* the texture filter changes with options.render_accurate */
+	options.render_supported = 1;
+
 	if (render_flags & PVR_RENDER_VQ_TEXTURE_CACHE) {
 		vq_texture_pixels = auto_malloc(ARRAY_LENGTH(vq_textures) * PVR_VQ_TEXTURE_PIXELS * sizeof(*vq_texture_pixels));
 		state_save_register_func_postload(pvr_clear_vq_textures);
