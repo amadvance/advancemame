@@ -691,6 +691,7 @@ static WRITE32_HANDLER(lumaram_w)
  */
 static WRITE32_HANDLER(tex0_w)
 {
+	model2_render_wait();
 	offset &= 0x7ffff;
 	if ((offset & 1) == 0)
 		model2_textureram0[ offset >> 1 ] = (model2_textureram0[ offset >> 1 ] & 0xffff0000) | (data & 0xffff);
@@ -701,6 +702,7 @@ static WRITE32_HANDLER(tex0_w)
 
 static WRITE32_HANDLER(tex1_w)
 {
+	model2_render_wait();
 	offset &= 0x7ffff;
 	if ((offset & 1) == 0)
 		model2_textureram1[ offset >> 1 ] = (model2_textureram1[ offset >> 1 ] & 0xffff0000) | (data & 0xffff);
@@ -733,6 +735,7 @@ static READ32_HANDLER(tex2b_r)
 static WRITE32_HANDLER(tex2b_w)
 {
 	UINT32* ram = (offset & 0x80000) ? model2_textureram1 : model2_textureram0;
+	model2_render_wait();
 	COMBINE_DATA(&ram[ offset & 0x3ffff ]);
 	model2_tex_decode((offset & 0x80000) ? model2_texdec1 : model2_texdec0, offset & 0x3ffff, ram[ offset & 0x3ffff ]);
 }
@@ -1801,6 +1804,7 @@ static void model2_postload(void)
 {
 	int i;
 	model2_sound_postload();
+	model2_render_wait();
 	model2_tex_decode_all();
 	m_palette_dirty = 1;
 	model2_palette_refresh();
@@ -2247,7 +2251,7 @@ static MACHINE_DRIVER_START(model2a)
 	MDRV_MACHINE_RESET(model2a)
 	MDRV_NVRAM_HANDLER(model2)
 
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_UPDATE_AT_FRAME_END_ONLY | VIDEO_RGB_DIRECT)
 	MDRV_SCREEN_SIZE(496, 384)
 	MDRV_VISIBLE_AREA(0, 495, 0, 383)
 	MDRV_PALETTE_LENGTH(8192)

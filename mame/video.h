@@ -40,6 +40,7 @@ struct _mame_display {
 	rectangle game_visible_area; /* the game's visible area */
 	float game_refresh_rate; /* refresh rate */
 	UINT8 game_bitmap_shared; /* the OSD can read game_bitmap until osd_game_bitmap_wait() */
+	unsigned game_bitmap_async; /* function to wait before reading game_bitmap, see video_update_async() */
 	void* vector_dirty_pixels; /* points to X,Y pairs of dirty vector pixels */
 
 	/* debugger bitmap and display information */
@@ -64,6 +65,18 @@ struct _performance_info {
 void set_knocker_status(int value);
 
 int video_init(void);
+
+/*
+ * The screen bitmap is completed by the function with the specified identifier,
+ * queued with osd_async_run(). Called by a VIDEO_UPDATE to continue the
+ * emulation while the frame is rendered. The core and the OSD wait for the
+ * function before using the bitmap.
+ * It requires VIDEO_UPDATE_AT_FRAME_END_ONLY to not wait immediately.
+ */
+void video_update_async(unsigned id);
+
+/* wait the completion of the screen bitmap */
+void video_update_async_wait(void);
 
 /* set the current visible area of the screen bitmap */
 void set_visible_area(int min_x, int max_x, int min_y, int max_y);

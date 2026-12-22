@@ -874,6 +874,7 @@ struct advance_video_state_context {
 	struct osd_bitmap* thread_state_game; /**< Thread game bitmap to draw, the copy or the shared one. */
 	struct osd_bitmap* thread_state_game_copy; /**< Copy of the game bitmap, owned by the thread state. */
 	struct osd_bitmap thread_state_game_shared; /**< Game bitmap of the emulation, read without a copy. */
+	unsigned thread_state_game_async; /**< Function completing the game bitmap, to wait before reading it. */
 	adv_bool thread_state_game_wait; /**< With OpenGL, the emulation can change the bitmap without waiting for it. */
 	double game_bitmap_wait; /**< Time waited for the game bitmap in the current frame. */
 	adv_bool game_bitmap_wait_flag; /**< If the emulation waits for the game bitmap. */
@@ -1044,6 +1045,7 @@ void advance_async_configure(adv_bool active, int omp_threads);
 adv_bool advance_async_is_used(void);
 adv_bool advance_async_wait_is_used(void);
 double advance_async_wait_take(void);
+void advance_async_join(unsigned id);
 void advance_video_reconfigure(struct advance_video_context* context, struct advance_video_config_context* config);
 
 #define VIDEO_VSYNC_DEADLINE 0.94

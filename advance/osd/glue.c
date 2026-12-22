@@ -3343,6 +3343,7 @@ void osd_update_video_and_audio(mame_display* display)
 	GLUE.sound_latency = osd2_frame(
 		pgame,
 		display->game_bitmap_shared,
+		display->game_bitmap_async,
 		pdebug,
 		display->debug_palette,
 		display->debug_palette_entries,
