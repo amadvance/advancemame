@@ -368,7 +368,8 @@ static void video_info(struct advance_video_context* context, struct advance_est
 #endif
 
 #if defined(USE_SMP) && defined(_OPENMP)
-	video_info_line(buffer, size, "omp", "", "%d/%d", context->state.thread_emu_omp_threads, context->state.thread_video_omp_threads);
+	video_info_line(buffer, size, "omp", "", "%d/%d/%d", context->state.thread_emu_omp_threads,
+		advance_async_is_used() ? context->state.thread_async_omp_threads : 0, context->state.thread_video_omp_threads);
 #endif
 	if (advance_async_is_used())
 		video_info_line(buffer, size, "async", "", "on");
@@ -1149,40 +1150,48 @@ static void video_thread_configure_openmp(struct advance_video_context* context)
 {
 	int budget = context->state.thread_omp_budget;
 	int emu_threads = budget;
+	int async_threads = budget;
 	int video_threads = budget;
 
 	/* With SMP disabled the video thread finishes each frame before emulation resumes. */
 	if (context->config.smp_flag) {
-		/* Reserve one calling thread for each side. Parallel 3D rendering
-		 * takes longer than the blit, so give its drivers all spare workers.
-		 * Apple II hi-res also uses emulation workers. Give other drivers'
-		 * spare workers to the blitter. */
+		/*
+		 * Reserve one calling thread for the emulation and one for the video.
+		 * Parallel 3D rendering takes longer than the blit, so give its drivers
+		 * all spare workers, in the thread that renders. Apple II hi-res also
+		 * uses emulation workers. Give other drivers' spare workers to the
+		 * blitter.
+		 */
 		int workers = budget > 1 ? budget - 2 : 0;
-		emu_threads = context->state.thread_emu_omp_preferred ? 1 + workers : 1;
-		video_threads = context->state.thread_emu_omp_preferred ? 1 : 1 + workers;
+		adv_bool emu_flag = context->state.thread_emu_omp_preferred;
+		adv_bool async_flag = context->state.thread_async_omp_preferred;
+		emu_threads = emu_flag ? 1 + workers : 1;
+		async_threads = async_flag ? 1 + workers : 1;
+		video_threads = emu_flag || async_flag ? 1 : 1 + workers;
 	}
 
 	pthread_mutex_lock(&context->state.thread_video_mutex);
 	context->state.thread_emu_omp_threads = emu_threads;
+	context->state.thread_async_omp_threads = async_threads;
 	context->state.thread_video_omp_threads = video_threads;
 	pthread_mutex_unlock(&context->state.thread_video_mutex);
 
 	omp_set_num_threads(emu_threads);
-	log_std(("osd: OpenMP threads emulation %d, video %d\n", emu_threads, video_threads));
+	log_std(("osd: OpenMP threads emulation %d, async %d, video %d\n", emu_threads, async_threads, video_threads));
 }
 #endif
 
 /**
  * Enable the async thread in SMP mode.
- * The async thread renders the polygons queued by the emulation thread, so
- * it uses the same OpenMP team size, while the emulation thread continues.
+ * The async thread renders the polygons queued by the emulation thread, with
+ * its own OpenMP team, while the emulation thread continues.
  */
 static void video_thread_configure_async(struct advance_video_context* context)
 {
 	int threads = 1;
 
 #ifdef _OPENMP
-	threads = context->state.thread_emu_omp_threads;
+	threads = context->state.thread_async_omp_threads;
 #endif
 
 	advance_async_configure(context->config.smp_flag, threads);
@@ -1423,10 +1432,40 @@ void osd_stretch_32to32(void* dst, unsigned dst_dx, unsigned dst_dy, unsigned ds
 
 #if defined(USE_SMP) && defined(_OPENMP)
 /**
- * Identify drivers that parallelize rendering on the emulation side.
+ * Drivers that parallelize the rendering with OpenMP, and in which thread.
+ * The ones not listed have only the blit to parallelize.
  */
-static adv_bool video_driver_supports_openmp(const char* driver_source)
+static const struct {
+	const char* name;
+	adv_bool emu_flag; /**< In the emulation thread, that waits for the completion. */
+	adv_bool async_flag; /**< In the async thread, with osd_async_run(). */
+} VIDEO_OPENMP_DRIVER[] = {
+	{ "apple2.c", 1, 0 },
+	{ "apple2gs.c", 1, 0 },
+	{ "dc_atomiswave.c", 0, 1 },
+	{ "dc_naomi.c", 0, 1 },
+	{ "gaelco3d.c", 0, 1 },
+	{ "gticlub.c", 1, 1 }, /* K001005 in the emulation, Voodoo in the async thread */
+	{ "hng64.c", 1, 0 },
+	{ "hornet.c", 0, 1 },
+	{ "iteagle.c", 0, 1 },
+	{ "konamim2.c", 1, 0 },
+	{ "midzeus.c", 1, 0 },
+	{ "namcos22.c", 1, 0 },
+	{ "nwk-tr.c", 0, 1 },
+	{ "seattle.c", 0, 1 },
+	{ "vegas.c", 0, 1 },
+	{ "y2.c", 0, 1 },
+	{ "zr107.c", 1, 0 },
+	{ 0, 0, 0 }
+};
+
+/**
+ * Select the threads that get the spare OpenMP workers.
+ */
+static void video_thread_openmp_select(struct advance_video_context* context, const char* driver_source)
 {
+	unsigned i;
 	const char* driver = strrchr(driver_source, '/');
 	if (!driver)
 		driver = strrchr(driver_source, '\\');
@@ -1434,22 +1473,12 @@ static adv_bool video_driver_supports_openmp(const char* driver_source)
 		driver = strrchr(driver_source, ':');
 	driver = driver ? driver + 1 : driver_source;
 
-	/* Rendering uses driver-owned OpenMP loops or the shared polygon renderer. */
-	return strcmp(driver, "apple2.c") == 0
-		|| strcmp(driver, "apple2gs.c") == 0
-		|| strcmp(driver, "dc_atomiswave.c") == 0
-		|| strcmp(driver, "gaelco3d.c") == 0
-		|| strcmp(driver, "gticlub.c") == 0
-		|| strcmp(driver, "hng64.c") == 0
-		|| strcmp(driver, "hornet.c") == 0
-		|| strcmp(driver, "konamim2.c") == 0
-		|| strcmp(driver, "midzeus.c") == 0
-		|| strcmp(driver, "namcos22.c") == 0
-		|| strcmp(driver, "nwk-tr.c") == 0
-		|| strcmp(driver, "seattle.c") == 0
-		|| strcmp(driver, "vegas.c") == 0
-		|| strcmp(driver, "y2.c") == 0
-		|| strcmp(driver, "zr107.c") == 0;
+	for (i = 0; VIDEO_OPENMP_DRIVER[i].name; ++i)
+		if (strcmp(driver, VIDEO_OPENMP_DRIVER[i].name) == 0)
+			break;
+
+	context->state.thread_emu_omp_preferred = VIDEO_OPENMP_DRIVER[i].emu_flag;
+	context->state.thread_async_omp_preferred = VIDEO_OPENMP_DRIVER[i].async_flag;
 }
 #endif
 
@@ -1462,7 +1491,7 @@ int osd2_thread_init(const char* driver_source)
 	struct advance_video_context* context = &CONTEXT.video;
 #ifdef _OPENMP
 	context->state.thread_omp_budget = omp_get_max_threads();
-	context->state.thread_emu_omp_preferred = video_driver_supports_openmp(driver_source);
+	video_thread_openmp_select(context, driver_source);
 #endif
 
 	log_std(("osd: osd2_thread_init\n"));

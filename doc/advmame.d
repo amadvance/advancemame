@@ -329,8 +329,10 @@ Features
 		slowdown - The slowdown simulation, `fast` or `acc`
 			(accurate), as selected by the `misc_slowdown` option. Only for
 			the games that support it.
-		omp - The number of OpenMP threads used by the emulation
-			and by the video output.
+		omp - The number of OpenMP threads used by the emulation,
+			by the asynchronous work thread, and by the video
+			output. The second value is 0 if the game doesn't
+			use the asynchronous work thread.
 		async - Shown when the game renders in the asynchronous
 			work thread available with the `misc_smp` option.
 		full - The time to compute and draw a frame, as a
