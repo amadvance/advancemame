@@ -754,6 +754,16 @@ static void video_frame_update_now(struct advance_video_context* context, struct
 	/* estimate the time */
 	advance_estimate_osd_begin(estimate_context);
 
+#ifdef USE_SMP
+	/*
+	 * The emulation can have queued the completion of the bitmap to the async
+	 * thread. The wait is part of the time to produce a frame, and the
+	 * skipped frames save it, so it's inside the estimation.
+	 */
+	if (!skip_flag)
+		advance_async_join(context->state.thread_state_game_async);
+#endif
+
 	/* update the video for the new frame */
 	advance_video_frame(context, record_context, ui_context, game, debug, debug_palette, debug_palette_size, skip_flag);
 
@@ -883,7 +893,7 @@ static void video_thread_bitmap_free(struct osd_bitmap* bitmap)
  * Precomputation of the frame before updating.
  * Mainly used to duplicate the data for the video thread.
  */
-static void video_frame_prepare(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, const struct osd_bitmap* game, adv_bool game_shared, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
+static void video_frame_prepare(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, const struct osd_bitmap* game, adv_bool game_shared, unsigned game_async, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned sample_recount, adv_bool skip_flag)
 {
 #ifdef USE_SMP
 	/* the previous update has finished and the worker stays idle until THREAD_FRAME */
@@ -919,6 +929,7 @@ static void video_frame_prepare(struct advance_video_context* context, struct ad
 		}
 	}
 
+	context->state.thread_state_game_async = game_async;
 	context->state.thread_state_led = led;
 	context->state.thread_state_input = input;
 	context->state.thread_state_skip_flag = skip_flag;
@@ -1462,6 +1473,7 @@ static const struct {
 	{ "iteagle.c", 0, 1 },
 	{ "konamim2.c", 1, 0 },
 	{ "midzeus.c", 1, 0 },
+	{ "model2.c", 0, 1 },
 	{ "namcos22.c", 1, 0 },
 	{ "nwk-tr.c", 0, 1 },
 	{ "seattle.c", 0, 1 },
@@ -2011,7 +2023,7 @@ void osd2_game_bitmap_wait(void)
 #endif
 }
 
-int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
+int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, unsigned game_async, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, unsigned led, unsigned input, const short* sample_buffer, unsigned sample_count, unsigned knocker)
 {
 	struct advance_video_context* context = &CONTEXT.video;
 	adv_bool skip_flag = osd_skip_this_frame();
@@ -2023,6 +2035,7 @@ int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, const struct
 	if (context->config.bench_emu_flag) {
 		video_command(context, &CONTEXT.estimate, &CONTEXT.safequit, &CONTEXT.ui, CONTEXT.cfg, led, input, skip_flag, knocker);
 		advance_input_update(&CONTEXT.input, &CONTEXT.safequit, context->state.pause_flag);
+		advance_async_join(game_async);
 		advance_video_frame(context, &CONTEXT.record, &CONTEXT.ui, game, debug, debug_palette, debug_palette_size, skip_flag);
 		return 0;
 	}
@@ -2056,7 +2069,7 @@ int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, const struct
 	advance_estimate_mame_end(&CONTEXT.estimate, skip_flag, diagnostic_flag);
 
 	/* prepare the frame */
-	video_frame_prepare(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, game, game_shared, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);
+	video_frame_prepare(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, game, game_shared, game_async, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);
 
 	/* update the local info */
 	video_frame_update(&CONTEXT.video, &CONTEXT.sound, &CONTEXT.estimate, &CONTEXT.record, &CONTEXT.ui, &CONTEXT.safequit, game, debug, debug_palette, debug_palette_size, led, input, sample_buffer, sample_count, sample_recount, skip_flag);

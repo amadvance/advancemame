@@ -289,6 +289,7 @@
 /*
  * Differences from MAME:
  * The OpenGL rendering is disabled when the artwork is in use.
+ * It waits for the games that complete the bitmap in the asynchronous thread.
  */
 
 #include "osdepend.h"
@@ -742,6 +743,9 @@ void artwork_update_video_and_audio(mame_display* display)
 		osd_update_video_and_audio(display);
 		return;
 	}
+
+	/* the artwork reads the game bitmap in this thread */
+	video_update_async_wait();
 
 	profiler_mark(PROFILER_ARTWORK);
 

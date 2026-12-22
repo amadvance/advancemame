@@ -346,6 +346,8 @@ Features
 			processing, as a percentage of the time available
 			for a frame. It doesn't include the time to present
 			the image on the screen and the synchronization waits.
+			It includes the wait for the games that complete
+			the image in the asynchronous work thread.
 		wait - The time the emulation waits for the functions
 			it runs in the asynchronous work thread, as a
 			percentage of the time available for a frame. It's

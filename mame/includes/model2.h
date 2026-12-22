@@ -68,6 +68,18 @@ WRITE16_HANDLER(model2_m1snd_uart_w);
 /* vidhrdw/model2.c: geometrizer and rasterizer */
 void model2_geo_reset(void);
 void model2_geo_parse(void);
+extern int model2_render_pending;
+void model2_render_wait_pending(void);
+
+/**
+ * Wait for the rasterizer of the last frame, before changing what it reads.
+ */
+INLINE void model2_render_wait(void)
+{
+	if (model2_render_pending)
+		model2_render_wait_pending();
+}
+
 READ32_HANDLER(model2_geo_r);
 WRITE32_HANDLER(model2_geo_w);
 READ32_HANDLER(model2_geo_prg_r);

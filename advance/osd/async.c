@@ -200,6 +200,25 @@ void osd_async_wait(unsigned id)
 #endif
 }
 
+/**
+ * Wait the completion of a function from the video thread.
+ * Like osd_async_wait(), but it isn't counted as a wait of the emulation.
+ */
+void advance_async_join(unsigned id)
+{
+#ifdef USE_SMP
+	if (!ASYNC.init_flag || id == 0)
+		return;
+
+	pthread_mutex_lock(&ASYNC.mutex);
+	while ((int)(ASYNC.completed - id) < 0)
+		pthread_cond_wait(&ASYNC.cond_done, &ASYNC.mutex);
+	pthread_mutex_unlock(&ASYNC.mutex);
+#else
+	(void)id;
+#endif
+}
+
 adv_bool advance_async_wait_is_used(void)
 {
 #ifdef USE_SMP

@@ -86,11 +86,20 @@
  * DSP; the polygons go through the same Z-sort, clipping and texture, luma
  * and colour pipeline, drawn by a scanline rasterizer here in place of MAME's
  * poly_manager.
+ *
+ * The polygons are drawn by the asynchronous thread, in bands of rows with
+ * OpenMP, and mixed there with the tile layers in the screen bitmap, while the
+ * emulation continues with the next frame. The emulation waits only if it
+ * writes the texture RAM, or starts the next display list, before the end.
  */
 
 #include <math.h>
 #include <float.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #include "driver.h"
+#include "osdepend.h"
 #include "state.h"
 #include "vidhrdw/segaic24.h"
 #include "includes/model2.h"
@@ -134,6 +143,8 @@ typedef struct polygon {
 	INT16 viewport[ 4 ];
 	INT16 center[ 2 ];
 	UINT8 window;
+	int minx, maxx; /* columns of the viewport on the screen */
+	int ystart, ystop; /* rows covered on the screen, the last one excluded */
 } polygon;
 
 typedef struct {
@@ -2248,6 +2259,9 @@ void model2_geo_parse(void)
 	UINT32 op_count = 0;
 	int end_code = 0;
 
+	/* the polygons of the previous frame can still be read by the rasterizer */
+	model2_render_wait();
+
 	/* reset raster frame variables */
 	render_frame_start();
 
@@ -2291,6 +2305,66 @@ void model2_geo_parse(void)
  */
 static UINT32* m_destmap;
 static int m_dirty_minx, m_dirty_maxx, m_dirty_miny, m_dirty_maxy; /* empty: minx > maxx */
+
+/*
+ * The high priority pixels of the tile layers, drawn by the emulation and put
+ * over the polygons at the end. The colours of the bitmap have 15 bits.
+ */
+#define M2_OVERLAY_EMPTY 0xffff
+static mame_bitmap* m_overlay;
+
+#define M2_DRAW_NONE 0 /* no polygons */
+#define M2_DRAW_PREVIOUS 1 /* show the previous 3D frame */
+#define M2_DRAW_NEW 2 /* draw a new 3D frame */
+
+/*
+ * The frame completed by the asynchronous thread, while the emulation goes on.
+ * It has a copy of the state that the CPU can change meanwhile, with the
+ * exception of the texture RAM, that is too big: its writes wait for the end,
+ * see model2_render_wait().
+ */
+static struct {
+	unsigned id;
+	int draw; /* M2_DRAW_ */
+	mame_bitmap* bitmap;
+	rectangle clip;
+	int crtc_xoffset, crtc_yoffset;
+	int xoffs, yoffs;
+	int gun_flag[ 2 ], gun_x[ 2 ], gun_y[ 2 ]; /* light gun crosshairs */
+	UINT16 palram[ 0x400 ]; /* the colours of the polygons */
+	UINT16 colorxlat[ 0xc000 / 2 ];
+	UINT8 lumaram[ 0x8000 ];
+} m_job;
+
+int model2_render_pending;
+
+void model2_render_wait_pending(void)
+{
+	osd_async_wait(m_job.id);
+	model2_render_pending = 0;
+}
+
+/* the polygons of the frame to draw, in the drawing order */
+static polygon** m_draw_list;
+static int m_draw_count;
+
+/*
+ * a band of rows, drawn by one thread
+ */
+typedef struct {
+	int miny, maxy;
+	int dirty_minx, dirty_maxx, dirty_miny, dirty_maxy;
+	/*
+	 * the pixels of the texels of the last colours drawn (0: not worked out
+	 * yet; a pixel always has M2_PIXEL_OPAQUE). Cleared at every frame, since
+	 * the luma RAM, the colour tables and the gamma can change between frames
+	 */
+	UINT32 texcolor[ 128 ];
+	UINT32 texcolor_key[ 3 ];
+} m2_band;
+
+#define M2_BAND_MAX 32
+static m2_band m_band[ M2_BAND_MAX ];
 
 /*
  * where one mipmap level (or the microtexture) is: computed once per
@@ -2528,9 +2602,9 @@ INLINE int count_leading_zeros32(UINT32 v)
 static void draw_scanline_solid(int scanline, int startx, int stopx, const m2_poly_extra_data* object, int translucent)
 {
 	UINT32* p = &m_destmap[ scanline * DEST_W ];
-	const UINT16* colortable_r = &model2_colorxlat[ 0x0000 / 2 ];
-	const UINT16* colortable_g = &model2_colorxlat[ 0x4000 / 2 ];
-	const UINT16* colortable_b = &model2_colorxlat[ 0x8000 / 2 ];
+	const UINT16* colortable_r = &m_job.colorxlat[ 0x0000 / 2 ];
+	const UINT16* colortable_g = &m_job.colorxlat[ 0x4000 / 2 ];
+	const UINT16* colortable_b = &m_job.colorxlat[ 0x8000 / 2 ];
 	UINT32 color = object->colorbase;
 	UINT8 luma;
 	UINT32 tr, tg, tb;
@@ -2541,7 +2615,7 @@ static void draw_scanline_solid(int scanline, int startx, int stopx, const m2_po
 		return;
 
 	luma = object->luma >> 2;
-	color = model2_palram[ (color + 0x1000) & 0x1fff ] & 0xffff;
+	color = m_job.palram[ color ];
 	colortable_r += ((color >> 0) & 0x1f) << 8;
 	colortable_g += ((color >> 5) & 0x1f) << 8;
 	colortable_b += ((color >> 10) & 0x1f) << 8;
@@ -2561,35 +2635,28 @@ static void draw_scanline_solid(int scanline, int startx, int stopx, const m2_po
 	}
 }
 
-/*
- * the pixels of the texels of the last colours drawn (0: not worked out
- * yet; a pixel always has M2_PIXEL_OPAQUE). Cleared at every frame, since
- * the luma RAM, the colour tables and the gamma can change between frames
- */
-static UINT32 m_texcolor[ 128 ];
-static UINT32 m_texcolor_key[ 3 ];
-
-INLINE M2_ALWAYS_INLINE void draw_scanline_tex(int scanline, int startx, int stopx, float ooz, float uoz, float voz,
+INLINE M2_ALWAYS_INLINE void draw_scanline_tex(m2_band* band, int scanline, int startx, int stopx, float ooz, float uoz, float voz,
 	float dooz, float duoz, float dvoz, const m2_poly_extra_data* object, int translucent)
 {
 	UINT32* p = &m_destmap[ scanline * DEST_W ];
-	const UINT16* colortable_r = &model2_colorxlat[ 0x0000 / 2 ];
-	const UINT16* colortable_g = &model2_colorxlat[ 0x4000 / 2 ];
-	const UINT16* colortable_b = &model2_colorxlat[ 0x8000 / 2 ];
+	const UINT16* colortable_r = &m_job.colorxlat[ 0x0000 / 2 ];
+	const UINT16* colortable_g = &m_job.colorxlat[ 0x4000 / 2 ];
+	const UINT16* colortable_b = &m_job.colorxlat[ 0x8000 / 2 ];
 	UINT32 colorbase = object->colorbase;
 	UINT32 lumabase = object->lumabase;
 	INT32 max_level = object->max_level;
 	UINT32 obj_luma = object->luma;
 	INT32 texlod = object->texlod;
 	int utex = object->utex, utexminlod = object->utexminlod;
+	UINT32* texcolor = band->texcolor;
 	int x, dx;
 
-	colorbase = model2_palram[ (colorbase + 0x1000) & 0x1fff ] & 0x7fff;
-	if (colorbase != m_texcolor_key[ 0 ] || lumabase != m_texcolor_key[ 1 ] || obj_luma != m_texcolor_key[ 2 ]) {
-		memset(m_texcolor, 0, sizeof(m_texcolor));
-		m_texcolor_key[ 0 ] = colorbase;
-		m_texcolor_key[ 1 ] = lumabase;
-		m_texcolor_key[ 2 ] = obj_luma;
+	colorbase = m_job.palram[ colorbase ] & 0x7fff;
+	if (colorbase != band->texcolor_key[ 0 ] || lumabase != band->texcolor_key[ 1 ] || obj_luma != band->texcolor_key[ 2 ]) {
+		memset(band->texcolor, 0, sizeof(band->texcolor));
+		band->texcolor_key[ 0 ] = colorbase;
+		band->texcolor_key[ 1 ] = lumabase;
+		band->texcolor_key[ 2 ] = obj_luma;
 	}
 	colortable_r += ((colorbase >> 0) & 0x1f) << 8;
 	colortable_g += ((colorbase >> 5) & 0x1f) << 8;
@@ -2666,9 +2733,9 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex(int scanline, int startx, int sto
 		 * pixel of each entry is worked out once for the polygon's colours
 		 */
 		{
-			UINT32 c = m_texcolor[ t >> 1 ];
+			UINT32 c = texcolor[ t >> 1 ];
 			if (!c) {
-				luma = (UINT8)(((UINT32)model2_lumaram[ (lumabase + (t >> 1)) & 0x7fff ] * obj_luma) >> 8);
+				luma = (UINT8)(((UINT32)m_job.lumaram[ (lumabase + (t >> 1)) & 0x7fff ] * obj_luma) >> 8);
 				if (luma > 0x3f)
 					luma = 0x3f;
 
@@ -2677,7 +2744,7 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex(int scanline, int startx, int sto
 				tb = model2_gamma_table[ colortable_b[ luma ] & 0xff ];
 
 				c = M2_PIXEL(tr, tg, tb);
-				m_texcolor[ t >> 1 ] = c;
+				texcolor[ t >> 1 ] = c;
 			}
 			p[ x ] = c;
 		}
@@ -2687,33 +2754,27 @@ INLINE M2_ALWAYS_INLINE void draw_scanline_tex(int scanline, int startx, int sto
 /**
  * The opaque and the translucent spans, each with the texel fetches inlined
  */
-static void draw_scanline_tex_opaque(int scanline, int startx, int stopx, float ooz, float uoz, float voz,
+static void draw_scanline_tex_opaque(m2_band* band, int scanline, int startx, int stopx, float ooz, float uoz, float voz,
 	float dooz, float duoz, float dvoz, const m2_poly_extra_data* object)
 {
-	draw_scanline_tex(scanline, startx, stopx, ooz, uoz, voz, dooz, duoz, dvoz, object, 0);
+	draw_scanline_tex(band, scanline, startx, stopx, ooz, uoz, voz, dooz, duoz, dvoz, object, 0);
 }
 
-static void draw_scanline_tex_trans(int scanline, int startx, int stopx, float ooz, float uoz, float voz,
+static void draw_scanline_tex_trans(m2_band* band, int scanline, int startx, int stopx, float ooz, float uoz, float voz,
 	float dooz, float duoz, float dvoz, const m2_poly_extra_data* object)
 {
-	draw_scanline_tex(scanline, startx, stopx, ooz, uoz, voz, dooz, duoz, dvoz, object, 1);
+	draw_scanline_tex(band, scanline, startx, stopx, ooz, uoz, voz, dooz, duoz, dvoz, object, 1);
 }
 
 /**
  * Scanline rasterization of a convex polygon, pixel centres at +0.5
  */
-static void rasterize_polygon(const poly_vertex* v, int n, int minx, int maxx, int miny, int maxy,
+static void rasterize_polygon(m2_band* band, const poly_vertex* v, int n, int minx, int maxx, int ystart, int ystop,
 	const m2_poly_extra_data* extra, int textured, int translucent)
 {
-	float fminy = v[ 0 ].y, fmaxy = v[ 0 ].y;
 	float dpdx[ 3 ] = { 0, 0, 0 };
-	int i, y, ystart, ystop, best = -1;
+	int i, y, best = -1;
 	float bestarea = 0;
-
-	for ( i = 1; i < n; i++ ) {
-		if (v[ i ].y < fminy) fminy = v[ i ].y;
-		if (v[ i ].y > fmaxy) fmaxy = v[ i ].y;
-	}
 
 	/* x gradients of the parameters, from the widest triangle of the fan */
 	if (textured) {
@@ -2733,11 +2794,6 @@ static void rasterize_polygon(const poly_vertex* v, int n, int minx, int maxx, i
 				dpdx[ k ] = ((b->p[ k ] - a->p[ k ]) * (c->y - a->y) - (c->p[ k ] - a->p[ k ]) * (b->y - a->y)) / area;
 		}
 	}
-
-	ystart = (int)ceil(fminy - 0.5f);
-	ystop = (int)ceil(fmaxy - 0.5f);
-	if (ystart < miny) ystart = miny;
-	if (ystop > maxy + 1) ystop = maxy + 1;
 
 	for ( y = ystart; y < ystop; y++ ) {
 		float yc = y + 0.5f;
@@ -2771,14 +2827,14 @@ static void rasterize_polygon(const poly_vertex* v, int n, int minx, int maxx, i
 		if (startx >= stopx)
 			continue;
 
-		if (startx < m_dirty_minx) m_dirty_minx = startx;
-		if (stopx - 1 > m_dirty_maxx) m_dirty_maxx = stopx - 1;
-		if (y < m_dirty_miny) m_dirty_miny = y;
-		if (y > m_dirty_maxy) m_dirty_maxy = y;
+		if (startx < band->dirty_minx) band->dirty_minx = startx;
+		if (stopx - 1 > band->dirty_maxx) band->dirty_maxx = stopx - 1;
+		if (y < band->dirty_miny) band->dirty_miny = y;
+		if (y > band->dirty_maxy) band->dirty_maxy = y;
 
 		if (textured) {
 			float off = (startx + 0.5f) - xl;
-			(translucent ? draw_scanline_tex_trans : draw_scanline_tex_opaque)(y, startx, stopx,
+			(translucent ? draw_scanline_tex_trans : draw_scanline_tex_opaque)(band, y, startx, stopx,
 				pl[ 0 ] + dpdx[ 0 ] * off, pl[ 1 ] + dpdx[ 1 ] * off, pl[ 2 ] + dpdx[ 2 ] * off,
 				dpdx[ 0 ], dpdx[ 1 ], dpdx[ 2 ], extra);
 		} else
@@ -2786,26 +2842,17 @@ static void rasterize_polygon(const poly_vertex* v, int n, int minx, int maxx, i
 	}
 }
 
-static void model2_3d_render(polygon* poly, const rectangle* cliprect)
+/**
+ * Draw the rows of a polygon inside a band
+ */
+static void model2_3d_render(m2_band* band, const polygon* poly)
 {
 	m2_poly_extra_data extra;
 	UINT8 renderer = (poly->texheader[ 0 ] >> 13) & 3; /* bit 14 = textured, bit 13 = translucent */
-	int minx, maxx, miny, maxy, i;
+	int ystart = MAX(poly->ystart, band->miny);
+	int ystop = MIN(poly->ystop, band->maxy + 1);
 
-	/* calculate and clip to viewport */
-	minx = poly->viewport[ 0 ] + m_xoffs;
-	maxx = poly->viewport[ 2 ] + m_xoffs;
-	miny = (384 - poly->viewport[ 3 ]) + m_yoffs;
-	maxy = (384 - poly->viewport[ 1 ]) + m_yoffs;
-	if (minx < cliprect->min_x) minx = cliprect->min_x;
-	if (maxx > cliprect->max_x) maxx = cliprect->max_x;
-	if (miny < cliprect->min_y) miny = cliprect->min_y;
-	if (maxy > cliprect->max_y) maxy = cliprect->max_y;
-	if (minx < 0) minx = 0;
-	if (miny < 0) miny = 0;
-	if (maxx > DEST_W - 1) maxx = DEST_W - 1;
-	if (maxy > DEST_H - 1) maxy = DEST_H - 1;
-	if (minx > maxx || miny > maxy)
+	if (ystart >= ystop)
 		return;
 
 	memset(&extra, 0, sizeof(extra));
@@ -2858,15 +2905,9 @@ static void model2_3d_render(polygon* poly, const rectangle* cliprect)
 				l->dbase = (l->inside && !((l->x | l->y) & 1)) ? l->dsheet + l->y * 2048 + l->x : NULL;
 			}
 		}
-
-		for ( i = 0; i < poly->num_vertices; i++ ) {
-			poly->v[ i ].pz = 1.0f / (poly->v[ i ].pz + FLT_MIN);
-			poly->v[ i ].pu = poly->v[ i ].pu * poly->v[ i ].pz * (1.0f / 8.0f);
-			poly->v[ i ].pv = poly->v[ i ].pv * poly->v[ i ].pz * (1.0f / 8.0f);
-		}
 	}
 
-	rasterize_polygon(poly->v, poly->num_vertices, minx, maxx, miny, maxy, &extra, (renderer & 2) != 0, renderer & 1);
+	rasterize_polygon(band, poly->v, poly->num_vertices, poly->minx, poly->maxx, ystart, ystop, &extra, (renderer & 2) != 0, renderer & 1);
 }
 
 /**
@@ -2876,68 +2917,177 @@ INLINE void model2_3d_project(polygon* poly)
 {
 	int i;
 	for ( i = 0; i < poly->num_vertices; i++ ) {
-		poly->v[ i ].x = m_crtc_xoffset + poly->center[ 0 ] + (poly->v[ i ].x / (poly->v[ i ].pz + FLT_MIN));
-		poly->v[ i ].y = ((384 - poly->center[ 1 ]) + m_crtc_yoffset) - (poly->v[ i ].y / (poly->v[ i ].pz + FLT_MIN));
+		poly->v[ i ].x = m_job.crtc_xoffset + poly->center[ 0 ] + (poly->v[ i ].x / (poly->v[ i ].pz + FLT_MIN));
+		poly->v[ i ].y = ((384 - poly->center[ 1 ]) + m_job.crtc_yoffset) - (poly->v[ i ].y / (poly->v[ i ].pz + FLT_MIN));
 	}
 }
 
-static void composite_3d(mame_bitmap* bitmap, const rectangle* cliprect)
+/**
+ * Prepare a projected polygon to be drawn. Return 0 if it's not visible.
+ */
+static int model2_3d_setup(polygon* poly, const rectangle* cliprect)
 {
-	int x, y;
-	int minx = m_dirty_minx > cliprect->min_x ? m_dirty_minx : cliprect->min_x;
-	int maxx = m_dirty_maxx < cliprect->max_x ? m_dirty_maxx : cliprect->max_x;
-	int miny = m_dirty_miny > cliprect->min_y ? m_dirty_miny : cliprect->min_y;
-	int maxy = m_dirty_maxy < cliprect->max_y ? m_dirty_maxy : cliprect->max_y;
-	for ( y = miny; y <= maxy; y++ ) {
-		UINT16* dst = (UINT16*)bitmap->line[ y ];
-		const UINT32* src = &m_destmap[ y * DEST_W ];
-		for ( x = minx; x <= maxx; x++ ) {
-			UINT32 c = src[ x ];
-			if (c)
-				dst[ x ] = (UINT16)c;
+	float fminy, fmaxy;
+	int miny, maxy, i;
+
+	/* calculate and clip to viewport */
+	poly->minx = poly->viewport[ 0 ] + m_job.xoffs;
+	poly->maxx = poly->viewport[ 2 ] + m_job.xoffs;
+	miny = (384 - poly->viewport[ 3 ]) + m_job.yoffs;
+	maxy = (384 - poly->viewport[ 1 ]) + m_job.yoffs;
+	if (poly->minx < cliprect->min_x) poly->minx = cliprect->min_x;
+	if (poly->maxx > cliprect->max_x) poly->maxx = cliprect->max_x;
+	if (miny < cliprect->min_y) miny = cliprect->min_y;
+	if (maxy > cliprect->max_y) maxy = cliprect->max_y;
+	if (poly->minx < 0) poly->minx = 0;
+	if (miny < 0) miny = 0;
+	if (poly->maxx > DEST_W - 1) poly->maxx = DEST_W - 1;
+	if (maxy > DEST_H - 1) maxy = DEST_H - 1;
+	if (poly->minx > poly->maxx || miny > maxy)
+		return 0;
+
+	fminy = fmaxy = poly->v[ 0 ].y;
+	for ( i = 1; i < poly->num_vertices; i++ ) {
+		if (poly->v[ i ].y < fminy) fminy = poly->v[ i ].y;
+		if (poly->v[ i ].y > fmaxy) fmaxy = poly->v[ i ].y;
+	}
+	poly->ystart = (int)ceil(fminy - 0.5f);
+	poly->ystop = (int)ceil(fmaxy - 0.5f);
+	if (poly->ystart < miny) poly->ystart = miny;
+	if (poly->ystop > maxy + 1) poly->ystop = maxy + 1;
+	if (poly->ystart >= poly->ystop)
+		return 0;
+
+	if (poly->texheader[ 0 ] & 0x4000) {
+		for ( i = 0; i < poly->num_vertices; i++ ) {
+			poly->v[ i ].pz = 1.0f / (poly->v[ i ].pz + FLT_MIN);
+			poly->v[ i ].pu = poly->v[ i ].pu * poly->v[ i ].pz * (1.0f / 8.0f);
+			poly->v[ i ].pv = poly->v[ i ].pv * poly->v[ i ].pz * (1.0f / 8.0f);
 		}
 	}
+	return 1;
 }
 
-static void render_polygons(mame_bitmap* bitmap, const rectangle* cliprect)
+/**
+ * List the visible polygons of the frame, front to back
+ */
+static void render_list(void)
 {
 	raster_state* raster = m_raster;
-	int window, z, y;
+	int window, z;
 
-	/* if the geometrizer hasn't presented a new frame, show the previous frame */
-	if (m_render_done) {
-		composite_3d(bitmap, cliprect);
-		return;
-	}
-
-	/* if we have nothing to render, bail */
-	if (raster->poly_list_index == 0)
-		return;
-
-	/* clear what the previous frame drew */
-	if (m_dirty_minx <= m_dirty_maxx)
-		for ( y = m_dirty_miny; y <= m_dirty_maxy; y++ )
-			memset(&m_destmap[ y * DEST_W + m_dirty_minx ], 0, (m_dirty_maxx - m_dirty_minx + 1) * sizeof(UINT32));
-	m_dirty_minx = m_dirty_miny = DEST_W;
-	m_dirty_maxx = m_dirty_maxy = -1;
-	memset(m_texcolor, 0, sizeof(m_texcolor));
-
+	m_draw_count = 0;
 	for ( window = raster->cur_window; window >= 0; window-- ) {
 		/* go through the Z levels, and render each bucket */
 		for ( z = raster->min_z; z <= raster->max_z; z++ ) {
-			polygon* poly = raster->poly_sorted_list[ z ];
-			while (poly != NULL) {
-				if (poly->window == window) {
-					model2_3d_project(poly);
-					model2_3d_render(poly, cliprect);
-				}
-				poly = poly->next;
+			polygon* poly;
+			for ( poly = raster->poly_sorted_list[ z ]; poly != NULL; poly = poly->next ) {
+				if (poly->window != window)
+					continue;
+				model2_3d_project(poly);
+				if (model2_3d_setup(poly, &m_job.clip))
+					m_draw_list[ m_draw_count++ ] = poly;
 			}
 		}
 	}
+}
 
-	composite_3d(bitmap, cliprect);
-	m_render_done = 1;
+/**
+ * Draw a band of the 3D frame, over what the previous frame drew
+ */
+static void render_band(m2_band* band)
+{
+	int y, i;
+
+	/* clear what the previous frame drew */
+	if (m_dirty_minx <= m_dirty_maxx)
+		for ( y = MAX(m_dirty_miny, band->miny); y <= MIN(m_dirty_maxy, band->maxy); y++ )
+			memset(&m_destmap[ y * DEST_W + m_dirty_minx ], 0, (m_dirty_maxx - m_dirty_minx + 1) * sizeof(UINT32));
+
+	band->dirty_minx = band->dirty_miny = DEST_W;
+	band->dirty_maxx = band->dirty_maxy = -1;
+	memset(band->texcolor, 0, sizeof(band->texcolor));
+
+	for ( i = 0; i < m_draw_count; i++ )
+		model2_3d_render(band, m_draw_list[ i ]);
+}
+
+/**
+ * Put a band of the 3D frame in the bitmap, and the high priority tiles over it
+ */
+static void composite_band(const m2_band* band)
+{
+	int x, y;
+
+	for ( y = band->miny; y <= band->maxy; y++ ) {
+		UINT16* dst = (UINT16*)m_job.bitmap->line[ y ];
+		const UINT16* over = (const UINT16*)m_overlay->line[ y ];
+		if (m_job.draw != M2_DRAW_NONE && y >= band->dirty_miny && y <= band->dirty_maxy) {
+			const UINT32* src = &m_destmap[ y * DEST_W ];
+			int minx = MAX(band->dirty_minx, m_job.clip.min_x);
+			int maxx = MIN(band->dirty_maxx, m_job.clip.max_x);
+			for ( x = minx; x <= maxx; x++ ) {
+				UINT32 c = src[ x ];
+				if (c)
+					dst[ x ] = (UINT16)c;
+			}
+		}
+		for ( x = m_job.clip.min_x; x <= m_job.clip.max_x; x++ )
+			if (over[ x ] != M2_OVERLAY_EMPTY)
+				dst[ x ] = over[ x ];
+	}
+}
+
+/**
+ * Complete the frame. It can run in the asynchronous thread, so it uses only
+ * the state in m_job, the polygons, the textures and the 3D frame.
+ */
+static void render_async(void* arg)
+{
+	int rows = m_job.clip.max_y - m_job.clip.min_y + 1;
+	int count = 1;
+	int i;
+
+	(void)arg;
+
+	if (m_job.draw == M2_DRAW_NEW)
+		render_list();
+
+#ifdef _OPENMP
+	/* more bands than threads, as the polygons aren't distributed uniformly */
+	if (omp_get_max_threads() > 1)
+		count = MIN(omp_get_max_threads() * 4, M2_BAND_MAX);
+#pragma omp parallel for schedule(dynamic)
+#endif
+	for ( i = 0; i < count; i++ ) {
+		m2_band* band = &m_band[ i ];
+		band->miny = m_job.clip.min_y + rows * i / count;
+		band->maxy = m_job.clip.min_y + rows * (i + 1) / count - 1;
+		if (m_job.draw == M2_DRAW_NEW)
+			render_band(band);
+		else {
+			band->dirty_minx = m_dirty_minx;
+			band->dirty_maxx = m_dirty_maxx;
+			band->dirty_miny = m_dirty_miny;
+			band->dirty_maxy = m_dirty_maxy;
+		}
+		composite_band(band);
+	}
+
+	if (m_job.draw == M2_DRAW_NEW) {
+		m_dirty_minx = m_dirty_miny = DEST_W;
+		m_dirty_maxx = m_dirty_maxy = -1;
+		for ( i = 0; i < count; i++ ) {
+			m_dirty_minx = MIN(m_dirty_minx, m_band[ i ].dirty_minx);
+			m_dirty_maxx = MAX(m_dirty_maxx, m_band[ i ].dirty_maxx);
+			m_dirty_miny = MIN(m_dirty_miny, m_band[ i ].dirty_miny);
+			m_dirty_maxy = MAX(m_dirty_maxy, m_band[ i ].dirty_maxy);
+		}
+	}
+
+	for ( i = 0; i < 2; i++ )
+		if (m_job.gun_flag[ i ])
+			draw_crosshair(m_job.bitmap, m_job.gun_x[ i ], m_job.gun_y[ i ], &m_job.clip, i);
 }
 
 WRITE32_HANDLER(model2_3d_zclip_w)
@@ -2986,20 +3136,20 @@ static void find_gun_ports(void)
 	}
 }
 
-static void draw_gun_crosshairs(mame_bitmap* bitmap, const rectangle* cliprect)
+static void find_gun_crosshairs(void)
 {
 	const rectangle* visible = &Machine->visible_area;
 	int p;
 
 	for ( p = 0; p < 2; p++ ) {
 		int x, y;
-		if (m_gun_port[ p ][ 0 ] < 0 || m_gun_port[ p ][ 1 ] < 0)
+		m_job.gun_flag[ p ] = m_gun_port[ p ][ 0 ] >= 0 && m_gun_port[ p ][ 1 ] >= 0;
+		if (!m_job.gun_flag[ p ])
 			continue;
 		x = (readinputport(m_gun_port[ p ][ 0 ]) & 0xff) - m_gun_min[ p ][ 0 ];
 		y = (readinputport(m_gun_port[ p ][ 1 ]) & 0xff) - m_gun_min[ p ][ 1 ];
-		x = visible->min_x + x * (visible->max_x - visible->min_x) / (m_gun_max[ p ][ 0 ] - m_gun_min[ p ][ 0 ]);
-		y = visible->min_y + y * (visible->max_y - visible->min_y) / (m_gun_max[ p ][ 1 ] - m_gun_min[ p ][ 1 ]);
-		draw_crosshair(bitmap, x, y, cliprect, p);
+		m_job.gun_x[ p ] = visible->min_x + x * (visible->max_x - visible->min_x) / (m_gun_max[ p ][ 0 ] - m_gun_min[ p ][ 0 ]);
+		m_job.gun_y[ p ] = visible->min_y + y * (visible->max_y - visible->min_y) / (m_gun_max[ p ][ 1 ] - m_gun_min[ p ][ 1 ]);
 	}
 }
 
@@ -3017,8 +3167,11 @@ VIDEO_START(model2)
 	m_raster->poly_list = auto_malloc(MAX_POLYGONS * sizeof(polygon));
 	m_raster->poly_sorted_list = auto_malloc(0x10000 * sizeof(polygon*));
 	m_destmap = auto_malloc(DEST_W * DEST_H * sizeof(UINT32));
-	if (!m_raster || !m_geo || !m_raster->poly_list || !m_raster->poly_sorted_list || !m_destmap)
+	m_draw_list = auto_malloc(MAX_POLYGONS * sizeof(polygon*));
+	m_overlay = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, Machine->color_depth);
+	if (!m_raster || !m_geo || !m_raster->poly_list || !m_raster->poly_sorted_list || !m_destmap || !m_draw_list || !m_overlay)
 		return 1;
+	model2_render_pending = 0;
 	memset(m_destmap, 0, DEST_W * DEST_H * sizeof(UINT32));
 	memset(m_raster->poly_sorted_list, 0, 0x10000 * sizeof(polygon*));
 	m_dirty_minx = m_dirty_miny = DEST_W;
@@ -3096,6 +3249,8 @@ VIDEO_UPDATE(model2)
 {
 	int layer;
 
+	model2_render_wait();
+
 	model2_palette_refresh();
 	sys24_tile_update();
 
@@ -3104,16 +3259,39 @@ VIDEO_UPDATE(model2)
 	/*
 	 * as MAME: the low priority pixels of the tile layers, back to front
 	 * (tilemap B, layers 3 and 2, then A, layers 1 and 0), the polygons over
-	 * them, then the high priority pixels of the tile layers over all
+	 * them, then the high priority pixels of the tile layers over all.
+	 * The last ones are drawn apart, as the polygons come later
 	 */
 	for ( layer = 3; layer >= 0; layer-- )
 		sys24_tile_draw(bitmap, cliprect, layer << 1, 0, 0);
 
-	render_polygons(bitmap, cliprect);
-
+	fillbitmap(m_overlay, M2_OVERLAY_EMPTY, cliprect);
 	for ( layer = 3; layer >= 0; layer-- )
-		sys24_tile_draw(bitmap, cliprect, (layer << 1) | 1, 0, 0);
+		sys24_tile_draw(m_overlay, cliprect, (layer << 1) | 1, 0, 0);
 
-	draw_gun_crosshairs(bitmap, cliprect);
+	m_job.bitmap = bitmap;
+	m_job.clip = *cliprect;
+	find_gun_crosshairs();
+
+	if (m_render_done) {
+		/* if the geometrizer hasn't presented a new frame, show the previous frame */
+		m_job.draw = M2_DRAW_PREVIOUS;
+	} else if (m_raster->poly_list_index == 0) {
+		m_job.draw = M2_DRAW_NONE;
+	} else {
+		m_job.draw = M2_DRAW_NEW;
+		m_job.crtc_xoffset = m_crtc_xoffset;
+		m_job.crtc_yoffset = m_crtc_yoffset;
+		m_job.xoffs = m_xoffs;
+		m_job.yoffs = m_yoffs;
+		memcpy(m_job.palram, model2_palram + 0x1000, sizeof(m_job.palram));
+		memcpy(m_job.colorxlat, model2_colorxlat, sizeof(m_job.colorxlat));
+		memcpy(m_job.lumaram, model2_lumaram, sizeof(m_job.lumaram));
+		m_render_done = 1;
+	}
+
+	model2_render_pending = 1;
+	m_job.id = osd_async_run(render_async, 0);
+	video_update_async(m_job.id);
 }
 

@@ -10,6 +10,8 @@
  * emulated, if the game writes it only at the end of the frame, or if the
  * OpenGL rendering is in use (osdgl.h). With OpenGL, the full refresh makes
  * the bitmap transparent.
+ * The game can complete the bitmap in a function queued to the asynchronous
+ * thread of the OSD, while the next frame is emulated (video_update_async()).
  * The snapshots are saved by the OSD.
  */
 
@@ -247,6 +249,9 @@ static void video_pause(int pause)
 static void video_exit(void)
 {
 	int i;
+
+	/* the function reads the memory of the driver, released after the exit */
+	video_update_async_wait();
 
 	/* stop recording any movie */
 	record_movie_stop();
@@ -639,6 +644,10 @@ void update_video_and_audio(void)
 {
 	int skipped_it = osd_skip_this_frame();
 
+	/* without the sharing the OSD copies the bitmap in this thread */
+	if (!current_display.game_bitmap_shared)
+		video_update_async_wait();
+
 #if defined(MAME_DEBUG) && !defined(NEW_DEBUGGER)
 	debug_trace_delay = 0;
 #endif
@@ -751,6 +760,23 @@ static void recompute_fps(int skipped_it)
 }
 
 /**
+ * Complete the screen bitmap in a function queued with osd_async_run().
+ */
+void video_update_async(unsigned id)
+{
+	current_display.game_bitmap_async = id;
+}
+
+/**
+ * Wait the completion of the screen bitmap.
+ */
+void video_update_async_wait(void)
+{
+	osd_async_wait(current_display.game_bitmap_async);
+	current_display.game_bitmap_async = 0;
+}
+
+/**
  * Handle frameskipping and UI, plus updating the screen during normal
  * operations
  */
@@ -765,6 +791,9 @@ void updatescreen(void)
 	/* The OSD can still be displaying the previous frame from the bitmap. */
 	if (bitmap_shared)
 		osd_game_bitmap_wait();
+
+	/* the OSD doesn't wait for the function if it doesn't display the frame */
+	video_update_async_wait();
 
 	/* if we're not skipping this frame, draw the screen */
 	if (!osd_skip_this_frame()) {
