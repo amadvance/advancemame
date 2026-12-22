@@ -4,6 +4,11 @@
  * Core MAME video routines.
  */
 
+/*
+ * Differences from MAME:
+ * The snapshots are saved by the OSD.
+ */
+
 #include "osdepend.h"
 #include "driver.h"
 #include "artwork.h"
@@ -809,43 +814,12 @@ void save_screen_snapshot_as(mame_file* fp, mame_bitmap* bitmap)
 }
 
 /**
- * Open the next non-existing file of type
- * filetype according to our numbering scheme
- */
-static mame_file* mame_fopen_next(int filetype)
-{
-	char name[FILENAME_MAX];
-	int seq;
-
-	/* avoid overwriting existing files */
-	/* first of all try with "gamename.xxx" */
-	sprintf(name, "%.8s", Machine->gamedrv->name);
-	if (mame_faccess(name, filetype)) {
-		seq = 0;
-		do{
-			/* otherwise use "nameNNNN.xxx" */
-			sprintf(name, "%.4s%04d", Machine->gamedrv->name, seq++);
-		} while (mame_faccess(name, filetype));
-	}
-
-	return mame_fopen(Machine->gamedrv->name, name, filetype, 1);
-}
-
-/**
  * Save a snapshot.
  */
 void save_screen_snapshot(mame_bitmap* bitmap)
 {
-#if 1 /* AdvanceMAME has its snapshot code */
+	/* AdvanceMAME has its snapshot code */
 	osd_save_snapshot();
-#else
-	mame_file* fp;
-
-	if ((fp = mame_fopen_next(FILETYPE_SCREENSHOT)) != NULL) {
-		save_screen_snapshot_as(fp, bitmap);
-		mame_fclose(fp);
-	}
-#endif
 }
 
 /**
