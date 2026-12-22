@@ -1,5 +1,12 @@
 // license:BSD-3-Clause
 // copyright-holders:Ville Linde
+/*
+ * Texas Instruments TMS320C51 DSP emulator
+ */
+/*
+ * Differences from MAME:
+ * - Only the TMS320C51 is emulated, without the serial port and the I/O space.
+ */
 
 #include "driver.h"
 #include "tms32051.h"
@@ -206,21 +213,10 @@ static void tms_reset(void)
 	int i;
 	UINT16 src, dst, length;
 
-	src = 0x7800;
-	dst = DM_READ16(src++);
-	length = DM_READ16(src++);
-
-	CHANGE_PC(dst);
-
-	for (i = 0; i < length; i++) {
-		UINT16 data = DM_READ16(src++);
-		PM_WRITE16(dst++, data);
-	}
-
 	tms.st0.intm = 1;
 	tms.st0.ov = 0;
 	tms.st1.c = 1;
-	tms.st1.cnf = 0;
+	tms.st1.cnf = 1;
 	tms.st1.hm = 1;
 	tms.st1.pm = 0;
 	tms.st1.sxm = 1;
@@ -230,11 +226,27 @@ static void tms_reset(void)
 	tms.pmst.iptr = 0;
 	tms.pmst.ndx = 0;
 	tms.pmst.ovly = 0;
-	tms.pmst.ram = 0;
+	tms.pmst.ram = 1;
+	tms.pmst.mpmc = 0;
 	tms.pmst.trm = 0;
 	tms.ifr = 0;
 	tms.cbcr = 0;
 	tms.rptc = -1;
+
+	/*
+	 * Simulate the boot loader of the internal ROM. The length is limited to the
+	 * shared RAM, because a soft reset can find a wrong one.
+	 */
+	src = 0x7800;
+	dst = DM_READ16(src++);
+	length = DM_READ16(src++);
+
+	CHANGE_PC(dst);
+
+	for (i = 0; i < (length & 0x7ff); ++i) {
+		UINT16 data = DM_READ16(src++);
+		PM_WRITE16(dst++, data);
+	}
 }
 
 static void check_interrupts(void)
@@ -396,6 +408,12 @@ static READ16_HANDLER(cpuregs_r)
 	case 0x15 :      return tms.ar[5];
 	case 0x16 :      return tms.ar[6];
 	case 0x17 :      return tms.ar[7];
+	case 0x18 :      return tms.indx;
+	case 0x19 :      return tms.arcr;
+	case 0x1a :      return tms.cbsr1;
+	case 0x1b :      return tms.cber1;
+	case 0x1c :      return tms.cbsr2;
+	case 0x1d :      return tms.cber2;
 	case 0x1e :      return tms.cbcr;
 	case 0x1f :      return tms.bmar;
 	case 0x24 :      return tms.timer.tim;
@@ -446,6 +464,7 @@ static WRITE16_HANDLER(cpuregs_w)
 	}
 
 	case 0x09 :      tms.brcr = data; break;
+	case 0x0d :      tms.treg1 = data; break;
 	case 0x0e :      tms.treg2 = data; break;
 	case 0x0f :      tms.dbmr = data; break;
 	case 0x10 :      tms.ar[0] = data; break;
@@ -485,7 +504,7 @@ static WRITE16_HANDLER(cpuregs_w)
 }
 
 static ADDRESS_MAP_START(internal_pgm, ADDRESS_SPACE_PROGRAM, 16)
-	AM_RANGE(0x2000, 0x23ff) AM_RAM
+	AM_RANGE(0x2000, 0x23ff) AM_RAM AM_SHARE(12)
 	AM_RANGE(0xfe00, 0xffff) AM_RAM AM_SHARE(11)
 ADDRESS_MAP_END
 
@@ -494,6 +513,7 @@ static ADDRESS_MAP_START(internal_data, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x0060, 0x007f) AM_RAM
 	AM_RANGE(0x0100, 0x02ff) AM_RAM AM_SHARE(11)
 	AM_RANGE(0x0300, 0x04ff) AM_RAM
+	AM_RANGE(0x0800, 0x0bff) AM_RAM AM_SHARE(12)
 ADDRESS_MAP_END
 
 static void tms_set_info(UINT32 state, union cpuinfo* info)

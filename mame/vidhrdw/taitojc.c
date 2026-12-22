@@ -3,6 +3,13 @@
 /*
  * Taito JC video hardware.
  */
+/*
+ * Differences from MAME:
+ * - The polygon commands are stored, and rendered all together when the DSP starts
+ *   the rendering, instead of rendering each command when it is completed.
+ * - A single frame buffer is used, cleared at the start of the rendering, because
+ *   the whole frame is always rendered in one step.
+ */
 #include "driver.h"
 #include "vidhrdw/poly.h"
 #include "taitojc.h"
@@ -344,6 +351,8 @@ static void render_texture_scan(void* dest, INT32 scanline, const poly_extent* e
 	UINT16* zb = JC_BITMAP16(extra->zbuffer, scanline, 0);
 	int tex_wrap_x = extra->tex_wrap_x;
 	int tex_wrap_y = extra->tex_wrap_y;
+	int tex_mask_x = (0x08 << tex_wrap_x) - 1;
+	int tex_mask_y = (0x08 << tex_wrap_y) - 1;
 	int tex_base_x = extra->tex_base_x;
 	int tex_base_y = extra->tex_base_y;
 	int x;
@@ -357,13 +366,13 @@ static void render_texture_scan(void* dest, INT32 scanline, const poly_extent* e
 		if (!tex_wrap_x) {
 			iu = ((int)u >> 4) & 0x7ff;
 		} else {
-			iu = (tex_base_x + (((int)u >> 4) & 0x3f)) & 0x7ff;
+			iu = (tex_base_x + (((int)u >> 4) & tex_mask_x)) & 0x7ff;
 		}
 
 		if (!tex_wrap_y) {
 			iv = ((int)v >> 4) & 0x7ff;
 		} else {
-			iv = (tex_base_y + (((int)v >> 4) & 0x3f)) & 0x7ff;
+			iv = (tex_base_y + (((int)v >> 4) & tex_mask_y)) & 0x7ff;
 		}
 
 		texel = extra->texture[(iv * 2048) + iu];
@@ -395,6 +404,24 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 		UINT16 cmd = polygon_fifo[ptr++];
 
 		switch (cmd & 0x7) {
+		case 0x01 :
+		{
+			/* gouraud shaded triangle, used by Landing Gear */
+			for (i = 0; i < 3; ++i) {
+				vert[i].p[1] = polygon_fifo[ptr++];
+				vert[i].y = (INT16)(polygon_fifo[ptr++]);
+				vert[i].x = (INT16)(polygon_fifo[ptr++]);
+				vert[i].p[0] = (UINT16)(polygon_fifo[ptr++]);
+			}
+
+			if (vert[0].p[0] < 0x8000 && vert[1].p[0] < 0x8000 && vert[2].p[0] < 0x8000) {
+				if (vert[0].p[1] == vert[1].p[1] && vert[1].p[1] == vert[2].p[1])
+					jc_render_triangle(jc.m_framebuffer, &Machine->visible_area, render_solid_scan, 2, &vert[0], &vert[1], &vert[2]);
+				else
+					jc_render_triangle(jc.m_framebuffer, &Machine->visible_area, render_shade_scan, 2, &vert[0], &vert[1], &vert[2]);
+			}
+			break;
+		}
 		case 0x03 :
 		{
 
@@ -408,13 +435,13 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 			extra->tex_base_x = ((texbase >> 0) & 0xff) << 4;
 			extra->tex_base_y = ((texbase >> 8) & 0xff) << 4;
 
-			extra->tex_wrap_x = (cmd & 0xc0) ? 1 : 0;
-			extra->tex_wrap_y = (cmd & 0x30) ? 1 : 0;
+			extra->tex_wrap_x = (cmd >> 6) & 3;
+			extra->tex_wrap_y = (cmd >> 4) & 3;
 
 			for (i = 0; i < 3; i++) {
-				vert[i].p[3] = polygon_fifo[ptr++];
-				vert[i].p[2] = (UINT16)(polygon_fifo[ptr++]);
-				vert[i].p[1] = (UINT16)(polygon_fifo[ptr++]);
+				vert[i].p[3] = polygon_fifo[ptr++] + 0.5; /* palette */
+				vert[i].p[2] = (INT16)(polygon_fifo[ptr++]);
+				vert[i].p[1] = (INT16)(polygon_fifo[ptr++]);
 				vert[i].y = (INT16)(polygon_fifo[ptr++]);
 				vert[i].x = (INT16)(polygon_fifo[ptr++]);
 				vert[i].p[0] = (UINT16)(polygon_fifo[ptr++]);
@@ -460,19 +487,19 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 			extra->tex_base_x = ((texbase >> 0) & 0xff) << 4;
 			extra->tex_base_y = ((texbase >> 8) & 0xff) << 4;
 
-			extra->tex_wrap_x = (cmd & 0xc0) ? 1 : 0;
-			extra->tex_wrap_y = (cmd & 0x30) ? 1 : 0;
+			extra->tex_wrap_x = (cmd >> 6) & 3;
+			extra->tex_wrap_y = (cmd >> 4) & 3;
 
 			for (i = 0; i < 4; i++) {
-				vert[i].p[3] = polygon_fifo[ptr++];
-				vert[i].p[2] = (UINT16)(polygon_fifo[ptr++]);
-				vert[i].p[1] = (UINT16)(polygon_fifo[ptr++]);
+				vert[i].p[3] = polygon_fifo[ptr++] + 0.5; /* palette */
+				vert[i].p[2] = (INT16)(polygon_fifo[ptr++]);
+				vert[i].p[1] = (INT16)(polygon_fifo[ptr++]);
 				vert[i].y = (INT16)(polygon_fifo[ptr++]);
 				vert[i].x = (INT16)(polygon_fifo[ptr++]);
 				vert[i].p[0] = (UINT16)(polygon_fifo[ptr++]);
 			}
 
-			if (vert[0].p[0] < 0x8000 && vert[1].p[0] < 0x8000 && vert[2].p[0] < 0x8000 && vert[3].p[0] < 0x8000) {
+			if (vert[0].p[0] < 0xc000 && vert[1].p[0] < 0xc000 && vert[2].p[0] < 0xc000 && vert[3].p[0] < 0xc000) {
 				jc_render_quad(jc.m_framebuffer, &Machine->visible_area, render_texture_scan, 4, &vert[0], &vert[1], &vert[2], &vert[3]);
 			}
 			break;

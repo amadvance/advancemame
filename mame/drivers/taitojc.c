@@ -316,6 +316,13 @@
  *       ROM  .65 is 27C512, linked to 68HC11 MCU
  *       *    Unpopulated socket.
  */
+/*
+ * Differences from MAME:
+ * - The pending interrupts of the main CPU are tracked in the driver, because the
+ *   68000 core keeps a single interrupt level and would lose the DSP requests.
+ * - The undumped internal ROM of the DSP is not listed in the ROM sets. Dangerous
+ *   Curves always uses the program rebuilt by its driver init.
+ */
 
 #include "driver.h"
 #include "taito_f3.h"
@@ -800,6 +807,7 @@ static WRITE16_HANDLER(dsp_viewport_w)
 
 static WRITE16_HANDLER(dsp_projection_w)
 {
+	int x, y, z;
 
 	jc.m_projection_data[offset] = (INT16)(data);
 
@@ -811,7 +819,31 @@ static WRITE16_HANDLER(dsp_projection_w)
 			jc.m_projected_point_y = 0;
 			jc.m_projected_point_x = 0;
 		}
+
+		y = jc.m_projection_data[0];
+		x = jc.m_projection_data[1];
+		z = jc.m_projection_data[2];
+		jc.m_clip_flags = (y > z ? 0x01 : 0) | (y < -z ? 0x02 : 0)
+			| (x > z ? 0x04 : 0) | (x < -z ? 0x08 : 0)
+			| (z > jc.m_projection_data[4] ? 0x10 : 0) | (z < jc.m_projection_data[3] ? 0x20 : 0);
+		jc.m_clip_or |= jc.m_clip_flags;
+		jc.m_clip_and &= jc.m_clip_flags;
 	}
+}
+
+static READ16_HANDLER(dsp_clip_r)
+{
+	switch (offset) {
+	case 0 : return jc.m_clip_flags;
+	case 1 : return jc.m_clip_or;
+	default : return jc.m_clip_and;
+	}
+}
+
+static WRITE16_HANDLER(dsp_clip_reset_w)
+{
+	jc.m_clip_or = 0;
+	jc.m_clip_and = 0x3f;
 }
 
 static READ16_HANDLER(dsp_projection_r)
@@ -845,8 +877,19 @@ static WRITE16_HANDLER(dsp_intersection_w)
 
 static READ16_HANDLER(dsp_intersection_r)
 {
+	int length = jc.m_intersection_data[2];
+	int product, remainder;
 
-	return (INT16)((jc.m_intersection_data[0] * jc.m_intersection_data[1]) / jc.m_intersection_data[2]);
+	if (!length)
+		return 0;
+
+	/*
+	 * Round toward minus infinity, so that traversing a shared edge backwards gives
+	 * the same point, without cracks between the polygons.
+	 */
+	product = jc.m_intersection_data[0] * jc.m_intersection_data[1];
+	remainder = product % length;
+	return product / length - (remainder != 0 && (remainder < 0) != (length < 0));
 }
 
 static READ16_HANDLER(dsp_to_main_r)
@@ -877,6 +920,12 @@ static ADDRESS_MAP_START(tms_program_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x6000, 0x7fff) AM_RAM
 ADDRESS_MAP_END
 
+static ADDRESS_MAP_START(dangcurv_tms_program_map, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x0000, 0x1fff) AM_ROM
+	AM_RANGE(0x4000, 0x5fff) AM_RAM
+	AM_RANGE(0x6000, 0x7fff) AM_RAM
+ADDRESS_MAP_END
+
 static ADDRESS_MAP_START(tms_data_map, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x6a01, 0x6a02) AM_WRITE(dsp_unk2_w)
 	AM_RANGE(0x6a11, 0x6a12) AM_NOP
@@ -884,7 +933,9 @@ static ADDRESS_MAP_START(tms_data_map, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x6b22, 0x6b22) AM_WRITE(dsp_texture_w)
 	AM_RANGE(0x6b23, 0x6b23) AM_READWRITE(dsp_texaddr_r, dsp_texaddr_w)
 	AM_RANGE(0x6c00, 0x6c01) AM_READWRITE(dsp_rom_r, dsp_rom_w)
-	AM_RANGE(0x7000, 0x7002) AM_WRITE(dsp_projection_w)
+	AM_RANGE(0x7000, 0x7004) AM_WRITE(dsp_projection_w)
+	AM_RANGE(0x7006, 0x7006) AM_WRITE(dsp_clip_reset_w)
+	AM_RANGE(0x7005, 0x7007) AM_READ(dsp_clip_r)
 	AM_RANGE(0x7010, 0x7012) AM_WRITE(dsp_intersection_w)
 	AM_RANGE(0x7013, 0x7015) AM_WRITE(dsp_viewport_w)
 	AM_RANGE(0x701b, 0x701b) AM_READ(dsp_intersection_r)
@@ -1080,6 +1131,9 @@ static MACHINE_RESET(taitojc)
 
 	memset(jc.m_viewport_data, 0, sizeof(jc.m_viewport_data));
 	memset(jc.m_projection_data, 0, sizeof(jc.m_projection_data));
+	jc.m_clip_flags = 0;
+	jc.m_clip_or = 0;
+	jc.m_clip_and = 0x3f;
 	memset(jc.m_intersection_data, 0, sizeof(jc.m_intersection_data));
 
 	cpunum_set_input_line(3, INPUT_LINE_RESET, ASSERT_LINE);
@@ -1113,7 +1167,7 @@ static MACHINE_DRIVER_START(taitojc)
 	MDRV_CPU_PROGRAM_MAP(hc11_pgm_map, 0)
 	MDRV_CPU_IO_MAP(hc11_io_map, 0)
 
-	MDRV_CPU_ADD(TMS32051, 50000000)
+	MDRV_CPU_ADD_TAG("dsp", TMS32051, 50000000)
 	MDRV_CPU_PROGRAM_MAP(tms_program_map, 0)
 	MDRV_CPU_DATA_MAP(tms_data_map, 0)
 
@@ -1138,6 +1192,15 @@ static MACHINE_DRIVER_START(taitojc)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(dangcurv)
+	MDRV_IMPORT_FROM(taitojc)
+	MDRV_CPU_MODIFY("dsp")
+	MDRV_CPU_PROGRAM_MAP(dangcurv_tms_program_map, 0)
+
+	/* the monitor test draws a 496 x 384 crosshatch starting at (0, 8) */
+	MDRV_VISIBLE_AREA(0, 495, 8, 391)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(dendego2)
 	MDRV_IMPORT_FROM(taitojc)
 	MDRV_SOUND_ADD(OKIM6295, 1056000 / 132)
@@ -1153,10 +1216,84 @@ static DRIVER_INIT(taitojc)
 	jc.m_dsp_idle_pc = 0x404c;
 }
 
+/*
+ * The 68040 uploads the geometry overlay of the game at 0x2000 and a library marked
+ * "Ver 1.0 Rev C Mar.6" at 0x4000. The overlay also calls the undumped E07-11, whose
+ * entry points are found by matching the dispatch table of the overlay with the one
+ * of the library at 0x41e1, and are redirected to the equivalent library routines.
+ */
+static void dangcurv_reconstruct_dsp(void)
+{
+	static const UINT16 redirects[][2] = {
+		/* display list commands */
+		{ 0x0204, 0x4224 }, { 0x0207, 0x4227 }, { 0x020a, 0x422a }, { 0x020f, 0x422f },
+		{ 0x0214, 0x4234 }, { 0x0218, 0x4238 }, { 0x023c, 0x425c }, { 0x0246, 0x4266 },
+		{ 0x0268, 0x4298 }, { 0x0278, 0x42a8 }, { 0x027a, 0x42aa }, { 0x0285, 0x42b5 },
+		{ 0x0294, 0x42c4 }, { 0x0298, 0x42c8 }, { 0x029e, 0x42ce }, { 0x02a3, 0x42d3 },
+		/* geometry helpers called directly by the overlay */
+		{ 0x02b6, 0x42e8 }, { 0x03b7, 0x43e9 }, { 0x0534, 0x4567 }, { 0x06d9, 0x0f8e },
+		{ 0x0707, 0x0fbc }, { 0x073a, 0x472a }, { 0x0769, 0x4759 }
+	};
+	static const UINT16 intersections[][2] = {
+		{ 0x062b, 0x467f }, { 0x062f, 0x4683 }, { 0x0661, 0x46b5 },
+		{ 0x0675, 0x46c9 }, { 0x0688, 0x46dc }, { 0x069f, 0x46f3 }
+	};
+	static const UINT16 clip_plane[] = {
+		0x696b, 0xa86b, 0x036a, 0x906a, /* LACL 6bh / BLDD #036ah,6bh / SACL 6ah */
+		0x7a80, 0x45ea, /* CALL clip against one plane */
+		0x696b, 0xa86b, 0x036a, 0x906a,
+		0xef00 /* RET */
+	};
+	static const UINT16 clip_send[] = { 0x696b, 0xa86b, 0x036a, 0x906a, 0x7980, 0x4779 };
+	static const UINT16 packet_send[] = { 0xbf08, 0x0400, 0x7980, 0x4553 }; /* LAR AR0,#packet / B send packet */
+	UINT16* rom = (UINT16*)memory_region(REGION_CPU4);
+	UINT32* main_rom = (UINT32*)memory_region(REGION_CPU1);
+	int i;
+
+	rom[0x0203] = 0xef00; /* RET, adjacent to the next entry */
+	for (i = 0; i < sizeof(redirects) / sizeof(redirects[0]); ++i) {
+		rom[redirects[i][0]] = 0x7980; /* B target */
+		rom[redirects[i][0] + 1] = redirects[i][1];
+	}
+
+	/*
+	 * The overlay passes the destination vertex in AR0. The library also expects a
+	 * copy in the data word 0x0363 when it projects the interpolated vertex.
+	 */
+	for (i = 0; i < sizeof(intersections) / sizeof(intersections[0]); ++i) {
+		rom[intersections[i][0]] = 0x8063; /* SAR AR0,63h */
+		rom[intersections[i][0] + 1] = 0x7980; /* B target */
+		rom[intersections[i][0] + 2] = intersections[i][1];
+	}
+
+	/*
+	 * The two versions keep the start and end of the clip list in opposite order at
+	 * 0x036a and 0x036b. Exchange them around each clipping pass and before sending
+	 * the finished list to the renderer.
+	 */
+	memcpy(rom + 0x05a9, clip_plane, sizeof(clip_plane));
+	memcpy(rom + 0x0789, clip_send, sizeof(clip_send));
+
+	/*
+	 * The library builds a polygon packet at 0x03d6, overlapping the clipped vertices
+	 * of the overlay at 0x03d8 and 0x03e0. The main ROM also contains the library
+	 * linked for 0x0800: take from it the two packet builders and build the packet in
+	 * the idle list buffer of the overlay.
+	 */
+	for (i = 0x0f8e; i <= 0x0fee; ++i) {
+		UINT32 address = 0x8c31a + 2 * (i - 0x0800);
+		rom[i] = address & 2 ? main_rom[address / 4] & 0xffff : main_rom[address / 4] >> 16;
+	}
+	rom[0x0f92] = 0x0400; /* LAR AR1,#packet */
+	rom[0x0fc0] = 0x0400;
+	memcpy(rom + 0x0d51, packet_send, sizeof(packet_send));
+}
+
 static DRIVER_INIT(dangcurv)
 {
 	init_taitojc();
 	jc.m_has_dsp_hack = 0;
+	dangcurv_reconstruct_dsp();
 }
 
 static DRIVER_INIT(dendego)
@@ -2036,6 +2173,8 @@ ROM_START(dangcurv) /* Dangerous Curves Ver 2.9 O */
 	ROM_REGION(0x010000, REGION_USER1, 0) /* MC68HC11M0 code */
 	ROM_LOAD("e09-29.ic65", 0x000000, 0x010000, CRC(80ac1428) SHA1(5a2a1e60a11ecdb8743c20ddacfb61f9fd00f01c))
 
+	ROM_REGION(0x4000, REGION_CPU4, ROMREGION_ERASE00) /* TMS320C51 internal ROM, not dumped and rebuilt by the driver init */
+
 	ROM_REGION(0x1800000, REGION_GFX1, 0)
 	ROM_LOAD32_WORD("e09-05.ic9", 0x0800002, 0x200000, CRC(a948782f) SHA1(2a2b0d2955e036ddf424c54131435a20dbba3dd4))
 	ROM_LOAD32_WORD("e09-13.ic22", 0x0800000, 0x200000, CRC(985859e2) SHA1(8af9a73eba2151a5ef60799682fe667663a42743))
@@ -2090,6 +2229,8 @@ ROM_START(dangcurvj) /* Dangerous Curves Ver 2.2 J */
 	ROM_REGION(0x010000, REGION_USER1, 0) /* MC68HC11M0 code */
 	ROM_LOAD("e09-29.ic65", 0x000000, 0x010000, CRC(80ac1428) SHA1(5a2a1e60a11ecdb8743c20ddacfb61f9fd00f01c))
 
+	ROM_REGION(0x4000, REGION_CPU4, ROMREGION_ERASE00) /* TMS320C51 internal ROM, not dumped and rebuilt by the driver init */
+
 	ROM_REGION(0x1800000, REGION_GFX1, 0)
 	ROM_LOAD32_WORD("e09-05.ic9", 0x0800002, 0x200000, CRC(a948782f) SHA1(2a2b0d2955e036ddf424c54131435a20dbba3dd4))
 	ROM_LOAD32_WORD("e09-13.ic22", 0x0800000, 0x200000, CRC(985859e2) SHA1(8af9a73eba2151a5ef60799682fe667663a42743))
@@ -2117,8 +2258,8 @@ ROM_START(dangcurvj) /* Dangerous Curves Ver 2.2 J */
 	ROM_LOAD16_BYTE("e09-20.ic35", 0xc00000, 0x200000, CRC(9652a5c4) SHA1(2933e4e8e57ff618ce21721036d96347471c5539))
 ROM_END
 
-GAME(1995, dangcurv, 0, taitojc, dangcurv, dangcurv, ROT0, "Taito", "Dangerous Curves (Ver 2.9 O)", GAME_NOT_WORKING | GAME_NO_SOUND)
-GAME(1995, dangcurvj, dangcurv, taitojc, dangcurv, dangcurv, ROT0, "Taito", "Dangerous Curves (Ver 2.2 J)", GAME_NOT_WORKING | GAME_NO_SOUND)
+GAME(1995, dangcurv, 0, dangcurv, dangcurv, dangcurv, ROT0, "Taito", "Dangerous Curves (Ver 2.9 O)", GAME_IMPERFECT_GRAPHICS)
+GAME(1995, dangcurvj, dangcurv, dangcurv, dangcurv, dangcurv, ROT0, "Taito", "Dangerous Curves (Ver 2.2 J)", GAME_IMPERFECT_GRAPHICS)
 GAME(1995, landgear, 0, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 4.2 O)", GAME_IMPERFECT_GRAPHICS)
 GAME(1995, landgearj, landgear, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 4.2 J)", GAME_IMPERFECT_GRAPHICS)
 GAME(1995, landgeara, landgear, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 3.1 O)", GAME_IMPERFECT_GRAPHICS)
