@@ -13,7 +13,10 @@ struct taitojc_state {
 	int m_viewport_data[3];
 	INT32 m_projected_point_x;
 	INT32 m_projected_point_y;
-	INT32 m_projection_data[3];
+	INT32 m_projection_data[5];
+	UINT16 m_clip_flags;
+	UINT16 m_clip_or;
+	UINT16 m_clip_and;
 	INT32 m_intersection_data[3];
 	UINT8* m_texture;
 	mame_bitmap* m_framebuffer;
