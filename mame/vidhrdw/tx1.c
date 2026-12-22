@@ -3,6 +3,11 @@
 /*
  * Tatsumi TX-1/Buggy Boy hardware
  */
+/*
+ * Differences from MAME:
+ * - The TX-1 road pixels and layer priorities use lookup tables, for speed.
+ * - The TX-1 palette levels are precomputed from the resistor network.
+ */
 #include "driver.h"
 #include "vidhrdw/res_net.h"
 #include "cpu/i86/i86.h"
@@ -92,13 +97,17 @@ static UINT8* tx1_rod_bmp;
 
 PALETTE_INIT(tx1)
 {
+	/* TTL outputs through 2200, 1000, 470 and 220 ohm resistors */
+	static const UINT8 level[16] = {
+		2, 13, 26, 37, 51, 63, 76, 87, 105, 117, 132, 145, 163, 175, 191, 204
+	};
 	int i;
 
 	for (i = 0; i < 256; ++i) {
 		int r = color_prom[i + 0x300] & 15;
 		int g = color_prom[i + 0x400] & 15;
 		int b = color_prom[i + 0x500] & 15;
-		palette_set_color(i, r * 17, g * 17, b * 17);
+		palette_set_color(i, level[r], level[g], level[b]);
 	}
 }
 
@@ -761,7 +770,7 @@ static void tx1_draw_objects(UINT8* bitmap)
 
 	const UINT8* const pixdata_rgn = memory_region(REGION_GFX2);
 
-	for (offs = 0x0; offs <= tx1_objram_size; offs += 8) {
+	for (offs = 0x0; offs < tx1_objram_size / 2; offs += 8) {
 		UINT32 x;
 		UINT32 y;
 		UINT32 gxflip;
@@ -865,7 +874,7 @@ static void tx1_draw_objects(UINT8* bitmap)
 
 						dataend |= ic106_data & 0x40;
 
-						ic73_data = ic73[rom_addr2];
+						ic73_data = ic73[rom_addr2 & 0x3fff];
 
 						lut_data = (ic106_data << 8) | ic73_data;
 						psbb0_12 = lut_data & 0x1fff;
@@ -2189,7 +2198,7 @@ static void buggyboy_draw_objs(UINT8* bitmap, int wide)
 		x_stride = 256;
 	}
 
-	for (offs = 0; offs <= buggyboy_objram_size; offs += 8) {
+	for (offs = 0; offs < buggyboy_objram_size / 2; offs += 8) {
 		UINT32 x;
 		UINT32 y;
 		UINT32 gxflip;
