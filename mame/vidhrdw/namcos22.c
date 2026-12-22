@@ -9,8 +9,18 @@
  * and rounding); OpenMP workers draw independent row bands.
  */
 
+/*
+ * Differences from MAME:
+ * The scene is prepared in VIDEO_UPDATE, and drawn from the background to the
+ * screen bitmap by the asynchronous thread, with OpenMP, while the emulation
+ * continues with the next frame. The state that the CPU can change meanwhile
+ * is copied, and there are two scenes, as the DSP can add polygons to the
+ * next one.
+ */
+
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "state.h"
 #include "includes/namcos22.h"
 
@@ -84,6 +94,40 @@ static float camera_lx, camera_ly, camera_lz;
 static int camera_ambient;
 static int camera_power;
 
+/*
+ * the frame, row by row: the emulation prepares it, then each band (one
+ * thread, or several with OpenMP) draws its rows from the background to the
+ * screen bitmap. The bands run in the asynchronous thread, while the emulation
+ * goes on, so here there is a copy of all what the CPU can write
+ */
+static struct {
+	unsigned id;
+	struct scene_struct* scene;
+	void (*rows)(int band, int nbands);
+	mame_bitmap* bitmap;
+	rectangle clip;
+	UINT32 bg;
+	int layer;
+	int gamma_identity;
+	int gun_flag, gun_x, gun_y; /* light gun crosshair */
+	UINT32 mixer[0x40 / 4]; /* only the registers read by the bands */
+	UINT16 czattr[8];
+	int spot_enabled;
+	UINT16 spotram[0x400];
+	UINT32 cgram[0x20000 / 4]; /* text layer tiles and tilemap */
+	UINT32 czram[0x8000 / 4]; /* System 22 */
+	UINT32 sprite_link[0x880 / 4]; /* tiles of the linked sprites, up to 0xfe * 4 + 8 * 8 words */
+} fj;
+
+/**
+ * Wait for the drawing of the last frame, before changing what it reads
+ */
+static void frame_wait(void)
+{
+	osd_async_wait(fj.id);
+	fj.id = 0;
+}
+
 #define RADIX_BITS 4
 #define RADIX_BUCKETS (1 << RADIX_BITS)
 #define RADIX_MASK (RADIX_BUCKETS - 1)
@@ -135,33 +179,43 @@ struct scenenode {
 
 #define NODE_CHUNK 4096
 #define MAX_NODE_CHUNKS 256
-static struct scenenode* node_chunks[MAX_NODE_CHUNKS];
-static int node_chunk_count;
-static int node_used; /* nodes taken, over all the chunks */
-static struct scenenode scenenode_root;
+typedef struct scene_struct {
+	struct scenenode* chunks[MAX_NODE_CHUNKS];
+	int chunk_count;
+	int used; /* nodes taken, over all the chunks */
+	struct scenenode root;
+} scene_t;
+
+/*
+ * The DSP can add polygons to the next scene at any time, with
+ * namcos22_draw_direct_poly(), also when the asynchronous thread is drawing
+ * the previous one. So there are two, exchanged when a frame starts.
+ */
+static scene_t scenes[2];
+static scene_t* scene = &scenes[0]; /* scene in construction, the other is the one drawn */
 
 static struct scenenode* alloc_scenenode(void)
 {
-	int chunk = node_used / NODE_CHUNK;
+	int chunk = scene->used / NODE_CHUNK;
 	struct scenenode* node;
 
 	if (chunk >= MAX_NODE_CHUNKS)
 		return NULL;
-	if (chunk >= node_chunk_count) {
-		node_chunks[chunk] = malloc(NODE_CHUNK * sizeof(struct scenenode));
-		if (!node_chunks[chunk])
+	if (chunk >= scene->chunk_count) {
+		scene->chunks[chunk] = malloc(NODE_CHUNK * sizeof(struct scenenode));
+		if (!scene->chunks[chunk])
 			return NULL;
-		node_chunk_count = chunk + 1;
+		scene->chunk_count = chunk + 1;
 	}
-	node = &node_chunks[chunk][node_used % NODE_CHUNK];
-	node_used++;
+	node = &scene->chunks[chunk][scene->used % NODE_CHUNK];
+	scene->used++;
 	memset(node, 0, sizeof(*node));
 	return node;
 }
 
 static struct scenenode* new_scenenode(UINT32 zsort, int type)
 {
-	struct scenenode* node = &scenenode_root;
+	struct scenenode* node = &scene->root;
 	struct scenenode* prev = NULL;
 	struct scenenode* leaf;
 	int hash = 0;
@@ -967,11 +1021,11 @@ static void poly3d_drawquad(const raster_clip* band, struct scenenode* node)
 
 		/* poly fog */
 		if (~color & 0x80) {
-			int bank = (czattr[6] >> (cz_type * 2)) & 3;
-			int bank_enabled = (czattr[4] >> (bank * 4)) & 4;
+			int bank = (fj.czattr[6] >> (cz_type * 2)) & 3;
+			int bank_enabled = (fj.czattr[4] >> (bank * 4)) & 4;
 
 			if (bank_enabled) {
-				INT16 delta = czattr[bank];
+				INT16 delta = fj.czattr[bank];
 				int fogfactor;
 
 				/* sign-extend */
@@ -991,7 +1045,7 @@ static void poly3d_drawquad(const raster_clip* band, struct scenenode* node)
 			extra.fog_r = fog_r_per_cztype[cz_color];
 			extra.fog_g = fog_g_per_cztype[cz_color];
 			extra.fog_b = fog_b_per_cztype[cz_color];
-			extra.fogfactor = NTHBYTE32(namcos22_czram, (cz_type << 13) | cz_value);
+			extra.fogfactor = NTHBYTE32(fj.czram, (cz_type << 13) | cz_value);
 		}
 	}
 
@@ -1084,7 +1138,7 @@ static void render_sprite(const raster_clip* band, struct scenenode* node)
 			if (node->data.sprite.linktype == 0xff)
 				code += offset;
 			else
-				code += NTHWORD32(&namcos22_spriteram[0x800 / 4], offset + node->data.sprite.linktype * 4);
+				code += NTHWORD32(fj.sprite_link, offset + node->data.sprite.linktype * 4);
 
 			poly3d_drawsprite(
 				&rc,
@@ -1140,7 +1194,7 @@ static void render_scene_band(int bandnum, int nbands)
 	band.band = bandnum;
 	band.nbands = nbands;
 	for (i = RADIX_BUCKETS - 1; i >= 0; i--)
-		render_scene_nodes(&band, scenenode_root.data.nonleaf.next[i]);
+		render_scene_nodes(&band, fj.scene->root.data.nonleaf.next[i]);
 }
 
 /*
@@ -1165,9 +1219,10 @@ static void render_frame(void (*job)(int band, int nbands))
 	job(0, 1);
 #endif
 
+	/* empty for the frame after the next one */
 	for (i = 0; i < RADIX_BUCKETS; i++)
-		scenenode_root.data.nonleaf.next[i] = NULL;
-	node_used = 0;
+		fj.scene->root.data.nonleaf.next[i] = NULL;
+	fj.scene->used = 0;
 }
 
 /**
@@ -1978,7 +2033,7 @@ static void prepare_text_tilemap(void)
 static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 {
 	const int scroll_y = text_scroll_y;
-	const UINT32* textram = &namcos22_cgram[0x1e000 / 4];
+	const UINT32* textram = &fj.cgram[0x1e000 / 4];
 	int y;
 
 	for (y = 0; y < SCREEN_H; y++) {
@@ -2001,7 +2056,7 @@ static void draw_text_tilemap(int band, int nbands, int prio, int primask)
 			int flipx = (data >> 10) & 1;
 			int flipy = (data >> 11) & 1;
 			int row = flipy ? 15 - (ty & 15) : (ty & 15);
-			const UINT32* rowdata = &namcos22_cgram[code * 32 + row * 2];
+			const UINT32* rowdata = &fj.cgram[code * 32 + row * 2];
 			int pal = text_palbase + color * 16;
 			int px = tx & 15;
 			int n = 16 - px;
@@ -2234,11 +2289,11 @@ static void update_mixer(void)
 
 static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 {
-	int alpha_check12 = NTHBYTE32(namcos22_mixer, 0x12);
-	int alpha_check13 = NTHBYTE32(namcos22_mixer, 0x13);
-	int alpha_mask = NTHBYTE32(namcos22_mixer, 0x14) & 0xf;
-	int alpha_factor = NTHBYTE32(namcos22_mixer, 0x15);
-	int spot_enabled = (spotram_enable & 1) && (chipselect & 0xc000);
+	int alpha_check12 = NTHBYTE32(fj.mixer, 0x12);
+	int alpha_check13 = NTHBYTE32(fj.mixer, 0x13);
+	int alpha_mask = NTHBYTE32(fj.mixer, 0x14) & 0xf;
+	int alpha_factor = NTHBYTE32(fj.mixer, 0x15);
+	int spot_enabled = fj.spot_enabled;
 	int spot_fac = (spot_factor < 0x100) ? 0 : spot_factor & 0xff;
 	int spot_palbase = (text_palbase >> 8) & 3;
 	int fade_enabled = (mixer_flags & 2) && screen_fade_factor;
@@ -2259,7 +2314,7 @@ static void namcos22s_mix_text_layer(int band, int nbands, int prival)
 				continue;
 
 			if (spot_enabled) {
-				pen = spotram[((src[x] << 2) | spot_palbase) & 0x3ff] & 0xff;
+				pen = fj.spotram[((src[x] << 2) | spot_palbase) & 0x3ff] & 0xff;
 				if (pen < 0x80)
 					c = pens[pen | text_palbase];
 				else if (prival != 6)
@@ -2306,9 +2361,9 @@ static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap* bitmap, c
 	int i, x, y;
 
 	for (i = 0; i < 3; i++) {
-		mix_r[i] = NTHBYTE32(namcos22_mixer, 0x08 + i * 3);
-		mix_g[i] = NTHBYTE32(namcos22_mixer, 0x09 + i * 3);
-		mix_b[i] = NTHBYTE32(namcos22_mixer, 0x0a + i * 3);
+		mix_r[i] = NTHBYTE32(fj.mixer, 0x08 + i * 3);
+		mix_g[i] = NTHBYTE32(fj.mixer, 0x09 + i * 3);
+		mix_b[i] = NTHBYTE32(fj.mixer, 0x0a + i * 3);
 	}
 
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
@@ -2369,8 +2424,9 @@ static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap* bitmap, c
 
 void namcos22_video_reset(void)
 {
-	node_used = 0;
-	memset(&scenenode_root, 0, sizeof(scenenode_root));
+	frame_wait();
+	scene->used = 0;
+	memset(&scene->root, 0, sizeof(scene->root));
 	posirq_update();
 }
 
@@ -2507,19 +2563,6 @@ VIDEO_START(namcos22s)
 	return 0;
 }
 
-/*
- * the frame, row by row: the main thread prepares it, then each band (one
- * thread, or several with the "Threaded Video" option) draws its rows from
- * the background to the screen bitmap
- */
-static struct {
-	mame_bitmap* bitmap;
-	const rectangle* cliprect;
-	UINT32 bg;
-	int layer;
-	int gamma_identity;
-} fj;
-
 static void ss22_frame_rows(int band, int nbands)
 {
 	int x, y;
@@ -2542,7 +2585,7 @@ static void ss22_frame_rows(int band, int nbands)
 
 	/* gamma, to the screen */
 	{
-		const rectangle* cliprect = fj.cliprect;
+		const rectangle* cliprect = &fj.clip;
 		const int minx = cliprect->min_x, w = cliprect->max_x - cliprect->min_x + 1;
 		const UINT32* rp = gamma_lut[0], * gp = gamma_lut[1], * bp = gamma_lut[2];
 
@@ -2579,7 +2622,48 @@ static void s22_frame_rows(int band, int nbands)
 	/* polygons, then the text layer and the final mix */
 	render_scene_band(band, nbands);
 	draw_text_tilemap(band, nbands, 2, 3);
-	namcos22_mix_text_layer(band, nbands, fj.bitmap, fj.cliprect);
+	namcos22_mix_text_layer(band, nbands, fj.bitmap, &fj.clip);
+}
+
+/**
+ * Draw the frame. It can run in the asynchronous thread.
+ */
+static void frame_async(void* arg)
+{
+	(void)arg;
+
+	render_frame(fj.rows);
+
+	if (fj.gun_flag)
+		draw_crosshair(fj.bitmap, fj.gun_x, fj.gun_y, &fj.clip, 0);
+}
+
+/**
+ * Start the drawing of the frame, after its scene is complete
+ */
+static void frame_start(void (*rows)(int band, int nbands), mame_bitmap* bitmap, const rectangle* cliprect, int text)
+{
+	/* the other scene was emptied by the last frame, already waited */
+	fj.scene = scene;
+	scene = scene == &scenes[0] ? &scenes[1] : &scenes[0];
+
+	fj.rows = rows;
+	fj.bitmap = bitmap;
+	fj.clip = *cliprect;
+	fj.gun_flag = namcos22_get_crosshair(&fj.gun_x, &fj.gun_y);
+	memcpy(fj.mixer, namcos22_mixer, sizeof(fj.mixer));
+	if (text)
+		memcpy(fj.cgram, namcos22_cgram, sizeof(fj.cgram));
+	if (namcos22_is_ss22) {
+		memcpy(fj.czattr, czattr, sizeof(fj.czattr));
+		memcpy(fj.spotram, spotram, sizeof(fj.spotram));
+		fj.spot_enabled = (spotram_enable & 1) && (chipselect & 0xc000);
+		memcpy(fj.sprite_link, &namcos22_spriteram[0x800 / 4], sizeof(fj.sprite_link));
+	} else
+		memcpy(fj.czram, namcos22_czram, sizeof(fj.czram));
+
+	fj.id = osd_async_run(frame_async, 0);
+	video_update_async(fj.id);
 }
 
 VIDEO_UPDATE(namcos22s)
@@ -2587,6 +2671,7 @@ VIDEO_UPDATE(namcos22s)
 	int bg_r, bg_g, bg_b, x;
 	const UINT32* m = namcos22_mixer;
 
+	frame_wait();
 	render_frame_active();
 	update_mixer();
 	update_palette();
@@ -2612,14 +2697,11 @@ VIDEO_UPDATE(namcos22s)
 
 	/* the scene, then the rows */
 	fj.layer = NTHBYTE32(m, 0x1f);
-	fj.bitmap = bitmap;
-	fj.cliprect = cliprect;
 	if (fj.layer & 4)
 		prepare_text_tilemap();
 	if (fj.layer & 2) draw_sprites();
 	if (fj.layer & 1) draw_polygons();
-	render_frame(ss22_frame_rows);
-	namcos22_draw_crosshairs(bitmap, cliprect);
+	frame_start(ss22_frame_rows, bitmap, cliprect, fj.layer & 4);
 }
 
 VIDEO_START(namcos22)
@@ -2636,6 +2718,7 @@ VIDEO_UPDATE(namcos22)
 {
 	int i;
 
+	frame_wait();
 	render_frame_active();
 	update_mixer();
 	update_palette();
@@ -2646,24 +2729,26 @@ VIDEO_UPDATE(namcos22)
 		gamma_lut[1][i] = namcos22_gamma_proms[0x100 + i] << 8;
 		gamma_lut[2][i] = namcos22_gamma_proms[0x200 + i];
 	}
-	fj.bitmap = bitmap;
-	fj.cliprect = cliprect;
 
 	draw_polygons();
 	prepare_text_tilemap();
-	render_frame(s22_frame_rows);
+	frame_start(s22_frame_rows, bitmap, cliprect, 1);
 }
 
 static void namcos22_video_stop(void)
 {
+	/* the nodes are still in use until the frame is drawn */
+	frame_wait();
 	{
-		int i;
-		for (i = 0; i < node_chunk_count; i++) {
-			free(node_chunks[i]);
-			node_chunks[i] = NULL;
+		int i, j;
+		for (j = 0; j < 2; j++) {
+			for (i = 0; i < scenes[j].chunk_count; i++) {
+				free(scenes[j].chunks[i]);
+				scenes[j].chunks[i] = NULL;
+			}
+			scenes[j].chunk_count = 0;
+			scenes[j].used = 0;
 		}
-		node_chunk_count = 0;
-		node_used = 0;
 	}
 }
 

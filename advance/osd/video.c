@@ -1474,7 +1474,7 @@ static const struct {
 	{ "konamim2.c", 1, 0 },
 	{ "midzeus.c", 1, 0 },
 	{ "model2.c", 0, 1 },
-	{ "namcos22.c", 1, 0 },
+	{ "namcos22.c", 0, 1 },
 	{ "nwk-tr.c", 0, 1 },
 	{ "seattle.c", 0, 1 },
 	{ "vegas.c", 0, 1 },
