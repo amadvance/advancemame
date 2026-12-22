@@ -1004,5 +1004,5 @@ ROM_END
 GAME(1983, tx1, 0, tx1, tx1a, 0, ROT0, "Tatsumi (Atari/Namco/Taito license)", "TX-1 (World)", GAME_IMPERFECT_SOUND)
 GAME(1983, tx1jc, tx1, tx1, tx1, 0, ROT0, "Tatsumi", "TX-1 (Japan rev. C)", GAME_IMPERFECT_SOUND)
 GAME(1985, buggyboy, 0, buggyboy, buggyboy, 0, ROT0, "Tatsumi", "Buggy Boy/Speed Buggy (cockpit, rev. D)", 0)
-GAME(1986, buggyboyjr, buggyboy, buggyb1, buggyb1, 0, ROT0, "Tatsumi", "Buggy Boy Junior/Speed Buggy (upright)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1986, buggyboyjr, buggyboy, buggyb1, buggyb1, 0, ROT0, "Tatsumi", "Buggy Boy Junior/Speed Buggy (upright)", 0)
 
