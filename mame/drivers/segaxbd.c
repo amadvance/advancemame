@@ -15,6 +15,15 @@
  *       due to testing an out-of-bounds value
  */
 
+/*
+ * Differences from MAME:
+ * The throttle of After Burner is a pedal, normal when released and faster when
+ * pressed, to be played with a trigger. The range slower than normal, that has
+ * no visible effect in the game, is not available.
+ * The throttle of Thunder Blade is reversed, to accelerate when the stick is
+ * moved up.
+ */
+
 #include "driver.h"
 #include "system16.h"
 #include "cpu/m68000/m68000.h"
@@ -564,8 +573,12 @@ static INPUT_PORTS_START(aburner)
 	PORT_START_TAG("ADC1") /* stick Y */
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4) PORT_REVERSE
 
+	/*
+	 * The pedal goes from the default value to the maximum, that is the fastest.
+	 * The default pedal keys are already used by the vulcan button.
+	 */
 	PORT_START_TAG("ADC2") /* throttle */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Z) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(79)
+	PORT_BIT(0xff, 0x80, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(79) PORT_CODE_DEC(KEYCODE_SPACE) PORT_CODE_DEC(JOYCODE_1_BUTTON3) PORT_NAME("Throttle")
 
 	PORT_START_TAG("ADC3") /* motor Y */
 	PORT_BIT(0xff, (0xb0 + 0x50) / 2, IPT_SPECIAL)
@@ -617,7 +630,7 @@ static INPUT_PORTS_START(thndrbld)
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_X) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4) PORT_REVERSE
 
 	PORT_START_TAG("ADC1") /* "slottle" */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Z) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(79)
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Z) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(79) PORT_REVERSE
 
 	PORT_START_TAG("ADC2") /* stick Y */
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4)

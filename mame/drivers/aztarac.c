@@ -13,6 +13,13 @@
  *     * none at this time
  */
 
+/*
+ * Differences from MAME:
+ * The horizontal movement is an analog stick X instead of a stick Z, to control
+ * both the directions of the joystick with the same stick. The turret dial can
+ * be rotated also with a paddle, that uses the second stick.
+ */
+
 #include "driver.h"
 #include "vidhrdw/vector.h"
 #include "aztarac.h"
@@ -39,13 +46,32 @@ static READ16_HANDLER(joystick_r)
 		((input_port_1_r(offset) - 0xf) & 0xff);
 }
 
+/* rotation of the turret done with the paddle, in 1/32 of a dial step */
+static int turret_position;
+
+static INTERRUPT_GEN(aztarac_interrupt)
+{
+	int speed = readinputportbytag("TURRET") - 0x80;
+
+	/* ignore the small movements, or a stick not perfectly centered would always rotate the turret */
+	if (speed > 0x10 || speed < -0x10)
+		turret_position = (turret_position + speed) & 0x1fff;
+
+	irq4_line_hold();
+}
+
+static READ16_HANDLER(dial_r)
+{
+	return (input_port_2_word_r(offset, mem_mask) + (turret_position >> 5)) & 0xff;
+}
+
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x00bfff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x022000, 0x022fff) AM_READ(nvram_r)
 	AM_RANGE(0x027000, 0x027001) AM_READ(joystick_r)
 	AM_RANGE(0x027004, 0x027005) AM_READ(input_port_3_word_r)
 	AM_RANGE(0x027008, 0x027009) AM_READ(aztarac_sound_r)
-	AM_RANGE(0x02700c, 0x02700d) AM_READ(input_port_2_word_r)
+	AM_RANGE(0x02700c, 0x02700d) AM_READ(dial_r)
 	AM_RANGE(0x02700e, 0x02700f) AM_READ(watchdog_reset16_r)
 	AM_RANGE(0xff8000, 0xffafff) AM_READ(MRA16_RAM)
 	AM_RANGE(0xffe000, 0xffffff) AM_READ(MRA16_RAM)
@@ -87,7 +113,7 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START(aztarac)
 	PORT_START_TAG("IN0")
-	PORT_BIT(0x1f, 0xf, IPT_AD_STICK_Z) PORT_MINMAX(0, 0x1e) PORT_SENSITIVITY(100) PORT_KEYDELTA(1)
+	PORT_BIT(0x1f, 0xf, IPT_AD_STICK_X) PORT_MINMAX(0, 0x1e) PORT_SENSITIVITY(100) PORT_KEYDELTA(1)
 
 	PORT_START_TAG("IN1")
 	PORT_BIT(0x1f, 0xf, IPT_AD_STICK_Y) PORT_MINMAX(0, 0x1e) PORT_SENSITIVITY(100) PORT_KEYDELTA(1) PORT_REVERSE
@@ -104,6 +130,10 @@ INPUT_PORTS_START(aztarac)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_LOW)
+
+	/* not present in the hardware, it's added to the dial, reversed to rotate clockwise when moved right */
+	PORT_START_TAG("TURRET")
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40) PORT_REVERSE PORT_NAME("Turret")
 INPUT_PORTS_END
 
 static MACHINE_DRIVER_START(aztarac)
@@ -111,7 +141,7 @@ static MACHINE_DRIVER_START(aztarac)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 8000000)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
-	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
+	MDRV_CPU_VBLANK_INT(aztarac_interrupt, 1)
 
 	MDRV_CPU_ADD(Z80, 2000000)
 	/* audio CPU */

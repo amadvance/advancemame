@@ -9,6 +9,13 @@
  *     * Top Gunner
  */
 
+/*
+ * Differences from MAME:
+ * The throttle is a vertical paddle, because the game asks to move it up and
+ * down. In MAME it's an horizontal one with the X and Y keys. It's reversed,
+ * because the calibration of the game fails if the maximum value isn't up.
+ */
+
 #include "driver.h"
 #include "vidhrdw/vector.h"
 #include "vertigo.h"
@@ -55,7 +62,7 @@ INPUT_PORTS_START(vertigo)
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 
 	PORT_START_TAG("IN2")
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_CODE_DEC(KEYCODE_Y) PORT_CODE_INC(KEYCODE_X)
+	PORT_BIT(0xff, 0x80, IPT_PADDLE_V) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Throttle")
 
 	PORT_START_TAG("GIO")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)

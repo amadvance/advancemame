@@ -238,6 +238,8 @@
 /*
  * Differences from MAME:
  * The machines with a Voodoo 2 declare the OpenGL rendering of voodoogl.c.
+ * The steering and the bank of Road Burners are both an analog stick, to move
+ * them together with the same stick.
  */
 
 #include "driver.h"
@@ -1961,8 +1963,14 @@ INPUT_PORTS_START(roadburn)
 	PORT_START
 	PORT_BIT(0xff, 0x80, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Accelerator")
 
+	/*
+	 * The cabinet is a motorbike, with the handlebar to steer and the whole bike to bank.
+	 * Both of them are used to turn, and a rider moves them together. They have the same
+	 * type to be controlled by the same stick, because a paddle and an analog stick are
+	 * assigned to two different sticks.
+	 */
 	PORT_START
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_NAME("Steering")
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_NAME("Steering")
 
 	PORT_START
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_NAME("Bank")
