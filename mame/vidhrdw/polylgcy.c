@@ -27,7 +27,7 @@
  * one. With several batches the emulation waits only when it gets a whole
  * ring ahead of the rendering, so a burst of polygons, like a display
  * list executed at once, is handed off without waiting for its first
- * batches. poly_wait() waits for all.
+ * batches. poly_wait() queues also the last batch, and waits for all.
  */
 
 #include <math.h>
@@ -487,14 +487,18 @@ void poly_wait(poly_manager* poly, const char* debug_reason)
 		return;
 	}
 
+	/* always render in the async thread, the only one with an OpenMP team for the polygons; */
+	/* the hand-off is negligible compared to a frame, as the games wait about once per frame */
+	if (poly->unit_next != 0)
+		poly_flush(poly);
+
 	for (i = 0; i < ASYNC_BATCHES; ++i)
 		if (poly->batch[i].pending) {
 			osd_async_wait(poly->batch[i].id);
 			poly->batch[i].pending = FALSE;
 		}
 
-	/* with the async thread idle, render here, without the latency of a hand-off */
-	render_units(poly->unit, poly->unit_order, poly->unit_next);
+	/* without units the queue can still have polygons and extra data to release */
 	poly_reset(poly, poly->extra);
 }
 

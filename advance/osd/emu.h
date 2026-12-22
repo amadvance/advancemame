@@ -862,7 +862,9 @@ struct advance_video_state_context {
 #ifdef _OPENMP
 	int thread_omp_budget; /**< OpenMP limit before starting the video thread. */
 	adv_bool thread_emu_omp_preferred; /**< Assign spare OpenMP workers to the emulation thread in SMP mode. */
+	adv_bool thread_async_omp_preferred; /**< Assign spare OpenMP workers to the async thread in SMP mode. */
 	int thread_emu_omp_threads; /**< OpenMP team size for the emulation thread. */
+	int thread_async_omp_threads; /**< OpenMP team size for the async thread. */
 	int thread_video_omp_threads; /**< OpenMP team size for the video thread. */
 #endif
 	pthread_cond_t thread_video_cond; /**< Thread start/stop condition. */
