@@ -7,6 +7,11 @@
  * Buggy Boy Junior uses a single monitor.
  * TX-1 tire screech noises are not implemented.
  */
+/*
+ * Differences from MAME:
+ * - The three monitors are drawn in a single wide bitmap.
+ * - The volume control of TX-1 changes the AY-3-8910 level instead of the engine one.
+ */
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "cpu/i86/i86.h"
@@ -87,7 +92,7 @@ INPUT_PORTS_START(tx1)
 	PORT_DIPSETTING(0x0600, "G")
 	PORT_DIPSETTING(0x0700, "H (Hardest)")
 
-	PORT_DIPNAME(0x1800, 0x0800, DEF_STR(Game_Time))
+	PORT_DIPNAME(0x1800, 0x1000, DEF_STR(Game_Time))
 	PORT_DIPSETTING(0x0000, "A (Longest)")
 	PORT_DIPSETTING(0x0800, "B")
 	PORT_DIPSETTING(0x1000, "C")
@@ -104,7 +109,7 @@ INPUT_PORTS_START(tx1)
 	PORT_DIPSETTING(0xe000, "7")
 
 	PORT_START_TAG("AN_STEERING")
-	PORT_BIT(0x0f, 0x00, IPT_DIAL) PORT_SENSITIVITY(25) PORT_KEYDELTA(10)
+	PORT_BIT(0x0f, 0x00, IPT_DIAL) PORT_SENSITIVITY(20) PORT_KEYDELTA(6)
 
 	PORT_START_TAG("AN_ACCELERATOR")
 	PORT_BIT(0x1f, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x1f) PORT_SENSITIVITY(25) PORT_KEYDELTA(10)
@@ -117,15 +122,6 @@ INPUT_PORTS_START(tx1)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN2)
 	PORT_SERVICE(0x04, IP_ACTIVE_HIGH)
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Gear Change") PORT_CODE(KEYCODE_SPACE) PORT_TOGGLE
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_COIN3)
-
-	PORT_START_TAG("PPI_PORTD")
-
-	PORT_DIPNAME(0xf0, 0x80, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x10, "1")
-	PORT_DIPSETTING(0x20, "2")
-	PORT_DIPSETTING(0x40, "3")
-	PORT_DIPSETTING(0x80, "4")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(tx1a)
@@ -147,6 +143,10 @@ INPUT_PORTS_START(tx1a)
 	PORT_DIPSETTING(0x0020, "1 Coin for 4 Coin Units")
 	PORT_DIPSETTING(0x0040, "1 Coin for 5 Coin Units")
 	PORT_DIPSETTING(0x0060, "1 Coin for 6 Coin Units")
+
+	PORT_DIPNAME(0x0080, 0x0080, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x0080, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
 
 	PORT_DIPNAME(0xe000, 0xe000, "Bonus Adder")
 	PORT_DIPSETTING(0x0000, "No Bonus")
@@ -357,7 +357,7 @@ static WRITE8_HANDLER(bb_coin_cnt_w)
 static WRITE8_HANDLER(tx1_ppi_latch_w)
 {
 	tx1_ppi_latch_a = ((readinputportbytag("AN_BRAKE") & 0xf) << 4) | (readinputportbytag("AN_ACCELERATOR") & 0xf);
-	tx1_ppi_latch_b = readinputportbytag("AN_STEERING");
+	tx1_ppi_latch_b = readinputportbytag("AN_STEERING") & 0xf;
 }
 
 static READ8_HANDLER(tx1_ppi_porta_r)
@@ -367,7 +367,7 @@ static READ8_HANDLER(tx1_ppi_porta_r)
 
 static READ8_HANDLER(tx1_ppi_portb_r)
 {
-	return readinputportbytag("PPI_PORTD") | tx1_ppi_latch_b;
+	return tx1_ppi_latch_b; /* the upper nibble goes to the unpopulated DS.3 */
 }
 
 static UINT8 bit_reverse8(UINT8 val)
@@ -575,7 +575,8 @@ static MACHINE_DRIVER_START(tx1)
 	MDRV_SPEAKER_STANDARD_STEREO("frontleft", "frontright")
 	MDRV_SOUND_ADD(AY8910, 750000)
 	MDRV_SOUND_CONFIG(tx1_ay8910_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "frontleft", 0.15)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "frontleft", 0.1)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "frontright", 0.1)
 	MDRV_SOUND_ADD(CUSTOM, 0)
 	MDRV_SOUND_CONFIG(tx1_custom_interface)
 	MDRV_SOUND_ROUTE(0, "frontleft", 0.2)
@@ -1000,8 +1001,8 @@ ROM_START(buggyboyjr)
 	ROM_LOAD("bb7.188", 0x1500, 0x100, CRC(b57b609f) SHA1(2dea375437c62cb4c64b21d5e6ddc09397b6ab35))
 ROM_END
 
-GAME(1983, tx1, 0, tx1, tx1a, 0, ROT0, "Tatsumi (Atari/Namco/Taito license)", "TX-1 (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1983, tx1jc, tx1, tx1, tx1, 0, ROT0, "Tatsumi", "TX-1 (Japan rev. C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1983, tx1, 0, tx1, tx1a, 0, ROT0, "Tatsumi (Atari/Namco/Taito license)", "TX-1 (World)", GAME_IMPERFECT_SOUND)
+GAME(1983, tx1jc, tx1, tx1, tx1, 0, ROT0, "Tatsumi", "TX-1 (Japan rev. C)", GAME_IMPERFECT_SOUND)
 GAME(1985, buggyboy, 0, buggyboy, buggyboy, 0, ROT0, "Tatsumi", "Buggy Boy/Speed Buggy (cockpit, rev. D)", 0)
 GAME(1986, buggyboyjr, buggyboy, buggyb1, buggyb1, 0, ROT0, "Tatsumi", "Buggy Boy Junior/Speed Buggy (upright)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 
