@@ -12,6 +12,7 @@
  * the AICA registers and RTC, and the sound RAM are C handlers shared by the
  * Atomiswave and NAOMI drivers. The drivers own the memory maps and set the
  * memory bases with AM_BASE. The sort DMA only raises its interrupt.
+ * The machine driver declares the OpenGL rendering of powervr2gl.c.
  */
 
 #include "driver.h"
@@ -341,7 +342,7 @@ MACHINE_DRIVER_START(dc)
 
 	MDRV_FRAMES_PER_SECOND(26917136.0 / (820 * 532))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_AT_FRAME_END_ONLY)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_AT_FRAME_END_ONLY | VIDEO_SUPPORTS_OPENGL)
 	MDRV_SCREEN_SIZE(820, 532)
 	/* the area selected by the games at startup, to avoid a video mode change */
 	MDRV_VISIBLE_AREA(42, 681, 0, 479)

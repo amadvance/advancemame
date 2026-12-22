@@ -30,6 +30,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		Raspberry Pi 3, 4 and 5. It uses DRM/KMS for hardware scaling in
 		overlay mode and supports custom modelines in fullscreen mode,
 		including 15 kHz CRT modes on compatible hardware.
+	) Added the `device_video_filter` option to select the filter used to stretch
+		the image to the screen, with the `sdl` and `drm` drivers.
 	) Added a fallback for ROM loading using a table derived from the old MAME
 		versions, to work with all the old romsets, both SPLIT and MERGED. If a ROM
 		isn't found in the usual archives, the other archives listed for its CRC
@@ -61,9 +63,13 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		parsing, PNG and JPEG image loading, view selection, aspect ratio correction,
 		and automatic artwork packaging.
 	) Added the `misc_render` option to select the rendering quality of the
-		3dfx Voodoo, 3DO M2 and Gaelco 3D graphics. With the default `auto`
+		3dfx Voodoo, 3DO M2 and Gaelco 3D graphics. With the `software`
 		value the textures are point sampled only when the emulation doesn't
 		run at full speed, before skipping frames.
+	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI and
+		Sammy Atomiswave games, and of the 3dfx Voodoo 1 and 2 graphics. The
+		default `misc_render auto` selects it if the graphics card supports it,
+		also on the Raspberry Pi 4, with the `sdl` and `drm` drivers.
 	) The F1 help screen shows the analog controls of the game as labeled
 		stylized controls, uses the game specific input names and highlights
 		the assigned keys with the player color.

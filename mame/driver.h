@@ -9,6 +9,8 @@
  *
  * - MAX_CPU is 10, for the Williams Predators with ten CPUs. Only the first
  *   eight CPUs have a REGION_CPUx memory region.
+ * - VIDEO_SUPPORTS_OPENGL is set by the machines whose 3D graphics can be
+ *   drawn by an OpenGL renderer (osdgl.h).
  */
 
 #ifndef __DRIVER_H__
@@ -144,6 +146,10 @@
 /* set this if only the VIDEO_UPDATE at the end of the frame writes the screen bitmap, */
 /* never a partial update or VIDEO_EOF: the OSD can display it without a copy */
 #define VIDEO_UPDATE_AT_FRAME_END_ONLY 0x0400
+
+/* the video hardware has an OpenGL renderer, see osdgl.h */
+/* it also requires a direct 32 bit color, and no partial updates and VIDEO_EOF writing the bitmap when it's in use */
+#define VIDEO_SUPPORTS_OPENGL 0x0800
 
 #define ORIENTATION_MASK 0x0007
 #define ORIENTATION_FLIP_X 0x0001 /* mirror everything in the X direction */

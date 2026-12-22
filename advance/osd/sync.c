@@ -365,17 +365,17 @@ static adv_bool video_slowdown_auto(void)
 }
 
 /**
- * If misc_render auto or misc_slowdown auto can change the emulation of
+ * If misc_render software or misc_slowdown auto can change the emulation of
  * the game. The games emulate one or the other, not both.
  */
 static adv_bool video_render_auto(void)
 {
-	return (CONTEXT.global.config.render == RENDER_AUTO && mame_ui_render_supported())
+	return (CONTEXT.global.config.render == RENDER_SOFTWARE && mame_ui_render_supported())
 		|| video_slowdown_auto();
 }
 
 /**
- * Set the fast or accurate emulation of misc_render auto and misc_slowdown
+ * Set the fast or accurate emulation of misc_render software and misc_slowdown
  * auto: the fast one simplifies the rendering of the emulated graphics
  * hardware, and doesn't simulate the slowdown of the emulated CPU.
  */
@@ -386,7 +386,7 @@ static void video_render_set(struct advance_video_context* context, adv_bool fas
 
 	context->state.render_fast_flag = fast_flag;
 
-	if (CONTEXT.global.config.render == RENDER_AUTO)
+	if (CONTEXT.global.config.render == RENDER_SOFTWARE)
 		mame_ui_render_accurate_set(!fast_flag);
 	if (video_slowdown_auto())
 		mame_ui_slowdown_set(!fast_flag);
@@ -395,7 +395,7 @@ static void video_render_set(struct advance_video_context* context, adv_bool fas
 }
 
 /**
- * Select the emulation for misc_render auto and misc_slowdown auto.
+ * Select the emulation for misc_render software and misc_slowdown auto.
  * The emulation is simplified before skipping frames: the accurate
  * emulation is dropped when the frame doesn't fit in the frame time, and
  * it's restored when the fast emulation leaves a margin of 10%. The margin

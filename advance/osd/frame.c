@@ -442,6 +442,10 @@ void advance_video_invalidate_screen(struct advance_video_context* context)
 
 	assert(video_mode_is_active());
 
+	/* the OpenGL output always redraws the full screen */
+	if (advance_gl_mode_is_active())
+		return;
+
 	/* on palettized modes it always return 0 */
 	color = video_pixel_get(0, 0, 0);
 
@@ -1148,7 +1152,7 @@ static adv_error video_init_state(struct advance_video_context* context, struct 
 
 	context->state.measure_flag = 0; /* not active until the first reset call */
 
-	/* the auto rendering and slowdown start accurate, as options.render_accurate and options.slowdown */
+	/* the software rendering and the auto slowdown start accurate, as options.render_accurate and options.slowdown */
 	context->state.render_fast_flag = 0;
 	context->state.measure_start = 0;
 	context->state.measure_stop = 0;
@@ -1962,6 +1966,14 @@ static void video_frame_screen(struct advance_video_context* context, struct adv
 {
 	video_recompute_pipeline(context, bitmap);
 
+	if (advance_gl_is_active()) {
+		if (advance_gl_frame(context, ui_context, bitmap) != 0) {
+			log_std(("ERROR:emu:video: OpenGL rendering failed, exiting\n"));
+			CONTEXT.input.state.input_forced_exit_flag = 1;
+		}
+		return;
+	}
+
 	video_frame_put(context, ui_context, bitmap, update_x_get(), update_y_get());
 }
 
@@ -2079,6 +2091,10 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 		return;
 	}
 
+	/* with OpenGL the user interface was drawn on a bitmap that is not displayed */
+	if (skip_flag && advance_gl_is_active())
+		advance_gl_layer_clear(bitmap, 1);
+
 	/* only the frame selected for drawing owns a locked video page */
 	if (!skip_flag) {
 		/* direct overlays modify the bitmap saved in recordings; keep their settings for when recording ends */
@@ -2092,6 +2108,19 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 
 		video_frame_palette(context);
 		video_frame_screen(context, ui_context, bitmap);
+
+		/* the image is only in the GPU, reading it back is slow but used only by the recordings */
+		if (advance_gl_is_active()) {
+			const struct osd_bitmap* layer = bitmap;
+			if (!context->state.pause_flag
+				&& (advance_record_video_is_active(record_context)
+				|| advance_record_snapshot_is_active(record_context)
+				|| record_context->state.debug_break_pending
+				|| (record_context->config.debug_snap_step != 0
+				&& record_context->state.debug_frame_counter % record_context->config.debug_snap_step == 0)))
+				bitmap = advance_gl_capture(bitmap);
+			advance_gl_layer_clear(layer, 0);
+		}
 
 		if (advance_record_video_is_active(record_context)
 			&& !context->state.pause_flag) {
@@ -2397,6 +2426,7 @@ adv_error advance_video_mode_init(struct advance_video_context* context, struct 
 	if (advance_thread_vidmode_update(context, &mode, 1) != 0) {
 		return -1;
 	}
+	advance_gl_mode_check(&mode);
 
 	advance_video_update_skip(context);
 	advance_video_update_sync(context);
@@ -2421,6 +2451,7 @@ void advance_video_mode_done(struct advance_video_context* context)
 			video_mode_done(0);
 	}
 
+	advance_gl_done();
 	video_done_color(context);
 	video_done_state(context);
 }

@@ -162,7 +162,7 @@
  * chroma key failures, which still read 0.
  * With the fast rendering (misc_render fast), the textures are always
  * point sampled, ignoring the bilinear filter of the texture mode, for
- * the speed. With misc_render auto, the default, the OSD switches between
+ * the speed. With misc_render software, the OSD switches between
  * the fast and the accurate rendering with the emulation load, and the
  * new mode is taken at the buffer swap, so every displayed frame is
  * rendered with a single mode. The mode is sampled in the triangles when
@@ -178,6 +178,10 @@
  * The pipelined LFB writes store the depth as written, without the W/Z
  * conversion and the depth bias, else the Golden Tee Fore! golfer fails
  * the depth test and disappears.
+ * With the OpenGL rendering, the triangles, the fills and the LFB writes of
+ * the first Voodoo 1/2 board are drawn by the graphics card (voodoogl.c),
+ * with the same registers and timing of the software rendering, that is
+ * still used when the game reads the frame buffer.
  */
 
 #ifndef EXPAND_RASTERIZERS
@@ -189,6 +193,8 @@
 #include "polylgcy.h"
 #include "voodsimd.h"
 #include "vooddefs.h"
+#include "osdgl.h"
+#include "voodoogl.h"
 #include <math.h>
 
 #define DEBUG_DEPTH (0)
@@ -408,6 +414,9 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 
 	/* do a soft reset to reset everything else */
 	soft_reset(v);
+
+	if (which == 0 && type <= VOODOO_2 && osd_gl_is_active())
+		voodoo_gl_start(v, tmem0_in_mb << 20, tmem1_in_mb << 20);
 	return 0;
 }
 
@@ -417,6 +426,19 @@ void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 	int drawbuf;
 	int statskey;
 	int x, y;
+
+	if (v->gl_present) {
+		if (!v->gl_active && voodoo_gl_is_ready(v)) {
+			/* continue from the images drawn in software */
+			voodoo_wait(v);
+			voodoo_gl_resume(v);
+		}
+		if (v->gl_active) {
+			voodoo_gl_display(v, cliprect);
+			return;
+		}
+		osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
+	}
 
 	/*
 	 * The front buffer was drawn before the last swap, so only that rendering
@@ -1010,7 +1032,16 @@ static void swap_buffers(voodoo_state* v)
 	if (LOG_VBLANK_SWAP) logerror("--- swap_buffers @ %d\n", cpu_getscanline());
 
 	/* force a partial update */
-	force_partial_update(cpu_getscanline());
+	if (!v->gl_active) {
+		/*
+		 * With OpenGL the video thread uses directly the bitmap of the previous
+		 * frame, clearing it at the end, and the published rendering state. Only
+		 * updatescreen() waits for it, and this update is outside of it.
+		 */
+		if (v->gl_present)
+			osd_game_bitmap_wait();
+		force_partial_update(cpu_getscanline());
+	}
 
 	/* keep a history of swap intervals */
 	count = v->fbi.vblank_count;
@@ -1034,6 +1065,9 @@ static void swap_buffers(voodoo_state* v)
 		v->fbi.rgbmax[0] = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[0];
 	}
 
+	if (v->gl_active)
+		voodoo_gl_swap(v);
+
 	/* decrement the pending count and reset our state */
 	if (v->fbi.swaps_pending)
 		v->fbi.swaps_pending--;
@@ -1041,7 +1075,7 @@ static void swap_buffers(voodoo_state* v)
 	v->fbi.vblank_swap_pending = FALSE;
 
 	/*
-	 * Take the rendering mode selected by misc_render auto for the next
+	 * Take the rendering mode selected by misc_render software for the next
 	 * frame. The queued triangles keep the mode sampled by setup_extra_tmu(),
 	 * so changing it here doesn't need to wait for the rendering.
 	 */
@@ -1196,6 +1230,8 @@ static void recompute_video_memory(voodoo_state* v)
 
 	/* the queued triangles draw to the current layout */
 	voodoo_wait(v);
+	if (v->gl_present)
+		voodoo_gl_suspend(v);
 
 	/* memory config is determined differently between V1 and V2 */
 	memory_config = FBIINIT2_ENABLE_TRIPLE_BUF(v->reg[fbiInit2].u);
@@ -2132,6 +2168,8 @@ static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 	/* statistics */
 	v->stats.reg_writes++;
 
+	v->gl_pixel_state = 0;
+
 	/* determine which chips we are addressing */
 	chips = (offset >> 8) & 0xf;
 	if (chips == 0)
@@ -2638,6 +2676,7 @@ static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 	case nccTable + 10 :
 	case nccTable + 11 :
 		/* the NCC lookup is recomputed by prepare_tmu(), the palette is written here */
+		v->gl_lookup_dirty[0] = v->gl_lookup_dirty[1] = 1;
 		if (chips & 2) {
 			unshare_palette(v, &v->tmu[0], regnum - nccTable, data);
 			ncc_table_write(&v->tmu[0].ncc[0], regnum - nccTable, data);
@@ -2661,6 +2700,7 @@ static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 	case nccTable + 22 :
 	case nccTable + 23 :
 		/* the NCC lookup is recomputed by prepare_tmu() */
+		v->gl_lookup_dirty[0] = v->gl_lookup_dirty[1] = 1;
 		if (chips & 2) ncc_table_write(&v->tmu[0].ncc[1], regnum - (nccTable + 12), data);
 		if (chips & 4) ncc_table_write(&v->tmu[1].ncc[1], regnum - (nccTable + 12), data);
 		break;
@@ -2703,6 +2743,7 @@ static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 
 			/* the queued triangles reference the fog table */
 			voodoo_wait(v);
+			v->gl_fog_dirty = 1;
 			v->fbi.fogdelta[base + 0] = (data >> 0) & 0xff;
 			v->fbi.fogblend[base + 0] = (data >> 8) & 0xff;
 			v->fbi.fogdelta[base + 1] = (data >> 16) & 0xff;
@@ -2976,6 +3017,29 @@ static INT32 lfb_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask,
 	depth = v->fbi.aux;
 	depthmax = v->fbi.auxmax;
 
+	if (v->gl_active) {
+		int is_pipeline = LFBMODE_ENABLE_PIXEL_PIPELINE(v->reg[lfbMode].u);
+		int buffer = destbuf ? v->fbi.backbuf : v->fbi.frontbuf;
+
+		if (!destbuf)
+			v->front_drawn = TRUE;
+		scry = y;
+		if (is_pipeline ? FBZMODE_Y_ORIGIN(v->reg[fbzMode].u) : LFBMODE_Y_ORIGIN(v->reg[lfbMode].u))
+			scry = (v->fbi.yorigin - y) & 0x3ff;
+		for (pixel = 0; mask; ++pixel, ++x, mask >>= 4) {
+			if (mask & 0x0f) {
+				int present = mask & (LFB_RGB_PRESENT | LFB_ALPHA_PRESENT);
+				if (mask & (LFB_DEPTH_PRESENT | LFB_DEPTH_PRESENT_MSW))
+					present |= LFB_DEPTH_PRESENT;
+				voodoo_gl_pixel(v, buffer, x, scry, present, MAKE_ARGB(sa[pixel], sr[pixel], sg[pixel], sb[pixel]), sw[pixel]);
+				v->reg[fbiPixelsOut].u++;
+				if (is_pipeline)
+					v->reg[fbiPixelsIn].u++;
+			}
+		}
+		return 0;
+	}
+
 	/* simple case: no pipeline */
 	if (!LFBMODE_ENABLE_PIXEL_PIPELINE(v->reg[lfbMode].u)) {
 		UINT32 bufoffs;
@@ -3146,6 +3210,8 @@ static INT32 texture_w(voodoo_state* v, offs_t offset, UINT32 data)
 		/* write the four bytes in little-endian order */
 		dest = t->ram;
 		tbaseaddr &= t->mask;
+		if (v->gl_active)
+			voodoo_gl_texture_write(v, tmunum, tbaseaddr);
 		if (texture_pending(t, tbaseaddr))
 			voodoo_wait(v);
 		dest[BYTE4_XOR_LE(tbaseaddr + 0)] = (data >> 0) & 0xff;
@@ -3184,6 +3250,8 @@ static INT32 texture_w(voodoo_state* v, offs_t offset, UINT32 data)
 		/* write the two words in little-endian order */
 		dest = (UINT16*)t->ram;
 		tbaseaddr &= t->mask;
+		if (v->gl_active)
+			voodoo_gl_texture_write(v, tmunum, tbaseaddr);
 		if (texture_pending(t, tbaseaddr))
 			voodoo_wait(v);
 		tbaseaddr >>= 1;
@@ -3635,6 +3703,8 @@ static UINT32 lfb_r(voodoo_state* v, offs_t offset, int forcefront)
 
 	/* read the frame buffer with all the queued rendering */
 	voodoo_wait(v);
+	if (v->gl_present)
+		voodoo_gl_suspend(v);
 
 	/* statistics */
 	v->stats.lfb_reads++;
@@ -4268,6 +4338,13 @@ static INT32 fastfill(voodoo_state* v)
 		}
 	}
 
+	if (v->gl_active) {
+		voodoo_gl_fastfill(v, drawbuf == v->fbi.rgb[v->fbi.frontbuf] ? v->fbi.frontbuf : v->fbi.backbuf);
+		if (drawbuf)
+			v->reg[fbiPixelsOut].u += (ey - sy) * (ex - sx);
+		return ((ey - sy) * (ex - sx)) / 2;
+	}
+
 	extra = poly_get_extra_data(v->poly);
 	setup_extra_regs(v, extra);
 
@@ -4474,6 +4551,17 @@ static INT32 triangle(voodoo_state* v)
 
 	/* find a rasterizer that matches our current state */
 	info = find_rasterizer(v, texcount);
+
+	if (v->gl_active) {
+		voodoo_gl_triangle(v, destbuf ? v->fbi.backbuf : v->fbi.frontbuf, info->eff_tex_mode_0, info->eff_tex_mode_1);
+		/* the same timing of the software rendering */
+		pixels = compute_triangle_extents(v, &starty, &numscan);
+		v->reg[fbiPixelsIn].u += pixels;
+		v->reg[fbiPixelsOut].u += pixels;
+		v->reg[fbiTrianglesOut].u++;
+		profiler_mark(PROFILER_END);
+		return TRIANGLE_SETUP_CLOCKS + pixels;
+	}
 
 	/*
 	 * The rotating stipple advances the register at every pixel, so the

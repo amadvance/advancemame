@@ -349,6 +349,8 @@ adv_error video_display_set(unsigned offset, adv_bool waitvsync);
 unsigned video_bytes_per_scanline(void);
 unsigned video_bytes_per_page(void);
 
+adv_video_filter video_filter(void);
+
 adv_error adv_video_init(void);
 void adv_video_done(void);
 void adv_video_abort(void);

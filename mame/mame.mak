@@ -433,7 +433,7 @@ $(OBJ)/shared.a: \
 	$(OBJ)/vidhrdw/res_net.o \
 	$(OBJ)/vidhrdw/tlc34076.o \
 	$(OBJ)/vidhrdw/tms34061.o \
- 	$(OBJ)/vidhrdw/voodoo.o \
+	$(OBJ)/vidhrdw/voodoo.o $(OBJ)/vidhrdw/voodoogl.o \
 	$(OBJ)/drivers/bazooka.o \
 	$(OBJ)/vidhrdw/bazooka.o \
 	$(OBJ)/sndhrdw/bazooka.o \
@@ -1206,7 +1206,7 @@ $(OBJ)/sega.a: \
 	$(OBJ)/drivers/calorie.o \
 	$(OBJ)/drivers/coolridr.o \
 	$(OBJ)/drivers/deniam.o $(OBJ)/vidhrdw/deniam.o \
-	$(OBJ)/drivers/dc_atomiswave.o $(OBJ)/machine/awboard.o $(OBJ)/machine/dc.o $(OBJ)/machine/dc_g2if.o $(OBJ)/machine/maple-dc.o $(OBJ)/machine/naomig1.o $(OBJ)/vidhrdw/powervr2.o \
+	$(OBJ)/drivers/dc_atomiswave.o $(OBJ)/machine/awboard.o $(OBJ)/machine/dc.o $(OBJ)/machine/dc_g2if.o $(OBJ)/machine/maple-dc.o $(OBJ)/machine/naomig1.o $(OBJ)/vidhrdw/powervr2.o $(OBJ)/vidhrdw/powervr2gl.o \
 	$(OBJ)/drivers/dc_naomi.o $(OBJ)/machine/mie.o $(OBJ)/machine/naomibd.o $(OBJ)/machine/naomieep.o $(OBJ)/machine/naomigd.o $(OBJ)/machine/naomiser.o $(OBJ)/machine/x76f100.o \
 	$(OBJ)/drivers/dotrikun.o $(OBJ)/vidhrdw/dotrikun.o \
 	$(OBJ)/drivers/genesis.o $(OBJ)/vidhrdw/genesis.o \
@@ -1686,7 +1686,8 @@ $(OBJ)/cv1k.a: $(OBJ)/drivers/cv1k.o $(OBJ)/machine/cv1k_flash.o $(OBJ)/machine/
 
 $(OBJ)/sndhrdw/mw8080bw.o: mame/sound/mw_discrete.h
 $(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o: mame/includes/iteagle.h
-$(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h mame/vidhrdw/voodsimd.h
+$(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h mame/vidhrdw/voodsimd.h mame/vidhrdw/voodoogl.h
+$(OBJ)/vidhrdw/voodoogl.o: mame/vidhrdw/vooddefs.h mame/vidhrdw/voodsimd.h mame/vidhrdw/voodoogl.h
 
 $(OBJ)/drivers/stv.o $(OBJ)/drivers/zn.o: mame/machine/rax.h
 $(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c mame/cpu/adsp2100/adsp2100jit.c

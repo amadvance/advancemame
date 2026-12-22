@@ -939,7 +939,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	options.jit = context->global.config.jit_flag;
 	options.slowdown = context->global.config.slowdown != SLOWDOWN_FAST; /* the auto slowdown starts accurate */
 	options.slowdown_supported = 0; /* set by the emulated CPU when reset */
-	options.render_accurate = context->global.config.render != RENDER_FAST; /* the auto rendering starts accurate */
+	options.render_accurate = context->global.config.render != RENDER_FAST; /* the software rendering starts accurate */
 	options.render_supported = 0; /* set by the emulated graphics hardware when started */
 #ifdef MAME_DEBUG
 	if (options.mame_debug || debug_cpu_active >= -1 || debug_break_active)
@@ -2895,6 +2895,15 @@ adv_bool mame_ui_render_accurate_get(void)
 	return options.render_accurate != 0;
 }
 
+/**
+ * If the emulated graphics hardware has an OpenGL renderer, also when it
+ * isn't in use.
+ */
+adv_bool mame_ui_render_opengl_supported(void)
+{
+	return (Machine->drv->video_attributes & VIDEO_SUPPORTS_OPENGL) != 0;
+}
+
 void mame_ui_slowdown_set(adv_bool slowdown_flag)
 {
 	options.slowdown = slowdown_flag;
@@ -3097,6 +3106,9 @@ int osd_create_display(const osd_create_params* params, UINT32* rgb_components)
 
 	GLUE.option.vector_flag = (params->video_attributes & VIDEO_TYPE_VECTOR) != 0;
 
+	/* the OpenGL rendering is available only for some emulated graphics hardware */
+	advance_gl_support((params->video_attributes & VIDEO_SUPPORTS_OPENGL) != 0 && !options.mame_debug);
+
 	GLUE.option.aspect_x = aspect_x;
 	GLUE.option.aspect_y = aspect_y;
 
@@ -3265,6 +3277,7 @@ void osd_update_video_and_audio(mame_display* display)
 		game.size_y = display->game_bitmap->height;
 		game.ptr = display->game_bitmap->base;
 		game.bytes_per_scanline = display->game_bitmap->rowbytes;
+		advance_gl_layer_take(&game);
 	} else {
 		pgame = 0;
 		log_std(("ERROR:glue: null game bitmap\n"));

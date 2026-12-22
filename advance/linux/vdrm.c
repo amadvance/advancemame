@@ -46,6 +46,12 @@
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 #include <drm_fourcc.h>
+#ifdef USE_VIDEO_DRM_GL
+#include <poll.h>
+#include <gbm.h>
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#endif
 
 /** Fraction enable bit of the clock control register of the Raspberry Pi. */
 #define CM_FRAC (1U << 9)
@@ -60,11 +66,6 @@ static struct {
 	int dpi_pclock_low;
 	adv_bool nearest;
 } drm_option = { 0, 0, 0 };
-
-static adv_conf_enum_int FILTER[] = {
-	{ "default", 0 },
-	{ "nearest", 1 }
-};
 
 static const struct {
 	unsigned index;
@@ -159,16 +160,42 @@ static struct {
 	unsigned index;
 } drm_state = { .fd = -1 };
 
+#ifdef USE_VIDEO_DRM_GL
+/** OpenGL output requested for the next modes. */
+static adv_bool drm_gl_requested;
+
+/** Check if an OpenGL renderer can be used. */
+static adv_bool (*drm_gl_accept)(const char* renderer);
+
+/** OpenGL output of the current mode, all 0 if not active. */
+static struct {
+	struct gbm_device* gbm;
+	struct gbm_surface* gbm_surface;
+	struct gbm_bo* front; /**< Displayed buffer, 0 before the first flip. */
+	struct gbm_bo* pending; /**< Buffer of the flip in progress, 0 if completed. */
+	EGLDisplay display;
+	EGLContext context;
+	EGLSurface surface;
+	adv_bool fresh; /**< No frame drawn yet with the context. */
+	adv_bool frame; /**< The context is current in the thread that draws. */
+} drm_gl;
+#endif
+
+static const char* drm_filter_name(void)
+{
+	return drm_option.nearest ? "nearest" : "default";
+}
+
 static void drm_reg(adv_conf* context)
 {
-	conf_int_register_enum_default(context, "device_drm_filter", conf_enum(FILTER), 0);
 }
 
 static adv_error drm_load(adv_conf* context)
 {
 	drm_option.hdmi_pclock_low = conf_int_get_default(context, "device_hdmi_pclock_low");
 	drm_option.dpi_pclock_low = conf_int_get_default(context, "device_dpi_pclock_low");
-	drm_option.nearest = conf_int_get_default(context, "device_drm_filter");
+	/* the kernel has only the nearest filter, and the default one of the hardware, usually smooth */
+	drm_option.nearest = conf_int_get_default(context, "device_video_filter") != adv_video_filter_linear;
 	return 0;
 }
 
@@ -228,7 +255,7 @@ static void drm_log_plane(const struct drm_plane* p)
 			sncatf(list, sizeof(list), " %s", index_name(formats[i].index));
 	log_std(("video:drm: %s plane %u fb %" PRIu64 " filter %s formats%s\n",
 		p == drm_state.planes ? "primary" : "overlay", p->id, p->saved[PLANE_FB],
-		p->filter < 0 ? "unchanged" : FILTER[drm_option.nearest].value, *list ? list : " none"));
+		p->filter < 0 ? "unchanged" : drm_filter_name(), *list ? list : " none"));
 }
 
 /**
@@ -616,7 +643,7 @@ static adv_error drm_init(int id, adv_output output, unsigned overlay_size, adv_
 		connector = 0;
 	log_std(("video:drm: drm_init() DRMDEVICE %s DRMCONNECTOR %s\n", path && *path ? path : "auto", connector ? connector : "auto"));
 	log_std(("video:drm: device_hdmi_pclock_low %d device_dpi_pclock_low %d\n", drm_option.hdmi_pclock_low, drm_option.dpi_pclock_low));
-	log_std(("video:drm: device_drm_filter %s device_video_overlaysize %u\n", FILTER[drm_option.nearest].value, overlay_size));
+	log_std(("video:drm: filter %s device_video_overlaysize %u\n", drm_filter_name(), overlay_size));
 	if (target_wm() || getenv("WAYLAND_DISPLAY")) {
 		error_set("DRM/KMS requires a Linux console. Exit the desktop before starting Advance.\n");
 		return -1;
@@ -1106,7 +1133,7 @@ static int drm_configure(const drm_video_mode* mode, const adv_crtc* timing, uns
 				}
 				drm_state.current = p;
 				log_std(("video:drm: committed fb %u on plane %u crtc %u filter %s\n",
-					fb, p->id, drm_state.crtc, p->filter < 0 ? "unchanged" : FILTER[drm_option.nearest].value));
+					fb, p->id, drm_state.crtc, p->filter < 0 ? "unchanged" : drm_filter_name()));
 				if (drm_state.dpi)
 					drm_dpi_clock_update(m.clock * 1000);
 			}
@@ -1125,6 +1152,248 @@ out:
 	return ret;
 }
 
+#ifdef USE_VIDEO_DRM_GL
+/**
+ * Framebuffer of a GBM buffer.
+ * GBM recycles few buffers, so each one keeps its framebuffer until it is
+ * destroyed.
+ */
+struct drm_gl_fb {
+	uint32_t fb;
+};
+
+static void drm_gl_fb_destroy(struct gbm_bo* bo, void* data)
+{
+	struct drm_gl_fb* f = data;
+
+	if (drmModeRmFB(drm_state.fd, f->fb) != 0)
+		log_std(("ERROR:video:drm: removing fb %u failed: %s\n", f->fb, strerror(errno)));
+	free(f);
+}
+
+static uint32_t drm_gl_fb_get(struct gbm_bo* bo)
+{
+	struct drm_gl_fb* f = gbm_bo_get_user_data(bo);
+	uint32_t handles[4] = { 0 }, pitches[4] = { 0 }, offsets[4] = { 0 };
+
+	if (f)
+		return f->fb;
+	f = malloc(sizeof(*f));
+	if (!f)
+		return 0;
+	/* without modifiers GBM allocates a layout that the display can always scan */
+	handles[0] = gbm_bo_get_handle(bo).u32;
+	pitches[0] = gbm_bo_get_stride(bo);
+	if (drmModeAddFB2(drm_state.fd, gbm_bo_get_width(bo), gbm_bo_get_height(bo), DRM_FORMAT_XRGB8888,
+		handles, pitches, offsets, &f->fb, 0) != 0) {
+		log_std(("ERROR:video:drm: cannot add the framebuffer of an OpenGL buffer: %s\n", strerror(errno)));
+		free(f);
+		return 0;
+	}
+	gbm_bo_set_user_data(bo, f, drm_gl_fb_destroy);
+	return f->fb;
+}
+
+static adv_error drm_gl_current(adv_bool current)
+{
+	EGLSurface surface = current ? drm_gl.surface : EGL_NO_SURFACE;
+
+	if (!eglMakeCurrent(drm_gl.display, surface, surface, current ? drm_gl.context : EGL_NO_CONTEXT)) {
+		log_std(("ERROR:video:drm: eglMakeCurrent failed with error %x\n", eglGetError()));
+		return -1;
+	}
+	return 0;
+}
+
+static void drm_gl_flip_done(int fd, unsigned sequence, unsigned sec, unsigned usec, void* data)
+{
+	/* only now the previous buffer is not scanned anymore, and it can be drawn again */
+	if (drm_gl.front)
+		gbm_surface_release_buffer(drm_gl.gbm_surface, drm_gl.front);
+	drm_gl.front = drm_gl.pending;
+	drm_gl.pending = 0;
+}
+
+/**
+ * Check if the flip in progress completed.
+ * \param wait Wait for the completion.
+ */
+static void drm_gl_flip_poll(adv_bool wait)
+{
+	drmEventContext event = { .version = 2, .page_flip_handler = drm_gl_flip_done };
+	struct pollfd p = { .fd = drm_state.fd, .events = POLLIN };
+
+	while (drm_gl.pending) {
+		/* the limit is only to not hang if the display is disconnected */
+		int ret = poll(&p, 1, wait ? 200 : 0);
+		if (ret < 0 && errno == EINTR)
+			continue;
+		if (ret <= 0) {
+			if (wait)
+				log_std(("WARNING:video:drm: page flip not completed\n"));
+			break;
+		}
+		if (drmHandleEvent(drm_state.fd, &event) != 0)
+			break;
+	}
+}
+
+/**
+ * Release the OpenGL output.
+ * The display must already show another framebuffer.
+ */
+static void drm_gl_done(void)
+{
+	drm_gl_flip_poll(1);
+	if (drm_gl.display != EGL_NO_DISPLAY) {
+		eglMakeCurrent(drm_gl.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+		if (drm_gl.context != EGL_NO_CONTEXT)
+			eglDestroyContext(drm_gl.display, drm_gl.context);
+		if (drm_gl.surface != EGL_NO_SURFACE)
+			eglDestroySurface(drm_gl.display, drm_gl.surface);
+	}
+	if (drm_gl.front)
+		gbm_surface_release_buffer(drm_gl.gbm_surface, drm_gl.front);
+	if (drm_gl.pending)
+		gbm_surface_release_buffer(drm_gl.gbm_surface, drm_gl.pending);
+	if (drm_gl.gbm_surface)
+		gbm_surface_destroy(drm_gl.gbm_surface);
+	if (drm_gl.display != EGL_NO_DISPLAY)
+		eglTerminate(drm_gl.display);
+	if (drm_gl.gbm)
+		gbm_device_destroy(drm_gl.gbm);
+	memset(&drm_gl, 0, sizeof(drm_gl));
+}
+
+/**
+ * Create the OpenGL ES output for the current mode.
+ * It is released before returning, the thread that draws takes it.
+ */
+static adv_error drm_gl_set(const drm_video_mode* mode)
+{
+	static const EGLint config_attribs[] = {
+		EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+		EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+		EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
+		EGL_NONE
+	};
+	static const EGLint context_attribs[] = {
+		EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 0,
+		EGL_NONE
+	};
+	EGLConfig configs[64];
+	EGLint count, i, visual;
+	const char* operation;
+	const unsigned char* (*get_string)(unsigned name);
+	const unsigned char* renderer;
+
+	if (!(drm_state.current->formats & VIDEO_DRIVER_FLAGS_MODE_BGR32)) {
+		log_std(("video:drm: no OpenGL output, plane %u does not support bgr32\n", drm_state.current->id));
+		return -1;
+	}
+
+	operation = "gbm_create_device";
+	drm_gl.gbm = gbm_create_device(drm_state.fd);
+	if (!drm_gl.gbm)
+		goto err;
+	operation = "gbm_surface_create";
+	drm_gl.gbm_surface = gbm_surface_create(drm_gl.gbm, mode->crtc.hde, mode->crtc.vde,
+			GBM_FORMAT_XRGB8888, GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+	if (!drm_gl.gbm_surface)
+		goto err;
+	operation = "eglInitialize";
+	drm_gl.display = eglGetPlatformDisplay(EGL_PLATFORM_GBM_KHR, drm_gl.gbm, 0);
+	if (drm_gl.display == EGL_NO_DISPLAY || !eglInitialize(drm_gl.display, 0, 0))
+		goto err;
+	operation = "eglChooseConfig";
+	if (!eglBindAPI(EGL_OPENGL_ES_API)
+		|| !eglChooseConfig(drm_gl.display, config_attribs, configs, sizeof(configs) / sizeof(configs[0]), &count))
+		goto err;
+	/* the surface accepts only the configurations with its same pixel format */
+	for (i = 0; i < count; ++i)
+		if (eglGetConfigAttrib(drm_gl.display, configs[i], EGL_NATIVE_VISUAL_ID, &visual) && visual == GBM_FORMAT_XRGB8888)
+			break;
+	if (i == count)
+		goto err;
+	operation = "eglCreateContext";
+	drm_gl.context = eglCreateContext(drm_gl.display, configs[i], EGL_NO_CONTEXT, context_attribs);
+	if (drm_gl.context == EGL_NO_CONTEXT)
+		goto err;
+	operation = "eglCreatePlatformWindowSurface";
+	drm_gl.surface = eglCreatePlatformWindowSurface(drm_gl.display, configs[i], drm_gl.gbm_surface, 0);
+	if (drm_gl.surface == EGL_NO_SURFACE)
+		goto err;
+	operation = "glGetString";
+	if (drm_gl_current(1) != 0)
+		goto err;
+	get_string = (void*)eglGetProcAddress("glGetString");
+	renderer = get_string ? get_string(0x1F01 /* GL_RENDERER */) : 0;
+	if (!renderer)
+		goto err;
+	if (!drm_gl_accept((const char*)renderer)) {
+		drm_gl_done();
+		return -1;
+	}
+	if (drm_gl_current(0) != 0)
+		goto err;
+	drm_gl.fresh = 1;
+	log_std(("video:drm: OpenGL ES output %ux%u, EGL %s, %s\n", mode->crtc.hde, mode->crtc.vde,
+		eglQueryString(drm_gl.display, EGL_VERSION), renderer));
+	return 0;
+
+err:
+	log_std(("WARNING:video:drm: no OpenGL output, %s failed with error %x\n", operation, eglGetError()));
+	drm_gl_done();
+	return -1;
+}
+
+static void drm_gl_enable(adv_bool enable, adv_bool (*accept)(const char* renderer))
+{
+	drm_gl_requested = enable;
+	drm_gl_accept = accept;
+}
+
+static adv_bool drm_gl_is_active(void)
+{
+	return drm_gl.surface != EGL_NO_SURFACE;
+}
+
+static adv_bool drm_gl_is_es(void)
+{
+	return 1;
+}
+
+static void* drm_gl_proc_get(const char* name)
+{
+	return (void*)eglGetProcAddress(name);
+}
+
+static int drm_gl_begin(unsigned* framebuffer, unsigned* size_x, unsigned* size_y)
+{
+	int fresh = drm_gl.fresh;
+
+	if (!drm_gl.frame) {
+		if (drm_gl_current(1) != 0)
+			return -1;
+		drm_gl.frame = 1;
+	}
+	drm_gl.fresh = 0;
+	*framebuffer = 0;
+	/* the plane scales the image */
+	*size_x = drm_state.width;
+	*size_y = drm_state.height;
+	return fresh;
+}
+
+static const adv_video_gl drm_gl_output = {
+	.enable = drm_gl_enable,
+	.is_active = drm_gl_is_active,
+	.is_es = drm_gl_is_es,
+	.proc_get = drm_gl_proc_get,
+	.begin = drm_gl_begin
+};
+#endif
+
 static void drm_mode_done(adv_bool restore)
 {
 	log_std(("video:drm: drm_mode_done() restoring %ux%u on crtc %u\n",
@@ -1141,6 +1410,9 @@ static void drm_mode_done(adv_bool restore)
 	drmModeAtomicFree(drm_state.flip);
 	drm_state.flip = 0;
 	drm_state.current = 0;
+#ifdef USE_VIDEO_DRM_GL
+	drm_gl_done();
+#endif
 	drm_buffer_free(&drm_state.page[1]);
 	drm_buffer_free(&drm_state.page[0]);
 
@@ -1243,6 +1515,15 @@ static void drm_mode_apply(const drm_video_mode* mode)
 	drm_state.height = mode->crtc.vde;
 	drm_state.index = mode->index;
 	drm_state.front = 0;
+#ifdef USE_VIDEO_DRM_GL
+	/*
+	 * The mode is set with a normal framebuffer, and only the next flips
+	 * use the OpenGL ones. The second page is not used.
+	 */
+	drm_gl_done();
+	if (drm_gl_requested && drm_gl_set(mode) == 0)
+		drm_buffer_free(&drm_state.page[1]);
+#endif
 	log_std(("video:drm: framebuffer pages %u, %u bytes per scanline\n",
 		drm_state.page[1].fb ? 2 : 1, drm_state.page[0].pitch));
 }
@@ -1350,12 +1631,71 @@ static void drm_wait_vsync(void)
 		log_std(("ERROR:video:drm: vblank failed: %s\n", strerror(errno)));
 }
 
+#ifdef USE_VIDEO_DRM_GL
+static adv_error drm_gl_scroll(adv_bool waitvsync)
+{
+	struct drm_plane* p = drm_state.current;
+	struct gbm_bo* bo;
+	uint32_t fb;
+
+	/* the vsync measure presents without drawing */
+	if (!drm_gl.frame && drm_gl_current(1) != 0)
+		return -1;
+
+	if (!eglSwapBuffers(drm_gl.display, drm_gl.surface)) {
+		error_set("DRM OpenGL swap failed with error %x.\n", eglGetError());
+		return -1;
+	}
+	bo = gbm_surface_lock_front_buffer(drm_gl.gbm_surface);
+	if (!bo) {
+		error_set("DRM OpenGL buffer not available.\n");
+		return -1;
+	}
+	fb = drm_gl_fb_get(bo);
+	if (!fb) {
+		gbm_surface_release_buffer(drm_gl.gbm_surface, bo);
+		return -1;
+	}
+
+	/*
+	 * A flip always completes at the vertical retrace. Without a synchronization
+	 * request don't wait, and if the previous flip is still in progress
+	 * drop this frame, as it would not be visible anyway.
+	 */
+	drm_gl_flip_poll(waitvsync);
+	if (drm_gl.pending) {
+		gbm_surface_release_buffer(drm_gl.gbm_surface, bo);
+	} else {
+		drmModeAtomicSetCursor(drm_state.flip, 0);
+		/* the kernel waits the end of the drawing before showing the buffer */
+		if (drm_property_add(drm_state.flip, p->id, p->prop[PLANE_FB], plane_names[PLANE_FB], fb) < 0
+			|| drmModeAtomicCommit(drm_state.fd, drm_state.flip, DRM_MODE_ATOMIC_NONBLOCK | DRM_MODE_PAGE_FLIP_EVENT, 0) != 0) {
+			error_set("DRM OpenGL page flip failed: %s.\n", strerror(errno));
+			gbm_surface_release_buffer(drm_gl.gbm_surface, bo);
+			return -1;
+		}
+		drm_gl.pending = bo;
+		if (waitvsync)
+			drm_gl_flip_poll(1);
+	}
+
+	if (!drm_gl.frame)
+		return drm_gl_current(0);
+	return 0;
+}
+#endif
+
 static adv_error drm_scroll(unsigned offset, adv_bool waitvsync)
 {
 	unsigned page;
 	struct drm_plane* p = drm_state.current;
 	drmModeAtomicReq* req = drm_state.flip;
 	int ret;
+
+#ifdef USE_VIDEO_DRM_GL
+	if (drm_gl_is_active())
+		return drm_gl_scroll(waitvsync);
+#endif
 
 	if (offset == 0)
 		page = 0;
@@ -1503,6 +1843,9 @@ adv_video_driver video_drm_driver = {
 	.mode_import = drm_mode_import,
 	.mode_compare = drm_mode_compare,
 	.crtc_container_insert_default = drm_crtc_container_insert_default,
-	.abort = drm_abort
+	.abort = drm_abort,
+#ifdef USE_VIDEO_DRM_GL
+	.gl = &drm_gl_output
+#endif
 };
 

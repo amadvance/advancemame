@@ -84,7 +84,6 @@ System Requirements
 	clock with:
 
 		:device_dpi_pclock_low 31250000
-		:device_drm_filter nearest
 
 	The programs still see the original mode, the hardware repeats
 	each pixel horizontally to reach the clock. The division may

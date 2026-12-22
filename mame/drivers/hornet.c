@@ -170,7 +170,14 @@
  * 21C  MC44200FT        Motorola, 3 Channel video D/A converter
  */
 
+/*
+ * Differences from MAME:
+ * The machine with a single video board declares the OpenGL rendering of
+ * voodoogl.c, and the rows of the K037122 drawn over it.
+ */
+
 #include "driver.h"
+#include "osdgl.h"
 #include "cpu/powerpc/ppc.h"
 #include "cpu/sharc/sharc.h"
 #include "machine/konppc.h"
@@ -417,6 +424,7 @@ VIDEO_UPDATE(hornet)
 {
 	voodoo_update(0, bitmap, cliprect);
 
+	osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
 	K037122_tile_update();
 	K037122_tile_draw(bitmap, cliprect);
 }
@@ -839,7 +847,7 @@ static MACHINE_DRIVER_START(hornet)
 	MDRV_NVRAM_HANDLER(timekeeper_0)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_SUPPORTS_OPENGL)
 	MDRV_SCREEN_SIZE(64 * 8, 48 * 8)
 	MDRV_VISIBLE_AREA(0 * 8, 64 * 8 - 1, 0 * 8, 48 * 8 - 1)
 	MDRV_PALETTE_LENGTH(65536)

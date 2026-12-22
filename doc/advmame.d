@@ -323,9 +323,9 @@ Features
 		speed - The measured speed of the emulation, compared
 			with the requested one.
 		render - The rendering of the emulated graphics hardware,
-			`fast` or `acc` (accurate), as selected by the
-			`misc_render` option. Only for the games that
-			support it.
+			as selected by the `misc_render` option. It's `opengl`
+			with OpenGL, and `fast` or `acc` (accurate) without it.
+			Only for the games that support it.
 		slowdown - The slowdown simulation, `fast` or `acc`
 			(accurate), as selected by the `misc_slowdown` option. Only for
 			the games that support it.
@@ -2267,8 +2267,6 @@ Configuration
 	Enables or disables the Just-In-Time (JIT) CPU recompiler for
 	supported CPUs. When disabled, the emulator falls back to the
 	standard C interpreter.
-	If built with debugger support, the JIT is automatically disabled
-	during instruction tracing (-debug_cpu) and breakpoints (-debug_break).
 
 	:misc_jit yes | no
 
@@ -2297,14 +2295,12 @@ Configuration
 			time. The slowdown is disabled before skipping
 			frames (default).
 
-	The auto slowdown works like the auto rendering of the
-	`misc_render' option, and it changes together with it.
-	Without throttling, like with the `-debug_exit' and
-	`-debug_snap_step' options, and during the video
-	recording, the auto slowdown is always accurate. During
-	the recording and the playback of the input with `-record'
-	and `-playback' it doesn't change, to keep the same
-	gameplay.
+	The auto slowdown works like the software rendering of the
+	`misc_render` option, and it changes together with it.
+	Without throttling,  and during the video recording, the auto
+	slowdown is always accurate. During the recording and the
+	playback of the input with `-record` and `-playback` it doesn't
+	change, to keep the same gameplay.
 
 	For the games that support it, like the Cave CV1000
 	ones, the `slowdown` line of the speed information displayed
@@ -2320,20 +2316,41 @@ Configuration
 	sampled, ignoring the bilinear filter requested by the game, so
 	the close textures look blocky.
 
-	:misc_render fast | accurate | auto
+	:misc_render auto | opengl | software | accurate | fast
 
 	Options:
-		fast - Simplify the rendering for the speed.
-		accurate - Render as the original hardware.
-		auto - Render as the original hardware, and switch to the
-			fast rendering when the emulation doesn't run at full
-			speed. The accurate rendering is restored when the
-			fast one has enough spare time. The rendering quality
-			is reduced before skipping frames (default).
+		auto - Use the `opengl` rendering if the game and the
+			graphics card support it, otherwise the `software`
+			one (default).
+		opengl - Render with the graphics card, using OpenGL 3.3
+			or OpenGL ES 3.0. It's a lot faster for the games
+			limited by the 3D rendering, but it's less accurate.
+			Compared to `auto`, it also accepts the OpenGL
+			drivers running in the CPU, that are slow.
+		software - Render as the original hardware, and switch to
+			the fast rendering when the emulation doesn't run at
+			full speed. The accurate rendering is restored when
+			the fast one has enough spare time. The rendering
+			quality is reduced before skipping frames. It never
+			uses OpenGL.
+		accurate - Render always as the original hardware, without
+			OpenGL.
+		fast - Simplify always the rendering for the speed, without
+			OpenGL.
 
-	Without throttling, like with the `-debug_exit' and
-	`-debug_snap_step' options, and during the video
-	recording, the auto rendering is always accurate.
+	Without throttling, and during the video recording, the
+	`software` rendering is always accurate.
+
+	The `opengl` rendering is supported only by the games with
+	PowerVR2 graphics, like the Sega NAOMI and Sammy Atomiswave
+	ones, by the ones with a single 3dfx Voodoo 1 or 2, like the
+	Midway Seattle and Vegas ones, and only with the `sdl` and `drm`
+	video drivers. In all the other cases, or if OpenGL is not
+	available, the `software` rendering is used, and the reason is
+	reported in the log file. The games with an artwork in use are
+	always rendered in software. The effects of the video output,
+	like `display_resizeeffect` and `display_rgbeffect`, are not
+	applied with OpenGL, use `software` to have them.
 
 	For the games that support it, the `render` line of the speed
 	information displayed with `f11` reports the current rendering,

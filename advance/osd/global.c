@@ -1263,7 +1263,9 @@ static adv_conf_enum_int OPTION_DIFFICULTY[] = {
 static adv_conf_enum_int OPTION_RENDER[] = {
 	{ "fast", RENDER_FAST },
 	{ "accurate", RENDER_ACCURATE },
-	{ "auto", RENDER_AUTO }
+	{ "auto", RENDER_AUTO },
+	{ "opengl", RENDER_OPENGL },
+	{ "software", RENDER_SOFTWARE }
 };
 
 static adv_conf_enum_int OPTION_SLOWDOWN[] = {

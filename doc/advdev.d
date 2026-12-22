@@ -736,6 +736,25 @@ Video Drivers Configuration
 		off - Always off.
 		on - Always on, only if the video mode support it.
 
+    device_video_filter
+	Select the filter used to stretch the image to the screen.
+
+	:device_video_filter auto | nearest | linear
+
+	Options:
+		auto - Automatically choose (default). At present it's
+			the same as `nearest`.
+		nearest - Repeat the pixels. The image is sharp, but if
+			the scale factor isn't integer the pixels have
+			slightly different sizes.
+		linear - Interpolate the pixels, for a smoother image.
+			The drm driver uses the hardware default filter,
+			usually smooth.
+
+	This option has effect only with the `sdl' and `drm' video
+	drivers. If the hardware used by drm doesn't support the
+	selection, its existing filter is kept.
+
   Generate Configuration Options
 	The following are the common video configuration options
 	available for all `generate` video drivers, i.e. all the
@@ -876,17 +895,6 @@ Video Drivers Configuration
 		yes - Enable the fast video mode change.
 		no - Disable the fast video mode change (default).
 
-  drm Configuration Options
-    device_drm_filter
-	Select the hardware plane scaling filter.
-
-	:device_drm_filter default | nearest
-
-	Options:
-		default - Use the hardware default (default).
-		nearest - Request nearest-neighbor scaling. If the plane
-			lacks this property, keep its existing filter.
-
   fb and drm Configuration Options
     device_hdmi/dpi_pclock_low
 	Set the minimum pclock frequency used to drive the display. If a lower
@@ -897,7 +905,8 @@ Video Drivers Configuration
 	including the VGA adapters on the DPI interface, like VGA666.
 	The horizontal size is multiplied by an integer factor, and the
 	hardware plane repeats the pixels, so the program still sees the
-	original mode. Use device_drm_filter nearest to repeat them exactly.
+	original mode. Don't use device_video_filter linear, or the repeated
+	pixels are interpolated.
 
 	With zero the original clock is used. The Raspberry Pi generates
 	the DPI clock dividing a faster one. If the division isn't exact,

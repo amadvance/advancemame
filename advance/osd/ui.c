@@ -45,6 +45,48 @@ static inline adv_bool ui_alpha(adv_color_def color_def)
 	return color_def_type_get(color_def) == adv_color_type_rgb;
 }
 
+/**
+ * Put a bitmap over a layer that the GPU draws over the image.
+ * The image isn't available here, so the result keeps the colors multiplied
+ * by the alpha, and in the high byte how much of the image is visible.
+ */
+static void ui_put_layer(adv_bitmap* dst, int dst_x, int dst_y, const adv_bitmap* src)
+{
+	int x, y;
+	int x0 = dst_x < 0 ? -dst_x : 0;
+	int y0 = dst_y < 0 ? -dst_y : 0;
+	int x1 = src->size_x;
+	int y1 = src->size_y;
+
+	if (dst_x + x1 > (int)dst->size_x)
+		x1 = dst->size_x - dst_x;
+	if (dst_y + y1 > (int)dst->size_y)
+		y1 = dst->size_y - dst_y;
+
+	for (y = y0; y < y1; ++y) {
+		const uint32* s = (const uint32*)adv_bitmap_pixel(src, 0, y);
+		uint32* d = (uint32*)adv_bitmap_pixel(dst, 0, dst_y + y);
+		for (x = x0; x < x1; ++x) {
+			unsigned a = s[x] >> 24;
+			unsigned t = 255 - a;
+			unsigned shift;
+			uint32 r = ((d[dst_x + x] >> 24) * t + 127) / 255 << 24;
+
+			for (shift = 0; shift < 24; shift += 8)
+				r |= (((s[x] >> shift) & 0xff) * a + ((d[dst_x + x] >> shift) & 0xff) * t + 127) / 255 << shift;
+			d[dst_x + x] = r;
+		}
+	}
+}
+
+static void ui_put_alpha(struct advance_ui_context* context, adv_bitmap* dst, int x, int y, const adv_bitmap* src, adv_color_def def)
+{
+	if (advance_gl_is_active())
+		ui_put_layer(dst, x, y, src);
+	else
+		adv_bitmap_put_alpha(dst, x, y, def, src, 0, 0, src->size_x, src->size_y, context->state.buffer_def);
+}
+
 static void ui_text_center(struct advance_ui_context* context, adv_bitmap* dst, int x, int y, const char* begin, const char* end, struct ui_color cf, struct ui_color cb, adv_pixel* map, adv_color_def def)
 {
 	int size_x;
@@ -338,7 +380,7 @@ static void ui_menu(struct advance_ui_context* context, adv_bitmap* dst, struct 
 	}
 
 	if (ui_alpha(def))
-		adv_bitmap_put_alpha(dst, pos_x, pos_y, def, flat, 0, 0, flat->size_x, flat->size_y, context->state.buffer_def);
+		ui_put_alpha(context, dst, pos_x, pos_y, flat, def);
 	else
 		adv_bitmap_put(dst, pos_x, pos_y, flat, 0, 0, flat->size_x, flat->size_y);
 
@@ -507,7 +549,7 @@ static void ui_scroll(struct advance_ui_context* context, adv_bitmap* dst, char*
 	}
 
 	if (ui_alpha(def))
-		adv_bitmap_put_alpha(dst, pos_x, pos_y, def, flat, 0, 0, flat->size_x, flat->size_y, context->state.buffer_def);
+		ui_put_alpha(context, dst, pos_x, pos_y, flat, def);
 	else
 		adv_bitmap_put(dst, pos_x, pos_y, flat, 0, 0, flat->size_x, flat->size_y);
 
@@ -546,7 +588,7 @@ static void ui_messagebox_center(struct advance_ui_context* context, adv_bitmap*
 		adv_font_put_string(context->state.ui_font, flat, border_x, border_y, begin, end, cf.p, cb.p);
 
 	if (ui_alpha(def))
-		adv_bitmap_put_alpha(dst, pos_x, pos_y, def, flat, 0, 0, flat->size_x, flat->size_y, context->state.buffer_def);
+		ui_put_alpha(context, dst, pos_x, pos_y, flat, def);
 	else
 		adv_bitmap_put(dst, pos_x, pos_y, flat, 0, 0, flat->size_x, flat->size_y);
 
@@ -1327,7 +1369,7 @@ static void ui_help_update(struct advance_ui_context* context, adv_bitmap* dst, 
 	}
 
 	if (ui_alpha(def))
-		adv_bitmap_put_alpha(dst, pos_x, pos_y, def, flat, 0, 0, flat->size_x, flat->size_y, context->state.buffer_def);
+		ui_put_alpha(context, dst, pos_x, pos_y, flat, def);
 	else
 		adv_bitmap_put(dst, pos_x, pos_y, flat, 0, 0, flat->size_x, flat->size_y);
 

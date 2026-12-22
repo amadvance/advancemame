@@ -544,6 +544,13 @@ if test "$ac_lib_drm" = yes; then
 fi
 AC_SUBST([CONF_LIB_DRM],[$ac_lib_drm])
 
+dnl Checks for the OpenGL ES output of DRM/KMS
+ac_lib_drmgl=no
+if test "$ac_lib_drm" = yes; then
+	PKG_CHECK_MODULES([DRMGL], [gbm egl >= 1.5], [ac_lib_drmgl=yes], [ac_lib_drmgl=no])
+fi
+AC_SUBST([CONF_LIB_DRMGL],[$ac_lib_drmgl])
+
 if test $ac_lib_fb = yes; then
 	ac_lib_video="$ac_lib_video fb"
 	ac_lib_direct_flag=yes

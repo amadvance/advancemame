@@ -20,6 +20,8 @@
  * retaining the per-line scheduler when every line needs an interrupt.
  * The texture RAM and the framebuffer RAM are separate as in MAME, and a
  * render with the bit 24 of FB_W_SOF1 writes the texture RAM, as in Flycast.
+ * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
+ * timing and the interrupts are the same.
  */
 
 #include <math.h>
@@ -28,6 +30,8 @@
 #endif
 #include "driver.h"
 #include "powervr2.h"
+#include "powervr2gl.h"
+#include "osdgl.h"
 #ifdef CONFIG_SSE2
 #include <emmintrin.h>
 #endif
@@ -36,6 +40,7 @@
 #endif
 
 #define NUM_BUFFERS 4
+#define NUM_BUFFERS_GL 8 /* more for the renders queued to the graphic thread */
 #define PVR_RASTER_WIDTH 640
 #define PVR_RASTER_HEIGHT 480
 #define PVR_SCANLINES 532
@@ -43,7 +48,6 @@
 #define PVR_RGB16_BYTES (PVR_RGB16_PITCH * PVR_RASTER_HEIGHT)
 /* 8 MB on Atomiswave, 16 MB on NAOMI */
 #define PVR_VRAM_MASK pvr_vram_mask
-#define PVR_VRAM_MAX_MASK 0xffffff
 #define PVR_SCANOUT_BANK_BYTES ((PVR_VRAM_MASK + 1) / 2)
 #define PVR_VQ_CACHE_BITS 7
 #define PVR_VQ_CACHE_SIZE (1 << PVR_VQ_CACHE_BITS)
@@ -53,7 +57,6 @@
 #define PVR_VQ_TEXTURE_SETS (1 << PVR_VQ_TEXTURE_SET_BITS)
 #define PVR_VQ_TEXTURE_WAYS 4
 #define PVR_VQ_TEXTURE_PIXELS (256 * 256)
-#define PVR_TEXTURE_PAGE_SHIFT 12
 /* bilinear texture filtering, slow as it reads four texels per pixel */
 #define PVR_BILINEAR 0
 
@@ -73,29 +76,6 @@ struct pvr_scanout {
 static struct pvr_scanout scanouts[2];
 static unsigned pvr_render_flags;
 
-typedef struct texinfo {
-	UINT32 address, vqbase;
-	UINT32 nontextured_pal_int;
-	int textured, sizex, sizey, stride, sizes, pf, palette, mode, mipmapped, blend_mode, filter_mode, flip_u, flip_v, clamp_u, clamp_v;
-	/* base color of the first vertex, modulating the texture when it is the same on all the vertices */
-	int color_uniform, offset_used, flat, shading, modulate, shade;
-	int cull; /* 2 to cull the negative triangles, 3 the positive ones, 0 for none */
-	UINT32 color;
-	UINT16 mod[8]; /* b, g, r, a factors of two pixels, 256 is one */
-	int min_x, max_x; /* columns allowed by the user tile clip */
-
-	UINT32 (*r)(struct texinfo* t, float x, float y);
-	UINT32 (*blend)(UINT32 s, UINT32 d);
-	int cd;
-	const UINT32* palette_colors;
-	const UINT32* vq_colors;
-} texinfo;
-
-typedef struct {
-	float x, y, w, u, v;
-	UINT32 base, offset; /* ARGB base color and RGB offset color */
-} vert;
-
 /**
  * Screen plane equations of the b, g, r, a channels of the base color and of
  * the b, g, r channels of the offset color, in the 0-255 range.
@@ -104,25 +84,6 @@ typedef struct {
 struct pvr_shade {
 	float origin[PVR_SHADE_CHANNELS], dx[PVR_SHADE_CHANNELS], dy[PVR_SHADE_CHANNELS];
 };
-
-typedef struct strip {
-	int svert, evert;
-	texinfo ti;
-	int clip_mode;
-	rectangle clip; /* user tile clip in pixels, with exclusive maximums */
-} strip;
-
-typedef struct receiveddata {
-	vert verts[65536];
-	strip strips[65536];
-
-	int verts_size, strips_size;
-	UINT32 ispbase;
-	UINT32 fbwsof1;
-	UINT32 fbwsof2;
-	int busy;
-	int valid;
-} receiveddata;
 
 enum {
 	TEX_FILTER_NEAREST = 0,
@@ -138,8 +99,8 @@ enum {
 };
 
 static int pvr_parameterconfig[128];
-static UINT32 dilated0[15][1024];
-static UINT32 dilated1[15][1024];
+UINT32 dilated0[15][1024];
+UINT32 dilated1[15][1024];
 static int dilatechose[64];
 static float wbuffer[PVR_RASTER_HEIGHT][PVR_RASTER_WIDTH];
 static UINT32 vq_keys[PVR_VQ_CACHE_SIZE];
@@ -170,7 +131,9 @@ static struct {
 } render_job;
 static int listtype_used;
 static int alloc_ctrl_OPB_Mode, alloc_ctrl_PT_OPB, alloc_ctrl_TM_OPB, alloc_ctrl_T_OPB, alloc_ctrl_OM_OPB, alloc_ctrl_O_OPB;
-static receiveddata grab[NUM_BUFFERS];
+static receiveddata grab[NUM_BUFFERS_GL];
+static int grab_count; /* buffers in use */
+static int pvr_gl_active; /* the OpenGL renderer replaces the software one */
 static int grabsel;
 static int grabsellast;
 static UINT32 paracontrol, paratype, endofstrip, listtype, global_paratype, parameterconfig;
@@ -212,6 +175,7 @@ static UINT32 spg_hblank_int, spg_vblank_int, spg_control, spg_hblank, spg_load,
 static UINT32 vo_control, vo_startx, vo_starty;
 static UINT32 text_control;
 static UINT32 pal_ram_ctrl;
+static UINT32 pt_alpha_ref;
 
 /* TA registers */
 static UINT32 ta_ol_base, ta_ol_limit, ta_isp_base, ta_isp_limit;
@@ -1246,7 +1210,10 @@ static void tex_get_info(texinfo* t)
 	t->palette_colors = NULL;
 	t->vqbase = t->address;
 	/* without use_alpha only the vertex alpha is one, the texture alpha still blends outside the opaque list */
-	t->blend = use_alpha || (!ignoretexalpha && tafifo_listtype != 0) ? blend_functions[t->blend_mode] : bl10;
+	t->blend_enabled = use_alpha || (!ignoretexalpha && tafifo_listtype != 0);
+	t->blend = t->blend_enabled ? blend_functions[t->blend_mode] : bl10;
+	t->ignore_alpha = ignoretexalpha;
+	t->list = tafifo_listtype;
 	t->modulate = 0;
 	t->shade = 0;
 
@@ -1316,6 +1283,8 @@ static void tex_get_info(texinfo* t)
 			miptype = vq ? 3 : indexed8;
 			if (pal_ram_ctrl <= 3) {
 				t->palette_colors = (pal_ram_ctrl == 3 ? palette : palette_argb[pal_ram_ctrl]) + palbase;
+				t->palette_format = pal_ram_ctrl;
+				t->palette_base = palbase;
 				t->r = samplers[indexed8][vq];
 				if (vq)
 					t->address += 0x800;
@@ -1462,7 +1431,7 @@ static WRITE32_HANDLER(softreset_w)
 		/* the core reset frees the buffers the render can be reading */
 		pvr_wait_render();
 		if (start_render_received == 1) {
-			for (int a = 0; a < NUM_BUFFERS; a++)
+			for (int a = 0; a < grab_count; a++)
 				if (grab[a].busy == 1)
 					grab[a].busy = 0;
 			start_render_received = 0;
@@ -1495,21 +1464,53 @@ static void pvr_render_async(void* arg)
 	}
 }
 
+/**
+ * Queue the render of the selected tiles to the graphic thread.
+ */
+static void pvr_gl_start_render(receiveddata* data)
+{
+	struct pvr_gl_target target;
+	unsigned i;
+
+	target.base = fb_w_sof1 & PVR_VRAM_MASK;
+	target.pitch = fb_w_linestride ? fb_w_linestride << 3 : PVR_RGB16_PITCH;
+	target.texture = (fb_w_sof1 & 0x01000000) != 0;
+	target.background = render_job.background;
+	target.alpha_ref = pt_alpha_ref & 0xff;
+	target.left = PVR_RASTER_WIDTH;
+	target.top = PVR_RASTER_HEIGHT;
+	target.right = target.bottom = 0;
+	for (i = 0; i < render_job.count; i++) {
+		int x = (render_job.tile[i] & 0x3f) * 32;
+		int y = (render_job.tile[i] >> 6) * 32;
+		target.left = MIN(target.left, x);
+		target.top = MIN(target.top, y);
+		target.right = MAX(target.right, x + 32);
+		target.bottom = MAX(target.bottom, y + 32);
+	}
+	target.right = MIN(target.right, PVR_RASTER_WIDTH);
+	target.bottom = MIN(target.bottom, PVR_RASTER_HEIGHT);
+	pvr_gl_render(data, &target);
+}
+
 static WRITE32_HANDLER(startrender_w)
 {
 	int a;
 
 	pvr_wait_render();
-	for (a = 0; a < NUM_BUFFERS; a++) {
+	for (a = 0; a < grab_count; a++) {
 		if (grab[a].ispbase == param_base && grab[a].valid) {
 			unsigned stride = fpu_param_cfg & 0x200000 ? 24 : 20;
 			unsigned address = region_base;
 			unsigned tile;
 			unsigned count = ARRAY_LENGTH(render_job.tile);
 
-			grab[a].busy = 1;
 			renderselect = a;
-			start_render_received = 1;
+			/* with OpenGL the buffers are released when drawn, and not by the core reset */
+			if (!pvr_gl_active) {
+				grab[a].busy = 1;
+				start_render_received = 1;
+			}
 			grab[a].fbwsof1 = fb_w_sof1;
 			grab[a].fbwsof2 = fb_w_sof2;
 
@@ -1524,6 +1525,11 @@ static WRITE32_HANDLER(startrender_w)
 			}
 
 			render_job.count = tile < count ? tile + 1 : count;
+			if (pvr_gl_active) {
+				pvr_gl_start_render(&grab[a]);
+				timer_adjust(endofrender_timer_isp, pvr_cpu_time(tile * 25 + 2000000), 0, TIME_NEVER);
+				break;
+			}
 			/*
 			 * With the bit 24 of the address, the render goes to the 64-bit
 			 * texture area, as in Flycast, and the games draw it as a texture
@@ -1952,6 +1958,25 @@ static READ32_HANDLER(ta_list_init_r)
 	return 0; /* bit 31 always return 0, a probable left-over in Crazy Taxi reads this and discards the read (?) */
 }
 
+/**
+ * Ensure that a buffer is free for a new list. The ones of the queued renders
+ * must not be found again with the ISP address of the new list.
+ */
+static void pvr_gl_prepare_list(void)
+{
+	int a, available = 0;
+
+	pvr_gl_reclaim();
+	for (a = 0; a < grab_count; a++) {
+		if (!grab[a].busy)
+			available = 1;
+		else if (grab[a].ispbase == ta_isp_base)
+			grab[a].ispbase = 0xffffffff;
+	}
+	if (!available)
+		pvr_gl_flush();
+}
+
 static WRITE32_HANDLER(ta_list_init_w)
 {
 	if (data & 0x80000000) {
@@ -1973,8 +1998,10 @@ static WRITE32_HANDLER(ta_list_init_w)
 		listtype_used |= (1 + 4);
 		/* use ta_isp_base and select buffer for grab data */
 		grabsel = -1;
+		if (pvr_gl_active)
+			pvr_gl_prepare_list();
 		/* try to find already used buffer but not busy */
-		for (int a = 0; a < NUM_BUFFERS; a++)
+		for (int a = 0; a < grab_count; a++)
 			if ((grab[a].ispbase == ta_isp_base) && (grab[a].busy == 0) && (grab[a].valid == 1)) {
 				grabsel = a;
 				break;
@@ -1982,7 +2009,7 @@ static WRITE32_HANDLER(ta_list_init_w)
 
 		/* try a buffer not used yet */
 		if (grabsel < 0)
-			for (int a = 0; a < NUM_BUFFERS; a++)
+			for (int a = 0; a < grab_count; a++)
 				if (grab[a].valid == 0) {
 					grabsel = a;
 					break;
@@ -1990,8 +2017,8 @@ static WRITE32_HANDLER(ta_list_init_w)
 
 		/* find a non busy buffer starting from the last one used */
 		if (grabsel < 0)
-			for (int a = 1; a <= NUM_BUFFERS; a++) {
-				int candidate = (grabsellast + a) % NUM_BUFFERS;
+			for (int a = 1; a <= grab_count; a++) {
+				int candidate = (grabsellast + a) % grab_count;
 				if (!grab[candidate].busy) {
 					grabsel = candidate;
 					break;
@@ -2070,6 +2097,16 @@ static WRITE32_HANDLER(ta_next_opb_init_w)
 	COMBINE_DATA(&ta_next_opb_init);
 }
 
+static READ32_HANDLER(pt_alpha_ref_r)
+{
+	return pt_alpha_ref;
+}
+
+static WRITE32_HANDLER(pt_alpha_ref_w)
+{
+	COMBINE_DATA(&pt_alpha_ref);
+}
+
 static READ32_HANDLER(fog_table_r)
 {
 	return fog_table[offset];
@@ -2097,6 +2134,11 @@ static void pvr_decode_palette_entry(unsigned offset)
 
 static WRITE32_HANDLER(palette_w)
 {
+	if (pvr_gl_active) {
+		COMBINE_DATA(palette + offset);
+		pvr_gl_palette_write();
+		return;
+	}
 	pvr_wait_render();
 	COMBINE_DATA(palette + offset);
 	pvr_decode_palette_entry(offset);
@@ -2535,6 +2577,10 @@ static WRITE8_HANDLER(ta_fifo_yuv_w)
 		ta_yuv_index = 0;
 		for (int y = 0; y < 16; y++) {
 			UINT32 row_addr = ta_yuv_tex_base + ta_yuv_x * 2 + (ta_yuv_y + y) * 320 * 2;
+			if (pvr_gl_active) {
+				pvr_gl_dirty[(row_addr & PVR_VRAM_MASK) >> PVR_TEXTURE_PAGE_SHIFT] = 1;
+				pvr_gl_dirty[((row_addr + 31) & PVR_VRAM_MASK) >> PVR_TEXTURE_PAGE_SHIFT] = 1;
+			}
 			if (vq_texture_pixels)
 				pvr_vq_texture_write(row_addr, row_addr + 31);
 			for (int x = 0; x < 16; x += 2) {
@@ -2569,6 +2615,15 @@ static WRITE8_HANDLER(ta_fifo_yuv_w)
 void pvr_texture_write(offs_t offset, UINT64 data, UINT64 mem_mask, int mode)
 {
 	UINT64* vram = mode & 1 ? dc_framebuffer_ram : dc_texture_ram;
+	if (pvr_gl_active) {
+		offset &= PVR_VRAM_MASK / 8;
+		if (mode & 1)
+			pvr_gl_framebuffer_write(offset * 8, 8);
+		else
+			pvr_gl_dirty[offset >> (PVR_TEXTURE_PAGE_SHIFT - 3)] = 1;
+		COMBINE_DATA(&vram[offset]);
+		return;
+	}
 	pvr_wait_render();
 	offset &= PVR_VRAM_MASK / 8;
 	if ((mode & 1) && scanouts[0].bitmap)
@@ -4732,8 +4787,41 @@ static void endofrender_isp(int param)
 /* timer_adjust(endofrender_timer_tsp, attotime::from_usec(500) , 0, TIME_NEVER); */
 }
 
+/**
+ * Display the image of the graphic thread, if the framebuffer was rendered.
+ */
+static int pvr_gl_drawframebuffer(void)
+{
+	struct pvr_gl_view view;
+	int format = (fb_r_ctrl >> 2) & 3;
+	int interlace = (spg_control >> 4) & 1;
+	int line_bytes = ((fb_r_size & 0x3ff) + 1) * 4;
+
+	view.base = fb_r_sof1 & PVR_VRAM_MASK;
+	view.pitch = line_bytes + (((fb_r_size >> 20) & 0x3ff) - 1) * 4;
+	view.bytes_per_pixel = format < 2 ? 2 : format + 1;
+	view.columns = line_bytes / view.bytes_per_pixel;
+	view.lines = ((fb_r_size >> 10) & 0x3ff) + 1;
+	view.width = view.columns << ((vo_control >> 8) & 1);
+	view.height = view.lines << (((fb_r_ctrl >> 1) & 1) + interlace);
+	view.x = (int)(vo_startx & 0x3ff) - (int)((spg_hblank >> 16) & 0x3ff);
+	view.y = ((int)(vo_starty & 0x3ff) - (int)((spg_vblank >> 16) & 0x3ff)) * (1 << interlace);
+	view.border = vo_border_col & 0xffffff;
+	/* the display is off or blanked */
+	if (!(fb_r_ctrl & 1) || (vo_control & 8))
+		view.base = 0xffffffff;
+	return pvr_gl_display(&view);
+}
+
 VIDEO_UPDATE(powervr2)
 {
+	if (pvr_gl_active) {
+		if (!pvr_gl_drawframebuffer()) {
+			osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
+			pvr_drawframebuffer(bitmap, cliprect);
+		}
+		return;
+	}
 	/*
 	 * The native framebuffer can overlap the worker's tile writes.
 	 * Direct scanout checks the source bitmap before reading it.
@@ -4839,6 +4927,7 @@ static const struct pvr_register_range ta_registers[] = {
 	{ 0x00f0 / 4, 0x00f3 / 4, vo_starty_r, vo_starty_w },
 	{ 0x0108 / 4, 0x010b / 4, pal_ram_ctrl_r, pal_ram_ctrl_w },
 	{ 0x010c / 4, 0x010f / 4, spg_status_r, NULL },
+	{ 0x011c / 4, 0x011f / 4, pt_alpha_ref_r, pt_alpha_ref_w },
 	{ 0x0124 / 4, 0x0127 / 4, ta_ol_base_r, ta_ol_base_w },
 	{ 0x0128 / 4, 0x012b / 4, ta_isp_base_r, ta_isp_base_w },
 	{ 0x012c / 4, 0x012f / 4, ta_ol_limit_r, ta_ol_limit_w },
@@ -4969,6 +5058,18 @@ void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsi
 	fake_accumulationbuffer_bitmap = auto_bitmap_alloc_depth(2048, 2048, 32);
 	memset(scanouts, 0, sizeof(scanouts));
 	vq_texture_pixels = NULL;
+	pvr_gl_active = 0;
+	grab_count = NUM_BUFFERS;
+#ifdef LSB_FIRST
+	pvr_gl_active = osd_gl_is_active();
+#endif
+	if (pvr_gl_active) {
+		grab_count = NUM_BUFFERS_GL;
+		pvr_gl_start((const UINT8*)texture, PVR_VRAM_MASK, palette);
+		state_save_register_func_postload(pvr_gl_reset);
+		add_exit_callback(pvr_gl_stop);
+		return;
+	}
 	if (render_flags & PVR_RENDER_VQ_TEXTURE_CACHE) {
 		vq_texture_pixels = auto_malloc(ARRAY_LENGTH(vq_textures) * PVR_VQ_TEXTURE_PIXELS * sizeof(*vq_texture_pixels));
 		state_save_register_func_postload(pvr_clear_vq_textures);
@@ -4987,8 +5088,14 @@ void pvr_reset(void)
 	pvr_wait_render();
 	pvr_pack_scanouts();
 	pvr_discard_scanouts();
+	if (pvr_gl_active)
+		pvr_gl_reset();
 	pvr_clear_vq_textures();
-	memset(grab, 0, sizeof(grab));
+	for (int a = 0; a < grab_count; a++) {
+		grab[a].verts_size = grab[a].strips_size = 0;
+		grab[a].ispbase = grab[a].fbwsof1 = grab[a].fbwsof2 = 0;
+		grab[a].busy = grab[a].valid = 0;
+	}
 	memset(fog_table, 0, sizeof(fog_table));
 	memset(palette, 0, sizeof(palette));
 	for (unsigned i = 0; i < ARRAY_LENGTH(palette); i++)
@@ -5003,7 +5110,7 @@ void pvr_reset(void)
 	spg_load = 0x01060359;
 	spg_hblank = 0x007e0345;
 	spg_vblank = 0x01500104;
-	spg_width = spg_control = text_control = pal_ram_ctrl = 0;
+	spg_width = spg_control = text_control = pal_ram_ctrl = pt_alpha_ref = 0;
 	vo_control = 0x00000108;
 	vo_startx = 0x0000009d;
 	vo_starty = 0x00150015;
