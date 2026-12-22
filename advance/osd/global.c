@@ -848,8 +848,15 @@ void osd_config_load(input_port_entry* backup, input_port_entry* list)
 	struct advance_global_context* context = &CONTEXT.global;
 	adv_conf* cfg_context = CONTEXT.cfg;
 	const mame_game* game = CONTEXT.game;
+	unsigned i;
 
 	log_std(("emu:global: osd_config_load()\n"));
+
+	/* use the original ports, not yet changed by the user customizations */
+	for (i = 0; i < INPUT_PLAYER_MAX; ++i) {
+		if (input_port_second_stick_get(backup, i))
+			advance_input_second_stick_set(&CONTEXT.input, i);
+	}
 
 	config_customize_language(context, list);
 	config_customize_difficulty(context, list);
