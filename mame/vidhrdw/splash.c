@@ -182,7 +182,8 @@ static void splash_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	int i;
 	const gfx_element* gfx = Machine->gfx[1];
 
-	for (i = 0; i < 0x400; i += 4) {
+	/* the first sprites are on top */
+	for (i = 0x400 - 4; i >= 0; i -= 4) {
 		int sx = splash_spriteram[i + 2] & 0xff;
 		int sy = (240 - (splash_spriteram[i + 1] & 0xff)) & 0xff;
 		int attr = splash_spriteram[i + 3] & 0xff;
@@ -228,6 +229,19 @@ VIDEO_UPDATE(splash)
 	tilemap_draw(bitmap, cliprect, bg_tilemap[1], 0, 0);
 	splash_draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap[0], 0, 0);
+}
+
+VIDEO_UPDATE(rebus)
+{
+	tilemap_set_scrolly(bg_tilemap[0], 0, splash_vregs[0]);
+	tilemap_set_scrolly(bg_tilemap[1], 0, splash_vregs[1]);
+
+	splash_draw_bitmap(bitmap, cliprect);
+
+	/* the sprites are above both tilemaps */
+	tilemap_draw(bitmap, cliprect, bg_tilemap[1], 0, 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap[0], 0, 0);
+	splash_draw_sprites(bitmap, cliprect);
 }
 
 VIDEO_UPDATE(funystrp)

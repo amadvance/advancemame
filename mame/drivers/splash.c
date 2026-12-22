@@ -26,9 +26,12 @@
  * MOCAS,
  * Jonemaan
  * BIOS-D
- *
- * Rebus seems to have some pretty nasty protection, I haven't yet managed to
- * figure out what it involves
+ */
+/*
+ * Differences from MAME:
+ * - The user mode opcodes of Rebus are decrypted only in the range of the single
+ *   task running in user mode, because the CPU core has no separate space for them.
+ * - The undumped PLDs of Rebus are not listed in the ROM set.
  */
 
 #include "driver.h"
@@ -52,6 +55,7 @@ READ16_HANDLER(splash_vram_r);
 WRITE16_HANDLER(splash_vram_w);
 VIDEO_START(splash);
 VIDEO_UPDATE(splash);
+VIDEO_UPDATE(rebus);
 VIDEO_UPDATE(funystrp);
 
 static WRITE16_HANDLER(splash_sh_irqtrigger_w)
@@ -256,6 +260,83 @@ static ADDRESS_MAP_START(roldf_sound_io_map, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x70, 0x70) AM_READ(soundlatch_r)
 ADDRESS_MAP_END
 
+static WRITE16_HANDLER(rebus_sh_irqtrigger_w)
+{
+	if (ACCESSING_MSB) {
+		soundlatch_w(0, data >> 8);
+		cpunum_set_input_line(1, 0, HOLD_LINE);
+	}
+}
+
+static WRITE16_HANDLER(rebus_coin_w)
+{
+	if (ACCESSING_MSB) {
+		int line = offset >> 3;
+		if (line == 2 || line == 3)
+			coin_counter_w(line & 1, data & 0x0100);
+	}
+}
+
+static int rebus_adpcm_nibble;
+
+static WRITE8_HANDLER(rebus_adpcm_control_w)
+{
+	/* the NMI handler selects the ROM bank only around its sample fetch */
+	memory_set_bank(1, data & 0x03);
+	MSM5205_reset_w(0, data & 0x08);
+}
+
+static void rebus_msm5205_int(int data)
+{
+	/* a byte is played as two nibbles, high first, and the NMI asks for the next one */
+	MSM5205_data_w(0, rebus_adpcm_nibble ? adpcm_data & 0x0f : adpcm_data >> 4);
+	rebus_adpcm_nibble = !rebus_adpcm_nibble;
+	if (!rebus_adpcm_nibble)
+		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
+}
+
+/*
+ * Range of the task running in user mode, the only code with encrypted opcodes.
+ *
+ * It must not include other code, because the CPU core does not update the opcode base
+ * on short branches and when the execution simply continues over the end of the range.
+ * It starts one word before the task, at a plain RTS, as the CPU prefetch reads aligned
+ * longs.
+ */
+#define REBUS_USER_START 0x6004
+#define REBUS_USER_END 0x67c3
+
+static ADDRESS_MAP_START(rebus_map, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, REBUS_USER_START - 1) AM_ROM
+	AM_RANGE(REBUS_USER_START, REBUS_USER_END) AM_ROM /* with decrypted opcodes */
+	AM_RANGE(REBUS_USER_END + 1, 0x3fffff) AM_ROM
+	AM_RANGE(0x800000, 0x83ffff) AM_RAM AM_BASE(&splash_pixelram)
+	AM_RANGE(0x840000, 0x840001) AM_READ(input_port_0_word_r) /* DIPSW #1 */
+	AM_RANGE(0x840002, 0x840003) AM_READ(input_port_1_word_r) /* DIPSW #2 */
+	AM_RANGE(0x840004, 0x840005) AM_READ(input_port_2_word_r) /* INPUT #1 */
+	AM_RANGE(0x840006, 0x840007) AM_READ(input_port_3_word_r) /* INPUT #2 */
+	AM_RANGE(0x84000e, 0x84000f) AM_WRITE(rebus_sh_irqtrigger_w)
+	AM_RANGE(0x84000a, 0x84007b) AM_WRITE(rebus_coin_w)
+	AM_RANGE(0x880000, 0x8817ff) AM_READWRITE(splash_vram_r, splash_vram_w) AM_BASE(&splash_videoram)
+	AM_RANGE(0x881800, 0x881803) AM_RAM AM_BASE(&splash_vregs)
+	AM_RANGE(0x881804, 0x881fff) AM_RAM
+	AM_RANGE(0x8c0000, 0x8c0fff) AM_READWRITE(MRA16_RAM, paletteram16_xRRRRRGGGGGBBBBB_word_w) AM_BASE(&paletteram16)
+	AM_RANGE(0xd00000, 0xd00fff) AM_RAM AM_BASE(&splash_spriteram)
+	AM_RANGE(0xffc000, 0xffffff) AM_RAM
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(rebus_sound_map, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x7fff) AM_ROM
+	AM_RANGE(0x8000, 0xbfff) AM_READ(MRA8_BANK1)
+	AM_RANGE(0xc000, 0xdfff) AM_ROM
+	AM_RANGE(0xe000, 0xe000) AM_WRITE(rebus_adpcm_control_w)
+	AM_RANGE(0xe400, 0xe400) AM_WRITE(splash_adpcm_data_w)
+	AM_RANGE(0xec00, 0xec00) AM_WRITE(YM3812_control_port_0_w)
+	AM_RANGE(0xec01, 0xec01) AM_WRITE(YM3812_write_port_0_w)
+	AM_RANGE(0xf000, 0xf7ff) AM_RAM
+	AM_RANGE(0xf800, 0xf800) AM_READ(soundlatch_r)
+ADDRESS_MAP_END
+
 static ADDRESS_MAP_START(funystrp_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_READ(MRA16_ROM) /* ROM */
 	AM_RANGE(0x100000, 0x100fff) AM_READ(MRA16_ROM) /* protection? RAM */
@@ -334,6 +415,80 @@ INPUT_PORTS_START(splash)
 	PORT_DIPNAME(0x40, 0x40, "Paint Mode")
 	PORT_DIPSETTING(0x00, "Paint again")
 	PORT_DIPSETTING(0x40, DEF_STR(Normal))
+	PORT_SERVICE(0x80, IP_ACTIVE_LOW)
+
+	PORT_START /* 1P INPUTS & COINSW */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN2)
+
+	PORT_START /* 2P INPUTS & STARTSW */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(rebus)
+	PORT_START /* DSW #1 */
+	PORT_DIPNAME(0x0f, 0x0f, DEF_STR( Coin_A ))
+	PORT_DIPSETTING(0x06, DEF_STR(5C_1C))
+	PORT_DIPSETTING(0x07, DEF_STR(4C_1C))
+	PORT_DIPSETTING(0x08, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x09, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x0f, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x05, DEF_STR(2C_3C))
+	PORT_DIPSETTING(0x0e, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x0d, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x0c, DEF_STR(1C_4C))
+	PORT_DIPSETTING(0x0b, DEF_STR(1C_5C))
+	PORT_DIPSETTING(0x0a, DEF_STR(1C_6C))
+	PORT_DIPSETTING(0x00, "1C/1C or Free Play (if Coin B too)")
+	PORT_DIPNAME(0xf0, 0xf0, DEF_STR(Coin_B))
+	PORT_DIPSETTING(0x60, DEF_STR(5C_1C))
+	PORT_DIPSETTING(0x70, DEF_STR(4C_1C))
+	PORT_DIPSETTING(0x80, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x90, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0xf0, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x50, DEF_STR(2C_3C))
+	PORT_DIPSETTING(0xe0, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0xd0, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0xc0, DEF_STR(1C_4C))
+	PORT_DIPSETTING(0xb0, DEF_STR(1C_5C))
+	PORT_DIPSETTING(0xa0, DEF_STR(1C_6C))
+	PORT_DIPSETTING(0x00, "1C/1C or Free Play (if Coin A too)")
+
+	PORT_START /* DSW #2 */
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x04, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, "Adult Mode")
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x10, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Language))
+	PORT_DIPSETTING(0x00, DEF_STR(Italian))
+	PORT_DIPSETTING(0x40, DEF_STR(English))
 	PORT_SERVICE(0x80, IP_ACTIVE_LOW)
 
 	PORT_START /* 1P INPUTS & COINSW */
@@ -572,6 +727,65 @@ static MACHINE_DRIVER_START(roldfrog)
 	MDRV_SOUND_ROUTE(3, "mono", 1.0)
 MACHINE_DRIVER_END
 
+static struct MSM5205interface rebus_msm5205_interface =
+{
+	rebus_msm5205_int, /* IRQ handler */
+	MSM5205_S96_4B /* 4KHz */
+};
+
+static MACHINE_START(rebus)
+{
+	memory_configure_bank(1, 0, 4, memory_region(REGION_CPU2), 0x4000);
+	state_save_register_global(adpcm_data);
+	state_save_register_global(rebus_adpcm_nibble);
+	return 0;
+}
+
+static MACHINE_RESET(rebus)
+{
+	adpcm_data = 0;
+	rebus_adpcm_nibble = 0;
+	memory_set_bank(1, 0);
+}
+
+static MACHINE_DRIVER_START(rebus)
+
+	/* basic machine hardware */
+	MDRV_CPU_ADD(M68000, 24000000 / 2)
+	MDRV_CPU_PROGRAM_MAP(rebus_map, 0)
+	MDRV_CPU_VBLANK_INT(irq6_line_hold, 1)
+
+	MDRV_CPU_ADD(Z80, 24000000 / 8)
+	/* audio CPU */
+	MDRV_CPU_PROGRAM_MAP(rebus_sound_map, 0)
+
+	MDRV_MACHINE_START(rebus)
+	MDRV_MACHINE_RESET(rebus)
+
+	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	/* video hardware */
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 48 * 8 - 1, 2 * 8, 32 * 8 - 1)
+	MDRV_GFXDECODE(gfxdecodeinfo)
+	MDRV_PALETTE_LENGTH(2048)
+
+	MDRV_VIDEO_START(splash)
+	MDRV_VIDEO_UPDATE(rebus)
+
+	/* sound hardware */
+	MDRV_SPEAKER_STANDARD_MONO("mono")
+
+	MDRV_SOUND_ADD(YM3812, 24000000 / 8)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
+
+	MDRV_SOUND_ADD(MSM5205, 384000)
+	MDRV_SOUND_CONFIG(rebus_msm5205_interface)
+	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(funystrp)
 
 	/* basic machine hardware */
@@ -721,7 +935,7 @@ ROM_END
  */
 
 ROM_START(rebus)
-	ROM_REGION(0x408000, REGION_CPU1, 0) /* 68000 code */
+	ROM_REGION(0x400000, REGION_CPU1, 0) /* 68000 code */
 	ROM_LOAD16_BYTE("2.u16", 0x000000, 0x080000, CRC(7c8a717f) SHA1(00b1e7986046a7705fc65a5c7d4701a002b2ea6f))
 	ROM_LOAD16_BYTE("6.u12", 0x000001, 0x080000, CRC(8f73d548) SHA1(210d95dc0db41da3252a09e598719d98bca41983))
 	ROM_LOAD16_BYTE("3.u17", 0x100000, 0x080000, CRC(7495409b) SHA1(b4d75713d31c0b01d7cb7d50a2a89fb3ea4ea42b))
@@ -731,15 +945,14 @@ ROM_START(rebus)
 	ROM_LOAD16_BYTE("5.u19", 0x300000, 0x080000, CRC(2702f341) SHA1(de862cacbb3e8e322128315d87a22c7cdfe4fcb9))
 	ROM_LOAD16_BYTE("9.u15", 0x300001, 0x080000, CRC(f5ae3d73) SHA1(6a9d955023c704023b722cf863ba19ccb9b34ee1))
 
-	ROM_REGION(0x90000, REGION_CPU2, 0) /* Z80 Code */
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* Z80 code + ADPCM samples */
 	ROM_LOAD("1.u163", 0x00000, 0x10000, CRC(88a7b1f8) SHA1(b34fa26dbc613bf3b525d19df90fa3ba4efb6e5d))
-	ROM_RELOAD(0x20000, 0x10000)
 
 	ROM_REGION(0x80000, REGION_GFX1, ROMREGION_DISPOSE)
-	ROM_LOAD("10.u102", 0x00000, 0x20000, CRC(6f75a28b) SHA1(75f0bd6bd8c04ea9f832c22fbe1d17b0351f1102))
-	ROM_LOAD("11.u103", 0x20000, 0x20000, CRC(0af65b78) SHA1(9522ad17d26d866e5b11b4fec47781a00a297977))
-	ROM_LOAD("12.u104", 0x40000, 0x20000, CRC(3ed6ce19) SHA1(0d574071053157e4ef973a844795e48ec69dc7c4))
-	ROM_LOAD("13.u105", 0x60000, 0x20000, CRC(8b54553d) SHA1(5cb776e551527b0e717fe0d76296f5f895523de5))
+	ROM_LOAD("13.u105", 0x00000, 0x20000, CRC(8b54553d) SHA1(5cb776e551527b0e717fe0d76296f5f895523de5))
+	ROM_LOAD("12.u104", 0x20000, 0x20000, CRC(3ed6ce19) SHA1(0d574071053157e4ef973a844795e48ec69dc7c4))
+	ROM_LOAD("11.u103", 0x40000, 0x20000, CRC(0af65b78) SHA1(9522ad17d26d866e5b11b4fec47781a00a297977))
+	ROM_LOAD("10.u102", 0x60000, 0x20000, CRC(6f75a28b) SHA1(75f0bd6bd8c04ea9f832c22fbe1d17b0351f1102))
 ROM_END
 
 ROM_START(splash)
@@ -953,8 +1166,32 @@ DRIVER_INIT(roldfrog)
 
 DRIVER_INIT(rebus)
 {
-	splash_bitmap_type = 1;
+	UINT16* rom = (UINT16*)memory_region(REGION_CPU1);
+	UINT16* decrypted = auto_malloc(REBUS_USER_END + 1 - REBUS_USER_START);
+	int address;
+
+	splash_bitmap_type = 0;
 	splash_sprite_attr2_shift = 0;
+
+	/*
+	 * The custom chip decrypts the opcodes fetched in user mode: they are XORed with
+	 * 0xaaaa, and then the odd bits are rotated among themselves by the address bits
+	 * 8-10. The data reads must still return the original ROM.
+	 */
+	decrypted[0] = rom[REBUS_USER_START / 2];
+	for (address = REBUS_USER_START + 2; address <= REBUS_USER_END; address += 2) {
+		UINT16 data = rom[address / 2] ^ 0xaaaa;
+		UINT16 value = data & 0x5555;
+		int rotate = (address >> 8) & 7;
+		int bit;
+
+		for (bit = 0; bit < 8; ++bit)
+			value |= ((data >> (2 * ((bit + rotate) & 7) + 1)) & 1) << (2 * bit + 1);
+
+		decrypted[(address - REBUS_USER_START) / 2] = value;
+	}
+
+	memory_set_decrypted_region(0, REBUS_USER_START, REBUS_USER_END, decrypted);
 }
 
 DRIVER_INIT(funystrp)
@@ -970,13 +1207,13 @@ DRIVER_INIT(funystrp)
 }
 
 GAME(1992, splash, 0, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.3, checksum E7BEF3FA, World)", 0)
-GAME(1992, splash12, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.2, checksum 5071804D, non North America)", 0)
 GAME(1992, paintlad, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Painted Lady (ver. 1.3, checksum E7BEEEFA, North America)", 0)
+GAME(1992, splash12, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.2, checksum 5071804D, non North America)", 0)
 GAME(1992, splash10, splash, splash, splash, splash10, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.0, checksum 2FC9AE1D, non North America)", 0)
 
 GAME(1993, roldfrog, 0, roldfrog, splash, roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 1)", 0)
 GAME(1993, roldfroga, roldfrog, roldfrog, splash, roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 2)", 0)
-GAME(1995, rebus, 0, roldfrog, splash, rebus, ROT0, "Microhard", "Rebus", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND)
+GAME(1995, rebus, 0, rebus, rebus, rebus, ROT0, "Microhard", "Rebus", 0)
 GAME(199 ? , funystrp, 0, funystrp, funystrp, funystrp, ROT0, "Microhard / MagicGames", "Funny Strip", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND)
 GAME(199 ? , puckpepl, funystrp, funystrp, funystrp, funystrp, ROT0, "Microhard", "Puck People", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND)
 
