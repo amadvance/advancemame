@@ -1078,16 +1078,19 @@ static READ32_HANDLER(timecris_gun_r)
 	return 0;
 }
 
-void namcos22_draw_crosshairs(mame_bitmap* bitmap, const rectangle* cliprect)
+/**
+ * Get the position of the light gun crosshair. Return 0 if there is no gun.
+ */
+int namcos22_get_crosshair(int* x, int* y)
 {
 	const rectangle* visible = &Machine->visible_area;
-	int x, y;
-	if (namcos22_gametype != NAMCOS22_TIME_CRISIS) return;
-	x = readinputport(PORT_ADC0) - TIMECRIS_GUN_X_MIN;
-	y = readinputport(PORT_ADC0 + 1) - TIMECRIS_GUN_Y_MIN;
-	x = visible->min_x + x * (visible->max_x - visible->min_x) / (TIMECRIS_GUN_X_MAX - TIMECRIS_GUN_X_MIN);
-	y = visible->min_y + y * (visible->max_y - visible->min_y) / (TIMECRIS_GUN_Y_MAX - TIMECRIS_GUN_Y_MIN);
-	draw_crosshair(bitmap, x, y, cliprect, 0);
+	if (namcos22_gametype != NAMCOS22_TIME_CRISIS)
+		return 0;
+	*x = readinputport(PORT_ADC0) - TIMECRIS_GUN_X_MIN;
+	*y = readinputport(PORT_ADC0 + 1) - TIMECRIS_GUN_Y_MIN;
+	*x = visible->min_x + *x * (visible->max_x - visible->min_x) / (TIMECRIS_GUN_X_MAX - TIMECRIS_GUN_X_MIN);
+	*y = visible->min_y + *y * (visible->max_y - visible->min_y) / (TIMECRIS_GUN_Y_MAX - TIMECRIS_GUN_Y_MIN);
+	return 1;
 }
 
 /*
@@ -1504,7 +1507,7 @@ static MACHINE_DRIVER_START(namcos22s)
 	MDRV_MACHINE_RESET(namcos22)
 	MDRV_NVRAM_HANDLER(namcos22)
 
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_AT_FRAME_END_ONLY | VIDEO_RGB_DIRECT)
 	MDRV_SCREEN_SIZE(640, 480)
 	MDRV_VISIBLE_AREA(0, 639, 0, 479)
 	MDRV_PALETTE_LENGTH(0x8000)

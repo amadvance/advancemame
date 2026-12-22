@@ -65,7 +65,7 @@ VIDEO_START(namcos22s);
 VIDEO_START(namcos22);
 VIDEO_UPDATE(namcos22s);
 VIDEO_UPDATE(namcos22);
-void namcos22_draw_crosshairs(mame_bitmap* bitmap, const rectangle* cliprect);
+int namcos22_get_crosshair(int* x, int* y);
 int namcos22_video_threads_available(void);
 void namcos22_video_reset(void);
 void namcos22_draw_direct_poly(const UINT16* src);
