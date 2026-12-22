@@ -303,10 +303,6 @@ static int sprintf_game_info(char* buf);
 /* -- begin this stuff will go away with the new rendering system */
 static void ui_raw2rot_rect(rectangle* rect);
 static void ui_rot2raw_rect(rectangle* rect);
-static void add_line(int x1, int y1, int x2, int y2, rgb_t color);
-static void add_fill(int left, int top, int right, int bottom, rgb_t color);
-static void add_char(int x, int y, UINT16 ch, int color);
-static void add_filled_box(int x1, int y1, int x2, int y2);
 static void render_ui(mame_bitmap* dest);
 /**
  * -- end this stuff will go away with the new rendering system
@@ -541,316 +537,20 @@ void CLIB_DECL ui_popup_time(int seconds, const char* text, ...)
 
 void ui_draw_text(const char* buf, int x, int y)
 {
-#if 1 /* AdvanceMAME: Use custom ui code */
+	/* AdvanceMAME: Use custom ui code */
 	logerror("ERROR:mame:invalid UI call ui_draw_text(%s,%d,%d)\n", buf, x, y);
-#else
-	int ui_width, ui_height;
-	ui_get_bounds(&ui_width, &ui_height);
-	ui_draw_text_full(buf, x, y, ui_width - x, JUSTIFY_LEFT, WRAP_WORD, DRAW_OPAQUE, RGB_WHITE, RGB_BLACK, NULL, NULL);
-#endif
 }
 
 void ui_draw_text_full(const char* s, int x, int y, int wrapwidth, int justify, int wrap, int draw, rgb_t fgcolor, rgb_t bgcolor, int* totalwidth, int* totalheight)
 {
-#if 1 /* AdvanceMAME: Use custom ui code */
+	/* AdvanceMAME: Use custom ui code */
 	logerror("ERROR:mame:invalid UI call ui_draw_text_full(%s,%d,%d)\n", s, x, y);
-#else
-	const char* linestart;
-	int cury = y;
-	int maxwidth = 0;
-
-	/* if we don't want wrapping, guarantee a huge wrapwidth */
-	if (wrap == WRAP_NEVER)
-		wrapwidth = 1 << 30;
-
-	/* loop over lines */
-	while (*s) {
-		const char* lastspace = NULL;
-		int line_justify = justify;
-		int lastspace_width = 0;
-		int curwidth = 0;
-		int curx = x;
-
-		/* if the line starts with a tab character, center it regardless */
-		if (*s == '\t') {
-			s++;
-			line_justify = JUSTIFY_CENTER;
-		}
-
-		/* remember the starting position of the line */
-		linestart = s;
-
-		/* loop while we have characters and are less than the wrapwidth */
-		while (*s && curwidth <= wrapwidth) {
-			/* if we hit a space, remember the location and the width there */
-			if (*s == ' ') {
-				lastspace = s;
-				lastspace_width = curwidth;
-			}
-			/* if we hit a newline, stop immediately */
-			else if (*s == '\n')
-				break;
-
-			/* add the width of this character and advance */
-			curwidth += ui_get_char_width(*s);
-			s++;
-		}
-
-		/* if we accumulated too much for the current width, we need to back off */
-		if (curwidth > wrapwidth) {
-			/* if we're word wrapping, back up to the last space if we can */
-			if (wrap == WRAP_WORD) {
-				/* if we hit a space, back up to there with the appropriate width */
-				if (lastspace) {
-					s = lastspace;
-					curwidth = lastspace_width;
-				}
-				/* if we didn't hit a space, back up one character */
-				else if (s > linestart) {
-					s--;
-					curwidth -= ui_get_char_width(*s);
-				}
-			}
-			/* if we're truncating, make sure we have enough space for the ... */
-			else if (wrap == WRAP_TRUNCATE) {
-				/* add in the width of the ... */
-				curwidth += 3 * ui_get_char_width('.');
-
-				/* while we are above the wrap width, back up one character */
-				while (curwidth > wrapwidth && s > linestart) {
-					s--;
-					curwidth -= ui_get_char_width(*s);
-				}
-			}
-		}
-
-		/* align according to the justfication */
-		if (line_justify == JUSTIFY_CENTER)
-			curx += (wrapwidth - curwidth) / 2;
-		else if (line_justify == JUSTIFY_RIGHT)
-			curx += wrapwidth - curwidth;
-
-		/* track the maximum width of any given line */
-		if (curwidth > maxwidth)
-			maxwidth = curwidth;
-
-		/* if opaque, add a black box */
-		if (draw == DRAW_OPAQUE)
-			add_fill(curx, cury, curx + curwidth - 1, cury + ui_get_line_height() - 1, bgcolor);
-
-		/* loop from the line start and add the characters */
-		while (linestart < s) {
-			if (draw != DRAW_NONE) {
-				add_char(curx, cury, *linestart, fgcolor);
-				curx += ui_get_char_width(*linestart);
-			}
-			linestart++;
-		}
-
-		/* append ellipses if needed */
-		if (wrap == WRAP_TRUNCATE && *s != 0 && draw != DRAW_NONE) {
-			add_char(curx, cury, '.', fgcolor);
-			curx += ui_get_char_width('.');
-			add_char(curx, cury, '.', fgcolor);
-			curx += ui_get_char_width('.');
-			add_char(curx, cury, '.', fgcolor);
-			curx += ui_get_char_width('.');
-		}
-
-		/* if we're not word-wrapping, we're done */
-		if (wrap != WRAP_WORD)
-			break;
-
-		/* advance by a row */
-		cury += ui_get_line_height();
-
-		/* skip past any spaces at the beginning of the next line */
-		if (*s == '\n')
-			s++;
-		else
-			while (*s && isspace(*s)) s++;
-	}
-
-	/* report the width and height of the resulting space */
-	if (totalwidth)
-		*totalwidth = maxwidth;
-	if (totalheight)
-		*totalheight = cury - y;
-#endif
 }
 
 void ui_draw_menu(const ui_menu_item* items, int numitems, int selected)
 {
-#if 1 /* AdvanceMAME: Use custom ui code */
+	/* AdvanceMAME: Use custom ui code */
 	osd_ui_menu(items, numitems, selected);
-#else
-	const char* up_arrow = ui_getstring(UI_uparrow);
-	const char* down_arrow = ui_getstring(UI_downarrow);
-	const char* left_arrow = ui_getstring(UI_leftarrow);
-	const char* right_arrow = ui_getstring(UI_rightarrow);
-	const char* left_hilight = ui_getstring(UI_lefthilight);
-	const char* right_hilight = ui_getstring(UI_righthilight);
-
-	int left_hilight_width = ui_get_string_width(left_hilight);
-	int right_hilight_width = ui_get_string_width(right_hilight);
-	int left_arrow_width = ui_get_string_width(left_arrow);
-	int space_width = ui_get_char_width(' ');
-	int line_height = ui_get_line_height();
-
-	int effective_width, effective_left;
-	int visible_width, visible_height;
-	int visible_top, visible_left;
-	int ui_width, ui_height;
-	int selected_subitem_too_big = 0;
-	int visible_lines;
-	int top_line;
-	int itemnum, linenum;
-
-	/* start with the bounds */
-	ui_get_bounds(&ui_width, &ui_height);
-
-	/* compute the width and height of the full menu */
-	visible_width = 0;
-	visible_height = 0;
-	for (itemnum = 0; itemnum < numitems; itemnum++) {
-		const ui_menu_item* item = &items[itemnum];
-		int total_width;
-
-		/* compute width of left hand side */
-		total_width = left_hilight_width + ui_get_string_width(item->text) + right_hilight_width;
-
-		/* add in width of right hand side */
-		if (item->subtext)
-			total_width += 2 * space_width + ui_get_string_width(item->subtext);
-
-		/* track the maximum */
-		if (total_width > visible_width)
-			visible_width = total_width;
-
-		/* track the height as well */
-		visible_height += line_height;
-	}
-
-	/* if we are too wide or too tall, clamp it down */
-	if (visible_width + 2 * UI_BOX_LR_BORDER > ui_width)
-		visible_width = ui_width - 2 * UI_BOX_LR_BORDER;
-	if (visible_height + 2 * UI_BOX_TB_BORDER > ui_height)
-		visible_height = ui_height - 2 * UI_BOX_TB_BORDER;
-	visible_lines = visible_height / line_height;
-	visible_height = visible_lines * line_height;
-
-	/* compute top/left of inner menu area by centering */
-	visible_left = (ui_width - visible_width) / 2;
-	visible_top = (ui_height - visible_height) / 2;
-
-	/* first add us a box */
-	add_filled_box(visible_left - UI_BOX_LR_BORDER,
-		visible_top - UI_BOX_TB_BORDER,
-		visible_left + visible_width - 1 + UI_BOX_LR_BORDER,
-		visible_top + visible_height - 1 + UI_BOX_TB_BORDER);
-
-	/* determine the first visible line based on the current selection */
-	top_line = selected - visible_lines / 2;
-	if (top_line < 0)
-		top_line = 0;
-	if (top_line + visible_lines >= numitems)
-		top_line = numitems - visible_lines;
-
-	/* determine effective positions taking into account the hilighting arrows */
-	effective_width = visible_width - left_hilight_width - right_hilight_width;
-	effective_left = visible_left + left_hilight_width;
-
-	/* loop over visible lines */
-	for (linenum = 0; linenum < visible_lines; linenum++) {
-		int line_y = visible_top + linenum * line_height;
-		int itemnum = top_line + linenum;
-		const ui_menu_item* item = &items[itemnum];
-
-		/* if we're on the top line, display the up arrow */
-		if (linenum == 0 && top_line != 0)
-			ui_draw_text_full(up_arrow, effective_left, line_y, effective_width,
-				JUSTIFY_CENTER, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-
-		/* if we're on the bottom line, display the down arrow */
-		else if (linenum == visible_lines - 1 && itemnum != numitems - 1)
-			ui_draw_text_full(down_arrow, effective_left, line_y, effective_width,
-				JUSTIFY_CENTER, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-
-		/* if we don't have a subitem, just draw the string centered */
-		else if (!item->subtext)
-			ui_draw_text_full(item->text, effective_left, line_y, effective_width,
-				JUSTIFY_CENTER, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-
-		/* otherwise, draw the item on the left and the subitem text on the right */
-		else {
-			int subitem_invert = item->flags & MENU_FLAG_INVERT;
-			const char* subitem_text = item->subtext;
-			int item_width, subitem_width;
-
-			/* draw the left-side text */
-			ui_draw_text_full(item->text, effective_left, line_y, effective_width,
-				JUSTIFY_LEFT, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, &item_width, NULL);
-
-			/* give 2 spaces worth of padding */
-			item_width += 2 * space_width;
-
-			/* if the subitem doesn't fit here, display dots */
-			if (ui_get_string_width(subitem_text) > effective_width - item_width) {
-				subitem_text = "...";
-				if (itemnum == selected)
-					selected_subitem_too_big = 1;
-			}
-
-			/* draw the subitem right-justified */
-			ui_draw_text_full(subitem_text, effective_left + item_width, line_y, effective_width - item_width,
-				JUSTIFY_RIGHT, WRAP_TRUNCATE, DRAW_OPAQUE, subitem_invert ? RGB_BLACK : RGB_WHITE, subitem_invert ? RGB_WHITE : RGB_BLACK, &subitem_width, NULL);
-
-			/* apply arrows */
-			if (itemnum == selected && (item->flags & MENU_FLAG_LEFT_ARROW))
-				ui_draw_text_full(left_arrow, effective_left + effective_width - subitem_width - left_arrow_width, line_y, left_arrow_width,
-					JUSTIFY_LEFT, WRAP_NEVER, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-			if (itemnum == selected && (item->flags & MENU_FLAG_RIGHT_ARROW))
-				ui_draw_text_full(right_arrow, visible_left, line_y, visible_width,
-					JUSTIFY_RIGHT, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-		}
-
-		/* draw the arrows for selected items */
-		if (itemnum == selected) {
-			ui_draw_text_full(left_hilight, visible_left, line_y, visible_width,
-				JUSTIFY_LEFT, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-			if (!(item->flags & (MENU_FLAG_LEFT_ARROW | MENU_FLAG_RIGHT_ARROW)))
-				ui_draw_text_full(right_hilight, visible_left, line_y, visible_width,
-					JUSTIFY_RIGHT, WRAP_TRUNCATE, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-		}
-	}
-
-	/* if the selected subitem is too big, display it in a separate offset box */
-	if (selected_subitem_too_big) {
-		const ui_menu_item* item = &items[selected];
-		int linenum = selected - top_line;
-		int line_y = visible_top + linenum * line_height;
-		int target_width, target_height;
-		int target_x, target_y;
-
-		/* compute the multi-line target width/height */
-		ui_draw_text_full(item->subtext, 0, 0, visible_width * 3 / 4,
-			JUSTIFY_RIGHT, WRAP_WORD, DRAW_NONE, RGB_WHITE, RGB_BLACK, &target_width, &target_height);
-
-		/* determine the target location */
-		target_x = visible_left + visible_width - target_width - UI_BOX_LR_BORDER;
-		target_y = line_y + line_height + UI_BOX_TB_BORDER;
-		if (target_y + target_height + UI_BOX_TB_BORDER > visible_height)
-			target_y = line_y - target_height - UI_BOX_TB_BORDER;
-
-		/* add a box around that */
-		add_filled_box(target_x - UI_BOX_LR_BORDER,
-			target_y - UI_BOX_TB_BORDER,
-			target_x + target_width - 1 + UI_BOX_LR_BORDER,
-			target_y + target_height - 1 + UI_BOX_TB_BORDER);
-		ui_draw_text_full(item->subtext, target_x, target_y, target_width,
-			JUSTIFY_RIGHT, WRAP_WORD, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-	}
-#endif
 }
 
 void ui_menu_stack_reset(void)
@@ -923,53 +623,14 @@ int ui_menu_generic_keys(int* selected, int num_items)
 
 static void draw_multiline_text_box(const char* text, int justify, float xpos, float ypos)
 {
-#if 1 /* AdvanceMAME: Use custom ui code */
+	/* AdvanceMAME: Use custom ui code */
 	logerror("ERROR:mame:invalid UI call ui_draw_multiline_text_box(%s)\n", text);
-#else
-	int target_width, target_height;
-	int ui_width, ui_height;
-	int target_x, target_y;
-
-	/* start with the bounds */
-	ui_get_bounds(&ui_width, &ui_height);
-
-	/* compute the multi-line target width/height */
-	ui_draw_text_full(text, 0, 0, ui_width - 2 * UI_BOX_LR_BORDER,
-		justify, WRAP_WORD, DRAW_NONE, RGB_WHITE, RGB_BLACK, &target_width, &target_height);
-	if (target_height > ui_height - 2 * UI_BOX_TB_BORDER)
-		target_height = ((ui_height - 2 * UI_BOX_TB_BORDER) / ui_get_line_height()) * ui_get_line_height();
-
-	/* determine the target location */
-	target_x = (int)(xpos * ui_width) - target_width / 2;
-	target_y = (int)(ypos * ui_height) - target_height / 2;
-
-	/* make sure we stay on-screen */
-	if (target_x < UI_BOX_LR_BORDER)
-		target_x = UI_BOX_LR_BORDER;
-	if (target_x + target_width + UI_BOX_LR_BORDER > ui_width)
-		target_x = ui_width - UI_BOX_LR_BORDER - target_width;
-	if (target_y < UI_BOX_TB_BORDER)
-		target_y = UI_BOX_TB_BORDER;
-	if (target_y + target_height + UI_BOX_TB_BORDER > ui_height)
-		target_y = ui_height - UI_BOX_TB_BORDER - target_height;
-
-	/* add a box around that */
-	add_filled_box(target_x - UI_BOX_LR_BORDER,
-		target_y - UI_BOX_TB_BORDER,
-		target_x + target_width - 1 + UI_BOX_LR_BORDER,
-		target_y + target_height - 1 + UI_BOX_TB_BORDER);
-	ui_draw_text_full(text, target_x, target_y, target_width,
-		justify, WRAP_WORD, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, NULL);
-#endif
 }
 
 void ui_draw_message_window(const char* text)
 {
-#if 1 /* AdvanceMAME: Use custom ui code */
+	/* AdvanceMAME: Use custom ui code */
 	osd_ui_scroll(text, 0);
-#else
-	draw_multiline_text_box(text, JUSTIFY_LEFT, 0.5, 0.5);
-#endif
 }
 
 /**
@@ -2722,39 +2383,8 @@ int ui_display_game_info(mame_bitmap* bitmap)
  */
 static void displayosd(const char* text, int percentage, int default_percentage)
 {
-#if 1 /* AdvanceMAME: Use custom ui code */
+	/* AdvanceMAME: Use custom ui code */
 	osd_ui_osd(text, percentage, default_percentage);
-#else
-	int space_width = ui_get_char_width(' ');
-	int line_height = ui_get_line_height();
-	int ui_width, ui_height;
-	int text_height;
-
-	/* get our UI bounds */
-	ui_get_bounds(&ui_width, &ui_height);
-
-	/* leave a spaces' worth of room along the left/right sides, and a lines' worth on the top/bottom */
-	ui_width -= 2 * space_width;
-	ui_height -= 2 * line_height;
-
-	/* determine the text height */
-	ui_draw_text_full(text, 0, 0, ui_width - 2 * UI_BOX_LR_BORDER,
-		JUSTIFY_CENTER, WRAP_WORD, DRAW_NONE, RGB_WHITE, RGB_BLACK, NULL, &text_height);
-
-	/* add a box around the whole area */
-	add_filled_box(space_width,
-		line_height + ui_height - text_height - line_height - 2 * UI_BOX_TB_BORDER,
-		space_width + ui_width,
-		line_height + ui_height);
-
-	/* draw the thermometer */
-	drawbar(2 * space_width, line_height + ui_height - UI_BOX_TB_BORDER - text_height - line_height * 3 / 4,
-		ui_width - 2 * space_width, line_height * 3 / 4, percentage, default_percentage);
-
-	/* draw the actual text */
-	ui_draw_text_full(text, space_width + UI_BOX_LR_BORDER, line_height + ui_height - UI_BOX_TB_BORDER - text_height, ui_width - 2 * UI_BOX_LR_BORDER,
-		JUSTIFY_CENTER, WRAP_WORD, DRAW_NORMAL, RGB_WHITE, RGB_BLACK, NULL, &text_height);
-#endif
 }
 
 static void onscrd_adjuster(int increment, int arg)
@@ -3179,11 +2809,8 @@ static void ui_display_popup(void)
 {
 	/* show popup message if any */
 	if (popup_text_counter > 0) {
-#if 1 /* AdvanceMAME: Use custom ui code */
+		/* AdvanceMAME: Use custom ui code */
 		osd_ui_scroll(popup_text, 0);
-#else
-		draw_multiline_text_box(popup_text, JUSTIFY_CENTER, 0.5f, 0.9f);
-#endif
 		if (--popup_text_counter == 0)
 			schedule_full_refresh();
 	}
