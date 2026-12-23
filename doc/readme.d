@@ -1,18 +1,40 @@
 Name
-	advmame - AdvanceMAME Emulator
+	advance - AdvanceMAME, AdvanceMESS and AdvanceMENU
 
-	AdvanceMAME is an unofficial MAME 0.106 version with advanced video
-	support for helping the use with TVs, arcade monitors, PC monitors
-	and LCD screens.
+	AdvanceMAME is an arcade emulator based on MAME, independently
+	developed with a focus on performance, playability, accessibility,
+	and advanced video support.
 
-	It runs in Linux, Raspbian, Mac OS X, DOS, Windows and in all the
-	other platforms supported by the SDL library.
+	While MAME focuses on hardware documentation and preservation,
+	AdvanceMAME follows a complementary goal: preserving the arcade
+	playing experience across a wide range of hardware, from low-end
+	systems to modern PCs and original arcade monitors.
 
-	With the Linux FrameBuffer, you can use custom video hardware like
-	arcade monitors or TVs, programming the video board with the right
-	resolution and frequency.
+	AdvanceMAME deliberately retains its C-based architecture, rejecting
+	the unnecessary complexity, hidden behavior, and excessive abstractions
+	of modern C++.
 
-	The official site of AdvanceMAME is:
+	Its main features include:
+
+	* Compatibility with the modern MAME ROM set.
+	* Optimized emulation for low-end hardware, including Raspberry Pi.
+	* Dynamic CPU recompilation and multithreaded 3D rendering.
+	* GPU rendering of the Sega NAOMI, Sega Model 3 and 3dfx Voodoo games,
+		requiring at least OpenGL 3.3 or OpenGL ES 3.0, with a software
+		fallback.
+	* Advanced CRT support with native arcade video modes.
+	* Additional arcade games, homebrew, hacks, and translations.
+	* Compatibility with older ROM sets.
+
+	AdvanceMESS extends the same approach to home computers and consoles.
+
+	AdvanceMENU is a frontend for AdvanceMAME, AdvanceMESS, MAME,
+	and other emulators.
+
+	The Advance projects build upon the work of MAME and other
+	emulation projects.
+
+	Official website:
 
 		+https://www.advancemame.it/
 
