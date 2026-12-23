@@ -1120,6 +1120,9 @@ trace_done:
 
 /**
  * Player port with double keyboard sequence.
+ * The order of the names must match glue_port_seqtype(): the first one is the
+ * increment sequence, that moves right or down, and the second one the
+ * decrement sequence. The pedals are the exception, with the decrement first.
  */
 #define PE(name1, name2, desc1, desc2, NAME) \
 	{ "p1_" name1, "Player 1 " desc1, MAME_PORT_INDEX(IPT_ ## NAME, 1, 0) }, \
@@ -1517,12 +1520,12 @@ static struct mame_port GLUE_PORT_STD[] = {
 	PE("paddle_right", "paddle_left", "Paddle Right", "Paddle Left", PADDLE)
 	PE("paddle_down", "paddle_up", "Paddle Down", "Paddle Up", PADDLE_V)
 
-	PE("stick_left", "stick_right", "Stick Left", "Stick Right", AD_STICK_X)
-	PE("stick_up", "stick_down", "Stick Up", "Stick Down", AD_STICK_Y)
+	PE("stick_right", "stick_left", "Stick Right", "Stick Left", AD_STICK_X)
+	PE("stick_down", "stick_up", "Stick Down", "Stick Up", AD_STICK_Y)
 	PE("stick_forward", "stick_backward", "Stick Forward", "Stick Backward", AD_STICK_Z)
 
-	PE("lightgun_left", "lightgun_right", "Lightgun Left", "Lightgun Right", LIGHTGUN_X)
-	PE("lightgun_up", "lightgun_down", "Lightgun Up", "Lightgun Down", LIGHTGUN_Y)
+	PE("lightgun_right", "lightgun_left", "Lightgun Right", "Lightgun Left", LIGHTGUN_X)
+	PE("lightgun_down", "lightgun_up", "Lightgun Down", "Lightgun Up", LIGHTGUN_Y)
 
 	PE("pedalgas_push", "pedalgas_release", "Pedal Gas", "Pedal Gas Release", PEDAL)
 	PE("pedalbrake_push", "pedalbrake_release", "Pedal Brake", "Pedal Brake Release", PEDAL2)
@@ -1534,8 +1537,8 @@ static struct mame_port GLUE_PORT_STD[] = {
 	PE("trackball_right", "trackball_left", "Trackball Right", "Trackball Left", TRACKBALL_X)
 	PE("trackball_down", "trackball_up", "Trackball Down", "Trackball Up", TRACKBALL_Y)
 
-	PE("mouse_left", "mouse_right", "Mouse Left", "Mouse Right", MOUSE_X)
-	PE("mouse_up", "mouse_down", "Mouse Up", "Mouse Down", MOUSE_Y)
+	PE("mouse_right", "mouse_left", "Mouse Right", "Mouse Left", MOUSE_X)
+	PE("mouse_down", "mouse_up", "Mouse Down", "Mouse Up", MOUSE_Y)
 
 	P("button1", "Button 1", BUTTON1)
 	P("button2", "Button 2", BUTTON2)
