@@ -18,6 +18,7 @@
  *   exclude the rest of a timeslice aborted by an idle skip and include the
  *   cycles eaten while the CPU sleeps, so that the idle skips of the drivers
  *   do not change its rate.
+ * - The registers are saved in the state.
  */
 
 #include <setjmp.h>
@@ -927,6 +928,125 @@ void ppc_init(void)
 	ppc_init_rotate_masks();
 }
 
+#if HAS_PPC603 || HAS_PPC602
+/**
+ * Selects the memory access functions that match the loaded MSR.
+ */
+static void ppc_postload_msr(int index)
+{
+	cpuintrf_push_context(index);
+	ppc_set_msr(MSR);
+	cpuintrf_pop_context();
+}
+#endif
+
+/**
+ * Registers the registers of all the models, called after ppc_init().
+ *
+ * The rest of the context is set by the init, and it doesn't change.
+ */
+static void ppc_init_state(void)
+{
+	int i;
+
+	state_save_register_item_array("ppc", 0, ppc.r);
+	state_save_register_item_array("ppc", 0, ppc.cr);
+	state_save_register_item_array("ppc", 0, ppc.sprg);
+	state_save_register_item_array("ppc", 0, ppc.br);
+	state_save_register_item_array("ppc", 0, ppc.iac);
+	state_save_register_item_array("ppc", 0, ppc.dac);
+	state_save_register_item_array("ppc", 0, ppc.sr);
+	state_save_register_item("ppc", 0, ppc.pc);
+	state_save_register_item("ppc", 0, ppc.npc);
+	state_save_register_item("ppc", 0, ppc.lr);
+	state_save_register_item("ppc", 0, ppc.ctr);
+	state_save_register_item("ppc", 0, ppc.xer);
+	state_save_register_item("ppc", 0, ppc.msr);
+	state_save_register_item("ppc", 0, ppc.srr0);
+	state_save_register_item("ppc", 0, ppc.srr1);
+	state_save_register_item("ppc", 0, ppc.srr2);
+	state_save_register_item("ppc", 0, ppc.srr3);
+	state_save_register_item("ppc", 0, ppc.hid0);
+	state_save_register_item("ppc", 0, ppc.hid1);
+	state_save_register_item("ppc", 0, ppc.hid2);
+	state_save_register_item("ppc", 0, ppc.sdr1);
+	state_save_register_item("ppc", 0, ppc.dsisr);
+	state_save_register_item("ppc", 0, ppc.dar);
+	state_save_register_item("ppc", 0, ppc.ear);
+	state_save_register_item("ppc", 0, ppc.dmiss);
+	state_save_register_item("ppc", 0, ppc.dcmp);
+	state_save_register_item("ppc", 0, ppc.hash1);
+	state_save_register_item("ppc", 0, ppc.hash2);
+	state_save_register_item("ppc", 0, ppc.imiss);
+	state_save_register_item("ppc", 0, ppc.icmp);
+	state_save_register_item("ppc", 0, ppc.rpa);
+	state_save_register_item("ppc", 0, ppc.evpr);
+	state_save_register_item("ppc", 0, ppc.exier);
+	state_save_register_item("ppc", 0, ppc.exisr);
+	state_save_register_item("ppc", 0, ppc.bear);
+	state_save_register_item("ppc", 0, ppc.besr);
+	state_save_register_item("ppc", 0, ppc.iocr);
+	state_save_register_item("ppc", 0, ppc.iabr);
+	state_save_register_item("ppc", 0, ppc.esr);
+	state_save_register_item("ppc", 0, ppc.iccr);
+	state_save_register_item("ppc", 0, ppc.dccr);
+	state_save_register_item("ppc", 0, ppc.pit);
+	state_save_register_item("ppc", 0, ppc.pit_counter);
+	state_save_register_item("ppc", 0, ppc.pit_int_enable);
+	state_save_register_item("ppc", 0, ppc.tsr);
+	state_save_register_item("ppc", 0, ppc.dbsr);
+	state_save_register_item("ppc", 0, ppc.sgr);
+	state_save_register_item("ppc", 0, ppc.pid);
+	state_save_register_item("ppc", 0, ppc.pbl1);
+	state_save_register_item("ppc", 0, ppc.pbl2);
+	state_save_register_item("ppc", 0, ppc.pbu1);
+	state_save_register_item("ppc", 0, ppc.pbu2);
+	state_save_register_item("ppc", 0, ppc.dbcr);
+	state_save_register_item("ppc", 0, ppc.fit_bit);
+	state_save_register_item("ppc", 0, ppc.fit_int_enable);
+	state_save_register_item("ppc", 0, ppc.wdt_bit);
+	state_save_register_item("ppc", 0, ppc.wdt_int_enable);
+	state_save_register_item("ppc", 0, ppc.spu.spls);
+	state_save_register_item("ppc", 0, ppc.spu.sphs);
+	state_save_register_item("ppc", 0, ppc.spu.brd);
+	state_save_register_item("ppc", 0, ppc.spu.spctl);
+	state_save_register_item("ppc", 0, ppc.spu.sprc);
+	state_save_register_item("ppc", 0, ppc.spu.sptc);
+	state_save_register_item("ppc", 0, ppc.spu.sprb);
+	state_save_register_item("ppc", 0, ppc.spu.sptb);
+	state_save_register_item("ppc", 0, ppc.dmasr);
+	state_save_register_item("ppc", 0, ppc.reserved);
+	state_save_register_item("ppc", 0, ppc.reserved_address);
+	state_save_register_item("ppc", 0, ppc.interrupt_pending);
+	state_save_register_item("ppc", 0, ppc.external_int);
+	state_save_register_item("ppc", 0, ppc.tb);
+	state_save_register_item("ppc", 0, ppc.tb_cycles);
+	state_save_register_item("ppc", 0, ppc.dec);
+	state_save_register_item("ppc", 0, ppc.dec_frac);
+	state_save_register_item("ppc", 0, ppc.fpscr);
+	state_save_register_item("ppc", 0, ppc.lt);
+	state_save_register_item("ppc", 0, ppc.sp);
+	state_save_register_item("ppc", 0, ppc.tcr);
+	state_save_register_item("ppc", 0, ppc.ibr);
+	state_save_register_item("ppc", 0, ppc.esasrr);
+	state_save_register_item("ppc", 0, ppc.tb_frac602);
+	state_save_register_item("ppc", 0, ppc.sebr);
+	state_save_register_item("ppc", 0, ppc.ser);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("ppc", i, ppc.ibat[i].u);
+		state_save_register_item("ppc", i, ppc.ibat[i].l);
+		state_save_register_item("ppc", i, ppc.dbat[i].u);
+		state_save_register_item("ppc", i, ppc.dbat[i].l);
+		state_save_register_item("ppc", i, ppc.dma[i].cr);
+		state_save_register_item("ppc", i, ppc.dma[i].da);
+		state_save_register_item("ppc", i, ppc.dma[i].sa);
+		state_save_register_item("ppc", i, ppc.dma[i].ct);
+		state_save_register_item("ppc", i, ppc.dma[i].cc);
+	}
+	for (i = 0; i < 32; ++i)
+		state_save_register_item("ppc", i, ppc.fpr[i].id);
+}
+
 /* !!! probably should move this stuff elsewhere !!! */
 #if HAS_PPC403
 static void ppc403_init(int index, int clock, const void* _config, int (*irqcallback)(int))
@@ -934,6 +1054,7 @@ static void ppc403_init(int index, int clock, const void* _config, int (*irqcall
 	const ppc_config* config = _config;
 
 	ppc_init();
+	ppc_init_state();
 
 	/* PPC403 specific opcodes */
 	optable31[454] = ppc_dccci;
@@ -988,6 +1109,8 @@ static void ppc603_init(int index, int clock, const void* _config, int (*irqcall
 	state_save_register_func_postload_int(ppc602_jit_clear, index);
 #endif
 	ppc_init();
+	ppc_init_state();
+	state_save_register_func_postload_int(ppc_postload_msr, index);
 
 	optable[48] = ppc_lfs;
 	optable[49] = ppc_lfsu;
@@ -1133,6 +1256,8 @@ static void ppc602_init(int index, int clock, const void* _config, int (*irqcall
 	state_save_register_func_postload_int(ppc602_jit_clear, index);
 #endif
 	ppc_init();
+	ppc_init_state();
+	state_save_register_func_postload_int(ppc_postload_msr, index);
 
 	optable[48] = ppc_lfs;
 	optable[49] = ppc_lfsu;
