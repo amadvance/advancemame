@@ -10,6 +10,7 @@ enum {
 	NAOMI_BOARD_M1, /* 171-8132 with Actel compression */
 	NAOMI_BOARD_M2, /* 315-5881 decryption */
 	NAOMI_BOARD_M4, /* Spartan and PIC decryption */
+	NAOMI_BOARD_SP, /* M4 with the other devices of System SP, initialized by segasp_board_init() before */
 	NAOMI_BOARD_GDROM /* DIMM board, initialized by naomi_gdrom_init() before */
 };
 
@@ -23,6 +24,7 @@ struct naomi_board_config {
 void naomi_board_init(const struct naomi_board_config* config, UINT8* rom, UINT32 size, const UINT8* pic);
 void naomi_board_reset(void);
 void naomi_board_header(UINT8* dst, unsigned size);
+UINT16 naomi_board_m4_decrypt(UINT16 enc);
 int naomi_board_header_valid(const UINT8* header);
 READ64_HANDLER(naomi_board_r);
 WRITE64_HANDLER(naomi_board_w);

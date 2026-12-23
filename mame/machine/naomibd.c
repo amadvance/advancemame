@@ -70,7 +70,9 @@
  * of the cartridge is read for the driver as in Flycast, in plain text or
  * decrypted for the M4 boards, after the first 8 MB for the Namco M2
  * cartridges. The DIMM board of the GD-ROM games is a board type with the
- * decrypted program of naomigd.c, mirrored in its memory as in MAME.
+ * decrypted program of naomigd.c, mirrored in its memory as in MAME. The
+ * System SP board is a M4 board type which reaches the other devices of
+ * segasp.c over the ROM space, because MAME uses the plain M4 board.
  */
 
 #include "driver.h"
@@ -78,6 +80,7 @@
 #include "machine/naomig1.h"
 #include "machine/naomigd.h"
 #include "machine/sega315_5881.h"
+#include "machine/segasp.h"
 #include "machine/x76f100.h"
 
 #define STREAM_SIZE 32768
@@ -289,23 +292,34 @@ INLINE UINT16 m4_decrypt_one_round(UINT16 word, UINT16 subkey)
 	return one_round[word ^ subkey] ^ subkey;
 }
 
+/**
+ * Decrypt the next word of the M4 stream
+ */
+UINT16 naomi_board_m4_decrypt(UINT16 enc)
+{
+	UINT16 dec = iv;
+
+	iv = m4_decrypt_one_round(enc ^ iv, subkey1);
+	dec ^= m4_decrypt_one_round(iv, subkey2);
+	counter++;
+	if (counter == 16) {
+		counter = 0;
+		iv = 0;
+	}
+	return dec;
+}
+
 static void m4_fill(void)
 {
 	while (stream_size < STREAM_SIZE) {
 		UINT16 enc = 0xffff;
-		UINT16 dec = iv;
+		UINT16 dec;
 		if (rom_cur_address + 2 <= bd_size)
 			enc = bd_rom[rom_cur_address] | (bd_rom[rom_cur_address + 1] << 8);
-		iv = m4_decrypt_one_round(enc ^ iv, subkey1);
-		dec ^= m4_decrypt_one_round(iv, subkey2);
+		dec = naomi_board_m4_decrypt(enc);
 		stream[stream_size++] = dec;
 		stream[stream_size++] = dec >> 8;
 		rom_cur_address += 2;
-		counter++;
-		if (counter == 16) {
-			counter = 0;
-			iv = 0;
-		}
 	}
 }
 
@@ -330,6 +344,7 @@ static void board_setup_address(UINT32 address, int is_dma)
 		rom_cur_address = address & (bd_size - 1);
 		break;
 	case NAOMI_BOARD_M4 :
+	case NAOMI_BOARD_SP :
 		rom_cur_address = address & 0x1ffffffe;
 		encryption = (rom_offset & 0x40000000) != 0;
 		if (encryption) {
@@ -391,6 +406,7 @@ static const UINT8* board_get_buffer(UINT32* limit, int is_dma)
 		}
 		return board_rom_buffer(rom_cur_address & 0x1fffffff, limit);
 	case NAOMI_BOARD_M4 :
+	case NAOMI_BOARD_SP :
 		/*
 		 * Past the end of the ROM, the DMA reads 0 and the PIO reads 0xff, as
 		 * in Flycast. Rhythm Tengoku scans its SimpleFlashFS by PIO up to the
@@ -444,6 +460,13 @@ static void board_write(UINT32 offset, UINT16 data)
 			}
 		}
 		break;
+	case NAOMI_BOARD_SP :
+		if (segasp_board_w(offset & 0x3fffffff, data)) {
+			/* the flash memory can be changed under the stream */
+			pio_ready = 0;
+			break;
+		}
+	/* fallthrough */
 	case NAOMI_BOARD_M4 :
 		if (((offset & 0xffff) == 0x00aa) && (data == 0x0098))
 			cfi_mode = 1;
@@ -498,6 +521,7 @@ void naomi_board_init(const struct naomi_board_config* config, UINT8* rom, UINT3
 		bd_size = naomi_gdrom_size();
 		break;
 	case NAOMI_BOARD_M4 :
+	case NAOMI_BOARD_SP :
 		subkey1 = (pic[0x5e2] << 8) | pic[0x5e0];
 		subkey2 = (pic[0x5e6] << 8) | pic[0x5e4];
 		m4_init();
@@ -558,6 +582,13 @@ static UINT16 rom_data_r(void)
 	UINT32 size;
 	UINT16 res;
 
+	if (bd.type == NAOMI_BOARD_SP && segasp_board_device(rom_offset)) {
+		res = segasp_board_r(rom_offset & 0x3fffffff);
+		if (rom_offset & 0x80000000)
+			rom_offset += 2;
+		return res;
+	}
+
 	if (!pio_ready) {
 		board_setup_address(rom_offset, 0);
 		pio_ready = 1;
@@ -595,7 +626,7 @@ void naomi_board_header(UINT8* dst, unsigned size)
 			dst[i] = data;
 			dst[i + 1] = data >> 8;
 		}
-		if (bd.type != NAOMI_BOARD_M4 || naomi_board_header_valid(dst))
+		if ((bd.type != NAOMI_BOARD_M4 && bd.type != NAOMI_BOARD_SP) || naomi_board_header_valid(dst))
 			break;
 	}
 
@@ -615,7 +646,7 @@ static UINT16 board_read(unsigned reg)
 			return bd.id;
 		break;
 	case 0x1a / 2 :
-		if (bd.type == NAOMI_BOARD_M4)
+		if (bd.type == NAOMI_BOARD_M4 || bd.type == NAOMI_BOARD_SP)
 			return bd.id & 0xff80;
 		break;
 	case 0x1e / 2 :
@@ -625,6 +656,8 @@ static UINT16 board_read(unsigned reg)
 	case 0x26 / 2 :
 		if (bd.type == NAOMI_BOARD_GDROM)
 			return naomi_dimm_r(reg - 0x1e / 2);
+		if (bd.type == NAOMI_BOARD_SP && reg == 0x26 / 2)
+			return segasp_network_status_r();
 		break;
 	case 0x3e / 2 :
 		return x76f100_sda_read() << 15;
@@ -666,6 +699,8 @@ static void board_reg_write(unsigned reg, UINT16 data)
 	case 0x26 / 2 :
 		if (bd.type == NAOMI_BOARD_GDROM)
 			naomi_dimm_w(reg - 0x1e / 2, data);
+		if (bd.type == NAOMI_BOARD_SP && reg == 0x26 / 2)
+			segasp_network_status_w(data);
 		break;
 	case 0x3c / 2 :
 		x76f100_cs_write((data >> 2) & 1);

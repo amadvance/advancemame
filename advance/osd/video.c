@@ -1466,6 +1466,7 @@ static const struct {
 	{ "apple2gs.c", 1, 0 },
 	{ "dc_atomiswave.c", 0, 1 },
 	{ "dc_naomi.c", 0, 1 },
+	{ "dc_segasp.c", 0, 1 },
 	{ "gaelco3d.c", 0, 1 },
 	{ "gticlub.c", 1, 1 }, /* K001005 in the emulation, Voodoo in the async thread */
 	{ "hng64.c", 1, 0 },

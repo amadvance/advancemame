@@ -18,12 +18,13 @@
  * This file does not exist in MAME.
  *
  * It favors the speed over the accuracy. The strips are drawn in the order
- * of submission, without the sorting of the translucent pixels, and always
- * comparing and writing the depth, as in the software renderer. Only the
- * opaque strips are grouped by state, to reduce the number of draws, because
- * the depth comparison makes their order irrelevant. The modifier
- * volumes, the fog, the bump mapping and the mipmaps are not emulated, and
- * the few pixels written by the CPU over a rendered image are not displayed.
+ * of submission, or sorted by powervr2.c if the driver requires it, without
+ * the sorting of the translucent pixels, and always comparing and writing
+ * the depth, as in the software renderer. Only the opaque strips are grouped
+ * by state, to reduce the number of draws, because the depth comparison
+ * makes their order irrelevant. The modifier volumes, the fog, the bump
+ * mapping and the mipmaps are not emulated, and the few pixels written by
+ * the CPU over a rendered image are not displayed.
  */
 
 #include <math.h>

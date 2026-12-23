@@ -15,7 +15,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
 		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included. AdvanceMAME also runs 617 games that are not
+		are not included. AdvanceMAME also runs 621 games that are not
 		working or not present in MAME 0.290, listed at the end of this
 		section.
 	) Added a selection of homebrew games, hacks, translations and ports not
@@ -67,8 +67,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		3dfx Voodoo, 3DO M2, Sega Model 3 and Gaelco 3D graphics. With the
 		`software` value the textures are point sampled only when the emulation
 		doesn't run at full speed, before skipping frames.
-	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2
-		and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
+	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2,
+		System SP and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
 		Sega Model 3 games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers.
@@ -114,9 +114,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 617 working games that MAME doesn't have or reports as not
+	in addition, 621 working games that MAME doesn't have or reports as not
 	working. 181 of them are not present in MAME at all, like homebrew
-	games, hacks, translations and ports. The other 436 are present in MAME,
+	games, hacks, translations and ports. The other 440 are present in MAME,
 	but MAME reports them as not working, while AdvanceMAME runs them, with
 	an emulation optimized to run also on low-end hardware. They are listed
 	below, grouped by platform, with description, year, manufacturer and
@@ -765,6 +765,11 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		aquario - Clockwork Aquario (prototype) (2021, Sega / Westone) - Platform
 	Sega System C / C-2, not in MAME:
 		puyopuy2e - Puyo Puyo 2 (English translation) (1994, bootleg) - Puzzle
+	Sega System SP, not working in MAME:
+		dinoking - Dinosaur King (USA) (2005, Sega) - Fighter
+		tetgiano - Tetris Giant / Tetris Dekaris (MDA-C0076) (2009, Sega) - Puzzle
+		tetgiant - Tetris Giant / Tetris Dekaris (Ver.2.000) (2009, Sega) - Puzzle
+		kingyo - Yataimura Kingyosukui (1-player, Japan, Ver 1.005) (2009, Sega) - Sports
 	Sony ZN-1 / ZN-2, not working in MAME:
 		beastrzrb - Beastorizer (USA bootleg) (1997, bootleg) - Fighter
 	Taito L System, not in MAME:

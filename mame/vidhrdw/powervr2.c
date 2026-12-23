@@ -28,6 +28,8 @@
  * them out of the pixel loop of the others.
  * The polygons of the translucent list are blended also when they don't use
  * the alpha, as in Flycast, for the lights on the road of Initial D.
+ * PVR_RENDER_SORT_TRANSLUCENT sorts by depth the translucent strips, used by the
+ * System SP games, which draw the background after the lights over it.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
  */
@@ -1478,6 +1480,63 @@ static void pvr_fill_tiles(void)
 			render_job.tile[render_job.count++] = (y << 6) | x;
 }
 
+struct pvr_strip_order {
+	int pass;
+	float depth;
+	int index;
+};
+
+static int pvr_strip_compare(const void* void_a, const void* void_b)
+{
+	const struct pvr_strip_order* a = void_a;
+	const struct pvr_strip_order* b = void_b;
+
+	if (a->pass != b->pass)
+		return a->pass - b->pass;
+	if (a->depth != b->depth)
+		return a->depth < b->depth ? -1 : 1;
+	return a->index - b->index;
+}
+
+/**
+ * Sort the strips as drawn by the hardware: the opaque ones, the punch-through
+ * ones, and at the end the translucent ones, from the farthest to the nearest
+ * if the game leaves their sorting to the hardware. The hardware sorts every
+ * pixel, here the order is by the farthest vertex of the strip.
+ */
+static void pvr_sort_strips(receiveddata* data, int auto_sort)
+{
+	static struct pvr_strip_order order[PVR_STRIP_MAX];
+	static strip sorted[PVR_STRIP_MAX];
+	int moved = 0;
+	int i, vertex;
+
+	for (i = 0; i < data->strips_size; ++i) {
+		const strip* s = &data->strips[i];
+
+		order[i].pass = s->ti.list == 2 ? 2 : s->ti.list == 4;
+		order[i].depth = 0;
+		order[i].index = i;
+		if (auto_sort && order[i].pass == 2 && s->evert >= s->svert) {
+			order[i].depth = data->verts[s->svert].w;
+			for (vertex = s->svert + 1; vertex <= s->evert; ++vertex)
+				order[i].depth = MIN(order[i].depth, data->verts[vertex].w);
+		}
+		moved |= i && pvr_strip_compare(&order[i - 1], &order[i]) > 0;
+	}
+
+	/*
+	 * If the same scene is rendered again the strips are already sorted, and they
+	 * must not be written, because the graphic thread can be still reading them.
+	 */
+	if (!moved)
+		return;
+	qsort(order, data->strips_size, sizeof(order[0]), pvr_strip_compare);
+	for (i = 0; i < data->strips_size; ++i)
+		sorted[i] = data->strips[order[i].index];
+	memcpy(data->strips, sorted, data->strips_size * sizeof(sorted[0]));
+}
+
 static void pvr_gl_start_render(receiveddata* data)
 {
 	struct pvr_gl_target target;
@@ -1538,6 +1597,11 @@ static WRITE32_HANDLER(startrender_w)
 			render_job.count = tile < count ? tile + 1 : count;
 			if (pvr_render_flags & PVR_RENDER_FULL_SCREEN)
 				pvr_fill_tiles();
+			if (pvr_render_flags & PVR_RENDER_SORT_TRANSLUCENT) {
+				/* the bit 29 of the first tile disables the sorting */
+				pvr_sort_strips(&grab[a], !(fpu_param_cfg & 0x200000)
+					|| !(program_read_dword_64le(0x05000000 | (region_base & PVR_VRAM_MASK)) & 0x20000000));
+			}
 			if (pvr_gl_active) {
 				pvr_gl_start_render(&grab[a]);
 				timer_adjust(endofrender_timer_isp, pvr_cpu_time(tile * 25 + 2000000), 0, TIME_NEVER);
