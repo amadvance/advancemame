@@ -42,6 +42,9 @@
  * SH4_JIT_NATIVE_DIVISION replaces complete DIV0U/DIV0S and ROTCL/DIV1
  * sequences with a native division for supported operands when a full
  * sequence fits in the timeslice. Clear it to execute the individual steps.
+ *
+ * The patches that bypass the network board of xtrmhnt2 discard the code
+ * recompiled by the JIT, that otherwise continues to run without them.
  */
 
 #include "driver.h"
@@ -124,6 +127,22 @@ static WRITE64_HANDLER(aw_modem_w)
 		aw_ctrl_type = (data >> 32) & 0xf0;
 }
 
+/**
+ * Patch the code of the game in RAM. The recompiled code must be discarded,
+ * otherwise the old one continues to run. This is slow, and it is done only the
+ * first time, as the game repeats the reads that trigger the patches.
+ */
+static void aw_patch_code(UINT32 offset, UINT64 clear, UINT64 set)
+{
+	UINT64 data = (dc_mainram[offset / 8] & ~clear) | set;
+
+	if (dc_mainram[offset / 8] == data)
+		return;
+	dc_mainram[offset / 8] = data;
+	/* as the software does, with the ICI bit of CCR */
+	program_write_dword_64le(0xff00001c, program_read_dword_64le(0xff00001c) | 0x800);
+}
+
 static READ64_HANDLER(aw_allnet_r)
 {
 	UINT32 pc = activecpu_get_pc() & 0x1fffffff;
@@ -133,16 +152,16 @@ static READ64_HANDLER(aw_allnet_r)
 	case 0x0c03cb10 :
 	case 0x0c03cb2e :
 	case 0x0c03cb30 :
-		dc_mainram[0x357fe / 8] |= U64(0x0200) << 48;
-		dc_mainram[0x358e2 / 8] |= U64(0x0200) << 16;
-		dc_mainram[0x38bb2 / 8] |= U64(0x0200) << 16;
-		dc_mainram[0x38bee / 8] |= U64(0x0200) << 48;
+		aw_patch_code(0x357fe, 0, U64(0x0200) << 48);
+		aw_patch_code(0x358e2, 0, U64(0x0200) << 16);
+		aw_patch_code(0x38bb2, 0, U64(0x0200) << 16);
+		aw_patch_code(0x38bee, 0, U64(0x0200) << 48);
 		break;
 
 	case 0x0c108210 :
 	case 0x0c10823e :
 	case 0x0c108240 :
-		dc_mainram[0x9acc8 / 8] = (dc_mainram[0x9acc8 / 8] & ~U64(0xffff)) | 9;
+		aw_patch_code(0x9acc8, 0xffff, 9);
 		break;
 	}
 	return 0;
@@ -1372,7 +1391,7 @@ GAMEB(2005, samsptk, awbios, awbios, atomiswave, atomiswave_b5, samsptk, ROT0, "
 GAMEB(2005, kofxi, awbios, awbios, atomiswave, atomiswave_b5, kofxi, ROT0, "Sammy / SNK Playmore", "The King of Fighters XI", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Aug 07 2005 18:11:25 */
 GAMEB(2005, fotns, awbios, awbios, atomiswave, atomiswave_b5, fotns, ROT0, "Arc System Works / Sega", "Fist Of The North Star / Hokuto no Ken", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Nov 28 2005 21:04:40 */
 GAMEB(2006, mslug6, awbios, awbios, mslug6, atomiswave_b5, mslug6, ROT0, "Sega / SNK Playmore", "Metal Slug 6", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 13 2006 00:49:12 */
-GAMEB(2006, xtrmhnt2, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhnt2, ROT0, "Sega", "Extreme Hunting 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION) /* May 26 2006 14:03:22 */
+GAMEB(2006, xtrmhnt2, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhnt2, ROT0, "Sega", "Extreme Hunting 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE) /* May 26 2006 14:03:22 */
 GAMEB(2006, dirtypig, awbios, awbios, atomiswave, atomiswave_b3, dirtypig, ROT0, "Sammy", "Dirty Pigskin Football", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Sep 10 2006 20:24:14 */
 GAMEB(2008, claychal, awbios, awbios, atomiswave_gun, atomiswave_gun, claychal, ROT0, "Sega", "Sega Clay Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Oct 15 2008 16:08:20 */
 GAMEB(2009, basschalo, basschal, awbios, atomiswave, atomiswave_fishing, basschalo, ROT0, "Sega", "Sega Bass Fishing Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Feb 08 2009 22:35:34 */
