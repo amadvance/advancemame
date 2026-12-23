@@ -57,6 +57,24 @@ static UINT8 m_data[ 112 ];
 void x76f100_init(const UINT8* data)
 {
 	x76f100_default = data;
+
+	state_save_register_item("x76f100", 0, m_cs);
+	state_save_register_item("x76f100", 0, m_rst);
+	state_save_register_item("x76f100", 0, m_scl);
+	state_save_register_item("x76f100", 0, m_sdaw);
+	state_save_register_item("x76f100", 0, m_sdar);
+	state_save_register_item("x76f100", 0, m_state);
+	state_save_register_item("x76f100", 0, m_shift);
+	state_save_register_item("x76f100", 0, m_bit);
+	state_save_register_item("x76f100", 0, m_byte);
+	state_save_register_item("x76f100", 0, m_command);
+	state_save_register_item("x76f100", 0, m_password_retry_counter);
+	state_save_register_item("x76f100", 0, m_is_password_accepted);
+	state_save_register_item_array("x76f100", 0, m_write_buffer);
+	state_save_register_item_array("x76f100", 0, m_response_to_reset);
+	state_save_register_item_array("x76f100", 0, m_write_password);
+	state_save_register_item_array("x76f100", 0, m_read_password);
+	state_save_register_item_array("x76f100", 0, m_data);
 }
 
 void x76f100_reset(void)

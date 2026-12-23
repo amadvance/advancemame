@@ -285,6 +285,8 @@ static MACHINE_START(atomiswave)
 		maple_set_mice(aw_mouse_move);
 	memset(aw_mouse_last, 0, sizeof(aw_mouse_last));
 	aw_gun2_used = 0;
+	state_save_register_global(aw_ctrl_type);
+	state_save_register_global_2d_array(aw_mouse_last);
 	return 0;
 }
 
@@ -1339,40 +1341,40 @@ ROM_START(prem11)
 ROM_END
 
 BIOSB(2001, awbios, 0, awbios, atomiswave, atomiswave, awbios, ROT0, "Sammy", "Atomiswave BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAMEB(2003, ggx15, awbios, awbios, atomiswave, atomiswave_b4, ggx15, ROT0, "Arc System Works / Sammy", "Guilty Gear X ver. 1.5", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* none */
-GAMEB(2003, sprtshot, awbios, awbios, atomiswave_gun, atomiswave_gun, sprtshot, ROT0, "Sammy USA", "Sports Shooting USA", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* May 02 2003 09:40:31 */
-GAMEB(2003, prem11, awbios, awbios, atomiswave, atomiswave, prem11, ROT0, "Sammy / Dimps", "Premier Eleven (prototype)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* May 15 2003 */
-GAMEB(2003, sushibar, awbios, awbios, atomiswave, atomiswave, sushibar, ROT0, "Sammy", "Sushi Bar / Toretore! Sushi", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* May 23 2003 14:40:15 */
-GAMEB(2003, demofist, awbios, awbios, atomiswave, atomiswave_b3, demofist, ROT0, "Polygon Magic / Dimps", "Demolish Fist", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 02 2003 16:45:35 */
-GAMEB(2003, maxspeed, awbios, awbios, atomiswave, atomiswave_wheel, maxspeed, ROT0, "SIMS / Sammy", "Maximum Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 09 2003 10:20:37 */
-GAMEB(2003, dolphin, awbios, awbios, atomiswave, atomiswave_b3, dolphin, ROT0, "Sammy", "Dolphin Blue", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 27 2003 09:00:03 */
-GAMEB(2003, kov7sprt, awbios, awbios, atomiswave, atomiswave_b3, kov7sprt, ROT0, "IGS / Sammy", "Knights of Valour - The Seven Spirits", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Nov 24 2003 16:56:01 */
-GAMEB(2004, ggisuka, awbios, awbios, atomiswave, atomiswave4, ggisuka, ROT0, "Arc System Works / Sammy", "Guilty Gear Isuka", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 14 2004 10:04:24 */
-GAMEB(2004, rumblefp, rumblef, awbios, atomiswave, atomiswave_b5, rumblefp, ROT0, "Sammy / Dimps", "The Rumble Fish (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Feb 20 2004 09:15:34 */
-GAMEB(2004, rangrmsn, awbios, awbios, atomiswave_gun, atomiswave_gun, rangrmsn, ROT0, "RIZ Inc./ Sammy", "Ranger Mission", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 01 2004 19:08:15 */
-GAMEB(2004, rumblef, awbios, awbios, atomiswave, atomiswave_b5, rumblef, ROT0, "Sammy / Dimps", "The Rumble Fish", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 10 2004 19:07:43 */
-GAMEB(2004, salmankt, awbios, awbios, atomiswave, atomiswave, salmankt, ROT0, "Yuki Enterprise / Sammy", "Net@Select: Salaryman Kintaro", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 14 2004 22:50:03 */
-GAMEB(2004, kofnw, awbios, awbios, atomiswave, atomiswave_b5, kofnw, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jul 09 2004 15:05:53 */
-GAMEB(2004, kofnwj, kofnw, awbios, atomiswave, atomiswave_b5, kofnwj, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jul 09 2004 15:05:53 */
-GAMEB(2004, ftspeed, awbios, awbios, atomiswave, atomiswave_ftspeed, ftspeed, ROT0, "Sammy", "Faster Than Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Aug 24 2004 18:40:24 */
-GAMEB(2004, xtrmhunt, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhunt, ROT0, "Sammy", "Extreme Hunting", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Nov 23 2004 10:14:14 */
-GAMEB(2004, blokpong, awbios, awbios, atomiswave, atomiswave_pong, blokpong, ROT270, "MOSS / Sammy", "Block Pong-Pong", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Dec 22 2004 12:32:52 */
-GAMEB(2005, rumblf2p, rumblef2, awbios, atomiswave, atomiswave_b5, rumblf2p, ROT0, "Sammy / Dimps", "The Rumble Fish 2 (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 11 2005 14:31:05 */
-GAMEB(2005, anmlbskta, anmlbskt, awbios, atomiswave, atomiswave, anmlbskta, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (19 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 19 2005 13:09:07 */
-GAMEB(2005, anmlbskt, awbios, awbios, atomiswave, atomiswave, anmlbskt, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (24 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 24 2005 14:12:29 */
-GAMEB(2005, waidrive, awbios, awbios, atomiswave, atomiswave_drive, waidrive, ROT270, "MOSS / Sammy", "WaiWai Drive", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 27 2005 16:21:21 */
-GAMEB(2005, vfurlong, awbios, awbios, atomiswave, atomiswave, vfurlong, ROT0, "Progress / Sammy", "Net@Select: Horse Racing - Victory Furlong", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 02 2005 22:10:33 */
-GAMEB(2004, mirstad, awbios, awbios, atomiswave, atomiswave, mirstad, ROT0, "MOSS / Sammy", "Miracle Stadium", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* dumped from AM3AHC-01 / WA01-7009-0 board */
-GAMEB(2005, rumblef2, awbios, awbios, atomiswave, atomiswave_b5, rumblef2, ROT0, "Sammy / Dimps", "The Rumble Fish 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Mar 04 2005 19:26:32 */
-GAMEB(2005, ngbc, awbios, awbios, atomiswave, atomiswave_b5, ngbc, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 25 2005 17:00:38 */
-GAMEB(2005, ngbcj, ngbc, awbios, atomiswave, atomiswave_b5, ngbcj, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jun 25 2005 17:00:38 */
-GAMEB(2005, samsptk, awbios, awbios, atomiswave, atomiswave_b5, samsptk, ROT0, "Sammy / SNK Playmore", "Samurai Spirits Tenkaichi Kenkakuden", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Aug 05 2005 16:43:48 */
-GAMEB(2005, kofxi, awbios, awbios, atomiswave, atomiswave_b5, kofxi, ROT0, "Sammy / SNK Playmore", "The King of Fighters XI", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Aug 07 2005 18:11:25 */
-GAMEB(2005, fotns, awbios, awbios, atomiswave, atomiswave_b5, fotns, ROT0, "Arc System Works / Sega", "Fist Of The North Star / Hokuto no Ken", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Nov 28 2005 21:04:40 */
-GAMEB(2006, mslug6, awbios, awbios, mslug6, atomiswave_b5, mslug6, ROT0, "Sega / SNK Playmore", "Metal Slug 6", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jan 13 2006 00:49:12 */
+GAMEB(2003, ggx15, awbios, awbios, atomiswave, atomiswave_b4, ggx15, ROT0, "Arc System Works / Sammy", "Guilty Gear X ver. 1.5", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* none */
+GAMEB(2003, sprtshot, awbios, awbios, atomiswave_gun, atomiswave_gun, sprtshot, ROT0, "Sammy USA", "Sports Shooting USA", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* May 02 2003 09:40:31 */
+GAMEB(2003, prem11, awbios, awbios, atomiswave, atomiswave, prem11, ROT0, "Sammy / Dimps", "Premier Eleven (prototype)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* May 15 2003 */
+GAMEB(2003, sushibar, awbios, awbios, atomiswave, atomiswave, sushibar, ROT0, "Sammy", "Sushi Bar / Toretore! Sushi", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* May 23 2003 14:40:15 */
+GAMEB(2003, demofist, awbios, awbios, atomiswave, atomiswave_b3, demofist, ROT0, "Polygon Magic / Dimps", "Demolish Fist", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 02 2003 16:45:35 */
+GAMEB(2003, maxspeed, awbios, awbios, atomiswave, atomiswave_wheel, maxspeed, ROT0, "SIMS / Sammy", "Maximum Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 09 2003 10:20:37 */
+GAMEB(2003, dolphin, awbios, awbios, atomiswave, atomiswave_b3, dolphin, ROT0, "Sammy", "Dolphin Blue", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 27 2003 09:00:03 */
+GAMEB(2003, kov7sprt, awbios, awbios, atomiswave, atomiswave_b3, kov7sprt, ROT0, "IGS / Sammy", "Knights of Valour - The Seven Spirits", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Nov 24 2003 16:56:01 */
+GAMEB(2004, ggisuka, awbios, awbios, atomiswave, atomiswave4, ggisuka, ROT0, "Arc System Works / Sammy", "Guilty Gear Isuka", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 14 2004 10:04:24 */
+GAMEB(2004, rumblefp, rumblef, awbios, atomiswave, atomiswave_b5, rumblefp, ROT0, "Sammy / Dimps", "The Rumble Fish (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Feb 20 2004 09:15:34 */
+GAMEB(2004, rangrmsn, awbios, awbios, atomiswave_gun, atomiswave_gun, rangrmsn, ROT0, "RIZ Inc./ Sammy", "Ranger Mission", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 01 2004 19:08:15 */
+GAMEB(2004, rumblef, awbios, awbios, atomiswave, atomiswave_b5, rumblef, ROT0, "Sammy / Dimps", "The Rumble Fish", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 10 2004 19:07:43 */
+GAMEB(2004, salmankt, awbios, awbios, atomiswave, atomiswave, salmankt, ROT0, "Yuki Enterprise / Sammy", "Net@Select: Salaryman Kintaro", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 14 2004 22:50:03 */
+GAMEB(2004, kofnw, awbios, awbios, atomiswave, atomiswave_b5, kofnw, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jul 09 2004 15:05:53 */
+GAMEB(2004, kofnwj, kofnw, awbios, atomiswave, atomiswave_b5, kofnwj, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jul 09 2004 15:05:53 */
+GAMEB(2004, ftspeed, awbios, awbios, atomiswave, atomiswave_ftspeed, ftspeed, ROT0, "Sammy", "Faster Than Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Aug 24 2004 18:40:24 */
+GAMEB(2004, xtrmhunt, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhunt, ROT0, "Sammy", "Extreme Hunting", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Nov 23 2004 10:14:14 */
+GAMEB(2004, blokpong, awbios, awbios, atomiswave, atomiswave_pong, blokpong, ROT270, "MOSS / Sammy", "Block Pong-Pong", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Dec 22 2004 12:32:52 */
+GAMEB(2005, rumblf2p, rumblef2, awbios, atomiswave, atomiswave_b5, rumblf2p, ROT0, "Sammy / Dimps", "The Rumble Fish 2 (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 11 2005 14:31:05 */
+GAMEB(2005, anmlbskta, anmlbskt, awbios, atomiswave, atomiswave, anmlbskta, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (19 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 19 2005 13:09:07 */
+GAMEB(2005, anmlbskt, awbios, awbios, atomiswave, atomiswave, anmlbskt, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (24 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 24 2005 14:12:29 */
+GAMEB(2005, waidrive, awbios, awbios, atomiswave, atomiswave_drive, waidrive, ROT270, "MOSS / Sammy", "WaiWai Drive", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 27 2005 16:21:21 */
+GAMEB(2005, vfurlong, awbios, awbios, atomiswave, atomiswave, vfurlong, ROT0, "Progress / Sammy", "Net@Select: Horse Racing - Victory Furlong", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 02 2005 22:10:33 */
+GAMEB(2004, mirstad, awbios, awbios, atomiswave, atomiswave, mirstad, ROT0, "MOSS / Sammy", "Miracle Stadium", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* dumped from AM3AHC-01 / WA01-7009-0 board */
+GAMEB(2005, rumblef2, awbios, awbios, atomiswave, atomiswave_b5, rumblef2, ROT0, "Sammy / Dimps", "The Rumble Fish 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 04 2005 19:26:32 */
+GAMEB(2005, ngbc, awbios, awbios, atomiswave, atomiswave_b5, ngbc, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 25 2005 17:00:38 */
+GAMEB(2005, ngbcj, ngbc, awbios, atomiswave, atomiswave_b5, ngbcj, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 25 2005 17:00:38 */
+GAMEB(2005, samsptk, awbios, awbios, atomiswave, atomiswave_b5, samsptk, ROT0, "Sammy / SNK Playmore", "Samurai Spirits Tenkaichi Kenkakuden", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Aug 05 2005 16:43:48 */
+GAMEB(2005, kofxi, awbios, awbios, atomiswave, atomiswave_b5, kofxi, ROT0, "Sammy / SNK Playmore", "The King of Fighters XI", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Aug 07 2005 18:11:25 */
+GAMEB(2005, fotns, awbios, awbios, atomiswave, atomiswave_b5, fotns, ROT0, "Arc System Works / Sega", "Fist Of The North Star / Hokuto no Ken", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Nov 28 2005 21:04:40 */
+GAMEB(2006, mslug6, awbios, awbios, mslug6, atomiswave_b5, mslug6, ROT0, "Sega / SNK Playmore", "Metal Slug 6", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 13 2006 00:49:12 */
 GAMEB(2006, xtrmhnt2, awbios, awbios, atomiswave_gun, atomiswave_gun, xtrmhnt2, ROT0, "Sega", "Extreme Hunting 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION) /* May 26 2006 14:03:22 */
-GAMEB(2006, dirtypig, awbios, awbios, atomiswave, atomiswave_b3, dirtypig, ROT0, "Sammy", "Dirty Pigskin Football", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Sep 10 2006 20:24:14 */
-GAMEB(2008, claychal, awbios, awbios, atomiswave_gun, atomiswave_gun, claychal, ROT0, "Sega", "Sega Clay Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Oct 15 2008 16:08:20 */
-GAMEB(2009, basschalo, basschal, awbios, atomiswave, atomiswave_fishing, basschalo, ROT0, "Sega", "Sega Bass Fishing Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Feb 08 2009 22:35:34 */
-GAMEB(2009, basschal, awbios, awbios, atomiswave, atomiswave_fishing, basschal, ROT0, "Sega", "Sega Bass Fishing Challenge Version A", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Jul 25 2009 16:27:40 */
+GAMEB(2006, dirtypig, awbios, awbios, atomiswave, atomiswave_b3, dirtypig, ROT0, "Sammy", "Dirty Pigskin Football", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Sep 10 2006 20:24:14 */
+GAMEB(2008, claychal, awbios, awbios, atomiswave_gun, atomiswave_gun, claychal, ROT0, "Sega", "Sega Clay Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Oct 15 2008 16:08:20 */
+GAMEB(2009, basschalo, basschal, awbios, atomiswave, atomiswave_fishing, basschalo, ROT0, "Sega", "Sega Bass Fishing Challenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Feb 08 2009 22:35:34 */
+GAMEB(2009, basschal, awbios, awbios, atomiswave, atomiswave_fishing, basschal, ROT0, "Sega", "Sega Bass Fishing Challenge Version A", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jul 25 2009 16:27:40 */
 

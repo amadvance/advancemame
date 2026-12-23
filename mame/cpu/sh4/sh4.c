@@ -45,6 +45,7 @@
  * and FSTS, FLDS, FLDI0 and FLDI1 pick the right half of a double. The
  * rounding mode is always the nearest, and FSRRA, FSCA, FIPR and FTRV use
  * the arithmetic of the host instead of the bit exact one.
+ * The save states discard the recompiled code when they are loaded.
  */
 
 #include <math.h>
@@ -4219,6 +4220,105 @@ static int sh4_execute(int cycles)
 	return cycles - sh4.sh4_icount;
 }
 
+/**
+ * The clocks and the fast RAM are the configuration of the driver, and the
+ * timers are saved by the core. The translated blocks are discarded at the
+ * load, as they are of the replaced code.
+ */
+static void sh4_register_state(int index)
+{
+	state_save_register_item("sh4", index, sh4.ppc);
+	state_save_register_item("sh4", index, sh4.pc);
+	state_save_register_item("sh4", index, sh4.spc);
+	state_save_register_item("sh4", index, sh4.pr);
+	state_save_register_item("sh4", index, sh4.sr);
+	state_save_register_item("sh4", index, sh4.ssr);
+	state_save_register_item("sh4", index, sh4.gbr);
+	state_save_register_item("sh4", index, sh4.vbr);
+	state_save_register_item("sh4", index, sh4.mach);
+	state_save_register_item("sh4", index, sh4.macl);
+	state_save_register_item("sh4", index, sh4.sgr);
+	state_save_register_item("sh4", index, sh4.ea);
+	state_save_register_item("sh4", index, sh4.delay);
+	state_save_register_item("sh4", index, sh4.cpu_off);
+	state_save_register_item("sh4", index, sh4.pending_irq);
+	state_save_register_item("sh4", index, sh4.test_irq);
+	state_save_register_item("sh4", index, sh4.fpscr);
+	state_save_register_item("sh4", index, sh4.fpul);
+	state_save_register_item("sh4", index, sh4.dbr);
+	state_save_register_item_array("sh4", index, sh4.r);
+	state_save_register_item_array("sh4", index, sh4.fr);
+	state_save_register_item_array("sh4", index, sh4.xf);
+	state_save_register_item_array("sh4", index, sh4.exception_priority);
+	state_save_register_item_array("sh4", index, sh4.exception_requesting);
+	state_save_register_item_array("sh4", index, sh4.irq_line_state);
+	state_save_register_item_2d_array("sh4", index, sh4.rbnk);
+	state_save_register_item_pointer("sh4", index, sh4.m, SH4_INTERNAL_SIZE);
+	state_save_register_item_pointer("sh4", index, sh4.ocram, SH4_OCRAM_SIZE / sizeof(sh4.ocram[0]));
+	state_save_register_item("sh4", index, sh4.SH4_TSTR);
+	state_save_register_item("sh4", index, sh4.SH4_TCNT0);
+	state_save_register_item("sh4", index, sh4.SH4_TCNT1);
+	state_save_register_item("sh4", index, sh4.SH4_TCNT2);
+	state_save_register_item("sh4", index, sh4.SH4_TCR0);
+	state_save_register_item("sh4", index, sh4.SH4_TCR1);
+	state_save_register_item("sh4", index, sh4.SH4_TCR2);
+	state_save_register_item("sh4", index, sh4.SH4_TCOR0);
+	state_save_register_item("sh4", index, sh4.SH4_TCOR1);
+	state_save_register_item("sh4", index, sh4.SH4_TCOR2);
+	state_save_register_item("sh4", index, sh4.SH4_TOCR);
+	state_save_register_item("sh4", index, sh4.SH4_TCPR2);
+	state_save_register_item("sh4", index, sh4.SH4_IPRA);
+	state_save_register_item("sh4", index, sh4.SH4_IPRC);
+	state_save_register_item("sh4", index, sh4.SH4_SAR0);
+	state_save_register_item("sh4", index, sh4.SH4_SAR1);
+	state_save_register_item("sh4", index, sh4.SH4_SAR2);
+	state_save_register_item("sh4", index, sh4.SH4_SAR3);
+	state_save_register_item("sh4", index, sh4.SH4_DAR0);
+	state_save_register_item("sh4", index, sh4.SH4_DAR1);
+	state_save_register_item("sh4", index, sh4.SH4_DAR2);
+	state_save_register_item("sh4", index, sh4.SH4_DAR3);
+	state_save_register_item("sh4", index, sh4.SH4_CHCR0);
+	state_save_register_item("sh4", index, sh4.SH4_CHCR1);
+	state_save_register_item("sh4", index, sh4.SH4_CHCR2);
+	state_save_register_item("sh4", index, sh4.SH4_CHCR3);
+	state_save_register_item("sh4", index, sh4.SH4_DMATCR0);
+	state_save_register_item("sh4", index, sh4.SH4_DMATCR1);
+	state_save_register_item("sh4", index, sh4.SH4_DMATCR2);
+	state_save_register_item("sh4", index, sh4.SH4_DMATCR3);
+	state_save_register_item("sh4", index, sh4.SH4_DMAOR);
+	state_save_register_item("sh4", index, sh4.nmi_line_state);
+	state_save_register_item("sh4", index, sh4.sleep_mode);
+	state_save_register_item("sh4", index, sh4.irln);
+	state_save_register_item("sh4", index, sh4.internal_irq_level);
+	state_save_register_item("sh4", index, sh4.internal_irq_vector);
+	state_save_register_item_array("sh4", index, sh4.scif_tx);
+	state_save_register_item_array("sh4", index, sh4.scif_rx);
+	state_save_register_item("sh4", index, sh4.scif_tx_count);
+	state_save_register_item("sh4", index, sh4.scif_rx_count);
+	state_save_register_item("sh4", index, sh4.scif_transmitting);
+	state_save_register_item("sh4", index, sh4.scif_break);
+	state_save_register_item("sh4", index, sh4.scif_status_last_read);
+	state_save_register_item("sh4", index, sh4.refresh_anchor);
+	state_save_register_item_array("sh4", index, sh4.dma_timer_active);
+	state_save_register_item_array("sh4", index, sh4.dma_source);
+	state_save_register_item_array("sh4", index, sh4.dma_destination);
+	state_save_register_item_array("sh4", index, sh4.dma_count);
+	state_save_register_item_array("sh4", index, sh4.dma_wordsize);
+	state_save_register_item_array("sh4", index, sh4.dma_source_increment);
+	state_save_register_item_array("sh4", index, sh4.dma_destination_increment);
+	state_save_register_item_array("sh4", index, sh4.dma_mode);
+	state_save_register_item("sh4", index, sh4.fpu_sz);
+	state_save_register_item("sh4", index, sh4.fpu_pr);
+	state_save_register_item("sh4", index, sh4.ioport16_pullup);
+	state_save_register_item("sh4", index, sh4.ioport16_direction);
+	state_save_register_item("sh4", index, sh4.ioport4_pullup);
+	state_save_register_item("sh4", index, sh4.ioport4_direction);
+	state_save_register_item("sh4", index, sh4.sh4_mmu_enabled);
+	state_save_register_item_array("sh4", index, sh4.sh4_tlb_address);
+	state_save_register_item_array("sh4", index, sh4.sh4_tlb_data);
+	state_save_register_func_postload(sh4_jit_invalidate_all);
+}
+
 static void sh4_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	static const int bus_div[8] = { 4, 6, 3, 3, 2, 2, 4, 4 };
@@ -4244,6 +4344,7 @@ static void sh4_init(int index, int clock, const void* config, int (*irqcallback
 	sh4.rtc_timer = timer_alloc(sh4_rtc_timer);
 	sh4.scif_timer = timer_alloc(sh4_scif_timer);
 	sh4.scif_break_timer = timer_alloc(sh4_scif_timer);
+	sh4_register_state(index);
 }
 
 static void sh4_reset(void)

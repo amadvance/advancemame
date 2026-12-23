@@ -355,6 +355,16 @@ void pvr_gl_render(receiveddata* data, const struct pvr_gl_target* target)
 	++job_tail;
 }
 
+int pvr_gl_screen_valid(UINT32 base)
+{
+	unsigned i;
+
+	for (i = 0; i < SCREEN_MAX; ++i)
+		if (emu.screen[i].valid && emu.screen[i].base == base)
+			return 1;
+	return 0;
+}
+
 void pvr_gl_framebuffer_write(UINT32 address, unsigned bytes)
 {
 	unsigned i;

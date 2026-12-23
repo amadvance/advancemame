@@ -29,11 +29,7 @@ typedef struct texinfo {
 	UINT16 mod[8]; /* b, g, r, a factors of two pixels, 256 is one */
 	int min_x, max_x; /* columns allowed by the user tile clip */
 
-	UINT32 (*r)(struct texinfo* t, float x, float y);
-	UINT32 (*blend)(UINT32 s, UINT32 d);
 	int cd;
-	const UINT32* palette_colors;
-	const UINT32* vq_colors;
 
 	/* used only by the OpenGL renderer */
 	int blend_enabled; /* 0 to replace the pixels, ignoring blend_mode */
@@ -41,7 +37,16 @@ typedef struct texinfo {
 	int list; /* list type, 0 opaque, 2 translucent, 4 punch through */
 	int palette_format; /* as PAL_RAM_CTRL */
 	int palette_base; /* first color */
+
+	/* set from the other fields, that must come before, as the save states store only them */
+	UINT32 (*r)(struct texinfo* t, float x, float y);
+	UINT32 (*blend)(UINT32 s, UINT32 d);
+	const UINT32* palette_colors;
+	const UINT32* vq_colors;
 } texinfo;
+
+/* size of the fields before the pointers, the same on all the hosts */
+#define PVR_TEXINFO_PLAIN_SIZE (offsetof(texinfo, palette_base) + sizeof(int))
 
 typedef struct {
 	float x, y, w, u, v;
@@ -128,6 +133,9 @@ void pvr_gl_flush(void);
 void pvr_gl_palette_write(void);
 void pvr_gl_render(receiveddata* data, const struct pvr_gl_target* target);
 void pvr_gl_framebuffer_write(UINT32 address, unsigned bytes);
+
+/* check if the screen rendered at the address is the one to display */
+int pvr_gl_screen_valid(UINT32 base);
 
 /* display an area, returns 0 if it was not rendered, and it must be read from the framebuffer RAM */
 int pvr_gl_display(const struct pvr_gl_view* view);

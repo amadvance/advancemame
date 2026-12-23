@@ -35,7 +35,7 @@ struct AICA_LFO_t {
 
 struct AICA_EG_t {
 	int volume;
-	enum AICA_STATE state;
+	int state; /* AICA_STATE */
 	int step;
 	/* step vals */
 	int AR; /* Attack */
@@ -68,10 +68,12 @@ struct AICA_SLOT {
 	int curstep;
 	int cur_lpquant, cur_lpsample, cur_lpstep;
 	UINT8* adbase, * adlpbase;
+	UINT32 adbase_offset; /* adbase in the save states */
 	UINT8 lpend;
 };
 
 #define MIDI_STACK_SIZE 64
+#define AICA_NO_ADBASE 0xffffffff /* adbase not set */
 
 struct aica_state {
 	union {
@@ -1483,6 +1485,106 @@ static void aica_stream_update(void* param, stream_sample_t** inputs, stream_sam
 	DoMasterSamples(chip, samples);
 }
 
+/**
+ * The pointer in the sound RAM is saved as an offset
+ */
+static void aica_presave(void* param)
+{
+	struct aica_state* chip = param;
+	int i;
+
+	for (i = 0; i < 64; ++i) {
+		struct AICA_SLOT* slot = &chip->Slots[i];
+		slot->adbase_offset = slot->adbase ? slot->adbase - chip->AICARAM : AICA_NO_ADBASE;
+	}
+}
+
+static void aica_postload(void* param)
+{
+	struct aica_state* chip = param;
+	int i;
+
+	for (i = 0; i < 64; ++i) {
+		struct AICA_SLOT* slot = &chip->Slots[i];
+		slot->adbase = slot->adbase_offset != AICA_NO_ADBASE ? chip->AICARAM + (slot->adbase_offset & chip->RAM_MASK) : 0;
+		/* the tables and the step of the LFO come from the registers */
+		Compute_LFO(chip, slot);
+	}
+}
+
+static void aica_register_state(struct aica_state* chip, int index)
+{
+	int i;
+
+	for (i = 0; i < 64; ++i) {
+		struct AICA_SLOT* slot = &chip->Slots[i];
+		int instance = index * 64 + i;
+
+		state_save_register_item_array("aica_slot", instance, slot->udata.data);
+		state_save_register_item("aica_slot", instance, slot->active);
+		state_save_register_item("aica_slot", instance, slot->prv_addr);
+		state_save_register_item("aica_slot", instance, slot->cur_addr);
+		state_save_register_item("aica_slot", instance, slot->nxt_addr);
+		state_save_register_item("aica_slot", instance, slot->step);
+		state_save_register_item("aica_slot", instance, slot->Backwards);
+		state_save_register_item("aica_slot", instance, slot->EG.volume);
+		state_save_register_item("aica_slot", instance, slot->EG.state);
+		state_save_register_item("aica_slot", instance, slot->EG.step);
+		state_save_register_item("aica_slot", instance, slot->EG.AR);
+		state_save_register_item("aica_slot", instance, slot->EG.D1R);
+		state_save_register_item("aica_slot", instance, slot->EG.D2R);
+		state_save_register_item("aica_slot", instance, slot->EG.RR);
+		state_save_register_item("aica_slot", instance, slot->EG.DL);
+		state_save_register_item("aica_slot", instance, slot->EG.LPLINK);
+		state_save_register_item("aica_slot", instance, slot->PLFO.phase);
+		state_save_register_item("aica_slot", instance, slot->ALFO.phase);
+		state_save_register_item("aica_slot", instance, slot->cur_sample);
+		state_save_register_item("aica_slot", instance, slot->cur_quant);
+		state_save_register_item("aica_slot", instance, slot->curstep);
+		state_save_register_item("aica_slot", instance, slot->cur_lpquant);
+		state_save_register_item("aica_slot", instance, slot->cur_lpsample);
+		state_save_register_item("aica_slot", instance, slot->cur_lpstep);
+		state_save_register_item("aica_slot", instance, slot->lpend);
+		state_save_register_item("aica_slot", instance, slot->adbase_offset);
+	}
+	state_save_register_item_array("aica", index, chip->udata.data);
+	state_save_register_item_array("aica", index, chip->EFSPAN);
+	state_save_register_item_array("aica", index, chip->RINGBUF);
+	state_save_register_item_array("aica", index, chip->MidiStack);
+	state_save_register_item_array("aica", index, chip->TimPris);
+	state_save_register_item_array("aica", index, chip->TimCnt);
+	state_save_register_item_array("aica", index, chip->DSP.COEF);
+	state_save_register_item_array("aica", index, chip->DSP.MADRS);
+	state_save_register_item_array("aica", index, chip->DSP.MPRO);
+	state_save_register_item_array("aica", index, chip->DSP.TEMP);
+	state_save_register_item_array("aica", index, chip->DSP.MEMS);
+	state_save_register_item_array("aica", index, chip->DSP.MIXS);
+	state_save_register_item_array("aica", index, chip->DSP.EXTS);
+	state_save_register_item_array("aica", index, chip->DSP.EFREG);
+	state_save_register_item("aica", index, chip->IRQL);
+	state_save_register_item("aica", index, chip->IRQR);
+	state_save_register_item("aica", index, chip->BUFPTR);
+	state_save_register_item("aica", index, chip->IrqTimA);
+	state_save_register_item("aica", index, chip->IrqTimBC);
+	state_save_register_item("aica", index, chip->IrqMidi);
+	state_save_register_item("aica", index, chip->MidiW);
+	state_save_register_item("aica", index, chip->MidiR);
+	state_save_register_item("aica", index, chip->mcieb);
+	state_save_register_item("aica", index, chip->mcipd);
+	state_save_register_item("aica", index, chip->dma.dmea);
+	state_save_register_item("aica", index, chip->dma.drga);
+	state_save_register_item("aica", index, chip->dma.dlg);
+	state_save_register_item("aica", index, chip->dma.dgate);
+	state_save_register_item("aica", index, chip->dma.ddir);
+	state_save_register_item("aica", index, chip->DSP.RBP);
+	state_save_register_item("aica", index, chip->DSP.RBL);
+	state_save_register_item("aica", index, chip->DSP.DEC);
+	state_save_register_item("aica", index, chip->DSP.Stopped);
+	state_save_register_item("aica", index, chip->DSP.LastStep);
+	state_save_register_func_presave_ptr(aica_presave, chip);
+	state_save_register_func_postload_ptr(aica_postload, chip);
+}
+
 static void* aica_start(int index, int clock, const void* config)
 {
 	const struct aica_interface* intf = config;
@@ -1492,6 +1594,7 @@ static void* aica_start(int index, int clock, const void* config)
 	aica_dsp_init(&chip->DSP);
 	Init(chip);
 	chip->stream = stream_create(0, 2, clock / 512, chip, aica_stream_update);
+	aica_register_state(chip, index);
 	return chip;
 }
 

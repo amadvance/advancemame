@@ -1134,8 +1134,56 @@ WRITE64_HANDLER(elan_command_w)
 
 void elan_start(UINT32* ram)
 {
+	int i;
+
 	elan_ram = ram;
 	elan_dma_timer = timer_alloc(elan_dma_done);
+
+	/* the polygon in progress is never saved, as the commands are atomic */
+	state_save_register_global_array(elan_regs);
+	state_save_register_global_array(elan_fifo);
+	state_save_register_global_array(elan_projection);
+	state_save_register_global_array(elan_envmap_offset);
+	state_save_register_global_array(elan_gmp_diffuse);
+	state_save_register_global_array(elan_gmp_specular);
+	state_save_register_global_array(elan_ambient_base);
+	state_save_register_global_array(elan_ambient_offset);
+	state_save_register_global_2d_array(elan_matrix);
+	state_save_register_global_2d_array(elan_normal_matrix);
+	state_save_register_global(elan_dma_pending);
+	state_save_register_global(elan_pass_remaining);
+	state_save_register_global(elan_pass_vertex_words);
+	state_save_register_global(elan_user_clip);
+	state_save_register_global(elan_matrix_valid);
+	state_save_register_global(elan_near);
+	state_save_register_global(elan_far);
+	state_save_register_global(elan_gmp_valid);
+	state_save_register_global(elan_gmp_select);
+	state_save_register_global(elan_gmp_gloss);
+	state_save_register_global(elan_light_model_valid);
+	state_save_register_global(elan_light_model_flags);
+	state_save_register_global(elan_diffuse_mask);
+	state_save_register_global(elan_specular_mask);
+	state_save_register_global(elan_lights_valid);
+	state_save_register_global(elan_shadow_volume);
+	state_save_register_global(elan_model_reversed);
+	state_save_register_global(elan_model_tsp);
+	for (i = 0; i < MAX_LIGHTS; ++i) {
+		state_save_register_item_array("elan_light", i, elan_lights[i].color);
+		state_save_register_item_array("elan_light", i, elan_lights[i].direction);
+		state_save_register_item_array("elan_light", i, elan_lights[i].position);
+		state_save_register_item("elan_light", i, elan_lights[i].parallel);
+		state_save_register_item("elan_light", i, elan_lights[i].routing);
+		state_save_register_item("elan_light", i, elan_lights[i].dmode);
+		state_save_register_item("elan_light", i, elan_lights[i].smode);
+		state_save_register_item("elan_light", i, elan_lights[i].dist_inverse);
+		state_save_register_item("elan_light", i, elan_lights[i].dist_attenuation);
+		state_save_register_item("elan_light", i, elan_lights[i].angle_attenuation);
+		state_save_register_item("elan_light", i, elan_lights[i].dist_a);
+		state_save_register_item("elan_light", i, elan_lights[i].dist_b);
+		state_save_register_item("elan_light", i, elan_lights[i].angle_a);
+		state_save_register_item("elan_light", i, elan_lights[i].angle_b);
+	}
 }
 
 void elan_reset(void)
