@@ -108,6 +108,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		with `a` at the bottom, `b` at the right, `x` at the left and `y` at
 		the top. Before, they followed the SNES layout, with `a` and `b`
 		swapped, and `x` and `y` swapped.
+	) Fixed the swapped directions of the `stick`, `lightgun` and `mouse`
+		digital controls of the `input_map` option and of the scripts, like
+		`p1_stick_left` and `p1_stick_right`. If you have remapped them,
+		you have to swap them in your configuration.
 	) Removed the obsolete `svgawin` video driver for Windows, together with
 		the `svgawin.sys` kernel driver and the `videow`, `vbew` and `svgavdd`
 		utilities. They worked only in 32 bit Windows NT/2000/XP with the video
