@@ -19,7 +19,9 @@
  *
  * It favors the speed over the accuracy. The strips are drawn in the order
  * of submission, without the sorting of the translucent pixels, and always
- * comparing and writing the depth, as in the software renderer. The modifier
+ * comparing and writing the depth, as in the software renderer. Only the
+ * opaque strips are grouped by state, to reduce the number of draws, because
+ * the depth comparison makes their order irrelevant. The modifier
  * volumes, the fog, the bump mapping and the mipmaps are not emulated, and
  * the few pixels written by the CPU over a rendered image are not displayed.
  */
@@ -48,7 +50,8 @@
 #define TEXTURE_COUNT_MAX 4096
 #define TEXTURE_AGE_MIN 4 /* renders before evicting a texture */
 #define DRAW_MAX 65536
-#define INDEX_MAX (3 * 65536)
+#define DRAW_HASH 1024
+#define INDEX_MAX (3 * PVR_VERTEX_MAX)
 
 struct pvr_job {
 	receiveddata* data; /* 0 if a following render replaces it */
@@ -132,6 +135,13 @@ struct pvr_draw {
 	float scale_u, scale_v, offset_v;
 	int left, top, right, bottom;
 	unsigned first, count; /* indices */
+	unsigned head, tail; /* segments of the draw */
+};
+
+/* consecutive indices of a draw */
+struct pvr_segment {
+	unsigned first, count;
+	unsigned next;
 };
 
 struct pvr_program {
@@ -168,7 +178,11 @@ static struct {
 	struct pvr_program program[PROGRAM_MAX];
 	struct pvr_draw draw[DRAW_MAX];
 	unsigned draw_count;
-	UINT16 index[INDEX_MAX];
+	unsigned draw_barrier; /* first draw that can still be extended */
+	unsigned draw_hash[DRAW_HASH]; /* last opaque draw of each state */
+	struct pvr_segment segment[DRAW_MAX];
+	unsigned segment_count;
+	UINT32 index[2 * INDEX_MAX]; /* followed by the ones of the draws with more segments */
 	unsigned index_count;
 	UINT32 pixels[1024 * 1024];
 	/* statistics */
@@ -653,9 +667,11 @@ static const char* const ATTRIBUTES[] = { "position", "coord", "base", "offset",
  * The coordinates are already projected, and w is the inverse of the depth.
  * It is linear on the screen, and so any linear function of it is an exact
  * depth. The range of w is not known, and the 2D layers use values much
- * bigger than the 3D scene. With depth.x not 0 the values up to it are
- * linear, and the bigger ones use the remaining range. Otherwise all the
- * polygons are parallel to the screen, and a logarithm keeps their order.
+ * bigger than the 3D scene, up to 1e17 in The King of Route 66. With depth
+ * not 0 the values up to it are linear, and the bigger ones use the
+ * remaining range with a logarithm, that keeps the order of the layers also
+ * when they are huge. Otherwise all the polygons are parallel to the screen,
+ * and the logarithm is used for all of them.
  */
 static const char VERTEX[] =
 	"in vec3 position;\n"
@@ -668,15 +684,15 @@ static const char VERTEX[] =
 	"uniform float depth;\n"
 	"uniform vec3 map;\n"
 	"void main() {\n"
-	"	float w = clamp(position.z, 1.0e-9, 1.0e9);\n"
+	"	float w = clamp(position.z, 1.0e-9, 1.0e30);\n"
 	"	float z;\n"
-	"	if (depth == 0.0) z = 0.5 - log2(w) * (1.0 / 64.0);\n"
+	"	if (depth == 0.0) z = 0.5 - log2(w) * (1.0 / 256.0);\n"
 	"	else if (w <= depth) z = 1.0 - 0.9 * (w / depth);\n"
-	"	else z = 0.1 * (depth / w);\n"
+	"	else z = 0.1 - log2(w / depth) * (0.1 / 160.0);\n"
 	"	uv = vec2(coord.x * map.x, coord.y * map.y + map.z);\n"
 	"	color = base.bgra;\n"
 	"	shine = offset.bgr;\n"
-	"	gl_Position = vec4(vec3(position.xy * vec2(1.0 / 320.0, 1.0 / 240.0), z * 2.0) - 1.0, 1.0) / w;\n"
+	"	gl_Position = vec4(vec3(position.xy * vec2(1.0 / 320.0, 1.0 / 240.0), z * 2.0) - 1.0, 1.0) / min(w, 1.0e9);\n"
 	"}\n";
 
 static struct pvr_program* pvr_program_get(int variant)
@@ -795,34 +811,107 @@ static void pvr_sampler_set(int sampler)
 	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap[(sampler >> 3) & 3]);
 }
 
-static void pvr_draw_add(const struct pvr_draw* draw, int left, int top, int right, int bottom)
+static int pvr_draw_is_same(const struct pvr_draw* a, const struct pvr_draw* b)
 {
+	return a->program == b->program && a->sampler == b->sampler && a->blend == b->blend
+		&& a->texture == b->texture && a->target == b->target
+		&& a->scale_u == b->scale_u && a->scale_v == b->scale_v && a->offset_v == b->offset_v
+		&& a->left == b->left && a->top == b->top && a->right == b->right && a->bottom == b->bottom;
+}
+
+/**
+ * Add the indices to the last draw with the same state, or to a new one.
+ * A sortable draw can be also moved before others, to reduce the number of
+ * draws, that are slow for the drivers.
+ */
+static void pvr_draw_add(const struct pvr_draw* source, int sortable, int left, int top, int right, int bottom)
+{
+	struct pvr_draw draw = *source;
 	struct pvr_draw* last = gpu.draw_count ? &gpu.draw[gpu.draw_count - 1] : 0;
-	struct pvr_draw* next;
+	struct pvr_segment* segment;
+	unsigned hash = 0;
 
-	left = MAX(left, draw->left);
-	top = MAX(top, draw->top);
-	right = MIN(right, draw->right);
-	bottom = MIN(bottom, draw->bottom);
-	if (left >= right || top >= bottom)
+	draw.left = MAX(left, draw.left);
+	draw.top = MAX(top, draw.top);
+	draw.right = MIN(right, draw.right);
+	draw.bottom = MIN(bottom, draw.bottom);
+	if (draw.left >= draw.right || draw.top >= draw.bottom)
 		return;
 
-	if (last && last->first + last->count == draw->first
-		&& last->program == draw->program && last->sampler == draw->sampler && last->blend == draw->blend
-		&& last->texture == draw->texture && last->target == draw->target
-		&& last->scale_u == draw->scale_u && last->scale_v == draw->scale_v && last->offset_v == draw->offset_v
-		&& last->left == left && last->top == top && last->right == right && last->bottom == bottom) {
-		last->count += draw->count;
-		return;
+	if (sortable) {
+		hash = ((size_t)draw.texture >> 4) ^ ((size_t)draw.texture >> 14) ^ (draw.program * 37) ^ (draw.sampler * 149);
+		hash %= DRAW_HASH;
+		if (gpu.draw_hash[hash] >= gpu.draw_barrier && gpu.draw_hash[hash] < gpu.draw_count
+			&& pvr_draw_is_same(&gpu.draw[gpu.draw_hash[hash]], &draw))
+			last = &gpu.draw[gpu.draw_hash[hash]];
 	}
-	if (gpu.draw_count == DRAW_MAX)
+
+	if (last && pvr_draw_is_same(last, &draw)) {
+		segment = &gpu.segment[last->tail];
+		if (segment->first + segment->count == draw.first) {
+			segment->count += draw.count;
+			last->count += draw.count;
+			return;
+		}
+	} else {
+		last = 0;
+	}
+
+	if (gpu.draw_count == DRAW_MAX || gpu.segment_count == DRAW_MAX)
 		return;
-	next = &gpu.draw[gpu.draw_count++];
-	*next = *draw;
-	next->left = left;
-	next->top = top;
-	next->right = right;
-	next->bottom = bottom;
+	segment = &gpu.segment[gpu.segment_count];
+	segment->first = draw.first;
+	segment->count = draw.count;
+	if (sortable && last && last == &gpu.draw[gpu.draw_hash[hash]]) {
+		gpu.segment[last->tail].next = gpu.segment_count;
+		last->tail = gpu.segment_count;
+		last->count += draw.count;
+	} else {
+		draw.head = draw.tail = gpu.segment_count;
+		if (sortable)
+			gpu.draw_hash[hash] = gpu.draw_count;
+		gpu.draw[gpu.draw_count++] = draw;
+	}
+	++gpu.segment_count;
+}
+
+/**
+ * Make consecutive the indices of the draws with more segments.
+ */
+static void pvr_draw_join(void)
+{
+	unsigned i;
+
+	for (i = 0; i < gpu.draw_count; ++i) {
+		struct pvr_draw* draw = &gpu.draw[i];
+		unsigned j = draw->head;
+
+		draw->first = gpu.segment[j].first;
+		if (j == draw->tail)
+			continue;
+		draw->first = gpu.index_count;
+		for (;;) {
+			const struct pvr_segment* segment = &gpu.segment[j];
+			memcpy(gpu.index + gpu.index_count, gpu.index + segment->first, segment->count * sizeof(gpu.index[0]));
+			gpu.index_count += segment->count;
+			if (j == draw->tail)
+				break;
+			j = segment->next;
+		}
+	}
+}
+
+/**
+ * Check if a strip is parallel to the screen, as in the 2D graphics.
+ */
+static int pvr_strip_is_flat(const receiveddata* data, const strip* s)
+{
+	int i;
+
+	for (i = s->svert + 1; i <= s->evert; ++i)
+		if (data->verts[i].w != data->verts[s->svert].w)
+			return 0;
+	return 1;
 }
 
 /**
@@ -830,8 +919,8 @@ static void pvr_draw_add(const struct pvr_draw* draw, int left, int top, int rig
  */
 static unsigned pvr_strip_index(const receiveddata* data, const strip* s)
 {
-	UINT16* out = gpu.index + gpu.index_count;
-	UINT16* begin = out;
+	UINT32* out = gpu.index + gpu.index_count;
+	UINT32* begin = out;
 	int cull = s->ti.cull;
 	int i;
 
@@ -870,14 +959,11 @@ static float pvr_depth_range(const receiveddata* data)
 
 	for (i = 0; i < data->strips_size; ++i) {
 		const strip* s = &data->strips[i];
-		int first = s->svert, vertex;
+		int vertex;
 
-		for (vertex = first + 1; vertex <= s->evert; ++vertex)
-			if (data->verts[vertex].w != data->verts[first].w)
-				break;
-		if (vertex > s->evert)
+		if (pvr_strip_is_flat(data, s))
 			continue;
-		for (vertex = first; vertex <= s->evert; ++vertex) {
+		for (vertex = s->svert; vertex <= s->evert; ++vertex) {
 			UINT32 bits;
 			memcpy(&bits, &data->verts[vertex].w, sizeof(bits));
 			if (bits >= 0x80000000 || bits < 0x00800000)
@@ -905,10 +991,13 @@ static void pvr_draw_build(const struct pvr_gl_target* request, const receivedda
 	int i;
 
 	gpu.draw_count = gpu.index_count = 0;
+	gpu.segment_count = gpu.draw_barrier = 0;
+	memset(gpu.draw_hash, 0xff, sizeof(gpu.draw_hash)); /* no draw */
 	for (i = 0; i < data->strips_size; ++i) {
 		const strip* s = &data->strips[i];
 		const texinfo* t = &s->ti;
 		struct pvr_draw draw = { 0 };
+		int sortable;
 
 		if (s->evert - s->svert < 2)
 			continue;
@@ -957,18 +1046,30 @@ static void pvr_draw_build(const struct pvr_gl_target* request, const receivedda
 			}
 		}
 
+		/*
+		 * The order of the opaque polygons matters only at the same depth,
+		 * that is common only for the ones parallel to the screen. They are
+		 * not moved, but the others can be moved before them.
+		 */
+		sortable = draw.blend < 0 && (t->list == 0 || t->list == 4);
+		if (!sortable)
+			gpu.draw_barrier = gpu.draw_count + 1;
+		else if (s->clip_mode == 3 || pvr_strip_is_flat(data, s))
+			sortable = 0;
+
 		if (s->clip_mode < 2) {
-			pvr_draw_add(&draw, 0, 0, PVR_WIDTH, PVR_HEIGHT);
+			pvr_draw_add(&draw, sortable, 0, 0, PVR_WIDTH, PVR_HEIGHT);
 		} else if (s->clip_mode == 2) {
-			pvr_draw_add(&draw, s->clip.min_x, s->clip.min_y, s->clip.max_x, s->clip.max_y);
+			pvr_draw_add(&draw, sortable, s->clip.min_x, s->clip.min_y, s->clip.max_x, s->clip.max_y);
 		} else {
 			/* outside the rectangle: above, below, left and right */
-			pvr_draw_add(&draw, 0, 0, PVR_WIDTH, s->clip.min_y);
-			pvr_draw_add(&draw, 0, s->clip.max_y, PVR_WIDTH, PVR_HEIGHT);
-			pvr_draw_add(&draw, 0, s->clip.min_y, s->clip.min_x, s->clip.max_y);
-			pvr_draw_add(&draw, s->clip.max_x, s->clip.min_y, PVR_WIDTH, s->clip.max_y);
+			pvr_draw_add(&draw, sortable, 0, 0, PVR_WIDTH, s->clip.min_y);
+			pvr_draw_add(&draw, sortable, 0, s->clip.max_y, PVR_WIDTH, PVR_HEIGHT);
+			pvr_draw_add(&draw, sortable, 0, s->clip.min_y, s->clip.min_x, s->clip.max_y);
+			pvr_draw_add(&draw, sortable, s->clip.max_x, s->clip.min_y, PVR_WIDTH, s->clip.max_y);
 		}
 	}
+	pvr_draw_join();
 }
 
 static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
@@ -1036,7 +1137,7 @@ static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
 			bottom = draw->bottom;
 			gl->Scissor(left, top, right - left, bottom - top);
 		}
-		gl->DrawElements(GL_TRIANGLES, draw->count, GL_UNSIGNED_SHORT, (const void*)(size_t)(draw->first * sizeof(gpu.index[0])));
+		gl->DrawElements(GL_TRIANGLES, draw->count, GL_UNSIGNED_INT, (const void*)(size_t)(draw->first * sizeof(gpu.index[0])));
 	}
 	gpu.draws += gpu.draw_count;
 }

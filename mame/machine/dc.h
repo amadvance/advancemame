@@ -38,9 +38,15 @@ extern UINT64* dc_framebuffer;
 extern UINT32* dc_soundram;
 extern UINT32 dc_sysctrl[0x200 / 4];
 
+/* interrupt registers of the second CLX2 of the NAOMI 2, the others are shared with the first one */
+extern UINT32 dc_clxb_sysctrl[0x200 / 4];
+
 /* mask of the main RAM addresses, one less than its size */
 void dc_start(UINT32 mainram_mask, unsigned pvr_flags);
 void dc_reset(void);
+
+/* enable the interrupt controller of the second CLX2 of the NAOMI 2, after dc_start() */
+void dc_enable_clxb(void);
 void dc_update_interrupts(void);
 void dc_g1_irq(void);
 void dc_maple_irq(void);
@@ -50,6 +56,9 @@ void dc_dma_write(UINT32 address, const UINT8* data, UINT32 length);
 
 READ64_HANDLER(dc_sysctrl_r);
 WRITE64_HANDLER(dc_sysctrl_w);
+READ64_HANDLER(dc_clxb_sysctrl_r);
+WRITE64_HANDLER(dc_clxb_sysctrl_w);
+WRITE64_HANDLER(dc_both_sysctrl_w);
 READ64_HANDLER(dc_soundram_r);
 WRITE64_HANDLER(dc_soundram_w);
 READ64_HANDLER(dc_aica_r);

@@ -9,6 +9,7 @@
   "cave.c": "Cave 68000",
   "stv.c": "Sega ST-V",
   "dc_naomi.c": "Sega NAOMI",
+  "naomi2": "Sega NAOMI 2",
   "dc_atomiswave.c": "Sammy Atomiswave",
   "sammymdl.c": "Sammy Medal Game System",
   "megaplay.c": "Sega Mega Play",

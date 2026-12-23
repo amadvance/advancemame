@@ -638,7 +638,7 @@ static void jit_emit_move(struct sljit_compiler* C, UINT16 op, UINT32 addr, int 
 
 #define JFR(n) SLJIT_MEM1(SLJIT_S0), (sljit_sw)(offsetof(struct sh4_state, fr) + (n) * sizeof(UINT32))
 
-static const float jit_float_zero = 0;
+static const float jit_float_limit = 2147483648.0f;
 
 enum {
 	JIT_FPU_ANY = 1, /* the same in every FPSCR mode */
@@ -662,10 +662,10 @@ static int jit_fpu_kind(UINT16 op)
 		return JIT_FPU_MOVE;
 	case 13 :
 		switch (op & 0xff) {
+		/* PR selects which word of a double FSTS, FLDS, FLDI0 and FLDI1 access */
 		case 0x0d : case 0x1d : case 0x8d : case 0x9d :
-			return JIT_FPU_ANY; /* FSTS, FLDS, FLDI0, FLDI1 */
 		case 0x2d : case 0x3d : case 0x4d : case 0x5d :
-			return JIT_FPU_SINGLE; /* FLOAT, FTRC, FNEG, FABS */
+			return JIT_FPU_SINGLE; /* also FLOAT, FTRC, FNEG, FABS */
 		}
 		break;
 	}
@@ -676,6 +676,7 @@ static void jit_emit_fpu_single(struct sljit_compiler* C, UINT16 op)
 {
 	int n = (op >> 8) & 15, m = (op >> 4) & 15;
 	struct sljit_jump* skip;
+	struct sljit_jump* nan;
 
 	switch (op & 15) {
 	case 0 :
@@ -685,12 +686,7 @@ static void jit_emit_fpu_single(struct sljit_compiler* C, UINT16 op)
 			JFR(n), JFR(n), JFR(m));
 		break;
 	case 3 :
-		/* the interpreter leaves FRn unchanged on a zero divisor */
-		sljit_emit_fop1(C, SLJIT_MOV_F32, SLJIT_FR0, 0, JFR(m));
-		skip = sljit_emit_fcmp(C, SLJIT_ORDERED_EQUAL | SLJIT_32, SLJIT_FR0, 0,
-				SLJIT_MEM0(), (sljit_sw) & jit_float_zero);
-		sljit_emit_fop2(C, SLJIT_DIV_F32, JFR(n), JFR(n), SLJIT_FR0, 0);
-		sljit_set_label(skip, sljit_emit_label(C));
+		sljit_emit_fop2(C, SLJIT_DIV_F32, JFR(n), JFR(n), JFR(m));
 		break;
 	case 4 :
 	case 5 :
@@ -709,11 +705,33 @@ static void jit_emit_fpu_single(struct sljit_compiler* C, UINT16 op)
 		break;
 	case 13 :
 		switch (op & 0xff) {
+		case 0x0d :
+			sljit_emit_op1(C, SLJIT_MOV32, JFR(n), JMEM(fpul));
+			break;
+		case 0x1d :
+			sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), JFR(n));
+			break;
+		case 0x8d :
+		case 0x9d :
+			sljit_emit_op1(C, SLJIT_MOV32, JFR(n), SLJIT_IMM, (op & 0x10) ? 0x3f800000 : 0);
+			break;
 		case 0x2d :
 			sljit_emit_fop1(C, SLJIT_CONV_F32_FROM_S32, JFR(n), JMEM(fpul));
 			break;
 		case 0x3d :
-			sljit_emit_fop1(C, SLJIT_CONV_S32_FROM_F32, JMEM(fpul), JFR(n));
+			/*
+			 * The hosts convert differently what is out of range: the
+			 * SH-4 saturates it, with NaN giving the negative limit.
+			 */
+			sljit_emit_fop1(C, SLJIT_MOV_F32, SLJIT_FR0, 0, JFR(n));
+			sljit_emit_fop1(C, SLJIT_CONV_S32_FROM_F32, JMEM(fpul), SLJIT_FR0, 0);
+			skip = sljit_emit_fcmp(C, SLJIT_ORDERED_LESS | SLJIT_32, SLJIT_FR0, 0,
+					SLJIT_MEM0(), (sljit_sw) & jit_float_limit);
+			sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), SLJIT_IMM, 0x7fffffff);
+			nan = sljit_emit_fcmp(C, SLJIT_ORDERED | SLJIT_32, SLJIT_FR0, 0, SLJIT_FR0, 0);
+			sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), SLJIT_IMM, (sljit_s32)0x80000000U);
+			sljit_set_label(nan, sljit_emit_label(C));
+			sljit_set_label(skip, sljit_emit_label(C));
 			break;
 		case 0x4d :
 			sljit_emit_op2(C, SLJIT_XOR32, JFR(n), JFR(n), SLJIT_IMM, (sljit_s32)0x80000000U);
@@ -730,24 +748,11 @@ static void jit_emit_fpu_any(struct sljit_compiler* C, UINT16 op)
 {
 	int n = (op >> 8) & 15;
 
-	switch (op & 0xff) {
-	case 0x5a : /* LDS Rm,FPUL or STS FPUL,Rn */
-		if (op & 0x4000)
-			sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), JR(n));
-		else
-			sljit_emit_op1(C, SLJIT_MOV32, JR(n), JMEM(fpul));
-		break;
-	case 0x0d :
-		sljit_emit_op1(C, SLJIT_MOV32, JFR(n), JMEM(fpul));
-		break;
-	case 0x1d :
-		sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), JFR(n));
-		break;
-	case 0x8d :
-	case 0x9d :
-		sljit_emit_op1(C, SLJIT_MOV32, JFR(n), SLJIT_IMM, (op & 0x10) ? 0x3f800000 : 0);
-		break;
-	}
+	/* LDS Rm,FPUL or STS FPUL,Rn */
+	if (op & 0x4000)
+		sljit_emit_op1(C, SLJIT_MOV32, JMEM(fpul), JR(n));
+	else
+		sljit_emit_op1(C, SLJIT_MOV32, JR(n), JMEM(fpul));
 }
 
 static void jit_emit_fpu(struct sljit_compiler* C, UINT16 op, UINT32 addr, int kind,

@@ -571,6 +571,14 @@ static UINT16 rom_data_r(void)
 }
 
 /**
+ * Check if a decrypted header is of a NAOMI or NAOMI 2 game.
+ */
+int naomi_board_header_valid(const UINT8* header)
+{
+	return memcmp(header, "NAOMI", 5) == 0 || memcmp(header, "Naomi2", 6) == 0;
+}
+
+/**
  * Reads the start of the cartridge as the BIOS, the board must be reset after
  */
 void naomi_board_header(UINT8* dst, unsigned size)
@@ -587,7 +595,7 @@ void naomi_board_header(UINT8* dst, unsigned size)
 			dst[i] = data;
 			dst[i + 1] = data >> 8;
 		}
-		if (bd.type != NAOMI_BOARD_M4 || memcmp(dst, "NAOMI", 5) == 0)
+		if (bd.type != NAOMI_BOARD_M4 || naomi_board_header_valid(dst))
 			break;
 	}
 

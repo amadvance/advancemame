@@ -193,8 +193,9 @@ with open(args.platform, "r", encoding="utf-8") as f:
 print(f"Loaded {len(PLATFORM_MAP)} platforms from '{args.platform}'.", flush=True)
 
 def get_platform(name):
+    # the BIOS has the precedence, for the source files with more than one platform
     sf = adv_all[name]["sourcefile"]
-    return PLATFORM_MAP.get(sf, "Arcade")
+    return PLATFORM_MAP.get(adv_all[name]["romof"], PLATFORM_MAP.get(sf, "Arcade"))
 
 def get_genre(name):
     if name in genres:

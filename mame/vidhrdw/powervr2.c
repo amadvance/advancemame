@@ -26,6 +26,8 @@
  * The mirror and clamp modes of the textures are applied, but without the
  * filter only to the triangles with coordinates outside the texture, to keep
  * them out of the pixel loop of the others.
+ * The polygons of the translucent list are blended also when they don't use
+ * the alpha, as in Flycast, for the lights on the road of Initial D.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
  */
@@ -1189,8 +1191,14 @@ static void tex_get_info(texinfo* t)
 	t->cd = dilatechose[t->sizes];
 	t->palette_colors = NULL;
 	t->vqbase = t->address;
-	/* without use_alpha only the vertex alpha is one, the texture alpha still blends outside the opaque list */
-	t->blend_enabled = use_alpha || (!ignoretexalpha && tafifo_listtype != 0);
+	/*
+	 * Without use_alpha only the vertex alpha is one, the texture alpha still
+	 * blends outside the opaque list. When both are one, the translucent list
+	 * still blends with the other factors, as the lights of the cars multiplied
+	 * on the road in Initial D, unless the result is only the source.
+	 */
+	t->blend_enabled = use_alpha || (tafifo_listtype != 0 && !ignoretexalpha)
+		|| (tafifo_listtype == 2 && !(((blend_mode >> 3) == 1 || (blend_mode >> 3) == 4) && ((blend_mode & 7) == 0 || (blend_mode & 7) == 5)));
 	t->blend = t->blend_enabled ? blend_functions[t->blend_mode] : bl10;
 	t->ignore_alpha = ignoretexalpha;
 	t->list = tafifo_listtype;
@@ -1447,6 +1455,29 @@ static void pvr_render_async(void* arg)
 /**
  * Queue the render of the selected tiles to the graphic thread.
  */
+/**
+ * Extend the tiles to their bounding rectangle. The NAOMI 2 games divide the
+ * screen between the two CLX2 as a chessboard, and this one draws it all.
+ */
+static void pvr_fill_tiles(void)
+{
+	unsigned left = 63, top = 63, right = 0, bottom = 0;
+	unsigned i, x, y;
+
+	for (i = 0; i < render_job.count; ++i) {
+		x = render_job.tile[i] & 63;
+		y = render_job.tile[i] >> 6;
+		left = MIN(left, x);
+		top = MIN(top, y);
+		right = MAX(right, x);
+		bottom = MAX(bottom, y);
+	}
+	render_job.count = 0;
+	for (y = top; y <= bottom; ++y)
+		for (x = left; x <= right; ++x)
+			render_job.tile[render_job.count++] = (y << 6) | x;
+}
+
 static void pvr_gl_start_render(receiveddata* data)
 {
 	struct pvr_gl_target target;
@@ -1505,6 +1536,8 @@ static WRITE32_HANDLER(startrender_w)
 			}
 
 			render_job.count = tile < count ? tile + 1 : count;
+			if (pvr_render_flags & PVR_RENDER_FULL_SCREEN)
+				pvr_fill_tiles();
 			if (pvr_gl_active) {
 				pvr_gl_start_render(&grab[a]);
 				timer_adjust(endofrender_timer_isp, pvr_cpu_time(tile * 25 + 2000000), 0, TIME_NEVER);
@@ -2280,6 +2313,14 @@ static void pvr_set_clip(strip* ts)
 	ts->ti.max_x = PVR_RASTER_WIDTH;
 }
 
+/**
+ * Check if there is room for a new strip, or for more vertices of the current one.
+ */
+static int pvr_strip_room(const receiveddata* rd, int count)
+{
+	return rd->verts_size <= PVR_VERTEX_MAX - count && rd->strips_size < PVR_STRIP_MAX;
+}
+
 static void process_ta_fifo()
 {
 	/*
@@ -2449,7 +2490,7 @@ static void process_ta_fifo()
 				;
 			else if (global_paratype == 5) {
 				if (texture == 1) {
-					if (rd->verts_size <= 65530) {
+					if (pvr_strip_room(rd, 4)) {
 						strip* ts;
 						vert* tv = &rd->verts[rd->verts_size];
 						tv[0].x = u2f(tafifo_buff[0x1]);
@@ -2486,7 +2527,7 @@ static void process_ta_fifo()
 					}
 				}
 			} else if (global_paratype == 4) {
-				if (rd->verts_size <= 65530) {
+				if (pvr_strip_room(rd, 4)) {
 					/* add a vertex to our list */
 					/* this is used for 3d stuff, ie most of the graphics (see guilty gear, confidential mission, maze of the kings etc.) */
 					/* -- this is also wildly inaccurate! */
@@ -2533,6 +2574,66 @@ static void push_ta_word(UINT32 data)
 	tafifo_pos = (tafifo_pos + 1) & tafifo_mask;
 	if (tafifo_pos == 0)
 		process_ta_fifo();
+}
+
+int pvr_ta_list(void)
+{
+	return tafifo_listtype;
+}
+
+unsigned pvr_ta_parameter_words(UINT32 pcw, unsigned* vertex_words)
+{
+	int list = tafifo_listtype < 0 ? (pcw >> 24) & 7 : tafifo_listtype;
+
+	switch (pcw >> 29) {
+	case 4 : /* polygon or modifier volume */
+		if (list & 1) {
+			*vertex_words = 16;
+		} else {
+			int config = pvr_parameterconfig[pcw & 0x3d];
+			*vertex_words = pvr_wordsvertex[config];
+			return pvr_wordspolygon[config];
+		}
+		break;
+	case 5 : /* sprite */
+		*vertex_words = 16;
+		break;
+	case 7 : /* vertex */
+		return *vertex_words;
+	}
+	return 8;
+}
+
+void pvr_ta_parameter(const UINT32* data)
+{
+	int i;
+
+	for (i = 0; i < 8; ++i)
+		push_ta_word(data[i]);
+}
+
+vert* pvr_strip_begin(int count)
+{
+	receiveddata* rd = &grab[grabsel];
+
+	return pvr_strip_room(rd, count) ? &rd->verts[rd->verts_size] : 0;
+}
+
+void pvr_strip_end(int count)
+{
+	receiveddata* rd = &grab[grabsel];
+	const vert* v = &rd->verts[rd->verts_size];
+	strip* ts = &rd->strips[rd->strips_size++];
+	int i;
+
+	tex_get_info(&ts->ti);
+	pvr_set_color(&ts->ti, v[0].base, v[0].offset);
+	for (i = 1; i < count; ++i)
+		pvr_add_color(&ts->ti, v[i].base, v[i].offset);
+	pvr_set_clip(ts);
+	ts->svert = rd->verts_size;
+	rd->verts_size += count;
+	ts->evert = rd->verts_size - 1;
 }
 
 WRITE64_HANDLER(ta_fifo_poly_w)

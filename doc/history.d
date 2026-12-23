@@ -15,7 +15,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
 		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included. AdvanceMAME also runs 577 games that are not
+		are not included. AdvanceMAME also runs 617 games that are not
 		working or not present in MAME 0.290, listed at the end of this
 		section.
 	) Added a selection of homebrew games, hacks, translations and ports not
@@ -67,8 +67,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		3dfx Voodoo, 3DO M2, Sega Model 3 and Gaelco 3D graphics. With the
 		`software` value the textures are point sampled only when the emulation
 		doesn't run at full speed, before skipping frames.
-	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI and
-		Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
+	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2
+		and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
 		Sega Model 3 games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers.
@@ -114,9 +114,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 577 working games that MAME doesn't have or reports as not
+	in addition, 617 working games that MAME doesn't have or reports as not
 	working. 181 of them are not present in MAME at all, like homebrew
-	games, hacks, translations and ports. The other 396 are present in MAME,
+	games, hacks, translations and ports. The other 436 are present in MAME,
 	but MAME reports them as not working, while AdvanceMAME runs them, with
 	an emulation optimized to run also on low-end hardware. They are listed
 	below, grouped by platform, with description, year, manufacturer and
@@ -706,6 +706,47 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		zombrvno - Zombie Revenge (1999, Sega) - Fighter
 		zombrvne - Zombie Revenge (Export) (1999, Sega) - Fighter
 		zombrvn - Zombie Revenge (Rev A) (1999, Sega) - Fighter
+	Sega NAOMI 2, not working in MAME:
+		beachspi - Beach Spikers (GDS-0014) (2001, CRI / Sega) - Sports
+		clubkprz - Club Kart Prize (Export, Japan, Rev A) (2003, Sega) - Driving
+		clubkpzb - Club Kart Prize Version B (Export, Japan) (2004, Sega) - Driving
+		clubkpzbp - Club Kart Prize Version B (prototype) (2004, Sega) - Driving
+		clubkrto - Club Kart: European Session (2001, Sega) - Driving
+		clubk2kp - Club Kart: European Session (2003, prototype, set 1) (2003, Sega) - Driving
+		clubk2kpa - Club Kart: European Session (2003, prototype, set 2) (2003, Sega) - Driving
+		clubk2k3 - Club Kart: European Session (2003, Rev A) (2003, Sega) - Driving
+		clubkrta - Club Kart: European Session (Rev A) (2001, Sega) - Driving
+		clubkrtc - Club Kart: European Session (Rev C) (2001, Sega) - Driving
+		clubkrt - Club Kart: European Session (Rev D) (2001, Sega) - Driving
+		initdexpo - Initial D Arcade Stage (Export) (GDS-0025) (2002, Sega) - Driving
+		initdexp - Initial D Arcade Stage (Export, Rev A) (GDS-0025A) (2002, Sega) - Driving
+		initdo - Initial D Arcade Stage (Japan) (GDS-0020) (2002, Sega) - Driving
+		initd - Initial D Arcade Stage (Japan, Rev B) (GDS-0020B) (2002, Sega) - Driving
+		initdv2e - Initial D Arcade Stage Ver. 2 (Export) (GDS-0027) (2003, Sega) - Driving
+		initdv2jo - Initial D Arcade Stage Ver. 2 (Japan) (GDS-0026) (2002, Sega) - Driving
+		initdv2ja - Initial D Arcade Stage Ver. 2 (Japan, Rev A) (GDS-0026A) (2002, Sega) - Driving
+		initdv2j - Initial D Arcade Stage Ver. 2 (Japan, Rev B) (GDS-0026B) (2003, Sega) - Driving
+		initdv3e - Initial D Arcade Stage Ver. 3 (Export) (GDS-0033) (2004, Sega) - Driving
+		initdv3jb - Initial D Arcade Stage Ver. 3 (Japan, Rev B) (GDS-0032B) (2004, Sega) - Driving
+		initdv3j - Initial D Arcade Stage Ver. 3 (Japan, Rev C) (GDS-0032C) (2004, Sega) - Driving
+		soulsurf - Soul Surfer (Rev A) (2002, Sega) - Sports
+		kingrt66p - The King of Route 66 (prototype) (2002, Sega) - Driving
+		kingrt66 - The King of Route 66 (Rev A) (2002, Sega) - Driving
+		vf4o - Virtua Fighter 4 (GDS-0012) (2001, Sega) - Fighter
+		vf4b - Virtua Fighter 4 (Rev B) (GDS-0012B) (2001, Sega) - Fighter
+		vf4cart - Virtua Fighter 4 (World) (2002, Sega) - Fighter
+		vf4 - Virtua Fighter 4 Version C (GDS-0012C) (2001, Sega) - Fighter
+		vf4evoa - Virtua Fighter 4: Evolution (Japan) (GDS-0024A) (2002, Sega) - Fighter
+		vf4evob - Virtua Fighter 4: Evolution (Version B) (Japan) (GDS-0024B) (2002, Sega) - Fighter
+		vf4evo - Virtua Fighter 4: Evolution (Version B) (Japan) (GDS-0024C) (2002, Sega) - Fighter
+		vf4evoct - Virtua Fighter 4: Evolution (World) (2002, Sega) - Fighter
+		vf4tuneda - Virtua Fighter 4: Final Tuned (Rev A) (GDS-0036A) (2004, Sega) - Fighter
+		vf4tunedd - Virtua Fighter 4: Final Tuned (Ver. A) (GDS-0036D) (2004, Sega) - Fighter
+		vf4tuned - Virtua Fighter 4: Final Tuned (Ver. B) (GDS-0036F) (2004, Sega) - Fighter
+		vstrik3 - Virtua Striker 3 (GDS-0006) (2001, Sega) - Sports
+		vstrik3co - Virtua Striker 3 (World) (2001, Amusement Vision / Sega) - Sports
+		vstrik3c - Virtua Striker 3 (World, Rev B) (2001, Amusement Vision / Sega) - Sports
+		wldrider - Wild Riders (2001, Wow Entertainment / Sega) - Driving
 	Sega ST-V, not in MAME:
 		cotton2e - Cotton 2 (English translation) (1997, bootleg) - Shooter
 		cottonbme - Cotton Boomerang (English translation) (1998, bootleg) - Shooter
