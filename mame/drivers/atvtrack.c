@@ -13,6 +13,9 @@
  * Read the boot loader from the FPGA ROM and implement the small-page NAND
  * command protocol locally. The FPGA outputs driving the cabinet motors
  * are not used by the emulator. Gaelco Football simulates the ball sensors.
+ * ATV Track gets a full turn of the handlebar at boot, because it learns the
+ * steering range from the positions seen since the reset, and otherwise the
+ * centered handlebar steers to one side until both ends are reached.
  * The PowerVR 250 renderer uses a separate PMX1 CPU, whose polling loop is
  * fast forwarded. Cabinet link is unimplemented, and save states are
  * unsupported by the legacy CPUs.
@@ -32,6 +35,11 @@
 #define NAND_PAGE_SIZE 528
 #define NAND_SIZE (NAND_PAGES * NAND_PAGE_SIZE)
 
+#define HANDLEBAR_MIN 0x10
+#define HANDLEBAR_MAX 0xf0
+#define HANDLEBAR_SWEEP_MIN 256 /* conversions reading the minimum */
+#define HANDLEBAR_SWEEP_END 384 /* conversions of the whole sweep */
+
 static UINT64* shared_ram;
 static UINT64* main_ram;
 static UINT64* sub_ram;
@@ -47,6 +55,7 @@ static mame_timer* audio_timer;
 static UINT16 audio_buf[32];
 static unsigned audio_pos;
 static int audio_irq;
+static unsigned handlebar_sweep;
 
 static UINT32 ball_frame[2];
 static UINT32 ball_swing[2];
@@ -240,6 +249,18 @@ static WRITE64_HANDLER(control_w)
 
 static double adc_input(int input)
 {
+	/*
+	 * ATV Track starts from a narrow steering range, and at every frame moves
+	 * its ends by one step toward the position read, taking the center as the
+	 * middle of the two. Turning only to one side leaves the center wrong, so
+	 * both ends are shown at boot. The game converts once per frame, but it
+	 * updates the range regularly only after about 135 conversions, and it
+	 * needs 91 steps for each side. The sweep ends before the attract mode.
+	 */
+	if (input == ADC083X_CH0 && !is_smashdrv && handlebar_sweep < HANDLEBAR_SWEEP_END) {
+		++handlebar_sweep;
+		return (handlebar_sweep <= HANDLEBAR_SWEEP_MIN ? HANDLEBAR_MIN : HANDLEBAR_MAX) * 5.0 / 255.0;
+	}
 	if (input < 4)
 		return readinputport(4 + input) * 5.0 / 255.0;
 	return input == ADC083X_VREF ? 5.0 : 0.0;
@@ -574,6 +595,7 @@ static MACHINE_RESET(atvtrack)
 	timer_adjust(audio_timer, TIME_IN_HZ(33000000.0 / 1024), 0, TIME_IN_HZ(33000000.0 / 1024));
 	timer_adjust(gpu_irq_timer, TIME_NEVER, 0, 0);
 	pvr250_reset();
+	handlebar_sweep = 0;
 
 	memset(ball_frame, 0, sizeof(ball_frame));
 	memset(ball_swing, 0, sizeof(ball_swing));
@@ -675,7 +697,7 @@ INPUT_PORTS_START(atvtrack)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1) PORT_NAME("Start / View")
 
 	PORT_MODIFY("AN0")
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x10, 0xf0) PORT_SENSITIVITY(25) PORT_KEYDELTA(25) PORT_REVERSE PORT_NAME("Handlebar")
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(HANDLEBAR_MIN, HANDLEBAR_MAX) PORT_SENSITIVITY(25) PORT_KEYDELTA(25) PORT_REVERSE PORT_NAME("Handlebar")
 
 	PORT_MODIFY("AN1")
 	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(20) PORT_NAME("Throttle")
