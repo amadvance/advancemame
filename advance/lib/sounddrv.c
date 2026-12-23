@@ -35,6 +35,8 @@
 #include "error.h"
 #include "snstring.h"
 
+#include <fenv.h>
+
 struct soundb_state_struct soundb_state;
 
 void soundb_default(void)
@@ -97,6 +99,7 @@ adv_error soundb_load(adv_conf* context)
 
 adv_error soundb_init(unsigned* rate, adv_bool stereo_flag, double buffer_time)
 {
+	fenv_t env;
 	unsigned i;
 
 	assert(soundb_state.driver_current == 0);
@@ -107,6 +110,13 @@ adv_error soundb_init(unsigned* rate, adv_bool stereo_flag, double buffer_time)
 	if (!soundb_state.is_initialized_flag) {
 		soundb_default();
 	}
+
+	/*
+	 * PipeWire, also when used by ALSA, sets the calling thread to flush the
+	 * denormal numbers to zero. The emulated CPUs need them, and without them
+	 * Sega Rally 2 computes a wrong scene, so restore the previous mode.
+	 */
+	fegetenv(&env);
 
 	/* store the error prefix */
 	error_nolog_set("Unable to initialize the sound driver. The errors are:\n");
@@ -125,6 +135,8 @@ adv_error soundb_init(unsigned* rate, adv_bool stereo_flag, double buffer_time)
 	}
 
 	error_cat_set(0, 0);
+
+	fesetenv(&env);
 
 	if (!soundb_state.driver_current)
 		return -1;
@@ -187,9 +199,17 @@ void soundb_stop(void)
 
 adv_error soundb_start(double silence_time)
 {
+	fenv_t env;
+	adv_error r;
+
 	assert(soundb_state.is_active_flag && !soundb_state.is_playing_flag);
 
-	if (soundb_state.driver_current->start(silence_time) != 0)
+	/* as in soundb_init() */
+	fegetenv(&env);
+	r = soundb_state.driver_current->start(silence_time);
+	fesetenv(&env);
+
+	if (r != 0)
 		return -1;
 
 	soundb_state.is_playing_flag = 1;
