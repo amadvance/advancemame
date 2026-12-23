@@ -22,7 +22,6 @@ void ppc603_exception(int exception)
 			else
 				ppc.npc = 0x00000000 | 0x0500;
 
-			ppc.interrupt_pending &= ~0x1;
 			change_pc(ppc.npc);
 		}
 		break;
@@ -175,12 +174,14 @@ void ppc603_exception(int exception)
 
 static void ppc603_set_irq_line(int irqline, int state)
 {
+	/* the external interrupt is a level, pending until the device releases it */
 	if (state) {
 		ppc.interrupt_pending |= 0x1;
 		if (ppc.irq_callback) {
 			ppc.irq_callback(irqline);
 		}
-	}
+	} else
+		ppc.interrupt_pending &= ~0x1;
 }
 
 static void ppc603_set_smi_line(int state)
@@ -218,6 +219,7 @@ static void ppc603_reset(void)
 	ppc.hid0 = 1;
 
 	ppc.interrupt_pending = 0;
+	ppc.dec_due = cpunum_gettotalcycles64(cpu_getactivecpu()) + ((UINT64)(bus_freq_multiplier * 2) << 32);
 }
 
 static int ppc603_execute(int cycles)
@@ -232,14 +234,7 @@ static int ppc603_execute(int cycles)
 	UINT32 opcode;
 	ppc_icount = cycles;
 	ppc_tb_base_icount = cycles;
-	ppc_dec_base_icount = cycles + ppc.dec_frac;
-
-	/* check if decrementer exception occurs during execution */
-	if ((UINT32)(DEC - ppc_icount) > (UINT32)(DEC)) {
-		ppc_dec_trigger_cycle = ppc_icount - DEC;
-	} else {
-		ppc_dec_trigger_cycle = 0x7fffffff;
-	}
+	ppc603_schedule_decrementer();
 
 	change_pc(ppc.npc);
 
@@ -288,9 +283,8 @@ static int ppc603_execute(int cycles)
 			ppc_icount--;
 		}
 
-		if (ppc_icount == ppc_dec_trigger_cycle) {
-			ppc.interrupt_pending |= 0x2;
-		}
+		if (ppc_icount == ppc_dec_trigger_cycle)
+			ppc603_schedule_decrementer();
 
 		ppc603_check_interrupts();
 #if PPC603_JIT_SUPPORTED
@@ -303,10 +297,6 @@ static int ppc603_execute(int cycles)
 		try_jit = cache && native != PPC602_JIT_PARTIAL;
 #endif
 	}
-
-	/* update decrementer */
-	ppc.dec_frac = ((ppc_dec_base_icount - ppc_icount) % (bus_freq_multiplier * 2));
-	DEC -= ((ppc_dec_base_icount - ppc_icount) / (bus_freq_multiplier * 2));
 
 	return cycles - ppc_icount;
 }

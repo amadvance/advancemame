@@ -12,6 +12,10 @@ static struct ppc602_direct_map {
 	unsigned count;
 	UINT32 interpreted_pc[4];
 	unsigned interpreted_count;
+	struct {
+		UINT32 start, size;
+	} calls[4];
+	unsigned call_count;
 } ppc602_direct_maps[MAX_CPU];
 
 void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly)
@@ -26,6 +30,16 @@ void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* ba
 	region->size = size;
 	region->base = base;
 	region->readonly = readonly;
+}
+
+void ppc603_add_call_memory(int cpu, UINT32 start, UINT32 size)
+{
+	struct ppc602_direct_map* map = &ppc602_direct_maps[cpu];
+
+	assert_always(map->call_count < ARRAY_LENGTH(map->calls), "PPC603 call map is full");
+	map->calls[map->call_count].start = start;
+	map->calls[map->call_count].size = size;
+	++map->call_count;
 }
 
 void ppc602_add_interpreted_pc(int cpu, UINT32 pc)

@@ -326,12 +326,17 @@ void ppc403_set_tb_read_hook(PPC403_TB_READ_HOOK hook);
 void ppc602_get_info(UINT32 state, union cpuinfo* info);
 /* Bus and device writers to a writable direct region must call ppc602_ram_written. */
 void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly);
+/* The 603 recompiler calls the bus handlers in this region: they must not depend on the time, on the PC, or change the interrupts. */
+void ppc603_add_call_memory(int cpu, UINT32 start, UINT32 size);
 /* The instruction at the PC always runs in the interpreter, for a handler that checks the PC. */
 void ppc602_add_interpreted_pc(int cpu, UINT32 pc);
 
 #if SLJIT_MAME_SUPPORTED && !defined(MESS) && !defined(MAME_DEBUG)
 #define PPC602_JIT_SUPPORTED 1
-/* One byte per 64-bit host word, with a 16 MiB period. Collisions only cause extra flushes. */
+/*
+ * One byte per 64-bit host word, with a 16 MiB period. Collisions only cause extra flushes.
+ * The bit 0 is set if the high half has code, and the bit 1 if the low one has it.
+ */
 #define PPC602_CODEMAP_SIZE (1U << 21)
 extern UINT8 ppc602_codemap[PPC602_CODEMAP_SIZE];
 void ppc602_jit_flush_ram(void);
@@ -354,6 +359,24 @@ INLINE void ppc602_ram_written(const void* word)
 		ppc602_jit_flush_ram();
 #else
 	(void)word;
+#endif
+}
+
+/**
+ * Like ppc602_ram_written(), but it ignores the half of the word not written.
+ * The games keep variables next to the code, and Dirt Devils changes one of
+ * them at every frame.
+ */
+INLINE void ppc602_ram_written_masked(const void* word, UINT64 mem_mask)
+{
+#if PPC602_JIT_SUPPORTED
+	unsigned code = ppc602_codemap[ppc602_codemap_index(word)];
+
+	if (code && (((code & 1) && (UINT32)(mem_mask >> 32) != 0xffffffff) || ((code & 2) && (UINT32)mem_mask != 0xffffffff)))
+		ppc602_jit_flush_ram();
+#else
+	(void)word;
+	(void)mem_mask;
 #endif
 }
 #endif

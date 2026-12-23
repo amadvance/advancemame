@@ -56,7 +56,7 @@ static struct {
 	} devices[8];
 
 	UINT32 (*fetch)(UINT32 dsp);
-	void (*irq_callback)(void);
+	void (*irq_callback)(int state);
 	void (*dma_callback)(UINT32, UINT32, int, int);
 } lsi810;
 
@@ -105,8 +105,8 @@ static void dmaop_interrupt(void)
 	lsi810.istat |= 0x1; /* DMA interrupt pending */
 	lsi810.dstat |= 0x4; /* SIR (SCRIPTS Interrupt Instruction Received) */
 
-	if (intf->irq_callback != NULL) {
-		intf->irq_callback();
+	if (intf->irq_callback != NULL && (lsi810.dien & 0x4)) {
+		intf->irq_callback(1);
 	}
 	lsi810.dma_icount = 0;
 	lsi810.halted = 1;
@@ -444,6 +444,9 @@ UINT8 lsi53c810_reg_r(int reg)
 	case 0x13 : /* DSA [31-24] */
 		return (lsi810.dsa >> 24) & 0xff;
 	case 0x14 : /* ISTAT */
+		/* clear the interrupt on service */
+		if (intf->irq_callback != NULL)
+			intf->irq_callback(0);
 		return lsi810.istat;
 	case 0x2c : /* DSP [7-0] */
 		return lsi810.dsp & 0xff;
@@ -578,8 +581,8 @@ void lsi53c810_reg_w(int reg, UINT8 value)
 
 			lsi810.istat |= 0x3; /* DMA interrupt pending */
 			lsi810.dstat |= 0x8; /* SSI (Single Step Interrupt) */
-			if (intf->irq_callback != NULL) {
-				intf->irq_callback();
+			if (intf->irq_callback != NULL && (lsi810.dien & 0x8)) {
+				intf->irq_callback(1);
 			}
 		} else if (lsi810.dcntl & 0x04 && !lsi810.halted) { /* manual start DMA */
 			dma_exec();

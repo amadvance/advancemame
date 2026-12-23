@@ -2331,10 +2331,10 @@ Configuration
 	Selects how the emulated graphics hardware renders the images.
 	It doesn't change the gameplay, and it's not related to the
 	scaling and the effects of the video output.
-	It affects the 3D games with PowerVR2, 3dfx Voodoo, 3DO M2 and
-	Gaelco 3D graphics: with the fast rendering the textures are point
-	sampled, ignoring the bilinear filter requested by the game, so
-	the close textures look blocky.
+	It affects the 3D games with PowerVR2, 3dfx Voodoo, 3DO M2,
+	Sega Model 3 and Gaelco 3D graphics: with the fast rendering
+	the textures are point sampled, ignoring the bilinear filter
+	requested by the game, so the close textures look blocky.
 
 	:misc_render auto | opengl | software | accurate | fast
 
@@ -2364,10 +2364,10 @@ Configuration
 	The `opengl` rendering is supported only by the games with
 	PowerVR2 graphics, like the Sega NAOMI and Sammy Atomiswave
 	ones, by the ones with a single 3dfx Voodoo 1 or 2, like the
-	Midway Seattle and Vegas ones, and only with the `sdl` and `drm`
-	video drivers. In all the other cases, or if OpenGL is not
-	available, the `software` rendering is used, and the reason is
-	reported in the log file. The games with an artwork in use are
+	Midway Seattle and Vegas ones, by the Sega Model 3 ones, and
+	only with the `sdl` and `drm` video drivers. In all the other
+	cases, or if OpenGL is not available, the `software` rendering
+	is used, and the reason is reported in the log file. The games with an artwork in use are
 	always rendered in software. The effects of the video output,
 	like `display_resizeeffect` and `display_rgbeffect`, are not
 	applied with OpenGL, use `software` to have them.
