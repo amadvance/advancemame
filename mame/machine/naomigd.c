@@ -51,7 +51,11 @@
  * compared ignoring the case for the lowercase names of mj1, and the
  * DIMM answers the startup command of the BIOS, reports its memory,
  * firmware 1.02 and serial ID, polls the test requests of the BIOS once per
- * second and fails the network commands. The epr-21576e BIOS does not
+ * second and fails the network commands. Virtua Fighter 4 Final Tuned gets
+ * the firmware 3.17 that it requires. The Virtua Fighter 4 games start with
+ * the connection to VF.NET, closed long ago, disabled in the defaults of
+ * their settings, otherwise at each boot they wait 90 seconds for the
+ * server; it can still be enabled in the test menu. The epr-21576e BIOS does not
  * send the startup command and stops with the error 22, so the games
  * default to the h revisions.
  */
@@ -76,6 +80,32 @@ static UINT32 gd_file_start;
 static UINT32 gd_file_sectors;
 static UINT32 gd_subkeys[32];
 static const UINT8* gd_serial;
+
+static UINT32 gd_firmware;
+
+/**
+ * Offsets in the program of the game, and of its test mode, of the default of
+ * the network setting, and of the instructions that enable it in the region Japan
+ */
+struct naomi_gdrom_network {
+	const char* name;
+	UINT32 setting[3];
+	UINT32 store[2];
+};
+
+static const struct naomi_gdrom_network gd_network_table[] = {
+	{ "vf4o", { 0x2363f2, 0x2df632 } },
+	{ "vf4b", { 0x23f0de, 0x2dfdce, 0x34003a } },
+	{ "vf4", { 0x2441c2, 0x34286e } },
+	{ "vf4evoa", { 0x2440f6, 0x3685ea }, { 0x45eca, 0x304eea } },
+	{ "vf4evob", { 0x250132, 0x3686b2 }, { 0x4650a, 0x304eea } },
+	{ "vf4evo", { 0x250132, 0x3686b2 }, { 0x4650a, 0x304eea } },
+	{ "vf4tuneda", { 0x2949f2, 0x3d26be }, { 0x480d8, 0x365418 } },
+	{ "vf4tunedd", { 0x2939f2, 0x3d26be }, { 0x481f8, 0x365418 } },
+	{ "vf4tuned", { 0x2959f2, 0x3d26be }, { 0x48258, 0x3653f8 } },
+};
+
+static const struct naomi_gdrom_network* gd_network;
 
 static UINT16 dimm_command;
 static UINT16 dimm_offsetl;
@@ -424,6 +454,20 @@ static void gd_load_segment(UINT32 segment)
 		data[i] = LITTLE_ENDIANIZE_INT64(des_decrypt(LITTLE_ENDIANIZE_INT64(data[i]), gd_subkeys));
 	memset((UINT8*)data + count * SECTOR_SIZE, 0, SEGMENT_SIZE - count * SECTOR_SIZE);
 
+	if (gd_network) {
+		for (i = 0; i < 3; ++i)
+			if (gd_network->setting[i] && gd_network->setting[i] / SEGMENT_SIZE == segment)
+				gd_data[gd_network->setting[i]] = 0;
+		for (i = 0; i < 2; ++i) {
+			UINT32 store = gd_network->store[i];
+			if (store && store / SEGMENT_SIZE == segment) {
+				/* nop */
+				gd_data[store] = 0x09;
+				gd_data[store + 1] = 0x00;
+			}
+		}
+	}
+
 	gd_loaded[segment] = 1;
 }
 
@@ -530,8 +574,7 @@ static void dimm_startup(void)
 	else
 		modules = 1;
 	dimm_write32(DIMM_INFO + 0x04, (modules << 16) | 0x60000000 | (gd_size >> 20));
-	/* firmware 1.02 */
-	dimm_write32(DIMM_INFO + 0x0c, 0x01020264);
+	dimm_write32(DIMM_INFO + 0x0c, gd_firmware);
 	for (i = 0; i < 4; ++i)
 		dimm_write32(DIMM_INFO + 0x40 + i * 4, get_u32le(gd_serial + i * 4));
 
@@ -572,6 +615,14 @@ void naomi_gdrom_init(const UINT8* pic, const UINT8* serial)
 	int i;
 
 	gd_serial = serial;
+
+	/* firmware 3.17 for the only game that checks it, otherwise 1.02 */
+	gd_firmware = strncmp(Machine->gamedrv->name, "vf4tuned", 8) == 0 ? 0x03170264 : 0x01020264;
+
+	gd_network = 0;
+	for (i = 0; i < sizeof(gd_network_table) / sizeof(gd_network_table[0]); ++i)
+		if (strcmp(Machine->gamedrv->name, gd_network_table[i].name) == 0)
+			gd_network = &gd_network_table[i];
 
 	gd_cdrom = cdrom_open(get_disk_handle(0));
 	if (!gd_cdrom)

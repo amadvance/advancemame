@@ -23,6 +23,7 @@ struct naomi_board_config {
 void naomi_board_init(const struct naomi_board_config* config, UINT8* rom, UINT32 size, const UINT8* pic);
 void naomi_board_reset(void);
 void naomi_board_header(UINT8* dst, unsigned size);
+int naomi_board_header_valid(const UINT8* header);
 READ64_HANDLER(naomi_board_r);
 WRITE64_HANDLER(naomi_board_w);
 

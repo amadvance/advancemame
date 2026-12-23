@@ -1,25 +1,29 @@
 // license:GPL-2.0+
 // copyright-holders:flyinghead, Andrea Mazzoleni
 /*
- * NAOMI devices on the SH-4 serial port and on the MIE RS422 port.
+ * NAOMI devices on the SH-4 serial port, on the MIE RS422 port and on the
+ * AICA MIDI port.
  */
 /*
  * Differences from Flycast:
  * The devices are sets of callbacks of the SH-4 SCIF instead of classes,
  * with MAME timers and input ports. The touch positions are read from the
  * lightgun ports TOUCH.X0/Y0 and TOUCH.X1/Y1 in screen pixels, the touch
- * and charge buttons from the port TOUCH.BTN. The card reader starts
- * without a card, the game loads a new card from the dispenser, and the
- * card is kept only in memory and in the saved states, without the card
- * file. The settings and credits of the hopper boards are kept only in
+ * and charge buttons from the port TOUCH.BTN. The card readers start
+ * without a card, the game loads a new card from the dispenser. The last
+ * card of the readers on the SH-4 is kept in the NVRAM, instead of in a
+ * card file, and it is inserted again with the port CARD. The card of
+ * Derby Owners Club is kept only in memory and in the saved states. The settings and credits of the hopper boards are kept only in
  * memory and in the saved states, without the configuration file. The
- * medal input is the port HOPPER.
+ * medal input is the port HOPPER. The drive board only answers with the
+ * position of the wheel, without driving any force feedback device.
  */
 
 #include "driver.h"
 #include "cpu/sh4/sh4.h"
 #include "machine/mie.h"
 #include "machine/naomiser.h"
+#include "sound/aica.h"
 
 /* bytes to send to the SH-4 */
 static UINT8 ser_fifo[64];
@@ -117,7 +121,7 @@ static const struct sh4_scif_pipe touch_pipe = {
 
 /*
  * SANWA CRP-1231BR-10 AND CRP-1231LR-10 CARD READER/WRITER
- * used by Derby Owners Club on the MIE RS422 port
+ * used by Derby Owners Club on the MIE RS422 port and by Initial D on the SH-4
  *
  * SEND PKT: [START 02][LEN][CMD][0][0][0]{optional data}[STOP 03][CRC]
  * RECV ACK: [OK 06]
@@ -141,6 +145,8 @@ static unsigned card_command_length;
 static UINT8 card_data[CARD_TRACK_SIZE * 3];
 static UINT8 card_inserted;
 static UINT8 card_door_open;
+static UINT8 card_issued; /* the data is of a card taken from the dispenser */
+static UINT8 card_key;
 static int card_lr;
 
 static UINT8 card_crc(const UINT8* data, unsigned size)
@@ -162,6 +168,17 @@ static UINT8 card_status1(void)
 		return card_inserted ? '1' : '0';
 	/* shutter, stocker full, card loaded */
 	return ((card_door_open ? 2 : 1) << 6) | 0x20 | (card_inserted ? 0x18 : 0);
+}
+
+/**
+ * Inserts again the last card on the press of the port CARD
+ */
+static void card_poll(void)
+{
+	UINT8 key = readinputportbytag_safe("CARD", 0) & 1;
+	if (key && !card_key && card_issued)
+		card_inserted = 1;
+	card_key = key;
 }
 
 /**
@@ -202,6 +219,7 @@ static void card_handle_command(void)
 		break;
 	case 0xb0 : /* new card from the dispenser */
 		card_inserted = 1;
+		card_issued = 1;
 		card_door_open = 0;
 		break;
 	case 0x53 : /* write, 4: mode, 5: parity, 6: track */
@@ -281,6 +299,7 @@ static void card_write(UINT8 data)
 
 static int card_available(void)
 {
+	card_poll();
 	return card_out_count - card_out_pos;
 }
 
@@ -293,6 +312,124 @@ static const struct mie_rs422_pipe card_pipe = {
 	card_write, card_available, card_read
 };
 
+static const struct sh4_scif_pipe card_initd_pipe = {
+	card_write, 0, card_available, card_read
+};
+
+/*
+ * SANWA CR-1231R CARD READER/WRITER
+ * used by Club Kart on the SH-4 serial port
+ *
+ * SEND CMD: [START 02][CMD char1][CMD char2]{parameter char}{data}[STOP 03][CRC]
+ * RECV ACK: [OK 06]
+ * RECV PKT: [START 02]['O']['K']{data}[STOP 03][CRC]
+ *
+ * The answer to the read command waits for a card.
+ */
+
+#define CARD_KART(a, b) (((a) << 8) | (b))
+
+static UINT8 card_read_pending;
+
+static void card_kart_reply(unsigned command)
+{
+	unsigned start, i;
+
+	card_push(CARD_STX);
+	start = card_out_count;
+	if (command == CARD_KART('S', 'S')) {
+		/* the last is the dispenser full */
+		static const char status[2][7] = { "000001", "000111" };
+		for (i = 0; i < 6; i++)
+			card_push(status[card_inserted][i]);
+	} else {
+		card_push('O');
+		card_push('K');
+		if (command == CARD_KART('R', 'L')) {
+			for (i = 0; i < CARD_TRACK_SIZE; i++)
+				card_push(card_data[i]);
+		}
+	}
+	card_push(CARD_ETX);
+	card_push(card_crc(card_out + start, card_out_count - start));
+}
+
+static void card_kart_write(UINT8 data)
+{
+	unsigned command, length;
+
+	card_in[card_in_count++] = data;
+	if (card_in[0] != CARD_STX) {
+		card_in_count = 0;
+		return;
+	}
+	if (card_in_count < 3)
+		return;
+
+	command = CARD_KART(card_in[1], card_in[2]);
+	switch (command) {
+	case CARD_KART('W', 'L') : length = CARD_TRACK_SIZE + 5; break;
+	case CARD_KART('O', 'T') :
+	case CARD_KART('R', 'T') : length = 6; break;
+	default : length = 5; break;
+	}
+	if (card_in_count < length)
+		return;
+	card_in_count = 0;
+
+	card_read_pending = 0;
+	if (card_crc(card_in + 1, length - 2) != card_in[length - 1])
+		return;
+	if (card_out_pos == card_out_count)
+		card_out_pos = card_out_count = 0;
+	if (card_out_count + 16 + CARD_TRACK_SIZE > sizeof(card_out))
+		return;
+
+	switch (command) {
+	case CARD_KART('W', 'L') : /* write */
+		memcpy(card_data, card_in + 3, CARD_TRACK_SIZE);
+		break;
+	case CARD_KART('R', 'L') : /* read */
+		if (!card_inserted) {
+			card_push(CARD_ACK);
+			card_read_pending = 1;
+			return;
+		}
+		break;
+	case CARD_KART('O', 'T') : /* eject */
+		card_inserted = 0;
+		break;
+	case CARD_KART('H', 'I') : /* new card from the dispenser */
+		card_inserted = 1;
+		card_issued = 1;
+		break;
+	case CARD_KART('I', 'N') : /* init */
+	case CARD_KART('C', 'A') : /* cancel */
+	case CARD_KART('C', 'L') : /* cleaning */
+	case CARD_KART('R', 'T') :
+	case CARD_KART('S', 'S') : /* status */
+		break;
+	default :
+		return;
+	}
+	card_push(CARD_ACK);
+	card_kart_reply(command);
+}
+
+static int card_kart_available(void)
+{
+	card_poll();
+	if (card_read_pending && card_inserted) {
+		card_read_pending = 0;
+		card_kart_reply(CARD_KART('R', 'L'));
+	}
+	return card_out_count - card_out_pos;
+}
+
+static const struct sh4_scif_pipe card_kart_pipe = {
+	card_kart_write, 0, card_kart_available, card_read
+};
+
 static void card_reset(void)
 {
 	card_in_count = 0;
@@ -300,7 +437,28 @@ static void card_reset(void)
 	card_command_length = 0;
 	card_inserted = 0;
 	card_door_open = 0;
+	card_key = 0;
+	card_read_pending = 0;
+}
+
+static void card_init(void)
+{
+	card_issued = 0;
 	memset(card_data, 0, sizeof(card_data));
+	card_reset();
+	state_save_register_global_array(card_in);
+	state_save_register_global(card_in_count);
+	state_save_register_global_array(card_out);
+	state_save_register_global(card_out_pos);
+	state_save_register_global(card_out_count);
+	state_save_register_global_array(card_command);
+	state_save_register_global(card_command_length);
+	state_save_register_global_array(card_data);
+	state_save_register_global(card_inserted);
+	state_save_register_global(card_door_open);
+	state_save_register_global(card_issued);
+	state_save_register_global(card_key);
+	state_save_register_global(card_read_pending);
 }
 
 /*
@@ -935,18 +1093,17 @@ void naomi_serial_init(int device)
 	case NAOMI_SERIAL_CARD_BR :
 	case NAOMI_SERIAL_CARD_LR :
 		card_lr = device == NAOMI_SERIAL_CARD_LR;
-		card_reset();
-		state_save_register_global_array(card_in);
-		state_save_register_global(card_in_count);
-		state_save_register_global_array(card_out);
-		state_save_register_global(card_out_pos);
-		state_save_register_global(card_out_count);
-		state_save_register_global_array(card_command);
-		state_save_register_global(card_command_length);
-		state_save_register_global_array(card_data);
-		state_save_register_global(card_inserted);
-		state_save_register_global(card_door_open);
+		card_init();
 		mie_set_rs422(&card_pipe);
+		break;
+	case NAOMI_SERIAL_CARD_INITD :
+		card_lr = 0;
+		card_init();
+		sh4_scif_set_pipe(0, &card_initd_pipe);
+		break;
+	case NAOMI_SERIAL_CARD_CLUBKART :
+		card_init();
+		sh4_scif_set_pipe(0, &card_kart_pipe);
 		break;
 	case NAOMI_SERIAL_HOPPER :
 		hop_init(0);
@@ -964,9 +1121,128 @@ void naomi_serial_reset(void)
 		timer_adjust(touch_timer, TIME_NEVER, 0, 0);
 		touch_started = 0;
 	}
-	if (serial_device == NAOMI_SERIAL_CARD_BR || serial_device == NAOMI_SERIAL_CARD_LR)
+	switch (serial_device) {
+	case NAOMI_SERIAL_CARD_BR :
+	case NAOMI_SERIAL_CARD_LR :
+	case NAOMI_SERIAL_CARD_INITD :
+	case NAOMI_SERIAL_CARD_CLUBKART :
 		card_reset();
-	if (serial_device == NAOMI_SERIAL_HOPPER || serial_device == NAOMI_SERIAL_HOPPER_14438)
+		break;
+	case NAOMI_SERIAL_HOPPER :
+	case NAOMI_SERIAL_HOPPER_14438 :
 		hop_reset();
+		break;
+	}
+}
+
+/**
+ * The last card of the readers on the SH-4, the other games have nothing to save
+ */
+void nvram_handler_naomi_card(mame_file* file, int read_or_write)
+{
+	if (serial_device != NAOMI_SERIAL_CARD_INITD && serial_device != NAOMI_SERIAL_CARD_CLUBKART)
+		return;
+	if (read_or_write) {
+		mame_fwrite(file, &card_issued, 1);
+		mame_fwrite(file, card_data, sizeof(card_data));
+	} else if (file) {
+		mame_fread(file, &card_issued, 1);
+		mame_fread(file, card_data, sizeof(card_data));
+	}
+}
+
+/*
+ * FORCE FEEDBACK DRIVE BOARD
+ * used by the NAOMI 2 racing games on the AICA MIDI port
+ *
+ * message: <command | 0x80> <data> <data> <xor of the previous, 7 bits>
+ * answer: 0x90 <position, high 7 bits> <position, low 7 bits> <xor>
+ *
+ * The commands from 0 to 0x0b set the forces, 0x70 the center and 0x7f
+ * starts the calibration, ended by the command 0.
+ */
+
+#define DRIVE_CENTER 0x2000
+
+static UINT8 drive_in[4];
+static unsigned drive_in_count;
+static UINT8 drive_calibrating;
+static INT32 drive_torque;
+static INT32 drive_position; /* 14 bits */
+
+static void drive_write(UINT8 data)
+{
+	UINT8 high, low;
+
+	/* while calibrating the wheel turns with the torque, and the board waits for its limits */
+	drive_position = MIN(MAX(drive_position + drive_torque, 0), 0x3fff);
+
+	if (data & 0x80)
+		drive_in_count = 0;
+	drive_in[drive_in_count++] = data;
+	if (drive_in_count < 4)
+		return;
+	drive_in_count = 0;
+	if (((drive_in[0] ^ drive_in[1] ^ drive_in[2]) & 0x7f) != drive_in[3])
+		return;
+
+	switch (drive_in[0] & 0x7f) {
+	case 0x00 : /* enable */
+		if (drive_in[2] == 0)
+			drive_calibrating = 0;
+		break;
+	case 0x04 : /* torque, from the maximum to the right to the maximum to the left */
+		drive_torque = ((drive_in[1] << 7) | drive_in[2]) - 0x80;
+		break;
+	case 0x7f : /* reset */
+		drive_calibrating = 1;
+		drive_position = DRIVE_CENTER;
+		break;
+	}
+
+	if (!drive_calibrating) {
+		INT32 wheel = readinputportbytag_safe("A0", 0x8000);
+		drive_position = MIN(DRIVE_CENTER - (wheel - 0x8000) / 4, 0x3fff);
+	}
+
+	high = drive_position >> 7;
+	low = drive_position & 0x7f;
+	aica_midi_in(0x90);
+	aica_midi_in(high);
+	aica_midi_in(low);
+	aica_midi_in((0x90 ^ high ^ low) & 0x7f);
+}
+
+/**
+ * Read the wheel on the analog input, moved by the motor while calibrating.
+ *
+ * The King of Route 66 stops with an error if the wheel doesn't follow the
+ * torque of the motor up to the end of its range. It sends the torque only
+ * once, then the position advances at every read.
+ */
+UINT16 naomi_drive_wheel_read(void)
+{
+	if (!drive_calibrating)
+		return readinputportbytag("A0");
+	drive_position = MIN(MAX(drive_position + drive_torque * 8, 0), 0x3fff);
+	return MIN(0x8000 + (DRIVE_CENTER - drive_position) * 4, 0xff00);
+}
+
+void naomi_drive_init(void)
+{
+	state_save_register_global_array(drive_in);
+	state_save_register_global(drive_in_count);
+	state_save_register_global(drive_calibrating);
+	state_save_register_global(drive_torque);
+	state_save_register_global(drive_position);
+	aica_set_midi_output(drive_write);
+}
+
+void naomi_drive_reset(void)
+{
+	drive_in_count = 0;
+	drive_calibrating = 0;
+	drive_torque = 0;
+	drive_position = DRIVE_CENTER;
 }
 

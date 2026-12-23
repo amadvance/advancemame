@@ -14,6 +14,8 @@
  * Differences from MAME:
  * The MAME 0.162 AICA uses the legacy sound stream and timer interfaces.
  * The driver connects shared sound RAM and interrupt callbacks explicitly.
+ * The MIDI port has the output, the status flags and the interrupts of
+ * Flycast, for the drive boards of the NAOMI racing games.
  */
 
 #include <math.h>
@@ -69,6 +71,8 @@ struct AICA_SLOT {
 	UINT8 lpend;
 };
 
+#define MIDI_STACK_SIZE 64
+
 struct aica_state {
 	union {
 		UINT16 data[0xc0 / 2];
@@ -88,9 +92,9 @@ struct aica_state {
 	UINT32 IrqTimBC;
 	UINT32 IrqMidi;
 
-	UINT8 MidiOutW, MidiOutR;
-	UINT8 MidiStack[16];
+	UINT8 MidiStack[MIDI_STACK_SIZE];
 	UINT8 MidiW, MidiR;
+	void (*midi_output)(UINT8 data);
 
 	int LPANTABLE[0x20000];
 	int RPANTABLE[0x20000];
@@ -296,13 +300,14 @@ static void CheckPendingIRQ(struct aica_state* chip)
 	UINT32 pend = chip->udata.data[0xa0 / 2];
 	UINT32 en = chip->udata.data[0x9c / 2];
 
-	if (chip->MidiW != chip->MidiR) {
-		chip->IRQL = chip->IrqMidi;
-		chip->intf.irq_callback(1);
-		return;
-	}
 	if (!pend)
 		return;
+	if (pend & 0x08)
+		if (en & 0x08) {
+			chip->IRQL = chip->IrqMidi;
+			chip->intf.irq_callback(1);
+			return;
+		}
 	if (pend & 0x40)
 		if (en & 0x40) {
 			chip->IRQL = chip->IrqTimA;
@@ -548,7 +553,6 @@ static void Init(struct aica_state* chip)
 
 	chip->IrqTimA = chip->IrqTimBC = chip->IrqMidi = 0;
 	chip->MidiR = chip->MidiW = 0;
-	chip->MidiOutR = chip->MidiOutW = 0;
 
 	chip->timerA = timer_alloc_ptr(timerA_cb, chip);
 	chip->timerB = timer_alloc_ptr(timerB_cb, chip);
@@ -713,19 +717,6 @@ static void UpdateReg(struct aica_state* chip, int reg)
 			chip->DSP.RBL = 64 * 1024;
 	}
 	break;
-	case 0x8 :
-	case 0x9 :
-
-		chip->MidiStack[chip->MidiW++ & 15] = chip->udata.data[0x8 / 2];
-		break;
-
-	/*
-	 * case 0x0c:
-	 * case 0x0d:
-	 *   printf("%04x\n",chip->udata.data[0xc/2]);
-	 *   break;
-	 */
-
 	case 0x12 :
 	case 0x13 :
 	case 0x14 :
@@ -879,15 +870,13 @@ static void UpdateRegR(struct aica_state* chip, int reg)
 	case 8 :
 	case 9 :
 	{
-		unsigned short v = chip->udata.data[0x8 / 2];
-		v &= 0xff00;
-		v |= chip->MidiStack[chip->MidiR];
-		chip->intf.irq_callback(0); /* cancel the IRQ */
+		/* the output is always empty (MOEMP) */
 		if (chip->MidiR != chip->MidiW) {
-			++chip->MidiR;
-			chip->MidiR &= 15;
+			chip->udata.data[0x8 / 2] = 0x0a00 | chip->MidiStack[chip->MidiR]; /* MIFUL */
+			chip->MidiR = (chip->MidiR + 1) % MIDI_STACK_SIZE;
+		} else {
+			chip->udata.data[0x8 / 2] = 0x0900 | (chip->udata.data[0x8 / 2] & 0xff); /* MIEMP */
 		}
-		chip->udata.data[0x8 / 2] = v;
 	}
 	break;
 
@@ -1534,10 +1523,34 @@ void aica_set_ram(void* ram, UINT32 size)
 	chip->DSP.AICARAM_LENGTH = size / 2;
 }
 
+void aica_set_midi_output(void (*output)(UINT8 data))
+{
+	struct aica_state* chip = sndti_token(SOUND_AICA, 0);
+	chip->midi_output = output;
+}
+
+void aica_midi_in(UINT8 data)
+{
+	struct aica_state* chip = sndti_token(SOUND_AICA, 0);
+	unsigned next = (chip->MidiW + 1) % MIDI_STACK_SIZE;
+
+	if (next == chip->MidiR)
+		return;
+	chip->MidiStack[chip->MidiW] = data;
+	chip->MidiW = next;
+	chip->udata.data[0xa0 / 2] |= 0x08;
+	chip->mcipd |= 0x08;
+	CheckPendingIRQ(chip);
+	CheckPendingIRQ_SH4(chip);
+}
+
 READ16_HANDLER(aica_r)
 {
 	struct aica_state* chip = sndti_token(SOUND_AICA, 0);
 	stream_update(chip->stream, 0);
+	/* reading only the flags leaves the MIDI byte in the queue */
+	if (offset * 2 == 0x2808 && (mem_mask & 0xff) == 0xff)
+		return chip->MidiR != chip->MidiW ? 0x0a00 : 0x0900;
 	return r16(chip, offset * 2);
 }
 
@@ -1548,6 +1561,9 @@ WRITE16_HANDLER(aica_w)
 	if (mem_mask)
 		data = (r16(chip, offset * 2) & mem_mask) | (data & ~mem_mask);
 	w16(chip, offset * 2, data);
+	/* MOBUF shares the word with MSLC, whose writes don't transmit */
+	if (offset * 2 == 0x280c && (mem_mask & 0xff) == 0 && chip->midi_output)
+		chip->midi_output(data);
 }
 
 void aica_get_info(void* token, UINT32 state, sndinfo* info)

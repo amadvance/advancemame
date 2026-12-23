@@ -13,6 +13,9 @@
  * Atomiswave and NAOMI drivers. The drivers own the memory maps and set the
  * memory bases with AM_BASE. The sort DMA only raises its interrupt.
  * The machine driver declares the OpenGL rendering of powervr2gl.c.
+ * The second CLX2 of the NAOMI 2 has only its interrupt registers, with their
+ * own masks as in MAME. All the other registers are the ones of the first
+ * CLX2, because a single PowerVR2 draws the whole screen, as in Flycast.
  */
 
 #include "driver.h"
@@ -29,7 +32,9 @@ UINT64* dc_texture;
 UINT64* dc_framebuffer;
 UINT32* dc_soundram;
 UINT32 dc_sysctrl[0x200 / 4];
+UINT32 dc_clxb_sysctrl[0x200 / 4];
 
+static int dc_clxb_enabled;
 static UINT32 dc_mainram_mask;
 static mame_timer* dc_ch2_timer;
 static UINT32 dc_rtc;
@@ -37,21 +42,36 @@ static mame_timer* dc_rtc_timer;
 static int dc_rtc_write_enable;
 static int dc_arm_reset;
 
-void dc_update_interrupts(void)
+/**
+ * Update the summary bits of an interrupt controller, and return its level.
+ */
+static int dc_interrupt_level(UINT32* regs)
 {
 	int level;
-	dc_sysctrl[SB_ISTNRM] &= 0x3fffffff;
-	if (dc_sysctrl[SB_ISTEXT])
-		dc_sysctrl[SB_ISTNRM] |= 0x40000000;
-	if (dc_sysctrl[SB_ISTERR])
-		dc_sysctrl[SB_ISTNRM] |= 0x80000000;
+
+	regs[SB_ISTNRM] &= 0x3fffffff;
+	if (regs[SB_ISTEXT])
+		regs[SB_ISTNRM] |= 0x40000000;
+	if (regs[SB_ISTERR])
+		regs[SB_ISTNRM] |= 0x80000000;
 
 	for (level = 6; level > 0; level -= 2) {
 		int mask = SB_IML2NRM + (level - 2) * 2;
-		if ((dc_sysctrl[mask] & dc_sysctrl[SB_ISTNRM])
-			|| (dc_sysctrl[mask + 1] & dc_sysctrl[SB_ISTEXT])
-			|| (dc_sysctrl[mask + 2] & dc_sysctrl[SB_ISTERR]))
+		if ((regs[mask] & regs[SB_ISTNRM])
+			|| (regs[mask + 1] & regs[SB_ISTEXT])
+			|| (regs[mask + 2] & regs[SB_ISTERR]))
 			break;
+	}
+	return level;
+}
+
+void dc_update_interrupts(void)
+{
+	int level = dc_interrupt_level(dc_sysctrl);
+
+	if (dc_clxb_enabled) {
+		int clxb_level = dc_interrupt_level(dc_clxb_sysctrl);
+		level = MAX(level, clxb_level);
 	}
 	sh4_set_irln_input(0, 15 - level);
 	pvr_dma_trigger((dc_sysctrl[SB_PDTNRM] & dc_sysctrl[SB_ISTNRM])
@@ -82,8 +102,12 @@ static void dc_pvr_irq(unsigned source)
 		dc_sysctrl[SB_ISTERR] |= 0x04;
 	else if (source == ERR_PVRIF_ILL_ADDR_IRQ)
 		dc_sysctrl[SB_ISTERR] |= 0x40;
-	else
+	else {
 		dc_sysctrl[SB_ISTNRM] |= normal[source];
+		/* the two CLX2 work together, the game selects the events of each one with the masks */
+		if (dc_clxb_enabled)
+			dc_clxb_sysctrl[SB_ISTNRM] |= normal[source];
+	}
 	dc_update_interrupts();
 }
 
@@ -293,6 +317,47 @@ WRITE64_HANDLER(dc_sysctrl_w)
 		dc_update_interrupts();
 }
 
+static int dc_clxb_owned(unsigned reg)
+{
+	return reg >= SB_ISTNRM && reg < SB_PDTNRM;
+}
+
+READ64_HANDLER(dc_clxb_sysctrl_r)
+{
+	/* the two halves are always both interrupt registers or not */
+	return dc_clxb_owned(offset * 2) ? dc_clxb_sysctrl[offset * 2] | ((UINT64)dc_clxb_sysctrl[offset * 2 + 1] << 32)
+		: dc_sysctrl_r(offset, mem_mask);
+}
+
+static void dc_clxb_interrupt_write(unsigned reg, UINT32 data, UINT32 mem_mask)
+{
+	if (reg == SB_ISTNRM || reg == SB_ISTERR)
+		dc_clxb_sysctrl[reg] &= ~(data & ~mem_mask);
+	else if (reg != SB_ISTEXT)
+		COMBINE_DATA(&dc_clxb_sysctrl[reg]);
+}
+
+WRITE64_HANDLER(dc_clxb_sysctrl_w)
+{
+	if (!dc_clxb_owned(offset * 2)) {
+		dc_sysctrl_w(offset, data, mem_mask);
+		return;
+	}
+	if ((UINT32)mem_mask != 0xffffffff)
+		dc_clxb_interrupt_write(offset * 2, (UINT32)data, (UINT32)mem_mask);
+	if ((UINT32)(mem_mask >> 32) != 0xffffffff)
+		dc_clxb_interrupt_write(offset * 2 + 1, data >> 32, mem_mask >> 32);
+	dc_update_interrupts();
+}
+
+WRITE64_HANDLER(dc_both_sysctrl_w)
+{
+	/* the registers in common are written only once, to not start their operations twice */
+	if (dc_clxb_owned(offset * 2))
+		dc_clxb_sysctrl_w(offset, data, mem_mask);
+	dc_sysctrl_w(offset, data, mem_mask);
+}
+
 WRITE64_HANDLER(dc_texture0_w)
 {
 	pvr_texture_write(offset, data, mem_mask, dc_sysctrl[SB_LMMODE0]);
@@ -306,6 +371,7 @@ WRITE64_HANDLER(dc_texture1_w)
 void dc_start(UINT32 mainram_mask, unsigned pvr_flags)
 {
 	dc_mainram_mask = mainram_mask;
+	dc_clxb_enabled = 0;
 	dc_ch2_timer = timer_alloc(dc_ch2_done);
 	dc_rtc_timer = timer_alloc(dc_rtc_tick);
 	/* the RTC counts the seconds from 1950 */
@@ -317,9 +383,15 @@ void dc_start(UINT32 mainram_mask, unsigned pvr_flags)
 	aica_set_ram(dc_soundram, 0x800000);
 }
 
+void dc_enable_clxb(void)
+{
+	dc_clxb_enabled = 1;
+}
+
 void dc_reset(void)
 {
 	memset(dc_sysctrl, 0, sizeof(dc_sysctrl));
+	memset(dc_clxb_sysctrl, 0, sizeof(dc_clxb_sysctrl));
 	dc_sysctrl[SB_SBREV] = 0x0b;
 	dc_rtc_write_enable = 0;
 	dc_arm_reset = 1;

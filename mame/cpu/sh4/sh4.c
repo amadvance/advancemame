@@ -40,6 +40,11 @@
  * Gaelco boards can run different code at the same virtual address.
  * The internal registers and the operand cache RAM are kept outside the
  * CPU context, so switching between two SH-4 CPUs copies only a few KB.
+ * The corner cases of the FPU are the ones of the current MAME: divisions
+ * by zero and roots of negatives give infinities and NaN, FTRC saturates,
+ * and FSTS, FLDS, FLDI0 and FLDI1 pick the right half of a double. The
+ * rounding mode is always the nearest, and FSRRA, FSCA, FIPR and FTRV use
+ * the arithmetic of the host instead of the bit exact one.
  */
 
 #include <math.h>
@@ -3026,7 +3031,7 @@ static inline void FMOVFR(const UINT16 opcode)
  */
 static inline void FLDI1(const UINT16 opcode)
 {
-	sh4.fr[Rn] = 0x3F800000;
+	FP_RS2(Rn) = 0x3F800000;
 }
 
 /**
@@ -3034,7 +3039,7 @@ static inline void FLDI1(const UINT16 opcode)
  */
 static inline void FLDI0(const UINT16 opcode)
 {
-	sh4.fr[Rn] = 0;
+	FP_RS2(Rn) = 0;
 }
 
 /**
@@ -3042,7 +3047,7 @@ static inline void FLDI0(const UINT16 opcode)
  */
 static inline void FLDS(const UINT16 opcode)
 {
-	sh4.fpul = sh4.fr[Rn];
+	sh4.fpul = FP_RS2(Rn);
 }
 
 /**
@@ -3050,7 +3055,7 @@ static inline void FLDS(const UINT16 opcode)
  */
 static inline void FSTS(const UINT16 opcode)
 {
-	sh4.fr[Rn] = sh4.fpul;
+	FP_RS2(Rn) = sh4.fpul;
 }
 
 /**
@@ -3071,6 +3076,19 @@ static void FSCHG()
 	sh4.fpu_sz = (sh4.fpscr & SZ) ? 1 : 0;
 }
 
+/**
+ * Convert to integer, saturating what is out of range, with NaN giving the
+ * negative limit. The C cast is undefined for them.
+ */
+static inline UINT32 sh4_truncate(double value)
+{
+	if (value >= 2147483648.0)
+		return 0x7fffffff;
+	if (!(value > -2147483649.0))
+		return 0x80000000;
+	return (INT32)value;
+}
+
 /* FTRC FRm,FPUL PR=0 1111mmmm00111101 */
 /**
  * FTRC DRm,FPUL PR=1 1111mmm000111101
@@ -3084,10 +3102,10 @@ static inline void FTRC(const UINT16 opcode)
 			fatalerror("SH-4: FTRC opcode used with n %d", n);
 
 		n = n & 14;
-		*((INT32*)&sh4.fpul) = (INT32)FP_RFD(n);
+		sh4.fpul = sh4_truncate(FP_RFD(n));
 	} else { /* PR = 0 */
 		/* read sh4.fr[n] as float -> truncate -> fpul(32) */
-		*((INT32*)&sh4.fpul) = (INT32)FP_RFS(n);
+		sh4.fpul = sh4_truncate(FP_RFS(n));
 	}
 }
 
@@ -3282,12 +3300,8 @@ static inline void FDIV(const UINT16 opcode)
 	if (sh4.fpu_pr) { /* PR = 1 */
 		n = n & 14;
 		m = m & 14;
-		if (FP_RFD(m) == 0)
-			return;
 		FP_RFD(n) = FP_RFD(n) / FP_RFD(m);
 	} else { /* PR = 0 */
-		if (FP_RFS(m) == 0)
-			return;
 		FP_RFS(n) = FP_RFS(n) / FP_RFS(m);
 	}
 }
@@ -3314,12 +3328,8 @@ static inline void FSQRT(const UINT16 opcode)
 
 	if (sh4.fpu_pr) { /* PR = 1 */
 		n = n & 14;
-		if (FP_RFD(n) < 0)
-			return;
-		FP_RFD(n) = sqrtf(FP_RFD(n));
+		FP_RFD(n) = sqrt(FP_RFD(n));
 	} else { /* PR = 0 */
-		if (FP_RFS(n) < 0)
-			return;
 		FP_RFS(n) = sqrtf(FP_RFS(n));
 	}
 }

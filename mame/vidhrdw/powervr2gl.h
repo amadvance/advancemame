@@ -55,9 +55,13 @@ typedef struct strip {
 	rectangle clip; /* user tile clip in pixels, with exclusive maximums */
 } strip;
 
+/* limits of a scene, a NAOMI 2 one can be larger than what the tile accelerator receives in a NAOMI */
+#define PVR_VERTEX_MAX 0x40000
+#define PVR_STRIP_MAX 0x20000
+
 typedef struct receiveddata {
-	vert verts[65536];
-	strip strips[65536];
+	vert verts[PVR_VERTEX_MAX];
+	strip strips[PVR_STRIP_MAX];
 
 	int verts_size, strips_size;
 	UINT32 ispbase;
@@ -66,6 +70,16 @@ typedef struct receiveddata {
 	int busy; /* with OpenGL, number of queued renders */
 	int valid;
 } receiveddata;
+
+/*
+ * Parameters written by the ELAN of the NAOMI 2. The strips are added with
+ * their vertices, using the last global parameter written.
+ */
+int pvr_ta_list(void); /* list being received, negative if none */
+unsigned pvr_ta_parameter_words(UINT32 pcw, unsigned* vertex_words); /* words of the parameter */
+void pvr_ta_parameter(const UINT32* data); /* write a block of 8 words */
+vert* pvr_strip_begin(int count); /* vertices to fill, 0 if there is no room */
+void pvr_strip_end(int count);
 
 /* parameters of a render */
 struct pvr_gl_target {
