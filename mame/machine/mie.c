@@ -886,7 +886,10 @@ void mie_init(const struct jvs_board* const* boards, unsigned count)
 
 	state_save_register_global(crazy_mode);
 	state_save_register_global(hotd2p);
+	state_save_register_global_2d_array(jvs_repeat_request);
+	state_save_register_global_2d_array(jvs_receive_buffer);
 	state_save_register_global_array(jvs_receive_length);
+	state_save_register_global_array(firmware);
 	state_save_register_global_array(eeprom);
 	state_save_register_global_array(jvs_coin_last);
 	state_save_register_global_array(jvs_coin_count[0]);

@@ -32,6 +32,9 @@
  * System SP games, which draw the background after the lights over it.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
+ * The save states contain the lists received by the tile accelerator, and they
+ * can be loaded with both renderers. The images rendered with OpenGL are not
+ * saved, and the last screens are rendered again at the load.
  */
 
 #include <math.h>
@@ -152,6 +155,12 @@ static int alloc_ctrl_OPB_Mode, alloc_ctrl_PT_OPB, alloc_ctrl_TM_OPB, alloc_ctrl
 static receiveddata grab[NUM_BUFFERS_GL];
 static int grab_count; /* buffers in use */
 static int pvr_gl_active; /* the OpenGL renderer replaces the software one */
+
+/* last screens rendered with OpenGL, from the newest one, to render them again after loading a save state */
+static struct gl_screen {
+	struct pvr_gl_target target;
+	int list; /* buffer of the scene, negative if none */
+} gl_screen[3];
 static int grabsel;
 static int grabsellast;
 static UINT32 paracontrol, paratype, endofstrip, listtype, global_paratype, parameterconfig;
@@ -175,6 +184,9 @@ static UINT32 spg_trigger_pos;
 static int lightgun_last;
 static mame_timer* endofrender_timer_isp;
 static mame_timer* yuv_timer_end;
+static mame_timer* list_timer[5]; /* interrupt at the end of each list */
+static int list_pending[5];
+static mame_timer* pvr_dma_timer;
 static UINT32 tafifo_buff[32];
 static int scanline;
 static int next_y;
@@ -1140,6 +1152,31 @@ static UINT32 tex_r_default(texinfo* t, float x, float y)
 	return ((int)x ^ (int)y) & 4 ? 0xffffff00 : 0xff0000ff;
 }
 
+/**
+ * Set the pointers of the texture from its other fields
+ */
+static void tex_set_functions(texinfo* t)
+{
+	/* the compressed textures ignore the scan order, and the palettized ones are always twiddled */
+	static UINT32(*const samplers[8][4])(texinfo*, float, float) = {
+		{ tex_r_1555_tw, tex_r_1555_n, tex_r_1555_vq, tex_r_1555_vq },
+		{ tex_r_565_tw, tex_r_565_n, tex_r_565_vq, tex_r_565_vq },
+		{ tex_r_4444_tw, tex_r_4444_n, tex_r_4444_vq, tex_r_4444_vq },
+		{ tex_r_yuv_tw, tex_r_yuv_n, tex_r_default, tex_r_default },
+		{ tex_r_default, tex_r_default, tex_r_default, tex_r_default }, /* bump map */
+		{ tex_r_p4_tw, tex_r_p4_tw, tex_r_p4_vq, tex_r_p4_vq },
+		{ tex_r_p8_tw, tex_r_p8_tw, tex_r_p8_vq, tex_r_p8_vq },
+		{ tex_r_default, tex_r_default, tex_r_default, tex_r_default }
+	};
+
+	/* all the color types are converted to packed colors */
+	t->r = t->textured ? samplers[t->pf][t->mode] : tex_r_nt_palint;
+	t->blend = t->blend_enabled ? blend_functions[t->blend_mode] : bl10;
+	t->palette_colors = NULL;
+	if (t->textured && (t->pf == 5 || t->pf == 6))
+		t->palette_colors = (t->palette_format == 3 ? palette : palette_argb[t->palette_format]) + t->palette_base;
+}
+
 static void tex_get_info(texinfo* t)
 {
 	int miptype = 0;
@@ -1189,9 +1226,7 @@ static void tex_get_info(texinfo* t)
 	t->clamp_u = (clampuv >> 1) & 1;
 	t->clamp_v = clampuv & 1;
 
-	t->r = &tex_r_default;
 	t->cd = dilatechose[t->sizes];
-	t->palette_colors = NULL;
 	t->vqbase = t->address;
 	/*
 	 * Without use_alpha only the vertex alpha is one, the texture alpha still
@@ -1201,91 +1236,41 @@ static void tex_get_info(texinfo* t)
 	 */
 	t->blend_enabled = use_alpha || (tafifo_listtype != 0 && !ignoretexalpha)
 		|| (tafifo_listtype == 2 && !(((blend_mode >> 3) == 1 || (blend_mode >> 3) == 4) && ((blend_mode & 7) == 0 || (blend_mode & 7) == 5)));
-	t->blend = t->blend_enabled ? blend_functions[t->blend_mode] : bl10;
 	t->ignore_alpha = ignoretexalpha;
 	t->list = tafifo_listtype;
 	t->modulate = 0;
 	t->shade = 0;
 
-	if (!t->textured) {
-		/* all the color types are converted to packed colors */
-		t->r = &tex_r_nt_palint;
-	} else {
+	if (t->textured) {
 		switch (t->pf) {
 		case 0 : /* 1555 */
-			switch (t->mode) {
-			case 0 :  t->r = &tex_r_1555_tw; miptype = 2; break;
-			case 1 :  t->r = &tex_r_1555_n; miptype = 2; break;
-			case 2 :
-			case 3 :  t->r = &tex_r_1555_vq; miptype = 3; t->address += 0x800; break;
-
-			default :
-				break;
-			}
-			break;
-
 		case 1 : /* 565 */
-			switch (t->mode) {
-			case 0 :  t->r = &tex_r_565_tw; miptype = 2; break;
-			case 1 :  t->r = &tex_r_565_n; miptype = 2; break;
-			case 2 :
-			case 3 :  t->r = &tex_r_565_vq; miptype = 3; t->address += 0x800; break;
-
-			default :
-				break;
-			}
-			break;
-
 		case 2 : /* 4444 */
-			switch (t->mode) {
-			case 0 :  t->r = &tex_r_4444_tw; miptype = 2; break;
-			case 1 :  t->r = &tex_r_4444_n; miptype = 2; break;
-			case 2 :
-			case 3 :  t->r = &tex_r_4444_vq; miptype = 3; t->address += 0x800; break;
-
-			default :
-				break;
+			miptype = 2;
+			if (t->mode & 2) {
+				miptype = 3;
+				t->address += 0x800;
 			}
 			break;
 
 		case 3 : /* yuv422 */
-			switch (t->mode) {
-			case 0 :  t->r = &tex_r_yuv_tw; miptype = -1; break;
-			case 1 :  t->r = &tex_r_yuv_n; miptype = -1; break;
-				/* default: t->r = &tex_r_yuv_vq; miptype = -1; break; */
-			}
-			break;
-
-		case 4 : /* bumpmap */
+			if (!(t->mode & 2))
+				miptype = -1;
 			break;
 
 		case 5 : /* 4bpp palette */
 		case 6 : /* 8bpp palette */
-		{
-			static UINT32(*const samplers[2][2])(texinfo*, float, float) = {
-				{ tex_r_p4_tw, tex_r_p4_vq },
-				{ tex_r_p8_tw, tex_r_p8_vq }
-			};
-			int indexed8 = t->pf == 6;
-			int vq = (t->mode & 2) != 0;
-			int palbase = (t->palette & (indexed8 ? 0x30 : 0x3f)) << 4;
-
-			miptype = vq ? 3 : indexed8;
-			if (pal_ram_ctrl <= 3) {
-				t->palette_colors = (pal_ram_ctrl == 3 ? palette : palette_argb[pal_ram_ctrl]) + palbase;
-				t->palette_format = pal_ram_ctrl;
-				t->palette_base = palbase;
-				t->r = samplers[indexed8][vq];
-				if (vq)
-					t->address += 0x800;
+			miptype = t->pf == 6;
+			if (t->mode & 2) {
+				miptype = 3;
+				t->address += 0x800;
 			}
-			break;
-		}
-
-		case 9 : /* reserved */
+			t->palette_format = pal_ram_ctrl & 3;
+			t->palette_base = (t->palette & (t->pf == 6 ? 0x30 : 0x3f)) << 4;
 			break;
 		}
 	}
+	tex_set_functions(t);
 
 	if (t->mipmapped) {
 		/*
@@ -1537,6 +1522,40 @@ static void pvr_sort_strips(receiveddata* data, int auto_sort)
 	memcpy(data->strips, sorted, data->strips_size * sizeof(sorted[0]));
 }
 
+static void pvr_gl_screen_forget(void)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_LENGTH(gl_screen); ++i)
+		gl_screen[i].list = -1;
+}
+
+static void pvr_gl_screen_add(const struct pvr_gl_target* target, int list)
+{
+	int i = 0;
+
+	/* replace the same screen, or the oldest one */
+	while (i < ARRAY_LENGTH(gl_screen) - 1 && (gl_screen[i].list < 0 || gl_screen[i].target.base != target->base))
+		++i;
+	for (; i > 0; --i)
+		gl_screen[i] = gl_screen[i - 1];
+	gl_screen[0].target = *target;
+	gl_screen[0].list = list;
+}
+
+/**
+ * Check if a buffer has the scene of a screen that can be still displayed
+ */
+static int pvr_gl_screen_uses(int list)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_LENGTH(gl_screen); ++i)
+		if (gl_screen[i].list == list)
+			return 1;
+	return 0;
+}
+
 static void pvr_gl_start_render(receiveddata* data)
 {
 	struct pvr_gl_target target;
@@ -1561,6 +1580,8 @@ static void pvr_gl_start_render(receiveddata* data)
 	target.right = MIN(target.right, PVR_RASTER_WIDTH);
 	target.bottom = MIN(target.bottom, PVR_RASTER_HEIGHT);
 	pvr_gl_render(data, &target);
+	if (!target.texture)
+		pvr_gl_screen_add(&target, data - grab);
 }
 
 static WRITE32_HANDLER(startrender_w)
@@ -2038,8 +2059,9 @@ static READ32_HANDLER(ta_list_init_r)
 }
 
 /**
- * Ensure that a buffer is free for a new list. The ones of the queued renders
- * must not be found again with the ISP address of the new list.
+ * Ensure that a buffer is free for a new list. The ones of the queued renders,
+ * and of the last screens, must not be found again with the ISP address of the
+ * new list.
  */
 static void pvr_gl_prepare_list(void)
 {
@@ -2047,13 +2069,20 @@ static void pvr_gl_prepare_list(void)
 
 	pvr_gl_reclaim();
 	for (a = 0; a < grab_count; a++) {
-		if (!grab[a].busy)
+		if (!grab[a].busy && !pvr_gl_screen_uses(a))
 			available = 1;
 		else if (grab[a].ispbase == ta_isp_base)
 			grab[a].ispbase = 0xffffffff;
 	}
-	if (!available)
-		pvr_gl_flush();
+	if (available)
+		return;
+
+	/* the save states are less important than the speed */
+	pvr_gl_screen_forget();
+	for (a = 0; a < grab_count; a++)
+		if (!grab[a].busy)
+			return;
+	pvr_gl_flush();
 }
 
 static WRITE32_HANDLER(ta_list_init_w)
@@ -2098,7 +2127,7 @@ static WRITE32_HANDLER(ta_list_init_w)
 		if (grabsel < 0)
 			for (int a = 1; a <= grab_count; a++) {
 				int candidate = (grabsellast + a) % grab_count;
-				if (!grab[candidate].busy) {
+				if (!grab[candidate].busy && !pvr_gl_screen_uses(candidate)) {
 					grabsel = candidate;
 					break;
 				}
@@ -2344,29 +2373,23 @@ static WRITE32_HANDLER(sb_pdapro_w)
 	COMBINE_DATA(&sb_pdapro);
 }
 
-static void transfer_opaque_list_irq(int param)
+static void pvr_list_irq(int list)
 {
-	pvr_irq(EOXFER_OPLST_IRQ);
+	list_pending[list] = 0;
+	pvr_irq(EOXFER_OPLST_IRQ + list);
 }
 
-static void transfer_opaque_modifier_volume_list_irq(int param)
+/**
+ * End of a list. The timers are allocated because the save states are not
+ * possible with the temporary ones running.
+ */
+static void pvr_list_end(int list)
 {
-	pvr_irq(EOXFER_OPMV_IRQ);
-}
-
-static void transfer_translucent_list_irq(int param)
-{
-	pvr_irq(EOXFER_TRLST_IRQ);
-}
-
-static void transfer_translucent_modifier_volume_list_irq(int param)
-{
-	pvr_irq(EOXFER_TRMV_IRQ);
-}
-
-static void transfer_punch_through_list_irq(int param)
-{
-	pvr_irq(EOXFER_PTLST_IRQ);
+	/* never lose an interrupt */
+	if (list_pending[list])
+		pvr_list_irq(list);
+	list_pending[list] = 1;
+	timer_adjust(list_timer[list], TIME_IN_USEC(100), list, TIME_NEVER);
 }
 
 static void pvr_set_clip(strip* ts)
@@ -2468,13 +2491,8 @@ static void process_ta_fifo()
 	if (paratype == 0) { /* end of list */
 		/* Process transfer FIFO done irqs here */
 		/* FIXME: timing of these */
-		switch (tafifo_listtype) {
-		case 0 : timer_set(TIME_IN_USEC(100), 0, transfer_opaque_list_irq); break;
-		case 1 : timer_set(TIME_IN_USEC(100), 0, transfer_opaque_modifier_volume_list_irq); break;
-		case 2 : timer_set(TIME_IN_USEC(100), 0, transfer_translucent_list_irq); break;
-		case 3 : timer_set(TIME_IN_USEC(100), 0, transfer_translucent_modifier_volume_list_irq); break;
-		case 4 : timer_set(TIME_IN_USEC(100), 0, transfer_punch_through_list_irq); break;
-		}
+		if (tafifo_listtype >= 0 && tafifo_listtype < ARRAY_LENGTH(list_timer))
+			pvr_list_end(tafifo_listtype);
 		tafifo_listtype = -1; /* no list being received */
 		listtype_used |= (2 + 8);
 	} else if (paratype == 1) { /* user tile clip, in units of 32x32 tiles with inclusive maximums */
@@ -5237,7 +5255,7 @@ static void pvr_dma_execute(void)
 	}
 	/* Note: do not update the params, since this DMA type doesn't support it. */
 	/* TODO: timing of this */
-	timer_set(pvr_cpu_time(m_pvr_dma.size / 4), 0, pvr_dma_irq);
+	timer_adjust(pvr_dma_timer, pvr_cpu_time(m_pvr_dma.size / 4), 0, TIME_NEVER);
 }
 
 struct pvr_register_range {
@@ -5393,8 +5411,342 @@ void pvr_dma_trigger(int pending)
 	}
 }
 
+/*
+ * The lists are saved packed in two pools, that contain some of the largest
+ * scenes of the NAOMI 2 games, of about 70000 vertices and 12000 strips.
+ */
+#define PVR_STATE_VERTEX_MAX (PVR_VERTEX_MAX * 2)
+#define PVR_STATE_STRIP_MAX (PVR_STRIP_MAX / 2)
+#define PVR_STATE_VERTEX_WORDS (sizeof(vert) / sizeof(UINT32))
+#define PVR_STATE_STRIP_WORDS (7 + PVR_TEXINFO_PLAIN_SIZE / sizeof(UINT32))
+
+static UINT32* state_verts;
+static UINT32* state_strips;
+static int state_verts_size[NUM_BUFFERS_GL];
+static int state_strips_size[NUM_BUFFERS_GL];
+
+/**
+ * Get the buffers in the order of the pools, to drop the less important ones if
+ * there is no room: the list in progress, the last rendered one, the ones of
+ * the last screens, and all the others.
+ */
+static void pvr_state_order(int* order)
+{
+	int candidate[2 + ARRAY_LENGTH(gl_screen) + NUM_BUFFERS_GL];
+	int used[NUM_BUFFERS_GL] = { 0 };
+	int count = 0;
+	int i;
+
+	candidate[count++] = grabsel;
+	candidate[count++] = renderselect;
+	for (i = 0; i < ARRAY_LENGTH(gl_screen); ++i)
+		candidate[count++] = gl_screen[i].list;
+	for (i = 0; i < NUM_BUFFERS_GL; ++i)
+		candidate[count++] = i;
+
+	for (i = 0; i < count; ++i)
+		if (candidate[i] >= 0 && !used[candidate[i]]) {
+			used[candidate[i]] = 1;
+			*order++ = candidate[i];
+		}
+}
+
+static void pvr_presave(void)
+{
+	int order[NUM_BUFFERS_GL];
+	int verts = 0, strips = 0;
+	int i, j;
+
+	/* the render on the worker writes the framebuffer RAM and the lists */
+	pvr_pack_scanouts();
+
+	/* the CPU can have drawn another image over the rendered one */
+	for (i = 0; i < ARRAY_LENGTH(gl_screen); ++i)
+		if (gl_screen[i].list >= 0 && !pvr_gl_screen_valid(gl_screen[i].target.base))
+			gl_screen[i].list = -1;
+
+	pvr_state_order(order);
+	for (i = 0; i < NUM_BUFFERS_GL; ++i) {
+		int list = order[i];
+		const receiveddata* data = &grab[list];
+
+		state_verts_size[list] = state_strips_size[list] = 0;
+		if (!data->valid || verts + data->verts_size > PVR_STATE_VERTEX_MAX || strips + data->strips_size > PVR_STATE_STRIP_MAX)
+			continue;
+		state_verts_size[list] = data->verts_size;
+		state_strips_size[list] = data->strips_size;
+		memcpy(state_verts + verts * PVR_STATE_VERTEX_WORDS, data->verts, data->verts_size * sizeof(vert));
+		for (j = 0; j < data->strips_size; ++j) {
+			const strip* ts = &data->strips[j];
+			UINT32* word = state_strips + (strips + j) * PVR_STATE_STRIP_WORDS;
+
+			word[0] = ts->svert;
+			word[1] = ts->evert;
+			word[2] = ts->clip_mode;
+			word[3] = ts->clip.min_x;
+			word[4] = ts->clip.max_x;
+			word[5] = ts->clip.min_y;
+			word[6] = ts->clip.max_y;
+			memcpy(word + 7, &ts->ti, PVR_TEXINFO_PLAIN_SIZE);
+		}
+		verts += data->verts_size;
+		strips += data->strips_size;
+	}
+}
+
+/**
+ * The images are only in the graphic thread, so render again the last screens.
+ * Otherwise they are wrong until the game draws the next ones, that never
+ * happens if it draws them only once. The textures are the ones of now: if the
+ * game already replaced them, as in some loading screens, the image is wrong.
+ */
+static void pvr_gl_restore_screens(void)
+{
+	int i;
+
+	for (i = ARRAY_LENGTH(gl_screen) - 1; i >= 0; --i)
+		if (gl_screen[i].list >= 0)
+			pvr_gl_render(&grab[gl_screen[i].list], &gl_screen[i].target);
+}
+
+static void pvr_postload(void)
+{
+	int order[NUM_BUFFERS_GL];
+	int verts = 0, strips = 0;
+	int i, j;
+
+	/*
+	 * The renders in progress are of the replaced state. They must end before
+	 * writing the lists, and pvr_wait_render() cannot be used, because it
+	 * releases the buffer in the loaded renderselect.
+	 */
+	if (render_job.pending) {
+		osd_async_wait(render_job.id);
+		render_job.pending = 0;
+	}
+	if (pvr_gl_active)
+		pvr_gl_reset();
+
+	pvr_state_order(order);
+	for (i = 0; i < NUM_BUFFERS_GL; ++i) {
+		int list = order[i];
+		receiveddata* data = &grab[list];
+
+		data->busy = 0;
+		data->verts_size = state_verts_size[list];
+		data->strips_size = state_strips_size[list];
+		memcpy(data->verts, state_verts + verts * PVR_STATE_VERTEX_WORDS, data->verts_size * sizeof(vert));
+		for (j = 0; j < data->strips_size; ++j) {
+			strip* ts = &data->strips[j];
+			const UINT32* word = state_strips + (strips + j) * PVR_STATE_STRIP_WORDS;
+
+			ts->svert = word[0];
+			ts->evert = word[1];
+			ts->clip_mode = word[2];
+			ts->clip.min_x = word[3];
+			ts->clip.max_x = word[4];
+			ts->clip.min_y = word[5];
+			ts->clip.max_y = word[6];
+			memcpy(&ts->ti, word + 7, PVR_TEXINFO_PLAIN_SIZE);
+			tex_set_functions(&ts->ti);
+		}
+		verts += data->verts_size;
+		strips += data->strips_size;
+		/* a state saved with OpenGL uses more buffers than the software renderer */
+		if (data->valid && list >= grab_count)
+			grab_count = NUM_BUFFERS_GL;
+	}
+
+	for (i = 0; i < ARRAY_LENGTH(palette); ++i)
+		pvr_decode_palette_entry(i);
+	pvr_clear_vq_textures();
+	pvr_discard_scanouts();
+	/* the refresh rate and the visible area are not saved by the core */
+	update_screen_format();
+	if (pvr_gl_active)
+		pvr_gl_restore_screens();
+	else
+		pvr_gl_screen_forget();
+}
+
+static void pvr_register_state(void)
+{
+	int i;
+
+	state_verts = auto_malloc(PVR_STATE_VERTEX_MAX * sizeof(vert));
+	state_strips = auto_malloc(PVR_STATE_STRIP_MAX * PVR_STATE_STRIP_WORDS * sizeof(UINT32));
+
+	state_save_register_item("powervr2", 0, tafifo_pos);
+	state_save_register_item("powervr2", 0, tafifo_mask);
+	state_save_register_item("powervr2", 0, tafifo_vertexwords);
+	state_save_register_item("powervr2", 0, tafifo_listtype);
+	state_save_register_item("powervr2", 0, start_render_received);
+	state_save_register_item("powervr2", 0, renderselect);
+	state_save_register_item("powervr2", 0, listtype_used);
+	state_save_register_item("powervr2", 0, alloc_ctrl_OPB_Mode);
+	state_save_register_item("powervr2", 0, alloc_ctrl_PT_OPB);
+	state_save_register_item("powervr2", 0, alloc_ctrl_TM_OPB);
+	state_save_register_item("powervr2", 0, alloc_ctrl_T_OPB);
+	state_save_register_item("powervr2", 0, alloc_ctrl_OM_OPB);
+	state_save_register_item("powervr2", 0, alloc_ctrl_O_OPB);
+	state_save_register_item("powervr2", 0, grabsel);
+	state_save_register_item("powervr2", 0, grabsellast);
+	state_save_register_item("powervr2", 0, paracontrol);
+	state_save_register_item("powervr2", 0, paratype);
+	state_save_register_item("powervr2", 0, endofstrip);
+	state_save_register_item("powervr2", 0, listtype);
+	state_save_register_item("powervr2", 0, global_paratype);
+	state_save_register_item("powervr2", 0, parameterconfig);
+	state_save_register_item("powervr2", 0, groupcontrol);
+	state_save_register_item("powervr2", 0, groupen);
+	state_save_register_item("powervr2", 0, striplen);
+	state_save_register_item("powervr2", 0, userclip);
+	state_save_register_item("powervr2", 0, userclip_rect.min_x);
+	state_save_register_item("powervr2", 0, userclip_rect.max_x);
+	state_save_register_item("powervr2", 0, userclip_rect.min_y);
+	state_save_register_item("powervr2", 0, userclip_rect.max_y);
+	state_save_register_item("powervr2", 0, sprite_color);
+	state_save_register_item("powervr2", 0, sprite_offset);
+	state_save_register_item("powervr2", 0, objcontrol);
+	state_save_register_item("powervr2", 0, shadow);
+	state_save_register_item("powervr2", 0, volume);
+	state_save_register_item("powervr2", 0, coltype);
+	state_save_register_item("powervr2", 0, texture);
+	state_save_register_item("powervr2", 0, offfset);
+	state_save_register_item("powervr2", 0, gouraud);
+	state_save_register_item("powervr2", 0, uv16bit);
+	state_save_register_item("powervr2", 0, texturesizes);
+	state_save_register_item("powervr2", 0, textureaddress);
+	state_save_register_item("powervr2", 0, scanorder);
+	state_save_register_item("powervr2", 0, pixelformat);
+	state_save_register_item("powervr2", 0, blend_mode);
+	state_save_register_item("powervr2", 0, srcselect);
+	state_save_register_item("powervr2", 0, dstselect);
+	state_save_register_item("powervr2", 0, fogcontrol);
+	state_save_register_item("powervr2", 0, colorclamp);
+	state_save_register_item("powervr2", 0, use_alpha);
+	state_save_register_item("powervr2", 0, ignoretexalpha);
+	state_save_register_item("powervr2", 0, flipuv);
+	state_save_register_item("powervr2", 0, clampuv);
+	state_save_register_item("powervr2", 0, filtermode);
+	state_save_register_item("powervr2", 0, sstexture);
+	state_save_register_item("powervr2", 0, mmdadjust);
+	state_save_register_item("powervr2", 0, tsinstruction);
+	state_save_register_item("powervr2", 0, depthcomparemode);
+	state_save_register_item("powervr2", 0, cullingmode);
+	state_save_register_item("powervr2", 0, zwritedisable);
+	state_save_register_item("powervr2", 0, cachebypass);
+	state_save_register_item("powervr2", 0, dcalcctrl);
+	state_save_register_item("powervr2", 0, volumeinstruction);
+	state_save_register_item("powervr2", 0, mipmapped);
+	state_save_register_item("powervr2", 0, vqcompressed);
+	state_save_register_item("powervr2", 0, strideselect);
+	state_save_register_item("powervr2", 0, paletteselector);
+	state_save_register_item_array("powervr2", 0, face_color);
+	state_save_register_item_array("powervr2", 0, face_offset);
+	state_save_register_item_array("powervr2", 0, tafifo_buff);
+	state_save_register_item_array("powervr2", 0, list_pending);
+	state_save_register_item_array("powervr2", 0, yuv_fifo);
+	state_save_register_item_array("powervr2", 0, fog_table);
+	state_save_register_item_array("powervr2", 0, palette);
+	state_save_register_item("powervr2", 0, spg_trigger_pos);
+	state_save_register_item("powervr2", 0, lightgun_last);
+	state_save_register_item("powervr2", 0, scanline);
+	state_save_register_item("powervr2", 0, next_y);
+	state_save_register_item("powervr2", 0, hbin_first_line);
+	state_save_register_item("powervr2", 0, hbin_first_time.seconds);
+	state_save_register_item("powervr2", 0, hbin_first_time.subseconds);
+	state_save_register_item("powervr2", 0, hbin_line_step);
+	state_save_register_item("powervr2", 0, softreset);
+	state_save_register_item("powervr2", 0, param_base);
+	state_save_register_item("powervr2", 0, region_base);
+	state_save_register_item("powervr2", 0, vo_border_col);
+	state_save_register_item("powervr2", 0, fb_r_ctrl);
+	state_save_register_item("powervr2", 0, fb_w_ctrl);
+	state_save_register_item("powervr2", 0, fb_w_linestride);
+	state_save_register_item("powervr2", 0, fb_r_sof1);
+	state_save_register_item("powervr2", 0, fb_r_sof2);
+	state_save_register_item("powervr2", 0, fb_r_size);
+	state_save_register_item("powervr2", 0, fb_w_sof1);
+	state_save_register_item("powervr2", 0, fb_w_sof2);
+	state_save_register_item("powervr2", 0, fb_x_clip);
+	state_save_register_item("powervr2", 0, fb_y_clip);
+	state_save_register_item("powervr2", 0, fpu_param_cfg);
+	state_save_register_item("powervr2", 0, isp_backgnd_t);
+	state_save_register_item("powervr2", 0, spg_hblank_int);
+	state_save_register_item("powervr2", 0, spg_vblank_int);
+	state_save_register_item("powervr2", 0, spg_control);
+	state_save_register_item("powervr2", 0, spg_hblank);
+	state_save_register_item("powervr2", 0, spg_load);
+	state_save_register_item("powervr2", 0, spg_vblank);
+	state_save_register_item("powervr2", 0, spg_width);
+	state_save_register_item("powervr2", 0, vo_control);
+	state_save_register_item("powervr2", 0, vo_startx);
+	state_save_register_item("powervr2", 0, vo_starty);
+	state_save_register_item("powervr2", 0, text_control);
+	state_save_register_item("powervr2", 0, pal_ram_ctrl);
+	state_save_register_item("powervr2", 0, pt_alpha_ref);
+	state_save_register_item("powervr2", 0, ta_ol_base);
+	state_save_register_item("powervr2", 0, ta_ol_limit);
+	state_save_register_item("powervr2", 0, ta_isp_base);
+	state_save_register_item("powervr2", 0, ta_isp_limit);
+	state_save_register_item("powervr2", 0, ta_next_opb);
+	state_save_register_item("powervr2", 0, ta_itp_current);
+	state_save_register_item("powervr2", 0, ta_alloc_ctrl);
+	state_save_register_item("powervr2", 0, ta_next_opb_init);
+	state_save_register_item("powervr2", 0, ta_yuv_tex_base);
+	state_save_register_item("powervr2", 0, ta_yuv_tex_ctrl);
+	state_save_register_item("powervr2", 0, ta_yuv_tex_cnt);
+	state_save_register_item("powervr2", 0, ta_yuv_index);
+	state_save_register_item("powervr2", 0, ta_yuv_x);
+	state_save_register_item("powervr2", 0, ta_yuv_y);
+	state_save_register_item("powervr2", 0, ta_yuv_x_size);
+	state_save_register_item("powervr2", 0, ta_yuv_y_size);
+	state_save_register_item("powervr2", 0, sb_pdstap);
+	state_save_register_item("powervr2", 0, sb_pdstar);
+	state_save_register_item("powervr2", 0, sb_pdlen);
+	state_save_register_item("powervr2", 0, sb_pddir);
+	state_save_register_item("powervr2", 0, sb_pdtsel);
+	state_save_register_item("powervr2", 0, sb_pden);
+	state_save_register_item("powervr2", 0, sb_pdst);
+	state_save_register_item("powervr2", 0, sb_pdapro);
+	state_save_register_item("powervr2", 0, m_pvr_dma.pvr_addr);
+	state_save_register_item("powervr2", 0, m_pvr_dma.sys_addr);
+	state_save_register_item("powervr2", 0, m_pvr_dma.size);
+	state_save_register_item("powervr2", 0, m_pvr_dma.sel);
+	state_save_register_item("powervr2", 0, m_pvr_dma.dir);
+	state_save_register_item("powervr2", 0, m_pvr_dma.flag);
+	state_save_register_item("powervr2", 0, m_pvr_dma.start);
+	for (i = 0; i < ARRAY_LENGTH(gl_screen); ++i) {
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.base);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.pitch);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.texture);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.left);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.top);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.right);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.bottom);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.background);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].target.alpha_ref);
+		state_save_register_item("powervr2_screen", i, gl_screen[i].list);
+	}
+	for (i = 0; i < NUM_BUFFERS_GL; ++i) {
+		state_save_register_item("powervr2_list", i, grab[i].ispbase);
+		state_save_register_item("powervr2_list", i, grab[i].fbwsof1);
+		state_save_register_item("powervr2_list", i, grab[i].fbwsof2);
+		state_save_register_item("powervr2_list", i, grab[i].valid);
+		state_save_register_item("powervr2_list", i, state_verts_size[i]);
+		state_save_register_item("powervr2_list", i, state_strips_size[i]);
+	}
+	state_save_register_item_pointer("powervr2", 0, state_verts, PVR_STATE_VERTEX_MAX * PVR_STATE_VERTEX_WORDS);
+	state_save_register_item_pointer("powervr2", 0, state_strips, PVR_STATE_STRIP_MAX * PVR_STATE_STRIP_WORDS);
+	state_save_register_func_presave(pvr_presave);
+	state_save_register_func_postload(pvr_postload);
+}
+
 void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsigned render_flags)
 {
+	int i;
+
 	dc_texture_ram = texture;
 	dc_framebuffer_ram = framebuffer;
 	pvr_irq = irq;
@@ -5409,18 +5761,21 @@ void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsi
 	lightgun_timer = timer_alloc(lightgun_latch);
 	spg_trigger_pos = lightgun_last = 0;
 	endofrender_timer_isp = timer_alloc(endofrender_isp);
+	for (i = 0; i < ARRAY_LENGTH(list_timer); ++i)
+		list_timer[i] = timer_alloc(pvr_list_irq);
+	pvr_dma_timer = timer_alloc(pvr_dma_irq);
 	fake_accumulationbuffer_bitmap = auto_bitmap_alloc_depth(2048, 2048, 32);
 	memset(scanouts, 0, sizeof(scanouts));
 	vq_texture_pixels = NULL;
 	pvr_gl_active = 0;
 	grab_count = NUM_BUFFERS;
+	pvr_register_state();
 #ifdef LSB_FIRST
 	pvr_gl_active = osd_gl_is_active();
 #endif
 	if (pvr_gl_active) {
 		grab_count = NUM_BUFFERS_GL;
 		pvr_gl_start((const UINT8*)texture, PVR_VRAM_MASK, palette);
-		state_save_register_func_postload(pvr_gl_reset);
 		add_exit_callback(pvr_gl_stop);
 		return;
 	}
@@ -5428,16 +5783,11 @@ void pvr_start(UINT64* texture, UINT64* framebuffer, void (*irq)(unsigned), unsi
 	/* the texture filter changes with options.render_accurate */
 	options.render_supported = 1;
 
-	if (render_flags & PVR_RENDER_VQ_TEXTURE_CACHE) {
+	if (render_flags & PVR_RENDER_VQ_TEXTURE_CACHE)
 		vq_texture_pixels = auto_malloc(ARRAY_LENGTH(vq_textures) * PVR_VQ_TEXTURE_PIXELS * sizeof(*vq_texture_pixels));
-		state_save_register_func_postload(pvr_clear_vq_textures);
-	}
-	if (render_flags & PVR_RENDER_DIRECT_SCANOUT) {
-		for (unsigned i = 0; i < ARRAY_LENGTH(scanouts); i++)
+	if (render_flags & PVR_RENDER_DIRECT_SCANOUT)
+		for (i = 0; i < ARRAY_LENGTH(scanouts); ++i)
 			scanouts[i].bitmap = auto_bitmap_alloc_depth(PVR_RASTER_WIDTH, PVR_RASTER_HEIGHT, 32);
-		state_save_register_func_presave(pvr_pack_scanouts);
-		state_save_register_func_postload(pvr_discard_scanouts);
-	}
 	add_exit_callback(pvr_wait_render);
 }
 
@@ -5487,5 +5837,10 @@ void pvr_reset(void)
 	pvr_schedule_scanline(0);
 	timer_adjust(endofrender_timer_isp, TIME_NEVER, 0, TIME_NEVER);
 	timer_adjust(yuv_timer_end, TIME_NEVER, 0, TIME_NEVER);
+	for (unsigned i = 0; i < ARRAY_LENGTH(list_timer); i++)
+		timer_adjust(list_timer[i], TIME_NEVER, 0, TIME_NEVER);
+	memset(list_pending, 0, sizeof(list_pending));
+	timer_adjust(pvr_dma_timer, TIME_NEVER, 0, TIME_NEVER);
+	pvr_gl_screen_forget();
 }
 

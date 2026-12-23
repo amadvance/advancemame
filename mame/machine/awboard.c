@@ -160,6 +160,13 @@ void aw_board_init(const UINT8* rom, UINT32 size, UINT8 key)
 	cart.key = key;
 	naomi_g1_init(&aw_g1_board);
 	cart.mpr_offset = cart_word(0x58 / 2) | ((UINT32)cart_word(0x5a / 2) << 16);
+
+	state_save_register_global(cart.epr_offset);
+	state_save_register_global(cart.mpr_record_index);
+	state_save_register_global(cart.mpr_first_file_index);
+	state_save_register_global(cart.mpr_file_offset);
+	state_save_register_global(cart.dma_offset);
+	state_save_register_global(cart.mpr_bank);
 }
 
 void aw_board_reset(void)

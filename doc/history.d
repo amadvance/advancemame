@@ -72,6 +72,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		Sega Model 3 games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers.
+	) Added the save states of the Sega NAOMI, NAOMI 2, System SP and Sammy
+		Atomiswave games. They can be loaded with both the OpenGL and the software
+		rendering.
 	) The F1 help screen shows the analog controls of the game as labeled
 		stylized controls, uses the game specific input names and highlights
 		the assigned keys with the player color.

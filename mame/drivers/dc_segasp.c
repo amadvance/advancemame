@@ -672,10 +672,10 @@ SEGASP_INIT(kingyo, 0x5502, SEGASP_CARD_NONE, 1)
 SEGASP_INIT(tetgiant, 0x5502, SEGASP_CARD_NONE, 0)
 
 BIOSB(2004, segasp, 0, segasp, segasp, segasp, segasp, ROT0, "Sega", "System SP BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAMEB(2009, brickppl, segasp, segasp, segasp, segasp, brickppl, ROT0, "Sega", "Brick People / Block PeePoo (Ver 1.002)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2005, dinoking, segasp, segasp, segasp, dinoking, dinoking, ROT0, "Sega", "Dinosaur King (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, kingyo, segasp, segasp, segasp, kingyo, kingyo, ROT0, "Sega", "Yataimura Kingyosukui (1-player, Japan, Ver 1.005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2009, tetgiant, segasp, segasp, segasp, tetgiant, tetgiant, ROT0, "Sega", "Tetris Giant / Tetris Dekaris (Ver.2.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2009, brickppl, segasp, segasp, segasp, segasp, brickppl, ROT0, "Sega", "Brick People / Block PeePoo (Ver 1.002)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, dinoking, segasp, segasp, segasp, dinoking, dinoking, ROT0, "Sega", "Dinosaur King (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2009, kingyo, segasp, segasp, segasp, kingyo, kingyo, ROT0, "Sega", "Yataimura Kingyosukui (1-player, Japan, Ver 1.005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2009, tetgiant, segasp, segasp, segasp, tetgiant, tetgiant, ROT0, "Sega", "Tetris Giant / Tetris Dekaris (Ver.2.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2009, tetgiano, tetgiant, segasp, segasp, tetgiant, tetgiant, ROT0, "Sega", "Tetris Giant / Tetris Dekaris (MDA-C0076)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 
 /* never tested, because the images of their CompactFlash cards were not available */

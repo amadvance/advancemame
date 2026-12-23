@@ -44,6 +44,12 @@ void maple_start(int (*input)(unsigned port, unsigned field), void (*irq)(void))
 	maple_move = NULL;
 	memset(maple_device, 0, sizeof(maple_device));
 	maple_timer = timer_alloc(maple_dma_done);
+
+	state_save_register_global(mdstar);
+	state_save_register_global(mdtsel);
+	state_save_register_global(mden);
+	state_save_register_global(mdst);
+	state_save_register_global(msys);
 }
 
 void maple_set_device(unsigned port, unsigned (*device)(const UINT32* request, unsigned words, UINT32* reply))

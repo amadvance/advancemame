@@ -51,8 +51,18 @@ void dc_g2_start(void (*irq)(unsigned channel, unsigned event))
 {
 	unsigned channel;
 	g2_irq = irq;
-	for (channel = 0; channel < 4; channel++)
+	for (channel = 0; channel < 4; channel++) {
 		channels[channel].timer = timer_alloc(g2_done);
+		state_save_register_item("dc_g2", channel, channels[channel].address);
+		state_save_register_item("dc_g2", channel, channels[channel].root);
+		state_save_register_item("dc_g2", channel, channels[channel].length);
+		state_save_register_item("dc_g2", channel, channels[channel].direction);
+		state_save_register_item("dc_g2", channel, channels[channel].trigger);
+		state_save_register_item("dc_g2", channel, channels[channel].enabled);
+		state_save_register_item("dc_g2", channel, channels[channel].active);
+	}
+	state_save_register_global(root_first);
+	state_save_register_global(root_last);
 }
 
 void dc_g2_reset(void)

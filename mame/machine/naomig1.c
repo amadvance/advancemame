@@ -34,6 +34,12 @@ void naomi_g1_init(const struct naomi_g1_board* board)
 {
 	g1_board = board;
 	g1_timer = timer_alloc(naomi_g1_done);
+
+	state_save_register_global(g1_gdstar);
+	state_save_register_global(g1_gdlen);
+	state_save_register_global(g1_gddir);
+	state_save_register_global(g1_gden);
+	state_save_register_global(g1_gdst);
 }
 
 void naomi_g1_reset(void)
