@@ -1208,6 +1208,7 @@ $(OBJ)/sega.a: \
 	$(OBJ)/drivers/deniam.o $(OBJ)/vidhrdw/deniam.o \
 	$(OBJ)/drivers/dc_atomiswave.o $(OBJ)/machine/awboard.o $(OBJ)/machine/dc.o $(OBJ)/machine/dc_g2if.o $(OBJ)/machine/maple-dc.o $(OBJ)/machine/naomig1.o $(OBJ)/vidhrdw/powervr2.o $(OBJ)/vidhrdw/powervr2gl.o \
 	$(OBJ)/drivers/dc_naomi.o $(OBJ)/machine/mie.o $(OBJ)/machine/naomibd.o $(OBJ)/machine/naomieep.o $(OBJ)/machine/naomigd.o $(OBJ)/machine/naomicrd.o $(OBJ)/machine/naomiser.o $(OBJ)/machine/x76f100.o $(OBJ)/vidhrdw/elan.o \
+	$(OBJ)/drivers/dc_segasp.o $(OBJ)/machine/segasp.o $(OBJ)/machine/segaspcr.o \
 	$(OBJ)/drivers/dotrikun.o $(OBJ)/vidhrdw/dotrikun.o \
 	$(OBJ)/drivers/genesis.o $(OBJ)/vidhrdw/genesis.o \
 	$(OBJ)/drivers/megaplay.o \

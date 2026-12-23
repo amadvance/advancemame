@@ -4615,6 +4615,20 @@ const game_driver * const drivers[] =
 	DRIVER( inidv3ca )
 	DRIVER( inidv3cy )
 
+	/* Sega System SP */
+	DRIVER( segasp )
+	DRIVER( brickppl )
+	DRIVER( dinoking )
+	DRIVER( dinokior )
+	DRIVER( dinoki25 )
+	DRIVER( dinokich )
+	DRIVER( dinoki4 )
+	DRIVER( huhimage )
+	DRIVER( kingyo )
+	DRIVER( kingyoch )
+	DRIVER( tetgiano )
+	DRIVER( tetgiant )
+
 	/* Sammy Atomiswave */
 	DRIVER( awbios )
 	DRIVER( ggx15 )

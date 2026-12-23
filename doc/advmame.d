@@ -2362,14 +2362,15 @@ Configuration
 	`software` rendering is always accurate.
 
 	The `opengl` rendering is supported only by the games with
-	PowerVR2 graphics, like the Sega NAOMI, NAOMI 2 and Sammy
-	Atomiswave ones, by the ones with a single 3dfx Voodoo 1 or 2, like the
-	Midway Seattle and Vegas ones, by the Sega Model 3 ones, and
-	only with the `sdl` and `drm` video drivers. In all the other
-	cases, or if OpenGL is not available, the `software` rendering
-	is used, and the reason is reported in the log file. The games with an artwork in use are
-	always rendered in software. The effects of the video output,
-	like `display_resizeeffect` and `display_rgbeffect`, are not
+	PowerVR2 graphics, like the Sega NAOMI, NAOMI 2, System SP and
+	Sammy Atomiswave ones, by the ones with a single 3dfx Voodoo 1
+	or 2, like the Midway Seattle and Vegas ones, by the Sega
+	Model 3 ones, and only with the `sdl` and `drm` video drivers.
+	In all the other cases, or if OpenGL is not available, the
+	`software` rendering is used, and the reason is reported in
+	the log file. The games with an artwork in use are always
+	rendered in software. The effects of the video output, like
+	`display_resizeeffect` and `display_rgbeffect`, are not
 	applied with OpenGL, use `software` to have them.
 
 	For the games that support it, the `render` line of the speed
