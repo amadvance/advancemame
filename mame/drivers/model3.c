@@ -3,15 +3,24 @@
 /*
  *     Sega Model 3
  *     PowerPC 603e + tilemaps + Real3D 1000 + 68000 + 2x SCSP
- *     Preliminary driver by Andrew Gardiner, R. Belmont and Ville Linde
+ *     Preliminary driver by Andrew Gardner, R. Belmont and Ville Linde
  *
  *     Hardware info from Team Supermodel: Bart Trzynadlowski, Ville Linde, and Stefano Teso
  *
  *     Hardware revisions
+ *     ------------------
  *     Step 1.0: 66 MHz PPC
  *     Step 1.5: 100 MHz PPC, faster 3D engine
  *     Step 2.0: 166 MHz PPC, even faster 3D engine
  *     Step 2.1: 166 MHz PPC, same 3D engine as 2.0, differences unknown
+ *
+ *     Game status:
+ *     All the games work, except the prototypes of Sega Rally 2:
+ *     srally2p - the program refers to objects that are at other places in the
+ *                mask ROMs, which are the ones of the final game
+ *     srally2pa - passes the JTAG test, but it draws nothing
+ *
+ * ===================================================================================
  *
  * Tilemap generator notes:
  *
@@ -55,34 +64,320 @@
  *     bits of the tilemap entry, *excluding* bit 15.  So PHI-T9
  *     are the palette select bits for 8bpp and PHI-T5 for 4bpp.
  *
- * Harley Davidson (Rev.A)
- * Sega, 1997
+ * ===================================================================================
+ * Guru-Readme
+ * Model 3 Hardware Overview
+ * Sega, 1996-1998
  *
- * This game runs on Sega Model3 Step2 hardware.
+ * This document covers all games running on the original Model 3 hardware with
+ * reference to a Scud Race PCB and Virtua Fighter 3TB PCB. ALL PCB numbers are identical.
+ * Scud Race runs on the original Sega Model 3 hardware. It's the same PCB as Virtua Fighter 3, there
+ * is no mention of 'Step 1.5' or even 'Step 1.0' on any of the PCBs and there is no 50MHz or
+ * 100MHz OSC on the CPU board that would allow the CPU to run at 100MHz like the current
+ * documention lists.
+ *
+ * The CPU on Scud Race runs at 66MHz.
+ *
+ * Existing Model 3 hardware revisions as noted on the PCBs are ....
+ * MODEL3 (verified seen)
+ * MODEL3 STEP2 (verified seen)
+ * Other possibilites could be 'MODEL3 STEP 2.1' but no PCBs have been found yet with that
+ * written on the PCBs. If you have evidence that they do exist (i.e. you have a PCB), or you
+ * have a Model 3 game on a different version PCB to what is documented here, please let us know!
+ *
+ * Sega ID# for Model 3 PCBs:
+ * 837-11858 MODEL3 CPU BOARD
+ * 837-11859 MODEL3 VIDEO BOARD
+ * 837-12874 MODEL3 STEP 1.5 CPU BOARD
+ * 837-12875 MODEL3 STEP 1.5 VIDEO BOARD
+ * 837-12715-91 MODEL3 STEP2 CPU BOARD
+ * 837-12716-91 MODEL3 STEP2 VIDEO BOARD (has been listed with and without the "-91")
+ * 837-13368 MODEL3 STEP2.1 VIDEO BD (most manuals show this is interchangeable with 837-12716 STEP2 video board)
+ *
+ * This document is for MODEL3 (the first version).
+ * The games that exist on this hardware include....
+ * Boat Race GP
+ * Sega Bass Fishing / Get Bass
+ * Virtua Fighter 3
+ * Virtua Fighter 3 Team Battle
+ * Le Mans 24
+ * Scud Race / Sega Super GT
+ * Scud Race Plus / Sega Super GT Plus
+ * The Lost World: Jurassic Park
+ * The Lost World: Jurassic Park Special
+ * Virtua Striker 2
+ * Virtua Striker 2 Version '98
+ *
  *
  * COMM Board
- *
- * 171-7053B  837-11861  NEP-16T MODEL3 COMMUNICATION BOARD
+ * ----------
+ * 171-7053B
+ * 837-11861 MODEL3 COMMUNICATION BOARD
+ * SEGA 1995
  * |---------------------------------------------------------------------------------------------------|
  * |                                                                                                   |
  * |   LATTICE                     NKK N341256SJ-20     NKK N341256SJ-20     NKK N341256SJ-20    40MHz |
  * |   PLSI 2032   JP3                                                                      JP1        |
- * |               JP4             NKK N341256SJ-20     NKK N341256SJ-20     NKK N341256SJ-20          |
+ * |   (315-5958)  JP4             NKK N341256SJ-20     NKK N341256SJ-20     NKK N341256SJ-20          |
  * |                                                                                             JP2   |
  * |                                                                                                   |
  * |   PALCE16V8                                                                                       |
- * |   315-6075A      68000FN12       315-5804             315-5917              315-5917              |
+ * |   315-6075       68000FN12       315-5804             315-5917              315-5917              |
  * |                                  (QFP144)             (QFP80)               (QFP80)               |
  * |   PALCE16V8                                                                                       |
  * |   315-6074                                                                                        |
- * |                                                                                                   |
+ * |  LEDx7                                                                                            |
  * |---------------------------------------------------------------------------------------------------|
  * JP1: 1-2
  * JP2: 2-3
  * JP3: not shorted
  * JP4: shorted
  *
+ *
  * ROM Board
+ * ---------
+ * 837-11860 MODEL3 ROM BOARD
+ * 171-7052C
+ * |---------------------------------------------------------------------------------------------------|
+ * | CN1                                              CN2                                    CN4       |
+ * |        MC88915FN70                               CN3   GAL16V8B                                   |
+ * | LED1 LED2                                              315-5983   JP1  JP10  JP2                  |
+ * |                                                                   1-2  1-2   2-3          JP3-JP9 |
+ * |                                                                                  SROM0.21 ALL 2-3 |
+ * | VROM01.26   VROM00.27        CROM03.1    CROM02.2                                                 |
+ * |                                                                                                   |
+ * | VROM03.28   VROM02.29        CROM01.3    CROM00.4                                                 |
+ * |                                                                                                   |
+ * | VROM05.30   VROM04.31        CROM13.5    CROM12.6          CROM2.18  CROM0.20  SROM1.22  SROM3.24 |
+ * |                                                                                                   |
+ * | VROM07.32   VROM06.33        CROM11.7    CROM10.8                                                 |
+ * |                                                                                                   |
+ * | VROM11.34   VROM10.35        CROM23.9    CROM22.10                                                |
+ * |                                                                                                   |
+ * | VROM13.36   VROM12.37        CROM21.11   CROM20.12                                                |
+ * |                                                                                                   |
+ * | VROM15.38   VROM14.39        CROM33.13   CROM32.14        CROM3.17  CROM1.19   SROM2.23  SROM4.25 |
+ * |                                                                                                   |
+ * | VROM17.40   VROM16.41        CROM31.15   CROM30.16                                                |
+ * |                                                                                                   |
+ * |---------------------------------------------------------------------------------------------------|
+ * Notes:
+ *       CN1/2/3/4 - Connectors joining ROM board to CPU board (below)
+ *       Jumpers   - These jumper settings match Scud Race and VF3TB. Jumpers may be different for other games, but
+ *                   if different, it's likely only for the games that use 64MBit mask ROMs.
+ *       ROMs      - Not all sockets are populated. See MAME src for exact ROM usage.
+ *
+ * (For dumping reference)
+ * Jumpers    centre pin joins
+ * -------------------------------------------------------
+ * JP3: 2-3   pin2 of ic 1 to ic 16 and pin 39 of ic 17 to ic 20
+ * JP4: 2-3   pin2 of ic 1 to ic 16 and pin 39 of ic 17 to ic 20
+ * JP5: 2-3   pin2 of ic 1 to ic 16 and pin 39 of ic 17 to ic 20
+ * JP6: 2-3   pin2 of ic 1 to ic 16 and pin 39 of ic 17 to ic 20
+ * JP7: 2-3   pin2 of ic 22 to ic 25 and pin 39 ic ic21
+ * JP8: 2-3   pin32 of ic 22 to ic 25
+ * JP9: 2-3   pin32 of ic 22 to ic 25
+ * Jumper pos. 1 is +5V
+ *
+ * JP1: 1-2   gnd
+ * JP2: 2-3   +5v
+ * Jumper pos. 1 is GND
+ * Jumper pos. 3 is +5V
+ *
+ *            pin1 joins
+ * -------------------------------
+ * JP10: 1-2  pin32 of ic 26 to ic 41
+ *
+ * All CROM ROMs are 32M mask
+ * ALL VROM ROMs are 16M mask
+ *
+ *
+ * CPU Board
+ * ---------
+ *
+ * 837-11858 MODEL3 CPU BOARD
+ * 171-7050D
+ * |---------------------------------------------------------------------------------------------------|
+ * |       CN22           JP21-26(ALL 2-3)             CN2                           CN7               |
+ * | 315-5941        KM4132G271AQ-10                   CN3                                 PC910   CN10|
+ * | GAL16V8                                                                        LED1 LED2 LED3 LED4|
+ * | (PLCC20)                                                                  JP42(2-3)  315-5942A    |
+ * |CN4    KM4132G271AQ-10                              45.158MHz        68000-12         GAL16V8      |
+ * |JP27(1-2)                    JP12(1-2)                               (PLCC68)         (DIP20)      |
+ * |JP28(1-2) JP15(2-3) MOTOROLA      PowerPC603ev    |---------|      |---------|                     |
+ * |JP49(2-3) JP16(1-2) XPC106ARX66CD (QFP240,        | SEGA    |      | SEGA    |             LMC6484 |
+ * |JP50(2-3) JP17(2-3) MPC106+        HEATSINKED)    | 315-5687|      | 315-5687|        TDA1386T     |
+ * |          JP18(2-3) (BGA304)                      | (QFP128)|      | (QFP128)|            JP40(2-3)|
+ * | GAL16V8           JP1(1-2)  JP11(OPEN)  JP6(1-2) |---------|      |---------|        TDA1386T     |
+ * | 315-5940          JP2(1-2)              JP7(1-2)                                         JP41(2-3)|
+ * | (DIP20)           JP3(2-3)   MPC950A    JP8(2-3) HM514270CJ7      HM514270CJ7                     |
+ * |         JP13(2-3) JP4(1-2)   (QFP32)    JP9(2-3)                                                  |
+ * |         JP14(2-3)  33.000MHz                                                          uPA2003     |
+ * |CN5                                                                                                |
+ * ||--------|                      |--------|                                             uPA2003  CN8|
+ * ||SEGA    |                      |SEGA    |                           3771                          |
+ * ||315-5894|      SYMBIOS         |315-5893|                                             PC817       |
+ * ||(QFP240)|      53C810A         |(QFP240)|                                                         |
+ * ||--------|                      |--------|       |--------|   |--------|               PC817       |
+ * |                                                 |SEGA    |   |SEGA    |                           |
+ * |                                                 |315-5296|   |315-5649|               PC817       |
+ * |                CY7C199          32MHz           |(QFP100)|   |(QFP100)|                           |
+ * |JP29(1-2)       CY7C199                          |--------|   |--------| 93C46A        PC817       |
+ * |JP30(1-2)                                         JP10(1-2)                     A179B              |
+ * |                                                    RTC72421       BATT_3V             PC817       |
+ * | KM4132G271AQ-10                                                                                   |
+ * |                                                                  0.1uF                PC817    CN9|
+ * |              32MHz      JP39(2-3)        LH52B256  LH52B256      SUPERCAP                         |
+ * |        JP51-53(ALL 1-2)  NEC D71051-10                                   JP31-37(ALL 1-2)         |
+ * |LED15                         JP38(2-3)            LED14 LED13 LED12 LED11                         |
+ * |   LED16      24.576MHz      SW1   SW2        CN6  LED10 LED9 LED8 LED7 DIPSW(8) SW4 SW3  LED5 LED6|
+ * |---------------------------------------------------------------------------------------------------|
+ * Notes:
+ *       Note some jumpers are hardwired on the PCB but are identical except on Scud Race JP12 is open and in
+ *       position 1-2 for VF3TB, although changing the jumper didn't make any difference :-/
+ *       CN8/9/10   - Connectors to join filter board (external connectors to cabinet panel/monitor/power etc)
+ *       CN6        - Connector to join network board (above)
+ *       CN2/3/7/22 - Connectors to join ROM board (above)
+ *       CN4/5/22   - Connectors to join video board (below)
+ *
+ *
+ * Video Board
+ * -----------
+ *
+ * 837-11859 MODEL3 VIDEO BOARD
+ * 171-7051C
+ * |---------------------------------------------------------------------------------------------------|
+ * |     CN5                                   33MHz                                                   |
+ * |                                           PI49FCT3807S                                            |
+ * |  HM5241605  HM5241605                             M5M4V4169  M5M4V4169  M5M4V4169  M5M4V4169      |
+ * |                                                                                                CN6|
+ * |                     HM5241605  HM5241605       M5M410092FP                                        |
+ * |  HM5241605  HM5241605                          (TQFP128)                                M5M4V4169 |
+ * |                      |----------------|     |----------------|     |---------------|              |
+ * |  |----------|        |                |     |                |     |               |              |
+ * |  |SEGA      |        |    SEGA        |     |    SEGA        |     |   SEGA        |    M5M4V4169 |
+ * |  |315-5827-C|        |    315-5828-B  |     |    315-5829-C  |     |   315-5830-B  |              |
+ * |  |(QFP208)  |        |                |     |                |     |               |              |
+ * |  |          |        |                |     |                |     |               |    M5M4V4169 |
+ * |  |----------|        |   (QFP304)     |     |   (QFP304)     |     |  (QFP304)     |              |
+ * |CN1                   |----------------|     |----------------|     |---------------|              |
+ * |                                                                                         M5M4V4169 |
+ * |                     HM5241605  HM5241605                                                          |
+ * |                                                                                                   |
+ * |                                                                                                   |
+ * |                                             M5M410092FP            |---------------|    M5M4V4169 |
+ * |       |--------|          |----------|                             |               |              |
+ * |       |SEGA    |          |          |                             |   SEGA        |              |
+ * |       |315-5648|          |SEGA      |                             |   315-5830-B  |    M5M4V4169 |
+ * |       |(QFP64) |          |315-5831-B|                             |               |              |
+ * |       |--------|          |(QFP208)  |      M5M410092FP            |               |              |
+ * |CN2                        |----------|                             |  (QFP304)     |    M5M4V4169 |
+ * |       ADV7120KP30                                                  |---------------|              |
+ * |      (PLCC44)                                                                                     |
+ * |               AD589                                                                     M5M4V4169 |
+ * |                 JP2(1-2)                    M5M410092FP                                           |
+ * |                                                                                                   |
+ * |                                                   M5M4V4169  M5M4V4169  M5M4V4169  M5M4V4169      |
+ * |                                                                                                   |
+ * |   LED1 LED2                                                                                       |
+ * |---------------------------------------------------------------------------------------------------|
+ * Notes:
+ *       CN1/2/5      - Connectors to join CPU board
+ *       CN6          - Connectors to join Filter board (external connectors to cabinet panel/monitor/power etc)
+ *       ADV7120KP30  - Analog Devices ADV7120KP30 CMOS 80 MHz, Triple 8 Bit Video DAC
+ *       AD589        - Analog Devices 1.2 volt reference IC
+ *       PI49FCT3807S - Pericom 3.3V 1 to 10 Fast CMOS Clock Driver
+ *       HM5241605    - Hitachi HM5241605 4M (256k x 16 x 2 banks) SDRAM
+ *       M5M4V4169    - Mitsubishi M5M4V4169TP 4M (256k x 16) Cache DRAM with 1k x16 on-chip SRAM cache
+ *       M5M410092FP  - Mitsubishi 3D-RAM
+ *                      Specs....
+ *                               10-Mbits DRAM array supporting 1280 x 1024 x 8 frame buffer
+ *                               Four independent, interleaved DRAM banks
+ *                               2048-bit SRAM Pixel Buffer as the cache between DRAM and ALU
+ *                               Built-in tile-oriented memory addressing for rendering and scan line-oriented
+ *                               memory addressing for video refresh
+ *                               256-bit global bus connecting DRAM banks and Pixel Buffer
+ *
+ *       Note!! Scud Race uses a newer revision of some of the Sega custom chips. Swapping a VF3 Video board
+ *              onto a Scud Race will result in an error on bootup 'JUPITER ASIC HAS THE WRONG ID CODE' and the
+ *              game will not boot (some of the RED LEDs flash on/off continually)
+ *              The above layout is for Scud Race. The chip listing on VF3TB is....
+ *              IC76 - 315-5827-B
+ *              IC77 - 315-5828-A
+ *              IC90 - 315-5831-A
+ *              IC78 - 315-5829-B
+ *              IC79 - 315-5830-A
+ *              IC92 - 315-5830-A
+ *
+ *              Other than the revision of the listed chips, the PCBs are identical.
+ *
+ *
+ * External MPEG Audio Board
+ * -------------------------
+ * This is the first version of the Model 3 Digital Audio Board used
+ * on Scud Race and is usually just mounted bare onto the outside of
+ * the main board metal box.
+ *
+ * 837-10084 DIGITAL AUDIO BD SEGA 1993
+ * 171-6614B PC BD
+ * Sticker: 837-12941
+ * |-------------------------------------------------|
+ * |   CN3  CN4     CN1  R   RCA-1  CN2   RCA-2      |
+ * | MB84256  PC910 4040  7805 TL062 TL062  D6376    |
+ * |          D71051                           SM5840|
+ * | EPROM.IC2                             |------|  |
+ * | Z80            16MHz                  |NEC   |  |
+ * |                                       |D65654|  |
+ * |             |--------|                |------|  |
+ * |             |SEGA    |        KM68257           |
+ * |             |315-5762|        KM68257           |
+ * |             |        |        KM68257  MB84256  |
+ * |        20MHz|--------|                          |
+ * |                                                 |
+ * | MB3771                         JP1 JP2 MROM.IC57|
+ * |                               12.288MHz         |
+ * |                                        MROM.IC58|
+ * |                                                 |
+ * |                                        MROM.IC59|
+ * |                                                 |
+ * |DSW(4) G G G G                          MROM.IC60|
+ * |-------------------------------------------------|
+ * Notes:
+ *       Z80 - Clock 4.000MHz [16/4]
+ * EPROM.IC2 - 27C1001/27C010 EPROM (DIP32)
+ *               - Scud Race : EPR-19612.IC2
+ *     MROM* - 8M/16M Mask ROM (DIP42)
+ *               - Scud Race : MPR-19603/04/05/06
+ *   MB84256 - Fujitsu MB84256 32kx8 SRAM (DIP28)
+ *   KM68257 - Samsung KM68257 32kx8 SRAM (DIP28). On this PCB pin 1 (A14) is grounded with a jumper wire on all 3 chips making it 16k
+ *     PC910 - Sharp PC910 Optocoupler (DIP8)
+ *      4040 - 74HC4040 logic chip
+ *      7805 - 12V to 5V Voltage Regulator
+ *    MB3771 - Fujitsu MB3771 Master Reset IC (DIP8)
+ *     TL062 - Texas Instruments TL062 Low Power JFET-Input Operational Amplifier (DIP8)
+ *    D71051 - NEC uPD71051 Serial Control Unit USART, functionally equivalent to uPD8251 (SOP28)
+ *    D65654 - NEC uPD65654 CMOS Gate Array (QFP100)
+ *    SM5840 - Nippon Precision Circuits SM5840 Digital Audio Multi-Function Digital Filter (DIP18)
+ *     D6376 - NEC uPD6376GS Audio 2-Channel 16-bit D/A converter (DIP16)
+ *  315-5762 - Sega custom chip, probably a NEC or Texas Instruments DSP or MCU, clock input 20MHz (PLCC68)
+ *         R - Red LED
+ *         G - Green LED
+ *       DSW - 4 position DIP switch, all OFF
+ *       JP1 - 1-2 (Select 16M ROM on bank 1 - IC57 & IC58). alt is select 8M
+ *       JP2 - 1-2 (Select 16M ROM on bank 2 - IC59 & IC60). alt is select 8M
+ *       CN1 - 10-pin power input connector
+ *       CN2 - 5-pin connector for Left+/Left-/Right+/Right- Stereo Audio Output
+ *       CN3 - 6-pin connector for MIDI TX+/TX-/RX+/RX- communication
+ *       CN4 - 4-pin connector (not used)
+ *      RCA* - Left/Right RCA Audio Output Jacks (not used)
+ *
+ *
+ * Sega Model 3 Step2 hardware
+ * ---------------------------
+ * This covers most, if not all of the later MODEL 3 games on Step 2 & 2.1 hardware.
+ *
+ * ROM Board
+ * ---------
  *
  * 171-7427B  837-13022 MODEL3 STEP2 ROM BOARD
  * |---------------------------------------------------------------------------------------------------|
@@ -109,6 +404,8 @@
  * |                                                                                                   |
  * |---------------------------------------------------------------------------------------------------|
  *
+ * Notes:  (ROMs documented are for Harley Davidson)
+ *
  * VROM00.27 mpr-20378 \
  * VROM01.26 mpr-20377 |
  * VROM02.29 mpr-20380 |
@@ -116,7 +413,7 @@
  * VROM04.31 mpr-20382 |
  * VROM05.30 mpr-20381 |
  * VROM06.33 mpr-20384 |
- * VROM07.32 mpr-20383  \ 32MBit DIP42 MASK ROM
+ * VROM07.32 mpr-20383  \ 32MBit DIP42 mask ROM
  * VROM10.35 mpr-20386  /
  * VROM11.34 mpr-20385 |
  * VROM12.37 mpr-20388 |
@@ -129,7 +426,7 @@
  * CROM00.4  mpr-20364 \
  * CROM01.3  mpr-20363 |
  * CROM02.2  mpr-20362 |
- * CROM03.1  mpr-20361  \ 32MBit DIP42 MASK ROM
+ * CROM03.1  mpr-20361  \ 32MBit DIP42 mask ROM
  * CROM10.8  mpr-20368  /
  * CROM11.7  mpr-20367 |
  * CROM12.6  mpr-20366 |
@@ -150,7 +447,7 @@
  *
  * SROM0.21  epr-20397    4MBit DIP40 EPROM (27C4096)
  * SROM1.22  mpr-20373 \
- * SROM2.23  mpr-20374 |  32MBit DIP42 MASK ROM
+ * SROM2.23  mpr-20374 |  32MBit DIP42 mask ROM
  * SROM3.24  mpr-20375 |
  * SROM4.25  mpr-20376 /
  *
@@ -179,7 +476,42 @@
  * JP8 and JP9 jumpered 2-3 selects SROM1-4 as 32MBit.
  * Alternative jumper configurations are not known.
  *
+ * ROM Board
+ * ---------
+ *
+ * 171-7427C  837-13022-02 MODEL3 STEP2 ROM BOARD
+ * |---------------------------------------------------------------------------------------------------|
+ * |                                                                                                   |
+ * |        MC88915FN70                                     GAL16V8B                                   |
+ * |    JP13                                                315-6090B  JP1  JP11  JP2           JP7 2-3|
+ * |     2-3                                                           1-2  1-2   1-2           JP8 2-3|
+ * |                                                                                            JP9 2-3|
+ * | VROM01.26   VROM00.27    CROM03.1    CROM02.2                           SROM0.21                  |
+ * |                                                                                                   |
+ * | VROM03.28   VROM02.29    CROM01.3    CROM00.4                                                     |
+ * |                                                                                                   |
+ * | VROM05.30   VROM04.31    CROM13.5    CROM12.6     CROM2.18 CROM0.20         SROM1.22  SROM3.24    |
+ * |                                                                                                   |
+ * | VROM07.32   VROM06.33    CROM11.7    CROM10.8                                                     |
+ * |                                                                                                   |
+ * | VROM11.34   VROM10.35    CROM23.9    CROM22.10                                                    |
+ * |                                                                                                   |
+ * | VROM13.36   VROM12.37    CROM21.11   CROM20.12                                                    |
+ * |                                                                                                   |
+ * | VROM15.38   VROM14.39    CROM33.13   CROM32.14    CROM3.17 CROM1.19         SROM2.23  SROM4.25    |
+ * |                                                                                                   |
+ * | VROM17.40   VROM16.41    CROM31.15   CROM30.16                                                    |
+ * |                                                                                                   |
+ * |---------------------------------------------------------------------------------------------------|
+ *
+ * As used for Spikeout FE. The main difference is the revised 315-6090B GAL and JP2 setting.
+ * CROMs at IC1 through IC12 are 64Mbit mask ROMs all other mask ROMs are 32Mbit.
+ * 64Mbit mask ROMs read as 27C322 with pin11 +5v & 27C322 with pin11 GND
+ *
+ * Model 3 games with 64Mbit mask ROMs are Daytona 2, Spikeout & Spikeout FE
+ *
  * CPU Board
+ * ---------
  *
  * 837-12715 171-7331C MODEL3 STEP2 CPU BOARD
  * |---------------------------------------------------------------------------------------------------|
@@ -213,14 +545,16 @@
  * |                                                                             CN25                  |
  * |                                                    RTC72423             (Connector for )          |
  * | KM4132G271AQ-10                                                         (Protection PCB)          |
- * |                                                                         (   not used   )          |
+ * |                                                                                                   |
  * |              32MHz                                 BATT_3V                                        |
  * |                          NEC D71051-10                                                            |
  * |                                                                                                   |
  * |              24.576MHz      SW1   SW2    LH52B256  LH52B256            DIPSW(8)   SW4    SW3      |
  * |---------------------------------------------------------------------------------------------------|
  *
+ *
  * Video Board
+ * -----------
  *
  * 837-12716 171-7332H MODEL3 STEP2 VIDEO BOARD
  * |---------------------------------------------------------------------------------------------------|
@@ -255,636 +589,369 @@
  * |                                                                                         M5M4V4169 |
  * |                                                                                         M5M4V4169 |
  * |  ADV7120KP30                                                                                      |
- * |                                                                                                   |
- * |                                                                                                   |
- * |            M5M410092FP                       M5M410092FP                                M5M4V4169 |
- * |  SEGA      (TQFP128)                         (TQFP128)                                  M5M4V4169 |
- * |  315-6061              M5M410092FP                                                                |
- * |  (BGA)                 (TQFP128)                                                        M5M4V4169 |
- * |            M5M410092FP                                                                  M5M4V4169 |
- * |            (TQFP128)       M5M410092FP                                                            |
- * |                            (TQFP128)         SEGA                      SEGA             M5M4V4169 |
- * |     SEGA      M5M410092FP                    315-6059                  315-6060         M5M4V4169 |
- * |     315-5648  (TQFP128)      M5M410092FP     (BGA)                     (BGA)                      |
- * |     (QFP64)                  (TQFP128)                    SEGA                                    |
- * |                                                           315-6060                      M5M4V4169 |
- * |                                                           (BGA)                         M5M4V4169 |
- * |                                                                                                   |
- * |                                                                                         M5M4V4169 |
- * |                                                                                         M5M4V4169 |
- * |  ADV7120KP30                                                                                      |
  * |  (PLCC44)                                                                                         |
  * |                                                   M5M4V4169  M5M4V4169  M5M4V4169  M5M4V4169      |
  * |                                                   M5M4V4169  M5M4V4169  M5M4V4169  M5M4V4169      |
  * |                                                                                                   |
  * |---------------------------------------------------------------------------------------------------|
  *
- * Scud Race
- * Sega, 1996
  *
- * Tis game runs on Sega Model 3 Step 1.5 hardware
+ * Security Board
+ * --------------
  *
- * Sound Board (bolted to outside of the metal box)
+ * 171-7405B
+ * |-------------------|
+ * |  CY7C199  28MHz   |
+ * | 315-5881 315-6050 |
+ * |CY7Y199            |
+ * |-------------------|
  *
- * PCB Layout
+ * 315-6050 Lattice ispLSI 2032
+ * 315-5881 TQFP100 stamped 317-0247-COM for Spikeout FE
  *
- * PCB Number: 837-10084 DIGITAL AUDIO BD (C) SEGA 1993
- * 84256     D71051GU-10                 D6376    SM5840
- * epr-19612
- * Z80             16MHz     SEGA                D65654GF102
- *                           315-5762            (QFP100)
- *                           (PLCC68)
- *                      20MHz           KM68257
- *                                      KM68257          84256
- *                                      KM68257
- *                                           12.288MHz   mpr-19603
- *                                                       mpr-19604
- *                                                       mpr-19605
- * DSW1                                                  mpr-19606
  *
- * Jumpers
- * JP1: 1-2 (Select 16M ROM on bank 1 - ic57 & ic58)
- * JP2: 1-2 (Select 16M ROM on bank 2 - ic59 & ic60)
+ * External MPEG Audio Board
+ * -------------------------
+ * This is the second version of the Model 3 Digital Audio Board used on
+ * Sega Rally 2, Daytona USA 2 and others and is mounted inside a metal box.
  *
- * ROM Board
+ * 837-12273 DIGITAL SOUND BD 2 SEGA 1995
+ * 171-7165D PC BD
+ * Sticker: 837-12273-92
+ * Sticker: 837-13376
+ * |-------------------------------------------------|
+ * |   CN1  CN2 R      CN5         CN6 LMC6484  CN7  |
+ * |315-5932    D71051 PQ30RV21 7805  D63210  D63210 |
+ * |PC910                      R      12.288MHz      |
+ * |         JP8                                     |
+ * |68EC000                   315-6028A              |
+ * |            33MHz                                |
+ * |KM62256                   *                      |
+ * |KM62256     MCM6206                              |
+ * |            MCM6206  JP4/5/6/7                   |
+ * |                     JP1/2/3             315-5934|
+ * |3771                                   JP10      |
+ * |                                       JP9       |
+ * |     EPROM.IC2                                   |
+ * | RGRG  MROM.IC18  MROM.IC20 MROM.IC22 MROM.IC24  |
+ * |DSW(4)   MROM.IC19  MROM.IC21 MROM.IC23 MROM.IC25|
+ * |-------------------------------------------------|
+ * Notes:
+ *     68000 - Motorola 68EC000FN12 CPU, clock 11.000MHz [33/3] (PLCC68)
+ * EPROM.IC2 - 27C1024 EPROM (DIP40)
+ *               - Sega Rally 2 : EPR-20641.IC2
+ *               - Daytona 2    : EPR-20886.IC2
+ *     MROM* - Mask ROM (DIP42)
+ *               - Sega Rally 2 : MPR-20637/38/39/40
+ *               - Daytona 2    : MPR-20887/88/89/90
+ *   KM62256 - Samsung KM62256 32kx8 SRAM (SOP28)
+ *   MCM6206 - Motorola MCM6206 32kx8 SRAM (SOP28)
+ *     PC910 - Sharp PC910 Optocoupler (DIP8)
+ *      7805 - 12V to 5V Voltage Regulator
+ *  PQ30RV21 - Sharp PQ30RV21 3.3V Voltage Regulator
+ *    MB3771 - Fujitsu MB3771 Master Reset IC (SOIC8)
+ *  315-5934 - GAL16V8 (PLCC20)
+ *  315-5932 - GAL16V8 (PLCC20)
+ *   LMC6484 - Texas Instruments LMC6484IM CMOS Quad Rail-to-Rail Input and Output Operational Amplifier (SOIC14)
+ *    D71051 - NEC uPD71051 Serial Control Unit USART, functionally equivalent to uPD8251 (SOP28)
+ *    D63210 - NEC uPD63210 16-bit D/A Converter with built-in Digital Filter for Audio (SOP28)
+ * 315-6028A - Sega custom chip, probably a NEC DSP, clock input 12.228MHz (QFP100)
+ *         * - Unpopulated position on bottom side of PCB for a NEC uPD77016 DSP. The Sega chip above may be similar to this
+ *         R - Red LED
+ *         G - Green LED
+ *       DSW - 4 position DIP switch, all OFF
+ *   JP1/2/3 - Jumpers to configure ROMs
+ * JP4/5/6/7 - Jumpers to configure ROMs
+ *       JP8 - Jumper tied to pin 26 (IPL1) of MC68EC000
+ *    JP9/10 - Jumpers to configure ROMs, tied to GAL16V8 315-5934
+ *       CN1 - 6-pin connector for MIDI TX+/TX-/RX+/RX- communication
+ *       CN2 - 4-pin connector (not used)
+ *       CN5 - 10-pin power input connector
+ *       CN6 - 5-pin connector for Left+/Left-/Right+/Right- Stereo Audio Output
+ *       CN7 - 5-pin connector (not used)
+ * ===================================================================================
  *
- * PCB Number: 837-11860 MODEL3 ROM BOARD (C) SEGA 1995
+ *     magtruck locations of interest
  *
- * (For dumping reference)
+ *     000006ee (word)  - incremented each vblank, used by mainline to busywait.
+ *     000006f5 (byte)  - shadow of current IRQ enable
+ *     000003f0 (dword) - shadow (from irq handler) of IRQ state on entry
  *
- * Jumpers    centre pin joins
- * JP3: 2-3   pin2 of ic 1 to 16 and pin 39 of ic 17 to 20
- * JP4: 2-3   pin2 of ic 1 to 16 and pin 39 of ic 17 to 20
- * JP5: 2-3   pin2 of ic 1 to 16 and pin 39 of ic 17 to 20
- * JP6: 2-3   pin2 of ic 1 to 16 and pin 39 of ic 17 to 20
- * JP7: 2-3   pin2 of ic 22 to 25 and pin 39 ic ic21
- * JP8: 2-3   pin32 of ic 22 to 25
- * JP9: 2-3   pin32 of ic 22 to 25
- * Jumper pos. 1 is +5V
+ *     00000500 - IRQ handler prologue/epilogue
+ *     00152250 - IRQ dispatcher
  *
- * JP1: 1-2   gnd
- * JP2: 2-3   +5v
- * Jumper pos. 1 is GND
- * Jumper pos. 3 is +5V
+ *     00151f48 - service routine for IRQ 0x02 (VBL)
+ *     00151ef8 - service routine for IRQ 0x04
+ *     00151ed8 - service routine for IRQ 0x08
+ *     0014b110 - service routine for IRQ 0x40 (SCSP)
+ */
+
+/*
+ * Differences from MAME:
  *
- *            pin1 joins
- * JP10: 1-2  pin32 of ic 26 to 41
+ * Written in C from the MAME version of October 2026, with the PCI bus, the
+ * Real3D DMA, the tilemap generator and the I/O controller as handlers at
+ * fixed addresses.
  *
- * All CROM ROMs are 32M MASK
- * ALL VROM ROMs are 16M MASK
+ * - The interrupts of the end of the vertical blanking are raised one time for
+ *   frame, instead that at every scanline, because each of them runs a long
+ *   handler. The Real3D buffer flips at the scanline programmed in the
+ *   tilemap generator, and the status register returns the flip, because the
+ *   games measure their speed with it.
+ * - The DMA transfers are immediate.
+ * - The interrupt of the sound board follows the time of the serial line, but
+ *   the bytes are never lost, also if the game doesn't wait for it.
+ * - The network board is not emulated, and the games need to be configured as
+ *   a single cabinet. The ones that otherwise wait for the network start with
+ *   these settings, and return to them at each start.
+ * - The program ROM banks mirrored are not duplicated in memory.
+ * - The PowerPC runs with a recompiler that accesses directly the RAM and
+ *   the program ROM, and that skips the loops that wait for an interrupt.
+ *   The common wait of the vertical blanking is patched to be one of them.
+ * - The digital sound boards are the ones of the Model 2 driver, with their
+ *   music at the level found there.
+ * - The video is drawn by an asynchronous thread, or by OpenGL, see
+ *   vidhrdw/model3.c and vidhrdw/model3gl.c.
+ * - The option of the Real3D that lets the sun darken the ambient light is a
+ *   setting of the games that enable it, instead of being read from the
+ *   configuration sent on the JTAG port.
+ * - The backup RAM starts cleared, because with all ones some games start with
+ *   the maximum number of credits.
+ * - The motor board of Ski Champ and the rod board of the fishing games are
+ *   simulated by the answers that the games wait for.
+ * - The gear levers follow the shift up and down buttons.
+ * - Scud Race, Sega Rally 2, Dirt Devils, Emergency Call Ambulance, Magical
+ *   Truck Adventure, The Ocean Hunter, L.A. Machineguns, Harley-Davidson, Ski
+ *   Champ and Star Wars Trilogy have the controls of their cabinets.
+ * - Le Mans 24, Star Wars Trilogy, the prototype of Emergency Call Ambulance
+ *   and all the versions of Sega Rally 2 have the patches to start without the
+ *   network and the feedback boards, and to pass the test of the JTAG port.
+ * - The deluxe versions of Scud Race have slow writes in the tile memory.
  */
 
 #include "driver.h"
+#include "state.h"
 #include "cpu/powerpc/ppc.h"
 #include "machine/eeprom.h"
 #include "machine/53c810.h"
+#include "machine/sega315_5881.h"
+#include "includes/model3.h"
+#include "includes/segadsb.h"
+#include "sound/scsp.h"
 
-int model3_irq_enable;
-int model3_irq_state;
+/* scanlines of a frame: 384 visible, and 40 of vertical blanking */
+#define MODEL3_VISIBLE_LINES 384
+#define MODEL3_BLANK_LINES 40
+#define MODEL3_REFRESH_RATE 57.524160
+#define MODEL3_LINE_TIME (1.0 / (MODEL3_REFRESH_RATE * (MODEL3_VISIBLE_LINES + MODEL3_BLANK_LINES)))
+
+/* the fixed CROM, followed by the 16 banks, or by the 8 ones mirrored twice */
+#define MODEL3_CROM_BANK_SIZE 0x800000
+
+/* input ports, in the order of the definitions */
+enum {
+	PORT_IN0, PORT_IN1, PORT_IN2, PORT_IN3, PORT_DSW,
+	PORT_AN0, PORT_AN7 = PORT_AN0 + 7,
+	PORT_LIGHT0_X, PORT_LIGHT0_Y, PORT_LIGHT1_X, PORT_LIGHT1_Y, PORT_OFFSCREEN
+};
+
+/* interrupts */
+/*
+ * 0x80: Unknown (no clearing logic in scud)
+ * 0x40: Sound board, ready to receive a byte
+ * 0x20: Unknown (no clearing logic in scud)
+ * 0x10: Network
+ * 0x08: Video, end of the vertical blanking
+ * 0x04: Video, end of the vertical blanking
+ * 0x02: Video, start of the vertical blanking
+ * 0x01: Video, end of the vertical blanking
+ */
+#define IRQ_SOUND 0x40
+#define IRQ_BLANK_START 0x02
+#define IRQ_BLANK_END 0x0d
+
 int model3_step;
-int model3_draw_crosshair = 0;
+int model3_light_unclamped;
+int model3_draw_crosshair;
+UINT64* model3_work_ram;
 UINT32* model3_vrom;
 
-static UINT64* work_ram;
-static UINT64* model3_backup;
-static int model3_crom_bank = 0;
-static int model3_controls_bank;
-static UINT32 real3d_device_id;
+static UINT64* backup_ram;
+static UINT64* security_ram;
 
-extern UINT64* paletteram64;
+static UINT8 irq_enable;
+static UINT8 irq_state;
+static UINT8 pci_irq_state;
 
-/* defined in machine/model3.c */
-extern void model3_machine_init(int step);
-extern int model3_tap_read(void);
-extern void model3_tap_write(int tck, int tms, int tdi, int trst);
-extern void model3_tap_reset(void);
-extern READ32_HANDLER(rtc72421_r);
-extern WRITE32_HANDLER(rtc72421_w);
+static UINT8 crom_bank;
+static int real3d_flip; /* index of the Real3D buffer in use, it changes every frame */
 
-/* defined in vidhrdw/model3.c */
-READ64_HANDLER(model3_char_r);
-WRITE64_HANDLER(model3_char_w);
-READ64_HANDLER(model3_tile_r);
-WRITE64_HANDLER(model3_tile_w);
-READ64_HANDLER(model3_vid_reg_r);
-WRITE64_HANDLER(model3_vid_reg_w);
-READ64_HANDLER(model3_palette_r);
-WRITE64_HANDLER(model3_palette_w);
-VIDEO_START(model3);
-VIDEO_UPDATE(model3);
-WRITE64_HANDLER(real3d_cmd_w);
-WRITE64_HANDLER(real3d_display_list_w);
-WRITE64_HANDLER(real3d_polygon_ram_w);
-void real3d_display_list_end(void);
-void real3d_display_list1_dma(UINT32 src, UINT32 dst, int length, int byteswap);
-void real3d_display_list2_dma(UINT32 src, UINT32 dst, int length, int byteswap);
-void real3d_vrom_texture_dma(UINT32 src, UINT32 dst, int length, int byteswap);
-void real3d_texture_fifo_dma(UINT32 src, int length, int byteswap);
-void real3d_polygon_ram_dma(UINT32 src, UINT32 dst, int length, int byteswap);
+static int step15_with_mpc106; /* set by the driver init */
+static int daytona2_board; /* set by the driver init */
 
-static void real3d_dma_callback(UINT32 src, UINT32 dst, int length, int byteswap);
+#define CHAR_BASE 0xf1000000
+#define CHAR_SIZE 0x000f8000
 
-#define BYTE_REVERSE32(x) (((x >> 24) & 0xff) | \
-	((x >> 8) & 0xff00) | \
-	((x << 8) & 0xff0000) | \
-	((x << 24) & 0xff000000))
+/*
+ * The deluxe versions of Scud Race queue one palette for each block of tiles
+ * copied by the CPU, in a queue of 128 entries, without checking if it is full.
+ * If the copy is as fast as the one in the main memory, the whole load of the
+ * race happens in a single frame, and the first palettes are lost. Then, give
+ * to the writes the time they take over the PCI bus.
+ */
+#define SLOW_CHAR_CYCLES 32
 
-static UINT32 pci_device_get_reg(int device, int reg)
+static int slow_char;
+
+static void* blank_end_timer;
+static void* flip_timer;
+
+static void update_irq_state(void)
 {
-	switch (device) {
-	case 11 : /* ??? */
-		switch (reg) {
-		case 0x14 :      return 0; /* ??? */
-		default :
-			fatalerror("pci_device_get_reg: Device 11, unknown reg %02X", reg);
-			break;
-		}
+	int state = (irq_enable & irq_state) || pci_irq_state;
 
-	case 13 : /* Real3D Controller chip */
-		switch (reg) {
-		case 0 :         return real3d_device_id; /* PCI Vendor ID & Device ID */
-		default :
-			fatalerror("pci_device_get_reg: Real3D controller, unknown reg %02X", reg);
-			break;
-		}
-		break;
-
-	case 14 : /* NCR 53C810 SCSI Controller */
-		switch (reg) {
-		case 0 :         return 0x00011000; /* PCI Vendor ID (0x1000 = LSI Logic) */
-		default :
-			fatalerror("pci_device_get_reg: SCSI Controller, unknown reg %02X", reg);
-			break;
-		}
-		break;
-	case 16 : /* ??? (Used by Daytona 2) */
-		switch (reg) {
-		case 0 :         return 0x182711db; /* PCI Vendor ID & Device ID, 315-6183 ??? */
-		default :
-			fatalerror("pci_device_get_reg: Device 16, unknown reg %02X", reg);
-			break;
-		}
-		break;
-
-	default :
-		fatalerror("pci_device_get_reg: Unknown device %d, reg %02X", device, reg);
-		break;
-	}
-
-	return 0;
+	cpunum_set_input_line(0, INPUT_LINE_IRQ0, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
-static void pci_device_set_reg(int device, int reg, UINT32 value)
+void model3_set_irq_line(UINT8 bit, int state)
 {
-	switch (device) {
-	case 11 : /* Unknown device for now !!! */
-		switch (reg) {
-		case 0x01 : /* ??? */
-			break;
-		case 0x04 : /* ??? */
-			break;
-		case 0x10 : /* ??? */
-			break;
-		case 0x11 :
-			break;
-		case 0x14 : /* ??? */
-			break;
-		default :
-			fatalerror("pci_device_set_reg: Unknown device (11), unknown reg %02X %08X", reg, value);
-			break;
-		}
-		break;
-
-	case 13 : /* Real3D Controller chip */
-		switch (reg) {
-		case 0x01 : /* ??? */
-			break;
-		case 0x03 :
-			break;
-		case 0x04 : /* ??? */
-			break;
-		default :
-			fatalerror("pci_device_set_reg: Real3D controller, unknown reg %02X %08X", reg, value);
-			break;
-		}
-		break;
-
-	case 14 : /* NCR 53C810 SCSI Controller */
-		switch (reg) {
-		case 0x04 / 4 : /* Status / Command */
-			break;
-		case 0x0c / 4 : /* Header Type / Latency Timer / Cache Line Size */
-			break;
-		case 0x14 / 4 : /* Base Address One (Memory) */
-			break;
-		default :
-			fatalerror("pci_device_set_reg: SCSI Controller, unknown reg %02X, %08X", reg, value);
-			break;
-		}
-		break;
-
-	case 16 : /* ??? (Used by Daytona 2) */
-		switch (reg) {
-		case 4 : /* Base address ? (set to 0xC3000000) */
-			break;
-		default :
-			fatalerror("pci_device_set_reg: Device 16, unknown reg %02X, %08X", reg, value);
-			break;
-		}
-		break;
-
-	default :
-		fatalerror("pci_device_set_reg: Unknown device %d, reg %02X, %08X", device, reg, value);
-		break;
-	}
+	if (state != CLEAR_LINE)
+		irq_state |= bit;
+	else
+		irq_state &= ~bit;
+	update_irq_state();
 }
 
-static UINT32 mpc105_regs[0x40];
-static UINT32 mpc105_addr;
-static int pci_bus;
-static int pci_device;
-static int pci_function;
-static int pci_reg;
+/* PCI configuration space */
 
-static READ64_HANDLER(mpc105_addr_r)
+static UINT32 mpc_regs[0x40];
+static UINT32 mpc_addr;
+static UINT8 pci_device;
+static UINT8 pci_reg;
+
+static UINT32 pci_device_get_reg(void)
+{
+	UINT32 id;
+
+	/* device ID and vendor ID */
+	switch (pci_device) {
+	case 13 : id = model3_step < 0x20 ? 0x16c311db : 0x178611db; break; /* Real3D 315-5827, or its DMA 315-6022 */
+	case 14 : id = model3_step < 0x20 ? 0x00011000 : 0xffffffff; break; /* NCR 53C810 SCSI */
+	case 16 : id = 0x182711db; break; /* Daytona 2 ROM board 315-6183 */
+	default : return 0xffffffff;
+	}
+	return pci_reg == 0 ? id : 0;
+}
+
+/* The two Motorola bridges, MPC105 and MPC106, are the same for the games */
+
+static READ64_HANDLER(mpc_addr_r)
+{
+	return (UINT64)mpc_addr << 32;
+}
+
+static WRITE64_HANDLER(mpc_addr_w)
 {
 	if (!(mem_mask & U64(0xffffffff00000000))) {
-		return (UINT64)mpc105_addr << 32;
-	}
-	return 0;
-}
+		UINT32 d = model3_swap32(data >> 32);
 
-static WRITE64_HANDLER(mpc105_addr_w)
-{
-	if (!(mem_mask & U64(0xffffffff00000000))) {
-		UINT32 d = BYTE_REVERSE32((UINT32)(data >> 32));
-		mpc105_addr = data >> 32;
-
-		pci_bus = (d >> 16) & 0xff;
+		mpc_addr = data >> 32;
 		pci_device = (d >> 11) & 0x1f;
-		pci_function = (d >> 8) & 0x7;
 		pci_reg = (d >> 2) & 0x3f;
 	}
 }
 
-static READ64_HANDLER(mpc105_data_r)
+static READ64_HANDLER(mpc_data_r)
 {
+	UINT64 value = model3_swap32(pci_device ? pci_device_get_reg() : mpc_regs[pci_reg]);
+
+	return (value << 32) | value;
+}
+
+static WRITE64_HANDLER(mpc_data_w)
+{
+	/* the registers of the other devices are not needed */
 	if (pci_device == 0) {
-		return ((UINT64)(BYTE_REVERSE32(mpc105_regs[(pci_reg / 2) + 1])) << 32) |
-			((UINT64)(BYTE_REVERSE32(mpc105_regs[(pci_reg / 2) + 0])));
-	}
-	return BYTE_REVERSE32(pci_device_get_reg(pci_device, pci_reg));
-}
+		UINT32 value = model3_swap32(mpc_regs[pci_reg]);
+		int shift = (mem_mask >> 32) != 0xffffffff ? 32 : 0;
+		UINT32 mask = mem_mask >> shift;
 
-static WRITE64_HANDLER(mpc105_data_w)
-{
-	if (pci_device == 0) {
-		mpc105_regs[(pci_reg / 2) + 1] = BYTE_REVERSE32((UINT32)(data >> 32));
-		mpc105_regs[(pci_reg / 2) + 0] = BYTE_REVERSE32((UINT32)(data));
-		return;
-	}
-	if (!(mem_mask & 0xffffffff)) {
-		pci_device_set_reg(pci_device, pci_reg, BYTE_REVERSE32((UINT32)data));
+		value = (value & mask) | ((UINT32)(data >> shift) & ~mask);
+		mpc_regs[pci_reg] = model3_swap32(value);
 	}
 }
 
-static READ64_HANDLER(mpc105_reg_r)
+static READ64_HANDLER(mpc_reg_r)
 {
-	return ((UINT64)(mpc105_regs[(offset * 2) + 0]) << 32) |
-		(UINT64)(mpc105_regs[(offset * 2) + 1]);
+	return ((UINT64)mpc_regs[(offset * 2) + 0] << 32) | mpc_regs[(offset * 2) + 1];
 }
 
-static WRITE64_HANDLER(mpc105_reg_w)
+static WRITE64_HANDLER(mpc_reg_w)
 {
-	mpc105_regs[(offset * 2) + 0] = (UINT32)(data >> 32);
-	mpc105_regs[(offset * 2) + 1] = (UINT32)data;
+	mpc_regs[(offset * 2) + 0] = data >> 32;
+	mpc_regs[(offset * 2) + 1] = data;
 }
 
 static void mpc105_init(void)
 {
-	/* set reset values */
-	memset(mpc105_regs, 0, sizeof(mpc105_regs));
-	mpc105_regs[0x00 / 4] = 0x00011057; /* Vendor ID & Device ID */
-	mpc105_regs[0x04 / 4] = 0x00800006; /* PCI Command & PCI Status */
-	mpc105_regs[0x08 / 4] = 0x00060000; /* Class code */
-	mpc105_regs[0xa8 / 4] = 0x0010ff00; /* Processor interface configuration 1 */
-	mpc105_regs[0xac / 4] = 0x060c000c; /* Processor interface configuration 2 */
-	mpc105_regs[0xb8 / 4] = 0x04000000;
-	mpc105_regs[0xf0 / 4] = 0x0000ff02; /* Memory control configuration 1 */
-	mpc105_regs[0xf4 / 4] = 0x00030000; /* Memory control configuration 2 */
-	mpc105_regs[0xfc / 4] = 0x00000010; /* Memory control configuration 4 */
-}
-
-static UINT32 mpc106_regs[0x40];
-static UINT32 mpc106_addr;
-
-static READ64_HANDLER(mpc106_addr_r)
-{
-	if (!(mem_mask & U64(0xffffffff00000000))) {
-		return (UINT64)mpc106_addr << 32;
-	}
-	return 0;
-}
-
-static WRITE64_HANDLER(mpc106_addr_w)
-{
-	if (!(mem_mask & U64(0xffffffff00000000))) {
-		UINT32 d = BYTE_REVERSE32((UINT32)(data >> 32));
-
-		if (((d >> 8) & 0xffffff) == 0x800000) {
-			mpc106_addr = d & 0xff;
-		} else {
-			mpc106_addr = data >> 32;
-
-			pci_bus = (d >> 16) & 0xff;
-			pci_device = (d >> 11) & 0x1f;
-			pci_function = (d >> 8) & 0x7;
-			pci_reg = (d >> 2) & 0x3f;
-		}
-	}
-}
-
-static READ64_HANDLER(mpc106_data_r)
-{
-	if (pci_device == 0) {
-		return ((UINT64)(BYTE_REVERSE32(mpc106_regs[(pci_reg / 2) + 1])) << 32) |
-			((UINT64)(BYTE_REVERSE32(mpc106_regs[(pci_reg / 2) + 0])));
-	}
-	if (!(mem_mask & U64(0xffffffff00000000))) {
-		return (UINT64)(BYTE_REVERSE32(pci_device_get_reg(pci_device, pci_reg))) << 32;
-	} else {
-		return (UINT64)(BYTE_REVERSE32(pci_device_get_reg(pci_device, pci_reg)));
-	}
-}
-
-static WRITE64_HANDLER(mpc106_data_w)
-{
-	if (pci_device == 0) {
-		mpc106_regs[(pci_reg / 2) + 1] = BYTE_REVERSE32((UINT32)(data >> 32));
-		mpc106_regs[(pci_reg / 2) + 0] = BYTE_REVERSE32((UINT32)(data));
-		return;
-	}
-	if (!(mem_mask & 0xffffffff)) {
-		pci_device_set_reg(pci_device, pci_reg, BYTE_REVERSE32((UINT32)data));
-	}
-}
-
-static READ64_HANDLER(mpc106_reg_r)
-{
-	return ((UINT64)(mpc106_regs[(offset * 2) + 0]) << 32) |
-		(UINT64)(mpc106_regs[(offset * 2) + 1]);
-}
-
-static WRITE64_HANDLER(mpc106_reg_w)
-{
-	mpc106_regs[(offset * 2) + 0] = (UINT32)(data >> 32);
-	mpc106_regs[(offset * 2) + 1] = (UINT32)data;
+	memset(mpc_regs, 0, sizeof(mpc_regs));
+	mpc_regs[0x00 / 4] = 0x00011057; /* Vendor ID & Device ID */
+	mpc_regs[0x04 / 4] = 0x00800006; /* PCI Command & PCI Status */
+	mpc_regs[0x08 / 4] = 0x00060000; /* Class code */
+	mpc_regs[0xa8 / 4] = 0x0010ff00; /* Processor interface configuration 1 */
+	mpc_regs[0xac / 4] = 0x060c000c; /* Processor interface configuration 2 */
+	mpc_regs[0xb8 / 4] = 0x04000000;
+	mpc_regs[0xf0 / 4] = 0x0000ff02; /* Memory control configuration 1 */
+	mpc_regs[0xf4 / 4] = 0x00030000; /* Memory control configuration 2 */
+	mpc_regs[0xfc / 4] = 0x00000010; /* Memory control configuration 4 */
 }
 
 static void mpc106_init(void)
 {
-	/* set reset values */
-	memset(mpc106_regs, 0, sizeof(mpc106_regs));
-	mpc106_regs[0x00 / 4] = 0x00021057; /* Vendor ID & Device ID */
-	mpc106_regs[0x04 / 4] = 0x00800006; /* PCI Command & PCI Status */
-	mpc106_regs[0x08 / 4] = 0x00060000; /* Class code */
-	mpc106_regs[0x0c / 4] = 0x00000800; /* Cache line size */
-	mpc106_regs[0x70 / 4] = 0x00cd0000; /* Output driver control */
-	mpc106_regs[0xa8 / 4] = 0x0010ff00; /* Processor interface configuration 1 */
-	mpc106_regs[0xac / 4] = 0x060c000c; /* Processor interface configuration 2 */
-	mpc106_regs[0xb8 / 4] = 0x04000000;
-	mpc106_regs[0xc0 / 4] = 0x00000100; /* Error enabling 1 */
-	mpc106_regs[0xe0 / 4] = 0x00420fff; /* Emulation support configuration 1 */
-	mpc106_regs[0xe8 / 4] = 0x00200000; /* Emulation support configuration 2 */
-	mpc106_regs[0xf0 / 4] = 0x0000ff02; /* Memory control configuration 1 */
-	mpc106_regs[0xf4 / 4] = 0x00030000; /* Memory control configuration 2 */
-	mpc106_regs[0xfc / 4] = 0x00000010; /* Memory control configuration 4 */
+	mpc105_init();
+	mpc_regs[0x00 / 4] = 0x00021057; /* Vendor ID & Device ID */
+	mpc_regs[0x0c / 4] = 0x00000800; /* Cache line size */
+	mpc_regs[0x70 / 4] = 0x00cd0000; /* Output driver control */
+	mpc_regs[0xc0 / 4] = 0x00000100; /* Error enabling 1 */
+	mpc_regs[0xe0 / 4] = 0x00420fff; /* Emulation support configuration 1 */
+	mpc_regs[0xe8 / 4] = 0x00200000; /* Emulation support configuration 2 */
 }
+
+/* SCSI controller, used by the Step 1.x as DMA */
 
 static READ64_HANDLER(scsi_r)
 {
-	int reg = offset * 8;
 	UINT64 r = 0;
-	if (!(mem_mask & U64(0xff00000000000000))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 0) << 56;
-	}
-	if (!(mem_mask & U64(0x00ff000000000000))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 1) << 48;
-	}
-	if (!(mem_mask & U64(0x0000ff0000000000))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 2) << 40;
-	}
-	if (!(mem_mask & U64(0x000000ff00000000))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 3) << 32;
-	}
-	if (!(mem_mask & U64(0x00000000ff000000))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 4) << 24;
-	}
-	if (!(mem_mask & U64(0x0000000000ff0000))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 5) << 16;
-	}
-	if (!(mem_mask & U64(0x000000000000ff00))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 6) << 8;
-	}
-	if (!(mem_mask & U64(0x00000000000000ff))) {
-		r |= (UINT64)lsi53c810_reg_r(reg + 7) << 0;
-	}
+	int i;
 
+	for (i = 0; i < 8; ++i) {
+		int shift = 56 - i * 8;
+		if (!((mem_mask >> shift) & 0xff))
+			r |= (UINT64)lsi53c810_reg_r(offset * 8 + i) << shift;
+	}
 	return r;
 }
 
 static WRITE64_HANDLER(scsi_w)
 {
-	int reg = offset * 8;
-	if (!(mem_mask & U64(0xff00000000000000))) {
-		lsi53c810_reg_w(reg + 0, data >> 56);
-	}
-	if (!(mem_mask & U64(0x00ff000000000000))) {
-		lsi53c810_reg_w(reg + 1, data >> 48);
-	}
-	if (!(mem_mask & U64(0x0000ff0000000000))) {
-		lsi53c810_reg_w(reg + 2, data >> 40);
-	}
-	if (!(mem_mask & U64(0x000000ff00000000))) {
-		lsi53c810_reg_w(reg + 3, data >> 32);
-	}
-	if (!(mem_mask & U64(0x00000000ff000000))) {
-		lsi53c810_reg_w(reg + 4, data >> 24);
-	}
-	if (!(mem_mask & U64(0x0000000000ff0000))) {
-		lsi53c810_reg_w(reg + 5, data >> 16);
-	}
-	if (!(mem_mask & U64(0x000000000000ff00))) {
-		lsi53c810_reg_w(reg + 6, data >> 8);
-	}
-	if (!(mem_mask & U64(0x00000000000000ff))) {
-		lsi53c810_reg_w(reg + 7, data >> 0);
+	int i;
+
+	for (i = 0; i < 8; ++i) {
+		int shift = 56 - i * 8;
+		if (!((mem_mask >> shift) & 0xff))
+			lsi53c810_reg_w(offset * 8 + i, data >> shift);
 	}
 }
 
 static UINT32 scsi_fetch(UINT32 dsp)
 {
-	UINT32 result;
-	result = program_read_dword_64be(dsp);
-	return BYTE_REVERSE32(result);
+	return model3_swap32(program_read_dword_64be(dsp));
 }
 
-static void scsi_irq_callback(void)
+static void pci_irq(int state)
 {
-	model3_irq_state |= model3_irq_enable & ~0x60; /* FIXME: enable only SCSI interrupt */
-	cpunum_set_input_line(0, INPUT_LINE_IRQ1, ASSERT_LINE);
-}
-
-static UINT32 dma_data;
-static UINT32 dma_status;
-static UINT32 dma_source;
-static UINT32 dma_dest;
-static UINT32 dma_endian;
-static UINT32 dma_irq;
-
-static READ64_HANDLER(real3d_dma_r)
-{
-	switch (offset) {
-	case 1 :
-		return (dma_irq << 24) | (dma_endian << 8);
-	case 2 :
-		if (!(mem_mask & U64(0x00000000ffffffff))) {
-			return dma_data;
-		}
-		break;
-	}
-	printf("real3d_dma_r: %08X, %08X%08X\n", offset, (UINT32)(mem_mask >> 32), (UINT32)(mem_mask));
-	return 0;
-}
-
-static WRITE64_HANDLER(real3d_dma_w)
-{
-	switch (offset) {
-	case 0 :
-		if (!(mem_mask & U64(0xffffffff00000000))) { /* DMA source address */
-			dma_source = BYTE_REVERSE32((UINT32)(data >> 32));
-			return;
-		}
-		if (!(mem_mask & U64(0x00000000ffffffff))) { /* DMA destination address */
-			dma_dest = BYTE_REVERSE32((UINT32)(data));
-			return;
-		}
-		break;
-	case 1 :
-		if (!(mem_mask & U64(0xffffffff00000000))) { /* DMA length */
-			int length = BYTE_REVERSE32((UINT32)(data >> 32)) * 4;
-			if (dma_endian & 0x80) {
-				real3d_dma_callback(dma_source, dma_dest, length, 0);
-			} else {
-				real3d_dma_callback(dma_source, dma_dest, length, 1);
-			}
-			dma_irq |= 0x01;
-			scsi_irq_callback();
-			return;
-		} else if (!(mem_mask & U64(0x0000000000ff0000))) {
-			if (data & 0x10000) {
-				dma_irq &= ~0x1;
-			}
-			return;
-		} else if (!(mem_mask & U64(0x000000000000ff00))) {
-			dma_endian = (data >> 8) & 0xff;
-			return;
-		}
-		break;
-	case 2 :
-		if (!(mem_mask & U64(0xffffffff00000000))) { /* DMA command */
-			UINT32 cmd = BYTE_REVERSE32((UINT32)(data >> 32));
-			if (cmd & 0x20000000) {
-				dma_data = BYTE_REVERSE32(real3d_device_id); /* (PCI Vendor & Device ID) */
-			} else if (cmd & 0x80000000) {
-				dma_status ^= 0xffffffff;
-				dma_data = dma_status;
-			}
-			return;
-		}
-		if (!(mem_mask & U64(0x00000000ffffffff))) { /* ??? */
-			dma_data = 0xffffffff;
-			return;
-		}
-		return;
-		break;
-	}
-	fatalerror("real3d_dma_w: %08X, %08X%08X, %08X%08X", offset, (UINT32)(data >> 32), (UINT32)(data), (UINT32)(mem_mask >> 32), (UINT32)(mem_mask));
-}
-
-static void real3d_dma_callback(UINT32 src, UINT32 dst, int length, int byteswap)
-{
-	switch (dst >> 24) {
-	case 0x88 : /* Display List End Trigger */
-		real3d_display_list_end();
-		break;
-	case 0x8c : /* Display List RAM 2 */
-		real3d_display_list2_dma(src, dst, length, byteswap);
-		break;
-	case 0x8e : /* Display List RAM 1 */
-		real3d_display_list1_dma(src, dst, length, byteswap);
-		break;
-	case 0x90 : /* VROM Texture Download */
-		real3d_vrom_texture_dma(src, dst, length, byteswap);
-		break;
-	case 0x94 : /* Texture FIFO */
-		real3d_texture_fifo_dma(src, length, byteswap);
-		break;
-	case 0x98 : /* Polygon RAM */
-		real3d_polygon_ram_dma(src, dst, length, byteswap);
-		break;
-	case 0x9c : /* Unknown */
-		break;
-	default :
-		fatalerror("dma_callback: %08X, %08X, %d at %08X", src, dst, length, activecpu_get_pc());
-		break;
-	}
-}
-
-/* this is a 93C46 but with reset delay that is needed by Lost World */
-static struct EEPROM_interface eeprom_interface =
-{
-	6, /* address bits */
-	16, /* data bits */
-	"*110", /*  read command */
-	"*101", /* write command */
-	"*111", /* erase command */
-	"*10000xxxx", /* lock command */
-	"*10011xxxx", /* unlock command */
-	1, /* enable_multi_read */
-	5 /* reset_delay (Lost World needs this, very similar to wbeachvl in playmark.c) */
-};
-
-static void eeprom_handler(mame_file* file, int read_or_write)
-{
-	if (read_or_write)
-		EEPROM_save(file);
-	else {
-		EEPROM_init(&eeprom_interface);
-		if (file) EEPROM_load(file);
-	}
-}
-
-static NVRAM_HANDLER(model3)
-{
-	if (mame_stricmp(Machine->gamedrv->name, "lostwsga") == 0 ||
-		mame_stricmp(Machine->gamedrv->name, "dirtdvls") == 0 ||
-		mame_stricmp(Machine->gamedrv->name, "dirtdvla") == 0 ||
-		mame_stricmp(Machine->gamedrv->name, "lemans24") == 0 ||
-		mame_stricmp(Machine->gamedrv->name, "von2") == 0 ||
-		mame_stricmp(Machine->gamedrv->name, "von254g") == 0) {
-		eeprom_handler(file, read_or_write);
-	} else {
-		nvram_handler_93C46(file, read_or_write);
-	}
-
-	if (read_or_write) {
-		mame_fwrite(file, model3_backup, 0x1ffff);
-	} else {
-		if (file) {
-			mame_fread(file, model3_backup, 0x1ffff);
-		}
-	}
+	pci_irq_state = state;
+	update_irq_state();
 }
 
 static SCSIConfigTable scsi_dev_table =
@@ -898,262 +965,604 @@ static SCSIConfigTable scsi_dev_table =
 static struct LSI53C810interface scsi_intf =
 {
 	&scsi_dev_table, /* SCSI device table */
-	&scsi_irq_callback,
-	&real3d_dma_callback,
+	&pci_irq,
+	&model3_real3d_dma,
 	&scsi_fetch,
 };
 
-static void model3_init(int step)
+/* Real3D status */
+
+static UINT32 real3d_status(void)
 {
-	model3_step = step;
-	memory_set_bankptr(1, memory_region(REGION_USER1) + 0x800000); /* banked CROM */
+	return real3d_flip ? 0xffffffff : 0xfdffffff;
+}
 
-	model3_machine_init(step); /* step 1.5 */
-	model3_tap_reset();
+static READ64_HANDLER(real3d_status_r)
+{
+	UINT64 r = U64(0xffffffffffffffff);
 
-	if (step < 0x20) {
-		if (mame_stricmp(Machine->gamedrv->name, "vs215") == 0 ||
-			mame_stricmp(Machine->gamedrv->name, "vs29815") == 0 ||
-			mame_stricmp(Machine->gamedrv->name, "bass") == 0) {
-			mpc106_init();
-		} else {
-			mpc105_init();
-		}
-		lsi53c810_init(&scsi_intf);
-		real3d_device_id = 0x16c311db; /* PCI Vendor ID (11db = SEGA), Device ID (16c3 = 315-5827) */
-	} else {
-		mpc106_init();
-		real3d_device_id = 0x178611db; /* PCI Vendor ID (11db = SEGA), Device ID (1786 = 315-6022) */
+	if (offset == 0)
+		r = ((UINT64)model3_swap32(real3d_status()) << 32) | 0xffffffff;
+	return r;
+}
+
+/* Real3D DMA of the Step 2.x */
+
+static UINT32 dma_data;
+static UINT32 dma_source;
+static UINT32 dma_dest;
+static UINT8 dma_control;
+static UINT8 dma_irq;
+
+static READ64_HANDLER(real3d_dma_r)
+{
+	switch (offset) {
+	case 1 : return ((UINT32)dma_irq << 24) | ((UINT32)dma_control << 8);
+	case 2 : return dma_data;
+	default : return 0;
 	}
 }
 
-static MACHINE_RESET(model3_10)
+static WRITE64_HANDLER(real3d_dma_w)
 {
-	model3_init(0x10);
-}
-static MACHINE_RESET(model3_15)
-{
-	model3_init(0x15);
-}
-static MACHINE_RESET(model3_20)
-{
-	model3_init(0x20);
-}
-static MACHINE_RESET(model3_21)
-{
-	model3_init(0x21);
+	UINT32 high = model3_swap32(data >> 32);
+	UINT32 low = model3_swap32(data);
+
+	switch (offset) {
+	case 0 : /* source and destination address */
+		if (!(mem_mask & U64(0xffffffff00000000)))
+			dma_source = high;
+		if (!(mem_mask & U64(0x00000000ffffffff)))
+			dma_dest = low;
+		break;
+	case 1 :
+		if (!(mem_mask & U64(0xffffffff00000000))) { /* length */
+			model3_real3d_dma(dma_source, dma_dest, high * 4, !(dma_control & 0x80));
+			if (dma_control & 0x01) {
+				dma_irq |= 0x01;
+				pci_irq(1);
+			}
+		}
+		if (!(mem_mask & U64(0x0000000000ff0000))) { /* interrupt acknowledge */
+			if (data & 0x10000) {
+				dma_irq &= ~0x01;
+				pci_irq(0);
+			}
+		}
+		if (!(mem_mask & U64(0x000000000000ff00)))
+			dma_control = data >> 8;
+		break;
+	case 2 :
+		if (!(mem_mask & U64(0xffffffff00000000))) { /* query */
+			if (high & 0x20000000)
+				dma_data = model3_swap32((high & 0xfc) ? 0 : 0x16c311db); /* configuration space of the Real3D 315-5827 */
+			else if (high & 0x80000000)
+				dma_data = model3_swap32((high & 0x3c) ? 0xffffffff : real3d_status());
+		}
+		if (!(mem_mask & U64(0x00000000ffffffff)))
+			dma_data = 0xffffffff;
+		break;
+	}
 }
 
-static UINT32 eeprom_bit = 0;
+/* backup memory */
 
-static UINT64 controls_2;
-static UINT64 controls_3;
-static UINT8 model3_serial_fifo1;
-static UINT8 model3_serial_fifo2;
-static int lightgun_reg_sel;
-static int adc_channel;
+static struct EEPROM_interface eeprom_interface =
+{
+	6, /* address bits */
+	16, /* data bits */
+	"*110", /*  read command */
+	"*101", /* write command */
+	"*111", /* erase command */
+	"*10000xxxx", /* lock command */
+	"*10011xxxx", /* unlock command */
+	1, /* enable_multi_read */
+	5 /* reset_delay, the 93C46 is busy after a write, and Lost World checks it */
+};
+
+/*
+ * The games of the twin cabinets start as the master of a network, and they
+ * wait forever for the network board. Because of this they start with the
+ * settings of a single deluxe cabinet, as written in the EEPROM by their test
+ * mode: a header with the ID and the checksum, and two copies of the same data.
+ */
+#define SETTINGS_HEADER 12
+#define SETTINGS_COPY 58
+#define SETTINGS_SIZE (SETTINGS_HEADER + SETTINGS_COPY)
+
+static const UINT8 scud_settings[SETTINGS_SIZE] = {
+	0x4d, 0x33, 0x53, 0x45, 0x47, 0x41, 0xa2, 0xd9, 0xa2, 0x18, 0x01, 0x03,
+	0x00, 0x02, 0x00, 0x01, 0xff, 0xff, 0xff, 0x01, 0x01, 0x01, 0x00, 0x01,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00,
+	0x80, 0x80, 0x03
+};
+
+static const UINT8 scudau_settings[SETTINGS_SIZE] = {
+	0x4d, 0x33, 0x53, 0x45, 0x47, 0x41, 0xe3, 0x0a, 0xa2, 0x18, 0x01, 0x04,
+	0x00, 0x02, 0x00, 0x01, 0xff, 0xff, 0xff, 0x01, 0x01, 0x01, 0x00, 0x01,
+	0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00,
+	0x80, 0x80, 0x03
+};
+
+static const UINT8 scudplus_settings[SETTINGS_SIZE] = {
+	0x4d, 0x33, 0x53, 0x45, 0x47, 0x41, 0xf3, 0x71, 0xa2, 0x18, 0x01, 0x05,
+	0x00, 0x02, 0x00, 0x01, 0xff, 0xff, 0xff, 0x01, 0x01, 0x01, 0x00, 0x01,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00,
+	0x80, 0x80, 0x03, 0x00, 0x04, 0x03, 0x04, 0x03, 0x06
+};
+
+static const UINT8 daytona2_settings[SETTINGS_SIZE] = {
+	0x4d, 0x33, 0x53, 0x45, 0x47, 0x41, 0x3f, 0x7b, 0xa2, 0x10, 0x01, 0x43,
+	0x00, 0x02, 0x00, 0x04, 0x02, 0xff, 0xff, 0x01, 0x01, 0x01, 0x00, 0x01,
+	0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00,
+	0x80, 0x80, 0x03, 0x00, 0x00, 0x00, 0x08, 0x08, 0x04, 0x02, 0x08, 0x08,
+	0x08, 0x08, 0x01, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x07, 0x07
+};
+
+static const UINT8 dayto2pe_settings[SETTINGS_SIZE] = {
+	0x4d, 0x33, 0x53, 0x45, 0x47, 0x41, 0x56, 0xe3, 0xa2, 0x10, 0x01, 0x44,
+	0x00, 0x02, 0x00, 0x04, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01,
+	0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x00,
+	0x80, 0x80, 0x03, 0x01, 0x00, 0x00, 0x01, 0x08, 0x04, 0x02, 0x01, 0x01,
+	0x01, 0x01, 0x01, 0x02, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x07, 0x07,
+	0x24, 0x14
+};
+
+static const UINT8* default_settings; /* set by the driver init */
+
+/* offsets in the data of the settings */
+#define SETTINGS_CABINET 1 /* 1 for twin, 2 for deluxe */
+#define SETTINGS_LINK_ID 18 /* 0 for a single cabinet */
+#define SETTINGS_LINK_COUNT 20
+
+/**
+ * Sets the single deluxe cabinet in the loaded EEPROM, if a network is set.
+ *
+ * It happens with the files saved without the default settings, or if the
+ * network is enabled in the test mode, and then the game doesn't start anymore.
+ */
+static void settings_single_cabinet(void)
+{
+	UINT8* eeprom = EEPROM_get_data_pointer(0);
+	UINT8* data = eeprom + SETTINGS_HEADER;
+	UINT16 crc = 0;
+	int i, j;
+
+	if (!data[SETTINGS_LINK_ID] && !data[SETTINGS_LINK_COUNT])
+		return;
+
+	data[SETTINGS_CABINET] = 2;
+	data[SETTINGS_LINK_ID] = 0;
+	data[SETTINGS_LINK_COUNT] = 0;
+
+	/* CRC-16 with the polynomial 0x1021 */
+	for (i = 0; i < SETTINGS_COPY; ++i) {
+		crc ^= data[i] << 8;
+		for (j = 0; j < 8; ++j)
+			crc = (crc << 1) ^ (crc & 0x8000 ? 0x1021 : 0);
+	}
+	eeprom[6] = crc >> 8;
+	eeprom[7] = crc & 0xff;
+
+	memcpy(data + SETTINGS_COPY, data, SETTINGS_COPY);
+}
+
+static NVRAM_HANDLER(model3)
+{
+	if (read_or_write) {
+		EEPROM_save(file);
+		mame_fwrite(file, backup_ram, 0x20000);
+	} else {
+		EEPROM_init(&eeprom_interface);
+		/* with all ones some games start with the maximum number of credits */
+		memset(backup_ram, 0, 0x20000);
+		if (file) {
+			EEPROM_load(file);
+			mame_fread(file, backup_ram, 0x20000);
+			if (default_settings)
+				settings_single_cabinet();
+		} else if (default_settings) {
+			UINT8 data[SETTINGS_SIZE + SETTINGS_COPY];
+
+			memcpy(data, default_settings, SETTINGS_SIZE);
+			memcpy(data + SETTINGS_SIZE, default_settings + SETTINGS_HEADER, SETTINGS_COPY);
+			EEPROM_set_data(data, sizeof(data));
+		}
+	}
+}
+
+/* sound board serial line */
+
+/* time to send a byte, 10 bits at 31.25 kbaud */
+#define UART_BYTE_TIME TIME_IN_USEC(320)
+/* time for the transmitter to take a byte, the games wait for the interrupt to clear after writing it */
+#define UART_BUSY_TIME TIME_IN_USEC(6)
+
+static UINT8 uart_enable;
+static UINT8 uart_busy; /* the last byte written is not yet taken */
+static UINT8 uart_count; /* bytes to send, one in the transmitter and one in the buffer */
+static void* uart_byte_timer;
+static void* uart_busy_timer;
+
+static void uart_update(void)
+{
+	model3_set_irq_line(IRQ_SOUND, uart_enable && !uart_busy && uart_count < 2 ? ASSERT_LINE : CLEAR_LINE);
+}
+
+static void uart_byte_callback(int param)
+{
+	--uart_count;
+	if (uart_count)
+		timer_adjust(uart_byte_timer, UART_BYTE_TIME, 0, 0);
+	uart_update();
+}
+
+static void uart_busy_callback(int param)
+{
+	uart_busy = 0;
+	uart_update();
+}
+
+static READ64_HANDLER(model3_sound_r)
+{
+	/* the magtruck country check reads the status 0x83, and the data 0 */
+	return (offset & 1) ? 0 : 0x83000000;
+}
+
+static WRITE64_HANDLER(model3_sound_w)
+{
+	if (offset & 1)
+		return;
+
+	if (!(mem_mask & U64(0xff00000000000000))) { /* data */
+		/*
+		 * The Lost World writes its commands of 3 bytes without waiting, and
+		 * the real transmitter would lose some of them. Because of this the
+		 * sound board receives all the bytes, and only the interrupt follows
+		 * the time of the serial line.
+		 */
+		if (uart_count < 2 && ++uart_count == 1)
+			timer_adjust(uart_byte_timer, UART_BYTE_TIME, 0, 0);
+		SCSP_MidiIn(0, data >> 56, 0);
+		segadsb_midi_in(data >> 56);
+		uart_busy = 1;
+		timer_adjust(uart_busy_timer, UART_BUSY_TIME, 0, 0);
+		uart_update();
+	}
+	if (!(mem_mask & U64(0x00000000ff000000))) { /* mode and command */
+		uart_enable = (data >> 24) & 0x01;
+		uart_update();
+	}
+}
+
+/* sound board, a 68000 with two SCSP, each one with its RAM */
+
+static UINT16* sound_ram[2];
+static UINT8 sound_bank;
+static UINT8 sound_irq_level;
+
+static void set_sound_bank(UINT8 bank)
+{
+	sound_bank = bank;
+	memory_set_bankptr(3, memory_region(REGION_SOUND1) + ((bank ? 0x800000 : 0) % memory_region_length(REGION_SOUND1)));
+}
+
+static WRITE16_HANDLER(sound_control_w)
+{
+	if (!(mem_mask & 0x00ff))
+		set_sound_bank((data >> 4) & 1);
+}
+
+/**
+ * Interrupt of the first SCSP, with the level to raise or 0 for none.
+ */
+static void scsp_irq(int level)
+{
+	if (level == sound_irq_level)
+		return;
+	if (sound_irq_level)
+		cpunum_set_input_line(1, sound_irq_level, CLEAR_LINE);
+	sound_irq_level = level;
+	if (level)
+		cpunum_set_input_line(1, level, ASSERT_LINE);
+}
+
+/**
+ * Interrupt of the second SCSP, not connected.
+ */
+static void scsp2_irq(int level)
+{
+}
+
+static struct SCSPinterface scsp_interface = { REGION_CPU2, 0, scsp_irq, 0 };
+static struct SCSPinterface scsp2_interface = { REGION_CPU2, 0, scsp2_irq, 0 };
+
+/**
+ * MIDI output of the first SCSP.
+ *
+ * The answers of the sound board are not used, but the serial line always
+ * sends them. If they stay in the queue, the sound program of Emergency Call
+ * Ambulance waits forever for a free place.
+ */
+static WRITE16_HANDLER(sound_midi_out_w)
+{
+	SCSP_0_w(0x406 / 2, data, mem_mask);
+	while (SCSP_MidiOutAvail())
+		SCSP_MidiOutR(0, 0);
+}
+
+static void sound_reset(void)
+{
+	memset(sound_ram[0], 0, 0x80000);
+	memset(sound_ram[1], 0, 0x80000);
+	/* the 68000 takes the reset vectors from the RAM */
+	memcpy(sound_ram[0], memory_region(REGION_CPU2), 16);
+	SCSP_set_ram_base(0, sound_ram[0]);
+	SCSP_set_ram_base(1, sound_ram[1]);
+	set_sound_bank(0);
+	segadsb_reset();
+}
+
+static ADDRESS_MAP_START(model3_sound_map, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x07ffff) AM_RAM AM_BASE(&sound_ram[0])
+	AM_RANGE(0x100406, 0x100407) AM_WRITE(sound_midi_out_w)
+	AM_RANGE(0x100000, 0x100fff) AM_READWRITE(SCSP_0_r, SCSP_0_w)
+	AM_RANGE(0x200000, 0x27ffff) AM_RAM AM_BASE(&sound_ram[1])
+	AM_RANGE(0x300000, 0x300fff) AM_READWRITE(SCSP_1_r, SCSP_1_w)
+	AM_RANGE(0x400000, 0x400001) AM_WRITE(sound_control_w)
+	AM_RANGE(0x600000, 0x67ffff) AM_ROM AM_REGION(REGION_CPU2, 0)
+	AM_RANGE(0x800000, 0xffffff) AM_READ(MRA16_BANK3)
+ADDRESS_MAP_END
+
+/* digital sound boards for the music */
+
+static ADDRESS_MAP_START(dsbz80_map, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x7fff) AM_ROM
+	AM_RANGE(0x8000, 0xffff) AM_RAM
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(dsbz80_io, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
+	AM_RANGE(0x00, 0xff) AM_READWRITE(segadsb_z80_port_r, segadsb_z80_port_w)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(dsb2_map, ADDRESS_SPACE_PROGRAM, 16)
+	AM_RANGE(0x000000, 0x01ffff) AM_ROM
+	AM_RANGE(0xc00000, 0xe80001) AM_READWRITE(segadsb_68k_r, segadsb_68k_w)
+	AM_RANGE(0xf00000, 0xf1ffff) AM_READWRITE(MRA16_BANK16, MWA16_BANK16)
+ADDRESS_MAP_END
+
+/* 315-5649 I/O controller */
+
+static UINT8 io_port[8];
+static UINT8 io_analog_channel;
+static UINT8 lightgun_reg;
+static UINT8 lightgun_data;
+
+/* board that drives the vibration of the skis, simulated because its program is not dumped */
+
+static int ski_board; /* set by the driver init */
+static UINT8 ski_board_select;
+static UINT8 ski_board_status;
+
+static UINT8 ski_board_r(void)
+{
+	switch (ski_board_select) {
+	case 0 : return ++ski_board_status; /* the game stops with an error if the status never changes */
+	case 1 : return 0xcf; /* dip switches */
+	default : return 0xff; /* 4 is the foot sensor, with both feet detected */
+	}
+}
+
+static void ski_board_w(UINT8 data)
+{
+	if ((data & 0xf0) == 0xd0)
+		ski_board_select = data & 0x07;
+}
+
+/* board of the fishing rod, that drives the tension of the line, simulated */
+
+static int rod_board; /* set by the driver init */
+static UINT8 rod_board_test; /* if the test of the connections is running */
+
+/**
+ * Get the inputs of the test of the connections. Each command raises only one
+ * of the inputs, the first ones up and down, and then down and up.
+ */
+static UINT8 rod_board_r(void)
+{
+	UINT8 command = io_port[0x04];
+	int bit;
+
+	if (command == 0xff)
+		return 0;
+	if ((command & 0x0f) == 0x0f)
+		bit = (command >> 4) < 8 ? 7 - (command >> 4) : (command >> 4) - 7;
+	else
+		bit = (command & 0x0f) < 8 ? command & 0x0f : 14 - (command & 0x0f);
+	return 1 << bit;
+}
+
+static void rod_board_w(UINT8 data)
+{
+	if (data == 0xc4)
+		rod_board_test = 1;
+	else if (data == 0xd0)
+		rod_board_test = 0;
+}
+
+static int port_gears; /* index of the port of the lever with four positions, or -1 */
+static int port_shift; /* index of the port of the sequential lever, or -1 */
+static UINT8 gear;
+static UINT8 gear_buttons;
+
+/**
+ * Port C of the games with a gear lever, from the shift buttons.
+ *
+ * The lever has four positions that stay, in the port GEARS, or it's
+ * sequential and it returns at the center, in the port SHIFT.
+ */
+static UINT8 gears_r(void)
+{
+	/* lines of up, down, and left of the lever, active low, for the neutral and the four gears */
+	static const UINT8 position[5] = { 0x00, 0x50, 0x60, 0x10, 0x20 };
+	UINT8 data = readinputport(PORT_IN2);
+
+	if (port_gears >= 0) {
+		UINT8 buttons = readinputport(port_gears);
+		UINT8 edge = buttons & ~gear_buttons;
+
+		gear_buttons = buttons;
+		if ((edge & 0x01) && gear < 4)
+			++gear;
+		if ((edge & 0x02) && gear > 0)
+			--gear;
+		data &= ~position[gear];
+	} else if (port_shift >= 0) {
+		UINT8 buttons = readinputport(port_shift);
+
+		if (buttons & 0x01)
+			data &= ~position[1];
+		else if (buttons & 0x02)
+			data &= ~position[2];
+	}
+	return data;
+}
+
+static UINT8 io_r(int reg)
+{
+	switch (reg) {
+	case 0x01 : /* port B, coins and service */
+		if (io_port[0] & 0x01)
+			return (readinputport(PORT_IN1) & ~0x20) | (EEPROM_read_bit() << 5);
+		if (rod_board_test)
+			return (readinputport(PORT_IN0) & 0x0f) | (rod_board_r() & 0xf0);
+		return readinputport(PORT_IN0);
+	case 0x02 :
+		if (rod_board_test)
+			return rod_board_r();
+		return gears_r();
+	case 0x03 : return ski_board ? ski_board_r() : readinputport(PORT_IN3);
+	case 0x06 : return readinputport(PORT_DSW);
+	case 0x00 :
+	case 0x04 :
+	case 0x05 : return io_port[reg];
+	case 0x0b : return 0;
+	case 0x0c : return lightgun_data;
+	case 0x0d : return 0x0c; /* receive buffers full, transmit buffers empty */
+	case 0x0f : /* analog input, with auto increment */
+	{
+		UINT8 data = readinputport(PORT_AN0 + io_analog_channel);
+		io_analog_channel = (io_analog_channel + 1) & 7;
+		return data;
+	}
+	default : return 0xff;
+	}
+}
+
+static void io_w(int reg, UINT8 data)
+{
+	switch (reg) {
+	case 0x00 : /* port A, EEPROM and bank of port B */
+		EEPROM_write_bit(data & 0x20);
+		EEPROM_set_clock_line((data & 0x80) ? ASSERT_LINE : CLEAR_LINE);
+		EEPROM_set_cs_line((data & 0x40) ? CLEAR_LINE : ASSERT_LINE);
+		io_port[reg] = data;
+		break;
+	case 0x04 : /* port E, drive board */
+		if (ski_board)
+			ski_board_w(data);
+		if (rod_board)
+			rod_board_w(data);
+		io_port[reg] = data;
+		break;
+	case 0x01 :
+	case 0x02 :
+	case 0x03 :
+	case 0x05 :
+	case 0x06 :
+		io_port[reg] = data;
+		break;
+	case 0x09 : /* serial channel 1, Lost World light guns */
+		if (data == 0x00)
+			lightgun_reg = lightgun_data;
+		else if (data == 0x87) {
+			if (lightgun_reg < 8) {
+				/* Y low, Y high, X low, X high, for the two players */
+				int port = (lightgun_reg & 2) ? PORT_LIGHT0_X : PORT_LIGHT0_Y;
+				if (lightgun_reg & 4)
+					port += PORT_LIGHT1_X - PORT_LIGHT0_X;
+				lightgun_data = (lightgun_reg & 1) ? (readinputport(port) >> 8) & 0x03 : readinputport(port);
+			} else if (lightgun_reg == 8)
+				lightgun_data = readinputport(PORT_OFFSCREEN) & 0x03;
+		}
+		break;
+	case 0x0a : /* serial channel 2 */
+		lightgun_data = data;
+		break;
+	case 0x0f :
+		io_analog_channel = data & 7;
+		break;
+	}
+}
 
 static READ64_HANDLER(model3_ctrl_r)
 {
-	switch (offset) {
-	case 0 :
-		if (!(mem_mask & U64(0xff00000000000000))) {
-			return (UINT64)model3_controls_bank << 56;
-		} else if (!(mem_mask & 0xff000000)) {
-			if (model3_controls_bank & 0x1) {
-				eeprom_bit = EEPROM_read_bit() << 5;
-				return ((readinputport(1) & ~0x20) | eeprom_bit) << 24;
-			} else {
-				return (readinputport(0)) << 24;
-			}
-		}
-		break;
+	UINT64 r = 0;
 
-	case 1 :
-		if (!(mem_mask & U64(0xff00000000000000))) {
-			return (UINT64)readinputport(2) << 56;
-		} else if (!(mem_mask & 0xff000000)) {
-			return readinputport(3) << 24;
-		}
-		break;
-
-	case 2 :
-		return U64(0xffffffffffffffff);
-
-	case 3 :
-		return U64(0xffffffffffffffff); /* Dip switches */
-
-	case 4 :
-		return U64(0xffffffffffffffff);
-
-	case 5 :
-		if (!(mem_mask & 0xff000000)) { /* Serial comm RX FIFO 1 */
-			return (UINT64)model3_serial_fifo1 << 24;
-		}
-		break;
-
-	case 6 :
-		if (!(mem_mask & U64(0xff00000000000000))) { /* Serial comm RX FIFO 2 */
-			return (UINT64)model3_serial_fifo2 << 56;
-		} else if (!(mem_mask & 0xff000000)) { /* Serial comm full/empty flags */
-			return 0x0c << 24;
-		}
-		break;
-
-	case 7 :
-		if (!(mem_mask & 0xff000000)) { /* ADC Data read */
-			UINT8 adc_data = readinputport(5 + adc_channel);
-			adc_channel++;
-			adc_channel &= 0x7;
-			return (UINT64)adc_data << 24;
-		}
-		break;
-	}
-
-	fatalerror("ctrl_r: %02X, %08X%08X", offset, (UINT32)(mem_mask >> 32), (UINT32)(mem_mask));
-	return 0;
+	/* the read of the analog input has a side effect, read only the accessed register */
+	if (!(mem_mask & U64(0xff00000000000000)))
+		r |= (UINT64)io_r(offset * 2) << 56;
+	if (!(mem_mask & U64(0x00000000ff000000)))
+		r |= (UINT64)io_r(offset * 2 + 1) << 24;
+	return r;
 }
 
 static WRITE64_HANDLER(model3_ctrl_w)
 {
-	switch (offset) {
-	case 0 :
-		if (!(mem_mask & U64(0xff00000000000000))) {
-			int reg = (data >> 56) & 0xff;
-			EEPROM_write_bit((reg & 0x20) ? 1 : 0);
-			EEPROM_set_clock_line((reg & 0x80) ? ASSERT_LINE : CLEAR_LINE);
-			EEPROM_set_cs_line((reg & 0x40) ? CLEAR_LINE : ASSERT_LINE);
-			model3_controls_bank = reg & 0xff;
-		}
-		return;
+	if (!(mem_mask & U64(0xff00000000000000)))
+		io_w(offset * 2, data >> 56);
+	if (!(mem_mask & U64(0x00000000ff000000)))
+		io_w(offset * 2 + 1, data >> 24);
+}
 
-	case 2 :
-		COMBINE_DATA(&controls_2);
-		return;
+/* system registers */
 
-	case 3 :
-		COMBINE_DATA(&controls_3);
-		return;
+static void set_crom_bank(UINT8 data)
+{
+	int banks = memory_region_length(REGION_USER1) / MODEL3_CROM_BANK_SIZE - 1;
 
-	case 4 :
-		if (!(mem_mask & U64(0xff00000000000000))) { /* Port 4 direction */
-
-		}
-		if (!(mem_mask & 0xff000000)) { /* Serial comm TX FIFO 1 */
-			/* Used for reading the light gun in Lost World */
-			switch (data >> 24) {
-			case 0x00 :
-				lightgun_reg_sel = model3_serial_fifo2;
-				break;
-			case 0x87 :
-				model3_serial_fifo1 = 0;
-				switch (lightgun_reg_sel) { /* read lightrun register */
-				case 0 : /* player 1 gun X-position, lower 8-bits */
-					model3_serial_fifo2 = readinputport(6) & 0xff;
-					break;
-				case 1 : /* player 1 gun X-position, upper 2-bits */
-					model3_serial_fifo2 = (readinputport(6) >> 8) & 0x3;
-					break;
-				case 2 : /* player 1 gun Y-position, lower 8-bits */
-					model3_serial_fifo2 = readinputport(5) & 0xff;
-					break;
-				case 3 : /* player 1 gun Y-position, upper 2-bits */
-					model3_serial_fifo2 = (readinputport(5) >> 8) & 0x3;
-					break;
-				case 4 : /* player 2 gun X-position, lower 8-bits */
-					model3_serial_fifo2 = readinputport(8) & 0xff;
-					break;
-				case 5 : /* player 2 gun X-position, upper 2-bits */
-					model3_serial_fifo2 = (readinputport(8) >> 8) & 0x3;
-					break;
-				case 6 : /* player 2 gun Y-position, lower 8-bits */
-					model3_serial_fifo2 = readinputport(7) & 0xff;
-					break;
-				case 7 : /* player 2 gun Y-position, upper 2-bits */
-					model3_serial_fifo2 = (readinputport(7) >> 8) & 0x3;
-					break;
-				case 8 : /* gun offscreen (bit set = gun offscreen, bit clear = gun on screen) */
-					model3_serial_fifo2 = 0; /* bit 0 = player 1, bit 1 = player 2 */
-					if (readinputport(9) & 0x1) {
-						model3_serial_fifo2 |= 0x01;
-					}
-					break;
-				}
-				break;
-			default :
-				break;
-			}
-		}
-		return;
-
-	case 5 :
-		if (!(mem_mask & U64(0xff00000000000000))) { /* Serial comm TX FIFO 2 */
-			model3_serial_fifo2 = data >> 56;
-			return;
-		}
-		break;
-
-	case 7 :
-		if (!(mem_mask & U64(0xff000000))) { /* ADC Channel selection */
-			adc_channel = (data >> 24) & 0xf;
-		}
-		return;
-	}
-
-	fatalerror("ctrl_w: %02X, %08X%08X, %08X%08X", offset, (UINT32)(data >> 32), (UINT32)(data), (UINT32)(mem_mask >> 32), (UINT32)(mem_mask));
+	crom_bank = data;
+	/* the banks are 8 or 16, and the 8 ones are mirrored */
+	memory_set_bankptr(1, memory_region(REGION_USER1) + MODEL3_CROM_BANK_SIZE * (1 + (~data & (banks - 1))));
+	/* a bank has only one address, and the ROM board of Daytona 2 maps it also at another one */
+	if (daytona2_board)
+		memory_set_bankptr(2, memory_region(REGION_USER1) + MODEL3_CROM_BANK_SIZE * (1 + (~data & (banks - 1))));
 }
 
 static READ64_HANDLER(model3_sys_r)
 {
 	switch (offset) {
-	case 0x08 / 8 :
-		if (!(mem_mask & U64(0xff00000000000000))) {
-			return (UINT64)model3_crom_bank << 56;
-		}
-		break;
-
-	case 0x10 / 8 :
-		if (!(mem_mask & U64(0xff00000000000000))) {
-			UINT64 res = model3_tap_read();
-
-			return res << 61;
-		} else if (!(mem_mask & 0xff000000)) {
-			return model3_irq_enable << 24;
-		} else logerror("m3_sys: Unk sys_r @ 0x10: mask = %x\n", (UINT32)mem_mask);
-		break;
-	case 0x18 / 8 :
-		return (UINT64)model3_irq_state << 56 | 0xff000000;
-		break;
+	case 0x08 / 8 : return (UINT64)crom_bank << 56;
+	case 0x10 / 8 : return ((UINT64)model3_tap_read() << 61) | ((UINT32)irq_enable << 24);
+	case 0x18 / 8 : return ((UINT64)irq_state << 56) | 0xff000000;
+	default : return 0;
 	}
-
-	logerror("Unknown model3 sys_r: offs %08X mask %08X\n", offset, (UINT32)mem_mask);
-	return 0;
 }
 
 static WRITE64_HANDLER(model3_sys_w)
 {
 	switch (offset) {
+	case 0x08 / 8 :
+		if (!(mem_mask & U64(0xff00000000000000)))
+			set_crom_bank(data >> 56);
+		if (!(mem_mask & 0xff000000))
+			model3_tap_write((data >> 30) & 1, (data >> 26) & 1, (data >> 29) & 1, (data >> 31) & 1);
+		break;
 	case 0x10 / 8 :
 		if (!(mem_mask & 0xff000000)) {
-			model3_irq_enable = (data >> 24) & 0xff;
-		} else logerror("m3_sys: unknown mask on IRQen write\n");
-		break;
-	case 0x08 / 8 :
-		if (!(mem_mask & U64(0xff00000000000000))) {
-			model3_crom_bank = data >> 56;
-
-			data >>= 56;
-			data = (~data) & 0xf;
-			memory_set_bankptr(1, memory_region(REGION_USER1) + 0x800000 + (data * 0x800000)); /* banked CROM */
-		}
-		if (!(mem_mask & 0xff000000)) {
-			data >>= 24;
-			model3_tap_write(
-				(data >> 6) & 1, /* TCK */
-				(data >> 2) & 1, /* TMS */
-				(data >> 5) & 1, /* TDI */
-				(data >> 7) & 1 /* TRST */
-			);
+			irq_enable = data >> 24;
+			update_irq_state();
 		}
 		break;
 	}
@@ -1161,452 +1570,1113 @@ static WRITE64_HANDLER(model3_sys_w)
 
 static READ64_HANDLER(model3_rtc_r)
 {
-	UINT64 r = 0;
-	if (!(mem_mask & U64(0xff00000000000000))) {
-		r |= (UINT64)rtc72421_r((offset * 2) + 0, (UINT32)(mem_mask >> 32)) << 32;
-	}
-	if (!(mem_mask & U64(0x00000000ff000000))) {
-		r |= (UINT64)rtc72421_r((offset * 2) + 1, (UINT32)(mem_mask));
-	}
-	return r;
+	/* the bits 0x30000 are set to pass the battery voltage test */
+	return ((UINT64)model3_rtc72421_r(offset * 2) << 56) | ((UINT32)model3_rtc72421_r(offset * 2 + 1) << 24) | U64(0x0003000000030000);
 }
 
-static WRITE64_HANDLER(model3_rtc_w)
+/* 315-5881 security board */
+
+static UINT16 crypt_read_callback(UINT32 addr)
 {
-	if (!(mem_mask & U64(0xff00000000000000))) {
-		rtc72421_w((offset * 2) + 0, (UINT32)(data >> 32), (UINT32)(mem_mask >> 32));
-	}
-	if (!(mem_mask & U64(0x00000000ff000000))) {
-		rtc72421_w((offset * 2) + 1, (UINT32)(data), (UINT32)(mem_mask));
-	}
+	/* the memory of the board is 16 bits every 32 */
+	if (addr >= 0x8000)
+		return 0;
+	return security_ram[addr / 2] >> ((addr & 1) ? 16 : 48);
 }
-
-static UINT64 real3d_status = 0;
-static READ64_HANDLER(real3d_status_r)
-{
-	real3d_status ^= U64(0xffffffffffffffff);
-	return real3d_status;
-}
-
-/**
- * SCSP interface
- */
-static READ64_HANDLER(model3_sound_r)
-{
-	return U64(0xffffffffffffffff);
-}
-
-static WRITE64_HANDLER(model3_sound_w)
-{
-	model3_irq_state &= ~0x40;
-}
-
-static UINT64 network_ram[0x10000];
-static READ64_HANDLER(network_r)
-{
-	printf("network_r: %02X at %08X\n", offset, activecpu_get_pc());
-	return network_ram[offset];
-}
-
-static WRITE64_HANDLER(network_w)
-{
-	COMBINE_DATA(network_ram + offset);
-	printf("network_w: %02X, %08X%08X at %08X\n", offset, (UINT32)(data >> 32), (UINT32)(data), activecpu_get_pc());
-}
-
-static int prot_data_ptr = 0;
-
-static UINT16 vs299_prot_data[] =
-{
-	0xc800, 0x4a20, 0x5041, 0x4e41, 0x4920, 0x4154, 0x594c, 0x4220,
-	0x4152, 0x4953, 0x204c, 0x5241, 0x4547, 0x544e, 0x4e49, 0x2041,
-	0x4547, 0x4d52, 0x4e41, 0x2059, 0x4e45, 0x4c47, 0x4e41, 0x2044,
-	0x454e, 0x4854, 0x5245, 0x414c, 0x444e, 0x2053, 0x5246, 0x4e41,
-	0x4543, 0x4320, 0x4c4f, 0x4d4f, 0x4942, 0x2041, 0x4150, 0x4152,
-	0x5547, 0x5941, 0x4220, 0x4c55, 0x4147, 0x4952, 0x2041, 0x5053,
-	0x4941, 0x204e, 0x5243, 0x414f, 0x4954, 0x2041, 0x4542, 0x474c,
-	0x5549, 0x204d, 0x494e, 0x4547, 0x4952, 0x2041, 0x4153, 0x4455,
-	0x2049, 0x4f4b, 0x4552, 0x2041, 0x4544, 0x4d4e, 0x5241, 0x204b,
-	0x4f52, 0x414d, 0x494e, 0x2041, 0x4353, 0x544f, 0x414c, 0x444e,
-	0x5520, 0x4153, 0x5320, 0x554f, 0x4854, 0x4641, 0x4952, 0x4143,
-	0x4d20, 0x5845, 0x4349, 0x204f, 0x5559, 0x4f47, 0x4c53, 0x5641,
-	0x4149, 0x4620, 0x5f43, 0x4553, 0x4147
-};
-
-static UINT16 swt_prot_data[] =
-{
-	0xffff,
-	0x3d3d, 0x3d3d, 0x203d, 0x5453, 0x5241, 0x5720, 0x5241, 0x2053,
-	0x3d3d, 0x3d3d, 0x0a3d, 0x6f43, 0x7970, 0x6952, 0x6867, 0x2074,
-	0x4553, 0x4147, 0x4520, 0x746e, 0x7265, 0x7270, 0x7369, 0x7365,
-	0x202c, 0x744c, 0x2e64, 0x410a, 0x756d, 0x6573, 0x656d, 0x746e,
-	0x5220, 0x4426, 0x4420, 0x7065, 0x2e74, 0x2320, 0x3231, 0x4b0a,
-	0x7461, 0x7573, 0x6179, 0x7573, 0x4120, 0x646e, 0x206f, 0x2026,
-	0x614b, 0x6f79, 0x6f6b, 0x5920, 0x6d61, 0x6d61, 0x746f, 0x0a6f,
-};
-
-static UINT16 fvipers2_prot_data[] =
-{
-	0x2a2a,
-	0x2a2a, 0x2a2a, 0x2a2a, 0x2a2a, 0x2a2a, 0x2a2a, 0x202a, 0x5b5b,
-	0x4620, 0x6769, 0x7468, 0x6e69, 0x2067, 0x6956, 0x6570, 0x7372,
-	0x3220, 0x5d20, 0x205d, 0x6e69, 0x3c20, 0x4d3c, 0x444f, 0x4c45,
-	0x332d, 0x3e3e, 0x4320, 0x706f, 0x7279, 0x6769, 0x7468, 0x2820,
-	0x2943, 0x3931, 0x3839, 0x5320, 0x4745, 0x2041, 0x6e45, 0x6574,
-	0x7072, 0x6972, 0x6573, 0x2c73, 0x544c, 0x2e44, 0x2020, 0x4120,
-	0x6c6c, 0x7220, 0x6769, 0x7468, 0x7220, 0x7365, 0x7265, 0x6576,
-	0x2e64, 0x2a20, 0x2a2a, 0x2a2a, 0x2a2a, 0x2a2a, 0x2a2a, 0x2a2a,
-};
-
-static UINT16 spikeout_prot_data[] =
-{
-	0x0000,
-	0x4f4d, 0x4544, 0x2d4c, 0x2033, 0x7953, 0x7473, 0x6d65, 0x5020,
-	0x6f72, 0x7267, 0x6d61, 0x4320, 0x706f, 0x7279, 0x6769, 0x7468,
-	0x2820, 0x2943, 0x3120, 0x3939, 0x2035, 0x4553, 0x4147, 0x4520,
-	0x746e, 0x7265, 0x7270, 0x7369, 0x7365, 0x4c2c, 0x4454, 0x202e,
-	0x6c41, 0x206c, 0x6972, 0x6867, 0x2074, 0x6572, 0x6573, 0x7672,
-	0x6465, 0x202e, 0x2020, 0x0020
-};
-
-static UINT16 eca_prot_data[] =
-{
-	0x0000,
-	0x2d2f, 0x202d, 0x4d45, 0x5245, 0x4547, 0x434e, 0x2059, 0x4143,
-	0x4c4c, 0x4120, 0x424d, 0x4c55, 0x4e41, 0x4543, 0x2d20, 0x0a2d,
-	0x6f43, 0x7970, 0x6952, 0x6867, 0x2074, 0x4553, 0x4147, 0x4520,
-	0x746e, 0x7265, 0x7270, 0x7369, 0x7365, 0x202c, 0x744c, 0x2e64,
-	0x530a, 0x666f, 0x7774, 0x7261, 0x2065, 0x2652, 0x2044, 0x6544,
-	0x7470, 0x202e, 0x3123, 0x660a, 0x726f, 0x7420, 0x7365, 0x0a74,
-};
 
 static READ64_HANDLER(model3_security_r)
 {
 	switch (offset) {
-	case 0x00 / 8 :    return 0; /* status */
-	case 0x1c / 8 : /* security board data read */
-	{
-		if (mame_stricmp(Machine->gamedrv->name, "vs299") == 0 ||
-			mame_stricmp(Machine->gamedrv->name, "vs2v991") == 0) {
-			return (UINT64)vs299_prot_data[prot_data_ptr++] << 48;
-		} else if (mame_stricmp(Machine->gamedrv->name, "swtrilgy") == 0 ||
-			mame_stricmp(Machine->gamedrv->name, "swtrilga") == 0) {
-			UINT64 data = (UINT64)swt_prot_data[prot_data_ptr++] << 16;
-			if (prot_data_ptr > 0x38) {
-				prot_data_ptr = 0;
-			}
-			return data;
-		} else if (mame_stricmp(Machine->gamedrv->name, "fvipers2") == 0) {
-			UINT64 data = (UINT64)fvipers2_prot_data[prot_data_ptr++] << 16;
-			if (prot_data_ptr >= 0x41) {
-				prot_data_ptr = 0;
-			}
-			return data;
-		} else if (mame_stricmp(Machine->gamedrv->name, "spikeout") == 0 ||
-			mame_stricmp(Machine->gamedrv->name, "spikeofe") == 0) {
-			UINT64 data = (UINT64)spikeout_prot_data[prot_data_ptr++] << 16;
-			if (prot_data_ptr >= 0x55) {
-				prot_data_ptr = 0;
-			}
-			return data;
-		} else if (mame_stricmp(Machine->gamedrv->name, "eca") == 0) {
-			UINT64 data = (UINT64)eca_prot_data[prot_data_ptr++] << 16;
-			if (prot_data_ptr >= 0x31) {
-				prot_data_ptr = 0;
-			}
-			return data;
-		} else {
-			return U64(0xffffffffffffffff);
+	case 0x00 / 8 : return (UINT64)sega315_5881_ready_r() << 48;
+	case 0x18 / 8 :
+		if (!(mem_mask & U64(0x00000000ffff0000))) {
+			UINT16 v = sega315_5881_decrypt_r();
+			/* the shared interface is little endian */
+			return (UINT32)(UINT16)((v >> 8) | (v << 8)) << 16;
 		}
+		return 0;
+	default : return 0;
 	}
+}
+
+static WRITE64_HANDLER(model3_security_w)
+{
+	UINT16 v = data >> 48;
+
+	switch (offset) {
+	case 0x10 / 8 :
+		if (!(mem_mask & U64(0xffff000000000000)))
+			sega315_5881_addrlo_w(v);
+		if (!(mem_mask & U64(0x0000ffff00000000)))
+			sega315_5881_addrhi_w(data >> 32);
+		break;
+	case 0x18 / 8 :
+		if (!(mem_mask & U64(0xffff000000000000)))
+			sega315_5881_subkey_w((v >> 8) | (v << 8));
+		break;
 	}
-	return U64(0xffffffffffffffff);
+}
+
+static WRITE64_HANDLER(model3_work_ram_w)
+{
+	COMBINE_DATA(&model3_work_ram[offset]);
+	/* only for the interpreter, that writes also over the recompiled code */
+	ppc602_ram_written_masked(&model3_work_ram[offset], mem_mask);
 }
 
 static WRITE64_HANDLER(daytona2_rombank_w)
 {
-	if (!(mem_mask & U64(0xff00000000000000))) {
-		data >>= 56;
-		data = (~data) & 0xf;
-		memory_set_bankptr(1, memory_region(REGION_USER1) + 0x800000 + (data * 0x800000)); /* banked CROM */
-	}
+	if (!(mem_mask & U64(0xff00000000000000)))
+		set_crom_bank(data >> 56);
 }
 
 static ADDRESS_MAP_START(model3_mem, ADDRESS_SPACE_PROGRAM, 64)
-	AM_RANGE(0x00000000, 0x007fffff) AM_RAM AM_BASE(&work_ram) /* work RAM */
+	AM_RANGE(0x00000000, 0x007fffff) AM_READWRITE(MRA64_RAM, model3_work_ram_w) AM_BASE(&model3_work_ram) /* work RAM */
 
 	AM_RANGE(0x84000000, 0x8400003f) AM_READ(real3d_status_r)
-	AM_RANGE(0x88000000, 0x88000007) AM_WRITE(real3d_cmd_w)
-	AM_RANGE(0x8e000000, 0x8e0fffff) AM_WRITE(real3d_display_list_w)
-	AM_RANGE(0x98000000, 0x980fffff) AM_WRITE(real3d_polygon_ram_w)
+	AM_RANGE(0x88000000, 0x88000007) AM_WRITE(model3_real3d_cmd_w)
+	AM_RANGE(0x8c000000, 0x8c3fffff) AM_WRITE(model3_real3d_culling_ram_w)
+	AM_RANGE(0x8e000000, 0x8e0fffff) AM_WRITE(model3_real3d_display_list_w)
+	AM_RANGE(0x98000000, 0x983fffff) AM_WRITE(model3_real3d_polygon_ram_w)
 
-	AM_RANGE(0xf0040000, 0xf004003f) AM_READWRITE(model3_ctrl_r, model3_ctrl_w)
-	AM_RANGE(0xf0080000, 0xf0080007) AM_READWRITE(model3_sound_r, model3_sound_w)
-	AM_RANGE(0xf00c0000, 0xf00dffff) AM_RAM AM_BASE(&model3_backup) /* backup SRAM */
-	AM_RANGE(0xf0100000, 0xf010003f) AM_READWRITE(model3_sys_r, model3_sys_w)
-	AM_RANGE(0xf0140000, 0xf014003f) AM_READWRITE(model3_rtc_r, model3_rtc_w)
+	AM_RANGE(0xf0040000, 0xf004003f) AM_MIRROR(0x0e000000) AM_READWRITE(model3_ctrl_r, model3_ctrl_w)
+	AM_RANGE(0xf0080000, 0xf008000f) AM_MIRROR(0x0e000000) AM_READWRITE(model3_sound_r, model3_sound_w)
+	AM_RANGE(0xf00c0000, 0xf00dffff) AM_MIRROR(0x0e000000) AM_RAM AM_BASE(&backup_ram) /* backup SRAM */
+	AM_RANGE(0xf0100000, 0xf010003f) AM_MIRROR(0x0e000000) AM_READWRITE(model3_sys_r, model3_sys_w)
+	AM_RANGE(0xf0140000, 0xf014003f) AM_MIRROR(0x0e000000) AM_READWRITE(model3_rtc_r, MWA64_NOP)
+	AM_RANGE(0xf0180000, 0xf019ffff) AM_MIRROR(0x0e000000) AM_RAM AM_BASE(&security_ram)
+	AM_RANGE(0xf01a0000, 0xf01a003f) AM_MIRROR(0x0e000000) AM_READWRITE(model3_security_r, model3_security_w)
 
 	AM_RANGE(0xf1000000, 0xf10f7fff) AM_READWRITE(model3_char_r, model3_char_w) /* character RAM */
 	AM_RANGE(0xf10f8000, 0xf10fffff) AM_READWRITE(model3_tile_r, model3_tile_w) /* tilemaps */
-	AM_RANGE(0xf1100000, 0xf111ffff) AM_READWRITE(model3_palette_r, model3_palette_w) AM_BASE(&paletteram64) /* palette */
+	AM_RANGE(0xf1100000, 0xf111ffff) AM_READWRITE(model3_palette_r, model3_palette_w) /* palette */
 	AM_RANGE(0xf1180000, 0xf11800ff) AM_READWRITE(model3_vid_reg_r, model3_vid_reg_w)
 
-	AM_RANGE(0xfe040000, 0xfe04003f) AM_READWRITE(model3_ctrl_r, model3_ctrl_w)
-	AM_RANGE(0xfe080000, 0xfe080007) AM_READWRITE(model3_sound_r, model3_sound_w)
-	AM_RANGE(0xfe0c0000, 0xfe0dffff) AM_RAM AM_BASE(&model3_backup) /* backup SRAM */
-	AM_RANGE(0xfe100000, 0xfe10003f) AM_READWRITE(model3_sys_r, model3_sys_w)
-	AM_RANGE(0xfe140000, 0xfe14003f) AM_READWRITE(model3_rtc_r, model3_rtc_w)
-
-	AM_RANGE(0xfe180000, 0xfe19ffff) AM_RAM /* Security Board RAM */
-	AM_RANGE(0xfe1a0000, 0xfe1a003f) AM_READ(model3_security_r) /* Security board */
-
-	AM_RANGE(0xff800000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0)
+	AM_RANGE(0xff000000, 0xff7fffff) AM_ROMBANK(1) /* banked CROM */
+	AM_RANGE(0xff800000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0) /* fixed CROM */
 ADDRESS_MAP_END
 
-#define MODEL3_SYSTEM_CONTROLS_1 \
-	PORT_START_TAG("IN0") \
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1) \
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2) \
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2) /* Test Button */ \
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE1) \
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START1) \
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START2) \
-	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNKNOWN)
+/* frame timing */
 
-#define MODEL3_SYSTEM_CONTROLS_2 \
-	PORT_START_TAG("IN1") \
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME("Service Button B") PORT_CODE(KEYCODE_8) \
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME("Test Button B") PORT_CODE(KEYCODE_7) \
-	PORT_BIT(0x3f, IP_ACTIVE_LOW, IPT_UNUSED)
+static void blank_end_callback(int param)
+{
+	model3_set_irq_line(IRQ_BLANK_END, ASSERT_LINE);
+	/* the Real3D changes buffer at the scanline set in the tilemap generator, and the games wait for it */
+	timer_adjust(flip_timer, model3_flip_line() * MODEL3_LINE_TIME, 0, 0);
+}
+
+static void flip_callback(int param)
+{
+	real3d_flip ^= 1;
+}
+
+static INTERRUPT_GEN(model3_interrupt)
+{
+	model3_set_irq_line(IRQ_BLANK_START, ASSERT_LINE);
+	timer_adjust(blank_end_timer, MODEL3_BLANK_LINES * MODEL3_LINE_TIME, 0, 0);
+}
+
+static void model3_postload(void)
+{
+	set_crom_bank(crom_bank);
+	set_sound_bank(sound_bank);
+}
+
+static MACHINE_START(model3)
+{
+	blank_end_timer = timer_alloc(blank_end_callback);
+	flip_timer = timer_alloc(flip_callback);
+	uart_byte_timer = timer_alloc(uart_byte_callback);
+	uart_busy_timer = timer_alloc(uart_busy_callback);
+
+	/* direct access of the recompiler to the memory, and calls to the handlers of the banked ROM, of the Real3D and of the tilemaps */
+	ppc602_add_direct_memory(0, 0x00000000, 0x00800000, model3_work_ram, 0);
+	ppc602_add_direct_memory(0, 0xff800000, 0x00800000, memory_region(REGION_USER1), 1);
+	ppc603_add_call_memory(0, 0xff000000, 0x01000000);
+	ppc603_add_call_memory(0, 0x8c000000, 0x10000000);
+	/*
+	 * The native code checks the cycles only at the end of a chain of blocks,
+	 * and with the slow writes it would run for many frames without interrupts.
+	 */
+	if (slow_char)
+		ppc603_add_call_memory(0, CHAR_BASE + CHAR_SIZE, 0x00120000 - CHAR_SIZE);
+	else
+		ppc603_add_call_memory(0, CHAR_BASE, 0x00120000);
+
+	state_save_register_global(irq_enable);
+	state_save_register_global(irq_state);
+	state_save_register_global(pci_irq_state);
+	state_save_register_global(crom_bank);
+	state_save_register_global(real3d_flip);
+	state_save_register_global_array(mpc_regs);
+	state_save_register_global(mpc_addr);
+	state_save_register_global(pci_device);
+	state_save_register_global(pci_reg);
+	state_save_register_global(dma_data);
+	state_save_register_global(dma_source);
+	state_save_register_global(dma_dest);
+	state_save_register_global(dma_control);
+	state_save_register_global(dma_irq);
+	state_save_register_global(uart_enable);
+	state_save_register_global(uart_busy);
+	state_save_register_global(uart_count);
+	state_save_register_global(sound_bank);
+	state_save_register_global(sound_irq_level);
+	state_save_register_global_array(io_port);
+	state_save_register_global(io_analog_channel);
+	state_save_register_global(lightgun_reg);
+	state_save_register_global(lightgun_data);
+	state_save_register_global(ski_board_select);
+	state_save_register_global(ski_board_status);
+	state_save_register_global(rod_board_test);
+	state_save_register_global(gear);
+	state_save_register_global(gear_buttons);
+	state_save_register_func_postload(model3_postload);
+
+	return 0;
+}
+
+static void model3_init(int step)
+{
+	model3_step = step;
+
+	irq_enable = 0;
+	irq_state = 0;
+	pci_irq_state = 0;
+	update_irq_state();
+
+	pci_device = 0;
+	pci_reg = 0;
+	dma_control = 0;
+	dma_irq = 0;
+	real3d_flip = 0;
+
+	uart_enable = 0;
+	uart_busy = 0;
+	uart_count = 0;
+	timer_adjust(uart_byte_timer, TIME_NEVER, 0, 0);
+	timer_adjust(uart_busy_timer, TIME_NEVER, 0, 0);
+	sound_reset();
+
+	memset(io_port, 0, sizeof(io_port));
+	io_analog_channel = 0;
+	ski_board_select = 0;
+	ski_board_status = 0;
+	rod_board_test = 0;
+	port_gears = port_tag_to_index("GEARS");
+	port_shift = port_tag_to_index("SHIFT");
+	gear = 0;
+	gear_buttons = 0;
+
+	set_crom_bank(0xff);
+	model3_tap_reset(step);
+
+	if (step < 0x20) {
+		if (step15_with_mpc106)
+			mpc106_init();
+		else
+			mpc105_init();
+		lsi53c810_init(&scsi_intf);
+	} else {
+		mpc106_init();
+	}
+}
+
+static MACHINE_RESET(model3_10)
+{
+	model3_init(0x10);
+}
+
+static MACHINE_RESET(model3_15)
+{
+	model3_init(0x15);
+}
+
+static MACHINE_RESET(model3_20)
+{
+	model3_init(0x20);
+}
+
+static MACHINE_RESET(model3_21)
+{
+	model3_init(0x21);
+}
 
 INPUT_PORTS_START(model3)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+	PORT_START_TAG("IN0")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2) /* Test Button A */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE1) /* Service Button A */
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	PORT_START
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
+	PORT_START_TAG("IN1")
+	PORT_BIT(0x1f, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNUSED) /* EEPROM */
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE2) PORT_NAME("Service Button B") PORT_CODE(KEYCODE_8)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Test Button B") PORT_CODE(KEYCODE_7)
 
-	PORT_START
+	PORT_START_TAG("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1)        PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2)        PORT_PLAYER(1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3)        PORT_PLAYER(1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON4)        PORT_PLAYER(1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN)  PORT_PLAYER(1) PORT_8WAY
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP)    PORT_PLAYER(1) PORT_8WAY
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1) PORT_8WAY
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT)  PORT_PLAYER(1) PORT_8WAY
+
+	PORT_START_TAG("IN3")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1)        PORT_PLAYER(2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2)        PORT_PLAYER(2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3)        PORT_PLAYER(2)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON4)        PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN)  PORT_PLAYER(2) PORT_8WAY
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_UP)    PORT_PLAYER(2) PORT_8WAY
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(2) PORT_8WAY
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT)  PORT_PLAYER(2) PORT_8WAY
+
+	/* TODO: identify usage per-game if any */
+	/* dip location numbers confirmed with lamachin and von2, */
+	/* layout orientation may really be 8|7|6|5|4|3|2|1 */
+	PORT_START_TAG("DSW")
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x04, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	/* vs215o: enables debug stats if ON */
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+
+	PORT_START_TAG("AN0")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
+	PORT_START_TAG("AN1")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("AN2")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("AN3")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("AN4")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("AN5")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("AN6")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("AN7")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(von2)
+	PORT_INCLUDE(model3)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Left Lever Shot Trigger")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Left Lever Turbo Button")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_DOWN) PORT_8WAY
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_UP) PORT_8WAY
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_RIGHT) PORT_8WAY
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_LEFT) PORT_8WAY
+
+	PORT_MODIFY("IN3")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Right Lever Shot Trigger")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Right Lever Turbo Button")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_DOWN) PORT_8WAY
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_UP) PORT_8WAY
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_RIGHT) PORT_8WAY
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_LEFT) PORT_8WAY
 INPUT_PORTS_END
 
 INPUT_PORTS_START(lostwsga)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+	PORT_INCLUDE(model3)
 
-	PORT_START
+	PORT_MODIFY("IN2")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
 	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_MODIFY("IN3")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* lightgun X-axis */
+	PORT_START_TAG("LIGHT0_X") /* lightgun X-axis */
 	PORT_BIT(0x3ff, 0x200, IPT_LIGHTGUN_X) PORT_MINMAX(0x00, 0x3ff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* lightgun Y-axis */
+	PORT_START_TAG("LIGHT0_Y") /* lightgun Y-axis */
 	PORT_BIT(0x3ff, 0x200, IPT_LIGHTGUN_Y) PORT_MINMAX(0x00, 0x3ff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* lightgun X-axis */
+	PORT_START_TAG("LIGHT1_X") /* lightgun X-axis */
 	PORT_BIT(0x3ff, 0x200, IPT_LIGHTGUN_X) PORT_MINMAX(0x00, 0x3ff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(2)
 
-	PORT_START /* lightgun Y-axis */
+	PORT_START_TAG("LIGHT1_Y") /* lightgun Y-axis */
 	PORT_BIT(0x3ff, 0x200, IPT_LIGHTGUN_Y) PORT_MINMAX(0x00, 0x3ff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(2)
 
-	PORT_START /* fake button to shoot offscreen */
+	PORT_START_TAG("OFFSCREEN") /* fake button to shoot offscreen */
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(2)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(scud)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+INPUT_PORTS_START(model3_car)
+	PORT_INCLUDE(model3)
 
-	PORT_START
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) /* View Button 1 */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) /* View Button 2 */
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3) /* View Button 3 */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON4) /* View Button 4 */
-	PORT_BIT(0x50, IP_ACTIVE_LOW, IPT_BUTTON5) /* Shift 1 */
-	PORT_BIT(0x60, IP_ACTIVE_LOW, IPT_BUTTON6) /* Shift 2 */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON7) /* Shift 3 */
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON8) /* Shift 4 */
-
-	PORT_START
+	PORT_MODIFY("IN3")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* steering */
+	PORT_MODIFY("AN0") /* steering */
 	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* accelerator */
+	PORT_MODIFY("AN1") /* accelerator */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* brake */
+	PORT_MODIFY("AN2") /* brake */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(bass)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+INPUT_PORTS_START(scud)
+	PORT_INCLUDE(model3_car)
 
-	PORT_START
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("VR1 Red")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("VR2 Blue")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1) PORT_NAME("VR3 Yellow")
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1) PORT_NAME("VR4 Green")
+	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("GEARS") /* converted in the position of the lever by gears_r() */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Shift Up")
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Shift Down")
+INPUT_PORTS_END
+
+INPUT_PORTS_START(lemans24)
+	PORT_INCLUDE(model3_car)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("VR1 Red")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("VR2 Blue")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1) PORT_NAME("VR3 Yellow")
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1) PORT_NAME("VR4 Green")
+	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("SHIFT") /* converted in the position of the lever by gears_r() */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Shift Up")
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Shift Down")
+INPUT_PORTS_END
+
+INPUT_PORTS_START(srally2)
+	PORT_INCLUDE(model3_car)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("View Change")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("Hand Brake")
+	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("GEARS") /* converted in the position of the lever by gears_r() */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Shift Up")
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Shift Down")
+INPUT_PORTS_END
+
+INPUT_PORTS_START(bass)
+	PORT_INCLUDE(model3)
+
+	PORT_MODIFY("IN2")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) /* Cast */
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) /* Select */
 	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
+	PORT_MODIFY("IN3")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* Rod Y */
+	PORT_MODIFY("AN0") /* Rod Y */
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* Rod X */
+	PORT_MODIFY("AN1") /* Rod X */
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START
+	PORT_MODIFY("AN2")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START /* Reel */
+	PORT_MODIFY("AN3") /* Reel */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* Stick Y */
+	PORT_MODIFY("AN4") /* Stick Y */
 	PORT_BIT(0xff, 0x80, IPT_PADDLE_V) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* Stick X */
+	PORT_MODIFY("AN5") /* Stick X */
 	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
+INPUT_PORTS_END
+
+/* the models with the tension sensor of the line, with the buttons normally closed */
+INPUT_PORTS_START(getbass)
+	PORT_INCLUDE(bass)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1) /* Cast */
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1) /* Select */
+	PORT_BIT(0xcf, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	/* status of the tension motor, any other value is an error */
+	PORT_MODIFY("DSW")
+	PORT_BIT(0xff, 0x01, IPT_SPECIAL)
+
+	PORT_MODIFY("AN2") /* Tension */
+	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 INPUT_PORTS_START(harley)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+	PORT_INCLUDE(model3)
 
-	PORT_START
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) /* View Button 1 */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) /* View Button 2 */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) /* Shift down */
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON4) /* Shift up */
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Shift Up")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Shift Down")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("View Change")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("Music Select")
 	PORT_BIT(0xcc, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
+	PORT_MODIFY("IN3")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* steering */
+	PORT_MODIFY("AN0") /* steering */
 	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* accelerator */
+	PORT_MODIFY("AN1") /* accelerator */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* front brake */
+	PORT_MODIFY("AN2") /* front brake */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 
-	PORT_START /* back brake */
+	PORT_MODIFY("AN3") /* back brake */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL3) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
 INPUT_PORTS_END
 
-INPUT_PORTS_START(daytona2)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
-
-	PORT_START
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) /* View Button 1 */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) /* View Button 2 */
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3) /* View Button 3 */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON4) /* View Button 4 */
-	PORT_BIT(0x50, IP_ACTIVE_LOW, IPT_BUTTON5) /* Shift 1 */
-	PORT_BIT(0x60, IP_ACTIVE_LOW, IPT_BUTTON6) /* Shift 2 */
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON7) /* Shift 3 */
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON8) /* Shift 4 */
-
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* steering */
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
-
-	PORT_START /* accelerator */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
-
-	PORT_START /* brake */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
-INPUT_PORTS_END
-
 INPUT_PORTS_START(swtrilgy)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+	PORT_INCLUDE(model3)
 
-	PORT_START
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
-	PORT_BIT(0xde, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Trigger 1")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Trigger 2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("Event 1")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("Event 2")
+	PORT_BIT(0xcc, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
+	PORT_MODIFY("IN3")
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* Analog Stick Y */
+	PORT_MODIFY("AN0") /* Analog Stick Y */
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_PLAYER(1)
 
-	PORT_START /* Analog Stick X */
+	PORT_MODIFY("AN1") /* Analog Stick X */
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_PLAYER(1)
-
 INPUT_PORTS_END
 
 INPUT_PORTS_START(eca)
-	MODEL3_SYSTEM_CONTROLS_1
-	MODEL3_SYSTEM_CONTROLS_2
+	PORT_INCLUDE(model3_car)
 
-	PORT_START
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) /* View Change */
-	PORT_BIT(0x0e, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x50, IP_ACTIVE_LOW, IPT_BUTTON2) /* Shift Up */
-	PORT_BIT(0x60, IP_ACTIVE_LOW, IPT_BUTTON3) /* Shift Down */
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("View Change")
+	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
-
-	PORT_START
-	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED) /* Dip switches */
-
-	PORT_START /* steering */
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
-
-	PORT_START /* accelerator */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
-
-	PORT_START /* brake */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
+	PORT_START_TAG("SHIFT") /* converted in the position of the lever by gears_r() */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Shift Up")
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Shift Down")
 INPUT_PORTS_END
 
-#define ROM_LOAD_VROM(name, offset, length, hash) ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_SKIP(14))
-#define ROM_REGION64_BE(length, type, flags) ROM_REGION(length, type, (flags) | ROMREGION_64BIT | ROMREGION_BE)
+INPUT_PORTS_START(magtruck)
+	PORT_INCLUDE(model3)
 
-ROM_START(lemans24) /* step 1.5 */
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("Left Pedal")
+	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN3")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2) PORT_NAME("Right Pedal")
+	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("AN0") /* left lever */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(1)
+
+	PORT_MODIFY("AN1") /* right lever */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(2)
+INPUT_PORTS_END
+
+/* guns fixed at the cabinet, that the game reads as analog inputs */
+INPUT_PORTS_START(oceanhun)
+	PORT_INCLUDE(model3)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN3")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("AN0") /* gun X */
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(1)
+
+	PORT_MODIFY("AN1") /* gun X */
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(2)
+
+	PORT_MODIFY("AN2") /* gun Y */
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(1)
+
+	PORT_MODIFY("AN3") /* gun Y */
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(2)
+INPUT_PORTS_END
+
+INPUT_PORTS_START(skichamp)
+	PORT_INCLUDE(model3)
+
+	PORT_MODIFY("IN0")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2) /* Test Button A */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE1) /* Service Button A */
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START3) /* Select 3 */
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) /* Pole Left */
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1) /* Select 1 */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2) /* Select 2 */
+
+	PORT_MODIFY("IN1")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNUSED) /* EEPROM */
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE2) PORT_NAME("Service Button B") PORT_CODE(KEYCODE_8)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_OTHER) PORT_NAME("Test Button B") PORT_CODE(KEYCODE_7)
+	PORT_BIT(0x1f, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN2")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) /* Pole Right */
+	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN3")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNKNOWN) /* Foot sensor */
+
+	PORT_MODIFY("AN0") /* inclining */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1)
+
+	PORT_MODIFY("AN1") /* swing */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(1)
+INPUT_PORTS_END
+
+static ppc_config model3_10_config =
+{
+	PPC_MODEL_603E, /* 603e, Stretch, 1.3 */
+	0x10, /* Multiplier 1, Bus = 66MHz, Core = 66MHz */
+	BUS_FREQUENCY_66MHZ
+};
+
+static ppc_config model3_15_config =
+{
+	PPC_MODEL_603E, /* 603e, Stretch, 1.3 */
+	0x15, /* Multiplier 1.5, Bus = 66MHz, Core = 100MHz */
+	BUS_FREQUENCY_66MHZ
+};
+
+static ppc_config model3_2x_config =
+{
+	PPC_MODEL_603R, /* 603e-PID7t, Goldeneye, 2.1 */
+	0x25, /* Multiplier 2.5, Bus = 66MHz, Core = 166MHz */
+	BUS_FREQUENCY_66MHZ
+};
+
+static MACHINE_DRIVER_START(model3_10)
+	MDRV_CPU_ADD_TAG("main", PPC603, 66000000)
+	MDRV_CPU_CONFIG(model3_10_config)
+	MDRV_CPU_PROGRAM_MAP(model3_mem, 0)
+	MDRV_CPU_VBLANK_INT(model3_interrupt, 1)
+
+	MDRV_CPU_ADD_TAG("sound", M68000, 45158400 / 4)
+	MDRV_CPU_PROGRAM_MAP(model3_sound_map, 0)
+
+	MDRV_FRAMES_PER_SECOND(MODEL3_REFRESH_RATE)
+	MDRV_VBLANK_DURATION(MODEL3_BLANK_LINES * MODEL3_LINE_TIME)
+
+	MDRV_MACHINE_START(model3)
+	MDRV_MACHINE_RESET(model3_10)
+	MDRV_NVRAM_HANDLER(model3)
+
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_AT_FRAME_END_ONLY | VIDEO_RGB_DIRECT | VIDEO_SUPPORTS_OPENGL)
+	MDRV_SCREEN_SIZE(496, 384)
+	MDRV_VISIBLE_AREA(0, 495, 0, 383)
+	MDRV_PALETTE_LENGTH(65536)
+
+	MDRV_VIDEO_START(model3)
+	MDRV_VIDEO_UPDATE(model3)
+
+	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
+
+	MDRV_SOUND_ADD_TAG("scsp1", SCSP, 0)
+	MDRV_SOUND_CONFIG(scsp_interface)
+	MDRV_SOUND_ROUTE(0, "left", 1.0)
+	MDRV_SOUND_ROUTE(1, "right", 1.0)
+
+	MDRV_SOUND_ADD_TAG("scsp2", SCSP, 0)
+	MDRV_SOUND_CONFIG(scsp2_interface)
+	MDRV_SOUND_ROUTE(0, "left", 1.0)
+	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+/* the clocks of the DSB are unknown, and the level of the music is the one measured with Model 2 */
+static MACHINE_DRIVER_START(dsb_sound)
+	MDRV_SOUND_ADD(CUSTOM, 0)
+	MDRV_SOUND_CONFIG(segadsb_custom_interface)
+	MDRV_SOUND_ROUTE(0, "left", 0.35)
+	MDRV_SOUND_ROUTE(1, "right", 0.35)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(dsbz80)
+	MDRV_CPU_ADD_TAG("dsb", Z80, 4000000)
+	MDRV_CPU_PROGRAM_MAP(dsbz80_map, 0)
+	MDRV_CPU_IO_MAP(dsbz80_io, 0)
+	MDRV_IMPORT_FROM(dsb_sound)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(dsb2)
+	MDRV_CPU_ADD_TAG("dsb", M68000, 8000000)
+	MDRV_CPU_PROGRAM_MAP(dsb2_map, 0)
+	MDRV_IMPORT_FROM(dsb_sound)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(model3_15)
+	MDRV_IMPORT_FROM(model3_10)
+	MDRV_CPU_REPLACE("main", PPC603, 100000000)
+	MDRV_CPU_CONFIG(model3_15_config)
+	MDRV_MACHINE_RESET(model3_15)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(model3_15_dsbz80)
+	MDRV_IMPORT_FROM(model3_15)
+	MDRV_IMPORT_FROM(dsbz80)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(model3_20)
+	MDRV_IMPORT_FROM(model3_10)
+	MDRV_CPU_REPLACE("main", PPC603, 166000000)
+	MDRV_CPU_CONFIG(model3_2x_config)
+	MDRV_MACHINE_RESET(model3_20)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(model3_20_dsb2)
+	MDRV_IMPORT_FROM(model3_20)
+	MDRV_IMPORT_FROM(dsb2)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(model3_21)
+	MDRV_IMPORT_FROM(model3_20)
+	MDRV_MACHINE_RESET(model3_21)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(model3_21_dsb2)
+	MDRV_IMPORT_FROM(model3_21)
+	MDRV_IMPORT_FROM(dsb2)
+MACHINE_DRIVER_END
+
+static void interleave_vroms(void)
+{
+	UINT16* vrom1 = (UINT16*)memory_region(REGION_USER3);
+	UINT16* vrom2 = (UINT16*)memory_region(REGION_USER4);
+	/* 32 MB of ROM are visible in the upper half */
+	int start = memory_region_length(REGION_USER3) <= 0x1000000 ? 0x1000000 : 0;
+	UINT16* vrom;
+	int i, j, x;
+
+	model3_vrom = auto_malloc(0x4000000);
+	memset(model3_vrom, 0, 0x4000000);
+	vrom = (UINT16*)model3_vrom;
+
+	for (i = start, j = 0; i < 0x2000000; i += 16, j += 8) {
+		for (x = 0; x < 8; ++x) {
+			vrom[i + x + 0] = vrom1[(j + x) ^ 1];
+			vrom[i + x + 8] = vrom2[(j + x) ^ 1];
+		}
+	}
+}
+
+/**
+ * Patches an instruction of the program. The offset is in REGION_USER1.
+ */
+static void patch_rom(UINT32 offset, UINT32 opcode)
+{
+	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
+
+	rom[DWORD_XOR_BE(offset) / 4] = opcode;
+}
+
+#define PPC_NOP 0x60000000
+
+static void install_scsi(UINT32 address)
+{
+	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, address, address + 0xff, 0, 0, scsi_r);
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, address, address + 0xff, 0, 0, scsi_w);
+}
+
+static void install_bridge(UINT32 address_start, UINT32 address_end, UINT32 data_start, UINT32 data_end)
+{
+	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, address_start, address_end, 0, 0, mpc_addr_r);
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, address_start, address_end, 0, 0, mpc_addr_w);
+	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, data_start, data_end, 0, 0, mpc_data_r);
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, data_start, data_end, 0, 0, mpc_data_w);
+	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc_reg_r);
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc_reg_w);
+}
+
+/**
+ * Lets the recompiler skip the wait of the vertical blanking.
+ *
+ * The library of many games calls at each iteration of the wait a hook that
+ * is an empty function, and then the recompiler cannot see that the loop only
+ * waits for the interrupt. Call the hook only one time.
+ */
+static void patch_wait(void)
+{
+	static const UINT32 wait[] = {
+		0x881f0001, /* lbz r0, 1(r31) */
+		0x7c000774, /* extsb r0, r0 */
+		0x2c800000, /* cmpwi cr1, r0, 0 */
+		0x4185ffe8, /* bgt cr1, to the call of the hook */
+		0xa01f0002, /* lhz r0, 2(r31) */
+		0x7c80f000, /* cmpw cr1, r0, r30 */
+		0x4186ffdc /* beq cr1, to the call of the hook */
+	};
+	const UINT32* rom = (const UINT32*)memory_region(REGION_USER1);
+	UINT32 size = memory_region_length(REGION_USER1) - sizeof(wait);
+	UINT32 offset;
+	unsigned i;
+
+	for (offset = 0; offset <= size; offset += 4) {
+		for (i = 0; i < ARRAY_LENGTH(wait); ++i)
+			if (rom[DWORD_XOR_BE(offset + i * 4) / 4] != wait[i])
+				break;
+		if (i == ARRAY_LENGTH(wait)) {
+			/* both the branches to the lbz */
+			patch_rom(offset + 3 * 4, 0x4185fff4);
+			patch_rom(offset + 6 * 4, 0x4186ffe8);
+		}
+	}
+}
+
+static void init_common(void)
+{
+	interleave_vroms();
+	patch_wait();
+
+	step15_with_mpc106 = 0;
+	daytona2_board = 0;
+	ski_board = 0;
+	rod_board = 0;
+	slow_char = 0;
+	default_settings = 0;
+	model3_draw_crosshair = 0;
+	model3_light_unclamped = 0;
+
+	if (Machine->drv->cpu[2].cpu_type == CPU_Z80)
+		segadsb_init(SEGADSB_Z80, 2);
+	else if (Machine->drv->cpu[2].cpu_type == CPU_M68000)
+		segadsb_init(SEGADSB_68K, 2);
+	else
+		segadsb_init(SEGADSB_NONE, 2);
+}
+
+static DRIVER_INIT(model3_10)
+{
+	init_common();
+	install_bridge(0xf0800cf8, 0xf0800cff, 0xf0c00cf8, 0xf0c00cff);
+	install_scsi(0xc0000000);
+}
+
+/* Step 1.0 and 1.5 with the MPC106 */
+static DRIVER_INIT(vs215)
+{
+	init_common();
+	step15_with_mpc106 = 1;
+	install_bridge(0xf0800cf8, 0xf0800cff, 0xf0c00cf8, 0xf0c00cff);
+	install_bridge(0xfec00000, 0xfedfffff, 0xfee00000, 0xfeffffff);
+	install_scsi(0xf9000000);
+}
+
+static DRIVER_INIT(getbass)
+{
+	init_vs215();
+	rod_board = 1;
+}
+
+static DRIVER_INIT(vs29815)
+{
+	init_vs215();
+	patch_rom(0x6028ec, PPC_NOP);
+	patch_rom(0x60290c, PPC_NOP);
+}
+
+static void init_scud_common(UINT32 scsi_address)
+{
+	init_common();
+	install_bridge(0xf0800cf8, 0xf0800cff, 0xf0c00cf8, 0xf0c00cff);
+	install_scsi(scsi_address);
+}
+
+static DRIVER_INIT(scud)
+{
+	init_scud_common(0xf9000000);
+	default_settings = scud_settings;
+}
+
+static WRITE64_HANDLER(scuddx_char_w)
+{
+	activecpu_adjust_icount(-SLOW_CHAR_CYCLES);
+	model3_char_w(offset, data, mem_mask);
+}
+
+static void install_slow_char(void)
+{
+	slow_char = 1;
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, CHAR_BASE, CHAR_BASE + CHAR_SIZE - 1, 0, 0, scuddx_char_w);
+}
+
+static DRIVER_INIT(scuddx)
+{
+	init_scud_common(0xf9000000);
+	install_slow_char();
+}
+
+/* the first version has the SCSI controller at the address of the step 1.0 */
+static DRIVER_INIT(scuddxo)
+{
+	init_scud_common(0xc0000000);
+	install_slow_char();
+}
+
+static DRIVER_INIT(scudau)
+{
+	init_scud_common(0xf9000000);
+	default_settings = scudau_settings;
+}
+
+static void init_step15(void)
+{
+	init_common();
+	install_bridge(0xf0800cf8, 0xf0800cff, 0xf0c00cf8, 0xf0c00cff);
+	install_scsi(0xc1000000);
+}
+
+static DRIVER_INIT(lemans24)
+{
+	init_step15();
+	/* default setting of the communication mode, from slave to satellite, that doesn't wait for the network */
+	patch_rom(0x6d8c4c, 0x00000002);
+	/* bug of the original code, as in lostwsga */
+	patch_rom(0x73fe38, 0x38840004);
+}
+
+static DRIVER_INIT(scudplus)
+{
+	init_step15();
+	default_settings = scudplus_settings;
+}
+
+static DRIVER_INIT(lostwsga)
+{
+	init_step15();
+	model3_draw_crosshair = 1;
+	/* this seems to be an actual bug in the original code */
+	patch_rom(0x7374f4, 0x38840004);
+}
+
+static DRIVER_INIT(model3_20)
+{
+	init_common();
+	install_bridge(0xfec00000, 0xfedfffff, 0xfee00000, 0xfeffffff);
+
+	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc2000000, 0xc200001f, 0, 0, real3d_dma_r);
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc2000000, 0xc200001f, 0, 0, real3d_dma_w);
+}
+
+static void init_crypt(UINT32 key)
+{
+	sega315_5881_init(key, crypt_read_callback);
+}
+
+/**
+ * Skip the JTAG test. It writes the command 000023FFFFFFFFFE, and expects
+ * 0x0040000000 (41 bits), then it writes 000003FFFFFFFFFE, 248 times
+ * 00003FFFFFFFFFFE, and 000023FFFFFFFFFE again, and expects 0x01000000000.
+ */
+static void patch_jtag_test(UINT32 offset)
+{
+	patch_rom(offset, PPC_NOP);
+	patch_rom(offset + 4, PPC_NOP);
+	patch_rom(offset + 8, PPC_NOP);
+}
+
+static DRIVER_INIT(srally2)
+{
+	init_model3_20();
+	patch_jtag_test(0x7c0c4);
+}
+
+static DRIVER_INIT(srally2p)
+{
+	init_model3_20();
+	patch_jtag_test(0x501fc);
+}
+
+static DRIVER_INIT(srally2pa)
+{
+	init_model3_20();
+	patch_jtag_test(0x3ba44);
+}
+
+static DRIVER_INIT(srally2dx)
+{
+	init_model3_20();
+	patch_jtag_test(0x67408);
+}
+
+static DRIVER_INIT(skichamp)
+{
+	init_model3_20();
+	ski_board = 1;
+}
+
+static DRIVER_INIT(swtrilgy)
+{
+	init_model3_20();
+	init_crypt(0x31272a01);
+
+	patch_jtag_test(0xf776c);
+
+	/* skip the force feedback setup */
+	patch_rom(0x043dc, 0x48000090);
+	patch_rom(0xf6e44, PPC_NOP);
+}
+
+static DRIVER_INIT(swtrilgya)
+{
+	init_model3_20();
+	init_crypt(0x31272a01);
+
+	patch_jtag_test(0xf76f8);
+
+	/* skip the force feedback setup */
+	patch_rom(0x043dc, 0x48000090);
+	patch_rom(0xf6dd0, PPC_NOP);
+}
+
+static DRIVER_INIT(swtrilgyp)
+{
+	init_model3_20();
+
+	patch_jtag_test(0x886e0);
+
+	/* skip the force feedback setup */
+	patch_rom(0x0292c, PPC_NOP);
+	patch_rom(0x02998, PPC_NOP);
+}
+
+static DRIVER_INIT(eca)
+{
+	init_model3_20();
+	init_crypt(0x2923aa91);
+
+	/* skip the cabinet network error */
+	patch_rom(0x4a45e4, PPC_NOP);
+
+	/* this code sometimes gets stuck waiting for the sound interrupt */
+	patch_rom(0x5523b4, PPC_NOP);
+	patch_rom(0x5523d4, PPC_NOP);
+}
+
+/* as eca, with the code at other addresses */
+static DRIVER_INIT(ecap)
+{
+	init_model3_20();
+	init_crypt(0x2923aa91);
+
+	patch_rom(0x4a2b7c, PPC_NOP);
+	patch_rom(0x553d34, PPC_NOP);
+	patch_rom(0x553d54, PPC_NOP);
+}
+
+static void init_daytona2_board(void)
+{
+	daytona2_board = 1;
+	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc3800000, 0xc3800007, 0, 0, daytona2_rombank_w);
+	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc3000000, 0xc37fffff, 0, 0, MRA64_BANK2);
+}
+
+static DRIVER_INIT(daytona2)
+{
+	init_model3_20();
+	init_crypt(0x29250e16);
+	init_daytona2_board();
+	default_settings = daytona2_settings;
+	model3_light_unclamped = 1;
+}
+
+static DRIVER_INIT(lamachin)
+{
+	init_model3_20();
+	init_crypt(0x292a2bc5);
+	model3_light_unclamped = 1;
+}
+
+static DRIVER_INIT(dayto2pe)
+{
+	init_model3_20();
+	init_crypt(0x29222cc4);
+	init_daytona2_board();
+	default_settings = dayto2pe_settings;
+	model3_light_unclamped = 1;
+}
+
+#define MODEL3_CRYPT_INIT(name, key) \
+	static DRIVER_INIT(name) \
+	{ \
+		init_model3_20(); \
+		init_crypt(key); \
+	}
+
+MODEL3_CRYPT_INIT(vs298, 0x29234e96)
+MODEL3_CRYPT_INIT(vs299, 0x29222ac8)
+MODEL3_CRYPT_INIT(von2, 0x292a0e97)
+MODEL3_CRYPT_INIT(dirtdvls, 0x29290f17)
+MODEL3_CRYPT_INIT(fvipers2, 0x29260e96)
+MODEL3_CRYPT_INIT(spikeout, 0x292f2b04)
+MODEL3_CRYPT_INIT(spikeofe, 0x29236fc8)
+MODEL3_CRYPT_INIT(magtruck, 0x29266e45)
+MODEL3_CRYPT_INIT(oceanhun, 0x292b6a01)
+
+#define ROM_LOAD_VROM(name, offset, length, hash) ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_SKIP(14))
+
+ROM_START(lemans24) /* step 1.5, Sega game ID# is 833-13159, ROM board ID# 834-13160 GAME BD LEMANS 24 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-19887b.17", 0x600006, 0x080000, CRC(2842bb87) SHA1(2acabf3f7281acaf6bab4d3bae9701df3909cf81))
@@ -1655,29 +2725,21 @@ ROM_START(lemans24) /* step 1.5 */
 	ROM_LOAD_VROM("mpr-19885.40", 0x00000e, 0x200000, CRC(d1ae5473) SHA1(c225ad47175247b4cc0d3db57d2ecb68242639d5))
 	ROM_LOAD_VROM("mpr-19886.41", 0x00000c, 0x200000, CRC(278aae0b) SHA1(471a74ca21d0394742d0275029642c712a6bc924))
 
-	ROM_REGION(0x100000, REGION_CPU2, 0) /* 68000 code */
-	ROM_LOAD16_WORD_SWAP("epr-19891.21", 0x080000, 0x080000, CRC(c3ecd448) SHA1(875ee429872f3a851fa0239e5c781870fa3f4323))
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19891.21", 0x000000, 0x080000, CRC(c3ecd448) SHA1(875ee429872f3a851fa0239e5c781870fa3f4323))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD32_WORD("mpr-19869.22", 0x000000, 0x400000, CRC(ea1ef1cc) SHA1(399c43659d83673f83b551b30b3b1410a75d8f8c))
-	ROM_LOAD32_WORD("mpr-19870.24", 0x000002, 0x400000, CRC(49c70296) SHA1(9bf88a63c38d318006a9c6c6b7b4452439df876c))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19869.22", 0x000000, 0x400000, CRC(ea1ef1cc) SHA1(399c43659d83673f83b551b30b3b1410a75d8f8c))
+	ROM_LOAD16_WORD_SWAP("mpr-19870.24", 0x400000, 0x400000, CRC(49c70296) SHA1(9bf88a63c38d318006a9c6c6b7b4452439df876c))
 ROM_END
 
-ROM_START(scudau) /* step 1.5 */
+ROM_START(scud) /* step 1.5, Sega game ID# is 833-13041, ROM board ID# 834-13042 SPG FOR COMMUNICATION */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
-	ROM_LOAD64_WORD_SWAP("epr-19731.17", 0x0600006, 0x80000, CRC(3ee6447e) SHA1(124697791d90c1b352dd6e33bd3b45535aa92bb5))
-	ROM_LOAD64_WORD_SWAP("epr-19732.18", 0x0600004, 0x80000, CRC(23e864bb) SHA1(0f34d963ee681ca1006f3dec12b593d961e3e442))
-	ROM_LOAD64_WORD_SWAP("epr-19733.19", 0x0600002, 0x80000, CRC(6565e29a) SHA1(4fb4f3e77fa46a825900a63095307714e71c08f3))
-	ROM_LOAD64_WORD_SWAP("epr-19734.20", 0x0600000, 0x80000, CRC(be897336) SHA1(690e17f2f9a5fbe63686d197552a298efcc8c8c5))
-
+	ROM_LOAD64_WORD_SWAP("epr-19688.17", 0x0600006, 0x80000, CRC(a4c85103) SHA1(b2e57f86d0a49e3e88fa7d6a77bbd99039c034bb)) /* Region: Export (cannot change in Game Assignment) - No specific region warning */
+	ROM_LOAD64_WORD_SWAP("epr-19689.18", 0x0600004, 0x80000, CRC(cbce6d62) SHA1(b6051af013ee80406cfadb0c8acf24b8825ccaf2)) /* Game Assignments supports: */
+	ROM_LOAD64_WORD_SWAP("epr-19690.19", 0x0600002, 0x80000, CRC(25f007fe) SHA1(d3814637f6278c30ea277e30e66ad06e37d37e15)) /* Cabinet: Twin, Deluxe */
+	ROM_LOAD64_WORD_SWAP("epr-19691.20", 0x0600000, 0x80000, CRC(83523b89) SHA1(c881c71c961948c8ff3fab33e1db23cff4db0ed8)) /* Link ID: Master, Slave, Single */
 	/* CROM0 */
 	ROM_LOAD64_WORD_SWAP("mpr-19658.01", 0x0800006, 0x400000, CRC(d523235c) SHA1(0dbfe746b2bdc185768d82c50a329c4c58ad4a29))
 	ROM_LOAD64_WORD_SWAP("mpr-19659.02", 0x0800004, 0x400000, CRC(c47e7002) SHA1(9644694e6d117564f92650f32f94ce4d7b5523fa))
@@ -1719,13 +2781,12 @@ ROM_START(scudau) /* step 1.5 */
 	ROM_LOAD_VROM("mpr-19686.40", 0x000000e, 0x200000, CRC(84eed592) SHA1(cc03094770945096d81bc981bff77b540452b045))
 	ROM_LOAD_VROM("mpr-19687.41", 0x000000c, 0x200000, CRC(776ce694) SHA1(d1e56ebd0011aa3a54a5829c6bd0f5343b283fa0))
 
-	ROM_REGION(0x100000, REGION_CPU2, 0) /* 68000 code */
-	ROM_LOAD16_WORD_SWAP("epr-19692.21", 0x080000, 0x080000, CRC(a94f5521) SHA1(22b6a17d44fec8bf796e1790bcabc41f34c89baf))
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19692.21", 0x000000, 0x080000, CRC(a94f5521) SHA1(22b6a17d44fec8bf796e1790bcabc41f34c89baf))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD32_WORD("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
-	ROM_LOAD32_WORD("mpr-19671.24", 0x000002, 0x400000, CRC(8e8526ab) SHA1(3d2cbb09bd185660feea4dd80bee5af2e2a19aa6))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
+	ROM_LOAD16_WORD_SWAP("mpr-19671.24", 0x400000, 0x400000, CRC(8e8526ab) SHA1(3d2cbb09bd185660feea4dd80bee5af2e2a19aa6))
 
 	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
 	ROM_LOAD("epr-19612.2", 0x000000, 0x20000, CRC(13978fd4) SHA1(bb597914a34308376239afab6e04fc231e39e379))
@@ -1735,18 +2796,155 @@ ROM_START(scudau) /* step 1.5 */
 	ROM_LOAD("mpr-19604.58", 0x200000, 0x200000, CRC(6ac85b49) SHA1(3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d))
 	ROM_LOAD("mpr-19605.59", 0x400000, 0x200000, CRC(bec891eb) SHA1(357849d2842ac77f9945eb4a0ca89253e474f617))
 	ROM_LOAD("mpr-19606.60", 0x600000, 0x200000, CRC(adad46b2) SHA1(360b23870f1d15ab527fae1bb731da6e7a8b19c1))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
 ROM_END
 
-ROM_START(scud) /* step 1.5 */
+ROM_START(scuddx) /* step 1.5, Sega game ID# is 833-13041, ROM board ID# 12934 SPG DX, Digital Audio board ID# 837-12941 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
-	ROM_LOAD64_WORD_SWAP("epr-19688.17", 0x0600006, 0x80000, CRC(a4c85103) SHA1(b2e57f86d0a49e3e88fa7d6a77bbd99039c034bb))
-	ROM_LOAD64_WORD_SWAP("epr-19689.18", 0x0600004, 0x80000, CRC(cbce6d62) SHA1(b6051af013ee80406cfadb0c8acf24b8825ccaf2))
-	ROM_LOAD64_WORD_SWAP("epr-19690.19", 0x0600002, 0x80000, CRC(25f007fe) SHA1(d3814637f6278c30ea277e30e66ad06e37d37e15))
-	ROM_LOAD64_WORD_SWAP("epr-19691.20", 0x0600000, 0x80000, CRC(83523b89) SHA1(c881c71c961948c8ff3fab33e1db23cff4db0ed8))
+	ROM_LOAD64_WORD_SWAP("epr-19610a.17", 0x0600006, 0x80000, CRC(53f5cd94) SHA1(e27609165087ef7000b61ce628883561ffe64b22)) /* Single DX cabinet only */
+	ROM_LOAD64_WORD_SWAP("epr-19609a.18", 0x0600004, 0x80000, CRC(ec418b68) SHA1(8455db7e174ea00db30b7e61681ac7b7fcd9ba1c)) /* Game Assignments supports: */
+	ROM_LOAD64_WORD_SWAP("epr-19608a.19", 0x0600002, 0x80000, CRC(1426160e) SHA1(75cb61a94c7400df71bf38ba5fc9c2c972af7eaf)) /* Regions: Japan, USA, Export */
+	ROM_LOAD64_WORD_SWAP("epr-19607a.20", 0x0600000, 0x80000, CRC(24301a12) SHA1(5ef7bf9e72f3110b88e42c8fa42eb82008221e0e))
 
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-19592.1", 0x0800006, 0x400000, CRC(d9003b6f) SHA1(c8242645619b1a02c29ca3f941461f163c9bf38f))
+	ROM_LOAD64_WORD_SWAP("mpr-19591.2", 0x0800004, 0x400000, CRC(48e1aaff) SHA1(c90cc70f049f6bd41cc28b02af29bcea4a6a0c31))
+	ROM_LOAD64_WORD_SWAP("mpr-19590.3", 0x0800002, 0x400000, CRC(a5cd4718) SHA1(15478ddf519655038762959cd9ecd306c945b626))
+	ROM_LOAD64_WORD_SWAP("mpr-19589.4", 0x0800000, 0x400000, CRC(5482238f) SHA1(32480284d35b66035ef878761d0b4b8d63eec468))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-19596.5", 0x1800006, 0x400000, CRC(5672e3f4) SHA1(1caf5fb2879657868d02da86de8ae2f15139572b))
+	ROM_LOAD64_WORD_SWAP("mpr-19595.6", 0x1800004, 0x400000, CRC(d06fd9d6) SHA1(4be22886ee4bdeee001d5914735171f10fc1fc8e))
+	ROM_LOAD64_WORD_SWAP("mpr-19594.7", 0x1800002, 0x400000, CRC(654c26b0) SHA1(de5aaa12b121878dd6fd9dfa79f9b996d1c53295))
+	ROM_LOAD64_WORD_SWAP("mpr-19593.8", 0x1800000, 0x400000, CRC(21e48ff8) SHA1(d45b9a20485e671e4403881b4bafefd6a5ccabbd))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-19600.9", 0x2800006, 0x400000, CRC(a25da127) SHA1(e5f598747df05212223a4fe87f5b6e60f4e0c9ab))
+	ROM_LOAD64_WORD_SWAP("mpr-19599.10", 0x2800004, 0x400000, CRC(65c1d33c) SHA1(a9c605393203b98f355a7bed4cbd435e38070816))
+	ROM_LOAD64_WORD_SWAP("mpr-19598.11", 0x2800002, 0x400000, CRC(a081592e) SHA1(c97596185fe383dce941b87c47251a80cc6cec3e))
+	ROM_LOAD64_WORD_SWAP("mpr-19597.12", 0x2800000, 0x400000, CRC(4d0ffe60) SHA1(7db2ca50499f3e9f9d423e83b68b12ff8ec8f9c7))
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-19574.26", 0x0000002, 0x200000, CRC(9be8f314) SHA1(7fd3006bbcebcbff17c5c33c581cd3d66c804074))
+	ROM_LOAD_VROM("mpr-19573.27", 0x0000000, 0x200000, CRC(57b61d65) SHA1(add743a5c9b61912028ffd8b4f03ec88ba0d63f4))
+	ROM_LOAD_VROM("mpr-19576.28", 0x0000006, 0x200000, CRC(85f9b587) SHA1(0f954a82c3cac0c5127ed3578c3f0dd9de1e51fd))
+	ROM_LOAD_VROM("mpr-19575.29", 0x0000004, 0x200000, CRC(dab11c34) SHA1(457e19f938fbae414efae186838c94d8e20bbe4a))
+	ROM_LOAD_VROM("mpr-19578.30", 0x000000a, 0x200000, CRC(ae882c42) SHA1(4443b56731e67ea9ce3dbb23e20a0f784073404e))
+	ROM_LOAD_VROM("mpr-19577.31", 0x0000008, 0x200000, CRC(36a1fe5d) SHA1(d8e501b6cd5efc18c407b62e8074726a7ca63b22))
+	ROM_LOAD_VROM("mpr-19580.32", 0x000000e, 0x200000, CRC(62503cee) SHA1(f2f1084d35225f27680b9883671f35b3141d574c))
+	ROM_LOAD_VROM("mpr-19579.33", 0x000000c, 0x200000, CRC(af9698d0) SHA1(f342a386c876ab41999465c5071687a03ace08b9))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-19582.34", 0x0000002, 0x200000, CRC(c8b9cf1a) SHA1(df0f58710c58778cbc54eee6457ae61f83779fc8))
+	ROM_LOAD_VROM("mpr-19581.35", 0x0000000, 0x200000, CRC(8863c2d7) SHA1(7f9fe110cf2570ebefbee216b9d26a75c303faa8))
+	ROM_LOAD_VROM("mpr-19584.36", 0x0000006, 0x200000, CRC(256b056c) SHA1(2395c7fbf359af9a4bc1ecbc377f3bcc04317c7f))
+	ROM_LOAD_VROM("mpr-19583.37", 0x0000004, 0x200000, CRC(c22cb5aa) SHA1(67d9f2d75d4cc0e0dba6b2061c22fcc2f33239e3))
+	ROM_LOAD_VROM("mpr-19586.38", 0x000000a, 0x200000, CRC(ac37163e) SHA1(a35147011f612363754ffe43dca4c2fa2e27056e))
+	ROM_LOAD_VROM("mpr-19585.39", 0x0000008, 0x200000, CRC(e2598012) SHA1(5f4124b5134553513262c8401052899551179cb1))
+	ROM_LOAD_VROM("mpr-19588.40", 0x000000e, 0x200000, CRC(42e20ae9) SHA1(3a9b464b74627e0f6501cff6da50d0503ef54864))
+	ROM_LOAD_VROM("mpr-19587.41", 0x000000c, 0x200000, CRC(c288c910) SHA1(730874b7f8162583ba6400a0ee26a84d407e327d))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19611a.21", 0x000000, 0x040000, CRC(9d4a34f6) SHA1(6de2cde8fd4caae51d48fe5d5c89d01e0e63e258))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19601.22", 0x000000, 0x400000, CRC(ba350fcc) SHA1(b85a9d45e06e048c3e777cbb190d20b5ef72d1b3))
+	ROM_LOAD16_WORD_SWAP("mpr-19602.24", 0x400000, 0x400000, CRC(a92231c1) SHA1(9ecf97dce0a2184dc31906c6090c27494188384c))
+
+	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
+	ROM_LOAD("epr-19612.2", 0x000000, 0x20000, CRC(13978fd4) SHA1(bb597914a34308376239afab6e04fc231e39e379))
+
+	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_LOAD("mpr-19603.57", 0x000000, 0x200000, CRC(b1b1765f) SHA1(cdcb4d6e6507322f84ac5153b386c3eb5d031e22))
+	ROM_LOAD("mpr-19604.58", 0x200000, 0x200000, CRC(6ac85b49) SHA1(3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d))
+	ROM_LOAD("mpr-19605.59", 0x400000, 0x200000, CRC(bec891eb) SHA1(357849d2842ac77f9945eb4a0ca89253e474f617))
+	ROM_LOAD("mpr-19606.60", 0x600000, 0x200000, CRC(adad46b2) SHA1(360b23870f1d15ab527fae1bb731da6e7a8b19c1))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
+	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+ROM_END
+
+ROM_START(scuddxo) /* step 1.5, Sega game ID# is 833-13041, ROM board ID# 833-12938, Digital Audio board ID# 837-12941 */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-19610.17", 0x0600006, 0x80000, CRC(3632870a) SHA1(321e260cad93632e9a177ec0597d841abb16b698)) /* Single DX cabinet only */
+	ROM_LOAD64_WORD_SWAP("epr-19609.18", 0x0600004, 0x80000, CRC(75d2675c) SHA1(fde6935deaef889bfd8a7225490ee7fd66ece7f7)) /* Game Assignments supports: */
+	ROM_LOAD64_WORD_SWAP("epr-19608.19", 0x0600002, 0x80000, CRC(56b46d26) SHA1(1b1a0bc862763e7a6c40d5c6213f9681607e14ef)) /* Regions: Japan, USA, Export */
+	ROM_LOAD64_WORD_SWAP("epr-19607.20", 0x0600000, 0x80000, CRC(365ce059) SHA1(8e6c21744fa42a3ee941fc4744ab9465d70f6972))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-19592.1", 0x0800006, 0x400000, CRC(d9003b6f) SHA1(c8242645619b1a02c29ca3f941461f163c9bf38f))
+	ROM_LOAD64_WORD_SWAP("mpr-19591.2", 0x0800004, 0x400000, CRC(48e1aaff) SHA1(c90cc70f049f6bd41cc28b02af29bcea4a6a0c31))
+	ROM_LOAD64_WORD_SWAP("mpr-19590.3", 0x0800002, 0x400000, CRC(a5cd4718) SHA1(15478ddf519655038762959cd9ecd306c945b626))
+	ROM_LOAD64_WORD_SWAP("mpr-19589.4", 0x0800000, 0x400000, CRC(5482238f) SHA1(32480284d35b66035ef878761d0b4b8d63eec468))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-19596.5", 0x1800006, 0x400000, CRC(5672e3f4) SHA1(1caf5fb2879657868d02da86de8ae2f15139572b))
+	ROM_LOAD64_WORD_SWAP("mpr-19595.6", 0x1800004, 0x400000, CRC(d06fd9d6) SHA1(4be22886ee4bdeee001d5914735171f10fc1fc8e))
+	ROM_LOAD64_WORD_SWAP("mpr-19594.7", 0x1800002, 0x400000, CRC(654c26b0) SHA1(de5aaa12b121878dd6fd9dfa79f9b996d1c53295))
+	ROM_LOAD64_WORD_SWAP("mpr-19593.8", 0x1800000, 0x400000, CRC(21e48ff8) SHA1(d45b9a20485e671e4403881b4bafefd6a5ccabbd))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-19600.9", 0x2800006, 0x400000, CRC(a25da127) SHA1(e5f598747df05212223a4fe87f5b6e60f4e0c9ab))
+	ROM_LOAD64_WORD_SWAP("mpr-19599.10", 0x2800004, 0x400000, CRC(65c1d33c) SHA1(a9c605393203b98f355a7bed4cbd435e38070816))
+	ROM_LOAD64_WORD_SWAP("mpr-19598.11", 0x2800002, 0x400000, CRC(a081592e) SHA1(c97596185fe383dce941b87c47251a80cc6cec3e))
+	ROM_LOAD64_WORD_SWAP("mpr-19597.12", 0x2800000, 0x400000, CRC(4d0ffe60) SHA1(7db2ca50499f3e9f9d423e83b68b12ff8ec8f9c7))
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-19574.26", 0x0000002, 0x200000, CRC(9be8f314) SHA1(7fd3006bbcebcbff17c5c33c581cd3d66c804074))
+	ROM_LOAD_VROM("mpr-19573.27", 0x0000000, 0x200000, CRC(57b61d65) SHA1(add743a5c9b61912028ffd8b4f03ec88ba0d63f4))
+	ROM_LOAD_VROM("mpr-19576.28", 0x0000006, 0x200000, CRC(85f9b587) SHA1(0f954a82c3cac0c5127ed3578c3f0dd9de1e51fd))
+	ROM_LOAD_VROM("mpr-19575.29", 0x0000004, 0x200000, CRC(dab11c34) SHA1(457e19f938fbae414efae186838c94d8e20bbe4a))
+	ROM_LOAD_VROM("mpr-19578.30", 0x000000a, 0x200000, CRC(ae882c42) SHA1(4443b56731e67ea9ce3dbb23e20a0f784073404e))
+	ROM_LOAD_VROM("mpr-19577.31", 0x0000008, 0x200000, CRC(36a1fe5d) SHA1(d8e501b6cd5efc18c407b62e8074726a7ca63b22))
+	ROM_LOAD_VROM("mpr-19580.32", 0x000000e, 0x200000, CRC(62503cee) SHA1(f2f1084d35225f27680b9883671f35b3141d574c))
+	ROM_LOAD_VROM("mpr-19579.33", 0x000000c, 0x200000, CRC(af9698d0) SHA1(f342a386c876ab41999465c5071687a03ace08b9))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-19582.34", 0x0000002, 0x200000, CRC(c8b9cf1a) SHA1(df0f58710c58778cbc54eee6457ae61f83779fc8))
+	ROM_LOAD_VROM("mpr-19581.35", 0x0000000, 0x200000, CRC(8863c2d7) SHA1(7f9fe110cf2570ebefbee216b9d26a75c303faa8))
+	ROM_LOAD_VROM("mpr-19584.36", 0x0000006, 0x200000, CRC(256b056c) SHA1(2395c7fbf359af9a4bc1ecbc377f3bcc04317c7f))
+	ROM_LOAD_VROM("mpr-19583.37", 0x0000004, 0x200000, CRC(c22cb5aa) SHA1(67d9f2d75d4cc0e0dba6b2061c22fcc2f33239e3))
+	ROM_LOAD_VROM("mpr-19586.38", 0x000000a, 0x200000, CRC(ac37163e) SHA1(a35147011f612363754ffe43dca4c2fa2e27056e))
+	ROM_LOAD_VROM("mpr-19585.39", 0x0000008, 0x200000, CRC(e2598012) SHA1(5f4124b5134553513262c8401052899551179cb1))
+	ROM_LOAD_VROM("mpr-19588.40", 0x000000e, 0x200000, CRC(42e20ae9) SHA1(3a9b464b74627e0f6501cff6da50d0503ef54864))
+	ROM_LOAD_VROM("mpr-19587.41", 0x000000c, 0x200000, CRC(c288c910) SHA1(730874b7f8162583ba6400a0ee26a84d407e327d))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19611.21", 0x000000, 0x040000, CRC(8888bf36) SHA1(33dfed490fb0f244e076e3854aba7a6473f56844)) /* 1xxxxxxxxxxxxxxxxx = 0xFF */
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19601.22", 0x000000, 0x400000, CRC(ba350fcc) SHA1(b85a9d45e06e048c3e777cbb190d20b5ef72d1b3))
+	ROM_LOAD16_WORD_SWAP("mpr-19602.24", 0x400000, 0x400000, CRC(a92231c1) SHA1(9ecf97dce0a2184dc31906c6090c27494188384c))
+
+	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
+	ROM_LOAD("epr-19612.2", 0x000000, 0x20000, CRC(13978fd4) SHA1(bb597914a34308376239afab6e04fc231e39e379))
+
+	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_LOAD("mpr-19603.57", 0x000000, 0x200000, CRC(b1b1765f) SHA1(cdcb4d6e6507322f84ac5153b386c3eb5d031e22))
+	ROM_LOAD("mpr-19604.58", 0x200000, 0x200000, CRC(6ac85b49) SHA1(3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d))
+	ROM_LOAD("mpr-19605.59", 0x400000, 0x200000, CRC(bec891eb) SHA1(357849d2842ac77f9945eb4a0ca89253e474f617))
+	ROM_LOAD("mpr-19606.60", 0x600000, 0x200000, CRC(adad46b2) SHA1(360b23870f1d15ab527fae1bb731da6e7a8b19c1))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
+	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+ROM_END
+
+ROM_START(scudau) /* step 1.5, Sega game ID# is 833-13041, ROM board ID# 834-13072 SPG COMM AUS */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-19731.17", 0x0600006, 0x80000, CRC(3ee6447e) SHA1(124697791d90c1b352dd6e33bd3b45535aa92bb5)) /* Region: Australia (cannot change in Game Assignment) - Shows "Australian Version" on Title Screen */
+	ROM_LOAD64_WORD_SWAP("epr-19732.18", 0x0600004, 0x80000, CRC(23e864bb) SHA1(0f34d963ee681ca1006f3dec12b593d961e3e442)) /* Game Assignments supports: */
+	ROM_LOAD64_WORD_SWAP("epr-19733.19", 0x0600002, 0x80000, CRC(6565e29a) SHA1(4fb4f3e77fa46a825900a63095307714e71c08f3)) /* Cabinet: Twin, Deluxe */
+	ROM_LOAD64_WORD_SWAP("epr-19734.20", 0x0600000, 0x80000, CRC(be897336) SHA1(690e17f2f9a5fbe63686d197552a298efcc8c8c5)) /* Link ID: Master, Slave, Single */
 	/* CROM0 */
 	ROM_LOAD64_WORD_SWAP("mpr-19658.01", 0x0800006, 0x400000, CRC(d523235c) SHA1(0dbfe746b2bdc185768d82c50a329c4c58ad4a29))
 	ROM_LOAD64_WORD_SWAP("mpr-19659.02", 0x0800004, 0x400000, CRC(c47e7002) SHA1(9644694e6d117564f92650f32f94ce4d7b5523fa))
@@ -1769,32 +2967,31 @@ ROM_START(scud) /* step 1.5 */
 	ROM_LOAD64_WORD_SWAP("mpr-19669.12", 0x2800000, 0x400000, CRC(cdc43c61) SHA1(b096d0eb302a9285a8ee396fdbd7b8c546049fd4))
 
 	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
-	ROM_LOAD_VROM("mpr-19672.26", 0x02, 0x200000, CRC(588c29fd) SHA1(5f58c885b506592106aa15208fc1db9d55ab4481))
-	ROM_LOAD_VROM("mpr-19673.27", 0x00, 0x200000, CRC(156abaa9) SHA1(6ef9c042e9ee34090192c1c99c98d19f18efcfba))
-	ROM_LOAD_VROM("mpr-19674.28", 0x06, 0x200000, CRC(c7b0f98c) SHA1(632dbc4cb225d91c82f6a1874517ed0b03b7a0c5))
-	ROM_LOAD_VROM("mpr-19675.29", 0x04, 0x200000, CRC(ff113396) SHA1(af90bb696a3c1585318150cb83ea2ed85cdb67a1))
-	ROM_LOAD_VROM("mpr-19676.30", 0x0a, 0x200000, CRC(fd852ead) SHA1(854204c33aec8fb9c014db06e4106be37ecdaf0d))
-	ROM_LOAD_VROM("mpr-19677.31", 0x08, 0x200000, CRC(c6ac0347) SHA1(c792da72af8bf9d011305c9ab7a6230b9e2c5316))
-	ROM_LOAD_VROM("mpr-19678.32", 0x0e, 0x200000, CRC(b8819cfe) SHA1(b99f8d0626bc38c75058e94d2461dbec6029589d))
-	ROM_LOAD_VROM("mpr-19679.33", 0x0c, 0x200000, CRC(e126c3e3) SHA1(5440540c2432a9ff5bd8e36467af46c456d16844))
+	ROM_LOAD_VROM("mpr-19672.26", 0x0000002, 0x200000, CRC(588c29fd) SHA1(5f58c885b506592106aa15208fc1db9d55ab4481))
+	ROM_LOAD_VROM("mpr-19673.27", 0x0000000, 0x200000, CRC(156abaa9) SHA1(6ef9c042e9ee34090192c1c99c98d19f18efcfba))
+	ROM_LOAD_VROM("mpr-19674.28", 0x0000006, 0x200000, CRC(c7b0f98c) SHA1(632dbc4cb225d91c82f6a1874517ed0b03b7a0c5))
+	ROM_LOAD_VROM("mpr-19675.29", 0x0000004, 0x200000, CRC(ff113396) SHA1(af90bb696a3c1585318150cb83ea2ed85cdb67a1))
+	ROM_LOAD_VROM("mpr-19676.30", 0x000000a, 0x200000, CRC(fd852ead) SHA1(854204c33aec8fb9c014db06e4106be37ecdaf0d))
+	ROM_LOAD_VROM("mpr-19677.31", 0x0000008, 0x200000, CRC(c6ac0347) SHA1(c792da72af8bf9d011305c9ab7a6230b9e2c5316))
+	ROM_LOAD_VROM("mpr-19678.32", 0x000000e, 0x200000, CRC(b8819cfe) SHA1(b99f8d0626bc38c75058e94d2461dbec6029589d))
+	ROM_LOAD_VROM("mpr-19679.33", 0x000000c, 0x200000, CRC(e126c3e3) SHA1(5440540c2432a9ff5bd8e36467af46c456d16844))
 
 	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
-	ROM_LOAD_VROM("mpr-19680.34", 0x02, 0x200000, CRC(00ea5cef) SHA1(3aed46182c0e99c0b72b26c718e2fa20fa7d2e44))
-	ROM_LOAD_VROM("mpr-19681.35", 0x00, 0x200000, CRC(c949325f) SHA1(146de7abf764adc1840b84294cbd473f191cbcb8))
-	ROM_LOAD_VROM("mpr-19682.36", 0x06, 0x200000, CRC(ce5ca065) SHA1(2f518186b29e7cf5fa1c6b036427b8015cfb681e))
-	ROM_LOAD_VROM("mpr-19683.37", 0x04, 0x200000, CRC(e5856419) SHA1(3f8f5b8b36d417090955d34553dcf6d8d9f34558))
-	ROM_LOAD_VROM("mpr-19684.38", 0x0a, 0x200000, CRC(56f6ec97) SHA1(dfd251dba77b39342457036fcbe4683d24029600))
-	ROM_LOAD_VROM("mpr-19685.39", 0x08, 0x200000, CRC(42b49304) SHA1(4e185d0f97de44a25b5f982a46f0c3d1dab406c2))
-	ROM_LOAD_VROM("mpr-19686.40", 0x0e, 0x200000, CRC(84eed592) SHA1(cc03094770945096d81bc981bff77b540452b045))
-	ROM_LOAD_VROM("mpr-19687.41", 0x0c, 0x200000, CRC(776ce694) SHA1(d1e56ebd0011aa3a54a5829c6bd0f5343b283fa0))
+	ROM_LOAD_VROM("mpr-19680.34", 0x0000002, 0x200000, CRC(00ea5cef) SHA1(3aed46182c0e99c0b72b26c718e2fa20fa7d2e44))
+	ROM_LOAD_VROM("mpr-19681.35", 0x0000000, 0x200000, CRC(c949325f) SHA1(146de7abf764adc1840b84294cbd473f191cbcb8))
+	ROM_LOAD_VROM("mpr-19682.36", 0x0000006, 0x200000, CRC(ce5ca065) SHA1(2f518186b29e7cf5fa1c6b036427b8015cfb681e))
+	ROM_LOAD_VROM("mpr-19683.37", 0x0000004, 0x200000, CRC(e5856419) SHA1(3f8f5b8b36d417090955d34553dcf6d8d9f34558))
+	ROM_LOAD_VROM("mpr-19684.38", 0x000000a, 0x200000, CRC(56f6ec97) SHA1(dfd251dba77b39342457036fcbe4683d24029600))
+	ROM_LOAD_VROM("mpr-19685.39", 0x0000008, 0x200000, CRC(42b49304) SHA1(4e185d0f97de44a25b5f982a46f0c3d1dab406c2))
+	ROM_LOAD_VROM("mpr-19686.40", 0x000000e, 0x200000, CRC(84eed592) SHA1(cc03094770945096d81bc981bff77b540452b045))
+	ROM_LOAD_VROM("mpr-19687.41", 0x000000c, 0x200000, CRC(776ce694) SHA1(d1e56ebd0011aa3a54a5829c6bd0f5343b283fa0))
 
-	ROM_REGION(0x100000, REGION_CPU2, 0) /* 68000 code */
-	ROM_LOAD16_WORD_SWAP("epr-19692.21", 0x080000, 0x080000, CRC(a94f5521) SHA1(22b6a17d44fec8bf796e1790bcabc41f34c89baf))
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19692.21", 0x000000, 0x080000, CRC(a94f5521) SHA1(22b6a17d44fec8bf796e1790bcabc41f34c89baf))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD32_WORD("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
-	ROM_LOAD32_WORD("mpr-19671.24", 0x000002, 0x400000, CRC(8e8526ab) SHA1(3d2cbb09bd185660feea4dd80bee5af2e2a19aa6))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
+	ROM_LOAD16_WORD_SWAP("mpr-19671.24", 0x400000, 0x400000, CRC(8e8526ab) SHA1(3d2cbb09bd185660feea4dd80bee5af2e2a19aa6))
 
 	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
 	ROM_LOAD("epr-19612.2", 0x000000, 0x20000, CRC(13978fd4) SHA1(bb597914a34308376239afab6e04fc231e39e379))
@@ -1804,18 +3001,18 @@ ROM_START(scud) /* step 1.5 */
 	ROM_LOAD("mpr-19604.58", 0x200000, 0x200000, CRC(6ac85b49) SHA1(3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d))
 	ROM_LOAD("mpr-19605.59", 0x400000, 0x200000, CRC(bec891eb) SHA1(357849d2842ac77f9945eb4a0ca89253e474f617))
 	ROM_LOAD("mpr-19606.60", 0x600000, 0x200000, CRC(adad46b2) SHA1(360b23870f1d15ab527fae1bb731da6e7a8b19c1))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
 ROM_END
 
-ROM_START(scudplus) /* step 1.5 */
+ROM_START(scudplus) /* step 1.5, Sega game ID# is 833-13260 SCUD PLUS, ROM board ID# 834-13261 SCUD PLUS */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
-	ROM_LOAD64_WORD_SWAP("epr-20092a.17", 0x0600006, 0x80000, CRC(a94ec57e) SHA1(bda1d9cb38e10a25f7cdde38f30ae13541fdbc5e))
-	ROM_LOAD64_WORD_SWAP("epr-20093a.18", 0x0600004, 0x80000, CRC(4ed2e35d) SHA1(ac149b369db9fc80e63e1ed943d42ccd056dab1b))
-	ROM_LOAD64_WORD_SWAP("epr-20094a.19", 0x0600002, 0x80000, CRC(dbf17a43) SHA1(fd719515c8ed78dea80fef20f3af9b72461f81d7))
-	ROM_LOAD64_WORD_SWAP("epr-20095a.20", 0x0600000, 0x80000, CRC(58c7e393) SHA1(7e25101f72daa271f680a39042341d06249fd104))
-
+	ROM_LOAD64_WORD_SWAP("epr-20092a.17", 0x0600006, 0x80000, CRC(a94ec57e) SHA1(bda1d9cb38e10a25f7cdde38f30ae13541fdbc5e)) /* Game Assignments supports: */
+	ROM_LOAD64_WORD_SWAP("epr-20093a.18", 0x0600004, 0x80000, CRC(4ed2e35d) SHA1(ac149b369db9fc80e63e1ed943d42ccd056dab1b)) /* Regions: Japan, USA, Export */
+	ROM_LOAD64_WORD_SWAP("epr-20094a.19", 0x0600002, 0x80000, CRC(dbf17a43) SHA1(fd719515c8ed78dea80fef20f3af9b72461f81d7)) /* Cabinet: Twin, Deluxe */
+	ROM_LOAD64_WORD_SWAP("epr-20095a.20", 0x0600000, 0x80000, CRC(58c7e393) SHA1(7e25101f72daa271f680a39042341d06249fd104)) /* Link ID: Master, Slave, Single */
 	/* CROM0 */
 	ROM_LOAD64_WORD_SWAP("mpr-19658.01", 0x0800006, 0x400000, CRC(d523235c) SHA1(0dbfe746b2bdc185768d82c50a329c4c58ad4a29))
 	ROM_LOAD64_WORD_SWAP("mpr-19659.02", 0x0800004, 0x400000, CRC(c47e7002) SHA1(9644694e6d117564f92650f32f94ce4d7b5523fa))
@@ -1863,13 +3060,12 @@ ROM_START(scudplus) /* step 1.5 */
 	ROM_LOAD_VROM("mpr-19686.40", 0x000000e, 0x200000, CRC(84eed592) SHA1(cc03094770945096d81bc981bff77b540452b045))
 	ROM_LOAD_VROM("mpr-19687.41", 0x000000c, 0x200000, CRC(776ce694) SHA1(d1e56ebd0011aa3a54a5829c6bd0f5343b283fa0))
 
-	ROM_REGION(0x100000, REGION_CPU2, 0) /* 68000 code */
-	ROM_LOAD16_WORD_SWAP("epr-20096a.21", 0x080000, 0x080000, CRC(0fef288b) SHA1(d6842108d1baea5fffba679d81179c8ffaa87b93))
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20096a.21", 0x000000, 0x080000, CRC(0fef288b) SHA1(d6842108d1baea5fffba679d81179c8ffaa87b93))
 
-	/* Samples */
-	ROM_REGION(0xc00000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD32_WORD("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
-	ROM_LOAD32_WORD("mpr-20101.24", 0x000002, 0x400000, CRC(66d1e31f) SHA1(cbc06e9aebcdf82f14bef1c35cbb3203530ef6ae))
+	ROM_REGION16_BE(0xc00000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
+	ROM_LOAD16_WORD_SWAP("mpr-20101.24", 0x400000, 0x400000, CRC(66d1e31f) SHA1(cbc06e9aebcdf82f14bef1c35cbb3203530ef6ae))
 
 	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
 	ROM_LOAD("epr-19612.2", 0x000000, 0x20000, CRC(13978fd4) SHA1(bb597914a34308376239afab6e04fc231e39e379))
@@ -1879,11 +3075,86 @@ ROM_START(scudplus) /* step 1.5 */
 	ROM_LOAD("mpr-19604.58", 0x200000, 0x200000, CRC(6ac85b49) SHA1(3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d))
 	ROM_LOAD("mpr-19605.59", 0x400000, 0x200000, CRC(bec891eb) SHA1(357849d2842ac77f9945eb4a0ca89253e474f617))
 	ROM_LOAD("mpr-19606.60", 0x600000, 0x200000, CRC(adad46b2) SHA1(360b23870f1d15ab527fae1bb731da6e7a8b19c1))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-19338.bin", 0x000000, 0x010000, CRC(dbf88de6) SHA1(8f5c83e82c26a37a1ed0476d7dfeb698b8417899))
 ROM_END
 
-ROM_START(vf3) /* step 1.0 */
+ROM_START(scudplusa) /* step 1.5, Sega game ID# is 833-13260 SCUD PLUS, ROM board ID# 834-13261 SCUD PLUS */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-20092.17", 0x0600006, 0x80000, CRC(6f9161c1) SHA1(b1c66eeb1bb67664aafa78ad62515204f231f09b)) /* Game Assignments supports: */
+	ROM_LOAD64_WORD_SWAP("epr-20093.18", 0x0600004, 0x80000, CRC(9a85c611) SHA1(fb21c29584b205ec14f82318110ecf5821a95c23)) /* Regions: Japan, USA, Export */
+	ROM_LOAD64_WORD_SWAP("epr-20094.19", 0x0600002, 0x80000, CRC(299b6257) SHA1(70438507a76ed96190ac11dac3d4c531610ff1fe)) /* Cabinet: Twin, Deluxe */
+	ROM_LOAD64_WORD_SWAP("epr-20095.20", 0x0600000, 0x80000, CRC(44467bc1) SHA1(a69b1fc4ab3c4012ffc9f3f055b6221a8fc5eac8)) /* Link ID: Master, Slave, Single */
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-19658.01", 0x0800006, 0x400000, CRC(d523235c) SHA1(0dbfe746b2bdc185768d82c50a329c4c58ad4a29))
+	ROM_LOAD64_WORD_SWAP("mpr-19659.02", 0x0800004, 0x400000, CRC(c47e7002) SHA1(9644694e6d117564f92650f32f94ce4d7b5523fa))
+	ROM_LOAD64_WORD_SWAP("mpr-19660.03", 0x0800002, 0x400000, CRC(d999c935) SHA1(ef5429e90314d7a789d8ccbad4d0efaeaff9741a))
+	ROM_LOAD64_WORD_SWAP("mpr-19661.04", 0x0800000, 0x400000, CRC(8e3fd241) SHA1(df2596f483c759f068c75337320d369d80189ea1))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-19662.05", 0x1800006, 0x400000, CRC(3c700eff) SHA1(2ebb149a3d8a9de95afe091b3a1776f4dc3fc579))
+	ROM_LOAD64_WORD_SWAP("mpr-19663.06", 0x1800004, 0x400000, CRC(f6af1ca4) SHA1(c78237b8f568792202d927ba0af86df6df80f87a))
+	ROM_LOAD64_WORD_SWAP("mpr-19664.07", 0x1800002, 0x400000, CRC(b9d11294) SHA1(69b6f5708f423fb11337184a3646597356554058))
+	ROM_LOAD64_WORD_SWAP("mpr-19665.08", 0x1800000, 0x400000, CRC(f97c78f9) SHA1(39aa69e365bf597e5e9185aaf4a044b485ebad8d))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-19666.09", 0x2800006, 0x400000, CRC(b53dc97f) SHA1(a4fbc7aade153e6f5fc1dd40ba97d462f643c2c4))
+	ROM_LOAD64_WORD_SWAP("mpr-19667.10", 0x2800004, 0x400000, CRC(a8676799) SHA1(78734b194e2797ac7efc40f3d0a2ff09dc93409e))
+	ROM_LOAD64_WORD_SWAP("mpr-19668.11", 0x2800002, 0x400000, CRC(0b4dd8d5) SHA1(b5668ce7ac5a4ac844a0a5a07df9649df9ad9615))
+	ROM_LOAD64_WORD_SWAP("mpr-19669.12", 0x2800000, 0x400000, CRC(cdc43c61) SHA1(b096d0eb302a9285a8ee396fdbd7b8c546049fd4))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-20097.13", 0x3800006, 0x400000, CRC(269a9dbe) SHA1(df804ec1df87c1ab6387cd1bbd5dd224adc8d528))
+	ROM_LOAD64_WORD_SWAP("mpr-20098.14", 0x3800004, 0x400000, CRC(8355fa41) SHA1(e6ac03fd7f1ab882a2861f65f6fea977c106dc15))
+	ROM_LOAD64_WORD_SWAP("mpr-20099.15", 0x3800002, 0x400000, CRC(fc9bd7d9) SHA1(2dbcbb4b7f8fbeeeeacab51179003d8a4a9e771b))
+	ROM_LOAD64_WORD_SWAP("mpr-20100.16", 0x3800000, 0x400000, CRC(c99e2c01) SHA1(074d4b5e85f00f5b7550e9944664fdfba8666569))
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-19672.26", 0x0000002, 0x200000, CRC(588c29fd) SHA1(5f58c885b506592106aa15208fc1db9d55ab4481))
+	ROM_LOAD_VROM("mpr-19673.27", 0x0000000, 0x200000, CRC(156abaa9) SHA1(6ef9c042e9ee34090192c1c99c98d19f18efcfba))
+	ROM_LOAD_VROM("mpr-19674.28", 0x0000006, 0x200000, CRC(c7b0f98c) SHA1(632dbc4cb225d91c82f6a1874517ed0b03b7a0c5))
+	ROM_LOAD_VROM("mpr-19675.29", 0x0000004, 0x200000, CRC(ff113396) SHA1(af90bb696a3c1585318150cb83ea2ed85cdb67a1))
+	ROM_LOAD_VROM("mpr-19676.30", 0x000000a, 0x200000, CRC(fd852ead) SHA1(854204c33aec8fb9c014db06e4106be37ecdaf0d))
+	ROM_LOAD_VROM("mpr-19677.31", 0x0000008, 0x200000, CRC(c6ac0347) SHA1(c792da72af8bf9d011305c9ab7a6230b9e2c5316))
+	ROM_LOAD_VROM("mpr-19678.32", 0x000000e, 0x200000, CRC(b8819cfe) SHA1(b99f8d0626bc38c75058e94d2461dbec6029589d))
+	ROM_LOAD_VROM("mpr-19679.33", 0x000000c, 0x200000, CRC(e126c3e3) SHA1(5440540c2432a9ff5bd8e36467af46c456d16844))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-19680.34", 0x0000002, 0x200000, CRC(00ea5cef) SHA1(3aed46182c0e99c0b72b26c718e2fa20fa7d2e44))
+	ROM_LOAD_VROM("mpr-19681.35", 0x0000000, 0x200000, CRC(c949325f) SHA1(146de7abf764adc1840b84294cbd473f191cbcb8))
+	ROM_LOAD_VROM("mpr-19682.36", 0x0000006, 0x200000, CRC(ce5ca065) SHA1(2f518186b29e7cf5fa1c6b036427b8015cfb681e))
+	ROM_LOAD_VROM("mpr-19683.37", 0x0000004, 0x200000, CRC(e5856419) SHA1(3f8f5b8b36d417090955d34553dcf6d8d9f34558))
+	ROM_LOAD_VROM("mpr-19684.38", 0x000000a, 0x200000, CRC(56f6ec97) SHA1(dfd251dba77b39342457036fcbe4683d24029600))
+	ROM_LOAD_VROM("mpr-19685.39", 0x0000008, 0x200000, CRC(42b49304) SHA1(4e185d0f97de44a25b5f982a46f0c3d1dab406c2))
+	ROM_LOAD_VROM("mpr-19686.40", 0x000000e, 0x200000, CRC(84eed592) SHA1(cc03094770945096d81bc981bff77b540452b045))
+	ROM_LOAD_VROM("mpr-19687.41", 0x000000c, 0x200000, CRC(776ce694) SHA1(d1e56ebd0011aa3a54a5829c6bd0f5343b283fa0))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20096a.21", 0x000000, 0x080000, CRC(0fef288b) SHA1(d6842108d1baea5fffba679d81179c8ffaa87b93))
+
+	ROM_REGION16_BE(0xc00000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19670.22", 0x000000, 0x400000, CRC(bd31cc06) SHA1(d1c85d0cf79b92de5bcbe20dfb8b626ad72de019))
+	ROM_LOAD16_WORD_SWAP("mpr-20101.24", 0x400000, 0x400000, CRC(66d1e31f) SHA1(cbc06e9aebcdf82f14bef1c35cbb3203530ef6ae))
+
+	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
+	ROM_LOAD("epr-19612.2", 0x000000, 0x20000, CRC(13978fd4) SHA1(bb597914a34308376239afab6e04fc231e39e379))
+
+	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_LOAD("mpr-19603.57", 0x000000, 0x200000, CRC(b1b1765f) SHA1(cdcb4d6e6507322f84ac5153b386c3eb5d031e22))
+	ROM_LOAD("mpr-19604.58", 0x200000, 0x200000, CRC(6ac85b49) SHA1(3e74ae6e9ac7b208e2cd5ebdf80bb3cee19d436d))
+	ROM_LOAD("mpr-19605.59", 0x400000, 0x200000, CRC(bec891eb) SHA1(357849d2842ac77f9945eb4a0ca89253e474f617))
+	ROM_LOAD("mpr-19606.60", 0x600000, 0x200000, CRC(adad46b2) SHA1(360b23870f1d15ab527fae1bb731da6e7a8b19c1))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
+	ROM_LOAD("epr-19338.bin", 0x000000, 0x010000, CRC(dbf88de6) SHA1(8f5c83e82c26a37a1ed0476d7dfeb698b8417899))
+ROM_END
+
+ROM_START(vf3) /* step 1.0, Sega game ID# is 833-12712, ROM board ID# 834-12821 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-19227d.17", 0x600006, 0x080000, CRC(8b650966) SHA1(a21627c353d65b4c80e1b10f1d864380a15bec91))
@@ -1938,21 +3209,15 @@ ROM_START(vf3) /* step 1.0 */
 	ROM_LOAD_VROM("mpr-19225.40", 0x00000e, 0x200000, CRC(91a985eb) SHA1(5a842a260e4a78f5463222db44f13b068fa70b23))
 	ROM_LOAD_VROM("mpr-19226.41", 0x00000c, 0x200000, CRC(00091722) SHA1(ef86db36b4b91a66b3e401c3c91735b9d28da2e2))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-19231.21", 0x000000, 0x080000, CRC(b416fe96) SHA1(b508eb6802072a8d4f8fdc7ca4fba6c6a4aaadae))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
-	ROM_LOAD("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
+	ROM_LOAD16_WORD_SWAP("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
 ROM_END
-ROM_START(vf3c) /* step 1.0 */
+
+ROM_START(vf3c) /* step 1.0, Sega game ID# is 833-12712, ROM board ID# 834-12821 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-19227c.17", 0x600006, 0x080000, CRC(a7df4d75) SHA1(1b1186227f830556c5e2b6ca4c2bf20673b22f94))
@@ -2007,22 +3272,78 @@ ROM_START(vf3c) /* step 1.0 */
 	ROM_LOAD_VROM("mpr-19225.40", 0x00000e, 0x200000, CRC(91a985eb) SHA1(5a842a260e4a78f5463222db44f13b068fa70b23))
 	ROM_LOAD_VROM("mpr-19226.41", 0x00000c, 0x200000, CRC(00091722) SHA1(ef86db36b4b91a66b3e401c3c91735b9d28da2e2))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-19231.21", 0x000000, 0x080000, CRC(b416fe96) SHA1(b508eb6802072a8d4f8fdc7ca4fba6c6a4aaadae))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
-	ROM_LOAD("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
+	ROM_LOAD16_WORD_SWAP("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
 ROM_END
 
-ROM_START(vf3tb) /* step 1.0? */
+ROM_START(vf3a) /* step 1.0, Sega game ID# is 833-12712, ROM board ID# 834-12821 */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-19227a.17", 0x600006, 0x080000, CRC(7139931a) SHA1(57eec80361726143017b1adbfaafbeef0bc4109d))
+	ROM_LOAD64_WORD_SWAP("epr-19228a.18", 0x600004, 0x080000, CRC(82f17ab5) SHA1(64714d14e64d97ebeedd1c6e1e832969df9e2324))
+	ROM_LOAD64_WORD_SWAP("epr-19229a.19", 0x600002, 0x080000, CRC(5f1404b8) SHA1(434b0900a33704190285a6db45e9391b2bda2152))
+	ROM_LOAD64_WORD_SWAP("epr-19230a.20", 0x600000, 0x080000, CRC(4dff78ed) SHA1(4d687479fc1fcce10ed7417555c003a546f64390))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-19193.1", 0x800006, 0x400000, CRC(7bab33d2) SHA1(243a09959f3c4311070f1de760ee63958cd47660))
+	ROM_LOAD64_WORD_SWAP("mpr-19194.2", 0x800004, 0x400000, CRC(66254702) SHA1(843ac4f6791f312f3138f8f38d38c8e4d2bab305))
+	ROM_LOAD64_WORD_SWAP("mpr-19195.3", 0x800002, 0x400000, CRC(bd5e27a3) SHA1(778c67bf7b5c7e3ae52fe12308a81b095563f52b))
+	ROM_LOAD64_WORD_SWAP("mpr-19196.4", 0x800000, 0x400000, CRC(f386b850) SHA1(168d21382359acb8f1d52d722de8c6b9a9210378))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-19197.5", 0x1800006, 0x400000, CRC(a22d76c9) SHA1(ad2d67a62436ccc6479e2a218ab09d2fc22c367d))
+	ROM_LOAD64_WORD_SWAP("mpr-19198.6", 0x1800004, 0x400000, CRC(d8ee5032) SHA1(3e9274142874ace76dba2bc9b5351cfdfb3a50cd))
+	ROM_LOAD64_WORD_SWAP("mpr-19199.7", 0x1800002, 0x400000, CRC(9f80d6fe) SHA1(97b9076d413e28d00e9c45fcc7dad6f534ca8874))
+	ROM_LOAD64_WORD_SWAP("mpr-19200.8", 0x1800000, 0x400000, CRC(74941091) SHA1(914db3955f355779147d86446f5976121191ea6d))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-19201.9", 0x2800006, 0x400000, CRC(7c4a8c31) SHA1(473b7bef932d7d54a5dc06bd80d286f2e2e96d44))
+	ROM_LOAD64_WORD_SWAP("mpr-19202.10", 0x2800004, 0x400000, CRC(aaa086c6) SHA1(01871c8e5454aed80e907fde199cfb23a57aa1c2))
+	ROM_LOAD64_WORD_SWAP("mpr-19203.11", 0x2800002, 0x400000, CRC(0afa6334) SHA1(1bb70e823fb6e05df069cbfafed2e57bda8776b9))
+	ROM_LOAD64_WORD_SWAP("mpr-19204.12", 0x2800000, 0x400000, CRC(2f93310a) SHA1(3dfc5b72a78967d7772da4098adb41f18b5294d4))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-19205.13", 0x3800006, 0x400000, CRC(199c328e) SHA1(1ef1f09ff1f5253bf03e06c5b6e42be9599b9ea5))
+	ROM_LOAD64_WORD_SWAP("mpr-19206.14", 0x3800004, 0x400000, CRC(71a98d73) SHA1(dda617f9f5f986e3369fa3d3090c423eefdf913c))
+	ROM_LOAD64_WORD_SWAP("mpr-19207.15", 0x3800002, 0x400000, CRC(2ce1612d) SHA1(736f559d460f0069c7a2d5ba7cddf9135737d6e2))
+	ROM_LOAD64_WORD_SWAP("mpr-19208.16", 0x3800000, 0x400000, CRC(08f30f71) SHA1(393525b19cdecddfbd62c6209203db5f3edfd9a8))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-19211.26", 0x000002, 0x200000, CRC(9c8f5df1) SHA1(d47c8bd0189c8e617a3ed9f75ee3812a229f56c0))
+	ROM_LOAD_VROM("mpr-19212.27", 0x000000, 0x200000, CRC(75036234) SHA1(01a20a6a62408017bff8f2e76dbd21c00275bc70))
+	ROM_LOAD_VROM("mpr-19213.28", 0x000006, 0x200000, CRC(67b123cf) SHA1(b84c4f83c25edcc8ac929d3f9cf51da713045071))
+	ROM_LOAD_VROM("mpr-19214.29", 0x000004, 0x200000, CRC(a6f5576b) SHA1(e994b3ef8e6eb07e8f3bbe474410c06d6c42354b))
+	ROM_LOAD_VROM("mpr-19215.30", 0x00000a, 0x200000, CRC(c6fd9f0d) SHA1(1f3299706d6ac73836c069a7ed2866d412f60369))
+	ROM_LOAD_VROM("mpr-19216.31", 0x000008, 0x200000, CRC(201bb1ed) SHA1(7ffd72ff56159529d74f01f8da0ba4798f109806))
+	ROM_LOAD_VROM("mpr-19217.32", 0x00000e, 0x200000, CRC(4dadd41a) SHA1(7a1e0908962afcfc737132478c0e45d153d94ecb))
+	ROM_LOAD_VROM("mpr-19218.33", 0x00000c, 0x200000, CRC(cff91953) SHA1(41e95704a65958377c3bbd9d00d90a5ad4552f66))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-19219.34", 0x000002, 0x200000, CRC(c610d521) SHA1(cb146fe78d89176e9dd5c773644614cdc2ef57ce))
+	ROM_LOAD_VROM("mpr-19220.35", 0x000000, 0x200000, CRC(e62924d0) SHA1(4d1ac11a5977a4e9cf942c9f1204960c0a895347))
+	ROM_LOAD_VROM("mpr-19221.36", 0x000006, 0x200000, CRC(24f83e3c) SHA1(c587428fa47e849881bf45487af086db6b09264e))
+	ROM_LOAD_VROM("mpr-19222.37", 0x000004, 0x200000, CRC(61a6aa7d) SHA1(cc26020b2f904f68822111073b595ee0cc8b2e0c))
+	ROM_LOAD_VROM("mpr-19223.38", 0x00000a, 0x200000, CRC(1a8c1980) SHA1(43b8efb019c8a20fe38f95050fe60dfe9bf322f0))
+	ROM_LOAD_VROM("mpr-19224.39", 0x000008, 0x200000, CRC(0a79a1bd) SHA1(1df71cf77ea8611462380a449eb99199664b3da3))
+	ROM_LOAD_VROM("mpr-19225.40", 0x00000e, 0x200000, CRC(91a985eb) SHA1(5a842a260e4a78f5463222db44f13b068fa70b23))
+	ROM_LOAD_VROM("mpr-19226.41", 0x00000c, 0x200000, CRC(00091722) SHA1(ef86db36b4b91a66b3e401c3c91735b9d28da2e2))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19231.21", 0x000000, 0x080000, CRC(b416fe96) SHA1(b508eb6802072a8d4f8fdc7ca4fba6c6a4aaadae))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
+	ROM_LOAD16_WORD_SWAP("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
+ROM_END
+
+ROM_START(vf3tb) /* step 1.0?, Sega game ID# is 833-13279 VIRTUA FIGHTER 3TB, ROM board ID# 834-13280 VIRTUA FIGHTER 3TB */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20126.17", 0x600006, 0x080000, CRC(27ecd3b0) SHA1(a9b913294ac925adb501d3b47f346006b70dfcd6))
@@ -2077,22 +3398,15 @@ ROM_START(vf3tb) /* step 1.0? */
 	ROM_LOAD_VROM("mpr-19225.40", 0x00000e, 0x200000, CRC(91a985eb) SHA1(5a842a260e4a78f5463222db44f13b068fa70b23))
 	ROM_LOAD_VROM("mpr-19226.41", 0x00000c, 0x200000, CRC(00091722) SHA1(ef86db36b4b91a66b3e401c3c91735b9d28da2e2))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-19231.21", 0x000000, 0x080000, CRC(b416fe96) SHA1(b508eb6802072a8d4f8fdc7ca4fba6c6a4aaadae))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
-	ROM_LOAD("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19209.22", 0x000000, 0x400000, CRC(3715e38c) SHA1(b11dbf8a5840990e9697c53b4796cd70ad91f6a1))
+	ROM_LOAD16_WORD_SWAP("mpr-19210.24", 0x400000, 0x400000, CRC(c03d6502) SHA1(4ca49fe5dd5105ca5f78f4740477beb64137d4be))
 ROM_END
 
-ROM_START(bassdx) /* step 1.0 */
+ROM_START(bassdx) /* step 1.0, Sega game ID# is 833-13452 BSS DX, ROM board ID# 834-13453 BSS DX */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20783.17", 0x600006, 0x080000, CRC(3ad976f9) SHA1(1d615cb35e8807526e50b25a0228f44d8ad3cdb5))
@@ -2141,20 +3455,72 @@ ROM_START(bassdx) /* step 1.0 */
 	ROM_LOAD_VROM("mpr-20284.40", 0x00000e, 0x200000, CRC(5c7f3a6f) SHA1(d242bc7ad213a79203cd6a060229c356ec0867e7))
 	ROM_LOAD_VROM("mpr-20285.41", 0x00000c, 0x200000, CRC(4aadc573) SHA1(65aef06c8c48196a0c1f630529ae2248323c5747))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20313.21", 0x000000, 0x080000, CRC(863a7857) SHA1(72384dc6d7613806ab6bb84d935a3b0497e9e9d2))
 
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
-	ROM_LOAD("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
+	ROM_LOAD16_WORD_SWAP("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
 ROM_END
-ROM_START(getbassur) /* step 1.0 */
+
+ROM_START(getbassdx) /* step 1.0, Sega game ID# is 833-13476 BSS DX JPN, ROM board ID# 834-13477 BSS DX JPN */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-20834.17", 0x600006, 0x080000, CRC(17f466a6) SHA1(2abdc432891cc79733fc29903df87af9eba11b32))
+	ROM_LOAD64_WORD_SWAP("epr-20835.18", 0x600004, 0x080000, CRC(f8f19bb2) SHA1(8f1704e532e494086fb5989d0c358ea0a0f6aae5))
+	ROM_LOAD64_WORD_SWAP("epr-20836.19", 0x600002, 0x080000, CRC(f8e8ef57) SHA1(5d0950169cf05ec5337aeb368ce149da18d3d0f6))
+	ROM_LOAD64_WORD_SWAP("epr-20837.20", 0x600000, 0x080000, CRC(66fc2084) SHA1(963f45df3bce52fea9e7724251342490396ec37a))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-20256.1", 0x800006, 0x400000, CRC(115302ac) SHA1(45f60aa9f91c9a5821a14647e5ac4d53caf71d5f))
+	ROM_LOAD64_WORD_SWAP("mpr-20257.2", 0x800004, 0x400000, CRC(025bc06d) SHA1(e774021d8d884871e840100ba6f4c16299233a51))
+	ROM_LOAD64_WORD_SWAP("mpr-20258.3", 0x800002, 0x400000, CRC(7b78b071) SHA1(f2b29a1238c9eae0a7a68c91a9728ac31f05ef7d))
+	ROM_LOAD64_WORD_SWAP("mpr-20259.4", 0x800000, 0x400000, CRC(40052562) SHA1(2361fd299b76b1c0d112f1fed85bde16e1564382))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20260.5", 0x1800006, 0x400000, CRC(c56b4c10) SHA1(a0a81d4f05df5b8584c2dca53993c01a35d38812))
+	ROM_LOAD64_WORD_SWAP("mpr-20261.6", 0x1800004, 0x400000, CRC(b1e9d44a) SHA1(dfe8c5ed848afd48040775bb5a440c590188272c))
+	ROM_LOAD64_WORD_SWAP("mpr-20262.7", 0x1800002, 0x400000, CRC(52b0674d) SHA1(c9f817b46dc7fcd04dfc2bbc4b1d82b1f41fe258))
+	ROM_LOAD64_WORD_SWAP("mpr-20263.8", 0x1800000, 0x400000, CRC(1cf4cba9) SHA1(2884bb00990ab4bdad0d524937123c2936523cbb))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20264.9", 0x2800006, 0x400000, CRC(8d995196) SHA1(ff410d80353956ee8e770d7b9e9dabac87ee76cc))
+	ROM_LOAD64_WORD_SWAP("mpr-20265.10", 0x2800004, 0x400000, CRC(28f76e3e) SHA1(5446e0a0df60d77112bd71c726291fdbba7df284))
+	ROM_LOAD64_WORD_SWAP("mpr-20266.11", 0x2800002, 0x400000, CRC(abd2db85) SHA1(ebe752071562c532e6ad494f285ff4d0b5050611))
+	ROM_LOAD64_WORD_SWAP("mpr-20267.12", 0x2800000, 0x400000, CRC(48989191) SHA1(ddbf787ec5dae298ab29847f117eae2ce1ff935e))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20270.26", 0x000002, 0x200000, CRC(df68a7a7) SHA1(5d610962dd87c010a094fe2ce8d13408595b4ae4))
+	ROM_LOAD_VROM("mpr-20271.27", 0x000000, 0x200000, CRC(4b01c3a4) SHA1(8d47109e7f410c9d34d57b22adfe1c3092e70074))
+	ROM_LOAD_VROM("mpr-20272.28", 0x000006, 0x200000, CRC(a658da23) SHA1(b96270c64cf75625960fa7c03411af595880353f))
+	ROM_LOAD_VROM("mpr-20273.29", 0x000004, 0x200000, CRC(577e9ffa) SHA1(b004fa10a073e6f4715b417da817051752db5636))
+	ROM_LOAD_VROM("mpr-20274.30", 0x00000a, 0x200000, CRC(7c7056ae) SHA1(79f6e0ac65f9e80875946b2e73cf9437ecf73407))
+	ROM_LOAD_VROM("mpr-20275.31", 0x000008, 0x200000, CRC(e739f77a) SHA1(6547c4bc0925af6e07beab54377a174a9c17e9fa))
+	ROM_LOAD_VROM("mpr-20276.32", 0x00000e, 0x200000, CRC(cbf966c0) SHA1(7c63506d01b52c8ab86fe0dc9ac774e2d540f7c5))
+	ROM_LOAD_VROM("mpr-20277.33", 0x00000c, 0x200000, CRC(9c75200b) SHA1(b39f571eeab11a619ab964d78a2ba0aa7b1dd24f))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20278.34", 0x000002, 0x200000, CRC(db3991ba) SHA1(7854a047741042f087a146882e27f2624f1f9e98))
+	ROM_LOAD_VROM("mpr-20279.35", 0x000000, 0x200000, CRC(995a11b8) SHA1(eddd32fc3688d12458c5ffb3b3e70459947889a2))
+	ROM_LOAD_VROM("mpr-20280.36", 0x000006, 0x200000, CRC(c2c8f9f5) SHA1(dd30c1fbece0a3dc8dad2d9d87e58a9f3798f4a2))
+	ROM_LOAD_VROM("mpr-20281.37", 0x000004, 0x200000, CRC(da84b967) SHA1(dfc13942adc9cf438e70470cb17f4d1f846c4c1a))
+	ROM_LOAD_VROM("mpr-20282.38", 0x00000a, 0x200000, CRC(1869ff49) SHA1(1368123edfd9c93d1ee591bf40ea110deeac88cf))
+	ROM_LOAD_VROM("mpr-20283.39", 0x000008, 0x200000, CRC(7d8fb469) SHA1(ad95fec786e9181d91a6ea18808bbf2772e9be6a))
+	ROM_LOAD_VROM("mpr-20284.40", 0x00000e, 0x200000, CRC(5c7f3a6f) SHA1(d242bc7ad213a79203cd6a060229c356ec0867e7))
+	ROM_LOAD_VROM("mpr-20285.41", 0x00000c, 0x200000, CRC(4aadc573) SHA1(65aef06c8c48196a0c1f630529ae2248323c5747))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20313.21", 0x000000, 0x080000, CRC(863a7857) SHA1(72384dc6d7613806ab6bb84d935a3b0497e9e9d2))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
+	ROM_LOAD16_WORD_SWAP("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
+ROM_END
+
+ROM_START(getbassur) /* step 1.0, Sega game ID# is 833-13317, ROM board ID# 834-13318 BSS */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20643.17", 0x600006, 0x080000, CRC(daf02716) SHA1(b968f8ca602c78b9ca49969ff01f9440f175049a))
@@ -2203,21 +3569,15 @@ ROM_START(getbassur) /* step 1.0 */
 	ROM_LOAD_VROM("mpr-20284.40", 0x00000e, 0x200000, CRC(5c7f3a6f) SHA1(d242bc7ad213a79203cd6a060229c356ec0867e7))
 	ROM_LOAD_VROM("mpr-20285.41", 0x00000c, 0x200000, CRC(4aadc573) SHA1(65aef06c8c48196a0c1f630529ae2248323c5747))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20313.21", 0x000000, 0x080000, CRC(863a7857) SHA1(72384dc6d7613806ab6bb84d935a3b0497e9e9d2))
 
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
-	ROM_LOAD("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
+	ROM_LOAD16_WORD_SWAP("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
 ROM_END
 
-ROM_START(getbass) /* step 1.0 */
+ROM_START(getbass) /* step 1.0, Sega game ID# is 833-13416 GET BASS STD, ROM board ID# 834-13417 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20309.17", 0x600006, 0x080000, CRC(a42e1033) SHA1(a834eb973e9529338413220a2d8e66ce98d6cb31))
@@ -2266,23 +3626,18 @@ ROM_START(getbass) /* step 1.0 */
 	ROM_LOAD_VROM("mpr-20284.40", 0x00000e, 0x200000, CRC(5c7f3a6f) SHA1(d242bc7ad213a79203cd6a060229c356ec0867e7))
 	ROM_LOAD_VROM("mpr-20285.41", 0x00000c, 0x200000, CRC(4aadc573) SHA1(65aef06c8c48196a0c1f630529ae2248323c5747))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20313.21", 0x000000, 0x080000, CRC(863a7857) SHA1(72384dc6d7613806ab6bb84d935a3b0497e9e9d2))
 
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
-	ROM_LOAD("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20268.22", 0x000000, 0x400000, CRC(3631e93e) SHA1(3991d6cf03e4f39733d467c483857eac874505d1))
+	ROM_LOAD16_WORD_SWAP("mpr-20269.24", 0x400000, 0x400000, CRC(105a3181) SHA1(022cbce1d01366461a584ff6225ded40bcb9000b))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
-	ROM_REGION(0x10000, REGION_USER5, 0) /* iocpu: not used by the emulation */
-	ROM_LOAD("epr-20690.ic11", 0x00000, 0x010000, CRC(b7da201d) SHA1(7e58eb45ee6ec78250ece7b4fcc4e955b8b4f084))
+	ROM_REGION(0x10000, REGION_USER7, ROMREGION_ERASE00) /* kl5c80a16cf code */
+	ROM_LOAD("epr-20690.ic11", 0x00000, 0x10000, CRC(b7da201d) SHA1(7e58eb45ee6ec78250ece7b4fcc4e955b8b4f084))
 ROM_END
 
-ROM_START(lostwsga) /* Step 1.5 */
+ROM_START(lostwsga) /* Step 1.5, PCB cage labeled 834-13172 THE LOST WORLD U/R. Sega game ID# is 833-13171, ROM board ID# 834-13172 REV.A */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-19939a.17", 0x600006, 0x080000, CRC(8788b939) SHA1(30932057f763545568526f85977aa0afc4b66e7d))
@@ -2318,44 +3673,100 @@ ROM_START(lostwsga) /* Step 1.5 */
 	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
 
 	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
-	ROM_LOAD_VROM("mpr-19902.26", 0x02, 0x200000, CRC(178bd471) SHA1(dc2cb409081e4fd1176470869e025320449a8d02))
-	ROM_LOAD_VROM("mpr-19903.27", 0x00, 0x200000, CRC(fe575871) SHA1(db7aec4997b0c9d9a77a611139d53bcfba4bf258))
-	ROM_LOAD_VROM("mpr-19904.28", 0x06, 0x200000, CRC(57971d7d) SHA1(710705d53e499c5cec6374438d8393a31277f8b7))
-	ROM_LOAD_VROM("mpr-19905.29", 0x04, 0x200000, CRC(6fa122ee) SHA1(d3e373e7c3f72cee0658820848993c5fd0d4752d))
-	ROM_LOAD_VROM("mpr-19906.30", 0x0a, 0x200000, CRC(a5b16dd9) SHA1(956a3dbbb101effe92c7a9be3207b9882cf09882))
-	ROM_LOAD_VROM("mpr-19907.31", 0x08, 0x200000, CRC(84a425cd) SHA1(156541d9cacc0c57ac8d4e60f5ed85a87c7608e7))
-	ROM_LOAD_VROM("mpr-19908.32", 0x0e, 0x200000, CRC(7702aa7c) SHA1(0ef4f56c95a6779a14b7df7c4e7b83bd219cb67d))
-	ROM_LOAD_VROM("mpr-19909.33", 0x0c, 0x200000, CRC(8fca65f9) SHA1(17350103ddf0a2efdcde1c1f17d28800334d723f))
+	ROM_LOAD_VROM("mpr-19902.26", 0x0000002, 0x200000, CRC(178bd471) SHA1(dc2cb409081e4fd1176470869e025320449a8d02))
+	ROM_LOAD_VROM("mpr-19903.27", 0x0000000, 0x200000, CRC(fe575871) SHA1(db7aec4997b0c9d9a77a611139d53bcfba4bf258))
+	ROM_LOAD_VROM("mpr-19904.28", 0x0000006, 0x200000, CRC(57971d7d) SHA1(710705d53e499c5cec6374438d8393a31277f8b7))
+	ROM_LOAD_VROM("mpr-19905.29", 0x0000004, 0x200000, CRC(6fa122ee) SHA1(d3e373e7c3f72cee0658820848993c5fd0d4752d))
+	ROM_LOAD_VROM("mpr-19906.30", 0x000000a, 0x200000, CRC(a5b16dd9) SHA1(956a3dbbb101effe92c7a9be3207b9882cf09882))
+	ROM_LOAD_VROM("mpr-19907.31", 0x0000008, 0x200000, CRC(84a425cd) SHA1(156541d9cacc0c57ac8d4e60f5ed85a87c7608e7))
+	ROM_LOAD_VROM("mpr-19908.32", 0x000000e, 0x200000, CRC(7702aa7c) SHA1(0ef4f56c95a6779a14b7df7c4e7b83bd219cb67d))
+	ROM_LOAD_VROM("mpr-19909.33", 0x000000c, 0x200000, CRC(8fca65f9) SHA1(17350103ddf0a2efdcde1c1f17d28800334d723f))
 
 	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
-	ROM_LOAD_VROM("mpr-19910.34", 0x02, 0x200000, CRC(1ef585e2) SHA1(69583635a52aace7986dd8e8139482d685547b7a))
-	ROM_LOAD_VROM("mpr-19911.35", 0x00, 0x200000, CRC(ca26a48d) SHA1(407434d74cb205211261e08bb633f5fc1863e495))
-	ROM_LOAD_VROM("mpr-19912.36", 0x06, 0x200000, CRC(ffe000e0) SHA1(d5a2fe8a6ddd5efb934af9f369b24e4508be3143))
-	ROM_LOAD_VROM("mpr-19913.37", 0x04, 0x200000, CRC(c003049e) SHA1(d3e26531fac33e36c01cdbc0d66f41b918af4c4d))
-	ROM_LOAD_VROM("mpr-19914.38", 0x0a, 0x200000, CRC(3c21a953) SHA1(1968ba68298e9e73840aa8737dd6c7ad7220cff0))
-	ROM_LOAD_VROM("mpr-19915.39", 0x08, 0x200000, CRC(fd0f2a2b) SHA1(f47bcbc0a4564682578dde454b4f42ca1a8c6b87))
-	ROM_LOAD_VROM("mpr-19916.40", 0x0e, 0x200000, CRC(10b0c52e) SHA1(1076352f9a0484815a4f14e66485337a6d5b565e))
-	ROM_LOAD_VROM("mpr-19917.41", 0x0c, 0x200000, CRC(3035833b) SHA1(e55a225aa1268bcfcc3381d48fc7aaf75f6e1839))
+	ROM_LOAD_VROM("mpr-19910.34", 0x0000002, 0x200000, CRC(1ef585e2) SHA1(69583635a52aace7986dd8e8139482d685547b7a))
+	ROM_LOAD_VROM("mpr-19911.35", 0x0000000, 0x200000, CRC(ca26a48d) SHA1(407434d74cb205211261e08bb633f5fc1863e495))
+	ROM_LOAD_VROM("mpr-19912.36", 0x0000006, 0x200000, CRC(ffe000e0) SHA1(d5a2fe8a6ddd5efb934af9f369b24e4508be3143))
+	ROM_LOAD_VROM("mpr-19913.37", 0x0000004, 0x200000, CRC(c003049e) SHA1(d3e26531fac33e36c01cdbc0d66f41b918af4c4d))
+	ROM_LOAD_VROM("mpr-19914.38", 0x000000a, 0x200000, CRC(3c21a953) SHA1(1968ba68298e9e73840aa8737dd6c7ad7220cff0))
+	ROM_LOAD_VROM("mpr-19915.39", 0x0000008, 0x200000, CRC(fd0f2a2b) SHA1(f47bcbc0a4564682578dde454b4f42ca1a8c6b87))
+	ROM_LOAD_VROM("mpr-19916.40", 0x000000e, 0x200000, CRC(10b0c52e) SHA1(1076352f9a0484815a4f14e66485337a6d5b565e))
+	ROM_LOAD_VROM("mpr-19917.41", 0x000000c, 0x200000, CRC(3035833b) SHA1(e55a225aa1268bcfcc3381d48fc7aaf75f6e1839))
 
-	ROM_REGION(0x100000, REGION_CPU2, 0) /* 68000 code */
-	ROM_LOAD16_WORD_SWAP("epr-19940.21", 0x080000, 0x080000, CRC(b06ffe5f) SHA1(1b49c2fbc3f188168828daf7f7f56a04c394e832))
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19940.21", 0x000000, 0x080000, CRC(b06ffe5f) SHA1(1b49c2fbc3f188168828daf7f7f56a04c394e832))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-19934.22", 0x000000, 0x400000, CRC(c7d8e194) SHA1(1d6a864a6f242219d13d5f96086a7d59c0e96e31))
-	ROM_LOAD("mpr-19935.24", 0x400000, 0x400000, CRC(91c1b618) SHA1(36573304e9a7f19e17b31a69de9b25d9893bc2dc))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19934.22", 0x000000, 0x400000, CRC(c7d8e194) SHA1(1d6a864a6f242219d13d5f96086a7d59c0e96e31))
+	ROM_LOAD16_WORD_SWAP("mpr-19935.24", 0x400000, 0x400000, CRC(91c1b618) SHA1(36573304e9a7f19e17b31a69de9b25d9893bc2dc))
+ROM_END
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
+ROM_START(lostwsgp) /* Step 1.5, build 1997/06/24, location test or preview version, about half of game is available, Stage 3-2 ends with "Coming Soon?" */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("ic17.17", 0x600006, 0x080000, CRC(9e94afdb) SHA1(c66ebc6f1ec34475f67cfc8dc66fa8634a59432b))
+	ROM_LOAD64_WORD_SWAP("ic18.18", 0x600004, 0x080000, CRC(a62df14c) SHA1(7d644fbad891952a2c3201a9d415632ef2e9c5ac))
+	ROM_LOAD64_WORD_SWAP("ic19.19", 0x600002, 0x080000, CRC(acf71d38) SHA1(7f8c2509ac8b9df458538360d52451a55f4444ea))
+	ROM_LOAD64_WORD_SWAP("ic20.20", 0x600000, 0x080000, CRC(50a5fd1d) SHA1(d4ccc754ae75c5b55bd329804a9502bc04431a34))
 
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-19918.1", 0x800006, 0x400000, CRC(95b690e9) SHA1(50b71aa41372b9acda1db2e0b7ac70707a5cca4b))
+	ROM_LOAD64_WORD_SWAP("mpr-19919.2", 0x800004, 0x400000, CRC(ff119949) SHA1(2f2648c2eeb8be2838188c5ce65a932c5e6803a6))
+	ROM_LOAD64_WORD_SWAP("mpr-19920.3", 0x800002, 0x400000, CRC(8df33574) SHA1(671cfee1e5f304a480d8f4a9d44d0315b6839f99))
+	ROM_LOAD64_WORD_SWAP("mpr-19921.4", 0x800000, 0x400000, CRC(9af3227f) SHA1(f1232ee486b974409f25d94ade1b1f50258cc609))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-19922.5", 0x1800006, 0x400000, CRC(4dfd7fc6) SHA1(7fe7445dbf2c1a0b03c1aec40c4e27b391178472))
+	ROM_LOAD64_WORD_SWAP("mpr-19923.6", 0x1800004, 0x400000, CRC(ed515cb2) SHA1(7604f7bd277a2fc0855effe24b03702878076c13))
+	ROM_LOAD64_WORD_SWAP("mpr-19924.7", 0x1800002, 0x400000, CRC(4ee3ddc5) SHA1(37b1ca13a7442ae2dedd0ced6c222846c3690984))
+	ROM_LOAD64_WORD_SWAP("mpr-19925.8", 0x1800000, 0x400000, CRC(cfa4bb49) SHA1(2584fe57f0e117ff64eb34bc4bb782912a379bd3))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-19926.9", 0x2800006, 0x400000, CRC(05a232e0) SHA1(712db7664be2efb6c93181194316a7436c40e638))
+	ROM_LOAD64_WORD_SWAP("mpr-19927.10", 0x2800004, 0x400000, CRC(0c96ef11) SHA1(789878204f3b07def187a8e6c471530021a8504a))
+	ROM_LOAD64_WORD_SWAP("mpr-19928.11", 0x2800002, 0x400000, CRC(9afd5d4a) SHA1(e81982b7ca21a4a76d3ca5e307a88ce3c8063a6c))
+	ROM_LOAD64_WORD_SWAP("mpr-19929.12", 0x2800000, 0x400000, CRC(16491f63) SHA1(3ce750db13c6af5696dc14868487334cc7eb9276))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-19930.13", 0x3800006, 0x400000, CRC(b598c2f2) SHA1(bd9f3b729bec539a9f9b3e021efa9f4248337456))
+	ROM_LOAD64_WORD_SWAP("mpr-19931.14", 0x3800004, 0x400000, CRC(448a5007) SHA1(d842d5552867026a1f5d6d22aa5c08e2209f5487))
+	ROM_LOAD64_WORD_SWAP("mpr-19932.15", 0x3800002, 0x400000, CRC(04389385) SHA1(e645159672c6edbaab5bb3eda3bfbac98bd36210))
+	ROM_LOAD64_WORD_SWAP("mpr-19933.16", 0x3800000, 0x400000, CRC(8e2acd3b) SHA1(9a87086c06d3d22ade96d6057709008663aa3cfa))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-19902.26", 0x0000002, 0x200000, CRC(178bd471) SHA1(dc2cb409081e4fd1176470869e025320449a8d02))
+	ROM_LOAD_VROM("mpr-19903.27", 0x0000000, 0x200000, CRC(fe575871) SHA1(db7aec4997b0c9d9a77a611139d53bcfba4bf258))
+	ROM_LOAD_VROM("mpr-19904.28", 0x0000006, 0x200000, CRC(57971d7d) SHA1(710705d53e499c5cec6374438d8393a31277f8b7))
+	ROM_LOAD_VROM("mpr-19905.29", 0x0000004, 0x200000, CRC(6fa122ee) SHA1(d3e373e7c3f72cee0658820848993c5fd0d4752d))
+	ROM_LOAD_VROM("mpr-19906.30", 0x000000a, 0x200000, CRC(a5b16dd9) SHA1(956a3dbbb101effe92c7a9be3207b9882cf09882))
+	ROM_LOAD_VROM("mpr-19907.31", 0x0000008, 0x200000, CRC(84a425cd) SHA1(156541d9cacc0c57ac8d4e60f5ed85a87c7608e7))
+	ROM_LOAD_VROM("mpr-19908.32", 0x000000e, 0x200000, CRC(7702aa7c) SHA1(0ef4f56c95a6779a14b7df7c4e7b83bd219cb67d))
+	ROM_LOAD_VROM("mpr-19909.33", 0x000000c, 0x200000, CRC(8fca65f9) SHA1(17350103ddf0a2efdcde1c1f17d28800334d723f))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-19910.34", 0x0000002, 0x200000, CRC(1ef585e2) SHA1(69583635a52aace7986dd8e8139482d685547b7a))
+	ROM_LOAD_VROM("mpr-19911.35", 0x0000000, 0x200000, CRC(ca26a48d) SHA1(407434d74cb205211261e08bb633f5fc1863e495))
+	ROM_LOAD_VROM("mpr-19912.36", 0x0000006, 0x200000, CRC(ffe000e0) SHA1(d5a2fe8a6ddd5efb934af9f369b24e4508be3143))
+	ROM_LOAD_VROM("mpr-19913.37", 0x0000004, 0x200000, CRC(c003049e) SHA1(d3e26531fac33e36c01cdbc0d66f41b918af4c4d))
+	ROM_LOAD_VROM("mpr-19914.38", 0x000000a, 0x200000, CRC(3c21a953) SHA1(1968ba68298e9e73840aa8737dd6c7ad7220cff0))
+	ROM_LOAD_VROM("mpr-19915.39", 0x0000008, 0x200000, CRC(fd0f2a2b) SHA1(f47bcbc0a4564682578dde454b4f42ca1a8c6b87))
+	ROM_LOAD_VROM("mpr-19916.40", 0x000000e, 0x200000, CRC(10b0c52e) SHA1(1076352f9a0484815a4f14e66485337a6d5b565e))
+	ROM_LOAD_VROM("mpr-19917.41", 0x000000c, 0x200000, CRC(3035833b) SHA1(e55a225aa1268bcfcc3381d48fc7aaf75f6e1839))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("ic21.21", 0x000000, 0x080000, CRC(78af6bee) SHA1(c4b395d8d3155c49b3b99f46f504103dd75690f3))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19934.22", 0x000000, 0x400000, CRC(c7d8e194) SHA1(1d6a864a6f242219d13d5f96086a7d59c0e96e31))
+	ROM_LOAD16_WORD_SWAP("mpr-19935.24", 0x400000, 0x400000, CRC(91c1b618) SHA1(36573304e9a7f19e17b31a69de9b25d9893bc2dc))
 ROM_END
 
 ROM_START(vs2) /* Step 2.0 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
-	ROM_LOAD64_WORD_SWAP("epr-20467.17", 0x400006, 0x100000, CRC(25d7ae73) SHA1(433a7c1dac1bd5524b018da2ed09f937d527ac3e))
+	ROM_LOAD64_WORD_SWAP("epr-20467.17", 0x400006, 0x100000, CRC(25d7ae73) SHA1(433a7c1dac1bd5524b018da2ed09f937d527ac3e)) /* possible IC 17-20 labels incorrect, might be Rev A */
 	ROM_LOAD64_WORD_SWAP("epr-20468.18", 0x400004, 0x100000, CRC(f0f0b6ea) SHA1(b3f545e5a4dd45b97df938093251cc7845c2a1f9))
 	ROM_LOAD64_WORD_SWAP("epr-20469.19", 0x400002, 0x100000, CRC(9d7521f6) SHA1(9efcb5e6a9add4331c5ea60998afce792b8d6623))
 	ROM_LOAD64_WORD_SWAP("epr-20470.20", 0x400000, 0x100000, CRC(2f62b292) SHA1(b38db0d7b690e7f9344adf7ee36037196bb521d2))
@@ -2407,22 +3818,15 @@ ROM_START(vs2) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-19801.40", 0x00000e, 0x200000, CRC(beb79a00) SHA1(63385ff70bf9ae223e6acfa1b6cb2d641afa2790))
 	ROM_LOAD_VROM("mpr-19802.41", 0x00000c, 0x200000, CRC(f2c3a7b7) SHA1(d72fafe75baa3542ee27fed05230cd5da99aa459))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-19807.21", 0x000000, 0x080000, CRC(9641cbaf) SHA1(aaffde7678b40bc940be04fb107efc4d0d416ea1))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-19785.22", 0x000000, 0x400000, CRC(e7d190e3) SHA1(f263af149e303429f469a3ab601b87461256aaa7))
-	ROM_LOAD("mpr-19786.24", 0x400000, 0x400000, CRC(b08d889b) SHA1(790b5b2d62a28c39d43aeec9ffb365ccd9dc93af))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19785.22", 0x000000, 0x400000, CRC(e7d190e3) SHA1(f263af149e303429f469a3ab601b87461256aaa7))
+	ROM_LOAD16_WORD_SWAP("mpr-19786.24", 0x400000, 0x400000, CRC(b08d889b) SHA1(790b5b2d62a28c39d43aeec9ffb365ccd9dc93af))
 ROM_END
 
-ROM_START(vs215) /* Step 1.5 */
+ROM_START(vs215) /* Step 1.5, Sega game ID# is 833-13089-02, ROM board ID# 834-13090-02 V.STRIKER 2 USA EXP */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-19900.17", 0x600006, 0x080000, CRC(8fb6045d) SHA1(88497eafc23ba70ab4a43de552a16caccd8dccbe))
@@ -2477,22 +3881,78 @@ ROM_START(vs215) /* Step 1.5 */
 	ROM_LOAD_VROM("mpr-19801.40", 0x00000e, 0x200000, CRC(beb79a00) SHA1(63385ff70bf9ae223e6acfa1b6cb2d641afa2790))
 	ROM_LOAD_VROM("mpr-19802.41", 0x00000c, 0x200000, CRC(f2c3a7b7) SHA1(d72fafe75baa3542ee27fed05230cd5da99aa459))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-19807.21", 0x000000, 0x080000, CRC(9641cbaf) SHA1(aaffde7678b40bc940be04fb107efc4d0d416ea1))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-19785.22", 0x000000, 0x400000, CRC(e7d190e3) SHA1(f263af149e303429f469a3ab601b87461256aaa7))
-	ROM_LOAD("mpr-19786.24", 0x400000, 0x400000, CRC(b08d889b) SHA1(790b5b2d62a28c39d43aeec9ffb365ccd9dc93af))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19785.22", 0x000000, 0x400000, CRC(e7d190e3) SHA1(f263af149e303429f469a3ab601b87461256aaa7))
+	ROM_LOAD16_WORD_SWAP("mpr-19786.24", 0x400000, 0x400000, CRC(b08d889b) SHA1(790b5b2d62a28c39d43aeec9ffb365ccd9dc93af))
 ROM_END
 
-ROM_START(vs298) /* Step 2.0 */
+ROM_START(vs215o) /* Step 1.5, original release.. might even be for Step 1.0???, Sega ID# 833-13089, ROM board ID# 834-13090 V.STRIKER 2 */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-19806.17", 0x600006, 0x080000, CRC(95e1b970) SHA1(bcc914088cd08cb0032349b71904757760d947f3))
+	ROM_LOAD64_WORD_SWAP("epr-19805.18", 0x600004, 0x080000, CRC(d9e40606) SHA1(b305e607ffe4226c825a73973a5c8ec1322e8b58))
+	ROM_LOAD64_WORD_SWAP("epr-19804.19", 0x600002, 0x080000, CRC(bbaca578) SHA1(3e2728b22c6daf112316ae3123e2cfebe73da3c2))
+	ROM_LOAD64_WORD_SWAP("epr-19803.20", 0x600000, 0x080000, CRC(1e55a5b8) SHA1(17c4a8ba2f17624cc48d60882f08ff253287142d))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-19769.1", 0x800006, 0x400000, CRC(dc020031) SHA1(35eba49a237c1c647dbf13024e664e2cb09f38b5))
+	ROM_LOAD64_WORD_SWAP("mpr-19770.2", 0x800004, 0x400000, CRC(91f690b0) SHA1(e70482b255bdc37def897842313c2cb592dd3c6c))
+	ROM_LOAD64_WORD_SWAP("mpr-19771.3", 0x800002, 0x400000, CRC(189c510f) SHA1(9ebe3c4d98fc57744104608feef7c4e00c0dfd15))
+	ROM_LOAD64_WORD_SWAP("mpr-19772.4", 0x800000, 0x400000, CRC(6db7b9d0) SHA1(098daad081c8e3ab5dc88e5a8d453b82101c5fc4))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-19773.5", 0x1800006, 0x400000, CRC(4e381ae7) SHA1(8ada8de80e019d521d8a3dbdc832745478c84a3d))
+	ROM_LOAD64_WORD_SWAP("mpr-19774.6", 0x1800004, 0x400000, CRC(1d61d287) SHA1(f0ab5f687570fa3e33a87da9130859f804c8fc01))
+	ROM_LOAD64_WORD_SWAP("mpr-19775.7", 0x1800002, 0x400000, CRC(a6b32bd9) SHA1(5e2e1e779ff11620a3cf2a8756f2ea08e46d0839))
+	ROM_LOAD64_WORD_SWAP("mpr-19776.8", 0x1800000, 0x400000, CRC(5b31c7c1) SHA1(7821c5af52a9551be5358aae7df8cfddd58f0fb6))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-19777.9", 0x2800006, 0x400000, CRC(c8f216a6) SHA1(0ec700ef15094f6746bbc886e7045329ccebb5d1))
+	ROM_LOAD64_WORD_SWAP("mpr-19778.10", 0x2800004, 0x400000, CRC(2192b189) SHA1(63f81ab0bd099ef77470cc19fd6d218de72d7876))
+	ROM_LOAD64_WORD_SWAP("mpr-19779.11", 0x2800002, 0x400000, CRC(2242b21b) SHA1(b5834c19a0a54fe38cac22cfbc2a1e14543aee9d))
+	ROM_LOAD64_WORD_SWAP("mpr-19780.12", 0x2800000, 0x400000, CRC(38508791) SHA1(0e6d629a6e4d11368a367d74f44bc805805f4365))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-19781.13", 0x3800006, 0x400000, CRC(783213f4) SHA1(042c0c0d8604d9d73f581064b0b31234ec7b81b2))
+	ROM_LOAD64_WORD_SWAP("mpr-19782.14", 0x3800004, 0x400000, CRC(43b43eef) SHA1(8a8b40581a13f56ab2da75f049ba3101a4d3adb4))
+	ROM_LOAD64_WORD_SWAP("mpr-19783.15", 0x3800002, 0x400000, CRC(47c3d726) SHA1(99ca84b9318c45721ccc5053a909b6ef67a6671c))
+	ROM_LOAD64_WORD_SWAP("mpr-19784.16", 0x3800000, 0x400000, CRC(a1cc70be) SHA1(c0bb9e78ae9a45c03945b9bc647da129f6171812))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-19787.26", 0x000002, 0x200000, CRC(856cc4ad) SHA1(a8856ee407c10b021f00f5fd2180dfae4cad2dad))
+	ROM_LOAD_VROM("mpr-19788.27", 0x000000, 0x200000, CRC(72ef970a) SHA1(ee4af92444e7da61094b5eb5b8469b78aeeb8a32))
+	ROM_LOAD_VROM("mpr-19789.28", 0x000006, 0x200000, CRC(076add9a) SHA1(117156fd7b802807ee2908dc8a1edb1cd79f1730))
+	ROM_LOAD_VROM("mpr-19790.29", 0x000004, 0x200000, CRC(74ce238c) SHA1(f6662793d1f2f3c36d7548b912cd40b2ce58753e))
+	ROM_LOAD_VROM("mpr-19791.30", 0x00000a, 0x200000, CRC(75a98f96) SHA1(9c4cdc5a782cac957fc43952e8f3e35d54f23d1c))
+	ROM_LOAD_VROM("mpr-19792.31", 0x000008, 0x200000, CRC(85c81633) SHA1(e4311ca92e77502626b312d38a5069ceed9e679f))
+	ROM_LOAD_VROM("mpr-19793.32", 0x00000e, 0x200000, CRC(7f288cc4) SHA1(71e42ac564c85402b35777e28fff2dce161cbf46))
+	ROM_LOAD_VROM("mpr-19794.33", 0x00000c, 0x200000, CRC(e0c1c370) SHA1(8efc2940857109bbe74fb7ce1e6fb11d601630f2))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-19795.34", 0x000002, 0x200000, CRC(90989b20) SHA1(bf96f5770ffaae3b625a906461b8ea755baf9756))
+	ROM_LOAD_VROM("mpr-19796.35", 0x000000, 0x200000, CRC(5d1aab8d) SHA1(e004c30b9bc8fcad23459e162e9db0c1afd0d5b1))
+	ROM_LOAD_VROM("mpr-19797.36", 0x000006, 0x200000, CRC(f5edc891) SHA1(e8a23be9a81568892f95e7c66c28ea8d7bd0f508))
+	ROM_LOAD_VROM("mpr-19798.37", 0x000004, 0x200000, CRC(ae2da90f) SHA1(8243d1f81faa57d5ff5e1f64bcd33cff59219b69))
+	ROM_LOAD_VROM("mpr-19799.38", 0x00000a, 0x200000, CRC(92b18ad7) SHA1(7be46d7ae2233337d866938ac803589156bfde94))
+	ROM_LOAD_VROM("mpr-19800.39", 0x000008, 0x200000, CRC(4a57b16c) SHA1(341952460b2f7718e63d5f43a86f507de52bf421))
+	ROM_LOAD_VROM("mpr-19801.40", 0x00000e, 0x200000, CRC(beb79a00) SHA1(63385ff70bf9ae223e6acfa1b6cb2d641afa2790))
+	ROM_LOAD_VROM("mpr-19802.41", 0x00000c, 0x200000, CRC(f2c3a7b7) SHA1(d72fafe75baa3542ee27fed05230cd5da99aa459))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-19807.21", 0x000000, 0x080000, CRC(9641cbaf) SHA1(aaffde7678b40bc940be04fb107efc4d0d416ea1))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-19785.22", 0x000000, 0x400000, CRC(e7d190e3) SHA1(f263af149e303429f469a3ab601b87461256aaa7))
+	ROM_LOAD16_WORD_SWAP("mpr-19786.24", 0x400000, 0x400000, CRC(b08d889b) SHA1(790b5b2d62a28c39d43aeec9ffb365ccd9dc93af))
+ROM_END
+
+ROM_START(vs298) /* Step 2.0, Sega ID# 833-13496, ROM board ID# 834-13497 VS2 VER98 STEP2, Security board ID# 837-13498-COM (317-0237-COM security chip) */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20917.17", 0x400006, 0x100000, CRC(969e4bda) SHA1(647f1d78e11c114c63d00c3da747b5119efbe0f0))
@@ -2547,22 +4007,15 @@ ROM_START(vs298) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-19801.40", 0x00000e, 0x200000, CRC(beb79a00) SHA1(63385ff70bf9ae223e6acfa1b6cb2d641afa2790))
 	ROM_LOAD_VROM("mpr-19802.41", 0x00000c, 0x200000, CRC(f2c3a7b7) SHA1(d72fafe75baa3542ee27fed05230cd5da99aa459))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20921.21", 0x000000, 0x080000, CRC(30f032a7) SHA1(d29c9631bd50fabe3d86343f44c37ee535db14a0))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20903.22", 0x000000, 0x400000, CRC(e343e131) SHA1(cb144516e8c6f1e68bcb774a26cdc494383d3e1b))
-	ROM_LOAD("mpr-20904.24", 0x400000, 0x400000, CRC(21a91b84) SHA1(cd2d7231b8652ff38376b672c47127ce054d1f32))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20903.22", 0x000000, 0x400000, CRC(e343e131) SHA1(cb144516e8c6f1e68bcb774a26cdc494383d3e1b))
+	ROM_LOAD16_WORD_SWAP("mpr-20904.24", 0x400000, 0x400000, CRC(21a91b84) SHA1(cd2d7231b8652ff38376b672c47127ce054d1f32))
 ROM_END
 
-ROM_START(vs29815) /* Step 1.5 */
+ROM_START(vs29815) /* Step 1.5, Sega game ID# is 833-13494, ROM board ID# 834-13495 VS2 VER98 STEP 1.5 */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20909.17", 0x600006, 0x080000, CRC(3dff0d7e) SHA1(c6a6a103f499cd451796ae2480b8c38c3e87a143))
@@ -2617,25 +4070,18 @@ ROM_START(vs29815) /* Step 1.5 */
 	ROM_LOAD_VROM("mpr-19801.40", 0x00000e, 0x200000, CRC(beb79a00) SHA1(63385ff70bf9ae223e6acfa1b6cb2d641afa2790))
 	ROM_LOAD_VROM("mpr-19802.41", 0x00000c, 0x200000, CRC(f2c3a7b7) SHA1(d72fafe75baa3542ee27fed05230cd5da99aa459))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20921.21", 0x000000, 0x080000, CRC(30f032a7) SHA1(d29c9631bd50fabe3d86343f44c37ee535db14a0))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20903.22", 0x000000, 0x400000, CRC(e343e131) SHA1(cb144516e8c6f1e68bcb774a26cdc494383d3e1b))
-	ROM_LOAD("mpr-20904.24", 0x400000, 0x400000, CRC(21a91b84) SHA1(cd2d7231b8652ff38376b672c47127ce054d1f32))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20903.22", 0x000000, 0x400000, CRC(e343e131) SHA1(cb144516e8c6f1e68bcb774a26cdc494383d3e1b))
+	ROM_LOAD16_WORD_SWAP("mpr-20904.24", 0x400000, 0x400000, CRC(21a91b84) SHA1(cd2d7231b8652ff38376b672c47127ce054d1f32))
 ROM_END
 
-ROM_START(vs2v991) /* Step 2.0 */
+ROM_START(vs2v991) /* Step 2.0, Sega game ID# is 833-13688, ROM board ID# 834-13689 VS2 VER99 STEP 2, Security board ID# 837-13690-COM (317-0245-COM security chip) */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
-	ROM_LOAD64_WORD_SWAP("epr-21535b.17", 0x400006, 0x100000, CRC(76c5fa8e) SHA1(862438198cb7fdd20beeba53e707a7c59e618ad9))
+	ROM_LOAD64_WORD_SWAP("epr-21535b.17", 0x400006, 0x100000, CRC(76c5fa8e) SHA1(862438198cb7fdd20beeba53e707a7c59e618ad9)) /* shows Virtua Striker 2 Version '99.1 icon during demo, but not on title screen */
 	ROM_LOAD64_WORD_SWAP("epr-21536b.18", 0x400004, 0x100000, CRC(1f2bd190) SHA1(19843e6c5626de03eba3cba79c03ce9f2471c183))
 	ROM_LOAD64_WORD_SWAP("epr-21537b.19", 0x400002, 0x100000, CRC(a8b3fa5c) SHA1(884042590da9eef0fc2557f715c5d6811edb4ce1))
 	ROM_LOAD64_WORD_SWAP("epr-21538b.20", 0x400000, 0x100000, CRC(b3f0ce2a) SHA1(940b76afe3e66bcd026e74f58a08b13c3925f449))
@@ -2687,21 +4133,78 @@ ROM_START(vs2v991) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
 	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
 
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
-	ROM_LOAD("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
 ROM_END
 
-ROM_START(vs299) /* Step 2.0 */
+ROM_START(vs299a) /* Step 2.0, Sega game ID# is 833-13688, ROM board ID# 834-13689 VS2 VER99 STEP2, Security board ID# 837-13690-COM (317-0245-COM security chip) */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21535a.17", 0x400006, 0x100000, CRC(8e4ec341) SHA1(973c71e7a48e728cbcb2465b56e90669fee0ec53))
+	ROM_LOAD64_WORD_SWAP("epr-21536a.18", 0x400004, 0x100000, CRC(95d49d6e) SHA1(80b6655c1ee0f76620e3e2e9425719819a96ccf7))
+	ROM_LOAD64_WORD_SWAP("epr-21537a.19", 0x400002, 0x100000, CRC(f72a8f2f) SHA1(c0ce6b0e3991bd64b4dc150313a9ffec17fcd96b))
+	ROM_LOAD64_WORD_SWAP("epr-21538a.20", 0x400000, 0x100000, CRC(42beba70) SHA1(71073145841faeab670aedd10d7fda884662f4f3))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21497.1", 0x800006, 0x400000, CRC(8ea759a1) SHA1(0d444fa360d93f48e5d6607362a231f97a7685d4))
+	ROM_LOAD64_WORD_SWAP("mpr-21498.2", 0x800004, 0x400000, CRC(4f53d6e0) SHA1(c8cd14f46d4ac7afdf55035a20d2e9a5ce2b6cde))
+	ROM_LOAD64_WORD_SWAP("mpr-21499.3", 0x800002, 0x400000, CRC(2cc4c1f1) SHA1(fd0fd747368e798095119a21d82f14778aeaa45e))
+	ROM_LOAD64_WORD_SWAP("mpr-21500.4", 0x800000, 0x400000, CRC(8c43964b) SHA1(cf3a6e9402f9ba532fca73f6838478558fb9a3ba))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21501.5", 0x1800006, 0x400000, CRC(08bc2185) SHA1(6c4c977f68a73d605bdacdc0d76ca89bc7030c04))
+	ROM_LOAD64_WORD_SWAP("mpr-21502.6", 0x1800004, 0x400000, CRC(921486be) SHA1(bb1261272992cf86e83e0c788788765f05b43bbf))
+	ROM_LOAD64_WORD_SWAP("mpr-21503.7", 0x1800002, 0x400000, CRC(c9e1de6b) SHA1(d200c3da2c9bc6d4ed60dfa60a77056d25b19037))
+	ROM_LOAD64_WORD_SWAP("mpr-21504.8", 0x1800000, 0x400000, CRC(7aae557e) SHA1(2128d7dfa52e639858d37eb6100875b9ce3d056f))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21505.9", 0x2800006, 0x400000, CRC(e169ff72) SHA1(9d407b424403261a224ea15b9476eba16406c4a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21506.10", 0x2800004, 0x400000, CRC(2c1477c7) SHA1(81ab7d9cef5127e1f0e16f9a94a9ea2acc4530a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21507.11", 0x2800002, 0x400000, CRC(1d8eb68b) SHA1(634693f066059c738526913498bb18be2f7cd086))
+	ROM_LOAD64_WORD_SWAP("mpr-21508.12", 0x2800000, 0x400000, CRC(2e8f798e) SHA1(8298df90101dd5850db8fccb7661ca2bc6806b3f))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21509.13", 0x3800006, 0x400000, CRC(9a65e6b4) SHA1(e96c4bc2782b73490dffd5dcb11b9020077b11a3))
+	ROM_LOAD64_WORD_SWAP("mpr-21510.14", 0x3800004, 0x400000, CRC(f47489a4) SHA1(8412505002628d7ae3ab766a13e2068a018f3bf3))
+	ROM_LOAD64_WORD_SWAP("mpr-21511.15", 0x3800002, 0x400000, CRC(5ad9660c) SHA1(da387449292322a89af1cb6746d0fb8cea17575f))
+	ROM_LOAD64_WORD_SWAP("mpr-21512.16", 0x3800000, 0x400000, CRC(7cb2b05c) SHA1(16edc6642c74d9cef883559ca6ec562d985a43d6))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x400000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21515.26", 0x000002, 0x200000, CRC(8ce9910b) SHA1(7a0d0696e4456d9ebf131041917c5214b7d2e3ec))
+	ROM_LOAD_VROM("mpr-21516.27", 0x000000, 0x200000, CRC(8971a753) SHA1(00dfdb83a65f4fde337618c346157bb89f398531))
+	ROM_LOAD_VROM("mpr-21517.28", 0x000006, 0x200000, CRC(55a4533b) SHA1(b5701bbf7780bb9fc386cef4c1835606ab792f91))
+	ROM_LOAD_VROM("mpr-21518.29", 0x000004, 0x200000, CRC(4134026c) SHA1(2dfe1cbb354affe465c31a18c3ffb83a9bf555c9))
+	ROM_LOAD_VROM("mpr-21519.30", 0x00000a, 0x200000, CRC(ef6757de) SHA1(d41bbfcc551a4589bac577e311c67f2cba0a49aa))
+	ROM_LOAD_VROM("mpr-21520.31", 0x000008, 0x200000, CRC(c53be8cc) SHA1(b12dc0327a00b7e056254d2f11f96dbf396a0c91))
+	ROM_LOAD_VROM("mpr-21521.32", 0x00000e, 0x200000, CRC(abb501dc) SHA1(88cb40b0f795e0de1ff56e1f31bf834fad0c7885))
+	ROM_LOAD_VROM("mpr-21522.33", 0x00000c, 0x200000, CRC(e3b79973) SHA1(4b6ca16a23bb3e195ca60bee81b2d069f371ff70))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21523.34", 0x000002, 0x200000, CRC(fe4d1eac) SHA1(d222743d25ca92904ec212c66d03b3e3ff0ddbd9))
+	ROM_LOAD_VROM("mpr-21524.35", 0x000000, 0x200000, CRC(8633b6e9) SHA1(65ec24eb29613831dd28e5338cac14696b0d975d))
+	ROM_LOAD_VROM("mpr-21525.36", 0x000006, 0x200000, CRC(3c490167) SHA1(6fd46049723e0790b2231301cfa23071cd6ff1f6))
+	ROM_LOAD_VROM("mpr-21526.37", 0x000004, 0x200000, CRC(5fe5f9b0) SHA1(c708918cfc60f5fd9f6ec49ec1cd3167f2876e30))
+	ROM_LOAD_VROM("mpr-21527.38", 0x00000a, 0x200000, CRC(10d0fe7e) SHA1(63693b0de43e2eb6efbb3d2dfbe0e2f5bc6810dc))
+	ROM_LOAD_VROM("mpr-21528.39", 0x000008, 0x200000, CRC(4e346a6c) SHA1(ae34038d5bf6f63ec5ad2e8dd8e06db66147c40e))
+	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
+	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
+ROM_END
+
+ROM_START(vs299) /* Step 2.0, Sega game ID# is 833-13688, ROM board ID# 834-13689 VS2 VER99 STEP2, Security board ID# 837-13690-COM (317-0245-COM security chip) */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21535.17", 0x400006, 0x100000, CRC(976a00bf) SHA1(d4be52ff59faa877b169f96ac509a2196cefb908))
@@ -2756,21 +4259,267 @@ ROM_START(vs299) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
 	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
 
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
-	ROM_LOAD("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
 ROM_END
 
-ROM_START(von2) /* Step 2.0 */
+ROM_START(vs299j) /* Step 2.0, Sega game ID# is 833-13688-01, ROM board ID# 834-13689-01 VS2 VER99 STEP2 JPN, Security board ID# 837-13690-COM (317-0245-COM security chip) */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21550b.17", 0x400006, 0x100000, CRC(c508e488) SHA1(3134d418beaee9f824a0bd0e5441a997b5911d16)) /* shows Virtua Striker 2 Version '99.1 icon during demo, but not on title screen */
+	ROM_LOAD64_WORD_SWAP("epr-21551b.18", 0x400004, 0x100000, CRC(0bbc40f7) SHA1(4437c7eab621349b826dcc03d1377731260417e8)) /* adds (c) JFA 1996 to copyrights shown */
+	ROM_LOAD64_WORD_SWAP("epr-21552b.19", 0x400002, 0x100000, CRC(db31eaf6) SHA1(6fca932c0ccf4b613830f99c6046d4287ee071ef))
+	ROM_LOAD64_WORD_SWAP("epr-21553b.20", 0x400000, 0x100000, CRC(4f280a56) SHA1(f2bb815429353ee664d90dad27e0fb4194e8c420))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21497.1", 0x800006, 0x400000, CRC(8ea759a1) SHA1(0d444fa360d93f48e5d6607362a231f97a7685d4))
+	ROM_LOAD64_WORD_SWAP("mpr-21498.2", 0x800004, 0x400000, CRC(4f53d6e0) SHA1(c8cd14f46d4ac7afdf55035a20d2e9a5ce2b6cde))
+	ROM_LOAD64_WORD_SWAP("mpr-21499.3", 0x800002, 0x400000, CRC(2cc4c1f1) SHA1(fd0fd747368e798095119a21d82f14778aeaa45e))
+	ROM_LOAD64_WORD_SWAP("mpr-21500.4", 0x800000, 0x400000, CRC(8c43964b) SHA1(cf3a6e9402f9ba532fca73f6838478558fb9a3ba))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21501.5", 0x1800006, 0x400000, CRC(08bc2185) SHA1(6c4c977f68a73d605bdacdc0d76ca89bc7030c04))
+	ROM_LOAD64_WORD_SWAP("mpr-21502.6", 0x1800004, 0x400000, CRC(921486be) SHA1(bb1261272992cf86e83e0c788788765f05b43bbf))
+	ROM_LOAD64_WORD_SWAP("mpr-21503.7", 0x1800002, 0x400000, CRC(c9e1de6b) SHA1(d200c3da2c9bc6d4ed60dfa60a77056d25b19037))
+	ROM_LOAD64_WORD_SWAP("mpr-21504.8", 0x1800000, 0x400000, CRC(7aae557e) SHA1(2128d7dfa52e639858d37eb6100875b9ce3d056f))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21505.9", 0x2800006, 0x400000, CRC(e169ff72) SHA1(9d407b424403261a224ea15b9476eba16406c4a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21506.10", 0x2800004, 0x400000, CRC(2c1477c7) SHA1(81ab7d9cef5127e1f0e16f9a94a9ea2acc4530a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21507.11", 0x2800002, 0x400000, CRC(1d8eb68b) SHA1(634693f066059c738526913498bb18be2f7cd086))
+	ROM_LOAD64_WORD_SWAP("mpr-21508.12", 0x2800000, 0x400000, CRC(2e8f798e) SHA1(8298df90101dd5850db8fccb7661ca2bc6806b3f))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21509.13", 0x3800006, 0x400000, CRC(9a65e6b4) SHA1(e96c4bc2782b73490dffd5dcb11b9020077b11a3))
+	ROM_LOAD64_WORD_SWAP("mpr-21510.14", 0x3800004, 0x400000, CRC(f47489a4) SHA1(8412505002628d7ae3ab766a13e2068a018f3bf3))
+	ROM_LOAD64_WORD_SWAP("mpr-21511.15", 0x3800002, 0x400000, CRC(5ad9660c) SHA1(da387449292322a89af1cb6746d0fb8cea17575f))
+	ROM_LOAD64_WORD_SWAP("mpr-21512.16", 0x3800000, 0x400000, CRC(7cb2b05c) SHA1(16edc6642c74d9cef883559ca6ec562d985a43d6))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x400000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21515.26", 0x000002, 0x200000, CRC(8ce9910b) SHA1(7a0d0696e4456d9ebf131041917c5214b7d2e3ec))
+	ROM_LOAD_VROM("mpr-21516.27", 0x000000, 0x200000, CRC(8971a753) SHA1(00dfdb83a65f4fde337618c346157bb89f398531))
+	ROM_LOAD_VROM("mpr-21517.28", 0x000006, 0x200000, CRC(55a4533b) SHA1(b5701bbf7780bb9fc386cef4c1835606ab792f91))
+	ROM_LOAD_VROM("mpr-21518.29", 0x000004, 0x200000, CRC(4134026c) SHA1(2dfe1cbb354affe465c31a18c3ffb83a9bf555c9))
+	ROM_LOAD_VROM("mpr-21519.30", 0x00000a, 0x200000, CRC(ef6757de) SHA1(d41bbfcc551a4589bac577e311c67f2cba0a49aa))
+	ROM_LOAD_VROM("mpr-21520.31", 0x000008, 0x200000, CRC(c53be8cc) SHA1(b12dc0327a00b7e056254d2f11f96dbf396a0c91))
+	ROM_LOAD_VROM("mpr-21521.32", 0x00000e, 0x200000, CRC(abb501dc) SHA1(88cb40b0f795e0de1ff56e1f31bf834fad0c7885))
+	ROM_LOAD_VROM("mpr-21522.33", 0x00000c, 0x200000, CRC(e3b79973) SHA1(4b6ca16a23bb3e195ca60bee81b2d069f371ff70))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21523.34", 0x000002, 0x200000, CRC(fe4d1eac) SHA1(d222743d25ca92904ec212c66d03b3e3ff0ddbd9))
+	ROM_LOAD_VROM("mpr-21524.35", 0x000000, 0x200000, CRC(8633b6e9) SHA1(65ec24eb29613831dd28e5338cac14696b0d975d))
+	ROM_LOAD_VROM("mpr-21525.36", 0x000006, 0x200000, CRC(3c490167) SHA1(6fd46049723e0790b2231301cfa23071cd6ff1f6))
+	ROM_LOAD_VROM("mpr-21526.37", 0x000004, 0x200000, CRC(5fe5f9b0) SHA1(c708918cfc60f5fd9f6ec49ec1cd3167f2876e30))
+	ROM_LOAD_VROM("mpr-21527.38", 0x00000a, 0x200000, CRC(10d0fe7e) SHA1(63693b0de43e2eb6efbb3d2dfbe0e2f5bc6810dc))
+	ROM_LOAD_VROM("mpr-21528.39", 0x000008, 0x200000, CRC(4e346a6c) SHA1(ae34038d5bf6f63ec5ad2e8dd8e06db66147c40e))
+	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
+	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
+ROM_END
+
+ROM_START(vs29915) /* Step 1.5, Sega game ID# is 833-13686-02 VS2 VER99 STEP 1.5 USA EXP */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21531b.17", 0x600006, 0x080000, CRC(62de9df5) SHA1(b0fd22c9f8cff8ef4addf667d0128ffe67d28032)) /* shows Virtua Striker 2 Version '99.1 icon during demo, but not on title screen */
+	ROM_LOAD64_WORD_SWAP("epr-21532b.18", 0x600004, 0x080000, CRC(bbeaa8c2) SHA1(cad00eb458cef76e69e3a1e9ce0917c3a6db9b03))
+	ROM_LOAD64_WORD_SWAP("epr-21533b.19", 0x600002, 0x080000, CRC(7b1c05a1) SHA1(79f563fe85cf6fb4396f98431397d8dce3fac400))
+	ROM_LOAD64_WORD_SWAP("epr-21534b.20", 0x600000, 0x080000, CRC(f38c3e61) SHA1(f105be07b9365490656e1d9c8cb251b46cc85280))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21497.1", 0x800006, 0x400000, CRC(8ea759a1) SHA1(0d444fa360d93f48e5d6607362a231f97a7685d4))
+	ROM_LOAD64_WORD_SWAP("mpr-21498.2", 0x800004, 0x400000, CRC(4f53d6e0) SHA1(c8cd14f46d4ac7afdf55035a20d2e9a5ce2b6cde))
+	ROM_LOAD64_WORD_SWAP("mpr-21499.3", 0x800002, 0x400000, CRC(2cc4c1f1) SHA1(fd0fd747368e798095119a21d82f14778aeaa45e))
+	ROM_LOAD64_WORD_SWAP("mpr-21500.4", 0x800000, 0x400000, CRC(8c43964b) SHA1(cf3a6e9402f9ba532fca73f6838478558fb9a3ba))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21501.5", 0x1800006, 0x400000, CRC(08bc2185) SHA1(6c4c977f68a73d605bdacdc0d76ca89bc7030c04))
+	ROM_LOAD64_WORD_SWAP("mpr-21502.6", 0x1800004, 0x400000, CRC(921486be) SHA1(bb1261272992cf86e83e0c788788765f05b43bbf))
+	ROM_LOAD64_WORD_SWAP("mpr-21503.7", 0x1800002, 0x400000, CRC(c9e1de6b) SHA1(d200c3da2c9bc6d4ed60dfa60a77056d25b19037))
+	ROM_LOAD64_WORD_SWAP("mpr-21504.8", 0x1800000, 0x400000, CRC(7aae557e) SHA1(2128d7dfa52e639858d37eb6100875b9ce3d056f))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21505.9", 0x2800006, 0x400000, CRC(e169ff72) SHA1(9d407b424403261a224ea15b9476eba16406c4a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21506.10", 0x2800004, 0x400000, CRC(2c1477c7) SHA1(81ab7d9cef5127e1f0e16f9a94a9ea2acc4530a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21507.11", 0x2800002, 0x400000, CRC(1d8eb68b) SHA1(634693f066059c738526913498bb18be2f7cd086))
+	ROM_LOAD64_WORD_SWAP("mpr-21508.12", 0x2800000, 0x400000, CRC(2e8f798e) SHA1(8298df90101dd5850db8fccb7661ca2bc6806b3f))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21509.13", 0x3800006, 0x400000, CRC(9a65e6b4) SHA1(e96c4bc2782b73490dffd5dcb11b9020077b11a3))
+	ROM_LOAD64_WORD_SWAP("mpr-21510.14", 0x3800004, 0x400000, CRC(f47489a4) SHA1(8412505002628d7ae3ab766a13e2068a018f3bf3))
+	ROM_LOAD64_WORD_SWAP("mpr-21511.15", 0x3800002, 0x400000, CRC(5ad9660c) SHA1(da387449292322a89af1cb6746d0fb8cea17575f))
+	ROM_LOAD64_WORD_SWAP("mpr-21512.16", 0x3800000, 0x400000, CRC(7cb2b05c) SHA1(16edc6642c74d9cef883559ca6ec562d985a43d6))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21515.26", 0x000002, 0x200000, CRC(8ce9910b) SHA1(7a0d0696e4456d9ebf131041917c5214b7d2e3ec))
+	ROM_LOAD_VROM("mpr-21516.27", 0x000000, 0x200000, CRC(8971a753) SHA1(00dfdb83a65f4fde337618c346157bb89f398531))
+	ROM_LOAD_VROM("mpr-21517.28", 0x000006, 0x200000, CRC(55a4533b) SHA1(b5701bbf7780bb9fc386cef4c1835606ab792f91))
+	ROM_LOAD_VROM("mpr-21518.29", 0x000004, 0x200000, CRC(4134026c) SHA1(2dfe1cbb354affe465c31a18c3ffb83a9bf555c9))
+	ROM_LOAD_VROM("mpr-21519.30", 0x00000a, 0x200000, CRC(ef6757de) SHA1(d41bbfcc551a4589bac577e311c67f2cba0a49aa))
+	ROM_LOAD_VROM("mpr-21520.31", 0x000008, 0x200000, CRC(c53be8cc) SHA1(b12dc0327a00b7e056254d2f11f96dbf396a0c91))
+	ROM_LOAD_VROM("mpr-21521.32", 0x00000e, 0x200000, CRC(abb501dc) SHA1(88cb40b0f795e0de1ff56e1f31bf834fad0c7885))
+	ROM_LOAD_VROM("mpr-21522.33", 0x00000c, 0x200000, CRC(e3b79973) SHA1(4b6ca16a23bb3e195ca60bee81b2d069f371ff70))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21523.34", 0x000002, 0x200000, CRC(fe4d1eac) SHA1(d222743d25ca92904ec212c66d03b3e3ff0ddbd9))
+	ROM_LOAD_VROM("mpr-21524.35", 0x000000, 0x200000, CRC(8633b6e9) SHA1(65ec24eb29613831dd28e5338cac14696b0d975d))
+	ROM_LOAD_VROM("mpr-21525.36", 0x000006, 0x200000, CRC(3c490167) SHA1(6fd46049723e0790b2231301cfa23071cd6ff1f6))
+	ROM_LOAD_VROM("mpr-21526.37", 0x000004, 0x200000, CRC(5fe5f9b0) SHA1(c708918cfc60f5fd9f6ec49ec1cd3167f2876e30))
+	ROM_LOAD_VROM("mpr-21527.38", 0x00000a, 0x200000, CRC(10d0fe7e) SHA1(63693b0de43e2eb6efbb3d2dfbe0e2f5bc6810dc))
+	ROM_LOAD_VROM("mpr-21528.39", 0x000008, 0x200000, CRC(4e346a6c) SHA1(ae34038d5bf6f63ec5ad2e8dd8e06db66147c40e))
+	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
+	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
+ROM_END
+
+ROM_START(vs29915a) /* Step 1.5, Sega game ID# is 833-13686-02 VS2 VER99 STEP 1.5 USA EXP */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21531.17", 0x600006, 0x080000, CRC(ec45015c) SHA1(b3496da10111dfa505686c0bc8f0a30042d8a8e3))
+	ROM_LOAD64_WORD_SWAP("epr-21532.18", 0x600004, 0x080000, CRC(314447f8) SHA1(a623798037a4cae78161685ab95896e6641d7bd0))
+	ROM_LOAD64_WORD_SWAP("epr-21533.19", 0x600002, 0x080000, CRC(ea728471) SHA1(2a2541222152de43b8716b8ec86e258d96a9a0e3))
+	ROM_LOAD64_WORD_SWAP("epr-21534.20", 0x600000, 0x080000, CRC(d49ae219) SHA1(50e61c10bbdfe1609e3af0cd9cdf65859d6a18b9))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21497.1", 0x800006, 0x400000, CRC(8ea759a1) SHA1(0d444fa360d93f48e5d6607362a231f97a7685d4))
+	ROM_LOAD64_WORD_SWAP("mpr-21498.2", 0x800004, 0x400000, CRC(4f53d6e0) SHA1(c8cd14f46d4ac7afdf55035a20d2e9a5ce2b6cde))
+	ROM_LOAD64_WORD_SWAP("mpr-21499.3", 0x800002, 0x400000, CRC(2cc4c1f1) SHA1(fd0fd747368e798095119a21d82f14778aeaa45e))
+	ROM_LOAD64_WORD_SWAP("mpr-21500.4", 0x800000, 0x400000, CRC(8c43964b) SHA1(cf3a6e9402f9ba532fca73f6838478558fb9a3ba))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21501.5", 0x1800006, 0x400000, CRC(08bc2185) SHA1(6c4c977f68a73d605bdacdc0d76ca89bc7030c04))
+	ROM_LOAD64_WORD_SWAP("mpr-21502.6", 0x1800004, 0x400000, CRC(921486be) SHA1(bb1261272992cf86e83e0c788788765f05b43bbf))
+	ROM_LOAD64_WORD_SWAP("mpr-21503.7", 0x1800002, 0x400000, CRC(c9e1de6b) SHA1(d200c3da2c9bc6d4ed60dfa60a77056d25b19037))
+	ROM_LOAD64_WORD_SWAP("mpr-21504.8", 0x1800000, 0x400000, CRC(7aae557e) SHA1(2128d7dfa52e639858d37eb6100875b9ce3d056f))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21505.9", 0x2800006, 0x400000, CRC(e169ff72) SHA1(9d407b424403261a224ea15b9476eba16406c4a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21506.10", 0x2800004, 0x400000, CRC(2c1477c7) SHA1(81ab7d9cef5127e1f0e16f9a94a9ea2acc4530a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21507.11", 0x2800002, 0x400000, CRC(1d8eb68b) SHA1(634693f066059c738526913498bb18be2f7cd086))
+	ROM_LOAD64_WORD_SWAP("mpr-21508.12", 0x2800000, 0x400000, CRC(2e8f798e) SHA1(8298df90101dd5850db8fccb7661ca2bc6806b3f))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21509.13", 0x3800006, 0x400000, CRC(9a65e6b4) SHA1(e96c4bc2782b73490dffd5dcb11b9020077b11a3))
+	ROM_LOAD64_WORD_SWAP("mpr-21510.14", 0x3800004, 0x400000, CRC(f47489a4) SHA1(8412505002628d7ae3ab766a13e2068a018f3bf3))
+	ROM_LOAD64_WORD_SWAP("mpr-21511.15", 0x3800002, 0x400000, CRC(5ad9660c) SHA1(da387449292322a89af1cb6746d0fb8cea17575f))
+	ROM_LOAD64_WORD_SWAP("mpr-21512.16", 0x3800000, 0x400000, CRC(7cb2b05c) SHA1(16edc6642c74d9cef883559ca6ec562d985a43d6))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21515.26", 0x000002, 0x200000, CRC(8ce9910b) SHA1(7a0d0696e4456d9ebf131041917c5214b7d2e3ec))
+	ROM_LOAD_VROM("mpr-21516.27", 0x000000, 0x200000, CRC(8971a753) SHA1(00dfdb83a65f4fde337618c346157bb89f398531))
+	ROM_LOAD_VROM("mpr-21517.28", 0x000006, 0x200000, CRC(55a4533b) SHA1(b5701bbf7780bb9fc386cef4c1835606ab792f91))
+	ROM_LOAD_VROM("mpr-21518.29", 0x000004, 0x200000, CRC(4134026c) SHA1(2dfe1cbb354affe465c31a18c3ffb83a9bf555c9))
+	ROM_LOAD_VROM("mpr-21519.30", 0x00000a, 0x200000, CRC(ef6757de) SHA1(d41bbfcc551a4589bac577e311c67f2cba0a49aa))
+	ROM_LOAD_VROM("mpr-21520.31", 0x000008, 0x200000, CRC(c53be8cc) SHA1(b12dc0327a00b7e056254d2f11f96dbf396a0c91))
+	ROM_LOAD_VROM("mpr-21521.32", 0x00000e, 0x200000, CRC(abb501dc) SHA1(88cb40b0f795e0de1ff56e1f31bf834fad0c7885))
+	ROM_LOAD_VROM("mpr-21522.33", 0x00000c, 0x200000, CRC(e3b79973) SHA1(4b6ca16a23bb3e195ca60bee81b2d069f371ff70))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21523.34", 0x000002, 0x200000, CRC(fe4d1eac) SHA1(d222743d25ca92904ec212c66d03b3e3ff0ddbd9))
+	ROM_LOAD_VROM("mpr-21524.35", 0x000000, 0x200000, CRC(8633b6e9) SHA1(65ec24eb29613831dd28e5338cac14696b0d975d))
+	ROM_LOAD_VROM("mpr-21525.36", 0x000006, 0x200000, CRC(3c490167) SHA1(6fd46049723e0790b2231301cfa23071cd6ff1f6))
+	ROM_LOAD_VROM("mpr-21526.37", 0x000004, 0x200000, CRC(5fe5f9b0) SHA1(c708918cfc60f5fd9f6ec49ec1cd3167f2876e30))
+	ROM_LOAD_VROM("mpr-21527.38", 0x00000a, 0x200000, CRC(10d0fe7e) SHA1(63693b0de43e2eb6efbb3d2dfbe0e2f5bc6810dc))
+	ROM_LOAD_VROM("mpr-21528.39", 0x000008, 0x200000, CRC(4e346a6c) SHA1(ae34038d5bf6f63ec5ad2e8dd8e06db66147c40e))
+	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
+	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
+ROM_END
+
+ROM_START(vs29915j) /* Step 1.5, Sega game ID# is 833-13687-01 VS2 VER99 STEP 1.5 JPN */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21546b.17", 0x600006, 0x080000, CRC(712f2017) SHA1(c797fa9e5f77d54c773d313b0e67a79d0e4dda1c)) /* shows Virtua Striker 2 Version '99.1 icon during demo, but not on title screen */
+	ROM_LOAD64_WORD_SWAP("epr-21547b.18", 0x600004, 0x080000, CRC(9b904c47) SHA1(397b169da28df4f1da8e129466abdc953cfca098)) /* adds (c) JFA 1996 to copyrights shown */
+	ROM_LOAD64_WORD_SWAP("epr-21548b.19", 0x600002, 0x080000, CRC(6252b9b8) SHA1(1f6a1cf3b4b066b8c6681a17dd923b0efd926600))
+	ROM_LOAD64_WORD_SWAP("epr-21549b.20", 0x600000, 0x080000, CRC(3a65615d) SHA1(5eec87db7d2c067e5fa0b84bccfe4642c92800b3))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21497.1", 0x800006, 0x400000, CRC(8ea759a1) SHA1(0d444fa360d93f48e5d6607362a231f97a7685d4))
+	ROM_LOAD64_WORD_SWAP("mpr-21498.2", 0x800004, 0x400000, CRC(4f53d6e0) SHA1(c8cd14f46d4ac7afdf55035a20d2e9a5ce2b6cde))
+	ROM_LOAD64_WORD_SWAP("mpr-21499.3", 0x800002, 0x400000, CRC(2cc4c1f1) SHA1(fd0fd747368e798095119a21d82f14778aeaa45e))
+	ROM_LOAD64_WORD_SWAP("mpr-21500.4", 0x800000, 0x400000, CRC(8c43964b) SHA1(cf3a6e9402f9ba532fca73f6838478558fb9a3ba))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21501.5", 0x1800006, 0x400000, CRC(08bc2185) SHA1(6c4c977f68a73d605bdacdc0d76ca89bc7030c04))
+	ROM_LOAD64_WORD_SWAP("mpr-21502.6", 0x1800004, 0x400000, CRC(921486be) SHA1(bb1261272992cf86e83e0c788788765f05b43bbf))
+	ROM_LOAD64_WORD_SWAP("mpr-21503.7", 0x1800002, 0x400000, CRC(c9e1de6b) SHA1(d200c3da2c9bc6d4ed60dfa60a77056d25b19037))
+	ROM_LOAD64_WORD_SWAP("mpr-21504.8", 0x1800000, 0x400000, CRC(7aae557e) SHA1(2128d7dfa52e639858d37eb6100875b9ce3d056f))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21505.9", 0x2800006, 0x400000, CRC(e169ff72) SHA1(9d407b424403261a224ea15b9476eba16406c4a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21506.10", 0x2800004, 0x400000, CRC(2c1477c7) SHA1(81ab7d9cef5127e1f0e16f9a94a9ea2acc4530a4))
+	ROM_LOAD64_WORD_SWAP("mpr-21507.11", 0x2800002, 0x400000, CRC(1d8eb68b) SHA1(634693f066059c738526913498bb18be2f7cd086))
+	ROM_LOAD64_WORD_SWAP("mpr-21508.12", 0x2800000, 0x400000, CRC(2e8f798e) SHA1(8298df90101dd5850db8fccb7661ca2bc6806b3f))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21509.13", 0x3800006, 0x400000, CRC(9a65e6b4) SHA1(e96c4bc2782b73490dffd5dcb11b9020077b11a3))
+	ROM_LOAD64_WORD_SWAP("mpr-21510.14", 0x3800004, 0x400000, CRC(f47489a4) SHA1(8412505002628d7ae3ab766a13e2068a018f3bf3))
+	ROM_LOAD64_WORD_SWAP("mpr-21511.15", 0x3800002, 0x400000, CRC(5ad9660c) SHA1(da387449292322a89af1cb6746d0fb8cea17575f))
+	ROM_LOAD64_WORD_SWAP("mpr-21512.16", 0x3800000, 0x400000, CRC(7cb2b05c) SHA1(16edc6642c74d9cef883559ca6ec562d985a43d6))
+
+	/* mirror CROM0 to CROM */
+	ROM_COPY(REGION_USER1, 0x800000, 0x000000, 0x600000)
+
+	ROM_REGION(0x1000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21515.26", 0x000002, 0x200000, CRC(8ce9910b) SHA1(7a0d0696e4456d9ebf131041917c5214b7d2e3ec))
+	ROM_LOAD_VROM("mpr-21516.27", 0x000000, 0x200000, CRC(8971a753) SHA1(00dfdb83a65f4fde337618c346157bb89f398531))
+	ROM_LOAD_VROM("mpr-21517.28", 0x000006, 0x200000, CRC(55a4533b) SHA1(b5701bbf7780bb9fc386cef4c1835606ab792f91))
+	ROM_LOAD_VROM("mpr-21518.29", 0x000004, 0x200000, CRC(4134026c) SHA1(2dfe1cbb354affe465c31a18c3ffb83a9bf555c9))
+	ROM_LOAD_VROM("mpr-21519.30", 0x00000a, 0x200000, CRC(ef6757de) SHA1(d41bbfcc551a4589bac577e311c67f2cba0a49aa))
+	ROM_LOAD_VROM("mpr-21520.31", 0x000008, 0x200000, CRC(c53be8cc) SHA1(b12dc0327a00b7e056254d2f11f96dbf396a0c91))
+	ROM_LOAD_VROM("mpr-21521.32", 0x00000e, 0x200000, CRC(abb501dc) SHA1(88cb40b0f795e0de1ff56e1f31bf834fad0c7885))
+	ROM_LOAD_VROM("mpr-21522.33", 0x00000c, 0x200000, CRC(e3b79973) SHA1(4b6ca16a23bb3e195ca60bee81b2d069f371ff70))
+
+	ROM_REGION(0x1000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21523.34", 0x000002, 0x200000, CRC(fe4d1eac) SHA1(d222743d25ca92904ec212c66d03b3e3ff0ddbd9))
+	ROM_LOAD_VROM("mpr-21524.35", 0x000000, 0x200000, CRC(8633b6e9) SHA1(65ec24eb29613831dd28e5338cac14696b0d975d))
+	ROM_LOAD_VROM("mpr-21525.36", 0x000006, 0x200000, CRC(3c490167) SHA1(6fd46049723e0790b2231301cfa23071cd6ff1f6))
+	ROM_LOAD_VROM("mpr-21526.37", 0x000004, 0x200000, CRC(5fe5f9b0) SHA1(c708918cfc60f5fd9f6ec49ec1cd3167f2876e30))
+	ROM_LOAD_VROM("mpr-21527.38", 0x00000a, 0x200000, CRC(10d0fe7e) SHA1(63693b0de43e2eb6efbb3d2dfbe0e2f5bc6810dc))
+	ROM_LOAD_VROM("mpr-21528.39", 0x000008, 0x200000, CRC(4e346a6c) SHA1(ae34038d5bf6f63ec5ad2e8dd8e06db66147c40e))
+	ROM_LOAD_VROM("mpr-21529.40", 0x00000e, 0x200000, CRC(9a731a00) SHA1(eca98b142acc02fb28387675e1cb1bc7e4e59b86))
+	ROM_LOAD_VROM("mpr-21530.41", 0x00000c, 0x200000, CRC(78400d5e) SHA1(9b4546848dbe213f33b02e8ea42743e60a0f763f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21539a.21", 0x000000, 0x080000, CRC(a1d3e00e) SHA1(e03bb31967929a12de9ae21923914e0e3bd96aaa))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21513.22", 0x000000, 0x400000, CRC(cca1cc00) SHA1(ba1fa3b8ef3bff7e116901a0a4bd80d2ae4018bf))
+	ROM_LOAD16_WORD_SWAP("mpr-21514.24", 0x400000, 0x400000, CRC(6cedd292) SHA1(c1f44715697a8bac9d39926bcd6558ec9a9b2319))
+ROM_END
+
+ROM_START(von2) /* Step 2.0, Sega game ID# is 833-13346, ROM board ID# 834-13347 VOT, Security board ID# 837-13379-COM (317-0234-COM security chip) */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20683b.17", 0x000006, 0x200000, CRC(59d9c974) SHA1(c45594ed474a9e8fd074e0d9d5fa6662bc88dee6))
@@ -2822,28 +4571,141 @@ ROM_START(von2) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20681.40", 0x00000e, 0x400000, CRC(d517873b) SHA1(8e50dd149716ae6b0b8d7ac99cd425a17b3c0a46))
 	ROM_LOAD_VROM("mpr-20682.41", 0x00000c, 0x400000, CRC(5b43250c) SHA1(fccb40cd03c096360ca3c565e8621d4110b273ab))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20687.21", 0x000000, 0x080000, CRC(fa084de5) SHA1(8a760b76bc12d60d4727f93106830f19179c9046))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	/*
-	 * WARNING: mpr- numbers here are a guess based on how other sets are ordered and may not be right.
-	 * If restoring a real PCB, go by the IC numbers in the extension! (.22, .24)
-	 */
-	ROM_LOAD("mpr-20663.22", 0x000000, 0x400000, CRC(977eb6a4) SHA1(9dbba51630cbef2351d79b82ab6ae3af4aed99f0))
-	ROM_LOAD("mpr-20665.24", 0x400000, 0x400000, CRC(0efc0ca8) SHA1(1414becad21eb7d03d816a8cba47506f941b3c29))
-	ROM_LOAD("mpr-20664.23", 0x800000, 0x400000, CRC(89220782) SHA1(18a3585af960a76eb08f187223e9b69ad16809a1))
-	ROM_LOAD("mpr-20666.25", 0xc00000, 0x400000, CRC(3ecb2606) SHA1(a38d1f61933c8873deaff0a913c657b768f9783d))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20663.22", 0x000000, 0x400000, CRC(977eb6a4) SHA1(9dbba51630cbef2351d79b82ab6ae3af4aed99f0))
+	ROM_LOAD16_WORD_SWAP("mpr-20665.24", 0x400000, 0x400000, CRC(0efc0ca8) SHA1(1414becad21eb7d03d816a8cba47506f941b3c29))
+	ROM_LOAD16_WORD_SWAP("mpr-20664.23", 0x800000, 0x400000, CRC(89220782) SHA1(18a3585af960a76eb08f187223e9b69ad16809a1))
+	ROM_LOAD16_WORD_SWAP("mpr-20666.25", 0xc00000, 0x400000, CRC(3ecb2606) SHA1(a38d1f61933c8873deaff0a913c657b768f9783d))
 ROM_END
 
-ROM_START(von254g) /* Step 2.0 */
+ROM_START(von2a) /* Step 2.0, Sega game ID# is 833-13346, ROM board ID# 834-13347 VOT, Security board ID# 837-13379-COM (317-0234-COM security chip) */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-20683a.17", 0x000006, 0x200000, CRC(16b202e9) SHA1(e87f5f4a29b43856c51f27a42aa5abbc7d1e595a))
+	ROM_LOAD64_WORD_SWAP("epr-20684a.18", 0x000004, 0x200000, CRC(c84f7f23) SHA1(3af88fbd32e503b8f9a1d9cc370d5c9aa8e7f932))
+	ROM_LOAD64_WORD_SWAP("epr-20685a.19", 0x000002, 0x200000, CRC(dc07c404) SHA1(1293fc0a9fb82de32f958dbdd952cbdcc1b0cf14))
+	ROM_LOAD64_WORD_SWAP("epr-20686a.20", 0x000000, 0x200000, CRC(63e17bf5) SHA1(0e8252430122a6dd1e3e4bafa0242e0a6c3d2798))
+
+	/* CROM0: */
+	ROM_LOAD64_WORD_SWAP("mpr-20647.1", 0x800006, 0x400000, CRC(e8586380) SHA1(67dd49975b31ba2c3f889ff38a3bc4663145934a))
+	ROM_LOAD64_WORD_SWAP("mpr-20648.2", 0x800004, 0x400000, CRC(107309e0) SHA1(61657814a30020c0d4ea77625cb8f11a1db7e866))
+	ROM_LOAD64_WORD_SWAP("mpr-20649.3", 0x800002, 0x400000, CRC(b8fd56ba) SHA1(5e5051d4b752463e1da632f8294a6c8f9250dbc8))
+	ROM_LOAD64_WORD_SWAP("mpr-20650.4", 0x800000, 0x400000, CRC(81f96649) SHA1(0d7aba7654237b68de6e43811832fafaf61e2bec))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20651.5", 0x1800006, 0x400000, CRC(8373cab3) SHA1(1d36612668a3004e2448f99ab27d7184ff859478))
+	ROM_LOAD64_WORD_SWAP("mpr-20652.6", 0x1800004, 0x400000, CRC(64c6fbb6) SHA1(c8682bda20d3119b4f95bbd2dbde301bfd036608))
+	ROM_LOAD64_WORD_SWAP("mpr-20653.7", 0x1800002, 0x400000, CRC(858e6bba) SHA1(22b71826799249a577124a49d5a276908a53ce61))
+	ROM_LOAD64_WORD_SWAP("mpr-20654.8", 0x1800000, 0x400000, CRC(763ef905) SHA1(4d5f6b1770cf9bf6cecd4d3a91a822e5cc658464))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20655.9", 0x2800006, 0x400000, CRC(f0a471e9) SHA1(8a40c9381e8b3733be297738c825b82abcb476d0))
+	ROM_LOAD64_WORD_SWAP("mpr-20656.10", 0x2800004, 0x400000, CRC(466bee13) SHA1(bc2087a138037188f462fa1cecc898e5efb3e8b8))
+	ROM_LOAD64_WORD_SWAP("mpr-20657.11", 0x2800002, 0x400000, CRC(14bf8964) SHA1(84444f7c489344ad1dd980b860364b5a4ed53038))
+	ROM_LOAD64_WORD_SWAP("mpr-20658.12", 0x2800000, 0x400000, CRC(b80175b9) SHA1(26dc97f6a6e8415cbb7e9e1f64389d80a2b761a1))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-20659.13", 0x3800006, 0x400000, CRC(edb63e7b) SHA1(761abcfc213e813967d053475c965459a9724a24))
+	ROM_LOAD64_WORD_SWAP("mpr-20660.14", 0x3800004, 0x400000, CRC(d961d385) SHA1(7e341c2cf24715c5cecb276c42166bf426860819))
+	ROM_LOAD64_WORD_SWAP("mpr-20661.15", 0x3800002, 0x400000, CRC(50e6189e) SHA1(04be5ff1379af4972edec3b320f148bdf09bfbb5))
+	ROM_LOAD64_WORD_SWAP("mpr-20662.16", 0x3800000, 0x400000, CRC(7130cb61) SHA1(39de0e3c2086f339156bfd734a196b667df7f5ac))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20667.26", 0x000002, 0x400000, CRC(321e006f) SHA1(687165bd2d2d22f861cd79083adcab62eb827c0f))
+	ROM_LOAD_VROM("mpr-20668.27", 0x000000, 0x400000, CRC(c2dd8053) SHA1(52bc88d172d335b47e3ae3d582233382e9608de2))
+	ROM_LOAD_VROM("mpr-20669.28", 0x000006, 0x400000, CRC(63432497) SHA1(b072741fe9ba49f1a7eed03301c8b1956af94d26))
+	ROM_LOAD_VROM("mpr-20670.29", 0x000004, 0x400000, CRC(f7b554fd) SHA1(84fb08413345e0f3afb6e20c723aa8aa8156fdc7))
+	ROM_LOAD_VROM("mpr-20671.30", 0x00000a, 0x400000, CRC(fee1a49b) SHA1(a024a0564df65e065e8b1830e85513d17ebd8635))
+	ROM_LOAD_VROM("mpr-20672.31", 0x000008, 0x400000, CRC(e4b8c6e6) SHA1(674d4d26285f2825050fd27dd3382ca6245d54c7))
+	ROM_LOAD_VROM("mpr-20673.32", 0x00000e, 0x400000, CRC(e7b6403b) SHA1(0f74f7a916c091d49eed8222050981a6b73d4bdd))
+	ROM_LOAD_VROM("mpr-20674.33", 0x00000c, 0x400000, CRC(9be22e13) SHA1(a00b0c69b6ed086f3f61d4f767df6c4ddea45052))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20675.34", 0x000002, 0x400000, CRC(6a7c3862) SHA1(f77145c2a5e373f567783cf5db70e25b71e77bf5))
+	ROM_LOAD_VROM("mpr-20676.35", 0x000000, 0x400000, CRC(dd299648) SHA1(c222c10cb23753ac3d6d1c779b2d026a64c61bc4))
+	ROM_LOAD_VROM("mpr-20677.36", 0x000006, 0x400000, CRC(3fc5f330) SHA1(778c1932b093a4de96c76ea704463b7c67cdcb33))
+	ROM_LOAD_VROM("mpr-20678.37", 0x000004, 0x400000, CRC(62f794a1) SHA1(fc7adafb49056b23b6cc483978ffe4fd3635977d))
+	ROM_LOAD_VROM("mpr-20679.38", 0x00000a, 0x400000, CRC(35a37c53) SHA1(cd727a8914c3c01e302378048e3998b4cd849c4a))
+	ROM_LOAD_VROM("mpr-20680.39", 0x000008, 0x400000, CRC(81fec46e) SHA1(43b3fbb544d920a87f77437860e32a628ae2865b))
+	ROM_LOAD_VROM("mpr-20681.40", 0x00000e, 0x400000, CRC(d517873b) SHA1(8e50dd149716ae6b0b8d7ac99cd425a17b3c0a46))
+	ROM_LOAD_VROM("mpr-20682.41", 0x00000c, 0x400000, CRC(5b43250c) SHA1(fccb40cd03c096360ca3c565e8621d4110b273ab))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20687.21", 0x000000, 0x080000, CRC(fa084de5) SHA1(8a760b76bc12d60d4727f93106830f19179c9046))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20663.22", 0x000000, 0x400000, CRC(977eb6a4) SHA1(9dbba51630cbef2351d79b82ab6ae3af4aed99f0))
+	ROM_LOAD16_WORD_SWAP("mpr-20665.24", 0x400000, 0x400000, CRC(0efc0ca8) SHA1(1414becad21eb7d03d816a8cba47506f941b3c29))
+	ROM_LOAD16_WORD_SWAP("mpr-20664.23", 0x800000, 0x400000, CRC(89220782) SHA1(18a3585af960a76eb08f187223e9b69ad16809a1))
+	ROM_LOAD16_WORD_SWAP("mpr-20666.25", 0xc00000, 0x400000, CRC(3ecb2606) SHA1(a38d1f61933c8873deaff0a913c657b768f9783d))
+ROM_END
+
+ROM_START(von2o) /* Step 2.0, Sega game ID# is 833-13346, ROM board ID# 834-13347 VOT, Security board ID# 837-13379-COM (317-0234-COM security chip) */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-20683.17", 0x000006, 0x200000, CRC(bb21aea7) SHA1(8d75a79411f37c921b923329fa499fb96c3084b2))
+	ROM_LOAD64_WORD_SWAP("epr-20684.18", 0x000004, 0x200000, CRC(5d40fedb) SHA1(cae9215d27e6432ddc1c13221ce7947d821a59d0))
+	ROM_LOAD64_WORD_SWAP("epr-20685.19", 0x000002, 0x200000, CRC(0664c568) SHA1(0cdf445be783e939f4e8c32837e0c44d279e7a91))
+	ROM_LOAD64_WORD_SWAP("epr-20686.20", 0x000000, 0x200000, CRC(e1b0ff65) SHA1(8dab5c88ef213cc13e42a9b3762443ea467a65f9))
+
+	/* CROM0: */
+	ROM_LOAD64_WORD_SWAP("mpr-20647.1", 0x800006, 0x400000, CRC(e8586380) SHA1(67dd49975b31ba2c3f889ff38a3bc4663145934a))
+	ROM_LOAD64_WORD_SWAP("mpr-20648.2", 0x800004, 0x400000, CRC(107309e0) SHA1(61657814a30020c0d4ea77625cb8f11a1db7e866))
+	ROM_LOAD64_WORD_SWAP("mpr-20649.3", 0x800002, 0x400000, CRC(b8fd56ba) SHA1(5e5051d4b752463e1da632f8294a6c8f9250dbc8))
+	ROM_LOAD64_WORD_SWAP("mpr-20650.4", 0x800000, 0x400000, CRC(81f96649) SHA1(0d7aba7654237b68de6e43811832fafaf61e2bec))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20651.5", 0x1800006, 0x400000, CRC(8373cab3) SHA1(1d36612668a3004e2448f99ab27d7184ff859478))
+	ROM_LOAD64_WORD_SWAP("mpr-20652.6", 0x1800004, 0x400000, CRC(64c6fbb6) SHA1(c8682bda20d3119b4f95bbd2dbde301bfd036608))
+	ROM_LOAD64_WORD_SWAP("mpr-20653.7", 0x1800002, 0x400000, CRC(858e6bba) SHA1(22b71826799249a577124a49d5a276908a53ce61))
+	ROM_LOAD64_WORD_SWAP("mpr-20654.8", 0x1800000, 0x400000, CRC(763ef905) SHA1(4d5f6b1770cf9bf6cecd4d3a91a822e5cc658464))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20655.9", 0x2800006, 0x400000, CRC(f0a471e9) SHA1(8a40c9381e8b3733be297738c825b82abcb476d0))
+	ROM_LOAD64_WORD_SWAP("mpr-20656.10", 0x2800004, 0x400000, CRC(466bee13) SHA1(bc2087a138037188f462fa1cecc898e5efb3e8b8))
+	ROM_LOAD64_WORD_SWAP("mpr-20657.11", 0x2800002, 0x400000, CRC(14bf8964) SHA1(84444f7c489344ad1dd980b860364b5a4ed53038))
+	ROM_LOAD64_WORD_SWAP("mpr-20658.12", 0x2800000, 0x400000, CRC(b80175b9) SHA1(26dc97f6a6e8415cbb7e9e1f64389d80a2b761a1))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-20659.13", 0x3800006, 0x400000, CRC(edb63e7b) SHA1(761abcfc213e813967d053475c965459a9724a24))
+	ROM_LOAD64_WORD_SWAP("mpr-20660.14", 0x3800004, 0x400000, CRC(d961d385) SHA1(7e341c2cf24715c5cecb276c42166bf426860819))
+	ROM_LOAD64_WORD_SWAP("mpr-20661.15", 0x3800002, 0x400000, CRC(50e6189e) SHA1(04be5ff1379af4972edec3b320f148bdf09bfbb5))
+	ROM_LOAD64_WORD_SWAP("mpr-20662.16", 0x3800000, 0x400000, CRC(7130cb61) SHA1(39de0e3c2086f339156bfd734a196b667df7f5ac))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20667.26", 0x000002, 0x400000, CRC(321e006f) SHA1(687165bd2d2d22f861cd79083adcab62eb827c0f))
+	ROM_LOAD_VROM("mpr-20668.27", 0x000000, 0x400000, CRC(c2dd8053) SHA1(52bc88d172d335b47e3ae3d582233382e9608de2))
+	ROM_LOAD_VROM("mpr-20669.28", 0x000006, 0x400000, CRC(63432497) SHA1(b072741fe9ba49f1a7eed03301c8b1956af94d26))
+	ROM_LOAD_VROM("mpr-20670.29", 0x000004, 0x400000, CRC(f7b554fd) SHA1(84fb08413345e0f3afb6e20c723aa8aa8156fdc7))
+	ROM_LOAD_VROM("mpr-20671.30", 0x00000a, 0x400000, CRC(fee1a49b) SHA1(a024a0564df65e065e8b1830e85513d17ebd8635))
+	ROM_LOAD_VROM("mpr-20672.31", 0x000008, 0x400000, CRC(e4b8c6e6) SHA1(674d4d26285f2825050fd27dd3382ca6245d54c7))
+	ROM_LOAD_VROM("mpr-20673.32", 0x00000e, 0x400000, CRC(e7b6403b) SHA1(0f74f7a916c091d49eed8222050981a6b73d4bdd))
+	ROM_LOAD_VROM("mpr-20674.33", 0x00000c, 0x400000, CRC(9be22e13) SHA1(a00b0c69b6ed086f3f61d4f767df6c4ddea45052))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20675.34", 0x000002, 0x400000, CRC(6a7c3862) SHA1(f77145c2a5e373f567783cf5db70e25b71e77bf5))
+	ROM_LOAD_VROM("mpr-20676.35", 0x000000, 0x400000, CRC(dd299648) SHA1(c222c10cb23753ac3d6d1c779b2d026a64c61bc4))
+	ROM_LOAD_VROM("mpr-20677.36", 0x000006, 0x400000, CRC(3fc5f330) SHA1(778c1932b093a4de96c76ea704463b7c67cdcb33))
+	ROM_LOAD_VROM("mpr-20678.37", 0x000004, 0x400000, CRC(62f794a1) SHA1(fc7adafb49056b23b6cc483978ffe4fd3635977d))
+	ROM_LOAD_VROM("mpr-20679.38", 0x00000a, 0x400000, CRC(35a37c53) SHA1(cd727a8914c3c01e302378048e3998b4cd849c4a))
+	ROM_LOAD_VROM("mpr-20680.39", 0x000008, 0x400000, CRC(81fec46e) SHA1(43b3fbb544d920a87f77437860e32a628ae2865b))
+	ROM_LOAD_VROM("mpr-20681.40", 0x00000e, 0x400000, CRC(d517873b) SHA1(8e50dd149716ae6b0b8d7ac99cd425a17b3c0a46))
+	ROM_LOAD_VROM("mpr-20682.41", 0x00000c, 0x400000, CRC(5b43250c) SHA1(fccb40cd03c096360ca3c565e8621d4110b273ab))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20687.21", 0x000000, 0x080000, CRC(fa084de5) SHA1(8a760b76bc12d60d4727f93106830f19179c9046))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20663.22", 0x000000, 0x400000, CRC(977eb6a4) SHA1(9dbba51630cbef2351d79b82ab6ae3af4aed99f0))
+	ROM_LOAD16_WORD_SWAP("mpr-20665.24", 0x400000, 0x400000, CRC(0efc0ca8) SHA1(1414becad21eb7d03d816a8cba47506f941b3c29))
+	ROM_LOAD16_WORD_SWAP("mpr-20664.23", 0x800000, 0x400000, CRC(89220782) SHA1(18a3585af960a76eb08f187223e9b69ad16809a1))
+	ROM_LOAD16_WORD_SWAP("mpr-20666.25", 0xc00000, 0x400000, CRC(3ecb2606) SHA1(a38d1f61933c8873deaff0a913c657b768f9783d))
+ROM_END
+
+ROM_START(von254g) /* Step 2.0, Sega game ID# is 833-13789 VOT VER 5.4, ROM board ID# 834-13790 VOT VER 5.4, Security board ID# 837-13379-COM (317-0234-COM security chip) */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21788.17", 0x000006, 0x200000, CRC(97066bcf) SHA1(234c45ee1f23b22f61893825eebf31d867cf420f))
@@ -2895,28 +4757,77 @@ ROM_START(von254g) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20681.40", 0x00000e, 0x400000, CRC(d517873b) SHA1(8e50dd149716ae6b0b8d7ac99cd425a17b3c0a46))
 	ROM_LOAD_VROM("mpr-20682.41", 0x00000c, 0x400000, CRC(5b43250c) SHA1(fccb40cd03c096360ca3c565e8621d4110b273ab))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20687.21", 0x000000, 0x080000, CRC(fa084de5) SHA1(8a760b76bc12d60d4727f93106830f19179c9046))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	/*
-	 * WARNING: mpr- numbers here are a guess based on how other sets are ordered and may not be right.
-	 * If restoring a real PCB, go by the IC numbers in the extension! (.22, .24)
-	 */
-	ROM_LOAD("mpr-20663.22", 0x000000, 0x400000, CRC(977eb6a4) SHA1(9dbba51630cbef2351d79b82ab6ae3af4aed99f0))
-	ROM_LOAD("mpr-20665.24", 0x400000, 0x400000, CRC(0efc0ca8) SHA1(1414becad21eb7d03d816a8cba47506f941b3c29))
-	ROM_LOAD("mpr-20664.23", 0x800000, 0x400000, CRC(89220782) SHA1(18a3585af960a76eb08f187223e9b69ad16809a1))
-	ROM_LOAD("mpr-20666.25", 0xc00000, 0x400000, CRC(3ecb2606) SHA1(a38d1f61933c8873deaff0a913c657b768f9783d))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20663.22", 0x000000, 0x400000, CRC(977eb6a4) SHA1(9dbba51630cbef2351d79b82ab6ae3af4aed99f0))
+	ROM_LOAD16_WORD_SWAP("mpr-20665.24", 0x400000, 0x400000, CRC(0efc0ca8) SHA1(1414becad21eb7d03d816a8cba47506f941b3c29))
+	ROM_LOAD16_WORD_SWAP("mpr-20664.23", 0x800000, 0x400000, CRC(89220782) SHA1(18a3585af960a76eb08f187223e9b69ad16809a1))
+	ROM_LOAD16_WORD_SWAP("mpr-20666.25", 0xc00000, 0x400000, CRC(3ecb2606) SHA1(a38d1f61933c8873deaff0a913c657b768f9783d))
 ROM_END
 
-ROM_START(swtrilgy) /* Step 2.1 */
+ROM_START(skichamp) /* Step 2.0 */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-20352.17", 0x000006, 0x200000, CRC(c92c2545) SHA1(612c39c935b403484fcda6d36fca50cc5ef726fc))
+	ROM_LOAD64_WORD_SWAP("epr-20353.19", 0x000004, 0x200000, CRC(badf5f04) SHA1(65a502a3fada114a699d0bf22e004d5bf1f5edf5))
+	ROM_LOAD64_WORD_SWAP("epr-20354.18", 0x000002, 0x200000, CRC(aca62bf8) SHA1(23a1b406c3475cb45f0e4ab2de28ed3551fd651d))
+	ROM_LOAD64_WORD_SWAP("epr-20355.20", 0x000000, 0x200000, CRC(7a784e67) SHA1(b8e9d54acf49fd25cafddc4f89a73474ab61206b))
+
+	/* CROM0: */
+	ROM_LOAD64_WORD_SWAP("mpr-20318.1", 0x800006, 0x400000, CRC(b0cad2c8) SHA1(17e579386d2dcc5d2b0cb4f291560e42520c1321))
+	ROM_LOAD64_WORD_SWAP("mpr-20319.2", 0x800004, 0x400000, CRC(228047f3) SHA1(dde88a2dbc590962b0a075fcad7cca9a89f1b277))
+	ROM_LOAD64_WORD_SWAP("mpr-20320.3", 0x800002, 0x400000, CRC(edc9a9e5) SHA1(646433586a3df1a93998321978047687fefc05bc))
+	ROM_LOAD64_WORD_SWAP("mpr-20321.4", 0x800000, 0x400000, CRC(698a97ee) SHA1(0f3dea3813992217d23477436e5e28d083ffd8e5))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20322.5", 0x1800006, 0x400000, CRC(2f69b205) SHA1(9480f8b4beaa1bdf1f03420b6975414796f3e251))
+	ROM_LOAD64_WORD_SWAP("mpr-20323.6", 0x1800004, 0x400000, CRC(075de2ae) SHA1(f649021762992e4274f8cc2f67a761c81d1a75c5))
+	ROM_LOAD64_WORD_SWAP("mpr-20324.7", 0x1800002, 0x400000, CRC(8f5848d0) SHA1(c0704a5713fda9b4663a6f7a7b8303cce1f1b124))
+	ROM_LOAD64_WORD_SWAP("mpr-20325.8", 0x1800000, 0x400000, CRC(cb0eb133) SHA1(120483b0a1a24e71c55a22bf1f900bfa8eb7485e))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20326.9", 0x2800006, 0x400000, CRC(b63e1cb4) SHA1(290dcc410678d1062b8be29f75da5abfc6c260ba))
+	ROM_LOAD64_WORD_SWAP("mpr-20327.10", 0x2800004, 0x400000, CRC(f55f51b2) SHA1(da85c310d9c0c95b96cebdb0562351e8fa8e95ba))
+	ROM_LOAD64_WORD_SWAP("mpr-20328.11", 0x2800002, 0x400000, CRC(5fa5e9f5) SHA1(a9f5ff242308027c34a2b388a1f583098af64db7))
+	ROM_LOAD64_WORD_SWAP("mpr-20329.12", 0x2800000, 0x400000, CRC(0807ea33) SHA1(963801f355ee0a29a36253c96cd7a982eb6bb8dc))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-20330.13", 0x3800006, 0x400000, CRC(fbc7bbd5) SHA1(2d255bd3f62ea3c307b40889841b364be4bbcfcf))
+	ROM_LOAD64_WORD_SWAP("mpr-20331.14", 0x3800004, 0x400000, CRC(c4c45fb1) SHA1(a2b8feacb55131780231b02785906dd6ebbc07ee))
+	ROM_LOAD64_WORD_SWAP("mpr-20332.15", 0x3800002, 0x400000, CRC(500db1ee) SHA1(c812cb711d2d621c8a60a7d01fe6fd902f7e5af4))
+	ROM_LOAD64_WORD_SWAP("mpr-20333.16", 0x3800000, 0x400000, CRC(76b8e0fa) SHA1(ccb5026144dec492bf8d05cc6d33e8e061c79cb5))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20336.26", 0x000002, 0x400000, CRC(261e3d39) SHA1(a73fa2ae61536e2723b23c6a13d59c4802604128))
+	ROM_LOAD_VROM("mpr-20337.27", 0x000000, 0x400000, CRC(2c7e9eb8) SHA1(4d30861a881d4b47a11c278321a1e216991cc299))
+	ROM_LOAD_VROM("mpr-20338.28", 0x000006, 0x400000, CRC(0aa626df) SHA1(2085ac71bd167472c98a2c9f9db2179e86730b6d))
+	ROM_LOAD_VROM("mpr-20339.29", 0x000004, 0x400000, CRC(7af05417) SHA1(4af161eb14adcf22e905fd70d6d69826aaa22cbc))
+	ROM_LOAD_VROM("mpr-20340.30", 0x00000a, 0x400000, CRC(82ef4a21) SHA1(70b01f17ebc95561d5f3fd61609758dd5d017e6c))
+	ROM_LOAD_VROM("mpr-20341.31", 0x000008, 0x400000, CRC(9373096e) SHA1(ba2fe54ef25ba713a06311f9146be6c742fc5f5a))
+	ROM_LOAD_VROM("mpr-20342.32", 0x00000e, 0x400000, CRC(ef98cd37) SHA1(603ba860efe55ad1d229da1ea63dc17414904720))
+	ROM_LOAD_VROM("mpr-20343.33", 0x00000c, 0x400000, CRC(9825a46b) SHA1(0878273829e09740aae9bfed561a368a8422cba3))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20344.34", 0x000002, 0x400000, CRC(acbbcd68) SHA1(f6acee2628396e23db8fdedf8afcbf6bd7886d17))
+	ROM_LOAD_VROM("mpr-20345.35", 0x000000, 0x400000, CRC(431e7585) SHA1(24799ee460e427556bd101170a5fa0aa36c13a1f))
+	ROM_LOAD_VROM("mpr-20346.36", 0x000006, 0x400000, CRC(4f87f2d2) SHA1(e9c1948a9185993482d24593f8a327ae65f49c8a))
+	ROM_LOAD_VROM("mpr-20347.37", 0x000004, 0x400000, CRC(389a2d98) SHA1(20edd47d1830a961236dd1f0e08771fed1c30693))
+	ROM_LOAD_VROM("mpr-20348.38", 0x00000a, 0x400000, CRC(8be8d4d2) SHA1(07228d5ecd8a0207b76084f2e4853362d52d7fd5))
+	ROM_LOAD_VROM("mpr-20349.39", 0x000008, 0x400000, CRC(a3240428) SHA1(467219966f1b0bd09b060d5e3a5d83e9e34c6313))
+	ROM_LOAD_VROM("mpr-20350.40", 0x00000e, 0x400000, CRC(c48f9ace) SHA1(7e5110e0f8c4878bdb60758f21be5968bf54fe21))
+	ROM_LOAD_VROM("mpr-20351.41", 0x00000c, 0x400000, CRC(1fbd3e10) SHA1(bd37940375000461323a954000113a2c1a373af5))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20356.21", 0x000000, 0x080000, CRC(4e4015d0) SHA1(3c28551ac0e93483b3db5be99f2b3cbafa9a739a))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20334.22", 0x000000, 0x400000, CRC(de1d67cd) SHA1(2e80c627684d107b0e761dd807dbe2755eaddee3))
+	ROM_LOAD16_WORD_SWAP("mpr-20335.24", 0x400000, 0x400000, CRC(7300d0a2) SHA1(50aac607e4570883cfc7bd0e1765fd8dfa1f9966))
+ROM_END
+
+ROM_START(swtrilgy) /* Step 2.1, Sega game ID# is 833-13586, ROM board ID# 834-13587 STAR WARS TRILOGY, Security board ID# 837-13588-COM */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21379a.17", 0x000006, 0x200000, CRC(24dc1555) SHA1(0a4b458bb09238de0f38ba2805512b5dbee7d58e))
@@ -2962,28 +4873,30 @@ ROM_START(swtrilgy) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21373.40", 0x00000e, 0x400000, CRC(b76ad261) SHA1(de5a39a23ac6b12b17f16f2b3e82d1f5470ae600))
 	ROM_LOAD_VROM("mpr-21374.41", 0x00000c, 0x400000, CRC(ae6c4d28) SHA1(b57733cfaa63ba018b0c3c9c935c12c48cc7f184))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21383.21", 0x000000, 0x080000, CRC(544d1e28) SHA1(8b4c99cf9ad0cf15d2d3da578bbc08705bafb829))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21355.22", 0x000000, 0x400000, CRC(c1b2d326) SHA1(118d9e02cdb9f500bd677b1de8331b29c57ca02f))
-	ROM_LOAD("mpr-21357.24", 0x400000, 0x400000, CRC(02703fab) SHA1(c312f3d7967229660a7fb81b4fcd16c204d671cd))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21355.22", 0x000000, 0x400000, CRC(c1b2d326) SHA1(118d9e02cdb9f500bd677b1de8331b29c57ca02f))
+	ROM_LOAD16_WORD_SWAP("mpr-21357.24", 0x400000, 0x400000, CRC(02703fab) SHA1(c312f3d7967229660a7fb81b4fcd16c204d671cd))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
+	ROM_REGION(0x20000, REGION_CPU3, 0)
 	ROM_LOAD16_WORD_SWAP("epr-21384.2", 0x000000, 0x20000, CRC(12fa4780) SHA1(a10ce82d81045cc49efcfba490693d06aeced3ae))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-21375.18", 0x000000, 0x400000, CRC(735157a9) SHA1(d1ff5dc7a6be8c8b0b6ba33fdf353c2008507afc))
 	ROM_LOAD("mpr-21376.20", 0x400000, 0x400000, CRC(e635f81e) SHA1(3eb4243fd275946ce0e85d074abd59b5ed31bbcd))
 	ROM_LOAD("mpr-21377.22", 0x800000, 0x400000, CRC(720621f8) SHA1(191bd8159010c172a82159d0ebfa56637c2a8462))
 	ROM_LOAD("mpr-21378.24", 0xc00000, 0x400000, CRC(1fcf715e) SHA1(9706f36e7a61d885d34a6974311a2410fe3d6760))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* ffcpu: not used by the emulation */
-	ROM_LOAD("dvctbd.bin", 0x00000, 0x010000, CRC(f5208c59) SHA1(f8216b2dc0dac94dcbcf4f8f09dc606777251209))
-	ROM_LOAD("epr-21119.ic8", 0x00000, 0x010000, CRC(65082b14) SHA1(6c3c192dd6ef3780c6202dd63fc6086328928818))
+
+	ROM_REGION(0x10000, REGION_USER6, ROMREGION_ERASE00) /* force feedback controller prg */
+	ROM_LOAD("dvctbd.bin", 0x00000, 0x10000, CRC(f5208c59) SHA1(f8216b2dc0dac94dcbcf4f8f09dc606777251209)) /* ROM label unknown, not clear if older or newer than epr-21119 */
+	ROM_LOAD("epr-21119.ic8", 0x00000, 0x10000, CRC(65082b14) SHA1(6c3c192dd6ef3780c6202dd63fc6086328928818))
+
+	/* ????     317-0241-COM   Model 3 */
 ROM_END
 
-ROM_START(swtrilgya) /* Step 2.1 */
+ROM_START(swtrilgya) /* Step 2.1, Sega game ID# is 833-13586, ROM board ID# 834-13587 STAR WARS TRILOGY, Security board ID# 837-13588-COM */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21379.17", 0x000006, 0x200000, CRC(61ad51d9) SHA1(b27ea929702bb94c86d03d6c1f479af32230b4d0))
@@ -3029,25 +4942,84 @@ ROM_START(swtrilgya) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21373.40", 0x00000e, 0x400000, CRC(b76ad261) SHA1(de5a39a23ac6b12b17f16f2b3e82d1f5470ae600))
 	ROM_LOAD_VROM("mpr-21374.41", 0x00000c, 0x400000, CRC(ae6c4d28) SHA1(b57733cfaa63ba018b0c3c9c935c12c48cc7f184))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21383.21", 0x000000, 0x080000, CRC(544d1e28) SHA1(8b4c99cf9ad0cf15d2d3da578bbc08705bafb829))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21355.22", 0x000000, 0x400000, CRC(c1b2d326) SHA1(118d9e02cdb9f500bd677b1de8331b29c57ca02f))
-	ROM_LOAD("mpr-21357.24", 0x400000, 0x400000, CRC(02703fab) SHA1(c312f3d7967229660a7fb81b4fcd16c204d671cd))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21355.22", 0x000000, 0x400000, CRC(c1b2d326) SHA1(118d9e02cdb9f500bd677b1de8331b29c57ca02f))
+	ROM_LOAD16_WORD_SWAP("mpr-21357.24", 0x400000, 0x400000, CRC(02703fab) SHA1(c312f3d7967229660a7fb81b4fcd16c204d671cd))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
+	ROM_REGION(0x20000, REGION_CPU3, 0)
 	ROM_LOAD16_WORD_SWAP("epr-21384.2", 0x000000, 0x20000, CRC(12fa4780) SHA1(a10ce82d81045cc49efcfba490693d06aeced3ae))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
+	ROM_LOAD("mpr-21375.18", 0x000000, 0x400000, CRC(735157a9) SHA1(d1ff5dc7a6be8c8b0b6ba33fdf353c2008507afc))
+	ROM_LOAD("mpr-21376.20", 0x400000, 0x400000, CRC(e635f81e) SHA1(3eb4243fd275946ce0e85d074abd59b5ed31bbcd))
+	ROM_LOAD("mpr-21377.22", 0x800000, 0x400000, CRC(720621f8) SHA1(191bd8159010c172a82159d0ebfa56637c2a8462))
+	ROM_LOAD("mpr-21378.24", 0xc00000, 0x400000, CRC(1fcf715e) SHA1(9706f36e7a61d885d34a6974311a2410fe3d6760))
+
+	/* ????     317-0241-COM   Model 3 */
+ROM_END
+
+ROM_START(swtrilgyp) /* Step 2.1, Sega game ID# is 833-13586-T, ROM board ID# 934-13587-T */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-crom3.17", 0x000006, 0x200000, CRC(84734e94) SHA1(53c11ecd95292bbb5aa1466db24d6a11d7fc4abd))
+	ROM_LOAD64_WORD_SWAP("epr-crom2.18", 0x000004, 0x200000, CRC(e4147534) SHA1(dd61d80996692a50c84839da4f751fe4c68a38df))
+	ROM_LOAD64_WORD_SWAP("epr-crom1.19", 0x000002, 0x200000, CRC(322b67a5) SHA1(fa049b2a5b1726b92618dc400fad33e3fcdd5bfe))
+	ROM_LOAD64_WORD_SWAP("epr-crom0.20", 0x000000, 0x200000, CRC(da7d49fa) SHA1(92b366775ca2eec8c9134c8679354c39c7468ffa))
+
+	/* CROM0, flash modules */
+	ROM_LOAD64_WORD_SWAP("epr-crom03.01", 0x800006, 0x400000, CRC(0ddf1f80) SHA1(a940e1960dd555d2d31790f6fb0155949533c26b))
+	ROM_LOAD64_WORD_SWAP("epr-crom02.02", 0x800004, 0x400000, CRC(1d69c716) SHA1(ac9adfe0ef888a0903e79198c1116febbdf90ef8))
+	ROM_LOAD64_WORD_SWAP("epr-crom01.03", 0x800002, 0x400000, CRC(4d13685d) SHA1(c4826447297996c7034fba731ea4582be634e957))
+	ROM_LOAD64_WORD_SWAP("epr-crom00.04", 0x800000, 0x400000, CRC(dc0d974d) SHA1(f67feaf19ebe6735fb7acc7227a33a3100617fd8))
+
+	/* CROM1, flash modules */
+	ROM_LOAD64_WORD_SWAP("epr-crom13.05", 0x1800006, 0x400000, CRC(ead1d983) SHA1(d353e7e8cd073bec4d7200e8bc4eec229765a831))
+	ROM_LOAD64_WORD_SWAP("epr-crom12.06", 0x1800004, 0x400000, CRC(fe2f392e) SHA1(29a55d93c33a801b9170f840226b12209d2f3e75))
+	ROM_LOAD64_WORD_SWAP("epr-crom11.07", 0x1800002, 0x400000, CRC(a04f3b5e) SHA1(822b80f03a35c0f41a90a3fddcd1ea3edb3b8c4e))
+	ROM_LOAD64_WORD_SWAP("epr-crom10.08", 0x1800000, 0x400000, CRC(7ac2dfe6) SHA1(9467d7fffdc9c9f198adda8a39aa6fee53b3dc4c))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1, flash modules */
+	ROM_LOAD_VROM("epr-vrom01.26", 0x000002, 0x400000, CRC(750287bb) SHA1(d5284f5e97e70b8a9380d876c44c73487f310cc9))
+	ROM_LOAD_VROM("epr-vrom00.27", 0x000000, 0x400000, CRC(ac5d8de5) SHA1(4194ebbd220f538aa7a8f49cf4b260ff49719d3d))
+	ROM_LOAD_VROM("epr-vrom03.28", 0x000006, 0x400000, CRC(9fc09636) SHA1(7ec10f929e0cdf2bb67ba72fada719131b9c5a1b))
+	ROM_LOAD_VROM("epr-vrom02.29", 0x000004, 0x400000, CRC(34190386) SHA1(8d76a242773f6a48962baf3887878848a1478d09))
+	ROM_LOAD_VROM("epr-vrom05.30", 0x00000a, 0x400000, CRC(2c941427) SHA1(cfaec32ca2b8dc3ad630cefad3bdadd16e9cf8cf))
+	ROM_LOAD_VROM("epr-vrom04.31", 0x000008, 0x400000, CRC(ee0733e2) SHA1(aec2a401b1e20e775ed5c8625bab20655cf528ce))
+	ROM_LOAD_VROM("epr-vrom07.32", 0x00000e, 0x400000, CRC(50b9f673) SHA1(f34b352c03fe25002aecba897c619c9d7ad19f61))
+	ROM_LOAD_VROM("epr-vrom06.33", 0x00000c, 0x400000, CRC(d1c345c6) SHA1(2c253644b99d9c8f921bc7b166c7ea78f0cfbe57))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2, flash modules */
+	ROM_LOAD_VROM("epr-vrom11.34", 0x000002, 0x400000, CRC(39fe8657) SHA1(82ff3f02694d44253900daa48cfe12b4882d2424))
+	ROM_LOAD_VROM("epr-vrom10.35", 0x000000, 0x400000, CRC(fd18cb56) SHA1(69de424256cb388599e3e7f59eae607b1766921f))
+	ROM_LOAD_VROM("epr-vrom13.36", 0x000006, 0x400000, CRC(f6efe50d) SHA1(ebd41f5fe429dff74200322a7e50534f9b3ed498))
+	ROM_LOAD_VROM("epr-vrom12.37", 0x000004, 0x400000, CRC(6e4ac064) SHA1(5b2f13da87255e420a0ee16de0f00be316792359))
+	ROM_LOAD_VROM("epr-vrom15.38", 0x00000a, 0x400000, CRC(ced63c05) SHA1(b8a962a73ecf078dd6f52bd448ec023ea488e492))
+	ROM_LOAD_VROM("epr-vrom14.39", 0x000008, 0x400000, CRC(2bd25533) SHA1(66f23393a5e9a6f921d19503b60453ca2e1d09b8))
+	ROM_LOAD_VROM("epr-vrom17.40", 0x00000e, 0x400000, CRC(4f23de3e) SHA1(5a1b9589af52142cd3435c08f335997489e8f2fb))
+	ROM_LOAD_VROM("epr-vrom16.41", 0x00000c, 0x400000, CRC(14f9785e) SHA1(1febbd7e32e6d4850eb64c10d7462af2596ef865))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-srom0.21", 0x000000, 0x080000, CRC(2bb06489) SHA1(be7bbef4862fbc727a3b660790bf97b2132cb357))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples, flash modules */
+	ROM_LOAD16_WORD_SWAP("epr-srom1.22", 0x000000, 0x400000, CRC(0e52e2ec) SHA1(7d17781fced1a06a0dc7ca590e7bef83a70e149e))
+	ROM_LOAD16_WORD_SWAP("epr-srom3.24", 0x400000, 0x400000, CRC(841ed823) SHA1(450b255184b503351f17ffb3b5776634ec4f02e6))
+
+	/* prototype DSB is missing, we use ROMs from final ver */
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("epr-21384.2", 0x000000, 0x20000, CRC(12fa4780) SHA1(a10ce82d81045cc49efcfba490693d06aeced3ae))
+
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-21375.18", 0x000000, 0x400000, CRC(735157a9) SHA1(d1ff5dc7a6be8c8b0b6ba33fdf353c2008507afc))
 	ROM_LOAD("mpr-21376.20", 0x400000, 0x400000, CRC(e635f81e) SHA1(3eb4243fd275946ce0e85d074abd59b5ed31bbcd))
 	ROM_LOAD("mpr-21377.22", 0x800000, 0x400000, CRC(720621f8) SHA1(191bd8159010c172a82159d0ebfa56637c2a8462))
 	ROM_LOAD("mpr-21378.24", 0xc00000, 0x400000, CRC(1fcf715e) SHA1(9706f36e7a61d885d34a6974311a2410fe3d6760))
 ROM_END
 
-ROM_START(dirtdvls) /* Step 2.1 */
+ROM_START(dirtdvls) /* Step 2.1 - Export version, Sega game ID# is 833-13427-03, ROM board ID# 834-13528-03 ROM BD DRT EXP, Security board ID# 837-13499-COM */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21062a.17", 0x000006, 0x200000, CRC(64b55254) SHA1(0e5de3786edad77dde08652ac837dc9125e7851c))
@@ -3087,24 +5059,75 @@ ROM_START(dirtdvls) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21048.40", 0x00000e, 0x400000, CRC(96849974) SHA1(347e2216ea1225eda92693dcd80eb97df88caabf))
 	ROM_LOAD_VROM("mpr-21049.41", 0x00000c, 0x400000, CRC(91e8161a) SHA1(1edc0bc856e5d72f714bd0544814727f4ff12e7a))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21066.21", 0x000000, 0x080000, CRC(f7ed2582) SHA1(a4f80d5f82c86f0bdb74bcda5dc69b83b475c542))
 
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
-	ROM_LOAD("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
-	ROM_LOAD("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
+	ROM_LOAD16_WORD_SWAP("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
+	ROM_LOAD16_WORD_SWAP("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* Drive board ROM, same hardware and ROM as Scud Race */
 	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+
+	/* ????     317-0238-COM   Model 3 */
 ROM_END
 
-ROM_START(dirtdvlsau) /* Step 2.1 */
+ROM_START(dirtdvlsu) /* Step 2.1 - USA version, Sega game ID# is 833-13528-01 DRT USA, ROM board ID# 834-13527-01 GAME BD DRT USA, Security board ID# 837-13499-COM, 837-11861-91 MODEL3 COMMUNICATION BOARD */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21054a.17", 0x000006, 0x200000, CRC(e9717fc6) SHA1(fb9837e64583ca949620c0a9084d14b9ecfe946c))
+	ROM_LOAD64_WORD_SWAP("epr-21055a.18", 0x000004, 0x200000, CRC(539b3d7f) SHA1(fa8591564880f627e543f8966a799684aecc77d3))
+	ROM_LOAD64_WORD_SWAP("epr-21056a.19", 0x000002, 0x200000, CRC(b7c18b60) SHA1(8b2061ad952b84ae0ab1bdca962e9f41435d50dc))
+	ROM_LOAD64_WORD_SWAP("epr-21057a.20", 0x000000, 0x200000, CRC(36065989) SHA1(12c8c7a034f70ab42d681ba30083b45169d25d0c))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21023.1", 0x800006, 0x400000, CRC(932a3724) SHA1(146dfe897caa8a4385c527bc7c649e9dbd2ce0c0))
+	ROM_LOAD64_WORD_SWAP("mpr-21024.2", 0x800004, 0x400000, CRC(ede859b0) SHA1(cecd595a6ba60e248b7bf47778ba4da7658dcf93))
+	ROM_LOAD64_WORD_SWAP("mpr-21025.3", 0x800002, 0x400000, CRC(6591c66e) SHA1(feaae431692a3bab867b79d52bc3934f77c4022b))
+	ROM_LOAD64_WORD_SWAP("mpr-21026.4", 0x800000, 0x400000, CRC(f4937e3f) SHA1(21559ef991789ede4b4e7297e2a71f33f7cc7090))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21027.5", 0x1800006, 0x400000, CRC(74e1496a) SHA1(0988058a109216e8b97045dde9d1099688193a13))
+	ROM_LOAD64_WORD_SWAP("mpr-21028.6", 0x1800004, 0x400000, CRC(db11f50a) SHA1(78bf2418bcea1ed30da9af936e9f95e9c76ce919))
+	ROM_LOAD64_WORD_SWAP("mpr-21029.7", 0x1800002, 0x400000, CRC(89867d8a) SHA1(89ebd5bc5d98fbd63d4cad407033419a39b1d60a))
+	ROM_LOAD64_WORD_SWAP("mpr-21030.8", 0x1800000, 0x400000, CRC(f8e51bec) SHA1(fe8a06ef21dd646e3ad6fa382e3f3d30db4cbd91))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21034.26", 0x000002, 0x400000, CRC(acba5ca6) SHA1(be213ca40d17f18e725349585f95d677e53c1bfc))
+	ROM_LOAD_VROM("mpr-21035.27", 0x000000, 0x400000, CRC(618b7d6a) SHA1(0968b72c8d7fc4b2635062647da5d36a58e69b08))
+	ROM_LOAD_VROM("mpr-21036.28", 0x000006, 0x400000, CRC(0e665bb2) SHA1(3b18ea93ed1d71873ff635358c3143e4f515bab9))
+	ROM_LOAD_VROM("mpr-21037.29", 0x000004, 0x400000, CRC(90b98493) SHA1(3f98855caec5895c8651ed88e07f2dcec5a6c66a))
+	ROM_LOAD_VROM("mpr-21038.30", 0x00000a, 0x400000, CRC(9b59d2c2) SHA1(3f14cfc905a018e0aa2b2ad4918cd4ee2ef65c7b))
+	ROM_LOAD_VROM("mpr-21039.31", 0x000008, 0x400000, CRC(61407b07) SHA1(d7676a03110ca694cc53c1d3a6c781d2f8cee98b))
+	ROM_LOAD_VROM("mpr-21040.32", 0x00000e, 0x400000, CRC(b550c229) SHA1(b13ea462914bb13388e11bed9a9b2e696a8eb759))
+	ROM_LOAD_VROM("mpr-21041.33", 0x00000c, 0x400000, CRC(8f1ac988) SHA1(11b628c85533a307298765641eb87c305bde64d1))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21042.34", 0x000002, 0x400000, CRC(1dab621d) SHA1(cf0e59be7b5a12146f5562e208009054074151cd))
+	ROM_LOAD_VROM("mpr-21043.35", 0x000000, 0x400000, CRC(707015c8) SHA1(125ff08cc555a4c8d9863e7433fad7949230630d))
+	ROM_LOAD_VROM("mpr-21044.36", 0x000006, 0x400000, CRC(776f9580) SHA1(0529532975d74da851a2fd1ce9810e218d751d5f))
+	ROM_LOAD_VROM("mpr-21045.37", 0x000004, 0x400000, CRC(a28ad02f) SHA1(8734568153dbf304193491e746b19a423a547f0d))
+	ROM_LOAD_VROM("mpr-21046.38", 0x00000a, 0x400000, CRC(05c995ae) SHA1(d96391360692d30c456324dcd51511bf095a58cb))
+	ROM_LOAD_VROM("mpr-21047.39", 0x000008, 0x400000, CRC(06b7826f) SHA1(cfdeb56964bd31196fde01b1f5cc294c8b49c215))
+	ROM_LOAD_VROM("mpr-21048.40", 0x00000e, 0x400000, CRC(96849974) SHA1(347e2216ea1225eda92693dcd80eb97df88caabf))
+	ROM_LOAD_VROM("mpr-21049.41", 0x00000c, 0x400000, CRC(91e8161a) SHA1(1edc0bc856e5d72f714bd0544814727f4ff12e7a))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21066.21", 0x000000, 0x080000, CRC(f7ed2582) SHA1(a4f80d5f82c86f0bdb74bcda5dc69b83b475c542))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
+	ROM_LOAD16_WORD_SWAP("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
+	ROM_LOAD16_WORD_SWAP("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* Drive board ROM, same hardware and ROM as Scud Race */
+	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+
+	/* ????     317-0238-COM   Model 3 */
+ROM_END
+
+ROM_START(dirtdvlsau) /* Step 2.1 - Australia version */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21058a.17", 0x000006, 0x200000, CRC(4d7fdc8d) SHA1(c45031b4e3ea65519de671e0e11f87e0965e3c93))
@@ -3144,32 +5167,135 @@ ROM_START(dirtdvlsau) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21048.40", 0x00000e, 0x400000, CRC(96849974) SHA1(347e2216ea1225eda92693dcd80eb97df88caabf))
 	ROM_LOAD_VROM("mpr-21049.41", 0x00000c, 0x400000, CRC(91e8161a) SHA1(1edc0bc856e5d72f714bd0544814727f4ff12e7a))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21066.21", 0x000000, 0x080000, CRC(f7ed2582) SHA1(a4f80d5f82c86f0bdb74bcda5dc69b83b475c542))
 
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
-	ROM_LOAD("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
-	ROM_LOAD("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
+	ROM_LOAD16_WORD_SWAP("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
+	ROM_LOAD16_WORD_SWAP("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x800000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x800000, 0)
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* Drive board ROM, same hardware and ROM as Scud Race */
 	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+
+	/* ????     317-0238-COM   Model 3 */
 ROM_END
 
-ROM_START(daytona2) /* Step 2.1 */
+ROM_START(dirtdvlsj) /* Step 2.1 - Japan version, Sega game ID# is 833-13527, ROM board ID# 834-13528 DRT REV.A, Security board ID# 837-13499-COM */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21050a.17", 0x000006, 0x200000, CRC(37204fe6) SHA1(c4eca233c35f0cf3f6e5993975e0e57c7a0a6b60))
+	ROM_LOAD64_WORD_SWAP("epr-21051a.18", 0x000004, 0x200000, CRC(84f72aa2) SHA1(10508750538d41f09b1abbc08c945867a8966f90))
+	ROM_LOAD64_WORD_SWAP("epr-21052a.19", 0x000002, 0x200000, CRC(c37e5adb) SHA1(6f7f881740f24198c3c0ecbe3898788cf215880e))
+	ROM_LOAD64_WORD_SWAP("epr-21053a.20", 0x000000, 0x200000, CRC(ade1826f) SHA1(b36940e59a995d8e6197da6265926e5064f8218f))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21023.1", 0x800006, 0x400000, CRC(932a3724) SHA1(146dfe897caa8a4385c527bc7c649e9dbd2ce0c0))
+	ROM_LOAD64_WORD_SWAP("mpr-21024.2", 0x800004, 0x400000, CRC(ede859b0) SHA1(cecd595a6ba60e248b7bf47778ba4da7658dcf93))
+	ROM_LOAD64_WORD_SWAP("mpr-21025.3", 0x800002, 0x400000, CRC(6591c66e) SHA1(feaae431692a3bab867b79d52bc3934f77c4022b))
+	ROM_LOAD64_WORD_SWAP("mpr-21026.4", 0x800000, 0x400000, CRC(f4937e3f) SHA1(21559ef991789ede4b4e7297e2a71f33f7cc7090))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21027.5", 0x1800006, 0x400000, CRC(74e1496a) SHA1(0988058a109216e8b97045dde9d1099688193a13))
+	ROM_LOAD64_WORD_SWAP("mpr-21028.6", 0x1800004, 0x400000, CRC(db11f50a) SHA1(78bf2418bcea1ed30da9af936e9f95e9c76ce919))
+	ROM_LOAD64_WORD_SWAP("mpr-21029.7", 0x1800002, 0x400000, CRC(89867d8a) SHA1(89ebd5bc5d98fbd63d4cad407033419a39b1d60a))
+	ROM_LOAD64_WORD_SWAP("mpr-21030.8", 0x1800000, 0x400000, CRC(f8e51bec) SHA1(fe8a06ef21dd646e3ad6fa382e3f3d30db4cbd91))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21034.26", 0x000002, 0x400000, CRC(acba5ca6) SHA1(be213ca40d17f18e725349585f95d677e53c1bfc))
+	ROM_LOAD_VROM("mpr-21035.27", 0x000000, 0x400000, CRC(618b7d6a) SHA1(0968b72c8d7fc4b2635062647da5d36a58e69b08))
+	ROM_LOAD_VROM("mpr-21036.28", 0x000006, 0x400000, CRC(0e665bb2) SHA1(3b18ea93ed1d71873ff635358c3143e4f515bab9))
+	ROM_LOAD_VROM("mpr-21037.29", 0x000004, 0x400000, CRC(90b98493) SHA1(3f98855caec5895c8651ed88e07f2dcec5a6c66a))
+	ROM_LOAD_VROM("mpr-21038.30", 0x00000a, 0x400000, CRC(9b59d2c2) SHA1(3f14cfc905a018e0aa2b2ad4918cd4ee2ef65c7b))
+	ROM_LOAD_VROM("mpr-21039.31", 0x000008, 0x400000, CRC(61407b07) SHA1(d7676a03110ca694cc53c1d3a6c781d2f8cee98b))
+	ROM_LOAD_VROM("mpr-21040.32", 0x00000e, 0x400000, CRC(b550c229) SHA1(b13ea462914bb13388e11bed9a9b2e696a8eb759))
+	ROM_LOAD_VROM("mpr-21041.33", 0x00000c, 0x400000, CRC(8f1ac988) SHA1(11b628c85533a307298765641eb87c305bde64d1))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21042.34", 0x000002, 0x400000, CRC(1dab621d) SHA1(cf0e59be7b5a12146f5562e208009054074151cd))
+	ROM_LOAD_VROM("mpr-21043.35", 0x000000, 0x400000, CRC(707015c8) SHA1(125ff08cc555a4c8d9863e7433fad7949230630d))
+	ROM_LOAD_VROM("mpr-21044.36", 0x000006, 0x400000, CRC(776f9580) SHA1(0529532975d74da851a2fd1ce9810e218d751d5f))
+	ROM_LOAD_VROM("mpr-21045.37", 0x000004, 0x400000, CRC(a28ad02f) SHA1(8734568153dbf304193491e746b19a423a547f0d))
+	ROM_LOAD_VROM("mpr-21046.38", 0x00000a, 0x400000, CRC(05c995ae) SHA1(d96391360692d30c456324dcd51511bf095a58cb))
+	ROM_LOAD_VROM("mpr-21047.39", 0x000008, 0x400000, CRC(06b7826f) SHA1(cfdeb56964bd31196fde01b1f5cc294c8b49c215))
+	ROM_LOAD_VROM("mpr-21048.40", 0x00000e, 0x400000, CRC(96849974) SHA1(347e2216ea1225eda92693dcd80eb97df88caabf))
+	ROM_LOAD_VROM("mpr-21049.41", 0x00000c, 0x400000, CRC(91e8161a) SHA1(1edc0bc856e5d72f714bd0544814727f4ff12e7a))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21066.21", 0x000000, 0x080000, CRC(f7ed2582) SHA1(a4f80d5f82c86f0bdb74bcda5dc69b83b475c542))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
+	ROM_LOAD16_WORD_SWAP("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
+	ROM_LOAD16_WORD_SWAP("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* Drive board ROM, same hardware and ROM as Scud Race */
+	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+
+	/* ????     317-0238-COM   Model 3 */
+ROM_END
+
+ROM_START(dirtdvlsg) /* Step 2.1 - Game Assignment shows "EXPORT" like parent, hack or "G" revision? */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("ic17.17", 0x000006, 0x200000, CRC(ec16bcdf) SHA1(503b69a3308d4e68c8b865e2445c1f3c77e1fe5a)) /* Shows "Ver. G" on title screen */
+	ROM_LOAD64_WORD_SWAP("ic18.18", 0x000004, 0x200000, CRC(ee859e65) SHA1(86bbc19db97e9a495fe4f13f78a32ea6825d3b1b))
+	ROM_LOAD64_WORD_SWAP("ic19.19", 0x000002, 0x200000, CRC(01b2a2dc) SHA1(7fdc82aebf50df1d2634d0470de71e514fc33bcc))
+	ROM_LOAD64_WORD_SWAP("ic20.20", 0x000000, 0x200000, CRC(345829b5) SHA1(e172506028031c6cd6ebaddb70e98bc741c672bb))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21023.1", 0x800006, 0x400000, CRC(932a3724) SHA1(146dfe897caa8a4385c527bc7c649e9dbd2ce0c0))
+	ROM_LOAD64_WORD_SWAP("mpr-21024.2", 0x800004, 0x400000, CRC(ede859b0) SHA1(cecd595a6ba60e248b7bf47778ba4da7658dcf93))
+	ROM_LOAD64_WORD_SWAP("mpr-21025.3", 0x800002, 0x400000, CRC(6591c66e) SHA1(feaae431692a3bab867b79d52bc3934f77c4022b))
+	ROM_LOAD64_WORD_SWAP("mpr-21026.4", 0x800000, 0x400000, CRC(f4937e3f) SHA1(21559ef991789ede4b4e7297e2a71f33f7cc7090))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21027.5", 0x1800006, 0x400000, CRC(74e1496a) SHA1(0988058a109216e8b97045dde9d1099688193a13))
+	ROM_LOAD64_WORD_SWAP("mpr-21028.6", 0x1800004, 0x400000, CRC(db11f50a) SHA1(78bf2418bcea1ed30da9af936e9f95e9c76ce919))
+	ROM_LOAD64_WORD_SWAP("mpr-21029.7", 0x1800002, 0x400000, CRC(89867d8a) SHA1(89ebd5bc5d98fbd63d4cad407033419a39b1d60a))
+	ROM_LOAD64_WORD_SWAP("mpr-21030.8", 0x1800000, 0x400000, CRC(f8e51bec) SHA1(fe8a06ef21dd646e3ad6fa382e3f3d30db4cbd91))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21034.26", 0x000002, 0x400000, CRC(acba5ca6) SHA1(be213ca40d17f18e725349585f95d677e53c1bfc))
+	ROM_LOAD_VROM("mpr-21035.27", 0x000000, 0x400000, CRC(618b7d6a) SHA1(0968b72c8d7fc4b2635062647da5d36a58e69b08))
+	ROM_LOAD_VROM("mpr-21036.28", 0x000006, 0x400000, CRC(0e665bb2) SHA1(3b18ea93ed1d71873ff635358c3143e4f515bab9))
+	ROM_LOAD_VROM("mpr-21037.29", 0x000004, 0x400000, CRC(90b98493) SHA1(3f98855caec5895c8651ed88e07f2dcec5a6c66a))
+	ROM_LOAD_VROM("mpr-21038.30", 0x00000a, 0x400000, CRC(9b59d2c2) SHA1(3f14cfc905a018e0aa2b2ad4918cd4ee2ef65c7b))
+	ROM_LOAD_VROM("mpr-21039.31", 0x000008, 0x400000, CRC(61407b07) SHA1(d7676a03110ca694cc53c1d3a6c781d2f8cee98b))
+	ROM_LOAD_VROM("mpr-21040.32", 0x00000e, 0x400000, CRC(b550c229) SHA1(b13ea462914bb13388e11bed9a9b2e696a8eb759))
+	ROM_LOAD_VROM("mpr-21041.33", 0x00000c, 0x400000, CRC(8f1ac988) SHA1(11b628c85533a307298765641eb87c305bde64d1))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21042.34", 0x000002, 0x400000, CRC(1dab621d) SHA1(cf0e59be7b5a12146f5562e208009054074151cd))
+	ROM_LOAD_VROM("mpr-21043.35", 0x000000, 0x400000, CRC(707015c8) SHA1(125ff08cc555a4c8d9863e7433fad7949230630d))
+	ROM_LOAD_VROM("mpr-21044.36", 0x000006, 0x400000, CRC(776f9580) SHA1(0529532975d74da851a2fd1ce9810e218d751d5f))
+	ROM_LOAD_VROM("mpr-21045.37", 0x000004, 0x400000, CRC(a28ad02f) SHA1(8734568153dbf304193491e746b19a423a547f0d))
+	ROM_LOAD_VROM("mpr-21046.38", 0x00000a, 0x400000, CRC(05c995ae) SHA1(d96391360692d30c456324dcd51511bf095a58cb))
+	ROM_LOAD_VROM("mpr-21047.39", 0x000008, 0x400000, CRC(06b7826f) SHA1(cfdeb56964bd31196fde01b1f5cc294c8b49c215))
+	ROM_LOAD_VROM("mpr-21048.40", 0x00000e, 0x400000, CRC(96849974) SHA1(347e2216ea1225eda92693dcd80eb97df88caabf))
+	ROM_LOAD_VROM("mpr-21049.41", 0x00000c, 0x400000, CRC(91e8161a) SHA1(1edc0bc856e5d72f714bd0544814727f4ff12e7a))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21066.21", 0x000000, 0x080000, CRC(f7ed2582) SHA1(a4f80d5f82c86f0bdb74bcda5dc69b83b475c542))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21031.22", 0x000000, 0x400000, CRC(32f6b23a) SHA1(8cd092733b85aecf607c2f4b683c42e388a70906))
+	ROM_LOAD16_WORD_SWAP("mpr-21033.24", 0x400000, 0x400000, CRC(253d3c70) SHA1(bfbc42d08cf46d89c87505f53e31b8a53e8a729a))
+	ROM_LOAD16_WORD_SWAP("mpr-21032.23", 0x800000, 0x400000, CRC(3d3ff407) SHA1(5e298e24cb3050f8683658cef41ce59948e79166))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* Drive board ROM, same hardware and ROM as Scud Race */
+	ROM_LOAD("epr-19338a.bin", 0x000000, 0x010000, CRC(c9fac464) SHA1(47b9ab7921a685c01629afb592d597faa11d2bd6))
+
+	/* ????     317-0238-COM   Model 3 */
+ROM_END
+
+ROM_START(daytona2) /* Step 2.1, Sega game ID# is 833-13427, ROM board ID# 834-13428 DAYTONA USA2, Security board ID# 837-13507-COM */
 	ROM_REGION64_BE(0x8800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20861a.17", 0x000006, 0x200000, CRC(89ba8e78) SHA1(7d27124b976a63fdadd16551a664b2cc8cc08e79))
 	ROM_LOAD64_WORD_SWAP("epr-20862a.18", 0x000004, 0x200000, CRC(e1b2ca61) SHA1(a5aa3416554b9d62469af3fefa9c2bacd69b4707))
 	ROM_LOAD64_WORD_SWAP("epr-20863a.19", 0x000002, 0x200000, CRC(1deb4686) SHA1(dd6fcc95afa36148089b766c24c53a2af4d392d4))
 	ROM_LOAD64_WORD_SWAP("epr-20864a.20", 0x000000, 0x200000, CRC(5250f3a8) SHA1(d75b86cb320b854fcf53e1b76331f87806b9ae84))
-
-	/* IC1-8 should be 64MBit */
 
 	/* CROM0 */
 	ROM_LOAD64_WORD_SWAP("mpr-20845.1", 0x800006, 0x800000, CRC(6037712c) SHA1(904beb9da47ceec4e3e68791895404cca55ef21e))
@@ -3215,28 +5341,31 @@ ROM_START(daytona2) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-20884.40", 0x00000e, 0x400000, CRC(63c4639a) SHA1(d2b47f7bb8244e0a25c15d025d1bb295101f8875))
 	ROM_LOAD_VROM("mpr-20885.41", 0x00000c, 0x400000, CRC(61c292ca) SHA1(a2c7e81a8a8ded8d0fd33ffea74a8d2cc8f22520))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20865.21", 0x000000, 0x020000, CRC(b70c2699) SHA1(9ec3f59eda18c03530a5ab7a54c09c1e14cb1c4d))
 
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20866.22", 0x000000, 0x400000, CRC(91f40c1c) SHA1(0c9bee8e9a8bb5ffb2699922204ec26b489eee84))
-	ROM_LOAD("mpr-20868.24", 0x400000, 0x400000, CRC(fa0c7ec0) SHA1(e3570318b67b9e9819830ad73529a627ac2f2821))
-	ROM_LOAD("mpr-20867.23", 0x800000, 0x400000, CRC(a579c884) SHA1(ffa626381b1b2c0b963f8f0bad508c052364e657))
-	ROM_LOAD("mpr-20869.25", 0xc00000, 0x400000, CRC(1f338832) SHA1(77160ea4d336aa88725b868c0035a267e92030b3))
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20866.22", 0x000000, 0x400000, CRC(91f40c1c) SHA1(0c9bee8e9a8bb5ffb2699922204ec26b489eee84))
+	ROM_LOAD16_WORD_SWAP("mpr-20868.24", 0x400000, 0x400000, CRC(fa0c7ec0) SHA1(e3570318b67b9e9819830ad73529a627ac2f2821))
+	ROM_LOAD16_WORD_SWAP("mpr-20867.23", 0x800000, 0x400000, CRC(a579c884) SHA1(ffa626381b1b2c0b963f8f0bad508c052364e657))
+	ROM_LOAD16_WORD_SWAP("mpr-20869.25", 0xc00000, 0x400000, CRC(1f338832) SHA1(77160ea4d336aa88725b868c0035a267e92030b3))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_LOAD("epr-20886.ic2", 0x000000, 0x020000, CRC(65b05f98) SHA1(b83a2a6e7ec3d2fcd34ce701ffa66d99f6feb86d))
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("epr-20886.ic2", 0x000000, 0x020000, CRC(65b05f98) SHA1(b83a2a6e7ec3d2fcd34ce701ffa66d99f6feb86d))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-20887.ic18", 0x000000, 0x400000, CRC(a0757684) SHA1(9222527d90b3f462846a4fff95af83011871c277))
 	ROM_LOAD("mpr-20888.ic20", 0x400000, 0x400000, CRC(b495fe65) SHA1(1573ced683534bb279a6dd69f6460745b728eac0))
 	ROM_LOAD("mpr-20889.ic22", 0x800000, 0x400000, CRC(18eec79e) SHA1(341982d89952ed85c921c627c294609bf83ec44b))
 	ROM_LOAD("mpr-20890.ic24", 0xc00000, 0x400000, CRC(aac96fa2) SHA1(bc68cd48eae50d3558d3c5a0302a3930639e3019))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-20985.bin", 0x000000, 0x010000, CRC(b139481d) SHA1(05fca7db7c8b084c53bd157ba3e8296f1a961a99))
+
+	/* ????     317-0239-COM   Model 3 */
 ROM_END
 
-ROM_START(dayto2pe) /* Step 2.1 */
+ROM_START(dayto2pe) /* Step 2.1, Sega game ID# is 833-13610 DAYTONA USA2 SP, ROM board ID# 834-13609 DAYTONA USA2 SP, Security board ID# 837-13645-COM */
 	ROM_REGION64_BE(0x8800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21178.17", 0x000006, 0x200000, CRC(230bf8ac) SHA1(bc64c4f8a794ca59b5c488a34d1b5a2b67af8fec))
@@ -3288,28 +5417,31 @@ ROM_START(dayto2pe) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21212.40", 0x00000e, 0x400000, CRC(6f8a75e0) SHA1(3b6cb238c29a6778be354882cd27b371ce96d332))
 	ROM_LOAD_VROM("mpr-21213.41", 0x00000c, 0x400000, CRC(de75bec6) SHA1(f0d6f143ad227b221bf7f7c3d1b2edaa28ad4813))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21325.21", 0x000000, 0x020000, CRC(004ad6ad) SHA1(3cedc58aaf40539325870c99ecedf51f161f4f4c))
 
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21285.22", 0x000000, 0x400000, CRC(7cdca6ac) SHA1(fda23365d5c40f4f9e810def914cd70418e5662e))
-	ROM_LOAD("mpr-21287.24", 0x400000, 0x400000, CRC(06b66f17) SHA1(a7ce8f49d2db804429cedb5db53de8762b05845a))
-	ROM_LOAD("mpr-21286.23", 0x800000, 0x400000, CRC(749dfef0) SHA1(43032b465f426188a6d718f22a11c6d9a79f7577))
-	ROM_LOAD("mpr-21288.25", 0xc00000, 0x400000, CRC(14bee38e) SHA1(68300bf663ec3f597c73e7a39ca7057cf51a7a47))
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21285.22", 0x000000, 0x400000, CRC(7cdca6ac) SHA1(fda23365d5c40f4f9e810def914cd70418e5662e))
+	ROM_LOAD16_WORD_SWAP("mpr-21287.24", 0x400000, 0x400000, CRC(06b66f17) SHA1(a7ce8f49d2db804429cedb5db53de8762b05845a))
+	ROM_LOAD16_WORD_SWAP("mpr-21286.23", 0x800000, 0x400000, CRC(749dfef0) SHA1(43032b465f426188a6d718f22a11c6d9a79f7577))
+	ROM_LOAD16_WORD_SWAP("mpr-21288.25", 0xc00000, 0x400000, CRC(14bee38e) SHA1(68300bf663ec3f597c73e7a39ca7057cf51a7a47))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_LOAD("epr-20886.ic2", 0x000000, 0x020000, CRC(65b05f98) SHA1(b83a2a6e7ec3d2fcd34ce701ffa66d99f6feb86d))
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("epr-20886.ic2", 0x000000, 0x020000, CRC(65b05f98) SHA1(b83a2a6e7ec3d2fcd34ce701ffa66d99f6feb86d))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-20887.ic18", 0x000000, 0x400000, CRC(a0757684) SHA1(9222527d90b3f462846a4fff95af83011871c277))
 	ROM_LOAD("mpr-20888.ic20", 0x400000, 0x400000, CRC(b495fe65) SHA1(1573ced683534bb279a6dd69f6460745b728eac0))
 	ROM_LOAD("mpr-20889.ic22", 0x800000, 0x400000, CRC(18eec79e) SHA1(341982d89952ed85c921c627c294609bf83ec44b))
 	ROM_LOAD("mpr-20890.ic24", 0xc00000, 0x400000, CRC(aac96fa2) SHA1(bc68cd48eae50d3558d3c5a0302a3930639e3019))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-20985.bin", 0x000000, 0x010000, CRC(b139481d) SHA1(05fca7db7c8b084c53bd157ba3e8296f1a961a99))
+
+	/* ????     317-5045-COM   Model 3 */
 ROM_END
 
-ROM_START(srally2) /* Step 2.0 */
+ROM_START(srally2) /* Step 2.0, Sega game ID# is 833-13373, ROM board ID# 834-13374 SRT TWIN */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20632.17", 0x000006, 0x200000, CRC(6829a801) SHA1(2aa3834f6a8c53f5db57ab52994b8ab3fde2d7c2))
@@ -3355,27 +5487,159 @@ ROM_START(srally2) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20630.40", 0x00000e, 0x400000, CRC(cc5881b8) SHA1(6d9b973c442c5d3bb872624412b8dfbef0677b34))
 	ROM_LOAD_VROM("mpr-20631.41", 0x00000c, 0x400000, CRC(5cb69ffd) SHA1(654d8187634726c8218bf84304765a40c2d4b117))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20636.21", 0x000000, 0x080000, CRC(7139ebf8) SHA1(3e06e8aa5c3eaf371073caa51e5fc5b42826f015))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20614.22", 0x000000, 0x400000, CRC(a3930e4a) SHA1(6a34f5b7817db8304454235997eaa453528bc655))
-	ROM_LOAD("mpr-20615.24", 0x400000, 0x400000, CRC(62e8a94a) SHA1(abed71b1c6eb2563fe58e6598c10dd266340e5e0))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20614.22", 0x000000, 0x400000, CRC(a3930e4a) SHA1(6a34f5b7817db8304454235997eaa453528bc655))
+	ROM_LOAD16_WORD_SWAP("mpr-20615.24", 0x400000, 0x400000, CRC(62e8a94a) SHA1(abed71b1c6eb2563fe58e6598c10dd266340e5e0))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_LOAD("epr-20641.2", 0x000000, 0x020000, CRC(c9b82035) SHA1(1e438f8104f79c2956bb1aeb710b01b6dc59101e))
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("epr-20641.2", 0x000000, 0x020000, CRC(c9b82035) SHA1(1e438f8104f79c2956bb1aeb710b01b6dc59101e))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-20637.57", 0x000000, 0x400000, CRC(d66e8a02) SHA1(f5d2bf4c97139fa56d14ffe2885a86e8f17ee965))
 	ROM_LOAD("mpr-20638.58", 0x400000, 0x400000, CRC(d1513382) SHA1(b4d5b7680e2e73b361530d689ffdb0bab62e9ee4))
 	ROM_LOAD("mpr-20639.59", 0x800000, 0x400000, CRC(f6603b7b) SHA1(9f31a2562168e5eba51864935e1c15db4e3114fb))
 	ROM_LOAD("mpr-20640.60", 0xc00000, 0x400000, CRC(9eea07b7) SHA1(bdcf136f29e1435c9d82718730ef209d8cfe74d8))
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-20512.bin", 0x000000, 0x010000, CRC(cf64350d) SHA1(f30c8c7b65fb38f7dd63845f12b81388ff3b946d))
 ROM_END
 
-ROM_START(srally2dx) /* Step 2.0 */
+ROM_START(srally2p) /* prototype 1997/12/29 */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("ic17.17", 0x000006, 0x200000, CRC(328796e5) SHA1(0c5badf858ecb8e1a389063edc008d73d8aba58f))
+	ROM_LOAD64_WORD_SWAP("ic18.18", 0x000004, 0x200000, CRC(de4f06e9) SHA1(ef50163f40bdb417e360ca6bb6273cf66dadf9b5))
+	ROM_LOAD64_WORD_SWAP("ic19.19", 0x000002, 0x200000, CRC(ef8c5fd0) SHA1(9d2bd494a79f9f3dc941865533baf5f834946908))
+	ROM_LOAD64_WORD_SWAP("ic20.20", 0x000000, 0x200000, CRC(5cc4fea1) SHA1(936a143439d700356a0fa13da2f5e428057fdeeb))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-20602.1", 0x800006, 0x400000, CRC(60cfa72a) SHA1(2cb9e16d50979461d39e0493273ee38d23900b45))
+	ROM_LOAD64_WORD_SWAP("mpr-20603.2", 0x800004, 0x400000, CRC(ad0d8eb8) SHA1(5bcd0a72b2d48d1834f296b7b37a56ae13c461fa))
+	ROM_LOAD64_WORD_SWAP("mpr-20604.3", 0x800002, 0x400000, CRC(99c5f396) SHA1(dc586591a684bde224704f8356640343eb7651b3))
+	ROM_LOAD64_WORD_SWAP("mpr-20605.4", 0x800000, 0x400000, CRC(00513401) SHA1(c6ac665cea999dcf483e9837daefd7fcdd755043))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20606.5", 0x1800006, 0x400000, CRC(072498fd) SHA1(f7804a7c2139901367b06823bf0a6472e24078a6))
+	ROM_LOAD64_WORD_SWAP("mpr-20607.6", 0x1800004, 0x400000, CRC(6da85aa3) SHA1(04fce70fa69aca615e5b009be99f7a657070b0c0))
+	ROM_LOAD64_WORD_SWAP("mpr-20608.7", 0x1800002, 0x400000, CRC(0c9b0571) SHA1(2e13ab15d7fb6104316dc86770172269c8280306))
+	ROM_LOAD64_WORD_SWAP("mpr-20609.8", 0x1800000, 0x400000, CRC(c03cc0e5) SHA1(8ee99dd37587dd1aa24d746ef14180515306e5d9))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20610.9", 0x2800006, 0x400000, CRC(b6e0ff4e) SHA1(9b6ab7925b64b34f0d16ff0ba72dd0a0e6d23290))
+	ROM_LOAD64_WORD_SWAP("mpr-20611.10", 0x2800004, 0x400000, CRC(5d9f8ba2) SHA1(42bec0ca6cf8d0192183dd08c4a92157c34d3651))
+	ROM_LOAD64_WORD_SWAP("mpr-20612.11", 0x2800002, 0x400000, CRC(721a44b6) SHA1(151e4f9e2ed4095620c88bf54bf69f13f441e5ce))
+	ROM_LOAD64_WORD_SWAP("mpr-20613.12", 0x2800000, 0x400000, CRC(2938c0d9) SHA1(95c444ef0b53afd129d512f8a8961938b0fd703e))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20616.26", 0x000002, 0x400000, CRC(e11dcf8b) SHA1(bbc384e95d52d883cbc68122f5a3c44dee98d54c))
+	ROM_LOAD_VROM("mpr-20617.27", 0x000000, 0x400000, CRC(96acef3f) SHA1(a72ed7ac3f8132562c3d2e9bdf7b5c596082cb29))
+	ROM_LOAD_VROM("mpr-20618.28", 0x000006, 0x400000, CRC(6c281281) SHA1(ddf056386e7e44f2d2d034f405c55bc5a3109848))
+	ROM_LOAD_VROM("mpr-20619.29", 0x000004, 0x400000, CRC(0fa65819) SHA1(b9ce62a149f019b04eb72e0d6c9339472f403823))
+	ROM_LOAD_VROM("mpr-20620.30", 0x00000a, 0x400000, CRC(ee79585f) SHA1(ea1797667a6ef6e38cf48543a63fd69a097b1e50))
+	ROM_LOAD_VROM("mpr-20621.31", 0x000008, 0x400000, CRC(3a99148f) SHA1(0a2e5b4af85a4ce370c8defeb8d81def1279e693))
+	ROM_LOAD_VROM("mpr-20622.32", 0x00000e, 0x400000, CRC(0618f056) SHA1(873063ab147b6b513683d4b4fe6a874f920ba818))
+	ROM_LOAD_VROM("mpr-20623.33", 0x00000c, 0x400000, CRC(ccf31b85) SHA1(b25ea13706734a2e5c2f7587f494d59b6ad43c1f))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20624.34", 0x000002, 0x400000, CRC(90f30936) SHA1(43be3fe5a4200ab4200a49d571d9114e894db700))
+	ROM_LOAD_VROM("mpr-20625.35", 0x000000, 0x400000, CRC(04f804fa) SHA1(6537733d6a0c12e084937366bbdcc1b3bea3b4aa))
+	ROM_LOAD_VROM("mpr-20626.36", 0x000006, 0x400000, CRC(2d6c97d6) SHA1(201d01556e8381f21670b9637eb479e8f88e880e))
+	ROM_LOAD_VROM("mpr-20627.37", 0x000004, 0x400000, CRC(a14ee871) SHA1(c846e39760570703ec97ae085992b2de0daef458))
+	ROM_LOAD_VROM("mpr-20628.38", 0x00000a, 0x400000, CRC(bba829a3) SHA1(ad44d53e9cf5bc1f6a03fe961d5f13410261d912))
+	ROM_LOAD_VROM("mpr-20629.39", 0x000008, 0x400000, CRC(ead2eb31) SHA1(cfb2ff20d5fcdaa9e0b075f84e94d07ff069d17e))
+	ROM_LOAD_VROM("mpr-20630.40", 0x00000e, 0x400000, CRC(cc5881b8) SHA1(6d9b973c442c5d3bb872624412b8dfbef0677b34))
+	ROM_LOAD_VROM("mpr-20631.41", 0x00000c, 0x400000, CRC(5cb69ffd) SHA1(654d8187634726c8218bf84304765a40c2d4b117))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("ic21.21", 0x000000, 0x080000, CRC(82a4eb2e) SHA1(03eb4eb02c64f9b10aa8c8c802ddc4560db2831b))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20614.22", 0x000000, 0x400000, CRC(a3930e4a) SHA1(6a34f5b7817db8304454235997eaa453528bc655))
+	ROM_LOAD16_WORD_SWAP("mpr-20615.24", 0x400000, 0x400000, CRC(62e8a94a) SHA1(abed71b1c6eb2563fe58e6598c10dd266340e5e0))
+
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("ic2.2", 0x000000, 0x020000, CRC(61c3f8bc) SHA1(b6d04e286f96206d22a711b5f13cfa01f5c163ac))
+
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
+	ROM_LOAD("mpr-20637.57", 0x000000, 0x400000, CRC(d66e8a02) SHA1(f5d2bf4c97139fa56d14ffe2885a86e8f17ee965))
+	ROM_LOAD("mpr-20638.58", 0x400000, 0x400000, CRC(d1513382) SHA1(b4d5b7680e2e73b361530d689ffdb0bab62e9ee4))
+	ROM_LOAD("mpr-20639.59", 0x800000, 0x400000, CRC(f6603b7b) SHA1(9f31a2562168e5eba51864935e1c15db4e3114fb))
+	ROM_LOAD("mpr-20640.60", 0xc00000, 0x400000, CRC(9eea07b7) SHA1(bdcf136f29e1435c9d82718730ef209d8cfe74d8))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
+	ROM_LOAD("epr-20512.bin", 0x000000, 0x010000, CRC(cf64350d) SHA1(f30c8c7b65fb38f7dd63845f12b81388ff3b946d))
+ROM_END
+
+ROM_START(srally2pa) /* prototype 1997/12/08 */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("prog3.17", 0x000006, 0x200000, CRC(e71d3f2d) SHA1(745298e330c761a4284d207b5e782bebdc97757c))
+	ROM_LOAD64_WORD_SWAP("prog2.18", 0x000004, 0x200000, CRC(ac1053f8) SHA1(61dd4f2cda55adf0eb85adb3e6d46db81a80addc))
+	ROM_LOAD64_WORD_SWAP("prog1.19", 0x000002, 0x200000, CRC(b486bb74) SHA1(de881df36dcf7e8f15d0b22e8b8955ca8c811d0c))
+	ROM_LOAD64_WORD_SWAP("prog0.20", 0x000000, 0x200000, CRC(a904227d) SHA1(595cbaf449ca3ef712fb91317a18d3a4ce574ac7))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-20602.1", 0x800006, 0x400000, CRC(60cfa72a) SHA1(2cb9e16d50979461d39e0493273ee38d23900b45))
+	ROM_LOAD64_WORD_SWAP("mpr-20603.2", 0x800004, 0x400000, CRC(ad0d8eb8) SHA1(5bcd0a72b2d48d1834f296b7b37a56ae13c461fa))
+	ROM_LOAD64_WORD_SWAP("mpr-20604.3", 0x800002, 0x400000, CRC(99c5f396) SHA1(dc586591a684bde224704f8356640343eb7651b3))
+	ROM_LOAD64_WORD_SWAP("mpr-20605.4", 0x800000, 0x400000, CRC(00513401) SHA1(c6ac665cea999dcf483e9837daefd7fcdd755043))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20606.5", 0x1800006, 0x400000, CRC(072498fd) SHA1(f7804a7c2139901367b06823bf0a6472e24078a6))
+	ROM_LOAD64_WORD_SWAP("mpr-20607.6", 0x1800004, 0x400000, CRC(6da85aa3) SHA1(04fce70fa69aca615e5b009be99f7a657070b0c0))
+	ROM_LOAD64_WORD_SWAP("mpr-20608.7", 0x1800002, 0x400000, CRC(0c9b0571) SHA1(2e13ab15d7fb6104316dc86770172269c8280306))
+	ROM_LOAD64_WORD_SWAP("mpr-20609.8", 0x1800000, 0x400000, CRC(c03cc0e5) SHA1(8ee99dd37587dd1aa24d746ef14180515306e5d9))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20610.9", 0x2800006, 0x400000, CRC(b6e0ff4e) SHA1(9b6ab7925b64b34f0d16ff0ba72dd0a0e6d23290))
+	ROM_LOAD64_WORD_SWAP("mpr-20611.10", 0x2800004, 0x400000, CRC(5d9f8ba2) SHA1(42bec0ca6cf8d0192183dd08c4a92157c34d3651))
+	ROM_LOAD64_WORD_SWAP("mpr-20612.11", 0x2800002, 0x400000, CRC(721a44b6) SHA1(151e4f9e2ed4095620c88bf54bf69f13f441e5ce))
+	ROM_LOAD64_WORD_SWAP("mpr-20613.12", 0x2800000, 0x400000, CRC(2938c0d9) SHA1(95c444ef0b53afd129d512f8a8961938b0fd703e))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20616.26", 0x000002, 0x400000, CRC(e11dcf8b) SHA1(bbc384e95d52d883cbc68122f5a3c44dee98d54c))
+	ROM_LOAD_VROM("mpr-20617.27", 0x000000, 0x400000, CRC(96acef3f) SHA1(a72ed7ac3f8132562c3d2e9bdf7b5c596082cb29))
+	ROM_LOAD_VROM("mpr-20618.28", 0x000006, 0x400000, CRC(6c281281) SHA1(ddf056386e7e44f2d2d034f405c55bc5a3109848))
+	ROM_LOAD_VROM("mpr-20619.29", 0x000004, 0x400000, CRC(0fa65819) SHA1(b9ce62a149f019b04eb72e0d6c9339472f403823))
+	ROM_LOAD_VROM("mpr-20620.30", 0x00000a, 0x400000, CRC(ee79585f) SHA1(ea1797667a6ef6e38cf48543a63fd69a097b1e50))
+	ROM_LOAD_VROM("mpr-20621.31", 0x000008, 0x400000, CRC(3a99148f) SHA1(0a2e5b4af85a4ce370c8defeb8d81def1279e693))
+	ROM_LOAD_VROM("mpr-20622.32", 0x00000e, 0x400000, CRC(0618f056) SHA1(873063ab147b6b513683d4b4fe6a874f920ba818))
+	ROM_LOAD_VROM("mpr-20623.33", 0x00000c, 0x400000, CRC(ccf31b85) SHA1(b25ea13706734a2e5c2f7587f494d59b6ad43c1f))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20624.34", 0x000002, 0x400000, CRC(90f30936) SHA1(43be3fe5a4200ab4200a49d571d9114e894db700))
+	ROM_LOAD_VROM("mpr-20625.35", 0x000000, 0x400000, CRC(04f804fa) SHA1(6537733d6a0c12e084937366bbdcc1b3bea3b4aa))
+	ROM_LOAD_VROM("mpr-20626.36", 0x000006, 0x400000, CRC(2d6c97d6) SHA1(201d01556e8381f21670b9637eb479e8f88e880e))
+	ROM_LOAD_VROM("mpr-20627.37", 0x000004, 0x400000, CRC(a14ee871) SHA1(c846e39760570703ec97ae085992b2de0daef458))
+	ROM_LOAD_VROM("mpr-20628.38", 0x00000a, 0x400000, CRC(bba829a3) SHA1(ad44d53e9cf5bc1f6a03fe961d5f13410261d912))
+	ROM_LOAD_VROM("mpr-20629.39", 0x000008, 0x400000, CRC(ead2eb31) SHA1(cfb2ff20d5fcdaa9e0b075f84e94d07ff069d17e))
+	ROM_LOAD_VROM("mpr-20630.40", 0x00000e, 0x400000, CRC(cc5881b8) SHA1(6d9b973c442c5d3bb872624412b8dfbef0677b34))
+	ROM_LOAD_VROM("mpr-20631.41", 0x00000c, 0x400000, CRC(5cb69ffd) SHA1(654d8187634726c8218bf84304765a40c2d4b117))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("ic21.21", 0x000000, 0x080000, CRC(82a4eb2e) SHA1(03eb4eb02c64f9b10aa8c8c802ddc4560db2831b))
+
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20614.22", 0x000000, 0x400000, CRC(a3930e4a) SHA1(6a34f5b7817db8304454235997eaa453528bc655))
+	ROM_LOAD16_WORD_SWAP("mpr-20615.24", 0x400000, 0x400000, CRC(62e8a94a) SHA1(abed71b1c6eb2563fe58e6598c10dd266340e5e0))
+
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("ic2.2", 0x000000, 0x020000, CRC(61c3f8bc) SHA1(b6d04e286f96206d22a711b5f13cfa01f5c163ac))
+
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
+	ROM_LOAD("mpr-20637.57", 0x000000, 0x400000, CRC(d66e8a02) SHA1(f5d2bf4c97139fa56d14ffe2885a86e8f17ee965))
+	ROM_LOAD("mpr-20638.58", 0x400000, 0x400000, CRC(d1513382) SHA1(b4d5b7680e2e73b361530d689ffdb0bab62e9ee4))
+	ROM_LOAD("mpr-20639.59", 0x800000, 0x400000, CRC(f6603b7b) SHA1(9f31a2562168e5eba51864935e1c15db4e3114fb))
+	ROM_LOAD("mpr-20640.60", 0xc00000, 0x400000, CRC(9eea07b7) SHA1(bdcf136f29e1435c9d82718730ef209d8cfe74d8))
+
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
+	ROM_LOAD("epr-20512.bin", 0x000000, 0x010000, CRC(cf64350d) SHA1(f30c8c7b65fb38f7dd63845f12b81388ff3b946d))
+ROM_END
+
+ROM_START(srally2dx) /* Step 2.0, Sega game ID# is 833-13371, ROM board ID# 834-13372 SRT DX */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20502.17", 0x000006, 0x200000, CRC(af16846d) SHA1(a0babc4dc3809ca1e71eaad4dc2f8c1597575e8b))
@@ -3421,24 +5685,19 @@ ROM_START(srally2dx) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20500.40", 0x00000e, 0x400000, CRC(3766fd87) SHA1(941ff6d89dbc8e59cc7a9a677c329aadb9068e5d))
 	ROM_LOAD_VROM("mpr-20501.41", 0x00000c, 0x400000, CRC(741da4ac) SHA1(fa6e52b42b927bc659f139f4dd039204bda3b224))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20506.21", 0x000000, 0x080000, CRC(855af67b) SHA1(a0359b8329c9c0746bc996b9272b7a1f2db07368))
 
-	/* Samples */
-	ROM_REGION(0x800000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20484.22", 0x000000, 0x400000, CRC(8ac3fbc4) SHA1(8b7624506ff00256a745bb4b7393cf17a081faa4))
-	ROM_LOAD("mpr-20485.24", 0x400000, 0x400000, CRC(cfd8c19b) SHA1(3b8cc045cb02b93f9d35b81a48085d4d480d6bff))
+	ROM_REGION16_BE(0x800000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20484.22", 0x000000, 0x400000, CRC(8ac3fbc4) SHA1(8b7624506ff00256a745bb4b7393cf17a081faa4))
+	ROM_LOAD16_WORD_SWAP("mpr-20485.24", 0x400000, 0x400000, CRC(cfd8c19b) SHA1(3b8cc045cb02b93f9d35b81a48085d4d480d6bff))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x1000000, 0)
-	ROM_REGION(0x10000, REGION_USER5, 0) /* drivebd: not used by the emulation */
+	/* TODO: missing dump? */
+	ROM_REGION(0x10000, REGION_USER5, ROMREGION_ERASE00) /* drive board ROM */
 	ROM_LOAD("epr-20512.bin", 0x000000, 0x010000, CRC(cf64350d) SHA1(f30c8c7b65fb38f7dd63845f12b81388ff3b946d))
 ROM_END
 
-ROM_START(harley) /* Step 2.0 */
+ROM_START(harley) /* Step 2.0, Sega game ID# is 833-13325, ROM board ID# 834-13326 HARLEY DAVIDSON */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20393b.17", 0x000006, 0x200000, CRC(7d712105) SHA1(35e0849f498de48fcb357495b6e8039740b8e881))
@@ -3484,23 +5743,17 @@ ROM_START(harley) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20391.40", 0x00000e, 0x400000, CRC(5dc452dc) SHA1(203d5d8008bea8d2f43566fff6971b3f7add75bc))
 	ROM_LOAD_VROM("mpr-20392.41", 0x00000c, 0x400000, CRC(892208cb) SHA1(12b5309f5f66d7c2165b285e0a9710ee0d9c99f4))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20397.21", 0x000000, 0x080000, CRC(5b20b54a) SHA1(26fa5aedc6ccc37f2c0879e1a0f9fbac2331e12e))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20373.22", 0x000000, 0x400000, CRC(c684e8a3) SHA1(2be1db24c3b221976cbcc6ad3d8cb7c6f4e3a13e))
-	ROM_LOAD("mpr-20375.24", 0x400000, 0x400000, CRC(906ace86) SHA1(8edd2183d83897eda0578a34938b926672c21953))
-	ROM_LOAD("mpr-20374.23", 0x800000, 0x400000, CRC(fcf6ea21) SHA1(9102323cf867f9a87fe362b78d8e1be8a2809fd3))
-	ROM_LOAD("mpr-20376.25", 0xc00000, 0x400000, CRC(deeed366) SHA1(6d4809960c34865374d146605bb3e009394f7a8c))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x1000000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20373.22", 0x000000, 0x400000, CRC(c684e8a3) SHA1(2be1db24c3b221976cbcc6ad3d8cb7c6f4e3a13e))
+	ROM_LOAD16_WORD_SWAP("mpr-20375.24", 0x400000, 0x400000, CRC(906ace86) SHA1(8edd2183d83897eda0578a34938b926672c21953))
+	ROM_LOAD16_WORD_SWAP("mpr-20374.23", 0x800000, 0x400000, CRC(fcf6ea21) SHA1(9102323cf867f9a87fe362b78d8e1be8a2809fd3))
+	ROM_LOAD16_WORD_SWAP("mpr-20376.25", 0xc00000, 0x400000, CRC(deeed366) SHA1(6d4809960c34865374d146605bb3e009394f7a8c))
 ROM_END
-ROM_START(harleya) /* Step 2.0 */
+
+ROM_START(harleya) /* Step 2.0, Sega game ID# is 833-13325, ROM board ID# 834-13326 HARLEY DAVIDSON */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20393a.17", 0x000006, 0x200000, CRC(b5646556) SHA1(4bff0e140e1d1df7459f7194aa4a335bc4592203))
@@ -3546,24 +5799,17 @@ ROM_START(harleya) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20391.40", 0x00000e, 0x400000, CRC(5dc452dc) SHA1(203d5d8008bea8d2f43566fff6971b3f7add75bc))
 	ROM_LOAD_VROM("mpr-20392.41", 0x00000c, 0x400000, CRC(892208cb) SHA1(12b5309f5f66d7c2165b285e0a9710ee0d9c99f4))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20397.21", 0x000000, 0x080000, CRC(5b20b54a) SHA1(26fa5aedc6ccc37f2c0879e1a0f9fbac2331e12e))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20373.22", 0x000000, 0x400000, CRC(c684e8a3) SHA1(2be1db24c3b221976cbcc6ad3d8cb7c6f4e3a13e))
-	ROM_LOAD("mpr-20375.24", 0x400000, 0x400000, CRC(906ace86) SHA1(8edd2183d83897eda0578a34938b926672c21953))
-	ROM_LOAD("mpr-20374.23", 0x800000, 0x400000, CRC(fcf6ea21) SHA1(9102323cf867f9a87fe362b78d8e1be8a2809fd3))
-	ROM_LOAD("mpr-20376.25", 0xc00000, 0x400000, CRC(deeed366) SHA1(6d4809960c34865374d146605bb3e009394f7a8c))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x1000000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20373.22", 0x000000, 0x400000, CRC(c684e8a3) SHA1(2be1db24c3b221976cbcc6ad3d8cb7c6f4e3a13e))
+	ROM_LOAD16_WORD_SWAP("mpr-20375.24", 0x400000, 0x400000, CRC(906ace86) SHA1(8edd2183d83897eda0578a34938b926672c21953))
+	ROM_LOAD16_WORD_SWAP("mpr-20374.23", 0x800000, 0x400000, CRC(fcf6ea21) SHA1(9102323cf867f9a87fe362b78d8e1be8a2809fd3))
+	ROM_LOAD16_WORD_SWAP("mpr-20376.25", 0xc00000, 0x400000, CRC(deeed366) SHA1(6d4809960c34865374d146605bb3e009394f7a8c))
 ROM_END
 
-ROM_START(fvipers2) /* Step 2.0 */
+ROM_START(fvipers2) /* Step 2.0, Sega game ID# is 833-13407 FIGHTING VIPERS2, ROM board ID# 834-13408 FIGHTING VIPERS2, Security board ID# 837-13423-COM */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-20596a.17", 0x000006, 0x200000, CRC(969ab801) SHA1(a7a2aa71204d1c38a6a8c0605331fd859cb224f1))
@@ -3615,33 +5861,87 @@ ROM_START(fvipers2) /* Step 2.0 */
 	ROM_LOAD_VROM("mpr-20594.40", 0x00000e, 0x400000, CRC(35578240) SHA1(7902f41d376dd3449a17fb4d907e0bd84d70272b))
 	ROM_LOAD_VROM("mpr-20595.41", 0x00000c, 0x400000, CRC(1d4a2cad) SHA1(0ee9eef0bb969e715a98ca1c212a02d413f36145))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-20600a.21", 0x000000, 0x080000, CRC(f0e7db7e) SHA1(980c1c6d3e8534c414d8b8016531e90f77e00f90))
 
-	/* Samples */
 	/* Are these in the correct order ?? */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-20576", 0x000000, 0x400000, CRC(1eeb540b) SHA1(f8de2ff302757aad38b61e2093e3783857d5d0fb)) /* IC22 ?? */
-	ROM_LOAD("mpr-20578", 0x400000, 0x400000, CRC(d222f2d4) SHA1(f6128f8267e91242d7fc3d85beb2cd35124dd018)) /* IC24 ?? */
-	ROM_LOAD("mpr-20577", 0x800000, 0x400000, CRC(3b236187) SHA1(0ba1513e0652f6686b306a4f600a565570b1ebcc)) /* IC23 ?? */
-	ROM_LOAD("mpr-20579", 0xc00000, 0x400000, CRC(08788436) SHA1(6c9af2cf65e803882d6f4c0d57eb9e95cdeb5818)) /* IC25 ?? */
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x1000000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20576", 0x000000, 0x400000, CRC(1eeb540b) SHA1(f8de2ff302757aad38b61e2093e3783857d5d0fb)) /* IC22 ?? */
+	ROM_LOAD16_WORD_SWAP("mpr-20578", 0x400000, 0x400000, CRC(d222f2d4) SHA1(f6128f8267e91242d7fc3d85beb2cd35124dd018)) /* IC24 ?? */
+	ROM_LOAD16_WORD_SWAP("mpr-20577", 0x800000, 0x400000, CRC(3b236187) SHA1(0ba1513e0652f6686b306a4f600a565570b1ebcc)) /* IC23 ?? */
+	ROM_LOAD16_WORD_SWAP("mpr-20579", 0xc00000, 0x400000, CRC(08788436) SHA1(6c9af2cf65e803882d6f4c0d57eb9e95cdeb5818)) /* IC25 ?? */
 ROM_END
 
-ROM_START(spikeout) /* Step 2.1 */
+ROM_START(fvipers2o) /* Step 2.0, Sega game ID# is 833-13407 FIGHTING VIPERS2, ROM board ID# 834-13408 FIGHTING VIPERS2, Security board ID# 837-13423-COM */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-20596.17", 0x000006, 0x200000, CRC(a311b4af) SHA1(daf88c12533c3ae5e6c63b581a6141a829b4e133))
+	ROM_LOAD64_WORD_SWAP("epr-20597.18", 0x000004, 0x200000, CRC(4279de19) SHA1(fd3c459f23da2acf6b3490a0275a6f5f62d80a4e))
+	ROM_LOAD64_WORD_SWAP("epr-20598.19", 0x000002, 0x200000, CRC(71ec5183) SHA1(4bea922e0a26115f7f0d0dbc09508ea199e8c90a))
+	ROM_LOAD64_WORD_SWAP("epr-20599.20", 0x000000, 0x200000, CRC(69a0009d) SHA1(036daafac65a8cc92177f70d7236ddb10669510b))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-20560.1", 0x800006, 0x400000, CRC(b0f6584d) SHA1(e776a47fae42e43189840418945d33cf23a1f5fe))
+	ROM_LOAD64_WORD_SWAP("mpr-20561.2", 0x800004, 0x400000, CRC(38a0f112) SHA1(6ad9ee6a9f08ef379acce2360b3e861f574101f0))
+	ROM_LOAD64_WORD_SWAP("mpr-20562.3", 0x800002, 0x400000, CRC(96e4942e) SHA1(2567671fe9d7e207634464d08e5789f4521ffed2))
+	ROM_LOAD64_WORD_SWAP("mpr-20563.4", 0x800000, 0x400000, CRC(999848ac) SHA1(55b37ea0cfa7989871f88d89d9a13df5b1ec4e92))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-20564.5", 0x1800006, 0x400000, CRC(be69fca0) SHA1(8a0c4449b5742235f8e5eaf6d168e7512ed96fa6))
+	ROM_LOAD64_WORD_SWAP("mpr-20565.6", 0x1800004, 0x400000, CRC(d6bbe638) SHA1(725f53b087c65d09e28ad3cec8634d5e7e63158a))
+	ROM_LOAD64_WORD_SWAP("mpr-20566.7", 0x1800002, 0x400000, CRC(2901883b) SHA1(f086587578e4f4931da8a18ff53adf8b3d665a09))
+	ROM_LOAD64_WORD_SWAP("mpr-20567.8", 0x1800000, 0x400000, CRC(80f4eba7) SHA1(ead30d57e3ca39dcd4195eeb2b4c6ee71c968769))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-20568.9", 0x2800006, 0x400000, CRC(ff23cf1c) SHA1(54b8a38c8deda1ddd0e26aa47504bfb0e2ed4b79))
+	ROM_LOAD64_WORD_SWAP("mpr-20569.10", 0x2800004, 0x400000, CRC(136c014f) SHA1(c11b9b93ec6189ca745e6de9697bb274f07c6b1c))
+	ROM_LOAD64_WORD_SWAP("mpr-20570.11", 0x2800002, 0x400000, CRC(2c0d91fc) SHA1(5ab896272da3650dbc482629ef7bdaccfa8eba54))
+	ROM_LOAD64_WORD_SWAP("mpr-20571.12", 0x2800000, 0x400000, CRC(40b459af) SHA1(f2bca8783a787df45d4142436245d343a1a13fa7))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-20572.13", 0x3800006, 0x400000, CRC(d4a41a0b) SHA1(2ceb45e5ff22e2539d52a960713606742e11ed18))
+	ROM_LOAD64_WORD_SWAP("mpr-20573.14", 0x3800004, 0x400000, CRC(e0dee793) SHA1(be80a5ca9d3cd910b15a4372883e047c2cc6b267))
+	ROM_LOAD64_WORD_SWAP("mpr-20574.15", 0x3800002, 0x400000, CRC(68567771) SHA1(6183f588092d079c10e002adf641520183148143))
+	ROM_LOAD64_WORD_SWAP("mpr-20575.16", 0x3800000, 0x400000, CRC(ebc99d8a) SHA1(66bd76738d76f42e32d3a27db4a8586dbb694f36))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-20580.26", 0x000002, 0x400000, CRC(6d42775e) SHA1(9cd77ee6a317dcac67466920f59ac5cac98f67e2))
+	ROM_LOAD_VROM("mpr-20581.27", 0x000000, 0x400000, CRC(ac9eec04) SHA1(0d4af895bc7cc100f9618c52e989aadbc0aa6d6e))
+	ROM_LOAD_VROM("mpr-20582.28", 0x000006, 0x400000, CRC(b202f7bd) SHA1(6600f4bf49795c2821a2119f1251348782bcbdb2))
+	ROM_LOAD_VROM("mpr-20583.29", 0x000004, 0x400000, CRC(0d6d508a) SHA1(bf7e419b097b0c90ee278766a3ee527beb860e71))
+	ROM_LOAD_VROM("mpr-20584.30", 0x00000a, 0x400000, CRC(eccf4de6) SHA1(b5508aab6fd28f8b55aae495920382259b4c75e5))
+	ROM_LOAD_VROM("mpr-20585.31", 0x000008, 0x400000, CRC(b383f4e5) SHA1(4a0d02de7fc41c66862917c35b0c2026ad06dfd0))
+	ROM_LOAD_VROM("mpr-20586.32", 0x00000e, 0x400000, CRC(e7cd5dfb) SHA1(b33698792b3a1190712ad1c8c337f1f7fe67a1cb))
+	ROM_LOAD_VROM("mpr-20587.33", 0x00000c, 0x400000, CRC(e2b2abe1) SHA1(32a6253948b852eb647a28438e8928684fc57b72))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-20588.34", 0x000002, 0x400000, CRC(84f4162d) SHA1(efb7c632399616052e39f21dd399eba78563d83a))
+	ROM_LOAD_VROM("mpr-20589.35", 0x000000, 0x400000, CRC(4e653d02) SHA1(120161ed82d882daa90b5637aa84714de7b26c95))
+	ROM_LOAD_VROM("mpr-20590.36", 0x000006, 0x400000, CRC(527049be) SHA1(541bba0101baacfae3de7d998a5f29da61b2b956))
+	ROM_LOAD_VROM("mpr-20591.37", 0x000004, 0x400000, CRC(3be20243) SHA1(83797b50f368843462dc46401940eda1a5c2acbd))
+	ROM_LOAD_VROM("mpr-20592.38", 0x00000a, 0x400000, CRC(d7985b28) SHA1(a7a15757802d88e8ded363bad4d1d673bfc53a76))
+	ROM_LOAD_VROM("mpr-20593.39", 0x000008, 0x400000, CRC(e670c4d3) SHA1(bc180de98757972b322f4f0d461a8c8d8094ac05))
+	ROM_LOAD_VROM("mpr-20594.40", 0x00000e, 0x400000, CRC(35578240) SHA1(7902f41d376dd3449a17fb4d907e0bd84d70272b))
+	ROM_LOAD_VROM("mpr-20595.41", 0x00000c, 0x400000, CRC(1d4a2cad) SHA1(0ee9eef0bb969e715a98ca1c212a02d413f36145))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-20600.21", 0x000000, 0x080000, CRC(f0e7db7e) SHA1(980c1c6d3e8534c414d8b8016531e90f77e00f90))
+
+	/* Are these in the correct order ?? */
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-20576", 0x000000, 0x400000, CRC(1eeb540b) SHA1(f8de2ff302757aad38b61e2093e3783857d5d0fb)) /* IC22 ?? */
+	ROM_LOAD16_WORD_SWAP("mpr-20578", 0x400000, 0x400000, CRC(d222f2d4) SHA1(f6128f8267e91242d7fc3d85beb2cd35124dd018)) /* IC24 ?? */
+	ROM_LOAD16_WORD_SWAP("mpr-20577", 0x800000, 0x400000, CRC(3b236187) SHA1(0ba1513e0652f6686b306a4f600a565570b1ebcc)) /* IC23 ?? */
+	ROM_LOAD16_WORD_SWAP("mpr-20579", 0xc00000, 0x400000, CRC(08788436) SHA1(6c9af2cf65e803882d6f4c0d57eb9e95cdeb5818)) /* IC25 ?? */
+ROM_END
+
+ROM_START(spikeout) /* Step 2.1, Sega game ID# is 833-13592, ROM board ID# 834-13593 SPK, Security board ID# 837-13584-COM */
 	ROM_REGION64_BE(0x8800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21214c.17", 0x000006, 0x200000, CRC(8dc0a85c) SHA1(c75088fd0594964a4ed78b80a2585d3d89c85464))
 	ROM_LOAD64_WORD_SWAP("epr-21215c.18", 0x000004, 0x200000, CRC(e2878221) SHA1(8c57efc942f6e091b7fbbed101c3a306b7368eed))
 	ROM_LOAD64_WORD_SWAP("epr-21216c.19", 0x000002, 0x200000, CRC(867d3a0f) SHA1(15ba12099eaa2cfd1d6cd985805df69c48441fb2))
 	ROM_LOAD64_WORD_SWAP("epr-21217c.20", 0x000000, 0x200000, CRC(ea8c30ce) SHA1(e076e32ba9134c63c7a5fb826eba4735774e3ab3))
-
-	/* IC1-8 should be 64MBit */
 
 	/* CROM0 */
 	ROM_LOAD64_WORD_SWAP("mpr-21134.1", 0x800006, 0x800000, CRC(65399935) SHA1(ae9f6a462009e6e47f59bc6aa344ae691d0eebc9))
@@ -3687,35 +5987,34 @@ ROM_START(spikeout) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21168.40", 0x00000e, 0x400000, CRC(c58be980) SHA1(77e3d5109c6659e1839b56ca2fdb157cdfba4b6a))
 	ROM_LOAD_VROM("mpr-21169.41", 0x00000c, 0x400000, CRC(aa3b2cc0) SHA1(1c804e602f9227a4e553cd1a5dfbfebd04930c61))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21218.21", 0x000000, 0x080000, CRC(5821001a) SHA1(f6bc416b77279670bc6c1c3a62f42faf9323387e))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21150.22", 0x000000, 0x400000, CRC(125201ce) SHA1(b6347042e1482561c6d468b05dfa3de261736485))
-	ROM_LOAD("mpr-21152.24", 0x400000, 0x400000, CRC(0afdee87) SHA1(2be20991a6d8fbee51dddc2dd0fbae7e43e5b3df))
-	ROM_LOAD("mpr-21151.23", 0x800000, 0x400000, CRC(599527b9) SHA1(bc124f916a72c85a1f2a10ababc4254adc951697))
-	ROM_LOAD("mpr-21153.25", 0xc00000, 0x400000, CRC(4155f307) SHA1(420a7b9d1a4aca9ff31ff7af7c8cea00963756af))
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21150.22", 0x000000, 0x400000, CRC(125201ce) SHA1(b6347042e1482561c6d468b05dfa3de261736485))
+	ROM_LOAD16_WORD_SWAP("mpr-21152.24", 0x400000, 0x400000, CRC(0afdee87) SHA1(2be20991a6d8fbee51dddc2dd0fbae7e43e5b3df))
+	ROM_LOAD16_WORD_SWAP("mpr-21151.23", 0x800000, 0x400000, CRC(599527b9) SHA1(bc124f916a72c85a1f2a10ababc4254adc951697))
+	ROM_LOAD16_WORD_SWAP("mpr-21153.25", 0xc00000, 0x400000, CRC(4155f307) SHA1(420a7b9d1a4aca9ff31ff7af7c8cea00963756af))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_LOAD("epr-21219.ic2", 0x00000, 0x20000, CRC(4e042b21) SHA1(90937659702ddcda1bdbb623a38bf26c3b29f9d9))
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("epr-21219.ic2", 0x00000, 0x20000, CRC(4e042b21) SHA1(90937659702ddcda1bdbb623a38bf26c3b29f9d9))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-21170.ic18", 0x000000, 0x400000, CRC(f51f7ce3) SHA1(38b853b0545196e2c95822f572afb46a0a5d4c6c))
 	ROM_LOAD("mpr-21171.ic20", 0x400000, 0x400000, CRC(8d3bd5b6) SHA1(42167dd53e4562869382ec1c8a00b69d1fd4602a))
 	ROM_LOAD("mpr-21172.ic22", 0x800000, 0x400000, CRC(be221e27) SHA1(cf396d0145172a0492bf4203a7ff12c5c8480c0c))
 	ROM_LOAD("mpr-21173.ic24", 0xc00000, 0x400000, CRC(ca7226d6) SHA1(e15c6fb9dee91a42889cef350479b1964bf1e5df))
+
+	/* ????     317-0240-COM   Model 3 */
 ROM_END
 
-ROM_START(spikeofe) /* Step 2.1 */
+ROM_START(spikeofe) /* Step 2.1, Sega game ID# is 833-13746, ROM board ID# 834-13747 SPK F/E, Security board ID# 837-13726-COM */
 	ROM_REGION64_BE(0x8800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-21653.17", 0x000006, 0x200000, CRC(f4bd9c3c) SHA1(de509c25226939d7a9c1b402ab6923844c12314e))
 	ROM_LOAD64_WORD_SWAP("epr-21654.18", 0x000004, 0x200000, CRC(5be245a3) SHA1(69cc84dd4ccc80b6453ace1944962b666e6fca3d))
 	ROM_LOAD64_WORD_SWAP("epr-21655.19", 0x000002, 0x200000, CRC(68a9e417) SHA1(8d5eb0d52eabde0d2cfb34ded4fc436f113cdcc0))
 	ROM_LOAD64_WORD_SWAP("epr-21656.20", 0x000000, 0x200000, CRC(bd2aaf64) SHA1(850c08f3e2fa269d94b4dc88c9d33854d5e38f21))
-
-	/* IC1-8 should be 64MBit */
 
 	/* CROM0 */
 	ROM_LOAD64_WORD_SWAP("mpr-21613.1", 0x0800006, 0x800000, CRC(d039e608) SHA1(65a8bf8d241b28ccc8e125ff638e93820f801147))
@@ -3761,32 +6060,33 @@ ROM_START(spikeofe) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-21647.40", 0x00000e, 0x400000, CRC(cf87991f) SHA1(8249e086d2ef5ded8a0544b0ddbd2328e3c64876))
 	ROM_LOAD_VROM("mpr-21648.41", 0x00000c, 0x400000, CRC(30f974a1) SHA1(03e2481b9af9083c3b97273819c0fcd5edc41bd4))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-21657.21", 0x000000, 0x080000, CRC(7242e8fd) SHA1(9712972d821e2eca8db6666693340aca884f4393))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-21629.22", 0x000000, 0x400000, CRC(bc9701c4) SHA1(df8b4deb16736461d5ae69a42404785f57a84d7f))
-	ROM_LOAD("mpr-21630.24", 0x400000, 0x400000, CRC(9f2deadd) SHA1(964dea6c8f5e34c5682cd7ca207a853aab80306e))
-	ROM_LOAD("mpr-21631.23", 0x800000, 0x400000, CRC(299036c5) SHA1(861f5d6579ee0fba1793140468194c2ef0fd0b7f))
-	ROM_LOAD("mpr-21632.25", 0xc00000, 0x400000, CRC(ff162f0d) SHA1(e62dcf68a4bfe8087d0ab508468fd016ace1f9c5))
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21629.22", 0x000000, 0x400000, CRC(bc9701c4) SHA1(df8b4deb16736461d5ae69a42404785f57a84d7f))
+	ROM_LOAD16_WORD_SWAP("mpr-21630.24", 0x400000, 0x400000, CRC(9f2deadd) SHA1(964dea6c8f5e34c5682cd7ca207a853aab80306e))
+	ROM_LOAD16_WORD_SWAP("mpr-21631.23", 0x800000, 0x400000, CRC(299036c5) SHA1(861f5d6579ee0fba1793140468194c2ef0fd0b7f))
+	ROM_LOAD16_WORD_SWAP("mpr-21632.25", 0xc00000, 0x400000, CRC(ff162f0d) SHA1(e62dcf68a4bfe8087d0ab508468fd016ace1f9c5))
 
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_LOAD("epr-21658.ic2", 0x00000, 0x20000, CRC(50bad8cb) SHA1(83947cbf8f074e6f15055917502a77f198123efe))
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_WORD_SWAP("epr-21658.ic2", 0x00000, 0x20000, CRC(50bad8cb) SHA1(83947cbf8f074e6f15055917502a77f198123efe))
 
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
+	ROM_REGION(0x1000000, REGION_SOUND2, 0)
 	ROM_LOAD("mpr-21649.ic18", 0x000000, 0x400000, CRC(dac87f47) SHA1(429734ba3d97162e175a074249baf7c7a1aecdee))
 	ROM_LOAD("mpr-21650.ic20", 0x400000, 0x400000, CRC(86d90123) SHA1(1e90fb0242fbb032825684e763a5ebb329f63869))
 	ROM_LOAD("mpr-21651.ic22", 0x800000, 0x400000, CRC(81715565) SHA1(533deefed3565e7373a0aa2d043ea10e43e78b71))
 	ROM_LOAD("mpr-21652.ic24", 0xc00000, 0x400000, CRC(e7c8c9bf) SHA1(76d8fa89aed86fff4d1ba704aeef96fd2c326bc9))
+
+	/* ????     317-0247-COM   Model 3 */
 ROM_END
 
-ROM_START(eca) /* Step 2.1 */
+ROM_START(eca) /* Step 2.1, Sega game ID# is 833-13945-03 ECA EXP, ROM board ID# 834-13946-03 ECA EXP, Security board ID# 837-13947-COM */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-22903.17", 0x000006, 0x200000, CRC(53882217) SHA1(163cbc92ff88671882cc1af377ceec80ba9f36db))
-	ROM_LOAD64_WORD_SWAP("epr-22904.18", 0x000004, 0x200000, CRC(0ff828a8) SHA1(2a74414891ceb5989e6ccb6e9d597f7d2e31fec4))
-	ROM_LOAD64_WORD_SWAP("epr-22905.19", 0x000002, 0x200000, CRC(9755dd8c) SHA1(41f27a303f4af179f17520d0c2d6a0aa4467aae8))
+	ROM_LOAD64_WORD_SWAP("epr-22904.18", 0x000004, 0x200000, CRC(0ff828a8) SHA1(2a74414891ceb5989e6ccb6e9d597f7d2e31fec4)) /* == epr-22896.18 */
+	ROM_LOAD64_WORD_SWAP("epr-22905.19", 0x000002, 0x200000, CRC(9755dd8c) SHA1(41f27a303f4af179f17520d0c2d6a0aa4467aae8)) /* == epr-22897.19 */
 	ROM_LOAD64_WORD_SWAP("epr-22906.20", 0x000000, 0x200000, CRC(7f6426fc) SHA1(b16e6f76cb35db05138aa807e3477a82139b291d))
 
 	/* CROM0 */
@@ -3827,23 +6127,73 @@ ROM_START(eca) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-22868.40", 0x00000e, 0x400000, CRC(2db40cf8) SHA1(be1e04aeb5034c2edc5c0ad153700c385a1b773a))
 	ROM_LOAD_VROM("mpr-22869.41", 0x00000c, 0x400000, CRC(c6d62634) SHA1(72d493653b50fb31333f70c7ee143a8c7531106f))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-22886.21", 0x000000, 0x080000, CRC(374ec1c6) SHA1(b06e678db191971f6701bd1f739815d00d4cfb3e))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-22887.22", 0x000000, 0x400000, CRC(7d04a867) SHA1(053de98105880188b4daff183710d7932617547f))
-	ROM_LOAD("mpr-22889.24", 0x400000, 0x400000, CRC(4f9ba45d) SHA1(d60314e852637edf6510be52b9b6576a1f3e1b7e))
-	ROM_LOAD("mpr-22888.23", 0x800000, 0x400000, CRC(018fcf22) SHA1(c5133358f591d699f177617463e7dfa22edf5369))
-	ROM_LOAD("mpr-22890.25", 0xc00000, 0x400000, CRC(b638bd7c) SHA1(ed9c69175fd0ca4c6f22e542b4e68398a6e4ad07))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x1000000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-22887.22", 0x000000, 0x400000, CRC(7d04a867) SHA1(053de98105880188b4daff183710d7932617547f))
+	ROM_LOAD16_WORD_SWAP("mpr-22889.24", 0x400000, 0x400000, CRC(4f9ba45d) SHA1(d60314e852637edf6510be52b9b6576a1f3e1b7e))
+	ROM_LOAD16_WORD_SWAP("mpr-22888.23", 0x800000, 0x400000, CRC(018fcf22) SHA1(c5133358f591d699f177617463e7dfa22edf5369))
+	ROM_LOAD16_WORD_SWAP("mpr-22890.25", 0xc00000, 0x400000, CRC(b638bd7c) SHA1(ed9c69175fd0ca4c6f22e542b4e68398a6e4ad07))
 ROM_END
-ROM_START(ecau) /* Step 2.1 */
+
+ROM_START(ecaj) /* Step 2.1, Sega game ID# is 833-13945 ECA, ROM board ID# 834-13946 ECA, Security board ID# 837-13947-COM */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-22891.17", 0x000006, 0x200000, CRC(823a251c) SHA1(d2cc4be9dffa860d9af519e1387e7b51322c5454))
+	ROM_LOAD64_WORD_SWAP("epr-22892.18", 0x000004, 0x200000, CRC(0ff828a8) SHA1(2a74414891ceb5989e6ccb6e9d597f7d2e31fec4))
+	ROM_LOAD64_WORD_SWAP("epr-22893.19", 0x000002, 0x200000, CRC(9755dd8c) SHA1(41f27a303f4af179f17520d0c2d6a0aa4467aae8))
+	ROM_LOAD64_WORD_SWAP("epr-22894.20", 0x000000, 0x200000, CRC(cde48c5d) SHA1(62e640110e204b682fc582a0c1aeca370e36b4cf))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-22870.1", 0x800006, 0x400000, CRC(52054043) SHA1(f07c1f95a5847393c9e640c10cd14e2a3750b3ff))
+	ROM_LOAD64_WORD_SWAP("mpr-22871.2", 0x800004, 0x400000, CRC(cf5bb5b5) SHA1(fd056fcf9a48854faa357014c2cb4a6ed301c3a6))
+	ROM_LOAD64_WORD_SWAP("mpr-22872.3", 0x800002, 0x400000, CRC(4fde63a1) SHA1(72f88e514caea28eeee9e57e55c835c490465df0))
+	ROM_LOAD64_WORD_SWAP("mpr-22873.4", 0x800000, 0x400000, CRC(dd406330) SHA1(e17ed1814cb84820f19922eef27bbad65be1d355))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-22874.5", 0x1800006, 0x400000, CRC(5e990497) SHA1(f0df52a19a11ef23f82e88eddbacdcb2a6357ded))
+	ROM_LOAD64_WORD_SWAP("mpr-22875.6", 0x1800004, 0x400000, CRC(1bb5c018) SHA1(5d0146c32f6a50613340ba0d2f5cc5430b595965))
+	ROM_LOAD64_WORD_SWAP("mpr-22876.7", 0x1800002, 0x400000, CRC(a7561249) SHA1(b4217cb088234831ca2e9486af849866790bf704))
+	ROM_LOAD64_WORD_SWAP("mpr-22877.8", 0x1800000, 0x400000, CRC(e53b8764) SHA1(03756ef0526aa0b56c2944336590918d8ff9a9b8))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("epr-22882.13", 0x3800006, 0x400000, CRC(b161416f) SHA1(753810fa4db80a2d3a333a257dc92095a112d282))
+	ROM_LOAD64_WORD_SWAP("epr-22883.14", 0x3800004, 0x400000, CRC(86d90148) SHA1(4336efb9e3d62cc5e8073993c44cbe49141d987f))
+	ROM_LOAD64_WORD_SWAP("epr-22884.15", 0x3800002, 0x400000, CRC(254c3b63) SHA1(b5cd94ecbffb6f0da70fb2cb7541d5bfc96cb67c))
+	ROM_LOAD64_WORD_SWAP("epr-22885.16", 0x3800000, 0x400000, CRC(3525b46d) SHA1(d7914cd5c558b50b9115303f77bef63e04316b29))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-22854.26", 0x000002, 0x400000, CRC(97a23d16) SHA1(17a11a3e1b1806f7b994955ae22dd0e5333d47ea))
+	ROM_LOAD_VROM("mpr-22855.27", 0x000000, 0x400000, CRC(7249cdc9) SHA1(4bd07d911382cc569e09fb888858806d06809f9f))
+	ROM_LOAD_VROM("mpr-22856.28", 0x000006, 0x400000, CRC(9c0d1d1b) SHA1(f15c756fb262e15d784328ed3f731aea40797d98))
+	ROM_LOAD_VROM("mpr-22857.29", 0x000004, 0x400000, CRC(44e6ce2b) SHA1(03a33417dc96d3ddcbeb92422654f75f620ef265))
+	ROM_LOAD_VROM("mpr-22858.30", 0x00000a, 0x400000, CRC(0af40aae) SHA1(1af762e09af932d267b860712fa46eaf4b1500ac))
+	ROM_LOAD_VROM("mpr-22859.31", 0x000008, 0x400000, CRC(c64f0158) SHA1(b92dba07e52b4fdabc9bd4bbd26cc41cdab0414d))
+	ROM_LOAD_VROM("mpr-22860.32", 0x00000e, 0x400000, CRC(053af14b) SHA1(6d13609e52a4999d6dca3c4da695ebd973b06b7e))
+	ROM_LOAD_VROM("mpr-22861.33", 0x00000c, 0x400000, CRC(d26343da) SHA1(9d8c860c388cc2434cc8d753cde139096c12e79e))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-22862.34", 0x000002, 0x400000, CRC(38347c14) SHA1(6222a5001d3a6ed8e8ff3010284658dbc69edee6))
+	ROM_LOAD_VROM("mpr-22863.35", 0x000000, 0x400000, CRC(28b558e6) SHA1(9b4849499baebbd2ea81d00663dff0d40c9db602))
+	ROM_LOAD_VROM("mpr-22864.36", 0x000006, 0x400000, CRC(31ed02f6) SHA1(a669aa8a42ff70562c86f348fcf4be6f14c2f650))
+	ROM_LOAD_VROM("mpr-22865.37", 0x000004, 0x400000, CRC(3e3a211a) SHA1(422f960914a6604de59b110b18f3e67ed9116f22))
+	ROM_LOAD_VROM("mpr-22866.38", 0x00000a, 0x400000, CRC(a863a3c8) SHA1(52e13b76a3698deef05df4c607d047e6362d81c0))
+	ROM_LOAD_VROM("mpr-22867.39", 0x000008, 0x400000, CRC(1ce6c7b2) SHA1(d5fd49f9838d3dc636366c436c507ac2b4f2596e))
+	ROM_LOAD_VROM("mpr-22868.40", 0x00000e, 0x400000, CRC(2db40cf8) SHA1(be1e04aeb5034c2edc5c0ad153700c385a1b773a))
+	ROM_LOAD_VROM("mpr-22869.41", 0x00000c, 0x400000, CRC(c6d62634) SHA1(72d493653b50fb31333f70c7ee143a8c7531106f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-22886.21", 0x000000, 0x080000, CRC(374ec1c6) SHA1(b06e678db191971f6701bd1f739815d00d4cfb3e))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-22887.22", 0x000000, 0x400000, CRC(7d04a867) SHA1(053de98105880188b4daff183710d7932617547f))
+	ROM_LOAD16_WORD_SWAP("mpr-22889.24", 0x400000, 0x400000, CRC(4f9ba45d) SHA1(d60314e852637edf6510be52b9b6576a1f3e1b7e))
+	ROM_LOAD16_WORD_SWAP("mpr-22888.23", 0x800000, 0x400000, CRC(018fcf22) SHA1(c5133358f591d699f177617463e7dfa22edf5369))
+	ROM_LOAD16_WORD_SWAP("mpr-22890.25", 0xc00000, 0x400000, CRC(b638bd7c) SHA1(ed9c69175fd0ca4c6f22e542b4e68398a6e4ad07))
+ROM_END
+
+ROM_START(ecau) /* Step 2.1, Sega game ID# is 833-13945-01 ECA, ROM board ID# 834-13946-01 ECA, Security board ID# 837-13947-COM */
 	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
 	/* CROM */
 	ROM_LOAD64_WORD_SWAP("epr-22895.17", 0x000006, 0x200000, CRC(07df16a0) SHA1(a9ad2b229854a5f4f761565141db738adde28720))
@@ -3889,598 +6239,355 @@ ROM_START(ecau) /* Step 2.1 */
 	ROM_LOAD_VROM("mpr-22868.40", 0x00000e, 0x400000, CRC(2db40cf8) SHA1(be1e04aeb5034c2edc5c0ad153700c385a1b773a))
 	ROM_LOAD_VROM("mpr-22869.41", 0x00000c, 0x400000, CRC(c6d62634) SHA1(72d493653b50fb31333f70c7ee143a8c7531106f))
 
-	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68000 code */
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
 	ROM_LOAD16_WORD_SWAP("epr-22886.21", 0x000000, 0x080000, CRC(374ec1c6) SHA1(b06e678db191971f6701bd1f739815d00d4cfb3e))
 
-	/* Samples */
-	ROM_REGION(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
-	ROM_LOAD("mpr-22887.22", 0x000000, 0x400000, CRC(7d04a867) SHA1(053de98105880188b4daff183710d7932617547f))
-	ROM_LOAD("mpr-22889.24", 0x400000, 0x400000, CRC(4f9ba45d) SHA1(d60314e852637edf6510be52b9b6576a1f3e1b7e))
-	ROM_LOAD("mpr-22888.23", 0x800000, 0x400000, CRC(018fcf22) SHA1(c5133358f591d699f177617463e7dfa22edf5369))
-	ROM_LOAD("mpr-22890.25", 0xc00000, 0x400000, CRC(b638bd7c) SHA1(ed9c69175fd0ca4c6f22e542b4e68398a6e4ad07))
-
-	ROM_REGION(0x20000, REGION_CPU3, 0) /* Z80 code */
-	ROM_FILL(0x000000, 0x20000, 0)
-
-	ROM_REGION(0x1000000, REGION_SOUND2, 0) /* DSB samples */
-	ROM_FILL(0x000000, 0x1000000, 0)
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-22887.22", 0x000000, 0x400000, CRC(7d04a867) SHA1(053de98105880188b4daff183710d7932617547f))
+	ROM_LOAD16_WORD_SWAP("mpr-22889.24", 0x400000, 0x400000, CRC(4f9ba45d) SHA1(d60314e852637edf6510be52b9b6576a1f3e1b7e))
+	ROM_LOAD16_WORD_SWAP("mpr-22888.23", 0x800000, 0x400000, CRC(018fcf22) SHA1(c5133358f591d699f177617463e7dfa22edf5369))
+	ROM_LOAD16_WORD_SWAP("mpr-22890.25", 0xc00000, 0x400000, CRC(b638bd7c) SHA1(ed9c69175fd0ca4c6f22e542b4e68398a6e4ad07))
 ROM_END
 
-/* IRQs */
-/*
- * 0x80: Unused ?
- * 0x40: SCSP
- * 0x20: Unused ?
- * 0x10: Network
- * 0x08: V-blank end ?
- * 0x04: ???
- * 0x02: V-blank start
- * 0x01: Unused ?
- */
-static int model3_vblank = 0;
-static INTERRUPT_GEN(model3_interrupt)
-{
-	if (model3_vblank == 0) {
-		model3_irq_state = 0x42;
-	} else {
-		model3_irq_state = 0x0d;
-	}
-	cpunum_set_input_line(0, INPUT_LINE_IRQ1, ASSERT_LINE);
-
-	model3_vblank++;
-	model3_vblank &= 1;
-}
-
-static ppc_config model3_10 =
-{
-	PPC_MODEL_603E, /* 603e, Stretch, 1.3 */
-	0x10, /* Multiplier 1, Bus = 66MHz, Core = 66MHz */
-	BUS_FREQUENCY_66MHZ
-};
-
-static ppc_config model3_15 =
-{
-	PPC_MODEL_603E, /* 603e, Stretch, 1.3 */
-	0x15, /* Multiplier 1.5, Bus = 66MHz, Core = 100MHz */
-	BUS_FREQUENCY_66MHZ
-};
-
-static ppc_config model3_2x =
-{
-	PPC_MODEL_603R, /* 603e-PID7t, Goldeneye, 2.1 */
-	0x25, /* Multiplier 2.5, Bus = 66MHz, Core = 166MHz */
-	BUS_FREQUENCY_66MHZ
-};
-
-static MACHINE_DRIVER_START(model3_10)
-	MDRV_CPU_ADD(PPC603, 66000000)
-	MDRV_CPU_CONFIG(model3_10)
-	MDRV_CPU_PROGRAM_MAP(model3_mem, 0)
-	MDRV_CPU_VBLANK_INT(model3_interrupt, 2)
-
-	MDRV_INTERLEAVE(10)
-
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	MDRV_MACHINE_RESET(model3_10)
-	MDRV_NVRAM_HANDLER(model3)
-
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
-	MDRV_SCREEN_SIZE(496, 384)
-	MDRV_VISIBLE_AREA(0, 495, 0, 383)
-	MDRV_PALETTE_LENGTH(65536)
-
-	MDRV_VIDEO_START(model3)
-	MDRV_VIDEO_UPDATE(model3)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(model3_15)
-	MDRV_CPU_ADD(PPC603, 100000000)
-	MDRV_CPU_CONFIG(model3_15)
-	MDRV_CPU_PROGRAM_MAP(model3_mem, 0)
-	MDRV_CPU_VBLANK_INT(model3_interrupt, 2)
-
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	MDRV_MACHINE_RESET(model3_15)
-	MDRV_NVRAM_HANDLER(model3)
-
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
-	MDRV_SCREEN_SIZE(496, 384)
-	MDRV_VISIBLE_AREA(0, 495, 0, 383)
-	MDRV_PALETTE_LENGTH(65536)
-
-	MDRV_VIDEO_START(model3)
-	MDRV_VIDEO_UPDATE(model3)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(model3_20)
-	MDRV_CPU_ADD(PPC603, 166000000)
-	MDRV_CPU_CONFIG(model3_2x)
-	MDRV_CPU_PROGRAM_MAP(model3_mem, 0)
-	MDRV_CPU_VBLANK_INT(model3_interrupt, 2)
-
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	MDRV_MACHINE_RESET(model3_20)
-	MDRV_NVRAM_HANDLER(model3)
-
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
-	MDRV_SCREEN_SIZE(496, 384)
-	MDRV_VISIBLE_AREA(0, 495, 0, 383)
-	MDRV_PALETTE_LENGTH(65536)
-
-	MDRV_VIDEO_START(model3)
-	MDRV_VIDEO_UPDATE(model3)
-MACHINE_DRIVER_END
-
-static MACHINE_DRIVER_START(model3_21)
-	MDRV_CPU_ADD(PPC603, 166000000)
-	MDRV_CPU_CONFIG(model3_2x)
-	MDRV_CPU_PROGRAM_MAP(model3_mem, 0)
-	MDRV_CPU_VBLANK_INT(model3_interrupt, 2)
-
-	MDRV_FRAMES_PER_SECOND(60)
-	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-
-	MDRV_MACHINE_RESET(model3_21)
-	MDRV_NVRAM_HANDLER(model3)
-
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
-	MDRV_SCREEN_SIZE(496, 384)
-	MDRV_VISIBLE_AREA(0, 495, 0, 383)
-	MDRV_PALETTE_LENGTH(65536)
-
-	MDRV_VIDEO_START(model3)
-	MDRV_VIDEO_UPDATE(model3)
-MACHINE_DRIVER_END
-
-static void interleave_vroms(void)
-{
-	int start;
-	int i, j, x;
-	UINT16* vrom1 = (UINT16*)memory_region(REGION_USER3);
-	UINT16* vrom2 = (UINT16*)memory_region(REGION_USER4);
-	int vrom_length = memory_region_length(REGION_USER3);
-	UINT16* vrom;
-
-	model3_vrom = auto_malloc(0x4000000);
-	vrom = (UINT16*)model3_vrom;
-
-	if (vrom_length <= 0x1000000) {
-		start = 0x1000000;
-	} else {
-		start = 0;
-	}
-
-	j = 0;
-	for (i = start; i < 0x2000000; i += 16) {
-		for (x = 0; x < 8; x++) {
-			vrom[i + x + 0] = vrom1[(j + x) ^ 1];
-		}
-		for (x = 0; x < 8; x++) {
-			vrom[i + x + 8] = vrom2[(j + x) ^ 1];
-		}
-		j += 8;
-	}
-}
-
-static DRIVER_INIT(model3_10)
-{
-	interleave_vroms();
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc0000000, 0xc00000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc0000000, 0xc00000ff, 0, 0, scsi_w);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc105_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc105_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc105_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc105_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc105_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc105_reg_w);
-}
-
-static DRIVER_INIT(model3_15)
-{
-	interleave_vroms();
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc105_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc105_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc105_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc105_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc105_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc105_reg_w);
-}
-
-static DRIVER_INIT(model3_20)
-{
-	interleave_vroms();
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc2000000, 0xc20000ff, 0, 0, real3d_dma_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc2000000, 0xc20000ff, 0, 0, real3d_dma_w);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_w);
-}
-
-static DRIVER_INIT(lostwsga)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_15();
-	/* TODO: there's an M68K device at 0xC0000000 - FF, maybe lightgun controls ? */
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc1000000, 0xc10000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc1000000, 0xc10000ff, 0, 0, scsi_w);
-
-	rom[0x7374f0 / 4] = 0x38840004; /* This seems to be an actual bug in the original code */
-
-	model3_draw_crosshair = 1;
-}
-
-static DRIVER_INIT(scud)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_15();
-	/* TODO: network device at 0xC0000000 - FF */
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_w);
-
-	rom[(0x71275c ^ 4) / 4] = 0x60000000;
-	rom[(0x71277c ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(scudp)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_15();
-	/* TODO: network device at 0xC0000000 - FF */
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc1000000, 0xc10000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc1000000, 0xc10000ff, 0, 0, scsi_w);
-
-	rom[(0x713724 ^ 4) / 4] = 0x60000000;
-	rom[(0x713744 ^ 4) / 4] = 0x60000000;
-
-	rom[(0x741f48 ^ 4) / 4] = 0x60000000;
-
-	rom[(0x741f68 ^ 4) / 4] = 0x60000000;
-	rom[(0x741efc ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(lemans24)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_15();
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc1000000, 0xc10000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc1000000, 0xc10000ff, 0, 0, scsi_w);
-
-	rom[(0x73fe38 ^ 4) / 4] = 0x38840004; /* This seems to be an actual bug in the original code */
-
-	rom[(0x73eb5c ^ 4) / 4] = 0x60000000;
-	rom[(0x73edd0 ^ 4) / 4] = 0x60000000;
-	rom[(0x73edc4 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(vf3)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_10();
-
-	rom[(0x713c7c ^ 4) / 4] = 0x60000000;
-	rom[(0x713e54 ^ 4) / 4] = 0x60000000;
-	rom[(0x7125b0 ^ 4) / 4] = 0x60000000;
-	rom[(0x7125d0 ^ 4) / 4] = 0x60000000;
-
-}
-
-static DRIVER_INIT(vs215)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	rom[(0x70dde0 ^ 4) / 4] = 0x60000000;
-	rom[(0x70e6f0 ^ 4) / 4] = 0x60000000;
-	rom[(0x70e710 ^ 4) / 4] = 0x60000000;
-
-	interleave_vroms();
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_w);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_w);
-}
-
-static DRIVER_INIT(vs29815)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	rom[(0x6028ec ^ 4) / 4] = 0x60000000;
-	rom[(0x60290c ^ 4) / 4] = 0x60000000;
-
-	interleave_vroms();
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_w);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_w);
-}
-
-static DRIVER_INIT(bass)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	rom[(0x7999a8 ^ 4) / 4] = 0x60000000;
-	rom[(0x7999c8 ^ 4) / 4] = 0x60000000;
-
-	interleave_vroms();
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_w);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec00000, 0xfedfffff, 0, 0, mpc106_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee00000, 0xfeffffff, 0, 0, mpc106_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc106_reg_w);
-}
-
-static DRIVER_INIT(getbass)
-{
-	interleave_vroms();
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xff000000, 0xff7fffff, 0, 0, MRA64_BANK1);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf9000000, 0xf90000ff, 0, 0, scsi_w);
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc105_addr_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0800cf8, 0xf0800cff, 0, 0, mpc105_addr_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc105_data_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf0c00cf8, 0xf0c00cff, 0, 0, mpc105_data_w);
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc105_reg_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xf8fff000, 0xf8fff0ff, 0, 0, mpc105_reg_w);
-}
-
-static DRIVER_INIT(vs2)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_20();
-
-	rom[(0x705884 ^ 4) / 4] = 0x60000000;
-	rom[(0x7058a4 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(vs298)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_20();
-
-	rom[(0x603868 ^ 4) / 4] = 0x60000000;
-	rom[(0x603888 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(vs2v991)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_20();
-
-	rom[(0x603868 ^ 4) / 4] = 0x60000000;
-	rom[(0x603888 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(vs299)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-
-	init_model3_20();
-
-	rom[(0x603868 ^ 4) / 4] = 0x60000000;
-	rom[(0x603888 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(harley)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	memory_install_read64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc0000000, 0xc00fffff, 0, 0, network_r);
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc0000000, 0xc00fffff, 0, 0, network_w);
-
-	rom[(0x50e8d4 ^ 4) / 4] = 0x60000000;
-	rom[(0x50e8f4 ^ 4) / 4] = 0x60000000;
-	rom[(0x50fb84 ^ 4) / 4] = 0x60000000;
-	rom[(0x4f736c ^ 4) / 4] = 0x60000000;
-	rom[(0x4f738c ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(srally2)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0x7c0c4 ^ 4) / 4] = 0x60000000;
-	rom[(0x7c0c8 ^ 4) / 4] = 0x60000000;
-	rom[(0x7c0cc ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(swtrilgy)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0xf0e48 ^ 4) / 4] = 0x60000000;
-	rom[(0x043dc ^ 4) / 4] = 0x48000090;
-	rom[(0x029a0 ^ 4) / 4] = 0x60000000;
-	rom[(0x02a0c ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(swtrilga)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0xf6dd0 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(von2)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0x189168 ^ 4) / 4] = 0x60000000;
-	rom[(0x1890ac ^ 4) / 4] = 0x60000000;
-	rom[(0x1890b8 ^ 4) / 4] = 0x60000000;
-	rom[(0x1888a8 ^ 4) / 4] = 0x60000000;
-	rom[(0x1891c8 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(dirtdvls)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0x0600a0 ^ 4) / 4] = 0x60000000;
-	rom[(0x0608a4 ^ 4) / 4] = 0x60000000;
-	rom[(0x0608b0 ^ 4) / 4] = 0x60000000;
-	rom[(0x060960 ^ 4) / 4] = 0x60000000;
-	rom[(0x0609c0 ^ 4) / 4] = 0x60000000;
-	rom[(0x001e24 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(daytona2)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc3800000, 0xc3800007, 0, 0, daytona2_rombank_w);
-
-	rom[(0x6063c4 ^ 4) / 4] = 0x60000000;
-	rom[(0x616434 ^ 4) / 4] = 0x60000000;
-	rom[(0x69f4e4 ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(dayto2pe)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	memory_install_write64_handler(0, ADDRESS_SPACE_PROGRAM, 0xc3800000, 0xc3800007, 0, 0, daytona2_rombank_w);
-
-	rom[(0x606784 ^ 4) / 4] = 0x60000000;
-	rom[(0x69a3fc ^ 4) / 4] = 0x60000000; /* jump to encrypted code */
-	rom[(0x618b28 ^ 4) / 4] = 0x60000000; /* jump to encrypted code */
-
-	rom[(0x64ca34 ^ 4) / 4] = 0x60000000; /* dec */
-}
-
-static DRIVER_INIT(spikeout)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0x6059cc ^ 4) / 4] = 0x60000000;
-	rom[(0x6059ec ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(spikeofe)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0x6059cc ^ 4) / 4] = 0x60000000;
-	rom[(0x6059ec ^ 4) / 4] = 0x60000000;
-}
-
-static DRIVER_INIT(eca)
-{
-	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
-	init_model3_20();
-
-	rom[(0x535580 ^ 4) / 4] = 0x60000000;
-	rom[(0x5023b4 ^ 4) / 4] = 0x60000000;
-	rom[(0x5023d4 ^ 4) / 4] = 0x60000000;
-}
+ROM_START(ecap) /* Step 2.1 - Proto or Location test - No security dongle */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	/* Hand written SEGA labels in this form:  TITLE: QQ  ROM NO: IC17  CHECK SUM: 551B  9/12-'99 */
+	ROM_LOAD64_WORD_SWAP("qq.ic17", 0x000006, 0x200000, CRC(420b5eb8) SHA1(377afd200be441ceafa078c5a98d751b993e03d8)) /* Check sum: 551B, dated "9/12-'99" */
+	ROM_LOAD64_WORD_SWAP("qq.ic18", 0x000004, 0x200000, CRC(17b0bb2c) SHA1(cde18b4d5438103b91806a3c5eaeb184e5c5311b)) /* Check sum: AC51, dated "9/12-'99" */
+	ROM_LOAD64_WORD_SWAP("qq.ic19", 0x000002, 0x200000, CRC(a646c7e5) SHA1(3a420c05fad23dd5db0a49586c876ecdaa689c09)) /* Check sum: 9DB5, dated "9/12-'99" */
+	ROM_LOAD64_WORD_SWAP("qq.ic20", 0x000000, 0x200000, CRC(b12fe61c) SHA1(da8bb643a2b08857265f01a909f46bef98dab9cb)) /* Check sum: C247, dated "9/12-'99" */
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-22870.1", 0x800006, 0x400000, CRC(52054043) SHA1(f07c1f95a5847393c9e640c10cd14e2a3750b3ff))
+	ROM_LOAD64_WORD_SWAP("mpr-22871.2", 0x800004, 0x400000, CRC(cf5bb5b5) SHA1(fd056fcf9a48854faa357014c2cb4a6ed301c3a6))
+	ROM_LOAD64_WORD_SWAP("mpr-22872.3", 0x800002, 0x400000, CRC(4fde63a1) SHA1(72f88e514caea28eeee9e57e55c835c490465df0))
+	ROM_LOAD64_WORD_SWAP("mpr-22873.4", 0x800000, 0x400000, CRC(dd406330) SHA1(e17ed1814cb84820f19922eef27bbad65be1d355))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-22874.5", 0x1800006, 0x400000, CRC(5e990497) SHA1(f0df52a19a11ef23f82e88eddbacdcb2a6357ded))
+	ROM_LOAD64_WORD_SWAP("mpr-22875.6", 0x1800004, 0x400000, CRC(1bb5c018) SHA1(5d0146c32f6a50613340ba0d2f5cc5430b595965))
+	ROM_LOAD64_WORD_SWAP("mpr-22876.7", 0x1800002, 0x400000, CRC(a7561249) SHA1(b4217cb088234831ca2e9486af849866790bf704))
+	ROM_LOAD64_WORD_SWAP("mpr-22877.8", 0x1800000, 0x400000, CRC(e53b8764) SHA1(03756ef0526aa0b56c2944336590918d8ff9a9b8))
+
+	/* CROM3 */
+	/* Hand written SEGA labels in this form:  TITLE: QQ  ROM NO: IC13  CHECK SUM: 6B84  9/12-'99 */
+	ROM_LOAD64_WORD_SWAP("qq.ic13", 0x3800006, 0x400000, CRC(bf3aca1b) SHA1(895473cfc59bcd3e0b2f377e6029348de92dc37f)) /* Check sum: 6B84, dated "9/12-'99" */
+	ROM_LOAD64_WORD_SWAP("qq.ic14", 0x3800004, 0x400000, CRC(b41db79b) SHA1(f3e50b5f85f7722188f21e2c71f5e827ad937ada)) /* Check sum: 3DC1, dated "9/12-'99" */
+	ROM_LOAD64_WORD_SWAP("qq.ic15", 0x3800002, 0x400000, CRC(91c5a2a1) SHA1(dafc89fc9ca70174651faaf34f528c90eaa24630)) /* Check sum: 4988, dated "9/12-'99" */
+	ROM_LOAD64_WORD_SWAP("qq.ic16", 0x3800000, 0x400000, CRC(3634f178) SHA1(ac32cfb47c8a33e5f62cc99a99d5c6bebbc6b601)) /* Check sum: 0461, dated "9/12-'99" */
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-22854.26", 0x000002, 0x400000, CRC(97a23d16) SHA1(17a11a3e1b1806f7b994955ae22dd0e5333d47ea))
+	ROM_LOAD_VROM("mpr-22855.27", 0x000000, 0x400000, CRC(7249cdc9) SHA1(4bd07d911382cc569e09fb888858806d06809f9f))
+	ROM_LOAD_VROM("mpr-22856.28", 0x000006, 0x400000, CRC(9c0d1d1b) SHA1(f15c756fb262e15d784328ed3f731aea40797d98))
+	ROM_LOAD_VROM("mpr-22857.29", 0x000004, 0x400000, CRC(44e6ce2b) SHA1(03a33417dc96d3ddcbeb92422654f75f620ef265))
+	ROM_LOAD_VROM("mpr-22858.30", 0x00000a, 0x400000, CRC(0af40aae) SHA1(1af762e09af932d267b860712fa46eaf4b1500ac))
+	ROM_LOAD_VROM("mpr-22859.31", 0x000008, 0x400000, CRC(c64f0158) SHA1(b92dba07e52b4fdabc9bd4bbd26cc41cdab0414d))
+	ROM_LOAD_VROM("mpr-22860.32", 0x00000e, 0x400000, CRC(053af14b) SHA1(6d13609e52a4999d6dca3c4da695ebd973b06b7e))
+	ROM_LOAD_VROM("mpr-22861.33", 0x00000c, 0x400000, CRC(d26343da) SHA1(9d8c860c388cc2434cc8d753cde139096c12e79e))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-22862.34", 0x000002, 0x400000, CRC(38347c14) SHA1(6222a5001d3a6ed8e8ff3010284658dbc69edee6))
+	ROM_LOAD_VROM("mpr-22863.35", 0x000000, 0x400000, CRC(28b558e6) SHA1(9b4849499baebbd2ea81d00663dff0d40c9db602))
+	ROM_LOAD_VROM("mpr-22864.36", 0x000006, 0x400000, CRC(31ed02f6) SHA1(a669aa8a42ff70562c86f348fcf4be6f14c2f650))
+	ROM_LOAD_VROM("mpr-22865.37", 0x000004, 0x400000, CRC(3e3a211a) SHA1(422f960914a6604de59b110b18f3e67ed9116f22))
+	ROM_LOAD_VROM("mpr-22866.38", 0x00000a, 0x400000, CRC(a863a3c8) SHA1(52e13b76a3698deef05df4c607d047e6362d81c0))
+	ROM_LOAD_VROM("mpr-22867.39", 0x000008, 0x400000, CRC(1ce6c7b2) SHA1(d5fd49f9838d3dc636366c436c507ac2b4f2596e))
+	ROM_LOAD_VROM("mpr-22868.40", 0x00000e, 0x400000, CRC(2db40cf8) SHA1(be1e04aeb5034c2edc5c0ad153700c385a1b773a))
+	ROM_LOAD_VROM("mpr-22869.41", 0x00000c, 0x400000, CRC(c6d62634) SHA1(72d493653b50fb31333f70c7ee143a8c7531106f))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	/* Hand written SEGA labels in this form:  TITLE: QQ  ROM NO: IC21  CHECK SUM: 0994  9/12-'99 */
+	ROM_LOAD16_WORD_SWAP("qq.ic21", 0x000000, 0x080000, CRC(0c55ca5f) SHA1(74da1945714f8a512627124280d4302b1a7276cc)) /* Check sum: 0994, dated "9/12-'99" */
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-22887.22", 0x000000, 0x400000, CRC(7d04a867) SHA1(053de98105880188b4daff183710d7932617547f))
+	ROM_LOAD16_WORD_SWAP("mpr-22889.24", 0x400000, 0x400000, CRC(4f9ba45d) SHA1(d60314e852637edf6510be52b9b6576a1f3e1b7e))
+	ROM_LOAD16_WORD_SWAP("mpr-22888.23", 0x800000, 0x400000, CRC(018fcf22) SHA1(c5133358f591d699f177617463e7dfa22edf5369))
+	ROM_LOAD16_WORD_SWAP("mpr-22890.25", 0xc00000, 0x400000, CRC(b638bd7c) SHA1(ed9c69175fd0ca4c6f22e542b4e68398a6e4ad07))
+ROM_END
+
+ROM_START(magtruck) /* Step 2.1, Sega game ID# is 833-13601-01 (Export), ROM board ID# 834-13600-01 RCS EXP (Export), Security board ID# 837-13599-COM */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21435.17", 0x000006, 0x200000, CRC(9b169446) SHA1(285cbe5afd439d83c50f0499a878f71b8e5b94e5))
+	ROM_LOAD64_WORD_SWAP("epr-21433.18", 0x000004, 0x200000, CRC(b3b124fa) SHA1(cb7fcfa0cd64180c07cb351c84140c654b008705))
+	ROM_LOAD64_WORD_SWAP("epr-21436.19", 0x000002, 0x200000, CRC(22bcbca3) SHA1(fe9c46ad5b01f9f8d19854e59e229d07c0649e8c))
+	ROM_LOAD64_WORD_SWAP("epr-21434.20", 0x000000, 0x200000, CRC(18f8626a) SHA1(4e087381b7eaf850aa86e7d7f92bdcc7edc0ed57))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21423.1", 0x800006, 0x400000, CRC(4ee0060a) SHA1(61e155ea382f2c79ece78eeba12129645ea260f1))
+	ROM_LOAD64_WORD_SWAP("mpr-21424.2", 0x800004, 0x400000, CRC(25358fdf) SHA1(168b9e774cbf2722a60050b135b12192b42b15f3))
+	ROM_LOAD64_WORD_SWAP("mpr-21425.3", 0x800002, 0x400000, CRC(ad235849) SHA1(3d75caa5c727094613567e5eab4f840cf087052e))
+	ROM_LOAD64_WORD_SWAP("mpr-21426.4", 0x800000, 0x400000, CRC(ce77e26e) SHA1(a17b621c2a49b665a3ecf50e4c8f50fdec1d6bd8))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21407.26", 0x000002, 0x400000, CRC(3ffb416c) SHA1(3fffe30d27ce6d11cd1f11ab03d77a89f796ef2a))
+	ROM_LOAD_VROM("mpr-21408.27", 0x000000, 0x400000, CRC(3e00a7ef) SHA1(b4b025f4d9346b460cf9dbfbc5dff50c51464267))
+	ROM_LOAD_VROM("mpr-21409.28", 0x000006, 0x400000, CRC(a4673bbf) SHA1(813c1da0184f5199895072a5bdaabc7f3de712dc))
+	ROM_LOAD_VROM("mpr-21410.29", 0x000004, 0x400000, CRC(c9f43b4a) SHA1(590156f42f55fdf251ebf246d06102264c660afd))
+	ROM_LOAD_VROM("mpr-21411.30", 0x00000a, 0x400000, CRC(f14957c7) SHA1(2f81f61a5d813c173318746cbab682b3c01689f0))
+	ROM_LOAD_VROM("mpr-21412.31", 0x000008, 0x400000, CRC(ec24091f) SHA1(fe8f0f71c6e468a45ae4c466a1f7259222fcf82f))
+	ROM_LOAD_VROM("mpr-21413.32", 0x00000e, 0x400000, CRC(ea9049e0) SHA1(4dedbc61b29b6bf3a7d2c3dd310d6e924ff0c453))
+	ROM_LOAD_VROM("mpr-21414.33", 0x00000c, 0x400000, CRC(79bc5ffd) SHA1(20a361deb9769293712c7c43c778d1957316ca80))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21415.34", 0x000002, 0x400000, CRC(f96fe7a2) SHA1(870e51a83d1b1a4ac652a2fca40ad1b39af373ef))
+	ROM_LOAD_VROM("mpr-21416.35", 0x000000, 0x400000, CRC(84a08b3e) SHA1(627fb0e8bfaab33d14969c082bd519d5ea12de01))
+	ROM_LOAD_VROM("mpr-21417.36", 0x000006, 0x400000, CRC(6094975c) SHA1(6e2e1bdb42926fbc19502bbb1027866f74f55e50))
+	ROM_LOAD_VROM("mpr-21418.37", 0x000004, 0x400000, CRC(7bb868ba) SHA1(32698f542b61efc06193b2186861ef375842b92a))
+	ROM_LOAD_VROM("mpr-21419.38", 0x00000a, 0x400000, CRC(be7325c2) SHA1(0bc3672f482bbd6692d88068b5e803b49ed7bff4))
+	ROM_LOAD_VROM("mpr-21420.39", 0x000008, 0x400000, CRC(8b577e7b) SHA1(8282d4063e26e51b1b45b1865558b12aab290dd0))
+	ROM_LOAD_VROM("mpr-21421.40", 0x00000e, 0x400000, CRC(71e4e9fc) SHA1(24f02ee6d7e4f65b18a4c0939e1b29d7fd642ca5))
+	ROM_LOAD_VROM("mpr-21422.41", 0x00000c, 0x400000, CRC(feca77a5) SHA1(e475a96fa3d2efae65f29266ff2322cc23392ac8))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21438.21", 0x000000, 0x080000, CRC(6815af9e) SHA1(f956b5c5519a94cc60e31a2bd391949109908239)) /* Japan - epr-21437 */
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21427.22", 0x000000, 0x400000, CRC(884566f6) SHA1(02b7243890e25ccb364a7ad3e8d61f8defeaf039))
+	ROM_LOAD16_WORD_SWAP("mpr-21428.24", 0x400000, 0x400000, CRC(162d1e43) SHA1(0221e5126459d9277d75c7560a251381cea72b37))
+	ROM_LOAD16_WORD_SWAP("mpr-21431.23", 0x800000, 0x400000, CRC(0ef8f7bb) SHA1(748949b2730dc002b76947d67d7ee3663b96b700)) /* Japan - mpr-21429 */
+	ROM_LOAD16_WORD_SWAP("mpr-21432.25", 0xc00000, 0x400000, CRC(59c0f6df) SHA1(ab1c6fbcb1244c2b56b6967018fceb82d8c5414c)) /* Japan - mpr-21430 */
+ROM_END
+
+ROM_START(oceanhun) /* Step 2.0, Sega game ID# is 833-13571, ROM board ID# 834-13572 THE OCEAN HUNTER, Security board ID# 837-13576-COM (317-0242-COM security chip) */
+	ROM_REGION64_BE(0x8800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21114a.17", 0x000006, 0x200000, CRC(75024695) SHA1(cc4a3da4072a2d73127b16384db85fa5d1db870c))
+	ROM_LOAD64_WORD_SWAP("epr-21115a.18", 0x000004, 0x200000, CRC(ac735888) SHA1(7a4662059324f39488ed61c1c6891f937659e539))
+	ROM_LOAD64_WORD_SWAP("epr-21116a.19", 0x000002, 0x200000, CRC(d2cd1f7e) SHA1(21c0aa64829543429a7313062d0606727476aeea))
+	ROM_LOAD64_WORD_SWAP("epr-21117a.20", 0x000000, 0x200000, CRC(2ee5b67d) SHA1(4cb9bb514644099bfde4cfe7859a5dfc6fd818be))
+
+	/* CROM0 - unpopulated */
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21082.5", 0x2800006, 0x800000, CRC(5056ad33) SHA1(b8aa4edcf6ae78f23ee1c6c02a9d5aef9c4e2eda))
+	ROM_LOAD64_WORD_SWAP("mpr-21083.6", 0x2800004, 0x800000, CRC(fdec6a23) SHA1(88abe005c7f5f8423aa62ebc741e0b132b3a1fef))
+	ROM_LOAD64_WORD_SWAP("mpr-21084.7", 0x2800002, 0x800000, CRC(c1c6b554) SHA1(596059872c0bbe39a78425cefe8cd2e17aa4b1ee))
+	ROM_LOAD64_WORD_SWAP("mpr-21085.8", 0x2800000, 0x800000, CRC(2b7224d3) SHA1(195fb6eeaef6f2c66e780cc844d3d69ea587269b))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21086.9", 0x4800006, 0x800000, CRC(3f12e1d0) SHA1(739347a6c51350b686124511be477cb5d643c0b9))
+	ROM_LOAD64_WORD_SWAP("mpr-21087.10", 0x4800004, 0x800000, CRC(cff28641) SHA1(8982b39b71f95f8db0d599be41fb8592210be779))
+	ROM_LOAD64_WORD_SWAP("mpr-21088.11", 0x4800002, 0x800000, CRC(7ed71c8c) SHA1(642b6e81f5e532afa972b47df3ba451829bfd591))
+	ROM_LOAD64_WORD_SWAP("mpr-21089.12", 0x4800000, 0x800000, CRC(2e8f88bd) SHA1(468c5e1d6596c8247ba94c02f6e519a091a78506))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21090.13", 0x6800006, 0x800000, CRC(749d7979) SHA1(20e6d318cbdbefc84002111336cc336143c7b757))
+	ROM_LOAD64_WORD_SWAP("mpr-21091.14", 0x6800004, 0x800000, CRC(10671951) SHA1(1eeb5cded07380c06aca29379f3683977679c22b))
+	ROM_LOAD64_WORD_SWAP("mpr-21092.15", 0x6800002, 0x800000, CRC(5b1ced40) SHA1(d1946563215797df1e6e71ee1a92f70a59a60392))
+	ROM_LOAD64_WORD_SWAP("mpr-21093.16", 0x6800000, 0x800000, CRC(bdfbf357) SHA1(e324bbbc0ad17f365879c8be085ccde365445dd9))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21098.26", 0x000002, 0x400000, CRC(91e71855) SHA1(d3dcea5e983b3a9139e0091a13e3f4b2764417b8))
+	ROM_LOAD_VROM("mpr-21099.27", 0x000000, 0x400000, CRC(308a2768) SHA1(c6f2eefc7195541049c6c3b05495884be4876b48))
+	ROM_LOAD_VROM("mpr-21100.28", 0x000006, 0x400000, CRC(5149b286) SHA1(3a30f2a356fd7625b0d41976b9ef945e25e270b9))
+	ROM_LOAD_VROM("mpr-21101.29", 0x000004, 0x400000, CRC(e9ed4250) SHA1(decd47ab5ac251faa4a6bfd3f83dcaa24631ad2b))
+	ROM_LOAD_VROM("mpr-21102.30", 0x00000a, 0x400000, CRC(06c6d4fc) SHA1(e3a369f26a7a477752ca8459c5bd5b2c44ba5a6e))
+	ROM_LOAD_VROM("mpr-21103.31", 0x000008, 0x400000, CRC(17c4b27a) SHA1(aec6436bf74af251b0c84d4f54b5fbad47b44f4c))
+	ROM_LOAD_VROM("mpr-21104.32", 0x00000e, 0x400000, CRC(f6f80ffb) SHA1(cd7c61cb660ebe7a686fad7a176807da12381f70))
+	ROM_LOAD_VROM("mpr-21105.33", 0x00000c, 0x400000, CRC(99bdb52b) SHA1(8719a9871756d94ce21891082d97e897dcab43b0))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21106.34", 0x000002, 0x400000, CRC(ad2b7981) SHA1(958a6af5266fa9f4361c3b93f51ada2bb018e29b))
+	ROM_LOAD_VROM("mpr-21107.35", 0x000000, 0x400000, CRC(e108ff62) SHA1(8679049ef2c60f614e7a7fe9712815c1d4a89235))
+	ROM_LOAD_VROM("mpr-21108.36", 0x000006, 0x400000, CRC(cddc7a6e) SHA1(e20461d9f13da062c2ad1463a4b22716486a0fa3))
+	ROM_LOAD_VROM("mpr-21109.37", 0x000004, 0x400000, CRC(92d6141d) SHA1(ad26e8451568f1215d7bdc16511d645ddbefc74a))
+	ROM_LOAD_VROM("mpr-21110.38", 0x00000a, 0x400000, CRC(4d6e3148) SHA1(52faf77ab85a6cb794d7ccdc751af444f32f913d))
+	ROM_LOAD_VROM("mpr-21111.39", 0x000008, 0x400000, CRC(0a046d7a) SHA1(b3134c60486baec82b899439cd90b5aa9d7e9a79))
+	ROM_LOAD_VROM("mpr-21112.40", 0x00000e, 0x400000, CRC(9afd9feb) SHA1(068600364d7e8218c02c04c5eef041e0a1e14968))
+	ROM_LOAD_VROM("mpr-21113.41", 0x00000c, 0x400000, CRC(864bf325) SHA1(e78aa9aa03425d473c8337b8546e590687e06226))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21118.21", 0x000000, 0x080000, CRC(598c00f0) SHA1(75e97abd6fff06547b628003c9d6498e3374208c))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21094.22", 0x000000, 0x400000, CRC(c262b80a) SHA1(b9566474612c8359c40c416c909003b462aff3a3))
+	ROM_LOAD16_WORD_SWAP("mpr-21096.24", 0x400000, 0x400000, CRC(0a0021a0) SHA1(6409a88c895ba33a884d7e6f3f5bdded23ea65ac))
+	ROM_LOAD16_WORD_SWAP("mpr-21095.23", 0x800000, 0x400000, CRC(16d27a0a) SHA1(e21582d261ba9a7ee59fe3caf4549d4fe105a76c))
+	ROM_LOAD16_WORD_SWAP("mpr-21097.25", 0xc00000, 0x400000, CRC(0d8033fc) SHA1(d849a99d5f906d3a8f07b8f14183af14fd0d96e9))
+ROM_END
+
+ROM_START(oceanhuna) /* Step 2.0, Sega game ID# is 833-13571, ROM board ID# 834-13572 THE OCEAN HUNTER, Security board ID# 837-13576-COM (317-0242-COM security chip) */
+	ROM_REGION64_BE(0x8800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21114.17", 0x000006, 0x200000, CRC(3adfcb9d) SHA1(22307e36a48e59ab881d6df2fbf2864f6a8b239c))
+	ROM_LOAD64_WORD_SWAP("epr-21115.18", 0x000004, 0x200000, CRC(0bb9c107) SHA1(9778b9d020669a5f5736c80e77f0fb1c7d0e1f1b))
+	ROM_LOAD64_WORD_SWAP("epr-21116.19", 0x000002, 0x200000, CRC(69e31e85) SHA1(0dbba531fd9a7e0ca7ca9d25d8be41050e809cf7))
+	ROM_LOAD64_WORD_SWAP("epr-21117.20", 0x000000, 0x200000, CRC(58d985f1) SHA1(1a3376906212a8a3bfb196ea29b5e4455a30e8f2))
+
+	/* CROM0 - unpopulated */
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21082.5", 0x2800006, 0x800000, CRC(5056ad33) SHA1(b8aa4edcf6ae78f23ee1c6c02a9d5aef9c4e2eda))
+	ROM_LOAD64_WORD_SWAP("mpr-21083.6", 0x2800004, 0x800000, CRC(fdec6a23) SHA1(88abe005c7f5f8423aa62ebc741e0b132b3a1fef))
+	ROM_LOAD64_WORD_SWAP("mpr-21084.7", 0x2800002, 0x800000, CRC(c1c6b554) SHA1(596059872c0bbe39a78425cefe8cd2e17aa4b1ee))
+	ROM_LOAD64_WORD_SWAP("mpr-21085.8", 0x2800000, 0x800000, CRC(2b7224d3) SHA1(195fb6eeaef6f2c66e780cc844d3d69ea587269b))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21086.9", 0x4800006, 0x800000, CRC(3f12e1d0) SHA1(739347a6c51350b686124511be477cb5d643c0b9))
+	ROM_LOAD64_WORD_SWAP("mpr-21087.10", 0x4800004, 0x800000, CRC(cff28641) SHA1(8982b39b71f95f8db0d599be41fb8592210be779))
+	ROM_LOAD64_WORD_SWAP("mpr-21088.11", 0x4800002, 0x800000, CRC(7ed71c8c) SHA1(642b6e81f5e532afa972b47df3ba451829bfd591))
+	ROM_LOAD64_WORD_SWAP("mpr-21089.12", 0x4800000, 0x800000, CRC(2e8f88bd) SHA1(468c5e1d6596c8247ba94c02f6e519a091a78506))
+
+	/* CROM3 */
+	ROM_LOAD64_WORD_SWAP("mpr-21090.13", 0x6800006, 0x800000, CRC(749d7979) SHA1(20e6d318cbdbefc84002111336cc336143c7b757))
+	ROM_LOAD64_WORD_SWAP("mpr-21091.14", 0x6800004, 0x800000, CRC(10671951) SHA1(1eeb5cded07380c06aca29379f3683977679c22b))
+	ROM_LOAD64_WORD_SWAP("mpr-21092.15", 0x6800002, 0x800000, CRC(5b1ced40) SHA1(d1946563215797df1e6e71ee1a92f70a59a60392))
+	ROM_LOAD64_WORD_SWAP("mpr-21093.16", 0x6800000, 0x800000, CRC(bdfbf357) SHA1(e324bbbc0ad17f365879c8be085ccde365445dd9))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21098.26", 0x000002, 0x400000, CRC(91e71855) SHA1(d3dcea5e983b3a9139e0091a13e3f4b2764417b8))
+	ROM_LOAD_VROM("mpr-21099.27", 0x000000, 0x400000, CRC(308a2768) SHA1(c6f2eefc7195541049c6c3b05495884be4876b48))
+	ROM_LOAD_VROM("mpr-21100.28", 0x000006, 0x400000, CRC(5149b286) SHA1(3a30f2a356fd7625b0d41976b9ef945e25e270b9))
+	ROM_LOAD_VROM("mpr-21101.29", 0x000004, 0x400000, CRC(e9ed4250) SHA1(decd47ab5ac251faa4a6bfd3f83dcaa24631ad2b))
+	ROM_LOAD_VROM("mpr-21102.30", 0x00000a, 0x400000, CRC(06c6d4fc) SHA1(e3a369f26a7a477752ca8459c5bd5b2c44ba5a6e))
+	ROM_LOAD_VROM("mpr-21103.31", 0x000008, 0x400000, CRC(17c4b27a) SHA1(aec6436bf74af251b0c84d4f54b5fbad47b44f4c))
+	ROM_LOAD_VROM("mpr-21104.32", 0x00000e, 0x400000, CRC(f6f80ffb) SHA1(cd7c61cb660ebe7a686fad7a176807da12381f70))
+	ROM_LOAD_VROM("mpr-21105.33", 0x00000c, 0x400000, CRC(99bdb52b) SHA1(8719a9871756d94ce21891082d97e897dcab43b0))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21106.34", 0x000002, 0x400000, CRC(ad2b7981) SHA1(958a6af5266fa9f4361c3b93f51ada2bb018e29b))
+	ROM_LOAD_VROM("mpr-21107.35", 0x000000, 0x400000, CRC(e108ff62) SHA1(8679049ef2c60f614e7a7fe9712815c1d4a89235))
+	ROM_LOAD_VROM("mpr-21108.36", 0x000006, 0x400000, CRC(cddc7a6e) SHA1(e20461d9f13da062c2ad1463a4b22716486a0fa3))
+	ROM_LOAD_VROM("mpr-21109.37", 0x000004, 0x400000, CRC(92d6141d) SHA1(ad26e8451568f1215d7bdc16511d645ddbefc74a))
+	ROM_LOAD_VROM("mpr-21110.38", 0x00000a, 0x400000, CRC(4d6e3148) SHA1(52faf77ab85a6cb794d7ccdc751af444f32f913d))
+	ROM_LOAD_VROM("mpr-21111.39", 0x000008, 0x400000, CRC(0a046d7a) SHA1(b3134c60486baec82b899439cd90b5aa9d7e9a79))
+	ROM_LOAD_VROM("mpr-21112.40", 0x00000e, 0x400000, CRC(9afd9feb) SHA1(068600364d7e8218c02c04c5eef041e0a1e14968))
+	ROM_LOAD_VROM("mpr-21113.41", 0x00000c, 0x400000, CRC(864bf325) SHA1(e78aa9aa03425d473c8337b8546e590687e06226))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21118.21", 0x000000, 0x080000, CRC(598c00f0) SHA1(75e97abd6fff06547b628003c9d6498e3374208c))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21094.22", 0x000000, 0x400000, CRC(c262b80a) SHA1(b9566474612c8359c40c416c909003b462aff3a3))
+	ROM_LOAD16_WORD_SWAP("mpr-21096.24", 0x400000, 0x400000, CRC(0a0021a0) SHA1(6409a88c895ba33a884d7e6f3f5bdded23ea65ac))
+	ROM_LOAD16_WORD_SWAP("mpr-21095.23", 0x800000, 0x400000, CRC(16d27a0a) SHA1(e21582d261ba9a7ee59fe3caf4549d4fe105a76c))
+	ROM_LOAD16_WORD_SWAP("mpr-21097.25", 0xc00000, 0x400000, CRC(0d8033fc) SHA1(d849a99d5f906d3a8f07b8f14183af14fd0d96e9))
+ROM_END
+
+ROM_START(lamachin) /* Step 2.0, Sega game ID# is 833-13664, ROM board ID# 834-13665 L.A.MACHINEGUNS, Security board ID# 837-13666-COM (317-0244-COM security chip) */
+	ROM_REGION64_BE(0x4800000, REGION_USER1, 0) /* program + data ROMs */
+	/* CROM */
+	ROM_LOAD64_WORD_SWAP("epr-21483.17", 0x000006, 0x200000, CRC(940637c2) SHA1(89894b603c17d27f57500ec8030eaa7e0e991479))
+	ROM_LOAD64_WORD_SWAP("epr-21484.18", 0x000004, 0x200000, CRC(58102168) SHA1(38dd9a41f653c0a84ac927b476f014c949454ffa))
+	ROM_LOAD64_WORD_SWAP("epr-21485.19", 0x000002, 0x200000, CRC(f68f7703) SHA1(96d67aa80d6121ccebf1d50f80d509d25bab6386))
+	ROM_LOAD64_WORD_SWAP("epr-21486.20", 0x000000, 0x200000, CRC(64de433f) SHA1(866ae858c5c38397878836460c7418045572aff0))
+
+	/* CROM0 */
+	ROM_LOAD64_WORD_SWAP("mpr-21451.1", 0x800006, 0x400000, CRC(42bdc56c) SHA1(e6fd07a7e9c1c5b090aacb3c68c0db0b0b95b274))
+	ROM_LOAD64_WORD_SWAP("mpr-21452.2", 0x800004, 0x400000, CRC(01ac050c) SHA1(40a144c30db7be30e99ec1164f05ecbc1a7c116f))
+	ROM_LOAD64_WORD_SWAP("mpr-21453.3", 0x800002, 0x400000, CRC(082d98ab) SHA1(48d8efc6dbba9952e69be711a90fbe749ddc60ac))
+	ROM_LOAD64_WORD_SWAP("mpr-21454.4", 0x800000, 0x400000, CRC(97ff94a7) SHA1(f22dc44bc7ed4ad691565973e1aa1f1497c7a184))
+
+	/* CROM1 */
+	ROM_LOAD64_WORD_SWAP("mpr-21455.5", 0x1800006, 0x400000, CRC(0b4a3cc5) SHA1(380e441405da244459b11e2ed7fd1eb9ee9e6d50))
+	ROM_LOAD64_WORD_SWAP("mpr-21456.6", 0x1800004, 0x400000, CRC(73a50547) SHA1(ac441e4b389e5572fdb1eb2378666ba85755cb5c))
+	ROM_LOAD64_WORD_SWAP("mpr-21457.7", 0x1800002, 0x400000, CRC(2034dbd4) SHA1(357729015782fdcd1332c6ad510b2e4c0575979f))
+	ROM_LOAD64_WORD_SWAP("mpr-21458.8", 0x1800000, 0x400000, CRC(b748f5a1) SHA1(c4e2ee16c58f6a8147b1d33626bb6d59abe27164))
+
+	/* CROM2 */
+	ROM_LOAD64_WORD_SWAP("mpr-21459.9", 0x2800006, 0x400000, CRC(71a7b6b3) SHA1(ecfa0b6144a6b1cef2580b1ff8719bef9df13745))
+	ROM_LOAD64_WORD_SWAP("mpr-21460.10", 0x2800004, 0x400000, CRC(02268361) SHA1(c6be05d1df9871585c2c56d6be71ccbb0234ded8))
+	ROM_LOAD64_WORD_SWAP("mpr-21461.11", 0x2800002, 0x400000, CRC(33d8f0da) SHA1(f77fd50b06a05c0809d3e90d70525ff67136908b))
+	ROM_LOAD64_WORD_SWAP("mpr-21462.12", 0x2800000, 0x400000, CRC(03d22ee8) SHA1(cb0c80aefc2aa7127a5f882ecb61c29f2cd3eb4e))
+
+	ROM_REGION(0x2000000, REGION_USER3, ROMREGION_DISPOSE) /* Video ROMs Part 1 */
+	ROM_LOAD_VROM("mpr-21467.26", 0x000002, 0x400000, CRC(73635100) SHA1(70850cbd39ac5ddc443c9c24ac24c554d1565b1a))
+	ROM_LOAD_VROM("mpr-21468.27", 0x000000, 0x400000, CRC(462e5c81) SHA1(05eb1f580a9dcd1f59ccb2791e974325494e5910))
+	ROM_LOAD_VROM("mpr-21469.28", 0x000006, 0x400000, CRC(4ba3f192) SHA1(c9afc434165b4dfcaa856f8d5c954bc1484f38f0))
+	ROM_LOAD_VROM("mpr-21470.29", 0x000004, 0x400000, CRC(670f0df5) SHA1(fcb181231003e6a4225dfaedb36d2814d8137a46))
+	ROM_LOAD_VROM("mpr-21471.30", 0x00000a, 0x400000, CRC(1f07e6e3) SHA1(b4948d5b3763d95a0f8e5364bd41f1a87d1ab468))
+	ROM_LOAD_VROM("mpr-21472.31", 0x000008, 0x400000, CRC(e6dc64a3) SHA1(047681ea60e2714aad9117114cbcf40a70884d1c))
+	ROM_LOAD_VROM("mpr-21473.32", 0x00000e, 0x400000, CRC(d1c9b54a) SHA1(e670431da482a6a58a83ac6b47ab2649033db9c8))
+	ROM_LOAD_VROM("mpr-21474.33", 0x00000c, 0x400000, CRC(aa2f19ae) SHA1(9abae5a2f7719bbc61ae08cf0dc88133234fe202))
+
+	ROM_REGION(0x2000000, REGION_USER4, ROMREGION_DISPOSE) /* Video ROMs Part 2 */
+	ROM_LOAD_VROM("mpr-21475.34", 0x000002, 0x400000, CRC(bae9b381) SHA1(0be17607b27f2733a14183b371fe04b52a6cb416))
+	ROM_LOAD_VROM("mpr-21476.35", 0x000000, 0x400000, CRC(3833df51) SHA1(1ff02356d8af427f5d0e12b513a6fe010db0a9de))
+	ROM_LOAD_VROM("mpr-21477.36", 0x000006, 0x400000, CRC(46032c35) SHA1(4445529a55bfdde5890f13d36716ad2c6be9513e))
+	ROM_LOAD_VROM("mpr-21478.37", 0x000004, 0x400000, CRC(35ef75b8) SHA1(a115d94f87a29aec87434bd9fcbbeeece5f558cd))
+	ROM_LOAD_VROM("mpr-21479.38", 0x00000a, 0x400000, CRC(783e8ece) SHA1(6ad89c5f8c8583859830b9f1c54a144630e13203))
+	ROM_LOAD_VROM("mpr-21480.39", 0x000008, 0x400000, CRC(c947bcb8) SHA1(15efe0541c068263a8902ae2bbe0f4614f68914c))
+	ROM_LOAD_VROM("mpr-21481.40", 0x00000e, 0x400000, CRC(6ce566ac) SHA1(cfacc090cce3cfcfde73d5ed9439ff96c1a35f48))
+	ROM_LOAD_VROM("mpr-21482.41", 0x00000c, 0x400000, CRC(e995f554) SHA1(274aed8361884137a4b52153720ae4dc4b75747b))
+
+	ROM_REGION(0x080000, REGION_CPU2, 0) /* 68000 code */
+	ROM_LOAD16_WORD_SWAP("epr-21487.21", 0x000000, 0x080000, CRC(c2942448) SHA1(71836a4106b6f5a63f34db09503ae538dd3320db))
+
+	ROM_REGION16_BE(0x1000000, REGION_SOUND1, 0) /* SCSP samples */
+	ROM_LOAD16_WORD_SWAP("mpr-21463.22", 0x000000, 0x400000, CRC(0e6d6c0e) SHA1(d703c1021cf9169aec9b054d34f2ef0284fcfcb3))
+	ROM_LOAD16_WORD_SWAP("mpr-21465.24", 0x400000, 0x400000, CRC(1a62d925) SHA1(a3a8047f1898dfd76fe1747df18bfc1e87bf35bd))
+	ROM_LOAD16_WORD_SWAP("mpr-21464.23", 0x800000, 0x400000, CRC(8230c1de) SHA1(6ba3bc72a55d5ce79f37804348064c50431fd490))
+	ROM_LOAD16_WORD_SWAP("mpr-21466.25", 0xc00000, 0x400000, CRC(ca20359e) SHA1(1948f71f7eea27f757f0d508ee1390aeb576a8fa))
+ROM_END
 
 /* Model 3 Step 1.0 */
-GAME(1996, vf3, 0, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision D)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1996, vf3c, vf3, model3_10, model3, vf3, ROT0, "Sega", "Virtua Fighter 3 (Revision C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1996, vf3tb, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 Team Battle", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, bassdx, 0, model3_10, bass, bass, ROT0, "Sega", "Sega Bass Fishing Deluxe", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, getbassur, bassdx, model3_10, bass, bass, ROT0, "Sega", "Get Bass: Sega Bass Fishing Upright", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, getbass, bassdx, model3_10, bass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
+GAME(1996, vf3, 0, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision D)", 0) /* Japan, U.S.A., Export, Asia */
+GAME(1996, vf3c, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision C)", 0) /* Japan, U.S.A., Export, Asia */
+GAME(1996, vf3a, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision A)", 0) /* Japan, U.S.A., Export */
+GAME(1996, vf3tb, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 Team Battle", 0) /* Japan, U.S.A., Export, Asia */
+GAME(1997, bassdx, 0, model3_10, getbass, getbass, ROT0, "Sega", "Sega Bass Fishing Deluxe", 0)
+GAME(1997, getbassdx, bassdx, model3_10, getbass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing Deluxe", 0)
+GAME(1997, getbassur, bassdx, model3_10, bass, vs215, ROT0, "Sega", "Get Bass: Sega Bass Fishing Upright", 0)
+GAME(1997, getbass, bassdx, model3_10, getbass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing", 0)
 
 /* Model 3 Step 1.5 */
-GAME(1996, scud, 0, model3_15, scud, scud, ROT0, "Sega", "Scud Race / Sega Super GT - Twin/DX", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1996, scudau, scud, model3_15, scud, scud, ROT0, "Sega", "Scud Race - Twin/DX (Australia)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, scudplus, scud, model3_15, scud, scudp, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX (Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, lostwsga, 0, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, vs215, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Export, USA)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, lemans24, 0, model3_15, scud, lemans24, ROT0, "Sega", "Le Mans 24 (Revision B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, vs29815, vs298, model3_15, model3, vs29815, ROT0, "Sega", "Virtua Striker 2 '98 (Step 1.5)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
+GAME(1996, scud, 0, model3_15_dsbz80, scud, scud, ROT0, "Sega", "Scud Race / Sega Super GT - Twin/DX", 0) /* Japan, USA, Export */
+GAME(1996, scuddx, scud, model3_15_dsbz80, scud, scuddx, ROT0, "Sega", "Scud Race / Sega Super GT - Deluxe (Revision A)", 0) /* Japan, USA, Export */
+GAME(1996, scuddxo, scud, model3_15_dsbz80, scud, scuddxo, ROT0, "Sega", "Scud Race / Sega Super GT - Deluxe", 0) /* Japan, USA, Export */
+GAME(1996, scudau, scud, model3_15_dsbz80, scud, scudau, ROT0, "Sega", "Scud Race - Twin/DX (Australia)", 0)
+GAME(1997, scudplus, scud, model3_15_dsbz80, scud, scudplus, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX (Revision A)", 0) /* Japan, USA, Export */
+GAME(1997, scudplusa, scud, model3_15_dsbz80, scud, scudplus, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX", 0) /* Japan, USA, Export */
+GAME(1997, lostwsga, 0, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (Revision A)", 0)
+GAME(1997, lostwsgp, lostwsga, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (location test)", 0) /* Japan, USA, Export, Koala */
+GAME(1997, vs215, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Export, USA)", 0)
+GAME(1997, vs215o, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Japan, test/debug?)", 0) /* test/debug version with render/CPU data displayed on screen */
+GAME(1997, lemans24, 0, model3_15, lemans24, lemans24, ROT0, "Sega", "Le Mans 24 (Revision B)", 0)
+GAME(1998, vs29815, vs298, model3_15, model3, vs29815, ROT0, "Sega", "Virtua Striker 2 '98 (Step 1.5)", 0)
+GAME(1998, vs29915, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99.1 (Step 1.5, Export, USA, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
+GAME(1998, vs29915a, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99 (Step 1.5, Export, USA)", 0)
+GAME(1998, vs29915j, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99.1 (Step 1.5, Japan, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
 
 /* Model 3 Step 2.0 */
-GAME(1997, vs2, 0, model3_20, model3, vs2, ROT0, "Sega", "Virtua Striker 2 (Step 2.0, Export, USA)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, harley, 0, model3_20, harley, harley, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1997, harleya, harley, model3_20, harley, harley, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, srally2, 0, model3_20, scud, srally2, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, srally2dx, srally2, model3_20, scud, srally2, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship Deluxe", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, von2, 0, model3_20, model3, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, von254g, von2, model3_20, model3, model3_20, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.4", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, fvipers2, 0, model3_20, model3, model3_20, ROT0, "Sega", "Fighting Vipers 2 (Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, vs298, 0, model3_20, model3, vs298, ROT0, "Sega", "Virtua Striker 2 '98 (Step 2.0)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, vs2v991, 0, model3_20, model3, vs2v991, ROT0, "Sega", "Virtua Striker 2 '99.1 (Export, USA, Revision B)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, vs299, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
+GAME(1997, vs2, 0, model3_20, model3, model3_20, ROT0, "Sega", "Virtua Striker 2 (Step 2.0, Export, USA)", 0)
+GAME(1997, harley, 0, model3_20, harley, model3_20, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision B)", 0)
+GAME(1997, harleya, harley, model3_20, harley, model3_20, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision A)", 0)
+GAME(1998, lamachin, 0, model3_20, oceanhun, lamachin, ROT0, "Sega", "L.A. Machineguns", 0)
+GAME(1998, oceanhun, 0, model3_20, oceanhun, oceanhun, ROT0, "Sega", "The Ocean Hunter (Revision A)", 0)
+GAME(1998, oceanhuna, oceanhun, model3_20, oceanhun, oceanhun, ROT0, "Sega", "The Ocean Hunter", 0)
+GAME(1998, skichamp, 0, model3_20, skichamp, skichamp, ROT0, "Sega", "Ski Champ", 0)
+GAME(1998, srally2, 0, model3_20_dsb2, srally2, srally2, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship", 0) /* No region specified or selectable */
+GAME(1998, srally2p, srally2, model3_20_dsb2, srally2, srally2p, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship (prototype, 29 Dec 1997)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
+GAME(1998, srally2pa, srally2, model3_20_dsb2, srally2, srally2pa, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship (prototype, 8 Dec 1997)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
+GAME(1998, srally2dx, srally2, model3_20, srally2, srally2dx, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship Deluxe", 0)
+GAME(1998, von2, 0, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision B)", 0) /* No region specified or selectable */
+GAME(1998, von2a, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision A)", 0) /* No region specified or selectable */
+GAME(1998, von2o, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram", 0) /* No region specified or selectable */
+GAME(1998, von254g, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.4", 0) /* No region specified or selectable */
+GAME(1998, fvipers2, 0, model3_20, model3, fvipers2, ROT0, "Sega", "Fighting Vipers 2 (Revision A)", 0)
+GAME(1998, fvipers2o, fvipers2, model3_20, model3, fvipers2, ROT0, "Sega", "Fighting Vipers 2", 0)
+GAME(1998, vs298, 0, model3_20, model3, vs298, ROT0, "Sega", "Virtua Striker 2 '98 (Step 2.0)", 0)
+GAME(1998, vs2v991, 0, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99.1 (Export, USA, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
+GAME(1998, vs299a, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA, Revision A)", 0)
+GAME(1998, vs299, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA)", 0)
+GAME(1998, vs299j, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99.1 (Japan, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
 
 /* Model 3 Step 2.1 */
-GAME(1998, daytona2, 0, model3_21, daytona2, daytona2, ROT0, "Sega", "Daytona USA 2: Battle on the Edge (Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, dayto2pe, 0, model3_21, daytona2, dayto2pe, ROT0, "Sega", "Daytona USA 2: Power Edition", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, dirtdvls, 0, model3_21, model3, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, dirtdvlsau, dirtdvls, model3_21, model3, dirtdvls, ROT0, "Sega", "Dirt Devils (Australia, Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, swtrilgy, 0, model3_21, swtrilgy, swtrilgy, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (Revision A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, swtrilgya, swtrilgy, model3_21, swtrilgy, swtrilga, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1998, spikeout, 0, model3_21, model3, spikeout, ROT0, "Sega", "Spikeout (Revision C)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1999, spikeofe, 0, model3_21, model3, spikeofe, ROT0, "Sega", "Spikeout Final Edition", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1999, eca, 0, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Export)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
-GAME(1999, ecau, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (USA)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_NO_SOUND)
+GAME(1998, daytona2, 0, model3_21_dsb2, scud, daytona2, ROT0, "Sega", "Daytona USA 2: Battle on the Edge (Revision A)", 0)
+GAME(1998, dayto2pe, 0, model3_21_dsb2, scud, dayto2pe, ROT0, "Sega", "Daytona USA 2: Power Edition", 0)
+GAME(1998, dirtdvls, 0, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Revision A)", 0)
+GAME(1998, dirtdvlsu, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (USA, Revision A)", 0)
+GAME(1998, dirtdvlsau, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Australia, Revision A)", 0)
+GAME(1998, dirtdvlsj, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Japan, Revision A)", 0)
+GAME(1998, dirtdvlsg, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Ver. G?)", 0) /* Game Assignments shows EXPORT */
+GAME(1998, swtrilgy, 0, model3_21_dsb2, swtrilgy, swtrilgy, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (Revision A)", 0)
+GAME(1998, swtrilgya, swtrilgy, model3_21_dsb2, swtrilgy, swtrilgya, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade", 0)
+GAME(1998, swtrilgyp, swtrilgy, model3_21_dsb2, swtrilgy, swtrilgyp, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (location test, 16.09.98)", 0) /* Japan, USA, Australia, Korea, Export */
+GAME(1998, spikeout, 0, model3_21_dsb2, model3, spikeout, ROT0, "Sega", "Spikeout (Revision C)", 0)
+GAME(1999, spikeofe, 0, model3_21_dsb2, model3, spikeofe, ROT0, "Sega", "Spikeout Final Edition", 0)
+GAME(1998, magtruck, 0, model3_21, magtruck, magtruck, ROT0, "Sega", "Magical Truck Adventure (Export)", 0)
+GAME(1999, eca, 0, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Export)", 0)
+GAME(1999, ecaj, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Japan)", 0)
+GAME(1999, ecau, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (USA)", 0)
+GAME(1999, ecap, eca, model3_21, eca, ecap, ROT0, "Sega", "Emergency Call Ambulance (US location test?)", 0)
 

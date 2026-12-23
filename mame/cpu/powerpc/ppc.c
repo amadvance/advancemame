@@ -255,6 +255,7 @@ typedef struct {
 
 	/* STUFF added for the 6xx series */
 	UINT32 dec, dec_frac;
+	UINT64 dec_due; /* total cycles of the 603 when the decrementer expires */
 	UINT32 fpscr;
 
 	FPR fpr[32];
@@ -469,7 +470,12 @@ INLINE void ppc_write_timebase_h(UINT32 tbh)
 
 INLINE UINT32 read_decrementer(void)
 {
-	int cycles = ppc_dec_base_icount - ppc_icount;
+	int cycles;
+
+	if (IS_PPC603())
+		return (UINT32)((ppc.dec_due - activecpu_gettotalcycles64() + bus_freq_multiplier * 2 - 1) / (bus_freq_multiplier * 2)) - 1;
+
+	cycles = ppc_dec_base_icount - ppc_icount;
 
 	/* decrementer is decremented once every four bus clock cycles, so adjust the cycles accordingly */
 	return DEC - (cycles / (bus_freq_multiplier * 2));
@@ -485,27 +491,43 @@ static void ppc602_schedule_decrementer(void)
 	ppc_dec_trigger_cycle = (due <= (unsigned)ppc_icount) ? ppc_icount - (int)due : -1;
 }
 
+/**
+ * Schedules the exception of the decrementer in the current time slice.
+ *
+ * The time is kept in total cycles, and not in the count of the slice, because
+ * a slice can be cut by the scheduler when a device sets a timer.
+ */
+static void ppc603_schedule_decrementer(void)
+{
+	UINT64 now = activecpu_gettotalcycles64();
+
+	if (ppc.dec_due <= now) {
+		ppc.interrupt_pending |= 0x2;
+		/* it continues to count from 0xffffffff */
+		ppc.dec_due += (UINT64)(bus_freq_multiplier * 2) << 32;
+	}
+
+	ppc_dec_trigger_cycle = ppc.dec_due - now < (unsigned)ppc_icount ? ppc_icount - (int)(ppc.dec_due - now) : -1;
+}
+
 INLINE void write_decrementer(UINT32 value)
 {
 	UINT32 previous = read_decrementer();
-	ppc_dec_base_icount = ppc_icount + (ppc_dec_base_icount - ppc_icount) % (bus_freq_multiplier * 2);
 
-	if (IS_PPC602()) {
+	if (IS_PPC603()) {
 		if (!(previous & 0x80000000) && (value & 0x80000000))
-			ppc.interrupt_pending |= 2;
-		DEC = value;
-		ppc602_schedule_decrementer();
+			ppc.interrupt_pending |= 0x2;
+		ppc.dec_due = activecpu_gettotalcycles64() + ((UINT64)value + 1) * (bus_freq_multiplier * 2);
+		ppc603_schedule_decrementer();
 		return;
 	}
 
-	DEC = value;
+	ppc_dec_base_icount = ppc_icount + (ppc_dec_base_icount - ppc_icount) % (bus_freq_multiplier * 2);
 
-	/* check if decrementer exception occurs during execution */
-	if ((UINT32)(DEC - ppc_icount) > (UINT32)(DEC)) {
-		ppc_dec_trigger_cycle = ppc_icount - DEC;
-	} else {
-		ppc_dec_trigger_cycle = 0x7fffffff;
-	}
+	if (!(previous & 0x80000000) && (value & 0x80000000))
+		ppc.interrupt_pending |= 2;
+	DEC = value;
+	ppc602_schedule_decrementer();
 }
 
 #define SPR602_ESASRR 0x3db
@@ -531,13 +553,6 @@ INLINE void ppc_set_spr(int spr, UINT32 value)
 	if (IS_PPC602() || IS_PPC603()) {
 		switch (spr) {
 		case SPR603E_DEC :
-			if (!IS_PPC602() && (value & 0x80000000) && !(DEC & 0x80000000)) {
-				/* trigger interrupt */
-#if HAS_PPC603
-				if (IS_PPC603())
-					ppc603_exception(EXCEPTION_DECREMENTER);
-#endif
-			}
 			write_decrementer(value);
 			return;
 
@@ -1023,6 +1038,7 @@ static void ppc_init_state(void)
 	state_save_register_item("ppc", 0, ppc.tb_cycles);
 	state_save_register_item("ppc", 0, ppc.dec);
 	state_save_register_item("ppc", 0, ppc.dec_frac);
+	state_save_register_item("ppc", 0, ppc.dec_due);
 	state_save_register_item("ppc", 0, ppc.fpscr);
 	state_save_register_item("ppc", 0, ppc.lt);
 	state_save_register_item("ppc", 0, ppc.sp);
@@ -1106,6 +1122,7 @@ static void ppc603_init(int index, int clock, const void* _config, int (*irqcall
 #if PPC603_JIT_SUPPORTED
 	ppc602_direct_maps[index].count = 0;
 	ppc602_direct_maps[index].interpreted_count = 0;
+	ppc602_direct_maps[index].call_count = 0;
 	state_save_register_func_postload_int(ppc602_jit_clear, index);
 #endif
 	ppc_init();
@@ -1252,6 +1269,7 @@ static void ppc602_init(int index, int clock, const void* _config, int (*irqcall
 
 	ppc602_direct_maps[index].count = 0;
 	ppc602_direct_maps[index].interpreted_count = 0;
+	ppc602_direct_maps[index].call_count = 0;
 #if PPC602_JIT_SUPPORTED
 	state_save_register_func_postload_int(ppc602_jit_clear, index);
 #endif

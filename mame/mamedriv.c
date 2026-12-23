@@ -4611,46 +4611,74 @@ const game_driver * const drivers[] =
 	/* Sega Model 3 Games */
 
 	/* Step 1.0 */
-	DRIVER( vf3 )		/* 1996 */
-	DRIVER( vf3c )		/* 1996 */
-	DRIVER( vf3tb )		/* 1996 */
+	DRIVER( vf3 )	/* 1996 */
+	DRIVER( vf3c )	/* 1996 */
+	DRIVER( vf3a )	/* 1996 */
+	DRIVER( vf3tb )	/* 1996 */
 	DRIVER( bassdx )	/* 1997 */
+	DRIVER( getbassdx )	/* 1997 */
 	DRIVER( getbassur )	/* 1997 */
 	DRIVER( getbass )	/* 1997 */
 
 	/* Step 1.5 */
-	DRIVER( scud )		/* 1996 */
+	DRIVER( scud )	/* 1996 */
+	DRIVER( scuddx )	/* 1996 */
+	DRIVER( scuddxo )	/* 1996 */
 	DRIVER( scudau )	/* 1996 */
 	DRIVER( scudplus )	/* 1997 */
+	DRIVER( scudplusa )	/* 1997 */
 	DRIVER( lostwsga )	/* 1997 */
-	DRIVER( vs215 )		/* 1997 */
+	DRIVER( lostwsgp )	/* 1997 */
+	DRIVER( vs215 )	/* 1997 */
+	DRIVER( vs215o )	/* 1997 */
 	DRIVER( lemans24 )	/* 1997 */
 	DRIVER( vs29815 )	/* 1998 */
+	DRIVER( vs29915 )	/* 1998 */
+	DRIVER( vs29915a )	/* 1998 */
+	DRIVER( vs29915j )	/* 1998 */
 
 	/* Step 2.0 */
-	DRIVER( vs2 )		/* 1997 */
+	DRIVER( vs2 )	/* 1997 */
 	DRIVER( harley )	/* 1997 */
 	DRIVER( harleya )	/* 1997 */
+	DRIVER( lamachin )	/* 1998 */
+	DRIVER( oceanhun )	/* 1998 */
+	DRIVER( oceanhuna )	/* 1998 */
+	DRIVER( skichamp )	/* 1998 */
 	DRIVER( srally2 )	/* 1998 */
+	DRIVER( srally2p )	/* 1998 */
+	DRIVER( srally2pa )	/* 1998 */
 	DRIVER( srally2dx )	/* 1998 */
-	DRIVER( von2 )		/* 1998 */
+	DRIVER( von2 )	/* 1998 */
+	DRIVER( von2a )	/* 1998 */
+	DRIVER( von2o )	/* 1998 */
 	DRIVER( von254g )	/* 1998 */
 	DRIVER( fvipers2 )	/* 1998 */
-	DRIVER( vs298 )		/* 1998 */
+	DRIVER( fvipers2o )	/* 1998 */
+	DRIVER( vs298 )	/* 1998 */
 	DRIVER( vs2v991 )	/* 1998 */
-	DRIVER( vs299 )		/* 1998 */
+	DRIVER( vs299a )	/* 1998 */
+	DRIVER( vs299 )	/* 1998 */
+	DRIVER( vs299j )	/* 1998 */
 
 	/* Step 2.1 */
 	DRIVER( daytona2 )	/* 1998 */
 	DRIVER( dayto2pe )	/* 1998 */
 	DRIVER( dirtdvls )	/* 1998 */
+	DRIVER( dirtdvlsu )	/* 1998 */
 	DRIVER( dirtdvlsau )	/* 1998 */
+	DRIVER( dirtdvlsj )	/* 1998 */
+	DRIVER( dirtdvlsg )	/* 1998 */
 	DRIVER( swtrilgy )	/* 1998 */
 	DRIVER( swtrilgya )	/* 1998 */
+	DRIVER( swtrilgyp )	/* 1998 */
 	DRIVER( spikeout )	/* 1998 */
 	DRIVER( spikeofe )	/* 1999 */
-	DRIVER( eca )		/* 1999 */
-	DRIVER( ecau )		/* 1999 */
+	DRIVER( magtruck )	/* 1998 */
+	DRIVER( eca )	/* 1999 */
+	DRIVER( ecaj )	/* 1999 */
+	DRIVER( ecau )	/* 1999 */
+	DRIVER( ecap )	/* 1999 */
 
 
 	/* Deniam games */

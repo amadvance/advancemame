@@ -51,6 +51,8 @@ typedef ptrdiff_t GLintptr;
 #define GL_ONE_MINUS_DST_ALPHA 0x0305
 #define GL_DST_COLOR 0x0306
 #define GL_ONE_MINUS_DST_COLOR 0x0307
+#define GL_KEEP 0x1E00
+#define GL_INCR 0x1E02
 #define GL_NEVER 0x0200
 #define GL_LESS 0x0201
 #define GL_EQUAL 0x0202
@@ -80,12 +82,15 @@ typedef ptrdiff_t GLintptr;
 #define GL_VERSION 0x1F02
 #define GL_NEAREST 0x2600
 #define GL_LINEAR 0x2601
+#define GL_LINEAR_MIPMAP_NEAREST 0x2701
+#define GL_LINEAR_MIPMAP_LINEAR 0x2703
 #define GL_TEXTURE_MAG_FILTER 0x2800
 #define GL_TEXTURE_MIN_FILTER 0x2801
 #define GL_TEXTURE_WRAP_S 0x2802
 #define GL_TEXTURE_WRAP_T 0x2803
 #define GL_REPEAT 0x2901
 #define GL_CLAMP_TO_EDGE 0x812F
+#define GL_TEXTURE_MAX_LEVEL 0x813D
 #define GL_MIRRORED_REPEAT 0x8370
 #define GL_RGBA8 0x8058
 #define GL_DEPTH_STENCIL_ATTACHMENT 0x821A
@@ -111,6 +116,7 @@ typedef ptrdiff_t GLintptr;
 	F(void, BindBuffer, (GLenum, GLuint)) \
 	F(void, BindFramebuffer, (GLenum, GLuint)) \
 	F(void, BindRenderbuffer, (GLenum, GLuint)) \
+	F(void, BindSampler, (GLuint, GLuint)) \
 	F(void, BindTexture, (GLenum, GLuint)) \
 	F(void, BindVertexArray, (GLuint)) \
 	F(void, BlendFunc, (GLenum, GLenum)) \
@@ -138,6 +144,7 @@ typedef ptrdiff_t GLintptr;
 	F(void, GenBuffers, (GLsizei, GLuint*)) \
 	F(void, GenFramebuffers, (GLsizei, GLuint*)) \
 	F(void, GenRenderbuffers, (GLsizei, GLuint*)) \
+	F(void, GenSamplers, (GLsizei, GLuint*)) \
 	F(void, GenTextures, (GLsizei, GLuint*)) \
 	F(void, GenVertexArrays, (GLsizei, GLuint*)) \
 	F(GLenum, GetError, (void)) \
@@ -152,8 +159,11 @@ typedef ptrdiff_t GLintptr;
 	F(void, PixelStorei, (GLenum, GLint)) \
 	F(void, ReadPixels, (GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void*)) \
 	F(void, RenderbufferStorage, (GLenum, GLenum, GLsizei, GLsizei)) \
+	F(void, SamplerParameteri, (GLuint, GLenum, GLint)) \
 	F(void, Scissor, (GLint, GLint, GLsizei, GLsizei)) \
 	F(void, ShaderSource, (GLuint, GLsizei, const GLchar* const*, const GLint*)) \
+	F(void, StencilFunc, (GLenum, GLint, GLuint)) \
+	F(void, StencilOp, (GLenum, GLenum, GLenum)) \
 	F(void, TexImage2D, (GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*)) \
 	F(void, TexParameteri, (GLenum, GLenum, GLint)) \
 	F(void, TexSubImage2D, (GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, const void*)) \
@@ -225,6 +235,12 @@ int osd_gl_is_active(void);
  * call it, and without the renderer in use it has no effect.
  */
 void osd_gl_layer_write(int min_y, int max_y);
+
+/*
+ * Get the pixels of the output covered by a pixel of the bitmap, to draw an
+ * image with the resolution of the output. Only for the render function.
+ */
+void osd_gl_output_scale(float* scale_x, float* scale_y);
 
 /* set the depth used by Clear(), with the function available in the context */
 void osd_gl_clear_depth(const struct osd_gl_api* gl, GLfloat depth);

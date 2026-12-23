@@ -7,7 +7,7 @@
 
 struct LSI53C810interface {
 	SCSIConfigTable* scsidevs; /* SCSI devices */
-	void (*irq_callback)(void); /* IRQ callback */
+	void (*irq_callback)(int state); /* IRQ callback */
 	void (*dma_callback)(UINT32, UINT32, int, int); /* DMA callback */
 	UINT32 (*fetch)(UINT32 dsp);
 };

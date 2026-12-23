@@ -86,6 +86,12 @@
  *   More hardware information at http://www.netbsd.org/Ports/bebox/hardware.html
  */
 
+/*
+ * Differences from MAME:
+ * The interrupt of the LSI53C810 follows the state of the chip, that clears it
+ * when ISTAT is read, instead of being a pulse.
+ */
+
 #include "includes/bebox.h"
 #include "vidhrdw/pc_vga.h"
 #include "vidhrdw/cirrus.h"
@@ -746,10 +752,9 @@ static UINT32 scsi53c810_fetch(UINT32 dsp)
 	return BYTE_REVERSE32(result);
 }
 
-static void scsi53c810_irq_callback(void)
+static void scsi53c810_irq_callback(int state)
 {
-	bebox_set_irq_bit(21, 1);
-	bebox_set_irq_bit(21, 0);
+	bebox_set_irq_bit(21, state);
 }
 
 static void scsi53c810_dma_callback(UINT32 src, UINT32 dst, int length, int byteswap)

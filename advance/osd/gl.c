@@ -91,6 +91,8 @@ static struct {
 	unsigned ui_size_x;
 	unsigned ui_size_y;
 	struct osd_gl_image image; /**< Image of the last frame. */
+	float scale_x; /**< Pixels of the output for each pixel of the bitmap of the game. */
+	float scale_y;
 	GLuint capture_framebuffer;
 	GLuint capture_texture;
 	unsigned capture_size_x;
@@ -176,6 +178,12 @@ void osd_gl_clear_depth(const struct osd_gl_api* gl, GLfloat depth)
 		gl->ClearDepthf(depth);
 	else
 		gl->ClearDepth(depth);
+}
+
+void osd_gl_output_scale(float* scale_x, float* scale_y)
+{
+	*scale_x = GL.scale_x;
+	*scale_y = GL.scale_y;
 }
 
 void osd_gl_renderer_set(const struct osd_gl_renderer* renderer)
@@ -475,6 +483,11 @@ adv_error advance_gl_frame(struct advance_video_context* context, struct advance
 		return -1;
 	if (ret > 0 && gl_start() != 0)
 		return -1;
+
+	GL.scale_x = (float)visible_x * output_x / size_x / context->state.game_visible_size_x;
+	GL.scale_y = (float)visible_y * output_y / size_y / context->state.game_visible_size_y;
+	if (context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY)
+		SWAP(float, GL.scale_x, GL.scale_y);
 
 	/* the first frames can be drawn before the start of the game */
 	if (GL.renderer) {

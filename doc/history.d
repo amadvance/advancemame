@@ -15,7 +15,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
 		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included. AdvanceMAME also runs 517 games that are not
+		are not included. AdvanceMAME also runs 577 games that are not
 		working or not present in MAME 0.290, listed at the end of this
 		section.
 	) Added a selection of homebrew games, hacks, translations and ports not
@@ -39,7 +39,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 	) Added Just-In-Time (JIT) dynamic recompilation support powered by the SLJIT
 		library for supported CPU and DSP architectures: SH-2 (ST-V), SH-3 (Cave CV1000),
 		MIPS III (Killer Instinct, Midway Seattle/Vegas), Sony PlayStation / PSX
-		(MIPS R3000A derivative), PowerPC 602 (Konami M2), ADSP-2100 DSP core,
+		(MIPS R3000A derivative), PowerPC 602 (Konami M2), PowerPC 603
+		(Sega Model 3), ADSP-2100 DSP core,
 		ADSP-2106x SHARC DSP (Sega Model 2B, Konami GTI Club, Hornet, NWK-TR
 		and ZR107) and the Konami M2 Bulldog sound DSP, featuring shared block
 		caching and polling loop idle optimizations.
@@ -63,13 +64,14 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		parsing, PNG and JPEG image loading, view selection, aspect ratio correction,
 		and automatic artwork packaging.
 	) Added the `misc_render` option to select the rendering quality of the
-		3dfx Voodoo, 3DO M2 and Gaelco 3D graphics. With the `software`
-		value the textures are point sampled only when the emulation doesn't
-		run at full speed, before skipping frames.
+		3dfx Voodoo, 3DO M2, Sega Model 3 and Gaelco 3D graphics. With the
+		`software` value the textures are point sampled only when the emulation
+		doesn't run at full speed, before skipping frames.
 	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI and
-		Sammy Atomiswave games, and of the 3dfx Voodoo 1 and 2 graphics. The
-		default `misc_render auto` selects it if the graphics card supports it,
-		also on the Raspberry Pi 4, with the `sdl` and `drm` drivers.
+		Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
+		Sega Model 3 games. The default `misc_render auto` selects it if the
+		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
+		and `drm` drivers.
 	) The F1 help screen shows the analog controls of the game as labeled
 		stylized controls, uses the game specific input names and highlights
 		the assigned keys with the player color.
@@ -112,9 +114,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 517 working games that MAME doesn't have or reports as not
+	in addition, 577 working games that MAME doesn't have or reports as not
 	working. 181 of them are not present in MAME at all, like homebrew
-	games, hacks, translations and ports. The other 336 are present in MAME,
+	games, hacks, translations and ports. The other 396 are present in MAME,
 	but MAME reports them as not working, while AdvanceMAME runs them, with
 	an emulation optimized to run also on low-end hardware. They are listed
 	below, grouped by platform, with description, year, manufacturer and
@@ -481,6 +483,67 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		topskatruo - Top Skater (USA) (1997, Sega) - Sports
 		topskatru - Top Skater (USA, Revision A) (1997, Sega) - Sports
 		waverunr - Wave Runner (Revision A) (1996, Sega) - Driving
+	Sega Model 3, not working in MAME:
+		von2o - Cyber Troopers Virtual-On: Oratorio Tangram (1998, Sega) - Shooter
+		von2a - Cyber Troopers Virtual-On: Oratorio Tangram (Revision A) (1998, Sega) - Shooter
+		von2 - Cyber Troopers Virtual-On: Oratorio Tangram (Revision B) (1998, Sega) - Shooter
+		von254g - Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.4 (1998, Sega) - Shooter
+		daytona2 - Daytona USA 2: Battle on the Edge (Revision A) (1998, Sega) - Driving
+		dayto2pe - Daytona USA 2: Power Edition (1998, Sega) - Driving
+		dirtdvlsau - Dirt Devils (Australia, Revision A) (1998, Sega) - Driving
+		dirtdvls - Dirt Devils (Export, Revision A) (1998, Sega) - Driving
+		dirtdvlsg - Dirt Devils (Export, Ver. G?) (1998, Sega) - Driving
+		dirtdvlsj - Dirt Devils (Japan, Revision A) (1998, Sega) - Driving
+		dirtdvlsu - Dirt Devils (USA, Revision A) (1998, Sega) - Driving
+		eca - Emergency Call Ambulance (Export) (1999, Sega) - Driving
+		ecaj - Emergency Call Ambulance (Japan) (1999, Sega) - Driving
+		ecap - Emergency Call Ambulance (US location test?) (1999, Sega) - Driving
+		ecau - Emergency Call Ambulance (USA) (1999, Sega) - Driving
+		fvipers2o - Fighting Vipers 2 (1998, Sega) - Fighter
+		fvipers2 - Fighting Vipers 2 (Revision A) (1998, Sega) - Fighter
+		getbass - Get Bass: Sega Bass Fishing (1997, Sega) - Sports
+		getbassdx - Get Bass: Sega Bass Fishing Deluxe (1997, Sega) - Sports
+		getbassur - Get Bass: Sega Bass Fishing Upright (1997, Sega) - Sports
+		harleya - Harley-Davidson and L.A. Riders (Revision A) (1997, Sega) - Driving
+		harley - Harley-Davidson and L.A. Riders (Revision B) (1997, Sega) - Driving
+		lamachin - L.A. Machineguns (1998, Sega) - Shooter
+		lemans24 - Le Mans 24 (Revision B) (1997, Sega) - Driving
+		magtruck - Magical Truck Adventure (Export) (1998, Sega) - Platform
+		scudau - Scud Race - Twin/DX (Australia) (1996, Sega) - Driving
+		scuddxo - Scud Race / Sega Super GT - Deluxe (1996, Sega) - Driving
+		scuddx - Scud Race / Sega Super GT - Deluxe (Revision A) (1996, Sega) - Driving
+		scud - Scud Race / Sega Super GT - Twin/DX (1996, Sega) - Driving
+		scudplusa - Scud Race Plus / Sega Super GT Plus - Twin/DX (1997, Sega) - Driving
+		scudplus - Scud Race Plus / Sega Super GT Plus - Twin/DX (Revision A) (1997, Sega) - Driving
+		bassdx - Sega Bass Fishing Deluxe (1997, Sega) - Sports
+		srally2 - Sega Rally 2: Sega Rally Championship (1998, Sega) - Driving
+		srally2dx - Sega Rally 2: Sega Rally Championship Deluxe (1998, Sega) - Driving
+		skichamp - Ski Champ (1998, Sega) - Sports
+		spikeout - Spikeout (Revision C) (1998, Sega) - Fighter
+		spikeofe - Spikeout Final Edition (1999, Sega) - Fighter
+		swtrilgya - Star Wars Trilogy Arcade (1998, Sega / LucasArts) - Shooter
+		swtrilgyp - Star Wars Trilogy Arcade (location test, 16.09.98) (1998, Sega / LucasArts) - Shooter
+		swtrilgy - Star Wars Trilogy Arcade (Revision A) (1998, Sega / LucasArts) - Shooter
+		lostwsgp - The Lost World: Jurassic Park (location test) (1997, Sega) - Shooter
+		lostwsga - The Lost World: Jurassic Park (Revision A) (1997, Sega) - Shooter
+		oceanhuna - The Ocean Hunter (1998, Sega) - Shooter
+		oceanhun - The Ocean Hunter (Revision A) (1998, Sega) - Shooter
+		vf3a - Virtua Fighter 3 (Revision A) (1996, Sega) - Fighter
+		vf3c - Virtua Fighter 3 (Revision C) (1996, Sega) - Fighter
+		vf3 - Virtua Fighter 3 (Revision D) (1996, Sega) - Fighter
+		vf3tb - Virtua Fighter 3 Team Battle (1996, Sega) - Fighter
+		vs29815 - Virtua Striker 2 '98 (Step 1.5) (1998, Sega) - Sports
+		vs298 - Virtua Striker 2 '98 (Step 2.0) (1998, Sega) - Sports
+		vs299 - Virtua Striker 2 '99 (Export, USA) (1998, Sega) - Sports
+		vs299a - Virtua Striker 2 '99 (Export, USA, Revision A) (1998, Sega) - Sports
+		vs29915a - Virtua Striker 2 '99 (Step 1.5, Export, USA) (1998, Sega) - Sports
+		vs2v991 - Virtua Striker 2 '99.1 (Export, USA, Revision B) (1998, Sega) - Sports
+		vs299j - Virtua Striker 2 '99.1 (Japan, Revision B) (1998, Sega) - Sports
+		vs29915 - Virtua Striker 2 '99.1 (Step 1.5, Export, USA, Revision B) (1998, Sega) - Sports
+		vs29915j - Virtua Striker 2 '99.1 (Step 1.5, Japan, Revision B) (1998, Sega) - Sports
+		vs215 - Virtua Striker 2 (Step 1.5, Export, USA) (1997, Sega) - Sports
+		vs215o - Virtua Striker 2 (Step 1.5, Japan, test/debug?) (1997, Sega) - Sports
+		vs2 - Virtua Striker 2 (Step 2.0, Export, USA) (1997, Sega) - Sports
 	Sega NAOMI, not working in MAME:
 		18wheelro - 18 Wheeler: American Pro Trucker (deluxe) (2000, Sega) - Driving
 		18wheelr - 18 Wheeler: American Pro Trucker (deluxe, Rev A) (2000, Sega) - Driving

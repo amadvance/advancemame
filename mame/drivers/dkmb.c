@@ -329,7 +329,7 @@ static WRITE64_HANDLER(dkmb_flag_w)
 static WRITE64_HANDLER(dkmb_ram_w)
 {
 	COMBINE_DATA(&dkmb_ram[offset]);
-	ppc602_ram_written(&dkmb_ram[offset]);
+	ppc602_ram_written_masked(&dkmb_ram[offset], mem_mask);
 }
 
 static ADDRESS_MAP_START(dkmb_map, ADDRESS_SPACE_PROGRAM, 64)

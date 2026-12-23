@@ -2,7 +2,7 @@
 // copyright-holders:Andrea Mazzoleni
 /*
  * PowerPC 602 recompiler built on SLJIT (included by ppc602.c), also used
- * by the 603 core: the integer instructions it translates are the same.
+ * by the 603 core with more instructions.
  * Enabled by the global misc_jit option for CPUs with a direct memory map.
  * The driver can leave instructions to the interpreter by PC, for the
  * handlers that check the PC of the access.
@@ -27,6 +27,11 @@
  * and device write handlers then invalidate both caches on such writes.
  * JIT_CACHE_STATS enables per-CPU counts of native and interpreted
  * instructions, block lengths, cache lookups and exits.
+ *
+ * The 603 has more instructions: the floating point ones, the accesses with
+ * update, and the ones that call the handler of the interpreter. Its blocks
+ * continue after a store, and the loops that only wait for an interrupt end
+ * immediately the time slice.
  *
  * Performance experiments on x86-64 used the first 721 frames of Evil
  * Night and Tobe! Polystars, in that order. The following changes were
@@ -55,11 +60,20 @@
 #define JIT_CACHE_STATS 0
 
 #define PPC602_JIT_STATE(field) SLJIT_MEM1(SLJIT_S0), offsetof(PPC_REGS, field)
+#ifdef LSB_FIRST
+#define PPC603_JIT_FPR_LOW(reg) SLJIT_MEM1(SLJIT_S0), offsetof(PPC_REGS, fpr[reg])
+#define PPC603_JIT_FPR_HIGH(reg) SLJIT_MEM1(SLJIT_S0), offsetof(PPC_REGS, fpr[reg]) + 4
+#else
+#define PPC603_JIT_FPR_LOW(reg) SLJIT_MEM1(SLJIT_S0), offsetof(PPC_REGS, fpr[reg]) + 4
+#define PPC603_JIT_FPR_HIGH(reg) SLJIT_MEM1(SLJIT_S0), offsetof(PPC_REGS, fpr[reg])
+#endif
 #define PPC602_JIT_IMMEDIATE(value) SLJIT_IMM, (sljit_s32)(value)
 
 #define PPC602_JIT_BUDGET SLJIT_S1, 0
 
 typedef INT32 (SLJIT_FUNC* ppc602_jit_func)(PPC_REGS*, INT32);
+
+static void ppc_invalid(UINT32 op);
 
 struct jit_block {
 	void* code, * entry;
@@ -156,7 +170,7 @@ static void ppc602_jit_print_stats(int cpu)
  */
 static void ppc602_jit_emit_enter(struct sljit_compiler* c)
 {
-	sljit_emit_enter(c, 0, SLJIT_ARGS2(32, P, 32), 3, 2, 0);
+	sljit_emit_enter(c, 0, SLJIT_ARGS2(32, P, 32), 3 | SLJIT_ENTER_FLOAT(2), 2, 0);
 }
 
 /**
@@ -204,12 +218,12 @@ static void ppc602_jit_clear_code_marks(void)
 	memset(ppc602_jit_codepages, 0, sizeof(ppc602_jit_codepages));
 }
 
-static void ppc602_jit_mark_code(const void* address)
+static void ppc602_jit_mark_code(const void* address, unsigned half)
 {
 	unsigned word = ppc602_codemap_index(address);
 	unsigned page = word >> (PPC602_JIT_PAGE_BITS - 3);
 
-	ppc602_codemap[word] = 1;
+	ppc602_codemap[word] |= 1 << half;
 	ppc602_jit_codepages[page] = ppc602_jit_codepages[page + PPC602_JIT_CODE_PAGES] = 1;
 }
 
@@ -412,44 +426,88 @@ static struct ppc602_jit_branch ppc602_jit_emit_branch(struct sljit_compiler* c,
 	return branch;
 }
 
-static const UINT8 ppc602_jit_displaced_size[64] =
+/* memory accesses, with the size in the low bits */
+#define PPC602_JIT_SIZE 0x0f
+#define PPC602_JIT_STORE 0x10
+#define PPC602_JIT_SIGNED 0x20
+#define PPC602_JIT_UPDATE 0x40
+#define PPC602_JIT_FLOAT 0x80 /* the register is a FPR */
+#define PPC602_JIT_REVERSE 0x100
+#define PPC602_JIT_INTEGER_WORD 0x200 /* low word of a FPR */
+
+static const UINT16 ppc602_jit_displaced_memory[64] =
 {
-	[32] = 4, [33] = 4, [34] = 1, [36] = 4, [38] = 1,
-	[40] = 2, [42] = 2, [44] = 2
+	[32] = 4, [33] = 4 | PPC602_JIT_UPDATE, [34] = 1,
+	[36] = 4 | PPC602_JIT_STORE, [38] = 1 | PPC602_JIT_STORE,
+	[40] = 2, [42] = 2 | PPC602_JIT_SIGNED, [44] = 2 | PPC602_JIT_STORE
 };
 
-static unsigned ppc602_jit_memory_size(UINT32 op)
+/* only for the 603 */
+static const UINT16 ppc603_jit_displaced_memory[64] =
 {
-	if ((op >> 26) != 31)
-		return ppc602_jit_displaced_size[op >> 26];
+	[35] = 1 | PPC602_JIT_UPDATE, [37] = 4 | PPC602_JIT_STORE | PPC602_JIT_UPDATE,
+	[39] = 1 | PPC602_JIT_STORE | PPC602_JIT_UPDATE, [41] = 2 | PPC602_JIT_UPDATE,
+	[43] = 2 | PPC602_JIT_SIGNED | PPC602_JIT_UPDATE, [45] = 2 | PPC602_JIT_STORE | PPC602_JIT_UPDATE,
+	[48] = 4 | PPC602_JIT_FLOAT, [49] = 4 | PPC602_JIT_FLOAT | PPC602_JIT_UPDATE,
+	[50] = 8 | PPC602_JIT_FLOAT, [51] = 8 | PPC602_JIT_FLOAT | PPC602_JIT_UPDATE,
+	[52] = 4 | PPC602_JIT_FLOAT | PPC602_JIT_STORE, [53] = 4 | PPC602_JIT_FLOAT | PPC602_JIT_STORE | PPC602_JIT_UPDATE,
+	[54] = 8 | PPC602_JIT_FLOAT | PPC602_JIT_STORE, [55] = 8 | PPC602_JIT_FLOAT | PPC602_JIT_STORE | PPC602_JIT_UPDATE
+};
+
+/**
+ * Returns the flags of a load or store, or 0 if it's another instruction.
+ */
+static unsigned ppc602_jit_memory(UINT32 op)
+{
+	unsigned major = op >> 26;
+
+	if (major != 31) {
+		if (ppc602_jit_displaced_memory[major])
+			return ppc602_jit_displaced_memory[major];
+		return IS_PPC603() ? ppc603_jit_displaced_memory[major] : 0;
+	}
 	switch ((op >> 1) & 0x3ff) {
 	case 23 : return 4; /* lwzx */
 	case 87 : return 1; /* lbzx */
-	case 151 : return 4; /* stwx */
-	case 215 : return 1; /* stbx */
+	case 151 : return 4 | PPC602_JIT_STORE; /* stwx */
+	case 215 : return 1 | PPC602_JIT_STORE; /* stbx */
 	case 279 : return 2; /* lhzx */
-	case 407 : return 2; /* sthx */
-	default : return 0;
+	case 407 : return 2 | PPC602_JIT_STORE; /* sthx */
 	}
+	if (!IS_PPC603())
+		return 0;
+	switch ((op >> 1) & 0x3ff) {
+	case 55 : return 4 | PPC602_JIT_UPDATE; /* lwzux */
+	case 119 : return 1 | PPC602_JIT_UPDATE; /* lbzux */
+	case 183 : return 4 | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* stwux */
+	case 247 : return 1 | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* stbux */
+	case 311 : return 2 | PPC602_JIT_UPDATE; /* lhzux */
+	case 343 : return 2 | PPC602_JIT_SIGNED; /* lhax */
+	case 375 : return 2 | PPC602_JIT_SIGNED | PPC602_JIT_UPDATE; /* lhaux */
+	case 439 : return 2 | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* sthux */
+	case 534 : return 4 | PPC602_JIT_REVERSE; /* lwbrx */
+	case 535 : return 4 | PPC602_JIT_FLOAT; /* lfsx */
+	case 567 : return 4 | PPC602_JIT_FLOAT | PPC602_JIT_UPDATE; /* lfsux */
+	case 599 : return 8 | PPC602_JIT_FLOAT; /* lfdx */
+	case 631 : return 8 | PPC602_JIT_FLOAT | PPC602_JIT_UPDATE; /* lfdux */
+	case 662 : return 4 | PPC602_JIT_REVERSE | PPC602_JIT_STORE; /* stwbrx */
+	case 663 : return 4 | PPC602_JIT_FLOAT | PPC602_JIT_STORE; /* stfsx */
+	case 695 : return 4 | PPC602_JIT_FLOAT | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* stfsux */
+	case 727 : return 8 | PPC602_JIT_FLOAT | PPC602_JIT_STORE; /* stfdx */
+	case 759 : return 8 | PPC602_JIT_FLOAT | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* stfdux */
+	case 983 : return 4 | PPC602_JIT_INTEGER_WORD | PPC602_JIT_FLOAT | PPC602_JIT_STORE; /* stfiwx */
+	}
+	return 0;
 }
 
 struct ppc602_jit_memory_exit {
 	struct sljit_jump* outside, * unaligned, * reserved, * code_write;
+	struct sljit_label* resume;
 };
 
 static int ppc602_jit_store(UINT32 op)
 {
-	switch (op >> 26) {
-	case 36 : case 38 : case 44 :
-		return 1;
-	case 31 :
-		switch ((op >> 1) & 0x3ff) {
-		case 151 : case 215 : case 407 :
-			return 1;
-		}
-		break;
-	}
-	return 0;
+	return (ppc602_jit_memory(op) & PPC602_JIT_STORE) != 0;
 }
 
 static int ppc602_jit_is_mtmsr(UINT32 op)
@@ -495,19 +553,21 @@ static struct sljit_jump* ppc602_jit_emit_store_guard(struct sljit_compiler* c, 
 static void ppc602_jit_emit_memory(struct sljit_compiler* c, const struct ppc602_direct_region* ram,
 	UINT32 op, struct ppc602_jit_memory_exit* exit)
 {
-	unsigned major = op >> 26;
-	unsigned size = ppc602_jit_memory_size(op);
+	unsigned flags = ppc602_jit_memory(op);
+	unsigned size = flags & PPC602_JIT_SIZE;
+	int store = (flags & PPC602_JIT_STORE) != 0;
 	UINT32 displacement = (UINT32)SIMM16 - ram->start;
-	UINT32 lane = size == 4 ? DWORD_XOR_BE(0) : size == 2 ? WORD2_XOR_BE(0) : BYTE8_XOR_BE(0);
+	UINT32 lane = size == 8 ? 0 : size == 4 ? DWORD_XOR_BE(0) : size == 2 ? WORD2_XOR_BE(0) : BYTE8_XOR_BE(0);
 	sljit_s32 move = size == 4 ? SLJIT_MOV32 : size == 2 ? SLJIT_MOV_U16 : SLJIT_MOV_U8;
 
-	if (major == 31) {
+	if ((op >> 26) == 31) {
 		if (RA)
 			sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R0, 0, PPC602_JIT_STATE(r[RA]), PPC602_JIT_STATE(r[RB]));
 		else
 			sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_STATE(r[RB]));
-		sljit_emit_op2(c, SLJIT_SUB32, SLJIT_R0, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
-	} else if (RA || major == 33)
+		if (ram->start)
+			sljit_emit_op2(c, SLJIT_SUB32, SLJIT_R0, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
+	} else if (RA || (flags & PPC602_JIT_UPDATE))
 		sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R0, 0, PPC602_JIT_STATE(r[RA]), PPC602_JIT_IMMEDIATE(displacement));
 	else
 		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(displacement));
@@ -518,29 +578,306 @@ static void ppc602_jit_emit_memory(struct sljit_compiler* c, const struct ppc602
 		exit->unaligned = sljit_emit_jump(c, SLJIT_NOT_ZERO);
 	}
 	/* WRITE32 in the interpreter also handles the reservation. */
-	if (size == 4 && ppc602_jit_store(op))
+	if (size >= 4 && store)
 		exit->reserved = sljit_emit_cmp(c, SLJIT_NOT_EQUAL | SLJIT_32, PPC602_JIT_STATE(reserved), SLJIT_IMM, 0);
 
-	if (ppc602_jit_store(op))
+	if (store)
 		exit->code_write = ppc602_jit_emit_store_guard(c, ram);
 
-	/* Save the guest address before adjusting byte lanes. Commit RA after the load. */
-	if (major == 33)
+	/* Save the guest address before adjusting byte lanes. Commit RA after the access. */
+	if (flags & PPC602_JIT_UPDATE)
 		sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
 	if (lane)
 		sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, lane);
 	sljit_emit_op1(c, SLJIT_MOV_U32, SLJIT_R0, 0, SLJIT_R0, 0);
 	sljit_emit_op1(c, SLJIT_MOV_P, SLJIT_R1, 0, SLJIT_IMM, (sljit_sw)ram->base);
 
-	if (ppc602_jit_store(op)) {
-		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R2, 0, PPC602_JIT_STATE(r[RS]));
+	if (flags & PPC602_JIT_FLOAT) {
+		if (size == 8) {
+			if (store) {
+				sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RT]));
+				sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0, SLJIT_FR0, 0);
+			} else {
+				sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
+				sljit_emit_fop1(c, SLJIT_MOV_F64, PPC602_JIT_STATE(fpr[RT]), SLJIT_FR0, 0);
+			}
+		} else if (flags & PPC602_JIT_INTEGER_WORD) {
+			sljit_emit_op2(c, SLJIT_ADD, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_R0, 0);
+			sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC603_JIT_FPR_LOW(RT));
+			sljit_emit_op1(c, SLJIT_MOV32, SLJIT_MEM1(SLJIT_R1), 0, SLJIT_R0, 0);
+		} else if (store) {
+			sljit_emit_fop1(c, SLJIT_CONV_F32_FROM_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RT]));
+			sljit_emit_fop1(c, SLJIT_MOV_F32, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0, SLJIT_FR0, 0);
+		} else {
+			sljit_emit_fop1(c, SLJIT_CONV_F64_FROM_F32, SLJIT_FR0, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
+			sljit_emit_fop1(c, SLJIT_MOV_F64, PPC602_JIT_STATE(fpr[RT]), SLJIT_FR0, 0);
+		}
+	} else if (store && (flags & PPC602_JIT_UPDATE)) {
+		/* R2 holds the new RA, and RS can be the same register */
+		sljit_emit_op2(c, SLJIT_ADD, SLJIT_R1, 0, SLJIT_R1, 0, SLJIT_R0, 0);
+		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_STATE(r[RS]));
+		sljit_emit_op1(c, move, SLJIT_MEM1(SLJIT_R1), 0, SLJIT_R0, 0);
+	} else if (store) {
+		sljit_emit_op1(c, (flags & PPC602_JIT_REVERSE) ? SLJIT_REV32 : SLJIT_MOV32, SLJIT_R2, 0, PPC602_JIT_STATE(r[RS]));
 		sljit_emit_op1(c, move, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0, SLJIT_R2, 0);
 	} else {
-		sljit_emit_op1(c, major == 42 ? SLJIT_MOV32_S16 : move, SLJIT_R1, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
+		sljit_emit_op1(c, (flags & PPC602_JIT_SIGNED) ? SLJIT_MOV32_S16 : move, SLJIT_R1, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
+		if (flags & PPC602_JIT_REVERSE)
+			sljit_emit_op1(c, SLJIT_REV32, SLJIT_R1, 0, SLJIT_R1, 0);
 		sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_STATE(r[RT]), SLJIT_R1, 0);
-		if (major == 33)
-			sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_STATE(r[RA]), SLJIT_R2, 0);
 	}
+	if (flags & PPC602_JIT_UPDATE)
+		sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_STATE(r[RA]), SLJIT_R2, 0);
+}
+
+/**
+ * Checks if the 603 block can call the interpreter handler of an instruction.
+ *
+ * These instructions depend only on the registers, and they don't access the
+ * memory, the MSR, the PC, or the cycle count.
+ */
+static int ppc603_jit_callable(UINT32 op)
+{
+	unsigned xo = (op >> 1) & 0x3ff;
+
+	switch (op >> 26) {
+	case 23 : /* rlwnm */
+		return 1;
+	case 19 :
+		switch (xo) {
+		case 0 : /* mcrf */
+		case 33 : case 129 : case 193 : case 225 : case 257 : case 289 : case 417 : case 449 : /* CR logic */
+			return 1;
+		}
+		break;
+	case 31 :
+		switch (xo) {
+		case 8 : case 520 : /* subfc */
+		case 11 : case 75 : /* mulhwu, mulhw */
+		case 19 : case 144 : /* mfcr, mtcrf */
+		case 24 : case 536 : case 792 : /* slw, srw, sraw */
+		case 26 : /* cntlzw */
+		case 54 : case 86 : case 246 : case 278 : case 470 : case 854 : case 982 : case 1014 : /* cache, without effect */
+		case 200 : case 712 : case 232 : case 744 : case 234 : case 746 : case 714 : /* subfze, subfme, addme, addzeo */
+		case 284 : case 412 : case 476 : /* eqv, orc, nand */
+		case 459 : case 971 : case 491 : case 1003 : /* divwu, divw */
+		case 512 : /* mcrxr */
+		case 552 : case 616 : case 747 : /* subfo, nego, mullwo */
+		case 371 : /* mftb */
+			return 1;
+		}
+		break;
+	case 59 :
+		return optable59[xo] != ppc_invalid;
+	case 63 :
+		return optable63[xo] != ppc_invalid;
+	}
+	return 0;
+}
+
+static int ppc603_jit_no_effect(UINT32 op)
+{
+	if ((op >> 26) != 31)
+		return 0;
+	switch ((op >> 1) & 0x3ff) {
+	case 54 : case 86 : case 246 : case 278 : case 470 : case 854 : case 982 : case 1014 :
+		return 1;
+	}
+	return 0;
+}
+
+static void (*ppc603_jit_handler(UINT32 op))(UINT32)
+{
+	unsigned xo = (op >> 1) & 0x3ff;
+
+	switch (op >> 26) {
+	case 19 : return optable19[xo];
+	case 31 : return optable31[xo];
+	case 59 : return optable59[xo];
+	case 63 : return optable63[xo];
+	default : return optable[op >> 26];
+	}
+}
+
+/* cycles at the start of the native code */
+static INT32 ppc603_jit_budget;
+
+/**
+ * Calls the handler of an instruction that reads the time.
+ */
+static void SLJIT_FUNC ppc603_jit_timed(UINT32 op, INT32 budget)
+{
+	int used = ppc603_jit_budget - budget;
+
+	ppc_icount -= used;
+	ppc603_jit_handler(op)(op);
+	ppc_icount += used;
+}
+
+/**
+ * Calls the handler of an access outside of the RAM, if the driver allows it.
+ */
+static INT32 SLJIT_FUNC ppc603_jit_access(UINT32 op, UINT32 address)
+{
+	const struct ppc602_direct_map* map = &ppc602_direct_maps[cpu_getactivecpu()];
+	unsigned i;
+
+	for (i = 0; i < map->call_count; ++i)
+		if (address - map->calls[i].start < map->calls[i].size) {
+			ppc603_jit_handler(op)(op);
+			return 1;
+		}
+	return 0;
+}
+
+static int ppc603_jit_is_timed(UINT32 op)
+{
+	unsigned xo = (op >> 1) & 0x3ff;
+
+	return (op >> 26) == 31 && ((xo == 339 && SPR != SPR_XER && SPR != SPR_LR && SPR != SPR_CTR) || xo == 371);
+}
+
+static void ppc603_jit_emit_timed(struct sljit_compiler* c, UINT32 op, unsigned prefix)
+{
+	sljit_emit_op2(c, SLJIT_SUB32, SLJIT_R1, 0, PPC602_JIT_BUDGET, SLJIT_IMM, prefix);
+	sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(op));
+	sljit_emit_icall(c, SLJIT_CALL, SLJIT_ARGS2V(32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(ppc603_jit_timed));
+}
+
+static void ppc603_jit_emit_call(struct sljit_compiler* c, UINT32 op)
+{
+	if (ppc603_jit_no_effect(op))
+		return;
+	sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(op));
+	sljit_emit_icall(c, SLJIT_CALL, SLJIT_ARGS1V(32), SLJIT_IMM, SLJIT_FUNC_ADDR(ppc603_jit_handler(op)));
+}
+
+/**
+ * Compares two FPR, and sets a CR field.
+ */
+static void ppc603_jit_emit_float_compare(struct sljit_compiler* c, UINT32 op)
+{
+	struct sljit_jump* jump[3];
+	struct sljit_label* done;
+	unsigned i;
+
+	sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RA]));
+	sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR1, 0, PPC602_JIT_STATE(fpr[RB]));
+	sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, 8);
+	jump[0] = sljit_emit_fcmp(c, SLJIT_ORDERED_LESS, SLJIT_FR0, 0, SLJIT_FR1, 0);
+	sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, 4);
+	jump[1] = sljit_emit_fcmp(c, SLJIT_ORDERED_GREATER, SLJIT_FR0, 0, SLJIT_FR1, 0);
+	sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, 2);
+	jump[2] = sljit_emit_fcmp(c, SLJIT_ORDERED_EQUAL, SLJIT_FR0, 0, SLJIT_FR1, 0);
+	sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, 1);
+	done = sljit_emit_label(c);
+	for (i = 0; i < 3; ++i)
+		sljit_set_label(jump[i], done);
+	sljit_emit_op1(c, SLJIT_MOV_U8, PPC602_JIT_STATE(cr[CRFD]), SLJIT_R0, 0);
+}
+
+/**
+ * Converts to integer rounding to zero.
+ */
+static void ppc603_jit_emit_float_to_integer(struct sljit_compiler* c, UINT32 op)
+{
+	static const double limit = 2147483647.0;
+	struct sljit_jump* inside;
+
+	sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+	/* the PowerPC saturates, but the x86 returns the most negative value for all the overflows */
+	sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR1, 0, SLJIT_MEM0(), (sljit_sw)(&limit));
+	inside = sljit_emit_fcmp(c, SLJIT_UNORDERED_OR_LESS, SLJIT_FR0, 0, SLJIT_FR1, 0);
+	sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, SLJIT_FR1, 0);
+	sljit_set_label(inside, sljit_emit_label(c));
+	sljit_emit_fop1(c, SLJIT_CONV_S32_FROM_F64, SLJIT_R0, 0, SLJIT_FR0, 0);
+	sljit_emit_op1(c, SLJIT_MOV32, PPC603_JIT_FPR_LOW(RT), SLJIT_R0, 0);
+	sljit_emit_op1(c, SLJIT_MOV32, PPC603_JIT_FPR_HIGH(RT), SLJIT_IMM, 0);
+}
+
+/**
+ * Emits the floating point instructions of the 603.
+ *
+ * They don't update the result flags of the FPSCR. The caller must use the
+ * interpreter handler if the flags are read, see ppc603_jit_flags_read().
+ *
+ * Returns 0 if the instruction needs the interpreter handler.
+ */
+static int ppc603_jit_emit_float(struct sljit_compiler* c, UINT32 op)
+{
+	int single = (op >> 26) == 59;
+	unsigned xo = (op >> 1) & 0x3ff;
+	static const double one = 1.0;
+
+	if (RCBIT)
+		return 0;
+
+	if (!single) {
+		switch (xo) {
+		case 0 : case 32 : /* fcmpu, fcmpo */
+			ppc603_jit_emit_float_compare(c, op);
+			return 1;
+		case 15 : /* fctiwz */
+			ppc603_jit_emit_float_to_integer(c, op);
+			return 1;
+		case 72 : /* fmr */
+			sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+			break;
+		case 40 : /* fneg */
+			sljit_emit_fop1(c, SLJIT_NEG_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+			break;
+		case 264 : /* fabs */
+			sljit_emit_fop1(c, SLJIT_ABS_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+			break;
+		case 12 : /* frsp */
+			sljit_emit_fop1(c, SLJIT_CONV_F32_FROM_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+			sljit_emit_fop1(c, SLJIT_CONV_F64_FROM_F32, SLJIT_FR0, 0, SLJIT_FR0, 0);
+			break;
+		default :
+			goto arithmetic;
+		}
+		sljit_emit_fop1(c, SLJIT_MOV_F64, PPC602_JIT_STATE(fpr[RT]), SLJIT_FR0, 0);
+		return 1;
+	}
+
+arithmetic:
+	switch (xo & 0x1f) {
+	case 18 : /* fdiv */
+		sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RA]));
+		sljit_emit_fop2(c, SLJIT_DIV_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+		break;
+	case 20 : /* fsub */
+		sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RA]));
+		sljit_emit_fop2(c, SLJIT_SUB_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+		break;
+	case 21 : /* fadd */
+		sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RA]));
+		sljit_emit_fop2(c, SLJIT_ADD_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+		break;
+	case 24 : /* fres */
+		if (!single)
+			return 0;
+		sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, SLJIT_MEM0(), (sljit_sw)(&one));
+		sljit_emit_fop2(c, SLJIT_DIV_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+		sljit_emit_fop1(c, SLJIT_MOV_F64, PPC602_JIT_STATE(fpr[RT]), SLJIT_FR0, 0);
+		return 1;
+	case 25 : case 28 : case 29 : case 30 : case 31 : /* fmul, fmsub, fmadd, fnmsub, fnmadd */
+		sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RA]));
+		sljit_emit_fop2(c, SLJIT_MUL_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RC]));
+		if ((xo & 0x1f) != 25)
+			sljit_emit_fop2(c, (xo & 1) ? SLJIT_ADD_F64 : SLJIT_SUB_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
+		if ((xo & 0x1f) >= 30)
+			sljit_emit_fop1(c, SLJIT_NEG_F64, SLJIT_FR0, 0, SLJIT_FR0, 0);
+		break;
+	default :
+		return 0;
+	}
+	if (single) {
+		sljit_emit_fop1(c, SLJIT_CONV_F32_FROM_F64, SLJIT_FR0, 0, SLJIT_FR0, 0);
+		sljit_emit_fop1(c, SLJIT_CONV_F64_FROM_F32, SLJIT_FR0, 0, SLJIT_FR0, 0);
+	}
+	sljit_emit_fop1(c, SLJIT_MOV_F64, PPC602_JIT_STATE(fpr[RT]), SLJIT_FR0, 0);
+	return 1;
 }
 
 static int ppc602_jit_supported(UINT32 op, const struct ppc602_direct_region* ram)
@@ -567,11 +904,16 @@ static int ppc602_jit_supported(UINT32 op, const struct ppc602_direct_region* ra
 		case 598 : case 648 : case 650 : case 778 : case 824 : case 922 : case 954 :
 			return 1;
 		case 339 : case 467 : /* mfspr and mtspr of XER, LR and CTR */
-			return SPR == SPR_XER || SPR == SPR_LR || SPR == SPR_CTR;
+			if (SPR == SPR_XER || SPR == SPR_LR || SPR == SPR_CTR)
+				return 1;
+			/* the writes of the other registers can change the interrupts */
+			return IS_PPC603() && (ppc603_jit_is_timed(op) || SPR == SPR_SRR0 || SPR == SPR_SRR1 || (SPR >= SPR_SPRG0 && SPR <= SPR_SPRG3));
 		}
 		break;
 	}
-	return ram && ppc602_jit_memory_size(op);
+	if (ram && ppc602_jit_memory(op))
+		return 1;
+	return IS_PPC603() && ppc603_jit_callable(op);
 }
 
 /**
@@ -610,7 +952,26 @@ static void ppc602_jit_emit_spr(struct sljit_compiler* c, UINT32 op)
 		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_MEM1(SLJIT_S0), field, PPC602_JIT_STATE(r[RS]));
 }
 
-static void ppc602_jit_emit(struct sljit_compiler* c, UINT32 op)
+/**
+ * Checks if the FPSCR is read after a floating point instruction.
+ *
+ * The Sega Model 3 games classify a value with "frsp" and one or more "mcrfs".
+ * They are always near.
+ */
+static int ppc603_jit_flags_read(const UINT32* next, unsigned count)
+{
+	unsigned i;
+
+	for (i = 0; i < count && i < 4; ++i) {
+		UINT32 op = next[i];
+
+		if ((op >> 26) == 63 && (((op >> 1) & 0x3ff) == 64 || ((op >> 1) & 0x3ff) == 583)) /* mcrfs, mffs */
+			return 1;
+	}
+	return 0;
+}
+
+static void ppc602_jit_emit(struct sljit_compiler* c, UINT32 op, int flags_read)
 {
 	unsigned major = op >> 26;
 	unsigned xo = (op >> 1) & 0x3ff;
@@ -657,7 +1018,11 @@ static void ppc602_jit_emit(struct sljit_compiler* c, UINT32 op)
 			sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_STATE(r[RT]), PPC602_JIT_IMMEDIATE(imm));
 		break;
 	}
+	case 16 : case 18 : /* the block compiler emits the branches, and only the ones not taken arrive here */
+		break;
 	case 19 : /* isync has no state changes, the block compiler emits bclr and bcctr */
+		if (xo != 150 && !ppc602_jit_indirect(op))
+			ppc603_jit_emit_call(c, op);
 		break;
 	case 20 : case 21 :
 	{
@@ -742,7 +1107,10 @@ static void ppc602_jit_emit(struct sljit_compiler* c, UINT32 op)
 			ppc602_jit_emit_result(c, op, RA);
 			break;
 		case 339 : case 467 :
-			ppc602_jit_emit_spr(c, op);
+			if (SPR == SPR_XER || SPR == SPR_LR || SPR == SPR_CTR)
+				ppc602_jit_emit_spr(c, op);
+			else
+				ppc603_jit_emit_call(c, op);
 			break;
 		case 824 :
 			ppc602_jit_emit_srawi(c, op);
@@ -754,7 +1122,17 @@ static void ppc602_jit_emit(struct sljit_compiler* c, UINT32 op)
 			break;
 		case 598 : /* sync has no state changes in the PPC602 core */
 			break;
+		default :
+			ppc603_jit_emit_call(c, op);
+			break;
 		}
+		break;
+	case 59 : case 63 :
+		if (flags_read || !ppc603_jit_emit_float(c, op))
+			ppc603_jit_emit_call(c, op);
+		break;
+	default :
+		ppc603_jit_emit_call(c, op);
 		break;
 	}
 }
@@ -788,6 +1166,110 @@ static void ppc602_jit_emit_block_stats(struct sljit_compiler* c, struct ppc602_
 }
 #endif
 
+/**
+ * Checks if a loop of the 603 only waits for an interrupt.
+ *
+ * Every iteration of such loop has the same result: it reads the RAM, and it
+ * doesn't write any register used by the next iteration. The loads outside of
+ * the RAM leave the native code, and then only an interrupt can end the loop.
+ */
+static int ppc603_jit_idle_loop(const UINT32* opcodes, unsigned first, unsigned last)
+{
+	UINT32 written = 0, needed = 0;
+	unsigned cr_written = 0, cr_needed = 0; /* CR fields */
+	unsigned i;
+
+	if (!IS_PPC603() || last - first >= 16)
+		return 0;
+
+	/*
+	 * Virtua Fighter 3 and Scud Race wait with a negative decrementer that the
+	 * interrupt handler makes it positive: "mfspr rD, dec", "cmpwi rD, 0", "blt".
+	 */
+	if (last - first == 2 && (opcodes[first] & 0xfc1fffff) == 0x7c1602a6
+		&& opcodes[first + 1] == (0x2c000000 | (opcodes[first] >> 21 & 31) << 16)
+		&& (opcodes[last] & 0xffdf0003) == 0x41800000)
+		return 1;
+
+	for (i = first; i <= last; ++i) {
+		UINT32 op = opcodes[i];
+		unsigned major = op >> 26;
+		unsigned memory = ppc602_jit_memory(op);
+		UINT32 read, write = 0;
+
+		if (memory) {
+			if (memory & (PPC602_JIT_STORE | PPC602_JIT_UPDATE | PPC602_JIT_FLOAT))
+				return 0;
+			read = RA ? 1U << RA : 0;
+			if (major == 31)
+				read |= 1U << RB;
+			write = 1U << RT;
+		} else
+			switch (major) {
+			case 10 : case 11 : /* cmpli, cmpi */
+				read = 1U << RA;
+				cr_written |= 1U << CRFD;
+				break;
+			case 14 : case 15 : /* addi, addis */
+				read = RA ? 1U << RA : 0;
+				write = 1U << RT;
+				break;
+			case 16 : /* bc without the counter */
+				if (!(BO & 4) || LKBIT)
+					return 0;
+				if (!(BO & 16))
+					cr_needed |= (1U << (BI / 4)) & ~cr_written;
+				read = 0;
+				break;
+			case 18 : /* b */
+				if (LKBIT)
+					return 0;
+				read = 0;
+				break;
+			case 21 : case 24 : case 25 : case 26 : case 27 : case 28 : case 29 : /* rlwinm, logic with immediate */
+				read = 1U << RS;
+				write = 1U << RA;
+				if (major >= 28 || (major == 21 && RCBIT))
+					cr_written |= 1;
+				break;
+			case 31 :
+				if (RCBIT)
+					cr_written |= 1;
+				switch ((op >> 1) & 0x3ff) {
+				case 0 : case 32 : /* cmp, cmpl */
+					cr_written |= 1U << CRFD;
+					read = 1U << RA | 1U << RB;
+					break;
+				case 40 : case 266 : /* subf, add */
+					read = 1U << RA | 1U << RB;
+					write = 1U << RT;
+					break;
+				case 28 : case 60 : case 124 : case 316 : case 444 : /* and, andc, nor, xor, or */
+					read = 1U << RS | 1U << RB;
+					write = 1U << RA;
+					break;
+				case 922 : case 954 : /* extsh, extsb */
+					read = 1U << RS;
+					write = 1U << RA;
+					break;
+				default :
+					if (!ppc603_jit_no_effect(op))
+						return 0;
+					read = 0;
+					break;
+				}
+				break;
+			default :
+				return 0;
+			}
+
+		needed |= read & ~written;
+		written |= write;
+	}
+
+	return !(needed & written) && !(cr_needed & cr_written);
+}
+
 struct ppc602_jit_context {
 	struct sljit_compiler* c;
 	struct jit_cache* cache;
@@ -819,11 +1301,18 @@ static void ppc602_jit_emit_transfer(struct ppc602_jit_context* ctx, unsigned fr
 #if JIT_CACHE_STATS
 	ppc602_jit_emit_block_stats(c, ctx->stats, ctx->readonly, cost);
 #endif
+	if (!fallthrough && index <= from && ppc603_jit_idle_loop(ctx->opcodes, index, from)) {
+		/* wait for the next event */
+		ppc602_jit_emit_pc(c, pc, target);
+		sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_BUDGET, SLJIT_IMM, 0);
+		sljit_emit_return(c, SLJIT_MOV32, PPC602_JIT_BUDGET);
+		return;
+	}
 	if (index < ctx->length) {
 		UINT32 op = ctx->opcodes[index];
 
 		/* A guard on the first instruction can exit before advancing the guest PC. */
-		if (ppc602_jit_memory_size(op) || ppc602_jit_is_mtmsr(op)) {
+		if (ppc602_jit_memory(op) || ppc602_jit_is_mtmsr(op)) {
 			ppc602_jit_emit_pc(c, pc, target);
 			pc_published = 1;
 		}
@@ -915,7 +1404,10 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 			break;
 		}
 		++length;
-		if (major == 18 || (major == 16 && !ppc602_jit_conditional(op)) || ppc602_jit_indirect(op) || ppc602_jit_store(op))
+		if (major == 18 || (major == 16 && !ppc602_jit_conditional(op)) || ppc602_jit_indirect(op))
+			break;
+		/* a store that writes over compiled code leaves the block before the access, and the 603 can continue it */
+		if (ppc602_jit_store(op) && !IS_PPC603())
 			break;
 		/* Keep the interrupt check at the MSR write's instruction boundary. */
 		if (ppc602_jit_is_mtmsr(op))
@@ -924,7 +1416,7 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 	/* Track negative entries too: a write may make the first instruction translatable. */
 	if (!region->readonly)
 		for (i = 0; i < MAX(length, 1); ++i)
-			ppc602_jit_mark_code(region->base + ((pc - region->start + i * 4) & ~7U));
+			ppc602_jit_mark_code(region->base + ((pc - region->start + i * 4) & ~7U), ((pc >> 2) + i) & 1);
 	if (!length)
 		return;
 
@@ -992,12 +1484,15 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 			sljit_set_label(branch.ctr_miss, leave);
 			sljit_set_label(branch.cr_miss, leave);
 		}
-		if (ppc602_jit_memory_size(op))
+		if (ppc602_jit_memory(op)) {
 			ppc602_jit_emit_memory(c, ram, op, &exits[i]);
+			exits[i].resume = sljit_emit_label(c);
+		} else if (ppc603_jit_is_timed(op))
+			ppc603_jit_emit_timed(c, op, prefix[i]);
 		else if (ppc602_jit_is_mtmsr(op))
 			msr_changed = sljit_emit_cmp(c, SLJIT_NOT_EQUAL | SLJIT_32, PPC602_JIT_STATE(msr), PPC602_JIT_STATE(r[RS]));
 		else
-			ppc602_jit_emit(c, op);
+			ppc602_jit_emit(c, op, ppc603_jit_flags_read(opcodes + i + 1, length - i - 1));
 		if (ctx.segment[i + 1]) {
 #if JIT_CACHE_STATS
 			if (i + 1 == length && stops_at_opcode)
@@ -1027,6 +1522,15 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 	}
 	for (i = 0; i < length; ++i)
 		if (exits[i].outside) {
+			if (IS_PPC603() && map->call_count) {
+				/* the accesses that don't depend on the time call the bus and continue the block */
+				sljit_set_label(exits[i].outside, sljit_emit_label(c));
+				sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R1, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
+				sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(opcodes[i]));
+				sljit_emit_icall(c, SLJIT_CALL, SLJIT_ARGS2(32, 32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(ppc603_jit_access));
+				sljit_set_label(sljit_emit_cmp(c, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0), exits[i].resume);
+				exits[i].outside = sljit_emit_jump(c, SLJIT_JUMP);
+			}
 #if JIT_CACHE_STATS
 			struct sljit_jump* guards[] = { exits[i].outside, exits[i].unaligned, exits[i].reserved, exits[i].code_write };
 			unsigned guard;
@@ -1099,7 +1603,7 @@ static enum ppc602_jit_result ppc602_jit_run(struct jit_cache* cache, const stru
 		return PPC602_JIT_FALLBACK;
 	}
 	/*
-	 * Native code makes no calls and cannot change MSR or raise an interrupt.
+	 * Native code cannot change MSR or raise an interrupt, also in the calls of the 603.
 	 * A chain may retire exactly up to the decrementer boundary before returning.
 	 * The 603 sets a boundary beyond the cycle count when it is not in this slice.
 	 */
@@ -1109,6 +1613,7 @@ static enum ppc602_jit_result ppc602_jit_run(struct jit_cache* cache, const stru
 		return PPC602_JIT_FALLBACK;
 	}
 
+	ppc603_jit_budget = budget;
 	remaining = ((ppc602_jit_func)block->code)(&ppc, budget);
 	partial = remaining < 0;
 	done = budget - (partial ? ~remaining : remaining);
@@ -1117,7 +1622,8 @@ static enum ppc602_jit_result ppc602_jit_run(struct jit_cache* cache, const stru
 #if JIT_CACHE_STATS
 	stats->native += done;
 #endif
-	if (ppc.npc != ppc.pc + 4)
+	/* the 603 fetches from the opcode region, and a chain can end in another one also with consecutive instructions */
+	if (IS_PPC603() || ppc.npc != ppc.pc + 4)
 		change_pc(ppc.npc);
 	ppc_icount -= done;
 	return partial ? PPC602_JIT_PARTIAL : PPC602_JIT_COMPLETE;

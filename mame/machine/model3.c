@@ -4,7 +4,15 @@
  * Functions emulating various aspects of the Model 3 hardware
  */
 
+/*
+ * Differences from MAME:
+ *
+ * Written in C, with the RTC-72421 as a read only clock with the time of the
+ * emulation, and with the ASIC IDs available again after a reset of the TAP.
+ */
+
 #include "driver.h"
+#include "includes/model3.h"
 #include <time.h>
 
 static int m3_step;
@@ -40,7 +48,6 @@ static INT32 fsm[][2] = {
 
 /* TAP Registers */
 
-static UINT64 current_instruction; /* latched IR (not always equal to IR) */
 static UINT64 ir; /* instruction register (46 bits) */
 
 static UINT8 id_data[32]; /* ASIC ID code data buffer */
@@ -120,8 +127,46 @@ int model3_tap_read(void)
 }
 
 /**
- * Void tap_write(int tck, int tms, int tdi, int trst);
+ * Loads the ASIC IDs in the data register.
  *
+ * The ID sequence is Jupiter, Mercury, Venus, Earth, Mars, and Mars again. The
+ * steps have different chip revisions, hence the different IDs.
+ *
+ * On Step 1.5 and 1.0, the instruction 0x0C631F8C7FFE is used to retrieve the
+ * ID codes. The Step 2.0 uses also the state of the TAP after a reset. Because
+ * of this the IDs are loaded in both the cases.
+ */
+static void tap_set_asic_ids(void)
+{
+	memset(id_data, 0, sizeof(id_data));
+
+	if (m3_step == 0x10) {
+		insert_id(0x116C7057, 1 + 0 * 32);
+		insert_id(0x216C3057, 1 + 1 * 32);
+		insert_id(0x116C4057, 1 + 2 * 32);
+		insert_id(0x216C5057, 1 + 3 * 32);
+		insert_id(0x116C6057, 1 + 4 * 32 + 1);
+		insert_id(0x116C6057, 1 + 5 * 32 + 1);
+	} else if (m3_step == 0x15) {
+		insert_id(0x316C7057, 1 + 0 * 32);
+		insert_id(0x316C3057, 1 + 1 * 32);
+		insert_id(0x216C4057, 1 + 2 * 32); /* Lost World may to use 0x016C4057 */
+		insert_id(0x316C5057, 1 + 3 * 32);
+		insert_id(0x216C6057, 1 + 4 * 32 + 1);
+		insert_id(0x216C6057, 1 + 5 * 32 + 1);
+	} else {
+		insert_id(0x416C7057, 1 + 0 * 32);
+		insert_id(0x416C3057, 1 + 1 * 32);
+		insert_id(0x316C4057, 1 + 2 * 32);
+		insert_id(0x416C5057, 1 + 3 * 32);
+		insert_id(0x316C6057, 1 + 4 * 32 + 1);
+		insert_id(0x316C6057, 1 + 5 * 32 + 1);
+	}
+
+	id_size = 197;
+}
+
+/**
  * Writes to the TAP. State changes only occur on the rising edge of the clock
  * (tck = 1.)
  *
@@ -133,91 +178,51 @@ int model3_tap_read(void)
  */
 void model3_tap_write(int tck, int tms, int tdi, int trst)
 {
+	int i;
+
 	if (!tck)
 		return;
 
 	state = NEXT(tms);
 
 	switch (state) {
+	case 0 : /* Test-Logic-Reset */
+		/* the reset selects the IDs, and Daytona 2 reads them multiple times in this way */
+		ir = 0;
+		tap_set_asic_ids();
+		break;
+
 	case 3 : /* Capture-DR */
+		if (ir == U64(0x000023fffffffffe)) {
+			UINT64 res = U64(0x0040000000);
 
-		/*
-		 * Read ASIC IDs.
-		 *
-		 * The ID Sequence is:
-		 *  - Jupiter
-		 *  - Mercury
-		 *  - Venus
-		 *  - Earth
-		 *  - Mars
-		 *  - Mars (again)
-		 *
-		 * Note that different Model 3 steps have different chip
-		 * revisions, hence the different IDs returned below.
-		 *
-		 * On Step 1.5 and 1.0, instruction 0x0C631F8C7FFE is used to retrieve
-		 * the ID codes but Step 2.0 is a little weirder. It seems to use this
-		 * and either the state of the TAP after reset or other instructions
-		 * to read the IDs as well. This can be emulated in one of 2 ways:
-		 * Ignore the instruction and always load up the data or load the
-		 * data on TAP reset and when the instruction is issued.
-		 */
-
-		if (m3_step == 0x10) {
-			insert_id(0x116C7057, 1 + 0 * 32);
-			insert_id(0x216C3057, 1 + 1 * 32);
-			insert_id(0x116C4057, 1 + 2 * 32);
-			insert_id(0x216C5057, 1 + 3 * 32);
-			insert_id(0x116C6057, 1 + 4 * 32 + 1);
-			insert_id(0x116C6057, 1 + 5 * 32 + 1);
-		} else if (m3_step == 0x15) {
-			insert_id(0x316C7057, 1 + 0 * 32);
-			insert_id(0x316C3057, 1 + 1 * 32);
-			insert_id(0x216C4057, 1 + 2 * 32); /* Lost World may to use 0x016C4057 */
-			insert_id(0x316C5057, 1 + 3 * 32);
-			insert_id(0x216C6057, 1 + 4 * 32 + 1);
-			insert_id(0x216C6057, 1 + 5 * 32 + 1);
-		} else if (m3_step >= 0x20) {
-			insert_id(0x416C7057, 1 + 0 * 32);
-			insert_id(0x416C3057, 1 + 1 * 32);
-			insert_id(0x316C4057, 1 + 2 * 32);
-			insert_id(0x416C5057, 1 + 3 * 32);
-			insert_id(0x316C6057, 1 + 4 * 32 + 1);
-			insert_id(0x316C6057, 1 + 5 * 32 + 1);
-		}
-
+			memset(id_data, 0, sizeof(id_data));
+			id_size = 41;
+			for (i = 0; i < 42; ++i)
+				insert_bit(id_data, i, (res >> (41 - i)) & 1);
+		} else if (ir == U64(0x00000c631f8c7ffe))
+			tap_set_asic_ids();
 		break;
 
 	case 4 : /* Shift-DR */
-
 		tdo = shift(id_data, id_size);
 		break;
 
 	case 10 : /* Capture-IR */
-
-		/* Load lower 2 bits with 01 as per IEEE 1149.1-1990 */
-
+		/* load lower 2 bits with 01 as per IEEE 1149.1-1990 */
 		ir = 1;
 		break;
 
 	case 11 : /* Shift-IR */
-
-		/* Shift IR towards output and load in new data from TDI */
-
+		/* shift IR towards output and load in new data from TDI */
 		tdo = ir & 1; /* shift LSB to output */
 		ir >>= 1;
-		ir |= ((UINT64)tdi << 45);
+		ir |= (UINT64)tdi << 45;
 		break;
 
 	case 15 : /* Update-IR */
-
-		/*
-		 * Latch IR (technically, this should occur on the falling edge of
-		 * TCK)
-		 */
-
+		/* technically, this should occur on the falling edge of TCK */
 		ir &= U64(0x3fffffffffff);
-		current_instruction = ir;
 		break;
 
 	default :
@@ -226,100 +231,40 @@ void model3_tap_write(int tck, int tms, int tdi, int trst)
 }
 
 /**
- * Void tap_reset(void);
- *
  * Resets the TAP (simulating a power up or SCAN_RST signal.)
- */
-void model3_tap_reset(void)
-{
-	id_size = 197; /* 197 bits */
-
-	state = 0; /* test-logic/reset */
-}
-
-/**
- * Void model3_machine_init(int step)
  *
  * step = BCD hardware rev.  0x10 for 1.0, 0x15 for 1.5, 0x20 for 2.0, etc.
  */
-void model3_machine_init(int step)
+void model3_tap_reset(int step)
 {
 	m3_step = step;
+	state = 0; /* test-logic/reset */
+	ir = 0;
+	tdo = 0;
+	tap_set_asic_ids();
 }
 
-static UINT8 rtc_get_reg(int reg)
+/**
+ * Epson RTC-72421, read only.
+ */
+UINT8 model3_rtc72421_r(int reg)
 {
 	time_t current_time;
 	struct tm* tms;
+	int value;
 
 	mame_get_time(&current_time);
 	tms = mame_get_localtime(&current_time);
 
-	switch (reg) {
-	case 0 : /* 1-second digit */
-		return (tms->tm_sec % 10) & 0xf;
-
-	case 1 : /* 10-seconds digit */
-		return (tms->tm_sec / 10) & 0x7;
-
-	case 2 : /* 1-minute digit */
-		return (tms->tm_min % 10) & 0xf;
-
-	case 3 : /* 10-minute digit */
-		return (tms->tm_min / 10) & 0x7;
-
-	case 4 : /* 1-hour digit */
-		return (tms->tm_hour % 10) & 0xf;
-
-	case 5 : /* 10-hours digit */
-		return (tms->tm_hour / 10) & 0x7;
-
-	case 6 : /* 1-day digit (days in month) */
-		return (tms->tm_mday % 10) & 0xf;
-
-	case 7 : /* 10-days digit */
-		return (tms->tm_mday / 10) & 0x3;
-
-	case 8 : /* 1-month digit */
-		return ((tms->tm_mon + 1) % 10) & 0xf;
-
-	case 9 : /* 10-months digit */
-		return ((tms->tm_mon + 1) / 10) & 0x1;
-
-	case 10 : /* 1-year digit */
-		return (tms->tm_year % 10) & 0xf;
-
-	case 11 : /* 10-years digit */
-		return ((tms->tm_year % 100) / 10) & 0xf;
-
-	case 12 : /* day of the week */
-		return tms->tm_wday & 0x7;
-
-	case 13 :
-		return 0;
-
-	case 14 :
-		return 0;
-
-	case 15 :
-		return 0;
-
-	default :
-		fatalerror("RTC-72421: Unknown reg %02X", reg);
-		return 0;
+	switch (reg / 2) {
+	case 0 : value = tms->tm_sec; break;
+	case 1 : value = tms->tm_min; break;
+	case 2 : value = tms->tm_hour; break;
+	case 3 : value = tms->tm_mday; break;
+	case 4 : value = tms->tm_mon + 1; break;
+	case 5 : value = tms->tm_year % 100; break;
+	default : return reg == 12 ? tms->tm_wday : 0;
 	}
-}
-
-READ32_HANDLER(rtc72421_r)
-{
-	int reg = offset;
-	UINT32 data;
-	data = rtc_get_reg(reg) << 24;
-	data |= 0x30000; /* these bits are set to pass the battery voltage test */
-	return data;
-}
-
-WRITE32_HANDLER(rtc72421_w)
-{
+	return (reg & 1) ? value / 10 : value % 10;
 }
 
