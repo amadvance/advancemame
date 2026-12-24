@@ -777,6 +777,38 @@ static const input_port_default_entry default_ports_builtin[] =
 	INPUT_PORT_ANALOG_DEF(7, IPG_PLAYER7, AD_STICK_Z, "AD Stick Z 7", SEQ_DEF_1(JOYCODE_7_ANALOG_Z), SEQ_DEF_0, SEQ_DEF_0)
 	INPUT_PORT_ANALOG_DEF(8, IPG_PLAYER8, AD_STICK_Z, "AD Stick Z 8", SEQ_DEF_1(JOYCODE_8_ANALOG_Z), SEQ_DEF_0, SEQ_DEF_0)
 
+	/*
+	 * AdvanceMAME: Second analog stick of the same player. The analog codes are
+	 * not set, because the axes are assigned by the osd core, and only the first
+	 * player has keys for it.
+	 */
+	INPUT_PORT_ANALOG_DEF(1, IPG_PLAYER1, AD_STICK2_X, "AD Stick 2 X", SEQ_DEF_0, SEQ_DEF_1(KEYCODE_J), SEQ_DEF_1(KEYCODE_L))
+	INPUT_PORT_ANALOG_DEF(2, IPG_PLAYER2, AD_STICK2_X, "AD Stick 2 X 2", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(3, IPG_PLAYER3, AD_STICK2_X, "AD Stick 2 X 3", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(4, IPG_PLAYER4, AD_STICK2_X, "AD Stick 2 X 4", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(5, IPG_PLAYER5, AD_STICK2_X, "AD Stick 2 X 5", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(6, IPG_PLAYER6, AD_STICK2_X, "AD Stick 2 X 6", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(7, IPG_PLAYER7, AD_STICK2_X, "AD Stick 2 X 7", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(8, IPG_PLAYER8, AD_STICK2_X, "AD Stick 2 X 8", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+
+	INPUT_PORT_ANALOG_DEF(1, IPG_PLAYER1, AD_STICK2_Y, "AD Stick 2 Y", SEQ_DEF_0, SEQ_DEF_1(KEYCODE_I), SEQ_DEF_1(KEYCODE_K))
+	INPUT_PORT_ANALOG_DEF(2, IPG_PLAYER2, AD_STICK2_Y, "AD Stick 2 Y 2", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(3, IPG_PLAYER3, AD_STICK2_Y, "AD Stick 2 Y 3", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(4, IPG_PLAYER4, AD_STICK2_Y, "AD Stick 2 Y 4", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(5, IPG_PLAYER5, AD_STICK2_Y, "AD Stick 2 Y 5", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(6, IPG_PLAYER6, AD_STICK2_Y, "AD Stick 2 Y 6", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(7, IPG_PLAYER7, AD_STICK2_Y, "AD Stick 2 Y 7", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(8, IPG_PLAYER8, AD_STICK2_Y, "AD Stick 2 Y 8", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+
+	INPUT_PORT_ANALOG_DEF(1, IPG_PLAYER1, AD_STICK2_Z, "AD Stick 2 Z", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(2, IPG_PLAYER2, AD_STICK2_Z, "AD Stick 2 Z 2", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(3, IPG_PLAYER3, AD_STICK2_Z, "AD Stick 2 Z 3", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(4, IPG_PLAYER4, AD_STICK2_Z, "AD Stick 2 Z 4", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(5, IPG_PLAYER5, AD_STICK2_Z, "AD Stick 2 Z 5", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(6, IPG_PLAYER6, AD_STICK2_Z, "AD Stick 2 Z 6", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(7, IPG_PLAYER7, AD_STICK2_Z, "AD Stick 2 Z 7", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+	INPUT_PORT_ANALOG_DEF(8, IPG_PLAYER8, AD_STICK2_Z, "AD Stick 2 Z 8", SEQ_DEF_0, SEQ_DEF_0, SEQ_DEF_0)
+
 	INPUT_PORT_ANALOG_DEF(1, IPG_PLAYER1, LIGHTGUN_X, "Lightgun X", SEQ_DEF_5(GUNCODE_1_ANALOG_X, CODE_OR, MOUSECODE_1_ANALOG_X, CODE_OR, JOYCODE_1_ANALOG_X), SEQ_DEF_3(KEYCODE_LEFT, CODE_OR, JOYCODE_1_LEFT), SEQ_DEF_3(KEYCODE_RIGHT, CODE_OR, JOYCODE_1_RIGHT))
 	INPUT_PORT_ANALOG_DEF(2, IPG_PLAYER2, LIGHTGUN_X, "Lightgun X 2", SEQ_DEF_5(GUNCODE_2_ANALOG_X, CODE_OR, MOUSECODE_2_ANALOG_X, CODE_OR, JOYCODE_2_ANALOG_X), SEQ_DEF_3(KEYCODE_D, CODE_OR, JOYCODE_2_LEFT), SEQ_DEF_3(KEYCODE_G, CODE_OR, JOYCODE_2_RIGHT))
 	INPUT_PORT_ANALOG_DEF(3, IPG_PLAYER3, LIGHTGUN_X, "Lightgun X 3", SEQ_DEF_5(GUNCODE_3_ANALOG_X, CODE_OR, MOUSECODE_3_ANALOG_X, CODE_OR, JOYCODE_3_ANALOG_X), SEQ_DEF_3(KEYCODE_J, CODE_OR, JOYCODE_3_LEFT), SEQ_DEF_3(KEYCODE_L, CODE_OR, JOYCODE_3_RIGHT))
@@ -885,8 +917,9 @@ static const int input_port_count = ARRAY_LENGTH(default_ports_builtin);
 static int default_ports_lookup[__ipt_max][MAX_PLAYERS];
 
 /**
- * AdvanceMAME: Check if a player needs the second stick for the paddles and the analog stick Z.
- * It happens when the first stick is already used by another control in the same direction.
+ * AdvanceMAME: Check if a player needs the second stick.
+ * It happens when the game has a second stick, or when the first one is already used by another
+ * control in the same direction of a paddle or of the analog stick Z.
  * \return != 0 if the second stick is reserved to them.
  */
 int input_port_second_stick_get(const input_port_entry* list, int player)
@@ -897,6 +930,7 @@ int input_port_second_stick_get(const input_port_entry* list, int player)
 	int paddle_x = 0;
 	int paddle_y = 0;
 	int stick_z = 0;
+	int stick2 = 0;
 
 	for (port = list; port->type != IPT_END; ++port) {
 		/* the conditional ports are alternatives, and not used at the same time */
@@ -926,10 +960,15 @@ int input_port_second_stick_get(const input_port_entry* list, int player)
 				&& port->default_value != port->analog.max)
 				stick_z = 1;
 			break;
+		case IPT_AD_STICK2_X :
+		case IPT_AD_STICK2_Y :
+		case IPT_AD_STICK2_Z :
+			stick2 = 1;
+			break;
 		}
 	}
 
-	return (stick_x && paddle_x) || (stick_y && paddle_y) || stick_z;
+	return (stick_x && paddle_x) || (stick_y && paddle_y) || stick_z || stick2;
 }
 
 /**
@@ -1229,6 +1268,9 @@ static void input_port_postload(void)
 				case IPT_AD_STICK_X :
 				case IPT_AD_STICK_Y :
 				case IPT_AD_STICK_Z :
+				case IPT_AD_STICK2_X :
+				case IPT_AD_STICK2_Y :
+				case IPT_AD_STICK2_Z :
 					info->absolute = 1;
 					info->autocenter = 1;
 					break;
@@ -2490,6 +2532,9 @@ static void update_analog_port(int portnum)
 		case IPT_AD_STICK_X :
 		case IPT_AD_STICK_Y :
 		case IPT_AD_STICK_Z :
+		case IPT_AD_STICK2_X :
+		case IPT_AD_STICK2_Y :
+		case IPT_AD_STICK2_Z :
 		case IPT_PEDAL :
 		case IPT_PEDAL2 :
 		case IPT_PEDAL3 :

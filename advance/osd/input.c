@@ -258,17 +258,20 @@ static char input_name_map[INPUT_DIGITAL_MAX][INPUT_NAME_MAX];
 #define INPUT_ANALOG_STICK_X 2
 #define INPUT_ANALOG_STICK_Y 3
 #define INPUT_ANALOG_STICK_Z 4
-#define INPUT_ANALOG_LIGHTGUN_X 5
-#define INPUT_ANALOG_LIGHTGUN_Y 6
-#define INPUT_ANALOG_PEDAL 7
-#define INPUT_ANALOG_PEDAL2 8
-#define INPUT_ANALOG_PEDAL3 9
-#define INPUT_ANALOG_DIAL_X 10
-#define INPUT_ANALOG_DIAL_Y 11
-#define INPUT_ANALOG_TRACKBALL_X 12
-#define INPUT_ANALOG_TRACKBALL_Y 13
-#define INPUT_ANALOG_MOUSE_X 14
-#define INPUT_ANALOG_MOUSE_Y 15
+#define INPUT_ANALOG_STICK2_X 5
+#define INPUT_ANALOG_STICK2_Y 6
+#define INPUT_ANALOG_STICK2_Z 7
+#define INPUT_ANALOG_LIGHTGUN_X 8
+#define INPUT_ANALOG_LIGHTGUN_Y 9
+#define INPUT_ANALOG_PEDAL 10
+#define INPUT_ANALOG_PEDAL2 11
+#define INPUT_ANALOG_PEDAL3 12
+#define INPUT_ANALOG_DIAL_X 13
+#define INPUT_ANALOG_DIAL_Y 14
+#define INPUT_ANALOG_TRACKBALL_X 15
+#define INPUT_ANALOG_TRACKBALL_Y 16
+#define INPUT_ANALOG_MOUSE_X 17
+#define INPUT_ANALOG_MOUSE_Y 18
 /*@}*/
 
 struct analog_axe_info {
@@ -289,6 +292,9 @@ struct analog_info ANALOG_INFO[] = {
 	{ INPUT_ANALOG_STICK_X, "stickx", { { "stick", "x" }, { "wheel", "mono" }, { "relative", "x" }, { "stick", "rx" }, { "rudder", "mono" }, { "throttle", "mono" } } },
 	{ INPUT_ANALOG_STICK_Y, "sticky", { { "stick", "y" }, { "relative", "y" }, { "stick", "ry" } } },
 	{ INPUT_ANALOG_STICK_Z, "stickz", { { "stick", "z" } } },
+	{ INPUT_ANALOG_STICK2_X, "stick2x", { { "stick", "rx" } } },
+	{ INPUT_ANALOG_STICK2_Y, "stick2y", { { "stick", "ry" } } },
+	{ INPUT_ANALOG_STICK2_Z, "stick2z", { { "stick", "rz" } } },
 	{ INPUT_ANALOG_LIGHTGUN_X, "lightgunx", { { "stick", "x" }, { "relative", "x" } } },
 	{ INPUT_ANALOG_LIGHTGUN_Y, "lightguny", { { "stick", "y" }, { "relative", "y" } } },
 	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono", 1 }, { "stick", "z", 1 } } },
@@ -1895,13 +1901,13 @@ static adv_bool analog_axe_is_reserved(unsigned control, const char* axe_name)
 
 /**
  * Assign automatically the axes of an analog control.
- * \param second If the second stick is reserved to the paddles and the analog stick Z.
+ * \param second If the second stick is reserved to the paddles, the analog stick Z and the analog stick 2.
  */
 static void input_setup_analog_auto(struct advance_input_context* context, unsigned player, unsigned control, adv_bool second)
 {
 	const struct analog_info* info = &ANALOG_INFO[control];
 	unsigned* seq = context->config.analog_map[player][control].seq;
-	adv_bool centered = second && control == INPUT_ANALOG_STICK_Z;
+	adv_bool centered = second && (control == INPUT_ANALOG_STICK_Z || control == INPUT_ANALOG_STICK2_Z);
 	unsigned mac = 0;
 	unsigned k;
 
@@ -1911,7 +1917,7 @@ static void input_setup_analog_auto(struct advance_input_context* context, unsig
 	}
 
 	/* without a real Z axe use the second stick in vertical, as it's usually a throttle */
-	if (centered && mac == 0)
+	if (second && control == INPUT_ANALOG_STICK_Z && mac == 0)
 		mac = search_analog_control(player, "stick", "ry", 0, centered, seq, mac, INPUT_MAP_MAX - 1);
 
 	seq[mac] = ANALOG_SPECIAL_NONE;
@@ -2434,7 +2440,7 @@ err:
 }
 
 /**
- * Reserve the second stick of a player to the paddles and the analog stick Z.
+ * Reserve the second stick of a player to the paddles, the analog stick Z and the analog stick 2.
  * It's called when the ports of the game are known, and it changes only the automatic assignments.
  */
 void advance_input_second_stick_set(struct advance_input_context* context, unsigned player)
@@ -2878,6 +2884,15 @@ INT32 osd_get_analog_value(unsigned type, unsigned player, int* analog_type)
 		break;
 	case IPT_AD_STICK_Z :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK_Z, INPUT_ANALOG_ABSOLUTE, &value);
+		break;
+	case IPT_AD_STICK2_X :
+		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK2_X, INPUT_ANALOG_ABSOLUTE, &value);
+		break;
+	case IPT_AD_STICK2_Y :
+		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK2_Y, INPUT_ANALOG_ABSOLUTE, &value);
+		break;
+	case IPT_AD_STICK2_Z :
+		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_STICK2_Z, INPUT_ANALOG_ABSOLUTE, &value);
 		break;
 	case IPT_LIGHTGUN_X :
 		value_type = advance_input_analog_read(context, player, INPUT_ANALOG_LIGHTGUN_X, INPUT_ANALOG_RELATIVE, &value);

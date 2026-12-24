@@ -111,6 +111,10 @@
  * - An IDC or slave output overflow is logged and the data is dropped,
  *   instead of stopping the emulation with a fatal error.
  * - The Solvalou lamps layout is not supported.
+ * - The right joystick of Cyber Sled is the second stick of the first player,
+ *   instead of the stick of the second player, to drive with the two sticks of
+ *   a single gamepad. With only one of the two joysticks the vehicle always
+ *   turns.
  */
 
 #include "driver.h"
@@ -1620,16 +1624,20 @@ INPUT_PORTS_END
  * Assault, with a familiar left/right stick mapping. The ports are limited
  * to 3f/bf because otherwise, even when calibrated, the game acts as if
  * the inputs wrap around when they hit the maximum.
+ *
+ * The right joystick is the second analog stick of the first player, and not
+ * the stick of the second player like in MAME, to be assigned automatically to
+ * the second stick of the same gamepad.
  */
 static INPUT_PORTS_START(cybsled)
 	PORT_INCLUDE(starblad)
 
 	PORT_MODIFY("AN0")
-	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_MINMAX(0x3f, 0xbf) PORT_CODE_DEC(KEYCODE_I) PORT_CODE_INC(KEYCODE_K) PORT_SENSITIVITY(25) PORT_KEYDELTA(16) PORT_PLAYER(2) /* right joystick: vertical */
+	PORT_BIT(0xff, 0x7f, IPT_AD_STICK2_Y) PORT_MINMAX(0x3f, 0xbf) PORT_CODE_DEC(KEYCODE_I) PORT_CODE_INC(KEYCODE_K) PORT_SENSITIVITY(25) PORT_KEYDELTA(16) PORT_PLAYER(1) /* right joystick: vertical */
 	PORT_MODIFY("AN1")
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_MINMAX(0x3f, 0xbf) PORT_CODE_DEC(KEYCODE_E) PORT_CODE_INC(KEYCODE_D) PORT_SENSITIVITY(25) PORT_KEYDELTA(16) PORT_PLAYER(1) /* left joystick: vertical */
 	PORT_MODIFY("AN2")
-	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_X) PORT_MINMAX(0x3f, 0xbf) PORT_CODE_DEC(KEYCODE_J) PORT_CODE_INC(KEYCODE_L) PORT_SENSITIVITY(25) PORT_KEYDELTA(16) PORT_PLAYER(2) /* right joystick: horizontal */
+	PORT_BIT(0xff, 0x7f, IPT_AD_STICK2_X) PORT_MINMAX(0x3f, 0xbf) PORT_CODE_DEC(KEYCODE_J) PORT_CODE_INC(KEYCODE_L) PORT_SENSITIVITY(25) PORT_KEYDELTA(16) PORT_PLAYER(1) /* right joystick: horizontal */
 	PORT_MODIFY("AN3")
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_X) PORT_MINMAX(0x3f, 0xbf) PORT_CODE_DEC(KEYCODE_S) PORT_CODE_INC(KEYCODE_F) PORT_SENSITIVITY(25) PORT_KEYDELTA(16) PORT_PLAYER(1) /* left joystick: horizontal */
 
