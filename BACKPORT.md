@@ -69,7 +69,6 @@ Options marked *(debugger)* require the debugger build (`make -j$(nproc) CONF_DE
 Pitfalls:
 - The snapshot taken on the same frame as `-debug_exit` can come out blank. Use an exit frame one past the last wanted snapshot (e.g. `-debug_snap_step 500 -debug_exit 4001`), otherwise a working screen looks like a black-screen bug.
 - Some CPU cores do not dump registers in `-debug_cpu` traces (e.g. TMS32051 only shows the disassembly). To find which address a polling loop reads, add a temporary `fprintf(stderr, ...)` in the opcode handler, rate-limited because it runs millions of times.
-- Opcode files such as `mame/cpu/tms32051/32051ops.c` are `#include`d by the core file and are not tracked as make dependencies: after editing them, `touch` the including file (`tms32051.c`), or the old code keeps running.
 - `-log` writes `advmame.log` in the current directory, overwriting any existing file with that name.
 
 Examples:

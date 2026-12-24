@@ -2,6 +2,14 @@
 # Root Makefile
 
 #############################################################################
+# Make options
+
+# Disable the predefined rules of make, never used here. For each source and
+# header make tries all of them in all the VPATH directories, spending seconds
+# even when there is nothing to build.
+MAKEFLAGS += -r
+
+#############################################################################
 # Derived options
 
 # Implementation system
@@ -37,6 +45,10 @@ BINARYBUILDDIR = $(CONF_BUILD)
 CFLAGS = $(CONF_DEFS) $(CONF_CFLAGS_ARCH) $(CONF_CFLAGS_OPT)
 LDFLAGS = $(CONF_LDFLAGS)
 LIBS = $(CONF_LIBS)
+
+# Write near each object a .d file with the headers it uses, see the include
+# at the end of this file. The -MP option avoids errors for removed headers.
+CFLAGS += -MMD -MP
 
 # Redirect the allocations to the wrappers in the os.c interface.
 # OSLDFLAGS must be used only by the programs linking os.o.
@@ -111,6 +123,18 @@ endif
 ifneq ($(wildcard $(srcdir)/advance/bare.mak),)
 include $(srcdir)/advance/bare.mak
 endif
+
+#############################################################################
+# Header dependencies
+
+# Rebuild the objects when one of their headers changes. An object without the
+# .d file, like the ones built before, is rebuilt only if its source changes.
+DEPDIRS = $(sort $(OBJ) $(MESSOBJ) $(MENUOBJ) $(CFGOBJ) $(VOBJ) $(SOBJ) \
+	$(KOBJ) $(IOBJ) $(JOBJ) $(MOBJ) $(BLUEOBJ) $(BAREOBJ) \
+	$(OBJDIRS) $(MESSOBJDIRS) $(MENUOBJDIRS) $(CFGOBJDIRS) $(VOBJDIRS) \
+	$(SOBJDIRS) $(KOBJDIRS) $(IOBJDIRS) $(JOBJDIRS) $(MOBJDIRS) \
+	$(BLUEOBJDIRS) $(BAREOBJDIRS))
+-include $(wildcard $(addsuffix /*.d,$(DEPDIRS)))
 
 #############################################################################
 # Standard GNU targets

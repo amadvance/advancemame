@@ -1039,7 +1039,3 @@ MESSCOREOBJS +=							\
 	$(MESSOBJ)/mess/machine/wd17xx.o   \
 	$(MESSOBJ)/mess/machine/serial.o   \
 	$(MESSOBJ)/mess/formats/wavfile.o
-
-
-$(MESSOBJ)/machine/amiga.o $(MESSOBJ)/sndhrdw/amiga.o $(MESSOBJ)/vidhrdw/amiga.o $(MESSOBJ)/vidhrdw/amigaaga.o: $(srcdir)/mame/includes/amiga.h
-$(MESSOBJ)/mess/systems/amiga.o: $(srcdir)/mame/includes/amiga.h

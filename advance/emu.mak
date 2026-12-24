@@ -352,16 +352,9 @@ endif
 
 # Dependencies on VERSION/DATADIR/SYSCONFDIR
 $(OBJ)/advance/osd/emu.o: Makefile
-$(OBJ)/advance/osd/sound.o: $(srcdir)/advance/osd/adjust.h
-$(OBJ)/advance/osd/video.o: $(srcdir)/advance/osd/startup.dat
-$(OBJ)/advance/osd/video.o: $(srcdir)/advance/osd/blitmax.dat
-$(OBJ)/advance/linux/jevent.o: $(srcdir)/advance/linux/joverride.dat
-$(OBJ)/romload.o: $(srcdir)/mame/fallback.dat
-$(MESSOBJ)/romload.o: $(srcdir)/mame/fallback.dat
 $(OBJ)/advance/linux/file.o: Makefile
 $(OBJ)/advance/osd/ui.o: Makefile
 $(MESSOBJ)/advance/osd/emu.o: Makefile
-$(MESSOBJ)/advance/osd/sound.o: $(srcdir)/advance/osd/adjust.h
 $(MESSOBJ)/advance/linux/file.o: Makefile
 $(MESSOBJ)/advance/osd/ui.o: Makefile
 $(OBJ)/version.o $(MESSOBJ)/version.o: Makefile
@@ -697,7 +690,7 @@ ADVANCEBUILDLIBS += \
 ############################################################################
 # advance compile
 
-$(OBJ)/advance/osd/%.o: $(srcdir)/advance/osd/%.c $(srcdir)/advance/osd/emu.h
+$(OBJ)/advance/osd/%.o: $(srcdir)/advance/osd/%.c
 	$(ECHO) $@ $(MSG)
 	$(CC) $(CFLAGS) $(EMUCFLAGS) $(MAMECFLAGS) $(ADVANCECFLAGS) -c $< -o $@
 
@@ -733,7 +726,7 @@ $(OBJ)/advance/%.o: $(srcdir)/advance/%.rc
 	$(ECHO) $@ $(MSG)
 	$(RC) $(RCFLAGS) -DADV_EMU $< -o $@
 
-$(MESSOBJ)/advance/osd/%.o: $(srcdir)/advance/osd/%.c $(srcdir)/advance/osd/emu.h
+$(MESSOBJ)/advance/osd/%.o: $(srcdir)/advance/osd/%.c
 	$(ECHO) $@ $(MSG)
 	$(CC) $(CFLAGS) $(EMUCFLAGS) $(MESSCFLAGS) $(ADVANCECFLAGS) -c $< -o $@
 
@@ -849,9 +842,6 @@ MESSOBJDIRS += \
 	$(MESSOBJ)/mess/cpu
 
 ifeq ($(CONF_DEBUGGER),yes)
-# CPU instruction hooks are defined in these headers; rebuild cores when they change.
-$(sort $(CPUOBJS)): $(srcdir)/mame/debugger.h
-$(sort $(MESSCPUOBJS)): $(srcdir)/mame/debugger.h
 EMUDEFS += -DMAME_DEBUG
 EMUCFLAGS += -DMAME_DEBUG
 else
@@ -918,7 +908,7 @@ $(OBJ)/%.o: $(srcdir)/mame/%.c
 # Generate C source files for the 68000 emulator
 $(subst .c,.o,$(M68000_GENERATED_FILES)): $(OBJ)/cpu/m68000/m68kmake$(EXE_FOR_BUILD)
 	$(ECHO) $@ $(MSG)
-	$(CC) $(CFLAGS) $(MAMECFLAGS) $(MAMEDEFS) -c $*.c -o $@
+	$(CC) $(CFLAGS) $(MAMECFLAGS) $(MAMEDEFS) -c $(@:.o=.c) -o $@
 
 # Additional rule, because m68kcpu.c includes the generated m68kops.h
 $(OBJ)/cpu/m68000/m68kcpu.o: $(OBJ)/cpu/m68000/m68kmake$(EXE_FOR_BUILD)
@@ -969,7 +959,7 @@ $(MESSOBJ)/mess/%.o: $(srcdir)/mess/%.c
 # Generate C source files for the 68000 emulator
 $(subst .c,.o,$(MESSM68000_GENERATED_FILES)): $(MESSOBJ)/cpu/m68000/m68kmake$(EXE_FOR_BUILD)
 	$(ECHO) $@ $(MSG)
-	$(CC) $(CFLAGS) $(MESSCFLAGS) $(MESSDEFS) -c $*.c -o $@
+	$(CC) $(CFLAGS) $(MESSCFLAGS) $(MESSDEFS) -c $(@:.o=.c) -o $@
 
 # Additional rule, because m68kcpu.c includes the generated m68kops.h
 $(MESSOBJ)/cpu/m68000/m68kcpu.o: $(MESSOBJ)/cpu/m68000/m68kmake$(EXE_FOR_BUILD)
