@@ -1,8 +1,8 @@
 // license:GPL-2.0+
 // copyright-holders:flyinghead, Andrea Mazzoleni
 /*
- * NAOMI devices on the SH-4 serial port, on the MIE RS422 port and on the
- * AICA MIDI port.
+ * NAOMI and Hikaru devices on the SH-4 serial port, on the MIE RS422 port and
+ * on the AICA MIDI port.
  */
 /*
  * Differences from Flycast:
@@ -11,9 +11,10 @@
  * lightgun ports TOUCH.X0/Y0 and TOUCH.X1/Y1 in screen pixels, the touch
  * and charge buttons from the port TOUCH.BTN. The card readers start
  * without a card, the game loads a new card from the dispenser. The last
- * card of the readers on the SH-4 is kept in the NVRAM, instead of in a
- * card file, and it is inserted again with the port CARD. The card of
- * Derby Owners Club is kept only in memory and in the saved states. The settings and credits of the hopper boards are kept only in
+ * card of Virtual-On 4 and of the readers on the SH-4 is kept in the NVRAM,
+ * instead of in a card file, and it is inserted again with the port CARD.
+ * The card of Derby Owners Club is kept only in memory and in the saved
+ * states. The settings and credits of the hopper boards are kept only in
  * memory and in the saved states, without the configuration file. The
  * medal input is the port HOPPER. The drive board only answers with the
  * position of the wheel, without driving any force feedback device.
@@ -1091,6 +1092,7 @@ void naomi_serial_init(int device)
 		sh4_scif_set_pipe(0, &touch_pipe);
 		break;
 	case NAOMI_SERIAL_CARD_BR :
+	case NAOMI_SERIAL_CARD_VON4 :
 	case NAOMI_SERIAL_CARD_LR :
 		card_lr = device == NAOMI_SERIAL_CARD_LR;
 		card_init();
@@ -1123,6 +1125,7 @@ void naomi_serial_reset(void)
 	}
 	switch (serial_device) {
 	case NAOMI_SERIAL_CARD_BR :
+	case NAOMI_SERIAL_CARD_VON4 :
 	case NAOMI_SERIAL_CARD_LR :
 	case NAOMI_SERIAL_CARD_INITD :
 	case NAOMI_SERIAL_CARD_CLUBKART :
@@ -1136,11 +1139,11 @@ void naomi_serial_reset(void)
 }
 
 /**
- * The last card of the readers on the SH-4, the other games have nothing to save
+ * The last card of Virtual-On 4 and of the readers on the SH-4, the other games have nothing to save
  */
 void nvram_handler_naomi_card(mame_file* file, int read_or_write)
 {
-	if (serial_device != NAOMI_SERIAL_CARD_INITD && serial_device != NAOMI_SERIAL_CARD_CLUBKART)
+	if (serial_device != NAOMI_SERIAL_CARD_VON4 && serial_device != NAOMI_SERIAL_CARD_INITD && serial_device != NAOMI_SERIAL_CARD_CLUBKART)
 		return;
 	if (read_or_write) {
 		mame_fwrite(file, &card_issued, 1);

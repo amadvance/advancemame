@@ -43,10 +43,17 @@ void mie_init(const struct jvs_board* const* boards, unsigned count);
 void mie_reset(void);
 /* connects the RS422 port, after mie_init() */
 void mie_set_rs422(const struct mie_rs422_pipe* pipe);
+/* the connected device, or 0 */
+const struct mie_rs422_pipe* mie_get_rs422(void);
 /* the default content of the EEPROM, erased if not set */
 void mie_set_eeprom(const UINT8* data);
 /* configures the system settings of the EEPROM for the cartridge header of 0x430 bytes */
 void mie_configure_eeprom(const UINT8* header);
+/*
+ * a JVS command for a node, from 1, without the frame header and checksum, for the hosts
+ * without the high level bridge; returns the length of the reply frame, before the escapes
+ */
+unsigned mie_jvs_message(unsigned node, const UINT8* data, unsigned length, UINT8* reply);
 /* the maple device of the port 0 */
 unsigned mie_maple(const UINT32* request, unsigned words, UINT32* reply);
 NVRAM_HANDLER(mie);

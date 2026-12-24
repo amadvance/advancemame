@@ -32,6 +32,7 @@
   "model1.c": "Sega Model 1",
   "model2.c": "Sega Model 2",
   "model3.c": "Sega Model 3",
+  "hikaru.c": "Sega Hikaru",
   "vicdual.c": "Sega VIC Dual",
   "sega.c": "Sega G-80 Vector",
   "segar.c": "Sega G-80 Raster",

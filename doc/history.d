@@ -15,7 +15,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
 		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included. AdvanceMAME also runs 621 games that are not
+		are not included. AdvanceMAME also runs 629 games that are not
 		working or not present in MAME 0.290, listed at the end of this
 		section.
 	) Added a selection of homebrew games, hacks, translations and ports not
@@ -69,11 +69,11 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		doesn't run at full speed, before skipping frames.
 	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2,
 		System SP and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
-		Sega Model 3 games. The default `misc_render auto` selects it if the
+		Sega Model 3 and Hikaru games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers.
-	) Added the save states of the Sega NAOMI, NAOMI 2, System SP and Sammy
-		Atomiswave games. They can be loaded with both the OpenGL and the software
+	) Added the save states of the Sega NAOMI, NAOMI 2, System SP, Hikaru and
+		Sammy Atomiswave games. They can be loaded with both the OpenGL and the software
 		rendering.
 	) The F1 help screen shows the analog controls of the game as labeled
 		stylized controls, uses the game specific input names and highlights
@@ -125,9 +125,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 621 working games that MAME doesn't have or reports as not
+	in addition, 629 working games that MAME doesn't have or reports as not
 	working. 181 of them are not present in MAME at all, like homebrew
-	games, hacks, translations and ports. The other 440 are present in MAME,
+	games, hacks, translations and ports. The other 448 are present in MAME,
 	but MAME reports them as not working, while AdvanceMAME runs them, with
 	an emulation optimized to run also on low-end hardware. They are listed
 	below, grouped by platform, with description, year, manufacturer and
@@ -434,6 +434,15 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		rumblef2 - The Rumble Fish 2 (2005, Sammy / Dimps) - Fighter
 		rumblf2p - The Rumble Fish 2 (prototype) (2005, Sammy / Dimps) - Fighter
 		waidrive - WaiWai Drive (2005, MOSS / Sammy) - Driving
+	Sega Hikaru, not working in MAME:
+		airtrixo - Air Trix (original) (2000, Sega / Hitmaker) - Sports
+		airtrix - Air Trix (Rev A) (2000, Sega / Hitmaker) - Sports
+		braveff - Brave Firefighters (1999, Sega) - Shooter
+		von4 - Cyber Troopers Virtual-On 4: Force (Rev E) (2001, Sega / Hitmaker) - Shooter
+		sgnascaro - NASCAR Arcade (original) (2000, Sega / Electronic Arts) - Driving
+		sgnascar - NASCAR Arcade (Rev A) (2000, Sega / Electronic Arts) - Driving
+		pharrier - Planet Harriers (Rev A) (2000, Sega / Amusement Vision) - Shooter
+		swracer - Star Wars: Racer Arcade (2000, Sega / Lucas Arts) - Driving
 	Sega Mega Play, not working in MAME:
 		mp_bio - Bio-hazard Battle (Mega Play) (1993, Sega) - Shooter
 		mp_shnb3 - Shinobi III (Mega Play) (1993, Sega) - Platform

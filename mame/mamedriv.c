@@ -4342,6 +4342,19 @@ const game_driver * const drivers[] =
 	DRIVER( topskatrj )	/* 1997 */
 	DRIVER( dynamcopc )	/* 1998 */
 
+	/* Sega Hikaru */
+	DRIVER( mie )
+	DRIVER( hikaru )
+	DRIVER( braveff )	/* 1999 */
+	DRIVER( airtrix )	/* 2000 */
+	DRIVER( airtrixo )	/* 2000 */
+	DRIVER( hikcheck )	/* 2000 */
+	DRIVER( sgnascar )	/* 2000 */
+	DRIVER( sgnascaro )	/* 2000 */
+	DRIVER( pharrier )	/* 2000 */
+	DRIVER( swracer )	/* 2000 */
+	DRIVER( von4 )		/* 2001 */
+
 	/* Sega NAOMI */
 	DRIVER( naomi )
 	DRIVER( hod2bios )

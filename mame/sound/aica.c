@@ -16,6 +16,8 @@
  * The driver connects shared sound RAM and interrupt callbacks explicitly.
  * The MIDI port has the output, the status flags and the interrupts of
  * Flycast, for the drive boards of the NAOMI racing games.
+ * Two chips are supported, and the external inputs of one can be the outputs
+ * of the other, for the sound boards of the Hikaru.
  */
 
 #include <math.h>
@@ -124,6 +126,7 @@ struct aica_state {
 
 	stream_sample_t* bufferl;
 	stream_sample_t* bufferr;
+	stream_sample_t** external; /* the two external inputs, 0 if not connected */
 
 	signed short* RBUFDST; /* this points to where the sample will be stored in the RingBuf */
 	INT32 EG_TABLE[0x400];
@@ -226,8 +229,8 @@ static void AICALFO_ComputeStep(struct aica_state* chip, struct AICA_LFO_t* LFO,
 #define DISDL(slot) ((slot->udata.data[0x24 / 2] >> 0x8) & 0x000F)
 #define DIPAN(slot) ((slot->udata.data[0x24 / 2] >> 0x0) & 0x001F)
 
-#define EFSDL(slot) ((chip->EFSPAN[slot * 4] >> 8) & 0x000f)
-#define EFPAN(slot) ((chip->EFSPAN[slot * 4] >> 0) & 0x001f)
+#define EFSDL(slot) ((chip->EFSPAN[(slot) * 4] >> 8) & 0x000f)
+#define EFPAN(slot) ((chip->EFSPAN[(slot) * 4] >> 0) & 0x001f)
 
 /* Envelope times in ms */
 static const double ARTimes[64] = { 100000 /*infinity*/, 100000 /*infinity*/, 8100.0, 6900.0, 6000.0, 4800.0, 4000.0, 3400.0, 3000.0, 2400.0, 2000.0, 1700.0, 1500.0,
@@ -1288,6 +1291,21 @@ static void DoMasterSamples(struct aica_state* chip, int nsamples)
 			}
 		}
 
+		/* mix the external inputs, at 16 and 17 after the outputs of the DSP */
+		if (chip->external) {
+			for (i = 0; i < 2; ++i) {
+				/* the output of a chip is at half of the volume */
+				int sample = ICLIP16(chip->external[i][s] * 2);
+				unsigned int Enc = ((EFPAN(16 + i)) << 0x8) | ((EFSDL(16 + i)) << 0xd);
+				/* the DSP reads the last sample */
+				chip->DSP.EXTS[i] = sample;
+				if (EFSDL(16 + i)) {
+					smpl += (sample * chip->LPANTABLE[Enc]) >> SHIFT;
+					smpr += (sample * chip->RPANTABLE[Enc]) >> SHIFT;
+				}
+			}
+		}
+
 		*bufl++ = ICLIP16(smpl >> 3);
 		*bufr++ = ICLIP16(smpr >> 3);
 	}
@@ -1482,6 +1500,7 @@ static void aica_stream_update(void* param, stream_sample_t** inputs, stream_sam
 	struct aica_state* chip = param;
 	chip->bufferl = outputs[0];
 	chip->bufferr = outputs[1];
+	chip->external = chip->intf.external ? inputs : 0;
 	DoMasterSamples(chip, samples);
 }
 
@@ -1593,7 +1612,7 @@ static void* aica_start(int index, int clock, const void* config)
 	chip->intf = *intf;
 	aica_dsp_init(&chip->DSP);
 	Init(chip);
-	chip->stream = stream_create(0, 2, clock / 512, chip, aica_stream_update);
+	chip->stream = stream_create(intf->external ? 2 : 0, 2, clock / 512, chip, aica_stream_update);
 	aica_register_state(chip, index);
 	return chip;
 }
@@ -1615,15 +1634,23 @@ static void aica_reset(void* token)
 	chip->intf.main_irq_callback(0);
 }
 
-void aica_set_ram(void* ram, UINT32 size)
+void aica_set_ram(int which, void* ram, UINT32 size)
 {
-	struct aica_state* chip = sndti_token(SOUND_AICA, 0);
+	struct aica_state* chip = sndti_token(SOUND_AICA, which);
 	chip->AICARAM = ram;
 	chip->AICARAM_LENGTH = size;
 	chip->RAM_MASK = size - 1;
 	chip->RAM_MASK16 = chip->RAM_MASK & ~1U;
 	chip->DSP.AICARAM = ram;
 	chip->DSP.AICARAM_LENGTH = size / 2;
+}
+
+void aica_connect(int which, int source)
+{
+	struct aica_state* chip = sndti_token(SOUND_AICA, which);
+	struct aica_state* source_chip = sndti_token(SOUND_AICA, source);
+	stream_set_input(chip->stream, 0, source_chip->stream, 0, 1.0);
+	stream_set_input(chip->stream, 1, source_chip->stream, 1, 1.0);
 }
 
 void aica_set_midi_output(void (*output)(UINT8 data))
@@ -1647,9 +1674,9 @@ void aica_midi_in(UINT8 data)
 	CheckPendingIRQ_SH4(chip);
 }
 
-READ16_HANDLER(aica_r)
+static UINT16 aica_read(int which, offs_t offset, UINT16 mem_mask)
 {
-	struct aica_state* chip = sndti_token(SOUND_AICA, 0);
+	struct aica_state* chip = sndti_token(SOUND_AICA, which);
 	stream_update(chip->stream, 0);
 	/* reading only the flags leaves the MIDI byte in the queue */
 	if (offset * 2 == 0x2808 && (mem_mask & 0xff) == 0xff)
@@ -1657,9 +1684,9 @@ READ16_HANDLER(aica_r)
 	return r16(chip, offset * 2);
 }
 
-WRITE16_HANDLER(aica_w)
+static void aica_write(int which, offs_t offset, UINT16 data, UINT16 mem_mask)
 {
-	struct aica_state* chip = sndti_token(SOUND_AICA, 0);
+	struct aica_state* chip = sndti_token(SOUND_AICA, which);
 	stream_update(chip->stream, 0);
 	if (mem_mask)
 		data = (r16(chip, offset * 2) & mem_mask) | (data & ~mem_mask);
@@ -1667,6 +1694,26 @@ WRITE16_HANDLER(aica_w)
 	/* MOBUF shares the word with MSLC, whose writes don't transmit */
 	if (offset * 2 == 0x280c && (mem_mask & 0xff) == 0 && chip->midi_output)
 		chip->midi_output(data);
+}
+
+READ16_HANDLER(aica_r)
+{
+	return aica_read(0, offset, mem_mask);
+}
+
+WRITE16_HANDLER(aica_w)
+{
+	aica_write(0, offset, data, mem_mask);
+}
+
+READ16_HANDLER(aica_1_r)
+{
+	return aica_read(1, offset, mem_mask);
+}
+
+WRITE16_HANDLER(aica_1_w)
+{
+	aica_write(1, offset, data, mem_mask);
 }
 
 void aica_get_info(void* token, UINT32 state, sndinfo* info)

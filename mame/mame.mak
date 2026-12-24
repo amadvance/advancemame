@@ -1211,6 +1211,7 @@ $(OBJ)/sega.a: \
 	$(OBJ)/drivers/dc_segasp.o $(OBJ)/machine/segasp.o $(OBJ)/machine/segaspcr.o \
 	$(OBJ)/drivers/dotrikun.o $(OBJ)/vidhrdw/dotrikun.o \
 	$(OBJ)/drivers/genesis.o $(OBJ)/vidhrdw/genesis.o \
+	$(OBJ)/drivers/hikaru.o $(OBJ)/machine/miez80.o $(OBJ)/machine/s3156154.o $(OBJ)/machine/s93c46.o $(OBJ)/vidhrdw/hikaru.o $(OBJ)/vidhrdw/hikarugp.o $(OBJ)/vidhrdw/hikarudl.o $(OBJ)/vidhrdw/hikarugl.o $(OBJ)/vidhrdw/hikarusw.o $(OBJ)/sndhrdw/hikaru.o \
 	$(OBJ)/drivers/megaplay.o \
 	$(OBJ)/drivers/megatech.o \
 	$(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o $(OBJ)/sndhrdw/segadsb.o $(OBJ)/sound/mpeg_audio.o \

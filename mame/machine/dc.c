@@ -380,7 +380,7 @@ void dc_start(UINT32 mainram_mask, unsigned pvr_flags)
 	pvr_start(dc_texture, dc_framebuffer, dc_pvr_irq, pvr_flags);
 	pvr_set_maple_trigger(maple_hw_trigger);
 	dc_g2_start(dc_g2_irq);
-	aica_set_ram(dc_soundram, 0x800000);
+	aica_set_ram(0, dc_soundram, 0x800000);
 
 	state_save_register_global_array(dc_sysctrl);
 	state_save_register_global_array(dc_clxb_sysctrl);

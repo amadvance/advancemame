@@ -19,7 +19,7 @@ Name
 	* Compatibility with the modern MAME ROM set.
 	* Optimized emulation for low-end hardware, including Raspberry Pi.
 	* Dynamic CPU recompilation and multithreaded 3D rendering.
-	* GPU rendering of the Sega NAOMI, Sega Model 3 and 3dfx Voodoo games,
+	* GPU rendering of the Sega NAOMI, Model 3, Hikaru and 3dfx Voodoo games,
 		requiring at least OpenGL 3.3 or OpenGL ES 3.0, with a software
 		fallback.
 	* Advanced CRT support with native arcade video modes.

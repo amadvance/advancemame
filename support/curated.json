@@ -3861,6 +3861,18 @@
     },
     {
       "shortnames": [
+        "von4"
+      ],
+      "title": "Cyber Troopers Virtual-On 4: Force",
+      "category": "original",
+      "tips": [
+        "To create a pilot card, press the Test button to open the GAME TEST MENU, enter GAME ASSIGNMENTS, set GAME START MODE to VENDOR and exit. The cabinet becomes the Virtual-On Force Terminal: insert coins, choose to make a new card, enter the pilot name and select a Virtuaroid. When the card is dispensed, return to the test menu and set GAME START MODE back to GAME.",
+        "To play with the pilot card, start a normal game and press the Insert Card button on the selection screen, before confirming with Start. Only the last card created is kept.",
+        "The card reader is available with the Country option set to Export, in English, or Japan, in Japanese. The USA version doesn't support the cards."
+      ]
+    },
+    {
+      "shortnames": [
         "vs10yard",
         "vs10yardj"
       ],

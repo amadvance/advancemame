@@ -29,5 +29,10 @@ int naomi_board_header_valid(const UINT8* header);
 READ64_HANDLER(naomi_board_r);
 WRITE64_HANDLER(naomi_board_w);
 
+/* the decompression of the M1 boards alone, always from the start of the ROM */
+void naomi_m1_init(UINT32 key, UINT8* rom, UINT32 size);
+void naomi_m1_start(void);
+UINT8 naomi_m1_read(void);
+
 #endif
 
