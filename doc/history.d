@@ -88,7 +88,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 	) Added the `joystick_pedal[]` specification in the `input_map` option to use
 		as pedals the axes resting at their minimum, like the gamepad triggers.
 		The gas and brake pedals are assigned automatically to the joystick
-		axes reported as triggers.
+		axes reported as triggers, with the gas at the right and the brake at
+		the left, or to the buttons of the triggers if they are digital.
 	) In games with both a stick and a paddle, or with a centered stick Z,
 		the additional controls are assigned automatically to the second
 		stick of the gamepad and to the I, J, K, L keys, instead of moving
@@ -99,6 +100,22 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		`input_map` option for the second stick of the same player. It's used
 		by Cyber Sled, Cyber Commando and Steel Talons, that can now be played
 		with the two sticks of a single gamepad.
+	) In games with two digital joysticks for each player, like Robotron, Smash TV
+		and Virtual-On, the right one is assigned to the second stick of the
+		gamepad, for all the players, and no more to the first four buttons, that
+		also fired at the same time. The buttons are also assigned to the triggers
+		and shoulders of the gamepad.
+	) The start and select buttons of the gamepads are assigned by default to the
+		start and to the coin of their player. The buttons of the games are assigned
+		in order to the `a`, `b`, `x`, `y`, `tl`, `tr`, `thumbl` and `thumbr` buttons,
+		skipping the missing ones, and no more to the triggers and to `mode`.
+	) In the Capcom fighting games with six buttons, the two rows of three buttons
+		of the cabinet are kept also on the gamepad. They use the new `top_left`,
+		`top_center`, `top_right`, `bottom_left`, `bottom_center` and `bottom_right`
+		controls of the `input_map` option, instead of the numbered buttons, and
+		they can be changed for all these games at once. The same for the buttons
+		on the levers of the Virtual-On games, with the new `doubleleft_button1`,
+		`doubleleft_button2`, `doubleright_button1` and `doubleright_button2` controls.
 	) Extended the `sdl` joystick driver to the same level of the Linux `event`
 		driver, recognizing gamepads, hats, trackballs and analog triggers,
 		and reporting the controls with the same names to share the

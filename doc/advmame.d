@@ -1640,8 +1640,11 @@ Configuration
 	minimum as released and the maximum as fully pressed.
 	With the `-` prefix the axe is resting at its maximum instead.
 	The `auto` mapping uses it for the gas and brake pedals, with
-	the `gas` and `brake` controls, and with the `stick` `z` and `rz`
-	axes of gamepads, usually the left and right triggers.
+	the `gas` and `brake` controls, and with the `stick` `rz` and `z`
+	axes of gamepads, usually the right trigger for the gas, and the
+	left one for the brake. If the triggers are digital, their buttons
+	`tr2` and `tl2` are used. The first two buttons are always also
+	the gas and the brake.
 	It's used only if the joystick driver reports the axe as a trigger,
 	at present only the Linux `event` driver.
 
@@ -1667,7 +1670,40 @@ Configuration
 	and the left shoulder of the gamepad. If the game has pedals, that use
 	the triggers, the first two buttons are assigned to the shoulders.
 	A trigger or shoulder already used by another button of the game
-	is not changed.
+	is not changed. The joystick driver must report them as the `tl`, `tr`,
+	`tl2` and `tr2` buttons.
+
+	The buttons of the games are assigned in order to the `a`, `b`, `x`, `y`,
+	`tl`, `tr`, `thumbl`, `thumbr`, `c` and `z` buttons of the gamepad, and
+	then to any other button. If one is missing, the next ones take its
+	place. The `start` and `select` buttons are the start and the coin
+	of the first four players. The `tl2` and `tr2` triggers and the `mode`
+	button are not used as numbered buttons.
+
+	The games with two rows of three buttons, like Street Fighter II, use
+	the `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`
+	and `bottom_right` controls instead of the numbered buttons, to keep
+	the two rows also on the gamepad. They are assigned to the first of these
+	layouts for which the gamepad has all the buttons:
+		:x y tr
+		:a b tr2
+
+		:x y z
+		:a b c
+
+		:x y tl
+		:a b tr
+
+	Otherwise, they are assigned to the first six buttons in order.
+
+	In the games in which the same player has two digital joysticks, like
+	Robotron and Smash TV, the `doubleleft` and `doubleright` controls are
+	assigned to the first and to the second stick of the gamepad of each
+	player, and the first four buttons also to the triggers and shoulders.
+	In the Virtual-On games the buttons on the two levers are the
+	`doubleleft_button1`, `doubleleft_button2`, `doubleright_button1` and
+	`doubleright_button2` controls, assigned to the trigger and to the shoulder
+	of the same hand.
 
 	The `joystick_ball` and `mouse` options are used to reference
 	all the analog controls which reports a relative position. For
@@ -1735,8 +1771,8 @@ Configuration
 		:input_map[p1_sticky] joystick[0,0,y] -joystick[0,1,y]
 		:input_map[p1_trackballx] mouse[0,x] -mouse[1,x]
 		:input_map[p1_trackbally] mouse[0,y] -mouse[1,y]
-		:input_map[p1_pedalgas] joystick_pedal[0,stick,z]
-		:input_map[p1_pedalbrake] joystick_pedal[0,stick,rz]
+		:input_map[p1_pedalgas] joystick_pedal[0,stick,rz]
+		:input_map[p1_pedalbrake] joystick_pedal[0,stick,z]
 
 	If required you can compose the options to get a rotation
 	of 45° of the control. For example:
@@ -1798,7 +1834,23 @@ Configuration
 		p3_button6, p4_button6, p1_button7, p2_button7, p3_button7,
 		p4_button7, p1_button8, p2_button8, p3_button8, p4_button8,
 		p1_button9, p2_button9, p3_button9, p4_button9, p1_button10,
-		p2_button10, p3_button10, p4_button10, p1_paddle_left,
+		p2_button10, p3_button10, p4_button10,
+		p1_top_left, p2_top_left, p3_top_left, p4_top_left,
+		p1_top_center, p2_top_center, p3_top_center, p4_top_center,
+		p1_top_right, p2_top_right, p3_top_right, p4_top_right,
+		p1_bottom_left, p2_bottom_left, p3_bottom_left, p4_bottom_left,
+		p1_bottom_center, p2_bottom_center, p3_bottom_center,
+		p4_bottom_center, p1_bottom_right, p2_bottom_right,
+		p3_bottom_right, p4_bottom_right, p1_doubleleft_button1,
+		p2_doubleleft_button1, p3_doubleleft_button1,
+		p4_doubleleft_button1, p1_doubleleft_button2,
+		p2_doubleleft_button2, p3_doubleleft_button2,
+		p4_doubleleft_button2, p1_doubleright_button1,
+		p2_doubleright_button1, p3_doubleright_button1,
+		p4_doubleright_button1, p1_doubleright_button2,
+		p2_doubleright_button2, p3_doubleright_button2,
+		p4_doubleright_button2,
+		p1_paddle_left,
 		p1_paddle_right, p2_paddle_left, p2_paddle_right, p3_paddle_left,
 		p3_paddle_right, p4_paddle_left, p4_paddle_right, p1_paddle_up,
 		p1_paddle_down, p2_paddle_up, p2_paddle_down, p3_paddle_up,

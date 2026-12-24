@@ -211,6 +211,166 @@ int mame_joycode(int joystick, int button)
 	return joystick_map[joystick] + button;
 }
 
+/**
+ * Order of the buttons of the gamepads for the numbered buttons of the games.
+ * The missing ones are skipped, and the next ones take their number. The other
+ * buttons, not listed here, are after them.
+ */
+static const int JOYCODE_ORDER[] = {
+	JOYB_A, JOYB_B, JOYB_X, JOYB_Y, JOYB_TL, JOYB_TR, JOYB_THUMBL, JOYB_THUMBR, JOYB_C, JOYB_Z
+};
+
+#define JOYCODE_ORDER_MAX (sizeof(JOYCODE_ORDER) / sizeof(JOYCODE_ORDER[0]))
+
+/**
+ * Check if a button is not listed in the order, and it can be a button of the games.
+ */
+static adv_bool joycode_is_other(int bind)
+{
+	unsigned i;
+
+	switch (bind) {
+	case JOYB_SELECT :
+	case JOYB_START :
+	case JOYB_MODE :
+	case JOYB_TL2 :
+	case JOYB_TR2 :
+		return 0;
+	}
+
+	for (i = 0; i < JOYCODE_ORDER_MAX; ++i)
+		if (JOYCODE_ORDER[i] == bind)
+			return 0;
+
+	return 1;
+}
+
+/**
+ * Get the MAME code of a button of a gamepad from its position.
+ */
+static int mame_joycode_button(int joystick, int button)
+{
+	int player = joystick * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
+	int number;
+	int i;
+
+	/* these ones have a role, and they are never numbered buttons of the games */
+	switch (joystickb_revbind(joystick, button)) {
+	case JOYB_SELECT : return JOYCODE_1_SELECT + player;
+	case JOYB_START : return JOYCODE_1_START + player;
+	case JOYB_TL2 : return JOYCODE_1_TRIGGER_LEFT + player;
+	case JOYB_TR2 : return JOYCODE_1_TRIGGER_RIGHT + player;
+	case JOYB_MODE : return CODE_OTHER_DIGITAL;
+	}
+
+	number = 0;
+
+	for (i = 0; i < JOYCODE_ORDER_MAX; ++i) {
+		int k = joystickb_bind(joystick, JOYCODE_ORDER[i]);
+		if (k < 0)
+			continue;
+		if (k == button)
+			return mame_joycode(joystick, number);
+		++number;
+	}
+
+	for (i = 0; i < joystickb_button_count_get(joystick); ++i) {
+		if (!joycode_is_other(joystickb_revbind(joystick, i)))
+			continue;
+		if (i == button)
+			return mame_joycode(joystick, number);
+		++number;
+	}
+
+	return CODE_OTHER_DIGITAL;
+}
+
+/**
+ * Get the MAME code of the second stick of a gamepad.
+ * The axes are searched by name, because their position depends on the gamepad.
+ */
+static int mame_joycode_stick2(int joystick, int stick, int axe, int dir)
+{
+	/* the directions are in the order of the DIGITAL_JOY() argument */
+	static const int STICK2_X[2] = { JOYCODE_1_STICK2_RIGHT, JOYCODE_1_STICK2_LEFT };
+	static const int STICK2_Y[2] = { JOYCODE_1_STICK2_DOWN, JOYCODE_1_STICK2_UP };
+	const char* name;
+	int code;
+
+	if (joystick >= joystickb_count_get() || stick >= joystickb_stick_count_get(joystick) || axe >= joystickb_stick_axe_count_get(joystick, stick))
+		return CODE_OTHER_DIGITAL;
+	if (strcmp(joystickb_stick_name_get(joystick, stick), "stick") != 0)
+		return CODE_OTHER_DIGITAL;
+
+	/* a trigger at rest would be a direction always pressed */
+	if (joystickb_stick_axe_trigger_get(joystick, stick, axe))
+		return CODE_OTHER_DIGITAL;
+
+	name = joystickb_stick_axe_name_get(joystick, stick, axe);
+	if (strcmp(name, "rx") == 0)
+		code = STICK2_X[dir];
+	else if (strcmp(name, "ry") == 0)
+		code = STICK2_Y[dir];
+	else
+		return CODE_OTHER_DIGITAL;
+
+	return code + joystick * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
+}
+
+/**
+ * Buttons of the gamepad with a MAME code for their role, other than the numbered one.
+ */
+static const struct joycode_role {
+	int bind; /**< JOYB_* code of the button. */
+	int mame_code; /**< MAME code for the first joystick. */
+} JOYCODE_ROLE[] = {
+	{ JOYB_TL, JOYCODE_1_SHOULDER_LEFT },
+	{ JOYB_TR, JOYCODE_1_SHOULDER_RIGHT },
+};
+
+#define JOYCODE_GRID_MAX 6
+
+/**
+ * MAME codes for the first joystick of the panels with two rows of three buttons.
+ */
+static const int JOYCODE_GRID_CODE[JOYCODE_GRID_MAX] = {
+	JOYCODE_1_TOP_LEFT,
+	JOYCODE_1_TOP_CENTER,
+	JOYCODE_1_TOP_RIGHT,
+	JOYCODE_1_BOTTOM_LEFT,
+	JOYCODE_1_BOTTOM_CENTER,
+	JOYCODE_1_BOTTOM_RIGHT,
+};
+
+/**
+ * Buttons of the gamepads for the panels with two rows of three buttons.
+ * It's used the first entry with all the buttons present, to never mix the rows.
+ */
+static const int JOYCODE_GRID[][JOYCODE_GRID_MAX] = {
+	{ JOYB_X, JOYB_Y, JOYB_TR, JOYB_A, JOYB_B, JOYB_TR2 }, /* shoulders and triggers */
+	{ JOYB_X, JOYB_Y, JOYB_Z, JOYB_A, JOYB_B, JOYB_C }, /* six buttons at the front */
+	{ JOYB_X, JOYB_Y, JOYB_TL, JOYB_A, JOYB_B, JOYB_TR }, /* only the shoulders */
+};
+
+/**
+ * Get the buttons to use for the panels with two rows of three buttons.
+ * \return 0 if the gamepad has not the buttons required.
+ */
+static const int* mame_joycode_grid(int joystick)
+{
+	unsigned i, j;
+
+	for (i = 0; i < sizeof(JOYCODE_GRID) / sizeof(JOYCODE_GRID[0]); ++i) {
+		for (j = 0; j < JOYCODE_GRID_MAX; ++j)
+			if (joystickb_bind(joystick, JOYCODE_GRID[i][j]) < 0)
+				break;
+		if (j == JOYCODE_GRID_MAX)
+			return JOYCODE_GRID[i];
+	}
+
+	return 0;
+}
+
 int mame_mousecode(int mouse, int button)
 {
 	int mouse_map[8] = {
@@ -297,8 +457,8 @@ struct analog_info ANALOG_INFO[] = {
 	{ INPUT_ANALOG_STICK2_Z, "stick2z", { { "stick", "rz" } } },
 	{ INPUT_ANALOG_LIGHTGUN_X, "lightgunx", { { "stick", "x" }, { "relative", "x" } } },
 	{ INPUT_ANALOG_LIGHTGUN_Y, "lightguny", { { "stick", "y" }, { "relative", "y" } } },
-	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono", 1 }, { "stick", "z", 1 } } },
-	{ INPUT_ANALOG_PEDAL2, "pedalbrake", { { "brake", "mono", 1 }, { "stick", "rz", 1 } } },
+	{ INPUT_ANALOG_PEDAL, "pedalgas", { { "gas", "mono", 1 }, { "stick", "rz", 1 } } },
+	{ INPUT_ANALOG_PEDAL2, "pedalbrake", { { "brake", "mono", 1 }, { "stick", "z", 1 } } },
 	{ INPUT_ANALOG_PEDAL3, "pedalother", { } },
 	{ INPUT_ANALOG_DIAL_X, "dialx", { { "relative", "dial" }, { "relative", "x" }, { "stick", "x" } } },
 	{ INPUT_ANALOG_DIAL_Y, "dialy", { { "relative", "y" }, { "stick", "y" } } },
@@ -1923,6 +2083,48 @@ static void input_setup_analog_auto(struct advance_input_context* context, unsig
 	seq[mac] = ANALOG_SPECIAL_NONE;
 }
 
+/**
+ * Get the MAME code of the digital trigger to use for a pedal.
+ * \return CODE_NONE if not available, or if the pedal has an analog control.
+ */
+unsigned advance_input_pedal_digital_get(unsigned player, unsigned type)
+{
+	const struct analog_info* info;
+	unsigned seq[INPUT_MAP_MAX];
+	unsigned code;
+	int bind;
+	unsigned k;
+
+	switch (type) {
+	case IPT_PEDAL :
+		info = &ANALOG_INFO[INPUT_ANALOG_PEDAL];
+		bind = JOYB_TR2;
+		code = JOYCODE_1_TRIGGER_RIGHT;
+		break;
+	case IPT_PEDAL2 :
+		info = &ANALOG_INFO[INPUT_ANALOG_PEDAL2];
+		bind = JOYB_TL2;
+		code = JOYCODE_1_TRIGGER_LEFT;
+		break;
+	default :
+		return CODE_NONE;
+	}
+
+	if (player >= joystickb_count_get() || joystickb_bind(player, bind) < 0)
+		return CODE_NONE;
+
+	/*
+	 * The analog triggers are also reported as buttons, pressed at half of the range.
+	 * They cannot be used, because the pedal would jump to the maximum at that point.
+	 */
+	for (k = 0; info->map[k].control; ++k) {
+		if (search_analog_control(player, info->map[k].control, info->map[k].axe, info->map[k].pedal, 0, seq, 0, INPUT_MAP_MAX) != 0)
+			return CODE_NONE;
+	}
+
+	return code + player * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
+}
+
 static void input_setup_config(struct advance_input_context* context)
 {
 	unsigned i, j;
@@ -2103,7 +2305,7 @@ static void input_setup_list(struct advance_input_context* context)
 					}
 					input_code_map[mac].name = input_name_map[mac];
 					input_code_map[mac].oscode = DIGITAL_JOY(i, j, k, 0);
-					input_code_map[mac].inputcode = CODE_OTHER_DIGITAL;
+					input_code_map[mac].inputcode = mame_joycode_stick2(i, j, k, 0);
 					++mac;
 				} else {
 					log_std(("emu:input: ERROR full input code vector. Increased INPUT_DIGITAL_MAX\n"));
@@ -2122,7 +2324,7 @@ static void input_setup_list(struct advance_input_context* context)
 					}
 					input_code_map[mac].name = input_name_map[mac];
 					input_code_map[mac].oscode = DIGITAL_JOY(i, j, k, 1);
-					input_code_map[mac].inputcode = CODE_OTHER_DIGITAL;
+					input_code_map[mac].inputcode = mame_joycode_stick2(i, j, k, 1);
 					++mac;
 				} else {
 					log_std(("emu:input: ERROR full input code vector. Increased INPUT_DIGITAL_MAX\n"));
@@ -2148,14 +2350,71 @@ static void input_setup_list(struct advance_input_context* context)
 						/* if it's an ordinal, map only if there is *no* binding */
 						int k = joystickb_revbind(i, j);
 						if (k < 0)
-							input_code_map[mac].inputcode = mame_joycode(i, j);
+							input_code_map[mac].inputcode = mame_joycode_button(i, j);
 					} else {
 						/* if it's a code, map only if there is a binding */
 						int k = joystickb_bind(i, j);
 						if (k >= 0)
-							input_code_map[mac].inputcode = mame_joycode(i, k);
+							input_code_map[mac].inputcode = mame_joycode_button(i, k);
 					}
 				}
+				++mac;
+			} else {
+				log_std(("emu:input: ERROR full input code vector. Increased INPUT_DIGITAL_MAX\n"));
+			}
+		}
+	}
+
+	/*
+	 * Add again the shoulders of the gamepads with the code of their role.
+	 * Their number is not enough to identify them, because it changes if the
+	 * gamepad has not one of the buttons before them.
+	 */
+	for (i = 0; i < INPUT_JOY_MAX && i < joystickb_count_get(); ++i) {
+		for (j = 0; j < sizeof(JOYCODE_ROLE) / sizeof(JOYCODE_ROLE[0]); ++j) {
+			if (joystickb_bind(i, JOYCODE_ROLE[j].bind) < 0)
+				continue;
+			if (mac + 1 < INPUT_DIGITAL_MAX) {
+				const char* name;
+				name = joy_button_name(JOYCODE_ROLE[j].bind);
+				if (i == 0)
+					snprintf(input_name_map[mac], INPUT_NAME_MAX, "j:%s", name);
+				else
+					snprintf(input_name_map[mac], INPUT_NAME_MAX, "j%d:%s", i + 1, name);
+				input_code_map[mac].name = input_name_map[mac];
+				input_code_map[mac].oscode = DIGITAL_JOY_BUTTON(i, JOYCODE_ROLE[j].bind);
+				input_code_map[mac].inputcode = JOYCODE_ROLE[j].mame_code + i * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
+				++mac;
+			} else {
+				log_std(("emu:input: ERROR full input code vector. Increased INPUT_DIGITAL_MAX\n"));
+			}
+		}
+	}
+
+	/*
+	 * Add again the buttons for the panels with two rows of three buttons.
+	 * Without a known position they are the first six numbered ones, to never
+	 * leave a button of the game without a control.
+	 */
+	for (i = 0; i < INPUT_JOY_MAX && i < joystickb_count_get(); ++i) {
+		const int* grid = mame_joycode_grid(i);
+		for (j = 0; j < JOYCODE_GRID_MAX; ++j) {
+			unsigned k;
+			if (grid) {
+				for (k = 0; k < mac; ++k)
+					if (input_code_map[k].oscode == DIGITAL_JOY_BUTTON(i, grid[j]))
+						break;
+			} else {
+				for (k = 0; k < mac; ++k)
+					if (input_code_map[k].inputcode == mame_joycode(i, j))
+						break;
+			}
+			if (k == mac)
+				continue;
+			if (mac + 1 < INPUT_DIGITAL_MAX) {
+				input_code_map[mac].name = input_code_map[k].name;
+				input_code_map[mac].oscode = input_code_map[k].oscode;
+				input_code_map[mac].inputcode = JOYCODE_GRID_CODE[j] + i * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
 				++mac;
 			} else {
 				log_std(("emu:input: ERROR full input code vector. Increased INPUT_DIGITAL_MAX\n"));

@@ -233,6 +233,7 @@ adv_error advance_input_init(struct advance_input_context* context, adv_conf* cf
 void advance_input_done(struct advance_input_context* context);
 adv_error advance_input_inner_init(struct advance_input_context* context, adv_conf* cfg_context);
 void advance_input_second_stick_set(struct advance_input_context* context, unsigned player);
+unsigned advance_input_pedal_digital_get(unsigned player, unsigned type);
 void advance_input_inner_done(struct advance_input_context* context);
 void advance_input_update(struct advance_input_context* context, struct advance_safequit_context* safequit_context, adv_bool is_pause);
 adv_error advance_input_config_load(struct advance_input_context* context, adv_conf* cfg_context);

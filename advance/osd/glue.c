@@ -449,21 +449,31 @@ unsigned mame_game_buttons(const mame_game* game)
 	while (input->type != IPT_END) {
 		switch (input->type) {
 		case IPT_BUTTON1 :
+		case IPT_BUTTON_TOP_LEFT :
+		case IPT_JOYSTICKLEFT_BUTTON1 :
 			if (nbutton < 1) nbutton = 1;
 			break;
 		case IPT_BUTTON2 :
+		case IPT_BUTTON_TOP_CENTER :
+		case IPT_JOYSTICKLEFT_BUTTON2 :
 			if (nbutton < 2) nbutton = 2;
 			break;
 		case IPT_BUTTON3 :
+		case IPT_BUTTON_TOP_RIGHT :
+		case IPT_JOYSTICKRIGHT_BUTTON1 :
 			if (nbutton < 3) nbutton = 3;
 			break;
 		case IPT_BUTTON4 :
+		case IPT_BUTTON_BOTTOM_LEFT :
+		case IPT_JOYSTICKRIGHT_BUTTON2 :
 			if (nbutton < 4) nbutton = 4;
 			break;
 		case IPT_BUTTON5 :
+		case IPT_BUTTON_BOTTOM_CENTER :
 			if (nbutton < 5) nbutton = 5;
 			break;
 		case IPT_BUTTON6 :
+		case IPT_BUTTON_BOTTOM_RIGHT :
 			if (nbutton < 6) nbutton = 6;
 			break;
 		case IPT_BUTTON7 :
@@ -1094,7 +1104,7 @@ trace_done:
 /**
  * Max number of port.
  */
-#define GLUE_PORT_MAX 1024
+#define GLUE_PORT_MAX 2048
 
 /**
  * Single port.
@@ -1557,6 +1567,18 @@ static struct mame_port GLUE_PORT_STD[] = {
 	P("button8", "Button 8", BUTTON8)
 	P("button9", "Button 9", BUTTON9)
 	P("button10", "Button 10", BUTTON10)
+
+	P("top_left", "Button Top Left", BUTTON_TOP_LEFT)
+	P("top_center", "Button Top Center", BUTTON_TOP_CENTER)
+	P("top_right", "Button Top Right", BUTTON_TOP_RIGHT)
+	P("bottom_left", "Button Bottom Left", BUTTON_BOTTOM_LEFT)
+	P("bottom_center", "Button Bottom Center", BUTTON_BOTTOM_CENTER)
+	P("bottom_right", "Button Bottom Right", BUTTON_BOTTOM_RIGHT)
+
+	P("doubleleft_button1", "Double Left Button 1", JOYSTICKLEFT_BUTTON1)
+	P("doubleleft_button2", "Double Left Button 2", JOYSTICKLEFT_BUTTON2)
+	P("doubleright_button1", "Double Right Button 1", JOYSTICKRIGHT_BUTTON1)
+	P("doubleright_button2", "Double Right Button 2", JOYSTICKRIGHT_BUTTON2)
 
 	S("start1", "Start 1 Player", START1)
 	S("start2", "Start 2 Players", START2)
@@ -2130,7 +2152,7 @@ adv_bool glue_is_portplayer(unsigned type)
 	/* both have the player number 0 in the input_port_entry and input_port_default_entry vectors */
 	if ((type >= __ipt_digital_joystick_start && type <= __ipt_digital_joystick_end)
 		|| (type >= __ipt_analog_start && type <= __ipt_analog_end)
-		|| (type >= IPT_BUTTON1 && type <= IPT_BUTTON10)
+		|| (type >= IPT_BUTTON1 && type <= IPT_JOYSTICKRIGHT_BUTTON2)
 		|| (type >= IPT_MAHJONG_A && type <= IPT_MAHJONG_SMALL)
 		|| (type == IPT_SELECT) /* MESS specific */
 		|| (type == IPT_START) /* MESS specific */
@@ -2383,6 +2405,16 @@ static unsigned PORT_TYPE_REPORT_GAME[] = {
 	IPT_BUTTON8,
 	IPT_BUTTON9,
 	IPT_BUTTON10,
+	IPT_BUTTON_TOP_LEFT,
+	IPT_BUTTON_TOP_CENTER,
+	IPT_BUTTON_TOP_RIGHT,
+	IPT_BUTTON_BOTTOM_LEFT,
+	IPT_BUTTON_BOTTOM_CENTER,
+	IPT_BUTTON_BOTTOM_RIGHT,
+	IPT_JOYSTICKLEFT_BUTTON1,
+	IPT_JOYSTICKLEFT_BUTTON2,
+	IPT_JOYSTICKRIGHT_BUTTON1,
+	IPT_JOYSTICKRIGHT_BUTTON2,
 
 	IPT_START1,
 	IPT_START2,

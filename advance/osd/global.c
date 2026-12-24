@@ -788,6 +788,18 @@ void osd_customize_inputport_list(input_port_default_entry* defaults)
 	i = config_portdef_find(defaults, IPT_UI_MODE_PRED);
 	seq_set_1(&i->defaultseq, KEYCODE_COMMA);
 	i->name = "Mode Pred";
+
+	/* add the digital triggers to the pedals, "push" is the decrement sequence */
+	for (i = defaults; i->type != IPT_END; ++i) {
+		unsigned code = advance_input_pedal_digital_get(i->player, i->type);
+		if (code != CODE_NONE) {
+			unsigned j = 0;
+			while (i->defaultdecseq.code[j] != CODE_NONE)
+				++j;
+			i->defaultdecseq.code[j] = CODE_OR;
+			i->defaultdecseq.code[j + 1] = code;
+		}
+	}
 }
 
 /**

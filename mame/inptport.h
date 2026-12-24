@@ -4,6 +4,15 @@
  * Handle input ports and mappings.
  */
 
+/*
+ * Differences from MAME:
+ * There are the types of the buttons of the panels with two rows of three
+ * buttons, and of the buttons on the levers of the dual joystick panels. They
+ * have their own default controls, because the numbered buttons cannot be in
+ * the right position for all the games. Any customization of them is for all
+ * the games with the same panel.
+ */
+
 #ifndef __INPTPORT_H__
 #define __INPTPORT_H__
 
@@ -133,6 +142,20 @@ enum {
 	IPT_BUTTON8,
 	IPT_BUTTON9,
 	IPT_BUTTON10,
+
+	/* buttons of the panels with two rows of three buttons, from their position */
+	IPT_BUTTON_TOP_LEFT,
+	IPT_BUTTON_TOP_CENTER,
+	IPT_BUTTON_TOP_RIGHT,
+	IPT_BUTTON_BOTTOM_LEFT,
+	IPT_BUTTON_BOTTOM_CENTER,
+	IPT_BUTTON_BOTTOM_RIGHT,
+
+	/* buttons on the levers of the dual joystick panels, the main one is the first */
+	IPT_JOYSTICKLEFT_BUTTON1,
+	IPT_JOYSTICKLEFT_BUTTON2,
+	IPT_JOYSTICKRIGHT_BUTTON1,
+	IPT_JOYSTICKRIGHT_BUTTON2,
 
 	/* mahjong inputs */
 	IPT_MAHJONG_A,

@@ -12,6 +12,9 @@
  * - the visible area of Super Football Champ, Psychic Force, Magical Date
  *   and Ray Storm is limited to the display range of the GPU, without the
  *   black lines that the games leave above and below the picture.
+ * - the six buttons of Street Fighter EX and Battle Arena Toshinden 2 have the
+ *   types of the panels with two rows of three buttons, to keep the two rows on
+ *   the gamepad.
  * - the Taito G-NET differences are listed in its own section.
  */
 
@@ -3877,6 +3880,40 @@ INPUT_PORTS_START(capcom6b)
 	PORT_BIT(0xfffffff8, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
 
+INPUT_PORTS_START(capcom2x3b)
+	PORT_INCLUDE(capcom6b)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON_TOP_LEFT)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON_TOP_CENTER)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON_TOP_RIGHT)
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON_TOP_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON_TOP_CENTER) PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON_TOP_RIGHT) PORT_PLAYER(2)
+
+	PORT_MODIFY("P3")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT)
+
+	PORT_MODIFY("P4")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_PLAYER(2)
+
+	PORT_MODIFY("KICK1")
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_NAME("%p Kick Harness Button 4")
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_NAME("%p Kick Harness Button 5")
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_NAME("%p Kick Harness Button 6")
+
+	PORT_MODIFY("KICK2")
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_NAME("%p Kick Harness Button 4") PORT_PLAYER(2)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_NAME("%p Kick Harness Button 5") PORT_PLAYER(2)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_NAME("%p Kick Harness Button 6") PORT_PLAYER(2)
+INPUT_PORTS_END
+
 INPUT_PORTS_START(capcom4b)
 	PORT_INCLUDE(capcom6b)
 
@@ -7165,23 +7202,23 @@ SYSTEM_BIOS_END
 /* it in every zip file */
 BIOSB(1995, coh1000c, 0, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom", "Capcom ZN-1", 0)
 
-GAMEB(1995, ts2, coh1000c, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Europe 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2u, ts2, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2ua, ts2, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2j, ts2, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2ja, ts2, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1995, ts2, coh1000c, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Europe 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1995, ts2u, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1995, ts2ua, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1995, ts2j, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1995, ts2ja, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1996, starglad, coh1000c, coh1000c, coh1000c, capcom4b, coh1000c, ROT0, "Capcom", "Star Gladiator Episode I: Final Crusade (USA 960627)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1996, stargladj, starglad, coh1000c, coh1000c, capcom4b, coh1000c, ROT0, "Capcom", "Star Gladiator Episode I: Final Crusade (Japan 960627)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1996, glpracr, coh1000c, coh1000c, coh1000c, glpracr, coh1000c, ROT0, "Tecmo", "Gallop Racer (English Ver 10.17.K)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1996, glpracrj, glpracr, coh1000c, coh1000c, glpracr, coh1000c, ROT0, "Tecmo", "Gallop Racer (Japanese Ver 9.01.12)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfex, coh1000c, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Europe 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfexu, sfex, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (USA 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfexa, sfex, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Asia 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfexj, sfex, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Japan 961130)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexp, coh1000c, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexpu1, sfexp, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexpj, sfexp, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexpj1, sfexp, coh1000c, coh1002c, capcom6b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1996, sfex, coh1000c, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Europe 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1996, sfexu, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (USA 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1996, sfexa, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Asia 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1996, sfexj, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Japan 961130)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1997, sfexp, coh1000c, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1997, sfexpu1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1997, sfexpj, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1997, sfexpj1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 
 /* Capcom ZN2 */
 
@@ -7195,12 +7232,12 @@ GAME(1997, rvschoolu, rvschool, coh3002c, capcom4b, coh3002c, ROT0, "Capcom", "R
 GAME(1997, rvschoola, rvschool, coh3002c, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (Asia 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1997, jgakuen, rvschool, coh3002c, capcom4b, coh3002c, ROT0, "Capcom", "Shiritsu Justice Gakuen: Legion of Heroes (Japan 971216)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1997, jgakuen1, rvschool, coh3002c, capcom4b, coh3002c, ROT0, "Capcom", "Shiritsu Justice Gakuen: Legion of Heroes (Japan 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2, coh3002c, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Europe 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2u, sfex2, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980526)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2u1, sfex2, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2a, sfex2, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Asia 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2h, sfex2, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Hispanic 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2j, sfex2, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Japan 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, sfex2, coh3002c, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Europe 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, sfex2u, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980526)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, sfex2u1, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, sfex2a, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Asia 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, sfex2h, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Hispanic 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, sfex2j, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Japan 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, plsmaswd, coh3002c, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Plasma Sword: Nightmare of Bilstein (USA 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, plsmaswda, plsmaswd, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Plasma Sword: Nightmare of Bilstein (Asia 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, stargld2, plsmaswd, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Star Gladiator 2: Nightmare of Bilstein (Japan 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
@@ -7209,11 +7246,11 @@ GAME(1998, techromn, coh3002c, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Te
 GAME(1998, techromnu, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (USA 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, techromna, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (Asia 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, kikaioh, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Choukou Senki Kikaioh (Japan 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2p, coh3002c, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Europe 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2pu, sfex2p, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (USA 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2pa, sfex2p, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Asia 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2ph, sfex2p, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Hispanic 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2pj, sfex2p, coh3002c, capcom6b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Japan 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1999, sfex2p, coh3002c, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Europe 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1999, sfex2pu, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (USA 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1999, sfex2pa, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Asia 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1999, sfex2ph, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Hispanic 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1999, sfex2pj, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Japan 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1999, strider2, coh3002c, coh3002c, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (Europe 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1999, strider2u, strider2, coh3002c, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (USA 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1999, strider2a, strider2, coh3002c, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (Asia 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
