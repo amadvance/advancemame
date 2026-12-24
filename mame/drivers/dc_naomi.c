@@ -1194,6 +1194,11 @@
  * because in AdvanceMAME they have the same default keys. The medal of the
  * hopper boards is on the first coin, instead of the JVS coins ignored by
  * these games.
+ * The gun position of Death Crimson OX, Confidential Mission, Lupin The Third -
+ * The Shooting, The Maze of the Kings and Ninja Assault is converted to the range
+ * of their default calibration, because in MAME they do not shoot where the
+ * crosshair is. The start and trigger buttons of both the players of Ninja
+ * Assault are the ones of its Namco I/O board, as in Flycast.
  * The visible area is the one that the games set, to not change it at the start.
  */
 
@@ -1219,6 +1224,15 @@
 static UINT64* naomi_sram;
 static struct naomi_board_config naomi_cart;
 
+/**
+ * Analog values that a game takes as the first border, the center and the last border of the screen,
+ * for the x and y of the first player, and the x and y of the second one.
+ */
+struct naomi_gun_range {
+	UINT16 axis[4][3];
+	int no_sensor; /* the game ignores the off screen sensor, and checks only if the position is in the range */
+};
+
 /* the I/O hardware of a game */
 struct naomi_io {
 	const struct jvs_board* const* boards; /* in the order of the JVS nodes */
@@ -1227,6 +1241,7 @@ struct naomi_io {
 	int serial; /* device on the SH-4 serial port */
 	int drive; /* force feedback drive board on the AICA MIDI port */
 	int ic_card; /* IC card readers on the maple ports 1 and 2 */
+	const struct naomi_gun_range* gun; /* analog range of the guns, or 0 for the full range */
 };
 
 static const struct naomi_io* naomi_io;
@@ -1350,13 +1365,55 @@ static UINT32 naomi_gun_player_read(unsigned player)
 	return value;
 }
 
+/*
+ * The default calibration of the games, which is not the full range because the real guns do not
+ * reach it. The games reading only the high 8 or 10 bits have half of the lowest bit read added, to
+ * round to the nearest value.
+ */
+static const struct naomi_gun_range gun_deathcox = {
+	{ { 0x2c00, 0x8c00, 0xec00 }, { 0x3300, 0x9700, 0xfb00 }, { 0x2c00, 0x8c00, 0xec00 }, { 0x3300, 0x9700, 0xfb00 } }, 1
+};
+static const struct naomi_gun_range gun_confmiss = {
+	{ { 0x056c, 0x8080, 0xfb94 }, { 0x045d, 0x8080, 0xfca3 }, { 0x056c, 0x8080, 0xfb94 }, { 0x045d, 0x8080, 0xfca3 } }, 0
+};
+static const struct naomi_gun_range gun_lupinsho = {
+	{ { 0x0d80, 0x7a80, 0xe480 }, { 0x0c80, 0x7c80, 0xee80 }, { 0x1480, 0x8280, 0xf080 }, { 0x0880, 0x7680, 0xe880 } }, 0
+};
+static const struct naomi_gun_range gun_mok = {
+	{ { 0x1020, 0x7d20, 0xdfe0 }, { 0x0020, 0x7d20, 0xdfe0 }, { 0x1020, 0x7d20, 0xdfe0 }, { 0x0020, 0x7d20, 0xdfe0 } }, 0
+};
+
+/**
+ * The gun position, converted from the full range of the port to the one expected by the game, to
+ * shoot where the crosshair is
+ */
+static UINT16 naomi_gun_analog_read(unsigned axis)
+{
+	static const char* const tags[4] = { "A0", "A1", "A2", "A3" };
+	const struct naomi_gun_range* gun = naomi_io->gun;
+	const UINT16* range;
+	int value;
+
+	if (axis >= 4)
+		return 0x8000;
+	value = readinputportbytag(tags[axis]);
+	if (!gun)
+		return value;
+	if (gun->no_sensor && (naomi_gun_player_read(axis / 2) & 0x0100))
+		return 0;
+	range = gun->axis[axis];
+	value >>= 8;
+	if (value < 0x80)
+		return range[0] + value * (range[1] - range[0]) / 0x80;
+	return range[1] + (value - 0x80) * (range[2] - range[1]) / 0x80;
+}
+
 static const struct jvs_board jvs_837_13551_gun = {
 	"SEGA ENTERPRISES,LTD.;I/O BD JVS;837-13551 ;Ver1.00;98/10",
 	2, 13, 2, 8, 0, 0, 6,
 	"TILT", { "P1", "P2" }, "COINS",
-	{ "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7" },
-	{ 0 }, { 0 },
-	naomi_gun_player_read
+	{ 0 }, { 0 }, { 0 },
+	naomi_gun_player_read, 0, naomi_gun_analog_read
 };
 
 static const struct jvs_board* const jvs_default[] = { &jvs_837_13551 };
@@ -1384,6 +1441,41 @@ static void namco_gun_read(unsigned channel, UINT16* x, UINT16* y)
 		*x = readinputportbytag_safe(xtag[channel], 0);
 		*y = readinputportbytag_safe(ytag[channel], 0);
 	}
+}
+
+/**
+ * The default calibration of Ninja Assault computes the screen position as (x * 179 - 9984) / 100 and
+ * (y * 101 - 6656) / 100. A gun on the border of the screen is out of it, to reload.
+ */
+static void ninjaslt_gun_read(unsigned channel, UINT16* x, UINT16* y)
+{
+	namco_gun_read(channel, x, y);
+	if (*x == 0 || *x >= 639 || *y == 0 || *y >= 479) {
+		*x = 0;
+		*y = 0;
+	} else {
+		*x = (*x * 100 + 9984 + 179 / 2) / 179;
+		*y = (*y * 100 + 6656 + 101 / 2) / 101;
+	}
+}
+
+/**
+ * The buttons of both the players, the reload button also pulls the trigger, to shoot out of the screen
+ */
+static UINT32 ninjaslt_player_read(unsigned player)
+{
+	UINT32 value;
+	UINT32 reload;
+
+	if (player != 0)
+		return 0;
+	value = readinputportbytag("P1");
+	reload = readinputportbytag("GUN.RELOAD");
+	if (reload & 0x01)
+		value |= 0x0020;
+	if (reload & 0x02)
+		value |= 0x0010;
+	return value;
 }
 
 /**
@@ -1456,7 +1548,7 @@ static const struct jvs_board jvs_namco_jyu = {
 	2, 12, 2, 0, 0, 2, 16,
 	"TILT", { "P1", "P2" }, "COINS",
 	{ 0 }, { 0 }, { 0 },
-	0, 0, 0, namco_gun_read
+	ninjaslt_player_read, 0, 0, ninjaslt_gun_read
 };
 
 /* Mazan, a board for each player */
@@ -1550,6 +1642,10 @@ static const struct naomi_io io_4p_reverse = { jvs_4p_reverse, 2, 0 };
 static const struct naomi_io io_tduno = { jvs_tduno, 1, 0 };
 static const struct naomi_io io_kb = { jvs_default, 1, 1 };
 static const struct naomi_io io_gun = { jvs_gun, 1, 0 };
+static const struct naomi_io io_gun_deathcox = { jvs_gun, 1, 0, 0, 0, 0, &gun_deathcox };
+static const struct naomi_io io_gun_confmiss = { jvs_gun, 1, 0, 0, 0, 0, &gun_confmiss };
+static const struct naomi_io io_gun_lupinsho = { jvs_gun, 1, 0, 0, 0, 0, &gun_lupinsho };
+static const struct naomi_io io_gun_mok = { jvs_gun, 1, 0, 0, 0, 0, &gun_mok };
 static const struct naomi_io io_mp = { jvs_mp, 1, 0 };
 static const struct naomi_io io_suchie3 = { jvs_suchie3, 1, 0 };
 static const struct naomi_io io_touch = { jvs_default, 1, 0, NAOMI_SERIAL_TOUCHSCREEN };
@@ -3110,6 +3206,28 @@ static INPUT_PORTS_START(naomi_namco_gun)
 	PORT_START_TAG("GUN.RELOAD")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("P1 Reload") PORT_PLAYER(1)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("P2 Reload") PORT_PLAYER(2)
+INPUT_PORTS_END
+
+/* Ninja Assault, the I/O board has the buttons of both the players in the first one */
+static INPUT_PORTS_START(ninjaslt)
+	PORT_INCLUDE(naomi_namco_gun)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY PORT_NAME("Select Up")
+	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_NAME("Select Down")
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Enter")
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x0040, IP_ACTIVE_HIGH, IPT_START2)
+	PORT_BIT(0x0020, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P1 Trigger") PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P2 Trigger") PORT_PLAYER(2)
+	PORT_BIT(0xcd0f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("GUN.RELOAD")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P1 Reload") PORT_PLAYER(1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P2 Reload") PORT_PLAYER(2)
 INPUT_PORTS_END
 
 /* Gun Survivor 2: yaw, pitch and roll of the gun */
@@ -9104,9 +9222,9 @@ NAOMI_CART(ggx, NAOMI_BOARD_M2, 0x00076110, 0x0, io_default)
 NAOMI_CART(gwing2, NAOMI_BOARD_M2, 0x000b25d0, 0x0, io_default)
 NAOMI_CART(pjustic, NAOMI_BOARD_M2, 0x000725d0, 0x0, io_default)
 NAOMI_CART(pjustica, NAOMI_BOARD_M2, 0x000725d0, 0x0, io_default)
-NAOMI_CART(deathcoxo, NAOMI_BOARD_M2, 0x000b64d0, 0x0, io_gun)
-NAOMI_CART(deathcoxj, NAOMI_BOARD_M2, 0x000b64d0, 0x0, io_gun)
-NAOMI_CART(deathcox, NAOMI_BOARD_M2, 0x000b64d0, 0x0, io_gun)
+NAOMI_CART(deathcoxo, NAOMI_BOARD_M2, 0x000b64d0, 0x0, io_gun_deathcox)
+NAOMI_CART(deathcoxj, NAOMI_BOARD_M2, 0x000b64d0, 0x0, io_gun_deathcox)
+NAOMI_CART(deathcox, NAOMI_BOARD_M2, 0x000b64d0, 0x0, io_gun_deathcox)
 NAOMI_CART(gundmct, NAOMI_BOARD_M2, 0x000e8010, 0x0, io_default)
 NAOMI_CART(zerogu2, NAOMI_BOARD_M2, 0x0007c010, 0x0, io_default)
 NAOMI_CART(sl2007, NAOMI_BOARD_M4, 0x0, 0x5504, io_default)
@@ -9132,7 +9250,7 @@ NAOMI_CART(gunsur2, NAOMI_BOARD_M2, 0x000680d0, 0x0, io_gunsur2)
 NAOMI_CART(mazanj, NAOMI_BOARD_M2, 0x280fea94, 0x0, io_mazan)
 NAOMI_CART(mazan, NAOMI_BOARD_M2, 0x280fea94, 0x0, io_mazan)
 NAOMI_CART(mazanu, NAOMI_BOARD_M2, 0x280fea94, 0x0, io_mazan)
-NAOMI_CART(confmiss, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(confmiss, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun_confmiss)
 NAOMI_CART(sprtjam, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(slashout, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(spkrbtl, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -9142,11 +9260,11 @@ NAOMI_CART(wsbbgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(vtennisg, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(vtennis2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(keyboard, NAOMI_BOARD_GDROM, 0x0, 0x0, io_kb)
-NAOMI_CART(lupinshoo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
-NAOMI_CART(lupinsho, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(lupinshoo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun_lupinsho)
+NAOMI_CART(lupinsho, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun_lupinsho)
 NAOMI_CART(vathlete, NAOMI_BOARD_GDROM, 0x0, 0x0, io_4p_reverse)
 NAOMI_CART(luptype, NAOMI_BOARD_GDROM, 0x0, 0x0, io_kb)
-NAOMI_CART(mok, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun)
+NAOMI_CART(mok, NAOMI_BOARD_GDROM, 0x0, 0x0, io_gun_mok)
 NAOMI_CART(puyofevj, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(puyofev, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(gundmgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -9407,10 +9525,10 @@ GAMEB(2000, wldkicksj, wldkicks, naomi, naomi, naomi_wldkicks, wldkicksj, ROT0, 
 GAMEB(2000, wldkicks, naomi, naomi, naomi, naomi_wldkicks, wldkicks, ROT0, "Namco", "World Kicks (World, WK2 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2000, wldkicksu, wldkicks, naomi, naomi, naomi_wldkicks, wldkicksu, ROT0, "Namco", "World Kicks (US, WK3 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2000, toukon4, naomi, naomi, naomi, naomi, toukon4, ROT0, "Namco", "Shin Nihon Pro Wrestling Toukon Retsuden 4 Arcade Edition (Japan, TRF1 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2000, ninjasltj, ninjaslt, naomi, naomi_gun, naomi_namco_gun, ninjasltj, ROT0, "Namco", "Ninja Assault (Japan, NJA1 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2000, ninjaslt, naomi, naomi, naomi_gun, naomi_namco_gun, ninjaslt, ROT0, "Namco", "Ninja Assault (World, NJA2 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2000, ninjasltu, ninjaslt, naomi, naomi_gun, naomi_namco_gun, ninjasltu, ROT0, "Namco", "Ninja Assault (US, NJA3 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2000, ninjaslta, ninjaslt, naomi, naomi_gun, naomi_namco_gun, ninjaslta, ROT0, "Namco", "Ninja Assault (Asia, NJA4 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, ninjasltj, ninjaslt, naomi, naomi_gun, ninjaslt, ninjasltj, ROT0, "Namco", "Ninja Assault (Japan, NJA1 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, ninjaslt, naomi, naomi, naomi_gun, ninjaslt, ninjaslt, ROT0, "Namco", "Ninja Assault (World, NJA2 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, ninjasltu, ninjaslt, naomi, naomi_gun, ninjaslt, ninjasltu, ROT0, "Namco", "Ninja Assault (US, NJA3 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, ninjaslta, ninjaslt, naomi, naomi_gun, ninjaslt, ninjaslta, ROT0, "Namco", "Ninja Assault (Asia, NJA4 Ver.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2000, wldkickspj, wldkicks, naomi, naomi, naomi, wldkickspj, ROT0, "Namco", "World Kicks PCB (Japan, WKC1 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* "PCB" means upright version, uses analog button on control panel to kick the ball */
 GAMEB(2000, wldkickspw, wldkicks, naomi, naomi, naomi, wldkickspw, ROT0, "Namco", "World Kicks PCB (World, WKC2 Ver.A)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* "PCB" means upright version, uses analog button on control panel to kick the ball */
 GAMEB(2001, gunsur2j, gunsur2, naomi, naomi, naomi_gunsur2, gunsur2j, ROT0, "Capcom / Namco", "Gun Survivor 2 Biohazard Code: Veronica (Japan, BHF1 Ver.E)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
