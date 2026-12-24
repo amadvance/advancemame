@@ -19,6 +19,9 @@
  *   bytes of code per SH-4 instruction.
  * - Single precision FPU operations, the store queue writes, MOVA, MUL.L,
  *   DIV0S and SUBC, and the memory moves in the delay slots.
+ * - ADDC, that was four fifths of the instructions run by the interpreter
+ *   in the Sega Hikaru games.
+ * - The wait loop of the slave CPU of the Sega Hikaru, run in C.
  * - No opcode copy in the block table, read again from RAM by the native
  *   division: 96 to 32 bytes per block, about +2%.
  * - Blocks continuing after the conditional branches, up to 128
@@ -73,6 +76,7 @@ enum {
 	JIT_IDLE_BRA = 1,
 	JIT_IDLE_POLL,
 	JIT_IDLE_RETRY,
+	JIT_IDLE_WAIT,
 	JIT_DIVISION
 };
 
@@ -228,7 +232,7 @@ static int jit_is_alu(UINT16 op)
 		return (op & 15) >= 7 && (op & 15) != 12; /* from DIV0S */
 	case 3 :
 		switch (op & 15) {
-		case 0 : case 2 : case 3 : case 6 : case 7 : case 8 : case 10 : case 12 :
+		case 0 : case 2 : case 3 : case 6 : case 7 : case 8 : case 10 : case 12 : case 14 :
 			return 1;
 		case 4 :
 			/* The interpreter reads the shifted dividend as divisor when Rm is Rn. */
@@ -970,6 +974,23 @@ static int jit_cycles(UINT16 op, UINT32 addr)
 	return 0;
 }
 
+/**
+ * The slave CPU of the Sega Hikaru waits its interrupt testing a byte. It also
+ * counts the turns in R7, to blink a LED when the sum overflows.
+ */
+static int jit_match_wait(const UINT8* source)
+{
+	/*
+	 * MOV.B @(0,GBR),R0; MOV #2,R2; SHLL8 R2; ADDC R2,R7; MOV #-128,R1;
+	 * BF/S test; SHLL16 R1; the change of the LED; test: TST R0,R0;
+	 * MOV #0,R0; BT to the start.
+	 */
+	static const UINT16 loop[] = { 0xc400, 0xe202, 0x4218, 0x372e, 0xe180, 0x8f06, 0x4128, 0x7130, 0x6211, 0xe702, 0x227a, 0x2121, 0xe700, 0x2008, 0xe000, 0x89ef };
+	static const UINT16 loop_pharrier[] = { 0xc400, 0xe202, 0x4218, 0x372e, 0xe180, 0x8f04, 0x4128, 0x7130, 0xe701, 0x2171, 0xe700, 0x2008, 0xe000, 0x89f1 };
+
+	return !memcmp(source, loop, sizeof(loop)) || !memcmp(source, loop_pharrier, sizeof(loop_pharrier));
+}
+
 static int jit_slot(UINT16 op, UINT16 next)
 {
 	return jit_branch_delayed(op) && (jit_is_slot_alu(next) || jit_move_size(next)) ? next : -1;
@@ -1051,6 +1072,8 @@ static void sh4_jit_compile(struct jit_block* block, UINT32 pc, const UINT8* sou
 		|| (limit * sizeof(UINT16) >= sizeof(retry_minus_one)
 		&& !memcmp(source, retry_minus_one, sizeof(retry_minus_one))))
 		block->idle = JIT_IDLE_RETRY;
+	if (limit >= 16 && jit_match_wait(source))
+		block->idle = JIT_IDLE_WAIT;
 	if ((len + branch < 2 && slot < 0) || (!native_count && !branch))
 		return;
 
@@ -1254,6 +1277,27 @@ static int jit_skip_poll(const struct jit_block* block, const UINT8* source, uns
 	return 1;
 }
 
+/**
+ * Skip the turns that do not change the LED, giving the same registers and
+ * cycles. The byte is written only by the interrupts of the CPU.
+ */
+static int jit_skip_wait(void)
+{
+	enum { LOOP_CYCLES = 13, LOOP_SUM = 0x201 };
+	const UINT8* flag = sh4_ram_address(sh4_bus_address(sh4.gbr));
+	int count = MIN((UINT32)(sh4.sh4_icount - 1) / LOOP_CYCLES, (0xffffffffU - sh4.r[7]) / LOOP_SUM);
+
+	/* T is set by the test of the previous turn, and it's part of the sum */
+	if (!count || !flag || *flag || !(sh4.sr & T))
+		return 0;
+	sh4.r[0] = 0;
+	sh4.r[1] = 0xff800000;
+	sh4.r[2] = 0x200;
+	sh4.r[7] += count * LOOP_SUM;
+	sh4.sh4_icount -= count * LOOP_CYCLES;
+	return 1;
+}
+
 enum { JIT_RETRY_STACK = 32, JIT_RETRY_OPS = 96 };
 
 static const UINT8* jit_retry_ram(UINT32 address, unsigned size)
@@ -1441,6 +1485,8 @@ static inline int sh4_jit_run(void)
 			sh4.sh4_icount = phase == 1 ? -1 : 0;
 			return 1;
 		}
+		if (block->idle == JIT_IDLE_WAIT && (sh4.jit_flags & SH4_JIT_SKIP_HIKARU_WAIT_LOOP) && jit_skip_wait())
+			return 1;
 		/*
 		 * Poll and retry signatures are enabled by the driver. Compile them
 		 * normally so the same cached block can run with skipping disabled.

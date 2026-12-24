@@ -51,6 +51,8 @@ typedef ptrdiff_t GLintptr;
 #define GL_ONE_MINUS_DST_ALPHA 0x0305
 #define GL_DST_COLOR 0x0306
 #define GL_ONE_MINUS_DST_COLOR 0x0307
+#define GL_CONSTANT_ALPHA 0x8003
+#define GL_ONE_MINUS_CONSTANT_ALPHA 0x8004
 #define GL_KEEP 0x1E00
 #define GL_INCR 0x1E02
 #define GL_NEVER 0x0200
@@ -119,6 +121,7 @@ typedef ptrdiff_t GLintptr;
 	F(void, BindSampler, (GLuint, GLuint)) \
 	F(void, BindTexture, (GLenum, GLuint)) \
 	F(void, BindVertexArray, (GLuint)) \
+	F(void, BlendColor, (GLfloat, GLfloat, GLfloat, GLfloat)) \
 	F(void, BlendFunc, (GLenum, GLenum)) \
 	F(void, BufferData, (GLenum, GLsizeiptr, const void*, GLenum)) \
 	F(GLenum, CheckFramebufferStatus, (GLenum)) \
@@ -172,6 +175,7 @@ typedef ptrdiff_t GLintptr;
 	F(void, Uniform2f, (GLint, GLfloat, GLfloat)) \
 	F(void, Uniform3f, (GLint, GLfloat, GLfloat, GLfloat)) \
 	F(void, Uniform4f, (GLint, GLfloat, GLfloat, GLfloat, GLfloat)) \
+	F(void, Uniform4fv, (GLint, GLsizei, const GLfloat*)) \
 	F(void, UseProgram, (GLuint)) \
 	F(void, VertexAttribPointer, (GLuint, GLint, GLenum, GLboolean, GLsizei, const void*)) \
 	F(void, Viewport, (GLint, GLint, GLsizei, GLsizei))

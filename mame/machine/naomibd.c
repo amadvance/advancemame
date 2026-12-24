@@ -72,7 +72,9 @@
  * cartridges. The DIMM board of the GD-ROM games is a board type with the
  * decrypted program of naomigd.c, mirrored in its memory as in MAME. The
  * System SP board is a M4 board type which reaches the other devices of
- * segasp.c over the ROM space, because MAME uses the plain M4 board.
+ * segasp.c over the ROM space, because MAME uses the plain M4 board. The
+ * decompression of the M1 boards is available alone, for the ROM board of
+ * NASCAR Arcade on the Sega Hikaru.
  */
 
 #include "driver.h"
@@ -255,6 +257,44 @@ static void m1_reset_stream(void)
 	stream_pos = stream_size = 0;
 	for (i = 0; i < ARRAY_LENGTH(dict); i++)
 		dict[i] = m1_getb(8);
+}
+
+static void m1_state_register(void)
+{
+	state_save_register_global(rom_cur_address);
+	state_save_register_global_array(stream);
+	state_save_register_global(stream_pos);
+	state_save_register_global(stream_size);
+	state_save_register_global_array(dict);
+	state_save_register_global_array(hist);
+	state_save_register_global(hist_count);
+	state_save_register_global(avail_val);
+	state_save_register_global(avail_bits);
+	state_save_register_global(stream_ended);
+}
+
+void naomi_m1_init(UINT32 key, UINT8* rom, UINT32 size)
+{
+	bd_rom = rom;
+	bd_size = size;
+	m1_key = FLIPENDIAN_INT32(key);
+	m1_state_register();
+}
+
+void naomi_m1_start(void)
+{
+	rom_cur_address = 0;
+	m1_reset_stream();
+	m1_fill();
+}
+
+UINT8 naomi_m1_read(void)
+{
+	if (stream_pos >= stream_size) {
+		stream_pos = stream_size = 0;
+		m1_fill();
+	}
+	return stream[stream_pos++];
 }
 
 static void m4_init(void)
@@ -528,22 +568,13 @@ void naomi_board_init(const struct naomi_board_config* config, UINT8* rom, UINT3
 		break;
 	}
 
+	m1_state_register();
 	state_save_register_global(rom_offset);
 	state_save_register_global(dma_offset);
 	state_save_register_global(dma_count);
 	state_save_register_global(pio_ready);
 	state_save_register_global(dma_ready);
-	state_save_register_global(rom_cur_address);
-	state_save_register_global_array(stream);
-	state_save_register_global(stream_pos);
-	state_save_register_global(stream_size);
 	state_save_register_global(encryption);
-	state_save_register_global_array(dict);
-	state_save_register_global_array(hist);
-	state_save_register_global(hist_count);
-	state_save_register_global(avail_val);
-	state_save_register_global(avail_bits);
-	state_save_register_global(stream_ended);
 	state_save_register_global_array(m2_ram);
 	state_save_register_global(iv);
 	state_save_register_global(counter);

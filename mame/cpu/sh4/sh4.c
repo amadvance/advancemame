@@ -45,6 +45,10 @@
  * and FSTS, FLDS, FLDI0 and FLDI1 pick the right half of a double. The
  * rounding mode is always the nearest, and FSRRA, FSCA, FIPR and FTRV use
  * the arithmetic of the host instead of the bit exact one.
+ * FTRC and FLOAT in double precision ignore the low bit of the register,
+ * instead of stopping the emulation. The interrupt handlers of Planet
+ * Harriers use them in single precision, but without clearing the bit PR
+ * if the interrupted code was dividing two integers.
  * The save states discard the recompiled code when they are loaded.
  */
 
@@ -3099,9 +3103,6 @@ static inline void FTRC(const UINT16 opcode)
 	UINT32 n = Rn;
 
 	if (sh4.fpu_pr) { /* PR = 1 */
-		if (n & 1)
-			fatalerror("SH-4: FTRC opcode used with n %d", n);
-
 		n = n & 14;
 		sh4.fpul = sh4_truncate(FP_RFD(n));
 	} else { /* PR = 0 */
@@ -3119,9 +3120,6 @@ static inline void FLOAT(const UINT16 opcode)
 	UINT32 n = Rn;
 
 	if (sh4.fpu_pr) { /* PR = 1 */
-		if (n & 1)
-			fatalerror("SH-4: FLOAT opcode used with n %d", n);
-
 		n = n & 14;
 		FP_RFD(n) = (double)*((INT32*)&sh4.fpul);
 	} else { /* PR = 0 */
@@ -4350,6 +4348,12 @@ static void sh4_init(int index, int clock, const void* config, int (*irqcallback
 static void sh4_reset(void)
 {
 	int i;
+
+	/*
+	 * Another CPU may have replaced the program while this one was held in
+	 * reset, like the Hikaru boot does, and the caches are lost anyway.
+	 */
+	sh4_jit_invalidate_all();
 
 	/* Preserve configuration and timer handles across reset. */
 	sh4.pc = 0xa0000000;

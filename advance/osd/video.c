@@ -1469,6 +1469,7 @@ static const struct {
 	{ "dc_segasp.c", 0, 1 },
 	{ "gaelco3d.c", 0, 1 },
 	{ "gticlub.c", 1, 1 }, /* K001005 in the emulation, Voodoo in the async thread */
+	{ "hikaru.c", 0, 1 },
 	{ "hng64.c", 1, 0 },
 	{ "hornet.c", 0, 1 },
 	{ "iteagle.c", 0, 1 },

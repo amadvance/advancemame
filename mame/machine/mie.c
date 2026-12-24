@@ -462,6 +462,43 @@ static UINT32 jvs_message(unsigned board, const UINT8* buffer_in, UINT32 length_
 	return length;
 }
 
+/**
+ * The high level bridge asks the information of a board with one command for
+ * message, but the program of a real MIE puts them all together.
+ */
+unsigned mie_jvs_message(unsigned node, const UINT8* data, unsigned length, UINT8* reply)
+{
+	UINT8 part[512];
+	unsigned size = 0, count, i;
+	UINT8 checksum = 0;
+
+	if (node - 1 >= mie_board_count)
+		return 0;
+	while (length) {
+		unsigned step = data[0] >= 0x10 && data[0] <= 0x14 ? 1 : length;
+
+		/* sync, master node, length, status, reports, checksum */
+		count = jvs_message(node - 1, data, step, part);
+		if (!count)
+			break;
+		if (!size) {
+			memcpy(reply, part, 4);
+			size = 4;
+		}
+		memcpy(reply + size, part + 4, count - 5);
+		size += count - 5;
+		data += step;
+		length -= step;
+	}
+	if (!size)
+		return 0;
+	reply[2] = size - 2;
+	for (i = 1; i < size; ++i)
+		checksum += reply[i];
+	reply[size++] = checksum;
+	return size;
+}
+
 static UINT8 sense_line(UINT32 node_id)
 {
 	return node_id == mie_board_count ? 0x8e : 0x8f;
@@ -906,6 +943,11 @@ void mie_set_eeprom(const UINT8* data)
 void mie_set_rs422(const struct mie_rs422_pipe* pipe)
 {
 	rs422_pipe = pipe;
+}
+
+const struct mie_rs422_pipe* mie_get_rs422(void)
+{
+	return rs422_pipe;
 }
 
 void mie_reset(void)
