@@ -1146,7 +1146,9 @@
 
 /*
  * Differences from MAME:
- * Only the NAOMI and NAOMI 2 games, without the System SP system. In the
+ * Only the NAOMI and NAOMI 2 games, without the System SP system, and
+ * without wccf2chk, a disc with only a Windows utility that opens the DVD
+ * drive of a PC. In the
  * NAOMI 2 a single PowerVR2 draws the whole screen, as in Flycast, and the
  * second CLX2 has only its interrupt registers. The NAOMI 2 games not for
  * Japan default to the export BIOS. The Dreamcast system bus, AICA and
@@ -7997,18 +7999,6 @@ ROM_START(wccf212e)
 	ROM_LOAD("fpr23911.ic18", 0x000000, 0x200000, CRC(1a1da741) SHA1(532ea7fc4dab11e012a521abcf5fdadd9b40d631))
 ROM_END
 
-ROM_START(wccf2chk)
-	NAOMIGD_BIOS
-	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
-	NAOMI_DEFAULT_EEPROM
-
-	DISK_REGION(REGION_DISKS)
-	DISK_IMAGE_READONLY("cdv-10007", 0, SHA1(6c5994c9b5ba5719569c541fabdd71a7ff1275aa))
-
-	ROM_REGION(0x4000, REGION_USER5, ROMREGION_ERASEFF)
-	/* not used */
-ROM_END
-
 ROM_START(wccf234j)
 	NAOMIGD_BIOS
 	ROM_BIOS_DEFAULT("bios2") /* h revision of the first region of the game, epr-21576e does not start the DIMM */
@@ -9220,7 +9210,6 @@ NAOMI_CART(mj1e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(mj1, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(wccf1dup, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(wccf212e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART(wccf2chk, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(wccf234j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(wccf310j, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(wccf331e, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -9497,7 +9486,6 @@ GAMEB(2003, mj1e, mj1, naomigd, naomi, naomi, mj1e, ROT0, "Sega", "Sega Yonin Uc
 GAMEB(2003, mj1, naomigd, naomigd, naomi, naomi, mj1, ROT0, "Sega", "Sega Yonin Uchi Mahjong MJ Network Taisen Ver. (Update Disc Ver.3.000, Japan) (CDP-10002F)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, wccf1dup, naomigd, naomigd, naomi, naomi, wccf1dup, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2001-2002 DIMM FIRM Ver.3.03 (CDP-10003)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2004, wccf212e, naomigd, naomigd, naomi, naomi, wccf212e, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2002-2003 Ver.2.12 (Italy) (CDV-10002)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(2004, wccf2chk, naomigd, naomigd, naomi, naomi, wccf2chk, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2002-2003 Drive Checker (CDV-10007)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2004, wccf234j, naomigd, naomigd, naomi, naomi, wccf234j, ROT0, "Hitmaker / Sega", "World Club Champion Football Serie A 2002-2003 Ver.2.34 (Japan) (CDV-10008)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2005, wccf310j, naomigd, naomigd, naomi, naomi, wccf310j, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 (Asia) (CDV-10013)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2005, wccf331e, wccf322e, naomigd, naomi, naomi, wccf331e, ROT0, "Sega", "World Club Champion Football European Clubs 2004-2005 Ver.1.1 (Export) (CDV-10015)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
