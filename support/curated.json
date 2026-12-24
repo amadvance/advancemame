@@ -513,6 +513,16 @@
     },
     {
       "shortnames": [
+        "confmiss"
+      ],
+      "title": "Confidential Mission",
+      "category": "original",
+      "tips": [
+        "At the start of the game, on the gun adjustment screen, aim carefully at the center of the target and shoot. The game adjusts the aim on that shot, so an imprecise one makes all the next shots miss the crosshair."
+      ]
+    },
+    {
+      "shortnames": [
         "cotton2e"
       ],
       "title": "Cotton 2 (English translation)",
@@ -2602,6 +2612,16 @@
       "confidence": "uncertain",
       "research_notes": [
         "A complete feature list specific to beta 1 has not been confirmed; changes documented only for beta 2 are excluded."
+      ]
+    },
+    {
+      "shortnames": [
+        "mok"
+      ],
+      "title": "The Maze of the Kings",
+      "category": "original",
+      "tips": [
+        "At the start of the game, on the controller adjustment screen, aim carefully at the center of the target and shoot, then press Start to skip the remaining time. The game adjusts the aim on that shot, so an imprecise one makes all the next shots miss the crosshair."
       ]
     },
     {
