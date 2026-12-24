@@ -866,8 +866,6 @@ $(OBJ)/kaneko.a: \
 	$(OBJ)/drivers/kaneko16.o $(OBJ)/machine/kaneko16.o $(OBJ)/vidhrdw/kaneko16.o \
 	$(OBJ)/drivers/suprnova.o $(OBJ)/vidhrdw/suprnova.o \
 
-$(OBJ)/sndhrdw/konamim2.o: $(srcdir)/mame/sndhrdw/konamim2jit.c
-
 $(OBJ)/konami.a: \
 	$(OBJ)/drivers/konmedal.o \
 	$(OBJ)/drivers/divebomb.o \
@@ -1195,10 +1193,6 @@ MODEL2_STRICT_FP = -fno-unsafe-math-optimizations -ffp-contract=off
 $(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o \
 $(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o \
 $(OBJ)/cpu/mb86233/mb86233.o $(OBJ)/cpu/mb86235/mb86235.o $(OBJ)/cpu/sharc/sharc.o: CFLAGS += $(MODEL2_STRICT_FP)
-
-$(OBJ)/drivers/y2.o: $(srcdir)/mame/includes/y2.h $(srcdir)/mame/sound/roland_rpp324.h $(srcdir)/mame/cpu/mips/mips3.h
-$(OBJ)/vidhrdw/y2.o: $(srcdir)/mame/includes/y2.h $(srcdir)/mame/vidhrdw/polylgcy.h
-$(OBJ)/sound/roland_rpp324.o: $(srcdir)/mame/sound/roland_rpp324.h $(srcdir)/mame/sound/roland_rpp324_codec.h
 
 $(OBJ)/sega.a: \
 	$(OBJ)/drivers/angelkds.o $(OBJ)/vidhrdw/angelkds.o \
@@ -1685,25 +1679,8 @@ $(OBJ)/misc.a: \
 DRVLIBS += $(OBJ)/cv1k.a
 $(OBJ)/cv1k.a: $(OBJ)/drivers/cv1k.o $(OBJ)/machine/cv1k_flash.o $(OBJ)/machine/cv1k_rtc.o $(OBJ)/sound/cv1k_mpeg.o $(OBJ)/sound/cv1k_ymz.o $(OBJ)/vidhrdw/cv1k.o
 
-
-$(OBJ)/sndhrdw/mw8080bw.o: mame/sound/mw_discrete.h
-$(OBJ)/drivers/iteagle.o $(OBJ)/sndhrdw/iteagle.o: mame/includes/iteagle.h
-$(OBJ)/vidhrdw/voodoo.o: mame/vidhrdw/vooddefs.h mame/vidhrdw/voodsimd.h mame/vidhrdw/voodoogl.h
-$(OBJ)/vidhrdw/voodoogl.o: mame/vidhrdw/vooddefs.h mame/vidhrdw/voodsimd.h mame/vidhrdw/voodoogl.h
-
-$(OBJ)/drivers/stv.o $(OBJ)/drivers/zn.o: mame/machine/rax.h
-$(OBJ)/cpu/adsp2100/adsp2100.o: mame/cpu/adsp2100/2100ops.c mame/cpu/adsp2100/adsp2100jit.c
-
 DRVLIBS += $(OBJ)/cidelsa.a
 $(OBJ)/cidelsa.a: $(OBJ)/drivers/cidelsa.o $(OBJ)/vidhrdw/cdp1869.o
-$(OBJ)/drivers/cidelsa.o: mame/cpu/cdp1802/cdp1802.h mame/cpu/cop400/cop400.h mame/vidhrdw/cdp1869.h
-$(OBJ)/vidhrdw/cdp1869.o: mame/vidhrdw/cdp1869.h mame/sound/cdp1869.h mame/cpu/cdp1802/cdp1802.h
 
 DRVLIBS += $(OBJ)/uapce.a
 $(OBJ)/uapce.a: $(OBJ)/drivers/uapce.o $(OBJ)/vidhrdw/huc6270.o
-$(OBJ)/drivers/uapce.o: mame/vidhrdw/huc6270.h
-$(OBJ)/vidhrdw/huc6270.o: mame/vidhrdw/huc6270.h
-
-$(OBJ)/machine/amiga.o $(OBJ)/sndhrdw/amiga.o $(OBJ)/vidhrdw/amiga.o $(OBJ)/vidhrdw/amigaaga.o $(OBJ)/drivers/cubo.o $(OBJ)/machine/akiko.o: $(srcdir)/mame/includes/amiga.h
-$(OBJ)/drivers/cubo.o $(OBJ)/machine/akiko.o: $(srcdir)/mame/includes/cubo.h
-$(OBJ)/drivers/arsystems.o $(OBJ)/drivers/mquake.o $(OBJ)/drivers/upscope.o: $(srcdir)/mame/includes/amiga.h

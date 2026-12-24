@@ -70,10 +70,6 @@ $(1)SOUNDDEFS += -DHAS_DISCRETE=$$(if $$(filter DISCRETE,$$($(1)SOUNDS)),1,0)
 
 ifneq ($$(filter DISCRETE,$$($(1)SOUNDS)),)
 $(1)SOUNDOBJS += $(2)/sound/discrete.o
-$(2)/sound/discrete.o: discrete.c discrete.h \
-		disc_dev.c disc_flt.c disc_inp.c \
-		disc_mth.c disc_wav.c mw_discrete.h mw_discrete.inc \
-		mw_disc_dev.c mw_disc_flt.c mw_disc_mth.c mw_disc_wav.c
 endif
 
 
@@ -658,6 +654,5 @@ endif
 $(1)SOUNDDEFS += -DHAS_CDP1869=$$(if $$(filter CDP1869,$$($(1)SOUNDS)),1,0)
 ifneq ($$(filter CDP1869,$$($(1)SOUNDS)),)
 $(1)SOUNDOBJS += $(2)/sound/cdp1869.o
-$(2)/sound/cdp1869.o: mame/sound/cdp1869.h
 endif
 endef
