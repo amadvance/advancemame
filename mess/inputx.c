@@ -1052,6 +1052,9 @@ int input_classify_port(const input_port_entry* port)
 	case IPT_AD_STICK_X :
 	case IPT_AD_STICK_Y :
 	case IPT_AD_STICK_Z :
+	case IPT_AD_STICK2_X :
+	case IPT_AD_STICK2_Y :
+	case IPT_AD_STICK2_Z :
 	case IPT_TRACKBALL_X :
 	case IPT_TRACKBALL_Y :
 	case IPT_LIGHTGUN_X :

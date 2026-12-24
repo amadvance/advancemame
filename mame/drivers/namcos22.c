@@ -19,6 +19,15 @@
  * MAME's notes on the hardware are kept where the code is.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - The right joystick of Cyber Commando is the second stick of the first player,
+ *   instead of the stick of the second player, to drive with the two sticks
+ *   of a single gamepad. With only one of the two joysticks the vehicle
+ *   always turns.
+ */
+
 #include <math.h>
 #include <stdlib.h>
 #include "driver.h"
@@ -1738,7 +1747,13 @@ INPUT_PORTS_START(acedrive)
 	S22_DRIVING_ANALOG(0x200, 0xe00, 160, 0x480, 120, 0x240, 80)
 INPUT_PORTS_END
 
-/* the test mode shows +-224: the EEPROM is calibrated for these ranges */
+/*
+ * The test mode shows +-224: the EEPROM is calibrated for these ranges.
+ *
+ * The right joystick is the second analog stick of the first player, and not
+ * the stick of the second player like in MAME, to be assigned automatically to
+ * the second stick of the same gamepad.
+ */
 INPUT_PORTS_START(cybrcomm)
 	PORT_START /* INPUTS */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON1) /* gun trigger */
@@ -1758,11 +1773,11 @@ INPUT_PORTS_START(cybrcomm)
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* ADC.0: right joystick, vertical */
-	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_PLAYER(2) PORT_MINMAX(0x47, 0xb7) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
+	PORT_BIT(0xff, 0x7f, IPT_AD_STICK2_Y) PORT_PLAYER(1) PORT_MINMAX(0x47, 0xb7) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 	PORT_START /* ADC.1: left joystick, vertical */
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_Y) PORT_PLAYER(1) PORT_MINMAX(0x47, 0xb7) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 	PORT_START /* ADC.2: right joystick, horizontal */
-	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_X) PORT_PLAYER(2) PORT_MINMAX(0x47, 0xb7) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
+	PORT_BIT(0xff, 0x7f, IPT_AD_STICK2_X) PORT_PLAYER(1) PORT_MINMAX(0x47, 0xb7) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 	PORT_START /* ADC.3: left joystick, horizontal */
 	PORT_BIT(0xff, 0x7f, IPT_AD_STICK_X) PORT_PLAYER(1) PORT_MINMAX(0x47, 0xb7) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 INPUT_PORTS_END

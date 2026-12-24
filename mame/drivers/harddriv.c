@@ -164,6 +164,10 @@
  * Hard Drivin's Airborne: the DSP32C and GSP synchronization addresses of the
  * original MAME driver are kept, as the ones used now by MAME are of Street
  * Drivin' and are not mapped in the DSK II board.
+ *
+ * Steel Talons: the collective and the rudder are the second stick of the first
+ * player, instead of the stick of the second player, to fly with the two sticks
+ * of a single gamepad.
  */
 
 #include "driver.h"
@@ -600,6 +604,11 @@ INPUT_PORTS_START(stunrun)
 	JSA_II_PORT /* audio port */
 INPUT_PORTS_END
 
+/*
+ * The collective and the rudder are the second analog stick of the first
+ * player, and not the stick of the second player like in MAME, to be assigned
+ * automatically to the second stick of the same gamepad.
+ */
 INPUT_PORTS_START(steeltal)
 	PORT_START_TAG("60c000")
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_UNUSED)
@@ -650,10 +659,10 @@ INPUT_PORTS_START(steeltal)
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) /* up/down */
 
 	PORT_START_TAG("12BADC2") /* b80000 - 12 bit ADC 2 */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(2) /* collective */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK2_Y) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Collective") /* collective */
 
 	PORT_START_TAG("12BADC3") /* b80000 - 12 bit ADC 3 */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_PLAYER(2) /* rudder */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK2_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_NAME("Rudder") /* rudder */
 
 	JSA_III_PORT /* audio port */
 INPUT_PORTS_END

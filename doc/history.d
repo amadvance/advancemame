@@ -95,6 +95,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		together with the first stick or being always pressed by a trigger.
 		The first four buttons are also assigned to the triggers and
 		shoulders of the gamepad, to press them with the thumbs on the sticks.
+	) Added the `stick2x`, `stick2y` and `stick2z` analog controls in the
+		`input_map` option for the second stick of the same player. It's used
+		by Cyber Sled, Cyber Commando and Steel Talons, that can now be played
+		with the two sticks of a single gamepad.
 	) Extended the `sdl` joystick driver to the same level of the Linux `event`
 		driver, recognizing gamepads, hats, trackballs and analog triggers,
 		and reporting the controls with the same names to share the

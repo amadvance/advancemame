@@ -243,6 +243,8 @@ static void print_game_input(FILE* out, const game_driver* game)
 			break;
 		case IPT_AD_STICK_X :
 		case IPT_AD_STICK_Y :
+		case IPT_AD_STICK2_X :
+		case IPT_AD_STICK2_Y :
 			control = "stick";
 			break;
 		case IPT_LIGHTGUN_X :

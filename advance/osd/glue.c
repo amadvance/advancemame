@@ -555,6 +555,9 @@ const char* mame_game_control(const mame_game* game)
 		case IPT_AD_STICK_X :
 		case IPT_AD_STICK_Y :
 		case IPT_AD_STICK_Z :
+		case IPT_AD_STICK2_X :
+		case IPT_AD_STICK2_Y :
+		case IPT_AD_STICK2_Z :
 			if (!control) {
 				control = "stick";
 			}
@@ -1524,6 +1527,10 @@ static struct mame_port GLUE_PORT_STD[] = {
 	PE("stick_down", "stick_up", "Stick Down", "Stick Up", AD_STICK_Y)
 	PE("stick_forward", "stick_backward", "Stick Forward", "Stick Backward", AD_STICK_Z)
 
+	PE("stick2_right", "stick2_left", "Stick 2 Right", "Stick 2 Left", AD_STICK2_X)
+	PE("stick2_down", "stick2_up", "Stick 2 Down", "Stick 2 Up", AD_STICK2_Y)
+	PE("stick2_forward", "stick2_backward", "Stick 2 Forward", "Stick 2 Backward", AD_STICK2_Z)
+
 	PE("lightgun_right", "lightgun_left", "Lightgun Right", "Lightgun Left", LIGHTGUN_X)
 	PE("lightgun_down", "lightgun_up", "Lightgun Down", "Lightgun Up", LIGHTGUN_Y)
 
@@ -2351,6 +2358,9 @@ static unsigned PORT_TYPE_REPORT_GAME[] = {
 	IPT_AD_STICK_X,
 	IPT_AD_STICK_Y,
 	IPT_AD_STICK_Z,
+	IPT_AD_STICK2_X,
+	IPT_AD_STICK2_Y,
+	IPT_AD_STICK2_Z,
 	IPT_LIGHTGUN_X,
 	IPT_LIGHTGUN_Y,
 	IPT_PEDAL,
@@ -2521,6 +2531,7 @@ static struct {
 	const char* name;
 } ANALOG_PAIR[] = {
 	{ IPT_AD_STICK_X, IPT_AD_STICK_Y, MAME_ANALOG_STICK, "Stick" },
+	{ IPT_AD_STICK2_X, IPT_AD_STICK2_Y, MAME_ANALOG_STICK, "Stick 2" },
 	{ IPT_LIGHTGUN_X, IPT_LIGHTGUN_Y, MAME_ANALOG_GUN, "Lightgun" },
 	{ IPT_TRACKBALL_X, IPT_TRACKBALL_Y, MAME_ANALOG_BALL, "Trackball" },
 	{ IPT_MOUSE_X, IPT_MOUSE_Y, MAME_ANALOG_BALL, "Mouse" },
@@ -2600,6 +2611,9 @@ static adv_bool glue_analog_is_active(const input_port_analog_state* s)
 	case IPT_AD_STICK_X :
 	case IPT_AD_STICK_Y :
 	case IPT_AD_STICK_Z :
+	case IPT_AD_STICK2_X :
+	case IPT_AD_STICK2_Y :
+	case IPT_AD_STICK2_Z :
 	case IPT_PEDAL :
 	case IPT_PEDAL2 :
 	case IPT_PEDAL3 :
@@ -2620,6 +2634,11 @@ static const char* glue_analog_name(unsigned type)
 		return "Stick";
 	case IPT_AD_STICK_Z :
 		return "Stick Z";
+	case IPT_AD_STICK2_X :
+	case IPT_AD_STICK2_Y :
+		return "Stick 2";
+	case IPT_AD_STICK2_Z :
+		return "Stick 2 Z";
 	case IPT_LIGHTGUN_X :
 	case IPT_LIGHTGUN_Y :
 		return "Lightgun";
@@ -2648,6 +2667,7 @@ static unsigned glue_analog_kind(unsigned type)
 	switch (type) {
 	case IPT_PADDLE :
 	case IPT_AD_STICK_X :
+	case IPT_AD_STICK2_X :
 	case IPT_LIGHTGUN_X :
 		return MAME_ANALOG_SLIDER_X;
 	case IPT_PEDAL :
@@ -2768,6 +2788,9 @@ static struct mame_analog ANALOG[] = {
 	A("stickx", AD_STICK_X)
 	A("sticky", AD_STICK_Y)
 	A("stickz", AD_STICK_Z)
+	A("stick2x", AD_STICK2_X)
+	A("stick2y", AD_STICK2_Y)
+	A("stick2z", AD_STICK2_Z)
 	A("lightgunx", LIGHTGUN_X)
 	A("lightguny", LIGHTGUN_Y)
 	A("pedalgas", PEDAL)

@@ -172,6 +172,9 @@ enum {
 	IPT_AD_STICK_X, /* absolute */
 	IPT_AD_STICK_Y, /* absolute */
 	IPT_AD_STICK_Z, /* absolute */
+	IPT_AD_STICK2_X, /* absolute */
+	IPT_AD_STICK2_Y, /* absolute */
+	IPT_AD_STICK2_Z, /* absolute */
 	IPT_LIGHTGUN_X, /* absolute */
 	IPT_LIGHTGUN_Y, /* absolute */
 	IPT_PEDAL, /* absolute */

@@ -1608,6 +1608,9 @@ Configuration
 			p1_stickx, p2_stickx, p3_stickx, p4_stickx,
 			p1_sticky, p2_sticky, p3_sticky, p4_sticky,
 			p1_stickz, p2_stickz, p3_stickz, p4_stickz,
+			p1_stick2x, p2_stick2x, p3_stick2x, p4_stick2x,
+			p1_stick2y, p2_stick2y, p3_stick2y, p4_stick2y,
+			p1_stick2z, p2_stick2z, p3_stick2z, p4_stick2z,
 			p1_lightgunx, p2_lightgunx, p3_lightgunx, p4_lightgunx,
 			p1_lightguny, p2_lightguny, p3_lightguny, p4_lightguny,
 			p1_pedalgas, p2_pedalgas, p3_pedalgas, p4_pedalgas,
@@ -1642,12 +1645,18 @@ Configuration
 	It's used only if the joystick driver reports the axe as a trigger,
 	at present only the Linux `event` driver.
 
+	The `stick2x`, `stick2y` and `stick2z` controls are the second stick of
+	the games in which the same player has two of them, like Cyber Sled.
+	The `auto` mapping assigns them to the `rx`, `ry` and `rz` axes of the
+	second stick of the gamepad, excluding the `rz` axes used as triggers.
+
 	The `auto` mapping doesn't move two different controls of the same
 	player with the same stick. If a game has both a stick and a paddle
 	in the same direction, or a `stickz` control that returns to
 	the center, the second stick of the gamepad, with the `rx` and `ry`
 	axes, is used only by the paddles and by `stickz`, and the
 	`stickx` and `sticky` controls use only the first one.
+	The same happens if the game has a second stick.
 	The `stickz` control uses the `ry` axe, if the joystick has not a real
 	`z` axe, because a trigger is not centered when released.
 	In these cases the default keys of the first player are J, L for the
@@ -1705,7 +1714,10 @@ Configuration
 		PLAYER_paddley - Paddle in vertical direction.
 		PLAYER_stickx - Stick in horizontal direction.
 		PLAYER_sticky - Stick in vertical direction.
-		PLAYER_stick_z - Stick in z axis direction.
+		PLAYER_stickz - Stick in z axis direction.
+		PLAYER_stick2x - Second stick in horizontal direction.
+		PLAYER_stick2y - Second stick in vertical direction.
+		PLAYER_stick2z - Second stick in z axis direction.
 		PLAYER_lightgunx - Lightgun in horizontal direction.
 		PLAYER_lightguny - Lightgun in vertical direction.
 		PLAYER_pedalgas - Gas pedal.
@@ -1797,7 +1809,14 @@ Configuration
 		p3_stick_down, p4_stick_up, p4_stick_down, p1_stick_forward,
 		p1_stick_backward, p2_stick_forward, p2_stick_backward,
 		p3_stick_forward, p3_stick_backward, p4_stick_forward,
-		p4_stick_backward, p1_lightgun_left, p1_lightgun_right,
+		p4_stick_backward, p1_stick2_left, p1_stick2_right,
+		p2_stick2_left, p2_stick2_right, p3_stick2_left, p3_stick2_right,
+		p4_stick2_left, p4_stick2_right, p1_stick2_up, p1_stick2_down,
+		p2_stick2_up, p2_stick2_down, p3_stick2_up, p3_stick2_down,
+		p4_stick2_up, p4_stick2_down, p1_stick2_forward,
+		p1_stick2_backward, p2_stick2_forward, p2_stick2_backward,
+		p3_stick2_forward, p3_stick2_backward, p4_stick2_forward,
+		p4_stick2_backward, p1_lightgun_left, p1_lightgun_right,
 		p2_lightgun_left, p2_lightgun_right, p3_lightgun_left,
 		p3_lightgun_right, p4_lightgun_left, p4_lightgun_right,
 		p1_lightgun_up, p1_lightgun_down, p2_lightgun_up, p2_lightgun_down,
