@@ -15,6 +15,12 @@
  *    Transparent color is wrong at title screen animation and around the sprites
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "cpu/mips/r3000.h"
@@ -572,7 +578,7 @@ static MACHINE_DRIVER_START(st0016)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(48 * 8, 48 * 8)
-	MDRV_VISIBLE_AREA(7 * 8, (48 - 7) * 8 + 2, 9 * 8 - 2, (48 - 9) * 8 - 1 - 2)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(16 * 16 * 4 + 1)
 
@@ -587,6 +593,11 @@ static MACHINE_DRIVER_START(st0016)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(nratechu)
+	MDRV_IMPORT_FROM(st0016)
+	MDRV_VISIBLE_AREA(8, 327, 0, 239)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(mayjinsn)
 	MDRV_IMPORT_FROM(st0016)
 	MDRV_CPU_MODIFY("main")
@@ -594,6 +605,7 @@ static MACHINE_DRIVER_START(mayjinsn)
 	MDRV_CPU_ADD(V810, 10000000) /* 25 Mhz ? */
 	MDRV_CPU_PROGRAM_MAP(v810_mem, 0)
 	MDRV_INTERLEAVE(1)
+	MDRV_VISIBLE_AREA(0, 255, 0, 223)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(srmp5)
@@ -601,6 +613,7 @@ static MACHINE_DRIVER_START(srmp5)
 	MDRV_CPU_ADD(R3000BE, 16000000)
 	MDRV_CPU_CONFIG(config)
 	MDRV_CPU_PROGRAM_MAP(srmp5_mem, 0)
+	MDRV_VISIBLE_AREA(7 * 8, (48 - 7) * 8 + 2, 9 * 8 - 2, (48 - 9) * 8 - 1 - 2)
 MACHINE_DRIVER_END
 
 static INTERRUPT_GEN(speglsht_vblank)
@@ -935,7 +948,7 @@ static DRIVER_INIT(mayjisn2)
 }
 
 GAME(1994, renju, 0, st0016, renju, renju, ROT0, "Visco", "Renju Kizoku - Kira Kira Gomoku Narabe (ver. 1.0)", 0)
-GAME(1996, nratechu, 0, st0016, nratechu, nratechu, ROT0, "Seta", "Neratte Chu (ver. 1.10)", 0)
+GAME(1996, nratechu, 0, nratechu, nratechu, nratechu, ROT0, "Seta", "Neratte Chu (ver. 1.10)", 0)
 GAME(1994, mayjisn2, 0, mayjinsn, mayjisn2, mayjisn2, ROT0, "Seta", "Mayjinsen 2", 0)
 /* Not working */
 GAME(1994, srmp5, 0, srmp5, srmp5, srmp5, ROT0, "Seta", "Super Real Mahjong P.V (Japan)", GAME_NOT_WORKING)

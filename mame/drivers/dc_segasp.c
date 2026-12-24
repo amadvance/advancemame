@@ -123,6 +123,7 @@
  * start, instead of being installed by the BIOS, that needs two minutes at each
  * boot as the flash memory is not saved. The orientation of huhimage is the one
  * of Flycast. The hopper of kingyo is always full and pays immediately.
+ * The visible area is the one that the games set, to not change it at the start.
  */
 
 #include <math.h>
@@ -287,6 +288,9 @@ static MACHINE_DRIVER_START(segasp)
 	MDRV_MACHINE_START(segasp)
 	MDRV_MACHINE_RESET(segasp)
 	MDRV_NVRAM_HANDLER(segasp)
+
+	/* the area selected by the games at startup, to avoid a video mode change */
+	MDRV_VISIBLE_AREA(29, 668, 0, 479)
 MACHINE_DRIVER_END
 
 /* the switches of the board and the service inputs */

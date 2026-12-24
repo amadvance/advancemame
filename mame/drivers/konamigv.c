@@ -106,6 +106,12 @@
  *         to that same game. It won't work with a blank EEPROM or a different games' EEPROM.
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cdrom.h"
 #include "cpu/mips/psx.h"
@@ -325,7 +331,7 @@ static MACHINE_DRIVER_START(konamigv)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(1024, 512)
-	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_VISIBLE_AREA(0, 511, 0, 239)
 	MDRV_PALETTE_LENGTH(65536)
 
 	MDRV_PALETTE_INIT(psx)
@@ -343,6 +349,11 @@ static MACHINE_DRIVER_START(konamigv)
 	MDRV_SOUND_ADD(CDDA, 0)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(powyak96)
+	MDRV_IMPORT_FROM(konamigv)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 MACHINE_DRIVER_END
 
 INPUT_PORTS_START(konamigv)
@@ -907,6 +918,7 @@ static MACHINE_DRIVER_START(kdeadeye)
 	MDRV_IMPORT_FROM(konamigv)
 	MDRV_VIDEO_UPDATE(kdeadeye)
 	MDRV_NVRAM_HANDLER(btchamp)
+	MDRV_VISIBLE_AREA(0, 367, 0, 239)
 MACHINE_DRIVER_END
 
 INPUT_PORTS_START(kdeadeye)
@@ -1142,7 +1154,7 @@ ROM_END
 /* BIOS placeholder */
 GAME(1995, konamigv, 0, konamigv, konamigv, konamigv, ROT0, "Konami", "Baby Phoenix/GV System", NOT_A_DRIVER)
 
-GAME(1996, powyak96, konamigv, konamigv, konamigv, konamigv, ROT0, "Konami", "Jikkyou Powerful Pro Yakyuu '96 (GV017 Japan 1.03)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAME(1996, powyak96, konamigv, powyak96, konamigv, konamigv, ROT0, "Konami", "Jikkyou Powerful Pro Yakyuu '96 (GV017 Japan 1.03)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAME(1996, hyperath, konamigv, konamigv, konamigv, konamigv, ROT0, "Konami", "Hyper Athlete (GV021 Japan 1.00)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAME(1996, lacrazyc, konamigv, lacrazyc_crop, konamigv, lacrazyc_crop, ROT0, "Konami", "Let's Attack Crazy Cross (GV027 Asia 1.10)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAME(1996, susume, lacrazyc, lacrazyc_crop, konamigv, lacrazyc_crop, ROT0, "Konami", "Susume! Taisen Puzzle-Dama (GV027 Japan 1.20)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)

@@ -35,6 +35,12 @@
  *   These are not emulation bugs and have been verified on a real PCB
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "sound/okim6295.h"
 
@@ -362,6 +368,11 @@ static MACHINE_DRIVER_START(3x3puzzle)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(casanova)
+	MDRV_IMPORT_FROM(3x3puzzle)
+	MDRV_VISIBLE_AREA(0, 511, 0, 239)
+MACHINE_DRIVER_END
+
 ROM_START(3x3puzzl)
 	ROM_REGION(0x80000, REGION_CPU1, 0) /* 68000 code */
 	ROM_LOAD16_BYTE("1.bin", 0x000000, 0x20000, CRC(e9c39ee7) SHA1(8557eeaff33ac8e11fd545482bd9e48f9a58eba3))
@@ -450,5 +461,5 @@ ROM_END
 
 GAME(1998, 3x3puzzl, 0, 3x3puzzle, 3x3puzzle, 0, ROT0, "Ace Enterprise", "3X3 Puzzle (Enterprise)", 0)
 GAME(1998, 3x3puzzla, 3x3puzzl, 3x3puzzle, 3x3puzzle, 0, ROT0, "Ace Enterprise", "3X3 Puzzle (Normal)", 0)
-GAME(199 ? , casanova, 0, 3x3puzzle, casanova, 0, ROT0, "Promat", "Casanova", GAME_IMPERFECT_GRAPHICS)
+GAME(199 ? , casanova, 0, casanova, casanova, 0, ROT0, "Promat", "Casanova", GAME_IMPERFECT_GRAPHICS)
 

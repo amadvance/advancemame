@@ -8,6 +8,12 @@
  * FPGA I/O with an AVR security microcontroller and serial EEPROM
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/mips/mips3.h"
 #include "includes/iteagle.h"
@@ -1028,6 +1034,16 @@ static MACHINE_DRIVER_START(iteagle)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(bbh)
+	MDRV_IMPORT_FROM(iteagle)
+	MDRV_VISIBLE_AREA(0, 399, 0, 255)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(virtpool)
+	MDRV_IMPORT_FROM(iteagle)
+	MDRV_VISIBLE_AREA(0, 510, 0, 383)
+MACHINE_DRIVER_END
+
 static void eagle_init(UINT32 board, UINT32 security, UINT8 hardware)
 {
 	version = board;
@@ -1478,7 +1494,7 @@ ROM_START(bbhcotw)
 ROM_END
 
 GAMEB(2000, iteagle, 0, iteagle, iteagle, iteagle, iteagle, ROT0, "Incredible Technologies", "Eagle BIOS", NOT_A_DRIVER | GAME_IS_BIOS)
-GAME(1998, virtpool, iteagle, iteagle, virtpool, virtpool, ROT0, "Incredible Technologies", "Virtual Pool", 0)
+GAME(1998, virtpool, iteagle, virtpool, virtpool, virtpool, ROT0, "Incredible Technologies", "Virtual Pool", 0)
 GAMEB(2002, carnking, iteagle, iteagle, iteagle, bbh2, carnking, ROT0, "Incredible Technologies", "Carnival King (v1.00.11)", 0)
 GAMEB(2000, gtfore01, iteagle, iteagle, iteagle, iteagle, gtfore01, ROT0, "Incredible Technologies", "Golden Tee Fore! (v1.00.25)", 0)
 GAMEB(2001, gtfore02, iteagle, iteagle, iteagle, iteagle, gtfore02, ROT0, "Incredible Technologies", "Golden Tee Fore! 2002 (v2.01.06)", 0)
@@ -1491,9 +1507,9 @@ GAMEB(2004, gtfore05a, gtfore05, iteagle, iteagle, iteagle, gtfore05, ROT0, "Inc
 GAMEB(2004, gtfore05b, gtfore05, iteagle, iteagle, iteagle, gtfore05, ROT0, "Incredible Technologies", "Golden Tee Fore! 2005 Extra (v5.01.00)", 0)
 GAMEB(2004, gtfore05c, gtfore05, iteagle, iteagle, iteagle, gtfore05, ROT0, "Incredible Technologies", "Golden Tee Fore! 2005 Extra (v5.00.00)", 0)
 GAMEB(2005, gtfore06, iteagle, iteagle, iteagle, iteagle, gtfore06, ROT0, "Incredible Technologies", "Golden Tee Fore! 2006 Complete (v6.00.01)", 0)
-GAMEB(2000, bbh, iteagle, iteagle, iteagle, bbh, bbh, ROT0, "Incredible Technologies", "Big Buck Hunter (v1.00.14)", 0)
-GAMEB(2002, bbhsc, iteagle, iteagle, iteagle, bbh, bbhsc, ROT0, "Incredible Technologies", "Big Buck Hunter - Shooter's Challenge (v1.60.01)", 0)
-GAMEB(2002, bbhsca, bbhsc, iteagle, iteagle, bbh, bbhsc, ROT0, "Incredible Technologies", "Big Buck Hunter - Shooter's Challenge (v1.50.07)", 0)
+GAMEB(2000, bbh, iteagle, iteagle, bbh, bbh, bbh, ROT0, "Incredible Technologies", "Big Buck Hunter (v1.00.14)", 0)
+GAMEB(2002, bbhsc, iteagle, iteagle, bbh, bbh, bbhsc, ROT0, "Incredible Technologies", "Big Buck Hunter - Shooter's Challenge (v1.60.01)", 0)
+GAMEB(2002, bbhsca, bbhsc, iteagle, bbh, bbh, bbhsc, ROT0, "Incredible Technologies", "Big Buck Hunter - Shooter's Challenge (v1.50.07)", 0)
 GAMEB(2004, bbh2sp, iteagle, iteagle, iteagle, bbh2, bbh2sp, ROT0, "Incredible Technologies", "Big Buck Hunter II - Sportsman's Paradise (v2.02.11)", 0)
 GAMEB(2003, bbh2spa, bbh2sp, iteagle, iteagle, bbh2, bbh2sp, ROT0, "Incredible Technologies", "Big Buck Hunter II - Sportsman's Paradise (v2.02.09)", 0)
 GAMEB(2003, bbh2spb, bbh2sp, iteagle, iteagle, bbh2, bbh2sp, ROT0, "Incredible Technologies", "Big Buck Hunter II - Sportsman's Paradise (v2.02.08)", 0)

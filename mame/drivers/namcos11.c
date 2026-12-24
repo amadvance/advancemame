@@ -254,6 +254,12 @@
  *       AV9170  - Integrated Circuit Systems Inc. AV9170 Clock Synchronizer and Multiplier, Voltage Controlled Oscillator (SOIC8)
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include <stdarg.h>
 #include "driver.h"
 #include "cpu/mips/psx.h"
@@ -863,6 +869,12 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START(coh110)
 	MDRV_IMPORT_FROM(coh100)
 	MDRV_VIDEO_START(psx_type2)
+	MDRV_VISIBLE_AREA(0, 639, 0, 239)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(myangel3)
+	MDRV_IMPORT_FROM(coh110)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(pocketrc)
@@ -871,6 +883,7 @@ static MACHINE_DRIVER_START(pocketrc)
 	MDRV_CPU_VBLANK_INT(pocketrc_vblank, 1)
 	NAMCO_C7X_MCU_SHARED(16934400)
 	NAMCO_C7X_SOUND(16934400)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 MACHINE_DRIVER_END
 
 static int lightgunx(int port)
@@ -904,6 +917,7 @@ static VIDEO_UPDATE(lightgun)
 static MACHINE_DRIVER_START(coh110g)
 	MDRV_IMPORT_FROM(coh110)
 	MDRV_VIDEO_UPDATE(lightgun)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 MACHINE_DRIVER_END
 
 INPUT_PORTS_START(namcos11)
@@ -1314,7 +1328,7 @@ static DRIVER_INIT(primglex_crop)
 
 static MACHINE_DRIVER_START(primglex_crop)
 	MDRV_IMPORT_FROM(coh110)
-	MDRV_VISIBLE_AREA(0, 511, 8, 231)
+	MDRV_VISIBLE_AREA(2, 319, 8, 231)
 MACHINE_DRIVER_END
 
 static DRIVER_INIT(starswep_crop)
@@ -1913,6 +1927,6 @@ GAME(1996, danceyesj, danceyes, coh110, namcos11, namcos11, ROT0, "Namco", "Danc
 GAME(1996, pocketrc, 0, pocketrc, pocketrc, namcos11, ROT0, "Namco", "Pocket Racer (Japan, PKR1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1997, starswep, 0, starswep_crop, namcos11, starswep_crop, ROT0, "Axela / Namco", "Star Sweep (World, STP2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1997, starswepj, starswep, starswep_crop, namcos11, starswep_crop, ROT0, "Axela / Namco", "Star Sweep (Japan, STP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, myangel3, 0, coh110, myangel3, namcos11, ROT0, "MOSS / Namco", "Kosodate Quiz My Angel 3 (Japan, KQT1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, myangel3, 0, myangel3, myangel3, namcos11, ROT0, "MOSS / Namco", "Kosodate Quiz My Angel 3 (Japan, KQT1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1999, ptblank2ua, ptblank2, coh110g, ptblank2ua, namcos11, ROT0, "Namco", "Point Blank 2 (US, GNB3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 

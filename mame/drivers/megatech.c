@@ -3,6 +3,12 @@
 /*
  * Sega MegaTech
  */
+
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
 /*
  * todo: cleanup, fix so that everything works properly
  *       rewrite genesis emulation (so that it works perfectly with every genesis game)
@@ -402,6 +408,12 @@ static MACHINE_DRIVER_START(megatech)
 
 	MDRV_SOUND_ADD(SN76496, MASTER_CLOCK / 15)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+MACHINE_DRIVER_END
+
+/* games using the 256 pixels wide mode when played */
+static MACHINE_DRIVER_START(megatech_256)
+	MDRV_IMPORT_FROM(megatech)
+	MDRV_VISIBLE_AREA(0, 255, 0, 223 + 192)
 MACHINE_DRIVER_END
 
 /* MegaTech Games - Genesis & sms! Games with a timer */
@@ -873,17 +885,17 @@ ROM_END
 /* 36 */ GAMEOB(1990, mt_cols, columns, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Columns (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive edition of Sega's arcade puzzle game */
 /* 37 */ /* unknown */
 /* 38 */ GAMEOB(1990, mt_eswat, eswat, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Cyber Police ESWAT: Enhanced Special Weapons and Tactics (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive reinterpretation of Cyber Police ESWAT */
-/* 39 */ GAMEOB(1990, mt_smgp, smgp, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Super Monaco GP (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive adaptation of Super Monaco GP */
+/* 39 */ GAMEOB(1990, mt_smgp, smgp, megatech, megatech, megatech_256, megatech, 0, ROT0, "Sega", "Super Monaco GP (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive adaptation of Super Monaco GP */
 /* 40 */ GAMEOB(1990, mt_mwalk, mwalk, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Michael Jackson's Moonwalker (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive reinterpretation of Michael Jackson's Moonwalker */
 /* 41 */ GAMEB(1990, mt_crack, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Crack Down (Mega-Tech)", GAME_NOT_WORKING)
 /* 42 */ /* unknown */
 /* 43 */ /* unknown */
-/* 44 */ GAMEB(1990, mt_arrow, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Arrow Flash (Mega-Tech)", GAME_NOT_WORKING)
+/* 44 */ GAMEB(1990, mt_arrow, megatech, megatech, megatech_256, megatech, 0, ROT0, "Sega", "Arrow Flash (Mega-Tech)", GAME_NOT_WORKING)
 /* 45 */ /* unknown */
 /* 46 */ /* unknown */
 /* 47 */ GAMEOB(1990, mt_astrm, astorm, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Alien Storm (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive adaptation of Sega's original arcade game */
 /* 48 */ /* unknown */
-/* 49 */ GAMEOB(1991, mt_bbros, bnzabros, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Bonanza Bros. (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive adaptation of Bonanza Bros. */
+/* 49 */ GAMEOB(1991, mt_bbros, bnzabros, megatech, megatech, megatech_256, megatech, 0, ROT0, "Sega", "Bonanza Bros. (Mega-Tech)", GAME_NOT_WORKING) /* Mega Drive adaptation of Bonanza Bros. */
 /* 50 */ /* unknown */
 /* 51 */ /* unknown */
 /* 52 */ GAMEOB(1991, mt_sonic, mp_sonic, megatech, megatech, megatech, megatech, 0, ROT0, "Sega", "Sonic The Hedgehog (Mega-Tech, set 1)", GAME_NOT_WORKING) /* Mega-Tech edition of the same Sonic the Hedgehog game available on Mega Play */

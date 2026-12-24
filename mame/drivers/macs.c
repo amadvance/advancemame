@@ -46,6 +46,12 @@
  *      slotB -> DIP SW4
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sound/st0016.h"
@@ -346,7 +352,7 @@ static MACHINE_DRIVER_START(macs)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(128 * 8, 128 * 8)
-	MDRV_VISIBLE_AREA(0 * 8, 128 * 8 - 1, 0 * 8, 128 * 8 - 1)
+	MDRV_VISIBLE_AREA(0, 383, 0, 255)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(16 * 16 * 4 + 1)
 
@@ -359,6 +365,11 @@ static MACHINE_DRIVER_START(macs)
 	MDRV_SOUND_CONFIG(st0016_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(kisekaeh)
+	MDRV_IMPORT_FROM(macs)
+	MDRV_VISIBLE_AREA(0, 383, 0, 383)
 MACHINE_DRIVER_END
 
 #define MACS_BIOS \
@@ -586,7 +597,7 @@ static DRIVER_INIT(kisekaem)
 GAME(1995, macsbios, 0, macs, macs, macs, ROT0, "I'Max", "Multi Amenity Cassette System BIOS", NOT_A_DRIVER | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
 GAME(1995, macs2bios, 0, macs, macs, macs, ROT0, "I'Max", "Multi Amenity Cassette System 2 BIOS", NOT_A_DRIVER | GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
 GAME(1995, kisekaem, macsbios, macs, macs, kisekaem, ROT0, "I'Max", "Kisekae Mahjong", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAME(1995, kisekaeh, macsbios, macs, macs, kisekaeh, ROT0, "I'Max", "Kisekae Hanafuda", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
+GAME(1995, kisekaeh, macsbios, kisekaeh, macs, kisekaeh, ROT0, "I'Max", "Kisekae Hanafuda", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 GAME(1996, cultname, macsbios, macs, macs, macs, ROT0, "I'Max", "Seimei-Kantei-Meimei-Ki Cult Name", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 GAME(1999, yuka, macsbios, macs, macs, macs, ROT0, "Yubis / T.System", "Yu-Ka", 0)
 GAME(1999, yujan, macsbios, macs, macs, macs, ROT0, "Yubis / T.System", "Yu-Jan", 0)

@@ -160,6 +160,8 @@
  * - The legacy IOGA handler uses the Critter Crusher lightgun mapping only
  *   on cabinets configured with lightgun inputs, since the port direction
  *   value 0x47 is also used with standard joysticks (Columns '97).
+ * - The visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
  */
 
 #include "driver.h"
@@ -2890,6 +2892,57 @@ static MACHINE_DRIVER_START(stv)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
+/* games with a different visible area */
+static MACHINE_DRIVER_START(stv_320x240)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_352x224)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 351, 0, 223)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_352x240)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 351, 0, 239)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_640x224)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 639, 0, 223)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_640x448)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 639, 0, 447)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_704x224)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 703, 0, 223)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_704x240)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 703, 0, 239)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_704x448)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 703, 0, 447)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_704x480)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 703, 0, 479)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(stv_704x512)
+	MDRV_IMPORT_FROM(stv)
+	MDRV_VISIBLE_AREA(0, 703, 0, 511)
+MACHINE_DRIVER_END
+
 #include "machine/rax.h"
 
 WRITE32_HANDLER(stv_rax_w)
@@ -2912,6 +2965,7 @@ static MACHINE_DRIVER_START(batmanfr)
 	MDRV_IMPORT_FROM(rax)
 	MDRV_MACHINE_START(batmanfr)
 	MDRV_MACHINE_RESET(batmanfr)
+	MDRV_VISIBLE_AREA(0, 351, 0, 223)
 MACHINE_DRIVER_END
 
 #define ROM_LOAD16_WORD_SWAP_BIOS(bios, name, offset, length, hash) \
@@ -3947,61 +4001,61 @@ ROM_END
 /* In MAME 0.287. */
 
 GAMEB(1996, stvbios, 0, stvbios, stv, stv, stv, ROT0, "Sega", "ST-V BIOS", NOT_A_DRIVER)
-GAMEB(1998, astrass, stvbios, stvbios, stv, stv6b, astrass, ROT0, "Sunsoft", "Astra SuperStars (J 980514 V1.002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1998, astrass, stvbios, stvbios, stv_640x448, stv6b, astrass, ROT0, "Sunsoft", "Astra SuperStars (J 980514 V1.002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(1995, bakubaku, stvbios, stvbios, stv, stv, stv, ROT0, "Sega", "Baku Baku Animal (J 950407 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1996, batmanfr, stvbios, stvbios, batmanfr, batmanfr, batmanfr, ROT0, "Acclaim", "Batman Forever (JUE 960507 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, colmns97, stvbios, stvbios, stv, stv, colmns97, ROT0, "Sega", "Columns '97 (JET 961209 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1997, cotton2, stvbios, stvbios, stv, stv, cotton2, ROT0, "Success", "Cotton 2 (JUET 970902 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEOB(1998, cottonbm, cotton2, stvbios, stvbios, stv, stv, cottonbm, ROT0, "Success", "Cotton Boomerang (JUET 980709 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* Enhanced revision of Cotton 2 with modified gameplay and additional features */
-GAMEB(1999, danchih, stvbios, stvbios, stv, stvmp, danchih, ROT0, "Altron (Tecmo license)", "Danchi de Hanafuda (J 990607 V1.400)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1996, diehard, stvbios, stvbios, stv, stv, diehard, ROT0, "Sega", "Die Hard Arcade (UET 960515 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, dnmtdeka, diehard, stvbios, stv, stv, dnmtdeka, ROT0, "Sega", "Dynamite Deka (J 960515 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1995, ejihon, stvbios, stvbios, stv, stv, ic13, ROT0, "Sega", "Ejihon Tantei Jimusho (J 950613 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1998, elandore, stvbios, stvbios, stv, stv6b, elandore, ROT0, "Sai-Mate", "Touryuu Densetsu Elan-Doree / Elan Doree - Legend of Dragoon (JUET 980922 V1.006)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1999, ffreveng, stvbios, stvbios, stv, stv6b, ffreveng, ROT0, "Capcom", "Final Fight Revenge / Final Revenge (JUET 990930 V1.100)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1995, fhboxers, stvbios, stvbios, stv, stv, fhboxers, ROT0, "Sega", "Funky Head Boxers (JUETBKAL 951218 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, findlove, stvbios, stvbios, stv, stv, ic13, ROT0, "Daiki / FCF", "Zenkoku Seifuku Bishoujo Grand Prix Find Love (J 971212 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1994, gaxeduel, stvbios, stvbios, stv, stv, gaxeduel, ROT0, "Sega", "Golden Axe - The Duel (JUETL 950117 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1996, colmns97, stvbios, stvbios, stv_704x480, stv, colmns97, ROT0, "Sega", "Columns '97 (JET 961209 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1997, cotton2, stvbios, stvbios, stv_352x224, stv, cotton2, ROT0, "Success", "Cotton 2 (JUET 970902 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEOB(1998, cottonbm, cotton2, stvbios, stvbios, stv_352x224, stv, cottonbm, ROT0, "Success", "Cotton Boomerang (JUET 980709 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* Enhanced revision of Cotton 2 with modified gameplay and additional features */
+GAMEB(1999, danchih, stvbios, stvbios, stv_320x240, stvmp, danchih, ROT0, "Altron (Tecmo license)", "Danchi de Hanafuda (J 990607 V1.400)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1996, diehard, stvbios, stvbios, stv_704x240, stv, diehard, ROT0, "Sega", "Die Hard Arcade (UET 960515 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1996, dnmtdeka, diehard, stvbios, stv_704x240, stv, dnmtdeka, ROT0, "Sega", "Dynamite Deka (J 960515 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1995, ejihon, stvbios, stvbios, stv_704x480, stv, ic13, ROT0, "Sega", "Ejihon Tantei Jimusho (J 950613 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1998, elandore, stvbios, stvbios, stv_704x448, stv6b, elandore, ROT0, "Sai-Mate", "Touryuu Densetsu Elan-Doree / Elan Doree - Legend of Dragoon (JUET 980922 V1.006)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1999, ffreveng, stvbios, stvbios, stv_352x224, stv6b, ffreveng, ROT0, "Capcom", "Final Fight Revenge / Final Revenge (JUET 990930 V1.100)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1995, fhboxers, stvbios, stvbios, stv_352x240, stv, fhboxers, ROT0, "Sega", "Funky Head Boxers (JUETBKAL 951218 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1997, findlove, stvbios, stvbios, stv_640x224, stv, ic13, ROT0, "Daiki / FCF", "Zenkoku Seifuku Bishoujo Grand Prix Find Love (J 971212 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1994, gaxeduel, stvbios, stvbios, stv_352x224, stv, gaxeduel, ROT0, "Sega", "Golden Axe - The Duel (JUETL 950117 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1998, grdforce, stvbios, stvbios, stv, stv, grdforce, ROT0, "Success", "Guardian Force (JUET 980318 V0.105)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, groovef, stvbios, stvbios, stv, stv, groovef, ROT0, "Atlus", "Groove on Fight - Gouketsuji Ichizoku 3 (J 970416 V1.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, hanagumi, stvbios, stvbios, stv, stv, hanagumi, ROT0, "Sega", "Sakura Taisen - Hanagumi Taisen Columns (J 971007 V1.010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, introdon, stvbios, stvbios, stv, stv, ic13, ROT0, "Sunsoft / Success", "Karaoke Quiz Intro Don Don! (J 960213 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1995, kiwames, stvbios, stvbios, stv, stvmp, stv, ROT0, "Athena", "Pro Mahjong Kiwame S (J 951020 V1.208)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1996, introdon, stvbios, stvbios, stv_352x240, stv, ic13, ROT0, "Sunsoft / Success", "Karaoke Quiz Intro Don Don! (J 960213 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1995, kiwames, stvbios, stvbios, stv_320x240, stvmp, stv, ROT0, "Athena", "Pro Mahjong Kiwame S (J 951020 V1.208)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, maruchan, stvbios, stvbios, stv, stv, maruchan, ROT0, "Sega / Toyosuisan", "Maru-Chan de Goo! (J 971216 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1996, mausuke, stvbios, stvbios, stv, stv, mausuke, ROT0, "Data East Corporation", "Mausuke no Ojama the World (J 960314 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1998, myfairld, stvbios, stvbios, stv, stvmp, stv, ROT0, "Micronet", "Virtual Mahjong 2 - My Fair Lady (J 980608 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1996, mausuke, stvbios, stvbios, stv_320x240, stv, mausuke, ROT0, "Data East Corporation", "Mausuke no Ojama the World (J 960314 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1998, myfairld, stvbios, stvbios, stv_704x512, stvmp, stv, ROT0, "Micronet", "Virtual Mahjong 2 - My Fair Lady (J 980608 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1998, othellos, stvbios, stvbios, stv, stv, othellos, ROT0, "Success", "Othello Shiyouyo (J 980423 V1.002)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1995, pblbeach, stvbios, stvbios, stv, stv, pblbeach, ROT0, "T&E Soft", "Pebble Beach - The Great Shot (JUE 950913 V0.990)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1996, prikura, stvbios, stvbios, stv, stv, prikura, ROT0, "Atlus", "Princess Clara Daisakusen (J 960910 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1996, puyosun, stvbios, stvbios, stv, stv, puyosun, ROT0, "Compile", "Puyo Puyo Sun (J 961115 V0.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1998, rsgun, stvbios, stvbios, stv, stv, rsgun, ROT0, "Treasure", "Radiant Silvergun (JUET 980523 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1998, sasissu, stvbios, stvbios, stv, stv, sasissu, ROT0, "Sega", "Taisen Tanto-R Sashissu!! (J 980216 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1996, puyosun, stvbios, stvbios, stv_320x240, stv, puyosun, ROT0, "Compile", "Puyo Puyo Sun (J 961115 V0.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1998, rsgun, stvbios, stvbios, stv_352x224, stv, rsgun, ROT0, "Treasure", "Radiant Silvergun (JUET 980523 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1998, sasissu, stvbios, stvbios, stv_352x240, stv, sasissu, ROT0, "Sega", "Taisen Tanto-R Sashissu!! (J 980216 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, seabass, stvbios, stvbios, stv, stv, seabass, ROT0, "A wave inc. (Able license)", "Sea Bass Fishing (JUET 971110 V0.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1995, shanhigw, stvbios, stvbios, stv, stv, shanhigw, ROT0, "Sunsoft / Activision", "Shanghai - The Great Wall / Shanghai Triple Threat (JUE 950623 V1.005)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1997, shienryu, stvbios, stvbios, stv, stv, shienryu, ROT270, "Warashi", "Shienryu (JUET 961226 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1998, sss, stvbios, stvbios, stv, stv, sss, ROT0, "Capcom / Cave / Victor Interactive Software", "Steep Slope Sliders (JUET 981110 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1995, shanhigw, stvbios, stvbios, stv_320x240, stv, shanhigw, ROT0, "Sunsoft / Activision", "Shanghai - The Great Wall / Shanghai Triple Threat (JUE 950623 V1.005)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1997, shienryu, stvbios, stvbios, stv_320x240, stv, shienryu, ROT270, "Warashi", "Shienryu (JUET 961226 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1998, sss, stvbios, stvbios, stv_352x224, stv, sss, ROT0, "Capcom / Cave / Victor Interactive Software", "Steep Slope Sliders (JUET 981110 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1995, sandr, stvbios, stvbios, stv, stv, sandr, ROT0, "Sega", "Puzzle & Action: Sand-R (J 951114 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, thunt, sandr, stvbios, stv, stv, thunt, ROT0, "Sega", "Puzzle & Action: Treasure Hunt (JUET 970901 V2.00E)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1995, smleague, stvbios, stvbios, stv, stv, smleague, ROT0, "Sega", "Super Major League (U 960108 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* not passing the test screen, error on cartridge */
-GAMEB(1995, finlarch, smleague, stvbios, stv, stv, finlarch, ROT0, "Sega", "Final Arch (J 950714 V1.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* wrong graphics */
-GAMEB(1996, sokyugrt, stvbios, stvbios, stv, stv, sokyugrt, ROT0, "Raizing / Eighting", "Soukyugurentai / Terra Diver (JUET 960821 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1995, suikoenb, stvbios, stvbios, stv, stv, suikoenb, ROT0, "Data East Corporation", "Suiko Enbu / Outlaws of the Lost Dynasty (JUETL 950314 V2.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1995, smleague, stvbios, stvbios, stv_704x224, stv, smleague, ROT0, "Sega", "Super Major League (U 960108 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* not passing the test screen, error on cartridge */
+GAMEB(1995, finlarch, smleague, stvbios, stv_704x224, stv, finlarch, ROT0, "Sega", "Final Arch (J 950714 V1.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* wrong graphics */
+GAMEB(1996, sokyugrt, stvbios, stvbios, stv_352x224, stv, sokyugrt, ROT0, "Raizing / Eighting", "Soukyugurentai / Terra Diver (JUET 960821 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1995, suikoenb, stvbios, stvbios, stv_320x240, stv, suikoenb, ROT0, "Data East Corporation", "Suiko Enbu / Outlaws of the Lost Dynasty (JUETL 950314 V2.001)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAMEB(1997, techbowl, stvbios, stvbios, stv, techbowl, ic13, ROT0, "Sega", "Technical Bowling (J 971212 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEOB(1996, vfkids, vf2, stvbios, stvbios, stv, stv, ic13, ROT0, "Sega", "Virtua Fighter Kids (JUET 960319 V0.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Stylized adaptation of Virtua Fighter 2 with redesigned characters */
-GAMEB(1997, vmahjong, stvbios, stvbios, stv, stvmp, stv, ROT0, "Micronet", "Virtual Mahjong (J 961214 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* not passing the test screen, error on cartridge */
+GAMEOB(1996, vfkids, vf2, stvbios, stvbios, stv_704x448, stv, ic13, ROT0, "Sega", "Virtua Fighter Kids (JUET 960319 V0.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Stylized adaptation of Virtua Fighter 2 with redesigned characters */
+GAMEB(1997, vmahjong, stvbios, stvbios, stv_352x224, stvmp, stv, ROT0, "Micronet", "Virtual Mahjong (J 961214 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* not passing the test screen, error on cartridge */
 GAMEB(1998, wasafari, stvbios, stvbios, stv, wasafari, ic13, ROT0, "Sega", "Wanpaku Safari (J 981109 V1.000)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, winterht, stvbios, stvbios, stv, stv, winterht, ROT0, "Sega", "Winter Heat (JUET 971012 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEB(1997, znpwfv, stvbios, stvbios, stv, stv, znpwfv, ROT0, "Sega", "Zen Nippon Pro-Wres Featuring Virtua (J 971123 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEOB(1995, vfremix, vf, stvbios, stvbios, stv, stv, vfremix, ROT0, "Sega", "Virtua Fighter Remix (JUETBKAL 950428 V1.000)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* Enhanced remake of the original Virtua Fighter with textured graphics */
-GAMEB(1996, decathlt, stvbios, stvbios, stv, stv, ic13, ROT0, "Sega", "DecAthlete (JUET 960709 V1.001)", GAME_NO_SOUND | GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
-GAMEB(1996, decathlto, decathlt, stvbios, stv, stv, ic13, ROT0, "Sega", "DecAthlete (JUET 960424 V1.000)", GAME_NO_SOUND | GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
-GAMEB(1998, twcup98, stvbios, stvbios, stv, stv, twcup98, ROT0, "Tecmo", "Tecmo World Cup '98 (JUET 980410 V1.000)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* player movement */
-GAMEB(1995, sfish2, 0, stvbios, stv, stv, sfish2, ROT0, "Sega", "Sport Fishing 2 (UET 951106 V1.10e)", GAME_NO_SOUND | GAME_NOT_WORKING)
-GAMEB(1995, sfish2j, sfish2, stvbios, stv, stv, sfish2j, ROT0, "Sega", "Sport Fishing 2 (J 951201 V1.100)", GAME_NO_SOUND | GAME_NOT_WORKING)
+GAMEB(1997, winterht, stvbios, stvbios, stv_704x240, stv, winterht, ROT0, "Sega", "Winter Heat (JUET 971012 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1997, znpwfv, stvbios, stvbios, stv_704x448, stv, znpwfv, ROT0, "Sega", "Zen Nippon Pro-Wres Featuring Virtua (J 971123 V1.000)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEOB(1995, vfremix, vf, stvbios, stvbios, stv_704x224, stv, vfremix, ROT0, "Sega", "Virtua Fighter Remix (JUETBKAL 950428 V1.000)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING) /* Enhanced remake of the original Virtua Fighter with textured graphics */
+GAMEB(1996, decathlt, stvbios, stvbios, stv_704x480, stv, ic13, ROT0, "Sega", "DecAthlete (JUET 960709 V1.001)", GAME_NO_SOUND | GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
+GAMEB(1996, decathlto, decathlt, stvbios, stv_704x480, stv, ic13, ROT0, "Sega", "DecAthlete (JUET 960424 V1.000)", GAME_NO_SOUND | GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION)
+GAMEB(1998, twcup98, stvbios, stvbios, stv_704x448, stv, twcup98, ROT0, "Tecmo", "Tecmo World Cup '98 (JUET 980410 V1.000)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* player movement */
+GAMEB(1995, sfish2, 0, stvbios, stv_352x224, stv, sfish2, ROT0, "Sega", "Sport Fishing 2 (UET 951106 V1.10e)", GAME_NO_SOUND | GAME_NOT_WORKING)
+GAMEB(1995, sfish2j, sfish2, stvbios, stv_352x224, stv, sfish2j, ROT0, "Sega", "Sport Fishing 2 (J 951201 V1.100)", GAME_NO_SOUND | GAME_NOT_WORKING)
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
-GAMEB(1997, cotton2e, cotton2, stvbios, stv, stv, cotton2, ROT0, "bootleg", "Cotton 2 (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAMEOB(1998, cottonbme, cotton2, cottonbm, stvbios, stv, stv, cottonbm, ROT0, "bootleg", "Cotton Boomerang (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* English translation of the enhanced Cotton 2 revision */
-GAMEB(1996, puyosune, puyosun, stvbios, stv, stv, puyosune, ROT0, "bootleg", "Puyo Puyo Sun (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEB(1997, cotton2e, cotton2, stvbios, stv_352x224, stv, cotton2, ROT0, "bootleg", "Cotton 2 (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEOB(1998, cottonbme, cotton2, cottonbm, stvbios, stv_352x224, stv, cottonbm, ROT0, "bootleg", "Cotton Boomerang (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* English translation of the enhanced Cotton 2 revision */
+GAMEB(1996, puyosune, puyosun, stvbios, stv_320x240, stv, puyosune, ROT0, "bootleg", "Puyo Puyo Sun (English translation)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 

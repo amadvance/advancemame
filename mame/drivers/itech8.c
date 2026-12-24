@@ -409,6 +409,12 @@
  *     Sound board - same as Rim Rockin' Basketball
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
 #include "machine/6821pia.h"
@@ -1561,8 +1567,13 @@ static MACHINE_DRIVER_START(hstennis_hi)
 	MDRV_IMPORT_FROM(itech8_sound_ym3812)
 
 	/* video hardware */
-	MDRV_VISIBLE_AREA(0, 399, 0, 239)
+	MDRV_VISIBLE_AREA(0, 375, 0, 239)
 	MDRV_VIDEO_UPDATE(itech8_2page_large)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(arlingtn)
+	MDRV_IMPORT_FROM(hstennis_hi)
+	MDRV_VISIBLE_AREA(16, 389, 0, 239)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(hstennis_lo)
@@ -1572,8 +1583,13 @@ static MACHINE_DRIVER_START(hstennis_lo)
 	MDRV_IMPORT_FROM(itech8_sound_ym3812)
 
 	/* video hardware */
-	MDRV_VISIBLE_AREA(0, 399, 0, 239)
+	MDRV_VISIBLE_AREA(18, 367, 0, 239)
 	MDRV_VIDEO_UPDATE(itech8_2page_large)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(neckneck)
+	MDRV_IMPORT_FROM(hstennis_lo)
+	MDRV_VISIBLE_AREA(8, 375, 0, 239)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(rimrockn)
@@ -2173,11 +2189,11 @@ GAME(1991, gtg2j, gtg2, stratab_lo, gtg, 0, ROT0, "Strata / Incredible Technolog
 /* Hot Shots Tennis-style PCB */
 GAME(1990, hstennis, 0, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.1)", 0)
 GAME(1990, hstennis10, hstennis, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.0)", 0)
-GAME(1991, arlingtn, 0, hstennis_hi, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.40-D)", 0)
-GAME(1991, arlingtna, arlingtn, hstennis_hi, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.21-D)", 0)
+GAME(1991, arlingtn, 0, arlingtn, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.40-D)", 0)
+GAME(1991, arlingtna, arlingtn, arlingtn, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.21-D)", 0)
 GAME(1991, peggle, 0, hstennis_lo, peggle, peggle, ROT90, "Strata / Incredible Technologies", "Peggle (Joystick, v1.0)", 0)
 GAME(1991, pegglet, peggle, hstennis_lo, pegglet, peggle, ROT90, "Strata / Incredible Technologies", "Peggle (Trackball, v1.0)", 0)
-GAME(1992, neckneck, 0, hstennis_lo, neckneck, neckneck, ROT0, "Bundra Games / Incredible Technologies", "Neck-N-Neck (v1.2)", 0)
+GAME(1992, neckneck, 0, neckneck, neckneck, neckneck, ROT0, "Bundra Games / Incredible Technologies", "Neck-N-Neck (v1.2)", 0)
 
 /* Rim Rockin' Basketball-style PCB */
 GAME(1991, rimrockn, 0, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v2.2)", 0)

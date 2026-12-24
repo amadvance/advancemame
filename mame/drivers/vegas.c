@@ -240,6 +240,8 @@
  * The machines with a Voodoo 2 declare the OpenGL rendering of voodoogl.c.
  * The steering and the bank of Road Burners are both an analog stick, to move
  * them together with the same stick.
+ * The visible area is the one that the games set when they are played, to select
+ * the right video mode from the start.
  */
 
 #include "driver.h"
@@ -2379,13 +2381,13 @@ MACHINE_DRIVER_END
 
 MACHINE_DRIVER_START(roadburn)
 	MDRV_IMPORT_FROM(vegas32m)
-	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_VISIBLE_AREA(0, 638, 0, 479)
 	MDRV_IMPORT_FROM(dcs2_audio_dsio)
 MACHINE_DRIVER_END
 
 MACHINE_DRIVER_START(vegasban)
 	MDRV_IMPORT_FROM(vegas32m)
-	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_VISIBLE_AREA(0, 511, 0, 383)
 	MDRV_IMPORT_FROM(dcs2_audio_2104)
 	MDRV_VIDEO_START(vegas_voodoo_banshee)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
@@ -2396,12 +2398,11 @@ MACHINE_DRIVER_START(nbagold)
 	MDRV_CPU_REPLACE("main", QED5271LE, SYSTEM_CLOCK * 2.5)
 	MDRV_CPU_CONFIG(nbagold_config)
 	MDRV_CPU_PROGRAM_MAP(vegas_map_8mb, 0)
-	MDRV_VISIBLE_AREA(0, 511, 0, 383)
 MACHINE_DRIVER_END
 
 MACHINE_DRIVER_START(vegasv3)
 	MDRV_IMPORT_FROM(vegas32m)
-	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_VISIBLE_AREA(0, 511, 0, 383)
 	MDRV_CPU_REPLACE("main", RM7000LE, SYSTEM_CLOCK * 2.5)
 	MDRV_IMPORT_FROM(dcs2_audio_2104)
 	MDRV_VIDEO_START(vegas_voodoo3)
@@ -2728,7 +2729,7 @@ GAME(2000, nbagold, 0, nbagold, sportstation, nbagold, ROT0, "Midway Games", "Sp
 /* Durango + Denver SIO + Voodoo 3 */
 GAME(1999, sf2049, 0, denver, sf2049, sf2049, ROT0, "Atari Games", "San Francisco Rush 2049 (Version 1.04, EPROM 1.02 Jul 9 1999, GUTS 1.03 Sep 3 1999, GAME Sep 8 1999)", 0)
 GAMEO(2003, sf2049se, sf2049, 0, denver, sf2049se, sf2049se, ROT0, "Atari Games", "San Francisco Rush 2049: Special Edition (Version 1.00, GUTS 1.61 Sep 16 2003, GAME Sep 16 2003)", 0) /* Enhanced Special Edition of San Francisco Rush 2049 */
-GAMEO(2000, sf2049te, sf2049, 0, denver, sf2049te, sf2049te, ROT0, "Atari Games", "San Francisco Rush 2049: Tournament Edition (VERS 0.34 Sep 26 2000, EPROM 0.56 Apr 17 2000)", GAME_NO_SOUND | GAME_NOT_WORKING) /* grouped with sf2049, the Tournament Edition of the same game */
+GAMEO(2000, sf2049te, sf2049, 0, sf2049se, sf2049te, sf2049te, ROT0, "Atari Games", "San Francisco Rush 2049: Tournament Edition (VERS 0.34 Sep 26 2000, EPROM 0.56 Apr 17 2000)", GAME_NO_SOUND | GAME_NOT_WORKING) /* grouped with sf2049, the Tournament Edition of the same game */
 
 /* Durango + Vegas SIO + Voodoo 3 */
 GAME(2000, cartfury, 0, vegasv3, cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", 0)

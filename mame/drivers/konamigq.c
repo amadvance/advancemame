@@ -44,6 +44,12 @@
  *       Vsync: 60Hz
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/mips/psx.h"
 #include "includes/psx.h"
@@ -423,7 +429,7 @@ static MACHINE_DRIVER_START(konamigq)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(1024, 1024)
-	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 	MDRV_PALETTE_LENGTH(65536)
 
 	MDRV_PALETTE_INIT(psx)

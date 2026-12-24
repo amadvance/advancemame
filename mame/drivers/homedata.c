@@ -195,6 +195,12 @@
  * Custom: GX61A01
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/m6809/m6809.h"
 #include "cpu/upd7810/upd7810.h"
@@ -1189,7 +1195,7 @@ static MACHINE_DRIVER_START(mrokumei)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
 	/* visible area can be changed at runtime */
-	MDRV_VISIBLE_AREA(0 * 8, 54 * 8 - 1, 2 * 8, 30 * 8 - 1)
+	MDRV_VISIBLE_AREA(0 * 8, 52 * 8 - 1, 2 * 8, 30 * 8 - 1)
 	MDRV_GFXDECODE(mrokumei_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x8000)
 
@@ -1206,6 +1212,17 @@ static MACHINE_DRIVER_START(mrokumei)
 
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
+MACHINE_DRIVER_END
+
+/* games with a different visible area */
+static MACHINE_DRIVER_START(mjclinic)
+	MDRV_IMPORT_FROM(mrokumei)
+	MDRV_VISIBLE_AREA(0 * 8, 54 * 8 - 1, 2 * 8, 30 * 8 - 1)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(hourouki)
+	MDRV_IMPORT_FROM(mrokumei)
+	MDRV_VISIBLE_AREA(0 * 8, 49 * 8 - 1, 2 * 8, 30 * 8 - 1)
 MACHINE_DRIVER_END
 
 static struct YM2203interface ym2203_interface =
@@ -1314,6 +1331,7 @@ static MACHINE_DRIVER_START(mjkinjas)
 	MDRV_IMPORT_FROM(pteacher)
 
 	MDRV_CPU_REPLACE("sound", UPD7807, 11000000) /* 11MHz ? */
+	MDRV_VISIBLE_AREA(0 * 8, 42 * 8 - 1, 2 * 8, 30 * 8 - 1)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(lemnangl)
@@ -1324,6 +1342,11 @@ static MACHINE_DRIVER_START(lemnangl)
 	MDRV_GFXDECODE(lemnangl_gfxdecodeinfo)
 
 	MDRV_VIDEO_START(lemnangl)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(mjikaga)
+	MDRV_IMPORT_FROM(lemnangl)
+	MDRV_VISIBLE_AREA(0 * 8, 51 * 8 - 1, 2 * 8, 30 * 8 - 1)
 MACHINE_DRIVER_END
 
 ROM_START(hourouki)
@@ -1777,10 +1800,10 @@ static DRIVER_INIT(battlcry)
 	homedata_priority = 1; /* priority and initial value for bank write */
 }
 
-GAME(1987, hourouki, 0, mrokumei, mjhokite, 0, ROT0, "Home Data", "Mahjong Hourouki Part 1 - Seishun Hen (Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1987, mhgaiden, 0, mrokumei, mjhokite, 0, ROT0, "Home Data", "Mahjong Hourouki Gaiden (Japan)", 0)
-GAME(1988, mjhokite, 0, mrokumei, mjhokite, 0, ROT0, "Home Data", "Mahjong Hourouki Okite (Japan)", 0)
-GAME(1988, mjclinic, 0, mrokumei, mjhokite, 0, ROT0, "Home Data", "Mahjong Clinic (Japan, set 1)", 0)
+GAME(1987, hourouki, 0, hourouki, mjhokite, 0, ROT0, "Home Data", "Mahjong Hourouki Part 1 - Seishun Hen (Japan)", GAME_IMPERFECT_GRAPHICS)
+GAME(1987, mhgaiden, 0, hourouki, mjhokite, 0, ROT0, "Home Data", "Mahjong Hourouki Gaiden (Japan)", 0)
+GAME(1988, mjhokite, 0, hourouki, mjhokite, 0, ROT0, "Home Data", "Mahjong Hourouki Okite (Japan)", 0)
+GAME(1988, mjclinic, 0, mjclinic, mjhokite, 0, ROT0, "Home Data", "Mahjong Clinic (Japan, set 1)", 0)
 GAME(1988, mrokumei, 0, mrokumei, mjhokite, 0, ROT0, "Home Data", "Mahjong Rokumeikan (Japan)", GAME_IMPERFECT_GRAPHICS)
 
 GAME(1988, lastapos, 0, reikaids, reikaids, reikaids, ROT0, "Home Data", "The Last Apostle Puppetshow", 0)
@@ -1794,5 +1817,5 @@ GAME(1992 ? , jogakuen, 0, pteacher, jogakuen, jogakuen, ROT0, "Windom", "Mahjon
 
 GAME(1990, lemnangl, 0, lemnangl, pteacher, 0, ROT0, "Home Data", "Mahjong Lemon Angel (Japan)", 0)
 
-GAME(1991 ? , mjikaga, 0, lemnangl, mjikaga, mjikaga, ROT0, "Mitchell", "Mahjong Ikaga Desu ka (Japan)", GAME_NOT_WORKING | GAME_NO_SOUND)
+GAME(1991 ? , mjikaga, 0, mjikaga, mjikaga, mjikaga, ROT0, "Mitchell", "Mahjong Ikaga Desu ka (Japan)", GAME_NOT_WORKING | GAME_NO_SOUND)
 

@@ -137,6 +137,12 @@
  * Stadium Cross EPR15093  EPR15094  EPR15018  EPR15019  EPR15192  EPR15020  EPR15021  EPR15022  EPR15023  EPR15024  EPR15025  EPR15026  EPR15027  EPR15028  EPR15029  EPR15031  EPR15032  -
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "segas32.h"
 #include "machine/eeprom.h"
@@ -1818,6 +1824,11 @@ static MACHINE_DRIVER_START(system32)
 	MDRV_SOUND_ADD(RF5C68, RFC_CLOCK / 4)
 	MDRV_SOUND_ROUTE(0, "left", 0.55)
 	MDRV_SOUND_ROUTE(1, "right", 0.55)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(brival)
+	MDRV_IMPORT_FROM(system32)
+	MDRV_VISIBLE_AREA(0, 415, 0, 223)
 MACHINE_DRIVER_END
 
 static MACHINE_RESET(f1lap);
@@ -4080,8 +4091,8 @@ GAME(1993, alien3j, alien3, system32, alien3, alien3, ROT0, "Sega", "Alien3: The
 GAME(1991, arabfgt, 0, system32, arabfgt, arabfgt, ROT0, "Sega", "Arabian Fight (World)", GAME_IMPERFECT_GRAPHICS)
 GAME(1991, arabfgtu, arabfgt, system32, arabfgtu, arabfgt, ROT0, "Sega", "Arabian Fight (US)", GAME_IMPERFECT_GRAPHICS)
 GAME(1991, arabfgtj, arabfgt, system32, arabfgt, arabfgt, ROT0, "Sega", "Arabian Fight (Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, brival, 0, system32, brival, brival, ROT0, "Sega", "Burning Rival (World)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, brivalj, brival, system32, brival, brival, ROT0, "Sega", "Burning Rival (Japan)", GAME_IMPERFECT_GRAPHICS)
+GAME(1992, brival, 0, brival, brival, brival, ROT0, "Sega", "Burning Rival (World)", GAME_IMPERFECT_GRAPHICS)
+GAME(1992, brivalj, brival, brival, brival, brival, ROT0, "Sega", "Burning Rival (Japan)", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, darkedge, 0, system32, darkedge, darkedge, ROT0, "Sega", "Dark Edge (World)", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, darkedgej, darkedge, system32, darkedge, darkedge, ROT0, "Sega", "Dark Edge (Japan)", GAME_IMPERFECT_GRAPHICS)
 GAME(1994, dbzvrvs, 0, system32, dbzvrvs, dbzvrvs, ROT0, "Sega / Banpresto", "Dragon Ball Z: V.R. V.S. (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS)

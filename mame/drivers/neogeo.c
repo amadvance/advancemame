@@ -142,6 +142,12 @@
  */
 
 /*
+ * Differences from MAME:
+ * - Pop 'n Bounce declares the 304 pixels wide area that the video start selects
+ *   for it, to select the right video mode from the start.
+ */
+
+/*
  * Driver Notes / Known Problems
  *
  * Fatal Fury 3 crashes during the ending
@@ -8767,7 +8773,7 @@ GAMEB(1994, fightfeva, fightfev, neogeo, neogeo, neogeo, neogeo, ROT0, "Viccom",
 GAMEB(1994, pspikes2, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Power Spikes II (NGM-068)", 0)
 GAMEB(1994, sonicwi2, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Aero Fighters 2 / Sonic Wings 2", 0)
 GAMEB(1995, sonicwi3, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Aero Fighters 3 / Sonic Wings 3", 0)
-GAMEB(1997, popbounc, neogeo, neogeo, neogeo_full, popbounc, popbounc, ROT0, "Video System Co.", "Pop 'n Bounce / Gapporin", 0)
+GAMEB(1997, popbounc, neogeo, neogeo, neogeo, popbounc, popbounc, ROT0, "Video System Co.", "Pop 'n Bounce / Gapporin", 0)
 
 /* Visco */
 GAMEB(1992, androdun, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Andro Dunos (NGM-049 ~ NGH-049)", 0)

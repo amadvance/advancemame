@@ -5,6 +5,12 @@
  * Namco System 10 MEM(M), MEM(N) and EXIO(G) boards.
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include <string.h>
 #include "driver.h"
 #include "state.h"
@@ -1458,15 +1464,22 @@ static MACHINE_DRIVER_START(ns10_memn)
 	MDRV_SOUND_ROUTE(1, "right", 0.75)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(mrdrilrg)
+	MDRV_IMPORT_FROM(ns10_memn)
+	MDRV_VISIBLE_AREA(0, 511, 0, 479)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(ns10_memm)
 	MDRV_IMPORT_FROM(ns10_memn)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(memm_map, 0)
+	MDRV_VISIBLE_AREA(0, 511, 0, 239)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(ns10_gun)
 	MDRV_IMPORT_FROM(ns10_memn)
 	MDRV_VIDEO_UPDATE(namcos10_gun)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 MACHINE_DRIVER_END
 
 #define NS10_SYSTEM_UNKNOWN(mask) \
@@ -1787,7 +1800,7 @@ GAME(2000, mrdrilr2u, mrdrilr2, ns10_memm, mrdrilr2, mrdrilr2, ROT0, "Namco", "M
 
 GAME(2001, gjspace, 0, ns10_memn, gjspace, gjspace, ROT0, "Namco / Metro", "GekiToride-Jong Space (10011 Ver.A)", GAME_IMPERFECT_SOUND)
 GAME(2001, knpuzzle, 0, ns10_memn, ns10_mem, knpuzzle, ROT0, "Namco", "Kotoba no Puzzle Mojipittan (Japan, KPM1 Ver.A)", GAME_IMPERFECT_SOUND)
-GAME(2001, mrdrilrg, 0, ns10_memn, mrdrilr2, mrdrilrg, ROT0, "Namco", "Mr. Driller G (Japan, DRG1 Ver.A)", GAME_IMPERFECT_SOUND)
+GAME(2001, mrdrilrg, 0, mrdrilrg, mrdrilr2, mrdrilrg, ROT0, "Namco", "Mr. Driller G (Japan, DRG1 Ver.A)", GAME_IMPERFECT_SOUND)
 GAME(2002, chocovdr, 0, ns10_memn, ns10_mem, chocovdr, ROT0, "Namco", "Uchuu Daisakusen: Chocovader Contactee (Japan, CVC1 Ver.A)", GAME_IMPERFECT_SOUND)
 GAME(2002, gamshara, 0, ns10_memn, gamshara, gamshara, ROT0, "Mitchell", "Gamshara (20020912A / 10021 Ver.A)", GAME_IMPERFECT_SOUND)
 GAME(2002, gamsharao, gamshara, ns10_memn, gamshara, gamshara, ROT0, "Mitchell", "Gamshara (20020716A / 10021 Ver.A)", GAME_IMPERFECT_SOUND)

@@ -38,6 +38,12 @@
  * - sexyboom slows down dramatically, presumably bankswitch related
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "vidhrdw/v9938.h"
@@ -383,7 +389,7 @@ static MACHINE_DRIVER_START(pzlestar)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_UPDATE_BEFORE_VBLANK | VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512 + 32, (212 + 28) * 2)
-	MDRV_VISIBLE_AREA(0, 512 + 32 - 1, 0, (212 + 28) * 2 - 1)
+	MDRV_VISIBLE_AREA(0, 271, 0, 239)
 	MDRV_PALETTE_LENGTH(19780)
 	MDRV_COLORTABLE_LENGTH(19780)
 	MDRV_PALETTE_INIT(v9958)
@@ -408,7 +414,7 @@ static MACHINE_DRIVER_START(sexyboom)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_UPDATE_BEFORE_VBLANK | VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512 + 32, (212 + 28) * 2)
-	MDRV_VISIBLE_AREA(0, 512 + 32 - 1, 0, (212 + 28) * 2 - 1)
+	MDRV_VISIBLE_AREA(0, 271, 0, 239)
 	MDRV_PALETTE_LENGTH(19780)
 	MDRV_COLORTABLE_LENGTH(19780)
 	MDRV_PALETTE_INIT(v9958)
