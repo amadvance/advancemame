@@ -1192,6 +1192,7 @@
  * because in AdvanceMAME they have the same default keys. The medal of the
  * hopper boards is on the first coin, instead of the JVS coins ignored by
  * these games.
+ * The visible area is the one that the games set, to not change it at the start.
  */
 
 #include "driver.h"
@@ -1851,6 +1852,20 @@ static MACHINE_DRIVER_START(naomi)
 	MDRV_MACHINE_START(naomi)
 	MDRV_MACHINE_RESET(naomi)
 	MDRV_NVRAM_HANDLER(naomi)
+
+	/* the area selected by the games at startup, to avoid a video mode change */
+	MDRV_VISIBLE_AREA(29, 668, 0, 479)
+MACHINE_DRIVER_END
+
+/* games with the area starting at the column 42, as on the Dreamcast */
+static MACHINE_DRIVER_START(naomi_42)
+	MDRV_IMPORT_FROM(naomi)
+	MDRV_VISIBLE_AREA(42, 681, 0, 479)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(ringout)
+	MDRV_IMPORT_FROM(naomi)
+	MDRV_VISIBLE_AREA(0, 631, 0, 479)
 MACHINE_DRIVER_END
 
 static MACHINE_START(naomi2)
@@ -9287,14 +9302,14 @@ GAMEB(1999, crzytaxi, naomi, naomi, naomi, crzytaxi, crzytaxi, ROT0, "Sega", "Cr
 GAMEB(1999, zombrvno, zombrvn, naomi, naomi, zombrvn, zombrvno, ROT0, "Sega", "Zombie Revenge", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, zombrvn, naomi, naomi, naomi, zombrvn, zombrvn, ROT0, "Sega", "Zombie Revenge (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, zombrvne, zombrvn, naomi, naomi, zombrvn, zombrvne, ROT0, "Sega", "Zombie Revenge (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not 100% sure if its really version for Export, also might have different 840-xxx ID */
-GAMEB(1999, ringouto, ringout, naomi, naomi, ringout, ringouto, ROT0, "Sega", "Ring Out 4x4", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(1999, ringout, naomi, naomi, naomi, ringout, ringout, ROT0, "Sega", "Ring Out 4x4 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, ringouto, ringout, naomi, ringout, ringout, ringouto, ROT0, "Sega", "Ring Out 4x4", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, ringout, naomi, naomi, ringout, ringout, ringout, ROT0, "Sega", "Ring Out 4x4 (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, alpilotj, naomi, naomi, naomi, alpilota, alpilotj, ROT0, "Sega", "Airline Pilots (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* have "Japan Airlines" (JAL) logos and texts on airplanes, deluxe/multiboard setup uses specific BIOS "airlbios" */
 GAMEB(1999, ggram2, naomi, naomi, naomi, naomi, ggram2, ROT0, "Sega", "Giant Gram: All Japan Pro Wrestling 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, tduno, naomi, naomi, naomi_gun, tduno, tduno, ROT0, "Sega", "Touch de Uno! / Unou Nouryoku Check Machine (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, vs2_2ko, vs2_2k, naomi, naomi, naomi, vs2_2ko, ROT0, "Sega", "Virtua Striker 2 Ver. 2000", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* revision is not known, might be Rev A or B instead of no Rev */
 GAMEB(1999, vs2_2k, naomi, naomi, naomi, naomi, vs2_2k, ROT0, "Sega", "Virtua Striker 2 Ver. 2000 (Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(1999, toyfight, naomi, naomi, naomi, naomi, toyfight, ROT0, "Sega / Anchor Inc.", "Toy Fighter", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, toyfight, naomi, naomi, naomi_42, naomi, toyfight, ROT0, "Sega / Anchor Inc.", "Toy Fighter", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, smlg99, naomi, naomi, naomi, dybbnao, smlg99, ROT0, "Sega", "World Series 99 / Super Major League 99", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, jambo, naomi, naomi, naomi, jambo, jambo, ROT0, "Sega", "Jambo! Safari (Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, vtennis, naomi, naomi, naomi, naomi, vtennis, ROT0, "Sega", "Virtua Tennis / Power Smash", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
@@ -9365,7 +9380,7 @@ GAMEB(2007, asndynmto, asndynmt, naomi, naomi, naomi, asndynmto, ROT0, "Sega", "
 GAMEB(2007, mushik4e, naomi, naomi, naomi, naomi, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2007, mushik4t, mushik4e, naomi, naomi, naomi, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2001, dygolfp, dygolf, naomigd, naomi, dygolf, dygolfp, ROT0, "Sega", "Virtua Golf / Dynamic Golf (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2003, puyofevp, puyofev, naomigd, naomi, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, puyofevp, puyofev, naomigd, naomi_42, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, vathletep, vathlete, naomigd, naomi, naomi_4p, vathletep, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, pstone, naomi, naomi, naomi, naomi, pstone, ROT0, "Capcom", "Power Stone", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, suchie3, naomi, naomi, naomi, suchie3, suchie3, ROT0, "Jaleco", "Idol Janshi Suchie-Pai 3 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
@@ -9392,7 +9407,7 @@ GAMEB(2000, deathcox, naomi, naomi, naomi_gun, hotd2, deathcox, ROT0, "Ecole Sof
 GAMEB(2001, gundmct, naomi, naomi, naomi, naomi, gundmct, ROT0, "Banpresto / Capcom", "Mobile Suit Gundam: Federation Vs. Zeon", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, zerogu2, naomi, naomi, naomi, naomi, zerogu2, ROT0, "Psikyo", "Zero Gunner 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2007, sl2007, naomi, naomi, naomi, naomi, sl2007, ROT270, "Triangle Service", "Shooting Love 2007 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2008, ausfache, naomi, naomi, naomi, naomi, ausfache, ROT0, "Subtle Style", "Akatsuki Blitzkampf Ausf. Achse (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2008, ausfache, naomi, naomi, naomi_42, naomi, ausfache, ROT0, "Subtle Style", "Akatsuki Blitzkampf Ausf. Achse (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2008, illvelo, naomi, naomi, naomi, naomi, illvelo, ROT270, "Milestone", "Illvelo (Illmatic Envelope) (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2008, mamonoro, naomi, naomi, naomi, naomi, mamonoro, ROT270, "G.Rev", "Mamoru-kun wa Norowarete Shimatta! (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2008, mbaao, mbaa, naomi, naomi, naomi, mbaao, ROT0, "Type-Moon / Ecole", "Melty Blood Actress Again (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
@@ -9423,7 +9438,7 @@ GAMEB(2001, dygolf, naomigd, naomigd, naomi, dygolf, dygolf, ROT0, "Sega", "Virt
 GAMEB(2001, wsbbgd, naomigd, naomigd, naomi, dybbnao, wsbbgd, ROT0, "Sega", "World Series Baseball / Super Major League (GDS-0010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, vtennisg, naomigd, naomigd, naomi, naomi, vtennisg, ROT0, "Sega", "Virtua Tennis / Power Smash (GDS-0011)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, vtennis2, naomigd, naomigd, naomi, naomi, vtennis2, ROT0, "Sega", "Virtua Tennis 2 / Power Smash 2 (Rev A) (GDS-0015A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2001, keyboard, naomigd, naomigd, naomi, naomi_kb, keyboard, ROT0, "Sega / G.Rev", "La Keyboard (GDS-0017)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, keyboard, naomigd, naomigd, naomi_42, naomi_kb, keyboard, ROT0, "Sega / G.Rev", "La Keyboard (GDS-0017)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, lupinshoo, lupinsho, naomigd, naomi_gun, hotd2, lupinshoo, ROT0, "Sega / Eighting", "Lupin The Third - The Shooting (GDS-0018)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, lupinsho, naomigd, naomigd, naomi_gun, hotd2, lupinsho, ROT0, "Sega / Eighting", "Lupin The Third - The Shooting (Rev A) (GDS-0018A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, vathlete, naomigd, naomigd, naomi, naomi_4p, vathlete, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (GDS-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
@@ -9438,15 +9453,15 @@ GAMEB(2001, starseek, naomigd, naomigd, naomi, naomi, starseek, ROT0, "G.Rev", "
 GAMEB(2001, gundmxgd, naomigd, naomigd, naomi, naomi, gundmxgd, ROT0, "Capcom", "Mobile Suit Gundam: Federation Vs. Zeon DX (USA, Japan) (GDL-0006)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, cvs2mf, cvs2, naomigd, naomi, naomi, cvs2mf, ROT0, "Capcom / SNK", "Capcom Vs. SNK 2: Millionaire Fighting 2001 (Japan, Rev A) (GDL-0007A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, cvs2, naomigd, naomigd, naomi, naomi, cvs2, ROT0, "Capcom / SNK", "Capcom Vs. SNK 2: Mark Of The Millennium 2001 (USA) (GDL-0008)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2001, ikaruga, naomigd, naomigd, naomi, naomi, ikaruga, ROT270, "Treasure", "Ikaruga (GDL-0010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, ikaruga, naomigd, naomigd, naomi_42, naomi, ikaruga, ROT270, "Treasure", "Ikaruga (GDL-0010)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, ggxx, naomigd, naomigd, naomi, naomi, ggxx, ROT0, "Arc System Works", "Guilty Gear XX (GDL-0011)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2002, cleoftp, naomigd, naomigd, naomi, naomi, cleoftp, ROT0, "Altron / Taito", "Cleopatra Fortune Plus (GDL-0012)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2002, cleoftp, naomigd, naomigd, naomi_42, naomi, cleoftp, ROT0, "Altron / Taito", "Cleopatra Fortune Plus (GDL-0012)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, chocomk, naomigd, naomigd, naomi, naomi, chocomk, ROT0, "Ecole Software", "Musapey's Choco Marker (Rev A) (GDL-0014A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, quizqgd, naomigd, naomigd, naomi, naomi, quizqgd, ROT270, "Amedio (Taito license)", "Quiz Keitai Q mode (GDL-0017)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, azumanga, naomigd, naomigd, naomi, naomi, azumanga, ROT0, "MOSS (Taito license)", "Azumanga Daioh Puzzle Bobble (GDL-0018)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, ggxxrlo, ggxxrl, naomigd, naomi, naomi, ggxxrlo, ROT0, "Arc System Works", "Guilty Gear XX #Reload (Japan) (GDL-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, ggxxrl, naomigd, naomigd, naomi, naomi, ggxxrl, ROT0, "Arc System Works", "Guilty Gear XX #Reload (Japan, Rev A) (GDL-0019A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2004, tetkiwam, naomigd, naomigd, naomi, naomi, tetkiwam, ROT0, "Success", "Tetris Kiwamemichi (Japan) (GDL-0020)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2004, tetkiwam, naomigd, naomigd, naomi_42, naomi, tetkiwam, ROT0, "Success", "Tetris Kiwamemichi (Japan) (GDL-0020)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, shikgam2, naomigd, naomigd, naomi, naomi, shikgam2, ROT270, "Alfa System", "Shikigami no Shiro II / The Castle of Shikigami II (GDL-0021)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, usagiym, naomigd, naomigd, naomi, naomi_mp, usagiym, ROT0, "Warashi / Mahjong Kobo / Taito", "Usagi - Yamashiro Mahjong Hen (Japan) (GDL-0022)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, bdrdown, naomigd, naomigd, naomi, naomi, bdrdown, ROT0, "G.Rev", "Border Down (Rev A) (GDL-0023A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
@@ -9463,7 +9478,7 @@ GAMEB(2005, radirgyo, radirgy, naomigd, naomi, naomi, radirgyo, ROT270, "Milesto
 GAMEB(2005, radirgy, naomigd, naomigd, naomi, naomi, radirgy, ROT270, "Milestone", "Radirgy (Japan, Rev A) (GDL-0032A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2005, ggxxsla, naomigd, naomigd, naomi, naomi, ggxxsla, ROT0, "Arc System Works", "Guilty Gear XX Slash (Japan, Rev A) (GDL-0033A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2006, kurucham, naomigd, naomigd, naomi, naomi, kurucham, ROT0, "Able", "Kurukuru Chameleon (Japan) (GDL-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2005, undefeat, naomigd, naomigd, naomi, naomi, undefeat, ROT270, "G.Rev", "Under Defeat (Japan) (GDL-0035)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, undefeat, naomigd, naomigd, naomi_42, naomi, undefeat, ROT270, "G.Rev", "Under Defeat (Japan) (GDL-0035)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2006, trghearto, trgheart, naomigd, naomi, naomi, trghearto, ROT270, "Warashi", "Trigger Heart Exelica (Japan) (GDL-0036)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2006, trgheart, naomigd, naomigd, naomi, naomi, trgheart, ROT270, "Warashi", "Trigger Heart Exelica Ver.A (Japan) (GDL-0036A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2006, jingystm, naomigd, naomigd, naomi, naomi, jingystm, ROT0, "Atrativa Japan", "Jingi Storm - The Arcade (Japan) (GDL-0037)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)

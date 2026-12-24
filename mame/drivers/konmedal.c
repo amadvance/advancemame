@@ -4,6 +4,12 @@
  * Konami PWB 452574A medal hardware: Z80, K054156/157, K053252, SCC and OKI6295.
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 #include "sound/k051649.h"
@@ -316,7 +322,7 @@ static MACHINE_DRIVER_START(ddboy)
 	MDRV_VBLANK_DURATION(0)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 256)
-	MDRV_VISIBLE_AREA(80, 399, 16, 239)
+	MDRV_VISIBLE_AREA(32, 375, 16, 239)
 	MDRV_PALETTE_LENGTH(256)
 	MDRV_PALETTE_INIT(konmedal)
 	MDRV_VIDEO_START(konmedal)

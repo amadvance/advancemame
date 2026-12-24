@@ -3,6 +3,12 @@
 /*
  * 'Aleck64' and similar boards
  */
+
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
 /* N64 based hardware */
 /*
  * If you want to boot eleven beat on any n64 emu ?(tested on nemu, 1964
@@ -663,7 +669,7 @@ MACHINE_DRIVER_START(aleck64)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(1280, 525)
-	MDRV_VISIBLE_AREA(0, 319, 0, 239)
+	MDRV_VISIBLE_AREA(0, 319, 0, 236)
 	MDRV_PALETTE_LENGTH(0x1000)
 
 	MDRV_VIDEO_START(n64)
@@ -675,6 +681,11 @@ MACHINE_DRIVER_START(aleck64)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
 	MDRV_SOUND_ADD(DMADAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
+MACHINE_DRIVER_END
+
+MACHINE_DRIVER_START(aleck64_640x474)
+	MDRV_IMPORT_FROM(aleck64)
+	MDRV_VISIBLE_AREA(0, 639, 0, 473)
 MACHINE_DRIVER_END
 
 DRIVER_INIT(aleck64)
@@ -774,6 +785,6 @@ GAME(1998, mtetrisc, aleck64, aleck64, aleck64, aleck64, ROT0, "Capcom", "Magica
 GAME(1998, starsldr, aleck64, aleck64, starsldr, aleck64, ROT0, "Hudson Soft / Seta", "Star Soldier: Vanishing Earth", GAME_IMPERFECT_GRAPHICS)
 GAME(1998, vivdolls, aleck64, aleck64, vivdolls, aleck64, ROT0, "Visco", "Vivid Dolls", GAME_IMPERFECT_GRAPHICS)
 GAME(2003, twrshaft, aleck64, aleck64, twrshaft, aleck64, ROT0, "Aruze", "Tower & Shaft", GAME_IMPERFECT_GRAPHICS)
-GAME(2003, doncdoon, aleck64, aleck64, doncdoon, aleck64, ROT0, "Aruze", "Hanabi de Doon! - Don-chan Puzzle", GAME_IMPERFECT_GRAPHICS)
-GAME(2003, kurufev, aleck64, aleck64, kurufev, aleck64, ROT0, "Aruze / Takumi", "Kurukuru Fever", GAME_IMPERFECT_GRAPHICS)
+GAME(2003, doncdoon, aleck64, aleck64_640x474, doncdoon, aleck64, ROT0, "Aruze", "Hanabi de Doon! - Don-chan Puzzle", GAME_IMPERFECT_GRAPHICS)
+GAME(2003, kurufev, aleck64, aleck64_640x474, kurufev, aleck64, ROT0, "Aruze / Takumi", "Kurukuru Fever", GAME_IMPERFECT_GRAPHICS)
 

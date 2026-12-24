@@ -252,6 +252,12 @@
  *       1. The ROM PCB has locations for 16x 128MBit FlashROMs (Total capacity = 2048MBits) but usually only a few are populated.
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include "driver.h"
 #include "cpu/mips/psx.h"
 #include "includes/psx.h"
@@ -1009,7 +1015,7 @@ static MACHINE_DRIVER_START(ns10)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(1024, 1024)
-	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_VISIBLE_AREA(0, 511, 0, 479)
 	MDRV_PALETTE_LENGTH(65536)
 	MDRV_PALETTE_INIT(psx)
 	MDRV_VIDEO_START(psx_type2)

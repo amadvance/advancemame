@@ -37,6 +37,8 @@
  *   edge-triggered NMI handling.
  * - The Conny 3-in-1 copies the selected ROM into the first megabyte so
  *   direct cartridge reads by the legacy Z80 sound path see the same bank.
+ * - The visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
  */
 
 #include "driver.h"
@@ -533,11 +535,21 @@ static MACHINE_DRIVER_START(megadrvb)
 	MDRV_CPU_PROGRAM_MAP(megadrvb_readmem, megadrvb_writemem)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(srmdb)
+	MDRV_IMPORT_FROM(megadrvb)
+	MDRV_VISIBLE_AREA(0, 255, 0, 223)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(conny)
 	MDRV_IMPORT_FROM(megadrvb)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(conny_map, 0)
 	MDRV_CPU_VBLANK_INT(megaplay_vblank_interrupt, 1)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(mickeycmb)
+	MDRV_IMPORT_FROM(conny)
+	MDRV_VISIBLE_AREA(0, 255, 0, 223)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(megadrvb_6b)
@@ -550,6 +562,7 @@ static MACHINE_DRIVER_START(ssf2mdb)
 	MDRV_IMPORT_FROM(megadrvb_6b)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(ssf2mdb_readmem, ssf2mdb_writemem)
+	MDRV_VISIBLE_AREA(0, 255, 0, 223)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(md_boot_mcu)
@@ -1947,7 +1960,7 @@ GAME(1994, srssf2mb, 0, megadrvb_6b, bk3ssrmb, srssf2mb, ROT0, "bootleg / Sega",
 GAMEO(1995, biohzdmb, mp_bio, 0, megadrvb, biohzdmb, biohzdmb, ROT0, "bootleg / Sega", "Bio-Hazard Battle (scrambled bootleg of Mega Drive version)", 0) /* Scrambled Mega Drive bootleg of the Mega Play shooter */
 GAMEO(1996, mk3mdb, mk3, 0, megadrvb_6b, mk3mdb, mk3mdb, ROT0, "bootleg / Midway", "Mortal Kombat 3 (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg of Midway's arcade fighting game */
 GAMEO(1994, ssf2mdb, ssf2, 0, ssf2mdb, ssf2mdb, ssf2mdb, ROT0, "bootleg / Capcom", "Super Street Fighter II - The New Challengers (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg of Capcom's CPS-2 fighting game */
-GAMEO(1993, srmdb, ssriders, 0, megadrvb, srmdb, srmdb, ROT0, "bootleg / Konami", "Sunset Riders (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg with shortened and altered arcade stages */
+GAMEO(1993, srmdb, ssriders, 0, srmdb, srmdb, srmdb, ROT0, "bootleg / Konami", "Sunset Riders (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg with shortened and altered arcade stages */
 GAME(1994, barek3mb, 0, megadrvb, barek3, barek3, ROT0, "bootleg / Sega", "Bare Knuckle III (scrambled bootleg of Mega Drive version)", 0)
 GAMEO(1994, barek2ch, mp_sor2, 0, md_bootleg, barek2ch, barek2ch, ROT0, "bootleg", "Bare Knuckle II (scrambled bootleg of Mega Drive version)", 0) /* Scrambled Mega Drive bootleg of Streets of Rage II */
 
@@ -1956,5 +1969,5 @@ GAME(1995, contrambc, 0, conny, conny, contrambc, ROT0, "bootleg (Conny / Chuang
 GAME(1995, sidepmbc, 0, conny, sidepmbc, sidepmbc, ROT0, "bootleg (Conny)", "Side Pocket (Conny bootleg of Mega Drive version)", 0) /* pressing start without credits is buggy */
 GAME(1995, 3in1mbc, 0, conny, conny, 3in1mbc, ROT0, "bootleg (Conny)", "Gunstar Heroes / Snake Rattle n' Roll / Joe & Mac (Conny bootleg of Mega Drive versions)", 0) /* buttons during attract switch games; switching during Gunstar Heroes' title animation can crash */
 GAME(1995, barek3mbc, 0, conny, conny, barek3mbc, ROT0, "bootleg (Conny)", "Bare Knuckle III (Conny bootleg of Mega Drive version)", 0)
-GAME(1996, mickeycmb, 0, conny, conny, mickeycmb, ROT0, "bootleg (Conny)", "The Great Hongyun Shu 1996 (Conny bootleg of Mega Drive version)", 0)
+GAME(1996, mickeycmb, 0, mickeycmb, conny, mickeycmb, ROT0, "bootleg (Conny)", "The Great Hongyun Shu 1996 (Conny bootleg of Mega Drive version)", 0)
 

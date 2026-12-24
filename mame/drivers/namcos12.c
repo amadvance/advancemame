@@ -765,6 +765,12 @@
  *       Point Blank 2 (GNB5/VER.A)
  */
 
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
 #include <stdarg.h>
 #include "driver.h"
 #include "cpu/mips/psx.h"
@@ -1797,7 +1803,7 @@ static MACHINE_DRIVER_START(coh700)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(1024, 1024)
-	MDRV_VISIBLE_AREA(0, 512 - 1, 0, 480 - 1)
+	MDRV_VISIBLE_AREA(0, 512 - 1, 0, 240 - 1)
 	MDRV_PALETTE_LENGTH(65536)
 
 	MDRV_PALETTE_INIT(psx)
@@ -1819,6 +1825,11 @@ static MACHINE_DRIVER_START(coh700)
 	MDRV_SOUND_ROUTE(3, "left", 1.00)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(coh700_512x480)
+	MDRV_IMPORT_FROM(coh700)
+	MDRV_VISIBLE_AREA(0, 511, 0, 479)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(ns12)
 	MDRV_IMPORT_FROM(coh700)
 	/* Replace the device to retain this configuration's stereo routing. */
@@ -1828,12 +1839,18 @@ static MACHINE_DRIVER_START(ns12)
 	MDRV_SOUND_ROUTE(1, "right", 1.00)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(aplarail)
+	MDRV_IMPORT_FROM(ns12)
+	MDRV_VISIBLE_AREA(0, 319, 0, 239)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(truckk)
 	MDRV_IMPORT_FROM(ns12)
 	MDRV_CPU_REPLACE("main", PSXCPU, 100000000 / 4)
 	MDRV_INTERLEAVE(32)
 	MDRV_IMPORT_FROM(namcos12_cdxa)
 	MDRV_MACHINE_START(truckk)
+	MDRV_VISIBLE_AREA(0, 639, 0, 239)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(coh700g)
@@ -2119,6 +2136,11 @@ static DRIVER_INIT(tekken3_crop)
 
 static MACHINE_DRIVER_START(tekken3_crop)
 	MDRV_IMPORT_FROM(coh700)
+	MDRV_VISIBLE_AREA(0, 511, 10, 237)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(tekken3je1_crop)
+	MDRV_IMPORT_FROM(tekken3_crop)
 	MDRV_VISIBLE_AREA(0, 511, 20, 475)
 MACHINE_DRIVER_END
 
@@ -2153,6 +2175,11 @@ static DRIVER_INIT(soulclbr_crop)
 static MACHINE_DRIVER_START(soulclbr_crop)
 	MDRV_IMPORT_FROM(coh700)
 	MDRV_VISIBLE_AREA(9, 511, 10, 229)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(soulclbrj_crop)
+	MDRV_IMPORT_FROM(soulclbr_crop)
+	MDRV_VISIBLE_AREA(9, 511, 20, 459)
 MACHINE_DRIVER_END
 
 static DRIVER_INIT(ehrgeiz_crop)
@@ -3026,20 +3053,20 @@ ROM_START(truckk)
 ROM_END
 
 GAME(1997, tekken3, 0, tekken3_crop, namcos12, tekken3_crop, ROT0, "Namco", "Tekken 3 (World, TET2/VER.E1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
-GAME(1997, tekken3je1, tekken3, tekken3_crop, namcos12, tekken3_crop, ROT0, "Namco", "Tekken 3 (Japan, TET1/VER.E1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
+GAME(1997, tekken3je1, tekken3, tekken3je1_crop, namcos12, tekken3_crop, ROT0, "Namco", "Tekken 3 (Japan, TET1/VER.E1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
 GAME(1997, tekken3a, tekken3, tekken3_crop, namcos12, tekken3_crop, ROT0, "Namco", "Tekken 3 (World, TET2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
 GAME(1997, tekken3b, tekken3, tekken3_crop, namcos12, tekken3_crop, ROT0, "Namco", "Tekken 3 (World, TET2/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
 GAME(1997, lbgrande, 0, lbgrande_crop, namcos12, lbgrande_crop, ROT0, "Namco", "Libero Grande (World, LG2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC006 */
 GAME(1997, toukon3, 0, toukon3_crop, namcos12, toukon3_crop, ROT0, "Namco / Tomy", "Shin Nihon Pro Wrestling Toukon Retsuden 3 Arcade Edition (Japan, TR1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, soulclbr, 0, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (World, SOC12/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, soulclbrac, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Asia, SOC14/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, soulclbrjc, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
-GAME(1998, soulclbrjb, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
-GAME(1998, soulclbrja2, soulclbr, soulclbr_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
+GAME(1998, soulclbrjc, soulclbr, soulclbrj_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
+GAME(1998, soulclbrjb, soulclbr, soulclbrj_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
+GAME(1998, soulclbrja2, soulclbr, soulclbrj_crop, namcos12, soulclbr_crop, ROT0, "Namco", "Soul Calibur (Japan, SOC11/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC020 */
 GAME(1998, ehrgeiz, 0, ehrgeiz_crop, namcos12, ehrgeiz_crop, ROT0, "Square / Namco", "Ehrgeiz (World, EG2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC021 */
 GAME(1998, ehrgeizua, ehrgeiz, ehrgeiz_crop, namcos12, ehrgeiz_crop, ROT0, "Square / Namco", "Ehrgeiz (US, EG3/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC021 */
 GAME(1998, sws98, 0, sws98_crop, namcos12, sws98_crop, ROT0, "Namco", "Super World Stadium '98 (Japan, SS81/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, aplarail, 0, ns12, aplarail, namcos12, ROT0, "Namco / Tomy", "Attack Pla Rail (Japan, AP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, aplarail, 0, aplarail, aplarail, namcos12, ROT0, "Namco / Tomy", "Attack Pla Rail (Japan, AP1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, mdhorse, 0, mdhorse_crop, namcos12, mdhorse_crop, ROT0, "MOSS / Namco", "Derby Quiz My Dream Horse (Japan, MDH1/VER.A2)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC035 */
 GAME(1998, technodr, 0, technodr_crop, technodr, technodr_crop, ROT0, "Namco", "Techno Drive (Japan, TH1/VER.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAME(1998, tenkomor, 0, tenkomor_crop, namcos12, tenkomor_crop, ROT90, "Namco", "Tenkomori Shooting (World, TKM2/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC036 */
@@ -3055,7 +3082,7 @@ GAME(1999, tektagtjb, tektagt, tektagt_crop, namcos12, tektagt_crop, ROT0, "Namc
 GAME(1999, tektagtja3, tektagt, tektagt_crop, namcos12, tektagt_crop, ROT0, "Namco", "Tekken Tag Tournament (Japan, TEG1/VER.A3)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND) /* KC044 */
 GAME(1999, ghlpanic, 0, ghlpanic_crop, ghlpanic, ghlpanic_crop, ROT0, "Eighting / Raizing / Namco", "Ghoul Panic (World, OB2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC045 */
 GAME(1999, mrdrillr, 0, coh700, namcos12, namcos12, ROT0, "Namco", "Mr. Driller (US, DRI3/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC048 */
-GAME(1999, mrdrillrja2, mrdrillr, coh700, namcos12, namcos12, ROT0, "Namco", "Mr. Driller (Japan, DRI1/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC048 */
+GAME(1999, mrdrillrja2, mrdrillr, coh700_512x480, namcos12, namcos12, ROT0, "Namco", "Mr. Driller (Japan, DRI1/VER.A2)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC048 */
 GAME(1999, aquarush, 0, aquarush_crop, aquarush, aquarush_crop, ROT0, "Namco", "Aqua Rush (Japan, AQ1/VER.A1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC053 */
 GAME(1999, golgo13, 0, golgo13_crop, golgo13, golgo13_crop, ROT0, "Eighting / Raizing / Namco", "Golgo 13 (Japan, GLG1/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* KC054 */
 GAME(2000, truckk, 0, truckk, truckk, namcos12, ROT0, "Metro / Namco", "Truck Kyosokyoku (US?, TKK2/VER.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)

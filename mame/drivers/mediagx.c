@@ -7,6 +7,12 @@
  */
 
 /*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
+
+/*
  * Main Board number: P5GX-LG REV:1.1
  *
  * Components list on mainboard, clockwise from top left.
@@ -641,7 +647,7 @@ static MACHINE_DRIVER_START(mediagx)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(640, 480)
-	MDRV_VISIBLE_AREA(0, 639, 0, 239)
+	MDRV_VISIBLE_AREA(0, 359, 0, 239)
 	MDRV_GFXDECODE(CGA_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(16)
 

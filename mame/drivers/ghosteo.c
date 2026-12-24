@@ -3,6 +3,12 @@
 /*
  * Eolith Ghost hardware: Samsung S3C2410, NAND flash and QS1000 audio.
  */
+
+/*
+ * Differences from MAME:
+ * - the visible area is the one that the games set when they are played, to
+ *   select the right video mode from the start.
+ */
 #include "driver.h"
 #include "cpu/arm920t/arm920t.h"
 #include "cpu/i8051/i8051.h"
@@ -397,7 +403,7 @@ static MACHINE_DRIVER_START(ghosteo)
 	MDRV_NVRAM_HANDLER(ghosteo)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(1024, 1024)
-	MDRV_VISIBLE_AREA(0, 319, 0, 239)
+	MDRV_VISIBLE_AREA(88, 407, 20, 259)
 	MDRV_PALETTE_LENGTH(256)
 	MDRV_VIDEO_START(s3c2410)
 	MDRV_VIDEO_UPDATE(s3c2410)
@@ -406,6 +412,11 @@ static MACHINE_DRIVER_START(ghosteo)
 	MDRV_SOUND_CONFIG(eolith_sound_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(hapytour)
+	MDRV_IMPORT_FROM(ghosteo)
+	MDRV_VISIBLE_AREA(100, 419, 20, 259)
 MACHINE_DRIVER_END
 ROM_START(bballoon)
 	ROM_REGION(0x2000000, REGION_USER1, 0)
@@ -432,5 +443,5 @@ ROM_START(hapytour)
 ROM_END
 
 GAME(2003, bballoon, 0, ghosteo, bballoon, 0, ROT0, "Eolith", "BnB Arcade (V1.0005 World)", GAME_IMPERFECT_SOUND)
-GAME(2005, hapytour, 0, ghosteo, bballoon, 0, ROT0, "GAV Company", "Happy Tour (V1.12)", GAME_IMPERFECT_SOUND)
+GAME(2005, hapytour, 0, hapytour, bballoon, 0, ROT0, "GAV Company", "Happy Tour (V1.12)", GAME_IMPERFECT_SOUND)
 

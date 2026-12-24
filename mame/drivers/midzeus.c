@@ -46,6 +46,8 @@
  *
  * The decapped PIC16C57 dumps are loaded in REGION_USER2 but not hooked
  * up, as in MAME, and the dummy PIC CPU of invasn is not added.
+ *
+ * The visible area of Zeus is the one set by the games.
  */
 
 #include "driver.h"
@@ -1027,7 +1029,7 @@ static MACHINE_DRIVER_START(midzeus)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(ZEUS_HTOTAL, ZEUS_VTOTAL)
-	MDRV_VISIBLE_AREA(0, 399, 0, ZEUS_VISIBLE_Y - 1)
+	MDRV_VISIBLE_AREA(127, 526, 0, ZEUS_VISIBLE_Y - 1)
 	MDRV_PALETTE_LENGTH(32768)
 
 	MDRV_VIDEO_START(midzeus)
