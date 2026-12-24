@@ -4573,7 +4573,6 @@ const game_driver * const drivers[] =
 	DRIVER( mj1 )
 	DRIVER( wccf1dup )
 	DRIVER( wccf212e )
-	DRIVER( wccf2chk )
 	DRIVER( wccf234j )
 	DRIVER( wccf310j )
 	DRIVER( wccf331e )
