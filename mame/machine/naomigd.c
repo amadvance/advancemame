@@ -55,7 +55,9 @@
  * the firmware 3.17 that it requires. The Virtua Fighter 4 games start with
  * the connection to VF.NET, closed long ago, disabled in the defaults of
  * their settings, otherwise at each boot they wait 90 seconds for the
- * server; it can still be enabled in the test menu. The epr-21576e BIOS does not
+ * server; it can still be enabled in the test menu. Ikaruga skips the screen to
+ * adjust the brightness of the monitor, otherwise at each boot it waits 300
+ * seconds, or the start button. The epr-21576e BIOS does not
  * send the startup command and stops with the error 22, so the games
  * default to the h revisions.
  */
@@ -106,6 +108,15 @@ static const struct naomi_gdrom_network gd_network_table[] = {
 };
 
 static const struct naomi_gdrom_network* gd_network;
+
+/**
+ * Offsets in the program of Ikaruga of the two bytes of the initial value of the countdown
+ * of the brightness adjustment screen, 0x4650 frames, shown at each boot
+ */
+#define IKARUGA_COUNTDOWN_HIGH 0x60896
+#define IKARUGA_COUNTDOWN_LOW 0x6089c
+
+static int gd_ikaruga;
 
 static UINT16 dimm_command;
 static UINT16 dimm_offsetl;
@@ -468,6 +479,12 @@ static void gd_load_segment(UINT32 segment)
 		}
 	}
 
+	if (gd_ikaruga && segment == IKARUGA_COUNTDOWN_HIGH / SEGMENT_SIZE) {
+		/* the game decrements the countdown before comparing it with 0, so the shortest one is 1 */
+		gd_data[IKARUGA_COUNTDOWN_HIGH] = 0;
+		gd_data[IKARUGA_COUNTDOWN_LOW] = 1;
+	}
+
 	gd_loaded[segment] = 1;
 }
 
@@ -623,6 +640,8 @@ void naomi_gdrom_init(const UINT8* pic, const UINT8* serial)
 	for (i = 0; i < sizeof(gd_network_table) / sizeof(gd_network_table[0]); ++i)
 		if (strcmp(Machine->gamedrv->name, gd_network_table[i].name) == 0)
 			gd_network = &gd_network_table[i];
+
+	gd_ikaruga = strcmp(Machine->gamedrv->name, "ikaruga") == 0;
 
 	gd_cdrom = cdrom_open(get_disk_handle(0));
 	if (!gd_cdrom)
