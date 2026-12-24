@@ -167,8 +167,14 @@ Symbols
 			p1_button8, p1_button9, p1_button10, p2_button1,
 			p2_button2, p2_button3, p2_button4, p2_button5,
 			p2_button6, p2_button7, p2_button8, p2_button9,
-			p2_button10, start1, start2, start3, start4, coin1,
-			coin2, coin3, coin4, service_coin1, service_coin2,
+			p2_button10, p1_top_left, p1_top_center, p1_top_right,
+			p1_bottom_left, p1_bottom_center, p1_bottom_right,
+			p2_top_left, p2_top_center, p2_top_right,
+			p2_bottom_left, p2_bottom_center, p2_bottom_right,
+			p1_doubleleft_button1, p1_doubleleft_button2,
+			p1_doubleright_button1, p1_doubleright_button2,
+			start1, start2, start3, start4, coin1, coin2, coin3,
+			coin4, service_coin1, service_coin2,
 			service_coin3, service_coin4, service, tilt.
 
 	These are the user interface event symbols available for

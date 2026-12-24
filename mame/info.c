@@ -4,6 +4,12 @@
  * Dumps the MAME internal data as an XML file.
  */
 
+/*
+ * Differences from MAME:
+ * The buttons with a type for their position on the panel, or on the levers,
+ * are counted like the numbered ones.
+ */
+
 #include <ctype.h>
 
 #include "driver.h"
@@ -202,21 +208,31 @@ static void print_game_input(FILE* out, const game_driver* game)
 			break;
 
 		case IPT_BUTTON1 :
+		case IPT_BUTTON_TOP_LEFT :
+		case IPT_JOYSTICKLEFT_BUTTON1 :
 			if (nbutton < 1) nbutton = 1;
 			break;
 		case IPT_BUTTON2 :
+		case IPT_BUTTON_TOP_CENTER :
+		case IPT_JOYSTICKLEFT_BUTTON2 :
 			if (nbutton < 2) nbutton = 2;
 			break;
 		case IPT_BUTTON3 :
+		case IPT_BUTTON_TOP_RIGHT :
+		case IPT_JOYSTICKRIGHT_BUTTON1 :
 			if (nbutton < 3) nbutton = 3;
 			break;
 		case IPT_BUTTON4 :
+		case IPT_BUTTON_BOTTOM_LEFT :
+		case IPT_JOYSTICKRIGHT_BUTTON2 :
 			if (nbutton < 4) nbutton = 4;
 			break;
 		case IPT_BUTTON5 :
+		case IPT_BUTTON_BOTTOM_CENTER :
 			if (nbutton < 5) nbutton = 5;
 			break;
 		case IPT_BUTTON6 :
+		case IPT_BUTTON_BOTTOM_RIGHT :
 			if (nbutton < 6) nbutton = 6;
 			break;
 		case IPT_BUTTON7 :

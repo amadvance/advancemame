@@ -726,6 +726,8 @@
  * - Le Mans 24, Star Wars Trilogy, the prototype of Emergency Call Ambulance
  *   and all the versions of Sega Rally 2 have the patches to start without the
  *   network and the feedback boards, and to pass the test of the JTAG port.
+ * - The buttons of Virtual-On 2 have the types of the buttons on the levers,
+ *   that are on the triggers and shoulders of the gamepad.
  * - The deluxe versions of Scud Race have slow writes in the tile memory.
  */
 
@@ -1897,8 +1899,8 @@ INPUT_PORTS_START(von2)
 	PORT_INCLUDE(model3)
 
 	PORT_MODIFY("IN2")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Left Lever Shot Trigger")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Left Lever Turbo Button")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_BUTTON1) PORT_NAME("Left Lever Shot Trigger")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_BUTTON2) PORT_NAME("Left Lever Turbo Button")
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_DOWN) PORT_8WAY
@@ -1907,8 +1909,8 @@ INPUT_PORTS_START(von2)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICKLEFT_LEFT) PORT_8WAY
 
 	PORT_MODIFY("IN3")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Right Lever Shot Trigger")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Right Lever Turbo Button")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_BUTTON1) PORT_NAME("Right Lever Shot Trigger")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_BUTTON2) PORT_NAME("Right Lever Turbo Button")
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICKRIGHT_DOWN) PORT_8WAY

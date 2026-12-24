@@ -596,6 +596,13 @@
  *     the explenation above for the most likley cause of this problem.
  */
 
+/*
+ * Differences from MAME:
+ * The six buttons of the fighting games have the types of the panels with two
+ * rows of three buttons, to keep the two rows on the gamepad.
+ * Mighty! Pang and Jyangokushi use fewer buttons, and have the common ones.
+ */
+
 #include "driver.h"
 #include "machine/eeprom.h"
 #include "cpu/m68000/m68000.h"
@@ -943,26 +950,26 @@ INPUT_PORTS_START(ssf2)
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
-	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
-	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON_TOP_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON_TOP_CENTER) PORT_PLAYER(1)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON_TOP_RIGHT) PORT_PLAYER(1)
 	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
-	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
-	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_BUTTON_TOP_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_BUTTON_TOP_CENTER) PORT_PLAYER(2)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_BUTTON_TOP_RIGHT) PORT_PLAYER(2)
 	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START /* IN1 (0x10) */
-	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1)
-	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1)
-	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1)
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_PLAYER(1)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_PLAYER(1)
 	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(2)
-	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(2)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_PLAYER(2)
 	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN)
@@ -978,7 +985,7 @@ INPUT_PORTS_START(ssf2)
 	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(2)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_PLAYER(2)
 	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("EXTR")
@@ -11299,7 +11306,7 @@ GAME(1998, sfz3jr1, sfa3, cps2, ssf2, cps2, ROT0, "Capcom", "Street Fighter Zero
 GAME(1998, sfz3jr2, sfa3, cps2, ssf2, cps2, ROT0, "Capcom", "Street Fighter Zero 3 (Japan 980629)", 0)
 GAME(1998, sfz3a, sfa3, cps2, ssf2, cps2, ROT0, "Capcom", "Street Fighter Zero 3 (Asia 980904)", 0)
 GAME(1998, sfz3ar1, sfa3, cps2, ssf2, cps2, ROT0, "Capcom", "Street Fighter Zero 3 (Asia 980701)", 0)
-GAME(1999, jyangoku, 0, cps2, ssf2, cps2, ROT0, "Capcom", "Jyangokushi: Haoh no Saihai (Japan 990527)", 0)
+GAME(1999, jyangoku, 0, cps2, cps2, cps2, ROT0, "Capcom", "Jyangokushi: Haoh no Saihai (Japan 990527)", 0)
 GAME(2004, hsf2, 0, cps2, ssf2, cps2, ROT0, "Capcom", "Hyper Street Fighter II: The Anniversary Edition (USA 040202)", 0)
 GAME(2004, hsf2a, hsf2, cps2, ssf2, cps2, ROT0, "Capcom", "Hyper Street Fighter II: The Anniversary Edition (Asia 040202)", 0)
 GAME(2004, hsf2j, hsf2, cps2, ssf2, cps2, ROT0, "Capcom", "Hyper Street Fighter II: The Anniversary Edition (Japan 040202)", 0)
@@ -11319,11 +11326,11 @@ GAME(2000, mmatrixj, mmatrix, cps2m, 19xx, cps2, ROT0, "Takumi (Capcom license)"
 
 /* Games released on CPS-2 hardware by Mitchell */
 
-GAME(2000, mpang, 0, cps2, ssf2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Europe 001010)", 0)
-GAME(2000, mpangr1, mpang, cps2, ssf2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Europe 000925)", 0)
-GAME(2000, mpangu, mpang, cps2, ssf2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (USA 001010)", 0)
-GAME(2000, mpangj, mpang, cps2, ssf2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Japan 001011)", 0)
-GAME(2000, mpanga, mpang, cps2, ssf2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Asia 001010)", 0)
+GAME(2000, mpang, 0, cps2, cps2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Europe 001010)", 0)
+GAME(2000, mpangr1, mpang, cps2, cps2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Europe 000925)", 0)
+GAME(2000, mpangu, mpang, cps2, cps2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (USA 001010)", 0)
+GAME(2000, mpangj, mpang, cps2, cps2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Japan 001011)", 0)
+GAME(2000, mpanga, mpang, cps2, cps2, cps2, ROT0, "Mitchell (Capcom license)", "Mighty! Pang (Asia 001010)", 0)
 GAME(2001, pzloop2, 0, cps2m, puzloop2, puzloop2, ROT0, "Mitchell (Capcom license)", "Puzz Loop 2 (Europe 010302)", 0)
 GAME(2001, pzloop2j, pzloop2, cps2m, puzloop2, puzloop2, ROT0, "Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010226)", 0)
 GAME(2001, pzloop2jr1, pzloop2, cps2m, puzloop2, puzloop2, ROT0, "Mitchell (Capcom license)", "Puzz Loop 2 (Japan 010205)", 0)

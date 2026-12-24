@@ -291,6 +291,13 @@
  *       to switch the CPU from battery power to main power to increase the life of the battery.
  */
 
+/*
+ * Differences from MAME:
+ * The six buttons of the fighting games have the types of the panels with two
+ * rows of three buttons, to keep the two rows on the gamepad.
+ * JoJo's Venture and its sequel use four buttons, and have the common ones.
+ */
+
 #include "driver.h"
 #include "machine/intelfsh.h"
 #include "machine/wd33c93.h"
@@ -2047,42 +2054,42 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START(cps3)
 	/* PLAYERS 1 & 2 COMMON (PORT 0) */
-	PORT_START
+	PORT_START_TAG("INPUTS")
 	PORT_BIT(0x00000001, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(1)
 	PORT_BIT(0x00000002, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(1)
 	PORT_BIT(0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(1)
 	PORT_BIT(0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(1)
-	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
-	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
-	PORT_BIT(0x00000040, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
+	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON_TOP_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON_TOP_CENTER) PORT_PLAYER(1)
+	PORT_BIT(0x00000040, IP_ACTIVE_LOW, IPT_BUTTON_TOP_RIGHT) PORT_PLAYER(1)
 	PORT_BIT(0x00000080, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x00000100, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_PLAYER(2)
 	PORT_BIT(0x00000200, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_PLAYER(2)
 	PORT_BIT(0x00000400, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_PLAYER(2)
 	PORT_BIT(0x00000800, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_PLAYER(2)
-	PORT_BIT(0x00001000, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
-	PORT_BIT(0x00002000, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
-	PORT_BIT(0x00004000, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
+	PORT_BIT(0x00001000, IP_ACTIVE_LOW, IPT_BUTTON_TOP_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x00002000, IP_ACTIVE_LOW, IPT_BUTTON_TOP_CENTER) PORT_PLAYER(2)
+	PORT_BIT(0x00004000, IP_ACTIVE_LOW, IPT_BUTTON_TOP_RIGHT) PORT_PLAYER(2)
 	PORT_BIT(0x00008000, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x00010000, IP_ACTIVE_LOW, IPT_SERVICE1)
 	PORT_BIT(0x00020000, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2)
 	PORT_BIT(0x00fc0000, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x01000000, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x02000000, IP_ACTIVE_LOW, IPT_COIN2)
-	PORT_BIT(0x04000000, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(2)
+	PORT_BIT(0x04000000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_PLAYER(2)
 	PORT_BIT(0x08000000, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x10000000, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x20000000, IP_ACTIVE_LOW, IPT_START2)
 	PORT_BIT(0xc0000000, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	/* EXTRA BUTTONS / UNUSED (PORT 1) */
-	PORT_START
+	PORT_START_TAG("EXTRA")
 	PORT_BIT(0x0001ffff, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x00020000, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1)
-	PORT_BIT(0x00040000, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1)
-	PORT_BIT(0x00080000, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1)
-	PORT_BIT(0x00100000, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(2)
-	PORT_BIT(0x00200000, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(2)
+	PORT_BIT(0x00020000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_RIGHT) PORT_PLAYER(1)
+	PORT_BIT(0x00040000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_PLAYER(1)
+	PORT_BIT(0x00080000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_PLAYER(1)
+	PORT_BIT(0x00100000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_LEFT) PORT_PLAYER(2)
+	PORT_BIT(0x00200000, IP_ACTIVE_LOW, IPT_BUTTON_BOTTOM_CENTER) PORT_PLAYER(2)
 	PORT_BIT(0xffc00000, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	/* CONFIGURATION DIP (PORT 2) */
@@ -2103,6 +2110,26 @@ INPUT_PORTS_START(cps3)
 	PORT_DIPNAME(0x00000010, 0x00000010, "Buffer Delay (Sprite Lag)")
 	PORT_DIPSETTING(0x00000010, DEF_STR(On)) /* 1‑frame lag – hardware‑accurate */
 	PORT_DIPSETTING(0x00000000, DEF_STR(Off)) /* No lag – low‑latency mode      */
+INPUT_PORTS_END
+
+INPUT_PORTS_START(cps3_jojo)
+	PORT_INCLUDE(cps3)
+
+	PORT_MODIFY("INPUTS")
+	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x00000040, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
+	PORT_BIT(0x00001000, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x00002000, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x00004000, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
+	PORT_BIT(0x04000000, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(2)
+
+	PORT_MODIFY("EXTRA")
+	PORT_BIT(0x00020000, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1)
+	PORT_BIT(0x00040000, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1)
+	PORT_BIT(0x00080000, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1)
+	PORT_BIT(0x00100000, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(2)
+	PORT_BIT(0x00200000, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(2)
 INPUT_PORTS_END
 
 static INTERRUPT_GEN(cps3_interrupt)
@@ -3668,21 +3695,21 @@ GAME(1997, sfiii2h, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter 
 GAME(1997, sfiii2j, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Japan 970930)", 0)
 GAME(1997, sfiii2n, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Asia 970930, NO CD)", 0)
 
-GAME(1998, jojo, 0, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990128)", 0)
-GAME(1998, jojoa, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128)", 0)
-GAME(1998, jojoar1, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108)", 0)
-GAME(1998, jojoar2, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202)", 0)
-GAME(1998, jojoj, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990128)", 0)
-GAME(1998, jojojr1, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990108)", 0)
-GAME(1998, jojojr2, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 981202)", 0)
-GAME(1998, jojon, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128, NO CD)", 0)
-GAME(1998, jojonr1, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108, NO CD)", 0)
-GAME(1998, jojonr2, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202, NO CD)", 0)
-GAME(1998, jojor1, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990108)", 0)
-GAME(1998, jojor2, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 981202)", 0)
-GAME(1998, jojou, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990128)", 0)
-GAME(1998, jojour1, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990108)", 0)
-GAME(1998, jojour2, jojo, cps3, cps3, jojo, ROT0, "Capcom", "JoJo's Venture (USA 981202)", 0)
+GAME(1998, jojo, 0, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990128)", 0)
+GAME(1998, jojoa, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128)", 0)
+GAME(1998, jojoar1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108)", 0)
+GAME(1998, jojoar2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202)", 0)
+GAME(1998, jojoj, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990128)", 0)
+GAME(1998, jojojr1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990108)", 0)
+GAME(1998, jojojr2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 981202)", 0)
+GAME(1998, jojon, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128, NO CD)", 0)
+GAME(1998, jojonr1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108, NO CD)", 0)
+GAME(1998, jojonr2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202, NO CD)", 0)
+GAME(1998, jojor1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990108)", 0)
+GAME(1998, jojor2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 981202)", 0)
+GAME(1998, jojou, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990128)", 0)
+GAME(1998, jojour1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990108)", 0)
+GAME(1998, jojour2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 981202)", 0)
 
 GAME(1999, sfiii3, 0, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)", 0)
 GAME(1999, sfiii3j, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608)", 0)
@@ -3695,16 +3722,16 @@ GAME(1999, sfiii3r1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter
 GAME(1999, sfiii3u, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990608)", 0)
 GAME(1999, sfiii3ur1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990512)", 0)
 
-GAME(1999, jojoba, 0, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", 0)
-GAME(1999, jojobajr1, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927)", 0)
-GAME(1999, jojobajr2, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0)
-GAME(1999, jojoban, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 991015, NO CD)", 0)
-GAME(1999, jojobaner1, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927, NO CD)", 0)
-GAME(1999, jojobaner2, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913, NO CD)", 0)
-GAME(1999, jojobanr1, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927, NO CD)", 0)
-GAME(1999, jojobanr2, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0)
-GAME(1999, jojobar1, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927)", 0)
-GAME(1999, jojobar2, jojoba, cps3, cps3, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913)", 0)
+GAME(1999, jojoba, 0, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", 0)
+GAME(1999, jojobajr1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927)", 0)
+GAME(1999, jojobajr2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0)
+GAME(1999, jojoban, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 991015, NO CD)", 0)
+GAME(1999, jojobaner1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927, NO CD)", 0)
+GAME(1999, jojobaner2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913, NO CD)", 0)
+GAME(1999, jojobanr1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927, NO CD)", 0)
+GAME(1999, jojobanr2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0)
+GAME(1999, jojobar1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927)", 0)
+GAME(1999, jojobar2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913)", 0)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 GAME(2013, sfiii4n, sfiii3, cps3, cps3, sfiii3, ROT0, "hack", "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0)
