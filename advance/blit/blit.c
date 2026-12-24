@@ -1145,7 +1145,7 @@ static void video_stage_stretchy_x1(const struct video_pipeline_target_struct* t
 
 	while (count) {
 		void* dst;
-		unsigned run = whole;
+		int run = whole; /* signed, because the step may be negative */
 		if ((error += up) > 0) {
 			++run;
 			error -= down;
@@ -1297,7 +1297,7 @@ static void video_stage_stretchy_filter_x1(const struct video_pipeline_target_st
 	while (count) {
 		void* dst;
 		void* src_buffer;
-		unsigned run = whole;
+		int run = whole; /* signed, because the step may be negative */
 		if ((error += up) > 0) {
 			++run;
 			error -= down;
