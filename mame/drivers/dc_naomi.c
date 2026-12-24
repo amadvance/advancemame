@@ -1183,6 +1183,9 @@
  * center and is reversed, because in MAME it rests fully pressed and the
  * plane always turns right. It's a paddle, and the thrust lever of Sega
  * Strike Fighter a vertical paddle, to be played with the second stick.
+ * The board roll of Soul Surfer is on the same stick of the board swing,
+ * instead of the stick of the second player, because the game needs both to
+ * reach the full steering.
  * The games with pedals skip as many of the first buttons as the pedals,
  * because in AdvanceMAME they have the same default keys. The medal of the
  * hopper boards is on the first coin, instead of the JVS coins ignored by
@@ -3319,8 +3322,16 @@ static INPUT_PORTS_START(soulsurf)
 	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_PLAYER(1) PORT_NAME("Board Swing")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
+	/*
+	 * The roll is intentionally on the same stick of the swing, to move
+	 * together, because the player leans the board when swinging it. The game
+	 * steers with 70% of the swing plus 30% of the roll, and takes the direction
+	 * only from the swing. The swing alone never reaches the full steering, and
+	 * the roll alone steers a little always to the same side. The inputs
+	 * recorded in the tutorial of the game also have the two axes always equal.
+	 */
 	PORT_START_TAG("A1")
-	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_PLAYER(2) PORT_NAME("Board Roll")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(200) PORT_PLAYER(1) PORT_NAME("Board Roll")
 	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START_TAG("A2")
