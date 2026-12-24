@@ -58,7 +58,8 @@ them has a category.
 
 The last section is a changelog of the AdvanceMAME advantages over MAME: the
 sets working in AdvanceMAME that are not working or not present in MAME,
-grouped by platform.
+grouped by platform. The clones listed with their parent are only counted in the
+line of the parent.
 """
 
 import argparse
@@ -316,6 +317,10 @@ def read_database_names(root):
 				if m:
 					add(fn, m.group(1))
 	return result
+
+
+def plural(count, word):
+	return "%d %s%s" % (count, word, "" if count == 1 else "s")
 
 
 def family_of(machines, name):
@@ -866,6 +871,16 @@ def main():
 				return catver.get(c)
 		return curated_genre.get(n) or ""
 
+	def platform_of(n):
+		# same platform of games.json, the BIOS has the precedence for the source files with more than one platform,
+		# and the sets of the unlisted source files are generic "Arcade"
+		romof = n
+		while romof in adv:
+			if romof in platforms:
+				return platforms[romof]
+			romof = adv[romof].romof
+		return platforms.get(adv[n].sourcefile, "Arcade")
+
 	curated_genre = {n: rec.get("genre") for rec in curated_records for n in rec.get("shortnames", [])}
 	groups = defaultdict(list)
 	for n in sorted(adv):
@@ -883,16 +898,35 @@ def main():
 			continue
 		genre = top_category(cat) or "no category"
 		info = ", ".join(v for v in (a.year or (mame[n].year if n in mame else ""), a.manufacturer) if v)
-		# same platform of games.json, the sets of the unlisted source files are generic "Arcade"
-		groups[(platforms.get(a.sourcefile, "Arcade"), status)].append((a.description.lower(), "\t\t%s - %s (%s) - %s" % (n, a.description, info, genre)))
+		groups[(platform_of(n), status)].append((n, info, genre))
 	lines = []
 	for platform, status in sorted(groups, key=lambda k: (k[0].lower(), k[1])):
-		games = groups[(platform, status)]
-		lines.append("\t%s - %s (%d sets)" % (platform, ("not in MAME", "not working in MAME")[status], len(games)))
+		group = groups[(platform, status)]
+		names = {n for n, _, _ in group}
+		clones = defaultdict(int)
+		for n in names:
+			if adv[n].cloneof in names:
+				clones[adv[n].cloneof] += 1
+		games = []
+		for n, info, genre in group:
+			# the clones are counted in the line of their parent, if it's in the same group
+			if adv[n].cloneof in names:
+				continue
+			description = adv[n].description
+			if clones[n] or not (adv[n].cloneof or n in standalone):
+				# the line of a parent is for the whole family, without the details of the set. The GAME_STANDALONE
+				# sets are clones without cloneof in the XML, and they need the details if they are alone
+				description = re.sub(r"(\s*\([^()]*\))+$", "", description)
+			if clones[n]:
+				description = "%s (%s)" % (description, plural(clones[n] + 1, "set"))
+			games.append((description.lower(), "\t\t%s - %s (%s) - %s" % (n, description, info, genre)))
+		lines.append("\t%s - %s (%s, %s)" % (platform, ("not in MAME", "not working in MAME")[status], plural(len(games), "game"), plural(len(group), "set")))
 		lines.extend(line for _, line in sorted(games))
 	section("Changelog: working in AdvanceMAME, not working or not present in MAME, grouped by platform (excluding support/exclude.json)",
 		"AdvanceMAME sets working, that MAME marks as not working or that do not exist in MAME, grouped by the platform of support/platform.json "
 		"(\"Arcade\" for the source files not listed there) and by status, sorted by description. "
+		"A parent is listed without the details of the set in parentheses, and with the number of sets of the family if also its clones are listed. "
+		"The clones without the parent, and the GAME_STANDALONE sets without clones, are listed one by one with their full description. "
 		"The category is the genre without the subgenre of support/category.ini, or of catver.ini, of the parent, or of curated.json, and the games in the categories of support/exclude.json are excluded.",
 		lines, count=sum(len(v) for v in groups.values()))
 
