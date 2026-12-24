@@ -24,9 +24,11 @@
 make -j$(nproc)                     # executable: obj/mame/linux/blend/advmame
 make -j$(nproc) CONF_DEBUGGER=yes   # executable: obj/mame/linux/blend-debugger/advmame
 ```
+`make` tracks the headers with the `.d` files written near the objects, so do not run `make clean` when a header changes: a full build is slow, especially on the Raspberry Pi. It is needed only once in a tree with objects built without the `.d` files.
+
 The debugger build defines `MAME_DEBUG`, uses a separate output directory and is required by `-debug_cpu`, `-debug_watch` and `-debug_break`.
 
-**Always use `-output window`** when running AdvanceMAME. ROM paths are configured in `~/.advance/advmame.rc` (e.g. `/extra/advmame/rom`, `/extra/advmame/rom_cln`).
+**Always use `-output window`** when running AdvanceMAME, except on the Raspberry Pi (see 2.1). ROM paths are configured in `~/.advance/advmame.rc` (e.g. `/extra/advmame/rom`, `/extra/advmame/rom_cln`).
 
 ```bash
 # Verify driver recognition and ROMs: exits at frame 1, or lists missing/mismatched ROMs with hashes
@@ -39,6 +41,26 @@ The debugger build defines `MAME_DEBUG`, uses a separate output directory and is
 Common `simulate_event` identifiers: `coin1`, `coin2`, `start1`, `start2`, `p1_button1`, `p1_up`, `p1_down`, `p1_left`, `p1_right`.
 
 `-debug_exit` disables throttling and prints the average FPS, so it is also used for performance measurements (see BACKPORT.md).
+
+### 2.1 Remote Test Machines
+
+Two machines are reachable with ssh from the local network, both with the user `pi` and a separate copy of the sources in `~/advancemame`:
+
+- `raspberry/pc_ssh.sh`: fast x86_64 PC with 16 threads. Use it for slow builds, and to run many tests in parallel. ROMs and CHDs are in `/extra/advmame`, as in the local machine.
+- `raspberry/berry_ssh.sh`: Raspberry Pi 4 (aarch64, 4 cores, DRM/KMS video). Use it to verify the ARM build, the `drm` video driver and the performance on the Raspberry Pi. ROMs are in `/opt/advance/share/advance/rom`.
+
+The scripts open an interactive shell and ignore their arguments. To run a command, use the ssh command in their last line:
+```bash
+SSH=$(tail -n 1 raspberry/pc_ssh.sh)    # or raspberry/berry_ssh.sh
+$SSH 'cd ~/advancemame && make -j$(nproc)' </dev/null
+# Update the remote sources with the local ones, first with -n to see what changes
+git ls-files -z | rsync -rlpc -i --from0 --files-from=- -e "${SSH% *}" ./ "${SSH##* }:advancemame/"
+```
+
+- **Sources**: Edit the local sources and send them with `rsync`, never the opposite. It overwrites the remote changes, so check the `-n` output first. The `-c` option compares the content, and without `-t` the changed files get the remote time, so `make` rebuilds them.
+- **Temporary Files**: Use `/tmp/advancemame/` also on the remote machines, and remove your files at the end.
+- **Running on the PC**: Use a private X server for each instance, such as `Xvfb :81 -screen 0 1024x768x24`, with `DISPLAY=:81` and `-output window`, and private `-cfg` and absolute `-dir_nvram`, `-dir_snap`, `-dir_diff` for each instance.
+- **Running on the Raspberry Pi**: There is no X server, the video goes to the HDMI console, so do not use `-output window`. Pass `-device_keyboard none -device_joystick none -device_mouse none`, because the console input is not available from ssh, and `-input_idleexit 0` for the runs longer than two minutes. Run one instance at a time, and `sync` after a build before measuring the performance.
 
 ---
 
