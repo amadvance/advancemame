@@ -1117,7 +1117,7 @@ static adv_error value_make_own(adv_conf* context, struct adv_conf_input_struct*
 	if (!option->is_multi) {
 		if (value_search_inputsectiontag(context, input, own_section, option->tag)) {
 			if (error)
-				error(error_context, conf_error_invalid, input->file_in, option->tag, 0, "Duplicate specification of the option '%s' in file '%s'", option->tag, input->file_in);
+				error(error_context, conf_error_invalid, input->file_in, option->tag, 0, "Duplicate specification of the option '%s%s%s' in file '%s'", own_section, own_section[0] ? "/" : "", option->tag, input->file_in);
 			goto err_free;
 		}
 	}
@@ -1143,7 +1143,7 @@ static adv_error value_make_dup(adv_conf* context, struct adv_conf_input_struct*
 	if (!option->is_multi) {
 		if (value_search_inputsectiontag(context, input, section, option->tag)) {
 			if (error)
-				error(error_context, conf_error_invalid, input->file_in, option->tag, 0, "Duplicate specification of the option '%s' in file '%s'", option->tag, input->file_in);
+				error(error_context, conf_error_invalid, input->file_in, option->tag, 0, "Duplicate specification of the option '%s%s%s' in file '%s'", section, section[0] ? "/" : "", option->tag, input->file_in);
 			goto err;
 		}
 	}
