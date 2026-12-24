@@ -1186,6 +1186,8 @@
  * The board roll of Soul Surfer is on the same stick of the board swing,
  * instead of the stick of the second player, because the game needs both to
  * reach the full steering.
+ * The wheel of the first Club Kart, clubkrt and its clones, is reversed,
+ * because otherwise the kart steers in the opposite direction.
  * The games with pedals skip as many of the first buttons as the pedals,
  * because in AdvanceMAME they have the same default keys. The medal of the
  * hopper boards is on the first coin, instead of the JVS coins ignored by
@@ -3253,6 +3255,10 @@ INPUT_PORTS_END
 
 static INPUT_PORTS_START(clubkrtc)
 	PORT_INCLUDE(clubkrt)
+
+	/* the first version reads the wheel in the opposite direction of the 2003 and prize versions */
+	PORT_MODIFY("A0")
+	PORT_BIT(0xff00, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(30) PORT_REVERSE
 
 	/* the last card taken from the dispenser */
 	PORT_START_TAG("CARD")
