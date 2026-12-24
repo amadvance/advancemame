@@ -453,11 +453,11 @@ static void video_stage_bgr888tobgra8888_set(struct video_stage_horz_struct* sta
 /* bgra8888 to yuy2 */
 
 #if defined(CONFIG_X86)
-static void video_line_bgra8888toyuy2_step_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_bgra8888toyuy2_step_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint8* src8 = (uint8*)src;
 	uint8* dst8 = (uint8*)dst;
-	int step1 = stage->sdp;
+	int step1 = sdp;
 
 	unsigned rest = count % 2;
 	count /= 2;
@@ -475,14 +475,24 @@ static void video_line_bgra8888toyuy2_step_sse2(const struct video_stage_horz_st
 		memcpy(dst8, tail, 4);
 	}
 }
+
+static void video_line_bgra8888toyuy2_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra8888toyuy2_step_sse2(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_bgra8888toyuy2_step4_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra8888toyuy2_step_sse2(stage, line, dst, src, 4, count);
+}
 #endif
 
 #if defined(CONFIG_NEON)
-static void video_line_bgra8888toyuy2_step_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_bgra8888toyuy2_step_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint8* src8 = (uint8*)src;
 	uint8* dst8 = (uint8*)dst;
-	int step1 = stage->sdp;
+	int step1 = sdp;
 
 	unsigned rest = count % 2;
 	count /= 2;
@@ -501,13 +511,23 @@ static void video_line_bgra8888toyuy2_step_neon(const struct video_stage_horz_st
 	}
 }
 
+static void video_line_bgra8888toyuy2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra8888toyuy2_step_neon(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_bgra8888toyuy2_step4_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra8888toyuy2_step_neon(stage, line, dst, src, 4, count);
+}
+
 #endif
 
-static void video_line_bgra8888toyuy2_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_bgra8888toyuy2_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint8* src8 = (uint8*)src;
 	uint8* dst8 = (uint8*)dst;
-	int step1 = stage->sdp;
+	int step1 = sdp;
 
 	while (count) {
 		pixel_convbgra8888toyuy2_def(dst8, src8);
@@ -518,21 +538,31 @@ static void video_line_bgra8888toyuy2_step_def(const struct video_stage_horz_str
 	}
 }
 
+static void video_line_bgra8888toyuy2_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra8888toyuy2_step_def(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_bgra8888toyuy2_step4_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra8888toyuy2_step_def(stage, line, dst, src, 4, count);
+}
+
 static void video_stage_bgra8888toyuy2_set(struct video_stage_horz_struct* stage, unsigned sdx, int sdp)
 {
 	STAGE_SIZE(stage, pipe_bgra8888toyuy2, sdx, sdp, 4, sdx, 4);
-	STAGE_PUT(stage, BLITTER(video_line_bgra8888toyuy2_step), BLITTER(video_line_bgra8888toyuy2_step));
+	STAGE_PUT(stage, BLITTER(video_line_bgra8888toyuy2_step4), BLITTER(video_line_bgra8888toyuy2));
 }
 
 /****************************************************************************/
 /* bgra5551 to yuy2 */
 
 #if defined(CONFIG_X86)
-static void video_line_bgra5551toyuy2_step_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_bgra5551toyuy2_step_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint16* src16 = (uint16*)src;
 	uint8* dst8 = (uint8*)dst;
-	int step1 = stage->sdp;
+	int step1 = sdp;
 
 	unsigned rest = count % 2;
 	count /= 2;
@@ -567,14 +597,24 @@ static void video_line_bgra5551toyuy2_step_sse2(const struct video_stage_horz_st
 		memcpy(dst8, tail, 4);
 	}
 }
+
+static void video_line_bgra5551toyuy2_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra5551toyuy2_step_sse2(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_bgra5551toyuy2_step2_sse2(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra5551toyuy2_step_sse2(stage, line, dst, src, 2, count);
+}
 #endif
 
 #if defined(CONFIG_NEON)
-static void video_line_bgra5551toyuy2_step_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_bgra5551toyuy2_step_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint16* src16 = (uint16*)src;
 	uint8* dst8 = (uint8*)dst;
-	int step1 = stage->sdp;
+	int step1 = sdp;
 
 	unsigned rest = count % 2;
 	count /= 2;
@@ -610,13 +650,23 @@ static void video_line_bgra5551toyuy2_step_neon(const struct video_stage_horz_st
 	}
 }
 
+static void video_line_bgra5551toyuy2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra5551toyuy2_step_neon(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_bgra5551toyuy2_step2_neon(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra5551toyuy2_step_neon(stage, line, dst, src, 2, count);
+}
+
 #endif
 
-static void video_line_bgra5551toyuy2_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_bgra5551toyuy2_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint16* src16 = (uint16*)src;
 	uint8* dst8 = (uint8*)dst;
-	int step1 = stage->sdp;
+	int step1 = sdp;
 
 	while (count) {
 		unsigned char p4[4];
@@ -635,16 +685,26 @@ static void video_line_bgra5551toyuy2_step_def(const struct video_stage_horz_str
 	}
 }
 
+static void video_line_bgra5551toyuy2_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra5551toyuy2_step_def(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_bgra5551toyuy2_step2_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_bgra5551toyuy2_step_def(stage, line, dst, src, 2, count);
+}
+
 static void video_stage_bgra5551toyuy2_set(struct video_stage_horz_struct* stage, unsigned sdx, int sdp)
 {
 	STAGE_SIZE(stage, pipe_bgra5551toyuy2, sdx, sdp, 2, sdx, 4);
-	STAGE_PUT(stage, BLITTER(video_line_bgra5551toyuy2_step), BLITTER(video_line_bgra5551toyuy2_step));
+	STAGE_PUT(stage, BLITTER(video_line_bgra5551toyuy2_step2), BLITTER(video_line_bgra5551toyuy2));
 }
 
 /****************************************************************************/
 /* rgb to yuy2 */
 
-static void video_line_rgbtoyuy2_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_rgbtoyuy2_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint8* src8 = (uint8*)src;
 	uint8* dst8 = (uint8*)dst;
@@ -661,24 +721,34 @@ static void video_line_rgbtoyuy2_step_def(const struct video_stage_horz_struct* 
 
 		pixel_convbgra8888toyuy2_def(dst8, &p4);
 
-		PADD(src8, stage->sdp);
+		PADD(src8, sdp);
 		dst8 += 4;
 		--count;
 	}
+}
+
+static void video_line_rgbtoyuy2_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_rgbtoyuy2_step_def(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_rgbtoyuy2_plain_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_rgbtoyuy2_step_def(stage, line, dst, src, stage->sbpp, count);
 }
 
 static void video_stage_rgbtoyuy2_set(struct video_stage_horz_struct* stage, unsigned sdx, int sdp, adv_color_def sdef)
 {
 	adv_color_def ddef = color_def_make_rgb_from_sizelenpos(4, 8, 16, 8, 8, 8, 0);
 	STAGE_SIZE(stage, pipe_rgbtoyuy2, sdx, sdp, color_def_bytes_per_pixel_get(sdef), sdx, 4);
-	STAGE_PUT(stage, video_line_rgbtoyuy2_step_def, video_line_rgbtoyuy2_step_def);
+	STAGE_PUT(stage, video_line_rgbtoyuy2_plain_def, video_line_rgbtoyuy2_def);
 	STAGE_CONVERSION(stage, sdef, ddef);
 }
 
 /****************************************************************************/
 /* rgb to rgb */
 
-static void video_line_rgbtorgb_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+static inline void video_line_rgbtorgb_step_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, int sdp, unsigned count)
 {
 	uint8* src8 = (uint8*)src;
 	uint8* dst8 = (uint8*)dst;
@@ -694,16 +764,26 @@ static void video_line_rgbtorgb_step_def(const struct video_stage_horz_struct* s
 
 		cpu_uint_write(dst8, stage->dsp, p);
 
-		PADD(src8, stage->sdp);
+		PADD(src8, sdp);
 		PADD(dst8, stage->dsp);
 		--count;
 	}
 }
 
+static void video_line_rgbtorgb_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_rgbtorgb_step_def(stage, line, dst, src, stage->sdp, count);
+}
+
+static void video_line_rgbtorgb_plain_def(const struct video_stage_horz_struct* stage, unsigned line, void* dst, const void* src, unsigned count)
+{
+	video_line_rgbtorgb_step_def(stage, line, dst, src, stage->sbpp, count);
+}
+
 static void video_stage_rgbtorgb_set(struct video_stage_horz_struct* stage, unsigned sdx, int sdp, adv_color_def sdef, adv_color_def ddef)
 {
 	STAGE_SIZE(stage, pipe_rgbtorgb, sdx, sdp, color_def_bytes_per_pixel_get(sdef), sdx, color_def_bytes_per_pixel_get(ddef));
-	STAGE_PUT(stage, video_line_rgbtorgb_step_def, video_line_rgbtorgb_step_def);
+	STAGE_PUT(stage, video_line_rgbtorgb_plain_def, video_line_rgbtorgb_def);
 	STAGE_CONVERSION(stage, sdef, ddef);
 }
 

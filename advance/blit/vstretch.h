@@ -94,7 +94,7 @@ static inline void video_line_stretchx8_x1_step(const struct video_stage_horz_st
 	VIDEO8_LINE_INIT
 
 	while (count) {
-		unsigned run = whole;
+		int run = whole; /* signed, because the step may be negative */
 		unsigned color = P8DER0(src);
 		VIDEO8_LINE_WRITE1
 		if ((error += up) > 0) {
@@ -380,7 +380,7 @@ static inline void video_line_stretchx16_x1_step(const struct video_stage_horz_s
 	VIDEO16_LINE_INIT
 
 	while (count) {
-		unsigned run = whole;
+		int run = whole; /* signed, because the step may be negative */
 		unsigned color = P16DER0(src);
 		VIDEO16_LINE_WRITE1
 		if ((error += up) > 0) {
@@ -639,7 +639,7 @@ static inline void video_line_stretchx32_x1_step(const struct video_stage_horz_s
 	VIDEO32_LINE_INIT
 
 	while (count) {
-		unsigned run = whole;
+		int run = whole; /* signed, because the step may be negative */
 		unsigned color = P32DER0(src);
 		VIDEO32_LINE_WRITE1
 		if ((error += up) > 0) {
