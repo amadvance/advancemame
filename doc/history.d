@@ -15,7 +15,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		backporting hundreds of drivers and titles across classic, 90s, and
 		modern arcade platforms. Non-working sets and non-video machines,
 		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included. AdvanceMAME also runs 407 games, for 633 sets, that
+		are not included. AdvanceMAME also runs 440 games, for 681 sets, that
 		are not working or not present in MAME 0.290, listed at the end of
 		this section.
 	) Added a selection of homebrew games, hacks, translations and ports not
@@ -40,7 +40,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		library for supported CPU and DSP architectures: SH-2 (ST-V), SH-3 (Cave CV1000),
 		MIPS III (Killer Instinct, Midway Seattle/Vegas), Sony PlayStation / PSX
 		(MIPS R3000A derivative), PowerPC 602 (Konami M2), PowerPC 603
-		(Sega Model 3), ADSP-2100 DSP core,
+		(Sega Model 3), Sony PlayStation 2 / R5900 and its vector units
+		(Namco System 246), ADSP-2100 DSP core,
 		ADSP-2106x SHARC DSP (Sega Model 2B, Konami GTI Club, Hornet, NWK-TR
 		and ZR107) and the Konami M2 Bulldog sound DSP, featuring shared block
 		caching and polling loop idle optimizations.
@@ -63,18 +64,24 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		the legacy .art artwork system with a static renderer supporting layout
 		parsing, PNG and JPEG image loading, view selection, aspect ratio correction,
 		and automatic artwork packaging.
+	) Added the Namco System 246 and 256 games, based on the PlayStation 2, like
+		Tekken 4 and 5, Soul Calibur II and III, Time Crisis 3 and 4 and
+		Ridge Racer V. The BIOS isn't executed, the games run on an implementation
+		of the system software made for the speed.
+		The interlaced games are always drawn with all the lines of the screen,
+		without the vibration of the interlaced video.
 	) Added the `misc_render` option to select the rendering quality of the
-		3dfx Voodoo, 3DO M2, Sega Model 3 and Gaelco 3D graphics. With the
+		3dfx Voodoo, 3DO M2, Sega Model 3, Namco System 246 and Gaelco 3D graphics. With the
 		`software` value the textures are point sampled only when the emulation
 		doesn't run at full speed, before skipping frames.
 	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2,
 		System SP and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
-		Sega Model 3 and Hikaru games. The default `misc_render auto` selects it if the
+		Sega Model 3, Hikaru and Namco System 246 games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers.
-	) Added the save states of the Sega NAOMI, NAOMI 2, System SP, Hikaru and
-		Sammy Atomiswave games. They can be loaded with both the OpenGL and the software
-		rendering.
+	) Added the save states of the Sega NAOMI, NAOMI 2, System SP, Hikaru,
+		Sammy Atomiswave and Namco System 246 games. They can be loaded with both the
+		OpenGL and the software rendering.
 	) The F1 help screen shows the analog controls of the game as labeled
 		stylized controls, uses the game specific input names and highlights
 		the assigned keys with the player color.
@@ -142,10 +149,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 407 working games, for 633 sets, that MAME doesn't have or
+	in addition, 440 working games, for 681 sets, that MAME doesn't have or
 	reports as not working. 126 of them, for 182 sets, are not present in
 	MAME at all, like homebrew games, hacks, translations and ports. The
-	other 281, for 451 sets, are present in MAME, but MAME reports them as
+	other 314, for 499 sets, are present in MAME, but MAME reports them as
 	not working, while AdvanceMAME runs them, with an emulation optimized to
 	run also on low-end hardware. They are listed below, grouped by platform,
 	with description, year, manufacturer and genre. The games with more than
@@ -261,6 +268,40 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		pactetris - Tetris on Pacman hardware (incomplete) (2012, Ben Leperchey) - Puzzle
 	Namco System 10, not working in MAME (1 game, 2 sets):
 		ptblank3 - Point Blank 3 (2 sets) (2000, Namco) - Shooter
+	Namco System 246 / 256, not working in MAME (33 games, 48 sets):
+		acedriv3 - Ace Driver 3: Final Turn (2008, Namco) - Driving
+		batlgr3 - Battle Gear 3 (2002, Taito) - Driving
+		bldyr3b - Bloody Roar 3 (2001, bootleg) - Fighter
+		fghtjam - Capcom Fighting Jam (2004, Capcom / Namco) - Fighter
+		cobrata - Cobra: The Arcade (2005, Namco) - Shooter
+		fateulc - Fate: Unlimited Codes (2 sets) (2008, Capcom / Namco) - Fighter
+		gundzaft - Gundam Seed: Federation vs. Z.A.F.T. (2005, Capcom / Banpresto) - Shooter
+		gdvsgd - Gundam vs. Gundam (2008, Capcom / Bandai) - Fighter
+		gdvsgdnx - Gundam vs. Gundam Next (2009, Capcom / Bandai) - Shooter
+		kinniku - Kinnikuman Muscle Grand Prix (2006, Namco) - Fighter
+		kinniku2 - Kinnikuman Muscle Grand Prix 2 (2007, Namco) - Fighter
+		zgundm - Mobile Suit Z-Gundam: A.E.U.G. vs Titans (2003, Capcom / Banpresto) - Shooter
+		zgundmdx - Mobile Suit Z-Gundam: A.E.U.G. vs Titans DX (2004, Capcom / Banpresto) - Shooter
+		motogp - MotoGP (2007, Namco) - Driving
+		netchu02c - Netchuu Pro Yakyuu 2002 (2 sets) (2002, Namco) - Sports
+		prdgp03 - Pride GP 2003 (2003, Namco) - Fighter
+		rrvac - Ridge Racer V Arcade Battle (3 sets) (2000, Namco) - Driving
+		sbxc - Sengoku Basara X Cross (2008, Capcom / Arc System Works) - Fighter
+		scptour - Smash Court Pro Tournament (2002, Namco) - Sports
+		soulclb2 - Soul Calibur II (4 sets) (2002, Namco) - Fighter
+		soulclb3 - Soul Calibur III: Arcade Edition (3 sets) (2006, Namco) - Fighter
+		superdbz - Super Dragon Ball Z (2005, Banpresto / Spike) - Fighter
+		tekken4 - Tekken 4 (4 sets) (2001, Namco) - Fighter
+		tekken5d - Tekken 5 Dark Resurrection (2005, Namco) - Fighter
+		tekken51 - Tekken 5.1 (2005, Namco) - Fighter
+		yuyuhaku - The Battle of Yu Yu Hakusho: Shitou! Ankoku Bujutsukai! (2006, Banpresto) - Fighter
+		timecrs3 - Time Crisis 3 (3 sets) (2003, Namco) - Shooter
+		timecrs4 - Time Crisis 4 (2 sets) (2006, Namco) - Shooter
+		vnight - Vampire Night (2001, Sega / Namco) - Shooter
+		wanganmd - Wangan Midnight (2001, Namco) - Driving
+		wanganmr - Wangan Midnight R (2002, Namco) - Driving
+		zoidsinf - Zoids Infinity (2004, Tomy / Taito) - Shooter
+		zoidiexp - Zoids Infinity EX Plus (2006, Tomy / Taito) - Shooter
 	Neo Geo MVS, not in MAME (42 games, 43 sets):
 		19yy - 19YY (2022, Ichikyu Wai Wai/EKORZ/Elrayzeur) - Shooter
 		abyssal - Abyssal Infants (2021, Kako Eimon) - Shooter

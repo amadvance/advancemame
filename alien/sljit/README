@@ -4,8 +4,7 @@ sljit for AdvanceMAME
 Source: https://github.com/zherczeg/sljit, commit 39c508d (2026-09-30),
 sljit_src folder only, unmodified. BSD 2-clause (LICENSES/BSD-2-Clause).
 
-Used by the optional recompilers: SH-3 (src/cpu/sh3/sh3jit.c), MIPS III
-(src/cpu/mips/mips3jit.c), and PSX CPU (src/cpu/mips/psxjit.c). Added here:
+Used by the optional recompilers in mame/cpu/ and mame/machine/. Added here:
 
 sljit_mame.h   configuration shared by the recompilers, and
                SLJIT_MAME_SUPPORTED: the hosts they support (little-endian
@@ -13,3 +12,9 @@ sljit_mame.h   configuration shared by the recompilers, and
                generation is forbidden or restricted)
 sljit_mame.c   builds sljit once (only on those hosts; elsewhere nothing
                of it is compiled)
+sljit_mame_simd.c
+               the SIMD arithmetic missing in sljit, used by the recompiler of
+               the vector units of the PlayStation 2, included by sljit_mame.c.
+               On the hosts not supported it returns SLJIT_ERR_UNSUPPORTED
+sljit_mame_simd_test.c
+               checks the instructions of the extension, built by hand

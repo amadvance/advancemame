@@ -522,6 +522,21 @@ endif
 
 
 #-------------------------------------------------
+# Sony/Toshiba R5900 (Emotion Engine)
+#-------------------------------------------------
+
+$(1)CPUDEFS += -DHAS_R5900=$$(if $$(filter R5900,$$($(1)CPUS)),1,0)
+
+ifneq ($$(filter R5900,$$($(1)CPUS)),)
+$(1)OBJDIRS += $(2)/cpu/mips
+$(1)CPUOBJS += $(2)/cpu/mips/r5900.o
+$(2)/cpu/mips/r5900.o: CFLAGS += -fno-unsafe-math-optimizations -ffp-contract=off -frounding-math
+$(1)DBGOBJS += $(2)/cpu/mips/r5900dsm.o
+endif
+
+
+
+#-------------------------------------------------
 # Mitsubishi M37702 and M37710 (based on 65C816)
 #-------------------------------------------------
 

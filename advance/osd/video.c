@@ -1296,6 +1296,9 @@ static void* video_thread(void* void_context)
 		} else if (ready == THREAD_UPDATE) {
 			log_debug(("advance:thread: update\n"));
 			context->state.thread_arg_result = vidmode_update(context, context->state.thread_arg_mode, context->state.thread_arg_bool);
+		} else if (ready == THREAD_FUNCTION) {
+			log_debug(("advance:thread: function\n"));
+			context->state.thread_arg_function(context->state.thread_arg_data);
 		}
 
 		log_debug(("advance:thread: signal stop\n"));
@@ -1477,6 +1480,7 @@ static const struct {
 	{ "midzeus.c", 1, 0 },
 	{ "model2.c", 0, 1 },
 	{ "model3.c", 0, 1 },
+	{ "namcops2.c", 0, 1 },
 	{ "namcos22.c", 0, 1 },
 	{ "nwk-tr.c", 0, 1 },
 	{ "seattle.c", 0, 1 },
@@ -2023,6 +2027,24 @@ void osd2_game_bitmap_wait(void)
 	advance_estimate_mame_exclude(&CONTEXT.estimate, wait);
 	CONTEXT.video.state.game_bitmap_wait += wait;
 	CONTEXT.video.state.game_bitmap_wait_flag = 1;
+#endif
+}
+
+/**
+ * Run a function in the video thread, and wait for its completion.
+ * The video thread must be idle.
+ */
+void osd2_video_thread_run(void (*function)(void* arg), void* arg)
+{
+#ifdef USE_SMP
+	CONTEXT.video.state.thread_arg_function = function;
+	CONTEXT.video.state.thread_arg_data = arg;
+
+	advance_video_thread_signal(&CONTEXT.video, THREAD_FUNCTION);
+
+	osd2_game_bitmap_wait();
+#else
+	function(arg);
 #endif
 }
 

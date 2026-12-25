@@ -139,6 +139,7 @@ CPUS += R4600
 CPUS += R4650
 CPUS += R4700
 CPUS += R5000
+CPUS += R5900
 CPUS += QED5271
 CPUS += RM7000
 CPUS += SH2
@@ -1024,6 +1025,7 @@ $(OBJ)/namco.a: \
 	$(OBJ)/drivers/namcos21_c67.o \
 	$(OBJ)/drivers/namcos22.o $(OBJ)/vidhrdw/namcos22.o \
 	$(OBJ)/drivers/namcos23.o \
+	$(OBJ)/drivers/namcops2.o $(OBJ)/machine/ps2ee.o $(OBJ)/machine/ps2kern.o $(OBJ)/machine/ps2mc.o $(OBJ)/machine/ps2sif.o $(OBJ)/machine/ps2iop.o $(OBJ)/machine/ps2iopk.o $(OBJ)/machine/ps2io.o $(OBJ)/machine/ps2disc.o $(OBJ)/machine/ps2jvs.o $(OBJ)/machine/ps2ipu.o $(OBJ)/machine/ps2vif.o $(OBJ)/machine/ps2vu.o $(OBJ)/vidhrdw/ps2gs.o $(OBJ)/vidhrdw/ps2gssw.o $(OBJ)/vidhrdw/ps2gsgl.o $(OBJ)/sndhrdw/ps2spu.o \
 	$(OBJ)/drivers/namcos86.o $(OBJ)/vidhrdw/namcos86.o \
 	$(OBJ)/drivers/pacland.o $(OBJ)/vidhrdw/pacland.o \
 	$(OBJ)/drivers/polepos.o $(OBJ)/sndhrdw/polepos.o $(OBJ)/vidhrdw/polepos.o \
@@ -1193,6 +1195,8 @@ MODEL2_STRICT_FP = -fno-unsafe-math-optimizations -ffp-contract=off
 $(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o \
 $(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o \
 $(OBJ)/cpu/mb86233/mb86233.o $(OBJ)/cpu/mb86235/mb86235.o $(OBJ)/cpu/sharc/sharc.o: CFLAGS += $(MODEL2_STRICT_FP)
+# the same for the CPU and the vector units of the PlayStation 2
+$(OBJ)/cpu/mips/r5900.o $(OBJ)/machine/ps2vu.o: CFLAGS += $(MODEL2_STRICT_FP)
 
 $(OBJ)/sega.a: \
 	$(OBJ)/drivers/angelkds.o $(OBJ)/vidhrdw/angelkds.o \

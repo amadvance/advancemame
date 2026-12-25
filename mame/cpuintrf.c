@@ -123,6 +123,7 @@ void r4700be_get_info(UINT32 state, union cpuinfo* info);
 void r4700le_get_info(UINT32 state, union cpuinfo* info);
 void r5000be_get_info(UINT32 state, union cpuinfo* info);
 void r5000le_get_info(UINT32 state, union cpuinfo* info);
+void r5900le_get_info(UINT32 state, union cpuinfo* info);
 void vr5500le_get_info(UINT32 state, union cpuinfo* info);
 void qed5271be_get_info(UINT32 state, union cpuinfo* info);
 void qed5271le_get_info(UINT32 state, union cpuinfo* info);
@@ -548,6 +549,9 @@ static const struct {
 	{ CPU_R5000BE, r5000be_get_info },
 	{ CPU_R5000LE, r5000le_get_info },
 	{ CPU_VR5500LE, vr5500le_get_info },
+#endif
+#if (HAS_R5900)
+	{ CPU_R5900LE, r5900le_get_info },
 #endif
 #if (HAS_QED5271)
 	{ CPU_QED5271BE, qed5271be_get_info },

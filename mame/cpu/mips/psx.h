@@ -209,6 +209,28 @@ void psxcpu_ram_written(const void* host, UINT32 bytes);
 /* machine reset, cleared at the CPU init */
 void psxcpu_set_pc_hook(UINT32 pc, void ( *fn )(void));
 
+/* the interface for a system implemented in C. The hook replaces the */
+/* exception of SYSCALL, and it has to set the next pc */
+struct psxcpu_state {
+	UINT32 r[ 32 ];
+	UINT32 hi;
+	UINT32 lo;
+	UINT32 pc;
+	UINT32 sr;
+	UINT32 cause; /* never loaded */
+	UINT32 epc; /* never loaded */
+};
+
+void psxcpu_set_syscall_hook(void (*fn)(UINT32 code));
+UINT32* psxcpu_get_gpr(void);
+void psxcpu_save_state(struct psxcpu_state* state);
+void psxcpu_load_state(const struct psxcpu_state* state);
+UINT32 psxcpu_get_pc(void);
+void psxcpu_set_pc(UINT32 pc);
+UINT32 psxcpu_get_sr(void);
+void psxcpu_set_sr(UINT32 sr);
+void psxcpu_end_slice(void);
+
 extern void psxcpu_get_info(UINT32 state, union cpuinfo* info);
 #endif
 

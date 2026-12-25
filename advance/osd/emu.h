@@ -894,6 +894,8 @@ struct advance_video_state_context {
 	adv_mode* thread_arg_mode; /**< Argument to pass */
 	adv_bool thread_arg_bool; /**< Argument to pass */
 	adv_error thread_arg_result; /**< Argument to pass */
+	void (*thread_arg_function)(void* arg); /**< Argument to pass */
+	void* thread_arg_data; /**< Argument to pass */
 #endif
 
 	unsigned frame_counter; /**< Counter of number of frames. */
@@ -1025,6 +1027,7 @@ adv_error advance_video_mode_update(struct advance_video_context* context);
 #define THREAD_INIT 2
 #define THREAD_DONE 3
 #define THREAD_UPDATE 4
+#define THREAD_FUNCTION 5
 
 void advance_thread_vidmode_done(struct advance_video_context* context, adv_bool restore);
 adv_error advance_thread_vidmode_update(struct advance_video_context* context, adv_mode* mode, adv_bool ignore_input);
