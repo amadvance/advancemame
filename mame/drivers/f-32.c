@@ -180,7 +180,7 @@ INPUT_PORTS_START(mosaicf2)
 INPUT_PORTS_END
 
 static MACHINE_DRIVER_START(common)
-	MDRV_CPU_ADD_TAG("main", E132XT, 20000000) /* E132XN actually! 20 MHz */
+	MDRV_CPU_ADD_TAG("main", E132XT, 20000000 * 4) /* E132XN actually! 20 MHz, 4x internal multiplier */
 	MDRV_CPU_PROGRAM_MAP(common_map, 0)
 	MDRV_CPU_VBLANK_INT(irq5_line_pulse, 1)
 
