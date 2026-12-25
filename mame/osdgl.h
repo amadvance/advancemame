@@ -105,6 +105,8 @@ typedef ptrdiff_t GLintptr;
 #define GL_VERTEX_SHADER 0x8B31
 #define GL_COMPILE_STATUS 0x8B81
 #define GL_LINK_STATUS 0x8B82
+#define GL_READ_FRAMEBUFFER 0x8CA8
+#define GL_DRAW_FRAMEBUFFER 0x8CA9
 #define GL_FRAMEBUFFER_COMPLETE 0x8CD5
 #define GL_COLOR_ATTACHMENT0 0x8CE0
 #define GL_FRAMEBUFFER 0x8D40
@@ -125,6 +127,7 @@ typedef ptrdiff_t GLintptr;
 	F(void, BlendEquationSeparate, (GLenum, GLenum)) \
 	F(void, BlendFunc, (GLenum, GLenum)) \
 	F(void, BlendFuncSeparate, (GLenum, GLenum, GLenum, GLenum)) \
+	F(void, BlitFramebuffer, (GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum)) \
 	F(void, BufferData, (GLenum, GLsizeiptr, const void*, GLenum)) \
 	F(GLenum, CheckFramebufferStatus, (GLenum)) \
 	F(void, Clear, (GLbitfield)) \
@@ -135,11 +138,13 @@ typedef ptrdiff_t GLintptr;
 	F(void, CompileShader, (GLuint)) \
 	F(GLuint, CreateProgram, (void)) \
 	F(GLuint, CreateShader, (GLenum)) \
+	F(void, DeleteFramebuffers, (GLsizei, const GLuint*)) \
 	F(void, DeleteShader, (GLuint)) \
 	F(void, DeleteTextures, (GLsizei, const GLuint*)) \
 	F(void, DepthFunc, (GLenum)) \
 	F(void, DepthMask, (GLboolean)) \
 	F(void, Disable, (GLenum)) \
+	F(void, DisableVertexAttribArray, (GLuint)) \
 	F(void, DrawArrays, (GLenum, GLint, GLsizei)) \
 	F(void, DrawElements, (GLenum, GLsizei, GLenum, const void*)) \
 	F(void, Enable, (GLenum)) \
@@ -255,6 +260,13 @@ int osd_gl_run(void (*function)(void* arg), void* arg);
  * the render function.
  */
 void osd_gl_output_scale(float* scale_x, float* scale_y);
+
+/*
+ * Create a texture for the images rendered, attaching it as the color of a
+ * framebuffer, that is left bound. If a texture is already attached, it is
+ * replaced, keeping its image with the new size. Returns the texture.
+ */
+GLuint osd_gl_target_resize(const struct osd_gl_api* gl, GLuint framebuffer, GLuint texture, int texture_width, int texture_height, int width, int height);
 
 /* set the depth used by Clear(), with the function available in the context */
 void osd_gl_clear_depth(const struct osd_gl_api* gl, GLfloat depth);

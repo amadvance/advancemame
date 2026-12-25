@@ -9,10 +9,10 @@
  * copy of the texture memory. The emulation never waits, and a job belongs
  * to a single thread at a time.
  *
- * The images stay in the GPU. The boot tests of the games read back what they
- * draw, so the rendering starts in software, and it moves to OpenGL when the
- * frame buffer is not read for some time. If it's read again, the rendering
- * returns in software.
+ * The images have the resolution of the output, and stay in the GPU. The boot
+ * tests of the games read back what they draw, so the rendering starts in
+ * software, and it moves to OpenGL when the frame buffer is not read for some
+ * time. If it's read again, the rendering returns in software.
  */
 
 /*
@@ -192,6 +192,7 @@ struct vgl_program {
 #define PIXELS_RAW 2
 #define PIXELS_MASK 4 /* not all the pixels of the rectangle are written */
 #define PIXELS_DEPTH 8 /* each pixel has its depth */
+#define TEXTURE_LIMIT 16 /* keep the coordinates inside the texels of the triangle */
 
 /* state of the graphic thread */
 static struct {
@@ -202,7 +203,9 @@ static struct {
 	UINT32 lookup[MAX_TMU][256];
 	UINT64 lookup_hash[MAX_TMU];
 	unsigned job; /* counter of the jobs */
-	int width, height;
+	int width, height; /* size of the frame buffers for the game */
+	int image_width, image_height; /* size with the resolution of the output */
+	float scale_x, scale_y;
 	GLuint target[TARGET_MAX], framebuffer[TARGET_MAX], depth;
 	GLuint screen, screen_framebuffer; /* image with the CLUT applied */
 	int screen_valid, screen_target;
@@ -210,7 +213,8 @@ static struct {
 	GLuint fog, clut;
 	unsigned clut_version;
 	GLuint pixel_color, pixel_aux;
-	GLuint vertex_array, vertex_buffer;
+	GLuint vertex_array, vertex_buffer, limit_buffer;
+	struct vgl_array limit; /* limits of the texture coordinates, only with scaled images */
 	GLuint quad_array, quad_buffer;
 	struct vgl_texture* hash[TEXTURE_HASH];
 	unsigned texture_bytes, texture_count;
@@ -854,7 +858,7 @@ static void vgl_texture_evict(void)
 	}
 }
 
-static const char* const ATTRIBUTES[] = { "position", "color", "st0", "st1", 0 };
+static const char* const ATTRIBUTES[] = { "position", "color", "st0", "st1", "limit0", "limit1", 0 };
 
 /*
  * The coordinates are already projected, and all the values are linear on
@@ -871,6 +875,7 @@ static const char* const ATTRIBUTES[] = { "position", "color", "st0", "st1", 0 }
 	"}\n"
 
 static const char VERTEX[] =
+	"%s"
 	"in vec4 position;\n"
 	"in vec4 color;\n"
 	"in vec3 st0;\n"
@@ -891,6 +896,7 @@ static const char VERTEX[] =
 	"	uv0 = st0;\n"
 	"	uv1 = st1;\n"
 	"	zw = position.zw;\n"
+	"%s"
 	"	gl_Position = vec4(position.xy * scale - 1.0, d * 2.0 - 1.0, 1.0);\n"
 	"}\n";
 
@@ -922,13 +928,16 @@ static char* vgl_print(char* s, const char* format, ...)
 	return s;
 }
 
-static char* vgl_program_tmu(char* s, UINT32 texmode, int tmu)
+static char* vgl_program_tmu(char* s, UINT32 texmode, int tmu, int is_limited)
 {
 	static const char* const factor[8] = {
 		"vec4(0.0)", "l", "vec4(texel.a)", "vec4(l.a)", "vec4(0.0)", "vec4(0.0)", "vec4(0.0)", "vec4(0.0)"
 	};
 
-	s = vgl_print(s, "	{\n	vec4 l = textureProj(tex%d, uv%d, bias.%c);\n", tmu, tmu, "xy"[tmu]);
+	if (is_limited)
+		s = vgl_print(s, "	{\n	vec4 l = texture(tex%d, clamp(uv%d.xy / uv%d.z, range%d.xy, range%d.zw), bias.%c);\n", tmu, tmu, tmu, tmu, tmu, "xy"[tmu]);
+	else
+		s = vgl_print(s, "	{\n	vec4 l = textureProj(tex%d, uv%d, bias.%c);\n", tmu, tmu, "xy"[tmu]);
 	if ((texmode & TEXMODE_EQUATION_MASK) == TEXMODE_EQUATION_IDENTITY)
 		return vgl_print(s, "	texel = l;\n	}\n");
 	s = vgl_print(s, "	vec4 r = vec4(%s, %s);\n",
@@ -1061,9 +1070,11 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 	struct vgl_program** link;
 	struct vgl_program* program;
 	char source[8192];
+	char vertex[2048];
 	char* s = source;
 	GLint sampler;
 	int is_pixel = key->pixels & PIXELS_ENABLE;
+	int is_limited = key->pixels & TEXTURE_LIMIT;
 	unsigned i;
 
 	for (link = &gpu.program; *link; link = &(*link)->next) {
@@ -1085,6 +1096,12 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 	gpu.program = program;
 	++gpu.programs;
 
+	if (is_limited)
+		sprintf(vertex, VERTEX, "in vec4 limit0;\nin vec4 limit1;\nflat out vec4 range0;\nflat out vec4 range1;\n", "	range0 = limit0;\n	range1 = limit1;\n");
+	else
+		sprintf(vertex, VERTEX, "", "");
+	if (is_limited)
+		s = vgl_print(s, "flat in vec4 range0;\nflat in vec4 range1;\n");
 	s = vgl_print(s,
 			"%s"
 			"out vec4 pixel;\n"
@@ -1126,9 +1143,9 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 	} else {
 		s = vgl_print(s, "	vec4 shade_c = clamp(shade, 0.0, 1.0);\n	vec4 texel = vec4(0.0);\n");
 		if (key->tex1 != TEXMODE_NONE)
-			s = vgl_program_tmu(s, key->tex1, 1);
+			s = vgl_program_tmu(s, key->tex1, 1, is_limited);
 		if (key->tex0 != TEXMODE_NONE)
-			s = vgl_program_tmu(s, key->tex0, 0);
+			s = vgl_program_tmu(s, key->tex0, 0, is_limited);
 		s = vgl_print(s, "	vec3 c_other = %s.rgb;\n	float a_other = %s.a;\n",
 				other[FBZCP_CC_RGBSELECT(key->fbzcp)], other[FBZCP_CC_ASELECT(key->fbzcp)]);
 		s = vgl_program_test(s, key);
@@ -1137,7 +1154,7 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 	}
 	s = vgl_print(s, "	pixel = c;\n}\n");
 
-	program->name = osd_gl_program(gl, is_pixel ? VERTEX_QUAD : VERTEX, source, ATTRIBUTES);
+	program->name = osd_gl_program(gl, is_pixel ? VERTEX_QUAD : vertex, source, ATTRIBUTES);
 	if (!program->name)
 		logerror("voodoogl: program not compiled:\n%s\n", source);
 	gl->UseProgram(program->name);
@@ -1165,7 +1182,18 @@ static void vgl_target_bind(int target)
 		return;
 	gpu.bound = target;
 	gpu.api.BindFramebuffer(GL_FRAMEBUFFER, gpu.framebuffer[target]);
-	gpu.api.Viewport(0, 0, gpu.width, gpu.height);
+	gpu.api.Viewport(0, 0, gpu.image_width, gpu.image_height);
+}
+
+/**
+ * Limit the drawing to a rectangle, with exclusive maximums.
+ */
+static void vgl_scissor_set(int left, int top, int right, int bottom)
+{
+	int x = (int)(left * gpu.scale_x + 0.5f);
+	int y = (int)(top * gpu.scale_y + 0.5f);
+
+	gpu.api.Scissor(x, y, MAX((int)(right * gpu.scale_x + 0.5f) - x, 0), MAX((int)(bottom * gpu.scale_y + 0.5f) - y, 0));
 }
 
 static GLuint vgl_image_create(int width, int height, GLint internal, GLenum format, GLint filter)
@@ -1184,35 +1212,39 @@ static GLuint vgl_image_create(int width, int height, GLint internal, GLenum for
 }
 
 /**
- * Set the size of the frame buffers, losing the images.
+ * Set the size of the frame buffers, losing the images, and the resolution used to draw
+ * them, keeping the images.
  */
 static void vgl_size_set(int width, int height)
 {
 	const struct osd_gl_api* gl = &gpu.api;
-	int i;
+	float scale_x, scale_y;
+	int image_width, image_height;
+	int keep, i;
 
-	if (gpu.width == width && gpu.height == height)
+	osd_gl_output_scale(&scale_x, &scale_y);
+	image_width = (int)(width * scale_x + 0.5f);
+	image_height = (int)(height * scale_y + 0.5f);
+	if (gpu.width == width && gpu.height == height && gpu.image_width == image_width && gpu.image_height == image_height)
 		return;
-	gpu.width = width;
-	gpu.height = height;
+	keep = gpu.width == width && gpu.height == height;
 	gpu.screen_valid = 0;
 	gpu.bound = -1;
-
 	gl->ActiveTexture(GL_TEXTURE0);
 	if (!gpu.depth)
 		gl->GenRenderbuffers(1, &gpu.depth);
 	gl->BindRenderbuffer(GL_RENDERBUFFER, gpu.depth);
-	gl->RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+	gl->RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, image_width, image_height);
 	for (i = 0; i <= TARGET_MAX; ++i) {
 		GLuint* texture = i < TARGET_MAX ? &gpu.target[i] : &gpu.screen;
 		GLuint* framebuffer = i < TARGET_MAX ? &gpu.framebuffer[i] : &gpu.screen_framebuffer;
-		if (*texture)
-			gl->DeleteTextures(1, texture);
-		else
+		if (!*texture) {
 			gl->GenFramebuffers(1, framebuffer);
-		*texture = vgl_image_create(width, height, GL_RGBA8, GL_RGBA, GL_NEAREST);
-		gl->BindFramebuffer(GL_FRAMEBUFFER, *framebuffer);
-		gl->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, *texture, 0);
+		} else if (!keep) {
+			gl->DeleteTextures(1, texture);
+			*texture = 0;
+		}
+		*texture = osd_gl_target_resize(gl, *framebuffer, *texture, gpu.image_width, gpu.image_height, image_width, image_height);
 		if (i < TARGET_MAX)
 			gl->FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, gpu.depth);
 		gl->Disable(GL_SCISSOR_TEST);
@@ -1220,14 +1252,104 @@ static void vgl_size_set(int width, int height)
 		gl->DepthMask(1);
 		gl->ClearColor(0, 0, 0, 1);
 		osd_gl_clear_depth(gl, 1);
-		gl->Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+		gl->Clear((keep ? 0 : GL_COLOR_BUFFER_BIT) | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 	}
+	gpu.width = width;
+	gpu.height = height;
+	gpu.image_width = image_width;
+	gpu.image_height = image_height;
+	gpu.scale_x = image_width / (float)width;
+	gpu.scale_y = image_height / (float)height;
+	if (keep)
+		return;
 	if (gpu.pixel_color) {
 		gl->DeleteTextures(1, &gpu.pixel_color);
 		gl->DeleteTextures(1, &gpu.pixel_aux);
 	}
 	gpu.pixel_color = vgl_image_create(width, height, GL_RGBA8, GL_RGBA, GL_NEAREST);
 	gpu.pixel_aux = vgl_image_create(width, height, GL_RGBA8, GL_RGBA, GL_NEAREST);
+}
+
+static int vgl_is_scaled(void)
+{
+	return gpu.image_width != gpu.width || gpu.image_height != gpu.height;
+}
+
+/**
+ * Get the limits of the texture coordinates of a triangle, to not read the texels next to
+ * the ones used at the original resolution. With a scaled image the filter would mix them
+ * at the borders, showing lines between the tiles of the 2D graphics. The other triangles
+ * have no limits.
+ */
+static void vgl_limit_get(float* limit, const struct vgl_tmu* t, const struct vgl_vertex* v, int tmu)
+{
+	float s[3], c[3], left, top, right, bottom, half_s, half_t;
+	int first = MIN(t->lodmin >> 8, 8);
+	int i;
+
+	limit[0] = limit[1] = -1e9;
+	limit[2] = limit[3] = 1e9;
+	if (t->texmode == TEXMODE_NONE)
+		return;
+
+	/* half of a rectangle parallel to the axes */
+	if ((v[0].x != v[1].x && v[1].x != v[2].x && v[2].x != v[0].x) || (v[0].y != v[1].y && v[1].y != v[2].y && v[2].y != v[0].y))
+		return;
+
+	for (i = 0; i < 3; ++i) {
+		float w = tmu ? v[i].w1 : v[i].w0;
+		float w_first = tmu ? v[0].w1 : v[0].w0;
+		if (fabsf(w - w_first) > fabsf(w_first) * 1e-4f || w == 0)
+			return;
+		s[i] = (tmu ? v[i].s1 : v[i].s0) / w;
+		c[i] = (tmu ? v[i].t1 : v[i].t0) / w;
+	}
+	left = MIN(s[0], MIN(s[1], s[2]));
+	right = MAX(s[0], MAX(s[1], s[2]));
+	top = MIN(c[0], MIN(c[1], c[2]));
+	bottom = MAX(c[0], MAX(c[1], c[2]));
+	/* with less than a texel use the center */
+	half_s = MIN(0.5f * (1 << first) / t->width, (right - left) / 2);
+	half_t = MIN(0.5f * (1 << first) / t->height, (bottom - top) / 2);
+	limit[0] = left + half_s;
+	limit[1] = top + half_t;
+	limit[2] = right - half_s;
+	limit[3] = bottom - half_t;
+}
+
+static void vgl_limit_send(const struct vgl_job* job)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	const struct vgl_state* states = job->state.data;
+	const struct vgl_vertex* vertex = job->vertex.data;
+	unsigned i, j, k;
+
+	if (!vgl_is_scaled()) {
+		gl->BindVertexArray(gpu.vertex_array);
+		gl->DisableVertexAttribArray(4);
+		gl->DisableVertexAttribArray(5);
+		return;
+	}
+
+	gpu.limit.count = 0;
+	vgl_array_add(&gpu.limit, 8 * sizeof(float), job->vertex.count);
+	for (i = 0; i < job->command.count; ++i) {
+		const struct vgl_command* c = (const struct vgl_command*)job->command.data + i;
+		if (c->type != VGL_DRAW)
+			continue;
+		for (j = c->first; j < c->first + c->count; j += 3) {
+			float* limit = (float*)gpu.limit.data + j * 8;
+			for (k = 0; k < 2; ++k)
+				vgl_limit_get(limit + k * 4, &states[c->state].tmu[k], vertex + j, k);
+			memcpy(limit + 8, limit, 8 * sizeof(float));
+			memcpy(limit + 16, limit, 8 * sizeof(float));
+		}
+	}
+	gl->BindBuffer(GL_ARRAY_BUFFER, gpu.limit_buffer);
+	gl->BufferData(GL_ARRAY_BUFFER, job->vertex.count * 8 * sizeof(float), gpu.limit.data, GL_STREAM_DRAW);
+	gl->BindVertexArray(gpu.vertex_array);
+	gl->EnableVertexAttribArray(4);
+	gl->EnableVertexAttribArray(5);
 }
 
 /**
@@ -1310,7 +1432,7 @@ static void vgl_clear(const struct vgl_job* job, const struct vgl_command* comma
 		gl->Disable(GL_SCISSOR_TEST);
 	} else {
 		gl->Enable(GL_SCISSOR_TEST);
-		gl->Scissor(left, top, right - left, bottom - top);
+		vgl_scissor_set(left, top, right, bottom);
 	}
 	if (FBZMODE_RGB_BUFFER_MASK(state->fbzmode)) {
 		mask |= GL_COLOR_BUFFER_BIT;
@@ -1367,6 +1489,8 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 				key.tex0 = state->tmu[0].texmode & TEXMODE_EQUATION_MASK;
 			if (state->tmu[1].texmode != TEXMODE_NONE)
 				key.tex1 = state->tmu[1].texmode & TEXMODE_EQUATION_MASK;
+			if (vgl_is_scaled() && (key.tex0 != TEXMODE_NONE || key.tex1 != TEXMODE_NONE))
+				key.pixels |= TEXTURE_LIMIT;
 		}
 	}
 	program = vgl_program_get(&key);
@@ -1404,7 +1528,7 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 		gl->DepthMask(depth_mask != 0);
 	}
 	gl->Enable(GL_SCISSOR_TEST);
-	gl->Scissor(left, top, MAX(right - left, 0), MAX(bottom - top, 0));
+	vgl_scissor_set(left, top, right, bottom);
 
 	gl->Uniform2f(program->scale, 2.0f / gpu.width, 2.0f / gpu.height);
 	if (pixels & PIXELS_ENABLE) {
@@ -1532,6 +1656,7 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 		if (job->vertex.count) {
 			gl->BindBuffer(GL_ARRAY_BUFFER, gpu.vertex_buffer);
 			gl->BufferData(GL_ARRAY_BUFFER, job->vertex.count * sizeof(struct vgl_vertex), job->vertex.data, GL_STREAM_DRAW);
+			vgl_limit_send(job);
 		}
 		if (!job->cleared)
 			vgl_depth_scale_set(job, 0);
@@ -1640,7 +1765,7 @@ static void vgl_screen_draw(void)
 	gl->ActiveTexture(GL_TEXTURE0);
 	gl->BindTexture(GL_TEXTURE_2D, gpu.target[display.target]);
 	gl->BindFramebuffer(GL_FRAMEBUFFER, gpu.screen_framebuffer);
-	gl->Viewport(0, 0, gpu.width, gpu.height);
+	gl->Viewport(0, 0, gpu.image_width, gpu.image_height);
 	gl->Disable(GL_SCISSOR_TEST);
 	gl->Disable(GL_DEPTH_TEST);
 	gl->Disable(GL_BLEND);
@@ -1716,7 +1841,7 @@ static int vgl_create(const struct osd_gl_api* api)
 		free(program);
 	}
 	gpu.texture_bytes = gpu.texture_count = 0;
-	gpu.width = gpu.height = 0;
+	gpu.width = gpu.height = gpu.image_width = gpu.image_height = 0;
 	memset(gpu.target, 0, sizeof(gpu.target));
 	gpu.screen = gpu.pixel_color = gpu.pixel_aux = gpu.depth = 0;
 	gpu.screen_valid = 0;
@@ -1737,6 +1862,10 @@ static int vgl_create(const struct osd_gl_api* api)
 	gl->VertexAttribPointer(1, 4, GL_FLOAT, 0, sizeof(struct vgl_vertex), (const void*)offsetof(struct vgl_vertex, r));
 	gl->VertexAttribPointer(2, 3, GL_FLOAT, 0, sizeof(struct vgl_vertex), (const void*)offsetof(struct vgl_vertex, s0));
 	gl->VertexAttribPointer(3, 3, GL_FLOAT, 0, sizeof(struct vgl_vertex), (const void*)offsetof(struct vgl_vertex, s1));
+	gl->GenBuffers(1, &gpu.limit_buffer);
+	gl->BindBuffer(GL_ARRAY_BUFFER, gpu.limit_buffer);
+	gl->VertexAttribPointer(4, 4, GL_FLOAT, 0, 8 * sizeof(float), 0);
+	gl->VertexAttribPointer(5, 4, GL_FLOAT, 0, 8 * sizeof(float), (const void*)(4 * sizeof(float)));
 
 	gl->GenVertexArrays(1, &gpu.quad_array);
 	gl->GenBuffers(1, &gpu.quad_buffer);
@@ -1792,6 +1921,8 @@ static void voodoo_gl_stop(void)
 		free(jobs[i].data.data);
 	}
 	memset(jobs, 0, sizeof(jobs));
+	free(gpu.limit.data);
+	memset(&gpu.limit, 0, sizeof(gpu.limit));
 }
 
 void voodoo_gl_start(voodoo_state* v, UINT32 tmem0, UINT32 tmem1)
