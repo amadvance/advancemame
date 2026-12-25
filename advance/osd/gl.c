@@ -192,6 +192,16 @@ void osd_gl_renderer_set(const struct osd_gl_renderer* renderer)
 	GL.renderer_started = 0;
 }
 
+int osd_gl_run(void (*function)(void* arg), void* arg)
+{
+	/* the graphic thread changes the state of the renderer */
+	osd2_game_bitmap_wait();
+	if (!GL.renderer || !GL.renderer_started)
+		return -1;
+	osd2_video_thread_run(function, arg);
+	return 0;
+}
+
 int osd_gl_is_active(void)
 {
 	return GL.output != 0;

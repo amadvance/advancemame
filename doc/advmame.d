@@ -2403,10 +2403,10 @@ Configuration
 	It doesn't change the gameplay, and it's not related to the
 	scaling and the effects of the video output.
 	It affects the 3D games with PowerVR2, 3dfx Voodoo, 3DO M2,
-	Sega Model 3, Sega Hikaru and Gaelco 3D graphics: with the
-	fast rendering the textures are point sampled, ignoring the
-	bilinear filter requested by the game, so the close textures
-	look blocky. In the Sega Hikaru games also the lights are
+	Sega Model 3, Sega Hikaru, Namco System 246 and Gaelco 3D
+	graphics: with the fast rendering the textures are point
+	sampled, ignoring the bilinear filter requested by the game,
+	so the close textures look blocky. In the Sega Hikaru games also the lights are
 	computed only for some pixels.
 
 	:misc_render auto | opengl | software | accurate | fast
@@ -2438,8 +2438,8 @@ Configuration
 	PowerVR2 graphics, like the Sega NAOMI, NAOMI 2, System SP and
 	Sammy Atomiswave ones, by the ones with a single 3dfx Voodoo 1
 	or 2, like the Midway Seattle and Vegas ones, by the Sega
-	Model 3 and Hikaru ones, and only with the `sdl` and `drm`
-	video drivers.
+	Model 3 and Hikaru ones, by the Namco System 246 and 256
+	ones, and only with the `sdl` and `drm` video drivers.
 	In all the other cases, or if OpenGL is not available, the
 	`software` rendering is used, and the reason is reported in
 	the log file. The games with an artwork in use are always

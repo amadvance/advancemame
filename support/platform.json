@@ -63,6 +63,7 @@
   "namconb1.c": "Namco NB-1 / NB-2",
   "namcofl.c": "Namco FL",
   "namcond1.c": "Namco ND-1",
+  "namcops2.c": "Namco System 246 / 256",
   "taito_b.c": "Taito B System",
   "taito_f2.c": "Taito F2 System",
   "taito_f3.c": "Taito F3 System",

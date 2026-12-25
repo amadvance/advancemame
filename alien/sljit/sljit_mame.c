@@ -23,6 +23,7 @@
    the allocations. The pages not yet written take no physical memory */
 #define CHUNK_SIZE (sljit_uw)0x100000
 #include "sljitLir.c"
+#include "sljit_mame_simd.c"
 
 sljit_uw sljit_mame_code_size(void)
 {

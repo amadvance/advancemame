@@ -122,7 +122,9 @@ typedef ptrdiff_t GLintptr;
 	F(void, BindTexture, (GLenum, GLuint)) \
 	F(void, BindVertexArray, (GLuint)) \
 	F(void, BlendColor, (GLfloat, GLfloat, GLfloat, GLfloat)) \
+	F(void, BlendEquationSeparate, (GLenum, GLenum)) \
 	F(void, BlendFunc, (GLenum, GLenum)) \
+	F(void, BlendFuncSeparate, (GLenum, GLenum, GLenum, GLenum)) \
 	F(void, BufferData, (GLenum, GLsizeiptr, const void*, GLenum)) \
 	F(GLenum, CheckFramebufferStatus, (GLenum)) \
 	F(void, Clear, (GLbitfield)) \
@@ -239,6 +241,13 @@ int osd_gl_is_active(void);
  * call it, and without the renderer in use it has no effect.
  */
 void osd_gl_layer_write(int min_y, int max_y);
+
+/*
+ * Run a function in the graphic thread, that can use OpenGL, and wait for its
+ * end. It's slow, as it waits also for the frame in progress. Call it only in
+ * the emulation thread. Returns -1 if the renderer is not started yet.
+ */
+int osd_gl_run(void (*function)(void* arg), void* arg);
 
 /*
  * Get the pixels of the output covered by a pixel of the bitmap, to draw an

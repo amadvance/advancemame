@@ -14,6 +14,16 @@
  * delay slot.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * A JIT compiler replaces the interpreter, where it is supported.
+ *
+ * The drivers can set a hook at an address, to skip the wait loops, and a hook
+ * for the SYSCALL instruction, with functions to access the state of the CPU. They
+ * are used by the Namco System 246 to implement in C the kernel of the IOP.
+ */
+
 #include "driver.h"
 #include "usrintrf.h"
 #include "debugger.h"
@@ -197,6 +207,9 @@ static void jit_reset_flush(void);
 #define PC_HOOK_NONE 1 /* never an instruction address */
 static UINT32 pc_hook_pc = PC_HOOK_NONE;
 static void ( *pc_hook_fn )(void);
+
+/* a driver hook replacing the exception of the SYSCALL instruction */
+static void ( *syscall_hook_fn )(UINT32 code);
 
 /* set by any access outside fast RAM (see psxloop.c) */
 static int psx_slow_access;
@@ -1114,6 +1127,7 @@ static void mips_init(int index, int clock, const void* config, int (*irqcallbac
 	psxcpu_set_jit(options.jit);
 	pc_hook_pc = PC_HOOK_NONE;
 	pc_hook_fn = 0;
+	syscall_hook_fn = 0;
 	mipscpu.irq_callback = irqcallback;
 
 	state_save_register_item("psxcpu", index, mipscpu.op);
@@ -1182,6 +1196,7 @@ static void mips_exit(void)
 	psxcpu_set_jit(0);
 	pc_hook_pc = PC_HOOK_NONE;
 	pc_hook_fn = 0;
+	syscall_hook_fn = 0;
 }
 
 void psxcpu_set_pc_hook(UINT32 pc, void ( *fn )(void))
@@ -1190,6 +1205,63 @@ void psxcpu_set_pc_hook(UINT32 pc, void ( *fn )(void))
 	pc_hook_fn = fn;
 	/* the recompiler leaves that instruction to the interpreter */
 	jit_reset_flush();
+}
+
+void psxcpu_set_syscall_hook(void (*fn)(UINT32 code))
+{
+	syscall_hook_fn = fn;
+}
+
+UINT32* psxcpu_get_gpr(void)
+{
+	return mipscpu.r;
+}
+
+void psxcpu_save_state(struct psxcpu_state* state)
+{
+	memcpy(state->r, mipscpu.r, sizeof(state->r));
+	state->hi = mipscpu.hi;
+	state->lo = mipscpu.lo;
+	state->pc = mipscpu.pc;
+	state->sr = mipscpu.cp0r[ CP0_SR ];
+	state->cause = mipscpu.cp0r[ CP0_CAUSE ];
+	state->epc = mipscpu.cp0r[ CP0_EPC ];
+}
+
+void psxcpu_load_state(const struct psxcpu_state* state)
+{
+	memcpy(mipscpu.r, state->r, sizeof(state->r));
+	mipscpu.r[ 0 ] = 0;
+	mipscpu.hi = state->hi;
+	mipscpu.lo = state->lo;
+	mips_set_pc(state->pc);
+	/* the last one, because it can start an interrupt */
+	mips_set_cp0r(CP0_SR, state->sr);
+}
+
+UINT32 psxcpu_get_pc(void)
+{
+	return mipscpu.pc;
+}
+
+void psxcpu_set_pc(UINT32 pc)
+{
+	mips_set_pc(pc);
+}
+
+UINT32 psxcpu_get_sr(void)
+{
+	return mipscpu.cp0r[ CP0_SR ];
+}
+
+void psxcpu_set_sr(UINT32 sr)
+{
+	mips_set_cp0r(CP0_SR, sr);
+}
+
+void psxcpu_end_slice(void)
+{
+	mips_ICount = 0;
 }
 
 INLINE void mips_step(void)
@@ -1235,7 +1307,12 @@ INLINE void mips_step(void)
 #if LOG_BIOSCALL
 			log_syscall();
 #endif
-			mips_exception(EXC_SYS);
+			if (syscall_hook_fn) {
+				mips_commit_delayed_load();
+				syscall_hook_fn(INS_CODE(mipscpu.op));
+			} else {
+				mips_exception(EXC_SYS);
+			}
 			break;
 		case FUNCT_BREAK :
 			mips_exception(EXC_BP);
