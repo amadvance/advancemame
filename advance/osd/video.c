@@ -35,6 +35,7 @@
 #include "script.h"
 
 #include "advance.h"
+#include "osdgl.h"
 #include "sljit_mame.h"
 
 #ifdef USE_SMP
@@ -360,6 +361,21 @@ static void video_info(struct advance_video_context* context, struct advance_est
 	else if (mame_ui_render_supported() || mame_ui_render_opengl_supported())
 		video_info_line(buffer, size, "render", "", "%s", mame_ui_render_accurate_get() ? "acc" : "fast");
 
+	/* resolution of the emulated graphics hardware, not rotated, like the bitmap of the game */
+	if (advance_gl_is_active() || mame_ui_render_supported() || mame_ui_render_opengl_supported()) {
+		unsigned size_x = context->state.game_used_size_x;
+		unsigned size_y = context->state.game_used_size_y;
+		if (context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY)
+			SWAP(unsigned, size_x, size_y);
+		if (advance_gl_is_active()) {
+			float scale_x, scale_y;
+			osd_gl_output_scale(&scale_x, &scale_y);
+			size_x = size_x * scale_x + 0.5;
+			size_y = size_y * scale_y + 0.5;
+		}
+		video_info_line(buffer, size, "gpu", "", "%ux%u", size_x, size_y);
+	}
+
 	/* slowdown of the emulated CPU, it changes with misc_slowdown auto */
 	if (mame_ui_slowdown_supported())
 		video_info_line(buffer, size, "slowdown", "", "%s", mame_ui_slowdown_get() ? "acc" : "fast");
@@ -585,7 +601,7 @@ static void video_command(struct advance_video_context* context, struct advance_
 	}
 
 	if (context->state.info_flag) {
-		char buffer[256];
+		char buffer[512];
 		const char* mode;
 		unsigned skip;
 		unsigned rate;

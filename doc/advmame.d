@@ -326,6 +326,13 @@ Features
 			as selected by the `misc_render` option. It's `opengl`
 			with OpenGL, and `fast` or `acc` (accurate) without it.
 			Only for the games that support it.
+		gpu - The resolution in pixels used to draw the image of the
+			emulated graphics hardware. Without OpenGL it's always
+			the original one of the game. With OpenGL it depends on
+			the video mode, selected by the `display_magnify` option.
+			In the vertical games the image is drawn rotated, with
+			the horizontal and vertical sizes exchanged.
+			Only for the games that support it.
 		slowdown - The slowdown simulation, `fast` or `acc`
 			(accurate), as selected by the `misc_slowdown` option. Only for
 			the games that support it.
