@@ -9,8 +9,9 @@
  * applies the changes to its own copy of the texture RAM, and draws. The
  * emulation never waits, and the two threads never share the same memory.
  *
- * The images stay in the GPU, and they are never read back in the
- * framebuffer RAM. The screens drawn by the CPU are displayed from it.
+ * The images have the resolution of the output. They stay in the GPU, and
+ * they are never read back in the framebuffer RAM. The screens drawn by the
+ * CPU are displayed from it.
  */
 
 /*
@@ -159,7 +160,8 @@ struct pvr_program {
 #define PROGRAM_IGNORE_ALPHA 16
 #define PROGRAM_TEST_ZERO 32 /* discard the fully transparent pixels */
 #define PROGRAM_TEST_REF 64 /* discard the pixels under the reference */
-#define PROGRAM_MAX 128
+#define PROGRAM_LIMIT 128 /* keep the coordinates inside the texels of the strip */
+#define PROGRAM_MAX 256
 
 /* state of the graphic thread */
 static struct {
@@ -186,6 +188,9 @@ static struct {
 	UINT32 index[2 * INDEX_MAX]; /* followed by the ones of the draws with more segments */
 	unsigned index_count;
 	UINT32 pixels[1024 * 1024];
+	int width, height; /* size of the images */
+	float limit[PVR_VERTEX_MAX][4]; /* limits of the texture coordinates, only with scaled images */
+	GLuint limit_buffer;
 	/* statistics */
 	unsigned rendered, replaced, decoded, draws, pages;
 	double decoded_bytes;
@@ -672,7 +677,7 @@ static void pvr_texture_evict(void)
 	}
 }
 
-static const char* const ATTRIBUTES[] = { "position", "coord", "base", "offset", 0 };
+static const char* const ATTRIBUTES[] = { "position", "coord", "base", "offset", "limit", 0 };
 
 /*
  * The coordinates are already projected, and w is the inverse of the depth.
@@ -685,6 +690,7 @@ static const char* const ATTRIBUTES[] = { "position", "coord", "base", "offset",
  * and the logarithm is used for all of them.
  */
 static const char VERTEX[] =
+	"%s"
 	"in vec3 position;\n"
 	"in vec2 coord;\n"
 	"in vec4 base;\n"
@@ -701,6 +707,7 @@ static const char VERTEX[] =
 	"	else if (w <= depth) z = 1.0 - 0.9 * (w / depth);\n"
 	"	else z = 0.1 - log2(w / depth) * (0.1 / 160.0);\n"
 	"	uv = vec2(coord.x * map.x, coord.y * map.y + map.z);\n"
+	"%s"
 	"	color = base.bgra;\n"
 	"	shine = offset.bgr;\n"
 	"	gl_Position = vec4(vec3(position.xy * vec2(1.0 / 320.0, 1.0 / 240.0), z * 2.0) - 1.0, 1.0) / min(w, 1.0e9);\n"
@@ -716,12 +723,19 @@ static struct pvr_program* pvr_program_get(int variant)
 	};
 	const struct osd_gl_api* gl = &gpu.api;
 	struct pvr_program* program = &gpu.program[variant];
+	const char* limit = variant & PROGRAM_LIMIT ? "clamp(uv, range.xy, range.zw)" : "uv";
+	char vertex[2048];
 	char source[1024];
 
 	if (program->name)
 		return program;
 
+	if (variant & PROGRAM_LIMIT)
+		snprintf(vertex, sizeof(vertex), VERTEX, "in vec4 limit;\nflat out vec4 range;\n", "	range = limit;\n");
+	else
+		snprintf(vertex, sizeof(vertex), VERTEX, "", "");
 	snprintf(source, sizeof(source),
+		"%s"
 		"in vec2 uv;\n"
 		"in vec4 color;\n"
 		"in vec3 shine;\n"
@@ -730,19 +744,21 @@ static struct pvr_program* pvr_program_get(int variant)
 		"uniform float alpha_ref;\n"
 		"void main() {\n"
 		"	vec4 c;\n"
+		"	vec4 t = %s%s%s;\n"
 		"	%s\n"
 		"	%s\n"
 		"	%s\n"
 		"	%s\n"
 		"	pixel = c;\n"
 		"}\n",
-		variant & PROGRAM_UNTEXTURED ? "c = color;"
-		: variant & PROGRAM_IGNORE_ALPHA ? "vec4 t = vec4(texture(tex, uv).rgb, 1.0);" : "vec4 t = texture(tex, uv);",
+		variant & PROGRAM_LIMIT ? "flat in vec4 range;\n" : "",
+		variant & PROGRAM_UNTEXTURED ? "color" : "texture(tex, ", variant & PROGRAM_UNTEXTURED ? "" : limit, variant & PROGRAM_UNTEXTURED ? "" : ")",
+		variant & PROGRAM_UNTEXTURED ? "c = t;" : variant & PROGRAM_IGNORE_ALPHA ? "t.a = 1.0;" : "",
 		variant & PROGRAM_UNTEXTURED ? "" : shading[variant & PROGRAM_SHADING],
 		variant & PROGRAM_OFFSET ? "c.rgb += shine;" : "",
 		variant & PROGRAM_TEST_REF ? "if (c.a < alpha_ref) discard; c.a = 1.0;"
 		: variant & PROGRAM_TEST_ZERO ? "if (c.a < 0.002) discard;" : "");
-	program->name = osd_gl_program(gl, VERTEX, source, ATTRIBUTES);
+	program->name = osd_gl_program(gl, vertex, source, ATTRIBUTES);
 	program->depth = gl->GetUniformLocation(program->name, "depth");
 	program->map = gl->GetUniformLocation(program->name, "map");
 	program->alpha_ref = gl->GetUniformLocation(program->name, "alpha_ref");
@@ -760,6 +776,34 @@ static struct pvr_target* pvr_target_find(int is_texture, UINT32 address)
 			return target;
 	}
 	return 0;
+}
+
+/**
+ * Set the size of the images from the resolution of the output, keeping the ones
+ * already rendered.
+ */
+static void pvr_size_set(void)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	float scale_x, scale_y;
+	int width, height;
+	unsigned i;
+
+	osd_gl_output_scale(&scale_x, &scale_y);
+	width = (int)(PVR_WIDTH * scale_x + 0.5f);
+	height = (int)(PVR_HEIGHT * scale_y + 0.5f);
+	if (gpu.width == width && gpu.height == height)
+		return;
+
+	gl->BindRenderbuffer(GL_RENDERBUFFER, gpu.depth);
+	gl->RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+	for (i = 0; i < TARGET_MAX; ++i) {
+		struct pvr_target* target = &gpu.target[i];
+		if (target->texture)
+			target->texture = osd_gl_target_resize(gl, target->framebuffer, target->texture, gpu.width, gpu.height, width, height);
+	}
+	gpu.width = width;
+	gpu.height = height;
 }
 
 /**
@@ -782,16 +826,8 @@ static struct pvr_target* pvr_target_get(const struct pvr_gl_target* request)
 	}
 
 	if (!target->texture) {
-		gl->GenTextures(1, &target->texture);
-		gl->BindTexture(GL_TEXTURE_2D, target->texture);
-		gl->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, PVR_WIDTH, PVR_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
-		gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-		gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		gl->GenFramebuffers(1, &target->framebuffer);
-		gl->BindFramebuffer(GL_FRAMEBUFFER, target->framebuffer);
-		gl->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target->texture, 0);
+		target->texture = osd_gl_target_resize(gl, target->framebuffer, 0, 0, 0, gpu.width, gpu.height);
 		gl->FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, gpu.depth);
 	} else {
 		gl->BindFramebuffer(GL_FRAMEBUFFER, target->framebuffer);
@@ -958,6 +994,36 @@ static unsigned pvr_strip_index(const receiveddata* data, const strip* s)
 }
 
 /**
+ * Set the limits of the texture coordinates of a strip, to not read the texels next to
+ * the ones used at the original resolution. With a scaled image the filter would mix them
+ * at the borders, showing lines between the tiles of the 2D graphics.
+ */
+static void pvr_strip_limit(const receiveddata* data, const strip* s)
+{
+	const vert* v = data->verts + s->svert;
+	float half_u = 0.5f / s->ti.sizex, half_v = 0.5f / s->ti.sizey;
+	float left = v->u, right = v->u, top = v->v, bottom = v->v;
+	int i;
+
+	for (i = s->svert + 1; i <= s->evert; ++i) {
+		v = data->verts + i;
+		left = MIN(left, v->u);
+		right = MAX(right, v->u);
+		top = MIN(top, v->v);
+		bottom = MAX(bottom, v->v);
+	}
+	/* with less than a texel use the center */
+	half_u = MIN(half_u, (right - left) / 2);
+	half_v = MIN(half_v, (bottom - top) / 2);
+	for (i = s->svert; i <= s->evert; ++i) {
+		gpu.limit[i][0] = left + half_u;
+		gpu.limit[i][1] = top + half_v;
+		gpu.limit[i][2] = right - half_u;
+		gpu.limit[i][3] = bottom - half_v;
+	}
+}
+
+/**
  * Get the biggest inverse depth that must be linear, or 0 if all the
  * polygons are parallel to the screen. The vertices next to the camera are
  * excluded if they are too far from the others for the depth precision.
@@ -999,6 +1065,7 @@ static float pvr_depth_range(const receiveddata* data)
 
 static void pvr_draw_build(const struct pvr_gl_target* request, const receiveddata* data)
 {
+	int scaled = gpu.width != PVR_WIDTH || gpu.height != PVR_HEIGHT;
 	int i;
 
 	gpu.draw_count = gpu.index_count = 0;
@@ -1054,6 +1121,10 @@ static void pvr_draw_build(const struct pvr_gl_target* request, const receivedda
 				draw.offset_v = ((t->address & gpu.mask) - draw.target->base) / draw.target->pitch / (float)PVR_HEIGHT;
 			} else {
 				draw.texture = pvr_texture_get(t);
+				if (scaled && pvr_strip_is_flat(data, s)) {
+					draw.program |= PROGRAM_LIMIT;
+					pvr_strip_limit(data, s);
+				}
 			}
 		}
 
@@ -1081,6 +1152,19 @@ static void pvr_draw_build(const struct pvr_gl_target* request, const receivedda
 		}
 	}
 	pvr_draw_join();
+}
+
+/**
+ * Limit the drawing to a rectangle, with exclusive maximums.
+ */
+static void pvr_scissor_set(int left, int top, int right, int bottom)
+{
+	const float scale_x = gpu.width / (float)PVR_WIDTH;
+	const float scale_y = gpu.height / (float)PVR_HEIGHT;
+	int x = (int)(left * scale_x + 0.5f);
+	int y = (int)(top * scale_y + 0.5f);
+
+	gpu.api.Scissor(x, y, (int)(right * scale_x + 0.5f) - x, (int)(bottom * scale_y + 0.5f) - y);
 }
 
 static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
@@ -1146,7 +1230,7 @@ static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
 			top = draw->top;
 			right = draw->right;
 			bottom = draw->bottom;
-			gl->Scissor(left, top, right - left, bottom - top);
+			pvr_scissor_set(left, top, right, bottom);
 		}
 		gl->DrawElements(GL_TRIANGLES, draw->count, GL_UNSIGNED_INT, (const void*)(size_t)(draw->first * sizeof(gpu.index[0])));
 	}
@@ -1169,11 +1253,18 @@ static void pvr_render(const struct pvr_job* job)
 	gl->BindBuffer(GL_ARRAY_BUFFER, gpu.vertex_buffer);
 	if (gpu.draw_count) {
 		gl->BufferData(GL_ARRAY_BUFFER, data->verts_size * sizeof(vert), data->verts, GL_STREAM_DRAW);
+		if (gpu.width != PVR_WIDTH || gpu.height != PVR_HEIGHT) {
+			gl->BindBuffer(GL_ARRAY_BUFFER, gpu.limit_buffer);
+			gl->BufferData(GL_ARRAY_BUFFER, data->verts_size * sizeof(gpu.limit[0]), gpu.limit, GL_STREAM_DRAW);
+			gl->EnableVertexAttribArray(4);
+		} else {
+			gl->DisableVertexAttribArray(4);
+		}
 		gl->BufferData(GL_ELEMENT_ARRAY_BUFFER, gpu.index_count * sizeof(gpu.index[0]), gpu.index, GL_STREAM_DRAW);
 	}
 
 	pvr_target_get(request);
-	gl->Viewport(0, 0, PVR_WIDTH, PVR_HEIGHT);
+	gl->Viewport(0, 0, gpu.width, gpu.height);
 	gl->Disable(GL_BLEND);
 	gl->Disable(GL_DITHER);
 	gl->Enable(GL_SCISSOR_TEST);
@@ -1186,7 +1277,7 @@ static void pvr_render(const struct pvr_job* job)
 		if (gl->InvalidateFramebuffer)
 			gl->InvalidateFramebuffer(GL_FRAMEBUFFER, 2, all_attachments);
 	} else {
-		gl->Scissor(request->left, request->top, request->right - request->left, request->bottom - request->top);
+		pvr_scissor_set(request->left, request->top, request->right, request->bottom);
 	}
 	gl->ClearColor(((c >> 16) & 0xff) / 255.0f, ((c >> 8) & 0xff) / 255.0f, (c & 0xff) / 255.0f, (c >> 24) / 255.0f);
 	gl->Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -1242,6 +1333,7 @@ static void pvr_gl_frame(struct osd_gl_image* image)
 			gpu.target[i].valid = 0;
 	}
 
+	pvr_size_set();
 	for (; head != job_published; ++head) {
 		struct pvr_job* job = &jobs[head % JOB_MAX];
 		++gpu.render;
@@ -1306,12 +1398,12 @@ static int pvr_gl_create(const struct osd_gl_api* api)
 	memset(gpu.program, 0, sizeof(gpu.program));
 
 	gl->GenRenderbuffers(1, &gpu.depth);
-	gl->BindRenderbuffer(GL_RENDERBUFFER, gpu.depth);
-	gl->RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, PVR_WIDTH, PVR_HEIGHT);
+	gpu.width = gpu.height = 0;
 
 	gl->GenVertexArrays(1, &gpu.vertex_array);
 	gl->BindVertexArray(gpu.vertex_array);
 	gl->GenBuffers(1, &gpu.vertex_buffer);
+	gl->GenBuffers(1, &gpu.limit_buffer);
 	gl->GenBuffers(1, &gpu.index_buffer);
 	gl->BindBuffer(GL_ARRAY_BUFFER, gpu.vertex_buffer);
 	gl->BindBuffer(GL_ELEMENT_ARRAY_BUFFER, gpu.index_buffer);
@@ -1321,6 +1413,8 @@ static int pvr_gl_create(const struct osd_gl_api* api)
 	gl->VertexAttribPointer(1, 2, GL_FLOAT, 0, sizeof(vert), (const void*)offsetof(vert, u));
 	gl->VertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, 1, sizeof(vert), (const void*)offsetof(vert, base));
 	gl->VertexAttribPointer(3, 4, GL_UNSIGNED_BYTE, 1, sizeof(vert), (const void*)offsetof(vert, offset));
+	gl->BindBuffer(GL_ARRAY_BUFFER, gpu.limit_buffer);
+	gl->VertexAttribPointer(4, 4, GL_FLOAT, 0, 0, 0);
 
 	/* a common variant, to detect the errors at the start */
 	return pvr_program_get(PROGRAM_SHADING)->name ? 0 : -1;

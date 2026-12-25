@@ -189,6 +189,40 @@ void osd_gl_output_scale(float* scale_x, float* scale_y)
 	*scale_y = MAX(1, MIN(GL.scale_y, GL_SCALE_MAX));
 }
 
+GLuint osd_gl_target_resize(const struct osd_gl_api* gl, GLuint framebuffer, GLuint texture, int texture_width, int texture_height, int width, int height)
+{
+	GLuint target;
+
+	gl->GenTextures(1, &target);
+	gl->BindTexture(GL_TEXTURE_2D, target);
+	gl->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	if (texture) {
+		GLuint source;
+
+		/* the screens not drawn again must stay visible */
+		gl->GenFramebuffers(1, &source);
+		gl->BindFramebuffer(GL_FRAMEBUFFER, source);
+		gl->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+		gl->BindFramebuffer(GL_DRAW_FRAMEBUFFER, framebuffer);
+		gl->FramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target, 0);
+		gl->Disable(GL_SCISSOR_TEST);
+		gl->ColorMask(1, 1, 1, 1);
+		gl->BlitFramebuffer(0, 0, texture_width, texture_height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+		gl->BindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+		gl->DeleteFramebuffers(1, &source);
+		gl->DeleteTextures(1, &texture);
+	} else {
+		gl->BindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+		gl->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target, 0);
+	}
+
+	return target;
+}
+
 void osd_gl_renderer_set(const struct osd_gl_renderer* renderer)
 {
 	GL.renderer = renderer;
