@@ -60,6 +60,13 @@
  * L00-L03 & U00-U03 are 29F1610ML Flash roms
  */
 
+/*
+ * Differences from MAME:
+ * - In the loop that waits for the start of the vblank, where the game
+ *   spends most of its time, the CPU sleeps until the vblank interrupt,
+ *   instead of only eating cycles.
+ */
+
 #include "driver.h"
 #include "machine/eeprom.h"
 #include "sound/2151intf.h"
@@ -127,6 +134,23 @@ static WRITE32_HANDLER(eeprom_clock_line_w)
 	EEPROM_set_clock_line((~data & 0x01) ? ASSERT_LINE : CLEAR_LINE);
 }
 
+/**
+ * The game waits for the start of the vblank polling its bit at 0x379de.
+ * The bit is active low and changes together with the vblank interrupt, so
+ * the CPU sleeps until the interrupt. The timer interrupt of the CPU does
+ * not wake it up, but the game sets it to trigger only after more than half
+ * an hour, and it stays pending until the next executed instruction.
+ */
+static READ32_HANDLER(system_p2_r)
+{
+	UINT32 data = readinputport(1);
+
+	if ((data & 0x8000) != 0 && activecpu_get_pc() == 0x379de)
+		cpu_spinuntil_int();
+
+	return data;
+}
+
 static ADDRESS_MAP_START(common_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x001fffff) AM_RAM
 	AM_RANGE(0x40000000, 0x4003ffff) AM_WRITE(vram_w) AM_BASE(&vram)
@@ -138,7 +162,7 @@ static ADDRESS_MAP_START(mosaicf2_io, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x4000, 0x4003) AM_READ(oki_32bit_r)
 	AM_RANGE(0x4810, 0x4813) AM_READ(ym2151_status_32bit_r)
 	AM_RANGE(0x5000, 0x5003) AM_READ(input_port_0_dword_r)
-	AM_RANGE(0x5200, 0x5203) AM_READ(input_port_1_dword_r)
+	AM_RANGE(0x5200, 0x5203) AM_READ(system_p2_r)
 	AM_RANGE(0x5400, 0x5403) AM_READ(eeprom_r)
 	AM_RANGE(0x6000, 0x6003) AM_WRITE(oki_32bit_w)
 	AM_RANGE(0x6800, 0x6803) AM_WRITE(ym2151_data_32bit_w)
