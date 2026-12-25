@@ -355,7 +355,7 @@ struct advance_ui_state_context {
 	unsigned ui_scroll_pos;
 
 	adv_bool ui_direct_text_flag; /**< Direct text on screen flag. */
-	char ui_direct_buffer[256]; /**< Direct text on screen message. */
+	char ui_direct_buffer[512]; /**< Direct text on screen message. */
 	adv_bool ui_direct_slow_flag; /**< Direct slow tag on screen flag. */
 	adv_bool ui_direct_frameskip_flag; /**< Direct frameskip tag on screen flag. */
 	adv_bool ui_direct_fast_flag; /**< Direct fast tag on screen flag. */
