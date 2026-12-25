@@ -329,6 +329,44 @@ static int score_compare_dim1(
 	}
 }
 
+/**
+ * If it's the fake mode with the size of the screen.
+ */
+static adv_bool crtc_is_screen(const adv_crtc* crtc)
+{
+	return crtc_is_fake(crtc) && crtc_hsize_get(crtc) == target_size_x() && crtc_vsize_get(crtc) == target_size_y();
+}
+
+/**
+ * Get the magnify factor to use.
+ * For MAGNIFY_SCREEN it's the biggest factor with the game area not exceeding
+ * the size of the screen.
+ * \return The factor from 1 to 4, or 0 for the automatic selection.
+ */
+static unsigned magnify_factor_get(const struct advance_video_context* context)
+{
+	unsigned factor = context->config.magnify_factor;
+
+	if (factor != MAGNIFY_SCREEN)
+		return factor;
+
+	/* with programmable modes the size of the screen is only the one of the mode in use at the startup */
+	if (advance_video_is_programmable(context) || !target_size_x() || !target_size_y())
+		return 0;
+
+	/*
+	 * Compare the game area and not the video mode, as the mode also
+	 * includes the borders added to match the aspect of the screen.
+	 */
+	factor = 4;
+	while (factor > 1
+		&& (context->state.game_used_size_x * factor > target_size_x()
+		|| context->state.game_used_size_y * factor > target_size_y()))
+		--factor;
+
+	return factor;
+}
+
 static int score_compare_size(const struct advance_video_context* context, const adv_crtc* a, const adv_crtc* b)
 {
 	int r;
@@ -340,10 +378,18 @@ static int score_compare_size(const struct advance_video_context* context, const
 	unsigned best_area;
 	unsigned x_max;
 
+	/* without OpenGL the software would have to fill the whole screen, use an integer factor */
+	if (context->config.magnify_factor == MAGNIFY_SCREEN && advance_gl_is_usable()) {
+		adv_bool as = crtc_is_screen(a);
+		adv_bool bs = crtc_is_screen(b);
+		if (as != bs)
+			return as ? -1 : 1;
+	}
+
 	best_auto = 0;
 
 	if (!context->state.game_vector_flag) {
-		switch (context->config.magnify_factor) {
+		switch (magnify_factor_get(context)) {
 		case 1 :
 			best_size_x = context->state.mode_best_size_x;
 			best_size_y = context->state.mode_best_size_y;

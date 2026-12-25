@@ -41,9 +41,6 @@
 #define GL_RGBA4 0x8056
 #define GL_RGB5_A1 0x8057
 
-/* biggest size of the image, relative to the original one */
-#define SCALE_MAX 4
-
 #define GL_RGBA32F 0x8814
 
 /*
@@ -504,8 +501,8 @@ static void target_create(void)
 	unsigned i;
 
 	osd_gl_output_scale(&scale_x, &scale_y);
-	width = (int)(HIKARU_WIDTH * MAX(1, MIN(scale_x, SCALE_MAX)) + 0.5f);
-	height = (int)(HIKARU_HEIGHT * MAX(1, MIN(scale_y, SCALE_MAX)) + 0.5f);
+	width = (int)(HIKARU_WIDTH * scale_x + 0.5f);
+	height = (int)(HIKARU_HEIGHT * scale_y + 0.5f);
 	if (gpu.width == width && gpu.height == height)
 		return;
 	gpu.width = width;

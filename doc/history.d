@@ -79,6 +79,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		Sega Model 3, Hikaru and Namco System 246 games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers.
+	) Added the `display_magnify screen` option to draw the images of the games
+		rendered with OpenGL with the resolution of the screen, up to 4 times
+		the original one. The other games use the biggest integer magnify
+		factor, up to 4, contained in the screen.
 	) Added the save states of the Sega NAOMI, NAOMI 2, System SP, Hikaru,
 		Sammy Atomiswave and Namco System 246 games. They can be loaded with both the
 		OpenGL and the software rendering.

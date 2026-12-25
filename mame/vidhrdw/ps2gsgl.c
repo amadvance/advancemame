@@ -45,9 +45,6 @@
 #define GL_NEAREST_MIPMAP_LINEAR 0x2702
 #define GL_NONE 0
 
-/* biggest size of the image, relative to the original one */
-#define SCALE_MAX 4
-
 #define PAGE_SIZE 0x2000
 
 /* parts of the pixels, tracked separately */
@@ -2652,8 +2649,6 @@ static void job_run(struct gl_job* job)
 	if (job->display)
 		gpu.lines = job->screen.frame_mode ? 2 : 1;
 	osd_gl_output_scale(&scale_x, &scale_y);
-	scale_x = MAX(1, MIN(scale_x, SCALE_MAX));
-	scale_y = MAX(1, MIN(scale_y, SCALE_MAX));
 	scale_y *= MAX(gpu.lines, 1);
 
 	++gpu.job;

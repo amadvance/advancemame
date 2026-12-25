@@ -250,8 +250,9 @@ void osd_gl_layer_write(int min_y, int max_y);
 int osd_gl_run(void (*function)(void* arg), void* arg);
 
 /*
- * Get the pixels of the output covered by a pixel of the bitmap, to draw an
- * image with the resolution of the output. Only for the render function.
+ * Get the pixels of the video mode covered by a pixel of the bitmap, to draw
+ * an image with the resolution of the video mode. It's from 1 to 4. Only for
+ * the render function.
  */
 void osd_gl_output_scale(float* scale_x, float* scale_y);
 

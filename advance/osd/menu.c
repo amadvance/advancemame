@@ -264,6 +264,7 @@ int osd2_video_menu(int selected, unsigned input)
 			case 2 : option = "2"; break;
 			case 3 : option = "3"; break;
 			case 4 : option = "4"; break;
+			case MAGNIFY_SCREEN : option = "screen"; break;
 			}
 			magnify_index = advance_ui_menu_option_insert(&menu, text, option);
 		} else {
@@ -527,7 +528,7 @@ int osd2_video_menu(int selected, unsigned input)
 			advance_video_reconfigure(video_context, &config);
 		} else if (selected == magnify_index) {
 			struct advance_video_config_context config = video_context->config;
-			if (config.magnify_factor == 4)
+			if (config.magnify_factor == MAGNIFY_SCREEN)
 				config.magnify_factor = 0;
 			else
 				config.magnify_factor += 1;
@@ -604,7 +605,7 @@ int osd2_video_menu(int selected, unsigned input)
 		} else if (selected == magnify_index) {
 			struct advance_video_config_context config = video_context->config;
 			if (config.magnify_factor == 0)
-				config.magnify_factor = 4;
+				config.magnify_factor = MAGNIFY_SCREEN;
 			else
 				config.magnify_factor -= 1;
 			advance_video_reconfigure(video_context, &config);

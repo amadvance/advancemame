@@ -45,6 +45,9 @@
 
 #include "osdgl.h"
 
+/** Biggest scale of the images, to limit the work of the GPU with the 4K screens. */
+#define GL_SCALE_MAX 4
+
 /** Bitmap drawn over the image. */
 struct gl_layer {
 	GLuint texture;
@@ -91,7 +94,7 @@ static struct {
 	unsigned ui_size_x;
 	unsigned ui_size_y;
 	struct osd_gl_image image; /**< Image of the last frame. */
-	float scale_x; /**< Pixels of the output for each pixel of the bitmap of the game. */
+	float scale_x; /**< Scale of the images, for each pixel of the bitmap of the game. */
 	float scale_y;
 	GLuint capture_framebuffer;
 	GLuint capture_texture;
@@ -182,8 +185,8 @@ void osd_gl_clear_depth(const struct osd_gl_api* gl, GLfloat depth)
 
 void osd_gl_output_scale(float* scale_x, float* scale_y)
 {
-	*scale_x = GL.scale_x;
-	*scale_y = GL.scale_y;
+	*scale_x = MAX(1, MIN(GL.scale_x, GL_SCALE_MAX));
+	*scale_y = MAX(1, MIN(GL.scale_y, GL_SCALE_MAX));
 }
 
 void osd_gl_renderer_set(const struct osd_gl_renderer* renderer)
@@ -483,6 +486,7 @@ adv_error advance_gl_frame(struct advance_video_context* context, struct advance
 	unsigned dst_y = (size_y - visible_y) / 2;
 	int clip_x0, clip_y0, clip_x1, clip_y1;
 	GLenum filter;
+	float scale_x, scale_y;
 	int ret;
 
 	GL.game_first = bitmap->layer_first;
@@ -494,10 +498,21 @@ adv_error advance_gl_frame(struct advance_video_context* context, struct advance
 	if (ret > 0 && gl_start() != 0)
 		return -1;
 
-	GL.scale_x = (float)visible_x * output_x / size_x / context->state.game_visible_size_x;
-	GL.scale_y = (float)visible_y * output_y / size_y / context->state.game_visible_size_y;
+	/*
+	 * The video mode selects the resolution of the images, with all the video
+	 * drivers. The full screen window of SDL can be bigger than the mode, and
+	 * it must not increase the resolution. If it's smaller, the additional
+	 * pixels would be lost.
+	 */
+	scale_x = (float)visible_x * MIN(output_x, size_x) / size_x / context->state.game_visible_size_x;
+	scale_y = (float)visible_y * MIN(output_y, size_y) / size_y / context->state.game_visible_size_y;
 	if (context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY)
-		SWAP(float, GL.scale_x, GL.scale_y);
+		SWAP(float, scale_x, scale_y);
+	if (GL.scale_x != scale_x || GL.scale_y != scale_y) {
+		GL.scale_x = scale_x;
+		GL.scale_y = scale_y;
+		log_std(("emu:gl: image scale %gx%g\n", scale_x, scale_y));
+	}
 
 	/* the first frames can be drawn before the start of the game */
 	if (GL.renderer) {
@@ -710,15 +725,25 @@ static adv_bool gl_renderer_accept(const char* renderer)
 }
 
 /**
+ * If the game can use the OpenGL rendering, when the video driver has it.
+ * After setting the first video mode, it's false if OpenGL isn't in use.
+ */
+adv_bool advance_gl_is_usable(void)
+{
+	int render = CONTEXT.global.config.render;
+
+	return GL.supported && (render == RENDER_OPENGL || render == RENDER_AUTO);
+}
+
+/**
  * Select the output before setting a video mode.
  */
 void advance_gl_mode_prepare(const adv_mode* mode)
 {
 	const adv_video_gl* output = mode_driver(mode)->gl;
-	int render = CONTEXT.global.config.render;
 
 	if (output)
-		output->enable(GL.supported && (render == RENDER_OPENGL || render == RENDER_AUTO), gl_renderer_accept);
+		output->enable(advance_gl_is_usable(), gl_renderer_accept);
 }
 
 /**

@@ -1350,6 +1350,8 @@ static adv_error video_init_state(struct advance_video_context* context, struct 
 				video_init_crtc_make_fake(context, "generate-double", best_size_2x, best_size_2y);
 				video_init_crtc_make_fake(context, "generate-triple", best_size_3x, best_size_3y);
 				video_init_crtc_make_fake(context, "generate-quad", best_size_4x, best_size_4y);
+				if (advance_gl_is_usable() && target_size_x() && target_size_y())
+					video_init_crtc_make_fake(context, "generate-screen", target_size_x(), target_size_y());
 			} else {
 				/* current mode */
 				crtc_container_insert_default_active(&context->config.crtc_bag);
@@ -2385,6 +2387,8 @@ void advance_video_mode_preinit(struct advance_video_context* context, struct ma
 adv_error advance_video_mode_init(struct advance_video_context* context, struct osd_video_option* req)
 {
 	adv_mode mode;
+	adv_bool gl_flag;
+
 	mode_reset(&mode);
 
 	if (video_init_state(context, req) != 0) {
@@ -2426,7 +2430,15 @@ adv_error advance_video_mode_init(struct advance_video_context* context, struct 
 	if (advance_thread_vidmode_update(context, &mode, 1) != 0) {
 		return -1;
 	}
+	gl_flag = advance_gl_is_usable();
 	advance_gl_mode_check(&mode);
+
+	/*
+	 * The mode with the size of the screen is only for OpenGL. If it isn't
+	 * available, select again the mode for the software rendering.
+	 */
+	if (context->config.magnify_factor == MAGNIFY_SCREEN && gl_flag && !advance_gl_is_active())
+		return advance_video_mode_update(context);
 
 	advance_video_update_skip(context);
 	advance_video_update_sync(context);
