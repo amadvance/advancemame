@@ -966,7 +966,12 @@ Configuration
 	It is mainly used to enable the `scalex`, `scalek`, `lq`, `xbr`, and `xbrz`
 	effects. This option has no effect for vector games.
 
-	:display_magnify auto | 1 | 2 | 3 | 4
+	For the games rendered with OpenGL, see the `misc_render` option,
+	it also selects the resolution of the images, that are drawn with
+	the resolution of the video mode, and never with more than the one
+	of the screen or window. The higher ones need a faster graphics card.
+
+	:display_magnify auto | 1 | 2 | 3 | 4 | screen
 
 	Options:
 		auto - Double, triple or quadruple the size until
@@ -976,6 +981,14 @@ Configuration
 		2 - Double size.
 		3 - Triple size.
 		4 - Quadruple size.
+		screen - Use the resolution of the screen, for the games
+			rendered with OpenGL. The images are drawn up to
+			4 times the original resolution. It has the best
+			quality, but it can be too slow, like on a
+			Raspberry Pi. For all the other games, and in a
+			window, use the biggest size from 1 to 4 with
+			the game area not exceeding the screen. With the
+			programmable video modes it's like `auto`.
 
     display_magnifysize
 	Defines the target area to reach with the auto config of display_magnify.

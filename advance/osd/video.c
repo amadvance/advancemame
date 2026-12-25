@@ -2176,7 +2176,8 @@ static adv_conf_enum_int OPTION_MAGNIFY[] = {
 	{ "1", 1 },
 	{ "2", 2 },
 	{ "3", 3 },
-	{ "4", 4 }
+	{ "4", 4 },
+	{ "screen", MAGNIFY_SCREEN }
 };
 
 static adv_conf_enum_int OPTION_RESAMPLE[] = {

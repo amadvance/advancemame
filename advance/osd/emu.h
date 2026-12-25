@@ -735,7 +735,7 @@ struct advance_video_config_context {
 	int measure_step; /**< Interval of the speed report [seconds]. 0 to report the average. */
 	adv_bool bench_emu_flag; /**< Benchmark without video or audio output. */
 	adv_bool restore_flag; /**< Reset the video mode at the exit [boolean]. */
-	unsigned magnify_factor; /**< Magnify factor requested [0=auto,1,2,3,4]. */
+	unsigned magnify_factor; /**< Magnify factor requested [0=auto,1,2,3,4,MAGNIFY_SCREEN]. */
 	unsigned magnify_size; /**< Magnify target size. */
 	unsigned index; /**< Index mode. */
 	double frameskip_factor; /**< Current frameskip factor. */
@@ -1036,6 +1036,7 @@ void advance_video_thread_wait(struct advance_video_context* context);
 
 struct osd_bitmap;
 void advance_gl_support(adv_bool supported);
+adv_bool advance_gl_is_usable(void);
 void advance_gl_mode_prepare(const adv_mode* mode);
 void advance_gl_mode_check(const adv_mode* mode);
 void advance_gl_done(void);
@@ -1077,6 +1078,9 @@ adv_bool advance_video_is_programmable(const struct advance_video_context* conte
 #define DIFFICULTY_HARD 3
 #define DIFFICULTY_HARDEST 4
 /*@}*/
+
+/** Magnify factor to use the size of the screen with OpenGL, or the biggest integer factor contained in it. */
+#define MAGNIFY_SCREEN 5
 
 /** Rendering of the emulated graphics hardware (enumeration). */
 /*@{*/

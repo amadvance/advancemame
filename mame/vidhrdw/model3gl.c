@@ -39,9 +39,6 @@
 #define TEXTURE_BYTES_MAX (96 * 1024 * 1024)
 #define TEXTURE_AGE_MIN 4 /* frames before evicting a texture */
 
-/* biggest size of the image, relative to the original one */
-#define SCALE_MAX 4
-
 /* like the one of the software renderer */
 #define LAYERED_BIAS (1.0f + 1.0f / 1024.0f)
 
@@ -965,8 +962,8 @@ static void target_create(void)
 	int width, height;
 
 	osd_gl_output_scale(&scale_x, &scale_y);
-	width = (int)(M3_WIDTH * MAX(1, MIN(scale_x, SCALE_MAX)) + 0.5f);
-	height = (int)(M3_HEIGHT * MAX(1, MIN(scale_y, SCALE_MAX)) + 0.5f);
+	width = (int)(M3_WIDTH * scale_x + 0.5f);
+	height = (int)(M3_HEIGHT * scale_y + 0.5f);
 	if (gpu.width == width && gpu.height == height)
 		return;
 	gpu.width = width;
