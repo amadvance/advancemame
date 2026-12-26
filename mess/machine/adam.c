@@ -949,7 +949,7 @@ void master6801_behaviour(int offset, int data)
 					image = image_from_devtype_and_index(IO_FLOPPY, deviceNum - 4);
 					if (image_exists(image)) {
 						sectorNmbr = ((memory_region(REGION_CPU1)[statusDCB + 5]) + (memory_region(REGION_CPU1)[statusDCB + 6] << 8) + (memory_region(REGION_CPU1)[statusDCB + 7] << 16) + (memory_region(REGION_CPU1)[statusDCB + 8] << 24)) << 1;
-						sectorCount = (byteCount / 512) + (byteCount % 512 == 0) ? 0 : 1;
+						sectorCount = (byteCount / 512) + ((byteCount % 512 == 0) ? 0 : 1);
 						for (i = 0; i <= 1; i++) {
 							currentSector = floppy_drive_get_current_track(image);
 							while (currentSector > ((sectorNmbr + i) / 8)) {

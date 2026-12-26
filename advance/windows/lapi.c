@@ -16,6 +16,7 @@
 
 #include "lapi.h"
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -54,11 +55,11 @@ void ApcCallback(PVOID NormalContext, PVOID SystemArgument1, PVOID SystemArgumen
 {
 	if (theCallback) {
 		while (WaitForSingleObject(hMutex, INFINITE) != WAIT_OBJECT_0) ;
-		theCallback((int)NormalContext,
-			(signed int)(signed short int)((((unsigned int)SystemArgument1) & 0xffff0000) >> 16),
-			(signed int)(signed short int)(((unsigned int )SystemArgument1) & 0xffff),
-			(unsigned int)((((unsigned int)SystemArgument2) & 0xffff0000) >> 16),
-			(int)(((unsigned int)SystemArgument2) & 0xffff));
+		theCallback((int)(uintptr_t)NormalContext,
+			(signed int)(signed short int)((((unsigned int)(uintptr_t)SystemArgument1) & 0xffff0000) >> 16),
+			(signed int)(signed short int)(((unsigned int)(uintptr_t)SystemArgument1) & 0xffff),
+			(unsigned int)((((unsigned int)(uintptr_t)SystemArgument2) & 0xffff0000) >> 16),
+			(int)(((unsigned int)(uintptr_t)SystemArgument2) & 0xffff));
 		ReleaseMutex(hMutex);
 	}
 }
@@ -112,10 +113,10 @@ int __cdecl lGetMice(int count)
 					&requiredLength,
 					NULL)) {
 				char c[MAXLENGTH];
-				sprintf(c, "%s\\execute\\get\\%u\\%u",
+				sprintf(c, "%s\\execute\\get\\%u\\%" PRIuPTR,
 					functionClassDeviceData->DevicePath,
 					maxused + 1,
-					(unsigned)&ApcCallback);
+					(uintptr_t)&ApcCallback);
 
 				new = CreateFile(
 					c,

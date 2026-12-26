@@ -53,11 +53,11 @@ void target_usleep_granularity(unsigned us);
 #endif
 
 #if defined(USE_MOUSE_RAWINPUT)
-void mouseb_rawinput_event_msg(unsigned msg, unsigned wparam, unsigned lparam);
+void mouseb_rawinput_event_msg(unsigned msg, uintptr_t wparam, intptr_t lparam);
 #endif
 
 #if defined(USE_JOYSTICK_LGRAWINPUT)
-void joystickb_lgrawinput_event_msg(unsigned msg, unsigned wparam, unsigned lparam);
+void joystickb_lgrawinput_event_msg(unsigned msg, uintptr_t wparam, intptr_t lparam);
 #endif
 
 void* os_internal_window_get(void);

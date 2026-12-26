@@ -868,7 +868,7 @@ void mw_dst_ramp_reset(node_description* node)
 
 	node->output = mw_DST_RAMP__CLAMP;
 	context->step = mw_DST_RAMP__GRAD / discrete_current_context->sample_rate;
-	context->dir = ((mw_DST_RAMP__END - mw_DST_RAMP__START) == abs(mw_DST_RAMP__END - mw_DST_RAMP__START));
+	context->dir = ((mw_DST_RAMP__END - mw_DST_RAMP__START) == fabs(mw_DST_RAMP__END - mw_DST_RAMP__START));
 	context->last_en = 0;
 }
 

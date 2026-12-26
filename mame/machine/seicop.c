@@ -935,7 +935,7 @@ static WRITE16_HANDLER(generic_cop_w)
 
 					if (pal_brightness_val == 0x10)
 						pal_val = bt << 10 | gt << 5 | rt << 0;
-					else if (pal_brightness_val == 0xffff) /* level transitions */
+					else if (pal_brightness_val == 0xff) /* level transitions */
 						pal_val = bt << 10 | gt << 5 | rt << 0;
 					else {
 						bt = fade_table(bt << 5 | ((pal_brightness_val * 2) ^ 0));

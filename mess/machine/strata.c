@@ -230,7 +230,7 @@ static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 				return 0x15; /* 64 Mbit */
 				break;
 			default :
-				if (((offset && BYTE_ADDRESS_MASK) >> 1) == 2) { /* block lock config */
+				if (((offset & BYTE_ADDRESS_MASK) >> 1) == 2) { /* block lock config */
 					return READ_BLOCKLOCK(id, offset >> BLOCK_ADDRESS_SHIFT);
 				}
 				return 0; /* default case */
@@ -252,7 +252,7 @@ static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 			return 0x15; /* 64 Mbit */
 			break;
 		default :
-			if (((offset && BYTE_ADDRESS_MASK) >> 1) == 2) { /* block lock config */
+			if (((offset & BYTE_ADDRESS_MASK) >> 1) == 2) { /* block lock config */
 				return READ_BLOCKLOCK(id, offset >> BLOCK_ADDRESS_SHIFT);
 			}
 			return 0; /* default case */

@@ -676,7 +676,7 @@ void dss_op_amp_osc_step(struct node_description* node)
 		context->vCap = vCnext;
 
 		if (context->is_squarewave)
-			node->output = (info->vP - (context->type == DISC_OP_AMP_OSCILLATOR_VCO_1) ? OP_AMP_VP_RAIL_OFFSET : OP_AMP_NORTON_VBE) * context->flip_flop;
+			node->output = (info->vP - ((context->type == DISC_OP_AMP_OSCILLATOR_VCO_1) ? OP_AMP_VP_RAIL_OFFSET : OP_AMP_NORTON_VBE)) * context->flip_flop;
 		else
 			node->output = context->vCap;
 	} else {

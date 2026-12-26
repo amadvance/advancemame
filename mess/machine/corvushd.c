@@ -922,7 +922,7 @@ static UINT8 corvus_get_drive_parameters(UINT8 drv)
 	}
 
 	/* Build up the parameter packet */
-	strcpy((char*)c->buffer.drive_param_response.firmware, "V18.4AP   -- CONST II - 11/82  %"); /* Pulled from some firmware... */
+	memcpy(c->buffer.drive_param_response.firmware, "V18.4AP   -- CONST II - 11/82  %", sizeof(c->buffer.drive_param_response.firmware)); /* Pulled from some firmware... */
 	c->buffer.drive_param_response.rom_version = VERSION;
 	c->buffer.drive_param_response.track_info.sectors_per_track = c->sectors_per_track;
 	c->buffer.drive_param_response.track_info.tracks_per_cylinder = c->tracks_per_cylinder;

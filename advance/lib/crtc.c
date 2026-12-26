@@ -174,14 +174,14 @@ adv_error crtc_adjust_size(adv_crtc* crtc, const adv_monitor* monitor)
 
 			pclock = mode->pclock.low;
 			try_size = ceil(pclock / hclock);
-			if (!best_size_found || fabs(try_size - size) < fabs(best_size - size)) {
+			if (!best_size_found || fabs(try_size - (double)size) < fabs(best_size - size)) {
 				best_size = size;
 				best_size_found = 1;
 			}
 
 			pclock = mode->pclock.high;
 			try_size = floor(pclock / hclock);
-			if (!best_size_found || fabs(try_size - size) < fabs(best_size - size)) {
+			if (!best_size_found || fabs(try_size - (double)size) < fabs(best_size - size)) {
 				best_size = size;
 				best_size_found = 1;
 			}

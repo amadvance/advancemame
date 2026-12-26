@@ -1068,7 +1068,7 @@ void dst_ramp_reset(struct node_description* node)
 
 	node->output = DST_RAMP__CLAMP;
 	context->step = DST_RAMP__GRAD / discrete_current_context->sample_rate;
-	context->dir = ((DST_RAMP__END - DST_RAMP__START) == abs(DST_RAMP__END - DST_RAMP__START));
+	context->dir = ((DST_RAMP__END - DST_RAMP__START) == fabs(DST_RAMP__END - DST_RAMP__START));
 	context->last_en = 0;
 }
 
