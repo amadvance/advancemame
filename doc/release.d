@@ -1,18 +1,68 @@
 Name
 	release notes - Release Notes For AdvanceMAME
 
-	Note that regardless of the version number, AdvanceMAME
-	is based on MAME 0.106, and it needs a romset aligned to
-	such MAME version.
+AdvanceMAME/MESS 6.0
+	This version uses directly the MAME 0.290 romset. The set names, the
+	ROMs and the CHDs are the same, and all its working arcade video games
+	are supported.
 
-AdvanceMAME/MESS 5.1 (WIP)
+	The old romsets still work for the games with ROMs that were only moved
+	or renamed, as they are also searched in the archives used by the
+	previous versions. The games with ROMs not present at all in the old
+	romset need the new one.
+
+	AdvanceMAME also runs 440 games that are not working or not present in
+	MAME 0.290, including most of the Sega Model 2, Model 3, NAOMI, NAOMI 2,
+	Hikaru, Sammy Atomiswave and Namco System 246 and 256 games, and many
+	homebrew games, hacks and translations. The complete list is in the
+	history.txt file.
+
+	Many CPUs and DSPs are now emulated with a dynamic recompiler, that
+	translates their programs into native code. It's enabled by default, and
+	you can disable it with the `misc_jit no` option. It's available for:
+
+	* SH-2 (Sega ST-V)
+	* SH-3 (Cave CV1000, Konami GS)
+	* SH-4 (Sega NAOMI, NAOMI 2, Hikaru and System SP, Sammy Atomiswave)
+	* MIPS R3000A (Sony PlayStation based hardware, Namco System 246 and 256)
+	* MIPS III and IV (Killer Instinct, Midway Seattle and Vegas,
+		SNK Hyper Neo-Geo 64, Incredible Technologies Eagle)
+	* R5900 and its vector units (Namco System 246 and 256)
+	* PowerPC 602 (Konami M2)
+	* PowerPC 603 (Sega Model 3)
+	* ADSP-2100 family (Killer Instinct, Midway Vegas)
+	* ADSP-2106x SHARC (Sega Model 2B, Konami GTI Club, Hornet, NWK-TR
+		and ZR107)
+	* Konami M2 Bulldog sound DSP
+
+	Many 3D games now use a multithreaded software rendering, and many of
+	them can also be rendered with OpenGL, used automatically if the graphics
+	card supports it. Use the `display_magnify screen` option to draw them
+	with the resolution of the screen, or `misc_render software` to not use
+	OpenGL.
+
 	Numerous game-specific fixes for slowdown (e.g., Fighting Hawk,
 	U.S. Championship V'ball, Silent Dragon), graphical issues, and
 	improved protection emulation for games like Konami's Chequered Flag.
 
-	Added Bazooka (Taito do Brasil, 1977).
+	In Linux, the new `drm` video driver replaces `fb` as the preferred one
+	from the console, and it supports the Raspberry Pi 3, 4 and 5, also with
+	arcade monitors. See the install.txt file for more information.
 
-	Updated CPS2 game roms to be in sync with MAME 0.277. 
+	AdvanceMAME and AdvanceMESS are now distributed under the GNU General
+	Public License, version 2 or later.
+
+	Some changes may require to update your configuration:
+
+	* The `a`, `b`, `x` and `y` buttons of the gamepads recognized by the
+		Linux `event` driver are now named by position as in SDL, with `a`
+		at the bottom. Before, `a` and `b`, and `x` and `y`, were swapped.
+	* The directions of the `stick`, `lightgun` and `mouse` digital controls,
+		like `p1_stick_left`, were swapped and are now correct.
+	* The artworks use the MAME .lay format. The old .art files are no
+		longer supported.
+	* The `svgawin` video driver for Windows and the SDL1 library are no
+		longer supported. Use the `sdl` driver, with SDL2 or SDL3.
 
 AdvanceMAME/MESS 5.0
 	New AdvanceBERRY distribution that is a ready-to-use Raspberry Pi

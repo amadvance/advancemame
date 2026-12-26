@@ -1006,8 +1006,8 @@ Configuration
 	:display_magnifysize SIZE
 
 	Options:
-		SIZE - Square root of the area to target. Default 600.
-			The default of 600 typically uses a magnify
+		SIZE - Square root of the area to target. Default 640.
+			The default of 640 typically uses a magnify
 			factor of 2.
 
     display_scanlines
@@ -1175,11 +1175,13 @@ Configuration
 		auto - Selects automatically the best effect (default).
 			This selection is list-based, and may be
 			incomplete.
-			If the scale factor is 2, 3 or 4 the `xbr` effect
+			If the scale factor is 2, 3 or 4 the `xbrz` effect
 			is selected. The effect is automatically downgraded
-			to `scalek` or `scalex` if the emulation is too slow.
-			In other cases the `mean` or `max` effect
-			is selected.
+			to `xbr`, `scalek`, `scalex` and finally `none` if
+			the emulation is too slow.
+			In other cases the `filter` effect is selected if
+			the scale factor is at least 3, `none` if it's
+			integer, and `mean` or `max` for all the others.
 		none - Simply removes or duplicates lines as required.
 		max - In reduction merges consecutive columns and rows using the
 			lightest pixels versus the darkest.
