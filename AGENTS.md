@@ -77,7 +77,7 @@ git ls-files -z | rsync -rlpc -i --from0 --files-from=- -e "${SSH% *}" ./ "${SSH
   // license:<license-id>
   // copyright-holders:<Author 1>, <Author 2>, ...
   ```
-- **Differences from MAME**: Whenever a file under `mame/` or `mess/` is changed so that it differs from MAME (backports, fixes, optimizations, removed or added features), add or update its `Differences from MAME:` section, a separate comment immediately after the top comment (e.g. `mame/cpu/sharc/sharc.c`). Describe the actual differences and why they exist, not the history of the changes.
+- **Differences from MAME**: Whenever a file under `mame/` or `mess/` is changed so that it differs from MAME (backports, fixes, optimizations, removed or added features), add or update its `Differences from MAME:` section, a separate comment immediately after the top comment (e.g. `mame/cpu/sharc/sharc.c`). Describe the actual differences and why they exist, not the history of the changes. The reference is the current MAME (`resource/mame/`), not the old version the file derives from: do not document a change that the current MAME also has, or that affects code the current MAME no longer has, such as a fix already made there.
 - **File Search Scope**: Search for files only in `/extra/advmame`, `/extra/mame` and the current directory. Never search the whole filesystem (e.g. `find /`). In the current directory, always prefer `git grep` over `grep`.
 - **Temporary Files**: Create temporary files and directories under `/tmp/advancemame/`.
 
