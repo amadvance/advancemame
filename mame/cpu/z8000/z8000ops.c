@@ -578,10 +578,10 @@ INLINE UINT64 DIVL(UINT64 dest, UINT32 value)
 		remainder = dest % value;
 		if (qsign) result = -result;
 		if (rsign) remainder = -remainder;
-		if ((INT64)result < -0x80000000 || (INT64)result > 0x7fffffff) {
+		if ((INT64)result < -0x80000000LL || (INT64)result > 0x7fffffff) {
 			INT64 temp = (INT64)result >> 1;
 			SET_V;
-			if (temp >= -0x80000000 && temp <= 0x7fffffff) {
+			if (temp >= -0x80000000LL && temp <= 0x7fffffff) {
 				result = (temp < 0) ? -1 : 0;
 				CHK_XXXL_ZS;
 				SET_C;

@@ -323,7 +323,7 @@ adv_error mouseb_rawinput_enable(void)
 	/* grab the window proc */
 	raw_state.proc = (WNDPROC)SetWindowLongPtr(raw_state.window, GWLP_WNDPROC, (LONG_PTR)mouseb_rawinput_proc);
 	if (!raw_state.proc) {
-		log_std(("ERROR:mouseb:rawinput: SetWindowLongPtr(0x%x, GWLP_WNDPROC) failed with error %d\n", (unsigned)raw_state.window, (unsigned)GetLastError()));
+		log_std(("ERROR:mouseb:rawinput: SetWindowLongPtr(0x%p, GWLP_WNDPROC) failed with error %d\n", raw_state.window, (unsigned)GetLastError()));
 		error_set("Error setting the window proc.\n");
 		return -1;
 	}
@@ -488,7 +488,7 @@ static void raw_event(RAWINPUT* r)
 	log_debug(("mouseb:rawinput: id:%d,x:%d,y:%d,z:%d,button:%d\n", i, c->x, c->y, c->z, c->button));
 }
 
-void mouseb_rawinput_event_msg(unsigned msg, unsigned wparam, unsigned lparam)
+void mouseb_rawinput_event_msg(unsigned msg, uintptr_t wparam, intptr_t lparam)
 {
 	RAWINPUT* r;
 	HRAWINPUT h;
@@ -499,7 +499,7 @@ void mouseb_rawinput_event_msg(unsigned msg, unsigned wparam, unsigned lparam)
 	/* otherwise the input HANDLE will be invalidated. */
 	/* This prevent the use of the SDL event queuee. */
 
-	log_debug(("mouseb:rawinput: mouseb_rawinput_event_input(msg:%d,wparam:%x,lparam:%x)\n", msg, wparam, lparam));
+	log_debug(("mouseb:rawinput: mouseb_rawinput_event_input(msg:%d,wparam:%x,lparam:%x)\n", msg, (unsigned)wparam, (unsigned)lparam));
 
 	if (msg != WM_INPUT) {
 		log_debug(("WARNING:mouseb:rawinput: not an input message\n"));

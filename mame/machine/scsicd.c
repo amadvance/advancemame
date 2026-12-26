@@ -263,7 +263,7 @@ void scsicd_read_data(SCSICd* our_this, int bytes, UINT8* pData)
 			pData[2] = 0;
 			pData[3] = 12; /* data length */
 			pData[4] = 0x01; /* sub-channel format code */
-			pData[5] = 0x10 | cdrom_audio_active(cdrom) ? 0 : 4;
+			pData[5] = 0x10 | (cdrom_audio_active(cdrom) ? 0 : 4);
 			pData[6] = cdrom_get_track_phys(cdrom, our_this->last_lba); /* track */
 			pData[7] = 0; /* index */
 

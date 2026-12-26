@@ -156,7 +156,7 @@ int artwork_get_inputscreen_customizations(png_info* png, int cust_type,
 					continue;
 				}
 
-				if (!enabled || sscanf(buffer, "%64s (%d,%d)-(%d,%d)", ipt_name, &x1, &y1, &x2, &y2) != 5)
+				if (!enabled || sscanf(buffer, "%63s (%d,%d)-(%d,%d)", ipt_name, &x1, &y1, &x2, &y2) != 5)
 					continue;
 
 			}

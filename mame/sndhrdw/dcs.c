@@ -145,6 +145,13 @@
  *       0   = SEC_D0
  */
 
+/*
+ * Differences from MAME:
+ *
+ * The increment of the autobuffer is signed, and the number of samples is computed from
+ * its absolute value.
+ */
+
 #include "driver.h"
 #include "cpu/adsp2100/adsp2100.h"
 #include "dcs.h"
@@ -259,7 +266,7 @@ struct _dcs_state {
 	/* sound output */
 	UINT8 channels;
 	UINT16 size;
-	UINT16 incs;
+	INT16 incs;
 	mame_timer* reg_timer;
 	mame_timer* sport_timer;
 	mame_timer* internal_timer;

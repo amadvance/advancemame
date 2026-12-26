@@ -329,7 +329,7 @@ adv_error joystickb_lgrawinput_enable(void)
 	/* grab the window proc */
 	raw_state.proc = (WNDPROC)SetWindowLongPtr(raw_state.window, GWLP_WNDPROC, (LONG_PTR)joystickb_lgrawinput_proc);
 	if (!raw_state.proc) {
-		log_std(("ERROR:joystickb:lgrawinput: SetWindowLongPtr(0x%x, GWLP_WNDPROC) failed with error %d\n", (unsigned)raw_state.window, (unsigned)GetLastError()));
+		log_std(("ERROR:joystickb:lgrawinput: SetWindowLongPtr(0x%p, GWLP_WNDPROC) failed with error %d\n", raw_state.window, (unsigned)GetLastError()));
 		error_set("Error setting the window proc.\n");
 		return -1;
 	}
@@ -542,7 +542,7 @@ static void raw_event(RAWINPUT* r)
 	log_debug(("joystickb:lgrawinput: id:%d,x:%d[%d:%d>%d],y:%d[%d:%d>%d],button:%d\n", i, c->x, c->lx, c->hx, c->x_adj, c->y, c->ly, c->hy, c->y_adj, c->button));
 }
 
-void joystickb_lgrawinput_event_msg(unsigned msg, unsigned wparam, unsigned lparam)
+void joystickb_lgrawinput_event_msg(unsigned msg, uintptr_t wparam, intptr_t lparam)
 {
 	RAWINPUT* r;
 	HRAWINPUT h;
@@ -553,7 +553,7 @@ void joystickb_lgrawinput_event_msg(unsigned msg, unsigned wparam, unsigned lpar
 	/* otherwise the input HANDLE will be invalidated. */
 	/* This prevent the use of the SDL event queuee. */
 
-	log_debug(("joystickb:lgrawinput: joystickb_lgrawinput_event_input(msg:%d,wparam:%x,lparam:%x)\n", msg, wparam, lparam));
+	log_debug(("joystickb:lgrawinput: joystickb_lgrawinput_event_input(msg:%d,wparam:%x,lparam:%x)\n", msg, (unsigned)wparam, (unsigned)lparam));
 
 	if (msg != WM_INPUT) {
 		log_debug(("WARNING:joystickb:lgrawinput: not an input message\n"));
