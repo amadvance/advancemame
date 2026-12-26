@@ -4311,6 +4311,61 @@
     },
     {
       "shortnames": [
+        "airtrix",
+        "airtrixo"
+      ],
+      "title": "Air Trix",
+      "year": 2000,
+      "developer": "Sega / Hitmaker",
+      "publisher": "Sega / Hitmaker",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega Hikaru",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Sega Skateboarding",
+      "variants": [
+        {
+          "shortname": "airtrix",
+          "title": "Air Trix (Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "airtrixo",
+          "parent_shortname": "airtrix",
+          "title": "Air Trix (original)",
+          "region": "North America",
+          "language": "English",
+          "version": "(original)"
+        }
+      ],
+      "description": "Sega Hitmaker's Air Trix is a 2001 skateboarding game and a follow-up to Top Skater, built around a full-size board-shaped controller that the player rides rather than a conventional joystick. On halfpipe-style courses, the aim is to string together aerial spins, grabs, rail grinds and combinations of tricks. Successful maneuvers build speed, allowing the skater to gain more height and attempt increasingly ambitious moves. Different characters also have their own special tricks, executed through particular combinations of inputs.\n\nRunning on Sega's Hikaru hardware, Air Trix belongs to an era when arcade manufacturers were experimenting with large, physically interactive cabinets that could offer something unavailable at home. Its emphasis on maintaining momentum and linking spectacular tricks distinguishes it from conventional downhill skateboarding races.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=airtrix&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "airwlkrs"
       ],
       "title": "Air Walkers",
@@ -14886,6 +14941,7 @@
       "shortnames": [
         "bassdx",
         "getbass",
+        "getbassdx",
         "getbassur"
       ],
       "title": "Sega Bass Fishing Deluxe",
@@ -14912,6 +14968,12 @@
           "parent_shortname": "bassdx",
           "title": "Get Bass: Sega Bass Fishing",
           "language": "English"
+        },
+        {
+          "shortname": "getbassdx",
+          "parent_shortname": "bassdx",
+          "title": "Get Bass: Sega Bass Fishing Deluxe",
+          "language": "Japanese"
         },
         {
           "shortname": "getbassur",
@@ -16695,6 +16757,55 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=bdrdown&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "beachspi"
+      ],
+      "title": "Beach Spikers",
+      "year": 2001,
+      "developer": "CRI / Sega",
+      "publisher": "CRI / Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "beachspi",
+          "title": "Beach Spikers (GDS-0014)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GDS-0014)"
+        }
+      ],
+      "description": "Beach Spikers is Sega AM2's 2001 beach volleyball game for the NAOMI 2 GD-ROM system. Players choose a two-woman national team from eight countries and compete in a tournament of five matches against computer-controlled opponents. The sport's essentials are preserved: a rally can involve a desperate diving reception, a carefully placed set and a powerful spike, with points awarded regardless of which team served. Feints and unexpected attacks on the second touch allow players to outwit defenders instead of relying exclusively on powerful finishing shots.\n\nThe game's appeal comes from reading the trajectory of the ball, positioning the athletes and timing attacks rather than memorizing elaborate commands. Sega's detailed character animation and bright beach settings made particularly good use of the NAOMI 2's graphics capabilities. A GameCube conversion in 2002 introduced the expanded World Tour and other home-console features that were not part of the original arcade release.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Beach_Spikers"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=beachspi&lang=en"
         }
       ],
       "sources": [
@@ -23535,6 +23646,46 @@
     },
     {
       "shortnames": [
+        "braveff"
+      ],
+      "title": "Brave Firefighters",
+      "year": 1999,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sega Hikaru",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Brave Firefighters, released by Sega in 1999, transforms the familiar on-rails gun game into a firefighting simulation. One or two players enter a hotel engulfed in flames, trying to reach the trapped mayor and other people in danger. The viewpoint advances through smoke-filled rooms and corridors as fires spread, debris falls and explosions threaten the rescue operation. Rather than shooting enemies, the players extinguish fires against a constantly diminishing time limit, earning additional seconds through efficient work.\n\nThe centerpiece of the cabinet is its substantial fire-hose nozzle, weighing approximately 1.8 kg. It vibrates when activated and can be twisted to change the water jet from a concentrated stream to a broad spray, making distance and coverage important considerations. The game was the debut title for Sega's expensive Hikaru arcade platform, whose advanced lighting, shading and particle effects were especially well suited to rendering flames, smoke and water. It remains a distinctive example of Sega's late-1990s experiments with arcade games based on real occupations.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Brave_Firefighters"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=braveff&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "brdrline",
         "brdrlinb"
       ],
@@ -23662,6 +23813,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/neogeo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "brickppl"
+      ],
+      "title": "Brick People / Block PeePoo",
+      "year": 2009,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": "Ver 1.002",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "brickppl",
+          "title": "Brick People / Block PeePoo (Ver 1.002)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Ver 1.002)"
+        }
+      ],
+      "description": "Brick People, released in Japan as Block PeePoo in July 2009, is a physical puzzle game that combines real construction blocks with animated characters on a video screen. Players pile lightweight plastic blocks against the display, and cabinet sensors detect the arrangement so that the little inhabitants can climb the resulting platforms. The main challenge is to guide the hungry characters to every piece of food in the level before time expires; bonus rounds instead require players to reproduce particular shapes with the blocks.\n\nThe original Sega System SP cabinet gives failure a particularly tangible consequence: when time runs out, the carefully assembled pile collapses. Two cabinets can also be linked for competitive team play. Its ingenious interaction between physical objects and digital characters makes Brick People an unusual arcade puzzle game, quite unlike either a conventional platform game or a touchscreen attraction.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=brickppl&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
         }
       ],
       "confidence": "verified",
@@ -33576,6 +33772,305 @@
     },
     {
       "shortnames": [
+        "clubk2k3",
+        "clubk2kp",
+        "clubk2kpa"
+      ],
+      "title": "Club Kart: European Session",
+      "year": 2003,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Club Kart",
+      "variants": [
+        {
+          "shortname": "clubk2k3",
+          "title": "Club Kart: European Session (2003, Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "clubk2kp",
+          "parent_shortname": "clubk2k3",
+          "title": "Club Kart: European Session (2003, prototype, set 1)",
+          "region": "North America",
+          "language": "English",
+          "version": "(2003, prototype, set 1)"
+        },
+        {
+          "shortname": "clubk2kpa",
+          "parent_shortname": "clubk2k3",
+          "title": "Club Kart: European Session (2003, prototype, set 2)",
+          "region": "North America",
+          "language": "English",
+          "version": "(2003, prototype, set 2)"
+        }
+      ],
+      "description": "Club Kart: European Session (2003) is a later software edition of Sega's realistic kart racing series for NAOMI 2. Players steer low-slung racing karts around tight circuits, where keeping speed through a corner is more valuable than spectacular sideways driving. European-themed venues such as the Cote d'Azur, Andalucia and Piazza Laziale appear in several layouts, alongside purpose-built racing circuits. The design favors clean cornering and efficient acceleration, reflecting the limited power and direct handling of racing karts.\n\nThis set preserves the 2003 Revision A release and two prototype ROM sets. It belongs to the same European Session branch as the earlier cartridge editions, rather than representing a wholly separate sequel. The precise gameplay changes between these software revisions are not well documented.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Club_Kart:_European_Session"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=clubk2k3&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "clubkcyc",
+        "clubkcyco"
+      ],
+      "title": "Club Kart for Cycraft",
+      "year": 2003,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Club Kart",
+      "variants": [
+        {
+          "shortname": "clubkcyc",
+          "title": "Club Kart for Cycraft (Rev A) (GDS-0029A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "clubkcyco",
+          "parent_shortname": "clubkcyc",
+          "title": "Club Kart for Cycraft (GDS-0029)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GDS-0029)"
+        }
+      ],
+      "description": "Club Kart for Cycraft is a 2003 NAOMI 2 GD-ROM adaptation of Sega's kart racing game designed for the Cycraft motion simulator developed with Simuline. As in European Session, the emphasis is on steering a lightweight kart precisely through winding courses, managing cornering speed and carrying momentum onto the straights. The original karting games also offered a championship structure in which players could develop their kart and progress through increasingly demanding racing classes.\n\nThe Cycraft edition's distinctive feature is the specialized electric motion platform, which moves the cabin in three degrees of freedom to reproduce sensations associated with braking, acceleration and cornering. It turns the relatively low-speed discipline of kart racing into a substantial physical attraction. The GDS-0029 and GDS-0029A discs preserve the original release and its Revision A update.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=clubkcyc&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "clubkprz"
+      ],
+      "title": "Club Kart Prize",
+      "year": 2003,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": "Rev A",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Club Kart",
+      "variants": [
+        {
+          "shortname": "clubkprz",
+          "title": "Club Kart Prize (Export, Japan, Rev A)",
+          "region": "Japan",
+          "language": "Russian",
+          "version": "(Export, Japan, Rev A)"
+        }
+      ],
+      "description": "Club Kart Prize is Sega's 2003 prize-paying adaptation of the Club Kart racing games for NAOMI 2. Instead of making finishing position the sole objective, it has players drive around a circuit under a time limit, collecting valuable items and avoiding penalties. The timed racing section is followed by a separate challenge in which the player must use the brake to stop the kart inside a designated area. Successful completion can lead to a payout, with further optional prize challenges available in some configurations. The British cabinet used sterling-denominated awards, making the game an unusual crossover between a conventional seated driving simulator and a commercial amusement prize machine.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=clubkprz&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "clubkpzb",
+        "clubkpzbp"
+      ],
+      "title": "Club Kart Prize Version B",
+      "year": 2004,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Club Kart",
+      "variants": [
+        {
+          "shortname": "clubkpzb",
+          "title": "Club Kart Prize Version B (Export, Japan)",
+          "region": "Japan",
+          "language": "Russian",
+          "version": "(Export, Japan)"
+        },
+        {
+          "shortname": "clubkpzbp",
+          "parent_shortname": "clubkpzb",
+          "title": "Club Kart Prize Version B (prototype)",
+          "region": "North America",
+          "language": "English",
+          "version": "(prototype)"
+        }
+      ],
+      "description": "Club Kart Prize Version B is a revised 2004 edition of Sega's NAOMI 2 prize-based kart driving attraction. It retains the series' unusual combination of a timed driving challenge, collectible rewards along the circuit and a separate opportunity to secure a prize. Rather than attempting to defeat a field of racing opponents, the player concentrates on steering accurately and completing the course within its allotted time. This edition was distributed for Japanese and export markets, and a development prototype is also preserved. Specific changes to the course design or prize rules relative to the preceding Club Kart Prize release have not been reliably established.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=clubkpzb&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "clubkrt",
+        "clubkrta",
+        "clubkrtc",
+        "clubkrto"
+      ],
+      "title": "Club Kart: European Session",
+      "year": 2001,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Club Kart",
+      "variants": [
+        {
+          "shortname": "clubkrt",
+          "title": "Club Kart: European Session (Rev D)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev D"
+        },
+        {
+          "shortname": "clubkrta",
+          "parent_shortname": "clubkrt",
+          "title": "Club Kart: European Session (Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "clubkrtc",
+          "parent_shortname": "clubkrt",
+          "title": "Club Kart: European Session (Rev C)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev C"
+        },
+        {
+          "shortname": "clubkrto",
+          "parent_shortname": "clubkrt",
+          "title": "Club Kart: European Session",
+          "language": "English"
+        }
+      ],
+      "description": "Club Kart: European Session is the European-themed edition of Sega's 2001 kart racing game, which received its European Session release in 2002. Running on NAOMI 2, it recreates the close-to-the-ground perspective and responsive steering of competitive go-karts. Drivers race through variations of European-style tracks and street circuits, relying on precise braking and racing lines to maintain momentum. A steering wheel and accelerator and brake pedals provide the physical controls, and multiple cabinets can be networked for races against other players.\n\nAn important feature of the original cabinet was the Club Kart Card, a magnetic card on which players could retain their personalized kart and championship achievements across visits. Performances advanced the driver from novice through classes B, A and S, with new course configurations, sponsors and equipment becoming available. Some export installations replaced the card mechanism with a four-button class selector. This persistent approach to arcade progression anticipated the card-based driving attractions Sega would popularize in the following years.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Club_Kart:_European_Session"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=clubkrt&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "clubpacm"
       ],
       "title": "Pacman Club / Club Lambada",
@@ -35535,7 +36030,9 @@
       ],
       "description": "Confidential Mission is a 2000 light-gun shooter developed by Sega's Hitmaker studio, formerly AM3, in the tradition of Virtua Cop. One or two players become secret agents Howard Gibson and Jean Clifford, pursuing an organization that has seized control of a military satellite. The camera carries the agents through three cinematic missions, with targeting indicators identifying enemies preparing to attack. Players must react quickly to threats, reload their guns and avoid innocent bystanders, while precision and successive hits earn scoring bonuses.\n\nIts distinguishing feature is the use of spy-film situations rather than uninterrupted firefights. Gadget sequences involving equipment such as rope and adhesive guns introduce timed challenges, whose success or failure can change the route through a mission. Directed by Mie Kumagai, the game combines Sega's established on-rails shooting formula with a playful espionage adventure. Sega offered several cabinet configurations, and a Dreamcast conversion followed in 2001.",
       "trivia": [],
-      "tips": [],
+      "tips": [
+        "At the start of the game, on the gun adjustment screen, aim carefully at the center of the target and shoot. The game adjusts the aim on that shot, so an imprecise one makes all the next shots miss the crosshair."
+      ],
       "scoring": [],
       "websites": [
         {
@@ -41214,7 +41711,7 @@
       "category": "original",
       "genre": "Shooter",
       "platform": "Namco System 22 / Super System 22",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -41343,7 +41840,7 @@
       "category": "original",
       "genre": "Shooter",
       "platform": "Namco System 21",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -49157,6 +49654,203 @@
     },
     {
       "shortnames": [
+        "dinoki25",
+        "dinokich"
+      ],
+      "title": "Dinosaur King - D-Team VS. the Alpha Fortress",
+      "year": 2008,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Dinosaur King",
+      "variants": [
+        {
+          "shortname": "dinoki25",
+          "title": "Dinosaur King - D-Team VS. the Alpha Fortress (Export, Ver 2.500) (MDA-C0047)",
+          "region": "North America",
+          "language": "English",
+          "version": "Ver 2.500"
+        },
+        {
+          "shortname": "dinokich",
+          "parent_shortname": "dinoki25",
+          "title": "Konglongwang - D-Kids VS Alpha Yaosai (China, Ver 2.501) (MDA-C0081)",
+          "year": 2010,
+          "region": "China",
+          "language": "English",
+          "version": "Ver 2.501"
+        }
+      ],
+      "description": "Dinosaur King: D-Team VS. the Alpha Fortress is a later chapter of Sega's collectible-card arcade series, represented here by the 2008 international Version 2.500 and a subsequent Chinese release. Max, Rex and their allies continue to oppose the Alpha Gang, whose fortified laboratories are producing enhanced dinosaurs. After Rex is captured, the adventure develops into a rescue mission and a battle against the gang's latest creations, including specially empowered prehistoric opponents.\n\nThe game retains the physical trading-card system and three-way rock-paper-scissors combat that defined Dinosaur King. Players scan dinosaur cards to select their fighters and move cards to equip attacks, then choose moves with the cabinet's hand-sign buttons. The new story places greater emphasis on the Alpha Gang's fortresses and experiments while preserving the collectible and head-to-head appeal of the earlier editions.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=dinoki25&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "dinoki4"
+      ],
+      "title": "Kodai Ouja Kyouryuu King - Mezame yo! Arata-naru Chikara!!",
+      "year": 2008,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": "Ver 4.000",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "dinoki4",
+          "title": "Kodai Ouja Kyouryuu King - Mezame yo! Arata-naru Chikara!! (Japan, Ver 4.000) (MDA-C0061)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan, Ver 4.000) (MDA-C0061)"
+        }
+      ],
+      "description": "Kodai Ouja Kyouryuu King: Mezame yo! Arata-naru Chikara!! (Dinosaur King: Awaken! New Power!!) is a major Japanese revision of Sega's dinosaur card-battling game introduced in October 2008. In addition to the earlier battle mode against the space pirates, it adds an Alpha Gang dinosaur quiz and a final confrontation with their space-pirate leader, in which players deploy two dinosaurs. A new series of 79 cards followed in November, introducing powered-up Super Dinosaur cards, three additional dinosaur species and an Asian Egg card with a randomly selected dinosaur. The revised features expand the familiar physical card-scanning and rock-paper-scissors system beyond the earlier campaigns. AdvanceMAME's set represents the Japanese Version 4.000 release for System SP.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=dinoki4&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "dinoking"
+      ],
+      "title": "Dinosaur King",
+      "year": 2005,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Dinosaur King",
+      "variants": [
+        {
+          "shortname": "dinoking",
+          "title": "Dinosaur King (USA)",
+          "region": "USA",
+          "language": "English",
+          "version": "(USA)"
+        }
+      ],
+      "description": "Dinosaur King, originally released by Sega in Japan in 2005 as Kodai Ouja Kyouryuu King, is a children's collectible-card arcade game conceived in the wake of Mushiking's success. Each paid play dispenses a physical trading card, which can either depict a dinosaur or an attack. A barcode scanner on the cabinet lets players bring their collected dinosaurs into the game and customize their available techniques. The single-player adventure follows the young heroes Max and Rex in their struggle against the Alpha Gang, while two players can battle each other directly.\n\nCombat is based on rock, paper and scissors rather than complex fighting-game commands. Each dinosaur has an elemental affinity, such as fire, water, lightning, earth, grass or wind; certain powerful moves require a matching affinity. Different dinosaurs also have favored attack types, adding a layer of prediction and card selection to an otherwise simple battle system. Sega combined collecting, prehistoric creatures and easily understood gameplay in a small cabinet designed for younger players. The arcade concept subsequently grew into a wider franchise encompassing an animated television series, merchandise and home video games.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Dinosaur_King"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=dinoking&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "dinokior"
+      ],
+      "title": "Dinosaur King - Operation: Dinosaur Rescue",
+      "year": 2006,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Dinosaur King",
+      "variants": [
+        {
+          "shortname": "dinokior",
+          "title": "Dinosaur King - Operation: Dinosaur Rescue (USA, Export) (MDA-C0021)",
+          "region": "USA",
+          "language": "English",
+          "version": "(USA, Export) (MDA-C0021)"
+        }
+      ],
+      "description": "Dinosaur King: Operation: Dinosaur Rescue is a 2006 sequel to Sega's original collectible-card dinosaur game, with this edition intended for the United States and other export markets. Max and Rex discover that the Alpha Gang is transporting captive dinosaurs for experiments intended to create enhanced Alpha Dinosaurs. The adventure culminates in a battle against a modified Acrocanthosaurus. As in the original game, players scan physical dinosaur and move cards to assemble their combat abilities, then choose among the three familiar rock-paper-scissors attack types to resolve battles. This release extends the storyline and the gang's experiments rather than replacing the accessible battle system that made the series popular.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=dinokior&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "dinorex",
         "dinorexj",
         "dinorexu"
@@ -49315,7 +50009,10 @@
     {
       "shortnames": [
         "dirtdvls",
-        "dirtdvlsau"
+        "dirtdvlsau",
+        "dirtdvlsg",
+        "dirtdvlsj",
+        "dirtdvlsu"
       ],
       "title": "Dirt Devils",
       "year": 1998,
@@ -49342,6 +50039,30 @@
           "parent_shortname": "dirtdvls",
           "title": "Dirt Devils (Australia, Revision A)",
           "region": "Australia",
+          "language": "English",
+          "version": "Revision A"
+        },
+        {
+          "shortname": "dirtdvlsg",
+          "parent_shortname": "dirtdvls",
+          "title": "Dirt Devils (Export, Ver. G?)",
+          "region": "North America",
+          "language": "English",
+          "version": "Ver. G"
+        },
+        {
+          "shortname": "dirtdvlsj",
+          "parent_shortname": "dirtdvls",
+          "title": "Dirt Devils (Japan, Revision A)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Revision A"
+        },
+        {
+          "shortname": "dirtdvlsu",
+          "parent_shortname": "dirtdvls",
+          "title": "Dirt Devils (USA, Revision A)",
+          "region": "USA",
           "language": "English",
           "version": "Revision A"
         }
@@ -56548,6 +57269,8 @@
     {
       "shortnames": [
         "eca",
+        "ecaj",
+        "ecap",
         "ecau"
       ],
       "title": "Emergency Call Ambulance",
@@ -56570,6 +57293,22 @@
           "region": "North America",
           "language": "English",
           "version": "(Export)"
+        },
+        {
+          "shortname": "ecaj",
+          "parent_shortname": "eca",
+          "title": "Emergency Call Ambulance (Japan)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan)"
+        },
+        {
+          "shortname": "ecap",
+          "parent_shortname": "eca",
+          "title": "Emergency Call Ambulance (US location test?)",
+          "region": "USA",
+          "language": "English",
+          "version": "(US location test?)"
         },
         {
           "shortname": "ecau",
@@ -68146,7 +68885,8 @@
     },
     {
       "shortnames": [
-        "fvipers2"
+        "fvipers2",
+        "fvipers2o"
       ],
       "title": "Fighting Vipers 2",
       "year": 1998,
@@ -68155,9 +68895,9 @@
       "category": "original",
       "genre": "Fighter",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
-      "version": "Revision A",
+      "version": null,
       "parent_shortname": null,
       "original_game": null,
       "series": "Fighting Vipers",
@@ -68167,7 +68907,13 @@
           "title": "Fighting Vipers 2 (Revision A)",
           "region": "North America",
           "language": "English",
-          "version": "(Revision A)"
+          "version": "Revision A"
+        },
+        {
+          "shortname": "fvipers2o",
+          "parent_shortname": "fvipers2",
+          "title": "Fighting Vipers 2",
+          "language": "English"
         }
       ],
       "description": "Fighting Vipers 2 (1998) expands Sega AM2's distinctive Model 3-era 3D fighting series. Combatants fight inside enclosed arenas, using punches, kicks and a guard button to pressure opponents against walls. Characters wear breakable armor that changes how much damage they can withstand, while dramatic wall-breaking finishes can send a defeated opponent crashing outside the ring. Dashes and close-quarters aggression remain central to the action.\n\nThe sequel adds new fighters and a Super K.O. system that can end a match immediately when a particular combination lands, rewarding players who master its timing. With bright character designs credited to illustrator Imai Toons and an emphasis on spectacle rather than simulation, it stands apart from the more grounded Virtua Fighter games that shared Sega's advanced arcade technology.",
@@ -85457,6 +86203,73 @@
     },
     {
       "shortnames": [
+        "hikaru"
+      ],
+      "title": "Hikaru BIOS",
+      "year": 2000,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "System",
+      "platform": "Sega Hikaru",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Sega Hikaru is a high-end arcade hardware platform introduced in 1999, internally associated with the development name Samurai. Its architecture uses two 200 MHz Hitachi SH-4 processors, a sophisticated custom 3D graphics subsystem and Yamaha AICA audio hardware. The graphics system was notable for hardware Phong shading, complex lighting and environmental effects including fog, shadows and motion blur. These capabilities placed particular emphasis on smoothly shaded surfaces and convincing illumination, going beyond the simpler lighting techniques common in contemporary arcade boards.\n\nHikaru was a relatively costly, proprietary design with separate main, ROM and optional expansion boards. Its boot firmware initializes the system, while the cartridge electronics provide the program storage and security interface. Both medium-resolution and VGA-class displays were supported. Sega subsequently favored the more economical NAOMI 2 architecture; Hikaru consequently remained an unusually elaborate, short-lived branch of the company's arcade technology. This BIOS set represents the platform's startup firmware, not a standalone playable program.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "hikcheck"
+      ],
+      "title": "Hikaru Check ROM Board",
+      "year": 2000,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "System",
+      "platform": "Sega Hikaru",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Hikaru Check ROM Board is a preserved Sega development and diagnostic ROM board from 2000, associated with the company's Hikaru platform. Its physical design resembles the production Type 2 ROM board, but uses zero-insertion-force sockets for replaceable ROM devices instead of permanently installed mask ROMs, as well as a socketed Sega 315-5881 security chip. This arrangement made it practical to exchange program ROMs during development and inspection of the hardware. The preserved board contains checking software rather than a commercial arcade title, providing a rare example of the tools used to work with Sega's sophisticated Hikaru electronics.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=hikcheck&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "himesiki"
       ],
       "title": "Himeshikibu",
@@ -87905,6 +88718,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/tumbleb.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "huhimage"
+      ],
+      "title": "Heat Up Hockey Image",
+      "year": 2019,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": "Ver.1.003R",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "huhimage",
+          "title": "Heat Up Hockey Image (Ver.1.003R)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Ver.1.003R)"
+        }
+      ],
+      "description": "Heat Up Hockey Image is an interactive air hockey table introduced by Sega in 2010. The attraction retains a physical puck, air-cushioned playing surface and real mallets, but adds a video projection system that displays animated effects, instructions, the timer and scoring directly onto the tabletop. An array of sensors along the sides responds to puck impacts with coordinated audiovisual feedback. Players can also strike projected targets to trigger changes to the game, and adjustable guard blocks in front of the goals allow matches between players of different skill levels. The preserved System SP software is identified as Version 1.003R and carries a later 2019 date; it operates the audiovisual elements of the physical machine rather than a conventional joystick-controlled hockey simulation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=huhimage&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
         }
       ],
       "confidence": "verified",
@@ -90702,6 +91560,360 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/williams.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "inidv3cy",
+        "inidv3ca"
+      ],
+      "title": "Initial D Arcade Stage Ver. 3 Cycraft Edition",
+      "year": 2006,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Initial D",
+      "variants": [
+        {
+          "shortname": "inidv3cy",
+          "title": "Initial D Arcade Stage Ver. 3 Cycraft Edition (Export, Rev B) (GDS-0039B)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev B"
+        },
+        {
+          "shortname": "inidv3ca",
+          "parent_shortname": "inidv3cy",
+          "title": "Initial D Arcade Stage Ver. 3 Cycraft Edition (Export, Rev A) (GDS-0039A)",
+          "year": 2004,
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        }
+      ],
+      "description": "Initial D Arcade Stage Ver. 3 Cycraft Edition is a specialized export adaptation of Sega's mountain-road racing game for the Cycraft motion simulator, preserved in GD-ROM revisions GDS-0039A and GDS-0039B. Players drive licensed Japanese cars through the narrow passes of the Initial D manga and anime, facing individual rivals and trying to master demanding courses. It draws on the third arcade installment's expanded selection of roads, including Shomaru and Tsuchisaka, as well as the snow-covered version of Akina.\n\nThe Cycraft cabinet, developed with Simuline, uses three electric linear actuators to move the enclosed driving cabin in three degrees of freedom, enhancing the sensation of weight transfer, acceleration and cornering. Linked simulators support head-to-head competition. This edition, dated 2006 in the preserved arcade software, is primarily a cabinet-specific adaptation of Version 3 rather than an independent installment of the series.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=inidv3cy&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "initd",
+        "initdo"
+      ],
+      "title": "Initial D Arcade Stage",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Initial D",
+      "variants": [
+        {
+          "shortname": "initd",
+          "title": "Initial D Arcade Stage (Japan, Rev B) (GDS-0020B)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Rev B"
+        },
+        {
+          "shortname": "initdo",
+          "parent_shortname": "initd",
+          "title": "Initial D Arcade Stage (Japan) (GDS-0020)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan) (GDS-0020)"
+        }
+      ],
+      "description": "Initial D Arcade Stage is Sega's pioneering 2002 arcade adaptation of Shuichi Shigeno's manga about Japanese mountain-road racing. The player chooses a licensed road car, such as the Toyota Sprinter Trueno AE86, and challenges recognizable rivals on four mountain courses, including the celebrated Akina downhill. Legend of the Streets begins with straightforward races and builds toward encounters with stronger opponents. Steering, braking and throttle control through successive bends matter far more than outright engine power, while time limits and checkpoints impose the pace of a coin-operated racing game. Time Attack and linked two-cabinet battles offer alternative ways to compete.\n\nThe magnetic Initial D Card was central to the game's enduring popularity. It recorded the player's selected car, accumulated tuning points, upgrades, race results and other achievements, allowing a customized vehicle to develop across many arcade visits. Time Attack also supported password-based online rankings, giving committed drivers a way to compare results beyond their local arcade. The combination of familiar manga characters, licensed Japanese performance cars and a persistent progression system helped establish one of Sega's longest-running arcade racing franchises. This set contains the Japanese original and Revision B.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=initd&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "initdexp",
+        "initdexpo"
+      ],
+      "title": "Initial D Arcade Stage",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Initial D",
+      "variants": [
+        {
+          "shortname": "initdexp",
+          "title": "Initial D Arcade Stage (Export, Rev A) (GDS-0025A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "initdexpo",
+          "parent_shortname": "initdexp",
+          "title": "Initial D Arcade Stage (Export) (GDS-0025)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Export) (GDS-0025)"
+        }
+      ],
+      "description": "Initial D Arcade Stage (Export) is the international edition of Sega's 2002 NAOMI 2 racer based on the manga and anime of the same name. The game retains the original Japanese mountain roads and licensed vehicles, from the modest AE86 to more powerful rivals. Players compete in one-on-one races against the characters from the story, attempt personal records in Time Attack, or challenge another driver through linked cabinets. Managing speed through narrow corners and mastering individual road layouts are the keys to beating opponents.\n\nThe English-language localization used the character nicknames from Tokyopop's contemporary North American manga translation, including Tak for Takumi Fujiwara and Iggy for Itsuki. Like the Japanese edition, the export game supports magnetic cards that save the player's car, tuning progress and competitive records. The GDS-0025 and GDS-0025A discs preserve the export release and its subsequent revision, which helped introduce the series to arcades outside Japan.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=initdexp&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "initdv2j",
+        "initdv2e",
+        "initdv2ja",
+        "initdv2jo"
+      ],
+      "title": "Initial D Arcade Stage Ver. 2",
+      "year": 2003,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Initial D",
+      "variants": [
+        {
+          "shortname": "initdv2j",
+          "title": "Initial D Arcade Stage Ver. 2 (Japan, Rev B) (GDS-0026B)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Rev B"
+        },
+        {
+          "shortname": "initdv2e",
+          "parent_shortname": "initdv2j",
+          "title": "Initial D Arcade Stage Ver. 2 (Export) (GDS-0027)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Export) (GDS-0027)"
+        },
+        {
+          "shortname": "initdv2ja",
+          "parent_shortname": "initdv2j",
+          "title": "Initial D Arcade Stage Ver. 2 (Japan, Rev A) (GDS-0026A)",
+          "year": 2002,
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "initdv2jo",
+          "parent_shortname": "initdv2j",
+          "title": "Initial D Arcade Stage Ver. 2 (Japan) (GDS-0026)",
+          "year": 2002,
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "(Japan) (GDS-0026)"
+        }
+      ],
+      "description": "Initial D Arcade Stage Ver. 2 is the first major expansion of Sega's mountain-pass racing series, launched in Japanese arcades in December 2002 and associated with the 2003 arcade season. The addition of Akagi and Irohazaka brings the course selection to six, while wet-weather conditions introduce another set of handling challenges. Seven additional rivals, including Kyoko Iwase and Kenta Nakamura, broaden the Legend of the Streets campaign, alongside an expanded selection of licensed vehicles and tuning parts. The exceptionally tight hairpins of Irohazaka provide a different driving challenge from the more flowing beginner routes.\n\nThe revision also introduces the Bunta Challenge, in which players test their skills against Takumi's formidable father. Magnetic cards continue to reward repeated play with vehicle upgrades, and compatible cards from the first installment may be transferred forward. The improved content and growing competition for record times helped consolidate Initial D's arcade following in Japan and abroad. This set includes Japanese revisions of the GD-ROM and the export edition.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Initial_D_(video_game_series)#Version_2"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=initdv2j&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "initdv3e"
+      ],
+      "title": "Initial D Arcade Stage Ver. 3",
+      "year": 2004,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Initial D",
+      "variants": [
+        {
+          "shortname": "initdv3e",
+          "title": "Initial D Arcade Stage Ver. 3 (Export) (GDS-0033)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Export) (GDS-0033)"
+        }
+      ],
+      "description": "Initial D Arcade Stage Ver. 3 (Export) is the international edition of Sega's 2004 mountain-road racing game and the final numbered installment produced for NAOMI 2. Its nine courses include the newly added Shomaru and Tsuchisaka roads and a night-time, snow-covered variation of Akina. A larger cast of rivals and new licensed cars expand the competition, while changes to car handling demand a fresh approach from veterans of Version 2. In Legend of the Streets, drivers must defeat 28 regular rivals before facing the hidden challengers that stand between them and the title of street legend.\n\nTime Attack, direct competition between linked cabinets and the Bunta Challenge complement the main campaign. Magnetic cards retain each player's customized vehicle and results, and password-based rankings originally allowed times to be submitted online. This English-language GDS-0033 edition carries the third game's expanded racing content to international arcades, using the localized character names familiar to readers of the English manga.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Initial_D_(video_game_series)#Version_3"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=initdv3e&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "initdv3j",
+        "initdv3jb"
+      ],
+      "title": "Initial D Arcade Stage Ver. 3",
+      "year": 2004,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Initial D",
+      "variants": [
+        {
+          "shortname": "initdv3j",
+          "title": "Initial D Arcade Stage Ver. 3 (Japan, Rev C) (GDS-0032C)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Rev C"
+        },
+        {
+          "shortname": "initdv3jb",
+          "parent_shortname": "initdv3j",
+          "title": "Initial D Arcade Stage Ver. 3 (Japan, Rev B) (GDS-0032B)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Rev B"
+        }
+      ],
+      "description": "Initial D Arcade Stage Ver. 3, released in Japan in January 2004, is the culmination of Sega's original NAOMI 2 racing trilogy. It expands the world of Shuichi Shigeno's manga with the winding Shomaru and Tsuchisaka roads plus the particularly demanding Akina Snow course. The roster of cars and rivals grows, and the revised handling model alters the techniques needed to negotiate high-speed bends. Legend of the Streets features 28 regular opponents followed by hidden challenges; Time Attack allows players to refine their technique in different directions, weather and lighting conditions. The Bunta Challenge provides an additional escalating test against Takumi Fujiwara's father.\n\nThe series' persistent magnetic-card system enables players to build a personalized car and track their performances over repeated visits. International internet rankings fostered an active competitive community across Japan and other Asian countries, with drivers investing considerable time in learning individual courses and perfecting their lines. Version 3 became a particularly recognizable entry in the franchise before the move to more powerful arcade hardware. This Japanese release is preserved here in its Revision B and Revision C GD-ROM editions.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Initial_D_(video_game_series)#Version_3"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=initdv3j&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
         }
       ],
       "confidence": "verified",
@@ -99179,6 +100391,115 @@
     },
     {
       "shortnames": [
+        "kingrt66",
+        "kingrt66p"
+      ],
+      "title": "The King of Route 66",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "18 Wheeler",
+      "variants": [
+        {
+          "shortname": "kingrt66",
+          "title": "The King of Route 66 (Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "kingrt66p",
+          "parent_shortname": "kingrt66",
+          "title": "The King of Route 66 (prototype)",
+          "region": "North America",
+          "language": "English",
+          "version": "(prototype)"
+        }
+      ],
+      "description": "The King of Route 66 is Sega's 2002 follow-up to 18 Wheeler: American Pro Trucker, combining long-haul trucking with the spectacle of an arcade race. On a stylized journey along the famous American highway, players maneuver a large articulated truck through traffic, attach trailers and deliver freight before the deadline. The arcade campaign divides the trip into three areas with several transport sections, placing the emphasis on reaching each destination under pressure. Slipstreaming other trucks can help maintain speed, and linked cabinets allow rival drivers to compete directly.\n\nThe original NAOMI 2 cabinet featured an unusual voice-sensitive CB radio microphone alongside its oversized steering wheel, horn, gear selector, pedals and windshield-wiper controls. Drivers could call for a temporary nitro boost through the microphone and respond to radio messages to enlist other truckers in a convoy that increased their maximum speed. The horn even encouraged traffic ahead to move aside. These elaborate physical controls made the game a playful interpretation of life on the road, rather than simply a conventional car racer with trucks substituted for sports cars.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=kingrt66&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "kingyo",
+        "kingyoch"
+      ],
+      "title": "Yataimura Kingyosukui",
+      "year": 2009,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega System SP",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "kingyo",
+          "title": "Yataimura Kingyosukui (1-player, Japan, Ver 1.005)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Ver 1.005"
+        },
+        {
+          "shortname": "kingyoch",
+          "parent_shortname": "kingyo",
+          "title": "Yataimura Kingyosukui (4-player, China, Ver 1.000)",
+          "region": "China",
+          "language": "Chinese",
+          "version": "Ver 1.000"
+        }
+      ],
+      "description": "Yataimura Kingyosukui is Sega's video medal-game interpretation of kingyo-sukui, the traditional Japanese festival activity in which goldfish are caught using a paper scoop. Players maneuver a virtual scoop across a digitally rendered pond and press a button to attempt to catch a fish, with successful catches producing different medal awards according to the creature collected. Special fish and other pond inhabitants unlock bonus stages. The original four-player machine introduced in 2008 uses a horizontally mounted 42-inch plasma display, allowing participants around the table to compete or cooperate in collecting characters for shared bonuses. Sega also produced a compact single-player edition, preserving the same festival theme in a smaller cabinet.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=kingyo&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "kinst",
         "kinstb"
       ],
@@ -103950,6 +105271,43 @@
     },
     {
       "shortnames": [
+        "lamachin"
+      ],
+      "title": "L.A. Machineguns",
+      "year": 1998,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sega Model 3",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Gunblade",
+      "description": "L.A. Machineguns: Rage of the Machines is a 1998 Sega AM3 rail shooter and sequel to Gunblade NY. Set in a futuristic western United States under attack by rogue androids, it follows a special response unit riding armed hoverbikes through locations including Los Angeles, Alcatraz, Las Vegas and Yosemite. One or two players operate imposing cabinet-mounted guns with continuous fire, sweeping across groups of robots, flying enemies and heavily armed machines while the camera swoops through the 3D environments. The opening selection of missions can be tackled in different orders, leading to a final confrontation. Players must also distinguish civilians from hostile targets in the chaos.\n\nThe combination of rapid automatic fire, dramatic camera movement and hefty arcade controls makes this a very different experience from the more deliberate pistol-based shooters of the same period. Sega's Model 3 Step 2.1 hardware delivers its large-scale environments and numerous animated targets, with computer-controlled enemy and camera behavior giving battles a dynamic character. The game was eventually paired with Gunblade NY in a 2010 Wii compilation, more than a decade after its original arcade appearance.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=lamachin&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/model3.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "landbrk",
         "landbrka"
       ],
@@ -108103,7 +109461,8 @@
     },
     {
       "shortnames": [
-        "lostwsga"
+        "lostwsga",
+        "lostwsgp"
       ],
       "title": "The Lost World: Jurassic Park",
       "year": 1997,
@@ -108114,7 +109473,7 @@
       "platform": "Sega Model 3",
       "players": 2,
       "release_status": "released",
-      "version": "Revision A",
+      "version": null,
       "parent_shortname": null,
       "original_game": null,
       "series": "Jurassic Park",
@@ -108124,7 +109483,15 @@
           "title": "The Lost World: Jurassic Park (Revision A)",
           "region": "North America",
           "language": "English",
-          "version": "(Revision A)"
+          "version": "Revision A"
+        },
+        {
+          "shortname": "lostwsgp",
+          "parent_shortname": "lostwsga",
+          "title": "The Lost World: Jurassic Park (location test)",
+          "region": "North America",
+          "language": "English",
+          "version": "(location test)"
         }
       ],
       "description": "Sega's The Lost World: Jurassic Park (1997) is a spectacular two-player rail shooter based on the film. As members of a rescue expedition on Isla Sorna, players search for Ian Malcolm and Sarah Harding while surviving attacks from dinosaurs. The camera carries them through prehistoric environments as raptors and other creatures charge, and the players use tranquilizer guns to stop them.\n\nRunning on Sega Model 3 hardware, the game showcased detailed 3D dinosaurs, fast animation and large-scale cinematic set pieces. A dedicated gun cabinet made encounters feel immediate, especially when an enormous dinosaur filled the screen. Its lavish visual presentation helped establish it as a memorable successor to Sega's earlier Jurassic Park gun game.",
@@ -110614,6 +111981,55 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/cosmic.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "magtruck"
+      ],
+      "title": "Magical Truck Adventure",
+      "year": 1998,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Platform",
+      "platform": "Sega Model 3",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "magtruck",
+          "title": "Magical Truck Adventure (Export)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Export)"
+        }
+      ],
+      "description": "Magical Truck Adventure is a 1998 Sega Model 3 attraction that combines the excitement of a railway chase with the physical exertion of operating a handcar. A young adventurer named Roy joins Alma in pursuit of two villains who have stolen a stone with the power to cross time and space. The journey is seen from behind the handcar, with speeding locomotives, wild animals, broken tracks and other hazards standing between the children and their quarry.\n\nThe original cabinet is designed for cooperation. Each player pumps a resistance-equipped lever to propel the vehicle and operates a foot pedal to avoid obstacles. One pedal makes the handcar lean to the corresponding side, whereas both players must stamp together to jump a gap. A computer-controlled partner assists in solo play. Branching routes, different outcomes to the chases and four possible endings reward coordination as well as endurance.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Magical_Truck_Adventure"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=magtruck&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/model3.c"
         }
       ],
       "confidence": "verified",
@@ -117146,6 +118562,42 @@
     },
     {
       "shortnames": [
+        "mie"
+      ],
+      "title": "Sega 315-6146 MIE",
+      "year": 1998,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "System",
+      "platform": "Sega Hikaru",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "The Sega 315-6146, commonly known as the Maple Interface Engine (MIE), is a dedicated input/output microcontroller with a Z80-compatible processor. It connects Sega's Maple communications bus with arcade peripheral circuitry, including JVS interfaces, and provides serial communications, digital I/O, analog conversion and rotary counters. Both internal firmware and external program memory are supported. Used within Sega's NAOMI and Hikaru hardware families, the chip handles communication with cabinet electronics independently of the main SH-4 processor. Its preserved firmware represents a hardware component rather than an independent arcade machine.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=mie&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "miexchng"
       ],
       "title": "Money Puzzle Exchanger / Money Idol Exchanger",
@@ -121472,7 +122924,9 @@
       ],
       "description": "The Maze of the Kings is Sega's 2002 first-person light-gun adventure set in a fantasy version of ancient Egypt. One or two treasure hunters venture through deserts, waterways and pyramid chambers populated by animated mummies, monstrous guardians and traps. Instead of conventional pistols, the cabinet features magic wand-shaped shooting controllers. Players select Light, Spark or Fire as their rod's magical effect, trading the number of available shots against their strength, and point the controller away from the screen to recharge it.\n\nThe three-stage treasure hunt uses randomized room layouts and routes, so successive playthroughs need not follow the same sequence of encounters. Shooting pots and enemies reveals collectible treasure, while powerful guardians are fought against a targeting countdown that signals their impending attacks. Bonus games at the ends of stages provide another way to increase the treasure score. The unusual weapon selection and variable dungeon structure distinguish it from Sega's more straightforward rail shooters.",
       "trivia": [],
-      "tips": [],
+      "tips": [
+        "At the start of the game, on the controller adjustment screen, aim carefully at the center of the target and shoot, then press Start to skip the remaining time. The game adjusts the aim on that shot, so an imprecise one makes all the next shots miss the crosshair."
+      ],
       "scoring": [],
       "websites": [
         {
@@ -129948,6 +131402,37 @@
     },
     {
       "shortnames": [
+        "naomi2"
+      ],
+      "title": "NAOMI 2 BIOS",
+      "year": 2001,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "System",
+      "platform": "Sega NAOMI",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "NAOMI 2 is Sega's enhanced successor to the Dreamcast-derived NAOMI arcade architecture, introduced around 2000 and commercially deployed in 2001. It combines a 200 MHz Hitachi SH-4 main processor with two PowerVR2 graphics processors and the dedicated ELAN geometry chip, developed with VideoLogic technology. ELAN accelerates geometry transformation and lighting, allowing substantially more elaborate models and scenes without placing the entire geometry workload on the main CPU.\n\nThe board has 32 MB of main RAM, 32 MB of graphics memory and a further 32 MB for geometry data, alongside 8 MB dedicated to the Yamaha AICA audio system. Backward compatibility with the earlier NAOMI architecture and support for both ROM cartridges and GD-ROM installations preserved the flexibility of Sega's modular arcade platform. This BIOS set contains the system firmware required to initialize the board, configure its regional and cabinet settings, and boot its software.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "naomigd"
       ],
       "title": "NAOMI GD-ROM BIOS",
@@ -135900,6 +137385,65 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/nyny.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "oceanhun",
+        "oceanhuna"
+      ],
+      "title": "The Ocean Hunter",
+      "year": 1998,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sega Model 3",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "oceanhun",
+          "title": "The Ocean Hunter (Revision A)",
+          "language": "Japanese",
+          "version": "Revision A"
+        },
+        {
+          "shortname": "oceanhuna",
+          "parent_shortname": "oceanhun",
+          "title": "The Ocean Hunter",
+          "language": "Japanese"
+        }
+      ],
+      "description": "The Ocean Hunter, released by Sega in 1998 for Model 3 Step 2.1, is a first-person rail shooter set in a fantastical underwater world. One or two players become bounty hunters pursuing the seven legendary creatures whose attacks have made the oceans unsafe. Their expedition leads through seven distinct aquatic regions, from sunlit coral reefs and submerged ruins to dark ocean trenches, with enormous bosses inspired by mythology, including the Kraken, Leviathan and Rahab.\n\nThe cabinet's mounted underwater guns feature paired triggers that can discharge several shots in quick succession. Players must aim for exposed weak points on larger creatures, while distinguishing hostile fish from innocent divers. Rescuing a diver replenishes a life, but accidentally shooting one costs a life. The shifting light beneath the waves, dramatic changes of scale and grotesque marine creatures give the game a very different atmosphere from Sega's more familiar urban gun shooters. Deluxe cabinets even incorporate recoil feedback into the gun controllers.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/The_Ocean_Hunter"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/The_Ocean_Hunter"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=oceanhun&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/model3.c"
         }
       ],
       "confidence": "verified",
@@ -145240,6 +146784,60 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/8080bw.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "pharrier"
+      ],
+      "title": "Planet Harriers",
+      "year": 2000,
+      "developer": "Sega / Amusement Vision",
+      "publisher": "Sega / Amusement Vision",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sega Hikaru",
+      "players": 1,
+      "release_status": "released",
+      "version": "Rev A",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Space Harrier",
+      "variants": [
+        {
+          "shortname": "pharrier",
+          "title": "Planet Harriers (Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Rev A)"
+        }
+      ],
+      "description": "Planet Harriers is Sega Amusement Vision's 2000 spiritual successor to Space Harrier, bringing the earlier game's high-speed, behind-the-character shooting to the Hikaru platform. Glenn, X, Cory and Nick are four selectable Hyper Soldiers sent to protect an imperiled planet. They run and fly through colorful alien landscapes, firing ordinary shots, locking on to enemies with guided missiles and deploying powerful bombs against dense attacks and gigantic bosses.\n\nUnlike the original Space Harrier, the game has a health gauge and an economy built around gold earned during combat. Locking on to multiple enemies yields greater rewards, which can be spent at the Star Shop on equipment and recovery. The linked twin cabinet allows two players to fly together, combine lock-on attacks and recover health by bringing their characters close to one another. Opa-Opa from Fantasy Zone is a hidden playable character, reinforcing the connection between Sega's two colorful shooting franchises. Planet Harriers remained an arcade exclusive, making its elaborate cooperative mechanics particularly distinctive.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Planet_Harriers"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Planet_Harriers"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=pharrier&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
         }
       ],
       "confidence": "verified",
@@ -171894,7 +173492,10 @@
     {
       "shortnames": [
         "scud",
-        "scudau"
+        "scudau",
+        "scuddx",
+        "scuddxo",
+        "scudplusa"
       ],
       "title": "Scud Race / Sega Super GT - Twin/DX",
       "year": 1996,
@@ -171922,6 +173523,26 @@
           "region": "Australia",
           "language": "English",
           "version": "(Australia)"
+        },
+        {
+          "shortname": "scuddx",
+          "parent_shortname": "scud",
+          "title": "Scud Race / Sega Super GT - Deluxe (Revision A)",
+          "language": "Japanese",
+          "version": "Revision A"
+        },
+        {
+          "shortname": "scuddxo",
+          "parent_shortname": "scud",
+          "title": "Scud Race / Sega Super GT - Deluxe",
+          "language": "English"
+        },
+        {
+          "shortname": "scudplusa",
+          "parent_shortname": "scud",
+          "title": "Scud Race Plus / Sega Super GT Plus - Twin/DX",
+          "year": 1997,
+          "language": "Japanese"
         }
       ],
       "description": "Scud Race, released by Sega in 1996 and known in North America as Sega Super GT, is a visually striking arcade racer built around the Sega Model 3 platform. Based on the era's GT racing scene, it offers licensed high-performance cars including the Ferrari F40, McLaren F1, Porsche 911 and Dodge Viper. Players race from a behind-the-car view through four strikingly different circuits, ranging from relatively accessible daytime and nighttime routes to more demanding layouts.\n\nThe technology was a major attraction: elaborate 3D scenery, smooth high-speed driving and intricately modeled cars showcased Sega's leap beyond its Model 2 racers. Twin and deluxe cabinets could be linked for multiplayer competition, while operators could configure longer endurance-style sessions. Its handling is firmly arcade-focused, rewarding memorization of corners and skillful use of speed rather than strict simulation.\n\nAlthough it never received a conventional home-console port, Scud Race became a cult favorite among Sega racing enthusiasts and a notable showcase for the company's late-1990s arcade hardware.",
@@ -173205,6 +174826,37 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/system1.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "segasp"
+      ],
+      "title": "System SP BIOS",
+      "year": 2004,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "System",
+      "platform": "Sega System SP",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Sega System SP, also known as Spider, is a compact arcade platform introduced in 2004 and derived from the NAOMI architecture. It retains the 200 MHz Hitachi SH-4 processor, PowerVR2 graphics and Yamaha AICA audio, with 32 MB of main memory, 16 MB of graphics memory and 8 MB of sound memory. Rather than relying on the conventional separate NAOMI cartridge or DIMM arrangement, System SP incorporates flash storage and a CompactFlash interface. An optional communications board equipped with an AMD Au1500 processor provides Ethernet connectivity.\n\nThe BIOS initializes this integrated hardware and its storage and peripheral interfaces. The preserved firmware also includes revisions of the network board software, reflecting the modular communications facilities of the platform rather than a separate playable title.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
         }
       ],
       "confidence": "verified",
@@ -177108,6 +178760,42 @@
     },
     {
       "shortnames": [
+        "sgdrvsim"
+      ],
+      "title": "Driving Simulator",
+      "year": 2007,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Sega Driving Simulator is a Japanese professional driver-training installation based on NAOMI 2 hardware, originally announced in 2001 in cooperation with Koyama Traffic Education Service. Unlike a conventional racing game, it teaches road awareness and vehicle handling in simulated traffic. Three 29-inch monitors provide a wide view from the driver's seat, while a realistic dashboard, steering wheel, pedals, gear selector and vehicle feedback reproduce the experience of operating a car. The training system can even check whether the driver has performed required visual safety checks. Steering resistance and vibration simulate conditions such as loss of traction and anti-lock braking. The preserved software set is catalogued with a 2007 date, several years after the simulator's original announcement.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=sgdrvsim&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "sgemf",
         "pfghtj",
         "sgemfa",
@@ -177297,6 +178985,68 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/system24.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "sgnascar",
+        "sgnascaro"
+      ],
+      "title": "NASCAR Arcade",
+      "year": 2000,
+      "developer": "Sega / Electronic Arts",
+      "publisher": "Sega / Electronic Arts",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega Hikaru",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "sgnascar",
+          "title": "NASCAR Arcade (Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "sgnascaro",
+          "parent_shortname": "sgnascar",
+          "title": "NASCAR Arcade (original)",
+          "region": "North America",
+          "language": "English",
+          "version": "(original)"
+        }
+      ],
+      "description": "NASCAR Arcade, also promoted as NASCAR Rubbin' Racing, is Sega Rosso's 2000 stock-car racer developed with an Electronic Arts licensing arrangement. Based on the 1999 NASCAR Winston Cup season, it features actual competitors and sponsor-liveried vehicles on three real circuits: Talladega Superspeedway, Richmond International Raceway and Watkins Glen International. The challenge is to fight through the field, complete the race within the time allowance and secure a podium finish. Time can be extended by fighting up through the field or, in time-attack and multiplayer racing, completing laps. Choosing the proper racing line and maintaining momentum are especially important in tightly packed races.\n\nIts dedicated driving cabinet offers steering, pedals, a four-speed manual shifter or automatic transmission, selectable camera views and linked multiplayer racing. A hidden fictional Team Sega circuit becomes available once the machine has recorded 700 plays. The soundtrack was performed by Sons of Angels, the rock project later known as Crush 40. Developed for Sega's relatively short-lived Hikaru board, NASCAR Arcade was an officially licensed alternative to the fictional stock-car racing of the Daytona USA series.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/NASCAR_Arcade"
+        },
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/NASCAR_Arcade"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=sgnascar&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
         }
       ],
       "confidence": "verified",
@@ -181354,6 +183104,43 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/segas16b.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "skichamp"
+      ],
+      "title": "Ski Champ",
+      "year": 1998,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega Model 3",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Sega Ski",
+      "description": "Ski Champ is a 1998 downhill skiing game developed by Sega for Model 3 Step 2.0, following Sega Ski Super G. The skier descends spectacular mountain courses viewed from behind, navigating branching routes and reacting to unexpected events such as avalanches, herds of deer and passing trains. Players select from four skiers with different handling characteristics and traverse three of the game's five available stages in a run. The standing cabinet's foot platform can slide sideways and tilt, so steering involves shifting the body rather than simply moving a joystick; buttons on the poles allow tighter turns. Linked machines support competitive skiing for up to four participants.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=skichamp&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/model3.c"
         }
       ],
       "confidence": "verified",
@@ -185859,6 +187646,55 @@
     },
     {
       "shortnames": [
+        "soulsurf"
+      ],
+      "title": "Soul Surfer",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": "Rev A",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "soulsurf",
+          "title": "Soul Surfer (Rev A)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Rev A)"
+        }
+      ],
+      "description": "Soul Surfer is Sega's 2002 NAOMI 2 surfing simulator, built around a moving surfboard controller rather than a conventional joystick. The player chooses one of four surfers and attempts to ride changing ocean waves while earning points with maneuvers such as aerial tricks, turns and late takeoffs. Swinging and tilting the board controls direction and the tightness of a turn, while pressing down on its tail performs tricks whose success depends on position and timing.\n\nThe waves themselves are an active part of the challenge: their changing shape and movement call for constant adjustments to speed and position. Eight principal stages and additional content take the surfers through varied conditions, with more than 30 tricks available to each character. The combination of real-time wave simulation and a controller that translates weight shifts into surfing movements makes Soul Surfer an unusual example of Sega's full-body sports attractions.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Soul_Surfer"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=soulsurf&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "soutenry"
       ],
       "title": "Soutenryu",
@@ -189053,7 +190889,7 @@
       "category": "original",
       "genre": "Fighter",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -189094,7 +190930,7 @@
       "category": "original",
       "genre": "Fighter",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
       "version": "Revision C",
       "parent_shortname": null,
@@ -190685,7 +192521,9 @@
     {
       "shortnames": [
         "srally2",
-        "srally2dx"
+        "srally2dx",
+        "srally2p",
+        "srally2pa"
       ],
       "title": "Sega Rally 2: Sega Rally Championship",
       "year": 1998,
@@ -190711,6 +192549,22 @@
           "parent_shortname": "srally2",
           "title": "Sega Rally 2: Sega Rally Championship Deluxe",
           "language": "English"
+        },
+        {
+          "shortname": "srally2p",
+          "parent_shortname": "srally2",
+          "title": "Sega Rally 2: Sega Rally Championship (prototype, 29 Dec 1997)",
+          "region": "North America",
+          "language": "English",
+          "version": "(prototype, 29 Dec 1997)"
+        },
+        {
+          "shortname": "srally2pa",
+          "parent_shortname": "srally2",
+          "title": "Sega Rally 2: Sega Rally Championship (prototype, 8 Dec 1997)",
+          "region": "North America",
+          "language": "English",
+          "version": "(prototype, 8 Dec 1997)"
         }
       ],
       "description": "Sega Rally 2 (1998) brought Sega's influential rally-driving series to the Model 3 arcade hardware, with greatly expanded polygonal scenery, more detailed cars and an emphasis on sliding through corners at speed. Drivers tackle different surfaces and weather conditions, adapting their braking and steering to gravel, dirt and tarmac. Cars inspired by actual rally machinery, together with force-feedback steering, pedals and a handbrake on suitable cabinets, made the experience feel more physical than a conventional arcade racer.\n\nThe sequel built upon Sega Rally Championship's celebrated drift-friendly handling and time-extended course progression. Its deluxe and linked twin cabinets added a social, competitive dimension, while the impressive Model 3 presentation made Sega Rally 2 a late-1990s showcase for Sega's dedicated racing hardware.",
@@ -195306,7 +197160,7 @@
       "category": "original",
       "genre": "Shooter",
       "platform": "Arcade",
-      "players": 2,
+      "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -195371,7 +197225,7 @@
       "category": "prototype",
       "genre": "Shooter",
       "platform": "Arcade",
-      "players": 2,
+      "players": 1,
       "release_status": "prototype",
       "version": null,
       "parent_shortname": "steeltal",
@@ -200069,6 +201923,47 @@
     },
     {
       "shortnames": [
+        "swracer"
+      ],
+      "title": "Star Wars: Racer Arcade",
+      "year": 2000,
+      "developer": "Sega / Lucas Arts",
+      "publisher": "Sega / Lucas Arts",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega Hikaru",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Star Wars Arcade",
+      "description": "Star Wars: Racer Arcade is Sega AM5 and LucasArts' 2000 arcade adaptation of the podracing sequence from Star Wars: Episode I - The Phantom Menace. It is a distinct production from the home game Star Wars Episode I: Racer, designed around the specialized Hikaru hardware and a cockpit-style cabinet. Players compete as Anakin Skywalker or Sebulba on four courses of increasing difficulty, including the Boonta Eve Classic. Expert play and accumulated machine usage can unlock the additional racers Ben Quadinaros and Gasgano.\n\nInstead of a steering wheel, two independent throttle levers control the pod's engines. Pushing both forward accelerates, while applying different amounts of thrust steers through corners and narrow passages. A brake lever helps manage speed, and a limited supply of three boosts per race makes their timing important. The cockpit perspective and unusual engine controls give the game a distinctive physical character. It was offered in deluxe and linked racing configurations and was Sega's last arcade release based on the Star Wars franchise.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Star_Wars:_Racer_Arcade"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=swracer&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "sws"
       ],
       "title": "Super World Stadium",
@@ -200475,7 +202370,8 @@
     {
       "shortnames": [
         "swtrilgy",
-        "swtrilgya"
+        "swtrilgya",
+        "swtrilgyp"
       ],
       "title": "Star Wars Trilogy Arcade",
       "year": 1998,
@@ -200503,6 +202399,14 @@
           "parent_shortname": "swtrilgy",
           "title": "Star Wars Trilogy Arcade",
           "language": "English"
+        },
+        {
+          "shortname": "swtrilgyp",
+          "parent_shortname": "swtrilgy",
+          "title": "Star Wars Trilogy Arcade (location test, 16.09.98)",
+          "region": "North America",
+          "language": "English",
+          "version": "(location test, 16.09.98)"
         }
       ],
       "description": "Star Wars Trilogy Arcade is Sega's lavish 1998 Model 3 shooting attraction based on the three original Star Wars films. The player relives famous sequences, including the Death Star attack, the battle of Hoth and the forest battle on Endor, using a joystick-controlled targeting reticle to destroy Imperial ships, walkers and other threats. The arcade cabinet's large display, music and voice samples are designed to make the journey feel like an interactive collection of film set pieces.\n\nSpecial event prompts occasionally allow actions outside ordinary shooting, and boss confrontations include encounters with Darth Vader and Boba Fett. The missions vary between spacecraft combat, vehicle-based battles and on-foot action, making the game broader than a single continuous rail shooter.\n\nSega's powerful Model 3 graphics hardware gives the scenes sweeping polygonal environments and dense action, while recognizable sound and settings provide much of the emotional impact. The game is remembered as one of the major licensed arcade spectacles of the late 1990s, and one never given a straightforward contemporary home conversion.",
@@ -204594,6 +206498,60 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/armedf.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "tetgiant",
+        "tetgiano"
+      ],
+      "title": "Tetris Giant / Tetris Dekaris",
+      "year": 2009,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Sega System SP",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "tetgiant",
+          "title": "Tetris Giant / Tetris Dekaris (Ver.2.000)",
+          "region": "North America",
+          "language": "English",
+          "version": "Ver.2.000"
+        },
+        {
+          "shortname": "tetgiano",
+          "parent_shortname": "tetgiant",
+          "title": "Tetris Giant / Tetris Dekaris (MDA-C0076)",
+          "region": "North America",
+          "language": "English",
+          "version": "(MDA-C0076)"
+        }
+      ],
+      "description": "Tetris Giant, released in Japan as Tetris Dekaris in December 2009, is Sega's oversized interpretation of the classic falling-block puzzle for System SP hardware. The most striking Japanese cabinet uses a 70-inch projection screen and enormous ball-top joysticks operated with both hands. Sega calls these controllers Deka Levers; they incorporate vibration feedback and buttons for rotating the falling pieces. The original playing field is compressed to just six columns and seven rows, making careful placements essential because mistakes rapidly consume the available space.\n\nFive modes cover solo score and line challenges, two-player competition, and cooperative versions of the two solo modes. Cooperative play joins the players' portions of the field into a wider puzzle and allows them to exchange pieces. In competitive play, clearing several lines can make the opponent's pieces descend faster and cause their controller to vibrate. The cabinet's projection screen could even be removed for display on a larger surface at special events, emphasizing the game's origins as a social arcade attraction.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=tetgiant&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_segasp.c"
         }
       ],
       "confidence": "verified",
@@ -219991,6 +221949,7 @@
     {
       "shortnames": [
         "vf3",
+        "vf3a",
         "vf3c",
         "vf3tb"
       ],
@@ -220001,7 +221960,7 @@
       "category": "original",
       "genre": "Fighter",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -220014,6 +221973,14 @@
           "region": "North America",
           "language": "English",
           "version": "Revision D"
+        },
+        {
+          "shortname": "vf3a",
+          "parent_shortname": "vf3",
+          "title": "Virtua Fighter 3 (Revision A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Revision A"
         },
         {
           "shortname": "vf3c",
@@ -220057,6 +222024,294 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/model3.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vf4",
+        "vf4b",
+        "vf4o"
+      ],
+      "title": "Virtua Fighter 4 Version C",
+      "year": 2001,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Fighter",
+      "variants": [
+        {
+          "shortname": "vf4",
+          "title": "Virtua Fighter 4 Version C (GDS-0012C)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GDS-0012C)"
+        },
+        {
+          "shortname": "vf4b",
+          "parent_shortname": "vf4",
+          "title": "Virtua Fighter 4 (Rev B) (GDS-0012B)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev B"
+        },
+        {
+          "shortname": "vf4o",
+          "parent_shortname": "vf4",
+          "title": "Virtua Fighter 4 (GDS-0012)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GDS-0012)"
+        }
+      ],
+      "description": "Virtua Fighter 4 is Sega AM2's landmark 2001 return to the three-dimensional martial arts series. Powered by NAOMI 2, it features 13 principal fighters, including the newcomers Lei-Fei, a Shaolin practitioner, and Vanessa Lewis, a mixed martial artist. The game returns to the traditional punch, kick and guard buttons, abandoning Virtua Fighter 3's dedicated escape button in favor of precisely timed joystick evasion. Its various ring boundaries and walls introduce tactical opportunities for knockouts, ring-outs, wall rebounds and follow-up attacks.\n\nThe combat is built around the interaction of fast strikes, throws, guarding and movement, with an extensive repertoire of techniques for each character. Careful timing, distance control and recovery after falls matter much more than indiscriminate attacking. The detailed character animation and richly lit arenas, including the visible traces left by fighters on certain surfaces, demonstrate the advantages of Sega's upgraded graphics architecture.\n\nVirtua Fighter 4 also transformed arcade competition through VF.NET, a system combining magnetic player cards and networked records. Players could build ranks, preserve results and customize their characters across repeated visits, helping make persistent player profiles an arcade standard in Japan. The Version C set represents the GDS-0012C GD-ROM revision of the original game, preceding the more extensive Evolution update. Earlier GD-ROM revisions are also preserved in this family.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vf4&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vf4cart"
+      ],
+      "title": "Virtua Fighter 4",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Fighter",
+      "variants": [
+        {
+          "shortname": "vf4cart",
+          "title": "Virtua Fighter 4 (World)",
+          "region": "World",
+          "language": "English",
+          "version": "(World)"
+        }
+      ],
+      "description": "This World edition of Virtua Fighter 4 is the dedicated NAOMI 2 ROM-cartridge version of Sega AM2's acclaimed fighting game, rather than one of the Japanese GDS-0012 GD-ROM releases. Its cartridge, identified as 840-0080C, holds the program and graphics data in semiconductor memory and dispenses with the optical drive and DIMM media-loading arrangement.\n\nThe game retains the original fourth installment's 13 principal martial artists and three-button punch, kick and guard system. Players fight in detailed three-dimensional arenas, using timed evasions, counters, throws and wall attacks to defeat opponents. Ring boundaries affect strategy, since a ring-out can be just as decisive as depleting an opponent's health. The international cartridge is part of the original Virtua Fighter 4 generation, not the subsequent Evolution roster expansion.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vf4cart&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vf4evo",
+        "vf4evoa",
+        "vf4evob"
+      ],
+      "title": "Virtua Fighter 4: Evolution",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Fighter",
+      "variants": [
+        {
+          "shortname": "vf4evo",
+          "title": "Virtua Fighter 4: Evolution (Version B) (Japan) (GDS-0024C)",
+          "region": "Japan",
+          "language": "Japanese",
+          "version": "Version B"
+        },
+        {
+          "shortname": "vf4evoa",
+          "parent_shortname": "vf4evo",
+          "title": "Virtua Fighter 4: Evolution (Japan) (GDS-0024A)",
+          "region": "Japan",
+          "language": "English",
+          "version": "(Japan) (GDS-0024A)"
+        },
+        {
+          "shortname": "vf4evob",
+          "parent_shortname": "vf4evo",
+          "title": "Virtua Fighter 4: Evolution (Version B) (Japan) (GDS-0024B)",
+          "region": "Japan",
+          "language": "English",
+          "version": "Version B"
+        }
+      ],
+      "description": "Virtua Fighter 4: Evolution, launched by Sega AM2 in 2002, substantially reworks the original Virtua Fighter 4 on NAOMI 2. The roster grows to 15 principal fighters with Goh Hinogami, a judo specialist, and Brad Burns, a Muay Thai kickboxer. The existing martial artists receive additional techniques, revised stances and extensive balancing changes. Vanessa Lewis, whose original fighting styles included Muay Thai, is reworked around offensive and defensive Vale Tudo styles. The familiar punch, kick and guard layout remains, but returning players must reconsider many established tactics.\n\nThe arenas are revised visually, and the arcade single-player experience gains objectives that reward particular techniques or quick victories with customization items and fight money. VF.NET expands its events and character personalization options, deepening the competitive culture established by Virtua Fighter 4. This entry represents the Japanese GD-ROM release, including GDS-0024C, identified as Version B, rather than the separate World cartridge edition. Evolution became one of the most celebrated refinements of Sega's technical fighting system and was subsequently adapted to PlayStation 2.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vf4evo&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vf4evoct"
+      ],
+      "title": "Virtua Fighter 4: Evolution",
+      "year": 2002,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Fighter",
+      "variants": [
+        {
+          "shortname": "vf4evoct",
+          "title": "Virtua Fighter 4: Evolution (World)",
+          "region": "World",
+          "language": "English",
+          "version": "(World)"
+        }
+      ],
+      "description": "This is the international ROM-cartridge edition of Virtua Fighter 4: Evolution, released for NAOMI 2 in 2002 on cartridge 840-0106C. Unlike the Japanese GD-ROM editions, the board contains the program and assets in onboard ROM chips. It brings the Evolution update to operators without requiring the optical media configuration.\n\nEvolution's most conspicuous changes are the inclusion of judo fighter Goh Hinogami and Muay Thai specialist Brad Burns, alongside substantial revisions to the original 13 fighters. Dozens of new moves, altered stances and updated arenas give veterans new combinations to master while retaining the series' emphasis on timed evasions, guarding, throws and positional control. It is distinct from the original World cartridge of Virtua Fighter 4 and represents the expanded 2002 generation of the game.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vf4evoct&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vf4tuned",
+        "vf4tuneda",
+        "vf4tunedd"
+      ],
+      "title": "Virtua Fighter 4: Final Tuned",
+      "year": 2004,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Fighter",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Fighter",
+      "variants": [
+        {
+          "shortname": "vf4tuned",
+          "title": "Virtua Fighter 4: Final Tuned (Ver. B) (GDS-0036F)",
+          "region": "North America",
+          "language": "English",
+          "version": "Ver. B"
+        },
+        {
+          "shortname": "vf4tuneda",
+          "parent_shortname": "vf4tuned",
+          "title": "Virtua Fighter 4: Final Tuned (Rev A) (GDS-0036A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Rev A"
+        },
+        {
+          "shortname": "vf4tunedd",
+          "parent_shortname": "vf4tuned",
+          "title": "Virtua Fighter 4: Final Tuned (Ver. A) (GDS-0036D)",
+          "region": "North America",
+          "language": "English",
+          "version": "Ver. A"
+        }
+      ],
+      "description": "Virtua Fighter 4: Final Tuned is the definitive arcade revision of Sega AM2's fourth Virtua Fighter, released in Japanese amusement centers in July 2004. It retains Evolution's 15 principal characters while refining combat balance, adding techniques and further adjusting the stages. Its emphasis is on polishing a mature competitive system rather than introducing an entirely new roster.\n\nThe new Challenge Mode offers branching paths in which the player must complete specific combat objectives, such as executing a set number of throws or aerial combinations. A title system recognizes different styles of play, and players with existing Evolution cards could carry forward ranks, records and collected items. Final Tuned was never given its own home console release, making it a particularly noteworthy arcade exclusive in the series. The preserved GD-ROM family includes Version B, GDS-0036F, and earlier revisions.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Virtua_Fighter_4#Virtua_Fighter_4:_Final_Tuned"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vf4tuned&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
         }
       ],
       "confidence": "verified",
@@ -221899,7 +224154,9 @@
     {
       "shortnames": [
         "von2",
-        "von254g"
+        "von254g",
+        "von2a",
+        "von2o"
       ],
       "title": "Cyber Troopers Virtual-On: Oratorio Tangram",
       "year": 1998,
@@ -221927,6 +224184,20 @@
           "parent_shortname": "von2",
           "title": "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.4",
           "language": "English"
+        },
+        {
+          "shortname": "von2a",
+          "parent_shortname": "von2",
+          "title": "Cyber Troopers Virtual-On: Oratorio Tangram (Revision A)",
+          "region": "North America",
+          "language": "English",
+          "version": "Revision A"
+        },
+        {
+          "shortname": "von2o",
+          "parent_shortname": "von2",
+          "title": "Cyber Troopers Virtual-On: Oratorio Tangram",
+          "language": "English"
         }
       ],
       "description": "Cyber Troopers Virtual-On: Oratorio Tangram is Sega's 1998 sequel to the original Virtual-On, featuring high-speed one-on-one combat between giant humanoid robots known as Virtuaroids. Players maneuver through 3D arenas, managing distance, jumps, dashes, and weapon attacks while attempting to outmaneuver another pilot or a computer-controlled rival. The series is especially associated with its distinctive paired flight-stick controls.\n\nThe AdvanceMAME entry represents the early Model 3 arcade release of Oratorio Tangram, also known as M.S.B.S. version 5.2. Later revisions, including 5.4 and 5.6, altered and extended the game on subsequent arcade hardware. Its combination of arena fighting and mech piloting helped give Sega's 3D arcade catalog a style quite different from its conventional fighting games.",
@@ -221948,6 +224219,60 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/model3.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "von4"
+      ],
+      "title": "Cyber Troopers Virtual-On 4: Force",
+      "year": 2001,
+      "developer": "Sega / Hitmaker",
+      "publisher": "Sega / Hitmaker",
+      "category": "original",
+      "genre": "Shooter",
+      "platform": "Sega Hikaru",
+      "players": 1,
+      "release_status": "released",
+      "version": "Rev E",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtual On - Cyber Troopers",
+      "variants": [
+        {
+          "shortname": "von4",
+          "title": "Cyber Troopers Virtual-On 4: Force (Rev E)",
+          "region": "North America",
+          "language": "English",
+          "version": "(Rev E)"
+        }
+      ],
+      "description": "Cyber Troopers Virtual-On Force, developed by Hitmaker and released by Sega in 2001, is the third major arcade installment in the Virtual-On series and the last commercial title for the Hikaru platform. Its central innovation is two-against-two combat, allowing four players in linked cabinets to pilot giant combat machines known as Virtuaroids. Each robot has its own weapons, mobility and effective combat distances, and the addition of a partner changes the emphasis from individual duels to coordinated attacks and defensive teamwork.\n\nThe characteristic twin-stick controls combine directional movements to turn, dash, leap and engage different weapons. Defeating the opposing leader ends a battle, while a fallen wingman can be revived through a shared-health mechanic. The rescue dash helps a surviving pilot reach and assist a teammate. A magnetic card system preserves individual progression and can grant access to new machines as players advance. First confined to Japanese arcades, Force eventually received a dedicated Xbox 360 adaptation in 2010, almost a decade after its debut.",
+      "trivia": [],
+      "tips": [
+        "To create a pilot card, press the Test button to open the GAME TEST MENU, enter GAME ASSIGNMENTS, set GAME START MODE to VENDOR and exit. The cabinet becomes the Virtual-On Force Terminal: insert coins, choose to make a new card, enter the pilot name and select a Virtuaroid. When the card is dispensed, return to the test menu and set GAME START MODE back to GAME.",
+        "To play with the pilot card, start a normal game and press the Insert Card button on the selection screen, before confirming with Start. Only the last card created is kept.",
+        "The card reader is available with the Country option set to Export, in English, or Japan, in Japanese. The USA version doesn't support the cards."
+      ],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Cyber_Troopers_Virtual-On_4:_Force_(Arcade)"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=von4&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/hikaru.c"
         }
       ],
       "confidence": "verified",
@@ -222150,7 +224475,8 @@
     {
       "shortnames": [
         "vs2",
-        "vs215"
+        "vs215",
+        "vs215o"
       ],
       "title": "Virtua Striker 2",
       "year": 1997,
@@ -222159,7 +224485,7 @@
       "category": "original",
       "genre": "Sports",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -222180,6 +224506,14 @@
           "region": "USA",
           "language": "English",
           "version": "(Step 1.5, Export, USA)"
+        },
+        {
+          "shortname": "vs215o",
+          "parent_shortname": "vs2",
+          "title": "Virtua Striker 2 (Step 1.5, Japan, test/debug?)",
+          "region": "Japan",
+          "language": "English",
+          "version": "(Step 1.5, Japan, test/debug?)"
         }
       ],
       "description": "Virtua Striker 2 is Sega's 1997 Model 3 sequel to its pioneering 3D arcade football game. International sides compete in brisk, stadium-based matches viewed from a fixed television-like camera. Rather than simulating every tactical detail, it concentrates on instant pick-up-and-play action: an eight-way stick and a small group of buttons handle passing, shooting, and defending, with automatic player selection keeping the pace brisk.\n\nThe polygonal players, animated crowds, and dramatic camera work helped make it a showcase for Sega's arcade hardware. It also began an unusually long cycle of progressively updated Virtua Striker 2 editions, culminating in late-1990s revisions that led toward the Dreamcast version. Its accessible controls made it particularly well suited to head-to-head competition in an amusement arcade.",
@@ -222222,7 +224556,7 @@
       "category": "original",
       "genre": "Sports",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -222320,7 +224654,12 @@
     {
       "shortnames": [
         "vs2v991",
-        "vs299"
+        "vs299",
+        "vs29915",
+        "vs29915a",
+        "vs29915j",
+        "vs299a",
+        "vs299j"
       ],
       "title": "Virtua Striker 2 '99.1",
       "year": 1998,
@@ -222329,7 +224668,7 @@
       "category": "original",
       "genre": "Sports",
       "platform": "Sega Model 3",
-      "players": 1,
+      "players": 2,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
@@ -222350,6 +224689,46 @@
           "region": "USA",
           "language": "English",
           "version": "(Export, USA)"
+        },
+        {
+          "shortname": "vs29915",
+          "parent_shortname": "vs2v991",
+          "title": "Virtua Striker 2 '99.1 (Step 1.5, Export, USA, Revision B)",
+          "region": "USA",
+          "language": "English",
+          "version": "Revision B"
+        },
+        {
+          "shortname": "vs29915a",
+          "parent_shortname": "vs2v991",
+          "title": "Virtua Striker 2 '99 (Step 1.5, Export, USA)",
+          "region": "USA",
+          "language": "English",
+          "version": "(Step 1.5, Export, USA)"
+        },
+        {
+          "shortname": "vs29915j",
+          "parent_shortname": "vs2v991",
+          "title": "Virtua Striker 2 '99.1 (Step 1.5, Japan, Revision B)",
+          "region": "Japan",
+          "language": "English",
+          "version": "Revision B"
+        },
+        {
+          "shortname": "vs299a",
+          "parent_shortname": "vs2v991",
+          "title": "Virtua Striker 2 '99 (Export, USA, Revision A)",
+          "region": "USA",
+          "language": "English",
+          "version": "Revision A"
+        },
+        {
+          "shortname": "vs299j",
+          "parent_shortname": "vs2v991",
+          "title": "Virtua Striker 2 '99.1 (Japan, Revision B)",
+          "region": "Japan",
+          "language": "English",
+          "version": "Revision B"
         }
       ],
       "description": "Virtua Striker 2 '99.1 is a late Model 3 revision of Sega's fast-paced 3D arcade football sequel. The fundamental game remains recognizably Virtua Striker 2: players select an international team, switch automatically to the player nearest the action, and combine quick passes, tackles, and charged shots in short stadium matches. The '99.1 designation marks a particular stage in Sega's succession of updated arcade versions, following the '98 and '99 revisions and preceding the later 2000-era releases. It is best approached as a historically distinct tournament-era update, not an entirely new installment.",
@@ -223254,6 +225633,115 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/vsnes.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vstrik3"
+      ],
+      "title": "Virtua Striker 3",
+      "year": 2001,
+      "developer": "Sega",
+      "publisher": "Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Striker",
+      "variants": [
+        {
+          "shortname": "vstrik3",
+          "title": "Virtua Striker 3 (GDS-0006)",
+          "region": "North America",
+          "language": "English",
+          "version": "(GDS-0006)"
+        }
+      ],
+      "description": "Virtua Striker 3 is the 2001 NAOMI 2 installment of Sega Amusement Vision's arcade football series. Players select from 32 national sides and compete in a world tournament, or challenge another player in a head-to-head match. The traditional joystick and three action buttons make the game immediately accessible: short passes build attacks, long passes and crosses cover greater distances, and holding the shoot button determines the power of a strike. Matches are presented from an elevated television-style perspective with fully modeled players and stadiums.\n\nThis installment introduces offside decisions and yellow and red cards, adds more sophisticated player animation and permits formation changes at halftime. These adjustments expand the tactical choices without sacrificing the series' brisk coin-operated pace. This GDS-0006 edition is distributed on GD-ROM, distinct from the World ROM-cartridge sets.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Virtua_Striker"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vstrik3&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "vstrik3c",
+        "vstrik3co"
+      ],
+      "title": "Virtua Striker 3",
+      "year": 2001,
+      "developer": "Amusement Vision / Sega",
+      "publisher": "Amusement Vision / Sega",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Sega NAOMI 2",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Virtua Striker",
+      "variants": [
+        {
+          "shortname": "vstrik3c",
+          "title": "Virtua Striker 3 (World, Rev B)",
+          "region": "World",
+          "language": "English",
+          "version": "Rev B"
+        },
+        {
+          "shortname": "vstrik3co",
+          "parent_shortname": "vstrik3c",
+          "title": "Virtua Striker 3 (World)",
+          "region": "World",
+          "language": "English",
+          "version": "(World)"
+        }
+      ],
+      "description": "Virtua Striker 3 (World) is the international NAOMI 2 ROM-cartridge edition of Sega Amusement Vision's 2001 football game. Its cartridge format, including the 840-0061C board and the preserved World Revision B, distinguishes it from the GD-ROM release. Players compete with one of 32 national teams in rapid tournament matches, using dedicated buttons for short passes, long passes and shots. Offside rules, disciplinary cards and formation changes at halftime add tactical considerations to the accessible three-button control scheme.\n\nThe game's lighter side is represented by the hidden F.C. Sega and F.C. Sonic teams. Special sequences at the selection and victory screens reveal these bonus opponents and selectable squads. A hidden ranking mode also gives accomplished players an alternative competitive challenge.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Virtua_Striker"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=vstrik3c&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
         }
       ],
       "confidence": "verified",
@@ -225509,51 +227997,6 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=wccf234j&lang=en"
-        }
-      ],
-      "sources": [
-        {
-          "type": "source_code",
-          "url": null,
-          "path": "mame/drivers/dc_naomi.c"
-        }
-      ],
-      "confidence": "verified",
-      "research_notes": []
-    },
-    {
-      "shortnames": [
-        "wccf2chk"
-      ],
-      "title": "World Club Champion Football Serie A 2002-2003 Drive Checker",
-      "year": 2004,
-      "developer": "Hitmaker / Sega",
-      "publisher": "Hitmaker / Sega",
-      "category": "original",
-      "genre": "Sports",
-      "platform": "Sega NAOMI",
-      "players": 2,
-      "release_status": "released",
-      "version": null,
-      "parent_shortname": null,
-      "original_game": null,
-      "variants": [
-        {
-          "shortname": "wccf2chk",
-          "title": "World Club Champion Football Serie A 2002-2003 Drive Checker (CDV-10007)",
-          "region": "North America",
-          "language": "English",
-          "version": "(CDV-10007)"
-        }
-      ],
-      "description": "The 2002-2003 Drive Checker (CDV-10007) is diagnostic media associated with Sega and Hitmaker's NAOMI 2 satellite-terminal installation. The preserved disc contains a Windows optical-drive ejector utility for the central computer. It is intended for service and maintenance of the optical-media hardware rather than as an independently playable arcade title.",
-      "trivia": [],
-      "tips": [],
-      "scoring": [],
-      "websites": [
-        {
-          "type": "reference",
-          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=wccf2chk&lang=en"
         }
       ],
       "sources": [
@@ -228251,6 +230694,42 @@
         {
           "type": "reference",
           "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=wldkicks&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/dc_naomi.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "wldrider"
+      ],
+      "title": "Wild Riders",
+      "year": 2001,
+      "developer": "Wow Entertainment / Sega",
+      "publisher": "Wow Entertainment / Sega",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Sega NAOMI 2",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Wild Riders is a 2001 motorcycle action game by Sega's Wow Entertainment for NAOMI 2. The player chooses Keith Raven or Trish Moon, a biker fleeing police pursuit through the sprawling Massive City. Instead of racing for a conventional lap time, the player must stay ahead of the pursuing police, with an on-screen distance gauge replacing the familiar countdown. Successful maneuvers buy breathing room, while collisions allow the pursuers to close in.\n\nThe cabinet uses motorcycle handlebars with a twist throttle and brakes, and the entire handlebar assembly can be pulled upward to jump ramps or pushed forward to slide beneath roadblocks. Color-coded cues indicate opportunities for these maneuvers. Smashing obstacles in succession earns larger scores, making the escape a combination of stunt timing and route reading. Its cel-shaded polygonal graphics, comic-book panels and animated character reactions give the chase a striking graphic-novel aesthetic unusual among motorcycle arcade games of its period.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=wldrider&lang=en"
         }
       ],
       "sources": [
