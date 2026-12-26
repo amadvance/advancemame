@@ -9,7 +9,7 @@
  * The OSD can display the game bitmap without a copy, while the next frame is
  * emulated, if the game writes it only at the end of the frame, or if the
  * OpenGL rendering is in use (osdgl.h). With OpenGL, the full refresh makes
- * the bitmap transparent.
+ * the bitmap transparent, and the bitmap always has 32 bits.
  * The game can complete the bitmap in a function queued to the asynchronous
  * thread of the OSD, while the next frame is emulated (video_update_async()).
  * The snapshots are saved by the OSD.
@@ -153,6 +153,13 @@ int video_init(void)
 	/* initialize the display through the artwork (and eventually the OSD) layer */
 	if (artwork_create_display(&params, direct_rgb_components, artcallbacks))
 		return 1;
+
+	/*
+	 * Only now it's known if OpenGL is in use, and then the OSD expects a bitmap
+	 * with 32 bits. The pens follow it in palette_init().
+	 */
+	if (osd_gl_is_active())
+		Machine->color_depth = 32;
 
 	/* the create display process may update the vector width/height, so recompute */
 	if (Machine->drv->video_attributes & VIDEO_TYPE_VECTOR)

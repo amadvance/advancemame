@@ -78,7 +78,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		doesn't run at full speed, before skipping frames.
 	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2,
 		System SP and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
-		Sega Model 3, Hikaru and Namco System 246 games. The default `misc_render auto` selects it if the
+		Sega Model 2, Model 3, Hikaru, Namco System 22 and 246, and Gaelco 3D games. The default `misc_render auto` selects it if the
 		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
 		and `drm` drivers. The images are drawn with the resolution of the video mode,
 		selected by the `display_magnify` option.

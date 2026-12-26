@@ -21,11 +21,16 @@
  * doesn't run at full speed) the textures are point sampled instead of
  * bilinear filtered. The mode changes only at VBLANK, after the rendering
  * of the frame has finished.
+ *
+ * With OpenGL the polygons are only decoded here, and drawn by gaelco3dgl.c in
+ * the resolution of the output.
  */
 
 #include "driver.h"
 #include "gaelco3d.h"
+#include "osdgl.h"
 #include "vidhrdw/polylgcy.h"
+#include "vidhrdw/gaelco3dgl.h"
 
 UINT8* gaelco3d_texture;
 UINT8* gaelco3d_texmask;
@@ -49,14 +54,7 @@ static UINT32 polydata_count;
 static poly_manager* poly;
 static int render_pending;
 static int bilinear_filter;
-
-struct gaelco3d_polydata {
-	UINT32 tex, color;
-	float ooz_dx, ooz_dy, ooz_base;
-	float uoz_dx, uoz_dy, uoz_base;
-	float voz_dx, voz_dy, voz_base;
-	float z0;
-};
+static int gl_active;
 
 static int polygons;
 static int lastscan;
@@ -68,6 +66,17 @@ static void gaelco3d_exit(void)
 
 VIDEO_START(gaelco3d)
 {
+	palette = auto_malloc(32768 * sizeof(palette[0]));
+	polydata_buffer = auto_malloc(MAX_POLYDATA * sizeof(polydata_buffer[0]));
+	polydata_count = 0;
+	render_pending = 0;
+	polygons = 0;
+	lastscan = -1;
+
+	gl_active = osd_gl_is_active();
+	if (gl_active)
+		return gaelco3d_gl_start();
+
 	screenbits = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	if (!screenbits)
 		return 1;
@@ -76,16 +85,10 @@ VIDEO_START(gaelco3d)
 	if (!zbuffer)
 		return 1;
 
-	palette = auto_malloc(32768 * sizeof(palette[0]));
-	polydata_buffer = auto_malloc(MAX_POLYDATA * sizeof(polydata_buffer[0]));
 	poly = poly_alloc(MAX_POLYGONS, sizeof(struct gaelco3d_polydata), POLYFLAG_ASYNC);
 	add_exit_callback(gaelco3d_exit);
-	polydata_count = 0;
-	render_pending = 0;
 	bilinear_filter = options.render_accurate;
 	options.render_supported = 1;
-	polygons = 0;
-	lastscan = -1;
 
 	return 0;
 }
@@ -250,8 +253,17 @@ static void render_alphablend(void* destbase, INT32 scanline, const poly_extent*
 	}
 }
 
+static void polygon_fan(const struct gaelco3d_polydata* extra, poly_draw_scanline_func draw, int count, const poly_vertex* vert)
+{
+	if (gl_active)
+		gaelco3d_gl_polygon(extra, count, vert);
+	else
+		poly_render_triangle_fan(poly, screenbits, &Machine->visible_area, draw, 0, count, vert);
+}
+
 static int render_poly(UINT32* polydata, int available)
 {
+	struct gaelco3d_polydata gl_extra;
 	struct gaelco3d_polydata* extra;
 	poly_draw_scanline_func draw;
 	poly_vertex vert[MAX_POLYGON_VERTS];
@@ -294,7 +306,7 @@ static int render_poly(UINT32* polydata, int available)
 		printf("\n");
 	}
 
-	extra = poly_get_extra_data(poly);
+	extra = gl_active ? &gl_extra : poly_get_extra_data(poly);
 	extra->tex = polydata[11];
 	extra->color = (polydata[10] & 0x7f) << 8;
 	extra->z0 = dsp_to_float(polydata[0]);
@@ -323,14 +335,14 @@ static int render_poly(UINT32* polydata, int available)
 		vert[count].y = midy - ((INT32)(polydata[i] << 18) >> 18) * scale + 0.5f;
 		count++;
 		if (count == MAX_POLYGON_VERTS) {
-			poly_render_triangle_fan(poly, screenbits, &Machine->visible_area, draw, 0, count, vert);
+			polygon_fan(extra, draw, count, vert);
 			/* Continue large fans with the same center and shared edge. */
 			vert[1] = vert[count - 1];
 			count = 2;
 		}
 	}
 	if (count >= 3)
-		poly_render_triangle_fan(poly, screenbits, &Machine->visible_area, draw, 0, count, vert);
+		polygon_fan(extra, draw, count, vert);
 
 	polygons += (length - 13) / 2 - 2;
 	return length;
@@ -373,7 +385,7 @@ WRITE32_HANDLER(gaelco3d_render_w)
 	if (polydata_count >= 19 && (polydata_count & 1) && IS_POLYEND(polydata_buffer[polydata_count - 2])) {
 		if (!skip_this_frame()) {
 			render_poly(polydata_buffer, polydata_count);
-			render_pending = 1;
+			render_pending = !gl_active;
 		}
 		polydata_count = 0;
 	}
@@ -391,6 +403,8 @@ INLINE void update_palette_entry(offs_t offset, UINT16 data)
 	g = (g << 3) | (g >> 2);
 	b = (b << 3) | (b >> 2);
 	palette[offset] = data;
+	if (gl_active)
+		gaelco3d_gl_palette(offset, data);
 }
 
 WRITE16_HANDLER(gaelco3d_paletteram_w)
@@ -415,6 +429,11 @@ VIDEO_UPDATE(gaelco3d)
 
 	/* A partial screen update must not copy a framebuffer that is still rendering. */
 	wait_for_render("Gaelco3D screen update");
+
+	if (gl_active) {
+		gaelco3d_gl_update();
+		return;
+	}
 
 	if (DISPLAY_TEXTURE && (code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X))) {
 		static int xv = 0, yv = 0x1000;

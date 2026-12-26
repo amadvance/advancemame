@@ -2460,9 +2460,9 @@ Configuration
 	PowerVR2 graphics, like the Sega NAOMI, NAOMI 2, System SP and
 	Sammy Atomiswave ones, by the ones with a single 3dfx Voodoo 1
 	or 2, like the Midway Seattle and Vegas ones, by the Sega
-	Model 3 and Hikaru ones, by the Namco System 246 and 256
-	ones, and only with the `sdl` and `drm` video drivers.
-	In all the other cases, or if OpenGL is not available, the
+	Model 2, Model 3 and Hikaru ones, by the Namco System 22, 246
+	and 256 ones, by the Gaelco 3D ones, and only with the `sdl`
+	and `drm` video drivers. In all the other cases, or if OpenGL is not available, the
 	`software` rendering is used, and the reason is reported in
 	the log file. The games with an artwork in use are always
 	rendered in software. The effects of the video output, like

@@ -21,6 +21,13 @@
  * just made a copy & renamed them for now to avoid any conflicts
  */
 
+/*
+ * Differences from MAME:
+ * The tile layers with direct colors use the pens of the remapped colortable,
+ * as the generic tilemaps. They are the ones of the machine, unless the driver
+ * replaces them, as Model 2 does with OpenGL.
+ */
+
 #include "driver.h"
 #include "segaic24.h"
 
@@ -179,7 +186,7 @@ int sys24_tile_vh_start(UINT16 tile_mask)
 		Machine->gfx[sys24_char_gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[sys24_char_gfx_index]->total_colors = Machine->drv->color_table_len / 16;
 	} else {
-		Machine->gfx[sys24_char_gfx_index]->colortable = Machine->pens;
+		Machine->gfx[sys24_char_gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[sys24_char_gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
 
@@ -424,7 +431,7 @@ static void sys24_tile_draw_rect_rgb(mame_bitmap* bm, mame_bitmap* tm, mame_bitm
 	const UINT16* source = ((UINT16*)bm->base) + sx + sy * bm->rowpixels;
 	const UINT8* trans = ((UINT8*)tm->base) + sx + sy * tm->rowpixels;
 	UINT16* dest = dm->base;
-	pen_t* pens = Machine->pens;
+	pen_t* pens = Machine->remapped_colortable;
 	int ign = (flags & TILEMAP_IGNORE_TRANSPARENCY) != 0;
 	UINT64 tpat;
 

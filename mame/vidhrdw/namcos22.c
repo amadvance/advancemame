@@ -16,6 +16,9 @@
  * continues with the next frame. The state that the CPU can change meanwhile
  * is copied, and there are two scenes, as the DSP can add polygons to the
  * next one.
+ *
+ * With OpenGL the asynchronous thread only prepares the primitives and the
+ * text layer, drawn by namcos22gl.c in the resolution of the output.
  */
 
 #include <math.h>
@@ -23,11 +26,8 @@
 #include "osdepend.h"
 #include "state.h"
 #include "includes/namcos22.h"
-
-typedef double poly3d_t;
-
-#define SCREEN_W 640
-#define SCREEN_H 480
+#include "osdgl.h"
+#include "vidhrdw/namcos22gl.h"
 
 static UINT32* pens; /* 0x8000 xRGB */
 static UINT8* dirtypal; /* 0x2000 */
@@ -62,6 +62,7 @@ static UINT32 spotram_address;
 static int chipselect;
 static int spot_factor;
 static int text_palbase;
+static int gl_active;
 static int bg_palbase;
 
 static UINT8 text_row_used[SCREEN_H]; /* rows with opaque text pixels */
@@ -253,11 +254,6 @@ static struct scenenode* new_scenenode(UINT32 zsort, int type)
 }
 
 typedef struct {
-	poly3d_t x, y;
-	poly3d_t p[4];
-} vertex_t;
-
-typedef struct {
 	poly3d_t start, dpdx;
 } extent_param;
 
@@ -266,40 +262,7 @@ typedef struct {
 	extent_param param[4];
 } extent_t;
 
-typedef struct {
-	/* poly / sprites */
-	int fog_r, fog_g, fog_b;
-	const UINT32* pens;
-	int bn;
-	int prioverchar;
-	int cmode;
-	int shade_enabled;
-	int texture_enabled;
-	int fogfactor;
-	/* ss22 */
-	int polycolor_r, polycolor_g, polycolor_b;
-	int fade_r, fade_g, fade_b;
-	int fadefactor;
-	int pfade_enabled;
-	int alpha_enabled;
-	int alpha;
-	/* sprites */
-	const UINT8* source;
-	int line_modulo;
-	int flipx;
-	int flipy;
-} object_data;
-
 typedef void (*scanline_func)(int scanline, const extent_t* extent, const object_data* extra);
-
-/*
- * where a primitive may draw: its clip rectangle, and the band of the thread
- * drawing it (the scanlines y with (y / BAND_STRIP) % nbands == band)
- */
-typedef struct {
-	int minx, maxx, miny, maxy;
-	int band, nbands;
-} raster_clip;
 
 #define BAND_STRIP_SHIFT 4
 #define OWN_LINE(rc, y) ((rc)->nbands == 1 || (((y) >> BAND_STRIP_SHIFT) % (rc)->nbands) == (rc)->band)
@@ -1066,6 +1029,13 @@ static void poly3d_drawquad(const raster_clip* band, struct scenenode* node)
 	if (cz_adj & 0x800000)
 		extra.fogfactor = 0;
 
+	if (gl_active) {
+		/* a clipped quad has at most 5 vertices */
+		if (clipverts >= 3)
+			ns22_gl_polygon(&rc, &extra, clipverts, clipv);
+		return;
+	}
+
 	if (namcos22_is_ss22) {
 		if (extra.texture_enabled && extra.shade_enabled && !extra.pfade_enabled && extra.fadefactor == 0 && extra.alpha == 0)
 			dispatch_scanline_poly(&rc, extra.fogfactor ? renderscanline_poly_ss22_fast_fog : renderscanline_poly_ss22_fast, &extra, clipverts, clipv);
@@ -1120,7 +1090,10 @@ static void poly3d_drawsprite(const raster_clip* rc, UINT32 code, UINT32 color, 
 		extra.alpha = alpha;
 		extra.alpha_enabled = (color & 0x7f) != poly_alpha_color;
 
-		render_polygon(rc, renderscanline_sprite, &extra, 2, 4, vert);
+		if (gl_active)
+			ns22_gl_sprite(rc, &extra, vert);
+		else
+			render_polygon(rc, renderscanline_sprite, &extra, 2, 4, vert);
 	}
 }
 
@@ -1207,7 +1180,6 @@ static void render_scene_band(int bandnum, int nbands)
 
 static void render_frame(void (*job)(int band, int nbands))
 {
-	int i;
 #ifdef _OPENMP
 	int bands = omp_get_max_threads();
 	if (bands > 4) bands = 4;
@@ -1218,8 +1190,15 @@ static void render_frame(void (*job)(int band, int nbands))
 #else
 	job(0, 1);
 #endif
+}
 
-	/* empty for the frame after the next one */
+/**
+ * Empty the scene drawn, for the frame after the next one
+ */
+static void scene_empty(void)
+{
+	int i;
+
 	for (i = 0; i < RADIX_BUCKETS; i++)
 		fj.scene->root.data.nonleaf.next[i] = NULL;
 	fj.scene->used = 0;
@@ -2432,6 +2411,24 @@ void namcos22_video_reset(void)
 
 static void namcos22_video_stop(void);
 
+/**
+ * Use the OpenGL renderer if available, after loading the memories
+ */
+static int gl_start(void)
+{
+	struct ns22_gl_rom rom;
+
+	gl_active = osd_gl_is_active();
+	if (!gl_active)
+		return 0;
+	rom.tilemap = texture_tile32;
+	rom.tile = texture_tiledata;
+	rom.tile_size = memory_region_length(REGION_GFX2);
+	rom.sprite = sprite_data;
+	rom.sprite_size = sprite_data ? memory_region_length(REGION_GFX1) : 0;
+	return ns22_gl_start(&rom, namcos22_is_ss22);
+}
+
 static int namcos22_common_video_start(void)
 {
 	add_exit_callback(namcos22_video_stop);
@@ -2560,7 +2557,7 @@ VIDEO_START(namcos22s)
 	state_save_register_memory("namcos22v", 0, "chipselect", &chipselect, sizeof(int), 1);
 	state_save_register_memory("namcos22v", 0, "czattr", czattr, sizeof(UINT16), 8);
 	state_save_register_memory("namcos22v", 0, "cz_was_written", cz_was_written, sizeof(UINT32), 4);
-	return 0;
+	return gl_start();
 }
 
 static void ss22_frame_rows(int band, int nbands)
@@ -2625,6 +2622,128 @@ static void s22_frame_rows(int band, int nbands)
 	namcos22_mix_text_layer(band, nbands, fj.bitmap, &fj.clip);
 }
 
+#define TO_GL(cr, cg, cb, ca) ((UINT32)(ca) << 24 | (cb) << 16 | (cg) << 8 | (cr))
+
+/**
+ * The text layer for OpenGL, as in namcos22s_mix_text_layer() but with the
+ * factor of the scene in the alpha.
+ */
+static void ss22_gl_text(void)
+{
+	int alpha_check12 = NTHBYTE32(fj.mixer, 0x12);
+	int alpha_check13 = NTHBYTE32(fj.mixer, 0x13);
+	int alpha_mask = NTHBYTE32(fj.mixer, 0x14) & 0xf;
+	int alpha_factor = NTHBYTE32(fj.mixer, 0x15);
+	int spot_fac = (spot_factor < 0x100) ? 0 : spot_factor & 0xff;
+	int spot_palbase = (text_palbase >> 8) & 3;
+	int fade_enabled = (mixer_flags & 2) && screen_fade_factor;
+	int fade_factor = 0xff - screen_fade_factor;
+	UINT32 low[SCREEN_W], high[SCREEN_W];
+	int x, y;
+
+	for (y = 0; y < SCREEN_H; y++) {
+		const UINT16* src = mix_bitmap + y * SCREEN_W;
+		const UINT8* pri = primap + y * SCREEN_W;
+		if (!text_row_used[y]) {
+			ns22_gl_text(NS22_GL_TEXT_LOW, y, 0);
+			ns22_gl_text(NS22_GL_TEXT_HIGH, y, 0);
+			continue;
+		}
+		for (x = 0; x < SCREEN_W; x++) {
+			int pen = src[x] & 0xff, r, g, b;
+			UINT32 c = pens[src[x]];
+
+			low[x] = high[x] = 0;
+			if (pri[x] == 0)
+				continue;
+			if (fj.spot_enabled) {
+				pen = fj.spotram[((src[x] << 2) | spot_palbase) & 0x3ff] & 0xff;
+				if (pen >= 0x80) {
+					/* darken the polygons, not the background */
+					high[x] = TO_GL(0, 0, 0, (spot_fac * (pen & 0x7f)) >> 7);
+					continue;
+				}
+				c = pens[pen | text_palbase];
+			}
+			r = RGB_R(c); g = RGB_G(c); b = RGB_B(c);
+			if (fade_enabled)
+				BLEND(r, g, b, screen_fade_r, screen_fade_g, screen_fade_b, fade_factor);
+			if (alpha_factor && ((pen & 0xf) == alpha_mask || (pen >= alpha_check12 && pen <= alpha_check13)))
+				low[x] = high[x] = TO_GL(r, g, b, 0xff - alpha_factor);
+			else
+				low[x] = high[x] = TO_GL(r, g, b, 0xff);
+		}
+		ns22_gl_text(NS22_GL_TEXT_LOW, y, low);
+		ns22_gl_text(NS22_GL_TEXT_HIGH, y, high);
+	}
+}
+
+/**
+ * The text layer for OpenGL, with the shadow pens as factors for the scene
+ */
+static void s22_gl_text(void)
+{
+	int shadow_enabled = (mixer_flags >> 8) & 1;
+	UINT32 row[SCREEN_W];
+	int x, y;
+
+	for (y = 0; y < SCREEN_H; y++) {
+		const UINT16* src = mix_bitmap + y * SCREEN_W;
+		const UINT8* pri = primap + y * SCREEN_W;
+		for (x = 0; x < SCREEN_W; x++) {
+			int pen = src[x] & 0xff;
+			if (pri[x] == 0)
+				row[x] = 0;
+			else if (shadow_enabled && pen >= 0xfc && pen <= 0xfe) {
+				int i = 0x08 + (pen - 0xfc) * 3;
+				row[x] = TO_GL(NTHBYTE32(fj.mixer, i), NTHBYTE32(fj.mixer, i + 1), NTHBYTE32(fj.mixer, i + 2), 0x80);
+			} else {
+				UINT32 c = pens[src[x]];
+				row[x] = TO_GL(RGB_R(c), RGB_G(c), RGB_B(c), 0xff);
+			}
+		}
+		ns22_gl_text(NS22_GL_TEXT_HIGH, y, row);
+	}
+}
+
+/**
+ * Prepare the frame for OpenGL
+ */
+static void gl_frame(void)
+{
+	struct ns22_gl_frame frame_gl;
+	int i, y;
+
+	frame_gl.bg = fj.bg;
+	frame_gl.poly_fade[0] = poly_fade_enabled ? poly_fade_r : 256;
+	frame_gl.poly_fade[1] = poly_fade_enabled ? poly_fade_g : 256;
+	frame_gl.poly_fade[2] = poly_fade_enabled ? poly_fade_b : 256;
+	frame_gl.screen_fade[0] = screen_fade_r;
+	frame_gl.screen_fade[1] = screen_fade_g;
+	frame_gl.screen_fade[2] = screen_fade_b;
+	frame_gl.alpha_pen = poly_alpha_pen;
+	frame_gl.pens = pens;
+	for (i = 0; i < 3; i++)
+		frame_gl.gamma[i] = gamma_lut[i];
+	frame_gl.gamma_identity = fj.gamma_identity;
+	ns22_gl_begin(&frame_gl);
+	render_scene_band(0, 1);
+	ns22_gl_end();
+
+	if (!namcos22_is_ss22 || (fj.layer & 4)) {
+		memset(primap, 0, SCREEN_W * SCREEN_H);
+		draw_text_tilemap(0, 1, 1, 0);
+		if (namcos22_is_ss22)
+			ss22_gl_text();
+		else
+			s22_gl_text();
+	} else
+		for (y = 0; y < SCREEN_H; y++) {
+			ns22_gl_text(NS22_GL_TEXT_LOW, y, 0);
+			ns22_gl_text(NS22_GL_TEXT_HIGH, y, 0);
+		}
+}
+
 /**
  * Draw the frame. It can run in the asynchronous thread.
  */
@@ -2632,7 +2751,14 @@ static void frame_async(void* arg)
 {
 	(void)arg;
 
+	if (gl_active) {
+		gl_frame();
+		scene_empty();
+		return;
+	}
+
 	render_frame(fj.rows);
+	scene_empty();
 
 	if (fj.gun_flag)
 		draw_crosshair(fj.bitmap, fj.gun_x, fj.gun_y, &fj.clip, 0);
@@ -2651,6 +2777,11 @@ static void frame_start(void (*rows)(int band, int nbands), mame_bitmap* bitmap,
 	fj.bitmap = bitmap;
 	fj.clip = *cliprect;
 	fj.gun_flag = namcos22_get_crosshair(&fj.gun_x, &fj.gun_y);
+	if (gl_active && fj.gun_flag) {
+		/* with OpenGL the bitmap is over the image */
+		draw_crosshair(bitmap, fj.gun_x, fj.gun_y, cliprect, 0);
+		osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
+	}
 	memcpy(fj.mixer, namcos22_mixer, sizeof(fj.mixer));
 	if (text)
 		memcpy(fj.cgram, namcos22_cgram, sizeof(fj.cgram));
@@ -2711,7 +2842,7 @@ VIDEO_START(namcos22)
 	namcos22_gamma_proms = memory_region(REGION_PROMS);
 	sprite_data = NULL;
 	sprite_count = 1;
-	return 0;
+	return gl_start();
 }
 
 VIDEO_UPDATE(namcos22)
@@ -2739,6 +2870,8 @@ static void namcos22_video_stop(void)
 {
 	/* the nodes are still in use until the frame is drawn */
 	frame_wait();
+	if (gl_active)
+		ns22_gl_stop();
 	{
 		int i, j;
 		for (j = 0; j < 2; j++) {

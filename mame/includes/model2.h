@@ -19,6 +19,14 @@ extern UINT32* model2_textureram0;
 extern UINT32* model2_textureram1;
 extern UINT8* model2_texdec0; /* the sheets one byte per texel, y * 2048 + x */
 extern UINT8* model2_texdec1;
+
+/* parts of the sheets written, for the OpenGL renderer */
+#define M2_TEX_DIRTY_WIDTH 128
+#define M2_TEX_DIRTY_HEIGHT 32
+#define M2_TEX_DIRTY_X (2048 / M2_TEX_DIRTY_WIDTH)
+#define M2_TEX_DIRTY (M2_TEX_DIRTY_X * 1024 / M2_TEX_DIRTY_HEIGHT)
+extern UINT8 model2_texdirty[ 2 ][ M2_TEX_DIRTY ];
+
 extern UINT16* model2_palram;
 extern UINT16* model2_colorxlat;
 extern UINT8* model2_lumaram;

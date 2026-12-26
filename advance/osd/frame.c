@@ -1407,6 +1407,16 @@ static void video_done_state(struct advance_video_context* context)
 }
 
 /**
+ * Report to the emulation the format of the colors for the rgb games.
+ */
+static void video_init_components(struct advance_video_context* context, struct osd_video_option* req)
+{
+	req->rgb_components[0] = pixel_make_from_def(0xFF, 0x00, 0x00, context->state.game_color_def);
+	req->rgb_components[1] = pixel_make_from_def(0x00, 0xFF, 0x00, context->state.game_color_def);
+	req->rgb_components[2] = pixel_make_from_def(0x00, 0x00, 0xFF, context->state.game_color_def);
+}
+
+/**
  * Initialize the color mode
  * \return 0 on success
  */
@@ -1468,11 +1478,8 @@ static adv_error video_init_color(struct advance_video_context* context, struct 
 		context->state.palette_dirty_map[i] = osd_mask_full;
 
 	/* set the rgb format for rgb games */
-	if (context->state.game_rgb_flag && req->rgb_components) {
-		req->rgb_components[0] = pixel_make_from_def(0xFF, 0x00, 0x00, context->state.game_color_def);
-		req->rgb_components[1] = pixel_make_from_def(0x00, 0xFF, 0x00, context->state.game_color_def);
-		req->rgb_components[2] = pixel_make_from_def(0x00, 0x00, 0xFF, context->state.game_color_def);
-	}
+	if (context->state.game_rgb_flag && req->rgb_components)
+		video_init_components(context, req);
 
 	return 0;
 }
@@ -2432,6 +2439,17 @@ adv_error advance_video_mode_init(struct advance_video_context* context, struct 
 	}
 	gl_flag = advance_gl_is_usable();
 	advance_gl_mode_check(&mode);
+
+	/*
+	 * With OpenGL the bitmap of the game is only a layer over the image, always
+	 * with 32 bits. The emulation allocates it later, with the same condition.
+	 */
+	if (advance_gl_is_active()) {
+		context->state.game_bits_per_pixel = 32;
+		context->state.game_bytes_per_pixel = 4;
+		context->state.game_color_def = color_def_make_rgb_from_sizelenpos(4, 8, 16, 8, 8, 8, 0);
+		video_init_components(context, req);
+	}
 
 	/*
 	 * The mode with the size of the screen is only for OpenGL. If it isn't
