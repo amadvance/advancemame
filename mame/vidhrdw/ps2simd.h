@@ -16,6 +16,8 @@
 #ifndef _PS2SIMD_H
 #define _PS2SIMD_H
 
+#include <math.h>
+
 #ifdef CONFIG_SSE2
 #include <emmintrin.h>
 #ifdef __SSE4_1__
@@ -34,6 +36,13 @@ typedef INT16 v8i __attribute__((vector_size(16)));
 typedef UINT16 v8u __attribute__((vector_size(16)));
 typedef UINT64 v2u __attribute__((vector_size(16)));
 typedef UINT64 gs_pair __attribute__((may_alias, aligned(8)));
+
+/* lanes of two vectors selected with constant indexes, clang doesn't have __builtin_shuffle */
+#ifdef __clang__
+#define V4I_SHUFFLE(a, b, i0, i1, i2, i3) __builtin_shufflevector((v4i)(a), (v4i)(b), i0, i1, i2, i3)
+#else
+#define V4I_SHUFFLE(a, b, i0, i1, i2, i3) __builtin_shuffle((v4i)(a), (v4i)(b), (v4i) { i0, i1, i2, i3 })
+#endif
 
 static inline v4i v4i_set(INT32 a)
 {
@@ -243,20 +252,24 @@ static inline v8i color_modulate(v8i a, v8i b)
 /* alpha of the two pixels in all the components */
 static inline v8i color_alpha(v8i a)
 {
+#ifdef __clang__
+	return __builtin_shufflevector(a, a, 3, 3, 3, 3, 7, 7, 7, 7);
+#else
 	return __builtin_shuffle(a, (v8i) { 3, 3, 3, 3, 7, 7, 7, 7 });
+#endif
 }
 
 /* value of the two low lanes, or of the two high ones, for all the components */
 static inline v8i color_low(v4i a)
 {
 	a |= a << 16;
-	return (v8i)__builtin_shuffle(a, (v4i) { 0, 0, 1, 1 });
+	return (v8i)V4I_SHUFFLE(a, a, 0, 0, 1, 1);
 }
 
 static inline v8i color_high(v4i a)
 {
 	a |= a << 16;
-	return (v8i)__builtin_shuffle(a, (v4i) { 2, 2, 3, 3 });
+	return (v8i)V4I_SHUFFLE(a, a, 2, 2, 3, 3);
 }
 
 #endif /* _PS2SIMD_H */

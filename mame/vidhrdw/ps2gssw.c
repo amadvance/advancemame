@@ -489,7 +489,7 @@ static void draw_span(const struct gs_state* d, const struct gs_span* p, INT32 r
 
 		if (need_depth) {
 			if (!z_clamp) {
-				z = (v4u)__builtin_shuffle((v4i)(z_low >> 16), (v4i)(z_high >> 16), (v4i) { 0, 2, 4, 6 });
+				z = (v4u)V4I_SHUFFLE(z_low >> 16, z_high >> 16, 0, 2, 4, 6);
 			} else {
 				for (n = 0; n < 4; ++n) {
 					INT64 value = (p->z + (x - x0 + n) * p->dz) >> 16;
@@ -594,7 +594,7 @@ static void draw_span(const struct gs_state* d, const struct gs_span* p, INT32 r
 
 		z_mask = mask;
 		if (d->alpha_test != 1) {
-			v4i a = __builtin_shuffle((v4i)low, (v4i)high, (v4i) { 1, 3, 5, 7 }) >> 16;
+			v4i a = V4I_SHUFFLE(low, high, 1, 3, 5, 7) >> 16;
 			v4i pass = alpha_pass(d->alpha_test, a, d->alpha_ref);
 
 			switch (d->alpha_fail) {
@@ -658,7 +658,7 @@ static void draw_span(const struct gs_state* d, const struct gs_span* p, INT32 r
 		}
 
 		pixel = pixel_pack(low, high) | (d->fba << 24);
-		mask &= d->frame_mask;
+		mask &= v4i_set(d->frame_mask);
 		if (frame16) {
 			v4u m = reduce16((v4u)mask);
 			store_words(memory, frame_offset, (old & ~m) | (reduce16(pixel) & m));
@@ -667,7 +667,7 @@ static void draw_span(const struct gs_state* d, const struct gs_span* p, INT32 r
 		}
 
 		if (d->depth_write) {
-			z_mask &= d->depth_max;
+			z_mask &= v4i_set(d->depth_max);
 			z = (z_old & ~(v4u)z_mask) | (z & (v4u)z_mask);
 			if (depth16)
 				store_words(memory, depth_offset, z);

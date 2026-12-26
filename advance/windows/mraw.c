@@ -321,9 +321,9 @@ adv_error mouseb_rawinput_enable(void)
 	}
 
 	/* grab the window proc */
-	raw_state.proc = (WNDPROC)SetWindowLong(raw_state.window, GWL_WNDPROC, (LONG)mouseb_rawinput_proc);
+	raw_state.proc = (WNDPROC)SetWindowLongPtr(raw_state.window, GWLP_WNDPROC, (LONG_PTR)mouseb_rawinput_proc);
 	if (!raw_state.proc) {
-		log_std(("ERROR:mouseb:rawinput: SetWindowLong(0x%x, GWL_WNDPROC) failed with error %d\n", (unsigned)raw_state.window, (unsigned)GetLastError()));
+		log_std(("ERROR:mouseb:rawinput: SetWindowLongPtr(0x%x, GWLP_WNDPROC) failed with error %d\n", (unsigned)raw_state.window, (unsigned)GetLastError()));
 		error_set("Error setting the window proc.\n");
 		return -1;
 	}
@@ -366,8 +366,8 @@ void mouseb_rawinput_disable(void)
 	}
 
 	/* restore the window proc */
-	if (SetWindowLong(raw_state.window, GWL_WNDPROC, (LONG)raw_state.proc) != (LONG)mouseb_rawinput_proc) {
-		log_std(("WARNING:mouseb:rawinput: SetWindowLong(oldproc) failed\n"));
+	if (SetWindowLongPtr(raw_state.window, GWLP_WNDPROC, (LONG_PTR)raw_state.proc) != (LONG_PTR)mouseb_rawinput_proc) {
+		log_std(("WARNING:mouseb:rawinput: SetWindowLongPtr(oldproc) failed\n"));
 	}
 }
 
