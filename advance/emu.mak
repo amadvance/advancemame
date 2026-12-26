@@ -1032,7 +1032,6 @@ EMU_DOC_SRC = \
 	$(srcdir)/doc/history.d \
 	$(srcdir)/doc/faq.d \
 	$(srcdir)/doc/build.d \
-	$(srcdir)/doc/cost.d \
 	$(srcdir)/doc/advv.d \
 	$(srcdir)/doc/advcfg.d \
 	$(srcdir)/doc/advk.d \
@@ -1053,7 +1052,6 @@ EMU_DOC_SRC = \
 	$(srcdir)/doc/history.txt \
 	$(srcdir)/doc/faq.txt \
 	$(srcdir)/doc/build.txt \
-	$(srcdir)/doc/cost.txt \
 	$(srcdir)/doc/advv.txt \
 	$(srcdir)/doc/advcfg.txt \
 	$(srcdir)/doc/advk.txt \
@@ -1074,7 +1072,6 @@ EMU_DOC_SRC = \
 	$(srcdir)/doc/history.html \
 	$(srcdir)/doc/faq.html \
 	$(srcdir)/doc/build.html \
-	$(srcdir)/doc/cost.html \
 	$(srcdir)/doc/advv.html \
 	$(srcdir)/doc/advcfg.html \
 	$(srcdir)/doc/advk.html \
@@ -1100,7 +1097,6 @@ EMU_DOC_BIN = \
 	$(DOCOBJ)/advdev.txt \
 	$(DOCOBJ)/advmame.txt \
 	$(DOCOBJ)/build.txt \
-	$(DOCOBJ)/cost.txt \
 	$(DOCOBJ)/authors.txt \
 	$(DOCOBJ)/script.txt \
 	$(DOCOBJ)/readme.txt \
@@ -1114,7 +1110,6 @@ EMU_DOC_BIN = \
 	$(DOCOBJ)/advdev.html \
 	$(DOCOBJ)/advmame.html \
 	$(DOCOBJ)/build.html \
-	$(DOCOBJ)/cost.html \
 	$(DOCOBJ)/authors.html \
 	$(DOCOBJ)/script.html \
 	$(DOCOBJ)/readme.html \

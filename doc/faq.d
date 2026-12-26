@@ -9,15 +9,15 @@ General FAQ
   Where can I get the latest version of this FAQ ?
 	The latest version of the FAQ is included with the latest version
 	of AdvanceMAME, available for download from the project homepage
-	http://www.advancemame.it/.
+	https://www.advancemame.it/.
 
 	The latest version of the FAQ is also available online at
-	http://www.advancemame.it/doc-faq.html.
+	https://www.advancemame.it/doc-faq.html.
 
   What is MAME ?
 	MAME means Multiple Arcade Machine Emulator and is a huge effort
 	to create an emulator capable of running a lot of old arcade
-	games. The MAME homepage is at http://www.mame.net/.
+	games. The MAME homepage is at https://www.mamedev.org/.
 
   How is AdvanceMAME different from MAME ?
 	AdvanceMAME is an unofficial port of MAME, written mainly by 
@@ -32,17 +32,18 @@ General FAQ
 	LCD screens.
 
   I have a question that is not answered in this FAQ. Where can I get help ?
-	If you have looked through the documentation and still haven't 
-	found an answer to your question, you could try posting it to the
-	AdvanceMAME mailing list. Before you post, however, you should
-	check the mailing list archives to make sure your question has not
-	already been answered there. Subscription to the mailing list and
-	archives can be found at
-	http://lists.sourceforge.net/lists/listinfo/advancemame-users.
+	If you have looked through the documentation and still haven't
+	found an answer to your question, you can open an issue in the
+	project repository. Before you post, check that your question has
+	not already been answered there:
+
+		+https://github.com/amadvance/advancemame/issues
 
 AdvanceMAME FAQ
   What MAME version is AdvanceMAME based on ?
-	AdvanceMAME is based on the MAME 0.106 source code.
+	AdvanceMAME is based on the MAME 0.106 source code, with many
+	drivers and improvements backported from the later versions.
+	The romset is the one of MAME 0.290.
 
   How do I automatically record video and audio clips ?
 	Add this script to your advmame.rc. For any game started a 15-second
@@ -129,16 +130,6 @@ DOS FAQ
 	need to upgrade your DOS, simply copy the newer HIMEM.SYS
 	from a Windows 98 installation.
 
-  Which is the minimum memory requirement ?
-	With 64 MB of memory you are able to play all the games.
-	At least in PURE DOS with CWSDPMI 5 and with 512 MB of virtual
-	memory.
-
-  Which is the maximum memory required ?
-	With 128 MB you should be able to play all the games without
-	any big speed loss. For the bigger games you may need 512
-	MB of virtual memory.
-
   How can I use two mice (or a trackball and a spinner) ?
 	To get support for a second mouse you need the mouse driver
 	in the contrib/optimous directory. This directory also contains
@@ -176,8 +167,7 @@ Video FAQ
 	simply connect the monitor directly to the graphics card. If your monitor
 	only has one sync-line (so-called composite sync) you will need to convert
 	the separate sync signals of the video board to composite sync. This can be
-	achieved by a circuit such as 
-	http://www.tkk.fi/Misc/Electronics/circuits/vga2rgbs_ttl.gif
+	achieved with a sync converter circuit.
 
 	Some video boards can be configured to generate the composite sync signal.
 	An example is Matrox cards under Linux. Look at the matroxfb documentation
@@ -186,7 +176,7 @@ Video FAQ
   How can I avoid damaging my arcade monitor due to the signals sent out during
   system startup (before AdvanceMENU and AdvanceMAME starts) ?
 	There exist separate hardware adaptors that can be used for this
-	purpose, such as the J-PAC http://www.ultimarc.com/jpac.html
+	purpose, such as the J-PAC https://www.ultimarc.com/
 
 	Other options include waiting until AdvanceMENU has started up, before
 	connecting the monitor. This can be achieved either manually, or by 
@@ -255,7 +245,7 @@ Video FAQ
   Why are the smaller video modes like 256x224 not working ?
 	Your video board probably isn't able to generate the very low
 	pixel clocks needed. You can try to increase the minimum value 
-	of the `device_video_pclock` option. The video mode generation 
+	of the `device_video_clock` option. The video mode generation 
 	will automatically generate video modes with double or triple
 	horizontal resolutions to force the use of a pixel clock in
 	the specified range.

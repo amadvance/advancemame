@@ -26,7 +26,7 @@ Build
 	require it or --disable-drm to omit it. The legacy --enable-fb and
 	--disable-fb options work independently.
 
-	At this point you can get the source code from the http://www.advancemame.it
+	At this point you can get the source code from the https://www.advancemame.it
 	site and untar it with:
 
 		:$ tar xf advancemame-*.tar.gz
@@ -69,8 +69,7 @@ Build
 	files in $prefix/share/advance, the documentation in
 	$prefix/share/doc/advance, and the man pages in $prefix/man/man1.
 
-	On Mac OS X ensure that the directory $prefix/bin is in the
-	search PATH. Generally /usr/local/bin is not.
+	Ensure that the directory $prefix/bin is in the search PATH.
 
 	After the installation, you can check if AdvanceMAME starts with:
 

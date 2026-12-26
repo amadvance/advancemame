@@ -11,31 +11,32 @@ Synopsis
 	:	[-version] [-help]
 
 Description
-	AdvanceMAME is an unofficial MAME version for GNU/Linux, Mac OS
-	X, DOS and Windows with advanced video support for use with TVs,
+	AdvanceMAME is an unofficial MAME version for GNU/Linux, macOS,
+	DOS and Windows with advanced video support for use with TVs,
 	Arcade Monitors, Fixed Frequencies Monitors and normal PC Monitors.
 
 	The major features are:
 
 	* Automatic creation of `perfect` video modes with the correct
 		size and clock.
-	* Many video boards supported for direct hardware register
-		programming (see the card*.txt files).
+	* Direct programming of the video modes in the Linux console with
+		the DRM/KMS and frame buffer drivers, and of the hardware
+		registers of old video boards (see the card*.txt files).
 	* Support for 8, 15, 16 and 32 bit video modes.
 	* Real hardware scanlines.
 	* Software video image stretching by fractional factors, for
 		example to play vertical games like "Pac-Man" with
 		horizontal Arcade Monitors or TVs.
-	* Special `scalex`, `scalek`, `lq`, `xbr`, and `xbrz` effects to improve
+	* Special `scalex`, `scalek`, `xbr`, and `xbrz` effects to improve
 		the aspect on modern PC Monitors.
 	* Special `blit` effects to improve image quality when stretching.
 	* Special `rgb` effects to simulate the look of a real Arcade
 		Monitor.
 	* Change of video mode and other video options at runtime.
 	* Support for Symmetric Multi-Processing (SMP) with a multiple
-		thread architecture (Linux only).
+		thread architecture (not in DOS).
 	* Sound and video recording in WAV, PNG and MNG files.
-	* Multiple mice support in Linux, DOS, Windows 2000 and Windows XP.
+	* Multiple mice support in Linux, DOS and Windows.
 	* Automatic exit after some time of inactivity.
 	* Script capabilities to drive external hardware devices
 		like LCDs and lights.
@@ -110,8 +111,8 @@ Options
 		with default values.
 
 	-cfg FILE
-		Select an alternate configuration file. In Linux and Mac
-		OS X you can prefix the file name with "./" to
+		Select an alternate configuration file. In Linux and macOS
+		you can prefix the file name with "./" to
 		load it from the current directory.
 
 	-log
@@ -152,7 +153,7 @@ Options
 	For example `-dev_cartdrige` can be written as `-dev_cart`,
 	`-cartdrige`, `-cart`, ...
 
-	In Linux and Mac OS X you can also use `--` before options instead of `-`.
+	In Linux and macOS you can also use `--` before options instead of `-`.
 	In DOS and Windows you can also use `/`.
 
 Features
@@ -205,7 +206,7 @@ Features
 	the image quality when it is stretched.
 
 	There are a lot of video effects: `none`, `max`, `mean`,
-	`filter`, `scalex`, `scalek`, `lq`, `xbr`, and `xbrz`.
+	`filter`, `scalex`, `scalek`, `xbr`, and `xbrz`.
 	You can select the favorite effect with the `display_resizeeffect`
 	option, or from the runtime menu.
 
@@ -221,10 +222,10 @@ Features
 	results are when the image is stretched almost by a double
 	factor. When the image is enlarged the filter is applied after
 	stretching; when reduced, it is applied before.
-	The `scalex`, `scalek`, `lq`, `xbr`, and `xbrz` effects add missing pixels
+	The `scalex`, `scalek`, `xbr`, and `xbrz` effects add missing pixels
 	by trying to match the image patterns.
 
-	The `scalex`, `scalek`, `lq`, `xbr`, and `xbrz` effects work only if the image is
+	The `scalex`, `scalek`, `xbr`, and `xbrz` effects work only if the image is
 	magnified. To enable them you should also use the `display_magnify` option.
 
   RGB Effects
@@ -552,55 +553,12 @@ Use Cases
 	NTSC (perfect size) is used. For the game "Pac-Man" a video mode
 	of 400x288 PAL (perfect size) is used.
 
-Other Ports
-	This section compares the AdvanceMAME video support with
-	other MAME ports.
-
-  Windows MAME
-	The official Windows MAME is forced by Windows drivers to select
-	a video mode from a prefixed list of mode sizes and clocks.
-	If the emulated game requires a non-standard mode size the
-	emulator must stretch the game image to fit the screen (losing
-	quality). If the emulated game requires a non-standard clock the
-	emulator must play the game without synchronizing with the video
-	vertical retrace (generating tearing on scrolling games)
-	or display frames for different times (generating non-constant
-	scrolling).
-
-	Depending on the type of your video drivers you can sometimes
-	edit the prefixed list of video modes.
-
-	TV support depends on the video drivers of your board and
-	is generally limited to the interlaced mode 640x480.
-	Arcade monitors are used as NTSC TVs.
-
-	Generally this port is limited by Windows in getting the best from
-	your monitor.
-
-  SDL MAME
-	The official SDL MAME is similar to AdvanceMAME when using the
-	SDL video driver, which is the default in a modern desktop environment.
-
-	AdvanceMAME has the benefit of allowing more video effects,
-	able to improve image quality.
-
-	This also helps when using Arcade Monitors with specific modelines,
-	because AdvanceMAME is able to stretch the image using special effects
-	like `max` that avoids losing pixels.
-
-  DOS MAME
-	The official DOS MAME is limited to using only the standard
-	VESA resolutions. Generally they are only 320x200,
-	320x240, 400x300, 512x384, 640x480, ...
-
-	Arcade/TV support is limited to the mode 640x480 for ATI boards.
-
 Configuration
 	In DOS and Windows the configuration options are read from the
 	files `advmame.rc` and `advmess.rc` in the current
 	directory.
 
-	In Linux and Mac OS X the configuration options are read from the
+	In Linux and macOS the configuration options are read from the
 	files `advmame.rc` and `advmess.rc` in the $host, $data and
 	$home directories.
 	The $host directory is `$SYSCONFDIR`, where $SYSCONFDIR is the
@@ -624,11 +582,11 @@ Configuration
 
 	You can include additional configuration files with the `include`
 	option. In DOS and Windows the files are searched in the current directory.
-	In Linux and Mac OS X the files are searched in the $home directory if
+	In Linux and macOS the files are searched in the $home directory if
 	they are expressed as a relative path. You can force the search in the
 	current directory by prefixing the file with `./`.
 	To include more than one file you must divide the names with `;` in
-	DOS and Windows, and with `:` in Linux and Mac OS X.
+	DOS and Windows, and with `:` in Linux and macOS.
 
 	You can force the creation of a default configuration file with the
 	command line option `-default`.
@@ -745,10 +703,10 @@ Configuration
 
     dir_*
 	Specify all the support directories. In DOS and Windows use the `;`
-	char as directory separator. In Linux and Mac OS X use the `:` char.
+	char as directory separator. In Linux and macOS use the `:` char.
 
 	:dir_* DIR[;DIR]... (DOS, Windows)
-	:dir_* DIR[:DIR]... (Linux, Mac OS X)
+	:dir_* DIR[:DIR]... (Linux, macOS)
 
 	Options:
 		dir_rom - Multi directory specification for the
@@ -785,7 +743,7 @@ Configuration
 		dir_sta - sta
 		dir_snap - snap
 
-	Defaults for Linux and Mac OS X:
+	Defaults for Linux and macOS:
 		dir_rom - $home/rom:$data/rom
 		dir_image - $home/image:$data/image
 		dir_diff - $home/image:$data/diff
@@ -798,7 +756,7 @@ Configuration
 		dir_sta - $home/sta
 		dir_snap - $home/snap
 
-	If a non-absolute dir is specified, in Linux and Mac OS X
+	If a non-absolute dir is specified, in Linux and macOS
 	it is expanded as "$home/DIR:$data/DIR". In DOS and Windows
 	it is maintained relative.
 
@@ -880,7 +838,7 @@ Configuration
 		generate_exact - Creates automatically some new modelines using
 			the format specified in the `device_video_format`
 			option. The generated modelines will be named `generate-*`.
-			Check the `advdef.txt` file for the description of
+			Check the `advdev.txt` file for the description of
 			the `device_video_format` option or simply use the
 			`advcfg` utility to set it up correctly.
 			If the `device_video_format` option isn't
@@ -970,7 +928,7 @@ Configuration
 
     display_magnify
 	Suggests the use of a double or bigger resolution video mode.
-	It is mainly used to enable the `scalex`, `scalek`, `lq`, `xbr`, and `xbrz`
+	It is mainly used to enable the `scalex`, `scalek`, `xbr`, and `xbrz`
 	effects. This option has no effect for vector games.
 
 	For the games rendered with OpenGL, see the `misc_render` option,
@@ -1169,7 +1127,7 @@ Configuration
 	transformation applied.
 
 	:display_resizeeffect auto | none | max | mean | filter
-	:	| scalex | scalek | lq | xbr | xbrz
+	:	| scalex | scalek | xbr | xbrz
 
 	Options:
 		auto - Selects automatically the best effect (default).
@@ -1215,11 +1173,6 @@ Configuration
 			Uses a 3x3 mapping analysis with 4 comparisons.
 			Interpolates pixels and compares colors
 			for equality.
-			Works only for expansion factors of 2, 3 and 4.
-		lq - Adds missing pixels by matching the
-			original bitmap pattern.
-			Uses a 3x3 mapping analysis with 8 comparisons.
-			Interpolates pixels and compares colors for equality.
 			Works only for expansion factors of 2, 3 and 4.
 		xbr - Adds missing pixels by matching the
 			original bitmap pattern.
@@ -2656,7 +2609,7 @@ Configuration
 
 	These files should reside in current directory for
 	DOS and Windows or in the $data or $home directories
-	for Linux and Mac OS X.
+	for Linux and macOS.
 
     misc_cheat
 	Enables or disables the cheat system. It may also change the
@@ -2671,11 +2624,11 @@ Configuration
 
     misc_cheatfile
 	Selects the cheat files. In DOS and Windows use the
-	`;` char as file separator. In Linux and Mac OS X use
+	`;` char as file separator. In Linux and macOS use
 	the `:` char.
 
 	:misc_cheatfile FILE[;FILE]... (DOS, Windows)
-	:misc_cheatfile FILE[:FILE]... (Linux, Mac OS X)
+	:misc_cheatfile FILE[:FILE]... (Linux, macOS)
 
 	Options:
 		FILE - Cheat file to load (default cheat.dat).

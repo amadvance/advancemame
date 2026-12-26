@@ -13,11 +13,13 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		the homebrew games, hacks and ports not present in MAME.
 	) Added all the missing working arcade video games up to MAME 0.290,
 		backporting hundreds of drivers and titles across classic, 90s, and
-		modern arcade platforms. Non-working sets and non-video machines,
-		like whac-a-mole, electromechanical, gambling and tabletop games,
-		are not included. AdvanceMAME also runs 440 games, for 681 sets, that
-		are not working or not present in MAME 0.290, listed at the end of
-		this section.
+		modern arcade platforms. Non-working sets and non arcade machines,
+		like slot machines, gambling, medal, redemption, electromechanical
+		and music games, computers, consoles and handhelds, are intentionally
+		not included. Many quiz, mahjong and other tabletop games are
+		supported, but the missing ones are intentionally not added.
+		AdvanceMAME also runs 440 games, for 681 sets, that are not working or
+		not present in MAME 0.290, listed at the end of this section.
 	) Added a selection of homebrew games, hacks, translations and ports not
 		present in MAME, like Double Dragon One, Fix-It Felix Jr., Pollen Angel,
 		the Donkey Kong and Galaga hacks, and the English translations of

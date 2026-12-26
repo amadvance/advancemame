@@ -57,11 +57,8 @@ Use
 	modes in the configuration file. At the next run the emulator
 	will use one of the modelines that you have chosen.
 
-	If you have problems please read the `Troubleshooting` chapter
-	in the `install.txt` file.
-
-	If you have correctly configured the `device_video_p/h/vclock`
-	options in your configuration file, the video modes out of
+	If you have correctly configured the `device_video_clock`
+	option in your configuration file, the video modes out of
 	the frequency range supported by your monitor are displayed
 	in red, and you are prevented from using them.
 
@@ -115,7 +112,7 @@ Use
 	If a modeline named `default_text` is present in your
 	configuration file the program uses it.
 
-	If correct `device_video_p/h/vclock` options are found in your
+	If a correct `device_video_clock` option is found in your
 	configuration file the program tries to use a text mode that
 	matches your clock configuration from a list of predefined
 	modes and the modes present in the configuration file.
