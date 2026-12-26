@@ -24,11 +24,18 @@ Its main features include:
 * Optimized emulation for low-end hardware, including Raspberry Pi.
 * Dynamic CPU recompilation and multithreaded 3D rendering.
 * GPU rendering of 3D games, up to the native resolution of the
-  screen, requiring at least OpenGL 3.3 or OpenGL ES 3.0, with a
+  screen, for PowerVR2, 3dfx Voodoo, Sega Model 2, Model 3 and
+  Hikaru, Namco System 22, 246 and 256, and Gaelco 3D graphics.
+  It requires at least OpenGL 3.3 or OpenGL ES 3.0, with a
   software fallback.
 * High quality scaling effects, like xBR, xBRZ and ScaleX.
 * Advanced CRT support with native arcade video modes.
-* Support for Linux and Windows.
+* Support for Linux, Windows, macOS and DOS.
+
+To keep the focus on arcade video games, many MAME machines are
+intentionally not included, like slot machines, gambling, medal,
+redemption, electromechanical and music games. Many quiz, mahjong and
+other tabletop games are supported, but not all of them.
 
 AdvanceMESS extends the same approach to home computers and consoles.
 

@@ -48,8 +48,8 @@ Options
 		with default values.
 
 	-cfg FILE
-		Select an alternate configuration file. In Linux and Mac
-		OS X you can prefix the file name with "./" to
+		Select an alternate configuration file. In Linux and macOS
+		you can prefix the file name with "./" to
 		load it from the current directory.
 
 	-log
@@ -66,13 +66,13 @@ Options
 	-help
 		Print a short command line help.
 
-	In Linux and Mac OS X you can also use `--` before options instead of `-`.
+	In Linux and macOS you can also use `--` before options instead of `-`.
 	In DOS and Windows you can also use `/`.
 	
 Emulators
 	The program supports many types of emulators. The emulators
-	AdvanceMAME, AdvanceMESS, MAME, SDLMAME, DMAME,
-	DMESS and DRAINE are directly supported and the only thing
+	AdvanceMAME, AdvanceMESS, MAME, and in DOS and Windows also DMAME,
+	DMESS and DRAINE, are directly supported and the only thing
 	you should do is to run the AdvanceMENU program in the same
 	directory as the emulator. AdvanceMENU also supports standalone
 	FBNeo SDL2 on Linux.
@@ -216,16 +216,17 @@ Emulators
 	AdvanceMENU the file is moved automatically to
 	`snap\ti99_4a\alpiner.png`.
 
-  mame - Windows MAME
+  mame - Official MAME
 	For the `mame` emulator the rom information is gathered from
 	the file `EMUNAME.xml`. If this file doesn't exist, it is created
 	automatically with the emulator `-listxml` command.
 
 	The directories specified in the `rompath` option in the
-	`mame.ini` file are used to detect the list of available
-	roms, and the CHD disks of the games, searched as
-	`GAME/DISK.chd` in the game directory or in the directory
-	of one of its parents.
+	`mame.ini` file, searched in the directory of the emulator in
+	Windows, and in `$HOME/.mame` in Linux and macOS, are used to
+	detect the list of available roms, and the CHD disks of the
+	games, searched as `GAME/DISK.chd` in the game directory or in
+	the directory of one of its parents.
 
 	The directory specified in `snapshot_directory` is used
 	to detect the list of available snapshots.
@@ -306,7 +307,7 @@ Configuration
 	In DOS and Windows the configuration options are read from the
 	file `advmenu.rc` in the current directory.
 
-	In Linux and Mac OS X the configuration options are read from the
+	In Linux and macOS the configuration options are read from the
 	files `advmenu.rc` in the $host, $data and $home directories.
 	The $host directory is `$SYSCONFDIR`, where $SYSCONFDIR is the
 	`sysconfdir` directory configured with the `configure` script.
@@ -329,17 +330,17 @@ Configuration
 
 	You can include additional configuration files with the `include`
 	option. In DOS and Windows the files are searched in the current directory.
-	In Linux and Mac OS X the files are searched in the $home directory if
+	In Linux and macOS the files are searched in the $home directory if
 	they are expressed as a relative path. You can force the search in the
 	current directory by prefixing the file with `./`.
 	To include more than one file you must divide the names with `;` in
-	DOS and Windows, and with `:` in Linux and Mac OS X.
+	DOS and Windows, and with `:` in Linux and macOS.
 
 	You can force the creation of a default configuration file with the
 	command line option `-default`.
 
 	In DOS and Windows the directory name separator is `\` and the
-	multi-directory separator is `;`. In Linux and Mac OS X the directory
+	multi-directory separator is `;`. In Linux and macOS the directory
 	name separator is `/` and the multi-directory separator is `:`.
 
   Global Configuration Options
@@ -386,7 +387,7 @@ Configuration
 		generic - It's a generic emulator.
 		advmame - It's the AdvanceMAME emulator.
 		advmess - It's the AdvanceMESS emulator.
-		mame - It's the Windows MAME emulator.
+		mame - It's the official MAME emulator.
 		dmame - It's the DOS MAME emulator.
 		dmess - It's the DOS MESS emulator.
 		draine - It's the DOS Raine emulator.
@@ -430,7 +431,7 @@ Configuration
 		:emulator "SNes9x" generic "c:\game\snes9x\snes9x.exe" "%f"
 		:emulator "ZSNes" generic "c:\game\zsnes\zsnes.exe" "-e -m roms\%f"
 
-	Examples for Linux and Mac OS X:
+	Examples for Linux and macOS:
 		:emulator "AdvanceMAME" advmame "advmame" \
 		:	"%o[,-ror,-flipx,-rol] %o[,,-flipy,]"
 
@@ -471,7 +472,7 @@ Configuration
 			as a previously defined emulator.
 		LIST - List of directories or patterns. In DOS and Windows
 			use the `;` char as separator. In Linux and
-			Mac OS X use the `:` char.
+			macOS use the `:` char.
 
 	Examples for DOS and Windows:
 		:emulator_roms "SNes9x" "c:\game\snes9x\roms;c:\game\zsnes\roms2"
@@ -498,12 +499,12 @@ Configuration
 		text - Game list.
 		list - Game list and preview of the selected game (default).
 		list_mixed - Game list and 4 previews of the selected game.
-		tile_tiny - Show the preview of 3×2 games.
-		tile_small - Show the preview of 4×3 games.
-		tile_normal - Show the preview of 5×6 games.
-		tile_big - Show the preview of 8×6 games.
-		tile_enormous - Show the preview of 12×9 games.
-		tile_giant - Show the preview of 16×12 games.
+		tile_tiny - Show the preview of 3x2 games.
+		tile_small - Show the preview of 4x3 games.
+		tile_normal - Show the preview of 5x6 games.
+		tile_big - Show the preview of 8x6 games.
+		tile_enormous - Show the preview of 12x9 games.
+		tile_giant - Show the preview of 16x12 games.
 		tile_icon - Special mode for icon preview.
 		tile_marquee - Special mode for marquee preview.
 
@@ -691,7 +692,7 @@ Configuration
     display_resizeeffect
 	Controls the scaling transformation applied to screenshots.
 
-	:display_resizeeffect auto | none | scalex | scalek | hq | xbr | xbrz
+	:display_resizeeffect auto | none | scalex | scalek | xbr | xbrz
 
 	Options:
 		auto - Selects automatically the best effect (default).
@@ -706,11 +707,6 @@ Configuration
 			It uses a 3x3 window with 4 comparisons.
 			It interpolates pixels and it compares colors
 			for equality.
-		hq - Adds the missing pixels matching the
-			original bitmap pattern.
-			It uses a 3x3 window with 8 comparisons.
-			It interpolates pixels and it compares colors
-			for distance.
 		xbr - Adds the missing pixels matching the
 			original bitmap pattern.
 			It uses a 5x5 window with a gradient estimation.
@@ -873,7 +869,7 @@ Configuration
 
 	Multiple directories may be specified by separating each with a
 	semicolon `;` in DOS and Windows, with a colon `:` in Linux
-	and Mac OS X.
+	and macOS.
 
 	Note that this directory must be used only for your music.
 	The emulated game recordings, played when the cursor is moved on
@@ -969,7 +965,7 @@ Configuration
 		exit - Exit from the application.
 		shutdown - Exit and shutdown the machine.
 		command - The file command menu.
-		rotate - Rotate the screen 90°.
+		rotate - Rotate the screen 90 degrees.
 		lock - Lock/unlock the user interface.
 		mute - Mute/unmute the audio.
 		calib - Joystick calibration menu.
@@ -1425,7 +1421,7 @@ Configuration
 	The file formats supported are CATVER, CATLIST/CAT32, MacMAME, NMS
 	and DAT.
 	The files are read in the current directory in DOS and Windows
-	and in the $home directory in Linux and Mac OS X.
+	and in the $home directory in Linux and macOS.
 
 	WARNING! These options DON'T OVERRIDE any user explicit
 	choices made with the `game` option.
@@ -1471,7 +1467,7 @@ Configuration
 
 	or:
 
-		+http://www.progettosnaps.net/renameset/
+		+https://www.progettosnaps.net/renameset/
 
     misc_exit
 	Selects the exit mode.

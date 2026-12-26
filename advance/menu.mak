@@ -545,7 +545,6 @@ MENU_DOC_SRC = \
 	$(srcdir)/doc/advdev.d \
 	$(srcdir)/doc/advmenu.d \
 	$(srcdir)/doc/build.d \
-	$(srcdir)/doc/cost.d \
 	$(srcdir)/doc/authors.d \
 	$(srcdir)/doc/faq.d \
 	$(srcdir)/doc/advv.d \
@@ -556,7 +555,6 @@ MENU_DOC_SRC = \
 	$(srcdir)/doc/advdev.txt \
 	$(srcdir)/doc/advmenu.txt \
 	$(srcdir)/doc/build.txt \
-	$(srcdir)/doc/cost.txt \
 	$(srcdir)/doc/authors.txt \
 	$(srcdir)/doc/faq.txt \
 	$(srcdir)/doc/advv.txt \
@@ -567,7 +565,6 @@ MENU_DOC_SRC = \
 	$(srcdir)/doc/advdev.html \
 	$(srcdir)/doc/advmenu.html \
 	$(srcdir)/doc/build.html \
-	$(srcdir)/doc/cost.html \
 	$(srcdir)/doc/authors.html \
 	$(srcdir)/doc/faq.html \
 	$(srcdir)/doc/advv.html \
@@ -589,7 +586,6 @@ MENU_DOC_BIN = \
 	$(DOCOBJ)/advdev.txt \
 	$(DOCOBJ)/advmenu.txt \
 	$(DOCOBJ)/build.txt \
-	$(DOCOBJ)/cost.txt \
 	$(DOCOBJ)/authors.txt \
 	$(DOCOBJ)/faq.txt \
 	$(DOCOBJ)/advv.txt \
@@ -598,7 +594,6 @@ MENU_DOC_BIN = \
 	$(DOCOBJ)/advdev.html \
 	$(DOCOBJ)/advmenu.html \
 	$(DOCOBJ)/build.html \
-	$(DOCOBJ)/cost.html \
 	$(DOCOBJ)/authors.html \
 	$(DOCOBJ)/faq.html \
 	$(DOCOBJ)/advv.html \

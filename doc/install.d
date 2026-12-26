@@ -29,9 +29,21 @@ System Requirements
   Raspberry Pi
 	On the Raspberry Pi 3, 4 and 5 use Raspberry Pi OS with the KMS
 	driver, enabled by default with the vc4-kms-v3d overlay in
-	/boot/firmware/config.txt. Build with libdrm-dev as described in
-	`build.txt`, and run the Advance programs directly from the Linux
-	console, not from the desktop.
+	/boot/firmware/config.txt. Run the Advance programs directly from
+	the Linux console, not from the desktop.
+
+	The simplest way to install them is to download the .deb package
+	for your system, 32 or 64 bit, from the release page:
+
+		+https://github.com/amadvance/advancemame/releases
+
+	and to install it with:
+
+		:$ sudo apt install ./advancemame_*.deb
+
+	Alternatively, you can build them from the sources, as described
+	in `build.txt`. The libdrm-dev package is required to include the
+	`drm` video driver.
 
 	For the legacy firmware without KMS, see the `fb` driver
 	in `advdev.txt`.
@@ -91,8 +103,8 @@ System Requirements
 	repeated ones, and the differences in width become proportionally
 	smaller.
 
-  Windows/Mac OS X
-	In Windows and Mac OS X, the Advance programs use the SDL library
+  Windows/macOS
+	In Windows and macOS, the Advance programs use the SDL library
 	for video, audio, and input controllers.
 
 	In the binary distribution for Windows the SDL library is already
@@ -116,9 +128,11 @@ Installation
 		:make -j3
 		:sudo make install
 
-	The exceptions are the DOS, Windows and Raspberry targets.
-	In such cases it's better to start from the binary distribution
-	and don't compile the source.
+	In DOS and Windows it's better to use the binary distribution,
+	without compiling the sources.
+
+	On the Raspberry Pi you can use the .deb package or compile the
+	sources, see the `Raspberry Pi` section.
 
 Configuration
 	All the Advance programs require a configuration file to work.
@@ -128,7 +142,7 @@ Configuration
 	Default configuration files are created by the programs when they
 	are started for the first time.
 
-	In Linux, Mac OS X and other Unix, the configuration files are
+	In Linux, macOS and other Unix, the configuration files are
 	created in the user home directory in the subdirectory .advance/.
 	In Windows and DOS the configuration files are created in the
 	current directory.
@@ -141,7 +155,7 @@ Configuration
 	To run AdvanceMAME you need at least to configure the `dir_rom`
 	option to point where your roms reside.
 
-	In Linux, Mac OS X and other Unix the default rom dirs are
+	In Linux, macOS and other Unix the default rom dirs are
 	/usr/local/share/advance/rom and $HOME/.advance/rom.
 	In Windows and DOS it is the rom/ subdirectory in the current directory.
 
@@ -157,7 +171,7 @@ Configuration
 	present in your system.
 
 	At the first run AdvanceMENU searches for all the known emulators
-	and configures itself automatically. In Linux, and Mac OS X the
+	and configures itself automatically. In Linux, and macOS the
 	emulators are searched in the current PATH list, in Windows and DOS
 	only in the current directory.
 
@@ -165,7 +179,7 @@ Configuration
 	game's .png, .mp3 and .mng snapshot files reside with the
 	`emulator_altss` option.
 
-	In Linux, Mac OS X and other Unix the default snapshot dirs are
+	In Linux, macOS and other Unix the default snapshot dirs are
 	/usr/local/share/advance/snap and $HOME/.advance/snap.
 	In Windows and DOS it is the snap/ subdirectory in the current directory.
 
@@ -182,7 +196,7 @@ Video Hardware
 	A lot of useful links are available on the AdvanceMAME video
 	link page:
 
-		+http://www.advancemame.it/video-link.html
+		+https://www.advancemame.it/video-link.html
 
   LCD monitors or LCD TVs
 	LCD screens have always a native fixed resolution. To get the
@@ -193,7 +207,7 @@ Video Hardware
 	video mode.
 
 	This mode of operation is the default when you are in
-	a graphics environment like X, Windows and Mac OS X.
+	a graphics environment like X, Windows and macOS.
 
   Multi Sync monitors (or CRT PC monitors)
 	Multi Sync monitors support a wide range of horizontal clocks
@@ -344,7 +358,7 @@ Video Setup
 
 	This feature is available in Linux with DRM/KMS and supported
 	framebuffer drivers.
-	The legacy SVGALIB support for Linux/Windows/DOS is still present,
+	The legacy SVGALIB support for Linux and DOS is still present,
 	but likely too old to support your video board.
 
 	To make it possible, the programs need some information on your

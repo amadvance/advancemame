@@ -4,7 +4,14 @@ Name
 AdvanceMAME/MESS 6.0
 	This version uses directly the MAME 0.290 romset. The set names, the
 	ROMs and the CHDs are the same, and all its working arcade video games
-	are supported.
+	are supported, apart from the categories excluded on purpose.
+
+	Many MAME machines are intentionally not included in AdvanceMAME, to
+	keep the focus on the arcade video games. They are the slot machines,
+	the gambling, medal and redemption games, the electromechanical
+	machines, the music games, the computers, the consoles, the handhelds
+	and the other non arcade devices. Many quiz, mahjong and other tabletop
+	games are supported, but the missing ones are intentionally not added.
 
 	The old romsets still work for the games with ROMs that were only moved
 	or renamed, as they are also searched in the archives used by the
@@ -39,7 +46,14 @@ AdvanceMAME/MESS 6.0
 	them can also be rendered with OpenGL, used automatically if the graphics
 	card supports it. Use the `display_magnify screen` option to draw them
 	with the resolution of the screen, or `misc_render software` to not use
-	OpenGL.
+	OpenGL. It's available for:
+
+	* PowerVR2 (Sega NAOMI, NAOMI 2 and System SP, Sammy Atomiswave)
+	* 3dfx Voodoo 1 and 2 (Midway Seattle and Vegas), if the game uses
+		only one
+	* Sega Model 2, Model 3 and Hikaru
+	* Namco System 22, 246 and 256
+	* Gaelco 3D
 
 	Numerous game-specific fixes for slowdown (e.g., Fighting Hawk,
 	U.S. Championship V'ball, Silent Dragon), graphical issues, and

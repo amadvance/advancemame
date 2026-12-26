@@ -222,7 +222,7 @@ Video Drivers
 	variable is defined).
 
 	In the `contrib/svgalib` directory there are various
-	SVGALIB patches to fix some problems with recent video
+	SVGALIB patches to fix some problems with some video
 	boards, and to work with systems with kernel 2.6 and udev.
 
     svgaline - Generate SVGA video (DOS) [OBSOLETE]
@@ -282,8 +282,8 @@ Video Drivers
   Available System Drivers
 	The following is the list of all the System video drivers supported.
 
-    sdl - System SDL video (Linux, Windows and Mac OS X)
-	This driver works in Linux, Windows and Mac OS X and is able to
+    sdl - System SDL video (Linux, Windows and macOS)
+	This driver works in Linux, Windows and macOS and is able to
 	use video modes reported by the SDL graphics library.
 
 	It supports all RGB bit depths available and the YUV mode.
@@ -293,8 +293,10 @@ Video Drivers
 	You can enable this feature with the `-device_video_output overlay`
 	option.
 
-	You can change some options of this driver using the SDL specific
-	environment variables described in the contrib/sdl/env.txt file.
+	You can change some options of this driver using the SDL hints,
+	that can be set as environment variables. They are described at:
+
+		+https://wiki.libsdl.org/SDL3/CategoryHints
 
     slang - System sLang text video (Linux)
 	This driver works in Linux and is able to use current terminal text
@@ -333,8 +335,8 @@ Sound Drivers
     oss - OSS sound (Linux)
 	This driver works in Linux and it uses the OSS sound library.
 
-    sdl - SDL sound (Linux, Windows and Mac OS X)
-	This driver works in Linux, Windows and Mac OS X and it uses
+    sdl - SDL sound (Linux, Windows and macOS)
+	This driver works in Linux, Windows and macOS and it uses
 	the SDL library.
 
 	It isn't able to use the hardware volume control of the sound card.
@@ -347,17 +349,14 @@ Sound Drivers
 	at most half of the `sound_latency` value, because a bigger
 	fragment would result in a choppy audio.
 
-	You can change some options of this driver using the SDL specific
-	environment variables described in the contrib/sdl/env.txt file.
+	You can change some options of this driver using the SDL hints,
+	that can be set as environment variables. They are described at:
+
+		+https://wiki.libsdl.org/SDL3/CategoryHints
 
     seal - SEAL sound (DOS) [OBSOLETE]
 	This driver works in DOS and it uses the SEAL sound library with
 	some specific changes for MAME.
-
-	The source patch and the library source can be downloaded from
-	the MAME site:
-
-		+http://www.mame.net/
 
     allegro - Allegro sound (DOS) [OBSOLETE]
 	This driver works in DOS and it uses the Allegro library.
@@ -365,10 +364,6 @@ Sound Drivers
     vsync - VSYNC sound (DOS) [OBSOLETE]
 	This driver works in DOS and it uses the VSync sound drivers
 	from the VSyncMAME emulator.
-
-	More info is in the VSyncMAME page:
-
-		+http://vsynchmame.mameworld.net/
 
 Input Drivers
   Available Keyboard Drivers
@@ -386,7 +381,7 @@ Input Drivers
 	For an emergency keyboard restore you can use the emergency
 	Linux SysRq key. Check:
 
-		+http://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
+		+https://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
 
 	Leds control is supported.
 
@@ -403,18 +398,20 @@ Input Drivers
 	For an emergency keyboard restore you can use the emergency
 	Linux SysRq key. Check:
 
-		+http://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
+		+https://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
 
 	Leds control is supported.
 
-    sdl - SDL keyboard (Linux, Windows and Mac OS X)
-	This driver works in Linux, Windows and Mac OS X and it uses
+    sdl - SDL keyboard (Linux, Windows and macOS)
+	This driver works in Linux, Windows and macOS and it uses
 	the SDL library.
 
 	It supports only one keyboard.
 
-	You can change some options of this driver using the SDL specific
-	environment variables described in the contrib/sdl/env.txt file.
+	You can change some options of this driver using the SDL hints,
+	that can be set as environment variables. They are described at:
+
+		+https://wiki.libsdl.org/SDL3/CategoryHints
 
 	In a Window Manager environment you can switch to fullscreen
 	pressing ALT+ENTER.
@@ -434,7 +431,7 @@ Input Drivers
 	For an emergency keyboard restore you can use the emergency
 	Linux SysRq key. Check:
 
-		+http://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
+		+https://www.kernel.org/doc/html/latest/admin-guide/sysrq.html
 
 	Leds control is not supported.
 
@@ -488,14 +485,16 @@ Input Drivers
 	may prevent a correct video vsync if the joystick polling is too slow.
 	Generally it results in a missing frame every 5-10 seconds.
 
-    sdl - SDL joystick (Linux, Windows and Mac OS X)
-	This driver works in Linux, Windows and Mac OS X and it uses
+    sdl - SDL joystick (Linux, Windows and macOS)
+	This driver works in Linux, Windows and macOS and it uses
 	the SDL joystick interface.
 
 	It supports more than one joystick at the same time.
 
-	You can change some options of this driver using the SDL specific
-	environment variables described in the contrib/sdl/env.txt file.
+	You can change some options of this driver using the SDL hints,
+	that can be set as environment variables. They are described at:
+
+		+https://wiki.libsdl.org/SDL3/CategoryHints
 
     svgalib - SVGALIB joystick (Linux) [OBSOLETE]
 	This driver works in Linux and it uses the SVGALIB library.
@@ -516,15 +515,15 @@ Input Drivers
 	Details on how to build the Parallel Port hardware interfaces for
 	SNES, PSX, N64 and other pads are in the Allegro sources.
 
-    lgrawinput - Light Gun (Windows XP)
-	This driver works in Windows XP and it supports lightguns
+    lgrawinput - Light Gun (Windows)
+	This driver works in Windows XP and later, and it supports lightguns
 	using the Windows mouse interface.
 
 	It supports more than one lightgun at the same time
 	of the following types:
 
-	* SMOG Lightgun (http://lightgun.splinder.com/)
-	* Act Labs Lightgun (http://www.act-labs.com/)
+	* SMOG Lightgun
+	* Act Labs Lightgun (https://act-labs.com/)
 
 	The lightgun is automatically calibrated before
 	every use. You must move the lightgun over the whole
@@ -563,14 +562,16 @@ Input Drivers
 	device_raw_* options to specify the mouse types and the mouse
 	devices.
 
-    sdl - SDL mouse (Linux, Windows and Mac OS X)
-	This driver works in Linux, Windows and Mac OS X and it uses
+    sdl - SDL mouse (Linux, Windows and macOS)
+	This driver works in Linux, Windows and macOS and it uses
 	the SDL mouse interface.
 
 	It supports only one mouse and only two axes.
 
-	You can change some options of this driver using the SDL specific
-	environment variables described in the contrib/sdl/env.txt file.
+	You can change some options of this driver using the SDL hints,
+	that can be set as environment variables. They are described at:
+
+		+https://wiki.libsdl.org/SDL3/CategoryHints
 
     svgalib - SVGALIB mouse (Linux) [OBSOLETE]
 	This driver works in Linux and it uses the SVGALIB library.
@@ -587,14 +588,15 @@ Input Drivers
 	special `optimous` driver present in the `contrib/` directory.
 
     rawinput - Raw input interface (Windows)
-	This driver works in Windows XP using the raw input interface.
+	This driver works in Windows XP and later, using the raw input
+	interface.
 
 	It supports more than one mouse at the same time.
 
 	For any mouse up to two axes, one wheel and five buttons
 	are supported.
 
-	This driver is the preferred choice for Windows XP.
+	This driver is the preferred choice for Windows.
 
 	Please note that this driver is not intended to be used in a window
 	environment. The application takes the control of the mouse and
@@ -638,7 +640,7 @@ Video Drivers Configuration
 	The order of detection:
 		DOS - svgaline, vbeline, vgaline, vbe.
 		Linux - svgalib, drm, fb, sdl, slang, curses.
-		Mac OS X - sdl.
+		macOS - sdl.
 		Windows - sdl.
 
 	Options for Linux:
@@ -651,7 +653,7 @@ Video Drivers Configuration
 		curses - Text video modes with the ncurses library.
 		sdl - SDL graphics and fake text modes.
 
-	Options for Mac OS X:
+	Options for macOS:
 		sdl - SDL graphics and fake text modes.
 
 	Options for DOS:
@@ -1013,7 +1015,7 @@ Sound Drivers Configuration
 		oss - OSS sound interface.
 		sdl - SDL sound interface.
 
-	Options for Mac OS X:
+	Options for macOS:
 		sdl - SDL sound interface.
 
 	Options for DOS:
@@ -1043,7 +1045,7 @@ Sound Drivers Configuration
 		vsync/wss - Windows Sound System.
 		vsync/ess - Ensoniq Soundscape.
 
-	Options Windows:
+	Options for Windows:
 		sdl - SDL sound interface.
 
   alsa Configuration Options
@@ -1114,7 +1116,7 @@ Input Drivers Configuration
 	If you are using the SDL video driver you must also use the SDL
 	keyboard driver.
 
-	Options for Mac OS X:
+	Options for macOS:
 		sdl - SDL keyboard interface.
 
 	Options for DOS:
@@ -1138,7 +1140,7 @@ Input Drivers Configuration
 		raw - Linux kernel joystick interface.
 		sdl - SDL joystick interface.
 
-	Options for Mac OS X:
+	Options for macOS:
 		sdl - SDL joystick interface.
 
 	Options for DOS:
@@ -1176,6 +1178,7 @@ Input Drivers Configuration
 		allegro/wingwarrior - Wingman Warrior.
 
 	Options for Windows:
+		lgrawinput - Lightguns with the raw input interface.
 		sdl - SDL joystick interface.
 
 	For the `allegro/psxlpt*`, `allegro/db9lpt*`, `allegro/tgxlpt*`
@@ -1233,13 +1236,15 @@ Input Drivers Configuration
 		raw - Direct serial communication.
 		sdl - SDL mouse interface.
 
-	Options for Mac OS X:
+	Options for macOS:
 		sdl - SDL mouse interface.
 
 	Options for DOS:
 		allegro - Allegro mouse interface.
 
 	Options for Windows:
+		rawinput - Raw input interface.
+		cpn - CPN custom mouse driver.
 		sdl - SDL mouse interface.
 
   raw Configuration Options
