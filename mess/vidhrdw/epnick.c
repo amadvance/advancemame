@@ -632,7 +632,7 @@ static void Nick_DoDisplay(LPT_ENTRY* pLPT)
 		/* get display mode */
 		DisplayMode = NICK_GET_DISPLAY_MODE(pLPT->MB);
 
-		if ((Nick.ScanLineCount == 0)) { /* || */
+		if (Nick.ScanLineCount == 0) { /* || */
 			/* ((pLPT->MB & NICK_MB_VRES)==0)) */
 			/* doing first line */
 			/* reload LD1, and LD2 (if necessary) regardless of display mode */

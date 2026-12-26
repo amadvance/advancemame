@@ -286,7 +286,7 @@ adv_error generate_find(adv_crtc* crtc, unsigned hsize, unsigned vsize, double v
 	generate_crtc_vtotal(crtc, vtotal, &norm);
 
 	/* adjust to solve precision problem if possible */
-	if (abs(crtc->vde - vsize) <= CRTC_VSTEP
+	if (abs((int)(crtc->vde - vsize)) <= CRTC_VSTEP
 		&& crtc_step(vsize, CRTC_VSTEP) <= crtc->vrs) {
 		crtc->vde = crtc_step(vsize, CRTC_VSTEP);
 	}
@@ -461,7 +461,7 @@ adv_error generate_find_interpolate(adv_crtc* crtc, unsigned hsize, unsigned vsi
 	generate_crtc_vtotal(crtc, vtotal, &norm);
 
 	/* adjust to solve precision problem if possible */
-	if (abs(crtc->vde - vsize) <= CRTC_VSTEP
+	if (abs((int)(crtc->vde - vsize)) <= CRTC_VSTEP
 		&& crtc_step(vsize, CRTC_VSTEP) <= crtc->vrs) {
 		crtc->vde = crtc_step(vsize, CRTC_VSTEP);
 	}

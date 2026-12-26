@@ -383,12 +383,12 @@ static void addf(union genreg* dst, union genreg* src1, union genreg* src2)
 		man = 0x80000000;
 	}
 	/* if the mantissa is >= 2.0 or < -2.0, normalize */
-	else if (man >= ((INT64)2 << 31) || man < ((INT64)-2 << 31)) {
+	else if (man >= ((INT64)2 << 31) || man < -((INT64)2 << 31)) {
 		man >>= 1;
 		exp++;
 	}
 	/* if the mantissa is < 1.0 and > -1.0, normalize */
-	else if (man < ((INT64)1 << 31) && man >= ((INT64)-1 << 31)) {
+	else if (man < ((INT64)1 << 31) && man >= -((INT64)1 << 31)) {
 		if (man > 0) {
 			cnt = count_leading_zeros((UINT32)man);
 			man <<= cnt;
@@ -478,12 +478,12 @@ static void subf(union genreg* dst, union genreg* src1, union genreg* src2)
 		man = 0x80000000;
 	}
 	/* if the mantissa is >= 2.0 or < -2.0, normalize */
-	else if (man >= ((INT64)2 << 31) || man < ((INT64)-2 << 31)) {
+	else if (man >= ((INT64)2 << 31) || man < -((INT64)2 << 31)) {
 		man >>= 1;
 		exp++;
 	}
 	/* if the mantissa is < 1.0 and > -1.0, normalize */
-	else if (man < ((INT64)1 << 31) && man >= ((INT64)-1 << 31)) {
+	else if (man < ((INT64)1 << 31) && man >= -((INT64)1 << 31)) {
 		if (man > 0) {
 			cnt = count_leading_zeros((UINT32)man);
 			man <<= cnt;
@@ -569,7 +569,7 @@ static void mpyf(union genreg* dst, union genreg* src1, union genreg* src2)
 		}
 	}
 	/* if the mantissa is >= 2.0 or <= -2.0, normalize */
-	else if (man < ((INT64)-2 << 31)) {
+	else if (man < -((INT64)2 << 31)) {
 		man >>= 1;
 		exp++;
 	}

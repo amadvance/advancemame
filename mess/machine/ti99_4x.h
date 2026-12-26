@@ -6,7 +6,11 @@
 
 /* defines */
 
-#define HAS_99CCFDC defined(MESS_DEBUG)
+#ifdef MESS_DEBUG
+#define HAS_99CCFDC 1
+#else
+#define HAS_99CCFDC 0
+#endif
 
 /* region identifiers */
 enum {

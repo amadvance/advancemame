@@ -412,7 +412,7 @@ static void I386OP(jg_rel8)(void)
 static void I386OP(jge_rel8)(void)
 {
 	INT8 disp = FETCH();
-	if ((I.SF == I.OF)) {
+	if (I.SF == I.OF) {
 		NEAR_BRANCH(disp);
 		CYCLES(CYCLES_JCC_DISP8);
 	} else {
@@ -1334,7 +1334,7 @@ static void I386OP(setge_rm8)(void)
 {
 	UINT8 modrm = FETCH();
 	UINT8 value = 0;
-	if ((I.SF == I.OF)) {
+	if (I.SF == I.OF) {
 		value = 1;
 	}
 	if (modrm >= 0xc0) {

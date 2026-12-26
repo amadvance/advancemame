@@ -497,7 +497,7 @@ static UINT8 stv_SMPC_r8(int offset)
 
 	return_data = smpc_ram[offset];
 
-	if ((offset == 0x61)) /* ?? many games need this or the controls don't work */
+	if (offset == 0x61) /* ?? many games need this or the controls don't work */
 		return_data = !strcmp(Machine->gamedrv->name, "findlove") ? smpc_ram[0x61] : (0x20 ^ 0xff);
 
 	if (offset == 0x75) /* PDR1 read */

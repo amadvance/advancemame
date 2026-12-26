@@ -792,7 +792,7 @@ static void I386OP(jg_rel32)(void)
 static void I386OP(jge_rel32)(void)
 {
 	INT32 disp = FETCH32();
-	if ((I.SF == I.OF)) {
+	if (I.SF == I.OF) {
 		I.eip += disp;
 		CHANGE_PC(I.eip);
 		CYCLES(CYCLES_JCC_FULL_DISP);

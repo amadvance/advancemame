@@ -81,7 +81,7 @@ static int jupiter_ramsize = 2;
 MACHINE_START(jupiter)
 {
 	logerror("jupiter_init\r\n");
-	logerror("data: %08lX\n", (long)jupiter_data);
+	logerror("data: %p\n", jupiter_data);
 
 	if (readinputport(8) != jupiter_ramsize) {
 		jupiter_ramsize = readinputport(8);

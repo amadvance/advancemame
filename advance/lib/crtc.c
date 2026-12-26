@@ -304,7 +304,7 @@ static adv_error crtc_find_nearest_vtotal(unsigned* req_vtotal, double* req_vclo
 		try_hclock = mode->hclock.high;
 		try_vclock = try_hclock / try_vtotal;
 		if (monitor_mode_hvclock_check(mode, try_hclock, try_vclock)) {
-			if (!best_found || abs(try_vtotal - vtotal) < abs(best_vtotal - vtotal)) {
+			if (!best_found || abs((int)(try_vtotal - vtotal)) < abs((int)(best_vtotal - vtotal))) {
 				best_vtotal = try_vtotal;
 				best_vclock = try_vclock;
 				best_found = 1;
@@ -317,7 +317,7 @@ static adv_error crtc_find_nearest_vtotal(unsigned* req_vtotal, double* req_vclo
 		try_hclock = mode->hclock.low;
 		try_vclock = try_hclock / try_vtotal;
 		if (monitor_mode_hvclock_check(mode, try_hclock, try_vclock)) {
-			if (!best_found || abs(try_vtotal - vtotal) < abs(best_vtotal - vtotal)) {
+			if (!best_found || abs((int)(try_vtotal - vtotal)) < abs((int)(best_vtotal - vtotal))) {
 				best_vtotal = try_vtotal;
 				best_vclock = try_vclock;
 				best_found = 1;
@@ -355,7 +355,7 @@ static adv_error crtc_find_nearest_vtotal_fix_vclock(unsigned* req_vtotal, doubl
 		try_vtotal = floor(mode->hclock.high / req_vclock);
 		try_hclock = req_vclock * try_vtotal;
 		if (monitor_mode_hvclock_check(mode, try_hclock, req_vclock)) {
-			if (!best_found || abs(try_vtotal - vtotal) < abs(best_vtotal - vtotal)) {
+			if (!best_found || abs((int)(try_vtotal - vtotal)) < abs((int)(best_vtotal - vtotal))) {
 				best_vtotal = try_vtotal;
 				best_found = 1;
 			}
@@ -365,7 +365,7 @@ static adv_error crtc_find_nearest_vtotal_fix_vclock(unsigned* req_vtotal, doubl
 		try_vtotal = ceil(mode->hclock.low / req_vclock);
 		try_hclock = req_vclock * try_vtotal;
 		if (monitor_mode_hvclock_check(mode, try_hclock, req_vclock)) {
-			if (!best_found || abs(try_vtotal - vtotal) < abs(best_vtotal - vtotal)) {
+			if (!best_found || abs((int)(try_vtotal - vtotal)) < abs((int)(best_vtotal - vtotal))) {
 				best_vtotal = try_vtotal;
 				best_found = 1;
 			}
@@ -465,7 +465,7 @@ adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor
 		if ((cap & VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN) != 0) {
 			unsigned try_vtotal = *req_vtotal;
 			if (crtc_find_nearest_vtotal_fix_vclock(&try_vtotal, *req_vclock, monitor) == 0) {
-				if (!best_found || abs(try_vtotal - *req_vtotal) < abs(best_vtotal - *req_vtotal)) {
+				if (!best_found || abs((int)(try_vtotal - *req_vtotal)) < abs((int)(best_vtotal - *req_vtotal))) {
 					best_factor = 1;
 					best_vtotal = try_vtotal;
 					best_found = 1;
@@ -476,7 +476,7 @@ adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor
 		if ((cap & VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN) != 0) {
 			unsigned try_vtotal = *req_vtotal * 2;
 			if (crtc_find_nearest_vtotal_fix_vclock(&try_vtotal, *req_vclock, monitor) == 0) {
-				if (!best_found || abs(try_vtotal - *req_vtotal) < abs(best_vtotal - *req_vtotal)) {
+				if (!best_found || abs((int)(try_vtotal - *req_vtotal)) < abs((int)(best_vtotal - *req_vtotal))) {
 					best_factor = 2;
 					best_vtotal = try_vtotal / 2;
 					best_found = 1;
@@ -487,7 +487,7 @@ adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor
 		if ((cap & VIDEO_DRIVER_FLAGS_PROGRAMMABLE_INTERLACE) != 0) {
 			unsigned try_vtotal = *req_vtotal / 2;
 			if (crtc_find_nearest_vtotal_fix_vclock(&try_vtotal, *req_vclock, monitor) == 0) {
-				if (!best_found || abs(try_vtotal - *req_vtotal) < abs(best_vtotal - *req_vtotal)) {
+				if (!best_found || abs((int)(try_vtotal - *req_vtotal)) < abs((int)(best_vtotal - *req_vtotal))) {
 					best_factor = 0.5;
 					best_vtotal = try_vtotal * 2;
 					best_found = 1;
@@ -508,7 +508,7 @@ adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor
 			double try_vclock = *req_vclock;
 			unsigned try_vtotal = *req_vtotal;
 			if (crtc_find_nearest_vtotal(&try_vtotal, &try_vclock, monitor) == 0) {
-				if (!best_found || abs(try_vtotal - *req_vtotal) < abs(best_vtotal - *req_vtotal)) {
+				if (!best_found || abs((int)(try_vtotal - *req_vtotal)) < abs((int)(best_vtotal - *req_vtotal))) {
 					best_factor = 1;
 					best_vclock = try_vclock;
 					best_vtotal = try_vtotal;
@@ -521,7 +521,7 @@ adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor
 			double try_vclock = *req_vclock;
 			unsigned try_vtotal = *req_vtotal * 2;
 			if (crtc_find_nearest_vtotal(&try_vtotal, &try_vclock, monitor) == 0) {
-				if (!best_found || abs(try_vtotal - *req_vtotal) < abs(best_vtotal - *req_vtotal)) {
+				if (!best_found || abs((int)(try_vtotal - *req_vtotal)) < abs((int)(best_vtotal - *req_vtotal))) {
 					best_factor = 2;
 					best_vclock = try_vclock;
 					best_vtotal = try_vtotal / 2;
@@ -534,7 +534,7 @@ adv_error crtc_find(unsigned* req_vtotal, double* req_vclock, double* req_factor
 			double try_vclock = *req_vclock;
 			unsigned try_vtotal = *req_vtotal / 2;
 			if (crtc_find_nearest_vtotal(&try_vtotal, &try_vclock, monitor) == 0) {
-				if (!best_found || abs(try_vtotal - *req_vtotal) < abs(best_vtotal - *req_vtotal)) {
+				if (!best_found || abs((int)(try_vtotal - *req_vtotal)) < abs((int)(best_vtotal - *req_vtotal))) {
 					best_factor = 0.5;
 					best_vclock = try_vclock;
 					best_vtotal = try_vtotal * 2;

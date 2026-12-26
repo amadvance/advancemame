@@ -811,7 +811,7 @@ static void I386OP(jg_rel16)(void)
 static void I386OP(jge_rel16)(void)
 {
 	INT16 disp = FETCH16();
-	if ((I.SF == I.OF)) {
+	if (I.SF == I.OF) {
 		if (I.sreg[CS].d) {
 			I.eip += disp;
 		} else {

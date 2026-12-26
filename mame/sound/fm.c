@@ -1481,14 +1481,14 @@ static void FMsave_state_channel(const char* name, int num, FM_CH* CH, int num_c
 
 	for (ch = 0; ch < num_ch; ch++, CH++) {
 		/* channel */
-		sprintf(state_name, "%s.CH%d", name, ch);
+		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
 		state_save_register_item_array(state_name, num, CH->op1_out);
 		state_save_register_item(state_name, num, CH->fc);
 		/* slots */
 		for (slot = 0; slot < 4; slot++) {
 			FM_SLOT* SLOT = &CH->SLOT[slot];
 
-			sprintf(state_name, "%s.CH%d.SLOT%d", name, ch, slot_array[slot]);
+			snprintf(state_name, sizeof(state_name), "%s.CH%d.SLOT%d", name, ch, slot_array[slot]);
 			state_save_register_item(state_name, num, SLOT->phase);
 			state_save_register_item(state_name, num, SLOT->state);
 			state_save_register_item(state_name, num, SLOT->volume);
@@ -2379,7 +2379,7 @@ static void FMsave_state_adpcma(const char* name, int num, ADPCM_CH* adpcm)
 	char state_name[20];
 
 	for (ch = 0; ch < 6; ch++, adpcm++) {
-		sprintf(state_name, "%s.CH%d", name, ch);
+		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
 
 		state_save_register_item(state_name, num, adpcm->flag);
 		state_save_register_item(state_name, num, adpcm->now_data);

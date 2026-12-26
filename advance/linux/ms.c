@@ -553,7 +553,7 @@ handle_packets:
 		event_handled++;
 		i++;
 	}
-	if ((context->type == MOUSE_SPACEBALL)) {
+	if (context->type == MOUSE_SPACEBALL) {
 		j = i;
 		while ((context->e_nu_bytes - j > 0) && (context->e_buf[j] != 13))
 			j++;
@@ -585,7 +585,7 @@ handle_packets:
 			/* on error don't count a byte never read */
 			if (read(context->m_fd, &context->e_buf[context->e_nu_bytes], 1) != 1)
 				return event_handled;
-			if ((context->type == MOUSE_SPACEBALL)) {
+			if (context->type == MOUSE_SPACEBALL) {
 				nu_packets = (context->e_buf[context->e_nu_bytes] == 13);
 			} else {
 				nu_packets = 1;

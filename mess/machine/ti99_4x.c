@@ -1938,7 +1938,7 @@ static int ti99_R9901_1(int offset)
 {
 	int answer;
 
-	if (/*(ti99_model == model_99_4) &&*/ (KeyCol == 7))
+	if (/*(ti99_model == model_99_4) &&*/ KeyCol == 7)
 		answer = 0x07;
 	else
 		answer = ((readinputport(input_port_keyboard + (KeyCol >> 1)) >> ((KeyCol & 1) * 8)) >> 5) & 0x07;

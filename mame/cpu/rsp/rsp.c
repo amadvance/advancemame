@@ -819,8 +819,8 @@ static void handle_vector_ops(UINT32 op)
 			if (s1 == -32768 && s2 == -32768) {
 
 				W_ACCUM_H(del, 0);
-				W_ACCUM_M(del, -32768);
-				W_ACCUM_L(del, -32768);
+				W_ACCUM_M(del, 0x8000);
+				W_ACCUM_L(del, 0x8000);
 				vres[del] = 0x7fff;
 			} else {
 				INT64 r = s1 * s2 * 2;

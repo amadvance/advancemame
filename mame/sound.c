@@ -120,7 +120,9 @@ int sound_init(void)
 		Machine->sample_rate = 11025;
 
 	/* count the speakers */
-	for (totalspeakers = 0; Machine->drv->speaker[totalspeakers].tag; totalspeakers++) ;
+	totalspeakers = 0;
+	while (Machine->drv->speaker[totalspeakers].tag)
+		totalspeakers++;
 	VPRINTF(("total speakers = %d\n", totalspeakers));
 
 	/* initialize the OSD layer */

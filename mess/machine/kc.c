@@ -1748,7 +1748,7 @@ static WRITE8_HANDLER(kc85_zc2_callback)
 
 static z80ctc_interface kc85_ctc_intf =
 {
-	1379310.344828,
+	1379310,
 	0,
 	kc85_ctc_interrupt,
 	kc85_zc0_callback,

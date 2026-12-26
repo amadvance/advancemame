@@ -553,7 +553,7 @@ tryagain:
 		if (tms->u[0] > 511)
 			buffer[buf_count] = 127 << 8;
 		else if (tms->u[0] < -512)
-			buffer[buf_count] = -128 << 8;
+			buffer[buf_count] = -(128 << 8);
 		else
 			buffer[buf_count] = tms->u[0] << 6;
 

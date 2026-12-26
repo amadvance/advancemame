@@ -3782,7 +3782,7 @@ static DRIVER_INIT(gfx)
 static DRIVER_INIT(mia)
 {
 	unsigned char* gfxdata;
-	int len;
+	unsigned len;
 	int i, j, k, A, B;
 	int bits[32];
 	unsigned char* temp;
@@ -3868,7 +3868,7 @@ static DRIVER_INIT(mia)
 static DRIVER_INIT(tmnt)
 {
 	unsigned char* gfxdata;
-	int len;
+	unsigned len;
 	int i, j, k, A, B, entry;
 	int bits[32];
 	unsigned char* temp;

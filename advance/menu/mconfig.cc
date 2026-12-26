@@ -1826,7 +1826,7 @@ void config_import::import_mac(game_set& gar, config_state& config, void (config
 				// remove special chars
 				if (main_text.length() && main_text[main_text.length() - 1] == '-')
 					main_text.erase(main_text.length() - 1, 1);
-				if (main_text.length() && main_text[0] == '¥')
+				if (main_text.length() && main_text[0] == '\245')
 					main_text.erase(0, 1);
 			}
 			if (main_text.length()) {

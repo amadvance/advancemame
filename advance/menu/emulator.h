@@ -35,7 +35,7 @@
 #define USE_NIX 1
 #endif
 
-struct config_emulator_state;
+class config_emulator_state;
 
 class emulator {
 	mutable config_emulator_state* config; ///< Pointer at the emulator configuration.
