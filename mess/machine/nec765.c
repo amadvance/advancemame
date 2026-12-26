@@ -1097,7 +1097,7 @@ static int nec765_sector_count_complete(void)
 		}
 	} else {
 		/* sector id == EOT? */
-		if ((fdc.nec765_command_bytes[4] == fdc.nec765_command_bytes[6])) {
+		if (fdc.nec765_command_bytes[4] == fdc.nec765_command_bytes[6]) {
 
 			/* completed */
 			return 1;
@@ -1163,7 +1163,7 @@ static int nec765_sector_count_complete(void)
 	 */
 
 	/* sector id == EOT? */
-	if ((fdc.nec765_command_bytes[4] == fdc.nec765_command_bytes[6])) {
+	if (fdc.nec765_command_bytes[4] == fdc.nec765_command_bytes[6]) {
 		/* multi-track? */
 		if (fdc.nec765_command_bytes[0] & 0x080) {
 			/*

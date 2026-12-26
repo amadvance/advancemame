@@ -656,7 +656,7 @@ void z8000_get_info(UINT32 state, union cpuinfo* info)
 #endif
 	case CPUINFO_STR_REGISTER + Z8000_R0 :                   sprintf(info->s = cpuintrf_temp_str(), "R0 :%04X", Z.regs.W[ 0 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R1 :                   sprintf(info->s = cpuintrf_temp_str(), "R1 :%04X", Z.regs.W[ 1 ^ REG_XOR]); break;
-	case CPUINFO_STR_REGISTER + Z8000_R2 :                   sprintf(info->s = cpuintrf_temp_str(), "R2 :%04X", Z.regs.W[ 2 ^ REG_XOR]); break;
+	case CPUINFO_STR_REGISTER + Z8000_R2 :                   sprintf(info->s = cpuintrf_temp_str(), "R2 :%04X", Z.regs.W[0x2 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R3 :                   sprintf(info->s = cpuintrf_temp_str(), "R3 :%04X", Z.regs.W[ 3 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R4 :                   sprintf(info->s = cpuintrf_temp_str(), "R4 :%04X", Z.regs.W[ 4 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R5 :                   sprintf(info->s = cpuintrf_temp_str(), "R5 :%04X", Z.regs.W[ 5 ^ REG_XOR]); break;
@@ -664,7 +664,7 @@ void z8000_get_info(UINT32 state, union cpuinfo* info)
 	case CPUINFO_STR_REGISTER + Z8000_R7 :                   sprintf(info->s = cpuintrf_temp_str(), "R7 :%04X", Z.regs.W[ 7 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R8 :                   sprintf(info->s = cpuintrf_temp_str(), "R8 :%04X", Z.regs.W[ 8 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R9 :                   sprintf(info->s = cpuintrf_temp_str(), "R9 :%04X", Z.regs.W[ 9 ^ REG_XOR]); break;
-	case CPUINFO_STR_REGISTER + Z8000_R10 :                  sprintf(info->s = cpuintrf_temp_str(), "R10:%04X", Z.regs.W[10 ^ REG_XOR]); break;
+	case CPUINFO_STR_REGISTER + Z8000_R10 :                  sprintf(info->s = cpuintrf_temp_str(), "R10:%04X", Z.regs.W[0xa ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R11 :                  sprintf(info->s = cpuintrf_temp_str(), "R11:%04X", Z.regs.W[11 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R12 :                  sprintf(info->s = cpuintrf_temp_str(), "R12:%04X", Z.regs.W[12 ^ REG_XOR]); break;
 	case CPUINFO_STR_REGISTER + Z8000_R13 :                  sprintf(info->s = cpuintrf_temp_str(), "R13:%04X", Z.regs.W[13 ^ REG_XOR]); break;

@@ -15,7 +15,7 @@
 
 /* shift to get to priority in raw data */
 #define ATARIMO_PRIORITY_SHIFT 12
-#define ATARIMO_PRIORITY_MASK ((~0 << ATARIMO_PRIORITY_SHIFT) & 0xffff)
+#define ATARIMO_PRIORITY_MASK ((~0U << ATARIMO_PRIORITY_SHIFT) & 0xffff)
 #define ATARIMO_DATA_MASK (ATARIMO_PRIORITY_MASK ^ 0xffff)
 
 /* callback for special processing */

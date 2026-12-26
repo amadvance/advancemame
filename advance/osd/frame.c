@@ -2354,7 +2354,7 @@ void advance_video_mode_preinit(struct advance_video_context* context, struct ma
 					)
 				) {
 					int size = crtc_hsize_get(crtc) * crtc_vsize_get(crtc);
-					if (!best_crtc || abs(mode_size_x * mode_size_y - size) < abs(mode_size_x * mode_size_y - best_size)) {
+					if (!best_crtc || abs((int)(mode_size_x * mode_size_y - size)) < abs((int)(mode_size_x * mode_size_y - best_size))) {
 						best_crtc = crtc;
 						best_size = size;
 					}

@@ -269,8 +269,8 @@ static int score_compare_dim2(
 		unsigned as = ax * ay;
 		unsigned bs = bx * by;
 		unsigned rs = rx * ry;
-		unsigned ad = abs(as - rs);
-		unsigned bd = abs(bs - rs);
+		unsigned ad = abs((int)(as - rs));
+		unsigned bd = abs((int)(bs - rs));
 
 		/* use at least an area big as the requested */
 		/* note that this is valid only if all the dimensions are exact multipliers */
@@ -319,8 +319,8 @@ static int score_compare_dim1(
 	} else if (!ae && be) {
 		return 1;
 	} else {
-		unsigned ad = abs(a - r);
-		unsigned bd = abs(b - r);
+		unsigned ad = abs((int)(a - r));
+		unsigned bd = abs((int)(b - r));
 
 		if (ad != bd)
 			return ad - bd; /* smaller difference is better */

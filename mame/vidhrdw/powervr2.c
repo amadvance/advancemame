@@ -1978,7 +1978,7 @@ static READ32_HANDLER(spg_status_r)
 	UINT32 vsync = ((cpu_getscanline() >= spg_vbstart) || (cpu_getscanline() < spg_vbend)) ? 0 : 1;
 	UINT32 hsync = ((cpu_gethorzbeampos() >= spg_hbstart) || (cpu_gethorzbeampos() < spg_hbend)) ? 0 : 1;
 	/* FIXME: following is just a wild guess */
-	UINT32 blank = ((cpu_getscanline() >= spg_vbstart) || (cpu_getscanline() < spg_vbend) |
+	UINT32 blank = ((cpu_getscanline() >= spg_vbstart) || (cpu_getscanline() < spg_vbend) ||
 		(cpu_gethorzbeampos() >= spg_hbstart) || (cpu_gethorzbeampos() < spg_hbend)) ? 0 : 1;
 	if (vo_control & 4) {
 		blank ^= 1;

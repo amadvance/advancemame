@@ -34,7 +34,9 @@
 #include "vidhrdw/hikaru3d.h"
 
 /* let the compiler vectorize the square roots */
+#ifndef __clang__
 #pragma GCC optimize ("no-math-errno")
+#endif
 
 #define GROUP 32 /* pixels processed together */
 #define BAND_MAX 48

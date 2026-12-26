@@ -2072,7 +2072,7 @@ static void dambustr_draw_background(mame_bitmap* bitmap)
 {
 	int c1 = BACKGROUND_COLOR_BASE + (flipscreen_x ? dambustr_color2 : dambustr_color1);
 	int c2 = BACKGROUND_COLOR_BASE + (flipscreen_x ? dambustr_color1 : dambustr_color2);
-	if (dambustr_split < 256) plot_box(bitmap, 0, 0, 256 - dambustr_split, 256, Machine->pens[c1]);
+	plot_box(bitmap, 0, 0, 256 - dambustr_split, 256, Machine->pens[c1]);
 	if (dambustr_split) plot_box(bitmap, 256 - dambustr_split, 0, dambustr_split, 256, Machine->pens[c2]);
 }
 

@@ -1367,7 +1367,7 @@ public:
 	unsigned aspectx_get() const { return aspectx; }
 	unsigned aspecty_get() const { return aspecty; }
 
-	void load(struct cell_pos_t* cell, const adv_color_rgb& background, double aspect_expand, int resizeeffect);
+	void load(cell_pos_t* cell, const adv_color_rgb& background, double aspect_expand, int resizeeffect);
 };
 
 backdrop_data::backdrop_data(const resource& Ares, unsigned Atarget_dx, unsigned Atarget_dy, unsigned Aaspectx, unsigned Aaspecty)
@@ -1666,7 +1666,7 @@ adv_bitmap* backdrop_data::adapt(adv_bitmap* bitmap, adv_color_rgb* rgb_map, uns
 	return raw;
 }
 
-void backdrop_data::load(struct cell_pos_t* cell, const adv_color_rgb& background, double aspect_expand, int resizeeffect)
+void backdrop_data::load(cell_pos_t* cell, const adv_color_rgb& background, double aspect_expand, int resizeeffect)
 {
 	if (map)
 		return; // already loaded

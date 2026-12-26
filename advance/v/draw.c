@@ -116,8 +116,8 @@ int text_crtc_compare(const adv_crtc* a, const adv_crtc* b)
 	unsigned as = a->hde * a->vde;
 	unsigned bs = b->hde * b->vde;
 
-	int ad = abs(as - 640 * 480);
-	int bd = abs(bs - 640 * 480);
+	int ad = abs((int)(as - 640 * 480));
+	int bd = abs((int)(bs - 640 * 480));
 
 	if (ad > bd)
 		return -1;
@@ -864,26 +864,26 @@ void draw_test_default(void)
 	} else if (video_is_text()) {
 		/* draw out of screen data */
 		for (i = 0; i < text_size_x(); ++i) {
-			video_put_char(i, text_size_y(), 'Û', DRAW_COLOR_RED);
+			video_put_char(i, text_size_y(), '\333', DRAW_COLOR_RED);
 		}
 		for (j = 0; j < text_size_y(); ++j) {
-			video_put_char(text_size_x(), j, 'Û', DRAW_COLOR_RED);
+			video_put_char(text_size_x(), j, '\333', DRAW_COLOR_RED);
 		}
 
 		/* draw border */
 		for (i = 0; i < text_size_x(); ++i) {
-			video_put_char(i, 0, 'Û', DRAW_COLOR_GRAY);
-			video_put_char(i, text_size_y() - 1, 'Û', DRAW_COLOR_GRAY);
+			video_put_char(i, 0, '\333', DRAW_COLOR_GRAY);
+			video_put_char(i, text_size_y() - 1, '\333', DRAW_COLOR_GRAY);
 		}
 		for (j = 0; j < text_size_y(); ++j) {
-			video_put_char(0, j, 'Û', DRAW_COLOR_GRAY);
-			video_put_char(text_size_x() - 1, j, 'Û', DRAW_COLOR_GRAY);
+			video_put_char(0, j, '\333', DRAW_COLOR_GRAY);
+			video_put_char(text_size_x() - 1, j, '\333', DRAW_COLOR_GRAY);
 		}
 
 		/* draw grid */
 		for (i = 1; i + 1 < text_size_x(); ++i) {
 			for (j = 1; j + 1 < text_size_y(); ++j) {
-				video_put_char(i, j, 'ú', DRAW_COLOR_GRAY);
+				video_put_char(i, j, '\372', DRAW_COLOR_GRAY);
 			}
 		}
 	}

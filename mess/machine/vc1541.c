@@ -634,7 +634,7 @@ void vc1541_reset(void)
 	if ((vc1541->type == TypeVC1541) || (vc1541->type == Type2031)) {
 		via_reset();
 	}
-	if ((vc1541->type == TypeC1551)) {
+	if (vc1541->type == TypeC1551) {
 		tpi6525_0_reset();
 	}
 }

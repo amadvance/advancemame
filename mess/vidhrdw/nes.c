@@ -58,12 +58,12 @@ static int nes_vh_start(int ppu_scanlines_per_frame)
 
 VIDEO_START(nes_ntsc)
 {
-	return nes_vh_start(NTSC_SCANLINES_PER_FRAME);
+	return nes_vh_start((int)NTSC_SCANLINES_PER_FRAME);
 }
 
 VIDEO_START(nes_pal)
 {
-	return nes_vh_start(PAL_SCANLINES_PER_FRAME);
+	return nes_vh_start((int)PAL_SCANLINES_PER_FRAME);
 }
 
 PALETTE_INIT(nes)

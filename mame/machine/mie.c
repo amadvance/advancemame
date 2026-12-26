@@ -838,7 +838,7 @@ static int mie_dma(UINT32 cmd)
 
 unsigned mie_maple(const UINT32* request, unsigned words, UINT32* out)
 {
-	UINT8 in_bytes[256 * 4];
+	UINT8 in_bytes[256 * 4] = { 0 };
 	UINT8 out_bytes[512 * 4];
 	UINT32 cmd;
 	unsigned i;
@@ -911,6 +911,11 @@ unsigned mie_maple(const UINT32* request, unsigned words, UINT32* out)
 
 	for (i = 0; i < dma_count_out / 4; i++)
 		out[i] = read32le(out_bytes + i * 4);
+
+	/* the buffers are local, don't keep their addresses */
+	dma_buffer_in = 0;
+	dma_buffer_out = 0;
+
 	return dma_count_out / 4;
 }
 

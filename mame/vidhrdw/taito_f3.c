@@ -1894,7 +1894,7 @@ static void get_line_ram_info(tilemap* tmap, int sx, int sy, int pos, UINT32* f3
 		y_end = -1;
 		y_inc = -1;
 
-		if (f3_game_config->extend) sx = -sx + ((188 - 512) << 16); else sx = -sx + (188 << 16); /* Adjust for flipped scroll position */
+		if (f3_game_config->extend) sx = -sx - ((512 - 188) << 16); else sx = -sx + (188 << 16); /* Adjust for flipped scroll position */
 		y_index_fx = -sy - (256 << 16); /* Adjust for flipped scroll position */
 	} else {
 		line_base = 0xa000 + (pos * 0x200);

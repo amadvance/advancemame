@@ -368,7 +368,7 @@ static void vlm5030_update_callback(void* param, stream_sample_t** inputs, strea
 			if (u[0] > 511)
 				buffer[buf_count] = 511 << 6;
 			else if (u[0] < -511)
-				buffer[buf_count] = -511 << 6;
+				buffer[buf_count] = -(511 << 6);
 			else
 				buffer[buf_count] = (u[0] << 6);
 			buf_count++;

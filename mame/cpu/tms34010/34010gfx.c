@@ -1116,10 +1116,10 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the source */
-					srcmask <<= BITS_PER_PIXEL;
+					srcmask = srcmask << BITS_PER_PIXEL;
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1154,10 +1154,10 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the source */
-					srcmask <<= BITS_PER_PIXEL;
+					srcmask = srcmask << BITS_PER_PIXEL;
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1190,10 +1190,10 @@ static void FUNCTION_NAME(pixblt)(int src_is_linear, int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the source */
-					srcmask <<= BITS_PER_PIXEL;
+					srcmask = srcmask << BITS_PER_PIXEL;
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1354,10 +1354,10 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the source */
-					srcmask >>= BITS_PER_PIXEL;
+					srcmask = srcmask >> BITS_PER_PIXEL;
 
 					/* update the destination */
-					dstmask >>= BITS_PER_PIXEL;
+					dstmask = dstmask >> BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1393,10 +1393,10 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the source */
-					srcmask >>= BITS_PER_PIXEL;
+					srcmask = srcmask >> BITS_PER_PIXEL;
 
 					/* update the destination */
-					dstmask >>= BITS_PER_PIXEL;
+					dstmask = dstmask >> BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1428,10 +1428,10 @@ static void FUNCTION_NAME(pixblt_r)(int src_is_linear, int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the source */
-					srcmask >>= BITS_PER_PIXEL;
+					srcmask = srcmask >> BITS_PER_PIXEL;
 
 					/* update the destination */
-					dstmask >>= BITS_PER_PIXEL;
+					dstmask = dstmask >> BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1572,7 +1572,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 					}
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1605,7 +1605,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 					}
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1635,7 +1635,7 @@ static void FUNCTION_NAME(pixblt_b)(int dst_is_linear)
 					}
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1753,7 +1753,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1778,7 +1778,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */
@@ -1800,7 +1800,7 @@ static void FUNCTION_NAME(fill)(int dst_is_linear)
 						dstword = (dstword & ~dstmask) | pixel;
 
 					/* update the destination */
-					dstmask <<= BITS_PER_PIXEL;
+					dstmask = dstmask << BITS_PER_PIXEL;
 				}
 
 				/* write the result */

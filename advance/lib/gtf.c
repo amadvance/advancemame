@@ -82,7 +82,7 @@ static adv_error gtf_find_nomargin(adv_crtc* crtc, unsigned hsize, unsigned vsiz
 		double active_front_sync = active_front + gtf->v_sync_lines;
 
 		crtc->vde = crtc_step(active, CRTC_VSTEP);
-		if (crtc->vde != vsize && abs(crtc->vde - vsize) <= CRTC_VSTEP)
+		if (crtc->vde != vsize && abs((int)(crtc->vde - vsize)) <= CRTC_VSTEP)
 			crtc->vde = crtc_step(vsize, CRTC_VSTEP); /* solve precision problem */
 		crtc->vrs = crtc_step(active_front, CRTC_VSTEP);
 		crtc->vre = crtc_step(active_front_sync, CRTC_VSTEP);

@@ -222,7 +222,7 @@ static void menu_item_draw(int x, int y, int dx, int pos, adv_bool selected)
 
 		if (selected) {
 			if (crtc->user_flags & MODE_FLAGS_USER_BIT0) {
-				tag = 'þ';
+				tag = '\376';
 				color = COLOR_SELECTED_MARK;
 				color_n = color;
 			} else {
@@ -232,7 +232,7 @@ static void menu_item_draw(int x, int y, int dx, int pos, adv_bool selected)
 			}
 		} else {
 			if (crtc->user_flags & MODE_FLAGS_USER_BIT0) {
-				tag = 'þ';
+				tag = '\376';
 				if (crtc_is_fake(crtc) || crtc_clock_check(&the_monitor, crtc)) {
 					color = COLOR_MARK;
 					color_n = color;

@@ -105,7 +105,7 @@ typedef struct {
 static uint32_t s_exclude_blank_vectors;
 static uint32_t s_init;
 static int s_dual_display;
-static int32_t s_serial_fd = -1;
+static intptr_t s_serial_fd = -1; /* file descriptor, or HANDLE in Windows */
 static int32_t s_xmin, s_xmax, s_ymin, s_ymax;
 static float s_xscale, s_yscale;
 static uint32 s_cmd_offs;
@@ -519,11 +519,11 @@ static int serial_open()
 #ifdef __WIN32__
 
 #if SAVE_TO_FILE
-	s_serial_fd = (int32_t)CreateFile("dvg.dat", GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+	s_serial_fd = (intptr_t)CreateFile("dvg.dat", GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
 #else
 	DCB dcb;
 	BOOL res;
-	s_serial_fd = (int32_t)CreateFile(s_serial_dev, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+	s_serial_fd = (intptr_t)CreateFile(s_serial_dev, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
 	if (s_serial_fd < 0) {
 		log_std(("dvg: CreateFile(%s) failed. (%ld) \n", s_serial_dev, GetLastError()));
 		goto END;

@@ -445,7 +445,7 @@ static UINT8 stv_SMPC_r8(int offset)
 
 	return_data = smpc_ram[offset];
 
-	if ((offset == 0x61))
+	if (offset == 0x61)
 		return_data = 0x00; /* must be clear for Saturn BIOS to boot */
 
 	if (offset == 0x75) /* PDR1 read */
