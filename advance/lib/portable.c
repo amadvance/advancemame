@@ -90,6 +90,10 @@ off64_t rpl_ftello(FILE* f)
 
 int rpl_fseeko(FILE* f, off64_t offset, int origin)
 {
+#ifdef _UCRT
+	/* the FILE struct is opaque, but this function is always available */
+	return _fseeki64(f, offset, origin);
+#else
 	f->_flag &= ~_IOEOF;
 
 	if (origin == SEEK_CUR) {
@@ -102,6 +106,7 @@ int rpl_fseeko(FILE* f, off64_t offset, int origin)
 		return -1;
 
 	return 0;
+#endif
 }
 
 #endif

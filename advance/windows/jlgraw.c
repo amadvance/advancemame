@@ -327,9 +327,9 @@ adv_error joystickb_lgrawinput_enable(void)
 	}
 
 	/* grab the window proc */
-	raw_state.proc = (WNDPROC)SetWindowLong(raw_state.window, GWL_WNDPROC, (LONG)joystickb_lgrawinput_proc);
+	raw_state.proc = (WNDPROC)SetWindowLongPtr(raw_state.window, GWLP_WNDPROC, (LONG_PTR)joystickb_lgrawinput_proc);
 	if (!raw_state.proc) {
-		log_std(("ERROR:joystickb:lgrawinput: SetWindowLong(0x%x, GWL_WNDPROC) failed with error %d\n", (unsigned)raw_state.window, (unsigned)GetLastError()));
+		log_std(("ERROR:joystickb:lgrawinput: SetWindowLongPtr(0x%x, GWLP_WNDPROC) failed with error %d\n", (unsigned)raw_state.window, (unsigned)GetLastError()));
 		error_set("Error setting the window proc.\n");
 		return -1;
 	}
@@ -375,8 +375,8 @@ void joystickb_lgrawinput_disable(void)
 	}
 
 	/* restore the window proc */
-	if (SetWindowLong(raw_state.window, GWL_WNDPROC, (LONG)raw_state.proc) != (LONG)joystickb_lgrawinput_proc) {
-		log_std(("WARNING:joystickb:lgrawinput: SetWindowLong(oldproc) failed\n"));
+	if (SetWindowLongPtr(raw_state.window, GWLP_WNDPROC, (LONG_PTR)raw_state.proc) != (LONG_PTR)joystickb_lgrawinput_proc) {
+		log_std(("WARNING:joystickb:lgrawinput: SetWindowLongPtr(oldproc) failed\n"));
 	}
 }
 

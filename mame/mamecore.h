@@ -45,8 +45,8 @@
 #endif
 
 /* FPTR is a type that can be used to cast a pointer to a scalar */
-/* 64-bit platforms should define __LP64__ */
-#ifdef __LP64__
+/* 64-bit platforms should define __LP64__, Windows defines _WIN64 */
+#if defined(__LP64__) || defined(_WIN64)
 typedef UINT64 FPTR;
 #else
 typedef UINT32 FPTR;

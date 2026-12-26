@@ -4,6 +4,13 @@
  * sndhrdw\vicdual.c
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - The filter of the Head On crash sound uses a precomputed square root,
+ *   to compile also with clang.
+ */
+
 #include "driver.h"
 #include <math.h>
 #include "vicdual.h"
@@ -172,6 +179,9 @@ WRITE8_HANDLER(frogs_sh_port2_w)
 #define HEADON_HISPEED_PC_EN NODE_02
 #define HEADON_CAR_ON_EN NODE_03
 #define HEADON_CRASH_EN NODE_04
+
+/* sqrt(47 nF / 470 nF) */
+#define HEADON_CAP_RATIO_SQRT 0.31622776601683794
 #define HEADON_SCREECH1_EN NODE_05
 #define HEADON_SCREECH2_EN NODE_06
 #define HEADON_BONUS_EN NODE_07
@@ -313,7 +323,8 @@ DISCRETE_SOUND_START(headon_discrete_interface)
 
 	DISCRETE_MULTIPLY(NODE_87, 1, NODE_86, NODE_51)
 
-	DISCRETE_FILTER2(NODE_88, 1, NODE_87, 1.0 / (2 * M_PI * RES_K(15) * sqrt(CAP_N(470) * CAP_N(47))), 2 * sqrt(CAP_N(47) / CAP_N(470)), DISC_FILTER_LOWPASS)
+	/* 470 nF and 47 nF, without calling sqrt() that is not a constant expression in clang */
+	DISCRETE_FILTER2(NODE_88, 1, NODE_87, 1.0 / (2 * M_PI * RES_K(15) * (CAP_N(470) * HEADON_CAP_RATIO_SQRT)), 2 * HEADON_CAP_RATIO_SQRT, DISC_FILTER_LOWPASS)
 
 	DISCRETE_MIXER2(NODE_95, 1, NODE_85, NODE_88, &headon_crash_mixer)
 	DISCRETE_TRANSFORM2(HEADON_CRASH_OUT, 1, NODE_95, 12, "01/")
