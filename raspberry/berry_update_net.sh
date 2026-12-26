@@ -12,7 +12,7 @@
 # The SSH user needs write access to artwork, sample, snap and rom.
 
 PASS=advance
-HOST=pi@192.168.1.40
+HOST=pi@192.168.1.38
 SHARE=/opt/advance/share/advance
 
 export SSHPASS="$PASS"
