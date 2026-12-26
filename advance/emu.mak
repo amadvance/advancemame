@@ -1006,8 +1006,7 @@ EMU_CONTRIB_SRC = \
 	$(wildcard $(srcdir)/contrib/*)
 
 EMU_SUPPORT_SRC += \
-	$(srcdir)/support/debian.armhf \
-	$(srcdir)/support/debian.i386 \
+	$(srcdir)/support/debian.control \
 	$(srcdir)/support/event.dat \
 	$(srcdir)/support/history.dat \
 	$(srcdir)/support/hiscore.dat \
