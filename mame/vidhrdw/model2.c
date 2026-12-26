@@ -91,6 +91,10 @@
  * OpenMP, and mixed there with the tile layers in the screen bitmap, while the
  * emulation continues with the next frame. The emulation waits only if it
  * writes the texture RAM, or starts the next display list, before the end.
+ *
+ * With OpenGL the asynchronous thread only prepares the polygons, drawn by
+ * model2gl.c in the resolution of the output. The screen has 32 bits, but the
+ * tile layers are always drawn with 15 bits.
  */
 
 #include <math.h>
@@ -103,6 +107,8 @@
 #include "state.h"
 #include "vidhrdw/segaic24.h"
 #include "includes/model2.h"
+#include "osdgl.h"
+#include "vidhrdw/model2gl.h"
 
 #define CLAMPF(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
@@ -110,15 +116,6 @@ static void m2_error(const char* msg)
 {
 	logerror("%s", msg);
 }
-
-typedef struct {
-	float x, y;
-	float p[ 4 ];
-} poly_vertex;
-
-#define pz p[0]
-#define pu p[1]
-#define pv p[2]
 
 typedef struct {
 	poly_vertex normal;
@@ -132,21 +129,6 @@ typedef struct {
 	float specular_scale;
 } texture_parameter;
 
-typedef struct polygon {
-	struct polygon* next;
-	poly_vertex v[ 8 ];
-	UINT8 num_vertices;
-	UINT16 z;
-	UINT16 texheader[ 4 ];
-	UINT8 luma;
-	INT32 texlod;
-	INT16 viewport[ 4 ];
-	INT16 center[ 2 ];
-	UINT8 window;
-	int minx, maxx; /* columns of the viewport on the screen */
-	int ystart, ystop; /* rows covered on the screen, the last one excluded */
-} polygon;
-
 typedef struct {
 	poly_vertex v[ 4 ];
 	UINT16 z;
@@ -154,8 +136,6 @@ typedef struct {
 	UINT8 luma;
 	INT32 texlod;
 } quad_m2;
-
-#define MAX_POLYGONS 32768
 
 typedef struct {
 	UINT16* texture_rom;
@@ -2313,6 +2293,9 @@ static int m_dirty_minx, m_dirty_maxx, m_dirty_miny, m_dirty_maxy; /* empty: min
 #define M2_OVERLAY_EMPTY 0xffff
 static mame_bitmap* m_overlay;
 
+static int m_gl_active;
+static mame_bitmap* m_underlay; /* with OpenGL, the low priority pixels of the tile layers */
+
 #define M2_DRAW_NONE 0 /* no polygons */
 #define M2_DRAW_PREVIOUS 1 /* show the previous 3D frame */
 #define M2_DRAW_NEW 2 /* draw a new 3D frame */
@@ -2945,6 +2928,8 @@ static int model2_3d_setup(polygon* poly, const rectangle* cliprect)
 	if (maxy > DEST_H - 1) maxy = DEST_H - 1;
 	if (poly->minx > poly->maxx || miny > maxy)
 		return 0;
+	poly->miny = miny;
+	poly->maxy = maxy;
 
 	fminy = fmaxy = poly->v[ 0 ].y;
 	for ( i = 1; i < poly->num_vertices; i++ ) {
@@ -3053,6 +3038,17 @@ static void render_async(void* arg)
 	if (m_job.draw == M2_DRAW_NEW)
 		render_list();
 
+	if (m_gl_active) {
+		if (m_job.draw == M2_DRAW_NEW) {
+			m2_gl_memory(m_job.palram, m_job.colorxlat, m_job.lumaram);
+			m2_gl_polygon(m_draw_list, m_draw_count);
+		}
+		m2_gl_visible(m_job.draw != M2_DRAW_NONE);
+		m2_gl_layer(M2_GL_LAYER_LOW, m_underlay, M2_OVERLAY_EMPTY);
+		m2_gl_layer(M2_GL_LAYER_HIGH, m_overlay, M2_OVERLAY_EMPTY);
+		return;
+	}
+
 #ifdef _OPENMP
 	/* more bands than threads, as the polygons aren't distributed uniformly */
 	if (omp_get_max_threads() > 1)
@@ -3157,6 +3153,14 @@ VIDEO_START(model2)
 {
 	m2_tex_pair_init();
 
+	/* with OpenGL the pens have 32 bits, but the bitmaps of the tile layers are always of 15 bits */
+	m_gl_active = osd_gl_is_active();
+	if (m_gl_active) {
+		Machine->remapped_colortable = auto_malloc(Machine->drv->total_colors * sizeof(pen_t));
+		if (!Machine->remapped_colortable)
+			return 1;
+	}
+
 	if (sys24_tile_vh_start(0x3fff))
 		return 1;
 
@@ -3168,9 +3172,14 @@ VIDEO_START(model2)
 	m_raster->poly_sorted_list = auto_malloc(0x10000 * sizeof(polygon*));
 	m_destmap = auto_malloc(DEST_W * DEST_H * sizeof(UINT32));
 	m_draw_list = auto_malloc(MAX_POLYGONS * sizeof(polygon*));
-	m_overlay = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, Machine->color_depth);
+	m_overlay = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 15);
 	if (!m_raster || !m_geo || !m_raster->poly_list || !m_raster->poly_sorted_list || !m_destmap || !m_draw_list || !m_overlay)
 		return 1;
+	if (m_gl_active) {
+		m_underlay = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 15);
+		if (!m_underlay || m2_gl_start() != 0)
+			return 1;
+	}
 	model2_render_pending = 0;
 	memset(m_destmap, 0, DEST_W * DEST_H * sizeof(UINT32));
 	memset(m_raster->poly_sorted_list, 0, 0x10000 * sizeof(polygon*));
@@ -3230,6 +3239,19 @@ VIDEO_START(model2)
 }
 
 /**
+ * Convert the pens for the tile layers, that have only 5 bits for component
+ */
+static void colortable_update(void)
+{
+	int i;
+
+	for ( i = 0; i < Machine->drv->total_colors; i++ ) {
+		pen_t c = Machine->pens[ i ];
+		Machine->remapped_colortable[ i ] = (RGB_RED(c) >> 3) << 10 | (RGB_GREEN(c) >> 3) << 5 | RGB_BLUE(c) >> 3;
+	}
+}
+
+/**
  * Tile layers and polygons. The tile layers are mixed among themselves
  * first, tilemap A over tilemap B, whatever their priority bits; the
  * priority bit of the pixel that wins then puts it behind or in front of
@@ -3247,14 +3269,18 @@ VIDEO_START(model2)
  */
 VIDEO_UPDATE(model2)
 {
-	int layer;
+	/* with OpenGL the screen bitmap is over the image */
+	mame_bitmap* low = m_gl_active ? m_underlay : bitmap;
+	int layer, i;
 
 	model2_render_wait();
 
 	model2_palette_refresh();
 	sys24_tile_update();
 
-	fillbitmap(bitmap, Machine->pens[ 0 ], cliprect);
+	if (m_gl_active)
+		colortable_update();
+	fillbitmap(low, Machine->remapped_colortable[ 0 ], cliprect);
 
 	/*
 	 * as MAME: the low priority pixels of the tile layers, back to front
@@ -3263,7 +3289,7 @@ VIDEO_UPDATE(model2)
 	 * The last ones are drawn apart, as the polygons come later
 	 */
 	for ( layer = 3; layer >= 0; layer-- )
-		sys24_tile_draw(bitmap, cliprect, layer << 1, 0, 0);
+		sys24_tile_draw(low, cliprect, layer << 1, 0, 0);
 
 	fillbitmap(m_overlay, M2_OVERLAY_EMPTY, cliprect);
 	for ( layer = 3; layer >= 0; layer-- )
@@ -3272,6 +3298,13 @@ VIDEO_UPDATE(model2)
 	m_job.bitmap = bitmap;
 	m_job.clip = *cliprect;
 	find_gun_crosshairs();
+	if (m_gl_active) {
+		for ( i = 0; i < 2; i++ )
+			if (m_job.gun_flag[ i ]) {
+				draw_crosshair(bitmap, m_job.gun_x[ i ], m_job.gun_y[ i ], cliprect, i);
+				osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
+			}
+	}
 
 	if (m_render_done) {
 		/* if the geometrizer hasn't presented a new frame, show the previous frame */

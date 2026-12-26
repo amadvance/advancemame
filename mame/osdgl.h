@@ -234,7 +234,8 @@ void osd_gl_renderer_set(const struct osd_gl_renderer* renderer);
  *
  * With the renderer in use, the bitmap of VIDEO_UPDATE is a layer drawn over
  * the image, and the pixels equal to OSD_GL_TRANSPARENT are not visible. The
- * OSD clears it after each frame.
+ * OSD clears it after each frame. It always has 32 bits, also if the game
+ * declares 15 bits, that are used only by the software rendering.
  */
 int osd_gl_is_active(void);
 #define OSD_GL_TRANSPARENT 0xff000000U

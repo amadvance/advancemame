@@ -73,6 +73,9 @@
  *
  * The buttons of Virtual-On have the types of the buttons on the levers, that
  * are on the triggers and shoulders of the gamepad.
+ *
+ * The texture sheets are also kept with one byte per texel for the renderer,
+ * with a map of the parts written for the OpenGL one (vidhrdw/model2gl.c).
  */
 
 #include "driver.h"
@@ -100,6 +103,7 @@ UINT32* model2_textureram0;
 UINT32* model2_textureram1;
 UINT8* model2_texdec0;
 UINT8* model2_texdec1;
+UINT8 model2_texdirty[ 2 ][ M2_TEX_DIRTY ];
 
 /**
  * The texture sheets taken apart, one byte per texel, for the renderer
@@ -110,8 +114,9 @@ UINT8* model2_texdec1;
  * of x picks the block and the parity of x and y the texel. The byte array
  * is indexed y * 2048 + x and is rebuilt with every write.
  */
-static void model2_tex_decode(UINT8* dec, UINT32 index, UINT32 word)
+static void model2_tex_decode(int sheet, UINT32 index, UINT32 word)
 {
+	UINT8* dec = sheet ? model2_texdec1 : model2_texdec0;
 	UINT32 r = (index >> 8) & 0x3ff, xa = index & 0xff;
 	UINT32 xbase = (r < 512) ? xa * 4 : 1024 + xa * 4;
 	UINT32 ybase = (r < 512) ? r * 2 : r * 2 - 1024;
@@ -122,14 +127,15 @@ static void model2_tex_decode(UINT8* dec, UINT32 index, UINT32 word)
 			UINT32 shift = ((x & 2) << 3) | ((~x & 1) << 2) | ((~y & 1) << 3);
 			dec[ y * 2048 + x ] = (word >> shift) & 0x0f;
 		}
+	model2_texdirty[ sheet ][ ybase / M2_TEX_DIRTY_HEIGHT * M2_TEX_DIRTY_X + xbase / M2_TEX_DIRTY_WIDTH ] = 1;
 }
 
 static void model2_tex_decode_all(void)
 {
 	UINT32 i;
 	for ( i = 0; i < 0x40000; i++ ) {
-		model2_tex_decode(model2_texdec0, i, model2_textureram0[ i ]);
-		model2_tex_decode(model2_texdec1, i, model2_textureram1[ i ]);
+		model2_tex_decode(0, i, model2_textureram0[ i ]);
+		model2_tex_decode(1, i, model2_textureram1[ i ]);
 	}
 }
 UINT16* model2_palram;
@@ -700,7 +706,7 @@ static WRITE32_HANDLER(tex0_w)
 		model2_textureram0[ offset >> 1 ] = (model2_textureram0[ offset >> 1 ] & 0xffff0000) | (data & 0xffff);
 	else
 		model2_textureram0[ offset >> 1 ] = (model2_textureram0[ offset >> 1 ] & 0x0000ffff) | ((data & 0xffff) << 16);
-	model2_tex_decode(model2_texdec0, offset >> 1, model2_textureram0[ offset >> 1 ]);
+	model2_tex_decode(0, offset >> 1, model2_textureram0[ offset >> 1 ]);
 }
 
 static WRITE32_HANDLER(tex1_w)
@@ -711,7 +717,7 @@ static WRITE32_HANDLER(tex1_w)
 		model2_textureram1[ offset >> 1 ] = (model2_textureram1[ offset >> 1 ] & 0xffff0000) | (data & 0xffff);
 	else
 		model2_textureram1[ offset >> 1 ] = (model2_textureram1[ offset >> 1 ] & 0x0000ffff) | ((data & 0xffff) << 16);
-	model2_tex_decode(model2_texdec1, offset >> 1, model2_textureram1[ offset >> 1 ]);
+	model2_tex_decode(1, offset >> 1, model2_textureram1[ offset >> 1 ]);
 }
 
 static READ32_HANDLER(tex0_r)
@@ -740,7 +746,7 @@ static WRITE32_HANDLER(tex2b_w)
 	UINT32* ram = (offset & 0x80000) ? model2_textureram1 : model2_textureram0;
 	model2_render_wait();
 	COMBINE_DATA(&ram[ offset & 0x3ffff ]);
-	model2_tex_decode((offset & 0x80000) ? model2_texdec1 : model2_texdec0, offset & 0x3ffff, ram[ offset & 0x3ffff ]);
+	model2_tex_decode((offset & 0x80000) != 0, offset & 0x3ffff, ram[ offset & 0x3ffff ]);
 }
 
 static READ32_HANDLER(luma2b_r)
@@ -2254,7 +2260,7 @@ static MACHINE_DRIVER_START(model2a)
 	MDRV_MACHINE_RESET(model2a)
 	MDRV_NVRAM_HANDLER(model2)
 
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_UPDATE_AT_FRAME_END_ONLY | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_UPDATE_AT_FRAME_END_ONLY | VIDEO_RGB_DIRECT | VIDEO_SUPPORTS_OPENGL)
 	MDRV_SCREEN_SIZE(496, 384)
 	MDRV_VISIBLE_AREA(0, 495, 0, 383)
 	MDRV_PALETTE_LENGTH(8192)

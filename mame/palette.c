@@ -4,6 +4,12 @@
  * Palette handling functions.
  */
 
+/*
+ * Differences from MAME:
+ * The color mode is determined again after the creation of the display, as the
+ * games with 15 bits use 32 bits when they are rendered with OpenGL.
+ */
+
 #include "driver.h"
 #include <math.h>
 #if defined(MAME_DEBUG) && !defined(NEW_DEBUGGER)
@@ -89,6 +95,19 @@ INLINE void mark_pen_dirty(int pen)
 }
 
 /**
+ * Determine the color mode from the color depth
+ */
+static void colormode_update(void)
+{
+	if (Machine->color_depth == 15)
+		colormode = DIRECT_15BIT;
+	else if (Machine->color_depth == 32)
+		colormode = DIRECT_32BIT;
+	else
+		colormode = PALETTIZED_16BIT;
+}
+
+/**
  * Palette initialization that takes place before the display is created
  */
 int palette_start(void)
@@ -103,13 +122,7 @@ int palette_start(void)
 	global_brightness_adjust = 1.0;
 	global_gamma = (options.gamma > .001) ? options.gamma : 1.0;
 
-	/* determine the color mode */
-	if (Machine->color_depth == 15)
-		colormode = DIRECT_15BIT;
-	else if (Machine->color_depth == 32)
-		colormode = DIRECT_32BIT;
-	else
-		colormode = PALETTIZED_16BIT;
+	colormode_update();
 
 	highlight_method = 0;
 
@@ -543,6 +556,9 @@ static int palette_alloc(void)
 int palette_init(void)
 {
 	int i;
+
+	/* the depth of a direct mode can change when the display is created */
+	colormode_update();
 
 	/* recompute the default palette and initalize the color correction table */
 	recompute_adjusted_palette(1);

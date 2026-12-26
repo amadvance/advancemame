@@ -766,7 +766,7 @@ $(OBJ)/gaelco.a: \
 	$(OBJ)/drivers/atvtrack.o $(OBJ)/vidhrdw/powervr250.o \
 	$(OBJ)/drivers/gaelco.o $(OBJ)/vidhrdw/gaelco.o \
 	$(OBJ)/drivers/gaelco2.o $(OBJ)/machine/gaelco2.o $(OBJ)/vidhrdw/gaelco2.o \
-	$(OBJ)/drivers/gaelco3d.o $(OBJ)/vidhrdw/gaelco3d.o \
+	$(OBJ)/drivers/gaelco3d.o $(OBJ)/vidhrdw/gaelco3d.o $(OBJ)/vidhrdw/gaelco3dgl.o \
 	$(OBJ)/drivers/glass.o $(OBJ)/vidhrdw/glass.o \
 	$(OBJ)/drivers/mastboy.o \
 	$(OBJ)/drivers/splash.o $(OBJ)/vidhrdw/splash.o \
@@ -1023,7 +1023,7 @@ $(OBJ)/namco.a: \
 	$(OBJ)/drivers/namcos2.o $(OBJ)/machine/namcos2.o $(OBJ)/vidhrdw/namcos2.o \
 	$(OBJ)/drivers/namcos21.o $(OBJ)/vidhrdw/namcos21.o \
 	$(OBJ)/drivers/namcos21_c67.o \
-	$(OBJ)/drivers/namcos22.o $(OBJ)/vidhrdw/namcos22.o \
+	$(OBJ)/drivers/namcos22.o $(OBJ)/vidhrdw/namcos22.o $(OBJ)/vidhrdw/namcos22gl.o \
 	$(OBJ)/drivers/namcos23.o \
 	$(OBJ)/drivers/namcops2.o $(OBJ)/machine/ps2ee.o $(OBJ)/machine/ps2kern.o $(OBJ)/machine/ps2mc.o $(OBJ)/machine/ps2sif.o $(OBJ)/machine/ps2iop.o $(OBJ)/machine/ps2iopk.o $(OBJ)/machine/ps2io.o $(OBJ)/machine/ps2disc.o $(OBJ)/machine/ps2jvs.o $(OBJ)/machine/ps2ipu.o $(OBJ)/machine/ps2vif.o $(OBJ)/machine/ps2vu.o $(OBJ)/vidhrdw/ps2gs.o $(OBJ)/vidhrdw/ps2gssw.o $(OBJ)/vidhrdw/ps2gsgl.o $(OBJ)/sndhrdw/ps2spu.o \
 	$(OBJ)/drivers/namcos86.o $(OBJ)/vidhrdw/namcos86.o \
@@ -1193,7 +1193,7 @@ $(OBJ)/sanritsu.a: \
 #	PowerPC), and so does clang.
 MODEL2_STRICT_FP = -fno-unsafe-math-optimizations -ffp-contract=off
 $(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o \
-$(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o \
+$(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o $(OBJ)/vidhrdw/model2gl.o \
 $(OBJ)/cpu/mb86233/mb86233.o $(OBJ)/cpu/mb86235/mb86235.o $(OBJ)/cpu/sharc/sharc.o: CFLAGS += $(MODEL2_STRICT_FP)
 # the same for the CPU and the vector units of the PlayStation 2
 $(OBJ)/cpu/mips/r5900.o $(OBJ)/machine/ps2vu.o: CFLAGS += $(MODEL2_STRICT_FP)
@@ -1213,7 +1213,7 @@ $(OBJ)/sega.a: \
 	$(OBJ)/drivers/megaplay.o \
 	$(OBJ)/drivers/megatech.o \
 	$(OBJ)/drivers/model1.o $(OBJ)/machine/model1.o $(OBJ)/vidhrdw/model1.o $(OBJ)/sndhrdw/segadsb.o $(OBJ)/sound/mpeg_audio.o \
-	$(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o $(OBJ)/machine/sega315_5881.o $(OBJ)/machine/sega315_5838.o \
+	$(OBJ)/drivers/model2.o $(OBJ)/machine/model2.o $(OBJ)/vidhrdw/model2.o $(OBJ)/vidhrdw/model2gl.o $(OBJ)/machine/sega315_5881.o $(OBJ)/machine/sega315_5838.o \
 	$(OBJ)/drivers/y2.o $(OBJ)/vidhrdw/y2.o $(OBJ)/sound/roland_rpp324.o \
 	$(OBJ)/drivers/model3.o $(OBJ)/vidhrdw/model3.o $(OBJ)/vidhrdw/m3geo.o $(OBJ)/vidhrdw/m3raster.o $(OBJ)/vidhrdw/model3gl.o $(OBJ)/machine/model3.o \
 	$(OBJ)/drivers/megadriv_ybox.o \
