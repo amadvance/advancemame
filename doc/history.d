@@ -37,8 +37,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		isn't found in the usual archives, the other archives listed for its CRC
 		and size are tried before reporting it as missing.
 	) Added Just-In-Time (JIT) dynamic recompilation support powered by the SLJIT
-		library for supported CPU and DSP architectures: SH-2 (ST-V), SH-3 (Cave CV1000),
-		MIPS III (Killer Instinct, Midway Seattle/Vegas), Sony PlayStation / PSX
+		library for supported CPU and DSP architectures: SH-2 (ST-V), SH-3 (Cave CV1000,
+		Konami GS), SH-4 (Sega NAOMI, NAOMI 2, Hikaru and System SP, Sammy Atomiswave),
+		MIPS III and IV (Killer Instinct, Midway Seattle/Vegas, SNK Hyper Neo-Geo 64,
+		Incredible Technologies Eagle), Sony PlayStation / PSX
 		(MIPS R3000A derivative), PowerPC 602 (Konami M2), PowerPC 603
 		(Sega Model 3), Sony PlayStation 2 / R5900 and its vector units
 		(Namco System 246), ADSP-2100 DSP core,
@@ -84,9 +86,6 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		rendered with OpenGL with the resolution of the screen, up to 4 times
 		the original one. The other games use the biggest integer magnify
 		factor, up to 4, contained in the screen.
-	) Added the save states of the Sega NAOMI, NAOMI 2, System SP, Hikaru,
-		Sammy Atomiswave and Namco System 246 games. They can be loaded with both the
-		OpenGL and the software rendering.
 	) The F1 help screen shows the analog controls of the game as labeled
 		stylized controls, uses the game specific input names and highlights
 		the assigned keys with the player color.

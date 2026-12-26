@@ -16,15 +16,19 @@ Name
 
 	Its main features include:
 
-	* Compatibility with the modern MAME ROM set.
+	* Compatibility with the modern MAME ROM set, and with the older ones.
+	* Working Sega Model 2, Model 3, NAOMI, NAOMI 2, Hikaru and System SP,
+		Sammy Atomiswave, and Namco System 246 and 256 games, most of which
+		MAME doesn't run.
+	* Additional homebrew, hacks, and translations.
 	* Optimized emulation for low-end hardware, including Raspberry Pi.
 	* Dynamic CPU recompilation and multithreaded 3D rendering.
-	* GPU rendering of the Sega NAOMI, Model 3, Hikaru, Namco System 246
-	  and 3dfx Voodoo games, requiring at least OpenGL 3.3 or
-	  OpenGL ES 3.0, with a software fallback.
+	* GPU rendering of 3D games, up to the native resolution of the
+		screen, requiring at least OpenGL 3.3 or OpenGL ES 3.0, with a
+		software fallback.
+	* High quality scaling effects, like xBR, xBRZ and ScaleX.
 	* Advanced CRT support with native arcade video modes.
-	* Additional arcade games, homebrew, hacks, and translations.
-	* Compatibility with older ROM sets.
+	* Support for Linux and Windows.
 
 	AdvanceMESS extends the same approach to home computers and consoles.
 
@@ -33,6 +37,9 @@ Name
 
 	The Advance projects build upon the work of MAME and other
 	emulation projects.
+
+	AdvanceMAME and AdvanceMESS are distributed under the GNU General
+	Public License, version 2 or later.
 
 	Official website:
 
