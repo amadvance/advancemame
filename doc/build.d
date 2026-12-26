@@ -16,7 +16,7 @@ Build
 
 	For Ubuntu and Raspberry Pi OS (Raspbian) run:
 		:$ sudo apt-get update
-		:$ sudo apt-get install build-essential git autoconf automake pkg-config libsdl3-dev libdrm-dev libasound2-dev libfreetype-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses-dev
+		:$ sudo apt-get install build-essential git autoconf automake pkg-config libsdl3-dev libdrm-dev libgbm-dev libegl-dev libpipewire-0.3-dev libasound2-dev libfreetype-dev zlib1g-dev libexpat1-dev libslang2-dev libncurses-dev
 
 	On older releases without SDL3, like Ubuntu 24.04 and Raspberry Pi OS
 	bookworm, replace libsdl3-dev with libsdl2-dev.
@@ -70,6 +70,10 @@ Build
 	$prefix/share/doc/advance, and the man pages in $prefix/man/man1.
 
 	Ensure that the directory $prefix/bin is in the search PATH.
+
+	In Debian, Ubuntu and Raspberry Pi OS you can instead create a .deb
+	package for your system, 32 or 64 bit, with the `makedeb.sh` script.
+	It requires SDL3, and also the dpkg-dev package.
 
 	After the installation, you can check if AdvanceMAME starts with:
 

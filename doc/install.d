@@ -41,6 +41,8 @@ System Requirements
 
 		:$ sudo apt install ./advancemame_*.deb
 
+	The packages require Raspberry Pi OS based on Debian 13 (trixie).
+
 	Alternatively, you can build them from the sources, as described
 	in `build.txt`. The libdrm-dev package is required to include the
 	`drm` video driver.
