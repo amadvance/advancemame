@@ -27,12 +27,18 @@
 #   memory       out of memory
 #   error        any other error
 #
+# If the Raspberry Pi reduced the CPU frequency during the run, for the high
+# temperature or the low voltage, "throttled" follows the speeds, and precedes
+# any other reason, like "35/80/62/throttled" or "35/throttled/timeout". The
+# state is read every 10 real seconds and at the end of the game.
+#
 # Working means a driver status of good or imperfect.
 #
 # The script can be stopped with Ctrl+C or SIGTERM, the game in progress is
 # discarded, and when started again it continues from the families not yet in
-# the CSV file. Use --retry-error, --retry-timeout and --retry-killed to
-# measure again the records ending with error, timeout and killed.
+# the CSV file. Use --retry-error, --retry-timeout, --retry-killed and
+# --retry-throttled to measure again the records with error, timeout, killed
+# and throttled.
 #
 # The duration of the run is set with -d, 60 emulated seconds by default, and
 # the timeout with -t, by default twice the duration in real seconds.
@@ -46,6 +52,7 @@ import re
 import signal
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 # emulated seconds of every reported interval
@@ -67,6 +74,13 @@ EXIT_REASONS = {
 }
 # AdvanceMAME exits with 128 + N when it manages the signal N
 EXIT_SIGNAL = 128
+
+# real seconds between the checks of the throttling
+THROTTLED_STEP = 10
+# "vcgencmd get_throttled" bits of the current state: frequency capped,
+# throttled, and soft temperature limit. The same bits shifted by 16 are not
+# used, because they are never cleared until the next boot.
+THROTTLED_MASK = 0xe
 
 # the signal handler stops the game in progress, and the main loop exits
 stop_flag = False
@@ -123,12 +137,20 @@ def exit_reason(returncode):
 	return EXIT_REASONS.get(returncode, 'error')
 
 
+def is_throttled():
+	# the output is like "throttled=0xe0008"
+	out = subprocess.check_output(['vcgencmd', 'get_throttled'], universal_newlines=True)
+	return int(out.split('=')[1], 16) & THROTTLED_MASK != 0
+
+
 def is_retried(value, retry_values):
-	last = value.split('/')[-1]
-	# 'error' stands for all the error reasons
-	if last == 'signal' or last in EXIT_REASONS.values():
-		last = 'error'
-	return last in retry_values
+	for reason in value.split('/'):
+		# 'error' stands for all the error reasons
+		if reason == 'signal' or reason in EXIT_REASONS.values():
+			reason = 'error'
+		if reason in retry_values:
+			return True
+	return False
 
 
 def load_done(path, retry_values):
@@ -169,20 +191,29 @@ def run_game(advmame, game, duration, timeout, options):
 	cmd = [advmame, game, '-bench_video', str(duration), '-bench_step', str(BENCH_STEP), '-input_idleexit', '0', '-display_magnify', '1', '-display_resize', 'none'] + options
 	with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True) as proc:
 		current_proc = proc
-		try:
-			out, _ = proc.communicate(timeout=timeout)
-			end = None
-		except subprocess.TimeoutExpired:
-			end = 'killed' if stop_proc(proc) else 'timeout'
-			# the intervals completed before the stop are still valid
-			out, _ = proc.communicate()
-		finally:
-			current_proc = None
+		throttled = False
+		end = None
+		out = None
+		deadline = time.monotonic() + timeout
+		while out is None:
+			try:
+				# no output is lost when communicate() is called again after its timeout
+				out, _ = proc.communicate(timeout=max(0, min(THROTTLED_STEP, deadline - time.monotonic())))
+			except subprocess.TimeoutExpired:
+				if time.monotonic() >= deadline:
+					end = 'killed' if stop_proc(proc) else 'timeout'
+					# the intervals completed before the stop are still valid
+					out, _ = proc.communicate()
+			# also at the end, for the games shorter than the step
+			throttled = is_throttled() or throttled
+		current_proc = None
 	speeds = ['%d' % round(float(speed)) for speed in STEP_RE.findall(out)]
 	if end is None and proc.returncode != 0:
 		end = exit_reason(proc.returncode)
 	elif end is None and not speeds:
 		end = 'error'
+	if throttled:
+		speeds.append('throttled')
 	if end is not None:
 		speeds.append(end)
 	return '/'.join(speeds)
@@ -198,6 +229,7 @@ def main():
 	parser.add_argument('--retry-error', action='store_true', help='measure again the records ending with any error reason')
 	parser.add_argument('--retry-timeout', action='store_true', help='measure again the timeout records')
 	parser.add_argument('--retry-killed', action='store_true', help='measure again the killed records')
+	parser.add_argument('--retry-throttled', action='store_true', help='measure again the throttled records')
 	parser.add_argument('options', nargs='*', help='options for AdvanceMAME, after --')
 	args = parser.parse_args()
 
@@ -215,6 +247,8 @@ def main():
 		retry_values.add('timeout')
 	if args.retry_killed:
 		retry_values.add('killed')
+	if args.retry_throttled:
+		retry_values.add('throttled')
 	done = load_done(args.csv, retry_values)
 
 	with open(args.csv, 'a') as f:
