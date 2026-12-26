@@ -146,6 +146,7 @@ adv_error crtc_adjust_clock(adv_crtc* crtc, const adv_monitor* monitor)
 /**
  * Adjust the horizontal total size to match the monitor pixel clock specifications.
  * The nearest size at the original value is selected.
+ * The pixel clock is changed with the size, to keep the horizontal and vertical clocks.
  * \return 0 if successful
  */
 adv_error crtc_adjust_size(adv_crtc* crtc, const adv_monitor* monitor)
@@ -162,7 +163,7 @@ adv_error crtc_adjust_size(adv_crtc* crtc, const adv_monitor* monitor)
 		return 0;
 
 	hclock = crtc_hclock_get(crtc);
-	vclock = crtc_hclock_get(crtc);
+	vclock = crtc_vclock_get(crtc);
 	size = crtc->ht;
 
 	/* check for every hclock limit */
@@ -175,14 +176,14 @@ adv_error crtc_adjust_size(adv_crtc* crtc, const adv_monitor* monitor)
 			pclock = mode->pclock.low;
 			try_size = ceil(pclock / hclock);
 			if (!best_size_found || fabs(try_size - (double)size) < fabs(best_size - size)) {
-				best_size = size;
+				best_size = try_size;
 				best_size_found = 1;
 			}
 
 			pclock = mode->pclock.high;
 			try_size = floor(pclock / hclock);
 			if (!best_size_found || fabs(try_size - (double)size) < fabs(best_size - size)) {
-				best_size = size;
+				best_size = try_size;
 				best_size_found = 1;
 			}
 		}
@@ -190,6 +191,7 @@ adv_error crtc_adjust_size(adv_crtc* crtc, const adv_monitor* monitor)
 
 	if (best_size_found) {
 		crtc->ht = best_size;
+		crtc_hclock_set(crtc, hclock);
 		return 0;
 	} else {
 		error_nolog_set("The video mode is incompatible with the monitor limitations");
