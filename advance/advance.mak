@@ -203,11 +203,6 @@ RCSRC = $(srcdir)/support/pcvga.rc \
 	$(srcdir)/support/pal.rc \
 	$(srcdir)/support/ntsc.rc
 
-MPGLIB_SRC = \
-	$(wildcard $(srcdir)/alien/mpglib/*.c) \
-	$(wildcard $(srcdir)/alien/mpglib/*.h) \
-	$(wildcard $(srcdir)/alien/mpglib/*.txt)
-
 LIB_SRC = \
 	$(wildcard $(srcdir)/advance/lib/*.c) \
 	$(wildcard $(srcdir)/advance/lib/*.h) \

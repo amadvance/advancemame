@@ -9,13 +9,13 @@ MENUCFLAGS += -DADV_VERSION=\"$(VERSION)\" -DADV_MENU
 MENUCFLAGS += \
 	-I$(srcdir)/advance/lib \
 	-I$(srcdir)/advance/blit \
-	-I$(srcdir)/alien/mpglib \
+	-I$(srcdir)/alien/minimp3 \
 	-I$(srcdir)/alien/xml
 MENUOBJDIRS += \
 	$(MENUOBJ)/menu \
 	$(MENUOBJ)/lib \
 	$(MENUOBJ)/blit \
-	$(MENUOBJ)/alien/mpglib
+	$(MENUOBJ)/alien/minimp3
 MENUOBJS += \
 	$(MENUOBJ)/menu/category.o \
 	$(MENUOBJ)/menu/choice.o \
@@ -117,12 +117,7 @@ MENUOBJS += \
 	$(MENUOBJ)/blit/clear.o \
 	$(MENUOBJ)/blit/blit.o \
 	$(MENUOBJ)/blit/slice.o \
-	$(MENUOBJ)/alien/mpglib/interfac.o \
-	$(MENUOBJ)/alien/mpglib/internal.o \
-	$(MENUOBJ)/alien/mpglib/decode.o \
-	$(MENUOBJ)/alien/mpglib/dct64.o \
-	$(MENUOBJ)/alien/mpglib/layer3.o \
-	$(MENUOBJ)/alien/mpglib/tabinit.o
+	$(MENUOBJ)/alien/minimp3/minimp3.o
 
 ifeq ($(CONF_SYSTEM),unix)
 
@@ -676,8 +671,8 @@ distmenu:
 	cp $(SVGALIBDRIVERS_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/drivers
 	mkdir $(MENU_DIST_DIR_SRC)/alien/svgalib/svgados
 	cp $(SVGALIBSVGADOS_SRC) $(MENU_DIST_DIR_SRC)/alien/svgalib/svgados
-	mkdir $(MENU_DIST_DIR_SRC)/alien/mpglib
-	cp $(MPGLIB_SRC) $(MENU_DIST_DIR_SRC)/alien/mpglib
+	mkdir $(MENU_DIST_DIR_SRC)/alien/minimp3
+	cp $(MINIMP3_SRC) $(MENU_DIST_DIR_SRC)/alien/minimp3
 	mkdir $(MENU_DIST_DIR_SRC)/advance/v
 	cp $(V_SRC) $(MENU_DIST_DIR_SRC)/advance/v
 	mkdir $(MENU_DIST_DIR_SRC)/advance/cfg

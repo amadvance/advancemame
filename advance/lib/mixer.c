@@ -31,13 +31,21 @@
 #include "portable.h"
 
 #include "mixer.h"
-#include "mpglib.h"
+#include "minimp3.h"
 #include "wave.h"
+#include "endianrw.h"
 #include "soundall.h"
 #include "log.h"
 
 #define MIXER_BUFFER_MAX 131072 /**< Max samples in the buffer */
 #define MIXER_PAGE_SIZE 4096 /**< Size of the buffer read from disk */
+
+/**
+ * Size of the buffer for the MP3 data still to decode.
+ * To synchronize, the decoder checks the headers of the next 10 frames, and
+ * with less data it may drop some of them.
+ */
+#define MIXER_MP3_SIZE (5 * MIXER_PAGE_SIZE)
 
 /**
  * Mixer stream.
@@ -81,7 +89,11 @@ struct mixer_channel_struct {
 	int up; /**< Resampling pivot increment step. */
 	int down; /**< Resampling pivot decrement step. */
 
-	struct mp3_mpstr mp3; /**< MP3 state. */
+	mp3dec_t mp3; /**< MP3 state. */
+	unsigned char mp3_data[MIXER_MP3_SIZE]; /**< MP3 data read and not yet decoded. */
+	unsigned mp3_pos; /**< Position of the data to decode in the buffer. */
+	unsigned mp3_size; /**< Size of the data in the buffer, starting from 0. */
+	off_t mp3_skipped; /**< Bytes skipped after the last decoded frame. */
 };
 
 struct mixer_channel_struct mixer_map[MIXER_CHANNEL_MAX];
@@ -133,7 +145,6 @@ static void mixer_channel_free(unsigned channel)
 		break;
 	case mixer_mp3_file :
 		fzclose(mixer_map[channel].file);
-		mp3_done(&mixer_map[channel].mp3);
 		break;
 	default :
 		break;
@@ -648,6 +659,16 @@ static adv_error mp3_read_le32(unsigned* v, unsigned channel, unsigned char* dat
 	return 0;
 }
 
+/* Append some data to the buffer to decode, that must have enough space */
+static void mp3_insert(unsigned channel, const unsigned char* data, unsigned size)
+{
+	assert(mixer_map[channel].mp3_size + size <= MIXER_MP3_SIZE);
+
+	memcpy(mixer_map[channel].mp3_data + mixer_map[channel].mp3_size, data, size);
+
+	mixer_map[channel].mp3_size += size;
+}
+
 static adv_error mp3_first_read_stream(unsigned channel)
 {
 	unsigned char data[MIXER_PAGE_SIZE];
@@ -703,12 +724,14 @@ static adv_error mp3_first_read_stream(unsigned channel)
 			return -1;
 	}
 
-	if (run >= 4 && !mp3_is_valid(data + pos))
+	/*
+	 * If the file is already restarted, there is nothing after the header.
+	 * Without this check a looping channel would read it forever.
+	 */
+	if (!run && mixer_map[channel].pos == mixer_map[channel].start)
 		return -1;
 
-	/* insert the data */
-	if (run)
-		mp3_decode(&mixer_map[channel].mp3, data + pos, run, 0, 0, 0);
+	mp3_insert(channel, data + pos, run);
 
 	return 0;
 }
@@ -726,29 +749,50 @@ static adv_error mp3_read_stream(unsigned channel)
 			return -1;
 		}
 
-		mp3_decode(&mixer_map[channel].mp3, data, run, 0, 0, 0);
+		mp3_insert(channel, data, run);
 
 		return 0;
 	}
 }
 
+/* Fill the buffer of the data to decode */
+static void mp3_fill(unsigned channel)
+{
+	struct mixer_channel_struct* mixer = &mixer_map[channel];
+
+	/* there is space for another page, moving the data at the begin of the buffer */
+	while (mixer->mp3_size - mixer->mp3_pos <= MIXER_MP3_SIZE - MIXER_PAGE_SIZE) {
+		if (mixer->mp3_pos) {
+			mixer->mp3_size -= mixer->mp3_pos;
+			memmove(mixer->mp3_data, mixer->mp3_data + mixer->mp3_pos, mixer->mp3_size);
+			mixer->mp3_pos = 0;
+		}
+
+		if (mp3_read_stream(channel) != 0)
+			break;
+	}
+}
+
 static adv_error mixer_mp3_pump(unsigned channel)
 {
-	unsigned char buffer[2304 * 4]; /* 2304 samples for MP3 frame */
+	struct mixer_channel_struct* mixer = &mixer_map[channel];
+	mp3d_sample_t sample[MINIMP3_MAX_SAMPLES_PER_FRAME];
+	unsigned char buffer[MINIMP3_MAX_SAMPLES_PER_FRAME * 2];
+	mp3dec_frame_info_t info;
 	unsigned nmin;
 	unsigned nmax;
-	int bytes_done;
-	int err;
+	unsigned i;
+	int count;
 
 	if (mixer_channel_input_is_empty(channel))
 		return -1;
 
-	if (mixer_map[channel].rate) {
+	if (mixer->rate) {
 		/* check for avaiable space */
 		mixer_channel_need(channel, &nmin, &nmax);
 
 		/* no space */
-		if (nmax < 2304)
+		if (nmax < MINIMP3_MAX_SAMPLES_PER_FRAME)
 			return -1;
 
 		/* no need */
@@ -756,48 +800,51 @@ static adv_error mixer_mp3_pump(unsigned channel)
 			return -1;
 	}
 
-	bytes_done = 0;
-	err = mp3_decode(&mixer_map[channel].mp3, 0, 0, buffer, sizeof(buffer) / 2, &bytes_done);
+	mp3_fill(channel);
 
-	/* insert data until it's required */
-	while (err == MP3_NEED_MORE && mp3_read_stream(channel) == 0) {
-		err = mp3_decode(&mixer_map[channel].mp3, 0, 0, buffer, sizeof(buffer) / 2, &bytes_done);
-	}
+	/* the channel is closed if there is a read error */
+	if (mixer->type == mixer_none)
+		return -1;
 
-	if (err == MP3_NEED_MORE) {
+	count = mp3dec_decode_frame(&mixer->mp3, mixer->mp3_data + mixer->mp3_pos, mixer->mp3_size - mixer->mp3_pos, sample, &info);
+
+	if (!info.frame_bytes) {
 		/* end of the stream */
-		mixer_map[channel].empty = 1;
+		mixer->empty = 1;
 		return -1;
 	}
 
-	if (err != MP3_OK) {
-		/* generic error */
-		mixer_channel_abort(channel);
-		return -1;
-	}
+	mixer->mp3_pos += info.frame_bytes;
 
-	if (!bytes_done)
-		/* no data ? exit */
+	if (!count) {
+		/*
+		 * Nothing decoded, but some data was skipped. Stop if there isn't
+		 * any valid frame in the whole file, otherwise with a looping
+		 * channel this function would be called forever.
+		 */
+		mixer->mp3_skipped += info.frame_bytes;
+		if (mixer->mp3_skipped > mixer->end - mixer->start) {
+			mixer->empty = 1;
+			return -1;
+		}
 		return 0;
+	}
+
+	mixer->mp3_skipped = 0;
 
 	/* delayed set of the channel */
-	if (!mixer_map[channel].rate) {
-		unsigned rate;
-		unsigned nchannel;
-		unsigned bit;
+	if (!mixer->rate)
+		mixer_channel_set(channel, info.hz, info.channels, 16);
 
-		rate = mp3_freqs[mixer_map[channel].mp3.fr.sampling_frequency];
-		nchannel = mixer_map[channel].mp3.fr.stereo; /* this is correct, stereo is the number of channel */
-		bit = 16;
-
-		mixer_channel_set(channel, rate, nchannel, bit);
-	}
+	/* the mixer expects the samples in little endian format */
+	for (i = 0; i < count * info.channels; ++i)
+		le_uint16_write(buffer + i * 2, sample[i]);
 
 	/* override the nchannel value */
-	if (mixer_map[channel].mp3.fr.stereo == 1) {
-		mixer_channel_mix_mono16(channel, buffer, bytes_done / 2);
+	if (info.channels == 1) {
+		mixer_channel_mix_mono16(channel, buffer, count);
 	} else {
-		mixer_channel_mix_stereo16(channel, buffer, bytes_done / 4);
+		mixer_channel_mix_stereo16(channel, buffer, count);
 	}
 
 	return 0;
@@ -822,7 +869,7 @@ adv_error mixer_play_file_mp3(unsigned channel, adv_fz* file, adv_bool loop)
 	mixer_map[channel].end = fzsize(file);
 	mixer_map[channel].pos = mixer_map[channel].start;
 
-	mp3_init(&mixer_map[channel].mp3);
+	mp3dec_init(&mixer_map[channel].mp3);
 
 	return 0;
 }
@@ -943,8 +990,6 @@ adv_error mixer_init(unsigned rate, unsigned nchannel, unsigned ndivider, double
 	for (i = 0; i < MIXER_CHANNEL_MAX; ++i)
 		mixer_map[i].type = mixer_none;
 
-	mp3_lib_init();
-
 	mixer_nchannel = nchannel;
 	mixer_ndivider = ndivider;
 	mixer_rate = rate;
@@ -988,8 +1033,6 @@ void mixer_done(void)
 
 	soundb_stop();
 	soundb_done();
-
-	mp3_lib_done();
 }
 
 /**

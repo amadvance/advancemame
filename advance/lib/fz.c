@@ -596,7 +596,8 @@ adv_error fzeof(adv_fz* f)
 off_t fztell(adv_fz* f)
 {
 	if (f->type == fz_file) {
-		return ftell(f->f);
+		/* if inside a zip, the position is relative to the start of the entry */
+		return ftell(f->f) - f->real_offset;
 	} else {
 		return f->virtual_pos;
 	}
@@ -609,6 +610,9 @@ off_t fzsize(adv_fz* f)
 {
 	if (f->type == fz_file) {
 		struct stat st;
+		/* if inside a zip, it's the size of the entry and not of the whole zip */
+		if (f->real_offset)
+			return f->real_size;
 		if (fstat(fileno(f->f), &st) != 0) {
 			return -1;
 		}
@@ -632,7 +636,7 @@ adv_error fzseek(adv_fz* f, off_t offset, int mode)
 			return fseeko(f->f, offset, SEEK_CUR);
 		case SEEK_END :
 			if (f->real_size)
-				return fseeko(f->f, f->real_size - offset, SEEK_SET);
+				return fseeko(f->f, f->real_offset + f->real_size - offset, SEEK_SET);
 			else
 				return fseeko(f->f, offset, SEEK_END);
 		default :

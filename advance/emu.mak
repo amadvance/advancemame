@@ -1257,8 +1257,6 @@ dist: $(DOCOBJ)/readme.txt $(DOCOBJ)/release.txt $(DOCOBJ)/history.txt $(DOCOBJ)
 	cp $(SVGALIBDRIVERS_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/drivers
 	mkdir $(EMU_DIST_DIR_SRC)/alien/svgalib/svgados
 	cp $(SVGALIBSVGADOS_SRC) $(EMU_DIST_DIR_SRC)/alien/svgalib/svgados
-	mkdir $(EMU_DIST_DIR_SRC)/alien/mpglib
-	cp $(MPGLIB_SRC) $(EMU_DIST_DIR_SRC)/alien/mpglib
 	mkdir $(EMU_DIST_DIR_SRC)/advance/v
 	cp $(V_SRC) $(EMU_DIST_DIR_SRC)/advance/v
 	mkdir $(EMU_DIST_DIR_SRC)/advance/k

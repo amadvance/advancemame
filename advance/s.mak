@@ -5,7 +5,7 @@ SCFLAGS += \
 	-DADV_VERSION=\"$(VERSION)\" \
 	-I$(srcdir)/advance/lib \
 	-I$(srcdir)/advance/blit \
-	-I$(srcdir)/alien/mpglib
+	-I$(srcdir)/alien/minimp3
 SOBJS += \
 	$(SOBJ)/lib/portable.o \
 	$(SOBJ)/lib/snstring.o \
@@ -20,17 +20,12 @@ SOBJS += \
 	$(SOBJ)/lib/fz.o \
 	$(SOBJ)/lib/soundall.o \
 	$(SOBJ)/lib/error.o \
-	$(SOBJ)/alien/mpglib/dct64.o \
-	$(SOBJ)/alien/mpglib/decode.o \
-	$(SOBJ)/alien/mpglib/interfac.o \
-	$(SOBJ)/alien/mpglib/internal.o \
-	$(SOBJ)/alien/mpglib/layer3.o \
-	$(SOBJ)/alien/mpglib/tabinit.o \
+	$(SOBJ)/alien/minimp3/minimp3.o \
 	$(SOBJ)/s/s.o
 SOBJDIRS += \
 	$(SOBJ)/s \
 	$(SOBJ)/lib \
-	$(SOBJ)/alien/mpglib
+	$(SOBJ)/alien/minimp3
 
 ifeq ($(CONF_SYSTEM),unix)
 SCFLAGS += \
