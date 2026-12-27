@@ -162,42 +162,60 @@
 /* Align */
 #define FAST_BUFFER_ALIGN 16 /* SSE2 requirement */
 
-uint8* fast_buffer; /* raw pointer */
-uint8* fast_buffer_aligned; /* aligned pointer */
-uint8* fast_buffer_ptr; /* top of the stack */
+struct video_heap_struct {
+	uint8* raw; /**< Raw pointer. */
+	uint8* ptr; /**< Top of the stack. It's always aligned. */
+};
 
-static void* video_buffer_mark(void)
+/* Buffers shared by all the pipelines without a private heap */
+static struct video_heap_struct fast_heap;
+
+static void* video_buffer_mark(struct video_heap_struct* heap)
 {
-	return fast_buffer_ptr;
+	return heap->ptr;
 }
 
-static void video_buffer_reset(void* ptr)
+static void video_buffer_reset(struct video_heap_struct* heap, void* ptr)
 {
-	fast_buffer_ptr = ptr;
+	heap->ptr = ptr;
 }
 
-static void* video_buffer_alloc(unsigned size)
+static void* video_buffer_alloc(struct video_heap_struct* heap, unsigned size)
 {
 	unsigned size_aligned = ALIGN_UNSIGNED(size, FAST_BUFFER_ALIGN);
 	void* ptr;
 
-	ptr = fast_buffer_ptr;
+	ptr = heap->ptr;
 
-	fast_buffer_ptr += size_aligned;
+	heap->ptr += size_aligned;
 
 	return ptr;
 }
 
-static void video_buffer_init(void)
+static void video_buffer_init(struct video_heap_struct* heap)
 {
-	fast_buffer = malloc(FAST_BUFFER_SIZE + FAST_BUFFER_ALIGN);
-	fast_buffer_aligned = ALIGN_PTR(fast_buffer, FAST_BUFFER_ALIGN);
-	fast_buffer_ptr = fast_buffer_aligned;
+	heap->raw = malloc(FAST_BUFFER_SIZE + FAST_BUFFER_ALIGN);
+	heap->ptr = ALIGN_PTR(heap->raw, FAST_BUFFER_ALIGN);
 }
 
-static void video_buffer_done(void)
+static void video_buffer_done(struct video_heap_struct* heap)
 {
-	free(fast_buffer);
+	free(heap->raw);
+}
+
+struct video_heap_struct* video_heap_init(void)
+{
+	struct video_heap_struct* heap = malloc(sizeof(struct video_heap_struct));
+
+	video_buffer_init(heap);
+
+	return heap;
+}
+
+void video_heap_done(struct video_heap_struct* heap)
+{
+	video_buffer_done(heap);
+	free(heap);
 }
 
 /***************************************************************************/
@@ -205,14 +223,14 @@ static void video_buffer_done(void)
 
 adv_error video_blit_init(void)
 {
-	video_buffer_init();
+	video_buffer_init(&fast_heap);
 
 	return 0;
 }
 
 void video_blit_done(void)
 {
-	video_buffer_done();
+	video_buffer_done(&fast_heap);
 }
 
 /***************************************************************************/
@@ -585,6 +603,63 @@ static inline void stage_xbrz4x(const struct video_stage_vert_struct* stage, voi
 #endif
 
 /***************************************************************************/
+/* color masks */
+
+/*
+ * The masks used by the effects are global, and they depend only on the color
+ * definition. They are written only if it changes, to allow different threads
+ * to use the same one at the same time. See video_blit_color_set().
+ */
+static adv_color_def mean_color_def;
+static adv_color_def maxmin_color_def;
+#ifndef USE_BLIT_TINY
+static adv_color_def interp_color_def;
+#endif
+
+static void video_mean_color_set(const struct video_pipeline_target_struct* target)
+{
+	if (mean_color_def != target->color_def) {
+		internal_mean_set(target);
+		mean_color_def = target->color_def;
+	}
+}
+
+static void video_maxmin_color_set(const struct video_pipeline_target_struct* target)
+{
+	if (maxmin_color_def != target->color_def) {
+		internal_maxmin_rgb_set(target);
+		maxmin_color_def = target->color_def;
+	}
+}
+
+#ifndef USE_BLIT_TINY
+static void video_interp_color_set(const struct video_pipeline_target_struct* target)
+{
+	if (interp_color_def != target->color_def) {
+		interp_set(target->color_def);
+		interp_color_def = target->color_def;
+	}
+}
+#endif
+
+void video_blit_color_set(adv_color_def def)
+{
+	struct video_pipeline_target_struct target;
+
+	target.color_def = def;
+	target.bytes_per_pixel = color_def_bytes_per_pixel_get(def);
+
+	if (color_def_type_get(def) == adv_color_type_rgb) {
+		video_mean_color_set(&target);
+		video_maxmin_color_set(&target);
+	}
+
+#ifndef USE_BLIT_TINY
+	video_interp_color_set(&target);
+#endif
+}
+
+/***************************************************************************/
 /* stage/pipeline */
 
 static unsigned char* video_line(const struct video_pipeline_target_struct* target, unsigned y)
@@ -608,6 +683,16 @@ void video_pipeline_init(struct video_pipeline_struct* pipeline)
 	pipeline->target.color_def = video_color_def();
 	pipeline->target.bytes_per_pixel = color_def_bytes_per_pixel_get(video_color_def());
 	pipeline->target.bytes_per_scanline = video_bytes_per_scanline();
+	pipeline->target.heap = &fast_heap;
+}
+
+void video_pipeline_init_memory(struct video_pipeline_struct* pipeline, struct video_heap_struct* heap, void* ptr, unsigned bytes_per_scanline, adv_color_def def)
+{
+	pipeline->stage_mac = 0;
+	pipeline->mark = 0;
+	pipeline->target.heap = heap ? heap : &fast_heap;
+
+	video_pipeline_target(pipeline, ptr, bytes_per_scanline, def);
 }
 
 void video_pipeline_target(struct video_pipeline_struct* pipeline, void* ptr, unsigned bytes_per_scanline, adv_color_def def)
@@ -622,7 +707,7 @@ void video_pipeline_target(struct video_pipeline_struct* pipeline, void* ptr, un
 void video_pipeline_done(struct video_pipeline_struct* pipeline)
 {
 	if (pipeline->mark)
-		video_buffer_reset(pipeline->mark);
+		video_buffer_reset(pipeline->target.heap, pipeline->mark);
 }
 
 static inline struct video_stage_horz_struct* video_pipeline_begin_mutable(struct video_pipeline_struct* pipeline)
@@ -674,13 +759,13 @@ static void video_pipeline_realize(struct video_pipeline_struct* pipeline, unsig
 	}
 
 	assert(pipeline->mark == 0);
-	pipeline->mark = video_buffer_mark();
+	pipeline->mark = video_buffer_mark(pipeline->target.heap);
 
 	/* allocate buffers */
 	stage = stage_begin;
 	while (stage != stage_end) {
 		if (stage->buffer_size) {
-			stage->buffer = video_buffer_alloc(stage->buffer_size);
+			stage->buffer = video_buffer_alloc(pipeline->target.heap, stage->buffer_size);
 		} else {
 			stage->buffer = 0;
 		}
@@ -692,7 +777,7 @@ static void video_pipeline_realize(struct video_pipeline_struct* pipeline, unsig
 	stage = stage_begin;
 	while (stage != stage_end) {
 		if (stage->buffer_extra_size) {
-			stage->buffer_extra = video_buffer_alloc(stage->buffer_extra_size);
+			stage->buffer_extra = video_buffer_alloc(pipeline->target.heap, stage->buffer_extra_size);
 		} else {
 			stage->buffer_extra = 0;
 		}
@@ -861,18 +946,21 @@ static void video_stage_stretchy_openmp(const struct video_pipeline_target_struc
 	void* mark;
 	int threads = omp_get_max_threads();
 
-	/* stages with a state between rows require all the rows in order */
-	if (threads == 1 || !video_pipeline_is_stateless(stage_begin, stage_end)) {
+	/*
+	 * Stages with a state between rows require all the rows in order.
+	 * A private heap means that the caller already uses a thread for each image.
+	 */
+	if (threads == 1 || target->heap != &fast_heap || !video_pipeline_is_stateless(stage_begin, stage_end)) {
 		serial(target, stage_vert, x, y, src);
 		return;
 	}
 
-	mark = video_buffer_mark();
+	mark = video_buffer_mark(target->heap);
 
 	/* private memory of each thread: stage buffers, converted rows and scaled rows */
 	stage_size = video_pipeline_thread_size(stage_begin, stage_end);
 	thread_size = ALIGN_UNSIGNED(stage_size + window * pdw + factor * fdw, THREAD_BUFFER_ALIGN);
-	thread_buffer = ALIGN_PTR(video_buffer_alloc(thread_size * threads + THREAD_BUFFER_ALIGN), THREAD_BUFFER_ALIGN);
+	thread_buffer = ALIGN_PTR(video_buffer_alloc(target->heap, thread_size * threads + THREAD_BUFFER_ALIGN), THREAD_BUFFER_ALIGN);
 
 #pragma omp parallel
 	{
@@ -948,7 +1036,7 @@ static void video_stage_stretchy_openmp(const struct video_pipeline_target_struc
 		}
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 #endif
 
@@ -1168,8 +1256,8 @@ static void video_stage_stretchy_max_x1(const struct video_pipeline_target_struc
 	const struct video_stage_horz_struct* stage_end = stage_vert->stage_end;
 	const struct video_stage_horz_struct* stage_pivot = stage_vert->stage_pivot;
 
-	void* mark = video_buffer_mark();
-	void* buffer = video_buffer_alloc(stage_vert->stage_begin->sdx * stage_vert->stage_begin->sbpp);
+	void* mark = video_buffer_mark(target->heap);
+	void* buffer = video_buffer_alloc(target->heap, stage_vert->stage_begin->sdx * stage_vert->stage_begin->sbpp);
 
 	unsigned whole = stage_vert->slice.whole;
 	int up = stage_vert->slice.up;
@@ -1215,7 +1303,7 @@ static void video_stage_stretchy_max_x1(const struct video_pipeline_target_struc
 		--count;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 /* Compute the mean of every lines reduced to a single line */
@@ -1227,8 +1315,8 @@ static void video_stage_stretchy_mean_x1(const struct video_pipeline_target_stru
 	const struct video_stage_horz_struct* stage_end = stage_vert->stage_end;
 	const struct video_stage_horz_struct* stage_pivot = stage_vert->stage_pivot;
 
-	void* mark = video_buffer_mark();
-	void* buffer = video_buffer_alloc(stage_pivot->sdx * stage_pivot->sbpp);
+	void* mark = video_buffer_mark(target->heap);
+	void* buffer = video_buffer_alloc(target->heap, stage_pivot->sdx * stage_pivot->sbpp);
 
 	unsigned whole = stage_vert->slice.whole;
 	int up = stage_vert->slice.up;
@@ -1271,7 +1359,7 @@ static void video_stage_stretchy_mean_x1(const struct video_pipeline_target_stru
 		--count;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 /* Compute the mean of the previous line and the first of every iteration */
@@ -1284,8 +1372,8 @@ static void video_stage_stretchy_filter_x1(const struct video_pipeline_target_st
 	const struct video_stage_horz_struct* stage_pivot = stage_vert->stage_pivot;
 
 	adv_bool buffer_full = 0;
-	void* mark = video_buffer_mark();
-	void* buffer = video_buffer_alloc(stage_pivot->sdx * stage_pivot->sbpp);
+	void* mark = video_buffer_mark(target->heap);
+	void* buffer = video_buffer_alloc(target->heap, stage_pivot->sdx * stage_pivot->sbpp);
 
 	unsigned whole = stage_vert->slice.whole;
 	int up = stage_vert->slice.up;
@@ -1328,7 +1416,7 @@ static void video_stage_stretchy_filter_x1(const struct video_pipeline_target_st
 		--count;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 /***************************************************************************/
@@ -1399,8 +1487,8 @@ static void video_stage_stretchy_mean_1x(const struct video_pipeline_target_stru
 	const struct video_stage_horz_struct* stage_end = stage_vert->stage_end;
 	const struct video_stage_horz_struct* stage_pivot = stage_vert->stage_pivot;
 
-	void* mark = video_buffer_mark();
-	void* buffer = video_buffer_alloc(stage_pivot->sdx * stage_pivot->sbpp);
+	void* mark = video_buffer_mark(target->heap);
+	void* buffer = video_buffer_alloc(target->heap, stage_pivot->sdx * stage_pivot->sbpp);
 	void* previous_buffer = 0;
 
 	unsigned whole = stage_vert->slice.whole;
@@ -1457,7 +1545,7 @@ static void video_stage_stretchy_mean_1x(const struct video_pipeline_target_stru
 		--count;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 static void video_stage_stretchy_min_1x(const struct video_pipeline_target_struct* target, const struct video_stage_vert_struct* stage_vert, unsigned x, unsigned y, const void* src)
@@ -1468,8 +1556,8 @@ static void video_stage_stretchy_min_1x(const struct video_pipeline_target_struc
 	const struct video_stage_horz_struct* stage_end = stage_vert->stage_end;
 	const struct video_stage_horz_struct* stage_pivot = stage_vert->stage_pivot;
 
-	void* mark = video_buffer_mark();
-	void* buffer = video_buffer_alloc(stage_pivot->sdx * stage_pivot->sbpp);
+	void* mark = video_buffer_mark(target->heap);
+	void* buffer = video_buffer_alloc(target->heap, stage_pivot->sdx * stage_pivot->sbpp);
 	adv_bool buffer_set = 0;
 
 	unsigned whole = stage_vert->slice.whole;
@@ -1524,7 +1612,7 @@ static void video_stage_stretchy_min_1x(const struct video_pipeline_target_struc
 		--count;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 /* The effect is applied at every line */
@@ -1536,8 +1624,8 @@ static void video_stage_stretchy_filter_1x(const struct video_pipeline_target_st
 	const struct video_stage_horz_struct* stage_end = stage_vert->stage_end;
 	const struct video_stage_horz_struct* stage_pivot = stage_vert->stage_pivot;
 
-	void* mark = video_buffer_mark();
-	void* buffer = video_buffer_alloc(stage_pivot->sdx * stage_pivot->sbpp);
+	void* mark = video_buffer_mark(target->heap);
+	void* buffer = video_buffer_alloc(target->heap, stage_pivot->sdx * stage_pivot->sbpp);
 	void* previous_buffer = 0;
 
 	unsigned whole = stage_vert->slice.whole;
@@ -1590,7 +1678,7 @@ static void video_stage_stretchy_filter_1x(const struct video_pipeline_target_st
 		--count;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 /***************************************************************************/
@@ -1613,11 +1701,11 @@ static void video_stage_stretchy_scale2x(const struct video_pipeline_target_stru
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 2; ++i) {
-			final[i] = video_buffer_alloc(2 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 2 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -1628,7 +1716,7 @@ static void video_stage_stretchy_scale2x(const struct video_pipeline_target_stru
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -1733,7 +1821,7 @@ static void video_stage_stretchy_scale2x(const struct video_pipeline_target_stru
 		line += 2;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 static void video_stage_stretchy_scale2x3(const struct video_pipeline_target_struct* target, const struct video_stage_vert_struct* stage_vert, unsigned x, unsigned y, const void* src)
@@ -1752,11 +1840,11 @@ static void video_stage_stretchy_scale2x3(const struct video_pipeline_target_str
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 3; ++i) {
-			final[i] = video_buffer_alloc(2 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 2 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -1767,7 +1855,7 @@ static void video_stage_stretchy_scale2x3(const struct video_pipeline_target_str
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -1871,7 +1959,7 @@ static void video_stage_stretchy_scale2x3(const struct video_pipeline_target_str
 		line += 3;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 static void video_stage_stretchy_scale2x4(const struct video_pipeline_target_struct* target, const struct video_stage_vert_struct* stage_vert, unsigned x, unsigned y, const void* src)
@@ -1890,11 +1978,11 @@ static void video_stage_stretchy_scale2x4(const struct video_pipeline_target_str
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 4; ++i) {
-			final[i] = video_buffer_alloc(2 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 2 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -1905,7 +1993,7 @@ static void video_stage_stretchy_scale2x4(const struct video_pipeline_target_str
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -2009,7 +2097,7 @@ static void video_stage_stretchy_scale2x4(const struct video_pipeline_target_str
 		line += 4;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 #endif
 
@@ -2033,11 +2121,11 @@ static void video_stage_stretchy_scale2k(const struct video_pipeline_target_stru
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 2; ++i) {
-			final[i] = video_buffer_alloc(2 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 2 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -2048,7 +2136,7 @@ static void video_stage_stretchy_scale2k(const struct video_pipeline_target_stru
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -2152,7 +2240,7 @@ static void video_stage_stretchy_scale2k(const struct video_pipeline_target_stru
 		line += 2;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -2188,11 +2276,11 @@ static void video_stage_stretchy_xbr2x(const struct video_pipeline_target_struct
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 2; ++i) {
-			final[i] = video_buffer_alloc(2 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 2 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -2207,7 +2295,7 @@ static void video_stage_stretchy_xbr2x(const struct video_pipeline_target_struct
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -2361,7 +2449,7 @@ static void video_stage_stretchy_xbr2x(const struct video_pipeline_target_struct
 		line += 2;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -2397,11 +2485,11 @@ static void video_stage_stretchy_xbrz2x(const struct video_pipeline_target_struc
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 2; ++i) {
-			final[i] = video_buffer_alloc(2 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 2 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -2416,7 +2504,7 @@ static void video_stage_stretchy_xbrz2x(const struct video_pipeline_target_struc
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -2570,7 +2658,7 @@ static void video_stage_stretchy_xbrz2x(const struct video_pipeline_target_struc
 		line += 2;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -2606,11 +2694,11 @@ static void video_stage_stretchy_scale3x(const struct video_pipeline_target_stru
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 3; ++i) {
-			final[i] = video_buffer_alloc(3 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 3 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -2621,7 +2709,7 @@ static void video_stage_stretchy_scale3x(const struct video_pipeline_target_stru
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -2725,7 +2813,7 @@ static void video_stage_stretchy_scale3x(const struct video_pipeline_target_stru
 		line += 3;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 #endif
 
@@ -2749,11 +2837,11 @@ static void video_stage_stretchy_scale3k(const struct video_pipeline_target_stru
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 3; ++i) {
-			final[i] = video_buffer_alloc(3 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 3 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -2764,7 +2852,7 @@ static void video_stage_stretchy_scale3k(const struct video_pipeline_target_stru
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -2868,7 +2956,7 @@ static void video_stage_stretchy_scale3k(const struct video_pipeline_target_stru
 		line += 3;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -2904,11 +2992,11 @@ static void video_stage_stretchy_xbr3x(const struct video_pipeline_target_struct
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 3; ++i) {
-			final[i] = video_buffer_alloc(3 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 3 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -2923,7 +3011,7 @@ static void video_stage_stretchy_xbr3x(const struct video_pipeline_target_struct
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -3077,7 +3165,7 @@ static void video_stage_stretchy_xbr3x(const struct video_pipeline_target_struct
 		line += 3;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -3113,11 +3201,11 @@ static void video_stage_stretchy_xbrz3x(const struct video_pipeline_target_struc
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 3; ++i) {
-			final[i] = video_buffer_alloc(3 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 3 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -3132,7 +3220,7 @@ static void video_stage_stretchy_xbrz3x(const struct video_pipeline_target_struc
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -3286,7 +3374,7 @@ static void video_stage_stretchy_xbrz3x(const struct video_pipeline_target_struc
 		line += 3;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -3323,11 +3411,11 @@ static void video_stage_stretchy_scale4x(const struct video_pipeline_target_stru
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 4; ++i) {
-			final[i] = video_buffer_alloc(4 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 4 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -3342,11 +3430,11 @@ static void video_stage_stretchy_scale4x(const struct video_pipeline_target_stru
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	for (i = 0; i < 6; ++i) {
-		middle[i] = video_buffer_alloc(2 * stage_vert->sdx * stage_vert->bpp);
+		middle[i] = video_buffer_alloc(target->heap, 2 * stage_vert->sdx * stage_vert->bpp);
 	}
 
 	for (i = 0; i < 4; ++i) {
@@ -3521,7 +3609,7 @@ static void video_stage_stretchy_scale4x(const struct video_pipeline_target_stru
 		line += 4;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 #endif
 
@@ -3545,11 +3633,11 @@ static void video_stage_stretchy_scale4k(const struct video_pipeline_target_stru
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 4; ++i) {
-			final[i] = video_buffer_alloc(4 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 4 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -3560,7 +3648,7 @@ static void video_stage_stretchy_scale4k(const struct video_pipeline_target_stru
 	PADD(input[2], stage_vert->sdw * 2);
 
 	for (i = 0; i < 3; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -3664,7 +3752,7 @@ static void video_stage_stretchy_scale4k(const struct video_pipeline_target_stru
 		line += 4;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -3700,11 +3788,11 @@ static void video_stage_stretchy_xbr4x(const struct video_pipeline_target_struct
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 4; ++i) {
-			final[i] = video_buffer_alloc(4 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 4 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -3719,7 +3807,7 @@ static void video_stage_stretchy_xbr4x(const struct video_pipeline_target_struct
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -3873,7 +3961,7 @@ static void video_stage_stretchy_xbr4x(const struct video_pipeline_target_struct
 		line += 4;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -3909,11 +3997,11 @@ static void video_stage_stretchy_xbrz4x(const struct video_pipeline_target_struc
 	void* tmp;
 	unsigned i;
 
-	void* mark = video_buffer_mark();
+	void* mark = video_buffer_mark(target->heap);
 
 	if (stage_pivot != stage_end) {
 		for (i = 0; i < 4; ++i) {
-			final[i] = video_buffer_alloc(4 * stage_pivot->sdx * stage_pivot->sbpp);
+			final[i] = video_buffer_alloc(target->heap, 4 * stage_pivot->sdx * stage_pivot->sbpp);
 		}
 	}
 
@@ -3928,7 +4016,7 @@ static void video_stage_stretchy_xbrz4x(const struct video_pipeline_target_struc
 	PADD(input[4], stage_vert->sdw * 4);
 
 	for (i = 0; i < 5; ++i) {
-		partial[i] = video_buffer_alloc(stage_vert->sdx * stage_vert->bpp);
+		partial[i] = video_buffer_alloc(target->heap, stage_vert->sdx * stage_vert->bpp);
 	}
 
 	partial[0] = video_pipeline_run_partial(partial[0], stage_begin, stage_pivot, 0, input[0]);
@@ -4082,7 +4170,7 @@ static void video_stage_stretchy_xbrz4x(const struct video_pipeline_target_struc
 		line += 4;
 	}
 
-	video_buffer_reset(mark);
+	video_buffer_reset(target->heap, mark);
 }
 
 #ifdef _OPENMP
@@ -4389,17 +4477,17 @@ static void video_stage_stretchy_set(const struct video_pipeline_target_struct* 
 			|| (combine & VIDEO_COMBINE_X_MEAN) != 0
 			|| (combine & VIDEO_COMBINE_INTERLACE_FILTER) != 0
 		)
-			internal_mean_set(target);
+			video_mean_color_set(target);
 
 		if (combine_y == VIDEO_COMBINE_Y_MAXMIN
 			|| (combine & VIDEO_COMBINE_X_MAXMIN) != 0)
-			internal_maxmin_rgb_set(target);
+			video_maxmin_color_set(target);
 	}
 
 #ifndef USE_BLIT_TINY
 	if (combine_y == VIDEO_COMBINE_Y_SCALEK || combine_y == VIDEO_COMBINE_Y_XBR || combine_y == VIDEO_COMBINE_Y_XBRZ
 	) {
-		interp_set(target->color_def);
+		video_interp_color_set(target);
 	}
 #endif
 }

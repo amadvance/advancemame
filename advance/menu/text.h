@@ -96,6 +96,9 @@ void int_backdrop_pos(int index, int x, int y, int dx, int dy);
 void int_backdrop_set(int index, const resource& res, bool highlight, unsigned aspectx, unsigned aspecty);
 void int_backdrop_clear(int index, bool highlight);
 void int_backdrop_redraw_all();
+void int_backdrop_ahead_begin();
+void int_backdrop_ahead_add(int index, const resource& res, unsigned aspectx, unsigned aspecty);
+void int_backdrop_ahead_end();
 
 bool int_clip(const std::string& file, bool loop);
 void int_clip_set(int index, const resource& res, unsigned aspectx, unsigned aspecty, bool restart);
@@ -103,9 +106,9 @@ void int_clip_clear(int index);
 void int_clip_start(int index);
 bool int_clip_is_active(int index);
 
-void int_update(bool progressive = true);
-unsigned int_update_pre(bool progressive = false);
-void int_update_post(unsigned y = 0);
+void int_update();
+void int_update_pre();
+void int_update_post();
 
 unsigned int_event_get(bool update_background = true);
 bool int_event_waiting();

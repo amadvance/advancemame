@@ -105,6 +105,8 @@ adv_error le_uint16_fzread(adv_fz* f, unsigned* v);
 adv_error le_uint32_fzread(adv_fz* f, unsigned* v);
 int fzfileno(adv_fz* f);
 int fzflush(adv_fz* f);
+void fzlock(adv_fz* f);
+void fzunlock(adv_fz* f);
 
 /*@}*/
 

@@ -26,6 +26,7 @@
 #ifdef USE_CLIP_THREAD
 #include <pthread.h>
 #include <signal.h>
+#include <sys/time.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -36,31 +37,41 @@ using namespace std;
 // Max number of threads
 #define CLIP_THREAD_MAX 16
 
+// Max time in microseconds waiting for a thread. It's also how often the keys are checked in the meantime.
+#define CLIP_WAIT_MAX 5000
+
 // Stack of the threads. The default one depends on the system, and it may be too small.
 #define CLIP_THREAD_STACK (2 * 1024 * 1024)
 
 // -------------------------------------------------------------------------
 // Clip Stream
 
-// Decoded frame
+// Frame in the queue
 struct clip_frame {
+	bool ready; // it can be shown. Protected by the mutex
+
+	// decoded frame, with the size of the clip
 	unsigned width;
 	unsigned height;
 	unsigned pixel;
 	vector<unsigned char> dat; // rows without any padding
 	vector<unsigned char> pal; // empty if RGB
 	double delay; // duration in seconds
+
+	adv_bitmap* bitmap; // resized frame, with the format of the screen. Allocated when used the first time
 };
 
 /*
  * File and decoder of a clip, with the queue of the decoded frames.
  *
  * The decoder is used only by the step() function, called by a single thread
- * at time, the one that set the busy flag.
- * The queue is a circular buffer. The frames in the queue are used only by the
- * main thread, and the first free one only by the thread with the busy flag.
- * Only the number of frames and the flags are accessed by both, and they are
- * protected by the mutex of the pool.
+ * at time, the one that set the decoding flag.
+ * The queue is a circular buffer. The first free frame is used only by the
+ * thread that is decoding. When decoded it's added to the queue, but it's still
+ * used only by the same thread to resize it, and then only by the main one when
+ * it's ready.
+ * The number of frames and the flags are accessed by all the threads, and they
+ * are protected by the mutex of the pool.
  */
 class clip_stream {
 	friend class clip_pool;
@@ -69,8 +80,10 @@ class clip_stream {
 	// protected by the mutex
 	unsigned head; // first frame in the queue
 	unsigned count; // number of frames in the queue
-	bool busy; // a thread is decoding
+	unsigned busy; // number of threads using it
+	bool decoding; // a thread is decoding
 	bool end; // nothing more to decode
+	bool ahead; // not yet shown, only the first frame is required
 	unsigned long long turn; // last time it was decoded
 
 	// written before setting the end flag, and read after
@@ -78,66 +91,72 @@ class clip_stream {
 
 	clip_frame queue[CLIP_QUEUE_MAX];
 
+	resize_format format; // format of the resized frames. Never changed
+
 	// used only by step()
-	adv_fz* f;
-	unsigned size; // size of the MP4 file, 0 if it's a MNG
+	resource res;
+	adv_fz* f; // 0 if not yet opened
 	adv_mng* mng_context;
 #ifdef USE_MP4
 	adv_mp4* mp4_context;
-	adv_fz* memory; // MP4 file loaded in memory
 #endif
 
 	clip_stream(const clip_stream&);
 	clip_stream& operator=(const clip_stream&);
 
 	int step(clip_frame& frame);
+	void resize(clip_frame& frame, struct video_heap_struct* heap);
 
 public:
-	clip_stream(adv_fz* Af, unsigned Asize);
+	clip_stream(const resource& Ares, const resize_format& Aformat, bool Aahead);
 	~clip_stream();
 };
 
-clip_stream::clip_stream(adv_fz* Af, unsigned Asize)
+clip_stream::clip_stream(const resource& Ares, const resize_format& Aformat, bool Aahead) : format(Aformat), res(Ares)
 {
 	head = 0;
 	count = 0;
-	busy = false;
+	busy = 0;
+	decoding = false;
 	end = false;
+	ahead = Aahead;
 	turn = 0;
 	error = 0;
-	f = Af;
-	size = Asize;
+	f = 0;
 	mng_context = 0;
 #ifdef USE_MP4
 	mp4_context = 0;
-	memory = 0;
 #endif
+	for (unsigned i = 0; i < CLIP_QUEUE_MAX; ++i) {
+		queue[i].ready = false;
+		queue[i].bitmap = 0;
+	}
 }
 
 clip_stream::~clip_stream()
 {
+	for (unsigned i = 0; i < CLIP_QUEUE_MAX; ++i)
+		adv_bitmap_free(queue[i].bitmap);
 	if (mng_context)
 		adv_mng_done(mng_context);
 #ifdef USE_MP4
 	if (mp4_context)
 		adv_mp4_done(mp4_context);
-	if (memory)
-		fzclose(memory);
 #endif
-	fzclose(f);
+	if (f) {
+		fzlock(f);
+		fzclose(f);
+	}
 }
 
 /*
- * Decode the next frame, opening the decoder the first time.
+ * Decode the next frame, opening the file and the decoder the first time.
  * It's called from the threads. It cannot use the log, error_set(), and any
  * other function with a global state. The errors are returned in the error
  * variable.
  *
- * The file is opened by the main thread, and it remains locked by it, see
- * fopen_lock() in fz.c. From here it's possible to read it with fzread(), but
- * a fzseek() or a fzclose() would wait forever. The MNG files are only read in
- * sequence. The MP4 ones also require to seek, and then they are loaded in
- * memory, because they are small.
+ * Only the data of the decoded frames is read from the file, to show quickly
+ * the first one.
  *
  * Return == 0 if ok, == 1 at the end of the clip, < 0 on error.
  */
@@ -153,34 +172,26 @@ int clip_stream::step(clip_frame& frame)
 	unsigned tick;
 	int r;
 
+	if (!f) {
+		f = res.open();
+		if (!f) {
+			error = "Error opening the file";
+			return -1;
+		}
+
+		// the next frames may be decoded by other threads
+		fzunlock(f);
+	}
+
 #ifdef USE_MP4
-	if (size) {
+	if (file_is_clip_mp4(res.path_get())) {
 		if (!mp4_context) {
-			unsigned char* data = (unsigned char*)malloc(size);
-			if (!data) {
-				error = "Low memory";
-				return -1;
-			}
-
-			if (fzread(data, size, 1, f) != 1) {
-				error = "Error reading the MP4 file";
-				free(data);
-				return -1;
-			}
-
-			memory = fzopenmemoryown(data, size);
-			if (!memory) {
-				error = "Low memory";
-				free(data);
-				return -1;
-			}
-
-			mp4_context = adv_mp4_init_r(memory, &error);
+			mp4_context = adv_mp4_init_r(f, &error);
 			if (!mp4_context)
 				return -1;
 		}
 
-		r = adv_mp4_read_r(mp4_context, &frame.width, &frame.height, &pix_pixel, &dat_ptr, &dat_size, &pix_ptr, &pix_scanline, &tick, memory, &error);
+		r = adv_mp4_read_r(mp4_context, &frame.width, &frame.height, &pix_pixel, &dat_ptr, &dat_size, &pix_ptr, &pix_scanline, &tick, f, &error);
 		if (r != 0)
 			return r;
 
@@ -220,6 +231,37 @@ int clip_stream::step(clip_frame& frame)
 	return 0;
 }
 
+/*
+ * Resize a decoded frame to the format of the screen.
+ * It's called from the threads, with the same limits of step(). It can run
+ * at the same time of step(), because they always use different frames.
+ */
+void clip_stream::resize(clip_frame& frame, struct video_heap_struct* heap)
+{
+	adv_bitmap src;
+	adv_color_rgb rgb_map[256];
+	unsigned rgb_max = frame.pal.size() / 3;
+
+	if (!frame.bitmap)
+		frame.bitmap = resize_alloc(format);
+
+	src.size_x = frame.width;
+	src.size_y = frame.height;
+	src.bytes_per_pixel = frame.pixel;
+	src.bytes_per_scanline = frame.width * frame.pixel;
+	src.ptr = &frame.dat[0];
+	src.heap = 0;
+
+	for (unsigned i = 0; i < rgb_max; ++i) {
+		rgb_map[i].red = frame.pal[3 * i];
+		rgb_map[i].green = frame.pal[3 * i + 1];
+		rgb_map[i].blue = frame.pal[3 * i + 2];
+		rgb_map[i].alpha = 0;
+	}
+
+	resize_run(frame.bitmap, &src, rgb_map, rgb_max, format, heap);
+}
+
 // -------------------------------------------------------------------------
 // Clip Pool
 
@@ -227,11 +269,12 @@ int clip_stream::step(clip_frame& frame)
 struct clip_pool::sync {
 	pthread_mutex_t mutex;
 	pthread_cond_t cond; // signaled when there is something to decode, or to exit
-	pthread_cond_t done; // signaled when a thread completes a frame
+	pthread_cond_t done; // signaled when a frame is ready, or a clip ends
 	pthread_t thread_map[CLIP_THREAD_MAX];
 	unsigned thread_mac; // threads running
 	unsigned thread_max; // threads allowed
-	unsigned long long turn; // counter of the decoded frames
+	unsigned long long turn; // counter of the started frames
+	unsigned long long completed; // counter of the frames ready, and of the clips ended
 };
 
 static unsigned clip_processor_count()
@@ -262,6 +305,7 @@ clip_pool::clip_pool()
 	if (s->thread_max > CLIP_THREAD_MAX)
 		s->thread_max = CLIP_THREAD_MAX;
 	s->turn = 0;
+	s->completed = 0;
 
 	if (pthread_mutex_init(&s->mutex, 0) != 0) {
 		delete s;
@@ -311,23 +355,36 @@ void clip_pool::wake()
 
 // Choose the next clip to decode. It must be called with the mutex locked.
 // The selected clip is always the first, and then the ones with less frames in
-// the queue. If equal, the one that is waiting from more time, to be fair with
-// all the clips when the processor is too slow.
+// the queue. The clips not yet shown are after the ones without any frame, but
+// before filling the queues. If equal, the one that is waiting from more time,
+// to be fair with all the clips when the processor is too slow.
 clip_stream* clip_pool::pick()
 {
 	clip_stream* best = 0;
+	unsigned best_level = 0;
 
 	for (list<clip_stream*>::iterator i = bag.begin(); i != bag.end(); ++i) {
 		clip_stream* stream = *i;
 
-		if (stream->busy || stream->end || stream->count == CLIP_QUEUE_MAX)
+		if (stream->decoding || stream->end || stream->count == CLIP_QUEUE_MAX)
+			continue;
+
+		if (stream->ahead && stream->count != 0)
 			continue;
 
 		if (stream == selected)
 			return stream;
 
-		if (!best || stream->count < best->count || (stream->count == best->count && stream->turn < best->turn))
+		unsigned level;
+		if (stream->ahead)
+			level = 1;
+		else
+			level = stream->count ? stream->count + 1 : 0;
+
+		if (!best || level < best_level || (level == best_level && stream->turn < best->turn)) {
 			best = stream;
+			best_level = level;
+		}
 	}
 
 	return best;
@@ -336,6 +393,8 @@ clip_stream* clip_pool::pick()
 #ifdef USE_CLIP_THREAD
 void clip_pool::run()
 {
+	struct video_heap_struct* heap = video_heap_init();
+
 	lock();
 
 	while (!stopping) {
@@ -347,8 +406,9 @@ void clip_pool::run()
 		}
 
 		clip_frame& frame = stream->queue[(stream->head + stream->count) % CLIP_QUEUE_MAX];
-		stream->busy = true;
 		stream->turn = ++s->turn;
+		stream->decoding = true;
+		++stream->busy;
 
 		unlock();
 
@@ -356,18 +416,36 @@ void clip_pool::run()
 
 		lock();
 
-		if (r == 0)
+		stream->decoding = false;
+
+		if (r == 0) {
 			++stream->count;
-		else
+
+			// now another thread can decode the next frame
+			pthread_cond_signal(&s->cond);
+
+			unlock();
+
+			// resize it now, to complete the frame before starting another one
+			stream->resize(frame, heap);
+
+			lock();
+
+			frame.ready = true;
+		} else {
 			stream->end = true;
+		}
+
+		++s->completed;
+		pthread_cond_signal(&s->done);
 
 		// from now the main thread can delete it
-		stream->busy = false;
-
-		pthread_cond_signal(&s->done);
+		--stream->busy;
 	}
 
 	unlock();
+
+	video_heap_done(heap);
 }
 
 #if defined(_WIN32) && defined(__i386__)
@@ -463,15 +541,25 @@ void clip_pool::select(const clip_stream* stream)
 	unlock();
 }
 
-// Wait until there is a frame in the queue, or the clip ends.
-// Without threads the frame is decoded here.
+// Check if the next frame is ready, or if the clip is ended.
+// It must be called with the mutex locked.
+bool clip_pool::is_available(const clip_stream* stream)
+{
+	if (stream->count == 0)
+		return stream->end;
+
+	return stream->queue[stream->head].ready;
+}
+
+// Wait until the next frame is ready, or the clip ends.
+// Without threads the frame is decoded and resized here.
 // Return false at the end of the clip, or on error.
 bool clip_pool::wait(clip_stream* stream)
 {
 #ifdef USE_CLIP_THREAD
 	if (s) {
 		lock();
-		while (stream->count == 0 && !stream->end)
+		while (!is_available(stream))
 			pthread_cond_wait(&s->done, &s->mutex);
 		bool ready = stream->count != 0;
 		unlock();
@@ -480,20 +568,67 @@ bool clip_pool::wait(clip_stream* stream)
 	}
 #endif
 
+	clip_frame& frame = stream->queue[stream->head];
+
 	if (stream->count == 0 && !stream->end) {
-		if (stream->step(stream->queue[stream->head]) == 0)
+		if (stream->step(frame) == 0)
 			stream->count = 1;
 		else
 			stream->end = true;
 	}
 
+	if (stream->count != 0 && !frame.ready) {
+		stream->resize(frame, 0);
+		frame.ready = true;
+	}
+
 	return stream->count != 0;
+}
+
+// Get the counter to use with wait_completed()
+unsigned long long clip_pool::completed()
+{
+#ifdef USE_CLIP_THREAD
+	if (s) {
+		lock();
+		unsigned long long mark = s->completed;
+		unlock();
+
+		return mark;
+	}
+#endif
+
+	return 0;
+}
+
+// Wait until something is decoded after the call to completed() that returned
+// the specified counter, or for a short time.
+void clip_pool::wait_completed(unsigned long long mark)
+{
+#ifdef USE_CLIP_THREAD
+	if (s) {
+		struct timeval now;
+		struct timespec stop;
+
+		gettimeofday(&now, 0);
+		now.tv_usec += CLIP_WAIT_MAX;
+		stop.tv_sec = now.tv_sec + now.tv_usec / 1000000;
+		stop.tv_nsec = now.tv_usec % 1000000 * 1000;
+
+		lock();
+		while (s->completed == mark) {
+			if (pthread_cond_timedwait(&s->done, &s->mutex, &stop) != 0)
+				break;
+		}
+		unlock();
+	}
+#endif
 }
 
 bool clip_pool::is_busy(const clip_stream* stream)
 {
 	lock();
-	bool busy = stream->busy;
+	bool busy = stream->busy != 0;
 	unlock();
 
 	return busy;
@@ -551,7 +686,7 @@ void clip_pool::stop()
 // -------------------------------------------------------------------------
 // Clip
 
-clip_data::clip_data(clip_pool& Apool, const resource& Ares) : pool(Apool)
+clip_data::clip_data(clip_pool& Apool, const resource& Ares, const resize_format& Aformat) : pool(Apool), format(Aformat)
 {
 	stream = 0;
 	active = true;
@@ -567,29 +702,10 @@ clip_data::~clip_data()
 	close();
 }
 
-// Open the file, and start to decode it
-void clip_data::open()
+// Start to decode the clip
+void clip_data::open(bool ahead)
 {
-	adv_fz* f = res.open();
-	if (!f) {
-		log_std(("ERROR:clip: error opening %s\n", res.path_get().c_str()));
-		active = false;
-		return;
-	}
-
-	unsigned size = 0;
-	if (file_is_clip_mp4(res.path_get())) {
-		off_t file_size = fzsize(f);
-		if (file_size <= 0 || file_size > 0x7fffffff) {
-			log_std(("ERROR:clip: invalid size of %s\n", res.path_get().c_str()));
-			fzclose(f);
-			active = false;
-			return;
-		}
-		size = file_size;
-	}
-
-	stream = new clip_stream(f, size);
+	stream = new clip_stream(res, format, ahead);
 	count = 0;
 
 	pool.insert(stream);
@@ -622,7 +738,7 @@ void clip_data::start()
 		return;
 
 	if (!stream)
-		open();
+		open(false);
 
 	running = true;
 	wait = target_clock(); // reset the start time
@@ -634,36 +750,62 @@ void clip_data::select()
 	pool.select(stream);
 }
 
-// Start to decode the clip before showing it
-void clip_data::prepare()
+// Start to decode the clip before showing it.
+// If ahead, it's for a page not yet shown, and only the first frame is decoded,
+// giving the precedence to the clips already in the screen.
+void clip_data::prepare(bool ahead)
 {
 	if (active && !running && !stream)
-		open();
+		open(ahead);
 }
 
-adv_bitmap* clip_data::import(clip_frame& frame, adv_color_rgb* rgb_map, unsigned* rgb_max)
+// Continue the decoding started ahead by another clip of the same file, if it has the same format
+void clip_data::take(clip_data* other)
 {
-	return adv_bitmap_import_palette(rgb_map, rgb_max, frame.width, frame.height, frame.pixel, 0, 0, &frame.dat[0], frame.width * frame.pixel, frame.pal.empty() ? 0 : &frame.pal[0], frame.pal.size());
+	if (!active || running || stream || !other->is_prepared() || !(other->format == format))
+		return;
+
+	stream = other->stream;
+	count = 0;
+	other->stream = 0;
+
+	pool.lock();
+	stream->ahead = false;
+	pool.unlock();
+
+	pool.wake();
 }
 
-// Get the first frame, without removing it from the queue, waiting for its decoding.
+// Check if first_load() returns without waiting for the threads
+bool clip_data::is_first_ready()
+{
+	// without threads it's decoded by first_load()
+	if (!is_prepared() || !pool.s)
+		return true;
+
+	pool.lock();
+	bool ready = pool.is_available(stream);
+	pool.unlock();
+
+	return ready;
+}
+
+// Get a copy of the first frame, without removing it from the queue, waiting for it.
 // It's used as image of the cell before the start of the clip.
 // Return 0 if the clip is not prepared, already started, or on error.
-// Otherwise the bitmap must be released with adv_bitmap_free() before calling
-// any other function.
-adv_bitmap* clip_data::first_load(adv_color_rgb* rgb_map, unsigned* rgb_max)
+adv_bitmap* clip_data::first_load()
 {
-	if (!stream || count != 0)
+	if (!is_prepared())
 		return 0;
 
 	if (!pool.wait(stream))
 		return 0;
 
-	return import(stream->queue[stream->head], rgb_map, rgb_max);
+	return adv_bitmap_dup(stream->queue[stream->head].bitmap);
 }
 
 // Check if it's the time to show another frame, and if it's available.
-// If it's not yet decoded the previous one is kept, without skipping any frame.
+// If it's not yet ready the previous one is kept, without skipping any frame.
 bool clip_data::is_old()
 {
 	if (!active || !running || !stream)
@@ -677,7 +819,7 @@ bool clip_data::is_old()
 		return true;
 
 	pool.lock();
-	bool ready = stream->count != 0 || stream->end;
+	bool ready = pool.is_available(stream);
 	pool.unlock();
 
 	return ready;
@@ -686,7 +828,7 @@ bool clip_data::is_old()
 // Get the next frame. It must be called only if is_old() returns true.
 // Return 0 at the end of the clip, or on error. Otherwise the bitmap must be
 // released with unload() before calling any other function.
-adv_bitmap* clip_data::load(adv_color_rgb* rgb_map, unsigned* rgb_max)
+const adv_bitmap* clip_data::load()
 {
 	// with threads it never waits, because is_old() already checked it
 	if (!pool.wait(stream)) {
@@ -716,15 +858,14 @@ adv_bitmap* clip_data::load(adv_color_rgb* rgb_map, unsigned* rgb_max)
 
 	++count;
 
-	return import(frame, rgb_map, rgb_max);
+	return frame.bitmap;
 }
 
 // Release the frame returned by load()
-void clip_data::unload(adv_bitmap* bitmap)
+void clip_data::unload()
 {
-	adv_bitmap_free(bitmap);
-
 	pool.lock();
+	stream->queue[stream->head].ready = false;
 	stream->head = (stream->head + 1) % CLIP_QUEUE_MAX;
 	--stream->count;
 	pool.unlock();

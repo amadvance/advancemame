@@ -31,6 +31,7 @@ MENUOBJS += \
 	$(MENUOBJ)/menu/mm.o \
 	$(MENUOBJ)/menu/play.o \
 	$(MENUOBJ)/menu/playdef.o \
+	$(MENUOBJ)/menu/resize.o \
 	$(MENUOBJ)/menu/resource.o \
 	$(MENUOBJ)/menu/text.o \
 	$(MENUOBJ)/menu/event.o \

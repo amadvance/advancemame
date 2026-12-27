@@ -1062,9 +1062,9 @@ public:
 	int real_dx;
 	int real_dy;
 
-	void compute_size(unsigned* rx, unsigned* ry, const adv_bitmap* bitmap, unsigned aspectx, unsigned aspecty, double aspect_expand);
-	void draw_backdrop(const adv_bitmap* map, const adv_color_rgb& background);
-	void draw_clip(const adv_bitmap* map, adv_color_rgb* rgb_map, unsigned rgb_max, unsigned aspectx, unsigned aspecty, double aspect_expand, const adv_color_rgb& background, bool clear, int resizeeffect);
+	void compute_size(unsigned* rx, unsigned* ry, unsigned aspectx, unsigned aspecty, double aspect_expand);
+	resize_format compute_format(unsigned aspectx, unsigned aspecty, double aspect_expand, int resizeeffect);
+	void draw_backdrop(const adv_bitmap* map, const adv_color_rgb& background, bool clear = true);
 	void clear(const adv_color_rgb& background);
 	void redraw();
 	void border(int width, const adv_color_rgb& color);
@@ -1079,7 +1079,7 @@ void cell_pos_t::redraw()
 	video_write_unlock(real_x, real_y, real_dx, real_dy, 0);
 }
 
-void cell_pos_t::compute_size(unsigned* rx, unsigned* ry, const adv_bitmap* bitmap, unsigned aspectx, unsigned aspecty, double aspect_expand)
+void cell_pos_t::compute_size(unsigned* rx, unsigned* ry, unsigned aspectx, unsigned aspecty, double aspect_expand)
 {
 	if (int_orientation & ADV_ORIENTATION_FLIP_XY) {
 		unsigned t = aspectx;
@@ -1109,6 +1109,19 @@ void cell_pos_t::compute_size(unsigned* rx, unsigned* ry, const adv_bitmap* bitm
 		*ry = real_dy;
 }
 
+// Compute the format of the images shown in the cell
+resize_format cell_pos_t::compute_format(unsigned aspectx, unsigned aspecty, double aspect_expand, int resizeeffect)
+{
+	resize_format format;
+
+	compute_size(&format.dx, &format.dy, aspectx, aspecty, aspect_expand);
+	format.orientation = int_orientation;
+	format.def = video_color_def();
+	format.effect = resizeeffect;
+
+	return format;
+}
+
 static void gen_clear_raw(int x, int y, int dx, int dy, const adv_color_rgb& color)
 {
 	adv_pixel pixel = video_pixel_get(color.red, color.green, color.blue);
@@ -1124,19 +1137,20 @@ static void gen_clear_alpha(int x, int y, int dx, int dy, const adv_color_rgb& c
 		gen_clear_raw(x, y, dx, dy, color);
 }
 
-void cell_pos_t::draw_backdrop(const adv_bitmap* map, const adv_color_rgb& background)
+// Draw an image already in the format of the cell, clearing also the space around it if required
+void cell_pos_t::draw_backdrop(const adv_bitmap* map, const adv_color_rgb& background, bool clear)
 {
 	unsigned x0 = (real_dx - map->size_x) / 2;
 	unsigned x1 = real_dx - map->size_x - x0;
 	unsigned y0 = (real_dy - map->size_y) / 2;
 	unsigned y1 = real_dy - map->size_y - y0;
-	if (x0)
+	if (clear && x0)
 		gen_clear_alpha(real_x, real_y, x0, real_dy, background);
-	if (x1)
+	if (clear && x1)
 		gen_clear_alpha(real_x + real_dx - x1, real_y, x1, real_dy, background);
-	if (y0)
+	if (clear && y0)
 		gen_clear_alpha(real_x, real_y, real_dx, y0, background);
-	if (y1)
+	if (clear && y1)
 		gen_clear_alpha(real_x, real_y + real_dy - y1, real_dx, y1, background);
 
 	adv_bitmap_put(video_foreground_bitmap, real_x + x0, real_y + y0, map, 0, 0, map->size_x, map->size_y);
@@ -1145,185 +1159,6 @@ void cell_pos_t::draw_backdrop(const adv_bitmap* map, const adv_color_rgb& backg
 void cell_pos_t::clear(const adv_color_rgb& background)
 {
 	gen_clear_alpha(real_x, real_y, real_dx, real_dy, background);
-}
-
-void cell_pos_t::draw_clip(const adv_bitmap* bitmap, adv_color_rgb* rgb_map, unsigned rgb_max, unsigned aspectx, unsigned aspecty, double aspect_expand, const adv_color_rgb& background, bool clear, int resizeeffect)
-{
-	adv_pixel pixel = video_pixel_get(background.red, background.green, background.blue);
-
-	// source range and steps
-	unsigned char* ptr = bitmap->ptr;
-	int dw = bitmap->bytes_per_scanline;
-	int dp = bitmap->bytes_per_pixel;
-	int dx = bitmap->size_x;
-	int dy = bitmap->size_y;
-
-	// set the correct orientation
-	if (int_orientation & ADV_ORIENTATION_FLIP_XY) {
-		int t;
-		t = dp;
-		dp = dw;
-		dw = t;
-		t = dx;
-		dx = dy;
-		dy = t;
-	}
-	if (int_orientation & ADV_ORIENTATION_FLIP_X) {
-		ptr = ptr + (dx - 1) * dp;
-		dp = -dp;
-	}
-	if (int_orientation & ADV_ORIENTATION_FLIP_Y) {
-		ptr = ptr + (dy - 1) * dw;
-		dw = -dw;
-	}
-
-	// destination range
-	unsigned dst_dx;
-	unsigned dst_dy;
-	unsigned dst_x;
-	unsigned dst_y;
-	dst_x = real_x;
-	dst_y = real_y;
-	dst_dx = real_dx;
-	dst_dy = real_dy;
-
-	// compute the size of the bitmap
-	unsigned rel_dx;
-	unsigned rel_dy;
-	compute_size(&rel_dx, &rel_dy, bitmap, aspectx, aspecty, aspect_expand);
-
-	// adjust the destination range if too big
-	if (dst_dx > rel_dx) {
-		unsigned pre_dx = (dst_dx - rel_dx) / 2;
-		unsigned post_dx = (dst_dx - rel_dx + 1) / 2;
-
-		if (clear) {
-			gen_clear_alpha(dst_x, dst_y, pre_dx, dst_dy, background);
-			gen_clear_alpha(dst_x + pre_dx + rel_dx, dst_y, post_dx, dst_dy, background);
-		}
-
-		dst_x += pre_dx;
-		dst_dx = rel_dx;
-	}
-	if (dst_dy > rel_dy) {
-		unsigned pre_dy = (dst_dy - rel_dy) / 2;
-		unsigned post_dy = (dst_dy - rel_dy + 1) / 2;
-
-		if (clear) {
-			gen_clear_alpha(dst_x, dst_y, dst_dx, pre_dy, background);
-			gen_clear_alpha(dst_x, dst_y + pre_dy + rel_dy, dst_dx, post_dy, background);
-		}
-
-		dst_y += pre_dy;
-		dst_dy = rel_dy;
-	}
-
-	if (resizeeffect != COMBINE_NONE && dst_dx >= 2 * dx && dst_dy >= 2 * dy) {
-		struct video_pipeline_struct pipeline;
-
-		unsigned sdx;
-		unsigned sdy;
-
-		if (dst_dx >= 4 * dx && dst_dy >= 4 * dy) {
-			sdx = 4 * dx;
-			sdy = 4 * dy;
-		} else if (dst_dx >= 3 * dx && dst_dy >= 3 * dy) {
-			sdx = 3 * dx;
-			sdy = 3 * dy;
-		} else {
-			sdx = 2 * dx;
-			sdy = 2 * dy;
-		}
-
-		adv_color_def scaled_def = video_color_def();
-		adv_bitmap* scaled = adv_bitmap_alloc(sdx, sdy, color_def_bytes_per_pixel_get(scaled_def));
-
-		// blit the bitmap on a scaled one with effect
-		unsigned combine;
-		switch (resizeeffect) {
-		case COMBINE_SCALEX: combine = VIDEO_COMBINE_Y_SCALEX; break;
-		case COMBINE_SCALEK: combine = VIDEO_COMBINE_Y_SCALEK; break;
-		case COMBINE_XBR: combine = VIDEO_COMBINE_Y_XBR; break;
-		case COMBINE_XBRZ: combine = VIDEO_COMBINE_Y_XBRZ; break;
-		default: combine = VIDEO_COMBINE_Y_NONE; break;
-		}
-
-		video_pipeline_init(&pipeline);
-
-		video_pipeline_target(&pipeline, scaled->ptr, scaled->bytes_per_scanline, scaled_def);
-
-		uint32 palette32[256];
-		uint16 palette16[256];
-		uint8 palette8[256];
-		if (bitmap->bytes_per_pixel == 1) {
-			for (unsigned i = 0; i < rgb_max; ++i) {
-				adv_pixel p = video_pixel_get(rgb_map[i].red, rgb_map[i].green, rgb_map[i].blue);
-				palette32[i] = p;
-				palette16[i] = p;
-				palette8[i] = p;
-			}
-			video_pipeline_palette8(&pipeline, sdx, sdy, dx, dy, dw, dp, palette8, palette16, palette32, combine);
-		} else {
-			adv_color_def def = adv_png_color_def(bitmap->bytes_per_pixel);
-			video_pipeline_direct(&pipeline, sdx, sdy, dx, dy, dw, dp, def, combine);
-		}
-
-		video_pipeline_blit(&pipeline, 0, 0, ptr);
-
-		video_pipeline_done(&pipeline);
-
-		// now blit the scaled bitmap
-		ptr = scaled->ptr;
-		dw = scaled->bytes_per_scanline;
-		dp = scaled->bytes_per_pixel;
-		dx = scaled->size_x;
-		dy = scaled->size_y;
-		combine = VIDEO_COMBINE_Y_NONE;
-
-		video_pipeline_init(&pipeline);
-
-		video_pipeline_target(&pipeline, video_foreground_buffer, video_buffer_line_size, video_color_def());
-
-		video_pipeline_direct(&pipeline, dst_dx, dst_dy, dx, dy, dw, dp, scaled_def, combine);
-
-		video_pipeline_blit(&pipeline, dst_x, dst_y, ptr);
-
-		video_pipeline_done(&pipeline);
-
-		adv_bitmap_free(scaled);
-	} else {
-		struct video_pipeline_struct pipeline;
-
-		unsigned combine = VIDEO_COMBINE_Y_NONE;
-		if (dst_dx < dx)
-			combine |= VIDEO_COMBINE_X_MEAN;
-		if (dst_dy < dy)
-			combine |= VIDEO_COMBINE_Y_MEAN;
-
-		video_pipeline_init(&pipeline);
-
-		video_pipeline_target(&pipeline, video_foreground_buffer, video_buffer_line_size, video_color_def());
-
-		uint32 palette32[256];
-		uint16 palette16[256];
-		uint8 palette8[256];
-		if (bitmap->bytes_per_pixel == 1) {
-			for (unsigned i = 0; i < rgb_max; ++i) {
-				adv_pixel p = video_pixel_get(rgb_map[i].red, rgb_map[i].green, rgb_map[i].blue);
-				palette32[i] = p;
-				palette16[i] = p;
-				palette8[i] = p;
-			}
-			video_pipeline_palette8(&pipeline, dst_dx, dst_dy, dx, dy, dw, dp, palette8, palette16, palette32, combine);
-		} else {
-			adv_color_def def = adv_png_color_def(bitmap->bytes_per_pixel);
-			video_pipeline_direct(&pipeline, dst_dx, dst_dy, dx, dy, dw, dp, def, combine);
-		}
-
-		video_pipeline_blit(&pipeline, dst_x, dst_y, ptr);
-
-		video_pipeline_done(&pipeline);
-	}
 }
 
 void cell_pos_t::border(int width, const adv_color_rgb& color)
@@ -1353,7 +1188,6 @@ class backdrop_data {
 
 	void icon_apply(adv_bitmap* bitmap, adv_bitmap* bitmap_mask, adv_color_rgb* rgb, unsigned* rgb_max, const adv_color_rgb& background);
 	adv_bitmap* image_load(const resource& res, adv_color_rgb* rgb, unsigned* rgb_max, const adv_color_rgb& background);
-	adv_bitmap* adapt(adv_bitmap* bitmap, adv_color_rgb* rgb, unsigned* rgb_max, unsigned dst_dx, unsigned dst_dy, int resizeeffect);
 
 public:
 	backdrop_data(const resource& Ares, unsigned Atarget_dx, unsigned Atarget_dy, unsigned Aaspectx, unsigned Aaspecty);
@@ -1362,6 +1196,7 @@ public:
 	bool is_active() const { return map != 0; }
 	const resource& res_get() const { return res; }
 	const adv_bitmap* bitmap_get() const { return map; }
+	size_t size_get() const { return map ? (size_t)map->bytes_per_scanline * map->size_y : 0; }
 
 	unsigned target_dx_get() const { return target_dx; }
 	unsigned target_dy_get() const { return target_dy; }
@@ -1566,197 +1401,58 @@ adv_bitmap* backdrop_data::image_load(const resource& res, adv_color_rgb* rgb, u
 	return 0;
 }
 
-adv_bitmap* backdrop_data::adapt(adv_bitmap* bitmap, adv_color_rgb* rgb_map, unsigned* rgb_max, unsigned dst_dx, unsigned dst_dy, int resizeeffect)
-{
-	// source range and steps
-	unsigned char* ptr = bitmap->ptr;
-	int dw = bitmap->bytes_per_scanline;
-	int dp = bitmap->bytes_per_pixel;
-	int dx = bitmap->size_x;
-	int dy = bitmap->size_y;
-
-	// set the correct orientation
-	if (int_orientation & ADV_ORIENTATION_FLIP_XY) {
-		int t;
-		t = dp;
-		dp = dw;
-		dw = t;
-		t = dx;
-		dx = dy;
-		dy = t;
-	}
-	if (int_orientation & ADV_ORIENTATION_FLIP_X) {
-		ptr = ptr + (dx - 1) * dp;
-		dp = -dp;
-	}
-	if (int_orientation & ADV_ORIENTATION_FLIP_Y) {
-		ptr = ptr + (dy - 1) * dw;
-		dw = -dw;
-	}
-
-	adv_bitmap* raw = adv_bitmap_alloc(dst_dx, dst_dy, video_bytes_per_pixel());
-
-	if (resizeeffect != COMBINE_NONE && dst_dx >= 2 * dx && dst_dy >= 2 * dy) {
-		struct video_pipeline_struct pipeline;
-
-		unsigned sdx;
-		unsigned sdy;
-
-		if (dst_dx >= 4 * dx && dst_dy >= 4 * dy) {
-			sdx = 4 * dx;
-			sdy = 4 * dy;
-		} else if (dst_dx >= 3 * dx && dst_dy >= 3 * dy) {
-			sdx = 3 * dx;
-			sdy = 3 * dy;
-		} else {
-			sdx = 2 * dx;
-			sdy = 2 * dy;
-		}
-
-		adv_color_def scaled_def = video_color_def();
-		adv_bitmap* scaled = adv_bitmap_alloc(sdx, sdy, color_def_bytes_per_pixel_get(scaled_def));
-
-		// blit the bitmap on a scaled one with effect
-		unsigned combine;
-		switch (resizeeffect) {
-		case COMBINE_SCALEX: combine = VIDEO_COMBINE_Y_SCALEX; break;
-		case COMBINE_SCALEK: combine = VIDEO_COMBINE_Y_SCALEK; break;
-		case COMBINE_XBR: combine = VIDEO_COMBINE_Y_XBR; break;
-		case COMBINE_XBRZ: combine = VIDEO_COMBINE_Y_XBRZ; break;
-		default: combine = VIDEO_COMBINE_Y_NONE; break;
-		}
-
-		video_pipeline_init(&pipeline);
-
-		video_pipeline_target(&pipeline, scaled->ptr, scaled->bytes_per_scanline, scaled_def);
-
-		uint32 palette32[256];
-		uint16 palette16[256];
-		uint8 palette8[256];
-		if (bitmap->bytes_per_pixel == 1) {
-			for (unsigned i = 0; i < *rgb_max; ++i) {
-				adv_pixel p = video_pixel_get(rgb_map[i].red, rgb_map[i].green, rgb_map[i].blue);
-				palette32[i] = p;
-				palette16[i] = p;
-				palette8[i] = p;
-			}
-			video_pipeline_palette8(&pipeline, sdx, sdy, dx, dy, dw, dp, palette8, palette16, palette32, combine);
-		} else {
-			adv_color_def def = adv_png_color_def(bitmap->bytes_per_pixel);
-			video_pipeline_direct(&pipeline, sdx, sdy, dx, dy, dw, dp, def, combine);
-		}
-
-		video_pipeline_blit(&pipeline, 0, 0, ptr);
-
-		video_pipeline_done(&pipeline);
-
-		// now blit the scaled bitmap
-		ptr = scaled->ptr;
-		dw = scaled->bytes_per_scanline;
-		dp = scaled->bytes_per_pixel;
-		dx = scaled->size_x;
-		dy = scaled->size_y;
-		combine = VIDEO_COMBINE_Y_NONE;
-
-		video_pipeline_init(&pipeline);
-
-		video_pipeline_target(&pipeline, raw->ptr, raw->bytes_per_scanline, video_color_def());
-
-		video_pipeline_direct(&pipeline, dst_dx, dst_dy, dx, dy, dw, dp, scaled_def, combine);
-
-		video_pipeline_blit(&pipeline, 0, 0, ptr);
-
-		video_pipeline_done(&pipeline);
-
-		adv_bitmap_free(scaled);
-	} else {
-		struct video_pipeline_struct pipeline;
-
-		unsigned combine = VIDEO_COMBINE_Y_NONE;
-		if (dst_dx < dx)
-			combine |= VIDEO_COMBINE_X_MEAN;
-		if (dst_dy < dy)
-			combine |= VIDEO_COMBINE_Y_MEAN;
-
-		video_pipeline_init(&pipeline);
-
-		video_pipeline_target(&pipeline, raw->ptr, raw->bytes_per_scanline, video_color_def());
-
-		uint32 palette32[256];
-		uint16 palette16[256];
-		uint8 palette8[256];
-		if (bitmap->bytes_per_pixel == 1) {
-			for (unsigned i = 0; i < *rgb_max; ++i) {
-				adv_pixel p = video_pixel_get(rgb_map[i].red, rgb_map[i].green, rgb_map[i].blue);
-				palette32[i] = p;
-				palette16[i] = p;
-				palette8[i] = p;
-			}
-			video_pipeline_palette8(&pipeline, dst_dx, dst_dy, dx, dy, dw, dp, palette8, palette16, palette32, combine);
-		} else {
-			adv_color_def def = adv_png_color_def(bitmap->bytes_per_pixel);
-			video_pipeline_direct(&pipeline, dst_dx, dst_dy, dx, dy, dw, dp, def, combine);
-		}
-
-		video_pipeline_blit(&pipeline, 0, 0, ptr);
-
-		video_pipeline_done(&pipeline);
-	}
-
-	return raw;
-}
-
 // Load the image. If it's the first frame of the clip of the cell, it's taken from it, to decode it only one time.
 void backdrop_data::load(cell_pos_t* cell, clip_data* clip, const adv_color_rgb& background, double aspect_expand, int resizeeffect)
 {
 	if (map)
 		return; // already loaded
 
+	if (clip && clip->res_get() == res_get()) {
+		map = clip->first_load();
+		if (map)
+			return;
+	}
+
 	adv_color_rgb rgb[256];
 	unsigned rgb_max;
 
-	adv_bitmap* bitmap = 0;
-	if (clip && clip->res_get() == res_get())
-		bitmap = clip->first_load(rgb, &rgb_max);
-	if (!bitmap)
-		bitmap = image_load(res_get(), rgb, &rgb_max, background);
+	adv_bitmap* bitmap = image_load(res_get(), rgb, &rgb_max, background);
 	if (!bitmap)
 		return;
 
-	// compute the size of the bitmap
-	unsigned dst_dx;
-	unsigned dst_dy;
+	resize_format format = cell->compute_format(aspectx, aspecty, aspect_expand, resizeeffect);
 
-	cell->compute_size(&dst_dx, &dst_dy, bitmap, aspectx, aspecty, aspect_expand);
-
-	adv_bitmap* scaled_bitmap = adapt(bitmap, rgb, &rgb_max, dst_dx, dst_dy, resizeeffect);
+	map = resize_alloc(format);
+	if (map)
+		resize_run(map, bitmap, rgb, rgb_max, format, 0);
 
 	adv_bitmap_free(bitmap);
-
-	if (!scaled_bitmap)
-		return;
-
-	map = scaled_bitmap;
 }
 
 // -------------------------------------------------------------------------
 // Backdrop Cache
 
+// Memory used by the images in the cache. If they are bigger, the ones of about two pages are kept anyway.
+#define BACKDROP_CACHE_SIZE (64 * 1024 * 1024)
+
 class backdrop_cache {
-	unsigned max;
-	list<backdrop_data*> bag;
+	unsigned max; // number of images always kept
+	size_t size; // memory used by the images
+	list<backdrop_data*> bag; // the first ones are the last to be removed
 public:
 	backdrop_cache(unsigned Amax);
 	~backdrop_cache();
 
 	void reduce();
 	void free(backdrop_data* data);
+	bool touch(const resource& res, unsigned dx, unsigned dy);
 	backdrop_data* alloc(const resource& res, unsigned dx, unsigned dy, unsigned aspectx, unsigned aspecty);
 };
 
 backdrop_cache::backdrop_cache(unsigned Amax)
 {
 	max = Amax;
+	size = 0;
 }
 
 backdrop_cache::~backdrop_cache()
@@ -1769,11 +1465,12 @@ backdrop_cache::~backdrop_cache()
 void backdrop_cache::reduce()
 {
 	// limit the cache size
-	while (bag.size() > max) {
+	while (bag.size() > max && size > BACKDROP_CACHE_SIZE) {
 		list<backdrop_data*>::iterator i = bag.end();
 		--i;
 		backdrop_data* data = *i;
 		bag.erase(i);
+		size -= data->size_get();
 		delete data;
 	}
 }
@@ -1785,10 +1482,26 @@ void backdrop_cache::free(backdrop_data* data)
 		if (data->is_active()) {
 			// insert the image in the cache
 			bag.insert(bag.begin(), data);
+			size += data->size_get();
 		} else {
 			delete data;
 		}
 	}
+}
+
+// Check if the image is in the cache, and make it the last to be removed
+bool backdrop_cache::touch(const resource& res, unsigned dx, unsigned dy)
+{
+	for (list<backdrop_data*>::iterator i = bag.begin(); i != bag.end(); ++i) {
+		if ((*i)->res_get() == res
+			&& dx == (*i)->target_dx_get()
+			&& dy == (*i)->target_dy_get()) {
+			bag.splice(bag.begin(), bag, i);
+			return true;
+		}
+	}
+
+	return false;
 }
 
 backdrop_data* backdrop_cache::alloc(const resource& res, unsigned dx, unsigned dy, unsigned aspectx, unsigned aspecty)
@@ -1804,6 +1517,7 @@ backdrop_data* backdrop_cache::alloc(const resource& res, unsigned dx, unsigned 
 
 			// remove from the cache
 			bag.erase(i);
+			size -= data->size_get();
 
 			return data;
 		}
@@ -1825,7 +1539,7 @@ public:
 
 	void reduce();
 	void free(clip_data* data);
-	clip_data* alloc(const resource& res);
+	clip_data* alloc(const resource& res, const resize_format& format);
 };
 
 clip_cache::clip_cache(clip_pool& Apool, unsigned Amax) : pool(Apool)
@@ -1865,11 +1579,11 @@ void clip_cache::free(clip_data* data)
 	}
 }
 
-clip_data* clip_cache::alloc(const resource& res)
+clip_data* clip_cache::alloc(const resource& res, const resize_format& format)
 {
 	// search in the cache
 	for (list<clip_data*>::iterator i = bag.begin(); i != bag.end(); ++i) {
-		if ((*i)->res_get() == res) {
+		if ((*i)->res_get() == res && (*i)->format_get() == format) {
 
 			// extract from the cache
 			clip_data* data = *i;
@@ -1881,7 +1595,7 @@ clip_data* clip_cache::alloc(const resource& res)
 		}
 	}
 
-	return new clip_data(pool, res);
+	return new clip_data(pool, res, format);
 }
 
 //---------------------------------------------------------------------------
@@ -1891,14 +1605,26 @@ struct cell_t {
 	cell_pos_t pos; ///< Position on the screen.
 	backdrop_data* data; ///< Backdrop (already orientation corrected and resized).
 	clip_data* cdata; ///< Clip.
-	unsigned caspectx; ///< Clip aspect.
-	unsigned caspecty;
 	resource last; ///< Previous backdrop resource.
 	bool highlight; ///< The backdrop has the highlight.
 	bool redraw; ///< The backdrop need to be redrawn.
 };
 
+// Image expected to be shown in one of the next pages.
+struct ahead_t {
+	resource res;
+	unsigned index; ///< Cell where it's expected.
+	unsigned aspectx;
+	unsigned aspecty;
+	clip_data* cdata; ///< Clip in decoding, 0 if not started, or if not a clip.
+	bool done; ///< Nothing more to do. It's in the cache, or it's not readable.
+};
+
 #define CELL_MAX 512
+
+// Max number of clips decoded ahead at the same time.
+// It must keep all the threads busy when the main one is drawing a page.
+#define AHEAD_MAX 16
 
 class cell_manager {
 	class backdrop_cache* int_backdrop_cache;
@@ -1929,6 +1655,20 @@ class cell_manager {
 
 	unsigned idle_iterator;
 
+	list<ahead_t> ahead_bag; ///< Expected images, from the nearest to the farthest.
+	list<ahead_t> ahead_old_bag; ///< Previous ones, when changing them.
+	size_t ahead_size; ///< Memory required by the expected images, and by the ones in the screen.
+
+	list<ahead_t>::iterator ahead_find(int index);
+	void ahead_erase(list<ahead_t>& bag);
+	void ahead_idle(bool late);
+
+	clip_data* backdrop_clip(int index);
+	bool backdrop_is_clip(int index);
+	void backdrop_prepare();
+	void backdrop_load(int index);
+	void backdrop_draw(int index);
+
 public:
 	cell_manager(const int_color& Abackdrop_missing_color, const int_color& Abackdrop_box_color, unsigned Amac, unsigned Ainc, unsigned outline, unsigned cursor, double expand_factor, bool Amulticlip, int Aresizeeffect);
 	~cell_manager();
@@ -1939,12 +1679,15 @@ public:
 
 	void backdrop_set(int index, const resource& res, bool highlight, unsigned aspectx, unsigned aspecty);
 	void backdrop_clear(int index, bool highlight);
-	void backdrop_prepare();
 	void backdrop_update(int index);
-	unsigned backdrop_topline(int index);
+	void backdrop_update_all();
 	void backdrop_box();
 	bool is_box_flashing();
 	void backdrop_redraw_all();
+
+	void ahead_begin();
+	void ahead_add(int index, const resource& res, unsigned aspectx, unsigned aspecty);
+	void ahead_end();
 
 	void clip_set(int index, const resource& res, unsigned aspectx, unsigned aspecty, bool restart);
 	void clip_clear(int index);
@@ -1954,11 +1697,6 @@ public:
 	void reduce();
 	bool idle();
 };
-
-unsigned cell_manager::backdrop_topline(int index)
-{
-	return backdrop_map[index].pos.real_y - backdrop_outline;
-}
 
 cell_manager::cell_manager(const int_color& Abackdrop_missing_color, const int_color& Abackdrop_box_color, unsigned Amac, unsigned Ainc, unsigned outline, unsigned cursor, double expand_factor, bool Amulticlip, int Aresizeeffect)
 {
@@ -1989,12 +1727,18 @@ cell_manager::cell_manager(const int_color& Abackdrop_missing_color, const int_c
 	}
 
 	idle_iterator = 0;
+	ahead_size = 0;
+
+	// before starting the threads
+	video_blit_color_set(video_color_def());
 }
 
 cell_manager::~cell_manager()
 {
 	// don't decode other frames when deleting the clips
 	int_clip_pool.stop();
+
+	ahead_erase(ahead_bag);
 
 	for (int i = 0; i < backdrop_mac; ++i) {
 		if (backdrop_map[i].data)
@@ -2133,31 +1877,69 @@ void cell_manager::backdrop_box()
 	}
 }
 
-// Update the backdrop image
+// Check if the image is the first frame of the clip of the cell
+bool cell_manager::backdrop_is_clip(int index)
+{
+	struct cell_t* back = backdrop_map + index;
+
+	return back->data && back->cdata && back->cdata->res_get() == back->data->res_get();
+}
+
+// Get the clip with the first frame used as image of the cell, or 0 if none.
+// It's the clip of the cell, or the one decoded ahead when the cell doesn't have it.
+clip_data* cell_manager::backdrop_clip(int index)
+{
+	if (backdrop_is_clip(index))
+		return backdrop_map[index].cdata;
+
+	list<ahead_t>::iterator i = ahead_find(index);
+	if (i != ahead_bag.end() && i->cdata)
+		return i->cdata;
+
+	return 0;
+}
+
 // Start to decode in parallel all the clips with the first frame used as image.
-// The backdrop_update() calls then wait only for the ones not yet decoded.
 void cell_manager::backdrop_prepare()
 {
+	// continue the decoding already started ahead, also if a key is pressed, to show the ones ready
+	for (int i = 0; i < backdrop_mac; ++i) {
+		cell_t* cell = backdrop_map + i;
+		if (backdrop_is_clip(i) && !cell->data->is_active()) {
+			list<ahead_t>::iterator j = ahead_find(i);
+			if (j != ahead_bag.end() && j->cdata) {
+				cell->cdata->take(j->cdata);
+				delete j->cdata;
+				ahead_bag.erase(j);
+			}
+		}
+	}
+
 	if (fast_exit_handler())
 		return;
 
 	for (int i = 0; i < backdrop_mac; ++i) {
 		cell_t* cell = backdrop_map + i;
-		if (cell->data && !cell->data->is_active() && cell->cdata && cell->cdata->res_get() == cell->data->res_get())
+		if (backdrop_is_clip(i) && !cell->data->is_active()) {
 			cell->cdata->prepare();
+			if (cell->highlight)
+				cell->cdata->select();
+		}
 	}
 }
 
-void cell_manager::backdrop_update(int index)
+// Load the image
+void cell_manager::backdrop_load(int index)
 {
 	struct cell_t* back = backdrop_map + index;
 
-	assert(index >= 0 && index < backdrop_mac);
+	back->data->load(&back->pos, backdrop_clip(index), backdrop_missing_color.background, backdrop_expand_factor, resizeeffect);
+}
 
-	if (back->data) {
-		if (!fast_exit_handler())
-			back->data->load(&back->pos, back->cdata, backdrop_missing_color.background, backdrop_expand_factor, resizeeffect);
-	}
+// Draw the image if changed, or an empty cell if it's not loaded
+void cell_manager::backdrop_draw(int index)
+{
+	struct cell_t* back = backdrop_map + index;
 
 	if (back->redraw) {
 		if (back->data) {
@@ -2178,19 +1960,216 @@ void cell_manager::backdrop_update(int index)
 	}
 }
 
+// Update the backdrop image
+void cell_manager::backdrop_update(int index)
+{
+	assert(index >= 0 && index < backdrop_mac);
+
+	if (backdrop_map[index].data && !fast_exit_handler())
+		backdrop_load(index);
+
+	backdrop_draw(index);
+}
+
+// Update all the backdrop images, each one as soon as it's available, in any order.
+// The screen is not updated here, then it changes only when all the images are ready.
+// If a key is pressed it stops, using only the images already available.
+void cell_manager::backdrop_update_all()
+{
+	list<int> missing;
+
+	// remove the clips of the previous page, otherwise the threads decode them before the new ones
+	int_clip_cache->reduce();
+
+	backdrop_prepare();
+
+	for (int i = 0; i < backdrop_mac; ++i) {
+		if (backdrop_map[i].data && !backdrop_map[i].data->is_active())
+			missing.push_back(i);
+		else
+			backdrop_draw(i);
+	}
+
+	while (!missing.empty() && !fast_exit_handler()) {
+		// get it before checking the clips, to not lose the ones completed in the meantime
+		unsigned long long mark = int_clip_pool.completed();
+
+		list<int>::iterator i = missing.begin();
+		while (i != missing.end()) {
+			clip_data* clip = backdrop_clip(*i);
+			if (!clip || clip->is_first_ready())
+				break;
+			++i;
+		}
+
+		if (i != missing.end()) {
+			backdrop_load(*i);
+			backdrop_draw(*i);
+			missing.erase(i);
+		} else {
+			// while holding a key this is the only time to free the clips removed
+			int_clip_pool.reap();
+			int_clip_pool.wait_completed(mark);
+		}
+
+		play_poll();
+	}
+
+	// if interrupted, don't waste the images already decoded
+	for (list<int>::iterator i = missing.begin(); i != missing.end(); ++i) {
+		clip_data* clip = backdrop_clip(*i);
+		if (clip && clip->is_prepared() && clip->is_first_ready())
+			backdrop_load(*i);
+		backdrop_draw(*i);
+	}
+}
+
 void cell_manager::reduce()
 {
-	if (int_backdrop_cache)
+	int_backdrop_cache->reduce();
+}
+
+// Search the image of the cell in the expected ones
+list<ahead_t>::iterator cell_manager::ahead_find(int index)
+{
+	list<ahead_t>::iterator i = ahead_bag.begin();
+
+	if (!backdrop_map[index].data)
+		return ahead_bag.end();
+
+	while (i != ahead_bag.end() && !(i->res == backdrop_map[index].data->res_get()))
+		++i;
+
+	return i;
+}
+
+void cell_manager::ahead_erase(list<ahead_t>& bag)
+{
+	for (list<ahead_t>::iterator i = bag.begin(); i != bag.end(); ++i)
+		delete i->cdata;
+	bag.clear();
+}
+
+// Start to define the images expected in the next pages.
+// They must be added from the nearest to the farthest.
+void cell_manager::ahead_begin()
+{
+	ahead_old_bag.swap(ahead_bag);
+
+	ahead_size = 0;
+	for (int i = 0; i < backdrop_mac; ++i)
+		ahead_size += (size_t)backdrop_map[i].pos.dx * backdrop_map[i].pos.dy * video_bytes_per_pixel();
+}
+
+void cell_manager::ahead_add(int index, const resource& res, unsigned aspectx, unsigned aspecty)
+{
+	assert(index >= 0 && index < backdrop_mac);
+
+	const cell_pos_t& pos = backdrop_map[index].pos;
+
+	// already in the screen
+	for (int i = 0; i < backdrop_mac; ++i)
+		if (backdrop_map[i].data && backdrop_map[i].data->res_get() == res)
+			return;
+
+	// already expected, like the default images
+	for (list<ahead_t>::iterator i = ahead_bag.begin(); i != ahead_bag.end(); ++i)
+		if (i->res == res)
+			return;
+
+	// don't expect more images than the ones that the cache can store, otherwise they remove each other
+	size_t size = (size_t)pos.dx * pos.dy * video_bytes_per_pixel();
+	if (ahead_size + size > BACKDROP_CACHE_SIZE)
+		return;
+	ahead_size += size;
+
+	// if already in progress continue it
+	for (list<ahead_t>::iterator i = ahead_old_bag.begin(); i != ahead_old_bag.end(); ++i) {
+		if (i->res == res) {
+			i->index = index;
+			ahead_bag.splice(ahead_bag.end(), ahead_old_bag, i);
+			return;
+		}
+	}
+
+	ahead_t ahead;
+	ahead.res = res;
+	ahead.index = index;
+	ahead.aspectx = aspectx;
+	ahead.aspecty = aspecty;
+	ahead.cdata = 0;
+	ahead.done = false;
+	ahead_bag.push_back(ahead);
+}
+
+void cell_manager::ahead_end()
+{
+	// cancel the ones not expected anymore
+	ahead_erase(ahead_old_bag);
+
+	// from the farthest, to have the nearest as the last to be removed from the cache
+	for (list<ahead_t>::reverse_iterator i = ahead_bag.rbegin(); i != ahead_bag.rend(); ++i)
+		i->done = int_backdrop_cache->touch(i->res, backdrop_map[i->index].pos.dx, backdrop_map[i->index].pos.dy);
+}
+
+// Prepare the expected images. The clips are decoded and resized by the threads,
+// and here they are only moved in the cache. The other images are completely
+// loaded here, one for each call because it may be slow.
+// If late, the clips in the screen are using all the time available.
+void cell_manager::ahead_idle(bool late)
+{
+	unsigned progress = 0;
+	bool blocked = late; // don't load images without the threads
+
+	// without threads the decoding stops the clips in the screen
+	if (!int_clip_pool.is_threaded()) {
+		for (unsigned i = 0; i < backdrop_mac; ++i)
+			if (backdrop_map[i].cdata && backdrop_map[i].cdata->is_active())
+				blocked = true;
+	}
+
+	for (list<ahead_t>::iterator i = ahead_bag.begin(); i != ahead_bag.end(); ++i) {
+		if (i->done)
+			continue;
+
+		cell_pos_t* pos = &backdrop_map[i->index].pos;
+
+		if (int_clip_pool.is_threaded() && file_is_clip(i->res.path_get())) {
+			if (!i->cdata) {
+				if (progress < AHEAD_MAX) {
+					i->cdata = new clip_data(int_clip_pool, i->res, pos->compute_format(i->aspectx, i->aspecty, backdrop_expand_factor, resizeeffect));
+					i->cdata->prepare(true);
+					++progress;
+				}
+				continue;
+			}
+
+			if (!i->cdata->is_first_ready()) {
+				++progress;
+				continue;
+			}
+		} else {
+			if (blocked)
+				continue;
+			blocked = true;
+		}
+
+		backdrop_data* data = new backdrop_data(i->res, pos->dx, pos->dy, i->aspectx, i->aspecty);
+		data->load(pos, i->cdata, backdrop_missing_color.background, backdrop_expand_factor, resizeeffect);
+		int_backdrop_cache->free(data);
 		int_backdrop_cache->reduce();
-	if (int_clip_cache)
-		int_clip_cache->reduce();
+
+		delete i->cdata;
+		i->cdata = 0;
+		i->done = true;
+
+		// ensure to fill the audio buffer
+		play_poll();
+	}
 }
 
 bool cell_manager::idle_update(int index)
 {
-	adv_color_rgb rgb_map[256];
-	unsigned rgb_max;
-
 	cell_t* cell = backdrop_map + index;
 
 	clip_data* clip = cell->cdata;
@@ -2200,7 +2179,7 @@ bool cell_manager::idle_update(int index)
 	if (!clip->is_old())
 		return false;
 
-	adv_bitmap* bitmap = clip->load(rgb_map, &rgb_max);
+	const adv_bitmap* bitmap = clip->load();
 
 	if (!bitmap) {
 		cell->redraw = true; // force the redraw
@@ -2212,11 +2191,12 @@ bool cell_manager::idle_update(int index)
 		return false;
 	}
 
-	cell->pos.draw_clip(bitmap, rgb_map, rgb_max, cell->caspectx, cell->caspecty, backdrop_expand_factor, backdrop_missing_color.background, clip->is_first(), resizeeffect);
+	// the space around it is cleared only by the first frame
+	cell->pos.draw_backdrop(bitmap, backdrop_missing_color.background, clip->is_first());
 
 	cell->pos.redraw();
 
-	clip->unload(bitmap);
+	clip->unload();
 
 	// ensure to fill the audio buffer
 	play_poll();
@@ -2286,6 +2266,8 @@ bool cell_manager::idle()
 		}
 	}
 
+	ahead_idle(late);
+
 	int_overlay();
 
 	// render the screen
@@ -2311,9 +2293,7 @@ void cell_manager::clip_set(int index, const resource& res, unsigned aspectx, un
 
 	int_clip_cache->free(backdrop_map[index].cdata);
 
-	backdrop_map[index].cdata = int_clip_cache->alloc(res);
-	backdrop_map[index].caspectx = aspectx;
-	backdrop_map[index].caspecty = aspecty;
+	backdrop_map[index].cdata = int_clip_cache->alloc(res, backdrop_map[index].pos.compute_format(aspectx, aspecty, backdrop_expand_factor, resizeeffect));
 
 	if (backdrop_map[index].cdata) {
 		if (restart)
@@ -2387,6 +2367,21 @@ void int_backdrop_redraw_all()
 {
 	if (int_cell)
 		int_cell->backdrop_redraw_all();
+}
+
+void int_backdrop_ahead_begin()
+{
+	int_cell->ahead_begin();
+}
+
+void int_backdrop_ahead_add(int index, const resource& res, unsigned aspectx, unsigned aspecty)
+{
+	int_cell->ahead_add(index, res, aspectx, aspecty);
+}
+
+void int_backdrop_ahead_end()
+{
+	int_cell->ahead_end();
 }
 
 void int_backdrop_clear(int index, bool highlight)
@@ -2923,44 +2918,24 @@ bool int_image(const string& file, unsigned& scale_x, unsigned& scale_y)
 //---------------------------------------------------------------------------
 // Update Interface
 
-unsigned int_update_pre(bool progressive)
+void int_update_pre()
 {
 	int_updating_active = false;
 
 	play_poll();
 
-	int y = 0;
-
 	if (int_cell) {
-		int_cell->backdrop_prepare();
-
-		for (int i = 0; i < int_cell->size(); ++i) {
-			play_poll();
-
-			// this trick works only if the backdrops positioned are from top to down
-			if (int_orientation == 0 && progressive) {
-				// update progressively the screen
-				int yl = int_cell->backdrop_topline(i);
-				if (yl > y) {
-					int_copy_partial(y, yl);
-					y = yl;
-				}
-			}
-
-			int_cell->backdrop_update(i);
-		}
+		int_cell->backdrop_update_all();
 
 		int_cell->reduce();
 	}
-
-	return y;
 }
 
-void int_update_post(unsigned y)
+void int_update_post()
 {
 	play_poll();
 
-	int_copy_partial(y, video_size_y());
+	int_copy_partial(0, video_size_y());
 
 	if (int_cell) {
 		int_cell->backdrop_box();
@@ -2974,9 +2949,10 @@ void int_update_post(unsigned y)
 	int_updating_active = true;
 }
 
-void int_update(bool progressive)
+void int_update()
 {
-	int_update_post(int_update_pre(progressive));
+	int_update_pre();
+	int_update_post();
 }
 
 static void input_poll()

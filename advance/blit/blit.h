@@ -230,6 +230,11 @@ struct __attribute__((aligned(8))) video_stage_horz_struct {
 struct video_stage_vert_struct;
 
 /**
+ * Memory for the temporary buffers of the pipelines.
+ */
+struct video_heap_struct;
+
+/**
  * Pipeline target.
  */
 struct video_pipeline_target_struct {
@@ -238,6 +243,7 @@ struct video_pipeline_target_struct {
 	adv_color_def color_def;
 	unsigned bytes_per_pixel;
 	unsigned bytes_per_scanline;
+	struct video_heap_struct* heap; /**< Memory for the temporary buffers. */
 };
 
 /**
@@ -312,6 +318,14 @@ struct __attribute__((aligned(8))) video_pipeline_struct {
 void video_pipeline_init(struct video_pipeline_struct* pipeline);
 
 /**
+ * Initialize an empty blit pipeline that writes in memory.
+ * With a private heap it doesn't use the state of the video driver and of the
+ * other pipelines, and it can be used in any thread, see video_blit_color_set().
+ * \param heap Private heap, used by a single thread, or 0 to use the shared one.
+ */
+void video_pipeline_init_memory(struct video_pipeline_struct* pipeline, struct video_heap_struct* heap, void* ptr, unsigned bytes_per_scanline, adv_color_def def);
+
+/**
  * Set the target of the pipeline.
  * The default target is the screen.
  */
@@ -374,6 +388,23 @@ adv_error video_blit_init(void);
  * Deinitialize the blit system.
  */
 void video_blit_done(void);
+
+/**
+ * Allocate a private heap for video_pipeline_init_memory().
+ */
+struct video_heap_struct* video_heap_init(void);
+
+/**
+ * Deallocate a private heap.
+ */
+void video_heap_done(struct video_heap_struct* heap);
+
+/**
+ * Set the color definition used by the pipelines running in different threads.
+ * It must be called before starting them, and until they are running all the
+ * pipelines with effects must use the same target color definition.
+ */
+void video_blit_color_set(adv_color_def def);
 
 /***************************************************************************/
 /* pipeline blit */

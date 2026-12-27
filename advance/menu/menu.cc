@@ -671,6 +671,93 @@ resource backdrop_index_set(unsigned pos, menu_array& gc, unsigned back_pos, lis
 	return backdrop_game_set(effective_game, back_pos, preview, current, highlight, clip, rs);
 }
 
+// Number of pages, or of games if only one image is shown, prepared in the direction of the last key
+#define AHEAD_PAGE_NEXT 3
+#define AHEAD_GAME_NEXT 6
+
+// Add the images shown after pressing one or more times the key
+static void backdrop_ahead_key(int key, unsigned skip, unsigned count, int pos_base, int pos_rel, int pos_rel_max, int pos_base_upper, int coln, const menu_array& gc, unsigned backdrop_mac, listpreview_t preview, const config_state& rs)
+{
+	for (unsigned i = 0; i < count; ++i) {
+		int old_base = pos_base;
+		int old_rel = pos_rel;
+
+		menu_key(key, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc.size());
+
+		// nothing more in this direction
+		if (pos_base == old_base && (backdrop_mac > 1 || pos_rel == old_rel))
+			break;
+
+		if (i < skip)
+			continue;
+
+		for (unsigned j = 0; j < backdrop_mac; ++j) {
+			unsigned pos = backdrop_mac > 1 ? pos_base + j : pos_base + pos_rel;
+			if (pos >= gc.size() || !gc[pos]->has_game())
+				continue;
+
+			// the same game used to draw it
+			const game* g = &gc[pos]->game_get();
+			if (backdrop_mac > 1)
+				g = &g->clone_best_get();
+
+			unsigned aspectx = 0;
+			unsigned aspecty = 0;
+			if (preview == preview_snap || preview == preview_title) {
+				aspectx = g->aspectx_get();
+				aspecty = g->aspecty_get();
+			}
+
+			resource res;
+			if (backdrop_find_preview_default(res, aspectx, aspecty, preview, g, rs))
+				int_backdrop_ahead_add(j, res, aspectx, aspecty);
+		}
+	}
+}
+
+// Prepare the images of the next pages, expecting that the user continues in the direction of the last key.
+// If it's unknown, both the directions are prepared.
+static void backdrop_ahead_set(int key, int pos_base, int pos_rel, int pos_rel_max, int pos_base_upper, int coln, const menu_array& gc, unsigned backdrop_mac, listpreview_t preview, const config_state& rs)
+{
+	int next;
+	int prev;
+	bool known = true;
+
+	switch (key) {
+	case EVENT_PGDN: next = EVENT_PGDN; prev = EVENT_PGUP; break;
+	case EVENT_PGUP: next = EVENT_PGUP; prev = EVENT_PGDN; break;
+	case EVENT_RIGHT:
+	case EVENT_DOWN: next = EVENT_DOWN; prev = EVENT_UP; break;
+	case EVENT_LEFT:
+	case EVENT_UP: next = EVENT_UP; prev = EVENT_DOWN; break;
+	default: next = EVENT_DOWN; prev = EVENT_UP; known = false; break;
+	}
+
+	// with many images the arrows change the page only at its border, then always prepare a whole page
+	if (backdrop_mac > 1) {
+		next = next == EVENT_DOWN || next == EVENT_PGDN ? EVENT_PGDN : EVENT_PGUP;
+		prev = next == EVENT_PGDN ? EVENT_PGUP : EVENT_PGDN;
+	}
+
+	int_backdrop_ahead_begin();
+
+	if (known) {
+		unsigned count = backdrop_mac > 1 ? AHEAD_PAGE_NEXT : AHEAD_GAME_NEXT;
+		backdrop_ahead_key(next, 0, count - 1, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+		backdrop_ahead_key(prev, 0, 1, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+		backdrop_ahead_key(next, count - 1, count, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+	} else {
+		backdrop_ahead_key(next, 0, 1, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+		backdrop_ahead_key(prev, 0, 1, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+		if (backdrop_mac == 1) {
+			backdrop_ahead_key(EVENT_PGDN, 0, 1, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+			backdrop_ahead_key(EVENT_PGUP, 0, 1, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, preview, rs);
+		}
+	}
+
+	int_backdrop_ahead_end();
+}
+
 //--------------------------------------------------------------------------
 // Menu run
 
@@ -1511,6 +1598,7 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 
 	bool done = false;
 	int key = 0;
+	int last_key = EVENT_NONE;
 
 	// clear the used part
 	int_clear_alpha(scr_x, scr_y, bar_left_dx + win_dx + bar_right_dx, bar_top_dy + win_dy + bar_bottom_dy, COLOR_MENU_GRID.background);
@@ -1522,30 +1610,6 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 
 		// clip of the selected game
 		resource clip;
-
-#if 0
-		/* use the preview as background */
-		if (rs.mode_get() == mode_text) {
-			resource snap;
-			unsigned aspectx, aspecty;
-
-			switch (effective_preview) {
-			case preview_cabinet:
-			case preview_snap:
-			case preview_title:
-			case preview_flyer:
-				int_clear(COLOR_MENU_GRID.background);
-				if (backdrop_find_preview_default(snap, aspectx, aspecty, effective_preview, effective_game, rs)) {
-					unsigned scale_x, scale_y;
-					int_image(snap.path_get(), scale_x, scale_y);
-				}
-				int_clear_alpha(scr_x, scr_y, scr_dx, scr_dy, COLOR_MENU_GRID.background);
-				break;
-			default:
-				break;
-			}
-		}
-#endif
 
 		if (name_dy)
 			draw_menu_window(rs.gar, gc, int_map, coln, rown, pos_base, pos_base + pos_rel, use_ident, rs.merge, rs.mode_get() == mode_tile_icon);
@@ -1640,7 +1704,7 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 			int border = int_font_dx_get(bar) / 2;
 
 			// force an update to draw the first time the backdrop images
-			int_update(false);
+			int_update();
 
 			dx = int_font_dx_get(text, over_msg);
 			dy = int_font_dy_get(text);
@@ -1650,7 +1714,11 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 			int_put(text, x - dx / 2, y, dx, over_msg, COLOR_CHOICE_TITLE);
 		}
 
-		int_update(rs.mode_get() != mode_full_mixed && rs.mode_get() != mode_list_mixed);
+		int_update();
+
+		// the mixed modes show many different images of a single game
+		if (backdrop_mac > 0 && rs.mode_get() != mode_full_mixed && rs.mode_get() != mode_list_mixed)
+			backdrop_ahead_set(last_key, pos_base, pos_rel, pos_rel_max, pos_base_upper, coln, gc, backdrop_mac, effective_preview, rs);
 
 		log_std(("menu: wait begin\n"));
 
@@ -1672,6 +1740,8 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 		key = int_event_get(false);
 
 		log_std(("menu: key %d\n", key));
+
+		last_key = key;
 
 		string oldfast = rs.fast;
 		rs.fast.erase();

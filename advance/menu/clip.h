@@ -22,6 +22,7 @@
 #define __CLIP_H
 
 #include "resource.h"
+#include "resize.h"
 
 #include "advance.h"
 
@@ -42,12 +43,16 @@ class clip_stream;
 struct clip_frame;
 
 /**
- * Threads decoding the clips.
+ * Threads decoding the clips, and resizing the frames.
+ *
+ * When a thread is resizing a frame, another one can already decode the next frame
+ * of the same clip. Otherwise a big clip shown alone would be too slow.
  *
  * All the functions must be called from the main thread, that is also the only
- * one that opens and closes the files, writes in the log, and draws.
+ * one that writes in the log, and draws. The files are opened by the threads,
+ * because with the data not in memory it's slow, and closed by the main thread.
  * The threads are started when the first clips are opened, at most one for each
- * processor. Without threads the frames are decoded when they are requested.
+ * processor. Without threads the frames are prepared when they are requested.
  */
 class clip_pool {
 	friend class clip_data;
@@ -70,16 +75,20 @@ class clip_pool {
 	void run();
 	void grow();
 	bool is_busy(const clip_stream* stream);
+	bool is_available(const clip_stream* stream);
 	static void* thread_entry(void* arg);
 
 public:
 	clip_pool();
 	~clip_pool();
 
+	bool is_threaded() const { return s != 0; }
 	void insert(clip_stream* stream);
 	void remove(clip_stream* stream);
 	void select(const clip_stream* stream);
 	bool wait(clip_stream* stream);
+	unsigned long long completed();
+	void wait_completed(unsigned long long mark);
 	void reap();
 	void stop();
 };
@@ -94,33 +103,37 @@ class clip_data {
 	bool running;
 	bool waiting;
 	resource res;
+	resize_format format; ///< Format of the frames.
 	target_clock_t wait;
 	unsigned count;
 
 	clip_data();
 	clip_data(const clip_data&);
 
-	void open();
+	void open(bool ahead);
 	void close();
-	adv_bitmap* import(clip_frame& frame, adv_color_rgb* rgb_map, unsigned* rgb_max);
 
 public:
-	clip_data(clip_pool& Apool, const resource& Ares);
+	clip_data(clip_pool& Apool, const resource& Ares, const resize_format& Aformat);
 	~clip_data();
 
 	void start();
 	void rewind();
 	void select();
-	void prepare();
+	void prepare(bool ahead = false);
+	void take(clip_data* other);
 
-	adv_bitmap* first_load(adv_color_rgb* rgb_map, unsigned* rgb_max);
-	adv_bitmap* load(adv_color_rgb* rgb_map, unsigned* rgb_max);
-	void unload(adv_bitmap* bitmap);
+	bool is_prepared() const { return stream != 0 && count == 0; }
+	bool is_first_ready();
+	adv_bitmap* first_load();
+	const adv_bitmap* load();
+	void unload();
 	bool is_waiting() const { return waiting; }
 	bool is_old();
 	bool is_first() const { return count == 1; }
 	bool is_active() const { return active && running; }
 	const resource& res_get() const { return res; }
+	const resize_format& format_get() const { return format; }
 };
 
 #endif

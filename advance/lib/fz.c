@@ -501,6 +501,32 @@ adv_fz* fzopenmemoryown(unsigned char* data, unsigned size)
 }
 
 /**
+ * Assign the file to the current thread.
+ * It must be called after fzunlock(), and before fzclose().
+ */
+void fzlock(adv_fz* f)
+{
+#if HAVE_FLOCKFILE
+	if (f->f)
+		flockfile(f->f);
+#endif
+}
+
+/**
+ * Release the file from the thread that opened it, to use it from other threads.
+ * Without calling it, any fzseek() and fzclose() of another thread would wait
+ * forever, because the files are always open with the stream locked.
+ * The threads must use the file one at a time, with their own synchronization.
+ */
+void fzunlock(adv_fz* f)
+{
+#if HAVE_FUNLOCKFILE
+	if (f->f)
+		funlockfile(f->f);
+#endif
+}
+
+/**
  * Close a file.
  * The semantic is like the C fclose() function.
  */

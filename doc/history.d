@@ -695,8 +695,12 @@ AdvanceMENU Version 6.0 (WIP)
 		that replaces the separate MP3 and WAV files when the clip is shown.
 		The video is decoded with the integrated edge264 library, extended to
 		support the 4:4:4 format, like the one of the Progetto VideoSnaps clips.
-	) The MNG and MP4 clips are now decoded in parallel using all the processors,
-		starting from the selected one, to show many clips without slowdowns.
+	) The MNG and MP4 clips are now decoded and resized in parallel using all
+		the processors, starting from the selected one, to show many clips
+		without slowdowns.
+	) When changing page quickly, the images already ready are always shown.
+	) The images of the next pages are now prepared in advance, following the
+		direction of the last key pressed, to show them immediately.
 	) Fixed the end of the MP3 files stored uncompressed in a zip file.
 	) Added a filter to select the games with or without the clips.
 	) Improved the duplicate detection: a parent is marked as duplicate if any
