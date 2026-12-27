@@ -365,7 +365,7 @@ static UINT8 io_port_in(int port)
 {
 	switch (port) {
 	case 3 : /* serial out on bit 6, serial in on bit 7 */
-		return (readinputportbytag("IN-D") & 0x7f) | (ds2430a_data_r() ? 0x80 : 0);
+		return (readinputportbytag("IN-D") & 0x7f) | (ds2430a_data_r(0) ? 0x80 : 0);
 	case 4 :
 		return readinputportbytag("IN-A");
 	case 5 :
@@ -391,7 +391,7 @@ static void io_port_out(int port, UINT8 data)
 		break;
 
 	case 3 :
-		ds2430a_data_w(!(data & 0x40));
+		ds2430a_data_w(0, !(data & 0x40));
 		break;
 
 	case 8 :
@@ -745,7 +745,7 @@ static void init_subsino2(void (*bitswaps)(UINT8* decrypt, int i), const UINT8* 
 	 * the game bitbangs the 1-Wire bus with timing loops, the scale makes the pulses
 	 * measured with the Z180 core timings fit the 1-Wire protocol
 	 */
-	ds2430a_init(0.38, memory_region(REGION_USER2));
+	ds2430a_init(0, 0.38, memory_region(REGION_USER2));
 }
 
 static DRIVER_INIT(wtrnymph)

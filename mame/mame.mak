@@ -912,6 +912,7 @@ $(OBJ)/konami.a: \
 	$(OBJ)/drivers/ksys573.o $(OBJ)/machine/cr589.o $(OBJ)/machine/ds2401.o $(OBJ)/machine/x76f041.o \
 	$(OBJ)/drivers/konamigx.o $(OBJ)/machine/konamigx.o $(OBJ)/vidhrdw/konamigx.o \
 	$(OBJ)/drivers/konamim2.o $(OBJ)/vidhrdw/konamim2.o $(OBJ)/sndhrdw/konamim2.o \
+	$(OBJ)/drivers/viper.o \
 	$(OBJ)/drivers/labyrunr.o $(OBJ)/vidhrdw/labyrunr.o \
 	$(OBJ)/drivers/lethal.o $(OBJ)/vidhrdw/lethal.o \
 	$(OBJ)/drivers/mainevt.o $(OBJ)/vidhrdw/mainevt.o \

@@ -13,7 +13,8 @@
  * - The 602 and the 603 run the code of the CPUs with a direct memory map
  *   with the recompiler of ppc602jit.c, for speed. The driver can leave the
  *   instructions at chosen PCs to the interpreter, for the handlers that
- *   check the PC of the access.
+ *   check the PC of the access, and declare the loops that only wait for an
+ *   interrupt, to skip them.
  * - The timebase of the 603 follows the total cycles of the CPU, which
  *   exclude the rest of a timeslice aborted by an idle skip and include the
  *   cycles eaten while the CPU sleeps, so that the idle skips of the drivers
@@ -1155,6 +1156,9 @@ static void ppc603_init(int index, int clock, const void* _config, int (*irqcall
 	optable31[370] = ppc_tlbia;
 	optable31[306] = ppc_tlbie;
 	optable31[566] = ppc_tlbsync;
+	/* This interpreter resolves addresses without a cached TLB. */
+	optable31[978] = ppc_tlbsync;
+	optable31[1010] = ppc_tlbsync;
 	optable31[310] = ppc_eciwx;
 	optable31[438] = ppc_ecowx;
 

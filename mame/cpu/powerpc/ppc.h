@@ -205,7 +205,8 @@ typedef enum {
 	PPC_MODEL_750                           = PPC_MODEL_740,
 	PPC_MODEL_740P                          = 0x00080202, /* "Conan Doyle", version 1.2 */
 	PPC_MODEL_750P                          = PPC_MODEL_740P,
-	PPC_MODEL_755                           = 0x00083203 /* "Goldfinger", version 2.3 */
+	PPC_MODEL_755                           = 0x00083203, /* "Goldfinger", version 2.3 */
+	PPC_MODEL_MPC8240                       = 0x00810101 /* 603e core with integrated peripherals */
 } PPC_MODEL;
 
 typedef enum {
@@ -326,8 +327,11 @@ void ppc403_set_tb_read_hook(PPC403_TB_READ_HOOK hook);
 void ppc602_get_info(UINT32 state, union cpuinfo* info);
 /* Bus and device writers to a writable direct region must call ppc602_ram_written. */
 void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly);
-/* The 603 recompiler calls the bus handlers in this region: they must not depend on the time, on the PC, or change the interrupts. */
+void ppc602_set_direct_mirror(int cpu, UINT32 mirror);
+/* The 603 recompiler calls the bus handlers in this region: they must not depend on the PC, or write in the direct memory. */
 void ppc603_add_call_memory(int cpu, UINT32 start, UINT32 size);
+/* A loop ending with these opcodes, with 0 for any one, waits for an interrupt also if it calls functions or uses the memory. */
+void ppc603_add_idle_code(int cpu, const UINT32* opcodes, unsigned length);
 /* The instruction at the PC always runs in the interpreter, for a handler that checks the PC. */
 void ppc602_add_interpreted_pc(int cpu, UINT32 pc);
 

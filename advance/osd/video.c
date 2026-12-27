@@ -1501,6 +1501,7 @@ static const struct {
 	{ "nwk-tr.c", 0, 1 },
 	{ "seattle.c", 0, 1 },
 	{ "vegas.c", 0, 1 },
+	{ "viper.c", 0, 1 },
 	{ "y2.c", 0, 1 },
 	{ "zr107.c", 1, 0 },
 	{ 0, 0, 0 }

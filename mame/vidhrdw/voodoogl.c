@@ -1,7 +1,7 @@
 // license:BSD-3-Clause
 // copyright-holders:Andrea Mazzoleni
 /*
- * 3dfx Voodoo 1/2 OpenGL renderer
+ * 3dfx Voodoo 1/2/3 and Banshee OpenGL renderer
  *
  * The emulation thread queues the triangles, the fills, the pixels written
  * by the CPU, and the changes of the textures and of the tables, in the order
@@ -13,6 +13,11 @@
  * tests of the games read back what they draw, so the rendering starts in
  * software, and it moves to OpenGL when the frame buffer is not read for some
  * time. If it's read again, the rendering returns in software.
+ *
+ * The Voodoo 1/2 have two or three buffers with the size of the screen, and a
+ * separate texture memory. The Banshee and the Voodoo 3 have a single memory, where
+ * the games put any number of buffers, that are also used as textures. See
+ * struct vgl_buffer.
  */
 
 /*
@@ -21,8 +26,9 @@
  *
  * It favors the speed over the accuracy. The colors are not dithered, as the
  * frame buffer has 8 bits for color, and the depth is a linear function of W
- * instead of the 16 bits floating point format. The stipple, the alpha planes,
- * the detail textures and the trilinear filter are not emulated.
+ * instead of the 16 bits floating point format. The stipple, the alpha planes
+ * and the detail textures are not emulated, and the trilinear filter only if the
+ * levels are split between the two TMUs.
  */
 
 #include <math.h>
@@ -44,12 +50,19 @@
 #define GL_UNSIGNED_SHORT_5_6_5 0x8363
 #define GL_LINEAR_MIPMAP_NEAREST 0x2701
 #define GL_NEAREST_MIPMAP_NEAREST 0x2700
+#define GL_NEAREST_MIPMAP_LINEAR 0x2702
 #define GL_TEXTURE_MAX_LEVEL 0x813D
 #define GL_UNPACK_ALIGNMENT 0x0CF5
 
 #define PAGE_SIZE (1 << VOODOO_GL_PAGE_SHIFT)
 #define JOB_MAX 32 /* power of two */
-#define TARGET_MAX 3 /* front, back and the third buffer */
+#define TARGET_MAX 3 /* front, back and the third buffer, only Voodoo 1/2 */
+#define IMAGE_MAX 32 /* bits of a mask */
+#define DEPTH_INDEX TARGET_MAX /* image of the only depth buffer of the Voodoo 1/2 */
+#define IMAGE_COLOR 0
+#define IMAGE_DEPTH 1
+#define IMAGE_RAW 2 /* 16 bits values of a depth prepared by the CPU */
+#define MONITOR_MAX 2
 #define SIZE_MAX_X 1024
 #define SIZE_MAX_Y 1024
 #define TEXTURE_HASH 1024
@@ -57,6 +70,7 @@
 #define TEXTURE_COUNT_MAX 4096
 #define TEXTURE_AGE_MIN 4 /* jobs before evicting a texture */
 #define SUSPEND_FRAMES 30 /* frames without reads before leaving the software rendering */
+#define SUSPEND_FRAMES_SHARED 240 /* the same for the shared memory, that isn't updated by OpenGL */
 
 #define PRESENT_RGB 1
 #define PRESENT_ALPHA 2
@@ -72,14 +86,16 @@ struct vgl_array {
 struct vgl_tmu {
 	UINT32 texmode; /* TEXMODE_NONE if not used */
 	UINT32 base[9]; /* address of each level */
-	UINT32 length; /* bytes from the first level to the end of the last one */
 	UINT32 lodmask;
 	INT32 lodmin, lodmax, lodbias;
 	UINT16 width, height; /* size of the level 0 */
+	int image; /* image used as texture, -1 for none */
+	int trilinear; /* interpolate the levels */
 };
 
 struct vgl_state {
-	int target;
+	int target; /* color image */
+	int aux; /* depth image, -1 for none */
 	int present; /* only for the pixels written by the CPU */
 	int raw; /* pixels written without the pixel pipeline */
 	UINT32 fbzcp, fbzmode, alphamode, fogmode;
@@ -100,13 +116,25 @@ struct vgl_pixel {
 	rgb_t color;
 };
 
+/* copy of the 2D engine */
+struct vgl_copy {
+	int source, target;
+	int source_x, source_y, x, y, width, height;
+	int step; /* -1 if the source rows go up while the destination goes down */
+	UINT32 fbzmode; /* type of the depth */
+};
+
 enum {
 	VGL_DRAW, /* triangles */
 	VGL_CLEAR,
 	VGL_PIXELS,
 	VGL_PAGE, /* page of texture memory */
 	VGL_LOOKUP, /* colors of the textures of a TMU */
-	VGL_FOG
+	VGL_FOG,
+	VGL_IMAGE, /* new use of the image tmu, of kind page, and width count */
+	VGL_ROWS, /* height of the image tmu in count */
+	VGL_LOAD, /* rows of the image tmu, starting from page, with the pixels in the data */
+	VGL_COPY
 };
 
 struct vgl_command {
@@ -118,19 +146,41 @@ struct vgl_command {
 
 /* drawing up to a swap of the buffers */
 struct vgl_job {
-	struct vgl_array command, state, vertex, pixel, depth, data;
-	unsigned targets; /* mask of the drawn buffers */
-	int cleared; /* the first operation clears everything */
+	struct vgl_array command, state, vertex, pixel, depth, data, copy;
+	unsigned targets; /* mask of the changed images */
+	unsigned needed; /* mask of the images used with their previous content */
+	unsigned cleared; /* mask of the images cleared, or new */
 	int width, height;
 };
 
+/*
+ * Image drawn by the graphics card in the shared memory of the Banshee and the
+ * Voodoo 3. The buffers have no fixed position, and the games use as texture what
+ * they draw, or what they copy from the frame buffer with the 2D engine.
+ *
+ * The memory of the emulation doesn't contain these images. If the CPU
+ * writes there, the image is forgotten, and the memory is used again.
+ */
+struct vgl_buffer {
+	UINT32 address, stride; /* in bytes, the stride is 0 if not used */
+	UINT32 end;
+	int kind;
+	int is_tracked; /* forget the image if its memory is overwritten */
+	int height; /* rows of the image */
+	unsigned used; /* last use */
+};
+
 UINT8 voodoo_gl_dirty[MAX_TMU][VOODOO_GL_PAGES];
+UINT32 voodoo_gl_drawn[VOODOO_GL_PAGES];
 
 /* state of the emulation thread */
 static struct {
 	int age; /* frames after the last read of the frame buffer */
 	UINT32 pages[MAX_TMU];
 	int width, height;
+	int is_shared; /* the TMUs and the buffers have the same memory */
+	struct vgl_buffer buffer[IMAGE_MAX];
+	unsigned used; /* counter of the uses of the buffers */
 	rgb_t* lookup[MAX_TMU]; /* last lookup sent */
 	rgb_t lookup_data[MAX_TMU][256];
 	rgb_t clut[33];
@@ -152,8 +202,14 @@ static unsigned job_head;
 /* published with the jobs */
 static struct {
 	int visible;
-	int target;
-	int x, y, width, height;
+	struct vgl_monitor {
+		int target; /* -1 if not shown */
+		int x, y, width, height; /* position in the bitmap */
+		int source_x, source_y;
+		int flip; /* rotated by 180 degrees */
+	} monitor[MONITOR_MAX];
+	int width, height; /* size of the bitmap */
+	unsigned update; /* mask of the monitors to draw */
 	rgb_t clut[33];
 	int clut_identity;
 	unsigned clut_version;
@@ -184,7 +240,20 @@ struct vgl_program {
 	struct vgl_program_key key;
 	struct vgl_program* next;
 	GLuint name;
-	GLint scale, depth, const0, const1, chroma, chroma_high, fogcolor, alpha_ref, bias;
+	GLint scale, depth, const0, const1, chroma, chroma_high, fogcolor, alpha_ref, bias, image[MAX_TMU];
+};
+
+struct vgl_image {
+	int kind;
+	int width, height; /* size for the game, 0 if not created */
+	int image_width, image_height; /* size with the resolution of the output */
+	float scale_x, scale_y;
+	GLuint texture, framebuffer; /* color */
+	GLuint depth; /* renderbuffer */
+	int attached; /* depth image of the framebuffer, -1 for none */
+	int undefined; /* depth never cleared */
+	int clear_area; /* pixels of the biggest clear of the depth */
+	float depth_scale; /* biggest W with a linear depth */
 };
 
 /* flags of vgl_program_key.pixels */
@@ -193,26 +262,32 @@ struct vgl_program {
 #define PIXELS_MASK 4 /* not all the pixels of the rectangle are written */
 #define PIXELS_DEPTH 8 /* each pixel has its depth */
 #define TEXTURE_LIMIT 16 /* keep the coordinates inside the texels of the triangle */
+#define TEXTURE_IMAGE(tmu) (32 << (3 * (tmu))) /* the texture is an image */
+#define TEXTURE_IMAGE_CLAMP_S(tmu) (64 << (3 * (tmu)))
+#define TEXTURE_IMAGE_CLAMP_T(tmu) (128 << (3 * (tmu)))
 
 /* state of the graphic thread */
 static struct {
 	struct osd_gl_api api;
-	UINT8 ram[MAX_TMU][VOODOO_GL_PAGES * PAGE_SIZE];
+	UINT8* ram[MAX_TMU]; /* the same if the memory is shared */
+	UINT32 mask[MAX_TMU];
+	int is_shared;
 	unsigned page_version[MAX_TMU][VOODOO_GL_PAGES];
 	unsigned version; /* counter of the page changes, never 0 */
 	UINT32 lookup[MAX_TMU][256];
 	UINT64 lookup_hash[MAX_TMU];
 	unsigned job; /* counter of the jobs */
 	int width, height; /* size of the frame buffers for the game */
-	int image_width, image_height; /* size with the resolution of the output */
-	float scale_x, scale_y;
-	GLuint target[TARGET_MAX], framebuffer[TARGET_MAX], depth;
-	GLuint screen, screen_framebuffer; /* image with the CLUT applied */
-	int screen_valid, screen_target;
+	float output_x, output_y; /* scale of the output */
+	struct vgl_image image[IMAGE_MAX];
+	GLuint screen, screen_framebuffer; /* image with the CLUT applied, and all the monitors */
+	int screen_width, screen_height;
+	unsigned screen_valid; /* mask of the monitors already drawn */
+	int screen_target[MONITOR_MAX];
 	unsigned screen_clut;
 	GLuint fog, clut;
 	unsigned clut_version;
-	GLuint pixel_color, pixel_aux;
+	GLuint pixel_color, pixel_aux, pixel_framebuffer;
 	GLuint vertex_array, vertex_buffer, limit_buffer;
 	struct vgl_array limit; /* limits of the texture coordinates, only with scaled images */
 	GLuint quad_array, quad_buffer;
@@ -220,8 +295,7 @@ static struct {
 	unsigned texture_bytes, texture_count;
 	struct vgl_program* program;
 	GLuint screen_program;
-	float depth_scale; /* biggest W with a linear depth */
-	int bound; /* target bound, -1 for none */
+	int bound, bound_aux; /* images bound, -1 for none */
 	UINT32 decode[256 * 256];
 	UINT32 color[SIZE_MAX_X * SIZE_MAX_Y];
 	UINT32 aux[SIZE_MAX_X * SIZE_MAX_Y];
@@ -254,8 +328,9 @@ static struct vgl_job* vgl_job_open(void)
 static void vgl_job_reset(struct vgl_job* job)
 {
 	job->command.count = job->state.count = job->vertex.count = 0;
-	job->pixel.count = job->depth.count = job->data.count = 0;
+	job->pixel.count = job->depth.count = job->data.count = job->copy.count = 0;
 	job->targets = 0;
+	job->needed = 0;
 	job->cleared = 0;
 	job->width = emu.width;
 	job->height = emu.height;
@@ -276,6 +351,16 @@ static void vgl_job_close(void)
 	++emu.jobs;
 	++job_tail;
 	vgl_job_reset(vgl_job_open());
+}
+
+/**
+ * Register the images read, or changed only in part.
+ */
+static void vgl_job_need(unsigned mask)
+{
+	struct vgl_job* job = vgl_job_open();
+
+	job->needed |= mask & ~job->cleared;
 }
 
 static struct vgl_command* vgl_command_add(int type)
@@ -307,6 +392,7 @@ static struct vgl_command* vgl_command_state(int type, const struct vgl_state* s
 	struct vgl_job* job = vgl_job_open();
 	struct vgl_command* command;
 	struct vgl_state* last = 0;
+	unsigned mask;
 
 	if (job->state.count)
 		last = (struct vgl_state*)job->state.data + job->state.count - 1;
@@ -322,17 +408,297 @@ static struct vgl_command* vgl_command_state(int type, const struct vgl_state* s
 	command = vgl_command_add(type);
 	command->state = job->state.count - 1;
 	command->first = first;
-	job->targets |= 1 << state->target;
+	mask = (1U << state->target) | (state->aux >= 0 ? 1U << state->aux : 0);
+	vgl_job_need(mask);
+	job->targets |= mask;
 	return command;
+}
+
+/**
+ * Forget the image of a buffer.
+ */
+static void vgl_buffer_drop(int index)
+{
+	struct vgl_buffer* buffer = &emu.buffer[index];
+	UINT32 page;
+
+	if (buffer->is_tracked)
+		for (page = buffer->address >> VOODOO_GL_PAGE_SHIFT; page <= (buffer->end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
+			voodoo_gl_drawn[page] &= ~(1U << index);
+	buffer->stride = 0;
+}
+
+/**
+ * Forget the images in a range of memory, with the exception of one.
+ *
+ * The ones used as depth buffer are never forgotten, but only recognized by
+ * address and stride, as the games use the same depth memory for buffers of
+ * different size, clearing it before.
+ */
+static void vgl_buffer_overwrite(UINT32 start, UINT32 end, int keep)
+{
+	UINT32 mask = 0;
+	UINT32 page;
+	int i;
+
+	for (page = start >> VOODOO_GL_PAGE_SHIFT; page <= (end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
+		mask |= voodoo_gl_drawn[page];
+	for (i = 0; mask; ++i, mask >>= 1)
+		if ((mask & 1) && i != keep && emu.buffer[i].address < end && emu.buffer[i].end > start)
+			vgl_buffer_drop(i);
+}
+
+void voodoo_gl_overwrite(UINT32 address, UINT32 length)
+{
+	vgl_buffer_overwrite(address, address + length, -1);
+}
+
+static int vgl_buffer_find(UINT32 address, UINT32 stride)
+{
+	int i;
+
+	for (i = 0; i < IMAGE_MAX; ++i)
+		if (emu.buffer[i].stride == stride && emu.buffer[i].address == address) {
+			emu.buffer[i].used = ++emu.used;
+			return i;
+		}
+	return -1;
+}
+
+/**
+ * Send to an image the memory of the emulation.
+ */
+static void vgl_buffer_load(voodoo_state* v, int index, int first, int last)
+{
+	const struct vgl_buffer* buffer = &emu.buffer[index];
+	int width = MIN(buffer->stride / 2, SIZE_MAX_X);
+	struct vgl_job* job = vgl_job_open();
+	UINT8* pixel;
+	int x, y;
+
+	last = MIN(last, (int)((v->fbi.mask + 1 - buffer->address) / buffer->stride));
+	if (first >= last)
+		return;
+
+	pixel = vgl_command_data(VGL_LOAD, index, first, width * (last - first) * 4);
+	((struct vgl_command*)job->command.data)[job->command.count - 1].count = last - first;
+	vgl_job_need(1U << index);
+	job->targets |= 1U << index;
+	for (y = first; y < last; ++y) {
+		const UINT16* source = (UINT16*)((UINT8*)v->fbi.ram + buffer->address + y * buffer->stride);
+		for (x = 0; x < width; ++x, pixel += 4) {
+			if (buffer->kind == IMAGE_RAW) {
+				pixel[0] = source[x];
+				pixel[1] = source[x] >> 8;
+				pixel[2] = 0xff;
+			} else {
+				EXTRACT_565_TO_888(source[x], pixel[0], pixel[1], pixel[2]);
+			}
+			pixel[3] = 0xff;
+		}
+	}
+}
+
+/**
+ * Register the rows used of a buffer, whose height is known only from its use.
+ */
+static void vgl_buffer_extend(voodoo_state* v, int index, int rows, int is_load)
+{
+	struct vgl_buffer* buffer = &emu.buffer[index];
+	UINT32 end = buffer->address + rows * buffer->stride;
+	int first = (buffer->end - buffer->address) / buffer->stride;
+	UINT32 page;
+
+	if (rows <= first)
+		return;
+	if (buffer->is_tracked) {
+		vgl_buffer_overwrite(buffer->end, end, index);
+		for (page = buffer->address >> VOODOO_GL_PAGE_SHIFT; page <= (end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
+			voodoo_gl_drawn[page] |= 1U << index;
+	}
+	buffer->end = end;
+	if (rows > buffer->height) {
+		struct vgl_command* command = vgl_command_add(VGL_ROWS);
+		buffer->height = (rows + 63) & ~63;
+		/* the buffers of the screen start directly with their final size */
+		if (buffer->stride > (unsigned)emu.width)
+			buffer->height = MAX(buffer->height, emu.height);
+		command->tmu = index;
+		command->count = buffer->height;
+	}
+	if (is_load)
+		vgl_buffer_load(v, index, first, rows);
+}
+
+/**
+ * Start to use an image for a buffer, replacing the one not used for more time.
+ */
+static int vgl_buffer_add(UINT32 address, UINT32 stride, int kind, int is_tracked)
+{
+	struct vgl_command* command;
+	struct vgl_buffer* buffer;
+	int index = -1, i;
+
+	for (i = 0; i < IMAGE_MAX; ++i) {
+		/* the displayed images are read after all the commands */
+		if (i == display.monitor[0].target || i == display.monitor[1].target)
+			continue;
+		if (!emu.buffer[i].stride) {
+			index = i;
+			break;
+		}
+		if (index < 0 || emu.buffer[i].used < emu.buffer[index].used)
+			index = i;
+	}
+	buffer = &emu.buffer[index];
+	if (buffer->stride)
+		vgl_buffer_drop(index);
+	buffer->address = buffer->end = address;
+	buffer->stride = stride;
+	buffer->kind = kind;
+	buffer->is_tracked = is_tracked;
+	buffer->height = 0;
+	buffer->used = ++emu.used;
+
+	command = vgl_command_add(VGL_IMAGE);
+	command->tmu = index;
+	command->page = kind;
+	command->count = MIN(stride / 2, SIZE_MAX_X);
+	vgl_job_open()->cleared |= 1U << index;
+	return index;
+}
+
+/**
+ * Get the image of a buffer to draw.
+ */
+static int vgl_buffer_get(voodoo_state* v, const UINT16* pointer, UINT32 stride, int rows, int kind)
+{
+	UINT32 address = (UINT8*)pointer - (UINT8*)v->fbi.ram;
+	int index = vgl_buffer_find(address, stride);
+
+	if (index >= 0 && emu.buffer[index].kind != kind) {
+		vgl_buffer_drop(index);
+		index = -1;
+	}
+	if (index < 0)
+		index = vgl_buffer_add(address, stride, kind, kind != IMAGE_DEPTH);
+	/* the depth is always cleared before using it */
+	vgl_buffer_extend(v, index, rows, kind == IMAGE_COLOR);
+	return index;
+}
+
+/**
+ * Select the images where to draw, after the clipping is known.
+ */
+static void vgl_state_target(voodoo_state* v, struct vgl_state* state, int target, int is_depth)
+{
+	UINT32 stride = MAX(v->fbi.rowpixels, 1) * 2;
+	int rows;
+
+	if (!emu.is_shared) {
+		state->target = target;
+		state->aux = DEPTH_INDEX;
+		return;
+	}
+	rows = MAX(MIN(state->bottom, emu.height), 1);
+	state->target = vgl_buffer_get(v, v->fbi.rgb[target], stride, rows, IMAGE_COLOR);
+	state->aux = is_depth && v->fbi.aux ? vgl_buffer_get(v, v->fbi.aux, stride, rows, IMAGE_DEPTH) : -1;
+}
+
+/**
+ * Check if a triangle needs the depth.
+ */
+static int vgl_state_is_depth(const struct vgl_state* state)
+{
+	return FBZMODE_AUX_BUFFER_MASK(state->fbzmode)
+		|| (FBZMODE_ENABLE_DEPTHBUF(state->fbzmode) && FBZMODE_DEPTH_FUNCTION(state->fbzmode) != 7);
+}
+
+/**
+ * Copy inside the frame buffer memory, with 16 bits for pixel.
+ *
+ * Return 0 if no image is involved, and the copy must be done in the memory.
+ */
+int voodoo_gl_copy(voodoo_state* v, UINT32 source_address, UINT32 source_stride, int source_x, int source_y,
+	UINT32 address, UINT32 stride, int x, int y, int width, int height)
+{
+	struct vgl_job* job;
+	struct vgl_command* command;
+	struct vgl_copy* copy;
+	int source, target, kind;
+
+	if (!source_stride || !stride)
+		return 0;
+	source = vgl_buffer_find(source_address, source_stride);
+	target = vgl_buffer_find(address, stride);
+
+	/* a depth prepared by the CPU is used only by a depth buffer */
+	if (source >= 0 && emu.buffer[source].kind == IMAGE_RAW && (target < 0 || emu.buffer[target].kind != IMAGE_DEPTH)) {
+		vgl_buffer_drop(source);
+		source = -1;
+	}
+	if (source < 0 && target < 0)
+		return 0;
+	if (source < 0) {
+		/* an image prepared by the CPU, usually copied again at each frame */
+		source = vgl_buffer_add(source_address, source_stride, emu.buffer[target].kind == IMAGE_DEPTH ? IMAGE_RAW : IMAGE_COLOR, 1);
+	}
+	/* load more rows together, as they are usually copied one at a time */
+	vgl_buffer_extend(v, source, (source_y + height + 63) & ~63, emu.buffer[source].kind != IMAGE_DEPTH);
+	kind = emu.buffer[source].kind == IMAGE_COLOR ? IMAGE_COLOR : IMAGE_DEPTH;
+	if (target >= 0 && emu.buffer[target].kind != kind) {
+		vgl_buffer_drop(target);
+		target = -1;
+	}
+	if (target < 0)
+		target = vgl_buffer_add(address, stride, kind, 1);
+	vgl_buffer_extend(v, target, y + height, 0);
+	/* nothing to do if they are the same memory */
+	if (source == target || !emu.buffer[source].stride)
+		return 1;
+
+	/* the games copy one row for each command, also inverting the order of the rows */
+	job = vgl_job_open();
+	if (job->command.count) {
+		command = (struct vgl_command*)job->command.data + job->command.count - 1;
+		if (command->type == VGL_COPY) {
+			copy = (struct vgl_copy*)job->copy.data + command->first;
+			if (copy->source == source && copy->target == target && copy->fbzmode == v->reg[fbzMode].u && copy->source_x == source_x && copy->x == x && copy->width == width
+				&& copy->y + copy->height == y) {
+				if (copy->height == 1 && height == 1 && copy->source_y - 1 == source_y)
+					copy->step = -1;
+				if ((copy->step < 0 && height == 1 && copy->source_y - copy->height == source_y)
+					|| (copy->step > 0 && copy->source_y + copy->height == source_y)) {
+					copy->height += height;
+					return 1;
+				}
+			}
+		}
+	}
+	command = vgl_command_add(VGL_COPY);
+	command->first = job->copy.count;
+	copy = vgl_array_add(&job->copy, sizeof(*copy), 1);
+	copy->source = source;
+	copy->target = target;
+	copy->source_x = source_x;
+	copy->source_y = source_y;
+	copy->x = x;
+	copy->y = y;
+	copy->width = width;
+	copy->height = height;
+	copy->step = 1;
+	copy->fbzmode = v->reg[fbzMode].u;
+	vgl_job_need((1U << source) | (1U << target));
+	job->targets |= 1U << target;
+	return 1;
 }
 
 /**
  * Sample the registers. The unused fields are 0, to compare the states.
  */
-static void vgl_state_get(voodoo_state* v, struct vgl_state* state, int target)
+static void vgl_state_get(voodoo_state* v, struct vgl_state* state)
 {
 	memset(state, 0, sizeof(*state));
-	state->target = target;
 	state->fbzcp = v->reg[fbzColorPath].u;
 	state->fbzmode = v->reg[fbzMode].u;
 	state->alphamode = v->reg[alphaMode].u;
@@ -347,6 +713,7 @@ static void vgl_state_get(voodoo_state* v, struct vgl_state* state, int target)
 		state->fogcolor = v->reg[fogColor].u;
 	state->zacolor = v->reg[zaColor].u;
 	state->tmu[0].texmode = state->tmu[1].texmode = TEXMODE_NONE;
+	state->tmu[0].image = state->tmu[1].image = -1;
 	if (FBZMODE_ENABLE_CLIPPING(state->fbzmode)) {
 		state->left = (v->reg[clipLeftRight].u >> 16) & 0x3ff;
 		state->right = v->reg[clipLeftRight].u & 0x3ff;
@@ -362,17 +729,22 @@ static void vgl_state_get(voodoo_state* v, struct vgl_state* state, int target)
  * Send what changed of the memory read by a texture. The other changes wait
  * for a texture that needs them, to not send again a page still to complete.
  */
-static void vgl_pages_send(tmu_state* t, unsigned tmu)
+static void vgl_pages_send(const tmu_state* t, unsigned tmu)
 {
-	UINT32 first = t->texfoot_start >> VOODOO_GL_PAGE_SHIFT;
-	UINT32 last = (t->texfoot_start + t->texfoot_len - 1) >> VOODOO_GL_PAGE_SHIFT;
-	UINT32 i;
+	int lod;
 
-	for (i = first; i <= last; ++i) {
-		UINT32 page = i & (emu.pages[tmu] - 1);
-		if (voodoo_gl_dirty[tmu][page]) {
-			voodoo_gl_dirty[tmu][page] = 0;
-			memcpy(vgl_command_data(VGL_PAGE, tmu, page, PAGE_SIZE), t->ram + page * PAGE_SIZE, PAGE_SIZE);
+	for (lod = t->lodfirst; lod <= t->lodlast; ++lod) {
+		UINT32 last, i;
+
+		if (!((t->lodmask >> lod) & 1))
+			continue;
+		last = (t->lodoffset[lod] + t->lodsize[lod] - 1) >> VOODOO_GL_PAGE_SHIFT;
+		for (i = t->lodoffset[lod] >> VOODOO_GL_PAGE_SHIFT; i <= last; ++i) {
+			UINT32 page = i & (emu.pages[tmu] - 1);
+			if (voodoo_gl_dirty[tmu][page]) {
+				voodoo_gl_dirty[tmu][page] = 0;
+				memcpy(vgl_command_data(VGL_PAGE, tmu, page, PAGE_SIZE), t->ram + page * PAGE_SIZE, PAGE_SIZE);
+			}
 		}
 	}
 }
@@ -389,9 +761,19 @@ static void vgl_tmu_get(voodoo_state* v, struct vgl_tmu* state, unsigned tmu, UI
 	texmode = (texmode & TEXMODE_EQUATION_MASK) | (t->reg[textureMode].u & ~TEXMODE_EQUATION_MASK);
 	format = TEXMODE_FORMAT(texmode);
 
+	state->image = -1;
+	if (emu.is_shared && format >= 8) {
+		int first = MIN(t->lodmin >> 8, 8);
+		state->image = vgl_buffer_find(t->lodoffset[first], 2 * MAX((t->wmask + 1) >> first, 1));
+		if (state->image >= 0 && emu.buffer[state->image].kind != IMAGE_COLOR)
+			state->image = -1;
+		if (state->image >= 0)
+			vgl_job_need(1U << state->image);
+	}
+
 	/* a clear flag means that there is nothing to send for any texture */
-	if (v->gl_texture_dirty)
-		vgl_pages_send(t, tmu);
+	if (v->gl_texture_dirty && state->image < 0)
+		vgl_pages_send(t, emu.is_shared ? 0 : tmu);
 
 	/* the tables change in place, or moving to another one */
 	if ((format < 10 || format > 12) && (v->gl_lookup_dirty[tmu] || emu.lookup[tmu] != t->lookup)) {
@@ -405,13 +787,37 @@ static void vgl_tmu_get(voodoo_state* v, struct vgl_tmu* state, unsigned tmu, UI
 
 	state->texmode = texmode;
 	memcpy(state->base, t->lodoffset, sizeof(state->base));
-	state->length = t->texfoot_len;
 	state->lodmask = t->lodmask;
 	state->lodmin = t->lodmin;
 	state->lodmax = t->lodmax;
 	state->lodbias = t->lodbias;
 	state->width = t->wmask + 1;
 	state->height = t->hmask + 1;
+}
+
+/**
+ * Join the levels of a texture split between the two TMUs for the trilinear
+ * filter, that OpenGL does with a single texture.
+ */
+static void vgl_trilinear_join(struct vgl_state* state)
+{
+	struct vgl_tmu* t0 = &state->tmu[0];
+	struct vgl_tmu* t1 = &state->tmu[1];
+	int i;
+
+	if (t0->texmode == TEXMODE_NONE || t1->texmode == TEXMODE_NONE || !TEXMODE_TRILINEAR(t0->texmode) || TEXMODE_TC_MSELECT(t0->texmode) != 5
+		|| (t0->lodmask ^ t1->lodmask) != 0x1ff || t0->width != t1->width || t0->height != t1->height
+		|| TEXMODE_FORMAT(t0->texmode) != TEXMODE_FORMAT(t1->texmode))
+		return;
+	for (i = 0; i <= 8; ++i)
+		if ((t1->lodmask >> i) & 1)
+			t0->base[i] = t1->base[i];
+	t0->lodmask = 0x1ff;
+	t0->trilinear = 1;
+	t0->texmode = (t0->texmode & ~TEXMODE_EQUATION_MASK) | TEXMODE_EQUATION_IDENTITY;
+	memset(t1, 0, sizeof(*t1));
+	t1->texmode = TEXMODE_NONE;
+	t1->image = -1;
 }
 
 static void vgl_fog_send(voodoo_state* v)
@@ -434,9 +840,11 @@ void voodoo_gl_triangle(voodoo_state* v, int target, UINT32 texmode0, UINT32 tex
 	double x[3], y[3];
 	int i;
 
-	vgl_state_get(v, &state, target);
+	vgl_state_get(v, &state);
+	vgl_state_target(v, &state, target, vgl_state_is_depth(&state));
 	vgl_tmu_get(v, &state.tmu[0], 0, texmode0);
 	vgl_tmu_get(v, &state.tmu[1], 1, texmode1);
+	vgl_trilinear_join(&state);
 	if (state.fogmode)
 		vgl_fog_send(v);
 
@@ -489,9 +897,9 @@ void voodoo_gl_fastfill(voodoo_state* v, int target)
 {
 	struct vgl_job* job = vgl_job_open();
 	struct vgl_state state;
-	int first = !job->targets;
+	int width = job->width, height = job->height;
 
-	vgl_state_get(v, &state, target);
+	vgl_state_get(v, &state);
 	state.left = (v->reg[clipLeftRight].u >> 16) & 0x3ff;
 	state.right = v->reg[clipLeftRight].u & 0x3ff;
 	state.top = (v->reg[clipLowYHighY].u >> 16) & 0x3ff;
@@ -503,10 +911,19 @@ void voodoo_gl_fastfill(voodoo_state* v, int target)
 	}
 	if (state.left >= state.right || state.top >= state.bottom)
 		return;
+	vgl_state_target(v, &state, target, FBZMODE_AUX_BUFFER_MASK(state.fbzmode));
+	if (emu.is_shared) {
+		const struct vgl_buffer* buffer = &emu.buffer[state.target];
+		width = MIN(buffer->stride / 2, (unsigned)width);
+		height = (buffer->end - buffer->address) / buffer->stride;
+	}
+	if (state.left <= 0 && state.top <= 0 && state.right >= width && state.bottom >= height) {
+		if (FBZMODE_RGB_BUFFER_MASK(state.fbzmode))
+			job->cleared |= 1U << state.target;
+		if (FBZMODE_AUX_BUFFER_MASK(state.fbzmode) && state.aux >= 0)
+			job->cleared |= 1U << state.aux;
+	}
 	vgl_command_state(VGL_CLEAR, &state, 0);
-	if (first && FBZMODE_RGB_BUFFER_MASK(state.fbzmode) && FBZMODE_AUX_BUFFER_MASK(state.fbzmode)
-		&& state.left <= 0 && state.top <= 0 && state.right >= job->width && state.bottom >= job->height)
-		job->cleared = 1;
 }
 
 void voodoo_gl_pixel(voodoo_state* v, int target, int x, int y, int present, rgb_t color, UINT16 depth)
@@ -516,7 +933,7 @@ void voodoo_gl_pixel(voodoo_state* v, int target, int x, int y, int present, rgb
 	struct vgl_command* command;
 	struct vgl_pixel* pixel;
 
-	if (x < 0 || y < 0 || x >= job->width || y >= job->height)
+	if (x < 0 || y < 0 || x >= SIZE_MAX_X || y >= SIZE_MAX_Y || (!emu.is_shared && (x >= job->width || y >= job->height)))
 		return;
 
 	/* the registers don't change between most of the pixels */
@@ -528,16 +945,16 @@ void voodoo_gl_pixel(voodoo_state* v, int target, int x, int y, int present, rgb
 
 	if (!LFBMODE_ENABLE_PIXEL_PIPELINE(v->reg[lfbMode].u)) {
 		memset(&state, 0, sizeof(state));
-		state.target = target;
 		state.raw = 1;
-		state.right = SIZE_MAX_X;
-		state.bottom = SIZE_MAX_Y;
+		state.right = emu.width;
+		state.bottom = emu.height;
 		state.fbzmode = v->reg[fbzMode].u;
 	} else {
-		vgl_state_get(v, &state, target);
+		vgl_state_get(v, &state);
 		if (state.fogmode)
 			vgl_fog_send(v);
 	}
+	vgl_state_target(v, &state, target, (present & PRESENT_DEPTH) || (!state.raw && vgl_state_is_depth(&state)));
 	state.present = present;
 	command = vgl_command_state(VGL_PIXELS, &state, job->pixel.count);
 	v->gl_pixel_state = 1 + target + 4 * present;
@@ -575,6 +992,14 @@ void voodoo_gl_resume(voodoo_state* v)
 	v->gl_fog_dirty = 1;
 	for (tmu = 0; tmu < MAX_TMU; ++tmu)
 		v->gl_lookup_dirty[tmu] = 1;
+	v->gl_pixel_state = 0;
+
+	/* the buffers of the shared memory are loaded when they are used */
+	if (emu.is_shared) {
+		memset(emu.buffer, 0, sizeof(emu.buffer));
+		memset(voodoo_gl_drawn, 0, sizeof(voodoo_gl_drawn));
+		return;
+	}
 
 	for (i = 0; i < TARGET_MAX; ++i) {
 		struct vgl_state state = { 0 };
@@ -582,6 +1007,7 @@ void voodoo_gl_resume(voodoo_state* v)
 		if (!v->fbi.rgb[i])
 			continue;
 		state.target = i;
+		state.aux = DEPTH_INDEX;
 		state.raw = 1;
 		state.right = SIZE_MAX_X;
 		state.bottom = SIZE_MAX_Y;
@@ -605,7 +1031,6 @@ void voodoo_gl_resume(voodoo_state* v)
 			}
 		}
 	}
-	v->gl_pixel_state = 0;
 	vgl_job_close();
 }
 
@@ -633,19 +1058,49 @@ static int vgl_clut_is_identity(const rgb_t* clut)
 	return 1;
 }
 
-int voodoo_gl_is_ready(voodoo_state* v)
+/**
+ * Set the size of the images used from the next job.
+ */
+static void vgl_size_get(const voodoo_state* v)
 {
-	emu.width = MIN(MAX((int)v->fbi.width, Machine->visible_area.max_x + 1), SIZE_MAX_X);
-	emu.height = MIN(MAX((int)v->fbi.height, Machine->visible_area.max_y + 1), SIZE_MAX_Y);
-	display.visible = 0;
-	return ++emu.age >= SUSPEND_FRAMES;
+	if (emu.is_shared) {
+		emu.width = v->fbi.width;
+		emu.height = v->fbi.height;
+	} else {
+		emu.width = MIN(MAX((int)v->fbi.width, Machine->visible_area.max_x + 1), SIZE_MAX_X);
+		emu.height = MIN(MAX((int)v->fbi.height, Machine->visible_area.max_y + 1), SIZE_MAX_Y);
+	}
 }
 
-void voodoo_gl_display(voodoo_state* v, const rectangle* cliprect)
+int voodoo_gl_is_ready(voodoo_state* v)
+{
+	vgl_size_get(v);
+	display.visible = 0;
+	return ++emu.age >= (emu.is_shared ? SUSPEND_FRAMES_SHARED : SUSPEND_FRAMES);
+}
+
+/**
+ * Convert the CLUT to the 33 entries of the Voodoo 1/2.
+ */
+static void vgl_clut_get(const voodoo_state* v, rgb_t* clut)
+{
+	int i;
+
+	if (v->type <= VOODOO_2) {
+		memcpy(clut, v->fbi.clut, 33 * sizeof(*clut));
+	} else {
+		UINT32 config = v->banshee.io[io_vidProcCfg];
+		for (i = 0; i <= 32; ++i) {
+			int value = MIN(i * 8, 255);
+			clut[i] = (config & (1 << 11)) ? MAKE_RGB(value, value, value) : v->fbi.clut[((config >> 13) & 1) * 256 + value];
+		}
+	}
+}
+
+void voodoo_gl_publish(voodoo_state* v)
 {
 	/* used from the next job */
-	emu.width = MIN(MAX((int)v->fbi.width, Machine->visible_area.max_x + 1), SIZE_MAX_X);
-	emu.height = MIN(MAX((int)v->fbi.height, Machine->visible_area.max_y + 1), SIZE_MAX_Y);
+	vgl_size_get(v);
 
 	/* show also what is drawn directly in the displayed buffer */
 	if (v->front_drawn) {
@@ -653,22 +1108,57 @@ void voodoo_gl_display(voodoo_state* v, const rectangle* cliprect)
 		v->front_drawn = 0;
 	}
 	job_published = job_tail;
+}
 
-	if (memcmp(emu.clut, v->fbi.clut, sizeof(emu.clut)) != 0 || !display.clut_version) {
-		memcpy(emu.clut, v->fbi.clut, sizeof(emu.clut));
-		memcpy(display.clut, v->fbi.clut, sizeof(display.clut));
+void voodoo_gl_display(voodoo_state* v, const rectangle* area, int monitor, int y, int flip)
+{
+	struct vgl_monitor* m = &display.monitor[monitor];
+	rgb_t clut[33];
+	int target = v->fbi.frontbuf;
+	int i;
+
+	if (emu.is_shared) {
+		UINT32 stride = v->fbi.rowpixels * 2;
+		unsigned count = vgl_job_open()->command.count;
+		if (v->overlay_stride)
+			stride = (v->banshee.io[io_vidProcCfg] & (1 << 25)) ? (v->overlay_stride & 0x7f) << 7 : v->overlay_stride;
+		if (!stride) {
+			/* the game has still to set the display */
+			display.visible = 0;
+			voodoo_gl_publish(v);
+			return;
+		}
+		target = vgl_buffer_get(v, v->fbi.rgb[target], stride, area->max_y + 1, IMAGE_COLOR);
+		/* an image not drawn is loaded now, and it must be published */
+		if (vgl_job_open()->command.count != count)
+			vgl_job_close();
+	}
+	voodoo_gl_publish(v);
+
+	vgl_clut_get(v, clut);
+	if (memcmp(emu.clut, clut, sizeof(emu.clut)) != 0 || !display.clut_version) {
+		memcpy(emu.clut, clut, sizeof(emu.clut));
+		memcpy(display.clut, clut, sizeof(display.clut));
 		/* some of the Midway games write 0 to the last entry when they obviously mean FF */
-		if ((display.clut[32] & 0xffffff) == 0 && (display.clut[31] & 0xffffff) != 0)
+		if (v->type <= VOODOO_2 && (display.clut[32] & 0xffffff) == 0 && (display.clut[31] & 0xffffff) != 0)
 			display.clut[32] = 0x20ffffff;
 		display.clut_identity = vgl_clut_is_identity(display.clut);
 		++display.clut_version;
 	}
-	display.visible = !FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u);
-	display.target = v->fbi.frontbuf;
-	display.x = cliprect->min_x;
-	display.y = cliprect->min_y;
-	display.width = cliprect->max_x + 1 - cliprect->min_x;
-	display.height = cliprect->max_y + 1 - cliprect->min_y;
+	display.visible = v->type >= VOODOO_BANSHEE || !FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u);
+	m->target = target;
+	m->x = m->source_x = area->min_x;
+	m->y = y;
+	m->source_y = area->min_y;
+	m->width = area->max_x + 1 - area->min_x;
+	m->height = area->max_y + 1 - area->min_y;
+	m->flip = flip;
+	display.width = display.height = 0;
+	for (i = 0; i < MONITOR_MAX; ++i) {
+		display.width = MAX(display.width, display.monitor[i].x + display.monitor[i].width);
+		display.height = MAX(display.height, display.monitor[i].y + display.monitor[i].height);
+	}
+	display.update |= 1U << monitor;
 }
 
 static UINT32 vgl_color_swap(UINT32 color)
@@ -684,7 +1174,7 @@ static void vgl_texture_decode(unsigned tmu, const struct vgl_tmu* t, int level,
 	unsigned format = TEXMODE_FORMAT(t->texmode);
 	const UINT8* ram = gpu.ram[tmu];
 	const UINT32* lookup = gpu.lookup[tmu];
-	UINT32 mask = sizeof(gpu.ram[tmu]) - 1;
+	UINT32 mask = gpu.mask[tmu];
 	int missing = !((t->lodmask >> level) & 1) && level < 8;
 	UINT32 base = t->base[level + missing];
 	int stride = MAX(width >> missing, 1);
@@ -717,15 +1207,22 @@ static void vgl_texture_decode(unsigned tmu, const struct vgl_tmu* t, int level,
 	}
 }
 
-static int vgl_texture_changed(unsigned tmu, const struct vgl_tmu* t, unsigned version)
+static int vgl_texture_changed(unsigned tmu, const struct vgl_tmu* t, int first, int last, unsigned version)
 {
-	UINT32 first = t->base[0] >> VOODOO_GL_PAGE_SHIFT;
-	UINT32 last = (t->base[0] + t->length - 1) >> VOODOO_GL_PAGE_SHIFT;
-	UINT32 i;
+	unsigned bank = gpu.is_shared ? 0 : tmu;
+	int level;
 
-	for (i = first; i <= last; ++i)
-		if (gpu.page_version[tmu][i & (VOODOO_GL_PAGES - 1)] > version)
-			return 1;
+	for (level = first; level <= MIN(last + 1, 8); ++level) {
+		UINT32 size = MAX(t->width >> level, 1) * MAX(t->height >> level, 1) << (TEXMODE_FORMAT(t->texmode) >> 3);
+		UINT32 end = (t->base[level] + size - 1) >> VOODOO_GL_PAGE_SHIFT;
+		UINT32 i;
+
+		if (!((t->lodmask >> level) & 1))
+			continue;
+		for (i = t->base[level] >> VOODOO_GL_PAGE_SHIFT; i <= end; ++i)
+			if (gpu.page_version[bank][i & (gpu.mask[bank] >> VOODOO_GL_PAGE_SHIFT)] > version)
+				return 1;
+	}
 	return 0;
 }
 
@@ -762,17 +1259,18 @@ static void vgl_texture_upload(struct vgl_texture* texture, unsigned tmu, const 
 	gpu.decoded_bytes += texture->bytes;
 }
 
-static void vgl_sampler_set(struct vgl_texture* texture, UINT32 texmode)
+static void vgl_sampler_set(struct vgl_texture* texture, UINT32 texmode, int trilinear)
 {
 	const struct osd_gl_api* gl = &gpu.api;
-	int sampler = (texmode & 6) | (TEXMODE_CLAMP_S(texmode) << 3) | (TEXMODE_CLAMP_T(texmode) << 4);
+	int sampler = (texmode & 6) | (TEXMODE_CLAMP_S(texmode) << 3) | (TEXMODE_CLAMP_T(texmode) << 4) | (trilinear << 5);
 	GLint min;
 
 	if (texture->sampler == sampler)
 		return;
 	texture->sampler = sampler;
 	if (texture->levels > 1)
-		min = TEXMODE_MINIFICATION_FILTER(texmode) ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST;
+		min = trilinear ? (TEXMODE_MINIFICATION_FILTER(texmode) ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR)
+			: TEXMODE_MINIFICATION_FILTER(texmode) ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST;
 	else
 		min = TEXMODE_MINIFICATION_FILTER(texmode) ? GL_LINEAR : GL_NEAREST;
 	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min);
@@ -793,8 +1291,22 @@ static void vgl_texture_bind(unsigned tmu, const struct vgl_tmu* t)
 	int first = MIN(t->lodmin >> 8, 8);
 	int last = MAX(first, MIN(t->lodmax >> 8, 8));
 	UINT32 hash;
+	int i;
+
+	if (t->image >= 0) {
+		GLint filter = TEXMODE_MAGNIFICATION_FILTER(t->texmode) ? GL_LINEAR : GL_NEAREST;
+		gl->BindTexture(GL_TEXTURE_2D, gpu.image[t->image].texture);
+		gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+		gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+		return;
+	}
 
 	key.address = t->base[0];
+	if (gpu.is_shared) {
+		/* each level can have its own address */
+		for (i = first; i <= last; ++i)
+			key.address = key.address * 0x01000193 + t->base[i];
+	}
 	key.layout = tmu | (format << 4) | (t->lodmask << 8);
 	key.size = t->width | (t->height << 16);
 	key.levels = first | (last << 8);
@@ -826,10 +1338,10 @@ static void vgl_texture_bind(unsigned tmu, const struct vgl_tmu* t)
 		gl->BindTexture(GL_TEXTURE_2D, texture->name);
 	}
 	texture->used = gpu.job;
-	if (!texture->decoded || (texture->decoded != gpu.version && vgl_texture_changed(tmu, t, texture->decoded)))
+	if (!texture->decoded || (texture->decoded != gpu.version && vgl_texture_changed(tmu, t, first, last, texture->decoded)))
 		vgl_texture_upload(texture, tmu, t, first);
 	texture->decoded = gpu.version;
-	vgl_sampler_set(texture, t->texmode);
+	vgl_sampler_set(texture, t->texmode, t->trilinear);
 }
 
 /**
@@ -928,13 +1440,23 @@ static char* vgl_print(char* s, const char* format, ...)
 	return s;
 }
 
-static char* vgl_program_tmu(char* s, UINT32 texmode, int tmu, int is_limited)
+static char* vgl_program_tmu(char* s, UINT32 texmode, int tmu, UINT32 pixels)
 {
 	static const char* const factor[8] = {
 		"vec4(0.0)", "l", "vec4(texel.a)", "vec4(l.a)", "vec4(0.0)", "vec4(0.0)", "vec4(0.0)", "vec4(0.0)"
 	};
 
-	if (is_limited)
+	if (pixels & TEXTURE_IMAGE(tmu)) {
+		/* the image can be bigger than the texture, so the wrapping is done here */
+		s = vgl_print(s,
+				"	{\n	vec2 p = uv%d.xy / uv%d.z;\n"
+				"	p = vec2(%s, %s) * image%d.xy;\n"
+				"	vec4 l = textureLod(tex%d, clamp(p, image%d.zw, image%d.xy - image%d.zw), 0.0);\n",
+				tmu, tmu,
+				pixels & TEXTURE_IMAGE_CLAMP_S(tmu) ? "clamp(p.x, 0.0, 1.0)" : "fract(p.x)",
+				pixels & TEXTURE_IMAGE_CLAMP_T(tmu) ? "clamp(p.y, 0.0, 1.0)" : "fract(p.y)",
+				tmu, tmu, tmu, tmu, tmu);
+	} else if (pixels & TEXTURE_LIMIT)
 		s = vgl_print(s, "	{\n	vec4 l = texture(tex%d, clamp(uv%d.xy / uv%d.z, range%d.xy, range%d.zw), bias.%c);\n", tmu, tmu, tmu, tmu, tmu, "xy"[tmu]);
 	else
 		s = vgl_print(s, "	{\n	vec4 l = textureProj(tex%d, uv%d, bias.%c);\n", tmu, tmu, "xy"[tmu]);
@@ -1115,6 +1637,8 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 			"uniform vec3 fogcolor;\n"
 			"uniform float alpha_ref;\n"
 			"uniform vec4 bias;\n"
+			"uniform vec4 image0;\n"
+			"uniform vec4 image1;\n"
 			"%s",
 			is_pixel ? "in vec2 uv;\n" : "in vec4 shade;\nin vec3 uv0;\nin vec3 uv1;\nin vec2 zw;\n",
 			is_pixel ? "uniform vec4 depth;\n" DEPTH_MAP : "");
@@ -1143,9 +1667,9 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 	} else {
 		s = vgl_print(s, "	vec4 shade_c = clamp(shade, 0.0, 1.0);\n	vec4 texel = vec4(0.0);\n");
 		if (key->tex1 != TEXMODE_NONE)
-			s = vgl_program_tmu(s, key->tex1, 1, is_limited);
+			s = vgl_program_tmu(s, key->tex1, 1, key->pixels);
 		if (key->tex0 != TEXMODE_NONE)
-			s = vgl_program_tmu(s, key->tex0, 0, is_limited);
+			s = vgl_program_tmu(s, key->tex0, 0, key->pixels);
 		s = vgl_print(s, "	vec3 c_other = %s.rgb;\n	float a_other = %s.a;\n",
 				other[FBZCP_CC_RGBSELECT(key->fbzcp)], other[FBZCP_CC_ASELECT(key->fbzcp)]);
 		s = vgl_program_test(s, key);
@@ -1173,27 +1697,9 @@ static struct vgl_program* vgl_program_get(const struct vgl_program_key* key)
 	program->fogcolor = gl->GetUniformLocation(program->name, "fogcolor");
 	program->alpha_ref = gl->GetUniformLocation(program->name, "alpha_ref");
 	program->bias = gl->GetUniformLocation(program->name, "bias");
+	program->image[0] = gl->GetUniformLocation(program->name, "image0");
+	program->image[1] = gl->GetUniformLocation(program->name, "image1");
 	return program;
-}
-
-static void vgl_target_bind(int target)
-{
-	if (gpu.bound == target)
-		return;
-	gpu.bound = target;
-	gpu.api.BindFramebuffer(GL_FRAMEBUFFER, gpu.framebuffer[target]);
-	gpu.api.Viewport(0, 0, gpu.image_width, gpu.image_height);
-}
-
-/**
- * Limit the drawing to a rectangle, with exclusive maximums.
- */
-static void vgl_scissor_set(int left, int top, int right, int bottom)
-{
-	int x = (int)(left * gpu.scale_x + 0.5f);
-	int y = (int)(top * gpu.scale_y + 0.5f);
-
-	gpu.api.Scissor(x, y, MAX((int)(right * gpu.scale_x + 0.5f) - x, 0), MAX((int)(bottom * gpu.scale_y + 0.5f) - y, 0));
 }
 
 static GLuint vgl_image_create(int width, int height, GLint internal, GLenum format, GLint filter)
@@ -1212,67 +1718,168 @@ static GLuint vgl_image_create(int width, int height, GLint internal, GLenum for
 }
 
 /**
- * Set the size of the frame buffers, losing the images, and the resolution used to draw
- * them, keeping the images.
+ * Set the size of an image. The color is kept, and the depth is cleared.
  */
-static void vgl_size_set(int width, int height)
+static void vgl_image_resize(int index, int width, int height)
 {
 	const struct osd_gl_api* gl = &gpu.api;
-	float scale_x, scale_y;
-	int image_width, image_height;
-	int keep, i;
+	struct vgl_image* image = &gpu.image[index];
+	struct vgl_image old = *image;
+	int is_raw = image->kind == IMAGE_RAW;
+	GLuint framebuffer;
 
-	osd_gl_output_scale(&scale_x, &scale_y);
-	image_width = (int)(width * scale_x + 0.5f);
-	image_height = (int)(height * scale_y + 0.5f);
-	if (gpu.width == width && gpu.height == height && gpu.image_width == image_width && gpu.image_height == image_height)
+	image->width = width;
+	image->height = height;
+	image->image_width = is_raw ? width : (int)(width * gpu.output_x + 0.5f);
+	image->image_height = is_raw ? height : (int)(height * gpu.output_y + 0.5f);
+	image->scale_x = image->image_width / (float)width;
+	image->scale_y = image->image_height / (float)height;
+	gpu.bound = gpu.bound_aux = -1;
+
+	if (image->kind == IMAGE_DEPTH) {
+		if (!image->depth)
+			gl->GenRenderbuffers(1, &image->depth);
+		gl->BindRenderbuffer(GL_RENDERBUFFER, image->depth);
+		gl->RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, image->image_width, image->image_height);
+		image->undefined = 1;
 		return;
-	keep = gpu.width == width && gpu.height == height;
-	gpu.screen_valid = 0;
-	gpu.bound = -1;
+	}
+
 	gl->ActiveTexture(GL_TEXTURE0);
-	if (!gpu.depth)
-		gl->GenRenderbuffers(1, &gpu.depth);
-	gl->BindRenderbuffer(GL_RENDERBUFFER, gpu.depth);
-	gl->RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, image_width, image_height);
-	for (i = 0; i <= TARGET_MAX; ++i) {
-		GLuint* texture = i < TARGET_MAX ? &gpu.target[i] : &gpu.screen;
-		GLuint* framebuffer = i < TARGET_MAX ? &gpu.framebuffer[i] : &gpu.screen_framebuffer;
-		if (!*texture) {
-			gl->GenFramebuffers(1, framebuffer);
-		} else if (!keep) {
-			gl->DeleteTextures(1, texture);
-			*texture = 0;
-		}
-		*texture = osd_gl_target_resize(gl, *framebuffer, *texture, gpu.image_width, gpu.image_height, image_width, image_height);
-		if (i < TARGET_MAX)
-			gl->FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, gpu.depth);
-		gl->Disable(GL_SCISSOR_TEST);
-		gl->ColorMask(1, 1, 1, 1);
-		gl->DepthMask(1);
-		gl->ClearColor(0, 0, 0, 1);
-		osd_gl_clear_depth(gl, 1);
-		gl->Clear((keep ? 0 : GL_COLOR_BUFFER_BIT) | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	gl->GenFramebuffers(1, &framebuffer);
+	image->texture = osd_gl_target_resize(gl, framebuffer, 0, 0, 0, image->image_width, image->image_height);
+	image->framebuffer = framebuffer;
+	image->attached = -1;
+	gl->Disable(GL_SCISSOR_TEST);
+	gl->ColorMask(1, 1, 1, 1);
+	gl->ClearColor(0, 0, 0, 1);
+	gl->Clear(GL_COLOR_BUFFER_BIT);
+	if (old.texture) {
+		gl->BindFramebuffer(GL_READ_FRAMEBUFFER, old.framebuffer);
+		gl->BlitFramebuffer(0, 0, old.image_width, old.image_height, 0, 0,
+			(int)(old.width * image->scale_x + 0.5f), (int)(old.height * image->scale_y + 0.5f), GL_COLOR_BUFFER_BIT,
+			old.scale_x == image->scale_x && old.scale_y == image->scale_y ? GL_NEAREST : GL_LINEAR);
+		gl->BindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+		gl->DeleteFramebuffers(1, &old.framebuffer);
+		gl->DeleteTextures(1, &old.texture);
 	}
-	gpu.width = width;
-	gpu.height = height;
-	gpu.image_width = image_width;
-	gpu.image_height = image_height;
-	gpu.scale_x = image_width / (float)width;
-	gpu.scale_y = image_height / (float)height;
-	if (keep)
-		return;
-	if (gpu.pixel_color) {
-		gl->DeleteTextures(1, &gpu.pixel_color);
-		gl->DeleteTextures(1, &gpu.pixel_aux);
+}
+
+/**
+ * Start a new use of an image, losing the content. The objects are kept if
+ * the size will be the same.
+ */
+static void vgl_image_start(int index, int kind, int width)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	struct vgl_image* image = &gpu.image[index];
+
+	if (image->texture && (image->kind != kind || image->width != width)) {
+		gl->DeleteFramebuffers(1, &image->framebuffer);
+		gl->DeleteTextures(1, &image->texture);
+		image->texture = image->framebuffer = 0;
+		image->height = 0;
+		gpu.bound = gpu.bound_aux = -1;
 	}
-	gpu.pixel_color = vgl_image_create(width, height, GL_RGBA8, GL_RGBA, GL_NEAREST);
-	gpu.pixel_aux = vgl_image_create(width, height, GL_RGBA8, GL_RGBA, GL_NEAREST);
+	if (image->kind != kind || image->width != width)
+		image->height = 0;
+	image->kind = kind;
+	image->width = width;
+	image->undefined = 1;
+	image->clear_area = 0;
+	image->depth_scale = 1;
 }
 
 static int vgl_is_scaled(void)
 {
-	return gpu.image_width != gpu.width || gpu.image_height != gpu.height;
+	return gpu.output_x != 1 || gpu.output_y != 1;
+}
+
+/**
+ * Bind the images where to draw. The depth is attached to the framebuffer of the
+ * color when it changes, as the same depth can be used with more colors.
+ */
+static void vgl_target_bind(int target, int aux)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	struct vgl_image* image = &gpu.image[target];
+	struct vgl_image* depth = aux >= 0 ? &gpu.image[aux] : 0;
+
+	/* the parts without a depth can't be drawn */
+	if (depth && (depth->width < image->width || depth->height < image->height))
+		vgl_image_resize(aux, image->width, MAX(image->height, depth->height));
+	if (!depth && image->attached >= 0) {
+		const struct vgl_image* attached = &gpu.image[image->attached];
+		if (attached->kind == IMAGE_DEPTH && attached->width >= image->width && attached->height >= image->height)
+			aux = image->attached;
+	}
+	if (gpu.bound == target && gpu.bound_aux == aux)
+		return;
+	if (gpu.bound != target) {
+		gl->BindFramebuffer(GL_FRAMEBUFFER, image->framebuffer);
+		gl->Viewport(0, 0, image->image_width, image->image_height);
+	}
+	gpu.bound = target;
+	gpu.bound_aux = aux;
+	if (image->attached != aux) {
+		image->attached = aux;
+		gl->FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, aux >= 0 ? gpu.image[aux].depth : 0);
+	}
+	if (depth && depth->undefined) {
+		depth->undefined = 0;
+		gl->Disable(GL_SCISSOR_TEST);
+		gl->DepthMask(1);
+		osd_gl_clear_depth(gl, 1);
+		gl->Clear(GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	}
+}
+
+/**
+ * Limit the drawing to a rectangle, with exclusive maximums.
+ */
+static void vgl_scissor_set(int left, int top, int right, int bottom)
+{
+	const struct vgl_image* image = &gpu.image[gpu.bound];
+	int x = (int)(left * image->scale_x + 0.5f);
+	int y = (int)(top * image->scale_y + 0.5f);
+
+	gpu.api.Scissor(x, y, MAX((int)(right * image->scale_x + 0.5f) - x, 0), MAX((int)(bottom * image->scale_y + 0.5f) - y, 0));
+}
+
+/**
+ * Follow the resolution of the output, keeping the images, and the size of the frame
+ * buffers of the Voodoo 1/2, losing them.
+ */
+static void vgl_size_set(int width, int height)
+{
+	float scale_x, scale_y;
+	int is_scale, i;
+
+	osd_gl_output_scale(&scale_x, &scale_y);
+	is_scale = scale_x != gpu.output_x || scale_y != gpu.output_y;
+	gpu.output_x = scale_x;
+	gpu.output_y = scale_y;
+	if (is_scale)
+		gpu.screen_valid = 0;
+	if (gpu.is_shared) {
+		if (is_scale)
+			for (i = 0; i < IMAGE_MAX; ++i)
+				if (gpu.image[i].height)
+					vgl_image_resize(i, gpu.image[i].width, gpu.image[i].height);
+		return;
+	}
+	if (!is_scale && gpu.width == width && gpu.height == height)
+		return;
+	for (i = 0; i <= DEPTH_INDEX; ++i) {
+		if (gpu.width != width || gpu.height != height) {
+			gpu.image[i].width = 0;
+			vgl_image_start(i, i == DEPTH_INDEX ? IMAGE_DEPTH : IMAGE_COLOR, width);
+		}
+		vgl_image_resize(i, width, height);
+	}
+	gpu.width = width;
+	gpu.height = height;
+	gpu.screen_valid = 0;
 }
 
 /**
@@ -1355,7 +1962,7 @@ static void vgl_limit_send(const struct vgl_job* job)
 /**
  * Convert a 16 bits depth value.
  */
-static float vgl_depth_get(UINT32 fbzmode, unsigned value)
+static float vgl_depth_get(UINT32 fbzmode, unsigned value, float scale)
 {
 	float w;
 
@@ -1364,7 +1971,7 @@ static float vgl_depth_get(UINT32 fbzmode, unsigned value)
 	if (!FBZMODE_WBUFFER_SELECT(fbzmode))
 		return value / 65535.0;
 	w = vgl_wfloat(value);
-	return w <= gpu.depth_scale ? 1.0 - 0.95 * (w / gpu.depth_scale) : 0.05 * (gpu.depth_scale / w);
+	return w <= scale ? 1.0 - 0.95 * (w / scale) : 0.05 * (scale / w);
 }
 
 /**
@@ -1373,7 +1980,7 @@ static float vgl_depth_get(UINT32 fbzmode, unsigned value)
  * the vertices next to the camera are excluded if they are too far from the
  * others for the depth precision.
  */
-static void vgl_depth_scale_set(const struct vgl_job* job, unsigned index)
+static void vgl_depth_scale_set(const struct vgl_job* job, unsigned index, int aux)
 {
 	const struct vgl_command* command = job->command.data;
 	const struct vgl_state* states = job->state.data;
@@ -1386,6 +1993,8 @@ static void vgl_depth_scale_set(const struct vgl_job* job, unsigned index)
 		const struct vgl_command* c = &command[index];
 		UINT32 fbzmode = states[c->state].fbzmode;
 
+		if ((c->type != VGL_CLEAR && c->type != VGL_DRAW) || states[c->state].aux != aux)
+			continue;
 		if (c->type == VGL_CLEAR && FBZMODE_AUX_BUFFER_MASK(fbzmode))
 			break;
 		if (c->type != VGL_DRAW || !FBZMODE_WBUFFER_SELECT(fbzmode))
@@ -1415,20 +2024,21 @@ static void vgl_depth_scale_set(const struct vgl_job* job, unsigned index)
 	for (high = 31; high > low; --high)
 		if (count[high])
 			break;
-	gpu.depth_scale = ldexp(1, MIN(high, low + 12) - 24);
+	gpu.image[aux].depth_scale = ldexp(1, MIN(high, low + 12) - 24);
 }
 
 static void vgl_clear(const struct vgl_job* job, const struct vgl_command* command, const struct vgl_state* state)
 {
 	const struct osd_gl_api* gl = &gpu.api;
 	int left = MAX(state->left, 0), top = MAX(state->top, 0);
-	int right = MIN(state->right, gpu.width), bottom = MIN(state->bottom, gpu.height);
+	const struct vgl_image* image = &gpu.image[state->target];
+	int right = MIN(state->right, image->width), bottom = MIN(state->bottom, image->height);
 	GLbitfield mask = 0;
 
 	if (left >= right || top >= bottom)
 		return;
-	vgl_target_bind(state->target);
-	if (left == 0 && top == 0 && right == gpu.width && bottom == gpu.height) {
+	vgl_target_bind(state->target, state->aux);
+	if (left == 0 && top == 0 && right == image->width && bottom == image->height) {
 		gl->Disable(GL_SCISSOR_TEST);
 	} else {
 		gl->Enable(GL_SCISSOR_TEST);
@@ -1439,11 +2049,17 @@ static void vgl_clear(const struct vgl_job* job, const struct vgl_command* comma
 		gl->ColorMask(1, 1, 1, 1);
 		gl->ClearColor(RGB_RED(state->const1) / 255.0f, RGB_GREEN(state->const1) / 255.0f, RGB_BLUE(state->const1) / 255.0f, 1);
 	}
-	if (FBZMODE_AUX_BUFFER_MASK(state->fbzmode)) {
+	if (FBZMODE_AUX_BUFFER_MASK(state->fbzmode) && state->aux >= 0) {
+		struct vgl_image* depth = &gpu.image[state->aux];
+		int area = (right - left) * (bottom - top);
 		mask |= GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT;
-		vgl_depth_scale_set(job, command - (const struct vgl_command*)job->command.data + 1);
+		/* a clear of a part keeps the scale used by the rest of the buffer */
+		if (!gpu.is_shared || area >= depth->clear_area) {
+			depth->clear_area = area;
+			vgl_depth_scale_set(job, command - (const struct vgl_command*)job->command.data + 1, state->aux);
+		}
 		gl->DepthMask(1);
-		osd_gl_clear_depth(gl, vgl_depth_get(state->fbzmode, state->zacolor & 0xffff));
+		osd_gl_clear_depth(gl, vgl_depth_get(state->fbzmode, state->zacolor & 0xffff, depth->depth_scale));
 	}
 	if (mask)
 		gl->Clear(mask);
@@ -1466,9 +2082,12 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 	struct vgl_program_key key = { 0 };
 	struct vgl_program* program;
 	int left = MAX(state->left, 0), top = MAX(state->top, 0);
-	int right = MIN(state->right, gpu.width), bottom = MIN(state->bottom, gpu.height);
+	const struct vgl_image* image = &gpu.image[state->target];
+	int right = MIN(state->right, image->width), bottom = MIN(state->bottom, image->height);
 	int color_mask, depth_mask, depth_function;
-	float scale = FBZMODE_WBUFFER_SELECT(state->fbzmode) ? gpu.depth_scale : 0;
+	float depth_scale = state->aux >= 0 ? gpu.image[state->aux].depth_scale : 1;
+	float scale = FBZMODE_WBUFFER_SELECT(state->fbzmode) ? depth_scale : 0;
+	unsigned i;
 	float bias = 0, constant = 0;
 	int is_constant = 0;
 
@@ -1491,6 +2110,11 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 				key.tex1 = state->tmu[1].texmode & TEXMODE_EQUATION_MASK;
 			if (vgl_is_scaled() && (key.tex0 != TEXMODE_NONE || key.tex1 != TEXMODE_NONE))
 				key.pixels |= TEXTURE_LIMIT;
+			for (i = 0; i < MAX_TMU; ++i)
+				if (state->tmu[i].texmode != TEXMODE_NONE && state->tmu[i].image >= 0)
+					key.pixels |= TEXTURE_IMAGE(i)
+						| (TEXMODE_CLAMP_S(state->tmu[i].texmode) ? TEXTURE_IMAGE_CLAMP_S(i) : 0)
+						| (TEXMODE_CLAMP_T(state->tmu[i].texmode) ? TEXTURE_IMAGE_CLAMP_T(i) : 0);
 		}
 	}
 	program = vgl_program_get(&key);
@@ -1513,7 +2137,7 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 		}
 		if (FBZMODE_DEPTH_SOURCE_COMPARE(state->fbzmode)) {
 			is_constant = 1;
-			constant = vgl_depth_get(state->fbzmode, state->zacolor & 0xffff);
+			constant = vgl_depth_get(state->fbzmode, state->zacolor & 0xffff, depth_scale);
 		} else if (FBZMODE_ENABLE_DEPTH_BIAS(state->fbzmode)) {
 			bias = (INT16)state->zacolor;
 		}
@@ -1530,10 +2154,10 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 	gl->Enable(GL_SCISSOR_TEST);
 	vgl_scissor_set(left, top, right, bottom);
 
-	gl->Uniform2f(program->scale, 2.0f / gpu.width, 2.0f / gpu.height);
+	gl->Uniform2f(program->scale, 2.0f / image->width, 2.0f / image->height);
 	if (pixels & PIXELS_ENABLE) {
 		/* a constant depth when not written with the pixels */
-		gl->Uniform4f(program->depth, scale, state->zacolor & 0xffff, 1, vgl_depth_get(state->fbzmode, state->zacolor & 0xffff));
+		gl->Uniform4f(program->depth, scale, state->zacolor & 0xffff, 1, vgl_depth_get(state->fbzmode, state->zacolor & 0xffff, depth_scale));
 	} else {
 		/* the bias is added to a logarithm of W */
 		gl->Uniform4f(program->depth, scale, scale ? pow(2, -bias / 4096) : bias / 65535, is_constant, constant);
@@ -1558,7 +2182,16 @@ static void vgl_state_set(const struct vgl_state* state, unsigned pixels)
 	if (!(pixels & PIXELS_ENABLE)) {
 		/* the hardware truncates the level instead of rounding it */
 		if (program->bias >= 0)
-			gl->Uniform4f(program->bias, state->tmu[0].lodbias / 256.0f - 0.5f, state->tmu[1].lodbias / 256.0f - 0.5f, 0, 0);
+			gl->Uniform4f(program->bias, state->tmu[0].lodbias / 256.0f - (state->tmu[0].trilinear ? 0 : 0.5f), state->tmu[1].lodbias / 256.0f - 0.5f, 0, 0);
+		for (i = 0; i < MAX_TMU; ++i) {
+			if (program->image[i] >= 0) {
+				const struct vgl_tmu* t = &state->tmu[i];
+				const struct vgl_image* texture = &gpu.image[t->image];
+				int first = MIN(t->lodmin >> 8, 8);
+				gl->Uniform4f(program->image[i], MAX(t->width >> first, 1) / (float)texture->width, MAX(t->height >> first, 1) / (float)texture->height,
+					0.5f / texture->image_width, 0.5f / texture->image_height);
+			}
+		}
 		if (state->tmu[1].texmode != TEXMODE_NONE) {
 			gl->ActiveTexture(GL_TEXTURE0 + 1);
 			vgl_texture_bind(1, &state->tmu[1]);
@@ -1592,7 +2225,8 @@ static void vgl_pixels(const struct vgl_job* job, const struct vgl_command* comm
 	const struct vgl_pixel* pixel = (const struct vgl_pixel*)job->pixel.data + command->first;
 	const UINT16* depth = (const UINT16*)job->depth.data + command->first;
 	unsigned flags = PIXELS_ENABLE;
-	int left = gpu.width, top = gpu.height, right = 0, bottom = 0;
+	const struct vgl_image* image = &gpu.image[state->target];
+	int left = image->width, top = image->height, right = 0, bottom = 0;
 	int width, height, y;
 	unsigned i, written = 0;
 
@@ -1602,8 +2236,8 @@ static void vgl_pixels(const struct vgl_job* job, const struct vgl_command* comm
 		top = MIN(top, pixel[i].y);
 		bottom = MAX(bottom, pixel[i].y + 1);
 	}
-	right = MIN(right, gpu.width);
-	bottom = MIN(bottom, gpu.height);
+	right = MIN(right, image->width);
+	bottom = MIN(bottom, image->height);
 	width = right - left;
 	height = bottom - top;
 	if (width <= 0 || height <= 0)
@@ -1629,7 +2263,7 @@ static void vgl_pixels(const struct vgl_job* job, const struct vgl_command* comm
 	if (written != (unsigned)width * height)
 		flags |= PIXELS_MASK;
 
-	vgl_target_bind(state->target);
+	vgl_target_bind(state->target, state->aux);
 	vgl_state_set(state, flags);
 	if (flags & (PIXELS_DEPTH | PIXELS_MASK)) {
 		gl->ActiveTexture(GL_TEXTURE0 + 1);
@@ -1644,6 +2278,115 @@ static void vgl_pixels(const struct vgl_job* job, const struct vgl_command* comm
 	++gpu.draws;
 }
 
+/**
+ * Store in an image the rows prepared by the CPU.
+ */
+static void vgl_load(const struct vgl_command* command, const void* data)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	const struct vgl_image* image = &gpu.image[command->tmu];
+
+	gl->ActiveTexture(GL_TEXTURE0);
+	if (image->kind == IMAGE_RAW) {
+		gl->BindTexture(GL_TEXTURE_2D, image->texture);
+		gl->TexSubImage2D(GL_TEXTURE_2D, 0, 0, command->page, image->width, command->count, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		return;
+	}
+	gl->BindTexture(GL_TEXTURE_2D, gpu.pixel_color);
+	gl->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image->width, command->count, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	gl->BindFramebuffer(GL_FRAMEBUFFER, gpu.pixel_framebuffer);
+	gl->FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gpu.pixel_color, 0);
+	gl->BindFramebuffer(GL_DRAW_FRAMEBUFFER, image->framebuffer);
+	gl->Disable(GL_SCISSOR_TEST);
+	gl->ColorMask(1, 1, 1, 1);
+	gl->BlitFramebuffer(0, 0, image->width, command->count, 0, (int)(command->page * image->scale_y + 0.5f),
+		image->image_width, (int)((command->page + command->count) * image->scale_y + 0.5f), GL_COLOR_BUFFER_BIT, GL_NEAREST);
+	gpu.bound = gpu.bound_aux = -1;
+}
+
+/**
+ * Copy a rectangle between two images.
+ */
+static void vgl_copy(const struct vgl_job* job, const struct vgl_command* command)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	const struct vgl_copy* c = (const struct vgl_copy*)job->copy.data + command->first;
+	const struct vgl_image* source = &gpu.image[c->source];
+	const struct vgl_image* target = &gpu.image[c->target];
+	int y0 = c->step > 0 ? c->source_y : c->source_y + 1;
+	int y1 = y0 + c->step * c->height;
+	int is_whole, color;
+
+	if (source->kind == IMAGE_COLOR) {
+		gl->BindFramebuffer(GL_READ_FRAMEBUFFER, source->framebuffer);
+		gl->BindFramebuffer(GL_DRAW_FRAMEBUFFER, target->framebuffer);
+		gl->Disable(GL_SCISSOR_TEST);
+		gl->ColorMask(1, 1, 1, 1);
+		gl->BlitFramebuffer((int)(c->source_x * source->scale_x + 0.5f), (int)(y0 * source->scale_y + 0.5f),
+			(int)((c->source_x + c->width) * source->scale_x + 0.5f), (int)(y1 * source->scale_y + 0.5f),
+			(int)(c->x * target->scale_x + 0.5f), (int)(c->y * target->scale_y + 0.5f),
+			(int)((c->x + c->width) * target->scale_x + 0.5f), (int)((c->y + c->height) * target->scale_y + 0.5f),
+			GL_COLOR_BUFFER_BIT, GL_NEAREST);
+		gpu.bound = gpu.bound_aux = -1;
+		++gpu.draws;
+		return;
+	}
+
+	/* the framebuffers to copy the depth need also a color of the same size, that doesn't change */
+	for (color = 0; color < IMAGE_MAX; ++color)
+		if (gpu.image[color].kind == IMAGE_COLOR && gpu.image[color].texture && gpu.image[color].width == target->width && gpu.image[color].height >= target->height)
+			break;
+	if (color == IMAGE_MAX)
+		return;
+	is_whole = c->width * c->height >= target->clear_area;
+
+	if (source->kind == IMAGE_DEPTH) {
+		if (is_whole) {
+			gpu.image[c->target].clear_area = c->width * c->height;
+			gpu.image[c->target].depth_scale = source->depth_scale;
+		}
+		/* clear the parts never written */
+		vgl_target_bind(color, c->target);
+		vgl_target_bind(color, c->source);
+		gl->BindFramebuffer(GL_DRAW_FRAMEBUFFER, gpu.pixel_framebuffer);
+		gl->FramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gpu.image[color].texture, 0);
+		gl->FramebufferRenderbuffer(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, target->depth);
+		gl->Disable(GL_SCISSOR_TEST);
+		gl->DepthMask(1);
+		gl->BlitFramebuffer((int)(c->source_x * source->scale_x + 0.5f), (int)(y0 * source->scale_y + 0.5f),
+			(int)((c->source_x + c->width) * source->scale_x + 0.5f), (int)(y1 * source->scale_y + 0.5f),
+			(int)(c->x * target->scale_x + 0.5f), (int)(c->y * target->scale_y + 0.5f),
+			(int)((c->x + c->width) * target->scale_x + 0.5f), (int)((c->y + c->height) * target->scale_y + 0.5f),
+			GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+		gl->FramebufferRenderbuffer(GL_DRAW_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, 0);
+		gpu.bound = gpu.bound_aux = -1;
+	} else {
+		struct vgl_state state;
+
+		memset(&state, 0, sizeof(state));
+		state.target = color;
+		state.aux = c->target;
+		state.raw = 1;
+		state.present = PRESENT_DEPTH;
+		state.fbzmode = c->fbzmode;
+		state.right = target->width;
+		state.bottom = target->height;
+		if (is_whole) {
+			gpu.image[c->target].clear_area = c->width * c->height;
+			vgl_depth_scale_set(job, command - (const struct vgl_command*)job->command.data + 1, c->target);
+		}
+		vgl_target_bind(color, c->target);
+		vgl_state_set(&state, PIXELS_ENABLE | PIXELS_RAW | PIXELS_DEPTH);
+		gl->ActiveTexture(GL_TEXTURE0 + 1);
+		gl->BindTexture(GL_TEXTURE_2D, source->texture);
+		gl->ActiveTexture(GL_TEXTURE0);
+		gl->BindTexture(GL_TEXTURE_2D, source->texture);
+		vgl_quad(c->x, c->y, c->width, c->height, c->source_x / (float)source->width, y0 / (float)source->height,
+			(c->source_x + c->width) / (float)source->width, y1 / (float)source->height);
+	}
+	++gpu.draws;
+}
+
 static void vgl_job_run(const struct vgl_job* job, int visible)
 {
 	const struct osd_gl_api* gl = &gpu.api;
@@ -1651,15 +2394,16 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 	unsigned i, j, current = 0xffffffff;
 
 	++gpu.job;
+	vgl_size_set(job->width, job->height);
 	if (visible) {
-		vgl_size_set(job->width, job->height);
 		if (job->vertex.count) {
 			gl->BindBuffer(GL_ARRAY_BUFFER, gpu.vertex_buffer);
 			gl->BufferData(GL_ARRAY_BUFFER, job->vertex.count * sizeof(struct vgl_vertex), job->vertex.data, GL_STREAM_DRAW);
 			vgl_limit_send(job);
 		}
-		if (!job->cleared)
-			vgl_depth_scale_set(job, 0);
+		/* the shared buffers keep the scale of the last clear, also done before the swap */
+		if (!gpu.is_shared && !(job->cleared & (1U << DEPTH_INDEX)))
+			vgl_depth_scale_set(job, 0, DEPTH_INDEX);
 		++gpu.drawn;
 	} else {
 		++gpu.replaced;
@@ -1693,6 +2437,25 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 			gl->BindTexture(GL_TEXTURE_2D, gpu.fog);
 			gl->TexImage2D(GL_TEXTURE_2D, 0, GL_R8, 64, 1, 0, GL_RED, GL_UNSIGNED_BYTE, data);
 			break;
+		case VGL_IMAGE :
+			vgl_image_start(c->tmu, c->page, c->count);
+			current = 0xffffffff;
+			break;
+		case VGL_ROWS :
+			if ((int)c->count > gpu.image[c->tmu].height)
+				vgl_image_resize(c->tmu, gpu.image[c->tmu].width, c->count);
+			current = 0xffffffff;
+			break;
+		case VGL_LOAD :
+			if (visible)
+				vgl_load(c, data);
+			current = 0xffffffff;
+			break;
+		case VGL_COPY :
+			if (visible)
+				vgl_copy(job, c);
+			current = 0xffffffff;
+			break;
 		case VGL_CLEAR :
 			if (visible)
 				vgl_clear(job, c, &states[c->state]);
@@ -1706,7 +2469,7 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 		case VGL_DRAW :
 			if (!visible)
 				break;
-			vgl_target_bind(states[c->state].target);
+			vgl_target_bind(states[c->state].target, states[c->state].aux);
 			if (current != c->state) {
 				current = c->state;
 				vgl_state_set(&states[c->state], 0);
@@ -1722,56 +2485,84 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 }
 
 /**
- * Check if a following job redraws the same buffer from the start, with
- * the frames skipped or late.
+ * Check if the following jobs draw again from the start all the images of a job
+ * without using them, with the frames skipped or late.
  */
 static int vgl_job_is_replaced(unsigned index)
 {
 	unsigned targets = jobs[index % JOB_MAX].targets;
 
-	for (++index; index != job_published; ++index) {
+	for (++index; index != job_published && targets; ++index) {
 		const struct vgl_job* next = &jobs[index % JOB_MAX];
-		if (!next->cleared)
+		if (next->needed & targets)
 			return 0;
-		if (next->targets == targets)
-			return 1;
+		targets &= ~next->cleared;
 	}
-	return 0;
+	return !targets;
 }
 
 /**
- * Apply the CLUT to the displayed buffer.
+ * Draw the monitors with the CLUT applied. The ones not updated keep their image,
+ * as their buffer can be already used for the next frame.
  */
 static void vgl_screen_draw(void)
 {
 	const struct osd_gl_api* gl = &gpu.api;
+	int width = (int)(display.width * gpu.output_x + 0.5f);
+	int height = (int)(display.height * gpu.output_y + 0.5f);
+	unsigned update = display.update;
+	unsigned i;
 
-	if (gpu.screen_valid && gpu.screen_target == display.target && gpu.screen_clut == display.clut_version)
-		return;
-	gpu.screen_valid = 1;
-	gpu.screen_target = display.target;
+	display.update = 0;
+	if (gpu.screen_clut != display.clut_version || gpu.screen_width != width || gpu.screen_height != height) {
+		gpu.screen_valid = 0;
+		update = (1 << MONITOR_MAX) - 1;
+	}
+	if (gpu.screen_width != width || gpu.screen_height != height) {
+		if (gpu.screen)
+			gl->DeleteTextures(1, &gpu.screen);
+		gpu.screen = osd_gl_target_resize(gl, gpu.screen_framebuffer, 0, 0, 0, width, height);
+		gpu.screen_width = width;
+		gpu.screen_height = height;
+	}
 	gpu.screen_clut = display.clut_version;
 
-	gl->ActiveTexture(GL_TEXTURE0 + 1);
-	gl->BindTexture(GL_TEXTURE_2D, gpu.clut);
-	if (gpu.clut_version != display.clut_version) {
-		UINT32 clut[33];
-		int i;
-		gpu.clut_version = display.clut_version;
-		for (i = 0; i < 33; ++i)
-			clut[i] = vgl_color_swap(display.clut[i]);
-		gl->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 33, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, clut);
+	for (i = 0; i < MONITOR_MAX; ++i) {
+		const struct vgl_monitor* m = &display.monitor[i];
+		const struct vgl_image* image = &gpu.image[m->target];
+		float u0, v0, u1, v1;
+
+		if (!m->width || !((update >> i) & 1) || !image->texture || (((gpu.screen_valid >> i) & 1) && gpu.screen_target[i] == m->target))
+			continue;
+		gpu.screen_valid |= 1U << i;
+		gpu.screen_target[i] = m->target;
+
+		gl->ActiveTexture(GL_TEXTURE0 + 1);
+		gl->BindTexture(GL_TEXTURE_2D, gpu.clut);
+		if (gpu.clut_version != display.clut_version) {
+			UINT32 clut[33];
+			int j;
+			gpu.clut_version = display.clut_version;
+			for (j = 0; j < 33; ++j)
+				clut[j] = vgl_color_swap(display.clut[j]);
+			gl->TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 33, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, clut);
+		}
+		gl->ActiveTexture(GL_TEXTURE0);
+		gl->BindTexture(GL_TEXTURE_2D, image->texture);
+		gl->BindFramebuffer(GL_FRAMEBUFFER, gpu.screen_framebuffer);
+		gl->Viewport(0, 0, width, height);
+		gl->Disable(GL_SCISSOR_TEST);
+		gl->Disable(GL_DEPTH_TEST);
+		gl->Disable(GL_BLEND);
+		gl->ColorMask(1, 1, 1, 1);
+		gl->UseProgram(gpu.screen_program);
+		u0 = (m->source_x + (m->flip ? m->width : 0)) / (float)image->width;
+		u1 = (m->source_x + (m->flip ? 0 : m->width)) / (float)image->width;
+		v0 = (m->source_y + (m->flip ? m->height : 0)) / (float)image->height;
+		v1 = (m->source_y + (m->flip ? 0 : m->height)) / (float)image->height;
+		vgl_quad(2.0f * m->x / display.width - 1, 2.0f * m->y / display.height - 1,
+			2.0f * m->width / display.width, 2.0f * m->height / display.height, u0, v0, u1, v1);
 	}
-	gl->ActiveTexture(GL_TEXTURE0);
-	gl->BindTexture(GL_TEXTURE_2D, gpu.target[display.target]);
-	gl->BindFramebuffer(GL_FRAMEBUFFER, gpu.screen_framebuffer);
-	gl->Viewport(0, 0, gpu.image_width, gpu.image_height);
-	gl->Disable(GL_SCISSOR_TEST);
-	gl->Disable(GL_DEPTH_TEST);
-	gl->Disable(GL_BLEND);
-	gl->ColorMask(1, 1, 1, 1);
-	gl->UseProgram(gpu.screen_program);
-	vgl_quad(-1, -1, 2, 2, 0, 0, 1, 1);
 }
 
 static void vgl_frame(struct osd_gl_image* image)
@@ -1779,7 +2570,7 @@ static void vgl_frame(struct osd_gl_image* image)
 	const struct osd_gl_api* gl = &gpu.api;
 	unsigned head = job_head;
 
-	gpu.bound = -1;
+	gpu.bound = gpu.bound_aux = -1;
 	if (head != job_published) {
 		gl->Disable(GL_DITHER);
 		gl->Disable(GL_CULL_FACE);
@@ -1793,20 +2584,26 @@ static void vgl_frame(struct osd_gl_image* image)
 	vgl_texture_evict();
 
 	memset(image, 0, sizeof(*image));
-	if (display.visible && gpu.width) {
-		image->texture = gpu.target[display.target];
-		if (!display.clut_identity) {
+	if (display.visible && gpu.image[display.monitor[0].target].texture) {
+		const struct vgl_monitor* m = &display.monitor[0];
+		const struct vgl_image* source = &gpu.image[m->target];
+		if (display.clut_identity && !display.monitor[1].width) {
+			image->texture = source->texture;
+			image->x = m->x;
+			image->y = m->y;
+			image->width = MIN(m->width, source->width - m->source_x);
+			image->height = MIN(m->height, source->height - m->source_y);
+			image->u0 = m->source_x / (float)source->width;
+			image->v0 = m->source_y / (float)source->height;
+			image->u1 = (m->source_x + image->width) / (float)source->width;
+			image->v1 = (m->source_y + image->height) / (float)source->height;
+		} else {
 			vgl_screen_draw();
 			image->texture = gpu.screen;
+			image->width = display.width;
+			image->height = display.height;
+			image->u1 = image->v1 = 1;
 		}
-		image->x = display.x;
-		image->y = display.y;
-		image->width = MIN(display.width, gpu.width - display.x);
-		image->height = MIN(display.height, gpu.height - display.y);
-		image->u0 = display.x / (float)gpu.width;
-		image->v0 = display.y / (float)gpu.height;
-		image->u1 = (display.x + image->width) / (float)gpu.width;
-		image->v1 = (display.y + image->height) / (float)gpu.height;
 	}
 
 	/* the state expected by the OSD */
@@ -1841,16 +2638,31 @@ static int vgl_create(const struct osd_gl_api* api)
 		free(program);
 	}
 	gpu.texture_bytes = gpu.texture_count = 0;
-	gpu.width = gpu.height = gpu.image_width = gpu.image_height = 0;
-	memset(gpu.target, 0, sizeof(gpu.target));
-	gpu.screen = gpu.pixel_color = gpu.pixel_aux = gpu.depth = 0;
+	gpu.width = gpu.height = 0;
+	gpu.output_x = gpu.output_y = 0;
+	for (i = 0; i < IMAGE_MAX; ++i) {
+		struct vgl_image* image = &gpu.image[i];
+		int kind = image->kind, width = image->width, height = image->height;
+		memset(image, 0, sizeof(*image));
+		image->attached = -1;
+		/* the emulation doesn't declare again the size of the shared buffers */
+		if (gpu.is_shared) {
+			vgl_image_start(i, kind, width);
+			image->height = height;
+		}
+	}
+	gpu.screen = 0;
+	gpu.screen_width = gpu.screen_height = 0;
 	gpu.screen_valid = 0;
 	gpu.clut_version = 0;
-	gpu.depth_scale = 1;
+	gl->GenFramebuffers(1, &gpu.screen_framebuffer);
+	gl->GenFramebuffers(1, &gpu.pixel_framebuffer);
 
 	gl->ActiveTexture(GL_TEXTURE0);
 	gpu.fog = vgl_image_create(64, 1, GL_R8, GL_RED, GL_LINEAR);
 	gpu.clut = vgl_image_create(33, 1, GL_RGBA8, GL_RGBA, GL_LINEAR);
+	gpu.pixel_color = vgl_image_create(1, 1, GL_RGBA8, GL_RGBA, GL_NEAREST);
+	gpu.pixel_aux = vgl_image_create(1, 1, GL_RGBA8, GL_RGBA, GL_NEAREST);
 
 	gl->GenVertexArrays(1, &gpu.vertex_array);
 	gl->GenBuffers(1, &gpu.vertex_buffer);
@@ -1919,10 +2731,15 @@ static void voodoo_gl_stop(void)
 		free(jobs[i].pixel.data);
 		free(jobs[i].depth.data);
 		free(jobs[i].data.data);
+		free(jobs[i].copy.data);
 	}
 	memset(jobs, 0, sizeof(jobs));
 	free(gpu.limit.data);
 	memset(&gpu.limit, 0, sizeof(gpu.limit));
+	if (gpu.ram[1] != gpu.ram[0])
+		free(gpu.ram[1]);
+	free(gpu.ram[0]);
+	gpu.ram[0] = gpu.ram[1] = 0;
 }
 
 void voodoo_gl_start(voodoo_state* v, UINT32 tmem0, UINT32 tmem1)
@@ -1931,13 +2748,24 @@ void voodoo_gl_start(voodoo_state* v, UINT32 tmem0, UINT32 tmem1)
 
 	v->gl_present = 1;
 	memset(&emu, 0, sizeof(emu));
+	emu.is_shared = v->type >= VOODOO_BANSHEE;
 	emu.pages[0] = tmem0 >> VOODOO_GL_PAGE_SHIFT;
 	emu.pages[1] = tmem1 >> VOODOO_GL_PAGE_SHIFT;
 	emu.width = 640;
 	emu.height = 480;
 	memset(&display, 0, sizeof(display));
+	for (i = 0; i < MONITOR_MAX; ++i)
+		display.monitor[i].target = emu.is_shared ? -1 : 0;
 	job_head = job_tail = job_published = 0;
 	vgl_job_reset(vgl_job_open());
+	gpu.is_shared = emu.is_shared;
+	memset(gpu.image, 0, sizeof(gpu.image));
+	gpu.mask[0] = tmem0 - 1;
+	gpu.mask[1] = (emu.is_shared ? tmem0 : tmem1) - 1;
+	gpu.ram[0] = calloc(1, tmem0);
+	gpu.ram[1] = emu.is_shared ? gpu.ram[0] : calloc(1, MAX(tmem1, PAGE_SIZE));
+	if (!gpu.ram[0] || !gpu.ram[1])
+		fatalerror("Out of memory for the Voodoo textures\n");
 	gpu.version = 1;
 	gpu.drawn = gpu.replaced = gpu.triangles = gpu.draws = gpu.decoded = gpu.pages = gpu.pixels = gpu.programs = 0;
 	gpu.decoded_bytes = 0;
@@ -1945,7 +2773,8 @@ void voodoo_gl_start(voodoo_state* v, UINT32 tmem0, UINT32 tmem1)
 	osd_gl_renderer_set(&vgl_renderer);
 
 	/* some games never write the CLUT, start with the linear one of the software rendering */
-	for (i = 0; i <= 32; ++i)
-		v->fbi.clut[i] = MAKE_RGB(MIN(i * 8, 255), MIN(i * 8, 255), MIN(i * 8, 255));
+	if (v->type <= VOODOO_2)
+		for (i = 0; i <= 32; ++i)
+			v->fbi.clut[i] = MAKE_RGB(MIN(i * 8, 255), MIN(i * 8, 255), MIN(i * 8, 255));
 }
 

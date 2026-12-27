@@ -31,7 +31,13 @@
  * The 603 has more instructions: the floating point ones, the accesses with
  * update, and the ones that call the handler of the interpreter. Its blocks
  * continue after a store, and the loops that only wait for an interrupt end
- * immediately the time slice.
+ * immediately the time slice, the ones recognized by their instructions and
+ * the ones declared by the driver. The accesses outside of the RAM in the
+ * regions chosen by the driver call the bus handler without leaving the
+ * block, with the exact time.
+ *
+ * The RAM can have a mirror, in address bits removed before the check of the
+ * access. Konami Viper uses pointers in both the copies.
  *
  * Performance experiments on x86-64 used the first 721 frames of Evil
  * Night and Tobe! Polystars, in that order. The following changes were
@@ -495,6 +501,8 @@ static unsigned ppc602_jit_memory(UINT32 op)
 	case 695 : return 4 | PPC602_JIT_FLOAT | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* stfsux */
 	case 727 : return 8 | PPC602_JIT_FLOAT | PPC602_JIT_STORE; /* stfdx */
 	case 759 : return 8 | PPC602_JIT_FLOAT | PPC602_JIT_STORE | PPC602_JIT_UPDATE; /* stfdux */
+	case 790 : return 2 | PPC602_JIT_REVERSE; /* lhbrx */
+	case 918 : return 2 | PPC602_JIT_REVERSE | PPC602_JIT_STORE; /* sthbrx */
 	case 983 : return 4 | PPC602_JIT_INTEGER_WORD | PPC602_JIT_FLOAT | PPC602_JIT_STORE; /* stfiwx */
 	}
 	return 0;
@@ -558,6 +566,7 @@ static void ppc602_jit_emit_memory(struct sljit_compiler* c, const struct ppc602
 	int store = (flags & PPC602_JIT_STORE) != 0;
 	UINT32 displacement = (UINT32)SIMM16 - ram->start;
 	UINT32 lane = size == 8 ? 0 : size == 4 ? DWORD_XOR_BE(0) : size == 2 ? WORD2_XOR_BE(0) : BYTE8_XOR_BE(0);
+	sljit_s32 reverse = size == 2 ? SLJIT_REV32_U16 : SLJIT_REV32;
 	sljit_s32 move = size == 4 ? SLJIT_MOV32 : size == 2 ? SLJIT_MOV_U16 : SLJIT_MOV_U8;
 
 	if ((op >> 26) == 31) {
@@ -572,6 +581,11 @@ static void ppc602_jit_emit_memory(struct sljit_compiler* c, const struct ppc602
 	else
 		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(displacement));
 
+	/* the region with a mirror starts at 0, and the address with all the bits is still needed outside of it */
+	if (ram->mirror) {
+		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R1, 0, SLJIT_R0, 0);
+		sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(~ram->mirror));
+	}
 	exit->outside = sljit_emit_cmp(c, SLJIT_GREATER | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, ram->size - size);
 	if (size > 1) {
 		sljit_emit_op2u(c, SLJIT_AND32 | SLJIT_SET_Z, SLJIT_R0, 0, SLJIT_IMM, size - 1);
@@ -585,7 +599,13 @@ static void ppc602_jit_emit_memory(struct sljit_compiler* c, const struct ppc602
 		exit->code_write = ppc602_jit_emit_store_guard(c, ram);
 
 	/* Save the guest address before adjusting byte lanes. Commit RA after the access. */
-	if (flags & PPC602_JIT_UPDATE)
+	if ((flags & PPC602_JIT_UPDATE) && ram->mirror) {
+		/* compute it again, as the offset is without the mirror bits */
+		if ((op >> 26) == 31)
+			sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R2, 0, PPC602_JIT_STATE(r[RA]), PPC602_JIT_STATE(r[RB]));
+		else
+			sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R2, 0, PPC602_JIT_STATE(r[RA]), PPC602_JIT_IMMEDIATE((UINT32)SIMM16));
+	} else if (flags & PPC602_JIT_UPDATE)
 		sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R2, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
 	if (lane)
 		sljit_emit_op2(c, SLJIT_XOR32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, lane);
@@ -618,12 +638,12 @@ static void ppc602_jit_emit_memory(struct sljit_compiler* c, const struct ppc602
 		sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_STATE(r[RS]));
 		sljit_emit_op1(c, move, SLJIT_MEM1(SLJIT_R1), 0, SLJIT_R0, 0);
 	} else if (store) {
-		sljit_emit_op1(c, (flags & PPC602_JIT_REVERSE) ? SLJIT_REV32 : SLJIT_MOV32, SLJIT_R2, 0, PPC602_JIT_STATE(r[RS]));
+		sljit_emit_op1(c, (flags & PPC602_JIT_REVERSE) ? reverse : SLJIT_MOV32, SLJIT_R2, 0, PPC602_JIT_STATE(r[RS]));
 		sljit_emit_op1(c, move, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0, SLJIT_R2, 0);
 	} else {
 		sljit_emit_op1(c, (flags & PPC602_JIT_SIGNED) ? SLJIT_MOV32_S16 : move, SLJIT_R1, 0, SLJIT_MEM2(SLJIT_R1, SLJIT_R0), 0);
 		if (flags & PPC602_JIT_REVERSE)
-			sljit_emit_op1(c, SLJIT_REV32, SLJIT_R1, 0, SLJIT_R1, 0);
+			sljit_emit_op1(c, reverse, SLJIT_R1, 0, SLJIT_R1, 0);
 		sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_STATE(r[RT]), SLJIT_R1, 0);
 	}
 	if (flags & PPC602_JIT_UPDATE)
@@ -657,7 +677,7 @@ static int ppc603_jit_callable(UINT32 op)
 		case 19 : case 144 : /* mfcr, mtcrf */
 		case 24 : case 536 : case 792 : /* slw, srw, sraw */
 		case 26 : /* cntlzw */
-		case 54 : case 86 : case 246 : case 278 : case 470 : case 854 : case 982 : case 1014 : /* cache, without effect */
+		case 54 : case 86 : case 246 : case 278 : case 470 : case 854 : case 982 : /* cache, without effect */
 		case 200 : case 712 : case 232 : case 744 : case 234 : case 746 : case 714 : /* subfze, subfme, addme, addzeo */
 		case 284 : case 412 : case 476 : /* eqv, orc, nand */
 		case 459 : case 971 : case 491 : case 1003 : /* divwu, divw */
@@ -680,7 +700,7 @@ static int ppc603_jit_no_effect(UINT32 op)
 	if ((op >> 26) != 31)
 		return 0;
 	switch ((op >> 1) & 0x3ff) {
-	case 54 : case 86 : case 246 : case 278 : case 470 : case 854 : case 982 : case 1014 :
+	case 54 : case 86 : case 246 : case 278 : case 470 : case 854 : case 982 :
 		return 1;
 	}
 	return 0;
@@ -714,20 +734,39 @@ static void SLJIT_FUNC ppc603_jit_timed(UINT32 op, INT32 budget)
 	ppc_icount += used;
 }
 
+enum ppc603_jit_access_result {
+	PPC603_JIT_ACCESS_NONE,
+	PPC603_JIT_ACCESS_DONE,
+	PPC603_JIT_ACCESS_LEAVE /* done, but the block must end */
+};
+
 /**
  * Calls the handler of an access outside of the RAM, if the driver allows it.
+ *
+ * The bus handler sees the exact time. If it raises an interrupt, or it
+ * changes the time slice, for example to start a timer, the native code must
+ * end after this instruction like the interpreter.
  */
-static INT32 SLJIT_FUNC ppc603_jit_access(UINT32 op, UINT32 address)
+static INT32 SLJIT_FUNC ppc603_jit_access(UINT32 op, UINT32 address, INT32 budget)
 {
 	const struct ppc602_direct_map* map = &ppc602_direct_maps[cpu_getactivecpu()];
 	unsigned i;
 
 	for (i = 0; i < map->call_count; ++i)
 		if (address - map->calls[i].start < map->calls[i].size) {
+			int used = ppc603_jit_budget - budget;
+			int count, changed;
+
+			ppc_icount -= used;
+			count = ppc_icount;
 			ppc603_jit_handler(op)(op);
-			return 1;
+			changed = ppc_icount != count;
+			ppc_icount += used;
+			if (changed || ((MSR & MSR_EE) && ppc.interrupt_pending))
+				return PPC603_JIT_ACCESS_LEAVE;
+			return PPC603_JIT_ACCESS_DONE;
 		}
-	return 0;
+	return PPC603_JIT_ACCESS_NONE;
 }
 
 static int ppc603_jit_is_timed(UINT32 op)
@@ -1270,8 +1309,34 @@ static int ppc603_jit_idle_loop(const UINT32* opcodes, unsigned first, unsigned 
 	return !(needed & written) && !(cr_needed & cr_written);
 }
 
+/**
+ * Checks if the branch ends one of the waiting loops declared by the driver.
+ *
+ * These loops are too complex to be recognized by their effects.
+ */
+static int ppc603_jit_idle_code(const struct ppc602_direct_map* map, const struct ppc602_direct_region* region, UINT32 pc)
+{
+	unsigned i, j;
+
+	for (i = 0; i < map->idle_count; ++i) {
+		unsigned length = map->idle_length[i];
+
+		/* the code can start before the block, but not before the region */
+		if (pc - region->start < length * 4)
+			continue;
+		for (j = 0; j < length; ++j)
+			if (map->idle_code[i][j] && map->idle_code[i][j] != ppc602_region_opcode(region, pc - (length - 1 - j) * 4))
+				break;
+		if (j == length)
+			return 1;
+	}
+	return 0;
+}
+
 struct ppc602_jit_context {
 	struct sljit_compiler* c;
+	const struct ppc602_direct_map* map;
+	const struct ppc602_direct_region* region;
 	struct jit_cache* cache;
 	const UINT32* opcodes;
 	UINT32 pc;
@@ -1301,7 +1366,8 @@ static void ppc602_jit_emit_transfer(struct ppc602_jit_context* ctx, unsigned fr
 #if JIT_CACHE_STATS
 	ppc602_jit_emit_block_stats(c, ctx->stats, ctx->readonly, cost);
 #endif
-	if (!fallthrough && index <= from && ppc603_jit_idle_loop(ctx->opcodes, index, from)) {
+	if (!fallthrough && ((index <= from && ppc603_jit_idle_loop(ctx->opcodes, index, from))
+		|| ppc603_jit_idle_code(ctx->map, ctx->region, pc))) {
 		/* wait for the next event */
 		ppc602_jit_emit_pc(c, pc, target);
 		sljit_emit_op1(c, SLJIT_MOV32, PPC602_JIT_BUDGET, SLJIT_IMM, 0);
@@ -1442,6 +1508,8 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 	if (!c)
 		return;
 	ctx.c = c;
+	ctx.map = map;
+	ctx.region = region;
 	ctx.cache = cache;
 	ctx.opcodes = opcodes;
 	ctx.pc = pc;
@@ -1523,13 +1591,20 @@ static void ppc602_jit_compile(struct jit_cache* cache, struct jit_block* block,
 	for (i = 0; i < length; ++i)
 		if (exits[i].outside) {
 			if (IS_PPC603() && map->call_count) {
-				/* the accesses that don't depend on the time call the bus and continue the block */
+				struct sljit_jump* none;
+
+				/* the accesses in the regions of the driver call the bus and continue the block */
 				sljit_set_label(exits[i].outside, sljit_emit_label(c));
-				sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R1, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
+				/* with a mirror R1 already has the address */
+				if (!ram->mirror)
+					sljit_emit_op2(c, SLJIT_ADD32, SLJIT_R1, 0, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(ram->start));
 				sljit_emit_op1(c, SLJIT_MOV32, SLJIT_R0, 0, PPC602_JIT_IMMEDIATE(opcodes[i]));
-				sljit_emit_icall(c, SLJIT_CALL, SLJIT_ARGS2(32, 32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(ppc603_jit_access));
-				sljit_set_label(sljit_emit_cmp(c, SLJIT_NOT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0), exits[i].resume);
-				exits[i].outside = sljit_emit_jump(c, SLJIT_JUMP);
+				sljit_emit_op2(c, SLJIT_SUB32, SLJIT_R2, 0, PPC602_JIT_BUDGET, SLJIT_IMM, prefix[i]);
+				sljit_emit_icall(c, SLJIT_CALL, SLJIT_ARGS3(32, 32, 32, 32), SLJIT_IMM, SLJIT_FUNC_ADDR(ppc603_jit_access));
+				sljit_set_label(sljit_emit_cmp(c, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, PPC603_JIT_ACCESS_DONE), exits[i].resume);
+				none = sljit_emit_cmp(c, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, PPC603_JIT_ACCESS_NONE);
+				ppc602_jit_emit_side_exit(c, pc + (i + 1) * 4, prefix[i] + 1);
+				exits[i].outside = none;
 			}
 #if JIT_CACHE_STATS
 			struct sljit_jump* guards[] = { exits[i].outside, exits[i].unaligned, exits[i].reserved, exits[i].code_write };

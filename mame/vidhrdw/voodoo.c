@@ -43,9 +43,6 @@
  *         renders @ 1 pixel/clock
  *         ultrafast clears @ 32 pixels/clock
  *
- *     still to be implemented:
- *         * trilinear textures
- *
  *     things to verify:
  *         * floating Z buffer
  *
@@ -169,7 +166,11 @@
  * they are queued, so the switch doesn't wait for the rendering.
  * The table of the specialized rasterizers is the MAME one before the 2021
  * rewrite, merged with the AdvanceMAME entries and with the ones profiled
- * on nbashowt, cartfury, sf2049, sfrush and hangplt.
+ * on nbashowt, cartfury, sf2049, sfrush and hangplt. The modes left out are
+ * drawn, when possible, by the family rasterizers: they have only the most
+ * used texture, color and blending equations as constants, and read the
+ * other modes from the registers, so a few of them cover all the Konami
+ * Viper games, that use hundreds of combinations.
  * The rasterizers clip the scanlines before the pixel loop, skip the
  * blending of the opaque pixels and the texture combination of the
  * identity equations, reuse the perspective lookup across the scanlines
@@ -178,10 +179,26 @@
  * The pipelined LFB writes store the depth as written, without the W/Z
  * conversion and the depth bias, else the Golden Tee Fore! golfer fails
  * the depth test and disappears.
- * With the OpenGL rendering, the triangles, the fills and the LFB writes of
- * the first Voodoo 1/2 board are drawn by the graphics card (voodoogl.c),
- * with the same registers and timing of the software rendering, that is
- * still used when the game reads the frame buffer.
+ * On the Banshee and the Voodoo 3 the LOD of the textures with perspective
+ * is computed from the texel footprint of each pixel, as the formula with a
+ * LOD base for each triangle gives LODs too coarse far from the origin of
+ * the texture, like in the cage of Jurassic Park III. With the trilinear
+ * filter and the LODs split between the two TMUs, the blending with the LOD
+ * fraction is reversed when the integer LOD is odd, as the TMU has the
+ * coarser LOD. The LOD is computed without divisions, from derivatives that
+ * are linear along the scanline, and it's constant when the texture has a
+ * single LOD enabled. A triangle that uses only TMU1 is drawn as one of
+ * TMU0, to share its rasterizers. The memory of the Banshee and the Voodoo 3
+ * is shared, so the queue is waited before sampling as texture a buffer still
+ * to draw, and before drawing in a memory still to sample, or used by a buffer
+ * with another layout, like the depth of the screen and the one of the
+ * off-screen images of Silent Scope EX. The stride of the displayed buffer is
+ * the one at the swap, and not the current one, that can be of an off-screen
+ * target, like in Xtrial Racing.
+ * With the OpenGL rendering, the triangles, the fills, the LFB writes and the
+ * copies of the 2D engine of the first board are drawn by the graphics card
+ * (voodoogl.c), with the same registers and timing of the software rendering,
+ * that is still used when the game reads the frame buffer.
  */
 
 #ifndef EXPAND_RASTERIZERS
@@ -241,6 +258,7 @@ static UINT32 banshee_fb_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
 static void banshee_io_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_mask);
 static UINT32 banshee_io_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
 static UINT32 banshee_rom_r(voodoo_state* v, offs_t offset, UINT32 mem_mask);
+static INT32 banshee_2d_w(voodoo_state* v, offs_t offset, UINT32 data);
 static INT32 fastfill(voodoo_state* v);
 static INT32 swapbuffer(voodoo_state* v, UINT32 data);
 static INT32 begin_triangle(voodoo_state* v);
@@ -254,6 +272,7 @@ static void dump_rasterizer_stats(voodoo_state* v);
 static void raster_generic_0tmu(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
 static void raster_generic_1tmu(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
 static void raster_generic_2tmu(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
+static poly_draw_scanline_func find_family_rasterizer(const raster_info* info);
 static void raster_fastfill(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
 static void voodoo_wait(voodoo_state* v);
 static void lookup_restore(voodoo_state* v);
@@ -266,7 +285,7 @@ static void lookup_restore(voodoo_state* v);
 #undef RASTERIZER_ENTRY
 
 #define RASTERIZER_ENTRY(fbzcp, alpha, fog, fbz, tex0, tex1) \
-	{ NULL, raster_ ## fbzcp ## _ ## alpha ## _ ## fog ## _ ## fbz ## _ ## tex0 ## _ ## tex1, FALSE, 0, 0, fbzcp, alpha, fog, fbz, tex0, tex1 },
+	{ NULL, raster_ ## fbzcp ## _ ## alpha ## _ ## fog ## _ ## fbz ## _ ## tex0 ## _ ## tex1, FALSE, FALSE, 0, 0, fbzcp, alpha, fog, fbz, tex0, tex1 },
 
 static const raster_info predef_raster_table[] =
 {
@@ -404,6 +423,10 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	v->banshee.io[io_pciInit0] = 0x01800040;
 	v->banshee.io[io_sipMonitor] = 0x40000000;
 	v->banshee.io[io_lfbMemoryConfig] = 0x000a2200;
+	if (type >= VOODOO_BANSHEE) {
+		v->fbi.lfb_base = (0x000a2200 & 0x1fff) << 10;
+		v->fbi.lfb_stride = ((0x000a2200 >> 13) & 7) + 9;
+	}
 	v->banshee.io[io_dramInit0] = 0x00579d29;
 	if (fbmem_in_mb == 16)
 		v->banshee.io[io_dramInit0] |= 0x0c000000;
@@ -415,16 +438,44 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 	/* do a soft reset to reset everything else */
 	soft_reset(v);
 
-	if (which == 0 && type <= VOODOO_2 && osd_gl_is_active())
+	if (which == 0 && osd_gl_is_active())
 		voodoo_gl_start(v, tmem0_in_mb << 20, tmem1_in_mb << 20);
 	return 0;
 }
 
 void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 {
+	voodoo_update_monitor(which, bitmap, cliprect, 0, cliprect->min_y, 0);
+}
+
+/**
+ * Update the image without showing the front buffer
+ *
+ * It's for the games with more monitors, when the one shown on the screen doesn't
+ * change. Return 1 if OpenGL keeps showing the previous image.
+ */
+int voodoo_update_skip(int which)
+{
+	voodoo_state* v = voodoo[which];
+
+	if (!v->gl_active)
+		return 0;
+	voodoo_gl_publish(v);
+	return 1;
+}
+
+/**
+ * Update the image of one of the monitors of a game that alternates them
+ *
+ * With OpenGL it's shown at the row y of the screen, optionally rotated by 180 degrees,
+ * and the return value is 1. In software it's drawn in the bitmap like voodoo_update().
+ */
+int voodoo_update_monitor(int which, mame_bitmap* bitmap, const rectangle* cliprect, int monitor, int row, int flip)
+{
 	voodoo_state* v = voodoo[which];
 	int drawbuf;
 	int statskey;
+	int rowpixels;
 	int x, y;
 
 	if (v->gl_present) {
@@ -434,8 +485,8 @@ void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 			voodoo_gl_resume(v);
 		}
 		if (v->gl_active) {
-			voodoo_gl_display(v, cliprect);
-			return;
+			voodoo_gl_display(v, cliprect, monitor, row, flip);
+			return 1;
 		}
 		osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
 	}
@@ -454,7 +505,7 @@ void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 	/* if we are blank, just fill with black */
 	if (v->type <= VOODOO_2 && FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u)) {
 		fillbitmap(bitmap, 0, cliprect);
-		return;
+		return 0;
 	}
 
 	/* if the CLUT is dirty, recompute the pens array */
@@ -525,9 +576,17 @@ void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 	if (code_pressed(KEYCODE_L))
 		drawbuf = v->fbi.backbuf;
 
+	/*
+	 * The Banshee has the stride of the displayed image separate from the one
+	 * of the render target, that may be a texture while the image is updated.
+	 */
+	rowpixels = v->fbi.rowpixels;
+	if (v->type >= VOODOO_BANSHEE && v->overlay_stride)
+		rowpixels = (v->banshee.io[io_vidProcCfg] & (1 << 25)) ? (v->overlay_stride & 0x7f) << 6 : v->overlay_stride >> 1;
+
 	/* copy from the current front buffer */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
-		UINT16* src = v->fbi.rgb[drawbuf] + y * v->fbi.rowpixels;
+		UINT16* src = v->fbi.rgb[drawbuf] + y * rowpixels;
 		UINT32* dst = (UINT32*)bitmap->line[y];
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 			dst[x] = v->fbi.pen[src[x]];
@@ -553,6 +612,7 @@ void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 				dst[x] = ((src[x] << 8) & 0xff0000) | ((src[x] >> 0) & 0xff00) | ((src[x] >> 8) & 0xff);
 		}
 	}
+	return 0;
 }
 
 void voodoo_reset(int which)
@@ -563,6 +623,27 @@ void voodoo_reset(int which)
 int voodoo_get_type(int which)
 {
 	return voodoo[which]->type;
+}
+
+/**
+ * Get the stride of the overlay of the Banshee, that is the image shown on the screen
+ *
+ * It's in units of 128 bytes if the overlay is tiled. It's the one of the front
+ * buffer, because the register is written before the swap.
+ */
+UINT32 voodoo_get_overlay_stride(int which)
+{
+	return voodoo[which]->overlay_stride;
+}
+
+/**
+ * Get the address in the frame buffer memory of the image shown on the screen
+ */
+UINT32 voodoo_get_overlay_address(int which)
+{
+	const voodoo_state* v = voodoo[which];
+
+	return (UINT8*)v->fbi.rgb[v->fbi.frontbuf] - (UINT8*)v->fbi.ram;
 }
 
 int voodoo_is_stalled(int which)
@@ -580,6 +661,11 @@ void voodoo_set_init_enable(int which, UINT32 newval)
 void voodoo_set_vblank_callback(int which, void (*vblank)(int))
 {
 	voodoo[which]->fbi.vblank_client = vblank;
+}
+
+void voodoo_set_pciint_callback(int which, void (*pciint)(int))
+{
+	voodoo[which]->fbi.pciint_client = pciint;
 }
 
 void voodoo_set_stall_callback(int which, void (*stall)(int))
@@ -780,6 +866,7 @@ static void init_tmu(voodoo_state* v, tmu_state* t, int type, voodoo_reg* reg, v
 	t->regdirty = TRUE;
 	t->bilinear_mask = (type >= VOODOO_2) ? 0xff : 0xf0;
 	t->point_sampling = !options.render_accurate;
+	t->footprint = type >= VOODOO_BANSHEE;
 
 	/* mark the NCC tables dirty and configure their registers */
 	t->ncc[0].dirty = t->ncc[1].dirty = TRUE;
@@ -847,6 +934,8 @@ static void voodoo_wait(voodoo_state* v)
 		}
 	if (v->lookup_pool_next != 0)
 		lookup_restore(v);
+	for (i = 0; i < MAX_TARGET; ++i)
+		v->target[i].pending = v->target[i].sampled = FALSE;
 }
 
 /**
@@ -876,7 +965,7 @@ INLINE void setup_extra_regs(voodoo_state* v, poly_extra_data* extra)
 /**
  * Sample the parameters read by the texture pipeline
  */
-INLINE void setup_extra_tmu(tmu_raster* r, const tmu_state* t)
+INLINE void setup_extra_tmu(tmu_raster* r, const tmu_state* t, UINT32 eff_tex_mode)
 {
 	r->ram = t->ram;
 	r->mask = t->mask;
@@ -884,6 +973,16 @@ INLINE void setup_extra_tmu(tmu_raster* r, const tmu_state* t)
 	r->lodmax = t->lodmax;
 	r->lodbias = t->lodbias;
 	r->lodmask = t->lodmask;
+	/*
+	 * With the limits in the same level, and the same filter for the magnification
+	 * and the minification, the LOD changes only the blending of the trilinear
+	 * filter, that the identity equation doesn't have.
+	 */
+	if ((t->lodmin >> 8) == (t->lodmax >> 8)
+		&& (t->point_sampling || TEXMODE_MAGNIFICATION_FILTER(eff_tex_mode) == TEXMODE_MINIFICATION_FILTER(eff_tex_mode))
+		&& (eff_tex_mode & TEXMODE_EQUATION_MASK) == TEXMODE_EQUATION_IDENTITY)
+		r->lodmax = r->lodmin;
+	r->footprint = t->footprint && r->lodmin != r->lodmax;
 	memcpy(r->lodoffset, t->lodoffset, sizeof(r->lodoffset));
 	r->lodbase = t->lodbase;
 	r->detailmax = t->detailmax;
@@ -893,7 +992,7 @@ INLINE void setup_extra_tmu(tmu_raster* r, const tmu_state* t)
 	r->hmask = t->hmask;
 	r->bilinear_mask = t->bilinear_mask;
 	r->point_sampling = t->point_sampling;
-	r->texmode = t->reg[textureMode].u;
+	r->texmode = eff_tex_mode;
 	r->lookup = t->lookup;
 	r->starts = t->starts;
 	r->startt = t->startt;
@@ -914,9 +1013,6 @@ INLINE void setup_extra_tmu(tmu_raster* r, const tmu_state* t)
  */
 INLINE void capture_tmu(tmu_state* t)
 {
-	UINT32 first, count;
-	UINT64 bits;
-
 	if (t->lookup == t->ncc[0].texel)
 		t->ncc[0].shared = TRUE;
 	else if (t->lookup == t->ncc[1].texel)
@@ -926,21 +1022,156 @@ INLINE void capture_tmu(tmu_state* t)
 	else if (t->lookup == t->palettea)
 		t->palettea_shared = TRUE;
 
-	/* the regions are a rotated mask, as the texture can wrap at the end of the memory */
-	first = t->texfoot_start >> t->region_shift;
-	count = ((t->texfoot_start + t->texfoot_len - 1) >> t->region_shift) - first + 1;
-	if (count >= 64)
-		bits = ~(UINT64)0;
-	else {
-		bits = ((UINT64)1 << count) - 1;
-		bits = (bits << first) | (bits >> ((64 - first) & 63));
-	}
-	t->texpending |= bits;
+	t->texpending |= t->texfoot_bits;
 }
 
 INLINE int texture_pending(const tmu_state* t, UINT32 addr)
 {
 	return (t->texpending >> ((addr & t->mask) >> t->region_shift)) & 1;
+}
+
+/**
+ * Check if one of the LODs of the current texture is inside a memory range
+ */
+static int texture_overlaps(const tmu_state* t, UINT32 start, UINT32 end)
+{
+	int lod;
+
+	for (lod = t->lodfirst; lod <= t->lodlast; ++lod)
+		if (((t->lodmask >> lod) & 1) && t->lodoffset[lod] < end && t->lodoffset[lod] + t->lodsize[lod] > start)
+			return TRUE;
+
+	return FALSE;
+}
+
+/**
+ * Wait for the queued rendering of the memory read by a texture.
+ *
+ * The scanlines of the queue are rendered in parallel, so a triangle can't
+ * read as texture what another one in the same queue draws. It's needed only
+ * for the Banshee and later, where all the memory is shared.
+ */
+static void texture_wait(voodoo_state* v, const tmu_state* t)
+{
+	int i;
+
+	for (i = 0; i < MAX_TARGET; ++i)
+		if (v->target[i].pending && texture_overlaps(t, v->target[i].start, v->target[i].end)) {
+			voodoo_wait(v);
+			break;
+		}
+}
+
+/**
+ * Record the buffers read by a texture. Must be called after all the waits,
+ * as they clear the flags. Return if the texture is also the buffer to draw.
+ */
+static int texture_sample(voodoo_state* v, const tmu_state* t)
+{
+	int feedback = FALSE;
+	int i;
+
+	for (i = 0; i < MAX_TARGET; ++i)
+		if (v->target[i].end != 0 && texture_overlaps(t, v->target[i].start, v->target[i].end)) {
+			v->target[i].sampled = TRUE;
+			/* the others were waited by texture_wait() */
+			if (v->target[i].pending)
+				feedback = TRUE;
+		}
+
+	return feedback;
+}
+
+/**
+ * Check if the queued triangles read as texture a memory range, also when it
+ * wasn't yet known as a buffer
+ */
+static int range_pending(const voodoo_state* v, UINT32 start, UINT32 end)
+{
+	UINT64 bits = v->tmu[0].texpending | v->tmu[1].texpending;
+	UINT32 region;
+
+	for (region = start >> v->tmu[0].region_shift; region <= (end - 1) >> v->tmu[0].region_shift; ++region)
+		if ((bits >> (region & 63)) & 1)
+			return TRUE;
+
+	return FALSE;
+}
+
+/**
+ * Record a buffer to draw, and wait for the queued triangles that read it as
+ * texture, or that draw in the same memory with another layout. Return its
+ * slot, that is never the one to keep.
+ */
+static int target_wait(voodoo_state* v, const UINT16* buffer, UINT32 rows, int keep)
+{
+	UINT32 start = (UINT8*)buffer - (UINT8*)v->fbi.ram;
+	UINT32 end = start + rows * v->fbi.rowpixels * 2;
+	int i;
+
+	for (i = 0; i < MAX_TARGET; ++i)
+		if (v->target[i].start == start && v->target[i].end != 0)
+			break;
+
+	if (i == MAX_TARGET) {
+		/* replace the oldest one */
+		if (v->target_next == keep)
+			v->target_next = (v->target_next + 1) % MAX_TARGET;
+		i = v->target_next;
+		v->target_next = (v->target_next + 1) % MAX_TARGET;
+		if (v->target[i].pending || v->target[i].sampled)
+			voodoo_wait(v);
+		v->target[i].start = start;
+		v->target[i].end = 0;
+	} else if (v->target[i].sampled || (v->target[i].pending && (v->target[i].end < end || v->target[i].rowpixels != v->fbi.rowpixels)))
+		voodoo_wait(v);
+
+	if (v->target[i].end < end) {
+		if (range_pending(v, MAX(start, v->target[i].end), end))
+			voodoo_wait(v);
+		v->target[i].end = end;
+	}
+	v->target[i].rowpixels = v->fbi.rowpixels;
+
+	/*
+	 * The games put buffers of different size in the same memory, mainly for the
+	 * depth, as they clear it before each use. The parallel rendering keeps the
+	 * order only for the same row, so a row of a buffer can overwrite a different
+	 * row of the other one still to draw. A pending buffer was already checked.
+	 */
+	if (!v->target[i].pending) {
+		int j;
+		for (j = 0; j < MAX_TARGET; ++j)
+			if (v->target[j].pending && v->target[j].start < v->target[i].end && v->target[j].end > start) {
+				voodoo_wait(v);
+				break;
+			}
+	}
+
+	return i;
+}
+
+/**
+ * Order the next queued rendering with the use of its buffers as textures.
+ * Must be called just before queuing it.
+ */
+static void banshee_target_wait(voodoo_state* v, const UINT16* drawbuf)
+{
+	UINT32 rows = v->reg[clipLowYHighY].u & 0x3ff;
+	int color = -1;
+	int aux = -1;
+
+	if (drawbuf)
+		color = target_wait(v, drawbuf, rows, -1);
+	/* also the depth only read must not change before the rendering */
+	if (v->fbi.aux && (FBZMODE_AUX_BUFFER_MASK(v->reg[fbzMode].u) || FBZMODE_ENABLE_DEPTHBUF(v->reg[fbzMode].u)))
+		aux = target_wait(v, v->fbi.aux, rows, color);
+
+	/* set the flags at the end, as any wait clears all of them */
+	if (color >= 0)
+		v->target[color].pending = TRUE;
+	if (aux >= 0)
+		v->target[aux].pending = TRUE;
 }
 
 /**
@@ -1063,6 +1294,7 @@ static void swap_buffers(voodoo_state* v)
 	} else {
 		v->fbi.rgb[0] = (UINT16*)((UINT8*)v->fbi.ram + (v->reg[leftOverlayBuf].u & v->fbi.mask & ~0x0f));
 		v->fbi.rgbmax[0] = (UINT16*)((UINT8*)v->fbi.ram + v->fbi.mask + 1) - v->fbi.rgb[0];
+		v->overlay_stride = (v->banshee.io[io_vidDesktopOverlayStride] >> 16) & 0x7fff;
 	}
 
 	if (v->gl_active)
@@ -1163,6 +1395,12 @@ static void vblank_off_callback(void* param)
 	v->fbi.vblank = FALSE;
 	if (v->fbi.vblank_client)
 		(*v->fbi.vblank_client)(FALSE);
+	if (v->type >= VOODOO_2 && (v->reg[intrCtrl].u & INTRCTRL_VSYNC_FALLING_ENABLE)) {
+		v->reg[intrCtrl].u &= ~INTRCTRL_EXTERNAL_PIN_ACTIVE;
+		v->reg[intrCtrl].u |= INTRCTRL_VSYNC_FALLING_GENERATED;
+		if (v->fbi.pciint_client)
+			(*v->fbi.pciint_client)(TRUE);
+	}
 
 	/* go to the end of the next frame */
 	timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(Machine->visible_area.max_y + 1), TIME_NEVER);
@@ -1201,6 +1439,12 @@ static void vblank_callback(void* param)
 	v->fbi.vblank = TRUE;
 	if (v->fbi.vblank_client)
 		(*v->fbi.vblank_client)(TRUE);
+	if (v->type >= VOODOO_2 && (v->reg[intrCtrl].u & INTRCTRL_VSYNC_RISING_ENABLE)) {
+		v->reg[intrCtrl].u &= ~INTRCTRL_EXTERNAL_PIN_ACTIVE;
+		v->reg[intrCtrl].u |= INTRCTRL_VSYNC_RISING_GENERATED;
+		if (v->fbi.pciint_client)
+			(*v->fbi.pciint_client)(TRUE);
+	}
 }
 
 static void reset_counters(voodoo_state* v)
@@ -1218,6 +1462,8 @@ static void soft_reset(voodoo_state* v)
 	v->reg[fbiTrianglesOut].u = 0;
 	fifo_reset(&v->fbi.fifo);
 	fifo_reset(&v->pci.fifo);
+	if (v->type >= VOODOO_BANSHEE)
+		v->fbi.cmdfifo[1].enable = FALSE;
 }
 
 static void recompute_video_memory(voodoo_state* v)
@@ -1447,12 +1693,13 @@ static void dacdata_r(dac_state* d, UINT8 regnum)
 static void recompute_texture_params(tmu_state* t)
 {
 	int bppscale;
-	UINT32 base, start;
-	int lod;
+	UINT32 base, offset, start, end;
+	UINT32 lodstart[9];
+	int lod, multibase;
 
 	/* extract LOD parameters */
 	t->lodmin = TEXLOD_LODMIN(t->reg[tLOD].u) << 6;
-	t->lodmax = TEXLOD_LODMAX(t->reg[tLOD].u) << 6;
+	t->lodmax = MIN(TEXLOD_LODMAX(t->reg[tLOD].u), 32) << 6;
 	t->lodbias = (INT8)(TEXLOD_LODBIAS(t->reg[tLOD].u) << 2) << 4;
 
 	/* determine which LODs are present */
@@ -1474,41 +1721,68 @@ static void recompute_texture_params(tmu_state* t)
 	/* determine the bpp of the texture */
 	bppscale = TEXMODE_FORMAT(t->reg[textureMode].u) >> 3;
 
-	/* start with the base of LOD 0 */
 	if (t->texaddr_shift == 0 && (t->reg[texBaseAddr].u & 1))
 		printf("Tiled texture\n");
-	base = (t->reg[texBaseAddr].u & t->texaddr_mask) << t->texaddr_shift;
-	t->lodoffset[0] = base & t->mask;
-	start = base;
 
-	/* LODs 1-3 are different depending on whether we are in multitex mode */
-	/* Several Voodoo 2 games leave the upper bits of TLOD == 0xff, meaning we think */
-	/* they want multitex mode when they really don't -- disable for now */
-	{
-		if (t->lodmask & (1 << 0))
-			base += (((t->wmask >> 0) + 1) * ((t->hmask >> 0) + 1)) << bppscale;
-		t->lodoffset[1] = base & t->mask;
-		if (t->lodmask & (1 << 1))
-			base += (((t->wmask >> 1) + 1) * ((t->hmask >> 1) + 1)) << bppscale;
-		t->lodoffset[2] = base & t->mask;
-		if (t->lodmask & (1 << 2))
-			base += (((t->wmask >> 2) + 1) * ((t->hmask >> 2) + 1)) << bppscale;
-		t->lodoffset[3] = base & t->mask;
+	/*
+	 * Offset of each LOD from the start of the chain, that is the sum of the
+	 * sizes of the LODs present before it. The small LODs take at least 4
+	 * texels.
+	 */
+	offset = 0;
+	for (lod = 0; lod <= 8; lod++) {
+		UINT32 size = ((t->wmask >> lod) + 1) * ((t->hmask >> lod) + 1);
+		if (lod >= 3 && size < 4)
+			size = 4;
+		lodstart[lod] = offset;
+		t->lodsize[lod] = size << bppscale;
+		if (t->lodmask & (1 << lod))
+			offset += t->lodsize[lod];
 	}
 
-	/* remaining LODs make sense */
-	for (lod = 4; lod <= 8; lod++) {
-		if (t->lodmask & (1 << (lod - 1))) {
-			UINT32 size = ((t->wmask >> (lod - 1)) + 1) * ((t->hmask >> (lod - 1)) + 1);
-			if (size < 4) size = 4;
-			base += size << bppscale;
+	/*
+	 * In the multiple base mode the LODs 1, 2 and 3-8 have their own base, but
+	 * the offset in the chain is still added, so the games set apparently
+	 * negative addresses. Several Voodoo 2 games leave all the upper bits of
+	 * tLOD at 1 without meaning it.
+	 */
+	multibase = TEXLOD_TMULTIBASEADDR(t->reg[tLOD].u) && TEXLOD_MAGIC(t->reg[tLOD].u) == 0;
+	for (lod = 0; lod <= 8; lod++) {
+		base = t->reg[texBaseAddr].u;
+		if (multibase && lod != 0)
+			base = t->reg[lod == 1 ? texBaseAddr_1 : lod == 2 ? texBaseAddr_2 : texBaseAddr_3_8].u;
+		t->lodoffset[lod] = (((base & t->texaddr_mask) << t->texaddr_shift) + lodstart[lod]) & t->mask;
+	}
+
+	/*
+	 * The LODs that can be selected. If the first or the last one is missing, it's
+	 * replaced by the next one, or by the last present one, see TEXTURE_PIPELINE.
+	 */
+	t->lodfirst = MIN(t->lodmin, t->lodmax) >> 8;
+	if (!((t->lodmask >> t->lodfirst) & 1))
+		t->lodfirst = t->lodfirst == 8 ? 7 : t->lodfirst + 1;
+	t->lodlast = t->lodmax >> 8;
+	if (!((t->lodmask >> t->lodlast) & 1))
+		t->lodlast = t->lodlast == 8 ? 7 : t->lodlast + 1;
+
+	/* the memory read by the texture */
+	start = ~0;
+	end = 0;
+	t->texfoot_bits = 0;
+	for (lod = t->lodfirst; lod <= t->lodlast; ++lod)
+		if ((t->lodmask >> lod) & 1) {
+			UINT32 first = t->lodoffset[lod];
+			UINT32 last = first + t->lodsize[lod] - 1;
+			UINT32 region;
+
+			/* the texture can wrap at the end of the memory */
+			for (region = first >> t->region_shift; region <= last >> t->region_shift; ++region)
+				t->texfoot_bits |= (UINT64)1 << (region & 63);
+			start = MIN(start, first);
+			end = MAX(end, last + 1);
 		}
-		t->lodoffset[lod] = base & t->mask;
-	}
-
-	/* the memory read by the texture, up to the end of LOD 8 */
-	t->texfoot_start = start & t->mask;
-	t->texfoot_len = base + (4 << bppscale) - start;
+	t->texfoot_start = start;
+	t->texfoot_len = end - start;
 
 	/* set the NCC lookup appropriately */
 	t->texel[1] = t->texel[9] = t->ncc[TEXMODE_NCC_TABLE_SELECT(t->reg[textureMode].u)].texel;
@@ -1781,7 +2055,10 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 
 		/* loop over all registers and write them one at a time */
 		for (i = 0; i < count; i++, target += inc)
-			cycles += register_w(v, target, *src++);
+			if ((target & 0x800) && v->type >= VOODOO_BANSHEE)
+				cycles += banshee_2d_w(v, target, *src++);
+			else
+				cycles += register_w(v, target, *src++);
 		break;
 
 	/*
@@ -1797,8 +2074,12 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 
 		/* loop over all registers and write them one at a time */
 		for (i = 3; i <= 31; i++)
-			if (command & (1 << i))
-				cycles += register_w(v, bltSrcBaseAddr + (i - 3), *src++);
+			if (command & (1 << i)) {
+				if (v->type >= VOODOO_BANSHEE)
+					cycles += banshee_2d_w(v, blt2dClip0Min + (i - 3), *src++);
+				else
+					cycles += register_w(v, bltSrcBaseAddr + (i - 3), *src++);
+			}
 		break;
 
 	/*
@@ -1962,6 +2243,10 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 		switch (command >> 30) {
 		case 0 : /* Linear FB */
 			if (LOG_CMDFIFO) logerror("  PACKET TYPE 5: FB count=%d dest=%08X bd2=%X bdN=%X\n", count, target, (command >> 26) & 15, (command >> 22) & 15);
+			/* the memory can be read by the queued rendering */
+			voodoo_wait(v);
+			if (v->gl_active && count)
+				voodoo_gl_memory_write(v, target * 4, count * 4);
 			for (i = 0; i < count; i++) {
 				UINT32 data = *src++;
 				if (target * 4 <= v->fbi.mask)
@@ -2484,7 +2769,24 @@ static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 		break;
 
 	case userIntrCMD :
-		fatalerror("userIntrCMD");
+		/* the interrupt tells that the previous commands are completed */
+		voodoo_wait(v);
+		if (v->reg[intrCtrl].u & INTRCTRL_USER_ENABLE) {
+			v->reg[intrCtrl].u &= ~(INTRCTRL_EXTERNAL_PIN_ACTIVE | INTRCTRL_USER_TAG_MASK);
+			v->reg[intrCtrl].u |= ((data << 10) & INTRCTRL_USER_TAG_MASK) | INTRCTRL_USER_GENERATED;
+			if (v->fbi.pciint_client)
+				(*v->fbi.pciint_client)(TRUE);
+		}
+		break;
+
+	case intrCtrl :
+		if (chips & 1) {
+			v->reg[intrCtrl].u = data;
+
+			/* bit 31 clears the PCI interrupts */
+			if ((data & INTRCTRL_EXTERNAL_PIN_ACTIVE) && v->fbi.pciint_client)
+				(*v->fbi.pciint_client)(FALSE);
+		}
 		break;
 
 	/* gamma table access -- Voodoo/Voodoo2 only */
@@ -3210,8 +3512,12 @@ static INT32 texture_w(voodoo_state* v, offs_t offset, UINT32 data)
 		/* write the four bytes in little-endian order */
 		dest = t->ram;
 		tbaseaddr &= t->mask;
-		if (v->gl_active)
-			voodoo_gl_texture_write(v, tmunum, tbaseaddr);
+		if (v->gl_active) {
+			if (v->type >= VOODOO_BANSHEE)
+				voodoo_gl_memory_write(v, tbaseaddr, 4);
+			else
+				voodoo_gl_texture_write(v, tmunum, tbaseaddr);
+		}
 		if (texture_pending(t, tbaseaddr))
 			voodoo_wait(v);
 		dest[BYTE4_XOR_LE(tbaseaddr + 0)] = (data >> 0) & 0xff;
@@ -3250,8 +3556,12 @@ static INT32 texture_w(voodoo_state* v, offs_t offset, UINT32 data)
 		/* write the two words in little-endian order */
 		dest = (UINT16*)t->ram;
 		tbaseaddr &= t->mask;
-		if (v->gl_active)
-			voodoo_gl_texture_write(v, tmunum, tbaseaddr);
+		if (v->gl_active) {
+			if (v->type >= VOODOO_BANSHEE)
+				voodoo_gl_memory_write(v, tbaseaddr, 4);
+			else
+				voodoo_gl_texture_write(v, tmunum, tbaseaddr);
+		}
 		if (texture_pending(t, tbaseaddr))
 			voodoo_wait(v);
 		tbaseaddr >>= 1;
@@ -3885,6 +4195,8 @@ static UINT32 banshee_fb_r(voodoo_state* v, offs_t offset, UINT32 mem_mask)
 	if (offset < v->fbi.lfb_base) {
 		/* read the frame buffer memory with all the queued rendering */
 		voodoo_wait(v);
+		if (v->gl_present)
+			voodoo_gl_suspend(v);
 		logerror("%08X:banshee_fb_r(%X)\n", activecpu_get_pc(), offset * 4);
 		if (offset * 4 <= v->fbi.mask)
 			result = ((UINT32*)v->fbi.ram)[offset];
@@ -4135,9 +4447,13 @@ static void banshee_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem_ma
 		banshee_agp_w(v, offset, data, mem_mask);
 	else if (offset < 0x200000 / 4)
 		logerror("%08X:banshee_w(2D:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0xfffff, data, ~mem_mask);
-	else if (offset < 0x600000 / 4)
-		register_w(v, offset & 0x1fffff / 4, data);
-	else if (offset < 0x800000 / 4)
+	else if (offset < 0x600000 / 4) {
+		/* bit 20 swaps the bytes, bit 21 selects the alternate register map */
+		offset -= 0x200000 / 4;
+		if (offset & 0x100000 / 4)
+			data = FLIPENDIAN_INT32(data);
+		register_w(v, offset, data);
+	} else if (offset < 0x800000 / 4)
 		logerror("%08X:banshee_w(TEX:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0x1fffff, data, ~mem_mask);
 	else if (offset < 0xc00000 / 4)
 		logerror("%08X:banshee_w(RES:%X) = %08X & %08X\n", activecpu_get_pc(), (offset * 4) & 0x3fffff, data, ~mem_mask);
@@ -4167,8 +4483,11 @@ static void banshee_fb_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem
 		else {
 			/* the direct writes are ordered with the queued rendering */
 			voodoo_wait(v);
-			if (offset * 4 <= v->fbi.mask)
+			if (offset * 4 <= v->fbi.mask) {
+				if (v->gl_active)
+					voodoo_gl_memory_write(v, offset * 4, 4);
 				COMBINE_DATA(&((UINT32*)v->fbi.ram)[offset]);
+			}
 			logerror("%08X:banshee_fb_w(%X) = %08X & %08X\n", activecpu_get_pc(), offset * 4, data, ~mem_mask);
 		}
 	} else
@@ -4271,7 +4590,8 @@ static void banshee_io_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem
 			v->fbi.width = data & 0xfff;
 		if (data & 0xfff000)
 			v->fbi.height = (data >> 12) & 0xfff;
-		set_visible_area(0, v->fbi.width - 1, 0, v->fbi.height - 1);
+		if (!voodoo_fixed_screen[v->index])
+			set_visible_area(0, v->fbi.width - 1, 0, v->fbi.height - 1);
 		timer_adjust_ptr(v->fbi.vblank_timer, cpu_getscanlinetime(v->fbi.height), TIME_NEVER);
 		if (LOG_REGISTERS)
 			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
@@ -4303,6 +4623,176 @@ static void banshee_io_w(voodoo_state* v, offs_t offset, UINT32 data, UINT32 mem
 			logerror("%08X:banshee_io_w(%s) = %08X & %08X\n", activecpu_get_pc(), banshee_io_reg_name[offset], data, ~mem_mask);
 		break;
 	}
+}
+
+/* bytes per pixel of the 2D surface formats */
+static const UINT8 banshee_blt_bpp[16] = { 1, 1, 1, 2, 3, 4, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1 };
+
+/**
+ * Copy a rectangle inside the frame buffer memory
+ */
+static void banshee_screen_to_screen(voodoo_state* v, INT32 srcx, INT32 srcy)
+{
+	const UINT32* reg = v->banshee.blt;
+	UINT32 cmd = reg[blt2dCommand];
+	UINT32 srcaddr = reg[blt2dSrcBaseAddr];
+	UINT32 dstaddr = reg[blt2dDstBaseAddr];
+	UINT32 srcfmt = reg[blt2dSrcFormat];
+	UINT32 dstfmt = reg[blt2dDstFormat];
+	UINT32 clipmin = reg[(cmd & (1 << 23)) ? blt2dClip1Min : blt2dClip0Min];
+	UINT32 clipmax = reg[(cmd & (1 << 23)) ? blt2dClip1Max : blt2dClip0Max];
+	INT32 width = reg[blt2dDstSize] & 0xfff;
+	INT32 height = (reg[blt2dDstSize] >> 16) & 0xfff;
+	INT32 bpp = banshee_blt_bpp[(dstfmt >> 16) & 7];
+	int left = (cmd >> 14) & 1;
+	int up = (cmd >> 15) & 1;
+	UINT8 rop = cmd >> 24;
+	INT32 srcstride, dststride;
+	INT32 dstx, dsty, x0, y0, x1, y1, span, i, b;
+	UINT8 r0, r1, r2, r3;
+
+	if (banshee_blt_bpp[(srcfmt >> 16) & 15] != bpp || width == 0 || height == 0) {
+		logerror("Unsupported 2D screen to screen: src format %08X, dst format %08X, %dx%d\n", srcfmt, dstfmt, width, height);
+		return;
+	}
+
+	/*
+	 * The stride of a tiled surface is in tiles of 128 bytes. The 3D side stores
+	 * the tiled color buffers linearly with that stride, so they are linear also
+	 * here.
+	 */
+	srcstride = (srcaddr & 0x80000000) ? (srcfmt & 0x7f) * 128 : (srcfmt & 0x3fff);
+	dststride = (dstaddr & 0x80000000) ? (dstfmt & 0x7f) * 128 : (dstfmt & 0x3fff);
+	srcaddr &= 0xffffff;
+	dstaddr &= 0xffffff;
+
+	/* with a negative direction the coordinates are the ones of the opposite edge */
+	dstx = v->banshee.blt_dst_x;
+	dsty = v->banshee.blt_dst_y;
+	if (left) {
+		srcx -= width - 1;
+		dstx -= width - 1;
+	}
+	if (up) {
+		srcy -= height - 1;
+		dsty -= height - 1;
+	}
+
+	/* clip the destination, and move the source with it */
+	x0 = MAX(dstx, (INT32)(clipmin & 0xfff));
+	y0 = MAX(dsty, (INT32)((clipmin >> 16) & 0xfff));
+	x1 = MIN(dstx + width, (INT32)(clipmax & 0xfff));
+	y1 = MIN(dsty + height, (INT32)((clipmax >> 16) & 0xfff));
+	srcx += x0 - dstx;
+	srcy += y0 - dsty;
+	span = (x1 - x0) * bpp;
+
+	/* raster operation of source and destination, with the pattern at 0 */
+	r0 = (rop & 1) ? 0xff : 0;
+	r1 = (rop & 2) ? 0xff : 0;
+	r2 = (rop & 4) ? 0xff : 0;
+	r3 = (rop & 8) ? 0xff : 0;
+
+	if (v->gl_active && span > 0 && y1 > y0) {
+		/* the copies of what is drawn by OpenGL are done there, if not they change the memory */
+		if (bpp == 2 && rop == 0xcc
+			&& voodoo_gl_copy(v, srcaddr, srcstride, srcx, srcy, dstaddr, dststride, x0, y0, x1 - x0, y1 - y0))
+			goto done;
+		voodoo_gl_memory_write(v, dstaddr + y0 * dststride, (y1 - y0) * dststride);
+	}
+
+	/* the rows go in the direction of the command, to copy the overlapped rectangles */
+	for (i = 0; i < y1 - y0 && span > 0; ++i) {
+		INT32 row = up ? y1 - y0 - 1 - i : i;
+		INT64 srcrow = (INT64)srcaddr + (INT64)(srcy + row) * srcstride + srcx * bpp;
+		INT64 dstrow = (INT64)dstaddr + (INT64)(y0 + row) * dststride + x0 * bpp;
+		const UINT8* s;
+		UINT8* d;
+
+		if (srcrow < 0 || srcrow + span > (INT64)v->fbi.mask + 1 || dstrow + span > (INT64)v->fbi.mask + 1)
+			continue;
+
+		s = (UINT8*)v->fbi.ram + srcrow;
+		d = (UINT8*)v->fbi.ram + dstrow;
+		if (rop == 0xcc)
+			memmove(d, s, span);
+		else
+			for (b = 0; b < span; ++b) {
+				INT32 k = left ? span - 1 - b : b;
+				UINT8 src = s[k];
+				UINT8 dst = d[k];
+				d[k] = (~src & ~dst & r0) | (~src & dst & r1) | (src & ~dst & r2) | (src & dst & r3);
+			}
+	}
+
+done:
+	/* move the destination after the command */
+	if (cmd & (1 << 10))
+		v->banshee.blt_dst_x += left ? -width : width;
+	if (cmd & (1 << 11))
+		v->banshee.blt_dst_y += up ? -height : height;
+}
+
+/**
+ * Copy a word of the host to the frame buffer memory
+ */
+static void banshee_host_to_screen(voodoo_state* v, UINT32 data)
+{
+	const UINT32* reg = v->banshee.blt;
+	INT32 bpp = banshee_blt_bpp[(reg[blt2dDstFormat] >> 16) & 7];
+	UINT32 addr = (reg[blt2dDstBaseAddr] & 0xffffff) + v->banshee.blt_dst_y * (reg[blt2dDstFormat] & 0x3fff) + v->banshee.blt_dst_x * bpp;
+
+	/* 24 bits per pixel are not supported */
+	if (bpp != 3 && addr + 3 <= v->fbi.mask) {
+		UINT8* d = (UINT8*)v->fbi.ram + addr;
+		int swap = bpp - 1;
+		int i;
+
+		if (v->gl_active)
+			voodoo_gl_memory_write(v, addr, 4);
+		for (i = 0; i < 4; ++i)
+			d[i ^ swap] = data >> (8 * i);
+	}
+
+	v->banshee.blt_dst_x += (bpp == 1) ? 4 : (bpp == 2) ? 2 : 1;
+	if (v->banshee.blt_dst_x >= (INT32)(reg[blt2dDstSize] & 0xfff)) {
+		v->banshee.blt_dst_x = 0;
+		++v->banshee.blt_dst_y;
+	}
+}
+
+/**
+ * Write a 2D register of the Banshee
+ */
+static INT32 banshee_2d_w(voodoo_state* v, offs_t offset, UINT32 data)
+{
+	offset &= 0x7f;
+	v->banshee.blt[offset] = data;
+
+	if (offset == blt2dCommand) {
+		v->banshee.blt_cmd = data & 0xf;
+		v->banshee.blt_dst_x = v->banshee.blt[blt2dDstXY] & 0xfff;
+		v->banshee.blt_dst_y = (v->banshee.blt[blt2dDstXY] >> 16) & 0xfff;
+	} else if (offset >= blt2dLaunch && offset < blt2dLaunch + 0x20) {
+		/* the 2D engine works on the rendered frame buffer */
+		voodoo_wait(v);
+
+		switch (v->banshee.blt_cmd) {
+		case 0 : /* wait for idle */
+			break;
+		case 1 :
+			banshee_screen_to_screen(v, data & 0xfff, (data >> 16) & 0xfff);
+			break;
+		case 3 :
+			banshee_host_to_screen(v, data);
+			break;
+		default :
+			logerror("Unsupported 2D command %d\n", v->banshee.blt_cmd);
+			break;
+		}
+	}
+
+	return 1;
 }
 
 static INT32 fastfill(voodoo_state* v)
@@ -4344,6 +4834,9 @@ static INT32 fastfill(voodoo_state* v)
 			v->reg[fbiPixelsOut].u += (ey - sy) * (ex - sx);
 		return ((ey - sy) * (ex - sx)) / 2;
 	}
+
+	if (v->type >= VOODOO_BANSHEE)
+		banshee_target_wait(v, drawbuf);
 
 	extra = poly_get_extra_data(v->poly);
 	setup_extra_regs(v, extra);
@@ -4563,12 +5056,26 @@ static INT32 triangle(voodoo_state* v)
 		return TRIANGLE_SETUP_CLOCKS + pixels;
 	}
 
+	serial = FALSE;
+	if (v->type >= VOODOO_BANSHEE) {
+		if (info->eff_tex_mode_0 != TEXMODE_NONE)
+			texture_wait(v, &v->tmu[0]);
+		if (info->eff_tex_mode_1 != TEXMODE_NONE)
+			texture_wait(v, &v->tmu[1]);
+		banshee_target_wait(v, drawbuf);
+		/* a triangle that reads what it draws depends on the order of its rows */
+		if (info->eff_tex_mode_0 != TEXMODE_NONE)
+			serial |= texture_sample(v, &v->tmu[0]);
+		if (info->eff_tex_mode_1 != TEXMODE_NONE)
+			serial |= texture_sample(v, &v->tmu[1]);
+	}
+
 	/*
 	 * The rotating stipple advances the register at every pixel, so the
 	 * result depends on the pixel order. Render these triangles serially,
 	 * after the queued ones, with the register rotated in place.
 	 */
-	serial = FBZMODE_ENABLE_STIPPLE(v->reg[fbzMode].u) && FBZMODE_STIPPLE_PATTERN(v->reg[fbzMode].u) == 0;
+	serial |= FBZMODE_ENABLE_STIPPLE(v->reg[fbzMode].u) && FBZMODE_STIPPLE_PATTERN(v->reg[fbzMode].u) == 0;
 	if (serial) {
 		voodoo_wait(v);
 		extra = &serial_extra;
@@ -4604,15 +5111,13 @@ static INT32 triangle(voodoo_state* v)
 	 * run; the normalization keeps the behavior of the texture pipeline.
 	 */
 	if (info->eff_tex_mode_0 != TEXMODE_NONE) {
-		setup_extra_tmu(&extra->tmu[0], &v->tmu[0]);
+		setup_extra_tmu(&extra->tmu[0], &v->tmu[0], info->eff_tex_mode_0);
 		capture_tmu(&v->tmu[0]);
 	}
 	if (info->eff_tex_mode_1 != TEXMODE_NONE) {
-		setup_extra_tmu(&extra->tmu[1], &v->tmu[1]);
+		setup_extra_tmu(&extra->tmu[!info->swap_tmu], &v->tmu[1], info->eff_tex_mode_1);
 		capture_tmu(&v->tmu[1]);
 	}
-	extra->tmu[0].texmode = info->eff_tex_mode_0;
-	extra->tmu[1].texmode = info->eff_tex_mode_1;
 
 	pixels = compute_triangle_extents(v, &starty, &numscan);
 
@@ -4868,10 +5373,10 @@ static raster_info* find_rasterizer(voodoo_state* v, int texcount)
 	curinfo.eff_fbz_mode = normalize_fbz_mode(v->reg[fbzMode].u);
 	curinfo.eff_tex_mode_0 = TEXMODE_NONE;
 	curinfo.eff_tex_mode_1 = TEXMODE_NONE;
-	/* A minimum LOD of 8 or greater disables the TMU before rasterization. */
-	if (texcount >= 1 && v->tmu[0].lodmin < (8 << 8))
+	/* A minimum LOD over 8, the last one, disables the TMU before rasterization. */
+	if (texcount >= 1 && v->tmu[0].lodmin <= (8 << 8))
 		curinfo.eff_tex_mode_0 = normalize_tex_mode(v->tmu[0].reg[textureMode].u);
-	if (texcount >= 2 && v->tmu[1].lodmin < (8 << 8))
+	if (texcount >= 2 && v->tmu[1].lodmin <= (8 << 8))
 		curinfo.eff_tex_mode_1 = normalize_tex_mode(v->tmu[1].reg[textureMode].u);
 	normalize_tmus(curinfo.eff_color_path, &curinfo.eff_tex_mode_0, &curinfo.eff_tex_mode_1);
 
@@ -4904,7 +5409,11 @@ static raster_info* find_rasterizer(voodoo_state* v, int texcount)
 	if (curinfo.callback == NULL)
 #endif
 	{
-		curinfo.callback = (curinfo.eff_tex_mode_1 != TEXMODE_NONE) ? raster_generic_2tmu : (curinfo.eff_tex_mode_0 != TEXMODE_NONE) ? raster_generic_1tmu : raster_generic_0tmu;
+		curinfo.swap_tmu = curinfo.eff_tex_mode_0 == TEXMODE_NONE && curinfo.eff_tex_mode_1 != TEXMODE_NONE;
+		curinfo.callback = find_family_rasterizer(&curinfo);
+		if (!curinfo.callback)
+			curinfo.callback = (curinfo.eff_tex_mode_0 == TEXMODE_NONE && !curinfo.swap_tmu) ? raster_generic_0tmu
+				: (curinfo.eff_tex_mode_0 == TEXMODE_NONE || curinfo.eff_tex_mode_1 == TEXMODE_NONE) ? raster_generic_1tmu : raster_generic_2tmu;
 		curinfo.is_generic = TRUE;
 	}
 
@@ -4957,6 +5466,85 @@ RASTERIZER(generic_1tmu, 1, extra->fbzcp, extra->fbzmode, extra->alphamode,
 
 RASTERIZER(generic_2tmu, 2, extra->fbzcp, extra->fbzmode, extra->alphamode,
 	extra->fogmode, extra->tmu[0].texmode, extra->tmu[1].texmode)
+
+/*
+ * Family rasterizers
+ *
+ * The games of Konami Viper use many hundreds of combinations of modes, too many
+ * for the table of the specific rasterizers, but most of them share the same color
+ * path, fog, blending and texture equation. These rasterizers have only those as
+ * constants, and read the other bits at runtime.
+ */
+
+/* bits of the fbzMode register read at runtime, and value of the other ones */
+#define FAMILY_FBZ_MASK 0x000207f7
+#define FAMILY_FBZ_VALUE 0x00001008
+
+/* bits of the alphaMode register read at runtime */
+#define FAMILY_ALPHA_MASK 0xff00000f
+
+/* bits of the textureMode register read at runtime, and value of the other ones */
+#define FAMILY_TEX_MASK 0x00000fc7
+#define FAMILY_TEX_VALUE 0x08241000
+
+#define FAMILY_RASTERIZER(name, TMUS, FBZCP, ALPHA, FOG) \
+	RASTERIZER(name, TMUS, FBZCP, (extra->fbzmode & FAMILY_FBZ_MASK) | FAMILY_FBZ_VALUE, \
+		(extra->alphamode & FAMILY_ALPHA_MASK) | ALPHA, FOG, \
+		(extra->tmu[0].texmode & FAMILY_TEX_MASK) | FAMILY_TEX_VALUE, 0)
+
+/* all the combinations: untextured, or with a texture, with or without fog and blending */
+#define FAMILY_TABLE \
+	FAMILY_ENTRY(1, 0x11022401, 0x00000000, 0x00000000) \
+	FAMILY_ENTRY(1, 0x11022401, 0x00000000, 0x00000041) \
+	FAMILY_ENTRY(1, 0x11022401, 0x00045110, 0x00000000) \
+	FAMILY_ENTRY(1, 0x11022401, 0x00045110, 0x00000041) \
+	FAMILY_ENTRY(1, 0x10482405, 0x00000000, 0x00000000) \
+	FAMILY_ENTRY(1, 0x10482405, 0x00000000, 0x00000041) \
+	FAMILY_ENTRY(1, 0x10482405, 0x00045110, 0x00000000) \
+	FAMILY_ENTRY(1, 0x10482405, 0x00045110, 0x00000041) \
+	FAMILY_ENTRY(1, 0x10484104, 0x00000000, 0x00000000) \
+	FAMILY_ENTRY(1, 0x10484104, 0x00045110, 0x00000000) \
+	FAMILY_ENTRY(0, 0x11024100, 0x00000000, 0x00000000) \
+	FAMILY_ENTRY(0, 0x11024100, 0x00045110, 0x00000000)
+
+#define FAMILY_ENTRY(TMUS, FBZCP, ALPHA, FOG) \
+	FAMILY_RASTERIZER(family_ ## TMUS ## _ ## FBZCP ## _ ## ALPHA ## _ ## FOG, TMUS, FBZCP, ALPHA, FOG)
+
+FAMILY_TABLE
+
+#undef FAMILY_ENTRY
+
+/**
+ * Find a family rasterizer for the modes, or return 0 if there is none
+ */
+static poly_draw_scanline_func find_family_rasterizer(const raster_info* info)
+{
+#define FAMILY_ENTRY(TMUS, FBZCP, ALPHA, FOG) \
+	{ TMUS, FBZCP, ALPHA, FOG, raster_family_ ## TMUS ## _ ## FBZCP ## _ ## ALPHA ## _ ## FOG },
+	static const struct {
+		int tmus;
+		UINT32 fbzcp, alpha, fog;
+		poly_draw_scanline_func callback;
+	} table[] = {
+		FAMILY_TABLE
+	};
+#undef FAMILY_ENTRY
+	UINT32 tex = info->swap_tmu ? info->eff_tex_mode_1 : info->eff_tex_mode_0;
+	int tmus = (info->eff_tex_mode_0 != TEXMODE_NONE) + (info->eff_tex_mode_1 != TEXMODE_NONE);
+	unsigned i;
+
+	if ((info->eff_fbz_mode & ~FAMILY_FBZ_MASK) != FAMILY_FBZ_VALUE)
+		return 0;
+	if (tmus == 1 && (tex & ~FAMILY_TEX_MASK) != FAMILY_TEX_VALUE)
+		return 0;
+
+	for (i = 0; i < sizeof(table) / sizeof(table[0]); ++i)
+		if (table[i].tmus == tmus && table[i].fbzcp == info->eff_color_path
+			&& table[i].alpha == (info->eff_alpha_mode & ~FAMILY_ALPHA_MASK) && table[i].fog == info->eff_fog_mode)
+			return table[i].callback;
+
+	return 0;
+}
 
 static void raster_fastfill(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid)
 {

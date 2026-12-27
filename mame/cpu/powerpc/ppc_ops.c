@@ -456,7 +456,8 @@ static void ppc_dcbtst(UINT32 op)
 
 static void ppc_dcbz(UINT32 op)
 {
-	if (IS_PPC602()) {
+	/* the games use it to clear the memory, like the sound buffer of Konami Viper */
+	if (IS_PPC602() || IS_PPC603()) {
 		UINT32 address = ((RA ? REG(RA) : 0) + REG(RB)) & ~31U;
 		unsigned i;
 
@@ -701,39 +702,49 @@ static void ppc_lmw(UINT32 op)
 	}
 }
 
-static void ppc_lswi(UINT32 op)
+static void ppc_load_string(UINT32 ea, int r, int n)
 {
-	int n, r, i;
-	UINT32 ea = 0;
-	if (RA != 0)
-		ea = REG(RA);
-
-	if (RB == 0)
-		n = 32;
-	else
-		n = RB;
-
-	r = RT - 1;
-	i = 0;
+	int i = 0;
 
 	while (n > 0) {
-		if (i == 0) {
-			r = (r + 1) % 32;
+		if (i == 0)
 			REG(r) = 0;
-		}
 		REG(r) |= ((READ8(ea) & 0xff) << (24 - i));
 		i += 8;
 		if (i == 32) {
 			i = 0;
+			r = (r + 1) % 32;
 		}
-		ea++;
-		n--;
+		++ea;
+		--n;
 	}
+}
+
+static void ppc_store_string(UINT32 ea, int r, int n)
+{
+	int i = 0;
+
+	while (n > 0) {
+		WRITE8(ea, (REG(r) >> (24 - i)) & 0xff);
+		i += 8;
+		if (i == 32) {
+			i = 0;
+			r = (r + 1) % 32;
+		}
+		++ea;
+		--n;
+	}
+}
+
+static void ppc_lswi(UINT32 op)
+{
+	ppc_load_string(RA != 0 ? REG(RA) : 0, RT, RB != 0 ? RB : 32);
 }
 
 static void ppc_lswx(UINT32 op)
 {
-	fatalerror("ppc: lswx unimplemented at %08X", ppc.pc);
+	/* the number of bytes is in the low bits of XER */
+	ppc_load_string((RA != 0 ? REG(RA) : 0) + REG(RB), RT, XER & 0x7f);
 }
 
 static void ppc_lwarx(UINT32 op)
@@ -1229,36 +1240,12 @@ static void ppc_stmw(UINT32 op)
 
 static void ppc_stswi(UINT32 op)
 {
-	int n, r, i;
-	UINT32 ea = 0;
-	if (RA != 0)
-		ea = REG(RA);
-
-	if (RB == 0)
-		n = 32;
-	else
-		n = RB;
-
-	r = RT - 1;
-	i = 0;
-
-	while (n > 0) {
-		if (i == 0) {
-			r = (r + 1) % 32;
-		}
-		WRITE8(ea, (REG(r) >> (24 - i)) & 0xff);
-		i += 8;
-		if (i == 32) {
-			i = 0;
-		}
-		ea++;
-		n--;
-	}
+	ppc_store_string(RA != 0 ? REG(RA) : 0, RT, RB != 0 ? RB : 32);
 }
 
 static void ppc_stswx(UINT32 op)
 {
-	fatalerror("ppc: stswx unimplemented");
+	ppc_store_string((RA != 0 ? REG(RA) : 0) + REG(RB), RT, XER & 0x7f);
 }
 
 static void ppc_stw(UINT32 op)
@@ -2340,12 +2327,10 @@ static void ppc_mtfsfx(UINT32 op)
 	UINT32 b = RB;
 	UINT32 f = FM;
 
-	f = ppc_field_xlat[FM];
+	/* FEX and VX are not writable */
+	f = ppc_field_xlat[FM] & ~(FPSCR_FEX | FPSCR_VX);
 
-	ppc.fpscr &= (~f) | ~(FPSCR_FEX | FPSCR_VX);
-	ppc.fpscr |= (UINT32)(FPR(b).id) & ~(FPSCR_FEX | FPSCR_VX);
-
-	/* FEX, VX */
+	ppc.fpscr = (ppc.fpscr & ~f) | ((UINT32)FPR(b).id & f);
 
 	if (RCBIT) {
 		SET_CR1();
@@ -2356,6 +2341,7 @@ static void ppc_mtfsfix(UINT32 op)
 {
 	UINT32 crfd = CRFD;
 	UINT32 imm = (op >> 12) & 0xF;
+	UINT32 mask;
 
 	/*
 	 * According to the manual:
@@ -2370,14 +2356,9 @@ static void ppc_mtfsfix(UINT32 op)
 
 	crfd = (7 - crfd) * 4; /* calculate LSB position of field */
 
-	if (crfd == 28) { /* field containing FEX and VX is special... */
-		          /* bits 1 and 2 of FPSCR must not be altered */
-		ppc.fpscr &= 0x9fffffff;
-		ppc.fpscr |= (imm & 0x9fffffff);
-	}
+	mask = (0xfU << crfd) & ~(FPSCR_FEX | FPSCR_VX);
 
-	ppc.fpscr &= ~(0xf << crfd); /* clear field */
-	ppc.fpscr |= (imm << crfd); /* insert new data */
+	ppc.fpscr = (ppc.fpscr & ~mask) | ((imm << crfd) & mask);
 
 	if (RCBIT) {
 		SET_CR1();

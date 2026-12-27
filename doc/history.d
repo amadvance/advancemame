@@ -18,7 +18,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		and music games, computers, consoles and handhelds, are intentionally
 		not included. Many quiz, mahjong and other tabletop games are
 		supported, but the missing ones are intentionally not added.
-		AdvanceMAME also runs 440 games, for 681 sets, that are not working or
+		AdvanceMAME also runs 454 games, for 712 sets, that are not working or
 		not present in MAME 0.290, listed at the end of this section.
 	) Added a selection of homebrew games, hacks, translations and ports not
 		present in MAME, like Double Dragon One, Fix-It Felix Jr., Pollen Angel,
@@ -44,7 +44,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		MIPS III and IV (Killer Instinct, Midway Seattle/Vegas, SNK Hyper Neo-Geo 64,
 		Incredible Technologies Eagle), Sony PlayStation / PSX
 		(MIPS R3000A derivative), PowerPC 602 (Konami M2), PowerPC 603
-		(Sega Model 3), Sony PlayStation 2 / R5900 and its vector units
+		(Sega Model 3, Konami Viper), Sony PlayStation 2 / R5900 and its vector units
 		(Namco System 246), ADSP-2100 DSP core,
 		ADSP-2106x SHARC DSP (Sega Model 2B, Konami GTI Club, Hornet, NWK-TR
 		and ZR107) and the Konami M2 Bulldog sound DSP, featuring shared block
@@ -53,7 +53,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		The scanlines are rendered in parallel with OpenMP and, for 3dfx Voodoo,
 		Gaelco 3D and SI Electronics Y2, in an asynchronous thread while the emulation
 		continues. It's used by 3dfx Voodoo (Midway Seattle/Vegas, Konami Hornet,
-		NWK-TR and GTI Club, Incredible Technologies Eagle), Konami K001005
+		NWK-TR, GTI Club and Viper, Incredible Technologies Eagle), Konami K001005
 		(GTI Club and ZR107), Konami M2, Midway Zeus, Gaelco 3D, SNK Hyper Neo-Geo 64
 		and SI Electronics Y2.
 	) Added support for the SDL3 library, used by default when available, with
@@ -74,16 +74,22 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		of the system software made for the speed.
 		The interlaced games are always drawn with all the lines of the screen,
 		without the vibration of the interlaced video.
+	) Added the Konami Viper games, based on a PowerPC and on a 3dfx Voodoo 3, like
+		Thrill Drive 2, Police 911, Silent Scope EX and Jurassic Park III. The
+		position sensors, like the one of the sword of Tsurugi, the gloves of Mocap
+		Boxing and the club of Mocap Golf, are controlled with the sticks and the
+		buttons of the gamepad, and the two monitors of Mocap Golf are shown together.
 	) Added the `misc_render` option to select the rendering quality of the
 		3dfx Voodoo, 3DO M2, Sega Model 3, Namco System 246 and Gaelco 3D graphics. With the
 		`software` value the textures are point sampled only when the emulation
 		doesn't run at full speed, before skipping frames.
 	) Added the OpenGL rendering of the PowerVR2 graphics of the Sega NAOMI, NAOMI 2,
-		System SP and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics, and of the
-		Sega Model 2, Model 3, Hikaru, Namco System 22 and 246, and Gaelco 3D games. The default `misc_render auto` selects it if the
-		graphics card supports it, also on the Raspberry Pi 4, with the `sdl`
-		and `drm` drivers. The images are drawn with the resolution of the video mode,
-		selected by the `display_magnify` option.
+		System SP and Sammy Atomiswave games, of the 3dfx Voodoo 1 and 2 graphics,
+		of the Konami Viper games with a 3dfx Voodoo 3, and of the Sega Model 2,
+		Model 3, Hikaru, Namco System 22 and 246, and Gaelco 3D games. The default
+		`misc_render auto` selects it if the graphics card supports it, also on the
+		Raspberry Pi 4, with the `sdl` and `drm` drivers. The images are drawn with
+		the resolution of the video mode, selected by the `display_magnify` option.
 	) Added the `display_magnify screen` option to draw the images of the games
 		rendered with OpenGL with the resolution of the screen, up to 4 times
 		the original one. The other games use the biggest integer magnify
@@ -155,10 +161,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 440 working games, for 681 sets, that MAME doesn't have or
+	in addition, 454 working games, for 712 sets, that MAME doesn't have or
 	reports as not working. 126 of them, for 182 sets, are not present in
 	MAME at all, like homebrew games, hacks, translations and ports. The
-	other 314, for 499 sets, are present in MAME, but MAME reports them as
+	other 328, for 530 sets, are present in MAME, but MAME reports them as
 	not working, while AdvanceMAME runs them, with an emulation optimized to
 	run also on low-end hardware. They are listed below, grouped by platform,
 	with description, year, manufacturer and genre. The games with more than
@@ -248,6 +254,21 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		raccoon - Raccoon World (1998, Eolith) - Platform
 	Irem M62, not working in MAME (1 game, 1 set):
 		bkungfu - Beyond Kung-Fu (1987, Irem) - Fighter
+	Konami Viper, not working in MAME (14 games, 31 sets):
+		boxingm - Boxing Mania: Ashita no Joe (2001, Konami) - Sports
+		code1d - Code One Dispatch Ver 1.21 (2 sets) (2000, Konami) - Driving
+		gticlub2 - GTI Club: Corso Italiano (2 sets) (2000, Konami) - Driving
+		jpark3 - Jurassic Park III (2 sets) (2001, Konami) - Shooter
+		mocapb - Mocap Boxing (2 sets) (2001, Konami) - Sports
+		mocapglf - Mocap Golf (2001, Konami) - Sports
+		p9112 - Police 911 2 (2001, Konami) - Shooter
+		sscopex - Silent Scope EX (3 sets) (2001, Konami) - Shooter
+		sscopefh - Silent Scope Fortune Hunter (2002, Konami) - Shooter
+		p911 - The Keisatsukan: Shinjuku 24-ji (7 sets) (2000, Konami) - Shooter
+		thrild2 - Thrill Drive 2 (3 sets) (2001, Konami) - Driving
+		tsurugi - Tsurugi (2 sets) (2002, Konami) - Fighter
+		wcombat - World Combat (3 sets) (2002, Konami) - Shooter
+		xtrial - Xtrial Racing (2002, Konami) - Driving
 	Midway T-Unit, not in MAME (5 games, 5 sets):
 		mk2s03 - Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24) (2017, mortalkombatplus.com) - Fighter
 		mk07 - Mortal Kombat Plus (v5.0.0741) (2020, Zpaul2fresh8) - Fighter

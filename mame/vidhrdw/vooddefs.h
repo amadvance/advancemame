@@ -21,6 +21,8 @@
  *   (voodsimd.h);
  * - point sample the filtered textures with the fast rendering
  *   (misc_render);
+ * - compute the LOD of the Banshee and Voodoo 3 textures from the footprint
+ *   of each pixel;
  * - store the depth of the pipelined LFB writes as written, without the
  *   W/Z conversion and the depth bias, else the Golden Tee Fore! golfer
  *   fails the depth test and disappears.
@@ -39,6 +41,9 @@ enum {
 
 /* lookup tables changed while referenced by the queued triangles, before waiting */
 #define LOOKUP_POOL_SIZE 256
+
+/* maximum number of buffers tracked for their use as textures */
+#define MAX_TARGET 8
 
 /* accumulate operations less than this number of clocks */
 #define ACCUMULATE_THRESHOLD 0
@@ -282,6 +287,30 @@ enum {
 #define bltColor (0x2f0 / 4) /* RW PF  -- Voodoo2 only */
 #define bltCommand (0x2f8 / 4) /* RW PF  -- Voodoo2 only */
 #define bltData (0x2fc / 4) /*  W PF  -- Voodoo2 only */
+
+/* 2D registers of the Banshee */
+#define blt2dClip0Min (0x008 / 4)
+#define blt2dClip0Max (0x00c / 4)
+#define blt2dDstBaseAddr (0x010 / 4)
+#define blt2dDstFormat (0x014 / 4)
+#define blt2dSrcBaseAddr (0x034 / 4)
+#define blt2dClip1Min (0x04c / 4)
+#define blt2dClip1Max (0x050 / 4)
+#define blt2dSrcFormat (0x054 / 4)
+#define blt2dDstSize (0x068 / 4)
+#define blt2dDstXY (0x06c / 4)
+#define blt2dCommand (0x070 / 4)
+#define blt2dLaunch (0x080 / 4)
+
+/* bits of intrCtrl */
+#define INTRCTRL_VSYNC_RISING_ENABLE (1 << 2)
+#define INTRCTRL_VSYNC_FALLING_ENABLE (1 << 3)
+#define INTRCTRL_USER_ENABLE (1 << 5)
+#define INTRCTRL_VSYNC_RISING_GENERATED (1 << 8)
+#define INTRCTRL_VSYNC_FALLING_GENERATED (1 << 9)
+#define INTRCTRL_USER_GENERATED (1 << 11)
+#define INTRCTRL_USER_TAG_MASK (0xff << 12)
+#define INTRCTRL_EXTERNAL_PIN_ACTIVE 0x80000000
 
 /* 0x300 */
 #define textureMode (0x300 / 4) /*  W PF */
@@ -1235,6 +1264,7 @@ static const UINT8 dither_matrix_2x2[4] =
 #define TEXLOD_TDATA_SWIZZLE(val) (((val) >> 25) & 1)
 #define TEXLOD_TDATA_SWAP(val) (((val) >> 26) & 1)
 #define TEXLOD_TDIRECT_WRITE(val) (((val) >> 27) & 1) /* Voodoo 2 only */
+#define TEXLOD_MAGIC(val) (((val) >> 28) & 15)
 
 #define TEXDETAIL_DETAIL_MAX(val) (((val) >> 0) & 0xff)
 #define TEXDETAIL_DETAIL_BIAS(val) (((val) >> 8) & 0x3f)
@@ -1322,6 +1352,8 @@ struct _tmu_state {
 	INT32 lodbias; /* LOD bias */
 	UINT32 lodmask; /* mask of available LODs */
 	UINT32 lodoffset[9]; /* offset of texture base for each LOD */
+	UINT32 lodsize[9]; /* memory size of each LOD */
+	int lodfirst, lodlast; /* LODs that can be selected */
 	INT32 lodbase; /* used during rasterization */
 	INT32 detailmax; /* detail clamp */
 	INT32 detailbias; /* detail bias */
@@ -1332,6 +1364,7 @@ struct _tmu_state {
 
 	UINT32 bilinear_mask; /* mask for bilinear resolution (0xf0 for V1, 0xff for V2) */
 	UINT8 point_sampling; /* ignore the bilinear filter (misc_render fast) */
+	UINT8 footprint; /* compute the LOD from the footprint of each pixel */
 
 	ncc_table ncc[2]; /* two NCC tables */
 
@@ -1347,6 +1380,7 @@ struct _tmu_state {
 
 	UINT32 texfoot_start; /* first texture memory byte of the current texture */
 	UINT32 texfoot_len; /* texture memory bytes of the current texture, all LODs */
+	UINT64 texfoot_bits; /* texture regions of the current texture */
 	UINT8 region_shift; /* shift from texture address to one of 64 regions */
 	UINT64 texpending; /* texture regions read by the queued triangles */
 };
@@ -1407,6 +1441,7 @@ struct _fbi_state {
 	UINT8 vblank_swap; /* swap when we hit this count */
 	UINT8 vblank_dont_swap; /* don't actually swap when we hit this point */
 	void (*vblank_client)(int); /* client callback */
+	void (*pciint_client)(int); /* PCI interrupt callback */
 
 	fifo_state fifo; /* framebuffer memory fifo */
 	cmdfifo_info cmdfifo[2]; /* command FIFOs */
@@ -1470,6 +1505,7 @@ struct _raster_info {
 	struct _raster_info* next; /* pointer to next entry with the same hash */
 	poly_draw_scanline_func callback; /* callback pointer */
 	UINT8 is_generic; /* TRUE if this is one of the generic rasterizers */
+	UINT8 swap_tmu; /* TRUE if the rasterizer reads TMU #1 as it were TMU #0 */
 	UINT32 hits; /* how many hits (pixels) we've used this for */
 	UINT32 polys; /* how many polys we've used this for */
 	UINT32 eff_color_path; /* effective fbzColorPath value */
@@ -1500,6 +1536,7 @@ struct _tmu_raster {
 	UINT32 hmask; /* mask for the current texture height */
 	UINT32 bilinear_mask; /* mask for bilinear resolution */
 	UINT8 point_sampling; /* ignore the bilinear filter */
+	UINT8 footprint; /* compute the LOD from the footprint of each pixel */
 	UINT32 texmode; /* textureMode register */
 	rgb_t* lookup; /* currently selected lookup */
 
@@ -1567,6 +1604,10 @@ struct _banshee_info {
 	UINT8 gc[0x05]; /* VGA graphics controller registers */
 	UINT8 att[0x15]; /* VGA attribute registers */
 	UINT8 attff; /* VGA attribute flip-flop */
+	UINT32 blt[0x80]; /* 2D registers */
+	UINT8 blt_cmd; /* 2D command waiting for the launch data */
+	INT32 blt_dst_x; /* 2D destination position */
+	INT32 blt_dst_y;
 };
 typedef struct _banshee_info banshee_info;
 
@@ -1604,8 +1645,17 @@ struct _voodoo_state {
 	poly_manager* poly; /* queue of the triangles to render */
 	UINT8 pending; /* something was queued since the last wait */
 	UINT32 swap_fence; /* rendering queued before the last swap */
+	UINT32 overlay_stride; /* stride of the front buffer of the Banshee */
 	UINT8 front_drawn; /* the front buffer was drawn after the last swap */
 	rgb_t(*lookup_pool)[256]; /* lookup tables still referenced by the queued triangles */
+	struct {
+		UINT32 start, end; /* memory range, empty if not used */
+		UINT32 rowpixels;
+		UINT8 pending; /* drawn by the queue */
+		UINT8 sampled; /* read as texture by the queue */
+	} target[MAX_TARGET]; /* last buffers drawn */
+	int target_next; /* next target to replace */
+
 	int lookup_pool_next; /* next free lookup pool table */
 	poly_extent extents[4096]; /* scanline extents of the current triangle */
 
@@ -1848,6 +1898,10 @@ INLINE UINT32 normalize_alpha_mode(UINT32 eff_alpha_mode)
 	if (!ALPHAMODE_ALPHABLEND(eff_alpha_mode))
 		eff_alpha_mode &= ~((15 << 8) | (15 << 12) | (15 << 16) | (15 << 20));
 
+	/* the blending of one and zero, also in the alpha, doesn't change the pixel */
+	if ((eff_alpha_mode & 0x00ffff10) == 0x00040410)
+		eff_alpha_mode &= ~0x00ffff10;
+
 	return eff_alpha_mode;
 }
 
@@ -1931,6 +1985,10 @@ INLINE UINT32 normalize_tex_mode(UINT32 eff_tex_mode)
 	/* all the identity equations give the same result, use a single one */
 	if (tex_mode_is_identity(eff_tex_mode))
 		eff_tex_mode = (eff_tex_mode & ~TEXMODE_EQUATION_MASK) | TEXMODE_EQUATION_IDENTITY;
+
+	/* the trilinear flag changes only the blending with the LOD fraction */
+	if (TEXMODE_TC_MSELECT(eff_tex_mode) != 5 && TEXMODE_TCA_MSELECT(eff_tex_mode) != 5)
+		eff_tex_mode &= ~(1 << 30);
 
 	return eff_tex_mode;
 }
@@ -2537,7 +2595,79 @@ INLINE UINT32 compute_raster_hash(const raster_info* info)
 	} \
 	while (0)
 
-#define TEXTURE_PIPELINE(TT, XX, YY, TEXMODE, COTHER, LOOKUP, LODBASE, ITERS, ITERT, ITERW, CONSTW, RECIPW, LODW, RESULT) \
+/*
+ * State of the LOD computation along a scanline.
+ */
+typedef struct _texture_footprint {
+	float x2; /* squared length of the side along X */
+	float sy, ty; /* side along Y */
+	float dsy, dty; /* step of the side along Y */
+} texture_footprint;
+
+/**
+ * Prepare the computation of the LOD of the pixels of a scanline with perspective.
+ *
+ * With s = S / W, the derivative ds/dx is (dS/dx * W - S * dW/dx) / W^2. The
+ * formula with the LOD base ignores the second term, that is relevant far
+ * from the origin of the texture, where it nearly cancels the first one.
+ *
+ * Along the scanline the numerator of the derivative in X is constant, and the
+ * one of the derivative in Y is linear.
+ */
+INLINE void texture_footprint_start(texture_footprint* f, const tmu_raster* t, INT64 iters, INT64 itert, INT64 iterw)
+{
+	const float unit = 1.0f / 65536.0f / 65536.0f;
+	float s = iters * unit;
+	float r = itert * unit;
+	float w = iterw * unit;
+	float dsdx = t->dsdx * unit;
+	float dtdx = t->dtdx * unit;
+	float dwdx = t->dwdx * unit;
+	float dsdy = t->dsdy * unit;
+	float dtdy = t->dtdy * unit;
+	float dwdy = t->dwdy * unit;
+	float sx = dsdx * w - s * dwdx;
+	float tx = dtdx * w - r * dwdx;
+
+	f->x2 = sx * sx + tx * tx;
+	f->sy = dsdy * w - s * dwdy;
+	f->ty = dtdy * w - r * dwdy;
+	f->dsy = dsdy * dwdx - dsdx * dwdy;
+	f->dty = dtdy * dwdx - dtdx * dwdy;
+}
+
+INLINE void texture_footprint_step(texture_footprint* f)
+{
+	f->sy += f->dsy;
+	f->ty += f->dty;
+}
+
+/**
+ * LOD of a pixel with perspective, as the log2 of the size in texels of its
+ * longer side.
+ *
+ * The lodw argument is the log2 of 1 / W with 8 bits of fraction.
+ */
+INLINE INT32 texture_footprint_lod(const texture_footprint* f, INT32 lodw)
+{
+	union {
+		float f;
+		INT32 i;
+	} bits;
+	float y2 = f->sy * f->sy + f->ty * f->ty;
+	float m;
+
+	bits.f = f->x2 > y2 ? f->x2 : y2;
+
+	/* log2 from the exponent, with the mantissa corrected by a parabola */
+	m = (bits.i & 0x7fffff) * (1.0f / 0x800000);
+	m += 0.344f * m * (1.0f - m);
+
+	/* half of the log2, as the length is squared, with 8 bits of fraction */
+	return ((bits.i >> 23) - 127) * 128 + (INT32)(m * 128.0f) + 2 * lodw;
+}
+
+#define TEXTURE_PIPELINE(TT, XX, YY, TEXMODE, COTHER, LOOKUP, LODBASE, FOOT, ITERS, ITERT, ITERW, CONSTW, RECIPW, LODW, RESULT) \
 	do \
 	{ \
 		INT32 blendr, blendg, blendb, blenda; \
@@ -2559,6 +2689,9 @@ INLINE UINT32 compute_raster_hash(const raster_info* info)
 			oow = fast_reciplog((ITERW), &lod); \
 			s = ((INT64)oow * (ITERS)) >> 29; \
 			t = ((INT64)oow * (ITERT)) >> 29; \
+			if (!(CONSTW) && (TT)->footprint) \
+			lod = texture_footprint_lod(&(FOOT), lod); \
+			else \
 			lod += (LODBASE); \
 		} \
 		else \
@@ -2584,7 +2717,11 @@ INLINE UINT32 compute_raster_hash(const raster_info* info)
 		/* now the LOD is in range; if we don't own this LOD, take the next one */ \
 		ilod = lod >> 8; \
 		if (!(((TT)->lodmask >> ilod) & 1)) \
-		ilod++; \
+		{ \
+			/* without the last LOD the previous one is retained */ \
+			if (++ilod > 8) \
+			ilod = 7; \
+		} \
  \
 		/* fetch the texture base */ \
 		texbase = (TT)->lodoffset[ilod]; \
@@ -2812,6 +2949,16 @@ INLINE UINT32 compute_raster_hash(const raster_info* info)
 		case 5 : /* LOD fraction */ \
 			blenda = lod & 0xff; \
 			break; \
+		} \
+ \
+		/* with the trilinear filter and the LODs split between the TMUs, */ \
+		/* this TMU has the coarser LOD when the integer LOD is odd */ \
+		if (TEXMODE_TRILINEAR(TEXMODE) && (lod & 0x100)) \
+		{ \
+			blendr ^= 0xff; \
+			blendg ^= 0xff; \
+			blendb ^= 0xff; \
+			blenda ^= 0xff; \
 		} \
  \
 		/* reverse the RGB blend */ \
@@ -3382,6 +3529,7 @@ skipdrawdepth: \
 		INT64 itert0 = 0, itert1 = 0; \
 		INT32 recipw0 = 0, recipw1 = 0, lodw0 = 0, lodw1 = 0; \
 		int constant_w0 = 0, constant_w1 = 0; \
+		texture_footprint foot0 = { 0 }, foot1 = { 0 }; \
 		UINT16* depth; \
 		UINT16* dest; \
 		INT32 dx, dy; \
@@ -3447,6 +3595,8 @@ skipdrawdepth: \
 			/* Reuse the lookup only when its input is constant across the line. */ \
 			if (TEXMODE_ENABLE_PERSPECTIVE(TEXMODE0)) \
 			{ \
+				if (extra->tmu[0].footprint) \
+				texture_footprint_start(&foot0, &extra->tmu[0], iters0, itert0, iterw0); \
 				constant_w0 = reciplog_is_constant(iterw0, extra->tmu[0].dwdx, \
 						stopx - startx); \
 				if (constant_w0) \
@@ -3463,6 +3613,8 @@ skipdrawdepth: \
 				dx * extra->tmu[1].dtdx; \
 			if (TEXMODE_ENABLE_PERSPECTIVE(TEXMODE1)) \
 			{ \
+				if (extra->tmu[1].footprint) \
+				texture_footprint_start(&foot1, &extra->tmu[1], iters1, itert1, iterw1); \
 				constant_w1 = reciplog_is_constant(iterw1, extra->tmu[1].dwdx, \
 						stopx - startx); \
 				if (constant_w1) \
@@ -3485,7 +3637,7 @@ skipdrawdepth: \
 				/* Rasterizer selection represents disabled TMUs with TEXMODE_NONE. */ \
 				if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE) \
 				TEXTURE_PIPELINE(&extra->tmu[1], x, y, TEXMODE1, texel, \
-					extra->tmu[1].lookup, extra->tmu[1].lodbase, \
+					extra->tmu[1].lookup, extra->tmu[1].lodbase, foot1, \
 					iters1, itert1, iterw1, constant_w1, \
 					recipw1, lodw1, texel); \
  \
@@ -3493,7 +3645,7 @@ skipdrawdepth: \
 				/* result in texel */ \
 				if (TMUS >= 1 && (TEXMODE0) != TEXMODE_NONE) \
 				TEXTURE_PIPELINE(&extra->tmu[0], x, y, TEXMODE0, texel, \
-					extra->tmu[0].lookup, extra->tmu[0].lodbase, \
+					extra->tmu[0].lookup, extra->tmu[0].lodbase, foot0, \
 					iters0, itert0, iterw0, constant_w0, \
 					recipw0, lodw0, texel); \
  \
@@ -3516,12 +3668,16 @@ skipdrawdepth: \
 					iterw0 += extra->tmu[0].dwdx; \
 					iters0 += extra->tmu[0].dsdx; \
 					itert0 += extra->tmu[0].dtdx; \
+					if (extra->tmu[0].footprint) \
+					texture_footprint_step(&foot0); \
 				} \
 				if (TMUS >= 2 && (TEXMODE1) != TEXMODE_NONE) \
 				{ \
 					iterw1 += extra->tmu[1].dwdx; \
 					iters1 += extra->tmu[1].dsdx; \
 					itert1 += extra->tmu[1].dtdx; \
+					if (extra->tmu[1].footprint) \
+					texture_footprint_step(&foot1); \
 				} \
 				} \
 				}

@@ -4,6 +4,7 @@
 struct ppc602_direct_region {
 	UINT32 start, size;
 	const UINT8* base;
+	UINT32 mirror; /* address bits ignored by the data accesses */
 	int readonly;
 };
 
@@ -16,6 +17,9 @@ static struct ppc602_direct_map {
 		UINT32 start, size;
 	} calls[4];
 	unsigned call_count;
+	const UINT32* idle_code[2]; /* opcodes ending with the branch, with 0 for any opcode */
+	unsigned idle_length[2];
+	unsigned idle_count;
 } ppc602_direct_maps[MAX_CPU];
 
 void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* base, int readonly)
@@ -29,7 +33,19 @@ void ppc602_add_direct_memory(int cpu, UINT32 start, UINT32 size, const void* ba
 	region->start = start;
 	region->size = size;
 	region->base = base;
+	region->mirror = 0;
 	region->readonly = readonly;
+}
+
+/**
+ * Set the address bits ignored by the RAM, for the data accesses of the recompiler
+ */
+void ppc602_set_direct_mirror(int cpu, UINT32 mirror)
+{
+	struct ppc602_direct_map* map = &ppc602_direct_maps[cpu];
+
+	assert_always(map->count && !map->regions[0].readonly && !map->regions[0].start, "Invalid PPC602 mirror");
+	map->regions[0].mirror = mirror;
 }
 
 void ppc603_add_call_memory(int cpu, UINT32 start, UINT32 size)
@@ -40,6 +56,16 @@ void ppc603_add_call_memory(int cpu, UINT32 start, UINT32 size)
 	map->calls[map->call_count].start = start;
 	map->calls[map->call_count].size = size;
 	++map->call_count;
+}
+
+void ppc603_add_idle_code(int cpu, const UINT32* opcodes, unsigned length)
+{
+	struct ppc602_direct_map* map = &ppc602_direct_maps[cpu];
+
+	assert_always(map->idle_count < ARRAY_LENGTH(map->idle_code), "PPC603 idle code list is full");
+	map->idle_code[map->idle_count] = opcodes;
+	map->idle_length[map->idle_count] = length;
+	++map->idle_count;
 }
 
 void ppc602_add_interpreted_pc(int cpu, UINT32 pc)

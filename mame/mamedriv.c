@@ -5812,6 +5812,42 @@ const game_driver * const drivers[] =
 	DRIVER( heatof11 )	/* GX703 (c)1998 */
 	DRIVER( evilngt )	/* GX810 (c)1998 */
 
+	/* Konami Viper games */
+	DRIVER( kviper )
+	DRIVER( boxingm )	/* (c)2001 */
+	DRIVER( code1d )	/* (c)2000 */
+	DRIVER( code1db )	/* (c)2000 */
+	DRIVER( gticlub2 )	/* (c)2000 */
+	DRIVER( gticlub2ea )	/* (c)2000 */
+	DRIVER( jpark3 )	/* (c)2001 */
+	DRIVER( jpark3u )	/* (c)2001 */
+	DRIVER( mocapglf )	/* (c)2001 */
+	DRIVER( mocapb )	/* (c)2001 */
+	DRIVER( mocapbj )	/* (c)2001 */
+	DRIVER( p911 )	/* (c)2000 */
+	DRIVER( p911k )	/* (c)2000 */
+	DRIVER( p911ac )	/* (c)2000 */
+	DRIVER( p911kc )	/* (c)2000 */
+	DRIVER( p911ud )	/* (c)2000 */
+	DRIVER( p911ed )	/* (c)2000 */
+	DRIVER( p911j )	/* (c)2000 */
+	DRIVER( p9112 )	/* (c)2001 */
+	DRIVER( sscopex )	/* (c)2001 */
+	DRIVER( sscopexu )	/* (c)2001 */
+	DRIVER( sogeki )	/* (c)2001 */
+	DRIVER( sscopefh )	/* (c)2002 */
+	DRIVER( thrild2 )	/* (c)2001 */
+	DRIVER( thrild2j )	/* (c)2001 */
+	DRIVER( thrild2a )	/* (c)2001 */
+	DRIVER( thrild2c )	/* (c)2001 */
+	DRIVER( tsurugi )	/* (c)2002 */
+	DRIVER( tsurugij )	/* (c)2002 */
+	DRIVER( wcombat )	/* (c)2002 */
+	DRIVER( wcombatk )	/* (c)2002 */
+	DRIVER( wcombatu )	/* (c)2002 */
+	DRIVER( wcombatj )	/* (c)2002 */
+	DRIVER( xtrial )	/* (c)2002 */
+
 	/* Exidy games */
 	DRIVER( carpolo )	/* (c) 1977 */
 	DRIVER( sidetrac )	/* (c) 1979 */

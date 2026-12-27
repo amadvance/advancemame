@@ -49,40 +49,46 @@ enum {
 	STATE_DONE
 };
 
-static double timing_scale;
-static mame_timer* slot_timer;
+#define MAX_DS2430A 2
 
-static int data_in;
-static int data_out;
-static UINT8 shift_data;
-static UINT8 command;
-static UINT32 bit_count;
-static double pulse_start_time;
-static int current_state;
+struct ds2430a_state {
+	double timing_scale;
+	mame_timer* slot_timer;
 
-static UINT8 rom[8];
-static UINT8 eeprom[0x20];
-static UINT8 scratchpad[0x20];
-static UINT8 app_scratchpad[8];
-static UINT8 start_address;
+	int data_in;
+	int data_out;
+	UINT8 shift_data;
+	UINT8 command;
+	UINT32 bit_count;
+	double pulse_start_time;
+	int current_state;
 
-static double scaled_time(double t)
+	UINT8 rom[8];
+	UINT8 eeprom[0x20];
+	UINT8 scratchpad[0x20];
+	UINT8 app_scratchpad[8];
+	UINT8 start_address;
+};
+
+static struct ds2430a_state chips[MAX_DS2430A];
+
+static double scaled_time(struct ds2430a_state* ds, double t)
 {
-	return t * timing_scale;
+	return t * ds->timing_scale;
 }
 
-static int set_state(int new_state)
+static int set_state(struct ds2430a_state* ds, int new_state)
 {
-	if (current_state != new_state) {
-		current_state = new_state;
-		bit_count = 0;
+	if (ds->current_state != new_state) {
+		ds->current_state = new_state;
+		ds->bit_count = 0;
 		return 1;
 	}
 
 	return 0;
 }
 
-static int next_state(int prev_state, UINT8 cmd, UINT16 index, UINT8 data)
+static int next_state(struct ds2430a_state* ds, int prev_state, UINT8 cmd, UINT16 index, UINT8 data)
 {
 	if (prev_state == STATE_ROM_COMMAND) {
 		switch (cmd) {
@@ -110,7 +116,7 @@ static int next_state(int prev_state, UINT8 cmd, UINT16 index, UINT8 data)
 		case 0x0f : /* write scratchpad */
 		case 0x99 : /* write application register */
 			if (index == 1) {
-				start_address = data;
+				ds->start_address = data;
 				return STATE_MEMORY_WRITE;
 			}
 			return STATE_MEMORY_COMMAND;
@@ -136,13 +142,13 @@ static int next_state(int prev_state, UINT8 cmd, UINT16 index, UINT8 data)
 
 		case 0xf0 : /* read memory */
 			if (index == 0)
-				memcpy(scratchpad, eeprom, sizeof(scratchpad));
+				memcpy(ds->scratchpad, ds->eeprom, sizeof(ds->scratchpad));
 		/* fall through */
 
 		case 0xaa : /* read scratchpad */
 		case 0xc3 : /* read application register */
 			if (index == 1) {
-				start_address = data;
+				ds->start_address = data;
 				return STATE_MEMORY_READ;
 			}
 			return STATE_MEMORY_COMMAND;
@@ -156,158 +162,160 @@ static int next_state(int prev_state, UINT8 cmd, UINT16 index, UINT8 data)
 	} else {
 		if (prev_state == STATE_MEMORY_WRITE) {
 			if (cmd == 0x0f)
-				scratchpad[(start_address + index) & 0x1f] = data;
+				ds->scratchpad[(ds->start_address + index) & 0x1f] = data;
 			else if (cmd == 0x99)
-				app_scratchpad[(start_address + index) & 0x07] = data;
+				ds->app_scratchpad[(ds->start_address + index) & 0x07] = data;
 		}
 		return prev_state;
 	}
 }
 
-static UINT8 read_memory(UINT8 cmd, UINT16 index)
+static UINT8 read_memory(struct ds2430a_state* ds, UINT8 cmd, UINT16 index)
 {
 	switch (cmd) {
 	case 0xaa : /* read scratchpad */
 	case 0xf0 : /* read memory */
-		return scratchpad[(start_address + index) & 0x1f];
+		return ds->scratchpad[(ds->start_address + index) & 0x1f];
 
 	case 0xc3 : /* read application register */
-		return app_scratchpad[(start_address + index) & 0x07];
+		return ds->app_scratchpad[(ds->start_address + index) & 0x07];
 
 	default :
 		return 0xff;
 	}
 }
 
-static void pulse_start(double time)
+static void pulse_start(struct ds2430a_state* ds, double time)
 {
-	if (pulse_start_time > time)
+	if (ds->pulse_start_time > time)
 		return;
 
-	pulse_start_time = time;
+	ds->pulse_start_time = time;
 
-	switch (current_state) {
+	switch (ds->current_state) {
 	case STATE_MEMORY_READ :
 	case STATE_ROM_READ :
 	case STATE_ROM_SEARCH :
-		if ((bit_count & 7) == 0) {
-			if (current_state == STATE_MEMORY_READ)
-				shift_data = read_memory(command, bit_count >> 3);
+		if ((ds->bit_count & 7) == 0) {
+			if (ds->current_state == STATE_MEMORY_READ)
+				ds->shift_data = read_memory(ds, ds->command, ds->bit_count >> 3);
 			else
-				shift_data = rom[bit_count >> 3];
+				ds->shift_data = ds->rom[ds->bit_count >> 3];
 		}
-		if (!(shift_data & 1)) {
-			data_out = 0;
-			timer_adjust(slot_timer, scaled_time(T_RELEASE), 0, 0);
+		if (!(ds->shift_data & 1)) {
+			ds->data_out = 0;
+			timer_adjust(ds->slot_timer, scaled_time(ds, T_RELEASE), ds - chips, 0);
 		}
 		break;
 
 	case STATE_ROM_MATCH :
-		if ((bit_count & 7) == 0)
-			shift_data = rom[bit_count >> 3];
+		if ((ds->bit_count & 7) == 0)
+			ds->shift_data = ds->rom[ds->bit_count >> 3];
 		break;
 
 	case STATE_ROM_SEARCH_COMPLEMENT :
-		if (shift_data & 1) {
-			data_out = 0;
-			timer_adjust(slot_timer, scaled_time(T_RELEASE), 0, 0);
+		if (ds->shift_data & 1) {
+			ds->data_out = 0;
+			timer_adjust(ds->slot_timer, scaled_time(ds, T_RELEASE), ds - chips, 0);
 		}
 		break;
 
 	case STATE_MEMORY_COPY :
 		/* the copy is interrupted by the bus activity */
-		set_state(STATE_DONE);
+		set_state(ds, STATE_DONE);
 		break;
 	}
 }
 
-static void pulse_end(double time)
+static void pulse_end(struct ds2430a_state* ds, double time)
 {
 	double pulse_width;
 
-	if (pulse_start_time >= time)
+	if (ds->pulse_start_time >= time)
 		return;
 
 	/* measure the pulse width */
-	pulse_width = (time - pulse_start_time) / timing_scale;
+	pulse_width = (time - ds->pulse_start_time) / ds->timing_scale;
 
 	if (pulse_width >= T_RSTL) {
-		set_state(STATE_PRESENCE);
-		timer_adjust(slot_timer, scaled_time(T_PDH), 0, 0);
-		pulse_start_time = time + scaled_time(T_RSTL);
+		set_state(ds, STATE_PRESENCE);
+		timer_adjust(ds->slot_timer, scaled_time(ds, T_PDH), ds - chips, 0);
+		ds->pulse_start_time = time + scaled_time(ds, T_RSTL);
 	} else if (pulse_width >= T_REC) {
-		switch (current_state) {
+		switch (ds->current_state) {
 		case STATE_ROM_COMMAND :
 		case STATE_MEMORY_COMMAND :
 		case STATE_MEMORY_WRITE :
-			shift_data >>= 1;
+			ds->shift_data >>= 1;
 			if (pulse_width < T_LOW0)
-				shift_data |= 0x80;
-			if ((bit_count & 7) == 7) {
+				ds->shift_data |= 0x80;
+			if ((ds->bit_count & 7) == 7) {
 				int next;
 
-				if ((bit_count >> 3) == 0 && (current_state == STATE_ROM_COMMAND || current_state == STATE_MEMORY_COMMAND))
-					command = shift_data;
+				if ((ds->bit_count >> 3) == 0 && (ds->current_state == STATE_ROM_COMMAND || ds->current_state == STATE_MEMORY_COMMAND))
+					ds->command = ds->shift_data;
 
-				next = next_state(current_state, command, bit_count >> 3, shift_data);
-				if (set_state(next)) {
+				next = next_state(ds, ds->current_state, ds->command, ds->bit_count >> 3, ds->shift_data);
+				if (set_state(ds, next)) {
 					if (next == STATE_MEMORY_COPY) {
-						timer_adjust(slot_timer, scaled_time(T_COPY), 0, 0);
+						timer_adjust(ds->slot_timer, scaled_time(ds, T_COPY), ds - chips, 0);
 						break;
 					}
 				} else
-					++bit_count;
+					++ds->bit_count;
 			} else
-				++bit_count;
-			pulse_start_time += scaled_time(T_SLOT);
+				++ds->bit_count;
+			ds->pulse_start_time += scaled_time(ds, T_SLOT);
 			break;
 
 		case STATE_MEMORY_READ :
 		case STATE_ROM_READ :
-			shift_data >>= 1;
-			if ((bit_count & 7) != 7 || !set_state(next_state(current_state, command, bit_count >> 3, 0)))
-				++bit_count;
-			pulse_start_time += scaled_time(T_SLOT_READ);
+			ds->shift_data >>= 1;
+			if ((ds->bit_count & 7) != 7 || !set_state(ds, next_state(ds, ds->current_state, ds->command, ds->bit_count >> 3, 0)))
+				++ds->bit_count;
+			ds->pulse_start_time += scaled_time(ds, T_SLOT_READ);
 			break;
 
 		case STATE_ROM_SEARCH :
-			current_state = STATE_ROM_SEARCH_COMPLEMENT;
-			pulse_start_time += scaled_time(T_SLOT_READ);
+			ds->current_state = STATE_ROM_SEARCH_COMPLEMENT;
+			ds->pulse_start_time += scaled_time(ds, T_SLOT_READ);
 			break;
 
 		case STATE_ROM_SEARCH_COMPLEMENT :
-			current_state = STATE_ROM_SEARCH_WRITE;
-			pulse_start_time += scaled_time(T_SLOT_READ);
+			ds->current_state = STATE_ROM_SEARCH_WRITE;
+			ds->pulse_start_time += scaled_time(ds, T_SLOT_READ);
 			break;
 
 		case STATE_ROM_MATCH :
 		case STATE_ROM_SEARCH_WRITE :
-			if ((pulse_width >= T_LOW0) == (shift_data & 1)) {
+			if ((pulse_width >= T_LOW0) == (ds->shift_data & 1)) {
 				/* bit not matched, the device is deselected */
-				set_state(STATE_DONE);
+				set_state(ds, STATE_DONE);
 			} else {
-				shift_data >>= 1;
-				if ((bit_count & 7) != 7 || !set_state(next_state(current_state, command, bit_count >> 3, 0))) {
-					++bit_count;
-					if (current_state == STATE_ROM_SEARCH_WRITE)
-						current_state = STATE_ROM_SEARCH;
+				ds->shift_data >>= 1;
+				if ((ds->bit_count & 7) != 7 || !set_state(ds, next_state(ds, ds->current_state, ds->command, ds->bit_count >> 3, 0))) {
+					++ds->bit_count;
+					if (ds->current_state == STATE_ROM_SEARCH_WRITE)
+						ds->current_state = STATE_ROM_SEARCH;
 				}
 			}
-			pulse_start_time += scaled_time(T_SLOT);
+			ds->pulse_start_time += scaled_time(ds, T_SLOT);
 			break;
 		}
 	}
 }
 
-static void update_state(int param)
+static void update_state(int which)
 {
-	switch (current_state) {
+	struct ds2430a_state* ds = &chips[which];
+
+	switch (ds->current_state) {
 	case STATE_PRESENCE :
-		data_out = !data_out;
-		if (data_out)
-			set_state(STATE_ROM_COMMAND);
+		ds->data_out = !ds->data_out;
+		if (ds->data_out)
+			set_state(ds, STATE_ROM_COMMAND);
 		else
-			timer_adjust(slot_timer, scaled_time(T_PDL), 0, 0);
+			timer_adjust(ds->slot_timer, scaled_time(ds, T_PDL), which, 0);
 		break;
 
 	case STATE_MEMORY_READ :
@@ -315,53 +323,59 @@ static void update_state(int param)
 	case STATE_ROM_SEARCH :
 	case STATE_ROM_SEARCH_COMPLEMENT :
 	case STATE_DONE : /* pull up the data line after reading the last bit */
-		data_out = 1;
+		ds->data_out = 1;
 		break;
 
 	case STATE_MEMORY_COPY :
-		if (command == 0x55)
-			memcpy(eeprom, scratchpad, sizeof(eeprom));
-		current_state = STATE_DONE;
+		if (ds->command == 0x55)
+			memcpy(ds->eeprom, ds->scratchpad, sizeof(ds->eeprom));
+		ds->current_state = STATE_DONE;
 		break;
 	}
 }
 
-void ds2430a_init(double scale, const UINT8* default_data)
+void ds2430a_init(int which, double scale, const UINT8* default_data)
 {
-	timing_scale = scale;
-	slot_timer = timer_alloc(update_state);
+	struct ds2430a_state* ds = &chips[which];
 
-	data_in = 1;
-	data_out = 1;
-	shift_data = 0;
-	command = 0;
-	bit_count = 0;
-	pulse_start_time = 0;
-	current_state = STATE_DONE;
-	start_address = 0;
-	memset(scratchpad, 0, sizeof(scratchpad));
-	memset(app_scratchpad, 0, sizeof(app_scratchpad));
+	ds->timing_scale = scale;
+	ds->slot_timer = timer_alloc(update_state);
+
+	ds->data_in = 1;
+	ds->data_out = 1;
+	ds->shift_data = 0;
+	ds->command = 0;
+	ds->bit_count = 0;
+	ds->pulse_start_time = 0;
+	ds->current_state = STATE_DONE;
+	ds->start_address = 0;
+	memset(ds->scratchpad, 0, sizeof(ds->scratchpad));
+	memset(ds->app_scratchpad, 0, sizeof(ds->app_scratchpad));
 
 	/* the first 32 bytes are the EEPROM, the last 8 bytes the ROM */
-	memcpy(eeprom, default_data, 0x20);
-	memcpy(rom, default_data + 0x20, 8);
+	memcpy(ds->eeprom, default_data, 0x20);
+	memcpy(ds->rom, default_data + 0x20, 8);
 }
 
-int ds2430a_data_r(void)
+int ds2430a_data_r(int which)
 {
+	struct ds2430a_state* ds = &chips[which];
+
 	/* open drain output produces a wired-AND signal */
-	return data_in && data_out;
+	return ds->data_in && ds->data_out;
 }
 
-void ds2430a_data_w(int state)
+void ds2430a_data_w(int which, int state)
 {
+	struct ds2430a_state* ds = &chips[which];
+
 	/* look for transitions */
-	if (data_in && !state) {
-		data_in = 0;
-		pulse_start(timer_get_time());
-	} else if (!data_in && state) {
-		data_in = 1;
-		pulse_end(timer_get_time());
+	if (ds->data_in && !state) {
+		ds->data_in = 0;
+		pulse_start(ds, timer_get_time());
+	} else if (!ds->data_in && state) {
+		ds->data_in = 1;
+		pulse_end(ds, timer_get_time());
 	}
 }
 
