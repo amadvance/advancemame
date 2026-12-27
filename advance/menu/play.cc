@@ -84,6 +84,23 @@ static bool play_file(unsigned channel, const resource& res, bool loop)
 			fzclose(f);
 			return false;
 		}
+#ifdef USE_MP4
+	} else if (ext == ".mp4") {
+		adv_fz* f = res.open();
+		if (!f)
+			return false;
+
+		// the sound is copied in memory, because it's interleaved with the video
+		adv_fz* sound = adv_mp4_sound_open(f);
+		fzclose(f);
+		if (!sound)
+			return false;
+
+		if (mixer_play_file_mp3(channel, sound, loop) != 0) {
+			fzclose(sound);
+			return false;
+		}
+#endif
 	} else if (ext == ".wav") {
 		adv_fz* f = res.open();
 		if (!f)
@@ -268,6 +285,12 @@ void play_foreground_effect_start(const resource& s)
 	} else if (s.path_get() != "none") {
 		play_file(CHANNEL_FOREGROUND, s, false);
 	}
+}
+
+// Play the sound of a clip, stopping the previous one only if the clip has a sound
+bool play_foreground_clip(const resource& s)
+{
+	return file_is_clip_mp4(s.path_get()) && play_file(CHANNEL_FOREGROUND, s, false);
 }
 
 void play_foreground_wait()

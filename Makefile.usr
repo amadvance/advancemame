@@ -51,6 +51,7 @@ prefix=/usr/local
 #CONF_LIB_ALSA=yes
 #CONF_LIB_OSS=yes
 #CONF_LIB_PTHREAD=yes
+#CONF_LIB_H264=yes
 #CONF_LIB_SLANG=yes
 #CONF_LIB_NCURSES=yes
 #CONF_LIB_KRAW=yes
@@ -169,6 +170,16 @@ endif
 
 ifndef CONF_LIB_PTHREAD
 CONF_LIB_PTHREAD=yes
+endif
+
+# The H.264 decoder requires the pthread library, and a processor with SSE2 or
+# NEON.
+ifndef CONF_LIB_H264
+ifeq ($(CONF_HOST),dos)
+CONF_LIB_H264=no
+else
+CONF_LIB_H264=$(CONF_LIB_PTHREAD)
+endif
 endif
      
 ifndef CONF_LIB_SLANG

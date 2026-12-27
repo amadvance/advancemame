@@ -47,6 +47,21 @@ string file_ext(const string& s)
 		return string(s, i, s.length() - i);
 }
 
+// Check if it's a MP4 clip, that also contains its sound
+bool file_is_clip_mp4(const string& s)
+{
+#ifdef USE_MP4
+	return file_ext(s) == ".mp4";
+#else
+	return false;
+#endif
+}
+
+bool file_is_clip(const string& s)
+{
+	return file_ext(s) == ".mng" || file_is_clip_mp4(s);
+}
+
 string file_dir(const string& s)
 {
 	int i = s.find_last_of("/");

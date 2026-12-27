@@ -511,12 +511,19 @@ unsigned emulator::preview_set(game_set& gar) const
 	// search the previews in the software directory
 	if (software_path_get().length()) {
 		gar.preview_software_list_set(config_alts_path_get(), user_name_get(), &game::preview_snap_set_ifmissing, ".png", ".pcx");
+		// a MP4 clip has the precedence, because it also contains the sound
+#ifdef USE_MP4
+		gar.preview_software_list_set(config_alts_path_get(), user_name_get(), &game::preview_clip_set_ifmissing, ".mp4", "");
+#endif
 		gar.preview_software_list_set(config_alts_path_get(), user_name_get(), &game::preview_clip_set_ifmissing, ".mng", "");
 		gar.preview_software_list_set(config_alts_path_get(), user_name_get(), &game::preview_sound_set_ifmissing, ".mp3", ".wav");
 	}
 
 	// search the previews in the root directory
 	gar.preview_list_set(config_alts_path_get(), user_name_get(), &game::preview_snap_set_ifmissing, ".png", ".pcx");
+#ifdef USE_MP4
+	gar.preview_list_set(config_alts_path_get(), user_name_get(), &game::preview_clip_set_ifmissing, ".mp4", "");
+#endif
 	gar.preview_list_set(config_alts_path_get(), user_name_get(), &game::preview_clip_set_ifmissing, ".mng", "");
 	gar.preview_list_set(config_alts_path_get(), user_name_get(), &game::preview_sound_set_ifmissing, ".mp3", ".wav");
 
@@ -541,7 +548,14 @@ void emulator::update(const game& g) const
 		&& !g.preview_list_set(config_alts_path_get(), &game::preview_snap_set, ".png", ".pcx"))
 		g.preview_snap_set(resource());
 
-	if (!g.preview_software_list_set(config_alts_path_get(), &game::preview_clip_set, ".mng", "")
+	if (
+#ifdef USE_MP4
+		!g.preview_software_list_set(config_alts_path_get(), &game::preview_clip_set, ".mp4", "") &&
+#endif
+		!g.preview_software_list_set(config_alts_path_get(), &game::preview_clip_set, ".mng", "")
+#ifdef USE_MP4
+		&& !g.preview_list_set(config_alts_path_get(), &game::preview_clip_set, ".mp4", "")
+#endif
 		&& !g.preview_list_set(config_alts_path_get(), &game::preview_clip_set, ".mng", ""))
 		g.preview_clip_set(resource());
 

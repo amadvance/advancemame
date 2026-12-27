@@ -28,6 +28,7 @@ of the Progetto VideoSnaps. The original supports only 4:2:0. The changes are:
   CABAC. Its build is read from the SEI at the start of the stream, and in such
   case the same contexts are used, like FFmpeg does. Without the SEI, as when
   starting from the middle of the stream, the images are wrong
+- Edge264Format reports also the range and the matrix of the colors
 
 The separate color planes and the lossless mode are still not supported.
 

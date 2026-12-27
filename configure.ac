@@ -766,6 +766,37 @@ if test $ac_lib_pthread = yes; then
 fi
 AC_SUBST([CONF_LIB_PTHREAD],[$ac_lib_pthread])
 
+dnl Checks for H.264, decoded with the internal edge264 library
+AC_ARG_ENABLE(
+	[h264],
+	AS_HELP_STRING([--enable-h264],[enable the H.264 clips in AdvanceMENU, using the internal edge264 library (default auto)]),
+	[ac_lib_h264=$enableval],
+	[ac_lib_h264=auto]
+)
+if test $ac_lib_h264 != no; then
+	ac_have_h264=yes
+	if test $ac_system = dos -o $ac_lib_pthread != yes; then
+		ac_have_h264=no
+	else
+		dnl Check the options of the compiler, because the vector instructions are always used
+		AC_MSG_CHECKING([for the edge264 vector instructions])
+		AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+			#if !defined(__SSE2__) && !(defined(__ARM_NEON) && !defined(__AARCH64EB__) && !defined(__ARMEB__))
+			#error no
+			#endif
+		]])],[],[ac_have_h264=no])
+		AC_MSG_RESULT([$ac_have_h264])
+	fi
+	if test $ac_lib_h264 = yes -a $ac_have_h264 = no; then
+		AC_MSG_ERROR([the H.264 decoder requires the pthread library, and a processor with SSE2 or NEON])
+	fi
+	ac_lib_h264=$ac_have_h264
+fi
+if test $ac_lib_h264 = yes; then
+	ac_lib_other="$ac_lib_other h264"
+fi
+AC_SUBST([CONF_LIB_H264],[$ac_lib_h264])
+
 dnl Checks for slang
 AC_ARG_ENABLE(
 	[slang],

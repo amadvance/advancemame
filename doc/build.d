@@ -21,6 +21,12 @@ Build
 	On older releases without SDL3, like Ubuntu 24.04 and Raspberry Pi OS
 	bookworm, replace libsdl3-dev with libsdl2-dev.
 
+	The H.264 decoder of the MP4 clips of AdvanceMENU is included in the
+	sources. It requires a processor with SSE2, or an ARM with NEON, at 64
+	or 32 bits. On the 32 bits x86 the compiler must be allowed to use SSE2,
+	for example with CFLAGS="-O2 -msse2". Use --disable-h264 to omit it, and
+	the support of the MP4 clips.
+
 	On Linux, configure automatically enables the native DRM/KMS driver
 	when pkg-config finds libdrm 2.4.98 or later. Use --enable-drm to
 	require it or --disable-drm to omit it. The legacy --enable-fb and

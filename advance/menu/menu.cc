@@ -519,9 +519,16 @@ bool menu_fast_compare(const string& game, const string& fast)
 //--------------------------------------------------------------------------
 // Backdrop
 
-bool sound_find_preview(resource& path, const config_state& rs, const game* pgame)
+// Search the sound of a game.
+// The sound of a MP4 clip is used only if the clip is shown, and in such case it has always
+// the precedence, also if it's missing. A separate file may be unrelated with the clip.
+bool sound_find_preview(resource& path, const config_state& rs, const game* pgame, const resource& clip)
 {
 	(void)rs;
+	if (file_is_clip_mp4(clip.path_get())) {
+		path = clip;
+		return true;
+	}
 	if (pgame && pgame->preview_find(path, &game::preview_sound_get))
 		return true;
 	return false;
@@ -609,7 +616,9 @@ bool backdrop_find_preview_default(resource& path, unsigned& aspectx, unsigned& 
 	return path.is_valid();
 }
 
-void backdrop_game_set(const game* effective_game, unsigned back_pos, listpreview_t preview, bool current, bool highlight, bool clip, config_state& rs)
+// Set the image and the clip of a game.
+// Return the clip set, or an invalid resource if none.
+resource backdrop_game_set(const game* effective_game, unsigned back_pos, listpreview_t preview, bool current, bool highlight, bool clip, config_state& rs)
 {
 	resource backdrop_res;
 	resource clip_res;
@@ -624,6 +633,7 @@ void backdrop_game_set(const game* effective_game, unsigned back_pos, listprevie
 			if (rs.clip_mode != clip_none && effective_game->preview_find(clip_res, &game::preview_clip_get)) {
 				int_clip_set(back_pos, clip_res, aspectx, aspecty, current);
 			} else {
+				clip_res = resource();
 				int_clip_clear(back_pos);
 			}
 		} else {
@@ -645,9 +655,11 @@ void backdrop_game_set(const game* effective_game, unsigned back_pos, listprevie
 		if (current)
 			rs.current_backdrop = resource();
 	}
+
+	return clip_res;
 }
 
-void backdrop_index_set(unsigned pos, menu_array& gc, unsigned back_pos, listpreview_t preview, bool current, bool highlight, bool clip, config_state& rs)
+resource backdrop_index_set(unsigned pos, menu_array& gc, unsigned back_pos, listpreview_t preview, bool current, bool highlight, bool clip, config_state& rs)
 {
 	const game* effective_game;
 
@@ -656,7 +668,7 @@ void backdrop_index_set(unsigned pos, menu_array& gc, unsigned back_pos, listpre
 	else
 		effective_game = 0;
 
-	backdrop_game_set(effective_game, back_pos, preview, current, highlight, clip, rs);
+	return backdrop_game_set(effective_game, back_pos, preview, current, highlight, clip, rs);
 }
 
 //--------------------------------------------------------------------------
@@ -674,7 +686,9 @@ static void run_background_set(config_state& rs, const resource& sound)
 		log_std(("menu: play game music '%s'\n", sound.path_get().c_str()));
 		play_background_stop(PLAY_PRIORITY_BACKGROUND);
 		play_background_effect(sound, PLAY_PRIORITY_GAME_BACKGROUND, false);
-		rs.current_sound = sound;
+		// the sound of a clip cannot be deleted alone
+		if (!file_is_clip(sound.path_get()))
+			rs.current_sound = sound;
 	} else {
 		log_std(("menu: no game music found\n"));
 	}
@@ -1506,10 +1520,8 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 	while (!done) {
 		const game* effective_game = pos_base + pos_rel < gc.size() && gc[pos_base + pos_rel]->has_game() ? &gc[pos_base + pos_rel]->game_get() : 0;
 
-		resource sound;
-		if (!sound_find_preview(sound, rs, effective_game)) {
-			sound = resource();
-		}
+		// clip of the selected game
+		resource clip;
 
 #if 0
 		/* use the preview as background */
@@ -1577,28 +1589,28 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 
 			if (effective_preview == preview_title) {
 				backdrop_game_set(effective_game, 0, preview_title, true, false, false, rs);
-				backdrop_game_set(effective_game, 1, preview_snap, false, false, true, rs);
+				clip = backdrop_game_set(effective_game, 1, preview_snap, false, false, true, rs);
 				backdrop_game_set(effective_game, 2, preview_flyer, false, false, false, rs);
 				backdrop_game_set(effective_game, 3, preview_cabinet, false, false, false, rs);
 			} else if (effective_preview == preview_flyer) {
 				backdrop_game_set(effective_game, 0, preview_flyer, true, false, false, rs);
-				backdrop_game_set(effective_game, 1, preview_snap, false, false, true, rs);
+				clip = backdrop_game_set(effective_game, 1, preview_snap, false, false, true, rs);
 				backdrop_game_set(effective_game, 2, preview_title, false, false, false, rs);
 				backdrop_game_set(effective_game, 3, preview_cabinet, false, false, false, rs);
 			} else if (effective_preview == preview_cabinet) {
 				backdrop_game_set(effective_game, 0, preview_cabinet, true, false, false, rs);
-				backdrop_game_set(effective_game, 1, preview_snap, false, false, true, rs);
+				clip = backdrop_game_set(effective_game, 1, preview_snap, false, false, true, rs);
 				backdrop_game_set(effective_game, 2, preview_title, false, false, false, rs);
 				backdrop_game_set(effective_game, 3, preview_flyer, false, false, false, rs);
 			} else {
-				backdrop_game_set(effective_game, 0, preview_snap, true, false, true, rs);
+				clip = backdrop_game_set(effective_game, 0, preview_snap, true, false, true, rs);
 				backdrop_game_set(effective_game, 1, preview_title, false, false, false, rs);
 				backdrop_game_set(effective_game, 2, preview_flyer, false, false, false, rs);
 				backdrop_game_set(effective_game, 3, preview_cabinet, false, false, false, rs);
 			}
 		} else {
 			if (backdrop_mac == 1) {
-				backdrop_game_set(effective_game, 0, effective_preview, true, false, true, rs);
+				clip = backdrop_game_set(effective_game, 0, effective_preview, true, false, true, rs);
 			} else if (backdrop_mac > 1) {
 				if (rs.clip_mode == clip_multi || rs.clip_mode == clip_multiloop || rs.clip_mode == clip_multiloopall) {
 					// put all the clip in the internal cache
@@ -1608,10 +1620,13 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 				}
 				for (int i = 0; i < coln * rown; ++i) {
 					bool current = i == pos_rel;
+					resource cell_clip;
 					if (rs.clip_mode == clip_multi || rs.clip_mode == clip_multiloop || rs.clip_mode == clip_multiloopall)
-						backdrop_index_set(pos_base + i, gc, i, effective_preview, current, current, true, rs);
+						cell_clip = backdrop_index_set(pos_base + i, gc, i, effective_preview, current, current, true, rs);
 					else
-						backdrop_index_set(pos_base + i, gc, i, effective_preview, current, current, current, rs);
+						cell_clip = backdrop_index_set(pos_base + i, gc, i, effective_preview, current, current, current, rs);
+					if (current)
+						clip = cell_clip;
 				}
 			}
 		}
@@ -1641,6 +1656,11 @@ static int run_menu_user(config_state& rs, bool flipxy, menu_array& gc, sort_ite
 
 		int_idle_0_enable(rs.current_game && rs.current_game->emulator_get()->is_runnable());
 		int_idle_1_enable(true);
+
+		resource sound;
+		if (!sound_find_preview(sound, rs, effective_game, clip)) {
+			sound = resource();
+		}
 
 		run_background_wait(rs, sound, silent, pos_rel, backdrop_mac, false);
 
@@ -1862,10 +1882,10 @@ int run_menu_idle(config_state& rs, menu_array& gc)
 
 		resource sound;
 		if (found) {
-			backdrop_index_set(pos, gc, 0, preview, false, false, true, rs);
+			resource clip = backdrop_index_set(pos, gc, 0, preview, false, false, true, rs);
 
 			if (rs.idle_saver_type == saver_play) {
-				if (!sound_find_preview(sound, rs, &gc[pos]->game_get())) {
+				if (!sound_find_preview(sound, rs, &gc[pos]->game_get(), clip)) {
 					sound = resource();
 				}
 			}

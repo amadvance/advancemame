@@ -482,6 +482,25 @@ adv_fz* fzopenmemory(const unsigned char* data, unsigned size)
 }
 
 /**
+ * Open an allocated memory range as a file, taking its ownership.
+ * \param data Data allocated with malloc(). It's freed when the file is closed. On error it's not freed.
+ * \param size Size of the data.
+ */
+adv_fz* fzopenmemoryown(unsigned char* data, unsigned size)
+{
+	adv_fz* f = fzalloc();
+	if (!f)
+		return 0;
+
+	f->type = fz_memory_write;
+	f->virtual_pos = 0;
+	f->virtual_size = size;
+	f->data_write = data;
+
+	return f;
+}
+
+/**
  * Close a file.
  * The semantic is like the C fclose() function.
  */

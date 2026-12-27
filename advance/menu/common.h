@@ -76,6 +76,8 @@ std::string strip_comment(const std::string& s);
 
 std::string file_basename(const std::string& s);
 std::string file_ext(const std::string& s);
+bool file_is_clip(const std::string& s);
+bool file_is_clip_mp4(const std::string& s);
 std::string file_dir(const std::string& s);
 std::string file_file(const std::string& s);
 bool file_crc(const std::string& file, unsigned& crc);

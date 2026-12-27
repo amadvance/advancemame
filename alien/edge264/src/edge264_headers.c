@@ -1950,6 +1950,7 @@ static void parse_vui_parameters(Edge264Decoder *dec, Edge264SeqParameterSet *sp
 	if (get_u1(&dec->gb)) {
 		int video_format = get_uv(&dec->gb, 3);
 		int video_full_range_flag = get_u1(&dec->gb);
+		sps->fmt.full_range = video_full_range_flag;
 		log_dec(dec, "    video_format: %u # %s\n"
 			"    video_full_range_flag: %u\n",
 			video_format, video_format_names[video_format],
@@ -1959,6 +1960,7 @@ static void parse_vui_parameters(Edge264Decoder *dec, Edge264SeqParameterSet *sp
 			int colour_primaries = desc >> 16;
 			int transfer_characteristics = (desc >> 8) & 0xff;
 			int matrix_coefficients = desc & 0xff;
+			sps->fmt.matrix_coefficients = matrix_coefficients;
 			log_dec(dec, "    colour_primaries: %u # %s\n"
 				"    transfer_characteristics: %u # %s\n"
 				"    matrix_coefficients: %u # %s\n",
@@ -2206,6 +2208,7 @@ int ADD_VARIANT(edge264_parse_seq_parameter_set)(Edge264Decoder *dec)
 	Edge264SeqParameterSet sps = {
 		.fmt.chroma_format_idc = 1,
 		.fmt.bit_depth = 8,
+		.fmt.matrix_coefficients = 2,
 		.ChromaArrayType = 1,
 		.log2_max_pic_order_cnt_lsb = 16,
 		.initial_cpb_removal_delay_length = 24,

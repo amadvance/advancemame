@@ -49,6 +49,7 @@ void play_foreground_effect_stop(const resource& s);
 void play_foreground_effect_end(const resource& s);
 void play_foreground_effect_key(const resource& s);
 void play_foreground_effect_start(const resource& s);
+bool play_foreground_clip(const resource& s);
 void play_foreground_stop();
 void play_foreground_wait();
 bool play_foreground_is_active();

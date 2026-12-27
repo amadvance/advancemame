@@ -690,7 +690,15 @@ AdvanceMENU Version 6.0 (WIP)
 		or without the sound hardware.
 	) Added the `rename_import` option to import the game renames from a DAT
 		file, used to identify the duplicate games between different emulators.
-	) Added a filter to select the games with or without the MNG clips.
+	) Added the support for the clips in MP4 format, with H.264 video and MP3 sound,
+		a lot smaller than the MNG ones. They also contain the sound of the game,
+		that replaces the separate MP3 and WAV files when the clip is shown.
+		The video is decoded with the integrated edge264 library, extended to
+		support the 4:4:4 format, like the one of the Progetto VideoSnaps clips.
+	) The MNG and MP4 clips are now decoded in parallel using all the processors,
+		starting from the selected one, to show many clips without slowdowns.
+	) Fixed the end of the MP3 files stored uncompressed in a zip file.
+	) Added a filter to select the games with or without the clips.
 	) Improved the duplicate detection: a parent is marked as duplicate if any
 		of its clones is duplicate, the rename aliases of games of the same
 		emulator are ignored, and software is no longer matched against games

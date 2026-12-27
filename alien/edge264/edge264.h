@@ -81,7 +81,9 @@ typedef struct Edge264Format {
 	uint8_t reorder_depth; // frames held for reordering
 	uint8_t max_frame_buffers; // 1..64, guaranteed if app gets a frame after each access unit
 	uint8_t is_mvc;
-	uint8_t reserved[11]; // 0
+	uint8_t full_range; // 1 if the samples use the full range 0..255
+	uint8_t matrix_coefficients; // conversion to RGB, as in Table E-5, 2 if not specified
+	uint8_t reserved[9]; // 0
 } Edge264Format;
 
 typedef void (*Edge264LogCb)(void *log_ctx, const char *str);

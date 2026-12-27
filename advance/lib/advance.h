@@ -115,6 +115,7 @@
 #include "measure.h"
 #include "mixer.h"
 #include "mng.h"
+#include "mp4.h"
 #include "mnone.h"
 #include "mode.h"
 #include "monitor.h"

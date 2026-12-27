@@ -23,6 +23,7 @@
 #include "text.h"
 #include "common.h"
 #include "play.h"
+#include "clip.h"
 #include "mconfig.h"
 
 #include "advance.h"
@@ -1367,7 +1368,7 @@ public:
 	unsigned aspectx_get() const { return aspectx; }
 	unsigned aspecty_get() const { return aspecty; }
 
-	void load(cell_pos_t* cell, const adv_color_rgb& background, double aspect_expand, int resizeeffect);
+	void load(cell_pos_t* cell, clip_data* clip, const adv_color_rgb& background, double aspect_expand, int resizeeffect);
 };
 
 backdrop_data::backdrop_data(const resource& Ares, unsigned Atarget_dx, unsigned Atarget_dy, unsigned Aaspectx, unsigned Aaspecty)
@@ -1430,6 +1431,32 @@ void backdrop_data::icon_apply(adv_bitmap* bitmap, adv_bitmap* bitmap_mask, adv_
 	}
 }
 
+#ifdef USE_MP4
+// Load the first frame of a MP4 clip
+static adv_bitmap* mp4_image_load(adv_fz* f, unsigned* rgb_max)
+{
+	unsigned pix_width;
+	unsigned pix_height;
+	unsigned pix_pixel;
+	unsigned char* dat_ptr;
+	unsigned dat_size;
+	unsigned char* pix_ptr;
+	unsigned pix_scanline;
+	unsigned tick;
+
+	adv_mp4* mp4 = adv_mp4_init(f);
+	if (!mp4)
+		return 0;
+
+	if (adv_mp4_read_done(mp4, &pix_width, &pix_height, &pix_pixel, &dat_ptr, &dat_size, &pix_ptr, &pix_scanline, &tick, f) != 0)
+		return 0;
+
+	*rgb_max = 0;
+
+	return adv_bitmap_import_rgb(pix_width, pix_height, pix_pixel, dat_ptr, dat_size, pix_ptr, pix_scanline);
+}
+#endif
+
 adv_bitmap* backdrop_data::image_load(const resource& res, adv_color_rgb* rgb, unsigned* rgb_max, const adv_color_rgb& background)
 {
 	string ext = file_ext(res.path_get());
@@ -1478,6 +1505,19 @@ adv_bitmap* backdrop_data::image_load(const resource& res, adv_color_rgb* rgb, u
 		fzclose(f);
 		return bitmap;
 	}
+
+#ifdef USE_MP4
+	if (ext == ".mp4") {
+		adv_fz* f = res.open();
+		if (!f)
+			return 0;
+
+		adv_bitmap* bitmap = mp4_image_load(f, rgb_max);
+
+		fzclose(f);
+		return bitmap;
+	}
+#endif
 
 	if (ext == ".mng") {
 		adv_mng* mng;
@@ -1666,7 +1706,8 @@ adv_bitmap* backdrop_data::adapt(adv_bitmap* bitmap, adv_color_rgb* rgb_map, uns
 	return raw;
 }
 
-void backdrop_data::load(cell_pos_t* cell, const adv_color_rgb& background, double aspect_expand, int resizeeffect)
+// Load the image. If it's the first frame of the clip of the cell, it's taken from it, to decode it only one time.
+void backdrop_data::load(cell_pos_t* cell, clip_data* clip, const adv_color_rgb& background, double aspect_expand, int resizeeffect)
 {
 	if (map)
 		return; // already loaded
@@ -1674,7 +1715,11 @@ void backdrop_data::load(cell_pos_t* cell, const adv_color_rgb& background, doub
 	adv_color_rgb rgb[256];
 	unsigned rgb_max;
 
-	adv_bitmap* bitmap = image_load(res_get(), rgb, &rgb_max, background);
+	adv_bitmap* bitmap = 0;
+	if (clip && clip->res_get() == res_get())
+		bitmap = clip->first_load(rgb, &rgb_max);
+	if (!bitmap)
+		bitmap = image_load(res_get(), rgb, &rgb_max, background);
 	if (!bitmap)
 		return;
 
@@ -1768,185 +1813,14 @@ backdrop_data* backdrop_cache::alloc(const resource& res, unsigned dx, unsigned 
 }
 
 // -------------------------------------------------------------------------
-// Clip
-
-class clip_data {
-	bool active;
-	bool running;
-	bool waiting;
-	resource res;
-	adv_fz* f;
-	target_clock_t wait;
-	unsigned count;
-	adv_mng* mng_context;
-
-	clip_data();
-	clip_data(const clip_data&);
-
-public:
-	clip_data(const resource& Ares);
-	~clip_data();
-
-	void start();
-	void rewind();
-
-	adv_bitmap* load(adv_color_rgb* rgb_map, unsigned* rgb_max);
-	bool is_waiting();
-	bool is_old();
-	bool is_first();
-	bool is_active();
-	const resource& res_get() const { return res; }
-};
-
-clip_data::clip_data(const resource& Ares)
-{
-	f = 0;
-	active = true;
-	running = false;
-	waiting = true;
-	res = Ares;
-}
-
-clip_data::~clip_data()
-{
-	if (f) {
-		fzclose(f);
-		adv_mng_done(mng_context);
-	}
-}
-
-void clip_data::rewind()
-{
-	if (f) {
-		fzclose(f);
-		adv_mng_done(mng_context);
-		f = 0;
-	}
-
-	active = true;
-	running = false;
-	waiting = true;
-}
-
-void clip_data::start()
-{
-	waiting = false;
-
-	if (!active)
-		return;
-	if (running)
-		return;
-
-	running = true;
-	wait = target_clock(); // reset the start time
-}
-
-bool clip_data::is_first()
-{
-	return count == 1;
-}
-
-bool clip_data::is_waiting()
-{
-	return waiting;
-}
-
-bool clip_data::is_old()
-{
-	if (!active || !running)
-		return false;
-
-	if (!f || target_clock() > wait)
-		return true;
-
-	return false;
-}
-
-bool clip_data::is_active()
-{
-	return active && running;
-}
-
-adv_bitmap* clip_data::load(adv_color_rgb* rgb_map, unsigned* rgb_max)
-{
-	if (!active)
-		return 0;
-
-	if (!f) {
-		// first load
-		f = res.open();
-		if (!f) {
-			active = false;
-			f = 0;
-			return 0;
-		}
-
-		mng_context = adv_mng_init(f);
-		if (mng_context == 0) {
-			fzclose(f);
-			f = 0;
-			active = false;
-			return 0;
-		}
-
-		wait = target_clock();
-		count = 0;
-	}
-
-	unsigned pix_width;
-	unsigned pix_height;
-	unsigned pix_pixel;
-	unsigned char* dat_ptr;
-	unsigned dat_size;
-	unsigned char* pix_ptr;
-	unsigned pix_scanline;
-	unsigned char* pal_ptr;
-	unsigned pal_size;
-	unsigned tick;
-
-	int r = adv_mng_read(mng_context, &pix_width, &pix_height, &pix_pixel, &dat_ptr, &dat_size, &pix_ptr, &pix_scanline, &pal_ptr, &pal_size, &tick, f);
-	if (r != 0) {
-		adv_mng_done(mng_context);
-		fzclose(f);
-		f = 0;
-		running = false;
-		return 0;
-	}
-
-	double delay = tick / (double)adv_mng_frequency_get(mng_context);
-
-	adv_bitmap* bitmap = adv_bitmap_import_palette(rgb_map, rgb_max, pix_width, pix_height, pix_pixel, dat_ptr, dat_size, pix_ptr, pix_scanline, pal_ptr, pal_size);
-	if (!bitmap) {
-		free(dat_ptr);
-		free(pal_ptr);
-		adv_mng_done(mng_context);
-		fzclose(f);
-		f = 0;
-		active = false;
-		return 0;
-	}
-
-	free(pal_ptr);
-
-	wait += (target_clock_t)(delay * TARGET_CLOCKS_PER_SEC);
-
-	// limit the late time to 1/10 second
-	if (target_clock() - wait > TARGET_CLOCKS_PER_SEC / 10)
-		wait = target_clock() - TARGET_CLOCKS_PER_SEC / 10;
-
-	++count;
-
-	return bitmap;
-}
-
-// -------------------------------------------------------------------------
 // Clip Cache
 
 class clip_cache {
+	clip_pool& pool;
 	unsigned max;
 	list<clip_data*> bag;
 public:
-	clip_cache(unsigned Amax);
+	clip_cache(clip_pool& Apool, unsigned Amax);
 	~clip_cache();
 
 	void reduce();
@@ -1954,7 +1828,7 @@ public:
 	clip_data* alloc(const resource& res);
 };
 
-clip_cache::clip_cache(unsigned Amax)
+clip_cache::clip_cache(clip_pool& Apool, unsigned Amax) : pool(Apool)
 {
 	max = Amax;
 }
@@ -2007,7 +1881,7 @@ clip_data* clip_cache::alloc(const resource& res)
 		}
 	}
 
-	return new clip_data(res);
+	return new clip_data(pool, res);
 }
 
 //---------------------------------------------------------------------------
@@ -2029,6 +1903,7 @@ struct cell_t {
 class cell_manager {
 	class backdrop_cache* int_backdrop_cache;
 	class clip_cache* int_clip_cache;
+	clip_pool int_clip_pool; ///< Threads decoding the clips.
 
 	unsigned backdrop_mac;
 
@@ -2064,6 +1939,7 @@ public:
 
 	void backdrop_set(int index, const resource& res, bool highlight, unsigned aspectx, unsigned aspecty);
 	void backdrop_clear(int index, bool highlight);
+	void backdrop_prepare();
 	void backdrop_update(int index);
 	unsigned backdrop_topline(int index);
 	void backdrop_box();
@@ -2098,9 +1974,9 @@ cell_manager::cell_manager(const int_color& Abackdrop_missing_color, const int_c
 
 	multiclip = Amulticlip;
 	if (multiclip)
-		int_clip_cache = new clip_cache(backdrop_mac);
+		int_clip_cache = new clip_cache(int_clip_pool, backdrop_mac);
 	else
-		int_clip_cache = new clip_cache(0);
+		int_clip_cache = new clip_cache(int_clip_pool, 0);
 
 	resizeeffect = Aresizeeffect;
 
@@ -2117,6 +1993,9 @@ cell_manager::cell_manager(const int_color& Abackdrop_missing_color, const int_c
 
 cell_manager::~cell_manager()
 {
+	// don't decode other frames when deleting the clips
+	int_clip_pool.stop();
+
 	for (int i = 0; i < backdrop_mac; ++i) {
 		if (backdrop_map[i].data)
 			delete backdrop_map[i].data;
@@ -2255,6 +2134,20 @@ void cell_manager::backdrop_box()
 }
 
 // Update the backdrop image
+// Start to decode in parallel all the clips with the first frame used as image.
+// The backdrop_update() calls then wait only for the ones not yet decoded.
+void cell_manager::backdrop_prepare()
+{
+	if (fast_exit_handler())
+		return;
+
+	for (int i = 0; i < backdrop_mac; ++i) {
+		cell_t* cell = backdrop_map + i;
+		if (cell->data && !cell->data->is_active() && cell->cdata && cell->cdata->res_get() == cell->data->res_get())
+			cell->cdata->prepare();
+	}
+}
+
 void cell_manager::backdrop_update(int index)
 {
 	struct cell_t* back = backdrop_map + index;
@@ -2263,7 +2156,7 @@ void cell_manager::backdrop_update(int index)
 
 	if (back->data) {
 		if (!fast_exit_handler())
-			back->data->load(&back->pos, backdrop_missing_color.background, backdrop_expand_factor, resizeeffect);
+			back->data->load(&back->pos, back->cdata, backdrop_missing_color.background, backdrop_expand_factor, resizeeffect);
 	}
 
 	if (back->redraw) {
@@ -2323,7 +2216,7 @@ bool cell_manager::idle_update(int index)
 
 	cell->pos.redraw();
 
-	adv_bitmap_free(bitmap);
+	clip->unload(bitmap);
 
 	// ensure to fill the audio buffer
 	play_poll();
@@ -2334,6 +2227,9 @@ bool cell_manager::idle_update(int index)
 bool cell_manager::idle()
 {
 	bool late = false;
+
+	// free the clips removed when in use
+	int_clip_pool.reap();
 
 	if (multiclip) {
 		int highlight_index = -1;
@@ -2350,6 +2246,8 @@ bool cell_manager::idle()
 
 		// always display the highlight clip
 		if (highlight_index >= 0) {
+			if (backdrop_map[highlight_index].cdata)
+				backdrop_map[highlight_index].cdata->select();
 			idle_update(highlight_index);
 		}
 
@@ -2835,15 +2733,22 @@ bool int_clip(const string& file, bool loop)
 
 	int_backdrop_pos(0, 0, 0, int_dx_get(), int_dy_get());
 
-	if (file.find(".mng") != string::npos) {
+	if (file_is_clip(file)) {
 		int_clip_set(0, res, aspectx, aspecty, false);
 
 		int_clip_start(0);
+
+		// use the sound of the clip in place of the effect in progress
+		bool sound = play_foreground_clip(res);
 
 		int_update();
 
 		while (!int_event_waiting() && int_clip_is_active(0)) {
 		}
+
+		// if the clip is interrupted, interrupt also its sound
+		if (sound && int_clip_is_active(0))
+			play_foreground_stop();
 
 		int_clip_clear(0);
 
@@ -2876,6 +2781,11 @@ adv_bitmap* int_image_load(const string& file, adv_color_rgb* rgb_map, unsigned&
 
 	adv_bitmap* bitmap;
 
+#ifdef USE_MP4
+	if (file_is_clip_mp4(file)) {
+		bitmap = mp4_image_load(f, &rgb_max);
+	} else
+#endif
 	if (file.find(".mng") != string::npos) {
 		adv_mng* mng;
 
@@ -3022,6 +2932,8 @@ unsigned int_update_pre(bool progressive)
 	int y = 0;
 
 	if (int_cell) {
+		int_cell->backdrop_prepare();
+
 		for (int i = 0; i < int_cell->size(); ++i) {
 			play_poll();
 

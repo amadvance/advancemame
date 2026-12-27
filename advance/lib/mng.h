@@ -102,6 +102,7 @@ adv_error adv_mng_write_fram(unsigned tick, adv_fz* f, unsigned* count);
 /*@{*/
 
 adv_mng* adv_mng_init(adv_fz* f);
+adv_mng* adv_mng_init_r(adv_fz* f, const char** error);
 void adv_mng_done(adv_mng* mng);
 adv_error adv_mng_read(
 	adv_mng* mng,
@@ -111,6 +112,16 @@ adv_error adv_mng_read(
 	unsigned char** pal_ptr, unsigned* pal_size,
 	unsigned* tick,
 	adv_fz* f
+);
+adv_error adv_mng_read_r(
+	adv_mng* mng,
+	unsigned* pix_width, unsigned* pix_height, unsigned* pix_pixel,
+	unsigned char** dat_ptr, unsigned* dat_size,
+	unsigned char** pix_ptr, unsigned* pix_scanline,
+	unsigned char** pal_ptr, unsigned* pal_size,
+	unsigned* tick,
+	adv_fz* f,
+	const char** error
 );
 adv_error adv_mng_read_done(
 	adv_mng* mng,

@@ -19,6 +19,7 @@ MENUOBJDIRS += \
 MENUOBJS += \
 	$(MENUOBJ)/menu/category.o \
 	$(MENUOBJ)/menu/choice.o \
+	$(MENUOBJ)/menu/clip.o \
 	$(MENUOBJ)/menu/common.o \
 	$(MENUOBJ)/menu/crc.o \
 	$(MENUOBJ)/menu/emulator.o \
@@ -475,6 +476,44 @@ MENUOBJS += \
 endif
 
 ############################################################################
+# Threads for the clips
+
+ifeq ($(CONF_LIB_PTHREAD),yes)
+MENUCFLAGS += -DUSE_CLIP_THREAD
+MENULIBS += -lpthread
+endif
+
+############################################################################
+# MP4, with the H.264 video decoded by edge264
+
+ifeq ($(CONF_LIB_H264),yes)
+MENUCFLAGS += \
+	-DUSE_MP4 \
+	-I$(srcdir)/alien/edge264
+MENUOBJDIRS += \
+	$(MENUOBJ)/alien/edge264/src
+MENUOBJS += \
+	$(MENUOBJ)/lib/mp4.o \
+	$(MENUOBJ)/lib/h264.o \
+	$(MENUOBJ)/alien/edge264/src/edge264.o
+
+# It's a single file including all the others
+EDGE264CFLAGS = \
+	-I$(srcdir)/alien/edge264 \
+	-std=gnu11 \
+	-flax-vector-conversions \
+	-Wno-override-init \
+	-Wno-maybe-uninitialized \
+	-Wno-parentheses \
+	-Wno-missing-braces
+
+# This rule must be before the generic one of the menu for the alien directory
+$(MENUOBJ)/alien/edge264/%.o: $(srcdir)/alien/edge264/%.c
+	$(ECHO) $@ $(MSG)
+	$(CC) $(CFLAGS) $(EDGE264CFLAGS) -c $< -o $@
+endif
+
+############################################################################
 # menu
 
 ifeq ($(CONF_MAP),yes)
@@ -683,6 +722,7 @@ distmenu:
 	cp $(EXPAT_SRC) $(MENU_DIST_DIR_SRC)/alien/expat
 	mkdir $(MENU_DIST_DIR_SRC)/alien/xml
 	cp $(srcdir)/alien/xml/xml.h $(MENU_DIST_DIR_SRC)/alien/xml
+	cp -R $(srcdir)/alien/edge264 $(MENU_DIST_DIR_SRC)/alien
 	mkdir $(MENU_DIST_DIR_SRC)/alien/zlib
 	cp $(ZLIB_SRC) $(MENU_DIST_DIR_SRC)/alien/zlib
 	mkdir $(MENU_DIST_DIR_SRC)/contrib
