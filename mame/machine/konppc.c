@@ -69,6 +69,9 @@ void init_konami_cgboard(int board_id, int type)
 		nwk_fifo_full = 0x7ff;
 		nwk_fifo_mask = 0x7ff;
 
+	}
+
+	if (type == CGBOARD_TYPE_HANGPLT || type == CGBOARD_TYPE_HORNET) {
 		k033906_reg_set[board_id] = 0;
 		k033906_reg[board_id] = auto_malloc(0x100 * sizeof(UINT32));
 		k033906_ram[board_id] = auto_malloc(0x8000 * sizeof(UINT32));
@@ -307,10 +310,12 @@ static void board_comm_sharc_w(int board, offs_t offset, UINT32 data)
 	}
 
 	if (offset == 1) {
-		nwk_device_sel[board] = data;
+		if (cgboard_type == CGBOARD_TYPE_HANGPLT) {
+			nwk_device_sel[board] = data;
 
-		if ((data & 0x01) || (data & 0x10))
-			cpunum_set_input_line(2 + board, SHARC_INPUT_FLAG1, ASSERT_LINE);
+			if ((data & 0x01) || (data & 0x10))
+				cpunum_set_input_line(2 + board, SHARC_INPUT_FLAG1, ASSERT_LINE);
+		}
 
 		if (cgboard_texture_bank != -1)
 			memory_set_bankptr(cgboard_texture_bank + board, memory_region(REGION_USER5) + ((data & 0x08) ? 0x800000 : 0));
@@ -372,7 +377,8 @@ static void nwk_fifo_w(int board, UINT32 data)
 static UINT32 k033906_reg_r(int board, int reg)
 {
 	switch (reg) {
-	case 0x00 :      return 0x0001121a; /* PCI Vendor ID (0x121a = 3dfx), Device ID (0x0001 = Voodoo 1) */
+	case 0x00 : /* PCI Vendor ID (0x121a = 3dfx), Device ID (0x0001 = Voodoo 1, 0x0002 = Voodoo 2) */
+		return (voodoo_get_type(board) == VOODOO_2) ? 0x0002121a : 0x0001121a;
 	case 0x02 :      return 0x04000000; /* Revision ID */
 	case 0x04 :      return k033906_reg[board][0x04]; /* memBaseAddr */
 	case 0x0f :      return k033906_reg[board][0x0f]; /* interrupt_line, interrupt_pin, min_gnt, max_lat */
@@ -413,7 +419,7 @@ static void k033906_reg_w(int board, int reg, UINT32 data)
 
 static UINT32 board_k033906_r(int board, offs_t offset)
 {
-	if (nwk_device_sel[board] & 0x01)
+	if (cgboard_type == CGBOARD_TYPE_HANGPLT && (nwk_device_sel[board] & 0x01))
 		return nwk_fifo_r(board);
 
 	if (k033906_reg_set[board])

@@ -18,7 +18,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		and music games, computers, consoles and handhelds, are intentionally
 		not included. Many quiz, mahjong and other tabletop games are
 		supported, but the missing ones are intentionally not added.
-		AdvanceMAME also runs 454 games, for 712 sets, that are not working or
+		AdvanceMAME also runs 456 games, for 716 sets, that are not working or
 		not present in MAME 0.290, listed at the end of this section.
 	) Added a selection of homebrew games, hacks, translations and ports not
 		present in MAME, like Double Dragon One, Fix-It Felix Jr., Pollen Angel,
@@ -79,6 +79,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		position sensors, like the one of the sword of Tsurugi, the gloves of Mocap
 		Boxing and the club of Mocap Golf, are controlled with the sticks and the
 		buttons of the gamepad, and the two monitors of Mocap Golf are shown together.
+	) Added the support for Silent Scope and Silent Scope 2, showing the monitor of
+		the scope at the side of the main one. The rifle is already calibrated.
 	) Added the `misc_render` option to select the rendering quality of the
 		3dfx Voodoo, 3DO M2, Sega Model 3, Namco System 246 and Gaelco 3D graphics. With the
 		`software` value the textures are point sampled only when the emulation
@@ -166,7 +168,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 454 working games, for 712 sets, that MAME doesn't have or
+	in addition, 456 working games, for 716 sets, that MAME doesn't have or
 	reports as not working. 126 of them, for 182 sets, are not present in
 	MAME at all, like homebrew games, hacks, translations and ports. The
 	other 328, for 530 sets, are present in MAME, but MAME reports them as
@@ -259,6 +261,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		raccoon - Raccoon World (1998, Eolith) - Platform
 	Irem M62, not working in MAME (1 game, 1 set):
 		bkungfu - Beyond Kung-Fu (1987, Irem) - Fighter
+	Konami Hornet, not working in MAME (2 games, 4 sets):
+		sscope - Silent Scope (3 sets) (1999, Konami) - Shooter
+		sscope2 - Silent Scope 2 : Dark Silhouette (2000, Konami) - Shooter
 	Konami Viper, not working in MAME (14 games, 31 sets):
 		boxingm - Boxing Mania: Ashita no Joe (2001, Konami) - Sports
 		code1d - Code One Dispatch Ver 1.21 (2 sets) (2000, Konami) - Driving

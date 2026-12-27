@@ -174,12 +174,29 @@
  * Differences from MAME:
  * The machine with a single video board declares the OpenGL rendering of
  * voodoogl.c, and the rows of the K037122 drawn over it.
+ *
+ * Silent Scope and Silent Scope 2:
+ * - The two monitors are drawn side by side in a single screen, with the one of the scope
+ *   scaled to the size of the main one.
+ * - The backup memory starts with the default settings and with the rifle calibrated for the
+ *   range of the inputs, so the games start without passing from the test menu.
+ * - The serial number and the eeprom of the network board of Silent Scope 2, not dumped, are
+ *   replaced by a pair accepted by the game, that otherwise stops with a hardware error.
+ * - The interrupt of the second video board is asserted again during its vblank, because the
+ *   PowerPC core takes only one interrupt for each assertion, and the games count them.
+ * - The CPUs don't wait for each other in the accesses to the shared memory of the video boards,
+ *   to halve the time of the boot.
+ * - The table with the positions of the blocks of the textures of Silent Scope 2 is replaced in
+ *   RAM, because with the original one the textures 256 texels wide have holes.
  */
 
 #include "driver.h"
 #include "osdgl.h"
 #include "cpu/powerpc/ppc.h"
 #include "cpu/sharc/sharc.h"
+#include "machine/adc1213x.h"
+#include "machine/ds2401.h"
+#include "machine/eeprom.h"
 #include "machine/konppc.h"
 #include "vidhrdw/voodoo.h"
 #include "machine/timekpr.h"
@@ -188,14 +205,31 @@
 
 /* K037122 Tilemap chip (move to konamiic.c ?) */
 
-static UINT32* K037122_tile_ram;
-static UINT32* K037122_char_ram;
-static UINT8* K037122_dirty_map;
-static int K037122_gfx_index, K037122_char_dirty;
-static tilemap* K037122_layer[2];
-static UINT32 K037122_reg[256];
+#define MAX_K037122_CHIPS 2
 
 #define K037122_NUM_TILES 16384
+#define K037122_NUM_COLORS 8192
+
+/* origin of the visible area in the screen timing */
+typedef struct {
+	int x;
+	int y;
+} K037122_origin;
+
+typedef struct {
+	UINT32* tile_ram;
+	UINT32* char_ram;
+	UINT8* dirty_map;
+	int gfx_index;
+	int char_dirty;
+	tilemap* layer_128; /* 128x128 */
+	tilemap* layer_256; /* 256x64 */
+	UINT32 tilemap_base;
+	UINT32 palette_base;
+	UINT32 reg[256];
+} K037122_chip;
+
+static K037122_chip K037122[MAX_K037122_CHIPS];
 
 static const gfx_layout K037122_char_layout =
 {
@@ -208,10 +242,11 @@ static const gfx_layout K037122_char_layout =
 	8 * 128
 };
 
-static void K037122_tile_info_layer0(int tile_index)
+INLINE void K037122_tile_info(int which, int tile_index)
 {
-	UINT32 val = K037122_tile_ram[tile_index + (0x8000 / 4)];
-	int color = (val >> 17) & 0x1f;
+	const K037122_chip* k = &K037122[which];
+	UINT32 val = k->tile_ram[tile_index + (k->tilemap_base / 4)];
+	int color = ((val >> 17) & 0x1f) + which * (K037122_NUM_COLORS / 256);
 	int tile = val & 0x3fff;
 	int flags = 0;
 
@@ -220,98 +255,124 @@ static void K037122_tile_info_layer0(int tile_index)
 	if (val & 0x800000)
 		flags |= TILE_FLIPY;
 
-	SET_TILE_INFO(K037122_gfx_index, tile, color, flags);
+	SET_TILE_INFO(k->gfx_index, tile, color, flags);
 }
 
-static void K037122_tile_info_layer1(int tile_index)
+static void K037122_tile_info_0(int tile_index)
 {
-	UINT32 val = K037122_tile_ram[tile_index];
-	int color = (val >> 17) & 0x1f;
-	int tile = val & 0x3fff;
-	int flags = 0;
-
-	if (val & 0x400000)
-		flags |= TILE_FLIPX;
-	if (val & 0x800000)
-		flags |= TILE_FLIPY;
-
-	SET_TILE_INFO(K037122_gfx_index, tile, color, flags);
+	K037122_tile_info(0, tile_index);
 }
 
-int K037122_vh_start(void)
+static void K037122_tile_info_1(int tile_index)
 {
-	for (K037122_gfx_index = 0; K037122_gfx_index < MAX_GFX_ELEMENTS; K037122_gfx_index++)
-		if (Machine->gfx[K037122_gfx_index] == 0)
+	K037122_tile_info(1, tile_index);
+}
+
+static int K037122_vh_start(int which)
+{
+	K037122_chip* k = &K037122[which];
+	void (*tile_info)(int) = which ? K037122_tile_info_1 : K037122_tile_info_0;
+
+	memset(k, 0, sizeof(*k));
+	k->tilemap_base = 0x8000;
+
+	for (k->gfx_index = 0; k->gfx_index < MAX_GFX_ELEMENTS; ++k->gfx_index)
+		if (Machine->gfx[k->gfx_index] == 0)
 			break;
-	if (K037122_gfx_index == MAX_GFX_ELEMENTS)
+	if (k->gfx_index == MAX_GFX_ELEMENTS)
 		return 1;
 
-	K037122_char_ram = auto_malloc(0x200000);
+	k->char_ram = auto_malloc(0x200000);
+	k->tile_ram = auto_malloc(0x20000);
+	k->dirty_map = auto_malloc(K037122_NUM_TILES);
 
-	K037122_tile_ram = auto_malloc(0x20000);
-
-	K037122_dirty_map = auto_malloc(K037122_NUM_TILES);
-
-	K037122_layer[0] = tilemap_create(K037122_tile_info_layer0, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 256, 64);
-	K037122_layer[1] = tilemap_create(K037122_tile_info_layer1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 128, 64);
-
-	if (!K037122_layer[0] || !K037122_layer[1]) {
+	k->layer_128 = tilemap_create(tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 128, 128);
+	k->layer_256 = tilemap_create(tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 256, 64);
+	if (!k->layer_128 || !k->layer_256)
 		return 1;
-	}
 
-	tilemap_set_transparent_pen(K037122_layer[0], 0);
-	tilemap_set_transparent_pen(K037122_layer[1], 0);
+	tilemap_set_transparent_pen(k->layer_128, 0);
+	tilemap_set_transparent_pen(k->layer_256, 0);
 
-	memset(K037122_char_ram, 0, 0x200000);
-	memset(K037122_tile_ram, 0, 0x20000);
-	memset(K037122_dirty_map, 0, K037122_NUM_TILES);
+	memset(k->char_ram, 0, 0x200000);
+	memset(k->tile_ram, 0, 0x20000);
+	memset(k->dirty_map, 0, K037122_NUM_TILES);
 
-	Machine->gfx[K037122_gfx_index] = allocgfx(&K037122_char_layout);
-	decodegfx(Machine->gfx[K037122_gfx_index], (UINT8*)K037122_char_ram, 0, Machine->gfx[K037122_gfx_index]->total_elements);
-	if (!Machine->gfx[K037122_gfx_index]) {
+	Machine->gfx[k->gfx_index] = allocgfx(&K037122_char_layout);
+	if (!Machine->gfx[k->gfx_index])
 		return 1;
-	}
+	decodegfx(Machine->gfx[k->gfx_index], (UINT8*)k->char_ram, 0, Machine->gfx[k->gfx_index]->total_elements);
 
 	if (Machine->drv->color_table_len) {
-		Machine->gfx[K037122_gfx_index]->colortable = Machine->remapped_colortable;
-		Machine->gfx[K037122_gfx_index]->total_colors = Machine->drv->color_table_len / 16;
+		Machine->gfx[k->gfx_index]->colortable = Machine->remapped_colortable;
+		Machine->gfx[k->gfx_index]->total_colors = Machine->drv->color_table_len / 256;
 	} else {
-		Machine->gfx[K037122_gfx_index]->colortable = Machine->pens;
-		Machine->gfx[K037122_gfx_index]->total_colors = Machine->drv->total_colors / 16;
+		Machine->gfx[k->gfx_index]->colortable = Machine->pens;
+		Machine->gfx[k->gfx_index]->total_colors = Machine->drv->total_colors / 256;
 	}
 
 	return 0;
 }
 
-void K037122_tile_update(void)
+static void K037122_tile_update(int which)
 {
-	if (K037122_char_dirty) {
+	K037122_chip* k = &K037122[which];
+
+	if (k->char_dirty) {
 		int i;
 		for (i = 0; i < K037122_NUM_TILES; i++) {
-			if (K037122_dirty_map[i]) {
-				K037122_dirty_map[i] = 0;
-				decodechar(Machine->gfx[K037122_gfx_index], i, (UINT8*)K037122_char_ram, &K037122_char_layout);
+			if (k->dirty_map[i]) {
+				k->dirty_map[i] = 0;
+				decodechar(Machine->gfx[k->gfx_index], i, (UINT8*)k->char_ram, &K037122_char_layout);
 			}
 		}
-		tilemap_mark_all_tiles_dirty(K037122_layer[0]);
-		tilemap_mark_all_tiles_dirty(K037122_layer[1]);
-		K037122_char_dirty = 0;
+		tilemap_mark_all_tiles_dirty(k->layer_128);
+		tilemap_mark_all_tiles_dirty(k->layer_256);
+		k->char_dirty = 0;
 	}
 }
 
-void K037122_tile_draw(mame_bitmap* bitmap, const rectangle* cliprect)
+static void K037122_tile_draw(int which, mame_bitmap* bitmap, const rectangle* cliprect, const K037122_origin* origin)
 {
-	if (K037122_reg[0xc] & 0x10000) {
-		tilemap_draw(bitmap, cliprect, K037122_layer[1], 0, 0);
+	K037122_chip* k = &K037122[which];
+	tilemap* layer;
+	INT32 x = (INT16)(k->reg[0x8] >> 16);
+	INT32 y = (INT16)(k->reg[0x8] & 0xffff);
+	INT32 incxx = (INT16)(k->reg[0xa] >> 16);
+	INT32 incxy = (INT16)(k->reg[0xa] & 0xffff);
+	INT32 incyx = (INT16)(k->reg[0x9] >> 16);
+	INT32 incyy = (INT16)(k->reg[0x9] & 0xffff);
+
+	if (k->reg[0xc] & 0x10000) {
+		layer = k->layer_128;
+		if (!(k->reg[0xd] & 0x10000))
+			y -= 0x2000;
 	} else {
-		tilemap_draw(bitmap, cliprect, K037122_layer[0], 0, 0);
+		layer = k->layer_256;
+		if (!(k->reg[0xd] & 0x10000))
+			y -= 0x1000;
 	}
+
+	/* from 12.4 and 4.12 to 16.16, moving to the visible area */
+	incxx <<= 4;
+	incxy <<= 4;
+	incyx <<= 4;
+	incyy <<= 4;
+	x = (x << 12) + origin->x * incxx + origin->y * incyx;
+	y = (y << 12) + origin->x * incxy + origin->y * incyy;
+
+	if (incxx == 1 << 16 && !incxy && !incyx && incyy == 1 << 16) {
+		tilemap_set_scrollx(layer, 0, x >> 16);
+		tilemap_set_scrolly(layer, 0, y >> 16);
+		tilemap_draw(bitmap, cliprect, layer, 0, 0);
+	} else
+		tilemap_draw_roz(bitmap, cliprect, layer, x, y, incxx, incxy, incyx, incyy, 0, 0, 0);
 }
 
-static void update_palette_color(UINT32 palette_base, int color)
+static void K037122_update_color(int which, int color)
 {
 	int r, g, b;
-	UINT32 data = K037122_tile_ram[(palette_base / 4) + color];
+	UINT32 data = K037122[which].tile_ram[(K037122[which].palette_base / 4) + color];
 
 	r = ((data >> 6) & 0x1f);
 	g = ((data >> 0) & 0x3f);
@@ -321,103 +382,200 @@ static void update_palette_color(UINT32 palette_base, int color)
 	g = (g << 2) | (g >> 3);
 	r = (r << 3) | (r >> 2);
 
-	palette_set_color(color, r, g, b);
+	palette_set_color(which * K037122_NUM_COLORS + color, r, g, b);
 }
 
-READ32_HANDLER(K037122_sram_r)
+/* the PowerPC accesses the chip of the selected board */
+
+static READ32_HANDLER(K037122_sram_r)
 {
-	return K037122_tile_ram[offset];
+	return K037122[get_cgboard_id()].tile_ram[offset];
 }
 
-WRITE32_HANDLER(K037122_sram_w)
+static WRITE32_HANDLER(K037122_sram_w)
 {
-	COMBINE_DATA(K037122_tile_ram + offset);
+	int which = get_cgboard_id();
+	K037122_chip* k = &K037122[which];
+	UINT32 address = offset * 4;
 
-	if (K037122_reg[0xc] & 0x10000) {
-		if (offset < 0x8000 / 4) {
-			tilemap_mark_tile_dirty(K037122_layer[1], offset);
-		} else if (offset >= 0x8000 / 4 && offset < 0x18000 / 4) {
-			tilemap_mark_tile_dirty(K037122_layer[0], offset - (0x8000 / 4));
-		} else if (offset >= 0x18000 / 4) {
-			update_palette_color(0x18000, offset - (0x18000 / 4));
-		}
-	} else {
-		if (offset < 0x8000 / 4) {
-			update_palette_color(0, offset);
-		} else if (offset >= 0x8000 / 4 && offset < 0x18000 / 4) {
-			tilemap_mark_tile_dirty(K037122_layer[0], offset - (0x8000 / 4));
-		} else if (offset >= 0x18000 / 4) {
-			tilemap_mark_tile_dirty(K037122_layer[1], offset - (0x18000 / 4));
-		}
+	COMBINE_DATA(k->tile_ram + offset);
+
+	if (address >= k->palette_base && address < k->palette_base + 0x8000)
+		K037122_update_color(which, (address - k->palette_base) / 4);
+
+	if (address >= k->tilemap_base && address < k->tilemap_base + 0x10000) {
+		tilemap_mark_tile_dirty(k->layer_128, (address - k->tilemap_base) / 4);
+		tilemap_mark_tile_dirty(k->layer_256, (address - k->tilemap_base) / 4);
 	}
 }
 
-READ32_HANDLER(K037122_char_r)
+static READ32_HANDLER(K037122_char_r)
 {
-	UINT32 addr;
-	int bank = K037122_reg[0x30 / 4] & 0x7;
+	const K037122_chip* k = &K037122[get_cgboard_id()];
+	int bank = k->reg[0x30 / 4] & 0x7;
 
-	addr = offset + (bank * (0x40000 / 4));
-
-	return K037122_char_ram[addr];
+	return k->char_ram[offset + (bank * (0x40000 / 4))];
 }
 
-WRITE32_HANDLER(K037122_char_w)
+static WRITE32_HANDLER(K037122_char_w)
 {
-	UINT32 addr;
-	int bank = K037122_reg[0x30 / 4] & 0x7;
+	K037122_chip* k = &K037122[get_cgboard_id()];
+	int bank = k->reg[0x30 / 4] & 0x7;
+	UINT32 addr = offset + (bank * (0x40000 / 4));
 
-	addr = offset + (bank * (0x40000 / 4));
-
-	COMBINE_DATA(K037122_char_ram + addr);
-	K037122_dirty_map[addr / 32] = 1;
-	K037122_char_dirty = 1;
+	COMBINE_DATA(k->char_ram + addr);
+	k->dirty_map[addr / 32] = 1;
+	k->char_dirty = 1;
 }
 
-READ32_HANDLER(K037122_reg_r)
+static READ32_HANDLER(K037122_reg_r)
 {
 	switch (offset) {
 	case 0x14 / 4 :
-	{
 		return 0x000003fa;
 	}
-	}
-	return K037122_reg[offset];
+	return K037122[get_cgboard_id()].reg[offset];
 }
 
-WRITE32_HANDLER(K037122_reg_w)
+static WRITE32_HANDLER(K037122_reg_w)
 {
-	COMBINE_DATA(K037122_reg + offset);
+	int which = get_cgboard_id();
+	K037122_chip* k = &K037122[which];
+
+	COMBINE_DATA(k->reg + offset);
+
+	if (offset == 0x34 / 4 && !(mem_mask & 0x0000ffff)) {
+		/* the tilemap is at the start unless the palette is there */
+		UINT32 palette_base = (k->reg[offset] & 4) ? 0x18000 : 0;
+		UINT32 tilemap_base = (k->reg[offset] & 4) ? 0 : 0x8000;
+
+		if (palette_base != k->palette_base) {
+			int i;
+
+			k->palette_base = palette_base;
+			k->tilemap_base = tilemap_base;
+			for (i = 0; i < K037122_NUM_COLORS; ++i)
+				K037122_update_color(which, i);
+			tilemap_mark_all_tiles_dirty(k->layer_128);
+			tilemap_mark_all_tiles_dirty(k->layer_256);
+		}
+	}
 }
 
 static int voodoo_version = 0;
 
+/* the two monitors are side by side, the main one and the one in the scope of the rifle */
+#define SCREEN_WIDTH 512
+#define SCREEN_HEIGHT 384
+#define SCOPE_WIDTH 768
+#define SCOPE_HEIGHT 236
+
+static const K037122_origin main_origin = { 41, 27 };
+static const K037122_origin scope_origin = { 106, 17 };
+
+static mame_bitmap* scope_bitmap;
+
+static UINT32* work_ram;
+
+/* position in the work RAM of the table of the texture blocks, 0 if the game doesn't have it */
+static offs_t texture_table;
+
+/**
+ * Fix the position of the blocks of the textures of Silent Scope 2.
+ *
+ * The program uploads the big textures in blocks of 0x2000 texels, and takes the position
+ * of each block from this table, with a group of entries for each shape of the texture.
+ * For the textures 256 texels wide the positions are not consecutive, and with the linear
+ * texture memory of the emulated Voodoo the blocks overlap and leave holes. It's not a bad dump,
+ * as two versions of the program have the same table. How the real board uses these positions
+ * is unknown, so the table is replaced with consecutive blocks.
+ *
+ * The program is decompressed in RAM at every boot, also after a reset, so the table is
+ * checked at every frame. Nothing is written if any entry is different, because the RAM
+ * holds something else until the end of the decompression.
+ */
+static void texture_table_fix(void)
+{
+	static const UINT32 original[] = {
+		0x0800, 0x2000, 0x2800, 0x8000, 0x8800, 0xa000, 0xa800, /* 256x256 */
+		0x2000, 0x4000, 0x6000, /* 128x256 */
+		0x2000, /* 64x256 */
+		0x0800, 0x2000, 0x2800, /* 256x128 */
+		0x0800, /* 256x64 */
+		0x2000 /* 128x128 */
+	};
+	static const UINT32 linear[] = {
+		0x2000, 0x4000, 0x6000, 0x8000, 0xa000, 0xc000, 0xe000,
+		0x2000, 0x4000, 0x6000,
+		0x2000,
+		0x2000, 0x4000, 0x6000,
+		0x2000,
+		0x2000
+	};
+
+	if (texture_table != 0 && memcmp(work_ram + texture_table, original, sizeof(original)) == 0)
+		memcpy(work_ram + texture_table, linear, sizeof(linear));
+}
+
+static void voodoo_vblank_0(int state)
+{
+	cpunum_set_input_line(0, INPUT_LINE_IRQ0, state ? ASSERT_LINE : CLEAR_LINE);
+}
+
+static mame_timer* scope_irq_timer;
+
+static void scope_irq_callback(int param)
+{
+	cpunum_set_input_line(0, INPUT_LINE_IRQ1, ASSERT_LINE);
+}
+
+/**
+ * The interrupt line is active for the whole vblank, and the handler runs again and again.
+ *
+ * The game relies on it, because it updates the scope only once every 57 interrupts.
+ * The PowerPC core generates a single interrupt when the line is asserted, and none if it's
+ * masked, like it is inside the handler, so the line is asserted continuously.
+ */
+static void voodoo_vblank_1(int state)
+{
+	if (state) {
+		texture_table_fix();
+		timer_adjust(scope_irq_timer, TIME_NOW, 0, TIME_IN_USEC(20));
+	} else {
+		timer_adjust(scope_irq_timer, TIME_NEVER, 0, 0);
+		cpunum_set_input_line(0, INPUT_LINE_IRQ1, CLEAR_LINE);
+	}
+}
+
 VIDEO_START(hornet)
 {
-	if (voodoo_version == 0) {
-		if (voodoo_start(0, VOODOO_1, 2, 4, 0))
-			return 1;
-	} else {
-		if (voodoo_start(0, VOODOO_2, 2, 4, 0))
-			return 1;
-	}
+	if (voodoo_start(0, voodoo_version ? VOODOO_2 : VOODOO_1, 2, 4, 0))
+		return 1;
 
-	return K037122_vh_start();
+	return K037122_vh_start(0);
 }
 
 VIDEO_START(hornet_2board)
 {
-	if (voodoo_version == 0) {
-		if (voodoo_start(0, VOODOO_1, 2, 4, 0) ||
-			voodoo_start(1, VOODOO_1, 2, 4, 0))
+	int i;
+
+	scope_bitmap = auto_bitmap_alloc(SCOPE_WIDTH, SCOPE_HEIGHT);
+	if (!scope_bitmap)
+		return 1;
+
+	for (i = 0; i < 2; ++i) {
+		if (voodoo_start(i, voodoo_version ? VOODOO_2 : VOODOO_1, 2, 4, 0))
 			return 1;
-	} else {
-		if (voodoo_start(0, VOODOO_2, 2, 4, 0) ||
-			voodoo_start(1, VOODOO_2, 2, 4, 0))
+		voodoo_set_fixed_screen(i, 1);
+		if (K037122_vh_start(i))
 			return 1;
 	}
 
-	return K037122_vh_start();
+	scope_irq_timer = timer_alloc(scope_irq_callback);
+	voodoo_set_vblank_callback(0, voodoo_vblank_0);
+	voodoo_set_vblank_callback(1, voodoo_vblank_1);
+
+	return 0;
 }
 
 VIDEO_UPDATE(hornet)
@@ -425,17 +583,73 @@ VIDEO_UPDATE(hornet)
 	voodoo_update(0, bitmap, cliprect);
 
 	osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
-	K037122_tile_update();
-	K037122_tile_draw(bitmap, cliprect);
+	K037122_tile_update(0);
+	K037122_tile_draw(0, bitmap, cliprect, &main_origin);
+}
+
+/**
+ * Draw the image of the scope at the right of the main one.
+ *
+ * It has a different resolution, but both the monitors are 4:3, so it's interpolated
+ * at the size of the main one.
+ */
+static void scope_draw(mame_bitmap* bitmap, const rectangle* cliprect)
+{
+	int x, y;
+
+	for (y = cliprect->min_y; y <= cliprect->max_y; ++y) {
+		int sy = y * ((SCOPE_HEIGHT - 1) * 256) / (SCREEN_HEIGHT - 1);
+		int fy = sy & 0xff;
+		const UINT32* line0 = (const UINT32*)scope_bitmap->line[sy >> 8];
+		const UINT32* line1 = (const UINT32*)scope_bitmap->line[(sy >> 8) + (fy != 0)];
+		UINT32* dst = (UINT32*)bitmap->line[y] + SCREEN_WIDTH;
+
+		/* every two pixels are made from three ones */
+		for (x = 0; x < SCOPE_WIDTH; x += 3) {
+			UINT32 rb[3], g[3];
+			int i;
+
+			for (i = 0; i < 3; ++i) {
+				UINT32 p0 = line0[x + i];
+				UINT32 p1 = line1[x + i];
+
+				rb[i] = (((p0 & 0xff00ff) * (256 - fy) + (p1 & 0xff00ff) * fy) >> 8) & 0xff00ff;
+				g[i] = (((p0 & 0x00ff00) * (256 - fy) + (p1 & 0x00ff00) * fy) >> 8) & 0x00ff00;
+			}
+
+			*dst++ = (((rb[0] * 171 + rb[1] * 85) >> 8) & 0xff00ff) | (((g[0] * 171 + g[1] * 85) >> 8) & 0x00ff00);
+			*dst++ = (((rb[2] * 171 + rb[1] * 85) >> 8) & 0xff00ff) | (((g[2] * 171 + g[1] * 85) >> 8) & 0x00ff00);
+		}
+	}
 }
 
 VIDEO_UPDATE(hornet_2board)
 {
-	voodoo_update(0, bitmap, cliprect);
-	voodoo_update(1, bitmap, cliprect);
+	rectangle clip;
 
-	K037122_tile_update();
-	K037122_tile_draw(bitmap, cliprect);
+	clip.min_x = 0;
+	clip.max_x = SCREEN_WIDTH - 1;
+	clip.min_y = cliprect->min_y;
+	clip.max_y = cliprect->max_y;
+	voodoo_update(0, bitmap, &clip);
+	K037122_tile_update(0);
+	K037122_tile_draw(0, bitmap, &clip, &main_origin);
+
+	clip.max_x = SCOPE_WIDTH - 1;
+	clip.min_y = 0;
+	clip.max_y = SCOPE_HEIGHT - 1;
+	voodoo_update(1, scope_bitmap, &clip);
+	K037122_tile_update(1);
+	K037122_tile_draw(1, scope_bitmap, &clip, &scope_origin);
+	scope_draw(bitmap, cliprect);
+}
+
+/* the boards with the rifle have two converters, both of them connected to it */
+static int has_rifle;
+
+static double rifle_adc_callback(int input)
+{
+	return input < 2 ? readinputport(4 + input) / 2047.0 : 0;
 }
 
 /* the X76F041 security eeprom is fitted only on the sets that provide its content */
@@ -449,13 +663,20 @@ static READ32_HANDLER(sysreg_r)
 			r |= readinputport(0) << 24;
 		}
 		if (!(mem_mask & 0x00ff0000)) {
-			r |= readinputport(1) << 16;
+			UINT32 value = readinputport(1);
+
+			if (has_rifle)
+				value = (value & ~0x07) | adc1213x_do_r(1) | (adc1213x_eoc_r(1) << 2);
+			r |= value << 16;
 		}
 		if (!(mem_mask & 0x0000ff00)) {
 			r |= readinputport(2) << 8;
 		}
 		if (!(mem_mask & 0x000000ff)) {
-			r |= 0xf7;
+			if (has_rifle)
+				r |= 0xf0 | adc1213x_do_r(0) | (adc1213x_eoc_r(0) << 2);
+			else
+				r |= 0xf7;
 			if (has_x76f041) /* EEPDO */
 				r |= x76f041_sda_read(0) << 3;
 		}
@@ -470,6 +691,12 @@ static READ32_HANDLER(sysreg_r)
 static WRITE32_HANDLER(sysreg_w)
 {
 	if (offset == 0) {
+		if (!(mem_mask & 0x0000ff00) && has_rifle) { /* Parallel data register */
+			adc1213x_cs_w(1, (data >> 12) & 1);
+			adc1213x_conv_w(1, (data >> 11) & 1);
+			adc1213x_di_w(1, (data >> 13) & 1);
+			adc1213x_sclk_w(1, (data >> 15) & 1);
+		}
 		if (!(mem_mask & 0x000000ff) && has_x76f041) /* System Register 0, EEPCS */
 			x76f041_cs_write(0, (data >> 6) & 1);
 		return;
@@ -480,8 +707,18 @@ static WRITE32_HANDLER(sysreg_w)
 			x76f041_sda_write(0, (data >> 25) & 1);
 			x76f041_scl_write(0, (data >> 24) & 1);
 		}
+		if (!(mem_mask & 0xff000000) && has_rifle) {
+			adc1213x_cs_w(0, (data >> 27) & 1);
+			adc1213x_conv_w(0, (data >> 26) & 1);
+			adc1213x_di_w(0, (data >> 25) & 1);
+			adc1213x_sclk_w(0, (data >> 24) & 1);
+		}
 		if (!(mem_mask & 0x000000ff)) {
-			if (data & 0x80) { /* CG Board 1 IRQ Ack */
+			/*
+			 * With two boards the bit is always set, also when the interrupt is not the one
+			 * acknowledged. It's cleared at the end of the vblank.
+			 */
+			if ((data & 0x80) && !has_rifle) { /* CG Board 1 IRQ Ack */
 				cpunum_set_input_line(0, INPUT_LINE_IRQ1, CLEAR_LINE);
 			}
 			if (data & 0x40) { /* CG Board 0 IRQ Ack */
@@ -551,7 +788,7 @@ static int comm_rombank = 0;
 
 static WRITE32_HANDLER(comm1_w)
 {
-	printf("comm1_w: %08X, %08X, %08X\n", offset, data, mem_mask);
+	logerror("comm1_w: %08X, %08X, %08X\n", offset, data, mem_mask);
 }
 
 static WRITE32_HANDLER(comm_rombank_w)
@@ -566,12 +803,12 @@ static WRITE32_HANDLER(comm_rombank_w)
 
 static READ32_HANDLER(comm0_unk_r)
 {
-	printf("comm0_unk_r: %08X, %08X\n", offset, mem_mask);
+	logerror("comm0_unk_r: %08X, %08X\n", offset, mem_mask);
 	return 0xffffffff;
 }
 
 static ADDRESS_MAP_START(hornet_map, ADDRESS_SPACE_PROGRAM, 32)
-	AM_RANGE(0x00000000, 0x003fffff) AM_MIRROR(0x80000000) AM_RAM /* Work RAM */
+	AM_RANGE(0x00000000, 0x003fffff) AM_MIRROR(0x80000000) AM_RAM AM_BASE(&work_ram) /* Work RAM */
 	AM_RANGE(0x74000000, 0x740000ff) AM_MIRROR(0x80000000) AM_READWRITE(K037122_reg_r, K037122_reg_w)
 	AM_RANGE(0x74020000, 0x7403ffff) AM_MIRROR(0x80000000) AM_READWRITE(K037122_sram_r, K037122_sram_w)
 	AM_RANGE(0x74040000, 0x7407ffff) AM_MIRROR(0x80000000) AM_READWRITE(K037122_char_r, K037122_char_w)
@@ -717,18 +954,28 @@ static ADDRESS_MAP_START(sharc0_map, ADDRESS_SPACE_DATA, 32)
 	AM_RANGE(0x3600000, 0x37fffff) AM_ROMBANK(5)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START(sharc1_map, ADDRESS_SPACE_DATA, 32)
-	AM_RANGE(0x0400000, 0x041ffff) AM_READWRITE(cgboard_dsp_shared_r_sharc, cgboard_dsp_shared_w_sharc)
-	AM_RANGE(0x0500000, 0x05fffff) AM_READWRITE(dsp_dataram1_r, dsp_dataram1_w)
+static ADDRESS_MAP_START(hornet_2board_sharc0_map, ADDRESS_SPACE_DATA, 32)
+	AM_RANGE(0x0400000, 0x041ffff) AM_READWRITE(cgboard_0_shared_sharc_r, cgboard_0_shared_sharc_w)
+	AM_RANGE(0x0500000, 0x05fffff) AM_READWRITE(dsp_dataram0_r, dsp_dataram0_w)
 	AM_RANGE(0x1400000, 0x14fffff) AM_RAM
-	AM_RANGE(0x2400000, 0x27fffff) AM_READWRITE(voodoo_1_r, voodoo_1_w)
-	AM_RANGE(0x3400000, 0x34000ff) AM_READWRITE(cgboard_dsp_comm_r_sharc, cgboard_dsp_comm_w_sharc)
-	AM_RANGE(0x3500000, 0x35000ff) AM_READWRITE(pci_3dfx_r, pci_3dfx_w)
+	AM_RANGE(0x2400000, 0x27fffff) AM_READWRITE(voodoo_0_r, voodoo_0_w)
+	AM_RANGE(0x3400000, 0x34000ff) AM_READWRITE(cgboard_0_comm_sharc_r, cgboard_0_comm_sharc_w)
+	AM_RANGE(0x3500000, 0x35000ff) AM_READWRITE(cgboard_0_k033906_r, cgboard_0_k033906_w)
 	AM_RANGE(0x3600000, 0x37fffff) AM_ROMBANK(5)
 ADDRESS_MAP_END
 
+static ADDRESS_MAP_START(hornet_2board_sharc1_map, ADDRESS_SPACE_DATA, 32)
+	AM_RANGE(0x0400000, 0x041ffff) AM_READWRITE(cgboard_1_shared_sharc_r, cgboard_1_shared_sharc_w)
+	AM_RANGE(0x0500000, 0x05fffff) AM_READWRITE(dsp_dataram1_r, dsp_dataram1_w)
+	AM_RANGE(0x1400000, 0x14fffff) AM_RAM
+	AM_RANGE(0x2400000, 0x27fffff) AM_READWRITE(voodoo_1_r, voodoo_1_w)
+	AM_RANGE(0x3400000, 0x34000ff) AM_READWRITE(cgboard_1_comm_sharc_r, cgboard_1_comm_sharc_w)
+	AM_RANGE(0x3500000, 0x35000ff) AM_READWRITE(cgboard_1_k033906_r, cgboard_1_k033906_w)
+	AM_RANGE(0x3600000, 0x37fffff) AM_ROMBANK(6)
+ADDRESS_MAP_END
+
 INPUT_PORTS_START(hornet)
-	PORT_START
+	PORT_START_TAG("IN0")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
@@ -738,7 +985,7 @@ INPUT_PORTS_START(hornet)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
 
-	PORT_START
+	PORT_START_TAG("IN1")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
@@ -748,14 +995,14 @@ INPUT_PORTS_START(hornet)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
 
-	PORT_START
+	PORT_START_TAG("IN2")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN2)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME("Service Button") PORT_CODE(KEYCODE_7)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2)
 	PORT_BIT(0x0f, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	PORT_START
+	PORT_START_TAG("DSW")
 	PORT_DIPNAME(0x80, 0x00, "Test Mode")
 	PORT_DIPSETTING(0x00, DEF_STR(Off))
 	PORT_DIPSETTING(0x80, DEF_STR(On))
@@ -781,6 +1028,31 @@ INPUT_PORTS_START(hornet)
 	PORT_DIPSETTING(0x01, "24KHz")
 	PORT_DIPSETTING(0x00, "15KHz")
 
+INPUT_PORTS_END
+
+INPUT_PORTS_START(sscope)
+	PORT_INCLUDE(hornet)
+
+	PORT_MODIFY("IN0")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Trigger")
+	PORT_BIT(0x03, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("IN1")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_MODIFY("DSW")
+	PORT_DIPNAME(0x80, 0x00, "Skip Post")
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, "Disable Machine Init") /* it disables also the rifle */
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+
+	PORT_START_TAG("GUNX")
+	PORT_BIT(0x7ff, 1000, IPT_LIGHTGUN_X) PORT_MINMAX(400, 1600) PORT_SENSITIVITY(60) PORT_KEYDELTA(15)
+
+	PORT_START_TAG("GUNY")
+	PORT_BIT(0x7ff, 1000, IPT_LIGHTGUN_Y) PORT_MINMAX(400, 1600) PORT_SENSITIVITY(60) PORT_KEYDELTA(15) PORT_REVERSE
 INPUT_PORTS_END
 
 static struct RF5C400interface rf5c400_interface =
@@ -835,7 +1107,7 @@ static MACHINE_DRIVER_START(hornet)
 	MDRV_CPU_ADD(M68000, 64000000 / 4) /* 16MHz */
 	MDRV_CPU_PROGRAM_MAP(sound_memmap, 0)
 
-	MDRV_CPU_ADD(ADSP21062, 36000000)
+	MDRV_CPU_ADD_TAG("dsp", ADSP21062, 36000000)
 	MDRV_CPU_CONFIG(sharc_cfg)
 	MDRV_CPU_DATA_MAP(sharc0_map, 0)
 
@@ -864,18 +1136,6 @@ static MACHINE_DRIVER_START(hornet)
 
 MACHINE_DRIVER_END
 
-static int vblank = 0;
-static INTERRUPT_GEN(hornet_2board_vblank)
-{
-	if (vblank == 0) {
-		cpunum_set_input_line(0, INPUT_LINE_IRQ0, ASSERT_LINE);
-	} else {
-		cpunum_set_input_line(0, INPUT_LINE_IRQ1, ASSERT_LINE);
-	}
-	vblank++;
-	vblank &= 1;
-}
-
 static MACHINE_RESET(hornet_2board)
 {
 	if (memory_region(REGION_USER3))
@@ -883,11 +1143,11 @@ static MACHINE_RESET(hornet_2board)
 	cpunum_set_input_line(2, INPUT_LINE_RESET, ASSERT_LINE);
 	cpunum_set_input_line(3, INPUT_LINE_RESET, ASSERT_LINE);
 
-	if (memory_region(REGION_USER5))
-		memory_set_bankptr(5, memory_region(REGION_USER5));
+	memory_set_bankptr(5, memory_region(REGION_USER5));
+	memory_set_bankptr(6, memory_region(REGION_USER5));
 
-	if (has_x76f041)
-		x76f041_reset(0);
+	adc1213x_reset(0);
+	adc1213x_reset(1);
 }
 
 static MACHINE_DRIVER_START(nbapbp)
@@ -905,11 +1165,16 @@ static MACHINE_DRIVER_START(hornet_2board)
 
 	MDRV_IMPORT_FROM(hornet)
 	MDRV_CPU_MODIFY("main")
-	MDRV_CPU_VBLANK_INT(hornet_2board_vblank, 2)
+	MDRV_CPU_VBLANK_INT(NULL, 0) /* from the video boards */
+
+	MDRV_CPU_MODIFY("dsp")
+	MDRV_CPU_DATA_MAP(hornet_2board_sharc0_map, 0)
 
 	MDRV_CPU_ADD(ADSP21062, 36000000)
 	MDRV_CPU_CONFIG(sharc_cfg)
-	MDRV_CPU_DATA_MAP(sharc1_map, 0)
+	MDRV_CPU_DATA_MAP(hornet_2board_sharc1_map, 0)
+
+	MDRV_INTERLEAVE(100)
 
 	MDRV_MACHINE_RESET(hornet_2board)
 
@@ -918,8 +1183,9 @@ static MACHINE_DRIVER_START(hornet_2board)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
-	MDRV_SCREEN_SIZE(128 * 8, 48 * 8)
-	MDRV_VISIBLE_AREA(0 * 8, 128 * 8 - 1, 0 * 8, 48 * 8 - 1)
+	MDRV_ASPECT_RATIO(8, 3)
+	MDRV_SCREEN_SIZE(SCREEN_WIDTH * 2, SCREEN_HEIGHT)
+	MDRV_VISIBLE_AREA(0, SCREEN_WIDTH * 2 - 1, 0, SCREEN_HEIGHT - 1)
 	MDRV_PALETTE_LENGTH(65536)
 MACHINE_DRIVER_END
 
@@ -942,13 +1208,14 @@ static DRIVER_INIT(hornet)
 {
 	init_konami_cgboard(0, CGBOARD_TYPE_HORNET);
 	set_cgboard_texture_bank(5);
-	sharc_dataram[0] = auto_malloc(0x100000);
+	sharc_dataram[0] = auto_malloc(0x100000 * sizeof(UINT32));
 
 	m68k_timer = timer_alloc(m68k_timer_tick);
 	timer_adjust(m68k_timer, TIME_IN_MSEC(1000.0 / (44100.0 / 128.0)), 0, TIME_IN_MSEC(1000.0 / (44100.0 / 128.0)));
 
 	timekeeper_init(0, TIMEKEEPER_M48T58, backup_ram);
 	has_x76f041 = 0;
+	has_rifle = 0;
 
 	ppc403_install_spu_tx_dma_handler(jamma_w, jamma_wdata);
 	ppc403_install_spu_rx_dma_handler(jamma_r, jamma_rdata);
@@ -960,17 +1227,23 @@ static DRIVER_INIT(hornet_2board)
 	init_konami_cgboard(1, CGBOARD_TYPE_HORNET);
 
 	set_cgboard_texture_bank(5);
-	sharc_dataram[0] = auto_malloc(0x100000);
-	sharc_dataram[1] = auto_malloc(0x100000);
+	sharc_dataram[0] = auto_malloc(0x100000 * sizeof(UINT32));
+	sharc_dataram[1] = auto_malloc(0x100000 * sizeof(UINT32));
 
 	m68k_timer = timer_alloc(m68k_timer_tick);
 	timer_adjust(m68k_timer, TIME_IN_MSEC(1000.0 / (44100.0 / 128.0)), 0, TIME_IN_MSEC(1000.0 / (44100.0 / 128.0)));
 
 	timekeeper_init(0, TIMEKEEPER_M48T58, backup_ram);
 	has_x76f041 = 0;
+	has_rifle = 1;
+	adc1213x_init(0, rifle_adc_callback);
+	adc1213x_init(1, rifle_adc_callback);
 
 	ppc403_install_spu_tx_dma_handler(jamma_w, jamma_wdata);
 	ppc403_install_spu_rx_dma_handler(jamma_r, jamma_rdata);
+
+	/* the CPUs are interleaved enough, and the waits double the time of the boot */
+	set_cgboard_cpu_wait(0);
 }
 
 static DRIVER_INIT(gradius4)
@@ -1034,7 +1307,85 @@ static DRIVER_INIT(nbapbp)
 	has_x76f041 = 1;
 }
 
-static DRIVER_INIT(sscope)
+/*
+ * Settings of an already initialized cabinet, as offset, size and data. The game stops
+ * with BACKUP DATA ERROR without them, and the rifle must be calibrated.
+ *
+ * They are the default settings, with the rifle calibrated for the range of the input ports.
+ * The game keeps two copies of them.
+ */
+static const UINT8 sscope_nvram[] = {
+	0x00, 0xc0, 32,
+	0x00, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e,
+	0x0f, 0x10, 0x11, 0x00, 0x51, 0x4e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xfe, 0xc7, 0x01, 0x38,
+	0x00, 0xe0, 12,
+	0xf7, 0x20, 0x07, 0xd0, 0x08, 0xe0, 0x08, 0x2f, 0xfc, 0xf2, 0x03, 0x0d,
+	0x00, 0xf7, 5,
+	0x01, 0xff, 0xfe, 0x00, 0x01,
+	0x01, 0x00, 16,
+	0x29, 0x80, 0x00, 0x00, 0x74, 0x09, 0x44, 0x00, 0x00, 0x02, 0x10, 0x00, 0xfe, 0x83, 0x01, 0x7c,
+	0x01, 0x20, 11, /* start of the book keeping, 2000-01-01 */
+	0x01, 0x12, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x01, 0x01, 0x00,
+	0x02, 0x88, 4,
+	0xff, 0xe3, 0x00, 0x1c,
+	0x02, 0xc8, 4,
+	0xff, 0xff, 0x00, 0x00,
+	0xff
+};
+
+/* the version 1.00 has them at other offsets */
+static const UINT8 sscopeaa_nvram[] = {
+	0x00, 0xc0, 12,
+	0xf7, 0x20, 0x07, 0xd0, 0x08, 0xe0, 0x08, 0x2f, 0xfc, 0xf2, 0x03, 0x0d,
+	0x00, 0xd8, 8,
+	0xff, 0xff, 0x00, 0x00, 0xfe, 0xc7, 0x01, 0x38,
+	0x00, 0xe0, 16,
+	0x29, 0x80, 0x00, 0x00, 0x74, 0x12, 0x88, 0x00, 0x00, 0x02, 0x10, 0x00, 0xfe, 0x36, 0x01, 0xc9,
+	0x00, 0xf7, 5,
+	0x01, 0xff, 0xfe, 0x00, 0x01,
+	0x02, 0x68, 4,
+	0xff, 0xff, 0x00, 0x00,
+	0x02, 0x88, 4,
+	0xff, 0xe3, 0x00, 0x1c,
+	0x02, 0xc8, 4,
+	0xff, 0xff, 0x00, 0x00,
+	0xff
+};
+
+static const UINT8 sscope2_nvram[] = {
+	0x00, 0x4c, 4,
+	0x4b, 0x49, 0xb4, 0xb6,
+	0x00, 0x8c, 4,
+	0x48, 0x50, 0xb7, 0xaf,
+	0x00, 0x94, 28,
+	0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
+	0x10, 0x11, 0x51, 0x4f, 0x00, 0x00, 0x00, 0x4c, 0xfe, 0x7a, 0x01, 0x85,
+	0x00, 0xb0, 16,
+	0xf7, 0x20, 0x07, 0xd0, 0x08, 0xe0, 0x08, 0x2f, 0x41, 0x4e, 0x4c, 0x47, 0xfb, 0xd0, 0x04, 0x2f,
+	0x00, 0xc8, 8,
+	0x53, 0x43, 0x52, 0x4e, 0xfe, 0xc9, 0x01, 0x36,
+	0x00, 0xd0, 32,
+	0x29, 0x00, 0x00, 0x00, 0x62, 0x09, 0x44, 0x00, 0x45, 0x00, 0x00, 0x00, 0x00, 0x02, 0x10, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4f, 0x50, 0x54, 0x4e, 0xfd, 0x8f, 0x02, 0x70,
+	0x00, 0xf0, 11, /* start of the book keeping, 2000-01-01 */
+	0x01, 0x12, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x01, 0x01, 0x64,
+	0x02, 0x58, 8,
+	0x42, 0x4f, 0x4f, 0x4b, 0xfe, 0x54, 0x01, 0xab,
+	0x06, 0x34, 8,
+	0x50, 0x4c, 0x41, 0x59, 0xfe, 0xc9, 0x01, 0x36,
+	0xff
+};
+
+static void nvram_patch(const UINT8* patch, int delta)
+{
+	while (*patch != 0xff) {
+		int offset = (patch[0] << 8) | patch[1];
+		memcpy(backup_ram + offset + delta, patch + 3, patch[2]);
+		patch += 3 + patch[2];
+	}
+}
+
+static void sscope_init(const UINT8* patch, int delta)
 {
 	int i;
 	UINT16 checksum;
@@ -1063,12 +1414,61 @@ static DRIVER_INIT(sscope)
 	backup_ram[0x0e] = (checksum >> 8) & 0xff; /* checksum */
 	backup_ram[0x0f] = (checksum >> 0) & 0xff; /* checksum */
 
+	nvram_patch(patch, 0);
+	nvram_patch(patch, delta);
+
+	texture_table = 0;
 	voodoo_version = 0;
 	init_hornet_2board();
 }
 
+static DRIVER_INIT(sscope)
+{
+	sscope_init(sscope_nvram, 0x5d0);
+}
+
+static DRIVER_INIT(sscopeaa)
+{
+	sscope_init(sscopeaa_nvram, 0x5b0);
+}
+
+/*
+ * The network board of Silent Scope 2 has a serial number and an eeprom with the same number,
+ * a hash that also includes the game code, the game code and the region. The game stops
+ * with HARDWARE ERROR(-8B) if they don't match.
+ *
+ * The real ones are not dumped, so it's a null serial number, with the hash computed by the
+ * game itself for it.
+ */
+static UINT8 lan_serial[8] = {
+	0x3d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01
+};
+
+static const UINT8 lan_eeprom[] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, /* serial number */
+	0xbe, 0xd1, 0x6d, 0x2c, 0x5e, 0xf1, /* hash */
+	0x47, 0x4b, 0x39, 0x33, 0x31, 0x55, 0x41, 0x00 /* GK931UA */
+};
+
+static READ32_HANDLER(lan_serial_r)
+{
+	return ((EEPROM_read_bit() << 1) | ds2401_read(0)) * 0x01010101;
+}
+
+static WRITE32_HANDLER(lan_serial_w)
+{
+	if (!(mem_mask & 0xff000000)) {
+		data >>= 24;
+		EEPROM_write_bit(data & 0x80);
+		EEPROM_set_cs_line((data & 0x20) ? CLEAR_LINE : ASSERT_LINE);
+		EEPROM_set_clock_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE);
+		ds2401_write(0, (data >> 4) & 1);
+	}
+}
+
 static DRIVER_INIT(sscope2)
 {
+	UINT8 eeprom[sizeof(lan_eeprom) * 2];
 	int i;
 	int checksum;
 
@@ -1122,8 +1522,23 @@ static DRIVER_INIT(sscope2)
 	backup_ram[0x1f4e] = (checksum >> 8) & 0xff; /* checksum */
 	backup_ram[0x1f4f] = (checksum >> 0) & 0xff; /* checksum */
 
+	nvram_patch(sscope2_nvram, 0);
+	nvram_patch(sscope2_nvram, 0x670);
+
+	texture_table = 0xb8d28 / 4;
 	voodoo_version = 1;
 	init_hornet_2board();
+
+	/* one byte in each word */
+	for (i = 0; i < sizeof(lan_eeprom); ++i) {
+		eeprom[i * 2] = 0;
+		eeprom[i * 2 + 1] = lan_eeprom[i];
+	}
+	EEPROM_init(&eeprom_interface_93C46);
+	EEPROM_set_data(eeprom, sizeof(eeprom));
+	ds2401_init(0, lan_serial);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x7d040004, 0x7d040007, 0, 0x80000000, lan_serial_r);
+	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x7d040004, 0x7d040007, 0, 0x80000000, lan_serial_w);
 }
 
 ROM_START(sscope)
@@ -1135,9 +1550,9 @@ ROM_START(sscope)
 	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68K Program */
 	ROM_LOAD16_WORD_SWAP("830a08.7s", 0x000000, 0x80000, CRC(2805ea1d) SHA1(2556a51ee98cb8f59bf081e916c69a24532196f1))
 
-	ROM_REGION(0x800000, REGION_USER5, 0) /* CG Board texture roms */
-	ROM_LOAD32_WORD_SWAP("830a14.32u", 0x000000, 0x400000, CRC(335793e1) SHA1(d582b53c3853abd59bc728f619a30c27cfc9497c))
-	ROM_LOAD32_WORD_SWAP("830a13.24u", 0x000002, 0x400000, CRC(d6e7877e) SHA1(b4d0e17ada7dd126ec564a20e7140775b4b3fdb7))
+	ROM_REGION(0x1000000, REGION_USER5, ROMREGION_ERASE00) /* CG Board texture roms */
+	ROM_LOAD32_WORD("830a14.32u", 0x000000, 0x400000, CRC(335793e1) SHA1(d582b53c3853abd59bc728f619a30c27cfc9497c))
+	ROM_LOAD32_WORD("830a13.24u", 0x000002, 0x400000, CRC(d6e7877e) SHA1(b4d0e17ada7dd126ec564a20e7140775b4b3fdb7))
 
 	ROM_REGION16_LE(0x1000000, REGION_SOUND1, 0) /* PCM sample roms */
 	ROM_LOAD("830a09.16p", 0x000000, 0x400000, CRC(e4b9f305) SHA1(ce2c6f63bdc9374dde48d8359102b57e48b4fdeb))
@@ -1153,9 +1568,9 @@ ROM_START(sscopeab)
 	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68K Program */
 	ROM_LOAD16_WORD_SWAP("830a08.7s", 0x000000, 0x80000, CRC(2805ea1d) SHA1(2556a51ee98cb8f59bf081e916c69a24532196f1))
 
-	ROM_REGION(0x800000, REGION_USER5, 0) /* CG Board texture roms */
-	ROM_LOAD32_WORD_SWAP("830a14.32u", 0x000000, 0x400000, CRC(335793e1) SHA1(d582b53c3853abd59bc728f619a30c27cfc9497c))
-	ROM_LOAD32_WORD_SWAP("830a13.24u", 0x000002, 0x400000, CRC(d6e7877e) SHA1(b4d0e17ada7dd126ec564a20e7140775b4b3fdb7))
+	ROM_REGION(0x1000000, REGION_USER5, ROMREGION_ERASE00) /* CG Board texture roms */
+	ROM_LOAD32_WORD("830a14.32u", 0x000000, 0x400000, CRC(335793e1) SHA1(d582b53c3853abd59bc728f619a30c27cfc9497c))
+	ROM_LOAD32_WORD("830a13.24u", 0x000002, 0x400000, CRC(d6e7877e) SHA1(b4d0e17ada7dd126ec564a20e7140775b4b3fdb7))
 
 	ROM_REGION16_LE(0x1000000, REGION_SOUND1, 0) /* PCM sample roms */
 	ROM_LOAD("830a09.16p", 0x000000, 0x400000, CRC(e4b9f305) SHA1(ce2c6f63bdc9374dde48d8359102b57e48b4fdeb))
@@ -1171,9 +1586,9 @@ ROM_START(sscopeaa)
 	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68K Program */
 	ROM_LOAD16_WORD_SWAP("830a08.7s", 0x000000, 0x80000, CRC(2805ea1d) SHA1(2556a51ee98cb8f59bf081e916c69a24532196f1))
 
-	ROM_REGION(0x800000, REGION_USER5, 0) /* CG Board texture roms */
-	ROM_LOAD32_WORD_SWAP("830a14.32u", 0x000000, 0x400000, CRC(335793e1) SHA1(d582b53c3853abd59bc728f619a30c27cfc9497c))
-	ROM_LOAD32_WORD_SWAP("830a13.24u", 0x000002, 0x400000, CRC(d6e7877e) SHA1(b4d0e17ada7dd126ec564a20e7140775b4b3fdb7))
+	ROM_REGION(0x1000000, REGION_USER5, ROMREGION_ERASE00) /* CG Board texture roms */
+	ROM_LOAD32_WORD("830a14.32u", 0x000000, 0x400000, CRC(335793e1) SHA1(d582b53c3853abd59bc728f619a30c27cfc9497c))
+	ROM_LOAD32_WORD("830a13.24u", 0x000002, 0x400000, CRC(d6e7877e) SHA1(b4d0e17ada7dd126ec564a20e7140775b4b3fdb7))
 
 	ROM_REGION16_LE(0x1000000, REGION_SOUND1, 0) /* PCM sample roms */
 	ROM_LOAD("830a09.16p", 0x000000, 0x400000, CRC(e4b9f305) SHA1(ce2c6f63bdc9374dde48d8359102b57e48b4fdeb))
@@ -1190,6 +1605,8 @@ ROM_START(sscope2)
 	ROM_REGION32_BE(0x800000, REGION_USER3, 0) /* Comm board roms */
 	ROM_LOAD("931a19.8e", 0x000000, 0x400000, CRC(0417b528) SHA1(ebd7f06b83256b94784de164f9d0642bfb2c94d4))
 	ROM_LOAD("931a20.6e", 0x400000, 0x400000, CRC(d367a4c9) SHA1(8bf029841d9d3be20dea0423240bfec825477a1d))
+
+	ROM_REGION(0x1000000, REGION_USER5, ROMREGION_ERASE00) /* CG Board texture roms */
 
 	ROM_REGION(0x80000, REGION_CPU2, 0) /* 68K Program */
 	ROM_LOAD16_WORD_SWAP("931a08.bin", 0x000000, 0x80000, CRC(1597d604) SHA1(a1eab4d25907930b59ea558b484c3b6ddcb9303c))
@@ -1279,8 +1696,8 @@ ROM_END
 GAME(1998, gradius4, 0, hornet, hornet, gradius4, ROT0, "Konami", "Gradius IV: Fukkatsu (ver JAC)", GAME_IMPERFECT_SOUND)
 GAME(1998, nbapbp, 0, nbapbp, hornet, nbapbp, ROT0, "Konami", "NBA Play By Play (ver UAB)", GAME_IMPERFECT_SOUND)
 GAME(1998, nbaatwa, nbapbp, hornet, hornet, nbapbp, ROT0, "Konami", "NBA All The Way (ver EAA)", GAME_IMPERFECT_SOUND)
-GAME(1999, sscope, 0, hornet_2board, hornet, sscope, ROT0, "Konami", "Silent Scope (ver UAD, Ver 1.33)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
-GAME(1999, sscopeab, sscope, hornet_2board, hornet, sscope, ROT0, "Konami", "Silent Scope (ver AAB, Ver 1.20)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
-GAME(1999, sscopeaa, sscope, hornet_2board, hornet, sscope, ROT0, "Konami", "Silent Scope (ver AAA, Ver 1.00)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
-GAME(2000, sscope2, 0, hornet_2board, hornet, sscope2, ROT0, "Konami", "Silent Scope 2 : Dark Silhouette (ver UAD, Ver 1.03)", GAME_IMPERFECT_SOUND | GAME_NOT_WORKING)
+GAME(1999, sscope, 0, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver UAD, Ver 1.33)", GAME_IMPERFECT_SOUND)
+GAME(1999, sscopeab, sscope, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver AAB, Ver 1.20)", GAME_IMPERFECT_SOUND)
+GAME(1999, sscopeaa, sscope, hornet_2board, sscope, sscopeaa, ROT0, "Konami", "Silent Scope (ver AAA, Ver 1.00)", GAME_IMPERFECT_SOUND)
+GAME(2000, sscope2, 0, hornet_2board, sscope, sscope2, ROT0, "Konami", "Silent Scope 2 : Dark Silhouette (ver UAD, Ver 1.03)", GAME_IMPERFECT_SOUND)
 

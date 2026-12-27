@@ -26,7 +26,7 @@ WRITE32_HANDLER(cgboard_dsp_comm_w_sharc);
 READ32_HANDLER(cgboard_dsp_shared_r_sharc);
 WRITE32_HANDLER(cgboard_dsp_shared_w_sharc);
 
-/* SHARC side of a specific board, used by Hang Pilot */
+/* SHARC side of a specific board, used by the games with two boards */
 READ32_HANDLER(cgboard_0_comm_sharc_r);
 WRITE32_HANDLER(cgboard_0_comm_sharc_w);
 READ32_HANDLER(cgboard_0_shared_sharc_r);

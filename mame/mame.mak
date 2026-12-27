@@ -404,6 +404,7 @@ $(OBJ)/shared.a: \
 	$(OBJ)/machine/8237dma.o \
 	$(OBJ)/machine/8255ppi.o \
 	$(OBJ)/machine/adc083x.o \
+	$(OBJ)/machine/adc1213x.o \
  	$(OBJ)/machine/am53cf96.o \
 	$(OBJ)/machine/ds2404.o \
  	$(OBJ)/machine/idectrl.o \
