@@ -4685,7 +4685,9 @@ void video_pipeline_direct(struct video_pipeline_struct* pipeline, unsigned dst_
 		}
 
 		/* conversion */
-		if (src_color_def == color_def_make_rgb_from_sizelenpos(4, 8, 16, 8, 8, 8, 0)) {
+		if (src_color_def == dst_color_def) {
+			/* the preconversion is enough, and it also did the rotation */
+		} else if (src_color_def == color_def_make_rgb_from_sizelenpos(4, 8, 16, 8, 8, 8, 0)) {
 			if (dst_color_def == color_def_make_rgb_from_sizelenpos(1, 3, 5, 3, 2, 2, 0)) {
 				/* rotation */
 				if (src_dp != 4) {
