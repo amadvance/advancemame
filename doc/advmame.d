@@ -1618,8 +1618,8 @@ Configuration
 	the `gas` and `brake` controls, and with the `stick` `rz` and `z`
 	axes of gamepads, usually the right trigger for the gas, and the
 	left one for the brake. If the triggers are digital, their buttons
-	`tr2` and `tl2` are used. The first two buttons are always also
-	the gas and the brake.
+	`tr2` and `tl2` are used. Without the triggers, the gas and the brake
+	are the first two buttons of the gamepad.
 	It's used only if the joystick driver reports the axe as a trigger,
 	at present only the Linux `event` driver.
 
@@ -1654,6 +1654,15 @@ Configuration
 	place. The `start` and `select` buttons are the start and the coin
 	of the first four players. The `tl2` and `tr2` triggers and the `mode`
 	button are not used as numbered buttons.
+
+	If a button of the game has the same default key of a pedal of the same
+	player, the buttons are instead assigned, always in order, to the keys
+	not used by the pedals. This is done separately for the keyboard
+	and for the gamepad. With the triggers, the pedals leave all the buttons
+	of the gamepad to the game. For example, in Daytona USA the first
+	button is `a` on a gamepad with the triggers, `x` on one without them,
+	and the space key on the keyboard. The keys set with the `input_map`
+	option are never changed.
 
 	The games with two rows of three buttons, like Street Fighter II, use
 	the `top_left`, `top_center`, `top_right`, `bottom_left`, `bottom_center`

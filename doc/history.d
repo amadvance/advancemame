@@ -108,7 +108,12 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		as pedals the axes resting at their minimum, like the gamepad triggers.
 		The gas and brake pedals are assigned automatically to the joystick
 		axes reported as triggers, with the gas at the right and the brake at
-		the left, or to the buttons of the triggers if they are digital.
+		the left, or to the buttons of the triggers if they are digital. Only
+		without the triggers they use the first two buttons of the gamepad.
+	) In games with pedals, like Daytona USA, the buttons of the game no longer
+		share their default keys with the pedals, on the keyboard and on the
+		gamepad. If a key is shared, the buttons are assigned in order
+		to the ones not used by the pedals.
 	) In games with both a stick and a paddle, or with a centered stick Z,
 		the additional controls are assigned automatically to the second
 		stick of the gamepad and to the I, J, K, L keys, instead of moving

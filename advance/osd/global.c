@@ -32,6 +32,7 @@
 
 #include "emu.h"
 #include "input.h"
+#include "inputmap.h"
 
 #include "glueint.h"
 
@@ -789,17 +790,7 @@ void osd_customize_inputport_list(input_port_default_entry* defaults)
 	seq_set_1(&i->defaultseq, KEYCODE_COMMA);
 	i->name = "Mode Pred";
 
-	/* add the digital triggers to the pedals, "push" is the decrement sequence */
-	for (i = defaults; i->type != IPT_END; ++i) {
-		unsigned code = advance_input_pedal_digital_get(i->player, i->type);
-		if (code != CODE_NONE) {
-			unsigned j = 0;
-			while (i->defaultdecseq.code[j] != CODE_NONE)
-				++j;
-			i->defaultdecseq.code[j] = CODE_OR;
-			i->defaultdecseq.code[j + 1] = code;
-		}
-	}
+	inputmap_default_setup(&CONTEXT.input, defaults);
 }
 
 /**
@@ -860,15 +851,11 @@ void osd_config_load(input_port_entry* backup, input_port_entry* list)
 	struct advance_global_context* context = &CONTEXT.global;
 	adv_conf* cfg_context = CONTEXT.cfg;
 	const mame_game* game = CONTEXT.game;
-	unsigned i;
 
 	log_std(("emu:global: osd_config_load()\n"));
 
-	/* use the original ports, not yet changed by the user customizations */
-	for (i = 0; i < INPUT_PLAYER_MAX; ++i) {
-		if (input_port_second_stick_get(backup, i))
-			advance_input_second_stick_set(&CONTEXT.input, i);
-	}
+	/* before any customization, to not override them */
+	inputmap_game_setup(&CONTEXT.input, backup, list);
 
 	config_customize_language(context, list);
 	config_customize_difficulty(context, list);

@@ -2125,6 +2125,31 @@ unsigned advance_input_pedal_digital_get(unsigned player, unsigned type)
 	return code + player * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
 }
 
+/**
+ * Check if a pedal has an analog control, like an analog trigger or a real pedal.
+ * It's assigned automatically, or by the user.
+ */
+adv_bool advance_input_pedal_analog_get(struct advance_input_context* context, unsigned player, unsigned type)
+{
+	unsigned control;
+
+	switch (type) {
+	case IPT_PEDAL :
+		control = INPUT_ANALOG_PEDAL;
+		break;
+	case IPT_PEDAL2 :
+		control = INPUT_ANALOG_PEDAL2;
+		break;
+	case IPT_PEDAL3 :
+		control = INPUT_ANALOG_PEDAL3;
+		break;
+	default :
+		return 0;
+	}
+
+	return context->config.analog_map[player][control].seq[0] != ANALOG_SPECIAL_NONE;
+}
+
 static void input_setup_config(struct advance_input_context* context)
 {
 	unsigned i, j;

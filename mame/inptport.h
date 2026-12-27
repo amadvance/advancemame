@@ -664,7 +664,6 @@ struct _input_port_analog_state {
 };
 int input_port_analog_state_get(input_port_analog_state* map, int max);
 
-int input_port_second_stick_get(const input_port_entry* list, int player);
 void input_port_set_changed_callback(int port, UINT32 mask, void (*callback)(void*, UINT32, UINT32), void* param);
 
 const char* port_type_to_token(int type, int player);

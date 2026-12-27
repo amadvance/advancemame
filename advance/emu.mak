@@ -399,6 +399,7 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/osd/glue.o \
 	$(OBJ)/advance/osd/dvg.o \
 	$(OBJ)/advance/osd/global.o \
+	$(OBJ)/advance/osd/inputmap.o \
 	$(OBJ)/advance/osd/ui.o \
 	$(OBJ)/advance/osd/video.o \
 	$(OBJ)/advance/osd/frame.o \
