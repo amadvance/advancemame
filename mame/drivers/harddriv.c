@@ -165,6 +165,11 @@
  * original MAME driver are kept, as the ones used now by MAME are of Street
  * Drivin' and are not mapped in the DSK II board.
  *
+ * Hard Drivin's Airborne: the default EEPROM is already calibrated, to start
+ * without the initial setup of the controls. In MAME the setup stops with the
+ * error "HOOD VALUES ARE OUT OF RANGE" until start is pressed, because the
+ * motor that moves the canopy is not emulated.
+ *
  * Steel Talons: the collective and the rudder are the second stick of the first
  * player, instead of the stick of the second player, to fly with the two sticks
  * of a single gamepad.
@@ -2987,6 +2992,27 @@ static const UINT16 default_eeprom[] =
 };
 
 /**
+ * Calibrated EEPROM of Hard Drivin's Airborne, in the byte-packed format.
+ * It contains the full range of the elevator (0x00-0xff, center 0x80) and of
+ * the brake (0xff), and the limits of the gas pedal. The game validates them
+ * with a checksum (0x3039 minus the sum of the words from 0x404 to 0x428),
+ * so 0x42a must be updated if any of them, or the range of the inputs, changes.
+ */
+static const UINT16 hdrivair_default_eeprom[] =
+{
+	0,
+	0xff00, 0xff00, 0xff00, 0xff00, 0x0800,
+	0x01ff, 0x0100, /* 0x404 brake range */
+	0x0180, 0x0500, /* 0x406 elevator center */
+	0x0110, 0x0f00, /* 0x40c gas pedal */
+	0x01ff, 0x0700, /* 0x41c elevator maximum, the minimum at 0x41a is 0 */
+	0x01ff, 0x0500, /* 0x424 brake maximum */
+	0x01ac, 0x012c, /* 0x42a checksum */
+	0xff00, 0xff00, 0xff00, 0xff00, 0xff00, 0xff00, 0xff00, 0xff00,
+	0xff00, 0xff00, 0xff00, 0xdf00, 0
+};
+
+/**
  * COMMON INIT: initialize the original "driver" main board
  */
 static void init_driver(void)
@@ -3471,6 +3497,7 @@ static DRIVER_INIT(hdrivair)
 {
 	/* initialize the boards */
 	init_multisync(1);
+	atarigen_eeprom_default = hdrivair_default_eeprom;
 	hd68k_adc12_raw = 1;
 	init_ds3();
 	init_dsk2();
@@ -3496,6 +3523,7 @@ static DRIVER_INIT(hdrivaip)
 {
 	/* initialize the boards */
 	init_multisync(1);
+	atarigen_eeprom_default = hdrivair_default_eeprom;
 	hd68k_adc12_raw = 1;
 	init_ds3();
 	init_dsk2();
