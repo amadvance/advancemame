@@ -4,6 +4,13 @@
  * Taito America's Change Lanes
  */
 
+/*
+ * Differences from MAME:
+ * The buttons of Change Lanes start from the first one, instead of
+ * skipping the ones that in MAME have the same default keys of the
+ * pedals, because here the pedals are on the triggers of the gamepad.
+ */
+
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "cpu/m6805/m6805.h"
@@ -390,13 +397,13 @@ static INPUT_PORTS_START(changela)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_TILT)
 
 	PORT_START_TAG("WHEEL")
-	PORT_BIT(0xff, 0x00, IPT_DIAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(8) PORT_CONDITION("DSWA", 0x20, PORTCOND_EQUALS, 0x00)
+	PORT_BIT(0xff, 0x00, IPT_DIAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(8) PORT_CONDITION("DSWA", 0x20, PORTCOND_EQUALS, 0x00) PORT_NAME("Steering Wheel")
 
 	PORT_START_TAG("GAS")
-	PORT_BIT(0x03, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x02) PORT_SENSITIVITY(10) PORT_KEYDELTA(1) PORT_CONDITION("DSWA", 0x20, PORTCOND_EQUALS, 0x00)
+	PORT_BIT(0x03, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x02) PORT_SENSITIVITY(10) PORT_KEYDELTA(1) PORT_CONDITION("DSWA", 0x20, PORTCOND_EQUALS, 0x00) PORT_NAME("Gas Pedal")
 
 	PORT_START_TAG("GEAR")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Gear Shift") PORT_TOGGLE
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Gear Shift") PORT_TOGGLE
 INPUT_PORTS_END
 
 static struct AY8910interface ay8910_interface_1 = {

@@ -102,6 +102,10 @@
  * RAMDAC, the sound latch and the DACs are emulated in the driver. The planes are 8 bit, and
  * the graphics region is 8 MB instead of 16 MB, enough for all the pages below the direct-write
  * channel.
+ *
+ * The buttons of Wheels & Fire start from the first one, instead of
+ * skipping the ones that in MAME have the same default keys of the
+ * pedals, because here the pedals are on the triggers of the gamepad.
  */
 
 #include "driver.h"
@@ -752,9 +756,9 @@ INPUT_PORTS_START(wheelfir)
 	PORT_START /* 16bit */
 	PORT_BIT(0x000f, IP_ACTIVE_LOW, IPT_UNUSED)
 	/* the gear shifter, a low/high lever that stays where it is put */
-	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("Gear Shift") PORT_TOGGLE
-	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
-	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("Gear Shift") PORT_TOGGLE
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
 	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_START2)

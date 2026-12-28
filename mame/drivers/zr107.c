@@ -37,6 +37,14 @@
  * Jet Wave uses the lower board from GTI Club (GN678) and a ZR107 top board.
  */
 
+/*
+ * Differences from MAME:
+ * The buttons of Midnight Run, Winding Heat and Jet Wave start from the
+ * first one, instead of skipping the ones that in MAME have the same
+ * default keys of the pedals, because here the pedals are on the triggers
+ * of the gamepad.
+ */
+
 /* Network play, force feedback and cabinet sensors are not emulated. */
 
 #include "driver.h"
@@ -543,7 +551,7 @@ INPUT_PORTS_START(midnrun)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1) PORT_NAME("Start/View")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_NAME("Shift Up") PORT_4WAY
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_NAME("Shift Down") PORT_4WAY
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("AT/MT Switch")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("AT/MT Switch")
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
 	PORT_BIT(0x0b, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
@@ -583,7 +591,7 @@ INPUT_PORTS_START(jetwave)
 	PORT_START_TAG("IN0")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1) PORT_NAME("Start/View")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Angle")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Angle")
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_NAME("Tilt Left") PORT_PLAYER(2)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_NAME("Tilt Right") PORT_PLAYER(2)
 	PORT_BIT(0x07, IP_ACTIVE_LOW, IPT_UNKNOWN)

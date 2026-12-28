@@ -16,6 +16,13 @@
  * Memory map (TBA)
  */
 
+/*
+ * Differences from MAME:
+ * The buttons of Road Riot 4WD start from the first one, instead of
+ * skipping the ones that in MAME have the same default keys of the
+ * pedals, because here the pedals are on the triggers of the gamepad.
+ */
+
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "machine/asic65.h"
@@ -299,8 +306,8 @@ INPUT_PORTS_START(roadriot)
 	PORT_START /* e00000 */
 	PORT_BIT(0x00ff, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_START1)
-	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
-	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
 	PORT_BIT(0xf800, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* e00002 */
@@ -315,10 +322,10 @@ INPUT_PORTS_START(roadriot)
 	JSA_III_PORT /* audio board port */
 
 	PORT_START /* analog 0 */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 255) PORT_SENSITIVITY(50) PORT_KEYDELTA(10)
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 255) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_NAME("Steering Wheel")
 
 	PORT_START /* analog 1 */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16)
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_NAME("Gas Pedal")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(guardian)

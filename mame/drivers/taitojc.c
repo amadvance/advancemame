@@ -322,6 +322,10 @@
  *   68000 core keeps a single interrupt level and would lose the DSP requests.
  * - The undumped internal ROM of the DSP is not listed in the ROM sets. Dangerous
  *   Curves always uses the program rebuilt by its driver init.
+ * - The buttons of Side by Side and Dangerous Curves start from the first
+ *   one, instead of skipping the ones that in MAME have the same default
+ *   keys of the pedals, because here the pedals are on the triggers of
+ *   the gamepad.
  */
 
 #include "driver.h"
@@ -1046,7 +1050,7 @@ INPUT_PORTS_START(sidebs)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_TILT)
 
 	PORT_START_TAG("UNUSED")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("View Switch")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("View Switch")
 	PORT_BIT(0xfe, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("BUTTONS")
@@ -1079,8 +1083,8 @@ INPUT_PORTS_START(dangcurv)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_TILT)
 
 	PORT_START_TAG("UNUSED")
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("View Switch")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Rear Switch")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("View Switch")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Rear Switch")
 	PORT_BIT(0xfc, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("BUTTONS")

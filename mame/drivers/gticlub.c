@@ -231,6 +231,10 @@
  * board on top. The K001604 and the palette of the board selected by the
  * system register are mapped by handlers instead of a memory view, and the
  * polling of the empty task queue in the main loop is skipped as well.
+ *
+ * The buttons of GTI Club start from the first one, instead of skipping
+ * the ones that in MAME have the same default keys of the pedals, because
+ * here the pedals are on the triggers of the gamepad.
  */
 
 #include "driver.h"
@@ -697,7 +701,7 @@ INPUT_PORTS_START(gticlub)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1) PORT_NAME("Start/View")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_NAME("Shift Up")
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_NAME("Shift Down")
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_NAME("AT/MT Switch") PORT_TOGGLE
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("AT/MT Switch") PORT_TOGGLE
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1) PORT_NAME("Service Button") PORT_CODE(KEYCODE_9)
 	PORT_BIT(0x0b, IP_ACTIVE_LOW, IPT_UNKNOWN)
 

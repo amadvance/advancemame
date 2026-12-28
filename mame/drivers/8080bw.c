@@ -50,6 +50,10 @@
  *   E / 256, with the same NMI rate and one timer event less per period.
  * - Invader's Revenge has no watchdog on port 6, and reads the player 2
  *   controls from DSW0 also in upright mode, as the other color sets here.
+ * - The buttons of 280 ZZZAP and Laguna Racer start from the first one,
+ *   instead of skipping the ones that in MAME have the same default keys
+ *   of the pedals, because here the pedals are on the triggers of the
+ *   gamepad.
  */
 
 #include "driver.h"
@@ -1954,14 +1958,14 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START(280zzzap)
 	PORT_START_TAG("IN0")
-	PORT_BIT(0x0f, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x0f) PORT_SENSITIVITY(100) PORT_KEYDELTA(64) /* accelerator */
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_TOGGLE PORT_NAME("P1 Shift") /* shift */
+	PORT_BIT(0x0f, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x0f) PORT_SENSITIVITY(100) PORT_KEYDELTA(64) PORT_NAME("Gas Pedal")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_TOGGLE PORT_NAME("P1 Shift") /* shift */
 	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1)
 
 	PORT_START_TAG("IN1") /* Steering Wheel */
-	PORT_BIT(0xff, 0x7f, IPT_PADDLE) PORT_MINMAX(0x01, 0xfe) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE
+	PORT_BIT(0xff, 0x7f, IPT_PADDLE) PORT_MINMAX(0x01, 0xfe) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Steering Wheel")
 
 	PORT_START_TAG("IN2")
 	PORT_DIPNAME(0x03, 0x00, DEF_STR(Coinage))
@@ -2156,14 +2160,14 @@ MACHINE_DRIVER_END
 
 INPUT_PORTS_START(lagunar)
 	PORT_START_TAG("IN0")
-	PORT_BIT(0x0f, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x0f) PORT_SENSITIVITY(100) PORT_KEYDELTA(64) /* accelerator */
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_TOGGLE PORT_NAME("P1 Shift") /* shift */
+	PORT_BIT(0x0f, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x0f) PORT_SENSITIVITY(100) PORT_KEYDELTA(64) PORT_NAME("Gas Pedal")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_TOGGLE PORT_NAME("P1 Shift") /* shift */
 	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1)
 
 	PORT_START_TAG("IN1")
-	PORT_BIT(0xff, 0x7f, IPT_PADDLE) PORT_MINMAX(0x01, 0xfe) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE
+	PORT_BIT(0xff, 0x7f, IPT_PADDLE) PORT_MINMAX(0x01, 0xfe) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Steering Wheel")
 
 	PORT_START_TAG("IN2") /* Dips & Coins */
 	PORT_DIPNAME(0x03, 0x00, DEF_STR(Coinage))

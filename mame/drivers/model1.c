@@ -586,6 +586,10 @@
  * R360) reports the game states back as the real one does. The Polhemus
  * tracker of the NetMerc visor is not emulated: the visor pose is fixed,
  * looking ahead; the gun follows the stick.
+ *
+ * The buttons of Virtua Racing start from the first one, instead of
+ * skipping the ones that in MAME have the same default keys of the
+ * pedals, because here the pedals are on the triggers of the gamepad.
  */
 
 #include "driver.h"
@@ -1483,28 +1487,28 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START(vr)
 	MODEL1_SYSTEM
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) /* VR1 (red) */
-	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) /* VR2 (blue) */
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1) /* VR3 (yellow) */
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("VR1 (Red)")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("VR2 (Blue)")
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) PORT_NAME("VR3 (Yellow)")
 
 	PORT_START /* IN1 */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1) /* VR4 (green) */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("VR4 (Green)")
 	PORT_BIT(0x0e, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON7) PORT_PLAYER(1) /* shift down */
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON8) PORT_PLAYER(1) /* shift up */
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1) PORT_NAME("Shift Down")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1) PORT_NAME("Shift Up")
 	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* IN2: from the drive board */
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* wheel */
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(3)
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(3) PORT_NAME("Steering Wheel")
 
 	PORT_START /* accelerator */
-	PORT_BIT(0xff, 0x30, IPT_PEDAL) PORT_MINMAX(1, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16)
+	PORT_BIT(0xff, 0x30, IPT_PEDAL) PORT_MINMAX(1, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_NAME("Gas Pedal")
 
 	PORT_START /* brake */
-	PORT_BIT(0xff, 0x30, IPT_PEDAL2) PORT_MINMAX(1, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16)
+	PORT_BIT(0xff, 0x30, IPT_PEDAL2) PORT_MINMAX(1, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_NAME("Brake Pedal")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(swa)

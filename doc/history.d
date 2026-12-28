@@ -116,6 +116,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		share their default keys with the pedals, on the keyboard and on the
 		gamepad. If a key is shared, the buttons are assigned in order
 		to the ones not used by the pedals.
+	) The buttons of the driving games, like OutRun, Ridge Racer and Virtua
+		Racing, are now numbered from the first one, without skipping the numbers
+		of the pedals, and the pedals, the steering wheel and the gears
+		have their own names in the menus and in the F1 help screen.
 	) In games with both a stick and a paddle, or with a centered stick Z,
 		the additional controls are assigned automatically to the second
 		stick of the gamepad and to the I, J, K, L keys, instead of moving

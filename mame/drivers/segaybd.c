@@ -12,6 +12,9 @@
  * Differences from MAME:
  * The throttle of G-LOC and Strike Fighter is reversed, to accelerate when the
  * stick is moved up.
+ * The buttons of Power Drift start from the first one, instead of
+ * skipping the ones that in MAME have the same default keys of the
+ * pedals, because here the pedals are on the triggers of the gamepad.
  */
 
 #include "driver.h"
@@ -682,16 +685,16 @@ static INPUT_PORTS_START(pdrift)
 	PORT_MODIFY("GENERAL")
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_TOGGLE
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_TOGGLE PORT_NAME("Gear Shift")
 
 	PORT_START_TAG("ADC3") /* brake */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40)
+	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40) PORT_NAME("Brake Pedal")
 
 	PORT_START_TAG("ADC4") /* gas pedal */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20)
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Gas Pedal")
 
 	PORT_START_TAG("ADC5") /* steering */
-	PORT_BIT(0xff, 0x7f, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4)
+	PORT_BIT(0xff, 0x7f, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4) PORT_NAME("Steering Wheel")
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(pdrifte)

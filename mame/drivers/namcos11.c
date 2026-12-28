@@ -258,6 +258,9 @@
  * Differences from MAME:
  * - the visible area is the one that the games set when they are played, to
  *   select the right video mode from the start.
+ * - The buttons of Pocket Racer start from the first one, instead of
+ *   skipping the ones that in MAME have the same default keys of the
+ *   pedals, because here the pedals are on the triggers of the gamepad.
  */
 
 #include <stdarg.h>
@@ -1004,15 +1007,15 @@ INPUT_PORTS_START(pocketrc)
 	PORT_START
 	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
 	PORT_START
-	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("View")
+	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("View")
 	PORT_BIT(0xf7ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 	PORT_START
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_COIN1)
 	PORT_BIT(0xfff7, IP_ACTIVE_HIGH, IPT_UNUSED)
 	PORT_START_TAG("STEERING")
-	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x38, 0xc8) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_CENTERDELTA(10) PORT_REVERSE
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x38, 0xc8) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_CENTERDELTA(10) PORT_REVERSE PORT_NAME("Steering Wheel")
 	PORT_START_TAG("GAS")
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x7f) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x7f) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Gas Pedal")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(tekken)

@@ -15,6 +15,13 @@
  * Memory map (TBA)
  */
 
+/*
+ * Differences from MAME:
+ * The buttons of Hydra start from the first one, instead of skipping the
+ * ones that in MAME have the same default keys of the pedals, because
+ * here the pedals are on the triggers of the gamepad.
+ */
+
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "sndhrdw/atarijsa.h"
@@ -169,11 +176,11 @@ ADDRESS_MAP_END
 
 INPUT_PORTS_START(hydra)
 	PORT_START /* fc0000 */
-	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON5)
-	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON2)
-	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON6)
-	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON3)
-	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON4)
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Left Trigger")
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Right Trigger")
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_NAME("Left Thumb")
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Right Thumb")
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Boost")
 	PORT_BIT(0x0fe0, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -189,7 +196,7 @@ INPUT_PORTS_START(hydra)
 	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* ADC 2 @ fc8000 */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16)
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(16) PORT_NAME("Gas Pedal")
 
 	JSA_II_PORT /* audio board port */
 INPUT_PORTS_END

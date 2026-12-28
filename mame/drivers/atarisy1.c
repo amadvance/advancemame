@@ -102,6 +102,13 @@
  *     NMI = latch on sound command
  */
 
+/*
+ * Differences from MAME:
+ * The buttons of RoadBlasters start from the first one, instead of
+ * skipping the ones that in MAME have the same default keys of the
+ * pedals, because here the pedals are on the triggers of the gamepad.
+ */
+
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "machine/6522via.h"
@@ -575,10 +582,10 @@ INPUT_PORTS_END
 
 INPUT_PORTS_START(roadblst)
 	PORT_START /* F20000 */
-	PORT_BIT(0xff, 0x40, IPT_DIAL) PORT_MINMAX(0x00, 0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_REVERSE
+	PORT_BIT(0xff, 0x40, IPT_DIAL) PORT_MINMAX(0x00, 0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Steering Wheel")
 
 	PORT_START /* F40000 */
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(64)
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(64) PORT_NAME("Gas Pedal")
 
 	PORT_START /* n/a */
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
@@ -587,8 +594,8 @@ INPUT_PORTS_START(roadblst)
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START /* F60000 */
-	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON3)
-	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Special Weapon")
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Lasers")
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_VBLANK)
