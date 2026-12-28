@@ -4,6 +4,17 @@
  * Implementation of ASIC65
  */
 
+/*
+ * Differences from MAME:
+ *
+ * Hard Drivin's Airborne: the commands 0x0b, 0x0c, 0x26, 0x27, 0x28 and 0x2a are
+ * implemented, to show the red boxes of the flight path in the head-up display,
+ * and to get their bonus. In MAME they are unknown, and a message is shown at any
+ * read. The program of the chip is not dumped, so the behavior is deduced from
+ * how the game uses the results: the size of the boxes is the one checked by the
+ * game for the bonus, and the focal length is measured from the 3D view.
+ */
+
 #include "driver.h"
 #include "includes/atarig42.h"
 #include "asic65.h"
@@ -48,10 +59,16 @@ READ16_HANDLER(asic65_io_r);
 #define OP_INITBANKS 13
 #define OP_SETBANK 14
 #define OP_VERIFYBANK 15
+#define OP_SETMATRIX 16
+#define OP_SETORIGIN 17
+#define OP_GATECOUNT 18
+#define OP_GATEPOINT 19
+#define OP_GATEPROJECT 20
+#define OP_GATEREAD 21
 
 #define MAX_COMMANDS 0x2b
 
-static const UINT8 command_map[3][MAX_COMMANDS] =
+static const UINT8 command_map[4][MAX_COMMANDS] =
 {
 	{
 		/* standard version */
@@ -94,8 +111,52 @@ static const UINT8 command_map[3][MAX_COMMANDS] =
 		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, /* 20-23 */
 		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, /* 24-27 */
 		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN /* 28-2a */
+	},
+	{
+		/* Hard Drivin's Airborne version */
+		OP_UNKNOWN, OP_REFLECT, OP_CHECKSUM, OP_VERSION, /* 00-03 */
+		OP_RAMTEST, OP_UNKNOWN, OP_UNKNOWN, OP_RESET, /* 04-07 */
+		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_SETMATRIX, /* 08-0b */
+		OP_SETORIGIN, OP_UNKNOWN, OP_TMATRIXMULT, OP_UNKNOWN, /* 0c-0f */
+		OP_MATRIXMULT, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, /* 10-13 */
+		OP_SIN, OP_COS, OP_YORIGIN, OP_TRANSFORM, /* 14-17 */
+		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, /* 18-1b */
+		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, /* 1c-1f */
+		OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, /* 20-23 */
+		OP_UNKNOWN, OP_UNKNOWN, OP_GATECOUNT, OP_GATEPOINT, /* 24-27 */
+		OP_GATEPROJECT, OP_UNKNOWN, OP_GATEREAD /* 28-2a */
 	}
 };
+
+/* maximum number of gates, the game limits them to 7 */
+#define GATE_MAX 8
+
+/* number of words returned for each gate */
+#define GATE_RESULT 9
+
+/* half size of a gate, equal to the limits used by the game to assign the bonus */
+#define GATE_HALF_WIDTH 0x600
+#define GATE_HALF_HEIGHT 0x800
+
+/* focal length of the 3D view, in the 512x512 coordinates of the head-up display */
+#define GATE_FOCAL 512.0
+
+/* minimum distance of a vertex to be projected */
+#define GATE_NEAR 0x100
+
+/* maximum screen coordinate of a vertex, to not overflow the 16 bit results */
+#define GATE_LIMIT 0x4000
+
+/* distance of the gates that the game doesn't draw */
+#define GATE_INVISIBLE 0xff
+
+static INT16 gate_matrix[9]; /* columns with the right, up and forward axes in 2.14 */
+static INT32 gate_origin[3];
+static INT32 gate_point[GATE_MAX + 1][3];
+static INT16 gate_result[GATE_MAX][GATE_RESULT];
+static int gate_count;
+static int gate_point_index;
+static int gate_read_index;
 
 /**
  * Configure the chip
@@ -125,6 +186,102 @@ void asic65_reset(int state)
 }
 
 /**
+ * Project the gates of the flight path of Hard Drivin's Airborne.
+ * Each gate is a vertical rectangle centered in a point of the path, and
+ * perpendicular to the horizontal direction of the next one.
+ * The results are the X and Y of the four vertices, relative to the center of
+ * the screen, and the distance in units of 256. The game draws only the gates
+ * with a distance between 1 and 254, and takes as passed the ones with a
+ * negative distance.
+ */
+static void gate_project(void)
+{
+	static const int corner[4][2] = { { -1, 1 }, { 1, 1 }, { 1, -1 }, { -1, -1 } };
+	double m[9];
+	int i, j, k;
+
+	for (i = 0; i < 9; ++i)
+		m[i] = gate_matrix[i] / 16384.0;
+
+	for (i = 0; i < gate_count; ++i) {
+		const INT32* p = gate_point[i];
+		INT16* result = gate_result[i];
+		double dx = (double)gate_point[i + 1][0] - p[0];
+		double dz = (double)gate_point[i + 1][2] - p[2];
+		double len = sqrt(dx * dx + dz * dz);
+		double center[3];
+		double distance;
+		int visible = len != 0;
+
+		for (k = 0; k < 3; ++k)
+			center[k] = (double)p[k] - gate_origin[k];
+
+		distance = floor((center[0] * m[2] + center[1] * m[5] + center[2] * m[8]) / 256.0);
+		if (distance < -0x8000)
+			distance = -0x8000;
+		if (distance > GATE_INVISIBLE)
+			distance = GATE_INVISIBLE;
+
+		for (j = 0; j < 4 && visible; ++j) {
+			double x = center[0] + corner[j][0] * GATE_HALF_WIDTH * dz / len;
+			double y = center[1] + corner[j][1] * GATE_HALF_HEIGHT;
+			double z = center[2] - corner[j][0] * GATE_HALF_WIDTH * dx / len;
+			double depth = x * m[2] + y * m[5] + z * m[8];
+			double sx = GATE_FOCAL * (x * m[0] + y * m[3] + z * m[6]);
+			double sy = GATE_FOCAL * (x * m[1] + y * m[4] + z * m[7]);
+
+			if (depth < GATE_NEAR || fabs(sx) >= GATE_LIMIT * depth || fabs(sy) >= GATE_LIMIT * depth) {
+				visible = 0;
+			} else {
+				result[j * 2] = sx / depth;
+				result[j * 2 + 1] = sy / depth;
+			}
+		}
+
+		/* keep the negative distances, because the game uses them to find the passed gates */
+		if (!visible && distance > 0)
+			distance = GATE_INVISIBLE;
+
+		result[8] = distance;
+	}
+}
+
+/**
+ * Handle the commands of Hard Drivin's Airborne that have no result to read
+ */
+static void gate_param(int command)
+{
+	int i;
+
+	switch (command) {
+	case OP_SETMATRIX :
+		if (asic65_param_index == 9)
+			for (i = 0; i < 9; ++i)
+				gate_matrix[i] = asic65_param[i];
+		break;
+
+	case OP_SETORIGIN :
+		if (asic65_param_index == 6)
+			for (i = 0; i < 3; ++i)
+				gate_origin[i] = (INT32)((asic65_param[i * 2] << 16) | asic65_param[i * 2 + 1]);
+		break;
+
+	case OP_GATECOUNT :
+		gate_count = asic65_param[0] < GATE_MAX ? asic65_param[0] : GATE_MAX;
+		gate_point_index = 0;
+		break;
+
+	case OP_GATEPOINT :
+		if (asic65_param_index == 6 && gate_point_index <= GATE_MAX) {
+			for (i = 0; i < 3; ++i)
+				gate_point[gate_point_index][i] = (INT32)((asic65_param[i * 2] << 16) | asic65_param[i * 2 + 1]);
+			++gate_point_index;
+		}
+		break;
+	}
+}
+
+/**
  * Handle writes to the chip
  */
 WRITE16_HANDLER(asic65_data_w)
@@ -142,6 +299,9 @@ WRITE16_HANDLER(asic65_data_w)
 		asic65_param[asic65_param_index++] = data;
 		if (asic65_param_index >= 32)
 			asic65_param_index = 32;
+
+		if (asic65_type == ASIC65_AIRBORNE && asic65_command >= 0 && asic65_command < MAX_COMMANDS)
+			gate_param(command_map[asic65_type][asic65_command]);
 	}
 	/* commands go to offset 2 */
 	else {
@@ -151,6 +311,14 @@ WRITE16_HANDLER(asic65_data_w)
 		/* set the command number and reset the parameter/result indices */
 		asic65_command = data;
 		asic65_result_index = asic65_param_index = 0;
+
+		/* the results are read one gate for each command */
+		if (command == OP_GATEPROJECT) {
+			gate_project();
+			gate_read_index = -1;
+		} else if (command == OP_GATEREAD) {
+			++gate_read_index;
+		}
 	}
 }
 
@@ -344,6 +512,11 @@ READ16_HANDLER(asic65_r)
 		result = bankverify[asic65_last_bank];
 		break;
 	}
+
+	case OP_GATEREAD : /* vertices and distance of a gate */
+		if (gate_read_index < gate_count && asic65_result_index < GATE_RESULT)
+			result = gate_result[gate_read_index][asic65_result_index++];
+		break;
 	}
 
 #if LOG_ASIC
