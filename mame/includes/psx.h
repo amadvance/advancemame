@@ -15,6 +15,7 @@ READ32_HANDLER(psx_gpu_r);
 WRITE32_HANDLER(psx_gpu_w);
 extern void psx_lightgun_set(int, int);
 extern void psx_gpu_crop_display(int left, int right, int top, int bottom);
+extern void psx_gpu_delay_field(void);
 
 extern UINT32* g_p_n_psxram;
 extern size_t g_n_psxramsize;

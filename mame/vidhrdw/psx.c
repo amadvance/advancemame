@@ -17,6 +17,14 @@
  *     I toggles interleave in vram viewer.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * The drivers can delay the change of the interlace field in the bit 31 of the
+ * GPU status, for the games that hang if it changes together with the VBLANK
+ * interrupt, like sws99.
+ */
+
 #include <stdarg.h>
 #include "driver.h"
 #include "includes/psx.h"
@@ -627,6 +635,21 @@ void psx_gpu_crop_display(int left, int right, int top, int bottom)
 	m_n_cropright = right;
 	m_n_croptop = top;
 	m_n_cropbottom = bottom;
+}
+
+static int m_b_delayfield;
+
+/**
+ * Report in the GPU status the previous interlace field for about the duration of
+ * the VBLANK, instead of changing it together with the interrupt.
+ * It's for the games that in the VBLANK interrupt wait for a field different from
+ * the last one seen. If they skip some interrupts, like when loading, the wait can
+ * last a whole frame, and if it ends when the next interrupt is already pending, it
+ * restarts forever without ever returning to the main program.
+ */
+void psx_gpu_delay_field(void)
+{
+	m_b_delayfield = 1;
 }
 
 static int psx_gpu_init(void)
@@ -3641,6 +3664,10 @@ READ32_HANDLER(psx_gpu_r)
 		if (((m_n_gpustatus & (1L << 22)) != 0 && (m_n_gpustatus & (1L << 13)) != 0) ||
 			((m_n_gpustatus & (1L << 22)) == 0 && (cpu_getscanline() & 1) != 0)) {
 			data |= (1L << 31);
+		}
+		/* the scanlines are counted from the VBLANK interrupt, and it lasts about 1/12 of the frame */
+		if (m_b_delayfield && (m_n_gpustatus & (1L << 22)) != 0 && cpu_getscanline() < Machine->drv->screen_height / 12) {
+			data ^= (1U << 31);
 		}
 		break;
 	default :
