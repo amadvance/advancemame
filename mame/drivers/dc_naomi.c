@@ -1244,7 +1244,6 @@ struct naomi_io {
 
 static const struct naomi_io* naomi_io;
 static unsigned naomi_jit_flags; /* SH-4 JIT flags of the game, besides the native division */
-static unsigned naomi_pvr_flags; /* PowerVR2 flags of the game */
 
 /**
  * No controller on the maple ports without a device
@@ -1881,7 +1880,12 @@ static void naomi_start(unsigned pvr_flags)
 	mie_set_eeprom(mie_eeprom);
 	sh4_set_fastram(0, 0x0c000000, 0x0dffffff, 0x02000000, dc_mainram);
 	sh4_set_jit_flags(0, SH4_JIT_NATIVE_DIVISION | naomi_jit_flags);
-	dc_start(0x01ffffff, PVR_RENDER_VQ_TEXTURE_CACHE | PVR_RENDER_DIRECT_SCANOUT | PVR_RENDER_FAST_2D | PVR_RENDER_VRAM_16MB | naomi_pvr_flags | pvr_flags);
+	/*
+	 * The games rely on the depth sorting of the hardware, as Guilty Gear XX and
+	 * Melty Blood, which draw the additive lights before the background behind
+	 * them. Without it the lights write the depth, and the background is lost.
+	 */
+	dc_start(0x01ffffff, PVR_RENDER_VQ_TEXTURE_CACHE | PVR_RENDER_DIRECT_SCANOUT | PVR_RENDER_FAST_2D | PVR_RENDER_VRAM_16MB | PVR_RENDER_SORT_TRANSLUCENT | pvr_flags);
 	naomi_serial_init(naomi_io->serial);
 	if (naomi_io->drive)
 		naomi_drive_init();
@@ -9100,13 +9104,6 @@ ROM_END
 
 #define NAOMI_CART(name, board, cart_key, cart_id, io) static DRIVER_INIT(name) { naomi_cart.type = board; naomi_cart.key = cart_key; naomi_cart.id = cart_id; naomi_io = &io; }
 
-/*
- * The Guilty Gear XX games draw the additive lights before the background
- * behind them, relying on the depth sorting of the hardware. Without it the
- * lights write the depth, and the background is lost, leaving black blocks.
- */
-#define NAOMI_CART_SORT(name, board, cart_key, cart_id, io) static DRIVER_INIT(name) { naomi_cart.type = board; naomi_cart.key = cart_key; naomi_cart.id = cart_id; naomi_io = &io; naomi_pvr_flags = PVR_RENDER_SORT_TRANSLUCENT; }
-
 NAOMI_CART(naomi, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(hod2bios, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(f355dlx, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
@@ -9280,13 +9277,13 @@ NAOMI_CART(gundmxgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(cvs2mf, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(cvs2, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(ikaruga, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART_SORT(ggxx, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxx, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(cleoftp, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(chocomk, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(quizqgd, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(azumanga, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART_SORT(ggxxrlo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART_SORT(ggxxrl, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxrlo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxrl, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(tetkiwam, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(shikgam2_cart, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 
@@ -9312,7 +9309,7 @@ NAOMI_CART(ss2005o, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(ss2005, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(radirgyo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(radirgy, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART_SORT(ggxxsla, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxsla, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(kurucham, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(undefeat, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(trghearto, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
@@ -9322,7 +9319,7 @@ NAOMI_CART(senkosp, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(meltybo, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(meltyb, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(karous, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
-NAOMI_CART_SORT(ggxxac, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
+NAOMI_CART(ggxxac, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(takoron, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(wccf116, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)
 NAOMI_CART(mj1a, NAOMI_BOARD_GDROM, 0x0, 0x0, io_default)

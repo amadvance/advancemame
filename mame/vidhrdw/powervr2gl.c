@@ -20,8 +20,9 @@
  *
  * It favors the speed over the accuracy. The strips are drawn in the order
  * of submission, or sorted by powervr2.c if the driver requires it, without
- * the sorting of the translucent pixels, and always comparing and writing
- * the depth, as in the software renderer. Only the opaque strips are grouped
+ * the sorting of the translucent pixels, and always comparing the depth, as
+ * in the software renderer. The depth is always written, except by the not
+ * opaque pixels of the sorted strips. Only the opaque strips are grouped
  * by state, to reduce the number of draws, because the depth comparison
  * makes their order irrelevant. The modifier volumes, the fog, the bump
  * mapping and the mipmaps are not emulated, and the few pixels written by
@@ -132,6 +133,8 @@ struct pvr_target {
 struct pvr_draw {
 	int program, sampler;
 	int blend; /* source and destination, -1 to disable */
+	int depth_write; /* all the pixels write the depth */
+	int depth_opaque; /* only the opaque pixels write the depth, in a separate pass */
 	struct pvr_texture* texture;
 	struct pvr_target* target; /* rendered texture, used instead of texture */
 	float scale_u, scale_v, offset_v;
@@ -161,7 +164,8 @@ struct pvr_program {
 #define PROGRAM_TEST_ZERO 32 /* discard the fully transparent pixels */
 #define PROGRAM_TEST_REF 64 /* discard the pixels under the reference */
 #define PROGRAM_LIMIT 128 /* keep the coordinates inside the texels of the strip */
-#define PROGRAM_MAX 256
+#define PROGRAM_TEST_OPAQUE 256 /* discard the pixels not opaque */
+#define PROGRAM_MAX 512
 
 /* state of the graphic thread */
 static struct {
@@ -700,6 +704,7 @@ static const char VERTEX[] =
 	"out vec3 shine;\n"
 	"uniform float depth;\n"
 	"uniform vec3 map;\n"
+	"invariant gl_Position;\n" /* the passes on the same strips must have the same depth */
 	"void main() {\n"
 	"	float w = clamp(position.z, 1.0e-9, 1.0e30);\n"
 	"	float z;\n"
@@ -757,6 +762,7 @@ static struct pvr_program* pvr_program_get(int variant)
 		variant & PROGRAM_UNTEXTURED ? "" : shading[variant & PROGRAM_SHADING],
 		variant & PROGRAM_OFFSET ? "c.rgb += shine;" : "",
 		variant & PROGRAM_TEST_REF ? "if (c.a < alpha_ref) discard; c.a = 1.0;"
+		: variant & PROGRAM_TEST_OPAQUE ? "if (c.a < 0.998) discard;"
 		: variant & PROGRAM_TEST_ZERO ? "if (c.a < 0.002) discard;" : "");
 	program->name = osd_gl_program(gl, vertex, source, ATTRIBUTES);
 	program->depth = gl->GetUniformLocation(program->name, "depth");
@@ -861,6 +867,7 @@ static void pvr_sampler_set(int sampler)
 static int pvr_draw_is_same(const struct pvr_draw* a, const struct pvr_draw* b)
 {
 	return a->program == b->program && a->sampler == b->sampler && a->blend == b->blend
+		&& a->depth_write == b->depth_write && a->depth_opaque == b->depth_opaque
 		&& a->texture == b->texture && a->target == b->target
 		&& a->scale_u == b->scale_u && a->scale_v == b->scale_v && a->offset_v == b->offset_v
 		&& a->left == b->left && a->top == b->top && a->right == b->right && a->bottom == b->bottom;
@@ -1089,6 +1096,9 @@ static void pvr_draw_build(const struct pvr_gl_target* request, const receivedda
 		draw.right = request->right;
 		draw.bottom = request->bottom;
 		draw.blend = t->blend_enabled && t->blend_mode != ((1 << 3) | 0) ? t->blend_mode : -1;
+		draw.depth_write = t->depth_alpha == 0;
+		/* the order of the strips parallel to the screen is exact, and they don't need the slower pass */
+		draw.depth_opaque = t->depth_alpha == 255 && !pvr_strip_is_flat(data, s);
 		draw.program = t->list == 4 ? PROGRAM_TEST_REF : t->list != 0 ? PROGRAM_TEST_ZERO : 0;
 		if (!t->textured) {
 			draw.program |= PROGRAM_UNTEXTURED;
@@ -1167,7 +1177,11 @@ static void pvr_scissor_set(int left, int top, int right, int bottom)
 	gpu.api.Scissor(x, y, (int)(right * scale_x + 0.5f) - x, (int)(bottom * scale_y + 0.5f) - y);
 }
 
-static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
+/**
+ * Draw a range of the list. With only_depth write only the depth of the opaque
+ * pixels of the sorted strips.
+ */
+static void pvr_draw_range(const struct pvr_gl_target* request, float depth, unsigned first, unsigned last, int only_depth)
 {
 	static const GLenum source[8] = {
 		GL_ZERO, GL_ONE, GL_DST_COLOR, GL_ONE_MINUS_DST_COLOR,
@@ -1179,16 +1193,28 @@ static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
 	};
 	const struct osd_gl_api* gl = &gpu.api;
 	struct pvr_program* program = 0;
-	int variant = -1, blend = -1;
+	int variant = -1, blend = -1, depth_write = 1;
 	int left = 0, top = 0, right = 0, bottom = 0;
 	GLuint bound = 0;
 	unsigned i;
 
-	for (i = 0; i < gpu.draw_count; ++i) {
+	gl->Disable(GL_BLEND);
+	gl->DepthMask(1);
+	for (i = first; i < last; ++i) {
 		struct pvr_draw* draw = &gpu.draw[i];
+		int draw_variant = draw->program;
+		int draw_blend = draw->blend;
+		int draw_depth_write = draw->depth_write;
 
-		if (variant != draw->program) {
-			variant = draw->program;
+		if (only_depth) {
+			if (!draw->depth_opaque)
+				continue;
+			draw_variant = (draw_variant & ~PROGRAM_TEST_ZERO) | PROGRAM_TEST_OPAQUE;
+			draw_blend = -1;
+			draw_depth_write = 1;
+		}
+		if (variant != draw_variant) {
+			variant = draw_variant;
 			program = pvr_program_get(variant);
 			gl->UseProgram(program->name);
 			if (program->frame != gpu.render) {
@@ -1215,15 +1241,19 @@ static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
 				gl->Uniform3f(program->map, draw->scale_u, draw->scale_v, draw->offset_v);
 			}
 		}
-		if (blend != draw->blend) {
-			if (draw->blend < 0) {
+		if (blend != draw_blend) {
+			if (draw_blend < 0) {
 				gl->Disable(GL_BLEND);
 			} else {
 				if (blend < 0)
 					gl->Enable(GL_BLEND);
-				gl->BlendFunc(source[draw->blend >> 3], destination[draw->blend & 7]);
+				gl->BlendFunc(source[draw_blend >> 3], destination[draw_blend & 7]);
 			}
-			blend = draw->blend;
+			blend = draw_blend;
+		}
+		if (depth_write != draw_depth_write) {
+			depth_write = draw_depth_write;
+			gl->DepthMask(depth_write);
 		}
 		if (left != draw->left || top != draw->top || right != draw->right || bottom != draw->bottom) {
 			left = draw->left;
@@ -1233,6 +1263,29 @@ static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
 			pvr_scissor_set(left, top, right, bottom);
 		}
 		gl->DrawElements(GL_TRIANGLES, draw->count, GL_UNSIGNED_INT, (const void*)(size_t)(draw->first * sizeof(gpu.index[0])));
+	}
+}
+
+/**
+ * Draw the list, with the opaque pixels of the sorted strips writing their
+ * depth before all the sorted strips are drawn. In this way they hide what is
+ * behind them also when the strips are sorted in the wrong order.
+ */
+static void pvr_draw_run(const struct pvr_gl_target* request, float depth)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	unsigned sorted = 0;
+
+	/* the sorted strips are at the end of the list */
+	while (sorted < gpu.draw_count && !gpu.draw[sorted].depth_opaque)
+		++sorted;
+
+	pvr_draw_range(request, depth, 0, sorted, 0);
+	if (sorted < gpu.draw_count) {
+		gl->ColorMask(0, 0, 0, 0);
+		pvr_draw_range(request, depth, sorted, gpu.draw_count, 1);
+		gl->ColorMask(1, 1, 1, 1);
+		pvr_draw_range(request, depth, sorted, gpu.draw_count, 0);
 	}
 	gpu.draws += gpu.draw_count;
 }

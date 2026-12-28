@@ -18,6 +18,8 @@
 #define PVR_TEXTURE_PAGES ((PVR_VRAM_MAX_MASK + 1) >> PVR_TEXTURE_PAGE_SHIFT)
 #define PVR_PALETTE_SIZE 0x400
 
+#define PVR_DEPTH_NEVER 256
+
 typedef struct texinfo {
 	UINT32 address, vqbase;
 	UINT32 nontextured_pal_int;
@@ -29,6 +31,7 @@ typedef struct texinfo {
 	UINT16 mod[8]; /* b, g, r, a factors of two pixels, 256 is one */
 	int min_x, max_x; /* columns allowed by the user tile clip */
 
+	int depth_alpha; /* minimum alpha of the pixels that write the depth, 0 for all, PVR_DEPTH_NEVER for none */
 	int cd;
 
 	/* used only by the OpenGL renderer */
