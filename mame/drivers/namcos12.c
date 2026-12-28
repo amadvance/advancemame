@@ -773,6 +773,8 @@
  *   one, instead of skipping the ones that in MAME have the same default
  *   keys of the pedals, because here the pedals are on the triggers of
  *   the gamepad.
+ * - The interlace field of the GPU status changes after the VBLANK in Super
+ *   World Stadium '99, to avoid a random hang when loading a match.
  */
 
 #include <stdarg.h>
@@ -2256,6 +2258,8 @@ static DRIVER_INIT(sws99_crop)
 {
 	init_namcos12();
 	psx_gpu_crop_display(0, 0, 0, 15);
+	/* it hangs in about one game of five, when loading the match after the stadium selection */
+	psx_gpu_delay_field();
 }
 
 static MACHINE_DRIVER_START(sws99_crop)
