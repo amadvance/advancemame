@@ -40,7 +40,8 @@ void Lamps_SetBrightness(int start_id, int count, UINT8* bright)
 {
 	int id = start_id;
 
-	while (id < number_lamps && count--) {
+	/* the check of MAX_LAMPS is redundant, but it avoids a false overflow warning of gcc */
+	while (id < number_lamps && id < MAX_LAMPS && count--) {
 		lamps[id++] = *bright++;
 	}
 }

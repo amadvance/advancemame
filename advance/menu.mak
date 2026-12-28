@@ -498,11 +498,13 @@ MENUOBJS += \
 	$(MENUOBJ)/lib/h264.o \
 	$(MENUOBJ)/alien/edge264/src/edge264.o
 
-# It's a single file including all the others
+# It's a single file including all the others.
+# The unknown-warning-option is for clang, that doesn't have maybe-uninitialized.
 EDGE264CFLAGS = \
 	-I$(srcdir)/alien/edge264 \
 	-std=gnu11 \
 	-flax-vector-conversions \
+	-Wno-unknown-warning-option \
 	-Wno-override-init \
 	-Wno-maybe-uninitialized \
 	-Wno-parentheses \

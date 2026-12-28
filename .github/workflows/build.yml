@@ -10,7 +10,9 @@ jobs:
   build-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y --no-install-recommends dos2unix libsdl3-dev libfreetype-dev
       - run: autoreconf -i
       - run: ./configure
       - run: make -j$(nproc) all
@@ -23,7 +25,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -45,7 +47,7 @@ jobs:
   build-macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: brew install autoconf automake make pkgconf sdl3 freetype
       - run: autoreconf -i
       - run: ./configure --enable-sdl3 --enable-freetype --disable-openmp
@@ -76,7 +78,7 @@ jobs:
 
     # After git is installed, to have the history used for the version number
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -88,7 +90,7 @@ jobs:
           CFLAGS="-O3 -march=armv8-a+crc -mtune=cortex-a72 -fomit-frame-pointer -fsigned-char -fno-stack-protector -funsafe-math-optimizations -Wall -Wno-sign-compare -Wno-unused -Wno-format-truncation -Wno-misleading-indentation"
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: arm64-deb
         path: "*.deb"
@@ -125,7 +127,7 @@ jobs:
 
     # After git is installed, to have the history used for the version number
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -137,7 +139,7 @@ jobs:
           CFLAGS="-O3 -march=armv8-a+crc -mfpu=neon-fp-armv8 -mtune=cortex-a72 -fomit-frame-pointer -fsigned-char -fno-stack-protector -funsafe-math-optimizations -Wall -Wno-sign-compare -Wno-unused -Wno-format-truncation -Wno-misleading-indentation"
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: armhf-deb
         path: "*.deb"
