@@ -2519,19 +2519,29 @@ INLINE INT32 LIM(INT32 n_value, INT32 n_max, INT32 n_min, UINT32 n_flag)
 	return n_value;
 }
 
-INLINE INT64 BOUNDS(INT64 n_value, INT64 n_max, int n_maxflag, INT64 n_min, int n_minflag)
+INLINE INT64 BOUNDS(INT64 n_value, INT64 n_max, UINT32 n_maxflag, INT64 n_min, UINT32 n_minflag)
 {
 	if (n_value > n_max) {
-		FLAG |= 1 << n_maxflag;
+		FLAG |= n_maxflag;
 	} else if (n_value < n_min) {
-		FLAG |= 1 << n_minflag;
+		FLAG |= n_minflag;
 	}
 	return n_value;
 }
 
-#define A1(a) BOUNDS((a), 0x7fffffff, 30, -(INT64)0x80000000, 27)
-#define A2(a) BOUNDS((a), 0x7fffffff, 29, -(INT64)0x80000000, 26)
-#define A3(a) BOUNDS((a), 0x7fffffff, 28, -(INT64)0x80000000, 25)
+/*
+ * The GTE checks the overflow at 44 bits before the shift of n_sf bits, that here is
+ * already applied to the value. Checking always at 32 bits would report false errors
+ * in the commands without the shift.
+ */
+#define A_MAX(n_sf) (((INT64)1 << (43 - (n_sf))) - 1)
+#define A_MIN(n_sf) (-((INT64)1 << (43 - (n_sf))))
+#define A1_SF(a, n_sf) BOUNDS((a), A_MAX(n_sf), (1U << 31) | (1 << 30), A_MIN(n_sf), (1U << 31) | (1 << 27))
+#define A2_SF(a, n_sf) BOUNDS((a), A_MAX(n_sf), (1U << 31) | (1 << 29), A_MIN(n_sf), (1U << 31) | (1 << 26))
+#define A3_SF(a, n_sf) BOUNDS((a), A_MAX(n_sf), (1U << 31) | (1 << 28), A_MIN(n_sf), (1U << 31) | (1 << 25))
+#define A1(a) A1_SF(a, 12)
+#define A2(a) A2_SF(a, 12)
+#define A3(a) A3_SF(a, 12)
 #define Lm_B1(a, l) LIM((a), 0x7fff, -0x8000 * !l, (1 << 31) | (1 << 24))
 #define Lm_B2(a, l) LIM((a), 0x7fff, -0x8000 * !l, (1 << 31) | (1 << 23))
 /* the saturation of IR3 does not set the error bit 31, or the games discard the far polygons */
@@ -2553,7 +2563,7 @@ INLINE UINT32 Lm_E(UINT32 n_z)
 	return n_z;
 }
 
-#define F(a) BOUNDS((a), 0x7fffffff, (1 << 31) | (1 << 16), -(INT64)0x80000000, (1 << 31) | (1 << 15))
+#define F(a) BOUNDS((a), 0x7fffffff, (1U << 31) | (1 << 16), -(INT64)0x80000000, (1U << 31) | (1 << 15))
 #define Lm_G1(a) LIM((a), 0x3ff, -0x400, (1 << 31) | (1 << 14))
 #define Lm_G2(a) LIM((a), 0x3ff, -0x400, (1 << 31) | (1 << 13))
 #define Lm_H(a) LIM((a), 0xfff, 0x000, (1 << 12))
@@ -2629,9 +2639,9 @@ static void docop2(int gteop)
 			FLAG = 0;
 
 			/* the diagonal is the 16 bit R11, R22 and R33, not the whole D1..D3 words that also hold R12 and R23 */
-			MAC1 = A1((((INT64)(INT16)R22 * (INT16)IR3) - ((INT64)(INT16)R33 * (INT16)IR2)) >> n_sf);
-			MAC2 = A2((((INT64)(INT16)R33 * (INT16)IR1) - ((INT64)(INT16)R11 * (INT16)IR3)) >> n_sf);
-			MAC3 = A3((((INT64)(INT16)R11 * (INT16)IR2) - ((INT64)(INT16)R22 * (INT16)IR1)) >> n_sf);
+			MAC1 = A1_SF((((INT64)(INT16)R22 * (INT16)IR3) - ((INT64)(INT16)R33 * (INT16)IR2)) >> n_sf, n_sf);
+			MAC2 = A2_SF((((INT64)(INT16)R33 * (INT16)IR1) - ((INT64)(INT16)R11 * (INT16)IR3)) >> n_sf, n_sf);
+			MAC3 = A3_SF((((INT64)(INT16)R11 * (INT16)IR2) - ((INT64)(INT16)R22 * (INT16)IR1)) >> n_sf, n_sf);
 			IR1 = Lm_B1((INT32)MAC1, n_lm);
 			IR2 = Lm_B2((INT32)MAC2, n_lm);
 			IR3 = Lm_B3((INT32)MAC3, n_lm);
@@ -2709,9 +2719,9 @@ static void docop2(int gteop)
 			n_lm = GTE_LM(gteop);
 			FLAG = 0;
 
-			MAC1 = A1((((INT64)(INT32)*p_n_cv[ 0 ] << 12) + ((INT16)*p_n_mx[ 0 ] * (INT16)n_v1) + ((INT16)*p_n_mx[ 1 ] * (INT16)n_v2) + ((INT16)*p_n_mx[ 2 ] * (INT16)n_v3)) >> n_sf);
-			MAC2 = A2((((INT64)(INT32)*p_n_cv[ 1 ] << 12) + ((INT16)*p_n_mx[ 3 ] * (INT16)n_v1) + ((INT16)*p_n_mx[ 4 ] * (INT16)n_v2) + ((INT16)*p_n_mx[ 5 ] * (INT16)n_v3)) >> n_sf);
-			MAC3 = A3((((INT64)(INT32)*p_n_cv[ 2 ] << 12) + ((INT16)*p_n_mx[ 6 ] * (INT16)n_v1) + ((INT16)*p_n_mx[ 7 ] * (INT16)n_v2) + ((INT16)*p_n_mx[ 8 ] * (INT16)n_v3)) >> n_sf);
+			MAC1 = A1_SF((((INT64)(INT32)*p_n_cv[ 0 ] << 12) + ((INT16)*p_n_mx[ 0 ] * (INT16)n_v1) + ((INT16)*p_n_mx[ 1 ] * (INT16)n_v2) + ((INT16)*p_n_mx[ 2 ] * (INT16)n_v3)) >> n_sf, n_sf);
+			MAC2 = A2_SF((((INT64)(INT32)*p_n_cv[ 1 ] << 12) + ((INT16)*p_n_mx[ 3 ] * (INT16)n_v1) + ((INT16)*p_n_mx[ 4 ] * (INT16)n_v2) + ((INT16)*p_n_mx[ 5 ] * (INT16)n_v3)) >> n_sf, n_sf);
+			MAC3 = A3_SF((((INT64)(INT32)*p_n_cv[ 2 ] << 12) + ((INT16)*p_n_mx[ 6 ] * (INT16)n_v1) + ((INT16)*p_n_mx[ 7 ] * (INT16)n_v2) + ((INT16)*p_n_mx[ 8 ] * (INT16)n_v3)) >> n_sf, n_sf);
 
 			IR1 = Lm_B1((INT32)MAC1, n_lm);
 			IR2 = Lm_B2((INT32)MAC2, n_lm);
@@ -2730,9 +2740,9 @@ static void docop2(int gteop)
 			IR1 = Lm_B1((INT32)MAC1, 1);
 			IR2 = Lm_B2((INT32)MAC2, 1);
 			IR3 = Lm_B3((INT32)MAC3, 1);
-			MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-			MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-			MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+			MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+			MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+			MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 			IR1 = Lm_B1((INT32)MAC1, 1);
 			IR2 = Lm_B2((INT32)MAC2, 1);
 			IR3 = Lm_B3((INT32)MAC3, 1);
@@ -2762,9 +2772,9 @@ static void docop2(int gteop)
 			GTELOG("CDP");
 			FLAG = 0;
 
-			MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-			MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-			MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+			MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+			MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+			MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 			IR1 = Lm_B1(MAC1, 1);
 			IR2 = Lm_B2(MAC2, 1);
 			IR3 = Lm_B3(MAC3, 1);
@@ -2801,9 +2811,9 @@ static void docop2(int gteop)
 				IR1 = Lm_B1((INT32)MAC1, 1);
 				IR2 = Lm_B2((INT32)MAC2, 1);
 				IR3 = Lm_B3((INT32)MAC3, 1);
-				MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-				MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-				MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+				MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+				MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+				MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 				IR1 = Lm_B1((INT32)MAC1, 1);
 				IR2 = Lm_B2((INT32)MAC2, 1);
 				IR3 = Lm_B3((INT32)MAC3, 1);
@@ -2840,9 +2850,9 @@ static void docop2(int gteop)
 			IR1 = Lm_B1((INT32)MAC1, 1);
 			IR2 = Lm_B2((INT32)MAC2, 1);
 			IR3 = Lm_B3((INT32)MAC3, 1);
-			MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-			MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-			MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+			MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+			MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+			MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 			IR1 = Lm_B1((INT32)MAC1, 1);
 			IR2 = Lm_B2((INT32)MAC2, 1);
 			IR3 = Lm_B3((INT32)MAC3, 1);
@@ -2872,9 +2882,9 @@ static void docop2(int gteop)
 			GTELOG("CC");
 			FLAG = 0;
 
-			MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-			MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-			MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+			MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+			MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+			MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 			IR1 = Lm_B1(MAC1, 1);
 			IR2 = Lm_B2(MAC2, 1);
 			IR3 = Lm_B3(MAC3, 1);
@@ -2910,9 +2920,9 @@ static void docop2(int gteop)
 			IR1 = Lm_B1((INT32)MAC1, 1);
 			IR2 = Lm_B2((INT32)MAC2, 1);
 			IR3 = Lm_B3((INT32)MAC3, 1);
-			MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-			MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-			MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+			MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+			MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+			MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 			IR1 = Lm_B1((INT32)MAC1, 1);
 			IR2 = Lm_B2((INT32)MAC2, 1);
 			IR3 = Lm_B3((INT32)MAC3, 1);
@@ -2943,9 +2953,9 @@ static void docop2(int gteop)
 				IR1 = Lm_B1((INT32)MAC1, 1);
 				IR2 = Lm_B2((INT32)MAC2, 1);
 				IR3 = Lm_B3((INT32)MAC3, 1);
-				MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-				MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-				MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+				MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+				MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+				MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 				IR1 = Lm_B1((INT32)MAC1, 1);
 				IR2 = Lm_B2((INT32)MAC2, 1);
 				IR3 = Lm_B3((INT32)MAC3, 1);
@@ -2971,9 +2981,9 @@ static void docop2(int gteop)
 			n_sf = 12 * GTE_SF(gteop);
 			FLAG = 0;
 
-			MAC1 = A1(((INT64)(INT16)IR1 * (INT16)IR1) >> n_sf);
-			MAC2 = A2(((INT64)(INT16)IR2 * (INT16)IR2) >> n_sf);
-			MAC3 = A3(((INT64)(INT16)IR3 * (INT16)IR3) >> n_sf);
+			MAC1 = A1_SF(((INT64)(INT16)IR1 * (INT16)IR1) >> n_sf, n_sf);
+			MAC2 = A2_SF(((INT64)(INT16)IR2 * (INT16)IR2) >> n_sf, n_sf);
+			MAC3 = A3_SF(((INT64)(INT16)IR3 * (INT16)IR3) >> n_sf, n_sf);
 			IR1 = Lm_B1(MAC1, 1);
 			IR2 = Lm_B2(MAC2, 1);
 			IR3 = Lm_B3(MAC3, 1);
@@ -3047,8 +3057,8 @@ static void docop2(int gteop)
 				SZ3 = Lm_D((INT32)MAC3);
 				SXY0 = SXY1;
 				SXY1 = SXY2;
-				SX2 = Lm_G1(F(((INT64)(INT32)OFX + ((INT64)(INT16)IR1 * (((UINT32)H << 16) / Lm_E(SZ3)))) >> 16));
-				SY2 = Lm_G2(F(((INT64)(INT32)OFY + ((INT64)(INT16)IR2 * (((UINT32)H << 16) / Lm_E(SZ3)))) >> 16));
+				SX2 = Lm_G1(F((INT64)(INT32)OFX + ((INT64)(INT16)IR1 * (((UINT32)H << 16) / Lm_E(SZ3)))) >> 16);
+				SY2 = Lm_G2(F((INT64)(INT32)OFY + ((INT64)(INT16)IR2 * (((UINT32)H << 16) / Lm_E(SZ3)))) >> 16);
 				MAC0 = F((INT64)(INT32)DQB + ((INT64)(INT16)DQA * (((UINT32)H << 16) / Lm_E(SZ3))));
 				IR0 = Lm_H((INT32)MAC0 >> 12);
 			}
@@ -3062,9 +3072,9 @@ static void docop2(int gteop)
 			n_sf = 12 * GTE_SF(gteop);
 			FLAG = 0;
 
-			MAC1 = A1(((INT64)(INT16)IR0 * (INT16)IR1) >> n_sf);
-			MAC2 = A2(((INT64)(INT16)IR0 * (INT16)IR2) >> n_sf);
-			MAC3 = A3(((INT64)(INT16)IR0 * (INT16)IR3) >> n_sf);
+			MAC1 = A1_SF(((INT64)(INT16)IR0 * (INT16)IR1) >> n_sf, n_sf);
+			MAC2 = A2_SF(((INT64)(INT16)IR0 * (INT16)IR2) >> n_sf, n_sf);
+			MAC3 = A3_SF(((INT64)(INT16)IR0 * (INT16)IR3) >> n_sf, n_sf);
 			IR1 = Lm_B1((INT32)MAC1, 0);
 			IR2 = Lm_B2((INT32)MAC2, 0);
 			IR3 = Lm_B3((INT32)MAC3, 0);
@@ -3089,9 +3099,9 @@ static void docop2(int gteop)
 			n_sf = 12 * GTE_SF(gteop);
 			FLAG = 0;
 
-			MAC1 = A1((((INT64)(INT32)MAC1 << n_sf) + ((INT16)IR0 * (INT16)IR1)) >> n_sf);
-			MAC2 = A2((((INT64)(INT32)MAC2 << n_sf) + ((INT16)IR0 * (INT16)IR2)) >> n_sf);
-			MAC3 = A3((((INT64)(INT32)MAC3 << n_sf) + ((INT16)IR0 * (INT16)IR3)) >> n_sf);
+			MAC1 = A1_SF((((INT64)(INT32)MAC1 << n_sf) + ((INT16)IR0 * (INT16)IR1)) >> n_sf, n_sf);
+			MAC2 = A2_SF((((INT64)(INT32)MAC2 << n_sf) + ((INT16)IR0 * (INT16)IR2)) >> n_sf, n_sf);
+			MAC3 = A3_SF((((INT64)(INT32)MAC3 << n_sf) + ((INT16)IR0 * (INT16)IR3)) >> n_sf, n_sf);
 			IR1 = Lm_B1((INT32)MAC1, 0);
 			IR2 = Lm_B2((INT32)MAC2, 0);
 			IR3 = Lm_B3((INT32)MAC3, 0);
@@ -3123,9 +3133,9 @@ static void docop2(int gteop)
 				IR1 = Lm_B1((INT32)MAC1, 1);
 				IR2 = Lm_B2((INT32)MAC2, 1);
 				IR3 = Lm_B3((INT32)MAC3, 1);
-				MAC1 = A1((((INT64)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
-				MAC2 = A2((((INT64)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
-				MAC3 = A3((((INT64)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
+				MAC1 = A1((((INT64)(INT32)RBK << 12) + ((INT16)LR1 * (INT16)IR1) + ((INT16)LR2 * (INT16)IR2) + ((INT16)LR3 * (INT16)IR3)) >> 12);
+				MAC2 = A2((((INT64)(INT32)GBK << 12) + ((INT16)LG1 * (INT16)IR1) + ((INT16)LG2 * (INT16)IR2) + ((INT16)LG3 * (INT16)IR3)) >> 12);
+				MAC3 = A3((((INT64)(INT32)BBK << 12) + ((INT16)LB1 * (INT16)IR1) + ((INT16)LB2 * (INT16)IR2) + ((INT16)LB3 * (INT16)IR3)) >> 12);
 				IR1 = Lm_B1((INT32)MAC1, 1);
 				IR2 = Lm_B2((INT32)MAC2, 1);
 				IR3 = Lm_B3((INT32)MAC3, 1);
