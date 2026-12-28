@@ -1983,6 +1983,31 @@ static void ppc_fabsx(UINT32 op)
 	}
 }
 
+/**
+ * Add with the rounding mode of the FPSCR.
+ *
+ * Jurassic Park III converts the float values to integer selecting the rounding
+ * toward zero, and adding a big constant. With the wrong rounding it computes a
+ * wrong final cell for the path of the shots, and it never ends to search it.
+ *
+ * The rounding is done by the host with volatile operands, because the compiler
+ * uses -funsafe-math-optimizations, and it removes any explicit computation of
+ * the rounding error.
+ */
+static double add_rounded(double a, double b, unsigned mode)
+{
+	static const int host_mode[4] = { FE_TONEAREST, FE_TOWARDZERO, FE_UPWARD, FE_DOWNWARD };
+	volatile double x = a;
+	volatile double y = b;
+	volatile double sum;
+
+	fesetround(host_mode[mode]);
+	sum = x + y;
+	/* everything else expects the default mode */
+	fesetround(FE_TONEAREST);
+	return sum;
+}
+
 static void ppc_faddx(UINT32 op)
 {
 	UINT32 b = RB;
@@ -1993,7 +2018,7 @@ static void ppc_faddx(UINT32 op)
 
 	SET_VXSNAN(FPR(a), FPR(b));
 
-	FPR(t).fd = FPR(a).fd + FPR(b).fd;
+	FPR(t).fd = (ppc.fpscr & 3) ? add_rounded(FPR(a).fd, FPR(b).fd, ppc.fpscr & 3) : FPR(a).fd + FPR(b).fd;
 
 	set_fprf(FPR(t));
 	if (RCBIT) {

@@ -19,9 +19,12 @@
  *   exclude the rest of a timeslice aborted by an idle skip and include the
  *   cycles eaten while the CPU sleeps, so that the idle skips of the drivers
  *   do not change its rate.
+ * - The rounding mode of the FPSCR is followed only by the double precision
+ *   fadd and by fctiw, for speed.
  * - The registers are saved in the state.
  */
 
+#include <fenv.h>
 #include <setjmp.h>
 #include <stddef.h>
 #include "driver.h"
