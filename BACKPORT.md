@@ -50,6 +50,13 @@ Do not add games whose `support/external/catver.ini` category is listed in `supp
    - With no NVRAM file the game must be playable without any gun calibration: the shot must land under the crosshair as soon as the game starts. Verify it after deleting the NVRAM, firing at several positions (corners and center). If MAME relies on a calibration in the service mode, change the conversion of the gun position until the shots hit the crosshair with the factory settings of the game, and document the difference in `Differences from MAME`.
    - If the game reloads by shooting off screen, aiming at the border of the visible area (port value at its minimum or maximum) must count as off screen: a mouse or a lightgun stops at the border of the window and cannot leave the screen, and a cropped visible area can hide the positions that the original code treats as off screen. Verify that reloading works.
 
+6. **Input Ports Have Names**: Give a `PORT_NAME()` to every button, pedal, steering wheel and other game specific control, because the TAB menu and the F1 help screen show it instead of a generic "P1 Button 1":
+   - Use the name of MAME if it exists (without any `mainpcb:` prefix). Check it against the control it belongs to: MAME has mistakes, such as the brake of `overrev` named "Gas Pedal". Otherwise take it from a comment of the driver, the service mode, the manual or the control panel of the game. If the function is not known, leave the control without a name: never invent it, and do not trust comments copied from another game or marked as doubtful.
+   - Write the name in `PORT_NAME()` and not in a comment (`PORT_NAME("P1 Punch")` and not `/* punch */`). Keep a comment only if it says something more.
+   - Start the name with the player ("P1 Punch", "P2 Punch") when more players have the same control, because the TAB menu shows the name alone. The prefix is not needed in the single player games ("Gas Pedal", "Steering Wheel", "Shift Up").
+   - When several games share an `INPUT_PORTS_START` definition, the names must be right for all of them. Otherwise add a definition with `PORT_INCLUDE` and `PORT_MODIFY` for the games with other functions (see `doa` and `vf2` in `mame/drivers/model2.c`).
+   - In the games with pedals, number the buttons from `IPT_BUTTON1` without skipping the numbers of the pedals, even if MAME does it.
+
 ---
 
 ## 3. AdvanceMAME Debug Options

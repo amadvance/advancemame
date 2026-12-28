@@ -178,10 +178,10 @@ INPUT_PORTS_START(wallc)
 	PORT_DIPSETTING(0x00, DEF_STR(Normal))
 
 	PORT_START /* b200 */
-	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON2) /* Right curve button; select current playfield in test mode */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Right Curve") /* Right curve button; select current playfield in test mode */
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN) /* not used ? */
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1) /* service?? plays loud,high-pitched sound */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON1) /* Left curve button; browse playfields in test mode */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Left Curve") /* Left curve button; browse playfields in test mode */
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_COIN1) /* ok */
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN2) /* ok */
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN3) /* ok */

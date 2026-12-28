@@ -709,9 +709,9 @@ INPUT_PORTS_START(pbillian)
 
 	PORT_START
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3) /* high score initials */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) /* fire (M powerup) + high score initials */
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("P1 Fire") /* fire (M powerup) + high score initials */
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_COCKTAIL /* high score initials */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_COCKTAIL /* fire (M powerup) + high score initials */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_COCKTAIL PORT_NAME("P2 Fire") /* fire (M powerup) + high score initials */
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_SPECIAL) /* mcu status (pending mcu->z80) */
@@ -814,9 +814,9 @@ INPUT_PORTS_START(pbillianb)
 
 	PORT_START /* ay port A (register E) */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNUSED) /* N/C */
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) /* P1 fire (M powerup) + high score initials */
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("P1 Fire") /* P1 fire (M powerup) + high score initials */
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNUSED) /* N/C */
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_COCKTAIL /* P2 fire (M powerup) + high score initials */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_COCKTAIL PORT_NAME("P2 Fire") /* P2 fire (M powerup) + high score initials */
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)

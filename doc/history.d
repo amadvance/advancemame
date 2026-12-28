@@ -120,6 +120,9 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		Racing, are now numbered from the first one, without skipping the numbers
 		of the pedals, and the pedals, the steering wheel and the gears
 		have their own names in the menus and in the F1 help screen.
+	) Added the names of the buttons, like Punch, Kick and Fire, and of the
+		pedals, steering wheels and other controls to many other games, in
+		the menus and in the F1 help screen.
 	) In games with both a stick and a paddle, or with a centered stick Z,
 		the additional controls are assigned automatically to the second
 		stick of the gamepad and to the I, J, K, L keys, instead of moving
