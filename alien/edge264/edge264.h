@@ -71,7 +71,7 @@ extern "C" {
 typedef struct Edge264Decoder Edge264Decoder;
 
 typedef struct Edge264Format {
-	uint8_t chroma_format_idc; // 1 (4:2:0)
+	uint8_t chroma_format_idc; // 1 (4:2:0) or 3 (4:4:4)
 	uint8_t bit_depth; // 8
 	uint16_t width; // in pixels, after cropping
 	uint16_t height;

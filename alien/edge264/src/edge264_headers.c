@@ -130,7 +130,7 @@ static void initialize_context(Edge264Context *ctx, int currPic)
 	ctx->mby = (unsigned)ctx->t.first_mb_in_slice / (unsigned)ctx->t.pic_width_in_mbs;
 	ctx->mbx = (unsigned)ctx->t.first_mb_in_slice % (unsigned)ctx->t.pic_width_in_mbs;
 	ctx->samples_mb[0] = ctx->t.samples_buffers[currPic] + (ctx->mbx + ctx->mby * ctx->t.stride[0]) * 16;
-	ctx->samples_mb[1] = ctx->t.samples_buffers[currPic] + (ctx->mbx + ctx->mby * ctx->t.stride[1]) * 8 + ctx->t.plane_size_Y;
+	ctx->samples_mb[1] = ctx->t.samples_buffers[currPic] + (ctx->mbx + ctx->mby * ctx->t.stride[1]) * MB_SIZE_C(ctx->t) + ctx->t.plane_size_Y;
 	ctx->samples_mb[2] = ctx->samples_mb[1] + (ctx->t.stride[1] >> 1);
 	int mb_offset = ctx->mbx + ctx->mby * (ctx->t.pic_width_in_mbs + 1);
 	ctx->mbCol = ctx->_mb = ctx->t.mb_buffer + mb_offset;
@@ -163,7 +163,8 @@ static void initialize_context(Edge264Context *ctx, int currPic)
 	for (int i = 0; i < 16; i++)
 		ctx->c_v[i] = (i8x16){};
 	ctx->alpha_v = ctx->beta_v = (i8x16){};
-	ctx->tC0_v[0] = ctx->tC0_v[1] = ctx->tC0_v[2] = ctx->tC0_v[3] = set8(-1);
+	for (int i = 0; i < 6; i++)
+		ctx->tC0_v[i] = set8(-1);
 	
 	// inter context, initialized for all slice types to keep all fields valid
 	ctx->refIdx4x4_C_v = (i8x16){2, 3, 12, -1, 3, 6, 13, -1, 12, 13, 14, -1, 13, -1, 15, -1};
@@ -287,7 +288,7 @@ static void deblock_until(Edge264Context *ctx, int currPic, int end) {
 	ctx->mby = (unsigned)ctx->CurrMbAddr / (unsigned)ctx->t.pic_width_in_mbs;
 	ctx->mbx = (unsigned)ctx->CurrMbAddr % (unsigned)ctx->t.pic_width_in_mbs;
 	ctx->samples_mb[0] = ctx->t.samples_buffers[currPic] + (ctx->mbx + ctx->mby * ctx->t.stride[0]) * 16;
-	ctx->samples_mb[1] = ctx->t.samples_buffers[currPic] + (ctx->mbx + ctx->mby * ctx->t.stride[1]) * 8 + ctx->t.plane_size_Y;
+	ctx->samples_mb[1] = ctx->t.samples_buffers[currPic] + (ctx->mbx + ctx->mby * ctx->t.stride[1]) * MB_SIZE_C(ctx->t) + ctx->t.plane_size_Y;
 	ctx->samples_mb[2] = ctx->samples_mb[1] + (ctx->t.stride[1] >> 1);
 	ctx->_mb = ctx->t.mb_buffer + ctx->mbx + ctx->mby * (ctx->t.pic_width_in_mbs + 1);
 	ctx->_mbA = ctx->_mbB = ctx->_mbC = ctx->_mbD = ctx->mbCol = &unavail_mb; // deblock_mb sets mbA/mbB itself
@@ -295,15 +296,15 @@ static void deblock_until(Edge264Context *ctx, int currPic, int end) {
 		deblock_mb(ctx);
 		ctx->_mb++;
 		ctx->samples_mb[0] += 16;
-		ctx->samples_mb[1] += 8;
-		ctx->samples_mb[2] += 8;
+		ctx->samples_mb[1] += MB_SIZE_C(ctx->t);
+		ctx->samples_mb[2] += MB_SIZE_C(ctx->t);
 		if (++ctx->mbx >= ctx->t.pic_width_in_mbs) {
 			ctx->_mb++;
 			ctx->mbx = 0;
 			ctx->mby++;
 			ctx->samples_mb[0] += ctx->t.stride[0] * 16 - ctx->t.pic_width_in_mbs * 16;
-			ctx->samples_mb[1] += ctx->t.stride[1] * 8 - ctx->t.pic_width_in_mbs * 8;
-			ctx->samples_mb[2] += ctx->t.stride[1] * 8 - ctx->t.pic_width_in_mbs * 8;
+			ctx->samples_mb[1] += (ctx->t.stride[1] - ctx->t.pic_width_in_mbs) * MB_SIZE_C(ctx->t);
+			ctx->samples_mb[2] += (ctx->t.stride[1] - ctx->t.pic_width_in_mbs) * MB_SIZE_C(ctx->t);
 		}
 	}
 	ctx->samples_mb[0] = ctx->samples_mb[1] = ctx->samples_mb[2] = NULL;
@@ -370,12 +371,17 @@ static void recover_frame(Edge264Decoder *dec, int currPic) {
 			// save the existing samples (with Cb and Cr rows interleaved)
 			uint8_t *pY = c.samples_mb[0], *pC = c.samples_mb[1];
 			size_t stride_Y = c.t.stride[0], stride_C = c.t.stride[1] >> 1;
+			int is444 = c.t.ChromaArrayType == 3;
 			u8x16 saved_Y[16];
 			int64_t saved_C[16];
+			u8x16 saved_C444[32];
 			for (int y = 0; y < 16; y++) {
 				saved_Y[y] = loada128(pY + y * stride_Y);
-				saved_C[y] = *(int64_t *)(pC + y * stride_C);
+				if (!is444)
+					saved_C[y] = *(int64_t *)(pC + y * stride_C);
 			}
+			for (int y = 0; is444 && y < 32; y++)
+				saved_C444[y] = loada128(pC + y * stride_C);
 			
 			// predict over them
 			if (ref >= 0) {
@@ -390,7 +396,12 @@ static void recover_frame(Edge264Decoder *dec, int currPic) {
 				decode_P_skip(ctx);
 			} else {
 				decode_intra16x16(pY, stride_Y, I16x16_DC_8 + (unavail16x16 & 3), set16(c.t.max_sample));
-				decode_intraChroma(pC, stride_C, IC8x8_DC_8 + (unavail16x16 & 3), set16(c.t.max_sample));
+				if (is444) {
+					decode_intra16x16(c.samples_mb[1], c.t.stride[1], I16x16_DC_8 + (unavail16x16 & 3), set16(c.t.max_sample));
+					decode_intra16x16(c.samples_mb[2], c.t.stride[2], I16x16_DC_8 + (unavail16x16 & 3), set16(c.t.max_sample));
+				} else {
+					decode_intraChroma(pC, stride_C, IC8x8_DC_8 + (unavail16x16 & 3), set16(c.t.max_sample));
+				}
 				mb->refIdx_l = mb->refPic_l = -1;
 				for (int k = 0; k < 8; k++)
 					mb->mvs_v[k] = (i16x8){};
@@ -404,8 +415,17 @@ static void recover_frame(Edge264Decoder *dec, int currPic) {
 				i16x8 lo = (cvtlo8u16(sY) * w0 + cvtlo8u16(vY) * w1 + round) >> 6;
 				i16x8 hi = (cvthi8u16(sY) * w0 + cvthi8u16(vY) * w1 + round) >> 6;
 				*(u8x16 *)qY = packus16(lo, hi);
+				if (is444)
+					continue;
 				i16x8 vC = (cvtlo8u16(loadu64(saved_C + y)) * w0 + cvtlo8u16(loadu64(qC)) * w1 + round) >> 6;
 				*(int64_t *)qC = ((i64x2)packus16(vC, vC))[0];
+			}
+			for (int y = 0; is444 && y < 32; y++) {
+				uint8_t *qC = pC + y * stride_C;
+				u8x16 sC = saved_C444[y], vC = loada128(qC);
+				i16x8 lo = (cvtlo8u16(sC) * w0 + cvtlo8u16(vC) * w1 + round) >> 6;
+				i16x8 hi = (cvthi8u16(sC) * w0 + cvthi8u16(vC) * w1 + round) >> 6;
+				*(u8x16 *)qC = packus16(lo, hi);
 			}
 			mb->f.v = (i8x16){};
 			mb->f.transform_size_8x8_flag = 1;
@@ -421,15 +441,15 @@ static void recover_frame(Edge264Decoder *dec, int currPic) {
 		c.CurrMbAddr++;
 		c._mb++;
 		c.samples_mb[0] += 16;
-		c.samples_mb[1] += 8;
-		c.samples_mb[2] += 8;
+		c.samples_mb[1] += MB_SIZE_C(c.t);
+		c.samples_mb[2] += MB_SIZE_C(c.t);
 		if (++c.mbx >= width) {
 			c._mb++;
 			c.mbx = 0;
 			c.mby++;
 			c.samples_mb[0] += c.t.stride[0] * 16 - width * 16;
-			c.samples_mb[1] += c.t.stride[1] * 8 - width * 8;
-			c.samples_mb[2] += c.t.stride[1] * 8 - width * 8;
+			c.samples_mb[1] += (c.t.stride[1] - width) * MB_SIZE_C(c.t);
+			c.samples_mb[2] += (c.t.stride[1] - width) * MB_SIZE_C(c.t);
 		}
 	}
 	
@@ -1232,6 +1252,7 @@ static void initialize_task(Edge264Decoder *dec, Edge264SeqParameterSet *sps, Ed
 	// slice-level fields
 	memcpy(&t->gb, &dec->gb, sizeof(dec->gb)); // GCC-14 may crash on struct assignment
 	t->direct_8x8_inference_flag = sps->direct_8x8_inference_flag;
+	t->x264_cbf_bug = sps->ChromaArrayType == 3 && dec->x264_build > 0 && dec->x264_build < 151;
 	if (t->pps.pic_scaling_matrix_present_flag) {
 		u8x16 fb4x4_intra = sps->seq_scaling_matrix_present_flag ? sps->weightScale4x4_v[0] : Default_4x4_Intra;
 		u8x16 fb4x4_inter = sps->seq_scaling_matrix_present_flag ? sps->weightScale4x4_v[3] : Default_4x4_Inter;
@@ -2211,12 +2232,15 @@ int ADD_VARIANT(edge264_parse_seq_parameter_set)(Edge264Decoder *dec)
 	if (profile_idc != 66 && profile_idc != 77 && profile_idc != 88) {
 		sps.ChromaArrayType = sps.fmt.chroma_format_idc = get_ue16(&dec->gb, 3);
 		log_dec(dec, "  chroma_format_idc: %u # %s%s\n",
-			sps.fmt.chroma_format_idc, chroma_format_idc_names[sps.fmt.chroma_format_idc], unsup_if(sps.fmt.chroma_format_idc != 1));
+			sps.fmt.chroma_format_idc, chroma_format_idc_names[sps.fmt.chroma_format_idc], unsup_if(sps.fmt.chroma_format_idc != 1 && sps.fmt.chroma_format_idc != 3));
 		if (sps.fmt.chroma_format_idc != 1) {
-			ret = EDGE264_NOTSUP, dec->nal_text = "chroma format other than 4:2:0";
-			if (sps.fmt.chroma_format_idc == 3) {
+			if (sps.fmt.chroma_format_idc != 3) {
+				ret = EDGE264_NOTSUP, dec->nal_text = "chroma format other than 4:2:0 and 4:4:4";
+			} else {
 				int separate_colour_plane_flag = get_u1(&dec->gb);
 				sps.ChromaArrayType = separate_colour_plane_flag ? 0 : 3;
+				if (separate_colour_plane_flag)
+					ret = EDGE264_NOTSUP, dec->nal_text = "separate colour planes";
 				log_dec(dec, "  separate_colour_plane_flag: %u\n",
 					separate_colour_plane_flag);
 			}
@@ -2304,7 +2328,7 @@ int ADD_VARIANT(edge264_parse_seq_parameter_set)(Edge264Decoder *dec)
 	if (sps.fmt.chroma_format_idc > 0) {
 		sps.fmt.stride_chroma = sps.fmt.width << (sps.fmt.chroma_format_idc == 3) << (sps.fmt.bit_depth > 8);
 		if ((sps.fmt.stride_chroma & 4095) == 0) // add an offset to stride if it is a multiple of 4096
-			sps.fmt.stride_chroma += 8 << (sps.fmt.chroma_format_idc == 3) << (sps.fmt.bit_depth > 8);
+			sps.fmt.stride_chroma += (sps.fmt.chroma_format_idc == 3 ? 32 : 8) << (sps.fmt.bit_depth > 8); // 4:4:4 needs both planes aligned on 16 bytes
 	}
 	if (movemask(set8(profile_idc) == ((u8x16){44, 86, 100, 110, 122, 244})) &&
 		(constraint_set_flags & 1 << 4)) {

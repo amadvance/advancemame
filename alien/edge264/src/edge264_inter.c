@@ -1042,6 +1042,57 @@ static void weight_inter(int w, int h, size_t sstride, const uint8_t *src, size_
 
 
 
+// shuffle masks to repeat the first/last pixel of a row past the edges of the frame
+static const int8_t shift_Y_8bit[46] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15};
+
+
+
+/**
+ * Decode one plane of an Inter block in 4:4:4, where Cb and Cr are predicted
+ * like luma (8.4.2.2). It does the same as the luma part of decode_inter.
+ */
+static void decode_inter_444(Edge264Context *ctx, int iYCbCr, int i4x4, int w, int h, int x, int y, const uint8_t *ref, int pair2, int64_t blend) {
+	size_t sstride = ctx->t.stride[iYCbCr];
+	size_t dstride = sstride;
+	int plane_size = iYCbCr == 0 ? ctx->t.plane_size_Y : ctx->t.plane_size_C;
+	if (iYCbCr > 0) // rows of Cb and Cr are interleaved
+		ref += ctx->t.plane_size_Y + (iYCbCr - 1) * (sstride >> 1);
+	int xInt = ctx->mbx * 16 + x444[i4x4] + (x >> 2);
+	int yInt = ctx->mby * 16 + y444[i4x4] + (y >> 2);
+	const uint8_t *src = ref + xInt + yInt * (ptrdiff_t)sstride;
+	
+	// propagate the edges of the frame
+	int xWide = (x & 7) != 0;
+	int yWide = (y & 7) != 0;
+	int width = ctx->t.pic_width_in_mbs * 16;
+	int height = ctx->t.pic_height_in_mbs * 16;
+	if (__builtin_expect(xInt < xWide * 2 || xInt > width - w - xWide * 10 ||
+		yInt < yWide * 2 || yInt > height - h - yWide * 3, 0))
+	{
+		i8x16 shuf0 = loadu128(shift_Y_8bit + 15 + clip3(-15, 0, xInt - 2) + clip3(0, 15, xInt + 14 - width));
+		i8x16 shuf1 = loadu128(shift_Y_8bit + 15 + clip3(-15, 0, xInt + 14) + clip3(0, 15, xInt + 30 - width));
+		const uint8_t *src0 = ref + clip3(0, width - 16, xInt - 2);
+		const uint8_t *src1 = ref + clip3(0, width - 16, xInt + 14);
+		yInt -= 2;
+		for (i8x16 *buf = ctx->edge_buf_v; buf < ctx->edge_buf_v + 10 + h * 2; buf += 2, yInt++) {
+			int c = clip3(0, plane_size - (int)dstride, yInt * (int)dstride);
+			buf[0] = shuffle(loadu128(src0 + c), shuf0);
+			buf[1] = shuffle(loadu128(src1 + c), shuf1);
+		}
+		src = ctx->edge_buf + 66;
+		sstride = 32;
+	}
+	
+	uint8_t *dst = ctx->samples_mb[iYCbCr] + y444[i4x4] * dstride + x444[i4x4];
+	uint8_t *pred = pair2 ? ctx->edge_buf + 1024 : dst;
+	size_t pstride = pair2 ? 16 : dstride;
+	decode_inter_luma((w << 1 & 48) + (y & 3) * 4 + (x & 3), h, sstride, src, pstride, pred);
+	if (blend != 1 << 16)
+		weight_inter(w, h, pstride, pred, dstride, dst, blend);
+}
+
+
+
 /**
  * Decode a single Inter block, fetching refIdx and mv at the given index in
  * memory, then computing the samples for the three color planes.
@@ -1060,7 +1111,6 @@ static void weight_inter(int w, int h, size_t sstride, const uint8_t *src, size_
  * +----------+------------+--------------+------------+--------------+
  */
 static void noinline decode_inter(Edge264Context *ctx, int i, int w, int h) {
-	static int8_t shift_Y_8bit[46] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15};
 	static int8_t shift_C_8bit[22] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7};
 	
 	// load motion vector and source pointers
@@ -1081,7 +1131,12 @@ static void noinline decode_inter(Edge264Context *ctx, int i, int w, int h) {
 	
 	// prefetch source data into L3 cache
 	const uint8_t *pref_C = src_C;
-	for (int y = h + 1; y-- > 0; pref_C += sstride_C) {
+	int rows_C = h + 1;
+	if (ctx->t.ChromaArrayType == 3) {
+		pref_C = ref + ctx->t.plane_size_Y + xInt_Y - 2 + (yInt_Y - 2) * ctx->t.stride[1];
+		rows_C = (h + 5) * 2;
+	}
+	for (int y = rows_C; y-- > 0; pref_C += sstride_C) {
 		__builtin_prefetch(pref_C, 0, 1);
 		__builtin_prefetch(pref_C + 16, 0, 1);
 	}
@@ -1125,6 +1180,13 @@ static void noinline decode_inter(Edge264Context *ctx, int i, int w, int h) {
 			((ctx->t.explicit_offsets[1][refIdxX] + ctx->t.explicit_offsets[1][refIdx] + 1) >> 1) + offset_plus1(logWD_C), logWD_C};
 		blend_Cr = (int64_t)(i16x4){ctx->t.explicit_weights[2][refIdxX], ctx->t.explicit_weights[2][refIdx],
 			((ctx->t.explicit_offsets[2][refIdxX] + ctx->t.explicit_offsets[2][refIdx] + 1) >> 1) + offset_plus1(logWD_C), logWD_C};
+	}
+	
+	if (ctx->t.ChromaArrayType == 3) {
+		decode_inter_444(ctx, 0, i4x4, w, h, x, y, ref, pair2, blend_Y);
+		decode_inter_444(ctx, 1, i4x4, w, h, x, y, ref, pair2, blend_Cb);
+		decode_inter_444(ctx, 2, i4x4, w, h, x, y, ref, pair2, blend_Cr);
+		return;
 	}
 	
 	// edge propagation is an annoying but beautiful piece of code

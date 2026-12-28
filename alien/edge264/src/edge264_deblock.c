@@ -524,13 +524,16 @@ static void deblock_CbCr_8bit(Edge264Context *ctx) {
 
 
 /**
- * Deblock the luma plane of the current macroblock in place, then tail call to
- * chroma deblocking.
+ * Deblock the luma plane of the current macroblock in place, or the Cb/Cr
+ * planes in 4:4:4 as they use the same filter.
  */
-static void deblock_Y_8bit(Edge264Context *ctx) {
-	size_t stride = ctx->t.stride[0];
+static noinline void deblock_luma_8bit(Edge264Context *ctx, int iYCbCr) {
+	const uint8_t *alpha_p = ctx->alpha + iYCbCr;
+	const uint8_t *beta_p = ctx->beta + iYCbCr;
+	const int32_t *tC0_p = ctx->tC0_s + iYCbCr * 8;
+	size_t stride = ctx->t.stride[iYCbCr];
 	DECL_SSTRIDE(stride);
-	uint8_t * restrict p0 = ctx->samples_mb[0] - 8;
+	uint8_t * restrict p0 = ctx->samples_mb[iYCbCr] - 8;
 	uint8_t * restrict p7 = p0 + stride * 7;
 	uint8_t * restrict pE = p7 + stride * 7;
 	i8x16 v0, v1, v2, v3, v4, v5, v6, v7;
@@ -610,11 +613,11 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 		
 		// first vertical edge
 		if (mbA->mbIsInterFlag & mb->mbIsInterFlag) {
-			int tC0a = ctx->tC0_s[0];
+			int tC0a = tC0_p[0];
 			if (tC0a != -1)
-				DEBLOCK_LUMA_SOFT(vX, vY, vZ, v0, v1, v2, ctx->alpha[8], ctx->beta[8], tC0a);
-		} else if (ctx->alpha[8] != 0) {
-			DEBLOCK_LUMA_HARD(vW, vX, vY, vZ, v0, v1, v2, v3, ctx->alpha[8], ctx->beta[8]);
+				DEBLOCK_LUMA_SOFT(vX, vY, vZ, v0, v1, v2, alpha_p[8], beta_p[8], tC0a);
+		} else if (alpha_p[8] != 0) {
+			DEBLOCK_LUMA_HARD(vW, vX, vY, vZ, v0, v1, v2, v3, alpha_p[8], beta_p[8]);
 		}
 		
 		// store vW/vX/vY/vZ into the left macroblock
@@ -702,9 +705,9 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 	
 	// second vertical edge
 	if (!mb->f.transform_size_8x8_flag) {
-		int tC0b = ctx->tC0_s[1];
+		int tC0b = tC0_p[1];
 		if (tC0b != -1)
-			DEBLOCK_LUMA_SOFT(v1, v2, v3, v4, v5, v6, ctx->alpha[0], ctx->beta[0], tC0b);
+			DEBLOCK_LUMA_SOFT(v1, v2, v3, v4, v5, v6, alpha_p[0], beta_p[0], tC0b);
 	}
 	
 	// load and transpose the right 8x16 matrix
@@ -758,15 +761,15 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 	i8x16 vF = ziphi64(xd3, xd7);
 	
 	// third vertical edge
-	int tC0c = ctx->tC0_s[2];
+	int tC0c = tC0_p[2];
 	if (tC0c != -1)
-		DEBLOCK_LUMA_SOFT(v5, v6, v7, v8, v9, vA, ctx->alpha[0], ctx->beta[0], tC0c);
+		DEBLOCK_LUMA_SOFT(v5, v6, v7, v8, v9, vA, alpha_p[0], beta_p[0], tC0c);
 	
 	// fourth vertical edge
 	if (!mb->f.transform_size_8x8_flag) {
-		int tC0d = ctx->tC0_s[3];
+		int tC0d = tC0_p[3];
 		if (tC0d != -1)
-			DEBLOCK_LUMA_SOFT(v9, vA, vB, vC, vD, vE, ctx->alpha[0], ctx->beta[0], tC0d);
+			DEBLOCK_LUMA_SOFT(v9, vA, vB, vC, vD, vE, alpha_p[0], beta_p[0], tC0d);
 	}
 	
 	// transpose the top 16x8 matrix
@@ -809,12 +812,12 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 		i8x16 hy = *(i8x16 *)SADDR(p0, -2);
 		i8x16 hz = *(i8x16 *)SADDR(p0, -1);
 		if (mbB->mbIsInterFlag & mb->mbIsInterFlag) {
-			int tC0e = ctx->tC0_s[4];
+			int tC0e = tC0_p[4];
 			if (tC0e != -1)
-				DEBLOCK_LUMA_SOFT(hx, hy, hz, h0, h1, h2, ctx->alpha[12], ctx->beta[12], tC0e);
-		} else if (ctx->alpha[12] != 0) {
+				DEBLOCK_LUMA_SOFT(hx, hy, hz, h0, h1, h2, alpha_p[12], beta_p[12], tC0e);
+		} else if (alpha_p[12] != 0) {
 			i8x16 hw = *(i8x16 *)SADDR(p0, -4);
-			DEBLOCK_LUMA_HARD(hw, hx, hy, hz, h0, h1, h2, h3, ctx->alpha[12], ctx->beta[12]);
+			DEBLOCK_LUMA_HARD(hw, hx, hy, hz, h0, h1, h2, h3, alpha_p[12], beta_p[12]);
 			*(i8x16 *)SADDR(p0, -3) = hx;
 		}
 		*(i8x16 *)SADDR(p0, -2) = hy;
@@ -825,9 +828,9 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 	
 	// second horizontal edge
 	if (!mb->f.transform_size_8x8_flag) {
-		int tC0f = ctx->tC0_s[5];
+		int tC0f = tC0_p[5];
 		if (tC0f != -1)
-			DEBLOCK_LUMA_SOFT(h1, h2, h3, h4, h5, h6, ctx->alpha[0], ctx->beta[0], tC0f);
+			DEBLOCK_LUMA_SOFT(h1, h2, h3, h4, h5, h6, alpha_p[0], beta_p[0], tC0f);
 	}
 	*(i8x16 *)SADDR(p0,  2) = h2;
 	*(i8x16 *)SADDR(p7, -4) = h3;
@@ -869,9 +872,9 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 	i8x16 hF = ziphi64(xj3, xj7);
 	
 	// third horizontal edge
-	int tC0g = ctx->tC0_s[6];
+	int tC0g = tC0_p[6];
 	if (tC0g != -1)
-		DEBLOCK_LUMA_SOFT(h5, h6, h7, h8, h9, hA, ctx->alpha[0], ctx->beta[0], tC0g);
+		DEBLOCK_LUMA_SOFT(h5, h6, h7, h8, h9, hA, alpha_p[0], beta_p[0], tC0g);
 	*(i8x16 *)SADDR(p7, -1) = h6;
 	*(i8x16 *)SADDR(p7,  0) = h7;
 	*(i8x16 *)SADDR(p7,  1) = h8;
@@ -879,9 +882,9 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 	
 	// fourth horizontal edge
 	if (!mb->f.transform_size_8x8_flag) {
-		int tC0h = ctx->tC0_s[7];
+		int tC0h = tC0_p[7];
 		if (tC0h != -1)
-			DEBLOCK_LUMA_SOFT(h9, hA, hB, hC, hD, hE, ctx->alpha[0], ctx->beta[0], tC0h);
+			DEBLOCK_LUMA_SOFT(h9, hA, hB, hC, hD, hE, alpha_p[0], beta_p[0], tC0h);
 	}
 	*(i8x16 *)SADDR(pE, -4) = hA;
 	*(i8x16 *)SADDR(p7,  4) = hB;
@@ -889,16 +892,13 @@ static void deblock_Y_8bit(Edge264Context *ctx) {
 	*(i8x16 *)SADDR(pE, -1) = hD;
 	*(i8x16 *)SADDR(pE,  0) = hE;
 	*(i8x16 *)SADDR(pE,  1) = hF;
-	
-	// jump to chroma deblocking filter
-	deblock_CbCr_8bit(ctx);
 }
 
 
 
 /**
  * Compute alpha, beta and tC0 for all planes and all edges (labeled a to h in
- * deblocking order) of the current macroblock, then tail-call to luma filter.
+ * deblocking order) of the current macroblock, then call the filters.
  * 
  * One of the hard parts here is computing a mask for bS=1. Edges a/c/e/g and
  * b/d/f/h are handled separately, and we calculate 4 values per edge:
@@ -958,7 +958,12 @@ static noinline void deblock_mb(Edge264Context *ctx)
 	if (!mb->mbIsInterFlag) {
 		i8x16 tC03 = shuffle3(idx2tC0[2], Am4);
 		ctx->tC0_v[0] = ctx->tC0_v[1] = broadcast8(tC03, 0);
-		ctx->tC0_v[2] = ctx->tC0_v[3] = shuffle(tC03, ((i8x16){-1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 2, 2, 2, 2}));
+		if (ctx->t.ChromaArrayType == 3) {
+			ctx->tC0_v[2] = ctx->tC0_v[3] = broadcast8(tC03, 1);
+			ctx->tC0_v[4] = ctx->tC0_v[5] = broadcast8(tC03, 2);
+		} else {
+			ctx->tC0_v[2] = ctx->tC0_v[3] = shuffle(tC03, ((i8x16){-1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 2, 2, 2, 2}));
+		}
 	} else {
 		i8x16 tC01 = shuffle3(idx2tC0[0], Am4);
 		i8x16 tC02 = shuffle3(idx2tC0[1], Am4);
@@ -1119,10 +1124,24 @@ static noinline void deblock_mb(Edge264Context *ctx)
 		static const i8x16 shuf3 = {13, 13, 13, 13, 14, 14, 14, 14, 1, 1, 1, 1, 2, 2, 2, 2};
 		ctx->tC0_v[0] = ifelse_mask(bS2abcd, shuffle(tC02, shuf0), bS0abcd | shuffle(tC01, shuf0));
 		ctx->tC0_v[1] = ifelse_mask(bS2efgh, shuffle(tC02, shuf1), bS0efgh | shuffle(tC01, shuf1));
-		ctx->tC0_v[2] = ifelse_mask(bS2aacc, shuffle(tC02, shuf2), bS0aacc | shuffle(tC01, shuf2));
-		ctx->tC0_v[3] = ifelse_mask(bS2eegg, shuffle(tC02, shuf3), bS0eegg | shuffle(tC01, shuf3));
+		if (ctx->t.ChromaArrayType == 3) { // same edges as luma, with the values of each plane
+			for (int i = 1; i < 3; i++) {
+				i8x16 shufv = shuf0 + set8(i);
+				i8x16 shufh = shuf1 + set8(i);
+				ctx->tC0_v[i * 2] = ifelse_mask(bS2abcd, shuffle(tC02, shufv), bS0abcd | shuffle(tC01, shufv));
+				ctx->tC0_v[i * 2 + 1] = ifelse_mask(bS2efgh, shuffle(tC02, shufh), bS0efgh | shuffle(tC01, shufh));
+			}
+		} else {
+			ctx->tC0_v[2] = ifelse_mask(bS2aacc, shuffle(tC02, shuf2), bS0aacc | shuffle(tC01, shuf2));
+			ctx->tC0_v[3] = ifelse_mask(bS2eegg, shuffle(tC02, shuf3), bS0eegg | shuffle(tC01, shuf3));
+		}
 	}
 	
-	// jump to luma deblocking filter
-	deblock_Y_8bit(ctx);
+	deblock_luma_8bit(ctx, 0);
+	if (ctx->t.ChromaArrayType == 3) {
+		deblock_luma_8bit(ctx, 1);
+		deblock_luma_8bit(ctx, 2);
+	} else {
+		deblock_CbCr_8bit(ctx);
+	}
 }

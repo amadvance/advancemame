@@ -271,6 +271,7 @@ typedef struct {
 	uint8_t cabac_init_idc; // 0..3
 	int8_t next_deblock_idc; // -1..63, -1 if next_deblock_addr is not written back to dec, currPic otherwise
 	uint8_t frame_flip_bit; // 0..1
+	uint8_t x264_cbf_bug; // 0..1, 4:4:4 stream from an x264 older than build 151, see parse_NxN_residual
 	uint16_t pic_width_in_mbs; // 1..1023
 	uint16_t pic_height_in_mbs; // 1..1055
 	uint16_t stride[3]; // 16..65472 (at max width, 16bit & field pic), [iYCbCr]
@@ -357,7 +358,7 @@ typedef struct Edge264Context {
 	// Deblocking context
 	union { uint8_t alpha[16]; int32_t alpha_s[4]; i8x16 alpha_v; }; // {internal_Y,internal_Cb,internal_Cr,0,0,0,0,0,left_Y,left_Cb,left_Cr,0,top_Y,top_Cb,top_Cr,0}
 	union { uint8_t beta[16]; int32_t beta_s[4]; i8x16 beta_v; }; // 0..18
-	union { int32_t tC0_s[16]; int64_t tC0_l[8]; i8x16 tC0_v[4]; i8x32 tC0_V[2]; }; // 4 bytes per edge in deblocking order -> 8 luma edges then 8 alternating Cb/Cr edges
+	union { int32_t tC0_s[24]; int64_t tC0_l[12]; i8x16 tC0_v[6]; i8x32 tC0_V[3]; }; // 4 bytes per edge in deblocking order -> 8 luma edges then 8 alternating Cb/Cr edges, or 8 Cb then 8 Cr edges in 4:4:4
 	
 	// Logging context
 	uint64_t log_base_us; // timestamp of decoder initialization
@@ -466,6 +467,7 @@ typedef struct Edge264Decoder {
 	int8_t IdrPicFlag; // 1 significant bit, value for the current slice NAL
 	int8_t inter_view_flag; // 1 significant bit, value of the last prefix NAL until a base slice is accepted
 	uint8_t max_pps_id; // 0..255, last index of PPS
+	uint16_t x264_build; // build number found in the SEI of x264, or 0
 	uint32_t prevFrameId; // starts at UINT_MAX to wrap to 0 for the first frame
 	int32_t poc_msb; // upper 32 bits of 64-bit POCs, incremented at each GOP
 	int32_t plane_size_Y;
@@ -699,6 +701,9 @@ static const int8_t bit8x8[12] = {5, 3, 2, 7, 13, 11, 10, 15, 21, 19, 18, 23};
 
 static const int8_t x444[16] = {0, 4, 0, 4, 8, 12, 8, 12, 0, 4, 0, 4, 8, 12, 8, 12};
 static const int8_t y444[16] = {0, 0, 4, 4, 0, 0, 4, 4, 8, 8, 12, 12, 8, 8, 12, 12};
+// size in samples of a macroblock in the Cb/Cr planes, only 4:2:0 and 4:4:4 are supported
+#define MB_SIZE_C(t) ((t).ChromaArrayType == 3 ? 16 : 8)
+
 static const int8_t x420[8] = {0, 4, 0, 4, 0, 4, 0, 4};
 static const int8_t y420[8] = {0, 0, 4, 4, 0, 0, 4, 4};
 

@@ -362,6 +362,7 @@ void edge264_end_stream(Edge264Decoder *dec) {
 		pthread_mutex_lock(&dec->lock);
 	end_sequence(dec);
 	memset(dec->sps, 0, sizeof(dec->sps)); // reverts to 2D
+	dec->x264_build = 0;
 	memset(dec->PPS, 0, (dec->max_pps_id + 1) * sizeof(*dec->PPS));
 	if (dec->set.n_threads > 1)
 		pthread_mutex_unlock(&dec->lock);
@@ -412,6 +413,27 @@ void edge264_close(Edge264Decoder **pdec) {
 
 
 
+/**
+ * Extracts the build number of x264 from the user data SEI it puts at the start
+ * of its streams, to work around its bugs. It is a plain search of the text
+ * since the payload is not needed otherwise.
+ */
+static void find_x264_build(Edge264Decoder *dec, const uint8_t *buf, size_t size) {
+	static const char text[] = "x264 - core ";
+	size_t len = sizeof(text) - 1;
+	for (size_t i = 0; i + len < size; i++) {
+		if (buf[i] == 'x' && memcmp(buf + i, text, len) == 0) {
+			unsigned build = 0;
+			for (i += len; i < size && buf[i] >= '0' && buf[i] <= '9' && build < 6000; i++)
+				build = build * 10 + buf[i] - '0';
+			dec->x264_build = build;
+			return;
+		}
+	}
+}
+
+
+
 int edge264_decode_nal(Edge264Decoder *dec, const uint8_t *buf, size_t size, void *nal_ref, void *frame_ref)
 {
 	// initial checks before parsing
@@ -442,6 +464,8 @@ int edge264_decode_nal(Edge264Decoder *dec, const uint8_t *buf, size_t size, voi
 	dec->gb.nal_ref = nal_ref;
 	dec->gb.msb_cache = (size_t)((size > 1 ? buf[1] : 0) << 1 | 1) << (SIZE_BIT - 9);
 	refill(&dec->gb, 0);
+	if (dec->nal_unit_type == 6)
+		find_x264_build(dec, buf, size);
 	Parser parser = dec->parse_nal_unit[dec->nal_unit_type];
 	dec->nal_text = NULL;
 	dec->log_pos = 0;

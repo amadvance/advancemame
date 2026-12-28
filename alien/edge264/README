@@ -7,7 +7,7 @@ Source: https://github.com/tvlabs/edge264
 at commit 9a9c72eabdd942f5a58df7f5230c3e4b89f21644, before the release 1.0
 BSD 3-clause (LICENSE_BSD.txt).
 
-The files are unmodified, but only a part of them is included. Left out:
+Only a part of the files is included. Left out:
 
 - the command line tools, the tests, the scripts and the makefiles
 - src/edge264_sei.c, used only by the variant with the logs
@@ -15,3 +15,22 @@ The files are unmodified, but only a part of them is included. Left out:
 Only src/edge264.c has to be compiled, as it includes all the others. It
 requires GCC or clang, with -std=gnu11 -flax-vector-conversions, and SSE2, NEON
 or WebAssembly SIMD.
+
+The files are modified to support the 4:4:4 videos with 8 bits, used by the clips
+of the Progetto VideoSnaps. The original supports only 4:2:0. The changes are:
+
+- Cb and Cr are predicted, transformed and deblocked like the luma. Their rows
+  stay interleaved in memory, as in 4:2:0
+- the CABAC contexts of the 4x4 blocks of Cb had two wrong offsets
+- in CAVLC, the DC blocks of Cb and Cr use the counters of their own plane, and
+  coded_block_pattern uses the table for 4:0:0 and 4:4:4
+- x264 before the build 151 used wrong contexts for the 8x8 blocks in 4:4:4 with
+  CABAC. Its build is read from the SEI at the start of the stream, and in such
+  case the same contexts are used, like FFmpeg does. Without the SEI, as when
+  starting from the middle of the stream, the images are wrong
+
+The separate color planes and the lossless mode are still not supported.
+
+The decoder may read up to 15 bytes after the end of the data. They are always
+in the same aligned block of 16 bytes, so it's safe, but the memory checkers
+report it if the buffer has no space after the end.

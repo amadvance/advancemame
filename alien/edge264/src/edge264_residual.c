@@ -383,7 +383,7 @@ static void transform_dc4x4(Edge264Context *ctx, int iYCbCr)
 	i32x4 f3 = xI + xJ;
 	
 	// scale
-	unsigned qP = ctx->t.QP[0]; // FIXME 4:4:4
+	unsigned qP = ctx->t.QP[iYCbCr];
 	i32x4 s32 = set32(32);
 	i32x4 LS = set32((ctx->t.pps.weightScale4x4[iYCbCr][0] * normAdjust4x4[qP % 6][0]) << (qP / 6));
 	i32x4 dc0 = shrrs32(f0 * LS, 6, s32);
