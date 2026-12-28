@@ -2743,6 +2743,7 @@ void mame_ui_analog_map(unsigned* panalog_mac, struct mame_analog_map_entry* ana
 		const input_port_entry* port = state[i].port;
 		unsigned type = port->type;
 		const char* name;
+		const char* game_name;
 
 		if (used[i])
 			continue;
@@ -2766,7 +2767,9 @@ void mame_ui_analog_map(unsigned* panalog_mac, struct mame_analog_map_entry* ana
 					break;
 		}
 
+		game_name = 0;
 		if (j < state_mac) {
+			/* the two axes have different names, and the control uses the common one */
 			used[j] = 1;
 			e->kind = ANALOG_PAIR[k].kind;
 			name = ANALOG_PAIR[k].name;
@@ -2776,11 +2779,16 @@ void mame_ui_analog_map(unsigned* panalog_mac, struct mame_analog_map_entry* ana
 		} else {
 			e->kind = glue_analog_kind(type);
 			name = glue_analog_name(type);
+			if (port->name != IP_NAME_DEFAULT)
+				game_name = port->name;
 			glue_analog_axe(e, &state[i], e->kind == MAME_ANALOG_SLIDER_Y || type == IPT_TRACKBALL_Y || type == IPT_MOUSE_Y);
 		}
 
-		e->name = name;
-		snprintf(e->desc, sizeof(e->desc), "P%d %s", e->player, name);
+		e->name = game_name ? game_name : name;
+		if (game_name)
+			snprintf(e->desc, sizeof(e->desc), "P%d %s (%s)", e->player, name, game_name);
+		else
+			snprintf(e->desc, sizeof(e->desc), "P%d %s", e->player, name);
 
 		++analog_mac;
 	}

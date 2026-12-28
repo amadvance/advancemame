@@ -197,8 +197,8 @@ struct mame_digital_map_entry {
 struct mame_analog_map_entry {
 	unsigned kind; /**< Kind of control. One of MAME_ANALOG_*. */
 	unsigned player; /**< Player number, 1 for player1. */
-	const char* name; /**< Name of the kind of control, like "Paddle". */
-	char desc[64]; /**< Description, with the player number. */
+	const char* name; /**< Game specific name of the control, or the one of its kind, like "Paddle". */
+	char desc[64]; /**< Description, with the player number, the kind and the game specific name. */
 	int x; /**< X state, the meaning depends on the kind. */
 	int y; /**< Y state, the meaning depends on the kind. */
 	adv_bool active; /**< If the control is used now. */

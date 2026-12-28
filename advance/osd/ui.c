@@ -1220,7 +1220,7 @@ static void ui_help_update(struct advance_ui_context* context, adv_bitmap* dst, 
 	adv_bitmap* flat;
 	adv_color_def def = color->def;
 	struct ui_help_item item[UI_ANALOG_MAX];
-	const char* label[UI_ANALOG_MAX];
+	char label[UI_ANALOG_MAX][64];
 	unsigned item_mac;
 
 	struct mame_digital_map_entry digital_map[UI_MAP_MAX];
@@ -1236,10 +1236,13 @@ static void ui_help_update(struct advance_ui_context* context, adv_bitmap* dst, 
 		unsigned j;
 
 		/* add the player only if the same control is present more times */
-		label[i] = analog_map[i].name;
 		for (j = 0; j < analog_mac; ++j)
 			if (j != i && strcmp(analog_map[j].name, analog_map[i].name) == 0)
-				label[i] = analog_map[i].desc;
+				break;
+		if (j < analog_mac)
+			snprintf(label[i], sizeof(label[i]), "P%d %s", analog_map[i].player, analog_map[i].name);
+		else
+			sncpy(label[i], sizeof(label[i]), analog_map[i].name);
 
 		item[i].dx = ui_help_text_size(label[i]);
 		if (item[i].dx < UI_HELP_ANALOG_SIZE)
