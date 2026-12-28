@@ -847,6 +847,7 @@ static int ppc603_jit_emit_float(struct sljit_compiler* c, UINT32 op)
 	int single = (op >> 26) == 59;
 	unsigned xo = (op >> 1) & 0x3ff;
 	static const double one = 1.0;
+	struct sljit_jump* rounded = 0;
 
 	if (RCBIT)
 		return 0;
@@ -890,6 +891,16 @@ arithmetic:
 		sljit_emit_fop2(c, SLJIT_SUB_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
 		break;
 	case 21 : /* fadd */
+		if (!single) {
+			struct sljit_jump* nearest;
+
+			/* only the interpreter handler supports the other rounding modes */
+			sljit_emit_op2(c, SLJIT_AND32, SLJIT_R0, 0, PPC602_JIT_STATE(fpscr), SLJIT_IMM, 3);
+			nearest = sljit_emit_cmp(c, SLJIT_EQUAL | SLJIT_32, SLJIT_R0, 0, SLJIT_IMM, 0);
+			ppc603_jit_emit_call(c, op);
+			rounded = sljit_emit_jump(c, SLJIT_JUMP);
+			sljit_set_label(nearest, sljit_emit_label(c));
+		}
 		sljit_emit_fop1(c, SLJIT_MOV_F64, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RA]));
 		sljit_emit_fop2(c, SLJIT_ADD_F64, SLJIT_FR0, 0, SLJIT_FR0, 0, PPC602_JIT_STATE(fpr[RB]));
 		break;
@@ -916,6 +927,8 @@ arithmetic:
 		sljit_emit_fop1(c, SLJIT_CONV_F64_FROM_F32, SLJIT_FR0, 0, SLJIT_FR0, 0);
 	}
 	sljit_emit_fop1(c, SLJIT_MOV_F64, PPC602_JIT_STATE(fpr[RT]), SLJIT_FR0, 0);
+	if (rounded)
+		sljit_set_label(rounded, sljit_emit_label(c));
 	return 1;
 }
 
