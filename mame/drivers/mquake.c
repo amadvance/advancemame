@@ -6,6 +6,12 @@
  * Preliminary driver by Mariusz Wojcieszek
  */
 
+/*
+ * Differences from MAME:
+ * The visible area has 670 columns instead of 724, ending at the last one drawn
+ * by vidhrdw/amiga.c.
+ */
+
 #include "driver.h"
 #include "includes/amiga.h"
 #include "sound/es5503.h"
@@ -287,7 +293,7 @@ static MACHINE_DRIVER_START(mquake)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_BEFORE_VBLANK)
 	MDRV_SCREEN_SIZE(512 * 2, 262)
-	MDRV_VISIBLE_AREA((129 - 8) * 2, (449 + 8 - 1) * 2, 44 - 8, 244 + 8 - 1)
+	MDRV_VISIBLE_AREA((129 - 8) * 2, (449 + 7) * 2 - 1, 44 - 8, 244 + 8 - 1)
 	MDRV_PALETTE_LENGTH(4096)
 	MDRV_PALETTE_INIT(amiga)
 

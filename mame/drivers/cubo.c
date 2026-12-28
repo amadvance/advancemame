@@ -4,6 +4,12 @@
  * Cubo CD32 (additional hardware and games by CD Express, Milan, Italy)
  */
 
+/*
+ * Differences from MAME:
+ * The visible area has 672 columns instead of 724, the low resolution screen of
+ * 320 pixels with a border of 8 at each side.
+ */
+
 #include "driver.h"
 #include "cpu/m68000/m68000.h"
 #include "sound/cdda.h"
@@ -514,7 +520,7 @@ static MACHINE_DRIVER_START(cd32)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_BEFORE_VBLANK)
 	MDRV_SCREEN_SIZE(512 * 2, 312)
-	MDRV_VISIBLE_AREA((129 - 8) * 2, (449 + 8 - 1) * 2, 44 - 8, 300 + 8 - 1)
+	MDRV_VISIBLE_AREA((129 - 8) * 2, (449 + 8) * 2 - 1, 44 - 8, 300 + 8 - 1)
 	MDRV_PALETTE_LENGTH(32768)
 
 	MDRV_VIDEO_START(amiga_aga)
