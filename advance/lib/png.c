@@ -697,6 +697,12 @@ adv_error adv_png_read_ihdr(
 	}
 	*pix_pixel = pixel;
 
+	/* zero is invalid for the PNG standard, and the unfilter functions expect at least one pixel per row */
+	if (width == 0 || height == 0) {
+		error_set("Invalid image size");
+		goto err;
+	}
+
 	if (width_align < width) {
 		error_unsupported_set("Invalid image size");
 		goto err;
