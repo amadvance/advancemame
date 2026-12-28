@@ -3219,7 +3219,7 @@ static void init_dsk2(void)
 	hddsk_rom = (UINT16*)(memory_region(REGION_USER3) + 0x000000);
 
 	/* set up the ASIC65 */
-	asic65_config(ASIC65_STANDARD);
+	asic65_config(ASIC65_AIRBORNE);
 }
 
 /**
