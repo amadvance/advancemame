@@ -2329,8 +2329,12 @@ static void draw_run(const struct gl_command* c)
 			if (d->fog)
 				gl->Uniform3f(p->fog, (d->fog_color & 0xff) / 255.0f, ((d->fog_color >> 8) & 0xff) / 255.0f, ((d->fog_color >> 16) & 0xff) / 255.0f);
 			if (d->texture_mode != TEX_NONE) {
-				/* the coordinates on the border of a texel can be rounded down */
-				float epsilon = t->mag_linear ? 0 : 1.0f / 256;
+				/*
+				 * The coordinates on the border of a texel can be rounded down. The value must
+				 * be less than 1/512, because fghtjam subtracts it from the coordinates of the
+				 * mirrored tiles, to not read the first column of the next one.
+				 */
+				float epsilon = t->mag_linear ? 0 : 1.0f / 1024;
 				if (d->texture_mode == TEX_ST)
 					gl->Uniform2f(p->region, 1 << t->width_log, 1 << t->height_log);
 				if (source.target) {
