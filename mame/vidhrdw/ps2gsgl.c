@@ -456,11 +456,23 @@ void gs_gl_draw(struct gs_state* d, UINT32 type, const struct gs_vertex* v)
 	if (type >= 3) {
 		if (x0 == x1 || y0 == y1)
 			return;
-		/* the last pixel is not drawn */
-		x0 = (x0 + 15) >> 4;
-		y0 = (y0 + 15) >> 4;
-		x1 = (x1 + 15) / 16 - 1;
-		y1 = (y1 + 15) / 16 - 1;
+		if (type == 6) {
+			/* the last pixel is not drawn */
+			x0 = (x0 + 15) >> 4;
+			y0 = (y0 + 15) >> 4;
+			x1 = (x1 + 15) / 16 - 1;
+			y1 = (y1 + 15) / 16 - 1;
+		} else {
+			/*
+			 * A triangle between two lines of the hardware is not visible there, but it's
+			 * when the output is enlarged, and without it there is a hole in the surfaces
+			 * almost parallel to the view, like a road at the horizon.
+			 */
+			x0 >>= 4;
+			y0 >>= 4;
+			x1 = (x1 - 1) >> 4;
+			y1 = (y1 - 1) >> 4;
+		}
 	} else {
 		x0 = (x0 >> 4) - 1;
 		y0 = (y0 >> 4) - 1;
