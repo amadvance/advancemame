@@ -1041,7 +1041,7 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(virtpool)
 	MDRV_IMPORT_FROM(iteagle)
-	MDRV_VISIBLE_AREA(0, 510, 0, 383)
+	MDRV_VISIBLE_AREA(0, 511, 0, 383)
 MACHINE_DRIVER_END
 
 static void eagle_init(UINT32 board, UINT32 security, UINT8 hardware)

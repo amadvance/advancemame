@@ -195,6 +195,12 @@
  * off-screen images of Silent Scope EX. The stride of the displayed buffer is
  * the one at the swap, and not the current one, that can be of an off-screen
  * target, like in Xtrial Racing.
+ * The odd widths written in the video dimensions register of the Voodoo 1 and 2
+ * are incremented, as the register holds the width minus 1, else the last column
+ * of the Midway and Atari games is lost, with a screen of 511, 399 or 639
+ * columns. The even ones are used as they are, as the Konami games write the full
+ * width. In Virtual Pool the added column is black, like the last row, because the
+ * game limits its drawing to 511x383.
  * With the OpenGL rendering, the triangles, the fills, the LFB writes and the
  * copies of the 2D engine of the first board are drawn by the graphics card
  * (voodoogl.c), with the same registers and timing of the software rendering,
@@ -2816,8 +2822,13 @@ static INT32 register_w(voodoo_state* v, offs_t offset, UINT32 data)
 	/* video dimensions -- Voodoo/Voodoo2 only */
 	case videoDimensions :
 		if (v->type <= VOODOO_2 && (chips & 1)) {
+			/*
+			 * The register holds the width minus 1, and the full height, like
+			 * 511x384 in the games that then set a clip of 512x384. But the Konami
+			 * games write the full width, so only the odd values are incremented.
+			 */
 			if (data & 0x3ff)
-				v->fbi.width = data & 0x3ff;
+				v->fbi.width = ((data & 0x3ff) + 1) & ~1;
 			if (data & 0x3ff0000)
 				v->fbi.height = (data >> 16) & 0x3ff;
 			if (!voodoo_fixed_screen[v->index])
