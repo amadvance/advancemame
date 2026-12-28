@@ -29,8 +29,8 @@
  * The polygons of the translucent list are blended also when they don't use
  * the alpha, as in Flycast, for the lights on the road of Initial D.
  * PVR_RENDER_SORT_TRANSLUCENT sorts by depth the translucent strips, used by the
- * System SP and Guilty Gear XX games, which draw the background after the lights
- * over it.
+ * NAOMI and System SP games, which draw the background after the lights over it.
+ * Only the opaque pixels of the sorted strips write the depth.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
  * The save states contain the lists received by the tile accelerator, and they
@@ -1239,6 +1239,7 @@ static void tex_get_info(texinfo* t)
 		|| (tafifo_listtype == 2 && !(((blend_mode >> 3) == 1 || (blend_mode >> 3) == 4) && ((blend_mode & 7) == 0 || (blend_mode & 7) == 5)));
 	t->ignore_alpha = ignoretexalpha;
 	t->list = tafifo_listtype;
+	t->depth_alpha = 0; /* set when the strips are sorted */
 	t->modulate = 0;
 	t->shade = 0;
 
@@ -1485,6 +1486,21 @@ static int pvr_strip_compare(const void* void_a, const void* void_b)
 }
 
 /**
+ * Get the minimum alpha of the pixels that write the depth in a sorted strip.
+ * Only the pixels hiding what is behind them can discard the strips drawn later.
+ * The others are blended by the hardware in any case, and a strip sorted in the
+ * wrong order must not disappear, like the flames in The House of the Dead 2.
+ */
+static int pvr_sorted_depth_alpha(const texinfo* t)
+{
+	if (!t->blend_enabled || (t->blend_mode & 7) == 0) /* zero as destination factor */
+		return 0;
+	if ((t->blend_mode & 7) == 5) /* inverse of the source alpha */
+		return 255;
+	return PVR_DEPTH_NEVER;
+}
+
+/**
  * Sort the strips as drawn by the hardware: the opaque ones, the punch-through
  * ones, and at the end the translucent ones, from the farthest to the nearest
  * if the game leaves their sorting to the hardware. The hardware sorts every
@@ -1498,8 +1514,12 @@ static void pvr_sort_strips(receiveddata* data, int auto_sort)
 	int i, vertex;
 
 	for (i = 0; i < data->strips_size; ++i) {
-		const strip* s = &data->strips[i];
+		strip* s = &data->strips[i];
+		int depth_alpha = auto_sort && s->ti.list == 2 ? pvr_sorted_depth_alpha(&s->ti) : 0;
 
+		/* like the order, it is already set if the same scene is rendered again */
+		if (s->ti.depth_alpha != depth_alpha)
+			s->ti.depth_alpha = depth_alpha;
 		order[i].pass = s->ti.list == 2 ? 2 : s->ti.list == 4;
 		order[i].depth = 0;
 		order[i].index = i;
@@ -3011,6 +3031,7 @@ static inline __attribute__((always_inline)) int render_vq_hline_2d_simd(const t
 	const UINT8* texture = (const UINT8*)dc_texture_ram;
 	const unsigned* columns = dilated1[ti->cd];
 	const int umask = ti->sizex - 1;
+	const unsigned depth_alpha = ti->depth_alpha;
 	union { float f; UINT32 u; } wbits;
 	pvr_v4 zero = v_dup(0);
 	pvr_v4 full = v_dup(255);
@@ -3069,11 +3090,18 @@ static inline __attribute__((always_inline)) int render_vq_hline_2d_simd(const t
 
 		if (v_all(mask)) {
 			v_store(dest + x, result);
-			v_store(depth + x, v_dup(wbits.u));
+			if (!depth_alpha) {
+				v_store(depth + x, v_dup(wbits.u));
+				continue;
+			}
 		} else {
 			v_store(dest + x, v_or(v_and(result, mask), v_bic(v_load(dest + x), mask)));
-			v_store(depth + x, v_or(v_and(v_dup(wbits.u), mask), v_bic(v_load(depth + x), mask)));
 		}
+		if (depth_alpha == PVR_DEPTH_NEVER)
+			continue;
+		if (depth_alpha)
+			mask = v_and(mask, v_eq(alpha, full));
+		v_store(depth + x, v_or(v_and(v_dup(wbits.u), mask), v_bic(v_load(depth + x), mask)));
 	}
 
 	return x;
@@ -3086,6 +3114,7 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 	const UINT8* texture = (const UINT8*)dc_texture_ram;
 	const UINT32* columns = dilated1[ti->cd];
 	int umask = ti->sizex - 1;
+	unsigned depth_alpha = ti->depth_alpha;
 	float inv_w = 1.0f / w;
 	float u = ul * inv_w;
 	float du = dudx * inv_w;
@@ -3148,7 +3177,8 @@ static inline int render_vq_hline_2d(const texinfo* ti, UINT32* dest, float* dep
 					dest[x] = bla(color, 0xff000000);
 				else
 					dest[x] = blend(color, dest[x]);
-				depth[x] = w;
+				if (alpha >= depth_alpha)
+					depth[x] = w;
 			}
 		}
 	}
@@ -3273,6 +3303,7 @@ static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* t
 	UINT32 (*sample)(texinfo*, float, float), UINT32 (*blend)(UINT32, UINT32), int filter, int affine)
 {
 	float inv_w = affine ? 1.0f / wl : 0.0f;
+	unsigned depth_alpha = ti->depth_alpha;
 	struct pvr_fetch f;
 
 	pvr_fetch_init(&f, ti, PVR_INLINE_SAMPLER(sample, tex_r_p4_tw));
@@ -3297,7 +3328,8 @@ static inline __attribute__((always_inline)) void render_hline_pixels(texinfo* t
 
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
-				*wbufline = wl;
+				if ((c >> 24) >= depth_alpha)
+					*wbufline = wl;
 			}
 		}
 		wbufline++;
@@ -3528,6 +3560,7 @@ static inline __attribute__((always_inline)) void render_hline_shade_pixels(texi
 	int mode, int use_offset, int affine)
 {
 	float inv_w = affine ? 1.0f / wl : 0.0f;
+	unsigned depth_alpha = ti->depth_alpha;
 	struct pvr_fetch f;
 
 	pvr_fetch_init(&f, ti, PVR_INLINE_SAMPLER(sample, tex_r_p4_tw));
@@ -3552,7 +3585,8 @@ static inline __attribute__((always_inline)) void render_hline_shade_pixels(texi
 				c = pvr_punch_through(ti, c);
 			if (c & 0xff000000) {
 				*tdata = blend(c, *tdata);
-				*wbufline = wl;
+				if ((c >> 24) >= depth_alpha)
+					*wbufline = wl;
 			}
 		}
 		wbufline++;
