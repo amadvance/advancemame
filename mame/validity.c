@@ -166,13 +166,16 @@ static int validate_driver(int drivnum, const machine_config* drv)
 		error = TRUE;
 	}
 
-	/* the GAMEO() parent must exist and be a parent */
-	if (driver->cloneof) {
+	/*
+	 * The GAMEO() parent must exist and be a parent. A "0" is a game listed as
+	 * parent, even if its ROM parent is another game, which can be its clone.
+	 */
+	if (driver->cloneof && strcmp(driver->cloneof, "0") != 0) {
 		const game_driver* listed_parent = driver_get_name(driver->cloneof);
-		if (!listed_parent || listed_parent->cloneof) {
+		if (!listed_parent || (listed_parent->cloneof && strcmp(listed_parent->cloneof, "0") != 0)) {
 			printf("%s: %s is a wrong GAMEO() parent of %s\n", driver->source_file, driver->cloneof, driver->name);
 			error = TRUE;
-		} else {
+		} else if (!listed_parent->cloneof) {
 			clone_of = driver_get_clone(listed_parent);
 			if (clone_of && !(clone_of->flags & GAME_RESOURCE_FLAGS)) {
 				printf("%s: %s is a clone of a clone\n", driver->source_file, driver->name);
