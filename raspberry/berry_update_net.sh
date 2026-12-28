@@ -7,22 +7,36 @@
 # deleting the extra files before the transfer, to free the space. Only .zip
 # files are copied, and the other files on the Pi are never deleted.
 #
+# The Pi is selected by the argument: 4 (default), 4w, 3, 3w, where "w" is the
+# Wi-Fi address.
+#
 # The Pi is reached through ssh at HOST with password PASS, and it's intended
 # to use the 64 GB SD of the BERRY image. Requires sshpass and rsync.
 # The SSH user needs write access to artwork, sample, snap and rom.
 
 PASS=advance
-HOST=pi@192.168.1.38
 SHARE=/opt/advance/share/advance
 
 export SSHPASS="$PASS"
 
 set -e
 
-if [[ $# != 0 ]]; then
-	echo "Usage: $0" >&2
+usage() {
+	echo "Usage: $0 [4|4w|3|3w]" >&2
 	exit 1
+}
+
+if [[ $# -gt 1 ]]; then
+	usage
 fi
+
+case "${1:-4}" in
+4) HOST=pi@192.168.1.38 ;;
+4w) HOST=pi@192.168.1.40 ;;
+3) HOST=pi@192.168.1.189 ;;
+3w) HOST=pi@192.168.1.66 ;;
+*) usage ;;
+esac
 
 # The SSH user may have write access without owning the directories.
 # Leave their permissions, ownership and timestamps under local control.

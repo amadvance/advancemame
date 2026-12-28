@@ -44,14 +44,14 @@ Common `simulate_event` identifiers: `coin1`, `coin2`, `start1`, `start2`, `p1_b
 
 ### 2.1 Remote Test Machines
 
-Two machines are reachable with ssh from the local network, both with the user `pi` and a separate copy of the sources in `~/advancemame`:
+These machines are reachable with ssh from the local network, all with the user `pi` and a separate copy of the sources in `~/advancemame`:
 
 - `raspberry/pc_ssh.sh`: fast x86_64 PC with 16 threads. Use it for slow builds, and to run many tests in parallel. ROMs and CHDs are in `/extra/advmame`, as in the local machine.
-- `raspberry/berry_ssh.sh`: Raspberry Pi 4 (aarch64, 4 cores, DRM/KMS video). Use it to verify the ARM build, the `drm` video driver and the performance on the Raspberry Pi. ROMs are in `/opt/advance/share/advance/rom`.
+- `raspberry/berry_ssh.sh`: Raspberry Pi (aarch64, 4 cores, DRM/KMS video), selected by the argument: `4` for the Raspberry Pi 4 (default), `3` for the Raspberry Pi 3. Use it to verify the ARM build, the `drm` video driver and the performance on the Raspberry Pi. ROMs are in `/opt/advance/share/advance/rom`.
 
-The scripts open an interactive shell and ignore their arguments. To run a command, use the ssh command in their last line:
+The scripts only open an interactive shell. To run a command, read the script to get the ssh command and the address of the machine (`berry_ssh.sh` has one for each argument), and use them directly:
 ```bash
-SSH=$(tail -n 1 raspberry/pc_ssh.sh)    # or raspberry/berry_ssh.sh
+SSH="sshpass -p <password> ssh pi@<address>"    # with the values in the script
 $SSH 'cd ~/advancemame && make -j$(nproc)' </dev/null
 # Update the remote sources with the local ones, first with -n to see what changes
 git ls-files -z | rsync -rlpc -i --from0 --files-from=- -e "${SSH% *}" ./ "${SSH##* }:advancemame/"
