@@ -797,6 +797,26 @@ if test $ac_lib_h264 = yes; then
 fi
 AC_SUBST([CONF_LIB_H264],[$ac_lib_h264])
 
+dnl Checks for AAC, decoded with the internal libfaad3 library
+AC_ARG_ENABLE(
+	[aac],
+	AS_HELP_STRING([--enable-aac],[enable the AAC sound of the MP4 clips in AdvanceMENU, using the internal libfaad3 library (default auto)]),
+	[ac_lib_aac=$enableval],
+	[ac_lib_aac=auto]
+)
+if test $ac_lib_aac = auto; then
+	dnl It's used only by the MP4 clips
+	if test $ac_lib_h264 = yes; then
+		ac_lib_aac=yes
+	else
+		ac_lib_aac=no
+	fi
+fi
+if test $ac_lib_aac = yes; then
+	ac_lib_other="$ac_lib_other aac"
+fi
+AC_SUBST([CONF_LIB_AAC],[$ac_lib_aac])
+
 dnl Checks for slang
 AC_ARG_ENABLE(
 	[slang],

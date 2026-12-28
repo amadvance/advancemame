@@ -37,6 +37,10 @@
 #include "soundall.h"
 #include "log.h"
 
+#ifdef USE_AAC
+#include "aac.h"
+#endif
+
 #define MIXER_BUFFER_MAX 131072 /**< Max samples in the buffer */
 #define MIXER_PAGE_SIZE 4096 /**< Size of the buffer read from disk */
 
@@ -54,7 +58,8 @@ enum mixer_enum {
 	mixer_none,
 	mixer_raw_memory,
 	mixer_raw_file,
-	mixer_mp3_file
+	mixer_mp3_file,
+	mixer_aac_file
 };
 
 /**
@@ -94,6 +99,11 @@ struct mixer_channel_struct {
 	unsigned mp3_pos; /**< Position of the data to decode in the buffer. */
 	unsigned mp3_size; /**< Size of the data in the buffer, starting from 0. */
 	off_t mp3_skipped; /**< Bytes skipped after the last decoded frame. */
+
+#ifdef USE_AAC
+	adv_aac* aac; /**< AAC decoder. */
+	off_t aac_skipped; /**< Bytes skipped after the last decoded frame. */
+#endif
 };
 
 struct mixer_channel_struct mixer_map[MIXER_CHANNEL_MAX];
@@ -146,6 +156,12 @@ static void mixer_channel_free(unsigned channel)
 	case mixer_mp3_file :
 		fzclose(mixer_map[channel].file);
 		break;
+#ifdef USE_AAC
+	case mixer_aac_file :
+		adv_aac_done(mixer_map[channel].aac);
+		fzclose(mixer_map[channel].file);
+		break;
+#endif
 	default :
 		break;
 	}
@@ -874,6 +890,143 @@ adv_error mixer_play_file_mp3(unsigned channel, adv_fz* file, adv_bool loop)
 	return 0;
 }
 
+#ifdef USE_AAC
+/***************************************************************************/
+/* AAC */
+
+/**
+ * Read the next frame.
+ * \return Size of the frame, or 0 at the end of the stream or on error.
+ */
+static unsigned aac_frame_read(unsigned channel, unsigned char* data)
+{
+	struct mixer_channel_struct* mixer = &mixer_map[channel];
+	unsigned size;
+
+	if (mixer->end - mixer->pos < ADV_AAC_HEADER_SIZE)
+		return 0;
+
+	if (fzread(data, ADV_AAC_HEADER_SIZE, 1, mixer->file) != 1)
+		return 0;
+
+	size = adv_aac_header_size_get(data);
+	if (size == 0 || size > mixer->end - mixer->pos)
+		return 0;
+
+	if (fzread(data + ADV_AAC_HEADER_SIZE, size - ADV_AAC_HEADER_SIZE, 1, mixer->file) != 1)
+		return 0;
+
+	mixer->pos += size;
+
+	return size;
+}
+
+static adv_error mixer_aac_pump(unsigned channel)
+{
+	struct mixer_channel_struct* mixer = &mixer_map[channel];
+	unsigned char data[ADV_AAC_FRAME_MAX];
+	short sample[ADV_AAC_SAMPLE_MAX * ADV_AAC_CHANNEL_MAX];
+	unsigned char buffer[ADV_AAC_SAMPLE_MAX * ADV_AAC_CHANNEL_MAX * 2];
+	unsigned size;
+	unsigned count;
+	unsigned nchannel;
+	unsigned rate;
+	unsigned nmin;
+	unsigned nmax;
+	unsigned i;
+
+	if (mixer_channel_input_is_empty(channel))
+		return -1;
+
+	if (mixer->rate) {
+		/* check for avaiable space */
+		mixer_channel_need(channel, &nmin, &nmax);
+
+		/* no space */
+		if (nmax < ADV_AAC_SAMPLE_MAX)
+			return -1;
+
+		/* no need */
+		if (nmin == 0)
+			return -1;
+	}
+
+	size = aac_frame_read(channel, data);
+	if (!size) {
+		/* end of the stream */
+		mixer->empty = 1;
+		return -1;
+	}
+
+	mixer_channel_loop_check(channel);
+
+	/* the channel is closed if there is a seek error */
+	if (mixer->type == mixer_none)
+		return -1;
+
+	if (adv_aac_read(mixer->aac, data, size, sample, &count, &nchannel, &rate) != 0 || count == 0) {
+		/*
+		 * Ignore the damaged frames. Stop if there isn't any valid one in the
+		 * whole file, otherwise with a looping channel this function would be
+		 * called forever.
+		 */
+		mixer->aac_skipped += size;
+		if (mixer->aac_skipped > mixer->end - mixer->start) {
+			mixer->empty = 1;
+			return -1;
+		}
+		return 0;
+	}
+
+	mixer->aac_skipped = 0;
+
+	/* the frequency is known only after decoding, and it may change if the high frequencies start later */
+	if (mixer->rate != rate)
+		mixer_channel_set(channel, rate, nchannel, 16);
+
+	/* the mixer expects the samples in little endian format */
+	for (i = 0; i < count * nchannel; ++i)
+		le_uint16_write(buffer + i * 2, sample[i]);
+
+	if (nchannel == 1) {
+		mixer_channel_mix_mono16(channel, buffer, count);
+	} else {
+		mixer_channel_mix_stereo16(channel, buffer, count);
+	}
+
+	return 0;
+}
+
+/**
+ * Play an AAC file.
+ * If the channel is playing, it's stopped before.
+ * The file is automatically closed if no error is reported.
+ * \param channel Channel to use.
+ * \param file File to play. It must be in the ADTS format, without other data between the frames.
+ * \param loop If loop the playing.
+ */
+adv_error mixer_play_file_aac(unsigned channel, adv_fz* file, adv_bool loop)
+{
+	adv_aac* aac;
+
+	mixer_channel_abort(channel);
+
+	aac = adv_aac_init();
+	if (!aac)
+		return -1;
+
+	mixer_channel_alloc(channel, mixer_aac_file, loop);
+
+	mixer_map[channel].file = file;
+	mixer_map[channel].start = fztell(file);
+	mixer_map[channel].end = fzsize(file);
+	mixer_map[channel].pos = mixer_map[channel].start;
+	mixer_map[channel].aac = aac;
+
+	return 0;
+}
+#endif
+
 static void mixer_channel_pump(unsigned channel)
 {
 	adv_error r;
@@ -891,6 +1044,13 @@ static void mixer_channel_pump(unsigned channel)
 		do {
 			r = mixer_mp3_pump(channel);
 		} while (r == 0);
+		break;
+	case mixer_aac_file :
+#ifdef USE_AAC
+		do {
+			r = mixer_aac_pump(channel);
+		} while (r == 0);
+#endif
 		break;
 	}
 }

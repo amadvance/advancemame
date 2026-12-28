@@ -26,6 +26,7 @@ Build
 	or 32 bits. On the 32 bits x86 the compiler must be allowed to use SSE2,
 	for example with CFLAGS="-O2 -msse2". Use --disable-h264 to omit it, and
 	the support of the MP4 clips.
+	Use --disable-aac to omit the decoder of the AAC sound.
 
 	On Linux, configure automatically enables the native DRM/KMS driver
 	when pkg-config finds libdrm 2.4.98 or later. Use --enable-drm to

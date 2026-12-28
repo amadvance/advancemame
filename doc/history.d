@@ -695,6 +695,8 @@ AdvanceMENU Version 6.0 (WIP)
 		that replaces the separate MP3 and WAV files when the clip is shown.
 		The video is decoded with the integrated edge264 library, extended to
 		support the 4:4:4 format, like the one of the Progetto VideoSnaps clips.
+	) Added the support for the AAC sound in the MP4 clips, decoded with the
+		integrated libfaad3 library.
 	) The MNG and MP4 clips are now decoded and resized in parallel using all
 		the processors, starting from the selected one, to show many clips
 		without slowdowns.

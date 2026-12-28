@@ -62,6 +62,9 @@ void mixer_volume(double volume);
 adv_error mixer_play_file_wav(unsigned channel, adv_fz* file, int loop);
 adv_error mixer_play_memory_wav(unsigned channel, const unsigned char* begin, const unsigned char* end, int loop);
 adv_error mixer_play_file_mp3(unsigned channel, adv_fz* file, int loop);
+#ifdef USE_AAC
+adv_error mixer_play_file_aac(unsigned channel, adv_fz* file, int loop);
+#endif
 
 void mixer_stop(unsigned channel);
 

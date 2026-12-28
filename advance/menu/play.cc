@@ -91,12 +91,20 @@ static bool play_file(unsigned channel, const resource& res, bool loop)
 			return false;
 
 		// the sound is copied in memory, because it's interleaved with the video
-		adv_fz* sound = adv_mp4_sound_open(f);
+		adv_bool is_aac;
+		adv_fz* sound = adv_mp4_sound_open(f, &is_aac);
 		fzclose(f);
 		if (!sound)
 			return false;
 
-		if (mixer_play_file_mp3(channel, sound, loop) != 0) {
+		adv_error r;
+#ifdef USE_AAC
+		if (is_aac)
+			r = mixer_play_file_aac(channel, sound, loop);
+		else
+#endif
+			r = mixer_play_file_mp3(channel, sound, loop);
+		if (r != 0) {
 			fzclose(sound);
 			return false;
 		}

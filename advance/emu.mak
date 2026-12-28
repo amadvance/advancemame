@@ -1278,6 +1278,7 @@ dist: $(DOCOBJ)/readme.txt $(DOCOBJ)/release.txt $(DOCOBJ)/history.txt $(DOCOBJ)
 	mkdir $(EMU_DIST_DIR_SRC)/advance/d2
 	cp $(D2_SRC) $(EMU_DIST_DIR_SRC)/advance/d2
 	cp -R $(srcdir)/alien/edge264 $(EMU_DIST_DIR_SRC)/alien
+	cp -R $(srcdir)/alien/faad $(EMU_DIST_DIR_SRC)/alien
 	mkdir $(EMU_DIST_DIR_SRC)/alien/zlib
 	cp $(ZLIB_SRC) $(EMU_DIST_DIR_SRC)/alien/zlib
 	mkdir $(EMU_DIST_DIR_SRC)/alien/expat

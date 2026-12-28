@@ -515,6 +515,49 @@ $(MENUOBJ)/alien/edge264/%.o: $(srcdir)/alien/edge264/%.c
 endif
 
 ############################################################################
+# faad
+
+ifeq ($(CONF_LIB_AAC),yes)
+MENUCFLAGS += \
+	-DUSE_AAC \
+	-I$(srcdir)/alien/faad/include
+MENUOBJDIRS += \
+	$(MENUOBJ)/alien/faad/libfaad \
+	$(MENUOBJ)/alien/faad/common
+MENUOBJS += \
+	$(MENUOBJ)/lib/aac.o \
+	$(MENUOBJ)/alien/faad/libfaad/asc.o \
+	$(MENUOBJ)/alien/faad/libfaad/bits.o \
+	$(MENUOBJ)/alien/faad/libfaad/coupling.o \
+	$(MENUOBJ)/alien/faad/libfaad/decoder.o \
+	$(MENUOBJ)/alien/faad/libfaad/dequant.o \
+	$(MENUOBJ)/alien/faad/libfaad/huffman.o \
+	$(MENUOBJ)/alien/faad/libfaad/imdct.o \
+	$(MENUOBJ)/alien/faad/libfaad/ps.o \
+	$(MENUOBJ)/alien/faad/libfaad/sbr.o \
+	$(MENUOBJ)/alien/faad/libfaad/sbr_dec_tables.o \
+	$(MENUOBJ)/alien/faad/libfaad/stereo.o \
+	$(MENUOBJ)/alien/faad/libfaad/syntax.o \
+	$(MENUOBJ)/alien/faad/libfaad/tns.o \
+	$(MENUOBJ)/alien/faad/common/fft.o \
+	$(MENUOBJ)/alien/faad/common/sbr_tables.o \
+	$(MENUOBJ)/alien/faad/common/sfb_tables.o
+
+FAADCFLAGS = \
+	-I$(srcdir)/alien/faad \
+	-I$(srcdir)/alien/faad/include \
+	-I$(srcdir)/alien/faad/common \
+	-DCOMMON_PREFIX=faad_ \
+	-std=gnu11 \
+	-fno-math-errno
+
+# This rule must be before the generic one of the menu for the alien directory
+$(MENUOBJ)/alien/faad/%.o: $(srcdir)/alien/faad/%.c
+	$(ECHO) $@ $(MSG)
+	$(CC) $(CFLAGS) $(FAADCFLAGS) -c $< -o $@
+endif
+
+############################################################################
 # menu
 
 ifeq ($(CONF_MAP),yes)
@@ -724,6 +767,7 @@ distmenu:
 	mkdir $(MENU_DIST_DIR_SRC)/alien/xml
 	cp $(srcdir)/alien/xml/xml.h $(MENU_DIST_DIR_SRC)/alien/xml
 	cp -R $(srcdir)/alien/edge264 $(MENU_DIST_DIR_SRC)/alien
+	cp -R $(srcdir)/alien/faad $(MENU_DIST_DIR_SRC)/alien
 	mkdir $(MENU_DIST_DIR_SRC)/alien/zlib
 	cp $(ZLIB_SRC) $(MENU_DIST_DIR_SRC)/alien/zlib
 	mkdir $(MENU_DIST_DIR_SRC)/contrib

@@ -80,7 +80,7 @@ adv_error adv_mp4_read_done(
 	adv_fz* f
 );
 unsigned adv_mp4_frequency_get(adv_mp4* mp4);
-adv_fz* adv_mp4_sound_open(adv_fz* f);
+adv_fz* adv_mp4_sound_open(adv_fz* f, adv_bool* is_aac);
 
 /*@}*/
 

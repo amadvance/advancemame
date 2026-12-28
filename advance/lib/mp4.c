@@ -36,6 +36,10 @@
 
 #include "h264.h"
 
+#ifdef USE_AAC
+#include "aac.h"
+#endif
+
 /** \name MP4_BOX */
 /*@{*/
 #define MP4_BOX_MOOV 0x6d6f6f76
@@ -273,15 +277,29 @@ static adv_error mp4_moov_read(adv_fz* f, struct mp4_box* moov, unsigned char** 
 /***************************************************************************/
 /* Tracks */
 
+/** \name MP4_STREAM Types of the sound streams. */
+/*@{*/
+#define MP4_STREAM_AAC 0x40 /**< MPEG-4 audio, that includes other formats. */
+#define MP4_STREAM_AAC_LC 0x67 /**< MPEG-2 AAC. */
+#define MP4_STREAM_MP3_LOW 0x69 /**< MPEG-2 audio. */
+#define MP4_STREAM_MP3 0x6B /**< MPEG-1 audio. */
+/*@}*/
+
 /**
- * Check if a sound description contains a MP3 stream.
+ * Get the type of the stream from a sound description.
+ * \param config Where to put the configuration of the stream. Empty if missing.
+ * \return Type of the stream, or 0 on error.
  */
-static adv_bool mp4_is_mp3(struct mp4_box entry)
+static unsigned mp4_sound_type(struct mp4_box entry, struct mp4_box* config)
 {
 	struct mp4_box esds;
 	unsigned pos;
-	unsigned flags;
+	unsigned type;
+	unsigned size;
 	unsigned i;
+
+	config->data = 0;
+	config->size = 0;
 
 	/* skip the fixed part of the description */
 	if (entry.size < 28)
@@ -294,31 +312,95 @@ static adv_bool mp4_is_mp3(struct mp4_box entry)
 
 	/*
 	 * After the version there is a descriptor of type 3, that contains one of
-	 * type 4 starting with the type of the stream. The size of a descriptor
-	 * uses up to 4 bytes, all with the high bit set but the last one.
+	 * type 4 starting with the type of the stream, that contains the one of
+	 * type 5 with the configuration. The size of a descriptor uses up to
+	 * 4 bytes, all with the high bit set but the last one.
 	 */
+	type = 0;
 	pos = 4;
-	for (i = 3; i <= 4; ++i) {
+	for (i = 3; i <= 5; ++i) {
 		if (pos >= esds.size || esds.data[pos] != i)
-			return 0;
+			return type;
 		++pos;
-		while (pos < esds.size && (esds.data[pos] & 0x80) != 0)
+		size = 0;
+		while (pos < esds.size && (esds.data[pos] & 0x80) != 0) {
+			size = size << 7 | (esds.data[pos] & 0x7F);
 			++pos;
+		}
+		if (pos >= esds.size)
+			return type;
+		size = size << 7 | esds.data[pos];
 		++pos;
 
-		if (i == 3) {
+		switch (i) {
+		case 3 :
 			/* skip the identifier, and refuse the optional fields */
 			if (pos + 3 > esds.size)
 				return 0;
-			flags = esds.data[pos + 2];
-			if ((flags & 0xE0) != 0)
+			if ((esds.data[pos + 2] & 0xE0) != 0)
 				return 0;
 			pos += 3;
+			break;
+		case 4 :
+			if (pos >= esds.size)
+				return 0;
+			type = esds.data[pos];
+			/* skip also the size of the buffer and the bitrate */
+			pos += 13;
+			break;
+		case 5 :
+			if (size <= esds.size - pos) {
+				config->data = esds.data + pos;
+				config->size = size;
+			}
+			break;
 		}
 	}
 
-	/* MPEG-2 and MPEG-1 audio */
-	return pos < esds.size && (esds.data[pos] == 0x69 || esds.data[pos] == 0x6B);
+	return type;
+}
+
+/**
+ * Check if a sound description contains a MP3 stream.
+ */
+static adv_bool mp4_is_mp3(struct mp4_box entry)
+{
+	struct mp4_box config;
+	unsigned type = mp4_sound_type(entry, &config);
+
+	return type == MP4_STREAM_MP3 || type == MP4_STREAM_MP3_LOW;
+}
+
+#ifdef USE_AAC
+/**
+ * Check if a sound description contains a supported AAC stream.
+ * \param rate_index Where to put the index of the frequency.
+ * \param channel Where to put the channels configuration.
+ */
+static adv_bool mp4_is_aac(struct mp4_box entry, unsigned* rate_index, unsigned* channel)
+{
+	struct mp4_box config;
+	unsigned type = mp4_sound_type(entry, &config);
+
+	return (type == MP4_STREAM_AAC || type == MP4_STREAM_AAC_LC)
+		&& adv_aac_config_check(config.data, config.size, rate_index, channel) == 0;
+}
+#endif
+
+/**
+ * Check if a sound description contains a supported stream.
+ */
+static adv_bool mp4_is_sound(struct mp4_box entry)
+{
+#ifdef USE_AAC
+	unsigned rate_index;
+	unsigned channel;
+
+	if (mp4_is_aac(entry, &rate_index, &channel))
+		return 1;
+#endif
+
+	return mp4_is_mp3(entry);
 }
 
 /**
@@ -483,7 +565,7 @@ static adv_error mp4_track_find(struct mp4_track* track, struct mp4_box moov, un
 		if (count != 1 || mp4_box_find(stsd, type, &entry) != 0)
 			continue;
 
-		if (type == MP4_BOX_MP4A && !mp4_is_mp3(entry))
+		if (type == MP4_BOX_MP4A && !mp4_is_sound(entry))
 			continue;
 
 		/* the version 1 has 64 bit times */
@@ -981,12 +1063,13 @@ unsigned adv_mp4_frequency_get(adv_mp4* mp4)
 }
 
 /**
- * Open the MP3 sound track of a MP4 file.
+ * Open the sound track of a MP4 file.
  * The sound is available only if the video track is also supported.
  * \param f File to read. It can be closed after this call.
- * \return MP3 file in memory. It must be closed with fzclose(). On error, or without a MP3 track, return 0.
+ * \param is_aac Set to 1 if the sound is AAC in the ADTS format, and to 0 if it's MP3.
+ * \return Sound file in memory. It must be closed with fzclose(). On error, or without a supported track, return 0.
  */
-adv_fz* adv_mp4_sound_open(adv_fz* f)
+adv_fz* adv_mp4_sound_open(adv_fz* f, adv_bool* is_aac)
 {
 	struct mp4_box moov;
 	struct mp4_track video;
@@ -997,7 +1080,14 @@ adv_fz* adv_mp4_sound_open(adv_fz* f)
 	off_t end = fzsize(f);
 	off_t pos = -1;
 	uint64 size = 0;
+	unsigned head = 0;
 	unsigned i;
+#ifdef USE_AAC
+	unsigned rate_index;
+	unsigned channel;
+#endif
+
+	*is_aac = 0;
 
 	if (mp4_moov_read(f, &moov, &index, 0) != 0)
 		return 0;
@@ -1007,18 +1097,34 @@ adv_fz* adv_mp4_sound_open(adv_fz* f)
 	if (mp4_track_find(&sound, moov, MP4_BOX_MP4A, end) != 0)
 		goto err_video;
 
+#ifdef USE_AAC
+	/* the AAC frames need a header, because they don't contain their size and format */
+	if (mp4_is_aac(sound.entry, &rate_index, &channel)) {
+		*is_aac = 1;
+		head = ADV_AAC_HEADER_SIZE;
+	}
+#endif
+
 	/* it can be bigger than the file only if damaged, with the samples overlapped */
 	for (i = 0; i < sound.count; ++i)
 		size += sound.map[i].size;
 	if (size > end)
 		goto err_sound;
 
-	data = malloc(size);
+	data = malloc(size + (uint64)head * sound.count);
 	if (!data)
 		goto err_sound;
 
 	size = 0;
 	for (i = 0; i < sound.count; ++i) {
+#ifdef USE_AAC
+		if (*is_aac) {
+			if (sound.map[i].size + head > ADV_AAC_FRAME_MAX)
+				goto err_data;
+			adv_aac_header_set(data + size, rate_index, channel, sound.map[i].size + head);
+			size += head;
+		}
+#endif
 		if (mp4_sample_read(f, &pos, &sound.map[i], data + size, 0) != 0)
 			goto err_data;
 		size += sound.map[i].size;
