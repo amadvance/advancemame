@@ -263,8 +263,9 @@ bool emulator::scan_disk_find(const game_set& gar, const game& g, const string& 
 {
 	const game* p = &g;
 
-	/* like the emulator, search the disk in the game directory and then in the parent ones, */
-	/* because a clone may keep its own disk in the parent directory of a merged set */
+	/* like the emulator, search the disk in the game directory and then in the ones of the rom parents, */
+	/* because a clone may keep its own disk in the parent directory of a merged set. The parent of the */
+	/* list cannot be used, because it may be a different game */
 	while (p) {
 		string name = p->name_without_emulator_get();
 
@@ -281,10 +282,10 @@ bool emulator::scan_disk_find(const game_set& gar, const game& g, const string& 
 			i = end + 1;
 		}
 
-		if (p->cloneof_get().length() == 0)
+		if (p->romof_get().length() == 0)
 			break;
 
-		game_set::const_iterator j = gar.find(game(p->cloneof_get()));
+		game_set::const_iterator j = gar.find(game(p->romof_get()));
 		p = j != gar.end() ? &*j : 0;
 	}
 
