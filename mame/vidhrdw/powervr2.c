@@ -29,7 +29,8 @@
  * The polygons of the translucent list are blended also when they don't use
  * the alpha, as in Flycast, for the lights on the road of Initial D.
  * PVR_RENDER_SORT_TRANSLUCENT sorts by depth the translucent strips, used by the
- * System SP games, which draw the background after the lights over it.
+ * System SP and Guilty Gear XX games, which draw the background after the lights
+ * over it.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
  * The save states contain the lists received by the tile accelerator, and they
