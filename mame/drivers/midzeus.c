@@ -49,6 +49,9 @@
  *
  * The visible area of Zeus is the one set by the games.
  *
+ * The crosshairs of Invasion are drawn by its video update, because the
+ * 0.106 core does not have PORT_CROSSHAIR.
+ *
  * The buttons of Cruis'n Exotica start from the first one, instead of
  * skipping the ones that in MAME have the same default keys of the
  * pedals, because here the pedals are on the triggers of the gamepad.
@@ -506,6 +509,64 @@ static READ32_HANDLER(invasn_gun_r)
 	}
 
 	return result;
+}
+
+/* frames the player 2 crosshair stays visible after the last player 2 input */
+#define P2_CROSSHAIR_FRAMES (10 * 60)
+
+static UINT32 p2_previous;
+static int p2_countdown;
+
+static UINT32 p2_gun_position(void)
+{
+	return (readinputportbytag("GUNX2") << 16) | readinputportbytag("GUNY2");
+}
+
+static MACHINE_RESET(invasn)
+{
+	machine_reset_midzeus();
+	p2_previous = p2_gun_position();
+	p2_countdown = 0;
+}
+
+/**
+ * Draw the crosshairs of the two guns, with the scaling of invasn_gun_w()
+ * without its beam offsets. The player 2 crosshair is shown only while
+ * player 2 is playing, recognized by the gun moving or by the trigger or
+ * start button pressed in the last seconds.
+ */
+static VIDEO_UPDATE(invasn)
+{
+	static const char* const names[2][2] =
+	{
+		{ "GUNX1", "GUNY1" },
+		{ "GUNX2", "GUNY2" }
+	};
+	const rectangle* visarea = &Machine->visible_area;
+	int player;
+
+	video_update_midzeus(screen, bitmap, cliprect);
+
+	/* with partial updates count the frame only once, at its last part */
+	if (cliprect->max_y == visarea->max_y) {
+		UINT32 p2 = p2_gun_position();
+
+		if (p2 != p2_previous || (readinputportbytag("TRIGGER") & 0x02) || !(readinputportbytag("SYSTEM") & 0x20))
+			p2_countdown = P2_CROSSHAIR_FRAMES;
+		else if (p2_countdown)
+			--p2_countdown;
+		p2_previous = p2;
+	}
+
+	for (player = 0; player < 2; ++player) {
+		int x, y;
+
+		if (player == 1 && !p2_countdown)
+			continue;
+		x = visarea->min_x + readinputportbytag(names[player][0]) * (visarea->max_x + 1 - visarea->min_x) / 0xff;
+		y = visarea->min_y + readinputportbytag(names[player][1]) * (visarea->max_y + 1 - visarea->min_y) / 0xff;
+		draw_crosshair(bitmap, x, y, cliprect, player);
+	}
 }
 
 static ADDRESS_MAP_START(zeus_map, ADDRESS_SPACE_PROGRAM, 32)
@@ -1043,6 +1104,12 @@ static MACHINE_DRIVER_START(midzeus)
 	MDRV_IMPORT_FROM(dcs2_audio_2104)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(invasn)
+	MDRV_IMPORT_FROM(midzeus)
+	MDRV_MACHINE_RESET(invasn)
+	MDRV_VIDEO_UPDATE(invasn)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(midzeus2)
 
 	/* basic machine hardware */
@@ -1260,8 +1327,8 @@ static DRIVER_INIT(thegrid)
 }
 
 GAME(1997, mk4, 0, midzeus, mk4, mk4, ROT0, "Midway", "Mortal Kombat 4 (version 3.0)", GAME_IMPERFECT_GRAPHICS)
-GAME(1999, invasnab, 0, midzeus, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 5.0)", GAME_IMPERFECT_GRAPHICS)
-GAME(1999, invasnab4, invasnab, midzeus, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 4.0)", GAME_IMPERFECT_GRAPHICS)
+GAME(1999, invasnab, 0, invasn, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 5.0)", GAME_IMPERFECT_GRAPHICS)
+GAME(1999, invasnab4, invasnab, invasn, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 4.0)", GAME_IMPERFECT_GRAPHICS)
 GAME(1999, crusnexo, 0, midzeus2, crusnexo, crusnexo, ROT0, "Midway", "Cruis'n Exotica (version 2.4)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
 GAME(1999, crusnexob, crusnexo, midzeus2, crusnexo, crusnexo, ROT0, "Midway", "Cruis'n Exotica (version 1.6)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
 GAME(2000, thegrid, 0, midzeus2, thegrid, thegrid, ROT0, "Midway", "The Grid (version 1.2)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)

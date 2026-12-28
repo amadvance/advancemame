@@ -218,8 +218,13 @@ static void set_irq_line(int irqline, int state)
 			IREG(TMR_IF) |= mask;
 		} else
 			tms32031.irq_state &= ~mask;
-		/* Dropping a pulse must not erase an interrupt awaiting software service. */
-		IREG(TMR_IF) |= tms32031.irq_state & 0x0f;
+		/*
+		 * Dropping a pulse must not erase an interrupt awaiting software service.
+		 * With the edge-triggered interrupts of the '32 (ST bit 14) a line still
+		 * active must not retrigger its interrupt when another line changes.
+		 */
+		if (!tms32031.is_32032 || (IREG(TMR_ST) & 0x4000) == 0)
+			IREG(TMR_IF) |= tms32031.irq_state & 0x0f;
 	}
 }
 
