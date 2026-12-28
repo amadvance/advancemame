@@ -1,0 +1,138 @@
+/**
+ * Copyright (c) 2013-2014, Celticom / TVLabs
+ * Copyright (c) 2014-2026, edge264 authors
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. Neither the name of the copyright holders nor the names of their
+ *    contributors may be used to endorse or promote products derived from this
+ *    software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+ * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+#ifndef edge264_H
+#define edge264_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(EDGE264_BUILD) && defined(_WIN32)
+	#define EDGE264_API __declspec(dllexport)
+#elif defined(EDGE264_BUILD) && defined(__GNUC__)
+	#define EDGE264_API __attribute__((visibility("default")))
+#else
+	#define EDGE264_API
+#endif
+
+#define EDGE264_VERSION_MAJOR 1
+#define EDGE264_VERSION_MINOR 0
+#define EDGE264_VERSION_PATCH 0
+
+// ordered so codes that consume a NAL are below EDGE264_FULL
+#define EDGE264_NOTSUP 1
+#define EDGE264_BADSTREAM 2
+#define EDGE264_FULL 3
+#define EDGE264_DRAINFORMAT 4
+#define EDGE264_NOFRAME 5
+#define EDGE264_WOULDBLOCK 6
+#define EDGE264_BADPARAM 7
+#define EDGE264_NOMEM 8
+
+#define EDGE264_SET_NONALCOPY (1 << 0) // NALs are valid until end of sequence, don't copy them when nal_cb==NULL
+
+#define EDGE264_FRM_CONCEALED (1 << 0) // some macroblocks were concealed, or a view was missing
+#define EDGE264_FRM_BADREFERENCE (1 << 1) // a reference list held a missing frame or a CONCEALED frame
+#define EDGE264_FRM_OUTOFORDER (1 << 2) // output after a frame with a higher display_order
+#define EDGE264_FRM_HASISLICE (1 << 3)
+#define EDGE264_FRM_HASPSLICE (1 << 4)
+#define EDGE264_FRM_HASBSLICE (1 << 5)
+#define EDGE264_FRM_INTERLACED (1 << 6) // top and bottom fields have different POCs
+#define EDGE264_FRM_TOPFIELDFIRST (1 << 7) // with INTERLACED, the top field comes first
+
+typedef struct Edge264Decoder Edge264Decoder;
+
+typedef struct Edge264Format {
+	uint8_t chroma_format_idc; // 1 (4:2:0)
+	uint8_t bit_depth; // 8
+	uint16_t width; // in pixels, after cropping
+	uint16_t height;
+	uint16_t stride_luma; // in bytes, for samples[0]
+	uint16_t stride_chroma; // samples[1] and samples[2]
+	uint16_t crop_offsets[4]; // {top,right,bottom,left}, to derive the uncropped frame
+	uint8_t reorder_depth; // frames held for reordering
+	uint8_t max_frame_buffers; // 1..64, guaranteed if app gets a frame after each access unit
+	uint8_t is_mvc;
+	uint8_t reserved[11]; // 0
+} Edge264Format;
+
+typedef void (*Edge264LogCb)(void *log_ctx, const char *str);
+typedef void (*Edge264NalCb)(void *nal_ctx, void *nal_ref, int ret);
+typedef void *(*Edge264AllocCb)(void *alloc_ctx, size_t size, size_t align, const Edge264Format *format, void **alloc_ref);
+typedef void (*Edge264FreeCb)(void *alloc_ctx, void *ptr, void *alloc_ref);
+
+typedef struct Edge264Settings {
+	Edge264LogCb log_cb; // receives one YAML block per NAL/SEI/macroblock
+	                     // called from main thread except slice timings and macroblocks in multithreading
+	void *log_ctx;
+	Edge264NalCb nal_cb; // gives back each NAL consumed, maybe from a worker thread (NULL: NALs are copied for workers)
+	void *nal_ctx;
+	Edge264AllocCb alloc_cb; // called on main thread to request a samples buffer for each frame (NULL: internal)
+	Edge264FreeCb free_cb; // called on main thread to give back a samples buffer
+	void *alloc_ctx;
+	uint32_t flags; // EDGE264_SET_* flags
+	uint8_t n_threads; // 0: auto, 1: decode on calling thread, 2..16: on worker threads
+	uint8_t max_level; // memory limit, e.g. 31: 480p, 32: 720p, 42: 1080p, 52: 4K, 0: no limit
+	uint8_t log_verbosity; // 0: none, 1: NAL results, 2: +SEI, 3: +NAL headers, 4: +macroblocks
+	int8_t min_reorder_depth; // 0..16, lower bound on reorder latency, 0: n_threads, -1: no bound
+	uint8_t reserved[32]; // 0
+} Edge264Settings;
+
+typedef struct Edge264Frame {
+	uint32_t frame_flags; // EDGE264_FRM_* flags
+	uint32_t decode_order; // increasing with decode_nal calls
+	int64_t display_order; // increasing with get_frame except when flagged OUTOFORDER
+	const uint8_t *samples[3]; // Y/Cb/Cr planes
+	const uint8_t *samples_mvc[3]; // second view when fmt.is_mvc is set
+	void *frame_ref; // decode_nal arg from the frame's first accepted slice
+	void *alloc_ref; // returned by alloc_cb for samples
+	void *alloc_ref_mvc;
+	Edge264Format fmt;
+	uint8_t reserved[32]; // 0
+} Edge264Frame;
+
+EDGE264_API unsigned edge264_version(void);
+EDGE264_API const char *edge264_version_string(void);
+EDGE264_API size_t edge264_find_start_code(const uint8_t *buf, size_t size, int four_byte);
+EDGE264_API int edge264_open(Edge264Decoder **pdec, const Edge264Settings *s);
+EDGE264_API void edge264_close(Edge264Decoder **pdec);
+EDGE264_API void edge264_end_access_unit(Edge264Decoder *dec);
+EDGE264_API void edge264_end_sequence(Edge264Decoder *dec);
+EDGE264_API void edge264_end_stream(Edge264Decoder *dec);
+EDGE264_API void edge264_discard_frames(Edge264Decoder *dec);
+EDGE264_API int edge264_decode_nal(Edge264Decoder *dec, const uint8_t *buf, size_t size, void *nal_ref, void *frame_ref);
+EDGE264_API int edge264_get_frame(Edge264Decoder *dec, Edge264Frame *out);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

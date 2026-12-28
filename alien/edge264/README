@@ -1,0 +1,17 @@
+edge264 for AdvanceMENU
+=======================
+
+H.264 video decoder.
+
+Source: https://github.com/tvlabs/edge264
+at commit 9a9c72eabdd942f5a58df7f5230c3e4b89f21644, before the release 1.0
+BSD 3-clause (LICENSE_BSD.txt).
+
+The files are unmodified, but only a part of them is included. Left out:
+
+- the command line tools, the tests, the scripts and the makefiles
+- src/edge264_sei.c, used only by the variant with the logs
+
+Only src/edge264.c has to be compiled, as it includes all the others. It
+requires GCC or clang, with -std=gnu11 -flax-vector-conversions, and SSE2, NEON
+or WebAssembly SIMD.
