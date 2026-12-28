@@ -95,6 +95,9 @@ struct smc91c94_data {
 	UINT16 reg[64];
 	UINT16 regmask[64];
 
+	/* if the cable is not connected */
+	UINT8 link_unconnected;
+
 	/* IRQ information */
 	UINT8 irq_state;
 
@@ -121,6 +124,16 @@ static void update_ethernet_irq(void);
 void smc91c94_init(struct smc91c9x_interface* config)
 {
 	ethernet.irq_handler = config->irq_handler;
+	ethernet.link_unconnected = 0;
+}
+
+/**
+ * Set if the cable is connected, as it's by default.
+ * Without it the transmissions are reported as failed.
+ */
+void smc91c94_link_connected_set(int connected)
+{
+	ethernet.link_unconnected = !connected;
 }
 
 /**
@@ -129,8 +142,10 @@ void smc91c94_init(struct smc91c9x_interface* config)
 void smc91c94_reset(void)
 {
 	void (*saved_handler)(int) = ethernet.irq_handler;
+	UINT8 saved_unconnected = ethernet.link_unconnected;
 	memset(&ethernet, 0, sizeof(ethernet));
 	ethernet.irq_handler = saved_handler;
+	ethernet.link_unconnected = saved_unconnected;
 
 	ethernet.reg[EREG_TCR] = 0x0000; ethernet.regmask[EREG_TCR] = 0xbd87;
 	ethernet.reg[EREG_EPH_STATUS] = 0x4000; ethernet.regmask[EREG_EPH_STATUS] = 0x0000;
@@ -352,11 +367,24 @@ static void transmit_packet(int packet_num)
 	ethernet.sent++;
 	update_stats();
 
-	/* the transmission always succeeds */
+	/* the transmission succeeds, if the cable is connected */
 	ethernet.reg[EREG_EPH_STATUS] = (ethernet.reg[EREG_EPH_STATUS] & 0x4000) | 0x0001;
 	if (frame[0] == 0xff && frame[1] == 0xff && frame[2] == 0xff && frame[3] == 0xff && frame[4] == 0xff && frame[5] == 0xff)
 		ethernet.reg[EREG_EPH_STATUS] |= 0x0040;
 	ethernet.reg[EREG_INTERRUPT] |= EINT_TX_EMPTY;
+
+	if (ethernet.link_unconnected) {
+		/* report the lost carrier and the signal quality error, that disable the transmitter */
+		if (ethernet.reg[EREG_TCR] & 0x0400) {
+			ethernet.reg[EREG_EPH_STATUS] |= 0x0400;
+			ethernet.reg[EREG_TCR] &= ~0x0001;
+		}
+		if (ethernet.reg[EREG_TCR] & 0x1000) {
+			ethernet.reg[EREG_EPH_STATUS] |= 0x0020;
+			ethernet.reg[EREG_TCR] &= ~0x0001;
+		}
+		ethernet.reg[EREG_INTERRUPT] |= EINT_EPH;
+	}
 
 	if (ethernet.reg[EREG_CONTROL] & 0x0800) {
 		/* auto release */
@@ -518,6 +546,12 @@ WRITE16_HANDLER(smc91c94_w)
 	/* handle it */
 	switch (offset) {
 	case EREG_TCR : /* transmit control register */
+		/* enabling the transmitter clears the errors */
+		if ((data & 0x0001) && (ethernet.reg[EREG_EPH_STATUS] & 0x0420)) {
+			ethernet.reg[EREG_EPH_STATUS] &= ~0x0420;
+			ethernet.reg[EREG_INTERRUPT] &= ~EINT_EPH;
+			update_ethernet_irq();
+		}
 		if (LOG_ETHERNET) {
 			if (data & 0x2000) logerror("   EPH LOOP\n");
 			if (data & 0x1000) logerror("   STP SQET\n");

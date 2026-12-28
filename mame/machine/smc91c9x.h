@@ -14,6 +14,7 @@ struct smc91c9x_interface {
 };
 
 void smc91c94_init(struct smc91c9x_interface* config);
+void smc91c94_link_connected_set(int connected);
 void smc91c94_reset(void);
 READ16_HANDLER(smc91c94_r);
 WRITE16_HANDLER(smc91c94_w);

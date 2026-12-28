@@ -2634,6 +2634,9 @@ static DRIVER_INIT(warfa)
 	dcs2_init(4, 0x0b5d);
 	init_common(MIDWAY_IOASIC_MACE, 337 /* others? */);
 
+	/* with the network connected it hangs at the end of the loading */
+	smc91c94_link_connected_set(0);
+
 	/* idle loop speedups, the hotspots of MAME 0.287 */
 	mips3_add_hotspot(0x8009436C, 0x0C031663, 250);
 }
