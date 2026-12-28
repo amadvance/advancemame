@@ -105,7 +105,7 @@ static int fgetc_lock(FILE* f)
 
 #define INFLATE_INPUT_BUFFER_MAX 4096
 
-adv_error fzgrow(adv_fz* f, size_t size)
+adv_error fzgrow(adv_fz* f, off_t size)
 {
 	if (f->type == fz_memory_write) {
 		if (f->virtual_size < size) {
@@ -130,7 +130,7 @@ size_t fzread(void* buffer, size_t size, size_t number, adv_fz* f)
 	if (f->type == fz_file) {
 		return fread_lock(buffer, size, number, f->f);
 	} else {
-		size_t total_size;
+		off_t total_size;
 
 		/* adjust the number of record to read */
 		total_size = size * number;
@@ -156,7 +156,7 @@ size_t fzread(void* buffer, size_t size, size_t number, adv_fz* f)
 
 			while (f->z.avail_out) {
 				if (!f->z.avail_in) {
-					size_t run = INFLATE_INPUT_BUFFER_MAX;
+					off_t run = INFLATE_INPUT_BUFFER_MAX;
 					if (run > f->remaining)
 						run = f->remaining;
 					f->z.next_in = f->zbuffer;
@@ -260,6 +260,27 @@ adv_fz* fzopen(const char* file, const char* mode)
 		free(f);
 		return 0;
 	}
+
+	return f;
+}
+
+/**
+ * Open a normal file from an already opened FILE.
+ * The semantic is like the C fdopen() function. On success the FILE is owned
+ * by the returned context, and closed by fzclose().
+ */
+adv_fz* fzopenfile(FILE* file)
+{
+	adv_fz* f = fzalloc();
+	if (!f)
+		return 0;
+
+#if HAVE_FLOCKFILE
+	flockfile(file);
+#endif
+
+	f->type = fz_file;
+	f->f = file;
 
 	return f;
 }
@@ -509,6 +530,8 @@ void fzlock(adv_fz* f)
 #if HAVE_FLOCKFILE
 	if (f->f)
 		flockfile(f->f);
+#else
+	(void)f;
 #endif
 }
 
@@ -523,24 +546,33 @@ void fzunlock(adv_fz* f)
 #if HAVE_FUNLOCKFILE
 	if (f->f)
 		funlockfile(f->f);
+#else
+	(void)f;
 #endif
 }
 
 /**
  * Close a file.
  * The semantic is like the C fclose() function.
+ * When writing, the result must be checked, because the last data is written
+ * only now, and it may fail if the disk is full. The file is always closed.
  */
 adv_error fzclose(adv_fz* f)
 {
+	adv_error r = 0;
+
 	if (f->type == fz_file) {
-		fclose_lock(f->f);
+		if (fclose_lock(f->f) != 0)
+			r = -1;
 		free(f);
 	} else if (f->type == fz_file_part) {
-		fclose_lock(f->f);
+		if (fclose_lock(f->f) != 0)
+			r = -1;
 		free(f);
 	} else if (f->type == fz_file_compressed) {
 		compressed_done(f);
-		fclose_lock(f->f);
+		if (fclose_lock(f->f) != 0)
+			r = -1;
 		free(f);
 	} else if (f->type == fz_memory_read) {
 		free(f);
@@ -551,7 +583,7 @@ adv_error fzclose(adv_fz* f)
 		return -1;
 	}
 
-	return 0;
+	return r;
 }
 
 /**
@@ -642,7 +674,7 @@ off_t fztell(adv_fz* f)
 {
 	if (f->type == fz_file) {
 		/* if inside a zip, the position is relative to the start of the entry */
-		return ftell(f->f) - f->real_offset;
+		return ftello(f->f) - f->real_offset;
 	} else {
 		return f->virtual_pos;
 	}

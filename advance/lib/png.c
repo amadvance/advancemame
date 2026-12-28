@@ -60,6 +60,12 @@ adv_error adv_png_read_chunk_r(adv_fz* f, unsigned char** data, unsigned* size, 
 
 	*size = be_uint32_read(cl);
 
+	/* this also ensures that the computations on the size don't overflow */
+	if (*size > ADV_PNG_CHUNK_SIZE_MAX) {
+		error_set_r(error, "Invalid chunk size");
+		goto err;
+	}
+
 	if (fzread(ct, 4, 1, f) != 1) {
 		error_set_r(error, "Error reading the chunk type");
 		goto err;
@@ -114,6 +120,11 @@ adv_error adv_png_write_chunk(adv_fz* f, unsigned type, const unsigned char* dat
 {
 	unsigned char v[4];
 	unsigned crc;
+
+	if (size > ADV_PNG_CHUNK_SIZE_MAX) {
+		error_unsupported_set("Chunk bigger than 2GB is not supported");
+		return -1;
+	}
 
 	be_uint32_write(v, size);
 	if (fzwrite(v, 4, 1, f) != 1) {
@@ -277,8 +288,9 @@ void adv_png_expand_1(unsigned width, unsigned height, unsigned char* ptr)
  * \param height Height of the image.
  * \param p Data pointer. It must point at the first filter type byte.
  * \param line Scanline size of row.
+ * \return 0 on success, or -1 if a filter type is invalid.
  */
-void adv_png_unfilter_8(unsigned width, unsigned height, unsigned char* p, unsigned line)
+adv_error adv_png_unfilter_8(unsigned width, unsigned height, unsigned char* p, unsigned line)
 {
 	unsigned i, j;
 
@@ -351,10 +363,15 @@ void adv_png_unfilter_8(unsigned width, unsigned height, unsigned char* p, unsig
 				++p;
 				++u;
 			}
+		} else { /* invalid */
+			/* don't continue, as the row alignment would be lost, and "up" would point before the image */
+			return -1;
 		}
 
 		p += line - width - 1;
 	}
+
+	return 0;
 }
 
 /**
@@ -363,8 +380,9 @@ void adv_png_unfilter_8(unsigned width, unsigned height, unsigned char* p, unsig
  * \param height Height of the image.
  * \param p Data pointer. It must point at the first filter type byte.
  * \param line Scanline size of row.
+ * \return 0 on success, or -1 if a filter type is invalid.
  */
-void adv_png_unfilter_24(unsigned width, unsigned height, unsigned char* p, unsigned line)
+adv_error adv_png_unfilter_24(unsigned width, unsigned height, unsigned char* p, unsigned line)
 {
 	unsigned i, j;
 
@@ -439,10 +457,15 @@ void adv_png_unfilter_24(unsigned width, unsigned height, unsigned char* p, unsi
 				++p;
 				++u;
 			}
+		} else { /* invalid */
+			/* don't continue, as the row alignment would be lost, and "up" would point before the image */
+			return -1;
 		}
 
 		p += line - width - 1;
 	}
+
+	return 0;
 }
 
 /**
@@ -451,8 +474,9 @@ void adv_png_unfilter_24(unsigned width, unsigned height, unsigned char* p, unsi
  * \param height Height of the image.
  * \param p Data pointer. It must point at the first filter type byte.
  * \param line Scanline size of row.
+ * \return 0 on success, or -1 if a filter type is invalid.
  */
-void adv_png_unfilter_32(unsigned width, unsigned height, unsigned char* p, unsigned line)
+adv_error adv_png_unfilter_32(unsigned width, unsigned height, unsigned char* p, unsigned line)
 {
 	unsigned i, j;
 
@@ -528,21 +552,24 @@ void adv_png_unfilter_32(unsigned width, unsigned height, unsigned char* p, unsi
 				++p;
 				++u;
 			}
+		} else { /* invalid */
+			/* don't continue, as the row alignment would be lost, and "up" would point before the image */
+			return -1;
 		}
 
 		p += line - width - 1;
 	}
+
+	return 0;
 }
 
 /**
  * Read until the PNG_CN_IEND is found.
  * \param f File to read.
- * \param data Pointer at the first chunk to analyze. This chunk is not deallocated.
- * \param data_size Size of the data chunk.
- * \param type Type of the data chunk.
+ * \param type Type of the first chunk to analyze, already read.
  * \param error Where to put the error description. If 0 the error is reported with error_set().
  */
-adv_error adv_png_read_iend_r(adv_fz* f, const unsigned char* data, unsigned data_size, unsigned type, const char** error)
+adv_error adv_png_read_iend_r(adv_fz* f, unsigned type, const char** error)
 {
 	if (type == ADV_PNG_CN_IEND)
 		return 0;
@@ -590,9 +617,9 @@ adv_error adv_png_read_iend_r(adv_fz* f, const unsigned char* data, unsigned dat
 /**
  * Like adv_png_read_iend_r(), reporting the errors with error_set().
  */
-adv_error adv_png_read_iend(adv_fz* f, const unsigned char* data, unsigned data_size, unsigned type)
+adv_error adv_png_read_iend(adv_fz* f, unsigned type)
 {
-	return adv_png_read_iend_r(f, data, data_size, type, 0);
+	return adv_png_read_iend_r(f, type, 0);
 }
 
 /**
@@ -696,6 +723,12 @@ adv_error adv_png_read_ihdr(
 		break;
 	}
 	*pix_pixel = pixel;
+
+	/* zero is invalid for the PNG standard, and the unfilter functions expect at least one pixel per row */
+	if (width == 0 || height == 0) {
+		error_set("Invalid image size");
+		goto err;
+	}
 
 	if (width_align < width) {
 		error_unsupported_set("Invalid image size");
@@ -820,13 +853,18 @@ adv_error adv_png_read_ihdr(
 		}
 
 		if (pixel == 1)
-			adv_png_unfilter_8(width * pixel, height, *dat_ptr, width_align * pixel + 1);
+			r = adv_png_unfilter_8(width * pixel, height, *dat_ptr, width_align * pixel + 1);
 		else if (pixel == 3)
-			adv_png_unfilter_24(width * pixel, height, *dat_ptr, width_align * pixel + 1);
+			r = adv_png_unfilter_24(width * pixel, height, *dat_ptr, width_align * pixel + 1);
 		else if (pixel == 4)
-			adv_png_unfilter_32(width * pixel, height, *dat_ptr, width_align * pixel + 1);
+			r = adv_png_unfilter_32(width * pixel, height, *dat_ptr, width_align * pixel + 1);
 		else {
 			error_set("Unsupported format");
+			goto err_ptr;
+		}
+
+		if (r != 0) {
+			error_set("Invalid filter type");
 			goto err_ptr;
 		}
 	} else if (depth == 4) {
@@ -835,7 +873,10 @@ adv_error adv_png_read_ihdr(
 			goto err_ptr;
 		}
 
-		adv_png_unfilter_8(width_align / 2, height, *dat_ptr, width_align / 2 + 1);
+		if (adv_png_unfilter_8(width_align / 2, height, *dat_ptr, width_align / 2 + 1) != 0) {
+			error_set("Invalid filter type");
+			goto err_ptr;
+		}
 
 		adv_png_expand_4(width_align, height, *dat_ptr);
 	} else if (depth == 2) {
@@ -844,7 +885,10 @@ adv_error adv_png_read_ihdr(
 			goto err_ptr;
 		}
 
-		adv_png_unfilter_8(width_align / 4, height, *dat_ptr, width_align / 4 + 1);
+		if (adv_png_unfilter_8(width_align / 4, height, *dat_ptr, width_align / 4 + 1) != 0) {
+			error_set("Invalid filter type");
+			goto err_ptr;
+		}
 
 		adv_png_expand_2(width_align, height, *dat_ptr);
 	} else if (depth == 1) {
@@ -853,12 +897,15 @@ adv_error adv_png_read_ihdr(
 			goto err_ptr;
 		}
 
-		adv_png_unfilter_8(width_align / 8, height, *dat_ptr, width_align / 8 + 1);
+		if (adv_png_unfilter_8(width_align / 8, height, *dat_ptr, width_align / 8 + 1) != 0) {
+			error_set("Invalid filter type");
+			goto err_ptr;
+		}
 
 		adv_png_expand_1(width_align, height, *dat_ptr);
 	}
 
-	if (adv_png_read_iend(f, ptr, ptr_size, type) != 0) {
+	if (adv_png_read_iend(f, type) != 0) {
 		goto err_ptr;
 	}
 
@@ -1007,7 +1054,7 @@ adv_error adv_png_write_iend(adv_fz* f, unsigned* count)
  * \param count Pointer at the incremental counter of bytes written. Use 0 for disabling it.
  */
 adv_error adv_png_write_idat(
-	unsigned pix_width, unsigned pix_height, unsigned pix_pixel,
+	unsigned pix_width, unsigned pix_height, int pix_pixel,
 	const uint8* pix_ptr, int pix_pixel_pitch, int pix_scanline_pitch,
 	adv_bool fast,
 	adv_fz* f, unsigned* count)
@@ -1066,22 +1113,24 @@ adv_error adv_png_write_idat(
 
 		if (r_ptr) {
 			unsigned char* r = r_ptr;
+			const uint8* q = p;
 			unsigned j;
 			for (j = 0; j < pix_width; ++j) {
-				unsigned k;
+				int k;
 				for (k = 0; k < pix_pixel; ++k) {
-					*r++ = *p++;
+					*r++ = q[k];
 				}
-				p += pix_pixel_pitch - pix_pixel;
+				q += pix_pixel_pitch;
 			}
 			z.next_in = r_ptr; /* pixel data */
 			z.avail_in = pix_width * pix_pixel;
-			p += pix_scanline_pitch - pix_width * pix_pixel_pitch;
 		} else {
 			z.next_in = (uint8*)p; /* pixel data */
 			z.avail_in = pix_width * pix_pixel;
-			p += pix_scanline_pitch;
 		}
+
+		/* the pitch may be negative */
+		p += pix_scanline_pitch;
 
 		r = deflate(&z, Z_NO_FLUSH);
 		if (r != Z_OK) {
@@ -1181,7 +1230,7 @@ adv_error adv_png_write_raw(
 		}
 	}
 
-	if (adv_png_write_idat(pix_width, pix_height, pix_pixel, pix_ptr, pix_pixel_pitch, pix_scanline_pitch, 0, f, count) != 0) {
+	if (adv_png_write_idat(pix_width, pix_height, pix_pixel, pix_ptr, pix_pixel_pitch, pix_scanline_pitch, fast, f, count) != 0) {
 		goto err;
 	}
 

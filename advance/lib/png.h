@@ -53,6 +53,9 @@ extern "C" {
 #define ADV_PNG_CN_tRNS 0x74524e53
 /*@}*/
 
+/** Max size of a chunk. Defined by the PNG standard. */
+#define ADV_PNG_CHUNK_SIZE_MAX 0x7FFFFFFF
+
 adv_error adv_png_read_chunk(adv_fz* f, unsigned char** data, unsigned* size, unsigned* type);
 adv_error adv_png_read_chunk_r(adv_fz* f, unsigned char** data, unsigned* size, unsigned* type, const char** error);
 adv_error adv_png_write_chunk(adv_fz* f, unsigned type, const unsigned char* data, unsigned size, unsigned* count);
@@ -60,8 +63,8 @@ adv_error adv_png_write_chunk(adv_fz* f, unsigned type, const unsigned char* dat
 adv_error adv_png_read_signature(adv_fz* f);
 adv_error adv_png_write_signature(adv_fz* f, unsigned* count);
 
-adv_error adv_png_read_iend(adv_fz* f, const unsigned char* data, unsigned data_size, unsigned type);
-adv_error adv_png_read_iend_r(adv_fz* f, const unsigned char* data, unsigned data_size, unsigned type, const char** error);
+adv_error adv_png_read_iend(adv_fz* f, unsigned type);
+adv_error adv_png_read_iend_r(adv_fz* f, unsigned type, const char** error);
 adv_error adv_png_write_iend(adv_fz* f, unsigned* count);
 
 adv_error adv_png_read_ihdr(
@@ -80,7 +83,7 @@ adv_error adv_png_write_ihdr(
 );
 
 adv_error adv_png_write_idat(
-	unsigned pix_width, unsigned pix_height, unsigned pix_pixel,
+	unsigned pix_width, unsigned pix_height, int pix_pixel,
 	const uint8* pix_ptr, int pix_pixel_pitch, int pix_scanline_pitch,
 	adv_bool fast,
 	adv_fz* f, unsigned* count
@@ -98,9 +101,9 @@ adv_error adv_png_write_raw(
 void adv_png_expand_4(unsigned width, unsigned height, unsigned char* ptr);
 void adv_png_expand_2(unsigned width, unsigned height, unsigned char* ptr);
 void adv_png_expand_1(unsigned width, unsigned height, unsigned char* ptr);
-void adv_png_unfilter_8(unsigned width, unsigned height, unsigned char* ptr, unsigned line);
-void adv_png_unfilter_24(unsigned width, unsigned height, unsigned char* ptr, unsigned line);
-void adv_png_unfilter_32(unsigned width, unsigned height, unsigned char* ptr, unsigned line);
+adv_error adv_png_unfilter_8(unsigned width, unsigned height, unsigned char* ptr, unsigned line);
+adv_error adv_png_unfilter_24(unsigned width, unsigned height, unsigned char* ptr, unsigned line);
+adv_error adv_png_unfilter_32(unsigned width, unsigned height, unsigned char* ptr, unsigned line);
 
 /** \addtogroup VideoFile */
 /*@{*/
