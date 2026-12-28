@@ -1,0 +1,16 @@
+libfaad3 for AdvanceMENU
+========================
+
+AAC audio decoder.
+
+Source: https://github.com/FreewareAdvancedAudio/faac
+at commit 7982a97874b225f4eb5c0adb2b90bcca719ac621, version 3.1.2
+LGPL 2.1 or later (COPYING).
+
+The files are unmodified, but only a part of them is included. Left out:
+
+- the encoder libfaac, and the libraries libfaam and libfaar
+- the command line tools, the tests, the documentation and the build files
+
+All the .c files in libfaad/ and common/ have to be compiled, with C11 and the
+define COMMON_PREFIX=faad_. No other configuration is needed.
