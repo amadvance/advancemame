@@ -3470,7 +3470,12 @@ void osd_update_video_and_audio(mame_display* display)
 
 	/* update the area */
 	if ((display->changed_flags & GAME_VISIBLE_AREA_CHANGED) != 0) {
-		visible_area_update(&display->game_visible_area);
+		/*
+		 * Remember the area selected by the game and not the one of the display,
+		 * that with the artwork is the scaled area of the whole artwork, and it
+		 * isn't a valid initial area for the driver.
+		 */
+		visible_area_update(&Machine->absolute_visible_area);
 		osd2_area(display->game_visible_area.min_x, display->game_visible_area.min_y, display->game_visible_area.max_x, display->game_visible_area.max_y);
 	}
 
