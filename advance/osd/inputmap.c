@@ -96,11 +96,12 @@ static int inputmap_second_stick_get(const input_port_entry* list, int player)
 			break;
 		case IPT_AD_STICK_Z :
 			/*
-			 * Only if it moves in both directions and returns to the center.
-			 * The others can use a trigger, that rests at one extreme.
+			 * Only if it rests at the center, like a stick. The others can use a
+			 * trigger, that rests at one extreme. Ignore centerdelta, as it's only for
+			 * the keys, and some levers without it have to be at the center to start
+			 * the game, like in Midnight Landing.
 			 */
-			if (port->analog.centerdelta != 0
-				&& port->default_value != port->analog.min
+			if (port->default_value != port->analog.min
 				&& port->default_value != port->analog.max)
 				stick_z = 1;
 			break;

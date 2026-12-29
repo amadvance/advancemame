@@ -1637,7 +1637,7 @@ Configuration
 
 	The `auto` mapping doesn't move two different controls of the same
 	player with the same stick. If a game has both a stick and a paddle
-	in the same direction, or a `stickz` control that returns to
+	in the same direction, or a `stickz` control that at rest is at
 	the center, the second stick of the gamepad, with the `rx` and `ry`
 	axes, is used only by the paddles and by `stickz`, and the
 	`stickx` and `sticky` controls use only the first one.
