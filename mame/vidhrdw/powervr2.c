@@ -2762,7 +2762,7 @@ static WRITE8_HANDLER(ta_fifo_yuv_w)
 		pvr_wait_render();
 		ta_yuv_index = 0;
 		for (int y = 0; y < 16; y++) {
-			UINT32 row_addr = ta_yuv_tex_base + ta_yuv_x * 2 + (ta_yuv_y + y) * 320 * 2;
+			UINT32 row_addr = ta_yuv_tex_base + ta_yuv_x * 2 + (ta_yuv_y + y) * ta_yuv_x_size * 2;
 			if (pvr_gl_active) {
 				pvr_gl_dirty[(row_addr & PVR_VRAM_MASK) >> PVR_TEXTURE_PAGE_SHIFT] = 1;
 				pvr_gl_dirty[((row_addr + 31) & PVR_VRAM_MASK) >> PVR_TEXTURE_PAGE_SHIFT] = 1;
