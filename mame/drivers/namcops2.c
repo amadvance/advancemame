@@ -56,21 +56,25 @@ struct namcops2_game {
 	{ (base) + 16, 0x00e1012c, 0x00ff00f5 }
 
 /*
- * MotoGP has a fixed calibration of the controls in its code. With the full range
- * the handlebar at rest is read as turned to the right.
+ * Limits of the wheel, gas and brake, from the fixed calibration of each game. With the
+ * full range Ace Driver 3 and MotoGP read the wheel at rest as turned to the right, and
+ * the pedals work only in a part of their travel.
  */
+#define RRVAC_ANALOG { { 0, 0 }, { 0, 0x5900 }, { 0, 0x5900 } }
+#define WANGANMD_ANALOG { { 0, 0 }, { 0x4000, 0x9100 }, { 0x4000, 0x9100 } }
+#define ACEDRIV3_ANALOG { { 0x3000, 0xb000 }, { 0x7000, 0xd000 }, { 0x6000, 0xa000 } }
 #define MOTOGP_ANALOG { { 0x5290, 0x9530 }, { 0x5330, 0xbf90 }, { 0x9d90, 0xb2b0 } }
 
 static const struct namcops2_game game_table[] = {
-	{ "rrvac", "START", { PS2_JVS_DRIVE }, {
+	{ "rrvac", "START", { PS2_JVS_DRIVE, .analog = RRVAC_ANALOG }, {
 		  { 0x00236d84, 0x0c089ca6, 0x00000000 }, /* skip the initialization of the link */
 		  { 0x0026ce38, 0x14430004, 0x00000000 } /* skip a wait before the attract mode */
 	  }, 1 },
-	{ "rrvac2", "START", { PS2_JVS_DRIVE }, {
+	{ "rrvac2", "START", { PS2_JVS_DRIVE, .analog = RRVAC_ANALOG }, {
 		  { 0x00236e6c, 0x0c089cb0, 0x00000000 },
 		  { 0x0026cf50, 0x14430004, 0x00000000 }
 	  }, 1 },
-	{ "rrvac1", "START", { PS2_JVS_DRIVE }, {
+	{ "rrvac1", "START", { PS2_JVS_DRIVE, .analog = RRVAC_ANALOG }, {
 		  { 0x00236d70, 0x0c089ca6, 0x00000000 },
 		  { 0x0026ce50, 0x14430004, 0x00000000 }
 	  }, 1 },
@@ -80,7 +84,7 @@ static const struct namcops2_game game_table[] = {
 	{ "tekken4a", "TK4LOAD" },
 	{ "tekken4b", "TK4LOAD" },
 	{ "tekken4c", "TK4LOAD" },
-	{ "wanganmd", "WGNLOAD", { PS2_JVS_DRIVE } },
+	{ "wanganmd", "WGNLOAD", { PS2_JVS_DRIVE, .analog = WANGANMD_ANALOG } },
 	{ "batlgr3", "BGRLOAD", { PS2_JVS_DRIVE }, {
 		  { 0x001008fc, 0x0c04012a, 0x00000000 }, /* skip a wait in the boot */
 		  { 0x00181064, 0x8c620000, 0x00000000 }, /* don't use timers in the idle loops */
@@ -96,7 +100,7 @@ static const struct namcops2_game game_table[] = {
 		  { 0x004802a8, 0x001196b4, 0x001196c8 }, /* accept the missing memory card in the second slot */
 		  { 0x00118938, 0x10620004, 0x10000004 } /* ignore the errors of the following accesses */
 	  } },
-	{ "wanganmr", "AL3LOAD", { PS2_JVS_DRIVE } },
+	{ "wanganmr", "AL3LOAD", { PS2_JVS_DRIVE, .analog = WANGANMD_ANALOG } },
 	{ "prdgp03", "FGTLOAD" },
 	{ "timecrs3", "TC3LOAD", { TIMECRS3_GUN }, { TIMECRS3_PATCH(0x002c5454) } },
 	{ "timecrs3e", "TC3LOAD", { TIMECRS3_GUN }, { TIMECRS3_PATCH(0x002c7bf4) } },
@@ -115,7 +119,7 @@ static const struct namcops2_game game_table[] = {
 	{ "soulclb3", "SC3LOAD" },
 	{ "soulclb3a", "SC3LOAD" },
 	{ "soulclb3b", "SC3LOAD" },
-	{ "acedriv3", "NRALOAD", { PS2_JVS_DRIVE } },
+	{ "acedriv3", "NRALOAD", { PS2_JVS_DRIVE, .analog = ACEDRIV3_ANALOG } },
 	{ "fateulc", "FTELOAD" },
 	{ "fateulcb", "FTELOAD" },
 	{ "sbxc", "BASLOAD" },
@@ -561,6 +565,7 @@ static INPUT_PORTS_START(drive)
 	PORT_BIT(0x0040, IP_ACTIVE_HIGH, IPT_SERVICE1)
 	PORT_BIT(0x0020, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(1) PORT_NAME("Select Up")
 	PORT_BIT(0x0010, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(1) PORT_NAME("Select Down")
+	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_SERVICE2) PORT_NAME("Test Enter")
 	NAMCOPS2_BUTTON(0x8000, 1, 1, "Shift Up")
 	NAMCOPS2_BUTTON(0x4000, 1, 2, "Shift Down")
 	NAMCOPS2_BUTTON(0x0201, 1, 3, "View Change")

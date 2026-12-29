@@ -188,26 +188,29 @@ static UINT8* put_features(UINT8* p)
 	return p;
 }
 
-static UINT8* put_analog(UINT8* p, UINT32 count)
+/**
+ * Position of the wheel, gas and brake, in the range expected by the game.
+ */
+static UINT32 analog(UINT32 i)
 {
 	static const char* const tag[] = { "WHEEL", "GAS", "BRAKE" };
-	UINT32 value;
+	const UINT16* limit = ps2_jvs_config.analog[i];
+	UINT32 value = input(tag[i]) << 8;
+
+	/* the center 0x80 of the wheel is exactly in the middle of the limits */
+	if (limit[1])
+		value = limit[0] + (value * (limit[1] - limit[0]) >> 16);
+	return value;
+}
+
+static UINT8* put_analog(UINT8* p, UINT32 count)
+{
 	UINT32 i;
 
 	if (ps2_jvs_config.mode == PS2_JVS_GUN)
 		return put_position(p, 0);
-	for (i = 0; i < count; ++i) {
-		value = 0;
-		if (i < 3) {
-			const UINT16* limit = ps2_jvs_config.analog[i];
-
-			value = input(tag[i]) << 8;
-			/* the center 0x80 of the wheel is exactly in the middle of the limits */
-			if (limit[1])
-				value = limit[0] + (value * (limit[1] - limit[0]) >> 16);
-		}
-		p = put16(p, value);
-	}
+	for (i = 0; i < count; ++i)
+		p = put16(p, i < 3 ? analog(i) : 0);
 	return p;
 }
 
@@ -378,15 +381,18 @@ static void controls_image(void)
 {
 	UINT8* image = ee_ptr(jvs.receive);
 	UINT32 value = switches(0);
+	UINT32 i;
 
 	++jvs.counter;
 	image[0x0e] = jvs.counter;
 	image[0x0f] = jvs.counter >> 8;
 	image[0x40] = value >> 8;
 	image[0x41] = value;
-	image[0x81] = input("WHEEL");
-	image[0x83] = input("GAS");
-	image[0x85] = input("BRAKE");
+	for (i = 0; i < 3; ++i) {
+		UINT32 position = analog(i);
+		image[0x80 + i * 2] = position;
+		image[0x81 + i * 2] = position >> 8;
+	}
 	image[0xc0] = jvs.coin[0];
 	image[0xe2] = input("SYSTEM") & 0x80;
 }
