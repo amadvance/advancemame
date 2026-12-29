@@ -902,7 +902,7 @@ ROM_START(lordgun) /* World set, excluding USA, Canada, Mexico, Japan & Taiwan *
 	ROM_LOAD("lord_gun_u161-3.u161", 0x00000, 0x80000, CRC(b4e0fa07) SHA1(f5f33fe3f3a124f4737751fda3ea409fceeec0be)) /* == lord_gun_u100.u100 */
 
 	ROM_REGION(0x80, REGION_USER1, 0) /* Default eeprom */
-	ROM_LOAD16_WORD("eeprom", 0x00, 0x80, CRC(0dad0e43) SHA1(c216d1f19228e103b78e5acb30a66dab3804ac70))
+	ROM_LOAD16_WORD_SWAP("eeprom", 0x00, 0x80, CRC(0dad0e43) SHA1(c216d1f19228e103b78e5acb30a66dab3804ac70))
 ROM_END
 
 ROM_START(lordgunu) /* USA, Canada & Mexico */
@@ -935,7 +935,7 @@ ROM_START(lordgunu) /* USA, Canada & Mexico */
 	ROM_LOAD("lord_gun_u100.u100", 0x00000, 0x80000, CRC(b4e0fa07) SHA1(f5f33fe3f3a124f4737751fda3ea409fceeec0be)) /* labeled as LORD/GUN U100 */
 
 	ROM_REGION(0x80, REGION_USER1, 0) /* Default eeprom */
-	ROM_LOAD16_WORD("eeprom", 0x00, 0x80, CRC(0dad0e43) SHA1(c216d1f19228e103b78e5acb30a66dab3804ac70))
+	ROM_LOAD16_WORD_SWAP("eeprom", 0x00, 0x80, CRC(0dad0e43) SHA1(c216d1f19228e103b78e5acb30a66dab3804ac70))
 ROM_END
 
 ROM_START(aliencha)
