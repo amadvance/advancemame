@@ -197,7 +197,8 @@ struct osd_gl_api {
 #define F(ret, name, args) ret(OSD_GLAPI * name) args;
 	OSD_GL_FUNCTIONS(F)
 #undef F
-	int is_es; /* OpenGL ES 3.0, otherwise OpenGL 3.3 core */
+	int is_es; /* OpenGL ES, otherwise OpenGL 3.3 core */
+	int is_es2; /* OpenGL ES 2.0, with the missing functions replaced by the OSD */
 };
 
 /* image to display, in the coordinates of the bitmap passed to VIDEO_UPDATE */

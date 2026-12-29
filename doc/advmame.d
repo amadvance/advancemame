@@ -2402,6 +2402,9 @@ Configuration
 		opengl - Render with the graphics card, using OpenGL 3.3
 			or OpenGL ES 3.0. It's a lot faster for the games
 			limited by the 3D rendering, but it's less accurate.
+			The Sega Model 3 games can also use OpenGL ES 2.0,
+			for the Raspberry Pi 3, with the far textures a bit
+			less sharp.
 			Compared to `auto`, it also accepts the OpenGL
 			drivers running in the CPU, that are slow.
 		software - Render as the original hardware, and switch to

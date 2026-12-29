@@ -164,6 +164,9 @@ static struct {
 /** OpenGL output requested for the next modes. */
 static adv_bool drm_gl_requested;
 
+/** If OpenGL ES 2.0 can be used, when OpenGL ES 3.0 is not available. */
+static adv_bool drm_gl_es2;
+
 /** Check if an OpenGL renderer can be used. */
 static adv_bool (*drm_gl_accept)(const char* renderer);
 
@@ -1266,23 +1269,48 @@ static void drm_gl_done(void)
 }
 
 /**
+ * Create a context of a version of OpenGL ES.
+ * \param operation Where to store the operation failed.
+ */
+static adv_error drm_gl_context_set(EGLint version, EGLConfig* config, const char** operation)
+{
+	const EGLint config_attribs[] = {
+		EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+		EGL_RENDERABLE_TYPE, version == 3 ? EGL_OPENGL_ES3_BIT : EGL_OPENGL_ES2_BIT,
+		EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
+		EGL_NONE
+	};
+	const EGLint context_attribs[] = {
+		EGL_CONTEXT_MAJOR_VERSION, version, EGL_CONTEXT_MINOR_VERSION, 0,
+		EGL_NONE
+	};
+	EGLConfig configs[64];
+	EGLint count, i, visual;
+
+	*operation = "eglChooseConfig";
+	if (!eglChooseConfig(drm_gl.display, config_attribs, configs, sizeof(configs) / sizeof(configs[0]), &count))
+		return -1;
+	/* the surface accepts only the configurations with its same pixel format */
+	for (i = 0; i < count; ++i)
+		if (eglGetConfigAttrib(drm_gl.display, configs[i], EGL_NATIVE_VISUAL_ID, &visual) && visual == GBM_FORMAT_XRGB8888)
+			break;
+	if (i == count)
+		return -1;
+	*operation = "eglCreateContext";
+	drm_gl.context = eglCreateContext(drm_gl.display, configs[i], EGL_NO_CONTEXT, context_attribs);
+	if (drm_gl.context == EGL_NO_CONTEXT)
+		return -1;
+	*config = configs[i];
+	return 0;
+}
+
+/**
  * Create the OpenGL ES output for the current mode.
  * It is released before returning, the thread that draws takes it.
  */
 static adv_error drm_gl_set(const drm_video_mode* mode)
 {
-	static const EGLint config_attribs[] = {
-		EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
-		EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
-		EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
-		EGL_NONE
-	};
-	static const EGLint context_attribs[] = {
-		EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 0,
-		EGL_NONE
-	};
-	EGLConfig configs[64];
-	EGLint count, i, visual;
+	EGLConfig config;
 	const char* operation;
 	const unsigned char* (*get_string)(unsigned name);
 	const unsigned char* renderer;
@@ -1305,22 +1333,15 @@ static adv_error drm_gl_set(const drm_video_mode* mode)
 	drm_gl.display = eglGetPlatformDisplay(EGL_PLATFORM_GBM_KHR, drm_gl.gbm, 0);
 	if (drm_gl.display == EGL_NO_DISPLAY || !eglInitialize(drm_gl.display, 0, 0))
 		goto err;
-	operation = "eglChooseConfig";
-	if (!eglBindAPI(EGL_OPENGL_ES_API)
-		|| !eglChooseConfig(drm_gl.display, config_attribs, configs, sizeof(configs) / sizeof(configs[0]), &count))
+	operation = "eglBindAPI";
+	if (!eglBindAPI(EGL_OPENGL_ES_API))
 		goto err;
-	/* the surface accepts only the configurations with its same pixel format */
-	for (i = 0; i < count; ++i)
-		if (eglGetConfigAttrib(drm_gl.display, configs[i], EGL_NATIVE_VISUAL_ID, &visual) && visual == GBM_FORMAT_XRGB8888)
-			break;
-	if (i == count)
-		goto err;
-	operation = "eglCreateContext";
-	drm_gl.context = eglCreateContext(drm_gl.display, configs[i], EGL_NO_CONTEXT, context_attribs);
-	if (drm_gl.context == EGL_NO_CONTEXT)
+	/* the VideoCore IV of the Raspberry Pi 3 has no configuration for OpenGL ES 3.0 */
+	if (drm_gl_context_set(3, &config, &operation) != 0
+		&& (!drm_gl_es2 || drm_gl_context_set(2, &config, &operation) != 0))
 		goto err;
 	operation = "eglCreatePlatformWindowSurface";
-	drm_gl.surface = eglCreatePlatformWindowSurface(drm_gl.display, configs[i], drm_gl.gbm_surface, 0);
+	drm_gl.surface = eglCreatePlatformWindowSurface(drm_gl.display, config, drm_gl.gbm_surface, 0);
 	if (drm_gl.surface == EGL_NO_SURFACE)
 		goto err;
 	operation = "glGetString";
@@ -1347,9 +1368,10 @@ err:
 	return -1;
 }
 
-static void drm_gl_enable(adv_bool enable, adv_bool (*accept)(const char* renderer))
+static void drm_gl_enable(adv_bool enable, adv_bool es2, adv_bool (*accept)(const char* renderer))
 {
 	drm_gl_requested = enable;
+	drm_gl_es2 = es2;
 	drm_gl_accept = accept;
 }
 

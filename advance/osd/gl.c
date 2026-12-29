@@ -43,7 +43,7 @@
 
 #include "advance.h"
 
-#include "osdgl.h"
+#include "gles2.h"
 
 /** Biggest scale of the images, to limit the work of the GPU with the 4K screens. */
 #define GL_SCALE_MAX 4
@@ -70,6 +70,7 @@ struct gl_view {
 
 static struct {
 	adv_bool supported; /**< The emulated graphics hardware has a renderer. */
+	adv_bool es2_supported; /**< The renderer can be used also with OpenGL ES 2.0. */
 	const struct osd_gl_renderer* renderer; /**< Renderer of the emulator, 0 before the start of the game. */
 	adv_bool renderer_started; /**< The renderer has its objects in the context. */
 	const adv_video_gl* output; /**< OpenGL output in use, 0 if not active. */
@@ -115,20 +116,20 @@ static const char GL_VERTEX[] =
 
 static const char GL_FRAGMENT_IMAGE[] =
 	"in vec2 uv;\n"
-	"out vec4 color;\n"
+	"out vec4 pixel;\n"
 	"uniform sampler2D tex;\n"
-	"void main() { color = vec4(texture(tex, uv).rgb, 1.0); }\n";
+	"void main() { pixel = vec4(texture(tex, uv).rgb, 1.0); }\n";
 
 /* the bitmaps are BGR, multiplied by the alpha, and the high byte is the transparency, 255 if not visible */
 static const char GL_FRAGMENT_LAYER[] =
 	"in vec2 uv;\n"
-	"out vec4 color;\n"
+	"out vec4 pixel;\n"
 	"uniform sampler2D tex;\n"
-	"void main() { vec4 c = texture(tex, uv); color = vec4(c.bgr, 1.0 - c.a); }\n";
+	"void main() { vec4 c = texture(tex, uv); pixel = vec4(c.bgr, 1.0 - c.a); }\n";
 
 static GLuint gl_shader(const struct osd_gl_api* gl, GLenum type, const char* source)
 {
-	const char* sources[2];
+	const char* sources[3];
 	GLuint shader;
 	GLint ok;
 
@@ -137,9 +138,15 @@ static GLuint gl_shader(const struct osd_gl_api* gl, GLenum type, const char* so
 		? "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision mediump sampler2D;\n"
 		: "#version 330 core\n";
 	sources[1] = source;
+	sources[2] = "";
+	if (gl->is_es2) {
+		sources[0] = type == GL_VERTEX_SHADER ? GLES2_VERTEX_BEGIN : GLES2_FRAGMENT_BEGIN;
+		if (type == GL_FRAGMENT_SHADER)
+			sources[2] = GLES2_FRAGMENT_END;
+	}
 
 	shader = gl->CreateShader(type);
-	gl->ShaderSource(shader, 2, sources, 0);
+	gl->ShaderSource(shader, 3, sources, 0);
 	gl->CompileShader(shader);
 	gl->GetShaderiv(shader, GL_COMPILE_STATUS, &ok);
 	if (!ok) {
@@ -297,6 +304,7 @@ static adv_error gl_start(void)
 	};
 	struct osd_gl_api* gl = &GL.api;
 	const char* unused;
+	const char* version;
 	unsigned i;
 
 	gl->is_es = GL.output->is_es();
@@ -319,7 +327,12 @@ static adv_error gl_start(void)
 		}
 		memcpy((char*)gl + functions[i].offset, &proc, sizeof(proc));
 	}
-	log_std(("emu:gl: %s, %s, %s\n", gl->GetString(GL_VENDOR), gl->GetString(GL_RENDERER), gl->GetString(GL_VERSION)));
+	version = (const char*)gl->GetString(GL_VERSION);
+	log_std(("emu:gl: %s, %s, %s\n", gl->GetString(GL_VENDOR), gl->GetString(GL_RENDERER), version));
+
+	gl->is_es2 = strncmp(version, "OpenGL ES 2.", 12) == 0;
+	if (gl->is_es2 && advance_gles2_init(gl, GL.output->proc_get) != 0)
+		return -1;
 
 	memset(&GL.game, 0, sizeof(GL.game));
 	memset(&GL.ui, 0, sizeof(GL.ui));
@@ -707,13 +720,14 @@ void advance_gl_layer_clear(const struct osd_bitmap* bitmap, adv_bool skip_flag)
 }
 
 /**
- * Declare if the emulated graphics hardware can be rendered with OpenGL.
- * Call it before setting the first video mode.
+ * Declare if the emulated graphics hardware can be rendered with OpenGL, and
+ * if OpenGL ES 2.0 is enough. Call it before setting the first video mode.
  */
-void advance_gl_support(adv_bool supported)
+void advance_gl_support(adv_bool supported, adv_bool es2_supported)
 {
 	memset(&GL, 0, sizeof(GL));
 	GL.supported = supported;
+	GL.es2_supported = es2_supported;
 }
 
 /**
@@ -777,7 +791,7 @@ void advance_gl_mode_prepare(const adv_mode* mode)
 	const adv_video_gl* output = mode_driver(mode)->gl;
 
 	if (output)
-		output->enable(advance_gl_is_usable(), gl_renderer_accept);
+		output->enable(advance_gl_is_usable(), GL.es2_supported, gl_renderer_accept);
 }
 
 /**
@@ -819,5 +833,6 @@ void advance_gl_done(void)
 	free(GL.ui_ptr);
 	free(GL.capture_ptr);
 	memset(&GL, 0, sizeof(GL));
+	advance_gles2_done();
 }
 

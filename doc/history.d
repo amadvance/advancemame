@@ -92,6 +92,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		`misc_render auto` selects it if the graphics card supports it, also on the
 		Raspberry Pi 4, with the `sdl` and `drm` drivers. The images are drawn with
 		the resolution of the video mode, selected by the `display_magnify` option.
+		The Sega Model 3 games can also use OpenGL ES 2.0, for the Raspberry Pi 3.
 	) Added the `display_magnify screen` option to draw the images of the games
 		rendered with OpenGL with the resolution of the screen, up to 4 times
 		the original one. The other games use the biggest integer magnify

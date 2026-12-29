@@ -10,7 +10,8 @@
  * - MAX_CPU is 10, for the Williams Predators with ten CPUs. Only the first
  *   eight CPUs have a REGION_CPUx memory region.
  * - VIDEO_SUPPORTS_OPENGL is set by the machines whose 3D graphics can be
- *   drawn by an OpenGL renderer (osdgl.h).
+ *   drawn by an OpenGL renderer (osdgl.h), and VIDEO_SUPPORTS_OPENGL_ES2 if
+ *   the renderer can use also OpenGL ES 2.0.
  */
 
 #ifndef __DRIVER_H__
@@ -150,6 +151,9 @@
 /* the video hardware has an OpenGL renderer, see osdgl.h */
 /* it also requires a direct 32 bit color, and no partial updates and VIDEO_EOF writing the bitmap when it's in use */
 #define VIDEO_SUPPORTS_OPENGL 0x0800
+
+/* the OpenGL renderer can also use OpenGL ES 2.0, set it only if in the Raspberry Pi 3 it's on average faster than the software rendering */
+#define VIDEO_SUPPORTS_OPENGL_ES2 0x1000
 
 #define ORIENTATION_MASK 0x0007
 #define ORIENTATION_FLIP_X 0x0001 /* mirror everything in the X direction */

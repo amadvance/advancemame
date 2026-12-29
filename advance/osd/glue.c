@@ -3173,7 +3173,8 @@ int osd_create_display(const osd_create_params* params, UINT32* rgb_components)
 	GLUE.option.vector_flag = (params->video_attributes & VIDEO_TYPE_VECTOR) != 0;
 
 	/* the OpenGL rendering is available only for some emulated graphics hardware */
-	advance_gl_support((params->video_attributes & VIDEO_SUPPORTS_OPENGL) != 0 && !options.mame_debug);
+	advance_gl_support((params->video_attributes & VIDEO_SUPPORTS_OPENGL) != 0 && !options.mame_debug,
+		(params->video_attributes & VIDEO_SUPPORTS_OPENGL_ES2) != 0);
 
 	GLUE.option.aspect_x = aspect_x;
 	GLUE.option.aspect_y = aspect_y;

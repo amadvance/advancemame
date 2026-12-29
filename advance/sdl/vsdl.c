@@ -88,6 +88,7 @@ typedef struct sdl_internal_struct {
 	unsigned overlay_size_y;
 	unsigned index; /**< Screen index. */
 	adv_bool gl_enable; /**< OpenGL output requested for the next modes. */
+	adv_bool gl_es2; /**< OpenGL ES 2.0 can be used, when the newer versions are not available. */
 	adv_bool (*gl_accept)(const char* renderer); /**< Check if a renderer can be used. */
 	adv_bool gl_window; /**< The window was created requesting OpenGL. */
 	adv_bool gl_es; /**< The context is OpenGL ES. */
@@ -572,12 +573,12 @@ static adv_error sdl_gl_current(adv_bool current)
 /**
  * Set the attributes of the context, before creating the window.
  */
-static void sdl_gl_attributes(adv_bool es)
+static void sdl_gl_attributes(adv_bool es, int major, int minor)
 {
 	SDL_GL_ResetAttributes();
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, es ? SDL_GL_CONTEXT_PROFILE_ES : SDL_GL_CONTEXT_PROFILE_CORE);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, es ? 0 : 3);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, major);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, minor);
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 	/* the frame is composed with flat layers, depth and stencil are only in the framebuffer of the game */
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
@@ -597,7 +598,8 @@ static void sdl_gl_done(void)
 }
 
 /**
- * Create the context, desktop first and then ES.
+ * Create the context, desktop first and then ES, with ES 2.0 only if the
+ * renderer supports it.
  * It is released before returning, as the frames can be drawn by another
  * thread.
  */
@@ -605,14 +607,22 @@ static adv_error sdl_gl_set(void)
 {
 	const unsigned char* (*get_string)(unsigned name);
 	const unsigned char* renderer;
-	int es;
+	static const struct {
+		adv_bool es;
+		int major;
+		int minor;
+	} versions[] = { { 0, 3, 3 }, { 1, 3, 0 }, { 1, 2, 0 } };
+	int count = sdl_state.gl_es2 ? 3 : 2;
+	adv_bool es = 0;
+	int i;
 
-	for (es = 0; es < 2; ++es) {
-		sdl_gl_attributes(es);
+	for (i = 0; i < count; ++i) {
+		es = versions[i].es;
+		sdl_gl_attributes(es, versions[i].major, versions[i].minor);
 		sdl_state.gl_context = SDL_GL_CreateContext(sdl_state.window);
 		if (sdl_state.gl_context)
 			break;
-		log_std(("video:sdl: no OpenGL%s context, %s\n", es ? " ES 3.0" : " 3.3", SDL_GetError()));
+		log_std(("video:sdl: no OpenGL%s %d.%d context, %s\n", es ? " ES" : "", versions[i].major, versions[i].minor, SDL_GetError()));
 	}
 	if (!sdl_state.gl_context)
 		return -1;
@@ -663,9 +673,10 @@ static adv_error sdl_gl_scroll(adv_bool waitvsync)
 	return 0;
 }
 
-static void sdl_gl_enable(adv_bool enable, adv_bool (*accept)(const char* renderer))
+static void sdl_gl_enable(adv_bool enable, adv_bool es2, adv_bool (*accept)(const char* renderer))
 {
 	sdl_state.gl_enable = enable;
+	sdl_state.gl_es2 = es2;
 	sdl_state.gl_accept = accept;
 }
 
@@ -915,7 +926,7 @@ adv_error sdl_mode_set(const sdl_video_mode* mode)
 	if (sdl_state.window == 0) {
 		Uint32 gl_flags = 0;
 		if (sdl_state.gl_enable) {
-			sdl_gl_attributes(0);
+			sdl_gl_attributes(0, 3, 3);
 			gl_flags = SDL_WINDOW_OPENGL;
 		}
 		sdl_state.gl_window = sdl_state.gl_enable;

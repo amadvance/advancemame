@@ -1036,7 +1036,7 @@ void advance_video_thread_signal(struct advance_video_context* context, int read
 void advance_video_thread_wait(struct advance_video_context* context);
 
 struct osd_bitmap;
-void advance_gl_support(adv_bool supported);
+void advance_gl_support(adv_bool supported, adv_bool es2_supported);
 adv_bool advance_gl_is_usable(void);
 void advance_gl_mode_prepare(const adv_mode* mode);
 void advance_gl_mode_check(const adv_mode* mode);

@@ -184,12 +184,13 @@ typedef struct adv_video_gl_struct {
 	 * Request the OpenGL output for the next video modes.
 	 * If it is not available the modes are set anyway with the normal
 	 * output, check it with is_active().
+	 * \param es2 If OpenGL ES 2.0 can be used, when the newer versions are not available.
 	 * \param accept Check if the renderer, with the name reported by OpenGL, can be used.
 	 */
-	void (*enable)(adv_bool enable, adv_bool (*accept)(const char* renderer));
+	void (*enable)(adv_bool enable, adv_bool es2, adv_bool (*accept)(const char* renderer));
 
 	adv_bool (*is_active)(void); /**< If the current video mode has the OpenGL output. */
-	adv_bool (*is_es)(void); /**< If the context is OpenGL ES 3.0, otherwise it is OpenGL 3.3 core. */
+	adv_bool (*is_es)(void); /**< If the context is OpenGL ES, otherwise it is OpenGL 3.3 core. */
 	void* (*proc_get)(const char* name); /**< Get the address of an OpenGL function. */
 
 	/**

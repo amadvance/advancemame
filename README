@@ -26,8 +26,8 @@ Its main features include:
 * GPU rendering of 3D games, up to the native resolution of the
   screen, for PowerVR2, 3dfx Voodoo, Sega Model 2, Model 3 and
   Hikaru, Namco System 22, 246 and 256, and Gaelco 3D graphics.
-  It requires at least OpenGL 3.3 or OpenGL ES 3.0, with a
-  software fallback.
+  It requires at least OpenGL 3.3 or OpenGL ES 3.0, or only
+  OpenGL ES 2.0 for Sega Model 3, with a software fallback.
 * High quality scaling effects, like xBR, xBRZ and ScaleX.
 * Advanced CRT support with native arcade video modes.
 * Support for Linux, Windows, macOS and DOS.

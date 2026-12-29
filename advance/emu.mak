@@ -404,6 +404,7 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/osd/video.o \
 	$(OBJ)/advance/osd/frame.o \
 	$(OBJ)/advance/osd/gl.o \
+	$(OBJ)/advance/osd/gles2.o \
 	$(OBJ)/advance/osd/sync.o \
 	$(OBJ)/advance/osd/async.o \
 	$(OBJ)/advance/osd/mode.o \
