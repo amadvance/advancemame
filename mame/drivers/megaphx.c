@@ -115,11 +115,15 @@ static void display_changed(UINT32 address, int rowbytes, int scanline)
 	/*
 	 * The address reloaded at the start of VBLANK is for the next frame: finish the
 	 * current one with the old address, or a buffer still being drawn is shown.
+	 * An address written at the current line is instead the split that shows the
+	 * status bar at the bottom, and it is used from the next line.
 	 */
-	if (scanline <= cpu_getscanline())
+	if (scanline < cpu_getscanline()) {
 		force_partial_update(Machine->visible_area.max_y);
-	else
-		force_partial_update(scanline - 1);
+	} else {
+		force_partial_update(scanline);
+		++scanline;
+	}
 	display_base = address;
 	display_rowbytes = rowbytes;
 	display_scanline = scanline;
