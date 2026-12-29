@@ -79,6 +79,8 @@ static WRITE8_HANDLER(internal_ram_write);
 static READ8_HANDLER(internal_ram_iread);
 static READ32_HANDLER(external_ram_iaddr);
 static WRITE8_HANDLER(internal_ram_iwrite);
+static READ8_HANDLER(i8051_internal_ram_iread);
+static WRITE8_HANDLER(i8051_internal_ram_iwrite);
 static READ8_HANDLER(sfr_read);
 static WRITE8_HANDLER(sfr_write);
 static WRITE8_HANDLER(bit_address_w);
@@ -533,8 +535,8 @@ void i8051_reset(void)
 	i8051.subtype = 8051;
 
 	/* Set up 8051 specific internal read/write (indirect) handlers.. */
-	i8051.iram_iread = internal_ram_read; /* Indirect ram read/write handled the same as direct for 8051! */
-	i8051.iram_iwrite = internal_ram_write; /* Indirect ram read/write handled the same as direct for 8051! */
+	i8051.iram_iread = i8051_internal_ram_iread;
+	i8051.iram_iwrite = i8051_internal_ram_iwrite;
 
 	/* Set up serial call back handlers */
 	i8051.serial_tx_callback = hold_serial_tx_callback ? hold_serial_tx_callback : save_tx_callback;
@@ -1859,6 +1861,21 @@ static WRITE8_HANDLER(internal_ram_write)
 		else
 			LOG(("i8051 #%d: attemping to write to invalid Internal Ram address: %x at 0x%04x\n", cpu_getactivecpu(), offset, PC));
 	}
+}
+
+/**
+ * Indirect accesses of the 8051, the SFR are reachable only with the direct ones.
+ * Clearing all the 256 addresses must not change the stack pointer.
+ */
+static READ8_HANDLER(i8051_internal_ram_iread)
+{
+	return offset < 0x80 ? i8051.IntRam[offset] : 0xff;
+}
+
+static WRITE8_HANDLER(i8051_internal_ram_iwrite)
+{
+	if (offset < 0x80)
+		i8051.IntRam[offset] = data;
 }
 
 /* Reads the contents of the Internal RAM memory (BUT CALLED FROM AN INDIRECT ADDRESSING MODE) */
