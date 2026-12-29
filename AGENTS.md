@@ -52,12 +52,13 @@ These machines are reachable with ssh from the local network, all with the user 
 The scripts only open an interactive shell. To run a command, read the script to get the ssh command and the address of the machine (`berry_ssh.sh` has one for each argument), and use them directly:
 ```bash
 SSH="sshpass -p <password> ssh pi@<address>"    # with the values in the script
-$SSH 'cd ~/advancemame && make -j$(nproc)' </dev/null
-# Update the remote sources with the local ones, first with -n to see what changes
+# Update the remote sources with the local ones, then build only what changed
 git ls-files -z | rsync -rlpc -i --from0 --files-from=- -e "${SSH% *}" ./ "${SSH##* }:advancemame/"
+$SSH 'cd ~/advancemame && make -j$(nproc)' </dev/null
 ```
 
-- **Sources**: Edit the local sources and send them with `rsync`, never the opposite. It overwrites the remote changes, so check the `-n` output first. The `-c` option compares the content, and without `-t` the changed files get the remote time, so `make` rebuilds them.
+- **Sources**: Edit the local sources and send them with `rsync`, never the opposite. The remote sources are only for tests, so overwrite them without checking for remote changes. The `-c` option compares the content, and without `-t` the changed files get the remote time, so `make` rebuilds them.
+- **Builds**: Always build in `~/advancemame`, on the PC and on the Raspberry Pi, and update it with `rsync` before every build, so only the last changes are compiled. Never build in a temporary copy: an old tree, or a copy deleted after the test, compiles everything again each time.
 - **Temporary Files**: Use `/tmp/advancemame/` also on the remote machines, and remove your files at the end.
 - **Running on the PC**: Use a private X server for each instance, such as `Xvfb :81 -screen 0 1024x768x24`, with `DISPLAY=:81` and `-output window`, and private `-cfg` and absolute `-dir_nvram`, `-dir_snap`, `-dir_diff` for each instance.
 - **Running on the Raspberry Pi**: There is no X server, the video goes to the HDMI console, so do not use `-output window`. Pass `-device_keyboard none -device_joystick none -device_mouse none`, because the console input is not available from ssh, and `-input_idleexit 0` for the runs longer than two minutes. Run one instance at a time, and `sync` after a build before measuring the performance.
