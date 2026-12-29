@@ -37,6 +37,19 @@
  *     # denotes a MB3771 Power Supply Monitor
  *     * denotes unpopulated ROM sockets
  */
+/*
+ * Differences from MAME:
+ *
+ * The first register of each lever counter has the bits 0-7, and the second one
+ * the bits 8-11. MAME has the bits 4-11 and 0-3, but the game joins them in this
+ * way in the test mode and to select the letters with the yoke.
+ *
+ * The levers have the range used by the game, 40 or 60 counts for each side
+ * instead of 2048, because the game clamps the counters. With the range of MAME
+ * less than half of the travel of an analog stick has effect. The limit contacts
+ * are scaled in the same way. The real range of the hardware counters is not
+ * known.
+ */
 
 #include "driver.h"
 #include "cpu/tms32025/tms32025.h"
@@ -227,48 +240,79 @@ static WRITE16_HANDLER(output_w)
 	}
 }
 
-static READ16_HANDLER(analog1_msb_r)
-{
-	return (readinputportbytag("THROTTLE") >> 4) & 0xff;
-}
+/**
+ * Limits of the lever counters.
+ *
+ * In play the game reads only the low byte of the counters, and clamps it to
+ * these values.
+ */
+#define THROTTLE_MAX 40
+#define YOKE_X_MAX 40
+#define YOKE_Y_MAX 60
 
-static READ16_HANDLER(analog2_msb_r)
+/**
+ * Return the limit contact closed by a 12 bits signed counter.
+ *
+ * The contacts close in the last quarter of the travel.
+ *
+ * \return 1 at the positive end, -1 at the negative end, 0 otherwise.
+ */
+static int yoke_limit(int value, int max)
 {
-	return (readinputportbytag("STICK_X") >> 4) & 0xff;
-}
+	if (value & 0x800)
+		value -= 0x1000;
 
-static READ16_HANDLER(analog3_msb_r)
-{
-	return (readinputportbytag("STICK_Y") >> 4) & 0xff;
+	if (value >= max * 3 / 4)
+		return 1;
+	if (value <= -max * 3 / 4)
+		return -1;
+	return 0;
 }
 
 static READ16_HANDLER(analog1_lsb_r)
 {
-	UINT16 throttle = readinputportbytag("THROTTLE");
-	UINT16 x = readinputportbytag("STICK_X");
-
-	/* the limit contacts are active low */
-	return (throttle & 0xf)
-		| ((x & 0xe00) != 0x600 ? 0x10 : 0)
-		| ((throttle & 0xe00) != 0x800 ? 0x20 : 0)
-		| ((throttle & 0xe00) != 0x600 ? 0x40 : 0);
+	return readinputportbytag("THROTTLE") & 0xff;
 }
 
 static READ16_HANDLER(analog2_lsb_r)
 {
-	return readinputportbytag("STICK_X") & 0x0f;
+	return readinputportbytag("STICK_X") & 0xff;
 }
 
 static READ16_HANDLER(analog3_lsb_r)
 {
-	UINT16 x = readinputportbytag("STICK_X");
-	UINT16 y = readinputportbytag("STICK_Y");
+	return readinputportbytag("STICK_Y") & 0xff;
+}
+
+static READ16_HANDLER(analog1_msb_r)
+{
+	UINT16 throttle = readinputportbytag("THROTTLE");
+	int throttle_limit = yoke_limit(throttle, THROTTLE_MAX);
+	int x_limit = yoke_limit(readinputportbytag("STICK_X"), YOKE_X_MAX);
 
 	/* the limit contacts are active low */
-	return (y & 0xf)
-		| ((y & 0xe00) != 0x600 ? 0x10 : 0)
-		| ((x & 0xe00) != 0x800 ? 0x20 : 0)
-		| ((y & 0xe00) != 0x800 ? 0x40 : 0);
+	return ((throttle >> 8) & 0xf)
+		| (x_limit <= 0 ? 0x10 : 0)
+		| (throttle_limit >= 0 ? 0x20 : 0)
+		| (throttle_limit <= 0 ? 0x40 : 0);
+}
+
+static READ16_HANDLER(analog2_msb_r)
+{
+	return (readinputportbytag("STICK_X") >> 8) & 0xf;
+}
+
+static READ16_HANDLER(analog3_msb_r)
+{
+	UINT16 y = readinputportbytag("STICK_Y");
+	int x_limit = yoke_limit(readinputportbytag("STICK_X"), YOKE_X_MAX);
+	int y_limit = yoke_limit(y, YOKE_Y_MAX);
+
+	/* the limit contacts are active low */
+	return ((y >> 8) & 0xf)
+		| (y_limit <= 0 ? 0x10 : 0)
+		| (x_limit >= 0 ? 0x20 : 0)
+		| (y_limit >= 0 ? 0x40 : 0);
 }
 
 static READ16_HANDLER(dsp_hold_signal_r)
@@ -473,12 +517,12 @@ static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x290000, 0x290001) AM_READ(in1_r)
 	AM_RANGE(0x290002, 0x290003) AM_READ(in0_r)
 	AM_RANGE(0x2a0000, 0x2a0001) AM_WRITE(output_w)
-	AM_RANGE(0x2b0000, 0x2b0001) AM_READ(analog1_msb_r)
-	AM_RANGE(0x2b0002, 0x2b0003) AM_READ(analog1_lsb_r)
-	AM_RANGE(0x2b0004, 0x2b0005) AM_READ(analog2_msb_r)
-	AM_RANGE(0x2b0006, 0x2b0007) AM_READ(analog2_lsb_r)
-	AM_RANGE(0x2c0000, 0x2c0001) AM_READ(analog3_msb_r)
-	AM_RANGE(0x2c0002, 0x2c0003) AM_READ(analog3_lsb_r)
+	AM_RANGE(0x2b0000, 0x2b0001) AM_READ(analog1_lsb_r)
+	AM_RANGE(0x2b0002, 0x2b0003) AM_READ(analog1_msb_r)
+	AM_RANGE(0x2b0004, 0x2b0005) AM_READ(analog2_lsb_r)
+	AM_RANGE(0x2b0006, 0x2b0007) AM_READ(analog2_msb_r)
+	AM_RANGE(0x2c0000, 0x2c0001) AM_READ(analog3_lsb_r)
+	AM_RANGE(0x2c0002, 0x2c0003) AM_READ(analog3_msb_r)
 	AM_RANGE(0x2d0000, 0x2d0001) AM_READNOP AM_WRITE(taitosound_port16_lsb_w)
 	AM_RANGE(0x2d0002, 0x2d0003) AM_READWRITE(taitosound_comm16_lsb_r, taitosound_comm16_lsb_w)
 ADDRESS_MAP_END
@@ -616,19 +660,14 @@ INPUT_PORTS_START(mlanding)
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_COIN1)
 	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	/*
-	 * the input scaler needs a representable positive magnitude for the negative
-	 * endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047
-	 */
-
 	PORT_START_TAG("STICK_X")
-	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke X")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0x1000 - YOKE_X_MAX, YOKE_X_MAX) PORT_SENSITIVITY(100) PORT_KEYDELTA(1) PORT_NAME("Yoke X")
 
 	PORT_START_TAG("STICK_Y")
-	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke Y")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0x1000 - YOKE_Y_MAX, YOKE_Y_MAX) PORT_SENSITIVITY(100) PORT_KEYDELTA(1) PORT_NAME("Yoke Y")
 
 	PORT_START_TAG("THROTTLE")
-	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Z) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_A) PORT_NAME("Throttle Lever")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Z) PORT_MINMAX(0x1000 - THROTTLE_MAX, THROTTLE_MAX) PORT_SENSITIVITY(30) PORT_KEYDELTA(2) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_A) PORT_NAME("Throttle Lever")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(mlandingj)

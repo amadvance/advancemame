@@ -159,6 +159,15 @@
  * cpu #2 (PC=00000609): unmapped memory word read from 00006838 & FFFF
  * cpu #2 (PC=0000060E): unmapped memory word read from 0000683A & FFFF
  */
+/*
+ * Differences from MAME:
+ *
+ * The levers of Top Landing have the range used by the game, about 40 counts
+ * for each side instead of 2048, because the game clamps the counters. With the
+ * range of MAME only 2% of the travel of an analog stick has effect. The limit
+ * contacts are scaled in the same way. The real range of the hardware counters
+ * is not known.
+ */
 
 #include "driver.h"
 #include "sndhrdw/taitosnd.h"
@@ -326,16 +335,47 @@ static READ16_HANDLER(stick2_input_r)
 	return 0;
 }
 
+/**
+ * Limits of the lever counters of Top Landing.
+ *
+ * The game multiplies the counters by 409/256, 341/256 and 2, and clamps the
+ * results to -63..63. These are the smallest ranges reaching both the ends.
+ */
+#define TOPLAND_THROTTLE_MAX 40
+#define TOPLAND_YOKE_X_MAX 48
+#define TOPLAND_YOKE_Y_MAX 32
+
+/**
+ * Return the limit contact closed by a 12 bits signed counter.
+ *
+ * The contacts close in the last quarter of the travel.
+ *
+ * \return 1 at the positive end, -1 at the negative end, 0 otherwise.
+ */
+static int yoke_limit(int port, int max)
+{
+	int value = readinputport(port);
+
+	if (value & 0x800)
+		value -= 0x1000;
+
+	if (value >= max * 3 / 4)
+		return 1;
+	if (value <= -max * 3 / 4)
+		return -1;
+	return 0;
+}
+
 static UINT32 yoke_limits_r(void* param)
 {
-	UINT16 throttle = readinputport(4) & 0xe00;
-	UINT16 x = readinputport(5) & 0xe00;
-	UINT16 y = readinputport(6) & 0xe00;
+	int throttle = yoke_limit(4, TOPLAND_THROTTLE_MAX);
+	int x = yoke_limit(5, TOPLAND_YOKE_X_MAX);
+	int y = yoke_limit(6, TOPLAND_YOKE_Y_MAX);
 
 	/* The digital contacts and counters must describe the same lever position. */
-	return (throttle == 0x600) | ((throttle == 0x800) << 1)
-		| ((x == 0x800) << 2) | ((x == 0x600) << 3)
-		| ((y == 0x600) << 4) | ((y == 0x800) << 5);
+	return (throttle > 0) | ((throttle < 0) << 1)
+		| ((x < 0) << 2) | ((x > 0) << 3)
+		| ((y > 0) << 4) | ((y < 0) << 5);
 }
 
 static INT32 banknum = -1;
@@ -658,19 +698,14 @@ INPUT_PORTS_START(topland)
 	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_SPECIAL)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	/*
-	 * The input scaler needs a representable positive magnitude for the negative
-	 * endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047.
-	 */
-
 	PORT_START /* Stick 1 (4) */
-	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Z) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_PLAYER(1) PORT_NAME("Throttle Lever")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Z) PORT_MINMAX(0x1000 - TOPLAND_THROTTLE_MAX, TOPLAND_THROTTLE_MAX) PORT_SENSITIVITY(30) PORT_KEYDELTA(2) PORT_CENTERDELTA(0) PORT_PLAYER(1) PORT_NAME("Throttle Lever")
 
 	PORT_START /* Stick 2 (5) */
-	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_PLAYER(1) PORT_NAME("Yoke X")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0x1000 - TOPLAND_YOKE_X_MAX, TOPLAND_YOKE_X_MAX) PORT_SENSITIVITY(100) PORT_KEYDELTA(1) PORT_PLAYER(1) PORT_NAME("Yoke X")
 
 	PORT_START /* Stick 3 (6) */
-	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_PLAYER(1) PORT_NAME("Yoke Y")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0x1000 - TOPLAND_YOKE_Y_MAX, TOPLAND_YOKE_Y_MAX) PORT_SENSITIVITY(100) PORT_KEYDELTA(1) PORT_PLAYER(1) PORT_NAME("Yoke Y")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(ainferno)
