@@ -790,7 +790,7 @@ static NVRAM_HANDLER(witch)
 	nvram_handler_generic_0fill(file, read_or_write);
 
 	if (!read_or_write)
-		nvram_missing = !file;
+		nvram_missing = nvram_get_size(file, "nvram") != generic_nvram_size;
 }
 
 static MACHINE_RESET(witch)

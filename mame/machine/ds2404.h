@@ -4,8 +4,8 @@
 #define DS2404_H
 
 void DS2404_init(int ref_year, int ref_month, int ref_day);
-void DS2404_load(mame_file* file);
-void DS2404_save(mame_file* file);
+void DS2404_load(nvram_file* file, const char* tag);
+void DS2404_save(nvram_file* file, const char* tag);
 
 /* 1-wire interface reset */
 WRITE8_HANDLER(DS2404_1W_reset_w);

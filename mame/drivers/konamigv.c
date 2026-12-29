@@ -128,13 +128,11 @@
 static NVRAM_HANDLER(konamigv_93C46)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	} else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) {
-			EEPROM_load(file);
-		} else {
+		if (!EEPROM_load(file, "eeprom")) {
 			EEPROM_set_data(memory_region(REGION_USER2), memory_region_length(REGION_USER2));
 		}
 	}
@@ -497,10 +495,10 @@ INPUT_PORTS_END
 static NVRAM_HANDLER(simpbowl)
 {
 	nvram_handler_konamigv_93C46(file, read_or_write);
-	nvram_handler_intelflash(0, file, read_or_write);
-	nvram_handler_intelflash(1, file, read_or_write);
-	nvram_handler_intelflash(2, file, read_or_write);
-	nvram_handler_intelflash(3, file, read_or_write);
+	nvram_handler_intelflash(0, file, "flash0", read_or_write);
+	nvram_handler_intelflash(1, file, "flash1", read_or_write);
+	nvram_handler_intelflash(2, file, "flash2", read_or_write);
+	nvram_handler_intelflash(3, file, "flash3", read_or_write);
 }
 
 static int flash_address;
@@ -728,7 +726,7 @@ static WRITE32_HANDLER(btc_trackball_w)
 static NVRAM_HANDLER(btchamp)
 {
 	nvram_handler_konamigv_93C46(file, read_or_write);
-	nvram_handler_intelflash(0, file, read_or_write);
+	nvram_handler_intelflash(0, file, "flash", read_or_write);
 }
 
 static DRIVER_INIT(btchamp)

@@ -241,10 +241,8 @@ static void process_clock(void)
 NVRAM_HANDLER(apple2gs)
 {
 	if (read_or_write) {
-		mame_fwrite(file, clock_bram, sizeof(clock_bram));
-	} else if (file) {
-		mame_fread(file, clock_bram, sizeof(clock_bram));
-	} else {
+		nvram_write(file, "rtc", clock_bram, sizeof(clock_bram));
+	} else if (!nvram_read(file, "rtc", clock_bram, sizeof(clock_bram))) {
 		memset(clock_bram, 0x00, sizeof(clock_bram));
 	}
 }

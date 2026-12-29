@@ -581,12 +581,10 @@ static ppi8255_interface ppi8255_intf =
 static NVRAM_HANDLER(lordgun)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			EEPROM_set_data(memory_region(REGION_USER1), memory_region_length(REGION_USER1));
 	}
 }

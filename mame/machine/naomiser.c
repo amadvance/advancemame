@@ -1141,16 +1141,16 @@ void naomi_serial_reset(void)
 /**
  * The last card of Virtual-On 4 and of the readers on the SH-4, the other games have nothing to save
  */
-void nvram_handler_naomi_card(mame_file* file, int read_or_write)
+void nvram_handler_naomi_card(nvram_file* file, int read_or_write)
 {
 	if (serial_device != NAOMI_SERIAL_CARD_VON4 && serial_device != NAOMI_SERIAL_CARD_INITD && serial_device != NAOMI_SERIAL_CARD_CLUBKART)
 		return;
 	if (read_or_write) {
-		mame_fwrite(file, &card_issued, 1);
-		mame_fwrite(file, card_data, sizeof(card_data));
-	} else if (file) {
-		mame_fread(file, &card_issued, 1);
-		mame_fread(file, card_data, sizeof(card_data));
+		nvram_write(file, "card_issued", &card_issued, 1);
+		nvram_write(file, "card", card_data, sizeof(card_data));
+	} else {
+		nvram_read(file, "card_issued", &card_issued, 1);
+		nvram_read(file, "card", card_data, sizeof(card_data));
 	}
 }
 

@@ -133,14 +133,13 @@ NVRAM_HANDLER(pc1251)
 		* cpu = sc61860_internal_ram();
 
 	if (read_or_write) {
-		mame_fwrite(file, cpu, 96);
-		mame_fwrite(file, ram, 0x4800);
-	} else if (file) {
-		mame_fread(file, cpu, 96);
-		mame_fread(file, ram, 0x4800);
+		nvram_write(file, "cpu_nvram", cpu, 96);
+		nvram_write(file, "ram_nvram", ram, 0x4800);
 	} else {
-		memset(cpu, 0, 96);
-		memset(ram, 0, 0x4800);
+		if (!nvram_read(file, "cpu_nvram", cpu, 96))
+			memset(cpu, 0, 96);
+		if (!nvram_read(file, "ram_nvram", ram, 0x4800))
+			memset(ram, 0, 0x4800);
 	}
 }
 

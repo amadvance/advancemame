@@ -49,22 +49,14 @@ static void jchan_mcu_run(void)
 
 	case 0x02 :
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0)) != 0) {
-			mame_fread(f, &mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_read(&mcu_ram[mcu_offset]);
 		logerror("(load NVRAM settings)\n");
 	}
 	break;
 
 	case 0x42 :
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0) {
-			mame_fwrite(f, &mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_write(&mcu_ram[mcu_offset]);
 		logerror("(save NVRAM settings)\n");
 	}
 	break;
@@ -392,6 +384,7 @@ static MACHINE_DRIVER_START(jchan)
 	MDRV_FRAMES_PER_SECOND(28636363.0 / (4 * 460 * 261))
 	MDRV_INTERLEAVE(10)
 	MDRV_MACHINE_RESET(jchan)
+	MDRV_NVRAM_HANDLER(toybox)
 	MDRV_VBLANK_DURATION(1349)
 
 	MDRV_SCREEN_SIZE(320, 261)

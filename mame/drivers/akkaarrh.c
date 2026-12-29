@@ -135,10 +135,8 @@ static WRITE8_HANDLER(akkaarrh_earom_control_w)
 static NVRAM_HANDLER(akkaarrh)
 {
 	if (read_or_write)
-		mame_fwrite(file, earom, sizeof(earom));
-	else if (file)
-		mame_fread(file, earom, sizeof(earom));
-	else
+		nvram_write(file, "earom", earom, sizeof(earom));
+	else if (!nvram_read(file, "earom", earom, sizeof(earom)))
 		memset(earom, 0xff, sizeof(earom));
 }
 

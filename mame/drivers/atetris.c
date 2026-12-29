@@ -240,6 +240,7 @@ static MACHINE_DRIVER_START(atetris)
 
 	MDRV_MACHINE_RESET(atetris)
 	MDRV_NVRAM_HANDLER(generic_1fill)
+	MDRV_NVRAM_TAG("eeprom")
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -274,6 +275,7 @@ static MACHINE_DRIVER_START(atetrsb2)
 
 	MDRV_MACHINE_RESET(atetris)
 	MDRV_NVRAM_HANDLER(generic_1fill)
+	MDRV_NVRAM_TAG("eeprom")
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

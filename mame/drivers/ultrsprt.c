@@ -215,11 +215,10 @@ ADDRESS_MAP_END
 
 static NVRAM_HANDLER(ultrsprt)
 {
-	if (read_or_write) EEPROM_save(file);
+	if (read_or_write) EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file) EEPROM_load(file);
-		else EEPROM_set_data(memory_region(REGION_USER2), 0x80);
+		if (!EEPROM_load(file, "eeprom")) EEPROM_set_data(memory_region(REGION_USER2), 0x80);
 	}
 }
 

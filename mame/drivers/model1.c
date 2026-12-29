@@ -1255,14 +1255,13 @@ static MACHINE_RESET(model1)
 static NVRAM_HANDLER(model1)
 {
 	if (read_or_write) {
-		mame_fwrite(file, model1_nvram, 0x10000);
-		mame_fwrite(file, io_backup, 0x100);
-	} else if (file) {
-		mame_fread(file, model1_nvram, 0x10000);
-		mame_fread(file, io_backup, 0x100);
+		nvram_write(file, "nvram", model1_nvram, 0x10000);
+		nvram_write(file, "ioboard_eeprom", io_backup, 0x100);
 	} else {
-		memset(model1_nvram, nvram_fill, 0x10000);
-		memset(io_backup, 0, 0x100);
+		if (!nvram_read(file, "nvram", model1_nvram, 0x10000))
+			memset(model1_nvram, nvram_fill, 0x10000);
+		if (!nvram_read(file, "ioboard_eeprom", io_backup, 0x100))
+			memset(io_backup, 0, 0x100);
 	}
 }
 

@@ -415,21 +415,13 @@ static void galpani3_mcu_run(void)
 	switch (mcu_command >> 8) {
 	case 0x02 : /* Read from NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0)) != 0) {
-			mame_fread(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_read(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
 	case 0x42 : /* Write to NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0) {
-			mame_fwrite(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_write(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
@@ -533,6 +525,7 @@ static MACHINE_DRIVER_START(galpani3)
 	MDRV_VBLANK_DURATION(0)
 
 	MDRV_MACHINE_RESET(galpani3)
+	MDRV_NVRAM_HANDLER(toybox)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)

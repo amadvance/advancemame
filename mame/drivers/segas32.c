@@ -813,13 +813,11 @@ static WRITE8_HANDLER(sound_dummy_w)
 static NVRAM_HANDLER(system32)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "mainpcb_eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file)
-			EEPROM_load(file);
-		else if (system32_default_eeprom != NULL)
+		if (!EEPROM_load(file, "mainpcb_eeprom") && system32_default_eeprom != NULL)
 			EEPROM_set_data(system32_default_eeprom, 0x80);
 	}
 }

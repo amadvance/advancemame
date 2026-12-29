@@ -40,10 +40,8 @@ static WRITE8_HANDLER(yawdim_oki_bank_w)
 static NVRAM_HANDLER(midyunit)
 {
 	if (read_or_write)
-		mame_fwrite(file, midyunit_cmos_ram, 0x8000);
-	else if (file)
-		mame_fread(file, midyunit_cmos_ram, 0x8000);
-	else
+		nvram_write(file, "nvram", midyunit_cmos_ram, 0x8000);
+	else if (!nvram_read(file, "nvram", midyunit_cmos_ram, 0x8000))
 		memset(midyunit_cmos_ram, 0, 0x8000);
 }
 

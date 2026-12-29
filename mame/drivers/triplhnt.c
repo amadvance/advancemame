@@ -23,8 +23,8 @@ static int triplhnt_cmos_coordinate(int offset)
 static NVRAM_HANDLER(triplhnt)
 {
 	if (read_or_write)
-		mame_fwrite(file, triplhnt_cmos, sizeof triplhnt_cmos);
-	else if (!file || mame_fread(file, triplhnt_cmos, sizeof triplhnt_cmos) != sizeof triplhnt_cmos)
+		nvram_write(file, "nvram", triplhnt_cmos, sizeof triplhnt_cmos);
+	else if (!nvram_read(file, "nvram", triplhnt_cmos, sizeof triplhnt_cmos))
 		memcpy(triplhnt_cmos, memory_region(REGION_USER1), sizeof triplhnt_cmos);
 	else if (triplhnt_cmos_coordinate(0) >= triplhnt_cmos_coordinate(4) ||
 		triplhnt_cmos_coordinate(2) >= triplhnt_cmos_coordinate(6)) {

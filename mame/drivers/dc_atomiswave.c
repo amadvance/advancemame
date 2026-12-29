@@ -319,15 +319,12 @@ static MACHINE_RESET(atomiswave)
 
 static NVRAM_HANDLER(atomiswave)
 {
-	if (!file)
+	if (read_or_write)
+		nvram_write(file, "sram", aw_sram, AW_NVRAM_SIZE);
+	else if (!nvram_read(file, "sram", aw_sram, AW_NVRAM_SIZE))
 		memset(aw_sram, 0, AW_NVRAM_SIZE);
-	else if (read_or_write)
-		mame_fwrite(file, aw_sram, AW_NVRAM_SIZE);
-	else
-		mame_fread(file, aw_sram, AW_NVRAM_SIZE);
 
-	if (file)
-		nvram_handler_intelflash(0, file, read_or_write);
+	nvram_handler_intelflash(0, file, "awflash", read_or_write);
 }
 
 INPUT_PORTS_START(atomiswave)

@@ -327,26 +327,35 @@ int x76f100_sda_read(void)
 	return m_sdar;
 }
 
-NVRAM_HANDLER(x76f100)
+/**
+ * Copy the image of the chip, with the same layout of the ROM dumps
+ */
+static void x76f100_set_image(const UINT8* image)
 {
+	memcpy(m_response_to_reset, image, sizeof(m_response_to_reset)); image += sizeof(m_response_to_reset);
+	memcpy(m_write_password, image, sizeof(m_write_password)); image += sizeof(m_write_password);
+	memcpy(m_read_password, image, sizeof(m_read_password)); image += sizeof(m_read_password);
+	memcpy(m_data, image, sizeof(m_data));
+}
+
+void x76f100_nvram(nvram_file* file, const char* tag, int read_or_write)
+{
+	UINT8 buffer[sizeof(m_response_to_reset) + sizeof(m_write_password) + sizeof(m_read_password) + sizeof(m_data)];
+	UINT8* pos = buffer;
+
 	if (read_or_write) {
-		mame_fwrite(file, m_response_to_reset, sizeof(m_response_to_reset));
-		mame_fwrite(file, m_write_password, sizeof(m_write_password));
-		mame_fwrite(file, m_read_password, sizeof(m_read_password));
-		mame_fwrite(file, m_data, sizeof(m_data));
-	} else if (file) {
-		mame_fread(file, m_response_to_reset, sizeof(m_response_to_reset));
-		mame_fread(file, m_write_password, sizeof(m_write_password));
-		mame_fread(file, m_read_password, sizeof(m_read_password));
-		mame_fread(file, m_data, sizeof(m_data));
+		memcpy(pos, m_response_to_reset, sizeof(m_response_to_reset)); pos += sizeof(m_response_to_reset);
+		memcpy(pos, m_write_password, sizeof(m_write_password)); pos += sizeof(m_write_password);
+		memcpy(pos, m_read_password, sizeof(m_read_password)); pos += sizeof(m_read_password);
+		memcpy(pos, m_data, sizeof(m_data));
+		nvram_write(file, tag, buffer, sizeof(buffer));
+	} else if (nvram_read(file, tag, buffer, sizeof(buffer))) {
+		x76f100_set_image(buffer);
 	} else if (x76f100_default) {
-		const UINT8* region = x76f100_default;
-		memcpy(m_response_to_reset, region, sizeof(m_response_to_reset)); region += sizeof(m_response_to_reset);
-		memcpy(m_write_password, region, sizeof(m_write_password)); region += sizeof(m_write_password);
-		memcpy(m_read_password, region, sizeof(m_read_password)); region += sizeof(m_read_password);
-		memcpy(m_data, region, sizeof(m_data));
+		x76f100_set_image(x76f100_default);
 	} else {
 		static const UINT8 response_to_reset[ 4 ] = { 0x19, 0x00, 0xaa, 0x55 };
+
 		memcpy(m_response_to_reset, response_to_reset, sizeof(m_response_to_reset));
 		memset(m_write_password, 0, sizeof(m_write_password));
 		memset(m_read_password, 0, sizeof(m_read_password));

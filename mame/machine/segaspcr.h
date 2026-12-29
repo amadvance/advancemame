@@ -15,7 +15,7 @@ enum {
 
 void segasp_card_init(int type);
 void segasp_card_reset(void);
-void nvram_handler_segasp_card(mame_file* file, int read_or_write);
+void nvram_handler_segasp_card(nvram_file* file, int read_or_write);
 
 /* poll the bar code reader, called at each frame */
 void segasp_card_update(void);

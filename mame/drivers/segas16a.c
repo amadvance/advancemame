@@ -535,9 +535,8 @@ static void sjryuko_lamp_changed_w(UINT8 changed, UINT8 newval)
 static NVRAM_HANDLER(system16a)
 {
 	if (read_or_write)
-		mame_fwrite(file, workram, 0x4000);
-	else if (file)
-		mame_fread(file, workram, 0x4000);
+		nvram_write(file, "nvram", workram, 0x4000);
+	else nvram_read(file, "nvram", workram, 0x4000);
 }
 
 static ADDRESS_MAP_START(system16a_map, ADDRESS_SPACE_PROGRAM, 16)

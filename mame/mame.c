@@ -47,7 +47,7 @@
  *             - calls mame_debug_init() [debugcpu.c] to set up the debugger
  *
  *         - calls config_load_settings() [config.c] to load the configuration file
- *         - calls nvram_load [machine/generic.c] to load NVRAM
+ *         - calls nvram_load [nvram.c] to load NVRAM
  *         - calls ui_init() [usrintrf.c] to initialize the user interface
  *         - begins resource tracking (level 2)
  *         - calls soft_reset() [mame.c] to reset all systems
@@ -56,7 +56,7 @@
  *
  *         - calls cpuexec_timeslice() [cpuexec.c] over and over until we exit
  *         - ends resource tracking (level 2), freeing all auto_mallocs and timers
- *         - calls the nvram_save() [machine/generic.c] to save NVRAM
+ *         - calls the nvram_save() [nvram.c] to save NVRAM
  *         - calls config_save_settings() [config.c] to save the game's configuration
  *         - calls all registered exit routines [mame.c]
  *         - ends resource tracking (level 1), freeing all auto_mallocs and timers

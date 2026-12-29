@@ -903,12 +903,10 @@ static WRITE8_HANDLER(fixeight_v25_eeprom_w)
 static NVRAM_HANDLER(fixeight)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else /* the default settings of the set */
+		if (!EEPROM_load(file, "eeprom")) /* the default settings of the set */
 			EEPROM_set_data(memory_region(REGION_USER1), 0x80);
 	}
 }
@@ -1741,12 +1739,11 @@ static NVRAM_HANDLER(bbakraid)
 	/* Pin 6 of 93C66 is connected to Gnd! */
 
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C66);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (bbakraid_unlimited_ver == 1)
 				EEPROM_set_data(bbakraid_unlimited_nvram, sizeof(bbakraid_unlimited_nvram));
 		}

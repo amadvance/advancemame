@@ -166,12 +166,10 @@ static READ16_HANDLER(system_r)
 static NVRAM_HANDLER(pzletime)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			/* a blank EEPROM cannot pass the factory calibration checks */
 			EEPROM_set_data(memory_region(REGION_USER2), 0x80);
 	}

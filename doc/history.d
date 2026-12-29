@@ -111,6 +111,11 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		a lot smaller, and they are completely checked before being loaded. A failed
 		save no longer reports success, and keeps the previous state. The states
 		saved by the previous versions cannot be loaded anymore.
+	) The NVRAM files are now standard ZIP files, with a file for each memory
+		of the game, using the same names and mostly the same contents of MAME.
+		They are written only if something is changed, and a failed save keeps
+		the previous file. The files of the previous versions cannot be loaded
+		anymore, and they are renamed adding `.old`.
 	) Added the save states to the CPS1, CPS2, CPS3, Neo Geo, Taito F2, PGM,
 		Incredible Technologies 32 bit, Seibu SPI, Midway and Taito 8080, and
 		Sony ZN games. Completed the save states of the games already supporting

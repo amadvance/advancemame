@@ -373,11 +373,11 @@ static WRITE16_HANDLER(smgp_excs_w)
 static NVRAM_HANDLER(xboard)
 {
 	if (read_or_write) {
-		mame_fwrite(file, backupram1, 0x4000);
-		mame_fwrite(file, backupram2, 0x4000);
-	} else if (file) {
-		mame_fread(file, backupram1, 0x4000);
-		mame_fread(file, backupram2, 0x4000);
+		nvram_write(file, "mainpcb_backup1", backupram1, 0x4000);
+		nvram_write(file, "mainpcb_backup2", backupram2, 0x4000);
+	} else {
+		nvram_read(file, "mainpcb_backup1", backupram1, 0x4000);
+		nvram_read(file, "mainpcb_backup2", backupram2, 0x4000);
 	}
 }
 

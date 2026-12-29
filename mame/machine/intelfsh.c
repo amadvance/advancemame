@@ -563,7 +563,7 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 	}
 }
 
-void nvram_handler_intelflash(int chip, mame_file* file, int read_or_write)
+void nvram_handler_intelflash(int chip, nvram_file* file, const char* tag, int read_or_write)
 {
 	struct flash_chip* c;
 	if (chip >= FLASH_CHIPS_MAX) {
@@ -580,29 +580,27 @@ void nvram_handler_intelflash(int chip, mame_file* file, int read_or_write)
 			UINT8* buffer;
 			int i;
 
-			if (!read_or_write && !file)
-				break;
 			buffer = malloc_or_die(c->size);
 			if (read_or_write) {
 				for (i = 0; i < c->size; ++i)
 					buffer[i] = memory[i ^ c->byte_xor];
-				mame_fwrite(file, buffer, c->size);
-			} else if (mame_fread(file, buffer, c->size) == c->size) {
+				nvram_write(file, tag, buffer, c->size);
+			} else if (nvram_read(file, tag, buffer, c->size)) {
 				for (i = 0; i < c->size; ++i)
 					memory[i ^ c->byte_xor] = buffer[i];
 			}
 			free(buffer);
 		} else if (read_or_write) {
-			mame_fwrite(file, c->flash_memory, c->size);
-		} else if (file) {
-			mame_fread(file, c->flash_memory, c->size);
+			nvram_write(file, tag, c->flash_memory, c->size);
+		} else {
+			nvram_read(file, tag, c->flash_memory, c->size);
 		}
 		break;
 	case 16 :
 		if (read_or_write) {
-			mame_fwrite_lsbfirst(file, c->flash_memory, c->size);
-		} else if (file) {
-			mame_fread_lsbfirst(file, c->flash_memory, c->size);
+			nvram_write16be(file, tag, c->flash_memory, c->size);
+		} else {
+			nvram_read16be(file, tag, c->flash_memory, c->size);
 		}
 		break;
 	}

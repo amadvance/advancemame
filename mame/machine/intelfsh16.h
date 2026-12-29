@@ -43,8 +43,8 @@ void intelfsh16_write(int chip, UINT32 offset, UINT16 data);
 void intelfsh16_reset(int chip); /* the reset pin: back to read array mode */
 
 /* the contents in the NVRAM file, as little endian words */
-void intelfsh16_nvram_load(int chip, mame_file* file);
-void intelfsh16_nvram_save(int chip, mame_file* file);
+void intelfsh16_nvram_load(int chip, nvram_file* file, const char* tag);
+void intelfsh16_nvram_save(int chip, nvram_file* file, const char* tag);
 
 #endif
 

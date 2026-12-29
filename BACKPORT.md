@@ -57,6 +57,13 @@ Do not add games whose `support/external/catver.ini` category is listed in `supp
    - When several games share an `INPUT_PORTS_START` definition, the names must be right for all of them. Otherwise add a definition with `PORT_INCLUDE` and `PORT_MODIFY` for the games with other functions (see `doa` and `vf2` in `mame/drivers/model2.c`).
    - In the games with pedals, number the buttons from `IPT_BUTTON1` without skipping the numbers of the pedals, even if MAME does it.
 
+7. **NVRAM Files Are ZIP Archives**: `nvram/<driver>.nv` contains a `nv1/<tag>` file for each device (see `mame/nvram.c`):
+   - Use the tag of the device in MAME, with `:` replaced by `_`: it's the name of the file that MAME writes in `nvram/<driver>/`. The generic handlers use `nvram`, `eeprom` for `nvram_handler_93C46`: set another tag of the generic ones with `MDRV_NVRAM_TAG()` after `MDRV_NVRAM_HANDLER()`. Never change the tag of an existing device, even if MAME does it, because the users lose its data.
+   - In a `NVRAM_HANDLER()` use `EEPROM_load()`, `EEPROM_save()`, `nvram_read()` and `nvram_write()` with a different tag for each device. Never test `file`: the load functions return `FALSE` if the device is missing, and the default must be set for that device only.
+   - Use the same contents of MAME when a simple conversion is enough, like `nvram_read16()` and `nvram_write16()` for the 16-bit memories, little-endian in the files, or `nvram_read16be()` and `nvram_write16be()` for the 16-bit flash memories, big-endian.
+   - Do not save again the ROMs: for a big flash memory already filled by the ROMs save only the changed pages with `nvram_write_pages()`, that creates a `<tag>/<offset>` file for each changed range (see `mame/drivers/atvtrack.c`), or skip the chips identical to their ROM (see `mame/drivers/ksys573.c`).
+   - The handler is called twice when saving, the first time only to compare the data, so it must not change the state of the machine.
+
 ---
 
 ## 3. AdvanceMAME Debug Options

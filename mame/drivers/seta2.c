@@ -287,12 +287,10 @@ ADDRESS_MAP_END
 static NVRAM_HANDLER(93C46_gundamex)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	} else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file) {
-			EEPROM_load(file);
-		} else {
+		if (!EEPROM_load(file, "eeprom")) {
 			int length;
 			UINT8* dat;
 

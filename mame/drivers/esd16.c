@@ -141,12 +141,10 @@ static WRITE16_HANDLER(esd_eeprom_w)
 static NVRAM_HANDLER(mchampdx)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			/* factory default settings because the game doesn't init them properly otherwise */
 			EEPROM_set_data(memory_region(REGION_USER1), memory_region_length(REGION_USER1));
 	}

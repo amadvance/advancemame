@@ -1084,12 +1084,12 @@ void mie_configure_eeprom(const UINT8* header)
 NVRAM_HANDLER(mie)
 {
 	if (read_or_write)
-		mame_fwrite(file, eeprom, sizeof(eeprom));
-	else if (file)
-		mame_fread(file, eeprom, sizeof(eeprom));
-	else if (mie_eeprom_default)
-		memcpy(eeprom, mie_eeprom_default, sizeof(eeprom));
-	else
-		memset(eeprom, 0xff, sizeof(eeprom));
+		nvram_write(file, "mie_eeprom", eeprom, sizeof(eeprom));
+	else if (!nvram_read(file, "mie_eeprom", eeprom, sizeof(eeprom))) {
+		if (mie_eeprom_default)
+			memcpy(eeprom, mie_eeprom_default, sizeof(eeprom));
+		else
+			memset(eeprom, 0xff, sizeof(eeprom));
+	}
 }
 

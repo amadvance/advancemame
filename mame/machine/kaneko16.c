@@ -2126,6 +2126,39 @@ void toxboy_handle_04_subcommand(UINT8 mcu_subcmd, UINT16* mcu_ram)
 
 void (*toybox_mcu_run)(void);
 
+/* EEPROM accessed only by the MCU, with the same byte order of MAME */
+static UINT8 toybox_eeprom[128];
+static int toybox_eeprom_valid;
+
+void toybox_nvram_read(UINT16* data)
+{
+	int i;
+
+	/* a missing EEPROM leaves the memory unchanged, and the game sets its defaults */
+	if (toybox_eeprom_valid)
+		for (i = 0; i < 128; i += 2)
+			data[i / 2] = (toybox_eeprom[i] << 8) | toybox_eeprom[i + 1];
+}
+
+void toybox_nvram_write(const UINT16* data)
+{
+	int i;
+
+	for (i = 0; i < 128; i += 2) {
+		toybox_eeprom[i] = data[i / 2] >> 8;
+		toybox_eeprom[i + 1] = data[i / 2] & 0xff;
+	}
+	toybox_eeprom_valid = TRUE;
+}
+
+NVRAM_HANDLER(toybox)
+{
+	if (!read_or_write)
+		toybox_eeprom_valid = nvram_read(file, "eeprom", toybox_eeprom, sizeof(toybox_eeprom));
+	else if (toybox_eeprom_valid)
+		nvram_write(file, "eeprom", toybox_eeprom, sizeof(toybox_eeprom));
+}
+
 static UINT16 toybox_mcu_com[4];
 
 void toybox_mcu_init(void)
@@ -2168,21 +2201,13 @@ void bloodwar_mcu_run(void)
 	switch (mcu_command >> 8) {
 	case 0x02 : /* Read from NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0)) != 0) {
-			mame_fread(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_read(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
 	case 0x42 : /* Write to NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0) {
-			mame_fwrite(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_write(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
@@ -2213,31 +2238,19 @@ void bonkadv_mcu_run(void)
 	switch (mcu_command >> 8) {
 	case 0x02 : /* Read from NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0)) != 0) {
-			mame_fread(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_read(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
 	case 0x42 : /* Write to NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0) {
-			mame_fwrite(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_write(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
 	case 0x43 : /* Initialize NVRAM - MCU writes Default Data Set directly to NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0) {
-			mame_fwrite(f, bonkadv_mcu_43, sizeof(bonkadv_mcu_43));
-			mame_fclose(f);
-		}
+		toybox_nvram_write(bonkadv_mcu_43);
 	}
 	break;
 
@@ -2290,21 +2303,13 @@ void gtmr_mcu_run(void)
 
 	case 0x02 : /* Read from NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0)) != 0) {
-			mame_fread(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_read(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 
 	case 0x42 : /* Write to NVRAM */
 	{
-		mame_file* f;
-		if ((f = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1)) != 0) {
-			mame_fwrite(f, &kaneko16_mcu_ram[mcu_offset], 128);
-			mame_fclose(f);
-		}
+		toybox_nvram_write(&kaneko16_mcu_ram[mcu_offset]);
 	}
 	break;
 

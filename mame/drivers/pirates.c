@@ -108,10 +108,10 @@ static struct EEPROM_interface eeprom_interface =
 
 static NVRAM_HANDLER(pirates)
 {
-	if (read_or_write) EEPROM_save(file);
+	if (read_or_write) EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface);
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

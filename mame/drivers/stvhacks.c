@@ -134,12 +134,11 @@ static int stv_default_eeprom_length;
 NVRAM_HANDLER(stv)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (memory_region_length(REGION_USER4) == 0x80)
 				EEPROM_set_data(memory_region(REGION_USER4), 0x80);
 			else if (stv_default_eeprom)

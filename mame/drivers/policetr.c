@@ -225,10 +225,10 @@ struct EEPROM_interface eeprom_interface_policetr =
 static NVRAM_HANDLER(policetr)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_policetr);
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

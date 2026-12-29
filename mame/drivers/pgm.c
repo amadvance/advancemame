@@ -6653,13 +6653,13 @@ static MACHINE_RESET(pgm_cave)
 static NVRAM_HANDLER(pgm_cave)
 {
 	if (read_or_write)
-		mame_fwrite(file, pgm_mainram, 0x20000);
-	else if (file)
-		mame_fread(file, pgm_mainram, 0x20000);
-	else if (memory_region(REGION_USER2))
-		memcpy(pgm_mainram, memory_region(REGION_USER2), 0x20000);
-	else
-		memset(pgm_mainram, 0, 0x20000);
+		nvram_write(file, "sram", pgm_mainram, 0x20000);
+	else if (!nvram_read(file, "sram", pgm_mainram, 0x20000)) {
+		if (memory_region(REGION_USER2))
+			memcpy(pgm_mainram, memory_region(REGION_USER2), 0x20000);
+		else
+			memset(pgm_mainram, 0, 0x20000);
+	}
 }
 
 static READ16_HANDLER(cave_asic_r)

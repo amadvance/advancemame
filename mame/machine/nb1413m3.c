@@ -161,11 +161,9 @@ INTERRUPT_GEN(nb1413m3_interrupt)
 NVRAM_HANDLER(nb1413m3)
 {
 	if (read_or_write)
-		mame_fwrite(file, nb1413m3_nvram, nb1413m3_nvram_size);
+		nvram_write(file, "nvram", nb1413m3_nvram, nb1413m3_nvram_size);
 	else {
-		if (file)
-			mame_fread(file, nb1413m3_nvram, nb1413m3_nvram_size);
-		else
+		if (!nvram_read(file, "nvram", nb1413m3_nvram, nb1413m3_nvram_size))
 			memset(nb1413m3_nvram, 0, nb1413m3_nvram_size);
 	}
 }

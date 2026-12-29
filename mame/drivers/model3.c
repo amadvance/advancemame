@@ -1167,15 +1167,14 @@ static void settings_single_cabinet(void)
 static NVRAM_HANDLER(model3)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
-		mame_fwrite(file, backup_ram, 0x20000);
+		EEPROM_save(file, "eeprom");
+		nvram_write(file, "backup", backup_ram, 0x20000);
 	} else {
 		EEPROM_init(&eeprom_interface);
 		/* with all ones some games start with the maximum number of credits */
-		memset(backup_ram, 0, 0x20000);
-		if (file) {
-			EEPROM_load(file);
-			mame_fread(file, backup_ram, 0x20000);
+		if (!nvram_read(file, "backup", backup_ram, 0x20000))
+			memset(backup_ram, 0, 0x20000);
+		if (EEPROM_load(file, "eeprom")) {
 			/* the settings of L.A. Machineguns have another format, without the network */
 			if (default_settings && default_settings != lamachin_settings)
 				settings_single_cabinet();

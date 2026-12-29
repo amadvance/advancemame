@@ -24,9 +24,6 @@ typedef enum {
 /* initialize mc146818 emulation, call only once at beginning */
 void mc146818_init(MC146818_TYPE type);
 
-/* loads data from standard nvram file */
-void mc146818_load(void);
-
 /* loads data from file stream */
 void mc146818_load_stream(mame_file* file);
 
@@ -35,9 +32,6 @@ void mc146818_set_time(void);
 
 /* sets realtime clock to given time */
 void mc146818_set_gmtime(struct tm* tmtime);
-
-/* saves data into standard nvram file */
-void mc146818_save(void);
 
 /* saves data into file stream */
 void mc146818_save_stream(mame_file* file);

@@ -2440,6 +2440,7 @@ static MACHINE_DRIVER_START(gtmr)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
 	MDRV_MACHINE_RESET(gtmr)
+	MDRV_NVRAM_HANDLER(toybox)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)
@@ -2655,12 +2656,11 @@ static NVRAM_HANDLER(shogwarr)
 	int isbrap = (!strcmp(Machine->gamedrv->name, "brapboysj") || !strcmp(Machine->gamedrv->name, "brapboys"));
 
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (isbrap)
 				EEPROM_set_data(brapboys_default_eeprom, 128);
 			else

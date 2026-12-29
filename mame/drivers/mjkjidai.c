@@ -127,13 +127,11 @@ static WRITE8_HANDLER(keyboard_select_w)
 static UINT8* nvram;
 static size_t nvram_size;
 
-void nvram_handler_mjkjidai(mame_file* file, int read_or_write)
+void nvram_handler_mjkjidai(nvram_file* file, int read_or_write)
 {
 	if (read_or_write)
-		mame_fwrite(file, nvram, nvram_size);
-	else if (file)
-		mame_fread(file, nvram, nvram_size);
-	else {
+		nvram_write(file, "nvram", nvram, nvram_size);
+	else if (!nvram_read(file, "nvram", nvram, nvram_size)) {
 		nvram_init_count = 1;
 	}
 }

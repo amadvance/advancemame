@@ -208,9 +208,10 @@ static VIDEO_UPDATE(vega)
 static NVRAM_HANDLER(vega)
 {
 	int offset;
-	nvram_handler_at28c16_0(file, read_or_write);
-	/* Unprogrammed EEPROM cells read high, including settings the game has not written. */
-	if (!read_or_write && !file)
+
+	if (read_or_write)
+		at28c16_save(0, file, "at28c16");
+	else if (!at28c16_load(0, file, "at28c16"))
 		for (offset = 0; offset < 0x800 / 4; ++offset)
 			at28c16_32le_0_w(offset, 0xffffffff, 0);
 }

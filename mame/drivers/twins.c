@@ -343,10 +343,8 @@ static void spider_i2c_write(int data)
 static NVRAM_HANDLER(spider)
 {
 	if (read_or_write)
-		mame_fwrite(file, spider_eeprom, sizeof(spider_eeprom));
-	else if (file)
-		mame_fread(file, spider_eeprom, sizeof(spider_eeprom));
-	else
+		nvram_write(file, "i2cmem", spider_eeprom, sizeof(spider_eeprom));
+	else if (!nvram_read(file, "i2cmem", spider_eeprom, sizeof(spider_eeprom)))
 		memcpy(spider_eeprom, memory_region(REGION_USER1), sizeof(spider_eeprom));
 }
 

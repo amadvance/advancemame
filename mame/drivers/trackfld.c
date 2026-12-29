@@ -54,7 +54,7 @@ static int we_flipped_the_switch;
 static NVRAM_HANDLER(trackfld)
 {
 	if (read_or_write) {
-		mame_fwrite(file, nvram, nvram_size);
+		nvram_write(file, "nvram", nvram, nvram_size);
 
 		if (we_flipped_the_switch) {
 			input_port_entry* in;
@@ -77,8 +77,7 @@ static NVRAM_HANDLER(trackfld)
 			we_flipped_the_switch = 0;
 		}
 	} else {
-		if (file) {
-			mame_fread(file, nvram, nvram_size);
+		if (nvram_read(file, "nvram", nvram, nvram_size)) {
 			we_flipped_the_switch = 0;
 		} else {
 			input_port_entry* in;
@@ -105,10 +104,9 @@ static NVRAM_HANDLER(trackfld)
 static NVRAM_HANDLER(mastkin)
 {
 	if (read_or_write)
-		mame_fwrite(file, nvram, nvram_size);
+		nvram_write(file, "nvram", nvram, nvram_size);
 	else {
-		if (file)
-			mame_fread(file, nvram, nvram_size);
+		nvram_read(file, "nvram", nvram, nvram_size);
 	}
 }
 

@@ -847,12 +847,10 @@ static MACHINE_RESET(wheelfir)
 static NVRAM_HANDLER(wheelfir)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else if (memory_region(REGION_USER1)) /* Power Ball has no default content, its game initializes it */
+		if (!EEPROM_load(file, "eeprom") && memory_region(REGION_USER1)) /* Power Ball has no default content, its game initializes it */
 			EEPROM_set_data(memory_region(REGION_USER1), 0x80);
 	}
 }

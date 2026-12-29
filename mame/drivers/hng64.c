@@ -1091,19 +1091,19 @@ static DRIVER_INIT(hng64)
 static NVRAM_HANDLER(hng64)
 {
 	if (read_or_write)
-		mame_fwrite(file, hng64_sram, 0x4000);
-	else if (file)
-		mame_fread(file, hng64_sram, 0x4000);
-	else if (memory_region(REGION_USER7)) {
-		const UINT8* data = memory_region(REGION_USER7);
-		int i;
+		nvram_write(file, "nvram", hng64_sram, 0x4000);
+	else if (!nvram_read(file, "nvram", hng64_sram, 0x4000)) {
+		if (memory_region(REGION_USER7)) {
+			const UINT8* data = memory_region(REGION_USER7);
+			int i;
 
-		/* The defaults are byte dumps of the big-endian SRAM. */
-		for (i = 0; i < 0x4000 / 4; ++i)
-			hng64_sram[i] = ((UINT32)data[4 * i] << 24) | ((UINT32)data[4 * i + 1] << 16)
-				| ((UINT32)data[4 * i + 2] << 8) | data[4 * i + 3];
-	} else
-		memset(hng64_sram, 0, 0x4000);
+			/* The defaults are byte dumps of the big-endian SRAM. */
+			for (i = 0; i < 0x4000 / 4; ++i)
+				hng64_sram[i] = ((UINT32)data[4 * i] << 24) | ((UINT32)data[4 * i + 1] << 16)
+					| ((UINT32)data[4 * i + 2] << 8) | data[4 * i + 3];
+		} else
+			memset(hng64_sram, 0, 0x4000);
+	}
 }
 
 static DRIVER_INIT(hng64_shoot)

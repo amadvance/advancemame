@@ -28,13 +28,10 @@ static struct {
 
 NVRAM_HANDLER(tandy1000)
 {
-	if (file == NULL) {
-		/* init only */
-	} else if (read_or_write) {
-		mame_fwrite(file, eeprom.ee, sizeof(eeprom.ee));
-	} else {
-		mame_fread(file, eeprom.ee, sizeof(eeprom.ee));
-	}
+	if (read_or_write)
+		nvram_write(file, "eeprom", eeprom.ee, sizeof(eeprom.ee));
+	else
+		nvram_read(file, "eeprom", eeprom.ee, sizeof(eeprom.ee));
 }
 
 static int tandy1000_read_eeprom(void)

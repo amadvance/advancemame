@@ -419,10 +419,8 @@ void midway_serial_pic2_w(UINT8 data)
 NVRAM_HANDLER(midway_serial_pic2)
 {
 	if (read_or_write)
-		mame_fwrite(file, pic.nvram, sizeof(pic.nvram));
-	else if (file)
-		mame_fread(file, pic.nvram, sizeof(pic.nvram));
-	else
+		nvram_write(file, "ioasic", pic.nvram, sizeof(pic.nvram));
+	else if (!nvram_read(file, "ioasic", pic.nvram, sizeof(pic.nvram)))
 		memcpy(pic.nvram, pic.default_nvram, sizeof(pic.nvram));
 }
 

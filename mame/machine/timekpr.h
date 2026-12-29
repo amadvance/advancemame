@@ -22,6 +22,7 @@ extern void timekeeper_init(int chip, int type, UINT8* data);
 
 /* nvram handlers */
 
+extern void timekeeper_nvram(int chip, nvram_file* file, const char* tag, int read_or_write);
 extern NVRAM_HANDLER(timekeeper_0);
 
 /* 16bit memory handlers */

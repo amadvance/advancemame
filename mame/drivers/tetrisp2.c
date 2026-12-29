@@ -90,11 +90,9 @@ static size_t tetrisp2_nvram_size;
 NVRAM_HANDLER(tetrisp2)
 {
 	if (read_or_write)
-		mame_fwrite(file, tetrisp2_nvram, tetrisp2_nvram_size);
+		nvram_write(file, "nvram", tetrisp2_nvram, tetrisp2_nvram_size);
 	else {
-		if (file)
-			mame_fread(file, tetrisp2_nvram, tetrisp2_nvram_size);
-		else {
+		if (!nvram_read(file, "nvram", tetrisp2_nvram, tetrisp2_nvram_size)) {
 			/* fill in the default values */
 			memset(tetrisp2_nvram, 0, tetrisp2_nvram_size);
 		}

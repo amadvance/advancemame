@@ -953,10 +953,10 @@ static NVRAM_HANDLER(iteagle)
 	int i;
 
 	if (read_or_write) {
-		EEPROM_save(file);
-		mame_fwrite(file, rtc, sizeof(rtc));
-		mame_fwrite(file, pool_nvram, sizeof(pool_nvram));
-		mame_fwrite(file, cmos, sizeof(cmos));
+		EEPROM_save(file, "pci_0a.0_eeprom");
+		nvram_write(file, "pci_08.0_eagle2_rtc", rtc, sizeof(rtc));
+		nvram_write(file, "pci_08.0_eagle1_bram", pool_nvram, sizeof(pool_nvram));
+		nvram_write(file, "pci_06.0_eagle1_rtc", cmos, sizeof(cmos));
 		return;
 	}
 
@@ -966,13 +966,11 @@ static NVRAM_HANDLER(iteagle)
 	cmos[0xa] = 0x20;
 	cmos[0xb] = 2;
 	EEPROM_init(&eeprom_interface_93C46);
-	if (file) {
-		EEPROM_load(file);
-		mame_fread(file, rtc, sizeof(rtc));
-		mame_fread(file, pool_nvram, sizeof(pool_nvram));
-		mame_fread(file, cmos, sizeof(cmos));
+	nvram_read(file, "pci_08.0_eagle2_rtc", rtc, sizeof(rtc));
+	nvram_read(file, "pci_08.0_eagle1_bram", pool_nvram, sizeof(pool_nvram));
+	nvram_read(file, "pci_06.0_eagle1_rtc", cmos, sizeof(cmos));
+	if (EEPROM_load(file, "pci_0a.0_eeprom"))
 		return;
-	}
 
 	defaults[4] |= eeprom_hw;
 	defaults[0xe] = version;

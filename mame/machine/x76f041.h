@@ -18,7 +18,7 @@ extern void x76f041_rst_write(int chip, int rst);
 extern void x76f041_scl_write(int chip, int scl);
 extern void x76f041_sda_write(int chip, int sda);
 extern int x76f041_sda_read(int chip);
-extern NVRAM_HANDLER(x76f041_0);
+extern void x76f041_nvram(int chip, nvram_file* file, const char* tag, int read_or_write);
 
 #endif
 

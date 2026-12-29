@@ -55,9 +55,8 @@ ADDRESS_MAP_END
 static NVRAM_HANDLER(targeth_mcu)
 {
 	if (read_or_write)
-		mame_fwrite(file, memory_region(REGION_CPU2), 0x8000);
-	else if (file)
-		mame_fread(file, memory_region(REGION_CPU2), 0x8000);
+		nvram_write(file, "gaelco_ds5002fp_sram", memory_region(REGION_CPU2), 0x8000);
+	else nvram_read(file, "gaelco_ds5002fp_sram", memory_region(REGION_CPU2), 0x8000);
 }
 
 static MACHINE_RESET(targeth_mcu)

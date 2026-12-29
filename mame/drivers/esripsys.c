@@ -710,10 +710,8 @@ static DRIVER_INIT(esripsys)
 static NVRAM_HANDLER(esripsys)
 {
 	if (read_or_write)
-		mame_fwrite(file, cmos_ram, CMOS_RAM_SIZE);
-	else if (file)
-		mame_fread(file, cmos_ram, CMOS_RAM_SIZE);
-	else
+		nvram_write(file, "nvram", cmos_ram, CMOS_RAM_SIZE);
+	else if (!nvram_read(file, "nvram", cmos_ram, CMOS_RAM_SIZE))
 		memset(cmos_ram, 0x00, CMOS_RAM_SIZE);
 }
 

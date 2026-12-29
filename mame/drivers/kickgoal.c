@@ -205,12 +205,11 @@ static unsigned char kickgoal_default_eeprom_type1[128] = {
 static NVRAM_HANDLER(kickgoal)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (kickgoal_default_eeprom) /* Sane Defaults */
 				EEPROM_set_data(kickgoal_default_eeprom, kickgoal_default_eeprom_length);
 		}

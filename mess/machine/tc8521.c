@@ -153,6 +153,19 @@ void tc8521_save_stream(mame_file* file)
 	}
 }
 
+void tc8521_nvram(nvram_file* file, int read_or_write)
+{
+	if (read_or_write) {
+		nvram_write(file, "rtc", rtc.registers, sizeof(rtc.registers));
+		nvram_write(file, "rtc_alarm_outputs", &rtc.alarm_outputs, sizeof(rtc.alarm_outputs));
+		nvram_write(file, "rtc_counter", &rtc.thirty_two_hz_counter, sizeof(rtc.thirty_two_hz_counter));
+	} else {
+		nvram_read(file, "rtc", rtc.registers, sizeof(rtc.registers));
+		nvram_read(file, "rtc_alarm_outputs", &rtc.alarm_outputs, sizeof(rtc.alarm_outputs));
+		nvram_read(file, "rtc_counter", &rtc.thirty_two_hz_counter, sizeof(rtc.thirty_two_hz_counter));
+	}
+}
+
 static void tc8521_set_alarm_output(void)
 {
 	unsigned char alarm_output;

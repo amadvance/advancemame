@@ -219,11 +219,9 @@ static NVRAM_HANDLER(exidy440)
 {
 	if (read_or_write)
 		/* the EEROM lives in the uppermost 8k of the top bank */
-		mame_fwrite(file, &memory_region(REGION_CPU1)[0x10000 + 15 * 0x4000 + 0x2000], 0x2000);
+		nvram_write(file, "nvram", &memory_region(REGION_CPU1)[0x10000 + 15 * 0x4000 + 0x2000], 0x2000);
 	else {
-		if (file)
-			mame_fread(file, &memory_region(REGION_CPU1)[0x10000 + 15 * 0x4000 + 0x2000], 0x2000);
-		else
+		if (!nvram_read(file, "nvram", &memory_region(REGION_CPU1)[0x10000 + 15 * 0x4000 + 0x2000], 0x2000))
 			memset(&memory_region(REGION_CPU1)[0x10000 + 15 * 0x4000 + 0x2000], 0, 0x2000);
 	}
 }

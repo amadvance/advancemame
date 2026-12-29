@@ -289,7 +289,7 @@ static NVRAM_HANDLER(bmc_nvram)
 	int i;
 
 	if (read_or_write)
-		mame_fwrite(file, stats_ram, stats_ram_size);
+		nvram_write(file, "nvram", stats_ram, stats_ram_size);
 	else
 
 #ifdef NVRAM_HACK
@@ -300,9 +300,7 @@ static NVRAM_HANDLER(bmc_nvram)
 			init_stats(bmc_nv3, 0xfe2);
 		}
 #else
-	if (file)
-		mame_fread(file, stats_ram, stats_ram_size);
-	else
+	if (!nvram_read(file, "nvram", stats_ram, stats_ram_size))
 
 		for (i = 0; i < stats_ram_size; i++)
 			stats_ram[i] = 0xff;

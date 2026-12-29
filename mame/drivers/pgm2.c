@@ -328,9 +328,8 @@ static INTERRUPT_GEN(pgm2_vblank)
 }
 static NVRAM_HANDLER(pgm2)
 {
-	if (read_or_write) mame_fwrite(file, sram, 0x10000);
-	else if (file) mame_fread(file, sram, 0x10000);
-	else memcpy(sram, memory_region(REGION_USER2), 0x10000);
+	if (read_or_write) nvram_write(file, "maincpu_sram", sram, 0x10000);
+	else if (!nvram_read(file, "maincpu_sram", sram, 0x10000)) memcpy(sram, memory_region(REGION_USER2), 0x10000);
 }
 static MEMCARD_HANDLER(pgm2)
 {

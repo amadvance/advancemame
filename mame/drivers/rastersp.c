@@ -1076,9 +1076,8 @@ static void scsi_init(void)
 
 static NVRAM_HANDLER(rastersp)
 {
-	if (read_or_write) mame_fwrite(file, m_nvram8, sizeof(m_nvram8));
-	else if (file) mame_fread(file, m_nvram8, sizeof(m_nvram8));
-	else memcpy(m_nvram8, memory_region(REGION_USER3), sizeof(m_nvram8));
+	if (read_or_write) nvram_write(file, "nvram", m_nvram8, sizeof(m_nvram8));
+	else if (!nvram_read(file, "nvram", m_nvram8, sizeof(m_nvram8))) memcpy(m_nvram8, memory_region(REGION_USER3), sizeof(m_nvram8));
 }
 
 static PALETTE_INIT(rastersp)

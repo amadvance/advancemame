@@ -120,13 +120,13 @@ VIDEO_UPDATE(eolith16)
 	}
 }
 
-void nvram_handler_eolith16_eeprom(mame_file* file, int read_or_write)
+void nvram_handler_eolith16_eeprom(nvram_file* file, int read_or_write)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C66);
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

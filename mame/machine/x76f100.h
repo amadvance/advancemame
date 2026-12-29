@@ -17,7 +17,7 @@ extern void x76f100_rst_write(int rst);
 extern void x76f100_scl_write(int scl);
 extern void x76f100_sda_write(int sda);
 extern int x76f100_sda_read(void);
-extern NVRAM_HANDLER(x76f100);
+extern void x76f100_nvram(nvram_file* file, const char* tag, int read_or_write);
 
 #endif
 

@@ -328,12 +328,10 @@ static struct EEPROM_interface galastrm_eeprom_interface =
 static NVRAM_HANDLER(galastrm)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&galastrm_eeprom_interface);
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			EEPROM_set_data(default_eeprom, 128);
 	}
 }

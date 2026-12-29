@@ -284,11 +284,10 @@ ADDRESS_MAP_END
 static NVRAM_HANDLER(gekisou)
 {
 	if (read_or_write)
-		mame_fwrite(file, equites_workram, 0x1000);
+		nvram_write(file, "nvram", equites_workram, 0x1000);
 	else {
 		memset(equites_workram, 0, 0x1000);
-		if (file)
-			mame_fread(file, equites_workram, 0x1000);
+		nvram_read(file, "nvram", equites_workram, 0x1000);
 	}
 }
 

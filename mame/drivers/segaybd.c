@@ -307,9 +307,8 @@ static VIDEO_UPDATE(rchase)
 static NVRAM_HANDLER(yboard)
 {
 	if (read_or_write)
-		mame_fwrite(file, backupram, 0x4000);
-	else if (file)
-		mame_fread(file, backupram, 0x4000);
+		nvram_write(file, "backupram", backupram, 0x4000);
+	else nvram_read(file, "backupram", backupram, 0x4000);
 }
 
 static UINT8 pdriftl_link_ram[0x800];

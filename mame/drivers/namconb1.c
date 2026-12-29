@@ -377,28 +377,20 @@ static WRITE32_HANDLER(namconb_cpureg_w)
 
 static NVRAM_HANDLER(namconb1)
 {
+	/* the 8 bits EEPROM is on a big-endian bus of 32 bits */
+	UINT8 data[NB1_NVMEM_SIZE];
 	int i;
-	UINT8 data[4];
 	if (read_or_write) {
-		for ( i = 0; i < NB1_NVMEM_SIZE / 4; i++ ) {
-			UINT32 dword = nvmem32[i];
-			data[0] = dword >> 24;
-			data[1] = (dword & 0x00ff0000) >> 16;
-			data[2] = (dword & 0x0000ff00) >> 8;
-			data[3] = dword & 0xff;
-			mame_fwrite(file, data, 4);
-		}
+		for ( i = 0; i < NB1_NVMEM_SIZE; i++ )
+			data[i] = nvmem32[i / 4] >> (24 - 8 * (i % 4));
+		nvram_write(file, "eeprom", data, sizeof(data));
+	} else if (nvram_read(file, "eeprom", data, sizeof(data))) {
+		for ( i = 0; i < NB1_NVMEM_SIZE; i += 4 )
+			nvmem32[i / 4] = ((UINT32)data[i] << 24) | (data[i + 1] << 16) | (data[i + 2] << 8) | data[i + 3];
 	} else {
-		if (file) {
-			for ( i = 0; i < NB1_NVMEM_SIZE / 4; i++ ) {
-				mame_fread(file, data, 4);
-				nvmem32[i] = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
-			}
-		} else {
-			memset(nvmem32, 0x00, NB1_NVMEM_SIZE);
-			if (namcos2_gametype == NAMCONB1_GUNBULET) {
-				nvmem32[0] = 0x0f260f26; /* default gun calibration */
-			}
+		memset(nvmem32, 0x00, NB1_NVMEM_SIZE);
+		if (namcos2_gametype == NAMCONB1_GUNBULET) {
+			nvmem32[0] = 0x0f260f26; /* default gun calibration */
 		}
 	}
 } /* namconb1 */

@@ -404,12 +404,10 @@ static MACHINE_RESET(mlc)
 static NVRAM_HANDLER(stadhr96)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			/* factory settings, otherwise it asks to push the test switch */
 			EEPROM_set_data(memory_region(REGION_USER1), memory_region_length(REGION_USER1));
 	}

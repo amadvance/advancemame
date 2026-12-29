@@ -250,24 +250,22 @@ static struct EEPROM_interface pang3_eeprom_interface =
 static NVRAM_HANDLER(qsound)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&qsound_eeprom_interface);
 
-		if (file)
-			EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 
 static NVRAM_HANDLER(pang3)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&pang3_eeprom_interface);
 
-		if (file)
-			EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 
@@ -4125,6 +4123,7 @@ static MACHINE_DRIVER_START(ganbare)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_VBLANK_INT(ganbare_interrupt, 1)
 	MDRV_NVRAM_HANDLER(timekeeper_0)
+	MDRV_NVRAM_TAG("m48t35")
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(forgottn)

@@ -947,20 +947,20 @@ static MACHINE_RESET(spi)
  */
 static NVRAM_HANDLER(spi)
 {
-	nvram_handler_intelflash(0, file, read_or_write);
-	nvram_handler_intelflash(1, file, read_or_write);
+	nvram_handler_intelflash(0, file, "soundflash1", read_or_write);
+	nvram_handler_intelflash(1, file, "soundflash2", read_or_write);
 	if (read_or_write)
-		DS2404_save(file);
-	else if (file)
-		DS2404_load(file);
+		DS2404_save(file, "ds2404");
+	else
+		DS2404_load(file, "ds2404");
 }
 
 static NVRAM_HANDLER(sxx2e)
 {
 	if (read_or_write)
-		DS2404_save(file);
-	else if (file)
-		DS2404_load(file);
+		DS2404_save(file, "ds2404");
+	else
+		DS2404_load(file, "ds2404");
 }
 
 /* the EEPROM; no file: from its ROM if there is one, else blank. The */
@@ -971,10 +971,8 @@ static NVRAM_HANDLER(sxx2e)
 static NVRAM_HANDLER(sxx2f)
 {
 	if (read_or_write)
-		EEPROM_save(file);
-	else if (file)
-		EEPROM_load(file);
-	else if (memory_region(REGION_USER3)) {
+		EEPROM_save(file, "eeprom");
+	else if (!EEPROM_load(file, "eeprom") && memory_region(REGION_USER3)) {
 		UINT8 data[0x80];
 		const UINT8* rom = memory_region(REGION_USER3);
 		int i;

@@ -294,27 +294,20 @@ static ADDRESS_MAP_START(io_secmod_map, ADDRESS_SPACE_IO, 32)
 	AM_RANGE(0x0c84, 0x0c87) AM_READWRITE(ks0164_status_r, ks0164_ctrl_w)
 ADDRESS_MAP_END
 
-void nvram_handler_flashroms(mame_file* file, int read_or_write)
+static NVRAM_HANDLER(flashroms)
 {
-	if (read_or_write) {
-		/* point to game settings */
-		UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
-		UINT8 tmp[0x10000];
-		int i;
+	/* point to game settings */
+	UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
+	UINT8 tmp[0x10000];
+	int i;
 
+	if (read_or_write) {
 		/* save the new settings */
 		for ( i = 0; i < 0x10000; i++ )
 			tmp[i] = rom[WORD_XOR_BE(i)];
 
-		mame_fwrite(file, tmp, 0x10000);
-	} else if (file) {
-		/* point to game settings */
-		UINT8* rom = (UINT8*)memory_region(REGION_USER1) + 0x1c00000 + 0x380000;
-		UINT8 tmp[0x10000];
-		int i;
-
-		mame_fread(file, tmp, 0x10000);
-
+		nvram_write(file, "flash7_settings", tmp, 0x10000);
+	} else if (nvram_read(file, "flash7_settings", tmp, 0x10000)) {
 		/* overlap the default settings with the saved ones */
 		for ( i = 0; i < 0x10000; i++ )
 			rom[WORD_XOR_BE(i)] = tmp[i];

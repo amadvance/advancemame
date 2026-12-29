@@ -398,13 +398,11 @@ static UINT8 default_eeprom[128] = {
 static NVRAM_HANDLER(superchs)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&superchs_eeprom_interface);
 
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			EEPROM_set_data(default_eeprom, 128); /* Default the wheel setup values */
 	}
 }

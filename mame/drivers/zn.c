@@ -485,12 +485,12 @@ static ADDRESS_MAP_START(zn_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0xfffe0130, 0xfffe0133) AM_WRITENOP
 ADDRESS_MAP_END
 
-static NVRAM_HANDLER(zn_eeprom)
+static void zn_eeprom_default(void)
 {
 	const UINT8* defaults = memory_region(REGION_USER6);
 	int i;
-	nvram_handler_at28c16_0(file, read_or_write);
-	if (!read_or_write && !file && defaults) {
+
+	if (defaults) {
 		/*
 		 * Keep the native EEPROM's state registration and ID bytes while
 		 * supplying the game's factory settings on the first boot.
@@ -499,6 +499,14 @@ static NVRAM_HANDLER(zn_eeprom)
 			at28c16_32le_0_w(i / 4, defaults[i] | (defaults[i + 1] << 8) |
 				(defaults[i + 2] << 16) | ((UINT32)defaults[i + 3] << 24), 0);
 	}
+}
+
+static NVRAM_HANDLER(zn_eeprom)
+{
+	if (read_or_write)
+		at28c16_save(0, file, "at28c16");
+	else if (!at28c16_load(0, file, "at28c16"))
+		zn_eeprom_default();
 }
 
 static void zn_postload(void)
@@ -1377,13 +1385,10 @@ MACHINE_RESET(coh1000ta)
 static NVRAM_HANDLER(coh1000ta)
 {
 	nvram_handler_at28c16_0(file, read_or_write);
-	if (read_or_write) {
-		mame_fwrite(file, taitofx1_eeprom1, taitofx1_eeprom_size1);
-	} else if (file) {
-		mame_fread(file, taitofx1_eeprom1, taitofx1_eeprom_size1);
-	} else {
+	if (read_or_write)
+		nvram_write(file, "eeprom1", taitofx1_eeprom1, taitofx1_eeprom_size1);
+	else if (!nvram_read(file, "eeprom1", taitofx1_eeprom1, taitofx1_eeprom_size1))
 		memset(taitofx1_eeprom1, 0, taitofx1_eeprom_size1);
-	}
 }
 
 static ADDRESS_MAP_START(fx1a_sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -1512,13 +1517,23 @@ MACHINE_RESET(coh1000tb)
 
 static NVRAM_HANDLER(coh1000tb)
 {
+	/* the 8 bits FRAM is on the low byte of each 16 bits word */
+	UINT32* fram = (UINT32*)taitofx1_eeprom1;
+	UINT8 buffer[0x200];
+	int i;
+
 	nvram_handler_at28c16_0(file, read_or_write);
 	if (read_or_write) {
-		mame_fwrite(file, taitofx1_eeprom1, taitofx1_eeprom_size1);
-	} else if (file) {
-		mame_fread(file, taitofx1_eeprom1, taitofx1_eeprom_size1);
+		for ( i = 0; i < 0x200; i += 2 ) {
+			buffer[i] = fram[i / 2];
+			buffer[i + 1] = fram[i / 2] >> 16;
+		}
+		nvram_write(file, "fm1208s", buffer, sizeof(buffer));
 	} else {
 		memset(taitofx1_eeprom1, 0xff, taitofx1_eeprom_size1);
+		if (nvram_read(file, "fm1208s", buffer, sizeof(buffer)))
+			for ( i = 0; i < 0x200; i += 2 )
+				fram[i / 2] = 0xff00ff00 | buffer[i] | ((UINT32)buffer[i + 1] << 16);
 	}
 }
 
@@ -1877,21 +1892,22 @@ static void gnet_flash_default(void)
 
 static NVRAM_HANDLER(taitogn)
 {
+	static const char* const flash_tag[GNET_FLASHES] = { "firm", "zoomprog", "wave0", "wave1", "wave2" };
 	int i;
 
-	nvram_handler_at28c16_0(file, read_or_write);
 	if (read_or_write) {
+		at28c16_save(0, file, "at28c16");
 		for ( i = 0; i < GNET_FLASHES; ++i )
-			intelfsh16_nvram_save(i, file);
-	} else if (file) {
-		for ( i = 0; i < GNET_FLASHES; ++i )
-			intelfsh16_nvram_load(i, file);
+			intelfsh16_nvram_save(i, file, flash_tag[i]);
 	} else {
 		/* the EEPROM starts erased (0xff) as in MAME: Zooo takes the */
 		/* 0x00 contents for the request to enter the test mode */
-		for ( i = 0; i < 0x800; i += 4 )
-			at28c16_32le_0_w(i / 4, 0xffffffff, 0);
+		if (!at28c16_load(0, file, "at28c16"))
+			for ( i = 0; i < 0x800; i += 4 )
+				at28c16_32le_0_w(i / 4, 0xffffffff, 0);
 		gnet_flash_default();
+		for ( i = 0; i < GNET_FLASHES; ++i )
+			intelfsh16_nvram_load(i, file, flash_tag[i]);
 	}
 }
 
@@ -3014,26 +3030,27 @@ static WRITE32_HANDLER(nbajamex_bank_w)
 
 static NVRAM_HANDLER(coh1000a)
 {
-	nvram_handler_zn_eeprom(file, read_or_write);
-	if (!read_or_write && !file && (!strcmp(Machine->gamedrv->name, "jdredd") || !strcmp(Machine->gamedrv->name, "jdreddb"))) {
-		int i;
-		/*
-		 * Judge Dredd needs a blank EEPROM erased to 0xff, as in current MAME:
-		 * all zeros pass its checksum and leave the gun calibration at zero,
-		 * and the game then divides by zero at the first gun read and halts;
-		 * with 0xff it reports the bad NVRAM and restores the defaults on START
-		 */
-		for ( i = 0; i < 0x800; i += 4 )
-			at28c16_32le_0_w(i / 4, 0xffffffff, 0);
+	if (read_or_write)
+		at28c16_save(0, file, "at28c16");
+	else if (!at28c16_load(0, file, "at28c16")) {
+		if (!strcmp(Machine->gamedrv->name, "jdredd") || !strcmp(Machine->gamedrv->name, "jdreddb")) {
+			int i;
+			/*
+			 * Judge Dredd needs a blank EEPROM erased to 0xff, as in current MAME:
+			 * all zeros pass its checksum and leave the gun calibration at zero,
+			 * and the game then divides by zero at the first gun read and halts;
+			 * with 0xff it reports the bad NVRAM and restores the defaults on START
+			 */
+			for ( i = 0; i < 0x800; i += 4 )
+				at28c16_32le_0_w(i / 4, 0xffffffff, 0);
+		} else
+			zn_eeprom_default();
 	}
 	if (nbajamex_eeprom != 0) {
-		if (read_or_write) {
-			mame_fwrite(file, nbajamex_eeprom, nbajamex_eeprom_size);
-		} else if (file) {
-			mame_fread(file, nbajamex_eeprom, nbajamex_eeprom_size);
-		} else {
+		if (read_or_write)
+			nvram_write(file, "71256", nbajamex_eeprom, nbajamex_eeprom_size);
+		else if (!nvram_read(file, "71256", nbajamex_eeprom, nbajamex_eeprom_size))
 			memset(nbajamex_eeprom, 0xff, nbajamex_eeprom_size);
-		}
 	}
 }
 

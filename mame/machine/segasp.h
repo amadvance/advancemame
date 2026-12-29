@@ -43,7 +43,7 @@ void segasp_uart_connect(int index, void (*write)(int index, UINT8 data));
 void segasp_uart_send(int index, const UINT8* data, unsigned size);
 
 /* eeprom is the default data of the serial EEPROM of the ROM board */
-void nvram_handler_segasp_board(mame_file* file, int read_or_write, const UINT8* eeprom);
+void nvram_handler_segasp_board(nvram_file* file, int read_or_write, const UINT8* eeprom);
 
 /* devices over the ROM space, reached by the registers of the cartridge */
 int segasp_board_device(UINT32 offset);

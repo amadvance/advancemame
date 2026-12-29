@@ -657,11 +657,9 @@ static struct YM2610interface ym2610_interface =
 static NVRAM_HANDLER(bbusters)
 {
 	if (read_or_write) {
-		mame_fwrite(file, eprom_data, 0x80);
+		nvram_write(file, "eeprom", eprom_data, 0x80);
 	} else {
-		if (file)
-			mame_fread(file, eprom_data, 0x80);
-		else
+		if (!nvram_read(file, "eeprom", eprom_data, 0x80))
 			memset(eprom_data, 0xff, 0x80);
 	}
 }

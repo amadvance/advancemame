@@ -381,12 +381,11 @@ WRITE16_HANDLER(metmqstr_eeprom_msb_w)
 NVRAM_HANDLER(cave)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (cave_default_eeprom) /* Set the EEPROM to Factory Defaults */
 				EEPROM_set_data(cave_default_eeprom, cave_default_eeprom_length);
 		}
@@ -412,12 +411,11 @@ static struct EEPROM_interface eeprom_interface_93C46_8bit =
 NVRAM_HANDLER(korokoro)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46_8bit);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (cave_default_eeprom) /* Set the EEPROM to Factory Defaults */
 				EEPROM_set_data(cave_default_eeprom, cave_default_eeprom_length);
 		}

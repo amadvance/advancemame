@@ -138,19 +138,18 @@ static int init_eeprom_count;
 static NVRAM_HANDLER(mitchell)
 {
 	if (read_or_write) {
-		EEPROM_save(file); /* EEPROM */
+		EEPROM_save(file, "eeprom"); /* EEPROM */
 		if (nvram_size) /* Super Pang, Block Block */
-			mame_fwrite(file, nvram, nvram_size); /* NVRAM */
+			nvram_write(file, "nvram", nvram, nvram_size); /* NVRAM */
 	} else {
 		EEPROM_init(&eeprom_interface);
 
-		if (file) {
+		if (EEPROM_load(file, "eeprom")) /* EEPROM */
 			init_eeprom_count = 0;
-			EEPROM_load(file); /* EEPROM */
-			if (nvram_size) /* Super Pang, Block Block */
-				mame_fread(file, nvram, nvram_size); /* NVRAM */
-		} else
+		else
 			init_eeprom_count = 1000; /* for Super Pang */
+		if (nvram_size) /* Super Pang, Block Block */
+			nvram_read(file, "nvram", nvram, nvram_size); /* NVRAM */
 	}
 }
 

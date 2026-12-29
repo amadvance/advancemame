@@ -349,15 +349,10 @@ WRITE8_HANDLER(gg_psg_w)
 
 NVRAM_HANDLER(sms)
 {
-	if (file) {
-		if (read_or_write) {
-			if (smsNVRAMSaved) {
-				mame_fwrite(file, smsNVRam, sizeof(UINT8) * NVRAM_SIZE);
-			}
-		} else {
-			mame_fread(file, smsNVRam, sizeof(UINT8) * NVRAM_SIZE);
-		}
-	} else {
+	if (read_or_write) {
+		if (smsNVRAMSaved)
+			nvram_write(file, "nvram", smsNVRam, sizeof(UINT8) * NVRAM_SIZE);
+	} else if (!nvram_read(file, "nvram", smsNVRam, sizeof(UINT8) * NVRAM_SIZE)) {
 		/* initially zero out SRAM */
 		memset(smsNVRam, 0, sizeof(UINT8) * NVRAM_SIZE);
 	}

@@ -648,15 +648,12 @@ static INTERRUPT_GEN(sigmab98_vblank_interrupt)
 static NVRAM_HANDLER(sigmab98)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
-		mame_fwrite(file, nvram, NVRAM_SIZE);
+		EEPROM_save(file, "eeprom");
+		nvram_write(file, "nvram", nvram, NVRAM_SIZE);
 	} else {
 		EEPROM_init(&eeprom_interface_93C46);
-
-		if (file) {
-			EEPROM_load(file);
-			mame_fread(file, nvram, NVRAM_SIZE);
-		} else
+		EEPROM_load(file, "eeprom");
+		if (!nvram_read(file, "nvram", nvram, NVRAM_SIZE))
 			memset(nvram, 0, NVRAM_SIZE);
 	}
 }

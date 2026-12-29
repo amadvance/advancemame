@@ -272,7 +272,7 @@ static OPBASE_HANDLER(dkmb_opbase)
 
 static NVRAM_HANDLER(dkmb)
 {
-	nvram_handler_intelflash(0, file, read_or_write);
+	nvram_handler_intelflash(0, file, "flash", read_or_write);
 }
 
 /* flash RY/BY# status, bit 7 = ready, the program and the erase complete at once */

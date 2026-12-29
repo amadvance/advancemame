@@ -112,12 +112,11 @@ NVRAM_HANDLER(pce)
 	void* pce_save_ram = &memory_region(REGION_CPU1)[0x1EE000];
 
 	if (read_or_write) {
-		mame_fwrite(file, pce_save_ram, 0x2000);
+		nvram_write(file, "nvram", pce_save_ram, 0x2000);
 	} else {
 		/* load battery backed memory from disk */
 		memset(pce_save_ram, 0, 0x2000);
-		if (file)
-			mame_fread(file, pce_save_ram, 0x2000);
+		nvram_read(file, "nvram", pce_save_ram, 0x2000);
 	}
 }
 

@@ -302,7 +302,7 @@ void timekeeper_init(int chip, int type, UINT8* data)
 	mame_timer_adjust(timer, duration, chip, duration);
 }
 
-static void timekeeper_nvram(int chip, mame_file* file, int read_or_write)
+void timekeeper_nvram(int chip, nvram_file* file, const char* tag, int read_or_write)
 {
 	struct timekeeper_chip* c;
 	if (chip >= MAX_TIMEKEEPER_CHIPS) {
@@ -312,18 +312,16 @@ static void timekeeper_nvram(int chip, mame_file* file, int read_or_write)
 	c = &timekeeper[ chip ];
 
 	if (read_or_write) {
-		mame_fwrite(file, c->data, c->size);
+		nvram_write(file, tag, c->data, c->size);
 	} else {
-		if (file) {
-			mame_fread(file, c->data, c->size);
-		}
+		nvram_read(file, tag, c->data, c->size);
 		counters_to_ram(chip);
 	}
 }
 
 NVRAM_HANDLER(timekeeper_0)
 {
-	timekeeper_nvram(0, file, read_or_write);
+	timekeeper_nvram(0, file, nvram_tag("m48t58"), read_or_write);
 }
 
 static UINT8 timekeeper_read(UINT32 chip, offs_t offset)

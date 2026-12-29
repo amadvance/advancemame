@@ -480,13 +480,13 @@ NAMCO_C7X_HARDWARE
 static NVRAM_HANDLER(namcofl)
 {
 	if (read_or_write)
-		mame_fwrite(file, generic_nvram, generic_nvram_size);
-	else if (file)
-		mame_fread(file, generic_nvram, generic_nvram_size);
-	else if (memory_region(REGION_USER5))
-		memcpy(generic_nvram, memory_region(REGION_USER5), generic_nvram_size);
-	else
-		memset(generic_nvram, 0xff, generic_nvram_size);
+		nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size)) {
+		if (memory_region(REGION_USER5))
+			memcpy(generic_nvram, memory_region(REGION_USER5), generic_nvram_size);
+		else
+			memset(generic_nvram, 0xff, generic_nvram_size);
+	}
 }
 
 static MACHINE_DRIVER_START(sysfl)

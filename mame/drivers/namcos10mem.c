@@ -1419,16 +1419,13 @@ static MACHINE_RESET(namcos10)
 static NVRAM_HANDLER(namcos10)
 {
 	if (ns10_board == NS10_MEMM) {
-		if (read_or_write)
-			nvram_handler_intelflash(0, file, 1);
-		else if (file)
-			nvram_handler_intelflash(0, file, 0);
+		nvram_handler_intelflash(0, file, "nand", read_or_write);
 	} else {
 		UINT8* nv = memory_region(REGION_USER3) + NAND_NV_OFFSET;
 		if (read_or_write)
-			mame_fwrite(file, nv, NAND_NV_SIZE);
-		else if (file)
-			mame_fread(file, nv, NAND_NV_SIZE);
+			nvram_write(file, "nand0_settings", nv, NAND_NV_SIZE);
+		else
+			nvram_read(file, "nand0_settings", nv, NAND_NV_SIZE);
 	}
 }
 

@@ -199,16 +199,10 @@ WRITE16_HANDLER(neogeo_select_game_vectors)
 
 NVRAM_HANDLER(neogeo)
 {
-	if (read_or_write) {
-		/* Save the SRAM settings */
-		mame_fwrite_msbfirst(file, neogeo_sram16, 0x2000);
-	} else {
-		/* Load the SRAM settings for this game */
-		if (file)
-			mame_fread_msbfirst(file, neogeo_sram16, 0x2000);
-		else
-			memset(neogeo_sram16, 0, 0x10000);
-	}
+	if (read_or_write)
+		nvram_write16(file, "saveram", neogeo_sram16, 0x10000);
+	else if (!nvram_read16(file, "saveram", neogeo_sram16, 0x10000))
+		memset(neogeo_sram16, 0, 0x10000);
 }
 
 /**

@@ -507,10 +507,8 @@ static WRITE8_HANDLER(mcu_data_w)
 static NVRAM_HANDLER(system18)
 {
 	if (read_or_write)
-		mame_fwrite(file, workram, 0x4000);
-	else if (file)
-		mame_fread(file, workram, 0x4000);
-	else
+		nvram_write(file, "nvram", workram, 0x4000);
+	else if (!nvram_read(file, "nvram", workram, 0x4000))
 		/* the games keep state in the work RAM across resets (desertbr uses it to pick */
 		/* the decompression tables at boot), so it must start cleared like in MAME */
 		memset(workram, 0, 0x4000);

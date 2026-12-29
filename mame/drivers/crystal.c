@@ -1318,13 +1318,13 @@ INPUT_PORTS_END
 static NVRAM_HANDLER(crystal)
 {
 	if (read_or_write)
-		mame_fwrite(file, generic_nvram32, generic_nvram_size);
-	else if (file)
-		mame_fread(file, generic_nvram32, generic_nvram_size);
-	else if (memory_region(REGION_USER3) && memory_region_length(REGION_USER3) == generic_nvram_size)
-		memcpy(generic_nvram32, memory_region(REGION_USER3), generic_nvram_size);
-	else
-		memset(generic_nvram32, 0xff, generic_nvram_size); /* donghaer and maldaiza need it to create valid defaults */
+		nvram_write(file, "nvram", generic_nvram32, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram32, generic_nvram_size)) {
+		if (memory_region(REGION_USER3) && memory_region_length(REGION_USER3) == generic_nvram_size)
+			memcpy(generic_nvram32, memory_region(REGION_USER3), generic_nvram_size);
+		else
+			memset(generic_nvram32, 0xff, generic_nvram_size); /* donghaer and maldaiza need it to create valid defaults */
+	}
 }
 
 static struct VR0Interface vr0_interface =

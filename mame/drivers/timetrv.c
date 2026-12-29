@@ -409,10 +409,10 @@ ADDRESS_MAP_END
 static NVRAM_HANDLER(timetrv)
 {
 	if (read_or_write)
-		mame_fwrite(file, eeprom, 0x800);
+		nvram_write(file, "eeprom", eeprom, 0x800);
 	else {
 		memset(eeprom, 0xff, 0x800);
-		if (file) mame_fread(file, eeprom, 0x800);
+		nvram_read(file, "eeprom", eeprom, 0x800);
 	}
 }
 

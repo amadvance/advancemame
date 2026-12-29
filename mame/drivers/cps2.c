@@ -709,12 +709,11 @@ static struct EEPROM_interface cps2_eeprom_interface =
 static NVRAM_HANDLER(cps2)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&cps2_eeprom_interface);
 
-		if (file)
-			EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

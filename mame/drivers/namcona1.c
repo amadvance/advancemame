@@ -244,11 +244,9 @@ static UINT8 namcona1_nvmem[NA1_NVRAM_SIZE];
 static NVRAM_HANDLER(namcosna1)
 {
 	if (read_or_write) {
-		mame_fwrite(file, namcona1_nvmem, NA1_NVRAM_SIZE);
+		nvram_write(file, "eeprom", namcona1_nvmem, NA1_NVRAM_SIZE);
 	} else {
-		if (file) {
-			mame_fread(file, namcona1_nvmem, NA1_NVRAM_SIZE);
-		} else {
+		if (!nvram_read(file, "eeprom", namcona1_nvmem, NA1_NVRAM_SIZE)) {
 			memset(namcona1_nvmem, 0x00, NA1_NVRAM_SIZE);
 
 			switch (namcona1_gametype) {

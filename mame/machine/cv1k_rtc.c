@@ -354,10 +354,11 @@ void cv1k_rtc_init(void)
 	cmd_stream_pos = current_cmd = m_latch = m_reset_line = m_clock_line = 0;
 	timer_pulse(TIME_IN_HZ(1), 0, rtc_tick);
 }
-void cv1k_rtc_nvram(mame_file* file, int write)
+void cv1k_rtc_nvram(nvram_file* file, int write)
 {
-	if (!file) memset(rtc9701_data, 0xff, sizeof(rtc9701_data));
-	else if (write) mame_fwrite(file, rtc9701_data, sizeof(rtc9701_data));
-	else mame_fread(file, rtc9701_data, sizeof(rtc9701_data));
+	if (write)
+		nvram_write16(file, "eeprom", rtc9701_data, sizeof(rtc9701_data));
+	else if (!nvram_read16(file, "eeprom", rtc9701_data, sizeof(rtc9701_data)))
+		memset(rtc9701_data, 0xff, sizeof(rtc9701_data));
 }
 

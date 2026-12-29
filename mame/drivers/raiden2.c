@@ -2307,13 +2307,13 @@ ADDRESS_MAP_END
 static NVRAM_HANDLER(r2dx_v33)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else if (memory_region(REGION_USER3))
-			EEPROM_set_data(memory_region(REGION_USER3), 0x80);
+		if (!EEPROM_load(file, "eeprom")) {
+			if (memory_region(REGION_USER3))
+				EEPROM_set_data(memory_region(REGION_USER3), 0x80);
+		}
 	}
 }
 

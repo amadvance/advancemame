@@ -435,14 +435,13 @@ static struct EEPROM_interface eeprom_interface =
 static NVRAM_HANDLER(eeprom)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface);
 
-		if (file) {
+		if (EEPROM_load(file, "eeprom"))
 			init_eeprom_count = 0;
-			EEPROM_load(file);
-		} else
+		else
 			init_eeprom_count = 10;
 	}
 }
@@ -537,14 +536,13 @@ static struct EEPROM_interface thndrx2_eeprom_interface =
 static NVRAM_HANDLER(thndrx2)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&thndrx2_eeprom_interface);
 
-		if (file) {
+		if (EEPROM_load(file, "eeprom"))
 			init_eeprom_count = 0;
-			EEPROM_load(file);
-		} else
+		else
 			init_eeprom_count = 10;
 	}
 }

@@ -465,14 +465,13 @@ static int init_eeprom_count;
 static NVRAM_HANDLER(konamigx_93C46)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) {
+		if (EEPROM_load(file, "eeprom"))
 			init_eeprom_count = 0;
-			EEPROM_load(file);
-		} else {
+		else {
 			init_eeprom_count = 10;
 
 			/* factory default to prevent booting upside down with an invisible error */

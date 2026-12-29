@@ -635,13 +635,13 @@ struct EEPROM_interface zeropnt2_eeprom_interface =
  */
 };
 
-void nvram_handler_zeropnt2(mame_file* file, int read_or_write)
+void nvram_handler_zeropnt2(nvram_file* file, int read_or_write)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&zeropnt2_eeprom_interface);
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

@@ -312,25 +312,11 @@ WRITE8_HANDLER(europc_rtc_w)
 	}
 }
 
-static void europc_rtc_load_stream(mame_file* file)
-{
-	mame_fread(file, europc_rtc.data, sizeof(europc_rtc.data));
-}
-
-static void europc_rtc_save_stream(mame_file* file)
-{
-	mame_fwrite(file, europc_rtc.data, sizeof(europc_rtc.data));
-}
-
 NVRAM_HANDLER(europc_rtc)
 {
-	if (file == NULL) {
-		/* init only */
-	} else if (read_or_write) {
-		europc_rtc_save_stream(file);
-	} else {
-		europc_rtc_load_stream(file);
+	if (read_or_write)
+		nvram_write(file, "rtc", europc_rtc.data, sizeof(europc_rtc.data));
+	else if (nvram_read(file, "rtc", europc_rtc.data, sizeof(europc_rtc.data)))
 		europc_rtc_set_time();
-	}
 }
 

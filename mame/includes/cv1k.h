@@ -9,7 +9,7 @@
 #define CV1K_H
 void cv1k_flash_init(int region);
 void cv1k_flash_hard_reset(void);
-void cv1k_flash_nvram(mame_file* file, int write);
+void cv1k_flash_nvram(nvram_file* file, int write);
 UINT8 cv1k_flash_ready_r(void);
 UINT8 cv1k_flash_io_r(void);
 void cv1k_flash_enab_w(UINT8 data);
@@ -17,7 +17,7 @@ void cv1k_flash_cmd_w(UINT8 data);
 void cv1k_flash_addr_w(UINT8 data);
 void cv1k_flash_data_w(UINT8 data);
 void cv1k_rtc_init(void);
-void cv1k_rtc_nvram(mame_file* file, int write);
+void cv1k_rtc_nvram(nvram_file* file, int write);
 void cv1k_rtc_write_bit(int state);
 int cv1k_rtc_read_bit(void);
 void cv1k_rtc_set_cs_line(int state);

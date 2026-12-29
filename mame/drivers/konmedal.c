@@ -286,9 +286,8 @@ static PALETTE_INIT(konmedal)
 }
 static NVRAM_HANDLER(konmedal)
 {
-	if (read_or_write) mame_fwrite(file, generic_nvram, generic_nvram_size);
-	else if (file) mame_fread(file, generic_nvram, generic_nvram_size);
-	else {
+	if (read_or_write) nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size)) {
 		memset(generic_nvram, 0, generic_nvram_size);
 		/* Factory signatures let a fresh board pass its battery-backed RAM check. */
 		generic_nvram[0x303] = 0xff;

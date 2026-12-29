@@ -612,31 +612,39 @@ int x76f041_sda_read(int chip)
 	return c->sdar;
 }
 
-static void x76f041_nvram(int chip, mame_file* file, int read_or_write)
+void x76f041_nvram(int chip, nvram_file* file, const char* tag, int read_or_write)
 {
 	struct x76f041_chip* c = &x76f041[ chip ];
+	struct {
+		void* data;
+		size_t size;
+	} const field[] = {
+		{ c->response_to_reset, sizeof(c->response_to_reset) },
+		{ c->write_password, sizeof(c->write_password) },
+		{ c->read_password, sizeof(c->read_password) },
+		{ c->configuration_password, sizeof(c->configuration_password) },
+		{ c->configuration_registers, sizeof(c->configuration_registers) },
+		{ c->data, sizeof(c->data) }
+	};
+	UINT8 buffer[sizeof(c->response_to_reset) + sizeof(c->write_password) + sizeof(c->read_password)
+		+ sizeof(c->configuration_password) + sizeof(c->configuration_registers) + sizeof(c->data)];
+	UINT8* pos = buffer;
+	int i;
 
-	if (read_or_write) {
-		mame_fwrite(file, c->response_to_reset, sizeof(c->response_to_reset));
-		mame_fwrite(file, c->write_password, sizeof(c->write_password));
-		mame_fwrite(file, c->read_password, sizeof(c->read_password));
-		mame_fwrite(file, c->configuration_password, sizeof(c->configuration_password));
-		mame_fwrite(file, c->configuration_registers, sizeof(c->configuration_registers));
-		mame_fwrite(file, c->data, sizeof(c->data));
-	} else if (file) {
-		mame_fread(file, c->response_to_reset, sizeof(c->response_to_reset));
-		mame_fread(file, c->write_password, sizeof(c->write_password));
-		mame_fread(file, c->read_password, sizeof(c->read_password));
-		mame_fread(file, c->configuration_password, sizeof(c->configuration_password));
-		mame_fread(file, c->configuration_registers, sizeof(c->configuration_registers));
-		mame_fread(file, c->data, sizeof(c->data));
-	} else {
+	if (!read_or_write && !nvram_read(file, tag, buffer, sizeof(buffer))) {
 		x76f041_load_rom(c);
+		return;
 	}
-}
 
-NVRAM_HANDLER(x76f041_0)
-{
-	x76f041_nvram(0, file, read_or_write);
+	for (i = 0; i < ARRAY_LENGTH(field); ++i) {
+		if (read_or_write)
+			memcpy(pos, field[i].data, field[i].size);
+		else
+			memcpy(field[i].data, pos, field[i].size);
+		pos += field[i].size;
+	}
+
+	if (read_or_write)
+		nvram_write(file, tag, buffer, sizeof(buffer));
 }
 

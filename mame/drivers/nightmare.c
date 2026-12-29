@@ -65,10 +65,8 @@ static void eeprom_clock_w(int state)
 static NVRAM_HANDLER(nightmare)
 {
 	if (read_or_write)
-		mame_fwrite(file, eeprom_data, sizeof(eeprom_data));
-	else if (file)
-		mame_fread(file, eeprom_data, sizeof(eeprom_data));
-	else
+		nvram_write(file, "eeprom", eeprom_data, sizeof(eeprom_data));
+	else if (!nvram_read(file, "eeprom", eeprom_data, sizeof(eeprom_data)))
 		/* Factory settings include the checksums needed to boot without service setup. */
 		memcpy(eeprom_data, memory_region(REGION_USER1), sizeof(eeprom_data));
 }

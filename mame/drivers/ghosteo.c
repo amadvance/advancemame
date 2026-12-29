@@ -279,9 +279,8 @@ void s3c2410_i2c_scl_w(int device, int state)
 
 static NVRAM_HANDLER(ghosteo)
 {
-	if (read_or_write) mame_fwrite(file, eeprom, sizeof(eeprom));
-	else if (file) mame_fread(file, eeprom, sizeof(eeprom));
-	else memset(eeprom, 0xff, sizeof(eeprom));
+	if (read_or_write) nvram_write(file, "i2cmem", eeprom, sizeof(eeprom));
+	else if (!nvram_read(file, "i2cmem", eeprom, sizeof(eeprom))) memset(eeprom, 0xff, sizeof(eeprom));
 }
 static int qs_bank;
 static WRITE32_HANDLER(sound_w)

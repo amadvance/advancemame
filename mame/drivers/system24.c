@@ -1189,12 +1189,12 @@ static DRIVER_INIT(roughrac)
 
 static NVRAM_HANDLER(system24)
 {
-	if (!track_size || !file)
+	if (!track_size)
 		return;
 	if (read_or_write)
-		mame_fwrite(file, memory_region(REGION_USER2), 2 * track_size);
+		nvram_write(file, "floppy", memory_region(REGION_USER2), 2 * track_size);
 	else
-		mame_fread(file, memory_region(REGION_USER2), 2 * track_size);
+		nvram_read(file, "floppy", memory_region(REGION_USER2), 2 * track_size);
 }
 
 static MACHINE_RESET(system24)

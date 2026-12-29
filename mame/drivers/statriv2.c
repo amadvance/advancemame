@@ -145,20 +145,16 @@ PALETTE_INIT(statriv2)
 static NVRAM_HANDLER(statriv2)
 {
 	if (read_or_write)
-		mame_fwrite(file, generic_nvram, generic_nvram_size);
-	else if (file)
-		mame_fread(file, generic_nvram, generic_nvram_size);
-	else
+		nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size))
 		memcpy(generic_nvram, statriv2_default_eeprom, 0x100);
 }
 
 static NVRAM_HANDLER(quaquiz2)
 {
 	if (read_or_write)
-		mame_fwrite(file, generic_nvram, generic_nvram_size);
-	else if (file)
-		mame_fread(file, generic_nvram, generic_nvram_size);
-	else
+		nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size))
 		memcpy(generic_nvram, quaquiz2_default_eeprom, 0x100);
 }
 

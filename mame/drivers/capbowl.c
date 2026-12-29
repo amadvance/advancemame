@@ -161,10 +161,8 @@ static void firqhandler(int irq)
 static NVRAM_HANDLER(capbowl)
 {
 	if (read_or_write)
-		mame_fwrite(file, generic_nvram, generic_nvram_size);
-	else if (file)
-		mame_fread(file, generic_nvram, generic_nvram_size);
-	else {
+		nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size)) {
 		/*
 		 * invalidate nvram to make the game initialize it.
 		 * A 0xff fill will cause the game to malfunction, so we use a

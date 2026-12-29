@@ -722,7 +722,13 @@ Configuration
 		dir_artwork - Multi directory specification for the
 			zipped `artwork` files. Only the zipped format
 			is supported.
-		dir_nvram - Single directory for `nvram` files.
+		dir_nvram - Single directory for `nvram` files. They are the
+			contents of the memories kept by the games when
+			powered off, in the ZIP format, with a file named
+			`nv1/TAG` for each device, like `nv1/eeprom`. If a
+			file is not valid, or it's in the format of the
+			previous versions, it's renamed adding `.old`,
+			and the game starts with the default values.
 		dir_memcard - Single directory for `memcard` files.
 		dir_hi - Single directory for `hi` files.
 		dir_inp - Single directory for `inp` files.

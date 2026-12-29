@@ -1866,12 +1866,11 @@ static struct EEPROM_interface eeprom_interface_tattass =
 static NVRAM_HANDLER(tattass)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		int len;
 		EEPROM_init(&eeprom_interface_tattass);
-		if (file) EEPROM_load(file);
-		else memcpy(EEPROM_get_data_pointer(&len), tattass_default_eprom, 0x160);
+		if (!EEPROM_load(file, "eeprom")) memcpy(EEPROM_get_data_pointer(&len), tattass_default_eprom, 0x160);
 	}
 }
 

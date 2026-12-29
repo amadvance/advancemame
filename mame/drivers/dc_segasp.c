@@ -270,10 +270,8 @@ static MACHINE_RESET(segasp)
 static NVRAM_HANDLER(segasp)
 {
 	if (read_or_write)
-		EEPROM_save(file);
-	else if (file)
-		EEPROM_load(file);
-	else
+		EEPROM_save(file, "main_eeprom");
+	else if (!EEPROM_load(file, "main_eeprom"))
 		EEPROM_set_data(memory_region(REGION_USER3), memory_region_length(REGION_USER3));
 	nvram_handler_segasp_board(file, read_or_write, memory_region(REGION_USER4));
 	nvram_handler_segasp_card(file, read_or_write);

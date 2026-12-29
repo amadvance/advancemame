@@ -458,8 +458,8 @@ static NVRAM_HANDLER(cedar_magnet)
 	 * The writable disk image holds both game code and persistent settings.
 	 * A first run must retain its ROM contents rather than zero-filling it.
 	 */
-	if (read_or_write) mame_fwrite(file, memory_region(REGION_USER1), CED_SAVE_SIZE);
-	else if (file) mame_fread(file, memory_region(REGION_USER1), CED_SAVE_SIZE);
+	if (read_or_write) nvram_write(file, "flop_floppy_nvram", memory_region(REGION_USER1), CED_SAVE_SIZE);
+	else nvram_read(file, "flop_floppy_nvram", memory_region(REGION_USER1), CED_SAVE_SIZE);
 }
 
 static UINT8 sound_command, sound_pending, sound_ctc_irq[2], ay1_porta;

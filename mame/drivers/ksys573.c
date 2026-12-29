@@ -318,7 +318,8 @@
  *   also acts as start to cast the line, and the reel switch is on the player 1
  *   button 2.
  * - The onboard flash is a single 16MB region, with the eight chips in the
- *   order of the flash banks.
+ *   order of the flash banks. The chips identical to their ROM are not saved in
+ *   the NVRAM.
  * - The visible area is limited to the display range set by the game, without
  *   the black borders, and the default visible area of each game is the one
  *   used during the game play.
@@ -337,9 +338,13 @@
 #include "machine/x76f041.h"
 #include "sound/psx.h"
 #include "sound/cdda.h"
+#include <zlib.h>
 
 #define FLASH_CHIPS (8)
 #define FLASH_SIZE (0x200000)
+
+static int flash_has_rom; /* if the flash is filled by the ROMs, and not installed from the CD */
+static UINT32 flash_rom_crc[FLASH_CHIPS];
 
 static int has_cassette;
 static UINT32 start1_alias;
@@ -352,16 +357,32 @@ static int h8_clk;
 
 static NVRAM_HANDLER(konami573)
 {
+	/* each pair of chips is a bank of 16 bits, with the low byte in the first one */
+	static const char* const flash_tag[FLASH_CHIPS] = {
+		"29f016a.31m", "29f016a.27m", "29f016a.31l", "29f016a.27l",
+		"29f016a.31j", "29f016a.27j", "29f016a.31h", "29f016a.27h"
+	};
 	int i;
 
-	nvram_handler_timekeeper_0(file, read_or_write);
+	timekeeper_nvram(0, file, "m48t58", read_or_write);
 
 	if (has_cassette) {
-		nvram_handler_x76f041_0(file, read_or_write);
+		x76f041_nvram(0, file, "cassette_game_eeprom", read_or_write);
 	}
 
 	for ( i = 0; i < FLASH_CHIPS; i++ ) {
-		nvram_handler_intelflash(i, file, read_or_write);
+		/*
+		 * A chip identical to its ROM is not saved, to not store again the whole ROMs.
+		 * Then if it's missing there is nothing to load, and it isn't an error.
+		 */
+		if (flash_has_rom) {
+			if (read_or_write) {
+				if (crc32(0, intelflash_getmemptr(i), FLASH_SIZE) == flash_rom_crc[i])
+					continue;
+			} else if (nvram_get_size(file, flash_tag[i]) == 0)
+				continue;
+		}
+		nvram_handler_intelflash(i, file, flash_tag[i], read_or_write);
 	}
 }
 
@@ -944,6 +965,8 @@ static void flash_init(void)
 	int i;
 	UINT8* data = memory_region(REGION_USER3);
 
+	flash_has_rom = data != 0;
+
 	/* games installed from CD start with an erased flash */
 	if (data == 0) {
 		data = auto_malloc(FLASH_CHIPS * FLASH_SIZE);
@@ -952,6 +975,8 @@ static void flash_init(void)
 
 	for ( i = 0; i < FLASH_CHIPS; i++ ) {
 		intelflash_init(i, FLASH_FUJITSU_29F016A, data + (i * FLASH_SIZE));
+		if (flash_has_rom)
+			flash_rom_crc[i] = crc32(0, data + (i * FLASH_SIZE), FLASH_SIZE);
 	}
 }
 

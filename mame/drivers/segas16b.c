@@ -1950,9 +1950,8 @@ static READ16_HANDLER(passshtj_custom_io_r)
 static NVRAM_HANDLER(system16b)
 {
 	if (read_or_write)
-		mame_fwrite(file, workram, segas16b_workram_size);
-	else if (file)
-		mame_fread(file, workram, segas16b_workram_size);
+		nvram_write(file, "nvram", workram, segas16b_workram_size);
+	else nvram_read(file, "nvram", workram, segas16b_workram_size);
 }
 
 static ADDRESS_MAP_START(system16b_map, ADDRESS_SPACE_PROGRAM, 16)

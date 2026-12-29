@@ -586,10 +586,8 @@ static void rtc_write(UINT8 data)
 static NVRAM_HANDLER(gsan)
 {
 	if (read_or_write)
-		mame_fwrite(file, rtc_nvdata, sizeof(rtc_nvdata));
-	else if (file)
-		mame_fread(file, rtc_nvdata, sizeof(rtc_nvdata));
-	else
+		nvram_write(file, "rtc", rtc_nvdata, sizeof(rtc_nvdata));
+	else if (!nvram_read(file, "rtc", rtc_nvdata, sizeof(rtc_nvdata)))
 		memcpy(rtc_nvdata, memory_region(REGION_USER1), sizeof(rtc_nvdata));
 }
 

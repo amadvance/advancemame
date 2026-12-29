@@ -12,7 +12,9 @@
  * Use the legacy SH-4 core, shared memory maps, ADC0834 and DACs.
  * Read the boot loader from the FPGA ROM and implement the small-page NAND
  * command protocol locally. The FPGA outputs driving the cabinet motors
- * are not used by the emulator. Gaelco Football simulates the ball sensors.
+ * are not used by the emulator. Only the NAND pages written by the game are
+ * saved in the NVRAM, because the others are the same as in the ROMs.
+ * Gaelco Football simulates the ball sensors.
  * ATV Track and Smashing Drive get a full turn of the steering at boot, because
  * they learn its range from the positions seen since the reset, and otherwise
  * the centered control steers to one side until both ends are reached.
@@ -33,7 +35,6 @@
 #define CPU_CLOCK (33000000 * 6)
 #define NAND_PAGES 32768
 #define NAND_PAGE_SIZE 528
-#define NAND_SIZE (NAND_PAGES * NAND_PAGE_SIZE)
 
 #define STEERING_MIN 0x10
 #define STEERING_MAX 0xf0
@@ -77,6 +78,7 @@ struct nand_chip {
 	unsigned column;
 	UINT8 status;
 	UINT8 buffer[NAND_PAGE_SIZE];
+	UINT8 changed[NAND_PAGES]; /* pages written by the game, the only ones saved */
 };
 
 static struct nand_chip nand[4];
@@ -107,6 +109,7 @@ static void nand_command(struct nand_chip* chip, UINT8 data)
 			UINT8* dest = chip->data + chip->page * NAND_PAGE_SIZE;
 			for (int i = 0; i < NAND_PAGE_SIZE; ++i)
 				dest[i] &= chip->buffer[i];
+			chip->changed[chip->page] = 1;
 		} else
 			chip->status |= 1;
 		chip->mode = NAND_IDLE;
@@ -118,9 +121,10 @@ static void nand_command(struct nand_chip* chip, UINT8 data)
 		break;
 	case 0xd0 :
 		chip->status = 0xc0;
-		if (chip->mode == NAND_ERASE && chip->page < NAND_PAGES)
+		if (chip->mode == NAND_ERASE && chip->page < NAND_PAGES) {
 			memset(chip->data + (chip->page & ~31U) * NAND_PAGE_SIZE, 0xff, 32 * NAND_PAGE_SIZE);
-		else
+			memset(chip->changed + (chip->page & ~31U), 1, 32);
+		} else
 			chip->status |= 1;
 		chip->mode = NAND_IDLE;
 		if (chip->field == 256)
@@ -561,8 +565,10 @@ static MACHINE_START(atvtrack)
 	if (is_smashdrv)
 		intelflash_init(0, FLASH_AMD_29F032, memory_region(REGION_USER1));
 	else {
-		for (int i = 0; i < 4; ++i)
+		for (int i = 0; i < 4; ++i) {
 			nand[i].data = memory_region(REGION_USER1 + i);
+			memset(nand[i].changed, 0, sizeof(nand[i].changed));
+		}
 
 		/* The FPGA's first two embedded RAM blocks hold the boot program,
 		 * and the main CPU fetches it immediately after coming out of reset. */
@@ -620,13 +626,16 @@ static MACHINE_RESET(atvtrack)
 static NVRAM_HANDLER(atvtrack)
 {
 	if (is_smashdrv)
-		nvram_handler_intelflash(0, file, read_or_write);
-	else if (file) {
+		nvram_handler_intelflash(0, file, "prg", read_or_write);
+	else {
 		for (int i = 0; i < 4; ++i) {
+			char tag[8];
+
+			snprintf(tag, sizeof(tag), "nand%d", i);
 			if (read_or_write)
-				mame_fwrite(file, nand[i].data, NAND_SIZE);
+				nvram_write_pages(file, tag, nand[i].data, NAND_PAGE_SIZE, NAND_PAGES, nand[i].changed);
 			else
-				mame_fread(file, nand[i].data, NAND_SIZE);
+				nvram_read_pages(file, tag, nand[i].data, NAND_PAGE_SIZE, NAND_PAGES, nand[i].changed);
 		}
 	}
 }

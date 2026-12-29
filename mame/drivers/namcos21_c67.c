@@ -1693,7 +1693,7 @@ static NVRAM_HANDLER(namcos21_c67)
 	nvram_handler_namcos2(file, read_or_write);
 
 	/* the default settings include the calibration of the controls */
-	if (!read_or_write && !file) {
+	if (!read_or_write && nvram_get_size(file, "nvram") != namcos2_eeprom_size) {
 		const UINT8* defaults = memory_region(REGION_USER4);
 		for (i = 0; i < 0x2000; ++i)
 			namcos2_eeprom[i] = defaults[i];

@@ -875,13 +875,11 @@ static struct EEPROM_interface eeprom_interface =
 static NVRAM_HANDLER(spacegun)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface);
 
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			EEPROM_set_data(default_eeprom, 128); /* Default the gun setup values */
 	}
 }

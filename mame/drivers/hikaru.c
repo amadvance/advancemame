@@ -1176,16 +1176,16 @@ static MACHINE_RESET(hikaru)
 static NVRAM_HANDLER(hikaru)
 {
 	if (read_or_write) {
-		mame_fwrite(file, backup_ram, NVRAM_SIZE);
-		mame_fwrite(file, main_eeprom.data, sizeof(main_eeprom.data));
-		mame_fwrite(file, mie_eeprom.data, sizeof(mie_eeprom.data));
-	} else if (file) {
-		mame_fread(file, backup_ram, NVRAM_SIZE);
-		mame_fread(file, main_eeprom.data, sizeof(main_eeprom.data));
-		mame_fread(file, mie_eeprom.data, sizeof(mie_eeprom.data));
-	} else
-		memset(backup_ram, 0, NVRAM_SIZE);
-	nvram_handler_x76f100(file, read_or_write);
+		nvram_write(file, "nvram", backup_ram, NVRAM_SIZE);
+		nvram_write(file, "main_eeprom", main_eeprom.data, sizeof(main_eeprom.data));
+		nvram_write(file, "mie_eeprom", mie_eeprom.data, sizeof(mie_eeprom.data));
+	} else {
+		if (!nvram_read(file, "nvram", backup_ram, NVRAM_SIZE))
+			memset(backup_ram, 0, NVRAM_SIZE);
+		nvram_read(file, "main_eeprom", main_eeprom.data, sizeof(main_eeprom.data));
+		nvram_read(file, "mie_eeprom", mie_eeprom.data, sizeof(mie_eeprom.data));
+	}
+	x76f100_nvram(file, "rombd_eeprom", read_or_write);
 	nvram_handler_naomi_card(file, read_or_write);
 }
 

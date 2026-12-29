@@ -427,7 +427,7 @@ static struct ES5505interface es5505_interface =
 NVRAM_HANDLER(taito_f3)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		static const UINT8 recalh_eeprom[128] = {
 			0x85, 0x54, 0x00, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf3, 0x35,
@@ -442,9 +442,7 @@ NVRAM_HANDLER(taito_f3)
 
 		/* RecalH does not initialise it's eeprom on first boot, so we provide one. */
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file)
-			EEPROM_load(file);
-		else if (f3_game == RECALH)
+		if (!EEPROM_load(file, "eeprom") && f3_game == RECALH)
 			EEPROM_set_data(recalh_eeprom, 128);
 	}
 }

@@ -404,9 +404,8 @@ static WRITE16_HANDLER(shangon_custom_io_w)
 static NVRAM_HANDLER(outrun)
 {
 	if (read_or_write)
-		mame_fwrite(file, workram, 0x8000);
-	else if (file)
-		mame_fread(file, workram, 0x8000);
+		nvram_write(file, "nvram", workram, 0x8000);
+	else nvram_read(file, "nvram", workram, 0x8000);
 }
 
 static ADDRESS_MAP_START(outrun_map, ADDRESS_SPACE_PROGRAM, 16)

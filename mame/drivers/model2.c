@@ -1784,12 +1784,18 @@ INPUT_PORTS_END
 
 static NVRAM_HANDLER(model2)
 {
-	nvram_handler_93C46(file, read_or_write);
+	if (read_or_write) {
+		EEPROM_save(file, "eeprom");
+		nvram_write(file, "backup1", model2_backup1, 0x4000);
+		return;
+	}
+
+	EEPROM_init(&eeprom_interface_93C46);
 	/*
 	 * a new NVRAM takes the EEPROM image of the set, if it has one (Manx TT:
 	 * the cabinet type); it is 16-bit little-endian, our EEPROM big-endian
 	 */
-	if (!read_or_write && !file && memory_region(REGION_PROMS) && memory_region_length(REGION_PROMS) == 0x80) {
+	if (!EEPROM_load(file, "eeprom") && memory_region(REGION_PROMS) && memory_region_length(REGION_PROMS) == 0x80) {
 		UINT8 data[ 0x80 ];
 		const UINT8* src = memory_region(REGION_PROMS);
 		int i;
@@ -1799,11 +1805,7 @@ static NVRAM_HANDLER(model2)
 		}
 		EEPROM_set_data(data, 0x80);
 	}
-	if (read_or_write)
-		mame_fwrite(file, model2_backup1, 0x4000);
-	else if (file)
-		mame_fread(file, model2_backup1, 0x4000);
-	else {
+	if (!nvram_read(file, "backup1", model2_backup1, 0x4000)) {
 		memset(model2_backup1, 0xff, 0x4000);
 		/* a new NVRAM takes the backup RAM image of the set, if it has one */
 		if (memory_region(REGION_GFX1) && memory_region_length(REGION_GFX1) == 0x4000) {
@@ -3086,18 +3088,15 @@ static void iob_detect(UINT32 crc)
 static NVRAM_HANDLER(model2o)
 {
 	if (read_or_write) {
-		mame_fwrite(file, model2_backup1, 0x4000);
-		mame_fwrite(file, m2o_iobackup, 0x100);
-		nvram_handler_93C46(file, read_or_write);
-	} else if (file) {
-		mame_fread(file, model2_backup1, 0x4000);
-		mame_fread(file, m2o_iobackup, 0x100);
-		nvram_handler_93C46(file, read_or_write);
+		nvram_write(file, "backup1", model2_backup1, 0x4000);
+		nvram_write(file, "ioboard_eeprom", m2o_iobackup, 0x100);
 	} else {
-		memset(model2_backup1, 0xff, 0x4000);
-		memset(m2o_iobackup, 0xff, 0x100);
-		nvram_handler_93C46(file, read_or_write);
+		if (!nvram_read(file, "backup1", model2_backup1, 0x4000))
+			memset(model2_backup1, 0xff, 0x4000);
+		if (!nvram_read(file, "ioboard_eeprom", m2o_iobackup, 0x100))
+			memset(m2o_iobackup, 0xff, 0x100);
 	}
+	nvram_handler_93C46(file, read_or_write);
 }
 
 static MACHINE_RESET(model2o)

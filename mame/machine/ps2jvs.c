@@ -603,10 +603,8 @@ void ps2_jvs_vblank(void)
 NVRAM_HANDLER(ps2)
 {
 	if (read_or_write)
-		mame_fwrite(file, backup_ram, BACKUP_RAM_SIZE);
-	else if (file)
-		mame_fread(file, backup_ram, BACKUP_RAM_SIZE);
-	else
+		nvram_write(file, "backup", backup_ram, BACKUP_RAM_SIZE);
+	else if (!nvram_read(file, "backup", backup_ram, BACKUP_RAM_SIZE))
 		memset(backup_ram, 0, BACKUP_RAM_SIZE);
 }
 

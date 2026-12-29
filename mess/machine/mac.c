@@ -946,13 +946,9 @@ NVRAM_HANDLER(mac)
 	if (read_or_write) {
 		if (LOG_RTC)
 			logerror("Writing PRAM to file\n");
-		mame_fwrite(file, rtc_ram, sizeof(rtc_ram));
+		nvram_write(file, "rtc", rtc_ram, sizeof(rtc_ram));
 	} else {
-		if (file) {
-			if (LOG_RTC)
-				logerror("Reading PRAM from file\n");
-			mame_fread(file, rtc_ram, sizeof(rtc_ram));
-		} else {
+		if (!nvram_read(file, "rtc", rtc_ram, sizeof(rtc_ram))) {
 			if (LOG_RTC)
 				logerror("trashing PRAM\n");
 		}

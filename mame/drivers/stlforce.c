@@ -259,15 +259,13 @@ static UINT8 twinbrat_default_eeprom[128] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x6f
 };
 
-void nvram_handler_stlforce(mame_file* file, int read_or_write)
+void nvram_handler_stlforce(nvram_file* file, int read_or_write)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file) {
-			EEPROM_load(file);
-		} else {
+		if (!EEPROM_load(file, "eeprom")) {
 			if (default_eeprom)
 				EEPROM_set_data(default_eeprom, 128);
 		}

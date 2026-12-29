@@ -42,6 +42,7 @@ $(1)COREOBJS = \
 	$(2)/mamecore.o \
 	$(2)/md5.o \
 	$(2)/memory.o \
+	$(2)/nvram.o \
 	$(2)/palette.o \
 	$(2)/png.o \
 	$(2)/romload.o \

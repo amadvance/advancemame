@@ -889,11 +889,9 @@ static OPBASE_HANDLER(lisa_fdc_OPbaseoverride)
 NVRAM_HANDLER(lisa)
 {
 	if (read_or_write) {
-		mame_fwrite(file, lisa_fdc_ram, 1024);
+		nvram_write(file, "fdc_ram", lisa_fdc_ram, 1024);
 	} else {
-		if (file)
-			mame_fread(file, lisa_fdc_ram, 1024);
-		else
+		if (!nvram_read(file, "fdc_ram", lisa_fdc_ram, 1024))
 			memset(lisa_fdc_ram, 0, 1024);
 
 		{

@@ -105,12 +105,10 @@ static struct EEPROM_interface eeprom_interface_93C56 =
 static NVRAM_HANDLER(93C56)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	} else {
 		EEPROM_init(&eeprom_interface_93C56);
-		if (file) {
-			EEPROM_load(file);
-		} else { /* these games want the eeprom all zeros by default */
+		if (!EEPROM_load(file, "eeprom")) { /* these games want the eeprom all zeros by default */
 			int length;
 			UINT8* dat;
 

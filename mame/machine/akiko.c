@@ -185,9 +185,8 @@ static UINT32 akiko_nvram_read(void)
 NVRAM_HANDLER(cd32)
 {
 	if (read_or_write)
-		mame_fwrite(file, i2cmem_get_data(), i2cmem_get_size());
-	else if (file)
-		mame_fread(file, i2cmem_get_data(), i2cmem_get_size());
+		nvram_write(file, "i2cmem", i2cmem_get_data(), i2cmem_get_size());
+	else nvram_read(file, "i2cmem", i2cmem_get_data(), i2cmem_get_size());
 }
 
 static void akiko_c2p_write(UINT32 data)

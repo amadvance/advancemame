@@ -154,12 +154,10 @@ static READ32_HANDLER(read_inputs_1)
 static NVRAM_HANDLER(konamigq_93C46)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	} else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file) {
-			EEPROM_load(file);
-		} else {
+		if (!EEPROM_load(file, "eeprom")) {
 			static UINT8 def_eeprom[ 128 ] =
 			{
 				0x29, 0x2b, 0x52, 0x56, 0x20, 0x94, 0x41, 0x55, 0x00, 0x41, 0x14, 0x14, 0x00, 0x03, 0x01, 0x01,

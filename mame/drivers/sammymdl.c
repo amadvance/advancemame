@@ -1249,15 +1249,13 @@ static struct EEPROM_interface eeprom_interface_93C46_8bit =
 static NVRAM_HANDLER(sammymdl)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
-		mame_fwrite(file, physmem + nvram_base, nvram_size);
+		EEPROM_save(file, "eeprom");
+		nvram_write(file, "nvram", physmem + nvram_base, nvram_size);
 	} else {
 		EEPROM_init(&eeprom_interface_93C46_8bit);
 
-		if (file) {
-			EEPROM_load(file);
-			mame_fread(file, physmem + nvram_base, nvram_size);
-		} else {
+		EEPROM_load(file, "eeprom");
+		if (!nvram_read(file, "nvram", physmem + nvram_base, nvram_size)) {
 			memset(physmem + nvram_base, 0, nvram_size);
 
 			/*

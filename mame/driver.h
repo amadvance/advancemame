@@ -18,7 +18,7 @@
 
 #define DRIVER_INIT(name) void init_ ## name(void)
 
-#define NVRAM_HANDLER(name) void nvram_handler_ ## name(mame_file * file, int read_or_write)
+#define NVRAM_HANDLER(name) void nvram_handler_ ## name(nvram_file * file, int read_or_write)
 
 #define MEMCARD_HANDLER(name) void memcard_handler_ ## name(mame_file * file, int action)
 
@@ -57,6 +57,7 @@
 #include "memory.h"
 #include "mame.h"
 #include "fileio.h"
+#include "nvram.h"
 #include "drawgfx.h"
 #include "video.h"
 #include "palette.h"
@@ -194,7 +195,8 @@ struct _machine_config {
 	int (*machine_start)(void); /* one-time machine start callback */
 	void (*machine_reset)(void); /* machine reset callback */
 
-	void (*nvram_handler)(mame_file* file, int read_or_write); /* NVRAM save/load callback  */
+	void (*nvram_handler)(nvram_file* file, int read_or_write); /* NVRAM save/load callback  */
+	const char* nvram_tag; /* tag of the device used by the generic NVRAM handlers, or 0 for their default */
 	void (*memcard_handler)(mame_file* file, int action); /* memory card save/load callback  */
 
 	UINT32 video_attributes; /* flags describing the video system */
@@ -361,6 +363,9 @@ struct _game_driver {
 
 #define MDRV_NVRAM_HANDLER(name) \
 	machine->nvram_handler = nvram_handler_ ## name; \
+
+#define MDRV_NVRAM_TAG(tag) \
+	machine->nvram_tag = tag; \
 
 #define MDRV_MEMCARD_HANDLER(name) \
 	machine->memcard_handler = memcard_handler_ ## name; \

@@ -281,10 +281,8 @@ READ32_HANDLER(atarigen_eeprom_upper32_r)
 NVRAM_HANDLER(atarigen)
 {
 	if (read_or_write)
-		mame_fwrite(file, atarigen_eeprom, atarigen_eeprom_size);
-	else if (file)
-		mame_fread(file, atarigen_eeprom, atarigen_eeprom_size);
-	else {
+		nvram_write(file, "eeprom", atarigen_eeprom, atarigen_eeprom_size);
+	else if (!nvram_read(file, "eeprom", atarigen_eeprom, atarigen_eeprom_size)) {
 		/* all 0xff's work for most games */
 		memset(atarigen_eeprom, 0xff, atarigen_eeprom_size);
 

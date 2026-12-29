@@ -279,18 +279,20 @@ void naomi_ic_card_reset(void)
 	}
 }
 
-void nvram_handler_naomi_ic_card(mame_file* file, int read_or_write)
+void nvram_handler_naomi_ic_card(nvram_file* file, int read_or_write)
 {
 	int i;
 
-	if (!card_used || !file)
+	if (!card_used)
 		return;
+
 	for (i = 0; i < 2; ++i) {
-		UINT8 data[CARD_SIZE];
+		const char* tag = i ? "ic_card1" : "ic_card0";
+
 		if (read_or_write)
-			mame_fwrite(file, card_reader[i].data, CARD_SIZE);
-		else if (mame_fread(file, data, CARD_SIZE) == CARD_SIZE)
-			memcpy(card_reader[i].data, data, CARD_SIZE);
+			nvram_write(file, tag, card_reader[i].data, CARD_SIZE);
+		else
+			nvram_read(file, tag, card_reader[i].data, CARD_SIZE);
 	}
 }
 

@@ -978,12 +978,11 @@ MACHINE_RESET(xavix)
 NVRAM_HANDLER(xavix_i2c)
 {
 	if (read_or_write) {
-		mame_fwrite(file, i2cmem_get_data(), i2cmem_get_size());
+		nvram_write(file, "i2cmem", i2cmem_get_data(), i2cmem_get_size());
 	} else {
 		i2cmem_init(xavix_i2c_size, 16);
 
-		if (file)
-			mame_fread(file, i2cmem_get_data(), i2cmem_get_size());
+		nvram_read(file, "i2cmem", i2cmem_get_data(), i2cmem_get_size());
 	}
 }
 

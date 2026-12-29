@@ -181,17 +181,6 @@ void mc146818_init(MC146818_TYPE type)
 	timer_pulse(TIME_IN_HZ(1.0), 0, mc146818_timer);
 }
 
-void mc146818_load(void)
-{
-	mame_file* file;
-
-	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0);
-	if (file) {
-		mc146818_load_stream(file);
-		mame_fclose(file);
-	}
-}
-
 void mc146818_load_stream(mame_file* file)
 {
 	mame_fread(file, mc146818->data, sizeof(mc146818->data));
@@ -252,17 +241,6 @@ void mc146818_set_time(void)
 	/* freeing of gmtime?? */
 }
 
-void mc146818_save(void)
-{
-	mame_file* file;
-
-	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1);
-	if (file) {
-		mame_fwrite(file, mc146818->data, sizeof(mc146818->data));
-		mame_fclose(file);
-	}
-}
-
 void mc146818_save_stream(mame_file* file)
 {
 	mame_fwrite(file, mc146818->data, sizeof(mc146818->data));
@@ -270,14 +248,12 @@ void mc146818_save_stream(mame_file* file)
 
 NVRAM_HANDLER(mc146818)
 {
-	if (file == NULL) {
+	const char* tag = nvram_tag("rtc");
+
+	if (read_or_write)
+		nvram_write(file, tag, mc146818->data, sizeof(mc146818->data));
+	else if (!nvram_read(file, tag, mc146818->data, sizeof(mc146818->data)))
 		mc146818_set_time();
-		/* init only */
-	} else if (read_or_write) {
-		mc146818_save_stream(file);
-	} else {
-		mc146818_load_stream(file);
-	}
 }
 
 READ8_HANDLER(mc146818_port_r)

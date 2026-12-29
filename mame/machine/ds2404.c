@@ -310,13 +310,13 @@ void DS2404_init(int ref_year, int ref_month, int ref_day)
 	timer_adjust(timer, TIME_IN_HZ(256), 0, TIME_IN_HZ(256));
 }
 
-void DS2404_load(mame_file* file)
+void DS2404_load(nvram_file* file, const char* tag)
 {
-	mame_fread(file, ds2404.sram, 512);
+	nvram_read(file, tag, ds2404.sram, 512);
 }
 
-void DS2404_save(mame_file* file)
+void DS2404_save(nvram_file* file, const char* tag)
 {
-	mame_fwrite(file, ds2404.sram, 512);
+	nvram_write(file, tag, ds2404.sram, 512);
 }
 

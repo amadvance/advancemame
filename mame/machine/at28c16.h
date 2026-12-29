@@ -17,10 +17,10 @@ extern void at28c16_a9_12v(int chip, int a9_12v);
 
 /* nvram handlers */
 
-extern void nvram_handler_at28c16_0(mame_file* file, int read_or_write);
-extern void nvram_handler_at28c16_1(mame_file* file, int read_or_write);
-extern void nvram_handler_at28c16_2(mame_file* file, int read_or_write);
-extern void nvram_handler_at28c16_3(mame_file* file, int read_or_write);
+/* load the EEPROM, or clear it and return FALSE if it's missing in the NVRAM */
+extern int at28c16_load(int chip, nvram_file* file, const char* tag);
+extern void at28c16_save(int chip, nvram_file* file, const char* tag);
+extern NVRAM_HANDLER(at28c16_0);
 
 /* 16bit memory handlers */
 

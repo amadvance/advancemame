@@ -91,10 +91,8 @@ static NVRAM_HANDLER(cloud9)
 	if (read_or_write) {
 
 		memcpy(generic_nvram, nvram_stage, generic_nvram_size);
-		mame_fwrite(file, generic_nvram, generic_nvram_size);
-	} else if (file)
-		mame_fread(file, generic_nvram, generic_nvram_size);
-	else
+		nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	} else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size))
 		memset(generic_nvram, 0, generic_nvram_size);
 }
 

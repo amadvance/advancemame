@@ -898,9 +898,8 @@ static NVRAM_HANDLER(ns10)
 {
 	UINT8* settings = memory_region(REGION_USER2) + 0x20 * NS10_PAGE_SIZE;
 	if (read_or_write)
-		mame_fwrite(file, settings, 0x20 * NS10_PAGE_SIZE);
-	else if (file)
-		mame_fread(file, settings, 0x20 * NS10_PAGE_SIZE);
+		nvram_write(file, "nand0_settings", settings, 0x20 * NS10_PAGE_SIZE);
+	else nvram_read(file, "nand0_settings", settings, 0x20 * NS10_PAGE_SIZE);
 }
 
 /**

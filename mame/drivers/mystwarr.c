@@ -85,14 +85,13 @@ static struct EEPROM_interface eeprom_interface_gaia =
 static NVRAM_HANDLER(mystwarr)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface);
 
-		if (file) {
+		if (EEPROM_load(file, "eeprom"))
 			init_eeprom_count = 0;
-			EEPROM_load(file);
-		} else
+		else
 			init_eeprom_count = 10;
 	}
 }
@@ -100,14 +99,13 @@ static NVRAM_HANDLER(mystwarr)
 static NVRAM_HANDLER(gaiapols)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_gaia);
 
-		if (file) {
+		if (EEPROM_load(file, "eeprom"))
 			init_eeprom_count = 0;
-			EEPROM_load(file);
-		} else
+		else
 			init_eeprom_count = 10;
 	}
 }

@@ -243,17 +243,17 @@ void intelfsh16_write(int chip, UINT32 offset, UINT16 data)
 	}
 }
 
-void intelfsh16_nvram_load(int chip, mame_file* file)
+void intelfsh16_nvram_load(int chip, nvram_file* file, const char* tag)
 {
 	struct intelfsh16_chip* c = &chips[ chip ];
 
-	mame_fread_lsbfirst(file, c->data, c->words * 2);
+	nvram_read16be(file, tag, c->data, c->words * 2);
 }
 
-void intelfsh16_nvram_save(int chip, mame_file* file)
+void intelfsh16_nvram_save(int chip, nvram_file* file, const char* tag)
 {
 	struct intelfsh16_chip* c = &chips[ chip ];
 
-	mame_fwrite_lsbfirst(file, c->data, c->words * 2);
+	nvram_write16be(file, tag, c->data, c->words * 2);
 }
 

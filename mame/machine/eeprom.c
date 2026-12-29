@@ -91,13 +91,13 @@ struct EEPROM_interface eeprom_interface_93C46 =
  */
 };
 
-void nvram_handler_93C46(mame_file* file, int read_or_write)
+void nvram_handler_93C46(nvram_file* file, int read_or_write)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 
@@ -297,14 +297,43 @@ void EEPROM_set_clock_line(int state)
 	clock_line = state;
 }
 
-void EEPROM_load(mame_file* f)
+/**
+ * Swap the bytes of the 16 bits EEPROM.
+ * In memory they are in big-endian format, but MAME saves them in little-endian.
+ */
+static void eeprom_swap(UINT8* dst, const UINT8* src, int size)
 {
-	mame_fread(f, eeprom_data, (1 << intf->address_bits) * intf->data_bits / 8);
+	int i;
+
+	if (intf->data_bits == 16) {
+		for (i = 0; i < size; i += 2) {
+			UINT8 high = src[i];
+			dst[i] = src[i + 1];
+			dst[i + 1] = high;
+		}
+	} else
+		memcpy(dst, src, size);
 }
 
-void EEPROM_save(mame_file* f)
+int EEPROM_load(nvram_file* file, const char* tag)
 {
-	mame_fwrite(f, eeprom_data, (1 << intf->address_bits) * intf->data_bits / 8);
+	int size = (1 << intf->address_bits) * intf->data_bits / 8;
+	UINT8 buffer[MEMORY_SIZE];
+
+	if (!nvram_read(file, tag, buffer, size))
+		return FALSE;
+
+	eeprom_swap(eeprom_data, buffer, size);
+	return TRUE;
+}
+
+void EEPROM_save(nvram_file* file, const char* tag)
+{
+	int size = (1 << intf->address_bits) * intf->data_bits / 8;
+	UINT8 buffer[MEMORY_SIZE];
+
+	eeprom_swap(buffer, eeprom_data, size);
+	nvram_write(file, tag, buffer, size);
 }
 
 void EEPROM_set_data(const UINT8* data, int length)

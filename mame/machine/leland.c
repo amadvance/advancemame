@@ -749,28 +749,26 @@ WRITE8_HANDLER(ataxx_battery_ram_w)
 NVRAM_HANDLER(leland)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
-		mame_fwrite(file, battery_ram, LELAND_BATTERY_RAM_SIZE);
-	} else if (file) {
-		EEPROM_load(file);
-		mame_fread(file, battery_ram, LELAND_BATTERY_RAM_SIZE);
+		EEPROM_save(file, "eeprom");
+		nvram_write(file, "battery", battery_ram, LELAND_BATTERY_RAM_SIZE);
 	} else {
-		EEPROM_set_data(eeprom_data, 64 * 2);
-		memset(battery_ram, 0x00, LELAND_BATTERY_RAM_SIZE);
+		if (!EEPROM_load(file, "eeprom"))
+			EEPROM_set_data(eeprom_data, 64 * 2);
+		if (!nvram_read(file, "battery", battery_ram, LELAND_BATTERY_RAM_SIZE))
+			memset(battery_ram, 0x00, LELAND_BATTERY_RAM_SIZE);
 	}
 }
 
 NVRAM_HANDLER(ataxx)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
-		mame_fwrite(file, battery_ram, LELAND_BATTERY_RAM_SIZE);
-	} else if (file) {
-		EEPROM_load(file);
-		mame_fread(file, battery_ram, LELAND_BATTERY_RAM_SIZE);
+		EEPROM_save(file, "eeprom");
+		nvram_write(file, "battery", battery_ram, LELAND_BATTERY_RAM_SIZE);
 	} else {
-		EEPROM_set_data(eeprom_data, 128 * 2);
-		memset(battery_ram, 0x00, LELAND_BATTERY_RAM_SIZE);
+		if (!EEPROM_load(file, "eeprom"))
+			EEPROM_set_data(eeprom_data, 128 * 2);
+		if (!nvram_read(file, "battery", battery_ram, LELAND_BATTERY_RAM_SIZE))
+			memset(battery_ram, 0x00, LELAND_BATTERY_RAM_SIZE);
 	}
 }
 

@@ -299,20 +299,18 @@ static size_t ssv_nvram_size;
 NVRAM_HANDLER(ssv)
 {
 	if (read_or_write)
-		mame_fwrite(file, ssv_nvram, ssv_nvram_size);
-	else if (file)
-		mame_fread(file, ssv_nvram, ssv_nvram_size);
+		nvram_write(file, "nvram", ssv_nvram, ssv_nvram_size);
+	else nvram_read(file, "nvram", ssv_nvram, ssv_nvram_size);
 }
 
 NVRAM_HANDLER(gdfs)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file) EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			/* Set the EEPROM to Factory Defaults */
 		}
 	}

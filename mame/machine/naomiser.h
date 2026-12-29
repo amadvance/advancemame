@@ -18,7 +18,7 @@ enum {
 
 void naomi_serial_init(int device);
 void naomi_serial_reset(void);
-void nvram_handler_naomi_card(mame_file* file, int read_or_write);
+void nvram_handler_naomi_card(nvram_file* file, int read_or_write);
 
 /* force feedback drive board on the MIDI port of the AICA, the wheel is the port A0 */
 void naomi_drive_init(void);

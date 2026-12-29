@@ -60,11 +60,9 @@ static UINT8 portb;
 static NVRAM_HANDLER(seicross)
 {
 	if (read_or_write)
-		mame_fwrite(file, nvram, nvram_size);
+		nvram_write(file, "nvram", nvram, nvram_size);
 	else {
-		if (file)
-			mame_fread(file, nvram, nvram_size);
-		else {
+		if (!nvram_read(file, "nvram", nvram, nvram_size)) {
 			/* fill in the default values */
 			memset(nvram, 0, nvram_size);
 			nvram[0x0d] = nvram[0x0f] = nvram[0x11] = nvram[0x13] = nvram[0x15] = nvram[0x19] = 1;

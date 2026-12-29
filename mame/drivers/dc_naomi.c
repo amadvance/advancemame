@@ -1928,17 +1928,16 @@ static MACHINE_RESET(naomi)
 static NVRAM_HANDLER(naomi)
 {
 	if (read_or_write) {
-		mame_fwrite(file, naomi_sram, NAOMI_SRAM_SIZE);
-		EEPROM_save(file);
-	} else if (file) {
-		mame_fread(file, naomi_sram, NAOMI_SRAM_SIZE);
-		EEPROM_load(file);
+		nvram_write(file, "sram", naomi_sram, NAOMI_SRAM_SIZE);
+		EEPROM_save(file, "main_eeprom");
 	} else {
-		memset(naomi_sram, 0, NAOMI_SRAM_SIZE);
-		EEPROM_set_data(memory_region(REGION_USER3), memory_region_length(REGION_USER3));
+		if (!nvram_read(file, "sram", naomi_sram, NAOMI_SRAM_SIZE))
+			memset(naomi_sram, 0, NAOMI_SRAM_SIZE);
+		if (!EEPROM_load(file, "main_eeprom"))
+			EEPROM_set_data(memory_region(REGION_USER3), memory_region_length(REGION_USER3));
 	}
 	nvram_handler_mie(file, read_or_write);
-	nvram_handler_x76f100(file, read_or_write);
+	x76f100_nvram(file, "naomibd_eeprom", read_or_write);
 	nvram_handler_naomi_card(file, read_or_write);
 	nvram_handler_naomi_ic_card(file, read_or_write);
 }

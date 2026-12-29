@@ -50,10 +50,8 @@ WRITE8_HANDLER(atari_vg_earom_ctrl_w)
 NVRAM_HANDLER(atari_vg)
 {
 	if (read_or_write)
-		mame_fwrite(file, earom, EAROM_SIZE);
-	else if (file)
-		mame_fread(file, earom, EAROM_SIZE);
-	else
+		nvram_write(file, "earom", earom, EAROM_SIZE);
+	else if (!nvram_read(file, "earom", earom, EAROM_SIZE))
 		memset(earom, 0, EAROM_SIZE);
 }
 

@@ -3847,11 +3847,10 @@ NVRAM_HANDLER(dokyusp)
 	static const UINT8 def_data[] = { 0x00, 0xe0 };
 
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
-		if (file) EEPROM_load(file);
-		else EEPROM_set_data(def_data, sizeof(def_data) / sizeof(def_data[0]));
+		if (!EEPROM_load(file, "eeprom")) EEPROM_set_data(def_data, sizeof(def_data) / sizeof(def_data[0]));
 	}
 }
 

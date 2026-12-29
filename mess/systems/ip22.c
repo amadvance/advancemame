@@ -103,13 +103,11 @@ static const struct pit8253_config ip22_pit8254_config =
 static NVRAM_HANDLER(ip22)
 {
 	if (read_or_write) {
-		mame_fwrite(file, nRTC_UserRAM, 0x200);
-		mame_fwrite(file, nRTC_RAM, 0x200);
+		nvram_write(file, "rtc_user", nRTC_UserRAM, 0x200);
+		nvram_write(file, "rtc", nRTC_RAM, 0x200);
 	} else {
-		if (file) {
-			mame_fread(file, nRTC_UserRAM, 0x200);
-			mame_fread(file, nRTC_RAM, 0x200);
-		}
+		nvram_read(file, "rtc_user", nRTC_UserRAM, 0x200);
+		nvram_read(file, "rtc", nRTC_RAM, 0x200);
 	}
 }
 

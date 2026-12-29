@@ -93,27 +93,27 @@ size_t namcos2_eeprom_size;
 NVRAM_HANDLER(namcos2)
 {
 	if (read_or_write) {
-		mame_fwrite(file, namcos2_eeprom, namcos2_eeprom_size);
+		nvram_write(file, "nvram", namcos2_eeprom, namcos2_eeprom_size);
 	} else {
-		if (file) {
-			mame_fread(file, namcos2_eeprom, namcos2_eeprom_size);
-		} else if (namcos2_gametype == NAMCOS2_FINAL_LAP_2 ||
-			namcos2_gametype == NAMCOS2_FINAL_LAP_3 ||
-			namcos2_gametype == NAMCOS2_BUBBLE_TROUBLE) {
-			int i;
-			const UINT8* defaults = memory_region(REGION_USER4);
-			/*
-			 * The physical EEPROM has one byte on each 16-bit bus word.
-			 * Load the factory control calibration on first boot.
-			 */
-			for (i = 0; i < namcos2_eeprom_size / 2; ++i)
-				namcos2_eeprom[i] = defaults[i];
-		} else {
-			int pat = 0xff; /* default */
-			if (namcos2_gametype == NAMCOS21_STARBLADE) {
-				pat = 0x00;
+		if (!nvram_read(file, "nvram", namcos2_eeprom, namcos2_eeprom_size)) {
+			if (namcos2_gametype == NAMCOS2_FINAL_LAP_2 ||
+				namcos2_gametype == NAMCOS2_FINAL_LAP_3 ||
+				namcos2_gametype == NAMCOS2_BUBBLE_TROUBLE) {
+				int i;
+				const UINT8* defaults = memory_region(REGION_USER4);
+				/*
+				 * The physical EEPROM has one byte on each 16-bit bus word.
+				 * Load the factory control calibration on first boot.
+				 */
+				for (i = 0; i < namcos2_eeprom_size / 2; ++i)
+					namcos2_eeprom[i] = defaults[i];
+			} else {
+				int pat = 0xff; /* default */
+				if (namcos2_gametype == NAMCOS21_STARBLADE) {
+					pat = 0x00;
+				}
+				memset(namcos2_eeprom, pat, namcos2_eeprom_size);
 			}
-			memset(namcos2_eeprom, pat, namcos2_eeprom_size);
 		}
 	}
 }

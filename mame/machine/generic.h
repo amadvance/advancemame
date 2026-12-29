@@ -40,20 +40,14 @@ void coin_lockout_w(int num, int on);
 /* enable/disable global coin lockout */
 void coin_lockout_global_w(int on);
 
-/* load NVRAM from a file */
-void nvram_load(void);
-
-/* save NVRAM to a file */
-void nvram_save(void);
-
 /* generic NVRAM handler that defaults to a 0 fill */
-void nvram_handler_generic_0fill(mame_file* file, int read_or_write);
+NVRAM_HANDLER(generic_0fill);
 
 /* generic NVRAM handler that defaults to a 1 fill */
-void nvram_handler_generic_1fill(mame_file* file, int read_or_write);
+NVRAM_HANDLER(generic_1fill);
 
 /* generic NVRAM handler that defaults to a random fill */
-void nvram_handler_generic_randfill(mame_file* file, int read_or_write);
+NVRAM_HANDLER(generic_randfill);
 
 /* create a new memory card with the given index */
 int memcard_create(int index, int overwrite);

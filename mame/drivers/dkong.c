@@ -363,11 +363,11 @@ static READ8_HANDLER(braze_in2_r)
 NVRAM_HANDLER(braze)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&braze_eeprom_intf);
 
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

@@ -431,9 +431,8 @@ static void eeprom_scl(int level)
 
 static NVRAM_HANDLER(bfcobra)
 {
-	if (read_or_write) mame_fwrite(file, eeprom, sizeof(eeprom));
-	else if (file) mame_fread(file, eeprom, sizeof(eeprom));
-	else memset(eeprom, 0xff, sizeof(eeprom));
+	if (read_or_write) nvram_write(file, "i2cmem", eeprom, sizeof(eeprom));
+	else if (!nvram_read(file, "i2cmem", eeprom, sizeof(eeprom))) memset(eeprom, 0xff, sizeof(eeprom));
 }
 
 static void dotmatrix_w(UINT8 data)

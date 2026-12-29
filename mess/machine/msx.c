@@ -526,14 +526,7 @@ READ8_HANDLER(msx_rtc_reg_r)
 
 NVRAM_HANDLER(msx2)
 {
-	if (file) {
-
-		if (read_or_write) {
-			tc8521_save_stream(file);
-		} else {
-			tc8521_load_stream(file);
-		}
-	}
+	tc8521_nvram(file, read_or_write);
 }
 
 /**

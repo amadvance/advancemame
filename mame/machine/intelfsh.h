@@ -36,7 +36,7 @@ extern void intelflash_init_64be(int chip, int type, void* data);
 extern UINT64 intelflash_read8_64be(int chip, UINT32 address, UINT64 mem_mask);
 extern void intelflash_write8_64be(int chip, UINT32 address, UINT64 data, UINT64 mem_mask);
 extern void intelflash_write(int chip, UINT32 address, UINT32 value);
-extern void nvram_handler_intelflash(int chip, mame_file* file, int read_or_write);
+extern void nvram_handler_intelflash(int chip, nvram_file* file, const char* tag, int read_or_write);
 extern void* intelflash_getmemptr(int chip);
 
 #endif

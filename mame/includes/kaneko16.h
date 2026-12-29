@@ -20,6 +20,9 @@ WRITE16_HANDLER(calc3_mcu_com2_w);
 WRITE16_HANDLER(calc3_mcu_com3_w);
 
 void toybox_mcu_init(void);
+void toybox_nvram_read(UINT16* data);
+void toybox_nvram_write(const UINT16* data);
+NVRAM_HANDLER(toybox);
 WRITE16_HANDLER(toybox_mcu_com0_w);
 WRITE16_HANDLER(toybox_mcu_com1_w);
 WRITE16_HANDLER(toybox_mcu_com2_w);

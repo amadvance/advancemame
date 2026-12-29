@@ -860,17 +860,25 @@ WRITE64_HANDLER(segasp_reg_w)
 		reg_write(offset * 8 + 4, data >> 32);
 }
 
-void nvram_handler_segasp_board(mame_file* file, int read_or_write, const UINT8* eeprom)
+void nvram_handler_segasp_board(nvram_file* file, int read_or_write, const UINT8* eeprom)
 {
+	UINT8 data[EEPROM_SIZE];
+	int i;
+
 	if (read_or_write) {
-		mame_fwrite(file, sp_sram, SRAM_SIZE);
-		mame_fwrite(file, eep_data, EEPROM_SIZE);
-	} else if (file) {
-		mame_fread(file, sp_sram, SRAM_SIZE);
-		mame_fread(file, eep_data, EEPROM_SIZE);
+		nvram_write(file, "sram", sp_sram, SRAM_SIZE);
+		/* in memory it's in big-endian format, but MAME saves it in little-endian */
+		for (i = 0; i < EEPROM_SIZE; ++i)
+			data[i] = eep_data[i ^ 1];
+		nvram_write(file, "sp_eeprom", data, EEPROM_SIZE);
 	} else {
-		memset(sp_sram, 0, SRAM_SIZE);
-		memcpy(eep_data, eeprom, EEPROM_SIZE);
+		if (!nvram_read(file, "sram", sp_sram, SRAM_SIZE))
+			memset(sp_sram, 0, SRAM_SIZE);
+		if (nvram_read(file, "sp_eeprom", data, EEPROM_SIZE)) {
+			for (i = 0; i < EEPROM_SIZE; ++i)
+				eep_data[i] = data[i ^ 1];
+		} else
+			memcpy(eep_data, eeprom, EEPROM_SIZE);
 	}
 }
 

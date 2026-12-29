@@ -153,10 +153,10 @@ static WRITE8_HANDLER(novram_w)
 static NVRAM_HANDLER(firefox)
 {
 	if (read_or_write)
-		mame_fwrite(file, novram, sizeof(novram));
+		nvram_write(file, "nvram", novram, sizeof(novram));
 	else {
 		memset(saved_novram, 0xff, sizeof(saved_novram));
-		if (file) mame_fread(file, saved_novram, sizeof(saved_novram));
+		nvram_read(file, "nvram", saved_novram, sizeof(saved_novram));
 		memcpy(novram, saved_novram, sizeof(novram));
 	}
 }

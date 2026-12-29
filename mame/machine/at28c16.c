@@ -57,44 +57,38 @@ static void at28c16_init(int chip)
 	state_save_register_item("at28c16", chip, c->a9_12v);
 }
 
-static void nvram_handler_at28c16(int chip, mame_file* file, int read_or_write)
+int at28c16_load(int chip, nvram_file* file, const char* tag)
 {
-	struct at28c16_chip* c;
-	if (chip >= MAX_AT28C16_CHIPS) {
-		logerror("at28c16_nvram_handler: invalid chip %d\n", chip);
-		return;
-	}
-	c = &at28c16[ chip ];
+	struct at28c16_chip* c = &at28c16[ chip ];
+	UINT8 buffer[ DATA_SIZE + ID_SIZE ];
 
-	if (read_or_write) {
-		mame_fwrite(file, c->data, DATA_SIZE);
-		mame_fwrite(file, c->id, ID_SIZE);
-	} else {
-		at28c16_init(chip);
-		if (file) {
-			mame_fread(file, c->data, DATA_SIZE);
-			mame_fread(file, c->id, ID_SIZE);
-		}
-	}
+	at28c16_init(chip);
+
+	if (!nvram_read(file, tag, buffer, sizeof(buffer)))
+		return FALSE;
+
+	memcpy(c->data, buffer, DATA_SIZE);
+	memcpy(c->id, buffer + DATA_SIZE, ID_SIZE);
+	return TRUE;
+}
+
+void at28c16_save(int chip, nvram_file* file, const char* tag)
+{
+	struct at28c16_chip* c = &at28c16[ chip ];
+	UINT8 buffer[ DATA_SIZE + ID_SIZE ];
+
+	memcpy(buffer, c->data, DATA_SIZE);
+	memcpy(buffer + DATA_SIZE, c->id, ID_SIZE);
+	nvram_write(file, tag, buffer, sizeof(buffer));
 }
 
 NVRAM_HANDLER(at28c16_0)
 {
-	nvram_handler_at28c16(0, file, read_or_write);
+	if (read_or_write)
+		at28c16_save(0, file, "at28c16");
+	else
+		at28c16_load(0, file, "at28c16");
 }
-NVRAM_HANDLER(at28c16_1)
-{
-	nvram_handler_at28c16(1, file, read_or_write);
-}
-NVRAM_HANDLER(at28c16_2)
-{
-	nvram_handler_at28c16(2, file, read_or_write);
-}
-NVRAM_HANDLER(at28c16_3)
-{
-	nvram_handler_at28c16(3, file, read_or_write);
-}
-
 /**
  * Read / write
  */

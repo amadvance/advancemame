@@ -376,10 +376,8 @@ static NVRAM_HANDLER(playch10)
 	UINT8* mem = memory_region(REGION_CPU2) + 0x6000;
 
 	if (read_or_write)
-		mame_fwrite(file, mem, 0x1000);
-	else if (file)
-		mame_fread(file, mem, 0x1000);
-	else
+		nvram_write(file, "nvram", mem, 0x1000);
+	else if (!nvram_read(file, "nvram", mem, 0x1000))
 		memset(mem, 0, 0x1000);
 }
 

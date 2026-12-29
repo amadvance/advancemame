@@ -208,12 +208,10 @@ NVRAM_HANDLER(wswan)
 {
 	if (read_or_write) {
 		/* Load the EEPROM data */
-		mame_fwrite(file, internal_eeprom, INTERNAL_EEPROM_SIZE);
+		nvram_write(file, "internal_eeprom", internal_eeprom, INTERNAL_EEPROM_SIZE);
 	} else {
 		/* Load the EEPROM data */
-		if (file) {
-			mame_fread(file, internal_eeprom, INTERNAL_EEPROM_SIZE);
-		} else {
+		if (!nvram_read(file, "internal_eeprom", internal_eeprom, INTERNAL_EEPROM_SIZE)) {
 			/* Initialize the EEPROM data */
 			memset(internal_eeprom, 0xFF, sizeof(internal_eeprom));
 		}

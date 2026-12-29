@@ -1302,7 +1302,7 @@ static NVRAM_HANDLER(winrun)
 {
 	int i;
 	nvram_handler_namcos2(file, read_or_write);
-	if (!read_or_write && !file && memory_region(REGION_USER4)) {
+	if (!read_or_write && nvram_get_size(file, "nvram") != namcos2_eeprom_size && memory_region(REGION_USER4)) {
 		const UINT8* defaults = memory_region(REGION_USER4);
 		for (i = 0; i < 0x2000; i++)
 			namcos2_eeprom[i] = defaults[i];

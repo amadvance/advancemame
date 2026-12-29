@@ -1383,17 +1383,15 @@ static NVRAM_HANDLER(m2_board)
 	static struct EEPROM_interface eeprom = { 6, 16, "*110", "*101", "*111", "*10000xxxx", "*10011xxxx", 0, 0 };
 
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom);
-		if (file)
-			EEPROM_load(file);
-		else
+		if (!EEPROM_load(file, "eeprom"))
 			EEPROM_set_data(memory_region(REGION_USER2), memory_region_length(REGION_USER2));
 	}
 
 	if (m2_has_timekeeper)
-		nvram_handler_timekeeper_0(file, read_or_write);
+		timekeeper_nvram(0, file, "m48t58", read_or_write);
 }
 
 static MACHINE_START(m2_board)

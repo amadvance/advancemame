@@ -2421,19 +2421,25 @@ static NVRAM_HANDLER(cps3)
 {
 	int i;
 
-	if (read_or_write) {
-		mame_fwrite(file, cps3_eeprom, 0x400);
-		if (cps3_use_cd)
-			for (i = 0; i < 48; i++)
-				nvram_handler_intelflash(i, file, read_or_write);
-	} else {
-		if (file) {
-			mame_fread(file, cps3_eeprom, 0x400);
-			if (cps3_use_cd)
-				for (i = 0; i < 48; i++)
-					nvram_handler_intelflash(i, file, read_or_write);
-		}
+	if (read_or_write)
+		nvram_write(file, "eeprom", cps3_eeprom, 0x400);
+	else
+		nvram_read(file, "eeprom", cps3_eeprom, 0x400);
 
+	if (cps3_use_cd) {
+		for (i = 0; i < 48; i++) {
+			char tag[16];
+
+			/* 4 chips in the SIMMs 1 and 2, and 8 in the ones from 3 to 7 */
+			if (i < 8)
+				snprintf(tag, sizeof(tag), "simm%d.%d", 1 + i / 4, i % 4);
+			else
+				snprintf(tag, sizeof(tag), "simm%d.%d", 3 + (i - 8) / 8, (i - 8) % 8);
+			nvram_handler_intelflash(i, file, tag, read_or_write);
+		}
+	}
+
+	if (!read_or_write) {
 		if (!cps3_use_cd)
 			precopy_to_flash();
 

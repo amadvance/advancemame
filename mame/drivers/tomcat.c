@@ -113,12 +113,10 @@ static WRITE16_HANDLER(nvram_w)
 
 static NVRAM_HANDLER(tomcat)
 {
-	nvram_handler_timekeeper_0(file, read_or_write);
+	timekeeper_nvram(0, file, "m48t02", read_or_write);
 	if (read_or_write)
-		mame_fwrite(file, nvram, sizeof(nvram));
-	else if (file)
-		mame_fread(file, nvram, sizeof(nvram));
-	else
+		nvram_write(file, "nvram", nvram, sizeof(nvram));
+	else if (!nvram_read(file, "nvram", nvram, sizeof(nvram)))
 		memset(nvram, 0, sizeof(nvram));
 }
 

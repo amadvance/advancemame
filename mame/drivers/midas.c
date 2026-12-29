@@ -173,12 +173,11 @@ static WRITE16_HANDLER(midas_eeprom_w)
 static NVRAM_HANDLER(midas)
 {
 	if (read_or_write)
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
-		if (file)
-			EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

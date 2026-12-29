@@ -1007,10 +1007,8 @@ static void y2_boot(int param)
 static NVRAM_HANDLER(y2)
 {
 	if (read_or_write)
-		mame_fwrite(file, backup, 0x19000);
-	else if (file)
-		mame_fread(file, backup, 0x19000);
-	else
+		nvram_write(file, "backup", backup, 0x19000);
+	else if (!nvram_read(file, "backup", backup, 0x19000))
 		memset(backup, 0, 0x19000);
 }
 static INTERRUPT_GEN(y2_inputs)

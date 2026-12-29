@@ -158,11 +158,11 @@ static struct EEPROM_interface gaelco2_eeprom_interface =
 NVRAM_HANDLER(gaelco2)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	} else {
 		EEPROM_init(&gaelco2_eeprom_interface);
 
-		if (file) EEPROM_load(file);
+		EEPROM_load(file, "eeprom");
 	}
 }
 

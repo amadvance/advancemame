@@ -693,13 +693,12 @@ static MACHINE_START(itech32)
 
 static NVRAM_HANDLER(itech32)
 {
+	const char* tag = nvram_tag("nvram16");
 	int i;
 
 	if (read_or_write)
-		mame_fwrite(file, main_ram, main_ram_size);
-	else if (file)
-		mame_fread(file, main_ram, main_ram_size);
-	else
+		nvram_write(file, tag, main_ram, main_ram_size);
+	else if (!nvram_read(file, tag, main_ram, main_ram_size))
 		for (i = 0x80; i < main_ram_size; i++)
 			((UINT8*)main_ram)[i] = mame_rand();
 }
@@ -709,10 +708,8 @@ static NVRAM_HANDLER(itech020)
 	int i;
 
 	if (read_or_write)
-		mame_fwrite(file, nvram, nvram_size);
-	else if (file)
-		mame_fread(file, nvram, nvram_size);
-	else
+		nvram_write(file, "nvram32", nvram, nvram_size);
+	else if (!nvram_read(file, "nvram32", nvram, nvram_size))
 		for (i = 0; i < nvram_size; i++)
 			((UINT8*)nvram)[i] = mame_rand();
 }
@@ -720,7 +717,7 @@ static NVRAM_HANDLER(itech020)
 static NVRAM_HANDLER(gt3dt)
 {
 	nvram_handler_itech020(file, read_or_write);
-	nvram_handler_timekeeper_0(file, read_or_write);
+	timekeeper_nvram(0, file, "m48t02", read_or_write);
 }
 
 static ADDRESS_MAP_START(timekill_map, ADDRESS_SPACE_PROGRAM, 16)
@@ -1493,6 +1490,7 @@ static MACHINE_DRIVER_START(drivedge)
 /* MDRV_CPU_ADD(M6803, 8000000/4) -- network CPU */
 
 	MDRV_MACHINE_RESET(drivedge)
+	MDRV_NVRAM_TAG("nvram32")
 	MDRV_INTERLEAVE(100)
 MACHINE_DRIVER_END
 

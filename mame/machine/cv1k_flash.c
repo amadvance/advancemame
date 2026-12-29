@@ -245,21 +245,16 @@ void cv1k_flash_init(int region)
 	m_flash_enab = 0;
 	cv1k_flash_hard_reset();
 }
-void cv1k_flash_nvram(mame_file* file, int write)
+/**
+ * Only the pages written by the game are saved, because the whole flash is of 132 MB.
+ */
+void cv1k_flash_nvram(nvram_file* file, int write)
 {
-	UINT32 page, count = m_length / FLASH_PAGE_SIZE;
-	if (!file) return;
-	if (write) {
-		for (page = 0; page < count; ++page) if (m_flashwritemap[page]) {
-				mame_fwrite(file, &page, 4);
-				mame_fwrite(file, m_region + page * FLASH_PAGE_SIZE, FLASH_PAGE_SIZE);
-			}
-		mame_fwrite(file, &count, 4);
-	} else {
-		while (mame_fread(file, &page, 4) == 4 && page < count) {
-			m_flashwritemap[page] = 1;
-			mame_fread(file, m_region + page * FLASH_PAGE_SIZE, FLASH_PAGE_SIZE);
-		}
-	}
+	UINT32 count = m_length / FLASH_PAGE_SIZE;
+
+	if (write)
+		nvram_write_pages(file, "nand", m_region, FLASH_PAGE_SIZE, count, m_flashwritemap);
+	else
+		nvram_read_pages(file, "nand", m_region, FLASH_PAGE_SIZE, count, m_flashwritemap);
 }
 

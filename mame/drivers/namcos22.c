@@ -188,13 +188,13 @@ static WRITE32_HANDLER(namcos22s_eeprom_w)
 static NVRAM_HANDLER(namcos22)
 {
 	if (read_or_write)
-		mame_fwrite(file, eeprom, 0x2000);
-	else if (file)
-		mame_fread(file, eeprom, 0x2000);
-	else if (memory_region(REGION_USER2))
-		memcpy(eeprom, memory_region(REGION_USER2), 0x2000); /* default EEPROM */
-	else
-		memset(eeprom, 0xff, 0x2000);
+		nvram_write(file, "eeprom", eeprom, 0x2000);
+	else if (!nvram_read(file, "eeprom", eeprom, 0x2000)) {
+		if (memory_region(REGION_USER2))
+			memcpy(eeprom, memory_region(REGION_USER2), 0x2000); /* default EEPROM */
+		else
+			memset(eeprom, 0xff, 0x2000);
+	}
 }
 
 /**

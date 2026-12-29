@@ -169,10 +169,8 @@ static INTERRUPT_GEN(video_interrupt)
 static NVRAM_HANDLER(kingpin)
 {
 	if (read_or_write)
-		mame_fwrite(file, generic_nvram, generic_nvram_size);
-	else if (file)
-		mame_fread(file, generic_nvram, generic_nvram_size);
-	else {
+		nvram_write(file, "nvram", generic_nvram, generic_nvram_size);
+	else if (!nvram_read(file, "nvram", generic_nvram, generic_nvram_size)) {
 		/* Factory settings include a checksum and must be loaded before the first boot. */
 		memcpy(generic_nvram, memory_region(REGION_USER1), generic_nvram_size);
 	}

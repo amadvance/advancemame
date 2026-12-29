@@ -591,27 +591,27 @@ void segasp_card_reset(void)
 	}
 }
 
-void nvram_handler_segasp_card(mame_file* file, int read_or_write)
+void nvram_handler_segasp_card(nvram_file* file, int read_or_write)
 {
 	int i;
 
 	if (card_type == SEGASP_CARD_HIROCON) {
 		if (read_or_write)
-			mame_fwrite(file, hirocon.card, sizeof(hirocon.card));
-		else if (file)
-			mame_fread(file, hirocon.card, sizeof(hirocon.card));
-		else
+			nvram_write(file, "hirocon_card", hirocon.card, sizeof(hirocon.card));
+		else if (!nvram_read(file, "hirocon_card", hirocon.card, sizeof(hirocon.card)))
 			hirocon_new();
 		return;
 	}
+
 	if (card_type != SEGASP_CARD_RFID && card_type != SEGASP_CARD_RFID_US)
 		return;
+
 	for (i = 0; i < 2; ++i) {
+		const char* tag = i ? "rfid_card1" : "rfid_card0";
+
 		if (read_or_write)
-			mame_fwrite(file, rfid[i].data, CHIP_SIZE);
-		else if (file)
-			mame_fread(file, rfid[i].data, CHIP_SIZE);
-		else
+			nvram_write(file, tag, rfid[i].data, CHIP_SIZE);
+		else if (!nvram_read(file, tag, rfid[i].data, CHIP_SIZE))
 			rfid_new(i);
 	}
 }

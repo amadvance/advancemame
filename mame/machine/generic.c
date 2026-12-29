@@ -184,70 +184,42 @@ INLINE void* nvram_select(void)
 }
 
 /**
- * Load a system's NVRAM
- */
-void nvram_load(void)
-{
-	if (Machine->drv->nvram_handler != NULL) {
-		mame_file* nvram_file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0);
-		(*Machine->drv->nvram_handler)(nvram_file, 0);
-		if (nvram_file != NULL)
-			mame_fclose(nvram_file);
-	}
-}
-
-/**
- * Save a system's NVRAM
- */
-void nvram_save(void)
-{
-	if (Machine->drv->nvram_handler != NULL) {
-		mame_file* nvram_file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1);
-		if (nvram_file != NULL) {
-			(*Machine->drv->nvram_handler)(nvram_file, 1);
-			mame_fclose(nvram_file);
-		}
-	}
-}
-
-/**
  * Generic NVRAM with a 0 fill
  */
-void nvram_handler_generic_0fill(mame_file* file, int read_or_write)
+void nvram_handler_generic_0fill(nvram_file* file, int read_or_write)
 {
+	const char* tag = nvram_tag("nvram");
+
 	if (read_or_write)
-		mame_fwrite(file, nvram_select(), generic_nvram_size);
-	else if (file)
-		mame_fread(file, nvram_select(), generic_nvram_size);
-	else
+		nvram_write(file, tag, nvram_select(), generic_nvram_size);
+	else if (!nvram_read(file, tag, nvram_select(), generic_nvram_size))
 		memset(nvram_select(), 0, generic_nvram_size);
 }
 
 /**
  * Generic NVRAM with a 1 fill
  */
-void nvram_handler_generic_1fill(mame_file* file, int read_or_write)
+void nvram_handler_generic_1fill(nvram_file* file, int read_or_write)
 {
+	const char* tag = nvram_tag("nvram");
+
 	if (read_or_write)
-		mame_fwrite(file, nvram_select(), generic_nvram_size);
-	else if (file)
-		mame_fread(file, nvram_select(), generic_nvram_size);
-	else
+		nvram_write(file, tag, nvram_select(), generic_nvram_size);
+	else if (!nvram_read(file, tag, nvram_select(), generic_nvram_size))
 		memset(nvram_select(), 0xff, generic_nvram_size);
 }
 
 /**
  * Generic NVRAM with a random fill
  */
-void nvram_handler_generic_randfill(mame_file* file, int read_or_write)
+void nvram_handler_generic_randfill(nvram_file* file, int read_or_write)
 {
+	const char* tag = nvram_tag("nvram");
 	int i;
 
 	if (read_or_write)
-		mame_fwrite(file, nvram_select(), generic_nvram_size);
-	else if (file)
-		mame_fread(file, nvram_select(), generic_nvram_size);
-	else {
+		nvram_write(file, tag, nvram_select(), generic_nvram_size);
+	else if (!nvram_read(file, tag, nvram_select(), generic_nvram_size)) {
 		UINT8* nvram = nvram_select();
 		for (i = 0; i < generic_nvram_size; i++)
 			nvram[i] = mame_rand();

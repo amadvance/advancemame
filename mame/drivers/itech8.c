@@ -735,10 +735,8 @@ static NVRAM_HANDLER(itech8)
 	int i;
 
 	if (read_or_write)
-		mame_fwrite(file, main_ram, main_ram_size);
-	else if (file)
-		mame_fread(file, main_ram, main_ram_size);
-	else
+		nvram_write(file, "nvram", main_ram, main_ram_size);
+	else if (!nvram_read(file, "nvram", main_ram, main_ram_size))
 		for (i = 0; i < main_ram_size; i++)
 			main_ram[i] = mame_rand();
 }

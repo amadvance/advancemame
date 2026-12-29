@@ -94,13 +94,11 @@ static struct EEPROM_interface eeprom_interface =
 static NVRAM_HANDLER(wbeachvl)
 {
 	if (read_or_write) {
-		EEPROM_save(file);
+		EEPROM_save(file, "eeprom");
 	} else {
 		EEPROM_init(&eeprom_interface);
 
-		if (file)
-			EEPROM_load(file);
-		else {
+		if (!EEPROM_load(file, "eeprom")) {
 			UINT8 init[128];
 			memset(init, 0, 128);
 			EEPROM_set_data(init, 128);

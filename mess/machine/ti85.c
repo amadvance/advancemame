@@ -413,46 +413,43 @@ WRITE8_HANDLER(ti86_port_0006_w)
  */
 NVRAM_HANDLER(ti81)
 {
+	UINT8* ram = memory_region(REGION_CPU1) + 0x8000;
+
 	if (read_or_write)
-		mame_fwrite(file, memory_region(REGION_CPU1) + 0x8000, sizeof(unsigned char) * 0x8000);
-	else {
-		if (file) {
-			mame_fread(file, memory_region(REGION_CPU1) + 0x8000, sizeof(unsigned char) * 0x8000);
-			cpunum_set_reg(0, Z80_PC, 0x0239);
-		} else
-			memset(memory_region(REGION_CPU1) + 0x8000, 0, sizeof(unsigned char) * 0x8000);
-	}
+		nvram_write(file, "nvram", ram, 0x8000);
+	else if (nvram_read(file, "nvram", ram, 0x8000))
+		cpunum_set_reg(0, Z80_PC, 0x0239);
+	else
+		memset(ram, 0, 0x8000);
 }
 
 NVRAM_HANDLER(ti85)
 {
+	UINT8* ram = memory_region(REGION_CPU1) + 0x8000;
+
 	if (read_or_write)
-		mame_fwrite(file, memory_region(REGION_CPU1) + 0x8000, sizeof(unsigned char) * 0x8000);
-	else {
-		if (file) {
-			mame_fread(file, memory_region(REGION_CPU1) + 0x8000, sizeof(unsigned char) * 0x8000);
-			cpunum_set_reg(0, Z80_PC, 0x0b5f);
-		} else
-			memset(memory_region(REGION_CPU1) + 0x8000, 0, sizeof(unsigned char) * 0x8000);
-	}
+		nvram_write(file, "nvram", ram, 0x8000);
+	else if (nvram_read(file, "nvram", ram, 0x8000))
+		cpunum_set_reg(0, Z80_PC, 0x0b5f);
+	else
+		memset(ram, 0, 0x8000);
 }
 
 NVRAM_HANDLER(ti86)
 {
 	if (read_or_write) {
-		if (ti86_ram) {
-			mame_fwrite(file, ti86_ram, sizeof(unsigned char) * 128 * 1024);
-			free(ti86_ram);
-			ti86_ram = NULL;
-		}
+		/* it can be called more than once, then the memory is freed at the next load */
+		if (ti86_ram)
+			nvram_write(file, "nvram", ti86_ram, 128 * 1024);
 	} else {
-		ti86_ram = (unsigned char*)malloc(128 * 1024);
+		free(ti86_ram);
+		ti86_ram = malloc(128 * 1024);
+
 		if (ti86_ram) {
-			if (file) {
-				mame_fread(file, ti86_ram, sizeof(unsigned char) * 128 * 1024);
+			if (nvram_read(file, "nvram", ti86_ram, 128 * 1024))
 				cpunum_set_reg(0, Z80_PC, 0x0c59);
-			} else
-				memset(ti86_ram, 0, sizeof(unsigned char) * 128 * 1024);
+			else
+				memset(ti86_ram, 0, 128 * 1024);
 		}
 	}
 }
