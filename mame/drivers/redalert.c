@@ -9,6 +9,13 @@
  * If you have any questions about how this driver works, don't hesitate to
  * ask.  - Mike Balfour (mab22@po.cwru.edu)
  */
+/*
+ * Differences from MAME:
+ *
+ * The vertical lever of Panther is an analog stick Z instead of a positional
+ * control, to use the second stick of the gamepad, and its direction is
+ * reversed.
+ */
 
 #include "driver.h"
 #include "machine/6821pia.h"
@@ -288,7 +295,7 @@ INPUT_PORTS_END
 INPUT_PORTS_START(panther)
 	PORT_INCLUDE(redalert)
 	PORT_START
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Z) PORT_MINMAX(0, 255) PORT_SENSITIVITY(70) PORT_KEYDELTA(3) PORT_CENTERDELTA(0)
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Z) PORT_MINMAX(0, 255) PORT_SENSITIVITY(70) PORT_KEYDELTA(3) PORT_CENTERDELTA(0) PORT_REVERSE
 INPUT_PORTS_END
 
 INPUT_PORTS_START(demoneye)
