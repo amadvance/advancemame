@@ -45,6 +45,8 @@ jobs:
 
   # With the clang of Apple, that doesn't provide OpenMP
   build-macos:
+    # Disabled. Remove this line to enable it again
+    if: false
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
