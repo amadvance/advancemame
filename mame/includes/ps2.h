@@ -170,6 +170,7 @@ struct ps2_jvs_config {
 	INT32 gun_y_offset;
 	UINT32 gun_sensor; /* switch of the sensor of the screen */
 	int gun_sensor_out; /* the switch is active out of the screen */
+	UINT16 analog[3][2]; /* limits of the wheel, gas and brake, 0 for the full range */
 };
 
 extern struct ps2_jvs_config ps2_jvs_config;

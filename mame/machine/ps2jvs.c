@@ -191,12 +191,23 @@ static UINT8* put_features(UINT8* p)
 static UINT8* put_analog(UINT8* p, UINT32 count)
 {
 	static const char* const tag[] = { "WHEEL", "GAS", "BRAKE" };
+	UINT32 value;
 	UINT32 i;
 
 	if (ps2_jvs_config.mode == PS2_JVS_GUN)
 		return put_position(p, 0);
-	for (i = 0; i < count; ++i)
-		p = put16(p, i < 3 ? input(tag[i]) << 8 : 0);
+	for (i = 0; i < count; ++i) {
+		value = 0;
+		if (i < 3) {
+			const UINT16* limit = ps2_jvs_config.analog[i];
+
+			value = input(tag[i]) << 8;
+			/* the center 0x80 of the wheel is exactly in the middle of the limits */
+			if (limit[1])
+				value = limit[0] + (value * (limit[1] - limit[0]) >> 16);
+		}
+		p = put16(p, value);
+	}
 	return p;
 }
 

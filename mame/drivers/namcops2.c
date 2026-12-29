@@ -55,6 +55,12 @@ struct namcops2_game {
 	{ (base) + 12, 0x00e602a8, 0x00ff02df }, \
 	{ (base) + 16, 0x00e1012c, 0x00ff00f5 }
 
+/*
+ * MotoGP has a fixed calibration of the controls in its code. With the full range
+ * the handlebar at rest is read as turned to the right.
+ */
+#define MOTOGP_ANALOG { { 0x5290, 0x9530 }, { 0x5330, 0xbf90 }, { 0x9d90, 0xb2b0 } }
+
 static const struct namcops2_game game_table[] = {
 	{ "rrvac", "START", { PS2_JVS_DRIVE }, {
 		  { 0x00236d84, 0x0c089ca6, 0x00000000 }, /* skip the initialization of the link */
@@ -121,7 +127,7 @@ static const struct namcops2_game game_table[] = {
 	{ "yuyuhaku", "YUULOAD" },
 	{ "zoidiexp", "ZO2LOAD" },
 	{ "kinniku2", "KI2LOAD" },
-	{ "motogp", "MGPLOAD", { PS2_JVS_DRIVE } },
+	{ "motogp", "MGPLOAD", { PS2_JVS_DRIVE, .analog = MOTOGP_ANALOG } },
 	{ "gdvsgd", "GDNLOAD" },
 	{ "gdvsgdnx", "GNXLOAD" },
 	{ "timecrs4", "TC4LOAD", { PS2_JVS_GUN, 0, -65535, 65535, 65535, 0, 0x0004, 1 } },
@@ -567,6 +573,27 @@ static INPUT_PORTS_START(drive)
 
 	PORT_START_TAG("BRAKE")
 	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1) PORT_NAME("Brake Pedal")
+
+	NAMCOPS2_SYSTEM
+INPUT_PORTS_END
+
+/* the button confirms the choices done with the handlebar, there is no start button */
+static INPUT_PORTS_START(motogp)
+	PORT_START_TAG("P1")
+	PORT_BIT(0x0040, IP_ACTIVE_HIGH, IPT_SERVICE1)
+	PORT_BIT(0x0020, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_PLAYER(1) PORT_NAME("Select Up")
+	PORT_BIT(0x0010, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_PLAYER(1) PORT_NAME("Select Down")
+	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_SERVICE2) PORT_NAME("Test Enter")
+	NAMCOPS2_BUTTON(0x0001, 1, 1, "View Change / Select")
+
+	PORT_START_TAG("WHEEL")
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1) PORT_NAME("Handlebar")
+
+	PORT_START_TAG("GAS")
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1) PORT_NAME("Throttle")
+
+	PORT_START_TAG("BRAKE")
+	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_PLAYER(1) PORT_NAME("Brake Lever")
 
 	NAMCOPS2_SYSTEM
 INPUT_PORTS_END
@@ -1431,7 +1458,7 @@ GAMEB(2006, kinniku, sys256, sys256, sys256_640x480, kinniku, namcops2, ROT0, "N
 GAMEB(2006, yuyuhaku, sys256, sys256, sys256_640x480, yuyuhaku, namcops2, ROT0, "Banpresto", "The Battle of Yu Yu Hakusho: Shitou! Ankoku Bujutsukai!", GAME_SUPPORTS_SAVE)
 GAMEB(2006, zoidiexp, sys246, sys246, sys246, zoids, namcops2, ROT0, "Tomy / Taito", "Zoids Infinity EX Plus (ver. 2.10)", GAME_SUPPORTS_SAVE)
 GAMEB(2007, kinniku2, sys256, sys256, sys246_640x480, kinniku, namcops2, ROT0, "Namco", "Kinnikuman Muscle Grand Prix 2 (KN2 Ver. A)", GAME_SUPPORTS_SAVE)
-GAMEB(2007, motogp, sys256, sys256, sys256, drive, namcops2, ROT0, "Namco", "MotoGP (MGP1004-NA-B)", GAME_SUPPORTS_SAVE)
+GAMEB(2007, motogp, sys256, sys256, sys256, motogp, namcops2, ROT0, "Namco", "MotoGP (MGP1004-NA-B)", GAME_SUPPORTS_SAVE)
 GAMEB(2008, gdvsgd, sys256, sys256, sys256, gundam, namcops2, ROT0, "Capcom / Bandai", "Gundam vs. Gundam (GVS1 Ver. A)", GAME_SUPPORTS_SAVE)
 GAMEB(2009, gdvsgdnx, sys256, sys256, sys256, gundam, namcops2, ROT0, "Capcom / Bandai", "Gundam vs. Gundam Next", GAME_SUPPORTS_SAVE)
 GAMEB(2006, timecrs4, sys256, sys256, sys256_super, cobrata, namcops2, ROT0, "Namco", "Time Crisis 4 (World, TSF1002-NA-A)", GAME_SUPPORTS_SAVE)
