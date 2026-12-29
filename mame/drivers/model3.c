@@ -704,6 +704,8 @@
  * - The network board is not emulated, and the games need to be configured as
  *   a single cabinet. The ones that otherwise wait for the network start with
  *   these settings, and return to them at each start.
+ * - L.A. Machineguns starts with the guns already calibrated, because without
+ *   the calibration of the test mode the crosshairs don't move.
  * - The program ROM banks mirrored are not duplicated in memory.
  * - The PowerPC runs with a recompiler that accesses directly the RAM and
  *   the program ROM, and that skips the loops that wait for an interrupt.
@@ -1110,6 +1112,19 @@ static const UINT8 dayto2pe_settings[SETTINGS_SIZE] = {
 	0x24, 0x14
 };
 
+/*
+ * The guns of L.A. Machineguns need a calibration, otherwise the crosshairs
+ * stay at the center of the screen. These are the settings written by the test
+ * mode, with the maximum and the minimum of the X and Y axes of the two players
+ * at 0xff and 0x00.
+ */
+static const UINT8 lamachin_settings[SETTINGS_SIZE] = {
+	0x4d, 0x33, 0x53, 0x45, 0x47, 0x41, 0x58, 0x2f, 0xa3, 0x10, 0x04, 0x70,
+	0x00, 0x02, 0x04, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00,
+	0x01, 0x01, 0x01, 0x00, 0x00, 0x05, 0x04, 0x80, 0x01, 0x03, 0x01, 0x00,
+	0x00, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff
+};
+
 static const UINT8* default_settings; /* set by the driver init */
 
 /* offsets in the data of the settings */
@@ -1161,7 +1176,8 @@ static NVRAM_HANDLER(model3)
 		if (file) {
 			EEPROM_load(file);
 			mame_fread(file, backup_ram, 0x20000);
-			if (default_settings)
+			/* the settings of L.A. Machineguns have another format, without the network */
+			if (default_settings && default_settings != lamachin_settings)
 				settings_single_cabinet();
 		} else if (default_settings) {
 			UINT8 data[SETTINGS_SIZE + SETTINGS_COPY];
@@ -2647,6 +2663,7 @@ static DRIVER_INIT(lamachin)
 {
 	init_model3_20();
 	init_crypt(0x292a2bc5);
+	default_settings = lamachin_settings;
 	model3_light_unclamped = 1;
 }
 
