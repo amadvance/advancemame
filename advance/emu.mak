@@ -879,6 +879,12 @@ MESSDEFS += $(EMUDEFS) $(MESSCOREDEFS) $(MESSCPUDEFS) $(MESSSOUNDDEFS) $(MESSASM
 MAMELIBS += $(EMULIBS) $(DRVLIBS)
 MESSLIBS += $(EMULIBS) $(MESSDRVLIBS)
 
+# These files take much longer to compile than all the others. List them before
+# the drivers, otherwise a parallel build waits for them alone at the end.
+MAMESLOWOBJS = \
+	$(OBJ)/vidhrdw/voodoo.o \
+	$(OBJ)/vidhrdw/cv1k.o
+
 # Only opt in sources whose quoted-include dependencies have also been checked.
 # Static pattern rules keep the existing MESS object paths and flags, without
 # allowing VPATH to choose a different source.
@@ -894,7 +900,7 @@ $(MESS_SHARED_OBJS): $(MESSOBJ)/%.o: $(srcdir)/mame/%.c
 	$(ECHO) $@ $(MSG)
 	$(CC) $(CFLAGS) $(MESSCFLAGS) $(MESSDEFS) -c $< -o $@
 
-$(OBJ)/advmame$(EXE): $(sort $(OBJDIRS)) $(ADVANCEOBJS) $(MAMEOBJS) $(MAMELIBS) $(ADVANCEBUILDLIBS)
+$(OBJ)/advmame$(EXE): $(sort $(OBJDIRS)) $(ADVANCEOBJS) $(MAMEOBJS) $(MAMESLOWOBJS) $(MAMELIBS) $(ADVANCEBUILDLIBS)
 	$(ECHO) $@ $(MSG)
 	$(LD) $(ADVANCEOBJS) $(MAMEOBJS) $(ADVANCELDFLAGS) $(OSLDFLAGS) $(LDFLAGS) $(MAMELIBS) $(ADVANCEBUILDLIBS) $(ADVANCELIBS) $(LIBS) -o $@
 ifeq ($(CONF_PERF),yes)
