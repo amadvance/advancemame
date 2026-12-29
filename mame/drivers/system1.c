@@ -2786,7 +2786,7 @@ static MACHINE_DRIVER_START(nob)
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(system1)
-	MDRV_CPU_REPLACE("main", Z80, 8000000) /* ? guess ? */
+	MDRV_CPU_REPLACE("main", Z80, 4000000)
 	MDRV_CPU_PROGRAM_MAP(brain_readmem, nobo_writemem)
 	MDRV_CPU_IO_MAP(nob_readport, nob_writeport)
 
@@ -2805,7 +2805,7 @@ static MACHINE_DRIVER_START(nobb)
 
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(system1)
-	MDRV_CPU_REPLACE("main", Z80, 8000000) /* ? guess ? */
+	MDRV_CPU_REPLACE("main", Z80, 4000000)
 	MDRV_CPU_PROGRAM_MAP(brain_readmem, nobo_writemem)
 	MDRV_CPU_IO_MAP(nobo_readport, nobo_writeport)
 
