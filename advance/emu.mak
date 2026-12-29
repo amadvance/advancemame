@@ -360,6 +360,11 @@ $(MESSOBJ)/advance/osd/ui.o: Makefile
 $(OBJ)/version.o $(MESSOBJ)/version.o: Makefile
 $(OBJ)/version.o $(MESSOBJ)/version.o: CFLAGS += -DADV_VERSION=\"$(VERSION)\"
 
+# These files are made of big nested macros, and tracking their expansion for the
+# error messages takes up to 1 GB of memory, too much for a Raspberry Pi 3.
+# It doesn't change the generated code.
+$(OBJ)/vidhrdw/cv1k.o $(OBJ)/vidhrdw/voodoo.o: CFLAGS += -ftrack-macro-expansion=0
+
 ADVANCECFLAGS += -DADV_VERSION=\"$(VERSION)\" -DADV_EMU
 MAMECFLAGS += -DMAME
 MESSCFLAGS += -DMESS
