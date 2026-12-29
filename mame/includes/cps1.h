@@ -13,6 +13,7 @@ READ16_HANDLER(cps1_eeprom_port_r);
 WRITE16_HANDLER(cps1_eeprom_port_w);
 
 INTERRUPT_GEN(cps1_qsound_interrupt);
+MACHINE_START(cps1);
 
 extern struct QSound_interface qsound_interface;
 

@@ -2073,8 +2073,12 @@ int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, unsigned gam
 	int latency_diff = 0;
 	int sample_recount = sample_count;
 
-	/* Keep emulation and input running while bypassing output and its synchronization. */
-	if (context->config.bench_emu_flag) {
+	/*
+	 * Keep emulation and input running while bypassing output and its synchronization.
+	 * The check of the save states reads the bitmap of the game before the output.
+	 */
+	if (context->config.bench_emu_flag
+		|| (CONTEXT.record.config.debug_state != 0 && CONTEXT.record.config.debug_snap_step == 0)) {
 		video_command(context, &CONTEXT.estimate, &CONTEXT.safequit, &CONTEXT.ui, CONTEXT.cfg, led, input, skip_flag, knocker);
 		advance_input_update(&CONTEXT.input, &CONTEXT.safequit, context->state.pause_flag);
 		advance_async_join(game_async);
@@ -2543,7 +2547,7 @@ adv_error advance_video_config_load(struct advance_video_context* context, adv_c
 	i = conf_int_get_default(cfg_context, "sync_resample");
 	/* the debug recording forces the internal resampling, otherwise the emulation */
 	/* resampling keeps the sound, and then the whole emulation, locked to real time */
-	if (i == 1 || conf_bool_get_default(cfg_context, "debug_sound")) {
+	if (i == 1 || conf_bool_get_default(cfg_context, "debug_sound") || conf_int_get_default(cfg_context, "debug_state") != 0) {
 		context->config.internalresample_flag = 1; /* internal resampling */
 	} else {
 		context->config.internalresample_flag = 0; /* emulation resampling */

@@ -210,6 +210,7 @@ static UINT8 qint_state;
 static UINT8 sound_data;
 static UINT8 sound_return;
 static UINT8 sound_int_state;
+static UINT8 sound_bank;
 
 static UINT16* main_rom;
 static UINT16* main_ram;
@@ -325,78 +326,54 @@ static READ32_HANDLER(trackball32_8bit_r)
 	return (lower & 255) | ((upper & 255) << 8);
 }
 
-static READ32_HANDLER(trackball32_4bit_r)
+static struct {
+	int effx, effy;
+	int lastresult;
+	double lasttime;
+} trackball[2];
+
+static UINT32 trackball32_4bit(int which, const char* tagx, const char* tagy)
 {
-	static int effx, effy;
-	static int lastresult;
-	static double lasttime;
 	double curtime = timer_get_time();
 
-	if (curtime - lasttime > cpu_getscanlineperiod()) {
+	if (curtime - trackball[which].lasttime > cpu_getscanlineperiod()) {
 		int upper, lower;
 		int dx, dy;
 
-		int curx = readinputportbytag("TRACKX1");
-		int cury = readinputportbytag("TRACKY1");
+		int curx = readinputportbytag(tagx);
+		int cury = readinputportbytag(tagy);
 
-		dx = curx - effx;
+		dx = curx - trackball[which].effx;
 		if (dx < -0x80) dx += 0x100;
 		else if (dx > 0x80) dx -= 0x100;
 		if (dx > 7) dx = 7;
 		else if (dx < -7) dx = -7;
-		effx = (effx + dx) & 0xff;
-		lower = effx & 15;
+		trackball[which].effx = (trackball[which].effx + dx) & 0xff;
+		lower = trackball[which].effx & 15;
 
-		dy = cury - effy;
+		dy = cury - trackball[which].effy;
 		if (dy < -0x80) dy += 0x100;
 		else if (dy > 0x80) dy -= 0x100;
 		if (dy > 7) dy = 7;
 		else if (dy < -7) dy = -7;
-		effy = (effy + dy) & 0xff;
-		upper = effy & 15;
+		trackball[which].effy = (trackball[which].effy + dy) & 0xff;
+		upper = trackball[which].effy & 15;
 
-		lastresult = lower | (upper << 4);
+		trackball[which].lastresult = lower | (upper << 4);
 	}
 
-	lasttime = curtime;
-	return lastresult | (lastresult << 16);
+	trackball[which].lasttime = curtime;
+	return trackball[which].lastresult | (trackball[which].lastresult << 16);
+}
+
+static READ32_HANDLER(trackball32_4bit_r)
+{
+	return trackball32_4bit(0, "TRACKX1", "TRACKY1");
 }
 
 static READ32_HANDLER(trackball32_4bit_p2_r)
 {
-	static int effx, effy;
-	static int lastresult;
-	static double lasttime;
-	double curtime = timer_get_time();
-
-	if (curtime - lasttime > cpu_getscanlineperiod()) {
-		int upper, lower;
-		int dx, dy;
-
-		int curx = readinputportbytag("TRACKX2");
-		int cury = readinputportbytag("TRACKY2");
-
-		dx = curx - effx;
-		if (dx < -0x80) dx += 0x100;
-		else if (dx > 0x80) dx -= 0x100;
-		if (dx > 7) dx = 7;
-		else if (dx < -7) dx = -7;
-		effx = (effx + dx) & 0xff;
-		lower = effx & 15;
-
-		dy = cury - effy;
-		if (dy < -0x80) dy += 0x100;
-		else if (dy > 0x80) dy -= 0x100;
-		if (dy > 7) dy = 7;
-		else if (dy < -7) dy = -7;
-		effy = (effy + dy) & 0xff;
-		upper = effy & 15;
-
-		lastresult = lower | (upper << 4);
-	}
-
-	lasttime = curtime;
-	return lastresult | (lastresult << 16);
+	return trackball32_4bit(1, "TRACKX2", "TRACKY2");
 }
 
 static READ32_HANDLER(trackball32_4bit_combined_r)
@@ -484,9 +461,15 @@ static READ32_HANDLER(gtclass_prot_result_r)
 	return 0x00008000; /* 32 bit value at 680000 to 680003 will return the needed value of 0x80 */
 }
 
+static void update_sound_bank(void)
+{
+	memory_set_bankptr(1, &memory_region(REGION_CPU2)[0x10000 + sound_bank * 0x4000]);
+}
+
 static WRITE8_HANDLER(sound_bank_w)
 {
-	memory_set_bankptr(1, &memory_region(REGION_CPU2)[0x10000 + data * 0x4000]);
+	sound_bank = data;
+	update_sound_bank();
 }
 
 static void delayed_sound_data_w(int data)
@@ -680,6 +663,32 @@ static READ32_HANDLER(input_port_4_msw_r)
 static WRITE32_HANDLER(int1_ack32_w)
 {
 	int1_ack_w(offset, data, mem_mask);
+}
+
+static MACHINE_START(itech32)
+{
+	int i;
+
+	sound_bank = 0;
+	update_sound_bank();
+
+	state_save_register_global(vint_state);
+	state_save_register_global(xint_state);
+	state_save_register_global(qint_state);
+	state_save_register_global(sound_data);
+	state_save_register_global(sound_return);
+	state_save_register_global(sound_int_state);
+	state_save_register_global(sound_bank);
+	state_save_register_global_array(tms_spinning);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("itech32", i, trackball[i].effx);
+		state_save_register_item("itech32", i, trackball[i].effy);
+		state_save_register_item("itech32", i, trackball[i].lastresult);
+		state_save_register_item("itech32", i, trackball[i].lasttime);
+	}
+	state_save_register_func_postload(update_sound_bank);
+
+	return 0;
 }
 
 static NVRAM_HANDLER(itech32)
@@ -1424,6 +1433,7 @@ static MACHINE_DRIVER_START(timekill)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)(((263. - 240.) / 263.) * 1000000. / 60.))
 
+	MDRV_MACHINE_START(itech32)
 	MDRV_MACHINE_RESET(itech32)
 	MDRV_NVRAM_HANDLER(itech32)
 
@@ -3768,33 +3778,33 @@ static DRIVER_INIT(gtclassp)
 	 */
 }
 
-GAME(1992, timekill, 0, timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.32)", 0)
-GAME(1992, timekill131, timekill, timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.31)", 0)
-GAME(1993, hardyard, 0, bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "NFL Hard Yardage (v1.20)", 0)
-GAME(1993, hardyard10, hardyard, bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "NFL Hard Yardage (v1.00)", 0)
-GAME(1994, bloodstm, 0, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.22)", 0)
-GAME(1994, bloodstm220, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.20)", 0)
-GAME(1994, bloodstm210, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.10)", 0)
-GAME(1994, bloodstm110, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v1.10)", 0)
-GAME(1994, pairs, 0, bloodstm, pairs, bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs (V1.2, 09/30/94)", 0)
-GAME(1994, pairsa, pairs, bloodstm, pairs, bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs (V1, 09/07/94)", 0)
-GAME(1994, hotmemry, pairs, bloodstm, pairs, bloodstm, ROT0, "Incredible Technologies (Tuning license)", "Hot Memory (V1.2, Germany, 12/28/94)", 0)
-GAME(1994, pairsred, 0, bloodstm, pairs, bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs Redemption (V1.0, 10/25/94)", 0)
-GAME(1994, drivedge, 0, drivedge, drivedge, drivedge, ROT0, "Strata / Incredible Technologies", "Driver's Edge (v1.6)", GAME_IMPERFECT_GRAPHICS)
-GAME(1995, wcbowl, 0, sftm, wcbowln, wcbowln, ROT0, "Incredible Technologies", "World Class Bowling (v1.66)", 0) /* PIC 16C54 labeled as ITBWL-3 */
-GAME(1995, wcbowl165, wcbowl, sftm, wcbowlo, wcbowln, ROT0, "Incredible Technologies", "World Class Bowling (v1.65)", 0) /* PIC 16C54 labeled as ITBWL-3 */
-GAME(1995, wcbowl161, wcbowl, sftm, wcbowlo, wcbowln, ROT0, "Incredible Technologies", "World Class Bowling (v1.61)", 0) /* PIC 16C54 labeled as ITBWL-3 */
-GAME(1997, wcbowl140, wcbowl, wcbowlt, wcbowldx, wcbowlt, ROT0, "Incredible Technologies", "World Class Bowling Tournament (v1.40)", 0) /* PIC 16C54 labeled as ITBWL-4 */
-GAME(1995, wcbowl12, wcbowl, wcbowl, wcbowl, wcbowl, ROT0, "Incredible Technologies", "World Class Bowling (v1.2)", 0) /* PIC 16C54 labeled as ITBWL-1 */
-GAME(1995, sftm, 0, sftm, sftm, sftm, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.12)", 0) /* PIC 16C54 labeled as ITSF-1 */
-GAME(1995, sftm111, sftm, sftm, sftm, sftm110, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.11)", 0) /* PIC 16C54 labeled as ITSF-1 */
-GAME(1995, sftm110, sftm, sftm, sftm, sftm110, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.10)", 0) /* PIC 16C54 labeled as ITSF-1 */
-GAME(1995, sftmj112, sftm, sftm, sftm, sftm, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.12N, Japan)", 0) /* PIC 16C54 labeled as ITSF-1 */
-GAME(1997, shufshot, 0, sftm, shufshot, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.40)", 0) /* PIC 16C54 labeled as ITSHF-1 */
-GAME(1997, shufshot139, shufshot, sftm, shufshot, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.39)", 0) /* PIC 16C54 labeled as ITSHF-1 */
-GAME(1997, shufshot137, shufshot, sftm, shufbowl, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.37)", 0) /* PIC 16C54 labeled as ITSHF-1 */
-GAME(1999, wcbowldx, wcbowl, sftm, wcbowldx, shufshot, ROT0, "Incredible Technologies", "World Class Bowling Deluxe (v2.01)", 0) /* PIC 16C54 labeled as ITBWL-4 */
-GAME(1999, wcbowldx200, wcbowl, sftm, wcbowldx, shufshot, ROT0, "Incredible Technologies", "World Class Bowling Deluxe (v2.00)", 0) /* PIC 16C54 labeled as ITBWL-4 */
+GAME(1992, timekill, 0, timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.32)", GAME_SUPPORTS_SAVE)
+GAME(1992, timekill131, timekill, timekill, timekill, timekill, ROT0, "Strata / Incredible Technologies", "Time Killers (v1.31)", GAME_SUPPORTS_SAVE)
+GAME(1993, hardyard, 0, bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "NFL Hard Yardage (v1.20)", GAME_SUPPORTS_SAVE)
+GAME(1993, hardyard10, hardyard, bloodstm, hardyard, hardyard, ROT0, "Strata / Incredible Technologies", "NFL Hard Yardage (v1.00)", GAME_SUPPORTS_SAVE)
+GAME(1994, bloodstm, 0, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.22)", GAME_SUPPORTS_SAVE)
+GAME(1994, bloodstm220, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.20)", GAME_SUPPORTS_SAVE)
+GAME(1994, bloodstm210, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v2.10)", GAME_SUPPORTS_SAVE)
+GAME(1994, bloodstm110, bloodstm, bloodstm, bloodstm, bloodstm, ROT0, "Strata / Incredible Technologies", "BloodStorm (v1.10)", GAME_SUPPORTS_SAVE)
+GAME(1994, pairs, 0, bloodstm, pairs, bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs (V1.2, 09/30/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, pairsa, pairs, bloodstm, pairs, bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs (V1, 09/07/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, hotmemry, pairs, bloodstm, pairs, bloodstm, ROT0, "Incredible Technologies (Tuning license)", "Hot Memory (V1.2, Germany, 12/28/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, pairsred, 0, bloodstm, pairs, bloodstm, ROT0, "Strata / Incredible Technologies", "Pairs Redemption (V1.0, 10/25/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, drivedge, 0, drivedge, drivedge, drivedge, ROT0, "Strata / Incredible Technologies", "Driver's Edge (v1.6)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, wcbowl, 0, sftm, wcbowln, wcbowln, ROT0, "Incredible Technologies", "World Class Bowling (v1.66)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-3 */
+GAME(1995, wcbowl165, wcbowl, sftm, wcbowlo, wcbowln, ROT0, "Incredible Technologies", "World Class Bowling (v1.65)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-3 */
+GAME(1995, wcbowl161, wcbowl, sftm, wcbowlo, wcbowln, ROT0, "Incredible Technologies", "World Class Bowling (v1.61)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-3 */
+GAME(1997, wcbowl140, wcbowl, wcbowlt, wcbowldx, wcbowlt, ROT0, "Incredible Technologies", "World Class Bowling Tournament (v1.40)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-4 */
+GAME(1995, wcbowl12, wcbowl, wcbowl, wcbowl, wcbowl, ROT0, "Incredible Technologies", "World Class Bowling (v1.2)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-1 */
+GAME(1995, sftm, 0, sftm, sftm, sftm, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.12)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSF-1 */
+GAME(1995, sftm111, sftm, sftm, sftm, sftm110, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.11)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSF-1 */
+GAME(1995, sftm110, sftm, sftm, sftm, sftm110, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.10)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSF-1 */
+GAME(1995, sftmj112, sftm, sftm, sftm, sftm, ROT0, "Capcom / Incredible Technologies", "Street Fighter: The Movie (v1.12N, Japan)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSF-1 */
+GAME(1997, shufshot, 0, sftm, shufshot, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.40)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSHF-1 */
+GAME(1997, shufshot139, shufshot, sftm, shufshot, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.39)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSHF-1 */
+GAME(1997, shufshot137, shufshot, sftm, shufbowl, shufshot, ROT0, "Incredible Technologies", "Shuffleshot (v1.37)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITSHF-1 */
+GAME(1999, wcbowldx, wcbowl, sftm, wcbowldx, shufshot, ROT0, "Incredible Technologies", "World Class Bowling Deluxe (v2.01)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-4 */
+GAME(1999, wcbowldx200, wcbowl, sftm, wcbowldx, shufshot, ROT0, "Incredible Technologies", "World Class Bowling Deluxe (v2.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITBWL-4 */
 
 /*
  *   The following naming conventions are used:
@@ -3831,43 +3841,43 @@ GAME(1999, wcbowldx200, wcbowl, sftm, wcbowldx, shufshot, ROT0, "Incredible Tech
  *
  *   Parent set will always be gt(year) with the most recent version.  IE: gt97 is Golden Tee '97 v1.30
  */
-GAME(1995, gt3d, 0, gt3d, gt3d, aama, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.93N)", 0) /* PIC 16C54 labeled as ITGF-2 */
-GAME(1995, gt3dl192, gt3d, gt3d, gt3d, gt3dl, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.92L)", 0) /* PIC 16C54 labeled as ITGF-2 */
-GAME(1995, gt3dl191, gt3d, gt3d, gt3d, gt3dl, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.91L)", 0) /* PIC 16C54 labeled as ITGF-2 */
-GAME(1995, gt3ds192, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.92S)", 0) /* PIC 16C54 labeled as ITGF-1 */
-GAME(1995, gt3dv18, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.8)", 0) /* PIC 16C54 labeled as ITGF-1 */
-GAME(1995, gt3dv17, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.7)", 0) /* PIC 16C54 labeled as ITGF-1 */
-GAME(1995, gt3dv16, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.6)", 0) /* PIC 16C54 labeled as ITGF-1 */
-GAME(1995, gt3dv15, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.5)", 0) /* PIC 16C54 labeled as ITGF-1 */
-GAME(1995, gt3dv14, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.4)", 0) /* PIC 16C54 labeled as ITGF-1 */
-GAME(1995, gt3dt231, gt3d, gt3dt, gt3d, aamat, ROT0, "Incredible Technologies", "Golden Tee 3D Golf Tournament (v2.31)", 0) /* PIC 16C54 labeled as ITGF-2 */
-GAME(1995, gt3dt211, gt3d, gt3dt, gt3d, aamat, ROT0, "Incredible Technologies", "Golden Tee 3D Golf Tournament (v2.11)", 0) /* PIC 16C54 labeled as ITGF-2 */
+GAME(1995, gt3d, 0, gt3d, gt3d, aama, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.93N)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-2 */
+GAME(1995, gt3dl192, gt3d, gt3d, gt3d, gt3dl, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.92L)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-2 */
+GAME(1995, gt3dl191, gt3d, gt3d, gt3d, gt3dl, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.91L)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-2 */
+GAME(1995, gt3ds192, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.92S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-1 */
+GAME(1995, gt3dv18, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.8)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-1 */
+GAME(1995, gt3dv17, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.7)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-1 */
+GAME(1995, gt3dv16, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.6)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-1 */
+GAME(1995, gt3dv15, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.5)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-1 */
+GAME(1995, gt3dv14, gt3d, gt3d, gt3d, gt3d, ROT0, "Incredible Technologies", "Golden Tee 3D Golf (v1.4)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-1 */
+GAME(1995, gt3dt231, gt3d, gt3dt, gt3d, aamat, ROT0, "Incredible Technologies", "Golden Tee 3D Golf Tournament (v2.31)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-2 */
+GAME(1995, gt3dt211, gt3d, gt3dt, gt3d, aamat, ROT0, "Incredible Technologies", "Golden Tee 3D Golf Tournament (v2.11)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF-2 */
 
-GAME(1997, gt97, 0, gt3d, gt97, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.30)", 0) /* PIC 16C54 labeled as ITGFS-3 */
-GAME(1997, gt97v122, gt97, gt3d, gt97o, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.22)", 0) /* PIC 16C54 labeled as ITGFS-3 */
-GAME(1997, gt97v121, gt97, gt3d, gt97o, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.21)", 0) /* PIC 16C54 labeled as ITGFS-3 */
-GAME(1997, gt97s121, gt97, gt3d, gt97s, s_ver, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.21S)", 0) /* PIC 16C54 labeled as ITGFM-3 */
-GAME(1997, gt97v120, gt97, gt3d, gt97o, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.20)", 0) /* PIC 16C54 labeled as ITGFS-3 */
-GAME(1997, gt97t240, gt97, gt3dt, gt97o, aamat, ROT0, "Incredible Technologies", "Golden Tee '97 Tournament (v2.40)", 0) /* PIC 16C54 labeled as ITGFS-3 */
+GAME(1997, gt97, 0, gt3d, gt97, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.30)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFS-3 */
+GAME(1997, gt97v122, gt97, gt3d, gt97o, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.22)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFS-3 */
+GAME(1997, gt97v121, gt97, gt3d, gt97o, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.21)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFS-3 */
+GAME(1997, gt97s121, gt97, gt3d, gt97s, s_ver, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.21S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFM-3 */
+GAME(1997, gt97v120, gt97, gt3d, gt97o, aama, ROT0, "Incredible Technologies", "Golden Tee '97 (v1.20)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFS-3 */
+GAME(1997, gt97t240, gt97, gt3dt, gt97o, aamat, ROT0, "Incredible Technologies", "Golden Tee '97 Tournament (v2.40)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFS-3 */
 
-GAME(1998, gt98, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee '98 (v1.10)", 0) /* PIC 16C54 labeled as ITGF98 */
-GAME(1998, gt98v100, gt98, gt3d, gt98, aama, ROT0, "Incredible Technologies", "Golden Tee '98 (v1.00)", 0) /* PIC 16C54 labeled as ITGF98 */
-GAME(1998, gt98s100, gt98, gt3d, gt98s, s_ver, ROT0, "Incredible Technologies", "Golden Tee '98 (v1.00S)", 0) /* PIC 16C54 labeled as ITGF98-M */
-GAME(1998, gt98t303, gt98, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee '98 Tournament (v3.03)", 0) /* PIC 16C54 labeled as ITGF98 */
+GAME(1998, gt98, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee '98 (v1.10)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF98 */
+GAME(1998, gt98v100, gt98, gt3d, gt98, aama, ROT0, "Incredible Technologies", "Golden Tee '98 (v1.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF98 */
+GAME(1998, gt98s100, gt98, gt3d, gt98s, s_ver, ROT0, "Incredible Technologies", "Golden Tee '98 (v1.00S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF98-M */
+GAME(1998, gt98t303, gt98, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee '98 Tournament (v3.03)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF98 */
 
-GAME(1999, gt99, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee '99 (v1.00)", 0) /* PIC 16C54 labeled as ITGF99 */
-GAME(1999, gt99s100, gt99, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee '99 (v1.00S)", 0) /* PIC 16C54 labeled as ITGF99-M */
-GAME(1999, gt99t400, gt99, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee '99 Tournament (v4.00)", 0) /* PIC 16C54 labeled as ITGF99 */
-GAME(1999, gtroyal, gt99, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee Royal Edition Tournament (v4.02T EDM)", 0) /* PIC 16C54 labeled as ITGF99I */
+GAME(1999, gt99, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee '99 (v1.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF99 */
+GAME(1999, gt99s100, gt99, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee '99 (v1.00S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF99-M */
+GAME(1999, gt99t400, gt99, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee '99 Tournament (v4.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF99 */
+GAME(1999, gtroyal, gt99, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee Royal Edition Tournament (v4.02T EDM)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF99I */
 
-GAME(2000, gt2k, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee 2K (v1.00)", 0) /* PIC 16C54 labeled as ITGF2K */
-GAME(2000, gt2ks100, gt2k, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee 2K (v1.00S)", 0) /* PIC 16C54 labeled as ITGF2K-M */
-GAME(2000, gt2kt500, gt2k, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee 2K Tournament (v5.00)", 0) /* PIC 16C54 labeled as ITGF2K */
-GAME(2002, gtsupreme, gt2k, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee Supreme Edition Tournament (v5.10T ELC S)", 0) /* PIC 16C54 labeled as ITGF2K-1 */
+GAME(2000, gt2k, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee 2K (v1.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF2K */
+GAME(2000, gt2ks100, gt2k, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee 2K (v1.00S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF2K-M */
+GAME(2000, gt2kt500, gt2k, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee 2K Tournament (v5.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF2K */
+GAME(2002, gtsupreme, gt2k, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies", "Golden Tee Supreme Edition Tournament (v5.10T ELC S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGF2K-1 */
 
-GAME(2001, gtclassc, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00)", 0) /* PIC 16C54 labeled as ITGFCL */
-GAME(2001, gtclasscp, gtclassc, gt3d, aama, gtclassp, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00) (alt protection)", 0) /* PIC 16C54 labeled as ITGFCL */
-GAME(2001, gtclasscs, gtclassc, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00S)", 0) /* PIC 16C54 labeled as ITGFCL-M */
+GAME(2001, gtclassc, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFCL */
+GAME(2001, gtclasscp, gtclassc, gt3d, aama, gtclassp, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00) (alt protection)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFCL */
+GAME(2001, gtclasscs, gtclassc, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFCL-M */
 GAME(199 ? , shoottv, 0, shoottv, shoottv, shoottv, ROT0, "Incredible Technologies", "Must Shoot TV (prototype)", 0)
-GAME(1996, pubball, 0, pubball, pubball, pubball, ROT0, "Midway / Incredible Technologies", "Power Up Baseball (prototype)", 0)
+GAME(1996, pubball, 0, pubball, pubball, pubball, ROT0, "Midway / Incredible Technologies", "Power Up Baseball (prototype)", GAME_SUPPORTS_SAVE)
 

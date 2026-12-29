@@ -303,6 +303,8 @@ VIDEO_START(pgm)
 	tilemap_set_scroll_rows(pgm_bg_tilemap, 16 * 32);
 
 	pgm_spritebufferram = auto_malloc(0xa00);
+	memset(pgm_spritebufferram, 0, 0xa00);
+	state_save_register_global_pointer(pgm_spritebufferram, 0xa00 / 2);
 
 	/* we render each sprite to a bitmap then copy the bitmap to screen bitmap with zooming */
 	/* easier this way because of the funky sprite format */

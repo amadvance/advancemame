@@ -35,6 +35,15 @@
 /* Bit 7 comes from the QA output of the LS90 producing a sequence of */
 /* 0, 0, 0, 0, 0, 1, 1, 1, 1, 1 */
 
+/* need to protect from totalcycles overflow */
+static int last_totalcycles;
+
+/* number of Z80 clock cycles to count */
+static int timer_clock;
+
+/* AY8910 address latched by Zig Zag */
+static int latch;
+
 static int scramble_timer[10] =
 {
 	0x00, 0x10, 0x20, 0x30, 0x40, 0x90, 0xa0, 0xb0, 0xa0, 0xd0
@@ -42,20 +51,14 @@ static int scramble_timer[10] =
 
 READ8_HANDLER(scramble_portB_r)
 {
-	/* need to protect from totalcycles overflow */
-	static int last_totalcycles = 0;
-
-	/* number of Z80 clock cycles to count */
-	static int clock;
-
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles - last_totalcycles)) % 5120;
+	timer_clock = (timer_clock + (current_totalcycles - last_totalcycles)) % 5120;
 
 	last_totalcycles = current_totalcycles;
 
-	return scramble_timer[clock / 512];
+	return scramble_timer[timer_clock / 512];
 }
 
 /* The timer clock in Frogger which feeds the upper 4 bits of */
@@ -82,20 +85,14 @@ static int frogger_timer[10] =
 
 READ8_HANDLER(frogger_portB_r)
 {
-	/* need to protect from totalcycles overflow */
-	static int last_totalcycles = 0;
-
-	/* number of Z80 clock cycles to count */
-	static int clock;
-
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles - last_totalcycles)) % 5120;
+	timer_clock = (timer_clock + (current_totalcycles - last_totalcycles)) % 5120;
 
 	last_totalcycles = current_totalcycles;
 
-	return frogger_timer[clock / 512];
+	return frogger_timer[timer_clock / 512];
 }
 
 WRITE8_HANDLER(scramble_sh_irqtrigger_w)
@@ -226,6 +223,16 @@ static const struct TTL7474_interface sfx_sh_7474_intf =
 	sfx_sh_7474_callback
 };
 
+/**
+ * Register the state of the timers read by the sound CPU, also used by games without scramble_sh_init().
+ */
+void scramble_sh_register(void)
+{
+	state_save_register_item("scramble", 0, last_totalcycles);
+	state_save_register_item("scramble", 0, timer_clock);
+	state_save_register_item("scramble", 0, latch);
+}
+
 void scramble_sh_init(void)
 {
 	cpunum_set_irq_callback(1, scramble_sh_irq_callback);
@@ -245,8 +252,6 @@ void sfx_sh_init(void)
 	/* PR is always 0, D is always 1 */
 	TTL7474_d_w(3, 1);
 }
-
-static int latch;
 
 WRITE8_HANDLER(zigzag_8910_latch_w)
 {

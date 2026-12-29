@@ -785,3 +785,34 @@ READ16_HANDLER(dw2_d80000_r)
  * code below is ElSemi's preliminary code, it doesn't work properly and isn't used, much of the protection isn't understood
  */
 
+/**
+ * Register the state of the protections
+ */
+void pgm_prot_state_save_register(void)
+{
+	state_save_register_global(PSTARSKEY);
+	state_save_register_global(PSTARS_VAL);
+	state_save_register_global(pstar_e7);
+	state_save_register_global(pstar_b1);
+	state_save_register_global(pstar_ce);
+	state_save_register_global_array(PSTARSINT);
+	state_save_register_global_array(PSTARS_REGS);
+	state_save_register_global_array(pstar_ram);
+	state_save_register_global(asic3_reg);
+	state_save_register_global(asic3_x);
+	state_save_register_global(asic3_y);
+	state_save_register_global(asic3_z);
+	state_save_register_global(asic3_h1);
+	state_save_register_global(asic3_h2);
+	state_save_register_global(asic3_hold);
+	state_save_register_global_array(asic3_latch);
+	state_save_register_global(ASIC28KEY);
+	state_save_register_global(ASIC28RCNT);
+	state_save_register_global_array(ASIC28REGS);
+	state_save_register_global_array(ASICPARAMS);
+	state_save_register_global_array(E0REGS);
+	state_save_register_global_array(photoy2k_trf);
+	state_save_register_global(photoy2k_seqpos);
+	state_save_register_global(photoy2k_soff);
+}
+

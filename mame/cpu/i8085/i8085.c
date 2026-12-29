@@ -1490,6 +1490,7 @@ void i8080_init(int index, int clock, const void* config, int (*irqcallback)(int
 	state_save_register_item("i8080", index, I.SP.w.l);
 	state_save_register_item("i8080", index, I.PC.w.l);
 	state_save_register_item("i8080", index, I.HALT);
+	state_save_register_item("i8080", index, I.IM);
 	state_save_register_item("i8080", index, I.IREQ);
 	state_save_register_item("i8080", index, I.ISRV);
 	state_save_register_item("i8080", index, I.INTR);

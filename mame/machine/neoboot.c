@@ -132,6 +132,7 @@ void kog_px_decrypt(void)
  */
 
 static UINT16 kof10thExtraRAMB[0x01000];
+static UINT8 kof10th_program_bank; /* program copied over the fixed one, at the start it's like the second one */
 
 static void kof10thBankswitch(unsigned int nBank)
 {
@@ -158,14 +159,33 @@ WRITE16_HANDLER(kof10th_custom_w)
 	}
 }
 
+static void kof10th_copy_program(void)
+{
+	UINT8* src = memory_region(REGION_CPU1);
+	memcpy(src + 0x10000, src + (kof10th_program_bank ? 0x810000 : 0x710000), 0xcffff);
+}
+
+/**
+ * The game writes over its program and over the characters of the text layer
+ */
+static void kof10th_postload(void)
+{
+	int i;
+
+	kof10th_copy_program();
+
+	for (i = 0; i < 0x20000 / 32; i++)
+		decodechar(Machine->gfx[0], i, memory_region(REGION_GFX1), Machine->drv->gfxdecodeinfo[0].gfxlayout);
+}
+
 static WRITE16_HANDLER(kof10th_bankswitch_w)
 {
 	if (offset >= 0x5F000) {
 		if (offset == 0x5FFF8) { /* Standard bankswitch */
 			kof10thBankswitch(data);
 		} else if (offset == 0x5FFFC && kof10thExtraRAMB[0xFFC] != data) { /* Special bankswitch */
-			UINT8* src = memory_region(REGION_CPU1);
-			memcpy(src + 0x10000, src + ((data & 1) ? 0x810000 : 0x710000), 0xcffff);
+			kof10th_program_bank = data & 1;
+			kof10th_copy_program();
 		}
 		COMBINE_DATA(&kof10thExtraRAMB[offset & 0xFFF]);
 	}
@@ -173,9 +193,19 @@ static WRITE16_HANDLER(kof10th_bankswitch_w)
 
 void install_kof10th_protection(void)
 {
+	UINT8* kof10th_ram = memory_region(REGION_CPU1) + 0xe0000;
+	UINT8* kof10th_text = memory_region(REGION_GFX1);
+
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof10th_RAMB_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x23ffff, 0, 0, kof10th_custom_w);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x240000, 0x2fffff, 0, 0, kof10th_bankswitch_w);
+
+	kof10th_program_bank = 1;
+	state_save_register_global(kof10th_program_bank);
+	state_save_register_global_array(kof10thExtraRAMB);
+	state_save_register_global_pointer(kof10th_ram, 0x20000);
+	state_save_register_global_pointer(kof10th_text, 0x20000);
+	state_save_register_func_postload(kof10th_postload);
 }
 
 void decrypt_kof10th(void)
@@ -809,6 +839,14 @@ WRITE16_HANDLER(kof2003p_w)
 	}
 }
 
+static void kof2003_state_save_register(void)
+{
+	UINT8* kof2003_overlay = memory_region(REGION_CPU1) + 0x58196;
+
+	state_save_register_global_array(kof2003_tbl);
+	state_save_register_global_pointer(kof2003_overlay, 1);
+}
+
 void kof2003b_px_decrypt(void)
 {
 	int i;
@@ -831,6 +869,7 @@ void kof2003b_install_protection(void)
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003_w);
+	kof2003_state_save_register();
 }
 
 void kof2k3pl_px_decrypt(void)
@@ -855,6 +894,7 @@ void kf2k3pl_install_protection(void)
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003p_w);
+	kof2003_state_save_register();
 }
 
 void kof2k3up_px_decrypt(void)
@@ -883,6 +923,7 @@ void kof2k3up_install_protection(void)
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, kof2003_w);
+	kof2003_state_save_register();
 }
 
 /**

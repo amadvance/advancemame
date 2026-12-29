@@ -93,7 +93,6 @@ static int mn10200_ICount;
 
 static void* timer_timers[MN10200_NUM_TIMERS_8BIT];
 static UINT8 timer_on[MN10200_NUM_TIMERS_8BIT];
-static double timer_left[MN10200_NUM_TIMERS_8BIT];
 
 static UINT8 timer_asleep[MN10200_NUM_TIMERS_8BIT];
 static double timer_t0[MN10200_NUM_TIMERS_8BIT];
@@ -1905,25 +1904,6 @@ static UINT8 io_control_r(offs_t offset)
 	return 0;
 }
 
-static void mn10200_presave(void)
-{
-	int tmr;
-	for ( tmr = 0; tmr < MN10200_NUM_TIMERS_8BIT; tmr++ )
-		timer_left[ tmr ] = !timer_on[ tmr ] ? 0 : timer_asleep[ tmr ] ? timer_asleep_left(tmr) : timer_timeleft(timer_timers[ tmr ]);
-}
-
-static void mn10200_postload(void)
-{
-	int tmr;
-	for ( tmr = 0; tmr < MN10200_NUM_TIMERS_8BIT; tmr++ ) {
-		timer_asleep[ tmr ] = 0;
-		if (timer_on[ tmr ])
-			timer_adjust(timer_timers[ tmr ], timer_left[ tmr ], tmr, 0);
-		else
-			timer_adjust(timer_timers[ tmr ], TIME_NEVER, tmr, 0);
-	}
-}
-
 static void mn10200_init(int cpu, int clock, const void* config, int (*irqcallback)(int))
 {
 	int tmr;
@@ -1955,15 +1935,23 @@ static void mn10200_init(int cpu, int clock, const void* config, int (*irqcallba
 	state_save_register_memory("mn10200", cpu, "timers", (UINT8*)mn.simple_timer, sizeof(UINT8), sizeof(mn.simple_timer));
 	state_save_register_memory("mn10200", cpu, "prescalers", (UINT8*)mn.prescaler, sizeof(UINT8), sizeof(mn.prescaler));
 	state_save_register_memory("mn10200", cpu, "timer_on", timer_on, sizeof(UINT8), MN10200_NUM_TIMERS_8BIT);
-	state_save_register_memory("mn10200", cpu, "timer_left", timer_left, sizeof(double), MN10200_NUM_TIMERS_8BIT);
+	state_save_register_memory("mn10200", cpu, "timer_asleep", timer_asleep, sizeof(UINT8), MN10200_NUM_TIMERS_8BIT);
+	state_save_register_memory("mn10200", cpu, "timer_t0", timer_t0, sizeof(double), MN10200_NUM_TIMERS_8BIT);
+	state_save_register_memory("mn10200", cpu, "timer_period", timer_period, sizeof(double), MN10200_NUM_TIMERS_8BIT);
 	state_save_register_memory("mn10200", cpu, "pplul", &mn.pplul, sizeof(UINT8), 1);
 	state_save_register_memory("mn10200", cpu, "ppluh", &mn.ppluh, sizeof(UINT8), 1);
 	state_save_register_memory("mn10200", cpu, "p3md", &mn.p3md, sizeof(UINT8), 1);
 	state_save_register_memory("mn10200", cpu, "p4", &mn.p4, sizeof(UINT8), 1);
 	state_save_register_memory("mn10200", cpu, "port", (UINT8*)mn.port, sizeof(UINT8), sizeof(mn.port));
+	for ( tmr = 0; tmr < 8; tmr++ ) {
+		state_save_register_item("mn10200_dma", tmr, mn.dma[ tmr ].adr);
+		state_save_register_item("mn10200_dma", tmr, mn.dma[ tmr ].count);
+		state_save_register_item("mn10200_dma", tmr, mn.dma[ tmr ].iadr);
+		state_save_register_item("mn10200_dma", tmr, mn.dma[ tmr ].ctrll);
+		state_save_register_item("mn10200_dma", tmr, mn.dma[ tmr ].ctrlh);
+		state_save_register_item("mn10200_dma", tmr, mn.dma[ tmr ].irq);
+	}
 	state_save_register_memory("mn10200", cpu, "serial", (UINT8*)mn.serial, sizeof(UINT8), sizeof(mn.serial));
-	state_save_register_func_presave(mn10200_presave);
-	state_save_register_func_postload(mn10200_postload);
 }
 
 static void mn10200_reset(void)

@@ -34,6 +34,9 @@ static void* filter_rc_start(int sndindex, int clock, const void* config)
 
 	info->stream = stream_create(1, 1, Machine->sample_rate, info, filter_rc_update);
 
+	state_save_register_item("filter_rc", sndindex, info->k);
+	state_save_register_item("filter_rc", sndindex, info->memory);
+
 	return info;
 }
 

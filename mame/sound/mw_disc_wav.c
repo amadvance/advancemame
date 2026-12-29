@@ -48,14 +48,6 @@ struct mw_dss_note_context {
 };
 
 struct mw_dss_op_amp_osc_context {
-	const double* r1;
-	const double* r2;
-	const double* r3;
-	const double* r4;
-	const double* r5;
-	const double* r6;
-	const double* r7;
-	const double* r8;
 	int type;
 	UINT8 flip_flop;
 	UINT8 flip_flop_xor;
@@ -75,6 +67,15 @@ struct mw_dss_op_amp_osc_context {
 	double charge_rc[2];
 	double charge_exp[2];
 	double charge_v[2];
+	/* last because not saved */
+	const double* r1;
+	const double* r2;
+	const double* r3;
+	const double* r4;
+	const double* r5;
+	const double* r6;
+	const double* r7;
+	const double* r8;
 };
 
 struct mw_dss_sawtoothwave_context {

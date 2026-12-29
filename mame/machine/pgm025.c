@@ -405,3 +405,20 @@ READ16_HANDLER(pgm_025_r)
 	return 0;
 }
 
+/**
+ * Register the state of the protection
+ */
+void pgm_025_state_save_register(void)
+{
+	state_save_register_global(prot_hold);
+	state_save_register_global(prot_hilo);
+	state_save_register_global(prot_select);
+	state_save_register_global(prot_cmd);
+	state_save_register_global(prot_reg);
+	state_save_register_global(prot_swap);
+	state_save_register_global(prot_ptr);
+	state_save_register_global(prot_stack_ptr);
+	state_save_register_global_array(prot_regs);
+	state_save_register_global_array(prot_stack);
+}
+

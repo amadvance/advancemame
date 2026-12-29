@@ -164,6 +164,18 @@ static void rax_init(int region)
 	rax_rom_mask = memory_region_length(region) - 1;
 	rax_dma_timer = timer_alloc(rax_dma_done);
 	rax_audio_timer = timer_alloc(rax_audio);
+
+	state_save_register_global_2d_array(rax_ram);
+	state_save_register_global_array(rax_regs);
+	state_save_register_global(rax_latch);
+	state_save_register_global(rax_bank);
+	state_save_register_global(rax_rombank);
+	state_save_register_global(rax_overlay);
+	state_save_register_global(rax_pf);
+	state_save_register_global(rax_ireg);
+	state_save_register_global(rax_base);
+	state_save_register_global(rax_size);
+	state_save_register_global(rax_inc);
 }
 static void rax_reset(void)
 {

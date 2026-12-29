@@ -155,7 +155,11 @@ void install_kof98_protection(void)
 	 * worked out using real hw
 	 */
 
+	UINT16* kof98_overlay = (UINT16*)memory_region(REGION_CPU1) + 0x100 / 2;
+
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x20aaaa, 0x20aaab, 0, 0, kof98_prot_w);
+
+	state_save_register_global_pointer(kof98_overlay, 2);
 }
 
 /**
@@ -493,5 +497,7 @@ void install_pvc_protection(void)
 {
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, pvc_prot_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2fe000, 0x2fffff, 0, 0, pvc_prot_w);
+
+	state_save_register_global_array(CartRAM);
 }
 

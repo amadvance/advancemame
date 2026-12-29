@@ -692,6 +692,40 @@ static void dcs_reset(int param)
 	transfer.dcs_state = transfer.state = 0;
 }
 
+static void dcs_postload(void)
+{
+	memory_set_bankptr(20, &dcs.sounddata[(dcs.sounddata_bank * 0x1000) % dcs.sounddata_words]);
+}
+
+/**
+ * Only the boards of the first revision have the save states
+ */
+static void dcs_register_state(void)
+{
+	state_save_register_global(dcs.size);
+	state_save_register_global(dcs.incs);
+	state_save_register_global(dcs.ireg);
+	state_save_register_global(dcs.ireg_base);
+	state_save_register_global(dcs.sounddata_bank);
+	state_save_register_global(dcs.dmovlay_val);
+	state_save_register_global(dcs.latch_control);
+	state_save_register_global(dcs.input_data);
+	state_save_register_global(dcs.output_data);
+	state_save_register_global(dcs.output_control);
+	state_save_register_global(dcs.output_control_cycles);
+	state_save_register_global(dcs.last_output_full);
+	state_save_register_global(dcs.last_input_empty);
+	state_save_register_global(dcs.timer_enable);
+	state_save_register_global(dcs.timer_ignore);
+	state_save_register_global(dcs.timer_start_cycles);
+	state_save_register_global(dcs.timer_start_count);
+	state_save_register_global(dcs.timer_scale);
+	state_save_register_global(dcs.timer_period);
+	state_save_register_global(dcs.timers_fired);
+	state_save_register_global_array(dcs.control_regs);
+	state_save_register_func_postload(dcs_postload);
+}
+
 void dcs_init(void)
 {
 	memset(&dcs, 0, sizeof(dcs));
@@ -713,6 +747,8 @@ void dcs_init(void)
 
 	/* non-RAM based automatically acks */
 	dcs.auto_ack = TRUE;
+
+	dcs_register_state();
 
 	/* reset the system */
 	dcs_reset(0);

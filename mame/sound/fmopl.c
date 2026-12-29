@@ -1734,6 +1734,100 @@ static void OPLDestroy(FM_OPL* OPL)
 	free(OPL);
 }
 
+static void OPL_postload(void* param)
+{
+	FM_OPL* OPL = param;
+	int ch;
+
+	for (ch = 0; ch < 9; ch++) {
+		OPL_CH* CH = &OPL->P_CH[ch];
+		CH->SLOT[SLOT1].connect1 = CH->SLOT[SLOT1].CON ? &output[0] : &phase_modulation;
+	}
+#if BUILD_Y8950
+	if (OPL->type & OPL_TYPE_ADPCM)
+		YM_DELTAT_postload(OPL->deltat);
+#endif
+}
+
+/**
+ * Register the state of any of the chips, that is allocated without auto_malloc()
+ */
+void OPLSaveState(void* chip, const char* name, int index)
+{
+	FM_OPL* OPL = chip;
+	char state_name[32];
+	int ch, slot;
+
+	for (ch = 0; ch < 9; ch++) {
+		OPL_CH* CH = &OPL->P_CH[ch];
+
+		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
+		state_save_register_item(state_name, index, CH->block_fnum);
+		state_save_register_item(state_name, index, CH->fc);
+		state_save_register_item(state_name, index, CH->ksl_base);
+		state_save_register_item(state_name, index, CH->kcode);
+		for (slot = 0; slot < 2; slot++) {
+			OPL_SLOT* SLOT = &CH->SLOT[slot];
+
+			snprintf(state_name, sizeof(state_name), "%s.CH%d.SLOT%d", name, ch, slot);
+			state_save_register_item(state_name, index, SLOT->ar);
+			state_save_register_item(state_name, index, SLOT->dr);
+			state_save_register_item(state_name, index, SLOT->rr);
+			state_save_register_item(state_name, index, SLOT->KSR);
+			state_save_register_item(state_name, index, SLOT->ksl);
+			state_save_register_item(state_name, index, SLOT->ksr);
+			state_save_register_item(state_name, index, SLOT->mul);
+			state_save_register_item(state_name, index, SLOT->Cnt);
+			state_save_register_item(state_name, index, SLOT->Incr);
+			state_save_register_item(state_name, index, SLOT->FB);
+			state_save_register_item(state_name, index, SLOT->CON);
+			state_save_register_item(state_name, index, SLOT->eg_type);
+			state_save_register_item(state_name, index, SLOT->state);
+			state_save_register_item(state_name, index, SLOT->TL);
+			state_save_register_item(state_name, index, SLOT->TLL);
+			state_save_register_item(state_name, index, SLOT->volume);
+			state_save_register_item(state_name, index, SLOT->sl);
+			state_save_register_item(state_name, index, SLOT->eg_sh_ar);
+			state_save_register_item(state_name, index, SLOT->eg_sel_ar);
+			state_save_register_item(state_name, index, SLOT->eg_sh_dr);
+			state_save_register_item(state_name, index, SLOT->eg_sel_dr);
+			state_save_register_item(state_name, index, SLOT->eg_sh_rr);
+			state_save_register_item(state_name, index, SLOT->eg_sel_rr);
+			state_save_register_item(state_name, index, SLOT->key);
+			state_save_register_item(state_name, index, SLOT->AMmask);
+			state_save_register_item(state_name, index, SLOT->vib);
+			state_save_register_item(state_name, index, SLOT->wavetable);
+			state_save_register_item_array(state_name, index, SLOT->op1_out);
+		}
+	}
+
+	state_save_register_item(name, index, OPL->eg_cnt);
+	state_save_register_item(name, index, OPL->eg_timer);
+	state_save_register_item(name, index, OPL->rhythm);
+	state_save_register_item(name, index, OPL->lfo_am_depth);
+	state_save_register_item(name, index, OPL->lfo_pm_depth_range);
+	state_save_register_item(name, index, OPL->lfo_am_cnt);
+	state_save_register_item(name, index, OPL->lfo_pm_cnt);
+	state_save_register_item(name, index, OPL->noise_rng);
+	state_save_register_item(name, index, OPL->noise_p);
+	state_save_register_item(name, index, OPL->wavesel);
+	state_save_register_item(name, index, OPL->address);
+	state_save_register_item(name, index, OPL->status);
+	state_save_register_item(name, index, OPL->statusmask);
+	state_save_register_item(name, index, OPL->mode);
+	state_save_register_item_array(name, index, OPL->T);
+	state_save_register_item_array(name, index, OPL->st);
+#if BUILD_Y8950
+	if (OPL->type & OPL_TYPE_ADPCM) {
+		state_save_register_item(name, index, OPL->portDirection);
+		state_save_register_item(name, index, OPL->portLatch);
+		snprintf(state_name, sizeof(state_name), "%s.DELTAT", name);
+		YM_DELTAT_savestate(state_name, index, OPL->deltat);
+	}
+#endif
+	state_save_register_func_postload_ptr(OPL_postload, OPL);
+}
+
 /**
  * Optional handlers
  */

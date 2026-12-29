@@ -146,6 +146,14 @@ INLINE void set_color_888(pen_t color, int rshift, int gshift, int bshift, UINT3
 }
 
 /**
+ * Post-load callback that marks the global attributes as changed
+ */
+static void video_flip_postload(void)
+{
+	global_attribute_changed = 1;
+}
+
+/**
  * Initialize globals and register for save states
  */
 void generic_video_init(void)
@@ -180,6 +188,11 @@ void generic_video_init(void)
 	dirtybuffer32 = NULL;
 	tmpbitmap = NULL;
 	flip_screen_x = flip_screen_y = 0;
+
+	/* the flip of the tilemaps and the visible area have their own state */
+	state_save_register_item("video", 0, flip_screen_x);
+	state_save_register_item("video", 0, flip_screen_y);
+	state_save_register_func_postload(video_flip_postload);
 }
 
 /**

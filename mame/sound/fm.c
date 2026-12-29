@@ -500,6 +500,7 @@ static FILE* sample[1];
 /* struct describing a single operator (SLOT) */
 typedef struct {
 	INT32* DT; /* detune          :dt_tab[DT] */
+	UINT8 dt_sel; /* index of DT, for the save states */
 	UINT8 KSR; /* key scale rate  :3-KSR */
 	UINT32 ar; /* attack rate  */
 	UINT32 d1r; /* decay rate   */
@@ -565,6 +566,7 @@ typedef struct {
 	void* param; /* this chip parameter  */
 	int clock; /* master clock  (Hz)   */
 	int rate; /* sampling rate (Hz)   */
+	INT32 state_rate; /* sampling rate of the values in the save state */
 	double freqbase; /* frequency base       */
 	double TimerBase; /* Timer base time      */
 #if FM_BUSY_FLAG_SUPPORT
@@ -927,7 +929,8 @@ static void setup_connection(FM_CH* CH, int ch)
 INLINE void set_det_mul(FM_ST* ST, FM_CH* CH, FM_SLOT* SLOT, int v)
 {
 	SLOT->mul = (v & 0x0f) ? (v & 0x0f) * 2 : 1;
-	SLOT->DT = ST->dt_tab[(v >> 4) & 7];
+	SLOT->dt_sel = (v >> 4) & 7;
+	SLOT->DT = ST->dt_tab[SLOT->dt_sel];
 	CH->SLOT[SLOT1].Incr = -1;
 }
 
@@ -1482,22 +1485,55 @@ static void FMsave_state_channel(const char* name, int num, FM_CH* CH, int num_c
 	for (ch = 0; ch < num_ch; ch++, CH++) {
 		/* channel */
 		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
+		state_save_register_item(state_name, num, CH->ALGO);
+		state_save_register_item(state_name, num, CH->FB);
 		state_save_register_item_array(state_name, num, CH->op1_out);
+		state_save_register_item(state_name, num, CH->mem_value);
+		state_save_register_item(state_name, num, CH->pms);
+		state_save_register_item(state_name, num, CH->ams);
 		state_save_register_item(state_name, num, CH->fc);
+		state_save_register_item(state_name, num, CH->kcode);
+		state_save_register_item(state_name, num, CH->block_fnum);
 		/* slots */
 		for (slot = 0; slot < 4; slot++) {
 			FM_SLOT* SLOT = &CH->SLOT[slot];
 
 			snprintf(state_name, sizeof(state_name), "%s.CH%d.SLOT%d", name, ch, slot_array[slot]);
+			state_save_register_item(state_name, num, SLOT->dt_sel);
+			state_save_register_item(state_name, num, SLOT->KSR);
+			state_save_register_item(state_name, num, SLOT->ar);
+			state_save_register_item(state_name, num, SLOT->d1r);
+			state_save_register_item(state_name, num, SLOT->d2r);
+			state_save_register_item(state_name, num, SLOT->rr);
+			state_save_register_item(state_name, num, SLOT->ksr);
+			state_save_register_item(state_name, num, SLOT->mul);
 			state_save_register_item(state_name, num, SLOT->phase);
+			state_save_register_item(state_name, num, SLOT->Incr);
 			state_save_register_item(state_name, num, SLOT->state);
+			state_save_register_item(state_name, num, SLOT->tl);
 			state_save_register_item(state_name, num, SLOT->volume);
+			state_save_register_item(state_name, num, SLOT->sl);
+			state_save_register_item(state_name, num, SLOT->vol_out);
+			state_save_register_item(state_name, num, SLOT->eg_sh_ar);
+			state_save_register_item(state_name, num, SLOT->eg_sel_ar);
+			state_save_register_item(state_name, num, SLOT->eg_sh_d1r);
+			state_save_register_item(state_name, num, SLOT->eg_sel_d1r);
+			state_save_register_item(state_name, num, SLOT->eg_sh_d2r);
+			state_save_register_item(state_name, num, SLOT->eg_sel_d2r);
+			state_save_register_item(state_name, num, SLOT->eg_sh_rr);
+			state_save_register_item(state_name, num, SLOT->eg_sel_rr);
+			state_save_register_item(state_name, num, SLOT->ssg);
+			state_save_register_item(state_name, num, SLOT->ssgn);
+			state_save_register_item(state_name, num, SLOT->key);
+			state_save_register_item(state_name, num, SLOT->AMmask);
 		}
 	}
 }
 
 static void FMsave_state_st(const char* state_name, int num, FM_ST* ST)
 {
+	ST->state_rate = ST->rate;
+	state_save_register_item(state_name, num, ST->state_rate);
 #if FM_BUSY_FLAG_SUPPORT
 	state_save_register_item(state_name, num, ST->BusyExpire);
 #endif
@@ -1512,6 +1548,52 @@ static void FMsave_state_st(const char* state_name, int num, FM_ST* ST)
 	state_save_register_item(state_name, num, ST->TAC);
 	state_save_register_item(state_name, num, ST->TB);
 	state_save_register_item(state_name, num, ST->TBC);
+}
+
+static void FMsave_state_opn(const char* state_name, int num, FM_OPN* OPN, int num_ch)
+{
+	FMsave_state_st(state_name, num, &OPN->ST);
+	FMsave_state_channel(state_name, num, OPN->P_CH, num_ch);
+	/* 3slots */
+	state_save_register_item_array(state_name, num, OPN->SL3.fc);
+	state_save_register_item(state_name, num, OPN->SL3.fn_h);
+	state_save_register_item_array(state_name, num, OPN->SL3.kcode);
+	state_save_register_item_array(state_name, num, OPN->SL3.block_fnum);
+
+	state_save_register_item_array(state_name, num, OPN->pan);
+	state_save_register_item(state_name, num, OPN->eg_cnt);
+	state_save_register_item(state_name, num, OPN->eg_timer);
+	state_save_register_item(state_name, num, OPN->lfo_cnt);
+	state_save_register_item(state_name, num, OPN->lfo_inc);
+}
+
+/**
+ * Restore the pointers, that are not in the save state. The registers are not
+ * written again, because it would change the envelopes, and because after a
+ * reset the chip doesn't match them.
+ */
+static void OPNPostload(FM_OPN* OPN, int num_ch)
+{
+	int c, s;
+
+	for (c = 0; c < num_ch; c++) {
+		FM_CH* CH = &OPN->P_CH[c];
+		setup_connection(CH, c);
+		for (s = 0; s < 4; s++)
+			CH->SLOT[s].DT = OPN->ST.dt_tab[CH->SLOT[s].dt_sel];
+	}
+
+	/* the state can come from a run with another sampling rate */
+	if (OPN->ST.state_rate != OPN->ST.rate && OPN->ST.rate) {
+		for (c = 0; c < num_ch; c++) {
+			FM_CH* CH = &OPN->P_CH[c];
+			CH->fc = OPN->fn_table[(CH->block_fnum & 0x7ff) * 2] >> (7 - (CH->kcode >> 2));
+			CH->SLOT[SLOT1].Incr = -1;
+		}
+		for (c = 0; c < 3; c++)
+			OPN->SL3.fc[c] = OPN->fn_table[(OPN->SL3.block_fnum[c] & 0x7ff) * 2] >> (7 - (OPN->SL3.kcode[c] >> 2));
+		OPN->lfo_inc = (double)OPN->lfo_inc * OPN->ST.state_rate / OPN->ST.rate;
+	}
 }
 #endif /* _STATE_H */
 
@@ -1968,28 +2050,12 @@ void YM2203Postload(void* chip)
 {
 	if (chip) {
 		YM2203* F2203 = (YM2203*)chip;
-		int r;
 
 		/* prescaler */
 		OPNPrescaler_w(&F2203->OPN, 1, 1);
-
-		/* SSG registers */
-		for (r = 0; r < 16; r++) {
-			(*F2203->OPN.ST.SSG->write)(F2203->OPN.ST.param, 0, r);
-			(*F2203->OPN.ST.SSG->write)(F2203->OPN.ST.param, 1, F2203->REGS[r]);
-		}
-
-		/* OPN registers */
-		/* DT / MULTI , TL , KS / AR , AMON / DR , SR , SL / RR , SSG-EG */
-		for (r = 0x30; r < 0x9e; r++)
-			if ((r & 3) != 3)
-				OPNWriteReg(&F2203->OPN, r, F2203->REGS[r]);
-		/* FB / CONNECT , L / R / AMS / PMS */
-		for (r = 0xb0; r < 0xb6; r++)
-			if ((r & 3) != 3)
-				OPNWriteReg(&F2203->OPN, r, F2203->REGS[r]);
-
-		/* channels */
+		/* the SSG section has its own state */
+		OPNPostload(&F2203->OPN, 3);
+		F2203->OPN.ST.state_rate = F2203->OPN.ST.rate;
 	}
 }
 
@@ -1998,12 +2064,7 @@ static void YM2203_save_state(YM2203* F2203, int index)
 	static const char statename[] = "YM2203";
 
 	state_save_register_item_array(statename, index, F2203->REGS);
-	FMsave_state_st(statename, index, &F2203->OPN.ST);
-	FMsave_state_channel(statename, index, F2203->CH, 3);
-	/* 3slots */
-	state_save_register_item_array(statename, index, F2203->OPN.SL3.fc);
-	state_save_register_item(statename, index, F2203->OPN.SL3.fn_h);
-	state_save_register_item_array(statename, index, F2203->OPN.SL3.kcode);
+	FMsave_state_opn(statename, index, &F2203->OPN, 3);
 }
 #endif /* _STATE_H */
 
@@ -2149,6 +2210,7 @@ typedef struct {
 	INT8 vol_mul; /* volume in "0.75dB" steps */
 	UINT8 vol_shift; /* volume in "-6dB" steps   */
 	INT32* pan; /* &out_adpcm[OPN_xxxx]     */
+	UINT8 pan_sel; /* index of pan, for the save states */
 } ADPCM_CH;
 
 /* here's the virtual YM2610 */
@@ -2350,7 +2412,8 @@ static void FM_ADPCMAWrite(YM2610* F2610, int r, int v)
 				adpcm[c].vol_shift = 1 + (volume >> 3); /* Yamaha engineers used the approximation: each -6 dB is close to divide by two (shift right) */
 			}
 
-			adpcm[c].pan = &out_adpcm[(v >> 6) & 0x03];
+			adpcm[c].pan_sel = (v >> 6) & 0x03;
+			adpcm[c].pan = &out_adpcm[adpcm[c].pan_sel];
 
 			/* calc pcm * volume data */
 			adpcm[c].adpcm_out = ((adpcm[c].adpcm_acc * adpcm[c].vol_mul) >> adpcm[c].vol_shift) & ~3; /* multiply, shift and mask out low 2 bits */
@@ -2371,23 +2434,49 @@ static void FM_ADPCMAWrite(YM2610* F2610, int r, int v)
 
 #ifdef __STATE_H__
 /**
- * FM channel save , internal state only
+ * ADPCM A channels save
  */
-static void FMsave_state_adpcma(const char* name, int num, ADPCM_CH* adpcm)
+static void FMsave_state_adpcma(const char* name, int num, YM2610* F2610)
 {
 	int ch;
 	char state_name[20];
+	ADPCM_CH* adpcm = F2610->adpcm;
+
+	state_save_register_item(name, num, F2610->adpcmTL);
+	state_save_register_item_array(name, num, F2610->adpcmreg);
+	state_save_register_item(name, num, F2610->adpcm_arrivedEndAddress);
 
 	for (ch = 0; ch < 6; ch++, adpcm++) {
-		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
+		snprintf(state_name, sizeof(state_name), "%s.ADPCM%d", name, ch);
 
 		state_save_register_item(state_name, num, adpcm->flag);
+		state_save_register_item(state_name, num, adpcm->flagMask);
 		state_save_register_item(state_name, num, adpcm->now_data);
 		state_save_register_item(state_name, num, adpcm->now_addr);
 		state_save_register_item(state_name, num, adpcm->now_step);
+		state_save_register_item(state_name, num, adpcm->step);
+		state_save_register_item(state_name, num, adpcm->start);
+		state_save_register_item(state_name, num, adpcm->end);
+		state_save_register_item(state_name, num, adpcm->IL);
 		state_save_register_item(state_name, num, adpcm->adpcm_acc);
 		state_save_register_item(state_name, num, adpcm->adpcm_step);
 		state_save_register_item(state_name, num, adpcm->adpcm_out);
+		state_save_register_item(state_name, num, adpcm->vol_mul);
+		state_save_register_item(state_name, num, adpcm->vol_shift);
+		state_save_register_item(state_name, num, adpcm->pan_sel);
+	}
+}
+
+static void FM_ADPCMAPostload(YM2610* F2610)
+{
+	FM_ST* ST = &F2610->OPN.ST;
+	int ch;
+
+	for (ch = 0; ch < 6; ch++) {
+		ADPCM_CH* adpcm = &F2610->adpcm[ch];
+		adpcm->pan = &out_adpcm[adpcm->pan_sel];
+		if (ST->state_rate != ST->rate && ST->rate)
+			adpcm->step = (double)adpcm->step * ST->state_rate / ST->rate;
 	}
 }
 #endif /* _STATE_H */
@@ -3120,39 +3209,17 @@ void YM2608Postload(void* chip)
 {
 	if (chip) {
 		YM2608* F2608 = (YM2608*)chip;
-		int r;
 
 		/* prescaler */
 		OPNPrescaler_w(&F2608->OPN, 1, 2);
 		F2608->deltaT.freqbase = F2608->OPN.ST.freqbase;
-		/* IRQ mask / mode */
-		YM2608IRQMaskWrite(&F2608->OPN, F2608, F2608->REGS[0x29]);
-		/* SSG registers */
-		for (r = 0; r < 16; r++) {
-			(*F2608->OPN.ST.SSG->write)(F2608->OPN.ST.param, 0, r);
-			(*F2608->OPN.ST.SSG->write)(F2608->OPN.ST.param, 1, F2608->REGS[r]);
-		}
-
-		/* OPN registers */
-		/* DT / MULTI , TL , KS / AR , AMON / DR , SR , SL / RR , SSG-EG */
-		for (r = 0x30; r < 0x9e; r++)
-			if ((r & 3) != 3) {
-				OPNWriteReg(&F2608->OPN, r, F2608->REGS[r]);
-				OPNWriteReg(&F2608->OPN, r | 0x100, F2608->REGS[r | 0x100]);
-			}
-		/* FB / CONNECT , L / R / AMS / PMS */
-		for (r = 0xb0; r < 0xb6; r++)
-			if ((r & 3) != 3) {
-				OPNWriteReg(&F2608->OPN, r, F2608->REGS[r]);
-				OPNWriteReg(&F2608->OPN, r | 0x100, F2608->REGS[r | 0x100]);
-			}
-		/* FM channels */
+		/* the SSG section has its own state */
+		OPNPostload(&F2608->OPN, 6);
 		/* rhythm(ADPCMA) */
-		FM_ADPCMAWrite(F2608, 1, F2608->REGS[0x111]);
-		for ( r = 0x08 ; r < 0x0c ; r++)
-			FM_ADPCMAWrite(F2608, r, F2608->REGS[r + 0x110]);
+		FM_ADPCMAPostload(F2608);
 		/* Delta-T ADPCM unit */
-		YM_DELTAT_postload(&F2608->deltaT, &F2608->REGS[0x100]);
+		YM_DELTAT_postload(&F2608->deltaT);
+		F2608->OPN.ST.state_rate = F2608->OPN.ST.rate;
 	}
 }
 
@@ -3161,16 +3228,13 @@ static void YM2608_save_state(YM2608* F2608, int index)
 	static const char statename[] = "YM2608";
 
 	state_save_register_item_array(statename, index, F2608->REGS);
-	FMsave_state_st(statename, index, &F2608->OPN.ST);
-	FMsave_state_channel(statename, index, F2608->CH, 6);
-	/* 3slots */
-	state_save_register_item_array(statename, index, F2608->OPN.SL3.fc);
-	state_save_register_item(statename, index, F2608->OPN.SL3.fn_h);
-	state_save_register_item_array(statename, index, F2608->OPN.SL3.kcode);
+	FMsave_state_opn(statename, index, &F2608->OPN, 6);
 	/* address register1 */
 	state_save_register_item(statename, index, F2608->addr_A1);
+	state_save_register_item(statename, index, F2608->flagmask);
+	state_save_register_item(statename, index, F2608->irqmask);
 	/* rythm(ADPCMA) */
-	FMsave_state_adpcma(statename, index, F2608->adpcm);
+	FMsave_state_adpcma(statename, index, F2608);
 	/* Delta-T ADPCM unit */
 	YM_DELTAT_savestate(statename, index, &F2608->deltaT);
 }
@@ -3316,7 +3380,8 @@ void YM2608ResetChip(void* chip)
 		F2608->adpcm[i].now_addr = 0;
 		F2608->adpcm[i].now_step = 0;
 		F2608->adpcm[i].vol_mul = 0;
-		F2608->adpcm[i].pan = &out_adpcm[OUTD_CENTER]; /* default center */
+		F2608->adpcm[i].pan_sel = OUTD_CENTER; /* default center */
+		F2608->adpcm[i].pan = &out_adpcm[OUTD_CENTER];
 		F2608->adpcm[i].flagMask = 0;
 		F2608->adpcm[i].flag = 0;
 		F2608->adpcm[i].adpcm_acc = 0;
@@ -3770,40 +3835,14 @@ void YM2610Postload(void* chip)
 {
 	if (chip) {
 		YM2610* F2610 = (YM2610*)chip;
-		int r;
 
-		/* SSG registers */
-		for (r = 0; r < 16; r++) {
-			(*F2610->OPN.ST.SSG->write)(F2610->OPN.ST.param, 0, r);
-			(*F2610->OPN.ST.SSG->write)(F2610->OPN.ST.param, 1, F2610->REGS[r]);
-		}
-
-		/* OPN registers */
-		/* DT / MULTI , TL , KS / AR , AMON / DR , SR , SL / RR , SSG-EG */
-		for (r = 0x30; r < 0x9e; r++)
-			if ((r & 3) != 3) {
-				OPNWriteReg(&F2610->OPN, r, F2610->REGS[r]);
-				OPNWriteReg(&F2610->OPN, r | 0x100, F2610->REGS[r | 0x100]);
-			}
-		/* FB / CONNECT , L / R / AMS / PMS */
-		for (r = 0xb0; r < 0xb6; r++)
-			if ((r & 3) != 3) {
-				OPNWriteReg(&F2610->OPN, r, F2610->REGS[r]);
-				OPNWriteReg(&F2610->OPN, r | 0x100, F2610->REGS[r | 0x100]);
-			}
-		/* FM channels */
-
+		/* the SSG section has its own state */
+		OPNPostload(&F2610->OPN, 6);
 		/* rhythm(ADPCMA) */
-		FM_ADPCMAWrite(F2610, 1, F2610->REGS[0x101]);
-		for ( r = 0 ; r < 6 ; r++) {
-			FM_ADPCMAWrite(F2610, r + 0x08, F2610->REGS[r + 0x108]);
-			FM_ADPCMAWrite(F2610, r + 0x10, F2610->REGS[r + 0x110]);
-			FM_ADPCMAWrite(F2610, r + 0x18, F2610->REGS[r + 0x118]);
-			FM_ADPCMAWrite(F2610, r + 0x20, F2610->REGS[r + 0x120]);
-			FM_ADPCMAWrite(F2610, r + 0x28, F2610->REGS[r + 0x128]);
-		}
+		FM_ADPCMAPostload(F2610);
 		/* Delta-T ADPCM unit */
-		YM_DELTAT_postload(&F2610->deltaT, &F2610->REGS[0x010]);
+		YM_DELTAT_postload(&F2610->deltaT);
+		F2610->OPN.ST.state_rate = F2610->OPN.ST.rate;
 	}
 }
 
@@ -3812,18 +3851,12 @@ static void YM2610_save_state(YM2610* F2610, int index)
 	static const char statename[] = "YM2610";
 
 	state_save_register_item_array(statename, index, F2610->REGS);
-	FMsave_state_st(statename, index, &F2610->OPN.ST);
-	FMsave_state_channel(statename, index, F2610->CH, 6);
-	/* 3slots */
-	state_save_register_item_array(statename, index, F2610->OPN.SL3.fc);
-	state_save_register_item(statename, index, F2610->OPN.SL3.fn_h);
-	state_save_register_item_array(statename, index, F2610->OPN.SL3.kcode);
+	FMsave_state_opn(statename, index, &F2610->OPN, 6);
 	/* address register1 */
 	state_save_register_item(statename, index, F2610->addr_A1);
 
-	state_save_register_item(statename, index, F2610->adpcm_arrivedEndAddress);
 	/* rythm(ADPCMA) */
-	FMsave_state_adpcma(statename, index, F2610->adpcm);
+	FMsave_state_adpcma(statename, index, F2610);
 	/* Delta-T ADPCM unit */
 	YM_DELTAT_savestate(statename, index, &F2610->deltaT);
 }
@@ -3942,7 +3975,8 @@ void YM2610ResetChip(void* chip)
 		F2610->adpcm[i].start = 0;
 		F2610->adpcm[i].end = 0;
 		F2610->adpcm[i].vol_mul = 0;
-		F2610->adpcm[i].pan = &out_adpcm[OUTD_CENTER]; /* default center */
+		F2610->adpcm[i].pan_sel = OUTD_CENTER; /* default center */
+		F2610->adpcm[i].pan = &out_adpcm[OUTD_CENTER];
 		F2610->adpcm[i].flagMask = 1 << i;
 		F2610->adpcm[i].flag = 0;
 		F2610->adpcm[i].adpcm_acc = 0;
@@ -4124,7 +4158,7 @@ typedef struct {
 	UINT8 addr_A1; /* address line A1      */
 
 	/* dac output (YM2612) */
-	int dacen;
+	INT32 dacen;
 	INT32 dacout;
 } YM2612;
 
@@ -4252,25 +4286,9 @@ void YM2612Postload(void* chip)
 {
 	if (chip) {
 		YM2612* F2612 = (YM2612*)chip;
-		int r;
 
-		/* DAC data & port */
-		F2612->dacout = ((int)F2612->REGS[0x2a] - 0x80) << 0; /* level unknown */
-		F2612->dacen = F2612->REGS[0x2d] & 0x80;
-		/* OPN registers */
-		/* DT / MULTI , TL , KS / AR , AMON / DR , SR , SL / RR , SSG-EG */
-		for (r = 0x30; r < 0x9e; r++)
-			if ((r & 3) != 3) {
-				OPNWriteReg(&F2612->OPN, r, F2612->REGS[r]);
-				OPNWriteReg(&F2612->OPN, r | 0x100, F2612->REGS[r | 0x100]);
-			}
-		/* FB / CONNECT , L / R / AMS / PMS */
-		for (r = 0xb0; r < 0xb6; r++)
-			if ((r & 3) != 3) {
-				OPNWriteReg(&F2612->OPN, r, F2612->REGS[r]);
-				OPNWriteReg(&F2612->OPN, r | 0x100, F2612->REGS[r | 0x100]);
-			}
-		/* channels */
+		OPNPostload(&F2612->OPN, 6);
+		F2612->OPN.ST.state_rate = F2612->OPN.ST.rate;
 	}
 }
 
@@ -4279,14 +4297,12 @@ static void YM2612_save_state(YM2612* F2612, int index)
 	static const char statename[] = "YM2612";
 
 	state_save_register_item_array(statename, index, F2612->REGS);
-	FMsave_state_st(statename, index, &F2612->OPN.ST);
-	FMsave_state_channel(statename, index, F2612->CH, 6);
-	/* 3slots */
-	state_save_register_item_array(statename, index, F2612->OPN.SL3.fc);
-	state_save_register_item(statename, index, F2612->OPN.SL3.fn_h);
-	state_save_register_item_array(statename, index, F2612->OPN.SL3.kcode);
+	FMsave_state_opn(statename, index, &F2612->OPN, 6);
 	/* address register1 */
 	state_save_register_item(statename, index, F2612->addr_A1);
+	/* DAC */
+	state_save_register_item(statename, index, F2612->dacen);
+	state_save_register_item(statename, index, F2612->dacout);
 }
 #endif /* _STATE_H */
 

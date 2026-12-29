@@ -321,6 +321,13 @@ static MACHINE_RESET(speedfrk)
 	speedfrk_noise = 0;
 	speedfrk_noise_volume = 0;
 	speedfrk_audio_control = 0x9f;
+
+	state_save_register_global(speedfrk_engine_phase);
+	state_save_register_global(speedfrk_noise_phase);
+	state_save_register_global(speedfrk_horn_phase);
+	state_save_register_global(speedfrk_noise);
+	state_save_register_global(speedfrk_noise_volume);
+	state_save_register_global(speedfrk_audio_control);
 }
 
 MACHINE_DRIVER_START(speedfrk_sound)

@@ -30,7 +30,6 @@ struct mw_dst_mixer_context {
 	int type;
 	int size;
 	double rTotal;
-	double* rNode[MW_DISC_MIXER_MAX_INPS];
 	double exponent_rc[MW_DISC_MIXER_MAX_INPS];
 	double vCap[MW_DISC_MIXER_MAX_INPS];
 	double exponent_cF;
@@ -38,6 +37,7 @@ struct mw_dst_mixer_context {
 	double vCapF;
 	double vCapAmp;
 	double gain;
+	double* rNode[MW_DISC_MIXER_MAX_INPS]; /* last because not saved */
 };
 
 struct mw_dst_oneshot_context {

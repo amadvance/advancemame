@@ -315,6 +315,8 @@ static void spu_write(UINT32 n_address, INT32 n_size)
 	}
 }
 
+static UINT32 psx_spu_delay = 0;
+
 static void* psxspu_start(int sndindex, int clock, const void* config)
 {
 	struct psxinfo* chip;
@@ -372,6 +374,7 @@ static void* psxspu_start(int sndindex, int clock, const void* config)
 
 	chip->m_p_n_spuram = auto_malloc(SPU_RAM_SIZE);
 
+	state_save_register_item("psx", sndindex, psx_spu_delay);
 	state_save_register_item("psx", sndindex, chip->m_n_mainvolumeleft);
 	state_save_register_item("psx", sndindex, chip->m_n_mainvolumeright);
 	state_save_register_item("psx", sndindex, chip->m_n_reverberationdepthleft);
@@ -422,8 +425,6 @@ static void* psxspu_start(int sndindex, int clock, const void* config)
 	chip->stream = stream_create(0, 2, clock ? clock / 768 : 44100, chip, PSXSPU_update);
 	return chip;
 }
-
-static UINT32 psx_spu_delay = 0;
 
 WRITE32_HANDLER(psx_spu_delay_w)
 {

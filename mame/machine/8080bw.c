@@ -138,3 +138,11 @@ WRITE8_HANDLER(desertgu_controller_select_w)
 	desertgu_controller_select = data & 0x08;
 }
 
+void c8080bw_machine_state_save_register(void)
+{
+	state_save_register_global(shift_data1);
+	state_save_register_global(shift_data2);
+	state_save_register_global(shift_amount);
+	state_save_register_global(desertgu_controller_select);
+}
+

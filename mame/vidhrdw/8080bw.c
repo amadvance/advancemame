@@ -14,6 +14,7 @@ static int screen_red_enabled; /* 1 for games that can turn the screen red */
 static int color_map_select;
 static int background_color;
 static UINT8 cloud_pos;
+static int cloud_speed;
 static UINT8 bowler_bonus_display;
 
 static write8_handler videoram_w_p;
@@ -78,8 +79,25 @@ OVERLAY_START(gunfight_overlay)
 	OVERLAY_RECT(0, 0, 256, 224, OVERLAY_YELLOW)
 OVERLAY_END
 
+static void c8080bw_postload(void)
+{
+	/* redraw the screen with the restored attributes */
+	set_vh_global_attribute(NULL, 0);
+}
+
 DRIVER_INIT(8080bw)
 {
+	state_save_register_global(screen_red);
+	state_save_register_global(color_map_select);
+	state_save_register_global(cloud_pos);
+	state_save_register_global(cloud_speed);
+	state_save_register_global(bowler_bonus_display);
+	state_save_register_func_postload(c8080bw_postload);
+	c8080bw_driver_state_save_register();
+	c8080bw_machine_state_save_register();
+	c8080bw_audio_state_save_register();
+	mw8080bw_audio_state_save_register();
+
 	videoram_w_p = bw_videoram_w;
 	video_update_p = video_update_8080bw_common;
 	screen_red = 0;
@@ -276,8 +294,6 @@ void c8080bw_screen_red_w(int data)
 
 INTERRUPT_GEN(polaris_interrupt)
 {
-	static int cloud_speed;
-
 	cloud_speed++;
 
 	if (cloud_speed >= 8) { /* every 4 frames - this was verified against real machine */
@@ -293,8 +309,6 @@ INTERRUPT_GEN(polaris_interrupt)
 
 INTERRUPT_GEN(phantom2_interrupt)
 {
-	static int cloud_speed;
-
 	cloud_speed++;
 
 	if (cloud_speed >= 2) { /* every 2 frames - no idea of correct */
@@ -843,6 +857,13 @@ static void cosmo_stars_init(void)
 	cosmo_star_origin = cosmo_star_frame = cosmo_rng_offset = cosmo_bright = 0;
 	cosmo_star_sideways = 0;
 	cosmo_star_speed = 3;
+
+	state_save_register_global(cosmo_star_origin);
+	state_save_register_global(cosmo_star_frame);
+	state_save_register_global(cosmo_rng_offset);
+	state_save_register_global(cosmo_star_speed);
+	state_save_register_global(cosmo_star_sideways);
+	state_save_register_global(cosmo_bright);
 }
 
 READ8_HANDLER(cosmo_stars_r)

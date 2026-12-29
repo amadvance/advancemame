@@ -151,6 +151,11 @@ static MACHINE_RESET(nob)
 	nob_mcu_latch = nob_maincpu_latch = nob_mcu_status = 0;
 	nob_mcu_control = 0xff;
 
+	state_save_register_global(nob_mcu_latch);
+	state_save_register_global(nob_maincpu_latch);
+	state_save_register_global(nob_mcu_status);
+	state_save_register_global(nob_mcu_control);
+
 	memory_region(REGION_CPU1)[1] = 0x80;
 	timer_set(TIME_IN_USEC(10), 0, nob_unpatch_start);
 }
@@ -2843,6 +2848,9 @@ static MACHINE_RESET(dakkochn)
 	machine_reset_wbml();
 	dakkochn_mux_count = 0;
 	dakkochn_mux_clock = 0;
+
+	state_save_register_global(dakkochn_mux_count);
+	state_save_register_global(dakkochn_mux_clock);
 }
 
 static MACHINE_DRIVER_START(dakkochn)
@@ -4855,6 +4863,10 @@ static DRIVER_INIT(myherok)
 
 static DRIVER_INIT(nobb)
 {
+	state_save_register_global(inport16_step);
+	state_save_register_global(inport17_step);
+	state_save_register_global(inport23_step);
+
 	/* Patch to get PRG ROMS ('T', 'R' and 'S) status as "GOOD" in the "test mode" */
 	/* not really needed */
 
@@ -4933,7 +4945,7 @@ GAME(1986, brain, 0, brain, brain, 0, ROT0, "Coreland / Sega", "Brain", GAME_SUP
 GAME(1985, choplift, 0, chplft, chplft, 0, ROT0, "Sega", "Choplifter (8751 315-5151)", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE) /* 8751 protection */
 GAME(1985, chopliftu, choplift, chplft, chplft, 0, ROT0, "Sega", "Choplifter (unprotected)", GAME_SUPPORTS_SAVE)
 GAME(1985, chopliftbl, choplift, chplft, chplft, 0, ROT0, "bootleg", "Choplifter (bootleg)", GAME_SUPPORTS_SAVE)
-GAME(1985, shtngmst, 0, shtngmst, shtngmst, 0, ROT0, "Sega", "Shooting Master (8751 315-5159a)", 0)
+GAME(1985, shtngmst, 0, shtngmst, shtngmst, 0, ROT0, "Sega", "Shooting Master (8751 315-5159a)", GAME_SUPPORTS_SAVE)
 GAME(1986, gardiab, gardia, gardiab, brain, gardiab, ROT270, "bootleg", "Gardia (317-0007?, bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 GAME(1986, wboysys2, wboy, wbml, wboy, wboy, ROT0, "Escape (Sega license)", "Wonder Boy (system 2, set 1, 315-5177)", GAME_SUPPORTS_SAVE)
 GAME(1987, tokisens, 0, wbml, tokisens, wbml, ROT90, "Sega", "Toki no Senshi - Chrono Soldier (MC-8123, 317-0040)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)

@@ -6,6 +6,7 @@
  */
 
 #include "debugger.h"
+#include "state.h"
 #include "tms32031.h"
 
 #define LOG_OPCODE_USAGE (0)
@@ -259,6 +260,17 @@ static void tms32031_init(int index, int clock, const void* _config, int (*irqca
 		tms32031.xf1_w = config->xf1_w;
 		tms32031.iack_w = config->iack_w;
 	}
+
+	state_save_register_item("tms32031", index, tms32031.pc);
+	state_save_register_memory("tms32031", index, "tms32031.r", tms32031.r, sizeof(UINT32), 2 * (sizeof(tms32031.r) / sizeof(tms32031.r[0])));
+	state_save_register_item("tms32031", index, tms32031.bkmask);
+	state_save_register_item("tms32031", index, tms32031.delayed);
+	state_save_register_item("tms32031", index, tms32031.irq_pending);
+	state_save_register_item("tms32031", index, tms32031.mcu_mode);
+	state_save_register_item("tms32031", index, tms32031.is_idling);
+	state_save_register_item("tms32031", index, tms32031.is_interlocked);
+	state_save_register_item("tms32031", index, tms32031.irq_state);
+	state_save_register_item("tms32031", index, tms32031.interrupt_cycles);
 }
 
 static void tms32031_reset(void)

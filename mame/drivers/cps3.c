@@ -346,6 +346,9 @@ UINT32 cps3_ss_bank_base = 0;
 
 UINT32* cps3_mame_colours; /* [0x20000]; // actual values to write to 32-bit bitmap */
 
+/* the set installs the game from CD to the flash roms, kept in the NVRAM */
+static int cps3_use_cd;
+
 static mame_bitmap* renderbuffer_bitmap;
 static rectangle renderbuffer_clip;
 
@@ -651,10 +654,19 @@ static void cps3_stream_update(void* param, stream_sample_t** inputs, stream_sam
 
 void* cps3_sh_start(int clock, const struct CustomSound_interface* config)
 {
+	int i;
+
 	/* Allocate the stream */
 	cps3_stream = stream_create(0, 2, clock / 384, NULL, cps3_stream_update);
 
 	memset(&chip, 0, sizeof(chip));
+
+	for (i = 0; i < CPS3_VOICES; ++i) {
+		state_save_register_item_array("cps3", i, chip.voice[i].regs);
+		state_save_register_item("cps3", i, chip.voice[i].pos);
+		state_save_register_item("cps3", i, chip.voice[i].frac);
+	}
+	state_save_register_item("cps3", 0, chip.key);
 
 	return auto_malloc(1);
 }
@@ -741,10 +753,15 @@ static void cps3_init(UINT32 key1, UINT32 key2, int isSpecial)
 
 	/* flash roms */
 
-	for (i = 0; i < 48; i++)
-		intelflash_init(i, FLASH_FUJITSU_29F016A, NULL);
+	for (i = 0; i < 48; i++) {
+		if (cps3_use_cd)
+			intelflash_init(i, FLASH_FUJITSU_29F016A, NULL);
+		else
+			intelflash_init_rom(i, FLASH_FUJITSU_29F016A, NULL);
+	}
 
 	cps3_eeprom = auto_malloc(0x400);
+	memset(cps3_eeprom, 0, 0x400);
 
 }
 
@@ -2132,11 +2149,14 @@ INPUT_PORTS_START(cps3_jojo)
 	PORT_BIT(0x00200000, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(2)
 INPUT_PORTS_END
 
+static int cps3_interrupt_slice;
+
 static INTERRUPT_GEN(cps3_interrupt)
 {
-	static int i = 0;
-	i++;
-	i %= 16; /* 1 フレームを 16 分割して呼び出される */
+	int i;
+
+	cps3_interrupt_slice = (cps3_interrupt_slice + 1) % 16;
+	i = cps3_interrupt_slice; /* 1 フレームを 16 分割して呼び出される */
 
 	/*
 	 * Buffer Delay DIP（Port 2 bit 0x10）
@@ -2175,11 +2195,10 @@ static void cps3_dma10_timer_callback(int num)
 	}
 }
 
+static void copy_from_flash(void);
+
 /* address of the region byte in the decrypted BIOS, see cps3_reset */
 static UINT32 cps3_region_address;
-
-/* the set installs the game from CD to the flash roms, kept in the NVRAM */
-static int cps3_use_cd;
 
 static SCSIConfigTable dev_table =
 {
@@ -2192,6 +2211,61 @@ static struct WD33C93interface scsi_intf =
 	&dev_table, /* SCSI device table */
 	NULL /* command completion IRQ */
 };
+
+/**
+ * Rebuild the data derived from the saved one
+ */
+static void cps3_postload(void)
+{
+	const UINT16* src = (UINT16*)cps3_colourram;
+	int i;
+
+	for (i = 0; i < 0x400 / 4; ++i)
+		cps3_ram_decrypted[i] = cps3_ram[i] ^ cps3_mask(i * 4 + 0xc0000000, cps3_key1, cps3_key2);
+
+	/* the palette RAM has the colours already faded */
+	for (i = 0; i < 0x20000; ++i) {
+		int r = src[i] & 0x1f;
+		int g = (src[i] >> 5) & 0x1f;
+		int b = (src[i] >> 10) & 0x1f;
+		cps3_mame_colours[i] = (r << (16 + 3)) | (g << (8 + 3)) | (b << (0 + 3));
+	}
+
+	memset(cps3_ss_ram_dirty, 1, 0x400);
+	cps3_ss_ram_is_dirty = 1;
+	memset(cps3_char_ram_dirty, 1, 0x8000);
+	cps3_char_ram_is_dirty = 1;
+
+	if (cps3_use_cd)
+		copy_from_flash();
+}
+
+static MACHINE_START(cps3)
+{
+	cps3_interrupt_slice = 0;
+
+	state_save_register_global(cps3_interrupt_slice);
+	state_save_register_global(cram_gfxflash_bank);
+	state_save_register_global(cram_bank);
+	state_save_register_global(cps3_ss_pal_base);
+	state_save_register_global(cps3_ss_bank_base);
+	state_save_register_global_array(cps3_unk_vidregs);
+	state_save_register_global_pointer(cps3_eeprom, 0x400 / 4);
+	state_save_register_global(cps3_current_eeprom_read);
+	state_save_register_global(paldma_source);
+	state_save_register_global(paldma_realsource);
+	state_save_register_global(paldma_dest);
+	state_save_register_global(paldma_fade);
+	state_save_register_global(paldma_other2);
+	state_save_register_global(paldma_length);
+	state_save_register_global(cps3_dma10_pending);
+	state_save_register_global(chardma_source);
+	state_save_register_global(chardma_other);
+	state_save_register_global(current_table_address);
+	state_save_register_func_postload(cps3_postload);
+
+	return 0;
+}
 
 MACHINE_RESET(cps3_reset)
 {
@@ -2420,6 +2494,7 @@ static MACHINE_DRIVER_START(cps3)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
 	MDRV_SCREEN_SIZE(384 * 2, 512)
 
+	MDRV_MACHINE_START(cps3)
 	MDRV_MACHINE_RESET(cps3_reset)
 	MDRV_NVRAM_HANDLER(cps3)
 
@@ -3631,10 +3706,10 @@ static void cps3_speedups(UINT32 ram_address, UINT32 code_address)
 
 static void cps3_game_init(UINT32 key1, UINT32 key2, int isSpecial, UINT32 region_address)
 {
-	cps3_init(key1, key2, isSpecial);
-
-	cps3_region_address = region_address;
 	cps3_use_cd = get_disk_handle(0) != 0;
+	cps3_region_address = region_address;
+
+	cps3_init(key1, key2, isSpecial);
 }
 
 DRIVER_INIT(redearth)
@@ -3675,64 +3750,64 @@ DRIVER_INIT(jojoba)
 
 /* In MAME 0.287. */
 
-GAME(1996, redearth, 0, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961121)", 0)
-GAME(1996, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961121, NO CD)", 0)
-GAME(1996, redearthnr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961023, NO CD)", 0)
-GAME(1996, redearthr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961023)", 0)
-GAME(1996, warzard, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961121)", 0)
-GAME(1996, warzardr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961023)", 0)
+GAME(1996, redearth, 0, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961121)", GAME_SUPPORTS_SAVE)
+GAME(1996, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961121, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1996, redearthnr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961023, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1996, redearthr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961023)", GAME_SUPPORTS_SAVE)
+GAME(1996, warzard, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961121)", GAME_SUPPORTS_SAVE)
+GAME(1996, warzardr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961023)", GAME_SUPPORTS_SAVE)
 
-GAME(1997, sfiii, 0, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Europe 970204)", 0)
-GAME(1997, sfiiia, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204)", 0)
-GAME(1997, sfiiih, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Hispanic 970204)", 0)
-GAME(1997, sfiiij, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Japan 970204)", 0)
-GAME(1997, sfiiin, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204, NO CD, BIOS set 1)", 0)
-GAME(1997, sfiiina, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204, NO CD, BIOS set 2)", 0)
-GAME(1997, sfiiiu, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (USA 970204)", 0)
+GAME(1997, sfiii, 0, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Europe 970204)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiiia, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiiih, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Hispanic 970204)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiiij, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Japan 970204)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiiin, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204, NO CD, BIOS set 1)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiiina, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204, NO CD, BIOS set 2)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiiiu, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (USA 970204)", GAME_SUPPORTS_SAVE)
 
-GAME(1997, sfiii2, 0, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (USA 970930)", 0)
-GAME(1997, sfiii2h, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Hispanic 970930)", 0)
-GAME(1997, sfiii2j, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Japan 970930)", 0)
-GAME(1997, sfiii2n, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Asia 970930, NO CD)", 0)
+GAME(1997, sfiii2, 0, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (USA 970930)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiii2h, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Hispanic 970930)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiii2j, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Japan 970930)", GAME_SUPPORTS_SAVE)
+GAME(1997, sfiii2n, sfiii2, cps3, cps3, sfiii2, ROT0, "Capcom", "Street Fighter III 2nd Impact: Giant Attack (Asia 970930, NO CD)", GAME_SUPPORTS_SAVE)
 
-GAME(1998, jojo, 0, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990128)", 0)
-GAME(1998, jojoa, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128)", 0)
-GAME(1998, jojoar1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108)", 0)
-GAME(1998, jojoar2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202)", 0)
-GAME(1998, jojoj, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990128)", 0)
-GAME(1998, jojojr1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990108)", 0)
-GAME(1998, jojojr2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 981202)", 0)
-GAME(1998, jojon, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128, NO CD)", 0)
-GAME(1998, jojonr1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108, NO CD)", 0)
-GAME(1998, jojonr2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202, NO CD)", 0)
-GAME(1998, jojor1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990108)", 0)
-GAME(1998, jojor2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 981202)", 0)
-GAME(1998, jojou, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990128)", 0)
-GAME(1998, jojour1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990108)", 0)
-GAME(1998, jojour2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 981202)", 0)
+GAME(1998, jojo, 0, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990128)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojoa, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojoar1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojoar2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojoj, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990128)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojojr1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 990108)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojojr2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo no Kimyou na Bouken (Japan 981202)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojon, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990128, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojonr1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 990108, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojonr2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Asia 981202, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojor1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 990108)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojor2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (Europe 981202)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojou, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990128)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojour1, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 990108)", GAME_SUPPORTS_SAVE)
+GAME(1998, jojour2, jojo, cps3, cps3_jojo, jojo, ROT0, "Capcom", "JoJo's Venture (USA 981202)", GAME_SUPPORTS_SAVE)
 
-GAME(1999, sfiii3, 0, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)", 0)
-GAME(1999, sfiii3j, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608)", 0)
-GAME(1999, sfiii3jr1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990512)", 0)
-GAME(1999, sfiii3n, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608, NO CD)", 0)
-GAME(1999, sfiii3na, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Asia 990608, NO CD)", 0)
-GAME(1999, sfiii3nar1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Asia 990512, NO CD)", 0)
-GAME(1999, sfiii3nr1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990512, NO CD)", 0)
-GAME(1999, sfiii3r1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990512)", 0)
-GAME(1999, sfiii3u, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990608)", 0)
-GAME(1999, sfiii3ur1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990512)", 0)
+GAME(1999, sfiii3, 0, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990608)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3j, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3jr1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990512)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3n, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990608, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3na, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Asia 990608, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3nar1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Asia 990512, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3nr1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Japan 990512, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3r1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (Europe 990512)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3u, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990608)", GAME_SUPPORTS_SAVE)
+GAME(1999, sfiii3ur1, sfiii3, cps3, cps3, sfiii3, ROT0, "Capcom", "Street Fighter III 3rd Strike: Fight for the Future (USA 990512)", GAME_SUPPORTS_SAVE)
 
-GAME(1999, jojoba, 0, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", 0)
-GAME(1999, jojobajr1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927)", 0)
-GAME(1999, jojobajr2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", 0)
-GAME(1999, jojoban, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 991015, NO CD)", 0)
-GAME(1999, jojobaner1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927, NO CD)", 0)
-GAME(1999, jojobaner2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913, NO CD)", 0)
-GAME(1999, jojobanr1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927, NO CD)", 0)
-GAME(1999, jojobanr2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", 0)
-GAME(1999, jojobar1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927)", 0)
-GAME(1999, jojobar2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913)", 0)
+GAME(1999, jojoba, 0, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 991015, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobajr1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobajr2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojoban, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 991015, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobaner1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobaner2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobanr1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990927, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobanr2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo no Kimyou na Bouken: Mirai e no Isan (Japan 990913, NO CD)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobar1, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990927)", GAME_SUPPORTS_SAVE)
+GAME(1999, jojobar2, jojoba, cps3, cps3_jojo, jojoba, ROT0, "Capcom", "JoJo's Bizarre Adventure (Europe 990913)", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
-GAME(2013, sfiii4n, sfiii3, cps3, cps3, sfiii3, ROT0, "hack", "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", 0)
+GAME(2013, sfiii4n, sfiii3, cps3, cps3, sfiii3, ROT0, "hack", "Street Fighter III 3rd Strike: Fight for the Future (4rd Arrange Edition 2013)", GAME_SUPPORTS_SAVE)
 

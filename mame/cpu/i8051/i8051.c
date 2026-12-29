@@ -475,6 +475,13 @@ void i8051_init(int index, int clock, const void* config, int (*irqcallback)(int
 	state_save_register_item("i8051", index, i8051.subtype);
 	state_save_register_item("i8051", index, i8051.rwm);
 	state_save_register_item("i8051", index, i8051.cur_irq);
+	state_save_register_item("i8051", index, i8051.irq_priority);
+	state_save_register_item("i8051", index, i8051.prev_used_cycles);
+	state_save_register_item("i8051", index, i8051.last_int0);
+	state_save_register_item("i8051", index, i8051.last_int1);
+	state_save_register_item("i8051", index, i8051.int_vec);
+	state_save_register_item("i8051", index, i8051.priority_request);
+	state_save_register_item_array("i8051", index, i8051.IntRam);
 	/* SFR Registers */
 	state_save_register_item("i8051", index, i8051.po);
 	state_save_register_item("i8051", index, i8051.sp);
@@ -496,6 +503,7 @@ void i8051_init(int index, int clock, const void* config, int (*irqcallback)(int
 	state_save_register_item("i8051", index, i8051.ip);
 	/* 8052 Only registers */
 #if (HAS_I8052 || HAS_I8752)
+	state_save_register_item("i8051", index, i8051.t2con);
 	state_save_register_item("i8051", index, i8051.rcap2l);
 	state_save_register_item("i8051", index, i8051.rcap2h);
 	state_save_register_item("i8051", index, i8051.tl2);

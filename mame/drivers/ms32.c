@@ -4103,8 +4103,8 @@ static DRIVER_INIT(f1superb)
 	f1superb_init();
 }
 
-GAME(1994, hayaosi2, 0, ms32, hayaosi2, ss92046_01, ROT0, "Jaleco", "Hayaoshi Quiz Grand Champion Taikai", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1994, bbbxing, 0, ms32, bbbxing, ss92046_01, ROT0, "Jaleco", "Best Bout Boxing (ver 1.3)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1994, hayaosi2, 0, ms32, hayaosi2, ss92046_01, ROT0, "Jaleco", "Hayaoshi Quiz Grand Champion Taikai", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1994, bbbxing, 0, ms32, bbbxing, ss92046_01, ROT0, "Jaleco", "Best Bout Boxing (ver 1.3)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1994, suchie2, 0, ms32, suchie2, ss92048_01_mahjong, ROT0, "Jaleco", "Idol Janshi Suchie-Pai II (ver 1.1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1994, suchie2o, suchie2, ms32, suchie2, ss92048_01_mahjong, ROT0, "Jaleco", "Idol Janshi Suchie-Pai II (ver 1.0)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1995, desertwr, 0, ms32, desertwr, ss91022_10, ROT270, "Jaleco", "Desert War / Wangan Sensou (ver 1.0)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)

@@ -59,6 +59,11 @@ extern mame_timer* schaser_effect_555_timer;
 extern struct SN76477interface schaser_sn76477_interface;
 extern struct Samplesinterface seawolf_samples_interface;
 
+void c8080bw_driver_state_save_register(void);
+void c8080bw_machine_state_save_register(void);
+void c8080bw_audio_state_save_register(void);
+void mw8080bw_audio_state_save_register(void);
+
 DRIVER_INIT(8080bw);
 DRIVER_INIT(invaders);
 DRIVER_INIT(invadpt2);

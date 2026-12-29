@@ -129,6 +129,10 @@ static mame_timer* update_timer;
 static mame_timer* refresh_timer;
 static mame_time refresh_period;
 
+/* next trigger of cpu_spinuntil_time() and cpu_yielduntil_time() */
+static int spin_timetrig;
+static int yield_timetrig;
+
 static mame_timer* timeslice_timer;
 static mame_time timeslice_period;
 
@@ -233,6 +237,8 @@ int cpuexec_init(void)
 	state_save_register_item("cpu", 0, current_frame);
 	state_save_register_item("cpu", 0, watchdog_counter);
 	state_save_register_item("cpu", 0, vblank_countdown);
+	state_save_register_item("cpu", 0, spin_timetrig);
+	state_save_register_item("cpu", 0, yield_timetrig);
 	state_save_pop_tag();
 
 	return 0;
@@ -951,20 +957,16 @@ void cpu_yield(void)
  */
 void cpu_spinuntil_time(double duration)
 {
-	static int timetrig = 0;
-
-	cpu_spinuntil_trigger(TRIGGER_SUSPENDTIME + timetrig);
-	cpu_triggertime(duration, TRIGGER_SUSPENDTIME + timetrig);
-	timetrig = (timetrig + 1) & 255;
+	cpu_spinuntil_trigger(TRIGGER_SUSPENDTIME + spin_timetrig);
+	cpu_triggertime(duration, TRIGGER_SUSPENDTIME + spin_timetrig);
+	spin_timetrig = (spin_timetrig + 1) & 255;
 }
 
 void cpu_yielduntil_time(double duration)
 {
-	static int timetrig = 0;
-
-	cpu_yielduntil_trigger(TRIGGER_YIELDTIME + timetrig);
-	cpu_triggertime(duration, TRIGGER_YIELDTIME + timetrig);
-	timetrig = (timetrig + 1) & 255;
+	cpu_yielduntil_trigger(TRIGGER_YIELDTIME + yield_timetrig);
+	cpu_triggertime(duration, TRIGGER_YIELDTIME + yield_timetrig);
+	yield_timetrig = (yield_timetrig + 1) & 255;
 }
 
 /*

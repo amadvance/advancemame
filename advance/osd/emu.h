@@ -423,6 +423,9 @@ struct advance_record_config_context {
 	unsigned debug_watch_length;
 	int debug_break_cpu; /**< Breakpoint CPU, -1 disables the breakpoint. */
 	unsigned debug_break_address;
+	unsigned debug_state; /**< Emulated frame of the check of the save states (0 disabled). */
+	unsigned debug_state_length; /**< Number of frames to repeat in the check of the save states. */
+	adv_bool debug_state_load; /**< Load the state saved by a previous check. */
 };
 
 struct advance_record_sound_state {

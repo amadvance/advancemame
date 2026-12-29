@@ -49,6 +49,7 @@ static UINT16 koshien_spritebank;
 static INT32 sprites_disabled, sprites_active_area, sprites_master_scrollx, sprites_master_scrolly;
 /* remember flip status over frames because driftout can fail to set it */
 static INT32 sprites_flipscreen = 0;
+static int prepare_sprites;
 
 /*
  * On the left hand screen edge (assuming horiz screen, no
@@ -134,6 +135,14 @@ int taitof2_core_vh_start(int sprite_type, int hide, int flip_hide, int x_offs, 
 	state_save_register_global(koshien_spritebank);
 	state_save_register_global(sprites_disabled);
 	state_save_register_global(sprites_active_area);
+	state_save_register_global_array(spritebank_buffered);
+	state_save_register_global(sprites_master_scrollx);
+	state_save_register_global(sprites_master_scrolly);
+	state_save_register_global(sprites_flipscreen);
+	state_save_register_global(prepare_sprites);
+	state_save_register_global_array(f2_tilepri);
+	state_save_register_global_array(f2_spritepri);
+	state_save_register_global(f2_spriteblendmode);
 	state_save_register_global_pointer(spriteram_delayed, spriteram_size / 2);
 	state_save_register_global_pointer(spriteram_buffered, spriteram_size / 2);
 
@@ -833,8 +842,6 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int* pr
 				sprite_ptr->zoomx, sprite_ptr->zoomy);
 	}
 }
-
-static int prepare_sprites;
 
 static void update_spritebanks(void)
 {

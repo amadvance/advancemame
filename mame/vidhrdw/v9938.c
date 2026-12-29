@@ -74,6 +74,7 @@ static void v9938_cpu_to_vdp(UINT8 V);
 static UINT8 v9938_command_unit_w(UINT8 Op);
 static UINT8 v9938_vdp_to_cpu(void);
 static void v9938_set_mode(void);
+static void v9938_register_state(void);
 static void v9938_refresh_line(mame_bitmap* bmp, int line);
 
 /*
@@ -355,6 +356,8 @@ void v9938_init(int model, int vram_size, void (*callback)(int))
 		vdp.vram_exp = NULL;
 
 	video_start_generic_bitmapped();
+
+	v9938_register_state();
 }
 
 void v9938_reset(void)
@@ -2230,5 +2233,79 @@ static void v9938_update_command(void)
 		VdpOpsCnt = 13662;
 		if (VdpEngine) VdpEngine();
 	}
+}
+
+static void(*const vdp_engines[16])(void) = {
+	0, 0, 0, 0, 0, 0, SrchEngine, LineEngine,
+	LmmvEngine, LmmmEngine, LmcmEngine, LmmcEngine, HmmvEngine, HmmmEngine, YmmmEngine, HmmcEngine
+};
+
+/* command in progress, computed only when saving */
+static int vdp_engine_state;
+
+static void v9938_presave(void)
+{
+	vdp_engine_state = VdpEngine ? MMC.CM : 0;
+}
+
+static void v9938_postload(void)
+{
+	VdpEngine = vdp_engines[vdp_engine_state & 15];
+}
+
+static void v9938_register_state(void)
+{
+	state_save_register_item("v9938", 0, vdp.v9958_sp_mode);
+	state_save_register_item("v9938", 0, vdp.offset_x);
+	state_save_register_item("v9938", 0, vdp.offset_y);
+	state_save_register_item("v9938", 0, vdp.visible_y);
+	state_save_register_item("v9938", 0, vdp.mode);
+	state_save_register_item("v9938", 0, vdp.pal_write_first);
+	state_save_register_item("v9938", 0, vdp.cmd_write_first);
+	state_save_register_item("v9938", 0, vdp.pal_write);
+	state_save_register_item("v9938", 0, vdp.cmd_write);
+	state_save_register_item("v9938", 0, vdp.read_ahead);
+	state_save_register_item("v9938", 0, vdp.address_latch);
+	state_save_register_item("v9938", 0, vdp.INT);
+	state_save_register_item("v9938", 0, vdp.scanline);
+	state_save_register_item("v9938", 0, vdp.blink);
+	state_save_register_item("v9938", 0, vdp.blink_count);
+	state_save_register_item("v9938", 0, vdp.sprite_limit);
+	state_save_register_item("v9938", 0, vdp.size);
+	state_save_register_item("v9938", 0, vdp.size_old);
+	state_save_register_item("v9938", 0, vdp.size_auto);
+	state_save_register_item("v9938", 0, vdp.size_now);
+	state_save_register_item("v9938", 0, vdp.mx_delta);
+	state_save_register_item("v9938", 0, vdp.my_delta);
+	state_save_register_item("v9938", 0, vdp.button_state);
+	state_save_register_item_array("v9938", 0, vdp.palReg);
+	state_save_register_item_array("v9938", 0, vdp.statReg);
+	state_save_register_item_array("v9938", 0, vdp.contReg);
+	state_save_register_item_pointer("v9938", 0, vdp.vram, 0x20000);
+	if (vdp.vram_exp)
+		state_save_register_item_pointer("v9938", 0, vdp.vram_exp, 0x10000);
+	state_save_register_item_array("v9938", 0, pal_ind16);
+	state_save_register_item_array("v9938", 0, pal_ind256);
+	state_save_register_item("v9938", 0, MMC.SX);
+	state_save_register_item("v9938", 0, MMC.SY);
+	state_save_register_item("v9938", 0, MMC.DX);
+	state_save_register_item("v9938", 0, MMC.DY);
+	state_save_register_item("v9938", 0, MMC.TX);
+	state_save_register_item("v9938", 0, MMC.TY);
+	state_save_register_item("v9938", 0, MMC.NX);
+	state_save_register_item("v9938", 0, MMC.NY);
+	state_save_register_item("v9938", 0, MMC.MX);
+	state_save_register_item("v9938", 0, MMC.ASX);
+	state_save_register_item("v9938", 0, MMC.ADX);
+	state_save_register_item("v9938", 0, MMC.ANX);
+	state_save_register_item("v9938", 0, MMC.CL);
+	state_save_register_item("v9938", 0, MMC.LO);
+	state_save_register_item("v9938", 0, MMC.CM);
+	state_save_register_item("v9938", 0, MMC.MXS);
+	state_save_register_item("v9938", 0, MMC.MXD);
+	state_save_register_item("v9938", 0, VdpOpsCnt);
+	state_save_register_item("v9938", 0, vdp_engine_state);
+	state_save_register_func_presave(v9938_presave);
+	state_save_register_func_postload(v9938_postload);
 }
 

@@ -238,6 +238,7 @@ WRITE8_HANDLER(galaxian_background_enable_w);
 WRITE8_HANDLER(galaxian_shoot_enable_w);
 WRITE8_HANDLER(galaxian_lfo_freq_w);
 
+void scramble_sh_register(void);
 void scramble_sh_init(void);
 void sfx_sh_init(void);
 

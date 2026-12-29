@@ -185,6 +185,7 @@ static void* qsound_start(int sndindex, int clock, const void* config)
 
 #if QSOUND_DRIVER1
 	/* state save (DRIVER1) */
+	state_save_register_item("QSound", sndindex, chip->data);
 	for (i = 0; i < QSOUND_CHANNELS; i++) {
 		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].bank);
 		state_save_register_item("QSound", sndindex * QSOUND_CHANNELS + i, chip->channel[i].address);

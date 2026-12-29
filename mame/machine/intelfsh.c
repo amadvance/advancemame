@@ -20,6 +20,8 @@
  * A byte-wide flash can be stored as the 64-bit words of a big-endian bus,
  * so the CPU can also run code from its array; its NVRAM file keeps the
  * byte order of the chip.
+ * The save states can leave out the array of a flash that the game never
+ * writes.
  */
 
 #include "driver.h"
@@ -100,7 +102,7 @@ void intelflash_reset(int chip)
 	chips[chip].status = 0x80;
 }
 
-void intelflash_init(int chip, int type, void* data)
+static void intelflash_setup(int chip, int type, void* data, int save_data)
 {
 	struct flash_chip* c;
 	if (chip >= FLASH_CHIPS_MAX) {
@@ -178,7 +180,8 @@ void intelflash_init(int chip, int type, void* data)
 
 	state_save_register_item("intelfsh", chip, c->flash_mode);
 	state_save_register_item("intelfsh", chip, c->flash_master_lock);
-	state_save_register_memory("intelfsh", chip, "flash_memory", c->flash_memory, c->bits / 8, c->size / (c->bits / 8));
+	if (save_data)
+		state_save_register_memory("intelfsh", chip, "flash_memory", c->flash_memory, c->bits / 8, c->size / (c->bits / 8));
 	if (type == FLASH_INTEL_28F640J5) {
 		state_save_register_item_array("intelfsh", chip, c->buffer);
 		state_save_register_item("intelfsh", chip, c->buffer_start);
@@ -186,6 +189,20 @@ void intelflash_init(int chip, int type, void* data)
 		state_save_register_item("intelfsh", chip, c->buffer_used);
 		state_save_register_item("intelfsh", chip, c->status);
 	}
+}
+
+void intelflash_init(int chip, int type, void* data)
+{
+	intelflash_setup(chip, type, data, 1);
+}
+
+/**
+ * Initialize a flash whose array has always the content of the ROMs, so it
+ * is not stored in the save states.
+ */
+void intelflash_init_rom(int chip, int type, void* data)
+{
+	intelflash_setup(chip, type, data, 0);
 }
 
 UINT32 intelflash_read(int chip, UINT32 address)

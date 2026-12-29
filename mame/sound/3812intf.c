@@ -100,6 +100,8 @@ static void* ym3812_start(int sndindex, int clock, const void* config)
 	info->timer[0] = timer_alloc_ptr(timer_callback_3812_0, info);
 	info->timer[1] = timer_alloc_ptr(timer_callback_3812_1, info);
 
+	OPLSaveState(info->chip, "YM3812", sndindex);
+
 	return info;
 }
 
@@ -267,6 +269,8 @@ static void* ym3526_start(int sndindex, int clock, const void* config)
 
 	info->timer[0] = timer_alloc_ptr(timer_callback_3526_0, info);
 	info->timer[1] = timer_alloc_ptr(timer_callback_3526_1, info);
+
+	OPLSaveState(info->chip, "YM3526", sndindex);
 
 	return info;
 }
@@ -468,6 +472,8 @@ static void* y8950_start(int sndindex, int clock, const void* config)
 
 	info->timer[0] = timer_alloc_ptr(timer_callback_8950_0, info);
 	info->timer[1] = timer_alloc_ptr(timer_callback_8950_1, info);
+
+	OPLSaveState(info->chip, "Y8950", sndindex);
 
 	return info;
 }

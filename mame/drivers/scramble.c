@@ -345,6 +345,29 @@ static void* hdt_start(int clock, const struct CustomSound_interface* config)
 	hdt_rom = rom;
 	hdt_stream = stream_create(0, 1, clock / 4, 0, hdt_stream_update);
 	hdt_dac_index = 128; hdt_data = 0xff; hdt_cs = hdt_cms = hdt_wr = 1; hdt_bpos = 0xffff; hdt_intr = 1;
+
+	state_save_register_global(hdt_data);
+	state_save_register_global(hdt_cs);
+	state_save_register_global(hdt_cms);
+	state_save_register_global(hdt_wr);
+	state_save_register_global(hdt_intr);
+	state_save_register_global(hdt_bpos);
+	state_save_register_global(hdt_apos);
+	state_save_register_global(hdt_mode);
+	state_save_register_global(hdt_cur_segment);
+	state_save_register_global(hdt_cur_repeat);
+	state_save_register_global(hdt_segments);
+	state_save_register_global(hdt_repeats);
+	state_save_register_global(hdt_prev_pitch);
+	state_save_register_global(hdt_pitch);
+	state_save_register_global(hdt_pitch_pos);
+	state_save_register_global(hdt_stop_after);
+	state_save_register_global(hdt_cur_dac);
+	state_save_register_global(hdt_cur_bits);
+	state_save_register_global(hdt_zero_count);
+	state_save_register_global(hdt_dac_index);
+	state_save_register_global_array(hdt_dac);
+
 	return hdt_stream;
 }
 
@@ -477,12 +500,30 @@ static MACHINE_START(ad2083)
 }
 
 static UINT8* harem_data, * harem_opcodes;
-static UINT8 harem_mode, harem_bit, harem_clk, harem_count;
+static UINT8 harem_mode, harem_bit, harem_clk, harem_count, harem_bank;
 
 static void harem_set_bank(int bank)
 {
+	harem_bank = bank;
 	memory_set_bankptr(1, harem_data + bank * 0x2000);
 	memory_set_decrypted_region(0, 0x8000, 0x9fff, harem_opcodes + bank * 0x2000);
+}
+
+static void harem_postload(void)
+{
+	harem_set_bank(harem_bank);
+}
+
+static MACHINE_START(harem)
+{
+	state_save_register_global(harem_mode);
+	state_save_register_global(harem_bit);
+	state_save_register_global(harem_clk);
+	state_save_register_global(harem_count);
+	state_save_register_global(harem_bank);
+	state_save_register_func_postload(harem_postload);
+
+	return 0;
 }
 
 static MACHINE_RESET(harem)
@@ -2323,6 +2364,7 @@ static MACHINE_DRIVER_START(harem)
 	MDRV_CPU_MODIFY("audio")
 	MDRV_CPU_PROGRAM_MAP(harem_sound_map, 0)
 	MDRV_CPU_IO_MAP(harem_sound_io, 0)
+	MDRV_MACHINE_START(harem)
 	MDRV_MACHINE_RESET(harem)
 	MDRV_GFXDECODE(ad2083_gfxdecodeinfo)
 	MDRV_VIDEO_START(harem)
@@ -3601,5 +3643,5 @@ GAME(1982, mimonscr, mimonkey, mimonscr, mimonscr, mimonscr, ROT90, "bootleg", "
 GAME(1982, scorpion, 0, scorpion, scorpion, scorpion, ROT90, "Zaccaria", "Scorpion (set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1982, scorpiona, scorpion, scorpion, scorpion, scorpion, ROT90, "Zaccaria", "Scorpion (set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1983, ad2083, 0, ad2083, ad2083, ad2083, ROT90, "Midcoin", "A. D. 2083", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAME(1983, harem, 0, harem, harem, harem, ROT90, "I.G.R.", "Harem", 0)
+GAME(1983, harem, 0, harem, harem, harem, ROT90, "I.G.R.", "Harem", GAME_SUPPORTS_SAVE)
 

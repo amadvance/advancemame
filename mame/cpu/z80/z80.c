@@ -8205,6 +8205,7 @@ static void z80_init(int index, int clock, const void* config, int (*irqcallback
 	state_save_register_item("z80", index, Z80.i);
 	state_save_register_item("z80", index, Z80.nmi_state);
 	state_save_register_item("z80", index, Z80.irq_state);
+	state_save_register_item("z80", index, Z80.extra_cycles);
 
 	/* Reset registers to their initial values */
 	memset(&Z80, 0, sizeof(Z80));

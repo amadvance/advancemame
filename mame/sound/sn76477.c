@@ -481,19 +481,12 @@ void SN76477_set_attack_res(int chip, double res)
 }
 
 /**
- * Set AMP resistor (pin 11)
+ * Compute the volume table, that is not in the save state
  */
-void SN76477_set_amplitude_res(int chip, double res)
+static void update_vol_lookup(struct SN76477* sn)
 {
-	struct SN76477* sn = sndti_token(SOUND_SN76477, chip);
 	int i;
 
-	CHECK_CHIP_NUM;
-
-	if (res == sn->amplitude_res)
-		return;
-	stream_update(sn->channel, 0);
-	sn->amplitude_res = res;
 	if (sn->amplitude_res > 0) {
 #if VERBOSE
 		int clip = 0;
@@ -508,10 +501,26 @@ void SN76477_set_amplitude_res(int chip, double res)
 			if (vol > 32767) vol = 32767;
 			sn->vol_lookup[i] = vol;
 		}
-		LOG(1, ("SN76477 #%d: volume range from -%d to +%d (clip at %d%%)\n", chip, sn->vol_lookup[VMAX - VMIN], sn->vol_lookup[VMAX - VMIN], clip * 100 / 32767));
+		LOG(1, ("SN76477 #%d: volume range from -%d to +%d (clip at %d%%)\n", sn->index, sn->vol_lookup[VMAX - VMIN], sn->vol_lookup[VMAX - VMIN], clip * 100 / 32767));
 	} else {
 		memset(sn->vol_lookup, 0, sizeof(sn->vol_lookup));
 	}
+}
+
+/**
+ * Set AMP resistor (pin 11)
+ */
+void SN76477_set_amplitude_res(int chip, double res)
+{
+	struct SN76477* sn = sndti_token(SOUND_SN76477, chip);
+
+	CHECK_CHIP_NUM;
+
+	if (res == sn->amplitude_res)
+		return;
+	stream_update(sn->channel, 0);
+	sn->amplitude_res = res;
+	update_vol_lookup(sn);
 }
 
 /**
@@ -520,7 +529,6 @@ void SN76477_set_amplitude_res(int chip, double res)
 void SN76477_set_feedback_res(int chip, double res)
 {
 	struct SN76477* sn = sndti_token(SOUND_SN76477, chip);
-	int i;
 
 	CHECK_CHIP_NUM;
 
@@ -528,22 +536,7 @@ void SN76477_set_feedback_res(int chip, double res)
 		return;
 	stream_update(sn->channel, 0);
 	sn->feedback_res = res;
-	if (sn->amplitude_res > 0) {
-#if VERBOSE
-		int clip = 0;
-#endif
-		for ( i = 0; i < VMAX + 1; i++ ) {
-			int vol = (int)((sn->feedback_res / sn->amplitude_res) * 32767 * i / (VMAX + 1));
-#if VERBOSE
-			if (vol > 32767 && !clip) clip = i;
-#endif
-			if (vol > 32767) vol = 32767;
-			sn->vol_lookup[i] = vol;
-		}
-		LOG(1, ("SN76477 #%d: volume range from -%d to +%d (clip at %d%%)\n", chip, sn->vol_lookup[VMAX - VMIN], sn->vol_lookup[VMAX - VMIN], clip * 100 / 32767));
-	} else {
-		memset(sn->vol_lookup, 0, sizeof(sn->vol_lookup));
-	}
+	update_vol_lookup(sn);
 }
 
 /**
@@ -952,6 +945,11 @@ static void sn76477_state_save_register(struct SN76477* chip, int sndindex)
 	state_save_register_item("sn76744", sndindex, chip->mixer);
 }
 
+static void sn76477_postload(void* param)
+{
+	update_vol_lookup(param);
+}
+
 static void* sn76477_start(int sndindex, int clock, const void* config)
 {
 	struct SN76477* sn;
@@ -991,6 +989,7 @@ static void* sn76477_start(int sndindex, int clock, const void* config)
 	SN76477_enable_w(sndindex, 0x01); /* enable input open */
 
 	sn76477_state_save_register(sn, sndindex);
+	state_save_register_func_postload_ptr(sn76477_postload, sn);
 
 	return sn;
 }

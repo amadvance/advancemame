@@ -3,17 +3,38 @@
 /*
  * Save state management functions.
  *
- * Save state file format:
+ * A save state is a standard ZIP archive containing a file for each registered
+ * record, with the raw data of the record in little-endian format:
  *
- *  0.. 7  'MAMESAVE"
- *  8      Format version (this is format 1)
- *  9      Flags
- *  a..13  Game name padded with \0
- * 14..17  Signature
- * 18..end Save game data
+ *   sta1/<context>/<module>/<instance>/<name>
+ *
+ * sta1       Version of the format.
+ * <context>  Number of the CPU, starting from 0, for the records registered by the
+ *            CPU cores, or "machine" for all the other ones.
+ * <module>   Module specified in the registration. "globals" for the variables of
+ *            the drivers.
+ * <instance> Instance specified in the registration, in decimal.
+ * <name>     Name specified in the registration, usually the C expression used to
+ *            access the variable.
+ *
+ * In <module> and <name> the characters not valid in a file name are replaced, see
+ * append_name().
+ */
+
+/*
+ * Differences from MAME:
+ * - The states are saved in a ZIP archive with a file for each record, instead of a
+ *   single compressed block, to be able to inspect and compare them with standard tools.
+ * - The name, size and CRC of the records in the archive replace the global signature
+ *   of the registrations. They are all checked before changing the emulation.
+ * - The states are written in a temporary file, and replace the previous ones only if
+ *   everything is written with success.
  */
 
 #include "driver.h"
+#include "unzip.h"
+/* explicit path to avoid the system header of libzip with the same name */
+#include "../advance/lib/zip.h"
 #include <zlib.h>
 
 #define VERBOSE
@@ -24,14 +45,16 @@
 #define TRACE(x)
 #endif
 
-#define SAVE_VERSION 1
+/* root directory in the archive, it identifies the version of the format */
+#define SAVE_ROOT "sta1/"
+
+/* the fastest level, the best ones save little space and are a lot slower with the big states */
+#define SAVE_LEVEL 1
+
+/* length of the magic number at the start of the states of the previous format */
+#define OLD_MAGIC_SIZE 8
 
 #define TAG_STACK_SIZE 4
-
-/* Available flags */
-enum {
-	SS_MSB_FIRST = 0x02
-};
 
 enum {
 	FUNC_NOPARAM,
@@ -43,12 +66,13 @@ typedef struct _ss_entry ss_entry;
 struct _ss_entry {
 	ss_entry* next; /* pointer to next entry */
 	void* data; /* pointer to the memory to save/restore */
-	char* name; /* full name */
+	char* name; /* full path in the archive */
 	UINT8 typesize; /* size of the raw data type */
 	UINT32 typecount; /* number of items */
 	int tag; /* saving tag */
 	int restag; /* resource tag */
-	UINT32 offset; /* offset within the final structure */
+	size_t offset; /* offset within the loaded data */
+	int is_loaded; /* if the record was found in the archive */
 };
 
 typedef struct _ss_func ss_func;
@@ -78,21 +102,22 @@ static int ss_tag_stack_index;
 static int ss_current_tag;
 static UINT8 ss_registration_allowed;
 
-static UINT8* ss_dump_array;
-static mame_file* ss_dump_file;
-static UINT32 ss_dump_size;
+/* save processing */
+static char ss_save_path[1024]; /* path of the state */
+static char ss_save_temp_path[1024]; /* path of the temporary file */
+static osd_file* ss_save_file; /* temporary file */
+static adv_zipw* ss_save_zip;
 
-#ifdef MESS
-static const char ss_magic_num[8] = { 'M', 'E', 'S', 'S', 'S', 'A', 'V', 'E' };
-#else
-static const char ss_magic_num[8] = { 'M', 'A', 'M', 'E', 'S', 'A', 'V', 'E' };
-#endif
+/* load processing */
+static UINT8* ss_load_array; /* data of all the records */
 
+#ifndef LSB_FIRST
 static void ss_c2(UINT8*, UINT32);
 static void ss_c4(UINT8*, UINT32);
 static void ss_c8(UINT8*, UINT32);
 
 static void (*ss_conv[])(UINT8*, UINT32) = { 0, 0, ss_c2, 0, ss_c4, 0, 0, 0, ss_c8 };
+#endif
 
 /**
  * Initialize the system and reset all registrations
@@ -160,12 +185,44 @@ int state_save_registration_allowed(void)
 }
 
 /**
+ * Append a name to a path, replacing the characters not valid in a file name.
+ *
+ * The names are C expressions, and may contain characters like '>' and '*' not
+ * allowed in Windows, or the directory separator. The original name is never
+ * needed, because when loading the path is computed again from the registration.
+ * Different names could then result in the same path, but this is reported as a
+ * duplicate registration.
+ */
+static char* append_name(char* path, const char* name)
+{
+	while (*name) {
+		if (name[0] == '-' && name[1] == '>') {
+			*path++ = '.';
+			name += 2;
+		} else {
+			/* isalnum() depends on the locale */
+			int is_valid = (*name >= 'a' && *name <= 'z')
+				|| (*name >= 'A' && *name <= 'Z')
+				|| (*name >= '0' && *name <= '9')
+				|| strchr("._-[]", *name) != 0;
+			*path++ = is_valid ? *name : '_';
+			++name;
+		}
+	}
+
+	*path = 0;
+
+	return path;
+}
+
+/**
  * Register an array of data in memory
  */
 void state_save_register_memory(const char* module, UINT32 instance, const char* name, void* val, UINT32 valsize, UINT32 valcount)
 {
 	ss_entry** entry, * next;
 	char* totalname;
+	char* path;
 
 	assert(valsize == 1 || valsize == 2 || valsize == 4 || valsize == 8);
 
@@ -176,20 +233,29 @@ void state_save_register_memory(const char* module, UINT32 instance, const char*
 		return;
 	}
 
-	/* create the full name */
-	totalname = malloc(8 + 1 + strlen(module) + 1 + 8 + 1 + strlen(name) + 1);
+	/* create the full path, the context and the instance need at most 10 digits */
+	totalname = malloc(strlen(SAVE_ROOT) + 10 + 1 + strlen(module) + 1 + 10 + 1 + strlen(name) + 1);
 	assert_always(totalname != NULL, "Out of memory allocate save state name");
-	sprintf(totalname, "%X/%s/%X/%s", ss_current_tag, module, instance, name);
+	if (ss_current_tag == 0)
+		path = totalname + sprintf(totalname, SAVE_ROOT "machine/");
+	else
+		path = totalname + sprintf(totalname, SAVE_ROOT "%d/", ss_current_tag - 1);
+	path = append_name(path, module);
+	path += sprintf(path, "/%u/", instance);
+	append_name(path, name);
 
-	/* look for duplicates and an entry to insert in front of */
+	/* look for duplicates and an entry to insert in front of, ordering by tag and by name */
 	for (entry = &ss_registry; *entry; entry = &(*entry)->next) {
-		/* stop if the next guy's string is greater than ours */
-		int cmpval = strcmp((*entry)->name, totalname);
+		int cmpval = (*entry)->tag - ss_current_tag;
+		if (cmpval == 0)
+			cmpval = strcmp((*entry)->name, totalname);
+
+		/* stop if the next guy is greater than ours */
 		if (cmpval > 0)
 			break;
 
 		/* error if we are equal */
-		if ((*entry)->tag == ss_current_tag && cmpval == 0)
+		if (cmpval == 0)
 			fatalerror("Duplicate save state registration entry (%d, %s)", ss_current_tag, totalname);
 	}
 
@@ -410,6 +476,7 @@ void state_save_free(void)
 		ss_illegal_regs = 0;
 }
 
+#ifndef LSB_FIRST
 /**
  * Byte swap an array of 16-bit data
  */
@@ -446,26 +513,49 @@ static void ss_c8(UINT8* data, UINT32 size)
 		convert[i] = FLIPENDIAN_INT64(convert[i]);
 }
 
+#endif
+
 /**
- * Compute the total size and offsets of each individual item
+ * Convert a record from the native format to little-endian, and the opposite
  */
-static int compute_size_and_offsets(void)
+static void ss_convert(const ss_entry* entry, void* data)
 {
-	ss_entry* entry;
-	int total_size;
+#ifndef LSB_FIRST
+	if (ss_conv[entry->typesize])
+		(*ss_conv[entry->typesize])(data, entry->typecount);
+#endif
+}
 
-	/* start with the header size */
-	total_size = 0x18;
+/**
+ * Get the size in bytes of a record
+ */
+static size_t entry_size(const ss_entry* entry)
+{
+	return (size_t)entry->typesize * entry->typecount;
+}
 
-	/* iterate over entries */
-	for (entry = ss_registry; entry; entry = entry->next) {
-		/* note the offset and accumulate a total size */
-		entry->offset = total_size;
-		total_size += entry->typesize * entry->typecount;
-	}
+/**
+ * Report an error to the user
+ */
+static void state_error(const char* text, ...)
+{
+	char buffer[180]; /* limited by the size of the popup */
+	va_list arg;
 
-	/* return the total size */
-	return total_size;
+	va_start(arg, text);
+	vsnprintf(buffer, sizeof(buffer), text, arg);
+	va_end(arg);
+
+	logerror("%s\n", buffer);
+	ui_popup("%s", buffer);
+}
+
+/**
+ * Get the path of a state adding the extension if missing
+ */
+static void state_path(char* path, size_t size, const char* filename, const char* suffix)
+{
+	snprintf(path, size, "%s%s%s", filename, strchr(filename, '.') ? "" : ".sta", suffix);
 }
 
 /**
@@ -492,117 +582,74 @@ static int call_hook_functions(ss_func* funclist)
 	return count;
 }
 
-/**
- * Compute the signature, which is a CRC over the structure of the data
- */
-static UINT32 get_signature(void)
-{
-	ss_entry* entry;
-	UINT32 crc = 0;
-
-	/* iterate over entries */
-	for (entry = ss_registry; entry; entry = entry->next) {
-		UINT32 temp[2];
-
-		/* add the entry name to the CRC */
-		crc = crc32(crc, (UINT8*)entry->name, strlen(entry->name));
-
-		/* add the type and size to the CRC */
-		temp[0] = LITTLE_ENDIANIZE_INT32(entry->typecount);
-		temp[1] = LITTLE_ENDIANIZE_INT32(entry->typesize);
-		crc = crc32(crc, (UINT8*)&temp[0], 8);
-	}
-
-	return crc;
-}
-
-/**
- * Validate the data in the header
- */
-static int validate_header(const UINT8* header, const char* gamename, UINT32 signature,
-	void(CLIB_DECL* errormsg)(const char* fmt, ...), const char* error_prefix)
-{
-	/* check magic number */
-	if (memcmp(header, ss_magic_num, 8)) {
-		if (errormsg)
-			errormsg("%sThis is not a " APPNAME " save file", error_prefix);
-		return -1;
-	}
-
-	/* check save state version */
-	if (header[8] != SAVE_VERSION) {
-		if (errormsg)
-			errormsg("%sWrong version in save file (%d, 1 expected)", error_prefix, header[8]);
-		return -1;
-	}
-
-	/* check gamename, if we were asked to */
-	if (gamename && strcmp(gamename, (const char*)&header[10])) {
-		if (errormsg)
-			errormsg("%s'%s' is not a valid savestate file for game '%s'.", error_prefix, gamename);
-		return -1;
-	}
-
-	/* check signature, if we were asked to */
-	if (signature) {
-		UINT32 rawsig = *(UINT32*)&header[0x14];
-		UINT32 filesig = LITTLE_ENDIANIZE_INT32(rawsig);
-		if (signature != filesig) {
-			if (errormsg)
-				errormsg("%sIncompatible save file (signature %08x, expected %08x)", error_prefix, filesig, signature);
-			return -1;
-		}
-	}
-	return 0;
-}
-
-/**
- * Check if a file is a valid save state
- */
-int state_save_check_file(mame_file* file, const char* gamename, int validate_signature, void(CLIB_DECL* errormsg)(const char* fmt, ...))
-{
-	UINT32 signature = 0;
-	UINT8 header[0x18];
-
-	/* if we want to validate the signature, compute it */
-	if (validate_signature)
-		signature = get_signature();
-
-	/* seek to the beginning and read the header */
-	mame_fseek(file, 0, SEEK_SET);
-	if (mame_fread(file, header, sizeof(header)) != sizeof(header)) {
-		if (errormsg)
-			errormsg("Could not read " APPNAME " save file header");
-		return -1;
-	}
-
-	/* let the generic header check work out the rest */
-	return validate_header(header, gamename, signature, errormsg, "");
-}
-
 /* Save state processing */
+
+/**
+ * Write a block of the archive
+ */
+static int save_write(void* arg, const void* data, size_t size)
+{
+	return osd_fwrite(arg, data, size) == size ? 0 : -1;
+}
 
 /**
  * Begin the process of saving
  */
-int state_save_save_begin(mame_file* file)
+int state_save_save_begin(const char* filename)
 {
+	osd_file_error error;
+
 	/* if we have illegal registrations, return an error */
-	if (ss_illegal_regs > 0)
-		return 1;
+	if (ss_illegal_regs > 0) {
+		state_error("Error: Unable to save state due to illegal registrations. See error.log for details.");
+		return -1;
+	}
 
 	TRACE(logerror("Beginning save\n"));
-	ss_dump_file = file;
 
-	/* compute the total dump size and the offsets of each element */
-	ss_dump_size = compute_size_and_offsets();
-	TRACE(logerror("   total size %u\n", ss_dump_size));
+	/*
+	 * Write in a temporary file, to keep the previous state if something fails
+	 * or if the emulator is interrupted.
+	 */
+	state_path(ss_save_path, sizeof(ss_save_path), filename, "");
+	state_path(ss_save_temp_path, sizeof(ss_save_temp_path), filename, ".tmp");
 
-	/* allocate memory for the array */
-	ss_dump_array = malloc(ss_dump_size);
-	if (!ss_dump_array)
-		logerror("malloc failed in state_save_save_begin\n");
+	ss_save_file = osd_fopen(FILETYPE_STATE, 0, ss_save_temp_path, "wb", &error);
+	if (!ss_save_file) {
+		state_error("Error: Failed to save state, unable to create the file");
+		return -1;
+	}
+
+	ss_save_zip = zipw_open(save_write, ss_save_file);
+	if (!ss_save_zip) {
+		osd_fclose(ss_save_file);
+		osd_remove_file(FILETYPE_STATE, 0, ss_save_temp_path);
+		state_error("Error: Failed to save state, out of memory");
+		return -1;
+	}
+
 	return 0;
+}
+
+/**
+ * Write a record in the archive.
+ * The errors are not returned, they are kept by the archive until it's closed.
+ */
+static void save_entry(const ss_entry* entry)
+{
+	size_t size = entry_size(entry);
+
+#ifdef LSB_FIRST
+	zipw_add(ss_save_zip, entry->name, entry->data, size, SAVE_LEVEL);
+#else
+	void* data = malloc(size);
+	if (!data)
+		fatalerror("Out of memory saving the state");
+	memcpy(data, entry->data, size);
+	ss_convert(entry, data);
+	zipw_add(ss_save_zip, entry->name, data, size, SAVE_LEVEL);
+	free(data);
+#endif
 }
 
 /**
@@ -620,77 +667,216 @@ void state_save_save_continue(void)
 	count = call_hook_functions(ss_prefunc_reg);
 	TRACE(logerror("    %d functions called\n", count));
 
-	/* then copy in all the data */
-	TRACE(logerror("  copying data\n"));
+	/* then write all the data */
+	TRACE(logerror("  writing data\n"));
 
 	/* iterate over entries with matching tags */
 	for (entry = ss_registry; entry; entry = entry->next)
 		if (entry->tag == ss_current_tag) {
-			memcpy(ss_dump_array + entry->offset, entry->data, entry->typesize * entry->typecount);
-			TRACE(logerror("    %s: %x..%x\n", entry->name, entry->offset, entry->offset + entry->typesize * entry->typecount - 1));
+			save_entry(entry);
+			TRACE(logerror("    %s: %u x %u\n", entry->name, entry->typesize, entry->typecount));
 		}
 }
 
 /**
- * Finish saving the file by writing the header and closing
+ * Finish saving the file, and replace the previous state
  */
-void state_save_save_finish(void)
+int state_save_save_finish(void)
 {
-	UINT32 signature;
-	UINT8 flags = 0;
+	int error;
 
 	TRACE(logerror("Finishing save\n"));
 
-	/* compute the flags */
-#ifndef LSB_FIRST
-	flags |= SS_MSB_FIRST;
-#endif
+	error = zipw_close(ss_save_zip);
 
-	/* build up the header */
-	memcpy(ss_dump_array, ss_magic_num, 8);
-	ss_dump_array[8] = SAVE_VERSION;
-	ss_dump_array[9] = flags;
-	memset(ss_dump_array + 0xa, 0, 10);
-	strcpy((char*)ss_dump_array + 0xa, Machine->gamedrv->name);
+	/* the close writes the last buffered data and it can also fail */
+	if (osd_fclose(ss_save_file) != 0 && error == 0)
+		error = ZIPW_ERROR_WRITE;
 
-	/* copy in the signature */
-	signature = get_signature();
-	*(UINT32*)&ss_dump_array[0x14] = LITTLE_ENDIANIZE_INT32(signature);
+	/* reset the global states */
+	ss_save_zip = NULL;
+	ss_save_file = NULL;
 
-	/* write the file */
-	mame_fwrite(ss_dump_file, ss_dump_array, ss_dump_size);
+	if (error == 0 && osd_rename_file(FILETYPE_STATE, 0, ss_save_temp_path, ss_save_path) != 0)
+		error = ZIPW_ERROR_WRITE;
 
-	/* free memory and reset the global states */
-	free(ss_dump_array);
-	ss_dump_array = NULL;
-	ss_dump_size = 0;
-	ss_dump_file = NULL;
+	if (error != 0) {
+		const char* reason;
+
+		switch (error) {
+		case ZIPW_ERROR_MEMORY : reason = "out of memory"; break;
+		case ZIPW_ERROR_LIMIT : reason = "too big for a ZIP file"; break;
+		default : reason = "error writing the file"; break;
+		}
+
+		osd_remove_file(FILETYPE_STATE, 0, ss_save_temp_path);
+		state_error("Error: Failed to save state, %s", reason);
+		return -1;
+	}
+
+	return 0;
 }
 
 /* Load state processing */
 
 /**
- * Begin the process of loading the state
+ * Check if the file exists and if it's not in the previous format
  */
-int state_save_load_begin(mame_file* file)
+static int load_check_file(const char* path)
 {
-	TRACE(logerror("Beginning load\n"));
+	osd_file* file;
+	osd_file_error error;
+	char magic[OLD_MAGIC_SIZE];
+	int is_old;
 
-	/* read the file into memory */
-	ss_dump_size = mame_fsize(file);
-	ss_dump_array = malloc(ss_dump_size);
-	ss_dump_file = file;
-	mame_fread(ss_dump_file, ss_dump_array, ss_dump_size);
-
-	/* verify the header and report an error if it doesn't match */
-	if (validate_header(ss_dump_array, NULL, get_signature(), ui_popup, "Error: ")) {
-		free(ss_dump_array);
-		return 1;
+	file = osd_fopen(FILETYPE_STATE, 0, path, "rb", &error);
+	if (!file) {
+		state_error("Error: Failed to load state, file not found");
+		return -1;
 	}
 
-	/* compute the total size and offset of all the entries */
-	compute_size_and_offsets();
+	is_old = osd_fread(file, magic, sizeof(magic)) == sizeof(magic)
+		&& (memcmp(magic, "MAMESAVE", sizeof(magic)) == 0 || memcmp(magic, "MESSSAVE", sizeof(magic)) == 0);
+
+	osd_fclose(file);
+
+	if (is_old) {
+		state_error("Error: The states saved by the previous versions are not supported");
+		return -1;
+	}
+
 	return 0;
+}
+
+/**
+ * Find the entry with the specified name.
+ * The search starts from the hint and wraps around. The archive usually has the same
+ * order of the registrations, and then the first entry checked is the right one.
+ */
+static ss_entry* find_entry(const char* name, ss_entry* hint)
+{
+	ss_entry* entry;
+
+	for (entry = hint; entry; entry = entry->next)
+		if (strcmp(entry->name, name) == 0)
+			return entry;
+
+	for (entry = ss_registry; entry != hint; entry = entry->next)
+		if (strcmp(entry->name, name) == 0)
+			return entry;
+
+	return NULL;
+}
+
+/**
+ * Read all the records of the archive in memory.
+ * The archive must contain exactly the registered records, in any order.
+ */
+static int load_archive(zip_file* zip)
+{
+	ss_entry* entry;
+	ss_entry* hint;
+	zip_entry* ent;
+
+	hint = ss_registry;
+	while ((ent = readzip(zip)) != 0) {
+		size_t length = strlen(ent->name);
+		size_t size;
+
+		/* ignore the directories, added when the archive is recreated by other tools */
+		if (length != 0 && ent->name[length - 1] == '/')
+			continue;
+
+		if (strncmp(ent->name, SAVE_ROOT, strlen(SAVE_ROOT)) != 0) {
+			state_error("Error: Failed to load state, unsupported format version");
+			return -1;
+		}
+
+		entry = find_entry(ent->name, hint);
+		if (!entry) {
+			state_error("Error: Incompatible state, unknown record %.100s", ent->name);
+			return -1;
+		}
+		if (entry->is_loaded) {
+			state_error("Error: Invalid state, duplicate record %.100s", ent->name);
+			return -1;
+		}
+
+		/* check the size before reading, because it's the space available in memory */
+		size = entry_size(entry);
+		if (ent->uncompressed_size != size) {
+			state_error("Error: Incompatible state, wrong size of record %.100s", ent->name);
+			return -1;
+		}
+
+		if (readuncompresszip(zip, ent, (char*)ss_load_array + entry->offset) != 0
+			|| crc32(0, ss_load_array + entry->offset, size) != ent->crc32) {
+			state_error("Error: Damaged state, wrong data of record %.100s", ent->name);
+			return -1;
+		}
+
+		entry->is_loaded = TRUE;
+		hint = entry->next;
+	}
+
+	for (entry = ss_registry; entry; entry = entry->next)
+		if (!entry->is_loaded) {
+			state_error("Error: Incompatible state, missing record %.100s", entry->name);
+			return -1;
+		}
+
+	return 0;
+}
+
+/**
+ * Begin the process of loading the state.
+ * The whole state is read and checked here, before changing anything in the
+ * emulation, so a wrong state never leaves the game partially restored.
+ */
+int state_save_load_begin(const char* filename)
+{
+	char path[1024];
+	ss_entry* entry;
+	size_t total_size;
+	zip_file* zip;
+	int result;
+
+	TRACE(logerror("Beginning load\n"));
+
+	state_path(path, sizeof(path), filename, "");
+
+	if (load_check_file(path) != 0)
+		return -1;
+
+	/* compute the total size and the offset of all the entries */
+	total_size = 0;
+	for (entry = ss_registry; entry; entry = entry->next) {
+		entry->offset = total_size;
+		entry->is_loaded = FALSE;
+		total_size += entry_size(entry);
+	}
+
+	ss_load_array = malloc(total_size);
+	if (!ss_load_array) {
+		state_error("Error: Failed to load state, out of memory");
+		return -1;
+	}
+
+	zip = openzip(FILETYPE_STATE, 0, path);
+	if (!zip) {
+		state_error("Error: Damaged state, invalid ZIP file");
+		result = -1;
+	} else {
+		result = load_archive(zip);
+		closezip(zip);
+	}
+
+	if (result != 0) {
+		free(ss_load_array);
+		ss_load_array = NULL;
+	}
+
+	return result;
 }
 
 /**
@@ -699,15 +885,7 @@ int state_save_load_begin(mame_file* file)
 void state_save_load_continue(void)
 {
 	ss_entry* entry;
-	int need_convert;
 	int count;
-
-	/* first determine whether or not we need to convert the endianness of the data */
-#ifdef LSB_FIRST
-	need_convert = (ss_dump_array[9] & SS_MSB_FIRST) != 0;
-#else
-	need_convert = (ss_dump_array[9] & SS_MSB_FIRST) == 0;
-#endif
 
 	TRACE(logerror("Loading tag %d\n", ss_current_tag));
 	TRACE(logerror("  copying data\n"));
@@ -715,10 +893,9 @@ void state_save_load_continue(void)
 	/* iterate over entries with matching tags */
 	for (entry = ss_registry; entry; entry = entry->next)
 		if (entry->tag == ss_current_tag) {
-			memcpy(entry->data, ss_dump_array + entry->offset, entry->typesize * entry->typecount);
-			if (need_convert && ss_conv[entry->typesize])
-				(*ss_conv[entry->typesize])(entry->data, entry->typecount);
-			TRACE(logerror("    %s: %x..%x\n", entry->name, entry->offset, entry->offset + entry->typesize * entry->typecount - 1));
+			memcpy(entry->data, ss_load_array + entry->offset, entry_size(entry));
+			ss_convert(entry, entry->data);
+			TRACE(logerror("    %s: %u x %u\n", entry->name, entry->typesize, entry->typecount));
 		}
 
 	/* call the post-load functions */
@@ -735,10 +912,8 @@ void state_save_load_finish(void)
 	TRACE(logerror("Finishing load\n"));
 
 	/* free memory and reset the global states */
-	free(ss_dump_array);
-	ss_dump_array = NULL;
-	ss_dump_size = 0;
-	ss_dump_file = NULL;
+	free(ss_load_array);
+	ss_load_array = NULL;
 }
 
 /**

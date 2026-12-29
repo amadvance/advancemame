@@ -2100,6 +2100,10 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 		return;
 	}
 
+	/* the check of the save states needs only the bitmap of the game */
+	if (record_context->config.debug_state != 0 && record_context->config.debug_snap_step == 0)
+		return;
+
 	/* with OpenGL the user interface was drawn on a bitmap that is not displayed */
 	if (skip_flag && advance_gl_is_active())
 		advance_gl_layer_clear(bitmap, 1);

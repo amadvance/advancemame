@@ -43,6 +43,36 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
+/**
+ * The registers that an instruction can use as operand
+ *
+ * The core can stop in the middle of an instruction, and the pointers to its
+ * operand are saved in the states as indexes in these tables.
+ */
+static PAIR16* const m6809_reg16_table[] = { 0, &m6809.d, &m6809.x, &m6809.y, &m6809.u, &m6809.s };
+static UINT8* const m6809_reg8_table[] = { 0, &m6809.d.b.h, &m6809.d.b.l };
+
+static void m6809_presave(void)
+{
+	unsigned i;
+
+	m6809.reg16_index = 0;
+	for (i = 1; i < sizeof(m6809_reg16_table) / sizeof(m6809_reg16_table[0]); ++i)
+		if (m_reg16 == m6809_reg16_table[i])
+			m6809.reg16_index = i;
+
+	m6809.reg8_index = 0;
+	for (i = 1; i < sizeof(m6809_reg8_table) / sizeof(m6809_reg8_table[0]); ++i)
+		if (m_reg8 == m6809_reg8_table[i])
+			m6809.reg8_index = i;
+}
+
+static void m6809_postload(void)
+{
+	m_reg16 = m6809_reg16_table[m6809.reg16_index];
+	m_reg8 = m6809_reg8_table[m6809.reg8_index];
+}
+
 static void m6809_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	m6809.irq_callback = irqcallback;
@@ -62,6 +92,16 @@ static void m6809_init(int index, int clock, const void* config, int (*irqcallba
 	state_save_register_item("m6809", index, m6809.firq_line);
 	state_save_register_item("m6809", index, m6809.irq_line);
 	state_save_register_item("m6809", index, m6809.lds_encountered);
+	state_save_register_item("m6809", index, m6809.temp.w);
+	state_save_register_item("m6809", index, m6809.opcode);
+	state_save_register_item("m6809", index, m6809.ea.w);
+	state_save_register_item("m6809", index, m6809.addressing_mode);
+	state_save_register_item("m6809", index, m6809.reg);
+	state_save_register_item("m6809", index, m6809.cond);
+	state_save_register_item("m6809", index, m6809.reg16_index);
+	state_save_register_item("m6809", index, m6809.reg8_index);
+	state_save_register_func_presave(m6809_presave);
+	state_save_register_func_postload(m6809_postload);
 }
 
 static void m6809_reset(void)

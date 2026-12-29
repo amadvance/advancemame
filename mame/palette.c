@@ -154,6 +154,8 @@ int palette_start(void)
 	/* set up save/restore of the palette */
 	state_save_register_global_pointer(game_palette, total_colors);
 	state_save_register_global_pointer(pen_brightness, Machine->drv->total_colors);
+	state_save_register_global(shadow_factor);
+	state_save_register_global(highlight_factor);
 	state_save_register_func_postload(palette_reset);
 
 	return 0;

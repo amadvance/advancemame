@@ -635,10 +635,11 @@ static READ8_HANDLER(korosuke_special_port3_r)
 	}
 }
 
+static UINT8 mschamp_counter;
+
 static READ8_HANDLER(mschamp_kludge_r)
 {
-	static UINT8 counter;
-	return counter++;
+	return mschamp_counter++;
 }
 
 static int bigbucks_bank = 0;
@@ -755,6 +756,35 @@ static READ8_HANDLER(pacman_read_nop)
 
 static UINT8 clubpacm_select[2];
 static UINT8 clubpacm_latch;
+
+static MACHINE_START(mschamp)
+{
+	state_save_register_global(mschamp_counter);
+
+	return 0;
+}
+
+static MACHINE_START(bigbucks)
+{
+	state_save_register_global(bigbucks_bank);
+
+	return 0;
+}
+
+static MACHINE_START(rocktrv2)
+{
+	state_save_register_global(rocktrv2_question_bank);
+
+	return 0;
+}
+
+static MACHINE_START(clubpacm)
+{
+	state_save_register_global_array(clubpacm_select);
+	state_save_register_global(clubpacm_latch);
+
+	return 0;
+}
 
 static MACHINE_RESET(clubpacm)
 {
@@ -3408,6 +3438,8 @@ static MACHINE_DRIVER_START(bigbucks)
 	MDRV_CPU_IO_MAP(bigbucks_readport, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 20)
 
+	MDRV_MACHINE_START(bigbucks)
+
 	MDRV_VISIBLE_AREA(0 * 8, 36 * 8 - 1, 0 * 8, 28 * 8 - 1)
 MACHINE_DRIVER_END
 
@@ -3468,6 +3500,7 @@ static MACHINE_DRIVER_START(clubpacm)
 	MDRV_IMPORT_FROM(pacman)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(clubpacm_map, 0)
+	MDRV_MACHINE_START(clubpacm)
 	MDRV_MACHINE_RESET(clubpacm)
 MACHINE_DRIVER_END
 
@@ -3499,6 +3532,8 @@ static MACHINE_DRIVER_START(rocktrv2)
 	MDRV_CPU_PROGRAM_MAP(rocktrv2_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
+	MDRV_MACHINE_START(rocktrv2)
+
 	MDRV_VISIBLE_AREA(0 * 8, 36 * 8 - 1, 0 * 8, 28 * 8 - 1)
 MACHINE_DRIVER_END
 
@@ -3512,6 +3547,7 @@ static MACHINE_DRIVER_START(mschamp)
 	MDRV_CPU_IO_MAP(mschamp_readport, writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
+	MDRV_MACHINE_START(mschamp)
 	MDRV_MACHINE_RESET(mschamp)
 MACHINE_DRIVER_END
 
@@ -5655,7 +5691,7 @@ GAME(1981, mspacpls, mspacman, woodpek, mspacpls, 0, ROT90, "hack", "Ms. Pac-Man
 GAME(1995, mschamps, mspacman, mschamp, mschamp, 0, ROT90, "hack", "Ms. Pacman Champion Edition / Super Zola-Puc Gal", GAME_SUPPORTS_SAVE)
 /* Simultaneous 2 player hack of Ms Pac-Man */
 GAME(1992, mspactwin, 0, mspactwin, mspactwin, mspactwin, ROT90, "hack (Susilu)", "Ms Pac Man Twin (Argentina, set 1)", GAME_SUPPORTS_SAVE)
-GAME(1989, clubpacm, 0, clubpacm, clubpacm, 0, ROT90, "hack (Miky SRL)", "Pacman Club / Club Lambada (Argentina)", 0)
+GAME(1989, clubpacm, 0, clubpacm, clubpacm, 0, ROT90, "hack (Miky SRL)", "Pacman Club / Club Lambada (Argentina)", GAME_SUPPORTS_SAVE)
 GAME(1985, jumpshot, 0, pacman, jumpshot, jumpshot, ROT90, "Bally Midway", "Jump Shot", GAME_SUPPORTS_SAVE)
 GAME(1985, jumpshotp, jumpshot, pacman, jumpshtp, jumpshot, ROT90, "Bally Midway", "Jump Shot Engineering Sample", GAME_SUPPORTS_SAVE)
 GAME(1985, shootbul, 0, pacman, shootbul, jumpshot, ROT90, "Bally Midway", "Shoot the Bull", GAME_SUPPORTS_SAVE)
@@ -5676,7 +5712,7 @@ GAME(1983, gorkans, mrtnt, pacman, mrtnt, 0, ROT90, "Techstar", "Gorkans", GAME_
 GAME(1985, lizwiz, 0, woodpek, lizwiz, 0, ROT90, "Techstar (Sunn license)", "Lizard Wizard", GAME_SUPPORTS_SAVE)
 GAME(1983, eggor, 0, pacman, mrtnt, eyes, ROT90, "Telko", "Eggor", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1985, cannonbp, 0, cannonbp, cannonbp, cannonbp, ROT90, "Novomatic", "Cannon Ball (Pac-Man Hardware)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
-GAME(1983, birdiy, 0, birdiy, birdiy, 0, ROT270, "Mama Top", "Birdiy", GAME_NO_COCKTAIL)
+GAME(1983, birdiy, 0, birdiy, birdiy, 0, ROT270, "Mama Top", "Birdiy", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 GAME(1981, nmouse, 0, nmouse, nmouse, eyes, ROT90, "Amenip (Palcom Queen River)", "Naughty Mouse (set 1)", GAME_SUPPORTS_SAVE)
 GAME(1981, nmouseb, nmouse, nmouse, nmouse, eyes, ROT90, "Amenip Nova Games Ltd.", "Naughty Mouse (set 2)", GAME_SUPPORTS_SAVE)
 GAME(1982, ponpoko, 0, woodpek, ponpoko, ponpoko, ROT0, "Sigma Enterprises Inc.", "Ponpoko", GAME_SUPPORTS_SAVE)
@@ -5693,10 +5729,10 @@ GAME(1984, sprglbpg, suprglob, pacman, theglobp, 0, ROT90, "bootleg (Software La
 GAME(1984, beastfp, suprglob, theglobp, theglobp, 0, ROT90, "Epos Corporation", "Beastie Feastie (Pac-Man conversion, set 1)", GAME_SUPPORTS_SAVE)
 GAME(1984, drivfrcp, 0, drivfrcp, drivfrcp, 0, ROT90, "Shinkai Inc. (Magic Electronics Inc. license)", "Driving Force (Pac-Man conversion)", GAME_SUPPORTS_SAVE)
 GAME(1985, 8bpm, 8ballact, 8bpm, 8bpm, 8bpm, ROT90, "Seatongrove UK, Ltd. (Magic Electronics USA license)", "Eight Ball Action (Pac-Man conversion)", GAME_SUPPORTS_SAVE)
-GAME(1985, porky, 0, porky, porky, porky, ROT90, "Shinkai Inc. (Magic Electronics Inc. license)", "Porky", 0)
+GAME(1985, porky, 0, porky, porky, porky, ROT90, "Shinkai Inc. (Magic Electronics Inc. license)", "Porky", GAME_SUPPORTS_SAVE)
 GAME(1986, rocktrv2, 0, rocktrv2, rocktrv2, rocktrv2, ROT90, "Triumph Software Inc.", "MTV Rock-N-Roll Trivia (Part 2)", GAME_SUPPORTS_SAVE)
 GAME(1986, bigbucks, 0, bigbucks, bigbucks, 0, ROT90, "Dynasoft Inc.", "Big Bucks", GAME_SUPPORTS_SAVE)
-GAME(1983, numcrash, 0, numcrash, numcrash, 0, ROT90, "Hanshin Goraku / Peni", "Number Crash", 0)
+GAME(1983, numcrash, 0, numcrash, numcrash, 0, ROT90, "Hanshin Goraku / Peni", "Number Crash", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 

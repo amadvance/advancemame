@@ -295,6 +295,10 @@ static void init_wunit_generic(void)
 
 	/* init sound */
 	dcs_init();
+
+	state_save_register_global(cmos_write_enable);
+	state_save_register_global_array(iodata);
+	state_save_register_global_array(ioshuffle);
 }
 
 /**

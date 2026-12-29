@@ -1627,16 +1627,6 @@ static void init_tables(void)
 	}
 }
 
-static void ymf271_postload(void* param)
-{
-	YMF271Chip* chip = param;
-	int i;
-
-	/* The cached step depends on LFO state reconstructed after a load. */
-	for (i = 0; i < 48; i++)
-		chip->slots[i].step_dirty = 1;
-}
-
 static void init_state(YMF271Chip* chip)
 {
 	int i, instance;
@@ -1646,6 +1636,7 @@ static void init_state(YMF271Chip* chip)
 
 		state_save_register_item("ymf271", instance, chip->slots[i].extout);
 		state_save_register_item("ymf271", instance, chip->slots[i].lfoFreq);
+		state_save_register_item("ymf271", instance, chip->slots[i].lfowave);
 		state_save_register_item("ymf271", instance, chip->slots[i].pms);
 		state_save_register_item("ymf271", instance, chip->slots[i].ams);
 		state_save_register_item("ymf271", instance, chip->slots[i].detune);
@@ -1674,6 +1665,7 @@ static void init_state(YMF271Chip* chip)
 		state_save_register_item("ymf271", instance, chip->slots[i].srcnote);
 		state_save_register_item("ymf271", instance, chip->slots[i].srcb);
 		state_save_register_item("ymf271", instance, chip->slots[i].step);
+		state_save_register_item("ymf271", instance, chip->slots[i].step_dirty);
 		state_save_register_item("ymf271", instance, chip->slots[i].stepptr);
 		state_save_register_item("ymf271", instance, chip->slots[i].active);
 		state_save_register_item("ymf271", instance, chip->slots[i].bits);
@@ -1688,6 +1680,7 @@ static void init_state(YMF271Chip* chip)
 		state_save_register_item("ymf271", instance, chip->slots[i].lfo_phase);
 		state_save_register_item("ymf271", instance, chip->slots[i].lfo_step);
 		state_save_register_item("ymf271", instance, chip->slots[i].lfo_amplitude);
+		state_save_register_item("ymf271", instance, chip->slots[i].lfo_phasemod);
 	}
 
 	for (i = 0; i < sizeof(chip->groups) / sizeof(chip->groups[0]); i++) {
@@ -1715,7 +1708,6 @@ static void init_state(YMF271Chip* chip)
 
 static void ymf271_init(YMF271Chip* chip, UINT8* rom, void (*cb)(int), read8_handler ext_read, write8_handler ext_write)
 {
-	state_save_register_func_postload_ptr(ymf271_postload, chip);
 	chip->timA = timer_alloc_ptr(ymf271_timer_a_tick, chip);
 	chip->timB = timer_alloc_ptr(ymf271_timer_b_tick, chip);
 

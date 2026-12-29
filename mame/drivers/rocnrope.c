@@ -242,6 +242,7 @@ static MACHINE_DRIVER_START(rocnrope)
 	MDRV_VIDEO_UPDATE(rocnrope)
 
 	/* sound hardware */
+	MDRV_SOUND_START(timeplt)
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 14318180 / 8)

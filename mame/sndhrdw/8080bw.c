@@ -49,6 +49,7 @@ static WRITE8_HANDLER(invad2ct_sh_port7_w);
 static WRITE8_HANDLER(ballbomb_sh_port3_w);
 static WRITE8_HANDLER(ballbomb_sh_port5_w);
 static UINT8 ballbomb_last3, ballbomb_last5;
+static UINT8 invaders_port3_last, invaders_port5_last, invad2ct_port1_last, invad2ct_port7_last;
 
 static WRITE8_HANDLER(boothill_sh_port3_w);
 static WRITE8_HANDLER(boothill_sh_port5_w);
@@ -67,6 +68,7 @@ static WRITE8_HANDLER(polaris_sh_port6_w);
 mame_timer* schaser_effect_555_timer;
 static double schaser_effect_555_time_remain;
 static int schaser_effect_555_is_low;
+static int schaser_last_effect;
 static int explosion;
 
 struct SN76477interface invaders_sn76477_interface =
@@ -297,30 +299,22 @@ static void invaders_sh_2_w(int board, int data, unsigned char* last)
 
 static WRITE8_HANDLER(invad2ct_sh_port1_w)
 {
-	static unsigned char last = 0;
-
-	invaders_sh_1_w(1, data, &last);
+	invaders_sh_1_w(1, data, &invad2ct_port1_last);
 }
 
 static WRITE8_HANDLER(invaders_sh_port3_w)
 {
-	static unsigned char last = 0;
-
-	invaders_sh_1_w(0, data, &last);
+	invaders_sh_1_w(0, data, &invaders_port3_last);
 }
 
 static WRITE8_HANDLER(invaders_sh_port5_w)
 {
-	static unsigned char last = 0;
-
-	invaders_sh_2_w(0, data, &last);
+	invaders_sh_2_w(0, data, &invaders_port5_last);
 }
 
 static WRITE8_HANDLER(invad2ct_sh_port7_w)
 {
-	static unsigned char last = 0;
-
-	invaders_sh_2_w(1, data, &last);
+	invaders_sh_2_w(1, data, &invad2ct_port7_last);
 }
 
 MACHINE_RESET(gunfight)
@@ -1013,7 +1007,6 @@ static double schaser_effect_rc[8] =
 
 static WRITE8_HANDLER(schaser_sh_port3_w)
 {
-	static int last_effect = 0;
 	int effect;
 
 	/*
@@ -1037,7 +1030,7 @@ static WRITE8_HANDLER(schaser_sh_port3_w)
 	 * when effect = 0.
 	 */
 	effect = (data >> 2) & 0x07;
-	if (last_effect != effect) {
+	if (schaser_last_effect != effect) {
 		if (effect) {
 			if (schaser_effect_555_time_remain != 0) {
 				/* timer re-enabled, use up remaining 555 high time */
@@ -1053,7 +1046,7 @@ static WRITE8_HANDLER(schaser_sh_port3_w)
 				timer_adjust(schaser_effect_555_timer, TIME_NEVER, 0, 0);
 			}
 		}
-		last_effect = effect;
+		schaser_last_effect = effect;
 	}
 
 	explosion = (data >> 5) & 0x01;
@@ -1467,6 +1460,23 @@ static double cane_charge_start;
 static void cane_vco_tick(int param)
 {
 	SN76477_set_vco_voltage(0, 5 * (1 - exp(-(timer_get_time() - cane_charge_start) / 47)));
+}
+
+void c8080bw_audio_state_save_register(void)
+{
+	state_save_register_global(invaders_port3_last);
+	state_save_register_global(invaders_port5_last);
+	state_save_register_global(invad2ct_port1_last);
+	state_save_register_global(invad2ct_port7_last);
+	state_save_register_global(ballbomb_last3);
+	state_save_register_global(ballbomb_last5);
+	state_save_register_global(schaser_effect_555_time_remain);
+	state_save_register_global(schaser_effect_555_is_low);
+	state_save_register_global(schaser_last_effect);
+	state_save_register_global(explosion);
+	state_save_register_global(extra_last1);
+	state_save_register_global(extra_last2);
+	state_save_register_global(cane_charge_start);
 }
 
 MACHINE_START(cane_audio)

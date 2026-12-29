@@ -67,6 +67,7 @@ Options marked *(debugger)* require the debugger build (`make -j$(nproc) CONF_DE
 - `-debug_sound`: Record audio to `<driver>.wav` until exit, independent of manual recording keys and time limits and forces `sync_resample internal`, so the emulation is not locked to real time.
 - `-debug_start <X>`: Enable CPU traces, memory watches, PC breakpoints, PNG snapshots and debug WAV capture from frame `X` (frames are numbered from 1; default 0 = immediately). Snapshot intervals and `-debug_exit` stay absolute (start 100 with step 10 first captures frame 100). Manual recording and scripted inputs are not delayed.
 - `-debug_exit <X>`: Exit cleanly at frame `X`, or earlier at the end of an input `-playback`. Disables throttling, VSync and frameskip, and prints elapsed emulation time, frame count and average FPS, so it is also suitable for performance measurements. Timing starts at the initial emulation reset (excluding executable/ROM loading and shutdown) and continues across later resets; runs that end before timing starts (like a one-frame ROM check) print no timing. Disable snapshots, audio recording and tracing when measuring raw performance.
+- `-debug_state <X>`: Check the save states. Save the state `<driver>-debug0` at frame `X`, run `-debug_state_length` frames (default 300), save `<driver>-debug1`, load the first state, repeat the same frames, save `<driver>-debug2` and exit. The checksums of the video and audio of each frame are written in `<driver>.state`. With `-debug_state_load` a new process loads `<driver>-debug0`, runs the same frames, and writes `<driver>-debug3` and `<driver>.load`. If the state is complete, the last three states and the checksums are equal. The calendar read by the games follows the emulated time, as with `-record` and `-playback`. See "Checking the save states".
 - `-debug_cpu <N>` *(debugger)*: Trace instructions and registers to `<driver>.cpu` (`<N>` = CPU index, `-1` = all CPUs; default `-2` = disabled).
 - `-debug_watch <cpu>:<address>:<length>` *(debugger)*: Log reads and writes overlapping one byte range of the CPU program space to `<driver>.watch`. Addresses are hex (optional `0x`), lengths decimal or `0x` hex, CPU indices decimal. Each line has frame, CPU, instruction PC, direction, access width, byte address and data. Covers banked RAM and handler accesses through the core memory accessors; direct pointer accesses and opcode fetches are not recorded.
 - `-debug_break <cpu>:<address>` *(debugger)*: On the first matching PC, save the CPU instruction/register state to `<driver>.break`, then `<driver>.break.png` at the next video update (with CPUs suspended, even before the first frame), and exit. Registers are captured at the instruction hook, and the core may finish that instruction before suspension; the PNG is not an instruction-level rendering. The old PNG is removed first, so a missed breakpoint leaves no stale screenshot; use `-debug_exit` as a fallback.
@@ -85,6 +86,26 @@ Examples:
 # Watch main CPU RAM and exit on a PC match (illustrative addresses)
 ./obj/mame/linux/blend-debugger/advmame loverboy -output window -debug_watch 0:8000:0x100 -debug_break 0:1234 -debug_start 100 -debug_exit 600
 ```
+
+### Checking the save states
+
+`support/state_check.py` runs `-debug_state` and `-debug_state_load` on many games in parallel, inserting a coin and starting the game, and reports the first different frame and the different records. Add `GAME_SUPPORTS_SAVE` only to the games that pass it:
+```bash
+# The configuration is copied for each run, and the nvram is always new
+./support/state_check.py --cfg ~/.advance/advmame.rc --jobs 8 timeplt psurge
+```
+- Few different images mean that the game is still in the boot or in a static screen: use `--start` and `--script` to reach the game.
+- The inputs of the script must end before `--start`. An input inside the checked frames is played only once, and shows up as a false difference. The default script ends 5.2 seconds after `--coin`, so for the games with a long boot increase both `--coin` and `--start`.
+- A game that reads the real time clock keeps the time in its memory, and that record is then always different, like the `ps2_ram` of `tekken51`.
+- A game that resets itself, or that is reset by the watchdog, restarts the frame counter: the step runs again from the frame 0, and its records are not comparable.
+- The frame counter starts again at each reset of the game: if the game resets itself before `--start`, the state is never saved and the check ends with a timeout.
+- Repeat the check with another `--start` and `--length`: some values change only in a part of the game, and a value left over from the end of the first pass is noticed only if it is different from the one at the save.
+- For the games that install themselves at the first boot, like the CPS3 and Seibu SPI ones, run the installation once with a private `-dir_nvram`, and pass that directory with `--nvram`.
+- If `repeat` fails and `restart` gives the same result of the second pass, some state is not saved. If only `restart` fails, something is initialized only once, or is computed from data that is not in the state.
+- The usual missing data are the static variables inside the handlers, the latches and the counters of the sound drivers, the timers, the bank pointers to set again in a postload callback, and the cached data to invalidate, like the dirty tiles and the JIT code.
+- The timers allocated with `timer_alloc()` are already saved: do not adjust them in a postload callback, or their order and start time change.
+- A postload callback has no active CPU, and must not write the ports or run the handlers.
+- Register the variables with the same scope they have in the code: `state_save_register_global()` of a name hidden by a local variable saves the local one.
 
 ### Disassembling ROMs (unidasm)
 

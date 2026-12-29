@@ -234,7 +234,8 @@ void YM_DELTAT_ADPCM_Write(YM_DELTAT* DELTAT, int r, int v)
 			v |= 0x01; /*  YM2610 always uses ROM as an external memory and doesn't tave ROM/RAM memory flag bit. */
 		}
 
-		DELTAT->pan = &DELTAT->output_pointer[(v >> 6) & 0x03];
+		DELTAT->pan_sel = (v >> 6) & 0x03;
+		DELTAT->pan = &DELTAT->output_pointer[DELTAT->pan_sel];
 		if ((DELTAT->control2 & 3) != (v & 3)) {
 			/* 0-DRAM x1, 1-ROM, 2-DRAM x8, 3-ROM (3 is bad setting - not allowed by the manual) */
 			if (DELTAT->DRAMportshift != dram_rightshift[v & 3]) {
@@ -361,6 +362,7 @@ void YM_DELTAT_ADPCM_Reset(YM_DELTAT* DELTAT, int pan, int emulation_mode)
 	DELTAT->end = 0;
 	DELTAT->limit = ~0; /* this way YM2610 and Y8950 (both of which don't have limit address reg) will still work */
 	DELTAT->volume = 0;
+	DELTAT->pan_sel = pan;
 	DELTAT->pan = &DELTAT->output_pointer[pan];
 	DELTAT->acc = 0;
 	DELTAT->prev_acc = 0;
@@ -382,32 +384,37 @@ void YM_DELTAT_ADPCM_Reset(YM_DELTAT* DELTAT, int pan, int emulation_mode)
 			(DELTAT->status_set_handler)(DELTAT->status_change_which_chip, DELTAT->status_change_BRDY_bit);
 }
 
-void YM_DELTAT_postload(YM_DELTAT* DELTAT, UINT8* regs)
+void YM_DELTAT_postload(YM_DELTAT* DELTAT)
 {
-	int r;
-
-	/* to keep adpcml */
-	DELTAT->volume = 0;
-	/* update */
-	for (r = 1; r < 16; r++)
-		YM_DELTAT_ADPCM_Write(DELTAT, r, regs[r]);
-	DELTAT->reg[0] = regs[0];
-
-	/* current rom data */
-	if (DELTAT->memory)
-		DELTAT->now_data = *(DELTAT->memory + (DELTAT->now_addr >> 1));
-
+	DELTAT->pan = &DELTAT->output_pointer[DELTAT->pan_sel];
+	/* the state can come from a run with another sampling rate */
+	DELTAT->step = (UINT32)((double)DELTAT->delta * DELTAT->freqbase);
 }
+
 void YM_DELTAT_savestate(const char* statename, int num, YM_DELTAT* DELTAT)
 {
 #ifdef __STATE_H__
-	state_save_register_item(statename, num, DELTAT->portstate);
+	state_save_register_item(statename, num, DELTAT->pan_sel);
 	state_save_register_item(statename, num, DELTAT->now_addr);
 	state_save_register_item(statename, num, DELTAT->now_step);
+	state_save_register_item(statename, num, DELTAT->start);
+	state_save_register_item(statename, num, DELTAT->limit);
+	state_save_register_item(statename, num, DELTAT->end);
+	state_save_register_item(statename, num, DELTAT->delta);
+	state_save_register_item(statename, num, DELTAT->volume);
 	state_save_register_item(statename, num, DELTAT->acc);
-	state_save_register_item(statename, num, DELTAT->prev_acc);
 	state_save_register_item(statename, num, DELTAT->adpcmd);
 	state_save_register_item(statename, num, DELTAT->adpcml);
+	state_save_register_item(statename, num, DELTAT->prev_acc);
+	state_save_register_item(statename, num, DELTAT->now_data);
+	state_save_register_item(statename, num, DELTAT->CPU_data);
+	state_save_register_item(statename, num, DELTAT->portstate);
+	state_save_register_item(statename, num, DELTAT->control2);
+	state_save_register_item(statename, num, DELTAT->DRAMportshift);
+	state_save_register_item(statename, num, DELTAT->memread);
+	state_save_register_item(statename, num, DELTAT->status_change_EOS_bit);
+	state_save_register_item(statename, num, DELTAT->PCM_BSY);
+	state_save_register_item_array(statename, num, DELTAT->reg);
 #endif
 }
 

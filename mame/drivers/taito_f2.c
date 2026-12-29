@@ -412,22 +412,23 @@ static READ16_HANDLER(ninjak_input_r)
 	return 0xff;
 }
 
+static int cameltry_paddle_last[2];
+
 static READ16_HANDLER(cameltry_paddle_r)
 {
-	static int last[2];
 	int curr, res = 0xff;
 
 	switch (offset) {
 	case 0x00 :
 		curr = input_port_5_word_r(0, 0); /* Paddle A */
-		res = curr - last[0];
-		last[0] = curr;
+		res = curr - cameltry_paddle_last[0];
+		cameltry_paddle_last[0] = curr;
 		return res;
 
 	case 0x02 :
 		curr = input_port_6_word_r(0, 0); /* Paddle B */
-		res = curr - last[1];
-		last[1] = curr;
+		res = curr - cameltry_paddle_last[1];
+		cameltry_paddle_last[1] = curr;
 		return res;
 	}
 
@@ -795,16 +796,16 @@ static WRITE8_HANDLER(oki_bank_w)
 	reset_driveout_sound_region();
 }
 
+static int driveout_sound_nibble = 0;
+
 static WRITE16_HANDLER(driveout_sound_command_w)
 {
-	static int nibble = 0;
-
 	if (ACCESSING_MSB) {
 		data >>= 8;
 		if (offset == 0) {
-			nibble = data & 1;
+			driveout_sound_nibble = data & 1;
 		} else {
-			if (nibble == 0) {
+			if (driveout_sound_nibble == 0) {
 				driveout_sound_latch = (data & 0x0f) | (driveout_sound_latch & 0xf0);
 			} else {
 				driveout_sound_latch = ((data << 4) & 0xf0) | (driveout_sound_latch & 0x0f);
@@ -3737,7 +3738,17 @@ static struct YM2203interface ym2203_interface =
 MACHINE_START(f2)
 {
 	state_save_register_global(banknum);
+	state_save_register_global(mjnquest_input);
+	state_save_register_global_array(cameltry_paddle_last);
+	taitoic_io_state_save_register();
 	state_save_register_func_postload(reset_sound_region);
+	return 0;
+}
+
+static MACHINE_START(camltrua)
+{
+	state_save_register_global_array(cameltry_paddle_last);
+	taitoic_io_state_save_register();
 	return 0;
 }
 
@@ -4184,6 +4195,8 @@ static MACHINE_DRIVER_START(camltrua)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(camltrua)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -4219,6 +4232,8 @@ static MACHINE_DRIVER_START(driveout)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(camltrua)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -5751,65 +5766,66 @@ DRIVER_INIT(yesnoj)
 DRIVER_INIT(driveout)
 {
 	state_save_register_global(driveout_sound_latch);
+	state_save_register_global(driveout_sound_nibble);
 	state_save_register_global(oki_bank);
 	state_save_register_func_postload(reset_driveout_sound_region);
 }
 
-GAME(1988, finalb, 0, finalb, finalb, finalb, ROT0, "Taito", "Final Blow (World)", 0)
-GAME(1988, finalbj, finalb, finalb, finalbj, finalb, ROT0, "Taito", "Final Blow (Japan)", 0)
-GAME(1988, finalbu, finalb, finalb, finalbj, finalb, ROT0, "Taito America", "Final Blow (US, rev 1)", 0)
-GAME(1989, dondokod, 0, dondokod, dondokod, 0, ROT0, "Taito", "Don Doko Don (World, rev 1)", 0)
-GAME(1989, dondokodu, dondokod, dondokod, dondokdu, 0, ROT0, "Taito America", "Don Doko Don (US, rev 1)", 0)
-GAME(1989, dondokodj, dondokod, dondokod, dondokdj, 0, ROT0, "Taito", "Don Doko Don (Japan, rev 1)", 0)
-GAME(1989, megablst, 0, megab, megab, 0, ROT0, "Taito", "Mega Blast (World)", 0)
-GAME(1989, megablstj, megablst, megab, megabj, 0, ROT0, "Taito", "Mega Blast (Japan)", 0)
-GAME(1990, thundfox, 0, thundfox, thundfox, 0, ROT0, "Taito", "Thunder Fox (World, rev 1)", 0)
-GAME(1990, thundfoxu, thundfox, thundfox, thndfoxu, 0, ROT0, "Taito America", "Thunder Fox (US, rev 1)", 0)
-GAME(1990, thundfoxj, thundfox, thundfox, thndfoxj, 0, ROT0, "Taito", "Thunder Fox (Japan, rev 1)", 0)
-GAME(1989, cameltry, 0, cameltry, cameltry, 0, ROT0, "Taito", "Cameltry (World, YM2610)", 0)
-GAME(1989, cameltryu, cameltry, cameltry, cameltry, 0, ROT0, "Taito America", "Cameltry (US, YM2610)", 0)
-GAME(1989, cameltryau, cameltry, camltrua, cameltry, 0, ROT0, "Taito America", "Cameltry (US, YM2203 + M6295)", GAME_IMPERFECT_SOUND)
-GAME(1989, cameltryj, cameltry, cameltry, cameltrj, 0, ROT0, "Taito", "Cameltry (Japan, YM2610)", 0)
-GAME(1990, qtorimon, 0, qtorimon, qtorimon, 0, ROT0, "Taito", "Quiz Torimonochou (Japan)", 0)
-GAME(1990, liquidk, 0, liquidk, liquidk, 0, ROT0, "Taito", "Liquid Kids (World)", 0)
-GAME(1990, liquidku, liquidk, liquidk, liquidku, 0, ROT0, "Taito America", "Liquid Kids (US)", 0)
-GAME(1990, mizubaku, liquidk, liquidk, mizubaku, 0, ROT0, "Taito", "Mizubaku Daibouken (Japan)", 0)
-GAME(1990, quizhq, 0, quizhq, quizhq, 0, ROT0, "Taito", "Quiz H.Q. (Japan)", 0)
-GAME(1990, ssi, 0, ssi, ssi, 0, ROT270, "Taito", "Super Space Invaders '91 (World, revised code, Rev 1)", 0)
-GAME(1990, majest12j, ssi, ssi, majest12, 0, ROT270, "Taito", "Majestic Twelve - The Space Invaders Part IV (Japan)", 0)
-GAME(1990, gunfront, 0, gunfront, gunfront, 0, ROT270, "Taito", "Gun & Frontier (World)", 0)
-GAME(1990, gunfrontj, gunfront, gunfront, gunfronj, 0, ROT270, "Taito", "Gun Frontier (Japan)", 0)
-GAME(1990, growl, 0, growl, growl, 0, ROT0, "Taito", "Growl (World, Rev 1)", 0)
-GAME(1990, growla, growl, growl, growl, 0, ROT0, "Taito", "Growl (World)", 0)
-GAME(1990, growlu, growl, growl, growlu, 0, ROT0, "Taito America", "Growl (US)", 0)
-GAME(1990, runark, growl, growl, runark, 0, ROT0, "Taito", "Runark (Japan)", 0)
-GAME(1990, mjnquest, 0, mjnquest, mjnquest, mjnquest, ROT0, "Taito", "Mahjong Quest (Japan)", 0)
-GAME(1990, mjnquestb, mjnquest, mjnquest, mjnquest, mjnquest, ROT0, "Taito", "Mahjong Quest (Japan, no nudity)", 0)
-GAME(1990, footchmp, 0, footchmp, footchmp, 0, ROT0, "Taito", "Football Champ / Euro Football Champ (World)", 0)
-GAME(1990, htheroj, footchmp, hthero, hthero, 0, ROT0, "Taito", "Hat Trick Hero (Japan)", 0)
-GAME(1992, euroch92, 0, footchmp, footchmp, 0, ROT0, "Taito", "Euro Champ '92 (World)", 0)
-GAME(1990, koshien, 0, koshien, koshien, 0, ROT0, "Taito", "Ah Eikou no Koshien (Japan)", 0)
-GAME(1990, yuyugogo, 0, yuyugogo, yuyugogo, 0, ROT0, "Taito", "Yuuyu no Quiz de GO!GO! (Japan)", 0)
-GAME(1990, ninjak, 0, ninjak, ninjak, 0, ROT0, "Taito", "The Ninja Kids (World)", 0)
-GAME(1990, ninjakj, ninjak, ninjak, ninjakj, 0, ROT0, "Taito", "The Ninja Kids (Japan)", 0)
-GAME(1990, ninjaku, ninjak, ninjak, ninjaku, 0, ROT0, "Taito America", "The Ninja Kids (US)", 0)
-GAME(1991, solfigtr, 0, solfigtr, solfigtr, 0, ROT0, "Taito", "Solitary Fighter (World)", 0)
-GAME(1991, qzquest, 0, qzquest, qzquest, 0, ROT0, "Taito", "Quiz Quest - Hime to Yuusha no Monogatari (Japan)", 0)
-GAME(1991, pulirula, 0, pulirula, pulirula, 0, ROT0, "Taito", "PuLiRuLa (World, dual PCB)", 0)
-GAME(1991, pulirulaj, pulirula, pulirula, pulirulj, 0, ROT0, "Taito", "PuLiRuLa (Japan)", 0)
-GAME(1991, metalb, 0, metalb, metalb, 0, ROT0, "Taito", "Metal Black (World)", 0)
-GAME(1991, metalbj, metalb, metalb, metalbj, 0, ROT0, "Taito", "Metal Black (Japan)", 0)
-GAME(1991, qzchikyu, 0, qzchikyu, qzchikyu, 0, ROT0, "Taito", "Quiz Chikyu Bouei Gun (Japan)", 0)
-GAME(1992, yesnoj, 0, yesnoj, yesnoj, yesnoj, ROT0, "Taito", "Yes/No Sinri Tokimeki Chart", 0)
-GAME(1992, deadconx, 0, deadconx, deadconx, 0, ROT0, "Taito", "Dead Connection (World)", 0)
-GAME(1992, deadconxj, deadconx, deadconj, deadconj, 0, ROT0, "Taito", "Dead Connection (Japan)", 0)
-GAME(1992, dinorex, 0, dinorex, dinorex, 0, ROT0, "Taito", "Dino Rex (World)", 0)
-GAME(1992, dinorexj, dinorex, dinorex, dinorexj, 0, ROT0, "Taito", "Dino Rex (Japan)", 0)
-GAME(1992, dinorexu, dinorex, dinorex, dinorex, 0, ROT0, "Taito America", "Dino Rex (US)", 0)
-GAME(1992, qjinsei, 0, qjinsei, qjinsei, 0, ROT0, "Taito", "Quiz Jinsei Gekijoh (Japan)", 0)
-GAME(1993, qcrayon, 0, qcrayon, qcrayon, 0, ROT0, "Taito", "Quiz Crayon Shinchan (Japan)", 0)
-GAME(1993, qcrayon2, 0, qcrayon2, qcrayon2, 0, ROT0, "Taito", "Crayon Shinchan Orato Asobo (Japan)", 0)
-GAME(1991, driftout, 0, driftout, driftout, 0, ROT270, "Visco", "Drift Out (Europe)", 0)
-GAME(1991, driftoutj, driftout, driftout, driftout, 0, ROT270, "Visco", "Drift Out (Japan)", 0)
-GAME(1991, driveout, driftout, driveout, driftout, driveout, ROT270, "bootleg (Electronic Devices)", "Drive Out (bootleg of Drift Out)", 0)
+GAME(1988, finalb, 0, finalb, finalb, finalb, ROT0, "Taito", "Final Blow (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, finalbj, finalb, finalb, finalbj, finalb, ROT0, "Taito", "Final Blow (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, finalbu, finalb, finalb, finalbj, finalb, ROT0, "Taito America", "Final Blow (US, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, dondokod, 0, dondokod, dondokod, 0, ROT0, "Taito", "Don Doko Don (World, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, dondokodu, dondokod, dondokod, dondokdu, 0, ROT0, "Taito America", "Don Doko Don (US, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, dondokodj, dondokod, dondokod, dondokdj, 0, ROT0, "Taito", "Don Doko Don (Japan, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, megablst, 0, megab, megab, 0, ROT0, "Taito", "Mega Blast (World)", GAME_SUPPORTS_SAVE)
+GAME(1989, megablstj, megablst, megab, megabj, 0, ROT0, "Taito", "Mega Blast (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, thundfox, 0, thundfox, thundfox, 0, ROT0, "Taito", "Thunder Fox (World, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, thundfoxu, thundfox, thundfox, thndfoxu, 0, ROT0, "Taito America", "Thunder Fox (US, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, thundfoxj, thundfox, thundfox, thndfoxj, 0, ROT0, "Taito", "Thunder Fox (Japan, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, cameltry, 0, cameltry, cameltry, 0, ROT0, "Taito", "Cameltry (World, YM2610)", GAME_SUPPORTS_SAVE)
+GAME(1989, cameltryu, cameltry, cameltry, cameltry, 0, ROT0, "Taito America", "Cameltry (US, YM2610)", GAME_SUPPORTS_SAVE)
+GAME(1989, cameltryau, cameltry, camltrua, cameltry, 0, ROT0, "Taito America", "Cameltry (US, YM2203 + M6295)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1989, cameltryj, cameltry, cameltry, cameltrj, 0, ROT0, "Taito", "Cameltry (Japan, YM2610)", GAME_SUPPORTS_SAVE)
+GAME(1990, qtorimon, 0, qtorimon, qtorimon, 0, ROT0, "Taito", "Quiz Torimonochou (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, liquidk, 0, liquidk, liquidk, 0, ROT0, "Taito", "Liquid Kids (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, liquidku, liquidk, liquidk, liquidku, 0, ROT0, "Taito America", "Liquid Kids (US)", GAME_SUPPORTS_SAVE)
+GAME(1990, mizubaku, liquidk, liquidk, mizubaku, 0, ROT0, "Taito", "Mizubaku Daibouken (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, quizhq, 0, quizhq, quizhq, 0, ROT0, "Taito", "Quiz H.Q. (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, ssi, 0, ssi, ssi, 0, ROT270, "Taito", "Super Space Invaders '91 (World, revised code, Rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, majest12j, ssi, ssi, majest12, 0, ROT270, "Taito", "Majestic Twelve - The Space Invaders Part IV (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, gunfront, 0, gunfront, gunfront, 0, ROT270, "Taito", "Gun & Frontier (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, gunfrontj, gunfront, gunfront, gunfronj, 0, ROT270, "Taito", "Gun Frontier (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, growl, 0, growl, growl, 0, ROT0, "Taito", "Growl (World, Rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, growla, growl, growl, growl, 0, ROT0, "Taito", "Growl (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, growlu, growl, growl, growlu, 0, ROT0, "Taito America", "Growl (US)", GAME_SUPPORTS_SAVE)
+GAME(1990, runark, growl, growl, runark, 0, ROT0, "Taito", "Runark (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, mjnquest, 0, mjnquest, mjnquest, mjnquest, ROT0, "Taito", "Mahjong Quest (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, mjnquestb, mjnquest, mjnquest, mjnquest, mjnquest, ROT0, "Taito", "Mahjong Quest (Japan, no nudity)", GAME_SUPPORTS_SAVE)
+GAME(1990, footchmp, 0, footchmp, footchmp, 0, ROT0, "Taito", "Football Champ / Euro Football Champ (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, htheroj, footchmp, hthero, hthero, 0, ROT0, "Taito", "Hat Trick Hero (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1992, euroch92, 0, footchmp, footchmp, 0, ROT0, "Taito", "Euro Champ '92 (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, koshien, 0, koshien, koshien, 0, ROT0, "Taito", "Ah Eikou no Koshien (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, yuyugogo, 0, yuyugogo, yuyugogo, 0, ROT0, "Taito", "Yuuyu no Quiz de GO!GO! (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, ninjak, 0, ninjak, ninjak, 0, ROT0, "Taito", "The Ninja Kids (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, ninjakj, ninjak, ninjak, ninjakj, 0, ROT0, "Taito", "The Ninja Kids (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, ninjaku, ninjak, ninjak, ninjaku, 0, ROT0, "Taito America", "The Ninja Kids (US)", GAME_SUPPORTS_SAVE)
+GAME(1991, solfigtr, 0, solfigtr, solfigtr, 0, ROT0, "Taito", "Solitary Fighter (World)", GAME_SUPPORTS_SAVE)
+GAME(1991, qzquest, 0, qzquest, qzquest, 0, ROT0, "Taito", "Quiz Quest - Hime to Yuusha no Monogatari (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1991, pulirula, 0, pulirula, pulirula, 0, ROT0, "Taito", "PuLiRuLa (World, dual PCB)", GAME_SUPPORTS_SAVE)
+GAME(1991, pulirulaj, pulirula, pulirula, pulirulj, 0, ROT0, "Taito", "PuLiRuLa (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1991, metalb, 0, metalb, metalb, 0, ROT0, "Taito", "Metal Black (World)", GAME_SUPPORTS_SAVE)
+GAME(1991, metalbj, metalb, metalb, metalbj, 0, ROT0, "Taito", "Metal Black (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1991, qzchikyu, 0, qzchikyu, qzchikyu, 0, ROT0, "Taito", "Quiz Chikyu Bouei Gun (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1992, yesnoj, 0, yesnoj, yesnoj, yesnoj, ROT0, "Taito", "Yes/No Sinri Tokimeki Chart", GAME_SUPPORTS_SAVE)
+GAME(1992, deadconx, 0, deadconx, deadconx, 0, ROT0, "Taito", "Dead Connection (World)", GAME_SUPPORTS_SAVE)
+GAME(1992, deadconxj, deadconx, deadconj, deadconj, 0, ROT0, "Taito", "Dead Connection (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1992, dinorex, 0, dinorex, dinorex, 0, ROT0, "Taito", "Dino Rex (World)", GAME_SUPPORTS_SAVE)
+GAME(1992, dinorexj, dinorex, dinorex, dinorexj, 0, ROT0, "Taito", "Dino Rex (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1992, dinorexu, dinorex, dinorex, dinorex, 0, ROT0, "Taito America", "Dino Rex (US)", GAME_SUPPORTS_SAVE)
+GAME(1992, qjinsei, 0, qjinsei, qjinsei, 0, ROT0, "Taito", "Quiz Jinsei Gekijoh (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1993, qcrayon, 0, qcrayon, qcrayon, 0, ROT0, "Taito", "Quiz Crayon Shinchan (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1993, qcrayon2, 0, qcrayon2, qcrayon2, 0, ROT0, "Taito", "Crayon Shinchan Orato Asobo (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1991, driftout, 0, driftout, driftout, 0, ROT270, "Visco", "Drift Out (Europe)", GAME_SUPPORTS_SAVE)
+GAME(1991, driftoutj, driftout, driftout, driftout, 0, ROT270, "Visco", "Drift Out (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1991, driveout, driftout, driveout, driftout, driveout, ROT270, "bootleg (Electronic Devices)", "Drive Out (bootleg of Drift Out)", GAME_SUPPORTS_SAVE)
 

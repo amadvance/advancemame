@@ -216,6 +216,25 @@ static void* dmadac_start(int sndindex, int clock, const void* config)
 	info->sample_rate = DEFAULT_SAMPLE_RATE;
 	info->channel = stream_create(0, 1, info->sample_rate, info, dmadac_update);
 
+	state_save_register_item("dmadac", sndindex, info->last);
+	state_save_register_item("dmadac", sndindex, info->volume);
+	state_save_register_item("dmadac", sndindex, info->enabled);
+	state_save_register_item("dmadac", sndindex, info->frequency);
+	state_save_register_item("dmadac", sndindex, info->step);
+	state_save_register_item("dmadac", sndindex, info->curoutfrac);
+	state_save_register_item("dmadac", sndindex, info->curoutpos);
+	state_save_register_item("dmadac", sndindex, info->curinpos);
+	state_save_register_item("dmadac", sndindex, info->outsamples);
+	state_save_register_item("dmadac", sndindex, info->shortages);
+	state_save_register_item("dmadac", sndindex, info->overruns);
+	state_save_register_item_pointer("dmadac", sndindex, info->buffer, BUFFER_SIZE);
+	if (sndindex == 0) {
+		state_save_register_global(freqmult);
+		state_save_register_global(freqmult_quiece_time);
+		state_save_register_global(consecutive_shortages);
+		state_save_register_global(consecutive_overruns);
+	}
+
 	return info;
 }
 

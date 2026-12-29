@@ -126,6 +126,9 @@ VIDEO_START(system1)
 	state_save_register_func_postload(system1_postload);
 	state_save_register_global(system1_background_memory);
 	state_save_register_global(system1_video_mode);
+	state_save_register_global(background_scrollx);
+	state_save_register_global(background_scrolly);
+	state_save_register_global_array(scrollx_row);
 
 	system1_sprite_xoffset = 1;
 
@@ -150,6 +153,9 @@ VIDEO_START(wbml)
 	state_save_register_func_postload(system1_postload);
 	state_save_register_global(system1_background_memory);
 	state_save_register_global(system1_video_mode);
+	state_save_register_global(background_scrollx);
+	state_save_register_global(background_scrolly);
+	state_save_register_global_array(scrollx_row);
 
 	state_save_register_global_pointer(wbml_paged_videoram, 0x4000);
 	state_save_register_global(wbml_videoram_bank);

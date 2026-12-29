@@ -797,6 +797,9 @@ adv_error advance_record_config_load(struct advance_record_context* context, adv
 	context->config.debug_start = conf_int_get_default(cfg_context, "debug_start");
 	context->config.debug_sound = conf_bool_get_default(cfg_context, "debug_sound");
 	context->config.debug_cpu = conf_int_get_default(cfg_context, "debug_cpu");
+	context->config.debug_state = conf_int_get_default(cfg_context, "debug_state");
+	context->config.debug_state_length = conf_int_get_default(cfg_context, "debug_state_length");
+	context->config.debug_state_load = conf_bool_get_default(cfg_context, "debug_state_load");
 	context->state.debug_frame_counter = 0;
 	context->state.debug_time_start = 0;
 	context->state.debug_time_stop = 0;
@@ -807,6 +810,10 @@ adv_error advance_record_config_load(struct advance_record_context* context, adv
 		|| debug_option_parse("debug_break", conf_string_get_default(cfg_context, "debug_break"),
 		&context->config.debug_break_cpu, &context->config.debug_break_address, 0) != 0)
 		return -1;
+
+	/* the check exits by itself, but it needs the free and fixed emulation of debug_exit */
+	if (context->config.debug_state != 0 && context->config.debug_exit == 0)
+		context->config.debug_exit = 1000000;
 
 	/* override */
 	if (context->config.sound_time == 0) {
@@ -833,6 +840,9 @@ adv_error advance_record_init(struct advance_record_context* context, adv_conf* 
 	conf_string_register_default(cfg_context, "debug_break", "");
 	conf_bool_register_default(cfg_context, "debug_sound", 0);
 	conf_int_register_limit_default(cfg_context, "debug_cpu", -2, 16, -2);
+	conf_int_register_limit_default(cfg_context, "debug_state", 0, 1000000, 0);
+	conf_int_register_limit_default(cfg_context, "debug_state_length", 1, 100000, 300);
+	conf_bool_register_default(cfg_context, "debug_state_load", 0);
 
 #ifdef USE_SMP
 	if (pthread_mutex_init(&context->state.access_mutex, NULL) != 0)

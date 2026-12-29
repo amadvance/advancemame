@@ -106,6 +106,21 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 	) Integrated the upstream libchdr library to read the CHD versions from 1
 		to 5 and to write the standard CHD v5 differencing files, adding the
 		lzma, zstd and flac libraries.
+	) The save states are now standard ZIP files, that can be inspected with any
+		ZIP tool, with a file for each variable of the emulated machine. They are
+		a lot smaller, and they are completely checked before being loaded. A failed
+		save no longer reports success, and keeps the previous state. The states
+		saved by the previous versions cannot be loaded anymore.
+	) Added the save states to the CPS1, CPS2, CPS3, Neo Geo, Taito F2, PGM,
+		Incredible Technologies 32 bit, Seibu SPI, Midway and Taito 8080, and
+		Sony ZN games. Completed the save states of the games already supporting
+		them on the Sega System 1, Donkey Kong, Scramble, Galaxian, Cinematronics,
+		Jaleco MegaSystem 32, Pac-Man and Time Pilot hardware, and of many shared
+		CPUs and sound chips.
+	) Fixed the save states of the Namco System 246 and 256, Sega NAOMI, Sega
+		Hikaru, Namco ND-1, Midway Wolf Unit, Williams and MCR games, of the games
+		using the YM3812, YM3526, Y8950 and V9938 chips, and of the ones with a
+		gear lever.
 	) Added the `joystick_pedal[]` specification in the `input_map` option to use
 		as pedals the axes resting at their minimum, like the gamepad triggers.
 		The gas and brake pedals are assigned automatically to the joystick

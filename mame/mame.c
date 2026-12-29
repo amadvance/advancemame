@@ -64,6 +64,12 @@
  *     - exits the program
  */
 
+/*
+ * Differences from MAME:
+ * - The errors saving and loading a state are reported by state.c, that knows the
+ *   reason, and a failed save doesn't report success.
+ */
+
 #include "osdepend.h"
 #include "driver.h"
 #include "config.h"
@@ -463,6 +469,14 @@ void mame_schedule_load(const char* filename)
 }
 
 /**
+ * Is a scheduled save or load still to do?
+ */
+int mame_is_saveload_pending(void)
+{
+	return saveload_pending_file != NULL;
+}
+
+/**
  * Is a scheduled event pending?
  */
 int mame_is_scheduled_event_pending(void)
@@ -825,6 +839,14 @@ void mame_update_calendar(void)
 	calendar_seconds = mame_timer_get_time().seconds;
 }
 
+/**
+ * The calendar follows the emulated time when the same run has to be repeated
+ */
+static int is_calendar_fixed(void)
+{
+	return options.record || options.playback || options.fixed_time;
+}
+
 time_t mame_get_time(time_t* result)
 {
 	time_t value;
@@ -832,7 +854,7 @@ time_t mame_get_time(time_t* result)
 	 * The option handles survive EOF and I/O errors; switching back to host
 	 * time when Machine->playback_file is cleared would change the final frame.
 	 */
-	if (options.record || options.playback)
+	if (is_calendar_fixed())
 		value = 946684800 + calendar_seconds; /* 2000-01-01 00:00:00 UTC */
 	else
 		value = time(NULL);
@@ -847,7 +869,7 @@ struct tm* mame_get_localtime(const time_t* value)
 	 * A fixed epoch alone is insufficient: localtime also depends on the
 	 * host's timezone and daylight-saving rules. Replays always use UTC.
 	 */
-	return (options.record || options.playback) ? gmtime(value) : localtime(value);
+	return is_calendar_fixed() ? gmtime(value) : localtime(value);
 }
 
 time_t mame_get_mktime(struct tm* value)
@@ -855,7 +877,7 @@ time_t mame_get_mktime(struct tm* value)
 	INT64 days;
 	int year, month, era, year_of_era;
 	time_t result;
-	if (!options.record && !options.playback)
+	if (!is_calendar_fixed())
 		return mktime(value);
 
 	/*
@@ -959,7 +981,9 @@ static void init_machine(void)
 	drawgfx_init();
 	generic_machine_init();
 	generic_video_init();
+	generic_sound_init();
 	rand_seed = 0x9d14abd7;
+	state_save_register_global(rand_seed);
 
 	/* init the osd layer */
 	if (osd_init() != 0)
@@ -1132,8 +1156,6 @@ static void saveload_init(void)
  */
 static void handle_save(void)
 {
-	mame_file* file;
-
 	/* if no name, bail */
 	if (saveload_pending_file == NULL) {
 		saveload_schedule_callback = NULL;
@@ -1153,17 +1175,9 @@ static void handle_save(void)
 	/* the queued functions can write the state, like the VRAM of an asynchronous blit */
 	osd_async_drain();
 
-	/* open the file */
-	file = mame_fopen(Machine->gamedrv->name, saveload_pending_file, FILETYPE_STATE, 1);
-	if (file) {
+	/* start saving */
+	if (state_save_save_begin(saveload_pending_file) == 0) {
 		int cpunum;
-
-		/* write the save state */
-		if (state_save_save_begin(file) != 0) {
-			ui_popup("Error: Unable to save state due to illegal registrations. See error.log for details.");
-			mame_fclose(file);
-			goto cancel;
-		}
 
 		/* write the default tag */
 		state_save_push_tag(0);
@@ -1186,16 +1200,15 @@ static void handle_save(void)
 		}
 
 		/* finish and close */
-		state_save_save_finish();
-		mame_fclose(file);
+		if (state_save_save_finish() != 0)
+			goto cancel;
 
 		/* pop a warning if the game doesn't support saves */
 		if (!(Machine->gamedrv->flags & GAME_SUPPORTS_SAVE))
 			ui_popup("State successfully saved.\nWarning: Save states are not officially supported for this game.");
 		else
 			ui_popup("State successfully saved.");
-	} else
-		ui_popup("Error: Failed to save state");
+	}
 
 cancel:
 	/* unschedule the save */
@@ -1209,8 +1222,6 @@ cancel:
  */
 static void handle_load(void)
 {
-	mame_file* file;
-
 	/* if no name, bail */
 	if (saveload_pending_file == NULL) {
 		saveload_schedule_callback = NULL;
@@ -1231,44 +1242,37 @@ static void handle_load(void)
 	/* the queued functions can write the state, like the VRAM of an asynchronous blit */
 	osd_async_drain();
 
-	/* open the file */
-	file = mame_fopen(Machine->gamedrv->name, saveload_pending_file, FILETYPE_STATE, 0);
-	if (file) {
-		/* start loading */
-		if (state_save_load_begin(file) == 0) {
-			int cpunum;
+	/* start loading */
+	if (state_save_load_begin(saveload_pending_file) == 0) {
+		int cpunum;
 
-			/* read tag 0 */
-			state_save_push_tag(0);
+		/* read tag 0 */
+		state_save_push_tag(0);
+		state_save_load_continue();
+		state_save_pop_tag();
+
+		/* loop over CPUs */
+		for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
+			cpuintrf_push_context(cpunum);
+
+			/* make sure banking is set */
+			activecpu_reset_banking();
+
+			/* load the CPU data */
+			state_save_push_tag(cpunum + 1);
 			state_save_load_continue();
 			state_save_pop_tag();
 
-			/* loop over CPUs */
-			for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
-				cpuintrf_push_context(cpunum);
+			/* make sure banking is set */
+			activecpu_reset_banking();
 
-				/* make sure banking is set */
-				activecpu_reset_banking();
+			cpuintrf_pop_context();
+		}
 
-				/* load the CPU data */
-				state_save_push_tag(cpunum + 1);
-				state_save_load_continue();
-				state_save_pop_tag();
-
-				/* make sure banking is set */
-				activecpu_reset_banking();
-
-				cpuintrf_pop_context();
-			}
-
-			/* finish and close */
-			state_save_load_finish();
-			ui_popup("State successfully loaded.");
-		} else
-			ui_popup("Error: Failed to load state");
-		mame_fclose(file);
-	} else
-		ui_popup("Error: Failed to load state");
+		/* finish and close */
+		state_save_load_finish();
+		ui_popup("State successfully loaded.");
+	}
 
 cancel:
 	/* unschedule the load */

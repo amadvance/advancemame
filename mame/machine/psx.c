@@ -1455,6 +1455,10 @@ void psx_driver_init(void)
 	state_save_register_global_array(m_p_n_mdec_quantize_y);
 	state_save_register_global_array(m_p_n_mdec_quantize_uv);
 	state_save_register_global_array(m_p_n_mdec_cos);
+	state_save_register_global(mdec_decoded);
+	state_save_register_global(mdec_offset);
+	state_save_register_global_array(mdec_output);
+	state_save_register_global(psx_com_delay);
 
 	state_save_register_func_postload(psx_postload);
 }

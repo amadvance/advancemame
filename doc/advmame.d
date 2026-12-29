@@ -726,7 +726,8 @@ Configuration
 		dir_memcard - Single directory for `memcard` files.
 		dir_hi - Single directory for `hi` files.
 		dir_inp - Single directory for `inp` files.
-		dir_sta - Single directory for `sta` files.
+		dir_sta - Single directory for `sta` files. They are the
+			save states, in the ZIP format.
 		dir_snap - Single directory for the `snapshot`
 			files.
 

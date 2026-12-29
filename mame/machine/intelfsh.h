@@ -7,7 +7,8 @@
 /*
  * Differences from MAME:
  * Expose AMD 29F032 and AMD 29LV160DT through the legacy flash interface,
- * with the accessors of a byte-wide flash on a 64-bit big-endian bus.
+ * with the accessors of a byte-wide flash on a 64-bit big-endian bus, and
+ * the initialization of a flash left out of the save states.
  */
 
 #ifndef _INTELFLASH_H_
@@ -28,6 +29,7 @@
 
 extern void intelflash_reset(int chip);
 extern void intelflash_init(int chip, int type, void* data);
+extern void intelflash_init_rom(int chip, int type, void* data);
 extern UINT32 intelflash_read(int chip, UINT32 address);
 extern UINT64 intelflash_read8_64le(int chip, UINT32 address, UINT64 mem_mask);
 extern void intelflash_init_64be(int chip, int type, void* data);

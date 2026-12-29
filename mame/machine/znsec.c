@@ -82,6 +82,7 @@
  *                     = Shift(c[n-1, 6])^Shift(c[n-1, 7])
  */
 
+#include "driver.h"
 #include "znsec.h"
 
 typedef struct {
@@ -144,6 +145,9 @@ void znsec_init(int chip, const unsigned char* transform)
 	zns[chip].transform = transform;
 	zns[chip].state = 0xfc;
 	zns[chip].bit = 0;
+
+	state_save_register_item("znsec", chip, zns[chip].state);
+	state_save_register_item("znsec", chip, zns[chip].bit);
 }
 
 void znsec_start(int chip)

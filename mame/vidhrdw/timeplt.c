@@ -112,6 +112,10 @@ static int timeplt_video_start(void (*tile_info_callback)(int))
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(scanline);
+	state_save_register_global_pointer(sprite_mux_buffer, 256 * spriteram_size);
+	state_save_register_global_pointer(sprite_mux_buffer_2, 256 * spriteram_size);
+
 	return 0;
 }
 
@@ -126,9 +130,6 @@ VIDEO_START(bikkuric)
 	bikkuric_video_enable = 0;
 	scanline = 0;
 	state_save_register_global(bikkuric_video_enable);
-	state_save_register_global(scanline);
-	state_save_register_global_pointer(sprite_mux_buffer, 256 * spriteram_size);
-	state_save_register_global_pointer(sprite_mux_buffer_2, 256 * spriteram_size);
 	return result;
 }
 

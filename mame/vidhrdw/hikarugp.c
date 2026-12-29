@@ -87,6 +87,7 @@ unsigned hikaru_tile_version[HIKARU_TEXTURE_BANKS][HIKARU_TEXTURE_HEIGHT / HIKAR
  */
 static struct hikaru_scene scenes[4];
 static UINT8 scene_next, scene_last, scene_latched, scene_taken;
+static unsigned scene_serial; /* of the last list, always different in this process */
 
 struct matrix {
 	float row[4][3];
@@ -1362,13 +1363,12 @@ static void list_end(int param)
  */
 static void list_start(void)
 {
-	static unsigned serial;
 	unsigned count;
 
 	for (scene_next = 0; scene_next == scene_last || scene_next == scene_latched || scene_next == scene_taken; ++scene_next)
 		;
 	count = list_run(&scenes[scene_next]);
-	scenes[scene_next].serial = ++serial;
+	scenes[scene_next].serial = ++scene_serial;
 	list_running = 1;
 	timer_adjust(list_timer, TIME_IN_SEC(0.001 + count * LIST_COMMAND_TIME), 0, 0);
 }
@@ -1501,17 +1501,112 @@ void hikaru_antarctic_reset(void)
 	antarctic_irq_update();
 }
 
-/**
- * The scenes are not in the saved states, because the games make a new one for
- * each frame. Until then the screen has only the layers.
+/*
+ * Scenes in the saved states: the one of the running list, the last one, and the
+ * one chosen for the next frame. A scene of the games uses less than 3 MB.
  */
+#define STATE_SCENE_SIZE 0x800000
+#define STATE_SCENE_VECTORS 7
+
+static UINT8* state_scene;
+static UINT32 state_count[4][STATE_SCENE_VECTORS];
+static UINT32 state_mix[4][3]; /* blend, combiner, clear */
+
+struct state_vector {
+	void* data;
+	UINT32 count;
+	UINT32 size; /* of an element */
+};
+
+static void scene_vectors(const struct hikaru_scene* scene, struct state_vector* vector)
+{
+#define VECTOR(n, name) \
+	vector[n].data = scene->name; \
+	vector[n].count = scene->name ## _count; \
+	vector[n].size = sizeof(*scene->name)
+	VECTOR(0, viewport);
+	VECTOR(1, material);
+	VECTOR(2, texture);
+	VECTOR(3, lightset);
+	VECTOR(4, mesh);
+	VECTOR(5, vertex);
+	VECTOR(6, index);
+#undef VECTOR
+}
+
+static void antarctic_presave(void)
+{
+	UINT8* pos = state_scene;
+	int i, n;
+
+	memset(state_scene, 0, STATE_SCENE_SIZE);
+	memset(state_count, 0, sizeof(state_count));
+	memset(state_mix, 0, sizeof(state_mix));
+	for (i = 0; i < 4; ++i) {
+		const struct hikaru_scene* scene = &scenes[i];
+		struct state_vector vector[STATE_SCENE_VECTORS];
+		UINT32 size = 0;
+
+		if (i != scene_latched && i != scene_last && !(list_running && i == scene_next))
+			continue;
+		scene_vectors(scene, vector);
+		for (n = 0; n < STATE_SCENE_VECTORS; ++n)
+			size += vector[n].count * vector[n].size;
+		/* without the scene the screen has only the layers until the next one */
+		if (size > state_scene + STATE_SCENE_SIZE - pos)
+			continue;
+		for (n = 0; n < STATE_SCENE_VECTORS; ++n) {
+			if (!vector[n].count)
+				continue;
+			memcpy(pos, vector[n].data, vector[n].count * vector[n].size);
+			pos += vector[n].count * vector[n].size;
+			state_count[i][n] = vector[n].count;
+		}
+		state_mix[i][0] = scene->blend;
+		state_mix[i][1] = scene->combiner;
+		memcpy(&state_mix[i][2], scene->clear, sizeof(scene->clear));
+	}
+}
+
 static void antarctic_postload(void)
 {
-	int i;
+	const UINT8* pos = state_scene;
+	int i, n;
 
 	hikaru_video_wait();
-	for (i = 0; i < 4; ++i)
-		scene_clear(&scenes[i]);
+	for (i = 0; i < 4; ++i) {
+		struct hikaru_scene* scene = &scenes[i];
+		struct state_vector vector[STATE_SCENE_VECTORS];
+
+		scene_clear(scene);
+		HIKARU_RESERVE(scene, viewport, state_count[i][0]);
+		scene->viewport_count = state_count[i][0];
+		HIKARU_RESERVE(scene, material, state_count[i][1]);
+		scene->material_count = state_count[i][1];
+		HIKARU_RESERVE(scene, texture, state_count[i][2]);
+		scene->texture_count = state_count[i][2];
+		HIKARU_RESERVE(scene, lightset, state_count[i][3]);
+		scene->lightset_count = state_count[i][3];
+		HIKARU_RESERVE(scene, mesh, state_count[i][4]);
+		scene->mesh_count = state_count[i][4];
+		HIKARU_RESERVE(scene, vertex, state_count[i][5]);
+		scene->vertex_count = state_count[i][5];
+		HIKARU_RESERVE(scene, index, state_count[i][6]);
+		scene->index_count = state_count[i][6];
+		scene_vectors(scene, vector);
+		for (n = 0; n < STATE_SCENE_VECTORS; ++n) {
+			if (!vector[n].count)
+				continue;
+			memcpy(vector[n].data, pos, vector[n].count * vector[n].size);
+			pos += vector[n].count * vector[n].size;
+		}
+		scene->blend = state_mix[i][0];
+		scene->combiner = state_mix[i][1];
+		memcpy(scene->clear, &state_mix[i][2], sizeof(scene->clear));
+		/* the renderers must not reuse what they prepared for the replaced scenes */
+		scene->serial = ++scene_serial;
+	}
+	scene_taken = scene_latched;
 	for (i = 0; i < HIKARU_TEXTURE_BANKS; ++i)
 		texture_changed(i, 0, 0, HIKARU_TEXTURE_WIDTH, HIKARU_TEXTURE_HEIGHT);
 }
@@ -1536,6 +1631,14 @@ void hikaru_antarctic_init(void)
 		state_save_register_item_pointer("antarctic_texram", i, hikaru_texram[i], HIKARU_TEXRAM_SIZE / 2);
 	/* the fields are all of 32 bits or less, with the same layout in all the platforms with the same byte order */
 	state_save_register_memory("antarctic", 0, "gp", (UINT8*)&gp, 1, sizeof(gp));
+	state_scene = auto_malloc(STATE_SCENE_SIZE);
+	state_save_register_global_pointer(state_scene, STATE_SCENE_SIZE);
+	state_save_register_global_2d_array(state_count);
+	state_save_register_global_2d_array(state_mix);
+	state_save_register_global(scene_next);
+	state_save_register_global(scene_last);
+	state_save_register_global(scene_latched);
+	state_save_register_func_presave(antarctic_presave);
 	state_save_register_func_postload(antarctic_postload);
 }
 

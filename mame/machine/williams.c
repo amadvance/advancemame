@@ -16,7 +16,9 @@
 /* timers */
 static mame_timer* scanline_timer;
 static mame_timer* scan240_timer;
+static mame_timer* scan240_off_timer;
 static mame_timer* scan254_timer;
+static mame_timer* scan254_off_timer;
 
 /* banking addresses set by the drivers */
 UINT8* mayday_protection;
@@ -217,7 +219,7 @@ static void williams_count240_callback(int param)
 	pia_1_ca1_w(0, 1);
 
 	/* set a timer to turn it off once the scanline counter resets */
-	timer_set(cpu_getscanlinetime(0), 0, williams_count240_off_callback);
+	timer_adjust(scan240_off_timer, cpu_getscanlinetime(0), 0, 0);
 
 	/* set a timer for next frame */
 	timer_adjust(scan240_timer, cpu_getscanlinetime(240), 0, 0);
@@ -251,6 +253,7 @@ static void williams_common_init(void)
 	timer_adjust(scanline_timer, cpu_getscanlinetime(0), 0, 0);
 
 	/* also set a timer to go off on scanline 240 */
+	scan240_off_timer = timer_alloc(williams_count240_off_callback);
 	scan240_timer = timer_alloc(williams_count240_callback);
 	timer_adjust(scan240_timer, cpu_getscanlinetime(240), 0, 0);
 
@@ -293,7 +296,7 @@ static void williams2_endscreen_callback(int param)
 	pia_0_ca1_w(0, 0);
 
 	/* set a timer to turn it off once the scanline counter resets */
-	timer_set(cpu_getscanlinetime(8), 0, williams2_endscreen_off_callback);
+	timer_adjust(scan254_off_timer, cpu_getscanlinetime(8), 0, 0);
 
 	/* set a timer for next frame */
 	timer_adjust(scan254_timer, cpu_getscanlinetime(254), 0, 0);
@@ -321,6 +324,7 @@ MACHINE_RESET(williams2)
 	timer_adjust(scanline_timer, cpu_getscanlinetime(0), 0, 0);
 
 	/* also set a timer to go off on scanline 254 */
+	scan254_off_timer = timer_alloc(williams2_endscreen_off_callback);
 	scan254_timer = timer_alloc(williams2_endscreen_callback);
 	timer_adjust(scan254_timer, cpu_getscanlinetime(254), 0, 0);
 

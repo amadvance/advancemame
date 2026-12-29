@@ -32,6 +32,7 @@ typedef struct deltat_adpcm_state { /* AT: rearranged and tigntened structure */
 	INT32 prev_acc; /* leveling value       */
 	UINT8 now_data; /* current rom data     */
 	UINT8 CPU_data; /* current data from reg 08 */
+	UINT8 pan_sel; /* index of the output pointer, for the save states */
 	UINT8 portstate; /* port status          */
 	UINT8 control2; /* control reg: SAMPLE, DA/AD, RAM TYPE (x8bit / x1bit), ROM/RAM */
 	UINT8 portshift;
@@ -78,7 +79,7 @@ void YM_DELTAT_ADPCM_Write(YM_DELTAT* DELTAT, int r, int v);
 void YM_DELTAT_ADPCM_Reset(YM_DELTAT* DELTAT, int pan, int emulation_mode);
 void YM_DELTAT_ADPCM_CALC(YM_DELTAT* DELTAT);
 
-void YM_DELTAT_postload(YM_DELTAT* DELTAT, UINT8* regs);
+void YM_DELTAT_postload(YM_DELTAT* DELTAT);
 void YM_DELTAT_savestate(const char* statename, int num, YM_DELTAT* DELTAT);
 
 #endif

@@ -52,6 +52,7 @@ struct _sound_stream {
 	struct _sound_stream* next; /* next stream in the chain */
 	void* tag; /* tag (used for identification) */
 	int index; /* index for save states */
+	UINT8 output_rate; /* created at the output rate, like the mixers and most of the sound chips */
 
 	/* general information */
 	INT32 sample_rate; /* sample rate of this stream */
@@ -77,8 +78,17 @@ static sound_stream* stream_head;
 static void* stream_current_tag;
 static int stream_index;
 
+/* output rate of the run that saved the state */
+static INT32 state_output_rate;
+
 static void stream_generate_samples(sound_stream* stream, int samples);
 static void resample_input_stream(struct stream_input* input, int samples);
+
+static void streams_presave(void)
+{
+	/* a previous load can have changed it */
+	state_output_rate = Machine->sample_rate;
+}
 
 /**
  * Start up the streams engine
@@ -89,6 +99,10 @@ int streams_init(void)
 	stream_head = NULL;
 	stream_current_tag = NULL;
 	stream_index = 0;
+
+	state_output_rate = Machine->sample_rate;
+	state_save_register_global(state_output_rate);
+	state_save_register_func_presave(streams_presave);
 
 	return 0;
 }
@@ -200,7 +214,19 @@ void streams_frame_update(void)
 static void stream_postload(void* param)
 {
 	sound_stream* stream = param;
-	stream->new_sample_rate = stream->sample_rate;
+	int inputnum;
+
+	/* the output rate of this run can differ from the one of the saved state */
+	if (stream->output_rate && stream->sample_rate == state_output_rate)
+		stream->sample_rate = Machine->sample_rate;
+
+	/* all the streams are already loaded, so every rate can be computed now */
+	stream->samples_per_frame_frac = (UINT32)((double)stream->sample_rate * (double)(1 << FRAC_BITS) / Machine->drv->frames_per_second);
+	for (inputnum = 0; inputnum < stream->inputs; inputnum++) {
+		struct stream_input* input = &stream->input[inputnum];
+		if (input->stream)
+			input->step_frac = ((UINT64)input->stream->sample_rate << FRAC_BITS) / stream->sample_rate;
+	}
 }
 
 sound_stream* stream_create(int inputs, int outputs, int sample_rate, void* param, stream_callback callback)
@@ -234,6 +260,7 @@ sound_stream* stream_create(int inputs, int outputs, int sample_rate, void* para
 	/* fill in the data */
 	stream->tag = stream_current_tag;
 	stream->index = stream_index++;
+	stream->output_rate = sample_rate == Machine->sample_rate;
 	stream->sample_rate = sample_rate;
 	stream->samples_per_frame_frac = (UINT32)((double)sample_rate * (double)(1 << FRAC_BITS) / Machine->drv->frames_per_second);
 	stream->inputs = inputs;
@@ -244,6 +271,7 @@ sound_stream* stream_create(int inputs, int outputs, int sample_rate, void* para
 	/* create a unique tag for saving */
 	sprintf(statetag, "stream.%d", stream->index);
 	state_save_register_item(statetag, 0, stream->sample_rate);
+	state_save_register_item(statetag, 0, stream->new_sample_rate);
 	state_save_register_func_postload_ptr(stream_postload, stream);
 
 	/* allocate resample buffers */
@@ -251,6 +279,16 @@ sound_stream* stream_create(int inputs, int outputs, int sample_rate, void* para
 		stream->input[inputnum].resample = auto_malloc(RESAMPLE_BUFFER_SAMPLES * sizeof(*stream->input[inputnum].resample));
 		stream->input[inputnum].gain = 0x100;
 		state_save_register_item(statetag, inputnum, stream->input[inputnum].gain);
+
+		/*
+		 * The positions tell how many samples the sound chips have already
+		 * generated for the current frame. Without them the chips resume at a
+		 * different time than the one of their saved state. The samples are not
+		 * saved, as they are only the ones of the current frame.
+		 */
+		state_save_register_item(statetag, inputnum, stream->input[inputnum].source_frac);
+		state_save_register_item(statetag, inputnum, stream->input[inputnum].resample_in_pos);
+		state_save_register_item(statetag, inputnum, stream->input[inputnum].resample_out_pos);
 	}
 
 	/* allocate output buffers */
@@ -259,6 +297,8 @@ sound_stream* stream_create(int inputs, int outputs, int sample_rate, void* para
 		stream->output[outputnum].buffer = auto_malloc(2 * OUTPUT_BUFFER_SAMPLES * sizeof(*stream->output[outputnum].buffer));
 		stream->output[outputnum].gain = 0x100;
 		state_save_register_item(statetag, outputnum, stream->output[outputnum].gain);
+		state_save_register_item(statetag, outputnum, stream->output[outputnum].cur_in_pos);
+		state_save_register_item(statetag, outputnum, stream->output[outputnum].cur_out_pos);
 	}
 
 	/* hook us in */

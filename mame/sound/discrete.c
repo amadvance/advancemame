@@ -45,6 +45,7 @@ struct discrete_info {
 	int sndindex;
 	int sample_rate;
 	double sample_time;
+	int state_sample_rate; /* sample rate of the saved state */
 
 	/* internal node tracking */
 	int node_count;
@@ -174,7 +175,7 @@ static struct discrete_module module_list[] =
 	{ DST_DAC_R1, "DST_DAC_R1", sizeof(struct dst_dac_r1_context), dst_dac_r1_reset, dst_dac_r1_step },
 	{ DST_DIODE_MIX, "DST_DIODE_MIX", sizeof(struct dst_size_context), dst_diode_mix_reset, dst_diode_mix_step },
 	{ DST_INTEGRATE, "DST_INTEGRATE", sizeof(struct dst_integrate_context), dst_integrate_reset, dst_integrate_step },
-	{ DST_MIXER, "DST_MIXER", sizeof(struct dst_mixer_context), dst_mixer_reset, dst_mixer_step },
+	{ DST_MIXER, "DST_MIXER", sizeof(struct dst_mixer_context), dst_mixer_reset, dst_mixer_step, sizeof(((struct dst_mixer_context*)0)->rNode) },
 	{ DST_TVCA_OP_AMP, "DST_TVCA_OP_AMP", sizeof(struct dst_tvca_op_amp_context), dst_tvca_op_amp_reset, dst_tvca_op_amp_step },
 	{ DST_VCA, "DST_VCA", 0, NULL, NULL },
 
@@ -218,6 +219,64 @@ struct node_description* discrete_find_node(void* chip, int node)
 	struct discrete_info* info = chip ? chip : discrete_current_context;
 	if (node < NODE_START || node > NODE_END) return NULL;
 	return info->indexed_node[node - NODE_START];
+}
+
+/**
+ * Compute again the coefficients in the contexts if the state was saved with another sample rate,
+ * keeping only the inputs set by the game.
+ */
+static void discrete_postload(void* chip)
+{
+	struct discrete_info* info = chip;
+	int nodenum;
+
+	if (info->state_sample_rate == info->sample_rate)
+		return;
+
+	info->state_sample_rate = info->sample_rate;
+
+	discrete_current_context = info;
+
+	for (nodenum = 0; nodenum < info->node_count; nodenum++) {
+		struct node_description* node = info->running_order[nodenum];
+
+		if (node->module.type >= DSS_INPUT_DATA && node->module.type <= DSS_INPUT_STREAM)
+			continue;
+
+		if (node->module.reset)
+			(*node->module.reset)(node);
+		else if (node->module.step)
+			(*node->module.step)(node);
+	}
+
+	discrete_current_context = NULL;
+}
+
+/**
+ * Register the state of all the nodes.
+ */
+static void discrete_register(struct discrete_info* info)
+{
+	int nodenum;
+
+	info->state_sample_rate = info->sample_rate;
+	state_save_register_item("discrete", info->sndindex, info->state_sample_rate);
+
+	for (nodenum = 0; nodenum < info->node_count; nodenum++) {
+		struct node_description* node = &info->node_list[nodenum];
+		int size = node->module.contextsize - node->module.pointersize;
+		char name[32];
+
+		sprintf(name, "node[%d].output", nodenum);
+		state_save_register_generic("discrete", info->sndindex, name, &node->output, node->output, 1);
+
+		if (size) {
+			sprintf(name, "node[%d].context", nodenum);
+			state_save_register_memory("discrete", info->sndindex, name, node->context, 1, size);
+		}
+	}
+
+	state_save_register_func_postload_ptr(discrete_postload, info);
 }
 
 static void* discrete_start(int sndindex, int clock, const void* config)
@@ -283,6 +342,8 @@ static void* discrete_start(int sndindex, int clock, const void* config)
 	setup_output_nodes(info);
 
 	setup_disc_logs(info);
+
+	discrete_register(info);
 
 	/* reset the system, which in turn resets all the nodes and steps them forward one */
 	discrete_reset(info);

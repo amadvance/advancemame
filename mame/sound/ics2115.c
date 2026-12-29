@@ -11,6 +11,7 @@
 #include "sndintrf.h"
 #include "streams.h"
 #include "cpuintrf.h"
+#include "state.h"
 #include "ics2115.h"
 
 #define ICS2115LOGERROR 0
@@ -537,6 +538,40 @@ static void* ics2115_start(int sndindex, int clock, const void* config)
 			v = v - 33;
 		chip->ulaw[i] = v;
 	}
+
+	for (i = 0; i < 32; i++) {
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].left);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].add);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].fc);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].addrh);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].addrl);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].strth);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].endh);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].volacc);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].incr);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].tout);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].strtl);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].endl);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].saddr);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].pan);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].conf);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].ctl);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].vstart);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].vend);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].vctl);
+		state_save_register_item("ics2115", sndindex * 32 + i, chip->voice[i].state);
+	}
+	for (i = 0; i < 2; i++) {
+		state_save_register_item("ics2115", sndindex * 2 + i, chip->timer[i].scale);
+		state_save_register_item("ics2115", sndindex * 2 + i, chip->timer[i].preset);
+		state_save_register_item("ics2115", sndindex * 2 + i, chip->timer[i].period);
+	}
+	state_save_register_item("ics2115", sndindex, chip->reg);
+	state_save_register_item("ics2115", sndindex, chip->osc);
+	state_save_register_item("ics2115", sndindex, chip->irq_en);
+	state_save_register_item("ics2115", sndindex, chip->irq_pend);
+	state_save_register_item("ics2115", sndindex, chip->irq_on);
+	state_save_register_item_array("ics2115", sndindex, ramp);
 
 	return chip;
 }

@@ -8492,6 +8492,7 @@ void neogeo_register_main_savestate(void)
 	state_save_register_global(pending_command);
 	state_save_register_global(result_code);
 	state_save_register_global(ts);
+	state_save_register_global(mjneogo_select);
 	state_save_register_global_array(bank);
 	state_save_register_global(neogeo_rng);
 	state_save_register_global(cpu1_second_bankaddress);
@@ -8525,280 +8526,280 @@ BIOSB(1990, neogeo, 0, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Neo-Geo MV-
 /* In MAME 0.287. */
 
 /* SNK */
-GAMEB(1990, nam1975, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "NAM-1975 (NGM-001 ~ NGH-001)", 0)
-GAMEB(1990, bstars, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Baseball Stars Professional (NGM-002)", 0)
-GAMEB(1990, tpgolf, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Top Player's Golf (NGM-003 ~ NGH-003)", 0)
-GAMEB(1990, mahretsu, neogeo, neogeo, neogeo, mjneogeo, mjneogeo, ROT0, "SNK", "Mahjong Kyo Retsuden (NGM-004 ~ NGH-004)", 0)
-GAMEB(1990, ridhero, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Riding Hero (NGM-006 ~ NGH-006)", 0)
-GAMEB(1990, ridheroh, ridhero, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Riding Hero (set 2)", 0)
-GAMEB(1991, alpham2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Alpha Mission II / ASO II - Last Guardian (NGM-007 ~ NGH-007)", 0)
-GAMEB(1990, cyberlip, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Cyber-Lip (NGM-010)", 0)
-GAMEB(1990, superspy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Super Spy (NGM-011 ~ NGH-011)", 0)
-GAMEB(1992, mutnat, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Mutation Nation (NGM-014 ~ NGH-014)", 0)
-GAMEB(1991, kotm, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "King of the Monsters (set 1)", 0)
-GAMEB(1991, kotmh, kotm, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "King of the Monsters (set 2)", 0)
-GAMEB(1991, sengoku, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Sengoku / Sengoku Denshou (NGM-017 ~ NGH-017)", 0)
-GAMEB(1991, sengokuh, sengoku, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Sengoku / Sengoku Denshou (NGH-017, US)", 0)
-GAMEB(1991, burningf, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Burning Fight (NGM-018 ~ NGH-018)", 0)
-GAMEB(1991, burningfh, burningf, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Burning Fight (NGH-018, US)", 0)
-GAMEB(1990, lbowling, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "League Bowling (NGM-019 ~ NGH-019)", 0)
-GAMEB(1991, gpilots, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Ghost Pilots (NGM-020 ~ NGH-020)", 0)
-GAMEB(1990, joyjoy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Puzzled / Joy Joy Kid (NGM-021 ~ NGH-021)", 0)
-GAMEB(1991, quizdais, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Quiz Daisousa Sen - The Last Count Down (NGM-023 ~ NGH-023)", 0)
-GAMEB(1992, lresort, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Last Resort", 0)
-GAMEB(1991, eightman, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "Eight Man (NGM-025 ~ NGH-025)", 0)
-GAMEB(1991, legendos, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Wave", "Legend of Success Joe / Ashita no Joe Densetsu", 0)
-GAMEB(1991, 2020bb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "2020 Super Baseball (set 1)", 0)
-GAMEB(1991, 2020bba, 2020bb, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "2020 Super Baseball (set 2)", 0)
-GAMEB(1991, 2020bbh, 2020bb, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "2020 Super Baseball (set 3)", 0)
-GAMEB(1991, socbrawl, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Soccer Brawl (NGM-031)", 0)
-GAMEB(1991, fatfury1, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury - King of Fighters / Garou Densetsu - Shukumei no Tatakai (NGM-033 ~ NGH-033)", 0)
-GAMEB(1991, roboarmy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Robo Army", 0)
-GAMEB(1991, roboarmya, roboarmy, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Robo Army (NGM-032 ~ NGH-032)", 0)
-GAMEB(1992, fbfrenzy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Football Frenzy (NGM-034 ~ NGH-034)", 0)
-GAMEB(1992, kotm2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "King of the Monsters 2 - The Next Thing (NGM-039 ~ NGH-039)", 0)
-GAMEB(1993, sengoku2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Sengoku 2 / Sengoku Denshou 2", 0)
-GAMEB(1992, bstars2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Baseball Stars 2", 0)
-GAMEB(1992, quizdai2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Quiz Meitantei Neo & Geo - Quiz Daisousa Sen part 2 (NGM-042 ~ NGH-042)", 0)
-GAMEB(1993, 3countb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "3 Count Bout / Fire Suplex (NGM-043 ~ NGH-043)", 0)
-GAMEB(1992, aof, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting / Ryuuko no Ken (NGM-044 ~ NGH-044)", 0)
-GAMEB(1993, samsho, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown / Samurai Spirits (NGM-045)", 0)
-GAMEB(1994, tophuntr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Top Hunter - Roddy & Cathy (NGM-046)", 0)
-GAMEB(1994, tophuntrh, tophuntr, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Top Hunter - Roddy & Cathy (NGH-046)", 0)
-GAMEB(1992, fatfury2, neogeo, neogeo, neogeo, neogeo, fatfury2, ROT0, "SNK", "Fatal Fury 2 / Garou Densetsu 2 - Arata-naru Tatakai (NGM-047 ~ NGH-047)", 0)
-GAMEB(1992, ssideki, neogeo, neogeo, neogeo, neogeo, fatfury2, ROT0, "SNK", "Super Sidekicks / Tokuten Ou", 0)
-GAMEB(1994, kof94, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '94 (NGM-055 ~ NGH-055)", 0)
-GAMEB(1994, aof2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 2 / Ryuuko no Ken 2 (NGM-056)", 0)
-GAMEB(1994, aof2a, aof2, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 2 / Ryuuko no Ken 2 (NGH-056)", 0)
-GAMEB(1993, fatfursp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 1)", 0)
-GAMEB(1993, fatfurspa, fatfursp, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 2)", 0)
-GAMEB(1995, savagere, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Savage Reign / Fu'un Mokushiroku - Kakutou Sousei", 0)
-GAMEB(1994, ssideki2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Super Sidekicks 2 - The World Championship / Tokuten Ou 2 - Real Fight Football (NGM-061 ~ NGH-061)", 0)
-GAMEB(1994, samsho2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown II / Shin Samurai Spirits - Haohmaru Jigokuhen (NGM-063 ~ NGH-063)", 0)
+GAMEB(1990, nam1975, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "NAM-1975 (NGM-001 ~ NGH-001)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, bstars, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Baseball Stars Professional (NGM-002)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, tpgolf, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Top Player's Golf (NGM-003 ~ NGH-003)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, mahretsu, neogeo, neogeo, neogeo, mjneogeo, mjneogeo, ROT0, "SNK", "Mahjong Kyo Retsuden (NGM-004 ~ NGH-004)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, ridhero, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Riding Hero (NGM-006 ~ NGH-006)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, ridheroh, ridhero, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Riding Hero (set 2)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, alpham2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Alpha Mission II / ASO II - Last Guardian (NGM-007 ~ NGH-007)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, cyberlip, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Cyber-Lip (NGM-010)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, superspy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Super Spy (NGM-011 ~ NGH-011)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, mutnat, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Mutation Nation (NGM-014 ~ NGH-014)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, kotm, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "King of the Monsters (set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, kotmh, kotm, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "King of the Monsters (set 2)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, sengoku, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Sengoku / Sengoku Denshou (NGM-017 ~ NGH-017)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, sengokuh, sengoku, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Sengoku / Sengoku Denshou (NGH-017, US)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, burningf, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Burning Fight (NGM-018 ~ NGH-018)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, burningfh, burningf, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Burning Fight (NGH-018, US)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, lbowling, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "League Bowling (NGM-019 ~ NGH-019)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, gpilots, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Ghost Pilots (NGM-020 ~ NGH-020)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, joyjoy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Puzzled / Joy Joy Kid (NGM-021 ~ NGH-021)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, quizdais, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Quiz Daisousa Sen - The Last Count Down (NGM-023 ~ NGH-023)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, lresort, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Last Resort", GAME_SUPPORTS_SAVE)
+GAMEB(1991, eightman, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "Eight Man (NGM-025 ~ NGH-025)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, legendos, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Wave", "Legend of Success Joe / Ashita no Joe Densetsu", GAME_SUPPORTS_SAVE)
+GAMEB(1991, 2020bb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "2020 Super Baseball (set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, 2020bba, 2020bb, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "2020 Super Baseball (set 2)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, 2020bbh, 2020bb, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK / Pallas", "2020 Super Baseball (set 3)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, socbrawl, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Soccer Brawl (NGM-031)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, fatfury1, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury - King of Fighters / Garou Densetsu - Shukumei no Tatakai (NGM-033 ~ NGH-033)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, roboarmy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Robo Army", GAME_SUPPORTS_SAVE)
+GAMEB(1991, roboarmya, roboarmy, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Robo Army (NGM-032 ~ NGH-032)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, fbfrenzy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Football Frenzy (NGM-034 ~ NGH-034)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, kotm2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "King of the Monsters 2 - The Next Thing (NGM-039 ~ NGH-039)", GAME_SUPPORTS_SAVE)
+GAMEB(1993, sengoku2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Sengoku 2 / Sengoku Denshou 2", GAME_SUPPORTS_SAVE)
+GAMEB(1992, bstars2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Baseball Stars 2", GAME_SUPPORTS_SAVE)
+GAMEB(1992, quizdai2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Quiz Meitantei Neo & Geo - Quiz Daisousa Sen part 2 (NGM-042 ~ NGH-042)", GAME_SUPPORTS_SAVE)
+GAMEB(1993, 3countb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "3 Count Bout / Fire Suplex (NGM-043 ~ NGH-043)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, aof, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting / Ryuuko no Ken (NGM-044 ~ NGH-044)", GAME_SUPPORTS_SAVE)
+GAMEB(1993, samsho, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown / Samurai Spirits (NGM-045)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, tophuntr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Top Hunter - Roddy & Cathy (NGM-046)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, tophuntrh, tophuntr, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Top Hunter - Roddy & Cathy (NGH-046)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, fatfury2, neogeo, neogeo, neogeo, neogeo, fatfury2, ROT0, "SNK", "Fatal Fury 2 / Garou Densetsu 2 - Arata-naru Tatakai (NGM-047 ~ NGH-047)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, ssideki, neogeo, neogeo, neogeo, neogeo, fatfury2, ROT0, "SNK", "Super Sidekicks / Tokuten Ou", GAME_SUPPORTS_SAVE)
+GAMEB(1994, kof94, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '94 (NGM-055 ~ NGH-055)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, aof2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 2 / Ryuuko no Ken 2 (NGM-056)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, aof2a, aof2, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 2 / Ryuuko no Ken 2 (NGH-056)", GAME_SUPPORTS_SAVE)
+GAMEB(1993, fatfursp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(1993, fatfurspa, fatfursp, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury Special / Garou Densetsu Special (NGM-058 ~ NGH-058, set 2)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, savagere, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Savage Reign / Fu'un Mokushiroku - Kakutou Sousei", GAME_SUPPORTS_SAVE)
+GAMEB(1994, ssideki2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Super Sidekicks 2 - The World Championship / Tokuten Ou 2 - Real Fight Football (NGM-061 ~ NGH-061)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, samsho2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown II / Shin Samurai Spirits - Haohmaru Jigokuhen (NGM-063 ~ NGH-063)", GAME_SUPPORTS_SAVE)
 /* Jin Saulabi Tu Hon (Samurai shodown 2) - Korean censored version - http://www.kmrb.or.kr/Game_Image/1999/%EC%A0%9C1273%ED%98%B8.jpg */
-GAMEB(1995, fatfury3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury 3 - Road to the Final Victory / Garou Densetsu 3 - Haruka-naru Tatakai (NGM-069 ~ NGH-069)", 0)
-GAMEB(1995, ssideki3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Super Sidekicks 3 - The Next Glory / Tokuten Ou 3 - Eikou e no Chousen", 0)
-GAMEB(1995, kof95, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '95 (NGM-084)", 0)
-GAMEB(1995, kof95h, kof95, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '95 (NGH-084)", 0)
-GAMEB(1995, samsho3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown III / Samurai Spirits - Zankurou Musouken (NGM-087)", 0)
-GAMEB(1995, samsho3h, samsho3, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown III / Samurai Spirits - Zankurou Musouken (NGH-087)", 0)
-GAMEB(1995, fswords, samsho3, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fighters Swords (Korean release of Samurai Shodown III)", 0)
-GAMEB(1995, rbff1, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury / Real Bout Garou Densetsu (NGM-095 ~ NGH-095)", 0)
-GAMEB(1996, aof3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior / Art of Fighting - Ryuuko no Ken Gaiden", 0)
-GAMEB(1996, aof3k, aof3, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior (Korean release)", 0) /* no Japanese title / mode */
-GAMEB(1996, kof96, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '96 (NGM-214)", 0)
-GAMEB(1996, kof96h, kof96, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '96 (NGH-214)", 0)
-GAMEB(1996, ssideki4, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Ultimate 11 - The SNK Football Championship / Tokuten Ou - Honoo no Libero", 0)
-GAMEB(1996, kizuna, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Kizuna Encounter - Super Tag Battle / Fu'un Super Tag Battle", 0)
-GAMEB(1996, samsho4, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown IV - Amakusa's Revenge / Samurai Spirits - Amakusa Kourin (NGM-222 ~ NGH-222)", 0)
+GAMEB(1995, fatfury3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fatal Fury 3 - Road to the Final Victory / Garou Densetsu 3 - Haruka-naru Tatakai (NGM-069 ~ NGH-069)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, ssideki3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Super Sidekicks 3 - The Next Glory / Tokuten Ou 3 - Eikou e no Chousen", GAME_SUPPORTS_SAVE)
+GAMEB(1995, kof95, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '95 (NGM-084)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, kof95h, kof95, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '95 (NGH-084)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, samsho3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown III / Samurai Spirits - Zankurou Musouken (NGM-087)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, samsho3h, samsho3, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown III / Samurai Spirits - Zankurou Musouken (NGH-087)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, fswords, samsho3, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Fighters Swords (Korean release of Samurai Shodown III)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, rbff1, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury / Real Bout Garou Densetsu (NGM-095 ~ NGH-095)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, aof3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior / Art of Fighting - Ryuuko no Ken Gaiden", GAME_SUPPORTS_SAVE)
+GAMEB(1996, aof3k, aof3, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Art of Fighting 3 - The Path of the Warrior (Korean release)", GAME_SUPPORTS_SAVE) /* no Japanese title / mode */
+GAMEB(1996, kof96, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '96 (NGM-214)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, kof96h, kof96, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '96 (NGH-214)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, ssideki4, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Ultimate 11 - The SNK Football Championship / Tokuten Ou - Honoo no Libero", GAME_SUPPORTS_SAVE)
+GAMEB(1996, kizuna, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Kizuna Encounter - Super Tag Battle / Fu'un Super Tag Battle", GAME_SUPPORTS_SAVE)
+GAMEB(1996, samsho4, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Samurai Shodown IV - Amakusa's Revenge / Samurai Spirits - Amakusa Kourin (NGM-222 ~ NGH-222)", GAME_SUPPORTS_SAVE)
 /* Pae Wang Jeon Seol / Legend of Warrior - Korean / Chinese censored version of SamSho4, see http://www.kmrb.or.kr/Game_Image/1999/%EC%A0%9C2064%ED%98%B8.jpg */
-GAMEB(1996, rbffspec, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury Special / Real Bout Garou Densetsu Special", 0)
-GAMEB(1997, kof97, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '97 (NGM-2320)", 0)
-GAMEB(1997, kof97h, kof97, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '97 (NGH-2320)", 0)
-GAMEB(1997, kof97pls, kof97, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg", "The King of Fighters '97 Plus (bootleg)", 0)
+GAMEB(1996, rbffspec, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury Special / Real Bout Garou Densetsu Special", GAME_SUPPORTS_SAVE)
+GAMEB(1997, kof97, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '97 (NGM-2320)", GAME_SUPPORTS_SAVE)
+GAMEB(1997, kof97h, kof97, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '97 (NGH-2320)", GAME_SUPPORTS_SAVE)
+GAMEB(1997, kof97pls, kof97, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg", "The King of Fighters '97 Plus (bootleg)", GAME_SUPPORTS_SAVE)
 GAMEB(1997, kog, kof97, neogeo, neogeo, kog, kog, ROT0, "bootleg", "King of Gladiator (bootleg of The King of Fighters '97)", GAME_NOT_WORKING) /* protected bootleg */
-GAMEB(1997, lastblad, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGM-2340)", 0)
-GAMEB(1997, lastbladh, lastblad, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGH-2340)", 0)
-GAMEB(1997, lastsold, lastblad, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Soldier (Korean release of The Last Blade)", 0)
-GAMEB(1997, irrmaze, neogeo, irrmaze, neogeo, irrmaze, neogeo, ROT0, "SNK / Saurus", "The Irritating Maze / Ultra Denryu Iraira Bou", 0)
-GAMEB(1998, rbff2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGM-2400)", 0)
-GAMEB(1998, rbff2h, rbff2, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGH-2400)", 0)
-GAMEB(1998, rbff2k, rbff2, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers (Korean release)", 0) /* no Japanese title / mode */
-GAMEB(1998, mslug2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Metal Slug 2 - Super Vehicle-001/II (NGM-2410 ~ NGH-2410)", 0)
-GAMEB(1998, kof98, neogeo, neogeo, neogeo, neogeo, kof98, ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (NGM-2420)", 0)
-GAMEB(1998, kof98k, kof98, neogeo, neogeo, neogeo, kof98, ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (Korean board, set 1)", 0)
-GAMEB(1998, kof98h, kof98, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (NGH-2420)", 0)
-GAMEB(1998, lastbld2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Blade 2 / Bakumatsu Roman - Dai Ni Maku Gekka no Kenshi (NGM-2430 ~ NGH-2430)", 0)
-GAMEB(1998, neocup98, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Neo-Geo Cup '98 - The Road to the Victory", 0)
-GAMEB(1999, mslugx, neogeo, neogeo, neogeo, neogeo, mslugx, ROT0, "SNK", "Metal Slug X - Super Vehicle-001 (NGM-2500 ~ NGH-2500)", 0)
-GAMEB(1999, kof99, neogeo, neogeo, neogeo, neogeo, kof99, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (NGM-2510)", 0) /* Encrypted Code & GFX, crashes going into attract demo */
-GAMEB(1999, kof99h, kof99, neogeo, neogeo, neogeo, kof99, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (NGH-2510)", 0) /* Encrypted Code & GFX */
-GAMEB(1999, kof99e, kof99, neogeo, neogeo, neogeo, kof99, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (earlier)", 0) /* Encrypted Code & GFX */
-GAMEB(1999, kof99ka, kof99, neogeo, neogeo, neogeo, kof99n, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (Korean release, non-encrypted program)", 0) /* Encrypted GFX */
-GAMEB(1999, kof99p, kof99, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (prototype)", 0)
-GAMEB(1999, garou, neogeo, neogeo, neogeo, neogeo, garou, ROT0, "SNK", "Garou - Mark of the Wolves (NGM-2530)", 0) /* Encrypted Code & GFX */
-GAMEB(1999, garouh, garou, neogeo, neogeo, neogeo, garouo, ROT0, "SNK", "Garou - Mark of the Wolves (NGM-2530 ~ NGH-2530)", 0) /* Encrypted Code & GFX */
-GAMEB(1999, garoup, garou, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Garou - Mark of the Wolves (prototype)", 0)
-GAMEB(2000, mslug3, neogeo, neogeo, neogeo, neogeo, mslug3, ROT0, "SNK", "Metal Slug 3 (NGM-2560)", 0) /* Encrypted Code & GFX */
-GAMEB(2000, mslug3h, mslug3, neogeo, neogeo, neogeo, mslug3n, ROT0, "SNK", "Metal Slug 3 (NGH-2560)", 0) /* Encrypted GFX */
-GAMEB(2000, mslug3b6, mslug3, neogeo, neogeo, neogeo, mslug3b6, ROT0, "bootleg", "Metal Slug 6 (bootleg of Metal Slug 3)", 0) /* real Metal Slug 6 is an Atomiswave HW game, see atomswav.c ;-) */
-GAMEB(2000, kof2000, neogeo, neogeo, neogeo, neogeo, kof2000, ROT0, "SNK", "The King of Fighters 2000 (NGM-2570 ~ NGH-2570)", 0) /* Encrypted Code & GFX */
-GAMEB(2000, kof2000n, kof2000, neogeo, neogeo, neogeo, kof2000n, ROT0, "SNK", "The King of Fighters 2000 (not encrypted)", 0) /* Encrypted GFX */
-GAMEB(2001, zupapa, neogeo, neogeo, neogeo, neogeo, zupapa, ROT0, "SNK", "Zupapa!", 0) /* Encrypted GFX */
-GAMEB(2001, sengoku3, neogeo, neogeo, neogeo, neogeo, sengoku3, ROT0, "Noise Factory / SNK", "Sengoku 3 / Sengoku Densho 2001 (set 1)", 0) /* Encrypted GFX */
-GAMEB(2001, kof2001, neogeo, neogeo, neogeo, neogeo, kof2001, ROT0, "Eolith / SNK", "The King of Fighters 2001 (NGM-262?)", 0) /* Encrypted GFX */
-GAMEB(2001, kof2001h, kof2001, neogeo, neogeo, neogeo, kof2001, ROT0, "Eolith / SNK", "The King of Fighters 2001 (NGH-2621)", 0) /* Encrypted GFX */
-GAMEB(2003, cthd2003, kof2001, neogeo, neogeo, neogeo, cthd2003, ROT0, "bootleg (Phenixsoft)", "Crouching Tiger Hidden Dragon 2003 (hack of The King of Fighters 2001)", 0) /* Protected Hack / Bootleg of kof2001 */
-GAMEB(2003, ct2k3sp, kof2001, neogeo, neogeo, neogeo, ct2k3sp, ROT0, "bootleg (Phenixsoft)", "Crouching Tiger Hidden Dragon 2003 Super Plus (hack of The King of Fighters 2001)", 0) /* Protected Hack / Bootleg of kof2001 */
-GAMEB(2002, kof2002, neogeo, neogeo, neogeo, neogeo, kof2002, ROT0, "Eolith / Playmore", "The King of Fighters 2002 (NGM-2650 ~ NGH-2650)", 0) /* Encrypted GFX */
-GAMEB(2002, kf2k2pls, kof2002, neogeo, neogeo, neogeo, kf2k2pls, ROT0, "bootleg", "The King of Fighters 2002 Plus (bootleg set 1)", 0) /* Encrypted GFX */
-GAMEB(2002, kf2k2pla, kof2002, neogeo, neogeo, neogeo, kf2k2pls, ROT0, "bootleg", "The King of Fighters 2002 Plus (bootleg set 2)", 0) /* Encrypted GFX */
-GAMEB(2002, kf2k2mp, kof2002, neogeo, neogeo, neogeo, kf2k2mp, ROT0, "bootleg", "The King of Fighters 2002 Magic Plus (bootleg)", 0) /* Encrypted GFX */
-GAMEB(2002, kf2k2mp2, kof2002, neogeo, neogeo, neogeo, kof2km2, ROT0, "bootleg", "The King of Fighters 2002 Magic Plus II (bootleg)", 0) /* Encrypted GFX */
-GAMEB(2002, kof10th, kof2002, neogeo, neogeo, neogeo, kof10th, ROT0, "bootleg", "The King of Fighters 10th Anniversary (bootleg of The King of Fighters 2002)", 0) /* fake SNK copyright */
-GAMEB(2004, kf2k5uni, kof2002, neogeo, neogeo, neogeo, kf2k5uni, ROT0, "bootleg", "The King of Fighters 10th Anniversary 2005 Unique (bootleg of The King of Fighters 2002)", 0) /* fake SNK copyright */
-GAMEB(2005, kf10thep, kof2002, neogeo, neogeo, neogeo, kf10thep, ROT0, "bootleg", "The King of Fighters 10th Anniversary Extra Plus (bootleg of The King of Fighters 2002)", 0) /* fake SNK copyright */
-GAMEB(2004, kof2k4se, kof2002, neogeo, neogeo, neogeo, kof2k4se, ROT0, "bootleg", "The King of Fighters Special Edition 2004 (bootleg of The King of Fighters 2002)", 0) /* Hack / Bootleg of kof2002 */
-GAMEB(2003, mslug5, neogeo, neogeo, neogeo, neogeo, mslug5, ROT0, "SNK Playmore", "Metal Slug 5 (NGM-2680)", 0)
+GAMEB(1997, lastblad, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGM-2340)", GAME_SUPPORTS_SAVE)
+GAMEB(1997, lastbladh, lastblad, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Blade / Bakumatsu Roman - Gekka no Kenshi (NGH-2340)", GAME_SUPPORTS_SAVE)
+GAMEB(1997, lastsold, lastblad, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Soldier (Korean release of The Last Blade)", GAME_SUPPORTS_SAVE)
+GAMEB(1997, irrmaze, neogeo, irrmaze, neogeo, irrmaze, neogeo, ROT0, "SNK / Saurus", "The Irritating Maze / Ultra Denryu Iraira Bou", GAME_SUPPORTS_SAVE)
+GAMEB(1998, rbff2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGM-2400)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, rbff2h, rbff2, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers (NGH-2400)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, rbff2k, rbff2, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Real Bout Fatal Fury 2 - The Newcomers (Korean release)", GAME_SUPPORTS_SAVE) /* no Japanese title / mode */
+GAMEB(1998, mslug2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Metal Slug 2 - Super Vehicle-001/II (NGM-2410 ~ NGH-2410)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, kof98, neogeo, neogeo, neogeo, neogeo, kof98, ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (NGM-2420)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, kof98k, kof98, neogeo, neogeo, neogeo, kof98, ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (Korean board, set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, kof98h, kof98, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends (NGH-2420)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, lastbld2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The Last Blade 2 / Bakumatsu Roman - Dai Ni Maku Gekka no Kenshi (NGM-2430 ~ NGH-2430)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, neocup98, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Neo-Geo Cup '98 - The Road to the Victory", GAME_SUPPORTS_SAVE)
+GAMEB(1999, mslugx, neogeo, neogeo, neogeo, neogeo, mslugx, ROT0, "SNK", "Metal Slug X - Super Vehicle-001 (NGM-2500 ~ NGH-2500)", GAME_SUPPORTS_SAVE)
+GAMEB(1999, kof99, neogeo, neogeo, neogeo, neogeo, kof99, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (NGM-2510)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX, crashes going into attract demo */
+GAMEB(1999, kof99h, kof99, neogeo, neogeo, neogeo, kof99, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (NGH-2510)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX */
+GAMEB(1999, kof99e, kof99, neogeo, neogeo, neogeo, kof99, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (earlier)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX */
+GAMEB(1999, kof99ka, kof99, neogeo, neogeo, neogeo, kof99n, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (Korean release, non-encrypted program)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(1999, kof99p, kof99, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "The King of Fighters '99 - Millennium Battle (prototype)", GAME_SUPPORTS_SAVE)
+GAMEB(1999, garou, neogeo, neogeo, neogeo, neogeo, garou, ROT0, "SNK", "Garou - Mark of the Wolves (NGM-2530)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX */
+GAMEB(1999, garouh, garou, neogeo, neogeo, neogeo, garouo, ROT0, "SNK", "Garou - Mark of the Wolves (NGM-2530 ~ NGH-2530)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX */
+GAMEB(1999, garoup, garou, neogeo, neogeo, neogeo, neogeo, ROT0, "SNK", "Garou - Mark of the Wolves (prototype)", GAME_SUPPORTS_SAVE)
+GAMEB(2000, mslug3, neogeo, neogeo, neogeo, neogeo, mslug3, ROT0, "SNK", "Metal Slug 3 (NGM-2560)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX */
+GAMEB(2000, mslug3h, mslug3, neogeo, neogeo, neogeo, mslug3n, ROT0, "SNK", "Metal Slug 3 (NGH-2560)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2000, mslug3b6, mslug3, neogeo, neogeo, neogeo, mslug3b6, ROT0, "bootleg", "Metal Slug 6 (bootleg of Metal Slug 3)", GAME_SUPPORTS_SAVE) /* real Metal Slug 6 is an Atomiswave HW game, see atomswav.c ;-) */
+GAMEB(2000, kof2000, neogeo, neogeo, neogeo, neogeo, kof2000, ROT0, "SNK", "The King of Fighters 2000 (NGM-2570 ~ NGH-2570)", GAME_SUPPORTS_SAVE) /* Encrypted Code & GFX */
+GAMEB(2000, kof2000n, kof2000, neogeo, neogeo, neogeo, kof2000n, ROT0, "SNK", "The King of Fighters 2000 (not encrypted)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2001, zupapa, neogeo, neogeo, neogeo, neogeo, zupapa, ROT0, "SNK", "Zupapa!", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2001, sengoku3, neogeo, neogeo, neogeo, neogeo, sengoku3, ROT0, "Noise Factory / SNK", "Sengoku 3 / Sengoku Densho 2001 (set 1)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2001, kof2001, neogeo, neogeo, neogeo, neogeo, kof2001, ROT0, "Eolith / SNK", "The King of Fighters 2001 (NGM-262?)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2001, kof2001h, kof2001, neogeo, neogeo, neogeo, kof2001, ROT0, "Eolith / SNK", "The King of Fighters 2001 (NGH-2621)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2003, cthd2003, kof2001, neogeo, neogeo, neogeo, cthd2003, ROT0, "bootleg (Phenixsoft)", "Crouching Tiger Hidden Dragon 2003 (hack of The King of Fighters 2001)", GAME_SUPPORTS_SAVE) /* Protected Hack / Bootleg of kof2001 */
+GAMEB(2003, ct2k3sp, kof2001, neogeo, neogeo, neogeo, ct2k3sp, ROT0, "bootleg (Phenixsoft)", "Crouching Tiger Hidden Dragon 2003 Super Plus (hack of The King of Fighters 2001)", GAME_SUPPORTS_SAVE) /* Protected Hack / Bootleg of kof2001 */
+GAMEB(2002, kof2002, neogeo, neogeo, neogeo, neogeo, kof2002, ROT0, "Eolith / Playmore", "The King of Fighters 2002 (NGM-2650 ~ NGH-2650)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2002, kf2k2pls, kof2002, neogeo, neogeo, neogeo, kf2k2pls, ROT0, "bootleg", "The King of Fighters 2002 Plus (bootleg set 1)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2002, kf2k2pla, kof2002, neogeo, neogeo, neogeo, kf2k2pls, ROT0, "bootleg", "The King of Fighters 2002 Plus (bootleg set 2)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2002, kf2k2mp, kof2002, neogeo, neogeo, neogeo, kf2k2mp, ROT0, "bootleg", "The King of Fighters 2002 Magic Plus (bootleg)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2002, kf2k2mp2, kof2002, neogeo, neogeo, neogeo, kof2km2, ROT0, "bootleg", "The King of Fighters 2002 Magic Plus II (bootleg)", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2002, kof10th, kof2002, neogeo, neogeo, neogeo, kof10th, ROT0, "bootleg", "The King of Fighters 10th Anniversary (bootleg of The King of Fighters 2002)", GAME_SUPPORTS_SAVE) /* fake SNK copyright */
+GAMEB(2004, kf2k5uni, kof2002, neogeo, neogeo, neogeo, kf2k5uni, ROT0, "bootleg", "The King of Fighters 10th Anniversary 2005 Unique (bootleg of The King of Fighters 2002)", GAME_SUPPORTS_SAVE) /* fake SNK copyright */
+GAMEB(2005, kf10thep, kof2002, neogeo, neogeo, neogeo, kf10thep, ROT0, "bootleg", "The King of Fighters 10th Anniversary Extra Plus (bootleg of The King of Fighters 2002)", GAME_SUPPORTS_SAVE) /* fake SNK copyright */
+GAMEB(2004, kof2k4se, kof2002, neogeo, neogeo, neogeo, kof2k4se, ROT0, "bootleg", "The King of Fighters Special Edition 2004 (bootleg of The King of Fighters 2002)", GAME_SUPPORTS_SAVE) /* Hack / Bootleg of kof2002 */
+GAMEB(2003, mslug5, neogeo, neogeo, neogeo, neogeo, mslug5, ROT0, "SNK Playmore", "Metal Slug 5 (NGM-2680)", GAME_SUPPORTS_SAVE)
 GAMEO(2003, ms5pcb, mslug5, 0, neogeo, neogeo, ms5pcb, ROT0, "SNK Playmore", "Metal Slug 5 (JAMMA PCB)", 0) /* clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
-GAMEB(2003, ms5plus, mslug5, neogeo, neogeo, neogeo, ms5plus, ROT0, "bootleg", "Metal Slug 5 Plus (bootleg)", 0)
+GAMEB(2003, ms5plus, mslug5, neogeo, neogeo, neogeo, ms5plus, ROT0, "bootleg", "Metal Slug 5 Plus (bootleg)", GAME_SUPPORTS_SAVE)
 GAMEO(2003, svcpcb, svc, 0, neogeo, svcpcb, svcpcb, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", 0) /* not a clone of neogeo because it's NOT a neogeo cart. */ /* Dedicated JAMMA PCB edition of the MVS cartridge game */
 GAMEO(2003, svcpcba, svc, svcpcb, neogeo, svcpcb, svcpcb, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVOB PCB)", 0) /* Encrypted Code */ /* Alternate JAMMA PCB edition; flatten under the MVS parent */
-GAMEB(2003, svc, neogeo, neogeo, neogeo, neogeo, svchaosa, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (NGM-2690 ~ NGH-2690)", 0)
-GAMEB(2003, svcboot, svc, neogeo, neogeo, neogeo, svcboot, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos (bootleg)", 0)
-GAMEB(2003, svcplus, svc, neogeo, neogeo, neogeo, svcplus, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Plus (bootleg set 1)", 0)
-GAMEB(2003, svcplusa, svc, neogeo, neogeo, neogeo, svcplusa, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Plus (bootleg set 2)", 0)
-GAMEB(2003, svcsplus, svc, neogeo, neogeo, neogeo, svcsplus, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Super Plus (bootleg)", 0)
-GAMEB(2003, samsho5, neogeo, neogeo, neogeo, neogeo, samsho5, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)", 0)
-GAMEB(2003, samsho5h, samsho5, neogeo, neogeo, neogeo, samsho5, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGH-2700)", 0)
-GAMEB(2003, samsho5b, samsho5, neogeo, neogeo, neogeo, samsho5b, ROT0, "bootleg", "Samurai Shodown V / Samurai Spirits Zero (bootleg)", 0) /* different program scrambling */
+GAMEB(2003, svc, neogeo, neogeo, neogeo, neogeo, svchaosa, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (NGM-2690 ~ NGH-2690)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, svcboot, svc, neogeo, neogeo, neogeo, svcboot, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos (bootleg)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, svcplus, svc, neogeo, neogeo, neogeo, svcplus, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Plus (bootleg set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, svcplusa, svc, neogeo, neogeo, neogeo, svcplusa, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Plus (bootleg set 2)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, svcsplus, svc, neogeo, neogeo, neogeo, svcsplus, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Super Plus (bootleg)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, samsho5, neogeo, neogeo, neogeo, neogeo, samsho5, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, samsho5h, samsho5, neogeo, neogeo, neogeo, samsho5, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGH-2700)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, samsho5b, samsho5, neogeo, neogeo, neogeo, samsho5b, ROT0, "bootleg", "Samurai Shodown V / Samurai Spirits Zero (bootleg)", GAME_SUPPORTS_SAVE) /* different program scrambling */
 GAMEO(2003, kf2k3pcb, kof2003, 0, neogeo, neogeo, kf2k3pcb, ROT0, "SNK Playmore", "The King of Fighters 2003 (Japan, JAMMA PCB)", 0) /* not a clone of neogeo because it's NOT a neogeo cart. */ /* Dedicated JAMMA PCB edition of the MVS cartridge game */
-GAMEB(2003, kof2003, neogeo, neogeo, neogeo, neogeo, kof2003, ROT0, "SNK Playmore", "The King of Fighters 2003 (NGM-2710, Export)", 0)
-GAMEB(2003, kf2k3bl, kof2003, neogeo, neogeo, neogeo, kof2003b, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 1)", 0) /* zooming is wrong because its a bootleg of the pcb version on a cart (unless it was a bootleg pcb with the new bios?) */
-GAMEB(2003, kf2k3bla, kof2003, neogeo, neogeo, neogeo, kof2k3pl, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 2)", 0) /* zooming is wrong because its a bootleg of the pcb version on a cart */
-GAMEB(2003, kf2k3pl, kof2003, neogeo, neogeo, neogeo, kof2k3pl, ROT0, "bootleg", "The King of Fighters 2004 Plus / Hero (bootleg of The King of Fighters 2003)", 0) /* zooming is wrong because its a bootleg of the pcb version on a cart */
-GAMEB(2003, kf2k3upl, kof2003, neogeo, neogeo, neogeo, kof2k3up, ROT0, "bootleg", "The King of Fighters 2004 Ultra Plus (bootleg of The King of Fighters 2003)", 0) /* zooming is wrong because its a bootleg of the pcb version on a cart */
-GAMEB(2004, samsh5sp, neogeo, neogeo, neogeo, neogeo, samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGM-2720)", 0)
-GAMEB(2004, samsh5spho, samsh5sp, neogeo, neogeo, neogeo, samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGH-2720, 1st release, censored)", 0)
-GAMEB(2004, samsh5sph, samsh5sp, neogeo, neogeo, neogeo, samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGH-2720, 2nd release, less censored)", 0)
+GAMEB(2003, kof2003, neogeo, neogeo, neogeo, neogeo, kof2003, ROT0, "SNK Playmore", "The King of Fighters 2003 (NGM-2710, Export)", GAME_SUPPORTS_SAVE)
+GAMEB(2003, kf2k3bl, kof2003, neogeo, neogeo, neogeo, kof2003b, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 1)", GAME_SUPPORTS_SAVE) /* zooming is wrong because its a bootleg of the pcb version on a cart (unless it was a bootleg pcb with the new bios?) */
+GAMEB(2003, kf2k3bla, kof2003, neogeo, neogeo, neogeo, kof2k3pl, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 2)", GAME_SUPPORTS_SAVE) /* zooming is wrong because its a bootleg of the pcb version on a cart */
+GAMEB(2003, kf2k3pl, kof2003, neogeo, neogeo, neogeo, kof2k3pl, ROT0, "bootleg", "The King of Fighters 2004 Plus / Hero (bootleg of The King of Fighters 2003)", GAME_SUPPORTS_SAVE) /* zooming is wrong because its a bootleg of the pcb version on a cart */
+GAMEB(2003, kf2k3upl, kof2003, neogeo, neogeo, neogeo, kof2k3up, ROT0, "bootleg", "The King of Fighters 2004 Ultra Plus (bootleg of The King of Fighters 2003)", GAME_SUPPORTS_SAVE) /* zooming is wrong because its a bootleg of the pcb version on a cart */
+GAMEB(2004, samsh5sp, neogeo, neogeo, neogeo, neogeo, samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGM-2720)", GAME_SUPPORTS_SAVE)
+GAMEB(2004, samsh5spho, samsh5sp, neogeo, neogeo, neogeo, samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGH-2720, 1st release, censored)", GAME_SUPPORTS_SAVE)
+GAMEB(2004, samsh5sph, samsh5sp, neogeo, neogeo, neogeo, samsh5sp, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V Special / Samurai Spirits Zero Special (NGH-2720, 2nd release, less censored)", GAME_SUPPORTS_SAVE)
 
 /* there are other bootlegs kof2002b etc. kof96ep, matrimbl?, kf2k1pls -- work out which should be supported */
 
 /* Alpha Denshi Co. / ADK (changed name in 1993) */
-GAMEB(1990, maglord, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Magician Lord (NGM-005)", 0)
-GAMEB(1990, maglordh, maglord, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Magician Lord (NGH-005)", 0)
-GAMEB(1990, ncombat, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Ninja Combat (NGM-009)", 0)
-GAMEB(1990, ncombath, ncombat, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Ninja Combat (NGH-009)", 0)
-GAMEB(1990, bjourney, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Blue's Journey / Raguy (ALM-001 ~ ALH-001)", 0)
-GAMEB(1991, crsword, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Crossed Swords (ALM-002 ~ ALH-002)", 0)
-GAMEB(1991, trally, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Thrash Rally (ALM-003 ~ ALH-003)", 0)
-GAMEB(1992, ncommand, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Ninja Commando", 0)
-GAMEB(1992, wh1, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "World Heroes (ALM-005)", 0)
-GAMEB(1992, wh1h, wh1, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "World Heroes (ALH-005)", 0)
-GAMEB(1992, wh1ha, wh1, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "World Heroes (set 3)", 0)
-GAMEB(1993, wh2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK", "World Heroes 2 (ALM-006 ~ ALH-006)", 0)
-GAMEB(1994, wh2j, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "World Heroes 2 Jet (ADM-007 ~ ADH-007)", 0)
-GAMEB(1994, aodk, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "Aggressors of Dark Kombat / Tsuukai GANGAN Koushinkyoku (ADM-008 ~ ADH-008)", 0)
-GAMEB(1995, whp, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "ADK / SNK", "World Heroes Perfect", 0)
-GAMEB(1995, moshougi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "Shougi no Tatsujin - Master of Shougi", 0)
-GAMEB(1996, overtop, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK", "Over Top", 0)
-GAMEB(1996, ninjamas, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "ADK / SNK", "Ninja Master's - Haoh-ninpo-cho", 0)
-GAMEB(1996, twinspri, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "Twinkle Star Sprites", 0)
-GAMEB(1996, zintrckb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg", "Zintrick / Oshidashi Zentrix (bootleg of CD version)", 0)
+GAMEB(1990, maglord, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Magician Lord (NGM-005)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, maglordh, maglord, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Magician Lord (NGH-005)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, ncombat, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Ninja Combat (NGM-009)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, ncombath, ncombat, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Ninja Combat (NGH-009)", GAME_SUPPORTS_SAVE)
+GAMEB(1990, bjourney, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Blue's Journey / Raguy (ALM-001 ~ ALH-001)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, crsword, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Crossed Swords (ALM-002 ~ ALH-002)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, trally, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Thrash Rally (ALM-003 ~ ALH-003)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, ncommand, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "Ninja Commando", GAME_SUPPORTS_SAVE)
+GAMEB(1992, wh1, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "World Heroes (ALM-005)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, wh1h, wh1, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "World Heroes (ALH-005)", GAME_SUPPORTS_SAVE)
+GAMEB(1992, wh1ha, wh1, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Alpha Denshi Co.", "World Heroes (set 3)", GAME_SUPPORTS_SAVE)
+GAMEB(1993, wh2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK", "World Heroes 2 (ALM-006 ~ ALH-006)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, wh2j, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "World Heroes 2 Jet (ADM-007 ~ ADH-007)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, aodk, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "Aggressors of Dark Kombat / Tsuukai GANGAN Koushinkyoku (ADM-008 ~ ADH-008)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, whp, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "ADK / SNK", "World Heroes Perfect", GAME_SUPPORTS_SAVE)
+GAMEB(1995, moshougi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "Shougi no Tatsujin - Master of Shougi", GAME_SUPPORTS_SAVE)
+GAMEB(1996, overtop, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK", "Over Top", GAME_SUPPORTS_SAVE)
+GAMEB(1996, ninjamas, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "ADK / SNK", "Ninja Master's - Haoh-ninpo-cho", GAME_SUPPORTS_SAVE)
+GAMEB(1996, twinspri, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "ADK / SNK", "Twinkle Star Sprites", GAME_SUPPORTS_SAVE)
+GAMEB(1996, zintrckb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg", "Zintrick / Oshidashi Zentrix (bootleg of CD version)", GAME_SUPPORTS_SAVE)
 
 /* Aicom */
-GAMEB(1994, janshin, neogeo, neogeo, neogeo_full, mjneogeo, mjneogeo, ROT0, "Aicom", "Janshin Densetsu - Quest of Jongmaster", 0)
-GAMEB(1995, pulstar, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Aicom", "Pulstar", 0)
+GAMEB(1994, janshin, neogeo, neogeo, neogeo_full, mjneogeo, mjneogeo, ROT0, "Aicom", "Janshin Densetsu - Quest of Jongmaster", GAME_SUPPORTS_SAVE)
+GAMEB(1995, pulstar, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Aicom", "Pulstar", GAME_SUPPORTS_SAVE)
 
 /* Data East Corporation */
-GAMEB(1993, spinmast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Spin Master / Miracle Adventure", 0)
-GAMEB(1994, wjammers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Windjammers / Flying Power Disc", 0)
-GAMEB(1994, karnovr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Karnov's Revenge / Fighter's History Dynamite", 0)
-GAMEB(1994, strhoop, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Street Hoop / Street Slam / Dunk Dream (DEM-004 ~ DEH-004)", 0)
-GAMEB(1996, ghostlop, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Ghostlop (prototype)", 0)
-GAMEB(1996, magdrop2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Magical Drop II", 0)
-GAMEB(1997, magdrop3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Magical Drop III", 0)
+GAMEB(1993, spinmast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Spin Master / Miracle Adventure", GAME_SUPPORTS_SAVE)
+GAMEB(1994, wjammers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Windjammers / Flying Power Disc", GAME_SUPPORTS_SAVE)
+GAMEB(1994, karnovr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Karnov's Revenge / Fighter's History Dynamite", GAME_SUPPORTS_SAVE)
+GAMEB(1994, strhoop, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Street Hoop / Street Slam / Dunk Dream (DEM-004 ~ DEH-004)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, ghostlop, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Ghostlop (prototype)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, magdrop2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Magical Drop II", GAME_SUPPORTS_SAVE)
+GAMEB(1997, magdrop3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Data East Corporation", "Magical Drop III", GAME_SUPPORTS_SAVE)
 
 /* Eleven */
-GAMEB(2000, nitd, neogeo, neogeo, neogeo_full, neogeo, nitd, ROT0, "Eleven / Gavaking", "Nightmare in the Dark", 0) /* Encrypted GFX */
+GAMEB(2000, nitd, neogeo, neogeo, neogeo_full, neogeo, nitd, ROT0, "Eleven / Gavaking", "Nightmare in the Dark", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
 
 /* Face */
-GAMEB(1994, gururin, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Face", "Gururin", 0)
-GAMEB(1997, miexchng, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Face", "Money Puzzle Exchanger / Money Idol Exchanger", 0)
+GAMEB(1994, gururin, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Face", "Gururin", GAME_SUPPORTS_SAVE)
+GAMEB(1997, miexchng, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Face", "Money Puzzle Exchanger / Money Idol Exchanger", GAME_SUPPORTS_SAVE)
 
 /* Hudson Soft */
-GAMEB(1994, panicbom, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eighting / Hudson Soft", "Panic Bomber", 0)
-GAMEB(1995, kabukikl, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Hudson Soft", "Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den", 0)
-GAMEB(1997, neobombe, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Hudson Soft", "Neo Bomberman", 0)
+GAMEB(1994, panicbom, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eighting / Hudson Soft", "Panic Bomber", GAME_SUPPORTS_SAVE)
+GAMEB(1995, kabukikl, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Hudson Soft", "Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den", GAME_SUPPORTS_SAVE)
+GAMEB(1997, neobombe, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Hudson Soft", "Neo Bomberman", GAME_SUPPORTS_SAVE)
 
 /* Monolith Corp. */
-GAMEB(1990, minasan, neogeo, neogeo, neogeo, mjneogeo, mjneogeo, ROT0, "Monolith Corp.", "Minasan no Okagesamadesu! Dai Sugoroku Taikai (MOM-001 ~ MOH-001)", 0)
-GAMEB(1991, bakatono, neogeo, neogeo, neogeo, mjneogeo, mjneogeo, ROT0, "Monolith Corp.", "Bakatonosama Mahjong Manyuuki (MOM-002 ~ MOH-002)", 0)
+GAMEB(1990, minasan, neogeo, neogeo, neogeo, mjneogeo, mjneogeo, ROT0, "Monolith Corp.", "Minasan no Okagesamadesu! Dai Sugoroku Taikai (MOM-001 ~ MOH-001)", GAME_SUPPORTS_SAVE)
+GAMEB(1991, bakatono, neogeo, neogeo, neogeo, mjneogeo, mjneogeo, ROT0, "Monolith Corp.", "Bakatonosama Mahjong Manyuuki (MOM-002 ~ MOH-002)", GAME_SUPPORTS_SAVE)
 
 /* Nazca */
-GAMEB(1996, turfmast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nazca", "Neo Turf Masters / Big Tournament Golf", 0)
-GAMEB(1996, mslug, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nazca", "Metal Slug - Super Vehicle-001", 0)
+GAMEB(1996, turfmast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nazca", "Neo Turf Masters / Big Tournament Golf", GAME_SUPPORTS_SAVE)
+GAMEB(1996, mslug, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nazca", "Metal Slug - Super Vehicle-001", GAME_SUPPORTS_SAVE)
 
 /* NMK */
-GAMEB(1994, zedblade, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NMK", "Zed Blade / Operation Ragnarok", 0)
+GAMEB(1994, zedblade, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NMK", "Zed Blade / Operation Ragnarok", GAME_SUPPORTS_SAVE)
 
 /* Psikyo */
-GAMEB(1999, s1945p, neogeo, neogeo, neogeo_full, neogeo, s1945p, ROT0, "Psikyo", "Strikers 1945 Plus", 0) /* Encrypted GFX */
+GAMEB(1999, s1945p, neogeo, neogeo, neogeo_full, neogeo, s1945p, ROT0, "Psikyo", "Strikers 1945 Plus", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
 
 /* Sammy */
-GAMEB(1992, viewpoin, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sammy / Aicom", "Viewpoint", 0)
+GAMEB(1992, viewpoin, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sammy / Aicom", "Viewpoint", GAME_SUPPORTS_SAVE)
 
 /* Saurus */
-GAMEB(1995, quizkof, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus (SNK license)", "Quiz King of Fighters (SAM-080 ~ SAH-080)", 0)
-GAMEB(1995, stakwin, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Stakes Winner / Stakes Winner - GI Kinzen Seiha e no Michi", 0)
-GAMEB(1996, ragnagrd, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Ragnagard / Shin-Oh-Ken", 0)
-GAMEB(1996, pgoal, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Pleasure Goal / Futsal - 5 on 5 Mini Soccer (NGM-219)", 0)
-GAMEB(1996, stakwin2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Stakes Winner 2", 0)
-GAMEB(1997, shocktro, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Shock Troopers (set 1)", 0)
-GAMEB(1997, shocktroa, shocktro, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Shock Troopers (set 2)", 0)
-GAMEB(1998, shocktr2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Shock Troopers - 2nd Squad", 0)
-GAMEB(1998, lans2004, shocktr2, neogeo, neogeo, neogeo, lans2004, ROT0, "bootleg", "Lansquenet 2004 (bootleg of Shock Troopers - 2nd Squad)", 0)
-GAMEB(1996, ironclad, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Choutetsu Brikin'ger / Iron Clad (prototype)", 0)
+GAMEB(1995, quizkof, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus (SNK license)", "Quiz King of Fighters (SAM-080 ~ SAH-080)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, stakwin, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Stakes Winner / Stakes Winner - GI Kinzen Seiha e no Michi", GAME_SUPPORTS_SAVE)
+GAMEB(1996, ragnagrd, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Ragnagard / Shin-Oh-Ken", GAME_SUPPORTS_SAVE)
+GAMEB(1996, pgoal, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Pleasure Goal / Futsal - 5 on 5 Mini Soccer (NGM-219)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, stakwin2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Stakes Winner 2", GAME_SUPPORTS_SAVE)
+GAMEB(1997, shocktro, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Shock Troopers (set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(1997, shocktroa, shocktro, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Shock Troopers (set 2)", GAME_SUPPORTS_SAVE)
+GAMEB(1998, shocktr2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Shock Troopers - 2nd Squad", GAME_SUPPORTS_SAVE)
+GAMEB(1998, lans2004, shocktr2, neogeo, neogeo, neogeo, lans2004, ROT0, "bootleg", "Lansquenet 2004 (bootleg of Shock Troopers - 2nd Squad)", GAME_SUPPORTS_SAVE)
+GAMEB(1996, ironclad, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Saurus", "Choutetsu Brikin'ger / Iron Clad (prototype)", GAME_SUPPORTS_SAVE)
 
 /* Sunsoft */
-GAMEB(1995, galaxyfg, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sunsoft", "Galaxy Fight - Universal Warriors", 0)
-GAMEB(1996, wakuwak7, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sunsoft", "Waku Waku 7", 0)
+GAMEB(1995, galaxyfg, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sunsoft", "Galaxy Fight - Universal Warriors", GAME_SUPPORTS_SAVE)
+GAMEB(1996, wakuwak7, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sunsoft", "Waku Waku 7", GAME_SUPPORTS_SAVE)
 
 /* Taito */
 GAMEOB(1994, pbobblen, pbobble, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Taito", "Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083)", 0) /* Official Neo Geo adaptation of the Taito B System original */
 GAMEOB(1994, pbobblenb, pbobble, pbobblen, neogeo, neogeo_full, neogeo, neogeo, ROT0, "bootleg", "Puzzle Bobble / Bust-A-Move (Neo-Geo, bootleg)", 0) /* Bootleg of the MVS port; flatten under the Taito original */
 GAMEOB(1999, pbobbl2n, pbobble2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Taito (SNK license)", "Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo)", 0) /* Official Neo Geo adaptation of the Taito F3 original */
-GAMEB(2003, pnyaa, neogeo, neogeo, neogeo, neogeo, pnyaa, ROT0, "Aiky / Taito", "Pochi and Nyaa (Ver 2.02)", 0)
+GAMEB(2003, pnyaa, neogeo, neogeo, neogeo, neogeo, pnyaa, ROT0, "Aiky / Taito", "Pochi and Nyaa (Ver 2.02)", GAME_SUPPORTS_SAVE)
 
 /* Takara */
-GAMEB(1995, marukodq, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Takara", "Chibi Maruko-chan: Maruko Deluxe Quiz", 0)
+GAMEB(1995, marukodq, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Takara", "Chibi Maruko-chan: Maruko Deluxe Quiz", GAME_SUPPORTS_SAVE)
 
 /* Technos */
-GAMEB(1995, doubledr, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Technos Japan", "Double Dragon (Neo-Geo)", 0)
-GAMEB(1995, gowcaizr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Technos Japan", "Voltage Fighter - Gowcaizer / Choujin Gakuen Gowcaizer", 0)
-GAMEB(1996, sdodgeb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Technos Japan", "Super Dodge Ball / Kunio no Nekketsu Toukyuu Densetsu", 0)
+GAMEB(1995, doubledr, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Technos Japan", "Double Dragon (Neo-Geo)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, gowcaizr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Technos Japan", "Voltage Fighter - Gowcaizer / Choujin Gakuen Gowcaizer", GAME_SUPPORTS_SAVE)
+GAMEB(1996, sdodgeb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Technos Japan", "Super Dodge Ball / Kunio no Nekketsu Toukyuu Densetsu", GAME_SUPPORTS_SAVE)
 
 /* Tecmo */
-GAMEB(1996, twsoc96, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Tecmo", "Tecmo World Soccer '96", 0)
+GAMEB(1996, twsoc96, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Tecmo", "Tecmo World Soccer '96", GAME_SUPPORTS_SAVE)
 
 /* Yumekobo */
-GAMEB(1998, blazstar, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Yumekobo", "Blazing Star", 0)
-GAMEB(1999, preisle2, neogeo, neogeo, neogeo, neogeo, preisle2, ROT0, "Yumekobo / Saurus", "Prehistoric Isle 2", 0) /* Encrypted GFX */
+GAMEB(1998, blazstar, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Yumekobo", "Blazing Star", GAME_SUPPORTS_SAVE)
+GAMEB(1999, preisle2, neogeo, neogeo, neogeo, neogeo, preisle2, ROT0, "Yumekobo / Saurus", "Prehistoric Isle 2", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
 
 /* Viccom */
-GAMEB(1994, fightfev, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Viccom", "Fight Fever / Wang Jung Wang (set 1)", 0)
-GAMEB(1994, fightfeva, fightfev, neogeo, neogeo, neogeo, neogeo, ROT0, "Viccom", "Fight Fever / Wang Jung Wang (set 2)", 0)
+GAMEB(1994, fightfev, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Viccom", "Fight Fever / Wang Jung Wang (set 1)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, fightfeva, fightfev, neogeo, neogeo, neogeo, neogeo, ROT0, "Viccom", "Fight Fever / Wang Jung Wang (set 2)", GAME_SUPPORTS_SAVE)
 
 /* Video System Co. */
-GAMEB(1994, pspikes2, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Power Spikes II (NGM-068)", 0)
-GAMEB(1994, sonicwi2, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Aero Fighters 2 / Sonic Wings 2", 0)
-GAMEB(1995, sonicwi3, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Aero Fighters 3 / Sonic Wings 3", 0)
-GAMEB(1997, popbounc, neogeo, neogeo, neogeo, popbounc, popbounc, ROT0, "Video System Co.", "Pop 'n Bounce / Gapporin", 0)
+GAMEB(1994, pspikes2, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Power Spikes II (NGM-068)", GAME_SUPPORTS_SAVE)
+GAMEB(1994, sonicwi2, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Aero Fighters 2 / Sonic Wings 2", GAME_SUPPORTS_SAVE)
+GAMEB(1995, sonicwi3, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Video System Co.", "Aero Fighters 3 / Sonic Wings 3", GAME_SUPPORTS_SAVE)
+GAMEB(1997, popbounc, neogeo, neogeo, neogeo, popbounc, popbounc, ROT0, "Video System Co.", "Pop 'n Bounce / Gapporin", GAME_SUPPORTS_SAVE)
 
 /* Visco */
-GAMEB(1992, androdun, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Andro Dunos (NGM-049 ~ NGH-049)", 0)
-GAMEB(1995, puzzledp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Puzzle De Pon!", 0)
+GAMEB(1992, androdun, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Andro Dunos (NGM-049 ~ NGH-049)", GAME_SUPPORTS_SAVE)
+GAMEB(1995, puzzledp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Puzzle De Pon!", GAME_SUPPORTS_SAVE)
 GAMEOB(1996, neomrdo, mrdo, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Neo Mr. Do!", 0) /* Enhanced Neo Geo remake of the original Mr. Do! */
-GAMEB(1995, goalx3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Goal! Goal! Goal!", 0)
-GAMEB(1996, neodrift, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Neo Drift Out - New Technology", 0)
-GAMEB(1996, breakers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Breakers", 0)
+GAMEB(1995, goalx3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Goal! Goal! Goal!", GAME_SUPPORTS_SAVE)
+GAMEB(1996, neodrift, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Neo Drift Out - New Technology", GAME_SUPPORTS_SAVE)
+GAMEB(1996, breakers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Breakers", GAME_SUPPORTS_SAVE)
 GAMEOB(1997, puzzldpr, puzzledp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Puzzle De Pon! R!", 0) /* Revised edition of Puzzle De Pon! with new puzzles and gameplay adjustments */
 GAMEOB(1998, breakrev, breakers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Breakers Revenge", 0) /* Enhanced revision of Breakers with additional content and balance changes */
-GAMEB(1998, flipshot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Flip Shot", 0)
-GAMEB(1999, ctomaday, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Captain Tomaday", 0)
-GAMEB(1999, ganryu, neogeo, neogeo, neogeo, neogeo, ganryu, ROT0, "Visco", "Ganryu / Musashi Ganryuki", 0) /* Encrypted GFX */
-GAMEB(2000, bangbead, neogeo, neogeo, neogeo, neogeo, bangbead, ROT0, "Visco", "Bang Bead", 0)
-GAMEB(2000, b2b, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Bang Bang Busters (2010 NCI release)", 0)
+GAMEB(1998, flipshot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Flip Shot", GAME_SUPPORTS_SAVE)
+GAMEB(1999, ctomaday, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Captain Tomaday", GAME_SUPPORTS_SAVE)
+GAMEB(1999, ganryu, neogeo, neogeo, neogeo, neogeo, ganryu, ROT0, "Visco", "Ganryu / Musashi Ganryuki", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
+GAMEB(2000, bangbead, neogeo, neogeo, neogeo, neogeo, bangbead, ROT0, "Visco", "Bang Bead", GAME_SUPPORTS_SAVE)
+GAMEB(2000, b2b, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Bang Bang Busters (2010 NCI release)", GAME_SUPPORTS_SAVE)
 
 /* Mega Enterprise */
-GAMEB(2002, mslug4, neogeo, neogeo, neogeo, neogeo, mslug4, ROT0, "Mega / Noise Factory / Playmore", "Metal Slug 4 (NGM-2630)", 0)
-GAMEB(2002, ms4plus, mslug4, neogeo, neogeo, neogeo, ms4plus, ROT0, "bootleg", "Metal Slug 4 Plus (bootleg)", 0)
+GAMEB(2002, mslug4, neogeo, neogeo, neogeo, neogeo, mslug4, ROT0, "Mega / Noise Factory / Playmore", "Metal Slug 4 (NGM-2630)", GAME_SUPPORTS_SAVE)
+GAMEB(2002, ms4plus, mslug4, neogeo, neogeo, neogeo, ms4plus, ROT0, "bootleg", "Metal Slug 4 Plus (bootleg)", GAME_SUPPORTS_SAVE)
 
 /* Evoga */
-GAMEB(2002, rotd, neogeo, neogeo, neogeo_full, neogeo, rotd, ROT0, "Evoga / Playmore", "Rage of the Dragons (NGM-2640?)", 0)
+GAMEB(2002, rotd, neogeo, neogeo, neogeo_full, neogeo, rotd, ROT0, "Evoga / Playmore", "Rage of the Dragons (NGM-2640?)", GAME_SUPPORTS_SAVE)
 
 /* Atlus */
-GAMEB(2003, matrim, neogeo, neogeo, neogeo_full, neogeo, matrim, ROT0, "Noise Factory / Atlus", "Matrimelee / Shin Gouketsuji Ichizoku Toukon (NGM-2660 ~ NGH-2660)", 0)
+GAMEB(2003, matrim, neogeo, neogeo, neogeo_full, neogeo, matrim, ROT0, "Noise Factory / Atlus", "Matrimelee / Shin Gouketsuji Ichizoku Toukon (NGM-2660 ~ NGH-2660)", GAME_SUPPORTS_SAVE)
 
 /* Breezasoft */
 
@@ -8806,60 +8807,60 @@ GAMEB(2003, matrim, neogeo, neogeo, neogeo_full, neogeo, matrim, ROT0, "Noise Fa
 GAMEOB(1996, crswd2bl, csw2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg (Razoola)", "Crossed Swords 2 (bootleg of CD version)", 0) /* grouped with csw2, the full CD music version of the same game */
 
 /* Kyle Hodgetts */
-GAMEB(2000, diggerma, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kyle Hodgetts", "Digger Man (prototype)", 0)
+GAMEB(2000, diggerma, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kyle Hodgetts", "Digger Man (prototype)", GAME_SUPPORTS_SAVE)
 
 /* NG:DEV.TEAM */
-GAMEB(2005, lasthope, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NG:DEV.TEAM", "Last Hope (bootleg AES to MVS conversion, no coin support)", 0)
+GAMEB(2005, lasthope, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NG:DEV.TEAM", "Last Hope (bootleg AES to MVS conversion, no coin support)", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAMEB(2003, ms5sp, mslug5, neogeo, neogeo, neogeo, ms5plus, ROT0, "hack", "Metal Slug 5 Plus (Super enhanced version)", 0)
-GAMEB(2026, csw2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "pierpa86", "Crossed Swords 2 (full CD music)", 0)
-GAMEB(2014, knightsc, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neobitz", "Knight's Chance", 0)
-GAMEB(2019, xenocris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Bitmap Bureau", "Xeno Crisis (Neo Geo MVS)", 0)
-GAMEB(2021, hypernoi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "M.Priewe", "Hypernoid (2021-11-28)", 0)
-GAMEB(2023, cyborg, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neo Byte Force", "Cyborg Force", 0)
-GAMEB(2024, cbarrel, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neo Byte Force Ltd", "Captain Barrel", 0)
-GAMEB(2024, gladmort, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Pixelheart / ChipsOnSteroids", "Gladmort", 0)
+GAMEB(2003, ms5sp, mslug5, neogeo, neogeo, neogeo, ms5plus, ROT0, "hack", "Metal Slug 5 Plus (Super enhanced version)", GAME_SUPPORTS_SAVE)
+GAMEB(2026, csw2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "pierpa86", "Crossed Swords 2 (full CD music)", GAME_SUPPORTS_SAVE)
+GAMEB(2014, knightsc, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neobitz", "Knight's Chance", GAME_SUPPORTS_SAVE)
+GAMEB(2019, xenocris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Bitmap Bureau", "Xeno Crisis (Neo Geo MVS)", GAME_SUPPORTS_SAVE)
+GAMEB(2021, hypernoi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "M.Priewe", "Hypernoid (2021-11-28)", GAME_SUPPORTS_SAVE)
+GAMEB(2023, cyborg, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neo Byte Force", "Cyborg Force", GAME_SUPPORTS_SAVE)
+GAMEB(2024, cbarrel, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neo Byte Force Ltd", "Captain Barrel", GAME_SUPPORTS_SAVE)
+GAMEB(2024, gladmort, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Pixelheart / ChipsOnSteroids", "Gladmort", GAME_SUPPORTS_SAVE)
 GAMEOB(2025, doubled1, ddragon, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "La Casa De Ruivo / Neo Byte Force", "Double Dragon One (Beta)", 0) /* Unofficial Neo Geo reimagining of the original Double Dragon */
-GAMEB(2022, 19yy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Ichikyu Wai Wai/EKORZ/Elrayzeur", "19YY", 0)
-GAMEB(2025, bpanicdx, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Block Panic DX (2025-01-01)", 0)
+GAMEB(2022, 19yy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Ichikyu Wai Wai/EKORZ/Elrayzeur", "19YY", GAME_SUPPORTS_SAVE)
+GAMEB(2025, bpanicdx, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Block Panic DX (2025-01-01)", GAME_SUPPORTS_SAVE)
 GAMEOB(1990, columnsn, columns, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Jeff Kurtz", "Columns (NeoGeo)(Homebrew)", 0) /* Jeff Kurtz's Neo Geo adaptation of Sega's puzzle game */
 GAMEOB(1990, columnsncd, columns, columnsn, neogeo, neogeo, neogeo, neogeo, ROT0, "Jeff Kurtz", "Columns (CD conversion)", 0) /* CD-derived edition of the homebrew port; flatten under Columns */
-GAMEB(2011, totc, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "FACE Corporation / N.C.I - Le Cortex", "Treasure of the Caribbean", 0)
-GAMEB(2022, teot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "OzzyOuzo", "The Eye of Typhoon (Tsunami Edition, beta 7, 2022-07-31)", 0)
-GAMEB(2023, flapchck, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Flappy Chicken (2023-04-30)", 0)
-GAMEB(2006, ffeast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Rastersoft", "Frog Feast (NeoGeo)", 0)
+GAMEB(2011, totc, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "FACE Corporation / N.C.I - Le Cortex", "Treasure of the Caribbean", GAME_SUPPORTS_SAVE)
+GAMEB(2022, teot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "OzzyOuzo", "The Eye of Typhoon (Tsunami Edition, beta 7, 2022-07-31)", GAME_SUPPORTS_SAVE)
+GAMEB(2023, flapchck, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Flappy Chicken (2023-04-30)", GAME_SUPPORTS_SAVE)
+GAMEB(2006, ffeast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Rastersoft", "Frog Feast (NeoGeo)", GAME_SUPPORTS_SAVE)
 GAMEOB(2025, karnovn, karnov, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "iq132", "Karnov (Neo-Geo port)", 0) /* iq132's Neo Geo port; review curated standalone record */
-GAMEB(2021, looptris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Looptris (2021-12-26)", 0)
-GAMEB(2022, looptrsp, looptris, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Looptris Plus (2022-12-24)", 0)
+GAMEB(2021, looptris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Looptris (2021-12-26)", GAME_SUPPORTS_SAVE)
+GAMEB(2022, looptrsp, looptris, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Looptris Plus (2022-12-24)", GAME_SUPPORTS_SAVE)
 GAMEOB(2010, neopang, pang, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "CeL", "Neo Pang", 0) /* Homebrew Neo Geo adaptation of Mitchell's arcade game */
-GAMEB(2002, neopong, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neodev", "Neo Pong (v1.1)", GAME_IMPERFECT_GRAPHICS)
+GAMEB(2002, neopong, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neodev", "Neo Pong (v1.1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAMEOB(2008, ngtetris, tetris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Crim/Stephen", "NeoGeo 2-Player Tetris", 0) /* Homebrew two-player Neo Geo implementation of Tetris */
-GAMEB(2020, nsmb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "OzzyOuzo", "New! Super Mario Bros.", 0)
-GAMEB(2012, timesup, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NGF Dev. Inc", "Time's Up!", 0)
-GAMEB(2018, cnbe2018, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Codename: Blut Engel (2018-09-05)", 0)
-GAMEB(2019, caravan, neogeo, neogeo, neogeo, neogeo, neogeo, ROT270, "Fullset", "Project Neon Caravan Edition (Prealpha 0.4.19)", 0)
-GAMEB(2025, wrldracr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "World Racer (2025-11-14)", 0)
-GAMEB(2023, yoyoshkn, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Dr Ludos", "Yo-Yo Shuriken", 0)
-GAMEB(2021, abyssal, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kako Eimon", "Abyssal Infants", 0)
-GAMEB(2021, neo2048, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nicole Branagan", "Neo 2048", 0)
-GAMEB(2026, violentv, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Balek Corp", "Violent Vengeance: the universe hero (beta 3.28, 2026-02-01)", 0)
-GAMEB(2026, blueandr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kaiju Wasp", "Blue and Red Fight the Robots v1.7", 0)
-GAMEB(2026, arena2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Delarfab", "Arena 2", 0)
-GAMEB(2026, 7wonders, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Seven Wonders Puzzles v1.0.2", 0)
-GAMEB(2026, maiya, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Maiya: Super Nature Girl v4.1.0", 0)
-GAMEB(2026, maiyaluna, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Maiya & Luna v2.0.2", 0)
-GAMEB(2026, nosignal, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "No Signal Z Alpha v3.0.1", 0)
-GAMEB(2026, shadowlf, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Shadow League Fighting v3.3.2", 0)
-GAMEB(2022, mslug5ast, neogeo, neogeo, neogeo, neogeo, mslug5ast, ROT0, "CB, Willnie", "Metal Slug Asteroids", 0)
+GAMEB(2020, nsmb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "OzzyOuzo", "New! Super Mario Bros.", GAME_SUPPORTS_SAVE)
+GAMEB(2012, timesup, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NGF Dev. Inc", "Time's Up!", GAME_SUPPORTS_SAVE)
+GAMEB(2018, cnbe2018, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Codename: Blut Engel (2018-09-05)", GAME_SUPPORTS_SAVE)
+GAMEB(2019, caravan, neogeo, neogeo, neogeo, neogeo, neogeo, ROT270, "Fullset", "Project Neon Caravan Edition (Prealpha 0.4.19)", GAME_SUPPORTS_SAVE)
+GAMEB(2025, wrldracr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "World Racer (2025-11-14)", GAME_SUPPORTS_SAVE)
+GAMEB(2023, yoyoshkn, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Dr Ludos", "Yo-Yo Shuriken", GAME_SUPPORTS_SAVE)
+GAMEB(2021, abyssal, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kako Eimon", "Abyssal Infants", GAME_SUPPORTS_SAVE)
+GAMEB(2021, neo2048, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nicole Branagan", "Neo 2048", GAME_SUPPORTS_SAVE)
+GAMEB(2026, violentv, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Balek Corp", "Violent Vengeance: the universe hero (beta 3.28, 2026-02-01)", GAME_SUPPORTS_SAVE)
+GAMEB(2026, blueandr, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kaiju Wasp", "Blue and Red Fight the Robots v1.7", GAME_SUPPORTS_SAVE)
+GAMEB(2026, arena2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Delarfab", "Arena 2", GAME_SUPPORTS_SAVE)
+GAMEB(2026, 7wonders, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Seven Wonders Puzzles v1.0.2", GAME_SUPPORTS_SAVE)
+GAMEB(2026, maiya, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Maiya: Super Nature Girl v4.1.0", GAME_SUPPORTS_SAVE)
+GAMEB(2026, maiyaluna, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Maiya & Luna v2.0.2", GAME_SUPPORTS_SAVE)
+GAMEB(2026, nosignal, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "No Signal Z Alpha v3.0.1", GAME_SUPPORTS_SAVE)
+GAMEB(2026, shadowlf, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Shadow League Fighting v3.3.2", GAME_SUPPORTS_SAVE)
+GAMEB(2022, mslug5ast, neogeo, neogeo, neogeo, neogeo, mslug5ast, ROT0, "CB, Willnie", "Metal Slug Asteroids", GAME_SUPPORTS_SAVE)
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
-GAMEB(2026, centuryxi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Century XI: The Road to 2030 v4.0.0", 0)
-GAMEB(2026, warriorm, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NK Home Entertainment", "Warrior Man v6", 0)
-GAMEB(2026, seraph, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nasprich", "Seraph Zero", 0)
-GAMEB(2026, veilriot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "The SEGA Shop", "Veil Riot", 0)
-GAMEB(2026, 1stdef, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "theSEGAshop", "1st Defence: The Final Upgrade", 0)
-GAMEB(2026, fixfelng, fixfelc2, neogeo, neogeo_full, neogeo, neogeo, ROT270, "Zanac", "Fix-It Felix Jr. (Neo Geo)", 0)
+GAMEB(2026, centuryxi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Eagle Software", "Century XI: The Road to 2030 v4.0.0", GAME_SUPPORTS_SAVE)
+GAMEB(2026, warriorm, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NK Home Entertainment", "Warrior Man v6", GAME_SUPPORTS_SAVE)
+GAMEB(2026, seraph, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Nasprich", "Seraph Zero", GAME_SUPPORTS_SAVE)
+GAMEB(2026, veilriot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "The SEGA Shop", "Veil Riot", GAME_SUPPORTS_SAVE)
+GAMEB(2026, 1stdef, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "theSEGAshop", "1st Defence: The Final Upgrade", GAME_SUPPORTS_SAVE)
+GAMEB(2026, fixfelng, fixfelc2, neogeo, neogeo_full, neogeo, neogeo, ROT270, "Zanac", "Fix-It Felix Jr. (Neo Geo)", GAME_SUPPORTS_SAVE)
 

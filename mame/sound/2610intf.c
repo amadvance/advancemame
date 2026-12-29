@@ -203,6 +203,8 @@ static void* ym2610b_start(int sndindex, int clock, const void* config)
 	info->chip = YM2610Init(info, sndindex, clock, rate,
 			pcmbufa, pcmsizea, pcmbufb, pcmsizeb,
 			TimerHandler, IRQHandler, &psgintf);
+
+	state_save_register_func_postload_ptr(ym2610_postload, info);
 	if (info->chip)
 		return info;
 

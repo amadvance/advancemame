@@ -43,6 +43,36 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
+/**
+ * The registers that an instruction can use as operand
+ *
+ * The core can stop in the middle of an instruction, and the pointers to its
+ * operand are saved in the states as indexes in these tables.
+ */
+static PAIR16* const hd6309_reg16_table[] = { 0, &hd6309.d, &hd6309.x, &hd6309.y, &hd6309.u, &hd6309.s, &hd6309.pc, &hd6309.w, &hd6309.v, &hd6309.temp };
+static UINT8* const hd6309_reg8_table[] = { 0, &hd6309.d.b.h, &hd6309.d.b.l, &hd6309.w.b.h, &hd6309.w.b.l, &hd6309.cc, &hd6309.dp, &hd6309.md, &hd6309.temp.b.l };
+
+static void hd6309_presave(void)
+{
+	unsigned i;
+
+	hd6309.reg16_index = 0;
+	for (i = 1; i < sizeof(hd6309_reg16_table) / sizeof(hd6309_reg16_table[0]); ++i)
+		if (m_reg16 == hd6309_reg16_table[i])
+			hd6309.reg16_index = i;
+
+	hd6309.reg8_index = 0;
+	for (i = 1; i < sizeof(hd6309_reg8_table) / sizeof(hd6309_reg8_table[0]); ++i)
+		if (m_reg8 == hd6309_reg8_table[i])
+			hd6309.reg8_index = i;
+}
+
+static void hd6309_postload(void)
+{
+	m_reg16 = hd6309_reg16_table[hd6309.reg16_index];
+	m_reg8 = hd6309_reg8_table[hd6309.reg8_index];
+}
+
 static void hd6309_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	hd6309.irq_callback = irqcallback;
@@ -65,6 +95,17 @@ static void hd6309_init(int index, int clock, const void* config, int (*irqcallb
 	state_save_register_item("hd6309", index, hd6309.firq_line);
 	state_save_register_item("hd6309", index, hd6309.irq_line);
 	state_save_register_item("hd6309", index, hd6309.lds_encountered);
+	state_save_register_item("hd6309", index, hd6309.temp.w);
+	state_save_register_item("hd6309", index, hd6309.opcode);
+	state_save_register_item("hd6309", index, hd6309.ea.w);
+	state_save_register_item("hd6309", index, hd6309.addressing_mode);
+	state_save_register_item("hd6309", index, hd6309.reg);
+	state_save_register_item("hd6309", index, hd6309.cond);
+	state_save_register_item("hd6309", index, hd6309.temp_im);
+	state_save_register_item("hd6309", index, hd6309.reg16_index);
+	state_save_register_item("hd6309", index, hd6309.reg8_index);
+	state_save_register_func_presave(hd6309_presave);
+	state_save_register_func_postload(hd6309_postload);
 }
 
 static void hd6309_reset(void)

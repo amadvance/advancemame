@@ -7,6 +7,7 @@
 struct sample_channel {
 	sound_stream* stream;
 	INT16* source;
+	INT16* raw_source; /* last data of sample_start_raw() */
 	INT32 source_length;
 	INT32 source_num;
 	UINT32 pos;
@@ -14,6 +15,7 @@ struct sample_channel {
 	UINT32 step;
 	UINT8 loop;
 	UINT8 paused;
+	UINT8 raw; /* set if the source is raw_source */
 };
 
 struct samples_info {
@@ -243,6 +245,7 @@ void sample_start(int channel, int samplenum, int loop)
 	chan->source = sample->data;
 	chan->source_length = sample->length;
 	chan->source_num = sample->data ? samplenum : -1;
+	chan->raw = 0;
 	chan->pos = 0;
 	chan->frac = 0;
 	chan->step = ((INT64)sample->frequency << FRAC_BITS) / Machine->sample_rate;
@@ -264,6 +267,8 @@ void sample_start_raw(int channel, INT16* sampledata, int samples, int frequency
 
 	/* update the parameters */
 	chan->source = sampledata;
+	chan->raw_source = sampledata;
+	chan->raw = 1;
 	chan->source_length = samples;
 	chan->source_num = -1;
 	chan->pos = 0;
@@ -331,6 +336,7 @@ void sample_stop(int channel)
 	stream_update(chan->stream, 0);
 	chan->source = NULL;
 	chan->source_num = -1;
+	chan->raw = 0;
 }
 
 int sample_playing(int channel)
@@ -393,6 +399,7 @@ static void sample_update_sound(void* param, stream_sample_t** inputs, stream_sa
 				else {
 					chan->source = NULL;
 					chan->source_num = -1;
+					chan->raw = 0;
 					if (length > 0)
 						memset(buffer, 0, length * sizeof(*buffer));
 					break;
@@ -423,6 +430,9 @@ static void samples_postload(void* param)
 			chan->source_length = sample->length;
 			if (!sample->data)
 				chan->source_num = -1;
+		} else {
+			/* a sample playing before the load must stop */
+			chan->source = chan->raw ? chan->raw_source : NULL;
 		}
 
 		/* validate the position against the length in case the sample is smaller */
@@ -432,6 +442,7 @@ static void samples_postload(void* param)
 			else {
 				chan->source = NULL;
 				chan->source_num = -1;
+				chan->raw = 0;
 			}
 		}
 	}
@@ -462,6 +473,8 @@ static void* samples_start(int sndindex, int clock, const void* config)
 		info->channel[i].step = 0;
 		info->channel[i].loop = 0;
 		info->channel[i].paused = 0;
+		info->channel[i].raw_source = NULL;
+		info->channel[i].raw = 0;
 
 		/* register with the save state system */
 		state_save_register_item("samples", i, info->channel[i].source_length);
@@ -471,6 +484,7 @@ static void* samples_start(int sndindex, int clock, const void* config)
 		state_save_register_item("samples", i, info->channel[i].step);
 		state_save_register_item("samples", i, info->channel[i].loop);
 		state_save_register_item("samples", i, info->channel[i].paused);
+		state_save_register_item("samples", i, info->channel[i].raw);
 	}
 	state_save_register_func_postload_ptr(samples_postload, info);
 

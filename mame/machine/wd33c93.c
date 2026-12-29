@@ -18,7 +18,6 @@
  *   the phase following the command is derived here from its opcode.
  * - The temporary input buffer has room for one more sector, as the CD-ROM
  *   device always transfers whole sectors.
- * - No save state support, as in MAME 0.121.
  */
 
 #include "driver.h"
@@ -791,7 +790,17 @@ extern void wd33c93_init(struct WD33C93interface* interface)
 	scsi_data.cmd_timer = timer_alloc(wd33c93_complete_cb);
 
 	scsi_data.temp_input = auto_malloc(TEMP_INPUT_LEN + 2048);
+	memset(scsi_data.temp_input, 0, TEMP_INPUT_LEN + 2048);
 
+	state_save_register_item("wd33c93", 0, scsi_data.sasr);
+	state_save_register_item_array("wd33c93", 0, scsi_data.regs);
+	state_save_register_item_array("wd33c93", 0, scsi_data.fifo);
+	state_save_register_item("wd33c93", 0, scsi_data.fifo_pos);
+	state_save_register_item_pointer("wd33c93", 0, scsi_data.temp_input, TEMP_INPUT_LEN + 2048);
+	state_save_register_item("wd33c93", 0, scsi_data.temp_input_pos);
+	state_save_register_item("wd33c93", 0, scsi_data.busphase);
+	state_save_register_item("wd33c93", 0, scsi_data.identify);
+	state_save_register_item("wd33c93", 0, scsi_data.read_pending);
 }
 
 void wd33c93_get_dma_data(int bytes, UINT8* pData)

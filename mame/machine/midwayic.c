@@ -134,6 +134,12 @@ static void generate_serial_data(int upper)
 void midway_serial_pic_init(int upper)
 {
 	generate_serial_data(upper);
+
+	state_save_register_global(serial.buffer);
+	state_save_register_global(serial.index);
+	state_save_register_global(serial.status);
+	state_save_register_global(serial.bits);
+	state_save_register_global(serial.ormask);
 }
 
 void midway_serial_pic_reset_w(int state)

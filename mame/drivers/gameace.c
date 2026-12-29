@@ -80,11 +80,8 @@ static WRITE8_HANDLER(gameace_video_w)
 
 static void gameace_postload(void)
 {
-	int i;
 	gameace_bank_w(0, gameace_bank);
 	tilemap_mark_all_tiles_dirty(gameace_tilemap);
-	for (i = 0; i < 0x1000; i += 2)
-		gameace_update_color(i);
 }
 
 static VIDEO_START(gameace)

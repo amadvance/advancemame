@@ -70,6 +70,17 @@ INLINE void psxwritebyte(UINT32 n_address, UINT8 n_data)
 	*((UINT8*)g_p_n_psxram + BYTE4_XOR_LE(n_address)) = n_data;
 }
 
+/* the banks set with an offset in a memory region, to restore them from the save states */
+static int zn_bank_region[ 11 ];
+static UINT32 zn_bank_offset[ 11 ];
+
+static void zn_set_bank(int bank, int region, UINT32 offset)
+{
+	zn_bank_region[ bank ] = region;
+	zn_bank_offset[ bank ] = offset;
+	memory_set_bankptr(bank, memory_region(region) + offset);
+}
+
 static UINT32 m_n_znsecsel;
 static UINT32 m_b_znsecport;
 static int m_n_dip_bit;
@@ -286,6 +297,23 @@ static void znmcu_reset(void)
 	timer_adjust(znmcu_timer, TIME_NEVER, 0, 0);
 }
 
+/**
+ * Select the device on the serial port
+ */
+static void znsecsel_update_handler(void)
+{
+	if ((m_n_znsecsel & 0x80) == 0)
+		psx_sio_install_handler(0, sio_pad_handler);
+	else if ((m_n_znsecsel & 0x08) == 0)
+		psx_sio_install_handler(0, sio_znsec1_handler);
+	else if ((m_n_znsecsel & 0x04) == 0)
+		psx_sio_install_handler(0, sio_znsec0_handler);
+	else if (znmcu_enabled)
+		psx_sio_install_handler(0, sio_znmcu_handler);
+	else
+		psx_sio_install_handler(0, sio_dip_handler);
+}
+
 static WRITE32_HANDLER(znsecsel_w)
 {
 	COMBINE_DATA(&m_n_znsecsel);
@@ -293,18 +321,17 @@ static WRITE32_HANDLER(znsecsel_w)
 	/* deselecting the dips mcu cancels the pending ack pulses */
 	timer_adjust(dip_timer, TIME_NEVER, 0, 0);
 
+	znsecsel_update_handler();
+
 	if ((m_n_znsecsel & 0x80) == 0) {
-		psx_sio_install_handler(0, sio_pad_handler);
+		/* the pads need no preparation */
 	} else if ((m_n_znsecsel & 0x08) == 0) {
 		znsec_start(1);
-		psx_sio_install_handler(0, sio_znsec1_handler);
 		psx_sio_input(0, PSX_SIO_IN_DSR, 0);
 	} else if ((m_n_znsecsel & 0x04) == 0) {
 		znsec_start(0);
-		psx_sio_install_handler(0, sio_znsec0_handler);
 		psx_sio_input(0, PSX_SIO_IN_DSR, 0);
 	} else if (znmcu_enabled) {
-		psx_sio_install_handler(0, sio_znmcu_handler);
 		/* drop the DSR left active by the pad reads: the games wait for the */
 		/* interrupt of its rising edge, without it Zooo times out and takes */
 		/* the DIP switches as all on, booting in the test mode */
@@ -318,7 +345,6 @@ static WRITE32_HANDLER(znsecsel_w)
 		m_n_dip_byte = 0;
 		m_b_lastclock = 1;
 
-		psx_sio_install_handler(0, sio_dip_handler);
 		psx_sio_input(0, PSX_SIO_IN_DSR, 0);
 
 		timer_adjust(dip_timer, TIME_IN_USEC(50), 1, 0);
@@ -475,9 +501,22 @@ static NVRAM_HANDLER(zn_eeprom)
 	}
 }
 
+static void zn_postload(void)
+{
+	int i;
+
+	for ( i = 0; i < 11; ++i )
+		if (zn_bank_region[ i ])
+			memory_set_bankptr(i, memory_region(zn_bank_region[ i ]) + zn_bank_offset[ i ]);
+
+	znsecsel_update_handler();
+}
+
 static void zn_driver_init(void)
 {
 	znmcu_enabled = 0;
+	m_n_znsecsel = 0;
+	memset(zn_bank_region, 0, sizeof(zn_bank_region));
 	psx_driver_init();
 
 	dip_timer = timer_alloc(dip_timer_fired);
@@ -487,6 +526,15 @@ static void zn_driver_init(void)
 		znsec_init(1, memory_region(REGION_USER5));
 	}
 	psx_sio_install_handler(0, sio_pad_handler);
+
+	state_save_register_global_array(zn_bank_region);
+	state_save_register_global_array(zn_bank_offset);
+	state_save_register_global(m_n_znsecsel);
+	state_save_register_global(m_b_znsecport);
+	state_save_register_global(m_n_dip_bit);
+	state_save_register_global(m_n_dip_byte);
+	state_save_register_global(m_b_lastclock);
+	state_save_register_func_postload(zn_postload);
 }
 
 static struct PSXSPUinterface psxspu_interface =
@@ -629,12 +677,12 @@ static READ32_HANDLER(capcom_kickharness2_r)
 
 static WRITE32_HANDLER(bank_coh1000c_w)
 {
-	memory_set_bankptr(2, memory_region(REGION_USER2) + 0x400000 + (data * 0x400000));
+	zn_set_bank(2, REGION_USER2, 0x400000 + (data * 0x400000));
 }
 
 static WRITE8_HANDLER(qsound_bankswitch_w)
 {
-	memory_set_bankptr(10, memory_region(REGION_CPU2) + 0x10000 + ((data & 0x0f) * 0x4000));
+	zn_set_bank(10, REGION_CPU2, 0x10000 + ((data & 0x0f) * 0x4000));
 }
 
 static INTERRUPT_GEN(qsound_interrupt)
@@ -674,9 +722,9 @@ DRIVER_INIT(coh1000c)
 
 MACHINE_RESET(coh1000c)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2)); /* fixed game rom */
-	memory_set_bankptr(2, memory_region(REGION_USER2) + 0x400000); /* banked game rom */
-	memory_set_bankptr(3, memory_region(REGION_USER3)); /* country rom */
+	zn_set_bank(1, REGION_USER2, 0); /* fixed game rom */
+	zn_set_bank(2, REGION_USER2, 0x400000); /* banked game rom */
+	zn_set_bank(3, REGION_USER3, 0); /* country rom */
 	zn_machine_init();
 }
 
@@ -932,7 +980,7 @@ MACHINE_DRIVER_END
  */
 static WRITE32_HANDLER(bank_coh3002c_w)
 {
-	memory_set_bankptr(2, memory_region(REGION_USER2) + 0x400000 + (data * 0x400000));
+	zn_set_bank(2, REGION_USER2, 0x400000 + (data * 0x400000));
 }
 
 DRIVER_INIT(coh3002c)
@@ -950,9 +998,9 @@ DRIVER_INIT(coh3002c)
 
 MACHINE_RESET(coh3002c)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2)); /* fixed game rom */
-	memory_set_bankptr(2, memory_region(REGION_USER2) + 0x400000); /* banked game rom */
-	memory_set_bankptr(3, memory_region(REGION_USER3)); /* country rom */
+	zn_set_bank(1, REGION_USER2, 0); /* fixed game rom */
+	zn_set_bank(2, REGION_USER2, 0x400000); /* banked game rom */
+	zn_set_bank(3, REGION_USER3, 0); /* country rom */
 	zn_machine_init();
 }
 
@@ -1298,6 +1346,7 @@ static WRITE32_HANDLER(taitofx1a_ymsound_w)
 DRIVER_INIT(coh1000ta)
 {
 	taitofx1_eeprom_size1 = 0x200; taitofx1_eeprom1 = auto_malloc(taitofx1_eeprom_size1);
+	state_save_register_item_pointer("zn", 0, taitofx1_eeprom1, taitofx1_eeprom_size1);
 
 	taitofx1_install_rom_banks();
 	if (taitofx1_rom_banks) {
@@ -1917,6 +1966,8 @@ static void taitogn_init(int card, int has_zoom, int variant)
 	state_save_register_item("taitogn", 0, gnet_control2);
 	state_save_register_item("taitogn", 0, gnet_control3);
 	state_save_register_item("taitogn", 0, gnet_jp1);
+	state_save_register_item("taitogn", 0, gnet_jp1_auto);
+	state_save_register_item("taitogn", 0, gnet_flash_write_time);
 	state_save_register_item("taitogn", 0, gnet_zoom_reset);
 	state_save_register_item("taitogn", 0, gnet_zn2_spu_hack);
 	state_save_register_item("taitogn", 0, zn_coin);
@@ -2318,7 +2369,7 @@ DRIVER_INIT(coh1000w)
 
 MACHINE_RESET(coh1000w)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2));
+	zn_set_bank(1, REGION_USER2, 0);
 	zn_machine_init();
 	atari_irqctrl = 0;
 	atari_latch = 0;
@@ -2504,7 +2555,7 @@ static WRITE32_HANDLER(coh1002e_bank_w)
 {
 	znsecsel_w(offset, data, mem_mask);
 
-	memory_set_bankptr(1, memory_region(REGION_USER2) + ((data & 3) * 0x800000));
+	zn_set_bank(1, REGION_USER2, ((data & 3) * 0x800000));
 }
 
 static WRITE32_HANDLER(coh1002e_latch_w)
@@ -2527,7 +2578,7 @@ DRIVER_INIT(coh1002e)
 
 MACHINE_RESET(coh1002e)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2)); /* banked game rom */
+	zn_set_bank(1, REGION_USER2, 0); /* banked game rom */
 	zn_machine_init();
 }
 
@@ -3039,6 +3090,10 @@ DRIVER_INIT(coh1000a)
 		memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x1fbfff80, 0x1fbfff83, 0, 0, nbajamex_80_r);
 
 		rax_init(REGION_SOUND1);
+		state_save_register_global_pointer(nbajamex_eeprom, nbajamex_eeprom_size);
+		state_save_register_global_array(nbajamex_curr_rombank);
+		state_save_register_global_array(nbajamex_entry);
+		state_save_register_global(nbajamex_bankmode);
 	}
 
 	if ((!strcmp(Machine->gamedrv->name, "jdredd")) ||
@@ -3059,7 +3114,7 @@ DRIVER_INIT(coh1000a)
 
 MACHINE_RESET(coh1000a)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2)); /* fixed game rom */
+	zn_set_bank(1, REGION_USER2, 0); /* fixed game rom */
 	nbajamex_curr_rombank[ 0 ] = 0;
 	nbajamex_curr_rombank[ 1 ] = 0;
 	nbajamex_bankmode = 0;
@@ -3238,7 +3293,7 @@ MACHINE_DRIVER_END
  */
 static WRITE32_HANDLER(coh1001l_bnk_w)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2) + (((data >> 16) & 3) * 0x800000));
+	zn_set_bank(1, REGION_USER2, (((data >> 16) & 3) * 0x800000));
 }
 
 DRIVER_INIT(coh1001l)
@@ -3251,7 +3306,7 @@ DRIVER_INIT(coh1001l)
 
 MACHINE_RESET(coh1001l)
 {
-	memory_set_bankptr(1, memory_region(REGION_USER2)); /* banked rom */
+	zn_set_bank(1, REGION_USER2, 0); /* banked rom */
 	zn_machine_init();
 }
 
@@ -3305,9 +3360,8 @@ MACHINE_DRIVER_END
  */
 static WRITE32_HANDLER(coh1002v_bnk_w)
 {
-	UINT8* region = memory_region(REGION_USER3);
-	if (region) {
-		memory_set_bankptr(2, region + ((data & 0xff) * 0x100000));
+	if (memory_region(REGION_USER3)) {
+		zn_set_bank(2, REGION_USER3, (data & 0xff) * 0x100000);
 	}
 }
 
@@ -3327,10 +3381,10 @@ DRIVER_INIT(coh1002v)
 MACHINE_RESET(coh1002v)
 {
 	if (memory_region(REGION_USER2)) {
-		memory_set_bankptr(1, memory_region(REGION_USER2)); /* fixed game rom */
+		zn_set_bank(1, REGION_USER2, 0); /* fixed game rom */
 	}
 	if (memory_region(REGION_USER3)) {
-		memory_set_bankptr(2, memory_region(REGION_USER3)); /* banked rom */
+		zn_set_bank(2, REGION_USER3, 0); /* banked rom */
 	}
 	zn_machine_init();
 }
@@ -7274,23 +7328,23 @@ SYSTEM_BIOS_END
 /* it in every zip file */
 BIOSB(1995, coh1000c, 0, coh1000c, coh1000c, capcom6b, coh1000c, ROT0, "Capcom", "Capcom ZN-1", 0)
 
-GAMEB(1995, ts2, coh1000c, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Europe 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2u, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2ua, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2j, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1995, ts2ja, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, starglad, coh1000c, coh1000c, coh1000c, capcom4b, coh1000c, ROT0, "Capcom", "Star Gladiator Episode I: Final Crusade (USA 960627)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, stargladj, starglad, coh1000c, coh1000c, capcom4b, coh1000c, ROT0, "Capcom", "Star Gladiator Episode I: Final Crusade (Japan 960627)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, glpracr, coh1000c, coh1000c, coh1000c_320x240, glpracr, coh1000c, ROT0, "Tecmo", "Gallop Racer (English Ver 10.17.K)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, glpracrj, glpracr, coh1000c, coh1000c_320x240, glpracr, coh1000c, ROT0, "Tecmo", "Gallop Racer (Japanese Ver 9.01.12)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfex, coh1000c, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Europe 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfexu, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (USA 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfexa, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Asia 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1996, sfexj, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Japan 961130)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexp, coh1000c, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexpu1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexpj, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sfexpj1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1995, ts2, coh1000c, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Europe 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1995, ts2u, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1995, ts2ua, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (USA 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1995, ts2j, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1995, ts2ja, ts2, coh1000c, coh1000c, capcom2x3b, coh1000c, ROT0, "Capcom / Takara", "Battle Arena Toshinden 2 (Japan 951124, 32Mb mask ROMs)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, starglad, coh1000c, coh1000c, coh1000c, capcom4b, coh1000c, ROT0, "Capcom", "Star Gladiator Episode I: Final Crusade (USA 960627)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, stargladj, starglad, coh1000c, coh1000c, capcom4b, coh1000c, ROT0, "Capcom", "Star Gladiator Episode I: Final Crusade (Japan 960627)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, glpracr, coh1000c, coh1000c, coh1000c_320x240, glpracr, coh1000c, ROT0, "Tecmo", "Gallop Racer (English Ver 10.17.K)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, glpracrj, glpracr, coh1000c, coh1000c_320x240, glpracr, coh1000c, ROT0, "Tecmo", "Gallop Racer (Japanese Ver 9.01.12)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, sfex, coh1000c, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Europe 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, sfexu, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (USA 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, sfexa, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Asia 961219)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1996, sfexj, sfex, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX (Japan 961130)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, sfexp, coh1000c, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, sfexpu1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (USA 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, sfexpj, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970407)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, sfexpj1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Capcom / Arika", "Street Fighter EX Plus (Japan 970311)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Capcom ZN2 */
 
@@ -7299,34 +7353,34 @@ GAMEB(1997, sfexpj1, sfexp, coh1000c, coh1002c, capcom2x3b, coh1000c, ROT0, "Cap
 /* it in every zip file */
 BIOS(1997, coh3002c, 0, coh3002c, capcom6b, coh3002c, ROT0, "Capcom", "Capcom ZN-2", 0)
 
-GAME(1997, rvschool, coh3002c, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (Europe 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, rvschoolu, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (USA 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, rvschoola, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (Asia 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, jgakuen, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Shiritsu Justice Gakuen: Legion of Heroes (Japan 971216)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, jgakuen1, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Shiritsu Justice Gakuen: Legion of Heroes (Japan 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2, coh3002c, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Europe 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2u, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980526)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2u1, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2a, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Asia 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2h, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Hispanic 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, sfex2j, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Japan 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, plsmaswd, coh3002c, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Plasma Sword: Nightmare of Bilstein (USA 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, plsmaswda, plsmaswd, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Plasma Sword: Nightmare of Bilstein (Asia 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, stargld2, plsmaswd, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Star Gladiator 2: Nightmare of Bilstein (Japan 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, tgmj, coh3002c, coh3002c_320x240, tgmj, coh3002c, ROT0, "Arika / Capcom", "Tetris: The Grand Master (Japan 980710)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, techromn, coh3002c, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (Europe 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, techromnu, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (USA 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, techromna, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (Asia 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, kikaioh, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Choukou Senki Kikaioh (Japan 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2p, coh3002c, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Europe 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2pu, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (USA 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2pa, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Asia 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2ph, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Hispanic 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, sfex2pj, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Japan 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, strider2, coh3002c, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (Europe 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, strider2u, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (USA 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, strider2a, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (Asia 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, shiryu2, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider Hiryu 2 (Japan 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1997, rvschool, coh3002c, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (Europe 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, rvschoolu, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (USA 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, rvschoola, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Rival Schools: United By Fate (Asia 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, jgakuen, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Shiritsu Justice Gakuen: Legion of Heroes (Japan 971216)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, jgakuen1, rvschool, coh3002c_512x480, capcom4b, coh3002c, ROT0, "Capcom", "Shiritsu Justice Gakuen: Legion of Heroes (Japan 971117)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, sfex2, coh3002c, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Europe 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, sfex2u, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980526)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, sfex2u1, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (USA 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, sfex2a, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Asia 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, sfex2h, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Hispanic 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, sfex2j, sfex2, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 (Japan 980312)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, plsmaswd, coh3002c, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Plasma Sword: Nightmare of Bilstein (USA 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, plsmaswda, plsmaswd, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Plasma Sword: Nightmare of Bilstein (Asia 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, stargld2, plsmaswd, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Star Gladiator 2: Nightmare of Bilstein (Japan 980316)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, tgmj, coh3002c, coh3002c_320x240, tgmj, coh3002c, ROT0, "Arika / Capcom", "Tetris: The Grand Master (Japan 980710)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, techromn, coh3002c, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (Europe 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, techromnu, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (USA 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, techromna, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Tech Romancer (Asia 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, kikaioh, techromn, coh3002c, plsmaswd, coh3002c, ROT0, "Capcom", "Choukou Senki Kikaioh (Japan 980914)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sfex2p, coh3002c, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Europe 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sfex2pu, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (USA 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sfex2pa, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Asia 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sfex2ph, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Hispanic 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sfex2pj, sfex2p, coh3002c, capcom2x3b, coh3002c, ROT0, "Capcom / Arika", "Street Fighter EX2 Plus (Japan 990611)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, strider2, coh3002c, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (Europe 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, strider2u, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (USA 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, strider2a, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider 2 (Asia 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, shiryu2, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capcom", "Strider Hiryu 2 (Japan 991213)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Atari */
 
@@ -7335,7 +7389,7 @@ GAME(1999, shiryu2, strider2, coh3002c_320x240, strider2, coh3002c, ROT0, "Capco
 /* it in every zip file */
 BIOS(1995, coh1000w, 0, coh1000w, zn, coh1000w, ROT0, "Atari", "Time Warner ZN-1", 0)
 
-GAME(1997, primrag2, coh1000w, coh1000w, primrag2, coh1000w, ROT0, "Atari", "Primal Rage II (Test Version 0.36a)", 0)
+GAME(1997, primrag2, coh1000w, coh1000w, primrag2, coh1000w, ROT0, "Atari", "Primal Rage II (Test Version 0.36a)", GAME_SUPPORTS_SAVE)
 
 /* Acclaim */
 
@@ -7344,10 +7398,10 @@ GAME(1997, primrag2, coh1000w, coh1000w, primrag2, coh1000w, ROT0, "Atari", "Pri
 /* it in every zip file */
 BIOS(1995, coh1000a, 0, coh1000a, zn, coh1000a, ROT0, "Acclaim", "Acclaim ZN-1", 0)
 
-GAME(1996, nbajamex, coh1000a, nbajamex, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.10I)", 0)
-GAME(1996, nbajamexa, nbajamex, nbajamex, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.04)", 0)
-GAME(1996, jdredd, coh1000a, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev C Dec. 17 1997)", 0)
-GAME(1996, jdreddb, jdredd, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev B Nov. 26 1997)", 0)
+GAME(1996, nbajamex, coh1000a, nbajamex, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.10I)", GAME_SUPPORTS_SAVE)
+GAME(1996, nbajamexa, nbajamex, nbajamex, nbajamex, coh1000a, ROT0, "Acclaim", "NBA Jam Extreme (ver. 1.04)", GAME_SUPPORTS_SAVE)
+GAME(1996, jdredd, coh1000a, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev C Dec. 17 1997)", GAME_SUPPORTS_SAVE)
+GAME(1996, jdreddb, jdredd, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dredd (Rev B Nov. 26 1997)", GAME_SUPPORTS_SAVE)
 
 /* Tecmo */
 
@@ -7356,28 +7410,28 @@ GAME(1996, jdreddb, jdredd, jdredd, jdredd, coh1000a, ROT0, "Acclaim", "Judge Dr
 /* it in every zip file */
 BIOS(1997, coh1002m, 0, coh1002m, zn, coh1002m, ROT0, "Tecmo", "Tecmo TPS System", 0)
 
-GAME(1997, glpracr2, coh1002m, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, glpracr2j, glpracr2, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, glpracr2l, glpracr2, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 Link HW (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1997, glpracr2, coh1002m, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, glpracr2j, glpracr2, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, glpracr2l, glpracr2, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 2 Link HW (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEO(1998, doapp, doa, coh1002m, coh1002m_512x480, zn2p, coh1002m, ROT0, "Tecmo", "Dead Or Alive ++ (Japan/USA/Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Enhanced arcade edition of Dead or Alive based on the PlayStation adaptation */
 GAMEO(1998, doappk, doa, doapp, coh1002m_512x480, zn2p, coh1002m, ROT0, "Tecmo", "Dead Or Alive ++ (Korea)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* Enhanced arcade edition of Dead or Alive based on the PlayStation adaptation */
-GAME(1998, cbaj, coh1002m, coh1002msnd, zn1p, cbaj, ROT0, "UEP Systems", "Cool Boarders Arcade Jam (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, cbajbl, cbaj, coh1002msnd, zn1p, cbaj, ROT0, "bootleg", "Cool Boarders Arcade Jam (Export bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, shngmtkb, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Sunsoft / Activision", "Shanghai Matekibuyuu (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, tondemo, coh1002m, coh1002m, zn1p, coh1002m, ROT0, "Tecmo", "Tondemo Crisis (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, glpracr3, coh1002m, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 3 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, glpracr3j, glpracr3, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 3 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, flamegun, coh1002m, coh1002m_320x240, zn2p, coh1002m, ROT0, "Gaps Inc.", "Flame Gunner (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, flamegunj, flamegun, coh1002m_320x240, zn2p, coh1002m, ROT0, "Gaps Inc.", "Flame Gunner (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1999, lpadv, coh1002m, coh1002m_320x240, zn2p, coh1002m, ROT0, "Amuse World", "Logic Pro Adventure (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, tblkkuzu, coh1002m, coh1002m_640x480, zn2p, coh1002m, ROT0, "Tamsoft / D3 Publisher", "The Block Kuzushi (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, 1on1gov, coh1002m, coh1002m_512x480, zn, coh1002m, ROT0, "Tecmo", "1 on 1 Government (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, twcupmil, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Tecmo World Cup Millennium (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2001, mfjump, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Monster Farm Jump (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, brvblade, coh1002m, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (World)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, brvbladeu, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, brvbladea, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (Asia)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(2000, brvbladej, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1998, cbaj, coh1002m, coh1002msnd, zn1p, cbaj, ROT0, "UEP Systems", "Cool Boarders Arcade Jam (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, cbajbl, cbaj, coh1002msnd, zn1p, cbaj, ROT0, "bootleg", "Cool Boarders Arcade Jam (Export bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, shngmtkb, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Sunsoft / Activision", "Shanghai Matekibuyuu (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, tondemo, coh1002m, coh1002m, zn1p, coh1002m, ROT0, "Tecmo", "Tondemo Crisis (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, glpracr3, coh1002m, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 3 (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, glpracr3j, glpracr3, coh1002m, glpracr2, coh1002m, ROT0, "Tecmo", "Gallop Racer 3 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, flamegun, coh1002m, coh1002m_320x240, zn2p, coh1002m, ROT0, "Gaps Inc.", "Flame Gunner (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, flamegunj, flamegun, coh1002m_320x240, zn2p, coh1002m, ROT0, "Gaps Inc.", "Flame Gunner (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, lpadv, coh1002m, coh1002m_320x240, zn2p, coh1002m, ROT0, "Amuse World", "Logic Pro Adventure (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, tblkkuzu, coh1002m, coh1002m_640x480, zn2p, coh1002m, ROT0, "Tamsoft / D3 Publisher", "The Block Kuzushi (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, 1on1gov, coh1002m, coh1002m_512x480, zn, coh1002m, ROT0, "Tecmo", "1 on 1 Government (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, twcupmil, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Tecmo World Cup Millennium (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2001, mfjump, coh1002m, coh1002m, zn2p, coh1002m, ROT0, "Tecmo", "Monster Farm Jump (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, brvblade, coh1002m, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (World)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, brvbladeu, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, brvbladea, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (Asia)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, brvbladej, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / Raizing", "Brave Blade (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Video System */
 
@@ -7386,9 +7440,9 @@ GAME(2000, brvbladej, brvblade, coh1002e, znt2p, coh1002e, ROT270, "Eighting / R
 /* it in every zip file */
 BIOS(1996, coh1002v, 0, coh1002v, zn, coh1002v, ROT0, "Video System Co.", "Video System ZN-1", 0)
 
-GAME(1996, aerofgts, coh1002v, coh1002v, aerofgts, coh1002v, ROT270, "McO'River, Inc.", "Aero Fighters Special (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, aerofgtst, aerofgts, coh1002v, aerofgts, coh1002v, ROT270, "Video System Co.", "Aero Fighters Special (Taiwan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, sncwgltd, aerofgts, coh1002v, aerofgts, coh1002v, ROT270, "Video System Co.", "Sonic Wings Limited (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1996, aerofgts, coh1002v, coh1002v, aerofgts, coh1002v, ROT270, "McO'River, Inc.", "Aero Fighters Special (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, aerofgtst, aerofgts, coh1002v, aerofgts, coh1002v, ROT270, "Video System Co.", "Aero Fighters Special (Taiwan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, sncwgltd, aerofgts, coh1002v, aerofgts, coh1002v, ROT270, "Video System Co.", "Sonic Wings Limited (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Taito */
 
@@ -7397,62 +7451,62 @@ GAME(1996, sncwgltd, aerofgts, coh1002v, aerofgts, coh1002v, ROT270, "Video Syst
 /* it in every zip file */
 BIOS(1995, coh1000t, 0, coh1000ta, znt2p, coh1000ta, ROT0, "Taito", "Taito FX-1", 0)
 
-GAME(1995, sfchamp, coh1000t, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.5O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, sfchampo, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, sfchampu, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito America", "Super Football Champ (Ver 2.4A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, sfchampj, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, psyforce, coh1000t, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, psyforcej, psyforce, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1995, psyforcex, psyforce, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, mgcldate, mgcldtex, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date / Magical Date - Dokidoki Kokuhaku Daisakusen (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, mgcldtex, coh1000t, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date EX / Magical Date - Sotsugyou Kokuhaku Daisakusen (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, raystorm, coh1000t, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.06A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, raystormo, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.05O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, raystormu, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.05A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, raystormj, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.05J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, ftimpact, ftimpcta, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, ftimpactu, ftimpcta, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1996, ftimpactj, ftimpcta, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, ftimpcta, coh1000t, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact A (Ver 2.00J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, gdarius, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.02O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, gdariusu, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.02A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, gdariusj, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, gdarius2, coh1000t, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius Ver.2 (Ver 2.03J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1995, sfchamp, coh1000t, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.5O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, sfchampo, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, sfchampu, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito America", "Super Football Champ (Ver 2.4A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, sfchampj, sfchamp, sfchamp_crop, znt2p, sfchamp_crop, ROT0, "Taito", "Super Football Champ (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, psyforce, coh1000t, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force (Ver 2.4O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, psyforcej, psyforce, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force (Ver 2.4J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, psyforcex, psyforce, psyforce_crop, znt2p, psyforce_crop, ROT0, "Taito", "Psychic Force EX (Ver 2.0J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, mgcldate, mgcldtex, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date / Magical Date - Dokidoki Kokuhaku Daisakusen (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, mgcldtex, coh1000t, mgcldtex_crop, znt2p, mgcldtex_crop, ROT0, "Taito", "Magical Date EX / Magical Date - Sotsugyou Kokuhaku Daisakusen (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, raystorm, coh1000t, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.06A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, raystormo, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.05O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, raystormu, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.05A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, raystormj, raystorm, raystorm_crop, raystorm, raystorm_crop, ROT0, "Taito", "RayStorm (Ver 2.05J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, ftimpact, ftimpcta, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, ftimpactu, ftimpcta, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, ftimpactj, ftimpcta, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact (Ver 2.02J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, ftimpcta, coh1000t, coh1000tb_512x240, znt2p, coh1000tb, ROT0, "Taito", "Fighters' Impact A (Ver 2.00J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, gdarius, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.02O)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, gdariusu, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.02A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, gdariusj, gdarius2, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius (Ver 2.01J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, gdarius2, coh1000t, coh1000tb, znt2p, coh1000tb, ROT0, "Taito", "G-Darius Ver.2 (Ver 2.03J)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Taito G-NET */
 BIOS(1998, coh3002t, 0, coh3002t, taitogn, coh3002t, ROT0, "Taito", "Taito G NET (COH-3002T)", 0)
 BIOS(1999, coh1002t, 0, coh1002t, taitogn, coh3002t, ROT0, "Taito", "Taito G NET (COH-1002T)", 0)
-GAME(1998, chaoshea, coh3002t, coh3002t_640x240, taitogn, coh3002t, ROT0, "Taito", "Chaos Heat (V2.09O 1998/10/02 17:00)", 0)
-GAME(1998, chaosheaj, chaoshea, coh3002t_640x240, taitogn, coh3002t, ROT0, "Taito", "Chaos Heat (V2.08J 1998/09/25 17:00)", 0)
-GAME(1998, raycris, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Taito", "RayCrisis (V2.03O 1998/11/15 15:43)", 0)
-GAME(1998, raycrisj, raycris, coh3002t, taitogn, coh3002t, ROT0, "Taito", "RayCrisis (V2.03J 1998/11/15 15:43)", 0)
-GAME(1999, spuzbobl, coh3002t, coh3002t, taitogn, coh3002t_t2, ROT0, "Taito", "Super Puzzle Bobble (V2.05O 1999/2/24 18:00)", 0)
-GAME(1999, spuzboblj, spuzbobl, coh3002t, taitogn, coh3002t_t2, ROT0, "Taito", "Super Puzzle Bobble (V2.04J 1999/2/17 02:10)", 0)
-GAME(1999, gobyrc, coh3002t, coh3002t_640x480, gobyrc, coh3002t_t2, ROT0, "Taito", "Go By RC (V2.03O 1999/05/25 13:31)", 0)
-GAME(1999, rcdego, gobyrc, coh3002t_640x480, gobyrc, coh3002t, ROT0, "Taito", "RC De Go (V2.03J 1999/05/22 19:29)", 0)
-GAME(1999, flipmaze, coh3002t, coh3002t_512x480, taitogn, coh3002t, ROT0, "MOSS / Taito", "Flip Maze (V2.04J 1999/09/02 20:00)", 0)
-GAME(2000, mawasunda, coh1002t, coh1002t, mawasunda, mawasunda, ROT0, "Taito", "Mawasunda!! (V2.08J 2000/02/01 11:02:54)", 0)
-GAME(2001, shikigam, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro (V2.03J 2001/08/07 18:11)", 0)
-GAME(2001, shikigama, shikigam, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro - internal build (V1.02J 2001/09/27 18:45)", 0)
-GAME(2003, sianniv, coh3002t, coh3002t_256x240, taitogn, sianniv, ROT270, "Taito", "Space Invaders Anniversary (V2.02J 2003/09/12 20:00)", 0)
-GAME(2003, kollon, coh3002t, coh3002t_640x480, taitogn, kollon, ROT0, "CyberFront", "Kollon (V2.04JA 2003/11/01 12:00)", 0)
-GAME(2003, kollonc, kollon, coh3002t_640x480, taitogn_jp1, coh3002t_cf, ROT0, "CyberFront", "Kollon (V2.04JC 2003/11/01 12:00)", 0)
-GAME(1999, otenamih, coh3002t, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Otenami Haiken (V2.04J 1999/02/01 18:00:00)", 0)
-GAME(2000, psyvaria, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Medium Unit- (V2.02O 2000/02/22 13:00)", 0)
-GAME(2000, psyvarij, psyvaria, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Medium Unit- (V2.04J 2000/02/15 11:00)", 0)
-GAME(2000, psyvarrv, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Revision- (V2.04J 2000/08/11 22:00)", 0)
-GAME(2003, zokuoten, coh3002t, coh3002t, taitogn, coh3002t_t2nz, ROT0, "Success", "Zoku Otenamihaiken (V2.05J 2003/05/12 18:00)", 0)
-GAME(2001, zokuotena, zokuoten, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Zoku Otenamihaiken (V2.03J 2001/02/16 16:00)", 0)
-GAME(2004, zooo, coh3002t, coh3002t_640x480, taitogn, coh3002t_nz, ROT0, "Success", "Zooo (V2.01JA 2004/04/13 12:00)", 0)
-GAME(2005, otenamhf, coh3002t, coh3002t_512x480, taitogn_jp1, coh3002t_cfnz, ROT0, "Success / Warashi", "Otenami Haiken Final (V2.07JC 2005/04/20 15:36)", 0)
-GAME(1999, mahjngoh, coh3002t, coh3002t_640x480, mahjngoh, mahjngoh, ROT0, "Warashi / Mahjong Kobo / Taito", "Mahjong Oh (V2.06J 1999/11/23 08:52:22)", 0)
-GAME(2000, shanghss, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi", "Shanghai Shoryu Sairin (V2.03J 2000/05/26 12:45:28)", 0)
-GAME(2000, soutenry, coh3002t, coh3002t_640x240, taitogn, coh3002t, ROT0, "Warashi", "Soutenryu (V2.07J 2000/12/14 11:13:02)", 0)
-GAME(2001, usagi, coh3002t, coh3002t, usagi, usagi, ROT0, "Warashi / Mahjong Kobo / Taito", "Usagi (V2.02J 2001/10/02 12:41:19)", 0)
-GAME(2002, shangtou, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi / Sunsoft / Taito", "Shanghai Sangokuhai Tougi (Ver 2.01J 2002/01/18 18:26:58)", 0)
-GAME(2001, nightrai, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Night Raid (V2.03J 2001/02/26 17:00)", 0)
-GAME(2001, otenki, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Otenki Kororin (V2.01J 2001/07/02 10:00)", 0)
-GAME(2002, xiistag, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Triangle Service", "XII Stag (V2.01J 2002/6/26 22:27)", 0)
+GAME(1998, chaoshea, coh3002t, coh3002t_640x240, taitogn, coh3002t, ROT0, "Taito", "Chaos Heat (V2.09O 1998/10/02 17:00)", GAME_SUPPORTS_SAVE)
+GAME(1998, chaosheaj, chaoshea, coh3002t_640x240, taitogn, coh3002t, ROT0, "Taito", "Chaos Heat (V2.08J 1998/09/25 17:00)", GAME_SUPPORTS_SAVE)
+GAME(1998, raycris, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Taito", "RayCrisis (V2.03O 1998/11/15 15:43)", GAME_SUPPORTS_SAVE)
+GAME(1998, raycrisj, raycris, coh3002t, taitogn, coh3002t, ROT0, "Taito", "RayCrisis (V2.03J 1998/11/15 15:43)", GAME_SUPPORTS_SAVE)
+GAME(1999, spuzbobl, coh3002t, coh3002t, taitogn, coh3002t_t2, ROT0, "Taito", "Super Puzzle Bobble (V2.05O 1999/2/24 18:00)", GAME_SUPPORTS_SAVE)
+GAME(1999, spuzboblj, spuzbobl, coh3002t, taitogn, coh3002t_t2, ROT0, "Taito", "Super Puzzle Bobble (V2.04J 1999/2/17 02:10)", GAME_SUPPORTS_SAVE)
+GAME(1999, gobyrc, coh3002t, coh3002t_640x480, gobyrc, coh3002t_t2, ROT0, "Taito", "Go By RC (V2.03O 1999/05/25 13:31)", GAME_SUPPORTS_SAVE)
+GAME(1999, rcdego, gobyrc, coh3002t_640x480, gobyrc, coh3002t, ROT0, "Taito", "RC De Go (V2.03J 1999/05/22 19:29)", GAME_SUPPORTS_SAVE)
+GAME(1999, flipmaze, coh3002t, coh3002t_512x480, taitogn, coh3002t, ROT0, "MOSS / Taito", "Flip Maze (V2.04J 1999/09/02 20:00)", GAME_SUPPORTS_SAVE)
+GAME(2000, mawasunda, coh1002t, coh1002t, mawasunda, mawasunda, ROT0, "Taito", "Mawasunda!! (V2.08J 2000/02/01 11:02:54)", GAME_SUPPORTS_SAVE)
+GAME(2001, shikigam, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro (V2.03J 2001/08/07 18:11)", GAME_SUPPORTS_SAVE)
+GAME(2001, shikigama, shikigam, coh3002t, taitogn, coh3002t, ROT270, "Alfa System / Taito", "Shikigami no Shiro - internal build (V1.02J 2001/09/27 18:45)", GAME_SUPPORTS_SAVE)
+GAME(2003, sianniv, coh3002t, coh3002t_256x240, taitogn, sianniv, ROT270, "Taito", "Space Invaders Anniversary (V2.02J 2003/09/12 20:00)", GAME_SUPPORTS_SAVE)
+GAME(2003, kollon, coh3002t, coh3002t_640x480, taitogn, kollon, ROT0, "CyberFront", "Kollon (V2.04JA 2003/11/01 12:00)", GAME_SUPPORTS_SAVE)
+GAME(2003, kollonc, kollon, coh3002t_640x480, taitogn_jp1, coh3002t_cf, ROT0, "CyberFront", "Kollon (V2.04JC 2003/11/01 12:00)", GAME_SUPPORTS_SAVE)
+GAME(1999, otenamih, coh3002t, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Otenami Haiken (V2.04J 1999/02/01 18:00:00)", GAME_SUPPORTS_SAVE)
+GAME(2000, psyvaria, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Medium Unit- (V2.02O 2000/02/22 13:00)", GAME_SUPPORTS_SAVE)
+GAME(2000, psyvarij, psyvaria, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Medium Unit- (V2.04J 2000/02/15 11:00)", GAME_SUPPORTS_SAVE)
+GAME(2000, psyvarrv, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Success", "Psyvariar -Revision- (V2.04J 2000/08/11 22:00)", GAME_SUPPORTS_SAVE)
+GAME(2003, zokuoten, coh3002t, coh3002t, taitogn, coh3002t_t2nz, ROT0, "Success", "Zoku Otenamihaiken (V2.05J 2003/05/12 18:00)", GAME_SUPPORTS_SAVE)
+GAME(2001, zokuotena, zokuoten, coh3002t, taitogn, coh3002t_nz, ROT0, "Success", "Zoku Otenamihaiken (V2.03J 2001/02/16 16:00)", GAME_SUPPORTS_SAVE)
+GAME(2004, zooo, coh3002t, coh3002t_640x480, taitogn, coh3002t_nz, ROT0, "Success", "Zooo (V2.01JA 2004/04/13 12:00)", GAME_SUPPORTS_SAVE)
+GAME(2005, otenamhf, coh3002t, coh3002t_512x480, taitogn_jp1, coh3002t_cfnz, ROT0, "Success / Warashi", "Otenami Haiken Final (V2.07JC 2005/04/20 15:36)", GAME_SUPPORTS_SAVE)
+GAME(1999, mahjngoh, coh3002t, coh3002t_640x480, mahjngoh, mahjngoh, ROT0, "Warashi / Mahjong Kobo / Taito", "Mahjong Oh (V2.06J 1999/11/23 08:52:22)", GAME_SUPPORTS_SAVE)
+GAME(2000, shanghss, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi", "Shanghai Shoryu Sairin (V2.03J 2000/05/26 12:45:28)", GAME_SUPPORTS_SAVE)
+GAME(2000, soutenry, coh3002t, coh3002t_640x240, taitogn, coh3002t, ROT0, "Warashi", "Soutenryu (V2.07J 2000/12/14 11:13:02)", GAME_SUPPORTS_SAVE)
+GAME(2001, usagi, coh3002t, coh3002t, usagi, usagi, ROT0, "Warashi / Mahjong Kobo / Taito", "Usagi (V2.02J 2001/10/02 12:41:19)", GAME_SUPPORTS_SAVE)
+GAME(2002, shangtou, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Warashi / Sunsoft / Taito", "Shanghai Sangokuhai Tougi (Ver 2.01J 2002/01/18 18:26:58)", GAME_SUPPORTS_SAVE)
+GAME(2001, nightrai, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Night Raid (V2.03J 2001/02/26 17:00)", GAME_SUPPORTS_SAVE)
+GAME(2001, otenki, coh3002t, coh3002t, taitogn, coh3002t, ROT0, "Takumi", "Otenki Kororin (V2.01J 2001/07/02 10:00)", GAME_SUPPORTS_SAVE)
+GAME(2002, xiistag, coh3002t, coh3002t, taitogn, coh3002t, ROT270, "Triangle Service", "XII Stag (V2.01J 2002/6/26 22:27)", GAME_SUPPORTS_SAVE)
 GAMEO(2011, aerofgtsg, aerofgts, coh3002t, coh3002t, aerofgtsg, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Aero Fighters Special (VER 1.00G)", 0) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
 GAMEO(2011, brvbladeg, brvblade, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT270, "bootleg (Arcade MOD BIOS)", "Brave Blade (VER 1.40G)", 0) /* Unofficial Taito G-Net conversion using the Arcade MOD BIOS */
 GAMEO(2011, flamegung, flamegun, coh3002t, coh3002t, taitogn_jp1, coh3002t_blnz, ROT0, "bootleg (Arcade MOD BIOS)", "Flame Gunner (VER 1.40G)", 0) /* group the G-NET conversion with the original Flame Gunner on Tecmo TPS hardware */
@@ -7469,14 +7523,14 @@ GAMEO(2011, tblkkuzug, tblkkuzu, coh3002t, coh3002t_640x480, taitogn_jp1, coh300
 /* it in every zip file */
 BIOS(1996, coh1002e, 0, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Eighting / Raizing ZN-1", 0)
 
-GAME(1997, beastrzr, coh1002e, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Beastorizer (USA, Sep 22 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, beastrzra, beastrzr, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Beastorizer (USA, Jun 21 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, bldyroar, beastrzr, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar (Japan, Jun 21 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1997, beastrzrb, beastrzr, coh1002e, znt2p, coh1002e, ROT0, "bootleg", "Beastorizer (USA bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, bldyror2, coh1002e, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (World)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, bldyror2u, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, bldyror2a, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (Asia)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1998, bldyror2j, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1997, beastrzr, coh1002e, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Beastorizer (USA, Sep 22 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, beastrzra, beastrzr, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Beastorizer (USA, Jun 21 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, bldyroar, beastrzr, coh1002e, znt2p, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar (Japan, Jun 21 1997)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, beastrzrb, beastrzr, coh1002e, znt2p, coh1002e, ROT0, "bootleg", "Beastorizer (USA bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, bldyror2, coh1002e, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (World)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, bldyror2u, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (USA)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, bldyror2a, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (Asia)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, bldyror2j, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eighting / Raizing", "Bloody Roar 2 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Atlus */
 
@@ -7485,5 +7539,5 @@ GAME(1998, bldyror2j, bldyror2, coh1002e_512x480, bldyror2, coh1002e, ROT0, "Eig
 /* it in every zip file */
 BIOS(1995, coh1001l, 0, coh1001l, zn, coh1001l, ROT0, "Atlus", "Atlus ZN-1", 0)
 
-GAME(1996, hvnsgate, coh1001l, coh1001l, zn2p, coh1001l, ROT0, "Racdym / Atlus", "Heaven's Gate", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1996, hvnsgate, coh1001l, coh1001l, zn2p, coh1001l, ROT0, "Racdym / Atlus", "Heaven's Gate", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

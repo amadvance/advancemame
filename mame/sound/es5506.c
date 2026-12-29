@@ -10,6 +10,7 @@
 #include "sndintrf.h"
 #include "streams.h"
 #include "cpuintrf.h"
+#include "state.h"
 #include "es5506.h"
 
 #define LOG_COMMANDS 0
@@ -742,6 +743,42 @@ static void* es5506_start_common(int sndtype, int sndindex, int clock, const voi
 
 	/* allocate memory */
 	chip->scratch = auto_malloc(sizeof(chip->scratch[0]) * 2 * MAX_SAMPLE_CHUNK);
+
+	/* register the state */
+	state_save_register_item("es5506", sndindex, chip->sample_rate);
+	state_save_register_item("es5506", sndindex, chip->write_latch);
+	state_save_register_item("es5506", sndindex, chip->read_latch);
+	state_save_register_item("es5506", sndindex, chip->current_page);
+	state_save_register_item("es5506", sndindex, chip->active_voices);
+	state_save_register_item("es5506", sndindex, chip->mode);
+	state_save_register_item("es5506", sndindex, chip->wst);
+	state_save_register_item("es5506", sndindex, chip->wend);
+	state_save_register_item("es5506", sndindex, chip->lrend);
+	state_save_register_item("es5506", sndindex, chip->irqv);
+	for (j = 0; j < 32; j++) {
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].control);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].freqcount);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].start);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].lvol);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].end);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].lvramp);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].accum);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].rvol);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].rvramp);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].ecount);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].k2);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].k2ramp);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].k1);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].k1ramp);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].o4n1);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].o3n1);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].o3n2);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].o2n1);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].o2n2);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].o1n1);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].exbank);
+		state_save_register_item("es5506", sndindex * 32 + j, chip->voice[j].filtcount);
+	}
 
 	/* success */
 	return chip;

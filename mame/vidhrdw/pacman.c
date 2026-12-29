@@ -446,7 +446,7 @@ WRITE8_HANDLER(s2650games_colorram_w)
 {
 	int i;
 	colorram[offset & 0x1f] = data;
-	for (i = offset; i < 0x0400; i += 32)
+	for (i = offset & 0x1f; i < 0x0400; i += 32)
 		tilemap_mark_tile_dirty(bg_tilemap, i);
 }
 

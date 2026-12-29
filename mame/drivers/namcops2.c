@@ -136,6 +136,8 @@ static UINT32* iop_spr;
 
 #define VBLANK_USEC 1430
 
+static mame_timer* vblank_end_timer;
+
 static void vblank_end(int param)
 {
 	ps2_ee_vblank_end();
@@ -149,7 +151,7 @@ static INTERRUPT_GEN(namcops2_vblank)
 	ps2_gs_vblank_start();
 	ps2_ee_vblank_start();
 	ps2_iop_vblank_start();
-	timer_set(TIME_IN_USEC(VBLANK_USEC), 0, vblank_end);
+	timer_adjust(vblank_end_timer, TIME_IN_USEC(VBLANK_USEC), 0, 0);
 }
 
 /* the crosshair of the second player is hidden until its gun is used */
@@ -239,6 +241,9 @@ static MACHINE_START(namcops2)
 
 	if (!ps2_mc_init(memory_region(REGION_USER2), memory_region_length(REGION_USER2)))
 		logerror("namcops2: Invalid dongle\n");
+
+	/* it's permanent because the states cannot be saved with a temporary one running */
+	vblank_end_timer = timer_alloc(vblank_end);
 
 	add_reset_callback(boot_reset);
 

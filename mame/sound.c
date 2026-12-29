@@ -163,6 +163,7 @@ int sound_init(void)
 
 	/* enable sound by default */
 	global_sound_enabled = TRUE;
+	state_save_register_global(global_sound_enabled);
 
 	/* register callbacks */
 	config_register("mixer", sound_load, sound_save);

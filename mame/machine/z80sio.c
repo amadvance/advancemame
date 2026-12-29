@@ -229,6 +229,13 @@ void z80sio_init(int which, z80sio_interface* intf)
 	sio->transmit_cb = intf->transmit_cb;
 
 	z80sio_reset(which);
+
+	state_save_register_item_2d_array("z80sio", which, sio->regs);
+	state_save_register_item_2d_array("z80sio", which, sio->status);
+	state_save_register_item_array("z80sio", which, sio->int_state);
+	state_save_register_item_array("z80sio", which, sio->int_on_next_rx);
+	state_save_register_item_array("z80sio", which, sio->inbuf);
+	state_save_register_item_array("z80sio", which, sio->outbuf);
 }
 
 /**

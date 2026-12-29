@@ -74,6 +74,7 @@ struct _konami_Regs {
 
 	UINT8* reg8;
 	PAIR16* reg16;
+	UINT8 reg8_index, reg16_index; /* the pointers in the save states */
 
 	int (*irq_callback)(int irqline);
 	void (*setlines_callback)(int lines);

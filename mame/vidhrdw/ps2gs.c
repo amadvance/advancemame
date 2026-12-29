@@ -1787,6 +1787,7 @@ static void gs_presave(void)
 		memset(&all, 0xff, sizeof(all));
 		gs_gl_read(&all);
 	}
+	gs_sw_presave();
 }
 
 static void gs_postload(void)
@@ -1794,8 +1795,9 @@ static void gs_postload(void)
 	/* the commands of the previous state must not be executed */
 	gs_stream[stream_index].count = 0;
 	gs_sw_discard();
-	/* only the first bank is saved, the next image creates the other one */
-	gs_sw_double(0);
+	/* a state saved without OpenGL can have the second bank */
+	if (gs_gl_active)
+		gs_sw_double(0);
 	gs_palette.color = 0;
 	gs_dirty = 1;
 	if (gs_gl_active)
@@ -1844,6 +1846,8 @@ void ps2_gs_init(void)
 	state_save_register_item_pointer("ps2gs", 0, transfer, sizeof(gs_transfer) / 4);
 	state_save_register_item_pointer("ps2gs", 0, pages, sizeof(gs_transfer_pages) / 4);
 	state_save_register_item_pointer("ps2gs", 0, gs_memory, GS_MEMORY_SIZE / 4);
+	state_save_register_item("ps2gs", 0, gs_interlaced);
+	gs_sw_register_state();
 	state_save_register_func_presave(gs_presave);
 	state_save_register_func_postload(gs_postload);
 

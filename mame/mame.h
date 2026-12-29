@@ -160,6 +160,7 @@ typedef struct _global_options global_options;
 struct _global_options {
 	mame_file* record; /* handle to file to record input to */
 	mame_file* playback; /* handle to file to playback input from */
+	int fixed_time; /* use the emulated time in place of the host one, as with record and playback */
 	mame_file* language_file; /* handle to file for localization */
 	mame_file* logfile; /* handle to file for debug logging */
 
@@ -265,6 +266,9 @@ void mame_schedule_save(const char* filename);
 
 /* schedule a load */
 void mame_schedule_load(const char* filename);
+
+/* is a scheduled save or load still to do? */
+int mame_is_saveload_pending(void);
 
 /* is a scheduled event pending? */
 int mame_is_scheduled_event_pending(void);

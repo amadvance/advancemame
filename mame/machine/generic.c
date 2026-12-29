@@ -57,6 +57,8 @@ void generic_machine_init(void)
 	/* register a reset callback and save state for interrupt enable */
 	add_reset_callback(interrupt_reset);
 	state_save_register_item_array("cpu", 0, interrupt_enable);
+	state_save_register_item_array("cpu", 0, lastcoin);
+	state_save_register_item_array("cpu", 0, coinlockedout);
 
 	/* register for configuration */
 	config_register("counters", counters_load, counters_save);

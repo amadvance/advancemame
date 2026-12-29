@@ -19,6 +19,8 @@ struct ym2151_info {
 
 #if (HAS_YM2151)
 
+static int lastreg0, lastreg1, lastreg2;
+
 static void ym2151_update(void* param, stream_sample_t** inputs, stream_sample_t** buffers, int length)
 {
 	struct ym2151_info* info = param;
@@ -52,6 +54,12 @@ static void* ym2151_start(int sndindex, int clock, const void* config)
 	info->chip = YM2151Init(sndindex, clock, rate);
 
 	state_save_register_func_postload_ptr(ym2151_postload, info);
+	/* the registers selected in all the chips */
+	if (sndindex == 0) {
+		state_save_register_global(lastreg0);
+		state_save_register_global(lastreg1);
+		state_save_register_global(lastreg2);
+	}
 
 	if (info->chip != 0) {
 		YM2151SetIrqHandler(info->chip, info->intf->irqhandler);
@@ -72,8 +80,6 @@ static void ym2151_reset(void* token)
 	struct ym2151_info* info = token;
 	YM2151ResetChip(info->chip);
 }
-
-static int lastreg0, lastreg1, lastreg2;
 
 READ8_HANDLER(YM2151_status_port_0_r)
 {

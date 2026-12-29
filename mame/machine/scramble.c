@@ -82,6 +82,8 @@ static void machine_reset_common(int line)
 {
 	irq_line = line;
 
+	scramble_sh_register();
+
 	/* initalize main CPU interrupt generator flip-flops */
 	TTL7474_config(0, &galaxian_7474_9M_2_intf);
 	TTL7474_preset_w(0, 1);

@@ -324,10 +324,11 @@ osd_file* osd_fopen(int pathtype, int pathindex, const char* filename, const cha
 	return (osd_file*)h;
 }
 
-void osd_fclose(osd_file* file)
+int osd_fclose(osd_file* file)
 {
 	adv_fz* h = (adv_fz*)file;
 	struct advance_fileio_context* context = &CONTEXT.fileio;
+	int r = 0;
 
 	log_std(("osd: osd_fclose(%p)\n", file));
 
@@ -340,8 +341,11 @@ void osd_fclose(osd_file* file)
 			context->state.diff_handle = 0;
 		}
 	} else {
-		fzclose(h);
+		/* the last buffered data is written here, and it can fail with a full disk */
+		r = fzclose(h);
 	}
+
+	return r;
 }
 
 int osd_fseek(osd_file* file, INT64 offset, int whence)
@@ -402,6 +406,60 @@ UINT32 osd_fwrite(osd_file* file, const void* buffer, UINT32 length)
 	log_debug(("osd: osd_fwrite(%p, length:%d) -> %d\n", file, (int)length, (int)r));
 
 	return r;
+}
+
+int osd_rename_file(int pathtype, int pathindex, const char* from, const char* to)
+{
+	struct fileio_item* i;
+	char from_buffer[FILE_MAXPATH];
+	char to_buffer[FILE_MAXPATH];
+
+	log_std(("osd: osd_rename_file(pathtype:%d,pathindex:%d,from:%s,to:%s)\n", pathtype, pathindex, from, to));
+
+	i = fileio_find(pathtype);
+	if (!i) {
+		log_std(("WARNING:fileio: file type %d unknown\n", pathtype));
+		return -1;
+	}
+
+	/* file_abs() returns a static buffer */
+	sncpy(from_buffer, sizeof(from_buffer), file_abs(i->dir_map[pathindex], from));
+	sncpy(to_buffer, sizeof(to_buffer), file_abs(i->dir_map[pathindex], to));
+
+#if defined(__WIN32__) || defined(__MSDOS__)
+	/* here rename() fails if the destination exists */
+	remove(to_buffer);
+#endif
+
+	if (rename(from_buffer, to_buffer) != 0) {
+		log_std(("ERROR:fileio: rename(%s,%s) failed, %s\n", from_buffer, to_buffer, strerror(errno)));
+		return -1;
+	}
+
+	return 0;
+}
+
+int osd_remove_file(int pathtype, int pathindex, const char* filename)
+{
+	struct fileio_item* i;
+	char path_buffer[FILE_MAXPATH];
+
+	log_std(("osd: osd_remove_file(pathtype:%d,pathindex:%d,filename:%s)\n", pathtype, pathindex, filename));
+
+	i = fileio_find(pathtype);
+	if (!i) {
+		log_std(("WARNING:fileio: file type %d unknown\n", pathtype));
+		return -1;
+	}
+
+	sncpy(path_buffer, sizeof(path_buffer), file_abs(i->dir_map[pathindex], filename));
+
+	if (remove(path_buffer) != 0) {
+		log_std(("ERROR:fileio: remove(%s) failed, %s\n", path_buffer, strerror(errno)));
+		return -1;
+	}
+
+	return 0;
 }
 
 int osd_create_directory(int pathtype, int pathindex, const char* dirname)

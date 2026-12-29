@@ -29,7 +29,7 @@ typedef struct {
 	UINT8 sram[512]; /* 4096 bits */
 	UINT8 ram[32]; /* scratchpad ram, 256 bits */
 	UINT8 rtc[5]; /* 40-bit RTC counter */
-	DS2404_STATE state[8];
+	UINT8 state[8]; /* DS2404_STATE */
 	int state_ptr;
 } DS2404;
 
@@ -294,6 +294,17 @@ void DS2404_init(int ref_year, int ref_month, int ref_day)
 	ds2404.rtc[ 2 ] = (current_time >> 8) & 0xff;
 	ds2404.rtc[ 3 ] = (current_time >> 16) & 0xff;
 	ds2404.rtc[ 4 ] = (current_time >> 24) & 0xff;
+
+	state_save_register_global(ds2404.address);
+	state_save_register_global(ds2404.offset);
+	state_save_register_global(ds2404.end_offset);
+	state_save_register_global(ds2404.a1);
+	state_save_register_global(ds2404.a2);
+	state_save_register_global_array(ds2404.sram);
+	state_save_register_global_array(ds2404.ram);
+	state_save_register_global_array(ds2404.rtc);
+	state_save_register_global_array(ds2404.state);
+	state_save_register_global(ds2404.state_ptr);
 
 	timer = timer_alloc(DS2404_tick);
 	timer_adjust(timer, TIME_IN_HZ(256), 0, TIME_IN_HZ(256));

@@ -220,3 +220,5 @@ WRITE16_HANDLER(TC0640FIO_halfword_w);
 READ16_HANDLER(TC0640FIO_halfword_byteswap_r);
 WRITE16_HANDLER(TC0640FIO_halfword_byteswap_w);
 
+void taitoic_io_state_save_register(void);
+

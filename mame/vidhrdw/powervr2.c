@@ -5494,6 +5494,8 @@ static void pvr_presave(void)
 
 	/* the render on the worker writes the framebuffer RAM and the lists */
 	pvr_pack_scanouts();
+	/* show the image with the colors of the framebuffer RAM, as after loading the state */
+	pvr_discard_scanouts();
 
 	/* the CPU can have drawn another image over the rendered one */
 	for (i = 0; i < ARRAY_LENGTH(gl_screen); ++i)
@@ -5514,6 +5516,7 @@ static void pvr_presave(void)
 		for (j = 0; j < data->strips_size; ++j) {
 			const strip* ts = &data->strips[j];
 			UINT32* word = state_strips + (strips + j) * PVR_STATE_STRIP_WORDS;
+			texinfo ti;
 
 			word[0] = ts->svert;
 			word[1] = ts->evert;
@@ -5522,7 +5525,15 @@ static void pvr_presave(void)
 			word[4] = ts->clip.max_x;
 			word[5] = ts->clip.min_y;
 			word[6] = ts->clip.max_y;
-			memcpy(word + 7, &ts->ti, PVR_TEXINFO_PLAIN_SIZE);
+			ti = ts->ti;
+			/* these fields keep the values of the previous strips if they are not used */
+			if (ti.textured)
+				ti.nontextured_pal_int = 0;
+			if (!ti.modulate)
+				memset(ti.mod, 0, sizeof(ti.mod));
+			if (!ti.textured || (ti.pf != 5 && ti.pf != 6))
+				ti.palette_format = ti.palette_base = 0;
+			memcpy(word + 7, &ti, PVR_TEXINFO_PLAIN_SIZE);
 		}
 		verts += data->verts_size;
 		strips += data->strips_size;

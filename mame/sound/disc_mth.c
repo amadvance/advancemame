@@ -60,7 +60,6 @@ struct dst_mixer_context {
 	int type;
 	int size;
 	double rTotal;
-	struct  node_description* rNode[DISC_MIXER_MAX_INPS]; /* Either pointer to input node OR NULL */
 	double exponent_rc[DISC_MIXER_MAX_INPS]; /* For high pass filtering cause by cIn */
 	double vCap[DISC_MIXER_MAX_INPS]; /* cap voltage of each input */
 	double exponent_cF; /* Low pass on mixed inputs */
@@ -68,6 +67,7 @@ struct dst_mixer_context {
 	double vCapF; /* cap voltage of cF */
 	double vCapAmp; /* cap voltage of cAmp */
 	double gain; /* used for DISC_MIXER_IS_OP_AMP_WITH_RI */
+	struct  node_description* rNode[DISC_MIXER_MAX_INPS]; /* Either pointer to input node OR NULL, last because not saved */
 };
 
 struct dst_oneshot_context {

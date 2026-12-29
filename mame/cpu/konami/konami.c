@@ -43,6 +43,36 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
+/**
+ * The registers that an instruction can use as operand
+ *
+ * The core can stop in the middle of an instruction, and the pointers to its
+ * operand are saved in the states as indexes in these tables.
+ */
+static PAIR16* const konami_reg16_table[] = { 0, &konami.d, &konami.x, &konami.y, &konami.u, &konami.s };
+static UINT8* const konami_reg8_table[] = { 0, &konami.d.b.h, &konami.d.b.l };
+
+static void konami_presave(void)
+{
+	unsigned i;
+
+	konami.reg16_index = 0;
+	for (i = 1; i < sizeof(konami_reg16_table) / sizeof(konami_reg16_table[0]); ++i)
+		if (m_reg16 == konami_reg16_table[i])
+			konami.reg16_index = i;
+
+	konami.reg8_index = 0;
+	for (i = 1; i < sizeof(konami_reg8_table) / sizeof(konami_reg8_table[0]); ++i)
+		if (m_reg8 == konami_reg8_table[i])
+			konami.reg8_index = i;
+}
+
+static void konami_postload(void)
+{
+	m_reg16 = konami_reg16_table[konami.reg16_index];
+	m_reg8 = konami_reg8_table[konami.reg8_index];
+}
+
 static void konami_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	konami.irq_callback = irqcallback;
@@ -62,6 +92,16 @@ static void konami_init(int index, int clock, const void* config, int (*irqcallb
 	state_save_register_item("konami", index, konami.firq_line);
 	state_save_register_item("konami", index, konami.irq_line);
 	state_save_register_item("konami", index, konami.lds_encountered);
+	state_save_register_item("konami", index, konami.temp.w);
+	state_save_register_item("konami", index, konami.opcode);
+	state_save_register_item("konami", index, konami.ea.w);
+	state_save_register_item("konami", index, konami.addressing_mode);
+	state_save_register_item("konami", index, konami.reg);
+	state_save_register_item("konami", index, konami.cond);
+	state_save_register_item("konami", index, konami.reg16_index);
+	state_save_register_item("konami", index, konami.reg8_index);
+	state_save_register_func_presave(konami_presave);
+	state_save_register_func_postload(konami_postload);
 }
 
 static void konami_reset(void)

@@ -197,6 +197,28 @@ VIDEO_START(itech32)
 	enable_latch[1] = (itech32_planes > 1) ? 1 : 0;
 
 	is_drivedge = 0;
+
+	state_save_register_global_pointer(videoram16, VRAM_WIDTH * (itech32_vram_height + 16) * 2);
+	state_save_register_global(xfer_xcount);
+	state_save_register_global(xfer_ycount);
+	state_save_register_global(xfer_xcur);
+	state_save_register_global(xfer_ycur);
+	state_save_register_global(grom_bank);
+	state_save_register_global(is_drivedge);
+	state_save_register_global_array(color_latch);
+	state_save_register_global_array(enable_latch);
+	state_save_register_global(clip_rect.min_x);
+	state_save_register_global(clip_rect.max_x);
+	state_save_register_global(clip_rect.min_y);
+	state_save_register_global(clip_rect.max_y);
+	state_save_register_global(scaled_clip_rect.min_x);
+	state_save_register_global(scaled_clip_rect.max_x);
+	state_save_register_global(scaled_clip_rect.min_y);
+	state_save_register_global(scaled_clip_rect.max_y);
+	state_save_register_global(clip_save.min_x);
+	state_save_register_global(clip_save.max_x);
+	state_save_register_global(clip_save.min_y);
+	state_save_register_global(clip_save.max_y);
 	return 0;
 }
 

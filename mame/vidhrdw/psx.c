@@ -767,6 +767,7 @@ static int psx_gpu_init(void)
 	state_save_register_global(m_n_vramy);
 	state_save_register_global(m_n_twy);
 	state_save_register_global(m_n_twx);
+	state_save_register_global(m_n_twh);
 	state_save_register_global(m_n_tww);
 	state_save_register_global(m_n_drawarea_x1);
 	state_save_register_global(m_n_drawarea_y1);

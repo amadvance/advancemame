@@ -39,7 +39,6 @@ static void zoom_tms_empty(int empty)
 
 static void* zoom_dsp_timer;
 static int zoom_dsp_pending;
-static double zoom_dsp_left;
 
 static void zoom_dsp_kick(int param)
 {
@@ -228,24 +227,6 @@ struct CustomSound_interface taitozoom_custom_interface =
 	zoom_sh_start, NULL, NULL, NULL
 };
 
-static void taitozoom_presave(void)
-{
-	zoom_dsp_left = zoom_dsp_pending ? timer_timeleft(zoom_dsp_timer) : -1;
-}
-
-static void taitozoom_postload(void)
-{
-	zoom_tms_line = -1;
-	if (zoom_dsp_left >= 0) {
-		zoom_dsp_pending = 1;
-		timer_adjust(zoom_dsp_timer, zoom_dsp_left, 0, 0);
-	} else {
-		zoom_dsp_pending = 0;
-		timer_adjust(zoom_dsp_timer, TIME_NEVER, 0, 0);
-		zoom_dsp_arm();
-	}
-}
-
 void taitozoom_init(void)
 {
 	mn10200_set_port_handlers(zoom_port_r, zoom_port_w);
@@ -258,9 +239,8 @@ void taitozoom_init(void)
 	state_save_register_memory("taitozoom", 0, "gain", zoom_gain, sizeof(UINT8), 2);
 	zsg2_state_register();
 	tms57002dsp_state_register();
-	state_save_register_memory("taitozoom", 0, "dsp_left", &zoom_dsp_left, sizeof(double), 1);
-	state_save_register_func_presave(taitozoom_presave);
-	state_save_register_func_postload(taitozoom_postload);
+	state_save_register_item("taitozoom", 0, zoom_dsp_pending);
+	state_save_register_item("taitozoom", 0, zoom_tms_line);
 }
 
 /**

@@ -305,6 +305,7 @@ WRITE16_HANDLER(pgm_asic3_reg_w);
 READ16_HANDLER(sango_protram_r);
 READ16_HANDLER(ASIC28_r16);
 WRITE16_HANDLER(ASIC28_w16);
+void pgm_prot_state_save_register(void);
 
 static READ16_HANDLER(z80_ram_r)
 {
@@ -1748,6 +1749,8 @@ static INTERRUPT_GEN(drgw_interrupt)
 		cpunum_set_input_line(0, 4, HOLD_LINE);
 }
 
+static MACHINE_START(pgm);
+
 static MACHINE_RESET(pgm)
 {
 	cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
@@ -1779,6 +1782,7 @@ static MACHINE_DRIVER_START(pgm)
 	MDRV_VISIBLE_AREA(0 * 8, 56 * 8 - 1, 0 * 8, 28 * 8 - 1)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x1200 / 2)
+	MDRV_MACHINE_START(pgm)
 	MDRV_MACHINE_RESET(pgm)
 
 	MDRV_VIDEO_START(pgm)
@@ -6345,6 +6349,8 @@ static void pgm_type3_init(void)
 	pgm_type3_shared[1] = auto_malloc(0x20000);
 	memset(pgm_type3_shared[0], 0, 0x20000);
 	memset(pgm_type3_shared[1], 0, 0x20000);
+	state_save_register_global_pointer(pgm_type3_shared[0], 0x20000 / 4);
+	state_save_register_global_pointer(pgm_type3_shared[1], 0x20000 / 4);
 }
 static DRIVER_INIT(killbldp)
 {
@@ -6550,6 +6556,91 @@ ROM_END
 static UINT16 cave_asic_value, cave_asic_key;
 static UINT32 cave_asic_response, cave_asic_slots[256];
 static UINT8 cave_asic_slot;
+
+/**
+ * Register the state of the driver, and of the protections of all the games
+ */
+static MACHINE_START(pgm)
+{
+	state_save_register_global(arm7_latch);
+	state_save_register_global(kov2_latchdata_68k_w);
+	state_save_register_global(kov2_latchdata_arm_w);
+	state_save_register_global(CalVal);
+	state_save_register_global(CalMask);
+	state_save_register_global(CalCom);
+	state_save_register_global(CalCnt);
+	state_save_register_global(pgm_prot_to_arm);
+	state_save_register_global(pgm_prot_to_68k);
+	state_save_register_global(pgm_prot_counter);
+	state_save_register_global(pgm_type3_bank);
+
+	state_save_register_global(kb_cmd);
+	state_save_register_global(kb_reg);
+	state_save_register_global(kb_ptr);
+	state_save_register_global_array(kb_regs);
+
+	state_save_register_global(olds_cmd);
+	state_save_register_global(olds_reg);
+	state_save_register_global(olds_ptr);
+	state_save_register_global(olds_bs);
+	state_save_register_global(olds_cmd3);
+	state_save_register_global(olds_prot_hold);
+	state_save_register_global(olds_prot_hilo);
+	state_save_register_global(olds_prot_hilo_select);
+
+	state_save_register_global(value0);
+	state_save_register_global(value1);
+	state_save_register_global(valuekey);
+	state_save_register_global(ddp3lastcommand);
+	state_save_register_global(valueresponse);
+	state_save_register_global(puzzli_54_trigger);
+	state_save_register_global(stage);
+	state_save_register_global(tableoffs);
+	state_save_register_global(tableoffs2);
+	state_save_register_global(entries_left);
+	state_save_register_global(currentcolumn);
+	state_save_register_global(currentrow);
+	state_save_register_global(num_entries);
+	state_save_register_global(full_entry);
+	state_save_register_global(prev_tablloc);
+	state_save_register_global(numbercolumns);
+	state_save_register_global(depth);
+	state_save_register_global(row_bitmask);
+	state_save_register_global(hackcount);
+	state_save_register_global(hackcount2);
+	state_save_register_global(hack_47_value);
+	state_save_register_global(hack_31_table_offset);
+	state_save_register_global(hack_31_table_offset2);
+	state_save_register_global(p2_31_retcounter);
+	state_save_register_global(simregion);
+	state_save_register_global(num_mask_bits);
+	state_save_register_global(columns);
+	state_save_register_global(desired_mask);
+	state_save_register_global(leveldata);
+	state_save_register_global(rows);
+	state_save_register_global(realrow);
+	state_save_register_global(command_31_write_type);
+	state_save_register_global_array(coverage);
+	state_save_register_global_2d_array(level_structure);
+
+	state_save_register_global_array(oldsplus_extra);
+	state_save_register_global_array(oldsplus_slots);
+	state_save_register_global(py2k2_sprite_pos);
+	state_save_register_global(py2k2_sprite_base);
+	state_save_register_global(py2k2_prev_base);
+	state_save_register_global_array(extra_ram);
+
+	state_save_register_global(cave_asic_value);
+	state_save_register_global(cave_asic_key);
+	state_save_register_global(cave_asic_response);
+	state_save_register_global(cave_asic_slot);
+	state_save_register_global_array(cave_asic_slots);
+
+	pgm_025_state_save_register();
+	pgm_prot_state_save_register();
+
+	return 0;
+}
 
 static MACHINE_RESET(pgm_cave)
 {
@@ -6883,66 +6974,66 @@ ROM_END
 BIOSB(1997, pgm, 0, pgm, pgm, pgm, 0, ROT0, "IGS", "PGM (Polygame Master) System BIOS", 0)
 /* In MAME 0.287. */
 
-GAMEB(1997, orlegend, pgm, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 126)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, orlegende, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, orlegendc, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112, Chinese Board)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, orlegend111c, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 111, Chinese Board)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, orlegend105k, orlegend, pgm, pgm, orld105k, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 105, Korean Board)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, drgw2, pgm, pgm, drgw2, pgm, drgw2, ROT0, "IGS", "Dragon World II (ver. 110X, Export)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, drgw2100j, drgw2, pgm, drgw2, pgm, drgw2j, ROT0, "IGS (Alta license)", "Chuugokuryuu II (ver. 100J, Japan)", GAME_IMPERFECT_SOUND)
-GAMEB(1997, drgw2100c, drgw2, pgm, drgw2, pgm, drgw2c, ROT0, "IGS", "Zhongguo Long II (ver. 100C, China)", GAME_IMPERFECT_SOUND)
-GAMEB(1998, killbld, pgm, pgm, killbld, killbld, killbld, ROT0, "IGS", "The Killing Blade / Ao Jian Kuang Dao (ver. 109, Chinese Board)", GAME_IMPERFECT_SOUND)
-GAMEB(1998, killbld104, killbld, pgm, killbld, killbld, killbld, ROT0, "IGS", "The Killing Blade / Ao Jian Kuang Dao (ver. 104)", GAME_IMPERFECT_SOUND)
-GAMEB(1998, drgw3, pgm, pgm, drgw3, dw3, dw3, ROT0, "IGS", "Dragon World 3 / Zhongguo Long 3 / Dungfong Zi Zyu 3 / Chuugokuryuu 3 Special (ver. 106)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND)
-GAMEB(1998, drgw3100, drgw3, pgm, drgw3, dw3j, dw3, ROT0, "IGS", "Chuugokuryuu 3 Special (Japan, ver. 100)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND)
-GAMEB(1999, photoy2k, pgm, pgm, pgm, photoy2k, djlzz, ROT0, "IGS", "Photo Y2K / Chaoji Bi Yi Bi / Dajia Lai Zhao Cha / Real and Fake (ver. 105)", GAME_IMPERFECT_SOUND) /* region provided by protection device */
-GAMEB(1999, photoy2k104, photoy2k, pgm, pgm, photoy2k, djlzz, ROT0, "IGS", "Photo Y2K / Chaoji Bi Yi Bi / Dajia Lai Zhao Cha / Real and Fake (ver. 104)", GAME_IMPERFECT_SOUND) /* region provided by protection device */
-GAMEB(1999, photoy2k102j, photoy2k, pgm, pgm, photoy2k, djlzz, ROT0, "IGS", "Photo Y2K / Chaoji Bi Yi Bi / Dajia Lai Zhao Cha / Real and Fake (ver. 102, Japanese Board)", GAME_IMPERFECT_SOUND) /* region provided by protection device */
-GAMEB(1999, kovsh, pgm, pgm, kovsh, pgm, kovsh, ROT0, "IGS", "Knights of Valour Super Heroes / Sanguo Zhan Ji Fengyun Zaiqi / Sangoku Senki Super Heroes (ver. 104, CN)", GAME_IMPERFECT_SOUND)
-GAMEB(2000, kov2, pgm, pgm, kov2, sango, kov2, ROT0, "IGS", "Knights of Valour 2 / Sanguo Zhan Ji 2 / Sangoku Senki 2 (ver. 107, 102, 100HK)", GAME_IMPERFECT_SOUND)
-GAMEB(2000, kov2100, kov2, pgm, kov2, sango, kov2, ROT0, "IGS", "Knights of Valour 2 / Sanguo Zhan Ji 2 / Sangoku Senki 2 (ver. 100, 100, 100HK)", GAME_IMPERFECT_SOUND)
-GAMEB(2000, kov2106, kov2, pgm, kov2, sango, kov2, ROT0, "IGS", "Knights of Valour 2 / Sanguo Zhan Ji 2 / Sangoku Senki 2 (ver. 106, 102, 100HK)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, kov2p, pgm, pgm, ddp2, pgm, kov2p, ROT0, "IGS", "Knights of Valour 2 Plus - Nine Dragons / Sanguo Zhan Ji 2 Qunxiong Zhengba / Sanguo Zhan Ji 2 Feilong Zai Tian / Sangoku Senki Busyou Souha (ver. M205XX, 200, 100CN)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, kov2p204, kov2p, pgm, ddp2, pgm, kov2p, ROT0, "IGS", "Knights of Valour 2 Plus - Nine Dragons / Sanguo Zhan Ji 2 Qunxiong Zhengba / Sanguo Zhan Ji 2 Feilong Zai Tian / Sangoku Senki Busyou Souha (ver. M204XX, 200, 100CN)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, martmast, pgm, pgm, kov2, sango, martmast, ROT0, "IGS", "Martial Masters / Xing Yi Quan (ver. 104, 102, 102US)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, ddp2, pgm, pgm, ddp2, pgm, ddp2, ROT270, "IGS", "DoDonPachi II - Bee Storm (World, ver. 102)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, ddp2100, ddp2, pgm, ddp2, pgm, ddp2, ROT270, "IGS", "DoDonPachi II - Bee Storm (World, ver. 100)", GAME_IMPERFECT_SOUND)
+GAMEB(1997, orlegend, pgm, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 126)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, orlegende, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, orlegendc, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 112, Chinese Board)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, orlegend111c, orlegend, pgm, pgm, pgm, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 111, Chinese Board)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, orlegend105k, orlegend, pgm, pgm, orld105k, orlegend, ROT0, "IGS", "Oriental Legend / Xiyou Shi E Zhuan (ver. 105, Korean Board)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, drgw2, pgm, pgm, drgw2, pgm, drgw2, ROT0, "IGS", "Dragon World II (ver. 110X, Export)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, drgw2100j, drgw2, pgm, drgw2, pgm, drgw2j, ROT0, "IGS (Alta license)", "Chuugokuryuu II (ver. 100J, Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, drgw2100c, drgw2, pgm, drgw2, pgm, drgw2c, ROT0, "IGS", "Zhongguo Long II (ver. 100C, China)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, killbld, pgm, pgm, killbld, killbld, killbld, ROT0, "IGS", "The Killing Blade / Ao Jian Kuang Dao (ver. 109, Chinese Board)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, killbld104, killbld, pgm, killbld, killbld, killbld, ROT0, "IGS", "The Killing Blade / Ao Jian Kuang Dao (ver. 104)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, drgw3, pgm, pgm, drgw3, dw3, dw3, ROT0, "IGS", "Dragon World 3 / Zhongguo Long 3 / Dungfong Zi Zyu 3 / Chuugokuryuu 3 Special (ver. 106)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, drgw3100, drgw3, pgm, drgw3, dw3j, dw3, ROT0, "IGS", "Chuugokuryuu 3 Special (Japan, ver. 100)", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, photoy2k, pgm, pgm, pgm, photoy2k, djlzz, ROT0, "IGS", "Photo Y2K / Chaoji Bi Yi Bi / Dajia Lai Zhao Cha / Real and Fake (ver. 105)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* region provided by protection device */
+GAMEB(1999, photoy2k104, photoy2k, pgm, pgm, photoy2k, djlzz, ROT0, "IGS", "Photo Y2K / Chaoji Bi Yi Bi / Dajia Lai Zhao Cha / Real and Fake (ver. 104)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* region provided by protection device */
+GAMEB(1999, photoy2k102j, photoy2k, pgm, pgm, photoy2k, djlzz, ROT0, "IGS", "Photo Y2K / Chaoji Bi Yi Bi / Dajia Lai Zhao Cha / Real and Fake (ver. 102, Japanese Board)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* region provided by protection device */
+GAMEB(1999, kovsh, pgm, pgm, kovsh, pgm, kovsh, ROT0, "IGS", "Knights of Valour Super Heroes / Sanguo Zhan Ji Fengyun Zaiqi / Sangoku Senki Super Heroes (ver. 104, CN)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, kov2, pgm, pgm, kov2, sango, kov2, ROT0, "IGS", "Knights of Valour 2 / Sanguo Zhan Ji 2 / Sangoku Senki 2 (ver. 107, 102, 100HK)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, kov2100, kov2, pgm, kov2, sango, kov2, ROT0, "IGS", "Knights of Valour 2 / Sanguo Zhan Ji 2 / Sangoku Senki 2 (ver. 100, 100, 100HK)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2000, kov2106, kov2, pgm, kov2, sango, kov2, ROT0, "IGS", "Knights of Valour 2 / Sanguo Zhan Ji 2 / Sangoku Senki 2 (ver. 106, 102, 100HK)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, kov2p, pgm, pgm, ddp2, pgm, kov2p, ROT0, "IGS", "Knights of Valour 2 Plus - Nine Dragons / Sanguo Zhan Ji 2 Qunxiong Zhengba / Sanguo Zhan Ji 2 Feilong Zai Tian / Sangoku Senki Busyou Souha (ver. M205XX, 200, 100CN)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, kov2p204, kov2p, pgm, ddp2, pgm, kov2p, ROT0, "IGS", "Knights of Valour 2 Plus - Nine Dragons / Sanguo Zhan Ji 2 Qunxiong Zhengba / Sanguo Zhan Ji 2 Feilong Zai Tian / Sangoku Senki Busyou Souha (ver. M204XX, 200, 100CN)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, martmast, pgm, pgm, kov2, sango, martmast, ROT0, "IGS", "Martial Masters / Xing Yi Quan (ver. 104, 102, 102US)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, ddp2, pgm, pgm, ddp2, pgm, ddp2, ROT270, "IGS", "DoDonPachi II - Bee Storm (World, ver. 102)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, ddp2100, ddp2, pgm, ddp2, pgm, ddp2, ROT270, "IGS", "DoDonPachi II - Bee Storm (World, ver. 100)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, dmnfrnt, pgm, pgm, pgm_arm22, pgm, dmnfrnt, ROT0, "IGS", "Demon Front / Moyu Zhanxian (68k label V105, ROM M105XX 08/05/02) (ARM label V105, ROM 08/05/02 S105XX)", GAME_IMPERFECT_SOUND)
 GAMEB(2002, dmnfrnt102, dmnfrnt, pgm, pgm_arm22, pgm, dmnfrnt, ROT0, "IGS", "Demon Front / Moyu Zhanxian (68k label V102, ROM M102XX 06/19/02) (ARM label V102, ROM 05/24/02 S101XX)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, puzzli2, pgm, pgm, pgm, puzzli2, puzzli2, ROT0, "IGS (Metro license)", "Puzzli 2 / Pao Pao Yu (ver. 100)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, puzzli2s, puzzli2, pgm, pgm, puzzli2, puzzli2, ROT0, "IGS (Metro license)", "Puzzli 2 Super / Pao Pao Yu Super (ver. 200)", GAME_IMPERFECT_SOUND)
-GAMEB(2005, killbldp, pgm, pgm, killbldp, pgm, killbldp, ROT0, "IGS", "The Killing Blade Plus / Ao Jian Kuang Dao Jiaqiang Ban (China, ver. 300)", GAME_IMPERFECT_SOUND)
-GAMEB(2003, theglad, pgm, pgm, pgm_arm22, pgm, theglad, ROT0, "IGS", "The Gladiator / Shen Jian Fu Mo Lu / Shen Jian Fengyun (M68k label V101) (ARM label V107, ROM 06/06/03 SHEN JIAN V107)", GAME_IMPERFECT_SOUND)
-GAMEB(2003, theglad100, theglad, pgm, pgm_arm22, pgm, theglada, ROT0, "IGS", "The Gladiator / Shen Jian Fu Mo Lu / Shen Jian Fengyun (M68k label V100) (ARM label V100, ROM 01/16/03 SHEN JIAN)", GAME_IMPERFECT_SOUND)
-GAMEB(2005, svg, pgm, pgm, svg, pgm, svg, ROT0, "IGS / Idea Factory", "S.V.G. - Spectral vs Generation / Sheng Mo Shiji (M68k label V200) (ARM label V200, ROM 10/11/05 S.V.G V201)", GAME_IMPERFECT_SOUND)
-GAMEB(2001, py2k2, pgm, pgm, pgm, photoy2k, py2k2, ROT0, "IGS", "Photo Y2K 2 / Chaoji Bi Yi Bi 2 / Dajia Lai Zhao Cha 2 / Real and Fake 2 Photo Y2K (M101XX 05/25/01 11:02:54)", GAME_IMPERFECT_GRAPHICS) /* need internal rom of IGS027A */
-GAMEB(1998, olds, pgm, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Super / Xiyou Shi E Zhuan Super (ver. 101, Korean Board)", GAME_IMPERFECT_SOUND)
-GAMEB(1998, olds100, olds, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Special / Xiyou Shi E Zhuan Super (ver. 100, set 1)", GAME_IMPERFECT_SOUND)
+GAMEB(1999, puzzli2, pgm, pgm, pgm, puzzli2, puzzli2, ROT0, "IGS (Metro license)", "Puzzli 2 / Pao Pao Yu (ver. 100)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, puzzli2s, puzzli2, pgm, pgm, puzzli2, puzzli2, ROT0, "IGS (Metro license)", "Puzzli 2 Super / Pao Pao Yu Super (ver. 200)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, killbldp, pgm, pgm, killbldp, pgm, killbldp, ROT0, "IGS", "The Killing Blade Plus / Ao Jian Kuang Dao Jiaqiang Ban (China, ver. 300)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, theglad, pgm, pgm, pgm_arm22, pgm, theglad, ROT0, "IGS", "The Gladiator / Shen Jian Fu Mo Lu / Shen Jian Fengyun (M68k label V101) (ARM label V107, ROM 06/06/03 SHEN JIAN V107)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, theglad100, theglad, pgm, pgm_arm22, pgm, theglada, ROT0, "IGS", "The Gladiator / Shen Jian Fu Mo Lu / Shen Jian Fengyun (M68k label V100) (ARM label V100, ROM 01/16/03 SHEN JIAN)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, svg, pgm, pgm, svg, pgm, svg, ROT0, "IGS / Idea Factory", "S.V.G. - Spectral vs Generation / Sheng Mo Shiji (M68k label V200) (ARM label V200, ROM 10/11/05 S.V.G V201)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2001, py2k2, pgm, pgm, pgm, photoy2k, py2k2, ROT0, "IGS", "Photo Y2K 2 / Chaoji Bi Yi Bi 2 / Dajia Lai Zhao Cha 2 / Real and Fake 2 Photo Y2K (M101XX 05/25/01 11:02:54)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* need internal rom of IGS027A */
+GAMEB(1998, olds, pgm, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Super / Xiyou Shi E Zhuan Super (ver. 101, Korean Board)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, olds100, olds, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Special / Xiyou Shi E Zhuan Super (ver. 100, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1998, olds100a, olds, pgm, olds, olds, olds, ROT0, "IGS", "Oriental Legend Special / Xiyou Shi E Zhuan Super (ver. 100, set 2)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
-GAMEB(1998, olds103t, olds, pgm, pgm, pgm, olds103t, ROT0, "bootleg", "Xiyou Shi E Zhuan Super (ver. 103, China, Tencent) (unprotected)", GAME_IMPERFECT_SOUND) /* without overseas region */
-GAMEB(1999, kov, pgm, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 117, Hong Kong)", GAME_IMPERFECT_SOUND) /* ver # provided by protection? */
-GAMEB(1999, kov115, kov, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 115)", GAME_IMPERFECT_SOUND) /* ver # provided by protection? */
-GAMEB(1999, kov111, kov, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 111, Japanese Board)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* ver # provided by protection? */
-GAMEB(1999, kovplus, pgm, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour Plus / Sanguo Zhan Ji Zhengzong Plus / Sangoku Senki Masamune Plus (ver. 119, set 1)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, kovplusa, kovplus, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour Plus / Sanguo Zhan Ji Zhengzong Plus / Sangoku Senki Masamune Plus (ver. 119, set 2)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, puzlstar, pgm, pgm, pgm, sango, pstar, ROT0, "IGS (Metro license)", "Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/30/99 build)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, puzlstara, puzlstar, pgm, pgm, sango, pstar, ROT0, "IGS (Metro license)", "Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/20/99 build)", GAME_IMPERFECT_SOUND)
-GAMEB(2004, oldsplus, pgm, pgm, oldsplus, oldsplus, oldsplus, ROT0, "IGS", "Oriental Legend 2 (Korea) / Xiyou Shi E Zhuan Qunmoluanwu (World, China, Japan, Hong Kong, Taiwan) (ver. 205) [Oriental Ex]", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION)
-GAMEB(2004, kovshp, pgm, pgm, kovsh, pgm, kovshp, ROT0, "IGS", "Knights of Valour Super Heroes Plus / Sanguo Zhan Ji Luanshi Xiaoxiong (ver. 101)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION)
-GAMEB(1999, kovytzy, pgm, pgm, kovsh, pgm, kovshp, ROT0, "IGS", "Knights of Valour Super Heroes / Sanguo Zhan Ji Fengyun Zaiqi / Sangoku Senki Super Heroes (SANGO EX+) (ver. 201 'Yitong Zhongyuan', China)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION)
+GAMEB(1998, olds103t, olds, pgm, pgm, pgm, olds103t, ROT0, "bootleg", "Xiyou Shi E Zhuan Super (ver. 103, China, Tencent) (unprotected)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* without overseas region */
+GAMEB(1999, kov, pgm, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 117, Hong Kong)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* ver # provided by protection? */
+GAMEB(1999, kov115, kov, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 115)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* ver # provided by protection? */
+GAMEB(1999, kov111, kov, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour / Sanguo Zhan Ji / Sangoku Senki (ver. 111, Japanese Board)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* ver # provided by protection? */
+GAMEB(1999, kovplus, pgm, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour Plus / Sanguo Zhan Ji Zhengzong Plus / Sangoku Senki Masamune Plus (ver. 119, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, kovplusa, kovplus, pgm, pgm, sango, kov, ROT0, "IGS", "Knights of Valour Plus / Sanguo Zhan Ji Zhengzong Plus / Sangoku Senki Masamune Plus (ver. 119, set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, puzlstar, pgm, pgm, pgm, sango, pstar, ROT0, "IGS (Metro license)", "Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/30/99 build)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, puzlstara, puzlstar, pgm, pgm, sango, pstar, ROT0, "IGS (Metro license)", "Puzzle Star / Mohuan Xingzuo (ver. 100MG, 09/20/99 build)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2004, oldsplus, pgm, pgm, oldsplus, oldsplus, oldsplus, ROT0, "IGS", "Oriental Legend 2 (Korea) / Xiyou Shi E Zhuan Qunmoluanwu (World, China, Japan, Hong Kong, Taiwan) (ver. 205) [Oriental Ex]", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
+GAMEB(2004, kovshp, pgm, pgm, kovsh, pgm, kovshp, ROT0, "IGS", "Knights of Valour Super Heroes Plus / Sanguo Zhan Ji Luanshi Xiaoxiong (ver. 101)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
+GAMEB(1999, kovytzy, pgm, pgm, kovsh, pgm, kovshp, ROT0, "IGS", "Knights of Valour Super Heroes / Sanguo Zhan Ji Fengyun Zaiqi / Sangoku Senki Super Heroes (SANGO EX+) (ver. 201 'Yitong Zhongyuan', China)", GAME_IMPERFECT_SOUND | GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
 
-GAME(2002, ddp3, 0, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi III (World, 2002.05.15 Master Ver)", GAME_IMPERFECT_SOUND)
-GAME(2002, ddpdoj, ddp3, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou (Japan, 2002.04.05.Master Ver, 68k Label V101)", GAME_IMPERFECT_SOUND)
-GAME(2002, ddpdoja, ddp3, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou (Japan, 2002.04.05.Master Ver, 68k Label V100)", GAME_IMPERFECT_SOUND)
-GAME(2002, ddpdojb, ddp3, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou (Japan, 2002.04.05 Master Ver)", GAME_IMPERFECT_SOUND)
-GAME(2002, ddpdojblkb, ddp3, pgm_cave, ddp3, ddp3blk, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou Black Label (Japan, 2002.10.07 Black Ver)", GAME_IMPERFECT_SOUND)
-GAME(2002, ket, 0, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01. Master Ver.)", GAME_IMPERFECT_SOUND)
-GAME(2002, keta, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver.)", GAME_IMPERFECT_SOUND)
-GAME(2002, ketb, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver)", GAME_IMPERFECT_SOUND)
-GAME(2014, ketarr, ket, pgm_cave, ddp3, ket, ROT270, "hack (trap15)", "Ketsui: Kizuna Jigoku Tachi (2014/07/16 ARRANGE 1.7 VER) (hack)", GAME_IMPERFECT_SOUND | GAME_STANDALONE)
-GAME(2003, espgal, 0, pgm_cave, espgal, espgal, ROT270, "Cave (AMI license)", "Espgaluda (2003/10/15 Master Ver)", GAME_IMPERFECT_SOUND)
+GAME(2002, ddp3, 0, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi III (World, 2002.05.15 Master Ver)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, ddpdoj, ddp3, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou (Japan, 2002.04.05.Master Ver, 68k Label V101)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, ddpdoja, ddp3, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou (Japan, 2002.04.05.Master Ver, 68k Label V100)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, ddpdojb, ddp3, pgm_cave, ddp3, ddp3, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou (Japan, 2002.04.05 Master Ver)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, ddpdojblkb, ddp3, pgm_cave, ddp3, ddp3blk, ROT270, "Cave (AMI license)", "DoDonPachi Dai-Ou-Jou Black Label (Japan, 2002.10.07 Black Ver)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, ket, 0, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01. Master Ver.)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, keta, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver.)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, ketb, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (2003/01/01 Master Ver)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2014, ketarr, ket, pgm_cave, ddp3, ket, ROT270, "hack (trap15)", "Ketsui: Kizuna Jigoku Tachi (2014/07/16 ARRANGE 1.7 VER) (hack)", GAME_IMPERFECT_SOUND | GAME_STANDALONE | GAME_SUPPORTS_SAVE)
+GAME(2003, espgal, 0, pgm_cave, espgal, espgal, ROT270, "Cave (AMI license)", "Espgaluda (2003/10/15 Master Ver)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
-GAME(2007, ketikd, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (IKD 2007 Special - 2007 Cave Matsuri Version)", GAME_IMPERFECT_SOUND)
+GAME(2007, ketikd, ket, pgm_cave, ddp3, ket, ROT270, "Cave (AMI license)", "Ketsui: Kizuna Jigoku Tachi (IKD 2007 Special - 2007 Cave Matsuri Version)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

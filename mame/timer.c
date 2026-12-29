@@ -5,6 +5,13 @@
  * CPUs.
  */
 
+/*
+ * Differences from MAME:
+ * - The save states contain also the order of the timers with the same
+ *   expiration time. Without it such timers are called in a different order after
+ *   a load, and the emulation doesn't continue as it did after the save.
+ */
+
 #include "driver.h"
 #include "profiler.h"
 #include <math.h>
@@ -36,6 +43,7 @@ struct _mame_timer {
 	mame_time period;
 	mame_time start;
 	mame_time expire;
+	UINT32 order; /* position in the list of the timers, updated only when saving */
 };
 
 /* conversion constants */
@@ -60,6 +68,7 @@ static mame_time callback_timer_expire_time;
 mame_time time_zero;
 mame_time time_never;
 
+static void timer_presave(void);
 static void timer_postload(void);
 static void timer_logtimers(void);
 static void mame_timer_remove(mame_timer* which);
@@ -201,6 +210,7 @@ void timer_init(void)
 	state_save_push_tag(0);
 	state_save_register_item("timer", 0, global_basetime.seconds);
 	state_save_register_item("timer", 0, global_basetime.subseconds);
+	state_save_register_func_presave(timer_presave);
 	state_save_register_func_postload(timer_postload);
 	state_save_pop_tag();
 
@@ -335,7 +345,20 @@ static void timer_register_save(mame_timer* timer)
 	state_save_register_item(buf, count, timer->start.subseconds);
 	state_save_register_item(buf, count, timer->expire.seconds);
 	state_save_register_item(buf, count, timer->expire.subseconds);
+	state_save_register_item(buf, count, timer->order);
 	state_save_pop_tag();
+}
+
+/**
+ * Before saving a state, note the order of the timers
+ */
+static void timer_presave(void)
+{
+	mame_timer* t;
+	UINT32 order = 0;
+
+	for (t = timer_head; t; t = t->next)
+		t->order = order++;
 }
 
 /**
@@ -345,6 +368,7 @@ static void timer_postload(void)
 {
 	mame_timer* privlist = NULL;
 	mame_timer* t;
+	mame_timer** prev;
 
 	/* remove all timers and make a private list */
 	while (timer_head) {
@@ -357,12 +381,16 @@ static void timer_postload(void)
 		/* permanent ones get added to our private list */
 		else {
 			timer_list_remove(t);
-			t->next = privlist;
-			privlist = t;
+
+			/* keep the list sorted by the saved order */
+			for (prev = &privlist; *prev && (*prev)->order <= t->order; prev = &(*prev)->next) ;
+			t->next = *prev;
+			*prev = t;
 		}
 	}
 
-	/* now add them all back in; this effectively re-sorts them by time */
+	/* now add them all back in; this effectively re-sorts them by time, */
+	/* and the timers with the same time keep the saved order */
 	while (privlist) {
 		t = privlist;
 		privlist = t->next;

@@ -73,6 +73,8 @@ void mcr_sound_init(UINT8 config)
 
 	mcr_sound_config = config;
 
+	state_save_register_global(dacval);
+
 	/* SSIO */
 	if (mcr_sound_config & MCR_SSIO) {
 		ssio_sound_cpu = sound_cpu++;

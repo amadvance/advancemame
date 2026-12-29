@@ -60,7 +60,7 @@ static UINT8 last_port2 = 0;
 static INT16 tonewave[4][TOOTHSAW_LENGTH];
 static INT32 pitch, vol;
 
-static INT32 counter, countdown;
+static INT32 tone_counter, tone_countdown;
 static INT32 lfobit[4];
 
 static INT16 backgroundwave[32] =
@@ -91,13 +91,13 @@ static void tone_update(void* param, stream_sample_t** input, stream_sample_t** 
 			int mix = 0;
 
 			for (j = 0; j < STEPS; j++) {
-				if (countdown >= 256) {
-					counter = (counter + 1) % TOOTHSAW_LENGTH;
-					countdown = pitch;
+				if (tone_countdown >= 256) {
+					tone_counter = (tone_counter + 1) % TOOTHSAW_LENGTH;
+					tone_countdown = pitch;
 				}
-				countdown++;
+				tone_countdown++;
 
-				mix += w[counter];
+				mix += w[tone_counter];
 			}
 			*buffer++ = mix / STEPS;
 		}
@@ -412,8 +412,8 @@ static void galaxian_sh_start(void)
 	state_save_register_global(last_port2);
 	state_save_register_global(pitch);
 	state_save_register_global(vol);
-	state_save_register_global(counter);
-	state_save_register_global(countdown);
+	state_save_register_global(tone_counter);
+	state_save_register_global(tone_countdown);
 	state_save_register_global_array(lfobit);
 }
 

@@ -95,22 +95,37 @@ static int timeplt_timer[10] =
 	0x00, 0x10, 0x20, 0x30, 0x40, 0x90, 0xa0, 0xb0, 0xa0, 0xd0
 };
 
+/* need to protect from totalcycles overflow */
+static int last_totalcycles;
+
+/* number of Z80 clock cycles to count */
+static int timer_clock;
+
+static int last_irqtrigger;
+
+SOUND_START(timeplt)
+{
+	last_totalcycles = 0;
+	timer_clock = 0;
+	last_irqtrigger = 0;
+
+	state_save_register_global(last_totalcycles);
+	state_save_register_global(timer_clock);
+	state_save_register_global(last_irqtrigger);
+
+	return 0;
+}
+
 static READ8_HANDLER(timeplt_portB_r)
 {
-	/* need to protect from totalcycles overflow */
-	static int last_totalcycles = 0;
-
-	/* number of Z80 clock cycles to count */
-	static int clock;
-
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles - last_totalcycles)) % 5120;
+	timer_clock = (timer_clock + (current_totalcycles - last_totalcycles)) % 5120;
 
 	last_totalcycles = current_totalcycles;
 
-	return timeplt_timer[clock / 512];
+	return timeplt_timer[timer_clock / 512];
 }
 
 static void filter_w(int chip, int channel, int data)
@@ -134,14 +149,12 @@ static WRITE8_HANDLER(timeplt_filter_w)
 
 WRITE8_HANDLER(timeplt_sh_irqtrigger_w)
 {
-	static int last;
-
-	if (last == 0 && data) {
+	if (last_irqtrigger == 0 && data) {
 		/* setting bit 0 low then high triggers IRQ on the sound CPU */
 		cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 	}
 
-	last = data;
+	last_irqtrigger = data;
 }
 
 static struct {

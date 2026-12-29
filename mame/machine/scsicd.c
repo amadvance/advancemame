@@ -5,6 +5,7 @@
  */
 
 #include "driver.h"
+#include "state.h"
 #include "scsidev.h"
 #include "cdrom.h"
 #ifdef MESS
@@ -432,12 +433,22 @@ int scsicd_dispatch(int operation, void* file, INT64 intparm, UINT8* ptrparm)
 
 	case SCSIOP_ALLOC_INSTANCE :
 		instance = (SCSICd*)malloc(sizeof(SCSICd));
+		memset(instance, 0, sizeof(SCSICd));
 
 		instance->lba = 0;
 		instance->blocks = 0;
 		instance->bytes_per_sector = 2048;
 		instance->num_subblocks = 1;
 		instance->cur_subblock = 0;
+
+		state_save_register_item("scsicd", intparm, instance->lba);
+		state_save_register_item("scsicd", intparm, instance->blocks);
+		state_save_register_item("scsicd", intparm, instance->last_lba);
+		state_save_register_item("scsicd", intparm, instance->bytes_per_sector);
+		state_save_register_item("scsicd", intparm, instance->num_subblocks);
+		state_save_register_item("scsicd", intparm, instance->cur_subblock);
+		state_save_register_item("scsicd", intparm, instance->last_command);
+		state_save_register_item_array("scsicd", intparm, instance->last_packet);
 
 #ifdef MESS
 		instance->cdrom = mess_cd_get_cdrom_file_by_number(intparm);

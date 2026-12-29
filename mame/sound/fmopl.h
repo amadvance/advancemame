@@ -97,5 +97,7 @@ void Y8950SetUpdateHandler(void* chip, OPL_UPDATEHANDLER UpdateHandler, void* pa
 
 #endif
 
+void OPLSaveState(void* chip, const char* name, int index);
+
 #endif /* __FMOPL_H_ */
 

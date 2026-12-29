@@ -294,6 +294,8 @@ void gs_sw_write(const struct gs_pages* pages, UINT32 psm, const struct gs_pages
  * complete.
  */
 void gs_sw_double(int enable);
+void gs_sw_presave(void);
+void gs_sw_register_state(void);
 
 /*
  * Display.

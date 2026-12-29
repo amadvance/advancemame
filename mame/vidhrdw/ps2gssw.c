@@ -1165,6 +1165,30 @@ void gs_sw_double(int enable)
 	}
 }
 
+/**
+ * Clear what is not used, to not save the values of the previous images
+ */
+void gs_sw_presave(void)
+{
+	if (!gs_double) {
+		memset(GS_BANK(1), 0, GS_MEMORY_SIZE);
+		memset(&drawn_color, 0, sizeof(drawn_color));
+		memset(&drawn_alpha, 0, sizeof(drawn_alpha));
+	}
+}
+
+void gs_sw_register_state(void)
+{
+	UINT32* bank = GS_BANK(1);
+	UINT32* color = (UINT32*)&drawn_color;
+	UINT32* alpha = (UINT32*)&drawn_alpha;
+
+	state_save_register_item("ps2gs", 0, gs_double);
+	state_save_register_item_pointer("ps2gs", 0, bank, GS_MEMORY_SIZE / 4);
+	state_save_register_item_pointer("ps2gs", 0, color, sizeof(drawn_color) / 4);
+	state_save_register_item_pointer("ps2gs", 0, alpha, sizeof(drawn_alpha) / 4);
+}
+
 struct gs_state* gs_sw_state(void)
 {
 	struct gs_state* d = &pool.state[pool.state_index];

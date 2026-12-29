@@ -713,6 +713,7 @@ static void i8039_init(int index, int clock, const void* config, int (*irqcallba
 	state_save_register_item("i8039", index, R.A11ff);
 	state_save_register_item("i8039", index, R.irq_state);
 	state_save_register_item("i8039", index, R.irq_extra_cycles);
+	state_save_register_item("i8039", index, Old_T1);
 }
 
 /**

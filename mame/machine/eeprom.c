@@ -124,6 +124,7 @@ void EEPROM_init(struct EEPROM_interface* interface)
 	state_save_register_global(clock_line);
 	state_save_register_global(reset_line);
 	state_save_register_global(locked);
+	state_save_register_global(sending);
 	state_save_register_global(serial_count);
 	state_save_register_global(latch);
 	state_save_register_global(reset_delay);

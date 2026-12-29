@@ -24,6 +24,12 @@ void mw_audio_latches_reset(void)
 	port_1_last = port_2_last = 0;
 }
 
+void mw8080bw_audio_state_save_register(void)
+{
+	state_save_register_global(port_1_last);
+	state_save_register_global(port_2_last);
+}
+
 #define MIDWAY_TONE_EN NODE_100
 #define MIDWAY_TONE_DATA_L NODE_101
 #define MIDWAY_TONE_DATA_H NODE_102
@@ -289,6 +295,18 @@ static void* mw_engine_start(int clock, const struct CustomSound_interface* conf
 {
 	mw_engine_reset(NULL);
 	mw_engine_stream = stream_create(0, 1, Machine->sample_rate ? Machine->sample_rate : 44100, NULL, mw_engine_update);
+
+	state_save_register_global(mw_engine_p1);
+	state_save_register_global(mw_engine_p2);
+	state_save_register_global(mw_engine_speed);
+	state_save_register_global(mw_engine_gear);
+	state_save_register_global_array(mw_engine_phase);
+	state_save_register_global(mw_engine_noise_low);
+	state_save_register_global(mw_engine_noise_band);
+	state_save_register_global(mw_engine_crash);
+	state_save_register_global(mw_engine_dc);
+	state_save_register_global(mw_engine_noise);
+
 	return mw_engine_stream;
 }
 static struct CustomSound_interface mw_engine_interface = { mw_engine_start, NULL, mw_engine_reset, NULL };

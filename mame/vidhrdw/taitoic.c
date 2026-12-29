@@ -4247,61 +4247,12 @@ static int TC0110PCR_addr[3];
 static UINT16* TC0110PCR_ram[3];
 #define TC0110PCR_RAM_SIZE 0x2000
 
-void TC0110PCR_restore_colors(int chip)
-{
-	int i, color, r = 0, g = 0, b = 0;
-
-	for (i = 0; i < (256 * 16); i++) {
-		color = TC0110PCR_ram[chip][i];
-
-		switch (TC0110PCR_type) {
-
-		case 0x00 :
-		{
-			r = (color >> 0) & 0x1f;
-			g = (color >> 5) & 0x1f;
-			b = (color >> 10) & 0x1f;
-
-			r = (r << 3) | (r >> 2);
-			g = (g << 3) | (g >> 2);
-			b = (b << 3) | (b >> 2);
-			break;
-		}
-
-		case 0x01 :
-		{
-			b = (color >> 0) & 0x1f;
-			g = (color >> 5) & 0x1f;
-			r = (color >> 10) & 0x1f;
-
-			r = (r << 3) | (r >> 2);
-			g = (g << 3) | (g >> 2);
-			b = (b << 3) | (b >> 2);
-			break;
-		}
-
-		case 0x02 :
-		{
-			r = (color >> 0) & 0xf;
-			g = (color >> 4) & 0xf;
-			b = (color >> 8) & 0xf;
-
-			r = (r << 4) | r;
-			g = (g << 4) | g;
-			b = (b << 4) | b;
-		}
-		}
-
-		palette_set_color(i + (chip << 12), r, g, b);
-	}
-}
-
 int TC0110PCR_vh_start(void)
 {
 	TC0110PCR_ram[0] = auto_malloc(TC0110PCR_RAM_SIZE * sizeof(*TC0110PCR_ram[0]));
 
 	state_save_register_global_pointer(TC0110PCR_ram[0], TC0110PCR_RAM_SIZE);
-	state_save_register_func_postload_int(TC0110PCR_restore_colors, 0);
+	state_save_register_global(TC0110PCR_addr[0]);
 
 	TC0110PCR_type = 0; /* default, xBBBBBGGGGGRRRRR */
 
@@ -4313,7 +4264,7 @@ int TC0110PCR_1_vh_start(void)
 	TC0110PCR_ram[1] = auto_malloc(TC0110PCR_RAM_SIZE * sizeof(*TC0110PCR_ram[1]));
 
 	state_save_register_global_pointer(TC0110PCR_ram[1], TC0110PCR_RAM_SIZE);
-	state_save_register_func_postload_int(TC0110PCR_restore_colors, 1);
+	state_save_register_global(TC0110PCR_addr[1]);
 
 	return 0;
 }
@@ -4323,7 +4274,7 @@ int TC0110PCR_2_vh_start(void)
 	TC0110PCR_ram[2] = auto_malloc(TC0110PCR_RAM_SIZE * sizeof(*TC0110PCR_ram[2]));
 
 	state_save_register_global_pointer(TC0110PCR_ram[2], TC0110PCR_RAM_SIZE);
-	state_save_register_func_postload_int(TC0110PCR_restore_colors, 2);
+	state_save_register_global(TC0110PCR_addr[2]);
 
 	return 0;
 }
@@ -4869,5 +4820,16 @@ WRITE16_HANDLER(TC0640FIO_halfword_byteswap_w)
 		TC0640FIO_w(offset, data & 0xff);
 		logerror("CPU #0 PC %06x: warning - write to LSB of TC0640FIO address %02x\n", activecpu_get_pc(), offset);
 	}
+}
+
+/**
+ * Register the state of the I/O chips, that have no start function
+ */
+void taitoic_io_state_save_register(void)
+{
+	state_save_register_global_array(TC0220IOC_regs);
+	state_save_register_global(TC0220IOC_port);
+	state_save_register_global_array(TC0510NIO_regs);
+	state_save_register_global_array(TC0640FIO_regs);
 }
 

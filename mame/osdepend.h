@@ -4,6 +4,12 @@
  * OS-dependent code interface.
  */
 
+/*
+ * Differences from MAME:
+ * - osd_fclose() returns the errors, and osd_rename_file() is available, to replace
+ *   the save states only when the new file is completely written.
+ */
+
 #ifndef __OSDEPEND_H__
 #define __OSDEPEND_H__
 
@@ -251,8 +257,14 @@ UINT32 osd_fread(osd_file* file, void* buffer, UINT32 length);
 /* Write bytes to a file */
 UINT32 osd_fwrite(osd_file* file, const void* buffer, UINT32 length);
 
-/* Close an open file */
-void osd_fclose(osd_file* file);
+/* Close an open file. Return non-zero if some of the written data was lost */
+int osd_fclose(osd_file* file);
+
+/* Rename a file replacing the destination if it exists. Return non-zero on error */
+int osd_rename_file(int pathtype, int pathindex, const char* from, const char* to);
+
+/* Remove a file. Return non-zero on error */
+int osd_remove_file(int pathtype, int pathindex, const char* filename);
 
 typedef INT64 cycles_t;
 
@@ -323,6 +335,9 @@ void osd_config_load_default(input_port_default_entry* backup, input_port_defaul
 void osd_config_load(input_port_entry* backup, input_port_entry* list);
 void osd_config_save_default(input_port_default_entry* backup, input_port_default_entry* list);
 void osd_config_save(input_port_entry* backup, input_port_entry* list);
+
+/* debug check of the save states, called for each frame before the user interface */
+void osd_debug_state(mame_bitmap* bitmap);
 
 /* handle the specific user interface */
 int osd_handle_user_interface(mame_bitmap* bitmap, int is_menu_active);

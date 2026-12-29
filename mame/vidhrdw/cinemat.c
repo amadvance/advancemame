@@ -21,6 +21,7 @@ static int color_mode;
 static rgb_t vector_color;
 static INT16 lastx, lasty;
 static UINT8 last_control;
+static int qb3_lastx, qb3_lasty;
 
 void cinemat_vector_callback(INT16 sx, INT16 sy, INT16 ex, INT16 ey, UINT8 shift)
 {
@@ -96,15 +97,13 @@ WRITE8_HANDLER(cinemat_vector_control_w)
 
 	case COLOR_QB3 :
 	{
-		static int lastx, lasty;
-
 		/* on the falling edge of the data value, remember the original X,Y values */
 		/* they will be restored on the rising edge; this is to simulate the fact */
 		/* that the Rockola color hardware did not overwrite the beam X,Y position */
 		/* on an IV instruction if data == 0 here */
 		if (data != last_control && !data) {
-			lastx = cpunum_get_reg(0, CCPU_X);
-			lasty = cpunum_get_reg(0, CCPU_Y);
+			qb3_lastx = cpunum_get_reg(0, CCPU_X);
+			qb3_lasty = cpunum_get_reg(0, CCPU_Y);
 		}
 
 		/* on the rising edge of the data value, latch the Y register */
@@ -120,8 +119,8 @@ WRITE8_HANDLER(cinemat_vector_control_w)
 			vector_color = MAKE_RGB(r, g, b);
 
 			/* restore the original X,Y values */
-			cpunum_set_reg(0, CCPU_X, lastx);
-			cpunum_set_reg(0, CCPU_Y, lasty);
+			cpunum_set_reg(0, CCPU_X, qb3_lastx);
+			cpunum_set_reg(0, CCPU_Y, qb3_lasty);
 		}
 	}
 	break;
@@ -131,34 +130,43 @@ WRITE8_HANDLER(cinemat_vector_control_w)
 	last_control = data;
 }
 
+static int cinemat_video_start(int mode)
+{
+	color_mode = mode;
+
+	state_save_register_global(vector_color);
+	state_save_register_global(lastx);
+	state_save_register_global(lasty);
+	state_save_register_global(last_control);
+	state_save_register_global(qb3_lastx);
+	state_save_register_global(qb3_lasty);
+
+	return video_start_vector();
+}
+
 VIDEO_START(cinemat_bilevel)
 {
-	color_mode = COLOR_BILEVEL;
-	return video_start_vector();
+	return cinemat_video_start(COLOR_BILEVEL);
 }
 
 VIDEO_START(cinemat_16level)
 {
-	color_mode = COLOR_16LEVEL;
-	return video_start_vector();
+	return cinemat_video_start(COLOR_16LEVEL);
 }
 
 VIDEO_START(cinemat_64level)
 {
-	color_mode = COLOR_64LEVEL;
-	return video_start_vector();
+	return cinemat_video_start(COLOR_64LEVEL);
 }
 
 VIDEO_START(cinemat_color)
 {
-	color_mode = COLOR_RGB;
-	return video_start_vector();
+	return cinemat_video_start(COLOR_RGB);
 }
 
 VIDEO_START(cinemat_qb3color)
 {
-	color_mode = COLOR_QB3;
-	return video_start_vector();
+	return cinemat_video_start(COLOR_QB3);
 }
 
 VIDEO_EOF(cinemat)

@@ -75,6 +75,48 @@ static struct {
 	UINT16 ystep; /* 8.8 fixed number scale y factor */
 } dma_state;
 
+static int temp_irq_callback(int irqline);
+
+/* set if the irq callback of the DMA is installed */
+static UINT8 dma_irq_callback_flag;
+
+static void midtunit_postload(void)
+{
+	if (dma_irq_callback_flag)
+		cpunum_set_irq_callback(0, temp_irq_callback);
+}
+
+static void midtunit_register_state(void)
+{
+	state_save_register_global(midtunit_control);
+	state_save_register_global_array(gfxbank_offset);
+	state_save_register_global_pointer(local_videoram, 0x100000 / 2);
+	state_save_register_global(videobank_select);
+	state_save_register_global_array(dma_register);
+	state_save_register_global(dma_irq_callback_flag);
+	state_save_register_global(dma_state.offset);
+	state_save_register_global(dma_state.rowbits);
+	state_save_register_global(dma_state.xpos);
+	state_save_register_global(dma_state.ypos);
+	state_save_register_global(dma_state.width);
+	state_save_register_global(dma_state.height);
+	state_save_register_global(dma_state.palette);
+	state_save_register_global(dma_state.color);
+	state_save_register_global(dma_state.yflip);
+	state_save_register_global(dma_state.bpp);
+	state_save_register_global(dma_state.preskip);
+	state_save_register_global(dma_state.postskip);
+	state_save_register_global(dma_state.topclip);
+	state_save_register_global(dma_state.botclip);
+	state_save_register_global(dma_state.leftclip);
+	state_save_register_global(dma_state.rightclip);
+	state_save_register_global(dma_state.startskip);
+	state_save_register_global(dma_state.endskip);
+	state_save_register_global(dma_state.xstep);
+	state_save_register_global(dma_state.ystep);
+	state_save_register_func_postload(midtunit_postload);
+}
+
 VIDEO_START(midtunit)
 {
 	int i;
@@ -95,6 +137,9 @@ VIDEO_START(midtunit)
 	memset(&dma_state, 0, sizeof(dma_state));
 
 	midtunit_using_34020 = 0;
+	dma_irq_callback_flag = 0;
+
+	midtunit_register_state();
 	return 0;
 }
 
@@ -524,6 +569,7 @@ static void dma_callback(int is_in_34010_context)
 	dma_register[DMA_COMMAND] &= ~0x8000; /* tell the cpu we're done */
 	if (is_in_34010_context) {
 		cpunum_set_irq_callback(0, temp_irq_callback);
+		dma_irq_callback_flag = 1;
 		cpunum_set_info_int(0, CPUINFO_INT_INPUT_STATE + 0, ASSERT_LINE);
 	} else
 		cpunum_set_input_line(0, 0, HOLD_LINE);

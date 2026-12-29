@@ -41,6 +41,7 @@ static UINT8 coin_last_input;
 static UINT8 coin_last_reset;
 
 static UINT8 mux_select;
+static UINT8 speedfrk_gear;
 
 MACHINE_START(cinemat)
 {
@@ -128,18 +129,17 @@ static READ8_HANDLER(speedfrk_wheel_r)
 
 static READ8_HANDLER(speedfrk_gear_r)
 {
-	static int gear = 0x0e;
 	int gearval = readinputportbytag("GEAR");
 
 	/* check the fake gear input port and determine the bit settings for the gear */
 	if ((gearval & 0x0f) != 0x0f)
-		gear = gearval & 0x0f;
+		speedfrk_gear = gearval & 0x0f;
 
 	/* add the start key into the mix -- note that it overlaps 4th gear */
 	if (!(readinputportbytag("INPUTS") & 0x80))
-		gear &= ~0x08;
+		speedfrk_gear &= ~0x08;
 
-	return (gear >> offset) & 1;
+	return (speedfrk_gear >> offset) & 1;
 }
 
 static const struct {
@@ -1270,6 +1270,9 @@ static DRIVER_INIT(speedfrk)
 {
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x00, 0x03, 0, 0, speedfrk_wheel_r);
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x04, 0x06, 0, 0, speedfrk_gear_r);
+
+	speedfrk_gear = 0x0e;
+	state_save_register_global(speedfrk_gear);
 }
 
 static DRIVER_INIT(sundance)
@@ -1310,7 +1313,7 @@ static DRIVER_INIT(qb3)
 
 GAME(1977, spacewar, 0, spacewar, spacewar, 0, ORIENTATION_FLIP_Y, "Cinematronics", "Space Wars", GAME_SUPPORTS_SAVE)
 GAME(1979, barrier, 0, barrier, barrier, 0, ORIENTATION_FLIP_X ^ ROT270, "Cinematronics (Vectorbeam license)", "Barrier", GAME_SUPPORTS_SAVE)
-GAME(1979, speedfrk, 0, speedfrk, speedfrk, speedfrk, ORIENTATION_FLIP_Y, "Vectorbeam", "Speed Freak", GAME_IMPERFECT_SOUND)
+GAME(1979, speedfrk, 0, speedfrk, speedfrk, speedfrk, ORIENTATION_FLIP_Y, "Vectorbeam", "Speed Freak", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1979, starhawk, 0, starhawk, starhawk, 0, ORIENTATION_FLIP_Y, "Cinematronics", "Starhawk", GAME_SUPPORTS_SAVE)
 GAME(1979, sundance, 0, sundance, sundance, sundance, ORIENTATION_FLIP_X ^ ROT270, "Cinematronics", "Sundance", GAME_SUPPORTS_SAVE)
 GAME(1979, tailg, 0, tailg, tailg, tailg, ORIENTATION_FLIP_Y, "Cinematronics", "Tailgunner", GAME_SUPPORTS_SAVE)

@@ -835,6 +835,104 @@ void debug_watch_hook(int space, offs_t address, unsigned size, UINT64 data, int
 }
 #endif
 
+/**
+ * State of the check of the save states.
+ */
+static struct {
+	FILE* f; /**< Log of the frames. */
+	int phase; /**< 0 before the start, then the number of the current pass. */
+	adv_bool save_flag; /**< If the final state of the pass was already requested. */
+	unsigned audio_crc; /**< Checksum of the audio of the last frame. */
+} debug_state;
+
+static void debug_state_name(char* buffer, unsigned size, unsigned index)
+{
+	snprintf(buffer, size, "%s-debug%u", mame_game_name(CONTEXT.game), index);
+}
+
+/**
+ * Check of the save states.
+ * The first run saves the state 0 at the start frame, runs some frames, saves the
+ * state 1, loads the state 0, runs the same frames again and saves the state 2.
+ * With debug_state_load a new process loads the state 0, runs the same frames, and
+ * saves the state 3. If the states are complete, the states 1, 2 and 3 are equal,
+ * and also the logged checksums of the video and audio of each frame.
+ * The frames are identified by the emulated frame counter, restored by the load.
+ */
+void osd_debug_state(mame_bitmap* bitmap)
+{
+	struct advance_record_config_context* config = &CONTEXT.record.config;
+	unsigned frame = cpu_getcurrentframe();
+	unsigned end = config->debug_state + config->debug_state_length;
+	unsigned start = config->debug_state_load ? 60 : config->debug_state;
+	const rectangle* area = &Machine->absolute_visible_area;
+	unsigned pixel = bitmap->depth == 32 ? 4 : 2;
+	unsigned video_crc = 0;
+	char name[256];
+	int y;
+
+	if (config->debug_state == 0)
+		return;
+
+	/* the messages about the save and load must not change the bitmap */
+	ui_popup_time(0, " ");
+
+	/* a request can wait more frames for the end of the anonymous timers */
+	if (mame_is_saveload_pending())
+		return;
+
+	if (debug_state.phase == 0) {
+		if (frame < start)
+			return;
+
+		snprintf(name, sizeof(name), "%s/%s.%s", config->dir_buffer, mame_game_name(CONTEXT.game), config->debug_state_load ? "load" : "state");
+		debug_state.f = fopen(name, "w");
+		if (!debug_state.f) {
+			target_err("Unable to open debug state file '%s': %s.\n", name, strerror(errno));
+			CONTEXT.input.state.input_forced_exit_flag = 1;
+			return;
+		}
+
+		debug_state_name(name, sizeof(name), 0);
+		if (config->debug_state_load) {
+			debug_state.phase = 3;
+			mame_schedule_load(name);
+		} else {
+			debug_state.phase = 1;
+			mame_schedule_save(name);
+		}
+		return;
+	}
+
+	if (debug_state.save_flag) {
+		/* the final state of the pass is now saved */
+		debug_state.save_flag = 0;
+		if (debug_state.phase != 1) {
+			fclose(debug_state.f);
+			debug_state.f = 0;
+			config->debug_state = 0;
+			CONTEXT.input.state.input_forced_exit_flag = 1;
+			return;
+		}
+		debug_state.phase = 2;
+		debug_state_name(name, sizeof(name), 0);
+		mame_schedule_load(name);
+		return;
+	}
+
+	video_update_async_wait();
+	for (y = area->min_y; y <= area->max_y; ++y)
+		video_crc = crc32(video_crc, (unsigned char*)bitmap->base + y * bitmap->rowbytes + area->min_x * pixel, (area->max_x - area->min_x + 1) * pixel);
+
+	fprintf(debug_state.f, "%d %u %08x %08x\n", debug_state.phase, frame, video_crc, debug_state.audio_crc);
+
+	if (frame >= end) {
+		debug_state.save_flag = 1;
+		debug_state_name(name, sizeof(name), debug_state.phase);
+		mame_schedule_save(name);
+	}
+}
+
 static int input_log_open(const struct mame_option* advance)
 {
 	const char* playback = advance->playback_file_buffer;
@@ -945,6 +1043,8 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 
 	options.record = 0;
 	options.playback = 0;
+	/* the check of the save states compares repeated runs */
+	options.fixed_time = context->record.config.debug_state != 0;
 	options.language_file = 0;
 	options.logfile = 0; /* use internal logging */
 	options.mame_debug = advance->debug_flag;
@@ -3520,6 +3620,9 @@ int osd_update_audio_stream(short* buffer)
 	log_debug(("osd: osd_update_audio_stream()\n"));
 
 	if (GLUE.sound_flag) {
+
+		if (CONTEXT.record.config.debug_state != 0)
+			debug_state.audio_crc = crc32(0, (const unsigned char*)buffer, GLUE.sound_last_count * 4);
 
 		/* save the buffer pointer */
 		GLUE.sound_current_buffer = buffer;

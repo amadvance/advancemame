@@ -15,6 +15,7 @@ static UINT8 land = 0;
 static UINT8 climb = 0;
 static UINT8 sh_climb_count;
 static UINT8 snapjaw = 0;
+static UINT8 jump = 0;
 
 SOUND_START(dkong)
 {
@@ -28,6 +29,7 @@ SOUND_START(dkong)
 	state_save_register_global(climb);
 	state_save_register_global(sh_climb_count);
 	state_save_register_global(snapjaw);
+	state_save_register_global(jump);
 
 	memset(sh1_state, 0, sizeof(sh1_state));
 	sh1_count = 0;
@@ -39,6 +41,7 @@ SOUND_START(dkong)
 	climb = 0;
 	sh_climb_count = 0;
 	snapjaw = 0;
+	jump = 0;
 
 	return 0;
 }
@@ -100,8 +103,6 @@ WRITE8_HANDLER(dkongjr_sh_roar_w)
 
 WRITE8_HANDLER(dkongjr_sh_jump_w)
 {
-	static int jump = 0;
-
 	if (jump != data) {
 		if (data)
 			sample_start(6, 0, 0);

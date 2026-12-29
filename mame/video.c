@@ -58,6 +58,10 @@ static mame_display current_display;
 static UINT8 visible_area_changed;
 static UINT8 refresh_rate_changed;
 
+/* video mode in the save states */
+static INT32 state_visible_area[4];
+static float state_refresh_rate;
+
 /* video updating */
 static UINT8 full_refresh_pending;
 static int last_partial_scanline;
@@ -99,6 +103,8 @@ static void compute_aspect_ratio(const machine_config* drv, int* aspect_x, int* 
 static void scale_vectorgames(int gfx_width, int gfx_height, int* width, int* height);
 static int init_buffered_spriteram(void);
 static void recompute_fps(int skipped_it);
+static void video_presave(void);
+static void video_postload(void);
 
 /**
  * Start up the video system
@@ -181,6 +187,12 @@ int video_init(void)
 		Machine->drv->default_visible_area.max_x,
 		Machine->drv->default_visible_area.min_y,
 		Machine->drv->default_visible_area.max_y);
+
+	/* the games can change them at runtime */
+	state_save_register_item_array("video", 0, state_visible_area);
+	state_save_register_item("video", 0, state_refresh_rate);
+	state_save_register_func_presave(video_presave);
+	state_save_register_func_postload(video_postload);
 
 	/* create spriteram buffers if necessary */
 	if (Machine->drv->video_attributes & VIDEO_BUFFERS_SPRITERAM)
@@ -540,6 +552,27 @@ void set_refresh_rate(float fps)
 }
 
 /**
+ * Before saving a state, note the current video mode
+ */
+static void video_presave(void)
+{
+	state_visible_area[0] = Machine->visible_area.min_x;
+	state_visible_area[1] = Machine->visible_area.max_x;
+	state_visible_area[2] = Machine->visible_area.min_y;
+	state_visible_area[3] = Machine->visible_area.max_y;
+	state_refresh_rate = Machine->refresh_rate;
+}
+
+/**
+ * After loading a state, restore the video mode if it is changed
+ */
+static void video_postload(void)
+{
+	set_visible_area(state_visible_area[0], state_visible_area[1], state_visible_area[2], state_visible_area[3]);
+	set_refresh_rate(state_refresh_rate);
+}
+
+/**
  * Force a full erase and refresh the next frame
  */
 void schedule_full_refresh(void)
@@ -808,6 +841,10 @@ void updatescreen(void)
 		draw_screen();
 		profiler_mark(PROFILER_END);
 	}
+
+	/* check the save states before the user interface draws on the bitmap */
+	if (!mame_is_paused())
+		osd_debug_state(scrbitmap[0]);
 
 	/* the user interface must be called between vh_update() and osd_update_video_and_audio(), */
 	/* to allow it to overlay things on the game display. We must call it even */

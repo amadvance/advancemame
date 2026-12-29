@@ -4,6 +4,11 @@
  * Save state management functions.
  */
 
+/*
+ * Differences from MAME:
+ * - See state.c.
+ */
+
 #ifndef __STATE_H__
 #define __STATE_H__
 
@@ -77,8 +82,9 @@ void state_save_register_func_postload_ptr(void (*func)(void*), void* param);
 
 /* Save and load functions */
 /* The tags are a hack around the current cpu structures */
-int state_save_save_begin(mame_file* file);
-int state_save_load_begin(mame_file* file);
+/* The begin and finish functions show the error to the user and return non-zero if they fail */
+int state_save_save_begin(const char* filename);
+int state_save_load_begin(const char* filename);
 
 void state_save_push_tag(int tag);
 void state_save_pop_tag(void);
@@ -86,16 +92,13 @@ void state_save_pop_tag(void);
 void state_save_save_continue(void);
 void state_save_load_continue(void);
 
-void state_save_save_finish(void);
+int state_save_save_finish(void);
 void state_save_load_finish(void);
 
 /* Display function */
 void state_save_dump_registry(void);
 
 const char* state_save_get_indexed_item(int index, void** base, UINT32* valsize, UINT32* valcount);
-
-/* Verification function; can be called from front ends */
-int state_save_check_file(mame_file * file, const char* gamename, int validate_signature, void(CLIB_DECL * errormsg)(const char* fmt, ...));
 
 #endif  /* __STATE_H__ */
 

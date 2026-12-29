@@ -571,6 +571,7 @@ static void state_register(const char* type, int index)
 	state_save_register_item(type, index, m6800.output_compare.d);
 	state_save_register_item(type, index, m6800.input_capture);
 	state_save_register_item(type, index, m6800.timer_over.d);
+	state_save_register_item(type, index, m6800.extra_cycles);
 }
 
 static void m6800_init(int index, int clock, const void* config, int (*irqcallback)(int))

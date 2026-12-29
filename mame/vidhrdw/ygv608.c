@@ -52,6 +52,7 @@ static tilemap* tilemap_B_cache_16[3];
 static tilemap* tilemap_A = NULL;
 static tilemap* tilemap_B = NULL;
 static mame_bitmap* work_bitmap = NULL;
+static int timer_step; /* of the timed interrupt */
 
 static void HandleYGV608Reset(void);
 static void HandleRomTransfers(void);
@@ -73,19 +74,17 @@ INTERRUPT_GEN(ygv608_timed_interrupt)
  *   this more generic - or move it into the machine driver
  */
 
-	static int timer = 0;
-
-	if (++timer == 1000)
-		timer = 0;
+	if (++timer_step == 1000)
+		timer_step = 0;
 
 	/* once every 60Hz, set the vertical border interval start flag */
-	if ((timer % (1000 / 60)) == 0) {
+	if ((timer_step % (1000 / 60)) == 0) {
 		ygv608.ports.s.p6 |= p6_fv;;
 		if (ygv608.regs.s.r14 & r14_iev)
 			irq2_line_hold();
 	}
 	/* once every 60Hz, set the position detection flag (somewhere) */
-	else if ((timer % (1000 / 60)) == 7) {
+	else if ((timer_step % (1000 / 60)) == 7) {
 		ygv608.ports.s.p6 |= p6_fp;
 		if (ygv608.regs.s.r14 & r14_iep)
 			irq2_line_hold();
@@ -434,6 +433,7 @@ static void ygv608_postload(void)
 
 static void ygv608_register_state_save(void)
 {
+	state_save_register_item("ygv608", 0, timer_step);
 	state_save_register_item_array("ygv608", 0, ygv608.ports.b);
 	state_save_register_item_array("ygv608", 0, ygv608.regs.b);
 	state_save_register_item_array("ygv608", 0, ygv608.pattern_name_table);

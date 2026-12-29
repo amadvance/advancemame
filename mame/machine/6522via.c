@@ -61,10 +61,10 @@ struct via6522 {
 
 	mame_timer* t1;
 	double time1;
-	char t1_active;
+	UINT8 t1_active;
 	mame_timer* t2;
 	double time2;
-	char t2_active;
+	UINT8 t2_active;
 	UINT8 shift_counter;
 
 	double cycles_to_sec;
@@ -160,6 +160,37 @@ void via_config(int which, const struct via6522_interface* intf)
 
 	/* Default clock is from CPU1 */
 	via_set_clock(which, Machine->drv->cpu[0].cpu_clock);
+
+	state_save_register_item("6522via", which, via[which].in_a);
+	state_save_register_item("6522via", which, via[which].in_ca1);
+	state_save_register_item("6522via", which, via[which].in_ca2);
+	state_save_register_item("6522via", which, via[which].out_a);
+	state_save_register_item("6522via", which, via[which].out_ca2);
+	state_save_register_item("6522via", which, via[which].ddr_a);
+	state_save_register_item("6522via", which, via[which].in_b);
+	state_save_register_item("6522via", which, via[which].in_cb1);
+	state_save_register_item("6522via", which, via[which].in_cb2);
+	state_save_register_item("6522via", which, via[which].out_b);
+	state_save_register_item("6522via", which, via[which].out_cb2);
+	state_save_register_item("6522via", which, via[which].ddr_b);
+	state_save_register_item("6522via", which, via[which].t1cl);
+	state_save_register_item("6522via", which, via[which].t1ch);
+	state_save_register_item("6522via", which, via[which].t1ll);
+	state_save_register_item("6522via", which, via[which].t1lh);
+	state_save_register_item("6522via", which, via[which].t2cl);
+	state_save_register_item("6522via", which, via[which].t2ch);
+	state_save_register_item("6522via", which, via[which].t2ll);
+	state_save_register_item("6522via", which, via[which].t2lh);
+	state_save_register_item("6522via", which, via[which].sr);
+	state_save_register_item("6522via", which, via[which].pcr);
+	state_save_register_item("6522via", which, via[which].acr);
+	state_save_register_item("6522via", which, via[which].ier);
+	state_save_register_item("6522via", which, via[which].ifr);
+	state_save_register_item("6522via", which, via[which].time1);
+	state_save_register_item("6522via", which, via[which].t1_active);
+	state_save_register_item("6522via", which, via[which].time2);
+	state_save_register_item("6522via", which, via[which].t2_active);
+	state_save_register_item("6522via", which, via[which].shift_counter);
 }
 
 static void via_set_int(int which, int data)

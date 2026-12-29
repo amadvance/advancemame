@@ -1027,6 +1027,35 @@ void input_config_save_settings(void)
 	osd_config_save(input_ports_default, Machine->input_ports);
 }
 
+static void input_port_toggles_postload(void)
+{
+	/* the game can read the ports before their next update */
+	input_port_update_defaults();
+}
+
+/**
+ * The position of the toggle controls, like the gear levers, is kept in the
+ * default value of the ports. The game stores it in its own state, so save it
+ * to load the state with the controls in the same position.
+ */
+static void input_port_register_toggles(void)
+{
+	input_port_entry* port;
+	int count = 0;
+
+	if (!Machine->input_ports)
+		return;
+
+	for (port = Machine->input_ports; port->type != IPT_END; port++)
+		if (port->toggle) {
+			state_save_register_item("toggle", count, port->default_value);
+			count++;
+		}
+
+	if (count)
+		state_save_register_func_postload(input_port_toggles_postload);
+}
+
 static void input_port_load(int config_type, xml_data_node* parentnode);
 static void input_port_save(int config_type, xml_data_node* parentnode);
 static void update_digital_joysticks(void);
@@ -1088,6 +1117,8 @@ int input_port_init(void (*construct_ipt)(input_port_init_params*))
 
 	/* register callbacks for when we load configurations */
 	config_register("input", input_port_load, input_port_save);
+
+	input_port_register_toggles();
 
 	return 0;
 }

@@ -772,8 +772,6 @@ tilemap* tilemap_create(
 				state_save_register_item("tilemap", instance, tmap->dy_if_flipped);
 				state_save_register_item("tilemap", instance, tmap->cached_scroll_rows);
 				state_save_register_item("tilemap", instance, tmap->cached_scroll_cols);
-				state_save_register_item_pointer("tilemap", instance, tmap->cached_rowscroll, tmap->cached_height);
-				state_save_register_item_pointer("tilemap", instance, tmap->cached_colscroll, tmap->cached_width);
 				state_save_register_item("tilemap", instance, tmap->logical_scroll_rows);
 				state_save_register_item("tilemap", instance, tmap->logical_scroll_cols);
 				state_save_register_item_pointer("tilemap", instance, tmap->logical_rowscroll, num_rows * tile_height);

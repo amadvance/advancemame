@@ -1105,6 +1105,19 @@ VIDEO_START(cps)
 	palette_basecolor[4] = 4 * 32; /* stars1 */
 	palette_basecolor[5] = 5 * 32; /* stars2 */
 
+	/* the pointers to the video RAM are computed again at the next update */
+	state_save_register_global(scanline1);
+	state_save_register_global(scanline2);
+	state_save_register_global_pointer(cps1_old_palette, cps1_palette_size / 2);
+	state_save_register_global_pointer(cps1_buffered_obj, cps1_obj_size / 2);
+	if (cps_version == 2) {
+		state_save_register_global(scancalls);
+		state_save_register_global(pri_ctrl);
+		state_save_register_global(cps2_objram_bank);
+		state_save_register_global(vsav2e_scroll_bank);
+		state_save_register_global_pointer(cps2_buffered_obj, cps2_obj_size / 2);
+	}
+
 	return 0;
 }
 
@@ -1132,7 +1145,6 @@ VIDEO_START(cps2turbo)
 	cps_version = 2;
 	cps2_turbo = 1;
 	vsav2e_scroll_bank = 0;
-	state_save_register_global(vsav2e_scroll_bank);
 	return video_start_cps();
 }
 

@@ -539,6 +539,8 @@ static MACHINE_DRIVER_START(timeplt)
 	MDRV_VIDEO_UPDATE(timeplt)
 
 	/* sound hardware */
+	MDRV_SOUND_START(timeplt)
+
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
 	MDRV_SOUND_ADD(AY8910, 14318180 / 8)
@@ -761,11 +763,11 @@ ROM_START(bikkuric)
 	ROM_LOAD("b.9f", 0x0100, 0x00eb, NO_DUMP)
 ROM_END
 
-GAME(1982, timeplt, 0, timeplt, timeplt, 0, ROT90, "Konami", "Time Pilot", 0)
-GAME(1982, timepltc, timeplt, timeplt, timeplt, 0, ROT90, "Konami (Centuri license)", "Time Pilot (Centuri)", 0)
-GAME(1982, timeplta, timeplt, timeplt, timeplt, 0, ROT90, "Konami (Atari license)", "Time Pilot (Atari)", 0)
-GAME(1982, spaceplt, timeplt, timeplt, timeplt, 0, ROT90, "bootleg", "Space Pilot (set 1)", 0)
-GAME(1988, psurge, 0, timeplt, psurge, 0, ROT270, "Vision Electronics", "Power Surge", 0)
+GAME(1982, timeplt, 0, timeplt, timeplt, 0, ROT90, "Konami", "Time Pilot", GAME_SUPPORTS_SAVE)
+GAME(1982, timepltc, timeplt, timeplt, timeplt, 0, ROT90, "Konami (Centuri license)", "Time Pilot (Centuri)", GAME_SUPPORTS_SAVE)
+GAME(1982, timeplta, timeplt, timeplt, timeplt, 0, ROT90, "Konami (Atari license)", "Time Pilot (Atari)", GAME_SUPPORTS_SAVE)
+GAME(1982, spaceplt, timeplt, timeplt, timeplt, 0, ROT90, "bootleg", "Space Pilot (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, psurge, 0, timeplt, psurge, 0, ROT270, "Vision Electronics", "Power Surge", GAME_SUPPORTS_SAVE)
 
 GAME(1988, chkun, 0, chkun, chkun, peni, ROT90, "Peni", "Chance Kun (Japan)", GAME_SUPPORTS_SAVE | GAME_IMPERFECT_SOUND)
 GAME(1987, bikkuric, 0, bikkuric, bikkuric, peni, ROT90, "Peni", "Bikkuri Card (Japan)", GAME_SUPPORTS_SAVE)

@@ -2616,6 +2616,7 @@ struct discrete_module {
 	size_t contextsize;
 	void (*reset)(struct node_description* node); /* Called to reset a node after creation or system reset */
 	void (*step)(struct node_description* node); /* Called to execute one time delta of output update */
+	size_t pointersize; /* Size of the pointers at the end of the context, set by the reset and not saved in the state */
 };
 
 struct node_description {

@@ -438,6 +438,7 @@ static void state_save_register(void)
 	state_save_register_global(galaxian_stars_on);
 	state_save_register_global(stars_scrollpos);
 	state_save_register_global(stars_blink_state);
+	state_save_register_global(timer_adjusted);
 
 	state_save_register_global(darkplnt_bullet_color);
 
