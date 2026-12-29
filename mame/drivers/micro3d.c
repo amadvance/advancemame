@@ -18,8 +18,6 @@
  * Known issues:
  *     * Games are running too smoothly!
  *     * F-15 controls need tweaking
- *     * botss will hit a divide-by-zero error if the throttle is
- *       not calibrated first in service mode. (clone is ok)
  */
 /*
  * Differences from MAME:
@@ -38,6 +36,10 @@
  *
  * The 2D layer is drawn from the DPYADR latched at VBLANK instead of a
  * TMS34010 scanline callback.
+ *
+ * The default NVRAM of botss has the throttle already calibrated. In MAME it's
+ * empty, and the game stops with a divide-by-zero error when a match starts, if
+ * the throttle is not calibrated first in service mode.
  */
 
 #include "driver.h"
@@ -1252,7 +1254,7 @@ static WRITE16_HANDLER(reset_slave)
 
 static ADDRESS_MAP_START(hostmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x13ffff) AM_ROM /* 68000 Code ROM and Dr. Math object data */
-	AM_RANGE(0x200000, 0x20ffff) AM_RAM /* Battery-backed SRAM (64kB) & DS1215 */
+	AM_RANGE(0x200000, 0x20ffff) AM_RAM AM_BASE(&generic_nvram16) AM_SIZE(&generic_nvram_size) /* Battery-backed SRAM (64kB) & DS1215 */
 	AM_RANGE(0x800000, 0x83ffff) AM_RAM AM_BASE(&shared_ram) /* 68000/AM29000 shared RAM (256kB) */
 	AM_RANGE(0x900000, 0x900001) AM_WRITE(host_drmath_int_w) /* 68000 to Am29000 interrupt */
 	AM_RANGE(0x920000, 0x920001) AM_READ(input_port_1_word_r) /* User inputs C and D */
@@ -1397,6 +1399,23 @@ static struct tms34010_config vgb_config =
 	NULL,
 };
 
+/**
+ * NVRAM of botss, by default with the throttle already calibrated.
+ * The game divides by the difference of these two limits without checking it,
+ * so with an empty NVRAM it stops with an error when a match starts. They must
+ * be updated if the range of the THROTTLE port changes.
+ */
+static NVRAM_HANDLER(botss)
+{
+	if (read_or_write) {
+		nvram_write16(file, "nvram", generic_nvram16, generic_nvram_size);
+	} else if (!nvram_read16(file, "nvram", generic_nvram16, generic_nvram_size)) {
+		memset(generic_nvram16, 0, generic_nvram_size);
+		generic_nvram16[0xf054 / 2] = 0x00; /* lowest position */
+		generic_nvram16[0xf056 / 2] = 0xff; /* highest position */
+	}
+}
+
 static MACHINE_DRIVER_START(micro3d)
 	MDRV_CPU_ADD(M68000, 32000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(hostmem, 0)
@@ -1419,6 +1438,7 @@ static MACHINE_DRIVER_START(micro3d)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_MACHINE_RESET(micro3d)
+	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_INTERLEAVE(50)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1450,6 +1470,11 @@ static MACHINE_DRIVER_START(micro3d)
 	MDRV_SOUND_CONFIG(noise_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(botss)
+	MDRV_IMPORT_FROM(micro3d)
+	MDRV_NVRAM_HANDLER(botss)
 MACHINE_DRIVER_END
 
 ROM_START(f15se)
@@ -1766,7 +1791,7 @@ ROM_END
 
 GAME(1991, f15se, 0, micro3d, f15se, micro3d, ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.2 02/25/91, 29K ver. 3.1f)", GAME_IMPERFECT_SOUND)
 GAME(1991, f15se21, f15se, micro3d, f15se, micro3d, ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.1 02/04/91)", GAME_IMPERFECT_SOUND)
-GAME(1992, botss, 0, micro3d, botss, botss, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1a 7/23/92)", GAME_IMPERFECT_SOUND)
+GAME(1992, botss, 0, botss, botss, botss, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1a 7/23/92)", GAME_IMPERFECT_SOUND)
 GAME(1992, botss11, botss, micro3d, botss11, micro3d, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1 3/24/92)", GAME_IMPERFECT_SOUND)
 GAME(1992, tankbatl, 0, micro3d, tankbatl, micro3d, ROT0, "Microprose Games Inc.", "Tank Battle (prototype rev. 4/21/92)", GAME_IMPERFECT_SOUND)
 GAME(1992, stankatk, 0, micro3d, tankbatl, micro3d, ROT0, "Microprose Games Inc.", "Super Tank Attack (prototype rev. 1.12)", GAME_IMPERFECT_SOUND)
