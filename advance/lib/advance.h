@@ -134,6 +134,7 @@
 #include "sounddrv.h"
 #include "target.h"
 #include "unzip.h"
+#include "zip.h"
 #include "update.h"
 #include "video.h"
 #include "videoall.h"

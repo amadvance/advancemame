@@ -473,6 +473,7 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/lib/pngdef.o \
 	$(OBJ)/advance/lib/mng.o \
 	$(OBJ)/advance/lib/unzip.o \
+	$(OBJ)/advance/lib/zip.o \
 	$(OBJ)/advance/lib/videoio.o \
 	$(OBJ)/advance/lib/update.o \
 	$(OBJ)/advance/lib/generate.o \
