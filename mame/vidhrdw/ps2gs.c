@@ -1374,6 +1374,13 @@ static void stream_execute(void* arg)
 	struct gs_stream* stream = arg;
 	const UINT32* p = stream->data;
 	const UINT32* end = p + stream->count;
+	UINT32 mode;
+
+	/*
+	 * Without the async thread it's called by the EE, with its rounding mode, but the
+	 * other threads that draw always have the default one.
+	 */
+	mode = r5900_fp_host();
 
 	if (gs_accurate != stream->accurate) {
 		gs_accurate = stream->accurate;
@@ -1389,6 +1396,8 @@ static void stream_execute(void* arg)
 			p += 3;
 		}
 	}
+
+	r5900_fp_leave(mode);
 }
 
 /**
@@ -1425,8 +1434,12 @@ static inline UINT32* stream_reserve(UINT32 words)
 
 static void flush_execute(void* arg)
 {
+	UINT32 mode = r5900_fp_host();
+
 	if (!gs_gl_active)
 		gs_sw_flush();
+
+	r5900_fp_leave(mode);
 }
 
 /**

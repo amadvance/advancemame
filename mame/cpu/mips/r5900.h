@@ -138,6 +138,7 @@ void r5900_flush_code(void);
  * and denormals as zero. Return the previous mode.
  */
 UINT32 r5900_fp_enter(void);
+UINT32 r5900_fp_host(void); /* default mode of the host */
 void r5900_fp_leave(UINT32 mode);
 
 #if (HAS_R5900)

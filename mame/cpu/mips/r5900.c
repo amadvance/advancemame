@@ -113,6 +113,22 @@ UINT32 r5900_fp_enter(void)
 #endif
 }
 
+UINT32 r5900_fp_host(void)
+{
+#if defined(__SSE2__)
+	UINT32 mode = _mm_getcsr();
+	_mm_setcsr(0x1f80);
+	return mode;
+#elif defined(__aarch64__)
+	UINT64 mode;
+	__asm__ __volatile__ ("mrs %0, fpcr" : "=r" (mode));
+	__asm__ __volatile__ ("msr fpcr, %0" : : "r" ((UINT64)0));
+	return mode;
+#else
+	return 0;
+#endif
+}
+
 void r5900_fp_leave(UINT32 mode)
 {
 #if defined(__SSE2__)
