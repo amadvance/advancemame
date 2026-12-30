@@ -1884,7 +1884,13 @@ static int rsp_execute(int cycles)
 			case 0x0d :
 			{
 				sp_set_status(0x3);
-				rsp_icount = 1;
+				/*
+				 * The halt already aborted the timeslice, removing the remaining
+				 * cycles. Giving them back returns a negative number of cycles
+				 * when this is the first instruction executed.
+				 */
+				if (rsp_icount > 1)
+					rsp_icount = 1;
 
 #if LOG_INSTRUCTION_EXECUTION
 				fprintf(exec_output, "\n---------- break ----------\n\n");
@@ -2054,7 +2060,7 @@ static int rsp_execute(int cycles)
 			rsp.sr |= RSP_STATUS_BROKE;
 		}
 
-		if (rsp.sr & (RSP_STATUS_HALT | RSP_STATUS_BROKE)) {
+		if ((rsp.sr & (RSP_STATUS_HALT | RSP_STATUS_BROKE)) && rsp_icount > 0) {
 			rsp_icount = 0;
 		}
 
