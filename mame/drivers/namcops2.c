@@ -164,14 +164,9 @@ static INTERRUPT_GEN(namcops2_vblank)
 	timer_adjust(vblank_end_timer, TIME_IN_USEC(VBLANK_USEC), 0, 0);
 }
 
-/* the crosshair of the second player is hidden until its gun is used */
-static int gun2_used;
-
 static VIDEO_START(namcops2)
 {
 	ps2_gs_start();
-	gun2_used = 0;
-	state_save_register_global(gun2_used);
 
 	return 0;
 }
@@ -189,12 +184,6 @@ static VIDEO_UPDATE(namcops2)
 			crosshair.x[player] = readinputportbytag(tag[player][0]);
 			crosshair.y[player] = readinputportbytag(tag[player][1]);
 		}
-	}
-
-	if (crosshair.enable[1]) {
-		if (crosshair.x[1] != PS2_GS_CROSSHAIR_MAX / 2 || crosshair.y[1] != PS2_GS_CROSSHAIR_MAX / 2)
-			gun2_used = 1;
-		crosshair.enable[1] = gun2_used;
 	}
 
 	ps2_gs_update(bitmap, cliprect, &crosshair);

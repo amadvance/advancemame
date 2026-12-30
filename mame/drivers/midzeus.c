@@ -516,29 +516,9 @@ static READ32_HANDLER(invasn_gun_r)
 	return result;
 }
 
-/* frames the player 2 crosshair stays visible after the last player 2 input */
-#define P2_CROSSHAIR_FRAMES (10 * 60)
-
-static UINT32 p2_previous;
-static int p2_countdown;
-
-static UINT32 p2_gun_position(void)
-{
-	return (readinputportbytag("GUNX2") << 16) | readinputportbytag("GUNY2");
-}
-
-static MACHINE_RESET(invasn)
-{
-	machine_reset_midzeus();
-	p2_previous = p2_gun_position();
-	p2_countdown = 0;
-}
-
 /**
  * Draw the crosshairs of the two guns, with the scaling of invasn_gun_w()
- * without its beam offsets. The player 2 crosshair is shown only while
- * player 2 is playing, recognized by the gun moving or by the trigger or
- * start button pressed in the last seconds.
+ * without its beam offsets.
  */
 static VIDEO_UPDATE(invasn)
 {
@@ -552,22 +532,9 @@ static VIDEO_UPDATE(invasn)
 
 	video_update_midzeus(screen, bitmap, cliprect);
 
-	/* with partial updates count the frame only once, at its last part */
-	if (cliprect->max_y == visarea->max_y) {
-		UINT32 p2 = p2_gun_position();
-
-		if (p2 != p2_previous || (readinputportbytag("TRIGGER") & 0x02) || !(readinputportbytag("SYSTEM") & 0x20))
-			p2_countdown = P2_CROSSHAIR_FRAMES;
-		else if (p2_countdown)
-			--p2_countdown;
-		p2_previous = p2;
-	}
-
 	for (player = 0; player < 2; ++player) {
 		int x, y;
 
-		if (player == 1 && !p2_countdown)
-			continue;
 		x = visarea->min_x + readinputportbytag(names[player][0]) * (visarea->max_x + 1 - visarea->min_x) / 0xff;
 		y = visarea->min_y + readinputportbytag(names[player][1]) * (visarea->max_y + 1 - visarea->min_y) / 0xff;
 		draw_crosshair(bitmap, x, y, cliprect, player);
@@ -580,8 +547,6 @@ static VIDEO_UPDATE(invasn)
 static void midzeus_driver_state_save_register(void)
 {
 	state_save_register_global(cmos_protected);
-	state_save_register_global(p2_previous);
-	state_save_register_global(p2_countdown);
 	timer_register_callback(display_irq_off);
 }
 
@@ -1122,7 +1087,6 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(invasn)
 	MDRV_IMPORT_FROM(midzeus)
-	MDRV_MACHINE_RESET(invasn)
 	MDRV_VIDEO_UPDATE(invasn)
 MACHINE_DRIVER_END
 

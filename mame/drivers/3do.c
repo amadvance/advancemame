@@ -434,47 +434,17 @@ static MACHINE_DRIVER_START(three_do)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-/* frames the player 2 crosshair stays visible after the last player 2 input */
-#define P2_CROSSHAIR_FRAMES (10 * 60)
-
-static u32 p2_previous;
-static int p2_countdown;
-
-static u32 p2_gun_position(void)
-{
-	return (readinputport(4) << 16) | readinputport(5);
-}
-
-static MACHINE_RESET(alg_gun)
-{
-	machine_reset_three_do();
-	p2_previous = p2_gun_position();
-	p2_countdown = 0;
-}
-
 /**
  * Draw the crosshairs of the two guns, which span the visible area like the
- * gun positions scaled by gun_counter(). The player 2 crosshair is shown
- * only while player 2 is playing, recognized by the gun moving or by the
- * trigger or start button pressed in the last seconds, otherwise it would
- * stay in the middle of the screen in single player games.
+ * gun positions scaled by gun_counter().
  */
 static VIDEO_UPDATE(alg_gun)
 {
 	const rectangle* visible = &Machine->visible_area;
-	u32 p2 = p2_gun_position();
 
 	video_update_three_do(screen, bitmap, cliprect);
 
-	if (p2 != p2_previous || (readinputport(1) & 0x90))
-		p2_countdown = P2_CROSSHAIR_FRAMES;
-	else if (p2_countdown)
-		--p2_countdown;
-	p2_previous = p2;
-
 	for (int player = 0; player < 2; ++player) {
-		if (player == 1 && !p2_countdown)
-			continue;
 		int x = visible->min_x + readinputport(2 + player * 2) * (visible->max_x - visible->min_x + 1) / 0x800;
 		int y = visible->min_y + readinputport(3 + player * 2) * (visible->max_y - visible->min_y + 1) / 0x800;
 		draw_crosshair(bitmap, x, y, cliprect, player);
@@ -499,8 +469,6 @@ static void three_do_state_save_register(void)
 	state_save_register_global(uncle_addr);
 	state_save_register_global_array(track_previous);
 	state_save_register_global_array(track_delta);
-	state_save_register_global(p2_previous);
-	state_save_register_global(p2_countdown);
 	timer_register_callback(soft_reset_cb);
 
 	for (i = 0; i < sizeof(banks) / sizeof(banks[0]); ++i) {
@@ -510,7 +478,6 @@ static void three_do_state_save_register(void)
 
 static MACHINE_DRIVER_START(alg_gun)
 	MDRV_IMPORT_FROM(three_do)
-	MDRV_MACHINE_RESET(alg_gun)
 	MDRV_VIDEO_UPDATE(alg_gun)
 MACHINE_DRIVER_END
 

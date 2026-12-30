@@ -257,7 +257,6 @@ static struct {
 	int scale;
 	int offset_x[2];
 	int offset_y[2];
-	int player2; /* the player 2 is using its gun */
 } gun;
 static int motor_check; /* initial state of the motor check */
 
@@ -1724,7 +1723,6 @@ static void viper_state_save_register(void)
 	state_save_register_item("gun", 0, gun.scale);
 	state_save_register_item_array("gun", 0, gun.offset_x);
 	state_save_register_item_array("gun", 0, gun.offset_y);
-	state_save_register_item("gun", 0, gun.player2);
 	state_save_register_global_array(pci_host_regs);
 	state_save_register_global_array(pci_voodoo_regs);
 }
@@ -1916,13 +1914,6 @@ static VIDEO_UPDATE(viper)
 	for (player = 0; player < gun.count; ++player) {
 		int x = readinputport(PORT_GUN0 + player * 2);
 		int y = readinputport(PORT_GUN1 + player * 2);
-
-		/* the crosshair of the player 2 is shown only after its gun is used */
-		if (player == 1 && !gun.player2) {
-			if (x == 255 && y == 191)
-				break;
-			gun.player2 = 1;
-		}
 
 		draw_crosshair(bitmap, x, y, cliprect, player);
 	}

@@ -6,7 +6,8 @@
 /*
  * Differences from MAME:
  * draw_crosshair() declares the rows it writes for the OpenGL rendering
- * (osdgl.h).
+ * (osdgl.h), and it hides the crosshair of the players after the first until
+ * they move their gun.
  */
 
 #ifndef DECLARE
@@ -2984,6 +2985,10 @@ void draw_crosshair(mame_bitmap* bitmap, int x, int y, const rectangle* clip, in
 	int i;
 
 	if (!crosshair_enable)
+		return;
+
+	/* the other players may not be playing, show them only when they move their gun */
+	if (player > 0 && !input_port_analog_active(player))
 		return;
 
 	/* all the shapes are inside 8 pixels from the center */

@@ -1845,16 +1845,14 @@ struct naomi_gun {
 	const char* tag[4]; /* x and y of the first and second player */
 	int shift; /* low bits not part of the position */
 	int range_x, range_y;
-	int center_x, center_y; /* default of the second player, drawn only after it moves */
 };
 
-static const struct naomi_gun naomi_gun_hotd2 = { { "A0", "A1", "A2", "A3" }, 8, 256, 256, 0x80, 0x80 };
-static const struct naomi_gun naomi_gun_namco = { { "GUN.X0", "GUN.Y0", "GUN.X1", "GUN.Y1" }, 0, 640, 480, 320, 240 };
-static const struct naomi_gun naomi_gun_touch = { { "TOUCH.X0", "TOUCH.Y0", "TOUCH.X1", "TOUCH.Y1" }, 0, 640, 480, 320, 240 };
-static const struct naomi_gun naomi_gun_tduno = { { "LX", "LY", 0, 0 }, 0, 0x1000, 0x1000, 0, 0 };
+static const struct naomi_gun naomi_gun_hotd2 = { { "A0", "A1", "A2", "A3" }, 8, 256, 256 };
+static const struct naomi_gun naomi_gun_namco = { { "GUN.X0", "GUN.Y0", "GUN.X1", "GUN.Y1" }, 0, 640, 480 };
+static const struct naomi_gun naomi_gun_touch = { { "TOUCH.X0", "TOUCH.Y0", "TOUCH.X1", "TOUCH.Y1" }, 0, 640, 480 };
+static const struct naomi_gun naomi_gun_tduno = { { "LX", "LY", 0, 0 }, 0, 0x1000, 0x1000 };
 
 static const struct naomi_gun* naomi_gun;
-static int naomi_gun2_used;
 
 static void naomi_start(unsigned pvr_flags)
 {
@@ -1875,7 +1873,6 @@ static void naomi_start(unsigned pvr_flags)
 	state_save_register_global(naomi_mp_mux);
 	state_save_register_global(naomi_printer_status);
 	naomi_gun = 0;
-	naomi_gun2_used = 0;
 	mie_init(naomi_io->boards, naomi_io->count);
 	mie_set_eeprom(mie_eeprom);
 	sh4_set_fastram(0, 0x0c000000, 0x0dffffff, 0x02000000, dc_mainram);
@@ -2009,12 +2006,7 @@ static VIDEO_UPDATE(naomi_gun)
 			naomi_gun = &naomi_gun_hotd2;
 	}
 
-	if (naomi_gun->tag[2] && !naomi_gun2_used
-		&& ((readinputportbytag(naomi_gun->tag[2]) >> naomi_gun->shift) != naomi_gun->center_x
-		|| (readinputportbytag(naomi_gun->tag[3]) >> naomi_gun->shift) != naomi_gun->center_y))
-		naomi_gun2_used = 1;
-
-	for (player = 0; player <= naomi_gun2_used; ++player) {
+	for (player = 0; player < 2 && naomi_gun->tag[player * 2]; ++player) {
 		int x = readinputportbytag(naomi_gun->tag[player * 2]) >> naomi_gun->shift;
 		int y = readinputportbytag(naomi_gun->tag[player * 2 + 1]) >> naomi_gun->shift;
 		draw_crosshair(bitmap,

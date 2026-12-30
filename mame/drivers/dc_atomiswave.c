@@ -254,9 +254,6 @@ static double aw_gun_aim(unsigned port)
 			readinputportbytag(player ? "GUN2Y" : "GUN1Y"));
 }
 
-/* the crosshair of the player 2 is shown only after its gun is used */
-static int aw_gun2_used;
-
 static int aw_mouse_last[2][2];
 
 /**
@@ -303,7 +300,6 @@ static MACHINE_START(atomiswave)
 	if (readinputportbytag_safe("TRACK1X", (UINT32)-1) != (UINT32)-1)
 		maple_set_mice(aw_mouse_move);
 	memset(aw_mouse_last, 0, sizeof(aw_mouse_last));
-	aw_gun2_used = 0;
 	state_save_register_global(aw_ctrl_type);
 	state_save_register_global_2d_array(aw_mouse_last);
 	return 0;
@@ -626,10 +622,7 @@ static VIDEO_UPDATE(atomiswave_gun)
 {
 	int player;
 	video_update_powervr2(screen, bitmap, cliprect);
-	if (readinputportbytag("GUN2X") != 320 || readinputportbytag("GUN2Y") != 240
-		|| !(readinputportbytag("P4.0") & 0x04))
-		aw_gun2_used = 1;
-	for (player = 0; player <= aw_gun2_used; player++)
+	for (player = 0; player < 2; player++)
 		draw_crosshair(bitmap,
 			Machine->visible_area.min_x + readinputportbytag(player ? "GUN2X" : "GUN1X"),
 			Machine->visible_area.min_y + readinputportbytag(player ? "GUN2Y" : "GUN1Y"),

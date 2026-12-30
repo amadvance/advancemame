@@ -678,6 +678,7 @@ int input_ui_pressed_repeat(int code, int speed);
 void input_port_update_defaults(void);
 void input_port_vblank_start(void); /* called by cpuintrf.c - not for external use */
 void input_port_vblank_end(void); /* called by cpuintrf.c - not for external use */
+int input_port_analog_active(int player); /* if the player moved an analog control in the last seconds */
 
 void input_port_set_digital_value(int port, UINT32 value, UINT32 mask);
 

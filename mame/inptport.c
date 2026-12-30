@@ -2330,6 +2330,36 @@ void input_port_vblank_start(void)
 	profiler_mark(PROFILER_END);
 }
 
+/* frames a player is considered active after the last movement of an analog control */
+#define ANALOG_ACTIVE_FRAMES (10 * 60)
+
+static int analog_active[MAX_PLAYERS];
+
+/**
+ * Check which players are moving their analog controls. It uses the sampled
+ * values, so it gives the same result with an input playback.
+ */
+static void update_analog_active(void)
+{
+	int player, portnum;
+
+	for (player = 0; player < MAX_PLAYERS; ++player)
+		if (analog_active[player])
+			--analog_active[player];
+
+	for (portnum = 0; portnum < MAX_INPUT_PORTS; ++portnum) {
+		analog_port_info* info;
+		for (info = port_info[portnum].analoginfo; info; info = info->next)
+			if (info->accum != info->previous)
+				analog_active[info->port->player] = ANALOG_ACTIVE_FRAMES;
+	}
+}
+
+int input_port_analog_active(int player)
+{
+	return analog_active[player] != 0;
+}
+
 void input_port_vblank_end(void)
 {
 	int ui_visible = ui_is_setup_active() || ui_is_onscrd_active();
@@ -2344,6 +2374,8 @@ void input_port_vblank_end(void)
 		for (port = 0; port < MAX_INPUT_PORTS; port++)
 			update_analog_port(port);
 	}
+	if (played || !ui_visible)
+		update_analog_active();
 	if (Machine->record_file && input_log_analog_data)
 		input_log_analog(0);
 
