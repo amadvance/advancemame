@@ -458,7 +458,8 @@ ifdef INSTALL_SNAPFILES
 	done
 endif
 
-install-bin: $(INSTALL_BINFILES)
+# Use the fast build, to not compile again what make has just built
+install-bin: fast
 	@for i in $(INSTALL_BINFILES); do \
 		echo "$(INSTALL_PROGRAM) $$i $(DESTDIR)$(bindir)"; \
 		$(INSTALL_PROGRAM) $$i $(DESTDIR)$(bindir); \
@@ -469,7 +470,7 @@ uninstall-bin:
 		rm -f $(DESTDIR)$(bindir)/$$i; \
 	done
 
-install-doc: $(INSTALL_DOCFILES) $(INSTALL_HTMLFILES)
+install-doc: fast
 ifdef INSTALL_DOCFILES
 	@for i in $(INSTALL_DOCFILES); do \
 		echo "$(INSTALL_DATA) $$i $(DESTDIR)$(docdir)"; \
@@ -495,7 +496,7 @@ ifdef INSTALL_HTMLFILES
 	done
 endif
 
-install-man: $(INSTALL_MANFILES)
+install-man: fast
 ifdef INSTALL_MANFILES
 	@for i in $(INSTALL_MANFILES); do \
 		echo "$(INSTALL_DATA) $$i $(DESTDIR)$(mandir)/man1"; \
@@ -550,8 +551,8 @@ ARCH_X86 = CONF_MAP=yes CONF_ARCH=x86 CONF_CFLAGS_OPT="-march=i686 $(WHOLE_CFLAG
 MANUAL=-f Makefile.usr
 
 whole:
-	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=windows
-	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=dos
+	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=windows all
+	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=dos all
 
 wholedist:
 	$(MAKE) $(MANUAL) dist
@@ -568,7 +569,7 @@ wholelinux:
 	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=linux CONF_DEFS="$(DEFS_LINUX)" distmenubin
 
 wholewin:
-	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=windows
+	$(MAKE) $(MANUAL) $(ARCH_X86) CONF_HOST=windows all
 
 wholecab:
 	$(MAKE) $(MANUAL) distcab

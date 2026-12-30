@@ -24,7 +24,7 @@
 make -j$(nproc)                     # executable: obj/mame/linux/blend/advmame
 make -j$(nproc) CONF_DEBUGGER=yes   # executable: obj/mame/linux/blend-debugger/advmame
 ```
-`make` tracks the headers with the `.d` files written near the objects, so do not run `make clean` when a header changes: a full build is slow, especially on the Raspberry Pi. It is needed only once in a tree with objects built without the `.d` files.
+`make` rebuilds the objects when one of their headers changes, except for the ones included almost everywhere, such as `driver.h`, `mame.h`, `cpuintrf.h` and `inptport.h` (see `GLOBALHEADERS_*` in `root.mak`). `make all` follows also these. Additions to them need only `make`, such as a new function, a new `#define` or a new value at the end of an enum, because the sources that use them are changed and rebuilt anyway. Run `make all`, also on the remote machines, only after changing something that the existing objects already use, otherwise they do not match the new ones and the program may crash: the fields of an existing structure, the value of an existing macro or enum constant (also when a new enum value is inserted before others, including a final counter such as `REGION_MAX`), or the parameters of an existing function when not all its callers are changed. If only a few files use what changed, removing their `.o` is enough. Never run `make clean` for this, and do not run `make all` in the other cases: a full build is slow, especially on the Raspberry Pi.
 
 The debugger build defines `MAME_DEBUG`, uses a separate output directory and is required by `-debug_cpu`, `-debug_watch` and `-debug_break`.
 

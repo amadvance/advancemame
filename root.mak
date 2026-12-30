@@ -137,6 +137,39 @@ DEPDIRS = $(sort $(OBJ) $(MESSOBJ) $(MENUOBJ) $(CFGOBJ) $(VOBJ) $(SOBJ) \
 -include $(wildcard $(addsuffix /*.d,$(DEPDIRS)))
 
 #############################################################################
+# Fast build
+
+# Headers included by almost all the sources, directly or by driver.h.
+GLOBALHEADERS_MAME = \
+	cpuexec cpuint cpuintrf drawgfx driver fileio input inptport mame \
+	mamecore memory nvram palette romload sndintrf sound state \
+	tilemap timer usrintrf video \
+	machine/generic sndhrdw/generic vidhrdw/generic
+GLOBALHEADERS_MESS = \
+	device image mess messdrv opresolv osd_mess utils
+GLOBALHEADERS_OSD = osd_cpu osdutils
+
+# The OSD code includes the ones of MAME also with a relative path, that for make
+# is a different file.
+GLOBALHEADERS = $(addsuffix .h, \
+	$(addprefix mame/,$(GLOBALHEADERS_MAME)) \
+	$(addprefix advance/osd/../../mame/,$(GLOBALHEADERS_MAME)) \
+	$(addprefix mess/,$(GLOBALHEADERS_MESS)) \
+	$(addprefix advance/osd/,$(GLOBALHEADERS_OSD)))
+
+# Default target, like "all" but ignoring the changes of the global headers, that
+# would rebuild everything.
+# Run "make all" after changing something that the existing objects already use,
+# like the layout of a structure or the value of an existing macro or enum
+# constant, otherwise they do not match the new ones. It is not needed for
+# additions, like a new function, a new macro or a new value at the end of an
+# enum, because the sources using them are changed and rebuilt anyway.
+.DEFAULT_GOAL := fast
+.PHONY: fast
+fast:
+	@$(MAKE) --no-print-directory $(addprefix -o ,$(GLOBALHEADERS)) $(if $(ADV_ALL),all_override,all)
+
+#############################################################################
 # Standard GNU targets
 
 uncrustify:
