@@ -175,6 +175,9 @@
  * The machine with a single video board declares the OpenGL rendering of
  * voodoogl.c, and the rows of the K037122 drawn over it.
  *
+ * The backup memory of Gradius IV starts with the factory settings, so the game starts without
+ * passing from the test menu.
+ *
  * Silent Scope and Silent Scope 2:
  * - The two monitors are drawn side by side in a single screen, with the one of the scope
  *   scaled to the size of the main one.
@@ -1276,6 +1279,34 @@ static DRIVER_INIT(hornet_2board)
 	set_cgboard_cpu_wait(0);
 }
 
+static void nvram_patch(const UINT8* patch, int delta)
+{
+	while (*patch != 0xff) {
+		int offset = (patch[0] << 8) | patch[1];
+		memcpy(backup_ram + offset + delta, patch + 3, patch[2]);
+		patch += 3 + patch[2];
+	}
+}
+
+/*
+ * Factory settings of Gradius IV, with the clock already adjusted, as offset, size and data.
+ * The game stops with RTC CHECKSUM ERROR without them.
+ */
+static const UINT8 gradius4_nvram[] = {
+	0x00, 0x10, 2, /* checksum */
+	0x1e, 0xbd,
+	0x00, 0x1a, 18,
+	0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00,
+	0x03, 0x00,
+	0x00, 0x32, 78, /* best scores */
+	0xdf, 0xd4, 0x46, 0xb5, 0xb1, 0x86, 0x00, 0x00, 0xaf, 0xc8, 0x52, 0xb5, 0xb1, 0x81, 0x00, 0x00,
+	0x9c, 0x40, 0x4e, 0xb6, 0x31, 0x84, 0x00, 0x00, 0x88, 0xb8, 0x36, 0xb8, 0xb1, 0x85, 0x00, 0x00,
+	0x75, 0x30, 0x36, 0xb3, 0x31, 0x82, 0x00, 0x00, 0x61, 0xa8, 0x2a, 0xb4, 0x71, 0x82, 0x00, 0x00,
+	0x4e, 0x20, 0x8a, 0xb5, 0xf1, 0x8b, 0x00, 0x00, 0x3a, 0x98, 0x76, 0xb2, 0xb1, 0x85, 0x00, 0x00,
+	0x27, 0x10, 0x5e, 0xb5, 0xf1, 0x81, 0x00, 0x00, 0x13, 0x88, 0x5e, 0xb5, 0xb1, 0x84,
+	0xff
+};
+
 static DRIVER_INIT(gradius4)
 {
 	/* RTC data */
@@ -1295,6 +1326,8 @@ static DRIVER_INIT(gradius4)
 	backup_ram[0x0d] = 0x00;
 	backup_ram[0x0e] = 0x02; /* checksum */
 	backup_ram[0x0f] = 0xd7; /* checksum */
+
+	nvram_patch(gradius4_nvram, 0);
 
 	voodoo_version = 0;
 	init_hornet();
@@ -1405,15 +1438,6 @@ static const UINT8 sscope2_nvram[] = {
 	0x50, 0x4c, 0x41, 0x59, 0xfe, 0xc9, 0x01, 0x36,
 	0xff
 };
-
-static void nvram_patch(const UINT8* patch, int delta)
-{
-	while (*patch != 0xff) {
-		int offset = (patch[0] << 8) | patch[1];
-		memcpy(backup_ram + offset + delta, patch + 3, patch[2]);
-		patch += 3 + patch[2];
-	}
-}
 
 static void sscope_init(const UINT8* patch, int delta)
 {
@@ -1743,7 +1767,7 @@ ROM_START(nbaatwa)
 	ROM_LOAD("security_eeprom_eaa", 0x000000, 0x000224, BAD_DUMP CRC(7edf223c) SHA1(9af4fd4f042d65edb1294e76e02ab41881f1ee28))
 ROM_END
 
-GAME(1998, gradius4, 0, hornet, hornet, gradius4, ROT0, "Konami", "Gradius IV: Fukkatsu (ver JAC)", GAME_IMPERFECT_SOUND)
+GAME(1998, gradius4, 0, hornet, hornet, gradius4, ROT0, "Konami", "Gradius IV: Fukkatsu (ver JAC)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1998, nbapbp, 0, nbapbp, hornet, nbapbp, ROT0, "Konami", "NBA Play By Play (ver UAB)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1998, nbaatwa, nbapbp, hornet, hornet, nbapbp, ROT0, "Konami", "NBA All The Way (ver EAA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1999, sscope, 0, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver UAD, Ver 1.33)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
