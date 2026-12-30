@@ -149,6 +149,13 @@
  *     * Added cocktail mode flipscreen
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - The check of the speed in the title screen of dkremix, a set of HBMAME, is
+ *   disabled, because it hangs and resets the game at the end of the demo.
+ */
+
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
 #include "cpu/s2650/s2650.h"
@@ -3892,7 +3899,7 @@ static DRIVER_INIT(radarscp)
 	RAM[0x1e9d] = 0xbd;
 }
 
-static DRIVER_INIT(dkongx)
+static UINT8* braze_init(void)
 {
 	UINT8* decrypted;
 
@@ -3915,6 +3922,31 @@ static DRIVER_INIT(dkongx)
 	memory_set_bank(1, 0);
 	memory_configure_bank(2, 0, 2, &decrypted[0], 0x8000);
 	memory_set_bank(2, 0);
+
+	return decrypted;
+}
+
+static DRIVER_INIT(dkongx)
+{
+	braze_init();
+}
+
+static DRIVER_INIT(dkremix)
+{
+	UINT8* rom = braze_init();
+
+	/*
+	 * In the title screen the game counts the iterations of the main loop
+	 * done in a frame, and if they are 64 or more it hangs until the watchdog
+	 * resets the machine. The count is 57 after the power on, when the loop at
+	 * $0048 is repeated 256 times because its counter at $6057 is still 0, but
+	 * it is 71 after the demo, when the counter is 1, resetting the game.
+	 * Replace the jump of the hang (JR NZ,$0882) with XOR A and LD B,C, that
+	 * have no effect here and keep the same sum of the bytes, because the game
+	 * also computes the checksum of the ROM.
+	 */
+	rom[0x08b0] = 0xaf;
+	rom[0x08b1] = 0x41;
 }
 
 /* In MAME 0.287. */
@@ -3976,7 +4008,7 @@ GAME(2021, dkongan, dkong, dkong, dkong, 0, ROT90, "Paul Goes", "Donkey Kong 40t
 GAME(2017, dkchrmx, dkong, braze, dkong, dkongx, ROT90, "John Kowalski", "Donkey Kong Christmas Remix", GAME_SUPPORTS_SAVE | GAME_STANDALONE)
 GAME(2018, dkspkyrmx, dkong, braze, dkong, dkongx, ROT90, "John Kowalski", "Donkey Kong Spooky Remix", GAME_SUPPORTS_SAVE | GAME_STANDALONE)
 GAME(2022, dkongte, dkong, braze, dkong, dkongx, ROT90, "John Kowalski", "Donkey Kong Tournament Edition", GAME_SUPPORTS_SAVE)
-GAME(2023, dkremix, dkong, braze, dkong, dkongx, ROT90, "John Kowalski", "Donkey Kong Remix", GAME_SUPPORTS_SAVE | GAME_STANDALONE)
+GAME(2023, dkremix, dkong, braze, dkong, dkremix, ROT90, "John Kowalski", "Donkey Kong Remix", GAME_SUPPORTS_SAVE | GAME_STANDALONE)
 GAME(2020, dkongtj, dkong, dkong, dkong, 0, ROT90, "Paul Goes", "Donkey Kong Twisted Jungle v1.05 (2020-12-12)", GAME_SUPPORTS_SAVE | GAME_STANDALONE)
 GAME(2022, dkwizard, dkong, dkong, dkong, 0, ROT90, "Paul Goes", "Donkey Kong Wizardry v1.03 (2022-05-22)", GAME_SUPPORTS_SAVE | GAME_STANDALONE)
 GAME(2022, dkonghh, dkong, dkong, dkong, 0, ROT90, "Paul Goes", "Donkey Kong HeartHunt v1.01 (2022-10-15)", GAME_SUPPORTS_SAVE)
