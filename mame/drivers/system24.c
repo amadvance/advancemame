@@ -864,6 +864,8 @@ static WRITE16_HANDLER(irq_w)
 }
 
 static int ggground_kludge;
+static UINT32 ggground_kludge_pc; /* address of the timer check in Gain Ground, 0 for the other games */
+
 /**
  * This IRQ needs to be generated before the others or the GFX
  * don't get uploaded correctly and you see nothing
@@ -880,14 +882,14 @@ static READ16_HANDLER(irq_r)
 	 * otherwise the interrupt occurs before the correct state has been
 	 * set and the game crashes before booting
 	 */
-	if (!strcmp(Machine->gamedrv->name, "gground")) {
+	if (ggground_kludge_pc) {
 
-		if (activecpu_get_pc() == 0x0084aa) {
+		if (activecpu_get_pc() == ggground_kludge_pc) {
 			ggground_kludge = 1;
 			return mame_rand();
 
 		}
-		if (activecpu_get_pc() == 0x084ba) {
+		if (activecpu_get_pc() == ggground_kludge_pc + 0x10) {
 			/* Clear IRQ line so IRQ doesn't happen too early */
 			cpunum_set_input_line(1, 5, CLEAR_LINE);
 
@@ -1168,7 +1170,14 @@ static DRIVER_INIT(gground)
 	system24temp_sys16_io_set_callbacks(gground_io_r, hotrod_io_w, resetcontrol_w, iod_r, iod_w);
 	mlatch_table = 0;
 	track_size = 0x2d00;
+	ggground_kludge_pc = 0x84aa;
 	s24_fd1094_driver_init();
+}
+
+static DRIVER_INIT(ggroundj)
+{
+	init_gground();
+	ggground_kludge_pc = 0x84ac;
 }
 
 static DRIVER_INIT(crkdown)
@@ -1939,8 +1948,8 @@ INPUT_PORTS_START(gground)
 	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2)
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE1) PORT_NAME("All Service")
-	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START1) /* used only by the Japanese version */
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START2)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNUSED)
 
@@ -2384,7 +2393,7 @@ MACHINE_DRIVER_END
 /* 02 */ GAME(1988, sspiritj, sspirits, system24, sspirits, sspiritj, ROT270, "Sega", "Scramble Spirits (Japan, Floppy DS3-5000-02-REV-A Based)", GAME_SUPPORTS_SAVE)
 /* 02 */ GAME(1988, sspirtfc, sspirits, system24, sspirits, sspirits, ROT270, "Sega", "Scramble Spirits (World, Floppy Based, FD1094 317-0058-02c)", GAME_NOT_WORKING) /* MISSING disk image */
 /* 03 */ GAME(1988, gground, 0, system24, gground, gground, ROT270, "Sega", "Gain Ground (World, 3 Players, Floppy Based, FD1094 317-0058-03d Rev A)", GAME_SUPPORTS_SAVE)
-/* 03 */ GAME(1988, ggroundj, gground, system24, gground, gground, ROT270, "Sega", "Gain Ground (Japan, 2 Players, Floppy Based, FD1094 317-0058-03b)", 0)
+/* 03 */ GAME(1988, ggroundj, gground, system24, gground, ggroundj, ROT270, "Sega", "Gain Ground (Japan, 2 Players, Floppy Based, FD1094 317-0058-03b)", GAME_SUPPORTS_SAVE)
 /* 04 */ GAME(1989, crkdown, 0, system24, crkdown, crkdown, ROT0, "Sega", "Crack Down (World, Floppy Based, FD1094 317-0058-04c)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* clipping probs / solid layer probs? (radar display) */
 /* 04 */ GAME(1989, crkdownu, crkdown, system24, crkdown, crkdown, ROT0, "Sega", "Crack Down (US, Floppy Based, FD1094 317-0058-04d)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* clipping probs / solid layer probs? (radar display) */
 /* 04 */ GAME(1989, crkdownj, crkdown, system24, crkdown, crkdown, ROT0, "Sega", "Crack Down (Japan, Floppy Based, FD1094 317-0058-04b Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* clipping probs / solid layer probs? (radar display) */
