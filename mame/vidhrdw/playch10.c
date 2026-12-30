@@ -136,6 +136,8 @@ VIDEO_UPDATE(playch10)
 
 				draw_crosshair(bitmap, x_center, y_center, &bottom_monitor, 0);
 			}
+		} else {
+			fillbitmap(bitmap, get_black_pen(), &bottom_monitor);
 		}
 
 		/* When the bios is accessing vram, the video circuitry can't access it */
