@@ -5448,7 +5448,7 @@ GAME(1993, bjtwin, 0, bjtwin, bjtwin, bjtwin, ROT270, "NMK", "Bombjack Twin (set
 GAME(1995, nouryoku, 0, bjtwin, nouryoku, nmk, ROT0, "Tecmo", "Nouryoku Koujou Iinkai", GAME_NO_COCKTAIL)
 GAME(1991, manybloc, 0, manybloc, manybloc, 0, ROT270, "Bee-Oh", "Many Block", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND)
 GAME(1997, tomagic, 0, tomagic, tomagic, tomagic, ROT0, "Hobbitron T.K.Trading Co. Ltd.", "Tom Tom Magic", 0)
-GAME(1990, mustangb, mustang, mustang, mustang, 0, ROT0, "bootleg", "US AAF Mustang (bootleg, set 1)", GAME_UNEMULATED_PROTECTION) /* Playable but there are Still Protection Problems */
+GAME(1990, mustangb, mustang, mustangb, mustang, 0, ROT0, "bootleg", "US AAF Mustang (bootleg, set 1)", GAME_UNEMULATED_PROTECTION) /* Playable but there are Still Protection Problems */
 GAME(1991, tdragonb, tdragon, tdragonb, tdragonb, tdragonb, ROT270, "bootleg", "Thunder Dragon (bootleg with Raiden sounds, encrypted)", 0)
 GAME(1992, ssmissin, 0, ssmissin, ssmissin, ssmissin, ROT270, "Comad", "S.S. Mission", GAME_NO_COCKTAIL)
 GAME(1996, airattck, 0, ssmissin, airattck, ssmissin, ROT270, "Comad", "Air Attack (set 1)", GAME_NO_COCKTAIL)
