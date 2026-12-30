@@ -86,7 +86,6 @@ static UINT8 data_to_mermaid;
 static UINT8 data_to_z80;
 static UINT8 mermaid_to_z80_full;
 static UINT8 z80_to_mermaid_full;
-static UINT8 mermaid_int0_l;
 static UINT8 mermaid_p[4];
 
 static UINT8* sharedram;
@@ -106,10 +105,9 @@ static WRITE8_HANDLER(sharedram_w)
 
 static MACHINE_RESET(hvyunit)
 {
-	mermaid_int0_l = 1;
 	mermaid_to_z80_full = 0;
 	z80_to_mermaid_full = 0;
-
+	memset(mermaid_p, 0xff, sizeof(mermaid_p));
 }
 
 void pandora_set_bg_pen(int pen)
@@ -336,7 +334,6 @@ static WRITE8_HANDLER(mermaid_data_w)
 {
 	data_to_mermaid = data;
 	z80_to_mermaid_full = 1;
-	mermaid_int0_l = 0;
 	cpunum_set_input_line(3, INPUT_LINE_IRQ0, ASSERT_LINE);
 }
 
@@ -390,12 +387,6 @@ WRITE8_HANDLER(hvyunit_scrolly_w)
 	hvyunit_scrolly = data;
 }
 
-static WRITE8_HANDLER(coin_count_w)
-{
-	coin_counter_w(0, data & 1);
-	coin_counter_w(1, data & 2);
-}
-
 static WRITE8_HANDLER(sound_bankswitch_w)
 {
 	int bank = data & 0x03;
@@ -415,27 +406,31 @@ static WRITE8_HANDLER(mermaid_p0_w)
 		data_to_z80 = mermaid_p[1];
 	}
 
-	if (BIT(data, 0) == 1)
+	/*
+	 * Release the latch only when the MCU really reads it. The US version sends
+	 * two commands in a row, and with an early release the first one is lost.
+	 */
+	if (BIT(data, 0) == 0) {
+		mermaid_p[1] = data_to_mermaid;
 		z80_to_mermaid_full = 0;
+		cpunum_set_input_line(3, INPUT_LINE_IRQ0, CLEAR_LINE);
+	}
+
+	if (!BIT(mermaid_p[0], 4) && BIT(data, 4)) {
+		coin_counter_w(0, BIT(mermaid_p[2], 0));
+		coin_counter_w(1, BIT(mermaid_p[2], 1));
+	}
 
 	mermaid_p[0] = data;
 }
 
 static READ8_HANDLER(mermaid_p1_r)
 {
-	if (BIT(mermaid_p[0], 0) == 0)
-		return data_to_mermaid;
-	else
-		return 0; /* ? */
+	return mermaid_p[1];
 }
 
 static WRITE8_HANDLER(mermaid_p1_w)
 {
-	if (data == 0xff) {
-		mermaid_int0_l = 1;
-		cpunum_set_input_line(3, INPUT_LINE_IRQ0, CLEAR_LINE);
-	}
-
 	mermaid_p[1] = data;
 }
 
@@ -468,7 +463,7 @@ static READ8_HANDLER(mermaid_p3_r)
 	case 3 : dsw = (BIT(dsw2, 7) << 3) | (BIT(dsw2, 3) << 2) | (BIT(dsw1, 7) << 1) | BIT(dsw1, 3); break;
 	}
 
-	return (dsw << 4) | (mermaid_int0_l << 2) | (mermaid_to_z80_full << 3);
+	return (dsw << 4) | (!z80_to_mermaid_full << 2) | (mermaid_to_z80_full << 3);
 }
 
 static WRITE8_HANDLER(mermaid_p3_w)
@@ -560,7 +555,7 @@ static ADDRESS_MAP_START(slave_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x06, 0x06) AM_WRITE(hvyunit_scrolly_w)
 	AM_RANGE(0x08, 0x08) AM_WRITE(hvyunit_scrollx_w)
 	AM_RANGE(0x0c, 0x0c) AM_READ(mermaid_status_r)
-	AM_RANGE(0x0e, 0x0e) AM_WRITE(coin_count_w)
+	AM_RANGE(0x0e, 0x0e) AM_WRITE(MWA8_NOP) /* interrupt acknowledge */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(sound_memory, ADDRESS_SPACE_PROGRAM, 8)
@@ -808,7 +803,6 @@ static MACHINE_START(hvyunit)
 	state_save_register_global(data_to_z80);
 	state_save_register_global(mermaid_to_z80_full);
 	state_save_register_global(z80_to_mermaid_full);
-	state_save_register_global(mermaid_int0_l);
 	state_save_register_global_array(mermaid_p);
 	state_save_register_global_array(master_ram);
 	state_save_register_global_array(sl_ram);
@@ -977,5 +971,5 @@ ROM_END
 GAME(1988, hvyunit, 0, hvyunit, hvyunit, 0, ROT0, "Kaneko / Taito", "Heavy Unit (World)", GAME_SUPPORTS_SAVE)
 GAME(1988, hvyunitj, hvyunit, hvyunit, hvyunitj, 0, ROT0, "Kaneko / Taito", "Heavy Unit (Japan, newer)", GAME_SUPPORTS_SAVE)
 GAME(1988, hvyunitjo, hvyunit, hvyunit, hvyunitj, 0, ROT0, "Kaneko / Taito", "Heavy Unit (Japan, older)", GAME_SUPPORTS_SAVE)
-GAME(1988, hvyunitu, hvyunit, hvyunit, hvyunitj, 0, ROT0, "Kaneko / Taito", "Heavy Unit -U.S.A. Version- (US)", 0)
+GAME(1988, hvyunitu, hvyunit, hvyunit, hvyunitj, 0, ROT0, "Kaneko / Taito", "Heavy Unit -U.S.A. Version- (US)", GAME_SUPPORTS_SAVE)
 
