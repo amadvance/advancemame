@@ -66,6 +66,7 @@ static void namco_63701x_update(void* param, stream_sample_t** inputs, stream_sa
 
 					if (data == 0xff) { /* end of sample */
 						v->playing = 0;
+						memset(buf, 0, (length - p) * sizeof(*buf));
 						break;
 					} else if (data == 0x00) { /* silence compression */
 						data = base[(pos++) & 0xffff];
