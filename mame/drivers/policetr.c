@@ -92,6 +92,12 @@
  *  PROTO                                        AKI9749
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - Sharpshooter 1.7 starts with the guns already calibrated.
+ */
+
 #include "driver.h"
 #include "cpu/mips/r3000.h"
 #include "machine/eeprom.h"
@@ -116,6 +122,8 @@ static UINT32 last_cycles;
 static UINT32 loop_count;
 
 static offs_t speedup_pc;
+
+static int eeprom_calibrated; /* if the default EEPROM is the one of Sharpshooter 1.7 */
 
 static void irq5_gen(int param)
 {
@@ -222,12 +230,44 @@ struct EEPROM_interface eeprom_interface_policetr =
 	"*10011xxxx" /* unlock       1 00 11xxxx */
 };
 
+/*
+ * EEPROM of Sharpshooter 1.7 as saved by the game after the setup of the guns, with both
+ * the guns calibrated on the crosshair. Without it the game does not start until the setup
+ * is completed, hitting the target at least 8 times out of 10 with each gun.
+ */
+static const UINT8 sshoot17_eeprom[0x80] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x14, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x55, 0x55,
+	0x00, 0x02, 0x00, 0x01, 0x00, 0x03, 0x00, 0x02, 0xff, 0xad, 0xff, 0xe9, 0xff, 0xad, 0xff, 0xe9,
+	0x00, 0x00, 0x00, 0x00, 0x23, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff,
+	0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x49, 0x58, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x05, 0xd8, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0x31, 0x52, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1a, 0x33, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0x19, 0x92, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
+};
+
+static void sshoot17_eeprom_default(void)
+{
+	/* signature of the version */
+	static const UINT8 signature[4] = { 0x0d, 0xcf, 0xff, 0xab };
+	UINT8 data[0x200];
+
+	memset(data, 0, sizeof(data));
+	memcpy(data, sshoot17_eeprom, sizeof(sshoot17_eeprom));
+	memset(data + 0x10c, 0xff, 0x54);
+	memset(data + 0x1f0, 0xff, 0x0c);
+	memcpy(data + 0x1fc, signature, sizeof(signature));
+	EEPROM_set_data(data, sizeof(data));
+}
+
 static NVRAM_HANDLER(policetr)
 {
 	if (read_or_write)
 		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_policetr);
+		if (eeprom_calibrated)
+			sshoot17_eeprom_default();
 		EEPROM_load(file, "eeprom");
 	}
 }
@@ -682,6 +722,7 @@ static DRIVER_INIT(sshoot17)
 {
 	speedup_data = memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x00018fd8, 0x00018fdb, 0, 0, speedup_w);
 	speedup_pc = 0x1fc03470;
+	eeprom_calibrated = 1;
 }
 
 static DRIVER_INIT(sshoot12)
@@ -703,7 +744,7 @@ GAME(1996, policetr10, policetr, policetr, policetr, polict10, ROT0, "P&P Market
 GAME(1996, policetr13a, policetr, sshooter, policetr, plctr13b, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B Newer, Rev 0.5B PCB)", GAME_SUPPORTS_SAVE)
 GAME(1996, policetr13b, policetr, sshooter, policetr, plctr13b, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B, Rev 0.5B PCB)", GAME_SUPPORTS_SAVE)
 GAME(1998, sshooter, 0, sshooter, policetr, sshooter, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.9)", GAME_SUPPORTS_SAVE)
-GAME(1998, sshooter17, sshooter, sshooter, policetr, sshoot17, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.7)", 0)
+GAME(1998, sshooter17, sshooter, sshooter, policetr, sshoot17, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.7)", GAME_SUPPORTS_SAVE)
 GAME(1998, sshooter12, sshooter, sshooter, policetr, sshoot12, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.2)", GAME_SUPPORTS_SAVE)
 GAME(1998, sshooter11, sshooter, sshooter, policetr, sshoot11, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.1)", GAME_SUPPORTS_SAVE)
 
