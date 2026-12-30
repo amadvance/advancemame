@@ -710,11 +710,11 @@ static ADDRESS_MAP_START(dduxbl_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x410000, 0x410fff) AM_READ(SYS16_MRA16_TEXTRAM)
 	AM_RANGE(0x440000, 0x440fff) AM_READ(SYS16_MRA16_SPRITERAM)
 	AM_RANGE(0x840000, 0x840fff) AM_READ(SYS16_MRA16_PALETTERAM)
-	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_0_word_r) /* player1 */
-	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_1_word_r) /* player2 */
-	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_2_word_r) /* service */
-	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_3_word_r) /* dip1 */
-	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip2 */
+	AM_RANGE(0xc41002, 0xc41003) AM_READ(input_port_1_word_r) /* player1 */
+	AM_RANGE(0xc41004, 0xc41005) AM_READ(input_port_3_word_r) /* player2 */
+	AM_RANGE(0xc41000, 0xc41001) AM_READ(input_port_0_word_r) /* service */
+	AM_RANGE(0xc42002, 0xc42003) AM_READ(input_port_5_word_r) /* coinage */
+	AM_RANGE(0xc42000, 0xc42001) AM_READ(input_port_4_word_r) /* dip */
 	AM_RANGE(0xffc000, 0xffffff) AM_READ(SYS16_MRA16_WORKINGRAM)
 ADDRESS_MAP_END
 
@@ -840,6 +840,7 @@ static MACHINE_DRIVER_START(dduxbl)
 	MDRV_CPU_PROGRAM_MAP(dduxbl_readmem, dduxbl_writemem)
 
 	MDRV_MACHINE_RESET(dduxbl)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static ADDRESS_MAP_START(eswat_readmem, ADDRESS_SPACE_PROGRAM, 16)
@@ -2894,7 +2895,7 @@ GAME(1987, shinobls, shinobi, shinobls, shinobi, shinobi, ROT0, "bootleg (Star)"
 
 GAME(1989, bayrouteb1, bayroute, bayroute, bayroute, bayrouteb1, ROT0, "bootleg (Datsu)", "Bay Route (encrypted, protected bootleg)", GAME_NOT_WORKING)
 GAME(1989, bayrouteb2, bayroute, bayroute, bayroute, bayrouteb1, ROT0, "bootleg (Datsu)", "Bay Route (Datsu bootleg)", GAME_NOT_WORKING)
-GAME(1989, dduxbl, ddux, dduxbl, ddux, dduxbl, ROT0, "bootleg (Datsu)", "Dynamite Dux (Datsu bootleg)", 0)
+GAME(1989, dduxbl, ddux, dduxbl, ddux, dduxbl, ROT0, "bootleg (Datsu)", "Dynamite Dux (Datsu bootleg)", GAME_SUPPORTS_SAVE)
 GAME(1989, eswatbl, eswat, eswatbl, eswat, eswatbl, ROT0, "bootleg", "Cyber Police ESWAT (bootleg, set 1)", GAME_SUPPORTS_SAVE)
 GAME(1989, fpointbl, fpoint, fpointbl, fpointbl, fpointbl, ROT0, "bootleg (Datsu)", "Flash Point (World, bootleg)", GAME_SUPPORTS_SAVE)
 GAME(1989, fpointbj, fpoint, fpointbl, fpointbl, fpointbl, ROT0, "bootleg (Datsu)", "Flash Point (Japan, bootleg set 1)", GAME_SUPPORTS_SAVE)

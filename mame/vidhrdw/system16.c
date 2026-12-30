@@ -866,6 +866,20 @@ VIDEO_START(system16)
 	return 1;
 }
 
+/**
+ * System 16B tile format, with the palette in bits 6-12 and 9 bits for the text tiles.
+ */
+VIDEO_START(system16_bootleg)
+{
+	if (video_start_system16())
+		return 1;
+
+	text_9bit = 1;
+	sys16_tile_color_shift = 6;
+
+	return 0;
+}
+
 VIDEO_START(iqpipe)
 {
 	if (video_start_system16())
