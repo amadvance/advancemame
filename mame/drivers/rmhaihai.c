@@ -152,7 +152,11 @@ static WRITE8_HANDLER(ctrl_w)
 
 	/* (data & 0x10) is medal in service mode */
 
-	gfxbank = (data & 0x40) >> 6; /* rmhaisei only */
+	/* rmhaisei and themj only */
+	if (gfxbank != ((data & 0x40) >> 6)) {
+		gfxbank = (data & 0x40) >> 6;
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
+	}
 }
 
 static WRITE8_HANDLER(themj_rombank_w)
