@@ -435,6 +435,37 @@ static void sprite_align(float* x0, float* x1, float* s0, float* s1)
 	*x1 = b;
 }
 
+/**
+ * Check if a sprite only fills a part of a texture. The games do it in a buffer with the
+ * width of a page, and then they write the other parts from the memory.
+ */
+static inline int is_fill(const struct gs_state* d)
+{
+	return d->frame.width == 1 && d->frame.psm == PSMCT32 && d->frame_mask == 0xffffffff
+		&& d->texture_mode == TEX_NONE && !d->blend && !d->fog && !d->date
+		&& d->alpha_test == 1 && d->depth_test == 1 && !d->depth_write;
+}
+
+/**
+ * Fill directly the memory. If done by the GPU, the pages would have to be read back,
+ * because the following writes change only a part of them.
+ */
+static void memory_fill(const struct gs_state* d, UINT32 color, INT32 x0, INT32 y0, INT32 x1, INT32 y1)
+{
+	const struct gs_surface* s = &d->frame;
+	struct gs_pages pages;
+	INT32 x, y;
+
+	gs_clut_tex0 = 0;
+	color |= (UINT32)d->fba << 24;
+	for (y = y0; y <= y1; ++y)
+		for (x = x0; x <= x1; ++x)
+			gs_memory[surface_offset(s, x, y)] = color;
+	memset(&pages, 0, sizeof(pages));
+	gs_pages_add(&pages, s, x0, y0, x1, y1);
+	gs_gl_write(&pages, s->psm);
+}
+
 void gs_gl_draw(struct gs_state* d, UINT32 type, const struct gs_vertex* v)
 {
 	static const UINT8 vertices[8] = { 1, 2, 2, 3, 3, 3, 2, 0 };
@@ -485,6 +516,11 @@ void gs_gl_draw(struct gs_state* d, UINT32 type, const struct gs_vertex* v)
 	y1 = MIN(y1, d->scissor_y1 - 1);
 	if (x0 > x1 || y0 > y1)
 		return;
+
+	if (type == 6 && is_fill(d)) {
+		memory_fill(d, last->color, x0, y0, x1, y1);
+		return;
+	}
 
 	if (emu.open)
 		c = (struct gl_command*)job_write->command.data + job_write->command.count - 1;
@@ -642,6 +678,11 @@ struct gl_texture {
 	unsigned used;
 	UINT8 alpha_min;
 	UINT8 alpha_max;
+	int page_count;
+	struct {
+		int number;
+		UINT64 hash;
+	} page[]; /* content of the pages converted */
 };
 
 /**
@@ -710,7 +751,7 @@ static struct {
 	struct osd_gl_image image;
 
 	/* statistics */
-	unsigned draws, passes, decodes, loads, reads, converts, copies, programs, targets, selfs;
+	unsigned draws, passes, decodes, updates, loads, reads, converts, copies, programs, targets, selfs;
 } gpu;
 
 static const char* const ATTRIBUTES[] = { "position", "color", "coord", "fog", 0 };
@@ -760,7 +801,7 @@ static const char FRAGMENT[] =
 	"	vec4 c = vec4(base.rgb * (128.0 / 255.0), base.a);\n"
 	"#if TEXTURE\n"
 	"#if PERSPECTIVE\n"
-	"	highp vec2 uv = stq.xy / stq.z * region;\n"
+	"	highp vec2 uv = clamp(stq.xy / stq.z * region, -32767.5, 32767.5);\n"/* GS_TEXEL_MAX */
 	"#else\n"
 	"	highp vec2 uv = stq.xy;\n"
 	"#endif\n"
@@ -1614,8 +1655,10 @@ static void texture_decode(const struct gs_texture* t, const UINT32* clut, int l
 				o[x] = clut[((const UINT8*)gpu.memory)[OFFSET(x)]];
 			break;
 		case PSMT4 :
-			for (x = 0; x < width; ++x)
-				o[x] = clut[memory_get(s, OFFSET(x))];
+			for (x = 0; x < width; ++x) {
+				UINT32 offset = OFFSET(x);
+				o[x] = clut[(((const UINT8*)gpu.memory)[offset >> 1] >> ((offset & 1) * 4)) & 0xf];
+			}
 			break;
 		case PSMT8H :
 		case PSMT4HL :
@@ -1647,6 +1690,23 @@ static void texture_decode(const struct gs_texture* t, const UINT32* clut, int l
 }
 
 /**
+ * Extend the range of the alpha of a texture with other texels.
+ */
+static void alpha_range(struct gl_texture* e, const UINT32* pixel, int count)
+{
+	UINT32 min = e->alpha_min, max = e->alpha_max;
+	int i;
+
+	for (i = 0; i < count; ++i) {
+		UINT32 a = pixel[i] >> 24;
+		min = MIN(min, a);
+		max = MAX(max, a);
+	}
+	e->alpha_min = min;
+	e->alpha_max = max;
+}
+
+/**
  * Release the textures not used from more time.
  */
 static void texture_evict(void)
@@ -1675,6 +1735,57 @@ static void texture_evict(void)
 	}
 }
 
+/**
+ * Update the pages of a texture that are changed. The games animate a small part of a big
+ * texture, used with many palettes, and converting it again for all of them is slow.
+ */
+static void texture_update(struct gl_texture* e, const struct gs_texture* t, const UINT32* clut)
+{
+	const struct osd_gl_api* gl = &gpu.api;
+	const struct gs_surface* s = &t->level[0];
+	int page_width = 1 << s->layout->page_width;
+	int page_height = 1 << s->layout->page_height;
+	INT32 right = e->key.x + e->key.size_x;
+	INT32 bottom = e->key.y + e->key.size_y;
+	INT32 x, y;
+	int i;
+
+	texture_bind(e->name);
+	for (y = e->key.y & ~(page_height - 1); y < bottom; y += page_height) {
+		for (x = e->key.x & ~(page_width - 1); x < right; x += page_width) {
+			int page = surface_offset(s, x, y) >> s->layout->page_size;
+			INT32 x0 = MAX(x, e->key.x);
+			INT32 y0 = MAX(y, e->key.y);
+			INT32 width = MIN(x + page_width, right) - x0;
+			INT32 height = MIN(y + page_height, bottom) - y0;
+
+			for (i = 0; i < e->page_count && e->page[i].number != page; ++i)
+				;
+			if (i == e->page_count || e->page[i].hash == page_hash(page))
+				continue;
+			texture_decode(t, clut, 0, x0, y0, width, height, gpu.pixel);
+			alpha_range(e, gpu.pixel, width * height);
+			gl->TexSubImage2D(GL_TEXTURE_2D, 0, x0 - e->key.x, y0 - e->key.y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, gpu.pixel);
+		}
+	}
+	for (i = 0; i < e->page_count; ++i)
+		e->page[i].hash = page_hash(e->page[i].number);
+	++gpu.updates;
+}
+
+/**
+ * Count the pages changed after the conversion.
+ */
+static int page_changes(const struct gl_texture* e)
+{
+	int i, n = 0;
+
+	for (i = 0; i < e->page_count; ++i)
+		n += e->page[i].hash != page_hash(e->page[i].number);
+
+	return n;
+}
+
 static struct gl_texture* texture_get(const struct gs_state* d, const struct gl_clut* clut, INT32 x, INT32 y, INT32 width, INT32 height, int levels, const struct gs_pages* pages)
 {
 	const struct osd_gl_api* gl = &gpu.api;
@@ -1682,8 +1793,9 @@ static struct gl_texture* texture_get(const struct gs_state* d, const struct gl_
 	struct gl_texture_key key;
 	struct gl_texture* e;
 	UINT64 hash = 0xcbf29ce484222325ULL;
+	struct gl_texture* old = 0;
 	UINT32 n;
-	UINT32 alpha_min = 255, alpha_max = 0;
+	int count = 0;
 	int level, i;
 
 	memset(&key, 0, sizeof(key));
@@ -1700,6 +1812,7 @@ static struct gl_texture* texture_get(const struct gs_state* d, const struct gl_
 		while (bits) {
 			int page = i * 64 + __builtin_ctzll(bits);
 			hash = (hash ^ page_hash(page)) * 0x9e3779b97f4a7c15ULL + (hash >> 29);
+			++count;
 			bits &= bits - 1;
 		}
 	}
@@ -1711,15 +1824,33 @@ static struct gl_texture* texture_get(const struct gs_state* d, const struct gl_
 	for (level = 1; level < levels; ++level)
 		key.mip = (key.mip ^ t->level[level].base ^ ((UINT64)t->level[level].width << 32)) * 0x9e3779b97f4a7c15ULL;
 
-	n = (hash ^ (key.clut >> 7) ^ key.base ^ (hash >> 32) ^ key.x ^ (key.y << 3)) % TEXTURE_HASH;
+	/* the versions of the same texture are together */
+	n = ((key.clut >> 7) ^ key.base ^ (key.base >> 10) ^ (key.clut >> 32) ^ key.x ^ (key.y << 3)) % TEXTURE_HASH;
 	for (e = gpu.texture[n]; e; e = e->next) {
-		if (memcmp(&e->key, &key, sizeof(key)) == 0) {
+		UINT64 memory = e->key.memory;
+		int same;
+		e->key.memory = key.memory;
+		same = memcmp(&e->key, &key, sizeof(key)) == 0;
+		e->key.memory = memory;
+		if (!same)
+			continue;
+		if (memory == key.memory) {
 			e->used = gpu.job;
 			return e;
 		}
+		/* one used in this job can be needed again with the old content */
+		if (e->used != gpu.job && (!old || e->used > old->used))
+			old = e;
+	}
+	/* the ones very different are kept, because the old content can be used again */
+	if (old && levels == 1 && page_changes(old) * 4 <= old->page_count && !(t->level[0].base & ((1 << t->level[0].layout->page_size) - 1))) {
+		texture_update(old, t, clut ? clut->color : 0);
+		old->key.memory = key.memory;
+		old->used = gpu.job;
+		return old;
 	}
 
-	e = malloc(sizeof(*e));
+	e = malloc(sizeof(*e) + count * sizeof(e->page[0]));
 	if (!e)
 		fatalerror("Out of memory for the GS OpenGL textures\n");
 	e->key = key;
@@ -1727,6 +1858,19 @@ static struct gl_texture* texture_get(const struct gs_state* d, const struct gl_
 	gpu.texture[n] = e;
 	e->used = gpu.job;
 	e->bytes = 0;
+	e->alpha_min = 255;
+	e->alpha_max = 0;
+	e->page_count = 0;
+	for (i = 0; i < GS_PAGE_COUNT / 64; ++i) {
+		UINT64 bits = pages->bit[i];
+		while (bits) {
+			int page = i * 64 + __builtin_ctzll(bits);
+			e->page[e->page_count].number = page;
+			e->page[e->page_count].hash = page_hash(page);
+			++e->page_count;
+			bits &= bits - 1;
+		}
+	}
 	gl->GenTextures(1, &e->name);
 	texture_bind(e->name);
 	gl->TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, key.levels - 1);
@@ -1734,16 +1878,10 @@ static struct gl_texture* texture_get(const struct gs_state* d, const struct gl_
 		int w = MAX(width >> level, 1);
 		int h = MAX(height >> level, 1);
 		texture_decode(t, clut ? clut->color : 0, level, x >> level, y >> level, w, h, gpu.pixel);
-		for (i = 0; i < w * h; ++i) {
-			UINT32 a = gpu.pixel[i] >> 24;
-			alpha_min = MIN(alpha_min, a);
-			alpha_max = MAX(alpha_max, a);
-		}
+		alpha_range(e, gpu.pixel, w * h);
 		gl->TexImage2D(GL_TEXTURE_2D, level, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, gpu.pixel);
 		e->bytes += w * h * 4;
 	}
-	e->alpha_min = alpha_min;
-	e->alpha_max = alpha_max;
 	gpu.texture_bytes += e->bytes;
 	++gpu.texture_count;
 	++gpu.decodes;
@@ -2126,6 +2264,7 @@ static void draw_run(const struct gl_command* c)
 	int result;
 	int height;
 	int pass;
+	int mark;
 	int range, range_last;
 	UINT32 key = 0;
 
@@ -2224,6 +2363,11 @@ static void draw_run(const struct gl_command* c)
 		}
 	}
 	result = alpha_result(d->alpha_test, d->alpha_ref, alpha_min, alpha_max);
+	/*
+	 * A transparent color with the bit forced only marks the pixels, usually for the shadows.
+	 * The alpha can't be used both as factor and with the bit, but here the color is not needed.
+	 */
+	mark = d->fba && alpha_max == 0 && d->blend && d->blend_c == 0 && d->blend_d == 1;
 	/* the test doesn't see the bit forced when writing */
 	if (d->fba)
 		alpha_min = alpha_max = 255;
@@ -2231,6 +2375,8 @@ static void draw_run(const struct gl_command* c)
 	blend_get(d, &blend);
 	if (blend.multiply)
 		key |= PROGRAM_MULTIPLY;
+	if (mark)
+		blend.enable = 0;
 	if (blend.enable) {
 		/* the alpha is also the factor */
 		if (d->blend_c == 0)
@@ -2358,7 +2504,7 @@ static void draw_run(const struct gl_command* c)
 				}
 			}
 
-			gl->ColorMask(write_color && (d->frame_mask & 0xff), write_color && (d->frame_mask & 0xff00), write_color && (d->frame_mask & 0xff0000),
+			gl->ColorMask(write_color && !mark && (d->frame_mask & 0xff), write_color && !mark && (d->frame_mask & 0xff00), write_color && !mark && (d->frame_mask & 0xff0000),
 				range <= RANGE_LOW && write_color && write_alpha && d->frame_bits != 24 && (d->frame_mask >> 24));
 			gl->DepthMask(write_depth);
 			switch (range) {
@@ -2754,6 +2900,7 @@ void gs_gl_read(const struct gs_pages* pages)
 	if (!pages_overlap(pages, &emu.drawn))
 		return;
 
+	gs_clut_tex0 = 0;
 	pages_send(pages, PLANE_ALL);
 	if (osd_gl_run(read_run, &read) == 0)
 		for (i = 0; i < GS_PAGE_COUNT / 64; ++i)
@@ -2888,8 +3035,8 @@ void gs_gl_stop(void)
 	osd_async_drain();
 	osd_game_bitmap_wait();
 	osd_gl_renderer_set(0);
-	logerror("ps2gsgl: jobs %u, draws %u, passes %u, textures %u, loads %u, reads %u, converts %u, copies %u, self %u, targets %u, programs %u\n",
-		gpu.job, gpu.draws, gpu.passes, gpu.decodes, gpu.loads, gpu.reads, gpu.converts, gpu.copies, gpu.selfs, gpu.targets, gpu.programs);
+	logerror("ps2gsgl: jobs %u, draws %u, passes %u, textures %u, updates %u, loads %u, reads %u, converts %u, copies %u, self %u, targets %u, programs %u\n",
+		gpu.job, gpu.draws, gpu.passes, gpu.decodes, gpu.updates, gpu.loads, gpu.reads, gpu.converts, gpu.copies, gpu.selfs, gpu.targets, gpu.programs);
 	for (i = 0; i < 2; ++i) {
 		free(jobs[i].command.data);
 		free(jobs[i].state.data);

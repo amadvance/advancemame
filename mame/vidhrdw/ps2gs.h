@@ -95,6 +95,11 @@ static inline UINT32 surface_offset(const struct gs_surface* s, UINT32 x, UINT32
 extern UINT32* gs_memory;
 extern int gs_double; /* the second bank is in use */
 
+/**
+ * Value of TEX0 of the last palette loaded, or 0 if the memory was changed after it.
+ */
+extern UINT64 gs_clut_tex0;
+
 #define GS_BANK(bank) (gs_memory + (bank) * (GS_MEMORY_SIZE / 4))
 
 #define MEM32(memory) (memory)
@@ -155,6 +160,12 @@ enum {
 };
 
 #define MIP_MAX 7
+
+/**
+ * Limit of the texture coordinates, in texels. The one of the hardware is not known, and
+ * it's higher than the values used by the games to really repeat a texture.
+ */
+#define GS_TEXEL_MAX 32768
 
 /**
  * Wrapping of a texture coordinate. It's limited to the range, and then masked.

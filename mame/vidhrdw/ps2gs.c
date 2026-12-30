@@ -350,6 +350,8 @@ static struct {
 
 #define CLUT16 ((UINT16*)gs_clut.w)
 
+UINT64 gs_clut_tex0;
+
 static struct {
 	struct gs_vertex v[3];
 	UINT32 count;
@@ -455,8 +457,12 @@ static void state_wrap(struct gs_wrap* w, UINT32 mode, UINT32 size_log, INT32 mi
 	for (i = 0; i < levels; ++i) {
 		INT32 size = MAX((1 << size_log) >> i, 1);
 
-		w[i].low = -0x7fffffff;
-		w[i].high = 0x7fffffff;
+		/*
+		 * The coordinates have a limited range also when the texture is repeated. Ridge
+		 * Racer V needs it to get the border of the reflections with huge coordinates.
+		 */
+		w[i].low = -GS_TEXEL_MAX;
+		w[i].high = GS_TEXEL_MAX - 1;
 		w[i].and_mask = ~0;
 		w[i].or_mask = 0;
 		switch (mode) {
@@ -632,6 +638,12 @@ static void state_update(void)
 	d->alpha_test = BITS(test, 0, 1) ? BITS(test, 1, 3) : 1;
 	d->alpha_ref = BITS(test, 4, 8);
 	d->alpha_fail = BITS(test, 12, 2);
+	/*
+	 * If all the pixels fail, the depth is written only if requested. Without this check
+	 * a depth buffer never used would be moved from and to the GPU.
+	 */
+	if (d->alpha_test == 0 && d->alpha_fail != 2)
+		d->depth_write = 0;
 	d->date = BITS(test, 14, 1);
 	d->datm = BITS(test, 15, 1);
 
@@ -1168,6 +1180,7 @@ static void transfer_write(const UINT8* data, UINT32 size)
 	if (gs_transfer.direction != 0 || !width || !height)
 		return;
 
+	gs_clut_tex0 = 0;
 	surface_set(&s, BITS(bitbltbuf, 56, 6), BITS(bitbltbuf, 32, 14), BITS(bitbltbuf, 48, 6));
 	if (gs_gl_active) {
 		gs_gl_write(&gs_transfer_pages, s.psm);
@@ -1300,6 +1313,10 @@ static void register_write(UINT32 index, UINT64 data)
 	case GS_REG_PRIM :
 		gs_queue.count = 0;
 		break;
+	case GS_REG_RGBAQ + 0x10 :
+		/* another address of the same register, used by Ridge Racer V for the shadows */
+		gs_reg[GS_REG_RGBAQ] = data;
+		return;
 	case GS_REG_RGBAQ :
 	case GS_REG_ST :
 	case GS_REG_UV :
@@ -1317,7 +1334,14 @@ static void register_write(UINT32 index, UINT64 data)
 		return;
 	case GS_REG_TEX0_1 :
 	case GS_REG_TEX0_1 + 1 :
+		/*
+		 * Some games write again the same value before each strip. Ignoring it, the strips
+		 * are drawn together. With the software renderer the palette can be also drawn.
+		 */
+		if (gs_gl_active && data == gs_reg[index] && data == gs_clut_tex0)
+			return;
 		clut_load(data);
+		gs_clut_tex0 = data;
 		break;
 	case GS_REG_TEXFLUSH :
 		return;
@@ -1329,9 +1353,14 @@ static void register_write(UINT32 index, UINT64 data)
 		index = index - GS_REG_TEX2_1 + GS_REG_TEX0_1;
 		data = (gs_reg[index] & ~mask) | (data & mask);
 		clut_load(data);
+		gs_clut_tex0 = 0;
 		break;
 	}
+	case GS_REG_TEXCLUT :
+		gs_clut_tex0 = 0;
+		break;
 	case GS_REG_TRXDIR :
+		gs_clut_tex0 = 0;
 		transfer_start(data & 3);
 		break;
 	case GS_REG_HWREG :
@@ -1767,6 +1796,7 @@ void ps2_gs_reset(void)
 	memset(gs_reg, 0, sizeof(gs_reg));
 	gs_reg[GS_REG_PRMODECONT] = 1;
 	memset(&gs_clut, 0, sizeof(gs_clut));
+	gs_clut_tex0 = 0;
 	memset(&gs_queue, 0, sizeof(gs_queue));
 	memset(&gs_transfer, 0, sizeof(gs_transfer));
 	gs_transfer.direction = 3;
@@ -1795,6 +1825,7 @@ static void gs_postload(void)
 	/* the commands of the previous state must not be executed */
 	gs_stream[stream_index].count = 0;
 	gs_sw_discard();
+	gs_clut_tex0 = 0;
 	/* a state saved without OpenGL can have the second bank */
 	if (gs_gl_active)
 		gs_sw_double(0);
