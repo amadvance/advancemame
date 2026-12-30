@@ -177,6 +177,8 @@
  *
  * The backup memory of Gradius IV starts with the factory settings, so the game starts without
  * passing from the test menu.
+ * The backup memory of NBA Play By Play starts with the header of the region of the set, so the
+ * game does not stop asking to set the clock.
  *
  * Silent Scope and Silent Scope 2:
  * - The two monitors are drawn side by side in a single screen, with the one of the scope
@@ -1335,32 +1337,12 @@ static DRIVER_INIT(gradius4)
 
 static DRIVER_INIT(nbapbp)
 {
-	int i;
-	UINT16 checksum;
-
-	/* RTC data */
-	backup_ram[0x00] = 0x47; /* 'G' */
-	backup_ram[0x01] = 0x58; /* 'X' */
-	backup_ram[0x02] = 0x37; /* '7' */
-	backup_ram[0x03] = 0x37; /* '7' */
-	backup_ram[0x04] = 0x38; /* '8' */
-	backup_ram[0x05] = 0x00;
-	backup_ram[0x06] = 0x00;
-	backup_ram[0x07] = 0x00;
-	backup_ram[0x08] = 0x19;
-	backup_ram[0x09] = 0x98; /* 1998 */
-	backup_ram[0x0a] = 0x4a; /* 'J' */
-	backup_ram[0x0b] = 0x41; /* 'A' */
-	backup_ram[0x0c] = 0x41; /* 'A' */
-	backup_ram[0x0d] = 0x00;
-
-	checksum = 0;
-	for (i = 0; i < 14; i++) {
-		checksum += backup_ram[i];
-		checksum &= 0xffff;
-	}
-	backup_ram[0x0e] = (checksum >> 8) & 0xff; /* checksum */
-	backup_ram[0x0f] = (checksum >> 0) & 0xff; /* checksum */
+	/*
+	 * The header of the backup memory must be the same of the security eeprom,
+	 * with the region of the set, otherwise the settings are initialized, and
+	 * NBA Play By Play also stops asking to set the clock.
+	 */
+	memcpy(backup_ram, memory_region(REGION_USER4) + 0x24, 16);
 
 	voodoo_version = 0;
 	init_hornet();
