@@ -1454,6 +1454,7 @@ void upd7810_init(int index, int clock, const void* config, int (*irqcallback)(i
 	state_save_register_item("upd7810", index, upd7810.itf);
 	state_save_register_item("upd7810", index, upd7810.ovc0);
 	state_save_register_item("upd7810", index, upd7810.ovc1);
+	state_save_register_item("upd7810", index, upd7810.ovce);
 	state_save_register_item("upd7810", index, upd7810.ovcf);
 	state_save_register_item("upd7810", index, upd7810.ovcs);
 	state_save_register_item("upd7810", index, upd7810.edges);

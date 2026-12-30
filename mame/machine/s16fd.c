@@ -164,3 +164,30 @@ void fd1094_driver_init(void)
 	fd1094_current_cacheposition = 0;
 }
 
+/**
+ * Decrypt again the code for the state restored
+ */
+static void fd1094_postload(void)
+{
+	int i;
+
+	for (i = 0; i < S16_NUMCACHE; i++)
+		fd1094_cached_states[i] = -1;
+
+	fd1094_current_cacheposition = 0;
+
+	fd1094_setstate_and_decrypt(fd1094_get_reload());
+}
+
+/**
+ * Register the state
+ */
+void fd1094_state_save_register(void)
+{
+	if (!fd1094_key)
+		return;
+
+	fd1094_core_state_save_register();
+	state_save_register_func_postload(fd1094_postload);
+}
+

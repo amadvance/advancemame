@@ -346,6 +346,19 @@ INLINE void update_bank(int bank)
 }
 
 /**
+ * Copy again the bank selected when the state was saved
+ */
+static void atarigen_slapstic_postload(void)
+{
+	int bank = atarigen_slapstic_bank;
+
+	if (atarigen_slapstic) {
+		atarigen_slapstic_bank = -1;
+		update_bank(bank);
+	}
+}
+
+/**
  * Installs memory handlers for the slapstic and sets the chip number.
  */
 void atarigen_slapstic_init(int cpunum, int base, int chipnum)
@@ -1199,5 +1212,54 @@ void atarigen_blend_gfx(int gfx0, int gfx1, int mask0, int mask1)
 	/* free the second graphics element */
 	freegfx(gx1);
 	Machine->gfx[gfx1] = NULL;
+}
+
+/**
+ * Register the state
+ */
+void atarigen_state_save_register(void)
+{
+	state_save_register_item("atarigen", 0, atarigen_scanline_int_state);
+	state_save_register_item("atarigen", 0, atarigen_sound_int_state);
+	state_save_register_item("atarigen", 0, atarigen_video_int_state);
+	state_save_register_item("atarigen", 0, atarigen_cpu_to_sound_ready);
+	state_save_register_item("atarigen", 0, atarigen_sound_to_cpu_ready);
+	state_save_register_item("atarigen", 0, atarivc_state.latch1);
+	state_save_register_item("atarigen", 0, atarivc_state.latch2);
+	state_save_register_item("atarigen", 0, atarivc_state.rowscroll_enable);
+	state_save_register_item("atarigen", 0, atarivc_state.palette_bank);
+	state_save_register_item("atarigen", 0, atarivc_state.pf0_xscroll);
+	state_save_register_item("atarigen", 0, atarivc_state.pf0_xscroll_raw);
+	state_save_register_item("atarigen", 0, atarivc_state.pf0_yscroll);
+	state_save_register_item("atarigen", 0, atarivc_state.pf1_xscroll);
+	state_save_register_item("atarigen", 0, atarivc_state.pf1_xscroll_raw);
+	state_save_register_item("atarigen", 0, atarivc_state.pf1_yscroll);
+	state_save_register_item("atarigen", 0, atarivc_state.mo_xscroll);
+	state_save_register_item("atarigen", 0, atarivc_state.mo_yscroll);
+	state_save_register_item("atarigen", 0, eeprom_unlocked);
+	state_save_register_item("atarigen", 0, atarigen_slapstic_num);
+	state_save_register_item("atarigen", 0, atarigen_slapstic_bank);
+	state_save_register_func_postload(atarigen_slapstic_postload);
+	state_save_register_item("atarigen", 0, sound_cpu_num);
+	state_save_register_item("atarigen", 0, atarigen_cpu_to_sound);
+	state_save_register_item("atarigen", 0, atarigen_sound_to_cpu);
+	state_save_register_item("atarigen", 0, timed_int);
+	state_save_register_item("atarigen", 0, ym2151_int);
+	state_save_register_item("atarigen", 0, scanlines_per_callback);
+	state_save_register_item("atarigen", 0, scanline_callback_period);
+	state_save_register_item("atarigen", 0, last_scanline);
+	state_save_register_item("atarigen", 0, actual_vc_latch0);
+	state_save_register_item("atarigen", 0, actual_vc_latch1);
+	state_save_register_item("atarigen", 0, atarivc_playfields);
+	state_save_register_item("atarigen", 0, playfield_latch);
+	state_save_register_item("atarigen", 0, playfield2_latch);
+	timer_register_callback(delayed_sound_reset);
+	timer_register_callback(delayed_sound_w);
+	timer_register_callback(delayed_6502_sound_w);
+	timer_register_callback(sound_comm_timer);
+	timer_register_callback(vblank_timer);
+	timer_register_callback(scanline_timer);
+	timer_register_callback(atarivc_eof_update);
+	timer_register_callback(unhalt_cpu);
 }
 

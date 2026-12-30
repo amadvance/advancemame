@@ -674,11 +674,49 @@ static void compare_int_callback(int cpu)
 	cpunum_set_input_line(cpu, 5, ASSERT_LINE);
 }
 
-static void compare_int_postload(int cpu)
+static void mips3_postload(int cpu)
 {
 	cpuintrf_push_context(cpu);
-	mips3.compare_timer_clock = 0;
+	/* the mapping depends only on the TLB entries */
+	recompute_tlb_table();
 	cpuintrf_pop_context();
+
+	/* a loaded state rewrites RAM behind our back */
+	jit_flush();
+}
+
+static void mips3_state_save_register(int index)
+{
+	int i;
+
+	state_save_register_item("mips3", index, mips3.pc);
+	state_save_register_item("mips3", index, mips3.hi);
+	state_save_register_item("mips3", index, mips3.lo);
+	state_save_register_item_array("mips3", index, mips3.r);
+	state_save_register_item_2d_array("mips3", index, mips3.cpr);
+	state_save_register_item_2d_array("mips3", index, mips3.ccr);
+	state_save_register_item_array("mips3", index, mips3.cf);
+	state_save_register_item("mips3", index, mips3.ppc);
+	state_save_register_item("mips3", index, mips3.nextpc);
+	state_save_register_item("mips3", index, mips3.pcbase);
+	state_save_register_item("mips3", index, mips3.op);
+	state_save_register_item("mips3", index, mips3.interrupt_cycles);
+	state_save_register_item("mips3", index, mips3.count_zero_time);
+	state_save_register_item("mips3", index, mips3.compare_active);
+	state_save_register_item("mips3", index, mips3.compare_timer_clock);
+	state_save_register_item("mips3", index, mips3.ll_value);
+	state_save_register_item("mips3", index, mips3.lld_value);
+	state_save_register_item_2d_array("mips3", index, mips3.cache_data);
+	state_save_register_item_array("mips3", index, mips3.cache_state);
+	state_save_register_item_array("mips3", index, mips3.cache_lru);
+	state_save_register_item_array("mips3", index, mips3.cache_tag);
+	state_save_register_item("mips3", index, mips3.cache_valid);
+	for (i = 0; i < 48; ++i) {
+		state_save_register_item("mips3_tlb", index * 48 + i, mips3.tlb[i].page_mask);
+		state_save_register_item("mips3_tlb", index * 48 + i, mips3.tlb[i].entry_hi);
+		state_save_register_item_array("mips3_tlb", index * 48 + i, mips3.tlb[i].entry_lo);
+	}
+	state_save_register_func_postload_int(mips3_postload, index);
 }
 
 static void mips3_init(int index, int clock, const void* _config, int (*irqcallback)(int))
@@ -687,7 +725,7 @@ static void mips3_init(int index, int clock, const void* _config, int (*irqcallb
 
 	mips3.irq_callback = irqcallback;
 	mips3.compare_int_timer = timer_alloc(compare_int_callback);
-	state_save_register_func_postload_int(compare_int_postload, index);
+	mips3_state_save_register(index);
 
 	/* allocate memory */
 	mips3.icache = auto_malloc(config->icache);

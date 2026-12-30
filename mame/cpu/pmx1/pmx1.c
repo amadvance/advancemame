@@ -947,9 +947,43 @@ static void pmx1_reset(void)
 	pmx.in_reset = true;
 }
 
+/**
+ * Register the state
+ */
+static void pmx1_state_save_register(int index)
+{
+	int i;
+
+	state_save_register_item("pmx1", index, pmx.reset_vector);
+	state_save_register_item("pmx1", index, pmx.fb_offset);
+	state_save_register_item_array("pmx1", index, pmx.reg);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].pc);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].jump_target);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].jump_delay);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].repeat);
+		state_save_register_item_array("pmx1", index * 4 + i, pmx.thread[i].reads);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].read_first);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].read_count);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].kick_count);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].answer);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].flags);
+		state_save_register_item("pmx1", index * 4 + i, pmx.thread[i].hold);
+	}
+	state_save_register_item("pmx1", index, pmx.latch);
+	state_save_register_item("pmx1", index, pmx.cycles);
+	state_save_register_item("pmx1", index, pmx.current);
+	state_save_register_item_pointer("pmx1", index, ((UINT8*)&pmx.in_reset), sizeof(pmx.in_reset));
+	state_save_register_item_pointer("pmx1", index, ((UINT8*)&pmx.thread_enable), sizeof(pmx.thread_enable));
+	for (i = 0; i < THREADS; ++i)
+		state_save_register_item_pointer("pmx1", index * THREADS + i, ((UINT8*)&pmx.thread[i].kick_async), 1);
+}
+
 static void pmx_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	pmx1_reset();
+
+	pmx1_state_save_register(index);
 }
 
 static void pmx_reset(void)

@@ -175,6 +175,11 @@ static void custom_tilemap_draw(mame_bitmap* bitmap, tilemap* tilemap0_8x8, tile
 	tilemap* tilemap1_8x8, tilemap* tilemap1_16x16, const UINT16* rowscroll_ptr, const UINT16 scrollx,
 	const UINT16 scrolly, const UINT16 control0, const UINT16 control1, int combine_mask, int combine_shift, int trans_mask, int flags, UINT32 priority);
 
+/* state of the functions */
+static int last_small = -1;
+static int deco16_pf12_set_gfxbank_last_big = -1;
+static int deco16_pf34_set_gfxbank_last_big = -1;
+
 /**
  * Later games have double buffered paletteram - the real palette ram is
  * only updated on a DMA call
@@ -428,8 +433,6 @@ void deco16_set_tilemap_transparency_mask(int tmap, int mask)
 
 void deco16_pf12_set_gfxbank(int small, int big)
 {
-	static int last_small = -1, last_big = -1;
-
 	if (last_small != small) {
 		if (pf1_tilemap_8x8)
 			tilemap_mark_all_tiles_dirty(pf1_tilemap_8x8);
@@ -439,12 +442,12 @@ void deco16_pf12_set_gfxbank(int small, int big)
 	}
 	deco16_pf12_8x8_gfx_bank = small;
 
-	if (last_big != big) {
+	if (deco16_pf12_set_gfxbank_last_big != big) {
 		if (pf1_tilemap_16x16)
 			tilemap_mark_all_tiles_dirty(pf1_tilemap_16x16);
 		if (pf2_tilemap_16x16)
 			tilemap_mark_all_tiles_dirty(pf2_tilemap_16x16);
-		last_big = big;
+		deco16_pf12_set_gfxbank_last_big = big;
 	}
 	deco16_pf12_16x16_gfx_bank = big;
 
@@ -452,14 +455,12 @@ void deco16_pf12_set_gfxbank(int small, int big)
 
 void deco16_pf34_set_gfxbank(int small, int big)
 {
-	static int last_big = -1;
-
-	if (last_big != big) {
+	if (deco16_pf34_set_gfxbank_last_big != big) {
 		if (pf3_tilemap_16x16)
 			tilemap_mark_all_tiles_dirty(pf3_tilemap_16x16);
 		if (pf4_tilemap_16x16)
 			tilemap_mark_all_tiles_dirty(pf4_tilemap_16x16);
-		last_big = big;
+		deco16_pf34_set_gfxbank_last_big = big;
 	}
 	deco16_pf34_16x16_gfx_bank = big;
 }
@@ -513,6 +514,8 @@ WRITE16_HANDLER(deco16_pf4_data_w)
 	if (oldword != deco16_pf4_data[offset])
 		tilemap_mark_tile_dirty(pf4_tilemap_16x16, offset);
 }
+
+static void deco16ic_state_save_register(void);
 
 static int deco16_video_init(int pf12_only, int split, int full_width)
 {
@@ -577,6 +580,8 @@ static int deco16_video_init(int pf12_only, int split, int full_width)
 	deco16_pf34_16x16_gfx_bank = 2;
 
 	deco16_raster_display_position = 0;
+
+	deco16ic_state_save_register();
 
 	return 0;
 }
@@ -996,5 +1001,43 @@ static void custom_tilemap_draw(
 		}
 		src_y = (src_y + 1) & height_mask;
 	}
+}
+
+/**
+ * Register the state
+ */
+static void deco16ic_state_save_register(void)
+{
+	state_save_register_item_ptr("deco16ic", 0, pf1_rowscroll_ptr);
+	state_save_register_item_ptr("deco16ic", 0, pf2_rowscroll_ptr);
+	state_save_register_item_ptr("deco16ic", 0, pf3_rowscroll_ptr);
+	state_save_register_item_ptr("deco16ic", 0, pf4_rowscroll_ptr);
+	state_save_register_item("deco16ic", 0, deco16_priority);
+	state_save_register_item("deco16ic", 0, use_custom_pf1);
+	state_save_register_item("deco16ic", 0, use_custom_pf2);
+	state_save_register_item("deco16ic", 0, use_custom_pf3);
+	state_save_register_item("deco16ic", 0, use_custom_pf4);
+	state_save_register_item("deco16ic", 0, deco16_pf1_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf2_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf3_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf4_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf12_16x16_gfx_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf34_16x16_gfx_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf12_8x8_gfx_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf1_colourmask);
+	state_save_register_item("deco16ic", 0, deco16_pf2_colourmask);
+	state_save_register_item("deco16ic", 0, deco16_pf3_colourmask);
+	state_save_register_item("deco16ic", 0, deco16_pf4_colourmask);
+	state_save_register_item("deco16ic", 0, deco16_pf1_colour_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf2_colour_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf3_colour_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf4_colour_bank);
+	state_save_register_item("deco16ic", 0, deco16_pf1_trans_mask);
+	state_save_register_item("deco16ic", 0, deco16_pf2_trans_mask);
+	state_save_register_item("deco16ic", 0, deco16_pf3_trans_mask);
+	state_save_register_item("deco16ic", 0, deco16_pf4_trans_mask);
+	state_save_register_item("deco16ic", 0, last_small);
+	state_save_register_item("deco16ic", 0, deco16_pf12_set_gfxbank_last_big);
+	state_save_register_item("deco16ic", 0, deco16_pf34_set_gfxbank_last_big);
 }
 

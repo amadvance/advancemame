@@ -472,6 +472,77 @@ static void sequencer(void)
 	}
 }
 
+static void ymz774_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 16; ++i) {
+		state_save_register_item("ymz774_channel", i, m_channels[i].phrase);
+		state_save_register_item("ymz774_channel", i, m_channels[i].pan);
+		state_save_register_item("ymz774_channel", i, m_channels[i].pan_delay);
+		state_save_register_item("ymz774_channel", i, m_channels[i].pan1);
+		state_save_register_item("ymz774_channel", i, m_channels[i].pan1_delay);
+		state_save_register_item("ymz774_channel", i, m_channels[i].volume);
+		state_save_register_item("ymz774_channel", i, m_channels[i].volume_target);
+		state_save_register_item("ymz774_channel", i, m_channels[i].volume_delay);
+		state_save_register_item("ymz774_channel", i, m_channels[i].volume2);
+		state_save_register_item("ymz774_channel", i, m_channels[i].loop);
+		state_save_register_item_pointer("ymz774_channel", i, ((UINT8*)&m_channels[i].is_playing), sizeof(m_channels[i].is_playing));
+		state_save_register_item_pointer("ymz774_channel", i, ((UINT8*)&m_channels[i].last_block), sizeof(m_channels[i].last_block));
+		state_save_register_item_pointer("ymz774_channel", i, ((UINT8*)&m_channels[i].is_paused), sizeof(m_channels[i].is_paused));
+		state_save_register_item_array("ymz774_channel", i, m_channels[i].output_data);
+		state_save_register_item("ymz774_channel", i, m_channels[i].output_remaining);
+		state_save_register_item("ymz774_channel", i, m_channels[i].output_ptr);
+		state_save_register_item("ymz774_channel", i, m_channels[i].atbl);
+		state_save_register_item("ymz774_channel", i, m_channels[i].pptr);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.accepted);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.position_align);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.sampling_rate);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.last_frame_number);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.param_index);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.cbr_param_index);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.channel_count);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.total_bands);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.joint_bands);
+		state_save_register_item_pointer("ymz774_channel", i, ((int*)m_channels[i].decoder.band_param), sizeof(m_channels[i].decoder.band_param) / sizeof(int));
+		state_save_register_item_pointer("ymz774_channel", i, ((int*)m_channels[i].decoder.scfsi), sizeof(m_channels[i].decoder.scfsi) / sizeof(int));
+		state_save_register_item_pointer("ymz774_channel", i, ((int*)m_channels[i].decoder.scf), sizeof(m_channels[i].decoder.scf) / sizeof(int));
+		state_save_register_item_pointer("ymz774_channel", i, ((double*)m_channels[i].decoder.amp_values), sizeof(m_channels[i].decoder.amp_values) / sizeof(double));
+		state_save_register_item_pointer("ymz774_channel", i, ((double*)m_channels[i].decoder.bdata), sizeof(m_channels[i].decoder.bdata) / sizeof(double));
+		state_save_register_item_pointer("ymz774_channel", i, ((double*)m_channels[i].decoder.subbuffer), sizeof(m_channels[i].decoder.subbuffer) / sizeof(double));
+		state_save_register_item_pointer("ymz774_channel", i, ((double*)m_channels[i].decoder.audio_buffer), sizeof(m_channels[i].decoder.audio_buffer) / sizeof(double));
+		state_save_register_item_array("ymz774_channel", i, m_channels[i].decoder.audio_buffer_pos);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.current_pos);
+		state_save_register_item("ymz774_channel", i, m_channels[i].decoder.current_limit);
+	}
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].delay);
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].sequence);
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].timer);
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].stopchan);
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].loop);
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].offset);
+		state_save_register_item("ymz774_sequence", i, m_sequences[i].bank);
+		state_save_register_item_pointer("ymz774_sequence", i, ((UINT8*)&m_sequences[i].is_playing), sizeof(m_sequences[i].is_playing));
+		state_save_register_item_pointer("ymz774_sequence", i, ((UINT8*)&m_sequences[i].is_paused), sizeof(m_sequences[i].is_paused));
+	}
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("ymz774_sqc", i, m_sqcs[i].sqc);
+		state_save_register_item("ymz774_sqc", i, m_sqcs[i].loop);
+		state_save_register_item("ymz774_sqc", i, m_sqcs[i].offset);
+		state_save_register_item_pointer("ymz774_sqc", i, ((UINT8*)&m_sqcs[i].is_playing), sizeof(m_sqcs[i].is_playing));
+		state_save_register_item_pointer("ymz774_sqc", i, ((UINT8*)&m_sqcs[i].is_waiting), sizeof(m_sqcs[i].is_waiting));
+	}
+	state_save_register_item("ymz774", 0, m_bank);
+	state_save_register_item("ymz774", 0, m_cur_reg);
+	state_save_register_item("ymz774", 0, m_mute);
+	state_save_register_item("ymz774", 0, m_doen);
+	state_save_register_item("ymz774", 0, m_vlma);
+	state_save_register_item("ymz774", 0, m_vlma1);
+	state_save_register_item("ymz774", 0, m_bsl);
+	state_save_register_item("ymz774", 0, m_cpl);
+}
+
 static void* ymz774_start(int clock, const struct CustomSound_interface* config)
 {
 	int i;
@@ -483,6 +554,7 @@ static void* ymz774_start(int clock, const struct CustomSound_interface* config)
 	for (i = 0; i < 256; i++) volinc[i] = i < 0x20 ? i : (0x20 | (i & 31)) << ((i >> 5) - 1);
 	ymz774_reset();
 	m_stream = stream_create(0, 2, m_sclock, NULL, ymz774_update);
+	ymz774_state_save_register();
 	return m_stream;
 }
 static void ymz774_reset_token(void* token) { ymz774_reset(); }

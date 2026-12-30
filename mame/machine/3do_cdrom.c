@@ -726,3 +726,27 @@ static void cmd_read_session_info()
 	status_change(status);
 }
 
+/**
+ * Register the state of the machine
+ */
+void m3do_cdrom_machine_state_save_register(void)
+{
+	state_save_register_item_array("3do_cdrom", 0, m_input_fifo);
+	state_save_register_item("3do_cdrom", 0, m_input_fifo_pos);
+	state_save_register_item_array("3do_cdrom", 0, m_output_fifo);
+	state_save_register_item("3do_cdrom", 0, m_output_fifo_pos);
+	state_save_register_item("3do_cdrom", 0, m_output_fifo_length);
+	state_save_register_item("3do_cdrom", 0, m_status);
+	state_save_register_item("3do_cdrom", 0, m_sector_size);
+	state_save_register_item("3do_cdrom", 0, m_transfer_lba);
+	state_save_register_item("3do_cdrom", 0, m_transfer_sectors);
+	state_save_register_item("3do_cdrom", 0, m_transfer_length);
+	state_save_register_item_array("3do_cdrom", 0, m_transfer_buffer);
+	state_save_register_item("3do_cdrom", 0, m_transfer_buffer_pos);
+	state_save_register_item("3do_cdrom", 0, m_cdrom_speed);
+	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_enabled), sizeof(m_enabled));
+	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_cmd), sizeof(m_cmd));
+	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_status_ready), sizeof(m_status_ready));
+	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_data_ready), sizeof(m_data_ready));
+}
+

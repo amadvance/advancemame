@@ -716,3 +716,32 @@ void stv_5881_reset(void)
 	line_buffer_pos = line_buffer_size = 0;
 }
 
+/**
+ * Register the state of the machine
+ */
+void stvcrypt_machine_state_save_register(void)
+{
+	state_save_register_global(key);
+	state_save_register_global(prot_cur_address);
+	state_save_register_global(dec_header);
+	state_save_register_global(subkey);
+	state_save_register_global(dec_hist);
+	state_save_register_global(buffer2a);
+	state_save_register_global_array(buffer);
+	state_save_register_global_array(buffer2);
+	state_save_register_global_2d_array(lines);
+	state_save_register_global_ptr(line_buffer);
+	state_save_register_global_ptr(line_buffer_prev);
+	state_save_register_global(enc_ready);
+	state_save_register_global(buffer_pos);
+	state_save_register_global(line_buffer_pos);
+	state_save_register_global(line_buffer_size);
+	state_save_register_global(buffer_bit);
+	state_save_register_global(buffer_bit2);
+	state_save_register_global(block_pos);
+	state_save_register_global(block_size);
+	state_save_register_global(block_numlines);
+	state_save_register_global(done_compression);
+	state_save_register_global_array(registers);
+}
+

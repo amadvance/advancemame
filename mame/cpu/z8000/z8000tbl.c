@@ -527,6 +527,20 @@ void z8000_init(int index, int clock, const void* config, int (*irqcallback)(int
 	int i;
 	Z8000_init* init;
 
+	state_save_register_item_array("z8000", index, Z.op);
+	state_save_register_item("z8000", index, Z.ppc);
+	state_save_register_item("z8000", index, Z.pc);
+	state_save_register_item("z8000", index, Z.psap);
+	state_save_register_item("z8000", index, Z.fcw);
+	state_save_register_item("z8000", index, Z.refresh);
+	state_save_register_item("z8000", index, Z.nsp);
+	state_save_register_item("z8000", index, Z.irq_req);
+	state_save_register_item("z8000", index, Z.irq_srv);
+	state_save_register_item("z8000", index, Z.irq_vec);
+	state_save_register_item_array("z8000", index, Z.regs.W);
+	state_save_register_item("z8000", index, Z.nmi_state);
+	state_save_register_item_array("z8000", index, Z.irq_state);
+
 	/* already initialized? */
 	if (z8000_exec)
 		return;

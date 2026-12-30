@@ -11,3 +11,5 @@ WRITE8_HANDLER(irem_sound_cmd_w);
 
 extern struct Samplesinterface tr606_samples_interface;
 
+void irem_sound_state_save_register(void);
+

@@ -183,6 +183,18 @@ void seta_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void x1_010_state_save_register(struct x1_010_info* info, int index)
+{
+	state_save_register_item("x1_010", index, info->sound_enable);
+	state_save_register_item_array("x1_010", index, info->reg);
+	state_save_register_item_array("x1_010", index, info->HI_WORD_BUF);
+	state_save_register_item_array("x1_010", index, info->smp_offset);
+	state_save_register_item_array("x1_010", index, info->env_offset);
+}
+
 static void* x1_010_start(int sndindex, int clock, const void* config)
 {
 	int i;
@@ -206,6 +218,8 @@ static void* x1_010_start(int sndindex, int clock, const void* config)
 #endif
 	/* get stream channels */
 	info->stream = stream_create(0, 2, info->rate, info, seta_update);
+
+	x1_010_state_save_register(info, sndindex);
 
 	return info;
 }

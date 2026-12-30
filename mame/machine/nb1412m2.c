@@ -30,10 +30,14 @@ static void dac_timer_tick(int param)
 	}
 }
 
+static void nb1412m2_state_save_register(void);
+
 void nb1412m2_init(void)
 {
 	main_timer = timer_alloc(main_timer_tick);
 	dac_timer = timer_alloc(dac_timer_tick);
+
+	nb1412m2_state_save_register();
 }
 
 void nb1412m2_reset(void)
@@ -123,5 +127,21 @@ WRITE8_HANDLER(nb1412m2_data_w)
 		registers[command] = data;
 		break;
 	}
+}
+
+/**
+ * Register the state
+ */
+static void nb1412m2_state_save_register(void)
+{
+	state_save_register_item("nb1412m2", 0, command);
+	state_save_register_item_array("nb1412m2", 0, registers);
+	state_save_register_item("nb1412m2", 0, rom_address);
+	state_save_register_item("nb1412m2", 0, adjust_address);
+	state_save_register_item("nb1412m2", 0, dac_address);
+	state_save_register_item("nb1412m2", 0, dac_current);
+	state_save_register_item("nb1412m2", 0, timer_flag);
+	state_save_register_item("nb1412m2", 0, dac_playing);
+	state_save_register_item("nb1412m2", 0, timer_rate);
 }
 

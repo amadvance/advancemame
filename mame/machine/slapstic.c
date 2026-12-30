@@ -689,7 +689,7 @@ static struct slapstic_data* slapstic_table[] =
 	&slapstic118
 };
 
-static enum state_type state;
+static int state; /* enum state_type */
 static INT8 current_bank;
 static int access_68k;
 
@@ -706,6 +706,8 @@ static FILE* slapsticlog;
 #else
 #define slapstic_log(o)
 #endif
+
+static void slapstic_state_save_register(void);
 
 void slapstic_init(int chip)
 {
@@ -724,6 +726,8 @@ void slapstic_init(int chip)
 	/* see if we're 68k or 6502/6809 based */
 	access_68k = (Machine->drv->cpu[0].cpu_type != CPU_M6809 &&
 		Machine->drv->cpu[0].cpu_type != CPU_M6502);
+
+	slapstic_state_save_register();
 }
 
 void slapstic_reset(void)
@@ -999,4 +1003,17 @@ static void slapstic_log(offs_t offset)
 	}
 }
 #endif
+
+/**
+ * Register the state
+ */
+static void slapstic_state_save_register(void)
+{
+	state_save_register_item("slapstic", 0, state);
+	state_save_register_item("slapstic", 0, current_bank);
+	state_save_register_item("slapstic", 0, alt_bank);
+	state_save_register_item("slapstic", 0, bit_bank);
+	state_save_register_item("slapstic", 0, add_bank);
+	state_save_register_item("slapstic", 0, bit_xor);
+}
 

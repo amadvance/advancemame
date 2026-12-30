@@ -615,6 +615,44 @@ void MSM5232_update_one(void* param, stream_sample_t** inputs, stream_sample_t**
 }
 
 /**
+ * Register the state of the chip
+ */
+static void msm5232_state_save_register(MSM5232* chip, int index)
+{
+	int i;
+
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].mode);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_count_period);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_count);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_cnt);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_out16);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_out8);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_out4);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].TG_out2);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].egvol);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].eg_sect);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].counter);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].eg);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].eg_arm);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].ar_rate);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].dr_rate);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].rr_rate);
+		state_save_register_item("msm5232", index * 8 + i, chip->voi[i].pitch);
+	}
+	state_save_register_item_array("msm5232", index, chip->EN_out16);
+	state_save_register_item_array("msm5232", index, chip->EN_out8);
+	state_save_register_item_array("msm5232", index, chip->EN_out4);
+	state_save_register_item_array("msm5232", index, chip->EN_out2);
+	state_save_register_item("msm5232", index, chip->noise_cnt);
+	state_save_register_item("msm5232", index, chip->noise_step);
+	state_save_register_item("msm5232", index, chip->noise_rng);
+	state_save_register_item("msm5232", index, chip->noise_clocks);
+	state_save_register_item("msm5232", index, chip->control1);
+	state_save_register_item("msm5232", index, chip->control2);
+}
+
+/**
  * MAME Interface
  */
 static void* msm5232_start(int sndindex, int clock, const void* config)
@@ -628,6 +666,9 @@ static void* msm5232_start(int sndindex, int clock, const void* config)
 	msm5232_init(chip, intf, clock, Machine->sample_rate);
 
 	chip->stream = stream_create(0, 2, Machine->sample_rate, chip, MSM5232_update_one);
+
+	msm5232_state_save_register(chip, sndindex);
+
 	return chip;
 }
 

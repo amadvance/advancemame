@@ -1403,3 +1403,65 @@ void n64_machine_reset(void)
 
 }
 
+/**
+ * Register the state of the machine
+ */
+void n64_machine_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(mi_version);
+	state_save_register_global(mi_interrupt);
+	state_save_register_global(mi_intr_mask);
+	state_save_register_global(sp_mem_addr);
+	state_save_register_global(sp_dram_addr);
+	state_save_register_global(sp_dma_length);
+	state_save_register_global(sp_dma_count);
+	state_save_register_global(sp_dma_skip);
+	state_save_register_global(sp_semaphore);
+	state_save_register_global(dp_start);
+	state_save_register_global(dp_end);
+	state_save_register_global(dp_current);
+	state_save_register_global(dp_status);
+	state_save_register_global(vi_width);
+	state_save_register_global(vi_origin);
+	state_save_register_global(vi_control);
+	state_save_register_global(vi_burst);
+	state_save_register_global(vi_vsync);
+	state_save_register_global(vi_hsync);
+	state_save_register_global(vi_leap);
+	state_save_register_global(vi_hstart);
+	state_save_register_global(vi_vstart);
+	state_save_register_global(vi_intr);
+	state_save_register_global(vi_vburst);
+	state_save_register_global(vi_xscale);
+	state_save_register_global(vi_yscale);
+	state_save_register_global(vi_blank);
+	state_save_register_global(vi_out_width);
+	state_save_register_global(vi_out_height);
+	state_save_register_global(ai_dram_addr);
+	state_save_register_global(ai_len);
+	state_save_register_global(ai_control);
+	state_save_register_global(ai_dacrate);
+	state_save_register_global(ai_bitrate);
+	state_save_register_global(ai_status);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("audio_fifo", i, audio_fifo[i].address);
+		state_save_register_item("audio_fifo", i, audio_fifo[i].length);
+	}
+	state_save_register_global(audio_fifo_wpos);
+	state_save_register_global(audio_fifo_rpos);
+	state_save_register_global(audio_fifo_num);
+	state_save_register_global(pi_dram_addr);
+	state_save_register_global(pi_cart_addr);
+	state_save_register_global(pi_first_dma);
+	state_save_register_global_array(pif_ram);
+	state_save_register_global_array(pif_cmd);
+	state_save_register_global(si_dram_addr);
+	state_save_register_global(si_pif_addr);
+	state_save_register_global(si_status);
+	state_save_register_global_array(eeprom);
+	state_save_register_global_array(mempack);
+	state_save_register_global(cic_status);
+}
+

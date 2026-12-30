@@ -2482,9 +2482,6 @@ void mips3_set_jit(int enable)
 	if (enable && !jit_blocks.table) {
 		jit_enabled = 1;
 		jit_init();
-		/* a loaded state rewrites RAM behind our back */
-		if (jit_enabled)
-			state_save_register_func_postload(jit_flush);
 	} else if (!enable && jit_blocks.table)
 		jit_exit();
 #endif

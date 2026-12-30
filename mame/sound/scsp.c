@@ -1056,11 +1056,24 @@ static void SCSP_Update(void* param, stream_sample_t** inputs, stream_sample_t**
 	SCSP_DoMasterSamples(SCSP, samples);
 }
 
+/**
+ * Set the pointers to the tables of the LFO after loading a state
+ */
+static void SCSP_postload(void* param)
+{
+	struct _SCSP* SCSP = param;
+	int i;
+
+	for (i = 0; i < 32; ++i)
+		Compute_LFO(&SCSP->Slots[i]);
+}
+
 static void* scsp_start(int sndindex, int clock, const void* config)
 {
 	const struct SCSPinterface* intf;
 
 	struct _SCSP* SCSP;
+	int i;
 
 	SCSP = auto_malloc(sizeof(*SCSP));
 	memset(SCSP, 0, sizeof(*SCSP));
@@ -1097,8 +1110,30 @@ static void* scsp_start(int sndindex, int clock, const void* config)
 	state_save_register_item("scsp", sndindex, SCSP->scsp_dmea);
 	state_save_register_item("scsp", sndindex, SCSP->scsp_drga);
 	state_save_register_item("scsp", sndindex, SCSP->scsp_dtlg);
-	/* The slot block is not a scalar of a size accepted by the save system. */
-	state_save_register_memory("scsp", sndindex, "slots", &SCSP->Slots[0], 1, sizeof(SCSP->Slots));
+	for (i = 0; i < 32; ++i) {
+		struct _SLOT* slot = &SCSP->Slots[i];
+		int inst = sndindex * 32 + i;
+
+		state_save_register_item_array("scsp_slot", inst, slot->udata.data);
+		state_save_register_item("scsp_slot", inst, slot->active);
+		state_save_register_item_ptr("scsp_slot", inst, slot->base);
+		state_save_register_item("scsp_slot", inst, slot->cur_addr);
+		state_save_register_item("scsp_slot", inst, slot->step);
+		state_save_register_item("scsp_slot", inst, slot->EG.volume);
+		state_save_register_memory("scsp_slot", inst, "slot->EG.state", &slot->EG.state, sizeof(slot->EG.state), 1);
+		state_save_register_item("scsp_slot", inst, slot->EG.step);
+		state_save_register_item("scsp_slot", inst, slot->EG.AR);
+		state_save_register_item("scsp_slot", inst, slot->EG.D1R);
+		state_save_register_item("scsp_slot", inst, slot->EG.D2R);
+		state_save_register_item("scsp_slot", inst, slot->EG.RR);
+		state_save_register_item("scsp_slot", inst, slot->EG.DL);
+		state_save_register_item("scsp_slot", inst, slot->EG.EGHOLD);
+		state_save_register_item("scsp_slot", inst, slot->EG.LPLINK);
+		state_save_register_item("scsp_slot", inst, slot->PLFO.phase);
+		state_save_register_item("scsp_slot", inst, slot->ALFO.phase);
+		state_save_register_item("scsp_slot", inst, slot->Prev);
+	}
+	state_save_register_func_postload_ptr(SCSP_postload, SCSP);
 
 	return SCSP;
 }

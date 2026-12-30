@@ -25,6 +25,7 @@ struct votrax_info {
 	sound_stream* channel;
 
 	struct loaded_sample* sample;
+	int sample_num; /* number of the sample, used only by the save states */
 	UINT32 pos;
 	UINT32 frac;
 	UINT32 step;
@@ -89,6 +90,21 @@ static void votrax_update_sound(void* param, stream_sample_t** inputs, stream_sa
 	}
 }
 
+/* the sample is saved as its number */
+static void votrax_presave(void* param)
+{
+	struct votrax_info* info = param;
+
+	info->sample_num = info->sample ? info->sample - info->samples->sample : -1;
+}
+
+static void votrax_postload(void* param)
+{
+	struct votrax_info* info = param;
+
+	info->sample = info->sample_num >= 0 ? &info->samples->sample[info->sample_num] : NULL;
+}
+
 static void* votrax_start(int sndindex, int clock, const void* config)
 {
 	struct votrax_info* votrax;
@@ -104,6 +120,15 @@ static void* votrax_start(int sndindex, int clock, const void* config)
 
 	votrax->sample = NULL;
 	votrax->step = 0;
+
+	state_save_register_item("votrax", sndindex, votrax->stream);
+	state_save_register_item("votrax", sndindex, votrax->volume);
+	state_save_register_item("votrax", sndindex, votrax->sample_num);
+	state_save_register_item("votrax", sndindex, votrax->pos);
+	state_save_register_item("votrax", sndindex, votrax->frac);
+	state_save_register_item("votrax", sndindex, votrax->step);
+	state_save_register_func_presave_ptr(votrax_presave, votrax);
+	state_save_register_func_postload_ptr(votrax_postload, votrax);
 
 	return votrax;
 }

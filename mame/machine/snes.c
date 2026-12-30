@@ -328,12 +328,102 @@ static OPBASE_HANDLER(spc_opbase)
 	return ~0;
 }
 
+/**
+ * Register the state of the PPU and of the controllers
+ */
+static void snes_ppu_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 5; ++i) {
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].blend);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].data);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].map);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].map_size);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].tile_size);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].offset.horizontal);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].offset.vertical);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].offset.tile_horz);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].offset.shift_horz);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].offset.tile_vert);
+		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].offset.shift_vert);
+	}
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.address_low);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.address_high);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.saved_address_low);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.saved_address_high);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.address);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.priority_rotation);
+	state_save_register_item_array("snes_ppu", 0, snes_ppu.oam.size);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.name_select);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.first_sprite);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.flip);
+	state_save_register_item("snes_ppu", 0, snes_ppu.oam.write_latch);
+	state_save_register_item_array("snes_ppu", 0, snes_ppu.bgd_offset.horizontal);
+	state_save_register_item_array("snes_ppu", 0, snes_ppu.bgd_offset.vertical);
+	state_save_register_item("snes_ppu", 0, snes_ppu.beam.latch_horz);
+	state_save_register_item("snes_ppu", 0, snes_ppu.beam.latch_vert);
+	state_save_register_item("snes_ppu", 0, snes_ppu.beam.current_horz);
+	state_save_register_item("snes_ppu", 0, snes_ppu.beam.current_vert);
+	state_save_register_item("snes_ppu", 0, snes_ppu.beam.last_visible_line);
+	state_save_register_item("snes_ppu", 0, snes_ppu.beam.interlace_count);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode7.matrix_a);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode7.matrix_b);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode7.matrix_c);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode7.matrix_d);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode7.origin_x);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode7.origin_y);
+	state_save_register_item("snes_ppu", 0, snes_ppu.update_windows);
+	state_save_register_item("snes_ppu", 0, snes_ppu.update_palette);
+	state_save_register_item("snes_ppu", 0, snes_ppu.update_offsets);
+	state_save_register_item("snes_ppu", 0, snes_ppu.mode);
+	state_save_register_item_pointer("snes_ppu", 0, snes_ppu.clipmasks[0], sizeof(snes_ppu.clipmasks));
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("joypad", i, joypad[i].low);
+		state_save_register_item("joypad", i, joypad[i].high);
+		state_save_register_item("joypad", i, joypad[i].value);
+		state_save_register_item("joypad", i, joypad[i].oldrol);
+	}
+}
+
 MACHINE_START(snes)
 {
 	snes_vram = auto_malloc(SNES_VRAM_SIZE);
 	snes_cgram = auto_malloc(SNES_CGRAM_SIZE);
 	snes_oam = auto_malloc(SNES_OAM_SIZE);
 	memory_set_opbase_handler(1, spc_opbase);
+
+	state_save_register_global_pointer(snes_vram, SNES_VRAM_SIZE);
+
+	state_save_register_global_pointer(snes_cgram, (SNES_CGRAM_SIZE) / 2);
+
+	state_save_register_global_pointer(snes_oam, (SNES_OAM_SIZE) / 2);
+
+	snes_ppu_state_save_register();
+	state_save_register_global(cgram_address);
+	state_save_register_global(vram_read_offset);
+	state_save_register_global_array(spc_port_in);
+	state_save_register_global_array(spc_port_out);
+	state_save_register_global(ppu_last_scroll);
+	state_save_register_global(snes_hdma_chnl);
+	state_save_register_global(joy1l);
+	state_save_register_global(joy1h);
+	state_save_register_global(joy2l);
+	state_save_register_global(joy2h);
+	state_save_register_global(joy3l);
+	state_save_register_global(joy3h);
+	state_save_register_global(joy4l);
+	state_save_register_global(joy4h);
+	state_save_register_global(read_ophct);
+	state_save_register_global(read_opvct);
+	state_save_register_global(hblank_offset);
+	state_save_register_global(vram_fgr_high);
+	state_save_register_global(vram_fgr_increment);
+	state_save_register_global(vram_fgr_count);
+	state_save_register_global(vram_fgr_mask);
+	state_save_register_global(vram_fgr_shift);
+	state_save_register_global(vram_read_buffer);
+
 	return 0;
 }
 
@@ -1436,6 +1526,11 @@ DRIVER_INIT(snes)
 		if (snes_cart.sram > snes_cart.sram_max)
 			snes_cart.sram = snes_cart.sram_max;
 	}
+
+	/* the low RAM with the registers, the cartridge RAM and the work RAM, all the rest is ROM */
+	state_save_register_item_pointer("snes_ram", 0, snes_ram, 0x8000);
+	state_save_register_item_pointer("snes_ram", 1, (snes_ram + 0x306000), 0x2000);
+	state_save_register_item_pointer("snes_ram", 2, (snes_ram + 0x700000), 0x100000);
 }
 
 DRIVER_INIT(snes_hirom)
@@ -1473,6 +1568,11 @@ DRIVER_INIT(snes_hirom)
 		if (snes_cart.sram > snes_cart.sram_max)
 			snes_cart.sram = snes_cart.sram_max;
 	}
+
+	/* the low RAM with the registers, the cartridge RAM and the work RAM, all the rest is ROM */
+	state_save_register_item_pointer("snes_ram", 0, snes_ram, 0x8000);
+	state_save_register_item_pointer("snes_ram", 1, (snes_ram + 0x306000), 0x2000);
+	state_save_register_item_pointer("snes_ram", 2, (snes_ram + 0x700000), 0x100000);
 }
 #endif  /* MESS */
 

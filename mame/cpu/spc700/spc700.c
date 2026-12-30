@@ -1215,9 +1215,37 @@ INLINE void SET_FLAG_I(uint value)
 #define OP_ILLEGAL(BCLK) \
 	CLK(BCLK)
 
+/**
+ * Register the state
+ */
+static void spc700_state_save_register(int index)
+{
+	state_save_register_item("spc700", index, spc700i_cpu.a);
+	state_save_register_item("spc700", index, spc700i_cpu.x);
+	state_save_register_item("spc700", index, spc700i_cpu.y);
+	state_save_register_item("spc700", index, spc700i_cpu.s);
+	state_save_register_item("spc700", index, spc700i_cpu.pc);
+	state_save_register_item("spc700", index, spc700i_cpu.ppc);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_n);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_z);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_v);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_p);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_b);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_h);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_i);
+	state_save_register_item("spc700", index, spc700i_cpu.flag_c);
+	state_save_register_item("spc700", index, spc700i_cpu.line_irq);
+	state_save_register_item("spc700", index, spc700i_cpu.line_nmi);
+	state_save_register_item("spc700", index, spc700i_cpu.line_rst);
+	state_save_register_item("spc700", index, spc700i_cpu.ir);
+	state_save_register_item("spc700", index, spc700i_cpu.stopped);
+}
+
 void spc700_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	INT_ACK = irqcallback;
+
+	spc700_state_save_register(index);
 }
 
 void spc700_reset(void)

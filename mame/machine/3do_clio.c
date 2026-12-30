@@ -835,3 +835,41 @@ static void dac_update_cb(int param)
 	timer_adjust(m_dac_timer, TIME_IN_HZ(44100), 0, 0);
 }
 
+/**
+ * Register the state of the machine
+ */
+void m3do_clio_machine_state_save_register(void)
+{
+	state_save_register_item("3do_clio", 0, m_revision);
+	state_save_register_item("3do_clio", 0, m_csysbits);
+	state_save_register_item("3do_clio", 0, m_vint0);
+	state_save_register_item("3do_clio", 0, m_vint1);
+	state_save_register_item("3do_clio", 0, m_audin);
+	state_save_register_item("3do_clio", 0, m_audout);
+	state_save_register_item("3do_clio", 0, m_cstatbits);
+	state_save_register_item("3do_clio", 0, m_wdog);
+	state_save_register_item("3do_clio", 0, m_seed);
+	state_save_register_item_array("3do_clio", 0, m_irq);
+	state_save_register_item_array("3do_clio", 0, m_irq_enable);
+	state_save_register_item("3do_clio", 0, m_mode);
+	state_save_register_item("3do_clio", 0, m_badbits);
+	state_save_register_item("3do_clio", 0, m_hdelay);
+	state_save_register_item("3do_clio", 0, m_adbio);
+	state_save_register_item("3do_clio", 0, m_adbctl);
+	state_save_register_item_array("3do_clio", 0, m_timer_count);
+	state_save_register_item_array("3do_clio", 0, m_timer_backup);
+	state_save_register_item("3do_clio", 0, m_slack);
+	state_save_register_item("3do_clio", 0, m_dma_enable);
+	state_save_register_item("3do_clio", 0, m_expctl);
+	state_save_register_item("3do_clio", 0, m_type0_4);
+	state_save_register_item("3do_clio", 0, m_xfrcnt);
+	state_save_register_item("3do_clio", 0, m_dipir1);
+	state_save_register_item("3do_clio", 0, m_dipir2);
+	state_save_register_item("3do_clio", 0, m_sel);
+	state_save_register_item("3do_clio", 0, m_poll);
+	state_save_register_item_array("3do_clio", 0, m_xbus_dev);
+	state_save_register_item("3do_clio", 0, scanline_number);
+	state_save_register_item("3do_clio", 0, frame_number);
+	state_save_register_item_pointer("3do_clio", 0, ((UINT8*)&m_timer_ctrl), sizeof(m_timer_ctrl));
+}
+

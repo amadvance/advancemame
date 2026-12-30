@@ -208,6 +208,9 @@ static struct {
 
 static void at_8042_check_keyboard(void);
 
+/* state of the functions */
+static int poll_delay = 10;
+
 static void at_8042_set_outport(UINT8 data, int initial)
 {
 	UINT8 change;
@@ -299,7 +302,6 @@ static void at_8042_clear_keyboard_received(void)
  */
 READ8_HANDLER(kbdc8042_8_r)
 {
-	static int poll_delay = 10;
 	UINT8 data = 0;
 
 	switch (offset) {
@@ -577,5 +579,30 @@ READ64_HANDLER(kbdc8042_64be_r)
 WRITE64_HANDLER(kbdc8042_64be_w)
 {
 	write64be_with_write8_handler(kbdc8042_8_w, offset, data, mem_mask);
+}
+
+/**
+ * Register the state of the machine
+ */
+void m8042kbdc_machine_state_save_register(void)
+{
+	state_save_register_item("kbdc8042", 0, kbdc8042.inport);
+	state_save_register_item("kbdc8042", 0, kbdc8042.outport);
+	state_save_register_item("kbdc8042", 0, kbdc8042.data);
+	state_save_register_item("kbdc8042", 0, kbdc8042.command);
+	state_save_register_item("kbdc8042", 0, kbdc8042.keyboard.received);
+	state_save_register_item("kbdc8042", 0, kbdc8042.keyboard.on);
+	state_save_register_item("kbdc8042", 0, kbdc8042.mouse.received);
+	state_save_register_item("kbdc8042", 0, kbdc8042.mouse.on);
+	state_save_register_item("kbdc8042", 0, kbdc8042.last_write_to_control);
+	state_save_register_item("kbdc8042", 0, kbdc8042.sending);
+	state_save_register_item("kbdc8042", 0, kbdc8042.send_to_mouse);
+	state_save_register_item("kbdc8042", 0, kbdc8042.operation_write_state);
+	state_save_register_item("kbdc8042", 0, kbdc8042.status_read_mode);
+	state_save_register_item("kbdc8042", 0, kbdc8042.speaker);
+	state_save_register_item("kbdc8042", 0, kbdc8042.offset1);
+	state_save_register_global(poll_delay);
+	timer_register_callback(at_8042_receive);
+	state_save_register_item_pointer("8042kbdc", 0, ((UINT8*)&kbdc8042.type), sizeof(kbdc8042.type));
 }
 

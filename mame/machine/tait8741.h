@@ -44,5 +44,7 @@ WRITE8_HANDLER(josvolly_8741_1_w);
 READ8_HANDLER(josvolly_8741_0_r);
 READ8_HANDLER(josvolly_8741_1_r);
 
+void tait8741_state_save_register(void);
+
 #endif
 

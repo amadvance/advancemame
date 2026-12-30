@@ -625,6 +625,8 @@ static void add_opcode(UINT8 op, UINT8 mask, void (*handler)(void))
 	}
 }
 
+static void lsi53c810_state_save_register(void);
+
 extern void lsi53c810_init(struct LSI53C810interface* interface)
 {
 	int i;
@@ -661,6 +663,8 @@ extern void lsi53c810_init(struct LSI53C810interface* interface)
 		devices[interface->scsidevs->devices[i].scsiID].handler = interface->scsidevs->devices[i].handler;
 		interface->scsidevs->devices[i].handler(SCSIOP_ALLOC_INSTANCE, &devices[interface->scsidevs->devices[i].scsiID].data, interface->scsidevs->devices[i].diskID, (UINT8*)NULL);
 	}
+
+	lsi53c810_state_save_register();
 }
 
 void lsi53c810_read_data(int bytes, UINT8* pData)
@@ -824,5 +828,41 @@ unsigned lsi53c810_dasm(char* buf, UINT32 pc)
 		fatalerror("unknown op 0x%08X", op);
 	}
 	return result;
+}
+
+/**
+ * Register the state
+ */
+static void lsi53c810_state_save_register(void)
+{
+	state_save_register_item("lsi810", 0, lsi810.scntl0);
+	state_save_register_item("lsi810", 0, lsi810.scntl1);
+	state_save_register_item("lsi810", 0, lsi810.scntl2);
+	state_save_register_item("lsi810", 0, lsi810.scntl3);
+	state_save_register_item("lsi810", 0, lsi810.scid);
+	state_save_register_item("lsi810", 0, lsi810.socl);
+	state_save_register_item("lsi810", 0, lsi810.istat);
+	state_save_register_item("lsi810", 0, lsi810.dstat);
+	state_save_register_item("lsi810", 0, lsi810.sstat0);
+	state_save_register_item("lsi810", 0, lsi810.sstat1);
+	state_save_register_item("lsi810", 0, lsi810.sstat2);
+	state_save_register_item("lsi810", 0, lsi810.dien);
+	state_save_register_item("lsi810", 0, lsi810.dcntl);
+	state_save_register_item("lsi810", 0, lsi810.dmode);
+	state_save_register_item("lsi810", 0, lsi810.temp);
+	state_save_register_item("lsi810", 0, lsi810.dsa);
+	state_save_register_item("lsi810", 0, lsi810.dsp);
+	state_save_register_item("lsi810", 0, lsi810.dsps);
+	state_save_register_item("lsi810", 0, lsi810.dcmd);
+	state_save_register_item("lsi810", 0, lsi810.sien0);
+	state_save_register_item("lsi810", 0, lsi810.sien1);
+	state_save_register_item("lsi810", 0, lsi810.stime0);
+	state_save_register_item("lsi810", 0, lsi810.respid);
+	state_save_register_item("lsi810", 0, lsi810.stest1);
+	state_save_register_item_array("lsi810", 0, lsi810.scratch_a);
+	state_save_register_item_array("lsi810", 0, lsi810.scratch_b);
+	state_save_register_item("lsi810", 0, lsi810.dma_icount);
+	state_save_register_item("lsi810", 0, lsi810.halted);
+	state_save_register_item("lsi810", 0, lsi810.carry);
 }
 

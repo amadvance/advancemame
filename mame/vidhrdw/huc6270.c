@@ -15,6 +15,8 @@ VDC vdc;
 void pce_refresh_sprites(int bitmap_line, int line);
 void vdc_do_dma(void);
 
+static void huc6270_state_save_register(void);
+
 VIDEO_START(pce)
 {
 	logerror("*** pce_vh_start\n");
@@ -30,6 +32,8 @@ VIDEO_START(pce)
 	vdc.bmp = auto_bitmap_alloc(360, 256);
 	if (!vdc.bmp)
 		return 1;
+
+	huc6270_state_save_register();
 
 	return 0;
 }
@@ -552,5 +556,33 @@ void vdc_do_dma(void)
 		cpunum_set_input_line(0, 0, ASSERT_LINE);
 	}
 
+}
+
+/**
+ * Register the state
+ */
+static void huc6270_state_save_register(void)
+{
+	state_save_register_item("vdc", 0, vdc.dvssr_write);
+	state_save_register_item("vdc", 0, vdc.physical_width);
+	state_save_register_item("vdc", 0, vdc.physical_height);
+	state_save_register_item("vdc", 0, vdc.vce_address.w);
+	state_save_register_item_pointer("vdc", 0, ((UINT16*)vdc.vce_data), 512);
+	state_save_register_item_array("vdc", 0, vdc.sprite_ram);
+	state_save_register_item("vdc", 0, vdc.curline);
+	state_save_register_item_pointer("vdc", 0, vdc.vram, 0x10000);
+	state_save_register_item("vdc", 0, vdc.inc);
+	state_save_register_item("vdc", 0, vdc.vdc_register);
+	state_save_register_item("vdc", 0, vdc.vdc_latch);
+	state_save_register_item_pointer("vdc", 0, ((UINT16*)vdc.vdc_data), 32);
+	state_save_register_item("vdc", 0, vdc.status);
+	state_save_register_item("vdc", 0, vdc.current_segment);
+	state_save_register_item("vdc", 0, vdc.current_segment_line);
+	state_save_register_item("vdc", 0, vdc.current_bitmap_line);
+	state_save_register_item("vdc", 0, vdc.y_scroll);
+	state_save_register_item("vdc", 0, vdc.top_blanking);
+	state_save_register_item("vdc", 0, vdc.top_overscan);
+	state_save_register_item("vdc", 0, vdc.active_lines);
+	state_save_register_item("vdc", 0, vdc.bottomfill);
 }
 

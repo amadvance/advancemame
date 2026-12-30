@@ -96,6 +96,14 @@ void VR0_Snd_Set_Areas(UINT32* Texture, UINT32* Frame)
 	VR0->FBBase = Frame;
 }
 
+/**
+ * Register the state of the chip
+ */
+static void vrender0_state_save_register(struct _VR0Chip* VR0, int index)
+{
+	state_save_register_item_array("vrender0", index, VR0->SOUNDREGS);
+}
+
 static void* vrender0_start(int sndindex, int clock, const void* config)
 {
 	const struct VR0Interface* intf;
@@ -110,6 +118,8 @@ static void* vrender0_start(int sndindex, int clock, const void* config)
 	memset(VR0->SOUNDREGS, 0, 0x10000);
 
 	VR0->stream = stream_create(0, 2, 44100, VR0, VR0_Update);
+
+	vrender0_state_save_register(VR0, sndindex);
 
 	return VR0;
 }

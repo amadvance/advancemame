@@ -864,3 +864,27 @@ WRITE32_HANDLER(ks0164_ctrl_w)
 	if (ACCESSING_LSB32) host_w(data, 1);
 }
 
+/**
+ * Register the state of the machine
+ */
+void ks0164_machine_state_save_register(void)
+{
+	state_save_register_global_array(m_r);
+	state_save_register_global_2d_array(m_sregs);
+	state_save_register_global(m_irq);
+	state_save_register_global(m_icount);
+	state_save_register_global_array(ram);
+	state_save_register_global_array(banks);
+	state_save_register_global(m_mpu_in);
+	state_save_register_global(m_mpu_out);
+	state_save_register_global(m_mpu_status);
+	state_save_register_global(m_unk60);
+	state_save_register_global(m_voice_select);
+	state_save_register_global(m_irqen_76);
+	state_save_register_global(m_irqen_77);
+	state_save_register_global(timer_interrupt);
+	state_save_register_global(tick_count);
+	state_save_register_global(clock_remainder);
+	state_save_register_global(rom_mask);
+}
+

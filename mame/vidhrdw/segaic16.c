@@ -455,6 +455,8 @@ void segaic16_palette_init(int entries)
 	/* compute the number of palette entries */
 	palette.entries = entries;
 
+	state_save_register_global(segaic16_display_enable);
+
 	/* compute weight table for regular palette entries */
 	compute_resistor_weights(0, 255, -1.0,
 		6, resistances_normal, weights[0], 0, 0,
@@ -1136,6 +1138,15 @@ int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int num
 		tilemap_set_palette_offset(info->tilemaps[pagenum], colorbase);
 		tilemap_set_transparent_pen(info->tilemaps[pagenum], 0);
 	}
+	timer_register_callback(segaic16_tilemap_16b_latch_values);
+	state_save_register_item("segaic16_tilemap", which, info->flip);
+	state_save_register_item("segaic16_tilemap", which, info->rowscroll);
+	state_save_register_item("segaic16_tilemap", which, info->colscroll);
+	state_save_register_item_array("segaic16_tilemap", which, info->bank);
+	state_save_register_item_array("segaic16_tilemap", which, info->latched_xscroll);
+	state_save_register_item_array("segaic16_tilemap", which, info->latched_yscroll);
+	state_save_register_item_array("segaic16_tilemap", which, info->latched_pageselect);
+
 	return 0;
 }
 
@@ -3263,6 +3274,11 @@ int segaic16_road_init(int which, int type, int colorbase1, int colorbase2, int 
 	default :
 		fatalerror("Invalid road system specified in segaic16_road_init");
 	}
+
+	state_save_register_item("segaic16_road", which, info->control);
+	if (info->buffer)
+		state_save_register_item_pointer("segaic16_road", which, info->buffer, 0x1000 / sizeof(info->buffer[0]));
+
 	return 0;
 }
 

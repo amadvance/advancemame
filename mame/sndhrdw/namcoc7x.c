@@ -172,3 +172,12 @@ INTERRUPT_GEN(namcoc7x_interrupt)
 		cpunum_set_input_line(1, M37710_LINE_IRQ2, HOLD_LINE);
 }
 
+/**
+ * Register the state
+ */
+void namcoc7x_state_save_register(void)
+{
+	state_save_register_item("namcoc7x", 0, su_82);
+	state_save_register_item("namcoc7x", 0, p4);
+}
+

@@ -197,3 +197,23 @@ void* redbaron_sh_start(int clock, const struct CustomSound_interface* config)
 	return auto_malloc(1);
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void redbaron_sound_state_save_register(void)
+{
+	state_save_register_global_array(vol_crash);
+	state_save_register_item("redbaron", 0, latch);
+	state_save_register_global(poly_counter);
+	state_save_register_global(poly_shift);
+	state_save_register_global(filter_counter);
+	state_save_register_global(crash_amp);
+	state_save_register_global(shot_amp);
+	state_save_register_global(shot_amp_counter);
+	state_save_register_global(squeal_amp);
+	state_save_register_global(squeal_amp_counter);
+	state_save_register_global(squeal_off_counter);
+	state_save_register_global(squeal_on_counter);
+	state_save_register_global(squeal_out);
+}
+

@@ -258,3 +258,22 @@ void cv1k_flash_nvram(nvram_file* file, int write)
 		nvram_read_pages(file, "nand", m_region, FLASH_PAGE_SIZE, count, m_flashwritemap);
 }
 
+/**
+ * Register the state of the machine
+ */
+void cv1k_flash_machine_state_save_register(void)
+{
+	state_save_register_global(m_flash_enab);
+	state_save_register_global(m_flash_cmd_seq);
+	state_save_register_global(m_flash_cmd_prev);
+	state_save_register_global(m_flash_addr_seq);
+	state_save_register_global(m_flash_read_seq);
+	state_save_register_global(m_flash_row);
+	state_save_register_global(m_flash_col);
+	state_save_register_global(m_flash_page_addr);
+	state_save_register_global(m_flash_page_index);
+	state_save_register_global_array(m_flash_page_data);
+	state_save_register_item_pointer("cv1k_flash", 0, ((UINT8*)&m_length), sizeof(m_length));
+	state_save_register_item_pointer("cv1k_flash", 0, ((UINT8*)&m_flash_state), sizeof(m_flash_state));
+}
+

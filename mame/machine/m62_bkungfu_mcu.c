@@ -760,3 +760,29 @@ WRITE8_HANDLER(bkungfu_mailbox_w)
 	mailbox_from_main_w(offset, data);
 }
 
+/**
+ * Register the state of the machine
+ */
+void m62_bkungfu_mcu_machine_state_save_register(void)
+{
+	state_save_register_global_array(m_mailbox);
+	state_save_register_global(m_mailbox_mask);
+	state_save_register_global(m_data_rom_mask);
+	state_save_register_global(m_timer);
+	state_save_register_global(m_p1score);
+	state_save_register_global(m_topscore);
+	state_save_register_global(m_p2score);
+	state_save_register_global(m_lives);
+	state_save_register_global(m_player_energy);
+	state_save_register_global(m_boss_energy);
+	state_save_register_global(m_floorcount);
+	state_save_register_global(m_floorcount_state);
+	state_save_register_global(m_valid);
+	state_save_register_global(m_initialized);
+	state_save_register_global(m_running);
+	state_save_register_global(m_leveldraw_row);
+	state_save_register_global(m_leveldraw_column);
+	state_save_register_global(m_leveldraw_number);
+	state_save_register_global_ptr(m_data_rom);
+}
+

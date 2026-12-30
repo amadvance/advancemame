@@ -1273,6 +1273,7 @@ static void i8085_init(int index, int clock, const void* config, int (*irqcallba
 	state_save_register_item("i8085", index, I.BC.w.l);
 	state_save_register_item("i8085", index, I.DE.w.l);
 	state_save_register_item("i8085", index, I.HL.w.l);
+	state_save_register_item("i8085", index, I.XX.w.l);
 	state_save_register_item("i8085", index, I.SP.w.l);
 	state_save_register_item("i8085", index, I.PC.w.l);
 	state_save_register_item("i8085", index, I.HALT);
@@ -1487,6 +1488,7 @@ void i8080_init(int index, int clock, const void* config, int (*irqcallback)(int
 	state_save_register_item("i8080", index, I.BC.w.l);
 	state_save_register_item("i8080", index, I.DE.w.l);
 	state_save_register_item("i8080", index, I.HL.w.l);
+	state_save_register_item("i8080", index, I.XX.w.l);
 	state_save_register_item("i8080", index, I.SP.w.l);
 	state_save_register_item("i8080", index, I.PC.w.l);
 	state_save_register_item("i8080", index, I.HALT);

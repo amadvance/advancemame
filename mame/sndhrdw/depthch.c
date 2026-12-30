@@ -38,18 +38,20 @@ enum {
 	SND_SONARENA
 };
 
+/* state of the functions */
+static int depthch_sh_port1_port1State = 0;
+
 WRITE8_HANDLER(depthch_sh_port1_w)
 {
-	static int port1State = 0;
 	int bitsChanged;
 	int bitsGoneHigh;
 	int bitsGoneLow;
 
-	bitsChanged = port1State ^ data;
+	bitsChanged = depthch_sh_port1_port1State ^ data;
 	bitsGoneHigh = bitsChanged & data;
 	bitsGoneLow = bitsChanged & ~data;
 
-	port1State = data;
+	depthch_sh_port1_port1State = data;
 
 	if (bitsGoneHigh & OUT_PORT_1_LONGEXPL) {
 		PLAY(SND_LONGEXPL, 0);
@@ -69,5 +71,13 @@ WRITE8_HANDLER(depthch_sh_port1_w)
 	if (bitsGoneLow & OUT_PORT_1_SONAR) {
 		STOP(SND_SONAR);
 	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void depthch_sound_state_save_register(void)
+{
+	state_save_register_global(depthch_sh_port1_port1State);
 }
 

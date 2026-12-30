@@ -50,5 +50,7 @@ void TTL74153_input_line_w(int which, int section, int input_line, int data);
 void TTL74153_enable_w(int which, int section, int data);
 int TTL74153_output_r(int which, int section);
 
+void TTL74153_state_save_register(void);
+
 #endif
 

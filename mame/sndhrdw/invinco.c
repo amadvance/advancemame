@@ -46,18 +46,20 @@ enum {
 	SND_MOVE4
 };
 
+/* state of the functions */
+static int invinco_sh_port2_port2State = 0;
+
 WRITE8_HANDLER(invinco_sh_port2_w)
 {
-	static int port2State = 0;
 	int bitsChanged;
 	int bitsGoneHigh;
 	int bitsGoneLow;
 
-	bitsChanged = port2State ^ data;
+	bitsChanged = invinco_sh_port2_port2State ^ data;
 	bitsGoneHigh = bitsChanged & data;
 	bitsGoneLow = bitsChanged & ~data;
 
-	port2State = data;
+	invinco_sh_port2_port2State = data;
 
 	if (bitsGoneLow & OUT_PORT_2_SAUCER) {
 		PLAY(SND_SAUCER, 0);
@@ -83,5 +85,13 @@ WRITE8_HANDLER(invinco_sh_port2_w)
 		PLAY(SND_SHIPHIT, 0);
 	}
 
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void invinco_sound_state_save_register(void)
+{
+	state_save_register_global(invinco_sh_port2_port2State);
 }
 

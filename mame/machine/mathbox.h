@@ -16,3 +16,5 @@ READ8_HANDLER(mb_hi_r);
 
 extern s16 mb_result;
 
+void mathbox_state_save_register(void);
+

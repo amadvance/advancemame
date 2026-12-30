@@ -61,6 +61,7 @@ typedef struct {
 	UINT8 balance;
 	UINT8 lfo_frequency;
 	UINT8 lfo_control;
+	int noise_data; /* last output of the noise */
 	t_channel channel[8];
 	INT16 volume_table[32];
 	UINT32 noise_freq_tab[32];
@@ -235,14 +236,13 @@ void c6280_update(void* param, stream_sample_t** inputs, stream_sample_t** buffe
 				/* Noise mode */
 				UINT32 step = p->noise_freq_tab[(p->channel[ch].noise_control & 0x1F) ^ 0x1F];
 				for (i = 0; i < length; i += 1) {
-					static int data = 0;
 					p->channel[ch].noise_counter += step;
 					if (p->channel[ch].noise_counter >= 0x800) {
-						data = (mame_rand() & 1) ? 0x1F : 0;
+						p->noise_data = (mame_rand() & 1) ? 0x1F : 0;
 					}
 					p->channel[ch].noise_counter &= 0x7FF;
-					buffer[0][i] += (INT16)(vll * (data - 16));
-					buffer[1][i] += (INT16)(vlr * (data - 16));
+					buffer[0][i] += (INT16)(vll * (p->noise_data - 16));
+					buffer[1][i] += (INT16)(vlr * (p->noise_data - 16));
 				}
 			} else if (p->channel[ch].control & 0x40) {
 				/* DDA mode */
@@ -268,6 +268,31 @@ void c6280_update(void* param, stream_sample_t** inputs, stream_sample_t** buffe
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void c6280_state_save_register(c6280_t* info, int index)
+{
+	int i;
+
+	state_save_register_item("c6280", index, info->select);
+	state_save_register_item("c6280", index, info->balance);
+	state_save_register_item("c6280", index, info->lfo_frequency);
+	state_save_register_item("c6280", index, info->lfo_control);
+	state_save_register_item("c6280", index, info->noise_data);
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].frequency);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].control);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].balance);
+		state_save_register_item_array("c6280", index * 8 + i, info->channel[i].waveform);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].index);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].dda);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].noise_control);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].noise_counter);
+		state_save_register_item("c6280", index * 8 + i, info->channel[i].counter);
+	}
+}
+
 static void* c6280_start(int sndindex, int clock, const void* config)
 {
 	c6280_t* info;
@@ -280,6 +305,8 @@ static void* c6280_start(int sndindex, int clock, const void* config)
 
 	/* Create stereo stream */
 	info->stream = stream_create(0, 2, Machine->sample_rate, info, c6280_update);
+
+	c6280_state_save_register(info, sndindex);
 
 	return info;
 }

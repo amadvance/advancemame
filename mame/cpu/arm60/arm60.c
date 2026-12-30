@@ -410,9 +410,27 @@ static int arm60_execute(int cycles)
 	return cycles - icount;
 }
 
+/**
+ * Register the state
+ */
+static void arm60_state_save_register(int index)
+{
+	state_save_register_item_array("arm60", index, cpu.r);
+	state_save_register_item_array("arm60", index, cpu.fiq);
+	state_save_register_item_2d_array("arm60", index, cpu.bank);
+	state_save_register_item_array("arm60", index, cpu.spsr);
+	state_save_register_item("arm60", index, cpu.cpsr);
+	state_save_register_item("arm60", index, cpu.ppc);
+	state_save_register_item_pointer("arm60", index, ((UINT8*)&cpu.irq), sizeof(cpu.irq));
+	state_save_register_item_pointer("arm60", index, ((UINT8*)&cpu.fiq_line), sizeof(cpu.fiq_line));
+	state_save_register_item_pointer("arm60", index, ((UINT8*)&cpu.abort), sizeof(cpu.abort));
+}
+
 static void arm60_init(int index, int clock, const void* config, int (*callback)(int))
 {
 	cpu.irq_callback = callback;
+
+	arm60_state_save_register(index);
 }
 
 static void arm60_reset(void)

@@ -41,6 +41,8 @@ static const char* regnames[] =
 
 static void tms34061_interrupt(int param);
 
+static void tms34061_state_save_register(void);
+
 int tms34061_start(struct tms34061_interface* interface)
 {
 	/* reset the data */
@@ -89,6 +91,9 @@ int tms34061_start(struct tms34061_interface* interface)
 
 	/* start vertical interrupt timer */
 	tms34061.timer = timer_alloc(tms34061_interrupt);
+
+	tms34061_state_save_register();
+
 	return 0;
 }
 
@@ -458,5 +463,19 @@ void tms34061_get_display_state(struct tms34061_display* state)
 
 	/* compute the display start */
 	state->dispstart = (tms34061.regs[TMS34061_DISPSTART] << (tms34061.intf.rowshift - 2)) & tms34061.vrammask;
+}
+
+/**
+ * Register the state
+ */
+static void tms34061_state_save_register(void)
+{
+	state_save_register_item_array("tms34061", 0, tms34061.regs);
+	state_save_register_item("tms34061", 0, tms34061.xmask);
+	state_save_register_item("tms34061", 0, tms34061.yshift);
+	state_save_register_item_pointer("tms34061", 0, (tms34061.vram - 256), tms34061.intf.vramsize + 256 * 2);
+	state_save_register_item_pointer("tms34061", 0, (tms34061.latchram - 256), tms34061.intf.vramsize + 256 * 2);
+	state_save_register_item("tms34061", 0, tms34061.latchdata);
+	state_save_register_item_ptr("tms34061", 0, tms34061.shiftreg);
 }
 

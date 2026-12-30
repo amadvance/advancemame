@@ -272,6 +272,43 @@ static void r3000_set_context(void* src)
 	check_irqs();
 }
 
+/**
+ * Set again the cache and the memory handlers selected by the status register
+ */
+static void r3000_postload(void)
+{
+	if (SR & SR_IsC)
+		r3000.cur = *r3000.cache_hand;
+	else
+		r3000.cur = *r3000.memory_hand;
+
+	if (SR & SR_SwC)
+		r3000.cache = r3000.icache, r3000.cache_size = r3000.icache_size;
+	else
+		r3000.cache = r3000.dcache, r3000.cache_size = r3000.dcache_size;
+}
+
+/**
+ * Register the state
+ */
+static void r3000_state_save_register(int index)
+{
+	state_save_register_item("r3000", index, r3000.pc);
+	state_save_register_item("r3000", index, r3000.hi);
+	state_save_register_item("r3000", index, r3000.lo);
+	state_save_register_item_array("r3000", index, r3000.r);
+	state_save_register_item_2d_array("r3000", index, r3000.cpr);
+	state_save_register_item_2d_array("r3000", index, r3000.ccr);
+	state_save_register_item_array("r3000", index, r3000.cf);
+	state_save_register_item("r3000", index, r3000.ppc);
+	state_save_register_item("r3000", index, r3000.nextpc);
+	state_save_register_item("r3000", index, r3000.op);
+	state_save_register_item("r3000", index, r3000.interrupt_cycles);
+	state_save_register_item_pointer("r3000", index, ((UINT32*)r3000.icache), r3000.icache_size / 4);
+	state_save_register_item_pointer("r3000", index, ((UINT32*)r3000.dcache), r3000.dcache_size / 4);
+	state_save_register_func_postload(r3000_postload);
+}
+
 static void r3000_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
 	const struct r3000_config* config = _config;
@@ -287,6 +324,8 @@ static void r3000_init(int index, int clock, const void* _config, int (*irqcallb
 	r3000.brcond[3] = config->brcond3;
 
 	r3000.irq_callback = irqcallback;
+
+	r3000_state_save_register(index);
 }
 
 static void r3000_reset(int bigendian)

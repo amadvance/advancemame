@@ -1917,3 +1917,73 @@ void YM2413UpdateOne(void* _chip, SAMP** buffers, int length)
 
 }
 
+/**
+ * Register the state of the chip, that is allocated without auto_malloc()
+ */
+void YM2413SaveState(void* param, const char* name, int index)
+{
+	YM2413* chip = param;
+	char state_name[32];
+	int ch, slot;
+
+	for (ch = 0; ch < 9; ch++) {
+		OPLL_CH* CH = &chip->P_CH[ch];
+
+		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
+		state_save_register_item(state_name, index, CH->block_fnum);
+		state_save_register_item(state_name, index, CH->fc);
+		state_save_register_item(state_name, index, CH->ksl_base);
+		state_save_register_item(state_name, index, CH->kcode);
+		state_save_register_item(state_name, index, CH->sus);
+
+		for (slot = 0; slot < 2; slot++) {
+			OPLL_SLOT* SLOT = &CH->SLOT[slot];
+
+			snprintf(state_name, sizeof(state_name), "%s.CH%d.SLOT%d", name, ch, slot);
+			state_save_register_item(state_name, index, SLOT->ar);
+			state_save_register_item(state_name, index, SLOT->dr);
+			state_save_register_item(state_name, index, SLOT->rr);
+			state_save_register_item(state_name, index, SLOT->KSR);
+			state_save_register_item(state_name, index, SLOT->ksl);
+			state_save_register_item(state_name, index, SLOT->ksr);
+			state_save_register_item(state_name, index, SLOT->mul);
+			state_save_register_item(state_name, index, SLOT->phase);
+			state_save_register_item(state_name, index, SLOT->freq);
+			state_save_register_item(state_name, index, SLOT->fb_shift);
+			state_save_register_item_array(state_name, index, SLOT->op1_out);
+			state_save_register_item(state_name, index, SLOT->eg_type);
+			state_save_register_item(state_name, index, SLOT->state);
+			state_save_register_item(state_name, index, SLOT->TL);
+			state_save_register_item(state_name, index, SLOT->TLL);
+			state_save_register_item(state_name, index, SLOT->volume);
+			state_save_register_item(state_name, index, SLOT->sl);
+			state_save_register_item(state_name, index, SLOT->eg_sh_dp);
+			state_save_register_item(state_name, index, SLOT->eg_sel_dp);
+			state_save_register_item(state_name, index, SLOT->eg_sh_ar);
+			state_save_register_item(state_name, index, SLOT->eg_sel_ar);
+			state_save_register_item(state_name, index, SLOT->eg_sh_dr);
+			state_save_register_item(state_name, index, SLOT->eg_sel_dr);
+			state_save_register_item(state_name, index, SLOT->eg_sh_rr);
+			state_save_register_item(state_name, index, SLOT->eg_sel_rr);
+			state_save_register_item(state_name, index, SLOT->eg_sh_rs);
+			state_save_register_item(state_name, index, SLOT->eg_sel_rs);
+			state_save_register_item(state_name, index, SLOT->key);
+			state_save_register_item(state_name, index, SLOT->AMmask);
+			state_save_register_item(state_name, index, SLOT->vib);
+			state_save_register_item(state_name, index, SLOT->wavetable);
+		}
+	}
+
+	state_save_register_item_array(name, index, chip->instvol_r);
+	state_save_register_item(name, index, chip->eg_cnt);
+	state_save_register_item(name, index, chip->eg_timer);
+	state_save_register_item(name, index, chip->rhythm);
+	state_save_register_item(name, index, chip->lfo_am_cnt);
+	state_save_register_item(name, index, chip->lfo_pm_cnt);
+	state_save_register_item(name, index, chip->noise_rng);
+	state_save_register_item(name, index, chip->noise_p);
+	state_save_register_item_2d_array(name, index, chip->inst_tab);
+	state_save_register_item(name, index, chip->address);
+	state_save_register_item(name, index, chip->status);
+}
+

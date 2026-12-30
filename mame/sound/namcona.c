@@ -1009,6 +1009,71 @@ UpdateSound(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int
 	RenderSamples(chip, buffer, chip->mpMixerBuffer, length);
 } /* UpdateSound */
 
+/**
+ * Register the state of the chip
+ */
+static void namcona_state_save_register(struct namcona* chip, int index)
+{
+	int i;
+
+	for (i = 0; i < 64; ++i) {
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].volume);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].reg2);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].tempo);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].addr);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].pause);
+		state_save_register_item_array("namcona", index * 64 + i, chip->mSequence[i].channel);
+		state_save_register_item_array("namcona", index * 64 + i, chip->mSequence[i].stackData);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].stackSize);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].count);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].count2);
+		state_save_register_item("namcona", index * 64 + i, chip->mSequence[i].count3);
+	}
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].bActive);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].flags);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].start);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].end);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].loop);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].baseFreq);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].bank);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].delta);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].pos);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].note);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].preNote);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volume);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].pan);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].leftVolume);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].rightVolume);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].dnote);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].detune);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].ignoreCount);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].delay);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].delayCount);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlTableNo);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlTable);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlSpeed);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlAmp);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlPointer);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlCounter);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].freqCtrlFreq);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlTable);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlCount);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlPointer);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlCounter);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlSpeed);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlVol);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].volCtrlVolEnd);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].panCtrlTable);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].panCtrlSpeed);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].panCtrlCounter);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].panCtrlEnable);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].portament);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].portamentSpeed);
+		state_save_register_item("namcona", index * 32 + i, chip->mVoice[i].portamentNote);
+	}
+}
+
 static void* namcona_start(int sndindex, int clock, const void* config)
 {
 	const struct NAMCONAinterface* intf = config;
@@ -1041,6 +1106,9 @@ static void* namcona_start(int sndindex, int clock, const void* config)
 			chip->mpPitchTable[i] = (INT32)freq;
 		}
 	}
+
+	namcona_state_save_register(chip, sndindex);
+
 	return chip;
 } /* NAMCONA_sh_start */
 

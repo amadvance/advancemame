@@ -481,8 +481,19 @@ static void K054539_init_chip(struct k054539_info* info, int sndindex)
 	info->stream = stream_create(0, 2, Machine->sample_rate, info, K054539_update);
 
 	state_save_register_item_array("K054539", sndindex, info->regs);
-	state_save_register_item_pointer("K054539", sndindex, info->ram, 0x4000);
+	state_save_register_item_pointer("K054539", sndindex, info->ram, 0x4000 * 2 + 48000 / 55 * 2 + 0x4000);
 	state_save_register_item("K054539", sndindex, info->cur_ptr);
+	state_save_register_item("K054539", sndindex, info->reverb_pos);
+	state_save_register_item("K054539", sndindex, info->cur_limit);
+	state_save_register_item_2d_array("K054539", sndindex, info->K054539_posreg_latch);
+	state_save_register_item("K054539", sndindex, info->K054539_flags);
+	state_save_register_item_array("K054539", sndindex, info->K054539_gain);
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("K054539", sndindex * 8 + i, info->channels[i].pos);
+		state_save_register_item("K054539", sndindex * 8 + i, info->channels[i].pfrac);
+		state_save_register_item("K054539", sndindex * 8 + i, info->channels[i].val);
+		state_save_register_item("K054539", sndindex * 8 + i, info->channels[i].pval);
+	}
 }
 
 static void K054539_w(int chip, offs_t offset, UINT8 data)
@@ -654,6 +665,7 @@ static void* k054539_start(int sndindex, int clock, const void* config)
 
 	K054539_init_chip(info, sndindex);
 
+	reset_zones(info);
 	state_save_register_func_postload_ptr(reset_zones, info);
 	return info;
 }

@@ -9,6 +9,7 @@
 
 #include "mame.h"
 #include "timer.h"
+#include "state.h"
 #include "6526cia.h"
 
 /* CIA registers */
@@ -121,6 +122,27 @@ void cia_config(int which, const cia6526_interface* intf)
 	/* special case; for the first CIA, set up an exit handler to clear things out */
 	if (which == 0)
 		add_exit_callback(cia_exit);
+
+	for (p = 0; p < 2; p++) {
+		state_save_register_item("cia_port", which * 2 + p, cia->port[p].ddr);
+		state_save_register_item("cia_port", which * 2 + p, cia->port[p].latch);
+		state_save_register_item("cia_port", which * 2 + p, cia->port[p].in);
+		state_save_register_item("cia_port", which * 2 + p, cia->port[p].out);
+	}
+	for (t = 0; t < 2; t++) {
+		state_save_register_item("cia_timer", which * 2 + t, cia->timer[t].latch);
+		state_save_register_item("cia_timer", which * 2 + t, cia->timer[t].count);
+		state_save_register_item("cia_timer", which * 2 + t, cia->timer[t].mode);
+		state_save_register_item("cia_timer", which * 2 + t, cia->timer[t].started);
+	}
+	state_save_register_item("cia", which, cia->tod);
+	state_save_register_item("cia", which, cia->tod_latch);
+	state_save_register_item("cia", which, cia->tod_latched);
+	state_save_register_item("cia", which, cia->tod_running);
+	state_save_register_item("cia", which, cia->alarm);
+	state_save_register_item("cia", which, cia->icr);
+	state_save_register_item("cia", which, cia->ics);
+	state_save_register_item("cia", which, cia->irq);
 }
 
 void cia_reset(void)

@@ -6,4 +6,6 @@
 
 int fd1094_set_state(unsigned char* key, int state);
 int fd1094_decode(int address, int val, unsigned char* key, int vector_fetch);
+int fd1094_get_reload(void);
+void fd1094_core_state_save_register(void);
 

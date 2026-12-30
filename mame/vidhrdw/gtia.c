@@ -41,6 +41,24 @@ GTIA gtia;
 #define SETCOL_R(o, d) \
 	*((UINT8*)&antic.color_lookup[o] + 1) = Machine->remapped_colortable[d]
 
+/* state of the functions */
+static UINT8 atari_gtia_lumpm0 = 0;
+static UINT8 atari_gtia_lumpm1 = 0;
+static UINT8 atari_gtia_lumpm2 = 0;
+static UINT8 atari_gtia_lumpm3 = 0;
+static UINT8 atari_gtia_lumpm4 = 0;
+static UINT8 atari_gtia_lumpf1 = 0;
+static UINT8 atari_gtia_lumpf2 = 0;
+static UINT8 atari_gtia_lumbk = 0;
+static UINT8 atari_gtia_huepm0 = 0;
+static UINT8 atari_gtia_huepm1 = 0;
+static UINT8 atari_gtia_huepm2 = 0;
+static UINT8 atari_gtia_huepm3 = 0;
+static UINT8 atari_gtia_huepm4 = 0;
+static UINT8 atari_gtia_huepf1 = 0;
+static UINT8 atari_gtia_huepf2 = 0;
+static UINT8 atari_gtia_huebk = 0;
+
 /**
  * Reset GTIA
  */
@@ -242,10 +260,6 @@ static void recalc_m3(void)
 WRITE8_HANDLER(atari_gtia_w)
 {
 	/* used for mixing hue/lum of different colors */
-	static UINT8 lumpm0 = 0, lumpm1 = 0, lumpm2 = 0, lumpm3 = 0, lumpm4 = 0;
-	static UINT8 lumpf1 = 0, lumpf2 = 0, lumbk = 0;
-	static UINT8 huepm0 = 0, huepm1 = 0, huepm2 = 0, huepm3 = 0, huepm4 = 0;
-	static UINT8 huepf1 = 0, huepf2 = 0, huebk = 0;
 
 	switch (offset & 31) {
 	case  0 :
@@ -350,8 +364,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(P000, data); /* set player 0 both pixels 0 */
 		SETCOL_L(P001, data); /* set player 0 left pixel 0 */
 		SETCOL_R(P010, data); /* set player 0 right pixel 0 */
-		SPLIT_HUE_LUM(data, huepm0, lumpm0);
-		data = huepm0 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepm0, atari_gtia_lumpm0);
+		data = atari_gtia_huepm0 | atari_gtia_lumpf1;
 		SETCOL_R(P001, data); /* set player 0 right pixel 1 */
 		SETCOL_L(P010, data); /* set player 0 left pixel 1 */
 		SETCOL_B(P011, data); /* set player 0 both pixels 1 */
@@ -370,8 +384,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(P100, data); /* set player 1 both pixels 0 */
 		SETCOL_L(P101, data); /* set player 1 left pixel 0 */
 		SETCOL_R(P110, data); /* set player 1 right pixel 0 */
-		SPLIT_HUE_LUM(data, huepm1, lumpm1);
-		data = huepm1 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepm1, atari_gtia_lumpm1);
+		data = atari_gtia_huepm1 | atari_gtia_lumpf1;
 		SETCOL_R(P101, data); /* set player 1 right pixel 1 */
 		SETCOL_L(P110, data); /* set player 1 left pixel 1 */
 		SETCOL_B(P111, data); /* set player 1 both pixels 1 */
@@ -390,8 +404,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(P200, data); /* set player 2 both pixels 0 */
 		SETCOL_L(P201, data); /* set player 2 left pixel 0 */
 		SETCOL_R(P210, data); /* set player 2 right pixel 0 */
-		SPLIT_HUE_LUM(data, huepm2, lumpm2);
-		data = huepm2 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepm2, atari_gtia_lumpm2);
+		data = atari_gtia_huepm2 | atari_gtia_lumpf1;
 		SETCOL_R(P201, data); /* set player 2 right pixel 1 */
 		SETCOL_L(P210, data); /* set player 2 left pixel 1 */
 		SETCOL_B(P211, data); /* set player 2 both pixels 1 */
@@ -410,8 +424,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(P300, data); /* set player 3 both pixels 0 */
 		SETCOL_L(P301, data); /* set player 3 left pixel 0 */
 		SETCOL_R(P310, data); /* set player 3 right pixel 0 */
-		SPLIT_HUE_LUM(data, huepm3, lumpm3);
-		data = huepm3 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepm3, atari_gtia_lumpm3);
+		data = atari_gtia_huepm3 | atari_gtia_lumpf1;
 		SETCOL_R(P301, data); /* set player 3 right pixel 1 */
 		SETCOL_L(P310, data); /* set player 3 left pixel 1 */
 		SETCOL_B(P311, data); /* set player 3 both pixels 1 */
@@ -437,32 +451,32 @@ WRITE8_HANDLER(atari_gtia_w)
 #endif
 		SETCOL_B(PF1, data); /* set playfield 1 color */
 		SETCOL_B(GT2 + 5, data); /* set GTIA mode 2 color 5 */
-		SPLIT_HUE_LUM(data, huepf1, lumpf1);
-		data = huepf2 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepf1, atari_gtia_lumpf1);
+		data = atari_gtia_huepf2 | atari_gtia_lumpf1;
 		SETCOL_R(T01, data); /* set text mode right pixel 1 */
 		SETCOL_L(T10, data); /* set text mode left pixel 1 */
 		SETCOL_B(T11, data); /* set text mode both pixels 1 */
-		data = huebk | lumpf1;
+		data = atari_gtia_huebk | atari_gtia_lumpf1;
 		SETCOL_R(G01, data); /* set graphics mode right pixel 1 */
 		SETCOL_L(G10, data); /* set graphics mode left pixel 1 */
 		SETCOL_B(G11, data); /* set graphics mode both pixels 1 */
-		data = huepm0 | lumpf1;
+		data = atari_gtia_huepm0 | atari_gtia_lumpf1;
 		SETCOL_R(P001, data); /* set player 0 right pixel 1 */
 		SETCOL_L(P010, data); /* set player 0 left pixel 1 */
 		SETCOL_B(P011, data); /* set player 0 both pixels 1 */
-		data = huepm1 | lumpf1;
+		data = atari_gtia_huepm1 | atari_gtia_lumpf1;
 		SETCOL_R(P101, data); /* set player 1 right pixel 1 */
 		SETCOL_L(P110, data); /* set player 1 left pixel 1 */
 		SETCOL_B(P111, data); /* set player 1 both pixels 1 */
-		data = huepm2 | lumpf1;
+		data = atari_gtia_huepm2 | atari_gtia_lumpf1;
 		SETCOL_R(P201, data); /* set player 2 right pixel 1 */
 		SETCOL_L(P210, data); /* set player 2 left pixel 1 */
 		SETCOL_B(P211, data); /* set player 2 both pixels 1 */
-		data = huepm3 | lumpf1;
+		data = atari_gtia_huepm3 | atari_gtia_lumpf1;
 		SETCOL_R(P301, data); /* set player 3 right pixel 1 */
 		SETCOL_L(P310, data); /* set player 3 left pixel 1 */
 		SETCOL_B(P311, data); /* set player 3 both pixels 1 */
-		data = huepm4 | lumpf1;
+		data = atari_gtia_huepm4 | atari_gtia_lumpf1;
 		SETCOL_R(P401, data); /* set missiles right pixel 1 */
 		SETCOL_L(P410, data); /* set missiles left pixel 1 */
 		SETCOL_B(P411, data); /* set missiles both pixels 1 */
@@ -480,8 +494,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(T00, data); /* set text mode both pixels 0 */
 		SETCOL_L(T01, data); /* set text mode left pixel 0 */
 		SETCOL_R(T10, data); /* set text mode right pixel 0 */
-		SPLIT_HUE_LUM(data, huepf2, lumpf2);
-		data = huepf2 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepf2, atari_gtia_lumpf2);
+		data = atari_gtia_huepf2 | atari_gtia_lumpf1;
 		SETCOL_R(T01, data); /* set text mode right pixel 1 */
 		SETCOL_L(T10, data); /* set text mode left pixel 1 */
 		SETCOL_B(T11, data); /* set text mode both pixels 1 */
@@ -499,8 +513,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(P400, data); /* set p/m xor mode both pixels 0 */
 		SETCOL_L(P401, data); /* set p/m xor mode left pixel 0 */
 		SETCOL_R(P410, data); /* set p/m xor mode right pixel 0 */
-		SPLIT_HUE_LUM(data, huepm4, lumpm4);
-		data = huepm4 | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huepm4, atari_gtia_lumpm4);
+		data = atari_gtia_huepm4 | atari_gtia_lumpf1;
 		SETCOL_R(P401, data); /* set p/m xor mode right pixel 1 */
 		SETCOL_L(P410, data); /* set p/m xor mode left pixel 1 */
 		SETCOL_B(P411, data); /* set p/m xor mode both pixels 1 */
@@ -525,8 +539,8 @@ WRITE8_HANDLER(atari_gtia_w)
 		SETCOL_B(G00, data); /* set 2 color graphics both pixels 0 */
 		SETCOL_L(G01, data); /* set 2 color graphics left pixel 0 */
 		SETCOL_R(G10, data); /* set 2 color graphics right pixel 0 */
-		SPLIT_HUE_LUM(data, huebk, lumbk);
-		data = huebk | lumpf1;
+		SPLIT_HUE_LUM(data, atari_gtia_huebk, atari_gtia_lumbk);
+		data = atari_gtia_huebk | atari_gtia_lumpf1;
 		SETCOL_R(G01, data); /* set 2 color graphics right pixel 1 */
 		SETCOL_L(G10, data); /* set 2 color graphics left pixel 1 */
 		SETCOL_B(G11, data); /* set 2 color graphics both pixels 1 */
@@ -995,5 +1009,112 @@ void gtia_mode_3_48(VIDEO* video)
 	PREPARE_GFXG3(48);
 	REP48(GTIA3);
 	POST_GFX(48);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+void gtia_video_state_save_register(void)
+{
+	state_save_register_item("gtia", 0, gtia.r.m0pf);
+	state_save_register_item("gtia", 0, gtia.r.m1pf);
+	state_save_register_item("gtia", 0, gtia.r.m2pf);
+	state_save_register_item("gtia", 0, gtia.r.m3pf);
+	state_save_register_item("gtia", 0, gtia.r.p0pf);
+	state_save_register_item("gtia", 0, gtia.r.p1pf);
+	state_save_register_item("gtia", 0, gtia.r.p2pf);
+	state_save_register_item("gtia", 0, gtia.r.p3pf);
+	state_save_register_item("gtia", 0, gtia.r.m0pl);
+	state_save_register_item("gtia", 0, gtia.r.m1pl);
+	state_save_register_item("gtia", 0, gtia.r.m2pl);
+	state_save_register_item("gtia", 0, gtia.r.m3pl);
+	state_save_register_item("gtia", 0, gtia.r.p0pl);
+	state_save_register_item("gtia", 0, gtia.r.p1pl);
+	state_save_register_item("gtia", 0, gtia.r.p2pl);
+	state_save_register_item("gtia", 0, gtia.r.p3pl);
+	state_save_register_item_array("gtia", 0, gtia.r.but);
+	state_save_register_item("gtia", 0, gtia.r.pal);
+	state_save_register_item("gtia", 0, gtia.r.gtia15);
+	state_save_register_item("gtia", 0, gtia.r.gtia16);
+	state_save_register_item("gtia", 0, gtia.r.gtia17);
+	state_save_register_item("gtia", 0, gtia.r.gtia18);
+	state_save_register_item("gtia", 0, gtia.r.gtia19);
+	state_save_register_item("gtia", 0, gtia.r.gtia1a);
+	state_save_register_item("gtia", 0, gtia.r.gtia1b);
+	state_save_register_item("gtia", 0, gtia.r.gtia1c);
+	state_save_register_item("gtia", 0, gtia.r.gtia1d);
+	state_save_register_item("gtia", 0, gtia.r.gtia1e);
+	state_save_register_item("gtia", 0, gtia.r.cons);
+	state_save_register_item("gtia", 0, gtia.w.hposp0);
+	state_save_register_item("gtia", 0, gtia.w.hposp1);
+	state_save_register_item("gtia", 0, gtia.w.hposp2);
+	state_save_register_item("gtia", 0, gtia.w.hposp3);
+	state_save_register_item("gtia", 0, gtia.w.hposm0);
+	state_save_register_item("gtia", 0, gtia.w.hposm1);
+	state_save_register_item("gtia", 0, gtia.w.hposm2);
+	state_save_register_item("gtia", 0, gtia.w.hposm3);
+	state_save_register_item("gtia", 0, gtia.w.sizep0);
+	state_save_register_item("gtia", 0, gtia.w.sizep1);
+	state_save_register_item("gtia", 0, gtia.w.sizep2);
+	state_save_register_item("gtia", 0, gtia.w.sizep3);
+	state_save_register_item("gtia", 0, gtia.w.sizem);
+	state_save_register_item_array("gtia", 0, gtia.w.grafp0);
+	state_save_register_item_array("gtia", 0, gtia.w.grafp1);
+	state_save_register_item_array("gtia", 0, gtia.w.grafp2);
+	state_save_register_item_array("gtia", 0, gtia.w.grafp3);
+	state_save_register_item_array("gtia", 0, gtia.w.grafm);
+	state_save_register_item("gtia", 0, gtia.w.colpm0);
+	state_save_register_item("gtia", 0, gtia.w.colpm1);
+	state_save_register_item("gtia", 0, gtia.w.colpm2);
+	state_save_register_item("gtia", 0, gtia.w.colpm3);
+	state_save_register_item("gtia", 0, gtia.w.colpf0);
+	state_save_register_item("gtia", 0, gtia.w.colpf1);
+	state_save_register_item("gtia", 0, gtia.w.colpf2);
+	state_save_register_item("gtia", 0, gtia.w.colpf3);
+	state_save_register_item("gtia", 0, gtia.w.colbk);
+	state_save_register_item("gtia", 0, gtia.w.prior);
+	state_save_register_item("gtia", 0, gtia.w.vdelay);
+	state_save_register_item("gtia", 0, gtia.w.gractl);
+	state_save_register_item("gtia", 0, gtia.w.hitclr);
+	state_save_register_item("gtia", 0, gtia.w.cons);
+	state_save_register_item("gtia", 0, gtia.h.grafp0);
+	state_save_register_item("gtia", 0, gtia.h.grafp1);
+	state_save_register_item("gtia", 0, gtia.h.grafp2);
+	state_save_register_item("gtia", 0, gtia.h.grafp3);
+	state_save_register_item("gtia", 0, gtia.h.grafm0);
+	state_save_register_item("gtia", 0, gtia.h.grafm1);
+	state_save_register_item("gtia", 0, gtia.h.grafm2);
+	state_save_register_item("gtia", 0, gtia.h.grafm3);
+	state_save_register_item("gtia", 0, gtia.h.hitclr_frames);
+	state_save_register_item("gtia", 0, gtia.h.sizem);
+	state_save_register_item("gtia", 0, gtia.h.usedp);
+	state_save_register_item("gtia", 0, gtia.h.usedm0);
+	state_save_register_item("gtia", 0, gtia.h.usedm1);
+	state_save_register_item("gtia", 0, gtia.h.usedm2);
+	state_save_register_item("gtia", 0, gtia.h.usedm3);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_m0);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_m1);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_m2);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_m3);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_p0);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_p1);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_p2);
+	state_save_register_item("gtia", 0, gtia.h.vdelay_p3);
+	state_save_register_global(atari_gtia_lumpm0);
+	state_save_register_global(atari_gtia_lumpm1);
+	state_save_register_global(atari_gtia_lumpm2);
+	state_save_register_global(atari_gtia_lumpm3);
+	state_save_register_global(atari_gtia_lumpm4);
+	state_save_register_global(atari_gtia_lumpf1);
+	state_save_register_global(atari_gtia_lumpf2);
+	state_save_register_global(atari_gtia_lumbk);
+	state_save_register_global(atari_gtia_huepm0);
+	state_save_register_global(atari_gtia_huepm1);
+	state_save_register_global(atari_gtia_huepm2);
+	state_save_register_global(atari_gtia_huepm3);
+	state_save_register_global(atari_gtia_huepm4);
+	state_save_register_global(atari_gtia_huepf1);
+	state_save_register_global(atari_gtia_huepf2);
+	state_save_register_global(atari_gtia_huebk);
 }
 

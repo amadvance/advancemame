@@ -15,3 +15,5 @@ extern UINT8* t5182_sharedram;
 
 extern struct YM2151interface t5182_ym2151_interface;
 
+void t5182_state_save_register(void);
+

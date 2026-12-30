@@ -245,6 +245,24 @@ WRITE8_HANDLER(r6532_1_PA7_w)
 	r6532_PA7_write(1, offset, data);
 }
 
+/**
+ * Register the state of a chip
+ */
+static void r6532_state_save_register(int n)
+{
+	state_save_register_item("r6532", n, r6532[n]->DRA);
+	state_save_register_item("r6532", n, r6532[n]->DRB);
+	state_save_register_item("r6532", n, r6532[n]->DDRA);
+	state_save_register_item("r6532", n, r6532[n]->DDRB);
+	state_save_register_item("r6532", n, r6532[n]->shift);
+	state_save_register_item("r6532", n, r6532[n]->cleared);
+	state_save_register_item("r6532", n, r6532[n]->target);
+	state_save_register_item("r6532", n, r6532[n]->pa7_enable);
+	state_save_register_item("r6532", n, r6532[n]->pa7_direction);
+	state_save_register_item("r6532", n, r6532[n]->pa7_flag);
+	state_save_register_item("r6532", n, r6532[n]->pa7_last);
+}
+
 void r6532_init(int n, const struct R6532interface* intf)
 {
 	r6532[n] = auto_malloc(sizeof(struct R6532));
@@ -268,5 +286,7 @@ void r6532_init(int n, const struct R6532interface* intf)
 
 	if (r6532[n]->intf.irq_func != NULL)
 		(*r6532[n]->intf.irq_func)(CLEAR_LINE);
+
+	r6532_state_save_register(n);
 }
 

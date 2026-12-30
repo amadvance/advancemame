@@ -191,3 +191,12 @@ MACHINE_DRIVER_START(irem_audio)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
+/**
+ * Register the state
+ */
+void irem_sound_state_save_register(void)
+{
+	state_save_register_item("irem", 0, port1);
+	state_save_register_item("irem", 0, port2);
+}
+

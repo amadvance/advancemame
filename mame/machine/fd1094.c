@@ -412,6 +412,7 @@ static int decode(int address, int val, unsigned char* main_key, int gkey1, int 
 }
 
 static int global_key1, global_key2, global_key3;
+static int selected_state, irq_mode;
 
 int fd1094_decode(int address, int val, unsigned char* key, int vector_fetch)
 {
@@ -420,10 +421,25 @@ int fd1094_decode(int address, int val, unsigned char* key, int vector_fetch)
 	return decode(address, val, key, global_key1, global_key2, global_key3, vector_fetch);
 }
 
+/**
+ * Register the state. The keys are computed again with fd1094_get_reload().
+ */
+void fd1094_core_state_save_register(void)
+{
+	state_save_register_item("fd1094", 0, selected_state);
+	state_save_register_item("fd1094", 0, irq_mode);
+}
+
+/**
+ * Return the argument of fd1094_set_state() that selects again the current state
+ */
+int fd1094_get_reload(void)
+{
+	return irq_mode ? FD1094_STATE_IRQ : FD1094_STATE_RTE;
+}
+
 int fd1094_set_state(unsigned char* key, int state)
 {
-	static int selected_state, irq_mode;
-
 	if (!key) return 0;
 
 	switch (state & 0x300) {

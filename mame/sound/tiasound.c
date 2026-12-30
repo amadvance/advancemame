@@ -493,3 +493,22 @@ void tia_sound_free(void* chip)
 	free(chip);
 }
 
+/**
+ * Register the state of the chip
+ */
+void tia_sound_state_save_register(void* param, int index)
+{
+	struct tia* chip = param;
+
+	state_save_register_item_array("tia", index, chip->AUDC);
+	state_save_register_item_array("tia", index, chip->AUDF);
+	state_save_register_item_array("tia", index, chip->AUDV);
+	state_save_register_item_array("tia", index, chip->Outvol);
+	state_save_register_item_array("tia", index, chip->P4);
+	state_save_register_item_array("tia", index, chip->P5);
+	state_save_register_item_array("tia", index, chip->P9);
+	state_save_register_item_array("tia", index, chip->Div_n_cnt);
+	state_save_register_item_array("tia", index, chip->Div_n_max);
+	state_save_register_item("tia", index, chip->Samp_n_cnt);
+}
+

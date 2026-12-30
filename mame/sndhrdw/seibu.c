@@ -40,6 +40,10 @@
 #include "sound/2203intf.h"
 #include "sound/okim6295.h"
 
+/* state of the functions */
+static int update_irq_lines_irq1;
+static int update_irq_lines_irq2;
+
 /**
  * Games using encrypted sound cpu:
  *
@@ -264,34 +268,32 @@ enum {
 
 static void update_irq_lines(int param)
 {
-	static int irq1, irq2;
-
 	switch (param) {
 	case VECTOR_INIT :
-		irq1 = irq2 = 0xff;
+		update_irq_lines_irq1 = update_irq_lines_irq2 = 0xff;
 		break;
 
 	case RST10_ASSERT :
-		irq1 = 0xd7;
+		update_irq_lines_irq1 = 0xd7;
 		break;
 
 	case RST10_CLEAR :
-		irq1 = 0xff;
+		update_irq_lines_irq1 = 0xff;
 		break;
 
 	case RST18_ASSERT :
-		irq2 = 0xdf;
+		update_irq_lines_irq2 = 0xdf;
 		break;
 
 	case RST18_CLEAR :
-		irq2 = 0xff;
+		update_irq_lines_irq2 = 0xff;
 		break;
 	}
 
-	if ((irq1 & irq2) == 0xff) /* no IRQs pending */
+	if ((update_irq_lines_irq1 & update_irq_lines_irq2) == 0xff) /* no IRQs pending */
 		cpunum_set_input_line(sound_cpu, 0, CLEAR_LINE);
 	else /* IRQ pending */
-		cpunum_set_input_line_and_vector(sound_cpu, 0, ASSERT_LINE, irq1 & irq2);
+		cpunum_set_input_line_and_vector(sound_cpu, 0, ASSERT_LINE, update_irq_lines_irq1 & update_irq_lines_irq2);
 }
 
 WRITE8_HANDLER(seibu_irq_clear_w)
@@ -551,4 +553,31 @@ ADDRESS_MAP_START(seibu3_adpcm_sound_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x601a, 0x601a) AM_WRITE(seibu_adpcm_ctl_2_w)
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
+
+/**
+ * Register the state
+ */
+void seibu_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item("seibu", 0, sound_cpu);
+	state_save_register_item("seibu", 0, update_irq_lines_irq1);
+	state_save_register_item("seibu", 0, update_irq_lines_irq2);
+	state_save_register_item_array("seibu", 0, main2sub);
+	state_save_register_item_array("seibu", 0, sub2main);
+	state_save_register_item("seibu", 0, main2sub_pending);
+	state_save_register_item("seibu", 0, sub2main_pending);
+
+	for (i = 0; i < sizeof(seibu_adpcm) / sizeof(seibu_adpcm[0]); ++i) {
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].adpcm.signal);
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].adpcm.step);
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].current);
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].end);
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].nibble);
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].playing);
+		state_save_register_item("seibu_adpcm", i, seibu_adpcm[i].allocated);
+		state_save_register_item_ptr("seibu_adpcm", i, seibu_adpcm[i].base);
+	}
+}
 

@@ -41,6 +41,8 @@ static int k033906_reg_set[MAX_CG_BOARDS];
 static UINT32* k033906_reg[MAX_CG_BOARDS];
 static UINT32* k033906_ram[MAX_CG_BOARDS];
 
+static void konppc_state_save_register(int board_id);
+
 void init_konami_cgboard(int board_id, int type)
 {
 	if (board_id == 0)
@@ -78,6 +80,8 @@ void init_konami_cgboard(int board_id, int type)
 		memset(k033906_reg[board_id], 0, 0x100 * sizeof(UINT32));
 		memset(k033906_ram[board_id], 0, 0x8000 * sizeof(UINT32));
 	}
+
+	konppc_state_save_register(board_id);
 }
 
 int cgboard_output_3d_enabled(void)
@@ -560,6 +564,39 @@ void draw_7segment_led(mame_bitmap* bitmap, int x, int y, UINT8 value)
 	/* Bottom Right */
 	if ((value & 0x10) == 0) {
 		plot_box(bitmap, x + 4, y + 5, 1, 3, LED_ON);
+	}
+}
+
+/**
+ * Register the state of a board
+ */
+static void konppc_state_save_register(int board_id)
+{
+	if (board_id == 0) {
+		state_save_register_item("konppc", 0, cgboard_id);
+		state_save_register_item("konppc", 0, cgboard_texture_bank);
+		state_save_register_item("konppc", 0, cgboard_cpu_wait);
+	}
+
+	state_save_register_item_array("konppc", board_id, dsp_comm_ppc[board_id]);
+	state_save_register_item_array("konppc", board_id, dsp_comm_sharc[board_id]);
+	state_save_register_item("konppc", board_id, dsp_shared_ram_bank[board_id]);
+	state_save_register_item("konppc", board_id, dsp_state[board_id]);
+	state_save_register_item("konppc", board_id, enable_3d[board_id]);
+	state_save_register_item_pointer("konppc", board_id, dsp_shared_ram[board_id], 0x20000 / sizeof(UINT32));
+
+	if (nwk_ram[board_id]) {
+		state_save_register_item("konppc", board_id, nwk_device_sel[board_id]);
+		state_save_register_item("konppc", board_id, nwk_fifo_read_ptr[board_id]);
+		state_save_register_item("konppc", board_id, nwk_fifo_write_ptr[board_id]);
+		state_save_register_item_pointer("konppc", board_id, nwk_fifo[board_id], 0x800);
+		state_save_register_item_pointer("konppc", board_id, nwk_ram[board_id], 0x2000);
+	}
+
+	if (k033906_ram[board_id]) {
+		state_save_register_item("konppc", board_id, k033906_reg_set[board_id]);
+		state_save_register_item_pointer("konppc", board_id, k033906_reg[board_id], 0x100);
+		state_save_register_item_pointer("konppc", board_id, k033906_ram[board_id], 0x8000);
 	}
 }
 

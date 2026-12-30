@@ -175,4 +175,5 @@ WRITE8_HANDLER(seibu_adpcm_ctl_2_w);
 	MDRV_SOUND_CONFIG(adpcm_interface) \
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40) \
 
+void seibu_sound_state_save_register(void);
 

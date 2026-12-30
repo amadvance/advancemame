@@ -281,6 +281,33 @@ static void s14001a_speech_reset(void* token)
 	chip->VSU1000_amp = 2;
 }
 
+/**
+ * Register the state of the chip
+ */
+static void s14001a_state_save_register(S14001AChip* speech, int index)
+{
+	state_save_register_item("s14001a", index, speech->WordInput);
+	state_save_register_item("s14001a", index, speech->LatchedWord);
+	state_save_register_item("s14001a", index, speech->SyllableAddress);
+	state_save_register_item("s14001a", index, speech->PhoneAddress);
+	state_save_register_item("s14001a", index, speech->PlayParams);
+	state_save_register_item("s14001a", index, speech->PhoneOffset);
+	state_save_register_item("s14001a", index, speech->LengthCounter);
+	state_save_register_item("s14001a", index, speech->RepeatCounter);
+	state_save_register_item("s14001a", index, speech->OutputCounter);
+	state_save_register_item("s14001a", index, speech->machineState);
+	state_save_register_item("s14001a", index, speech->nextstate);
+	state_save_register_item("s14001a", index, speech->laststate);
+	state_save_register_item("s14001a", index, speech->resetState);
+	state_save_register_item("s14001a", index, speech->oddeven);
+	state_save_register_item("s14001a", index, speech->GlobalSilenceState);
+	state_save_register_item("s14001a", index, speech->OldDelta);
+	state_save_register_item("s14001a", index, speech->DACOutput);
+	state_save_register_item("s14001a", index, speech->audioout);
+	state_save_register_item_array("s14001a", index, speech->filtervals);
+	state_save_register_item("s14001a", index, speech->VSU1000_amp);
+}
+
 static void* s14001a_speech_start(int clock, const struct CustomSound_interface* config)
 {
 	speech = auto_malloc(sizeof(*speech));
@@ -289,6 +316,9 @@ static void* s14001a_speech_start(int clock, const struct CustomSound_interface*
 	speech->rom_mask = memory_region_length(REGION_SOUND1) - 1;
 	speech->stream = stream_create(0, 1, clock, speech, s14001a_pcm_update);
 	s14001a_speech_reset(speech);
+
+	s14001a_state_save_register(speech, 0);
+
 	return speech;
 }
 

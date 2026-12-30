@@ -35,6 +35,9 @@ static int nb1413m3_outcoin_enable;
 static int nb1413m3_outcoin_flag;
 
 #define NB1413M3_TIMER_BASE 20000000
+/* state of the functions */
+static int nb1413m3_outcoin_counter = 0;
+
 void nb1413m3_timer_callback(int param)
 {
 	timer_set(TIME_IN_HZ(NB1413M3_TIMER_BASE / 256), 0, nb1413m3_timer_callback);
@@ -75,6 +78,8 @@ DRIVER_INIT(nb1413m3)
 	;
 }
 
+static void nb1413m3_state_save_register(void);
+
 MACHINE_RESET(nb1413m3)
 {
 	nb1413m3_nmi_clock = 0;
@@ -96,6 +101,8 @@ MACHINE_RESET(nb1413m3)
 	nb1413m3_74ls193_counter = 0;
 
 	timer_set(TIME_NOW, 0, nb1413m3_timer_callback);
+
+	nb1413m3_state_save_register();
 }
 
 WRITE8_HANDLER(nb1413m3_nmi_clock_w)
@@ -583,8 +590,6 @@ READ8_HANDLER(nb1413m3_dipsw3_h_r)
 
 WRITE8_HANDLER(nb1413m3_outcoin_w)
 {
-	static int counter = 0;
-
 	nb1413m3_outcoin_enable = (data & 0x04) >> 2;
 
 	switch (nb1413m3_type) {
@@ -606,9 +611,9 @@ WRITE8_HANDLER(nb1413m3_outcoin_w)
 	case NB1413M3_LOVEHOUS :
 	case NB1413M3_MMAIKO :
 		if (nb1413m3_outcoin_enable) {
-			if (counter++ == 2) {
+			if (nb1413m3_outcoin_counter++ == 2) {
 				nb1413m3_outcoin_flag ^= 1;
-				counter = 0;
+				nb1413m3_outcoin_counter = 0;
 			}
 		}
 		break;
@@ -627,5 +632,29 @@ WRITE8_HANDLER(nb1413m3_vcrctrl_w)
 	} else {
 		set_led_status(2, 0);
 	}
+}
+
+/**
+ * Register the state
+ */
+static void nb1413m3_state_save_register(void)
+{
+	state_save_register_item("nb1413m3", 0, nb1413m3_busyctr);
+	state_save_register_item("nb1413m3", 0, nb1413m3_busyflag);
+	state_save_register_item("nb1413m3", 0, nb1413m3_sndrombank1);
+	state_save_register_item("nb1413m3", 0, nb1413m3_sndrombank2);
+	state_save_register_item("nb1413m3", 0, nb1413m3_inputport);
+	state_save_register_item("nb1413m3", 0, nb1413m3_74ls193_counter);
+	state_save_register_item("nb1413m3", 0, nb1413m3_nmi_count);
+	state_save_register_item("nb1413m3", 0, nb1413m3_nmi_clock);
+	state_save_register_item("nb1413m3", 0, nb1413m3_nmi_enable);
+	state_save_register_item("nb1413m3", 0, nb1413m3_counter);
+	state_save_register_item("nb1413m3", 0, nb1413m3_gfxradr_l);
+	state_save_register_item("nb1413m3", 0, nb1413m3_gfxradr_h);
+	state_save_register_item("nb1413m3", 0, nb1413m3_gfxrombank);
+	state_save_register_item("nb1413m3", 0, nb1413m3_outcoin_enable);
+	state_save_register_item("nb1413m3", 0, nb1413m3_outcoin_flag);
+	state_save_register_item("nb1413m3", 0, nb1413m3_outcoin_counter);
+	timer_register_callback(nb1413m3_timer_callback);
 }
 

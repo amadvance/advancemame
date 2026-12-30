@@ -55,3 +55,5 @@ void namcoc7x_set_host_ram(UINT32* hostram);
 	MDRV_SOUND_ROUTE(2, "right", 1.00) \
 	MDRV_SOUND_ROUTE(3, "left", 1.00)
 
+void namcoc7x_state_save_register(void);
+

@@ -71,6 +71,8 @@ static int select_device(void)
 	return (i2c.devsel & mask) == (SLAVE_ADDRESS & mask);
 }
 
+static void i2cmem_state_save_register(void);
+
 void i2cmem_init(int data_size, int write_page_size)
 {
 	memset(i2c.data, 0xff, sizeof(i2c.data));
@@ -86,6 +88,8 @@ void i2cmem_init(int data_size, int write_page_size)
 	i2c.byteaddr = 0;
 	i2c.page_offset = 0;
 	i2c.page_written_size = 0;
+
+	i2cmem_state_save_register();
 }
 
 UINT8* i2cmem_get_data(void)
@@ -244,5 +248,26 @@ int i2cmem_read_sda(void)
 		return i2c.sdaw & 1;
 
 	return i2c.sdar & 1;
+}
+
+/**
+ * Register the state
+ */
+static void i2cmem_state_save_register(void)
+{
+	state_save_register_item_array("i2cmem", 0, i2c.data);
+	state_save_register_item_array("i2cmem", 0, i2c.page);
+	state_save_register_item("i2cmem", 0, i2c.data_size);
+	state_save_register_item("i2cmem", 0, i2c.write_page_size);
+	state_save_register_item("i2cmem", 0, i2c.scl);
+	state_save_register_item("i2cmem", 0, i2c.sdaw);
+	state_save_register_item("i2cmem", 0, i2c.sdar);
+	state_save_register_item("i2cmem", 0, i2c.state);
+	state_save_register_item("i2cmem", 0, i2c.bits);
+	state_save_register_item("i2cmem", 0, i2c.shift);
+	state_save_register_item("i2cmem", 0, i2c.devsel);
+	state_save_register_item("i2cmem", 0, i2c.byteaddr);
+	state_save_register_item("i2cmem", 0, i2c.page_offset);
+	state_save_register_item("i2cmem", 0, i2c.page_written_size);
 }
 

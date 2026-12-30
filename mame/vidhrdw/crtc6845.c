@@ -156,3 +156,27 @@ WRITE8_HANDLER(crtc6845_register_w)
 	}
 }
 
+/**
+ * Register the state
+ */
+void crtc6845_state_save_register(void)
+{
+	state_save_register_item("crtc6845", 0, crtc6845_address_latch);
+	state_save_register_item("crtc6845", 0, crtc6845_horiz_total);
+	state_save_register_item("crtc6845", 0, crtc6845_horiz_disp);
+	state_save_register_item("crtc6845", 0, crtc6845_horiz_sync_pos);
+	state_save_register_item("crtc6845", 0, crtc6845_sync_width);
+	state_save_register_item("crtc6845", 0, crtc6845_vert_total);
+	state_save_register_item("crtc6845", 0, crtc6845_vert_total_adj);
+	state_save_register_item("crtc6845", 0, crtc6845_vert_disp);
+	state_save_register_item("crtc6845", 0, crtc6845_vert_sync_pos);
+	state_save_register_item("crtc6845", 0, crtc6845_intl_skew);
+	state_save_register_item("crtc6845", 0, crtc6845_max_ras_addr);
+	state_save_register_item("crtc6845", 0, crtc6845_cursor_start_ras);
+	state_save_register_item("crtc6845", 0, crtc6845_cursor_end_ras);
+	state_save_register_item("crtc6845", 0, crtc6845_start_addr);
+	state_save_register_item("crtc6845", 0, crtc6845_cursor);
+	state_save_register_item("crtc6845", 0, crtc6845_light_pen);
+	state_save_register_item("crtc6845", 0, crtc6845_page_flip);
+}
+

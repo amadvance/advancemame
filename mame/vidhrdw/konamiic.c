@@ -1384,6 +1384,14 @@ int K007342_vh_start(int gfx_index, void (*callback)(int tmap, int bank, int* co
 	K007342_ram = auto_malloc(0x2000);
 	K007342_scroll_ram = auto_malloc(0x0200);
 
+	state_save_register_global_pointer(K007342_ram, 0x2000);
+	state_save_register_global_pointer(K007342_scroll_ram, 0x0200);
+	state_save_register_global(K007342_int_enabled);
+	state_save_register_global(K007342_flipscreen);
+	state_save_register_global_array(K007342_scrollx);
+	state_save_register_global_array(K007342_scrolly);
+	state_save_register_global_array(K007342_regs);
+
 	if (!K007342_tilemap[0] || !K007342_tilemap[1])
 		return 1;
 
@@ -1530,6 +1538,8 @@ int K007420_vh_start(int gfxnum, void (*callback)(int* code, int* color))
 	K007420_gfx = Machine->gfx[gfxnum];
 	K007420_callback = callback;
 	K007420_ram = auto_malloc(0x200);
+
+	state_save_register_global_pointer(K007420_ram, 0x200);
 
 	memset(K007420_ram, 0, 0x200);
 
@@ -2113,6 +2123,7 @@ static int K051960_romoffset;
 static int K051960_spriteflip, K051960_readroms;
 static unsigned char K051960_spriterombank[3];
 static unsigned char* K051960_ram;
+static int K051937_counter;
 static int K051960_irq_enabled, K051960_nmi_enabled;
 
 int K051960_vh_start(int gfx_memory_region, int plane0, int plane1, int plane2, int plane3,
@@ -2178,6 +2189,15 @@ int K051960_vh_start(int gfx_memory_region, int plane0, int plane1, int plane2, 
 	K051960_ram = auto_malloc(0x400);
 	memset(K051960_ram, 0, 0x400);
 
+	state_save_register_global_pointer(K051960_ram, 0x400);
+	state_save_register_global(K051960_romoffset);
+	state_save_register_global(K051960_spriteflip);
+	state_save_register_global(K051960_readroms);
+	state_save_register_global_array(K051960_spriterombank);
+	state_save_register_global(K051960_irq_enabled);
+	state_save_register_global(K051960_nmi_enabled);
+	state_save_register_global(K051937_counter);
+
 	return 0;
 }
 
@@ -2234,10 +2254,9 @@ READ8_HANDLER(K051937_r)
 		return K051960_fetchromdata(offset & 3);
 	} else {
 		if (offset == 0) {
-			static int counter;
 
 			/* some games need bit 0 to pulse */
-			return (counter++) & 1;
+			return (K051937_counter++) & 1;
 		}
 		return 0;
 	}
@@ -2598,6 +2617,11 @@ int K053245_vh_start(int chip, int gfx_memory_region, int plane0, int plane1, in
 	K053245_dx[chip] = K053245_dy[chip] = 0;
 
 	K053245_buffer[chip] = auto_malloc(K053245_ramsize[chip]);
+
+	state_save_register_item("K053245", chip, K053244_rombank[chip]);
+	state_save_register_item_array("K053245", chip, K053244_regs[chip]);
+	state_save_register_item_pointer("K053245", chip, K053245_ram[chip], K053245_ramsize[chip] / 2);
+	state_save_register_item_pointer("K053245", chip, K053245_buffer[chip], K053245_ramsize[chip] / 2);
 
 	memset(K053245_ram[chip], 0, K053245_ramsize[chip]);
 	memset(K053245_buffer[chip], 0, K053245_ramsize[chip]);
@@ -4106,6 +4130,10 @@ int K051316_vh_start(int chip, int gfx_memory_region, int bpp,
 
 	K051316_ram[chip] = auto_malloc(0x800);
 
+	state_save_register_item_pointer("K051316", chip, K051316_ram[chip], 0x800);
+	state_save_register_item_array("K051316", chip, K051316_ctrlram[chip]);
+	state_save_register_item("K051316", chip, K051316_wraparound[chip]);
+
 	if (!K051316_tilemap[chip])
 		return 1;
 
@@ -5127,6 +5155,12 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 	state_save_register_global_array(K056832_dx);
 	state_save_register_global_array(K056832_dy);
 	state_save_register_global_array(K056832_LayerTileMode);
+	state_save_register_global(K056832_rom_half);
+	state_save_register_global(K056832_cur_tile_bank);
+	state_save_register_global(K056832_ActiveLayer);
+	state_save_register_global(K056832_DefaultLayerAssociation);
+	state_save_register_global_array(K056832_PageTileMode);
+	state_save_register_global_pointer(K056832_LSRAMPage[0], 8);
 
 	state_save_register_func_postload(K056832_UpdatePageLayout);
 	state_save_register_func_postload(K056832_change_rambank);
@@ -6445,6 +6479,7 @@ int K054338_vh_start(void)
 	K054338_alphainverted = 1;
 
 	state_save_register_global_array(k54338_regs);
+	state_save_register_global_array(K054338_shdRGB);
 
 	return 0;
 }
@@ -6714,7 +6749,9 @@ int K053250_vh_start(int chips, int* region)
 		K053250_info.chip[chip].offsy = K053250_info.chip[chip].offsx = 0;
 		K053250_info.chip[chip].frame = -1;
 
-		state_save_register_item_pointer("K053250", chip, K053250_info.chip[chip].ram, 0x800);
+		state_save_register_item_pointer("K053250", chip, K053250_info.chip[chip].ram, 0x3000);
+		state_save_register_item_array("K053250", chip, K053250_info.chip[chip].page);
+		state_save_register_item("K053250", chip, K053250_info.chip[chip].frame);
 		state_save_register_item_array("K053250", chip, K053250_info.chip[chip].regs);
 	}
 
@@ -7258,5 +7295,38 @@ READ32_HANDLER(K055555_long_r)
 READ16_HANDLER(K053244_reg_word_r)
 {
 	return K053244_regs[0][offset * 2] << 8 | K053244_regs[0][offset * 2 + 1];
+}
+
+/**
+ * Register the state of the chip, that doesn't have a start function
+ */
+void K007121_state_save_register(void)
+{
+	state_save_register_global_2d_array(K007121_ctrlram);
+	state_save_register_global_array(K007121_flipscreen);
+}
+
+/**
+ * Register the state of the chip, that doesn't have a start function
+ */
+void K054000_state_save_register(void)
+{
+	state_save_register_global_array(K054000_ram);
+}
+
+/**
+ * Register the state of the chip, that doesn't have a start function
+ */
+void K051733_state_save_register(void)
+{
+	state_save_register_global_array(K051733_ram);
+}
+
+/**
+ * Register the state of the chip, that doesn't have a start function
+ */
+void K053252_state_save_register(void)
+{
+	state_save_register_global_array(K053252_regs);
 }
 

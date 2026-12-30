@@ -151,9 +151,14 @@ static void process_vbi(int param)
 	}
 }
 
+static void ldpr8210_state_save_register(void);
+
 static int player_init(void)
 {
 	vsync_timer = timer_alloc(vsync_off);
+
+	ldpr8210_state_save_register();
+
 	return ldv1000_init();
 }
 
@@ -215,4 +220,45 @@ void pr8210_field(void)
 }
 
 void simutrek_field(void) { pr8210_field(); }
+
+/**
+ * Register the state
+ */
+static void ldpr8210_state_save_register(void)
+{
+	state_save_register_item_array("pia", 0, pia.frame);
+	state_save_register_item_array("pia", 0, pia.text);
+	state_save_register_item("pia", 0, pia.control);
+	state_save_register_item("pia", 0, pia.latchdisplay);
+	state_save_register_item("pia", 0, pia.portb);
+	state_save_register_item("pia", 0, pia.display);
+	state_save_register_item("pia", 0, pia.porta);
+	state_save_register_item("pia", 0, pia.vbi1);
+	state_save_register_item("pia", 0, pia.vbi2);
+	state_save_register_item_array("ldpr8210", 0, field_codes);
+	state_save_register_item("ldpr8210", 0, p1);
+	state_save_register_item("ldpr8210", 0, p2);
+	state_save_register_item("ldpr8210", 0, sp2);
+	state_save_register_item("ldpr8210", 0, command);
+	state_save_register_item("ldpr8210", 0, last_command);
+	state_save_register_item("ldpr8210", 0, control);
+	state_save_register_item("ldpr8210", 0, data_ready);
+	state_save_register_item("ldpr8210", 0, vsync);
+	state_save_register_item("ldpr8210", 0, field);
+	state_save_register_item("ldpr8210", 0, control_this);
+	state_save_register_item("ldpr8210", 0, control_next);
+	state_save_register_item("ldpr8210", 0, external_audio);
+	state_save_register_item("ldpr8210", 0, video_on);
+	state_save_register_item("ldpr8210", 0, accumulator);
+	state_save_register_item("ldpr8210", 0, vbi_code);
+	state_save_register_item("ldpr8210", 0, vbi_line16);
+	state_save_register_item("ldpr8210", 0, last_bit);
+	state_save_register_item("ldpr8210", 0, first_bit);
+	state_save_register_item("ldpr8210", 0, last_command_time);
+	state_save_register_item("ldpr8210", 0, slider_time);
+	state_save_register_item("ldpr8210", 0, scan_speed);
+	state_save_register_item("ldpr8210", 0, scan_fraction);
+	timer_register_callback(latch_command);
+	timer_register_callback(process_vbi);
+}
 

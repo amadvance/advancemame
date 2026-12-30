@@ -15,3 +15,5 @@ WRITE16_HANDLER(tlc34076_lsb_w);
 READ16_HANDLER(tlc34076_msb_r);
 WRITE16_HANDLER(tlc34076_msb_w);
 
+void tlc34076_state_save_register(void);
+

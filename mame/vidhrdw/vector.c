@@ -77,6 +77,8 @@ float vector_get_beam(void)
 	return beam_width;
 }
 
+static void vector_state_save_register(void);
+
 /**
  * Initializes vector game video emulation
  */
@@ -99,6 +101,8 @@ VIDEO_START(vector)
 
 	/* allocate memory for tables */
 	vector_list = auto_malloc(MAX_POINTS * sizeof(vector_list[0]));
+
+	vector_state_save_register();
 
 	return 0;
 }
@@ -291,5 +295,14 @@ VIDEO_UPDATE(vector)
 		for (x = 0; x < bitmap->width; x++)
 			vector_dirty_list[dirty++] = VECTOR_PIXEL(x, y);
 	vector_dirty_list[dirty] = VECTOR_PIXEL_END;
+}
+
+/**
+ * Register the state
+ */
+static void vector_state_save_register(void)
+{
+	state_save_register_item("vector", 0, vector_index);
+	state_save_register_item_pointer("vector", 0, ((UINT32*)vector_list), MAX_POINTS * (sizeof(vector_list[0]) / sizeof(UINT32)));
 }
 

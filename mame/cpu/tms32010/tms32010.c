@@ -701,6 +701,8 @@ static void tms32010_init(int index, int clock, const void* config, int (*irqcal
 	state_save_register_item("tms32010", index, R.STACK[3]);
 	state_save_register_item("tms32010", index, R.INTF);
 	state_save_register_item("tms32010", index, R.opcode.d);
+	state_save_register_item("tms32010", index, oldacc.d);
+	state_save_register_item("tms32010", index, memaccess);
 }
 
 /**

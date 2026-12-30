@@ -11,7 +11,7 @@
 
 static int earom_offset;
 static int earom_data;
-static char earom[EAROM_SIZE];
+static INT8 earom[EAROM_SIZE];
 
 READ8_HANDLER(atari_vg_earom_r)
 {
@@ -53,5 +53,15 @@ NVRAM_HANDLER(atari_vg)
 		nvram_write(file, "earom", earom, EAROM_SIZE);
 	else if (!nvram_read(file, "earom", earom, EAROM_SIZE))
 		memset(earom, 0, EAROM_SIZE);
+}
+
+/**
+ * Register the state
+ */
+void atari_vg_state_save_register(void)
+{
+	state_save_register_item("atari_vg", 0, earom_offset);
+	state_save_register_item("atari_vg", 0, earom_data);
+	state_save_register_item_array("atari_vg", 0, earom);
 }
 

@@ -164,6 +164,7 @@ struct upd7759_chip {
 	/* ROM access */
 	UINT8* rom; /* pointer to ROM data or NULL for slave mode */
 	UINT8* rombase; /* pointer to ROM data or NULL for slave mode */
+	UINT32 rom_offset; /* offset of rom, used only by the save states */
 };
 
 const static int upd7759_step[16][16] =
@@ -502,6 +503,56 @@ static void upd7759_reset(struct upd7759_chip* chip)
 		timer_adjust_ptr(chip->timer, TIME_NEVER, 0);
 }
 
+/* the pointer to the bank of the ROM is saved as an offset */
+static void upd7759_presave(void* param)
+{
+	struct upd7759_chip* chip = param;
+
+	chip->rom_offset = chip->rom - chip->rombase;
+}
+
+static void upd7759_postload(void* param)
+{
+	struct upd7759_chip* chip = param;
+
+	chip->rom = chip->rombase + chip->rom_offset;
+}
+
+/**
+ * Register the state of the chip
+ */
+static void upd7759_state_save_register(struct upd7759_chip* chip, int index)
+{
+	state_save_register_item("upd7759", index, chip->pos);
+	state_save_register_item("upd7759", index, chip->fifo_in);
+	state_save_register_item("upd7759", index, chip->reset);
+	state_save_register_item("upd7759", index, chip->start);
+	state_save_register_item("upd7759", index, chip->drq);
+	state_save_register_item("upd7759", index, chip->state);
+	state_save_register_item("upd7759", index, chip->clocks_left);
+	state_save_register_item("upd7759", index, chip->nibbles_left);
+	state_save_register_item("upd7759", index, chip->repeat_count);
+	state_save_register_item("upd7759", index, chip->post_drq_state);
+	state_save_register_item("upd7759", index, chip->post_drq_clocks);
+	state_save_register_item("upd7759", index, chip->req_sample);
+	state_save_register_item("upd7759", index, chip->last_sample);
+	state_save_register_item("upd7759", index, chip->block_header);
+	state_save_register_item("upd7759", index, chip->sample_rate);
+	state_save_register_item("upd7759", index, chip->first_valid_header);
+	state_save_register_item("upd7759", index, chip->offset);
+	state_save_register_item("upd7759", index, chip->sample_offset_shift);
+	state_save_register_item("upd7759", index, chip->repeat_offset);
+	state_save_register_item("upd7759", index, chip->adpcm_state);
+	state_save_register_item("upd7759", index, chip->adpcm_data);
+	state_save_register_item("upd7759", index, chip->sample);
+
+	if (chip->rombase) {
+		state_save_register_item("upd7759", index, chip->rom_offset);
+		state_save_register_func_presave_ptr(upd7759_presave, chip);
+		state_save_register_func_postload_ptr(upd7759_postload, chip);
+	}
+}
+
 static void* upd7759_start(int sndindex, int clock, const void* config)
 {
 	const struct upd7759_interface* intf = config;
@@ -538,6 +589,8 @@ static void* upd7759_start(int sndindex, int clock, const void* config)
 
 	/* toggle the reset line to finish the reset */
 	upd7759_reset(chip);
+
+	upd7759_state_save_register(chip, sndindex);
 
 	return chip;
 }

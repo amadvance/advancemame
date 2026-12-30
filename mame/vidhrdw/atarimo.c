@@ -209,6 +209,15 @@ static void force_update(int scanline)
 }
 
 /**
+ * Rebuild the list of the active objects and the graphics after loading a state
+ */
+static void atarimo_postload(int map)
+{
+	atarimo[map].last_link = -1;
+	atarimo[map].gfxchanged = 1;
+}
+
+/**
  * Configures the motion objects using the input description. Allocates all
  * memory necessary and generates the attribute lookup table.
  */
@@ -332,6 +341,17 @@ int atarimo_init(int map, const struct atarimo_desc* desc)
 	logerror("  spriteram mask=%X, size=%d\n", mo->spriterammask, mo->spriteramsize);
 	logerror("  slipram mask=%X, size=%d\n", mo->sliprammask, mo->slipramsize);
 	logerror("  bitmap size=%dx%d\n", mo->bitmapwidth, mo->bitmapheight);
+
+	state_save_register_item("atarimo", map, mo->bank);
+	state_save_register_item("atarimo", map, mo->xscroll);
+	state_save_register_item("atarimo", map, mo->yscroll);
+	state_save_register_item_pointer("atarimo", map, ((UINT16*)mo->spriteram), mo->spriteramsize * (sizeof(mo->spriteram[0]) / sizeof(UINT16)));
+	state_save_register_item_pointer("atarimo", map, mo->codelookup, round_to_powerof2(mo->codemask.mask));
+	state_save_register_item_pointer("atarimo", map, mo->colorlookup, round_to_powerof2(mo->colormask.mask));
+	state_save_register_item_pointer("atarimo", map, mo->gfxlookup, round_to_powerof2(mo->gfxmask.mask));
+	state_save_register_func_postload_int(atarimo_postload, map);
+	if (map == 0)
+		timer_register_callback(force_update);
 
 	return 1;
 }

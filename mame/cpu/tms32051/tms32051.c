@@ -203,8 +203,98 @@ static void delay_slot(UINT16 startpc)
 	}
 }
 
+/**
+ * Register the state
+ */
+static void tms32051_state_save_register(int index)
+{
+	state_save_register_item("tms32051", index, tms.pc);
+	state_save_register_item("tms32051", index, tms.op);
+	state_save_register_item("tms32051", index, tms.acc);
+	state_save_register_item("tms32051", index, tms.accb);
+	state_save_register_item("tms32051", index, tms.preg);
+	state_save_register_item("tms32051", index, tms.treg0);
+	state_save_register_item("tms32051", index, tms.treg1);
+	state_save_register_item("tms32051", index, tms.treg2);
+	state_save_register_item_array("tms32051", index, tms.ar);
+	state_save_register_item("tms32051", index, tms.rptc);
+	state_save_register_item("tms32051", index, tms.bmar);
+	state_save_register_item("tms32051", index, tms.brcr);
+	state_save_register_item("tms32051", index, tms.paer);
+	state_save_register_item("tms32051", index, tms.pasr);
+	state_save_register_item("tms32051", index, tms.indx);
+	state_save_register_item("tms32051", index, tms.dbmr);
+	state_save_register_item("tms32051", index, tms.arcr);
+	state_save_register_item("tms32051", index, tms.st0.dp);
+	state_save_register_item("tms32051", index, tms.st0.intm);
+	state_save_register_item("tms32051", index, tms.st0.ovm);
+	state_save_register_item("tms32051", index, tms.st0.ov);
+	state_save_register_item("tms32051", index, tms.st0.arp);
+	state_save_register_item("tms32051", index, tms.st1.arb);
+	state_save_register_item("tms32051", index, tms.st1.cnf);
+	state_save_register_item("tms32051", index, tms.st1.tc);
+	state_save_register_item("tms32051", index, tms.st1.sxm);
+	state_save_register_item("tms32051", index, tms.st1.c);
+	state_save_register_item("tms32051", index, tms.st1.hm);
+	state_save_register_item("tms32051", index, tms.st1.xf);
+	state_save_register_item("tms32051", index, tms.st1.pm);
+	state_save_register_item("tms32051", index, tms.pmst.iptr);
+	state_save_register_item("tms32051", index, tms.pmst.avis);
+	state_save_register_item("tms32051", index, tms.pmst.ovly);
+	state_save_register_item("tms32051", index, tms.pmst.ram);
+	state_save_register_item("tms32051", index, tms.pmst.mpmc);
+	state_save_register_item("tms32051", index, tms.pmst.ndx);
+	state_save_register_item("tms32051", index, tms.pmst.trm);
+	state_save_register_item("tms32051", index, tms.pmst.braf);
+	state_save_register_item("tms32051", index, tms.ifr);
+	state_save_register_item("tms32051", index, tms.imr);
+	state_save_register_item_array("tms32051", index, tms.pcstack);
+	state_save_register_item("tms32051", index, tms.pcstack_ptr);
+	state_save_register_item("tms32051", index, tms.rpt_start);
+	state_save_register_item("tms32051", index, tms.rpt_end);
+	state_save_register_item("tms32051", index, tms.cbcr);
+	state_save_register_item("tms32051", index, tms.cbsr1);
+	state_save_register_item("tms32051", index, tms.cber1);
+	state_save_register_item("tms32051", index, tms.cbsr2);
+	state_save_register_item("tms32051", index, tms.cber2);
+	state_save_register_item("tms32051", index, tms.timer.tddr);
+	state_save_register_item("tms32051", index, tms.timer.psc);
+	state_save_register_item("tms32051", index, tms.timer.tim);
+	state_save_register_item("tms32051", index, tms.timer.prd);
+	state_save_register_item("tms32051", index, tms.shadow.acc);
+	state_save_register_item("tms32051", index, tms.shadow.accb);
+	state_save_register_item("tms32051", index, tms.shadow.arcr);
+	state_save_register_item("tms32051", index, tms.shadow.indx);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.iptr);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.avis);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.ovly);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.ram);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.mpmc);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.ndx);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.trm);
+	state_save_register_item("tms32051", index, tms.shadow.pmst.braf);
+	state_save_register_item("tms32051", index, tms.shadow.preg);
+	state_save_register_item("tms32051", index, tms.shadow.st0.dp);
+	state_save_register_item("tms32051", index, tms.shadow.st0.intm);
+	state_save_register_item("tms32051", index, tms.shadow.st0.ovm);
+	state_save_register_item("tms32051", index, tms.shadow.st0.ov);
+	state_save_register_item("tms32051", index, tms.shadow.st0.arp);
+	state_save_register_item("tms32051", index, tms.shadow.st1.arb);
+	state_save_register_item("tms32051", index, tms.shadow.st1.cnf);
+	state_save_register_item("tms32051", index, tms.shadow.st1.tc);
+	state_save_register_item("tms32051", index, tms.shadow.st1.sxm);
+	state_save_register_item("tms32051", index, tms.shadow.st1.c);
+	state_save_register_item("tms32051", index, tms.shadow.st1.hm);
+	state_save_register_item("tms32051", index, tms.shadow.st1.xf);
+	state_save_register_item("tms32051", index, tms.shadow.st1.pm);
+	state_save_register_item("tms32051", index, tms.shadow.treg0);
+	state_save_register_item("tms32051", index, tms.shadow.treg1);
+	state_save_register_item("tms32051", index, tms.shadow.treg2);
+}
+
 static void tms_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
+	tms32051_state_save_register(index);
 
 }
 

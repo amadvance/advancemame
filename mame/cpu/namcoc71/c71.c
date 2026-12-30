@@ -1369,6 +1369,14 @@ int c71_execute(int cycles)
 	return cycles - c71_icount;
 }
 
+/**
+ * Map again the internal memory block B0 in the data or program space
+ */
+static void c71_postload(void)
+{
+	set_cnf0(R.STR1 & CNF0_REG);
+}
+
 void c71_init(void)
 {
 	int cpu = cpu_getactivecpu();
@@ -1407,6 +1415,10 @@ void c71_init(void)
 	state_save_register_memory("c71", cpu, "b0", b->b0, sizeof(UINT16), 256);
 	state_save_register_memory("c71", cpu, "b1", b->b1, sizeof(UINT16), 256);
 	state_save_register_memory("c71", cpu, "b2", b->b2, sizeof(UINT16), 32);
+	state_save_register_memory("c71", cpu, "idle_start", b->idle_start, sizeof(UINT16), C71_IDLE_MAX);
+	state_save_register_memory("c71", cpu, "idle_end", b->idle_end, sizeof(UINT16), C71_IDLE_MAX);
+	state_save_register_memory("c71", cpu, "idle_slots", &b->idle_slots, sizeof(b->idle_slots), 1);
+	state_save_register_func_postload(c71_postload);
 }
 
 void c71_reset(void* param)

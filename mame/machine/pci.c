@@ -82,11 +82,15 @@ static struct pci_device_entry* pci_devices;
 static struct pci_device_entry* pci_current_device;
 static UINT32 pci_address;
 
+static void pci_state_save_register(void);
+
 void pci_init(void)
 {
 	pci_devices = NULL;
 	pci_current_device = NULL;
 	pci_address = 0;
+
+	pci_state_save_register();
 }
 
 void pci_add_device(int bus, int device, const struct pci_device_info* devinfo)
@@ -178,5 +182,13 @@ READ64_HANDLER(pci_64be_r)
 WRITE64_HANDLER(pci_64be_w)
 {
 	write64be_with_32le_handler(pci_32le_w, offset, data, mem_mask);
+}
+
+/**
+ * Register the state
+ */
+static void pci_state_save_register(void)
+{
+	state_save_register_item("pci", 0, pci_address);
 }
 

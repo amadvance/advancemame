@@ -132,3 +132,16 @@ UINT8 DS1302_RD(void)
 	return (ShiftOut & (1 << (ICount - 9))) ? 1 : 0;
 }
 
+/**
+ * Register the state
+ */
+void ds1302_state_save_register(void)
+{
+	state_save_register_item("ds1302", 0, ShiftIn);
+	state_save_register_item("ds1302", 0, ShiftOut);
+	state_save_register_item("ds1302", 0, ICount);
+	state_save_register_item("ds1302", 0, LastClk);
+	state_save_register_item("ds1302", 0, LastCmd);
+	state_save_register_item_array("ds1302", 0, SRAM);
+}
+

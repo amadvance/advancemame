@@ -110,6 +110,8 @@ static void timer_callback(int param);
 static void update_timer(int which);
 static WRITE32_HANDLER(speedup_w);
 
+static void cage_state_save_register(void);
+
 void cage_init(int boot_region, offs_t speedup)
 {
 	cage_irqhandler = NULL;
@@ -127,6 +129,8 @@ void cage_init(int boot_region, offs_t speedup)
 
 	if (speedup)
 		speedup_ram = memory_install_write32_handler(cage_cpu, ADDRESS_SPACE_PROGRAM, speedup, speedup, 0, 0, speedup_w);
+
+	cage_state_save_register();
 }
 
 void cage_set_irq_handler(void (*irqhandler)(int))
@@ -519,4 +523,20 @@ MACHINE_DRIVER_START(cage_seattle)
 	MDRV_CPU_MODIFY("cage")
 	MDRV_CPU_PROGRAM_MAP(cage_map_seattle, 0)
 MACHINE_DRIVER_END
+
+/**
+ * Register the state
+ */
+static void cage_state_save_register(void)
+{
+	state_save_register_item("cage", 0, cpu_to_cage_ready);
+	state_save_register_item("cage", 0, cage_to_cpu_ready);
+	state_save_register_item("cage", 0, serial_time_per_word);
+	state_save_register_item("cage", 0, dma_enabled);
+	state_save_register_item("cage", 0, dma_timer_enabled);
+	state_save_register_item_array("cage", 0, timer_enabled);
+	state_save_register_item("cage", 0, cage_from_main);
+	state_save_register_item("cage", 0, cage_control);
+	timer_register_callback(deferred_cage_w);
+}
 

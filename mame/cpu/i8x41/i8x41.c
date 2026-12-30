@@ -1258,6 +1258,8 @@ static void i8x41_init(int index, int clock, const void* config, int (*irqcallba
 {
 	i8x41.irq_callback = irqcallback;
 
+	/* the internal RAM is accessed directly in the memory region */
+	state_save_register_memory("i8x41", index, "ram", memory_region(REGION_CPU1 + index) + M_IRAM, 1, 0x100);
 	state_save_register_item("i8x41", index, i8x41.ppc);
 	state_save_register_item("i8x41", index, i8x41.pc);
 	state_save_register_item("i8x41", index, i8x41.timer);

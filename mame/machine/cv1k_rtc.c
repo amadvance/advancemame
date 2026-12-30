@@ -362,3 +362,28 @@ void cv1k_rtc_nvram(nvram_file* file, int write)
 		memset(rtc9701_data, 0xff, sizeof(rtc9701_data));
 }
 
+/**
+ * Register the state of the machine
+ */
+void cv1k_rtc_machine_state_save_register(void)
+{
+	state_save_register_global(m_latch);
+	state_save_register_global(m_reset_line);
+	state_save_register_global(m_clock_line);
+	state_save_register_global(cmd_stream_pos);
+	state_save_register_global(current_cmd);
+	state_save_register_global(rtc9701_address_pos);
+	state_save_register_global(rtc9701_current_address);
+	state_save_register_global(rtc9701_current_data);
+	state_save_register_global(rtc9701_data_pos);
+	state_save_register_global_array(rtc9701_data);
+	state_save_register_item("m_rtc", 0, m_rtc.sec);
+	state_save_register_item("m_rtc", 0, m_rtc.min);
+	state_save_register_item("m_rtc", 0, m_rtc.hour);
+	state_save_register_item("m_rtc", 0, m_rtc.day);
+	state_save_register_item("m_rtc", 0, m_rtc.wday);
+	state_save_register_item("m_rtc", 0, m_rtc.month);
+	state_save_register_item("m_rtc", 0, m_rtc.year);
+	state_save_register_item_pointer("cv1k_rtc", 0, ((UINT8*)&rtc_state), sizeof(rtc_state));
+}
+

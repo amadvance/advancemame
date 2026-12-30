@@ -284,6 +284,41 @@ static void saa1099_update(void* param, stream_sample_t** inputs, stream_sample_
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void saa1099_state_save_register(struct SAA1099* saa, int index)
+{
+	int i;
+
+	state_save_register_item_array("saa1099", index, saa->noise_params);
+	state_save_register_item_array("saa1099", index, saa->env_enable);
+	state_save_register_item_array("saa1099", index, saa->env_reverse_right);
+	state_save_register_item_array("saa1099", index, saa->env_mode);
+	state_save_register_item_array("saa1099", index, saa->env_bits);
+	state_save_register_item_array("saa1099", index, saa->env_clock);
+	state_save_register_item_array("saa1099", index, saa->env_step);
+	state_save_register_item("saa1099", index, saa->all_ch_enable);
+	state_save_register_item("saa1099", index, saa->sync_state);
+	state_save_register_item("saa1099", index, saa->selected_reg);
+	for (i = 0; i < 6; ++i) {
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].frequency);
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].freq_enable);
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].noise_enable);
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].octave);
+		state_save_register_item_array("saa1099", index * 6 + i, saa->channels[i].amplitude);
+		state_save_register_item_array("saa1099", index * 6 + i, saa->channels[i].envelope);
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].counter);
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].freq);
+		state_save_register_item("saa1099", index * 6 + i, saa->channels[i].level);
+	}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("saa1099", index * 2 + i, saa->noise[i].counter);
+		state_save_register_item("saa1099", index * 2 + i, saa->noise[i].freq);
+		state_save_register_item("saa1099", index * 2 + i, saa->noise[i].level);
+	}
+}
+
 static void* saa1099_start(int sndindex, int clock, const void* config)
 {
 	struct SAA1099* saa;
@@ -296,6 +331,8 @@ static void* saa1099_start(int sndindex, int clock, const void* config)
 
 	/* for each chip allocate one stream */
 	saa->stream = stream_create(0, 2, saa->sample_rate, saa, saa1099_update);
+
+	saa1099_state_save_register(saa, sndindex);
 
 	return saa;
 }

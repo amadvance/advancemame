@@ -249,6 +249,155 @@ static UINT32 tlut[256];
 	} \
 	while (0)
 
+/**
+ * Register the state of the video hardware
+ */
+static void n64_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(rdp_cmd_data);
+	state_save_register_global(rdp_cmd_ptr);
+	state_save_register_global(rdp_cmd_cur);
+	state_save_register_item_pointer("span", 0, ((UINT32*)span), 1024 * (sizeof(span[0]) / sizeof(UINT32)));
+	state_save_register_item("combine", 0, combine.sub_a_rgb0);
+	state_save_register_item("combine", 0, combine.sub_b_rgb0);
+	state_save_register_item("combine", 0, combine.mul_rgb0);
+	state_save_register_item("combine", 0, combine.add_rgb0);
+	state_save_register_item("combine", 0, combine.sub_a_a0);
+	state_save_register_item("combine", 0, combine.sub_b_a0);
+	state_save_register_item("combine", 0, combine.mul_a0);
+	state_save_register_item("combine", 0, combine.add_a0);
+	state_save_register_item("combine", 0, combine.sub_a_rgb1);
+	state_save_register_item("combine", 0, combine.sub_b_rgb1);
+	state_save_register_item("combine", 0, combine.mul_rgb1);
+	state_save_register_item("combine", 0, combine.add_rgb1);
+	state_save_register_item("combine", 0, combine.sub_a_a1);
+	state_save_register_item("combine", 0, combine.sub_b_a1);
+	state_save_register_item("combine", 0, combine.mul_a1);
+	state_save_register_item("combine", 0, combine.add_a1);
+	state_save_register_item("other_modes", 0, other_modes.cycle_type);
+	state_save_register_item("other_modes", 0, other_modes.persp_tex_en);
+	state_save_register_item("other_modes", 0, other_modes.detail_tex_en);
+	state_save_register_item("other_modes", 0, other_modes.sharpen_tex_en);
+	state_save_register_item("other_modes", 0, other_modes.tex_lod_en);
+	state_save_register_item("other_modes", 0, other_modes.en_tlut);
+	state_save_register_item("other_modes", 0, other_modes.tlut_type);
+	state_save_register_item("other_modes", 0, other_modes.sample_type);
+	state_save_register_item("other_modes", 0, other_modes.mid_texel);
+	state_save_register_item("other_modes", 0, other_modes.bi_lerp0);
+	state_save_register_item("other_modes", 0, other_modes.bi_lerp1);
+	state_save_register_item("other_modes", 0, other_modes.convert_one);
+	state_save_register_item("other_modes", 0, other_modes.key_en);
+	state_save_register_item("other_modes", 0, other_modes.rgb_dither_sel);
+	state_save_register_item("other_modes", 0, other_modes.alpha_dither_sel);
+	state_save_register_item("other_modes", 0, other_modes.blend_m1a_0);
+	state_save_register_item("other_modes", 0, other_modes.blend_m1a_1);
+	state_save_register_item("other_modes", 0, other_modes.blend_m1b_0);
+	state_save_register_item("other_modes", 0, other_modes.blend_m1b_1);
+	state_save_register_item("other_modes", 0, other_modes.blend_m2a_0);
+	state_save_register_item("other_modes", 0, other_modes.blend_m2a_1);
+	state_save_register_item("other_modes", 0, other_modes.blend_m2b_0);
+	state_save_register_item("other_modes", 0, other_modes.blend_m2b_1);
+	state_save_register_item("other_modes", 0, other_modes.force_blend);
+	state_save_register_item("other_modes", 0, other_modes.alpha_cvg_select);
+	state_save_register_item("other_modes", 0, other_modes.cvg_times_alpha);
+	state_save_register_item("other_modes", 0, other_modes.z_mode);
+	state_save_register_item("other_modes", 0, other_modes.cvg_dest);
+	state_save_register_item("other_modes", 0, other_modes.color_on_cvg);
+	state_save_register_item("other_modes", 0, other_modes.image_read_en);
+	state_save_register_item("other_modes", 0, other_modes.z_update_en);
+	state_save_register_item("other_modes", 0, other_modes.z_compare_en);
+	state_save_register_item("other_modes", 0, other_modes.antialias_en);
+	state_save_register_item("other_modes", 0, other_modes.z_source_sel);
+	state_save_register_item("other_modes", 0, other_modes.dither_alpha_en);
+	state_save_register_item("other_modes", 0, other_modes.alpha_compare_en);
+	state_save_register_item("blend_color", 0, blend_color.r);
+	state_save_register_item("blend_color", 0, blend_color.g);
+	state_save_register_item("blend_color", 0, blend_color.b);
+	state_save_register_item("blend_color", 0, blend_color.a);
+	state_save_register_item("prim_color", 0, prim_color.r);
+	state_save_register_item("prim_color", 0, prim_color.g);
+	state_save_register_item("prim_color", 0, prim_color.b);
+	state_save_register_item("prim_color", 0, prim_color.a);
+	state_save_register_item("env_color", 0, env_color.r);
+	state_save_register_item("env_color", 0, env_color.g);
+	state_save_register_item("env_color", 0, env_color.b);
+	state_save_register_item("env_color", 0, env_color.a);
+	state_save_register_item("fog_color", 0, fog_color.r);
+	state_save_register_item("fog_color", 0, fog_color.g);
+	state_save_register_item("fog_color", 0, fog_color.b);
+	state_save_register_item("fog_color", 0, fog_color.a);
+	state_save_register_item("combined_color", 0, combined_color.r);
+	state_save_register_item("combined_color", 0, combined_color.g);
+	state_save_register_item("combined_color", 0, combined_color.b);
+	state_save_register_item("combined_color", 0, combined_color.a);
+	state_save_register_item("texel0_color", 0, texel0_color.r);
+	state_save_register_item("texel0_color", 0, texel0_color.g);
+	state_save_register_item("texel0_color", 0, texel0_color.b);
+	state_save_register_item("texel0_color", 0, texel0_color.a);
+	state_save_register_item("texel1_color", 0, texel1_color.r);
+	state_save_register_item("texel1_color", 0, texel1_color.g);
+	state_save_register_item("texel1_color", 0, texel1_color.b);
+	state_save_register_item("texel1_color", 0, texel1_color.a);
+	state_save_register_item("shade_color", 0, shade_color.r);
+	state_save_register_item("shade_color", 0, shade_color.g);
+	state_save_register_item("shade_color", 0, shade_color.b);
+	state_save_register_item("shade_color", 0, shade_color.a);
+	state_save_register_item("pixel_color", 0, pixel_color.r);
+	state_save_register_item("pixel_color", 0, pixel_color.g);
+	state_save_register_item("pixel_color", 0, pixel_color.b);
+	state_save_register_item("pixel_color", 0, pixel_color.a);
+	state_save_register_item("inv_pixel_color", 0, inv_pixel_color.r);
+	state_save_register_item("inv_pixel_color", 0, inv_pixel_color.g);
+	state_save_register_item("inv_pixel_color", 0, inv_pixel_color.b);
+	state_save_register_item("inv_pixel_color", 0, inv_pixel_color.a);
+	state_save_register_item("blended_pixel_color", 0, blended_pixel_color.r);
+	state_save_register_item("blended_pixel_color", 0, blended_pixel_color.g);
+	state_save_register_item("blended_pixel_color", 0, blended_pixel_color.b);
+	state_save_register_item("blended_pixel_color", 0, blended_pixel_color.a);
+	state_save_register_item("memory_color", 0, memory_color.r);
+	state_save_register_item("memory_color", 0, memory_color.g);
+	state_save_register_item("memory_color", 0, memory_color.b);
+	state_save_register_item("memory_color", 0, memory_color.a);
+	state_save_register_global(fill_color);
+	state_save_register_global(primitive_z);
+	state_save_register_global(primitive_delta_z);
+	state_save_register_global(fb_format);
+	state_save_register_global(fb_size);
+	state_save_register_global(fb_width);
+	state_save_register_global(fb_address);
+	state_save_register_global(zb_address);
+	state_save_register_global(ti_format);
+	state_save_register_global(ti_size);
+	state_save_register_global(ti_width);
+	state_save_register_global(ti_address);
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("tile", i, tile[i].format);
+		state_save_register_item("tile", i, tile[i].size);
+		state_save_register_item("tile", i, tile[i].line);
+		state_save_register_item("tile", i, tile[i].tmem);
+		state_save_register_item("tile", i, tile[i].palette);
+		state_save_register_item("tile", i, tile[i].ct);
+		state_save_register_item("tile", i, tile[i].mt);
+		state_save_register_item("tile", i, tile[i].cs);
+		state_save_register_item("tile", i, tile[i].ms);
+		state_save_register_item("tile", i, tile[i].mask_t);
+		state_save_register_item("tile", i, tile[i].shift_t);
+		state_save_register_item("tile", i, tile[i].mask_s);
+		state_save_register_item("tile", i, tile[i].shift_s);
+		state_save_register_item("tile", i, tile[i].sl);
+		state_save_register_item("tile", i, tile[i].tl);
+		state_save_register_item("tile", i, tile[i].sh);
+		state_save_register_item("tile", i, tile[i].th);
+	}
+	state_save_register_item("clip", 0, clip.xl);
+	state_save_register_item("clip", 0, clip.yl);
+	state_save_register_item("clip", 0, clip.xh);
+	state_save_register_item("clip", 0, clip.yh);
+	state_save_register_global_array(tlut);
+}
+
 VIDEO_START(n64)
 {
 #if LOG_RDP_EXECUTION
@@ -283,6 +432,9 @@ VIDEO_START(n64)
 	blender2a_g[0] = blender2a_g[1] = &pixel_color.g;
 	blender2a_b[0] = blender2a_b[1] = &pixel_color.b;
 	blender2b_a[0] = blender2b_a[1] = &pixel_color.a;
+
+	n64_video_state_save_register();
+
 	return 0;
 }
 

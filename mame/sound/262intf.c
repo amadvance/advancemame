@@ -85,6 +85,8 @@ static void* ymf262_start(int sndindex, int clock, const void* config)
 	info->timer[0] = timer_alloc_ptr(timer_callback_262_0, info);
 	info->timer[1] = timer_alloc_ptr(timer_callback_262_1, info);
 
+	YMF262SaveState(info->chip, "ymf262", sndindex);
+
 	return info;
 }
 

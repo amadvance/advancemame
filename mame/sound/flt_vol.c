@@ -19,6 +19,14 @@ static void filter_volume_update(void* param, stream_sample_t** inputs, stream_s
 		*dst++ = (*src++ * info->gain) >> 8;
 }
 
+/**
+ * Register the state of the chip
+ */
+static void flt_vol_state_save_register(struct filter_volume_info* info, int index)
+{
+	state_save_register_item("flt_vol", index, info->gain);
+}
+
 static void* filter_volume_start(int sndindex, int clock, const void* config)
 {
 	struct filter_volume_info* info;
@@ -28,6 +36,8 @@ static void* filter_volume_start(int sndindex, int clock, const void* config)
 
 	info->gain = 0x100;
 	info->stream = stream_create(1, 1, Machine->sample_rate, info, filter_volume_update);
+
+	flt_vol_state_save_register(info, sndindex);
 
 	return info;
 }

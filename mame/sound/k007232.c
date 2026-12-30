@@ -40,6 +40,7 @@ typedef struct kdacApcm {
 
 	unsigned char wreg[0x10]; /* write data */
 	unsigned char* pcmbuf[2]; /* Channel A & B pointers */
+	UINT32 pcmbuf_offset[2]; /* offsets of pcmbuf, used only by the save states */
 
 	unsigned int clock; /* chip clock */
 	unsigned int pcmlimit;
@@ -119,6 +120,41 @@ static void KDAC_A_update(void* param, stream_sample_t** inputs, stream_sample_t
 	}
 }
 
+/* the pointers to the banks of the ROM are saved as offsets */
+static void k007232_presave(void* param)
+{
+	struct kdacApcm* info = param;
+	unsigned char* base = memory_region(info->intf->bank);
+
+	info->pcmbuf_offset[0] = info->pcmbuf[0] - base;
+	info->pcmbuf_offset[1] = info->pcmbuf[1] - base;
+}
+
+static void k007232_postload(void* param)
+{
+	struct kdacApcm* info = param;
+	unsigned char* base = memory_region(info->intf->bank);
+
+	info->pcmbuf[0] = base + info->pcmbuf_offset[0];
+	info->pcmbuf[1] = base + info->pcmbuf_offset[1];
+}
+
+/**
+ * Register the state of the chip
+ */
+static void k007232_state_save_register(struct kdacApcm* info, int index)
+{
+	state_save_register_item_2d_array("k007232", index, info->vol);
+	state_save_register_item_array("k007232", index, info->addr);
+	state_save_register_item_array("k007232", index, info->start);
+	state_save_register_item_array("k007232", index, info->step);
+	state_save_register_item_array("k007232", index, info->bank);
+	state_save_register_item_array("k007232", index, info->play);
+	state_save_register_item_array("k007232", index, info->wreg);
+	state_save_register_func_presave_ptr(k007232_presave, info);
+	state_save_register_func_postload_ptr(k007232_postload, info);
+}
+
 static void* k007232_start(int sndindex, int clock, const void* config)
 {
 	int i;
@@ -153,6 +189,8 @@ static void* k007232_start(int sndindex, int clock, const void* config)
 	info->stream = stream_create(0, 2, Machine->sample_rate, info, KDAC_A_update);
 
 	KDAC_A_make_fncode(info);
+
+	k007232_state_save_register(info, sndindex);
 
 	return info;
 }

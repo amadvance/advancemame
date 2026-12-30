@@ -180,6 +180,18 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color & (alpha1v_video ? 0x7f : 0x3f), flag);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void mpatrol_video_state_save_register(void)
+{
+	state_save_register_global(bg1xpos);
+	state_save_register_global(bg1ypos);
+	state_save_register_global(bg2xpos);
+	state_save_register_global(bg2ypos);
+	state_save_register_global(bgcontrol);
+}
+
 VIDEO_START(mpatrol)
 {
 	alpha1v_video = 0;
@@ -191,6 +203,8 @@ VIDEO_START(mpatrol)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 
 	tilemap_set_scroll_rows(bg_tilemap, 16);
+
+	mpatrol_video_state_save_register();
 
 	return 0;
 }

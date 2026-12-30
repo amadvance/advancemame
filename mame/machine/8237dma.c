@@ -32,8 +32,8 @@ struct dma8237 {
 		UINT8 mode;
 	} chan[4];
 
-	unsigned int msb : 1;
-	unsigned int eop : 1;
+	UINT8 msb;
+	UINT8 eop;
 	UINT8 temp;
 	UINT8 command;
 	UINT8 drq;
@@ -58,6 +58,29 @@ static void dma8237_timerproc(int param);
 static void dma8237_msbflip_timerproc(int param);
 static void dma8237_update_status(int which);
 
+/**
+ * Register the state
+ */
+static void dma8237dma_state_save_register(void)
+{
+	int i, j;
+
+	for (i = 0; i < dma_count; ++i) {
+		for (j = 0; j < 4; ++j) {
+			state_save_register_item("dma8237", i * 4 + j, dma[i].chan[j].address);
+			state_save_register_item("dma8237", i * 4 + j, dma[i].chan[j].count);
+			state_save_register_item("dma8237", i * 4 + j, dma[i].chan[j].mode);
+		}
+		state_save_register_item("dma8237", i, dma[i].msb);
+		state_save_register_item("dma8237", i, dma[i].eop);
+		state_save_register_item("dma8237", i, dma[i].temp);
+		state_save_register_item("dma8237", i, dma[i].command);
+		state_save_register_item("dma8237", i, dma[i].drq);
+		state_save_register_item("dma8237", i, dma[i].mask);
+		state_save_register_item("dma8237", i, dma[i].status);
+	}
+}
+
 int dma8237_init(int count)
 {
 	int which;
@@ -72,6 +95,9 @@ int dma8237_init(int count)
 		dma[which].msbflip_timer = mame_timer_alloc(dma8237_msbflip_timerproc);
 		dma[which].eop = 1;
 	}
+
+	dma8237dma_state_save_register();
+
 	return 0;
 }
 

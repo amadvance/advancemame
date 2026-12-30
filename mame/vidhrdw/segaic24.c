@@ -1041,3 +1041,23 @@ int sys24_mixer_get_reg(int reg)
 	return sys24_mixer_reg[reg];
 }
 
+/**
+ * Draw again everything after loading a state
+ */
+static void segaic24_postload(void)
+{
+	if (sys24_char_dirtymap)
+		memset(sys24_char_dirtymap, 1, SYS24_TILES);
+}
+
+/**
+ * Register the state
+ */
+void segaic24_state_save_register(void)
+{
+	state_save_register_item("segaic24", 0, sys24_tile_mask);
+	state_save_register_item("segaic24", 0, sys24_char_dirty);
+	state_save_register_item("segaic24", 0, sys24_char_gfx_index);
+	state_save_register_func_postload(segaic24_postload);
+}
+

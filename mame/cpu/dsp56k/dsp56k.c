@@ -70,10 +70,64 @@ static void set_irq_line(int irqline, int state)
 	}
 }
 
+/**
+ * Register the state
+ */
+static void dsp56k_state_save_register(int index)
+{
+	state_save_register_item("dsp56k", index, dsp56k.PCU.pc);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.la);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.lc);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.sr);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.omr);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.sp);
+	state_save_register_item_array("dsp56k", index, dsp56k.PCU.ss);
+	state_save_register_item_array("dsp56k", index, dsp56k.PCU.pending_interrupts);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.reset_vector);
+	state_save_register_item("dsp56k", index, dsp56k.PCU.ipc);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.r0);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.r1);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.r2);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.r3);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.n0);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.n1);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.n2);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.n3);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.m0);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.m1);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.m2);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.m3);
+	state_save_register_item("dsp56k", index, dsp56k.AGU.temp);
+	state_save_register_item("dsp56k", index, dsp56k.ALU.x);
+	state_save_register_item("dsp56k", index, dsp56k.ALU.y);
+	state_save_register_item("dsp56k", index, dsp56k.ALU.a);
+	state_save_register_item("dsp56k", index, dsp56k.ALU.b);
+	state_save_register_item("dsp56k", index, dsp56k.HI.icr);
+	state_save_register_item("dsp56k", index, dsp56k.HI.cvr);
+	state_save_register_item("dsp56k", index, dsp56k.HI.isr);
+	state_save_register_item("dsp56k", index, dsp56k.HI.ivr);
+	state_save_register_item("dsp56k", index, dsp56k.HI.trxh);
+	state_save_register_item("dsp56k", index, dsp56k.HI.trxl);
+	state_save_register_item("dsp56k", index, dsp56k.HI.bootstrap_offset);
+	state_save_register_item("dsp56k", index, dsp56k.modA_state);
+	state_save_register_item("dsp56k", index, dsp56k.modB_state);
+	state_save_register_item("dsp56k", index, dsp56k.modC_state);
+	state_save_register_item("dsp56k", index, dsp56k.reset_state);
+	state_save_register_item("dsp56k", index, dsp56k.bootstrap_mode);
+	state_save_register_item("dsp56k", index, dsp56k.repFlag);
+	state_save_register_item("dsp56k", index, dsp56k.repAddr);
+	state_save_register_item("dsp56k", index, dsp56k.ppc);
+	state_save_register_item("dsp56k", index, dsp56k.op);
+	state_save_register_item("dsp56k", index, dsp56k.interrupt_cycles);
+	state_save_register_item_array("dsp56k", index, dsp56k.peripheral_ram);
+}
+
 static void dsp56k_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	memset(&dsp56k, 0, sizeof(dsp56k));
 	pcu_init(&dsp56k);
+
+	dsp56k_state_save_register(index);
 }
 
 static void dsp56k_exit(void) { }

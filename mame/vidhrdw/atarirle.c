@@ -293,6 +293,18 @@ int atarirle_init(int map, const struct atarirle_desc* desc)
 	}
 
 	mo->partial_scanline = -1;
+
+	state_save_register_item_pointer("atarirle", map, ((UINT16*)mo->spriteram), mo->spriteramsize * (sizeof(mo->spriteram[0]) / sizeof(UINT16)));
+	state_save_register_item("atarirle", map, mo->partial_scanline);
+	state_save_register_item("atarirle", map, mo->control_bits);
+	state_save_register_item("atarirle", map, mo->command);
+	state_save_register_bitmap("atarirle", map, "vram00", mo->vram[0][0]);
+	state_save_register_bitmap("atarirle", map, "vram01", mo->vram[0][1]);
+	if (mo->vrammask.mask != 0) {
+		state_save_register_bitmap("atarirle", map, "vram10", mo->vram[1][0]);
+		state_save_register_bitmap("atarirle", map, "vram11", mo->vram[1][1]);
+	}
+
 	return 1;
 }
 

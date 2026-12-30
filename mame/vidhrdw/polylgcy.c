@@ -300,6 +300,14 @@ INLINE polygon_info* allocate_polygon(poly_manager* poly, int miny, int maxy)
 }
 
 /**
+ * Render the queued polygons before saving a state, or before replacing the memory with a load
+ */
+static void poly_state_sync(void* param)
+{
+	poly_wait(param, "state");
+}
+
+/**
  * Initialize a new polygon manager
  */
 poly_manager* poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
@@ -351,6 +359,9 @@ poly_manager* poly_alloc(int max_polys, size_t extra_data_size, UINT8 flags)
 		}
 		poly->batch_cur = 0;
 	}
+
+	state_save_register_func_presave_ptr(poly_state_sync, poly);
+	state_save_register_func_preload_ptr(poly_state_sync, poly);
 
 	return poly;
 }

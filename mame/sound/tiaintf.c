@@ -29,6 +29,8 @@ static void* tia_start(int sndindex, int clock, const void* config)
 	if (!info->chip)
 		return NULL;
 
+	tia_sound_state_save_register(info->chip, sndindex);
+
 	return info;
 }
 

@@ -12,11 +12,11 @@
 static void* nmi_timer;
 
 static unsigned char customio[16];
-static char battles_customio_command;
-static char battles_customio_prev_command;
-static char battles_customio_command_count;
-static char battles_customio_data;
-static char battles_sound_played;
+static INT8 battles_customio_command;
+static INT8 battles_customio_prev_command;
+static INT8 battles_customio_command_count;
+static INT8 battles_customio_data;
+static INT8 battles_sound_played;
 
 void battles_nmi_generate(int param);
 
@@ -159,5 +159,17 @@ READ8_HANDLER(battles_input_port_r)
 INTERRUPT_GEN(battles_interrupt_4)
 {
 	cpunum_set_input_line(3, 0, HOLD_LINE);
+}
+
+/**
+ * Register the state of the machine
+ */
+void xevious_machine_state_save_register(void)
+{
+	state_save_register_global(battles_customio_command);
+	state_save_register_global(battles_customio_prev_command);
+	state_save_register_global(battles_customio_command_count);
+	state_save_register_global(battles_customio_data);
+	state_save_register_global(battles_sound_played);
 }
 

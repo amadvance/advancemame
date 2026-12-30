@@ -485,6 +485,7 @@ static void* samples_start(int sndindex, int clock, const void* config)
 		state_save_register_item("samples", i, info->channel[i].loop);
 		state_save_register_item("samples", i, info->channel[i].paused);
 		state_save_register_item("samples", i, info->channel[i].raw);
+		state_save_register_item_ptr("samples", i, info->channel[i].raw_source);
 	}
 	state_save_register_func_postload_ptr(samples_postload, info);
 

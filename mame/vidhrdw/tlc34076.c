@@ -215,3 +215,16 @@ WRITE16_HANDLER(tlc34076_msb_w)
 		tlc34076_w(offset, data >> 8);
 }
 
+/**
+ * Register the state
+ */
+void tlc34076_state_save_register(void)
+{
+	state_save_register_item_array("tlc34076", 0, local_paletteram);
+	state_save_register_item_array("tlc34076", 0, regs);
+	state_save_register_item_array("tlc34076", 0, palettedata);
+	state_save_register_item("tlc34076", 0, writeindex);
+	state_save_register_item("tlc34076", 0, readindex);
+	state_save_register_item("tlc34076", 0, dacbits);
+}
+

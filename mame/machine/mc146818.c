@@ -172,6 +172,17 @@ static void mc146818_timer(int param)
 	mc146818->last_refresh = timer_get_time();
 }
 
+/**
+ * Register the state
+ */
+static void mc146818_state_save_register(void)
+{
+	state_save_register_item("mc146818", 0, mc146818->index);
+	state_save_register_item_array("mc146818", 0, mc146818->data);
+	state_save_register_item("mc146818", 0, mc146818->eindex);
+	state_save_register_item_array("mc146818", 0, mc146818->edata);
+}
+
 void mc146818_init(MC146818_TYPE type)
 {
 	mc146818 = auto_malloc(sizeof(*mc146818));
@@ -179,6 +190,8 @@ void mc146818_init(MC146818_TYPE type)
 	mc146818->type = type;
 	mc146818->last_refresh = timer_get_time();
 	timer_pulse(TIME_IN_HZ(1.0), 0, mc146818_timer);
+
+	mc146818_state_save_register();
 }
 
 void mc146818_load_stream(mame_file* file)

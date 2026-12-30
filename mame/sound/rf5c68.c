@@ -99,6 +99,28 @@ static void rf5c68_update(void* param, stream_sample_t** inputs, stream_sample_t
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void rf5c68_state_save_register(struct rf5c68pcm* chip, int index)
+{
+	int i;
+
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].enable);
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].env);
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].pan);
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].start);
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].addr);
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].step);
+		state_save_register_item("rf5c68", index * 8 + i, chip->chan[i].loopst);
+	}
+	state_save_register_item("rf5c68", index, chip->cbank);
+	state_save_register_item("rf5c68", index, chip->wbank);
+	state_save_register_item("rf5c68", index, chip->enable);
+	state_save_register_item_array("rf5c68", index, chip->data);
+}
+
 static void* rf5c68_start(int sndindex, int clock, const void* config)
 {
 	/* allocate memory for the chip */
@@ -108,6 +130,9 @@ static void* rf5c68_start(int sndindex, int clock, const void* config)
 
 	/* allocate the stream */
 	chip->stream = stream_create(0, 2, clock / 384, chip, rf5c68_update);
+
+	rf5c68_state_save_register(chip, sndindex);
+
 	return chip;
 }
 

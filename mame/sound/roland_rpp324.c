@@ -782,6 +782,106 @@ static void rpp_reset(void* token)
 {
 	device_reset();
 }
+/**
+ * Register the state of the chip
+ */
+static void rpp324_state_save_register(void)
+{
+	int i, j;
+
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.cursor);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.end);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.limit);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].decoder.silence);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].decoder.previous);
+		state_save_register_item_2d_array("rpp324_rpp_voices", i, rpp_voices[i].decoder.pcm);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.table);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.channels);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.index);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].decoder.failed);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].phrase);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].queued);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].queued_loops);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].queued_late);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].queue_count);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].loops);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].channels);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].step);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].phase);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].late);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].owner);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].sequence);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].playing);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].paused);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].release);
+		state_save_register_item("rpp324_rpp_voices", i, rpp_voices[i].next_valid);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].current);
+		state_save_register_item_array("rpp324_rpp_voices", i, rpp_voices[i].next);
+	}
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].start);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].cursor);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].end);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].delay);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].loops);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].playing);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].paused);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].ended);
+		state_save_register_item("rpp324_rpp_sequences", i, rpp_sequences[i].release);
+	}
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("rpp324_rpp_ports", i, rpp_ports[i].source);
+		state_save_register_item("rpp324_rpp_ports", i, rpp_ports[i].config);
+		state_save_register_item("rpp324_rpp_ports", i, rpp_ports[i].time);
+		state_save_register_item("rpp324_rpp_ports", i, rpp_ports[i].pulse);
+	}
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("rpp324_rpp_gain", i, rpp_gain[i].value);
+		state_save_register_item("rpp324_rpp_gain", i, rpp_gain[i].target);
+		state_save_register_item("rpp324_rpp_gain", i, rpp_gain[i].delta);
+		state_save_register_item("rpp324_rpp_gain", i, rpp_gain[i].remaining);
+	}
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("rpp324_rpp_pan", i, rpp_pan[i].value);
+		state_save_register_item("rpp324_rpp_pan", i, rpp_pan[i].target);
+		state_save_register_item("rpp324_rpp_pan", i, rpp_pan[i].delta);
+		state_save_register_item("rpp324_rpp_pan", i, rpp_pan[i].remaining);
+	}
+	for (i = 0; i < 32; ++i)
+		for (j = 0; j < 4; ++j) {
+			state_save_register_item("rpp324_rpp_route", i * 4 + j, rpp_route[i][j].value);
+			state_save_register_item("rpp324_rpp_route", i * 4 + j, rpp_route[i][j].target);
+			state_save_register_item("rpp324_rpp_route", i * 4 + j, rpp_route[i][j].delta);
+			state_save_register_item("rpp324_rpp_route", i * 4 + j, rpp_route[i][j].remaining);
+		}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("rpp324_rpp_master", i, rpp_master[i].value);
+		state_save_register_item("rpp324_rpp_master", i, rpp_master[i].target);
+		state_save_register_item("rpp324_rpp_master", i, rpp_master[i].delta);
+		state_save_register_item("rpp324_rpp_master", i, rpp_master[i].remaining);
+	}
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("rpp324_rpp_output", i, rpp_output[i].value);
+		state_save_register_item("rpp324_rpp_output", i, rpp_output[i].target);
+		state_save_register_item("rpp324_rpp_output", i, rpp_output[i].delta);
+		state_save_register_item("rpp324_rpp_output", i, rpp_output[i].remaining);
+	}
+	state_save_register_item_array("rpp324", 0, rpp_lowcut);
+	state_save_register_item_array("rpp324", 0, rpp_highcut);
+	state_save_register_item_array("rpp324", 0, rpp_lowgain);
+	state_save_register_item_array("rpp324", 0, rpp_effect);
+	state_save_register_item("rpp324", 0, rpp_total_effect);
+	state_save_register_item("rpp324", 0, rpp_mix_c);
+	state_save_register_item("rpp324", 0, rpp_mono_c);
+	state_save_register_item("rpp324", 0, rpp_control);
+	state_save_register_item("rpp324", 0, rpp_handshake);
+	state_save_register_item_array("rpp324", 0, rpp_packet);
+	state_save_register_item("rpp324", 0, rpp_packet_pos);
+	state_save_register_item("rpp324", 0, rpp_sequence_table);
+	state_save_register_item("rpp324", 0, rpp_sequence_count);
+}
+
 static void* rpp_start(int clock, const struct CustomSound_interface* config)
 {
 	rdac_phrase first;
@@ -796,6 +896,9 @@ static void* rpp_start(int clock, const struct CustomSound_interface* config)
 			rpp_sequence_count = MIN((start - rpp_sequence_table) / 4, 4096U);
 	}
 	device_reset();
+
+	rpp324_state_save_register();
+
 	return rpp_stream;
 }
 struct CustomSound_interface roland_rpp324_interface = {

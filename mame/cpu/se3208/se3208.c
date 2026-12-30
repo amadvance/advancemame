@@ -1736,11 +1736,28 @@ static int SE3208_Run(int cycles)
 	return cycles - SE3208_ICount;
 }
 
+/**
+ * Register the state
+ */
+static void se3208_state_save_register(int index)
+{
+	state_save_register_item_array("se3208", index, Context.R);
+	state_save_register_item("se3208", index, Context.PC);
+	state_save_register_item("se3208", index, Context.SR);
+	state_save_register_item("se3208", index, Context.SP);
+	state_save_register_item("se3208", index, Context.ER);
+	state_save_register_item("se3208", index, Context.PPC);
+	state_save_register_item("se3208", index, Context.IRQ);
+	state_save_register_item("se3208", index, Context.NMI);
+}
+
 static void SE3208_Init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	BuildTable();
 
 	Context.irq_callback = irqcallback;
+
+	se3208_state_save_register(index);
 }
 
 static void SE3208_Exit(void)

@@ -1258,3 +1258,45 @@ READ8_HANDLER(spc_ipl_r)
 	return ipl_region[offset];
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void snes_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(DSPregs);
+	state_save_register_global_array(ipl_region);
+	state_save_register_global(keyed_on);
+	state_save_register_global(keys);
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("voice_state", i, voice_state[i].mem_ptr);
+		state_save_register_item_pointer("voice_state", i, ((UINT8*)&voice_state[i].envstate), sizeof(voice_state[i].envstate));
+		state_save_register_item_pointer("voice_state", i, ((UINT8*)&voice_state[i].smp1), sizeof(voice_state[i].smp1));
+		state_save_register_item_pointer("voice_state", i, ((UINT8*)&voice_state[i].smp2), sizeof(voice_state[i].smp2));
+		state_save_register_item("voice_state", i, voice_state[i].end);
+		state_save_register_item("voice_state", i, voice_state[i].envcnt);
+		state_save_register_item("voice_state", i, voice_state[i].envx);
+		state_save_register_item("voice_state", i, voice_state[i].filter);
+		state_save_register_item("voice_state", i, voice_state[i].half);
+		state_save_register_item("voice_state", i, voice_state[i].header_cnt);
+		state_save_register_item("voice_state", i, voice_state[i].mixfrac);
+		state_save_register_item("voice_state", i, voice_state[i].on_cnt);
+		state_save_register_item("voice_state", i, voice_state[i].pitch);
+		state_save_register_item("voice_state", i, voice_state[i].range);
+		state_save_register_item("voice_state", i, voice_state[i].samp_id);
+		state_save_register_item("voice_state", i, voice_state[i].sampptr);
+		state_save_register_item_array("voice_state", i, voice_state[i].sampbuf);
+	}
+	state_save_register_global(noise_cnt);
+	state_save_register_global(noise_lev);
+	state_save_register_global_array(FIRlbuf);
+	state_save_register_global_array(FIRrbuf);
+	state_save_register_global(FIRptr);
+	state_save_register_global(echo_ptr);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("snes_timers", i, timers[i].enabled);
+		state_save_register_item("snes_timers", i, timers[i].counter);
+	}
+}
+

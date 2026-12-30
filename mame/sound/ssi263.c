@@ -592,6 +592,90 @@ void ssi263_reset(void)
 	request_callback(data_request);
 }
 
+/**
+ * Register the state of the chip
+ */
+static void ssi263_state_save_register(void)
+{
+	state_save_register_item_array("ssi263", 0, fifo);
+	state_save_register_item("ssi263", 0, fifo_read);
+	state_save_register_item("ssi263", 0, fifo_write);
+	state_save_register_item("ssi263", 0, fifo_count);
+	state_save_register_item("ssi263", 0, duration);
+	state_save_register_item("ssi263", 0, rate);
+	state_save_register_item("ssi263", 0, control);
+	state_save_register_item("ssi263", 0, mode);
+	state_save_register_item("ssi263", 0, data_request);
+	state_save_register_item("ssi263", 0, committing);
+	state_save_register_item("ssi263", 0, m_mainclock);
+	state_save_register_item("ssi263", 0, m_sclock);
+	state_save_register_item("ssi263", 0, m_cclock);
+	state_save_register_item("ssi263", 0, m_sample_count);
+	state_save_register_item("ssi263", 0, m_inflection);
+	state_save_register_item("ssi263", 0, m_phone);
+	state_save_register_item("ssi263", 0, m_rom_duration);
+	state_save_register_item("ssi263", 0, m_rom_vd);
+	state_save_register_item("ssi263", 0, m_rom_cld);
+	state_save_register_item("ssi263", 0, m_rom_fa);
+	state_save_register_item("ssi263", 0, m_rom_fc);
+	state_save_register_item("ssi263", 0, m_rom_va);
+	state_save_register_item("ssi263", 0, m_rom_f1);
+	state_save_register_item("ssi263", 0, m_rom_f2);
+	state_save_register_item("ssi263", 0, m_rom_f2q);
+	state_save_register_item("ssi263", 0, m_rom_f3);
+	state_save_register_item("ssi263", 0, m_rom_closure);
+	state_save_register_item("ssi263", 0, m_rom_pause);
+	state_save_register_item("ssi263", 0, m_cur_fa);
+	state_save_register_item("ssi263", 0, m_cur_fc);
+	state_save_register_item("ssi263", 0, m_cur_va);
+	state_save_register_item("ssi263", 0, m_cur_f1);
+	state_save_register_item("ssi263", 0, m_cur_f2);
+	state_save_register_item("ssi263", 0, m_cur_f2q);
+	state_save_register_item("ssi263", 0, m_cur_f3);
+	state_save_register_item("ssi263", 0, m_filt_fa);
+	state_save_register_item("ssi263", 0, m_filt_fc);
+	state_save_register_item("ssi263", 0, m_filt_va);
+	state_save_register_item("ssi263", 0, m_filt_f1);
+	state_save_register_item("ssi263", 0, m_filt_f2);
+	state_save_register_item("ssi263", 0, m_filt_f2q);
+	state_save_register_item("ssi263", 0, m_filt_f3);
+	state_save_register_item("ssi263", 0, m_phonetick);
+	state_save_register_item("ssi263", 0, m_ticks);
+	state_save_register_item("ssi263", 0, m_pitch);
+	state_save_register_item("ssi263", 0, m_closure);
+	state_save_register_item("ssi263", 0, m_update_counter);
+	state_save_register_item("ssi263", 0, m_cur_closure);
+	state_save_register_item("ssi263", 0, m_noise);
+	state_save_register_item("ssi263", 0, m_cur_noise);
+	state_save_register_item_array("ssi263", 0, m_voice_1);
+	state_save_register_item_array("ssi263", 0, m_voice_2);
+	state_save_register_item_array("ssi263", 0, m_voice_3);
+	state_save_register_item_array("ssi263", 0, m_noise_1);
+	state_save_register_item_array("ssi263", 0, m_noise_2);
+	state_save_register_item_array("ssi263", 0, m_noise_3);
+	state_save_register_item_array("ssi263", 0, m_noise_4);
+	state_save_register_item_array("ssi263", 0, m_vn_1);
+	state_save_register_item_array("ssi263", 0, m_vn_2);
+	state_save_register_item_array("ssi263", 0, m_vn_3);
+	state_save_register_item_array("ssi263", 0, m_vn_4);
+	state_save_register_item_array("ssi263", 0, m_vn_5);
+	state_save_register_item_array("ssi263", 0, m_vn_6);
+	state_save_register_item_array("ssi263", 0, m_f1_a);
+	state_save_register_item_array("ssi263", 0, m_f1_b);
+	state_save_register_item_array("ssi263", 0, m_f2v_a);
+	state_save_register_item_array("ssi263", 0, m_f2v_b);
+	state_save_register_item_array("ssi263", 0, m_f2n_a);
+	state_save_register_item_array("ssi263", 0, m_f2n_b);
+	state_save_register_item_array("ssi263", 0, m_f3_a);
+	state_save_register_item_array("ssi263", 0, m_f3_b);
+	state_save_register_item_array("ssi263", 0, m_f4_a);
+	state_save_register_item_array("ssi263", 0, m_f4_b);
+	state_save_register_item_array("ssi263", 0, m_fx_a);
+	state_save_register_item_array("ssi263", 0, m_fx_b);
+	state_save_register_item_array("ssi263", 0, m_fn_a);
+	state_save_register_item_array("ssi263", 0, m_fn_b);
+}
+
 void* ssi263_start(int clock, const struct CustomSound_interface* config)
 {
 	char actual[HASH_BUF_SIZE];
@@ -611,6 +695,9 @@ void* ssi263_start(int clock, const struct CustomSound_interface* config)
 	speech_stream = stream_create(0, 1, m_sclock, 0, speech_update);
 	phone_timer = timer_alloc(phone_tick);
 	request_timer = timer_alloc(request_tick);
+
+	ssi263_state_save_register();
+
 	return phone_rom;
 }
 

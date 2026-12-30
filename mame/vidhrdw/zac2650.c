@@ -135,6 +135,14 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, 0);
 }
 
+/**
+ * Decode again all the characters
+ */
+static void zac2650_postload(void)
+{
+	memset(dirtychar, 1, sizeof(dirtychar));
+}
+
 VIDEO_START(tinvader)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
@@ -155,6 +163,12 @@ VIDEO_START(tinvader)
 
 	memset(dirtychar, 1, sizeof(dirtychar));
 	CollisionBackground = CollisionSprite = frame_drawn = 0;
+
+	state_save_register_global(CollisionBackground);
+	state_save_register_global(CollisionSprite);
+	state_save_register_global(frame_drawn);
+	state_save_register_func_postload(zac2650_postload);
+
 	return 0;
 }
 

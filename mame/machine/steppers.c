@@ -340,6 +340,11 @@ void Stepper_init(int id, int type)
 			steppers[id].max_steps = 144 * 2;
 			break;
 		}
+
+		state_save_register_item("steppers", id, steppers[id].pattern);
+		state_save_register_item("steppers", id, steppers[id].old_pattern);
+		state_save_register_item("steppers", id, steppers[id].step_pos);
+		state_save_register_item("steppers", id, steppers[id].optic);
 	}
 }
 

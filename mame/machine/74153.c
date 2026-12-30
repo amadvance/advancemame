@@ -131,3 +131,20 @@ void TTL74153_config(int which, const struct TTL74153_interface* intf)
 	chips[which].last_output[1] = -1;
 }
 
+/**
+ * Register the state of all the chips
+ */
+void TTL74153_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < MAX_TTL74153; ++i) {
+		state_save_register_item("74153", i, chips[i].a);
+		state_save_register_item("74153", i, chips[i].b);
+		state_save_register_item_pointer("74153", i, chips[i].input_lines[0], 8);
+		state_save_register_item_array("74153", i, chips[i].enable);
+		state_save_register_item_array("74153", i, chips[i].output);
+		state_save_register_item_array("74153", i, chips[i].last_output);
+	}
+}
+

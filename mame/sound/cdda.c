@@ -14,7 +14,22 @@
 struct cdda_info {
 	sound_stream* stream;
 	cdrom_file* disc;
+	struct cdrom_audio_state state; /* copy of the state of the disc, for the save states */
 };
+
+static void cdda_presave(void* param)
+{
+	struct cdda_info* info = param;
+
+	cdrom_get_audio_state(info->disc, &info->state);
+}
+
+static void cdda_postload(void* param)
+{
+	struct cdda_info* info = param;
+
+	cdrom_set_audio_state(info->disc, &info->state);
+}
 
 static void cdda_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
@@ -35,6 +50,16 @@ static void* cdda_start(int sndindex, int clock, const void* config)
 	intf = config;
 
 	info->stream = stream_create(0, 2, 44100, info, cdda_update);
+
+	state_save_register_item("cdda", sndindex, info->state.playing);
+	state_save_register_item("cdda", sndindex, info->state.pause);
+	state_save_register_item("cdda", sndindex, info->state.ended_normally);
+	state_save_register_item("cdda", sndindex, info->state.lba);
+	state_save_register_item("cdda", sndindex, info->state.length);
+	state_save_register_item("cdda", sndindex, info->state.samples);
+	state_save_register_item_array("cdda", sndindex, info->state.cache);
+	state_save_register_func_presave_ptr(cdda_presave, info);
+	state_save_register_func_postload_ptr(cdda_postload, info);
 
 	return info;
 }

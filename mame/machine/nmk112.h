@@ -8,5 +8,7 @@ void NMK112_set_paged_table(int chip, int value);
 WRITE8_HANDLER(NMK112_okibank_w);
 WRITE16_HANDLER(NMK112_okibank_lsb_w);
 
+void NMK112_state_save_register(void);
+
 #endif
 

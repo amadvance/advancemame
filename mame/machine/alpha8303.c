@@ -1067,3 +1067,43 @@ WRITE16_HANDLER(alpha8303_ram_w)
 	if (ACCESSING_LSB) external_ram[offset & 0x3ff] = data;
 }
 
+/**
+ * Register the state of the machine
+ */
+void alpha8303_machine_state_save_register(void)
+{
+	state_save_register_item_array("mcu", 0, mcu.stack);
+	state_save_register_item("mcu", 0, mcu.op);
+	state_save_register_item("mcu", 0, mcu.prev_op);
+	state_save_register_item("mcu", 0, mcu.pc);
+	state_save_register_item("mcu", 0, mcu.prev_pc);
+	state_save_register_item("mcu", 0, mcu.d);
+	state_save_register_item("mcu", 0, mcu.i);
+	state_save_register_item("mcu", 0, mcu.pc_upper);
+	state_save_register_item("mcu", 0, mcu.a);
+	state_save_register_item("mcu", 0, mcu.b);
+	state_save_register_item("mcu", 0, mcu.x);
+	state_save_register_item("mcu", 0, mcu.spx);
+	state_save_register_item("mcu", 0, mcu.y);
+	state_save_register_item("mcu", 0, mcu.spy);
+	state_save_register_item("mcu", 0, mcu.s);
+	state_save_register_item("mcu", 0, mcu.c);
+	state_save_register_item("mcu", 0, mcu.prescaler);
+	state_save_register_item("mcu", 0, mcu.block_int);
+	state_save_register_item("mcu", 0, mcu.tc);
+	state_save_register_item("mcu", 0, mcu.cf);
+	state_save_register_item("mcu", 0, mcu.ie);
+	state_save_register_item("mcu", 0, mcu.iri);
+	state_save_register_item("mcu", 0, mcu.irt);
+	state_save_register_item_array("mcu", 0, mcu.iflag);
+	state_save_register_item("mcu", 0, mcu.tf);
+	state_save_register_item_array("mcu", 0, mcu.int_line);
+	state_save_register_item_array("mcu", 0, mcu.r);
+	state_save_register_item("mcu", 0, mcu.icount);
+	state_save_register_item("mcu", 0, mcu.eint_line);
+	state_save_register_item("mcu", 0, mcu.halt);
+	state_save_register_global_array(internal_ram);
+	state_save_register_global_array(external_ram);
+	state_save_register_global(bus);
+}
+

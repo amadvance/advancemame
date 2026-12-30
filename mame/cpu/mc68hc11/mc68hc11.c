@@ -289,6 +289,25 @@ static void (*hc11_optable_page4[256])(void);
 #include "hc11ops.c"
 #include "hc11ops.h"
 
+/**
+ * Register the state
+ */
+static void mc68hc11_state_save_register(int index)
+{
+	state_save_register_item("mc68hc11", index, hc11.ix);
+	state_save_register_item("mc68hc11", index, hc11.iy);
+	state_save_register_item("mc68hc11", index, hc11.sp);
+	state_save_register_item("mc68hc11", index, hc11.pc);
+	state_save_register_item("mc68hc11", index, hc11.ppc);
+	state_save_register_item("mc68hc11", index, hc11.ccr);
+	state_save_register_item("mc68hc11", index, hc11.ram_position);
+	state_save_register_item("mc68hc11", index, hc11.reg_position);
+	state_save_register_item("mc68hc11", index, hc11.adctl);
+	state_save_register_item("mc68hc11", index, hc11.d.d16);
+	state_save_register_item("mc68hc11", index, spi_data2);
+	state_save_register_item_pointer("mc68hc11", index, internal_ram, internal_ram_size);
+}
+
 static void hc11_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	int i;
@@ -324,6 +343,8 @@ static void hc11_init(int index, int clock, const void* config, int (*irqcallbac
 	hc11.reg_position = 0;
 	hc11.ram_position = 0x100;
 	hc11.irq_callback = irqcallback;
+
+	mc68hc11_state_save_register(index);
 }
 
 static void hc11_reset(void)

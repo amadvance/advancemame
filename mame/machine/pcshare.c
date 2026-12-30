@@ -388,6 +388,8 @@ static void pc_pic_set_int_line(int which, int interrupt)
 	}
 }
 
+static void pcshare_state_save_register(void);
+
 void init_pc_common(UINT32 flags)
 {
 #ifdef MESS
@@ -454,6 +456,8 @@ void init_pc_common(UINT32 flags)
 	}
 
 	pc_keyboard_timer = mame_timer_alloc(pc_keyb_timer);
+
+	pcshare_state_save_register();
 }
 
 /*
@@ -513,5 +517,16 @@ void pc_keyboard(void)
 			pic8259_set_irq_line(0, 1, 0);
 		}
 	}
+}
+
+/**
+ * Register the state
+ */
+static void pcshare_state_save_register(void)
+{
+	state_save_register_item_2d_array("pcshare", 0, dma_offset);
+	state_save_register_item_array("pcshare", 0, at_pages);
+	state_save_register_item("pcshare", 0, pc_keyb.data);
+	state_save_register_item("pcshare", 0, pc_keyb.on);
 }
 

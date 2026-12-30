@@ -113,3 +113,22 @@ READ8_HANDLER(maniach_mcu_status_r)
 	return res;
 }
 
+/**
+ * Register the state of the machine
+ */
+void maniach_machine_state_save_register(void)
+{
+	state_save_register_global(from_main);
+	state_save_register_global(from_mcu);
+	state_save_register_global(mcu_sent);
+	state_save_register_global(main_sent);
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(ddrA);
+	state_save_register_global(portB_out);
+	state_save_register_global(ddrB);
+	state_save_register_global(portC_in);
+	state_save_register_global(portC_out);
+	state_save_register_global(ddrC);
+}
+

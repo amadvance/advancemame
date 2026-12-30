@@ -43,6 +43,12 @@ int RP5H01_init(struct RP5H01_interface* interface)
 		RP5H01_state[i].enabled = 0;
 		RP5H01_state[i].old_reset = -1;
 		RP5H01_state[i].old_clock = -1;
+
+		state_save_register_item("RP5H01", i, RP5H01_state[i].counter);
+		state_save_register_item("RP5H01", i, RP5H01_state[i].counter_mode);
+		state_save_register_item("RP5H01", i, RP5H01_state[i].enabled);
+		state_save_register_item("RP5H01", i, RP5H01_state[i].old_reset);
+		state_save_register_item("RP5H01", i, RP5H01_state[i].old_clock);
 	}
 
 	return 0;

@@ -71,3 +71,12 @@ VIDEO_UPDATE(three_do)
 		fillbitmap(bitmap, 0, cliprect);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void m3do_amy_video_state_save_register(void)
+{
+	state_save_register_global(clut_mask);
+	state_save_register_item_pointer("3do_amy", 0, ((UINT8*)&dac_enabled), sizeof(dac_enabled));
+}
+

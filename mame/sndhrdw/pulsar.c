@@ -67,6 +67,9 @@ enum {
 
 static int port1State = 0;
 
+/* state of the functions */
+static int pulsar_sh_port2_port2State = 0;
+
 WRITE8_HANDLER(pulsar_sh_port1_w)
 {
 	int bitsChanged;
@@ -110,16 +113,15 @@ WRITE8_HANDLER(pulsar_sh_port1_w)
 
 WRITE8_HANDLER(pulsar_sh_port2_w)
 {
-	static int port2State = 0;
 	int bitsChanged;
 	int bitsGoneHigh;
 	int bitsGoneLow;
 
-	bitsChanged = port2State ^ data;
+	bitsChanged = pulsar_sh_port2_port2State ^ data;
 	bitsGoneHigh = bitsChanged & data;
 	bitsGoneLow = bitsChanged & ~data;
 
-	port2State = data;
+	pulsar_sh_port2_port2State = data;
 
 	if (bitsGoneLow & OUT_PORT_2_SIZZLE) {
 		PLAY(SND_SIZZLE, 0);
@@ -149,5 +151,14 @@ WRITE8_HANDLER(pulsar_sh_port2_w)
 	if (bitsGoneHigh & OUT_PORT_2_MOVMAZE) {
 		STOP(SND_MOVMAZE);
 	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void pulsar_sound_state_save_register(void)
+{
+	state_save_register_item("pulsar", 0, port1State);
+	state_save_register_global(pulsar_sh_port2_port2State);
 }
 

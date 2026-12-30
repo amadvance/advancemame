@@ -42,6 +42,8 @@ static void get_tile_info2(int tile_index)
 	get_tile_info(tile_index, 2);
 }
 
+static void othldrby_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -62,6 +64,12 @@ VIDEO_START(othldrby)
 	tilemap_set_transparent_pen(bg_tilemap[0], 0);
 	tilemap_set_transparent_pen(bg_tilemap[1], 0);
 	tilemap_set_transparent_pen(bg_tilemap[2], 0);
+
+	state_save_register_global_pointer(vram, VIDEORAM_SIZE);
+
+	state_save_register_global_pointer(buf_spriteram, 2 * SPRITERAM_SIZE);
+
+	othldrby_video_state_save_register();
 
 	return 0;
 }
@@ -187,5 +195,15 @@ VIDEO_EOF(othldrby)
 	/* sprites need to be delayed two frames */
 	memcpy(buf_spriteram, buf_spriteram2, SPRITERAM_SIZE * sizeof(buf_spriteram[0]));
 	memcpy(buf_spriteram2, &vram[SPRITERAM_START], SPRITERAM_SIZE * sizeof(buf_spriteram[0]));
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void othldrby_video_state_save_register(void)
+{
+	state_save_register_global_array(vreg);
+	state_save_register_global(vram_addr);
+	state_save_register_global(vreg_addr);
 }
 

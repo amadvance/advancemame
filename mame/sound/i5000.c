@@ -201,6 +201,33 @@ static void i5000_write_reg16(struct i5000_info* info, int reg, UINT16 data)
 	info->regs[reg] = data;
 }
 
+/**
+ * Register the state of the chip
+ */
+static void i5000_state_save_register(struct i5000_info* info, int index)
+{
+	int i;
+
+	for (i = 0; i < 16; ++i) {
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].is_playing);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].adpcm.signal);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].adpcm.step);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].address);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].freq_timer);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].freq_base);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].freq_min);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].sample);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].shift_pos);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].shift_amount);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].shift_mask);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].vol_r);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].vol_l);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].output_r);
+		state_save_register_item("i5000", index * 16 + i, info->channels[i].output_l);
+	}
+	state_save_register_item_array("i5000", index, info->regs);
+}
+
 static void* i5000_start(int sndindex, int clock, const void* config)
 {
 	struct i5000_info* info;
@@ -229,6 +256,8 @@ static void* i5000_start(int sndindex, int clock, const void* config)
 	i5000_write_reg16(info, 0x43, 0xffff);
 	for (i = 0; i < 0x40; i++)
 		i5000_write_reg16(info, i, 0);
+
+	i5000_state_save_register(info, sndindex);
 
 	return info;
 }

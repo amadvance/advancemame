@@ -63,6 +63,22 @@ static void cdp1869_update(void* param, stream_sample_t** inputs, stream_sample_
 
 }
 
+/**
+ * Register the state of the chip
+ */
+static void cdp1869_state_save_register(struct CDP1869* info, int index)
+{
+	state_save_register_item("cdp1869", index, info->incr);
+	state_save_register_item("cdp1869", index, info->signal);
+	state_save_register_item("cdp1869", index, info->toneoff);
+	state_save_register_item("cdp1869", index, info->wnoff);
+	state_save_register_item("cdp1869", index, info->tonediv);
+	state_save_register_item("cdp1869", index, info->tonefreq);
+	state_save_register_item("cdp1869", index, info->toneamp);
+	state_save_register_item("cdp1869", index, info->wnfreq);
+	state_save_register_item("cdp1869", index, info->wnamp);
+}
+
 static void* cdp1869_start(int sndindex, int clock, const void* config)
 {
 	struct CDP1869* info;
@@ -82,6 +98,8 @@ static void* cdp1869_start(int sndindex, int clock, const void* config)
 	info->toneamp = 0;
 	info->wnfreq = 0;
 	info->wnamp = 0;
+
+	cdp1869_state_save_register(info, sndindex);
 
 	return info;
 }

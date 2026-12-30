@@ -42,14 +42,14 @@ WRITE8_HANDLER(NMK112_okibank_w)
 
 	/* copy the samples */
 	if ((has_paged_table[chip]) && (banknum == 0))
-		memcpy(rom + 0x400, rom + 0x40000 + bankaddr + 0x400, BANKSIZE - 0x400);
+		memory_region_copy(rom + 0x400, rom + 0x40000 + bankaddr + 0x400, BANKSIZE - 0x400);
 	else
-		memcpy(rom + banknum * BANKSIZE, rom + 0x40000 + bankaddr, BANKSIZE);
+		memory_region_copy(rom + banknum * BANKSIZE, rom + 0x40000 + bankaddr, BANKSIZE);
 
 	/* also copy the sample address table, if it is paged on this chip */
 	if (has_paged_table[chip]) {
 		rom += banknum * TABLESIZE;
-		memcpy(rom, rom + 0x40000 + bankaddr, TABLESIZE);
+		memory_region_copy(rom, rom + 0x40000 + bankaddr, TABLESIZE);
 	}
 }
 
@@ -58,5 +58,14 @@ WRITE16_HANDLER(NMK112_okibank_lsb_w)
 	if (ACCESSING_LSB) {
 		NMK112_okibank_w(offset, data & 0xff);
 	}
+}
+
+/**
+ * Register the state
+ */
+void NMK112_state_save_register(void)
+{
+	state_save_register_item_array("nmk112", 0, has_paged_table);
+	state_save_register_item_array("nmk112", 0, current_bank);
 }
 

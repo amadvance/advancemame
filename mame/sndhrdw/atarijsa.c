@@ -69,6 +69,8 @@ static WRITE8_HANDLER(jsa2_io_w);
 static READ8_HANDLER(jsa3_io_r);
 static WRITE8_HANDLER(jsa3_io_w);
 
+static void atarijsa_state_save_register(void);
+
 void atarijsa_init(int cpunum, int inputport, int testport, int testmask)
 {
 	int i;
@@ -109,6 +111,8 @@ void atarijsa_init(int cpunum, int inputport, int testport, int testmask)
 	}
 
 	atarijsa_reset();
+
+	atarijsa_state_save_register();
 }
 
 void atarijsa3_init_adpcm(int region)
@@ -238,7 +242,7 @@ static WRITE8_HANDLER(jsa1_io_w)
 		coin_counter_w(0, (data >> 4) & 1);
 
 		/* update the bank */
-		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
+		memory_region_copy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
 		last_ctl = data;
 		break;
 
@@ -341,7 +345,7 @@ static WRITE8_HANDLER(jsa2_io_w)
 		 */
 
 		/* update the bank */
-		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
+		memory_region_copy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
 		last_ctl = data;
 
 		/* coin counters */
@@ -456,7 +460,7 @@ static WRITE8_HANDLER(jsa3_io_w)
 		if (has_oki6295) OKIM6295_set_bank_base(0, oki6295_bank_base);
 
 		/* update the bank */
-		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
+		memory_region_copy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
 		last_ctl = data;
 
 		/* coin counters */
@@ -584,7 +588,7 @@ static WRITE8_HANDLER(jsa3s_io_w)
 		OKIM6295_set_bank_base(0, oki6295_bank_base);
 
 		/* update the bank */
-		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
+		memory_region_copy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
 		last_ctl = data;
 
 		/* coin counters */
@@ -806,4 +810,19 @@ MACHINE_DRIVER_START(jsa_iiis_stereo)
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.75)
 MACHINE_DRIVER_END
+
+/**
+ * Register the state
+ */
+static void atarijsa_state_save_register(void)
+{
+	state_save_register_item("atarijsa", 0, speech_data);
+	state_save_register_item("atarijsa", 0, last_ctl);
+	state_save_register_item("atarijsa", 0, oki6295_bank_base);
+	state_save_register_item("atarijsa", 0, overall_volume);
+	state_save_register_item("atarijsa", 0, pokey_volume);
+	state_save_register_item("atarijsa", 0, ym2151_volume);
+	state_save_register_item("atarijsa", 0, tms5220_volume);
+	state_save_register_item("atarijsa", 0, oki6295_volume);
+}
 

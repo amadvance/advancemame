@@ -1136,6 +1136,7 @@ int PC090OJ_vh_start(int gfxnum, int x_offset, int y_offset, int use_buffer)
 	state_save_register_global_pointer(PC090OJ_ram, PC090OJ_RAM_SIZE / 2);
 	state_save_register_global_pointer(PC090OJ_ram_buffered, PC090OJ_RAM_SIZE / 2);
 	state_save_register_global(PC090OJ_ctrl);
+	state_save_register_global(PC090OJ_sprite_ctrl);
 
 	return 0;
 }
@@ -2823,68 +2824,6 @@ void TC0480SCP_dirty_chars(void)
 	TC0480SCP_chars_dirty = 1;
 }
 
-static void TC0480SCP_restore_scroll(void)
-{
-	int reg;
-	int flip = TC0480SCP_ctrl[0xf] & 0x40;
-
-	tilemap_set_flip(TC0480SCP_tilemap[0][0], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[1][0], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[2][0], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[3][0], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[4][0], flip);
-
-	tilemap_set_flip(TC0480SCP_tilemap[0][1], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[1][1], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[2][1], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[3][1], flip);
-	tilemap_set_flip(TC0480SCP_tilemap[4][1], flip);
-
-	reg = TC0480SCP_ctrl[0];
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrollx[0] = reg;
-
-	reg = TC0480SCP_ctrl[1] + 4;
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrollx[1] = reg;
-
-	reg = TC0480SCP_ctrl[2] + 8;
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrollx[2] = reg;
-
-	reg = TC0480SCP_ctrl[3] + 12;
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrollx[3] = reg;
-
-	reg = TC0480SCP_ctrl[4];
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrolly[0] = reg;
-
-	reg = TC0480SCP_ctrl[5];
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrolly[1] = reg;
-
-	reg = TC0480SCP_ctrl[6];
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrolly[2] = reg;
-
-	reg = TC0480SCP_ctrl[7];
-	if (!flip) reg = -reg;
-	TC0480SCP_bgscrolly[3] = reg;
-
-	reg = TC0480SCP_ctrl[0x0c];
-	if (!flip) reg -= TC0480SCP_text_xoffs;
-	if (flip) reg += TC0480SCP_text_xoffs;
-	tilemap_set_scrollx(TC0480SCP_tilemap[4][0], 0, -reg);
-	tilemap_set_scrollx(TC0480SCP_tilemap[4][1], 0, -reg);
-
-	reg = TC0480SCP_ctrl[0x0d];
-	if (!flip) reg -= TC0480SCP_text_yoffs;
-	if (flip) reg += TC0480SCP_text_yoffs;
-	tilemap_set_scrolly(TC0480SCP_tilemap[4][0], 0, -reg);
-	tilemap_set_scrolly(TC0480SCP_tilemap[4][1], 0, -reg);
-}
-
 int TC0480SCP_vh_start(int gfxnum, int pixels, int x_offset, int y_offset, int text_xoffs,
 	int text_yoffs, int flip_xoffs, int flip_yoffs, int col_base)
 {
@@ -2930,10 +2869,12 @@ int TC0480SCP_vh_start(int gfxnum, int pixels, int x_offset, int y_offset, int t
 	state_save_register_global_pointer(TC0480SCP_ram, TC0480SCP_RAM_SIZE / 2);
 	state_save_register_global_array(TC0480SCP_ctrl);
 	state_save_register_global(TC0480SCP_dblwidth);
+	state_save_register_global(TC0480SCP_pri_reg);
+	state_save_register_global_array(TC0480SCP_bgscrollx);
+	state_save_register_global_array(TC0480SCP_bgscrolly);
 	state_save_register_func_postload(TC0480SCP_set_layer_ptrs);
 	state_save_register_func_postload(TC0480SCP_dirty_chars);
 	state_save_register_func_postload(TC0480SCP_dirty_tilemaps); /* unnecessary ? */
-	state_save_register_func_postload(TC0480SCP_restore_scroll);
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)

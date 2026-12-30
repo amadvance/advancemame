@@ -28,6 +28,7 @@ typedef void (*OPL3_UPDATEHANDLER)(void* param, int min_interval_us);
 #if BUILD_YMF262
 
 void* YMF262Init(int clock, int rate);
+void YMF262SaveState(void* chip, const char* name, int index);
 void YMF262Shutdown(void* chip);
 void YMF262ResetChip(void* chip);
 int YMF262Write(void* chip, int a, int v);

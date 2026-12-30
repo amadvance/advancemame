@@ -32,7 +32,7 @@ struct pic8259 {
 	mame_timer* timer;
 	void (*set_int_line)(int which, int interrupt);
 
-	pic8259_state_t state;
+	int state; /* pic8259_state_t */
 
 	UINT8 irq_lines;
 	UINT8 in_service;
@@ -41,13 +41,13 @@ struct pic8259 {
 	UINT8 interrupt_mask;
 
 	UINT8 input;
-	unsigned int special : 1;
+	UINT8 special;
 
 	/* ICW1 state */
-	unsigned int level_trig_mode : 1;
-	unsigned int vector_size : 1;
-	unsigned int cascade : 1;
-	unsigned int icw4_needed : 1;
+	UINT8 level_trig_mode;
+	UINT8 vector_size;
+	UINT8 cascade;
+	UINT8 icw4_needed;
 
 	/* ICW2 state */
 	UINT8 base;
@@ -56,15 +56,45 @@ struct pic8259 {
 	UINT8 slave;
 
 	/* ICW4 state */
-	unsigned int nested : 1;
-	unsigned int mode : 2;
-	unsigned int auto_eoi : 1;
-	unsigned int is_x86 : 1;
+	UINT8 nested;
+	UINT8 mode;
+	UINT8 auto_eoi;
+	UINT8 is_x86;
 };
 
 static struct pic8259* pic;
+static int pic_count;
 
 static void pic8259_timerproc(int which);
+
+/**
+ * Register the state
+ */
+static void pic8259_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < pic_count; ++i) {
+		state_save_register_item("pic8259", i, pic[i].state);
+		state_save_register_item("pic8259", i, pic[i].irq_lines);
+		state_save_register_item("pic8259", i, pic[i].in_service);
+		state_save_register_item("pic8259", i, pic[i].pending);
+		state_save_register_item("pic8259", i, pic[i].prio);
+		state_save_register_item("pic8259", i, pic[i].interrupt_mask);
+		state_save_register_item("pic8259", i, pic[i].input);
+		state_save_register_item("pic8259", i, pic[i].special);
+		state_save_register_item("pic8259", i, pic[i].level_trig_mode);
+		state_save_register_item("pic8259", i, pic[i].vector_size);
+		state_save_register_item("pic8259", i, pic[i].cascade);
+		state_save_register_item("pic8259", i, pic[i].icw4_needed);
+		state_save_register_item("pic8259", i, pic[i].base);
+		state_save_register_item("pic8259", i, pic[i].slave);
+		state_save_register_item("pic8259", i, pic[i].nested);
+		state_save_register_item("pic8259", i, pic[i].mode);
+		state_save_register_item("pic8259", i, pic[i].auto_eoi);
+		state_save_register_item("pic8259", i, pic[i].is_x86);
+	}
+}
 
 /**
  * Initializer
@@ -74,6 +104,7 @@ int pic8259_init(int count, void (*set_int_line)(int which, int interrupt))
 	int i;
 
 	/* allocate pic structures */
+	pic_count = count;
 	pic = auto_malloc(count * sizeof(struct pic8259));
 	memset(pic, 0, count * sizeof(struct pic8259));
 
@@ -83,6 +114,8 @@ int pic8259_init(int count, void (*set_int_line)(int which, int interrupt))
 			return 1;
 		pic[i].set_int_line = set_int_line;
 	}
+
+	pic8259_state_save_register();
 
 	return 0;
 }

@@ -443,3 +443,9 @@ READ32_HANDLER(K055555_long_r); /* PCU2 */
 
 READ16_HANDLER(K053244_reg_word_r); /* OBJSET0 */
 
+/* save states of the chips without a start function, to call in the start of the driver */
+void K007121_state_save_register(void);
+void K054000_state_save_register(void);
+void K051733_state_save_register(void);
+void K053252_state_save_register(void);
+

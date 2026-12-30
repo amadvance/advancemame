@@ -263,6 +263,49 @@ static void dsp32c_set_context(void* src)
 	check_irqs();
 }
 
+/**
+ * Register the state
+ */
+static void dsp32_state_save_register(int index)
+{
+	state_save_register_item_array("dsp32", index, dsp32.r);
+	state_save_register_item("dsp32", index, dsp32.pin);
+	state_save_register_item("dsp32", index, dsp32.pout);
+	state_save_register_item("dsp32", index, dsp32.ivtp);
+	state_save_register_item("dsp32", index, dsp32.nzcflags);
+	state_save_register_item("dsp32", index, dsp32.vflags);
+	state_save_register_item_array("dsp32", index, dsp32.a);
+	state_save_register_item("dsp32", index, dsp32.NZflags);
+	state_save_register_item("dsp32", index, dsp32.VUflags);
+	state_save_register_item_array("dsp32", index, dsp32.abuf);
+	state_save_register_item_array("dsp32", index, dsp32.abufreg);
+	state_save_register_item_array("dsp32", index, dsp32.abufVUflags);
+	state_save_register_item_array("dsp32", index, dsp32.abufNZflags);
+	state_save_register_item_array("dsp32", index, dsp32.abufcycle);
+	state_save_register_item("dsp32", index, dsp32.abuf_index);
+	state_save_register_item_array("dsp32", index, dsp32.mbufaddr);
+	state_save_register_item_array("dsp32", index, dsp32.mbufdata);
+	state_save_register_item("dsp32", index, dsp32.mbuf_index);
+	state_save_register_item("dsp32", index, dsp32.par);
+	state_save_register_item("dsp32", index, dsp32.pare);
+	state_save_register_item("dsp32", index, dsp32.pdr);
+	state_save_register_item("dsp32", index, dsp32.pdr2);
+	state_save_register_item("dsp32", index, dsp32.pir);
+	state_save_register_item("dsp32", index, dsp32.pcr);
+	state_save_register_item("dsp32", index, dsp32.emr);
+	state_save_register_item("dsp32", index, dsp32.esr);
+	state_save_register_item("dsp32", index, dsp32.pcw);
+	state_save_register_item("dsp32", index, dsp32.piop);
+	state_save_register_item("dsp32", index, dsp32.ibuf);
+	state_save_register_item("dsp32", index, dsp32.isr);
+	state_save_register_item("dsp32", index, dsp32.obuf);
+	state_save_register_item("dsp32", index, dsp32.osr);
+	state_save_register_item("dsp32", index, dsp32.lastpins);
+	state_save_register_item("dsp32", index, dsp32.ppc);
+	state_save_register_item("dsp32", index, dsp32.op);
+	state_save_register_item("dsp32", index, dsp32.interrupt_cycles);
+}
+
 static void dsp32c_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
 	const struct dsp32_config* config = _config;
@@ -270,6 +313,8 @@ static void dsp32c_init(int index, int clock, const void* _config, int (*irqcall
 	/* copy in config data */
 	if (config)
 		dsp32.output_pins_changed = config->output_pins_changed;
+
+	dsp32_state_save_register(index);
 }
 
 static void dsp32c_reset(void)

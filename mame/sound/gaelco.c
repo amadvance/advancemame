@@ -233,6 +233,20 @@ WRITE16_HANDLER(gaelcosnd_w)
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void gaelco_state_save_register(struct GAELCOSND* info, int index)
+{
+	int i;
+
+	for (i = 0; i < 7; ++i) {
+		state_save_register_item("gaelco", index * 7 + i, info->channel[i].active);
+		state_save_register_item("gaelco", index * 7 + i, info->channel[i].loop);
+		state_save_register_item("gaelco", index * 7 + i, info->channel[i].chunkNum);
+	}
+}
+
 static void* gaelcosnd_start(int sndtype, int sndindex, int clock, const void* config)
 {
 	int j, vol;
@@ -261,6 +275,8 @@ static void* gaelcosnd_start(int sndtype, int sndindex, int clock, const void* c
 #ifdef LOG_WAVE
 	wavraw = wav_open("gae1_snd.wav", 8000, 2);
 #endif
+
+	gaelco_state_save_register(info, sndindex);
 
 	return info;
 }

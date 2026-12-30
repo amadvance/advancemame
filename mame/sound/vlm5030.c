@@ -449,18 +449,9 @@ static void VLM5030_setup_parameter(struct vlm5030_info* chip, UINT8 param)
 static void VLM5030_restore_state(void* param)
 {
 	struct vlm5030_info* chip = param;
-	int i;
 
-	int interp_effect = FR_SIZE - (chip->interp_count % FR_SIZE);
 	/* restore parameter data */
 	VLM5030_setup_parameter(chip, chip->parameter);
-
-	/* restore current energy,pitch & filter */
-	chip->current_energy = chip->old_energy + (chip->target_energy - chip->old_energy) * interp_effect / FR_SIZE;
-	if (chip->old_pitch > 1)
-		chip->current_pitch = chip->old_pitch + (chip->target_pitch - chip->old_pitch) * interp_effect / FR_SIZE;
-	for (i = 0; i <= 9 ; i++)
-		chip->current_k[i] = chip->old_k[i] + (chip->target_k[i] - chip->old_k[i]) * interp_effect / FR_SIZE;
 }
 
 static void VLM5030_reset(struct vlm5030_info* chip)
@@ -640,6 +631,12 @@ static void* vlm5030_start(int sndindex, int clock, const void* config)
 	state_save_register_item(VLM_NAME, sndindex, chip->target_energy);
 	state_save_register_item(VLM_NAME, sndindex, chip->target_pitch);
 	state_save_register_item_array(VLM_NAME, sndindex, chip->target_k);
+	state_save_register_item(VLM_NAME, sndindex, chip->new_energy);
+	state_save_register_item(VLM_NAME, sndindex, chip->new_pitch);
+	state_save_register_item_array(VLM_NAME, sndindex, chip->new_k);
+	state_save_register_item(VLM_NAME, sndindex, chip->current_energy);
+	state_save_register_item(VLM_NAME, sndindex, chip->current_pitch);
+	state_save_register_item_array(VLM_NAME, sndindex, chip->current_k);
 	state_save_register_item_array(VLM_NAME, sndindex, chip->x);
 	state_save_register_func_postload_ptr(VLM5030_restore_state, chip);
 

@@ -1106,3 +1106,52 @@ static void cd_readblock(UINT32 fad, unsigned char* dat)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+void stvcd_machine_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(cr1);
+	state_save_register_global(cr2);
+	state_save_register_global(cr3);
+	state_save_register_global(cr4);
+	state_save_register_global(hirqmask);
+	state_save_register_global(hirqreg);
+	state_save_register_global(state);
+	state_save_register_global(cd_stat);
+	state_save_register_global(cd_curfad);
+	state_save_register_global(in_buffer);
+	state_save_register_global(oddframe);
+	state_save_register_global(wordsread);
+	state_save_register_global(fadstoplay);
+	state_save_register_global(buffull);
+	state_save_register_global(sectorstore);
+	state_save_register_global(freeblocks);
+	for (i = 0; i < 24; ++i) {
+		state_save_register_item("filters", i, filters[i].mode);
+		state_save_register_item("filters", i, filters[i].chan);
+		state_save_register_item("filters", i, filters[i].smmask);
+		state_save_register_item("filters", i, filters[i].cimask);
+		state_save_register_item("filters", i, filters[i].fid);
+		state_save_register_item("filters", i, filters[i].smval);
+		state_save_register_item("filters", i, filters[i].cival);
+		state_save_register_item("filters", i, filters[i].condtrue);
+		state_save_register_item("filters", i, filters[i].condfalse);
+		state_save_register_item("filters", i, filters[i].fad);
+		state_save_register_item("filters", i, filters[i].range);
+	}
+	state_save_register_global(cddevicenum);
+	state_save_register_global_array(databuf);
+	state_save_register_global(dbufptr);
+	state_save_register_global(dbuflen);
+	state_save_register_item("curroot", 0, curroot.flags);
+	state_save_register_item("curroot", 0, curroot.length);
+	state_save_register_item("curroot", 0, curroot.firstfad);
+	state_save_register_item_array("curroot", 0, curroot.name);
+	state_save_register_global_ptr(curdir);
+	state_save_register_global(numfiles);
+	state_save_register_global(firstfile);
+}
+

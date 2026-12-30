@@ -146,6 +146,38 @@ static void K005289_update(void* param, stream_sample_t** inputs, stream_sample_
 		*buffer++ = info->mixer_lookup[*mix++];
 }
 
+/* the pointers to the waves are computed from the registers */
+static void k005289_postload(void* param)
+{
+	struct k005289_info* info = param;
+
+	info->channel_list[0].wave = &info->sound_prom[32 * info->k005289_A_waveform];
+	info->channel_list[1].wave = &info->sound_prom[32 * info->k005289_B_waveform + 0x100];
+}
+
+/**
+ * Register the state of the chip
+ */
+static void k005289_state_save_register(struct k005289_info* info, int index)
+{
+	int i;
+
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("k005289", index * 2 + i, info->channel_list[i].frequency);
+		state_save_register_item("k005289", index * 2 + i, info->channel_list[i].counter);
+		state_save_register_item("k005289", index * 2 + i, info->channel_list[i].volume);
+	}
+	state_save_register_item("k005289", index, info->k005289_A_frequency);
+	state_save_register_item("k005289", index, info->k005289_B_frequency);
+	state_save_register_item("k005289", index, info->k005289_A_volume);
+	state_save_register_item("k005289", index, info->k005289_B_volume);
+	state_save_register_item("k005289", index, info->k005289_A_waveform);
+	state_save_register_item("k005289", index, info->k005289_B_waveform);
+	state_save_register_item("k005289", index, info->k005289_A_latch);
+	state_save_register_item("k005289", index, info->k005289_B_latch);
+	state_save_register_func_postload_ptr(k005289_postload, info);
+}
+
 static void* k005289_start(int sndindex, int clock, const void* config)
 {
 	k005289_sound_channel* voice;
@@ -179,6 +211,8 @@ static void* k005289_start(int sndindex, int clock, const void* config)
 	voice[1].volume = 0;
 	voice[1].wave = &info->sound_prom[0x100];
 	voice[1].counter = 0;
+
+	k005289_state_save_register(info, sndindex);
 
 	return info;
 }

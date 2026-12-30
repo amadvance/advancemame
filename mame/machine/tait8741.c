@@ -546,3 +546,40 @@ READ8_HANDLER(josvolly_8741_1_r)
 	return josvolly_8741_r(1, offset, 1);
 }
 
+/**
+ * Register the state
+ */
+void tait8741_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("taito8741", i, taito8741[i].toData);
+		state_save_register_item("taito8741", i, taito8741[i].fromData);
+		state_save_register_item("taito8741", i, taito8741[i].fromCmd);
+		state_save_register_item("taito8741", i, taito8741[i].status);
+		state_save_register_item("taito8741", i, taito8741[i].mode);
+		state_save_register_item("taito8741", i, taito8741[i].phase);
+		state_save_register_item_array("taito8741", i, taito8741[i].txd);
+		state_save_register_item_array("taito8741", i, taito8741[i].rxd);
+		state_save_register_item("taito8741", i, taito8741[i].parallelselect);
+		state_save_register_item("taito8741", i, taito8741[i].txpoint);
+		state_save_register_item("taito8741", i, taito8741[i].connect);
+		state_save_register_item("taito8741", i, taito8741[i].pending4a);
+		state_save_register_item("taito8741", i, taito8741[i].serial_out);
+		state_save_register_item("taito8741", i, taito8741[i].coins);
+	}
+	state_save_register_item("tait8741", 0, josvolly_nmi_enable);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("i8741", i, i8741[i].cmd);
+		state_save_register_item("i8741", i, i8741[i].sts);
+		state_save_register_item("i8741", i, i8741[i].txd);
+		state_save_register_item("i8741", i, i8741[i].outport);
+		state_save_register_item("i8741", i, i8741[i].rxd);
+		state_save_register_item("i8741", i, i8741[i].connect);
+		state_save_register_item("i8741", i, i8741[i].rst);
+	}
+	timer_register_callback(taito8741_serial_tx);
+	timer_register_callback(josvolly_8741_tx);
+}
+

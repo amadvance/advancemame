@@ -167,7 +167,7 @@ static int at_keyboard_scancode_set_2_3[] =
 #define AT_KEYBOARD_QUEUE_MAXSIZE 256
 
 typedef struct at_keyboard {
-	AT_KEYBOARD_TYPE type;
+	int type; /* AT_KEYBOARD_TYPE */
 	int on;
 	UINT8 delay; /* 240/60 -> 0,25s */
 	UINT8 repeat; /* 240/ 8 -> 30/s */
@@ -307,6 +307,8 @@ static int at_keyboard_accept_char(unicode_char_t ch);
 static int at_keyboard_charqueue_empty(void);
 #endif
 
+static void pckeybrd_state_save_register(void);
+
 void at_keyboard_init(AT_KEYBOARD_TYPE type)
 {
 	int i;
@@ -339,6 +341,8 @@ void at_keyboard_init(AT_KEYBOARD_TYPE type)
 		at_keyboard_accept_char,
 		at_keyboard_charqueue_empty);
 #endif
+
+	pckeybrd_state_save_register();
 }
 
 void at_keyboard_reset(void)
@@ -1177,4 +1181,24 @@ static int at_keyboard_charqueue_empty(void)
 	return at_keyboard_queue_size() == 0;
 }
 #endif /* MESS */
+
+/**
+ * Register the state
+ */
+static void pckeybrd_state_save_register(void)
+{
+	state_save_register_item("keyboard", 0, keyboard.type);
+	state_save_register_item("keyboard", 0, keyboard.on);
+	state_save_register_item("keyboard", 0, keyboard.delay);
+	state_save_register_item("keyboard", 0, keyboard.repeat);
+	state_save_register_item("keyboard", 0, keyboard.numlock);
+	state_save_register_item_array("keyboard", 0, keyboard.queue);
+	state_save_register_item("keyboard", 0, keyboard.head);
+	state_save_register_item("keyboard", 0, keyboard.tail);
+	state_save_register_item_array("keyboard", 0, keyboard.make);
+	state_save_register_item("keyboard", 0, keyboard.input_state);
+	state_save_register_item("keyboard", 0, keyboard.scan_code_set);
+	state_save_register_item("keyboard", 0, keyboard.last_code);
+	state_save_register_item_array("keyboard", 0, keyboard.ports);
+}
 

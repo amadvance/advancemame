@@ -97,16 +97,6 @@ typedef struct MultiPCM_t {
 
 } MultiPCMT;
 
-static void MultiPCM_postload(void* param)
-{
-	MultiPCMT* mpcm = param;
-	int j;
-	for (j = 0; j < 28; j++) {
-		int inum = mpcm->registers[j][1] | ((mpcm->registers[j][2] & 0x1) << 8);
-		mpcm->Voices[j].pSamp = &mpcm->romptr[mpcm->samples[inum].st];
-	}
-}
-
 static void MultiPCM_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
 	MultiPCMT* mpcm = param;
@@ -288,18 +278,18 @@ static void* multipcm_start(int sndindex, int clock, const void* config)
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].loopst);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].pan);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].vol);
+			state_save_register_item_ptr(mname2, sndindex, mpcm->Voices[v].pSamp);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].ptdelta);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].ptoffset);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].ptsum);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].relamt);
+			state_save_register_item(mname2, sndindex, mpcm->Voices[v].relcount);
 			state_save_register_item(mname2, sndindex, mpcm->Voices[v].relstage);
 		}
 
 		state_save_register_item(mname, sndindex, mpcm->curreg);
 		state_save_register_item(mname, sndindex, mpcm->curvoice);
 	}
-
-	state_save_register_func_postload_ptr(MultiPCM_postload, mpcm);
 
 	return mpcm;
 }

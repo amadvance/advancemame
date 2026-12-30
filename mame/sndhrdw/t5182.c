@@ -285,3 +285,14 @@ ADDRESS_MAP_START(t5182_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x30, 0x30) AM_READ(t5182_coin_r)
 ADDRESS_MAP_END
 
+/**
+ * Register the state
+ */
+void t5182_state_save_register(void)
+{
+	state_save_register_item("t5182", 0, irqstate);
+	state_save_register_item("t5182", 0, semaphore_main);
+	state_save_register_item("t5182", 0, semaphore_snd);
+	timer_register_callback(setirq_callback);
+}
+

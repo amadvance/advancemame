@@ -1184,6 +1184,31 @@ static void tms99xx_init(int index, int clock, const void* config, int (*irqcall
 	}
 #endif
 
+	state_save_register_item("tms99xx", index, I.WP);
+	state_save_register_item("tms99xx", index, I.PC);
+	state_save_register_item("tms99xx", index, I.STATUS);
+	state_save_register_item("tms99xx", index, I.IR);
+	state_save_register_item("tms99xx", index, I.interrupt_pending);
+#if !((TMS99XX_MODEL == TMS9940_ID) || (TMS99XX_MODEL == TMS9985_ID))
+	state_save_register_item("tms99xx", index, I.load_state);
+#endif
+#if (TMS99XX_MODEL == TI990_10_ID) || (TMS99XX_MODEL == TMS9900_ID) || (TMS99XX_MODEL == TMS9980_ID)
+	state_save_register_item("tms99xx", index, I.irq_level);
+	state_save_register_item("tms99xx", index, I.irq_state);
+#elif (TMS99XX_MODEL == TMS9995_ID)
+	state_save_register_item("tms99xx", index, I.irq_level);
+	state_save_register_item("tms99xx", index, I.int_state);
+	state_save_register_item("tms99xx", index, I.int_latch);
+	state_save_register_item_array("tms99xx", index, I.RAM);
+	state_save_register_item("tms99xx", index, I.decrementer_enabled);
+	state_save_register_item("tms99xx", index, I.decrementer_interval);
+	state_save_register_item("tms99xx", index, I.decrementer_count);
+	state_save_register_item("tms99xx", index, I.flag);
+	state_save_register_item("tms99xx", index, I.MID_flag);
+#endif
+	state_save_register_item("tms99xx", index, I.IDLE);
+	state_save_register_item("tms99xx", index, I.disable_interrupt_recognition);
+	state_save_register_item("tms99xx", index, lastparity);
 }
 
 /**

@@ -478,3 +478,32 @@ int ProcessPacket(UINT32 PacketPtr, UINT16* Dest, UINT8* TEXTURE)
 	return 0;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void vrender0_video_state_save_register(void)
+{
+	state_save_register_global_array(InternalPalette);
+	state_save_register_global(LastPalUpdate);
+	state_save_register_item("RenderState", 0, RenderState.Tx);
+	state_save_register_item("RenderState", 0, RenderState.Ty);
+	state_save_register_item("RenderState", 0, RenderState.Txdx);
+	state_save_register_item("RenderState", 0, RenderState.Tydx);
+	state_save_register_item("RenderState", 0, RenderState.Txdy);
+	state_save_register_item("RenderState", 0, RenderState.Tydy);
+	state_save_register_item("RenderState", 0, RenderState.SrcAlphaColor);
+	state_save_register_item("RenderState", 0, RenderState.SrcBlend);
+	state_save_register_item("RenderState", 0, RenderState.DstAlphaColor);
+	state_save_register_item("RenderState", 0, RenderState.DstBlend);
+	state_save_register_item("RenderState", 0, RenderState.ShadeColor);
+	state_save_register_item("RenderState", 0, RenderState.TransColor);
+	state_save_register_item("RenderState", 0, RenderState.TileOffset);
+	state_save_register_item("RenderState", 0, RenderState.FontOffset);
+	state_save_register_item("RenderState", 0, RenderState.PalOffset);
+	state_save_register_item("RenderState", 0, RenderState.PaletteBank);
+	state_save_register_item("RenderState", 0, RenderState.TextureMode);
+	state_save_register_item("RenderState", 0, RenderState.PixelFormat);
+	state_save_register_item("RenderState", 0, RenderState.Width);
+	state_save_register_item("RenderState", 0, RenderState.Height);
+}
+

@@ -355,6 +355,19 @@ void ds2430a_init(int which, double scale, const UINT8* default_data)
 	/* the first 32 bytes are the EEPROM, the last 8 bytes the ROM */
 	memcpy(ds->eeprom, default_data, 0x20);
 	memcpy(ds->rom, default_data + 0x20, 8);
+
+	state_save_register_item("ds2430a", which, ds->data_in);
+	state_save_register_item("ds2430a", which, ds->data_out);
+	state_save_register_item("ds2430a", which, ds->shift_data);
+	state_save_register_item("ds2430a", which, ds->command);
+	state_save_register_item("ds2430a", which, ds->bit_count);
+	state_save_register_item("ds2430a", which, ds->pulse_start_time);
+	state_save_register_item("ds2430a", which, ds->current_state);
+	state_save_register_item_array("ds2430a", which, ds->rom);
+	state_save_register_item_array("ds2430a", which, ds->eeprom);
+	state_save_register_item_array("ds2430a", which, ds->scratchpad);
+	state_save_register_item_array("ds2430a", which, ds->app_scratchpad);
+	state_save_register_item("ds2430a", which, ds->start_address);
 }
 
 int ds2430a_data_r(int which)

@@ -594,3 +594,61 @@ void antic_mode_f_48(VIDEO* video)
 	POST_GFX(48);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void antic_video_state_save_register(void)
+{
+	state_save_register_item("antic", 0, antic.cmd);
+	state_save_register_item("antic", 0, antic.steal_cycles);
+	state_save_register_item("antic", 0, antic.vscrol_old);
+	state_save_register_item("antic", 0, antic.hscrol_old);
+	state_save_register_item("antic", 0, antic.modelines);
+	state_save_register_item("antic", 0, antic.chbase);
+	state_save_register_item("antic", 0, antic.chand);
+	state_save_register_item("antic", 0, antic.chxor);
+	state_save_register_item("antic", 0, antic.scanline);
+	state_save_register_item("antic", 0, antic.pfwidth);
+	state_save_register_item("antic", 0, antic.dpage);
+	state_save_register_item("antic", 0, antic.doffs);
+	state_save_register_item("antic", 0, antic.vpage);
+	state_save_register_item("antic", 0, antic.voffs);
+	state_save_register_item("antic", 0, antic.pmbase_s);
+	state_save_register_item("antic", 0, antic.pmbase_d);
+	state_save_register_item("antic", 0, antic.r.antic00);
+	state_save_register_item("antic", 0, antic.r.antic01);
+	state_save_register_item("antic", 0, antic.r.antic02);
+	state_save_register_item("antic", 0, antic.r.antic03);
+	state_save_register_item("antic", 0, antic.r.antic04);
+	state_save_register_item("antic", 0, antic.r.antic05);
+	state_save_register_item("antic", 0, antic.r.antic06);
+	state_save_register_item("antic", 0, antic.r.antic07);
+	state_save_register_item("antic", 0, antic.r.antic08);
+	state_save_register_item("antic", 0, antic.r.antic09);
+	state_save_register_item("antic", 0, antic.r.antic0a);
+	state_save_register_item("antic", 0, antic.r.vcount);
+	state_save_register_item("antic", 0, antic.r.penh);
+	state_save_register_item("antic", 0, antic.r.penv);
+	state_save_register_item("antic", 0, antic.r.antic0e);
+	state_save_register_item("antic", 0, antic.r.nmist);
+	state_save_register_item("antic", 0, antic.w.dmactl);
+	state_save_register_item("antic", 0, antic.w.chactl);
+	state_save_register_item("antic", 0, antic.w.dlistl);
+	state_save_register_item("antic", 0, antic.w.dlisth);
+	state_save_register_item("antic", 0, antic.w.hscrol);
+	state_save_register_item("antic", 0, antic.w.vscrol);
+	state_save_register_item("antic", 0, antic.w.pmbasl);
+	state_save_register_item("antic", 0, antic.w.pmbash);
+	state_save_register_item("antic", 0, antic.w.chbasl);
+	state_save_register_item("antic", 0, antic.w.chbash);
+	state_save_register_item("antic", 0, antic.w.wsync);
+	state_save_register_item("antic", 0, antic.w.antic0b);
+	state_save_register_item("antic", 0, antic.w.antic0c);
+	state_save_register_item("antic", 0, antic.w.antic0d);
+	state_save_register_item("antic", 0, antic.w.nmien);
+	state_save_register_item("antic", 0, antic.w.nmires);
+	state_save_register_item_array("antic", 0, antic.cclock);
+	state_save_register_item_array("antic", 0, antic.pmbits);
+	state_save_register_item_array("antic", 0, antic.color_lookup);
+}
+

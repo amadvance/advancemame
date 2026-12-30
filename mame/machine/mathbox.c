@@ -272,3 +272,12 @@ READ8_HANDLER(mb_hi_r)
 	return (mb_result >> 8) & 0xff;
 }
 
+/**
+ * Register the state
+ */
+void mathbox_state_save_register(void)
+{
+	state_save_register_item_array("mathbox", 0, mb_reg);
+	state_save_register_item("mathbox", 0, mb_result);
+}
+

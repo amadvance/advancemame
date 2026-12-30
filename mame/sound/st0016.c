@@ -114,6 +114,16 @@ static void st0016_update(void* param, stream_sample_t** inputs, stream_sample_t
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void st0016_state_save_register(struct st0016_info* info, int index)
+{
+	state_save_register_item_array("st0016", index, info->vpos);
+	state_save_register_item_array("st0016", index, info->frac);
+	state_save_register_item_array("st0016", index, info->lponce);
+}
+
 static void* st0016_start(int sndindex, int clock, const void* config)
 {
 	const struct ST0016interface* intf = config;
@@ -125,6 +135,8 @@ static void* st0016_start(int sndindex, int clock, const void* config)
 	info->sound_ram = intf->p_soundram;
 
 	info->stream = stream_create(0, 2, 44100, info, st0016_update);
+
+	st0016_state_save_register(info, sndindex);
 
 	return info;
 }

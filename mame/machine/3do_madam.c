@@ -2100,3 +2100,92 @@ static void mult_start_process_w(offs_t offset, u32 data, u32 mem_mask)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+void m3do_madam_machine_state_save_register(void)
+{
+	state_save_register_item("3do_madam", 0, m_revision);
+	state_save_register_item("3do_madam", 0, m_msysbits);
+	state_save_register_item("3do_madam", 0, m_mctl);
+	state_save_register_item("3do_madam", 0, m_sltime);
+	state_save_register_item("3do_madam", 0, m_abortbits);
+	state_save_register_item("3do_madam", 0, m_privbits);
+	state_save_register_item("3do_madam", 0, m_statbits);
+	state_save_register_item("3do_madam", 0, m_diag);
+	state_save_register_item("3do_madam", 0, m_ccobctl0);
+	state_save_register_item("3do_madam", 0, m_ppmpc);
+	state_save_register_item("3do_madam", 0, m_regctl0);
+	state_save_register_item("3do_madam", 0, m_regctl1);
+	state_save_register_item("3do_madam", 0, m_regctl2);
+	state_save_register_item("3do_madam", 0, m_regctl3);
+	state_save_register_item("3do_madam", 0, m_xyposh);
+	state_save_register_item("3do_madam", 0, m_xyposl);
+	state_save_register_item("3do_madam", 0, m_linedxyh);
+	state_save_register_item("3do_madam", 0, m_linedxyl);
+	state_save_register_item("3do_madam", 0, m_dxyh);
+	state_save_register_item("3do_madam", 0, m_dxyl);
+	state_save_register_item("3do_madam", 0, m_ddxyh);
+	state_save_register_item("3do_madam", 0, m_ddxyl);
+	state_save_register_item_array("3do_madam", 0, m_pip);
+	state_save_register_item_array("3do_madam", 0, m_fence);
+	state_save_register_item_array("3do_madam", 0, m_mmu);
+	state_save_register_item_2d_array("3do_madam", 0, m_dma);
+	state_save_register_item_array("3do_madam", 0, m_mult);
+	state_save_register_item("3do_madam", 0, m_mult_control);
+	state_save_register_item("3do_madam", 0, m_display_hclocks);
+	state_save_register_item("m_vdlp", 0, m_vdlp.address);
+	state_save_register_item("m_vdlp", 0, m_vdlp.scanlines);
+	state_save_register_item("m_vdlp", 0, m_vdlp.modulo);
+	state_save_register_item("m_vdlp", 0, m_vdlp.fb_address);
+	state_save_register_item("m_vdlp", 0, m_vdlp.y_dest);
+	state_save_register_item("m_vdlp", 0, m_vdlp.y_src);
+	state_save_register_item("m_vdlp", 0, m_vdlp.link);
+	state_save_register_item("m_cel_master_sw", 0, m_cel_master_sw.v_output_force_high);
+	state_save_register_item("m_cel_master_sw", 0, m_cel_master_sw.v_output_mask);
+	state_save_register_item("m_cel_master_sw", 0, m_cel_master_sw.v_output_bit);
+	state_save_register_item("m_cel", 0, m_cel.address);
+	state_save_register_item("m_cel", 0, m_cel.current_ccb);
+	state_save_register_item("m_cel", 0, m_cel.pluta);
+	state_save_register_item("m_cel", 0, m_cel.next_ptr);
+	state_save_register_item("m_cel", 0, m_cel.source_ptr);
+	state_save_register_item("m_cel", 0, m_cel.plut_ptr);
+	state_save_register_item("m_cel", 0, m_cel.xpos);
+	state_save_register_item("m_cel", 0, m_cel.ypos);
+	state_save_register_item("m_cel", 0, m_cel.hdx);
+	state_save_register_item("m_cel", 0, m_cel.hdy);
+	state_save_register_item("m_cel", 0, m_cel.vdx);
+	state_save_register_item("m_cel", 0, m_cel.vdy);
+	state_save_register_item("m_cel", 0, m_cel.hddx);
+	state_save_register_item("m_cel", 0, m_cel.hddy);
+	state_save_register_item("m_cel", 0, m_cel.pixc);
+	state_save_register_item("m_cel", 0, m_cel.pre0);
+	state_save_register_item("m_cel", 0, m_cel.pre1);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_1s);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_ms);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_mf);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_df);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_2s);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_av);
+	state_save_register_item_array("m_cel", 0, m_cel.pixc_2d);
+	state_save_register_item("m_cel", 0, m_cel.pover_force_high);
+	state_save_register_item("m_cel", 0, m_cel.pover_mask);
+	state_save_register_item_ptr("m_cel", 0, m_cel.buffer);
+	state_save_register_item_array("m_regis", 0, m_regis.fb_pitch);
+	state_save_register_item("m_regis", 0, m_regis.xclip);
+	state_save_register_item("m_regis", 0, m_regis.yclip);
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_vdlp.fetch), sizeof(m_vdlp.fetch));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_vdlp.video_dma), sizeof(m_vdlp.video_dma));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel_master_sw.ascall), sizeof(m_cel_master_sw.ascall));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.state), sizeof(m_cel.state));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.skip), sizeof(m_cel.skip));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.last), sizeof(m_cel.last));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.ccbpre), sizeof(m_cel.ccbpre));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.packed), sizeof(m_cel.packed));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.bgnd), sizeof(m_cel.bgnd));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.useav), sizeof(m_cel.useav));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.pxor), sizeof(m_cel.pxor));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.plutpos), sizeof(m_cel.plutpos));
+	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_dma_exp_enable), sizeof(m_dma_exp_enable));
+}
+

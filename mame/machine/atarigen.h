@@ -208,5 +208,7 @@ void atarigen_blend_gfx(int gfx0, int gfx1, int mask0, int mask1);
  * PH? - does it use the palette hack?
  */
 
+void atarigen_state_save_register(void);
+
 #endif
 

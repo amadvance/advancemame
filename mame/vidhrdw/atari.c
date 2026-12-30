@@ -692,6 +692,8 @@ static void cclk_init(void)
 	}
 }
 
+static void atari_video_state_save_register(void);
+
 /**
  * atari_vh_start
  * Initialize the ATARI800 video emulation
@@ -749,6 +751,10 @@ VIDEO_START(atari)
 		memset(antic.video[i], 0, sizeof(VIDEO));
 	}
 
+	state_save_register_global(atari_frame_counter);
+	state_save_register_global(tv_artifacts);
+	atari_video_state_save_register();
+
 	return video_start_generic_bitmapped();
 }
 
@@ -779,6 +785,7 @@ VIDEO_UPDATE(atari)
 }
 
 static renderer_function antic_renderer = antic_mode_0_xx;
+static int antic_renderer_index;
 
 static void artifacts_gfx(UINT8* src, UINT8* dst, int width)
 {
@@ -1461,5 +1468,42 @@ void a800xl_interrupt(void)
 void a5200_interrupt(void)
 {
 	generic_atari_interrupt(a5200_handle_keypads, 4);
+}
+
+/**
+ * Convert the renderer to its position in the table, that can be saved
+ */
+static void antic_renderer_presave(void)
+{
+	int i;
+
+	antic_renderer_index = -1;
+	for (i = 0; i < 2 * 19 * 5; ++i) {
+		if (renderer[i / (19 * 5)][i / 5 % 19][i % 5] == antic_renderer) {
+			antic_renderer_index = i;
+			break;
+		}
+	}
+}
+
+static void antic_renderer_postload(void)
+{
+	int i = antic_renderer_index;
+
+	antic_renderer = i < 0 ? antic_mode_0_xx : renderer[i / (19 * 5)][i / 5 % 19][i % 5];
+}
+
+/**
+ * Register the state of the display list processing
+ */
+static void atari_video_state_save_register(void)
+{
+	state_save_register_global(antic_renderer_index);
+	state_save_register_func_presave(antic_renderer_presave);
+	state_save_register_func_postload(antic_renderer_postload);
+	timer_register_callback(antic_line_done);
+	timer_register_callback(antic_steal_cycles);
+	timer_register_callback(antic_issue_dli);
+	timer_register_callback(antic_scanline_render);
 }
 

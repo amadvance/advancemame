@@ -204,6 +204,59 @@ VIDEO_START(tia)
 	if (helper[1] == NULL)
 		return 1;
 
+	state_save_register_global(frame_cycles);
+	state_save_register_global(paddle_cycles);
+	state_save_register_global(horzP0);
+	state_save_register_global(horzP1);
+	state_save_register_global(horzM0);
+	state_save_register_global(horzM1);
+	state_save_register_global(horzBL);
+	state_save_register_global(current_bitmap);
+	state_save_register_global(prev_x);
+	state_save_register_global(prev_y);
+	state_save_register_global(VSYNC);
+	state_save_register_global(VBLANK);
+	state_save_register_global(COLUP0);
+	state_save_register_global(COLUP1);
+	state_save_register_global(COLUBK);
+	state_save_register_global(COLUPF);
+	state_save_register_global(CTRLPF);
+	state_save_register_global(GRP0);
+	state_save_register_global(GRP1);
+	state_save_register_global(REFP0);
+	state_save_register_global(REFP1);
+	state_save_register_global(HMP0);
+	state_save_register_global(HMP1);
+	state_save_register_global(HMM0);
+	state_save_register_global(HMM1);
+	state_save_register_global(HMBL);
+	state_save_register_global(VDELP0);
+	state_save_register_global(VDELP1);
+	state_save_register_global(VDELBL);
+	state_save_register_global(NUSIZ0);
+	state_save_register_global(NUSIZ1);
+	state_save_register_global(ENAM0);
+	state_save_register_global(ENAM1);
+	state_save_register_global(ENABL);
+	state_save_register_global(CXM0P);
+	state_save_register_global(CXM1P);
+	state_save_register_global(CXP0FB);
+	state_save_register_global(CXP1FB);
+	state_save_register_global(CXM0FB);
+	state_save_register_global(CXM1FB);
+	state_save_register_global(CXBLPF);
+	state_save_register_global(CXPPMM);
+	state_save_register_global(RESMP0);
+	state_save_register_global(RESMP1);
+	state_save_register_global(PF0);
+	state_save_register_global(PF1);
+	state_save_register_global(PF2);
+	state_save_register_global(INPT4);
+	state_save_register_global(INPT5);
+	state_save_register_global(prevGRP0);
+	state_save_register_global(prevGRP1);
+	state_save_register_global(prevENABL);
+
 	return 0;
 }
 

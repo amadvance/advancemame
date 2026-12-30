@@ -115,7 +115,7 @@ static UINT8 update_mul = 0;
 #define DEBUG_DSP 0
 #endif
 
-static char dasm_buffer[100];
+static INT8 dasm_buffer[100];
 #if DEBUG_DSP
 static FILE* log_file = NULL;
 #endif
@@ -1155,5 +1155,39 @@ void dsp_dasm_opcode(UINT32 op, char* buffer)
 		}
 		break;
 	}
+}
+
+/**
+ * Register the state of the machine
+ */
+void scudsp_machine_state_save_register(void)
+{
+	state_save_register_item("dsp_reg", 0, dsp_reg.pc);
+	state_save_register_item("dsp_reg", 0, dsp_reg.delay);
+	state_save_register_item("dsp_reg", 0, dsp_reg.top);
+	state_save_register_item("dsp_reg", 0, dsp_reg.lop);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ct0);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ct1);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ct2);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ct3);
+	state_save_register_item_array("dsp_reg", 0, dsp_reg.md0);
+	state_save_register_item_array("dsp_reg", 0, dsp_reg.md1);
+	state_save_register_item_array("dsp_reg", 0, dsp_reg.md2);
+	state_save_register_item_array("dsp_reg", 0, dsp_reg.md3);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ra);
+	state_save_register_item("dsp_reg", 0, dsp_reg.mul);
+	state_save_register_item("dsp_reg", 0, dsp_reg.alu);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ra0);
+	state_save_register_item("dsp_reg", 0, dsp_reg.wa0);
+	state_save_register_item_array("dsp_reg", 0, dsp_reg.internal_prg);
+	state_save_register_global(opcode);
+	state_save_register_global(update_mul);
+	state_save_register_global_array(dasm_buffer);
+	state_save_register_item("dsp_reg", 0, dsp_reg.rx.ui);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ry.ui);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ph.ui);
+	state_save_register_item("dsp_reg", 0, dsp_reg.pl.ui);
+	state_save_register_item("dsp_reg", 0, dsp_reg.ach.ui);
+	state_save_register_item("dsp_reg", 0, dsp_reg.acl.ui);
 }
 

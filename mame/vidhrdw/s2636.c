@@ -91,6 +91,16 @@ unsigned char s2636_3_dirty[4];
 int s2636_x_offset = 0;
 int s2636_y_offset = 0;
 
+/**
+ * Decode again the sprites after loading a state
+ */
+void s2636_postload(void)
+{
+	memset(s2636_1_dirty, 1, sizeof(s2636_1_dirty));
+	memset(s2636_2_dirty, 1, sizeof(s2636_2_dirty));
+	memset(s2636_3_dirty, 1, sizeof(s2636_3_dirty));
+}
+
 void s2636_w(unsigned char* workram, int offset, int data, unsigned char* dirty)
 {
 	if (workram[offset] != data) {

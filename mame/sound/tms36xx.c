@@ -482,6 +482,27 @@ void tms3617_enable_w(int chip, int enable)
 	tms3617_enable(tms, enable);
 }
 
+/**
+ * Register the state of the chip
+ */
+static void tms36xx_state_save_register(struct TMS36XX* tms, int index)
+{
+	state_save_register_item("tms36xx", index, tms->octave);
+	state_save_register_item("tms36xx", index, tms->tune_counter);
+	state_save_register_item("tms36xx", index, tms->note_counter);
+	state_save_register_item("tms36xx", index, tms->voices);
+	state_save_register_item("tms36xx", index, tms->shift);
+	state_save_register_item_array("tms36xx", index, tms->vol);
+	state_save_register_item_array("tms36xx", index, tms->vol_counter);
+	state_save_register_item_array("tms36xx", index, tms->counter);
+	state_save_register_item_array("tms36xx", index, tms->frequency);
+	state_save_register_item("tms36xx", index, tms->output);
+	state_save_register_item("tms36xx", index, tms->enable);
+	state_save_register_item("tms36xx", index, tms->tune_num);
+	state_save_register_item("tms36xx", index, tms->tune_ofs);
+	state_save_register_item("tms36xx", index, tms->tune_max);
+}
+
 static void* tms36xx_start(int sndindex, int clock, const void* config)
 {
 	int j;
@@ -512,6 +533,8 @@ static void* tms36xx_start(int sndindex, int clock, const void* config)
 		tms->decay[0], tms->decay[1], tms->decay[2],
 		tms->decay[3], tms->decay[4], tms->decay[5]));
 	LOG(("TMS36xx speed         %d\n", tms->speed));
+
+	tms36xx_state_save_register(tms, sndindex);
 
 	return tms;
 }

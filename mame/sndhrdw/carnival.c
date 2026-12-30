@@ -69,7 +69,7 @@ void carnival_sh_start(void)
 	psgBus = 0;
 	psgData = 0;
 
-	state_save_register_global(port1State);
+	state_save_register_item("carnival", 0, port1State);
 	state_save_register_global(port2State);
 	state_save_register_global(psgBus);
 	state_save_register_global(psgData);

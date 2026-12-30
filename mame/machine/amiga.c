@@ -1333,3 +1333,12 @@ WRITE16_HANDLER(amiga_autoconfig_w)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+void amiga_machine_state_save_register(void)
+{
+	state_save_register_global_ptr(cur_autoconfig);
+	timer_register_callback(amiga_serial_sent);
+}
+

@@ -18,6 +18,10 @@ static int sound_signal = 0;
 static int volume = 0;
 static int noise = 0;
 
+/* state of the functions */
+static int geebee_sound_update_vcarry = 0;
+static int geebee_sound_update_vcount = 0;
+
 static void volume_decay(int param)
 {
 	if (--volume < 0)
@@ -55,19 +59,17 @@ WRITE8_HANDLER(geebee_sound_w)
 
 static void geebee_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	static int vcarry = 0;
-	static int vcount = 0;
 	stream_sample_t* buffer = outputs[0];
 
 	while (length--) {
 		*buffer++ = sound_signal;
 		/* 1V = HSYNC = 18.432MHz / 3 / 2 / 384 = 8000Hz */
-		vcarry -= 18432000 / 3 / 2 / 384;
-		while (vcarry < 0) {
-			vcarry += Machine->sample_rate;
-			vcount++;
+		geebee_sound_update_vcarry -= 18432000 / 3 / 2 / 384;
+		while (geebee_sound_update_vcarry < 0) {
+			geebee_sound_update_vcarry += Machine->sample_rate;
+			geebee_sound_update_vcount++;
 			/* noise clocked with raising edge of 2V */
-			if ((vcount & 3) == 2) {
+			if ((geebee_sound_update_vcount & 3) == 2) {
 				/* bit0 = bit0 ^ !bit10 */
 				if ((noise & 1) == ((noise >> 10) & 1))
 					noise = ((noise << 1) & 0xfffe) | 1;
@@ -76,25 +78,25 @@ static void geebee_sound_update(void* param, stream_sample_t** inputs, stream_sa
 			}
 			switch (sound_latch & 7) {
 			case 0 : /* 4V */
-				sound_signal = (vcount & 0x04) ? decay[volume] : 0;
+				sound_signal = (geebee_sound_update_vcount & 0x04) ? decay[volume] : 0;
 				break;
 			case 1 : /* 8V */
-				sound_signal = (vcount & 0x08) ? decay[volume] : 0;
+				sound_signal = (geebee_sound_update_vcount & 0x08) ? decay[volume] : 0;
 				break;
 			case 2 : /* 16V */
-				sound_signal = (vcount & 0x10) ? decay[volume] : 0;
+				sound_signal = (geebee_sound_update_vcount & 0x10) ? decay[volume] : 0;
 				break;
 			case 3 : /* 32V */
-				sound_signal = (vcount & 0x20) ? decay[volume] : 0;
+				sound_signal = (geebee_sound_update_vcount & 0x20) ? decay[volume] : 0;
 				break;
 			case 4 : /* TONE1 */
-				sound_signal = !(vcount & 0x01) && !(vcount & 0x10) ? decay[volume] : 0;
+				sound_signal = !(geebee_sound_update_vcount & 0x01) && !(geebee_sound_update_vcount & 0x10) ? decay[volume] : 0;
 				break;
 			case 5 : /* TONE2 */
-				sound_signal = !(vcount & 0x02) && !(vcount & 0x20) ? decay[volume] : 0;
+				sound_signal = !(geebee_sound_update_vcount & 0x02) && !(geebee_sound_update_vcount & 0x20) ? decay[volume] : 0;
 				break;
 			case 6 : /* TONE3 */
-				sound_signal = !(vcount & 0x04) && !(vcount & 0x40) ? decay[volume] : 0;
+				sound_signal = !(geebee_sound_update_vcount & 0x04) && !(geebee_sound_update_vcount & 0x40) ? decay[volume] : 0;
 				break;
 			default : /* NOISE */
 				  /* QH of 74164 #4V */
@@ -117,5 +119,18 @@ void* geebee_sh_start(int clock, const struct CustomSound_interface* config)
 
 	volume_timer = timer_alloc(volume_decay);
 	return auto_malloc(1);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void geebee_sound_state_save_register(void)
+{
+	state_save_register_item("geebee", 0, sound_latch);
+	state_save_register_item("geebee", 0, sound_signal);
+	state_save_register_item("geebee", 0, volume);
+	state_save_register_item("geebee", 0, noise);
+	state_save_register_item("geebee", 0, geebee_sound_update_vcarry);
+	state_save_register_item("geebee", 0, geebee_sound_update_vcount);
 }
 

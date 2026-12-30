@@ -312,3 +312,11 @@ VIDEO_UPDATE(desertdn)
 	graphics_bank = 0;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void thepit_video_state_save_register(void)
+{
+	state_save_register_global(graphics_bank);
+}
+

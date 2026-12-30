@@ -34,3 +34,5 @@ extern int read_from_norm(void);
 
 extern void send_to_vid(int data);
 
+void acia6850_state_save_register(void);
+

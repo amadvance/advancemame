@@ -64,23 +64,23 @@ struct voice_registers {
 };
 
 typedef struct {
-	long ptoffset;
-	long pos;
-	long key;
+	INT32 ptoffset;
+	INT32 pos;
+	INT32 key;
 	/* --work */
-	long lastdt;
-	long prevdt;
-	long dltdt;
+	INT32 lastdt;
+	INT32 prevdt;
+	INT32 dltdt;
 	/* --reg */
-	long rvol;
-	long lvol;
-	long frequency;
-	long bank;
-	long mode;
+	INT32 rvol;
+	INT32 lvol;
+	INT32 frequency;
+	INT32 bank;
+	INT32 mode;
 
-	long sample_start;
-	long sample_end;
-	long sample_loop;
+	INT32 sample_start;
+	INT32 sample_end;
+	INT32 sample_loop;
 } VOICE;
 
 struct c140_info {
@@ -410,6 +410,32 @@ static void update_stereo(void* param, stream_sample_t** inputs, stream_sample_t
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void c140_state_save_register(struct c140_info* info, int index)
+{
+	int i;
+
+	state_save_register_item_array("c140", index, info->REG);
+	for (i = 0; i < 24; ++i) {
+		state_save_register_item("c140", index * 24 + i, info->voi[i].ptoffset);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].pos);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].key);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].lastdt);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].prevdt);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].dltdt);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].rvol);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].lvol);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].frequency);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].bank);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].mode);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].sample_start);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].sample_end);
+		state_save_register_item("c140", index * 24 + i, info->voi[i].sample_loop);
+	}
+}
+
 static void* c140_start(int sndindex, int clock, const void* config)
 {
 	const struct C140interface* intf = config;
@@ -446,6 +472,9 @@ static void* c140_start(int sndindex, int clock, const void* config)
 	/* allocate a pair of buffers to mix into - 1 second's worth should be more than enough */
 	info->mixer_buffer_left = auto_malloc(2 * sizeof(INT16) * info->sample_rate);
 	info->mixer_buffer_right = info->mixer_buffer_left + info->sample_rate;
+
+	c140_state_save_register(info, sndindex);
+
 	return info;
 }
 

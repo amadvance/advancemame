@@ -619,6 +619,10 @@ static void register_for_save(struct POKEYregisters* chip, int index)
 	state_save_register_item("pokey", index, chip->SKCTL);
 }
 
+static void pokey_serin_ready(void* param);
+static void pokey_serout_ready(void* param);
+static void pokey_serout_complete(void* param);
+
 static void* pokey_start(int sndindex, int clock, const void* config)
 {
 	int sample_rate = OUTPUT_NATIVE ? clock : Machine->sample_rate;
@@ -664,6 +668,11 @@ static void* pokey_start(int sndindex, int clock, const void* config)
 	chip->ptimer[5] = timer_alloc_ptr(pokey_pot_trigger_5, chip);
 	chip->ptimer[6] = timer_alloc_ptr(pokey_pot_trigger_6, chip);
 	chip->ptimer[7] = timer_alloc_ptr(pokey_pot_trigger_7, chip);
+
+	/* the temporary timers of the serial port */
+	timer_register_callback_ptr(pokey_serout_ready, chip);
+	timer_register_callback_ptr(pokey_serout_complete, chip);
+	timer_register_callback_ptr(pokey_serin_ready, chip);
 
 	chip->pot_r[0] = chip->intf.pot_r[0];
 	chip->pot_r[1] = chip->intf.pot_r[1];

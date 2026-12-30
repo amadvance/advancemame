@@ -141,3 +141,10 @@ VIDEO_UPDATE(iremm15)
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
 
+VIDEO_START(skychut)
+{
+	state_save_register_global(bottomline);
+
+	return video_start_generic();
+}
+

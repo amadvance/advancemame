@@ -3220,7 +3220,6 @@ static void sh2_init(int index, int clock, const void* config, int (*irqcallback
 	state_save_register_item("sh2", index, sh2.mach);
 	state_save_register_item("sh2", index, sh2.macl);
 	state_save_register_item_array("sh2", index, sh2.r);
-	state_save_register_item("sh2", index, sh2.ea);
 	state_save_register_item("sh2", index, sh2.delay);
 	state_save_register_item("sh2", index, sh2.cpu_off);
 	state_save_register_item("sh2", index, sh2.dvsr);

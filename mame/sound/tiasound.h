@@ -31,6 +31,7 @@
 #ifndef TIASOUND_H
 #define TIASOUND_H
 
+void tia_sound_state_save_register(void* chip, int index);
 void* tia_sound_init(int clock, int sample_rate, int gain);
 void tia_sound_free(void* chip);
 void tia_process(void* chip, stream_sample_t* buffer, int length);

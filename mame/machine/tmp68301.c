@@ -94,6 +94,8 @@ void tmp68301_update_timer(int i)
 	}
 }
 
+static void tmp68301_state_save_register(void);
+
 MACHINE_RESET(tmp68301)
 {
 	int i;
@@ -104,6 +106,8 @@ MACHINE_RESET(tmp68301)
 		tmp68301_IE[i] = 0;
 
 	cpunum_set_irq_callback(0, tmp68301_irq_callback);
+
+	tmp68301_state_save_register();
 }
 
 /**
@@ -161,4 +165,13 @@ WRITE16_HANDLER(tmp68301_regs_w)
 void tmp68301_external_interrupt_0()    { tmp68301_IE[0] = 1; update_irq_state(); }
 void tmp68301_external_interrupt_1()    { tmp68301_IE[1] = 1; update_irq_state(); }
 void tmp68301_external_interrupt_2()    { tmp68301_IE[2] = 1; update_irq_state(); }
+
+/**
+ * Register the state
+ */
+static void tmp68301_state_save_register(void)
+{
+	state_save_register_item_array("tmp68301", 0, tmp68301_IE);
+	state_save_register_item_array("tmp68301", 0, tmp68301_irq_vector);
+}
 

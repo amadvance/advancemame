@@ -173,3 +173,22 @@ void TTL74148_config(int which, const struct TTL74148_interface* intf)
 	chips[which].last_enable_output = -1;
 }
 
+/**
+ * Register the state
+ */
+void TTL74148_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < sizeof(chips) / sizeof(chips[0]); ++i) {
+		state_save_register_item_array("chips", i, chips[i].input_lines);
+		state_save_register_item("chips", i, chips[i].enable_input);
+		state_save_register_item("chips", i, chips[i].output);
+		state_save_register_item("chips", i, chips[i].output_valid);
+		state_save_register_item("chips", i, chips[i].enable_output);
+		state_save_register_item("chips", i, chips[i].last_output);
+		state_save_register_item("chips", i, chips[i].last_output_valid);
+		state_save_register_item("chips", i, chips[i].last_enable_output);
+	}
+}
+

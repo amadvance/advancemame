@@ -190,6 +190,30 @@ void K053260_update(void* param, stream_sample_t** inputs, stream_sample_t** buf
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void k053260_state_save_register(struct K053260_chip_def* ic, int index)
+{
+	int i;
+
+	state_save_register_item("k053260", index, ic->mode);
+	state_save_register_item_array("k053260", index, ic->regs);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].rate);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].size);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].start);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].bank);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].volume);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].play);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].pan);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].pos);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].loop);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].ppcm);
+		state_save_register_item("k053260", index * 4 + i, ic->channels[i].ppcm_data);
+	}
+}
+
 static void* k053260_start(int sndindex, int clock, const void* config)
 {
 	struct K053260_chip_def* ic;
@@ -219,6 +243,8 @@ static void* k053260_start(int sndindex, int clock, const void* config)
 	/* setup SH1 timer if necessary */
 	if (ic->intf->irq)
 		timer_pulse(TIME_IN_HZ((clock / 32)), 0, ic->intf->irq);
+
+	k053260_state_save_register(ic, sndindex);
 
 	return ic;
 }

@@ -335,9 +335,54 @@ static unsigned g65816_dasm(char* buffer, unsigned pc)
 #endif
 }
 
+/**
+ * Select again the functions of the mode set by the flags
+ */
+static void g65816_postload(void)
+{
+	if (FLAG_E)
+		g65816i_set_execution_mode(EXECUTION_MODE_E);
+	else
+		g65816i_set_execution_mode((FLAG_M ? 2 : 0) | (FLAG_X ? 1 : 0));
+}
+
+/**
+ * Register the state
+ */
+static void g65816_state_save_register(int index)
+{
+	state_save_register_item("g65816", index, g65816i_cpu.a);
+	state_save_register_item("g65816", index, g65816i_cpu.b);
+	state_save_register_item("g65816", index, g65816i_cpu.x);
+	state_save_register_item("g65816", index, g65816i_cpu.y);
+	state_save_register_item("g65816", index, g65816i_cpu.s);
+	state_save_register_item("g65816", index, g65816i_cpu.pc);
+	state_save_register_item("g65816", index, g65816i_cpu.ppc);
+	state_save_register_item("g65816", index, g65816i_cpu.pb);
+	state_save_register_item("g65816", index, g65816i_cpu.db);
+	state_save_register_item("g65816", index, g65816i_cpu.d);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_e);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_m);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_x);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_n);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_v);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_d);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_i);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_z);
+	state_save_register_item("g65816", index, g65816i_cpu.flag_c);
+	state_save_register_item("g65816", index, g65816i_cpu.line_irq);
+	state_save_register_item("g65816", index, g65816i_cpu.line_nmi);
+	state_save_register_item("g65816", index, g65816i_cpu.ir);
+	state_save_register_item("g65816", index, g65816i_cpu.irq_delay);
+	state_save_register_item("g65816", index, g65816i_cpu.stopped);
+	state_save_register_func_postload(g65816_postload);
+}
+
 static void g65816_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	g65816_set_irq_callback(irqcallback);
+
+	g65816_state_save_register(index);
 }
 
 static void g65816_set_info(UINT32 state, union cpuinfo* info)

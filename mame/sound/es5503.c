@@ -171,6 +171,32 @@ static void es5503_pcm_update(void* param, stream_sample_t** inputs, stream_samp
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void es5503_state_save_register(ES5503Chip* chip, int index)
+{
+	int i;
+
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].freq);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].wtsize);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].control);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].vol);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].data);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].wavetblpointer);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].wavetblsize);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].resolution);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].accumulator);
+		state_save_register_item("es5503", index * 32 + i, chip->oscillators[i].irqpend);
+	}
+	state_save_register_item_array("es5503", index, chip->docram);
+	state_save_register_item("es5503", index, chip->index);
+	state_save_register_item("es5503", index, chip->irqpending);
+	state_save_register_item("es5503", index, chip->lastirqosc);
+	state_save_register_item("es5503", index, chip->oscsenabled);
+}
+
 static void* es5503_start(int sndindex, int clock, const void* config)
 {
 	const struct ES5503interface* intf;
@@ -197,6 +223,8 @@ static void* es5503_start(int sndindex, int clock, const void* config)
 	chip->oscsenabled = 1;
 
 	chip->stream = stream_create(0, 2, 26320, chip, es5503_pcm_update);
+
+	es5503_state_save_register(chip, sndindex);
 
 	return chip;
 }

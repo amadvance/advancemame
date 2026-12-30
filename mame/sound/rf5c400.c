@@ -41,6 +41,8 @@ struct rf5c400_info {
 
 static int volume_table[256];
 
+static UINT16 rf5c400_status = 0;
+
 enum {
 	RF5C400_FLG_LOOP                = 0x1000, /* loop ? */
 };
@@ -98,6 +100,31 @@ static void rf5c400_update(void* param, stream_sample_t** inputs, stream_sample_
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void rf5c400_state_save_register(struct rf5c400_info* info, int index)
+{
+	int i;
+
+	state_save_register_item("rf5c400", index, rf5c400_status);
+	state_save_register_item("rf5c400", index, info->current_channel);
+	state_save_register_item("rf5c400", index, info->keyon_channel);
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].start);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].end);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].pos);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].step);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].keyon);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].volume);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].type);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].pan);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].flag);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].sysflag);
+		state_save_register_item("rf5c400", index * 32 + i, info->channels[i].keyflag);
+	}
+}
+
 static void rf5c400_init_chip(struct rf5c400_info* info, int sndindex)
 {
 	UINT16* sample;
@@ -124,6 +151,8 @@ static void rf5c400_init_chip(struct rf5c400_info* info, int sndindex)
 	}
 
 	info->stream = stream_create(0, 2, Machine->sample_rate, info, rf5c400_update);
+
+	rf5c400_state_save_register(info, sndindex);
 }
 
 static void* rf5c400_start(int sndindex, int clock, const void* config)
@@ -140,7 +169,6 @@ static void* rf5c400_start(int sndindex, int clock, const void* config)
 	return info;
 }
 
-static UINT16 rf5c400_status = 0;
 static UINT16 rf5c400_r(int chipnum, int offset)
 {
 	switch (offset) {

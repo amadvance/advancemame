@@ -127,6 +127,7 @@ typedef struct {
 	UINT32 Incr; /* frequency counter step       */
 	UINT8 FB; /* feedback shift value         */
 	INT32* connect; /* slot output pointer          */
+	INT32 connect_index; /* index of connect, used only by the save states */
 	INT32 op1_out[2]; /* slot1 output for feedback    */
 	UINT8 CON; /* connection (algorithm) type  */
 
@@ -2497,4 +2498,125 @@ void YMF262UpdateOne(void* _chip, OPL3SAMPLE** buffers, int length)
 
 }
 #endif /* BUILD_YMF262 */
+
+/**
+ * Before a save the pointers to the outputs are converted to an index:
+ * 0 for phase_modulation, 1 for phase_modulation2 and the others for the channels
+ */
+static void OPL3_presave(void* param)
+{
+	OPL3* chip = param;
+	int ch, slot;
+
+	for (ch = 0; ch < 18; ch++)
+		for (slot = 0; slot < 2; slot++) {
+			OPL3_SLOT* SLOT = &chip->P_CH[ch].SLOT[slot];
+
+			if (SLOT->connect == &phase_modulation)
+				SLOT->connect_index = 0;
+			else if (SLOT->connect == &phase_modulation2)
+				SLOT->connect_index = 1;
+			else
+				SLOT->connect_index = SLOT->connect ? 2 + (SLOT->connect - chanout) : -1;
+		}
+}
+
+static void OPL3_postload(void* param)
+{
+	OPL3* chip = param;
+	int ch, slot;
+
+	for (ch = 0; ch < 18; ch++)
+		for (slot = 0; slot < 2; slot++) {
+			OPL3_SLOT* SLOT = &chip->P_CH[ch].SLOT[slot];
+
+			if (SLOT->connect_index == 0)
+				SLOT->connect = &phase_modulation;
+			else if (SLOT->connect_index == 1)
+				SLOT->connect = &phase_modulation2;
+			else
+				SLOT->connect = SLOT->connect_index >= 2 ? &chanout[SLOT->connect_index - 2] : 0;
+		}
+}
+
+/**
+ * Register the state of the chip, that is allocated without auto_malloc()
+ */
+void YMF262SaveState(void* param, const char* name, int index)
+{
+	OPL3* chip = param;
+	char state_name[32];
+	int ch, slot;
+
+	for (ch = 0; ch < 18; ch++) {
+		OPL3_CH* CH = &chip->P_CH[ch];
+
+		snprintf(state_name, sizeof(state_name), "%s.CH%d", name, ch);
+		state_save_register_item(state_name, index, CH->block_fnum);
+		state_save_register_item(state_name, index, CH->fc);
+		state_save_register_item(state_name, index, CH->ksl_base);
+		state_save_register_item(state_name, index, CH->kcode);
+		state_save_register_item(state_name, index, CH->extended);
+
+		for (slot = 0; slot < 2; slot++) {
+			OPL3_SLOT* SLOT = &CH->SLOT[slot];
+
+			snprintf(state_name, sizeof(state_name), "%s.CH%d.SLOT%d", name, ch, slot);
+			state_save_register_item(state_name, index, SLOT->ar);
+			state_save_register_item(state_name, index, SLOT->dr);
+			state_save_register_item(state_name, index, SLOT->rr);
+			state_save_register_item(state_name, index, SLOT->KSR);
+			state_save_register_item(state_name, index, SLOT->ksl);
+			state_save_register_item(state_name, index, SLOT->ksr);
+			state_save_register_item(state_name, index, SLOT->mul);
+			state_save_register_item(state_name, index, SLOT->Cnt);
+			state_save_register_item(state_name, index, SLOT->Incr);
+			state_save_register_item(state_name, index, SLOT->FB);
+			state_save_register_item(state_name, index, SLOT->connect_index);
+			state_save_register_item_array(state_name, index, SLOT->op1_out);
+			state_save_register_item(state_name, index, SLOT->CON);
+			state_save_register_item(state_name, index, SLOT->eg_type);
+			state_save_register_item(state_name, index, SLOT->state);
+			state_save_register_item(state_name, index, SLOT->TL);
+			state_save_register_item(state_name, index, SLOT->TLL);
+			state_save_register_item(state_name, index, SLOT->volume);
+			state_save_register_item(state_name, index, SLOT->sl);
+			state_save_register_item(state_name, index, SLOT->eg_m_ar);
+			state_save_register_item(state_name, index, SLOT->eg_sh_ar);
+			state_save_register_item(state_name, index, SLOT->eg_sel_ar);
+			state_save_register_item(state_name, index, SLOT->eg_m_dr);
+			state_save_register_item(state_name, index, SLOT->eg_sh_dr);
+			state_save_register_item(state_name, index, SLOT->eg_sel_dr);
+			state_save_register_item(state_name, index, SLOT->eg_m_rr);
+			state_save_register_item(state_name, index, SLOT->eg_sh_rr);
+			state_save_register_item(state_name, index, SLOT->eg_sel_rr);
+			state_save_register_item(state_name, index, SLOT->key);
+			state_save_register_item(state_name, index, SLOT->AMmask);
+			state_save_register_item(state_name, index, SLOT->vib);
+			state_save_register_item(state_name, index, SLOT->waveform_number);
+			state_save_register_item(state_name, index, SLOT->wavetable);
+		}
+	}
+
+	state_save_register_item_array(name, index, chip->pan);
+	state_save_register_item_array(name, index, chip->pan_ctrl_value);
+	state_save_register_item(name, index, chip->eg_cnt);
+	state_save_register_item(name, index, chip->eg_timer);
+	state_save_register_item(name, index, chip->lfo_am_depth);
+	state_save_register_item(name, index, chip->lfo_pm_depth_range);
+	state_save_register_item(name, index, chip->lfo_am_cnt);
+	state_save_register_item(name, index, chip->lfo_pm_cnt);
+	state_save_register_item(name, index, chip->noise_rng);
+	state_save_register_item(name, index, chip->noise_p);
+	state_save_register_item(name, index, chip->OPL3_mode);
+	state_save_register_item(name, index, chip->rhythm);
+	state_save_register_item_array(name, index, chip->T);
+	state_save_register_item_array(name, index, chip->st);
+	state_save_register_item(name, index, chip->address);
+	state_save_register_item(name, index, chip->status);
+	state_save_register_item(name, index, chip->statusmask);
+	state_save_register_item(name, index, chip->nts);
+	state_save_register_func_presave_ptr(OPL3_presave, chip);
+	state_save_register_func_postload_ptr(OPL3_postload, chip);
+}
 

@@ -312,6 +312,29 @@ static const int vector_elements_2[16][8] =
 	{ 7, 7, 7, 7, 7, 7, 7, 7 },
 };
 
+/**
+ * Register the state
+ */
+static void rsp_state_save_register(int index)
+{
+	int i;
+
+	state_save_register_item("rsp", index, rsp.pc);
+	state_save_register_item_array("rsp", index, rsp.r);
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item_array("rsp", index * 32 + i, rsp.v[i].d);
+	}
+	state_save_register_item_array("rsp", index, rsp.flag);
+	state_save_register_item("rsp", index, rsp.sr);
+	state_save_register_item_array("rsp", index, rsp.accum);
+	state_save_register_item("rsp", index, rsp.square_root_res);
+	state_save_register_item("rsp", index, rsp.square_root_high);
+	state_save_register_item("rsp", index, rsp.reciprocal_res);
+	state_save_register_item("rsp", index, rsp.reciprocal_high);
+	state_save_register_item("rsp", index, rsp.ppc);
+	state_save_register_item("rsp", index, rsp.nextpc);
+}
+
 static void rsp_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
 
@@ -322,6 +345,8 @@ static void rsp_init(int index, int clock, const void* _config, int (*irqcallbac
 	rsp.irq_callback = irqcallback;
 
 	rsp.sr = RSP_STATUS_HALT;
+
+	rsp_state_save_register(index);
 }
 
 static void rsp_exit(void)

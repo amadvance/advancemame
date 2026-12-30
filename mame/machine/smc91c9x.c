@@ -121,10 +121,14 @@ static struct smc91c94_data ethernet;
 
 static void update_ethernet_irq(void);
 
+static void smc91c9x_state_save_register(void);
+
 void smc91c94_init(struct smc91c9x_interface* config)
 {
 	ethernet.irq_handler = config->irq_handler;
 	ethernet.link_unconnected = 0;
+
+	smc91c9x_state_save_register();
 }
 
 /**
@@ -644,5 +648,25 @@ WRITE16_HANDLER(smc91c94_w)
 		update_ethernet_irq();
 		break;
 	}
+}
+
+/**
+ * Register the state
+ */
+static void smc91c9x_state_save_register(void)
+{
+	state_save_register_item_array("smc91c9x", 0, ethernet.reg);
+	state_save_register_item_array("smc91c9x", 0, ethernet.regmask);
+	state_save_register_item("smc91c9x", 0, ethernet.link_unconnected);
+	state_save_register_item("smc91c9x", 0, ethernet.irq_state);
+	state_save_register_item_array("smc91c9x", 0, ethernet.buffer);
+	state_save_register_item("smc91c9x", 0, ethernet.alloc_tx);
+	state_save_register_item("smc91c9x", 0, ethernet.alloc_rx);
+	state_save_register_item_array("smc91c9x", 0, ethernet.comp_tx);
+	state_save_register_item("smc91c9x", 0, ethernet.comp_tx_count);
+	state_save_register_item_array("smc91c9x", 0, ethernet.comp_rx);
+	state_save_register_item("smc91c9x", 0, ethernet.comp_rx_count);
+	state_save_register_item("smc91c9x", 0, ethernet.sent);
+	state_save_register_item("smc91c9x", 0, ethernet.recd);
 }
 

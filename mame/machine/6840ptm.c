@@ -127,6 +127,18 @@ void ptm6840_config(int which, const ptm6840_interface* intf)
 	ptm[which].timer2 = timer_alloc(ptm6840_t2_timeout);
 	ptm[which].timer3 = timer_alloc(ptm6840_t3_timeout);
 	ptm6840_reset(which);
+
+	state_save_register_item_array("ptm6840", which, ptm[which].control_reg);
+	state_save_register_item_array("ptm6840", which, ptm[which].lsb_latch);
+	state_save_register_item_array("ptm6840", which, ptm[which].msb_latch);
+	state_save_register_item_array("ptm6840", which, ptm[which].lsb_counter);
+	state_save_register_item_array("ptm6840", which, ptm[which].msb_counter);
+	state_save_register_item_array("ptm6840", which, ptm[which].output);
+	state_save_register_item_array("ptm6840", which, ptm[which].input);
+	state_save_register_item_array("ptm6840", which, ptm[which].clock);
+	state_save_register_item("ptm6840", which, ptm[which].status_reg);
+	state_save_register_item("ptm6840", which, ptm[which].lsb_buffer);
+	state_save_register_item("ptm6840", which, ptm[which].msb_buffer);
 }
 
 /**

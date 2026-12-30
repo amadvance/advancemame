@@ -54,3 +54,5 @@ WRITE16_HANDLER(segaic16_compare_timer_1_w);
 
 void segaic16_memory_mapper_set_decrypted(UINT8* base);
 
+void segaic16_machine_state_save_register(void);
+

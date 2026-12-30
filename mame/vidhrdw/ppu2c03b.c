@@ -185,6 +185,52 @@ static gfx_layout ppu_charlayout =
 	16 * 8 /* every char takes 16 consecutive bytes */
 };
 
+/**
+ * Decode again all the characters
+ */
+static void ppu2c03b_postload(int num)
+{
+	memset(chips[num].dirtychar, 1, CHARGEN_NUM_CHARS);
+	chips[num].chars_are_dirty = 1;
+}
+
+/**
+ * Register the state of a chip
+ */
+static void ppu2c03b_state_save_register(int num)
+{
+	ppu2c03b_chip* chip = &chips[num];
+
+	state_save_register_item_pointer("ppu2c03b", num, chip->videoram, VIDEORAM_SIZE);
+	state_save_register_item_pointer("ppu2c03b", num, chip->spriteram, SPRITERAM_SIZE);
+	state_save_register_item_pointer("ppu2c03b", num, chip->colortable_mono, sizeof(default_colortable_mono) / sizeof(default_colortable_mono[0]));
+	state_save_register_item_pointer("ppu2c03b", num, Machine->gfx[intf->gfx_layout_number[num]]->colortable, sizeof(default_colortable_mono) / sizeof(default_colortable_mono[0]));
+	state_save_register_item_array("ppu2c03b", num, chip->regs);
+	state_save_register_item_array("ppu2c03b", num, chip->nes_vram);
+	state_save_register_bitmap("ppu2c03b", num, "chip->bitmap", chip->bitmap);
+	state_save_register_item("ppu2c03b", num, chip->scanline);
+	state_save_register_item("ppu2c03b", num, chip->refresh_data);
+	state_save_register_item("ppu2c03b", num, chip->refresh_latch);
+	state_save_register_item("ppu2c03b", num, chip->x_fine);
+	state_save_register_item("ppu2c03b", num, chip->toggle);
+	state_save_register_item("ppu2c03b", num, chip->add);
+	state_save_register_item("ppu2c03b", num, chip->videoram_addr);
+	state_save_register_item("ppu2c03b", num, chip->videoram_addr_latch);
+	state_save_register_item("ppu2c03b", num, chip->videoram_data_latch);
+	state_save_register_item("ppu2c03b", num, chip->tile_page);
+	state_save_register_item("ppu2c03b", num, chip->sprite_page);
+	state_save_register_item("ppu2c03b", num, chip->back_color);
+	state_save_register_item("ppu2c03b", num, chip->scan_scale);
+	state_save_register_item("ppu2c03b", num, chip->scanlines_per_frame);
+	state_save_register_item("ppu2c03b", num, chip->vblank_delay);
+	state_save_register_item("ppu2c03b", num, chip->nmi_delay);
+	state_save_register_item_ptr("ppu2c03b", num, chip->ppu_page[0]);
+	state_save_register_item_ptr("ppu2c03b", num, chip->ppu_page[1]);
+	state_save_register_item_ptr("ppu2c03b", num, chip->ppu_page[2]);
+	state_save_register_item_ptr("ppu2c03b", num, chip->ppu_page[3]);
+	state_save_register_func_postload_int(ppu2c03b_postload, num);
+}
+
 void ppu2c03b_init(const ppu2c03b_interface* interface)
 {
 	int i;
@@ -255,6 +301,8 @@ void ppu2c03b_init(const ppu2c03b_interface* interface)
 
 		/* setup our videoram handlers based on mirroring */
 		ppu2c03b_set_mirroring(i, intf->mirroring[i]);
+
+		ppu2c03b_state_save_register(i);
 	}
 }
 

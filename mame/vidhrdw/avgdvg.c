@@ -1052,6 +1052,8 @@ MACHINE_RESET(avgdvg)
 	avgdvg_reset_w(0, 0);
 }
 
+static void avgdvg_state_save_register(void);
+
 static int avgdvg_init(void)
 {
 	xmin = Machine->visible_area.min_x;
@@ -1069,6 +1071,8 @@ static int avgdvg_init(void)
 	vg_run_timer = timer_alloc(run_state_machine);
 
 	add_reset_callback(machine_reset_avgdvg);
+
+	avgdvg_state_save_register();
 
 	return video_start_vector();
 }
@@ -1286,5 +1290,44 @@ VIDEO_START(avg_redbaron)
 VIDEO_START(avg_alphaone)
 {
 	return video_start_avg_mhavoc();
+}
+
+/**
+ * Register the state
+ */
+static void avgdvg_state_save_register(void)
+{
+	state_save_register_item("avgdvg", 0, flip_x);
+	state_save_register_item("avgdvg", 0, flip_y);
+	state_save_register_item("avgdvg", 0, nvect);
+	state_save_register_item("vgd", 0, vgd.pc);
+	state_save_register_item("vgd", 0, vgd.sp);
+	state_save_register_item("vgd", 0, vgd.dvx);
+	state_save_register_item("vgd", 0, vgd.dvy);
+	state_save_register_item("vgd", 0, vgd.dvy12);
+	state_save_register_item("vgd", 0, vgd.timer);
+	state_save_register_item_array("vgd", 0, vgd.stack);
+	state_save_register_item("vgd", 0, vgd.data);
+	state_save_register_item("vgd", 0, vgd.state_latch);
+	state_save_register_item("vgd", 0, vgd.int_latch);
+	state_save_register_item("vgd", 0, vgd.scale);
+	state_save_register_item("vgd", 0, vgd.bin_scale);
+	state_save_register_item("vgd", 0, vgd.intensity);
+	state_save_register_item("vgd", 0, vgd.color);
+	state_save_register_item("vgd", 0, vgd.enspkl);
+	state_save_register_item("vgd", 0, vgd.map);
+	state_save_register_item("vgd", 0, vgd.hst);
+	state_save_register_item("vgd", 0, vgd.lst);
+	state_save_register_item("vgd", 0, vgd.izblank);
+	state_save_register_item("vgd", 0, vgd.op);
+	state_save_register_item("vgd", 0, vgd.halt);
+	state_save_register_item("vgd", 0, vgd.sync_halt);
+	state_save_register_item("vgd", 0, vgd.xpos);
+	state_save_register_item("vgd", 0, vgd.ypos);
+	state_save_register_item("vgd", 0, vgd.clipx_min);
+	state_save_register_item("vgd", 0, vgd.clipy_min);
+	state_save_register_item("vgd", 0, vgd.clipx_max);
+	state_save_register_item("vgd", 0, vgd.clipy_max);
+	state_save_register_item_pointer("vectbuf", 0, ((UINT32*)vectbuf), MAXVECT * (sizeof(vectbuf[0]) / sizeof(UINT32)));
 }
 

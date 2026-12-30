@@ -505,3 +505,22 @@ WRITE16_HANDLER(vidcard_uart_tx_w)
 
 }
 
+/**
+ * Register the state
+ */
+void acia6850_state_save_register(void)
+{
+	state_save_register_item("6850acia", 0, m6850_irq_state);
+	state_save_register_item("6850acia", 0, uart1_status);
+	state_save_register_item("6850acia", 0, uart2_status);
+	state_save_register_item("6850acia", 0, vid_data_from_norm);
+	state_save_register_item("6850acia", 0, vid_normdata);
+	state_save_register_item("6850acia", 0, norm_data_from_vid);
+	state_save_register_item("6850acia", 0, norm_viddata);
+	state_save_register_item("6850acia", 0, vid_acia_triggered);
+	state_save_register_item("6850acia", 0, vid_uart_status);
+	state_save_register_item("6850acia", 0, norm_uart_status);
+	state_save_register_item("6850acia", 0, aciadata);
+	state_save_register_item("6850acia", 0, ctrl);
+}
+

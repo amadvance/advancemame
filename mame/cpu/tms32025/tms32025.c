@@ -214,6 +214,10 @@ typedef struct /* Page 3-6 (45) shows all registers */
 	int (*irq_callback)(int irqline);
 	UINT16* datamap_save[16];
 	UINT16* pgmmap_save[12];
+
+	/* blocks of the internal RAM in the maps, 0xff if not mapped, used only in the save states */
+	UINT8 datamap_block[16];
+	UINT8 pgmmap_block[12];
 } tms32025_Regs;
 
 static tms32025_Regs R;
@@ -1683,6 +1687,31 @@ static opcode_fn opcode_CE_subset[256] =
 /*F8*/ illegal, illegal, illegal, illegal, illegal, illegal, illegal, illegal
 };
 
+static UINT8 tms32025_block(const UINT16* ptr)
+{
+	return ptr ? (ptr - R.intRAM) / 0x80 : 0xff;
+}
+
+static void tms32025_presave(void)
+{
+	int i;
+
+	for (i = 0; i < 16; ++i)
+		R.datamap_block[i] = tms32025_block(tms32025_datamap[i]);
+	for (i = 0; i < 12; ++i)
+		R.pgmmap_block[i] = tms32025_block(tms32025_pgmmap[500 + i]);
+}
+
+static void tms32025_postload(void)
+{
+	int i;
+
+	for (i = 0; i < 16; ++i)
+		tms32025_datamap[i] = R.datamap_block[i] != 0xff ? &R.intRAM[R.datamap_block[i] * 0x80] : 0;
+	for (i = 0; i < 12; ++i)
+		tms32025_pgmmap[500 + i] = R.pgmmap_block[i] != 0xff ? &R.intRAM[R.pgmmap_block[i] * 0x80] : 0;
+}
+
 static void tms32025_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	R.intRAM = auto_malloc(0x800 * 2);
@@ -1720,6 +1749,16 @@ static void tms32025_init(int index, int clock, const void* config, int (*irqcal
 	state_save_register_item("tms32025", index, R.external_mem_access);
 	state_save_register_item("tms32025", index, R.init_load_addr);
 	state_save_register_item("tms32025", index, R.PREVPC);
+	state_save_register_item("tms32025", index, R.opcode.d);
+	state_save_register_item("tms32025", index, R.tms32025_irq_cycles);
+	state_save_register_item("tms32025", index, R.tms32025_dec_cycles);
+	state_save_register_item("tms32025", index, oldacc.d);
+	state_save_register_item("tms32025", index, memaccess);
+	state_save_register_item_pointer("tms32025", index, R.intRAM, 0x800);
+	state_save_register_item_array("tms32025", index, R.datamap_block);
+	state_save_register_item_array("tms32025", index, R.pgmmap_block);
+	state_save_register_func_presave(tms32025_presave);
+	state_save_register_func_postload(tms32025_postload);
 }
 
 /**

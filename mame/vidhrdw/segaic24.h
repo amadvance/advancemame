@@ -49,5 +49,7 @@ int sys24_mixer_get_reg(int reg);
 WRITE16_HANDLER(sys24_mixer_w);
 READ16_HANDLER(sys24_mixer_r);
 
+void segaic24_state_save_register(void);
+
 #endif
 

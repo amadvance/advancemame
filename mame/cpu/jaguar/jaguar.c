@@ -342,14 +342,33 @@ static void init_tables(void)
 			}
 }
 
+/**
+ * Select again the register bank of the loaded state
+ *
+ * The two banks are saved as they are mapped, then only the pointers must
+ * follow. They cannot be changed with update_register_banks(), because it
+ * swaps also the contents when the running bank was the other one.
+ */
+static void jaguar_postload(void)
+{
+	int bank = jaguar.FLAGS & RPAGEFLAG;
+
+	if (jaguar.FLAGS & IFLAG)
+		bank = 0;
+
+	jaguar.b0 = bank ? jaguar.a : jaguar.r;
+	jaguar.b1 = bank ? jaguar.r : jaguar.a;
+}
+
 static void jaguar_state_register(int index, const char* type)
 {
 	state_save_register_item_array(type, index, jaguar.r);
 	state_save_register_item_array(type, index, jaguar.a);
 	state_save_register_item_array(type, index, jaguar.ctrl);
 	state_save_register_item(type, index, jaguar.ppc);
-	state_save_register_func_postload(update_register_banks);
-	state_save_register_func_postload(check_irqs);
+	state_save_register_item(type, index, jaguar.accum);
+	state_save_register_item(type, index, jaguar.interrupt_cycles);
+	state_save_register_func_postload(jaguar_postload);
 }
 
 static void jaguargpu_init(int index, int clock, const void* _config, int (*irqcallback)(int))

@@ -2443,6 +2443,36 @@ static WRITE8_HANDLER(t90_internal_registers_w)
 	T90.internal_registers[offset] = data;
 }
 
+/**
+ * Register the state
+ */
+static void tlcs90_state_save_register(int index)
+{
+	state_save_register_item("tlcs90", index, T90.prvpc);
+	state_save_register_item("tlcs90", index, T90.pc);
+	state_save_register_item("tlcs90", index, T90.sp);
+	state_save_register_item("tlcs90", index, T90.af);
+	state_save_register_item("tlcs90", index, T90.bc);
+	state_save_register_item("tlcs90", index, T90.de);
+	state_save_register_item("tlcs90", index, T90.hl);
+	state_save_register_item("tlcs90", index, T90.ix);
+	state_save_register_item("tlcs90", index, T90.iy);
+	state_save_register_item("tlcs90", index, T90.af2);
+	state_save_register_item("tlcs90", index, T90.bc2);
+	state_save_register_item("tlcs90", index, T90.de2);
+	state_save_register_item("tlcs90", index, T90.hl2);
+	state_save_register_item("tlcs90", index, T90.halt);
+	state_save_register_item("tlcs90", index, T90.after_EI);
+	state_save_register_item("tlcs90", index, T90.irq_state);
+	state_save_register_item("tlcs90", index, T90.irq_mask);
+	state_save_register_item("tlcs90", index, T90.extra_cycles);
+	state_save_register_item_array("tlcs90", index, T90.internal_registers);
+	state_save_register_item("tlcs90", index, T90.ixbase);
+	state_save_register_item("tlcs90", index, T90.iybase);
+	state_save_register_item_array("tlcs90", index, T90.timer_value);
+	state_save_register_item("tlcs90", index, T90.timer4_value);
+}
+
 static void t90_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	int i, p;
@@ -2481,6 +2511,8 @@ static void t90_init(int index, int clock, const void* config, int (*irqcallback
 		T90.timer[i] = timer_alloc(t90_timer_callback);
 
 	T90.timer[4] = timer_alloc(t90_timer4_callback);
+
+	tlcs90_state_save_register(index);
 }
 
 static ADDRESS_MAP_START(tmp90840_mem, ADDRESS_SPACE_PROGRAM, 8)

@@ -468,6 +468,8 @@ static void usb_stream_update(void* param, stream_sample_t** inputs, stream_samp
 	}
 }
 
+static void segasnd_state_save_register(void);
+
 void* usb_start(int clock, const struct CustomSound_interface* config)
 {
 	filter_state temp;
@@ -510,6 +512,8 @@ void* usb_start(int clock, const struct CustomSound_interface* config)
 	configure_filter(&usb.noise_filters[4], 33e3, 0.1e-6);
 
 	configure_filter(&usb.final_filter, 100e3, 4.7e-6);
+
+	segasnd_state_save_register();
 
 	return usb.stream;
 }
@@ -665,4 +669,64 @@ MACHINE_DRIVER_START(sega_universal_sound_board_rom)
 	MDRV_CPU_MODIFY("usb")
 	MDRV_CPU_PROGRAM_MAP(usb_map_rom, 0)
 MACHINE_DRIVER_END
+
+/**
+ * Register the state
+ */
+static void segasnd_state_save_register(void)
+{
+	int i, j;
+
+	state_save_register_item("segasnd", 0, speech_latch);
+	state_save_register_item("segasnd", 0, speech_t0);
+	state_save_register_item("segasnd", 0, speech_p2);
+	state_save_register_item("segasnd", 0, speech_drq);
+	state_save_register_item("usb", 0, usb.cpunum);
+	state_save_register_item("usb", 0, usb.in_latch);
+	state_save_register_item("usb", 0, usb.out_latch);
+	state_save_register_item("usb", 0, usb.last_p2_value);
+	state_save_register_item_pointer("usb", 0, usb.work_ram, 0x400);
+	state_save_register_item("usb", 0, usb.work_ram_bank);
+	state_save_register_item("usb", 0, usb.t1_clock);
+	state_save_register_item("usb", 0, usb.t1_clock_mask);
+	for (i = 0; i < 3; ++i) {
+		for (j = 0; j < 3; ++j) {
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].holding);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].latchmode);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].latchtoggle);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].clockmode);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].bcdmode);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].output);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].lastgate);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].gate);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].subcount);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].count);
+			state_save_register_item("usb", i * 3 + j, usb.timer_group[i].chan[j].remain);
+		}
+		state_save_register_item_array("usb", i, usb.timer_group[i].env);
+		for (j = 0; j < 2; ++j) {
+			state_save_register_item("usb", i * 2 + j, usb.timer_group[i].chan_filter[j].capval);
+			state_save_register_item("usb", i * 2 + j, usb.timer_group[i].chan_filter[j].exponent);
+		}
+		state_save_register_item("usb", i, usb.timer_group[i].gate1.capval);
+		state_save_register_item("usb", i, usb.timer_group[i].gate1.exponent);
+		state_save_register_item("usb", i, usb.timer_group[i].gate2.capval);
+		state_save_register_item("usb", i, usb.timer_group[i].gate2.exponent);
+		state_save_register_item("usb", i, usb.timer_group[i].config);
+	}
+	state_save_register_item_array("usb", 0, usb.timer_mode);
+	state_save_register_item("usb", 0, usb.noise_shift);
+	state_save_register_item("usb", 0, usb.noise_state);
+	state_save_register_item("usb", 0, usb.noise_subcount);
+	state_save_register_item_array("usb", 0, usb.gate_rc1_exp);
+	state_save_register_item_array("usb", 0, usb.gate_rc2_exp);
+	state_save_register_item("usb", 0, usb.final_filter.capval);
+	state_save_register_item("usb", 0, usb.final_filter.exponent);
+	for (i = 0; i < 5; ++i) {
+		state_save_register_item("usb", i, usb.noise_filters[i].capval);
+		state_save_register_item("usb", i, usb.noise_filters[i].exponent);
+	}
+	timer_register_callback(delayed_speech_w);
+	timer_register_callback(delayed_usb_data_w);
+}
 

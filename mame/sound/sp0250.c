@@ -176,6 +176,32 @@ static void sp0250_update(void* param, stream_sample_t** inputs, stream_sample_t
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void sp0250_state_save_register(struct sp0250* sp, int index)
+{
+	int i;
+
+	state_save_register_item("sp0250", index, sp->amp);
+	state_save_register_item("sp0250", index, sp->pitch);
+	state_save_register_item("sp0250", index, sp->repeat);
+	state_save_register_item("sp0250", index, sp->pcount);
+	state_save_register_item("sp0250", index, sp->rcount);
+	state_save_register_item("sp0250", index, sp->playing);
+	state_save_register_item("sp0250", index, sp->RNG);
+	state_save_register_item("sp0250", index, sp->voiced);
+	state_save_register_item_array("sp0250", index, sp->fifo);
+	state_save_register_item("sp0250", index, sp->fifo_pos);
+
+	for (i = 0; i < 6; ++i) {
+		state_save_register_item("sp0250", index * 6 + i, sp->filter[i].F);
+		state_save_register_item("sp0250", index * 6 + i, sp->filter[i].B);
+		state_save_register_item("sp0250", index * 6 + i, sp->filter[i].z1);
+		state_save_register_item("sp0250", index * 6 + i, sp->filter[i].z2);
+	}
+}
+
 static void* sp0250_start(int sndindex, int clock, const void* config)
 {
 	const struct sp0250_interface* intf = config;
@@ -189,6 +215,8 @@ static void* sp0250_start(int sndindex, int clock, const void* config)
 	timer_pulse_ptr(TIME_IN_HZ(clock / CLOCK_DIVIDER), sp, sp0250_timer_tick);
 
 	sp->stream = stream_create(0, 1, clock / CLOCK_DIVIDER, sp, sp0250_update);
+
+	sp0250_state_save_register(sp, sndindex);
 
 	return sp;
 }

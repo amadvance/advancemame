@@ -52,6 +52,8 @@ static void* ym2413_start(int sndindex, int clock, const void* config)
 
 	YM2413SetUpdateHandler(info->chip, _stream_update, info);
 
+	YM2413SaveState(info->chip, "ym2413", sndindex);
+
 	return info;
 
 }

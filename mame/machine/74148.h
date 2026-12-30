@@ -55,5 +55,7 @@ int TTL74148_output_r(int which);
 int TTL74148_output_valid_r(int which);
 int TTL74148_enable_output_r(int which);
 
+void TTL74148_state_save_register(void);
+
 #endif
 

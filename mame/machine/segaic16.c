@@ -48,9 +48,11 @@ static struct compare_timer_chip compare_timer[2];
 
 static void update_memory_mapping(struct memory_mapper_chip* chip);
 
+/* state of the functions */
+static UINT8 segaic16_open_bus_recurse = 0;
+
 READ16_HANDLER(segaic16_open_bus_r)
 {
-	static UINT8 recurse = 0;
 	UINT16 result;
 
 	/* Unmapped memory returns the last word on the data bus, which is almost always the opcode */
@@ -62,13 +64,13 @@ READ16_HANDLER(segaic16_open_bus_r)
 	/* return the prefetched value. */
 
 	/* prevent recursion */
-	if (recurse)
+	if (segaic16_open_bus_recurse)
 		return 0xffff;
 
 	/* read original encrypted memory at that address */
-	recurse = 1;
+	segaic16_open_bus_recurse = 1;
 	result = program_read_word_16be(activecpu_get_pc());
-	recurse = 0;
+	segaic16_open_bus_recurse = 0;
 	return result;
 }
 
@@ -597,5 +599,31 @@ WRITE16_HANDLER(segaic16_compare_timer_0_w)
 WRITE16_HANDLER(segaic16_compare_timer_1_w)
 {
 	compare_timer_w(1, offset, data, mem_mask);
+}
+
+/**
+ * Register the state
+ */
+void segaic16_machine_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item_array("segaic16", 0, memory_mapper.regs);
+	state_save_register_item("segaic16", 0, memory_mapper.cpunum);
+	state_save_register_item("segaic16", 0, segaic16_open_bus_recurse);
+
+	for (i = 0; i < sizeof(multiply) / sizeof(multiply[0]); ++i) {
+		state_save_register_item_array("multiply", i, multiply[i].regs);
+	}
+
+	for (i = 0; i < sizeof(divide) / sizeof(divide[0]); ++i) {
+		state_save_register_item_array("divide", i, divide[i].regs);
+	}
+
+	for (i = 0; i < sizeof(compare_timer) / sizeof(compare_timer[0]); ++i) {
+		state_save_register_item_array("compare_timer", i, compare_timer[i].regs);
+		state_save_register_item("compare_timer", i, compare_timer[i].counter);
+		state_save_register_item("compare_timer", i, compare_timer[i].bit);
+	}
 }
 

@@ -400,10 +400,49 @@ static void init_tables(void)
 	}
 }
 
+/**
+ * Take the registers from the table used at run time
+ */
+static void asap_presave(void)
+{
+	memcpy(&asap.r[0], &src2val[REGBASE], 32 * sizeof(UINT32));
+}
+
+/**
+ * Put the registers loaded in the table used at run time
+ */
+static void asap_postload(void)
+{
+	memcpy(&src2val[REGBASE], &asap.r[0], 32 * sizeof(UINT32));
+}
+
+/**
+ * Register the state
+ */
+static void asap_state_save_register(int index)
+{
+	state_save_register_item_array("asap", index, asap.r);
+	state_save_register_item("asap", index, asap.pc);
+	state_save_register_item("asap", index, asap.pflag);
+	state_save_register_item("asap", index, asap.iflag);
+	state_save_register_item("asap", index, asap.cflag);
+	state_save_register_item("asap", index, asap.vflag);
+	state_save_register_item("asap", index, asap.znflag);
+	state_save_register_item("asap", index, asap.op);
+	state_save_register_item("asap", index, asap.ppc);
+	state_save_register_item("asap", index, asap.nextpc);
+	state_save_register_item("asap", index, asap.irq_state);
+	state_save_register_item("asap", index, asap.interrupt_cycles);
+	state_save_register_func_presave(asap_presave);
+	state_save_register_func_postload(asap_postload);
+}
+
 static void asap_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	init_tables();
 	asap.irq_callback = irqcallback;
+
+	asap_state_save_register(index);
 }
 
 static void asap_reset(void)

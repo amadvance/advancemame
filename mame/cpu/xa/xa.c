@@ -5086,11 +5086,50 @@ static void xa_sfr_write_byte(u32 addr, u8 data)
 	case 0x5e : sfr_WFEED2_w(data); break;
 	}
 }
+
+/**
+ * Register the state
+ */
+static void xa_state_save_register(int index)
+{
+	state_save_register_item("xa", index, m_im);
+	state_save_register_item("xa", index, m_rs);
+	state_save_register_item("xa", index, m_zflag);
+	state_save_register_item("xa", index, m_nflag);
+	state_save_register_item("xa", index, m_vflag);
+	state_save_register_item("xa", index, m_cflag);
+	state_save_register_item("xa", index, m_acflag);
+	state_save_register_item("xa", index, m_sm_flag);
+	state_save_register_item("xa", index, m_tm_flag);
+	state_save_register_item("xa", index, m_p_flag);
+	state_save_register_item("xa", index, m_f0_flag);
+	state_save_register_item("xa", index, m_f1_flag);
+	state_save_register_item("xa", index, m_pc);
+	state_save_register_item("xa", index, m_pagezeromode);
+	state_save_register_item("xa", index, m_USP);
+	state_save_register_item("xa", index, m_SSP);
+	state_save_register_item("xa", index, m_WDCON);
+	state_save_register_item("xa", index, m_SCR);
+	state_save_register_item("xa", index, m_IEL);
+	state_save_register_item("xa", index, m_PSWL);
+	state_save_register_item("xa", index, m_PSWH);
+	state_save_register_item("xa", index, m_regbank);
+	state_save_register_item_array("xa", index, m_PxCFGA);
+	state_save_register_item_array("xa", index, m_PxCFGB);
+	state_save_register_item("xa", index, m_in_interrupt);
+	state_save_register_item("xa", index, m_irq_pending);
+	state_save_register_item_array("xa", index, m_regs);
+	state_save_register_item_array("xa", index, xa.ram);
+	state_save_register_item_pointer("xa", index, ((UINT8*)&m_usermode), sizeof(m_usermode));
+}
+
 static void xa_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	memset(&xa, 0, sizeof(xa));
 	xa.config = config;
 	xa.irq_callback = irqcallback;
+
+	xa_state_save_register(index);
 }
 static void xa_reset(void) { device_reset(); }
 static int xa_execute(int cycles)

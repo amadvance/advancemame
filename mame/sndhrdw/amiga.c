@@ -206,6 +206,15 @@ void* amiga_sh_start(int clock, const struct CustomSound_interface* config)
 
 	/* create the stream */
 	audio_state->stream = stream_create(0, 4, clock / CLOCK_DIVIDER, audio_state, amiga_stream_update);
+	for (i = 0; i < 4; i++) {
+		state_save_register_item("amiga_audio", i, audio_state->channel[i].curlocation);
+		state_save_register_item("amiga_audio", i, audio_state->channel[i].curlength);
+		state_save_register_item("amiga_audio", i, audio_state->channel[i].curticks);
+		state_save_register_item("amiga_audio", i, audio_state->channel[i].dmaenabled);
+		state_save_register_item("amiga_audio", i, audio_state->channel[i].manualmode);
+		state_save_register_item("amiga_audio", i, audio_state->channel[i].latched);
+	}
+
 	return audio_state;
 }
 

@@ -178,3 +178,14 @@ READ8_HANDLER(wow_port_2_r)
 	return Ans;
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void wow_sound_state_save_register(void)
+{
+	state_save_register_item_ptr("wow", 0, totalword_ptr);
+	state_save_register_item("wow", 0, plural);
+	state_save_register_item_pointer("wow", 0, ((UINT8*)&totalword), sizeof(totalword));
+	state_save_register_item_pointer("wow", 0, ((UINT8*)&oldword), sizeof(oldword));
+}
+

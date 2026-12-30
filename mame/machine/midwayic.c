@@ -209,6 +209,21 @@ void midway_serial_pic2_init(int upper, int yearoffs)
 	pic.time_write_timer = timer_alloc(reset_timer);
 	memset(pic.default_nvram, 0xff, sizeof(pic.default_nvram));
 	generate_serial_data(upper);
+
+	state_save_register_item("midway_pic2", 0, pic.latch);
+	state_save_register_item("midway_pic2", 0, pic.latch_expire_time.seconds);
+	state_save_register_item("midway_pic2", 0, pic.latch_expire_time.subseconds);
+	state_save_register_item("midway_pic2", 0, pic.state);
+	state_save_register_item("midway_pic2", 0, pic.index);
+	state_save_register_item("midway_pic2", 0, pic.total);
+	state_save_register_item("midway_pic2", 0, pic.nvram_addr);
+	state_save_register_item_array("midway_pic2", 0, pic.buffer);
+	state_save_register_item_array("midway_pic2", 0, pic.nvram);
+	state_save_register_item_array("midway_pic2", 0, pic.time_buf);
+	state_save_register_item("midway_pic2", 0, pic.time_index);
+	state_save_register_item("midway_pic2", 0, pic.time_just_written);
+	state_save_register_item("midway_pic2", 0, pic.yearoffs);
+	state_save_register_item_array("midway_pic2", 0, serial.data);
 }
 
 void midway_serial_pic2_set_default_nvram(const UINT8* nvram)
@@ -502,6 +517,18 @@ void midway_ioasic_init(int shuffle, int upper, int yearoffs, void (*irq_callbac
 	/* configure the CAGE IRQ */
 	if (ioasic.has_cage)
 		cage_set_irq_handler(cage_irq_handler);
+
+	state_save_register_item_array("midway_ioasic", 0, ioasic.reg);
+	state_save_register_item("midway_ioasic", 0, ioasic.shuffle_active);
+	state_save_register_item("midway_ioasic", 0, ioasic.irq_state);
+	state_save_register_item("midway_ioasic", 0, ioasic.sound_irq_state);
+	state_save_register_item("midway_ioasic", 0, ioasic.auto_ack);
+	state_save_register_item("midway_ioasic", 0, ioasic.force_fifo_full);
+	state_save_register_item_array("midway_ioasic", 0, ioasic.fifo);
+	state_save_register_item("midway_ioasic", 0, ioasic.fifo_in);
+	state_save_register_item("midway_ioasic", 0, ioasic.fifo_out);
+	state_save_register_item("midway_ioasic", 0, ioasic.fifo_bytes);
+	state_save_register_item("midway_ioasic", 0, ioasic.fifo_force_buffer_empty_pc);
 }
 
 void midway_ioasic_set_auto_ack(int auto_ack)

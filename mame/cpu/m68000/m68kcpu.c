@@ -943,8 +943,8 @@ static void m68k_prepare_substate(void)
 static void m68k_post_load(void)
 {
 	m68ki_set_sr_noint_nosp(m68k_substate.sr);
-	CPU_STOPPED = m68k_substate.stopped ? STOP_LEVEL_STOP : 0
-		| m68k_substate.halted ? STOP_LEVEL_HALT : 0;
+	CPU_STOPPED = (m68k_substate.stopped ? STOP_LEVEL_STOP : 0)
+		| (m68k_substate.halted ? STOP_LEVEL_HALT : 0);
 	m68ki_jump(REG_PC);
 }
 
@@ -969,6 +969,10 @@ void m68k_state_register(const char* type, int index)
 	state_save_register_item(type, index, m68k_substate.halted);
 	state_save_register_item(type, index, CPU_PREF_ADDR);
 	state_save_register_item(type, index, CPU_PREF_DATA);
+	state_save_register_memory(type, index, "fpr", m68ki_cpu.fpr, 8, sizeof(m68ki_cpu.fpr) / 8);
+	state_save_register_item(type, index, m68ki_cpu.fpiar);
+	state_save_register_item(type, index, m68ki_cpu.fpsr);
+	state_save_register_item(type, index, m68ki_cpu.fpcr);
 	state_save_register_func_presave(m68k_prepare_substate);
 	state_save_register_func_postload(m68k_post_load);
 }

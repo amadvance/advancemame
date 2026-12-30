@@ -125,6 +125,23 @@ static void K051649_update(void* param, stream_sample_t** inputs, stream_sample_
 		*buffer++ = info->mixer_lookup[*mix++];
 }
 
+/**
+ * Register the state of the chip
+ */
+static void k051649_state_save_register(struct k051649_info* info, int index)
+{
+	int i;
+
+	for (i = 0; i < 5; ++i) {
+		state_save_register_item("k051649", index * 5 + i, info->channel_list[i].counter);
+		state_save_register_item("k051649", index * 5 + i, info->channel_list[i].frequency);
+		state_save_register_item("k051649", index * 5 + i, info->channel_list[i].volume);
+		state_save_register_item("k051649", index * 5 + i, info->channel_list[i].key);
+		state_save_register_item_array("k051649", index * 5 + i, info->channel_list[i].waveform);
+	}
+	state_save_register_item_array("k051649", index, info->f);
+}
+
 static void* k051649_start(int sndindex, int clock, const void* config)
 {
 	struct k051649_info* info;
@@ -143,6 +160,8 @@ static void* k051649_start(int sndindex, int clock, const void* config)
 	/* build the mixer table */
 	if (make_mixer_table(info, 5))
 		return NULL;
+
+	k051649_state_save_register(info, sndindex);
 
 	return info;
 }

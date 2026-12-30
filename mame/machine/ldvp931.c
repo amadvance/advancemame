@@ -190,3 +190,28 @@ void vp931_field(void)
 	timer_adjust(vbi_timer, TIME_IN_USEC(16 * 63.555), 0, 0);
 }
 
+/**
+ * Register the state of the machine
+ */
+void ldvp931_machine_state_save_register(void)
+{
+	state_save_register_item("ldvp931", 0, input_data);
+	state_save_register_item("ldvp931", 0, output_data);
+	state_save_register_item("ldvp931", 0, datic);
+	state_save_register_item("ldvp931", 0, port1);
+	state_save_register_item("ldvp931", 0, av_enable);
+	state_save_register_item("ldvp931", 0, input_pending);
+	state_save_register_item("ldvp931", 0, output_pending);
+	state_save_register_item("ldvp931", 0, erp);
+	state_save_register_item("ldvp931", 0, strobe);
+	state_save_register_item("ldvp931", 0, field);
+	state_save_register_item("ldvp931", 0, audio_mask);
+	state_save_register_item("ldvp931", 0, direction);
+	state_save_register_item("ldvp931", 0, half_track);
+	state_save_register_item("ldvp931", 0, scan_speed);
+	state_save_register_item("ldvp931", 0, scan_time);
+	state_save_register_item("ldvp931", 0, scan_fraction);
+	state_save_register_item_array("ldvp931", 0, codes);
+	timer_register_callback(command_latch);
+}
+

@@ -31,6 +31,9 @@ static UINT8 cop_rng_max_value;
 
 static UINT16 copd2_offs = 0;
 
+/* state of the functions */
+static UINT8 cop_calculate_collsion_detection_res;
+
 static void copd2_set_tableoffset(UINT16 data)
 {
 	copd2_offs = data;
@@ -233,24 +236,22 @@ static void cop_take_hit_box_params(UINT8 offs)
 
 static UINT8 cop_calculate_collsion_detection(void)
 {
-	static UINT8 res;
-
-	res = 3;
+	cop_calculate_collsion_detection_res = 3;
 
 	/* outbound X check */
 	if (cop_collision_info[0].max_x >= cop_collision_info[1].min_x && cop_collision_info[0].min_x <= cop_collision_info[1].max_x)
-		res &= ~2;
+		cop_calculate_collsion_detection_res &= ~2;
 
 	/* outbound Y check */
 	if (cop_collision_info[0].max_y >= cop_collision_info[1].min_y && cop_collision_info[0].min_y <= cop_collision_info[1].max_y)
-		res &= ~1;
+		cop_calculate_collsion_detection_res &= ~1;
 
 	cop_hit_val_x = (cop_collision_info[0].x - cop_collision_info[1].x) >> 16;
 	cop_hit_val_y = (cop_collision_info[0].y - cop_collision_info[1].y) >> 16;
 	cop_hit_val_z = 1;
-	cop_hit_val_unk = res; /* TODO: there's also bit 2 and 3 triggered in the tests, no known meaning */
+	cop_hit_val_unk = cop_calculate_collsion_detection_res; /* TODO: there's also bit 2 and 3 triggered in the tests, no known meaning */
 
-	return res;
+	return cop_calculate_collsion_detection_res;
 }
 
 static READ16_HANDLER(generic_cop_r)
@@ -1117,5 +1118,55 @@ WRITE16_HANDLER(denjinmk_mcu_w)
 	}
 
 	generic_cop_w(offset, data, mem_mask);
+}
+
+/**
+ * Register the state
+ */
+void seicop_state_save_register(void)
+{
+	state_save_register_item_array("seicop", 0, copd2_table);
+	state_save_register_item_array("seicop", 0, copd2_table_2);
+	state_save_register_item_array("seicop", 0, copd2_table_3);
+	state_save_register_item_array("seicop", 0, copd2_table_4);
+	state_save_register_item("seicop", 0, cop_438);
+	state_save_register_item("seicop", 0, cop_43a);
+	state_save_register_item("seicop", 0, cop_43c);
+	state_save_register_item_array("seicop", 0, cop_dma_src);
+	state_save_register_item_array("seicop", 0, cop_dma_size);
+	state_save_register_item_array("seicop", 0, cop_dma_dst);
+	state_save_register_item("seicop", 0, cop_dma_fade_table);
+	state_save_register_item("seicop", 0, cop_dma_trigger);
+	state_save_register_item("seicop", 0, cop_scale);
+	state_save_register_item("seicop", 0, cop_rng_max_value);
+	state_save_register_item("seicop", 0, copd2_offs);
+	state_save_register_item_array("seicop", 0, cop_register);
+	state_save_register_item_array("seicop", 0, seibu_vregs);
+	state_save_register_item("seicop", 0, cop_status);
+	state_save_register_item("seicop", 0, cop_dist);
+	state_save_register_item("seicop", 0, cop_angle);
+	state_save_register_item("seicop", 0, cop_hit_status);
+	state_save_register_item("seicop", 0, cop_hit_val_x);
+	state_save_register_item("seicop", 0, cop_hit_val_y);
+	state_save_register_item("seicop", 0, cop_hit_val_z);
+	state_save_register_item("seicop", 0, cop_hit_val_unk);
+	state_save_register_item("seicop", 0, cop_sort_lookup);
+	state_save_register_item("seicop", 0, cop_sort_ram_addr);
+	state_save_register_item("seicop", 0, cop_sort_param);
+	state_save_register_item("seicop", 0, cop_angle_compare);
+	state_save_register_item("seicop", 0, cop_angle_mod_val);
+	state_save_register_item("seicop", 0, r0);
+	state_save_register_item("seicop", 0, r1);
+	state_save_register_item("seicop", 0, u1);
+	state_save_register_item("seicop", 0, u2);
+	state_save_register_item("seicop", 0, cop_calculate_collsion_detection_res);
+	state_save_register_item("seicop", 0, fill_val);
+	state_save_register_item("seicop", 0, pal_brightness_val);
+	state_save_register_item("seicop", 0, pal_brightness_mode);
+	state_save_register_item("seicop", 0, cop_sprite_dma_src);
+	state_save_register_item("seicop", 0, cop_sprite_dma_abs_x);
+	state_save_register_item("seicop", 0, cop_sprite_dma_abs_y);
+	state_save_register_item("seicop", 0, cop_sprite_dma_size);
+	state_save_register_item("seicop", 0, cop_sprite_dma_param);
 }
 

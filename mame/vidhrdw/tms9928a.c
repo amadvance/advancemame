@@ -189,6 +189,13 @@ void TMS9928A_reset()
 	_TMS9928A_set_dirty(1);
 }
 
+static void tms9928a_postload_indexed(int index)
+{
+	tms_index = index;
+	TMS9928A_post_load();
+	tms_index = 0;
+}
+
 static int TMS9928A_start(const TMS9928a_interface* intf)
 {
 	/* 4, 8 or 16 kB vram please */
@@ -240,6 +247,7 @@ static int TMS9928A_start(const TMS9928a_interface* intf)
 	state_save_register_item("tms9928a", tms_index, tms.Addr);
 	state_save_register_item("tms9928a", tms_index, tms.INT);
 	state_save_register_item_pointer("tms9928a", tms_index, tms.vMem, intf->vram);
+	state_save_register_func_postload_int(tms9928a_postload_indexed, tms_index);
 
 	return 0;
 }
@@ -257,6 +265,7 @@ void TMS9928A_post_load(void)
 
 	/* make sure the back ground colour is reset */
 	tms.BackColour = -1;
+	tms.Change = 1;
 
 	/* make sure the interrupt request is set properly */
 	if (tms.INTCallback) tms.INTCallback(tms.INT);

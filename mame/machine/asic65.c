@@ -735,3 +735,24 @@ READ16_HANDLER(asic65_io_r)
  *     Command $2a: C76RRRRRRRRR
  */
 
+/**
+ * Register the state of the machine
+ */
+void asic65_machine_state_save_register(void)
+{
+	state_save_register_global(asic65_type);
+	state_save_register_global(asic65_command);
+	state_save_register_global_array(asic65_param);
+	state_save_register_global(asic65_yorigin);
+	state_save_register_global(asic65_param_index);
+	state_save_register_global(asic65_result_index);
+	state_save_register_global(asic65_reset_state);
+	state_save_register_global(asic65_last_bank);
+	state_save_register_global_array(gate_matrix);
+	state_save_register_global_array(gate_origin);
+	state_save_register_global_2d_array(gate_point);
+	state_save_register_global(gate_count);
+	state_save_register_global(gate_point_index);
+	state_save_register_global(gate_read_index);
+}
+

@@ -1665,6 +1665,12 @@ struct _voodoo_state {
 	UINT8 gl_lookup_dirty[MAX_TMU]; /* a NCC table or a palette was written */
 	UINT8 gl_fog_dirty; /* the fog table was written */
 	UINT8 gl_pixel_state; /* target and format of the last pixel written, 0 if the registers changed */
+
+	struct {
+		UINT32 rgb[3];
+		UINT32 aux;
+		UINT32 fifo;
+	} state_offset; /* pointers to the frame buffer RAM in the save states, 0xffffffff for a null pointer */
 };
 /**
  * Typedef struct _voodoo_state voodoo_state; -- declared above

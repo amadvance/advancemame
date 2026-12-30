@@ -1361,6 +1361,29 @@ static offs_t lin_dasm(char* buffer, offs_t pc)
 }
 #endif
 /**
+ * Register the state
+ */
+static void cquestsnd_state_save_register(int index)
+{
+	state_save_register_item_array("cquestsnd", index, snd.ram);
+	state_save_register_item("cquestsnd", index, snd.q);
+	state_save_register_item("cquestsnd", index, snd.f);
+	state_save_register_item("cquestsnd", index, snd.y);
+	state_save_register_item("cquestsnd", index, snd.cflag);
+	state_save_register_item("cquestsnd", index, snd.vflag);
+	state_save_register_item("cquestsnd", index, snd.pc);
+	state_save_register_item("cquestsnd", index, snd.platch);
+	state_save_register_item("cquestsnd", index, snd.rtnlatch);
+	state_save_register_item("cquestsnd", index, snd.adrcntr);
+	state_save_register_item("cquestsnd", index, snd.adrlatch);
+	state_save_register_item("cquestsnd", index, snd.dinlatch);
+	state_save_register_item("cquestsnd", index, snd.ramwlatch);
+	state_save_register_item("cquestsnd", index, snd.prev_ipram);
+	state_save_register_item("cquestsnd", index, snd.prev_ipwrt);
+	state_save_register_item_pointer("cquestsnd", index, snd.sram, 2048);
+}
+
+/**
  * Keep each engine in a distinct scheduler family; contexts are keyed by the core-file string.
  */
 static void snd_init(int index, int clock, const void* config, int (*irqcallback)(int))
@@ -1370,6 +1393,8 @@ static void snd_init(int index, int clock, const void* config, int (*irqcallback
 	memset(snd.sram, 0, sizeof(UINT16) * 2048);
 	snd.rom = (UINT64*)memory_region(REGION_CPU4);
 	snd.sound_data = (UINT16*)memory_region(REGION_SOUND1);
+
+	cquestsnd_state_save_register(index);
 }
 static void snd_reset(void) { snd.pc = 0; }
 static void snd_get_context(void* dst) { if (dst) memcpy(dst, &snd, sizeof(snd)); }
@@ -1414,6 +1439,39 @@ void cquestsnd_get_info(UINT32 state, union cpuinfo* info)
 	}
 }
 
+/**
+ * Register the state
+ */
+static void cquestrot_state_save_register(int index)
+{
+	state_save_register_item_array("cquestrot", index, rot.ram);
+	state_save_register_item("cquestrot", index, rot.q);
+	state_save_register_item("cquestrot", index, rot.f);
+	state_save_register_item("cquestrot", index, rot.y);
+	state_save_register_item("cquestrot", index, rot.cflag);
+	state_save_register_item("cquestrot", index, rot.vflag);
+	state_save_register_item("cquestrot", index, rot.pc);
+	state_save_register_item("cquestrot", index, rot.seqcnt);
+	state_save_register_item("cquestrot", index, rot.dsrclatch);
+	state_save_register_item("cquestrot", index, rot.rsrclatch);
+	state_save_register_item("cquestrot", index, rot.dynaddr);
+	state_save_register_item("cquestrot", index, rot.dyndata);
+	state_save_register_item("cquestrot", index, rot.yrlatch);
+	state_save_register_item("cquestrot", index, rot.ydlatch);
+	state_save_register_item("cquestrot", index, rot.dinlatch);
+	state_save_register_item("cquestrot", index, rot.divreg);
+	state_save_register_item("cquestrot", index, rot.linedata);
+	state_save_register_item("cquestrot", index, rot.lineaddr);
+	state_save_register_item("cquestrot", index, rot.prev_dred);
+	state_save_register_item("cquestrot", index, rot.prev_dwrt);
+	state_save_register_item("cquestrot", index, rot.wc);
+	state_save_register_item("cquestrot", index, rot.rc);
+	state_save_register_item("cquestrot", index, rot.clkcnt);
+	state_save_register_item("cquestrot", index, rot.flags);
+	state_save_register_item_pointer("cquestrot", index, rot.dram, 16384);
+	state_save_register_item_pointer("cquestrot", index, rot.sram, 2048);
+}
+
 static void rot_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	memset(&rot, 0, sizeof(rot));
@@ -1422,6 +1480,8 @@ static void rot_init(int index, int clock, const void* config, int (*irqcallback
 	rot.sram = auto_malloc(sizeof(UINT16) * 2048);
 	memset(rot.sram, 0, sizeof(UINT16) * 2048);
 	rot.rom = (UINT64*)memory_region(REGION_CPU2);
+
+	cquestrot_state_save_register(index);
 }
 static void rot_reset(void) { rot.pc = 0; rot.wc = 0; rot.prev_dred = rot.prev_dwrt = 1; }
 static void rot_get_context(void* dst) { if (dst) memcpy(dst, &rot, sizeof(rot)); }
@@ -1466,6 +1526,41 @@ void cquestrot_get_info(UINT32 state, union cpuinfo* info)
 	}
 }
 
+/**
+ * Register the state
+ */
+static void cquestlin_state_save_register(int index)
+{
+	state_save_register_item_array("cquestlin", index, lin.ram);
+	state_save_register_item("cquestlin", index, lin.q);
+	state_save_register_item("cquestlin", index, lin.f);
+	state_save_register_item("cquestlin", index, lin.y);
+	state_save_register_item("cquestlin", index, lin.cflag);
+	state_save_register_item("cquestlin", index, lin.vflag);
+	state_save_register_item_array("cquestlin", index, lin.pc);
+	state_save_register_item("cquestlin", index, lin.seqcnt);
+	state_save_register_item("cquestlin", index, lin.clatch);
+	state_save_register_item("cquestlin", index, lin.zlatch);
+	state_save_register_item("cquestlin", index, lin.xcnt);
+	state_save_register_item("cquestlin", index, lin.ycnt);
+	state_save_register_item("cquestlin", index, lin.sreg);
+	state_save_register_item("cquestlin", index, lin.fadlatch);
+	state_save_register_item("cquestlin", index, lin.badlatch);
+	state_save_register_item("cquestlin", index, lin.sramdlatch);
+	state_save_register_item("cquestlin", index, lin.fglatch);
+	state_save_register_item("cquestlin", index, lin.bglatch);
+	state_save_register_item("cquestlin", index, lin.gt0reg);
+	state_save_register_item("cquestlin", index, lin.fdxreg);
+	state_save_register_item("cquestlin", index, lin.field);
+	state_save_register_item("cquestlin", index, lin.clkcnt);
+	state_save_register_item("cquestlin", index, lin.flags);
+	state_save_register_item("cquestlin", index, lin.curpc);
+	state_save_register_item_pointer("cquestlin", index, lin.sram, 4096);
+	state_save_register_item_pointer("cquestlin", index, lin.ptr_ram, 1024);
+	state_save_register_item_pointer("cquestlin", index, lin.e_stack, 32768);
+	state_save_register_item_pointer("cquestlin", index, lin.o_stack, 32768);
+}
+
 static void lin_init(int index, int clock, const void* config, int (*irqcallback)(int))
 {
 	memset(&lin, 0, sizeof(lin));
@@ -1478,6 +1573,8 @@ static void lin_init(int index, int clock, const void* config, int (*irqcallback
 	lin.o_stack = auto_malloc(sizeof(UINT32) * 32768);
 	memset(lin.o_stack, 0, sizeof(UINT32) * 32768);
 	lin.rom = (UINT64*)memory_region(REGION_CPU3);
+
+	cquestlin_state_save_register(index);
 }
 static void lin_reset(void) { lin.clkcnt = 0; lin.pc[0] = 0; lin.pc[1] = 0x80; }
 static void lin_get_context(void* dst) { if (dst) memcpy(dst, &lin, sizeof(lin)); }

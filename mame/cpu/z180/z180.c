@@ -1769,6 +1769,14 @@ static void z180_init(int index, int clock, const void* config, int (*irqcallbac
 	state_save_register_item("z180", index, Z180.irq_state[0]);
 	state_save_register_item("z180", index, Z180.irq_state[1]);
 	state_save_register_item("z180", index, Z180.irq_state[2]);
+	state_save_register_item("z180", index, Z180.PREPC);
+	state_save_register_item("z180", index, Z180.tmdr_latch);
+	state_save_register_item("z180", index, Z180.iol);
+	state_save_register_item_array("z180", index, Z180.io);
+	state_save_register_item_array("z180", index, Z180.mmu);
+	state_save_register_item_array("z180", index, Z180.tmdr);
+	state_save_register_item("z180", index, Z180.extra_cycles);
+	state_save_register_item("z180", index, after_EI);
 }
 
 /**
